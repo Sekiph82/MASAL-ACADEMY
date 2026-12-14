@@ -34,7 +34,7 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [ ] **M02-T03** | todo | Öğrenci arayüzü | Kabul: Ders/konu/oyun akışı. | Kanıt: —
 
-- [ ] **M02-T04** | todo | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: —
+- [ ] **M02-T04** | in_progress | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: apps/academy/src/storage.ts + storage.test.ts (5/5: takma kimlik, idempotent deneme, kapat-aç geri yükleme, tekrar takvimi, dışa aktar/sil); PWA offline yeniden açılış e2e PASS; kalan: oyun içi kayıt→uçak modu→devam E2E (pilot)
 
 - [ ] **M02-T05** | todo | Erişilebilirlik ve ses | Kabul: Dokunmatik/klavye/metin alternatifleri. | Kanıt: —
 
