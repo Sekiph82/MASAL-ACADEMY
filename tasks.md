@@ -48,15 +48,15 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [ ] **M03-T01** | todo | Soru bankası ve import | Kabul: Şema, kaynak, hak ve cevap doğrulama. | Kanıt: —
 
-- [ ] **M03-T02** | todo | Test motoru | Kabul: Soru türleri ve puan testleri. | Kanıt: —
+- [ ] **M03-T02** | in_progress | Test motoru | Kabul: Soru türleri ve puan testleri. | Kanıt: reports/evidence/M03-engine.md (puanlama testleri PASS); kalan: test birleştirme (soru bankası M03-T01 sonrası)
 
-- [ ] **M03-T03** | todo | Kazanım analizi | Kabul: Düşük veri ve yanlış çıktı senaryoları. | Kanıt: —
+- [x] **M03-T03** | done | Kazanım analizi | Kabul: Düşük veri ve yanlış çıktı senaryoları. | Kanıt: reports/evidence/M03-engine.md; packages/learning-engine/test/engine.test.ts (31/31 PASS)
 
-- [ ] **M03-T04** | todo | Öneri ve tekrar motoru | Kabul: Seviye yönlendirme ve farklı soru. | Kanıt: —
+- [x] **M03-T04** | done | Öneri ve tekrar motoru | Kabul: Seviye yönlendirme ve farklı soru. | Kanıt: reports/evidence/M03-engine.md (replay_level hata→seviye, pickRetestQuestions yeni aile, 1-3-7-14-30 tekrar)
 
 - [ ] **M03-T05** | todo | Ebeveyn yerel raporu | Kabul: Kanıt ve ilerleme görünümü. | Kanıt: —
 
-- [ ] **M03-T06** | todo | Akademik işlem adımı, rubrik ve yardım düzeyi veri modeli | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: —
+- [ ] **M03-T06** | testing | Akademik işlem adımı, rubrik ve yardım düzeyi veri modeli | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: packages/learning-engine/src/model.ts; kalan: pilot oyunda G7 kanıtı
 
 ## M04 — Pilot
 
