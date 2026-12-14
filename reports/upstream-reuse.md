@@ -1,5 +1,33 @@
-# Upstream yeniden kullanım matrisi
-Henüz incelenmedi.
+# Upstream yeniden kullanım matrisi — Game-Anything
+
+Upstream: https://github.com/HKUDS/Game-Anything · Sabit commit: `6f511d44e692e95e66f89361a54db726387dbc5b` (2026-12-14) · Paket sürümü 0.1.3 · Lisans: MIT (bileşen lisansları `THIRD_PARTY_NOTICES.md`).
+Yerel kopya: `vendor/game-anything` (gitignore; `scripts/fetch-upstream.sh` ile geri yüklenir). Kanıt: `reports/evidence/M01-T02-upstream.md`.
+
+## Doğrulanmış gerçek içerik (ağaç incelemesi, 2026-12-14)
+- `harness/cli/ga.mjs` — `ga` CLI: start/next/init/serve/validate/verify/checkpoint/pack/publish/hub/assets/art/env/arena.
+- `harness/core` — runtime, şemalar (`ga.schema.json`, `game-api.md`, `knowledge.schema.json`, `levels.schema.json`, `requirements.schema.json`, `ux-contract.md`).
+- `harness/agent-api` — JS/Python ajan istemcileri, baseline politikalar (random/greedy/Q-learning/PPO).
+- `harness/evaluation`, `harness/feedback`, `harness/tools` (art-kits, art-recipes, assets.mjs, mods).
+- `modes/guided` — 35 skill, 31 tür şablonu, 13 stil paketi, motor başlatıcıları (plain/browser, realtime, scene, 3d, diorama, godot, unity).
+- `games/` — 21 yayınlanmış oyun (circuits, ecology, genetics, orbit, bridge, reaction, weather, …).
+- `gamehub/` — katalog/hub, offline klasörü, play sayfası.
+
+## Matris
 
 | Bileşen / gerçek yol | Commit | Lisans | Test kanıtı | Karar | Gerekçe | Academy karşılığı |
 |---|---|---|---|---|---|---|
+| `harness/cli/ga.mjs` (`ga validate`, `ga verify`, `ga serve`, `ga shots`) | 6f511d4 | MIT | `ga validate games/circuits` 8/8 PASS; `ga validate` plain starter 8/8 PASS | reuse | Oyun açılış, render, dokunma girdisi, determinizm, yeniden başlatma, okunabilirlik, onboarding, dünya kapsamı denetimini hazır sağlar | Her MASAL oyununun G2 teknik kapısının ilk katmanı (`npm run verify:games`) |
+| `games/*/game/ga-kernel.js` (seeded RNG, reset/snapshot/restore, `window.__GA__`) | 6f511d4 | MIT | circuits determinism PASS | reuse | Belirlenimci kurallar + snapshot = offline kayıt/devam ve tekrar oynatma temeli | `packages/game-sdk` oyun çekirdeği; oyunlar kernel ile yazılır |
+| `harness/core/schemas/game-api.md` (Game API v1) | 6f511d4 | MIT | sözleşme okundu | reuse | Oyunlar arası tek sözleşme; harness testleri bunu kullanır | MASAL SDK = GA API v1 + öğrenme olayları köprüsü (postMessage) |
+| `harness/core/schemas/ga.schema.json` (`platforms: tablet`, `orientation: landscape`, `i18n.locales`) | 6f511d4 | MIT | şema okundu; `tablet` ve serbest locale (`tr`) destekleniyor | reuse | Tablet/yatay/Türkçe beyanı harness ölçümlerini yönlendirir | Her oyun `ga.json`: platforms ["tablet"], orientation "landscape", locales ["tr"] |
+| `modes/guided/starters/browser` (`ga init --engine plain`) | 6f511d4 | MIT | init + validate PASS (scratch) | reuse | Oyun iskeleti, i18n, stil paketi, asset manifesti hazır | Yeni oyun iskeleti `ga init` ile üretilir, sonra MASAL köprüsü eklenir |
+| `games/*/game/i18n.js` + `i18n/*.json` | 6f511d4 | MIT | circuits onboarding PASS | adapt | Yerelleştirme altyapısı; `tr` tablosu eklenir | Türkçe arayüz |
+| `games/*/game/audio.js` | 6f511d4 | MIT | — (pilotta test) | adapt | Kullanıcı etkileşimiyle açılan ses; ses kapatma eklenecek | Ortak ses kanalı + sessiz mod |
+| `modes/guided/style-packs/*` (13 paket) | 6f511d4 | MIT + notices | — (pilotta test) | adapt | Tutarlı görsel dil; 11 yaşa uygun paket seçimi pilotla | Ders bazlı görsel kimlik |
+| `modes/guided/templates/*` (31 tür) | 6f511d4 | MIT | — | adapt (oyun başına seçilir) | Tür dinamikleri (room-management, production-chain, logic-puzzle, builder-sandbox, investigation, timing-arcade, truss-bridge, balance-3d…) konuya göre seçilir | Her oyun için şablon karşılaştırması zorunlu (oyun kartında) |
+| `games/circuits` (Light the Town: Ohm, seri/paralel, sigorta) | 6f511d4 | MIT | validate 8/8 PASS | adapt (inceleme) | Fen elektrik pilotu için mekanik referans; 6. sınıf kapsamını aşan Ohm/sigorta içeriği doğrudan alınmaz | G06-02-20 Karanlık Şehir tasarım karşılaştırması |
+| `modes/guided/skills/*` (35 skill) | 6f511d4 | MIT | dosyalar mevcut | reuse (ajan rehberi) | Tasarım, ses, erişilebilirlik, QA, save-progression rehberleri | Üretim prosedürü başvuru kaynağı |
+| `ga verify` model-host incelemeleri (judge, first-look, blind) | 6f511d4 | MIT | doctor: claude/codex host yapılandırılmış | blocked/owner approval | Harici model çağrısı yapar; çocuk verisi gönderilmez ama maliyet/abonelik kapsamı sahibin kararı | Yalnız onayla; yerel validate zorunlu |
+| `ga publish`, GameHub, `.github/workflows` | 6f511d4 | MIT | — | not-applicable | Public katalog yayını ve GitHub Actions proje kuralı gereği kullanılmaz | — |
+| `ga assets gen`/görsel üretim sağlayıcıları | 6f511d4 | MIT | — | pending review | Ücretli sağlayıcı riski; yalnız ücretsiz/yerel yollar | Asset üretimi ayrı görev (M02-T07) |
+| `harness/agent-api` (RL baselines) | 6f511d4 | MIT | — | adapt (QA) | Oyun dengesini ve rastgele denemeyle ustalık verilmediğini ölçmek için | "rastgele oyuncu ustalık alamaz" testi |

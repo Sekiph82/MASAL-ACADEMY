@@ -1,0 +1,10 @@
+{
+  "name": "Game-Anything",
+  "url": "https://github.com/HKUDS/Game-Anything",
+  "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+  "commit_date": "2026-12-14T21:39:14+08:00",
+  "package_version": "0.1.3",
+  "license": "MIT (Copyright (c) 2026 Game-Anything contributors); bundled components: THIRD_PARTY_NOTICES.md",
+  "checkout_path": "vendor/game-anything (gitignored; restore with scripts/fetch-upstream.sh)",
+  "verified_on": "2026-12-14"
+}

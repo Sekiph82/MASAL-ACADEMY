@@ -1,14 +1,14 @@
 # tasks.md
 
-Durumlar: todo | in_progress | done | blocked | owner approval. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
+Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
 
 ## M01 — Kaynak ve keşif
 
 ### M01-S01 — Uygulama
 
-- [ ] **M01-T01** | todo | Git ve mevcut dizin denetimi | Kabul: Repo durumu ve yetki raporu. | Kanıt: —
+- [x] **M01-T01** | done | Git ve mevcut dizin denetimi | Kabul: Repo durumu ve yetki raporu. | Kanıt: reports/evidence/M01-T02-upstream.md §M01-T01; commit 2c299cc (push origin/main)
 
-- [ ] **M01-T02** | todo | Game-Anything upstream incelemesi | Kabul: Commit, lisans, gerçek özellikler ve smoke test. | Kanıt: —
+- [x] **M01-T02** | done | Game-Anything upstream incelemesi | Kabul: Commit, lisans, gerçek özellikler ve smoke test. | Kanıt: vendor/game-anything.lock.json (6f511d4, MIT); `ga validate games/circuits` 8/8 PASS; plain starter init+validate 8/8 PASS; reports/upstream-reuse.md; reports/evidence/M01-T02-upstream.md
 
 - [ ] **M01-T03** | todo | Resmi ders çizelgesi ve programlar | Kabul: 2026-2027 kaynak manifesti ve çelişkiler. | Kanıt: —
 
