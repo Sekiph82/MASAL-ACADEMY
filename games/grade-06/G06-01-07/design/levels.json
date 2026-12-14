@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "unit-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Bıçakla eş dilime kesme",
+        "Pay/payda sayacı"
+      ],
+      "goal": "Siparişteki kesri eş dilimlerle hazırla; paydanın bütünün eş parça sayısı olduğunu keşfet.",
+      "minutes": 3
+    },
+    {
+      "id": "unit-2",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Denk kesir",
+        "Sadeleştirme (ortak bölen)"
+      ],
+      "goal": "Aynı miktarı farklı dilim sayısıyla göster; pay ve paydayı aynı sayıya bölerek sadeleştir.",
+      "minutes": 3
+    },
+    {
+      "id": "unit-3",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Eş paydalı toplama"
+      ],
+      "goal": "Aynı dilim boyundaki iki siparişi birleştir: paylar toplanır, payda değişmez.",
+      "minutes": 3
+    },
+    {
+      "id": "unit-4",
+      "kind": "climax",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Ortak payda (EKOK)",
+        "Genişletip toplama"
+      ],
+      "goal": "Farklı dilim boylarını ortak paydada buluştur, topla ve sonucu en sade hâliyle yaz; son seviyede defter boş.",
+      "minutes": 4
+    }
+  ]
+}

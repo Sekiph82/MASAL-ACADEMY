@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GameHost, type MasalManifest } from '@masal/game-sdk';
+import { toAttempt } from './attempts';
+import { getStore } from './db';
 
 interface Props {
   game: MasalManifest;
@@ -20,9 +22,33 @@ export function GamePlayer({ game, muted, onExit }: Props) {
       target: () => frame.current?.contentWindow ?? null,
       onReject: (r) => console.warn('[masal-sdk] reddedildi:', r),
     });
+    let learnerId: string | null = null;
     h.on('ready', () => {
-      setReady(true);
-      h.send('init', { locale: 'tr', muted, savedSnapshot: null, startLevelId: null });
+      void (async () => {
+        let savedSnapshot: unknown = null;
+        try {
+          const db = await getStore();
+          learnerId = (await db.profile()).learnerId;
+          savedSnapshot = await db.loadGame(game.id);
+        } catch (e) {
+          console.warn('[masal] yerel kayıt açılamadı; kayıtsız devam', e);
+        }
+        setReady(true);
+        h.send('init', { locale: 'tr', muted, savedSnapshot, startLevelId: null });
+      })();
+    });
+    // Çevrimdışı otomatik kayıt: oyun ilerlemesi ve denemeler cihazda (IndexedDB) tutulur.
+    h.on('save', (p) => {
+      void getStore().then((db) => db.saveGame(game.id, p.snapshot)).catch((e) => console.warn('[masal] kayıt hatası', e));
+    });
+    h.on('attempt', (p) => {
+      const at = new Date().toISOString();
+      void getStore()
+        .then(async (db) => {
+          learnerId ??= (await db.profile()).learnerId;
+          await db.addAttempt(toAttempt(game, learnerId, p, { attemptId: crypto.randomUUID(), at }));
+        })
+        .catch((e) => console.warn('[masal] deneme kaydı hatası', e));
     });
     host.current = h;
     return () => h.dispose();

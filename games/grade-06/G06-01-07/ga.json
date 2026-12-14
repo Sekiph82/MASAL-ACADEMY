@@ -1,0 +1,100 @@
+{
+  "id": "g06-01-07-pizza",
+  "title": "Pizza İmparatorluğu",
+  "tagline": "Siparişleri eş dilimlerle hazırla, kesirleri ortak paydada buluştur.",
+  "knowledgeGoal": "Kesri eş parçalarla temsil eder; farklı paydalı kesirleri ortak paydaya genişletip toplar.",
+  "genre": "pizzacı sipariş yönetimi / öğretici bulmaca",
+  "minutes": 12,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 20,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "pick-big"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "pizza siparişleriyle kesirler",
+        "kesirleri pizza dilimleriyle öğrenme"
+      ],
+      "goal": [
+        "siparişteki kesri hazırla",
+        "siparişleri doğru kesirle servis et"
+      ],
+      "firstAction": [
+        "hangi dilimin büyük olduğunu tahmin et",
+        "daha az dilimi seç"
+      ],
+      "confirmed": [
+        "tahmin doğru",
+        "daha az parçaya bölünce parça büyür"
+      ],
+      "nextAction": [
+        "pizzayı kes",
+        "doğru sayıda eş dilime kes"
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "motion-graphics",
+    "stylisation": "Sıcak, düz vektör bir pizzacı tezgâhı: yuvarlak pizzalar ve tepsiler, ahşap raflar, taş fırın.",
+    "palette": [
+      "#fff7e6",
+      "#f6d7a7",
+      "#7a2e12",
+      "#c8462b",
+      "#e9b44c",
+      "#3a6357",
+      "#163346",
+      "#fbf4da"
+    ],
+    "camera": "Tezgâhın önden, hafif yukarıdan görünümü; müşteri solda, defter sağda.",
+    "conceit": "Pizzacı tezgâhı"
+  },
+  "domain": "kesirler: eş parça, denk kesir, sadeleştirme, eş ve farklı paydalı toplama (EKOK)",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

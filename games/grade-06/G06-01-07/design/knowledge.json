@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "goal": "Kesri eş parçalarla temsil eder; farklı paydalı kesirleri ortak paydaya genişletip toplar.",
+  "learner": "Kesir kavramını yeni öğrenen ya da 6. sınıf kesir problemlerinde eksiği olan öğrenci.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "concept",
+      "statement": "Payda bütünün kaç eş parçaya bölündüğünü, pay alınan parça sayısını gösterir; parçalar eş olmalıdır.",
+      "source": "TYMM Matematik (2026) önkoşulu (5. sınıf kesir kavramı, doğrulama bekliyor); docs/PIZZA_GDD.md seviye 1.",
+      "boundary": "exact",
+      "misconception": "Paydayı alınan ya da kalan parça sanmak; eş olmayan parçalarla kesir yazmak.",
+      "misconceptionSource": "docs/PIZZA_GDD.md; E_PARTWHOLE, E_UNEQUAL.",
+      "mechanic": "Bıçak seçimi pizzayı n eş dilime böler; sayaç pay/paydayı gösterir.",
+      "verification": "L02'de doğru bıçak adımı ilerletir; başka sayı E_DEN_COUNT üretir."
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Farklı paydalı kesirler ortak paydaya (EKOK) genişletilir; pay ve payda aynı sayıyla çarpılır; paylar toplanır, payda değişmez.",
+      "source": "TYMM Matematik (2026) MAT.6.1.7 ve MAT.6.1.4.",
+      "boundary": "exact",
+      "misconception": "Paydaları toplamak; yalnız paydayı genişletmek.",
+      "misconceptionSource": "docs/PIZZA_GDD.md: E_DEN_SUM, E_SCALE_NUM.",
+      "mechanic": "Defter adımları sırayla denetlenir; yanlış adım hata koduna özel açıklama verir.",
+      "verification": "L14'te ortak payda alanına b+d girilince E_DEN_SUM."
+    }
+  ]
+}

@@ -10,9 +10,9 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [x] **M01-T02** | done | Game-Anything upstream incelemesi | Kabul: Commit, lisans, gerçek özellikler ve smoke test. | Kanıt: vendor/game-anything.lock.json (6f511d4, MIT); `ga validate games/circuits` 8/8 PASS; plain starter init+validate 8/8 PASS; reports/upstream-reuse.md; reports/evidence/M01-T02-upstream.md
 
-- [ ] **M01-T03** | todo | Resmi ders çizelgesi ve programlar | Kabul: 2026-2027 kaynak manifesti ve çelişkiler. | Kanıt: —
+- [ ] **M01-T03** | blocked | Resmi ders çizelgesi ve programlar | Kabul: 2026-2027 kaynak manifesti ve çelişkiler. | Kanıt: curriculum/grade-06/source-manifest.json + reports/curriculum-conflicts.md (10 ders programı, commit 3d1377e). Engel: 2026-2027 haftalık ders çizelgesi TTKB uç noktası "Erişim yetkiniz yok" döndürüyor; erişim engeli aşılmaz, sahip/yetkili kaynak gerekli
 
-- [ ] **M01-T04** | todo | Tüm derslerin çıktı matrisi | Kabul: Doğrulanmış payda ve konu listesi. | Kanıt: —
+- [ ] **M01-T04** | in_progress | Tüm derslerin çıktı matrisi | Kabul: Doğrulanmış payda ve konu listesi. | Kanıt: curriculum/grade-06/outcomes/*.json (454 çıktı, partially_verified, text_rights unverified); kalan: insan/öğretmen doğrulaması ve haftalık çizelge (M01-T03 engeli)
 
 - [ ] **M01-T05** | todo | Soru kaynakları ve haklar | Kabul: İzin/erişim matrisi. | Kanıt: —
 
@@ -30,11 +30,11 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [x] **M02-T01** | done | PWA ve monorepo kur | Kabul: Yerel build. | Kanıt: reports/evidence/M02-T01-platform.md (typecheck 0 hata, vitest 14/14, build OK, Playwright 32/32 tablet)
 
-- [ ] **M02-T02** | in_progress | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: packages/game-sdk (protokol/host/manifest birim testleri 14/14); kalan: gerçek GA oyunu ↔ kabuk iframe E2E
+- [x] **M02-T02** | done | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: packages/game-sdk birim testleri 14/14; tests/e2e/pizza.spec.ts gerçek GA oyunu ↔ kabuk iframe, 8 tablet profilinde PASS (48/48); reports/evidence/M04-T01-pizza-slice.md
 
 - [ ] **M02-T03** | todo | Öğrenci arayüzü | Kabul: Ders/konu/oyun akışı. | Kanıt: —
 
-- [ ] **M02-T04** | in_progress | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: apps/academy/src/storage.ts + storage.test.ts (5/5: takma kimlik, idempotent deneme, kapat-aç geri yükleme, tekrar takvimi, dışa aktar/sil); PWA offline yeniden açılış e2e PASS; kalan: oyun içi kayıt→uçak modu→devam E2E (pilot)
+- [x] **M02-T04** | done | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: storage.test.ts 5/5; attempts.test.ts 2/2; tests/e2e/pizza.spec.ts "oyun içi kayıt → çevrimdışı yeniden açılış → kaldığı yerden devam" 8 profilde PASS (Chromium çevrimdışı emülasyonu). Gerçek cihaz uçak modu M02-T06'da ayrıca doğrulanacak
 
 - [ ] **M02-T05** | todo | Erişilebilirlik ve ses | Kabul: Dokunmatik/klavye/metin alternatifleri. | Kanıt: —
 
@@ -62,7 +62,7 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 ### M04-S01 — Uygulama
 
-- [ ] **M04-T01** | todo | Matematik pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
+- [ ] **M04-T01** | in_progress | Matematik pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: games/grade-06/G06-01-07 birim 1–4 (L01–L16) oynanabilir; reports/evidence/M04-T01-pizza-slice.md; kalan: birim 5–13, transfer/sınav seviyeleri, G6 premium inceleme, G7, gerçek cihaz/öğrenci
 
 - [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
 

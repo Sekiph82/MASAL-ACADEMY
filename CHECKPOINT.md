@@ -1,11 +1,10 @@
 # CHECKPOINT
 
 - Aktif GOAL: GOAL.md
-- Aktif milestone: M01 (paralel: M02 platform)
-- Aktif sprint: M01-S01
-- Aktif görev: M04-T01 Pizza pilotu dikey dilim (birim 1-4) + M02-T02/T04 E2E; M01-T03 müfredat ajanı arka planda
-- Son başarılı testler: `ga validate games/circuits` 8/8 PASS; plain starter 8/8 PASS (2026-12-14)
+- Aktif milestone: M04 (pilot), paralel M01-T04
+- Aktif görev: M04-T01 Pizza pilotu — birim 1–4 tamam ve testli; sıradaki birim 5 (karışık sayı / 1'i aşan toplam) ve çıkarma
+- Son başarılı testler (2026-12-14): vitest 53/53; Playwright 56/56; ga validate 7 PASS; typecheck 0 hata; build OK
 - Son commit: bkz. `git log -1`
-- Kesin nokta: upstream incelendi ve sabitlendi; mimari karar: oyunlar GA plain paketi + PWA kabuğu iframe köprüsü.
-- Sıradaki yürütülebilir görev: M01-T03 (MEB TYMM 6. sınıf program kaynak manifesti), M02-T01 (monorepo + PWA build).
-- Yeniden başlatma: `bash scripts/fetch-upstream.sh` → `vendor/game-anything`; `npx playwright install chromium` gerekirse.
+- Kesin nokta: oyun GA plain paketi + PWA kabuğu iframe köprüsü; GA akış katmanı kapalı (`data-ga-flow="off"`), başlat/duraklat kabukta.
+- Sıradaki yürütülebilir görevler: M04-T01 birim 5+; M03-T01 özgün soru bankası (pizza kazanımları); M03-T05 ebeveyn raporu; M04-T02 fen pilotu.
+- Yeniden başlatma: `bash scripts/fetch-upstream.sh`; `npx playwright install chromium`; `npm ci`; `npm run build`; `npx vitest run`; `npx playwright test`; `node scripts/verify-games.mjs`.

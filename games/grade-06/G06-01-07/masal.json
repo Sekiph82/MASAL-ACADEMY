@@ -1,0 +1,256 @@
+{
+  "id": "G06-01-07",
+  "subjectId": "MAT",
+  "title": "Pizza İmparatorluğu",
+  "topic": "Kesirler: kavram, denklik, toplama (dikey dilim: birim 1–4)",
+  "entry": "games/G06-01-07/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "Birim 1–2 (kesir kavramı, denk kesir) TYMM 2026 6. sınıfta ayrı çıktı değil: önkoşul/onarım içeriği (5. sınıf doğrulaması bekliyor). Birim 3–4 MAT.6.1.7 ve MAT.6.1.4'ü kısmen destekler; gerçek yaşam problemi transferi sonraki birimlerde.",
+  "outcomeIds": [
+    "G6-MAT-4",
+    "G6-MAT-7"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-07-L01",
+      "title": "Eş dilim keşfi",
+      "phase": "model",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_CONCEPT_DEN",
+        "E_UNEQUAL",
+        "E_NUM_COUNT",
+        "E_DEN_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L02",
+      "title": "Siparişi hazırla",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_DEN_COUNT",
+        "E_NUM_COUNT",
+        "E_SWAP",
+        "E_PARTWHOLE"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L03",
+      "title": "Çırağın kesimi",
+      "phase": "diagnostic",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_UNEQUAL",
+        "E_PARTWHOLE",
+        "E_DEN_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L04",
+      "title": "Tek başına sipariş",
+      "phase": "independent",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_DEN_COUNT",
+        "E_NUM_COUNT",
+        "E_SWAP",
+        "E_PARTWHOLE"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L05",
+      "title": "Aynı miktar, büyük dilim",
+      "phase": "model",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_CONCEPT_EQ",
+        "E_NOT_EQUIV",
+        "E_DEN_COUNT",
+        "E_NUM_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L06",
+      "title": "Sadeleştirme tezgâhı",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_NOT_COMMON",
+        "E_NOT_EQUIV",
+        "E_REDUCE_NUM_ONLY",
+        "E_DEN_COUNT",
+        "E_NUM_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L07",
+      "title": "Yarım kalan sadeleştirme",
+      "phase": "diagnostic",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_REDUCE_NUM_ONLY",
+        "E_NOT_EQUIV"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L08",
+      "title": "Tek başına sadeleştir",
+      "phase": "independent",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_NOT_COMMON",
+        "E_NOT_EQUIV",
+        "E_REDUCE_NUM_ONLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L09",
+      "title": "Tabakları birleştir",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_CONCEPT_ADD",
+        "E_NUM_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L10",
+      "title": "Eş paydalı toplama",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_ADD_NUM",
+        "E_DEN_SUM"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L11",
+      "title": "Payda toplanır mı?",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_DEN_SUM"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L12",
+      "title": "Tek başına topla",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_ADD_NUM",
+        "E_DEN_SUM"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L13",
+      "title": "Farklı dilimler",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_UNLIKE_PARTS",
+        "E_DEN_SUM",
+        "E_DEN_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L14",
+      "title": "Ortak payda tarifi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_DEN_SUM",
+        "E_SCALE_DEN",
+        "E_SCALE_NUM",
+        "E_ADD_NUM",
+        "E_DEN_COUNT",
+        "E_NUM_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L15",
+      "title": "Çırağın toplaması",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_DEN_SUM",
+        "E_SCALE_NUM",
+        "E_ADD_NUM"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L16",
+      "title": "Tek başına ortak payda",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_NOT_MULTIPLE",
+        "E_SCALE_NUM",
+        "E_ADD_NUM",
+        "E_DEN_SUM",
+        "E_SCALE_DEN",
+        "E_REDUCE"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_DEN_COUNT": "G06-01-07-L02",
+    "E_NUM_COUNT": "G06-01-07-L02",
+    "E_SWAP": "G06-01-07-L02",
+    "E_CONCEPT_DEN": "G06-01-07-L01",
+    "E_UNEQUAL": "G06-01-07-L03",
+    "E_PARTWHOLE": "G06-01-07-L03",
+    "E_NOT_EQUIV": "G06-01-07-L05",
+    "E_CONCEPT_EQ": "G06-01-07-L05",
+    "E_NOT_COMMON": "G06-01-07-L06",
+    "E_REDUCE": "G06-01-07-L06",
+    "E_REDUCE_NUM_ONLY": "G06-01-07-L07",
+    "E_DEN_SUM": "G06-01-07-L11",
+    "E_ADD_NUM": "G06-01-07-L10",
+    "E_CONCEPT_ADD": "G06-01-07-L09",
+    "E_UNLIKE_PARTS": "G06-01-07-L13",
+    "E_LCM": "G06-01-07-L14",
+    "E_NOT_MULTIPLE": "G06-01-07-L14",
+    "E_SCALE_DEN": "G06-01-07-L14",
+    "E_SCALE_NUM": "G06-01-07-L15",
+    "E_METHOD": "G06-01-07-L14"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "modes/guided/starters/browser (ga init --engine plain)",
+      "game/ga-kernel.js",
+      "game/i18n.js (tr uyarlaması)",
+      "modes/guided/style-packs/flat-vector",
+      "harness/cli ga validate"
+    ],
+    "customCodeRationale": "rules.js ve main.js konuya özgü: kesir temsili, adım doğrulama, hata kodları ve MASAL köprüsü upstream'de yok. Ses WebAudio sentezi."
+  },
+  "assetLicenses": [
+    "style-flat-vector display.woff2 + display-latin-ext.woff2: Atkinson Hyperlegible Next, OFL-1.1",
+    "Pizza/müşteri/mutfak: kodla çizilmiş özgün vektör (canvas), MASAL"
+  ]
+}
