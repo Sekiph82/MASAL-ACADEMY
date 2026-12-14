@@ -1,0 +1,158 @@
+# tasks.md
+
+Durumlar: todo | in_progress | done | blocked | owner approval. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
+
+## M01 — Kaynak ve keşif
+
+### M01-S01 — Uygulama
+
+- [ ] **M01-T01** | todo | Git ve mevcut dizin denetimi | Kabul: Repo durumu ve yetki raporu. | Kanıt: —
+
+- [ ] **M01-T02** | todo | Game-Anything upstream incelemesi | Kabul: Commit, lisans, gerçek özellikler ve smoke test. | Kanıt: —
+
+- [ ] **M01-T03** | todo | Resmi ders çizelgesi ve programlar | Kabul: 2026-2027 kaynak manifesti ve çelişkiler. | Kanıt: —
+
+- [ ] **M01-T04** | todo | Tüm derslerin çıktı matrisi | Kabul: Doğrulanmış payda ve konu listesi. | Kanıt: —
+
+- [ ] **M01-T05** | todo | Soru kaynakları ve haklar | Kabul: İzin/erişim matrisi. | Kanıt: —
+
+- [ ] **M01-T06** | todo | Oyun kataloğu üret | Kabul: Her konu için mekanik ve çıktı eşlemesi. | Kanıt: —
+
+- [ ] **M01-T07** | todo | Upstream yeniden kullanım matrisi ve gerçek araç smoke testleri | Kabul: docs/TABLET_FIRST.md ve docs/GAME_ANYTHING.md ilgili kriterleri, gerçek test ve rapor. | Kanıt: —
+
+- [ ] **M01-T08** | todo | Her konu için premium oyun tasarım kataloğu | Kabul: Doğrulanmış çıktı, özgün mekanik, G6 tasarım planı. | Kanıt: —
+
+- [ ] **M01-T09** | todo | 150 adayın resmi çıktılarla tek tek mutabakatı ve G7 seviye tasarımları | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: —
+
+## M02 — Platform
+
+### M02-S01 — Uygulama
+
+- [ ] **M02-T01** | todo | PWA ve monorepo kur | Kabul: Yerel build. | Kanıt: —
+
+- [ ] **M02-T02** | todo | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: —
+
+- [ ] **M02-T03** | todo | Öğrenci arayüzü | Kabul: Ders/konu/oyun akışı. | Kanıt: —
+
+- [ ] **M02-T04** | todo | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: —
+
+- [ ] **M02-T05** | todo | Erişilebilirlik ve ses | Kabul: Dokunmatik/klavye/metin alternatifleri. | Kanıt: —
+
+- [ ] **M02-T06** | todo | Android tablet ortak kontrol, ekran ölçekleme ve offline adaptörü | Kabul: docs/TABLET_FIRST.md ve docs/GAME_ANYTHING.md ilgili kriterleri, gerçek test ve rapor. | Kanıt: —
+
+- [ ] **M02-T07** | todo | Ortak premium görsel/ses ve etkileşim sistemi | Kabul: Upstream reuse, tablet dokunmatik ve erişilebilirlik testleri. | Kanıt: —
+
+## M03 — Ölçme motoru
+
+### M03-S01 — Uygulama
+
+- [ ] **M03-T01** | todo | Soru bankası ve import | Kabul: Şema, kaynak, hak ve cevap doğrulama. | Kanıt: —
+
+- [ ] **M03-T02** | todo | Test motoru | Kabul: Soru türleri ve puan testleri. | Kanıt: —
+
+- [ ] **M03-T03** | todo | Kazanım analizi | Kabul: Düşük veri ve yanlış çıktı senaryoları. | Kanıt: —
+
+- [ ] **M03-T04** | todo | Öneri ve tekrar motoru | Kabul: Seviye yönlendirme ve farklı soru. | Kanıt: —
+
+- [ ] **M03-T05** | todo | Ebeveyn yerel raporu | Kabul: Kanıt ve ilerleme görünümü. | Kanıt: —
+
+- [ ] **M03-T06** | todo | Akademik işlem adımı, rubrik ve yardım düzeyi veri modeli | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: —
+
+## M04 — Pilot
+
+### M04-S01 — Uygulama
+
+- [ ] **M04-T01** | todo | Matematik pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
+
+- [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
+
+- [ ] **M04-T03** | todo | İki pilot uçtan uca döngü | Kabul: Oyun-test-tekrar E2E. | Kanıt: —
+
+- [ ] **M04-T04** | todo | Gerçek cihaz ve öğrenci pilotu | Kabul: G5 raporu; kullanıcı katılımı gerekir. | Kanıt: —
+
+- [ ] **M04-T05** | todo | Üretim standardı revizyonu | Kabul: Pilot bulguları ve ölçülen hız. | Kanıt: —
+
+- [ ] **M04-T06** | todo | İki pilotta upstream üretim/export ve Android tablet performans kanıtı | Kabul: docs/TABLET_FIRST.md ve docs/GAME_ANYTHING.md ilgili kriterleri, gerçek test ve rapor. | Kanıt: —
+
+- [ ] **M04-T07** | todo | İki pilot premium kalite incelemesi ve revizyon | Kabul: G6 insan incelemesi, gerçek cihaz, kanıtlı puan ve revizyon. | Kanıt: —
+
+- [ ] **M04-T08** | todo | Pizza ve fen pilotunda G7 bağımsız transfer ve hata yönlendirme testleri | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: —
+
+## M05 — Ders üretimi
+
+### M05-S01 — Uygulama
+
+- [ ] **M05-T01** | todo | Matematik oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T02** | todo | Fen oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T03** | todo | Türkçe oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T04** | todo | İngilizce oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T05** | todo | Sosyal bilgiler oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T06** | todo | Din kültürü oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T07** | todo | Bilişim oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T08** | todo | Görsel sanatlar oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T09** | todo | Müzik oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T10** | todo | Beden eğitimi oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
+
+- [ ] **M05-T11** | todo | Her oyun için G7 kanıtı ve müfredat kapsam kontrolü | Kabul: ACADEMIC_TRANSFER.md ve G7 kanıt raporu. | Kanıt: —
+
+## M06 — Entegrasyon
+
+### M06-S01 — Uygulama
+
+- [ ] **M06-T01** | todo | Ünite ve yazılı hazırlık testleri | Kabul: Resmi kaynak ve kapsam testi. | Kanıt: —
+
+- [ ] **M06-T02** | todo | Aralıklı tekrar ve raporlar | Kabul: Takvim ve gecikmeli ölçüm. | Kanıt: —
+
+- [ ] **M06-T03** | todo | Yetkilendirme ve senkronizasyon | Kabul: Güvenlik ve idempotency testleri. | Kanıt: —
+
+- [ ] **M06-T04** | todo | Bulut dağıtımı | Kabul: Hesap ve dağıtım onayı; ücretsiz kota kontrolü. | Kanıt: —
+
+- [ ] **M06-T05** | todo | Seçmeli ders kapsamı | Kabul: Okul ders listesi onayı; bağımsız görevler sürer. | Kanıt: —
+
+## M07 — Yayın
+
+### M07-S01 — Uygulama
+
+- [ ] **M07-T01** | todo | Tam müfredat denetimi | Kabul: Eksik çıktı ve soru kaynak raporu. | Kanıt: —
+
+- [ ] **M07-T02** | todo | Tüm oyunların regresyonu | Kabul: G0–G4 ve G6 kanıtları. | Kanıt: —
+
+- [ ] **M07-T03** | todo | Gerçek cihaz ve kullanıcı kabulü | Kabul: G5 ve açık kusurlar. | Kanıt: —
+
+- [ ] **M07-T04** | todo | Yedekleme ve veri silme | Kabul: Restore ve silme testleri. | Kanıt: —
+
+- [ ] **M07-T05** | todo | v1 teslim | Kabul: Sürüm, kurulum ve kullanım dokümanı. | Kanıt: —
+
+- [ ] **M07-T06** | todo | Tüm oyunlarda Android tablet regresyonu ve upstream kullanım denetimi | Kabul: docs/TABLET_FIRST.md ve docs/GAME_ANYTHING.md ilgili kriterleri, gerçek test ve rapor. | Kanıt: —
+
+- [ ] **M07-T07** | todo | Her oyunda premium kalite ve içerik denetimi | Kabul: G6 raporu, gerçek cihaz, bağımsız oynanış incelemesi; başarısız oyun yayınlanmaz. | Kanıt: —
+
+## Android kapsam notu
+Tüm cihaz, dağıtım ve regresyon görevleri yalnızca Android tablet öğrenci oyunlarını hedefler. M02-T06: Chrome/PWA kurulum, dokunmatik ve offline; M04-T06: gerçek Android pilot performansı; M07-T03 ve M07-T06: gerçek Android kabulü. Windows geliştirme ortamı ve tarayıcı ebeveyn paneli korunur. APK isteğe bağlıdır, ayrı zorunlu görev değildir.
+
+## Zorunlu hedef cihaz profili
+Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mevcut Android sürümü ve gerçek cihaz performansı doğrulanmadan cihaz kabulü tamamlanmış sayılmaz.
+
+## v5 — Premium oyun kalitesi (P0)
+`docs/GAME_QUALITY.md` ve `docs/GAME_CONTENT_PLAN.md` bağlayıcıdır. Her oyun öğretici, eğlenceli, anlamlı etkileşimli ve görsel/işitsel olarak tamamlanmış olmalı. G6 kapısı her oyun için zorunlu; iki pilot G6 doğrulanmadan seri yayına geçme. Game-Anything maksimum doğrulanmış yeniden kullanım, MEB test ve eksik kazanım döngüsü, Android SM-X810 hedefi korunur. Kaliteyi üretim hızına veya oyun sayısına feda etme.
+
+
+## v7 Ayrıntılı seviye sözleşmesi
+`docs/level-plans/GAME_LEVELS.json` ve ders dosyaları 150 aday oyunun ayrı seviye envanteridir. Her doğrulanmış seviyeyi ayrı alt göreve dönüştür; konuya özgü mekanik, öğretim, bağımsız çözüm, hata eşlemesi, özgün varyantlar ve kaynaklı değerlendirme kanıtı olmadan done yapma. Müfredat dışı aday seviyeleri zorunlu kapsamdan ayır. Önceki premium kalite, SM-X810 ve upstream tekrar kullanım şartları aynen geçerlidir.
+
+## v8 — Derin öğretim ve görev envanteri (P0)
+`docs/level-plans/GAME_LEVELS.json` v7 seviyelerinin yerine geçer; v7 örnekleri JSON içinde korunmuştur. `docs/DEEP_LEARNING.md` bağlayıcıdır. Her aday oyun 150–200 gerçekten farklı görev hedefler; başlangıç bütçesi 180 (165 özgün + 15 izinli MEB). Bu sayı yazılmış içerik değil planlama hedefidir. Resmi öğrenme çıktısı, görev şablonu, somut örnek, doğrulanmış cevap/rubrik, hata kodu, tekrar eşlemesi ve Android dokunmatik kanıtı olmadan tamamlandı işaretleme. Aynı sorunun yalnız sayıları değiştirilerek çoğaltılması tek başına çeşitlilik değildir. MEB kapsamına aykırı içeriği ayrı zenginleştirme olarak işaretle; kapsam doğrulanınca seviyeleri ekle/birleştir ve gerekçeyi kaydet. Öğrenciye tüm görevleri zorunlu kılma; ustalık/ön test ile atlama ve kısa oturumlar sağla. Game-Anything maksimum doğrulanmış yeniden kullanım ve premium kalite korunur.
+
+### M05-S02 — Derin öğretim ve görev üretimi
+- [ ] **M05-T12** | todo | 150 aday oyun için müfredat doğrulaması ve v8 seviye incelemesi | Kabul: her seviyenin konuya özgü somut görevleri, önkoşulları, kapsamı ve hata eşlemesi doğrulanmış.
+- [ ] **M05-T13** | todo | Her oyun için 150–200 farklı görev üretimi | Kabul: görev envanteri, cevap/rubrik ve çeşitlilik denetimi; 180 başlangıç hedefi; MEB kaynak izinleri ayrı.
+- [ ] **M05-T14** | todo | Öğrenme derinliği ve transfer kapısı | Kabul: rehberli uygulama, bağımsız çözüm, hata onarımı, gecikmeli ölçüm ve gerçek öğrenci kanıtı; pilotlar seri üretimden önce.

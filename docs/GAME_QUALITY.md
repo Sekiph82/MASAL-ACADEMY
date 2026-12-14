@@ -1,0 +1,18 @@
+# P0 — Premium eğitim oyunu standardı
+Her oyun bağımsız, tamamlanmış bir oyun deneyimi olmalı: özgün dünya, amaç, anlamlı seçim, etkileşimli öğretim, ilerleyen zorluk, tatmin edici geri bildirim ve final görevi. Eğlence öğretimin yerine geçmez; öğretim de oyun dekoruna indirgenmez. Oyun dışındaki MEB değerlendirmesi korunur.
+
+## Tasarım ve içerik
+- Her konu için oyuncunun rolü, hedefi, temel oyun döngüsü, en az üç anlamlı etkileşim türü (konuya uygun seç), öğretim senaryosu, yanlış kavramlar, farklı görev varyasyonları ve final transfer görevi tasarla. Üç etkileşim türü pedagojik olarak uygun değilse gerekçeli alternatif tasarım incelemesi yap; yapay çeşitlilik üretme.
+- İlk dakikada oynanabilir öğretici başlangıç; uzun metin duvarı yerine göster, denet, açıkla. İpucu kademeli, hata geri alınabilir, başarısızlık öğretici. Süre baskısı zorunlu değil.
+- Oyun dünyası ve mekanik, doğru öğrenme çıktısına bağlı olmalı; yalnızca soru cevaplayarak ilerlenen şablonlar, renk değiştirilmiş klonlar ve bitmemiş prototipler kabul edilmez.
+- Önerilen oturum 5–15 dakika; uzun oyunlar kaydedilebilir bölümlere ayrılır. Seviyelerin sayısı konuya göre belirlenir. Tekrar oynandığında yeni durumlar ve görevler sun; matematiksel/bilimsel kurallar değişmez.
+- Ortak karakterler ve görsel dil kullanılabilir, fakat konuya uygun ortam, animasyon ve mekanik şarttır. 11 yaş düzeyine uygun, aşırı çocuksu olmayan sanat yönetimi. Özgün veya izinli varlıklar, tutarlı ışık/renk, okunaklı tipografi, tamamlanmış UI, bağlamsal animasyonlar, müzik ve ses efektleri; ayrı ses kontrolleri ve altyazı. Placeholder varlıklar yayınlanmaz.
+- Tab S9+ üzerinde dokunma, sürükleme, gerektiğinde çoklu dokunma ve isteğe bağlı S Pen; 2D/2.5D/3D seçimi öğrenmeye göre. 60 FPS hedefi, 120 FPS zorunlu değil; kalite ayarı, ısınma ve bellek ölçümü. Çevrimdışı kayıt, duraklatma, devam etme. Reklam, rastgele ücretli ödül, zorlayıcı seri yok.
+- Game-Anything'in doğrulanmış motor, tür, stil, asset, ses, test ve export araçlarını mümkün olan en geniş ölçüde kullan. Her oyun için upstream bileşen/commit, uyarlama ve kullanılmayan uygun bileşenlerin gerekçesini kaydet. Lisans ve maliyet sınırlarını koru.
+
+## G6 — Premium deneyim kapısı (her oyun)
+Her ölçüt 0–5: 0 yok, 1 kırık, 2 zayıf, 3 yeterli, 4 iyi, 5 üstün. Ağırlıklı puan = toplam(ağırlık × puan/5). Öğretim %25, akademik doğruluk ve transfer %15, eğlence/oyun döngüsü %20, anlamlı etkileşim %15, sanat/animasyon %10, ses/UI/erişilebilirlik %10, teknik akıcılık %5. Toplam >=90/100 ve her ölçüt >=4/5; G0–G5 ayrıca geçerli. Kritik hata, yanlış bilgi, placeholder, ilerlemeyi engelleyen kusur veya yalnızca test dekoru doğrudan ret. Puan kanıtlı inceleme, ekran görüntüsü/video ve oynanış kaydıyla desteklenir; otomatik test eğlenceyi kanıtlamaz. Her oyun için bağımsız insan oynanış incelemesi ve gerçek SM-X810 kabulü; öğrenci katılımı gönüllü, yoksa öğrenci etkisi doğrulanmadı olarak kalır. Başarısız oyun revizyona döner, bağımsız üretim sürer. Seri üretim öncesi iki pilotun G6 standardını doğrula.
+
+
+## v6 — Akademik transfer zorunluluğu (P0)
+`docs/ACADEMIC_TRANSFER.md`, `docs/GAME_CONTENT_PLAN.md`, `docs/game-plans/` ve pilot `docs/PIZZA_GDD.md` bağlayıcıdır. Öğrenci yalnız oyun hareketiyle değil, yöntemi açıklayarak ve yeni sınav görevinde bağımsız çözerek öğrenmeyi gösterir. Yardımlar aşamalı azalır; gerçek MEB soruları ayrı kaynak/hak doğrulamasına tabidir. 150 aday kesin müfredat değildir. Her oyunda özgün oyun döngüsü, kritik işlem adımları, yeni bağlam transferi, hata→seviye eşlemesi ve ayrı bağımsız değerlendirme kanıtı zorunlu. G7 akademik transfer kapısı geçilmeden done/yayın yok. Gerçek öğrenci doğrulaması yoksa bunu raporla; ajan testini öğrenci öğrenmesi diye sunma.

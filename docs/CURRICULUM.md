@@ -1,0 +1,5 @@
+# Müfredat ve kaynak yönetimi
+Kaynak adayları: https://tymm.meb.gov.tr/ogretim-programlari ; https://mufredat.meb.gov.tr/ ; https://odsgm.meb.gov.tr/ ; https://www.eba.gov.tr/ ; https://mebi.eba.gov.tr/ ; https://yardimcikaynaklar.meb.gov.tr/ . Bunlar başlangıç adresleridir; erişim, sınıf kapsamı ve güncellik doğrulanacaktır.
+Her ders için resmi haftalık çizelge, yürürlük tarihi, program PDF/URL, erişim tarihi, belge hash, sayfa, tema, konu, resmi çıktı kodu ve metni (izin dahilinde) kaydet. Çelişkileri reports/curriculum-conflicts.md dosyasına yaz. Çıktı kodu yoksa yerel ID ver ve resmi kod gibi gösterme.
+Matris: outcome_id -> game_id -> level_id -> öğretim etkinliği -> bağımsız görev -> question_ids -> kaynak -> QA. Kapsam = doğrulanmış ve test edilmiş çıktı / doğrulanmış toplam çıktı. Bilinmeyen payda için yüzde verme.
+Soru hakları: public erişim yeniden yayın izni değildir. Her kaynak için izin durumu, atıf, kullanım koşulları ve erişim kaydet. İzin yoksa bağlantı ve manuel sonuç girişi; özgün eşdeğer soru ayrı etiketlenir. Harici testte soru bazlı sonuç yoksa eksik analizi kesinmiş gibi gösterilmez. PDF metinleri ve görselleri izinsiz repoya alma.
