@@ -28,9 +28,9 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 ### M02-S01 — Uygulama
 
-- [ ] **M02-T01** | todo | PWA ve monorepo kur | Kabul: Yerel build. | Kanıt: —
+- [x] **M02-T01** | done | PWA ve monorepo kur | Kabul: Yerel build. | Kanıt: reports/evidence/M02-T01-platform.md (typecheck 0 hata, vitest 14/14, build OK, Playwright 32/32 tablet)
 
-- [ ] **M02-T02** | todo | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: —
+- [ ] **M02-T02** | in_progress | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: packages/game-sdk (protokol/host/manifest birim testleri 14/14); kalan: gerçek GA oyunu ↔ kabuk iframe E2E
 
 - [ ] **M02-T03** | todo | Öğrenci arayüzü | Kabul: Ders/konu/oyun akışı. | Kanıt: —
 

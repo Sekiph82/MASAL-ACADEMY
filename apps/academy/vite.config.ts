@@ -1,0 +1,40 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// Android tablet Chrome için kurulabilir, çevrimdışı çalışan PWA. Ücretli servis yok.
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'auto',
+      includeAssets: ['icons/*.svg'],
+      manifest: {
+        name: 'MASAL Akademi',
+        short_name: 'MASAL',
+        description: '6. sınıf için oyunla öğren, sına, eksiğini tamamla.',
+        lang: 'tr',
+        dir: 'ltr',
+        start_url: '.',
+        scope: '.',
+        display: 'standalone',
+        orientation: 'landscape',
+        background_color: '#0f1830',
+        theme_color: '#0f1830',
+        icons: [
+          { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icons/icon-maskable.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Oyun paketleri dahil tüm yerel dosyalar önbelleğe alınır; üçüncü taraf istek yok.
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,json,ogg,mp3,woff2}'],
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        navigateFallbackDenylist: [/^\/games\//],
+      },
+    }),
+  ],
+  build: { target: 'es2022', sourcemap: true },
+  server: { port: 5173 },
+});

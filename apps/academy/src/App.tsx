@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react';
+import type { MasalManifest } from '@masal/game-sdk';
+import { loadCatalog, type Catalog, type Subject } from './catalog';
+import { GamePlayer } from './GamePlayer';
+
+type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'game'; subject: Subject; game: MasalManifest };
+
+export function App() {
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>({ kind: 'home' });
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    loadCatalog().then(setCatalog, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  if (view.kind === 'game') {
+    return <GamePlayer game={view.game} muted={muted} onExit={() => setView({ kind: 'subject', subject: view.subject })} />;
+  }
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <h1>MASAL Akademi</h1>
+        <button type="button" className="btn ghost" aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
+          {muted ? '🔇 Ses kapalı' : '🔊 Ses açık'}
+        </button>
+      </header>
+      {error && <p role="alert" className="error">{error}</p>}
+      {!catalog && !error && <p aria-live="polite">Yükleniyor…</p>}
+      {catalog && view.kind === 'home' && (
+        <main>
+          <h2 className="section-title">Dersler</h2>
+          <ul className="grid" aria-label="Dersler">
+            {catalog.subjects.map((s) => (
+              <li key={s.id}>
+                <button type="button" className="card" onClick={() => setView({ kind: 'subject', subject: s })}>
+                  <span className="card-title">{s.name}</span>
+                  <span className="card-meta">{s.games.length} oyun hazır</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </main>
+      )}
+      {catalog && view.kind === 'subject' && (
+        <main>
+          <button type="button" className="btn ghost" onClick={() => setView({ kind: 'home' })}>
+            ← Dersler
+          </button>
+          <h2 className="section-title">{view.subject.name}</h2>
+          {view.subject.games.length === 0 && <p>Bu dersin oyunları hazırlanıyor.</p>}
+          <ul className="grid" aria-label={`${view.subject.name} oyunları`}>
+            {view.subject.games.map((g) => (
+              <li key={g.id}>
+                <button type="button" className="card" onClick={() => setView({ kind: 'game', subject: view.subject, game: g })}>
+                  <span className="card-title">{g.title}</span>
+                  <span className="card-meta">{g.topic}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </main>
+      )}
+    </div>
+  );
+}
