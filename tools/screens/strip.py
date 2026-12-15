@@ -1,7 +1,8 @@
 """Sahip görsellerinden değişken alanları (örnek ad, sayılar) siler; sayfa bu alanlara canlı veriyi yazar.
 Neden: görsellerde örnek/gerçek görünen kişi adları ve sayılar var; kişisel veri depoya girmez.
 Kullanım (repo kökünden): python tools/screens/strip.py EKRAN KAYNAK.png ÇIKTI.webp
-Bölge: (x0, y0, x1, y1, tümü) — tümü=True ise bölgenin hepsi, değilse yalnız açık renk yazı pikselleri silinir."""
+Bölge: (x0, y0, x1, y1, kip) — True: bölgenin hepsi; False: açık renk yazı; 'dark': açık zemindeki koyu yazı;
+(r, g, b): bölge düz renkle doldurulur (sayfa o alana kendi tablosunu çizer)."""
 import sys
 import cv2
 import numpy as np
@@ -34,20 +35,43 @@ SCREENS = {
         (1120, 865, 1255, 889, True),   # devam kartı çubuğu
         (1254, 860, 1310, 892, False),  # "%40"
     ],
+    'ogretmen-sinifim': [
+        (380, 4, 612, 44, False), (380, 44, 762, 80, False),   # öğretmen adı ve branşı (örnek)
+        (1300, 6, 1338, 40, True),                              # bildirim rozeti
+        (376, 276, 504, 314, 'dark'), (596, 272, 644, 312, 'dark'), (810, 282, 858, 320, 'dark'),
+        (1042, 272, 1150, 314, 'dark'), (1285, 272, 1380, 312, 'dark'), (1518, 272, 1652, 312, 'dark'),  # özet sayılar
+        (540, 348, 680, 382, False),                            # "(22 Öğrenci)"
+        (556, 398, 658, 426, 'dark'),                           # "İngilizce Başarı" (ders adı sayfada yazılır)
+        (292, 431, 1237, 813, (248, 250, 253)),                 # örnek öğrenci tablosu (sayfa gerçek listeyi çizer)
+        (293, 826, 548, 870, (241, 246, 253)),                  # sayfa numaraları
+        (1050, 830, 1222, 864, 'dark'),                         # "Toplam 22 öğrenci"
+        (1356, 660, 1596, 692, 'dark'), (1356, 730, 1596, 762, 'dark'), (1356, 800, 1596, 832, 'dark'),  # özet örnekleri
+    ],
 }
 
 def strip(spots, src, out):
     im = cv2.cvtColor(np.array(Image.open(src).convert('RGB')), cv2.COLOR_RGB2BGR)
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
     mask = np.zeros(im.shape[:2], np.uint8)
+    fills = []
     for x0, y0, x1, y1, full in spots:
-        if full:
+        if isinstance(full, tuple):
+            fills.append((x0, y0, x1, y1, full))
+            continue
+        if full == 'dark':
+            roi = hsv[y0:y1, x0:x1]
+            m = ((roi[..., 2] < 170) | ((roi[..., 1] > 110) & (roi[..., 2] < 235))).astype(np.uint8) * 255
+            mask[y0:y1, x0:x1] = np.maximum(mask[y0:y1, x0:x1], cv2.dilate(m, np.ones((3, 3), np.uint8), iterations=2))
+            continue
+        if full is True:
             mask[y0:y1, x0:x1] = 255
             continue
         roi = hsv[y0:y1, x0:x1]
         m = ((roi[..., 1] < 90) & (roi[..., 2] > 165)).astype(np.uint8) * 255
         mask[y0:y1, x0:x1] = np.maximum(mask[y0:y1, x0:x1], cv2.dilate(m, np.ones((5, 5), np.uint8), iterations=2))
     clean = cv2.inpaint(im, mask, 7, cv2.INPAINT_TELEA)
+    for x0, y0, x1, y1, (r, g, b) in fills:
+        clean[y0:y1, x0:x1] = (b, g, r)
     Image.fromarray(cv2.cvtColor(clean, cv2.COLOR_BGR2RGB)).save(out, quality=92, method=6)
     print('ok', out)
 

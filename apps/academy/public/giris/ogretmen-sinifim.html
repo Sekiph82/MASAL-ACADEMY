@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Sınıfım</title>
+<style>
+  /* Sahibin öğretmen "Sınıfım" görseli (1670×942) birebir sahne. Örnek öğretmen adı, örnek öğrenci tablosu ve
+     sayılar tools/screens/strip.py ile silindi; burada öğretmenin bu cihazda eklediği gerçek sınıf listesi çizilir. */
+  html, body { margin: 0; height: 100%; background: #0f2a8a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body::before { content: ""; position: fixed; inset: -40px; background: url("ogretmen-sinifim.webp") center bottom / cover no-repeat; filter: blur(28px) brightness(.85); }
+  .stage { position: absolute; left: 50%; top: 0; transform: translateX(-50%); aspect-ratio: 1670 / 942; container-type: inline-size;
+    width: min(100vw, calc(100dvh * 1670 / 942)); background: url("ogretmen-sinifim.webp") center / 100% 100% no-repeat;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #1c2c6e; }
+  .t { position: absolute; margin: 0; white-space: nowrap; font-weight: 800; line-height: 1; transform: translateY(-50%); }
+  .w { color: #fff; text-shadow: 0 .12cqw .25cqw #0a1446cc; }
+  /* px → %: x/1670, y/942 */
+  .tname { left: 23.05%; top: .7%; font-size: 2.1cqw; transform: none; max-width: 20%; overflow: hidden; text-overflow: ellipsis; }
+  .tsub { left: 23.05%; top: 6.5%; font-size: 1.45cqw; font-weight: 600; }
+  .val { font-size: 2.05cqw; }
+  .val small { font-size: .75em; }
+  .up { color: #20a020; font-size: .7em; }
+  #body { position: absolute; left: 17.49%; top: 45.75%; width: 56.59%; height: 40.55%; }
+  .rw { position: absolute; left: 0; right: 0; height: 10%; font-size: 1.15cqw; font-weight: 700; color: #1c2c6e; border-bottom: 1px solid #dfe6f5; }
+  .rw.me { background: #fbe3f1; border-radius: 1cqw; }
+  .rw > * { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; white-space: nowrap; }
+  .rw .no { left: 2.2%; transform: translate(-50%, -50%); }
+  .rw .nm { left: 6.1%; max-width: 18.5%; overflow: hidden; text-overflow: ellipsis; }
+  .rw .bar { left: 25.9%; width: 9.5%; height: 34%; border-radius: 1cqw; background: #d5dcef; overflow: hidden; }
+  .rw .bar i { display: block; height: 100%; background: linear-gradient(#5fe04a, #24a316); border-radius: inherit; }
+  .rw .pc { left: 36.8%; }
+  .rw .jn { left: 48.3%; transform: translate(-50%, -50%); }
+  .rw .ck { left: 57.5%; transform: translate(-50%, -50%); width: 1.9cqw; height: 1.9cqw; border-radius: 50%; background: #22b14c; color: #fff; display: grid; place-items: center; font-size: 1.2cqw; }
+  .rw .ck.no-ck { background: #c9d2e8; }
+  .rw .gv { left: 60.3%; }
+  .rw .st { left: 73.3%; transform: translate(-50%, -50%); color: #f5b400; font-size: 1.5cqw; }
+  .rw .sn { left: 75.8%; }
+  .rw button { width: 4.4%; height: 68%; border-radius: .9cqw; border: 1px solid #c8d3ef; background: #eef3ff; color: #2b55c8; font: 800 1.15cqw/1 system-ui, sans-serif; cursor: pointer; transform: translate(-50%, -50%); }
+  .rw .a1 { left: 86.3%; } .rw .a2 { left: 91.3%; } .rw .a3 { left: 96.4%; }
+  .rw button:focus-visible { outline: 3px solid #ffd43b; }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-size: 1.4cqw; font-weight: 700; color: #3a4b8c; padding: 0 8%; }
+  #pages { position: absolute; left: 17.8%; top: 88.1%; height: 4%; display: flex; gap: .5cqw; }
+  #pages button { min-width: 2.6cqw; height: 100%; padding: 0 .6cqw; border-radius: .7cqw; border: 1px solid #c8d3ef; background: #fff; color: #1c2c6e; font: 800 1.15cqw system-ui, sans-serif; cursor: pointer; }
+  #pages button[aria-current="page"] { background: #1f6fe5; color: #fff; border-color: #1f6fe5; }
+  .total { right: 26.9%; top: 89.9%; font-size: 1.15cqw; font-weight: 700; }
+  .oz { left: 81.4%; font-size: 1.25cqw; font-weight: 700; max-width: 14.5%; overflow: hidden; text-overflow: ellipsis; }
+  #q { position: absolute; left: 53%; top: 37.1%; width: 12.4%; height: 3.3%; border: 0; border-radius: 1cqw; background: #fff; color: #1c2c6e; font: 700 1.1cqw system-ui, sans-serif; padding: 0; opacity: 0; }
+  #q:focus, #q.has { opacity: 1; } #q:focus { outline: 3px solid #ffd43b; }
+  #flt { position: absolute; left: 66.3%; top: 36.9%; width: 7%; height: 3.6%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; transition: transform .12s; }
+  .hit:active { transform: scale(.97); background: #ffffff22; }
+  .hit:focus-visible { outline: 4px solid #ffd43b; outline-offset: 3px; }
+  .toast { position: fixed; left: 50%; bottom: 5dvh; transform: translateX(-50%); max-width: min(90vw, 620px); margin: 0;
+    padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
+    font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 30; }
+  .toast[hidden] { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .hit { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="ERA Academy öğretmen paneli — Sınıfım">
+  <h1 class="sr">Sınıfım</h1>
+  <p class="t w tname" id="tname">Öğretmen</p>
+  <p class="t w tsub">Sınıf Öğretmeni</p>
+  <p class="t val" style="left:22.6%;top:31.2%" id="v-n">0 <small>Öğrenci</small></p>
+  <p class="t val" style="left:35.8%;top:31%" id="v-act">0</p>
+  <p class="t val" style="left:48.6%;top:31.9%" id="v-week">0</p>
+  <p class="t val" style="left:62.6%;top:31.1%" id="v-lv">0 / 0</p>
+  <p class="t val" style="left:77.1%;top:31%" id="v-star">0</p>
+  <p class="t val" style="left:91%;top:31%" id="v-join">%0</p>
+  <p class="t w" style="left:32.6%;top:38.7%;font-size:1.75cqw" id="v-title">(0 Öğrenci)</p>
+  <p class="t" style="left:36.3%;top:43.7%;font-size:1.05cqw;font-weight:700;transform:translate(-50%,-50%)">Başarı</p>
+  <div id="body" role="table" aria-label="Sınıf listesi"></div>
+  <div id="pages" aria-label="Sayfalar"></div>
+  <p class="t total" id="total">Toplam 0 öğrenci</p>
+  <p class="t oz" style="top:71.8%" id="oz1">—</p>
+  <p class="t oz" style="top:79.2%" id="oz2">—</p>
+  <p class="t oz" style="top:86.6%" id="oz3">Planlanmış etkinlik yok</p>
+  <input id="q" type="search" placeholder="" aria-label="Öğrenci ara" autocomplete="off">
+  <select id="flt" aria-label="Öğrenci süzgeci"><option value="all">Tümü</option><option value="act">Oynayanlar</option><option value="idle">Henüz oynamayanlar</option></select>
+
+  <button class="hit" style="left:.9%;top:14.6%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="genel">Genel Bakış</button>
+  <button class="hit" style="left:.9%;top:22.3%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="sinifim">Sınıfım</button>
+  <button class="hit" style="left:.9%;top:29.8%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="gelisim">Öğrenci Gelişimi</button>
+  <button class="hit" style="left:.9%;top:37%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="etkinlik">Oyun Etkinlikleri</button>
+  <button class="hit" style="left:.9%;top:44.4%;width:15%;height:7%;border-radius:1.5cqw" type="button" data-nav="rapor">Kazanımlar ve Raporlar</button>
+  <button class="hit" style="left:.9%;top:52.3%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="gorev">Oyun Görevleri</button>
+  <button class="hit" style="left:.9%;top:60%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="rozet">Rozet ve Ödüller</button>
+  <button class="hit" style="left:.9%;top:67.4%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="ayar">Ayarlar</button>
+  <button class="hit" style="left:75.7%;top:1.2%;width:4.3%;height:6.9%;border-radius:50%" type="button" data-say="Yeni bildirim yok.">Bildirimler</button>
+  <button class="hit" style="left:80.7%;top:1.2%;width:4%;height:6.9%;border-radius:50%" type="button" data-say="Çocuk güvenliği nedeniyle uygulamada mesajlaşma yok.">Mesajlar</button>
+  <button class="hit" style="left:85.9%;top:1.3%;width:13.4%;height:6.7%;border-radius:3cqw" type="button" data-say="Bu cihazda tek sınıf var.">Sınıf seç</button>
+  <button class="hit" style="left:76.2%;top:42.7%;width:11%;height:6.4%;border-radius:1.2cqw" type="button" id="add">Öğrenci Ekle</button>
+  <button class="hit" style="left:87.8%;top:42.7%;width:11%;height:6.4%;border-radius:1.2cqw" type="button" data-say="Düzenlemek için listedeki öğrencinin yanındaki kişi düğmesine dokun.">Öğrenci Düzenle</button>
+  <button class="hit" style="left:76.2%;top:50.4%;width:11%;height:6.4%;border-radius:1.2cqw" type="button" data-say="Sınıf grupları hazırlanıyor.">Sınıf Grupları</button>
+  <button class="hit" style="left:87.8%;top:50.4%;width:11%;height:6.4%;border-radius:1.2cqw" type="button" data-say="Etiketler hazırlanıyor.">Etiketler</button>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { gate, dialog, loadClass, rename, removeFromRoster, NAV } from './ogretmen.js';
+  import { addStudent, tcValid, studentId, rosterOf } from './kimlik.js';
+  import { toaster, fit } from './ogrenci-veri.js';
+  const $ = (id) => document.getElementById(id);
+  const say = toaster($('toast'));
+  const pct = (x) => `%${Math.round(x * 100)}`;
+  let games = [], rows = [], page = 0;
+  const PER = 10;
+
+  function row(r, i) {
+    const d = document.createElement('div'); d.className = 'rw'; d.setAttribute('role', 'row'); d.style.top = `${i * 10}%`;
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt != null) e.textContent = txt; d.append(e); return e; };
+    el('p', 'no', String(r.no)); el('p', 'nm', r.name);
+    const b = el('span', 'bar'); const f = document.createElement('i'); f.style.width = `${Math.round((r.success ?? 0) * 100)}%`; b.append(f);
+    el('p', 'pc', r.success == null ? '—' : pct(r.success)); el('p', 'jn', pct(r.join));
+    el('span', `ck${r.lvDone ? '' : ' no-ck'}`, '✓'); el('p', 'gv', `${r.lvDone} / ${r.totalLv}`);
+    el('span', 'st', '★'); el('p', 'sn', String(r.stars));
+    const a = (cls, txt, label, fn) => { const x = el('button', cls, txt); x.type = 'button'; x.setAttribute('aria-label', `${r.name}: ${label}`); x.onclick = fn; };
+    a('a1', '▮▮', 'gelişim', () => say(`${r.name}: başarı ${r.success == null ? 'henüz yok' : pct(r.success)}, ${r.lvDone}/${r.totalLv} seviye, ${r.stars} yıldız.`, 4200));
+    a('a2', '👤', 'düzenle', () => edit(r));
+    a('a3', '•••', 'diğer', () => edit(r));
+    return d;
+  }
+  function draw() {
+    const q = $('q').value.trim().toLocaleLowerCase('tr'), m = $('flt').value;
+    const list = rows.filter((r) => (!q || r.name.toLocaleLowerCase('tr').includes(q)) && (m === 'all' || (m === 'act') === r.active));
+    const pages = Math.max(1, Math.ceil(list.length / PER)); page = Math.min(page, pages - 1);
+    const body = $('body'); body.innerHTML = '';
+    list.slice(page * PER, page * PER + PER).forEach((r, i) => body.append(row(r, i)));
+    if (!rows.length) body.innerHTML = '<p class="empty">Sınıf listesi boş. Sağdaki “Öğrenci Ekle” ile öğrencilerini ekle; öğrenciler TC kimlik numarası ve son 6 hanesiyle giriş yapar.</p>';
+    else if (!list.length) body.innerHTML = '<p class="empty">Aramaya uyan öğrenci yok.</p>';
+    const pg = $('pages'); pg.innerHTML = '';
+    const pb = (t, p, cur, label) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', label); if (cur) b.setAttribute('aria-current', 'page'); b.onclick = () => { page = Math.max(0, Math.min(pages - 1, p)); draw(); }; pg.append(b); };
+    pb('‹', page - 1, false, 'Önceki sayfa');
+    for (let p = 0; p < pages; p++) pb(String(p + 1), p, p === page, `Sayfa ${p + 1}`);
+    pb('›', page + 1, false, 'Sonraki sayfa');
+    $('total').textContent = `Toplam ${list.length} öğrenci`;
+    body.querySelectorAll('.nm').forEach(fit);
+  }
+  function stats() {
+    const n = rows.length, act = rows.filter((r) => r.active).length;
+    $('v-n').innerHTML = ''; $('v-n').append(String(n), ' '); const sm = document.createElement('small'); sm.textContent = 'Öğrenci'; $('v-n').append(sm);
+    $('v-act').textContent = act; $('v-week').textContent = rows.reduce((a, r) => a + r.week, 0);
+    $('v-lv').textContent = `${rows.reduce((a, r) => a + r.lvDone, 0)} / ${rows.reduce((a, r) => a + r.totalLv, 0)}`;
+    $('v-star').textContent = rows.reduce((a, r) => a + r.stars, 0).toLocaleString('tr-TR');
+    $('v-join').textContent = n ? pct(act / n) : '%0';
+    $('v-title').textContent = `(${n} Öğrenci)`;
+    const cnt = (k) => { const c = {}; rows.forEach((r) => r[k].forEach((g) => (c[g] = (c[g] || 0) + 1))); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+    const gname = (id) => games.find((g) => g.id === id)?.name || id;
+    const top = cnt('games'), open = cnt('unfinished');
+    $('oz1').textContent = top ? `${gname(top[0])} (${top[1]} öğrenci)` : 'Henüz oynanan oyun yok';
+    $('oz2').textContent = open ? `${gname(open[0])} (${open[1]} öğrenci)` : 'Devam eden görev yok';
+    ['oz1', 'oz2', 'oz3'].forEach((id) => fit($(id)));
+  }
+  async function refresh() { rows = await loadClass(games); stats(); draw(); }
+
+  async function edit(r) {
+    const v = await dialog({ title: 'Öğrenciyi düzenle', text: 'Adı değiştir ya da öğrenciyi listeden çıkar. Öğrencinin oyun kaydı silinmez.',
+      fields: [{ id: 'name', label: 'Ad Soyad', max: 40, value: r.name }], ok: 'Kaydet', danger: 'Listeden çıkar',
+      validate: (x) => (x.name ? null : 'Adı yaz.') });
+    if (!v) return;
+    if (v.danger) {
+      const sure = await dialog({ title: 'Listeden çıkarılsın mı?', text: `${r.name} sınıf listesinden çıkarılacak ve bu cihazda giriş yapamayacak. Oyun kaydı silinmez; yeniden eklenirse kaldığı yerden devam eder.`, ok: 'Çıkar' });
+      if (sure) { removeFromRoster(r.id); say(`${r.name} listeden çıkarıldı.`); }
+    } else { rename(r.id, v.name); say('Ad kaydedildi.'); }
+    refresh();
+  }
+  $('add').onclick = async () => {
+    const v = await dialog({ title: 'Öğrenci ekle', text: 'Öğrenci bu adla görünür; TC kimlik numarası ve son 6 hanesiyle giriş yapar. TC kimlik numarası saklanmaz.',
+      fields: [{ id: 'name', label: 'Ad Soyad', max: 40 }, { id: 'tc', label: 'TC kimlik numarası', max: 11, numeric: true }], ok: 'Ekle',
+      validate: (x) => {
+        if (!x.name) return 'Adı yaz.';
+        if (!tcValid(x.tc)) return 'TC kimlik numarası geçerli değil. 11 haneyi kontrol et.';
+        if ((rosterOf() || []).includes(studentId(x.tc))) return 'Bu öğrenci zaten listede.';
+        return null;
+      } });
+    if (!v) return;
+    addStudent(v.tc, v.name); say(`${v.name} listeye eklendi. Şifresi TC kimlik numarasının son 6 hanesi.`, 4200); refresh();
+  };
+  $('q').addEventListener('input', () => { $('q').classList.toggle('has', !!$('q').value); page = 0; draw(); });
+  $('flt').addEventListener('change', () => { page = 0; draw(); });
+  document.querySelectorAll('.hit[data-nav]').forEach((b) => b.addEventListener('click', () => {
+    const to = NAV[b.dataset.nav]; if (to) { if (!location.pathname.endsWith(to)) location.href = to; } else say(`${b.textContent} ekranı hazırlanıyor.`);
+  }));
+  document.querySelectorAll('.hit[data-say]').forEach((b) => b.addEventListener('click', () => say(b.dataset.say)));
+
+  const t = await gate();
+  $('tname').textContent = t.name; fit($('tname'));
+  try { const c = await (await fetch('../catalog.json')).json(); games = c.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title || g.name }))); } catch {}
+  refresh();
+</script>
+</body>
+</html>
