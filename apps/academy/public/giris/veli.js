@@ -62,3 +62,14 @@ export const when = (t) => {
   return d.toDateString() === today ? `Bugün ${hm}` : d.toDateString() === y ? `Dün ${hm}` : `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${hm}`;
 };
 export { labels, el };
+
+/** Rozetler (öğretmen "Rozet ve Ödüller" ile aynı kurallar): yalnız çocuğun kendi ilerlemesinden. */
+export function badges(c) {
+  const careful = Object.values(c.st.saves).reduce((a, s) => a + Object.values(s?.taskStars || {}).filter((x) => x === 3).length, 0);
+  const subj = new Set(c.played.map((g) => g.subject)).size;
+  const L = [['🌟', 'Yıldız Toplayıcı', '60 yıldız', c.stars, 60], ['🎮', 'İlk Oyun', 'Bir oyuna başla', c.played.length ? 1 : 0, 1], ['🏁', 'Görev Tamamlayıcı', 'Bir seviye bitir', c.lvDone, 1],
+    ['🧠', 'Dikkatli Çözücü', '5 görevi ipucusuz 3 yıldızla bitir', careful, 5], ['🏆', 'Oyun Bitirici', 'Bir oyunu bitir', c.done.length, 1],
+    ['🥇', 'Usta', '250 yıldız', c.stars, 250], ['🧩', 'Tüm Seviyeler', 'Açık oyunların tüm seviyeleri', c.lvDone, Math.max(1, c.totalLv)],
+    ['🎯', 'Kazanım Avcısı', '3 kazanımda ipucusuz yeni görev doğru', c.mastered.size, 3], ['🌍', 'İki Ders', 'İki farklı dersin oyununu oyna', subj, 2], ['👑', 'Arena Şampiyonu', '480 yıldız', c.stars, 480]];
+  return L.map(([icon, name, rule, v, t]) => ({ icon, name, rule, v: Math.min(v, t), t, has: v >= t }));
+}

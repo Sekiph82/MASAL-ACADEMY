@@ -180,6 +180,34 @@ SCREENS = {
         (1250, 438, 1550, 477, False), (1240, 484, 1640, 660, (246, 248, 253)), # genel durum
         (1240, 734, 1640, 862, (246, 248, 253)),                      # son kazanımlar
     ],
+    'veli-rapor': [
+        (1444, 12, 1484, 46, True),                                   # bildirim rozeti
+        (443, 134, 770, 184, False), (955, 180, 1170, 216, False), (1385, 150, 1528, 210, False),  # örnek ad, hafta, seçici
+        (390, 284, 480, 330, 'dark'), (655, 256, 826, 330, 'dark'), (935, 284, 995, 328, 'dark'), (1229, 284, 1305, 328, 'dark'), (1487, 284, 1525, 328, 'dark'),  # özet
+        (290, 430, 704, 868, (249, 250, 254)),                        # örnek ders performansı
+        (737, 414, 1264, 586, (6, 42, 124)),                          # örnek haftalık grafik
+        (1100, 612, 1264, 650, True), (737, 656, 1264, 868, (243, 245, 254)),   # örnek haftanın kazanımları
+        (1292, 410, 1652, 540, (242, 244, 254)), (1294, 592, 1652, 702, (242, 240, 254)), (1294, 766, 1652, 868, (240, 234, 254)),  # genel başarı, öne çıkanlar, öneriler
+    ],
+    'veli-rozet': [
+        (1444, 12, 1484, 46, True),                                   # bildirim rozeti
+        (438, 128, 755, 182, False),                                  # örnek ad
+        (418, 298, 484, 348, 'dark'), (722, 298, 845, 348, 'dark'), (1108, 298, 1190, 348, 'dark'),  # özet
+        (1392, 286, 1605, 320, 'dark'), (1392, 318, 1642, 348, True), # rütbe ve çubuk
+        (362, 392, 694, 432, False),                                  # "Kazanılan Rozetlerim (24)"
+        (290, 444, 978, 734, (10, 46, 140)),                          # örnek rozet ızgarası
+        (1012, 446, 1646, 724, (242, 243, 253)),                      # örnek öne çıkan başarılar
+        (508, 818, 866, 914, False),                                  # örnek mesaj
+        (912, 828, 1646, 908, (246, 249, 254)),                       # örnek gelişim özeti
+    ],
+    'veli-ayar': [
+        (1444, 10, 1482, 44, True),                                   # bildirim rozeti
+        (470, 140, 815, 192, False),                                  # örnek çocuk adı
+        (985, 182, 1135, 222, False),                                 # maskeli T.C. (TC saklanmaz)
+        (1262, 154, 1440, 220, False),                                # aktiflik
+        (660, 326, 860, 460, (237, 240, 253)),                        # veli ad, e-posta, telefon, şifre (kişisel veri)
+        (1088, 330, 1318, 364, 'dark'), (1092, 424, 1318, 452, True), # çocuk adı, T.C. satırı
+    ],
 }
 
 def strip(spots, src, out):

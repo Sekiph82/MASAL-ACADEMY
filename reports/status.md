@@ -17,3 +17,13 @@
 - Testler (yerel): vitest 100/100, typecheck temiz, build başarılı, Playwright 96/96 (8 tablet profili), ga validate: world dışında PASS; world FAIL onaylı panel düzeniyle çelişiyor (kayıtlı).
 - Gerçek SM-X810, öğrenci ve öğretmen testi YAPILMADI. Sahibin görsel onayı bekleniyor (compare-master.png, compare-gameplay.png).
 - 2026-12-15 sahip tablet denemesi (SM-X810, Chrome, LAN dev sunucusu; fotoğraflar sohbette): oyun ekranı sığmıyordu (iframe ≈1280×560). Düzeltme: kısa yatay ekran düzeni (≤760 px yükseklik), alt bar yüksekliği geri besleme hatası giderildi, şıklar iki sütun, sahne paneller arası boşluğa ortalanır, kabukta oyun açılınca tam ekran, Görevler ızgarası + mevcut seviye vurgusu. Yeni Playwright profili sm-x810-chrome-ui 1280×560. vitest 100/100, Playwright 108/108, ga validate world dışında PASS. Sahibin tablette yeniden denemesi bekleniyor.
+
+## 2026-12-15 — Claude oturumu: ERA Academy giriş/panel ekranları (sahibin 20 görseli, branch kuvvet-arenasi)
+- Öğrenci: rol seçimi, TC + TC son 6 hane girişi (TC algoritma doğrulaması, sınıf listesi kontrolü; TC saklanmaz, tuzlu SHA-256 kimlik), öğrenci başına IndexedDB, Genel Bakış, Derslerim, Matematik.
+- Öğretmen (PIN kapılı, cihazda): Genel Bakış, Sınıfım (Öğrenci Ekle + veli kodu), Öğrenci Gelişimi, Oyun Etkinlikleri, Kazanımlar ve Raporlar (CSV yalnız cihaza), Oyun Görevleri, Rozet ve Ödüller, Ayarlar.
+- Veli (öğrenciden ayrı yetki): öğretmenin verdiği tek kullanımlık veli kodu → veli PIN'i; 5 hatada 5 dk kilit; sekme oturumu. Genel Bakış, Ders İlerlemesi, Oyun Etkinlikleri, Kazanımlar, Haftalık Rapor, Rozetler, Ayarlar (salt okunur).
+- Görsellerdeki örnek kişisel veriler (ad, TC, e-posta, telefon) tools/screens/strip.py ile silindi; ekranlar yalnız gerçek kayıttan çizer. Kazanım dizini kazanimlar.json: yalnız resmî kod + konu etiketi (açıklama metni hak doğrulaması bekler).
+- Çocuk güvenliği: sınıf yarış tablosu → "Desteğe İhtiyacı Olanlar"; ödül mağazası → satın almasız "Ödül Fikirleri"; rozetler yalnız kendi ilerlemesinden.
+- Dürüst sınırlar: sunucu yok (senkronizasyon/2FA kapalı, veri cihazdan çıkmaz); oyun süresi ölçülmez (çözülen adım gösterilir); öğretmen ayarları (ipucu, süre sınırı, ses seviyesi, yazı boyutu) kaydedilir ama oyunlara henüz bağlı değil; koyu tema yok; TC'nin gerçek kişiye aitliği çevrimdışı doğrulanamaz (NVİ KPS yetkisi gerekir); öğrenci şifresi TC son 6 hane olduğu için zayıftır.
+- Testler (yerel): vitest 114/114, build başarılı, Playwright 107/108 tam takımda (G06-02-04 hedef boyut testi yük altında zaman aşımı; tek başına 5/5 geçti), tarayıcı bölmesinde 1280×800 elle kontrol + 21 sayfa konsol hatasız.
+- Gerçek SM-X810, öğrenci, öğretmen ve veli testi YAPILMADI.

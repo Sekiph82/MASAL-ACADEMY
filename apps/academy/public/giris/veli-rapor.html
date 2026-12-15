@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Haftalık Rapor</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin veli "Haftalık Rapor" görseli (1672×941) birebir sahne; örnek öğrenci ve örnek sayılar silindi. Seçilen haftanın
+     denemelerinden hesaplanır. Oyun süresi ölçülmez: yerine çözülen adım gösterilir. */
+  .patch { background: #f3f6fe; border-radius: .4cqw; }
+</style>
+</head>
+<body style="--img:url(veli-rapor.webp);--ar:1672/941">
+<main class="stage" id="stage" aria-label="ERA Academy veli paneli — Haftalık Rapor">
+  <h1 class="sr">Haftalık Rapor</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountParent, loadChild, weekRange, weekStart, badges, labels, el, toaster } from './veli.js';
+  import { ring, barCls } from './ekran.js';
+  const W = 1672, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  mountParent(st, { W, H, menuX: [10, 260], nav: [['genel', 211], ['akademik', 279], ['etkinlik', 344], ['kazanim', 409], ['rapor', 483], ['rozet', 554], ['ayar', 623]], bell: [1398, 14, 1478, 82], veli: [1518, 14, 1652, 82] }, say);
+  const c = await loadChild();
+  labels(st, W, H, [[c.name, 448, 160, { s: 34, w: 800, max: 355 }]]);
+  el(st, W, H, 'div', [935, 258, 1125, 284], {}, 'patch');
+  labels(st, W, H, [['Doğru Çözüm', 938, 271, { s: 19, w: 700, ...DK }], ['Çözülen Adım', 660, 272, { s: 19, w: 700, ...DK }]]);
+  const ICON = { MAT: '🧮', TR: '📖', FEN: '🧪', ING: '🇬🇧', SB: '🌍', DKAB: '🌙', BTY: '💻', GS: '🎨', MUZ: '🎵', BES: '⚽' };
+  const DAY = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  let wk = 0;
+  const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  function draw() {
+    layer.innerHTML = '';
+    const L = (l) => labels(layer, W, H, l);
+    const ws = weekStart() + wk * 7 * 864e5, we = ws + 7 * 864e5, A = c.att.filter((a) => a.t >= ws && a.t < we);
+    const days = new Set(A.map((a) => new Date(a.t).toDateString())).size, ok = A.filter((a) => a.ok).length;
+    L([[`${new Date(ws + 3 * 864e5).getFullYear()} • ${weekRange(new Date(ws))}`, 960, 198, { s: 22, w: 600 }],
+      [wk === 0 ? 'Bu Hafta' : wk === -1 ? 'Geçen Hafta' : `${-wk} hafta önce`, 1455, 168, { s: 20, w: 800, a: 'c' }], [weekRange(new Date(ws)), 1455, 193, { s: 16, w: 600, a: 'c' }],
+      [`${days} / 7`, 393, 308, { s: 32, w: 800, ...DK }], [String(A.length), 662, 308, { s: 32, w: 800, ...DK }], [String(ok), 940, 306, { s: 32, w: 800, ...DK }],
+      [String(c.stars), 1235, 306, { s: 32, w: 800, ...DK }], [String(badges(c).filter((b) => b.has).length), 1492, 306, { s: 32, w: 800, ...DK }]]);
+    // ders bazlı performans (bu hafta)
+    c.subjects.slice(0, 10).forEach((s, i) => {
+      const y = 454 + i * 42.6, gs = c.games.filter((g) => g.subject === s.id), v = c.rate(A.filter((a) => a.oc.some((o) => gs.some((g) => g.outcomes.includes(o)))));
+      L([[ICON[s.id] || '📘', 316, y, { s: 24, a: 'c' }], [s.name, 355, y, { s: 18, w: 700, max: 120, ...DK }], [v == null ? '—' : pct(v), 690, y, { s: 20, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
+      el(layer, W, H, 'div', [480, y - 9, 628, y + 9], {}, 'bar').innerHTML = `<i class="${barCls(v ?? 0)}" style="width:${Math.round((v ?? 0) * 100)}%"></i>`;
+    });
+    // haftalık gelişim grafiği: gün başına doğru oranı
+    const pts = DAY.map((_, i) => c.rate(A.filter((a) => (new Date(a.t).getDay() + 6) % 7 === i)));
+    const P = pts.map((v, i) => (v == null ? null : [70 + i * 68, 140 - v * 110]));
+    el(layer, W, H, 'div', [742, 418, 1260, 584]).innerHTML = `<svg viewBox="0 0 518 166" width="100%" height="100%" font-family="system-ui,sans-serif">
+      ${[0, 0.5, 1].map((v) => `<line x1="50" x2="500" y1="${140 - v * 110}" y2="${140 - v * 110}" stroke="#ffffff33"/><text x="8" y="${145 - v * 110}" font-size="13" fill="#fff">%${v * 100}</text>`).join('')}
+      ${P.filter(Boolean).length > 1 ? `<polyline points="${P.filter(Boolean).map((p) => p.join(',')).join(' ')}" fill="none" stroke="#5fe0ff" stroke-width="3"/>` : ''}
+      ${P.map((p, i) => (p ? `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff"/><text x="${p[0]}" y="${p[1] - 11}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">%${Math.round(pts[i] * 100)}</text>` : '')).join('')}
+      ${DAY.map((d, i) => `<text x="${70 + i * 68}" y="162" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">${d}</text>`).join('')}
+      ${A.length ? '' : '<text x="275" y="85" font-size="16" font-weight="700" fill="#cfe0ff" text-anchor="middle">Bu hafta deneme yok</text>'}</svg>`;
+    // bu haftanın kazanımları
+    const ocs = [...new Set(A.flatMap((a) => a.oc))].map(c.outcome);
+    const won = (o) => A.some((a) => a.oc.includes(o.id) && a.ok && !a.help && a.novel);
+    L([[`✅ ${ocs.filter(won).length} / ${ocs.length} Kazanım`, 1258, 631, { s: 19, w: 800, a: 'r' }]]);
+    if (!ocs.length) L([['Bu hafta çalışılan kazanım yok.', 1000, 760, { s: 19, w: 700, a: 'c', ...DK }]]);
+    ocs.slice(0, 8).forEach((o, i) => L([[won(o) ? '✅' : '○', 781, 671 + i * 25.8, { s: 18, a: 'c', c: '#7a86b0' }], [`${o.code} ${o.topic}`, 816, 671 + i * 25.8, { s: 17, w: 700, max: 425, ...DK }]]));
+    // genel başarı
+    const r = c.rate(A);
+    el(layer, W, H, 'div', [1356, 414, 1498, 538]).innerHTML = ring(r ?? 0);
+    L([[r == null ? '—' : pct(r), 1427, 476, { s: 34, w: 900, a: 'c', ...DK }], ['Haftalık', 1530, 448, { s: 21, w: 700, ...DK }], ['Ortalama', 1530, 474, { s: 21, w: 700, ...DK }], ['Başarı', 1530, 500, { s: 21, w: 700, ...DK }]]);
+    // öne çıkanlar
+    const hi = [];
+    if (days) hi.push(`${days} gün çalıştı.`);
+    if (ok) hi.push(`${ok} adımı doğru çözdü.`);
+    const ind = A.filter((a) => a.ok && !a.help && a.novel).length; if (ind) hi.push(`${ind} yeni görevi ipucusuz çözdü.`);
+    const bs = [...new Set(A.flatMap((a) => a.oc))].filter((o) => A.some((a) => a.oc.includes(o) && a.ok && !a.help && a.novel)).length; if (bs) hi.push(`${bs} kazanımda bağımsız doğru.`);
+    if (!hi.length) hi.push('Bu hafta oyun etkinliği yok.');
+    hi.slice(0, 4).forEach((t, i) => L([['✅', 1331, 607 + i * 25, { s: 17, a: 'c' }], [t, 1355, 607 + i * 25, { s: 17, w: 600, max: 290, ...DK }]]));
+    // öneriler
+    const tips = [];
+    const weak = c.games.map((g) => [g, c.rate(A.filter((a) => a.oc.some((o) => g.outcomes.includes(o))))]).filter(([, v]) => v != null && v < 0.6)[0];
+    if (weak) tips.push(`${weak[0].name}: doğru oranı ${pct(weak[1])}; hatalı adımları birlikte konuşun.`);
+    if (days < 3) tips.push('Haftada birkaç kısa oturum, tek uzun oturumdan daha etkilidir.');
+    if (!tips.length) tips.push('Güzel ilerliyor; çözüm yolunu size anlatmasını isteyin.');
+    tips.slice(0, 2).forEach((t, i) => L([['•', 1322, 790 + i * 44, { s: 24, a: 'c', c: '#7b4dff' }], [t, 1340, 790 + i * 44, { s: 16, w: 600, max: 305, ...DK, cls: 'wrap' }]]));
+    layer.querySelectorAll('.wrap').forEach((e) => Object.assign(e.style, { whiteSpace: 'normal', lineHeight: '1.15', transform: 'translateY(-28%)' }));
+  }
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([1290, 150, 1352, 210], 'Önceki hafta', () => { wk = Math.max(-26, wk - 1); draw(); });
+  hit([1576, 150, 1640, 210], 'Sonraki hafta', () => { if (wk < 0) { wk++; draw(); } else say('Gelecek haftanın verisi yok.'); });
+  hit([1362, 150, 1566, 210], 'Bu hafta', () => { wk = 0; draw(); });
+  draw();
+</script>
+</body>
+</html>

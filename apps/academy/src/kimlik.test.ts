@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error — public/ altındaki saf JS modülü
-import { addStudent, checkLogin, issueParentCode, parentLogin, parentState, setParentPin, sha256, studentId, tcValid } from '../public/giris/kimlik.js';
+import { addStudent, checkLogin, checkParentPin, issueParentCode, parentLogin, parentState, setParentPin, sha256, studentId, tcValid } from '../public/giris/kimlik.js';
 
 function mem(): Storage {
   const m = new Map<string, string>();
@@ -64,6 +64,8 @@ describe('veli erişimi', () => {
     expect(parentState(id, s)).toBe('active');
     expect(parentLogin(tc, code, s).ok).toBe(false);
     expect(parentLogin(tc, '482913', s)).toMatchObject({ ok: true, needPin: false });
+    expect(checkParentPin(id, '482913', s)).toBe(true);
+    expect(checkParentPin(id, '000000', s)).toBe(false);
     expect(JSON.stringify([...Array(s.length)].map((_, i) => s.getItem(s.key(i)!)))).not.toContain(tc);
   });
   it('5 hatalı denemede 5 dakika kilitlenir', () => {

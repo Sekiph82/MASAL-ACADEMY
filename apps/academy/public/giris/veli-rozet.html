@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Rozetler ve Başarılar (Veli)</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin veli "Rozetler & Başarılar" görseli (1672×941) birebir sahne; örnek rozetler ve sayılar silindi. Rozetler yalnız
+     çocuğun kendi ilerlemesinden; yarış/sıralama yok. Tarih yalnız kayıtta bulunan olaylar için yazılır. */
+  .medal { border: 0; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-size: 3cqw;
+    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 55%, #d48a00); box-shadow: 0 0 0 .3cqw #ffe27a, 0 .3cqw .6cqw #0006; }
+  .medal.off { background: radial-gradient(circle at 35% 30%, #e9edf7, #aab4cc 60%, #7d89a8); box-shadow: 0 0 0 .3cqw #c6cde0, 0 .3cqw .6cqw #0005; filter: grayscale(.6); }
+  .medal:focus-visible { outline: 3px solid #ffd43b; outline-offset: 3px; }
+  .row { background: #fff; border-radius: .9cqw; box-shadow: 0 .1cqw .3cqw #0a144622; }
+</style>
+</head>
+<body style="--img:url(veli-rozet.webp);--ar:1672/941">
+<main class="stage" id="stage" aria-label="ERA Academy veli paneli — Rozetler ve Başarılar">
+  <h1 class="sr">Rozetler ve Başarılar</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountParent, loadChild, weekStart, badges, labels, el, toaster, RANKS, RANK_NAMES } from './veli.js';
+  const W = 1672, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const DK = { c: '#13235f' };
+  mountParent(st, { W, H, menuX: [10, 255], nav: [['genel', 238], ['akademik', 315], ['etkinlik', 395], ['kazanim', 476], ['rapor', 558], ['rozet', 638], ['ayar', 718]], bell: [1398, 14, 1478, 82], veli: [1518, 14, 1652, 82] }, say);
+  const c = await loadChild();
+  const B = badges(c), got = B.filter((b) => b.has);
+  const next = RANKS[c.rank + 1];
+  labels(st, W, H, [[c.name, 444, 154, { s: 34, w: 800, max: 350 }],
+    [String(got.length), 422, 322, { s: 34, w: 800, ...DK }], [`${got.length} / ${B.length}`, 728, 322, { s: 34, w: 800, ...DK }], [String(c.stars), 1118, 322, { s: 34, w: 800, ...DK }],
+    [`${RANK_NAMES[c.rank]} – Seviye ${c.rank + 1}`, 1396, 302, { s: 21, w: 800, max: 245, ...DK }], [next ? `${c.stars} / ${next}` : 'En üst rütbe', 1632, 333, { s: 14, w: 800, a: 'r', c: '#fff' }],
+    [`Kazanılan Rozetlerim (${got.length})`, 366, 412, { s: 27, w: 800 }]]);
+  el(st, W, H, 'div', [1396, 322, 1640, 344], { background: '#1b2a6b' }, 'bar').innerHTML = `<i style="width:${next ? Math.round(((c.stars - RANKS[c.rank]) / (next - RANKS[c.rank])) * 100) : 100}%"></i>`;
+  // rozet ızgarası (5 × 2)
+  B.forEach((b, i) => {
+    const cx = 360 + (i % 5) * 135, cy = i < 5 ? 510 : 650;
+    const m = el(st, W, H, 'button', [cx - 46, cy - 46, cx + 46, cy + 46], {}, `medal${b.has ? '' : ' off'}`); m.type = 'button'; m.textContent = b.has ? b.icon : '🔒';
+    m.setAttribute('aria-label', `${b.name}: ${b.has ? 'kazanıldı' : `${b.v}/${b.t}`}`);
+    m.onclick = () => say(`${b.name}: ${b.rule}. ${b.has ? 'Kazanıldı 🎉' : `İlerleme ${b.v} / ${b.t}.`}`);
+    labels(st, W, H, [[b.name, cx, cy + 60, { s: 15, w: 800, a: 'c' }]]);
+  });
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([830, 396, 965, 428], 'Tümünü gör', () => say(B.map((b) => `${b.has ? '✅' : '🔒'} ${b.name} (${b.rule})`).join(' • ')));
+  // öne çıkan başarılar: kayıtta tarihi olan olaylar
+  const ev = [];
+  const t0 = Math.min(...c.att.map((a) => a.t)); if (isFinite(t0)) ev.push(['İlk adımı çözdü', 'Oyunla öğrenmeye başladı', t0]);
+  const ind = c.att.filter((a) => a.ok && !a.help && a.novel).sort((a, b) => a.t - b.t)[0]; if (ind) ev.push(['İlk bağımsız doğru', 'Yeni görevi ipucusuz çözdü', ind.t]);
+  c.done.forEach((g) => ev.push([`${g.name} oyununu bitirdi`, g.subjectName, c.st.savedAt[g.id]]));
+  const days = new Set(c.att.map((a) => new Date(a.t).toDateString())).size; if (days >= 5) ev.push([`${days} farklı günde çalıştı`, 'Düzenli çalışma', Math.max(...c.att.map((a) => a.t))]);
+  ev.sort((a, b) => b[2] - a[2]);
+  if (!ev.length) labels(st, W, H, [['Henüz başarı kaydı yok. İlk oyundan sonra burada görünür.', 1328, 585, { s: 19, w: 700, a: 'c', ...DK }]]);
+  ev.slice(0, 4).forEach(([t, s, d], i) => {
+    const y = 476 + i * 67;
+    el(st, W, H, 'div', [1018, y - 30, 1642, y + 30], {}, 'row');
+    labels(st, W, H, [['🏆', 1058, y, { s: 34, a: 'c' }], [t, 1108, y - 12, { s: 20, w: 800, max: 300, ...DK }], [s, 1108, y + 13, { s: 16, max: 300, ...DK }],
+      ['📅', 1450, y, { s: 20, a: 'c' }], [d ? new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—', 1472, y, { s: 17, w: 700, ...DK }], ['✅', 1614, y, { s: 24, a: 'c' }]]);
+  });
+  // mesaj + gelişim özeti (bu hafta)
+  const ws = weekStart(), A = c.att.filter((a) => a.t >= ws), ok = A.filter((a) => a.ok).length;
+  const first = c.name.split(/\s+/)[0];
+  const msg = A.length ? [`${first}, bu hafta`, `${A.length} adım çalıştı ve`, `${ok} adımı doğru çözdü.`] : [`${first} bu hafta henüz`, 'oyun oynamadı. Birlikte', 'kısa bir oturum deneyin.'];
+  msg.forEach((t, i) => labels(st, W, H, [[t, 518, 840 + i * 27, { s: 22, w: 700, max: 345 }]]));
+  labels(st, W, H, [['🏅', 955, 865, { s: 28, a: 'c' }], [`Rozet: ${got.length}`, 992, 853, { s: 21, w: 800, ...DK }], ['(toplam)', 992, 880, { s: 16, ...DK }],
+    ['⭐', 1156, 865, { s: 28, a: 'c' }], [`Yıldız: ${c.stars}`, 1192, 853, { s: 21, w: 800, ...DK }], ['(toplam)', 1192, 880, { s: 16, ...DK }],
+    ['📈', 1356, 865, { s: 28, a: 'c' }], [`Doğru adım: ${ok}`, 1392, 853, { s: 21, w: 800, ...DK }], ['(bu hafta)', 1392, 880, { s: 16, ...DK }]]);
+</script>
+</body>
+</html>

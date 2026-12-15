@@ -119,3 +119,7 @@ export function setParentPin(id, pin, store = globalThis.localStorage) {
   const p = readP(id, store); if (!p) return false;
   p.salt = rndHex(); p.pin = slow(pin, p.salt); p.code = null; store.setItem(PKEY(id), JSON.stringify(p)); return true;
 }
+/** Veli PIN'ini doğrular (PIN değiştirmek için). */
+export function checkParentPin(id, pin, store = globalThis.localStorage) {
+  const p = readP(id, store); return !!(p && p.pin && slow(String(pin), p.salt) === p.pin);
+}
