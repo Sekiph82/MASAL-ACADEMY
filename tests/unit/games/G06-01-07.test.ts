@@ -63,7 +63,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
       const cur = new Set<number>(S.sel[st.pizza]);
       const acts: string[] = [];
       for (const i of [...cur]) if (cur.size > want) { acts.push(`slice-${st.pizza}-${i}`); cur.delete(i); }
-      for (let i = 0; i < S.cut[st.pizza] && cur.size < want; i++) if (!cur.has(i)) { acts.push(`slice-${st.pizza}-${i}`); cur.add(i); }
+      for (let i = 0; i < S.cut[st.pizza] && cur.size < want; i++) if (!cur.has(i) && R.actions(S).some((a:any)=>a.id==='slice-'+st.pizza+'-'+i)) { acts.push(`slice-${st.pizza}-${i}`); cur.add(i); }
       return [...acts, 'serve'];
     }
     if (st.kind === 'choice') return [`pick-${st.options.find((o: any) => o.correct).id}`];
@@ -144,12 +144,12 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(source.tasks.map((t:any)=>t.id)).toEqual(Array.from({length:200},(_,i)=>String(i+1).padStart(3,'0')));
     expect(source.levels.flatMap((l:any)=>l.taskIds)).toEqual(source.tasks.map((t:any)=>t.id));
     const S=fresh();
-    for(const task of source.tasks.slice(0,54)){
+    for(const task of source.tasks.slice(0,66)){
       expect(R.task(S).id).toBe(task.id);
       expect(tr['ticket'+task.id]).toBe(task.question);
       expect(R.level(S).n).toBe(task.level);
       const st = R.step(S);
-      if(st.kind==='field'){
+      if(st.kind==='select'){play(S,'serve');}else if(st.kind==='field'){
         play(S,'key-9');play(S,'key-9');play(S,'check');
       }else{
         const wrong=R.actions(S).find((a:any)=>R.tags(S,a).some((x:string)=>x.endsWith(':violate')));
@@ -175,6 +175,16 @@ describe('Pizza İmparatorluğu kuralları', () => {
     }
   });
 
+  it('055–066 servis defteri, başlangıca dönüş ve ara stoklar',()=>{
+    const S=fresh();
+    const paths=[[3],[5],[3,6],[2,5],[3],[3],[3],[4],[2],[8,3],[5],[5]];
+    paths.forEach((path,i)=>{
+      const t=S.tasks[R.LEVELS[9+Math.floor(i/6)].id][i%6];
+      expect(t.steps.filter((x:any)=>x.kind==='select').map((x:any)=>x.expect)).toEqual(path);
+      expect(t.steps.find((x:any)=>x.id==='base').expect).toBe(String([5,8,6,7,5,9,8,10,6,12,9,7][i]));
+    });
+  });
+
   it('doğru çözümlerle 16 seviyenin tamamı bitirilebilir ve olaylar tutarlı', () => {
     const S = fresh(7);
     const events: any[] = [];
@@ -185,7 +195,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(R.status(S)).toBe('won');
     const done = events.filter((e) => e.type === 'level_completed');
     expect(done).toHaveLength(16);
-    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 9 ? 0 : e.payload.tasksTotal))).toBe(true);
+    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 11 ? 0 : e.payload.tasksTotal))).toBe(true);
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
   });
 

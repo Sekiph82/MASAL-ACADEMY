@@ -92,6 +92,7 @@
     const u = T.unit;
     const r = 150;
     if (T.kind==='ruler') return [];
+    if (T.kind==='ledger') return [{p:0,x:470,y:560,r:190}];
     if (T.data.odd) return [0,1,2,3].map(p=>({p,x:125+245*p,y:520,r:106}));
     if (T.v9 && T.data.order.length === 3) return [0,1,2].map(p=>({p,x:175+320*p,y:535,r:140}));
     if (T.v9 && T.data.order.length === 2) return [{p:0,x:260,y:510,r:165},{p:1,x:740,y:510,r:165}];
@@ -207,6 +208,18 @@
       g.translate(Math.cos(mid) * lift * 14, Math.sin(mid) * lift * 14);
       g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0, a1); g.closePath();
       paintDough(x, y, r, sel.has(i), n === 0);
+      if (T.data.ingredients && sel.has(i)) {
+        const mushroom=!S.transfers.length || S.transfers[0].includes(i);
+        g.save(); g.clip(); g.translate(x+Math.cos(mid)*r*.53,y+Math.sin(mid)*r*.53);
+        if(mushroom){
+          g.fillStyle='#6a3924'; g.fillRect(-9,-1,18,24);
+          g.beginPath();g.arc(0,0,25,Math.PI,2*Math.PI);g.fill();
+        } else {
+          g.fillStyle='#ffcc49';g.fillRect(-18,-18,36,36);
+          g.fillStyle='#a45312';g.beginPath();g.arc(4,5,7,0,7);g.fill();
+        }
+        g.restore();
+      }
       if (T.data.topping && n) {
         g.save(); g.clip();
         g.fillStyle = sel.has(i) ? '#ffda63' : '#ffe7a6';
@@ -490,8 +503,9 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
-      button('serve', 'key check wide', t('ui.serve'), book);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      if(T.kind==='ledger') p.textContent=T.data.ingredients ? t(S.transfers.length?'addCheese':'addMushroom') : t(st.delta<0?'removePortion':'addPortion',{n:Math.abs(st.delta)});
+      button('serve', 'key check wide', t(T.kind==='ledger'?'lockPortion':'ui.serve'), book);
     } else if (st.kind === 'cut') {
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.change ? t('recutCut') : T.data.mixed && st.pizza ? t('mixedCut') : T.v9 && T.id==='006' ? t(st.pizza?'cutRight':'cutLeft') : t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
     }

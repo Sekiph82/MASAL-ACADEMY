@@ -20,8 +20,8 @@
     { n: 7, unit: 3, phase: 'guided', count: 6 },
     { n: 8, unit: 3, phase: 'guided', count: 6 },
     { n: 9, unit: 3, phase: 'guided', count: 6 },
-    { n: 10, unit: 3, phase: 'guided', count: 3 },
-    { n: 11, unit: 3, phase: 'diagnostic', count: 3 },
+    { n: 10, unit: 3, phase: 'guided', count: 6 },
+    { n: 11, unit: 3, phase: 'guided', count: 6 },
     { n: 12, unit: 3, phase: 'independent', count: 5 },
     { n: 13, unit: 4, phase: 'model', count: 3 },
     { n: 14, unit: 4, phase: 'guided', count: 3 },
@@ -32,6 +32,7 @@
   // Hata kodu → öğretici seviye (ACADEMIC_TRANSFER.md §10). masal.json ile aynı tutulur.
   const ERROR_TO_LEVEL = {
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
+    E_INVERSE: LV(10), E_REMOVE: LV(11),
     E_ORDER: LV(7), E_MATCH: LV(8), E_MARK: LV(9),
     E_UNEQUAL: LV(1), E_PARTWHOLE: LV(3),
     E_NOT_EQUIV: LV(4), E_CONCEPT_EQ: LV(4), E_NOT_COMMON: LV(6), E_REDUCE: LV(6), E_REDUCE_NUM_ONLY: LV(6),
@@ -303,6 +304,22 @@
       if(id==='054') steps.push(field('betweenN',5,'field.betweenN'),field('betweenD',8,'field.betweenD'));
       return {id,unit:3,rep:'round',kind:'ruler',v9:true,data:{order:[],divisions,end},steps};
     }
+    function ledger(id,b,start,changes,extra={}) {
+      let amount=start;
+      const steps=[];
+      if(extra.diagnose) steps.push(reason('keepSize','E_DEN_SUM'));
+      if(extra.inverse) steps.push(reason(extra.inverse,'E_INVERSE'));
+      for (const [i,delta] of changes.entries()) {
+        amount+=delta;
+        steps.push({...selectStep(0,amount),id:'move'+i,delta});
+      }
+      steps.push(field('balance',amount,'field.balance'),field('base',b,'field.base'));
+      const k=gcd(amount,b);
+      if(k>1) steps.push(field('reducedN',amount/k,'field.reducedN'),field('reducedD',b/k,'field.reducedD'));
+      if(id==='055'||id==='061') steps.push(reason('keepSize','E_DEN_SUM'));
+      return {id,unit:3,kind:'ledger',v9:true,rep:'round',steps,
+        data:{order:[fr(start,b)],changes,...extra}};
+    }
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -354,6 +371,12 @@
       ruler('051',4,[['1/2',2],['2/4',2]]),ruler('052',4,[['7/4',7]],2),
       ruler('053',6,[['1/3',2],['1/2',3],['5/6',5]]),
       ruler('054',8,[['1/2',4],['3/4',6],['?',5]]),
+      ledger('055',5,2,[1]),ledger('056',8,3,[2]),ledger('057',6,1,[2,3]),
+      ledger('058',7,0,[2,3],{ingredients:true}),ledger('059',5,2,[1],{diagnose:true}),
+      ledger('060',9,7,[-4],{inverse:'findPart'}),
+      ledger('061',8,5,[-2]),ledger('062',10,7,[-3]),ledger('063',6,6,[-4]),
+      ledger('064',12,11,[-3,-5]),ledger('065',9,7,[-2],{diagnose:true}),
+      ledger('066',7,3,[2],{inverse:'findStart'}),
     ];
   }
 
@@ -362,7 +385,7 @@
     const byUnit = { 1: u1Fractions(t, 14), 2: u2Pairs(t, 14), 3: u3Pairs(t, 14), 4: u4Pairs(t, 14) };
     const used = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const level of LEVELS) {
-      if (level.n <= 9) continue;
+      if (level.n <= 11) continue;
       const list = [];
       for (let i = 0; i < level.count; i++) {
         const p = byUnit[level.unit][used[level.unit]++ % byUnit[level.unit].length];
@@ -372,7 +395,7 @@
       tasks[level.id] = list;
     }
     const orders = openingOrders(t);
-    for(let i=0;i<9;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
+    for(let i=0;i<11;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
     return tasks;
   }
 
@@ -402,6 +425,8 @@
     if (T.data.odd) { S.cut=[3,6,9,10]; S.sel=[[0],[0,1],[0,1,2],[0,1,2,3]]; }
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
     S.placed=[];
+    S.transfers=[];
+    if(T.kind==='ledger'){S.cut[0]=o[0].b;S.sel[0]=range(o[0].a);}
     if (T.kind==='sort') {
       S.cut=o.map(f=>f.b); S.sel=o.map(f=>range(f.a));
     } else if (T.unit === 3 && !T.v9) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
@@ -514,6 +539,11 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if (T.kind==='ledger') {
+      if(st.id==='base') return {ok:false,error:'E_DEN_SUM',key:'fb.base'};
+      if(st.id==='balance') return {ok:false,error:T.data.changes[0]<0?'E_REMOVE':'E_ADD_NUM',key:'fb.balance'};
+      return {ok:false,error:'E_REDUCE',key:'fb.simplify'};
+    }
     if (T.kind==='sort') return {ok:false,error:'E_MATCH',key:st.id==='common'?'fb.common':'fb.scaled'};
     if (T.kind==='ruler') return {ok:false,error:'E_MARK',key:'fb.tick'};
     if (T.data.change || T.data.odd) {
@@ -565,7 +595,14 @@
       if (st.kind === 'cut') for (const n of CUTS) acts.push({ id: `cut-${n}`, type: 'cut', at: `pizza-${st.pizza}` });
       if (st.kind === 'select') {
         const n = S.cut[st.pizza] || 0;
-        for (let i = 0; i < n; i++) acts.push({ id: `slice-${st.pizza}-${i}`, type: 'slice', at: `pizza-${st.pizza}` });
+        for (let i = 0; i < n; i++) {
+          if(T.kind==='ledger'){
+            const before=S.transfers.at(-1);
+            const wasSelected=before ? before.includes(i) : i<T.data.order[0].a;
+            if(st.delta>0 ? wasSelected : !wasSelected) continue;
+          }
+          acts.push({id:'slice-'+st.pizza+'-'+i,type:'slice',at:'pizza-'+st.pizza});
+        }
         acts.push({ id: 'serve', type: 'serve' });
       }
       if (st.kind === 'choice') for (const o of st.options) acts.push({ id: `pick-${o.id}`, type: 'pick' });
@@ -618,6 +655,18 @@
       if (id === 'serve') {
         const k = S.sel[st.pizza].length;
         const ok = k === st.expect;
+        if(T.kind==='ledger'){
+          attempt(S,st.id,ok,st.delta<0?'E_REMOVE':'E_ADD_NUM',k);
+          if(!ok){
+            S.taskWrong=true;
+            S.feedback={tone:'warn',key:st.delta<0?'fb.remove':'fb.combine',vars:{from:st.expect-st.delta,delta:Math.abs(st.delta),k}};
+          }else{
+            S.transfers.push([...S.sel[0]]);
+            S.feedback={tone:'ok',key:'fb.selectOk',vars:{k,n:S.cut[0]}};
+            advanceStep(S);
+          }
+          return;
+        }
         attempt(S, st.pizza && T.v9 ? 'select'+(st.pizza+1) : 'select', ok, 'E_NUM_COUNT', k);
         if (ok) { if(T.data.change) S.sel[st.pizza]=Array.from({length:k},(_,i)=>i); S.feedback = { key: 'fb.selectOk', tone: 'ok', vars: { k, n: S.cut[st.pizza] } }; advanceStep(S); }
         else { S.taskWrong = true; S.feedback = { key: 'fb.selectWrong', tone: 'warn', vars: { k, e: st.expect } }; }
@@ -808,6 +857,7 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
+    if(T.kind==='ledger') return 'hint.ledger.'+lvl;
     if(T.kind==='ruler'||T.kind==='sort') return 'hint.'+T.kind+'.'+lvl;
     if(T.data.change && ['cut','select'].includes(st.kind)) return 'hint.recut.'+lvl;
     if (st.kind === 'field') return `hint.${S.focus || st.id}.${lvl}`;

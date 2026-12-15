@@ -117,25 +117,32 @@
     },
     {
       "levelId": "G06-01-07-L10",
-      "title": "Eş paydalı toplama",
+      "title": "Eşit paydalı toplama",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
+        "E_INVERSE",
+        "E_DEN_SUM",
         "E_ADD_NUM",
-        "E_DEN_SUM"
+        "E_REMOVE",
+        "E_REDUCE"
       ]
     },
     {
       "levelId": "G06-01-07-L11",
-      "title": "Payda toplanır mı?",
-      "phase": "diagnostic",
+      "title": "Eşit paydalı çıkarma",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_DEN_SUM"
+        "E_INVERSE",
+        "E_DEN_SUM",
+        "E_ADD_NUM",
+        "E_REMOVE",
+        "E_REDUCE"
       ]
     },
     {
@@ -237,7 +244,9 @@
     "E_METHOD": "G06-01-07-L14",
     "E_MARK": "G06-01-07-L09",
     "E_ORDER": "G06-01-07-L07",
-    "E_MATCH": "G06-01-07-L08"
+    "E_MATCH": "G06-01-07-L08",
+    "E_INVERSE": "G06-01-07-L10",
+    "E_REMOVE": "G06-01-07-L11"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
