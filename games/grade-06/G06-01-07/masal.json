@@ -268,6 +268,54 @@
         "E_ADD_NUM",
         "E_REDUCE"
       ]
+    },
+    {
+      "levelId": "G06-01-07-L18",
+      "title": "Doğal sayı ile çarpma",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_AREA",
+        "E_REPEAT",
+        "E_PRODUCT",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L19",
+      "title": "Kesrin kesri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_AREA",
+        "E_REPEAT",
+        "E_PRODUCT",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L20",
+      "title": "İleri çarpma",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_AREA",
+        "E_REPEAT",
+        "E_PRODUCT",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
     }
   ],
   "errorToLevel": {
@@ -298,7 +346,10 @@
     "E_REMOVE": "G06-01-07-L11",
     "E_WHOLE": "G06-01-07-L15",
     "E_MIXED": "G06-01-07-L16",
-    "E_BORROW": "G06-01-07-L17"
+    "E_BORROW": "G06-01-07-L17",
+    "E_AREA": "G06-01-07-L19",
+    "E_REPEAT": "G06-01-07-L18",
+    "E_PRODUCT": "G06-01-07-L20"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

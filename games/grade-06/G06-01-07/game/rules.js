@@ -27,10 +27,14 @@
     { n: 15, unit: 5, phase: 'guided', count: 6 },
     { n: 16, unit: 5, phase: 'partial', count: 6 },
     { n: 17, unit: 5, phase: 'partial', count: 6 },
+    { n: 18, unit: 6, phase: 'guided', count: 6 },
+    { n: 19, unit: 6, phase: 'guided', count: 6 },
+    { n: 20, unit: 6, phase: 'guided', count: 6 },
   ].map((l) => ({ ...l, id: LV(l.n) }));
 
   // Hata kodu → öğretici seviye (ACADEMIC_TRANSFER.md §10). masal.json ile aynı tutulur.
   const ERROR_TO_LEVEL = {
+    E_AREA: LV(19), E_REPEAT: LV(18), E_PRODUCT: LV(20),
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
     E_WHOLE: LV(15), E_MIXED: LV(16), E_BORROW: LV(17),
     E_INVERSE: LV(10), E_REMOVE: LV(11),
@@ -368,6 +372,28 @@
       if(rest)steps.push({...selectStep(1,rest),id:'portion'});
       return {id,unit:5,v9:true,kind:'batch',rep:'round',data:{order,L,op,nums,whole,rest,sum:fr(amount,L)},steps};
     }
+    function product(id,a,b,c,d) {
+      const repeat=d===1, bulk=b===1, steps=[];
+      const kind=repeat?'repeat':bulk?'bulk':'area';
+      const add=(key,n)=>steps.push(field(key,n,'field.'+key));
+      if(id==='108')steps.push(reason('copySize','E_REPEAT'));
+      if(id==='114')steps.push(reason('overlap','E_AREA'));
+      if(id==='120')steps.push(reason('estimate','E_AREA'));
+      if(id==='115'){add('cancelSeven',7);add('cancelFour',4);}
+      if(a>b && !bulk)add('convertTop',a);
+      if(bulk)add('inGroup',a/d);
+      const cut=repeat?Array(c).fill(Math.max(a,b)):bulk?[d]:[Math.max(a,b),d];
+      const picks=repeat?Array(c).fill(a):bulk?[c]:[a,c];
+      picks.forEach((n,p)=>steps.push({...selectStep(p,n),id:kind+p}));
+      let top=a*c,bot=b*d;
+      add('productTop',top);
+      if(!bulk)add('productBottom',bot);
+      if(id==='119'){add('halfCells',top/2);top/=2;}
+      const g=gcd(top,bot);
+      if(g>1){add('reducedTop',top/g);add('reducedBottom',bot/g);}
+      if(id==='105'){add('fullCount',Math.floor(top/bot));add('extraCount',(top%bot)/g);}
+      return {id,unit:6,v9:true,kind,rep:'tray',data:{order:[fr(a,b),fr(c,d)],cut,top,bot},steps};
+    }
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -443,6 +469,24 @@
       batch('097',[[15,4],[5,4]],-1),batch('098',[[13,3],[8,3]],-1),
       batch('099',[[5,1],[19,8]],-1),batch('100',[[7,2],[7,4]],-1),
       batch('101',[[25,6],[3,2],[3,4]],-1),batch('102',[[13,4],[7,4]],-1),
+      product('103',1,4,3,1),
+      product('104',2,3,4,1),
+      product('105',3,8,6,1),
+      product('106',8,1,3,4),
+      product('107',12,1,2,3),
+      product('108',2,3,5,1),
+      product('109',1,2,1,2),
+      product('110',3,4,2,3),
+      product('111',5,6,3,5),
+      product('112',2,3,3,4),
+      product('113',4,5,2,7),
+      product('114',2,3,3,4),
+      product('115',7,8,4,7),
+      product('116',9,10,5,6),
+      product('117',5,2,3,5),
+      product('118',5,4,3,1),
+      product('119',3,4,2,3),
+      product('120',5,6,2,3),
     ];
   }
 
@@ -480,6 +524,7 @@
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
     S.placed=[];
     S.transfers=[];
+    if(T.unit===6){S.cut=T.data.cut.slice();S.sel=S.cut.map(()=>[]);}
     if(T.kind==='batch') S.cut=[5,T.data.L,0];
     if(T.kind==='ledger'){S.cut[0]=o[0].b;S.sel[0]=range(o[0].a);}
     if (T.kind==='sort') {
@@ -598,6 +643,10 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if(T.unit===6){
+      const key=st.id==='inGroup'?'groupSize':st.id==='productBottom'?'denProduct':/^(cancel|reduced)/.test(st.id)?'simplifyProduct':st.id==='convertTop'?'improper':'multiply';
+      return {ok:false,error:st.id==='convertTop'?'E_MIXED':T.kind==='area'?'E_PRODUCT':'E_REPEAT',key:'fb.'+key};
+    }
     if(T.kind==='batch'){
       if(st.id.startsWith('improper'))return {ok:false,error:'E_MIXED',key:'fb.improper'};
       if(st.id.startsWith('n'))return {ok:false,error:'E_SCALE_NUM',key:'fb.scaleNumGen'};
@@ -720,12 +769,18 @@
         const k = set.indexOf(i);
         if (k >= 0) set.splice(k, 1); else set.push(i);
         set.sort((x, y) => x - y);
-        S.feedback = { key: T.kind==='batch' && p===0?'fb.boxed':'fb.selected', tone: 'info', vars: { k: set.length, n: S.cut[p] } };
+        S.feedback = { key: T.unit===6?'fb.cover':T.kind==='batch' && p===0?'fb.boxed':'fb.selected', tone: 'info', vars: { k: set.length, n: S.cut[p] } };
         return;
       }
       if (id === 'serve') {
         const k = S.sel[st.pizza].length;
         const ok = k === st.expect;
+        if(T.unit===6){
+          attempt(S,st.id,ok,T.kind==='area'?'E_AREA':'E_REPEAT',k);
+          S.feedback={tone:ok?'ok':'warn',key:ok?'fb.stepOk':'fb.'+T.kind};
+          if(ok)advanceStep(S);else S.taskWrong=true;
+          return;
+        }
         if(T.kind==='batch'){
           attempt(S,st.id,ok,st.pizza?'E_NUM_COUNT':'E_WHOLE',k);
           if(ok){S.feedback={tone:'ok',key:'fb.stepOk'};advanceStep(S);}
@@ -975,6 +1030,7 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
+    if(T.unit===6)return 'hint.'+T.kind+'.'+lvl;
     if(T.kind==='batch') return 'hint.batch.'+lvl;
     if(T.kind==='assemble') return 'hint.assemble.'+lvl;
     if(T.kind==='ledger') return 'hint.ledger.'+lvl;

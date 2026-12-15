@@ -143,7 +143,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(source.tasks.map((t:any)=>t.id)).toEqual(Array.from({length:200},(_,i)=>String(i+1).padStart(3,'0')));
     expect(source.levels.flatMap((l:any)=>l.taskIds)).toEqual(source.tasks.map((t:any)=>t.id));
     const S=fresh();
-    for(const task of source.tasks.slice(0,102)){
+    for(const task of source.tasks.slice(0,120)){
       expect(R.task(S).id).toBe(task.id);
       expect(tr['ticket'+task.id]).toBe(task.question);
       expect(R.level(S).n).toBe(task.level);
@@ -215,7 +215,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     }
     expect(R.status(S)).toBe('won');
     const done = events.filter((e) => e.type === 'level_completed');
-    expect(done).toHaveLength(17);
+    expect(done).toHaveLength(20);
     expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === 0)).toBe(true);
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
   });
@@ -293,6 +293,15 @@ describe('Pizza İmparatorluğu kuralları', () => {
     S.values.lcm = String(T.data.L * 2);
     play(S, 'check');
     expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_LCM');
+  });
+
+  it('103–120 porsiyonları kaynak sonuçlarıyla çapraz çarpar',()=>{
+    const S=fresh();
+    const expected=[[3,4],[8,3],[9,4],[6,1],[8,1],[10,3],[1,4],[1,2],[1,2],[1,2],[8,35],[1,2],[1,2],[3,4],[3,2],[15,4],[1,4],[5,9]];
+    expected.forEach(([a,b],i)=>{
+      const {top,bot}=S.tasks[R.LEVELS[17+Math.floor(i/6)].id][i%6].data;
+      expect(top*b).toBe(a*bot);
+    });
   });
 
   it('085–102 tam sayılı işlemler ve paketleme',()=>{

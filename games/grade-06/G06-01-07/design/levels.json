@@ -69,6 +69,21 @@
       ],
       "goal": "Bütünleri yeniden paylaştır ve kalan dilimleri paketle.",
       "minutes": 8
+    },
+    {
+      "id": "unit-6",
+      "kind": "practise",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Eş porsiyonları tekrarla",
+        "Alanları kesiştir",
+        "Çarpmayı sadeleştir"
+      ],
+      "goal": "Seçilen alanın bir bölümünü ayır.",
+      "minutes": 8
     }
   ]
 }

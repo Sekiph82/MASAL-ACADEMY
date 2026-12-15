@@ -114,7 +114,7 @@ test('her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtül
   expect(problems).toEqual([]);
 });
 
-for(const [first,last] of [[1,66],[67,102]]) test('V9 • '+first+'–'+last+' fişlerini dokunarak hazırla', async ({page}, info) => {
+for(const [first,last] of [[1,66],[67,102],[103,120]]) test('V9 • '+first+'–'+last+' fişlerini dokunarak hazırla', async ({page}, info) => {
   test.setTimeout(300000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors:string[]=[];
@@ -128,11 +128,12 @@ for(const [first,last] of [[1,66],[67,102]]) test('V9 • '+first+'–'+last+' f
     for(const id of route){
       const pos=Number(r.task(s).id);
       if(pos>last) break;
+      if(pos===first && first>1 && result.length===0) g.restore(s);
       if(pos>=first) result.push(id);
-      else if(!g.withoutNotifications(()=>g.step(id))) throw Error('Başlangıç rotası bozuk');
+      else if(!r.actions(s).some((a:any)=>a.id===id)) throw Error('Başlangıç rotası bozuk');
       r.apply(s,r.actions(s).find((a:any)=>a.id===id));
     }
-    if(first>1) g.restore(g.snapshot());
+
     return result;
   },{first,last});
   for(const id of route){
@@ -158,6 +159,9 @@ for(const [first,last] of [[1,66],[67,102]]) test('V9 • '+first+'–'+last+' f
     }
     if(info.project.name==='sm-x810-landscape' && s.li===15 && s.ti===1 && id==='serve'){
       await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-092.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===18 && s.ti===1 && s.si===1 && id==='serve'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-110.png'});
     }
     const button=page.locator('[data-ga-action="'+id+'"]');
     const point = await button.evaluate(el=>{

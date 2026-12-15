@@ -88,3 +88,15 @@ dialog::backdrop { background: #0006; }
 
 .box-pizza {position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#fff8e7;color:#783a1f;border:3px solid #804421;font:700 22px var(--ga-font);}
 .box-pizza[aria-pressed=true]{background:#155c4c;color:white;border-color:#f3ce96;}
+
+.portion-board{position:absolute;display:grid;transform:translate(-50%,-50%);background:#63321e;border:7px solid #ab6940;border-radius:18px;box-shadow:0 7px 0 #421f12,0 16px 25px #49241366;color:#fff3d3;font:700 21px var(--ga-font)}
+.portion-board>*{display:grid;place-items:center}
+.portion-board .tile{border:2px solid #492013;background:#fff4d7;color:#613518;border-radius:12px;font:inherit}
+.portion-board button{pointer-events:auto;cursor:pointer;box-shadow:inset 0 -4px #88442244}
+.portion-board .fixed{opacity:.65}
+.portion-board .crust{background:radial-gradient(circle at 23% 25%,#c68236 3%,transparent 5%),linear-gradient(120deg,#ffdfa0,#dda259);border:2px solid #854315;border-radius:8px}
+.portion-board .cheese{background:radial-gradient(ellipse,#fffcb7,#ffab32);border-color:#b4441d}
+.portion-board .herb,.portion-board [aria-pressed=true]{background:radial-gradient(circle at 20% 22%,#e75428 8%,transparent 10%),linear-gradient(135deg,#288462,#064734);color:white;opacity:1}
+.portion-board .new-pie{border-left:6px solid #fff}
+.portion-board .bundle{grid-template-columns:1fr 1fr}
+.bundle i{width:20px;height:20px;border-radius:50%;border:2px solid #b3652b;background:radial-gradient(circle,#b23c14 23%,#ffcd60 30%)}
