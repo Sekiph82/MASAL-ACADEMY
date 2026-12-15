@@ -8,7 +8,7 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 
 ## Checkpoint (Codex günceller)
 
-- Aktif görev: —
+- Aktif görev: GM-G06-01-07 • V9, L01–02
 - Son doğrulanan test: —
 - Son commit: —
 
@@ -17,7 +17,7 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 1. `MULTI_AGENT_RULES.md` ve `GAME_CONTRACT.md` oku; çalışma klasörü `C:\Users\sekip\Desktop\MASAL-ACADEMY-CODEX`, branch `codex/games`.
 2. Referans uygulama: `games/grade-06/G06-01-07/` + `tests/unit/games/G06-01-07.test.ts` + `tests/e2e/games/G06-01-07.spec.ts`.
 3. Öncelik sırası: IN → PARTIAL (RS notu Claude'dan gelince kapsamı daralt) → N/A; OUT oyunlar karar gelene kadar bekler.
-4. GM-G06-01-07 (Pizza) devam eden işi: birim 5–13, transfer/sınav seviyeleri, G6/G7 (docs/PIZZA_GDD.md).
+4. GM-G06-01-07 için GOAL-CODEX.md ve V9 envanteri geçerlidir.
 
 ## Codex oyunları (75)
 
@@ -96,3 +96,212 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 - [ ] **GM-G06-09-08** | owner: codex | game_id: G06-09-08 | Müzik Stüdyosu (Beste) | parent: M05-T09 | scope: OUT | dependencies: RS-G06-09-08 (yeniden kapsamlama veya zenginleştirme kararı — owner approval) | status: blocked | acceptance: kapı 1–5 | evidence: —
 - [ ] **GM-G06-10-03** | owner: codex | game_id: G06-10-03 | Voleybol Takımı (Voleybol) | parent: M05-T10 | scope: OUT | dependencies: RS-G06-10-03 (yeniden kapsamlama veya zenginleştirme kararı — owner approval) | status: blocked | acceptance: kapı 1–5 | evidence: —
 - [ ] **GM-G06-10-05** | owner: codex | game_id: G06-10-05 | Olimpiyat Adası (Atletizm) | parent: M05-T10 | scope: OUT | dependencies: RS-G06-10-05 (yeniden kapsamlama veya zenginleştirme kararı — owner approval) | status: blocked | acceptance: kapı 1–5 | evidence: —
+
+## GM-G06-01-07 • V9
+
+[Görev ve kabul koşulları](GOAL-CODEX.md) · [Özgün kaynak](games/grade-06/G06-01-07/design/tasks.json) · [Kanıt](reports/evidence/G06-01-07.md)
+
+001–168 öğretim ve transfer, 169–200 yardımsız değerlendirme. Her satır için işlem ve gerekçe, doğru ve yanlış yol, tablet ve onarım kanıtı aranır. Cihaz ve insan kabulü bekliyor.
+
+| Görev | Seviye | Beceri | Geliştirme | Test |
+|---|---|---|---|---|
+| 001 | 1 | Eşit parçalar | in_progress | todo |
+| 002 | 1 | Eşit parçalar | in_progress | todo |
+| 003 | 1 | Eşit parçalar | in_progress | todo |
+| 004 | 1 | Eşit parçalar | in_progress | todo |
+| 005 | 1 | Eşit parçalar | in_progress | todo |
+| 006 | 1 | Eşit parçalar | in_progress | todo |
+| 007 | 2 | Pay ve payda | in_progress | todo |
+| 008 | 2 | Pay ve payda | in_progress | todo |
+| 009 | 2 | Pay ve payda | in_progress | todo |
+| 010 | 2 | Pay ve payda | in_progress | todo |
+| 011 | 2 | Pay ve payda | in_progress | todo |
+| 012 | 2 | Pay ve payda | in_progress | todo |
+| 013 | 3 | Kesir türleri | todo | todo |
+| 014 | 3 | Kesir türleri | todo | todo |
+| 015 | 3 | Kesir türleri | todo | todo |
+| 016 | 3 | Kesir türleri | todo | todo |
+| 017 | 3 | Kesir türleri | todo | todo |
+| 018 | 3 | Kesir türleri | todo | todo |
+| 019 | 4 | Denk kesirler | todo | todo |
+| 020 | 4 | Denk kesirler | todo | todo |
+| 021 | 4 | Denk kesirler | todo | todo |
+| 022 | 4 | Denk kesirler | todo | todo |
+| 023 | 4 | Denk kesirler | todo | todo |
+| 024 | 4 | Denk kesirler | todo | todo |
+| 025 | 5 | Genişletme | todo | todo |
+| 026 | 5 | Genişletme | todo | todo |
+| 027 | 5 | Genişletme | todo | todo |
+| 028 | 5 | Genişletme | todo | todo |
+| 029 | 5 | Genişletme | todo | todo |
+| 030 | 5 | Genişletme | todo | todo |
+| 031 | 6 | Sadeleştirme | todo | todo |
+| 032 | 6 | Sadeleştirme | todo | todo |
+| 033 | 6 | Sadeleştirme | todo | todo |
+| 034 | 6 | Sadeleştirme | todo | todo |
+| 035 | 6 | Sadeleştirme | todo | todo |
+| 036 | 6 | Sadeleştirme | todo | todo |
+| 037 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
+| 038 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
+| 039 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
+| 040 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
+| 041 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
+| 042 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
+| 043 | 8 | Farklı payda karşılaştırma | todo | todo |
+| 044 | 8 | Farklı payda karşılaştırma | todo | todo |
+| 045 | 8 | Farklı payda karşılaştırma | todo | todo |
+| 046 | 8 | Farklı payda karşılaştırma | todo | todo |
+| 047 | 8 | Farklı payda karşılaştırma | todo | todo |
+| 048 | 8 | Farklı payda karşılaştırma | todo | todo |
+| 049 | 9 | Sayı doğrusu | todo | todo |
+| 050 | 9 | Sayı doğrusu | todo | todo |
+| 051 | 9 | Sayı doğrusu | todo | todo |
+| 052 | 9 | Sayı doğrusu | todo | todo |
+| 053 | 9 | Sayı doğrusu | todo | todo |
+| 054 | 9 | Sayı doğrusu | todo | todo |
+| 055 | 10 | Eşit paydalı toplama | todo | todo |
+| 056 | 10 | Eşit paydalı toplama | todo | todo |
+| 057 | 10 | Eşit paydalı toplama | todo | todo |
+| 058 | 10 | Eşit paydalı toplama | todo | todo |
+| 059 | 10 | Eşit paydalı toplama | todo | todo |
+| 060 | 10 | Eşit paydalı toplama | todo | todo |
+| 061 | 11 | Eşit paydalı çıkarma | todo | todo |
+| 062 | 11 | Eşit paydalı çıkarma | todo | todo |
+| 063 | 11 | Eşit paydalı çıkarma | todo | todo |
+| 064 | 11 | Eşit paydalı çıkarma | todo | todo |
+| 065 | 11 | Eşit paydalı çıkarma | todo | todo |
+| 066 | 11 | Eşit paydalı çıkarma | todo | todo |
+| 067 | 12 | Ortak payda | todo | todo |
+| 068 | 12 | Ortak payda | todo | todo |
+| 069 | 12 | Ortak payda | todo | todo |
+| 070 | 12 | Ortak payda | todo | todo |
+| 071 | 12 | Ortak payda | todo | todo |
+| 072 | 12 | Ortak payda | todo | todo |
+| 073 | 13 | Farklı paydalı toplama | todo | todo |
+| 074 | 13 | Farklı paydalı toplama | todo | todo |
+| 075 | 13 | Farklı paydalı toplama | todo | todo |
+| 076 | 13 | Farklı paydalı toplama | todo | todo |
+| 077 | 13 | Farklı paydalı toplama | todo | todo |
+| 078 | 13 | Farklı paydalı toplama | todo | todo |
+| 079 | 14 | Farklı paydalı çıkarma | todo | todo |
+| 080 | 14 | Farklı paydalı çıkarma | todo | todo |
+| 081 | 14 | Farklı paydalı çıkarma | todo | todo |
+| 082 | 14 | Farklı paydalı çıkarma | todo | todo |
+| 083 | 14 | Farklı paydalı çıkarma | todo | todo |
+| 084 | 14 | Farklı paydalı çıkarma | todo | todo |
+| 085 | 15 | Bir bütünü aşan toplam | todo | todo |
+| 086 | 15 | Bir bütünü aşan toplam | todo | todo |
+| 087 | 15 | Bir bütünü aşan toplam | todo | todo |
+| 088 | 15 | Bir bütünü aşan toplam | todo | todo |
+| 089 | 15 | Bir bütünü aşan toplam | todo | todo |
+| 090 | 15 | Bir bütünü aşan toplam | todo | todo |
+| 091 | 16 | Tam sayılı toplama | todo | todo |
+| 092 | 16 | Tam sayılı toplama | todo | todo |
+| 093 | 16 | Tam sayılı toplama | todo | todo |
+| 094 | 16 | Tam sayılı toplama | todo | todo |
+| 095 | 16 | Tam sayılı toplama | todo | todo |
+| 096 | 16 | Tam sayılı toplama | todo | todo |
+| 097 | 17 | Tam sayılı çıkarma | todo | todo |
+| 098 | 17 | Tam sayılı çıkarma | todo | todo |
+| 099 | 17 | Tam sayılı çıkarma | todo | todo |
+| 100 | 17 | Tam sayılı çıkarma | todo | todo |
+| 101 | 17 | Tam sayılı çıkarma | todo | todo |
+| 102 | 17 | Tam sayılı çıkarma | todo | todo |
+| 103 | 18 | Doğal sayı ile çarpma | todo | todo |
+| 104 | 18 | Doğal sayı ile çarpma | todo | todo |
+| 105 | 18 | Doğal sayı ile çarpma | todo | todo |
+| 106 | 18 | Doğal sayı ile çarpma | todo | todo |
+| 107 | 18 | Doğal sayı ile çarpma | todo | todo |
+| 108 | 18 | Doğal sayı ile çarpma | todo | todo |
+| 109 | 19 | Kesrin kesri | todo | todo |
+| 110 | 19 | Kesrin kesri | todo | todo |
+| 111 | 19 | Kesrin kesri | todo | todo |
+| 112 | 19 | Kesrin kesri | todo | todo |
+| 113 | 19 | Kesrin kesri | todo | todo |
+| 114 | 19 | Kesrin kesri | todo | todo |
+| 115 | 20 | İleri çarpma | todo | todo |
+| 116 | 20 | İleri çarpma | todo | todo |
+| 117 | 20 | İleri çarpma | todo | todo |
+| 118 | 20 | İleri çarpma | todo | todo |
+| 119 | 20 | İleri çarpma | todo | todo |
+| 120 | 20 | İleri çarpma | todo | todo |
+| 121 | 21 | Kesri doğal sayıya bölme | todo | todo |
+| 122 | 21 | Kesri doğal sayıya bölme | todo | todo |
+| 123 | 21 | Kesri doğal sayıya bölme | todo | todo |
+| 124 | 21 | Kesri doğal sayıya bölme | todo | todo |
+| 125 | 21 | Kesri doğal sayıya bölme | todo | todo |
+| 126 | 21 | Kesri doğal sayıya bölme | todo | todo |
+| 127 | 22 | Doğal sayıyı kesre bölme | todo | todo |
+| 128 | 22 | Doğal sayıyı kesre bölme | todo | todo |
+| 129 | 22 | Doğal sayıyı kesre bölme | todo | todo |
+| 130 | 22 | Doğal sayıyı kesre bölme | todo | todo |
+| 131 | 22 | Doğal sayıyı kesre bölme | todo | todo |
+| 132 | 22 | Doğal sayıyı kesre bölme | todo | todo |
+| 133 | 23 | Kesri kesre bölme | todo | todo |
+| 134 | 23 | Kesri kesre bölme | todo | todo |
+| 135 | 23 | Kesri kesre bölme | todo | todo |
+| 136 | 23 | Kesri kesre bölme | todo | todo |
+| 137 | 23 | Kesri kesre bölme | todo | todo |
+| 138 | 23 | Kesri kesre bölme | todo | todo |
+| 139 | 24 | Bölmenin anlamı | todo | todo |
+| 140 | 24 | Bölmenin anlamı | todo | todo |
+| 141 | 24 | Bölmenin anlamı | todo | todo |
+| 142 | 24 | Bölmenin anlamı | todo | todo |
+| 143 | 24 | Bölmenin anlamı | todo | todo |
+| 144 | 24 | Bölmenin anlamı | todo | todo |
+| 145 | 25 | Çok aşamalı işlem | todo | todo |
+| 146 | 25 | Çok aşamalı işlem | todo | todo |
+| 147 | 25 | Çok aşamalı işlem | todo | todo |
+| 148 | 25 | Çok aşamalı işlem | todo | todo |
+| 149 | 25 | Çok aşamalı işlem | todo | todo |
+| 150 | 25 | Çok aşamalı işlem | todo | todo |
+| 151 | 26 | Tahmin ve kontrol | todo | todo |
+| 152 | 26 | Tahmin ve kontrol | todo | todo |
+| 153 | 26 | Tahmin ve kontrol | todo | todo |
+| 154 | 26 | Tahmin ve kontrol | todo | todo |
+| 155 | 26 | Tahmin ve kontrol | todo | todo |
+| 156 | 26 | Tahmin ve kontrol | todo | todo |
+| 157 | 27 | Kaynak yönetimi | todo | todo |
+| 158 | 27 | Kaynak yönetimi | todo | todo |
+| 159 | 27 | Kaynak yönetimi | todo | todo |
+| 160 | 27 | Kaynak yönetimi | todo | todo |
+| 161 | 27 | Kaynak yönetimi | todo | todo |
+| 162 | 27 | Kaynak yönetimi | todo | todo |
+| 163 | 28 | Sipariş optimizasyonu | todo | todo |
+| 164 | 28 | Sipariş optimizasyonu | todo | todo |
+| 165 | 28 | Sipariş optimizasyonu | todo | todo |
+| 166 | 28 | Sipariş optimizasyonu | todo | todo |
+| 167 | 28 | Sipariş optimizasyonu | todo | todo |
+| 168 | 28 | Sipariş optimizasyonu | todo | todo |
+| 169 | 29 | Açık uçlu sınav | todo | todo |
+| 170 | 29 | Açık uçlu sınav | todo | todo |
+| 171 | 29 | Açık uçlu sınav | todo | todo |
+| 172 | 29 | Açık uçlu sınav | todo | todo |
+| 173 | 29 | Açık uçlu sınav | todo | todo |
+| 174 | 29 | Açık uçlu sınav | todo | todo |
+| 175 | 30 | Özgün final | todo | todo |
+| 176 | 30 | Özgün final | todo | todo |
+| 177 | 30 | Özgün final | todo | todo |
+| 178 | 30 | Özgün final | todo | todo |
+| 179 | 30 | Özgün final | todo | todo |
+| 180 | 30 | Özgün final | todo | todo |
+| 181 | 31 | Sayı doğrusu, bileşik kesir | todo | todo |
+| 182 | 31 | Farklı paydalı sıralama | todo | todo |
+| 183 | 31 | Günlük yaşamda karşılaştırma | todo | todo |
+| 184 | 31 | Üç farklı paydalı toplama | todo | todo |
+| 185 | 31 | Tam sayılı çıkarma | todo | todo |
+| 186 | 31 | Doğal sayının kesri | todo | todo |
+| 187 | 31 | Tam sayılı çarpma ve alan | todo | todo |
+| 188 | 31 | Bölme hatası tespiti | todo | todo |
+| 189 | 31 | Ters işlem | todo | todo |
+| 190 | 31 | İşlem önceliği | todo | todo |
+| 191 | 31 | Para yönetimi | todo | todo |
+| 192 | 31 | Parçadan bütüne | todo | todo |
+| 193 | 32 | Görsel model ve sadeleştirme | todo | todo |
+| 194 | 32 | Değişen bütün | todo | todo |
+| 195 | 32 | Kesrin kesri ve alan | todo | todo |
+| 196 | 32 | Sistematik optimizasyon | todo | todo |
+| 197 | 32 | Tekrarlı toplama ve disiplinler arası transfer | todo | todo |
+| 198 | 32 | İç içe kesirler ve iki istenen | todo | todo |
+| 199 | 32 | Maliyet ve karma işlemler | todo | todo |
+| 200 | 32 | Farklı büyüklükte bütünler | todo | todo |
