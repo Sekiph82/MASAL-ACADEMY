@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12237a">
+<title>ERA Academy — Giriş</title>
+<style>
+  /* Sahip onaylı rol seçim görseli birebir sahne; düğmeler çizili düğmelerin tam üstünde gerçek dokunma alanı. */
+  html, body { margin: 0; height: 100%; background: #12237a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  /* 1671×941 görsel ekranı kaplar (cover); 16:10 tablette yalnız iki yan kenardan ~%5 kırpılır, panel ve karakterler korunur */
+  .stage { position: absolute; left: 50%; top: 50%; aspect-ratio: 1671 / 941;
+    width: max(100vw, calc(100dvh * 1671 / 941)); transform: translate(-50%, -50%);
+    background: url("rol-secimi.webp") center / 100% 100% no-repeat; }
+  .role { position: absolute; left: 62.65%; width: 25.95%; height: 9.1%; padding: 0; border: 0; border-radius: 999px;
+    background: transparent; color: transparent; font-size: 0; cursor: pointer; transition: transform .12s, filter .12s, box-shadow .12s; }
+  .role.ogrenci { top: 47.4%; } .role.ogretmen { top: 59.2%; } .role.veli { top: 71.2%; }
+  .role:active { transform: scale(.97); background: #ffffff22; }
+  .role:focus-visible { outline: 4px solid #ffd43b; outline-offset: 4px; }
+  @media (hover: hover) { .role:hover { background: #ffffff14; box-shadow: 0 0 24px #9ec5ff88; } }
+  .toast { position: fixed; left: 50%; bottom: 6dvh; transform: translateX(-50%); max-width: min(90vw, 560px);
+    padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
+    font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; }
+  .toast[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .role { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="ERA Academy — Bilim, Teknoloji, Mühendislik, Matematik">
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ERA Academy</h1>
+  <button class="role ogrenci" type="button" data-role="ogrenci">Öğrenci Girişi</button>
+  <button class="role ogretmen" type="button" data-role="ogretmen">Öğretmen Girişi</button>
+  <button class="role veli" type="button" data-role="veli">Veli Girişi</button>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script>
+  // Öğrenci: mevcut ders ekranı (takma kimlik, cihazda). Öğretmen/veli panelleri henüz yok: dürüstçe söyle, sahte giriş gösterme.
+  const toast = document.getElementById('toast'); let tm;
+  const say = (t) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), 3200); };
+  document.querySelectorAll('.role').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.role === 'ogrenci') location.href = '../';
+    else say(b.dataset.role === 'ogretmen' ? 'Öğretmen paneli hazırlanıyor. Şimdilik öğrenci girişini kullanabilirsin.' : 'Veli paneli hazırlanıyor. Şimdilik öğrenci girişini kullanabilirsin.');
+  }));
+</script>
+</body>
+</html>
