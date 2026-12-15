@@ -415,7 +415,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "2"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "çap boyunca iki eş parça"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "iki müşteriye birer yarım"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -433,7 +452,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "iki dik çap"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dört müşteriye birer çeyrek"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -451,7 +489,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "altı eş sektör"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "altı tabağa birer dilim"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -464,12 +521,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
-          "pizza_cutter",
-          "eraser"
+          "pizza_cutter"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "Dört eşit dilim",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "eşit olmayan kesimleri kaldır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "dört eş alan oluştur"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -486,7 +562,21 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/8=1",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "sekiz dilimin tamamını servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -504,7 +594,26 @@
           "fraction_grid"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/4>1/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "iki eş bütün için 4 ve 8"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "iki pizzayı kes"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "birer dilimin alanını karşılaştır"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -517,10 +626,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/4; pay 3, payda 4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "dört dilimden üçünü servis et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "pay ve paydayı ayrı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -533,10 +657,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "ingredient_trays",
+            "action": "sekiz dilimden beşine mantar koy"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "mantarlı kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -549,10 +688,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/6 ve 4/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "ingredient_trays",
+            "action": "altı dilimin ikisine peynir ve kalan dördüne sebze koy"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "iki kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -565,11 +719,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
-          "eraser"
+          "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8 eşit dilimden 5'i",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "yanlış beşli bölmeyi kaldır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "beş dilim seç"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -582,10 +756,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "7/12; 5/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "12 dilimden yedisini kutula"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "servis ve kalan kesirlerini yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -597,9 +786,26 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "choice_input",
+          "fraction_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "0",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "choice_input",
+            "action": "hiç dilim servis edilmeyeceğini seç"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "değeri gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -613,10 +819,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "portion_trays"
+          "portion_trays",
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3<5",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "5"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "üç dilimi servis et"
+          },
+          {
+            "order": 3,
+            "tool": "explanation_input",
+            "action": "payın paydadan küçük olmasını açıkla"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -630,10 +856,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "5"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "beş dilimi birleştir"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "bütün karşılığını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -647,10 +893,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1 tam 3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "iki bütünü dörde ayır"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "yedi çeyrek aktar"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "tam sayılı kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -664,10 +930,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "bir bütünü ikiye ayır"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "iki bütün ve yarımı servis et"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "bileşik kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -679,9 +965,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "sorting_cards"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "küçük, eşit, büyük",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "sorting_cards",
+            "action": "3/8 8/8 11/8 kartlarını küçük eşit büyük alanlarına sürükle"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -695,10 +992,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2 tam 5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "üç bütünü altıya ayır"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "17 dilimi bütünler ve kalan olarak grupla"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "tam sayılı kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -716,7 +1033,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarımı dörtte birliklerle eşleştir"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "eş alanı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -734,7 +1070,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarımı sekizde birliklerle eşleştir"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "eş alanı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -752,7 +1107,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/3 alanını altıda birliklerle eşleştir"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "eş alanı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -766,11 +1140,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_grid"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "eşit",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4 ve 8"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "3 ve 6 dilim seç"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "eş boy alanları karşılaştır"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -784,11 +1177,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_grid"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "eşit",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "5 ve 10"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "2 ve 4 dilim seç"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "modelleri üst üste getir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -802,11 +1214,36 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
+          "portion_trays",
           "fraction_grid",
-          "portion_trays"
+          "choice_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "3 6 9 10"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "1 2 3 4 dilim seç"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "eş alanları grupla"
+          },
+          {
+            "order": 4,
+            "tool": "choice_input",
+            "action": "farklı miktarı seç"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -824,7 +1261,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/9",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "9"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/3 alanını dokuzluk modele aktar"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "eş miktarı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -842,7 +1298,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "12/20",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "20"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "3/5 alanını 20 hücreyle modelle"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "eş miktarı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -860,7 +1335,26 @@
           "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "15/18",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "18"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "5/6 alanını 18 hücreyle modelle"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "eş miktarı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -874,10 +1368,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "16/28",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "28"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "7 ana hücreyi dörder alt hücreye böl"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "yeni payı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -890,12 +1404,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/12; pay ve payda 4 ile çarpılır",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "2/12 yanlış modelini kaldır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "üçte birlikleri dörder alt parçaya ayır"
+          },
+          {
+            "order": 4,
+            "tool": "explanation_input",
+            "action": "iki terimin çarpanını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -909,10 +1448,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "15",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "20"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "dört ana bölümü beşer hücreye ayır"
+          },
+          {
+            "order": 3,
+            "tool": "numeric_input",
+            "action": "eksik payı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -926,10 +1485,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/8=3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8 hücreyi dört eş gruba dönüştür"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "6 seçili hücreyi ikişerli birleştir"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "sade kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -943,10 +1522,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/12=2/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12 hücreyi üç gruba dönüştür"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "8 seçili hücreyi dörder grupla"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "sade kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -960,10 +1559,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/18=1/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "18 hücreyi üç gruba dönüştür"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "6 seçili hücreyi altışarlı grupla"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "sade kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -977,10 +1596,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/5",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "25 hücreyi beş gruba dönüştür"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "15 seçili hücreyi beşerli grupla"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "sade kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -993,12 +1632,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/3; ikisi de 6'ya bölünür",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "yalnız payı bölen işlemi kaldır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "18 hücreyi üç gruba dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "12 seçili hücreyi altışarlı grupla"
+          },
+          {
+            "order": 4,
+            "tool": "explanation_input",
+            "action": "ortak böleni yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1012,10 +1676,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "12/18=2/3; doğrudan 12'ye böl",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "36 hücreyi önce 18 sonra 3 gruba dönüştür"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "24 seçili hücreyi önce ikişerli sonra altışarlı grupla"
+          },
+          {
+            "order": 3,
+            "tool": "explanation_input",
+            "action": "tek adım bölenini yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1027,9 +1711,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "comparison_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "5/8>3/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "comparison_input",
+            "action": "3/8 ve 5/8 arasına işaret koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1041,9 +1736,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "sorting_cards"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "2/7<4/7<6/7",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "sorting_cards",
+            "action": "2/7 6/7 4/7 kartlarını artan sıraya koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1056,10 +1762,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "pizza_partition"
+          "pizza_partition",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/3>1/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "3 ve 6"
+          },
+          {
+            "order": 2,
+            "tool": "comparison_input",
+            "action": "birer dilimin alanını karşılaştır"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1072,10 +1793,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "pizza_partition"
+          "pizza_partition",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4 ve 8"
+          },
+          {
+            "order": 2,
+            "tool": "comparison_input",
+            "action": "üçer dilimin alanını karşılaştır"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1088,10 +1824,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "pizza_partition"
+          "pizza_partition",
+          "sorting_cards"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/3>2/5>2/9",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "3 5 9"
+          },
+          {
+            "order": 2,
+            "tool": "sorting_cards",
+            "action": "ikişer dilim alanını azalan sıraya koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1104,12 +1855,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/10<1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "yanlış işareti sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "10 ve 4"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "birer parçayı karşılaştır"
+          },
+          {
+            "order": 4,
+            "tool": "comparison_input",
+            "action": "doğru işareti koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1123,10 +1899,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "9/12>8/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "3/4 ve 2/3 alanını eş birime dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "comparison_input",
+            "action": "işareti koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1140,10 +1936,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "15/18>14/18",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "18"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "5/6 ve 7/9 alanını dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "comparison_input",
+            "action": "işareti koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1157,10 +1973,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/10<7/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "10"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "3/5 ve 7/10 alanını dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "comparison_input",
+            "action": "işareti koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1174,10 +2010,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "12/21<14/21",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "21"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "4/7 ve 2/3 alanını dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "comparison_input",
+            "action": "işareti koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1191,10 +2047,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "sorting_cards"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/2<2/3<3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "1/2 3/4 2/3 modellerini oluştur"
+          },
+          {
+            "order": 3,
+            "tool": "sorting_cards",
+            "action": "artan sıraya koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1208,10 +2084,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "comparison_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/8>4/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarım ve 5/8 alanını üst üste getir"
+          },
+          {
+            "order": 3,
+            "tool": "comparison_input",
+            "action": "işareti koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1227,7 +2123,16 @@
           "number_line"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "ilk çeyrek",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "0–1 arasını dörde böl ve 1/4 kartını yerleştir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1243,7 +2148,16 @@
           "number_line"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "üçüncü aralığın sonu",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "beş aralıklı doğruya 3/5 kartını bırak"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1259,7 +2173,16 @@
           "number_line"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "aynı nokta",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "1/2 ve 2/4 kartlarını ayrı ayrı yerleştir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1275,7 +2198,16 @@
           "number_line"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1 tam 3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "0–2 arasında her bütünü dörde böl ve 7/4 kartını yerleştir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1288,10 +2220,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "number_line"
+          "number_line",
+          "sorting_cards"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/3<1/2<5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "altılı aralıkta 1/3 1/2 5/6 kartlarını yerleştir"
+          },
+          {
+            "order": 2,
+            "tool": "sorting_cards",
+            "action": "sırala"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1304,10 +2251,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "number_line"
+          "number_line",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "örnek 5/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "1/2 ile 3/4 arasında yeni nokta oluştur"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "seçtiğin kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1320,10 +2282,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/5",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "iki ve bir beşte birliği birleştir"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1336,10 +2313,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "üç ve iki sekizde birliği birleştir"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1352,10 +2344,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/6=1",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "bir iki üç altıda birliği birleştir"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "bütün karşılığını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1369,10 +2376,30 @@
       "gameplay": {
         "requiredTools": [
           "ingredient_trays",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/7",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "ingredient_trays",
+            "action": "7 dilimden ikisini mantarlı üçünü peynirli yap"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "beşini birleştir"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1385,13 +2412,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser",
-          "portion_trays"
+          "portion_trays",
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/5; payda sabit",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "3/10 yanlış sonucunu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "5"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "paydanın değişmediğini göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "iki ve bir dilimi birleştir"
+          },
+          {
+            "order": 5,
+            "tool": "explanation_input",
+            "action": "gerekçeyi yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1404,10 +2461,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/9=1/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "7 dokuzda birlikten dördünü ilk tabağa kalanı ikinciye taşı"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "ikinci miktarı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1420,10 +2492,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "5 sekizde birlikten ikisini servis et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1436,10 +2523,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4/10=2/5",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "7 onda birlikten üçünü servis et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kalanı sadeleştir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1452,10 +2554,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/6=1/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "6 dilimden dördünü servis et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1468,10 +2585,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/12=1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "11 on ikide birlikten önce üç sonra beş dilim servis et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1484,12 +2616,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/9",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "5/18 yanlış sonucunu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "9"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "7 seçili hücreden 2 çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1501,9 +2658,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "5/7",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "kalan 3/7 ve servis 2/7 üzerinden başlangıcı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1520,7 +2688,21 @@
           "fraction_grid"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/4,1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarım ve çeyreği eş birimle göster"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1534,10 +2716,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6; 4/6,1/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/3 ve 1/6 alanını eş birimle göster"
+          },
+          {
+            "order": 3,
+            "tool": "numeric_input",
+            "action": "ortak paydayı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1551,10 +2753,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "ortak parçalama sayılarını dene"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "3/4 ve 1/6 alanını eş birimle göster"
+          },
+          {
+            "order": 3,
+            "tool": "numeric_input",
+            "action": "en küçük ortak paydayı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1568,10 +2790,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "14/35,15/35",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "35"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/5 ve 3/7 alanlarını ayrı modelle"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "iki karşılığı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1585,10 +2827,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4/12,3/12,2/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "1/3 1/4 1/6 alanlarını eş birime dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "üç karşılığı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1601,12 +2863,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "12; her iki paydaya bölünür",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "10 yanlış paydasını sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "iki paydaya bölünen sayı seç"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "çeyrek ve altıda biri göster"
+          },
+          {
+            "order": 4,
+            "tool": "explanation_input",
+            "action": "ortak kat gerekçesini yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1621,10 +2908,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/4+1/4=3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarımı 2/4 göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "iki ve bir çeyreği birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1639,10 +2951,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4/6+1/6=5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/3 alanını altılıya dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dört ve bir dilimi birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1657,10 +2994,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "9/12+2/12=11/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "3/4 ve 1/6 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dokuz ve iki dilimi birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1675,10 +3037,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/15+5/15=11/15",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "15"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/5 ve 1/3 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "altı ve beş dilimi birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1693,10 +3080,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/6+2/6+1/6=1",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "üç kesri altılıya dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "üç iki bir dilimi birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1709,13 +3121,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/12+3/12=11/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "3/7 yanlış sonucunu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "2/3 ve 1/4 dönüştür"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "sekiz ve üç dilimi birleştir"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1730,10 +3172,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/4−2/4=1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarımı iki çeyrek göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "üç çeyrekten ikisini servis et"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1748,10 +3215,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "10/12−3/12=7/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "5/6 ve 1/4 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "on dilimden üçünü çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1766,10 +3258,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "21/24−8/24=13/24",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "24"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "7/8 ve 1/3 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "21 hücreden 8 çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1784,10 +3301,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "7/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "bütünün 12 birimini göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "beş dilim servis et"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1802,10 +3344,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/10−5/10=3/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "10"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "4/5 ve 1/2 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "sekiz birimden beş çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1819,10 +3386,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "10/12−9/12=1/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "5/6 ve 3/4 modellerini hizala ve farkı seç"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "farkı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1837,10 +3424,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "17/12=1 tam 5/12; 2 bütün",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "iki siparişi eş birime dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dokuz ve sekiz birimi iki bütün üzerinde yerleştir"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "gereken bütün sayısını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1855,10 +3467,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "19/12=1 tam 7/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "iki kesri dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "on ve dokuz dilimi birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "tam sayılı sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1873,10 +3510,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "23/12=1 tam 11/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "üç kesri dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "altı dokuz sekiz dilimi birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1889,10 +3551,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "12/8=3/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "yedi ve beş sekizde birliği birleştir"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "sade kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1905,10 +3582,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1 tam 5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "11 altıda birliği bütün ve kalan olarak grupla"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "tam sayılı kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1923,10 +3615,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2−19/12=5/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "iki bütünü 12 parçaya ayır"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "5/6 ve 3/4 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "on ve dokuz dilim servis et"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1939,10 +3656,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3 tam 3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "1 bütün 1 çeyrek ile 2 bütün 2 çeyreği birleştir"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1957,10 +3689,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "17/4=4 tam 1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarımı iki çeyrek göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "bütünleri ve parçaları birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1975,10 +3732,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "27/6=4 tam 1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "2/3 alanını dört altıda birlik göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "bütünleri ve parçaları birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -1993,10 +3775,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "yarım üçte bir altıda bir dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "üç bütün ile altı altıda birliği birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2009,10 +3816,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4 tam 2/5",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "1 bütün 3/5 ile 2 bütün 4/5 birleştir ve beş dilimi yeni bütün yap"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2027,10 +3849,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "equation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4 tam 1/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "1/3 ve 3/4 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "bütün ve parçaları birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "equation_input",
+            "action": "tam sayılı ve bileşik kesir yöntemlerini ayrı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2043,10 +3890,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2 tam 1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "portion_trays",
+            "action": "3 bütün 3 çeyrekten 1 bütün 1 çeyrek çıkar"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2061,10 +3923,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "13/3−8/3=5/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "3"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "bir bütünü üçte birliklere boz"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "4 tam 1/3 miktardan 2 tam 2/3 çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2079,10 +3966,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "40/8−19/8=21/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "beş bütünü 40 birim göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "19 birimi servis et"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2097,10 +4009,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "14/4−7/4=7/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "3 tam 1/2 ve 1 tam 3/4 dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "14 birimden 7 çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2115,10 +4052,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "50/12−18/12−9/12=23/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "başlangıç ve iki siparişi dönüştür"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "50 birimden önce 18 sonra 9 çıkar"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2131,12 +4093,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "13/4−7/4=6/4=1 tam 1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "kesirleri yer değiştiren yanlış adımı sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "bütünü çeyreklere boz ve farkı modelle"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2149,11 +4136,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3×1/4=3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "üç müşteri için 1/4 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "her tabağa bir çeyrek taşı"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2166,11 +4173,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "dört masaya 2/3 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "her masaya iki üçte birlik taşı"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2183,11 +4210,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "18/8=2 tam 1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "altı müşteriye 3/8 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "her tabağa üç sekizde birlik taşı"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2200,11 +4247,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "portion_trays",
-          "order_cards"
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "etkinlik siparişini aç"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "sekiz pizzanın 3/4 oranını gönder"
+          },
+          {
+            "order": 3,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2217,11 +4284,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "portion_trays",
-          "order_cards"
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "paket siparişini aç"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "12 pizzanın 2/3 oranını kutula"
+          },
+          {
+            "order": 3,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2234,10 +4321,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "eraser"
+          "eraser",
+          "equation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "10/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "10/15 yanlış sonucu sil"
+          },
+          {
+            "order": 2,
+            "tool": "equation_input",
+            "action": "beş adet 2/3 terimini topla ve çarpım karşılığını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2253,10 +4355,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "iki ana bölüm oluştur"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "seçili yarımı iki eş parçaya ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "seçimin bütünle ilişkisini göster"
+          },
+          {
+            "order": 4,
+            "tool": "ingredient_trays",
+            "action": "seçili çeyreğe mantar koy"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2272,10 +4404,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/12=1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4 ana bölüm oluştur"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "3/4 alanını üç eş gruba ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "iki grubun alanını göster"
+          },
+          {
+            "order": 4,
+            "tool": "ingredient_trays",
+            "action": "iki gruba peynir koy"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2291,10 +4453,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "15/30=1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6 ana bölüm oluştur"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "5/6 alanını beş eş gruba ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "üç grubun alanını göster"
+          },
+          {
+            "order": 4,
+            "tool": "ingredient_trays",
+            "action": "üç gruba sebze koy"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2310,10 +4502,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/12=1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "3 ana bölüm oluştur"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "2/3 alanını dört eş gruba ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "3×4 modelinde kesişimi işaretle"
+          },
+          {
+            "order": 4,
+            "tool": "ingredient_trays",
+            "action": "kesişime acı ekle"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2329,10 +4551,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "ingredient_trays"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/35",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "5 ana bölüm oluştur"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "4/5 alanını yedi eş gruba ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "5×7 modelinde kesişimi işaretle"
+          },
+          {
+            "order": 4,
+            "tool": "ingredient_trays",
+            "action": "iki gruba sos ekle"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2345,13 +4597,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "eraser"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6/12=1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "5/7 yanlış sonucu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "3 ana bölüm oluştur"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "seçili 2/3 alanı dörde böl"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "3×4 modelinde kesişimi işaretle"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2366,10 +4648,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "7/8 alanının 4/7 oranını modelle ve sadeleştir"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dört sekizde birliği kutula"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2384,10 +4691,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "45/60=3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "10"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "10×6 modelinde 9/10 alanının 5/6 oranını göster"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "seçili alanı servis et"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2401,10 +4733,30 @@
       "gameplay": {
         "requiredTools": [
           "pizza_partition",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/2×3/5=3/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "2 tam 1/2 miktarı beş yarımla göster"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "beş birimden üçünü ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2417,11 +4769,31 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "15/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "üç adet 1 tam 1/4 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "portion_trays",
+            "action": "her siparişe bir bütün ve çeyrek taşı"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2436,10 +4808,35 @@
         "requiredTools": [
           "pizza_partition",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/4×2/3×1/2=1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_grid",
+            "action": "sırayla 3/4 sonra bunun 2/3 oranı sonra yarısını işaretle"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "son alanı ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2452,11 +4849,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "estimate_input",
           "pizza_partition",
-          "fraction_grid"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/9<5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "estimate_input",
+            "action": "sonucun 5/6 ile ilişkisini tahmin et"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "6×3 modelde 5/6 alanının 2/3 oranını göster"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2471,10 +4894,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "yarımı iki eş parçaya kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "iki kardeşe birer çeyrek ver"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2489,10 +4937,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "3/4 alanını üç eş parçaya kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "üç müşteriye eş pay ver"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2507,10 +4980,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "5/6 alanını iki eş gruba ayır"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "iki tabağa beşer on ikide birlik taşı"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2525,10 +5023,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "2/3 alanını dört eş gruba ayır"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dört kişiye birer altıda birlik ver"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2543,10 +5066,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "1 tam 1/2 alanını altı eş parçaya ayır"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "altı tabağa eş pay ver"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2559,14 +5107,49 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "eraser",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "3/2 yanlış sonucunu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "3/4 alanını iki eş gruba ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "6/8 göster"
+          },
+          {
+            "order": 5,
+            "tool": "portion_trays",
+            "action": "iki tabağa 3/8 ver"
+          },
+          {
+            "order": 6,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2581,10 +5164,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "2"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "bütünü yarımlara kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "her yarımı ayrı tabağa koy"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "porsiyon adedini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2599,10 +5207,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "iki bütünü dörde ayır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "çeyrekleri kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "çeyrekleri tek tek paketle"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2617,10 +5250,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "üç bütünü dörde ayır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "çeyrekleri kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "üçer çeyreği grupla"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2635,10 +5293,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "beş bütünü sekize ayır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "sekizde birlikleri kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "beşer dilimi grupla"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2653,10 +5336,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "dört bütünü üçe ayır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "üçte birlikleri kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "ikişer parçayı grupla"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2672,10 +5380,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "explanation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8 çeyrek",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "iki bütünü dörde ayır"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "çeyrekleri kes"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "iki bütün ve sekiz çeyrek modelini eşleştir"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "sekiz porsiyon oluştur"
+          },
+          {
+            "order": 5,
+            "tool": "explanation_input",
+            "action": "neden ikiden büyük açıkla"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2691,10 +5429,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "3/4 alanını sekizde birliklere ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "6/8 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "birer sekizde birlik porsiyon oluştur"
+          },
+          {
+            "order": 5,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2710,10 +5478,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "2/3 alanını altıda birliklere ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "4/6 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "birer altıda birlik porsiyon oluştur"
+          },
+          {
+            "order": 5,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2729,10 +5527,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/2 porsiyon; 2 tam, artan 1/6 pizza",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "5/6 alanını kes"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "1/3 miktarı 2/6 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "iki tam porsiyon ve artanı ayrı koy"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "porsiyon ve artanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2748,10 +5576,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "7/2; 3 tam ve yarım porsiyon",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "7/8 alanını kes"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "1/4 miktarı 2/8 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "ikişer dilimle üç tam ve yarım porsiyon oluştur"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2767,10 +5625,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "5"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "3/5 alanını kes"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "2/5 porsiyon birimini göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "bir tam ve yarım porsiyon oluştur"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "katı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2783,14 +5671,49 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "eraser",
-          "portion_trays"
+          "portion_trays",
+          "equation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/4×8=6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "3/32 yanlış sonucu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "3/4 alanını sekizde birliklere ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "6/8 göster"
+          },
+          {
+            "order": 5,
+            "tool": "portion_trays",
+            "action": "altı tek dilim porsiyonu oluştur"
+          },
+          {
+            "order": 6,
+            "tool": "equation_input",
+            "action": "doğru işlemi yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2806,10 +5729,40 @@
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays"
+          "portion_trays",
+          "equation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "8/12÷3/12=8/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "2/3 alanını on ikide birliklere kes"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "8/12 ve 3/12 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "üçer birimlik porsiyonları grupla"
+          },
+          {
+            "order": 5,
+            "tool": "equation_input",
+            "action": "ortak payda ve ters çarpma yöntemini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2824,10 +5777,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "equation_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/2; 3/2÷3/8=4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "sekizde birlikleri hazırla"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dört adet 3/8 birleştir ve tekrar üçerli grupla"
+          },
+          {
+            "order": 4,
+            "tool": "equation_input",
+            "action": "toplam ve bölme kontrolünü yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2842,10 +5820,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/4 porsiyon",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "6"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "5/6 alanını altıda birliklere kes"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "dörder birimlik porsiyon ve artanı göster"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "porsiyon sayısını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2860,10 +5863,35 @@
         "requiredTools": [
           "pizza_partition",
           "pizza_cutter",
-          "portion_trays"
+          "portion_trays",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "9/4÷3/8=6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_cutter",
+            "action": "2 tam 1/4 alanını sekizde birliklere ayır"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "18 birimi üçerli grupla"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "adedi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2875,9 +5903,26 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input",
+          "comparison_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "3/4 ve 1",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "iki bölme sonucunu ayrı gir"
+          },
+          {
+            "order": 2,
+            "tool": "comparison_input",
+            "action": "sonuçları karşılaştır"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2889,9 +5934,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "explanation_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "sıfıra bölme tanımsız",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "explanation_input",
+            "action": "sıfır büyüklükte porsiyonla bölmenin neden tanımsız olduğunu açıkla"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2904,13 +5960,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "fraction_grid",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2/3+1/4−1/6=3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "2/3 ve 1/4 sipariş aç ve ikinciyi 1/6 azalt"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "kesirleri dönüştür"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "8+3−2 birim servis et"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2923,13 +6009,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "fraction_grid",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3×2/5+1/10=13/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "üç adet 2/5 ve ek 1/10 sipariş gir"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "10"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "2/5 miktarını 4/10 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "üç dörtlü ve ek bir birimi birleştir"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2942,13 +6058,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "fraction_grid",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "7/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "3/4 ve 2/3 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "iki bütünü 12 parçaya ayır"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "9/12 ve 8/12 göster"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "iki siparişi servis et"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2961,14 +6107,49 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "fraction_grid",
-          "ingredient_trays",
           "portion_trays",
-          "order_cards"
+          "ingredient_trays",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4×3/8×1/2=3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "dört adet 3/8 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "toplam 12/8 miktarının yarısını modelle"
+          },
+          {
+            "order": 4,
+            "tool": "portion_trays",
+            "action": "dört porsiyonu hazırla"
+          },
+          {
+            "order": 5,
+            "tool": "ingredient_trays",
+            "action": "toplamın altı sekizde birliğine mantar koy"
+          },
+          {
+            "order": 6,
+            "tool": "fraction_input",
+            "action": "mantarlı miktarı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -2981,14 +6162,49 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "(3−2)÷4=1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "gönderim ve dört müşteri kartı aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "kalan bütünü dörde kes"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "üç pizzanın 2/3 oranını göster"
+          },
+          {
+            "order": 5,
+            "tool": "portion_trays",
+            "action": "iki bütün gönder ve kalanı dört tabağa dağıt"
+          },
+          {
+            "order": 6,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3001,14 +6217,49 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
-          "pizza_cutter",
           "fraction_grid",
+          "pizza_cutter",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "5/4÷5=1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "beş müşteri kartı aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "4"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "yarımı 2/4 göster"
+          },
+          {
+            "order": 4,
+            "tool": "pizza_cutter",
+            "action": "birleşik alanı beş eş parçaya ayır"
+          },
+          {
+            "order": 5,
+            "tool": "portion_trays",
+            "action": "beş eş pay dağıt"
+          },
+          {
+            "order": 6,
+            "tool": "fraction_input",
+            "action": "kişi payını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3020,9 +6271,26 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "estimate_input",
+          "fraction_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "41/24; 1 ile 2 arasında",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "estimate_input",
+            "action": "toplamın hangi iki tam sayı arasında olduğunu tahmin et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kesin toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3034,9 +6302,26 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "estimate_input",
+          "fraction_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "1/12<1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "estimate_input",
+            "action": "farkın yarımdan küçük olup olmadığını tahmin et"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kesin farkı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3048,9 +6333,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "equation_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "6/7",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "equation_input",
+            "action": "üç adet 2/7 için toplama ve çarpma işlemini ayrı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3062,9 +6358,26 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "choice_input",
+          "numeric_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "3/4÷1/8=6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "choice_input",
+            "action": "uygun işlemi seç"
+          },
+          {
+            "order": 2,
+            "tool": "numeric_input",
+            "action": "sonucu gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3077,12 +6390,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "eraser",
           "pizza_partition",
           "fraction_grid",
-          "eraser"
+          "explanation_input",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "17/12; toplam her terimden büyük",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "eraser",
+            "action": "5/12 yanlış sonucu sil"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "fraction_grid",
+            "action": "2/3 ve 3/4 alanını birleştir"
+          },
+          {
+            "order": 4,
+            "tool": "explanation_input",
+            "action": "toplamın terimlerden büyük olduğunu açıkla"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "doğru toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3094,9 +6438,20 @@
       "mode": "interactive_learning",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "equation_input"
+        ],
         "showTeachingTools": true,
-        "interactionRequired": false
+        "interactionRequired": true,
+        "completionCheck": "5/8÷3/4=5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "equation_input",
+            "action": "5/8 miktarını 3/4 ile bölerek doğrula"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3109,12 +6464,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "ingredient_trays",
           "scale",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3 kg",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "sekiz pizza siparişi aç"
+          },
+          {
+            "order": 2,
+            "tool": "ingredient_trays",
+            "action": "unu seç"
+          },
+          {
+            "order": 3,
+            "tool": "scale",
+            "action": "pizza başına 3/8 kg tart veya sekiz katını tek tartımda oluştur"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "toplam kg gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3127,12 +6507,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "ingredient_trays",
           "scale",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "2 tam 3/4 kg",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "un kullanım kaydı aç"
+          },
+          {
+            "order": 2,
+            "tool": "ingredient_trays",
+            "action": "unu seç"
+          },
+          {
+            "order": 3,
+            "tool": "scale",
+            "action": "5 tam 1/2 kg stoktan 2 tam 3/4 kg ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3145,12 +6550,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "ingredient_trays",
           "scale",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "4×(1−3/8−1/4)=3/2 kg",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "sabah ve öğleden sonra kullanım kartı aç"
+          },
+          {
+            "order": 2,
+            "tool": "ingredient_trays",
+            "action": "peyniri seç"
+          },
+          {
+            "order": 3,
+            "tool": "scale",
+            "action": "4 kg stoktan önce 3/8 sonra başlangıcın 1/4 oranını ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3163,12 +6593,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "ingredient_trays",
           "scale",
-          "order_cards"
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "15",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "2/5 kg domates reçetesi aç"
+          },
+          {
+            "order": 2,
+            "tool": "ingredient_trays",
+            "action": "domatesi seç"
+          },
+          {
+            "order": 3,
+            "tool": "scale",
+            "action": "6 kg stoku 2/5 kg porsiyonlara böl"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "pizza adedini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3181,12 +6636,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "ingredient_trays",
           "scale",
-          "order_cards"
+          "fraction_input",
+          "choice_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "27/10 kg; yeterli, 3/10 kg kalır",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "dokuz pizza siparişi aç"
+          },
+          {
+            "order": 2,
+            "tool": "ingredient_trays",
+            "action": "sosu seç"
+          },
+          {
+            "order": 3,
+            "tool": "scale",
+            "action": "3 kg stoktan 9×3/10 kg ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_input",
+            "action": "ihtiyaç ve kalanı yaz"
+          },
+          {
+            "order": 5,
+            "tool": "choice_input",
+            "action": "yeterlilik seç"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3199,13 +6685,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "fraction_grid",
+          "order_cards",
           "ingredient_trays",
           "scale",
-          "order_cards"
+          "fraction_grid",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "un ayırma ve kullanım kaydı aç"
+          },
+          {
+            "order": 2,
+            "tool": "ingredient_trays",
+            "action": "unu seç"
+          },
+          {
+            "order": 3,
+            "tool": "scale",
+            "action": "1 kg referans bütünden önce 2/3 sonra bunun 3/4 oranını ayır"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "kesişimi göster"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "başlangıca göre kullanılan kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3218,12 +6734,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "portion_trays",
-          "order_cards"
+          "numeric_input",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "9/4; 3 bütün",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "A B C siparişlerini aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "9, 10 ve 8 birimi üç ayrı siparişe aktar"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "gereken bütün sayısını gir"
+          },
+          {
+            "order": 5,
+            "tool": "fraction_input",
+            "action": "toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3236,14 +6783,43 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
-          "portion_trays",
-          "order_cards"
+          "portion_trays"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "Bir bütün için iki farklı artıksız servis planı; geçerli her farklı tam adet kombinasyonu kabul edilir.",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "iki artıksız servis planı aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "çeyrek ve altıda birlik porsiyonları oluştur"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "her planın bütünü doldurduğunu göster"
+          },
+          {
+            "order": 5,
+            "tool": "portion_trays",
+            "action": "iki farklı planı ayrı servis et"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3256,14 +6832,49 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "pizza_cutter",
           "fraction_grid",
           "portion_trays",
-          "order_cards"
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/4×2/3=1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "dört müşteri aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "12"
+          },
+          {
+            "order": 3,
+            "tool": "pizza_cutter",
+            "action": "üç bütünü dört eş paya böl"
+          },
+          {
+            "order": 4,
+            "tool": "fraction_grid",
+            "action": "her 3/4 payın 1/3 oranını modelle"
+          },
+          {
+            "order": 5,
+            "tool": "portion_trays",
+            "action": "her müşteriden verdiği kısmı ayrı tabağa taşı"
+          },
+          {
+            "order": 6,
+            "tool": "fraction_input",
+            "action": "kişi başına kalanı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3276,10 +6887,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "order_cards"
+          "order_cards",
+          "fraction_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "3/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "stok kartında ilk gün 2/5 satış ve ikinci gün kalanın yarısı satış kaydet"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "son kalan oranı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3292,10 +6918,25 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
-          "order_cards"
+          "order_cards",
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "ikisi de 6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "A için 8 ve 3/4 ile B için 10 ve 3/5 satış değerlerini gir"
+          },
+          {
+            "order": 2,
+            "tool": "numeric_input",
+            "action": "iki satış adedini yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3308,12 +6949,37 @@
       "source": "original",
       "gameplay": {
         "requiredTools": [
+          "order_cards",
           "pizza_partition",
           "portion_trays",
-          "order_cards"
+          "numeric_input"
         ],
         "showTeachingTools": true,
-        "interactionRequired": true
+        "interactionRequired": true,
+        "completionCheck": "9 gerekir; 1 ek",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "order_cards",
+            "action": "24 adet 3/8 sipariş aç"
+          },
+          {
+            "order": 2,
+            "tool": "pizza_partition",
+            "action": "8"
+          },
+          {
+            "order": 3,
+            "tool": "portion_trays",
+            "action": "sekiz hazır pizzayı porsiyonlara dağıt ve eksik miktarı belirle"
+          },
+          {
+            "order": 4,
+            "tool": "numeric_input",
+            "action": "gereken ve ek bütün sayısını yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3325,10 +6991,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "equation_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "equation_input",
+            "action": "18/24 için ortak böleni ve sade kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3340,10 +7017,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "sorting_cards"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "27/36<28/36<30/36; 3/4<7/9<5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "sorting_cards",
+            "action": "5/6 7/9 3/4 kartlarını artan sıraya koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3355,10 +7043,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "19/12=1 tam 7/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "toplamı tam sayılı kesir olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3370,10 +7069,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "19/12",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "2 tam 1/3−3/4 sonucunu gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3385,10 +7095,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "1/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "7/9×3/14 sonucunu sade gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3400,10 +7121,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "equation_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "15/4; ×2/9=5/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "equation_input",
+            "action": "bölme sonucunu ve tersine çarpma kontrolünü yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3415,10 +7147,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "7/20",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "kitabın okunmayan kesrini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3430,10 +7173,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "5/6×3/5=1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "deponun kalan dolu kesrini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3445,10 +7199,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "20",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "7 tam 1/2 m kumaştan 3/8 m parça sayısını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3460,10 +7225,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "100 TL",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "iki harcama sonrası kalan TL tutarını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3475,10 +7251,27 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "neutral_model",
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "neutral_model_or_written"
+        "interactionRequired": true,
+        "inputMode": "neutral_model_or_written",
+        "completionCheck": "2/5×1/4=1/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "neutral_model",
+            "action": "boş dikdörtgende buğday mısır ve ekilmemiş alanı kendin modelle"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "ekilmemiş kesri yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3490,10 +7283,21 @@
       "mode": "independent_assessment",
       "source": "original",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "equation_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "12÷3/4=16; 16×3/4=12 L",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "equation_input",
+            "action": "toplam litre şişe adedi ve çarpma kontrolünü gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3512,10 +7316,27 @@
       "misconception": "Aralık ve işaret karışıklığı",
       "repair": "İnteraktif eşit aralıklı sayı doğrusu",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "number_line",
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "number_line_or_numeric"
+        "interactionRequired": true,
+        "inputMode": "number_line_or_numeric",
+        "completionCheck": "9/6=3/2=1 tam 1/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "number_line",
+            "action": "verilen altılı aralıklı 0–2 doğru üzerinde dokuzuncu işareti seç"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "bileşik ve tam sayılı gösterimi gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3534,10 +7355,21 @@
       "misconception": "Yalnız pay veya paydaya bakma",
       "repair": "Ortak payda animasyonu",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "sorting_cards"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "14/24<15/24<16/24<18/24; 7/12<5/8<2/3<3/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "sorting_cards",
+            "action": "dört kesri artan sıraya koy"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3555,10 +7387,21 @@
       "misconception": "Doğrudan farklı payda karşılaştırma",
       "repair": "Eşit pizza modellerini üst üste koy",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "choice_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "15/24,14/24,16/24; Ece en fazla, Deniz en az",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "choice_input",
+            "action": "en fazla ve en az yiyen kişiyi ayrı seç"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3577,10 +7420,21 @@
       "misconception": "Paydaları toplama",
       "repair": "Eşit büyüklükte parçalar oluştur",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "9/24+20/24+6/24=35/24=1 tam 11/24 saat",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "üç ders süresinin toplamını saat olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3598,10 +7452,21 @@
       "misconception": "Bütün bozma hatası",
       "repair": "Bütünü kesir parçalarına ayır",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "21/4−17/6=63/12−34/12=29/12=2 tam 5/12 L",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "kalan suyu litre olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3619,10 +7484,21 @@
       "misconception": "Pay ve payda karışıklığı",
       "repair": "Eşit öğrenci grupları oluştur",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "36×5/9=20",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "geziye katılan öğrenci sayısını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3641,10 +7517,21 @@
       "misconception": "Bileşik kesre dönüşüm hatası",
       "repair": "Parçalı dikdörtgen alan modeli",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "7/2×8/3=28/3=9 tam 1/3 m²",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "dikdörtgen alanını m² olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3663,10 +7550,27 @@
       "misconception": "Doğrudan çarpma",
       "repair": "Porsiyon sayısı animasyonu",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "explanation_input",
+          "equation_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "4/5×3/2=12/10=6/5; ikinci kesir ters çevrilmeli",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "explanation_input",
+            "action": "bölmedeki hatayı açıkla"
+          },
+          {
+            "order": 2,
+            "tool": "equation_input",
+            "action": "doğru işlemi ve sonucu yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3685,10 +7589,21 @@
       "misconception": "Yanlış ters işlem",
       "repair": "Çarpma bölme ilişkisi",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "9/14÷3/7=9/14×7/3=3/2",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "3/7 ile çarpılınca 9/14 veren sayıyı gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3707,10 +7622,21 @@
       "misconception": "İşlem önceliğini atlama",
       "repair": "İşlem basamaklarını sırala",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "11/8×2/3×2=11/6",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "parantezli işlemin sonucunu gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3729,10 +7655,21 @@
       "misconception": "Harcanan ve kalan karışıklığı",
       "repair": "Bütçe defteri",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "180+80=260; 480−260=220 TL",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "iki harcamadan sonra kalan TL tutarını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3752,10 +7689,21 @@
       "misconception": "Tekrar kesirle çarpma",
       "repair": "Birim kesirden bütün oluştur",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "75÷5/8=120 L",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "başlangıç su miktarını litre olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3775,10 +7723,21 @@
       "misconception": "Bölümleri yanlış sayma",
       "repair": "Kâğıt katlama simülasyonu",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "neutral_model_or_written"
+        "interactionRequired": true,
+        "inputMode": "neutral_model_or_written",
+        "completionCheck": "2×3=6; 2/6=1/3",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "katlanan kâğıdın iki boyalı bölümünün sade kesrini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3798,10 +7757,21 @@
       "misconception": "İkinci kesri başlangıçtan hesaplama",
       "repair": "Değişen stok görselleştirmesi",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "90 satılır, 150 kalır; 60 daha satılır; 90 kg",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "iki satıştan sonra kalan pirinci kg olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3821,10 +7791,21 @@
       "misconception": "Çarpma yerine toplama",
       "repair": "İki katmanlı alan boyama",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "4/5×3/8=3/10; 400×3/10=120 m²",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "domates alanını m² olarak gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3845,10 +7826,27 @@
       "misconception": "İlk çözümü minimum sanma",
       "repair": "Tüm geçerli kombinasyonları karşılaştır",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "digit_cards",
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "2/5+3/6=9/10; 2/6+3/5=14/15; 2/3+5/6=3/2; minimum 9/10",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "digit_cards",
+            "action": "2 3 5 6 rakamlarını birer kez iki basit kesir alanına taşı"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "en küçük toplamı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3868,10 +7866,21 @@
       "misconception": "Nota sürelerini yanlış toplama",
       "repair": "Eşit zaman birimli ritim animasyonu",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "4×1/8+3×1/4+2×1/16=11/8",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "dört 1/8 üç 1/4 iki 1/16 notanın toplam süresini gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3890,10 +7899,27 @@
       "misconception": "İkinci oranı bütün okula uygulama",
       "repair": "İki aşamalı gruplama",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "fraction_input",
+          "numeric_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "2/5×3/4=3/10; 180×3/10=54",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "fraction_input",
+            "action": "turnuvaya seçilen okul kesrini gir"
+          },
+          {
+            "order": 2,
+            "tool": "numeric_input",
+            "action": "kişi sayısını gir"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3913,10 +7939,27 @@
       "misconception": "Ücret ile stok karışıklığı",
       "repair": "Sipariş fişi ve stok kontrolü",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input",
+          "fraction_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "4/12+3/12+2/12=3/4; 270 TL; kalan 1/4",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "toplam ödemeyi TL olarak gir"
+          },
+          {
+            "order": 2,
+            "tool": "fraction_input",
+            "action": "kalan pizzayı yaz"
+          }
+        ],
+        "developerOnly": true
       }
     },
     {
@@ -3937,10 +7980,27 @@
       "misconception": "Sadece kesirleri karşılaştırma",
       "repair": "Dijital terazi",
       "gameplay": {
-        "requiredTools": [],
+        "requiredTools": [
+          "numeric_input",
+          "choice_input"
+        ],
         "showTeachingTools": false,
-        "interactionRequired": false,
-        "inputMode": "task_specific_neutral_input"
+        "interactionRequired": true,
+        "inputMode": "task_specific_neutral_input",
+        "completionCheck": "A 225 g, B 240 g, C 240 g; B=C, A en küçük",
+        "steps": [
+          {
+            "order": 1,
+            "tool": "numeric_input",
+            "action": "üç porsiyonun gram miktarlarını ayrı gir"
+          },
+          {
+            "order": 2,
+            "tool": "choice_input",
+            "action": "eşit ve en küçük porsiyonları seç"
+          }
+        ],
+        "developerOnly": true
       }
     }
   ],
@@ -3956,7 +8016,17 @@
       "portion_trays": "Drag portions to customer trays and combine or remove.",
       "scale": "Digital scale and stock controls.",
       "number_line": "Interactive number line.",
-      "order_cards": "Dynamic order cards and quantities."
+      "order_cards": "Dynamic order cards and quantities.",
+      "fraction_input": "Kesir veya tam sayılı kesir girişi",
+      "numeric_input": "Sayı ve birim girişi",
+      "choice_input": "Göreve özel seçim",
+      "comparison_input": "Karşılaştırma işareti veya miktar seçimi",
+      "sorting_cards": "Sıralama/sınıflandırma kartları",
+      "explanation_input": "Gerekçe girişi",
+      "equation_input": "İşlem adımları girişi",
+      "estimate_input": "Çözüm öncesi tahmin kaydı",
+      "neutral_model": "Yardımsız çizim alanı",
+      "digit_cards": "Rakam kartları"
     },
     "rules": [
       "Tools marked required must be part of the task interaction and verified by task completion logic; support accessible equivalent input.",
@@ -3964,7 +8034,9 @@
       "For independent assessment do not show teaching tools that reveal the answer; neutral question-specific inputs only.",
       "Question, answer, hint and controls must be rendered dynamically, not baked into background.",
       "Use Cevabı Kontrol Et instead of Deneyi Başlat when appropriate; save automatically; permit reset without revealing solution.",
-      "For recognition tasks distinguish exact unsimplified representation from equivalent fractions or accept equivalent answers."
+      "For recognition tasks distinguish exact unsimplified representation from equivalent fractions or accept equivalent answers.",
+      "Her görevde gameplay.steps sıralı araç kullanım şartıdır. Eylemleri ve sonuç durumunu doğrula; yalnız doğru cevap yeterli değildir. Adımlardaki sayısal hedefler geliştiriciye özeldir; öğrenciye cevap olarak gösterme.",
+      "169–200 görevlerinde yalnız nötr giriş araçları kullan, ipucu ve otomatik çözüm gösterme. Geçerli eşdeğer modelleri kabul et; istenen gösterim biçimini ayrıca kontrol et."
     ]
   }
 }
