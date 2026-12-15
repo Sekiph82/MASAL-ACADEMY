@@ -18,7 +18,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
       const S = fresh(seed);
       for (const unit of [1, 2, 3, 4]) {
         const lvls = R.LEVELS.filter((l: any) => l.unit === unit);
-        const keys = lvls.filter((l:any)=>l.n>6).flatMap((l: any) => S.tasks[l.id].map((t: any) => JSON.stringify(t.data.order)));
+        const keys = lvls.flatMap((l: any) => S.tasks[l.id].map((t: any) => t.v9 ? JSON.stringify([t.data,t.steps]) : JSON.stringify(t.data.order)));
         expect(new Set(keys).size).toBe(keys.length);
       }
     }
@@ -144,7 +144,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(source.tasks.map((t:any)=>t.id)).toEqual(Array.from({length:200},(_,i)=>String(i+1).padStart(3,'0')));
     expect(source.levels.flatMap((l:any)=>l.taskIds)).toEqual(source.tasks.map((t:any)=>t.id));
     const S=fresh();
-    for(const task of source.tasks.slice(0,36)){
+    for(const task of source.tasks.slice(0,54)){
       expect(R.task(S).id).toBe(task.id);
       expect(tr['ticket'+task.id]).toBe(task.question);
       expect(R.level(S).n).toBe(task.level);
@@ -165,6 +165,16 @@ describe('Pizza İmparatorluğu kuralları', () => {
     }
   });
 
+  it('037–054 tabak sırası ve sıfırdan itibaren işaretler',()=>{
+    const S=fresh();
+    const paths=[[1],[0,2],[0],[0],[0,1],[1],[0],[0],[1],[1],[0,2],[0],[1],[3],[2,2],[7],[2,3,5],[4,6,5]];
+    for(const [i,path] of paths.entries()){
+      const t=S.tasks[R.LEVELS[6+Math.floor(i/6)].id][i%6];
+      expect(t.steps.filter((x:any)=>x.label&&x.kind==='choice'||x.rank!==undefined)
+        .map((x:any)=>Number(x.options.find((o:any)=>o.correct).id))).toEqual(path);
+    }
+  });
+
   it('doğru çözümlerle 16 seviyenin tamamı bitirilebilir ve olaylar tutarlı', () => {
     const S = fresh(7);
     const events: any[] = [];
@@ -175,7 +185,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(R.status(S)).toBe('won');
     const done = events.filter((e) => e.type === 'level_completed');
     expect(done).toHaveLength(16);
-    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 6 ? 0 : e.payload.tasksTotal))).toBe(true);
+    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 9 ? 0 : e.payload.tasksTotal))).toBe(true);
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
   });
 

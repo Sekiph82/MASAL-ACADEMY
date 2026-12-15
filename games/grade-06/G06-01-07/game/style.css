@@ -71,3 +71,14 @@ dialog::backdrop { background: #0006; }
   background:#fff5d9; border:2px solid #633a18; font:700 23px var(--ga-font); color:#563014; box-shadow:0 2px 0 #54371b; }
 .dial-digit:active { background:#fbd068; }
 .dial-control {grid-template-columns:1fr 2fr;}
+
+.rail { position:absolute; height:6px; border-radius:4px; background:#ffeac1; box-shadow:0 3px #542c19; }
+.tick { position:absolute; top:-13px; width:4px; height:32px; background:#ffeac1; }
+.tick::before,.tick::after {position:absolute; left:2px; transform:translateX(-50%); color:white; font-size:20px; font-weight:700; white-space:nowrap;}
+.tick[data-label]::before {content:attr(data-label); bottom:40px; background:#175f50; padding:6px; border-radius:10px;}
+.tick[data-unit]::after {content:attr(data-unit); top:42px;}
+.pin,.plate { position:absolute; pointer-events:auto; cursor:pointer; min-height:48px; min-width:48px; transform:translate(-50%,-50%); border-radius:50%; }
+.pin {left:2px;top:16px;border:1px solid #ffffff88;background:#ffefbf26;}
+.pin::after { content:'';position:absolute;inset:14px;border-radius:50%;background:#ffcb5f;border:2px solid #502914; }
+.tick[data-label] .pin::after {background:#78efbe;}
+.plate { background:#fff3dc; color:#74331c; border:3px solid #763819; padding:8px 15px; font:700 21px var(--ga-font); border-radius:20px; }

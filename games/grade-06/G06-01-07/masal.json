@@ -87,35 +87,32 @@
     },
     {
       "levelId": "G06-01-07-L07",
-      "title": "Yarım kalan sadeleştirme",
-      "phase": "diagnostic",
+      "title": "Eşit pay/payda karşılaştırma",
+      "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_REDUCE_NUM_ONLY",
-        "E_NOT_EQUIV"
+        "E_ORDER"
       ]
     },
     {
       "levelId": "G06-01-07-L08",
-      "title": "Tek başına sadeleştir",
-      "phase": "independent",
+      "title": "Farklı payda karşılaştırma",
+      "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_NOT_COMMON",
-        "E_NOT_EQUIV",
-        "E_REDUCE_NUM_ONLY"
+        "E_ORDER",
+        "E_MATCH"
       ]
     },
     {
       "levelId": "G06-01-07-L09",
-      "title": "Tabakları birleştir",
-      "phase": "model",
+      "title": "Sayı doğrusu",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_CONCEPT_ADD",
-        "E_NUM_COUNT"
+        "E_MARK"
       ]
     },
     {
@@ -237,7 +234,10 @@
     "E_NOT_MULTIPLE": "G06-01-07-L14",
     "E_SCALE_DEN": "G06-01-07-L14",
     "E_SCALE_NUM": "G06-01-07-L15",
-    "E_METHOD": "G06-01-07-L14"
+    "E_METHOD": "G06-01-07-L14",
+    "E_MARK": "G06-01-07-L09",
+    "E_ORDER": "G06-01-07-L07",
+    "E_MATCH": "G06-01-07-L08"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

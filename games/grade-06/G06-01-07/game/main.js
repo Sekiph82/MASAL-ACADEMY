@@ -91,6 +91,7 @@
     const T = R.task(S);
     const u = T.unit;
     const r = 150;
+    if (T.kind==='ruler') return [];
     if (T.data.odd) return [0,1,2,3].map(p=>({p,x:125+245*p,y:520,r:106}));
     if (T.v9 && T.data.order.length === 3) return [0,1,2].map(p=>({p,x:175+320*p,y:535,r:140}));
     if (T.v9 && T.data.order.length === 2) return [{p:0,x:260,y:510,r:165},{p:1,x:740,y:510,r:165}];
@@ -348,9 +349,36 @@
         Object.assign(b.style,{left:(c.x+c.r*Math.cos(a)-24)+'px',top:(c.y+c.r*Math.sin(a)-24)+'px'});
       }
     }
+    const current=R.task(S);
+    if(current.kind==='ruler'){
+      const {divisions,end}=current.data;
+      const rail=document.createElement('div');
+      rail.className='rail';
+      Object.assign(rail.style,{width:(cam.box.w-96)+'px',left:'48px',top:(cam.box.y+cam.box.h*.65)+'px'});
+      for(let i=0;i<=end*divisions;i++){
+        const tick=document.createElement('div');
+        tick.className='tick';
+        tick.style.left=(100*i/(end*divisions))+'%';
+        const labels=S.placed.filter(mark=>mark.index===i).map(mark=>mark.label==='?'?i+'/'+divisions:mark.label);
+        if(labels.length)tick.dataset.label=labels.join(' = ');
+        if(i%divisions===0)tick.dataset.unit=String(i/divisions);
+        if(st.kind==='choice' && st.label){
+          const b=button('pick-'+i,'pin',null,tick);
+          b.setAttribute('aria-label',i+' adım');
+        }
+        rail.append(tick);
+      }
+      hot.append(rail);
+    }
     for (const slot of pizzaSlots(S)) {
       const n = S.cut[slot.p] || 0;
       const T = R.task(S);
+      if(st.rank!==undefined && ids.has('pick-'+slot.p)){
+        const c=toScreen(slot.x,slot.y);
+        const f=T.data.order[slot.p];
+        const plate=button('pick-'+slot.p,'plate',f.a+'/'+f.b,hot);
+        Object.assign(plate.style,{left:c.x+'px',top:c.y+'px'});
+      }
       const tray = T.rep === 'tray';
       const unequal = (S.unequal ?? T.data.unequal) && slot.p === 0;
       for (let i = 0; i < n; i++) {
@@ -445,7 +473,15 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t(st.prompt.key, { ...varsOf(T), ...(st.prompt.vars || {}) }); book.append(p);
       // İlk ekranda tek yönlendirme: soru satırı seçenek türünü ("pick") işaret eder.
       if (!S.turn && S.li === 0) p.dataset.gaPrompt = 'pick';
-      for (const o of st.options) button(`pick-${o.id}`, 'opt', t(o.text, varsOf(T)), book);
+      if(st.label){
+        p.textContent=st.label==='?'?t('between'):st.label+' · '+t('place');
+      } else if(st.rank!==undefined){
+        const sequence=S.placed.map(({index})=>T.data.order[index]);
+        const output=document.createElement('p');
+        output.className='prompt';
+        output.textContent=sequence.map(f=>f.a+'/'+f.b).join(T.data.descending?' > ':' < ');
+        book.append(output);
+      } else for (const o of st.options) button(`pick-${o.id}`, 'opt', t(o.text, varsOf(T)), book);
     } else if (st.kind === 'judge') {
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.judge', { b: st.claim.b }); book.append(p);
       const row = document.createElement('div'); row.className = 'pair';
@@ -478,6 +514,7 @@
     hud.progress.textContent = t('hud.task', { i: Math.min(S.ti + 1, lv.count), n: lv.count, s: S.served });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
     fb.textContent = t(f.key, { ...varsOf(R.task(S)), ...(f.vars || {}) });
+    if(R.task(S).kind==='ruler' && f.key==='fb.tick' && f.vars?.i!=null) fb.textContent=f.vars.i+' / '+f.vars.d+' · '+fb.textContent;
     if (R.task(S).v9 && (f.key === 'fb.listen' || f.key === 'intro.concept') && R.task(S).id !== '001') fb.textContent = t('ticket'+R.task(S).id);
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;

@@ -17,9 +17,9 @@
     { n: 4, unit: 2, phase: 'guided', count: 6 },
     { n: 5, unit: 2, phase: 'model', count: 6 },
     { n: 6, unit: 2, phase: 'guided', count: 6 },
-    { n: 7, unit: 2, phase: 'diagnostic', count: 3 },
-    { n: 8, unit: 2, phase: 'independent', count: 5 },
-    { n: 9, unit: 3, phase: 'model', count: 3 },
+    { n: 7, unit: 3, phase: 'guided', count: 6 },
+    { n: 8, unit: 3, phase: 'guided', count: 6 },
+    { n: 9, unit: 3, phase: 'guided', count: 6 },
     { n: 10, unit: 3, phase: 'guided', count: 3 },
     { n: 11, unit: 3, phase: 'diagnostic', count: 3 },
     { n: 12, unit: 3, phase: 'independent', count: 5 },
@@ -32,6 +32,7 @@
   // Hata kodu → öğretici seviye (ACADEMIC_TRANSFER.md §10). masal.json ile aynı tutulur.
   const ERROR_TO_LEVEL = {
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
+    E_ORDER: LV(7), E_MATCH: LV(8), E_MARK: LV(9),
     E_UNEQUAL: LV(1), E_PARTWHOLE: LV(3),
     E_NOT_EQUIV: LV(4), E_CONCEPT_EQ: LV(4), E_NOT_COMMON: LV(6), E_REDUCE: LV(6), E_REDUCE_NUM_ONLY: LV(6),
     E_DEN_SUM: LV(11), E_ADD_NUM: LV(10), E_CONCEPT_ADD: LV(9),
@@ -272,6 +273,36 @@
       if (['019','022','023'].includes(id)) steps.push(reason('sameArea','E_CONCEPT_EQ'));
       return { ...order(id,a,b,steps,{target:fr(c,d),change:true,reduce,k}), unit:2 };
     };
+    function sortPlates(id, pairs, descending=false) {
+      const order = pairs.map(([n,d])=>fr(n,d));
+      const ranked = order.map((_,i)=>i).sort((i,j)=>
+        (order[i].a*order[j].b-order[j].a*order[i].b)*(descending?-1:1));
+      const steps=[];
+      if(+id>=43){
+        const common=order.reduce((v,f)=>lcm(v,f.b),1);
+        steps.push(field('common',common,'field.common'));
+        order.forEach((f,i)=>steps.push(field('scaled'+i,f.a*common/f.b,['field.scaled0','field.scaled1','field.scaled2'][i])));
+      }
+      for(let rank=0;rank<ranked.length-1;rank++){
+        const options=ranked.slice(rank).sort((a,b)=>a-b).map(i=>({
+          id:String(i),correct:i===ranked[rank],error:'E_ORDER',text:'plate'
+        }));
+        steps.push({...choice('rank'+rank,options,{key:descending?'largest':'smallest'}),rank});
+      }
+      if(id==='042') steps.push(reason('sizeRule','E_ORDER'));
+      return {id,unit:3,rep:'round',kind:'sort',v9:true,data:{order,descending},steps};
+    }
+    function ruler(id, divisions, marks, end=1) {
+      const steps=marks.map(([label,tick],i)=>({
+        ...choice('mark'+i,Array.from({length:divisions*end+1},(_,j)=>({
+          id:String(j),text:'tick',correct:tick===j,error:'E_MARK'
+        })),{key:'place'}), label
+      }));
+      if(id==='051') steps.push(reason('samePoint','E_MARK'));
+      if(id==='052') steps.push(field('fullUnits',1,'field.fullUnits'),field('extraTicks',3,'field.extraTicks'));
+      if(id==='054') steps.push(field('betweenN',5,'field.betweenN'),field('betweenD',8,'field.betweenD'));
+      return {id,unit:3,rep:'round',kind:'ruler',v9:true,data:{order:[],divisions,end},steps};
+    }
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -313,6 +344,16 @@
       transform('028',4,7,4),transform('029',2,3,4),transform('030',3,4,5),
       transform('031',6,8,2),transform('032',8,12,4),transform('033',6,18,6),
       transform('034',15,25,5),transform('035',12,18,6),transform('036',24,36,12),
+      sortPlates('037',[[3,8],[5,8]],true),sortPlates('038',[[2,7],[6,7],[4,7]]),
+      sortPlates('039',[[1,3],[1,6]],true),sortPlates('040',[[3,4],[3,8]],true),
+      sortPlates('041',[[2,3],[2,5],[2,9]],true),sortPlates('042',[[1,10],[1,4]],true),
+      sortPlates('043',[[3,4],[2,3]],true),sortPlates('044',[[5,6],[7,9]],true),
+      sortPlates('045',[[3,5],[7,10]],true),sortPlates('046',[[4,7],[2,3]],true),
+      sortPlates('047',[[1,2],[3,4],[2,3]]),sortPlates('048',[[5,8],[1,2]],true),
+      ruler('049',4,[['1/4',1]]),ruler('050',5,[['3/5',3]]),
+      ruler('051',4,[['1/2',2],['2/4',2]]),ruler('052',4,[['7/4',7]],2),
+      ruler('053',6,[['1/3',2],['1/2',3],['5/6',5]]),
+      ruler('054',8,[['1/2',4],['3/4',6],['?',5]]),
     ];
   }
 
@@ -321,7 +362,7 @@
     const byUnit = { 1: u1Fractions(t, 14), 2: u2Pairs(t, 14), 3: u3Pairs(t, 14), 4: u4Pairs(t, 14) };
     const used = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const level of LEVELS) {
-      if (level.n <= 6) continue;
+      if (level.n <= 9) continue;
       const list = [];
       for (let i = 0; i < level.count; i++) {
         const p = byUnit[level.unit][used[level.unit]++ % byUnit[level.unit].length];
@@ -331,7 +372,7 @@
       tasks[level.id] = list;
     }
     const orders = openingOrders(t);
-    for(let i=0;i<6;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
+    for(let i=0;i<9;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
     return tasks;
   }
 
@@ -360,7 +401,10 @@
     if (T.kind === 'judge' || S.unequal) S.cut[0] = o[0].b;
     if (T.data.odd) { S.cut=[3,6,9,10]; S.sel=[[0],[0,1],[0,1,2],[0,1,2,3]]; }
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
-    if (T.unit === 3) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
+    S.placed=[];
+    if (T.kind==='sort') {
+      S.cut=o.map(f=>f.b); S.sel=o.map(f=>range(f.a));
+    } else if (T.unit === 3 && !T.v9) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
     if (T.unit === 4) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
     S.feedback = { key: T.data.change ? (T.data.reduce ? 'intro.merge' : 'intro.split') : T.data.mixed ? 'intro.trays' : independent(S) ? 'fb.independentStart' : `intro.${T.kind}`, tone: 'info', vars: orderVars(T) };
     const firstField = task(S).steps.find((s) => s.kind === 'field');
@@ -470,6 +514,8 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if (T.kind==='sort') return {ok:false,error:'E_MATCH',key:st.id==='common'?'fb.common':'fb.scaled'};
+    if (T.kind==='ruler') return {ok:false,error:'E_MARK',key:'fb.tick'};
     if (T.data.change || T.data.odd) {
       const error = ['group','nextDiv'].includes(st.id) ? 'E_NOT_COMMON'
         : (st.id==='split' ? 'E_SCALE_DEN' : 'E_NOT_EQUIV');
@@ -580,6 +626,18 @@
       if (id.startsWith('pick-')) {
         const o = st.options.find((x) => `pick-${x.id}` === id);
         attempt(S, st.id, !!o.correct, o.error, o.id);
+        if (st.rank!==undefined || st.label){
+          const key=st.label?'tick':'plate';
+          if(o.correct){
+            S.placed.push({index:Number(o.id),label:st.label||''});
+            S.feedback={key:'fb.'+key+'Ok',tone:'ok'};
+            advanceStep(S);
+          }else{
+            S.taskWrong=true;
+            S.feedback={key:'fb.'+key,tone:'warn',vars:{i:o.id,d:T.data.divisions}};
+          }
+          return;
+        }
         if (o.correct) { S.feedback = { key: `${o.text}.why`, tone: 'ok' }; advanceStep(S); }
         else { S.taskWrong = true; S.feedback = { key: `${o.text}.why`, tone: 'warn' }; }
         return;
@@ -614,6 +672,11 @@
           const r = checkField(S, f, S.values[f.id] || '');
           if (r.ok) {
             S.fieldOk[f.id] = true;
+            if (T.kind==='sort' && f.id.startsWith('scaled')){
+              const i=Number(f.id.slice(-1));
+              S.cut[i]=Number(S.values.common);
+              S.sel[i]=Array.from({length:Number(S.values[f.id])},(_,j)=>j);
+            }
             if (T.data.change) {
               if (f.id==='group'||f.id==='split') S.cut[1]=T.data.target.b;
               if (f.id==='packs') S.sel[1]=Array.from({length:T.data.k*Number(S.values.packs)},(_,i)=>i);
@@ -745,6 +808,7 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
+    if(T.kind==='ruler'||T.kind==='sort') return 'hint.'+T.kind+'.'+lvl;
     if(T.data.change && ['cut','select'].includes(st.kind)) return 'hint.recut.'+lvl;
     if (st.kind === 'field') return `hint.${S.focus || st.id}.${lvl}`;
     return `hint.${st.kind}${T.unit}.${lvl}`;

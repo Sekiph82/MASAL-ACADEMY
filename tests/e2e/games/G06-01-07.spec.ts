@@ -114,7 +114,7 @@ test('her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtül
   expect(problems).toEqual([]);
 });
 
-test('V9 • ilk 36 fişi dokunarak hazırla', async ({page}, info) => {
+test('V9 • ilk 54 fişi dokunarak hazırla', async ({page}, info) => {
   test.setTimeout(180000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors:string[]=[];
@@ -124,7 +124,7 @@ test('V9 • ilk 36 fişi dokunarak hazırla', async ({page}, info) => {
   const route:string[]=await page.evaluate(()=>(window.__GA__ as any).structureWitness().routes[0].actions);
   for(const id of route){
     const s=await page.evaluate(()=>{const g=window.__GA__ as any;const {li,ti,si}=g.state();return {li,ti,si};});
-    if(s.li>=6) break;
+    if(s.li>=9) break;
     if(info.project.name==='sm-x810-landscape' && ((s.li===0 && s.ti===5 && s.si===4)||(s.li===1 && s.ti===2 && s.si===2))){
       await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-'+(s.li?'009':'006')+'.png'});
     }
@@ -133,6 +133,9 @@ test('V9 • ilk 36 fişi dokunarak hazırla', async ({page}, info) => {
     }
     if(info.project.name==='sm-x810-landscape' && s.li===3 && s.ti===4 && s.si===4){
       await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-023.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===8 && s.ti===5 && s.si===2){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-054.png'});
     }
     const button=page.locator('[data-ga-action="'+id+'"]');
     const point = await button.evaluate(el=>{
@@ -145,5 +148,5 @@ test('V9 • ilk 36 fişi dokunarak hazırla', async ({page}, info) => {
     await page.touchscreen.tap(point.x,point.y);
     expect(errors).toEqual([]);
   }
-  expect(await page.evaluate(()=>Object.keys(window.__GA__.state().receipts as object))).toHaveLength(36);
+  expect(await page.evaluate(()=>Object.keys(window.__GA__.state().receipts as object))).toHaveLength(54);
 });
