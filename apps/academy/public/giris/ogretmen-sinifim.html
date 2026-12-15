@@ -100,7 +100,7 @@
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { gate, dialog, loadClass, rename, removeFromRoster, NAV } from './ogretmen.js';
-  import { addStudent, tcValid, studentId, rosterOf } from './kimlik.js';
+  import { addStudent, tcValid, studentId, rosterOf, issueParentCode, parentState } from './kimlik.js';
   import { toaster, fit } from './ogrenci-veri.js';
   const $ = (id) => document.getElementById(id);
   const say = toaster($('toast'));
@@ -119,7 +119,7 @@
     const a = (cls, txt, label, fn) => { const x = el('button', cls, txt); x.type = 'button'; x.setAttribute('aria-label', `${r.name}: ${label}`); x.onclick = fn; };
     a('a1', '▮▮', 'gelişim', () => say(`${r.name}: başarı ${r.success == null ? 'henüz yok' : pct(r.success)}, ${r.lvDone}/${r.totalLv} seviye, ${r.stars} yıldız.`, 4200));
     a('a2', '👤', 'düzenle', () => edit(r));
-    a('a3', '•••', 'diğer', () => edit(r));
+    a('a3', '•••', 'veli erişimi', () => parent(r));
     return d;
   }
   function draw() {
@@ -155,6 +155,14 @@
   }
   async function refresh() { rows = await loadClass(games); stats(); draw(); }
 
+  async function parent(r) {
+    const st = parentState(r.id);
+    const go = await dialog({ title: 'Veli erişimi', text: `${r.name}: ${st === 'active' ? 'veli PIN belirlemiş, erişim açık.' : st === 'code' ? 'veli kodu verildi, henüz kullanılmadı.' : 'henüz veli kodu verilmedi.'} Yeni kod önceki kodu ve veli PIN\'ini geçersiz kılar.`,
+      ok: 'Yeni veli kodu ver' });
+    if (!go) return;
+    const code = issueParentCode(r.id);
+    await dialog({ title: 'Veli kodu', text: `${code} — Bu kodu yalnız veliye ver; bir kez gösterilir. Veli, çocuğun TC kimlik numarası ve bu kodla girip kendi PIN'ini belirler.`, ok: 'Tamam', cancel: null });
+  }
   async function edit(r) {
     const v = await dialog({ title: 'Öğrenciyi düzenle', text: 'Adı değiştir ya da öğrenciyi listeden çıkar. Öğrencinin oyun kaydı silinmez.',
       fields: [{ id: 'name', label: 'Ad Soyad', max: 40, value: r.name }], ok: 'Kaydet', danger: 'Listeden çıkar',

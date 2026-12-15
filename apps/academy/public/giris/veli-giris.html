@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Veli Girişi</title>
+<style>
+  /* Veli girişi: öğrenciden ayrı yetki. İlk giriş: çocuğun TC'si + öğretmenin verdiği veli kodu → veli PIN'i belirlenir.
+     Sonra: TC + veli PIN'i. TC saklanmaz, hiçbir şey gönderilmez (kimlik.js). */
+  html, body { margin: 0; height: 100%; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  body { display: grid; place-items: center; background: #0f2a8a; overflow: hidden; }
+  body::before { content: ""; position: fixed; inset: -40px; background: url("rol-secimi.webp") center / cover no-repeat; filter: blur(10px) brightness(.8); }
+  form { position: relative; width: min(92vw, 470px); padding: 28px 30px 24px; border-radius: 26px; background: #fff; box-shadow: 0 18px 44px #05123a88; color: #13235f; }
+  h1 { margin: 0 0 4px; font-size: 28px; } p { margin: 0 0 16px; font-size: 16px; line-height: 1.4; color: #34447a; }
+  label { display: block; margin: 12px 0 5px; font-weight: 700; font-size: 16px; }
+  input { box-sizing: border-box; width: 100%; padding: 14px 16px; border-radius: 14px; border: 2px solid #c9d3ef; font: 700 20px system-ui, sans-serif; color: #13235f; letter-spacing: .04em; }
+  input:focus { outline: 3px solid #ffd43b; border-color: #3d5ce0; }
+  .err { min-height: 22px; margin: 10px 0 0; color: #c0392b; font-weight: 700; }
+  .row { display: flex; gap: 12px; margin-top: 12px; }
+  button { flex: 1; min-height: 56px; border: 0; border-radius: 16px; font: 800 19px system-ui, sans-serif; cursor: pointer; }
+  .ok { background: linear-gradient(#3ccf4e, #1e9e2e); color: #fff; } .no { background: #e5e9f4; color: #13235f; }
+  button:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<form id="f1" novalidate aria-labelledby="t1">
+  <h1 id="t1">👪 Veli Girişi</h1>
+  <p>Çocuğunun TC kimlik numarası ve öğretmenin verdiği <b>veli kodu</b> (ilk giriş) ya da kendi <b>veli PIN</b>'inle gir.</p>
+  <label for="tc">Çocuğun TC kimlik numarası</label>
+  <input id="tc" inputmode="numeric" maxlength="11" autocomplete="off">
+  <label for="sec">Veli kodu veya veli PIN'i</label>
+  <input id="sec" maxlength="8" autocomplete="off" autocapitalize="characters" type="password">
+  <div class="err" id="e1" role="alert"></div>
+  <div class="row"><button class="no" type="button" id="back">Geri</button><button class="ok" type="submit">Giriş</button></div>
+</form>
+<form id="f2" novalidate aria-labelledby="t2" hidden>
+  <h1 id="t2">🔐 Veli PIN'i belirle</h1>
+  <p>Bundan sonra çocuğunun TC'si ve bu 6 haneli PIN ile gireceksin. Veli kodu artık çalışmaz. Çocuğunun şifresinden farklı olsun.</p>
+  <label for="p1">Yeni PIN (6 hane)</label><input id="p1" inputmode="numeric" maxlength="6" type="password" autocomplete="off">
+  <label for="p2">PIN tekrar</label><input id="p2" inputmode="numeric" maxlength="6" type="password" autocomplete="off">
+  <div class="err" id="e2" role="alert"></div>
+  <div class="row"><button class="ok" type="submit">Kaydet ve gir</button></div>
+</form>
+<script type="module">
+  import { parentLogin, setParentPin } from './kimlik.js';
+  const $ = (id) => document.getElementById(id);
+  const digits = (i) => i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
+  digits($('tc')); digits($('p1')); digits($('p2'));
+  $('back').onclick = () => (location.href = 'index.html');
+  const WHY = { 'tc-invalid': 'TC kimlik numarası geçerli değil.', 'not-in-roster': 'Bu öğrenci bu cihazdaki sınıf listesinde yok.',
+    'no-access': 'Bu öğrenci için veli kodu verilmemiş. Öğretmeninden veli kodu iste.', wrong: 'Veli kodu ya da PIN yanlış.' };
+  let id = null, tcv = '';
+  $('f1').onsubmit = (e) => {
+    e.preventDefault();
+    const r = parentLogin($('tc').value, $('sec').value);
+    if (!r.ok) { $('e1').textContent = r.why === 'locked' ? `Çok sayıda hatalı deneme. ${r.wait} dakika sonra yeniden dene.` : WHY[r.why]; return; }
+    id = r.id; tcv = $('tc').value; $('sec').value = '';
+    if (r.needPin) { $('f1').hidden = true; $('f2').hidden = false; $('p1').focus(); return; }
+    enter();
+  };
+  $('f2').onsubmit = (e) => {
+    e.preventDefault();
+    const a = $('p1').value, b = $('p2').value;
+    if (!/^\d{6}$/.test(a)) { $('e2').textContent = 'PIN 6 haneli olmalı.'; return; }
+    if (a !== b) { $('e2').textContent = 'PIN\'ler aynı değil.'; return; }
+    if (a === tcv.slice(5)) { $('e2').textContent = 'Çocuğun şifresiyle aynı olamaz.'; return; }
+    setParentPin(id, a); enter();
+  };
+  function enter() { sessionStorage.setItem('era.parent', id); tcv = ''; location.href = 'veli-genel.html'; }
+  $('tc').focus();
+</script>
+</body>
+</html>

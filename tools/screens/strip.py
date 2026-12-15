@@ -136,6 +136,50 @@ SCREENS = {
         (1504, 394, 1604, 424, (229, 239, 253)),                      # günlük süre
         (1548, 756, 1634, 790, 'dark'), (1026, 840, 1160, 878, True), # sürüm, son senkronizasyon
     ],
+    'veli-genel': [
+        (1446, 12, 1482, 44, True),                                   # bildirim rozeti
+        (450, 136, 800, 190, False),                                  # örnek öğrenci adı
+        (1032, 182, 1165, 214, False),                                # hafta aralığı
+        (1396, 146, 1608, 212, False),                                # "Aktif Öğrenci / Son Giriş"
+        (398, 308, 470, 354, 'dark'), (708, 306, 840, 354, 'dark'), (1064, 306, 1145, 354, 'dark'), (1394, 292, 1534, 360, 'dark'),  # özet
+        (286, 462, 698, 898, (248, 251, 254)),                        # örnek ders başarıları
+        (728, 452, 1212, 548, (250, 251, 253)),                       # örnek ünite ilerlemesi
+        (792, 400, 975, 438, False),                                  # "Ünite İlerlemesi" başlığı (oyun ilerlemesi yazılır)
+        (728, 630, 1212, 896, (250, 251, 253)),                       # örnek son etkinlikler
+        (1244, 452, 1648, 652, (240, 244, 254)),                      # örnek genel ilerleme
+        (1248, 742, 1644, 880, (238, 228, 253)),                      # örnek öneriler
+    ],
+    'veli-akademik': [
+        (1444, 8, 1482, 42, True),                                    # bildirim rozeti
+        (538, 122, 875, 174, False), (538, 170, 935, 204, False),     # örnek öğrenci adı, maskeli TC satırı
+        (1090, 166, 1222, 198, False), (1402, 130, 1605, 200, False), # hafta, aktiflik
+        (348, 404, 748, 850, (246, 247, 254)),                        # örnek ders ilerlemeleri
+        (896, 348, 1098, 430, False), (1128, 348, 1500, 432, True), (1512, 356, 1618, 430, False),  # örnek ünite kartı
+        (842, 472, 1140, 509, True), (796, 516, 1186, 712, (247, 254, 246)),   # tamamlanan kazanımlar
+        (1276, 472, 1545, 509, True), (1226, 516, 1626, 712, (246, 251, 255)), # sıradaki kazanımlar
+        (856, 756, 1095, 792, False), (1300, 758, 1618, 794, True), (796, 802, 1632, 848, (246, 249, 254)),  # ünite genel durumu
+    ],
+    'veli-etkinlik': [
+        (1444, 12, 1482, 44, True),                                   # bildirim rozeti
+        (452, 126, 785, 176, False), (1038, 168, 1168, 202, False), (1398, 136, 1604, 202, False),  # örnek ad, hafta, aktiflik
+        (418, 332, 476, 374, 'dark'), (762, 290, 940, 368, 'dark'), (1118, 322, 1190, 368, 'dark'), (1446, 318, 1548, 366, True),   # özet
+        (288, 444, 982, 772, (241, 245, 253)),                        # örnek oyun kütüphanesi kartları
+        (1012, 440, 1646, 582, (246, 249, 254)),                      # örnek haftalık grafik
+        (1012, 630, 1646, 776, (248, 250, 254)),                      # örnek son etkinlikler
+        (286, 834, 806, 914, (246, 249, 254)),                        # örnek devam eden etkinlik
+        (1026, 838, 1642, 906, (240, 228, 253)),                      # örnek öneriler
+    ],
+    'veli-kazanim': [
+        (1460, 6, 1498, 40, True),                                    # bildirim rozeti
+        (418, 110, 720, 156, False), (418, 182, 662, 214, True),      # örnek ad, açık T.C. No satırı (kişisel veri)
+        (888, 160, 1015, 194, False),                                 # hafta
+        (1012, 254, 1195, 292, False), (1360, 254, 1515, 292, False), # süzgeç değerleri
+        (404, 346, 612, 394, 'dark'), (740, 346, 948, 394, 'dark'), (1074, 346, 1288, 394, 'dark'), (1452, 350, 1605, 392, 'dark'),  # özet
+        (298, 438, 530, 477, False), (286, 484, 624, 880, (247, 249, 254)),     # üniteler
+        (702, 438, 980, 477, False), (664, 474, 1212, 522, True), (658, 528, 900, 562, 'dark'), (656, 564, 1202, 864, (241, 248, 253)),  # ünite ayrıntısı
+        (1250, 438, 1550, 477, False), (1240, 484, 1640, 660, (246, 248, 253)), # genel durum
+        (1240, 734, 1640, 862, (246, 248, 253)),                      # son kazanımlar
+    ],
 }
 
 def strip(spots, src, out):

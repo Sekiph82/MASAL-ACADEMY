@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Kazanımlar (Veli)</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin veli "Kazanımlar" görseli (1671×941) birebir sahne. Örnek öğrenci ve açık T.C. numarası silindi (kişisel veri;
+     TC zaten saklanmaz). Üniteler = resmî programın temaları; kazanım satırları resmî kod + konu etiketi. Kazanıldı =
+     ipucusuz, yeni görevde doğru (yalnız oyun hareketi sayılmaz). */
+  .row { border: 0; padding: 0; background: #fff; cursor: pointer; border-radius: 1cqw; box-shadow: 0 .1cqw .3cqw #0a144622; font-size: 0; color: transparent; }
+  .row.on { background: #ffe58a; }
+  .row:focus-visible, .sel:focus-visible { outline: 3px solid #ffd43b; }
+  .oc { background: #fff; border-radius: .8cqw; }
+  .sel { opacity: 0; cursor: pointer; font-size: 16px; }
+</style>
+</head>
+<body style="--img:url(veli-kazanim.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy veli paneli — Kazanımlar">
+  <h1 class="sr">Kazanımlar</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountParent, loadChild, weekRange, labels, el, toaster } from './veli.js';
+  import { ring } from './ekran.js';
+  const W = 1671, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  mountParent(st, { W, H, nav: [['genel', 190], ['akademik', 266], ['etkinlik', 340], ['kazanim', 416], ['rapor', 490], ['rozet', 564], ['ayar', 632]], bell: [1420, 8, 1496, 74], veli: [1518, 8, 1654, 74] }, say);
+  const c = await loadChild();
+  let OUT = [];
+  try { OUT = (await (await fetch('../kazanimlar.json')).json()).outcomes; } catch { /* boş */ }
+  labels(st, W, H, [[c.name, 424, 133, { s: 32, w: 800, max: 330 }], [weekRange(), 893, 177, { s: 21, w: 600 }]]);
+  const SUB = c.subjects.map((s) => s.name);
+  let si = Math.max(0, c.subjects.findIndex((s) => c.played.some((g) => g.subject === s.id)));
+  if (!c.played.length) si = Math.max(0, c.subjects.findIndex((s) => s.games.length));
+  let ti = 0, page = 0;
+  const status = (o) => {
+    const a = c.att.filter((x) => x.oc.includes(o.id));
+    if (c.mastered.has(o.id)) return 0; if (!a.length) return 3; return c.rate(a) < 0.6 ? 2 : 1;
+  };
+  const SN = [['✅', 'Kazanıldı', '#1f7a2c'], ['🔄', 'Devam Ediyor', '#c46a00'], ['🎯', 'Pekiştirilmeli', '#c0392b'], ['○', 'Başlanmadı', '#7a86b0']];
+  const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  // süzgeçler (yerel select)
+  const dv = el(st, W, H, 'p', [1000, 256, 1210, 290], { margin: 0, display: 'grid', placeItems: 'center', font: '800 1.4cqw system-ui,sans-serif', color: '#fff', pointerEvents: 'none' });
+  const tv = el(st, W, H, 'p', [1300, 256, 1560, 290], { margin: 0, display: 'grid', placeItems: 'center', font: '800 1.4cqw system-ui,sans-serif', color: '#fff', pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden' });
+  const ds = el(st, W, H, 'select', [958, 250, 1262, 296], {}, 'sel'); ds.setAttribute('aria-label', 'Ders');
+  SUB.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = n; ds.append(o); });
+  ds.onchange = () => { si = +ds.value; ti = 0; page = 0; draw(); };
+  const ts = el(st, W, H, 'select', [1288, 250, 1620, 296], {}, 'sel'); ts.setAttribute('aria-label', 'Ünite');
+  ts.onchange = () => { ti = +ts.value; page = 0; draw(); };
+  function draw() {
+    layer.innerHTML = '';
+    const L = (l) => labels(layer, W, H, l);
+    const sname = SUB[si] || '', outs = OUT.filter((o) => o.subject === sname);
+    const themes = [...new Set(outs.map((o) => o.theme))];
+    ds.value = si; dv.textContent = `Ders: ${sname}`;
+    ts.innerHTML = themes.map((t, i) => `<option value="${i}"></option>`).join(''); [...ts.options].forEach((o, i) => (o.textContent = themes[i])); ts.value = ti;
+    tv.textContent = themes[ti] || 'Tüm Üniteler';
+    const S = outs.map(status), cnt = [0, 1, 2, 3].map((k) => S.filter((x) => x === k).length), n = outs.length || 1;
+    L([[`${cnt[0]} Kazanım`, 410, 365, { s: 23, w: 800, ...DK }], [pct(cnt[0] / n), 605, 373, { s: 25, w: 900, a: 'r', c: '#1f9a2c' }],
+      [`${cnt[1]} Kazanım`, 746, 365, { s: 23, w: 800, ...DK }], [pct(cnt[1] / n), 940, 373, { s: 25, w: 900, a: 'r', c: '#e07b00' }],
+      [`${cnt[2]} Kazanım`, 1080, 365, { s: 23, w: 800, ...DK }], [pct(cnt[2] / n), 1282, 373, { s: 25, w: 900, a: 'r', c: '#d62f4a' }],
+      [`${outs.length} Kazanım`, 1458, 370, { s: 27, w: 800, ...DK }], [`Üniteler (${sname})`, 302, 457, { s: 23, w: 800, max: 300 }]]);
+    // üniteler (temalar)
+    themes.slice(0, 6).forEach((t, i) => {
+      const y = 519 + i * 65.5, os = outs.filter((o) => o.theme === t), v = os.filter((o) => c.mastered.has(o.id)).length / (os.length || 1);
+      const hasGame = os.some((o) => c.games.some((g) => g.outcomes.includes(o.id)));
+      const b = el(layer, W, H, 'button', [290, y - 28, 620, y + 28], { pointerEvents: 'auto' }, `row${i === ti ? ' on' : ''}`); b.type = 'button'; b.textContent = t;
+      b.onclick = () => { ti = i; page = 0; draw(); };
+      L([['📘', 318, y, { s: 24, a: 'c' }], [`${i + 1}. Ünite`, 350, y - 12, { s: 18, w: 800, ...DK }], [t, 350, y + 12, { s: 16, max: 170, ...DK }],
+        [hasGame ? '🎮' : '🔒', 517, y, { s: 20, a: 'c' }], [pct(v), 588, y, { s: 19, w: 800, a: 'r', ...DK }], ['›', 607, y, { s: 26, a: 'c', ...DK }]]);
+    });
+    if (themes.length > 6) L([[`+${themes.length - 6} ünite (Ünite seçiminden)`, 455, 902, { s: 14, w: 700, a: 'c', c: '#fff' }]]);
+    // ünite ayrıntısı
+    const t = themes[ti], os = outs.filter((o) => o.theme === t), done = os.filter((o) => c.mastered.has(o.id)).length, v = done / (os.length || 1);
+    L([[`${ti + 1}. Ünite – ${t || '—'}`, 710, 457, { s: 23, w: 800, max: 470 }], [pct(v), 1140, 497, { s: 24, w: 800, a: 'r' }], [`Kazanım Listesi (${done} / ${os.length})`, 665, 545, { s: 21, w: 800, ...DK }]]);
+    el(layer, W, H, 'div', [676, 486, 1062, 508], {}, 'bar').innerHTML = `<i style="width:${Math.round(v * 100)}%"></i>`;
+    const pages = Math.max(1, Math.ceil(os.length / 5)); page = Math.min(page, pages - 1);
+    os.slice(page * 5, page * 5 + 5).forEach((o, i) => {
+      const y = 593 + i * 59.5, [ic, nm, col] = SN[status(o)];
+      el(layer, W, H, 'div', [660, y - 26, 1198, y + 26], {}, 'oc');
+      L([[o.code, 670, y, { s: 15, w: 800, ...DK }], [o.topic, 772, y, { s: 17, w: 700, max: 280, ...DK }], [ic, 1087, y, { s: 22, a: 'c' }], [nm, 1106, y, { s: 14, w: 800, c: col, max: 94 }]]);
+    });
+    if (pages > 1) {
+      const nb = el(layer, W, H, 'button', [1120, 530, 1200, 560], { pointerEvents: 'auto', border: 0, borderRadius: '1cqw', background: '#3d5ce0', color: '#fff', font: '800 1cqw system-ui,sans-serif', cursor: 'pointer' });
+      nb.type = 'button'; nb.textContent = `${page + 1}/${pages} ›`; nb.setAttribute('aria-label', 'Sonraki kazanımlar'); nb.onclick = () => { page = (page + 1) % pages; draw(); };
+    }
+    // genel durum
+    L([[`Genel Durum (${sname})`, 1254, 457, { s: 23, w: 800, max: 380 }]]);
+    el(layer, W, H, 'div', [1250, 490, 1410, 650]).innerHTML = ring(cnt[0] / n);
+    L([[pct(cnt[0] / n), 1330, 556, { s: 34, w: 900, a: 'c', ...DK }], ['Kazanılan', 1330, 590, { s: 15, a: 'c', ...DK }],
+      ['✅', 1440, 518, { s: 20, a: 'c' }], [`${cnt[0]}  Kazanıldı`, 1466, 518, { s: 18, w: 800, ...DK }], ['🔄', 1440, 569, { s: 20, a: 'c' }], [`${cnt[1]}  Devam Eden`, 1466, 569, { s: 18, w: 800, ...DK }],
+      ['🎯', 1440, 618, { s: 20, a: 'c' }], [`${cnt[2]}  Pekiştirilmeli`, 1466, 618, { s: 18, w: 800, ...DK }]]);
+    // son kazanımlar
+    const last = new Map();
+    c.att.filter((a) => a.ok && !a.help && a.novel).forEach((a) => a.oc.forEach((o) => last.set(o, Math.max(last.get(o) || 0, a.t))));
+    const rec = [...last].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    if (!rec.length) L([['Henüz bağımsız kazanım yok.', 1440, 800, { s: 18, w: 700, a: 'c', ...DK }]]);
+    rec.forEach(([id, t2], i) => { const o = c.outcome(id), y = 754 + i * 40;
+      L([['✅', 1267, y, { s: 19, a: 'c' }], [`${o.code} ${o.topic}`, 1292, y, { s: 16, w: 700, max: 245, ...DK }], [new Date(t2).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }), 1620, y, { s: 15, a: 'r', ...DK }]]); });
+  }
+  draw();
+</script>
+</body>
+</html>

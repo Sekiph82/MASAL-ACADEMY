@@ -20,9 +20,9 @@ function uuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 // Kayıt yoksa uygulamanın şemasıyla (apps/academy/src/storage.ts, sürüm 1) aynı yapıda oluşturulur
-function openDb() {
+function openDb(name = DBN) {
   return new Promise((ok, no) => {
-    const r = indexedDB.open(DBN, 1);
+    const r = indexedDB.open(name, 1);
     r.onupgradeneeded = () => {
       const db = r.result;
       db.createObjectStore('profile', { keyPath: 'key' });
@@ -39,19 +39,19 @@ function openDb() {
 }
 const req = (r) => new Promise((ok) => { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); });
 
-/** Giriş yapan öğrencinin özeti. Hata olursa boş özet döner (ekran yine açılır). */
-export async function loadStudent() {
-  const st = { name: 'Misafir Kaşif', stars: 0, careful: 0, done: 0, rank: 0, saves: {}, attempts: [] };
+/** Giriş yapan öğrencinin (veli panelinde: velinin çocuğunun) özeti. Hata olursa boş özet döner (ekran yine açılır). */
+export async function loadStudent(sid = SID) {
+  const st = { name: 'Misafir Kaşif', stars: 0, careful: 0, done: 0, rank: 0, saves: {}, savedAt: {}, attempts: [] };
   try {
-    const db = await openDb();
+    const db = await openDb(sid ? `masal-academy-${sid}` : DBN);
     let p = await req(db.transaction('profile').objectStore('profile').get('self'));
     if (!p) { // ilk giriş: takma kimlikli profil (uygulamanın profile() kaydıyla aynı alanlar)
       p = { key: 'self', learnerId: uuid(), createdAt: new Date().toISOString(), schemaVersion: 1, muted: false };
       await req(db.transaction('profile', 'readwrite').objectStore('profile').put(p));
     }
-    let name = null; try { name = SID && localStorage.getItem(`era.name.${SID}`); } catch {}
+    let name = null; try { name = sid && localStorage.getItem(`era.name.${sid}`); } catch {}
     st.name = (name || p.nickname || pseudonym(p.learnerId)).trim().slice(0, 40);
-    for (const r of (await req(db.transaction('saves').objectStore('saves').getAll())) || []) st.saves[r.gameId] = r.snapshot;
+    for (const r of (await req(db.transaction('saves').objectStore('saves').getAll())) || []) { st.saves[r.gameId] = r.snapshot; st.savedAt[r.gameId] = Date.parse(r.savedAt) || 0; }
     st.attempts = (await req(db.transaction('attempts').objectStore('attempts').getAll())) || [];
     const s = st.saves[GAME];
     if (s) {

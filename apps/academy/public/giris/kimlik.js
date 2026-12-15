@@ -83,3 +83,39 @@ export function checkLogin(tc, pw, store = globalThis.localStorage) {
   if (list && !list.includes(id)) return { ok: false, why: 'not-in-roster' };
   return { ok: true, id, inRoster: !!list };
 }
+
+// ── Veli erişimi (öğrenciden ayrı yetkilendirilir; CLAUDE.md kural 5) ──
+// Öğretmen öğrenci başına tek kullanımlık 8 karakterli veli kodu verir ('era.parent.<id>': yalnız tuzlu özet saklanır).
+// Veli ilk girişte çocuğun TC'si + veli kodu ile girer ve kendi 6 haneli PIN'ini belirler; kod geçersizleşir.
+// Sonraki girişler TC + veli PIN'i. 5 hatalı denemede 5 dakika kilit. Öğrencinin şifresi (TC son 6) veli paneli açmaz.
+const CODE_ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+const PKEY = (id) => `era.parent.${id}`;
+const slow = (s, salt) => { let b = sha256(enc.encode(`era-veli/v1:${salt}:${s}`)); for (let i = 0; i < 3000; i++) b = sha256(b); return hex(b); };
+const rndHex = () => hex(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+const readP = (id, store) => { try { return JSON.parse(store.getItem(PKEY(id)) || 'null'); } catch { return null; } };
+export function issueParentCode(id, store = globalThis.localStorage) {
+  const r = globalThis.crypto.getRandomValues(new Uint8Array(8));
+  const code = [...r].map((x) => CODE_ABC[x % CODE_ABC.length]).join('');
+  const salt = rndHex(); store.setItem(PKEY(id), JSON.stringify({ salt, code: slow(code, salt), pin: null, fail: 0, until: 0 }));
+  return code;
+}
+export const parentState = (id, store = globalThis.localStorage) => { const p = readP(id, store); return !p ? 'none' : p.pin ? 'active' : 'code'; };
+/** Sonuç: { ok, id, needPin } ya da { ok:false, why: tc-invalid | not-in-roster | no-access | locked | wrong, wait? } */
+export function parentLogin(tc, secret, store = globalThis.localStorage, now = Date.now()) {
+  if (!tcValid(tc)) return { ok: false, why: 'tc-invalid' };
+  const id = studentId(tc); const list = rosterOf(store);
+  if (!list || !list.includes(id)) return { ok: false, why: 'not-in-roster' };
+  const p = readP(id, store); if (!p) return { ok: false, why: 'no-access' };
+  if (p.until > now) return { ok: false, why: 'locked', wait: Math.ceil((p.until - now) / 60000) };
+  const s = String(secret || '').trim().toUpperCase();
+  const good = p.pin ? slow(s, p.salt) === p.pin : slow(s, p.salt) === p.code;
+  if (!good) { p.fail = (p.fail || 0) + 1; if (p.fail >= 5) { p.fail = 0; p.until = now + 5 * 60000; } store.setItem(PKEY(id), JSON.stringify(p)); return { ok: false, why: 'wrong' }; }
+  p.fail = 0; p.until = 0; store.setItem(PKEY(id), JSON.stringify(p));
+  return { ok: true, id, needPin: !p.pin };
+}
+/** İlk girişten sonra veli PIN'i belirlenir; veli kodu geçersizleşir. */
+export function setParentPin(id, pin, store = globalThis.localStorage) {
+  if (!/^\d{6}$/.test(pin)) return false;
+  const p = readP(id, store); if (!p) return false;
+  p.salt = rndHex(); p.pin = slow(pin, p.salt); p.code = null; store.setItem(PKEY(id), JSON.stringify(p)); return true;
+}

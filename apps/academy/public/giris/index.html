@@ -34,13 +34,13 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script>
-  // Öğrenci: öğrenci giriş ekranı (takma kimlik, cihazda). Öğretmen/veli panelleri henüz yok: dürüstçe söyle, sahte giriş gösterme.
+  // Öğrenci: öğrenci giriş ekranı (takma kimlik, cihazda). Öğretmen: PIN kapılı panel. Veli: öğretmenin verdiği veli koduyla ayrı giriş.
   const toast = document.getElementById('toast'); let tm;
   const say = (t) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), 3200); };
   document.querySelectorAll('.role').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.role === 'ogrenci') location.href = 'ogrenci.html';
     else if (b.dataset.role === 'ogretmen') location.href = 'ogretmen-genel.html';
-    else say('Veli paneli hazırlanıyor. Şimdilik öğrenci girişini kullanabilirsin.');
+    else location.href = 'veli-giris.html';
   }));
 </script>
 </body>

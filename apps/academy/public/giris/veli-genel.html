@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Veli Paneli</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin veli "Genel Bakış" görseli (1671×941) birebir sahne; örnek öğrenci ve sayılar strip.py ile silindi.
+     Velinin çocuğunun bu cihazdaki kaydı salt okunur çizilir. */
+  .thumb { border-radius: .8cqw; display: grid; place-items: center; font-size: 2.6cqw; }
+</style>
+</head>
+<body style="--img:url(veli-genel.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy veli paneli — Genel Bakış">
+  <h1 class="sr">Veli Paneli — Genel Bakış</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountParent, loadChild, weekRange, weekStart, when, labels, el, toaster } from './veli.js';
+  import { ring, barCls } from './ekran.js';
+  const W = 1671, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  mountParent(st, { W, H, nav: [['genel', 235], ['akademik', 316], ['etkinlik', 397], ['kazanim', 478], ['rapor', 560], ['rozet', 644], ['ayar', 728]], bell: [1398, 14, 1478, 80], veli: [1518, 14, 1652, 80] }, say);
+  const c = await loadChild();
+  const covered = [...new Set(c.games.flatMap((g) => g.outcomes))];
+  const got = covered.filter((o) => c.mastered.has(o)).length;
+  const active = c.att.length > 0 || c.played.length > 0;
+  labels(st, W, H, [[c.name, 455, 162, { s: 34, w: 800, max: 405 }], [weekRange(), 1036, 197, { s: 21, w: 600 }],
+    [active ? 'Aktif Öğrenci' : 'Henüz oynamadı', 1402, 164, { s: 24, w: 800 }], [`Son: ${when(c.last)}`, 1402, 196, { s: 17 }],
+    [String(c.played.length), 403, 330, { s: 34, w: 800, ...DK }], [`${got} / ${covered.length}`, 715, 330, { s: 34, w: 800, ...DK }],
+    [String(c.stars), 1070, 330, { s: 34, w: 800, ...DK }], [c.rankName, 1398, 312, { s: 22, w: 800, max: 135, ...DK }], [`Seviye ${c.rank + 1}`, 1398, 340, { s: 22, w: 800, ...DK }],
+    ['Oyun İlerlemesi', 796, 418, { s: 25, w: 800 }]]);
+  // derslere göre başarı
+  const ICON = { MAT: '🧮', TR: '📖', FEN: '🧪', ING: '🇬🇧', SB: '🌍', DKAB: '🌙', BTY: '💻', GS: '🎨', MUZ: '🎵', BES: '⚽' };
+  c.subjects.slice(0, 10).forEach((s, i) => {
+    const y = 488 + i * 42.5, gs = c.games.filter((g) => g.subject === s.id);
+    const v = c.rate(c.att.filter((a) => a.oc.some((o) => gs.some((g) => g.outcomes.includes(o)))));
+    labels(st, W, H, [[ICON[s.id] || '📘', 313, y, { s: 22, a: 'c' }], [s.name, 352, y, { s: 17, w: 600, max: 126, ...DK }],
+      [v == null ? '—' : pct(v), 690, y, { s: 19, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
+    el(st, W, H, 'div', [484, y - 8, 630, y + 8], {}, 'bar').innerHTML = `<i class="${barCls(v ?? 0)}" style="width:${Math.round((v ?? 0) * 100)}%"></i>`;
+  });
+  // oyun ilerlemesi (en son oynanan)
+  const rec = c.played.slice().sort((a, b) => (c.st.savedAt[b.id] || 0) - (c.st.savedAt[a.id] || 0));
+  const g0 = rec[0] || c.games[0];
+  if (g0) {
+    const p = c.progress(g0), L = c.levels(g0);
+    labels(st, W, H, [[`${g0.subjectName} – ${g0.name}`, 745, 476, { s: 21, w: 800, max: 330, ...DK }], [pct(p), 1172, 497, { s: 24, w: 800, a: 'r', ...DK }],
+      ['›', 1194, 495, { s: 34, a: 'c', ...DK }], [`${Math.round(p * L)} / ${L} seviye`, 1182, 527, { s: 16, w: 700, a: 'r', ...DK }]]);
+    el(st, W, H, 'div', [745, 505, 1065, 527], {}, 'bar').innerHTML = `<i style="width:${Math.round(p * 100)}%"></i>`;
+  }
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([725, 450, 1215, 550], 'Akademik gelişim', () => (location.href = 'veli-akademik.html'));
+  // son etkinlikler
+  const TH = { MAT: ['🧮', '#cfe0ff', '#7aa2ff'], FEN: ['🔬', '#ecd9ff', '#a66cff'] };
+  if (!rec.length) labels(st, W, H, [['Henüz oyun etkinliği yok.', 968, 760, { s: 20, w: 700, a: 'c', ...DK }]]);
+  rec.slice(0, 3).forEach((g, i) => {
+    const y = 668 + i * 85, s = c.st.saves[g.id], [ic, a, b] = TH[g.subject] || ['🎮', '#e3e8f5', '#8d99cc'];
+    el(st, W, H, 'div', [738, y - 34, 838, y + 34], { background: `linear-gradient(160deg,${a},${b})` }, 'thumb').textContent = ic;
+    labels(st, W, H, [['🎮', 867, y - 12, { s: 22, a: 'c' }], [g.name, 896, y - 14, { s: 20, w: 800, max: 180, ...DK }], [`${g.subjectName}`, 896, y + 12, { s: 16, max: 180, ...DK }],
+      [s?.done ? '✅ Tamamlandı' : `▶ Devam ${pct(c.progress(g))}`, 1205, y - 14, { s: 16, w: 800, a: 'r', c: s?.done ? '#1f7a2c' : '#1f5fd0' }], [when(c.st.savedAt[g.id]), 1205, y + 12, { s: 15, a: 'r', ...DK }]]);
+  });
+  hit([1095, 585, 1212, 615], 'Tümünü gör', () => (location.href = 'veli-etkinlik.html'));
+  // genel ilerleme
+  const r = c.rate(c.att);
+  el(st, W, H, 'div', [1258, 472, 1428, 642]).innerHTML = ring(r ?? 0);
+  labels(st, W, H, [[r == null ? '—' : pct(r), 1343, 545, { s: 40, w: 900, a: 'c', ...DK }], ['Genel Başarı', 1343, 580, { s: 17, a: 'c', ...DK }],
+    ['🎯', 1478, 484, { s: 24, a: 'c' }], ['Kazanım (bağımsız)', 1515, 472, { s: 15, w: 700, ...DK }], [`${got} / ${covered.length}`, 1515, 497, { s: 22, w: 800, ...DK }],
+    ['🎮', 1478, 546, { s: 24, a: 'c' }], ['Oynanan Oyun', 1515, 534, { s: 15, w: 700, ...DK }], [String(c.played.length), 1515, 559, { s: 22, w: 800, ...DK }],
+    ['📅', 1478, 608, { s: 24, a: 'c' }], ['Bu Hafta Aktif Gün', 1515, 596, { s: 15, w: 700, ...DK }], [`${c.days(weekStart())} / 7`, 1515, 621, { s: 22, w: 800, ...DK }]]);
+  // öneriler (veriden)
+  const tips = [];
+  if (!active) tips.push('Çocuğunla ilk oyunu birlikte başlatın; yöntem adımlarını sesli anlatmasını isteyin.');
+  const lowG = c.played.map((g) => [g, c.gameRate(g)]).filter(([, v]) => v != null && v < 0.6)[0];
+  if (lowG) tips.push(`${lowG[0].name} oyununda doğru oranı ${pct(lowG[1])}; hatalı adımları birlikte konuşun.`);
+  const open = c.played.filter((g) => !c.st.saves[g.id]?.done)[0];
+  if (open) tips.push(`${open.name} devam ediyor (${pct(c.progress(open))}). Kısa oturumlar yeterli.`);
+  if (c.stars >= 60) tips.push('İpucusuz doğru çözümleri artıyor; emeğini takdir edin.');
+  if (!tips.length) tips.push('Düzenli ilerliyor; günde kısa bir oturum yeterli.');
+  tips.slice(0, 2).forEach((t, i) => labels(st, W, H, [['✅', 1283, 766 + i * 62, { s: 20, a: 'c' }], [t, 1307, 766 + i * 62, { s: 18, w: 600, max: 335, ...DK, cls: 'wrap' }]]));
+  st.querySelectorAll('.wrap').forEach((e) => { e.style.whiteSpace = 'normal'; e.style.lineHeight = '1.2'; e.style.transform = 'translateY(-30%)'; });
+</script>
+</body>
+</html>

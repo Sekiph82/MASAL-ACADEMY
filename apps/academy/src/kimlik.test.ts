@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error — public/ altındaki saf JS modülü
-import { addStudent, checkLogin, sha256, studentId, tcValid } from '../public/giris/kimlik.js';
+import { addStudent, checkLogin, issueParentCode, parentLogin, parentState, setParentPin, sha256, studentId, tcValid } from '../public/giris/kimlik.js';
 
 function mem(): Storage {
   const m = new Map<string, string>();
@@ -41,5 +41,35 @@ describe('TC kimlik kontrolü', () => {
     expect(checkLogin(tc, tc.slice(5), s)).toMatchObject({ ok: true, id, inRoster: true });
     expect(s.getItem(`era.name.${id}`)).toBe('Deneme Öğrenci');
     expect(JSON.stringify([...Array(s.length)].map((_, i) => s.getItem(s.key(i)!)))).not.toContain(tc);
+  });
+});
+
+describe('veli erişimi', () => {
+  const tc = fakeTc('100000001');
+  it('kod verilmeden ve listede olmayan çocukta açılmaz', () => {
+    const s = mem();
+    expect(parentLogin(tc, 'X', s).why).toBe('not-in-roster');
+    addStudent(tc, 'Deneme', s);
+    expect(parentLogin(tc, 'X', s).why).toBe('no-access');
+  });
+  it('veli kodu → PIN belirleme → kod geçersiz, PIN çalışır; öğrenci şifresi açmaz', () => {
+    const s = mem(); const id = addStudent(tc, 'Deneme', s);
+    const code = issueParentCode(id, s);
+    expect(code).toMatch(/^[A-Z2-9]{8}$/);
+    expect(parentState(id, s)).toBe('code');
+    expect(parentLogin(tc, tc.slice(5), s).ok).toBe(false);
+    const r = parentLogin(tc, code.toLowerCase(), s);
+    expect(r).toMatchObject({ ok: true, id, needPin: true });
+    expect(setParentPin(id, '482913', s)).toBe(true);
+    expect(parentState(id, s)).toBe('active');
+    expect(parentLogin(tc, code, s).ok).toBe(false);
+    expect(parentLogin(tc, '482913', s)).toMatchObject({ ok: true, needPin: false });
+    expect(JSON.stringify([...Array(s.length)].map((_, i) => s.getItem(s.key(i)!)))).not.toContain(tc);
+  });
+  it('5 hatalı denemede 5 dakika kilitlenir', () => {
+    const s = mem(); const id = addStudent(tc, 'Deneme', s); issueParentCode(id, s);
+    for (let i = 0; i < 5; i++) parentLogin(tc, 'YANLIS00', s, 1000);
+    expect(parentLogin(tc, 'YANLIS00', s, 2000)).toMatchObject({ ok: false, why: 'locked' });
+    expect(parentLogin(tc, 'YANLIS00', s, 1000 + 5 * 60000 + 1).why).toBe('wrong');
   });
 });

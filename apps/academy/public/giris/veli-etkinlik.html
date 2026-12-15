@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Oyun Etkinlikleri (Veli)</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin veli "Oyun Etkinlikleri" görseli (1670×941) birebir sahne; örnek oyun kartları/süreler silindi. Oyun süresi
+     ölçülmediği için süre yerine çözülen adım sayısı gösterilir. Veli oyunu açamaz: çocuğun kaydı yalnız kendi girişiyle değişir. */
+  .gc { background: #fff; border-radius: 1cqw; box-shadow: 0 .2cqw .5cqw #0a14462a; }
+  .gc .th { position: absolute; inset: 0 0 38% 0; border-radius: 1cqw 1cqw 0 0; display: grid; place-items: center; font-size: 3.4cqw; }
+  .gc b { position: absolute; left: 6%; right: 22%; top: 66%; font: 900 1.2cqw/1.1 system-ui, sans-serif; color: #13235f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc i { position: absolute; left: 6%; right: 22%; top: 83%; font: 700 .95cqw system-ui, sans-serif; font-style: normal; color: #3a4b8c; white-space: nowrap; overflow: hidden; }
+  .gc span { position: absolute; right: 5%; top: 68%; width: 2cqw; height: 2cqw; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 1cqw; }
+  .gc button { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; border-radius: 1cqw; font-size: 0; }
+  .gc button:focus-visible { outline: 3px solid #ffd43b; }
+  .col { border-radius: .5cqw .5cqw .2cqw .2cqw; background: linear-gradient(#a58bff, #6b48e8); }
+  .thumb { border-radius: .6cqw; display: grid; place-items: center; font-size: 1.9cqw; }
+</style>
+</head>
+<body style="--img:url(veli-etkinlik.webp);--ar:1670/941">
+<main class="stage" id="stage" aria-label="ERA Academy veli paneli — Oyun Etkinlikleri">
+  <h1 class="sr">Oyun Etkinlikleri</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountParent, loadChild, weekRange, weekStart, when, labels, el, toaster } from './veli.js';
+  const W = 1670, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  mountParent(st, { W, H, nav: [['genel', 237], ['akademik', 312], ['etkinlik', 392], ['kazanim', 471], ['rapor', 548], ['rozet', 622], ['ayar', 696]], bell: [1396, 14, 1478, 80], veli: [1516, 14, 1652, 80] }, say);
+  const c = await loadChild();
+  const active = c.att.length > 0 || c.played.length > 0;
+  const ws = weekStart();
+  const weekAtt = c.att.filter((a) => a.t >= ws);
+  const weekGames = c.games.filter((g) => (c.st.savedAt[g.id] || 0) >= ws).length;
+  labels(st, W, H, [[c.name, 458, 150, { s: 34, w: 800, max: 410 }], [weekRange(), 1043, 184, { s: 21, w: 600 }],
+    [active ? 'Aktif Öğrenci' : 'Henüz oynamadı', 1404, 153, { s: 24, w: 800 }], [`Son: ${when(c.last)}`, 1404, 184, { s: 17 }],
+    [String(weekGames), 424, 352, { s: 32, w: 800, ...DK }], ['Bu Hafta Çözülen Adım', 767, 304, { s: 18, w: 700, ...DK }], [String(weekAtt.length), 767, 343, { s: 32, w: 800, ...DK }],
+    [String(c.stars), 1122, 343, { s: 32, w: 800, ...DK }], [`${c.done.length} / ${c.games.length}`, 1450, 340, { s: 32, w: 800, ...DK }]]);
+  const TH = { MAT: ['🧮', '#cfe0ff', '#5b8cff'], FEN: ['🔬', '#ecd9ff', '#9b5cff'] };
+  const info = () => say('Oyunu çocuğun kendi girişiyle açması gerekir; veli paneli kaydı değiştirmez.');
+  // kütüphane: katalogdaki açık oyunlar
+  c.games.slice(0, 6).forEach((g, i) => {
+    const x = 294 + (i % 3) * 232, y = i < 3 ? 450 : 612, [ic, a, b] = TH[g.subject] || ['🎮', '#e3e8f5', '#8d99cc'], s = c.st.saves[g.id];
+    const card = el(st, W, H, 'div', [x, y, x + 216, y + 148], {}, 'gc');
+    card.innerHTML = `<div class="th" style="background:linear-gradient(160deg,${a},${b})">${ic}</div><b></b><i></i><span></span><button type="button"></button>`;
+    card.querySelector('b').textContent = g.name; card.querySelector('i').textContent = `📘 ${g.subjectName}`;
+    const sp = card.querySelector('span'); sp.textContent = s?.done ? '✓' : s ? `${Math.round(c.progress(g) * 100)}` : '▶'; sp.style.background = s?.done ? '#22b14c' : s ? '#3d5ce0' : '#9aa6c8';
+    if (s && !s.done) sp.style.fontSize = '.75cqw';
+    const bt = card.querySelector('button'); bt.setAttribute('aria-label', `${g.name}: ${s?.done ? 'tamamlandı' : s ? `ilerleme ${pct(c.progress(g))}` : 'başlanmadı'}`);
+    bt.onclick = () => say(`${g.name} (${g.subjectName}) — ${s?.done ? 'tamamlandı' : s ? `ilerleme ${pct(c.progress(g))}, ${Math.round(c.progress(g) * c.levels(g))}/${c.levels(g)} seviye` : 'henüz başlanmadı'}. Oyun çocuğun kendi girişiyle açılır.`);
+  });
+  if (c.games.length < 6) labels(st, W, H, [[`Diğer derslerin oyunları hazırlanıyor (${c.subjects.reduce((a, s) => a + s.candidates, 0) - c.games.length} aday).`, 636, 690, { s: 18, w: 700, a: 'c', ...DK }]]);
+  // haftalık etkinlik: gün başına çözülen adım
+  const DAY = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  const per = DAY.map((_, i) => weekAtt.filter((a) => (new Date(a.t).getDay() + 6) % 7 === i).length), mx = Math.max(4, ...per);
+  labels(st, W, H, [['adım', 1052, 455, { s: 14, w: 700, a: 'c', ...DK }], [String(mx), 1052, 474, { s: 14, a: 'c', ...DK }], ['0', 1052, 552, { s: 14, a: 'c', ...DK }]]);
+  per.forEach((k, i) => {
+    const x = 1092 + i * 76, h = (k / mx) * 78;
+    if (k) el(st, W, H, 'div', [x, 552 - h, x + 62, 552], {}, 'col');
+    labels(st, W, H, [[String(k), x + 31, 540 - h, { s: 15, w: 800, a: 'c', ...DK }], [DAY[i], x + 31, 568, { s: 15, w: 800, a: 'c', ...DK }]]);
+  });
+  // son oyun etkinlikleri
+  const rec = c.played.slice().sort((a, b) => (c.st.savedAt[b.id] || 0) - (c.st.savedAt[a.id] || 0));
+  if (!rec.length) labels(st, W, H, [['Henüz oyun etkinliği yok.', 1328, 702, { s: 19, w: 700, a: 'c', ...DK }]]);
+  rec.slice(0, 3).forEach((g, i) => {
+    const y = 657 + i * 47, s = c.st.saves[g.id], [ic, a, b] = TH[g.subject] || ['🎮', '#e3e8f5', '#8d99cc'];
+    el(st, W, H, 'div', [1030, y - 20, 1126, y + 20], { background: `linear-gradient(160deg,${a},${b})` }, 'thumb').textContent = ic;
+    labels(st, W, H, [['🎮', 1165, y, { s: 22, a: 'c' }], [g.name, 1204, y - 10, { s: 18, w: 800, max: 200, ...DK }], [g.subjectName, 1204, y + 11, { s: 14, ...DK }],
+      [s.done ? '✅ Tamamlandı' : `Devam ${pct(c.progress(g))}`, 1620, y - 10, { s: 15, w: 800, a: 'r', c: s.done ? '#1f7a2c' : '#1f5fd0' }], [when(c.st.savedAt[g.id]), 1620, y + 11, { s: 14, a: 'r', ...DK }]]);
+  });
+  // devam eden etkinlik
+  const cur = rec.find((g) => !c.st.saves[g.id].done);
+  if (cur) {
+    const [ic, a, b] = TH[cur.subject] || ['🎮', '#e3e8f5', '#8d99cc'], p = c.progress(cur), L = c.levels(cur);
+    el(st, W, H, 'div', [294, 845, 430, 905], { background: `linear-gradient(160deg,${a},${b})` }, 'thumb').textContent = ic;
+    labels(st, W, H, [[`${cur.name} – Seviye ${Math.min(L, Math.round(p * L) + 1)}`, 450, 850, { s: 20, w: 800, max: 340, ...DK }], [cur.subjectName, 450, 872, { s: 17, ...DK }], [pct(p), 788, 896, { s: 18, w: 800, a: 'r', ...DK }]]);
+    el(st, W, H, 'div', [450, 888, 735, 904], {}, 'bar').innerHTML = `<i style="width:${Math.round(p * 100)}%"></i>`;
+  } else labels(st, W, H, [['Yarım kalan oyun yok.', 545, 872, { s: 19, w: 700, a: 'c', ...DK }]]);
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([812, 845, 980, 897], 'Devam et', info);
+  hit([840, 402, 975, 432], 'Tüm oyunlar', () => (location.href = 'veli-akademik.html'));
+  hit([1510, 598, 1640, 628], 'Tümünü gör', () => say(rec.length ? rec.map((g) => `${g.name}: ${c.st.saves[g.id].done ? 'tamamlandı' : pct(c.progress(g))}`).join(' • ') : 'Henüz oyun etkinliği yok.'));
+  // öneriler
+  const tips = [];
+  if (!active) tips.push('İlk oyunu birlikte başlatın; çocuğunuz yöntemini anlatsın.');
+  if (cur) tips.push(`${cur.name} yarım; kısa bir oturumla devam edilebilir.`);
+  const unplayed = c.games.filter((g) => !c.st.saves[g.id])[0];
+  if (unplayed) tips.push(`${unplayed.subjectName}: ${unplayed.name} henüz denenmedi.`);
+  if (!tips.length) tips.push('Açık oyunların hepsi tamamlandı; yeni oyunlar eklenince burada görünür.');
+  tips.slice(0, 2).forEach((t, i) => labels(st, W, H, [['✅', 1074, 855 + i * 32, { s: 20, a: 'c' }], [t, 1102, 855 + i * 32, { s: 19, w: 600, max: 525, ...DK }]]));
+</script>
+</body>
+</html>
