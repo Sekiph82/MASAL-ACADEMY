@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Genel Bakış</title>
+<style>
+  /* Sahibin Öğrenci Genel Bakış görseli (1671×941) birebir sahne. Görseldeki örnek ad ve sayılar
+     tools/screens/prep-student-home.py ile silindi; burada cihazdaki gerçek kayıttan yazılır. */
+  html, body { margin: 0; height: 100%; background: #0f2a8a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body::before { content: ""; position: fixed; inset: -40px; background: url("ogrenci-ana.webp") center bottom / cover no-repeat; filter: blur(28px) brightness(.85); }
+  /* üst çubuk ekranın tepesine yapışık; görselin tamamı görünür */
+  .stage { position: absolute; left: 50%; top: 0; transform: translateX(-50%); aspect-ratio: 1671 / 941; container-type: inline-size;
+    width: min(100vw, calc(100dvh * 1671 / 941)); background: url("ogrenci-ana.webp") center / 100% 100% no-repeat;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #fff; }
+  .t { position: absolute; margin: 0; white-space: nowrap; font-weight: 800; line-height: 1; text-shadow: 0 .12cqw .25cqw #0a1446cc; }
+  /* px → %: x/1671, y/941 */
+  .name { left: 26.35%; top: 1.6%; font-size: 1.95cqw; max-width: 16.9%; overflow: hidden; text-overflow: ellipsis; }
+  .num { top: 5.45%; font-size: 2.6cqw; transform: translate(-50%, -50%); }
+  .n-star { left: 63.3%; } .n-gem { left: 76%; } .n-heart { left: 88.1%; }
+  .lvl { left: 70.9%; top: 57.9%; font-size: 1.6cqw; font-weight: 700; transform: translate(-50%, -50%); }
+  .bar { position: absolute; left: 64.05%; top: 60.9%; width: 10.8%; height: 2.25%; border-radius: 2cqw;
+    background: #0a1a5c; box-shadow: inset 0 0 0 .12cqw #6f8dff88; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(#8ff05a, #2fb31b); box-shadow: inset 0 .15cqw 0 #ffffff66; }
+  .pct { left: 77%; top: 61.85%; font-size: 1.6cqw; font-weight: 700; transform: translate(-50%, -50%); }
+  .rank { left: 88.4%; top: 55.2%; font-size: 1.8cqw; font-weight: 700; line-height: 1.22; }
+  .hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; transition: transform .12s; }
+  .hit:active { transform: scale(.97); background: #ffffff1c; }
+  .hit:focus-visible { outline: 4px solid #ffd43b; outline-offset: 3px; }
+  .h-prof { left: 19.7%; top: .5%; width: 26%; height: 9.6%; border-radius: 3cqw; }
+  .h-set { left: 94.3%; top: 1.3%; width: 4.4%; height: 8%; border-radius: 50%; }
+  .h-all { left: 39.2%; top: 45.4%; width: 14.7%; height: 3.6%; border-radius: 2cqw; }
+  .h-lessons { left: 34.7%; top: 51.3%; width: 23.6%; height: 8.8%; border-radius: 4cqw; }
+  .h-cont { left: 69.2%; top: 38.8%; width: 21.3%; height: 7%; border-radius: 4cqw; }
+  .h-prog { left: 62.7%; top: 49.7%; width: 16.9%; height: 16.2%; border-radius: 1.6cqw; }
+  .h-rank { left: 80.2%; top: 49.7%; width: 15.8%; height: 16.2%; border-radius: 1.6cqw; }
+  .h-info { left: 94.5%; top: 51%; width: 2.6%; height: 4.4%; border-radius: 50%; }
+  .h-games { left: 42.2%; top: 70.3%; width: 16.9%; height: 20%; border-radius: 2.4cqw; }
+  .h-labs { left: 60.4%; top: 70.3%; width: 16.9%; height: 20%; border-radius: 2.4cqw; }
+  .h-prize { left: 78.5%; top: 70.3%; width: 16.9%; height: 20%; border-radius: 2.4cqw; }
+  .toast { position: fixed; left: 50%; bottom: 5dvh; transform: translateX(-50%); max-width: min(90vw, 620px); margin: 0;
+    padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
+    font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 9; }
+  .toast[hidden] { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .hit { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="ERA Academy öğrenci genel bakış">
+  <h1 class="sr">Genel Bakış</h1>
+  <p class="t name" id="name">Misafir Kaşif</p>
+  <p class="t num n-star" id="star" aria-label="Yıldız">0</p>
+  <p class="t num n-gem" id="gem" aria-label="Puan (yıldız × 10)">0</p>
+  <p class="t num n-heart" id="heart" aria-label="İpucusuz doğru çözüm">0</p>
+  <p class="t lvl" id="lvl">0 / 31 Seviye</p>
+  <div class="bar" role="progressbar" aria-label="Kuvvet Arenası ilerlemesi" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
+  <p class="t pct" id="pct">%0</p>
+  <p class="t rank" id="rank">Çaylak<br>Seviye 1</p>
+
+  <button class="hit h-prof" type="button" data-say="prof">Profil</button>
+  <button class="hit h-set" type="button" data-say="set">Ayarlar</button>
+  <button class="hit h-all" type="button" data-go="../">6. Sınıf Tüm Dersler</button>
+  <button class="hit h-lessons" type="button" data-go="../">Derslere Git</button>
+  <button class="hit h-cont" type="button" data-go="../?oyun=G06-02-04">Bugünkü Görev: Kuvvet ve Hareket — Devam Et</button>
+  <button class="hit h-prog" type="button" data-say="prog">İlerlemem</button>
+  <button class="hit h-rank" type="button" data-say="rank">Rütbem</button>
+  <button class="hit h-info" type="button" data-say="rankinfo">Rütbe nasıl kazanılır?</button>
+  <button class="hit h-games" type="button" data-go="../">Oyunlar</button>
+  <button class="hit h-labs" type="button" data-say="labs">Deneyler</button>
+  <button class="hit h-prize" type="button" data-say="prize">Ödüller</button>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script>
+  // Veri yalnız bu cihazdaki kayıttan okunur (ERA Academy IndexedDB, salt okuma); hiçbir şey gönderilmez.
+  // Ad: takma ad (gerçek ad değil). Sayaçlar Kuvvet Arenası üst çubuğuyla aynı kural: ⭐ yıldız, 💎 yıldız×10, ❤ ipucusuz doğru çözüm.
+  const GAME = 'G06-02-04', LEVELS = 31;
+  const RANKS = [0, 60, 250, 480], RANK_NAMES = ['Çaylak', 'Kaşif', 'Usta', 'Arena Şampiyonu'];
+  const $ = (id) => document.getElementById(id);
+  const toast = $('toast'); let tm;
+  const say = (t) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), 3400); };
+  const pseudonym = (id) => `Kaşif ${String(id).replace(/[^0-9a-f]/gi, '').slice(0, 4).toUpperCase()}`;
+  const st = { stars: 0, careful: 0, done: 0, rank: 0, next: RANKS[1] };
+
+  // uzun ad alanına sığana kadar küçülür (en az %70)
+  function fitName() {
+    const n = $('name'); n.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(n).fontSize);
+    for (let f = base; n.scrollWidth > n.clientWidth && f > base * 0.7; f -= 0.5) n.style.fontSize = `${f}px`;
+  }
+  addEventListener('resize', fitName);
+  function render() {
+    fitName();
+    $('star').textContent = st.stars; $('gem').textContent = st.stars * 10; $('heart').textContent = st.careful;
+    const pct = Math.round((st.done / LEVELS) * 100);
+    $('lvl').textContent = `${st.done} / ${LEVELS} Seviye`; $('pct').textContent = `%${pct}`;
+    $('fill').style.width = `${pct}%`; $('bar').setAttribute('aria-valuenow', String(pct));
+    $('rank').innerHTML = ''; $('rank').append(RANK_NAMES[st.rank], document.createElement('br'), `Seviye ${st.rank + 1}`);
+  }
+  // Giriş yapan öğrencinin oturumu ve veritabanı (uygulamanın src/session.ts kuralıyla aynı)
+  const SID = (() => { try { const v = localStorage.getItem('era.session'); return /^[0-9a-f]{16}$/.test(v || '') ? v : null; } catch { return null; } })();
+  const DBN = SID ? `masal-academy-${SID}` : 'masal-academy';
+  // Kayıt yoksa uygulamanın şemasıyla (apps/academy/src/storage.ts, sürüm 1) aynı yapıda oluşturulur
+  function openDb() {
+    return new Promise((ok, no) => {
+      const r = indexedDB.open(DBN, 1);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        db.createObjectStore('profile', { keyPath: 'key' });
+        const a = db.createObjectStore('attempts', { keyPath: 'attemptId' });
+        a.createIndex('byLearner', 'learnerId');
+        a.createIndex('byOutcome', 'outcomeIds', { multiEntry: true });
+        db.createObjectStore('saves', { keyPath: 'gameId' });
+        const v = db.createObjectStore('reviews', { keyPath: ['learnerId', 'outcomeId'] });
+        v.createIndex('byDue', 'dueAt');
+        db.createObjectStore('outbox', { keyPath: 'eventId' });
+      };
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    });
+  }
+  const req = (r) => new Promise((ok) => { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); });
+  async function load() {
+    const db = await openDb();
+    let p = await req(db.transaction('profile').objectStore('profile').get('self'));
+    if (!p) { // ilk giriş: takma kimlikli profil (uygulamanın profile() kaydıyla aynı alanlar)
+      p = { key: 'self', learnerId: crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`, createdAt: new Date().toISOString(), schemaVersion: 1, muted: false };
+      await req(db.transaction('profile', 'readwrite').objectStore('profile').put(p));
+    }
+    // Görünen ad: öğretmenin sınıf listesinden (öğretmen paneli bu alana yazar); yoksa takma ad
+    let name = null; try { name = SID && localStorage.getItem(`era.name.${SID}`); } catch {}
+    $('name').textContent = (name || p.nickname || pseudonym(p.learnerId)).trim().slice(0, 24);
+    const s = (await req(db.transaction('saves').objectStore('saves').get(GAME)))?.snapshot;
+    if (s) {
+      st.stars = s.stars || 0;
+      st.careful = Object.values(s.taskStars || {}).filter((x) => x === 3).length;
+      st.done = s.done ? LEVELS : Math.min(LEVELS, s.li || 0);
+    }
+    st.rank = RANKS.reduce((r, v, i) => (st.stars >= v ? i : r), 0);
+    db.close();
+  }
+  const SAY = {
+    prof: 'Profil ve takma ad seçimi hazırlanıyor.',
+    set: 'Ayarlar ekranı hazırlanıyor. Ses, oyunun içindeki ayarlardan kapatılabilir.',
+    prog: () => `Kuvvet Arenası: ${st.done} / ${LEVELS} seviye tamamlandı.`,
+    rank: () => (st.rank < 3 ? `Rütben: ${RANK_NAMES[st.rank]}. Sonraki rütbe için ${RANKS[st.rank + 1] - st.stars} yıldız daha.` : 'En yüksek rütbedesin!'),
+    rankinfo: 'Rütbe yalnız topladığın yıldızlara bağlıdır; hiçbir şey kaybedilmez.',
+    labs: 'Deneyler bölümü hazırlanıyor. Kuvvet Arenası içinde deney yapabilirsin.',
+    prize: 'Ödüller ekranı hazırlanıyor. Kazandıklarını Kuvvet Arenası içinde görebilirsin.',
+  };
+  document.querySelectorAll('.hit').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.go) location.href = b.dataset.go;
+    else { const m = SAY[b.dataset.say]; say(typeof m === 'function' ? m() : m); }
+  }));
+  load().catch(() => undefined).finally(render);
+</script>
+</body>
+</html>

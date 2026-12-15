@@ -56,10 +56,10 @@
   <h1 class="sr">Öğrenci Girişi</h1>
   <button class="hit back" type="button" id="back" aria-label="Geri">Geri</button>
   <form id="form" novalidate autocomplete="off">
-    <label class="field no" id="f-no"><span class="cover"></span><span class="sr">Öğrenci Numarası</span>
-      <input id="no" name="no" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Öğrenci Numarası"></label>
+    <label class="field no" id="f-no"><span class="cover"></span><span class="sr">TC kimlik numarası</span>
+      <input id="no" name="no" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="TC kimlik numarası"></label>
     <label class="field pw" id="f-pw"><span class="cover"></span><span class="sr">Şifre</span>
-      <input id="pw" name="pw" type="password" autocomplete="off" maxlength="32" placeholder="Şifre"></label>
+      <input id="pw" name="pw" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Şifre (TC son 6 hane)"></label>
     <button class="hit eye" type="button" id="eye" aria-label="Şifreyi göster" aria-pressed="false" style="left:auto;right:calc(100% - 88.3% + 2.3% * .41)"></button>
     <button class="hit remember" type="button" id="remember" role="checkbox" aria-checked="true" aria-label="Beni Hatırla"></button>
     <span class="box"></span>
@@ -68,35 +68,47 @@
   </form>
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
-<script>
-  // Gizlilik: şifre hiçbir yere kaydedilmez veya gönderilmez. Numara yalnız "Beni Hatırla" açıkken bu cihazda tutulur.
-  // Sunucu ve hesap doğrulaması henüz yok (Cloudflare yetkisi gerekir); bu ekran cihazda çalışır ve bunu açıkça söyler.
+<script type="module">
+  // Kural (sahip kararı): giriş TC kimlik no, şifre TC'nin son 6 hanesi. Denetim kimlik.js'te (öğretmen paneliyle ortak).
+  // Gizlilik: TC ve şifre hiçbir yere kaydedilmez/gönderilmez; yalnız TC'den türeyen geri çevrilemez oturum kimliği saklanır.
+  import { checkLogin } from './kimlik.js';
   const $ = (id) => document.getElementById(id);
-  const KEY = 'era.student.no';
   const toast = $('toast'); let tm;
-  const say = (t, ms = 3400) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+  const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+  const MSG = {
+    'tc-empty': 'TC kimlik numaranı yaz.',
+    'tc-invalid': 'Bu TC kimlik numarası geçerli değil. 11 haneyi kontrol et.',
+    'pw-empty': 'Şifreni yaz. Şifren TC kimlik numaranın son 6 hanesi.',
+    'pw-wrong': 'Şifre yanlış. Şifren TC kimlik numaranın son 6 hanesi.',
+    'not-in-roster': 'Bu numara sınıf listesinde yok. Öğretmenine söyle; seni listeye eklesin.',
+  };
+  // eski sürüm numarayı açık saklıyordu: sil
+  try { localStorage.removeItem('era.student.no'); } catch {}
+  // Beni Hatırla açıkken oturum sürer: doğrudan Genel Bakış
+  try { if (localStorage.getItem('era.remember') === '1' && /^[0-9a-f]{16}$/.test(localStorage.getItem('era.session') || '')) location.replace('ana.html'); } catch {}
   const sync = (inp) => inp.closest('.field').classList.toggle('filled', inp.value.length > 0 || document.activeElement === inp);
   for (const inp of [$('no'), $('pw')]) {
     ['input', 'focus', 'blur'].forEach((e) => inp.addEventListener(e, () => sync(inp)));
+    inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D+/g, ''); });
   }
-  $('no').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D+/g, ''); });
-  try { const saved = localStorage.getItem(KEY); if (saved) { $('no').value = saved; sync($('no')); } } catch {}
-  // göz düğmesi şifre alanının sağ ucunda
   const eye = $('eye'); eye.removeAttribute('style'); $('f-pw').append(eye);
   eye.addEventListener('click', (e) => { e.preventDefault(); const show = $('pw').type === 'password';
     $('pw').type = show ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
   $('remember').addEventListener('click', () => { const r = $('remember'); r.setAttribute('aria-checked', String(r.getAttribute('aria-checked') !== 'true')); });
-  $('forgot').addEventListener('click', () => say('Şifreni unuttuysan öğretmenine ya da velinize söyle; yeni şifreyi onlar verir.'));
+  $('forgot').addEventListener('click', () => say('Şifren TC kimlik numaranın son 6 hanesidir. Giremiyorsan öğretmenine söyle.'));
   $('back').addEventListener('click', () => { location.href = 'index.html'; });
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const no = $('no').value.trim(), pw = $('pw').value;
-    if (!no) { say('Öğrenci numaranı yaz.'); $('no').focus(); return; }
-    if (!pw) { say('Şifreni yaz.'); $('pw').focus(); return; }
-    try { if ($('remember').getAttribute('aria-checked') === 'true') localStorage.setItem(KEY, no); else localStorage.removeItem(KEY); } catch {}
-    $('pw').value = '';
-    say('Bu cihazda giriş yapıldı. Hesap doğrulaması öğretmen paneliyle gelecek.', 1800);
-    setTimeout(() => { location.href = '../'; }, 1200);
+    const tc = $('no').value.trim(), pw = $('pw').value;
+    const r = checkLogin(tc, pw);
+    if (!r.ok) { say(MSG[r.why]); (r.why.startsWith('pw') ? $('pw') : $('no')).focus(); return; }
+    try {
+      localStorage.setItem('era.session', r.id);
+      localStorage.setItem('era.remember', $('remember').getAttribute('aria-checked') === 'true' ? '1' : '0');
+    } catch {}
+    $('no').value = ''; $('pw').value = ''; sync($('no')); sync($('pw'));
+    say(r.inRoster ? 'Giriş yapıldı.' : 'Giriş yapıldı. Sınıf listesi henüz bu cihazda yok; adın öğretmen ekleyince görünecek.', 1800);
+    setTimeout(() => { location.href = 'ana.html'; }, 1100);
   });
 </script>
 </body>

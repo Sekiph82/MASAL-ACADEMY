@@ -24,7 +24,15 @@ export function App() {
   const [muted, setMuted] = useState(false);
 
   useEffect(() => {
-    loadCatalog().then(setCatalog, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    loadCatalog().then((c) => {
+      setCatalog(c);
+      // Öğrenci Genel Bakış "Devam Et": ?oyun=<id> o oyunu doğrudan açar (bilinmeyen kimlik yok sayılır).
+      const want = new URLSearchParams(window.location.search).get('oyun');
+      for (const s of want ? c.subjects : []) {
+        const g = s.games.find((x) => x.id === want);
+        if (g) { setView({ kind: 'game', subject: s, game: g }); break; }
+      }
+    }, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
   if (view.kind === 'game') {

@@ -20,6 +20,15 @@ export interface Profile {
   /** Sınıf düzeyi; MASAL-ACADEMY şu an yalnız 6. sınıf. */
   grade?: number;
 }
+/** Rastgele v4 UUID. crypto.randomUUID yalnız güvenli bağlamda (https/localhost) var; tablet LAN'dan http ile
+ * bağlandığında yoktur, bu yüzden getRandomValues (her bağlamda var) ile üretilir. */
+export function uuid(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
 /** Kişisel veri içermeyen, cihazda türetilen takma ad. */
 export function pseudonym(learnerId: string): string {
   return `Kaşif ${learnerId.replace(/[^0-9a-f]/gi, '').slice(0, 4).toUpperCase()}`;
@@ -79,7 +88,7 @@ export async function openStore(name = DB_NAME, factory?: IDBFactory) {
       if (p) return p;
       const created: Profile = {
         key: 'self',
-        learnerId: crypto.randomUUID(),
+        learnerId: uuid(),
         createdAt: new Date().toISOString(),
         schemaVersion: DB_VERSION,
         muted: false,
