@@ -49,6 +49,41 @@ SCREENS = {
         (1050, 830, 1222, 864, 'dark'),                         # "Toplam 22 öğrenci"
         (1356, 660, 1596, 692, 'dark'), (1356, 730, 1596, 762, 'dark'), (1356, 800, 1596, 832, 'dark'),  # özet örnekleri
     ],
+    'ogretmen-genel': [
+        (380, 4, 612, 44, False), (380, 44, 762, 80, False), (1318, 6, 1356, 40, True),   # öğretmen adı, branş, rozet
+        (425, 165, 760, 200, False),                                   # "Oyun Tabanlı İngilizce Öğrenme"
+        (385, 272, 525, 312, 'dark'), (660, 238, 805, 282, 'dark'), (662, 282, 712, 318, 'dark'),
+        (935, 270, 1042, 312, 'dark'), (1212, 270, 1312, 312, 'dark'), (1492, 268, 1642, 312, 'dark'),  # özet sayılar
+        (302, 338, 346, 368, True), (355, 336, 672, 368, False),       # EN rozeti, panel başlığı
+        (888, 336, 1195, 368, False), (1312, 336, 1602, 368, False),   # panel başlıkları
+        (298, 376, 802, 552, (251, 252, 254)),                         # ingilizce başarı gövdesi
+        (824, 376, 1219, 552, (252, 252, 255)),                        # trend grafiği gövdesi
+        (1244, 372, 1656, 550, (254, 254, 255)),                       # haftanın etkinlikleri gövdesi
+        (515, 620, 622, 646, 'dark'),                                  # "İngilizce Başarı"
+        (293, 652, 1049, 866, (250, 251, 253)),                        # örnek öğrenci tablosu
+        (1143, 572, 1452, 606, False),                                 # "Öne Çıkan İngilizce Oyunlar"
+        (1072, 612, 1657, 748, (238, 244, 253)),                       # örnek oyun kartları
+        (1078, 792, 1653, 884, (248, 236, 254)),                       # örnek öneriler
+    ],
+    'ogretmen-gelisim': [
+        (385, 4, 612, 46, False), (385, 46, 780, 84, False), (1322, 6, 1360, 40, True),   # öğretmen adı, branş, rozet
+        (548, 128, 1628, 232, (3, 63, 153)),                          # örnek öğrenci kartları (sayfa gerçek listeyi çizer)
+        (533, 248, 865, 296, False), (533, 296, 815, 328, False),     # örnek öğrenci adı, sınıf/ders
+        (832, 298, 1012, 338, True),                                 # "Aktif Öğrenci" rozeti (sayfa duruma göre çizer)
+        (1203, 300, 1335, 332, False),                                # hafta aralığı
+        (1480, 282, 1620, 348, True),                                 # rütbe adı
+        (424, 412, 612, 478, True),                                    # tamamlanan oyun + çubuk
+        (766, 412, 982, 480, True),                                    # tamamlanan görev + çubuk + yüzde
+        (1133, 418, 1258, 464, True),                                 # yıldız sayısı
+        (1443, 388, 1565, 414, 'dark'), (1453, 416, 1648, 462, True), # "Sınıf Katılımı" etiketi, değer
+        (308, 500, 354, 534, True), (363, 500, 672, 534, False),      # EN rozeti, "İngilizce Öğrenme Başarısı"
+        (292, 548, 776, 730, (244, 248, 253)),                        # başarı gövdesi
+        (800, 548, 1193, 724, (240, 246, 254)),                       # ünite ilerlemesi gövdesi
+        (1215, 542, 1656, 720, (248, 251, 254)),                      # son oyun etkinlikleri gövdesi
+        (258, 790, 673, 918, (240, 245, 254)),                        # kazanımlar gövdesi
+        (692, 792, 1126, 918, (241, 247, 253)),                       # rozetler gövdesi
+        (1150, 778, 1651, 880, (240, 244, 253)),                      # örnek öğretmen notları
+    ],
 }
 
 def strip(spots, src, out):

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Öğrenci Gelişimi</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin öğretmen "Öğrenci Gelişimi" görseli (1672×941) birebir sahne. Örnek öğrenciler ve İngilizce'ye özel örnek içerik
+     strip.py ile silindi; seçilen gerçek öğrencinin bu cihazdaki kaydı çizilir. */
+  .card { border: 0; padding: 0; border-radius: 1cqw; background: #fff; box-shadow: 0 .2cqw .4cqw #0a144633; cursor: pointer; font-family: inherit; color: #13235f; text-align: left; }
+  .card.sel { background: #ffe27a; }
+  .card:focus-visible { outline: 4px solid #ffd43b; }
+  .card b { position: absolute; left: 6%; top: 50%; transform: translateY(-50%); width: 2.9cqw; height: 2.9cqw; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(#7c9cff, #3d5ce0); color: #fff; font: 900 1.2cqw system-ui, sans-serif; }
+  .card span { position: absolute; left: 37%; right: 6%; top: 14%; font: 800 1.05cqw/1.15 system-ui, sans-serif; max-height: 2.4cqw; overflow: hidden; }
+  .card i { position: absolute; left: 37%; width: 32%; bottom: 17%; height: .7cqw; border-radius: 1cqw; background: #d5dcef; overflow: hidden; }
+  .card i::after { content: ""; position: absolute; inset: 0; width: var(--w); background: linear-gradient(#5fe04a, #24a316); }
+  .card em { position: absolute; right: 6%; bottom: 10%; font: 800 1cqw system-ui, sans-serif; font-style: normal; }
+  .badge { display: grid; place-items: center; border-radius: 2cqw; font: 800 1.15cqw system-ui, sans-serif; color: #fff; }
+  .btnx { border: 0; padding: 0; cursor: pointer; background: transparent; }
+</style>
+</head>
+<body style="--img:url(ogretmen-gelisim.webp);--ar:1672/941">
+<main class="stage" id="stage" aria-label="ERA Academy öğretmen paneli — Öğrenci Gelişimi">
+  <h1 class="sr">Öğrenci Gelişimi</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountTeacher, loadClass, loadGames, dialog } from './ogretmen.js';
+  import { labels, el, barCls, ring } from './ekran.js';
+  import { toaster, fit, progressOf, GAME_LEVELS, RANKS, RANK_NAMES } from './ogrenci-veri.js';
+  const W = 1672, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  await mountTeacher(st, { W, H, nav: [['genel', 170], ['sinifim', 239], ['gelisim', 308], ['etkinlik', 377], ['rapor', 450], ['gorev', 519], ['rozet', 589], ['ayar', 658]],
+    bell: [1285, 10, 1355, 78], mail: [1368, 12, 1436, 78], cls: [1452, 14, 1660, 74], name: [389, 26] }, say);
+  const games = await loadGames();
+  const rows = await loadClass(games);
+  const want = new URLSearchParams(location.search).get('id');
+  let sel = Math.max(0, rows.findIndex((r) => r.id === want)), first = Math.max(0, Math.min(sel - 2, rows.length - 5));
+  const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  const btn = (box, label, fn, cls = 'hit') => { const b = el(st, W, H, 'button', box, {}, cls); b.type = 'button'; b.textContent = label; b.onclick = fn; return b; };
+  btn([292, 118, 485, 158], 'Öğrenci Listesi', () => (location.href = 'ogretmen-sinifim.html'));
+  btn([496, 163, 544, 211], 'Önceki öğrenciler', () => { first = Math.max(0, first - 5); draw(); }, 'hit');
+  btn([1622, 163, 1666, 211], 'Sonraki öğrenciler', () => { first = Math.min(Math.max(0, rows.length - 5), first + 5); draw(); }, 'hit');
+  const notesOf = (id) => { try { return JSON.parse(localStorage.getItem(`era.note.${id}`) || '[]'); } catch { return []; } };
+  btn([1196, 880, 1397, 924], 'Not Ekle', async () => {
+    const r = rows[sel]; if (!r) return say('Önce Sınıfım ekranından öğrenci ekle.');
+    const v = await dialog({ title: 'Not ekle', text: `${r.name} için not (yalnız bu cihazda kalır).`, fields: [{ id: 'n', label: 'Not', max: 90 }], ok: 'Kaydet', validate: (x) => (x.n ? null : 'Notu yaz.') });
+    if (!v) return; localStorage.setItem(`era.note.${r.id}`, JSON.stringify([v.n, ...notesOf(r.id)].slice(0, 20))); say('Not kaydedildi.'); draw();
+  });
+  btn([1410, 880, 1610, 924], 'Görev Ata', () => say('Görev atama Oyun Görevleri ekranında hazırlanıyor.'));
+
+  function weekRange() {
+    const d = new Date(), day = (d.getDay() + 6) % 7, a = new Date(d - day * 864e5), b = new Date(+a + 6 * 864e5);
+    const m = (x) => x.toLocaleDateString('tr-TR', { month: 'long' });
+    return m(a) === m(b) ? `${a.getDate()} – ${b.getDate()} ${m(b)}` : `${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)}`;
+  }
+
+  function draw() {
+    layer.innerHTML = ''; st.querySelectorAll('.card').forEach((c) => c.remove());
+    const L = (list) => labels(layer, W, H, list);
+    const E = (tag, box, style, cls) => el(layer, W, H, tag, box, style, cls);
+    // kartlar
+    rows.slice(first, first + 5).forEach((r, k) => {
+      const i = first + k, x = 558 + k * 214;
+      const c = el(st, W, H, 'button', [x, 134, x + 200, 226], {}, `card${i === sel ? ' sel' : ''}`);
+      c.type = 'button'; c.setAttribute('aria-label', `${r.name} gelişimini göster`);
+      c.innerHTML = `<b></b><span></span><i style="--w:${Math.round((r.success ?? 0) * 100)}%"></i><em></em>`;
+      c.querySelector('b').textContent = r.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toLocaleUpperCase('tr');
+      c.querySelector('span').textContent = r.name; c.querySelector('em').textContent = r.success == null ? '—' : pct(r.success);
+      c.onclick = () => { sel = i; draw(); };
+    });
+    const r = rows[sel];
+    if (!r) { L([['Sınıf listesi boş. Önce Sınıfım ekranından öğrenci ekle.', 1000, 182, { s: 22, a: 'c', w: 700 }]]); return; }
+    // başlık
+    const careful = Object.values(r.saves).reduce((a, s) => a + Object.values(s.snap?.taskStars || {}).filter((x) => x === 3).length, 0);
+    const rk = RANKS.reduce((a, v, i) => (r.stars >= v ? i : a), 0);
+    L([[r.name, 538, 270, { s: 36, w: 800, max: 290, id: 'sname' }], ['6-C Sınıfı', 538, 311, { s: 24, w: 600 }], [weekRange(), 1207, 316, { s: 22, w: 700 }],
+      [RANK_NAMES[rk], 1484, 300, { s: 25, w: 800, c: '#ffd43b', max: 150 }], [`Seviye ${rk + 1}`, 1484, 331, { s: 25, w: 800, c: '#ffd43b' }]]);
+    fit(document.getElementById('sname'));
+    E('div', [838, 302, 1006, 336], { background: r.active ? 'linear-gradient(#3ccf4e,#1e9e2e)' : '#5b6b9a' }, 'badge').textContent = r.active ? '✓ Aktif Öğrenci' : 'Henüz oynamadı';
+    // özet
+    const doneG = games.filter((g) => r.saves[g.id]?.snap?.done).length;
+    const lvP = r.totalLv ? r.lvDone / r.totalLv : 0;
+    L([[`${doneG} / ${games.length}`, 430, 433, { s: 32, w: 800, ...DK }], [`${r.lvDone} / ${r.totalLv}`, 770, 433, { s: 32, w: 800, ...DK }], [`(${pct(lvP)})`, 905, 463, { s: 18, w: 700, ...DK }],
+      [String(r.stars), 1135, 440, { s: 38, w: 800, ...DK }], ['Oyun Katılımı', 1447, 400, { s: 21, w: 700, ...DK }], [pct(r.join), 1457, 438, { s: 38, w: 800, ...DK }]]);
+    E('div', [425, 456, 605, 472], {}, 'bar').innerHTML = `<i style="width:${Math.round((games.length ? doneG / games.length : 0) * 100)}%"></i>`;
+    E('div', [768, 456, 895, 472], {}, 'bar').innerHTML = `<i style="width:${Math.round(lvP * 100)}%"></i>`;
+    // başarı
+    const ok = r.att.filter((a) => a.ok).length, sv = r.att.length ? ok / r.att.length : 0;
+    L([['Öğrenme Başarısı', 315, 517, { s: 25, w: 800 }]]);
+    E('div', [305, 560, 455, 710]).innerHTML = ring(sv);
+    L([[r.att.length ? pct(sv) : '—', 380, 628, { s: 40, w: 900, a: 'c', ...DK }], ['Başarı', 380, 662, { s: 20, a: 'c', w: 700, ...DK }]]);
+    games.slice(0, 5).forEach((g, i) => {
+      const a = r.att.filter((x) => x.oc.some((o) => g.outcomes.includes(o))), v = a.length ? a.filter((x) => x.ok).length / a.length : 0, y = 575 + i * 32;
+      L([[g.name, 478, y, { s: 18, max: 150, ...DK }], [a.length ? pct(v) : '—', 765, y, { s: 18, a: 'r', w: 800, ...DK }]]);
+      E('div', [632, y - 7, 718, y + 7], {}, 'bar').innerHTML = `<i class="${barCls(v)}" style="width:${Math.round(v * 100)}%"></i>`;
+    });
+    // oyun ilerlemesi
+    games.slice(0, 3).forEach((g, i) => {
+      const p = progressOf(g.id, r.saves[g.id]?.snap), y = 575 + i * 50, lv = GAME_LEVELS[g.id] || 0;
+      L([[g.name, 818, y, { s: 20, w: 800, ...DK, max: 230 }], [pct(p), 1178, y, { s: 20, a: 'r', w: 800, ...DK }], [`${Math.round(p * lv)} / ${lv} seviye`, 1178, y + 24, { s: 14, a: 'r', ...DK }]]);
+      E('div', [815, y + 15, 1085, y + 31], {}, 'bar').innerHTML = `<i style="width:${Math.round(p * 100)}%"></i>`;
+    });
+    // son oyun etkinlikleri
+    const recent = Object.entries(r.saves).sort((a, b) => b[1].at - a[1].at).slice(0, 3);
+    if (!recent.length) L([['Henüz oyun etkinliği yok', 1435, 630, { s: 19, a: 'c', w: 700, ...DK }]]);
+    recent.forEach(([id, s], i) => {
+      const g = games.find((x) => x.id === id), y = 568 + i * 55, p = progressOf(id, s.snap);
+      const when = new Date(s.at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      L([['🎮', 1262, y + 10, { s: 30, a: 'c' }], [g?.name || id, 1305, y, { s: 20, w: 800, ...DK, max: 200 }], [g?.subjectName || '', 1305, y + 22, { s: 16, ...DK }],
+        [s.snap?.done ? '✅ Tamamlandı' : `Devam ediyor ${pct(p)}`, 1645, y, { s: 16, a: 'r', w: 800, c: s.snap?.done ? '#1f9a2c' : '#1f5fd0' }], [when, 1645, y + 22, { s: 15, a: 'r', ...DK }]]);
+    });
+    // kazanımlar
+    const all = new Set(games.flatMap((g) => g.outcomes)), got = new Set(r.att.filter((a) => a.ok && !a.help && a.novel).flatMap((a) => a.oc).filter((o) => all.has(o)));
+    const wk = r.att.filter((a) => a.t >= Date.now() - 7 * 864e5).length;
+    L([['🎯', 295, 810, { s: 22, a: 'c' }], ['Kazanılan Kazanım', 328, 810, { s: 19, ...DK }], [`${got.size} / ${all.size}`, 655, 810, { s: 19, a: 'r', w: 800, ...DK }],
+      ['⭐', 295, 851, { s: 22, a: 'c' }], ['Doğru Oranı', 328, 851, { s: 19, ...DK }], [r.att.length ? pct(sv) : '—', 655, 851, { s: 19, a: 'r', w: 800, ...DK }],
+      ['📅', 295, 892, { s: 22, a: 'c' }], ['Bu Hafta Çözülen Adım', 328, 892, { s: 19, ...DK }], [String(wk), 655, 892, { s: 19, a: 'r', w: 800, ...DK }]]);
+    E('div', [470, 844, 600, 858], {}, 'bar').innerHTML = `<i class="${barCls(sv)}" style="width:${Math.round(sv * 100)}%"></i>`;
+    // rozetler (rekabetsiz, yalnız kendi ilerlemesi)
+    const B = [['🎮', 'İlk Oyun', r.active], ['🏁', 'İlk Seviye', r.lvDone >= 1], ['🧠', 'Dikkatli', careful >= 5], ['🏆', 'Oyun Bitirici', doneG >= 1], ['⭐', 'Yıldız', r.stars >= 60]];
+    B.forEach(([ic, nm, on], i) => {
+      const x = 738 + i * 86;
+      L([[ic, x, 832, { s: 46, a: 'c', cls: on ? '' : 'off' }], [nm, x, 884, { s: 15, a: 'c', w: 700, ...DK }]]);
+    });
+    layer.querySelectorAll('.off').forEach((e) => { e.style.filter = 'grayscale(1)'; e.style.opacity = '.35'; });
+    // notlar ve öneriler
+    const tips = [...notesOf(r.id).map((n) => `📝 ${n}`)];
+    if (!r.active) tips.push('Henüz oynamadı; ilk oturumu birlikte başlatın.');
+    if (r.success != null && r.att.length >= 10 && r.success < 0.6) tips.push('Başarı %60 altında; yöntem adımlarını birlikte tekrar edin.');
+    if (careful >= 5) tips.push('İpucusuz doğru çözümleri artıyor; daha zor seviyeye geçebilir.');
+    if (!tips.length) tips.push('Düzenli ilerliyor.');
+    tips.slice(0, 3).forEach((t, i) => L([['✅', 1183, 797 + i * 28, { s: 17, a: 'c' }], [t, 1206, 797 + i * 28, { s: 17, ...DK, max: 440 }]]));
+  }
+  draw();
+</script>
+</body>
+</html>

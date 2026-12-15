@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Öğretmen Genel Bakış</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin öğretmen "Genel Bakış" görseli (1670×941) birebir sahne. Örnek öğretmen adı, İngilizce'ye özel örnek içerik,
+     örnek öğrenci tablosu ve sayılar strip.py ile silindi; burada bu cihazdaki gerçek sınıf verisi çizilir. */
+  .row p { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; white-space: nowrap; }
+  .gcard { border-radius: 1.1cqw; overflow: hidden; box-shadow: 0 .2cqw .5cqw #0a14462e; cursor: pointer; border: 0; padding: 0; text-align: left; font-family: inherit; }
+  .gcard:focus-visible { outline: 4px solid #ffd43b; }
+</style>
+</head>
+<body style="--img:url(ogretmen-genel.webp);--ar:1670/941">
+<main class="stage" id="stage" aria-label="ERA Academy öğretmen paneli — Genel Bakış">
+  <h1 class="sr">Öğretmen Genel Bakış</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountTeacher, loadClass, loadGames } from './ogretmen.js';
+  import { labels, el, barCls, ring } from './ekran.js';
+  import { toaster } from './ogrenci-veri.js';
+  const W = 1670, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  await mountTeacher(st, { W, H, nav: [['genel', 168], ['sinifim', 238], ['gelisim', 307], ['etkinlik', 374], ['rapor', 447], ['gorev', 517], ['rozet', 586], ['ayar', 654]],
+    bell: [1280, 8, 1350, 78], mail: [1364, 8, 1432, 78], cls: [1450, 12, 1660, 72] }, say);
+  const games = await loadGames();
+  const rows = await loadClass(games);
+  const n = rows.length, act = rows.filter((r) => r.active).length;
+  const att = rows.flatMap((r) => r.att);
+  const succ = att.length ? att.filter((a) => a.ok).length / att.length : 0;
+  const sum = (k) => rows.reduce((a, r) => a + r[k], 0);
+
+  // Başlıklar ve özet sayılar
+  labels(st, W, H, [
+    ['Oyun Tabanlı Öğrenme', 428, 182, { s: 26, w: 600 }],
+    [`${n} Öğrenci`, 388, 291, { s: 32, w: 800, ...DK }],
+    ['Bu Hafta Oynanan', 665, 249, { s: 19, ...DK }], ['Oyun', 665, 270, { s: 19, ...DK }],
+    [String(sum('week')), 665, 298, { s: 32, w: 800, ...DK }],
+    [`${sum('lvDone')} / ${sum('totalLv')}`, 938, 291, { s: 32, w: 800, ...DK }],
+    [sum('stars').toLocaleString('tr-TR'), 1215, 291, { s: 32, w: 800, ...DK }],
+    [n ? pct(act / n) : '%0', 1495, 291, { s: 32, w: 800, ...DK }],
+    ['Sınıf Başarısı (6-C)', 315, 352, { s: 25, w: 800 }], ['Sınıf İlerleme Trendi', 892, 352, { s: 25, w: 800 }],
+    ['Bu Hafta Etkinlikler', 1316, 352, { s: 25, w: 800 }], ['Başarı', 568, 633, { s: 16, a: 'c', ...DK }],
+    ['Öne Çıkan Oyunlar', 1148, 589, { s: 25, w: 800 }],
+  ]);
+
+  // Sınıf başarısı: halka + ders/oyun satırları (oyunun kazanımlarına düşen denemeler)
+  el(st, W, H, 'div', [310, 385, 460, 535]).innerHTML = ring(succ);
+  labels(st, W, H, [[att.length ? pct(succ) : '—', 385, 450, { s: 44, w: 900, a: 'c', ...DK }], ['Sınıf', 385, 486, { s: 18, a: 'c', ...DK }], ['Başarısı', 385, 506, { s: 18, a: 'c', ...DK }]]);
+  games.slice(0, 5).forEach((g, i) => {
+    const a = att.filter((x) => x.oc.some((o) => g.outcomes.includes(o)));
+    const v = a.length ? a.filter((x) => x.ok).length / a.length : 0, y = 400 + i * 33;
+    labels(st, W, H, [[g.name, 495, y, { s: 18, max: 130, ...DK }], [a.length ? pct(v) : '—', 790, y, { s: 18, a: 'r', w: 800, ...DK }]]);
+    el(st, W, H, 'div', [632, y - 7, 742, y + 7], {}, 'bar').innerHTML = `<i class="${barCls(v)}" style="width:${Math.round(v * 100)}%"></i>`;
+  });
+  if (!games.length) labels(st, W, H, [['Henüz oyun yok', 640, 465, { s: 18, a: 'c', ...DK }]]);
+
+  // Trend: son 4 haftanın doğru oranı
+  const now = Date.now(), wk = 7 * 864e5;
+  const pts = [3, 2, 1, 0].map((k) => { const a = att.filter((x) => x.t >= now - (k + 1) * wk && x.t < now - k * wk); return a.length ? a.filter((x) => x.ok).length / a.length : null; });
+  const names = ['3 hafta önce', '2 hafta önce', 'Geçen hafta', 'Bu hafta'];
+  const box = el(st, W, H, 'div', [830, 380, 1215, 548]);
+  const P = pts.map((v, i) => (v == null ? null : [40 + i * 105, 130 - v * 110]));
+  const line = P.filter(Boolean).map((p) => p.join(',')).join(' ');
+  box.innerHTML = `<svg viewBox="0 0 385 168" width="100%" height="100%" font-family="system-ui,sans-serif">
+    ${[0, 0.5, 1].map((v) => `<line x1="30" x2="370" y1="${130 - v * 110}" y2="${130 - v * 110}" stroke="#e1e6f3"/><text x="2" y="${134 - v * 110}" font-size="11" fill="#13235f">%${v * 100}</text>`).join('')}
+    ${P.filter(Boolean).length > 1 ? `<polyline points="${line}" fill="none" stroke="#7c4dff" stroke-width="3"/>` : ''}
+    ${P.map((p, i) => (p ? `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" stroke="#7c4dff" stroke-width="3"/><text x="${p[0]}" y="${p[1] - 11}" font-size="15" font-weight="800" fill="#6a3df0" text-anchor="middle">%${Math.round(pts[i] * 100)}</text>` : '')).join('')}
+    ${names.map((t, i) => `<text x="${40 + i * 105}" y="158" font-size="12" font-weight="700" fill="#13235f" text-anchor="middle">${t}</text>`).join('')}
+    ${att.length ? '' : '<text x="200" y="80" font-size="15" font-weight="700" fill="#3a4b8c" text-anchor="middle">Henüz deneme verisi yok</text>'}</svg>`;
+
+  // Bu hafta: oyun başına bu hafta oynayan öğrenci
+  const wc = games.map((g) => [g, rows.filter((r) => r.weekGames.includes(g.id)).length]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  wc.forEach(([g, k], i) => labels(st, W, H, [['🎮', 1282, 398 + i * 55, { s: 26, a: 'c' }], [g.name, 1322, 390 + i * 55, { s: 20, w: 800, max: 200, ...DK }],
+    [g.subjectName, 1322, 412 + i * 55, { s: 15, ...DK }], [k ? `${k} öğrenci` : 'Henüz yok', 1640, 398 + i * 55, { s: 18, a: 'r', w: 800, c: k ? '#1f9a2c' : '#6b77a8' }]]));
+
+  // Sınıf genel durum tablosu (ilk 6)
+  rows.slice(0, 6).forEach((r, i) => {
+    const y = 668 + i * 34;
+    labels(st, W, H, [[String(r.no), 313, y, { s: 18, a: 'c', ...DK }], [r.name, 343, y, { s: 18, max: 165, ...DK }],
+      [r.success == null ? '—' : pct(r.success), 636, y, { s: 18, a: 'r', w: 800, ...DK }], [pct(r.join), 703, y, { s: 18, a: 'c', w: 800, ...DK }],
+      [r.lvDone ? '✅' : '⚪', 789, y, { s: 17, a: 'c' }], [`${r.lvDone} / ${r.totalLv}`, 808, y, { s: 18, w: 800, ...DK }],
+      ['⭐', 931, y, { s: 18, a: 'c' }], [String(r.stars), 950, y, { s: 18, w: 800, ...DK }], ['›', 1027, y, { s: 28, a: 'c', ...DK }]]);
+    el(st, W, H, 'div', [517, y - 7, 590, y + 7], {}, 'bar').innerHTML = `<i class="${barCls(r.success ?? 0)}" style="width:${Math.round((r.success ?? 0) * 100)}%"></i>`;
+  });
+  if (!n) labels(st, W, H, [['Sınıf listesi boş. Sınıfım ekranından öğrenci ekle.', 670, 740, { s: 20, a: 'c', w: 700, ...DK }]]);
+  const go = (x0, y0, x1, y1, label, href) => { const b = el(st, W, H, 'button', [x0, y0, x1, y1], {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = () => (location.href = href); };
+  go(293, 652, 1049, 866, 'Öğrenci listesi', 'ogretmen-sinifim.html'); go(845, 575, 1040, 607, 'Tüm Öğrencileri Gör', 'ogretmen-sinifim.html');
+
+  // Öne çıkan oyunlar: katalogdaki açık oyunlar (öğretmen deneyebilir)
+  const COL = { MAT: ['#3b82f6', '#1e40af'], FEN: ['#a855f7', '#6b21a8'] };
+  games.slice(0, 3).forEach((g, i) => {
+    const [a, b] = COL[g.subject] || ['#22c55e', '#166534'];
+    const c = el(st, W, H, 'button', [1082 + i * 196, 618, 1266 + i * 196, 742], { background: `linear-gradient(160deg, ${a}, ${b})` }, 'gcard');
+    c.type = 'button'; c.setAttribute('aria-label', `${g.name} oyununu aç`); c.onclick = () => (location.href = `../?oyun=${g.id}`);
+    c.innerHTML = `<span style="position:absolute;left:8%;top:14%;font:900 1.25cqw/1.1 system-ui,sans-serif;color:#fff">${g.name}</span>
+      <span style="position:absolute;left:8%;top:52%;font:700 .95cqw system-ui,sans-serif;color:#e8eeff">${g.subjectName}</span>
+      <span style="position:absolute;right:7%;bottom:10%;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center;font-size:1.1cqw;box-shadow:0 0 0 .2cqw #fff">▶</span>`;
+  });
+
+  // Öneriler (veriden)
+  const tips = [];
+  const idle = rows.filter((r) => !r.active).length;
+  const low = rows.filter((r) => r.success != null && r.att.length >= 10 && r.success < 0.6).length;
+  if (!n) tips.push('Önce Sınıfım ekranından öğrencilerini ekle.');
+  if (idle) tips.push(`${idle} öğrenci henüz hiç oynamadı; ilk oturumu birlikte başlatın.`);
+  if (low) tips.push(`${low} öğrencinin başarısı %60 altında; yöntem adımlarını birlikte tekrar edin.`);
+  const open = games.map((g) => [g, rows.filter((r) => r.unfinished.includes(g.id)).length]).sort((a, b) => b[1] - a[1])[0];
+  if (open && open[1]) tips.push(`${open[0].name} oyununda ${open[1]} öğrenci devam ediyor.`);
+  if (!tips.length) tips.push('Sınıf düzenli ilerliyor; yeni oyunlar açıldıkça burada önerilir.');
+  tips.slice(0, 3).forEach((t, i) => labels(st, W, H, [['✅', 1110, 808 + i * 29, { s: 18, a: 'c' }], [t, 1138, 808 + i * 29, { s: 18, max: 505, ...DK }]]));
+</script>
+</body>
+</html>

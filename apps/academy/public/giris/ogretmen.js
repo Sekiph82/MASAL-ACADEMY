@@ -116,10 +116,50 @@ export async function loadClass(games) {
       active: d.saves.length > 0,
       week: d.saves.filter((r) => Date.parse(r.savedAt) >= weekAgo).length,
       games: played.map((g) => g.id), unfinished: played.filter((g) => !saves[g.id].snapshot?.done).map((g) => g.id),
+      att: d.attempts.map((x) => ({ t: Date.parse(x.at), ok: !!x.correct, oc: x.outcomeIds || [], help: x.helpLevel || 0, novel: !!x.novel })),
+      saves: Object.fromEntries(d.saves.map((r) => [r.gameId, { snap: r.snapshot, at: Date.parse(r.savedAt) }])),
+      weekGames: games.filter((g) => saves[g.id] && Date.parse(saves[g.id].savedAt) >= weekAgo).map((g) => g.id),
     };
   }));
   return rows;
 }
 
 /** Kenar menü: sayfası hazır olanlar açılır. */
-export const NAV = { genel: null, sinifim: 'ogretmen-sinifim.html', gelisim: null, etkinlik: null, rapor: null, gorev: null, rozet: null, ayar: null };
+export const NAV = { genel: 'ogretmen-genel.html', sinifim: 'ogretmen-sinifim.html', gelisim: 'ogretmen-gelisim.html', etkinlik: null, rapor: null, gorev: null, rozet: null, ayar: null };
+
+/** Katalogdaki açık oyunlar: [{ id, name, subject, subjectName, outcomes }] */
+export async function loadGames() {
+  try {
+    const c = await (await fetch('../catalog.json')).json();
+    return c.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
+  } catch { return []; }
+}
+
+/**
+ * Öğretmen sayfası iskeleti: kapı, üst bilgi (ad + "Sınıf Öğretmeni"), kenar menü ve üst düğmeler.
+ * o = { W, H, nav: [[anahtar, y], ...] (menü satır merkezleri), menuX: [x0, x1], bell, mail, cls: [x0,y0,x1,y1], name: [x, y] }
+ */
+export async function mountTeacher(stage, o, say) {
+  const pct = (v, n) => `${(v / n) * 100}%`;
+  const hit = (x0, y0, x1, y1, label, fn, round = '1.4cqw') => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hit'; b.textContent = label;
+    Object.assign(b.style, { left: pct(x0, o.W), top: pct(y0, o.H), width: pct(x1 - x0, o.W), height: pct(y1 - y0, o.H), borderRadius: round });
+    b.onclick = fn; stage.append(b); return b;
+  };
+  const [mx0, mx1] = o.menuX || [15, 262];
+  const NAMES = { genel: 'Genel Bakış', sinifim: 'Sınıfım', gelisim: 'Öğrenci Gelişimi', etkinlik: 'Oyun Etkinlikleri', rapor: 'Kazanımlar ve Raporlar', gorev: 'Oyun Görevleri', rozet: 'Rozet ve Ödüller', ayar: 'Ayarlar' };
+  for (const [k, y] of o.nav) hit(mx0, y - 31, mx1, y + 31, NAMES[k], () => { const to = NAV[k]; if (to) { if (!location.pathname.endsWith(to)) location.href = to; } else say(`${NAMES[k]} ekranı hazırlanıyor.`); });
+  if (o.bell) hit(...o.bell, 'Bildirimler', () => say('Yeni bildirim yok.'), '50%');
+  if (o.mail) hit(...o.mail, 'Mesajlar', () => say('Çocuk güvenliği nedeniyle uygulamada mesajlaşma yok.'), '50%');
+  if (o.cls) hit(...o.cls, 'Sınıf seç', () => say('Bu cihazda tek sınıf var.'), '3cqw');
+  const t = await gate();
+  const [nx, ny] = o.name || [387, 24];
+  const mk = (txt, x, y, size, weight) => {
+    const p = document.createElement('p'); p.textContent = txt;
+    Object.assign(p.style, { position: 'absolute', margin: 0, left: pct(x, o.W), top: pct(y, o.H), transform: 'translateY(-50%)', whiteSpace: 'nowrap', lineHeight: 1,
+      color: '#fff', fontWeight: weight, fontSize: `${(size / o.W) * 100}cqw`, textShadow: '0 .12cqw .25cqw #0a1446cc', maxWidth: '22%', overflow: 'hidden', textOverflow: 'ellipsis' });
+    stage.append(p);
+  };
+  mk(t.name, nx, ny, 34, 800); mk('Sınıf Öğretmeni', nx, ny + 38, 24, 600);
+  return t;
+}

@@ -28,3 +28,18 @@ export function boxes(stage, W, H, list) {
     stage.prepend(d);
   }
 }
+
+/** Görsel pikseliyle mutlak konumlu öğe: el(stage, W, H, 'div', [x0, y0, x1, y1], {stil}) */
+export function el(stage, W, H, tag, [x0, y0, x1, y1], style = {}, cls = '') {
+  const e = document.createElement(tag); if (cls) e.className = cls;
+  Object.assign(e.style, { position: 'absolute', left: `${(x0 / W) * 100}%`, top: `${(y0 / H) * 100}%`, width: `${((x1 - x0) / W) * 100}%`, height: `${((y1 - y0) / H) * 100}%` }, style);
+  stage.append(e); return e;
+}
+/** Yüzdeye göre çubuk rengi sınıfı */
+export const barCls = (v) => (v >= 0.8 ? '' : v >= 0.6 ? 'mid' : 'low');
+/** Halka grafik (SVG): oran 0..1 */
+export function ring(v, color = '#22b14c') {
+  const r = 42, c = 2 * Math.PI * r, d = Math.max(0, Math.min(1, v)) * c;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#e3e8f5" stroke-width="11"/>` +
+    `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 50 50)"/></svg>`;
+}

@@ -1,0 +1,19 @@
+/* ERA Academy — görsel sahneli ekranların ortak stili. Sayfa: <body style="--img:url(x.webp);--ar:1670/942"><main class="stage"> */
+html, body { margin: 0; height: 100%; background: #0f2a8a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+body::before { content: ""; position: fixed; inset: -40px; background: var(--img) center bottom / cover no-repeat; filter: blur(28px) brightness(.85); }
+.stage { position: absolute; left: 50%; top: 0; transform: translateX(-50%); aspect-ratio: var(--ar); container-type: inline-size;
+  width: min(100vw, calc(100dvh * (var(--ar)))); background: var(--img) center / 100% 100% no-repeat;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #13235f; }
+.hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; transition: transform .12s; }
+.hit:active { transform: scale(.97); background: #ffffff22; }
+.hit:focus-visible { outline: 4px solid #ffd43b; outline-offset: 3px; }
+.layer { position: absolute; }
+.toast { position: fixed; left: 50%; bottom: 5dvh; transform: translateX(-50%); max-width: min(90vw, 620px); margin: 0;
+  padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
+  font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 30; }
+.toast[hidden] { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bar { position: absolute; border-radius: 2cqw; background: #d5dcef; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(#5fe04a, #24a316); }
+.bar i.mid { background: linear-gradient(#ffd24a, #f0a400); } .bar i.low { background: linear-gradient(#ff8a7a, #e0423a); }
+@media (prefers-reduced-motion: reduce) { .hit { transition: none; } }

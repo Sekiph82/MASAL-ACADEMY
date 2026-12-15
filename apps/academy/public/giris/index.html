@@ -39,7 +39,7 @@
   const say = (t) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), 3200); };
   document.querySelectorAll('.role').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.role === 'ogrenci') location.href = 'ogrenci.html';
-    else if (b.dataset.role === 'ogretmen') location.href = 'ogretmen-sinifim.html';
+    else if (b.dataset.role === 'ogretmen') location.href = 'ogretmen-genel.html';
     else say('Veli paneli hazırlanıyor. Şimdilik öğrenci girişini kullanabilirsin.');
   }));
 </script>
