@@ -407,7 +407,16 @@
       "solution": "1/2",
       "skill": "Eşit parçalar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "002",
@@ -416,7 +425,16 @@
       "solution": "1/4",
       "skill": "Eşit parçalar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "003",
@@ -425,7 +443,16 @@
       "solution": "1/6",
       "skill": "Eşit parçalar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "004",
@@ -434,7 +461,16 @@
       "solution": "Dört eşit dilim",
       "skill": "Eşit parçalar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "005",
@@ -443,7 +479,15 @@
       "solution": "8/8=1",
       "skill": "Eşit parçalar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "006",
@@ -452,7 +496,16 @@
       "solution": "1/4>1/8",
       "skill": "Eşit parçalar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "007",
@@ -461,7 +514,14 @@
       "solution": "3/4; pay 3, payda 4",
       "skill": "Pay ve payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "008",
@@ -470,7 +530,14 @@
       "solution": "5/8",
       "skill": "Pay ve payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "009",
@@ -479,7 +546,14 @@
       "solution": "2/6 ve 4/6",
       "skill": "Pay ve payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "010",
@@ -488,7 +562,15 @@
       "solution": "8 eşit dilimden 5'i",
       "skill": "Pay ve payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "011",
@@ -497,7 +579,14 @@
       "solution": "7/12; 5/12",
       "skill": "Pay ve payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "012",
@@ -506,7 +595,12 @@
       "solution": "0",
       "skill": "Pay ve payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "013",
@@ -515,7 +609,15 @@
       "solution": "3<5",
       "skill": "Kesir türleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "014",
@@ -524,7 +626,15 @@
       "solution": "1",
       "skill": "Kesir türleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "015",
@@ -533,7 +643,15 @@
       "solution": "1 tam 3/4",
       "skill": "Kesir türleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "016",
@@ -542,7 +660,15 @@
       "solution": "5/2",
       "skill": "Kesir türleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "017",
@@ -551,7 +677,12 @@
       "solution": "küçük, eşit, büyük",
       "skill": "Kesir türleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "018",
@@ -560,7 +691,15 @@
       "solution": "2 tam 5/6",
       "skill": "Kesir türleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "019",
@@ -569,7 +708,16 @@
       "solution": "2/4",
       "skill": "Denk kesirler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "020",
@@ -578,7 +726,16 @@
       "solution": "4/8",
       "skill": "Denk kesirler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "021",
@@ -587,7 +744,16 @@
       "solution": "4/6",
       "skill": "Denk kesirler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "022",
@@ -596,7 +762,16 @@
       "solution": "eşit",
       "skill": "Denk kesirler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "023",
@@ -605,7 +780,16 @@
       "solution": "eşit",
       "skill": "Denk kesirler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "024",
@@ -614,7 +798,16 @@
       "solution": "4/10",
       "skill": "Denk kesirler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "025",
@@ -623,7 +816,16 @@
       "solution": "6/9",
       "skill": "Genişletme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "026",
@@ -632,7 +834,16 @@
       "solution": "12/20",
       "skill": "Genişletme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "027",
@@ -641,7 +852,16 @@
       "solution": "15/18",
       "skill": "Genişletme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "028",
@@ -650,7 +870,15 @@
       "solution": "16/28",
       "skill": "Genişletme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "029",
@@ -659,7 +887,16 @@
       "solution": "8/12; pay ve payda 4 ile çarpılır",
       "skill": "Genişletme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "030",
@@ -668,7 +905,15 @@
       "solution": "15",
       "skill": "Genişletme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "031",
@@ -677,7 +922,15 @@
       "solution": "6/8=3/4",
       "skill": "Sadeleştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "032",
@@ -686,7 +939,15 @@
       "solution": "8/12=2/3",
       "skill": "Sadeleştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "033",
@@ -695,7 +956,15 @@
       "solution": "6/18=1/3",
       "skill": "Sadeleştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "034",
@@ -704,7 +973,15 @@
       "solution": "3/5",
       "skill": "Sadeleştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "035",
@@ -713,7 +990,16 @@
       "solution": "2/3; ikisi de 6'ya bölünür",
       "skill": "Sadeleştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "036",
@@ -722,7 +1008,15 @@
       "solution": "12/18=2/3; doğrudan 12'ye böl",
       "skill": "Sadeleştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "037",
@@ -731,7 +1025,12 @@
       "solution": "5/8>3/8",
       "skill": "Eşit pay/payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "038",
@@ -740,7 +1039,12 @@
       "solution": "2/7<4/7<6/7",
       "skill": "Eşit pay/payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "039",
@@ -749,7 +1053,14 @@
       "solution": "1/3>1/6",
       "skill": "Eşit pay/payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "040",
@@ -758,7 +1069,14 @@
       "solution": "3/4",
       "skill": "Eşit pay/payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "041",
@@ -767,7 +1085,14 @@
       "solution": "2/3>2/5>2/9",
       "skill": "Eşit pay/payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "042",
@@ -776,7 +1101,16 @@
       "solution": "1/10<1/4",
       "skill": "Eşit pay/payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "043",
@@ -785,7 +1119,15 @@
       "solution": "9/12>8/12",
       "skill": "Farklı payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "044",
@@ -794,7 +1136,15 @@
       "solution": "15/18>14/18",
       "skill": "Farklı payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "045",
@@ -803,7 +1153,15 @@
       "solution": "6/10<7/10",
       "skill": "Farklı payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "046",
@@ -812,7 +1170,15 @@
       "solution": "12/21<14/21",
       "skill": "Farklı payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "047",
@@ -821,7 +1187,15 @@
       "solution": "1/2<2/3<3/4",
       "skill": "Farklı payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "048",
@@ -830,7 +1204,15 @@
       "solution": "5/8>4/8",
       "skill": "Farklı payda karşılaştırma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "049",
@@ -839,7 +1221,14 @@
       "solution": "ilk çeyrek",
       "skill": "Sayı doğrusu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "number_line"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "050",
@@ -848,7 +1237,14 @@
       "solution": "üçüncü aralığın sonu",
       "skill": "Sayı doğrusu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "number_line"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "051",
@@ -857,7 +1253,14 @@
       "solution": "aynı nokta",
       "skill": "Sayı doğrusu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "number_line"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "052",
@@ -866,7 +1269,14 @@
       "solution": "1 tam 3/4",
       "skill": "Sayı doğrusu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "number_line"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "053",
@@ -875,7 +1285,14 @@
       "solution": "1/3<1/2<5/6",
       "skill": "Sayı doğrusu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "number_line"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "054",
@@ -884,7 +1301,14 @@
       "solution": "örnek 5/8",
       "skill": "Sayı doğrusu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "number_line"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "055",
@@ -893,7 +1317,14 @@
       "solution": "3/5",
       "skill": "Eşit paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "056",
@@ -902,7 +1333,14 @@
       "solution": "5/8",
       "skill": "Eşit paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "057",
@@ -911,7 +1349,14 @@
       "solution": "6/6=1",
       "skill": "Eşit paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "058",
@@ -920,7 +1365,15 @@
       "solution": "5/7",
       "skill": "Eşit paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "059",
@@ -929,7 +1382,17 @@
       "solution": "3/5; payda sabit",
       "skill": "Eşit paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "060",
@@ -938,7 +1401,14 @@
       "solution": "3/9=1/3",
       "skill": "Eşit paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "061",
@@ -947,7 +1417,14 @@
       "solution": "3/8",
       "skill": "Eşit paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "062",
@@ -956,7 +1433,14 @@
       "solution": "4/10=2/5",
       "skill": "Eşit paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "063",
@@ -965,7 +1449,14 @@
       "solution": "2/6=1/3",
       "skill": "Eşit paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "064",
@@ -974,7 +1465,14 @@
       "solution": "3/12=1/4",
       "skill": "Eşit paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "065",
@@ -983,7 +1481,16 @@
       "solution": "5/9",
       "skill": "Eşit paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "066",
@@ -992,7 +1499,12 @@
       "solution": "5/7",
       "skill": "Eşit paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "067",
@@ -1001,7 +1513,15 @@
       "solution": "2/4,1/4",
       "skill": "Ortak payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "068",
@@ -1010,7 +1530,15 @@
       "solution": "6; 4/6,1/6",
       "skill": "Ortak payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "069",
@@ -1019,7 +1547,15 @@
       "solution": "12",
       "skill": "Ortak payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "070",
@@ -1028,7 +1564,15 @@
       "solution": "14/35,15/35",
       "skill": "Ortak payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "071",
@@ -1037,7 +1581,15 @@
       "solution": "4/12,3/12,2/12",
       "skill": "Ortak payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "072",
@@ -1046,7 +1598,16 @@
       "solution": "12; her iki paydaya bölünür",
       "skill": "Ortak payda",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "073",
@@ -1055,7 +1616,16 @@
       "solution": "2/4+1/4=3/4",
       "skill": "Farklı paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "074",
@@ -1064,7 +1634,16 @@
       "solution": "4/6+1/6=5/6",
       "skill": "Farklı paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "075",
@@ -1073,7 +1652,16 @@
       "solution": "9/12+2/12=11/12",
       "skill": "Farklı paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "076",
@@ -1082,7 +1670,16 @@
       "solution": "6/15+5/15=11/15",
       "skill": "Farklı paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "077",
@@ -1091,7 +1688,16 @@
       "solution": "3/6+2/6+1/6=1",
       "skill": "Farklı paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "078",
@@ -1100,7 +1706,17 @@
       "solution": "8/12+3/12=11/12",
       "skill": "Farklı paydalı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "079",
@@ -1109,7 +1725,16 @@
       "solution": "3/4−2/4=1/4",
       "skill": "Farklı paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "080",
@@ -1118,7 +1743,16 @@
       "solution": "10/12−3/12=7/12",
       "skill": "Farklı paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "081",
@@ -1127,7 +1761,16 @@
       "solution": "21/24−8/24=13/24",
       "skill": "Farklı paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "082",
@@ -1136,7 +1779,16 @@
       "solution": "7/12",
       "skill": "Farklı paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "083",
@@ -1145,7 +1797,16 @@
       "solution": "8/10−5/10=3/10",
       "skill": "Farklı paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "084",
@@ -1154,7 +1815,15 @@
       "solution": "10/12−9/12=1/12",
       "skill": "Farklı paydalı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "085",
@@ -1163,7 +1832,16 @@
       "solution": "17/12=1 tam 5/12; 2 bütün",
       "skill": "Bir bütünü aşan toplam",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "086",
@@ -1172,7 +1850,16 @@
       "solution": "19/12=1 tam 7/12",
       "skill": "Bir bütünü aşan toplam",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "087",
@@ -1181,7 +1868,16 @@
       "solution": "23/12=1 tam 11/12",
       "skill": "Bir bütünü aşan toplam",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "088",
@@ -1190,7 +1886,14 @@
       "solution": "12/8=3/2",
       "skill": "Bir bütünü aşan toplam",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "089",
@@ -1199,7 +1902,14 @@
       "solution": "1 tam 5/6",
       "skill": "Bir bütünü aşan toplam",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "090",
@@ -1208,7 +1918,16 @@
       "solution": "2−19/12=5/12",
       "skill": "Bir bütünü aşan toplam",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "091",
@@ -1217,7 +1936,14 @@
       "solution": "3 tam 3/4",
       "skill": "Tam sayılı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "092",
@@ -1226,7 +1952,16 @@
       "solution": "17/4=4 tam 1/4",
       "skill": "Tam sayılı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "093",
@@ -1235,7 +1970,16 @@
       "solution": "27/6=4 tam 1/2",
       "skill": "Tam sayılı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "094",
@@ -1244,7 +1988,16 @@
       "solution": "4",
       "skill": "Tam sayılı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "095",
@@ -1253,7 +2006,14 @@
       "solution": "4 tam 2/5",
       "skill": "Tam sayılı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "096",
@@ -1262,7 +2022,16 @@
       "solution": "4 tam 1/12",
       "skill": "Tam sayılı toplama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "097",
@@ -1271,7 +2040,14 @@
       "solution": "2 tam 1/2",
       "skill": "Tam sayılı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "098",
@@ -1280,7 +2056,16 @@
       "solution": "13/3−8/3=5/3",
       "skill": "Tam sayılı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "099",
@@ -1289,7 +2074,16 @@
       "solution": "40/8−19/8=21/8",
       "skill": "Tam sayılı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "100",
@@ -1298,7 +2092,16 @@
       "solution": "14/4−7/4=7/4",
       "skill": "Tam sayılı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "101",
@@ -1307,7 +2110,16 @@
       "solution": "50/12−18/12−9/12=23/12",
       "skill": "Tam sayılı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "102",
@@ -1316,7 +2128,16 @@
       "solution": "13/4−7/4=6/4=1 tam 1/2",
       "skill": "Tam sayılı çıkarma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "103",
@@ -1325,7 +2146,15 @@
       "solution": "3×1/4=3/4",
       "skill": "Doğal sayı ile çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "104",
@@ -1334,7 +2163,15 @@
       "solution": "8/3",
       "skill": "Doğal sayı ile çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "105",
@@ -1343,7 +2180,15 @@
       "solution": "18/8=2 tam 1/4",
       "skill": "Doğal sayı ile çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "106",
@@ -1352,7 +2197,15 @@
       "solution": "6",
       "skill": "Doğal sayı ile çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "107",
@@ -1361,7 +2214,15 @@
       "solution": "8",
       "skill": "Doğal sayı ile çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "108",
@@ -1370,7 +2231,14 @@
       "solution": "10/3",
       "skill": "Doğal sayı ile çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "109",
@@ -1379,7 +2247,17 @@
       "solution": "1/4",
       "skill": "Kesrin kesri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "110",
@@ -1388,7 +2266,17 @@
       "solution": "6/12=1/2",
       "skill": "Kesrin kesri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "111",
@@ -1397,7 +2285,17 @@
       "solution": "15/30=1/2",
       "skill": "Kesrin kesri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "112",
@@ -1406,7 +2304,17 @@
       "solution": "6/12=1/2",
       "skill": "Kesrin kesri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "113",
@@ -1415,7 +2323,17 @@
       "solution": "8/35",
       "skill": "Kesrin kesri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "ingredient_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "114",
@@ -1424,7 +2342,17 @@
       "solution": "6/12=1/2",
       "skill": "Kesrin kesri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "115",
@@ -1433,7 +2361,16 @@
       "solution": "1/2",
       "skill": "İleri çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "116",
@@ -1442,7 +2379,16 @@
       "solution": "45/60=3/4",
       "skill": "İleri çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "117",
@@ -1451,7 +2397,15 @@
       "solution": "5/2×3/5=3/2",
       "skill": "İleri çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "118",
@@ -1460,7 +2414,15 @@
       "solution": "15/4",
       "skill": "İleri çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "119",
@@ -1469,7 +2431,16 @@
       "solution": "3/4×2/3×1/2=1/4",
       "skill": "İleri çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "120",
@@ -1478,7 +2449,15 @@
       "solution": "5/9<5/6",
       "skill": "İleri çarpma",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "121",
@@ -1487,7 +2466,16 @@
       "solution": "1/4",
       "skill": "Kesri doğal sayıya bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "122",
@@ -1496,7 +2484,16 @@
       "solution": "1/4",
       "skill": "Kesri doğal sayıya bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "123",
@@ -1505,7 +2502,16 @@
       "solution": "5/12",
       "skill": "Kesri doğal sayıya bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "124",
@@ -1514,7 +2520,16 @@
       "solution": "1/6",
       "skill": "Kesri doğal sayıya bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "125",
@@ -1523,7 +2538,16 @@
       "solution": "1/4",
       "skill": "Kesri doğal sayıya bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "126",
@@ -1532,7 +2556,18 @@
       "solution": "3/8",
       "skill": "Kesri doğal sayıya bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "eraser",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "127",
@@ -1541,7 +2576,16 @@
       "solution": "2",
       "skill": "Doğal sayıyı kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "128",
@@ -1550,7 +2594,16 @@
       "solution": "8",
       "skill": "Doğal sayıyı kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "129",
@@ -1559,7 +2612,16 @@
       "solution": "4",
       "skill": "Doğal sayıyı kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "130",
@@ -1568,7 +2630,16 @@
       "solution": "8",
       "skill": "Doğal sayıyı kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "131",
@@ -1577,7 +2648,16 @@
       "solution": "6",
       "skill": "Doğal sayıyı kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "132",
@@ -1586,7 +2666,17 @@
       "solution": "8 çeyrek",
       "skill": "Doğal sayıyı kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "133",
@@ -1595,7 +2685,17 @@
       "solution": "6",
       "skill": "Kesri kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "134",
@@ -1604,7 +2704,17 @@
       "solution": "4",
       "skill": "Kesri kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "135",
@@ -1613,7 +2723,17 @@
       "solution": "5/2 porsiyon; 2 tam, artan 1/6 pizza",
       "skill": "Kesri kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "136",
@@ -1622,7 +2742,17 @@
       "solution": "7/2; 3 tam ve yarım porsiyon",
       "skill": "Kesri kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "137",
@@ -1631,7 +2761,17 @@
       "solution": "3/2",
       "skill": "Kesri kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "138",
@@ -1640,7 +2780,18 @@
       "solution": "3/4×8=6",
       "skill": "Kesri kesre bölme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "eraser",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "139",
@@ -1649,7 +2800,17 @@
       "solution": "8/12÷3/12=8/3",
       "skill": "Bölmenin anlamı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "140",
@@ -1658,7 +2819,16 @@
       "solution": "3/2; 3/2÷3/8=4",
       "skill": "Bölmenin anlamı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "141",
@@ -1667,7 +2837,16 @@
       "solution": "5/4 porsiyon",
       "skill": "Bölmenin anlamı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "142",
@@ -1676,7 +2855,16 @@
       "solution": "9/4÷3/8=6",
       "skill": "Bölmenin anlamı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "portion_trays"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "143",
@@ -1685,7 +2873,12 @@
       "solution": "3/4 ve 1",
       "skill": "Bölmenin anlamı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "144",
@@ -1694,7 +2887,12 @@
       "solution": "sıfıra bölme tanımsız",
       "skill": "Bölmenin anlamı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "145",
@@ -1703,7 +2901,17 @@
       "solution": "2/3+1/4−1/6=3/4",
       "skill": "Çok aşamalı işlem",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "146",
@@ -1712,7 +2920,17 @@
       "solution": "3×2/5+1/10=13/10",
       "skill": "Çok aşamalı işlem",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "147",
@@ -1721,7 +2939,17 @@
       "solution": "7/12",
       "skill": "Çok aşamalı işlem",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "148",
@@ -1730,7 +2958,18 @@
       "solution": "4×3/8×1/2=3/4",
       "skill": "Çok aşamalı işlem",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "ingredient_trays",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "149",
@@ -1739,7 +2978,18 @@
       "solution": "(3−2)÷4=1/4",
       "skill": "Çok aşamalı işlem",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "150",
@@ -1748,7 +2998,18 @@
       "solution": "5/4÷5=1/4",
       "skill": "Çok aşamalı işlem",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "151",
@@ -1757,7 +3018,12 @@
       "solution": "41/24; 1 ile 2 arasında",
       "skill": "Tahmin ve kontrol",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "152",
@@ -1766,7 +3032,12 @@
       "solution": "1/12<1/2",
       "skill": "Tahmin ve kontrol",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "153",
@@ -1775,7 +3046,12 @@
       "solution": "6/7",
       "skill": "Tahmin ve kontrol",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "154",
@@ -1784,7 +3060,12 @@
       "solution": "3/4÷1/8=6",
       "skill": "Tahmin ve kontrol",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "155",
@@ -1793,7 +3074,16 @@
       "solution": "17/12; toplam her terimden büyük",
       "skill": "Tahmin ve kontrol",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "fraction_grid",
+          "eraser"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "156",
@@ -1802,7 +3092,12 @@
       "solution": "5/8÷3/4=5/6",
       "skill": "Tahmin ve kontrol",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": true,
+        "interactionRequired": false
+      }
     },
     {
       "id": "157",
@@ -1811,7 +3106,16 @@
       "solution": "3 kg",
       "skill": "Kaynak yönetimi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays",
+          "scale",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "158",
@@ -1820,7 +3124,16 @@
       "solution": "2 tam 3/4 kg",
       "skill": "Kaynak yönetimi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays",
+          "scale",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "159",
@@ -1829,7 +3142,16 @@
       "solution": "4×(1−3/8−1/4)=3/2 kg",
       "skill": "Kaynak yönetimi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays",
+          "scale",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "160",
@@ -1838,7 +3160,16 @@
       "solution": "15",
       "skill": "Kaynak yönetimi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays",
+          "scale",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "161",
@@ -1847,7 +3178,16 @@
       "solution": "27/10 kg; yeterli, 3/10 kg kalır",
       "skill": "Kaynak yönetimi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "ingredient_trays",
+          "scale",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "162",
@@ -1856,7 +3196,17 @@
       "solution": "1/2",
       "skill": "Kaynak yönetimi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "fraction_grid",
+          "ingredient_trays",
+          "scale",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "163",
@@ -1865,7 +3215,16 @@
       "solution": "9/4; 3 bütün",
       "skill": "Sipariş optimizasyonu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "164",
@@ -1874,7 +3233,18 @@
       "solution": "4 çeyrek; 2 çeyrek+3 altıda bir",
       "skill": "Sipariş optimizasyonu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "165",
@@ -1883,7 +3253,18 @@
       "solution": "3/4×2/3=1/2",
       "skill": "Sipariş optimizasyonu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "pizza_cutter",
+          "fraction_grid",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "166",
@@ -1892,7 +3273,14 @@
       "solution": "3/10",
       "skill": "Sipariş optimizasyonu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "167",
@@ -1901,7 +3289,14 @@
       "solution": "ikisi de 6",
       "skill": "Sipariş optimizasyonu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "168",
@@ -1910,7 +3305,16 @@
       "solution": "9 gerekir; 1 ek",
       "skill": "Sipariş optimizasyonu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [
+          "pizza_partition",
+          "portion_trays",
+          "order_cards"
+        ],
+        "showTeachingTools": true,
+        "interactionRequired": true
+      }
     },
     {
       "id": "169",
@@ -1919,7 +3323,13 @@
       "solution": "3/4",
       "skill": "Açık uçlu sınav",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "170",
@@ -1928,7 +3338,13 @@
       "solution": "27/36<28/36<30/36; 3/4<7/9<5/6",
       "skill": "Açık uçlu sınav",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "171",
@@ -1937,7 +3353,13 @@
       "solution": "19/12=1 tam 7/12",
       "skill": "Açık uçlu sınav",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "172",
@@ -1946,7 +3368,13 @@
       "solution": "19/12",
       "skill": "Açık uçlu sınav",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "173",
@@ -1955,7 +3383,13 @@
       "solution": "1/6",
       "skill": "Açık uçlu sınav",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "174",
@@ -1964,7 +3398,13 @@
       "solution": "15/4; ×2/9=5/6",
       "skill": "Açık uçlu sınav",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "175",
@@ -1973,7 +3413,13 @@
       "solution": "7/20",
       "skill": "Özgün final",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "176",
@@ -1982,7 +3428,13 @@
       "solution": "5/6×3/5=1/2",
       "skill": "Özgün final",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "177",
@@ -1991,7 +3443,13 @@
       "solution": "20",
       "skill": "Özgün final",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "178",
@@ -2000,7 +3458,13 @@
       "solution": "100 TL",
       "skill": "Özgün final",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "179",
@@ -2009,7 +3473,13 @@
       "solution": "2/5×1/4=1/10",
       "skill": "Özgün final",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "neutral_model_or_written"
+      }
     },
     {
       "id": "180",
@@ -2018,7 +3488,13 @@
       "solution": "12÷3/4=16; 16×3/4=12 L",
       "skill": "Özgün final",
       "mode": "independent_assessment",
-      "source": "original"
+      "source": "original",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "181",
@@ -2034,7 +3510,13 @@
       ],
       "reviewTasks": "015–018,049–054",
       "misconception": "Aralık ve işaret karışıklığı",
-      "repair": "İnteraktif eşit aralıklı sayı doğrusu"
+      "repair": "İnteraktif eşit aralıklı sayı doğrusu",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "number_line_or_numeric"
+      }
     },
     {
       "id": "182",
@@ -2050,7 +3532,13 @@
       ],
       "reviewTasks": "037–048",
       "misconception": "Yalnız pay veya paydaya bakma",
-      "repair": "Ortak payda animasyonu"
+      "repair": "Ortak payda animasyonu",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "183",
@@ -2065,7 +3553,13 @@
       ],
       "reviewTasks": "043–048",
       "misconception": "Doğrudan farklı payda karşılaştırma",
-      "repair": "Eşit pizza modellerini üst üste koy"
+      "repair": "Eşit pizza modellerini üst üste koy",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "184",
@@ -2081,7 +3575,13 @@
       ],
       "reviewTasks": "067–078",
       "misconception": "Paydaları toplama",
-      "repair": "Eşit büyüklükte parçalar oluştur"
+      "repair": "Eşit büyüklükte parçalar oluştur",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "185",
@@ -2096,7 +3596,13 @@
       ],
       "reviewTasks": "097–102",
       "misconception": "Bütün bozma hatası",
-      "repair": "Bütünü kesir parçalarına ayır"
+      "repair": "Bütünü kesir parçalarına ayır",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "186",
@@ -2111,7 +3617,13 @@
       ],
       "reviewTasks": "103–108",
       "misconception": "Pay ve payda karışıklığı",
-      "repair": "Eşit öğrenci grupları oluştur"
+      "repair": "Eşit öğrenci grupları oluştur",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "187",
@@ -2127,7 +3639,13 @@
       ],
       "reviewTasks": "109–120",
       "misconception": "Bileşik kesre dönüşüm hatası",
-      "repair": "Parçalı dikdörtgen alan modeli"
+      "repair": "Parçalı dikdörtgen alan modeli",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "188",
@@ -2143,7 +3661,13 @@
       ],
       "reviewTasks": "133–144",
       "misconception": "Doğrudan çarpma",
-      "repair": "Porsiyon sayısı animasyonu"
+      "repair": "Porsiyon sayısı animasyonu",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "189",
@@ -2159,7 +3683,13 @@
       ],
       "reviewTasks": "115–120,139–143",
       "misconception": "Yanlış ters işlem",
-      "repair": "Çarpma bölme ilişkisi"
+      "repair": "Çarpma bölme ilişkisi",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "190",
@@ -2175,7 +3705,13 @@
       ],
       "reviewTasks": "145–156",
       "misconception": "İşlem önceliğini atlama",
-      "repair": "İşlem basamaklarını sırala"
+      "repair": "İşlem basamaklarını sırala",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "191",
@@ -2191,7 +3727,13 @@
       ],
       "reviewTasks": "157–168",
       "misconception": "Harcanan ve kalan karışıklığı",
-      "repair": "Bütçe defteri"
+      "repair": "Bütçe defteri",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "192",
@@ -2208,7 +3750,13 @@
       ],
       "reviewTasks": "127–144",
       "misconception": "Tekrar kesirle çarpma",
-      "repair": "Birim kesirden bütün oluştur"
+      "repair": "Birim kesirden bütün oluştur",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "193",
@@ -2225,7 +3773,13 @@
       ],
       "reviewTasks": "001–006,019–024,031–036",
       "misconception": "Bölümleri yanlış sayma",
-      "repair": "Kâğıt katlama simülasyonu"
+      "repair": "Kâğıt katlama simülasyonu",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "neutral_model_or_written"
+      }
     },
     {
       "id": "194",
@@ -2242,7 +3796,13 @@
       ],
       "reviewTasks": "109–114,145–150,165–166",
       "misconception": "İkinci kesri başlangıçtan hesaplama",
-      "repair": "Değişen stok görselleştirmesi"
+      "repair": "Değişen stok görselleştirmesi",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "195",
@@ -2259,7 +3819,13 @@
       ],
       "reviewTasks": "103–120",
       "misconception": "Çarpma yerine toplama",
-      "repair": "İki katmanlı alan boyama"
+      "repair": "İki katmanlı alan boyama",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "196",
@@ -2277,7 +3843,13 @@
       ],
       "reviewTasks": "043–048,067–078,151–156",
       "misconception": "İlk çözümü minimum sanma",
-      "repair": "Tüm geçerli kombinasyonları karşılaştır"
+      "repair": "Tüm geçerli kombinasyonları karşılaştır",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "197",
@@ -2294,7 +3866,13 @@
       ],
       "reviewTasks": "073–078,103–108,145–150",
       "misconception": "Nota sürelerini yanlış toplama",
-      "repair": "Eşit zaman birimli ritim animasyonu"
+      "repair": "Eşit zaman birimli ritim animasyonu",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "198",
@@ -2310,7 +3888,13 @@
       ],
       "reviewTasks": "103–114",
       "misconception": "İkinci oranı bütün okula uygulama",
-      "repair": "İki aşamalı gruplama"
+      "repair": "İki aşamalı gruplama",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "199",
@@ -2327,7 +3911,13 @@
       ],
       "reviewTasks": "073–078,103–108,157–162",
       "misconception": "Ücret ile stok karışıklığı",
-      "repair": "Sipariş fişi ve stok kontrolü"
+      "repair": "Sipariş fişi ve stok kontrolü",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     },
     {
       "id": "200",
@@ -2345,7 +3935,36 @@
       ],
       "reviewTasks": "007–012,043–048,103–108,163–168",
       "misconception": "Sadece kesirleri karşılaştırma",
-      "repair": "Dijital terazi"
+      "repair": "Dijital terazi",
+      "gameplay": {
+        "requiredTools": [],
+        "showTeachingTools": false,
+        "interactionRequired": false,
+        "inputMode": "task_specific_neutral_input"
+      }
     }
-  ]
+  ],
+  "gameplayUI": {
+    "status": "implementation_requirement_not_implemented",
+    "layout": "Keep Pizza Ayarla and Araçlar slots in current gameplay reference; context-sensitive per task. Never require unrelated controls.",
+    "controls": {
+      "pizza_partition": "Pizza Ayarla: choose equal partition counts appropriate to task; support all required denominators, including 18,20,25,28,35,36 and common denominators beyond these; use fraction bars/grids instead of illegible radial slices.",
+      "pizza_cutter": "Araçlar: interactive equal slicing and portion splitting.",
+      "fraction_grid": "Araçlar: equivalent fraction and common denominator grid/bar, area models when required.",
+      "eraser": "Araçlar: undo or clear erroneous partition/selection; do not disclose answer.",
+      "ingredient_trays": "Drag ingredients onto selected portions or measure amounts.",
+      "portion_trays": "Drag portions to customer trays and combine or remove.",
+      "scale": "Digital scale and stock controls.",
+      "number_line": "Interactive number line.",
+      "order_cards": "Dynamic order cards and quantities."
+    },
+    "rules": [
+      "Tools marked required must be part of the task interaction and verified by task completion logic; support accessible equivalent input.",
+      "Hide unrelated tools or reuse their slot for contextual controls; use empty space for workspace if no useful control exists.",
+      "For independent assessment do not show teaching tools that reveal the answer; neutral question-specific inputs only.",
+      "Question, answer, hint and controls must be rendered dynamically, not baked into background.",
+      "Use Cevabı Kontrol Et instead of Deneyi Başlat when appropriate; save automatically; permit reset without revealing solution.",
+      "For recognition tasks distinguish exact unsimplified representation from equivalent fractions or accept equivalent answers."
+    ]
+  }
 }
