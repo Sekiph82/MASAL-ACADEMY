@@ -29,7 +29,7 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
-  import { mountTeacher, dialog, teacher, setTeacherName, changePin, settings, saveSettings } from './ogretmen.js';
+  import { mountTeacher, dialog, teacher, setTeacherName, changePin, newRecoveryCode, settings, saveSettings } from './ogretmen.js';
   import { labels, el } from './ekran.js';
   import { toaster } from './ogrenci-veri.js';
   const W = 1672, H = 941, st = document.getElementById('stage');
@@ -113,7 +113,11 @@
   hit([298, 752, 690, 792], 'PIN değiştir', async () => {
     const v = await dialog({ title: 'PIN değiştir', fields: [{ id: 'o', label: 'Şu anki PIN', type: 'password', max: 6, numeric: true }, { id: 'p', label: 'Yeni PIN (6 hane)', type: 'password', max: 6, numeric: true }, { id: 'q', label: 'Yeni PIN tekrar', type: 'password', max: 6, numeric: true }],
       ok: 'Değiştir', validate: (x) => (!/^\d{6}$/.test(x.p) ? 'Yeni PIN 6 haneli olmalı.' : x.p !== x.q ? 'PIN\'ler aynı değil.' : null) });
-    if (v) say(changePin(v.o, v.p) ? 'PIN değiştirildi.' : 'Şu anki PIN yanlış; değişmedi.');
+    if (!v) return;
+    if (!changePin(v.o, v.p)) { say('Şu anki PIN yanlış; değişmedi.'); return; }
+    // PIN değişince yeni kurtarma kodu (eski kurulumda kod yoksa ilk kez) verilir
+    const code = newRecoveryCode(v.p);
+    await dialog({ title: 'PIN değiştirildi', text: `Yeni kurtarma kodun: ${code} — PIN'ini unutursan bu kodla açarsın. Yaz ve sakla; bir kez gösterilir. Eski kod artık çalışmaz.`, ok: 'Yazdım', cancel: null });
   });
   hit([298, 838, 690, 878], 'Oturum etkinlikleri', () => {
     let l = []; try { l = JSON.parse(localStorage.getItem('era.teacher.log') || '[]'); } catch { /* boş */ }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Oyunlar</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Oyunlar"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, pct, prog, empty, artStyle, catalog, play } from './ogrenci-sayfa.js';
+import { progressOf } from './ogrenci-veri.js';
+const q = new URLSearchParams(location.search);
+const [cat, P] = await Promise.all([catalog(), page({ title: q.get('t') === 'tum' ? 'Tüm Oyunlar' : 'Oyunlar', sub: '6. Sınıf • açık oyunlar ve hazırlananlar', icon: '🎮' })]);
+const { body, c } = P;
+let cur = cat.subjects.some((s) => s.id === q.get('d')) ? q.get('d') : 'ALL';
+const tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Ders seç' }), list = h('div');
+body.append(tabs, list);
+const subs = [['ALL', 'Tümü'], ...cat.subjects.map((s) => [s.id, s.name])];
+function gameCard(s, g) {
+  const snap = c.st.saves[g.id], p = progressOf(g.id, snap);
+  const chip = snap?.done ? h('span', { class: 'chip ok' }, '✓ Bitti') : snap ? h('span', { class: 'chip warn' }, 'Devam ediyor') : h('span', { class: 'chip' }, 'Yeni');
+  return h('div', { class: 'card' }, h('div', { class: 'art', style: artStyle(g.id, s.id) }),
+    h('div', { class: 'row' }, h('h3', {}, g.title), h('span', { class: 'sp' }), chip),
+    h('p', { class: 'muted' }, `${s.name} • ${g.topic.split(';')[0]}`), prog(p, `${g.title} ilerlemesi`), h('p', {}, `İlerleme ${pct(p)}`),
+    h('div', { class: 'row', style: { marginTop: '.6cqw', flexWrap: 'wrap' } },
+      h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, snap ? '▶ Devam Et' : '▶ Oyna'),
+      snap ? h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `degerlendirme.html?oyun=${g.id}`) }, '📋 Değerlendirme') : null));
+}
+function draw() {
+  tabs.replaceChildren(...subs.map(([id, n]) => h('button', { type: 'button', 'aria-pressed': String(cur === id), onclick: () => { cur = id; draw(); } }, n)));
+  const S = cat.subjects.filter((s) => cur === 'ALL' || s.id === cur);
+  const open = S.flatMap((s) => s.games.map((g) => [s, g]));
+  const soon = S.flatMap((s) => (s.candidates || []).filter((x) => !s.games.some((g) => g.id === x.id)).map((x) => [s, x]));
+  list.replaceChildren(
+    h('h2', { class: 'sec' }, `Oynayabileceğin oyunlar (${open.length})`),
+    open.length ? h('div', { class: 'grid', style: { '--cols': 3 } }, open.map(([s, g]) => gameCard(s, g)))
+      : empty('🎲', 'Bu derste henüz açık oyun yok', 'Oyunlar hazırlandıkça burada görünür. Şimdilik başka dersin oyunlarını oynayabilirsin.',
+        h('button', { class: 'btn blue', type: 'button', onclick: () => { cur = 'ALL'; draw(); } }, 'Tüm dersleri göster')),
+    h('h2', { class: 'sec' }, `Hazırlanan oyunlar (${soon.length})`),
+    soon.length ? h('div', { class: 'grid', style: { '--cols': 4 } }, soon.map(([s, x]) => h('div', { class: 'card' },
+      h('div', { class: 'art', style: { ...artStyle(x.id, s.id), height: '6cqw', filter: 'grayscale(.55) brightness(.95)' } }, '🔒'),
+      h('h3', {}, x.name), h('p', { class: 'muted' }, `${s.name} • ${x.topic}`), h('span', { class: 'chip lock' }, 'Hazırlanıyor'))))
+      : h('p', { class: 'card muted' }, 'Bu derste hazırlanan başka oyun yok.'),
+    h('p', { class: 'card muted', style: { marginTop: '1cqw' } }, 'Hazırlanan oyunların konuları adaydır; resmî 2026-2027 programıyla doğrulanması sürüyor.'));
+}
+draw();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { MasalManifest } from '@masal/game-sdk';
 import { loadCatalog, type Catalog, type Subject } from './catalog';
 import { GamePlayer } from './GamePlayer';
+import { sessionId } from './session';
 
 /** Tablette oyun açılınca tarayıcı çubuklarını gizle (kullanıcı dokunuşuyla; desteklenmezse sessizce geç). */
 function enterFullscreen(): void {
@@ -15,13 +16,22 @@ function leaveFullscreen(): void {
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => undefined);
 }
 
-type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'game'; subject: Subject; game: MasalManifest };
+type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'game'; subject: Subject; game: MasalManifest; startLevelId?: string | null; fromHome?: boolean };
+
+/** Öğrencinin Ayarlar ekranındaki ses tercihi (cihazda, oturuma göre). */
+function savedMute(): boolean {
+  try {
+    return localStorage.getItem(`era.mute.${sessionId() ?? 'misafir'}`) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: 'home' });
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(savedMute);
 
   useEffect(() => {
     loadCatalog().then((c) => {
@@ -31,7 +41,8 @@ export function App() {
       const want = q.get('oyun');
       for (const s of want ? c.subjects : []) {
         const g = s.games.find((x) => x.id === want);
-        if (g) { setView({ kind: 'game', subject: s, game: g }); break; }
+        // ?seviye=<levelId>: değerlendirme/görev ekranının önerdiği seviye (oyun yalnız açık seviyeye atlar)
+        if (g) { setView({ kind: 'game', subject: s, game: g, startLevelId: q.get('seviye'), fromHome: true }); break; }
       }
       // Derslerim: ?ders=<id> o dersin oyun listesini açar
       const ders = !want && c.subjects.find((s) => s.id === q.get('ders'));
@@ -40,7 +51,13 @@ export function App() {
   }, []);
 
   if (view.kind === 'game') {
-    return <GamePlayer game={view.game} muted={muted} onExit={() => { leaveFullscreen(); setView({ kind: 'subject', subject: view.subject }); }} />;
+    // Öğrenci ekranlarından açılan oyundan çıkınca oyun sonrası değerlendirmeye gidilir
+    const exit = () => {
+      leaveFullscreen();
+      if (view.fromHome) window.location.href = `${import.meta.env.BASE_URL}giris/degerlendirme.html?oyun=${encodeURIComponent(view.game.id)}`;
+      else setView({ kind: 'subject', subject: view.subject });
+    };
+    return <GamePlayer game={view.game} muted={muted} startLevelId={view.startLevelId ?? null} onExit={exit} />;
   }
 
   return (

@@ -50,7 +50,9 @@ export async function loadStudent(sid = SID) {
       await req(db.transaction('profile', 'readwrite').objectStore('profile').put(p));
     }
     let name = null; try { name = sid && localStorage.getItem(`era.name.${sid}`); } catch {}
-    st.name = (name || p.nickname || pseudonym(p.learnerId)).trim().slice(0, 40);
+    // Öğrencinin kendi ekranında, Ayarlar'dan seçtiği hazır takma ad (öğretmen/veli ekranında uygulanmaz)
+    let nick = null; try { nick = sid && sid === SID && localStorage.getItem(`era.nick.${sid}`); } catch {}
+    st.name = (nick || name || p.nickname || pseudonym(p.learnerId)).trim().slice(0, 40);
     for (const r of (await req(db.transaction('saves').objectStore('saves').getAll())) || []) { st.saves[r.gameId] = r.snapshot; st.savedAt[r.gameId] = Date.parse(r.savedAt) || 0; }
     st.attempts = (await req(db.transaction('attempts').objectStore('attempts').getAll())) || [];
     const s = st.saves[GAME];

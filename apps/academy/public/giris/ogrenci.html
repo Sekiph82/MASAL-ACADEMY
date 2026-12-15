@@ -72,6 +72,7 @@
   // Kural (sahip kararı): giriş TC kimlik no, şifre TC'nin son 6 hanesi. Denetim kimlik.js'te (öğretmen paneliyle ortak).
   // Gizlilik: TC ve şifre hiçbir yere kaydedilmez/gönderilmez; yalnız TC'den türeyen geri çevrilemez oturum kimliği saklanır.
   import { checkLogin } from './kimlik.js';
+  import './durum.js';
   const $ = (id) => document.getElementById(id);
   const toast = $('toast'); let tm;
   const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
@@ -95,7 +96,7 @@
   eye.addEventListener('click', (e) => { e.preventDefault(); const show = $('pw').type === 'password';
     $('pw').type = show ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
   $('remember').addEventListener('click', () => { const r = $('remember'); r.setAttribute('aria-checked', String(r.getAttribute('aria-checked') !== 'true')); });
-  $('forgot').addEventListener('click', () => say('Şifren TC kimlik numaranın son 6 hanesidir. Giremiyorsan öğretmenine söyle.'));
+  $('forgot').addEventListener('click', () => { location.href = 'ogrenci-sifre.html'; });
   $('back').addEventListener('click', () => { location.href = 'index.html'; });
   $('form').addEventListener('submit', (e) => {
     e.preventDefault();

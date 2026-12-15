@@ -3,16 +3,17 @@ import { GameHost, type MasalManifest } from '@masal/game-sdk';
 import { toAttempt } from './attempts';
 import { getStore } from './db';
 import { pseudonym, uuid } from './storage';
-import { displayName, sessionId } from './session';
+import { displayName, nickname, sessionId } from './session';
 
 interface Props {
   game: MasalManifest;
   muted: boolean;
+  startLevelId?: string | null;
   onExit: () => void;
 }
 
 /** Oyunu izole iframe içinde çalıştırır; yalnız doğrulanmış SDK mesajlarını kabul eder. */
-export function GamePlayer({ game, muted, onExit }: Props) {
+export function GamePlayer({ game, muted, startLevelId = null, onExit }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const host = useRef<GameHost | null>(null);
   const [ready, setReady] = useState(false);
@@ -33,13 +34,13 @@ export function GamePlayer({ game, muted, onExit }: Props) {
           const db = await getStore();
           const p = await db.profile();
           learnerId = p.learnerId;
-          profile = { nickname: (displayName(sessionId()) ?? p.nickname ?? pseudonym(p.learnerId)).slice(0, 24), grade: p.grade ?? 6 };
+          profile = { nickname: (nickname(sessionId()) ?? displayName(sessionId()) ?? p.nickname ?? pseudonym(p.learnerId)).slice(0, 24), grade: p.grade ?? 6 };
           savedSnapshot = await db.loadGame(game.id);
         } catch (e) {
           console.warn('[masal] yerel kayıt açılamadı; kayıtsız devam', e);
         }
         setReady(true);
-        h.send('init', { locale: 'tr', muted, savedSnapshot, startLevelId: null, ...(profile ? { profile } : {}) });
+        h.send('init', { locale: 'tr', muted, savedSnapshot, startLevelId: startLevelId && /^[\w-]{1,64}$/.test(startLevelId) ? startLevelId : null, ...(profile ? { profile } : {}) });
       })();
     });
     // Çevrimdışı otomatik kayıt: oyun ilerlemesi ve denemeler cihazda (IndexedDB) tutulur.

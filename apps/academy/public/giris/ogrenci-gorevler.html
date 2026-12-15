@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Bugünkü Görevler</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Bugünkü Görevler"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, empty, catalog, play, errorLevels, levelState } from './ogrenci-sayfa.js';
+const [cat, P] = await Promise.all([catalog(), page({ title: 'Bugünkü Görevler', sub: 'Öğretmeninin görevleri ve senin için önerilen tekrarlar', icon: '📅' })]);
+const { body, c } = P;
+const games = cat.subjects.flatMap((s) => s.games), G = (id) => games.find((g) => g.id === id);
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+const today = new Date().toISOString().slice(0, 10);
+let n = 0;
+// 1) Öğretmenin duyuruları (tek yönlü; sohbet yok)
+const news = read('era.duyuru').slice(0, 3);
+if (news.length) { n++; body.append(h('h2', { class: 'sec' }, '📢 Öğretmeninden duyuru'), ...news.map((d) => h('div', { class: 'card', style: { marginBottom: '.7cqw' } }, h('p', {}, d.text), h('p', { class: 'muted' }, new Date(d.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }))))); }
+// 2) Öğretmenin atadığı oyun görevleri (sınıfa)
+const tasks = read('era.tasks').filter((t) => G(t.gameId)).sort((a, b) => String(a.due).localeCompare(String(b.due)));
+if (tasks.length) {
+  n++; body.append(h('h2', { class: 'sec' }, '🧑‍🏫 Öğretmeninin görevleri'), h('div', { class: 'grid', style: { '--cols': 2 } }, tasks.map((t) => {
+    const g = G(t.gameId), saved = c.st.savedAt[t.gameId] || 0, done = (t.outcome && c.mastered.has(t.outcome)) || (c.st.saves[t.gameId]?.done && saved >= (t.at || 0));
+    const late = !done && t.due && t.due < today;
+    return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', {}, t.title || g.title), h('span', { class: 'sp' }),
+      done ? h('span', { class: 'chip ok' }, '✓ Tamamlandı') : late ? h('span', { class: 'chip bad' }, 'Tarihi geçti') : saved > (t.at || 0) ? h('span', { class: 'chip warn' }, 'Çalışıyorsun') : h('span', { class: 'chip' }, 'Yeni')),
+      h('p', {}, `🎮 ${g.title}${t.outcome ? ` • 🎯 ${c.outcome(t.outcome).code || t.outcome}` : ''}`), h('p', { class: 'muted' }, t.due ? `Son gün: ${new Date(t.due).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}` : 'Son gün yok'),
+      h('button', { class: 'btn', type: 'button', style: { marginTop: '.5cqw' }, onclick: () => (location.href = play(t.gameId)) }, done ? '↻ Tekrar oyna' : '▶ Göreve başla'));
+  })));
+}
+// 3) Önerilen tekrar: yanlışların hata koduna göre oyunun eşlediği seviye
+const recs = games.flatMap((g) => errorLevels(g, c.st.attempts.filter((a) => String(a.familyId || '').startsWith(g.id) && Date.parse(a.at) > Date.now() - 14 * 864e5)).slice(0, 2).map((e) => ({ g, e })));
+if (recs.length) {
+  n++; body.append(h('h2', { class: 'sec' }, '🔁 Senin için önerilen tekrar'), h('div', { class: 'grid', style: { '--cols': 2 } }, recs.map(({ g, e }) => {
+    const open = e.index <= levelState(c.st.saves[g.id]).unlocked;
+    return h('div', { class: 'card' }, h('h3', {}, `${g.title} • Seviye ${e.index + 1}: ${e.title}`), h('p', { class: 'muted' }, `Son iki haftada bu beceride ${e.n} hata. Kısa bir tekrar iyi gelir.`),
+      h('button', { class: `btn ${open ? '' : 'grey'}`, type: 'button', disabled: !open, style: { marginTop: '.5cqw' }, onclick: () => (location.href = play(g.id, e.levelId)) }, open ? '🔁 Tekrara git' : '🔒 Henüz açık değil'));
+  })));
+}
+// 4) Kaldığın yerden
+const unf = c.played.filter((g) => !c.st.saves[g.id]?.done);
+if (unf.length) { n++; body.append(h('h2', { class: 'sec' }, '▶ Kaldığın yerden'), h('div', { class: 'grid', style: { '--cols': 3 } }, unf.map((g) => h('div', { class: 'card' }, h('h3', {}, g.name), h('p', { class: 'muted' }, `İlerleme %${Math.round(c.progress(g) * 100)}`), h('button', { class: 'btn', type: 'button', style: { marginTop: '.5cqw' }, onclick: () => (location.href = play(g.id)) }, '▶ Devam Et'))))); }
+if (!n) body.append(empty('🌤️', 'Bugün için görev yok', 'Öğretmenin görev verince burada görünür. İstersen yeni bir oyuna başlayabilirsin.', h('button', { class: 'btn', type: 'button', onclick: () => (location.href = 'ogrenci-oyunlar.html?t=tum') }, '🎮 Oyunlara git')));
+body.append(h('p', { class: 'card muted', style: { marginTop: '1cqw' } }, 'Görevlerde süre baskısı yok; kısa oturumlarla çalışabilirsin.'));
+</script>
+</body>
+</html>

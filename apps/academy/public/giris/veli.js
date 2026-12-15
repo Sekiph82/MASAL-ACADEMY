@@ -4,6 +4,9 @@ import { rosterOf } from './kimlik.js';
 import { loadStudent, progressOf, GAME_LEVELS, RANKS, RANK_NAMES, toaster } from './ogrenci-veri.js';
 import { dialog } from './ogretmen.js';
 import { el, labels } from './ekran.js';
+import { summarize, badges } from './cocuk.js';
+import { openPanel, fillItems, announcements, dot } from './panel.js';
+export { badges };
 
 export const PNAV = { genel: 'veli-genel.html', akademik: 'veli-akademik.html', etkinlik: 'veli-etkinlik.html', kazanim: 'veli-kazanim.html',
   rapor: 'veli-rapor.html', rozet: 'veli-rozet.html', ayar: 'veli-ayar.html' };
@@ -18,7 +21,11 @@ export function mountParent(stage, o, say) {
     const b = el(stage, o.W, o.H, 'button', [x0, y - 34, x1, y + 34], {}, 'hit'); b.type = 'button'; b.textContent = k;
     b.onclick = () => (location.href = PNAV[k]);
   }
-  if (o.bell) { const b = el(stage, o.W, o.H, 'button', o.bell, {}, 'hit'); b.type = 'button'; b.textContent = 'Bildirimler'; b.onclick = () => say('Yeni bildirim yok. Haftalık özet Çalışma Raporları ekranında.'); }
+  if (o.bell) {
+    const b = el(stage, o.W, o.H, 'button', o.bell, {}, 'hit'); b.type = 'button'; b.textContent = 'Bildirimler';
+    b.onclick = () => openPanel('Bildirimler', (l) => { fillItems(l, [{ icon: '⏳', title: 'Yükleniyor…' }]); parentNotes().then((i) => fillItems(l, i, 'Yeni bildirim yok. Bildirim türlerini Ayarlar ekranından seçebilirsiniz.')); });
+    parentNotes().then((i) => dot(stage, o.W, o.H, o.bell, i.filter((x) => x.tone === 'warn' || x.tone === 'bad' || x.fresh).length)).catch(() => {});
+  }
   if (o.veli) {
     const b = el(stage, o.W, o.H, 'button', o.veli, {}, 'hit'); b.type = 'button'; b.textContent = 'Veli menüsü';
     b.onclick = async () => { const v = await dialog({ title: 'Veli', text: 'Veli panelinden çıkılsın mı?', ok: 'Çıkış yap' }); if (v) { sessionStorage.removeItem('era.parent'); location.href = 'index.html'; } };
@@ -26,27 +33,7 @@ export function mountParent(stage, o, say) {
 }
 
 /** Çocuğun verisi + katalog + kazanım dizini. */
-export async function loadChild() {
-  const [st, cat, kz] = await Promise.all([loadStudent(PID),
-    fetch('../catalog.json').then((r) => r.json()).catch(() => ({ subjects: [] })),
-    fetch('../kazanimlar.json').then((r) => r.json()).catch(() => ({ outcomes: [] }))]);
-  const games = cat.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title, topic: g.topic, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
-  const subjects = cat.subjects.map((s) => ({ id: s.id, name: s.name, games: s.games.map((g) => g.id), candidates: (s.candidates || []).length }));
-  const att = st.attempts.map((a) => ({ t: Date.parse(a.at), ok: !!a.correct, oc: a.outcomeIds || [], help: a.helpLevel || 0, novel: !!a.novel }));
-  const stars = Object.values(st.saves).reduce((a, s) => a + (s?.stars || 0), 0);
-  const rank = RANKS.reduce((r, v, i) => (stars >= v ? i : r), 0);
-  const outcome = (id) => kz.outcomes.find((x) => x.id === id) || { id, code: id, subject: '', theme: '', topic: '' };
-  const mastered = new Set(att.filter((a) => a.ok && !a.help && a.novel).flatMap((a) => a.oc));
-  const rate = (l) => (l.length ? l.filter((a) => a.ok).length / l.length : null);
-  const days = (from) => new Set(att.filter((a) => a.t >= from).map((a) => new Date(a.t).toDateString())).size;
-  const last = Math.max(0, ...att.map((a) => a.t), ...Object.values(st.savedAt));
-  return { id: PID, name: st.name, st, games, subjects, att, stars, rank, rankName: RANK_NAMES[rank], outcome, mastered, rate, days, last,
-    played: games.filter((g) => st.saves[g.id]), done: games.filter((g) => st.saves[g.id]?.done),
-    gameRate: (g) => rate(att.filter((a) => a.oc.some((o) => g.outcomes.includes(o)))),
-    progress: (g) => progressOf(g.id, st.saves[g.id]), levels: (g) => GAME_LEVELS[g.id] || 0,
-    lvDone: games.reduce((a, g) => a + (st.saves[g.id]?.done ? GAME_LEVELS[g.id] || 0 : Math.min(GAME_LEVELS[g.id] || 0, st.saves[g.id]?.li || 0)), 0),
-    totalLv: games.reduce((a, g) => a + (GAME_LEVELS[g.id] || 0), 0) };
-}
+export const loadChild = () => summarize(PID);
 
 /** Bu haftanın tarih aralığı (Pzt–Paz). */
 export function weekRange(d = new Date()) {
@@ -63,13 +50,16 @@ export const when = (t) => {
 };
 export { labels, el };
 
-/** Rozetler (öğretmen "Rozet ve Ödüller" ile aynı kurallar): yalnız çocuğun kendi ilerlemesinden. */
-export function badges(c) {
-  const careful = Object.values(c.st.saves).reduce((a, s) => a + Object.values(s?.taskStars || {}).filter((x) => x === 3).length, 0);
-  const subj = new Set(c.played.map((g) => g.subject)).size;
-  const L = [['🌟', 'Yıldız Toplayıcı', '60 yıldız', c.stars, 60], ['🎮', 'İlk Oyun', 'Bir oyuna başla', c.played.length ? 1 : 0, 1], ['🏁', 'Görev Tamamlayıcı', 'Bir seviye bitir', c.lvDone, 1],
-    ['🧠', 'Dikkatli Çözücü', '5 görevi ipucusuz 3 yıldızla bitir', careful, 5], ['🏆', 'Oyun Bitirici', 'Bir oyunu bitir', c.done.length, 1],
-    ['🥇', 'Usta', '250 yıldız', c.stars, 250], ['🧩', 'Tüm Seviyeler', 'Açık oyunların tüm seviyeleri', c.lvDone, Math.max(1, c.totalLv)],
-    ['🎯', 'Kazanım Avcısı', '3 kazanımda ipucusuz yeni görev doğru', c.mastered.size, 3], ['🌍', 'İki Ders', 'İki farklı dersin oyununu oyna', subj, 2], ['👑', 'Arena Şampiyonu', '480 yıldız', c.stars, 480]];
-  return L.map(([icon, name, rule, v, t]) => ({ icon, name, rule, v: Math.min(v, t), t, has: v >= t }));
+/** Veli bildirimleri (Ayarlar → Bildirim Tercihleri'ne göre süzülür): çocuğun cihazdaki kaydından. */
+export async function parentNotes() {
+  const c = await loadChild(); let S = {}; try { S = JSON.parse(localStorage.getItem(`era.vset.${c.id}`) || '{}'); } catch { /* boş */ }
+  const on = (k, d = true) => (S[k] === undefined ? d : !!S[k]), items = [], ws = weekStart(), today = new Date().toISOString().slice(0, 10);
+  if (on('r4')) for (const a of announcements().slice(0, 3)) items.push({ icon: '📢', title: 'Öğretmenden duyuru', text: a.text, fresh: a.at > Date.now() - 3 * 864e5 });
+  if (on('r4')) { let T = []; try { T = JSON.parse(localStorage.getItem('era.tasks') || '[]'); } catch { /* boş */ }
+    for (const t of T.filter((x) => x.due && x.due >= today).slice(0, 3)) { const g = c.games.find((x) => x.id === t.gameId); if (g && !c.st.saves[g.id]?.done) items.push({ icon: '📅', title: `Görev: ${t.title || g.name}`, text: `Son gün ${new Date(t.due).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} • ${g.name}`, tone: t.due === today ? 'warn' : '', href: PNAV.etkinlik }); } }
+  if (on('r1')) items.push({ icon: '📊', title: `Haftalık rapor: ${weekRange()}`, text: c.days(ws) ? `Bu hafta ${c.days(ws)} gün çalıştı.` : 'Bu hafta henüz çalışma yok.', tone: c.days(ws) ? '' : 'warn', href: PNAV.rapor });
+  if (on('r2') && c.mastered.size) items.push({ icon: '🎯', title: `${c.mastered.size} kazanım öğrenildi`, text: 'Bağımsız görevlerde en az iki kez ipucusuz doğru.', tone: 'ok', href: PNAV.kazanim });
+  if (on('r2')) { const b = badges(c).filter((x) => x.has); if (b.length) items.push({ icon: '🏅', title: `${b.length} rozet kazandı`, text: b.slice(-3).map((x) => x.name).join(', '), href: PNAV.rozet }); }
+  if (on('r3')) items.push({ icon: '🎮', title: `${c.games.length} oyun açık`, text: c.games.map((g) => g.name).join(', '), href: PNAV.akademik });
+  return items;
 }

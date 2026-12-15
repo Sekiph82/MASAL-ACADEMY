@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Deneyler</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Deneyler"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, empty, catalog, play, levelState, artStyle } from './ogrenci-sayfa.js';
+const [cat, P] = await Promise.all([catalog(), page({ title: 'Deneyler', sub: 'Oyunların içindeki deney laboratuvarları', icon: '🧪' })]);
+const { body, c } = P;
+// Deney içeren seviyeler: Kuvvet Arenası 18–23 (kuvvet ve hareket deneyleri), 24–27 (bilimsel süreç: hipotez, değişken, veri, çıkarım)
+const LABS = [['G06-02-04', 'Kuvvet ve hareket deneyleri', 'Deneyi başlat, hız ve grafiği izle, kuvvetin harekete etkisini gözle.', [18, 19, 20, 21, 22, 23]],
+  ['G06-02-04', 'Bilimsel süreç laboratuvarı', 'Araştırma sorusu kur, değişkenleri seç, veri kaydet ve sonuç çıkar.', [24, 25, 26, 27]]];
+const games = cat.subjects.flatMap((s) => s.games);
+let any = false;
+for (const [gid, title, text, ns] of LABS) {
+  const g = games.find((x) => x.id === gid); if (!g) continue; any = true;
+  const ls = levelState(c.st.saves[gid]);
+  body.append(h('div', { class: 'card row', style: { gap: '1.4cqw', marginBottom: '1cqw' } },
+    h('div', { class: 'art', style: { ...artStyle(gid, 'FEN'), width: '18cqw', height: '10cqw', margin: 0, flex: 'none' } }),
+    h('div', {}, h('h2', {}, `${g.title}: ${title}`), h('p', {}, text))));
+  body.append(h('div', { class: 'grid', style: { '--cols': 2, marginBottom: '1.2cqw' } }, ns.map((n) => {
+    const i = n - 1, L = g.levels[i]; if (!L) return null;
+    const done = !!ls.completed[L.levelId], open = i <= ls.unlocked;
+    return h('div', { class: 'card lvl' }, h('span', { class: `n ${done ? 'ok' : open ? '' : 'lock'}`, 'aria-hidden': 'true' }, done ? '✓' : n),
+      h('div', {}, h('h3', {}, L.title), h('p', { class: 'muted' }, done ? 'Tamamlandı — istersen tekrar dene.' : open ? 'Açık — hemen başlayabilirsin.' : `Kilitli: önce önceki seviyeleri bitir (şu an Seviye ${ls.unlocked + 1}).`)),
+      h('button', { class: `btn ${open ? '' : 'grey'}`, type: 'button', disabled: !open, onclick: () => (location.href = play(gid, L.levelId)) }, open ? '🧪 Deneye git' : '🔒'));
+  })));
+}
+if (!any) body.append(empty('🧪', 'Henüz açık deney yok', 'Deney içeren oyunlar açıldığında burada görünür.'));
+body.append(h('p', { class: 'card muted' }, 'Deneyler oyunun içinde, güvenli sanal düzenekte yapılır. Gerçek deney için öğretmeninin yönlendirmesini bekle.'));
+</script>
+</body>
+</html>

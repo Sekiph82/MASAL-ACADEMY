@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12237a">
+<title>ERA Academy — PIN Kurtarma</title>
+<link rel="stylesheet" href="giris-sayfa.css">
+</head>
+<!-- Sahne: sahibin Öğrenci Girişi görseli; başlık hapı ve panel görseldeki çizimin üstünde HTML. Kurulumda verilen kurtarma koduyla yeni PIN belirlenir; yeni bir kurtarma kodu verilir. -->
+<body>
+<main class="stage" aria-label="ERA Academy — PIN Kurtarma">
+  <button class="back" type="button" id="back">Geri</button>
+  <h1 class="pill"><span aria-hidden="true">🔑</span><b id="pt" style="font-weight:900">PIN Kurtarma</b></h1>
+  <section class="lp">
+    <form id="f1" class="scroll" novalidate>
+      <p id="info">Kurulumda verilen <b>kurtarma kodunu</b> ve yeni PIN'ini yaz.</p>
+      <label class="f"><i aria-hidden="true">🔑</i><span class="sr">Kurtarma kodu</span><input id="code" maxlength="14" autocomplete="off" autocapitalize="characters" placeholder="Kurtarma kodu (XXXX-XXXX-XXXX)"></label>
+      <label class="f"><i aria-hidden="true">🔒</i><span class="sr">Yeni PIN</span><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Yeni PIN (6 hane)"></label>
+      <label class="f"><i aria-hidden="true">🔁</i><span class="sr">Yeni PIN tekrar</span><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Yeni PIN tekrar"></label>
+      <div class="err" id="e1" role="alert"></div>
+      <button class="go" type="submit">PIN'i Yenile</button>
+    </form>
+    <div id="none" class="scroll" hidden>
+      <p><b>Bu cihazda kurtarma kodu yok.</b> Panel eski bir sürümle kurulmuş. Güvenlik gereği PIN'siz açılamaz.</p>
+      <ul><li>PIN'i hatırlamaya çalış; 5 hatalı denemeden sonra 5 dakika beklemen gerekir.</li>
+      <li>Hatırlamıyorsan okulun bilgi işlem sorumlusu bu tarayıcının site verisini sıfırlar. <b>Bu, bu cihazdaki sınıf listesini ve öğrenci kayıtlarını da siler.</b></li></ul>
+      <button class="go" type="button" id="tologin">Girişe Dön</button>
+    </div>
+    <div id="f2" class="scroll" hidden>
+      <p><b>PIN yenilendi.</b> Eski kurtarma kodun artık çalışmaz. Yeni kurtarma kodunu yaz ve sakla; <b>bir kez gösterilir.</b></p>
+      <div class="code" id="fresh"></div>
+      <button class="go" type="button" id="done">Panele Geç</button>
+    </div>
+  </section>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import './durum.js';
+const $ = (id) => document.getElementById(id);
+const toast = $('toast'); let tm;
+const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
+import { teacher, hasRecovery, recoverTeacher, teacherLogin } from './ogretmen.js';
+if (!teacher()) location.replace('ogretmen-kurulum.html');
+$('back').onclick = () => (location.href = `ogretmen-giris.html?next=${encodeURIComponent(next)}`);
+$('tologin').onclick = $('back').onclick;
+if (!hasRecovery()) { $('f1').hidden = true; $('none').hidden = false; }
+digits($('p1')); digits($('p2'));
+$('f1').onsubmit = (e) => {
+  e.preventDefault();
+  const a = $('p1').value, b = $('p2').value;
+  if (!/^\d{6}$/.test(a)) { $('e1').textContent = 'Yeni PIN 6 haneli olmalı.'; return; }
+  if (a !== b) { $('e1').textContent = 'PIN\'ler aynı değil.'; return; }
+  const fresh = recoverTeacher($('code').value, a);
+  if (!fresh) { $('e1').textContent = (teacher().until || 0) > Date.now() ? 'Çok sayıda hatalı deneme. 5 dakika sonra yeniden dene.' : 'Kurtarma kodu yanlış.'; return; }
+  teacherLogin(a); $('code').value = $('p1').value = $('p2').value = '';
+  $('fresh').textContent = fresh; $('f1').hidden = true; $('f2').hidden = false;
+};
+$('done').onclick = () => (location.href = next);
+</script>
+</body>
+</html>

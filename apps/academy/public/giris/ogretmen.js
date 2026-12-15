@@ -2,7 +2,8 @@
 // Erişim: öğretmen paneli bu cihazda öğretmenin belirlediği 6 haneli PIN ile açılır (PIN açık saklanmaz; tuzlu SHA-256).
 // Sınıf listesi: kimlik.js (TC saklanmaz, yalnız geri çevrilemez kimlik + öğretmenin yazdığı ad).
 // Öğrenci verisi: aynı cihazdaki her öğrencinin kendi kaydı (masal-academy-<kimlik>), salt okunur. Hiçbir şey gönderilmez.
-import { sha256, rosterOf, ROSTER_KEY } from './kimlik.js';
+import { sha256, rosterOf, ROSTER_KEY, parentState } from './kimlik.js';
+import { openPanel, fillItems, teacherMail, dot } from './panel.js';
 import { GAME_LEVELS, progressOf } from './ogrenci-veri.js';
 
 const TKEY = 'era.teacher';
@@ -12,6 +13,7 @@ const pinHash = (pin, salt) => { let b = sha256(enc.encode(`era-teacher/v1:${sal
 const rnd = () => hex(crypto.getRandomValues(new Uint8Array(16)));
 export const teacher = () => { try { return JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch { return null; } };
 
+import './durum.js';
 const CSS = `
 .gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#06123acc;backdrop-filter:blur(10px)}
 .gate form{width:min(92vw,460px);padding:26px 28px;border-radius:22px;background:#1a0f4fe6;border:1px solid #b197fc88;color:#f3f0ff;
@@ -56,30 +58,47 @@ export function dialog({ title, text = '', fields = [], ok = 'Tamam', cancel = '
   });
 }
 
-/** Öğretmen kapısı: ilk kullanımda ad + PIN kurulur; sonra PIN sorulur. Oturum sekme kapanana dek sürer. */
+/** Öğretmen kapısı: oturum açık değilse giriş ekranına (ilk kullanımda kurulum ekranına) gönderir. Oturum sekme kapanana dek sürer. */
 export async function gate() {
   if (sessionStorage.getItem('era.teacher.ok') === '1' && teacher()) return teacher();
-  let t = teacher();
-  if (!t) {
-    const v = await dialog({
-      title: 'Öğretmen paneli kurulumu', text: 'Bu cihazda öğretmen panelini yalnız sen açabilmelisin. Adını ve 6 haneli bir PIN belirle.',
-      fields: [{ id: 'name', label: 'Görünen adın', max: 40 }, { id: 'pin', label: 'PIN (6 hane)', type: 'password', max: 6, numeric: true }, { id: 'pin2', label: 'PIN tekrar', type: 'password', max: 6, numeric: true }],
-      ok: 'Kur', cancel: 'Geri',
-      validate: (x) => (!x.name ? 'Adını yaz.' : !/^\d{6}$/.test(x.pin) ? 'PIN 6 haneli olmalı.' : x.pin !== x.pin2 ? 'PIN\'ler aynı değil.' : null),
-    });
-    if (!v) { location.href = 'index.html'; return new Promise(() => {}); }
-    const salt = rnd(); t = { name: v.name.slice(0, 40), salt, pin: pinHash(v.pin, salt) };
-    localStorage.setItem(TKEY, JSON.stringify(t));
-  } else {
-    const v = await dialog({
-      title: 'Öğretmen girişi', text: `${t.name} — PIN'ini yaz.`, fields: [{ id: 'pin', label: 'PIN', type: 'password', max: 6, numeric: true }],
-      ok: 'Gir', cancel: 'Geri', validate: (x) => (pinHash(x.pin, t.salt) === t.pin ? null : 'PIN yanlış.'),
-    });
-    if (!v) { location.href = 'index.html'; return new Promise(() => {}); }
-  }
+  const next = location.pathname.split('/').pop() + location.search;
+  location.replace(`${teacher() ? 'ogretmen-giris.html' : 'ogretmen-kurulum.html'}?next=${encodeURIComponent(next)}`);
+  return new Promise(() => {});
+}
+const save = (t) => localStorage.setItem(TKEY, JSON.stringify(t));
+const REC_ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+const recCode = () => { const r = crypto.getRandomValues(new Uint8Array(12)); const s = [...r].map((x) => REC_ABC[x % REC_ABC.length]).join(''); return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`; };
+const recNorm = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+/** İlk kurulum: ad + PIN; bir kez gösterilecek kurtarma kodunu döndürür (yalnız tuzlu özeti saklanır). Öğretmen zaten varsa null. */
+export function setupTeacher(name, pin) {
+  if (teacher() || !/^\d{6}$/.test(pin)) return null;
+  const salt = rnd(), recSalt = rnd(), code = recCode();
+  save({ name: name.trim().slice(0, 40), salt, pin: pinHash(pin, salt), recSalt, rec: pinHash(recNorm(code), recSalt), fail: 0, until: 0, at: Date.now() });
+  return code;
+}
+/** PIN girişi. 5 hatalı denemede 5 dakika kilit. → { ok } | { ok:false, why:'wrong'|'locked'|'none', wait } */
+export function teacherLogin(pin, now = Date.now()) {
+  const t = teacher(); if (!t) return { ok: false, why: 'none' };
+  if ((t.until || 0) > now) return { ok: false, why: 'locked', wait: Math.ceil((t.until - now) / 60000) };
+  if (pinHash(String(pin), t.salt) !== t.pin) { t.fail = (t.fail || 0) + 1; if (t.fail >= 5) { t.fail = 0; t.until = now + 5 * 60000; } save(t); return { ok: false, why: 'wrong', left: 5 - (t.fail || 0) }; }
+  t.fail = 0; t.until = 0; save(t);
   sessionStorage.setItem('era.teacher.ok', '1');
-  try { localStorage.setItem('era.teacher.log', JSON.stringify([Date.now(), ...JSON.parse(localStorage.getItem('era.teacher.log') || '[]')].slice(0, 10))); } catch { /* yok say */ }
-  return t;
+  try { localStorage.setItem('era.teacher.log', JSON.stringify([now, ...JSON.parse(localStorage.getItem('era.teacher.log') || '[]')].slice(0, 10))); } catch { /* yok say */ }
+  return { ok: true };
+}
+export const hasRecovery = () => !!teacher()?.rec;
+/** Kurtarma koduyla yeni PIN; başarılıysa yeni kurtarma kodu döner (eski kod geçersizleşir). Yanlışsa null. Kilit kuralı PIN ile ortak. */
+export function recoverTeacher(code, pin, now = Date.now()) {
+  const t = teacher(); if (!t?.rec || !/^\d{6}$/.test(pin)) return null;
+  if ((t.until || 0) > now) return null;
+  if (pinHash(recNorm(code), t.recSalt) !== t.rec) { t.fail = (t.fail || 0) + 1; if (t.fail >= 5) { t.fail = 0; t.until = now + 5 * 60000; } save(t); return null; }
+  const fresh = recCode(); t.salt = rnd(); t.pin = pinHash(pin, t.salt); t.recSalt = rnd(); t.rec = pinHash(recNorm(fresh), t.recSalt); t.fail = 0; t.until = 0; save(t);
+  return fresh;
+}
+/** Ayarlar: PIN doğrulanınca yeni kurtarma kodu üretir (eskisi geçersiz). */
+export function newRecoveryCode(pin) {
+  const t = teacher(); if (!t || pinHash(String(pin), t.salt) !== t.pin) return null;
+  const code = recCode(); t.recSalt = rnd(); t.rec = pinHash(recNorm(code), t.recSalt); save(t); return code;
 }
 
 /** Öğretmen görünen adını değiştirir. */
@@ -163,8 +182,8 @@ export async function mountTeacher(stage, o, say) {
   const [mx0, mx1] = o.menuX || [15, 262];
   const NAMES = { genel: 'Genel Bakış', sinifim: 'Sınıfım', gelisim: 'Öğrenci Gelişimi', etkinlik: 'Oyun Etkinlikleri', rapor: 'Kazanımlar ve Raporlar', gorev: 'Oyun Görevleri', rozet: 'Rozet ve Ödüller', ayar: 'Ayarlar' };
   for (const [k, y] of o.nav) hit(mx0, y - 31, mx1, y + 31, NAMES[k], () => { const to = NAV[k]; if (to) { if (!location.pathname.endsWith(to)) location.href = to; } else say(`${NAMES[k]} ekranı hazırlanıyor.`); });
-  if (o.bell) hit(...o.bell, 'Bildirimler', () => say('Yeni bildirim yok.'), '50%');
-  if (o.mail) hit(...o.mail, 'Mesajlar', () => say('Çocuk güvenliği nedeniyle uygulamada mesajlaşma yok.'), '50%');
+  if (o.bell) hit(...o.bell, 'Bildirimler', () => openPanel('Bildirimler', (l) => { fillItems(l, [{ icon: '⏳', title: 'Yükleniyor…' }]); teacherNotes().then((i) => fillItems(l, i)); }), '50%');
+  if (o.mail) hit(...o.mail, 'Duyurular', () => teacherMail(say), '50%');
   if (o.cls) hit(...o.cls, 'Sınıf seç', () => say('Bu cihazda tek sınıf var.'), '3cqw');
   const t = await gate();
   const [nx, ny] = o.name || [387, 24];
@@ -175,6 +194,17 @@ export async function mountTeacher(stage, o, say) {
     stage.append(p);
   };
   mk(t.name, nx, ny, 34, 800); mk('Sınıf Öğretmeni', nx, ny + 38, 24, 600);
+  if (o.bell) teacherNotes().then((i) => dot(stage, o.W, o.H, o.bell, i.filter((x) => x.tone === 'warn' || x.tone === 'bad').length)).catch(() => {});
+  // Boş durum: sınıf listesi boşsa (Sınıfım dışında) yönlendirme kartı
+  if (!(rosterOf() || []).length && !location.pathname.endsWith(NAV.sinifim)) {
+    const card = document.createElement('div'); card.setAttribute('role', 'status');
+    Object.assign(card.style, { position: 'fixed', left: '50%', bottom: '4dvh', transform: 'translateX(-50%)', zIndex: 15, display: 'flex', alignItems: 'center', gap: '14px', maxWidth: 'min(92vw,720px)',
+      padding: '14px 18px', borderRadius: '18px', background: '#fff', color: '#13235f', boxShadow: '0 0 0 3px #f0b400, 0 14px 34px #05123a88', font: '600 18px/1.35 system-ui, sans-serif' });
+    const tx = document.createElement('span'); tx.textContent = '👥 Sınıfında henüz öğrenci yok. Öğrenciler TC kimlik numarasıyla girebilsin diye önce Sınıfım ekranından ekle.';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Öğrenci Ekle';
+    Object.assign(b.style, { flex: 'none', minHeight: '48px', padding: '0 18px', border: 0, borderRadius: '14px', background: 'linear-gradient(#3ccf4e,#1e9e2e)', color: '#fff', font: '800 18px system-ui, sans-serif', cursor: 'pointer' });
+    b.onclick = () => (location.href = NAV.sinifim); card.append(tx, b); document.body.append(card);
+  }
   return t;
 }
 
@@ -192,3 +222,22 @@ export const saveEvents = (l) => localStorage.setItem('era.events', JSON.stringi
 /** Öğretmenin bu cihazda atadığı oyun görevleri: [{ id, gameId, title, outcome, due (YYYY-AA-GG), at }] */
 export const tasksOf = () => { try { return JSON.parse(localStorage.getItem('era.tasks') || '[]'); } catch { return []; } };
 export const saveTasks = (l) => localStorage.setItem('era.tasks', JSON.stringify(l.slice(0, 100)));
+
+/** Öğretmen bildirimleri: cihazdaki sınıf kaydından hesaplanır. */
+export async function teacherNotes() {
+  const games = await loadGames(), rows = await loadClass(games), tasks = tasksOf(), today = new Date().toISOString().slice(0, 10), weekAgo = Date.now() - 7 * 864e5;
+  const items = [], names = (l) => l.slice(0, 3).map((r) => r.name).join(', ') + (l.length > 3 ? ` ve ${l.length - 3} öğrenci daha` : '');
+  if (!rows.length) items.push({ icon: '👥', title: 'Sınıfında henüz öğrenci yok', text: 'Öğrencilerin TC ile girebilmesi için Sınıfım ekranından ekle.', tone: 'warn', href: NAV.sinifim });
+  for (const t of tasks) {
+    const g = games.find((x) => x.id === t.gameId), left = rows.filter((r) => !r.saves[t.gameId]?.snap?.done);
+    if (t.due && t.due < today && left.length) items.push({ icon: '⏰', title: `Süresi geçen görev: ${t.title || g?.name || ''}`, text: `${left.length} öğrenci henüz bitirmedi.`, tone: 'bad', href: NAV.gorev });
+    else if (t.due === today) items.push({ icon: '📅', title: `Bugün son gün: ${t.title || g?.name || ''}`, text: `${left.length} öğrenci henüz bitirmedi.`, tone: 'warn', href: NAV.gorev });
+  }
+  const help = rows.filter((r) => { const w = r.att.filter((a) => a.t > weekAgo); return w.length >= 5 && w.filter((a) => a.ok).length / w.length < 0.6; });
+  if (help.length) items.push({ icon: '🆘', title: `${help.length} öğrenci desteğe ihtiyaç duyuyor`, text: `Son 7 günde doğru oranı %60'ın altında: ${names(help)}.`, tone: 'warn', href: NAV.gelisim });
+  const idle = rows.filter((r) => r.active && !r.week); if (idle.length) items.push({ icon: '💤', title: `${idle.length} öğrenci bu hafta oynamadı`, text: names(idle), href: NAV.genel });
+  const never = rows.filter((r) => !r.active); if (rows.length && never.length) items.push({ icon: '🚀', title: `${never.length} öğrenci henüz hiç başlamadı`, text: names(never), href: NAV.sinifim });
+  const codes = rows.filter((r) => parentState(r.id) === 'code').length; if (codes) items.push({ icon: '👪', title: `${codes} veli kodu henüz kullanılmadı`, text: 'Veliler kodu kullanıp onay verince erişim açılır.', href: NAV.sinifim });
+  const worked = rows.filter((r) => r.weekGames.length).length; if (worked) items.push({ icon: '✅', title: `Bu hafta ${worked} öğrenci çalıştı`, tone: 'ok', href: NAV.etkinlik });
+  return items;
+}

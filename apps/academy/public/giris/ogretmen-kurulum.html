@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12237a">
+<title>ERA Academy — İlk Kurulum</title>
+<link rel="stylesheet" href="giris-sayfa.css">
+</head>
+<!-- Sahne: sahibin Öğrenci Girişi görseli; başlık hapı ve panel görseldeki çizimin üstünde HTML. Bu cihazda öğretmen paneli ilk kez kurulur; bir kez gösterilen kurtarma kodu verilir. -->
+<body>
+<main class="stage" aria-label="ERA Academy — İlk Kurulum">
+  <button class="back" type="button" id="back">Geri</button>
+  <h1 class="pill"><span aria-hidden="true">🛠️</span><b id="pt" style="font-weight:900">İlk Kurulum</b></h1>
+  <section class="lp">
+    <form id="f1" class="scroll" novalidate>
+      <p><b>Öğretmen paneli kurulumu.</b> Bu tablette paneli yalnız sen açabilmelisin. Adını ve 6 haneli bir PIN belirle.</p>
+      <label class="f"><i aria-hidden="true">👤</i><span class="sr">Görünen adın</span><input id="name" maxlength="40" autocomplete="off" placeholder="Görünen adın (ör. Sınıf öğretmeni)"></label>
+      <label class="f"><i aria-hidden="true">🔒</i><span class="sr">PIN</span><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN (6 hane)"></label>
+      <label class="f"><i aria-hidden="true">🔁</i><span class="sr">PIN tekrar</span><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN tekrar"></label>
+      <label class="chk"><input type="checkbox" id="ok1"><span>Öğrenci kayıtlarının yalnız bu cihazda tutulduğunu, hiçbir sunucuya gönderilmediğini ve paneli başkasıyla paylaşmayacağımı biliyorum.</span></label>
+      <div class="err" id="e1" role="alert"></div>
+      <button class="go" type="submit">Kurulumu Tamamla</button>
+    </form>
+    <div id="f2" class="scroll" hidden>
+      <p><b>Kurtarma kodun:</b> PIN'ini unutursan paneli bu kodla açarsın. Kâğıda yaz ve güvenli yerde sakla. <b>Bir kez gösterilir.</b></p>
+      <div class="code" id="code" aria-live="polite"></div>
+      <label class="chk"><input type="checkbox" id="ok2"><span>Kurtarma kodunu yazdım.</span></label>
+      <div class="err" id="e2" role="alert"></div>
+      <button class="go" type="button" id="done">Panele Geç</button>
+    </div>
+  </section>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import './durum.js';
+const $ = (id) => document.getElementById(id);
+const toast = $('toast'); let tm;
+const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
+import { teacher, setupTeacher, teacherLogin } from './ogretmen.js';
+if (teacher() && !sessionStorage.getItem('era.setup')) location.replace(`ogretmen-giris.html?next=${encodeURIComponent(next)}`);
+digits($('p1')); digits($('p2')); $('name').focus();
+$('back').onclick = () => (location.href = 'index.html');
+$('f1').onsubmit = (e) => {
+  e.preventDefault();
+  const n = $('name').value.trim(), a = $('p1').value, b = $('p2').value;
+  const err = !n ? 'Adını yaz.' : !/^\d{6}$/.test(a) ? 'PIN 6 haneli olmalı.' : /^(\d)\1{5}$|^(012345|123456|234567|345678|456789|987654|876543|765432|654321|543210)$/.test(a) ? 'Tahmini kolay bir PIN seçme (ör. 111111, 123456).' : a !== b ? 'PIN\'ler aynı değil.' : !$('ok1').checked ? 'Onay kutusunu işaretle.' : null;
+  if (err) { $('e1').textContent = err; return; }
+  const code = setupTeacher(n, a);
+  if (!code) { $('e1').textContent = 'Bu cihazda öğretmen paneli zaten kurulu.'; return; }
+  sessionStorage.setItem('era.setup', '1'); teacherLogin(a); $('p1').value = $('p2').value = '';
+  $('code').textContent = code; $('f1').hidden = true; $('f2').hidden = false; $('ok2').focus();
+};
+$('done').onclick = () => { if (!$('ok2').checked) { $('e2').textContent = 'Kodu yazdığını onayla.'; return; } sessionStorage.removeItem('era.setup'); location.href = next; };
+</script>
+</body>
+</html>

@@ -32,3 +32,10 @@ export function displayName(sid: string | null, store: Storage | null = ls()): s
   const v = store?.getItem(nameKey(sid))?.trim();
   return v ? v.slice(0, 24) : null;
 }
+
+/** Öğrencinin Ayarlar ekranında hazır listeden seçtiği takma ad (en çok 24 karakter) ya da null. */
+export function nickname(sid: string | null, store: Storage | null = ls()): string | null {
+  if (!sid) return null;
+  const v = store?.getItem(`era.nick.${sid}`)?.trim();
+  return v ? v.slice(0, 24) : null;
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Ödüllerim</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Ödüllerim"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, prog, badges } from './ogrenci-sayfa.js';
+import { RANKS, RANK_NAMES } from './ogrenci-veri.js';
+const { body, c } = await page({ title: 'Ödüllerim', sub: 'Yıldızların, rütben ve rozetlerin', icon: '🏆' });
+const careful = Object.values(c.st.saves).reduce((a, s) => a + Object.values(s?.taskStars || {}).filter((x) => x === 3).length, 0);
+const B = badges(c), got = B.filter((b) => b.has).length;
+body.append(h('div', { class: 'grid', style: { '--cols': 4 } },
+  h('div', { class: 'card stat' }, h('p', {}, '⭐ Yıldız'), h('p', { class: 'big' }, c.stars), h('p', { class: 'muted' }, 'Tüm oyunlarda')),
+  h('div', { class: 'card stat' }, h('p', {}, '💎 Puan'), h('p', { class: 'big' }, c.stars * 10), h('p', { class: 'muted' }, 'Yıldız × 10')),
+  h('div', { class: 'card stat' }, h('p', {}, '❤️ Dikkatli çözüm'), h('p', { class: 'big' }, careful), h('p', { class: 'muted' }, 'İpucusuz 3 yıldız')),
+  h('button', { class: 'card stat tile', type: 'button', onclick: () => (location.href = 'ogrenci-rutbe.html') }, h('p', {}, '🛡️ Rütbem'), h('p', { class: 'big', style: { fontSize: '2.1cqw' } }, RANK_NAMES[c.rank]), h('p', { class: 'muted' }, c.rank < 3 ? `Sonraki: ${RANKS[c.rank + 1] - c.stars} yıldız ›` : 'En yüksek rütbe ›'))));
+body.append(h('h2', { class: 'sec' }, `Rozetlerim (${got} / ${B.length})`),
+  h('div', { class: 'grid', style: { '--cols': 5 } }, B.map((b) => h('div', { class: 'card stat', style: { opacity: b.has ? 1 : 0.8 } },
+    h('p', { style: { fontSize: '3.6cqw', lineHeight: 1, filter: b.has ? 'none' : 'grayscale(1)' }, 'aria-hidden': 'true' }, b.icon),
+    h('h3', { style: { margin: '.4cqw 0 .2cqw' } }, b.name), h('p', { class: 'muted', style: { fontSize: '1.2cqw' } }, b.rule),
+    prog(b.v / b.t, `${b.name} ilerlemesi`), b.has ? h('span', { class: 'chip ok' }, '✓ Kazanıldı') : h('span', { class: 'chip' }, `${b.v} / ${b.t}`)))));
+body.append(h('p', { class: 'card', style: { marginTop: '1.2cqw' } }, '🔒 Ödüller satın alınmaz ve kaybedilmez; yalnız öğrenerek kazanılır. Sınıf sıralaması yoktur: kendi ilerlemenle yarışırsın.'));
+</script>
+</body>
+</html>

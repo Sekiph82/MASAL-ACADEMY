@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Ayarlar</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Ayarlar"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, SID } from './ogrenci-sayfa.js';
+const { body, say, c } = await page({ title: 'Ayarlar', sub: 'Ses, yazı boyutu, görünen ad ve hesap', icon: '⚙️' });
+const K = (k) => `era.${k}.${SID || 'misafir'}`, get = (k) => { try { return localStorage.getItem(K(k)); } catch { return null; } };
+const put = (k, v) => { try { v == null ? localStorage.removeItem(K(k)) : localStorage.setItem(K(k), v); } catch { /* yok say */ } };
+const sw = (on, label, fn) => { const b = h('button', { class: 'sw', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': label }); b.onclick = () => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', String(v)); fn(v); }; return b; };
+const opts = (list, cur, fn) => { const w = h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '.6cqw' } }); const draw = (v) => w.replaceChildren(...list.map(([k, t]) => h('button', { class: 'opt', type: 'button', 'aria-pressed': String(k === v), onclick: () => { fn(k); draw(k); } }, t))); draw(cur); return w; };
+const NICKS = ['Yıldız Kaşif', 'Bilge Baykuş', 'Hızlı Roket', 'Neşeli Robot', 'Cesur Kartal', 'Parlak Atom', 'Mavi Balina', 'Meraklı Tilki'];
+const real = (() => { try { return SID && localStorage.getItem(`era.name.${SID}`); } catch { return null; } })();
+body.append(h('div', { class: 'grid', style: { '--cols': 2 } },
+  h('div', { class: 'card' }, h('h2', {}, '🔊 Ses'),
+    h('div', { class: 'row' }, h('p', { style: { flex: 1 } }, 'Oyun sesleri ve müzik'), sw(get('mute') !== '1', 'Oyun sesleri', (v) => { put('mute', v ? null : '1'); say(v ? 'Oyun sesleri açık.' : 'Oyun sesleri kapalı. Oyun açılınca sessiz başlar.'); })),
+    h('p', { class: 'muted' }, 'Tercihin oyun açılınca uygulanır; bu cihazda senin hesabına kaydedilir.')),
+  h('div', { class: 'card' }, h('h2', {}, '🔠 Yazı boyutu'), opts([['n', 'Normal'], ['l', 'Büyük']], get('fs') === 'l' ? 'l' : 'n', (v) => { put('fs', v === 'l' ? 'l' : null); document.documentElement.classList.toggle('fs-l', v === 'l'); say(v === 'l' ? 'Bu ekranlarda yazılar büyüdü.' : 'Yazı boyutu normal.'); }),
+    h('p', { class: 'muted' }, 'Menü ekranlarında geçerlidir; oyunların yazıları tablete göre ayarlıdır.')),
+  h('div', { class: 'card' }, h('h2', {}, '🦸 Görünen ad'), h('p', {}, `Sınıf listesindeki adın: ${real || '— (öğretmen henüz eklemedi)'}`),
+    h('div', { class: 'row', style: { margin: '.4cqw 0' } }, h('p', { style: { flex: 1 } }, 'Ekranlarda takma adımı göster'),
+      sw(!!get('nick'), 'Takma ad kullan', (v) => { put('nick', v ? get('nick') || NICKS[0] : null); say(v ? `Takma adın: ${get('nick')}` : 'Sınıf listesindeki adın gösterilecek.'); setTimeout(() => location.reload(), 900); })),
+    opts(NICKS.map((n) => [n, n]), get('nick'), (v) => { put('nick', v); say(`Takma adın: ${v}`); setTimeout(() => location.reload(), 900); }),
+    h('p', { class: 'muted' }, 'Takma adlar hazır listeden seçilir; kişisel bilgi yazılmaz.')),
+  h('div', { class: 'card' }, h('h2', {}, '🔐 Hesap'), h('p', {}, 'Giriş: TC kimlik numaran ve son 6 hanesi. Şifren değiştirilemez; sorun olursa öğretmenine söyle.'),
+    h('p', { class: 'muted' }, 'TC numaran bu cihazda saklanmaz; yalnız ondan türetilen gizli bir kimlik tutulur. Verilerin hiçbir yere gönderilmez.'),
+    h('button', { class: 'btn red', type: 'button', style: { marginTop: '.6cqw' }, onclick: () => { try { localStorage.removeItem('era.session'); localStorage.removeItem('era.remember'); } catch { /* yok say */ } location.href = 'ogrenci.html'; } }, '🚪 Çıkış Yap'))));
+</script>
+</body>
+</html>

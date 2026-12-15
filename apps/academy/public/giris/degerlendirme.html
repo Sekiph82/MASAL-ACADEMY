@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Oyun Sonrası Değerlendirme</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Oyun Sonrası Değerlendirme"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, pct, prog, empty, catalog, play, errorLevels, levelState } from './ogrenci-sayfa.js';
+const q = new URLSearchParams(location.search);
+const cat = await catalog();
+const games = cat.subjects.flatMap((s) => s.games.map((g) => ({ ...g, subjectName: s.name })));
+const g = games.find((x) => x.id === q.get('oyun')) || games[0];
+const { head, body, c } = await page({ title: 'Oyun Sonrası Değerlendirme', sub: g ? `${g.title} • ${g.subjectName}` : '', icon: '📋', back: 'ana.html' });
+head.append(h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, '▶ Oyuna dön'), h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ana.html') }, '🏠 Ana sayfa'));
+const A = c.st.attempts.filter((a) => String(a.familyId || '').startsWith(g.id)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+const L = (lid) => g.levels.find((l) => l.levelId === lid), lidOf = (a) => String(a.familyId).split(':')[0];
+if (!A.length) {
+  body.append(empty('📝', 'Henüz değerlendirilecek çözüm yok', `${g.title} oyununda görev çözdükçe burada soru soru sonuçların, kazanımların ve önerilen tekrarların görünür.`,
+    h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, '▶ Oyuna başla')));
+} else {
+  const ind = A.filter((a) => a.novel), exam = A.filter((a) => a.phase === 'exam' || a.phase === 'assessment');
+  const rate = (l) => (l.length ? l.filter((a) => a.correct).length / l.length : null);
+  body.append(h('div', { class: 'grid', style: { '--cols': 4 } },
+    h('div', { class: 'card stat' }, h('p', {}, '🧩 Çözüm adımı'), h('p', { class: 'big' }, A.length), h('p', { class: 'muted' }, `doğru ${pct(rate(A))}`)),
+    h('div', { class: 'card stat' }, h('p', {}, '🧑‍🎓 Bağımsız görev'), h('p', { class: 'big' }, ind.length ? pct(rate(ind)) : '—'), h('p', { class: 'muted' }, `${ind.filter((a) => a.correct).length} / ${ind.length} doğru`)),
+    h('div', { class: 'card stat' }, h('p', {}, '💡 İpucusuz doğru'), h('p', { class: 'big' }, A.filter((a) => a.correct && !a.helpLevel).length), h('p', { class: 'muted' }, 'adım')),
+    h('div', { class: 'card stat' }, h('p', {}, '📝 Sınav soruları'), h('p', { class: 'big' }, exam.length ? pct(rate(exam)) : '—'), h('p', { class: 'muted' }, exam.length ? `${exam.filter((a) => a.correct).length} / ${exam.length} doğru` : 'sınav seviyesine gelince'))));
+  // Kazanım analizi
+  const outs = [...new Set([...(g.outcomeIds || []), ...g.levels.flatMap((l) => l.outcomeIds || [])])];
+  body.append(h('h2', { class: 'sec' }, '🎯 Kazanım analizi'), h('div', { class: 'grid', style: { '--cols': Math.min(3, Math.max(1, outs.length)) } }, outs.map((id) => {
+    const o = c.outcome(id), X = A.filter((a) => (a.outcomeIds || []).includes(id)), I = X.filter((a) => a.novel), r = rate(X);
+    const st = c.mastered.has(id) ? ['ok', '✓ Öğrenildi'] : !X.length ? ['lock', 'Henüz ölçülmedi'] : (rate(I) ?? r) >= 0.8 ? ['warn', 'Neredeyse'] : ['bad', 'Tekrar gerekli'];
+    return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', {}, o.code || id), h('span', { class: 'sp' }), h('span', { class: `chip ${st[0]}` }, st[1])),
+      h('p', {}, o.topic || ''), prog(r || 0, `${o.code || id} doğru oranı`),
+      h('p', { class: 'muted' }, X.length ? `${X.length} adım • doğru ${pct(r)} • bağımsız ${I.filter((a) => a.correct).length}/${I.length} • ipucusuz doğru ${X.filter((a) => a.correct && !a.helpLevel).length}` : 'Bu kazanımın seviyelerine henüz gelmedin.'));
+  })));
+  // Eksik seviyeye yönlendirme
+  const ls = levelState(c.st.saves[g.id]), recs = errorLevels(g, A).slice(0, 4);
+  body.append(h('h2', { class: 'sec' }, '🔁 Eksik becerine göre önerilen seviyeler'));
+  body.append(recs.length ? h('div', { class: 'grid', style: { '--cols': 2 } }, recs.map((e) => {
+    const open = e.index <= ls.unlocked;
+    return h('div', { class: 'card lvl' }, h('span', { class: 'n', 'aria-hidden': 'true' }, e.index + 1),
+      h('div', {}, h('h3', {}, e.title), h('p', { class: 'muted' }, `${e.n} hatalı adım bu beceriye işaret ediyor (${[...e.codes].join(', ')}).`)),
+      h('button', { class: `btn ${open ? '' : 'grey'}`, type: 'button', disabled: !open, onclick: () => (location.href = play(g.id, e.levelId)) }, open ? 'Seviyeye git' : '🔒'));
+  })) : h('p', { class: 'card ok' }, '✓ Hatalı adımların bir beceride toplanmıyor; tekrar önerisi yok.'));
+  // Tekrar ölçüm
+  const snap = c.st.saves[g.id] || {}, retest = (snap.retest || []).length || (snap.pendingRetest || []).length;
+  body.append(h('h2', { class: 'sec' }, '📏 Tekrar ölçüm'), h('div', { class: 'card row' },
+    h('p', { style: { flex: 1 } }, retest ? `Sınavda yanlış yaptığın ${retest} soru için farklı sayılarla ve farklı bağlamla tekrar ölçüm hazır. Önce önerilen seviyeleri tekrar et, sonra devam et.`
+      : snap.done ? '✓ Oyunu bitirdin. Sınavdaki yanlışların için tekrar ölçüm tamamlandı ya da gerekmedi.' : 'Sınav seviyesinde yanlış yaparsan, oyun sonunda aynı kazanımı farklı sorularla yeniden ölçer.'),
+    retest ? h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, '▶ Tekrar ölçüme geç') : null));
+  // Soru bazında sonuçlar
+  const byQ = new Map(); for (const a of A) { const e = byQ.get(a.questionId) || { tries: [], a }; e.tries.push(a); e.a = a; byQ.set(a.questionId, e); }
+  const rows = [...byQ.values()].reverse().slice(0, 60);
+  body.append(h('h2', { class: 'sec' }, `🧾 Soru bazında sonuçlar (son ${rows.length})`), h('div', { class: 'card', style: { padding: '.6cqw 1cqw' } }, h('table', { class: 'q' },
+    h('thead', {}, h('tr', {}, ['Soru', 'Seviye', 'Sonuç', 'Deneme', 'İpucu', 'Hata → önerilen seviye', 'Kazanım'].map((t) => h('th', { scope: 'col' }, t)))),
+    h('tbody', {}, rows.map(({ a, tries }) => {
+      const lv = L(lidOf(a)), err = (a.errorCodes || []).map((code) => L(g.errorToLevel?.[code])?.title).filter(Boolean);
+      return h('tr', {}, h('td', {}, String(a.questionId).replace(`${g.id}-`, '')), h('td', {}, lv ? `${g.levels.indexOf(lv) + 1}. ${lv.title}` : '—'),
+        h('td', { class: a.correct ? 'ok' : 'bad' }, a.correct ? '✓ Doğru' : '✗ Yanlış'), h('td', {}, tries.length), h('td', {}, a.helpLevel ? `${a.helpLevel}. düzey` : 'yok'),
+        h('td', {}, err.length ? err.join(', ') : '—'), h('td', {}, (a.outcomeIds || []).map((o) => c.outcome(o).code || o).join(', ') || 'önkoşul'));
+    })))));
+}
+body.append(h('div', { class: 'card', style: { marginTop: '1.2cqw' } }, h('h3', {}, '🏛️ MEB değerlendirmesi'),
+  h('p', {}, 'İzinli resmî MEB soruları henüz eklenmedi: kaynak ve kullanım hakkı doğrulaması bekliyor. Bu sayfadaki tüm sorular ERA Academy\'nin özgün sorularıdır; MEB sorusu değildir.'),
+  h('p', { class: 'muted' }, 'Toplam puan tek başına değerlendirme değildir: her soru, kazanımı ve hatanın nedeniyle birlikte gösterilir.')));
+</script>
+</body>
+</html>

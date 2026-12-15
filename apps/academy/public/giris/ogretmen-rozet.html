@@ -19,6 +19,7 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
+  import { masteredSet } from './ustalik.js';
   import { mountTeacher, loadClass, loadGames, dialog } from './ogretmen.js';
   import { labels, el } from './ekran.js';
   import { toaster } from './ogrenci-veri.js';
@@ -32,7 +33,7 @@
   const rows = await loadClass(games);
   const careful = (r) => Object.values(r.saves).reduce((a, s) => a + Object.values(s.snap?.taskStars || {}).filter((x) => x === 3).length, 0);
   const doneG = (r) => games.filter((g) => r.saves[g.id]?.snap?.done).length;
-  const mastered = (r) => new Set(r.att.filter((a) => a.ok && !a.help && a.novel).flatMap((a) => a.oc)).size;
+  const mastered = (r) => masteredSet(r.att).size;
   const subj = (r) => new Set(games.filter((g) => r.saves[g.id]).map((g) => g.subject)).size;
   // [ad, kural, ilerleme(r) -> [değer, hedef]]
   const EARN = [['Yıldız Toplayıcı', '60 yıldız', (r) => [r.stars, 60]], ['İlk Oyun', 'Bir oyuna başla', (r) => [r.active ? 1 : 0, 1]], ['Görev Tamamlayıcı', 'Bir seviye bitir', (r) => [r.lvDone, 1]],

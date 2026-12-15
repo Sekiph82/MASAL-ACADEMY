@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — İlerlemem</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — İlerlemem"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, pct, prog, empty, artStyle, crop, play, weekStart, when } from './ogrenci-sayfa.js';
+import { RANK_NAMES } from './ogrenci-veri.js';
+const { body, c } = await page({ title: 'İlerlemem', sub: 'Profilin ve tüm derslerdeki gelişimin', icon: '📊' });
+const outs = [...new Set(c.games.flatMap((g) => g.outcomes))];
+body.append(h('div', { class: 'card row', style: { gap: '1.4cqw' } },
+  h('span', { class: 'avatar', style: crop(['matematik.webp', 1671, 941], [410, 8, 496, 94]), 'aria-hidden': 'true' }),
+  h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', { style: { fontSize: '2.2cqw' } }, c.name), h('p', { class: 'muted' }, `6. Sınıf • Ortaokul • Rütbe: ${RANK_NAMES[c.rank]}`)),
+  h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-ayar.html') }, '⚙️ Ayarlar')));
+body.append(h('div', { class: 'grid', style: { '--cols': 4, marginTop: '1cqw' } },
+  h('div', { class: 'card stat' }, h('p', {}, '🏁 Seviye'), h('p', { class: 'big' }, `${c.lvDone} / ${c.totalLv}`), prog(c.totalLv ? c.lvDone / c.totalLv : 0, 'Seviye ilerlemesi')),
+  h('button', { class: 'card stat tile', type: 'button', onclick: () => (location.href = 'ogrenci-kazanimlar.html') }, h('p', {}, '🎯 Kazanım'), h('p', { class: 'big' }, `${outs.filter((o) => c.mastered.has(o)).length} / ${outs.length}`), h('p', { class: 'muted' }, 'Kazanımlarım ›')),
+  h('div', { class: 'card stat' }, h('p', {}, '✅ Doğru oranı'), h('p', { class: 'big' }, c.att.length ? pct(c.rate(c.att)) : '—'), h('p', { class: 'muted' }, `${c.att.length} çözüm adımı`)),
+  h('div', { class: 'card stat' }, h('p', {}, '📅 Bu hafta'), h('p', { class: 'big' }, `${c.days(weekStart())} gün`), h('p', { class: 'muted' }, 'çalıştığın gün'))));
+body.append(h('h2', { class: 'sec' }, 'Oyunlarım'));
+if (!c.played.length) body.append(empty('🚀', 'Henüz oyun oynamadın', 'İlk oyununu seç; ilerlemen burada görünecek.', h('button', { class: 'btn', type: 'button', onclick: () => (location.href = 'ogrenci-oyunlar.html?t=tum') }, '🎮 Oyun seç')));
+else body.append(h('div', { class: 'grid', style: { '--cols': 2 } }, c.games.map((g) => {
+  const snap = c.st.saves[g.id], p = c.progress(g), r = c.gameRate(g);
+  return h('div', { class: 'card row', style: { gap: '1.2cqw', alignItems: 'stretch' } },
+    h('div', { class: 'art', style: { ...artStyle(g.id, g.subject), width: '13cqw', height: 'auto', margin: 0, flex: 'none' } }),
+    h('div', { style: { flex: 1, minWidth: 0 } }, h('h3', {}, g.name), h('p', { class: 'muted' }, `${g.subjectName} • son: ${when(c.st.savedAt[g.id])}`),
+      prog(p, `${g.name} ilerlemesi`), h('p', {}, snap ? `İlerleme ${pct(p)} • doğru ${r == null ? '—' : pct(r)}` : 'Başlanmadı'),
+      h('div', { class: 'row', style: { marginTop: '.5cqw', flexWrap: 'wrap' } },
+        h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, snap ? '▶ Devam' : '▶ Başla'),
+        snap ? h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `degerlendirme.html?oyun=${g.id}`) }, '📋 Değerlendirme') : null)));
+})));
+body.append(h('h2', { class: 'sec' }, 'Derslere göre'), h('div', { class: 'grid', style: { '--cols': 5 } }, c.subjects.map((s) => {
+  const gs = c.games.filter((g) => g.subject === s.id), p = gs.length ? gs.reduce((a, g) => a + c.progress(g), 0) / gs.length : 0;
+  return h('button', { class: 'card tile', type: 'button', onclick: () => (location.href = s.id === 'MAT' ? 'matematik.html' : `ders.html?d=${s.id}`) },
+    h('h3', { style: { fontSize: '1.35cqw' } }, s.name), gs.length ? [prog(p, `${s.name} ilerlemesi`), h('p', {}, pct(p))] : h('p', { class: 'muted' }, 'Oyun hazırlanıyor'));
+})));
+</script>
+</body>
+</html>

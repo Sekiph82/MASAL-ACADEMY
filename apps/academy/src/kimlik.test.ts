@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error — public/ altındaki saf JS modülü
-import { addStudent, checkLogin, checkParentPin, issueParentCode, parentLogin, parentState, setParentPin, sha256, studentId, tcValid } from '../public/giris/kimlik.js';
+import { addStudent, checkLogin, checkParentPin, issueParentCode, parentConsent, parentLogin, parentState, setParentConsent, setParentPin, sha256, studentId, tcValid } from '../public/giris/kimlik.js';
 
 function mem(): Storage {
   const m = new Map<string, string>();
@@ -10,7 +10,7 @@ function mem(): Storage {
 // Algoritmaya uyan, gerçek kişiye ait olmayan deneme numarası üret (ilk 9 hane seçilir, kontrol haneleri hesaplanır)
 function fakeTc(nine: string): string {
   const d = [...nine].map(Number);
-  const d10 = ((((d[0] + d[2] + d[4] + d[6] + d[8]) * 7 - (d[1] + d[3] + d[5] + d[7])) % 10) + 10) % 10;
+  const d10 = (((((d[0] ?? 0) + (d[2] ?? 0) + (d[4] ?? 0) + (d[6] ?? 0) + (d[8] ?? 0)) * 7 - ((d[1] ?? 0) + (d[3] ?? 0) + (d[5] ?? 0) + (d[7] ?? 0))) % 10) + 10) % 10;
   const d11 = (d.reduce((a, b) => a + b, 0) + d10) % 10;
   return nine + d10 + d11;
 }
@@ -73,5 +73,14 @@ describe('veli erişimi', () => {
     for (let i = 0; i < 5; i++) parentLogin(tc, 'YANLIS00', s, 1000);
     expect(parentLogin(tc, 'YANLIS00', s, 2000)).toMatchObject({ ok: false, why: 'locked' });
     expect(parentLogin(tc, 'YANLIS00', s, 1000 + 5 * 60000 + 1).why).toBe('wrong');
+  });
+  it('veli onayı kaydedilir; yeni veli kodu onayı sıfırlar', () => {
+    const s = mem(); addStudent(tc, 'Deneme Öğrenci', s); const id = studentId(tc);
+    issueParentCode(id, s);
+    expect(parentConsent(id, s)).toBeNull();
+    expect(setParentConsent(id, s, 1234)).toBe(true);
+    expect(parentConsent(id, s)).toBe(1234);
+    issueParentCode(id, s);
+    expect(parentConsent(id, s)).toBeNull();
   });
 });

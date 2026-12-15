@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Rütbem</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Rütbem"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, prog, crop } from './ogrenci-sayfa.js';
+import { RANKS, RANK_NAMES } from './ogrenci-veri.js';
+const { body, c } = await page({ title: 'Rütbem', sub: 'Rütbe yalnız topladığın yıldızlara bağlıdır', icon: '🛡️' });
+const shield = crop(['matematik.webp', 1671, 941], [1458, 152, 1592, 268]);
+const next = RANKS[c.rank + 1];
+body.append(h('div', { class: 'card row', style: { gap: '1.6cqw' } },
+  h('span', { style: { ...shield, width: '10cqw', height: '8.7cqw', flex: 'none' }, 'aria-hidden': 'true' }),
+  h('div', { style: { flex: 1 } }, h('p', { class: 'muted' }, 'Şu anki rütben'), h('p', { class: 'big' }, `${RANK_NAMES[c.rank]} • Seviye ${c.rank + 1}`),
+    next ? [prog((c.stars - RANKS[c.rank]) / (next - RANKS[c.rank]), 'Sonraki rütbeye ilerleme'), h('p', {}, `⭐ ${c.stars} / ${next} — ${RANK_NAMES[c.rank + 1]} rütbesine ${next - c.stars} yıldız kaldı.`)]
+      : h('p', { class: 'ok' }, `⭐ ${c.stars} — en yüksek rütbedesin!`))));
+body.append(h('h2', { class: 'sec' }, 'Rütbe basamakları'),
+  h('div', { class: 'grid', style: { '--cols': 4 } }, RANKS.map((v, i) => h('div', { class: 'card stat', style: i === c.rank ? { boxShadow: '0 0 0 .35cqw #ffd43b, 0 .25cqw .6cqw #0a1a5c55' } : {} },
+    h('span', { style: { ...shield, display: 'block', margin: '0 auto', width: '7cqw', height: '6cqw', filter: i <= c.rank ? 'none' : 'grayscale(1) opacity(.6)' }, 'aria-hidden': 'true' }),
+    h('h3', {}, RANK_NAMES[i]), h('p', { class: 'muted' }, `Seviye ${i + 1} • ⭐ ${v}+`),
+    i < c.rank ? h('span', { class: 'chip ok' }, '✓ Geçildi') : i === c.rank ? h('span', { class: 'chip warn' }, 'Şu an buradasın') : h('span', { class: 'chip lock' }, '🔒')))));
+body.append(h('div', { class: 'card', style: { marginTop: '1.2cqw' } }, h('h3', {}, 'Rütbe nasıl kazanılır?'),
+  h('p', {}, '⭐ Her görevi çözünce yıldız kazanırsın; ipucusuz ve ilk denemede çözersen daha çok yıldız alırsın.'),
+  h('p', {}, '🛡️ Rütbe hiç düşmez, yıldız kaybedilmez. Süre baskısı yoktur: acele etmeden düşünerek çöz.')));
+</script>
+</body>
+</html>

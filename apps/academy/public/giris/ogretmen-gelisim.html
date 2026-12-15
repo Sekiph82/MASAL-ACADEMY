@@ -28,6 +28,7 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
+  import { masteredSet } from './ustalik.js';
   import { mountTeacher, loadClass, loadGames, dialog } from './ogretmen.js';
   import { labels, el, barCls, ring } from './ekran.js';
   import { toaster, fit, progressOf, GAME_LEVELS, RANKS, RANK_NAMES } from './ogrenci-veri.js';
@@ -116,7 +117,7 @@
         [s.snap?.done ? '✅ Tamamlandı' : `Devam ediyor ${pct(p)}`, 1645, y, { s: 16, a: 'r', w: 800, c: s.snap?.done ? '#1f9a2c' : '#1f5fd0' }], [when, 1645, y + 22, { s: 15, a: 'r', ...DK }]]);
     });
     // kazanımlar
-    const all = new Set(games.flatMap((g) => g.outcomes)), got = new Set(r.att.filter((a) => a.ok && !a.help && a.novel).flatMap((a) => a.oc).filter((o) => all.has(o)));
+    const all = new Set(games.flatMap((g) => g.outcomes)), got = new Set([...masteredSet(r.att)].filter((o) => all.has(o)));
     const wk = r.att.filter((a) => a.t >= Date.now() - 7 * 864e5).length;
     L([['🎯', 295, 810, { s: 22, a: 'c' }], ['Kazanılan Kazanım', 328, 810, { s: 19, ...DK }], [`${got.size} / ${all.size}`, 655, 810, { s: 19, a: 'r', w: 800, ...DK }],
       ['⭐', 295, 851, { s: 22, a: 'c' }], ['Doğru Oranı', 328, 851, { s: 19, ...DK }], [r.att.length ? pct(sv) : '—', 655, 851, { s: 19, a: 'r', w: 800, ...DK }],

@@ -123,3 +123,10 @@ export function setParentPin(id, pin, store = globalThis.localStorage) {
 export function checkParentPin(id, pin, store = globalThis.localStorage) {
   const p = readP(id, store); return !!(p && p.pin && slow(String(pin), p.salt) === p.pin);
 }
+/** Veli onayı (açık rıza): veri işleme bilgilendirmesini okuyup onayladığı an. Yeni veli kodu onayı sıfırlar. */
+export const CONSENT_VERSION = 1;
+export function setParentConsent(id, store = globalThis.localStorage, now = Date.now()) {
+  const p = readP(id, store); if (!p) return false;
+  p.consent = { v: CONSENT_VERSION, at: now }; store.setItem(PKEY(id), JSON.stringify(p)); return true;
+}
+export const parentConsent = (id, store = globalThis.localStorage) => { const c = readP(id, store)?.consent; return c && c.v === CONSENT_VERSION ? c.at : null; };

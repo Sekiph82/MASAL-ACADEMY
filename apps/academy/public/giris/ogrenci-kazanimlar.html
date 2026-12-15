@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Kazanımlarım</title>
+<link rel="stylesheet" href="ekran.css">
+<link rel="stylesheet" href="ogrenci-sayfa.css">
+</head>
+<!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
+<body style="--img:url(matematik.webp);--ar:1671/941">
+<main class="stage" id="stage" aria-label="ERA Academy — Kazanımlarım"></main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import { page, h, pct, prog, empty, catalog } from './ogrenci-sayfa.js';
+const q = new URLSearchParams(location.search);
+const [cat, P] = await Promise.all([catalog(), page({ title: 'Kazanımlarım', sub: 'Açık oyunların öğrettiği resmî öğrenme çıktıları', icon: '🎯' })]);
+const { body, c } = P;
+const subs = cat.subjects.filter((s) => s.games.length && (!q.get('d') || s.id === q.get('d')));
+body.append(h('p', { class: 'card' }, '🎯 Bir kazanım, ', h('b', {}, 'yeni görevlerde en az iki kez ipucusuz'), ' doğru çözünce ve ', h('b', {}, 'son denemen de doğruysa'), ' "Öğrendim" olur. Tek bir şanslı doğru sayılmaz.'));
+if (!subs.length) body.append(empty('📚', 'Bu derste henüz kazanım yok', 'Dersin oyunu açılınca kazanımları burada görünür.'));
+for (const s of subs) {
+  const outs = [...new Set(s.games.flatMap((g) => [...(g.outcomeIds || []), ...(g.levels || []).flatMap((l) => l.outcomeIds || [])]))];
+  body.append(h('h2', { class: 'sec' }, `${s.name} (${outs.filter((o) => c.mastered.has(o)).length} / ${outs.length})`));
+  body.append(h('div', { class: 'grid', style: { '--cols': 2 } }, outs.map((id) => {
+    const o = c.outcome(id), A = c.att.filter((a) => a.oc.includes(id)), ind = A.filter((a) => a.novel), r = c.rate(A);
+    const st = c.mastered.has(id) ? h('span', { class: 'chip ok' }, '✓ Öğrendim') : A.length ? h('span', { class: 'chip warn' }, 'Çalışıyorum') : h('span', { class: 'chip lock' }, 'Başlamadım');
+    const gs = s.games.filter((g) => [...(g.outcomeIds || []), ...(g.levels || []).flatMap((l) => l.outcomeIds || [])].includes(id));
+    return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', {}, o.code || id), h('span', { class: 'sp' }), st),
+      h('p', {}, o.topic || o.theme || 'Konu etiketi yok'), o.verified === false ? h('p', { class: 'muted' }, 'Kazanım metni doğrulama bekliyor.') : null,
+      prog(r || 0, `${o.code || id} doğru oranı`),
+      h('p', { class: 'muted' }, A.length ? `${A.length} çözüm • doğru ${pct(r)} • bağımsız görevde ${ind.filter((a) => a.ok).length}/${ind.length}` : 'Henüz çözüm yok'),
+      h('p', { class: 'muted' }, `Oyun: ${gs.map((g) => g.title).join(', ')}`));
+  })));
+}
+</script>
+</body>
+</html>

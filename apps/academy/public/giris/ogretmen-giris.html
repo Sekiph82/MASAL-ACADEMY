@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12237a">
+<title>ERA Academy — Öğretmen Girişi</title>
+<link rel="stylesheet" href="giris-sayfa.css">
+</head>
+<!-- Sahne: sahibin Öğrenci Girişi görseli; başlık hapı ve panel görseldeki çizimin üstünde HTML. Öğretmen paneli bu cihazda 6 haneli PIN ile açılır; PIN açık saklanmaz. -->
+<body>
+<main class="stage" aria-label="ERA Academy — Öğretmen Girişi">
+  <button class="back" type="button" id="back">Geri</button>
+  <h1 class="pill"><span aria-hidden="true">🧑‍🏫</span><b id="pt" style="font-weight:900">Öğretmen Girişi</b></h1>
+  <section class="lp">
+    <form id="f" class="scroll" novalidate>
+      <p id="hi">Hoş geldin.</p>
+      <label class="f"><i aria-hidden="true">🔒</i><span class="sr">PIN</span><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 haneli PIN"></label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="go" type="submit">➜ Giriş Yap</button>
+      <button class="alt" type="button" id="forgot">PIN'imi unuttum</button>
+    </form>
+  </section>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import './durum.js';
+const $ = (id) => document.getElementById(id);
+const toast = $('toast'); let tm;
+const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
+import { teacher, teacherLogin } from './ogretmen.js';
+const t = teacher();
+if (!t) location.replace(`ogretmen-kurulum.html?next=${encodeURIComponent(next)}`);
+else if (sessionStorage.getItem('era.teacher.ok') === '1') location.replace(next);
+$('hi').textContent = `Hoş geldin, ${t?.name || ''}. Öğretmen panelini açmak için PIN'ini yaz.`;
+digits($('pin')); $('pin').focus();
+$('back').onclick = () => (location.href = 'index.html');
+$('forgot').onclick = () => (location.href = `ogretmen-sifre.html?next=${encodeURIComponent(next)}`);
+$('f').onsubmit = (e) => {
+  e.preventDefault();
+  const r = teacherLogin($('pin').value);
+  $('pin').value = '';
+  if (r.ok) { location.href = next; return; }
+  $('err').textContent = r.why === 'locked' ? `Çok sayıda hatalı deneme. ${r.wait} dakika sonra yeniden dene.` : `PIN yanlış.${r.left > 0 && r.left < 5 ? ` ${r.left} deneme hakkın kaldı.` : ''}`;
+  $('pin').focus();
+};
+</script>
+</body>
+</html>

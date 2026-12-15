@@ -59,20 +59,22 @@
   <p class="t pct" id="pct">%0</p>
   <p class="t rank" id="rank">Çaylak<br>Seviye 1</p>
 
-  <button class="hit h-prof" type="button" data-say="prof">Profil</button>
-  <button class="hit h-set" type="button" data-say="set">Ayarlar</button>
+  <button class="hit h-prof" type="button" data-go="ogrenci-ilerleme.html">Profil</button>
+  <button class="hit h-set" type="button" data-go="ogrenci-ayar.html">Ayarlar</button>
   <button class="hit h-all" type="button" data-go="derslerim.html">6. Sınıf Tüm Dersler</button>
   <button class="hit h-lessons" type="button" data-go="derslerim.html">Derslere Git</button>
   <button class="hit h-cont" type="button" data-go="../?oyun=G06-02-04">Bugünkü Görev: Kuvvet ve Hareket — Devam Et</button>
-  <button class="hit h-prog" type="button" data-say="prog">İlerlemem</button>
-  <button class="hit h-rank" type="button" data-say="rank">Rütbem</button>
-  <button class="hit h-info" type="button" data-say="rankinfo">Rütbe nasıl kazanılır?</button>
-  <button class="hit h-games" type="button" data-go="../">Oyunlar</button>
-  <button class="hit h-labs" type="button" data-say="labs">Deneyler</button>
-  <button class="hit h-prize" type="button" data-say="prize">Ödüller</button>
+  <button class="hit" style="left:63%;top:15.5%;width:33%;height:7%;border-radius:2cqw" type="button" data-go="ogrenci-gorevler.html">Bugünkü Görevler</button>
+  <button class="hit h-prog" type="button" data-go="ogrenci-ilerleme.html">İlerlemem</button>
+  <button class="hit h-rank" type="button" data-go="ogrenci-rutbe.html">Rütbem</button>
+  <button class="hit h-info" type="button" data-go="ogrenci-rutbe.html">Rütbe nasıl kazanılır?</button>
+  <button class="hit h-games" type="button" data-go="ogrenci-oyunlar.html">Oyunlar</button>
+  <button class="hit h-labs" type="button" data-go="ogrenci-deneyler.html">Deneyler</button>
+  <button class="hit h-prize" type="button" data-go="ogrenci-oduller.html">Ödüller</button>
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
+  import './durum.js';
   import { LEVELS, RANKS, RANK_NAMES, loadStudent, fillTopBar, toaster } from './ogrenci-veri.js';
   const $ = (id) => document.getElementById(id);
   const say = toaster($('toast'));

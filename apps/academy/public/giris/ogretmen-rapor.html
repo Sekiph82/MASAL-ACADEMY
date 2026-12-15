@@ -21,6 +21,7 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
+  import { masteredSet } from './ustalik.js';
   import { mountTeacher, loadClass, loadGames } from './ogretmen.js';
   import { labels, el, barCls, ring } from './ekran.js';
   import { toaster } from './ogrenci-veri.js';
@@ -57,7 +58,7 @@
     const A = rows.map((r) => ({ r, att: r.att.filter((a) => inTerm(a.t)) }));
     const outs = covered.filter((o) => !f.theme || o.theme === THEMES[f.theme]).map((o) => {
       const at = A.flatMap((x) => x.att.filter((a) => a.oc.includes(o.id)));
-      const mastered = A.filter((x) => x.att.some((a) => a.oc.includes(o.id) && a.ok && !a.help && a.novel)).length;
+      const mastered = A.filter((x) => masteredSet(x.att).has(o.id)).length;
       const rate = at.length ? at.filter((a) => a.ok).length / at.length : null;
       const status = !at.length ? 2 : rate >= 0.8 && rows.length && mastered / rows.length >= 0.5 ? 0 : 1;
       return { ...o, n: at.length, rate, mastered, status };

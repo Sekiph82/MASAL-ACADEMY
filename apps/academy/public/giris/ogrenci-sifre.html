@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12237a">
+<title>ERA Academy — Şifremi Unuttum</title>
+<link rel="stylesheet" href="giris-sayfa.css">
+</head>
+<!-- Sahne: sahibin Öğrenci Girişi görseli; başlık hapı ve panel görseldeki çizimin üstünde HTML. Öğrenci şifresi TC kimlik numarasının son 6 hanesidir; burada yalnız numaranın biçimi denetlenir, hiçbir şey kaydedilmez. -->
+<body>
+<main class="stage" aria-label="ERA Academy — Şifremi Unuttum">
+  <button class="back" type="button" id="back">Geri</button>
+  <h1 class="pill"><span aria-hidden="true">🔐</span><b id="pt" style="font-weight:900">Şifremi Unuttum</b></h1>
+  <section class="lp">
+    <form id="f" class="scroll" novalidate>
+      <p><b>Şifren, TC kimlik numaranın son 6 hanesidir.</b> Örnek: numaran …<b>123456</b> ile bitiyorsa şifren <b>123456</b>.</p>
+      <p>Numaranı doğru yazdığından emin olmak için buraya yaz; yalnız numaranın geçerli olup olmadığını söyleriz. Hiçbir yere kaydedilmez.</p>
+      <label class="f"><i aria-hidden="true">👤</i><span class="sr">TC kimlik numarası</span><input id="tc" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="TC kimlik numarası"></label>
+      <div class="err" id="err" role="status"></div>
+      <button class="go" type="submit">Numaramı Kontrol Et</button>
+      <p>Hâlâ giremiyorsan <b>öğretmenine söyle</b>: seni sınıf listesine eklemesi ya da numaranı düzeltmesi gerekir.</p>
+      <button class="alt" type="button" id="tologin">Giriş ekranına dön</button>
+    </form>
+  </section>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+import './durum.js';
+const $ = (id) => document.getElementById(id);
+const toast = $('toast'); let tm;
+const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
+const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
+import { tcValid } from './kimlik.js';
+$('back').onclick = $('tologin').onclick = () => (location.href = 'ogrenci.html');
+digits($('tc')); $('tc').focus();
+$('f').onsubmit = (e) => {
+  e.preventDefault();
+  const v = $('tc').value; $('tc').value = '';
+  const ok = tcValid(v);
+  $('err').style.color = ok ? '#1c8a2c' : '#c0392b';
+  $('err').textContent = ok ? `Numara geçerli. Şifren: son 6 hane (${v.slice(5).replace(/\d/g, '•')}). Girişte numaranı ve bu 6 haneyi yaz.` : v.length !== 11 ? 'TC kimlik numarası 11 hanedir.' : 'Bu numara geçerli değil; hanelerden biri yanlış yazılmış olabilir.';
+};
+</script>
+</body>
+</html>
