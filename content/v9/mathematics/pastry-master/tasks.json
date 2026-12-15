@@ -1,0 +1,2458 @@
+{
+  "gameId": "G06-01-08",
+  "title": "Pastane Ustası",
+  "version": 9,
+  "taskCount": 200,
+  "levelCount": 20,
+  "notes": "Sohbette hazırlanan 200 özgün görev kısaltılmış ifadelerle korunmuştur. 001–180 öğretim, 181–200 bağımsız değerlendirme. MEB resmî sınav soruları değildir. Öğretmen onayı ve oyun testleri henüz yapılmadı. Değerlendirmede yardım kapalı; yanlış cevaplar ilgili öğretim görevlerine, ardından farklı sayısal değerli eşdeğer soruya yönlendirilir.",
+  "levels": [
+    {
+      "level": 1,
+      "title": "Pastane çıraklığı",
+      "taskIds": [
+        "001",
+        "002",
+        "003",
+        "004",
+        "005",
+        "006",
+        "007",
+        "008",
+        "009",
+        "010"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Dijital terazi akademisi",
+      "taskIds": [
+        "011",
+        "012",
+        "013",
+        "014",
+        "015",
+        "016",
+        "017",
+        "018",
+        "019",
+        "020"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Hassas ölçüm ustalığı",
+      "taskIds": [
+        "021",
+        "022",
+        "023",
+        "024",
+        "025",
+        "026",
+        "027",
+        "028",
+        "029",
+        "030"
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Kesir ve ondalık laboratuvarı",
+      "taskIds": [
+        "031",
+        "032",
+        "033",
+        "034",
+        "035",
+        "036",
+        "037",
+        "038",
+        "039",
+        "040"
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Bölme ve devirli ondalıklar",
+      "taskIds": [
+        "041",
+        "042",
+        "043",
+        "044",
+        "045",
+        "046",
+        "047",
+        "048",
+        "049",
+        "050"
+      ]
+    },
+    {
+      "level": 6,
+      "title": "Malzeme karıştırma",
+      "taskIds": [
+        "051",
+        "052",
+        "053",
+        "054",
+        "055",
+        "056",
+        "057",
+        "058",
+        "059",
+        "060"
+      ]
+    },
+    {
+      "level": 7,
+      "title": "Stok kontrol merkezi",
+      "taskIds": [
+        "061",
+        "062",
+        "063",
+        "064",
+        "065",
+        "066",
+        "067",
+        "068",
+        "069",
+        "070"
+      ]
+    },
+    {
+      "level": 8,
+      "title": "Seri üretim akademisi",
+      "taskIds": [
+        "071",
+        "072",
+        "073",
+        "074",
+        "075",
+        "076",
+        "077",
+        "078",
+        "079",
+        "080"
+      ]
+    },
+    {
+      "level": 9,
+      "title": "Porsiyonlama atölyesi",
+      "taskIds": [
+        "081",
+        "082",
+        "083",
+        "084",
+        "085",
+        "086",
+        "087",
+        "088",
+        "089",
+        "090"
+      ]
+    },
+    {
+      "level": 10,
+      "title": "Tarif ölçeklendirme",
+      "taskIds": [
+        "091",
+        "092",
+        "093",
+        "094",
+        "095",
+        "096",
+        "097",
+        "098",
+        "099",
+        "100"
+      ]
+    },
+    {
+      "level": 11,
+      "title": "Kesirli tarifler",
+      "taskIds": [
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "110"
+      ]
+    },
+    {
+      "level": 12,
+      "title": "Kesirli üretim",
+      "taskIds": [
+        "111",
+        "112",
+        "113",
+        "114",
+        "115",
+        "116",
+        "117",
+        "118",
+        "119",
+        "120"
+      ]
+    },
+    {
+      "level": 13,
+      "title": "Yüzde laboratuvarı",
+      "taskIds": [
+        "121",
+        "122",
+        "123",
+        "124",
+        "125",
+        "126",
+        "127",
+        "128",
+        "129",
+        "130"
+      ]
+    },
+    {
+      "level": 14,
+      "title": "Malzeme bileşimi",
+      "taskIds": [
+        "131",
+        "132",
+        "133",
+        "134",
+        "135",
+        "136",
+        "137",
+        "138",
+        "139",
+        "140"
+      ]
+    },
+    {
+      "level": 15,
+      "title": "Pastane ekonomisi",
+      "taskIds": [
+        "141",
+        "142",
+        "143",
+        "144",
+        "145",
+        "146",
+        "147",
+        "148",
+        "149",
+        "150"
+      ]
+    },
+    {
+      "level": 16,
+      "title": "Pasta tasarım ve ölçüm",
+      "taskIds": [
+        "151",
+        "152",
+        "153",
+        "154",
+        "155",
+        "156",
+        "157",
+        "158",
+        "159",
+        "160"
+      ]
+    },
+    {
+      "level": 17,
+      "title": "Büyük siparişler",
+      "taskIds": [
+        "161",
+        "162",
+        "163",
+        "164",
+        "165",
+        "166",
+        "167",
+        "168",
+        "169",
+        "170"
+      ]
+    },
+    {
+      "level": 18,
+      "title": "Pastane imparatorluğu yönetimi",
+      "taskIds": [
+        "171",
+        "172",
+        "173",
+        "174",
+        "175",
+        "176",
+        "177",
+        "178",
+        "179",
+        "180"
+      ]
+    },
+    {
+      "level": 19,
+      "title": "Akademik değerlendirme",
+      "taskIds": [
+        "181",
+        "182",
+        "183",
+        "184",
+        "185",
+        "186",
+        "187",
+        "188",
+        "189",
+        "190"
+      ]
+    },
+    {
+      "level": 20,
+      "title": "Büyük ustalık finali",
+      "taskIds": [
+        "191",
+        "192",
+        "193",
+        "194",
+        "195",
+        "196",
+        "197",
+        "198",
+        "199",
+        "200"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "001",
+      "level": 1,
+      "question": "Dört eşit pasta diliminden birini ver; kesrini göster.",
+      "solution": "1/4",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "002",
+      "level": 1,
+      "question": "Sekiz kurabiyenin üçünü paketle; kesri göster.",
+      "solution": "3/8",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "003",
+      "level": 1,
+      "question": "Altı eşit hamur parçasının dördünü yerleştir; kesri sadeleştir.",
+      "solution": "2/3",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "004",
+      "level": 1,
+      "question": "1/2 kg şekere eşit ölçüyü seç: 2/4, 1/3, 3/4.",
+      "solution": "2/4 kg",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "005",
+      "level": 1,
+      "question": "3/8 ve 5/8 kg undan ağır olanı seç.",
+      "solution": "5/8 kg",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "006",
+      "level": 1,
+      "question": "1/2, 1/4, 3/4 kg paketleri hafiften ağıra sırala.",
+      "solution": "1/4, 1/2, 3/4",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "007",
+      "level": 1,
+      "question": "1 tam 1/2 kg unu bileşik kesirle göster.",
+      "solution": "3/2 kg",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "008",
+      "level": 1,
+      "question": "9/4 kg hamuru tam sayılı kesirle göster.",
+      "solution": "2 tam 1/4 kg",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "009",
+      "level": 1,
+      "question": "12 kekin 1/3'ünü çikolatalı yap.",
+      "solution": "4 kek",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "010",
+      "level": 1,
+      "question": "20 kurabiyenin 3/5'ini kutuya koy.",
+      "solution": "12 kurabiye",
+      "skill": "Pastane çıraklığı",
+      "mebOutcome": "Ön bilgi",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "011",
+      "level": 2,
+      "question": "1,25 kg unun birler basamağını seç.",
+      "solution": "1",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "012",
+      "level": 2,
+      "question": "2,45 kg şekerin onda birler basamağındaki rakamı seç.",
+      "solution": "4",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "013",
+      "level": 2,
+      "question": "3,78 kg hamurun yüzde birler basamağındaki rakamı seç.",
+      "solution": "8",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "014",
+      "level": 2,
+      "question": "0,625 kg kakaonun binde birler basamağındaki rakamı seç.",
+      "solution": "5",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "015",
+      "level": 2,
+      "question": "4,36 kg undaki 3 rakamının basamak değerini bul.",
+      "solution": "0,3 kg",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "016",
+      "level": 2,
+      "question": "2,375 kg şekerdeki 7 rakamının basamak değerini bul.",
+      "solution": "0,07 kg",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "017",
+      "level": 2,
+      "question": "1,248 kg kremadaki 8 rakamının basamak değerini bul.",
+      "solution": "0,008 kg",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "018",
+      "level": 2,
+      "question": "2 kg, 3/10 kg ve 5/100 kg ağırlıkları birleştir.",
+      "solution": "2,35 kg",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "019",
+      "level": 2,
+      "question": "1 kg, 4/10 kg ve 7/1000 kg ağırlıkları birleştir.",
+      "solution": "1,407 kg",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "020",
+      "level": 2,
+      "question": "3,582 kg malzemeyi basamak değerlerine ayır.",
+      "solution": "3 + 0,5 + 0,08 + 0,002",
+      "skill": "Dijital terazi akademisi",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "021",
+      "level": 3,
+      "question": "0,7 ve 0,70 kg paketleri karşılaştır.",
+      "solution": "Eşit",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "022",
+      "level": 3,
+      "question": "0,8 ve 0,75 kg paketlerden ağır olanı seç.",
+      "solution": "0,8 kg",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "023",
+      "level": 3,
+      "question": "1,205 ve 1,25 kg hamurdan hafif olanı seç.",
+      "solution": "1,205 kg",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "024",
+      "level": 3,
+      "question": "0,09; 0,9; 0,099 kg paketleri küçükten büyüğe sırala.",
+      "solution": "0,09; 0,099; 0,9",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "025",
+      "level": 3,
+      "question": "2,35; 2,305; 2,53 kg paketleri büyükten küçüğe sırala.",
+      "solution": "2,53; 2,35; 2,305",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "026",
+      "level": 3,
+      "question": "0,4 ile 0,5 kg arasındaki paketi seç: 0,39; 0,45; 0,51.",
+      "solution": "0,45 kg",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "027",
+      "level": 3,
+      "question": "0,375 kg kakaoyu kesirlerin toplamıyla modelle.",
+      "solution": "3/10 + 7/100 + 5/1000",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "028",
+      "level": 3,
+      "question": "5 + 2/10 + 6/1000 ifadesine uygun terazi değerini oluştur.",
+      "solution": "5,206 kg",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "029",
+      "level": 3,
+      "question": "0,56 kg değerini 0,506 kg olarak kaydeden çırağın hatasını düzelt.",
+      "solution": "0,56 kg",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "030",
+      "level": 3,
+      "question": "3, 0, 5, 8 rakamlarını birer kez kullanarak 3 ile 4 arasındaki en büyük üç ondalık basamaklı miktarı oluştur.",
+      "solution": "3,850 kg",
+      "skill": "Hassas ölçüm ustalığı",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "031",
+      "level": 4,
+      "question": "Yarım litre sütü ondalık gösterimli kapla ölç.",
+      "solution": "0,5 L",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "032",
+      "level": 4,
+      "question": "1/4 litre kremaya karşılık gelen ölçüyü seç.",
+      "solution": "0,25 L",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "033",
+      "level": 4,
+      "question": "3/4 kg tereyağını dijital terazide tart.",
+      "solution": "0,75 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "034",
+      "level": 4,
+      "question": "1/5 kg kakaoyu ondalık göster.",
+      "solution": "0,2 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "035",
+      "level": 4,
+      "question": "3/5 kg şekeri ondalık göster.",
+      "solution": "0,6 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "036",
+      "level": 4,
+      "question": "1/8 kg çikolatanın ondalık karşılığını bul.",
+      "solution": "0,125 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "037",
+      "level": 4,
+      "question": "3/8 kg fındığın ondalık karşılığını bul.",
+      "solution": "0,375 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "038",
+      "level": 4,
+      "question": "7/8 litre sütü ölçü kabında oluştur.",
+      "solution": "0,875 L",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "039",
+      "level": 4,
+      "question": "0,45 kg şekerin en sade kesrini seç.",
+      "solution": "9/20 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "040",
+      "level": 4,
+      "question": "0,625 kg tereyağını en sade kesirle göster.",
+      "solution": "5/8 kg",
+      "skill": "Kesir ve ondalık laboratuvarı",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "041",
+      "level": 5,
+      "question": "3 L sütü 4 eşit kaba paylaştır; her kabı ondalık göster.",
+      "solution": "0,75 L",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "042",
+      "level": 5,
+      "question": "7 kg unu 5 eşit pakete ayır.",
+      "solution": "1,4 kg",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "043",
+      "level": 5,
+      "question": "1 L kremayı 3 eşit kaba ayır; ondalık sonucu tanı.",
+      "solution": "0,333… L",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "044",
+      "level": 5,
+      "question": "2 L sütü 3 eşit kaba ayır; tekrar eden rakamı belirle.",
+      "solution": "6",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "045",
+      "level": 5,
+      "question": "5 kg hamuru 6 eşit parçaya ayır; ondalık sonucu seç.",
+      "solution": "0,8333… kg",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "046",
+      "level": 5,
+      "question": "1 kg çikolatayı 9 eşit parçaya ayır; tekrar eden rakamı bul.",
+      "solution": "1",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "047",
+      "level": 5,
+      "question": "1/4, 1/3, 3/8 kesirlerinden devirli olanı seç.",
+      "solution": "1/3",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "048",
+      "level": 5,
+      "question": "1/6, 2/5, 2/3, 7/8 kesirlerini sonlu ve devirli sınıflandır.",
+      "solution": "Sonlu: 2/5, 7/8; devirli: 1/6, 2/3",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "049",
+      "level": 5,
+      "question": "2/11 kesrinin ondalık gösterimindeki tekrar eden rakam grubunu bul.",
+      "solution": "18",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "050",
+      "level": 5,
+      "question": "0,333… değerinin tam 0,33 olduğunu söyleyen çırağın hatasını düzelt.",
+      "solution": "0,333… > 0,33",
+      "skill": "Bölme ve devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "051",
+      "level": 6,
+      "question": "0,4 kg un ve 0,3 kg şekeri ekle; toplamı hesapla.",
+      "solution": "0,7 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "052",
+      "level": 6,
+      "question": "1,25 kg un ve 0,5 kg şekeri karıştır.",
+      "solution": "1,75 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "053",
+      "level": 6,
+      "question": "0,75 L süt ve 0,25 L kremayı birleştir.",
+      "solution": "1 L",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "054",
+      "level": 6,
+      "question": "1,35 kg un ve 0,48 kg tereyağını tart.",
+      "solution": "1,83 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "055",
+      "level": 6,
+      "question": "0,125 kg kakao ve 0,375 kg çikolatayı karıştır.",
+      "solution": "0,5 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "056",
+      "level": 6,
+      "question": "2,45 kg un, 0,75 kg şeker, 0,3 kg tereyağını birleştir.",
+      "solution": "3,5 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "057",
+      "level": 6,
+      "question": "0,65 L süt, 0,275 L krema, 0,125 L su ekle.",
+      "solution": "1,05 L",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "058",
+      "level": 6,
+      "question": "2,375 kg ve 1,625 kg hamuru aynı kaba aktar.",
+      "solution": "4 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "059",
+      "level": 6,
+      "question": "2,48 kg un ile 1,52 kg şekeri tam sayılara yuvarlayarak tahmin et, sonra hesapla.",
+      "solution": "Tahmin 4 kg; sonuç 4 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "060",
+      "level": 6,
+      "question": "3 kg karışım için 1,25 kg un ve 0,85 kg şeker var; eksik tereyağını ekle.",
+      "solution": "0,9 kg",
+      "skill": "Malzeme karıştırma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "061",
+      "level": 7,
+      "question": "1 kg şekerden 0,3 kg kullan; kalanı tart.",
+      "solution": "0,7 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "062",
+      "level": 7,
+      "question": "2,5 kg undan 1,25 kg kullan; kalanı bul.",
+      "solution": "1,25 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "063",
+      "level": 7,
+      "question": "3,75 L sütten 1,5 L ayır; kalanı bul.",
+      "solution": "2,25 L",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "064",
+      "level": 7,
+      "question": "5 kg tereyağından 2,375 kg kullan; kalanı bul.",
+      "solution": "2,625 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "065",
+      "level": 7,
+      "question": "0,8 kg çikolatadan 0,275 kg ayır; kalanı bul.",
+      "solution": "0,525 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "066",
+      "level": 7,
+      "question": "10 kg undan önce 2,45 kg sonra 3,75 kg kullan; kalanı bul.",
+      "solution": "3,8 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "067",
+      "level": 7,
+      "question": "6 L kremadan sabah 1,75 L, sonra 2,125 L kullan; kalanı bul.",
+      "solution": "2,125 L",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "068",
+      "level": 7,
+      "question": "4,8 kg hamurdan 3,95 kg ürün elde edildi; kaybı hesapla.",
+      "solution": "0,85 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "069",
+      "level": 7,
+      "question": "5,12 kg stoktan 2,89 kg kullan; kalanı tam sayılara yuvarlayarak tahmin et ve hesapla.",
+      "solution": "Tahmin 2 kg; sonuç 2,23 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "070",
+      "level": 7,
+      "question": "Gün sonunda 1,85 kg un kaldı; 3,65 kg kullanıldı; başlangıç stokunu bul.",
+      "solution": "5,5 kg",
+      "skill": "Stok kontrol merkezi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "071",
+      "level": 8,
+      "question": "Kek başına 0,2 kg unla 3 kekin malzemesini hazırla.",
+      "solution": "0,6 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "072",
+      "level": 8,
+      "question": "Pasta başına 0,75 kg kremayla 4 pasta üret.",
+      "solution": "3 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "073",
+      "level": 8,
+      "question": "Kutu başına 0,35 kg hamurla 6 kutu üret.",
+      "solution": "2,1 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "074",
+      "level": 8,
+      "question": "Tepsi başına 1,25 kg unla 8 tepsi hazırla.",
+      "solution": "10 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "075",
+      "level": 8,
+      "question": "12 pasta için pasta başına 0,35 kg krema tart.",
+      "solution": "4,2 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "076",
+      "level": 8,
+      "question": "24 kekin her biri için 0,125 kg hamur kullan.",
+      "solution": "3 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "077",
+      "level": 8,
+      "question": "40 kurabiyenin her biri 0,045 kg; toplamı bul.",
+      "solution": "1,8 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "078",
+      "level": 8,
+      "question": "Kutu başına 0,375 kg çikolatayla 16 kutu hazırla.",
+      "solution": "6 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "079",
+      "level": 8,
+      "question": "2,4 kg un gerektiren tarifin 1,5 katını hazırla.",
+      "solution": "3,6 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "080",
+      "level": 8,
+      "question": "1,8 kg şeker gerektiren tarifin 2,5 katını hazırla.",
+      "solution": "4,5 kg",
+      "skill": "Seri üretim akademisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "081",
+      "level": 9,
+      "question": "2,4 kg hamuru 4 eşit kaba paylaştır.",
+      "solution": "0,6 kg",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "082",
+      "level": 9,
+      "question": "3,75 L sütü 5 eşit kaba boşalt.",
+      "solution": "0,75 L",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "083",
+      "level": 9,
+      "question": "4,5 kg hamurdan 0,5 kg paketler oluştur.",
+      "solution": "9 paket",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "084",
+      "level": 9,
+      "question": "2,4 kg hamurdan 0,15 kg porsiyonlar hazırla.",
+      "solution": "16 porsiyon",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "085",
+      "level": 9,
+      "question": "3,6 kg kremayı 0,12 kg kaplara doldur.",
+      "solution": "30 kap",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "086",
+      "level": 9,
+      "question": "1,875 kg kakaoyu 0,125 kg paketlere ayır.",
+      "solution": "15 paket",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "087",
+      "level": 9,
+      "question": "7,2 kg hamuru 24 eşit parçaya böl.",
+      "solution": "0,3 kg",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "088",
+      "level": 9,
+      "question": "5,625 kg çikolatadan 0,225 kg kutular hazırla.",
+      "solution": "25 kutu",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "089",
+      "level": 9,
+      "question": "2 kg hamurdan 0,3 kg tam paketler oluştur; kalanı belirle.",
+      "solution": "6 paket; 0,2 kg kalan",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "090",
+      "level": 9,
+      "question": "4,75 kg kremayı 0,4 kg kaplara doldur; tam kap ve artanı bul.",
+      "solution": "11 kap; 0,35 kg kalan",
+      "skill": "Porsiyonlama atölyesi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "091",
+      "level": 10,
+      "question": "1,6 kg un gerektiren tarifin yarısını hazırla.",
+      "solution": "0,8 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "092",
+      "level": 10,
+      "question": "2,4 L süt gerektiren tarifin 0,75 katını hazırla.",
+      "solution": "1,8 L",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "093",
+      "level": 10,
+      "question": "6 kişilik tarifte 0,9 kg un var; 10 kişilik unu bul.",
+      "solution": "1,5 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "094",
+      "level": 10,
+      "question": "8 kişilik tarifte 1,2 kg krema var; 12 kişilik miktarı bul.",
+      "solution": "1,8 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "095",
+      "level": 10,
+      "question": "4 pasta için 2,6 kg hamur gerekiyor; 10 pasta için hesapla.",
+      "solution": "6,5 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "096",
+      "level": 10,
+      "question": "Kek başına 0,18 kg hamurla 20 kek üret; 5 kg hamurdan kalanı bul.",
+      "solution": "1,4 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "097",
+      "level": 10,
+      "question": "3 tepsi için tepsi başına 1,25 kg un ve 0,45 kg şeker gerekiyor; toplamı bul.",
+      "solution": "5,1 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "098",
+      "level": 10,
+      "question": "2,85 kg un, 1,35 kg şeker, 0,6 kg tereyağını 24 eşit parçaya ayır.",
+      "solution": "0,2 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "099",
+      "level": 10,
+      "question": "6,2 kg undan 12 kek için 0,35'er kg kullan; kalandan 0,25 kg kaç paket çıkar?",
+      "solution": "8 paket",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "100",
+      "level": 10,
+      "question": "30 pasta için pasta başına 0,28 kg krema gerekiyor; depoda 6,5 kg var; eksiği bul.",
+      "solution": "1,9 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "101",
+      "level": 11,
+      "question": "1/4 kg ve 2/4 kg şekeri birleştir.",
+      "solution": "3/4 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "102",
+      "level": 11,
+      "question": "1/2 kg ve 1/4 kg un ekle.",
+      "solution": "3/4 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "103",
+      "level": 11,
+      "question": "2/3 L süt ile 1/6 L kremayı karıştır.",
+      "solution": "5/6 L",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "104",
+      "level": 11,
+      "question": "3/8 kg çikolata ile 1/4 kg kakaoyu tart.",
+      "solution": "5/8 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "105",
+      "level": 11,
+      "question": "3/4 kg tereyağından 1/8 kg kullan; kalanı bul.",
+      "solution": "5/8 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "106",
+      "level": 11,
+      "question": "5/6 kg undan 1/3 kg ayır; kalanı bul.",
+      "solution": "1/2 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "107",
+      "level": 11,
+      "question": "2 tam 1/4 kg undan 3/4 kg kullan; kalanı bul.",
+      "solution": "1 tam 1/2 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "108",
+      "level": 11,
+      "question": "1 tam 2/3 L ve 1 tam 1/6 L sütü birleştir.",
+      "solution": "2 tam 5/6 L",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "109",
+      "level": 11,
+      "question": "1/2 kg un, 1/3 kg şeker, 1/6 kg tereyağını karıştır.",
+      "solution": "1 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "110",
+      "level": 11,
+      "question": "3 kg hamurdan 3/4 kg ve 5/8 kg kullan; kalanı bul.",
+      "solution": "1 tam 5/8 kg",
+      "skill": "Kesirli tarifler",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "111",
+      "level": 12,
+      "question": "Pasta başına 3/4 kg unla 4 pasta için tartım yap.",
+      "solution": "3 kg",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "112",
+      "level": 12,
+      "question": "2/3 kg şeker gerektiren tarifin yarısını hazırla.",
+      "solution": "1/3 kg",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "113",
+      "level": 12,
+      "question": "3/4 kg tereyağının 2/3'ünü kullan.",
+      "solution": "1/2 kg",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "114",
+      "level": 12,
+      "question": "5/8 kg çikolatanın 4/5'ini erit.",
+      "solution": "1/2 kg",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "115",
+      "level": 12,
+      "question": "2 tam 1/2 kg un gerektiren tarifin 3/5'ini hazırla.",
+      "solution": "1 tam 1/2 kg",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "116",
+      "level": 12,
+      "question": "3 kg hamuru 1/4 kg porsiyonlara ayır.",
+      "solution": "12 porsiyon",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "117",
+      "level": 12,
+      "question": "3/4 kg kakaoyu 1/8 kg paketlere ayır.",
+      "solution": "6 paket",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "118",
+      "level": 12,
+      "question": "2/3 L sütü 4 eşit kaba boşalt.",
+      "solution": "1/6 L",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "119",
+      "level": 12,
+      "question": "1 tam 1/2 kg hamurdan 3/8 kg pastalar hazırla.",
+      "solution": "4 pasta",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "120",
+      "level": 12,
+      "question": "2 tam 1/4 kg kremanın 2/3'ünü kullan; kalanı 3 eşit kaba paylaştır.",
+      "solution": "Her kap 1/4 kg",
+      "skill": "Kesirli üretim",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "121",
+      "level": 13,
+      "question": "100 kurabiyenin 25'ini çikolatalı yap; yüzdesini belirle.",
+      "solution": "%25",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "122",
+      "level": 13,
+      "question": "100 eşit hücreli pasta modelinin 40 hücresini çilekle kapla; yüzdesini bul.",
+      "solution": "%40",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "123",
+      "level": 13,
+      "question": "Pastanın 1/2'sini çikolatayla kapla; yüzdesini göster.",
+      "solution": "%50",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "124",
+      "level": 13,
+      "question": "Pastanın 1/4'ünü kremayla kapla; yüzdesini göster.",
+      "solution": "%25",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "125",
+      "level": 13,
+      "question": "Hamurun 3/5'ini kakaolu yap; yüzdesini göster.",
+      "solution": "%60",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "126",
+      "level": 13,
+      "question": "0,35 oranında kakaonun yüzde değerini etikete yaz.",
+      "solution": "%35",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "127",
+      "level": 13,
+      "question": "0,075 oranında fındığın yüzde değerini belirle.",
+      "solution": "%7,5",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "128",
+      "level": 13,
+      "question": "%12,5 kakaonun ondalık ve en sade kesrini bul.",
+      "solution": "0,125 ve 1/8",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "129",
+      "level": 13,
+      "question": "%30, 0,35, 2/5 çikolata oranlarını küçükten büyüğe sırala.",
+      "solution": "%30; 0,35; 2/5",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "130",
+      "level": 13,
+      "question": "%45 çikolata, 0,4 süt ve kalan şekerden oluşan karışımın şeker yüzdesini bul.",
+      "solution": "%15",
+      "skill": "Yüzde laboratuvarı",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "131",
+      "level": 14,
+      "question": "200 kurabiyenin %10'unu kakaolu üret.",
+      "solution": "20 kurabiye",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "132",
+      "level": 14,
+      "question": "80 kekin %25'ini çilekli süsle.",
+      "solution": "20 kek",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "133",
+      "level": 14,
+      "question": "800 g karışımın %15'ini kakao olarak tart.",
+      "solution": "120 g",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "134",
+      "level": 14,
+      "question": "2 kg karışımın %35'ini şeker olarak ekle.",
+      "solution": "0,7 kg",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "135",
+      "level": 14,
+      "question": "1,5 kg kremanın %20'sini çikolatalı hazırla.",
+      "solution": "0,3 kg",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "136",
+      "level": 14,
+      "question": "2,4 kg hamurun %12,5'ini fındıklı üret.",
+      "solution": "0,3 kg",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "137",
+      "level": 14,
+      "question": "120 pastanın 36'sı çikolatalı; yüzdesini bul.",
+      "solution": "%30",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "138",
+      "level": 14,
+      "question": "600 g karışımda 90 g şeker var; yüzdesini yaz.",
+      "solution": "%15",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "139",
+      "level": 14,
+      "question": "Üretimin %40'ı 24 kek; toplam kek sayısını bul.",
+      "solution": "60 kek",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "140",
+      "level": 14,
+      "question": "Karışımın %25'i 0,75 kg tereyağı; toplam ağırlığı bul.",
+      "solution": "3 kg",
+      "skill": "Malzeme bileşimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "141",
+      "level": 15,
+      "question": "100 TL pastaya %10 indirim uygula.",
+      "solution": "90 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "142",
+      "level": 15,
+      "question": "480 TL pastaya %25 indirim uygula.",
+      "solution": "360 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "143",
+      "level": 15,
+      "question": "240 TL kutunun fiyatını %15 artır.",
+      "solution": "276 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "144",
+      "level": 15,
+      "question": "200 kek üretimini %20 artır.",
+      "solution": "240 kek",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "145",
+      "level": 15,
+      "question": "500 kurabiyede %8 fire; satılabilir sayıyı bul.",
+      "solution": "460 kurabiye",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "146",
+      "level": 15,
+      "question": "5 kg hamurun %4'ü kayboldu; kalanı hesapla.",
+      "solution": "4,8 kg",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "147",
+      "level": 15,
+      "question": "360 TL maliyetli pastaya maliyetin %25'i kadar kâr ekle.",
+      "solution": "450 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "148",
+      "level": 15,
+      "question": "400 TL fiyatı önce %20 artır, ardından yeni fiyat üzerinden %10 indir.",
+      "solution": "432 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "149",
+      "level": 15,
+      "question": "%20 indirimle 320 TL'ye satılan pastanın indirimsiz fiyatını bul.",
+      "solution": "400 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "150",
+      "level": 15,
+      "question": "80 pastanın normal fiyatı 150 TL; %25'ini %20 indirimli, kalanını normal sat; geliri bul.",
+      "solution": "11.400 TL",
+      "skill": "Pastane ekonomisi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "151",
+      "level": 16,
+      "question": "25 cm pasta kalıbının çapını mm ile ifade et.",
+      "solution": "250 mm",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "152",
+      "level": 16,
+      "question": "180 mm pasta tabanının genişliğini cm ile ifade et.",
+      "solution": "18 cm",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "153",
+      "level": 16,
+      "question": "1,5 m kurdeleyi cm ile göster.",
+      "solution": "150 cm",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "154",
+      "level": 16,
+      "question": "275 cm şeridi metre ile ifade et.",
+      "solution": "2,75 m",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "155",
+      "level": 16,
+      "question": "0,45 m, 40 cm, 380 mm şeritleri kısa olandan uzuna sırala.",
+      "solution": "380 mm; 40 cm; 0,45 m",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "156",
+      "level": 16,
+      "question": "1,2 m kurdeleyi 15 cm parçalara kes.",
+      "solution": "8 parça",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "157",
+      "level": 16,
+      "question": "12 kutu için kutu başına 35 cm kurdele gerekiyor; metreyi bul.",
+      "solution": "4,2 m",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "158",
+      "level": 16,
+      "question": "5 m kurdeleden 125 cm ve 1,8 m kes; kalan metreyi bul.",
+      "solution": "1,95 m",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "159",
+      "level": 16,
+      "question": "240 mm pasta için en az 20 mm daha geniş taban gerekiyor; 25, 26, 28 cm arasından en küçük uygunu seç.",
+      "solution": "26 cm",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "160",
+      "level": 16,
+      "question": "3,5 m şeritten 6 kutuya 45'er cm tak; kalanı cm ile bul.",
+      "solution": "80 cm",
+      "skill": "Pasta tasarım ve ölçüm",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "161",
+      "level": 17,
+      "question": "24 kekin her biri 0,15 kg hamur gerektiriyor; 4 kg hamurdan kalanı bul.",
+      "solution": "0,4 kg",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "162",
+      "level": 17,
+      "question": "48 kurabiyenin 3/8'ini çikolatalı, %25'ini fındıklı, kalanını sade üret.",
+      "solution": "18 çikolatalı; 12 fındıklı; 18 sade",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "163",
+      "level": 17,
+      "question": "0,75 kg un, 0,25 kg şeker, 0,5 kg tereyağı içeren tarifin 3 katının toplamını bul.",
+      "solution": "4,5 kg",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "164",
+      "level": 17,
+      "question": "12 kişilik tarifte 1,8 kg un var; 30 kişilik siparişten sonra 5 kg stokta kalanı bul.",
+      "solution": "0,5 kg",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "165",
+      "level": 17,
+      "question": "8 kg hamurun %5'i fire; kalanı 0,19 kg porsiyonlara ayır.",
+      "solution": "40 porsiyon",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "166",
+      "level": 17,
+      "question": "60 kekin %30'u çilekli; çilekli 45 TL, diğerleri 35 TL; geliri bul.",
+      "solution": "2.280 TL",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "167",
+      "level": 17,
+      "question": "20 pasta için pasta başına 3/4 kg un gerekiyor; depoda 12,5 kg var; eksiği al.",
+      "solution": "2,5 kg",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "168",
+      "level": 17,
+      "question": "10 kg karışımın %35'i un, %20'si şeker, %15'i tereyağı, kalanı süt; her ağırlığı bul.",
+      "solution": "3,5; 2; 1,5; 3 kg",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "169",
+      "level": 17,
+      "question": "72 kurabiyeyi altışarlı paketle; paket başına 25 cm kurdele ile toplam metreyi bul.",
+      "solution": "3 m",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "170",
+      "level": 17,
+      "question": "4,5 kg hamurun 1/3'ünü kakaolu, kalanının %25'ini çilekli yap; sade miktarı bul.",
+      "solution": "2,25 kg",
+      "skill": "Büyük siparişler",
+      "mebOutcome": "MAT.6.1.7; MAT.6.1.8",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "171",
+      "level": 18,
+      "question": "12 kg un ve 4 kg şeker var; pasta başına 0,6 kg un ve 0,25 kg şeker ile en fazla kaç pasta üretilebilir?",
+      "solution": "16 pasta",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "172",
+      "level": 18,
+      "question": "8 kg un ve 3 kg tereyağı var; kek başına 0,25 kg un ve 0,125 kg tereyağı ile sınırlayan malzemeyi ve maksimumu bul.",
+      "solution": "Tereyağı; 24 kek",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "173",
+      "level": 18,
+      "question": "A tarifi 12 kek için 1,8 kg un, B 20 kek için 2,8 kg kullanıyor; kek başına az un kullananı seç.",
+      "solution": "B; 0,14 kg/kek",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "174",
+      "level": 18,
+      "question": "A tedarikçisi 2,5 kg unu 125 TL, B 4 kg unu 192 TL'ye satıyor; kg başına ucuzu seç.",
+      "solution": "B; 48 TL/kg",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "175",
+      "level": 18,
+      "question": "10 kg hamurda A makinesi %6, B %4 fire veriyor; B ile kazanılan ek hamuru bul.",
+      "solution": "0,2 kg",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "176",
+      "level": 18,
+      "question": "Çırak 2,4 ÷ 0,3 sonucunu 0,8 kaydetti; porsiyon oluşturarak düzelt.",
+      "solution": "8",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "177",
+      "level": 18,
+      "question": "Çırak %20 indirimli 250 TL pastayı 230 TL hesapladı; etiketi düzelt.",
+      "solution": "200 TL",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "178",
+      "level": 18,
+      "question": "39 kekin her biri 0,21 kg; 40 × 0,2 ile tahmin et ve gerçek miktarı bul.",
+      "solution": "Tahmin 8 kg; sonuç 8,19 kg",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "179",
+      "level": 18,
+      "question": "100 kek siparişi var; üretimin %10'u hatalı; fire yukarı yuvarlanır; en az kaç kek üretilmeli?",
+      "solution": "112 kek",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "180",
+      "level": 18,
+      "question": "80 pasta için pasta başına 0,35 kg un ve 0,15 kg şeker; stok 20 kg un ve 8 kg şeker; un 40 TL/kg, şeker 30 TL/kg; eksik malzeme maliyetini bul.",
+      "solution": "440 TL",
+      "skill": "Pastane imparatorluğu yönetimi",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "interactive_learning",
+      "source": "original"
+    },
+    {
+      "id": "181",
+      "level": 19,
+      "question": "7,483 kg unun yüzde birler basamağındaki rakamın basamak değerini bul.",
+      "solution": "0,08 kg",
+      "skill": "Basamak değeri",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "012–017",
+      "reviewLevels": [
+        2
+      ],
+      "misconception": "Rakam ile basamak değerini karıştırma",
+      "repair": "Terazi basamak tablosu"
+    },
+    {
+      "id": "182",
+      "level": 19,
+      "question": "4 + 6/10 + 3/1000 biçimindeki miktarı ondalık yaz.",
+      "solution": "4,603 kg",
+      "skill": "Ondalık çözümleme",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "018–020,027–028",
+      "reviewLevels": [
+        2,
+        3
+      ],
+      "misconception": "Boş basamağı atlama",
+      "repair": "Basamak ağırlıkları"
+    },
+    {
+      "id": "183",
+      "level": 19,
+      "question": "0,705; 0,75; 0,075; 0,57 kg paketleri küçükten büyüğe sırala.",
+      "solution": "0,075; 0,57; 0,705; 0,75",
+      "skill": "Karşılaştırma ve sıralama",
+      "mebOutcome": "MAT.6.1.5",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "021–026",
+      "reviewLevels": [
+        3
+      ],
+      "misconception": "Ondalık kısmı tam sayı gibi okuma",
+      "repair": "Sayı doğrusu ve eşit basamaklar"
+    },
+    {
+      "id": "184",
+      "level": 19,
+      "question": "7/16 kg çikolatanın ondalık gösterimini bul.",
+      "solution": "0,4375 kg",
+      "skill": "Kesir-ondalık dönüşümü",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "031–040",
+      "reviewLevels": [
+        4
+      ],
+      "misconception": "Pay ve paydayı ters bölme",
+      "repair": "Kesir ölçü kabı"
+    },
+    {
+      "id": "185",
+      "level": 19,
+      "question": "5 L süt 6 eşit kaba paylaştırılıyor; her kabın ondalık gösterimini ve tekrar eden rakamı bul.",
+      "solution": "0,8333… L; 3",
+      "skill": "Devirli ondalıklar",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "041–046",
+      "reviewLevels": [
+        5
+      ],
+      "misconception": "Bölmeyi erken kesme",
+      "repair": "Kalanlı bölme animasyonu"
+    },
+    {
+      "id": "186",
+      "level": 19,
+      "question": "3/8, 2/9, 7/20, 5/6 kesirlerini sonlu ve devirli sınıflandır.",
+      "solution": "Sonlu: 3/8, 7/20; devirli: 2/9, 5/6",
+      "skill": "Sonlu ve devirli gösterimler",
+      "mebOutcome": "MAT.6.1.6",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "047–050",
+      "reviewLevels": [
+        5
+      ],
+      "misconception": "Yuvarlamayı tam değer sanma",
+      "repair": "Tekrar eden rakamları işaretleme"
+    },
+    {
+      "id": "187",
+      "level": 19,
+      "question": "2,375 kg un, 1,485 kg şeker, 0,64 kg tereyağının toplamını hesapla.",
+      "solution": "4,5 kg",
+      "skill": "Ondalık toplama",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "051–060",
+      "reviewLevels": [
+        6
+      ],
+      "misconception": "Virgülleri hizalamama",
+      "repair": "Basamaklı karışım modeli"
+    },
+    {
+      "id": "188",
+      "level": 19,
+      "question": "12,5 kg undan 3,875 kg ve 4,625 kg kullanılıyor; kalanı bul.",
+      "solution": "4 kg",
+      "skill": "Ondalık çıkarma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "061–070",
+      "reviewLevels": [
+        7
+      ],
+      "misconception": "Basamak ödünç alma hatası",
+      "repair": "Stok terazisi"
+    },
+    {
+      "id": "189",
+      "level": 19,
+      "question": "Pasta başına 0,375 kg kremayla 36 pasta için miktarı hesapla.",
+      "solution": "13,5 kg",
+      "skill": "Ondalık çarpma",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "071–080",
+      "reviewLevels": [
+        8
+      ],
+      "misconception": "Virgülü yanlış yerleştirme",
+      "repair": "Seri üretim tablosu"
+    },
+    {
+      "id": "190",
+      "level": 19,
+      "question": "9,45 kg hamurdan 0,175 kg kaç eşit porsiyon çıkar?",
+      "solution": "54 porsiyon",
+      "skill": "Ondalık bölme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "081–090",
+      "reviewLevels": [
+        9
+      ],
+      "misconception": "Bölenin virgülünü yanlış taşıma",
+      "repair": "Eşit porsiyon modeli"
+    },
+    {
+      "id": "191",
+      "level": 20,
+      "question": "3/4 kg un, 2/5 kg şeker, 1/8 kg tereyağının toplamını kesirle göster.",
+      "solution": "1 tam 11/40 kg",
+      "skill": "Kesirlerle toplama",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "101–109",
+      "reviewLevels": [
+        11
+      ],
+      "misconception": "Paydaları toplama",
+      "repair": "Eşit parçalı tarif kapları"
+    },
+    {
+      "id": "192",
+      "level": 20,
+      "question": "5 tam 1/4 kg hamurun 2/7'si kullanılıyor; kalanı bul.",
+      "solution": "3 tam 3/4 kg",
+      "skill": "Kesirlerle karma işlem",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "105–110,113–115",
+      "reviewLevels": [
+        11,
+        12
+      ],
+      "misconception": "Kullanılan miktarla kalanı karıştırma",
+      "repair": "Hamur şerit modeli"
+    },
+    {
+      "id": "193",
+      "level": 20,
+      "question": "4 tam 1/2 kg kremadan 3/8 kg kaç porsiyon çıkar?",
+      "solution": "12 porsiyon",
+      "skill": "Kesirlerle bölme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "116–120",
+      "reviewLevels": [
+        12
+      ],
+      "misconception": "Ters çevirilecek kesri karıştırma",
+      "repair": "Porsiyon yerleştirme"
+    },
+    {
+      "id": "194",
+      "level": 20,
+      "question": "2,4 kg karışımın %12,5'i kakao; gram olarak hesapla.",
+      "solution": "300 g",
+      "skill": "Yüzde hesaplama",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "121–140",
+      "reviewLevels": [
+        13,
+        14
+      ],
+      "misconception": "Yüzdeyi 100'e bölmeme",
+      "repair": "Yüzlük tablo ve terazi"
+    },
+    {
+      "id": "195",
+      "level": 20,
+      "question": "640 TL pastaya %15 indirim uygulanıyor; yeni fiyatı bul.",
+      "solution": "544 TL",
+      "skill": "İndirim hesaplama",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "131–142,147–150",
+      "reviewLevels": [
+        14,
+        15
+      ],
+      "misconception": "İndirim miktarını satış fiyatı sanma",
+      "repair": "Kasa fiyat etiketi"
+    },
+    {
+      "id": "196",
+      "level": 20,
+      "question": "240 kurabiye üretimi %25 artırılıyor; yeni üretimin %4'ü eleniyor; satılabilir sayıyı bul.",
+      "solution": "288 kurabiye",
+      "skill": "Ardışık yüzde işlemleri",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "141–150",
+      "reviewLevels": [
+        15
+      ],
+      "misconception": "İkinci yüzdeyi ilk miktara uygulama",
+      "repair": "İki aşamalı üretim tablosu"
+    },
+    {
+      "id": "197",
+      "level": 20,
+      "question": "3,6 m kurdeleden 24 cm kaç eşit parça kesilebilir?",
+      "solution": "15 parça",
+      "skill": "Uzunluk birimi dönüşümü",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "151–156",
+      "reviewLevels": [
+        16
+      ],
+      "misconception": "Metre ile santimetreyi karıştırma",
+      "repair": "Cetvel ve kurdele"
+    },
+    {
+      "id": "198",
+      "level": 20,
+      "question": "45 cm uzunlukta ve 30 cm genişlikte dikdörtgen pastanın çevresi için kaç metre kurdele gerekir?",
+      "solution": "1,5 m",
+      "skill": "Uzunluk ve çevre ölçümü",
+      "mebOutcome": "MAT.6.1.8",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "151–160",
+      "reviewLevels": [
+        16
+      ],
+      "misconception": "Çevreyi alanla karıştırma",
+      "repair": "Kenarları kurdeleyle ölçme"
+    },
+    {
+      "id": "199",
+      "level": 20,
+      "question": "8 kişilik tarifte 0,6 kg un, 0,25 kg şeker, 0,15 kg tereyağı var; 28 kişilik sipariş için her miktarı ve toplamı bul.",
+      "solution": "Un 2,1 kg; şeker 0,875 kg; tereyağı 0,525 kg; toplam 3,5 kg",
+      "skill": "Tarif ölçeklendirme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "091–100,161–170",
+      "reviewLevels": [
+        10,
+        17
+      ],
+      "misconception": "Tarif katsayısını yanlış belirleme",
+      "repair": "Porsiyon tarif tablosu"
+    },
+    {
+      "id": "200",
+      "level": 20,
+      "question": "15 kg un var; 32 pasta için pasta başına 0,375 kg un kullanılıyor; pastaların %25'i 200 TL, kalanı 240 TL'ye satılıyor; kalan un ve geliri bul.",
+      "solution": "3 kg un; 7.360 TL",
+      "skill": "Çok aşamalı problem çözme",
+      "mebOutcome": "MAT.6.1.7",
+      "mode": "independent_assessment",
+      "source": "original",
+      "reviewTasks": "161–180",
+      "reviewLevels": [
+        17,
+        18
+      ],
+      "misconception": "Stok ve satış işlemlerini karıştırma",
+      "repair": "Sipariş-stok-kasa işlem zinciri"
+    }
+  ]
+}
