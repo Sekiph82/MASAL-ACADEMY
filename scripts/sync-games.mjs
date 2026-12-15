@@ -28,6 +28,7 @@ if (existsSync(gamesDir)) {
     if (!existsSync(mPath) || !existsSync(join(dir, 'ga.json'))) continue;
     const m = JSON.parse(readFileSync(mPath, 'utf8'));
     if (m.id !== id) throw new Error(`masal.json id (${m.id}) dizin adıyla (${id}) uyuşmuyor`);
+    if (m.scaffold) { console.warn(`${id}: iskele içeriği, katalogdan çıkarıldı`); continue; }
     cpSync(join(dir, 'game'), join(outGames, id, 'game'), { recursive: true });
     cpSync(bridge, join(outGames, id, 'game', 'masal-bridge.js'));
     playable.push(m);

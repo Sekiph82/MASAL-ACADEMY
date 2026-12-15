@@ -135,6 +135,8 @@
   }
 
   const RULES = {
+    // İSKELE işareti: içerik yazılınca bu satırı ve masal.json "scaffold" alanını kaldır (ortak test denetler).
+    SCAFFOLD: true,
     LEVELS, ERROR_TO_LEVEL, gcd,
     init(seed, t) {
       const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, done: false, events: [], hintsUsed: 0 };

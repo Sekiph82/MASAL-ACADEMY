@@ -33,6 +33,7 @@ describe.skipIf(!existsSync(ga))('oyun iskelesi', () => {
     expect(m.id).toBe('G06-01-01');
     expect(m.subjectId).toBe('MAT');
     expect(m.status).toBe('candidate_unverified');
+    expect(m.scaffold).toBe(true);
     const g = JSON.parse(readFileSync(join(dir, 'ga.json'), 'utf8'));
     expect(g.platforms).toEqual(['tablet']);
     expect(g.i18n.locales).toEqual(['tr']);

@@ -1,4 +1,5 @@
 {
+  "scaffold": true,
   "id": "__GAME_ID__",
   "subjectId": "__SUBJECT__",
   "title": "__TITLE__",

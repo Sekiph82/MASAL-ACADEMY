@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "unit-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kuvvet okunu okuma (ön tekrar)"
+      ],
+      "goal": "Kuvvet okunu okuma (ön tekrar)",
+      "minutes": 2
+    },
+    {
+      "id": "unit-2",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Aynı yönde bileşke"
+      ],
+      "goal": "Aynı yönde bileşke",
+      "minutes": 3
+    },
+    {
+      "id": "unit-3",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Zıt yönde bileşke"
+      ],
+      "goal": "Zıt yönde bileşke",
+      "minutes": 3
+    },
+    {
+      "id": "unit-4",
+      "kind": "practise",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "Dengelenmiş/dengelenmemiş, dengeleyici"
+      ],
+      "goal": "Dengelenmiş/dengelenmemiş, dengeleyici",
+      "minutes": 4
+    },
+    {
+      "id": "unit-5",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K4"
+      ],
+      "newConcepts": [
+        "Hareket yönü ≠ kuvvet yönü"
+      ],
+      "goal": "Hareket yönü ≠ kuvvet yönü",
+      "minutes": 3
+    },
+    {
+      "id": "unit-6",
+      "kind": "climax",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [
+        "Yeni bağlam ve sınav biçimi"
+      ],
+      "goal": "Yeni bağlam ve sınav biçimi",
+      "minutes": 3
+    }
+  ]
+}

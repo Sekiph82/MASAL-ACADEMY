@@ -1,0 +1,2940 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-15T06:23:48.128Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-15T06:23:48.138Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/contact.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/Audio/impactWood_light_000.ogg",
+        "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+        "at": "2026-12-15T06:23:48.145Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/CC0.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/License.txt",
+        "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db",
+        "at": "2026-12-15T06:23:48.154Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/house.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/houseTall.png",
+        "sha256": "3a3d2836688a1e50cf6d3ff471a20f27388fa2da2273ea4dd65dfe7877e6bdbe",
+        "at": "2026-12-15T06:23:48.163Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/village.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/houses.png",
+        "sha256": "909a90d2cd1539c2008cb54401fb406ac26561c6a7efb7b02604bba12a1c7f84",
+        "at": "2026-12-15T06:23:48.171Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/pines.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/treePines.png",
+        "sha256": "597cb6700bf2dae92147724ee7189a0eeffb197fd8515b57c2e6eb02eef44e87",
+        "at": "2026-12-15T06:23:48.180Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/marker.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/flag.png",
+        "sha256": "6b271a976a9015161d62f2cbe109bb70d209dfa039e8d4e874c2faa19988b826",
+        "at": "2026-12-15T06:23:48.189Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/tower.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 128
+      },
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/towerWatch.png",
+        "sha256": "219aadbc134020e405acecd6eb50c04e3cf1b8ae6e4ccc28a350d0793bb760bd",
+        "at": "2026-12-15T06:23:48.198Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/art-cc0.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/CC0-1.0.txt",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "at": "2026-12-15T06:23:48.206Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "imported/crate-44e826c60c66f0e0/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 118,
+        "h": 100
+      },
+      "rect": [
+        0,
+        0,
+        116,
+        98
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 116,
+        "h": 98,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 59,
+        "y": 99
+      },
+      "bytes": 27869,
+      "sha256": "bc34a75771476c6a1c3a56312d0aacc9193a474d57490bd4fdb7a53027bc8e85",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "crate-44e826c60c66f0e0"
+    },
+    {
+      "path": "imported/cart-87c66cb0c37cd021/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 126,
+        "h": 91
+      },
+      "rect": [
+        0,
+        0,
+        124,
+        89
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 89,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 63,
+        "y": 90
+      },
+      "bytes": 27097,
+      "sha256": "fd8d9cb944ab982691cd5a742606eada32f251cfe40ca98992678ed5c1471761",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "cart-87c66cb0c37cd021"
+    },
+    {
+      "path": "imported/car-33f60c24767f5ad4/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 131,
+        "h": 68
+      },
+      "rect": [
+        0,
+        0,
+        129,
+        66
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 129,
+        "h": 66,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 65.5,
+        "y": 67
+      },
+      "bytes": 22944,
+      "sha256": "3866f6bbd325dd59a0651706a2d542abe3c5d91b4530e0102b5831d9c4f4a30e",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "car-33f60c24767f5ad4"
+    },
+    {
+      "path": "imported/rope-41fc3ede70079a6c/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 117,
+        "h": 69
+      },
+      "rect": [
+        0,
+        0,
+        115,
+        67
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 115,
+        "h": 67,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 58.5,
+        "y": 68
+      },
+      "bytes": 21860,
+      "sha256": "3a1125d051e9f0e7d0c696c378c875c01edc5f8eb394fbfbfeac8b382bc7b096",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "rope-41fc3ede70079a6c"
+    },
+    {
+      "path": "imported/pulley-edf47b5e4d455735/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 71,
+        "h": 105
+      },
+      "rect": [
+        0,
+        0,
+        69,
+        103
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 69,
+        "h": 103,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 35.5,
+        "y": 104
+      },
+      "bytes": 18076,
+      "sha256": "d43bfdd2d6c349f4590351daaf04edce0a5f0544e827cd98487a50f7471f271f",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "pulley-edf47b5e4d455735"
+    },
+    {
+      "path": "imported/platform-773c600868508c6b/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 123,
+        "h": 51
+      },
+      "rect": [
+        0,
+        0,
+        121,
+        49
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 121,
+        "h": 49,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 61.5,
+        "y": 50
+      },
+      "bytes": 16495,
+      "sha256": "e25e2e86666908965a298bff01aa85477c4db4c1e8a28e0b14f4316ff4664382",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "platform-773c600868508c6b"
+    },
+    {
+      "path": "imported/stone-8f6a265b4cd922a1/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 113,
+        "h": 88
+      },
+      "rect": [
+        0,
+        0,
+        111,
+        86
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 111,
+        "h": 86,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 56.5,
+        "y": 87
+      },
+      "bytes": 19932,
+      "sha256": "97609b5e5babf8b180b97aef3bec3af2c657a5042f1e92cb88d97a98f698a16a",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "stone-8f6a265b4cd922a1"
+    },
+    {
+      "path": "imported/sponge-3deb8dfe83ad9954/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 115,
+        "h": 70
+      },
+      "rect": [
+        0,
+        0,
+        113,
+        68
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 113,
+        "h": 68,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 57.5,
+        "y": 69
+      },
+      "bytes": 16836,
+      "sha256": "b740a68f0ecf2df721885b1710db4338e6121612b93a1cab0b6fbee139a2fe46",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "sponge-3deb8dfe83ad9954"
+    },
+    {
+      "path": "imported/squish-f7ed1885f7dbac27/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 105,
+        "h": 74
+      },
+      "rect": [
+        0,
+        0,
+        103,
+        72
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 103,
+        "h": 72,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 52.5,
+        "y": 73
+      },
+      "bytes": 17452,
+      "sha256": "59dc4d34a593f400d719b001cab152b8b759f951114ccf256ccc676c7ed410bb",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "squish-f7ed1885f7dbac27"
+    },
+    {
+      "path": "imported/spring-664287051f7ec23c/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 75,
+        "h": 90
+      },
+      "rect": [
+        0,
+        0,
+        73,
+        88
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 73,
+        "h": 88,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 37.5,
+        "y": 89
+      },
+      "bytes": 18381,
+      "sha256": "598329120bd7cd4ef16179a80245569f1660e121f86201395f5cb9ba45914dcd",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "spring-664287051f7ec23c"
+    },
+    {
+      "path": "imported/lift-176bd173b8eb912c/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 159,
+        "h": 98
+      },
+      "rect": [
+        0,
+        0,
+        157,
+        96
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 157,
+        "h": 96,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 79.5,
+        "y": 97
+      },
+      "bytes": 36177,
+      "sha256": "185b36bc6db0b24e0962f72dc84dd4946c9a08ece85d8a243e7313333848ea04",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "lift-176bd173b8eb912c"
+    },
+    {
+      "path": "imported/boat-64deadf3d0843b15/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 243,
+        "h": 120
+      },
+      "rect": [
+        0,
+        0,
+        239,
+        116
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 239,
+        "h": 116,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 121.5,
+        "y": 118
+      },
+      "bytes": 59685,
+      "sha256": "24fdd504842933ea95e93ecaed54bbc795f6a7c9f3ff21e6df5a198e7d4a7a69",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "boat-64deadf3d0843b15"
+    },
+    {
+      "path": "imported/sled-8effa9b23f422616/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 284,
+        "h": 129
+      },
+      "rect": [
+        0,
+        0,
+        280,
+        125
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 280,
+        "h": 125,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 142,
+        "y": 127
+      },
+      "bytes": 69793,
+      "sha256": "67d3a11a8f956c83efac48dbf18cf2f565549a9a864c8854efb626d1341a98c2",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "sled-8effa9b23f422616"
+    },
+    {
+      "path": "imported/blue-idle-549c05ce2aea5dcc/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 102,
+        "h": 146
+      },
+      "rect": [
+        0,
+        0,
+        100,
+        144
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 144,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 51,
+        "y": 145
+      },
+      "bytes": 33431,
+      "sha256": "ccaae4343a3bf47fe7185cfdada98395b09cf088b96aac3fe00f73975a89dfc4",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "blue-idle-549c05ce2aea5dcc"
+    },
+    {
+      "path": "imported/blue-walk-56258025af27cdf1/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 112,
+        "h": 148
+      },
+      "rect": [
+        0,
+        0,
+        108,
+        144
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 108,
+        "h": 144,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 56,
+        "y": 146
+      },
+      "bytes": 31824,
+      "sha256": "d701a9383d74c98d4bd61b87897a55e631b3c430ac337024eb42b33540ddcd8d",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "blue-walk-56258025af27cdf1"
+    },
+    {
+      "path": "imported/blue-push-0ec929c9732a2f4d/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 151,
+        "h": 140
+      },
+      "rect": [
+        0,
+        0,
+        147,
+        136
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 147,
+        "h": 136,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 75.5,
+        "y": 138
+      },
+      "bytes": 32356,
+      "sha256": "21497113baca8589707c3c11f6b20106cb43d92daedb0829cf3cd5b8cafa1750",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "blue-push-0ec929c9732a2f4d"
+    },
+    {
+      "path": "imported/blue-cheer-68ed1ebe62a38fe2/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 139,
+        "h": 149
+      },
+      "rect": [
+        0,
+        0,
+        135,
+        145
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 135,
+        "h": 145,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 69.5,
+        "y": 147
+      },
+      "bytes": 34753,
+      "sha256": "840a810d0c2795f75e1d8ae5040d7434440b7cab28bcb42214a1b4d6859e1080",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "blue-cheer-68ed1ebe62a38fe2"
+    },
+    {
+      "path": "imported/blue-pull-d256645634a5b40a/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 102,
+        "h": 127
+      },
+      "rect": [
+        0,
+        0,
+        100,
+        125
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 125,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 51,
+        "y": 126
+      },
+      "bytes": 25563,
+      "sha256": "af1ffccc3c7b0e56dcdc5079eecd20c826fac5a9168f85d9ad0ddf8b4e644e85",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "blue-pull-d256645634a5b40a"
+    },
+    {
+      "path": "imported/yellow-idle-d65dd5f61cb029c9/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 94,
+        "h": 137
+      },
+      "rect": [
+        0,
+        0,
+        92,
+        135
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 92,
+        "h": 135,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 47,
+        "y": 136
+      },
+      "bytes": 27332,
+      "sha256": "e16898a4b9c6380c108b4b85586eaba22eea6ff3021d18af22a9df62599b5736",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "yellow-idle-d65dd5f61cb029c9"
+    },
+    {
+      "path": "imported/yellow-pull-e03860fd825fea63/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 102,
+        "h": 127
+      },
+      "rect": [
+        0,
+        0,
+        100,
+        125
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 125,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 51,
+        "y": 126
+      },
+      "bytes": 25978,
+      "sha256": "074568d9a285b06052a9031b2ccfe8d4793332c4aff30813c07683a266bc2afa",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "yellow-pull-e03860fd825fea63"
+    },
+    {
+      "path": "imported/yellow-thumb-add197cb04e122cd/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 110,
+        "h": 135
+      },
+      "rect": [
+        0,
+        0,
+        106,
+        131
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 106,
+        "h": 131,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 55,
+        "y": 133
+      },
+      "bytes": 27989,
+      "sha256": "841c40630456411554334cc1bd07ce5ba9017326247d0f778c70c5b31ed3400e",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "yellow-thumb-add197cb04e122cd"
+    },
+    {
+      "path": "imported/pink-idle-9834629dd2dc3b95/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 106,
+        "h": 146
+      },
+      "rect": [
+        0,
+        0,
+        102,
+        142
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 102,
+        "h": 142,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 53,
+        "y": 144
+      },
+      "bytes": 30943,
+      "sha256": "359dc0e860780c214b1d8eeb03c31c2f534ac68ce56a48582fbf5d5bd7682427",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "pink-idle-9834629dd2dc3b95"
+    },
+    {
+      "path": "imported/pink-clip-d447b9e2e36a25ea/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 130,
+        "h": 146
+      },
+      "rect": [
+        0,
+        0,
+        126,
+        142
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 126,
+        "h": 142,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 65,
+        "y": 144
+      },
+      "bytes": 34670,
+      "sha256": "ca1d0c3b6a227b2561e4fd73ed33ec06097a399c2af1d30f0e60dc00ce5b02c4",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "pink-clip-d447b9e2e36a25ea"
+    },
+    {
+      "path": "imported/pink-cheer-4d113c6d3e8a1543/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 128,
+        "h": 144
+      },
+      "rect": [
+        0,
+        0,
+        124,
+        140
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 140,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 64,
+        "y": 142
+      },
+      "bytes": 32907,
+      "sha256": "ce782f24ec02881ec3d2b7babea543432ee5759ecd9bb76eb6c2d9d28251b51f",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "pink-cheer-4d113c6d3e8a1543"
+    },
+    {
+      "path": "imported/green-run-9abb75cadec203f2/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 135,
+        "h": 124
+      },
+      "rect": [
+        0,
+        0,
+        131,
+        120
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 131,
+        "h": 120,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 67.5,
+        "y": 122
+      },
+      "bytes": 28058,
+      "sha256": "c4efe43507e8713d23c6cb9ef81eef4c7abeec9d23b670cf4059cf359545d300",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "green-run-9abb75cadec203f2"
+    },
+    {
+      "path": "imported/crate-hang-bde1f0b3eeb77158/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 122,
+        "h": 164
+      },
+      "rect": [
+        0,
+        0,
+        118,
+        160
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 118,
+        "h": 160,
+        "pad": 2
+      },
+      "pivot": {
+        "x": 61,
+        "y": 162
+      },
+      "bytes": 33023,
+      "sha256": "ae9953e4a17d3ff80abfd528ed3764995db303b12b63d78518e80e7ae89c81b0",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "crate-hang-bde1f0b3eeb77158"
+    },
+    {
+      "path": "imported/dyn-digital-ee2e9141a64faa2e/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 82,
+        "h": 167
+      },
+      "rect": [
+        0,
+        0,
+        80,
+        165
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 80,
+        "h": 165,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 41,
+        "y": 166
+      },
+      "bytes": 25221,
+      "sha256": "0f663625a4858adad0a6282e62f5aa6e4d4e451699c433587f982dd809926832",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "dyn-digital-ee2e9141a64faa2e"
+    },
+    {
+      "path": "imported/dyn-spring-c6ba3d33c68488c3/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 51,
+        "h": 160
+      },
+      "rect": [
+        0,
+        0,
+        49,
+        158
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 49,
+        "h": 158,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 25.5,
+        "y": 159
+      },
+      "bytes": 18292,
+      "sha256": "6ca04bcb82cf93078ddbd3ff9735f7ef21859d8360d5c09f03afc760d02b83b9",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "dyn-spring-c6ba3d33c68488c3"
+    },
+    {
+      "path": "imported/ico-play-b940948d10d5e2df/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 54,
+        "h": 58
+      },
+      "rect": [
+        0,
+        0,
+        52,
+        56
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 56,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 27,
+        "y": 57
+      },
+      "bytes": 6914,
+      "sha256": "edf20f7fd7f01180c2f49b870c579874146a33d136dbb0b4da452432060019e4",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-play-b940948d10d5e2df"
+    },
+    {
+      "path": "imported/ico-pause-98f29881a55c5a60/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 54,
+        "h": 58
+      },
+      "rect": [
+        0,
+        0,
+        52,
+        56
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 56,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 27,
+        "y": 57
+      },
+      "bytes": 6500,
+      "sha256": "f67fdfc2f3274925dac7f7aaff356cc8b1dd5379d0a624bc1602412957664e82",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-pause-98f29881a55c5a60"
+    },
+    {
+      "path": "imported/ico-restart-83317b1764825e42/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 54,
+        "h": 58
+      },
+      "rect": [
+        0,
+        0,
+        52,
+        56
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 56,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 27,
+        "y": 57
+      },
+      "bytes": 7435,
+      "sha256": "cf45499f5b5be146620baf7c0d7c052b7614d46e35b17d9dd438f48777146ea7",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-restart-83317b1764825e42"
+    },
+    {
+      "path": "imported/ico-list-e31aa3ffbaf9eb95/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 57,
+        "h": 61
+      },
+      "rect": [
+        0,
+        0,
+        55,
+        59
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 55,
+        "h": 59,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 28.5,
+        "y": 60
+      },
+      "bytes": 8719,
+      "sha256": "2af871905763b62f793f50dda60c6eb869f5328a9d0a5c98fdccdad2567ddc2e",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-list-e31aa3ffbaf9eb95"
+    },
+    {
+      "path": "imported/ico-chart-3d5992960fc0319a/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 58,
+        "h": 61
+      },
+      "rect": [
+        0,
+        0,
+        56,
+        59
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 59,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 29,
+        "y": 60
+      },
+      "bytes": 8055,
+      "sha256": "d0ccc55d49ab4d111c1816856eb49fa5ce5885ad0b89ec2987d88a5633bb43ef",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-chart-3d5992960fc0319a"
+    },
+    {
+      "path": "imported/ico-flask-2a371445586e1417/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 58,
+        "h": 61
+      },
+      "rect": [
+        0,
+        0,
+        56,
+        59
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 59,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 29,
+        "y": 60
+      },
+      "bytes": 8745,
+      "sha256": "bc807c915f029a243b53314865285a3430b1dabe46506c3ce9cc6608abad6254",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-flask-2a371445586e1417"
+    },
+    {
+      "path": "imported/ico-gear-f03e7bbd8a5b2f50/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 58,
+        "h": 61
+      },
+      "rect": [
+        0,
+        0,
+        56,
+        59
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 59,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 29,
+        "y": 60
+      },
+      "bytes": 8767,
+      "sha256": "103eeeea4c29bacd3c603680b3df921f88aa4c7eee5c846013d51c7df2ad3ad6",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-gear-f03e7bbd8a5b2f50"
+    },
+    {
+      "path": "imported/ico-star-1ad03b56f877e021/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 61,
+        "h": 66
+      },
+      "rect": [
+        0,
+        0,
+        59,
+        64
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 59,
+        "h": 64,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 30.5,
+        "y": 65
+      },
+      "bytes": 9563,
+      "sha256": "33b6809ec6a4c717af5092460e642e1d7d3374e77bfc78dc0702b8dcb2a5daad",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-star-1ad03b56f877e021"
+    },
+    {
+      "path": "imported/ico-stars3-ffe42145d27cbc7d/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 61,
+        "h": 66
+      },
+      "rect": [
+        0,
+        0,
+        59,
+        64
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 59,
+        "h": 64,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 30.5,
+        "y": 65
+      },
+      "bytes": 9851,
+      "sha256": "2ce9185d5630bfb27f3484d98fc3bf678783419b83100bbcc8b32d9999494648",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-stars3-ffe42145d27cbc7d"
+    },
+    {
+      "path": "imported/ico-trophy-fa4755644d87666a/sprite.png",
+      "kind": "sprite",
+      "size": {
+        "w": 74,
+        "h": 77
+      },
+      "rect": [
+        0,
+        0,
+        72,
+        75
+      ],
+      "trim": {
+        "x": 0,
+        "y": 0,
+        "w": 72,
+        "h": 75,
+        "pad": 1
+      },
+      "pivot": {
+        "x": 37,
+        "y": 76
+      },
+      "bytes": 13951,
+      "sha256": "059f3c96aeae156684273fad6de472e0b35209ff52df6f38ce6898efd29a6358",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "parentAsset": "ico-trophy-fa4755644d87666a"
+    },
+    {
+      "path": "backgrounds/arena.webp",
+      "kind": "image",
+      "size": {
+        "w": 1094,
+        "h": 512
+      },
+      "bytes": 155250,
+      "sha256": "8144bf12ec9cd7e642e4e3224ff95f7ea77208e7738d9410ef6c01c60410ce63",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      }
+    },
+    {
+      "path": "backgrounds/cover.webp",
+      "kind": "image",
+      "size": {
+        "w": 836,
+        "h": 470
+      },
+      "bytes": 144876,
+      "sha256": "f3f8f25b22285a1b58ed1e7ecc2ff992f18fc79b12c4f8d3bcbc3126124c20d1",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      }
+    }
+  ],
+  "imports": [
+    {
+      "name": "crate",
+      "kind": "sprite",
+      "file": "crate.png",
+      "bytes": 23540,
+      "sha256": "bc43d7cd6ea5a56bbd2abb6b99cd6e2e97ce41f18e34c6a242d15fdff72cd62f",
+      "recipe": {},
+      "size": {
+        "w": 116,
+        "h": 98
+      },
+      "id": "crate-44e826c60c66f0e0",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/crate-44e826c60c66f0e0/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 27869,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 118,
+          "texturePixels": 11800,
+          "decodedTextureBytes": 47200,
+          "joints": 0,
+          "spritePixels": 11800,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "cart",
+      "kind": "sprite",
+      "file": "cart.png",
+      "bytes": 21493,
+      "sha256": "fcbfd591d290cd8a7b63e4f7d1d0fd2f3f1f89b79c046be08fa0c859d13aa1c0",
+      "recipe": {},
+      "size": {
+        "w": 124,
+        "h": 89
+      },
+      "id": "cart-87c66cb0c37cd021",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/cart-87c66cb0c37cd021/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 27097,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 126,
+          "texturePixels": 11466,
+          "decodedTextureBytes": 45864,
+          "joints": 0,
+          "spritePixels": 11466,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "car",
+      "kind": "sprite",
+      "file": "car.png",
+      "bytes": 21441,
+      "sha256": "6c6e855454b58baa500fe921e8f361572ab6f4040fe5cc300d021dc0790c169e",
+      "recipe": {},
+      "size": {
+        "w": 129,
+        "h": 66
+      },
+      "id": "car-33f60c24767f5ad4",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/car-33f60c24767f5ad4/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 22944,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 131,
+          "texturePixels": 8908,
+          "decodedTextureBytes": 35632,
+          "joints": 0,
+          "spritePixels": 8908,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "rope",
+      "kind": "sprite",
+      "file": "rope.png",
+      "bytes": 20205,
+      "sha256": "3f977cf6ecbc5a6abef1d0c9454f56a7524181531771d4ce1c9fdbddd6b4c9ac",
+      "recipe": {},
+      "size": {
+        "w": 115,
+        "h": 67
+      },
+      "id": "rope-41fc3ede70079a6c",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/rope-41fc3ede70079a6c/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 21860,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 117,
+          "texturePixels": 8073,
+          "decodedTextureBytes": 32292,
+          "joints": 0,
+          "spritePixels": 8073,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "pulley",
+      "kind": "sprite",
+      "file": "pulley.png",
+      "bytes": 16831,
+      "sha256": "eccabdac22221953a17dd89cc315da6ee807137dcda8e122245170f8e5a41311",
+      "recipe": {},
+      "size": {
+        "w": 69,
+        "h": 103
+      },
+      "id": "pulley-edf47b5e4d455735",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/pulley-edf47b5e4d455735/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 18076,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 105,
+          "texturePixels": 7455,
+          "decodedTextureBytes": 29820,
+          "joints": 0,
+          "spritePixels": 7455,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "platform",
+      "kind": "sprite",
+      "file": "platform.png",
+      "bytes": 12911,
+      "sha256": "f3a2ad53d791430fec3e3f830e365f49eec284a97a8e7767b12c5f5156bef651",
+      "recipe": {},
+      "size": {
+        "w": 121,
+        "h": 49
+      },
+      "id": "platform-773c600868508c6b",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/platform-773c600868508c6b/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 16495,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 123,
+          "texturePixels": 6273,
+          "decodedTextureBytes": 25092,
+          "joints": 0,
+          "spritePixels": 6273,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "stone",
+      "kind": "sprite",
+      "file": "stone.png",
+      "bytes": 17154,
+      "sha256": "52f16ecce09b5925cbfd8fc3cc5a71d67b14491ff13a350da248649489819985",
+      "recipe": {},
+      "size": {
+        "w": 111,
+        "h": 86
+      },
+      "id": "stone-8f6a265b4cd922a1",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/stone-8f6a265b4cd922a1/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 19932,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 113,
+          "texturePixels": 9944,
+          "decodedTextureBytes": 39776,
+          "joints": 0,
+          "spritePixels": 9944,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "sponge",
+      "kind": "sprite",
+      "file": "sponge.png",
+      "bytes": 15339,
+      "sha256": "e75728cbd16b3e0491a36120afc2c786a0791050f51f3552da62bcfabb03d687",
+      "recipe": {},
+      "size": {
+        "w": 113,
+        "h": 68
+      },
+      "id": "sponge-3deb8dfe83ad9954",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/sponge-3deb8dfe83ad9954/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 16836,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 115,
+          "texturePixels": 8050,
+          "decodedTextureBytes": 32200,
+          "joints": 0,
+          "spritePixels": 8050,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "squish",
+      "kind": "sprite",
+      "file": "squish.png",
+      "bytes": 15965,
+      "sha256": "562a3f76974c8e62e676fa6a690f0cb2e29bccd6a6f36f43de9f2a1e3363a781",
+      "recipe": {},
+      "size": {
+        "w": 103,
+        "h": 72
+      },
+      "id": "squish-f7ed1885f7dbac27",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/squish-f7ed1885f7dbac27/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 17452,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 105,
+          "texturePixels": 7770,
+          "decodedTextureBytes": 31080,
+          "joints": 0,
+          "spritePixels": 7770,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "spring",
+      "kind": "sprite",
+      "file": "spring.png",
+      "bytes": 16633,
+      "sha256": "8c13054491d91aa223d18cbb3c62e18c3ba907e3f706f9098a58c7bc8e648615",
+      "recipe": {},
+      "size": {
+        "w": 73,
+        "h": 88
+      },
+      "id": "spring-664287051f7ec23c",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/spring-664287051f7ec23c/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 18381,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 90,
+          "texturePixels": 6750,
+          "decodedTextureBytes": 27000,
+          "joints": 0,
+          "spritePixels": 6750,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "lift",
+      "kind": "sprite",
+      "file": "lift.png",
+      "bytes": 31281,
+      "sha256": "c08cc98b149ac8295f6cd92c19046e1a923eef21e8df666d3fab89ac5d9c394e",
+      "recipe": {},
+      "size": {
+        "w": 157,
+        "h": 96
+      },
+      "id": "lift-176bd173b8eb912c",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/lift-176bd173b8eb912c/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 36177,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 159,
+          "texturePixels": 15582,
+          "decodedTextureBytes": 62328,
+          "joints": 0,
+          "spritePixels": 15582,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "boat",
+      "kind": "sprite",
+      "file": "boat.png",
+      "bytes": 48773,
+      "sha256": "a06bb0b08aab2511bee3ea26f2c0e23dcfae28440557ca239fc3084402b3d31f",
+      "recipe": {},
+      "size": {
+        "w": 239,
+        "h": 116
+      },
+      "id": "boat-64deadf3d0843b15",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/boat-64deadf3d0843b15/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 59685,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 243,
+          "texturePixels": 29160,
+          "decodedTextureBytes": 116640,
+          "joints": 0,
+          "spritePixels": 29160,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "sled",
+      "kind": "sprite",
+      "file": "sled.png",
+      "bytes": 56496,
+      "sha256": "5e007b6b6331ad9ad847557469ba7589a07bdd47a78a88d14929e83350fc6560",
+      "recipe": {},
+      "size": {
+        "w": 280,
+        "h": 125
+      },
+      "id": "sled-8effa9b23f422616",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/sled-8effa9b23f422616/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 69793,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 284,
+          "texturePixels": 36636,
+          "decodedTextureBytes": 146544,
+          "joints": 0,
+          "spritePixels": 36636,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "blue-idle",
+      "kind": "sprite",
+      "file": "blue_idle.png",
+      "bytes": 34875,
+      "sha256": "7a07846e5d83e93beaab3d2b94e0cef960bb7f44e05ab31418909a42c1eac916",
+      "recipe": {},
+      "size": {
+        "w": 100,
+        "h": 144
+      },
+      "id": "blue-idle-549c05ce2aea5dcc",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/blue-idle-549c05ce2aea5dcc/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 33431,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 146,
+          "texturePixels": 14892,
+          "decodedTextureBytes": 59568,
+          "joints": 0,
+          "spritePixels": 14892,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "blue-walk",
+      "kind": "sprite",
+      "file": "blue_walk.png",
+      "bytes": 35126,
+      "sha256": "df57e34ef903431c1911a992ccda1a980a2c14bf27b4ed262c31f260df965452",
+      "recipe": {},
+      "size": {
+        "w": 108,
+        "h": 144
+      },
+      "id": "blue-walk-56258025af27cdf1",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/blue-walk-56258025af27cdf1/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 31824,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 148,
+          "texturePixels": 16576,
+          "decodedTextureBytes": 66304,
+          "joints": 0,
+          "spritePixels": 16576,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "blue-push",
+      "kind": "sprite",
+      "file": "blue_push.png",
+      "bytes": 39300,
+      "sha256": "21aa44528fd25749fdd5e0fd22f29275addcbd7192bfa203bf65e1686a3a4ae0",
+      "recipe": {},
+      "size": {
+        "w": 147,
+        "h": 136
+      },
+      "id": "blue-push-0ec929c9732a2f4d",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/blue-push-0ec929c9732a2f4d/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 32356,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 151,
+          "texturePixels": 21140,
+          "decodedTextureBytes": 84560,
+          "joints": 0,
+          "spritePixels": 21140,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "blue-cheer",
+      "kind": "sprite",
+      "file": "blue_cheer.png",
+      "bytes": 40999,
+      "sha256": "6936afca825761a27510ac56a692fecf03a95e7659863d83907fa942ec7d84b4",
+      "recipe": {},
+      "size": {
+        "w": 135,
+        "h": 145
+      },
+      "id": "blue-cheer-68ed1ebe62a38fe2",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/blue-cheer-68ed1ebe62a38fe2/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 34753,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 149,
+          "texturePixels": 20711,
+          "decodedTextureBytes": 82844,
+          "joints": 0,
+          "spritePixels": 20711,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "blue-pull",
+      "kind": "sprite",
+      "file": "blue_pull.png",
+      "bytes": 27325,
+      "sha256": "b4b5a116f9089f641e6d821562933e439f8774542e692032ec619a4048cb71b8",
+      "recipe": {},
+      "size": {
+        "w": 100,
+        "h": 125
+      },
+      "id": "blue-pull-d256645634a5b40a",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/blue-pull-d256645634a5b40a/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 25563,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 127,
+          "texturePixels": 12954,
+          "decodedTextureBytes": 51816,
+          "joints": 0,
+          "spritePixels": 12954,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "yellow-idle",
+      "kind": "sprite",
+      "file": "yellow_idle.png",
+      "bytes": 28996,
+      "sha256": "a13f0e3979950bf219bb7e01ee54079c7f16c8ff885411064d224c8fcfd2e10a",
+      "recipe": {},
+      "size": {
+        "w": 92,
+        "h": 135
+      },
+      "id": "yellow-idle-d65dd5f61cb029c9",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/yellow-idle-d65dd5f61cb029c9/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 27332,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 137,
+          "texturePixels": 12878,
+          "decodedTextureBytes": 51512,
+          "joints": 0,
+          "spritePixels": 12878,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "yellow-pull",
+      "kind": "sprite",
+      "file": "yellow_pull.png",
+      "bytes": 27924,
+      "sha256": "e539bb7b369bd9194170510543239c1ae2809c20aa549e39cb66df6e1fb48a50",
+      "recipe": {},
+      "size": {
+        "w": 100,
+        "h": 125
+      },
+      "id": "yellow-pull-e03860fd825fea63",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/yellow-pull-e03860fd825fea63/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 25978,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 127,
+          "texturePixels": 12954,
+          "decodedTextureBytes": 51816,
+          "joints": 0,
+          "spritePixels": 12954,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "yellow-thumb",
+      "kind": "sprite",
+      "file": "yellow_thumb.png",
+      "bytes": 31311,
+      "sha256": "aa5331c748c1e6a7e0aef57a7a0e0c311f4d96b29796d66a00bf8f33a9105d3a",
+      "recipe": {},
+      "size": {
+        "w": 106,
+        "h": 131
+      },
+      "id": "yellow-thumb-add197cb04e122cd",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/yellow-thumb-add197cb04e122cd/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 27989,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 135,
+          "texturePixels": 14850,
+          "decodedTextureBytes": 59400,
+          "joints": 0,
+          "spritePixels": 14850,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "pink-idle",
+      "kind": "sprite",
+      "file": "pink_idle.png",
+      "bytes": 33793,
+      "sha256": "1586a0b39f434026b3059247552f1c02737f5a6e1d03389d612e5d457cf4d90b",
+      "recipe": {},
+      "size": {
+        "w": 102,
+        "h": 142
+      },
+      "id": "pink-idle-9834629dd2dc3b95",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/pink-idle-9834629dd2dc3b95/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 30943,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 146,
+          "texturePixels": 15476,
+          "decodedTextureBytes": 61904,
+          "joints": 0,
+          "spritePixels": 15476,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "pink-clip",
+      "kind": "sprite",
+      "file": "pink_clip.png",
+      "bytes": 38949,
+      "sha256": "4dc94622aaeeb416bb0a6aa064685cb12c6a1588f6fe4c83695542539a274e8d",
+      "recipe": {},
+      "size": {
+        "w": 126,
+        "h": 142
+      },
+      "id": "pink-clip-d447b9e2e36a25ea",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/pink-clip-d447b9e2e36a25ea/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 34670,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 146,
+          "texturePixels": 18980,
+          "decodedTextureBytes": 75920,
+          "joints": 0,
+          "spritePixels": 18980,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "pink-cheer",
+      "kind": "sprite",
+      "file": "pink_cheer.png",
+      "bytes": 40148,
+      "sha256": "fce7a44dbba35e9abc6bfd92276a85aa8a05f84778735abcdcba9c61582af77d",
+      "recipe": {},
+      "size": {
+        "w": 124,
+        "h": 140
+      },
+      "id": "pink-cheer-4d113c6d3e8a1543",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/pink-cheer-4d113c6d3e8a1543/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 32907,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 144,
+          "texturePixels": 18432,
+          "decodedTextureBytes": 73728,
+          "joints": 0,
+          "spritePixels": 18432,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "green-run",
+      "kind": "sprite",
+      "file": "green_run.png",
+      "bytes": 33750,
+      "sha256": "88b6ae0b0a41c57e92efb2a189c5995bf397f1b750153a8df3ff8420174312d6",
+      "recipe": {},
+      "size": {
+        "w": 131,
+        "h": 120
+      },
+      "id": "green-run-9abb75cadec203f2",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/green-run-9abb75cadec203f2/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 28058,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 135,
+          "texturePixels": 16740,
+          "decodedTextureBytes": 66960,
+          "joints": 0,
+          "spritePixels": 16740,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "crate-hang",
+      "kind": "sprite",
+      "file": "crate_hang.png",
+      "bytes": 36331,
+      "sha256": "bf076c16e4b33a8f5932fdb2d29bb330ab14e0f8253d65abf3da5057315ad4bf",
+      "recipe": {},
+      "size": {
+        "w": 118,
+        "h": 160
+      },
+      "id": "crate-hang-bde1f0b3eeb77158",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/crate-hang-bde1f0b3eeb77158/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 33023,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 164,
+          "texturePixels": 20008,
+          "decodedTextureBytes": 80032,
+          "joints": 0,
+          "spritePixels": 20008,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "dyn-digital",
+      "kind": "sprite",
+      "file": "dyn_digital.png",
+      "bytes": 26212,
+      "sha256": "e582f2bdb351ff7ed0f88471d0384d009e823f318e38e96e9a2810e83ac43683",
+      "recipe": {},
+      "size": {
+        "w": 80,
+        "h": 165
+      },
+      "id": "dyn-digital-ee2e9141a64faa2e",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/dyn-digital-ee2e9141a64faa2e/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 25221,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 167,
+          "texturePixels": 13694,
+          "decodedTextureBytes": 54776,
+          "joints": 0,
+          "spritePixels": 13694,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "dyn-spring",
+      "kind": "sprite",
+      "file": "dyn_spring.png",
+      "bytes": 18754,
+      "sha256": "287823e6eadf3594f2021d6264aaddf4e8e37e94cbd185e74335a6cc3120de4c",
+      "recipe": {},
+      "size": {
+        "w": 49,
+        "h": 158
+      },
+      "id": "dyn-spring-c6ba3d33c68488c3",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/dyn-spring-c6ba3d33c68488c3/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 18292,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 160,
+          "texturePixels": 8160,
+          "decodedTextureBytes": 32640,
+          "joints": 0,
+          "spritePixels": 8160,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-play",
+      "kind": "sprite",
+      "file": "ico_play.png",
+      "bytes": 5707,
+      "sha256": "bde878e0fbad74f92c32026adaa405564ef87f598a462c48df8129164de98889",
+      "recipe": {},
+      "size": {
+        "w": 52,
+        "h": 56
+      },
+      "id": "ico-play-b940948d10d5e2df",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-play-b940948d10d5e2df/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 6914,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 58,
+          "texturePixels": 3132,
+          "decodedTextureBytes": 12528,
+          "joints": 0,
+          "spritePixels": 3132,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-pause",
+      "kind": "sprite",
+      "file": "ico_pause.png",
+      "bytes": 5176,
+      "sha256": "55834c4ba9961b95327c1ae93e450c83880a68135dbcf58eb70ba23d123afa47",
+      "recipe": {},
+      "size": {
+        "w": 52,
+        "h": 56
+      },
+      "id": "ico-pause-98f29881a55c5a60",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-pause-98f29881a55c5a60/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 6500,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 58,
+          "texturePixels": 3132,
+          "decodedTextureBytes": 12528,
+          "joints": 0,
+          "spritePixels": 3132,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-restart",
+      "kind": "sprite",
+      "file": "ico_restart.png",
+      "bytes": 6247,
+      "sha256": "3924f9713aa115a0527b1f329db00b1f608129839e6cc911bd568672e72f5666",
+      "recipe": {},
+      "size": {
+        "w": 52,
+        "h": 56
+      },
+      "id": "ico-restart-83317b1764825e42",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-restart-83317b1764825e42/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 7435,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 58,
+          "texturePixels": 3132,
+          "decodedTextureBytes": 12528,
+          "joints": 0,
+          "spritePixels": 3132,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-list",
+      "kind": "sprite",
+      "file": "ico_list.png",
+      "bytes": 6544,
+      "sha256": "e743eaeb4725c41d499efe4bf9710b7af12e8fffa06ca162df9f04d29d4a5f1f",
+      "recipe": {},
+      "size": {
+        "w": 55,
+        "h": 59
+      },
+      "id": "ico-list-e31aa3ffbaf9eb95",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-list-e31aa3ffbaf9eb95/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 8719,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 61,
+          "texturePixels": 3477,
+          "decodedTextureBytes": 13908,
+          "joints": 0,
+          "spritePixels": 3477,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-chart",
+      "kind": "sprite",
+      "file": "ico_chart.png",
+      "bytes": 6103,
+      "sha256": "ca57a17713f298ab063e167524855b4f790378f0b3002c7bb1376a206e3e451c",
+      "recipe": {},
+      "size": {
+        "w": 56,
+        "h": 59
+      },
+      "id": "ico-chart-3d5992960fc0319a",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-chart-3d5992960fc0319a/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 8055,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 61,
+          "texturePixels": 3538,
+          "decodedTextureBytes": 14152,
+          "joints": 0,
+          "spritePixels": 3538,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-flask",
+      "kind": "sprite",
+      "file": "ico_flask.png",
+      "bytes": 6897,
+      "sha256": "dc2a4268c378448e4697a24332659ffb25a6a6233d149dcda76cd2240ad0959b",
+      "recipe": {},
+      "size": {
+        "w": 56,
+        "h": 59
+      },
+      "id": "ico-flask-2a371445586e1417",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-flask-2a371445586e1417/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 8745,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 61,
+          "texturePixels": 3538,
+          "decodedTextureBytes": 14152,
+          "joints": 0,
+          "spritePixels": 3538,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-gear",
+      "kind": "sprite",
+      "file": "ico_gear.png",
+      "bytes": 7285,
+      "sha256": "0b2f151ebb48860b30557c1859383bab69ab1d70d70fbb53d4f56d67964b668b",
+      "recipe": {},
+      "size": {
+        "w": 56,
+        "h": 59
+      },
+      "id": "ico-gear-f03e7bbd8a5b2f50",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-gear-f03e7bbd8a5b2f50/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 8767,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 61,
+          "texturePixels": 3538,
+          "decodedTextureBytes": 14152,
+          "joints": 0,
+          "spritePixels": 3538,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-star",
+      "kind": "sprite",
+      "file": "ico_star.png",
+      "bytes": 9406,
+      "sha256": "6813298f2d3d6903825d45c1750eedc79d9f49a2ec6a43f37b765845118f5f86",
+      "recipe": {},
+      "size": {
+        "w": 59,
+        "h": 64
+      },
+      "id": "ico-star-1ad03b56f877e021",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-star-1ad03b56f877e021/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 9563,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 66,
+          "texturePixels": 4026,
+          "decodedTextureBytes": 16104,
+          "joints": 0,
+          "spritePixels": 4026,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-stars3",
+      "kind": "sprite",
+      "file": "ico_stars3.png",
+      "bytes": 9790,
+      "sha256": "16de1447916b47e8490189db719fa94fb2a46da121f23a2456b0a85fa659e62e",
+      "recipe": {},
+      "size": {
+        "w": 59,
+        "h": 64
+      },
+      "id": "ico-stars3-ffe42145d27cbc7d",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-stars3-ffe42145d27cbc7d/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 9851,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 66,
+          "texturePixels": 4026,
+          "decodedTextureBytes": 16104,
+          "joints": 0,
+          "spritePixels": 4026,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    },
+    {
+      "name": "ico-trophy",
+      "kind": "sprite",
+      "file": "ico_trophy.png",
+      "bytes": 13785,
+      "sha256": "191e7ab5f3355f1d6afd6ac31920af2845da6febdac52f5ab93629d88d00dcc6",
+      "recipe": {},
+      "size": {
+        "w": 72,
+        "h": 75
+      },
+      "id": "ico-trophy-fa4755644d87666a",
+      "source": {
+        "kind": "owner-authorized",
+        "holder": "MASAL-ACADEMY proje sahibi",
+        "evidence": "art/source/PROVENANCE.md",
+        "scope": "private",
+        "license": "LicenseRef-Owner-Authorized"
+      },
+      "outputs": [
+        "imported/ico-trophy-fa4755644d87666a/sprite.png"
+      ],
+      "budgets": {
+        "measured": {
+          "bytes": 13951,
+          "triangles": 0,
+          "drawCalls": 0,
+          "textureEdge": 77,
+          "texturePixels": 5698,
+          "decodedTextureBytes": 22792,
+          "joints": 0,
+          "spritePixels": 5698,
+          "decodedAudioBytes": 0
+        },
+        "profiles": null
+      }
+    }
+  ]
+}

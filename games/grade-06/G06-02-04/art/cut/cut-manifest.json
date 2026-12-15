@@ -1,0 +1,3015 @@
+{
+ "source": "owner-approved ERA Academy sheets (2026-12-15)",
+ "tool": "tools/slice-era.py",
+ "items": [
+  {
+   "group": "01-arena",
+   "name": "bg-arena",
+   "file": "01-arena/bg-arena.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    45,
+    56,
+    434,
+    163
+   ],
+   "size": [
+    408,
+    137
+   ],
+   "opaque": true
+  },
+  {
+   "group": "02-lab",
+   "name": "bg-lab",
+   "file": "02-lab/bg-lab.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    561,
+    56,
+    414,
+    163
+   ],
+   "size": [
+    388,
+    137
+   ],
+   "opaque": true
+  },
+  {
+   "group": "03-depot",
+   "name": "bg-depot",
+   "file": "03-depot/bg-depot.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1062,
+    56,
+    434,
+    164
+   ],
+   "size": [
+    408,
+    138
+   ],
+   "opaque": true
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "idle",
+   "file": "04-robot-blue/idle.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    88,
+    281,
+    67,
+    93
+   ],
+   "size": [
+    67,
+    93
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "walk",
+   "file": "04-robot-blue/walk.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    262,
+    283,
+    64,
+    90
+   ],
+   "size": [
+    64,
+    90
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "run",
+   "file": "04-robot-blue/run.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    420,
+    283,
+    78,
+    91
+   ],
+   "size": [
+    78,
+    91
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "push",
+   "file": "04-robot-blue/push.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    577,
+    286,
+    119,
+    88
+   ],
+   "size": [
+    119,
+    88
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "pull",
+   "file": "04-robot-blue/pull.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    75,
+    394,
+    128,
+    85
+   ],
+   "size": [
+    128,
+    85
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "lift",
+   "file": "04-robot-blue/lift.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    270,
+    380,
+    70,
+    103
+   ],
+   "size": [
+    70,
+    103
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "cheer",
+   "file": "04-robot-blue/cheer.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    419,
+    379,
+    102,
+    100
+   ],
+   "size": [
+    102,
+    100
+   ],
+   "opaque": false
+  },
+  {
+   "group": "04-robot-blue",
+   "name": "brake",
+   "file": "04-robot-blue/brake.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    572,
+    400,
+    126,
+    79
+   ],
+   "size": [
+    126,
+    79
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "idle",
+   "file": "05-robot-green/idle.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    860,
+    280,
+    66,
+    94
+   ],
+   "size": [
+    66,
+    94
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "walk",
+   "file": "05-robot-green/walk.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1027,
+    288,
+    65,
+    84
+   ],
+   "size": [
+    65,
+    84
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "run",
+   "file": "05-robot-green/run.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1188,
+    284,
+    79,
+    89
+   ],
+   "size": [
+    79,
+    89
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "push",
+   "file": "05-robot-green/push.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1346,
+    283,
+    120,
+    92
+   ],
+   "size": [
+    120,
+    92
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "pull",
+   "file": "05-robot-green/pull.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    837,
+    394,
+    137,
+    88
+   ],
+   "size": [
+    137,
+    88
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "lift",
+   "file": "05-robot-green/lift.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1039,
+    379,
+    71,
+    105
+   ],
+   "size": [
+    71,
+    105
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "cheer",
+   "file": "05-robot-green/cheer.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1184,
+    379,
+    106,
+    104
+   ],
+   "size": [
+    106,
+    104
+   ],
+   "opaque": false
+  },
+  {
+   "group": "05-robot-green",
+   "name": "brake",
+   "file": "05-robot-green/brake.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1342,
+    400,
+    131,
+    82
+   ],
+   "size": [
+    131,
+    82
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "idle",
+   "file": "06-robot-orange/idle.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    90,
+    531,
+    67,
+    92
+   ],
+   "size": [
+    67,
+    92
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "walk",
+   "file": "06-robot-orange/walk.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    261,
+    538,
+    64,
+    84
+   ],
+   "size": [
+    64,
+    84
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "run",
+   "file": "06-robot-orange/run.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    420,
+    538,
+    79,
+    85
+   ],
+   "size": [
+    79,
+    85
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "push",
+   "file": "06-robot-orange/push.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    574,
+    538,
+    117,
+    86
+   ],
+   "size": [
+    117,
+    86
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "pull",
+   "file": "06-robot-orange/pull.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    77,
+    640,
+    128,
+    82
+   ],
+   "size": [
+    128,
+    82
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "lift",
+   "file": "06-robot-orange/lift.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    273,
+    628,
+    70,
+    97
+   ],
+   "size": [
+    70,
+    97
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "cheer",
+   "file": "06-robot-orange/cheer.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    422,
+    624,
+    99,
+    98
+   ],
+   "size": [
+    99,
+    98
+   ],
+   "opaque": false
+  },
+  {
+   "group": "06-robot-orange",
+   "name": "brake",
+   "file": "06-robot-orange/brake.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    571,
+    646,
+    124,
+    76
+   ],
+   "size": [
+    124,
+    76
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "idle",
+   "file": "07-robot-pink/idle.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    859,
+    531,
+    67,
+    92
+   ],
+   "size": [
+    67,
+    92
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "walk",
+   "file": "07-robot-pink/walk.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1032,
+    538,
+    63,
+    84
+   ],
+   "size": [
+    63,
+    84
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "run",
+   "file": "07-robot-pink/run.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1189,
+    538,
+    79,
+    85
+   ],
+   "size": [
+    79,
+    85
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "push",
+   "file": "07-robot-pink/push.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1344,
+    534,
+    114,
+    90
+   ],
+   "size": [
+    114,
+    90
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "pull",
+   "file": "07-robot-pink/pull.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    845,
+    640,
+    129,
+    82
+   ],
+   "size": [
+    129,
+    82
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "lift",
+   "file": "07-robot-pink/lift.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1044,
+    628,
+    69,
+    97
+   ],
+   "size": [
+    69,
+    97
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "cheer",
+   "file": "07-robot-pink/cheer.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1191,
+    624,
+    99,
+    99
+   ],
+   "size": [
+    99,
+    99
+   ],
+   "opaque": false
+  },
+  {
+   "group": "07-robot-pink",
+   "name": "brake",
+   "file": "07-robot-pink/brake.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1341,
+    645,
+    123,
+    78
+   ],
+   "size": [
+    123,
+    78
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "idle",
+   "file": "08-robot-yellow/idle.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    60,
+    797,
+    60,
+    82
+   ],
+   "size": [
+    60,
+    82
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "walk",
+   "file": "08-robot-yellow/walk.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    179,
+    798,
+    59,
+    81
+   ],
+   "size": [
+    59,
+    81
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "run",
+   "file": "08-robot-yellow/run.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    286,
+    798,
+    69,
+    82
+   ],
+   "size": [
+    69,
+    82
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "push",
+   "file": "08-robot-yellow/push.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    395,
+    799,
+    103,
+    81
+   ],
+   "size": [
+    103,
+    81
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "pull",
+   "file": "08-robot-yellow/pull.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    39,
+    912,
+    118,
+    83
+   ],
+   "size": [
+    118,
+    83
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "lift",
+   "file": "08-robot-yellow/lift.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    186,
+    896,
+    67,
+    99
+   ],
+   "size": [
+    67,
+    99
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "cheer",
+   "file": "08-robot-yellow/cheer.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    284,
+    893,
+    93,
+    101
+   ],
+   "size": [
+    93,
+    101
+   ],
+   "opaque": false
+  },
+  {
+   "group": "08-robot-yellow",
+   "name": "brake",
+   "file": "08-robot-yellow/brake.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    386,
+    919,
+    110,
+    75
+   ],
+   "size": [
+    110,
+    75
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "thumb",
+   "file": "09-student-girl/thumb.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    551,
+    792,
+    104,
+    103
+   ],
+   "size": [
+    104,
+    103
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "clipboard",
+   "file": "09-student-girl/clipboard.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    671,
+    791,
+    96,
+    105
+   ],
+   "size": [
+    96,
+    105
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "point",
+   "file": "09-student-girl/point.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    783,
+    794,
+    108,
+    104
+   ],
+   "size": [
+    108,
+    104
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "think",
+   "file": "09-student-girl/think.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    901,
+    793,
+    89,
+    101
+   ],
+   "size": [
+    89,
+    101
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "flask",
+   "file": "09-student-girl/flask.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    553,
+    903,
+    105,
+    108
+   ],
+   "size": [
+    105,
+    108
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "tablet",
+   "file": "09-student-girl/tablet.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    669,
+    903,
+    102,
+    108
+   ],
+   "size": [
+    102,
+    108
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "happy",
+   "file": "09-student-girl/happy.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    783,
+    905,
+    92,
+    106
+   ],
+   "size": [
+    92,
+    106
+   ],
+   "opaque": false
+  },
+  {
+   "group": "09-student-girl",
+   "name": "clap",
+   "file": "09-student-girl/clap.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    896,
+    900,
+    93,
+    111
+   ],
+   "size": [
+    93,
+    111
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "thumb",
+   "file": "10-student-boy/thumb.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1058,
+    791,
+    91,
+    103
+   ],
+   "size": [
+    91,
+    103
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "clipboard",
+   "file": "10-student-boy/clipboard.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1180,
+    791,
+    92,
+    105
+   ],
+   "size": [
+    92,
+    105
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "point",
+   "file": "10-student-boy/point.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1296,
+    791,
+    97,
+    103
+   ],
+   "size": [
+    97,
+    103
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "think",
+   "file": "10-student-boy/think.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1416,
+    791,
+    84,
+    105
+   ],
+   "size": [
+    84,
+    105
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "flask",
+   "file": "10-student-boy/flask.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1054,
+    901,
+    107,
+    110
+   ],
+   "size": [
+    107,
+    110
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "tablet",
+   "file": "10-student-boy/tablet.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1180,
+    900,
+    98,
+    112
+   ],
+   "size": [
+    98,
+    112
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "happy",
+   "file": "10-student-boy/happy.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1299,
+    901,
+    85,
+    110
+   ],
+   "size": [
+    85,
+    110
+   ],
+   "opaque": false
+  },
+  {
+   "group": "10-student-boy",
+   "name": "fist",
+   "file": "10-student-boy/fist.png",
+   "sheet": "sheet-01-10.png",
+   "rect": [
+    1415,
+    901,
+    101,
+    109
+   ],
+   "size": [
+    101,
+    109
+   ],
+   "opaque": false
+  },
+  {
+   "group": "11-crates",
+   "name": "crate-wood",
+   "file": "11-crates/crate-wood.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    29,
+    66,
+    154,
+    129
+   ],
+   "size": [
+    154,
+    129
+   ],
+   "opaque": false
+  },
+  {
+   "group": "11-crates",
+   "name": "crate-cart",
+   "file": "11-crates/crate-cart.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    192,
+    72,
+    148,
+    123
+   ],
+   "size": [
+    148,
+    123
+   ],
+   "opaque": false
+  },
+  {
+   "group": "11-crates",
+   "name": "crate-hazard",
+   "file": "11-crates/crate-hazard.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    350,
+    77,
+    138,
+    117
+   ],
+   "size": [
+    138,
+    117
+   ],
+   "opaque": false
+  },
+  {
+   "group": "11-crates",
+   "name": "toolbox",
+   "file": "11-crates/toolbox.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    494,
+    78,
+    124,
+    112
+   ],
+   "size": [
+    124,
+    112
+   ],
+   "opaque": false
+  },
+  {
+   "group": "11-crates",
+   "name": "boxes-pallet",
+   "file": "11-crates/boxes-pallet.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    616,
+    68,
+    136,
+    126
+   ],
+   "size": [
+    136,
+    126
+   ],
+   "opaque": false
+  },
+  {
+   "group": "12-vehicles",
+   "name": "car-blue",
+   "file": "12-vehicles/car-blue.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    788,
+    91,
+    139,
+    89
+   ],
+   "size": [
+    139,
+    89
+   ],
+   "opaque": false
+  },
+  {
+   "group": "12-vehicles",
+   "name": "car-race",
+   "file": "12-vehicles/car-race.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    926,
+    82,
+    158,
+    101
+   ],
+   "size": [
+    158,
+    101
+   ],
+   "opaque": false
+  },
+  {
+   "group": "12-vehicles",
+   "name": "kart",
+   "file": "12-vehicles/kart.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1083,
+    74,
+    144,
+    109
+   ],
+   "size": [
+    144,
+    109
+   ],
+   "opaque": false
+  },
+  {
+   "group": "12-vehicles",
+   "name": "cart-shop",
+   "file": "12-vehicles/cart-shop.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1228,
+    69,
+    139,
+    117
+   ],
+   "size": [
+    139,
+    117
+   ],
+   "opaque": false
+  },
+  {
+   "group": "12-vehicles",
+   "name": "bicycle",
+   "file": "12-vehicles/bicycle.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1359,
+    71,
+    161,
+    113
+   ],
+   "size": [
+    161,
+    113
+   ],
+   "opaque": false
+  },
+  {
+   "group": "13-daily",
+   "name": "door",
+   "file": "13-daily/door.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    36,
+    269,
+    124,
+    139
+   ],
+   "size": [
+    124,
+    139
+   ],
+   "opaque": false
+  },
+  {
+   "group": "13-daily",
+   "name": "drawer",
+   "file": "13-daily/drawer.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    171,
+    289,
+    153,
+    118
+   ],
+   "size": [
+    153,
+    118
+   ],
+   "opaque": false
+  },
+  {
+   "group": "13-daily",
+   "name": "ball",
+   "file": "13-daily/ball.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    332,
+    301,
+    100,
+    98
+   ],
+   "size": [
+    100,
+    98
+   ],
+   "opaque": false
+  },
+  {
+   "group": "13-daily",
+   "name": "elevator",
+   "file": "13-daily/elevator.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    448,
+    270,
+    152,
+    138
+   ],
+   "size": [
+    152,
+    138
+   ],
+   "opaque": false
+  },
+  {
+   "group": "13-daily",
+   "name": "locker",
+   "file": "13-daily/locker.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    613,
+    268,
+    132,
+    143
+   ],
+   "size": [
+    132,
+    143
+   ],
+   "opaque": false
+  },
+  {
+   "group": "14-elastic",
+   "name": "sponge",
+   "file": "14-elastic/sponge.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    793,
+    305,
+    130,
+    98
+   ],
+   "size": [
+    130,
+    98
+   ],
+   "opaque": false
+  },
+  {
+   "group": "14-elastic",
+   "name": "clay",
+   "file": "14-elastic/clay.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    931,
+    303,
+    115,
+    98
+   ],
+   "size": [
+    115,
+    98
+   ],
+   "opaque": false
+  },
+  {
+   "group": "14-elastic",
+   "name": "spring",
+   "file": "14-elastic/spring.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1060,
+    284,
+    91,
+    122
+   ],
+   "size": [
+    91,
+    122
+   ],
+   "opaque": false
+  },
+  {
+   "group": "14-elastic",
+   "name": "spring-press",
+   "file": "14-elastic/spring-press.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1172,
+    276,
+    93,
+    131
+   ],
+   "size": [
+    93,
+    131
+   ],
+   "opaque": false
+  },
+  {
+   "group": "14-elastic",
+   "name": "spring-stretch",
+   "file": "14-elastic/spring-stretch.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1289,
+    256,
+    86,
+    149
+   ],
+   "size": [
+    86,
+    149
+   ],
+   "opaque": false
+  },
+  {
+   "group": "14-elastic",
+   "name": "spring-slinky",
+   "file": "14-elastic/spring-slinky.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1387,
+    315,
+    134,
+    80
+   ],
+   "size": [
+    134,
+    80
+   ],
+   "opaque": false
+  },
+  {
+   "group": "15-dynamometers",
+   "name": "dyn-tube",
+   "file": "15-dynamometers/dyn-tube.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    70,
+    468,
+    56,
+    172
+   ],
+   "size": [
+    56,
+    172
+   ],
+   "opaque": false
+  },
+  {
+   "group": "15-dynamometers",
+   "name": "dyn-digital",
+   "file": "15-dynamometers/dyn-digital.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    178,
+    469,
+    95,
+    170
+   ],
+   "size": [
+    95,
+    170
+   ],
+   "opaque": false
+  },
+  {
+   "group": "15-dynamometers",
+   "name": "dyn-dial",
+   "file": "15-dynamometers/dyn-dial.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    308,
+    484,
+    109,
+    156
+   ],
+   "size": [
+    109,
+    156
+   ],
+   "opaque": false
+  },
+  {
+   "group": "15-dynamometers",
+   "name": "dyn-stand-short",
+   "file": "15-dynamometers/dyn-stand-short.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    444,
+    479,
+    123,
+    156
+   ],
+   "size": [
+    123,
+    156
+   ],
+   "opaque": false
+  },
+  {
+   "group": "15-dynamometers",
+   "name": "dyn-stand-long",
+   "file": "15-dynamometers/dyn-stand-long.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    591,
+    473,
+    130,
+    161
+   ],
+   "size": [
+    130,
+    161
+   ],
+   "opaque": false
+  },
+  {
+   "group": "16-measure",
+   "name": "ruler",
+   "file": "16-measure/ruler.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    787,
+    526,
+    159,
+    59
+   ],
+   "size": [
+    159,
+    59
+   ],
+   "opaque": false
+  },
+  {
+   "group": "16-measure",
+   "name": "thermometer",
+   "file": "16-measure/thermometer.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    961,
+    489,
+    51,
+    134
+   ],
+   "size": [
+    51,
+    134
+   ],
+   "opaque": false
+  },
+  {
+   "group": "16-measure",
+   "name": "balance",
+   "file": "16-measure/balance.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1024,
+    497,
+    139,
+    119
+   ],
+   "size": [
+    139,
+    119
+   ],
+   "opaque": false
+  },
+  {
+   "group": "16-measure",
+   "name": "stopwatch",
+   "file": "16-measure/stopwatch.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1171,
+    489,
+    103,
+    134
+   ],
+   "size": [
+    103,
+    134
+   ],
+   "opaque": false
+  },
+  {
+   "group": "16-measure",
+   "name": "compass",
+   "file": "16-measure/compass.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1285,
+    492,
+    100,
+    126
+   ],
+   "size": [
+    100,
+    126
+   ],
+   "opaque": false
+  },
+  {
+   "group": "16-measure",
+   "name": "gauge",
+   "file": "16-measure/gauge.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1390,
+    511,
+    131,
+    89
+   ],
+   "size": [
+    131,
+    89
+   ],
+   "opaque": false
+  },
+  {
+   "group": "17-lifting",
+   "name": "crane",
+   "file": "17-lifting/crane.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    18,
+    697,
+    240,
+    125
+   ],
+   "size": [
+    240,
+    125
+   ],
+   "opaque": false
+  },
+  {
+   "group": "17-lifting",
+   "name": "pulley",
+   "file": "17-lifting/pulley.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    274,
+    700,
+    70,
+    128
+   ],
+   "size": [
+    70,
+    128
+   ],
+   "opaque": false
+  },
+  {
+   "group": "17-lifting",
+   "name": "pulley-double",
+   "file": "17-lifting/pulley-double.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    396,
+    703,
+    66,
+    119
+   ],
+   "size": [
+    66,
+    119
+   ],
+   "opaque": false
+  },
+  {
+   "group": "17-lifting",
+   "name": "hook",
+   "file": "17-lifting/hook.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    509,
+    703,
+    58,
+    119
+   ],
+   "size": [
+    58,
+    119
+   ],
+   "opaque": false
+  },
+  {
+   "group": "17-lifting",
+   "name": "scissor-lift",
+   "file": "17-lifting/scissor-lift.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    591,
+    704,
+    149,
+    122
+   ],
+   "size": [
+    149,
+    122
+   ],
+   "opaque": false
+  },
+  {
+   "group": "18-ropes",
+   "name": "rope-coil",
+   "file": "18-ropes/rope-coil.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    786,
+    719,
+    118,
+    97
+   ],
+   "size": [
+    118,
+    97
+   ],
+   "opaque": false
+  },
+  {
+   "group": "18-ropes",
+   "name": "rope-straight",
+   "file": "18-ropes/rope-straight.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    917,
+    744,
+    161,
+    36
+   ],
+   "size": [
+    161,
+    36
+   ],
+   "opaque": false
+  },
+  {
+   "group": "18-ropes",
+   "name": "rope-tug",
+   "file": "18-ropes/rope-tug.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1091,
+    744,
+    157,
+    53
+   ],
+   "size": [
+    157,
+    53
+   ],
+   "opaque": false
+  },
+  {
+   "group": "18-ropes",
+   "name": "rope-wave",
+   "file": "18-ropes/rope-wave.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1256,
+    733,
+    147,
+    61
+   ],
+   "size": [
+    147,
+    61
+   ],
+   "opaque": false
+  },
+  {
+   "group": "18-ropes",
+   "name": "rope-knot",
+   "file": "18-ropes/rope-knot.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1407,
+    726,
+    115,
+    73
+   ],
+   "size": [
+    115,
+    73
+   ],
+   "opaque": false
+  },
+  {
+   "group": "19-weights",
+   "name": "weight-1",
+   "file": "19-weights/weight-1.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    54,
+    932,
+    78,
+    73
+   ],
+   "size": [
+    78,
+    73
+   ],
+   "opaque": false
+  },
+  {
+   "group": "19-weights",
+   "name": "weight-2",
+   "file": "19-weights/weight-2.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    167,
+    919,
+    94,
+    87
+   ],
+   "size": [
+    94,
+    87
+   ],
+   "opaque": false
+  },
+  {
+   "group": "19-weights",
+   "name": "weight-3",
+   "file": "19-weights/weight-3.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    292,
+    904,
+    111,
+    103
+   ],
+   "size": [
+    111,
+    103
+   ],
+   "opaque": false
+  },
+  {
+   "group": "19-weights",
+   "name": "weight-4",
+   "file": "19-weights/weight-4.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    430,
+    894,
+    131,
+    116
+   ],
+   "size": [
+    131,
+    116
+   ],
+   "opaque": false
+  },
+  {
+   "group": "19-weights",
+   "name": "weight-5",
+   "file": "19-weights/weight-5.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    584,
+    878,
+    137,
+    132
+   ],
+   "size": [
+    137,
+    132
+   ],
+   "opaque": false
+  },
+  {
+   "group": "20-track",
+   "name": "surface-asphalt",
+   "file": "20-track/surface-asphalt.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    792,
+    905,
+    118,
+    87
+   ],
+   "size": [
+    118,
+    87
+   ],
+   "opaque": false
+  },
+  {
+   "group": "20-track",
+   "name": "surface-metal",
+   "file": "20-track/surface-metal.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    918,
+    905,
+    114,
+    87
+   ],
+   "size": [
+    114,
+    87
+   ],
+   "opaque": false
+  },
+  {
+   "group": "20-track",
+   "name": "surface-plate",
+   "file": "20-track/surface-plate.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1041,
+    905,
+    112,
+    87
+   ],
+   "size": [
+    112,
+    87
+   ],
+   "opaque": false
+  },
+  {
+   "group": "20-track",
+   "name": "surface-ice",
+   "file": "20-track/surface-ice.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1160,
+    905,
+    112,
+    88
+   ],
+   "size": [
+    112,
+    88
+   ],
+   "opaque": false
+  },
+  {
+   "group": "20-track",
+   "name": "surface-wood",
+   "file": "20-track/surface-wood.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1278,
+    905,
+    111,
+    88
+   ],
+   "size": [
+    111,
+    88
+   ],
+   "opaque": false
+  },
+  {
+   "group": "20-track",
+   "name": "surface-rollers",
+   "file": "20-track/surface-rollers.png",
+   "sheet": "sheet-11-20.png",
+   "rect": [
+    1393,
+    904,
+    122,
+    90
+   ],
+   "size": [
+    122,
+    90
+   ],
+   "opaque": false
+  },
+  {
+   "group": "21-arena-props",
+   "name": "flag-finish",
+   "file": "21-arena-props/flag-finish.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    29,
+    50,
+    125,
+    125
+   ],
+   "size": [
+    125,
+    125
+   ],
+   "opaque": false
+  },
+  {
+   "group": "21-arena-props",
+   "name": "cone",
+   "file": "21-arena-props/cone.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    161,
+    68,
+    95,
+    107
+   ],
+   "size": [
+    95,
+    107
+   ],
+   "opaque": false
+  },
+  {
+   "group": "21-arena-props",
+   "name": "barrier",
+   "file": "21-arena-props/barrier.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    272,
+    78,
+    177,
+    96
+   ],
+   "size": [
+    177,
+    96
+   ],
+   "opaque": false
+  },
+  {
+   "group": "21-arena-props",
+   "name": "target",
+   "file": "21-arena-props/target.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    472,
+    59,
+    101,
+    116
+   ],
+   "size": [
+    101,
+    116
+   ],
+   "opaque": false
+  },
+  {
+   "group": "21-arena-props",
+   "name": "finish-mat",
+   "file": "21-arena-props/finish-mat.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    589,
+    112,
+    167,
+    51
+   ],
+   "size": [
+    167,
+    51
+   ],
+   "opaque": false
+  },
+  {
+   "group": "22-arrows",
+   "name": "arrow-right",
+   "file": "22-arrows/arrow-right.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    802,
+    74,
+    127,
+    84
+   ],
+   "size": [
+    127,
+    84
+   ],
+   "opaque": false
+  },
+  {
+   "group": "22-arrows",
+   "name": "arrow-left",
+   "file": "22-arrows/arrow-left.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    945,
+    75,
+    121,
+    82
+   ],
+   "size": [
+    121,
+    82
+   ],
+   "opaque": false
+  },
+  {
+   "group": "22-arrows",
+   "name": "arrow-up",
+   "file": "22-arrows/arrow-up.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1082,
+    64,
+    83,
+    106
+   ],
+   "size": [
+    83,
+    106
+   ],
+   "opaque": false
+  },
+  {
+   "group": "22-arrows",
+   "name": "arrow-down",
+   "file": "22-arrows/arrow-down.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1179,
+    66,
+    84,
+    103
+   ],
+   "size": [
+    84,
+    103
+   ],
+   "opaque": false
+  },
+  {
+   "group": "22-arrows",
+   "name": "arrow-both-h",
+   "file": "22-arrows/arrow-both-h.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1278,
+    80,
+    138,
+    72
+   ],
+   "size": [
+    138,
+    72
+   ],
+   "opaque": false
+  },
+  {
+   "group": "22-arrows",
+   "name": "arrow-both-v",
+   "file": "22-arrows/arrow-both-v.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1433,
+    50,
+    64,
+    125
+   ],
+   "size": [
+    64,
+    125
+   ],
+   "opaque": false
+  },
+  {
+   "group": "23-effects",
+   "name": "fx-speed",
+   "file": "23-effects/fx-speed.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    47,
+    253,
+    125,
+    61
+   ],
+   "size": [
+    125,
+    61
+   ],
+   "opaque": false
+  },
+  {
+   "group": "23-effects",
+   "name": "fx-dust",
+   "file": "23-effects/fx-dust.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    183,
+    248,
+    146,
+    72
+   ],
+   "size": [
+    146,
+    72
+   ],
+   "opaque": false
+  },
+  {
+   "group": "23-effects",
+   "name": "fx-impact",
+   "file": "23-effects/fx-impact.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    347,
+    241,
+    104,
+    88
+   ],
+   "size": [
+    104,
+    88
+   ],
+   "opaque": false
+  },
+  {
+   "group": "23-effects",
+   "name": "fx-ring",
+   "file": "23-effects/fx-ring.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    467,
+    245,
+    129,
+    77
+   ],
+   "size": [
+    129,
+    77
+   ],
+   "opaque": false
+  },
+  {
+   "group": "23-effects",
+   "name": "fx-swoosh",
+   "file": "23-effects/fx-swoosh.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    616,
+    239,
+    124,
+    81
+   ],
+   "size": [
+    124,
+    81
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "pill",
+   "file": "24-top-menu/pill.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    789,
+    247,
+    190,
+    71
+   ],
+   "size": [
+    190,
+    71
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "badge-star",
+   "file": "24-top-menu/badge-star.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    983,
+    243,
+    86,
+    75
+   ],
+   "size": [
+    86,
+    75
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "badge-heart",
+   "file": "24-top-menu/badge-heart.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1073,
+    245,
+    88,
+    73
+   ],
+   "size": [
+    88,
+    73
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "badge-coin",
+   "file": "24-top-menu/badge-coin.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1165,
+    243,
+    88,
+    75
+   ],
+   "size": [
+    88,
+    75
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "badge-gem",
+   "file": "24-top-menu/badge-gem.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1257,
+    244,
+    92,
+    74
+   ],
+   "size": [
+    92,
+    74
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "btn-settings",
+   "file": "24-top-menu/btn-settings.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1352,
+    243,
+    81,
+    75
+   ],
+   "size": [
+    81,
+    75
+   ],
+   "opaque": false
+  },
+  {
+   "group": "24-top-menu",
+   "name": "btn-pause",
+   "file": "24-top-menu/btn-pause.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1438,
+    245,
+    78,
+    73
+   ],
+   "size": [
+    78,
+    73
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "panel-question",
+   "file": "25-qa-panels/panel-question.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    33,
+    375,
+    333,
+    140
+   ],
+   "size": [
+    333,
+    140
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "opt-a",
+   "file": "25-qa-panels/opt-a.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    384,
+    390,
+    197,
+    35
+   ],
+   "size": [
+    197,
+    35
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "opt-b",
+   "file": "25-qa-panels/opt-b.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    384,
+    419,
+    197,
+    36
+   ],
+   "size": [
+    197,
+    36
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "opt-c",
+   "file": "25-qa-panels/opt-c.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    384,
+    449,
+    197,
+    36
+   ],
+   "size": [
+    197,
+    36
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "opt-d",
+   "file": "25-qa-panels/opt-d.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    384,
+    479,
+    197,
+    36
+   ],
+   "size": [
+    197,
+    36
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "ans-right",
+   "file": "25-qa-panels/ans-right.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    600,
+    390,
+    137,
+    41
+   ],
+   "size": [
+    137,
+    41
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "ans-wrong",
+   "file": "25-qa-panels/ans-wrong.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    601,
+    432,
+    136,
+    41
+   ],
+   "size": [
+    136,
+    41
+   ],
+   "opaque": false
+  },
+  {
+   "group": "25-qa-panels",
+   "name": "ans-empty",
+   "file": "25-qa-panels/ans-empty.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    601,
+    474,
+    136,
+    39
+   ],
+   "size": [
+    136,
+    39
+   ],
+   "opaque": false
+  },
+  {
+   "group": "26-control",
+   "name": "meter",
+   "file": "26-control/meter.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    804,
+    394,
+    198,
+    106
+   ],
+   "size": [
+    198,
+    106
+   ],
+   "opaque": false
+  },
+  {
+   "group": "26-control",
+   "name": "slider-h",
+   "file": "26-control/slider-h.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1022,
+    422,
+    247,
+    56
+   ],
+   "size": [
+    247,
+    56
+   ],
+   "opaque": false
+  },
+  {
+   "group": "26-control",
+   "name": "slider-v",
+   "file": "26-control/slider-v.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1297,
+    375,
+    44,
+    140
+   ],
+   "size": [
+    44,
+    140
+   ],
+   "opaque": false
+  },
+  {
+   "group": "26-control",
+   "name": "joystick",
+   "file": "26-control/joystick.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1386,
+    376,
+    118,
+    132
+   ],
+   "size": [
+    118,
+    132
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-play",
+   "file": "27-buttons/btn-play.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    32,
+    573,
+    115,
+    75
+   ],
+   "size": [
+    115,
+    75
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-stop",
+   "file": "27-buttons/btn-stop.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    149,
+    577,
+    96,
+    71
+   ],
+   "size": [
+    96,
+    71
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-pause",
+   "file": "27-buttons/btn-pause.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    247,
+    577,
+    96,
+    71
+   ],
+   "size": [
+    96,
+    71
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-reset",
+   "file": "27-buttons/btn-reset.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    346,
+    573,
+    96,
+    75
+   ],
+   "size": [
+    96,
+    75
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-ok",
+   "file": "27-buttons/btn-ok.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    445,
+    577,
+    86,
+    71
+   ],
+   "size": [
+    86,
+    71
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-wrong",
+   "file": "27-buttons/btn-wrong.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    534,
+    577,
+    87,
+    71
+   ],
+   "size": [
+    87,
+    71
+   ],
+   "opaque": false
+  },
+  {
+   "group": "27-buttons",
+   "name": "btn-next",
+   "file": "27-buttons/btn-next.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    624,
+    577,
+    112,
+    71
+   ],
+   "size": [
+    112,
+    71
+   ],
+   "opaque": false
+  },
+  {
+   "group": "28-data",
+   "name": "panel-graph",
+   "file": "28-data/panel-graph.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    804,
+    565,
+    165,
+    100
+   ],
+   "size": [
+    165,
+    100
+   ],
+   "opaque": false
+  },
+  {
+   "group": "28-data",
+   "name": "panel-bars",
+   "file": "28-data/panel-bars.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    980,
+    571,
+    152,
+    94
+   ],
+   "size": [
+    152,
+    94
+   ],
+   "opaque": false
+  },
+  {
+   "group": "28-data",
+   "name": "panel-table",
+   "file": "28-data/panel-table.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1149,
+    571,
+    178,
+    94
+   ],
+   "size": [
+    178,
+    94
+   ],
+   "opaque": false
+  },
+  {
+   "group": "28-data",
+   "name": "panel-pie",
+   "file": "28-data/panel-pie.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1339,
+    565,
+    173,
+    100
+   ],
+   "size": [
+    173,
+    100
+   ],
+   "opaque": false
+  },
+  {
+   "group": "29-research",
+   "name": "card-notes",
+   "file": "29-research/card-notes.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    33,
+    711,
+    111,
+    109
+   ],
+   "size": [
+    111,
+    109
+   ],
+   "opaque": false
+  },
+  {
+   "group": "29-research",
+   "name": "card-hypothesis",
+   "file": "29-research/card-hypothesis.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    152,
+    715,
+    123,
+    105
+   ],
+   "size": [
+    123,
+    105
+   ],
+   "opaque": false
+  },
+  {
+   "group": "29-research",
+   "name": "card-method",
+   "file": "29-research/card-method.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    283,
+    719,
+    137,
+    101
+   ],
+   "size": [
+    137,
+    101
+   ],
+   "opaque": false
+  },
+  {
+   "group": "29-research",
+   "name": "card-observe",
+   "file": "29-research/card-observe.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    427,
+    719,
+    140,
+    101
+   ],
+   "size": [
+    140,
+    101
+   ],
+   "opaque": false
+  },
+  {
+   "group": "29-research",
+   "name": "card-flow",
+   "file": "29-research/card-flow.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    572,
+    710,
+    176,
+    110
+   ],
+   "size": [
+    176,
+    110
+   ],
+   "opaque": false
+  },
+  {
+   "group": "30-rewards",
+   "name": "star",
+   "file": "30-rewards/star.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    812,
+    715,
+    107,
+    97
+   ],
+   "size": [
+    107,
+    97
+   ],
+   "opaque": false
+  },
+  {
+   "group": "30-rewards",
+   "name": "stars-3",
+   "file": "30-rewards/stars-3.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    937,
+    720,
+    141,
+    89
+   ],
+   "size": [
+    141,
+    89
+   ],
+   "opaque": false
+  },
+  {
+   "group": "30-rewards",
+   "name": "trophy",
+   "file": "30-rewards/trophy.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1097,
+    722,
+    141,
+    96
+   ],
+   "size": [
+    141,
+    96
+   ],
+   "opaque": false
+  },
+  {
+   "group": "30-rewards",
+   "name": "medal",
+   "file": "30-rewards/medal.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1274,
+    714,
+    76,
+    108
+   ],
+   "size": [
+    76,
+    108
+   ],
+   "opaque": false
+  },
+  {
+   "group": "30-rewards",
+   "name": "rosette",
+   "file": "30-rewards/rosette.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1396,
+    710,
+    92,
+    113
+   ],
+   "size": [
+    92,
+    113
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "logo-era",
+   "file": "31-brand/logo-era.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    64,
+    855,
+    128,
+    154
+   ],
+   "size": [
+    128,
+    154
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "logo-kuvvet",
+   "file": "31-brand/logo-kuvvet.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    240,
+    852,
+    235,
+    151
+   ],
+   "size": [
+    235,
+    151
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "cap",
+   "file": "31-brand/cap.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    513,
+    898,
+    162,
+    96
+   ],
+   "size": [
+    162,
+    96
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "laurel-l",
+   "file": "31-brand/laurel-l.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    694,
+    890,
+    61,
+    104
+   ],
+   "size": [
+    61,
+    104
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "laurel-r",
+   "file": "31-brand/laurel-r.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    774,
+    890,
+    62,
+    105
+   ],
+   "size": [
+    62,
+    105
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "ribbon-purple",
+   "file": "31-brand/ribbon-purple.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    855,
+    901,
+    157,
+    61
+   ],
+   "size": [
+    157,
+    61
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "ribbon-gold",
+   "file": "31-brand/ribbon-gold.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1025,
+    896,
+    149,
+    61
+   ],
+   "size": [
+    149,
+    61
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "plate",
+   "file": "31-brand/plate.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1189,
+    897,
+    176,
+    77
+   ],
+   "size": [
+    176,
+    77
+   ],
+   "opaque": false
+  },
+  {
+   "group": "31-brand",
+   "name": "gear",
+   "file": "31-brand/gear.png",
+   "sheet": "sheet-21-31.png",
+   "rect": [
+    1392,
+    889,
+    97,
+    94
+   ],
+   "size": [
+    97,
+    94
+   ],
+   "opaque": false
+  }
+ ]
+}

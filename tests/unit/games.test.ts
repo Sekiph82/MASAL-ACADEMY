@@ -21,6 +21,12 @@ describe.each(games)('oyun %s', (id) => {
     expect(owners.has(id)).toBe(true);
     expect(existsSync(join(root, 'tests', 'unit', 'games', `${id}.test.ts`))).toBe(true);
   });
+  it('iskele yer tutucu içeriği kalmamış (GAME_QUALITY: placeholder yayınlanmaz)', () => {
+    const m = JSON.parse(readFileSync(join(gamesDir, id, 'masal.json'), 'utf8'));
+    expect(m.scaffold, 'masal.json scaffold').toBeUndefined();
+    expect(loadRules(id).SCAFFOLD, 'rules.js SCAFFOLD').toBeUndefined();
+  });
+
   it('masal.json geçerli ve dizinle eşleşir', () => {
     expect(validateManifest(manifest)).toEqual([]);
     expect(manifest.id).toBe(id);

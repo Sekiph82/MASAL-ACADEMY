@@ -119,7 +119,20 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 - [ ] **GM-G06-02-01** | owner: claude | game_id: G06-02-01 | Uzay Kaptanı (Güneş sistemi) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: uzay-kaptani
 - [ ] **GM-G06-02-02** | owner: claude | game_id: G06-02-02 | Gölge Avcısı (Güneş tutulması) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: golge-avcisi
 - [ ] **GM-G06-02-03** | owner: claude | game_id: G06-02-03 | Ay Görevi (Ay tutulması) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: ay-gorevi
-- [ ] **GM-G06-02-04** | owner: claude | game_id: G06-02-04 | Kuvvet Arenası (Kuvvet) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: kuvvet-arenasi
+- [ ] **GM-G06-02-04** | owner: claude | game_id: G06-02-04 | Kuvvet Arenası (Kuvvet) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: in_progress | acceptance: kapı 1–5 | evidence: — | branch: kuvvet-arenasi
+  - Kuvvet Arenası ERA Academy yeniden geliştirme — hedef: docs/goals/KUVVET_ARENASI_ERA.md. Milestone → sprint → task → subtask:
+  - [ ] **KA-M1 Varlıklar** | status: in_progress
+    - [ ] KA-S1.1 Kaynak görselleri kaydet (master, gameplay, 3 sheet) | status: todo
+    - [ ] KA-S1.2 Sheet 1–10 kesimi: 3 arka plan, 5 robot × 8 poz, 2 öğrenci × 8 poz | status: todo
+    - [ ] KA-S1.3 Sheet 11–20 kesimi (nesneler, araçlar, ölçüm, halat, ağırlık, pist) | status: todo
+    - [ ] KA-S1.4 Sheet 21–31 kesimi (aksesuar, ok, efekt, menü, panel, buton, ödül, marka) | status: todo
+    - [ ] KA-S1.5 Transparanlık/kenar kontrolü, sabit değer temizliği, manifest (GA assets import) | status: todo
+    - [ ] KA-S1.6 Eksik varlıklar (master logoları, master/gameplay parçaları) | status: todo
+  - [ ] **KA-M2 Görev konfigürasyonu** | 200 görev × (arka plan, karakter, konum, nesne, ölçüm aracı, işlem, araç sırası, başlangıç, beklenen sonuç, animasyon, doğrulama, telafi) | status: todo
+  - [ ] **KA-M3 Fizik ve deney motoru** | zaman adımlı 1B dinamik, dinamometre yay modeli, deformasyon, kaldırma, veri/grafik | status: todo
+  - [ ] **KA-M4 Ekranlar** | master ekranı, gameplay ekranı (üst/orta/alt bölümler), duraklatma/ayarlar, görevler/ödüller/ilerleme/rütbe | status: todo
+  - [ ] **KA-M5 Animasyon ve görev entegrasyonu** | poz animasyonları, nesne senkronu, 200 görev oynanır | status: todo
+  - [ ] **KA-M6 Değerlendirme, telafi, platform, test** | 181–200 bağımsız ölçüm, telafi + yeniden ölçüm, kayıt, E2E, ga validate, görsel karşılaştırma, rapor | status: todo
 - [ ] **GM-G06-02-05** | owner: claude | game_id: G06-02-05 | Roket Mühendisi (Bileşke kuvvet) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: roket-muhendisi
 - [ ] **GM-G06-02-06** | owner: claude | game_id: G06-02-06 | Yarış Mühendisi (Sürat) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: yaris-muhendisi
 - [ ] **GM-G06-02-07** | owner: claude | game_id: G06-02-07 | Trafik Kontrolü (Hareket) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: trafik-kontrolu

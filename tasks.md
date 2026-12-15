@@ -70,7 +70,7 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [ ] **M04-T01** | in_progress | Matematik pilot tasarımı ve kodu (G06-01-07, sahibi Claude: GM-G06-01-07) | Kabul: G0–G4 ve G6 raporu. | Kanıt: games/grade-06/G06-01-07 birim 1–4 (L01–L16) oynanabilir; reports/evidence/M04-T01-pizza-slice.md; kalan: birim 5–13, transfer/sınav seviyeleri, G6 premium inceleme, G7, gerçek cihaz/öğrenci
 
-- [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu (G06-02-04 Kuvvet Arenası, sahibi Claude) | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
+- [ ] **M04-T02** | in_progress | Fen pilot tasarımı ve kodu (G06-02-04 Kuvvet Arenası, sahibi Claude) | Kabul: G0–G4 ve G6 raporu. | Ayrıntı: tasks-claude.md KA-M1..KA-M6 (ERA Academy yeniden geliştirme). | Kanıt: ara rapor reports/evidence/M04-T02-kuvvet-arenasi.md (v9 taslak)
 
 - [ ] **M04-T03** | todo | İki pilot uçtan uca döngü | Kabul: Oyun-test-tekrar E2E. | Kanıt: —
 

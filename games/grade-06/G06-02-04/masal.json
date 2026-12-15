@@ -1,0 +1,461 @@
+{
+  "id": "G06-02-04",
+  "subjectId": "FEN",
+  "title": "Kuvvet Arenası",
+  "topic": "Bileşke kuvvet; dengelenmiş ve dengelenmemiş kuvvetlerin harekete etkisi",
+  "entry": "games/G06-02-04/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM Fen 2026-2027 6. sınıf 'Kuvvetin Etkisinde Hareket' (tymm.meb.gov.tr/fen-bilimleri-dersi/unite/410): çekirdek FB.6.2.1 (aynı doğrultudaki kuvvetler, bileşke; yön/doğrultu/büyüklük çizimi) ve FB.6.2.2 (dengelenmiş/dengelenmemiş kuvvet, dengeleyici kuvvet, harekete etkisi, deney tasarımı). Seviyeler ve 200 görev content/v9/science/force-arena/tasks.json (v9) ile birebir: görev 001–020 (seviye 1–3) önkoşul kısa tekrarıdır, ayrı çıktı sayılmaz; FB.6.2.3 ilgili ama kapsam dışı. Tüm görevler özgündür, resmî MEB sorusu değildir; bağımsız öğretmen onayı yok. Hareketli cisim için dengelenmiş kuvvette sabit süratle devam ifadesi Newton 1. yasasına dayanır; öğretmen onayı bekliyor. Sürtünmesiz doğrusal öteleme modeli bilinçli sadeleştirmedir; deney görevleri sınıf deneyinin yerine geçmez.",
+  "outcomeIds": [
+    "G6-FEN-5",
+    "G6-FEN-6"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-04-L01",
+      "title": "İtme ve çekme",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_PUSHPULL"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L02",
+      "title": "Kuvvetin etkileri",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_EFFECT"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L03",
+      "title": "Dinamometre ve Newton",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_GAUGE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L04",
+      "title": "Uygulama noktası",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_DIRLINE",
+        "E_POINT"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L05",
+      "title": "Kuvvet büyüklüğü",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_GAUGE",
+        "E_SCALE",
+        "E_SIZE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L06",
+      "title": "Yön ve doğrultu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_DIRLINE",
+        "E_POINT",
+        "E_SIZE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L07",
+      "title": "Ölçekli kuvvet okları",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_SCALE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L08",
+      "title": "Şema okuma ve düzeltme",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_DIAGRAM",
+        "E_DIRLINE",
+        "E_POINT",
+        "E_SCALE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L09",
+      "title": "Aynı yönlü iki kuvvet",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_GROUP",
+        "E_SAME_SUB"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L10",
+      "title": "Aynı yönlü problem çözme",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_SAME_SOLVE",
+        "E_SAME_SUB"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L11",
+      "title": "Zıt yönlü kuvvet farkı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_OPP_ADD",
+        "E_OPP_INFER"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L12",
+      "title": "Zıt yönlü çıkarımlar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_OPP_ADD",
+        "E_OPP_INFER"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L13",
+      "title": "Çoklu kuvvetler",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_GROUP"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L14",
+      "title": "Bileşke modelleme",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_NET_MODEL"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L15",
+      "title": "Stratejik bileşke görevleri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_GROUP",
+        "E_STRATEGY"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L16",
+      "title": "Dengeleyici kuvvet",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_BALANCER"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L17",
+      "title": "Bilinmeyen kuvvet",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5"
+      ],
+      "errorCodes": [
+        "E_UNKNOWN"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L18",
+      "title": "Duran cisimlerin dengesi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_BAL_STILL"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L19",
+      "title": "Hareketli cisimlerin dengesi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_BAL_MOVING"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L20",
+      "title": "Duran cisimde dengesizlik",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_UNBAL_START"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L21",
+      "title": "Hızlanma ve yavaşlama",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_ACCEL",
+        "E_BRAKE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L22",
+      "title": "Frenleme ve yön değiştirme",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_BAL_STILL",
+        "E_BRAKE"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L23",
+      "title": "Hareket tahminleri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L24",
+      "title": "Araştırma sorusu ve hipotez",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_HYPO"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L25",
+      "title": "Deney değişkenleri ve düzenek",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_VARS"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L26",
+      "title": "Deney ve veri kaydı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_DATA",
+        "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L27",
+      "title": "Bilimsel çıkarım ve rapor",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_INFER"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L28",
+      "title": "Günlük hayat ve mühendislik",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_APPLY",
+        "E_BAL_MOVING"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L29",
+      "title": "Kavram yanılgısı onarımı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_BALANCER",
+        "E_BAL_MOVING",
+        "E_DIRLINE",
+        "E_OPP_INFER",
+        "E_PREDICT",
+        "E_VARS"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L30",
+      "title": "Bağımsız akademik sınav",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_ACCEL",
+        "E_BALANCER",
+        "E_BAL_MOVING",
+        "E_BAL_STILL",
+        "E_BRAKE",
+        "E_DIAGRAM",
+        "E_DIRLINE",
+        "E_GROUP",
+        "E_NET_MODEL",
+        "E_OPP_ADD",
+        "E_OPP_INFER",
+        "E_PREDICT",
+        "E_SAME_SUB",
+        "E_SCALE",
+        "E_SIZE",
+        "E_STRATEGY",
+        "E_UNKNOWN"
+      ]
+    },
+    {
+      "levelId": "G06-02-04-L31",
+      "title": "Beceri temelli final",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-FEN-5",
+        "G6-FEN-6"
+      ],
+      "errorCodes": [
+        "E_ACCEL",
+        "E_APPLY",
+        "E_BALANCER",
+        "E_BAL_MOVING",
+        "E_BAL_STILL",
+        "E_BRAKE",
+        "E_DATA",
+        "E_GROUP",
+        "E_HYPO",
+        "E_INFER",
+        "E_PREDICT",
+        "E_STRATEGY",
+        "E_UNBAL_START",
+        "E_VARS"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_PUSHPULL": "G06-02-04-L01",
+    "E_EFFECT": "G06-02-04-L02",
+    "E_GAUGE": "G06-02-04-L03",
+    "E_POINT": "G06-02-04-L04",
+    "E_SIZE": "G06-02-04-L05",
+    "E_DIRLINE": "G06-02-04-L06",
+    "E_SCALE": "G06-02-04-L07",
+    "E_DIAGRAM": "G06-02-04-L08",
+    "E_SAME_SUB": "G06-02-04-L09",
+    "E_SAME_SOLVE": "G06-02-04-L10",
+    "E_OPP_ADD": "G06-02-04-L11",
+    "E_OPP_INFER": "G06-02-04-L12",
+    "E_GROUP": "G06-02-04-L13",
+    "E_NET_MODEL": "G06-02-04-L14",
+    "E_STRATEGY": "G06-02-04-L15",
+    "E_BALANCER": "G06-02-04-L16",
+    "E_UNKNOWN": "G06-02-04-L17",
+    "E_BAL_STILL": "G06-02-04-L18",
+    "E_BAL_MOVING": "G06-02-04-L19",
+    "E_UNBAL_START": "G06-02-04-L20",
+    "E_ACCEL": "G06-02-04-L21",
+    "E_BRAKE": "G06-02-04-L22",
+    "E_PREDICT": "G06-02-04-L23",
+    "E_HYPO": "G06-02-04-L24",
+    "E_VARS": "G06-02-04-L25",
+    "E_DATA": "G06-02-04-L26",
+    "E_INFER": "G06-02-04-L27",
+    "E_APPLY": "G06-02-04-L28"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "modes/guided/starters/browser (ga init --engine plain)",
+      "game/ga-kernel.js",
+      "game/i18n.js (tr uyarlaması)",
+      "modes/guided/style-packs/flat-vector (yazı tipi, kit.css)",
+      "harness/cli ga validate",
+      "harness/cli ga assets import (owner-authorized sprite provenance)"
+    ],
+    "customCodeRationale": "Kuvvet okları, ölçekli cetvel, dinamometre, kuvvet ayar panelleri ve hareket simülasyonu konuya özgü; GA'da kuvvet/fizik bileşeni yok. Karakter ve nesne görselleri proje sahibinin verdiği master görsel ve sprite sheet'ten kesildi (art/source/PROVENANCE.md), GA assets import ile kaynak manifestine işlendi. Ok, cetvel ve ızgara fizik ölçeği doğru kalsın diye kodla çizilir."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "CC0-1.0",
+    "owner-authorized"
+  ],
+  "rulesDeps": [
+    "content-v9.js",
+    "task-spec.js"
+  ]
+}

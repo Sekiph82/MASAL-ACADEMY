@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "goal": "Aynı doğrultudaki kuvvetlerin bileşkesi; dengelenmiş/dengelenmemiş kuvvetin harekete etkisi",
+  "learner": "Kuvvet ve Newton birimini bilen, bileşke kavramını henüz bilmeyen 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Aynı yöndeki kuvvetlerin bileşkesi büyüklüklerin toplamıdır, yönü aynıdır.",
+      "source": "TYMM Fen 6 FB.6.2.1 s.116-117",
+      "boundary": "exact",
+      "misconception": "Aynı yöndeki kuvvetleri çıkarmak",
+      "misconceptionSource": "E_SAME_SUB",
+      "mechanic": "Bileşke cetvelinde ok ucunu seçme",
+      "verification": "tests/unit/games/G06-02-04.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Zıt yöndeki kuvvetlerin bileşkesi büyükten küçüğün farkıdır, yönü büyük kuvvetin yönüdür.",
+      "source": "TYMM Fen 6 FB.6.2.1",
+      "boundary": "exact",
+      "misconception": "Zıt kuvvetleri toplamak; küçük kuvveti yok saymak; yönü küçük kuvvetten almak",
+      "misconceptionSource": "E_OPP_ADD, E_IGNORE_SMALL, E_DIR_SMALL",
+      "mechanic": "Bileşke cetveli, deney animasyonu",
+      "verification": "tests/unit/games/G06-02-04.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bileşke 0 N ise kuvvetler dengelenmiş, değilse dengelenmemiştir; dengeleyici kuvvet bileşkeye eşit ve terstir.",
+      "source": "TYMM Fen 6 FB.6.2.2 s.117",
+      "boundary": "exact",
+      "misconception": "Eşit olmayan kuvvetleri dengelenmiş sanmak; dengeleyiciyi aynı yöne koymak",
+      "misconceptionSource": "E_BAL_CLASS, E_NET_ZERO, E_BALANCER",
+      "mechanic": "Sınıflama tabelaları, dengeleyici cetveli",
+      "verification": "tests/unit/games/G06-02-04.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Dengelenmiş kuvvetlerde duran cisim durur, hareketli cisim aynı süratle devam eder; dengelenmemişte bileşke yönünde hızlanır, ters yönde yavaşlar.",
+      "source": "FB.6.2.2 (harekete etki); hareketli cisim kısmı Newton 1 — öğretmen onayı bekliyor",
+      "boundary": "exact",
+      "misconception": "Hareket yönünü kuvvet yönü sanmak; dengelenince her cismin durduğunu sanmak",
+      "misconceptionSource": "E_DIR_MOTION, E_BAL_STOP",
+      "mechanic": "Hareketli araba, koç iddiası",
+      "verification": "tests/unit/games/G06-02-04.test.ts"
+    }
+  ]
+}

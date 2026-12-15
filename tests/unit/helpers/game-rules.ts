@@ -8,9 +8,11 @@ export const games = existsSync(gamesDir) ? readdirSync(gamesDir).filter((d) => 
 
 /** rules.js'i izole bir window nesnesiyle yükler ve GA kernel benzeri araçlarla durum üretir. */
 export function loadRules(id: string) {
-  const src = readFileSync(join(gamesDir, id, 'game', 'rules.js'), 'utf8');
   const win: Record<string, any> = {};
-  new Function('window', src)(win);
+  // İsteğe bağlı: masal.json `rulesDeps` — rules.js'ten önce aynı pencereye yüklenen saf veri betikleri.
+  const manifest = JSON.parse(readFileSync(join(gamesDir, id, 'masal.json'), 'utf8'));
+  for (const dep of (manifest.rulesDeps ?? []) as string[]) new Function('window', readFileSync(join(gamesDir, id, 'game', dep), 'utf8'))(win);
+  new Function('window', readFileSync(join(gamesDir, id, 'game', 'rules.js'), 'utf8'))(win);
   return win.GAME_RULES;
 }
 export function tools(seed: number) {
