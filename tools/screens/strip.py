@@ -1,0 +1,55 @@
+"""Sahip görsellerinden değişken alanları (örnek ad, sayılar) siler; sayfa bu alanlara canlı veriyi yazar.
+Neden: görsellerde örnek/gerçek görünen kişi adları ve sayılar var; kişisel veri depoya girmez.
+Kullanım (repo kökünden): python tools/screens/strip.py EKRAN KAYNAK.png ÇIKTI.webp
+Bölge: (x0, y0, x1, y1, tümü) — tümü=True ise bölgenin hepsi, değilse yalnız açık renk yazı pikselleri silinir."""
+import sys
+import cv2
+import numpy as np
+from PIL import Image
+
+SCREENS = {
+    'derslerim': [
+        (512, 8, 790, 53, False),     # öğrenci adı
+        (1012, 22, 1092, 76, False),  # yıldız
+        (1236, 22, 1298, 76, False),  # elmas
+        (1382, 30, 1418, 68, False),  # kalbin içindeki sayı
+        (1444, 22, 1518, 76, False),  # "5/5"
+    ],
+    'matematik': [
+        (512, 8, 790, 53, False), (1012, 22, 1092, 78, False), (1236, 22, 1298, 78, False),
+        (1382, 30, 1418, 68, False), (1444, 22, 1518, 78, False),   # üst çubuk (ad, sayaçlar)
+        (1104, 196, 1170, 234, False),  # ünite ilerlemesi "%60"
+        (843, 204, 1097, 234, True),    # ünite çubuğu (CSS ile yeniden)
+        (1264, 190, 1336, 226, False),  # kazanımlar "6 / 10"
+        (546, 360, 600, 412, True),     # Faktör Fabrikası örnek tamamlandı işareti
+        (1440, 292, 1620, 360, False),  # rütbe adı
+        (1418, 364, 1634, 391, True),   # rütbe çubuğu
+        (1476, 389, 1576, 414, False),  # "320 / 500"
+        (1464, 480, 1536, 510, False),  # kazanımlarım "6 / 10"
+        (1464, 583, 1532, 614, False),  # ünite ilerlemesi "%60"
+        (1464, 686, 1620, 718, False),  # "8/31 Oyun %26"
+        (638, 800, 674, 834, True),     # bugünkü görevler kırmızı rozet
+        (450, 854, 552, 892, False),    # "3 Görev"
+        (1116, 812, 1310, 864, False),  # devam kartı adı ve ünite
+        (1120, 865, 1255, 889, True),   # devam kartı çubuğu
+        (1254, 860, 1310, 892, False),  # "%40"
+    ],
+}
+
+def strip(spots, src, out):
+    im = cv2.cvtColor(np.array(Image.open(src).convert('RGB')), cv2.COLOR_RGB2BGR)
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    mask = np.zeros(im.shape[:2], np.uint8)
+    for x0, y0, x1, y1, full in spots:
+        if full:
+            mask[y0:y1, x0:x1] = 255
+            continue
+        roi = hsv[y0:y1, x0:x1]
+        m = ((roi[..., 1] < 90) & (roi[..., 2] > 165)).astype(np.uint8) * 255
+        mask[y0:y1, x0:x1] = np.maximum(mask[y0:y1, x0:x1], cv2.dilate(m, np.ones((5, 5), np.uint8), iterations=2))
+    clean = cv2.inpaint(im, mask, 7, cv2.INPAINT_TELEA)
+    Image.fromarray(cv2.cvtColor(clean, cv2.COLOR_BGR2RGB)).save(out, quality=92, method=6)
+    print('ok', out)
+
+if __name__ == '__main__':
+    strip(SCREENS[sys.argv[1]], sys.argv[2], sys.argv[3])

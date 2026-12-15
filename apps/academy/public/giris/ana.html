@@ -61,8 +61,8 @@
 
   <button class="hit h-prof" type="button" data-say="prof">Profil</button>
   <button class="hit h-set" type="button" data-say="set">Ayarlar</button>
-  <button class="hit h-all" type="button" data-go="../">6. Sınıf Tüm Dersler</button>
-  <button class="hit h-lessons" type="button" data-go="../">Derslere Git</button>
+  <button class="hit h-all" type="button" data-go="derslerim.html">6. Sınıf Tüm Dersler</button>
+  <button class="hit h-lessons" type="button" data-go="derslerim.html">Derslere Git</button>
   <button class="hit h-cont" type="button" data-go="../?oyun=G06-02-04">Bugünkü Görev: Kuvvet ve Hareket — Devam Et</button>
   <button class="hit h-prog" type="button" data-say="prog">İlerlemem</button>
   <button class="hit h-rank" type="button" data-say="rank">Rütbem</button>
@@ -72,75 +72,20 @@
   <button class="hit h-prize" type="button" data-say="prize">Ödüller</button>
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
-<script>
-  // Veri yalnız bu cihazdaki kayıttan okunur (ERA Academy IndexedDB, salt okuma); hiçbir şey gönderilmez.
-  // Ad: takma ad (gerçek ad değil). Sayaçlar Kuvvet Arenası üst çubuğuyla aynı kural: ⭐ yıldız, 💎 yıldız×10, ❤ ipucusuz doğru çözüm.
-  const GAME = 'G06-02-04', LEVELS = 31;
-  const RANKS = [0, 60, 250, 480], RANK_NAMES = ['Çaylak', 'Kaşif', 'Usta', 'Arena Şampiyonu'];
+<script type="module">
+  import { LEVELS, RANKS, RANK_NAMES, loadStudent, fillTopBar, toaster } from './ogrenci-veri.js';
   const $ = (id) => document.getElementById(id);
-  const toast = $('toast'); let tm;
-  const say = (t) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), 3400); };
-  const pseudonym = (id) => `Kaşif ${String(id).replace(/[^0-9a-f]/gi, '').slice(0, 4).toUpperCase()}`;
-  const st = { stars: 0, careful: 0, done: 0, rank: 0, next: RANKS[1] };
-
-  // uzun ad alanına sığana kadar küçülür (en az %70)
-  function fitName() {
-    const n = $('name'); n.style.fontSize = '';
-    const base = parseFloat(getComputedStyle(n).fontSize);
-    for (let f = base; n.scrollWidth > n.clientWidth && f > base * 0.7; f -= 0.5) n.style.fontSize = `${f}px`;
-  }
-  addEventListener('resize', fitName);
+  const say = toaster($('toast'));
+  let st = { stars: 0, done: 0, rank: 0 };
   function render() {
-    fitName();
-    $('star').textContent = st.stars; $('gem').textContent = st.stars * 10; $('heart').textContent = st.careful;
+    fillTopBar(st);
     const pct = Math.round((st.done / LEVELS) * 100);
     $('lvl').textContent = `${st.done} / ${LEVELS} Seviye`; $('pct').textContent = `%${pct}`;
     $('fill').style.width = `${pct}%`; $('bar').setAttribute('aria-valuenow', String(pct));
     $('rank').innerHTML = ''; $('rank').append(RANK_NAMES[st.rank], document.createElement('br'), `Seviye ${st.rank + 1}`);
   }
-  // Giriş yapan öğrencinin oturumu ve veritabanı (uygulamanın src/session.ts kuralıyla aynı)
-  const SID = (() => { try { const v = localStorage.getItem('era.session'); return /^[0-9a-f]{16}$/.test(v || '') ? v : null; } catch { return null; } })();
-  const DBN = SID ? `masal-academy-${SID}` : 'masal-academy';
-  // Kayıt yoksa uygulamanın şemasıyla (apps/academy/src/storage.ts, sürüm 1) aynı yapıda oluşturulur
-  function openDb() {
-    return new Promise((ok, no) => {
-      const r = indexedDB.open(DBN, 1);
-      r.onupgradeneeded = () => {
-        const db = r.result;
-        db.createObjectStore('profile', { keyPath: 'key' });
-        const a = db.createObjectStore('attempts', { keyPath: 'attemptId' });
-        a.createIndex('byLearner', 'learnerId');
-        a.createIndex('byOutcome', 'outcomeIds', { multiEntry: true });
-        db.createObjectStore('saves', { keyPath: 'gameId' });
-        const v = db.createObjectStore('reviews', { keyPath: ['learnerId', 'outcomeId'] });
-        v.createIndex('byDue', 'dueAt');
-        db.createObjectStore('outbox', { keyPath: 'eventId' });
-      };
-      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
-    });
-  }
-  const req = (r) => new Promise((ok) => { r.onsuccess = () => ok(r.result); r.onerror = () => ok(undefined); });
-  async function load() {
-    const db = await openDb();
-    let p = await req(db.transaction('profile').objectStore('profile').get('self'));
-    if (!p) { // ilk giriş: takma kimlikli profil (uygulamanın profile() kaydıyla aynı alanlar)
-      p = { key: 'self', learnerId: crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`, createdAt: new Date().toISOString(), schemaVersion: 1, muted: false };
-      await req(db.transaction('profile', 'readwrite').objectStore('profile').put(p));
-    }
-    // Görünen ad: öğretmenin sınıf listesinden (öğretmen paneli bu alana yazar); yoksa takma ad
-    let name = null; try { name = SID && localStorage.getItem(`era.name.${SID}`); } catch {}
-    $('name').textContent = (name || p.nickname || pseudonym(p.learnerId)).trim().slice(0, 24);
-    const s = (await req(db.transaction('saves').objectStore('saves').get(GAME)))?.snapshot;
-    if (s) {
-      st.stars = s.stars || 0;
-      st.careful = Object.values(s.taskStars || {}).filter((x) => x === 3).length;
-      st.done = s.done ? LEVELS : Math.min(LEVELS, s.li || 0);
-    }
-    st.rank = RANKS.reduce((r, v, i) => (st.stars >= v ? i : r), 0);
-    db.close();
-  }
   const SAY = {
-    prof: 'Profil ve takma ad seçimi hazırlanıyor.',
+    prof: 'Profil ekranı hazırlanıyor.',
     set: 'Ayarlar ekranı hazırlanıyor. Ses, oyunun içindeki ayarlardan kapatılabilir.',
     prog: () => `Kuvvet Arenası: ${st.done} / ${LEVELS} seviye tamamlandı.`,
     rank: () => (st.rank < 3 ? `Rütben: ${RANK_NAMES[st.rank]}. Sonraki rütbe için ${RANKS[st.rank + 1] - st.stars} yıldız daha.` : 'En yüksek rütbedesin!'),
@@ -152,7 +97,7 @@
     if (b.dataset.go) location.href = b.dataset.go;
     else { const m = SAY[b.dataset.say]; say(typeof m === 'function' ? m() : m); }
   }));
-  load().catch(() => undefined).finally(render);
+  loadStudent().then((s) => { st = s; render(); });
 </script>
 </body>
 </html>

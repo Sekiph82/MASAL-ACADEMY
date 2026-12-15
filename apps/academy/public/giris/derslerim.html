@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Derslerim</title>
+<style>
+  /* Sahibin Derslerim görseli (1672×941) birebir sahne. Örnek ad ve sayılar tools/screens/strip.py ile silindi;
+     burada giriş yapan öğrencinin kaydından yazılır. */
+  html, body { margin: 0; height: 100%; background: #0f2a8a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body::before { content: ""; position: fixed; inset: -40px; background: url("derslerim.webp") center bottom / cover no-repeat; filter: blur(28px) brightness(.85); }
+  .stage { position: absolute; left: 50%; top: 0; transform: translateX(-50%); aspect-ratio: 1672 / 941; container-type: inline-size;
+    width: min(100vw, calc(100dvh * 1672 / 941)); background: url("derslerim.webp") center / 100% 100% no-repeat;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #fff; }
+  .t { position: absolute; margin: 0; white-space: nowrap; font-weight: 800; line-height: 1; text-shadow: 0 .12cqw .25cqw #0a1446cc; }
+  /* px → %: x/1672, y/941 */
+  .name { left: 30.8%; top: 1.6%; font-size: 1.95cqw; max-width: 16.2%; overflow: hidden; text-overflow: ellipsis; }
+  .num { top: 5.1%; font-size: 2.6cqw; transform: translate(-50%, -50%); }
+  .n-star { left: 62.8%; } .n-gem { left: 75.5%; } .n-heart { left: 88.4%; }
+  .hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; transition: transform .12s; }
+  .hit:active { transform: scale(.97); background: #ffffff1c; }
+  .hit:focus-visible { outline: 4px solid #ffd43b; outline-offset: 3px; }
+  .h-back { left: 1.5%; top: 1.3%; width: 4.8%; height: 8.5%; border-radius: 50%; }
+  .h-prof { left: 24.4%; top: .5%; width: 25.4%; height: 9.6%; border-radius: 3cqw; }
+  .h-set { left: 94.2%; top: 1.3%; width: 4.5%; height: 8%; border-radius: 50%; }
+  .tile { width: 14%; height: 25.6%; border-radius: 2.4cqw; }
+  .r1 { top: 31.9%; } .r2 { top: 60%; }
+  .c1 { left: 23.3%; } .c2 { left: 38.2%; } .c3 { left: 52.9%; } .c4 { left: 67.7%; } .c5 { left: 82.5%; }
+  .toast { position: fixed; left: 50%; bottom: 5dvh; transform: translateX(-50%); max-width: min(90vw, 620px); margin: 0;
+    padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
+    font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 9; }
+  .toast[hidden] { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .hit { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="ERA Academy derslerim">
+  <h1 class="sr">Derslerim</h1>
+  <p class="t name" id="name">Misafir Kaşif</p>
+  <p class="t num n-star" id="star" aria-label="Yıldız">0</p>
+  <p class="t num n-gem" id="gem" aria-label="Puan (yıldız × 10)">0</p>
+  <p class="t num n-heart" id="heart" aria-label="İpucusuz doğru çözüm">0</p>
+
+  <button class="hit h-back" type="button" data-go="ana.html">Geri</button>
+  <button class="hit h-prof" type="button" data-say="Profil ekranı hazırlanıyor.">Profil</button>
+  <button class="hit h-set" type="button" data-say="Ayarlar ekranı hazırlanıyor. Ses, oyunun içindeki ayarlardan kapatılabilir.">Ayarlar</button>
+  <button class="hit tile r1 c1" type="button" data-ders="MAT" data-go="matematik.html">Matematik</button>
+  <button class="hit tile r1 c2" type="button" data-ders="FEN">Fen Bilimleri</button>
+  <button class="hit tile r1 c3" type="button" data-ders="TUR">Türkçe</button>
+  <button class="hit tile r1 c4" type="button" data-ders="ING">İngilizce</button>
+  <button class="hit tile r1 c5" type="button" data-ders="SOS">Sosyal Bilgiler</button>
+  <button class="hit tile r2 c1" type="button" data-ders="DKAB">Din Kültürü ve Ahlak Bilgisi</button>
+  <button class="hit tile r2 c2" type="button" data-ders="BTY">Bilişim Teknolojileri ve Yazılım</button>
+  <button class="hit tile r2 c3" type="button" data-ders="GOR">Görsel Sanatlar</button>
+  <button class="hit tile r2 c4" type="button" data-ders="MUZ">Müzik</button>
+  <button class="hit tile r2 c5" type="button" data-ders="BED">Beden Eğitimi</button>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { loadStudent, fillTopBar, toaster } from './ogrenci-veri.js';
+  const say = toaster(document.getElementById('toast'));
+  // Dersin oyunu varsa uygulamadaki oyun listesi açılır; yoksa dürüstçe "hazırlanıyor" denir.
+  let ready = new Set();
+  fetch('../catalog.json').then((r) => r.json()).then((c) => { ready = new Set(c.subjects.filter((s) => s.games.length).map((s) => s.id)); }).catch(() => {});
+  document.querySelectorAll('.hit').forEach((b) => b.addEventListener('click', () => {
+    const d = b.dataset.ders;
+    if (d && b.dataset.go) location.href = b.dataset.go;
+    else if (d) ready.has(d) ? (location.href = `../?ders=${d}`) : say(`${b.textContent} oyunları hazırlanıyor.`);
+    else if (b.dataset.go) location.href = b.dataset.go;
+    else say(b.dataset.say);
+  }));
+  loadStudent().then(fillTopBar);
+</script>
+</body>
+</html>

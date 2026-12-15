@@ -27,11 +27,15 @@ export function App() {
     loadCatalog().then((c) => {
       setCatalog(c);
       // Öğrenci Genel Bakış "Devam Et": ?oyun=<id> o oyunu doğrudan açar (bilinmeyen kimlik yok sayılır).
-      const want = new URLSearchParams(window.location.search).get('oyun');
+      const q = new URLSearchParams(window.location.search);
+      const want = q.get('oyun');
       for (const s of want ? c.subjects : []) {
         const g = s.games.find((x) => x.id === want);
         if (g) { setView({ kind: 'game', subject: s, game: g }); break; }
       }
+      // Derslerim: ?ders=<id> o dersin oyun listesini açar
+      const ders = !want && c.subjects.find((s) => s.id === q.get('ders'));
+      if (ders) setView({ kind: 'subject', subject: ders });
     }, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
   }, []);
 
