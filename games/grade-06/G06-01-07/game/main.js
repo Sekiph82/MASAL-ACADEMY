@@ -92,6 +92,7 @@
     const u = T.unit;
     const r = 150;
     if (T.kind==='ruler') return [];
+    if(T.kind==='assemble' && R.step(S).kind==='select') return [{p:0,x:500,y:540,r:185}];
     if (T.kind==='ledger') return [{p:0,x:470,y:560,r:190}];
     if (T.data.odd) return [0,1,2,3].map(p=>({p,x:125+245*p,y:520,r:106}));
     if (T.v9 && T.data.order.length === 3) return [0,1,2].map(p=>({p,x:175+320*p,y:535,r:140}));
@@ -397,6 +398,14 @@
       for (let i = 0; i < n; i++) {
         const id = `slice-${slot.p}-${i}`;
         if (!ids.has(id)) continue;
+        if(T.kind==='assemble' && n>12){
+          const left=cam.box.x+cam.box.w/2-3*54;
+          const top=cam.box.y+cam.box.h*.56-2*54;
+          const b=button(id,'grid-slice',String(i+1),hot);
+          b.setAttribute('aria-pressed',String(S.sel[0].includes(i)));
+          Object.assign(b.style,{left:(left+i%6*54)+'px',top:(top+Math.floor(i/6)*54)+'px'});
+          continue;
+        }
         // Hedefler ≥48 px ve birbirini örtmez: dilim içinde yer yoksa hedefler numaralı kenar sekmelerine taşınır
         // (yuvarlakta daha geniş halka, tepside iki sıra). Dokunulan sekme aynı dilimi seçer.
         let cx, cy, rim = false;
@@ -454,7 +463,7 @@
     const h = document.createElement('h2'); h.textContent = T.v9 ? T.id+' · '+t('ticket'+T.id) : t(`phase.${lv.phase}`); book.append(h);
     const allFields = indep && T.steps.every((x) => x.kind === 'field');
     if (st.kind === 'field' || allFields) {
-      const rows = allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
+      const rows = T.kind==='assemble' ? [st] : allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
       const list = document.createElement('div'); list.className = 'rows';
       for (const f of rows) {
         const row = document.createElement('div');
@@ -466,6 +475,14 @@
         val.setAttribute('aria-label', `${lab.textContent} ${S.values[f.id] || ''}`);
         row.prepend(lab);
         list.append(row);
+      }
+      if(T.kind==='assemble' && S.fieldOk.lcm){
+        const receipt=document.createElement('p');
+        receipt.className='prompt';
+        const pairs=T.data.order.map((f,i)=> f.a+'/'+f.b+' = '+(S.values['n'+(i+1)]||'?')+'/'+S.values.lcm);
+        receipt.textContent=pairs.join('   ·   ');
+        if(Number(S.values.lcm)!==T.data.L) receipt.textContent+=' · '+t('bundled',{k:Number(S.values.lcm)/T.data.L});
+        book.append(receipt);
       }
       book.append(list);
       if (S.focus) {
@@ -503,7 +520,7 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.kind==='assemble' ? t(T.data.op>0?'serveAdd':'serveSub') : T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
       if(T.kind==='ledger') p.textContent=T.data.ingredients ? t(S.transfers.length?'addCheese':'addMushroom') : t(st.delta<0?'removePortion':'addPortion',{n:Math.abs(st.delta)});
       button('serve', 'key check wide', t(T.kind==='ledger'?'lockPortion':'ui.serve'), book);
     } else if (st.kind === 'cut') {

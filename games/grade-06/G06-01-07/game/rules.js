@@ -22,9 +22,9 @@
     { n: 9, unit: 3, phase: 'guided', count: 6 },
     { n: 10, unit: 3, phase: 'guided', count: 6 },
     { n: 11, unit: 3, phase: 'guided', count: 6 },
-    { n: 12, unit: 3, phase: 'independent', count: 5 },
-    { n: 13, unit: 4, phase: 'model', count: 3 },
-    { n: 14, unit: 4, phase: 'guided', count: 3 },
+    { n: 12, unit: 4, phase: 'guided', count: 6 },
+    { n: 13, unit: 4, phase: 'guided', count: 6 },
+    { n: 14, unit: 4, phase: 'guided', count: 6 },
     { n: 15, unit: 4, phase: 'diagnostic', count: 3 },
     { n: 16, unit: 4, phase: 'independent', count: 5 },
   ].map((l) => ({ ...l, id: LV(l.n) }));
@@ -37,7 +37,7 @@
     E_UNEQUAL: LV(1), E_PARTWHOLE: LV(3),
     E_NOT_EQUIV: LV(4), E_CONCEPT_EQ: LV(4), E_NOT_COMMON: LV(6), E_REDUCE: LV(6), E_REDUCE_NUM_ONLY: LV(6),
     E_DEN_SUM: LV(11), E_ADD_NUM: LV(10), E_CONCEPT_ADD: LV(9),
-    E_UNLIKE_PARTS: LV(13), E_LCM: LV(14), E_NOT_MULTIPLE: LV(14), E_SCALE_DEN: LV(14), E_SCALE_NUM: LV(15), E_METHOD: LV(14),
+    E_UNLIKE_PARTS: LV(13), E_LCM: LV(12), E_NOT_MULTIPLE: LV(12), E_SCALE_DEN: LV(12), E_SCALE_NUM: LV(12), E_METHOD: LV(14),
   };
 
   const CUTS = [2, 3, 4, 5, 6, 8, 9, 10, 12];
@@ -320,6 +320,29 @@
       return {id,unit:3,kind:'ledger',v9:true,rep:'round',steps,
         data:{order:[fr(start,b)],changes,...extra}};
     }
+    function assemble(id,pairs,op) {
+      const order=pairs.map(([a,b])=>fr(a,b));
+      const L=order.reduce((v,f)=>lcm(v,f.b),1);
+      const nums=order.map(f=>f.a*(L/f.b));
+      const steps=[];
+      if(id==='072'||id==='078')steps.push(reason('multiples','E_DEN_SUM'));
+      steps.push(field('lcm',L,id==='069'?'field.lcm':'field.anyCommon',{lcmOf:order.map(f=>f.b),least:id==='069'}));
+      order.forEach((f,i)=>{
+        const pos=i+1;
+        steps.push(field('k'+pos,L/f.b,'field.factorAt',{vars:{pos,base:f.b}}));
+        steps.push(field('n'+pos,nums[i],'field.nAt',{vars:{pos,top:f.a},origNum:f.a}));
+      });
+      const data={order,L,nums,op};
+      if(op){
+        const amount=nums.slice(1).reduce((a,n)=>a+op*n,nums[0]);
+        const divisor=gcd(amount,L);
+        data.sum=fr(amount,L);data.simple=fr(amount/divisor,L/divisor);
+        steps.push(field('rnum',amount,'field.rnum'),field('rden',L,'field.rden'));
+        steps.push(field('fnum',amount/divisor,'field.fnum',{dep:'simple'}),field('fden',L/divisor,'field.fden',{dep:'simple'}));
+        steps.push(selectStep(0,amount));
+      }else steps.push(reason('unitSize','E_UNLIKE_PARTS'));
+      return {id,unit:4,kind:'assemble',v9:true,rep:'round',data,steps};
+    }
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -377,6 +400,15 @@
       ledger('061',8,5,[-2]),ledger('062',10,7,[-3]),ledger('063',6,6,[-4]),
       ledger('064',12,11,[-3,-5]),ledger('065',9,7,[-2],{diagnose:true}),
       ledger('066',7,3,[2],{inverse:'findStart'}),
+      assemble('067',[[1,2],[1,4]],0),assemble('068',[[2,3],[1,6]],0),
+      assemble('069',[[3,4],[1,6]],0),assemble('070',[[2,5],[3,7]],0),
+      assemble('071',[[1,3],[1,4],[1,6]],0),assemble('072',[[1,4],[1,6]],0),
+      assemble('073',[[1,2],[1,4]],1),assemble('074',[[2,3],[1,6]],1),
+      assemble('075',[[3,4],[1,6]],1),assemble('076',[[2,5],[1,3]],1),
+      assemble('077',[[1,2],[1,3],[1,6]],1),assemble('078',[[2,3],[1,4]],1),
+      assemble('079',[[3,4],[1,2]],-1),assemble('080',[[5,6],[1,4]],-1),
+      assemble('081',[[7,8],[1,3]],-1),assemble('082',[[1,1],[5,12]],-1),
+      assemble('083',[[4,5],[1,2]],-1),assemble('084',[[5,6],[3,4]],-1),
     ];
   }
 
@@ -385,7 +417,7 @@
     const byUnit = { 1: u1Fractions(t, 14), 2: u2Pairs(t, 14), 3: u3Pairs(t, 14), 4: u4Pairs(t, 14) };
     const used = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const level of LEVELS) {
-      if (level.n <= 11) continue;
+      if (level.n <= 14) continue;
       const list = [];
       for (let i = 0; i < level.count; i++) {
         const p = byUnit[level.unit][used[level.unit]++ % byUnit[level.unit].length];
@@ -395,7 +427,7 @@
       tasks[level.id] = list;
     }
     const orders = openingOrders(t);
-    for(let i=0;i<11;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
+    for(let i=0;i<14;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
     return tasks;
   }
 
@@ -430,7 +462,9 @@
     if (T.kind==='sort') {
       S.cut=o.map(f=>f.b); S.sel=o.map(f=>range(f.a));
     } else if (T.unit === 3 && !T.v9) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
-    if (T.unit === 4) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
+    if (T.kind==='assemble') {
+      S.cut=o.map(f=>f.b);S.sel=o.map(f=>range(f.a));
+    } else if (T.unit === 4) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
     S.feedback = { key: T.data.change ? (T.data.reduce ? 'intro.merge' : 'intro.split') : T.data.mixed ? 'intro.trays' : independent(S) ? 'fb.independentStart' : `intro.${T.kind}`, tone: 'info', vars: orderVars(T) };
     const firstField = task(S).steps.find((s) => s.kind === 'field');
     if (firstField && (independent(S) || step(S).kind === 'field')) S.focus = step(S).kind === 'field' ? step(S).id : firstField.id;
@@ -495,7 +529,7 @@
     const v = raw === '' ? NaN : Number(raw);
     const T = task(S);
     if (!Number.isFinite(v)) return { ok: false, error: null, key: 'fb.empty' };
-    const exp = Number(st.expect);
+    const exp = Number(wantOf(S,st));
     // Bağımsız serbest defter: tutarlılık denetimi
     if (st.dep === 'lcm' && st.num !== undefined) {
       const C = Number(S.values.lcm);
@@ -519,6 +553,8 @@
       if (v === st.denSum || v === 2 * C) return { ok: false, error: 'E_DEN_SUM', key: 'fb.denSum' };
       return { ok: false, error: 'E_SCALE_DEN', key: 'fb.rdenSame' };
     }
+    if (st.lcmOf && st.lcmOf.length>2 && !st.lcmOf.every(d=>v>0 && v%d===0))
+      return {ok:false,error:'E_NOT_MULTIPLE',key:'fb.common'};
     if (st.lcmOf) {
       const [b, d] = st.lcmOf;
       if (v > 0 && v % b === 0 && v % d === 0) {
@@ -539,6 +575,11 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if (T.kind==='assemble'){
+      if(st.id==='rnum' && T.data.op<0)return {ok:false,error:'E_REMOVE',key:'fb.subtract'};
+      if(st.id==='k3')return {ok:false,error:'E_SCALE_DEN',key:'fb.factorK'};
+      if(st.id==='n3')return {ok:false,error:'E_SCALE_NUM',key:'fb.scaleNumGen'};
+    }
     if (T.kind==='ledger') {
       if(st.id==='base') return {ok:false,error:'E_DEN_SUM',key:'fb.base'};
       if(st.id==='balance') return {ok:false,error:T.data.changes[0]<0?'E_REMOVE':'E_ADD_NUM',key:'fb.balance'};
@@ -721,6 +762,11 @@
           const r = checkField(S, f, S.values[f.id] || '');
           if (r.ok) {
             S.fieldOk[f.id] = true;
+            if(T.kind==='assemble' && /^n[123]$/.test(f.id)){
+              const i=Number(f.id[1])-1;
+              S.cut[i]=T.data.L;
+              S.sel[i]=Array.from({length:T.data.nums[i]},(_,j)=>j);
+            }
             if (T.kind==='sort' && f.id.startsWith('scaled')){
               const i=Number(f.id.slice(-1));
               S.cut[i]=Number(S.values.common);
@@ -810,6 +856,10 @@
   /** Bir alan için şu anki doğru cevap (serbest defterde öğrencinin seçtiği ortak paydaya göre). */
   function wantOf(S, f) {
     const C = Number(S.values.lcm);
+    // Teknik servis modeli küçük eş gruplarda kalır. Defter öğrencinin seçtiği
+    // ortak paydayı izler, sadeleştirme ise bu seçimden bağımsızdır.
+    if(task(S).kind==='assemble' && S.fieldOk.lcm && /^(k[123]|n[123]|rnum|rden)$/.test(f.id))
+      return Number(f.expect)*(C/task(S).data.L);
     const okC = (b, d) => C > 0 && C % b === 0 && C % d === 0;
     if (f.dep === 'lcm' && f.num !== undefined) return okC(f.den, f.den) && S.fieldOk.lcm ? f.num * (C / f.den) : f.expect;
     if (f.dep === 'lcm' && f.id === 'rden') return S.fieldOk.lcm ? C : f.expect;
@@ -857,6 +907,7 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
+    if(T.kind==='assemble') return 'hint.assemble.'+lvl;
     if(T.kind==='ledger') return 'hint.ledger.'+lvl;
     if(T.kind==='ruler'||T.kind==='sort') return 'hint.'+T.kind+'.'+lvl;
     if(T.data.change && ['cut','select'].includes(st.kind)) return 'hint.recut.'+lvl;

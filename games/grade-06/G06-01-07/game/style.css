@@ -82,3 +82,6 @@ dialog::backdrop { background: #0006; }
 .pin::after { content:'';position:absolute;inset:14px;border-radius:50%;background:#ffcb5f;border:2px solid #502914; }
 .tick[data-label] .pin::after {background:#78efbe;}
 .plate { background:#fff3dc; color:#74331c; border:3px solid #763819; padding:8px 15px; font:700 21px var(--ga-font); border-radius:20px; }
+
+.grid-slice {position:absolute; pointer-events:auto; width:50px;height:50px; border-radius:10px; border:2px solid #5b361b; background:#fff0cd; font:700 18px var(--ga-font);color:#58310f;}
+.grid-slice[aria-pressed=true] {background:#145f50;color:white;}
