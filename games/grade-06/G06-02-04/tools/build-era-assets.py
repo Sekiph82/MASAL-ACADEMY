@@ -115,6 +115,42 @@ def clean(name, rgba):
         m = nd.binary_dilation(m, iterations=1) & (rgba[..., 3] > 200)
         out[..., :3][m] = col.astype(np.uint8)
         return out, None
+    if name == 'push':
+        # the sheet's push pose carries a grey stone block; the game draws its own crate -> crop at block face
+        al = rgba[..., 3] > 100
+        cx = int(w * 0.85)
+        rows = np.nonzero(al[:, cx])[0]
+        if len(rows):
+            ref = np.median(a[rows, cx, :3].astype(int), axis=0)
+            d = np.abs(a[..., :3].astype(int) - ref).sum(axis=2)
+            blk = (d < 70) & al
+            lab, n = nd.label(blk)
+            if n:
+                k = lab[rows[len(rows) // 2], cx]
+                if k:
+                    xs = np.nonzero((lab == k).any(axis=0))[0]
+                    left = int(xs.min())
+                    if left > w * 0.4:
+                        out = rgba.copy()
+                        # block body + its light edges/shadow (low saturation) right of the block face
+                        rgbi = a[..., :3].astype(int)
+                        sat = rgbi.max(axis=2) - rgbi.min(axis=2)
+                        greyish = (sat < 95) & (rgbi[..., 2] >= rgbi[..., 0] - 10)
+                        kill = nd.binary_dilation(lab == k, iterations=1)
+                        ys = np.nonzero((lab == k).any(axis=1))[0]
+                        y0, y1 = int(ys.min()), min(h, int(ys.max()) + 8)
+                        whiteish = (sat < 70) & (rgbi.min(axis=2) > 120)
+                        kill[y0:y1, left + 2:] |= greyish[y0:y1, left + 2:]
+                        kill[y0:y1, left - 6:left + 3] |= whiteish[y0:y1, left - 6:left + 3]
+                        out[kill, 3] = 0
+                        out[max(0, y0 - 5):y1, left + 6:, 3] = 0  # block top/side edge lines
+                        lab2, n2 = nd.label(out[..., 3] > 40)
+                        if n2 > 1:
+                            sizes = nd.sum(out[..., 3] > 40, lab2, range(1, n2 + 1))
+                            keepc = 1 + int(np.argmax(sizes))
+                            out[(lab2 != keepc) & (lab2 > 0), 3] = 0
+                        cols = np.nonzero((out[..., 3] > 20).any(axis=0))[0]
+                        return out[:, : cols.max() + 2], None
     return rgba, None
 
 

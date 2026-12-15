@@ -32,7 +32,7 @@
 },
 "robot-blue/push": {
 "src": "assets/era/04-robot-blue/push.webp",
-"w": 238,
+"w": 154,
 "h": 176
 },
 "robot-blue/pull": {
@@ -72,7 +72,7 @@
 },
 "robot-green/push": {
 "src": "assets/era/05-robot-green/push.webp",
-"w": 240,
+"w": 158,
 "h": 184
 },
 "robot-green/pull": {
@@ -112,7 +112,7 @@
 },
 "robot-orange/push": {
 "src": "assets/era/06-robot-orange/push.webp",
-"w": 234,
+"w": 158,
 "h": 172
 },
 "robot-orange/pull": {
@@ -152,7 +152,7 @@
 },
 "robot-pink/push": {
 "src": "assets/era/07-robot-pink/push.webp",
-"w": 228,
+"w": 154,
 "h": 180
 },
 "robot-pink/pull": {
@@ -192,7 +192,7 @@
 },
 "robot-yellow/push": {
 "src": "assets/era/08-robot-yellow/push.webp",
-"w": 206,
+"w": 134,
 "h": 162
 },
 "robot-yellow/pull": {

@@ -87,6 +87,17 @@ export interface InitPayload {
   savedSnapshot: unknown | null;
   /** Kabuğun önerdiği başlangıç seviyesi (eksik kazanım yönlendirmesi). */
   startLevelId: string | null;
+  /**
+   * İsteğe bağlı ortak profil (geriye uyumlu): yalnız takma ad ve sınıf. Gerçek ad, e-posta veya
+   * kimlik bilgisi asla gönderilmez; takma ad cihazda üretilir/çocuk tarafından seçilir.
+   */
+  profile?: LearnerProfile;
+}
+export interface LearnerProfile {
+  /** Takma ad (kişisel veri değil), en çok 24 karakter. */
+  nickname: string;
+  /** Sınıf düzeyi (1–12). */
+  grade: number;
 }
 export interface HostCommandMap {
   init: InitPayload;
@@ -124,6 +135,9 @@ const nat: Check = (v) => (Number.isSafeInteger(v) && (v as number) >= 0 ? null 
 const hint: Check = (v) => (v === 0 || v === 1 || v === 2 || v === 3 ? null : 'yardım düzeyi 0-3');
 const phase: Check = (v) => ((PHASES as readonly unknown[]).includes(v) ? null : 'geçersiz aşama');
 const nullable = (c: Check): Check => (v) => (v === null ? null : c(v));
+/** Alan hiç gönderilmeyebilir (geriye uyumlu genişleme). */
+const optional = (c: Check): Check => (v) => (v === undefined ? null : c(v));
+const gradeNo: Check = (v) => (Number.isSafeInteger(v) && (v as number) >= 1 && (v as number) <= 12 ? null : 'sınıf 1-12');
 const errCode: Check = (v) => (typeof v === 'string' && /^E_[A-Z0-9_]{1,40}$/.test(v) ? null : 'hata kodu E_XXX biçiminde olmalı');
 const json = (maxBytes: number): Check => (v) => {
   try {
@@ -176,6 +190,7 @@ const hostCommandChecks: Record<HostCommandType, Check> = {
     muted: bool,
     savedSnapshot: (v) => (v === null ? null : json(512 * 1024)(v)),
     startLevelId: nullable(id),
+    profile: optional(shape({ nickname: str(24), grade: gradeNo })),
   }),
   start: shape({ levelId: id }),
   pause: shape({}),

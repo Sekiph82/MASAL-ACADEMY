@@ -7,44 +7,100 @@
 <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
 <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body data-screen="home">
+<!-- Dünya: arka plan, robotlar, deney nesneleri, kuvvet okları (canvas) -->
 <div id="world" data-ga-world data-ga-art-stage>
   <canvas id="stage" aria-hidden="true"></canvas>
   <div id="hotspots"></div>
 </div>
-<header id="hud" class="band top" data-ga-hud>
-  <div class="ga-hud">
-    <h1 data-ga-copy="title" data-i18n="title"></h1>
-    <p id="level" data-ga-copy="subtitle"></p>
+
+<!-- ===================== ANA EKRAN (master) ===================== -->
+<section id="home" aria-labelledby="home-title">
+  <img class="badge-era" src="assets/era/31-brand/logo-era.webp" alt="ERA Academy" />
+  <h1 id="home-title" class="logo-big"><img src="assets/era/31-brand/logo-kuvvet.webp" alt="" /><span class="sr" data-i18n="title"></span></h1>
+  <div class="profile" id="profile">
+    <img class="avatar" id="avatar" src="assets/era/09-student-girl/happy.webp" alt="" />
+    <div class="who"><strong id="nick"></strong><span id="grade"></span></div>
+    <span class="counter star"><img src="assets/era/24-top-menu/badge-star.webp" alt="" /><b id="h-stars">0</b></span>
+    <span class="counter gem"><img src="assets/era/24-top-menu/badge-gem.webp" alt="" /><b id="h-gems">0</b></span>
+    <button type="button" class="icon-btn" id="h-settings" data-i18n-label="ui.settings"><img src="assets/era/24-top-menu/btn-settings.webp" alt="" /></button>
   </div>
-  <p class="ga-hud" id="goal" data-ga-goal></p>
-  <p class="ga-hud" id="progress" data-ga-meter="tasks" data-ga-min="0"></p>
-  <p class="ga-hud" id="result" hidden></p>
+  <div class="board" id="board" aria-hidden="true"><b id="board-title"></b><span id="board-line"></span></div>
+  <aside class="daily" aria-labelledby="daily-h">
+    <h2 id="daily-h" data-i18n="home.daily"></h2>
+    <ul id="daily"></ul>
+  </aside>
+  <nav class="home-bar" aria-label="Ana menü">
+    <button type="button" class="hb" id="b-progress"><img src="assets/era/28-data/panel-bars.webp" alt="" /><span data-i18n="home.progress"></span></button>
+    <button type="button" class="hb" id="b-rank"><img src="assets/era/30-rewards/medal.webp" alt="" /><span data-i18n="home.rank"></span></button>
+    <button type="button" class="hb play" id="b-play" data-ga-prompt="play"><img src="assets/era/27-buttons/btn-play.webp" alt="" /><span id="play-label" data-i18n="home.play"></span></button>
+    <button type="button" class="hb" id="b-tasks"><img src="assets/era/29-research/card-notes.webp" alt="" /><span data-i18n="home.tasks"></span></button>
+    <button type="button" class="hb" id="b-rewards"><img src="assets/era/30-rewards/trophy.webp" alt="" /><span data-i18n="home.rewards"></span></button>
+  </nav>
+</section>
+
+<!-- ===================== OYUN EKRANI (gameplay) ===================== -->
+<header id="hud" class="topbar" data-ga-hud>
+  <img class="logo-s" src="assets/era/31-brand/logo-kuvvet.webp" alt="" />
+  <div class="chapter">
+    <h1 class="sr" data-ga-copy="title" data-i18n="title"></h1>
+    <strong id="chapter" data-ga-copy="subtitle"></strong>
+    <span id="goal" data-ga-goal></span>
+  </div>
+  <div class="taskno"><span id="progress" data-ga-meter="tasks" data-ga-min="0"></span><span id="tstars" class="tstars" aria-hidden="true"></span></div>
+  <div class="counters">
+    <span class="counter coin" id="c-coin" data-i18n-label="hud.coins"><img src="assets/era/24-top-menu/badge-coin.webp" alt="" /><b id="coins">0</b></span>
+    <span class="counter heart" id="c-heart" data-i18n-label="hud.hearts"><img src="assets/era/24-top-menu/badge-heart.webp" alt="" /><b id="hearts">0</b></span>
+    <button type="button" class="icon-btn" id="settings" data-i18n-label="ui.settings"><img src="assets/era/24-top-menu/btn-settings.webp" alt="" /></button>
+    <button type="button" class="icon-btn" id="pause" data-i18n-label="ui.pause"><img src="assets/era/24-top-menu/btn-pause.webp" alt="" /></button>
+  </div>
+  <p id="result" hidden></p>
   <div id="end-actions"></div>
 </header>
-<aside id="notebook" aria-label="Deney defteri" data-i18n-label="ui.notebook">
+<img class="era-banner" src="assets/era/31-brand/logo-era.webp" alt="" aria-hidden="true" />
+
+<!-- Tek soru/cevap alanı -->
+<section id="qpanel" class="qpanel" aria-labelledby="q-head">
+  <div class="q-top"><span id="q-head" class="q-head" data-i18n="ui.task"></span><span id="q-meta" class="q-meta"></span>
+    <div id="tools" class="q-tools"></div></div>
+  <p id="q-text" class="q-text"></p>
+  <p id="q-ask" class="q-ask"></p>
+  <div id="q-body" class="q-body"></div>
   <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
-  <div id="nb-body"></div>
+</section>
+
+<!-- Deney verileri -->
+<aside id="data" class="datapanel" aria-labelledby="d-head">
+  <h2 id="d-head" data-i18n="data.title"></h2>
+  <dl id="d-list"></dl>
+  <canvas id="graph" width="320" height="130" aria-label="Hız-zaman grafiği" role="img"></canvas>
 </aside>
-<footer class="band bottom">
-  <div id="tools"></div>
-  <div id="audio">
-    <button class="ga-button tool" id="mute" type="button" aria-pressed="false"></button>
-    <button class="ga-button tool" id="music" type="button" aria-pressed="false"></button>
-  </div>
+
+<!-- Deney kontrol paneli -->
+<footer id="bar" class="ctrlbar" aria-label="Deney kontrol paneli">
+  <div class="grp" id="g-force"><span class="gl" data-i18n="bar.force"></span><div class="gr" id="r-force"></div></div>
+  <div class="grp" id="g-dir"><span class="gl" data-i18n="bar.dir"></span><div class="gr" id="r-dir"></div></div>
+  <div class="grp" id="g-pad" hidden><span class="gl" data-i18n="bar.pad"></span><div class="gr" id="r-pad"></div></div>
+  <button type="button" class="bigbtn run" id="b-run"><span data-i18n="bar.run"></span></button>
+  <div class="grp" id="g-speed"><span class="gl" data-i18n="bar.speed"></span><div class="gr"><button type="button" class="cb speedbtn" id="b-speed" aria-pressed="true"><output id="speed">v: 0.0 m/s</output></button></div></div>
+  <button type="button" class="bigbtn save" id="b-save"><span id="save-label" data-i18n="bar.save"></span></button>
 </footer>
-<dialog id="map" aria-labelledby="map-title">
-  <h2 id="map-title" data-i18n="ui.map"></h2>
-  <div id="map-list"></div>
-  <button class="ga-button" id="map-close" type="button" data-i18n="ui.close"></button>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title"></h2>
+  <div id="dlg-body"></div>
+  <button class="ga-button" id="dlg-close" type="button" data-i18n="ui.close"></button>
 </dialog>
+
 <script src="ga-kernel.js"></script>
 <script src="masal-bridge.js"></script>
 <script src="content-v9.js"></script>
 <script src="task-spec.js"></script>
-<script src="sprites.js"></script>
+<script src="task-config.js"></script>
+<script src="era-assets.js"></script>
 <script src="rules.js"></script>
 <script src="i18n.js"></script>
+<script src="physics.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

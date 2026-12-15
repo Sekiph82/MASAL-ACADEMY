@@ -15,6 +15,14 @@ export interface Profile {
   createdAt: string;
   schemaVersion: number;
   muted: boolean;
+  /** Takma ad (gerçek ad değil). Yoksa learnerId'den türetilir. */
+  nickname?: string;
+  /** Sınıf düzeyi; MASAL-ACADEMY şu an yalnız 6. sınıf. */
+  grade?: number;
+}
+/** Kişisel veri içermeyen, cihazda türetilen takma ad. */
+export function pseudonym(learnerId: string): string {
+  return `Kaşif ${learnerId.replace(/[^0-9a-f]/gi, '').slice(0, 4).toUpperCase()}`;
 }
 export interface GameSave {
   gameId: string;

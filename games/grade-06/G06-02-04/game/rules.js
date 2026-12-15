@@ -129,6 +129,10 @@
     run.total += 1;
     if (!S.taskWrong) { run.correct += 1; if (S.taskHint === 0) run.independent += 1; }
     S.served += 1;
+    // Ödül defteri (zorlayıcı değil, kaybedilmez): ipucusuz+hatasız 3, hatasız 2, aksi 1 yıldız; sınavda puan yok, yalnız katılım yıldızı.
+    const stars = lv.phase === 'exam' ? 1 : S.taskWrong ? 1 : S.taskHint ? 2 : 3;
+    S.taskStars = S.taskStars || {}; S.taskStars[T.id] = Math.max(S.taskStars[T.id] || 0, stars);
+    S.stars = (S.stars || 0) + stars;
     if (lv.phase === 'exam') {
       S.exam[T.id + (T.variant ? 'v' : '')] = !S.taskWrong;
       if (S.taskWrong && !T.variant) S.pendingRetest.push(T.id);
@@ -301,7 +305,7 @@
     LEVELS, RETEST, ERROR_TO_LEVEL, CODE_LEVEL, CONTENT, MAX, outcome, netOf, makeTask,
     init(seed) {
       const S = { seed: seed || 1, li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, done: false, events: [],
-        hintsUsed: 0, exam: {}, pendingRetest: [], retest: [] };
+        hintsUsed: 0, exam: {}, pendingRetest: [], retest: [], stars: 0, taskStars: {} };
       startLevel(S, 0); S.events = [];
       return S;
     },

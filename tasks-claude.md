@@ -121,18 +121,18 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 - [ ] **GM-G06-02-03** | owner: claude | game_id: G06-02-03 | Ay Görevi (Ay tutulması) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: ay-gorevi
 - [ ] **GM-G06-02-04** | owner: claude | game_id: G06-02-04 | Kuvvet Arenası (Kuvvet) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: in_progress | acceptance: kapı 1–5 | evidence: — | branch: kuvvet-arenasi
   - Kuvvet Arenası ERA Academy yeniden geliştirme — hedef: docs/goals/KUVVET_ARENASI_ERA.md. Milestone → sprint → task → subtask:
-  - [ ] **KA-M1 Varlıklar** | status: in_progress
-    - [ ] KA-S1.1 Kaynak görselleri kaydet (master, gameplay, 3 sheet) | status: todo
-    - [ ] KA-S1.2 Sheet 1–10 kesimi: 3 arka plan, 5 robot × 8 poz, 2 öğrenci × 8 poz | status: todo
-    - [ ] KA-S1.3 Sheet 11–20 kesimi (nesneler, araçlar, ölçüm, halat, ağırlık, pist) | status: todo
-    - [ ] KA-S1.4 Sheet 21–31 kesimi (aksesuar, ok, efekt, menü, panel, buton, ödül, marka) | status: todo
-    - [ ] KA-S1.5 Transparanlık/kenar kontrolü, sabit değer temizliği, manifest (GA assets import) | status: todo
-    - [ ] KA-S1.6 Eksik varlıklar (master logoları, master/gameplay parçaları) | status: todo
-  - [ ] **KA-M2 Görev konfigürasyonu** | 200 görev × (arka plan, karakter, konum, nesne, ölçüm aracı, işlem, araç sırası, başlangıç, beklenen sonuç, animasyon, doğrulama, telafi) | status: todo
-  - [ ] **KA-M3 Fizik ve deney motoru** | zaman adımlı 1B dinamik, dinamometre yay modeli, deformasyon, kaldırma, veri/grafik | status: todo
-  - [ ] **KA-M4 Ekranlar** | master ekranı, gameplay ekranı (üst/orta/alt bölümler), duraklatma/ayarlar, görevler/ödüller/ilerleme/rütbe | status: todo
-  - [ ] **KA-M5 Animasyon ve görev entegrasyonu** | poz animasyonları, nesne senkronu, 200 görev oynanır | status: todo
-  - [ ] **KA-M6 Değerlendirme, telafi, platform, test** | 181–200 bağımsız ölçüm, telafi + yeniden ölçüm, kayıt, E2E, ga validate, görsel karşılaştırma, rapor | status: todo
+  - [x] **KA-M1 Varlıklar** | status: done | evidence: commit d50592b; tools/slice-era.py + tools/build-era-assets.py → 177 asset (31 grup, sayılar beklenenle aynı); reports/evidence/shots/G06-02-04/era-assets-1..3.png; unit "ERA asset paketi" 3/3
+    - [x] KA-S1.1 Kaynak görselleri kaydet (master, gameplay, 3 sheet) → art/source/era/ | status: done
+    - [x] KA-S1.2 Sheet 1–10 kesimi: 3 arka plan, 5 robot × 8 poz, 2 öğrenci × 8 poz | status: done
+    - [x] KA-S1.3 Sheet 11–20 kesimi | status: done
+    - [x] KA-S1.4 Sheet 21–31 kesimi | status: done
+    - [x] KA-S1.5 Transparanlık/kenar, sabit değer temizliği (kadran iğnesi, tüp sütunu, cetvel rakamları), itme pozundan taş blok ayıklama | status: done
+    - [ ] KA-S1.6 HD arka plan (codex-imagegen) | status: blocked | engel: yerel Codex ImageGen 3 denemede "[Errno 13] Permission denied ...\\result.png" (TEMP ve proje içi tmp ile de); 3× büyütülmüş sheet arka planları kullanılıyor
+  - [x] **KA-M2 Görev konfigürasyonu** | status: done | evidence: tools/gen-task-config.mjs → game/task-config.js + design/task-config.md (200 görev × 11 alan); unit "görev yapılandırması" 3/3
+  - [x] **KA-M3 Fizik ve deney motoru** | status: done | evidence: game/physics.js (zaman adımlı 1B; net 0 → hız sabit; zıt kuvvet yavaşlatır, aşama içinde ters dönmez; fren durdurur ve tutar); unit "fizik motoru" 6/6 (200 görev çözücü rotasındaki bütün deneyler kural sonucuyla aynı); veri paneli + v–t grafiği aynı örneklerden
+  - [ ] **KA-M4 Ekranlar** | status: owner approval | evidence: index.html/style.css/main.js yeniden yazıldı; ana ekran (profil takma adı, yıldız/elmas, Bugünkü Görev, 5 menü) + oyun ekranı (üst bar, tek soru paneli, Deney Verileri + grafik, alt kontrol paneli) + diyaloglar; reports/evidence/shots/G06-02-04/compare-master.png, compare-gameplay.png, era-scene-*.png | bekleyen: sahibin görsel onayı (referansla yan yana)
+  - [ ] **KA-M5 Animasyon ve görev entegrasyonu** | status: owner approval | evidence: 8 robot pozu (idle/walk/run/push/pull/lift/cheer/brake) + öğrenci tepki pozları (point/think/happy/clap/fist/clipboard/flask/tablet); cisim hareketi fizik örneğiyle senkron; E2E "her adım türünde tüm yasal eylem hedefleri" 8 profilde geçti
+  - [ ] **KA-M6 Değerlendirme, telafi, platform, test** | status: in_progress | evidence: vitest 100/100; Playwright 96/96 (8 tablet profili); ga validate: launch/render/input/restart/readability/onboarding PASS, world FAIL (onaylı ERA panel düzeni: eylemler soru paneli ve alt barda → "0% actions in world"; tasarım çelişkisi olarak kayıtlı) | engel: gerçek SM-X810 cihaz testi ve öğrenci/öğretmen testi yapılmadı
 - [ ] **GM-G06-02-05** | owner: claude | game_id: G06-02-05 | Roket Mühendisi (Bileşke kuvvet) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: roket-muhendisi
 - [ ] **GM-G06-02-06** | owner: claude | game_id: G06-02-06 | Yarış Mühendisi (Sürat) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: yaris-muhendisi
 - [ ] **GM-G06-02-07** | owner: claude | game_id: G06-02-07 | Trafik Kontrolü (Hareket) | parent: M05-T02 | scope: IN | dependencies: GAME_CONTRACT v1, M01-T04 | status: todo | acceptance: kapı 1–5 | evidence: — | branch: trafik-kontrolu

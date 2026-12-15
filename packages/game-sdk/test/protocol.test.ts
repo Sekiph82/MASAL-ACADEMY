@@ -52,6 +52,13 @@ describe('oyun olayı doğrulama', () => {
     expect(validateHostMessage(env('init', init)).ok).toBe(true);
     expect(validateHostMessage(env('init', { ...init, locale: 'en' })).ok).toBe(false);
   });
+  it('isteğe bağlı profil: yalnız takma ad + sınıf; yoksa da geçerli (geriye uyumlu)', () => {
+    const init = { locale: 'tr', muted: false, savedSnapshot: null, startLevelId: null };
+    expect(validateHostMessage(env('init', { ...init, profile: { nickname: 'Kaşif 3f2a', grade: 6 } })).ok).toBe(true);
+    expect(validateHostMessage(env('init', { ...init, profile: { nickname: 'x'.repeat(25), grade: 6 } })).ok).toBe(false);
+    expect(validateHostMessage(env('init', { ...init, profile: { nickname: 'Ada', grade: 13 } })).ok).toBe(false);
+    expect(validateHostMessage(env('init', { ...init, profile: { nickname: 'Ada', grade: 6, email: 'a@b.c' } })).ok).toBe(false);
+  });
 });
 
 describe('GameHost', () => {

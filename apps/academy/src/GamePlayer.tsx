@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GameHost, type MasalManifest } from '@masal/game-sdk';
 import { toAttempt } from './attempts';
 import { getStore } from './db';
+import { pseudonym } from './storage';
 
 interface Props {
   game: MasalManifest;
@@ -26,15 +27,18 @@ export function GamePlayer({ game, muted, onExit }: Props) {
     h.on('ready', () => {
       void (async () => {
         let savedSnapshot: unknown = null;
+        let profile: { nickname: string; grade: number } | undefined;
         try {
           const db = await getStore();
-          learnerId = (await db.profile()).learnerId;
+          const p = await db.profile();
+          learnerId = p.learnerId;
+          profile = { nickname: (p.nickname ?? pseudonym(p.learnerId)).slice(0, 24), grade: p.grade ?? 6 };
           savedSnapshot = await db.loadGame(game.id);
         } catch (e) {
           console.warn('[masal] yerel kayıt açılamadı; kayıtsız devam', e);
         }
         setReady(true);
-        h.send('init', { locale: 'tr', muted, savedSnapshot, startLevelId: null });
+        h.send('init', { locale: 'tr', muted, savedSnapshot, startLevelId: null, ...(profile ? { profile } : {}) });
       })();
     });
     // Çevrimdışı otomatik kayıt: oyun ilerlemesi ve denemeler cihazda (IndexedDB) tutulur.
