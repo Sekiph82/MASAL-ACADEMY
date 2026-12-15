@@ -79,6 +79,8 @@
     const T = R.task(S);
     const u = T.unit;
     const r = 150;
+    if (T.v9 && T.data.order.length === 3) return [0,1,2].map(p=>({p,x:175+320*p,y:535,r:140}));
+    if (T.v9 && T.data.order.length === 2) return [{p:0,x:260,y:510,r:165},{p:1,x:740,y:510,r:165}];
     if (u === 1) return [{ p: 0, x: 470, y: 560, r: 190 }];
     if (u === 2) return [{ p: 0, x: 300, y: 560, r }, { p: 1, x: 690, y: 560, r }];
     if (u === 3) return [{ p: 0, x: 330, y: 560, r: 170 }, { p: 1, x: 700, y: 600, r: 120 }];
@@ -123,8 +125,8 @@
     // tezgâh
     const cg = g.createLinearGradient(0, 330, 0, 900);
     cg.addColorStop(0, '#b9825a'); cg.addColorStop(1, '#8c5a3a');
-    g.fillStyle = cg; g.fillRect(-400, 330, 1330 + 400, 800);
-    g.fillStyle = '#d9a77b'; g.fillRect(-400, 330, 1330 + 400, 18);
+    g.fillStyle = cg; g.fillRect(-1000, 330, 4000, 2400);
+    g.fillStyle = '#d9a77b'; g.fillRect(-1000, 330, 4000, 18);
     g.restore();
   }
   function roundRect(x, y, w, h, r, fill) {
@@ -135,23 +137,32 @@
   function drawCustomer(S, now) {
     const T = R.task(S);
     const bob = reduced.matches ? 0 : Math.sin(now / 380) * 4;
-    const x = 120, y = 300 + bob;
+    const x = T.v9 ? 410 : 120, y = (T.v9 ? 325 : 300) + bob;
     const hue = (S.ti * 67 + S.li * 31) % 360;
-    g.fillStyle = `hsl(${hue} 45% 45%)`; roundRect(x - 55, y - 10, 110, 120, 40, true); // gövde
+    g.fillStyle = `hsl(${hue} 45% 45%)`; roundRect(x - 55, y - 10, 110, T.v9 ? 42 : 120, 24, true); // gövde
     g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(x, y - 55, 46, 0, Math.PI * 2); g.fill(); // baş
     g.fillStyle = `hsl(${(hue + 180) % 360} 35% 25%)`; g.beginPath(); g.arc(x, y - 72, 44, Math.PI, 0); g.fill(); // saç
     g.fillStyle = '#2d1f1a'; g.beginPath(); g.arc(x - 15, y - 55, 5, 0, 7); g.arc(x + 15, y - 55, 5, 0, 7); g.fill();
+    if (T.v9) {
+      g.fillStyle='#fff'; g.beginPath(); g.arc(x-14,y-57,1.8,0,7); g.arc(x+16,y-57,1.8,0,7); g.fill();
+      g.fillStyle='#dd795a88';
+      for (const side of [-1,1]) {g.beginPath();g.ellipse(x+side*27,y-42,8,5,0,0,7);g.fill();}
+      g.fillStyle='#fdf2ce'; roundRect(x-28,y-4,56,35,9,true);
+      g.fillStyle='#efaa71'; for (const dx of [-48,48]) roundRect(x+dx-14,y+8,28,20,10,true);
+    }
     const happy = pulse && pulse.kind === 'ok' && now - pulse.start < 900;
     g.strokeStyle = '#2d1f1a'; g.lineWidth = 4; g.beginPath();
     if (happy) g.arc(x, y - 42, 14, 0.1 * Math.PI, 0.9 * Math.PI); else { g.moveTo(x - 10, y - 34); g.lineTo(x + 10, y - 34); }
     g.stroke();
     // sipariş balonu: kesir(ler) büyük yazı
     const o = T.data.order;
-    const txt = o.map((f) => `${f.a}/${f.b}`).join(' + ');
+    if (T.v9) g.translate(0,45);
+    const txt = T.v9 ? 'Fiş ' + T.id : o.map((f) => `${f.a}/${f.b}`).join(' + ');
     g.fillStyle = '#fffdf6'; roundRect(x + 70, y - 150, 60 + txt.length * 26, 92, 22, true);
     g.beginPath(); g.moveTo(x + 80, y - 70); g.lineTo(x + 60, y - 40); g.lineTo(x + 110, y - 62); g.fill();
     g.fillStyle = '#7a2e12'; g.font = `700 52px ${col('--ga-font', 'sans-serif')}`; g.textBaseline = 'middle';
     g.fillText(txt, x + 98, y - 104);
+    if (T.v9) g.translate(0,-45);
   }
 
   function drawPizza(S, slot, now) {
@@ -159,7 +170,7 @@
     const { p, x, y, r } = slot;
     const n = S.cut[p] || 0;
     const sel = new Set(S.sel[p]);
-    const unequal = T.kind === 'judge' && T.data.unequal && p === 0;
+    const unequal = (S.unequal ?? T.data.unequal) && p === 0;
     const tray = T.rep === 'tray';
     // tahta
     g.fillStyle = '#6e4327'; g.beginPath(); g.ellipse(x, y + r * 0.92, r * 1.12, r * 0.22, 0, 0, Math.PI * 2); g.fill();
@@ -182,6 +193,25 @@
       g.translate(Math.cos(mid) * lift * 14, Math.sin(mid) * lift * 14);
       g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0, a1); g.closePath();
       paintDough(x, y, r, sel.has(i), n === 0);
+      if (T.data.topping && n) {
+        g.save(); g.clip();
+        g.fillStyle = sel.has(i) ? '#ffda63' : '#ffe7a6';
+        g.beginPath(); g.arc(x,y,r*.79,0,7); g.fill();
+        g.translate(x+Math.cos(mid)*r*.53, y+Math.sin(mid)*r*.53);
+        if (sel.has(i) && T.data.topping === 'mushroom') {
+          g.fillStyle='#71412f'; g.fillRect(-8,-3,16,24);
+          g.beginPath(); g.arc(0,1,24,Math.PI,2*Math.PI); g.fill();
+          g.fillStyle='#fff3d0'; g.fillRect(-5,1,10,17);
+        } else if (T.data.topping === 'cheese') {
+          if (sel.has(i)) {
+            g.fillStyle='#b67215'; for(const [a,b] of [[0,-8],[-9,7],[10,7]]) { g.beginPath(); g.arc(a,b,5,0,7); g.fill(); }
+          } else {
+            g.fillStyle='#308049'; g.beginPath(); g.ellipse(0,0,11,24,.7,0,7); g.fill();
+            g.fillStyle='#ce3923'; g.beginPath(); g.arc(-12,-8,10,0,7); g.fill();
+          }
+        }
+        g.restore();
+      }
       g.restore();
     }
     // kesim çizgileri
@@ -262,7 +292,7 @@
       const n = S.cut[slot.p] || 0;
       const T = R.task(S);
       const tray = T.rep === 'tray';
-      const unequal = T.kind === 'judge' && T.data.unequal && slot.p === 0;
+      const unequal = (S.unequal ?? T.data.unequal) && slot.p === 0;
       for (let i = 0; i < n; i++) {
         const id = `slice-${slot.p}-${i}`;
         if (!ids.has(id)) continue;
@@ -320,7 +350,7 @@
     const ids = new Set(legal.map((a) => a.id));
     const indep = R.independent(S);
     book.replaceChildren();
-    const h = document.createElement('h2'); h.textContent = t(`phase.${lv.phase}`); book.append(h);
+    const h = document.createElement('h2'); h.textContent = T.v9 ? T.id+' · '+t('ticket'+T.id) : t(`phase.${lv.phase}`); book.append(h);
     const allFields = indep && T.steps.every((x) => x.kind === 'field');
     if (st.kind === 'field' || allFields) {
       const rows = allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
@@ -361,10 +391,10 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
       button('serve', 'key check wide', t('ui.serve'), book);
     } else if (st.kind === 'cut') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.mixed && st.pizza ? t('mixedCut') : T.v9 && T.id==='006' ? t(st.pizza?'cutRight':'cutLeft') : t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
     }
   }
   const varsOf = (T) => { const o = T.data.order; return { a: o[0]?.a, b: o[0]?.b, c: o[1]?.a, d: o[1]?.b, L: T.data.L }; };
@@ -381,10 +411,11 @@
   function renderHud(S) {
     const lv = R.level(S);
     hud.level.textContent = t('hud.level', { n: lv.n, unit: lv.unit, phase: t(`phase.${lv.phase}`) });
-    hud.goal.textContent = t(`goal.unit${lv.unit}`);
+    hud.goal.textContent = R.task(S).v9 ? t('goalV'+lv.n) : t(`goal.unit${lv.unit}`);
     hud.progress.textContent = t('hud.task', { i: Math.min(S.ti + 1, lv.count), n: lv.count, s: S.served });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
     fb.textContent = t(f.key, { ...varsOf(R.task(S)), ...(f.vars || {}) });
+    if (R.task(S).v9 && (f.key === 'fb.listen' || f.key === 'intro.concept') && R.task(S).id !== '001') fb.textContent = t('ticket'+R.task(S).id);
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
@@ -434,7 +465,13 @@
   }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
-    if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    if (p.savedSnapshot) { try {
+      const restored = p.savedSnapshot;
+      // Eski pilotun fişleri V9 ilerlemesi sayılmaz. Kayıtlı çalışmayı ayrı tut.
+      if (!restored.tasks?.[R.LEVELS[0].id]?.[0]?.v9) {
+        K.S.legacyPilot = restored;
+      } else K.api.restore(restored);
+    } catch { /* bozuk kayıt: baştan */ } }
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) jump(li); }
     render();
   });
@@ -465,6 +502,7 @@
   function render() {
     const S = K.S;
     const legal = K.api.legalActions();
+    if (S.done) { hot.replaceChildren(); book.replaceChildren(); renderHud(S); dirty = true; return; }
     layoutHotspots(S, legal);
     renderNotebook(S, legal);
     renderTools(S, legal);
@@ -488,7 +526,7 @@
     const seed = K.S.seed;
     const H = window.GAKernel(R);
     H.api.reset(seed);
-    return { version: 1, fill: 'pizza-u1-4', routes: [{ seed, actions: R.solve(H.S) }] };
+    return { version: 1, fill: 'pizza-v9-opening-and-practice', routes: [{ seed, actions: R.solve(H.S) }] };
   };
   window.__GA__ = K.api;
   const seed = Number(params.get('seed')) || 1;
@@ -498,7 +536,7 @@
   render();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   (function loop(now) {
-    if (dirty || !reduced.matches) { dirty = false; drawWorld(now); }
+    if (dirty || (!reduced.matches && !FAST && !document.hidden)) { dirty = false; drawWorld(now); }
     requestAnimationFrame(loop);
   })(performance.now());
 })();

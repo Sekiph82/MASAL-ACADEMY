@@ -11,9 +11,9 @@
 
   // Seviye tablosu: birim, aşama (DEEP_LEARNING.md), görev sayısı, yardım politikası.
   const LEVELS = [
-    { n: 1, unit: 1, phase: 'model', count: 3 },
-    { n: 2, unit: 1, phase: 'guided', count: 3 },
-    { n: 3, unit: 1, phase: 'diagnostic', count: 3 },
+    { n: 1, unit: 1, phase: 'model', count: 6 },
+    { n: 2, unit: 1, phase: 'guided', count: 6 },
+    { n: 3, unit: 1, phase: 'guided', count: 6 },
     { n: 4, unit: 1, phase: 'independent', count: 5 },
     { n: 5, unit: 2, phase: 'model', count: 3 },
     { n: 6, unit: 2, phase: 'guided', count: 3 },
@@ -32,7 +32,7 @@
   // Hata kodu → öğretici seviye (ACADEMIC_TRANSFER.md §10). masal.json ile aynı tutulur.
   const ERROR_TO_LEVEL = {
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
-    E_UNEQUAL: LV(3), E_PARTWHOLE: LV(3),
+    E_UNEQUAL: LV(1), E_PARTWHOLE: LV(3),
     E_NOT_EQUIV: LV(5), E_CONCEPT_EQ: LV(5), E_NOT_COMMON: LV(6), E_REDUCE: LV(6), E_REDUCE_NUM_ONLY: LV(7),
     E_DEN_SUM: LV(11), E_ADD_NUM: LV(10), E_CONCEPT_ADD: LV(9),
     E_UNLIKE_PARTS: LV(13), E_LCM: LV(14), E_NOT_MULTIPLE: LV(14), E_SCALE_DEN: LV(14), E_SCALE_NUM: LV(15), E_METHOD: LV(14),
@@ -242,6 +242,54 @@
     ] };
   }
 
+  // V9. Kesimler servis edilen miktardan ayrı ölçülür. Aynı model farklı bir amaçla
+  // kullanılabilir (008 malzeme, 010 çırağın hatasını düzeltme).
+  function openingOrders(t) {
+    const fraction = (a,b) => [field('num',a,'field.num'),field('den',b,'field.den')];
+    const portion = (a,b,p=0) => [cutStep(p,b), selectStep(p,a)];
+    const reason = (name, error) => choice(name, shuffle(t, [
+      {id:'left', text:name+'A', correct:true},
+      {id:'right', text:name+'B', correct:false, error}
+    ]), {key:name+'Q'});
+    const order = (id,a,b,steps,data={}) => ({
+      id, unit:1, rep:'round', kind:'concept', v9:true,
+      data:{order:[fr(a,b)], ...data}, steps
+    });
+    const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
+    const rest = n => field('rest',n,'field.rest');
+    const trays = (id,a,b) => {
+      const whole = Math.floor(a/b);
+      const steps = [field('trays',whole,'field.trays')];
+      const orderList = [];
+      for(let i=0;i<=whole;i++){
+        const n = i===whole ? a%b : b;
+        orderList.push(fr(n,b));
+        steps.push(...portion(n,b,i));
+      }
+      steps.push(field('total',a,'field.total'),field('den',b,'field.den'),field('leftover',a%b,'field.leftover'));
+      return order(id,a,b,steps,{order:orderList,mixed:true});
+    };
+    return [
+      order('001',1,2,[predict,...portion(1,2),...fraction(1,2),reason('share','E_UNEQUAL')]),
+      order('002',1,4,[...portion(1,4),...fraction(1,4)]),
+      order('003',1,6,[...portion(1,6),...fraction(1,6)]),
+      order('004',1,4,[{kind:'judge',id:'judge',expect:'no',error:'E_UNEQUAL',claim:fr(1,4)},cutStep(0,4),selectStep(0,1),reason('equal','E_UNEQUAL')],{unequal:true}),
+      order('005',8,8,[...portion(8,8),...fraction(8,8),field('whole',1,'field.whole')]),
+      order('006',1,4,[...portion(1,4),...portion(1,8,1),reason('compare','E_CONCEPT_DEN')],{order:[fr(1,4),fr(1,8)]}),
+      order('007',3,4,[...portion(3,4),...fraction(3,4)]),
+      order('008',5,8,[...portion(5,8),...fraction(5,8)],{topping:'mushroom'}),
+      order('009',2,6,[...portion(2,6),...fraction(2,6),rest(4),field('restDen',6,'field.restDen')],{topping:'cheese'}),
+      order('010',5,8,[reason('apprentice','E_SWAP'),...portion(5,8),...fraction(5,8)],{initial:5}),
+      order('011',7,12,[...portion(7,12),...fraction(7,12),rest(5),field('restDen',12,'field.restDen')]),
+      order('012',0,6,[...portion(0,6),...fraction(0,6),reason('zero','E_PARTWHOLE')]),
+      order('013',3,5,[...portion(3,5),reason('less','E_PARTWHOLE')]),
+      order('014',5,5,[...portion(5,5),field('whole',1,'field.whole')]),
+      trays('015',7,4),trays('016',5,2),
+      order('017',3,8,[...portion(3,8),reason('under','E_PARTWHOLE'),...portion(8,8,1),reason('exact','E_PARTWHOLE'),...portion(3,8,2),reason('over','E_PARTWHOLE')],{order:[fr(3,8),fr(8,8),fr(3,8)],classify:true}),
+      trays('018',17,6),
+    ];
+  }
+
   function buildTasks(t) {
     const tasks = {};
     const byUnit = { 1: u1Fractions(t, 14), 2: u2Pairs(t, 14), 3: u3Pairs(t, 14), 4: u4Pairs(t, 14) };
@@ -255,13 +303,17 @@
       }
       tasks[level.id] = list;
     }
+    const orders = openingOrders(t);
+    tasks[LV(1)] = orders.slice(0,6);
+    tasks[LV(2)] = orders.slice(6,12);
+    tasks[LV(3)] = orders.slice(12,18);
     return tasks;
   }
 
   // ---------------------------------------------------------------- durum yardımcıları
   const level = (S) => LEVELS[S.li];
-  const task = (S) => S.tasks[level(S).id][S.ti];
-  const step = (S) => task(S).steps[S.si];
+  const task = (S) => S.tasks[level(S).id][S.done ? S.ti - 1 : S.ti];
+  const step = (S) => task(S).steps[S.done ? S.si - 1 : S.si];
   const independent = (S) => level(S).phase === 'independent';
   const fieldSteps = (S) => task(S).steps.filter((s) => s.kind === 'field');
 
@@ -278,11 +330,13 @@
     const T = task(S);
     const o = T.data.order;
     const range = (k) => Array.from({ length: k }, (_, i) => i);
-    if (T.kind === 'judge') S.cut[0] = o[0].b;
+    S.unequal = !!T.data.unequal;
+    if (T.data.initial) S.cut[0] = T.data.initial;
+    if (T.kind === 'judge' || S.unequal) S.cut[0] = o[0].b;
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
     if (T.unit === 3) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
     if (T.unit === 4) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
-    S.feedback = { key: independent(S) ? 'fb.independentStart' : `intro.${T.kind}`, tone: 'info', vars: orderVars(T) };
+    S.feedback = { key: T.data.mixed ? 'intro.trays' : independent(S) ? 'fb.independentStart' : `intro.${T.kind}`, tone: 'info', vars: orderVars(T) };
     const firstField = task(S).steps.find((s) => s.kind === 'field');
     if (firstField && (independent(S) || step(S).kind === 'field')) S.focus = step(S).kind === 'field' ? step(S).id : firstField.id;
   }
@@ -311,12 +365,16 @@
     const r = S.levelRun;
     r.total += 1;
     if (!S.taskWrong) r.correct += 1;
-    if (!S.taskWrong && S.taskHint === 0) r.independent += 1;
+    if ((!task(S).v9 || independent(S)) && !S.taskWrong && S.taskHint === 0) r.independent += 1;
+    if (task(S).v9) {
+      S.receipts ??= {};
+      S.receipts[task(S).id] = { hints:S.taskHint, corrected:S.taskWrong, values:{...S.values} };
+    }
     S.served += 1;
     S.taskWrong = false;
     S.ti += 1;
     emit(S, { type: 'served', at: task0id(S) });
-    if (S.ti >= lv.count) {
+    if (S.ti >= S.tasks[lv.id].length) {
       emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: r.total, tasksCorrect: r.correct, tasksIndependentCorrect: r.independent } });
       S.completed[lv.id] = { correct: r.correct, total: r.total, independent: r.independent };
       if (S.li + 1 >= LEVELS.length) { S.done = true; return; }
@@ -328,6 +386,7 @@
   function task0id(S) { return `${level(S).id}`; }
 
   function startLevel(S, li) {
+    S.taskWrong = false;
     S.li = li;
     S.ti = 0;
     S.levelRun = { total: 0, correct: 0, independent: 0 };
@@ -385,7 +444,11 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if (st.id === 'rest') return {ok:false,error:'E_PARTWHOLE',key:'fb.rest'};
+    if (['trays','total','leftover'].includes(st.id)) return {ok:false,error:'E_PARTWHOLE',key:'fb.'+st.id};
+    if (st.id === 'whole') return {ok:false,error:'E_PARTWHOLE',key:'fb.whole'};
     // bağlama özgü yanlışlar
+    if (st.id === 'den' && T.data.mixed) return {ok:false,error:'E_DEN_COUNT',key:'fb.denCount'};
     if (st.id === 'num' && T.data.order[0] && v === T.data.order[0].b) return { ok: false, error: 'E_SWAP', key: 'fb.swap' };
     if (st.id === 'den' && T.data.order[0] && v === T.data.order[0].a) return { ok: false, error: 'E_SWAP', key: 'fb.swap' };
     if (st.id === 'den' && T.data.order[0] && v === T.data.order[0].b - T.data.order[0].a) return { ok: false, error: 'E_PARTWHOLE', key: 'fb.partWhole' };
@@ -459,11 +522,11 @@
       }
       if (id.startsWith('cut-')) {
         const n = Number(id.slice(4));
-        S.cut[st.pizza] = n; S.sel[st.pizza] = [];
+        S.unequal = false; S.cut[st.pizza] = n; S.sel[st.pizza] = [];
         const ok = n === st.expect;
-        attempt(S, 'cut', ok, 'E_DEN_COUNT', n);
+        attempt(S, st.pizza && T.v9 ? 'cut'+(st.pizza+1) : 'cut', ok, 'E_DEN_COUNT', n);
         if (ok) { S.feedback = { key: 'fb.cutOk', tone: 'ok', vars: { n } }; advanceStep(S); }
-        else { S.taskWrong = true; S.feedback = { key: T.unit === 4 ? 'fb.cutCommon' : 'fb.cutWrong', tone: 'warn', vars: { n, ...orderVars(T) } }; }
+        else { S.taskWrong = true; S.feedback = { key: T.unit === 4 ? 'fb.cutCommon' : 'fb.cutWrong', tone: 'warn', vars: { n, ...orderVars(T), ...(T.v9 ? T.data.order[st.pizza] : {}) } }; }
         return;
       }
       if (id.startsWith('slice-')) {
@@ -478,7 +541,7 @@
       if (id === 'serve') {
         const k = S.sel[st.pizza].length;
         const ok = k === st.expect;
-        attempt(S, 'select', ok, 'E_NUM_COUNT', k);
+        attempt(S, st.pizza && T.v9 ? 'select'+(st.pizza+1) : 'select', ok, 'E_NUM_COUNT', k);
         if (ok) { S.feedback = { key: 'fb.selectOk', tone: 'ok', vars: { k, n: S.cut[st.pizza] } }; advanceStep(S); }
         else { S.taskWrong = true; S.feedback = { key: 'fb.selectWrong', tone: 'warn', vars: { k, e: st.expect } }; }
         return;
@@ -652,6 +715,6 @@
   }
   function hintVars(S) {
     const T = task(S);
-    return { ...orderVars(T), L: T.data.L, n1: T.data.n1, n2: T.data.n2, k: T.data.order[0] && T.data.target ? T.data.order[0].a / T.data.target.a : undefined };
+    return { ...orderVars(T), ...(T.v9 ? T.data.order[step(S).pizza || 0] : {}), L: T.data.L, n1: T.data.n1, n2: T.data.n2, k: T.data.order[0] && T.data.target ? T.data.order[0].a / T.data.target.a : undefined };
   }
 })();

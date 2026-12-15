@@ -14,19 +14,21 @@
   "levels": [
     {
       "levelId": "G06-01-07-L01",
-      "title": "Eş dilim keşfi",
+      "title": "Eşit parçalar",
       "phase": "model",
       "outcomeIds": [],
       "errorCodes": [
         "E_CONCEPT_DEN",
         "E_UNEQUAL",
         "E_NUM_COUNT",
-        "E_DEN_COUNT"
+        "E_DEN_COUNT",
+        "E_PARTWHOLE",
+        "E_SWAP"
       ]
     },
     {
       "levelId": "G06-01-07-L02",
-      "title": "Siparişi hazırla",
+      "title": "Pay ve payda",
       "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
@@ -38,13 +40,13 @@
     },
     {
       "levelId": "G06-01-07-L03",
-      "title": "Çırağın kesimi",
-      "phase": "diagnostic",
+      "title": "Kesir türleri",
+      "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_UNEQUAL",
-        "E_PARTWHOLE",
-        "E_DEN_COUNT"
+        "E_NUM_COUNT",
+        "E_DEN_COUNT",
+        "E_PARTWHOLE"
       ]
     },
     {
@@ -221,7 +223,7 @@
     "E_NUM_COUNT": "G06-01-07-L02",
     "E_SWAP": "G06-01-07-L02",
     "E_CONCEPT_DEN": "G06-01-07-L01",
-    "E_UNEQUAL": "G06-01-07-L03",
+    "E_UNEQUAL": "G06-01-07-L01",
     "E_PARTWHOLE": "G06-01-07-L03",
     "E_NOT_EQUIV": "G06-01-07-L05",
     "E_CONCEPT_EQ": "G06-01-07-L05",
