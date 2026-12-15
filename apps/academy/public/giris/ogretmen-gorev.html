@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Oyun Görevleri</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin öğretmen "Oyun Görevleri" görseli (1670×942) birebir sahne. Örnek İngilizce görevler strip.py ile silindi;
+     öğretmenin bu cihazda atadığı görevler (era.tasks) ve öğrencilerin gerçek oyun ilerlemesi çizilir. */
+  .tab { border: 0; border-radius: 2cqw; background: transparent; color: #fff; font: 800 1.1cqw system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .tab.on { background: #cfe6ff; color: #0f3a8a; }
+  .tab:focus-visible, .ic:focus-visible, .play:focus-visible { outline: 3px solid #ffd43b; }
+  .pill { display: grid; place-items: center; border-radius: 2cqw; background: #e3dcff; color: #3d2a99; font: 800 1.05cqw system-ui, sans-serif; white-space: nowrap; overflow: hidden; }
+  .ic { border: 0; border-radius: 50%; background: #e6ecfa; color: #1f4fb0; font: 900 1.25cqw/1 system-ui, sans-serif; cursor: pointer; }
+  .card { background: #fff; border-radius: 1.1cqw; }
+  .card .th { position: absolute; left: 2%; top: 5%; width: 30%; height: 90%; border-radius: .9cqw; display: grid; place-items: center; font-size: 4cqw; }
+  .play { position: absolute; right: 3%; top: 8%; width: 2.6cqw; height: 2.6cqw; border: 0; border-radius: 50%; background: #22b14c; color: #fff; font-size: 1.2cqw; cursor: pointer; box-shadow: 0 0 0 .2cqw #fff, 0 .2cqw .4cqw #0003; }
+  .card h3, .card p { position: absolute; left: 34%; right: 10%; margin: 0; color: #13235f; overflow: hidden; }
+  .card h3 { top: 8%; font: 900 1.45cqw/1.1 system-ui, sans-serif; white-space: nowrap; text-overflow: ellipsis; }
+  .card p { font: 600 1.05cqw/1.25 system-ui, sans-serif; white-space: nowrap; text-overflow: ellipsis; }
+</style>
+</head>
+<body style="--img:url(ogretmen-gorev.webp);--ar:1670/942">
+<main class="stage" id="stage" aria-label="ERA Academy öğretmen paneli — Oyun Görevleri">
+  <h1 class="sr">Oyun Görevleri</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountTeacher, loadClass, loadGames, dialog, tasksOf, saveTasks } from './ogretmen.js';
+  import { labels, el, barCls } from './ekran.js';
+  import { toaster, progressOf } from './ogrenci-veri.js';
+  const W = 1670, H = 942, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  await mountTeacher(st, { W, H, nav: [['genel', 170], ['sinifim', 239], ['gelisim', 308], ['etkinlik', 375], ['rapor', 448], ['gorev', 521], ['rozet', 590], ['ayar', 657]],
+    bell: [1238, 8, 1308, 74], mail: [1324, 8, 1392, 74], cls: [1412, 12, 1658, 72], name: [389, 24] }, say);
+  const games = await loadGames();
+  const rows = await loadClass(games);
+  let OUT = [];
+  try { OUT = (await (await fetch('../kazanimlar.json')).json()).outcomes; } catch { /* yalnız kod gösterilir */ }
+  const oc = (id) => OUT.find((o) => o.id === id) || { code: id, topic: '' };
+  const today = new Date().toISOString().slice(0, 10);
+  const fmt = (d) => new Date(`${d}T12:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  const ICON = { MAT: ['🧮', '#cfe0ff', '#7aa2ff'], FEN: ['🔬', '#ecd9ff', '#a66cff'] };
+  const game = (id) => games.find((g) => g.id === id);
+  function stat(t) {
+    const g = game(t.gameId);
+    const prog = rows.length ? rows.reduce((a, r) => a + progressOf(t.gameId, r.saves[t.gameId]?.snap), 0) / rows.length : 0;
+    const done = rows.length > 0 && rows.every((r) => r.saves[t.gameId]?.snap?.done);
+    const s = t.start > today ? 'plan' : done ? 'done' : t.due < today ? 'late' : 'run';
+    const soon = s === 'run' && (Date.parse(t.due) - Date.parse(today)) / 864e5 <= 3;
+    return { g, prog, s, soon, finished: rows.filter((r) => r.saves[t.gameId]?.snap?.done).length };
+  }
+  const SN = { plan: ['🗓️', 'Planlandı', '#5b3fd0'], run: ['▶️', 'Devam Ediyor', '#1f7a2c'], done: ['✅', 'Tamamlandı', '#1f7a2c'], late: ['⏰', 'Süresi Doldu', '#c0392b'] };
+
+  labels(st, W, H, [['Oyun Görevleri Oluştur, Ata ve Takip Et', 428, 183, { s: 23, w: 600, max: 455 }]]);
+  const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  let tab = 0;
+  const TABS = [['Tümü', () => true, 1100, 1190], ['Aktif', (x) => x.s === 'run', 1198, 1300], ['Tamamlanan', (x) => x.s === 'done', 1306, 1464], ['Süresi Yaklaşan', (x) => x.soon, 1470, 1650]];
+
+  async function edit(t) {
+    const g = games.length ? games : [];
+    if (!g.length) return say('Henüz açık oyun yok.');
+    const v = await dialog({
+      title: t ? 'Görevi düzenle' : 'Yeni oyun görevi', text: 'Görev sınıfın tüm öğrencilerine atanır; ilerleme oyun kayıtlarından okunur (yalnız bu cihaz).',
+      fields: [{ id: 'g', label: 'Oyun', options: g.map((x) => [x.id, `${x.name} (${x.subjectName})`]), value: t?.gameId },
+        { id: 't', label: 'Görev adı', max: 40, value: t?.title || '' },
+        { id: 's', label: 'Başlangıç', type: 'date', value: t?.start || today }, { id: 'd', label: 'Bitiş tarihi', type: 'date', value: t?.due || '' }],
+      ok: 'Kaydet', danger: t ? 'Görevi sil' : null,
+      validate: (x) => (!x.t ? 'Görev adını yaz.' : !x.s || !x.d ? 'Tarihleri seç.' : x.d < x.s ? 'Bitiş, başlangıçtan önce olamaz.' : null),
+    });
+    if (!v) return;
+    let l = tasksOf();
+    if (v.danger) { l = l.filter((x) => x.id !== t.id); say('Görev silindi.'); }
+    else {
+      const gg = game(v.g), n = { id: t?.id || `t${Date.now().toString(36)}`, gameId: v.g, title: v.t, outcome: gg?.outcomes[0] || '', start: v.s, due: v.d, at: t?.at || Date.now() };
+      l = t ? l.map((x) => (x.id === t.id ? n : x)) : [n, ...l]; say(v.s > today ? 'Görev planlandı.' : 'Görev sınıfa atandı.');
+    }
+    saveTasks(l); draw();
+  }
+
+  function draw() {
+    layer.innerHTML = '';
+    const L = (l) => labels(layer, W, H, l), E = (t, b, s, c) => { const e = el(layer, W, H, t, b, s, c); if (t === 'button') { e.type = 'button'; e.style.pointerEvents = 'auto'; } return e; };
+    const all = tasksOf().map((t) => ({ t, ...stat(t) }));
+    const cnt = { run: all.filter((x) => x.s === 'run').length, done: all.filter((x) => x.s === 'done').length, plan: all.filter((x) => x.s === 'plan').length, soon: all.filter((x) => x.soon).length };
+    L([[`${rows.length} Öğrenci`, 373, 290, { s: 25, w: 800, ...DK }], [String(cnt.run), 580, 290, { s: 30, w: 800, ...DK }], [String(cnt.done), 762, 290, { s: 30, w: 800, ...DK }],
+      [String(all.filter((x) => x.s === 'run' && x.prog > 0).length), 948, 290, { s: 30, w: 800, ...DK }], [String(cnt.plan), 1150, 290, { s: 30, w: 800, ...DK }]]);
+    const num = [all.length, cnt.run, cnt.done, cnt.soon];
+    TABS.forEach(([n, , x0, x1], i) => { const b = E('button', [x0, 343, x1, 375], {}, `tab${tab === i ? ' on' : ''}`); b.textContent = i ? `${n} (${num[i]})` : n; b.setAttribute('aria-pressed', tab === i); b.onclick = () => { tab = i; draw(); }; });
+    const list = all.filter(TABS[tab][1]).filter((x) => tab || x.s !== 'plan').sort((a, b) => a.t.due.localeCompare(b.t.due));
+    if (!list.length) L([[all.length ? 'Bu sekmede görev yok.' : 'Henüz görev yok — “Yeni Görev Oluştur” veya “Görev Ata” ile başla.', 970, 540, { s: 21, w: 700, a: 'c', ...DK }]]);
+    list.slice(0, 4).forEach(({ t, g, prog, s }, i) => {
+      const y = 450 + i * 58, [ic, a, b2] = ICON[g?.subject] || ['🎮', '#e3e8f5', '#8d99cc'], o = oc(t.outcome), [si, sn, sc] = SN[s];
+      E('div', [338, y - 25, 392, y + 25], { background: `linear-gradient(160deg,${a},${b2})`, borderRadius: '.7cqw', display: 'grid', placeItems: 'center', fontSize: '1.9cqw' }).textContent = ic;
+      L([[String(i + 1), 307, y, { s: 19, a: 'c', ...DK }], [t.title, 414, y - 11, { s: 20, w: 800, max: 185, ...DK }], [g?.name || t.gameId, 414, y + 12, { s: 16, max: 185, ...DK }],
+        ['🎯', 634, y, { s: 24, a: 'c' }], [o.code, 658, y - 11, { s: 17, w: 800, max: 245, ...DK }], [o.topic, 658, y + 11, { s: 14, max: 245, ...DK }],
+        ['📅', 1100, y, { s: 19, a: 'c' }], [fmt(t.due), 1122, y, { s: 19, w: 700, ...DK }], [pct(prog), 1205, y - 12, { s: 18, w: 800, ...DK }],
+        [si, 1398, y, { s: 19, a: 'c' }], [sn, 1420, y, { s: 18, w: 800, c: sc, max: 125 }]]);
+      E('div', [918, y - 17, 1053, y + 17], {}, 'pill').textContent = `🎮 ${g?.subjectName || '—'}`;
+      E('div', [1205, y + 5, 1355, y + 19], {}, 'bar').innerHTML = `<i class="${barCls(prog)}" style="width:${Math.round(prog * 100)}%"></i>`;
+      const v = E('button', [1556, y - 19, 1596, y + 19], {}, 'ic'); v.textContent = '👁'; v.setAttribute('aria-label', `${t.title} ayrıntı`);
+      v.onclick = () => { const x = stat(t); say(`${t.title}: ${fmt(t.start)} – ${fmt(t.due)} • sınıf ilerlemesi ${pct(x.prog)} • ${x.finished}/${rows.length} öğrenci bitirdi.`); };
+      const m = E('button', [1603, y - 19, 1643, y + 19], {}, 'ic'); m.textContent = '⋯'; m.setAttribute('aria-label', `${t.title} düzenle`); m.onclick = () => edit(t);
+    });
+    if (list.length > 4) L([[`+${list.length - 4} görev daha (bitiş tarihine göre ilk 4)`, 1640, 668, { s: 15, w: 700, a: 'r', c: '#fff' }]]);
+    // planlanan görev kartları
+    const plan = all.filter((x) => x.s === 'plan').sort((a, b) => a.t.start.localeCompare(b.t.start));
+    if (!plan.length) L([['Planlanmış görev yok. Başlangıç tarihi ileride olan görevler burada görünür.', 970, 820, { s: 20, w: 700, a: 'c', ...DK }]]);
+    plan.slice(0, 3).forEach(({ t, g }, i) => {
+      const x0 = [298, 744, 1188][i], x1 = [724, 1168, 1642][i], [ic, a, b2] = ICON[g?.subject] || ['🎮', '#e3e8f5', '#8d99cc'], o = oc(t.outcome);
+      const c = E('div', [x0, 746, x1, 896], { pointerEvents: 'auto' }, 'card');
+      c.innerHTML = `<div class="th" style="background:linear-gradient(160deg,${a},${b2})">${ic}</div><h3></h3><p style="top:32%"></p><p style="top:58%"></p><p style="top:78%"></p><button class="play" type="button">▶</button>`;
+      const p = c.querySelectorAll('p'); c.querySelector('h3').textContent = t.title; p[0].textContent = g?.name || t.gameId; p[1].textContent = `🎯 Hedef: ${o.code} ${o.topic}`; p[2].textContent = `📅 ${fmt(t.start)} başlar`;
+      const pl = c.querySelector('.play'); pl.setAttribute('aria-label', `${g?.name || ''} oyununu aç`); pl.onclick = () => (location.href = `../?oyun=${t.gameId}`);
+    });
+  }
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([1254, 252, 1468, 304], 'Yeni Görev Oluştur', () => edit(null));
+  hit([1479, 252, 1656, 304], 'Görev Ata', () => edit(null));
+  hit([1425, 692, 1648, 726], 'Tüm Planlananları Gör', () => { const p = tasksOf().filter((t) => t.start > today); say(p.length ? p.map((t) => `${t.title} (${fmt(t.start)})`).join(' • ') : 'Planlanmış görev yok.'); });
+  draw();
+</script>
+</body>
+</html>

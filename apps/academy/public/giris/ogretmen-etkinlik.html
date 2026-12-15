@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Oyun Etkinlikleri</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin öğretmen "Oyun Etkinlikleri" görseli (1670×942) birebir sahne. İngilizce'ye özel örnek kartlar ve sayılar
+     strip.py ile silindi; katalogdaki gerçek oyunlar ve bu cihazdaki sınıf verisi çizilir. */
+  .gc { background: #fff; border-radius: 1.2cqw; box-shadow: 0 .2cqw .5cqw #0a14462a; }
+  .gc .th { position: absolute; left: 2.5%; top: 6%; width: 33%; height: 88%; border-radius: .9cqw; display: grid; place-items: center; font-size: 4.2cqw; }
+  .gc h3 { position: absolute; left: 38.5%; top: 8%; right: 3%; margin: 0; font: 800 1.45cqw/1.1 system-ui, sans-serif; color: #13235f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc p { position: absolute; left: 38.5%; right: 3%; margin: 0; font: 600 1.05cqw/1.2 system-ui, sans-serif; color: #13235f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gc button { position: absolute; left: 47%; width: 44%; bottom: 7%; height: 19%; border: 0; border-radius: 2cqw; cursor: pointer;
+    background: linear-gradient(#3ccf4e, #1e9e2e); color: #fff; font: 800 1.05cqw system-ui, sans-serif; box-shadow: 0 .15cqw 0 #157a22; }
+  .gc button[disabled] { background: #b9c2dc; box-shadow: none; cursor: default; }
+  .gc button:focus-visible { outline: 3px solid #ffd43b; }
+  .pg { border: 0; border-radius: 50%; background: #2b55c8; color: #fff; font: 900 1.4cqw/1 system-ui, sans-serif; cursor: pointer; }
+  .pill { display: grid; place-items: center; border-radius: 2cqw; background: #cfe3ff; color: #1f4fb0; font: 800 1cqw system-ui, sans-serif; }
+</style>
+</head>
+<body style="--img:url(ogretmen-etkinlik.webp);--ar:1670/942">
+<main class="stage" id="stage" aria-label="ERA Academy öğretmen paneli — Oyun Etkinlikleri">
+  <h1 class="sr">Oyun Etkinlikleri</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountTeacher, loadClass, loadGames, loadLibrary, eventsOf, saveEvents, dialog } from './ogretmen.js';
+  import { labels, el } from './ekran.js';
+  import { toaster, GAME_LEVELS } from './ogrenci-veri.js';
+  const W = 1670, H = 942, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const pct = (v) => `%${Math.round(v * 100)}`;
+  const DK = { c: '#13235f' };
+  await mountTeacher(st, { W, H, nav: [['genel', 167], ['sinifim', 232], ['gelisim', 298], ['etkinlik', 378], ['rapor', 460], ['gorev', 531], ['rozet', 602], ['ayar', 672]],
+    bell: [1250, 8, 1318, 72], mail: [1330, 8, 1400, 72], cls: [1420, 12, 1660, 72], name: [389, 24] }, say);
+  const [games, lib] = await Promise.all([loadGames(), loadLibrary()]);
+  const rows = await loadClass(games);
+  const n = rows.length, act = rows.filter((r) => r.active).length;
+  const doneBy = (id) => rows.filter((r) => r.saves[id]?.snap?.done).length;
+  const playedBy = (id) => rows.filter((r) => r.saves[id]).length;
+  const totalDone = games.reduce((a, g) => a + doneBy(g.id), 0);
+  const finished = games.filter((g) => doneBy(g.id) > 0);
+  labels(st, W, H, [
+    ['Oyunla Öğret, Eğlendirerek Geliştir', 406, 172, { s: 26, w: 600 }],
+    [String(games.length), 410, 263, { s: 34, w: 800, ...DK }], [String(rows.reduce((a, r) => a + r.weekGames.length, 0)), 668, 263, { s: 34, w: 800, ...DK }],
+    [n ? pct(act / n) : '%0', 930, 263, { s: 34, w: 800, ...DK }], [`${totalDone} / ${n * games.length}`, 1200, 263, { s: 34, w: 800, ...DK }],
+    [rows.reduce((a, r) => a + r.stars, 0).toLocaleString('tr-TR'), 1500, 263, { s: 34, w: 800, ...DK }],
+    [`Kullanılabilir Etkinlikler (${games.length})`, 372, 337, { s: 20, w: 800, c: '#ffd43b' }], [`Tamamlanan Etkinlikler (${finished.length})`, 742, 337, { s: 20, w: 800, ...DK }],
+  ]);
+  const SUBJ = [null, ...new Set(lib.map((x) => x.subjectName))];
+  let tab = 0, subj = 0, page = 0;
+  const subjLbl = el(st, W, H, 'p', [1482, 322, 1615, 352], { margin: 0, display: 'grid', alignItems: 'center', font: '700 1.1cqw system-ui,sans-serif', color: '#13235f', background: '#fff', whiteSpace: 'nowrap', overflow: 'hidden' });
+  const grid = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  const ICON = { Matematik: ['🧮', '#cfe0ff', '#7aa2ff'], 'Fen Bilimleri': ['🔬', '#ecd9ff', '#a66cff'], Türkçe: ['📖', '#ffe3c8', '#ff9f43'], İngilizce: ['🗣️', '#d6f0ff', '#3fa9f5'], 'Sosyal Bilgiler': ['🌍', '#d9f7d4', '#3ccf4e'] };
+  function draw() {
+    grid.innerHTML = '';
+    let list = tab === 0 ? games.map((g) => ({ ...g, open: true })) : tab === 1 ? finished.map((g) => ({ ...g, open: true })) : lib;
+    if (SUBJ[subj]) list = list.filter((x) => x.subjectName === SUBJ[subj]);
+    subjLbl.textContent = SUBJ[subj] || 'Tüm Konular';
+    const pages = Math.max(1, Math.ceil(list.length / 6)); page = Math.min(page, pages - 1);
+    list.slice(page * 6, page * 6 + 6).forEach((g, i) => {
+      const x = [296, 748, 1200][i % 3], y = i < 3 ? 385 : 563, w = i % 3 === 2 ? 452 : 430;
+      const c = el(grid, W, H, 'div', [x, y, x + w, y + 165], { pointerEvents: 'auto' }, 'gc');
+      const [ic, a, b] = ICON[g.subjectName] || ['🎮', '#e3e8f5', '#8d99cc'];
+      c.innerHTML = `<div class="th" style="background:linear-gradient(160deg,${a},${b})">${ic}</div><h3></h3><p style="top:29%"></p><p style="top:43%"></p><p style="top:57%"></p><button type="button"></button>`;
+      c.querySelector('h3').textContent = g.name;
+      const ps = c.querySelectorAll('p'); ps[0].textContent = `Konu: ${g.topic || '—'}`; ps[1].textContent = g.subjectName;
+      ps[2].textContent = g.open ? `Katılım: ${n ? pct(playedBy(g.id) / n) : '%0'} • ${GAME_LEVELS[g.id] || '?'} seviye` + (tab === 1 ? ` • ${doneBy(g.id)} bitirdi` : '') : 'Henüz açılmadı';
+      const b2 = c.querySelector('button'); b2.textContent = g.open ? '▶ Etkinliği Başlat' : 'Hazırlanıyor';
+      if (g.open) b2.onclick = () => (location.href = `../?oyun=${g.id}`); else b2.disabled = true;
+    });
+    if (!list.length) labels(grid, W, H, [[tab === 1 ? 'Henüz bir öğrencinin bitirdiği etkinlik yok.' : 'Bu konuda etkinlik yok.', 975, 555, { s: 22, a: 'c', w: 700, ...DK }]]);
+    if (pages > 1) {
+      const mk = (x, t, d) => { const b = el(grid, W, H, 'button', [x, 690, x + 36, 726], { pointerEvents: 'auto' }, 'pg'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', d < 0 ? 'Önceki sayfa' : 'Sonraki sayfa'); b.onclick = () => { page = (page + d + pages) % pages; draw(); }; };
+      mk(1570, '‹', -1); mk(1614, '›', 1);
+      labels(grid, W, H, [[`${page + 1} / ${pages}`, 1555, 708, { s: 17, a: 'r', w: 800, ...DK }]]);
+    }
+    // yaklaşan etkinlikler
+    const ev = eventsOf();
+    if (!ev.length) labels(grid, W, H, [['Planlanmış etkinlik yok — “Yeni Etkinlik Oluştur” ile ekle.', 580, 850, { s: 20, a: 'c', w: 700, ...DK }]]);
+    ev.slice(0, 2).forEach((e, i) => {
+      const y = 822 + i * 52;
+      labels(grid, W, H, [['🎮', 210, y, { s: 26, a: 'c' }], [e.title, 255, y, { s: 22, w: 800, max: 300, ...DK }], ['📅', 583, y, { s: 22, a: 'c' }], [e.when, 612, y, { s: 19, w: 700, max: 140, ...DK }],
+        ['👥', 768, y, { s: 22, a: 'c' }], ['6-C', 798, y, { s: 19, w: 800, ...DK }]]);
+      const p = el(grid, W, H, 'button', [882, y - 15, 986, y + 15], { pointerEvents: 'auto', border: 0, cursor: 'pointer' }, 'pill'); p.type = 'button'; p.textContent = 'Planlandı';
+      p.setAttribute('aria-label', `${e.title}: kaldır`);
+      p.onclick = async () => { const ok = await dialog({ title: 'Etkinlik kaldırılsın mı?', text: e.title, ok: 'Kaldır' }); if (ok) { saveEvents(ev.filter((_, k) => k !== i)); draw(); } };
+    });
+  }
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([288, 312, 652, 362], 'Kullanılabilir Etkinlikler', () => { tab = 0; page = 0; draw(); });
+  hit([666, 312, 1022, 362], 'Tamamlanan Etkinlikler', () => { tab = 1; page = 0; draw(); });
+  hit([1036, 312, 1350, 362], 'Etkinlik Kütüphanesi', () => { tab = 2; page = 0; draw(); say('Kütüphane: müfredat adayı oyunlar; açık olanlar başlatılabilir.'); });
+  hit([1428, 314, 1658, 360], 'Konu süzgeci', () => { subj = (subj + 1) % SUBJ.length; page = 0; draw(); });
+  hit([1052, 805, 1240, 898], 'Yeni Etkinlik Oluştur', async () => {
+    const v = await dialog({ title: 'Yeni etkinlik', text: 'Sınıf için bir oyun etkinliği planla (yalnız bu cihazda).', fields: [{ id: 't', label: 'Etkinlik adı', max: 40, value: games[0] ? `${games[0].name} oturumu` : '' }, { id: 'w', label: 'Zaman (ör. 20 Ara, 14:00)', max: 24 }], ok: 'Planla',
+      validate: (x) => (!x.t ? 'Adı yaz.' : !x.w ? 'Zamanı yaz.' : null) });
+    if (v) { saveEvents([{ title: v.t, when: v.w }, ...eventsOf()]); say('Etkinlik planlandı.'); draw(); }
+  });
+  hit([1256, 805, 1442, 898], 'Hazır Etkinlikten Seç', () => { tab = 0; page = 0; draw(); say('Kullanılabilir etkinliklerden birini başlat.'); });
+  hit([1458, 805, 1645, 898], 'Rastgele Etkinlik Öner', () => {
+    if (!games.length) return say('Henüz açık oyun yok.');
+    const g = games.slice().sort((a, b) => playedBy(a.id) - playedBy(b.id))[0];
+    say(`Öneri: ${g.name} (${g.subjectName}) — en az oynanan açık oyun.`);
+  });
+  draw();
+</script>
+</body>
+</html>

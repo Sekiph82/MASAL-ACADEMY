@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Ayarlar</title>
+<link rel="stylesheet" href="ekran.css">
+<style>
+  /* Sahibin öğretmen "Ayarlar" görseli (1672×941) birebir sahne. Anahtarlar ve seçimler gerçek denetimlerdir; tercihler bu
+     cihazda (era.settings) saklanır. Sunucu yok: senkronizasyon ve iki aşamalı doğrulama kapalı gösterilir. */
+  .sw { border: 0; padding: 0; border-radius: 2cqw; cursor: pointer; background: #c9cfdd; box-shadow: inset 0 .1cqw .25cqw #0003; }
+  .sw::after { content: ""; position: absolute; top: 12%; left: 6%; width: 42%; height: 76%; border-radius: 50%; background: #fff; box-shadow: 0 .1cqw .2cqw #0004; transition: left .15s; }
+  .sw[aria-checked="true"] { background: linear-gradient(#3fd25a, #1fa53a); }
+  .sw[aria-checked="true"]::after { left: 52%; }
+  .sw[aria-disabled="true"] { opacity: .55; }
+  .sw:focus-visible, .sel:focus-visible + p, .rg:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+  .sel { opacity: 0; cursor: pointer; font-size: 16px; }
+  .val { margin: 0; display: grid; align-items: center; font: 700 1.25cqw system-ui, sans-serif; color: #13235f; white-space: nowrap; overflow: hidden; pointer-events: none; }
+  .rg { border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: .5cqw; }
+  .rg.on { box-shadow: 0 0 0 .25cqw #ffb703; }
+  input[type=range] { margin: 0; accent-color: #22b14c; }
+  @media (prefers-reduced-motion: reduce) { .sw::after { transition: none; } }
+</style>
+</head>
+<body style="--img:url(ogretmen-ayar.webp);--ar:1672/941">
+<main class="stage" id="stage" aria-label="ERA Academy öğretmen paneli — Ayarlar">
+  <h1 class="sr">Ayarlar</h1>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import { mountTeacher, dialog, teacher, setTeacherName, changePin, settings, saveSettings } from './ogretmen.js';
+  import { labels, el } from './ekran.js';
+  import { toaster } from './ogrenci-veri.js';
+  const W = 1672, H = 941, st = document.getElementById('stage');
+  const say = toaster(document.getElementById('toast'));
+  const DK = { c: '#13235f' };
+  await mountTeacher(st, { W, H, nav: [['genel', 166], ['sinifim', 234], ['gelisim', 300], ['etkinlik', 366], ['rapor', 440], ['gorev', 512], ['rozet', 578], ['ayar', 654]],
+    bell: [1280, 8, 1350, 76], mail: [1364, 8, 1434, 76], cls: [1450, 12, 1662, 72], name: [389, 24] }, say);
+  let SUBJ = ['Matematik', 'Fen Bilimleri'];
+  try { SUBJ = (await (await fetch('../catalog.json')).json()).subjects.map((s) => s.name); } catch { /* varsayılan */ }
+  const S = settings();
+  const D = { hint: true, auto: true, adapt: true, limit: '0', n1: true, n2: true, n3: true, n4: true, contrast: false, sound: true, music: true, vol: 70, theme: 'acik', color: 0, font: 1, subject: '', others: '' };
+  for (const k in D) if (S[k] === undefined) S[k] = D[k];
+  const save = (msg = 'Kaydedildi (bu cihaz).') => { saveSettings(S); say(msg); };
+  const LATER = ' Oyunlara bağlanması hazırlanıyor.';
+
+  // profil
+  const prof = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  function drawProfile() {
+    prof.innerHTML = '';
+    labels(prof, W, H, [[teacher()?.name || 'Öğretmen', 458, 305, { s: 21, w: 800, max: 222, ...DK }], ['★ Sınıf Öğretmeni', 466, 338, { s: 17, ...DK }],
+      [`◆ ${S.subject ? `${S.subject} Öğretmeni` : 'Branş seçilmedi'}`, 466, 363, { s: 17, max: 200, ...DK }]]);
+  }
+  drawProfile();
+  const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
+  hit([464, 388, 668, 428], 'Profil Düzenle', async () => {
+    const v = await dialog({ title: 'Profil', text: 'Öğrencilerin ve velilerin göreceği görünen ad.', fields: [{ id: 'n', label: 'Görünen ad', max: 40, value: teacher()?.name || '' }], ok: 'Kaydet', validate: (x) => (x.n ? null : 'Adı yaz.') });
+    if (v) { setTeacherName(v.n); location.reload(); }
+  });
+
+  // seçimler (yerel select, saydam; görünen değer yazılır)
+  function select(box, key, opts, label, after) {
+    const p = el(st, W, H, 'p', [box[0] + 8, box[1], box[2] - 36, box[3]], {}, 'val');
+    const s = el(st, W, H, 'select', box, {}, 'sel'); s.setAttribute('aria-label', label);
+    opts.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.append(o); });
+    s.value = S[key]; p.textContent = opts.find((o) => o[0] === s.value)?.[1] || opts[0][1];
+    s.onchange = () => { S[key] = s.value; p.textContent = opts.find((o) => o[0] === s.value)[1]; save(after?.() ?? undefined); drawProfile(); };
+  }
+  select([958, 282, 1142, 318], 'cls', [['6-C', '6-C']], 'Varsayılan sınıf');
+  select([958, 328, 1142, 364], 'subject', [['', 'Seçiniz'], ...SUBJ.map((x) => [x, x])], 'Dersim');
+  select([958, 375, 1142, 411], 'others', [['', 'Seçiniz'], ...SUBJ.map((x) => [x, x])], 'Diğer dersim');
+  select([1498, 392, 1638, 428], 'limit', [['0', 'Sınırsız'], ['20', '20 dakika'], ['30', '30 dakika'], ['45', '45 dakika'], ['60', '60 dakika']], 'Günlük oyun süresi sınırı', () => 'Kaydedildi.' + LATER);
+
+  // anahtarlar
+  function sw(box, key, label, { off = null, note = '' } = {}) {
+    const b = el(st, W, H, 'button', box, {}, 'sw'); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', label);
+    if (off) { b.setAttribute('aria-checked', 'false'); b.setAttribute('aria-disabled', 'true'); b.onclick = () => say(off); return; }
+    b.setAttribute('aria-checked', String(!!S[key]));
+    b.onclick = () => { S[key] = !S[key]; b.setAttribute('aria-checked', String(S[key])); save(`${label}: ${S[key] ? 'açık' : 'kapalı'}.${note}`); };
+  }
+  const NOSRV = 'Sunucu yok: uygulama çevrimdışı çalışır ve veri cihazdan çıkmaz. Senkronizasyon onaylı bir kurulum gerektirir.';
+  sw([1572, 280, 1636, 310], 'hint', 'Oyun içi ipucu ve destek', { note: LATER });
+  sw([1572, 317, 1636, 347], 'auto', 'Zorluk seviyesi (otomatik)', { note: LATER });
+  sw([1572, 354, 1636, 384], 'adapt', 'Uyarlanabilir öğrenme', { note: LATER });
+  sw([608, 506, 672, 536], 'n1', 'Ödev ve görev hatırlatmaları'); sw([608, 548, 672, 578], 'n2', 'Öğrenci etkinlik bildirimleri');
+  sw([608, 590, 672, 620], 'n3', 'Haftalık/aylık rapor özeti'); sw([608, 632, 672, 662], 'n4', 'Rozet ve başarı bildirimleri');
+  sw([1093, 634, 1157, 664], 'contrast', 'Yüksek kontrast', { note: LATER });
+  sw([1578, 548, 1642, 578], 'sound', 'Oyun sesleri', { note: ' Oyun içinde ses düğmesi de var.' }); sw([1578, 588, 1642, 618], 'music', 'Arka plan müziği', { note: LATER });
+  sw([610, 803, 674, 833], '', 'İki aşamalı doğrulama', { off: NOSRV });
+  sw([1090, 757, 1154, 787], '', 'Oyun ilerlemesi senkronizasyonu', { off: NOSRV }); sw([1090, 799, 1154, 829], '', 'Raporları otomatik yedekle', { off: 'Raporlar Kazanımlar ve Raporlar ekranından CSV olarak bu cihaza indirilir.' });
+
+  // ses seviyesi
+  el(st, W, H, 'div', [1396, 628, 1650, 670], { background: '#f4f7fd' });
+  const r = el(st, W, H, 'input', [1404, 636, 1580, 662]); r.type = 'range'; r.min = 0; r.max = 100; r.value = S.vol; r.setAttribute('aria-label', 'Ses seviyesi');
+  const vl = labels(st, W, H, [[`%${S.vol}`, 1640, 648, { s: 19, w: 800, a: 'r', ...DK, id: 'vol' }]]);
+  r.oninput = () => { document.getElementById('vol').textContent = `%${r.value}`; };
+  r.onchange = () => { S.vol = +r.value; save('Ses seviyesi kaydedildi.' + LATER); };
+
+  // tema, renk, yazı boyutu
+  const rg = (box, label, on, fn) => { const b = el(st, W, H, 'button', box, {}, `rg${on ? ' on' : ''}`); b.type = 'button'; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', on); b.onclick = fn; return b; };
+  const grp = [];
+  function drawChoices() {
+    grp.splice(0).forEach((b) => b.remove());
+    grp.push(rg([920, 504, 1052, 536], 'Açık tema', S.theme === 'acik', () => { S.theme = 'acik'; save(); drawChoices(); }));
+    grp.push(rg([1062, 504, 1142, 536], 'Koyu tema', false, () => say('Koyu tema henüz hazır değil; açık tema kullanılıyor.')));
+    [944, 986, 1027, 1069, 1110].forEach((x, i) => grp.push(rg([x, 545, x + 32, 577], `Renk ${i + 1}`, S.color === i, () => { S.color = i; save('Renk tercihi kaydedildi.' + LATER); drawChoices(); })));
+    [[970, 1000], [1018, 1056], [1072, 1104]].forEach(([a, b2], i) => grp.push(rg([a, 586, b2, 618], ['Küçük yazı', 'Orta yazı', 'Büyük yazı'][i], S.font === i, () => { S.font = i; save('Yazı boyutu kaydedildi.' + LATER); drawChoices(); })));
+  }
+  drawChoices();
+
+  // hesap
+  hit([298, 752, 690, 792], 'PIN değiştir', async () => {
+    const v = await dialog({ title: 'PIN değiştir', fields: [{ id: 'o', label: 'Şu anki PIN', type: 'password', max: 6, numeric: true }, { id: 'p', label: 'Yeni PIN (6 hane)', type: 'password', max: 6, numeric: true }, { id: 'q', label: 'Yeni PIN tekrar', type: 'password', max: 6, numeric: true }],
+      ok: 'Değiştir', validate: (x) => (!/^\d{6}$/.test(x.p) ? 'Yeni PIN 6 haneli olmalı.' : x.p !== x.q ? 'PIN\'ler aynı değil.' : null) });
+    if (v) say(changePin(v.o, v.p) ? 'PIN değiştirildi.' : 'Şu anki PIN yanlış; değişmedi.');
+  });
+  hit([298, 838, 690, 878], 'Oturum etkinlikleri', () => {
+    let l = []; try { l = JSON.parse(localStorage.getItem('era.teacher.log') || '[]'); } catch { /* boş */ }
+    say(l.length ? 'Bu cihazdaki son girişler: ' + l.slice(0, 5).map((t) => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })).join(' • ') : 'Kayıtlı giriş yok.');
+  });
+  labels(st, W, H, [['Çevrimdışı', 1092, 858, { s: 19, w: 800, a: 'c', c: '#1f6b2c' }], ['v0.1.0 (pilot)', 1630, 772, { s: 19, w: 800, a: 'r', ...DK }]]);
+  hit([1194, 756, 1650, 790], 'Sürüm', () => say('ERA Academy v0.1.0 — pilot sürüm; gerçek cihaz ve öğrenci testi henüz yapılmadı.'));
+  hit([1430, 502, 1642, 538], 'Uygulama dili', () => say('Uygulama dili Türkçe.'));
+  hit([1194, 796, 1650, 832], 'Kullanım kılavuzu', () => say('1) Sınıfım’dan öğrenci ekle (ad + TC). 2) Öğrenci TC ve TC’nin son 6 hanesiyle girer. 3) İlerleme Genel Bakış ve Raporlar’da görünür.'));
+  hit([1194, 836, 1650, 872], 'Destek ve geri bildirim', () => say('Geri bildirimini okul yöneticine ilet. Uygulama dışarıya veri göndermez.'));
+</script>
+</body>
+</html>

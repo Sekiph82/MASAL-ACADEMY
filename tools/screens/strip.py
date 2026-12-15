@@ -84,6 +84,58 @@ SCREENS = {
         (692, 792, 1126, 918, (241, 247, 253)),                       # rozetler gövdesi
         (1150, 778, 1651, 880, (240, 244, 253)),                      # örnek öğretmen notları
     ],
+    'ogretmen-etkinlik': [
+        (385, 4, 612, 44, False), (385, 44, 770, 84, False), (1288, 6, 1326, 40, True),   # öğretmen adı, branş, rozet
+        (402, 153, 852, 192, False),                                  # "İngilizceyi Oyunla Öğret..."
+        (408, 242, 465, 284, 'dark'), (666, 242, 716, 284, 'dark'), (926, 240, 1078, 284, 'dark'),
+        (1198, 240, 1308, 284, 'dark'), (1498, 240, 1595, 284, 'dark'),  # özet sayılar
+        (366, 320, 645, 354, True), (736, 320, 1004, 354, 'dark'),    # sekme sayıları (sayfa yazar)
+        (286, 376, 1662, 734, (214, 225, 253)),                       # örnek İngilizce etkinlik kartları
+        (158, 798, 1006, 906, (240, 242, 254)),                       # örnek yaklaşan etkinlikler
+    ],
+    'ogretmen-rapor': [
+        (385, 4, 612, 44, False), (385, 44, 760, 84, False), (1322, 6, 1360, 40, True),   # öğretmen adı, branş, rozet
+        (418, 163, 925, 200, False),                                  # İngilizce'ye özel alt başlık
+        (1026, 162, 1140, 194, (250, 250, 251)), (1255, 162, 1368, 194, (250, 250, 251)), (1495, 162, 1606, 194, (250, 250, 251)),  # süzgeç değerleri
+        (380, 262, 440, 300, 'dark'), (612, 262, 672, 300, 'dark'), (818, 262, 892, 300, 'dark'),
+        (1080, 262, 1160, 300, 'dark'), (1288, 262, 1392, 300, 'dark'), (1495, 236, 1652, 302, True),  # özet sayılar
+        (828, 334, 1040, 366, False), (1265, 334, 1530, 366, False),  # "Ünite Bazlı", "Beceri Bazlı" başlıkları
+        (288, 372, 745, 556, (246, 249, 254)), (768, 372, 1186, 556, (250, 251, 254)), (1208, 372, 1655, 556, (246, 247, 252)),  # panel gövdeleri
+        (356, 580, 925, 616, False),                                  # "İngilizce Dersi Kazanımları"
+        (338, 628, 742, 658, (240, 247, 254)),                        # tablo başlığı (Kazanım…, Ünite)
+        (1240, 748, 1442, 780, (246, 245, 253)),                      # "Ünite Bazlı Analiz Raporu"
+        (288, 660, 1146, 870, (247, 249, 254)),                       # örnek kazanım satırları
+    ],
+    'ogretmen-gorev': [
+        (385, 4, 612, 44, True), (385, 44, 760, 84, False), (1278, 6, 1314, 38, True),   # öğretmen adı, branş, rozet
+        (425, 163, 892, 202, False),                                  # İngilizce'ye özel alt başlık
+        (372, 270, 484, 308, 'dark'), (576, 270, 612, 308, 'dark'), (760, 270, 812, 308, 'dark'),
+        (946, 270, 992, 308, 'dark'), (1148, 270, 1182, 308, 'dark'), # özet sayılar
+        (1094, 339, 1654, 378, True),                                 # sekmeler (sayfa seçilebilir çizer)
+        (288, 420, 1652, 658, (248, 250, 254)),                       # örnek görev satırları
+        (298, 746, 724, 896, (250, 251, 254)), (744, 746, 1168, 896, (250, 251, 254)), (1188, 746, 1642, 896, (248, 249, 254)),  # örnek planlanan kartlar
+    ],
+    'ogretmen-rozet': [
+        (385, 4, 612, 44, True), (385, 44, 760, 84, False), (1306, 8, 1342, 40, True),    # öğretmen adı, branş, rozet
+        (408, 158, 852, 194, False),                                  # alt başlık
+        (388, 248, 525, 288, 'dark'), (662, 248, 728, 288, 'dark'), (938, 216, 1056, 288, 'dark'),
+        (1220, 248, 1332, 288, 'dark'), (1498, 246, 1645, 288, 'dark'),  # özet sayılar ve "Toplam Puan"
+        (582, 312, 692, 346, False),                                  # "(Bu Hafta)"
+        (328, 436, 928, 482, 'dark'), (1003, 436, 1628, 482, 'dark'), # İngilizce'ye özel rozet adları
+        (432, 565, 622, 600, 'dark'), (438, 602, 610, 645, True),     # örnek öğrenci adı ve puanı
+        (718, 566, 968, 594, 'dark'), (718, 598, 982, 624, True), (893, 624, 982, 652, 'dark'), (612, 648, 718, 672, True),  # sonraki ödül
+        (1145, 510, 1448, 547, False),                                # "Liderlik Tablosu" (yarış tablosu kullanılmaz)
+        (1066, 552, 1652, 676, (246, 249, 254)),                      # sıralama satırları
+        (316, 734, 874, 918, (248, 250, 254)),                         # örnek dağılım halkası ve açıklama
+        (1474, 826, 1638, 890, True),                                 # "Ödül Mağazası" (mağaza yok)
+    ],
+    'ogretmen-ayar': [
+        (383, 4, 600, 44, True), (383, 44, 760, 84, False), (1322, 8, 1356, 40, True),    # öğretmen adı, branş, rozet
+        (455, 285, 615, 325, 'dark'), (460, 325, 632, 377, 'dark'),   # profil adı ve branş satırları
+        (966, 284, 1098, 316, (233, 242, 254)), (966, 330, 1098, 362, (233, 242, 254)), (966, 377, 1098, 410, (236, 243, 254)),  # sınıf/ders seçimleri
+        (1504, 394, 1604, 424, (229, 239, 253)),                      # günlük süre
+        (1548, 756, 1634, 790, 'dark'), (1026, 840, 1160, 878, True), # sürüm, son senkronizasyon
+    ],
 }
 
 def strip(spots, src, out):

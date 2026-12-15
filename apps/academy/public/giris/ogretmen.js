@@ -18,8 +18,8 @@ const CSS = `
   font:600 18px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;box-shadow:0 16px 40px #05021acc}
 .gate h2{margin:0 0 6px;font-size:24px}.gate p{margin:0 0 14px;font-weight:500;color:#d9d0ff}
 .gate label{display:block;margin:10px 0 4px;font-size:15px;color:#cfc4ff}
-.gate input{box-sizing:border-box;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #7f6bd6;background:#0e0838;color:#fff;font:600 20px system-ui,sans-serif}
-.gate input:focus{outline:3px solid #ffd43b;outline-offset:1px}
+.gate input,.gate select{box-sizing:border-box;width:100%;padding:12px 14px;border-radius:12px;border:1px solid #7f6bd6;background:#0e0838;color:#fff;font:600 20px system-ui,sans-serif}
+.gate input:focus,.gate select:focus{outline:3px solid #ffd43b;outline-offset:1px}
 .gate .row{display:flex;gap:10px;margin-top:18px}.gate button{flex:1;min-height:52px;border-radius:14px;border:0;font:700 18px system-ui,sans-serif;cursor:pointer}
 .gate .ok{background:linear-gradient(#7c5cff,#5b3df5);color:#fff}.gate .no{background:#2b2170;color:#e6e0ff}.gate .bad{background:#8a1c3a;color:#fff}
 .gate .err{min-height:22px;margin-top:8px;color:#ffb4c4;font-size:15px}`;
@@ -31,11 +31,13 @@ export function dialog({ title, text = '', fields = [], ok = 'Tamam', cancel = '
   return new Promise((done) => {
     const wrap = document.createElement('div'); wrap.className = 'gate';
     const f = document.createElement('form'); f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true');
-    f.innerHTML = `<h2></h2><p></p>${fields.map((x) => `<label for="g-${x.id}"></label><input id="g-${x.id}" autocomplete="off">`).join('')}<div class="err" role="alert"></div><div class="row"></div>`;
+    f.innerHTML = `<h2></h2><p></p>${fields.map((x) => `<label for="g-${x.id}"></label>${x.options ? `<select id="g-${x.id}"></select>` : `<input id="g-${x.id}" autocomplete="off">`}`).join('')}<div class="err" role="alert"></div><div class="row"></div>`;
     f.querySelector('h2').textContent = title; f.querySelector('p').textContent = text;
     fields.forEach((x) => {
       f.querySelector(`label[for="g-${x.id}"]`).textContent = x.label;
-      const i = f.querySelector(`#g-${x.id}`); i.type = x.type || 'text'; if (x.max) i.maxLength = x.max; if (x.value) i.value = x.value;
+      const i = f.querySelector(`#g-${x.id}`);
+      if (x.options) { x.options.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; i.append(o); }); if (x.value) i.value = x.value; return; }
+      i.type = x.type || 'text'; if (x.max) i.maxLength = x.max; if (x.value) i.value = x.value;
       if (x.numeric) { i.inputMode = 'numeric'; i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); }); }
     });
     const row = f.querySelector('.row');
@@ -76,8 +78,20 @@ export async function gate() {
     if (!v) { location.href = 'index.html'; return new Promise(() => {}); }
   }
   sessionStorage.setItem('era.teacher.ok', '1');
+  try { localStorage.setItem('era.teacher.log', JSON.stringify([Date.now(), ...JSON.parse(localStorage.getItem('era.teacher.log') || '[]')].slice(0, 10))); } catch { /* yok say */ }
   return t;
 }
+
+/** Öğretmen görünen adını değiştirir. */
+export function setTeacherName(name) { const t = teacher(); if (!t) return; t.name = name.trim().slice(0, 40); localStorage.setItem(TKEY, JSON.stringify(t)); }
+/** PIN değiştirir; eski PIN doğru değilse false. */
+export function changePin(oldPin, pin) {
+  const t = teacher(); if (!t || pinHash(oldPin, t.salt) !== t.pin || !/^\d{6}$/.test(pin)) return false;
+  t.salt = rnd(); t.pin = pinHash(pin, t.salt); localStorage.setItem(TKEY, JSON.stringify(t)); return true;
+}
+/** Öğretmen ayarları (bu cihaz). */
+export const settings = () => { try { return { ...JSON.parse(localStorage.getItem('era.settings') || '{}') }; } catch { return {}; } };
+export const saveSettings = (o) => localStorage.setItem('era.settings', JSON.stringify(o));
 
 export const nameOf = (id) => { try { return localStorage.getItem(`era.name.${id}`) || 'Adsız öğrenci'; } catch { return 'Adsız öğrenci'; } };
 export function rename(id, name) { localStorage.setItem(`era.name.${id}`, name.trim().slice(0, 40)); }
@@ -125,13 +139,13 @@ export async function loadClass(games) {
 }
 
 /** Kenar menü: sayfası hazır olanlar açılır. */
-export const NAV = { genel: 'ogretmen-genel.html', sinifim: 'ogretmen-sinifim.html', gelisim: 'ogretmen-gelisim.html', etkinlik: null, rapor: null, gorev: null, rozet: null, ayar: null };
+export const NAV = { genel: 'ogretmen-genel.html', sinifim: 'ogretmen-sinifim.html', gelisim: 'ogretmen-gelisim.html', etkinlik: 'ogretmen-etkinlik.html', rapor: 'ogretmen-rapor.html', gorev: 'ogretmen-gorev.html', rozet: 'ogretmen-rozet.html', ayar: 'ogretmen-ayar.html' };
 
 /** Katalogdaki açık oyunlar: [{ id, name, subject, subjectName, outcomes }] */
 export async function loadGames() {
   try {
     const c = await (await fetch('../catalog.json')).json();
-    return c.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
+    return c.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title, topic: g.topic, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
   } catch { return []; }
 }
 
@@ -163,3 +177,18 @@ export async function mountTeacher(stage, o, say) {
   mk(t.name, nx, ny, 34, 800); mk('Sınıf Öğretmeni', nx, ny + 38, 24, 600);
   return t;
 }
+
+/** Katalogdaki aday oyunlar (henüz açılmamışlar dahil): [{ id, name, topic, subjectName, open }] */
+export async function loadLibrary() {
+  try {
+    const c = await (await fetch('../catalog.json')).json();
+    return c.subjects.flatMap((s) => (s.candidates || []).map((x) => ({ id: x.id, name: x.name, topic: x.topic, subjectName: s.name, open: s.games.some((g) => g.id === x.id) })));
+  } catch { return []; }
+}
+/** Öğretmenin bu cihazda planladığı etkinlikler: [{ title, when, gameId? }] */
+export const eventsOf = () => { try { return JSON.parse(localStorage.getItem('era.events') || '[]'); } catch { return []; } };
+export const saveEvents = (l) => localStorage.setItem('era.events', JSON.stringify(l.slice(0, 50)));
+
+/** Öğretmenin bu cihazda atadığı oyun görevleri: [{ id, gameId, title, outcome, due (YYYY-AA-GG), at }] */
+export const tasksOf = () => { try { return JSON.parse(localStorage.getItem('era.tasks') || '[]'); } catch { return []; } };
+export const saveTasks = (l) => localStorage.setItem('era.tasks', JSON.stringify(l.slice(0, 100)));
