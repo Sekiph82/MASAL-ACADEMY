@@ -89,6 +89,10 @@
     canvas.width = Math.round(cam.W * cam.dpr); canvas.height = Math.round(cam.H * cam.dpr);
     canvas.style.width = `${cam.W}px`; canvas.style.height = `${cam.H}px`;
   }
+  // öğrenci görselleri bel hizasında kesik yarım boy çizimlerdir: zemine değil, görünen sahnenin alt kenarına oturtulur
+  // (ön planda sunucu gibi), böylece kesik kenar alt çubukla hizalanır.
+  const BUST = () => (cam.bot - cam.oy) / cam.s + 6;
+  const TALL = new Set(['lift', 'twin', 'trio', 'grid', 'compass', 'gauge', 'deform']);
   function fitCamera() {
     const home = view.screen === 'home';
     const top = home ? 0 : $('hud').getBoundingClientRect().bottom;
@@ -96,14 +100,19 @@
     if (!home) document.documentElement.style.setProperty('--bar-real', `${Math.ceil(cam.H - bot)}px`);
     const h = Math.max(200, bot - top);
     cam.top = top; cam.bot = bot;
-    cam.s = Math.min(cam.W / REG.w, h / REG.h);
+    // yatay deney sahnelerinde boş gökyüzü kırpılır (görünen dünya yüksekliği 400): sahne ve karakterler büyür.
+    // Dikey/çok satırlı sahneler (asansör, ikiz/üçlü pist, ızgara, pusula, gösterge, deformasyon) tam yükseklikte kalır.
+    const S0 = K && K.S; const sc = !home && S0 && !S0.done ? R.task(S0).scene : null;
+    const vh = sc && !TALL.has(sc) ? 400 : REG.h;
+    cam.s = Math.min(cam.W / REG.w, h / vh);
     cam.ox = (cam.W - REG.w * cam.s) / 2;
     if (!home) {
       // deney odağını (dünya x≈560) soru paneli ile veri paneli arasındaki boşluğun ortasına getir
       const q = $('qpanel').getBoundingClientRect(); const d = $('data').getBoundingClientRect();
-      if (q.width && d.width && d.left > q.right) {
-        const want = (q.right + d.left) / 2 - 560 * cam.s;
-        cam.ox = Math.min(cam.W - (REG.w - 120) * cam.s, Math.max(cam.ox, want));
+      const dl = d.width ? d.left : cam.W;
+      if (q.width && dl > q.right) {
+        const want = (q.right + dl) / 2 - 560 * cam.s;
+        cam.ox = Math.min(cam.W - 985 * cam.s, Math.max(cam.ox, want));
       }
     }
     cam.oy = home ? top + (h - REG.h * cam.s) / 2 + 30 * cam.s : top + (h - REG.h * cam.s);
@@ -326,15 +335,15 @@
   function drawGauge(S, T, st) {
     const G = T.gauge; const x = 500, top = 130, len = 230; const per = G.per || 1; const divs = G.divs || 10;
     g.strokeStyle = '#ced4da'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, 40); g.lineTo(x, top - 50); g.stroke();
-    g.fillStyle = '#f1f3f5'; rr(x - 70, top - 34, 140, len + 70, 26); g.fill(); g.strokeStyle = '#5f3dc4'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = '#f8f9fa'; rr(x - 70, top - 34, 186, len + 70, 26); g.fill(); g.strokeStyle = '#5f3dc4'; g.lineWidth = 5; g.stroke();
     g.fillStyle = '#ffd43b'; g.beginPath(); g.arc(x, top - 48, 14, 0, 7); g.fill(); g.strokeStyle = '#5f3dc4'; g.lineWidth = 4; g.stroke();
-    g.font = `700 18px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#1d1446';
+    g.font = `700 22px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#1d1446';
     for (let i = 0; i <= divs; i++) {
       const y = top + (i * len) / divs; g.strokeStyle = '#1d1446'; g.lineWidth = i % 5 === 0 ? 4 : 2;
       g.beginPath(); g.moveTo(x + 22, y); g.lineTo(x + (i % 5 === 0 ? 50 : 40), y); g.stroke();
-      if (G.unit !== '?' && (divs <= 10 || i % 2 === 0)) { g.textAlign = 'left'; g.fillText(String(i * per), x + 54, y); }
+      if (G.unit !== '?' && (divs <= 10 || i % 2 === 0)) { g.fillStyle = '#1d1446'; g.textAlign = 'left'; g.fillText(String(i * per), x + 58, y); }
     }
-    g.textAlign = 'center'; g.fillText(G.unit === '?' ? '?' : 'N', x + 52, top - 18);
+    g.textAlign = 'center'; g.fillText(G.unit === '?' ? '?' : 'N', x + 70, top - 16);
     let mark = G.zero && S.zeroed ? 0 : G.mark ?? 0;
     if (G.pull && S.f[0]) mark = S.f[0].n / per;
     if (st && st.k === 'order' && S.ordered.length) mark = (parseInt(st.items[S.ordered[S.ordered.length - 1]], 10) || 0) / per;
@@ -345,7 +354,7 @@
     if (G.pull || G.mark || (st && st.k === 'order')) spr('weights/weight-3', x, top + len + 140, 90);
     if (G.zero && S.zeroed) label(t('world.zeroed'), x + 210, top, '#fff', COL.bal, 17);
     spr('dynamometers/dyn-stand-long', 800, FLOOR + 4, 260);
-    spr('student-girl/clipboard', 220, FLOOR + 20, 190);
+    spr('student-girl/clipboard', 220, BUST(), 190);
     return { cx: x, oy: py, top };
   }
   // ------------------------------------------------------------ sahne: ölçekli ızgara (kuvvet oku çizimi)
@@ -361,7 +370,7 @@
       arrow(x0, y, a.dir * a.sq * SQ, fColor(a.dir), { w: 14, ticks: SQ });
       if (a.label) label(a.label, x0 + a.dir * (a.sq * SQ) / 2, y - 32, '#fff', fColor(a.dir), 16);
     });
-    spr('student-boy/tablet', 70, FLOOR + 20, 180);
+    spr('student-boy/tablet', 70, BUST(), 180);
     return { cx: CX, oy: 250, top: 90 };
   }
   function drawCompass(T) {
@@ -385,14 +394,14 @@
   const LAB_CARD = { 24: 'research/card-hypothesis', 25: 'research/card-method', 26: 'research/card-observe', 27: 'research/card-notes', 28: 'research/card-flow' };
   function drawLab(S, T) {
     const lv = R.level(S);
-    g.fillStyle = '#ffffffee'; rr(300, 300, 470, 150, 22); g.fill(); g.strokeStyle = '#845ef7'; g.lineWidth = 6; g.stroke();
-    spr(LAB_CARD[lv.n] || 'research/card-notes', 365, 445, 120);
-    g.fillStyle = '#5f3dc4'; g.font = `700 22px ${FONT}`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(t('world.lab'), 580, 328);
-    g.fillStyle = '#1d1446'; g.font = `600 18px ${FONT}`; wrap(T.skill, 585, 362, 300, 24);
-    spr('dynamometers/dyn-stand-short', 860, FLOOR + 4, 160);
-    spr('measure/stopwatch', 790, FLOOR + 4, 80);
-    spr('student-girl/flask', 140, FLOOR + 20, 190);
-    return { cx: 535, oy: 370, top: 300 };
+    // sade laboratuvar masası: araştırma kartı (yazısız görsel), ölçüm aletleri, araştırmacı öğrenci; metin yalnız soru panelinde
+    void T;
+    g.fillStyle = '#00000033'; g.beginPath(); g.ellipse(640, FLOOR + 8, 330, 22, 0, 0, Math.PI * 2); g.fill();
+    spr(LAB_CARD[lv.n] || 'research/card-notes', 540, FLOOR + 4, 190);
+    spr('measure/stopwatch', 700, FLOOR + 4, 90);
+    spr('dynamometers/dyn-stand-short', 800, FLOOR + 4, 170);
+    spr('student-girl/flask', 930, BUST(), 200, { flip: true });
+    return { cx: 560, oy: 380, top: 300 };
   }
 
   // ------------------------------------------------------------ rehber öğrenci (tepki pozları) ve iddia balonu
@@ -402,7 +411,7 @@
     if (anim.reactUntil > now) pose = anim.react;
     if (anim.win > now) pose = who === 'student-boy' ? 'fist' : 'clap';
     if (!A[`${who}/${pose}`]) pose = 'happy';
-    spr(`${who}/${pose}`, 935, FLOOR + 22, 165, { flip: true });
+    spr(`${who}/${pose}`, 900, BUST(), 190, { flip: true });
   }
   function drawClaim(T) {
     if (!T.claim) return;
@@ -465,8 +474,8 @@
     dial('dynamometers/dyn-dial', cx + ow / 2 + 110, FLOOR + 4, 120, F2 / 10);
     arrow(cx - 40, FLOOR - oh - 40, F1 * 18, COL.pos, { w: 14 }); label(`F₁ = ${F1} N`, cx - 40 + F1 * 18 + 54, FLOOR - oh - 40, '#fff', COL.pos, 17);
     arrow(cx - 40, FLOOR - oh - 82, F2 * 18, COL.pos, { w: 14 }); label(`F₂ = ${F2} N`, cx - 40 + F2 * 18 + 54, FLOOR - oh - 82, '#fff', COL.pos, 17);
-    spr('student-girl/clipboard', 150, FLOOR + 40, 230);
-    spr('student-boy/thumb', 840, FLOOR + 40, 230, { flip: true });
+    spr('student-girl/clipboard', 150, BUST(), 230);
+    spr('student-boy/thumb', 840, BUST(), 230, { flip: true });
     g.restore();
     $('board-line').textContent = `R = F₁ + F₂ = ${F1} + ${F2} = ${F1 + F2} N`;
   }
@@ -558,7 +567,7 @@
     switch (f.key) {
       case 'why': return v.why;
       case 'say': return v.q;
-      case 'solved': return t('fb.solved', { s: v.solution });
+      case 'solved': return t('fb.solved', { s: v.solution, id: v.id });
       case 'examWrong': return t('fb.examWrong', { m: v.misconception, r: v.repair, l: (v.reviewLevels || []).join(', ') });
       case 'hint1': return t(`rule.L${v.n}`);
       case 'hint2': return t(`hint.${v.k}`);
@@ -618,7 +627,8 @@
         break;
       }
       case 'build': {
-        el('p', 'sentence', st.slots.map(([opts], i) => (S.slots[i] === undefined ? '……' : opts[S.slots[i]])).join(' '), body);
+        const sen = el('p', 'sentence', null, body);
+        st.slots.forEach(([opts], i) => el('span', S.slots[i] === undefined ? 'blank' : 'fill', S.slots[i] === undefined ? `${i + 1}` : opts[S.slots[i]], sen));
         st.slots.forEach(([opts], i) => { const row = el('div', 'cards', null, body); opts.forEach((x, j) => act(`slot-${i}-${j}`, 'cardb', x, row, { ...o, pressed: S.slots[i] === j })); });
         break;
       }
@@ -854,6 +864,8 @@
     const T = S.done ? null : R.task(S);
     if (T && T.id !== prevTask) { if (anim.taskId !== T.id) anim.at = null; prevTask = T.id; view.scroll = 0; }
     document.body.dataset.screen = view.screen;
+    // deney adımı olmayan görevde (okuma/sıralama/hipotez vb.) deney paneli ve kullanılmayan deney kontrolleri gizlenir
+    document.body.dataset.exp = T && T.steps.some((x) => x.k === 'run') ? '1' : '0';
     if (view.screen === 'home') renderHome(S);
     else { renderHud(S); renderQ(S, legal); }
     if (view.screen === 'play') renderBar(S, legal);

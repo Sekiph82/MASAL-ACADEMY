@@ -65,7 +65,7 @@
   "ok": "Doğru! Devam.",
   "examNoted": "Cevabın kaydedildi.",
   "fb.try": "Tekrar dene. Kuvvetlerin yönüne ve büyüklüğüne yeniden bak.",
-  "fb.solved": "Görev tamam. Çözüm: {s}",
+  "fb.solved": "✓ Önceki görev ({id}) tamamlandı. Onun çözümü: {s}",
   "fb.examWrong": "Bu maddede hata var. Olası yanılgı: {m} Onarım: {r} Tekrar edilecek seviye: {l}.",
   "fb.pick": "Bu seçenek olmadı. Sahnedeki kuvvetlerin yönüne ve büyüklüğüne yeniden bak.",
   "fb.multi": "Seçimlerinden en az biri yanlış. Her seçeneği ayrı ayrı sına.",
