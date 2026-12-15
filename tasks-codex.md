@@ -8,9 +8,9 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 
 ## Checkpoint (Codex günceller)
 
-- Aktif görev: GM-G06-01-07 • V9, L01–09 uygulandı, 055 sırada
-- Son doğrulanan test: 25/25 birim, 001–036 sekiz profil (32/32), ayrıntılar reports/evidence/G06-01-07.md
-- Son oyun kodu: 922bbc4
+- Aktif görev: GM-G06-01-07 • V9, L01–17 uygulandı, 103 sırada
+- Son doğrulanan test: 30/30 birim, 001–066 sekiz profil (32/32), 067–102 yatay (1/1), ayrıntılar reports/evidence/G06-01-07.md
+- Son oyun kodu: af363c5
 
 ## Başlarken
 
@@ -159,54 +159,54 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 | 052 | 9 | Sayı doğrusu | in_progress | testing |
 | 053 | 9 | Sayı doğrusu | in_progress | testing |
 | 054 | 9 | Sayı doğrusu | in_progress | testing |
-| 055 | 10 | Eşit paydalı toplama | todo | todo |
-| 056 | 10 | Eşit paydalı toplama | todo | todo |
-| 057 | 10 | Eşit paydalı toplama | todo | todo |
-| 058 | 10 | Eşit paydalı toplama | todo | todo |
-| 059 | 10 | Eşit paydalı toplama | todo | todo |
-| 060 | 10 | Eşit paydalı toplama | todo | todo |
-| 061 | 11 | Eşit paydalı çıkarma | todo | todo |
-| 062 | 11 | Eşit paydalı çıkarma | todo | todo |
-| 063 | 11 | Eşit paydalı çıkarma | todo | todo |
-| 064 | 11 | Eşit paydalı çıkarma | todo | todo |
-| 065 | 11 | Eşit paydalı çıkarma | todo | todo |
-| 066 | 11 | Eşit paydalı çıkarma | todo | todo |
-| 067 | 12 | Ortak payda | todo | todo |
-| 068 | 12 | Ortak payda | todo | todo |
-| 069 | 12 | Ortak payda | todo | todo |
-| 070 | 12 | Ortak payda | todo | todo |
-| 071 | 12 | Ortak payda | todo | todo |
-| 072 | 12 | Ortak payda | todo | todo |
-| 073 | 13 | Farklı paydalı toplama | todo | todo |
-| 074 | 13 | Farklı paydalı toplama | todo | todo |
-| 075 | 13 | Farklı paydalı toplama | todo | todo |
-| 076 | 13 | Farklı paydalı toplama | todo | todo |
-| 077 | 13 | Farklı paydalı toplama | todo | todo |
-| 078 | 13 | Farklı paydalı toplama | todo | todo |
-| 079 | 14 | Farklı paydalı çıkarma | todo | todo |
-| 080 | 14 | Farklı paydalı çıkarma | todo | todo |
-| 081 | 14 | Farklı paydalı çıkarma | todo | todo |
-| 082 | 14 | Farklı paydalı çıkarma | todo | todo |
-| 083 | 14 | Farklı paydalı çıkarma | todo | todo |
-| 084 | 14 | Farklı paydalı çıkarma | todo | todo |
-| 085 | 15 | Bir bütünü aşan toplam | todo | todo |
-| 086 | 15 | Bir bütünü aşan toplam | todo | todo |
-| 087 | 15 | Bir bütünü aşan toplam | todo | todo |
-| 088 | 15 | Bir bütünü aşan toplam | todo | todo |
-| 089 | 15 | Bir bütünü aşan toplam | todo | todo |
-| 090 | 15 | Bir bütünü aşan toplam | todo | todo |
-| 091 | 16 | Tam sayılı toplama | todo | todo |
-| 092 | 16 | Tam sayılı toplama | todo | todo |
-| 093 | 16 | Tam sayılı toplama | todo | todo |
-| 094 | 16 | Tam sayılı toplama | todo | todo |
-| 095 | 16 | Tam sayılı toplama | todo | todo |
-| 096 | 16 | Tam sayılı toplama | todo | todo |
-| 097 | 17 | Tam sayılı çıkarma | todo | todo |
-| 098 | 17 | Tam sayılı çıkarma | todo | todo |
-| 099 | 17 | Tam sayılı çıkarma | todo | todo |
-| 100 | 17 | Tam sayılı çıkarma | todo | todo |
-| 101 | 17 | Tam sayılı çıkarma | todo | todo |
-| 102 | 17 | Tam sayılı çıkarma | todo | todo |
+| 055 | 10 | Eşit paydalı toplama | in_progress | testing |
+| 056 | 10 | Eşit paydalı toplama | in_progress | testing |
+| 057 | 10 | Eşit paydalı toplama | in_progress | testing |
+| 058 | 10 | Eşit paydalı toplama | in_progress | testing |
+| 059 | 10 | Eşit paydalı toplama | in_progress | testing |
+| 060 | 10 | Eşit paydalı toplama | in_progress | testing |
+| 061 | 11 | Eşit paydalı çıkarma | in_progress | testing |
+| 062 | 11 | Eşit paydalı çıkarma | in_progress | testing |
+| 063 | 11 | Eşit paydalı çıkarma | in_progress | testing |
+| 064 | 11 | Eşit paydalı çıkarma | in_progress | testing |
+| 065 | 11 | Eşit paydalı çıkarma | in_progress | testing |
+| 066 | 11 | Eşit paydalı çıkarma | in_progress | testing |
+| 067 | 12 | Ortak payda | in_progress | testing |
+| 068 | 12 | Ortak payda | in_progress | testing |
+| 069 | 12 | Ortak payda | in_progress | testing |
+| 070 | 12 | Ortak payda | in_progress | testing |
+| 071 | 12 | Ortak payda | in_progress | testing |
+| 072 | 12 | Ortak payda | in_progress | testing |
+| 073 | 13 | Farklı paydalı toplama | in_progress | testing |
+| 074 | 13 | Farklı paydalı toplama | in_progress | testing |
+| 075 | 13 | Farklı paydalı toplama | in_progress | testing |
+| 076 | 13 | Farklı paydalı toplama | in_progress | testing |
+| 077 | 13 | Farklı paydalı toplama | in_progress | testing |
+| 078 | 13 | Farklı paydalı toplama | in_progress | testing |
+| 079 | 14 | Farklı paydalı çıkarma | in_progress | testing |
+| 080 | 14 | Farklı paydalı çıkarma | in_progress | testing |
+| 081 | 14 | Farklı paydalı çıkarma | in_progress | testing |
+| 082 | 14 | Farklı paydalı çıkarma | in_progress | testing |
+| 083 | 14 | Farklı paydalı çıkarma | in_progress | testing |
+| 084 | 14 | Farklı paydalı çıkarma | in_progress | testing |
+| 085 | 15 | Bir bütünü aşan toplam | in_progress | testing |
+| 086 | 15 | Bir bütünü aşan toplam | in_progress | testing |
+| 087 | 15 | Bir bütünü aşan toplam | in_progress | testing |
+| 088 | 15 | Bir bütünü aşan toplam | in_progress | testing |
+| 089 | 15 | Bir bütünü aşan toplam | in_progress | testing |
+| 090 | 15 | Bir bütünü aşan toplam | in_progress | testing |
+| 091 | 16 | Tam sayılı toplama | in_progress | testing |
+| 092 | 16 | Tam sayılı toplama | in_progress | testing |
+| 093 | 16 | Tam sayılı toplama | in_progress | testing |
+| 094 | 16 | Tam sayılı toplama | in_progress | testing |
+| 095 | 16 | Tam sayılı toplama | in_progress | testing |
+| 096 | 16 | Tam sayılı toplama | in_progress | testing |
+| 097 | 17 | Tam sayılı çıkarma | in_progress | testing |
+| 098 | 17 | Tam sayılı çıkarma | in_progress | testing |
+| 099 | 17 | Tam sayılı çıkarma | in_progress | testing |
+| 100 | 17 | Tam sayılı çıkarma | in_progress | testing |
+| 101 | 17 | Tam sayılı çıkarma | in_progress | testing |
+| 102 | 17 | Tam sayılı çıkarma | in_progress | testing |
 | 103 | 18 | Doğal sayı ile çarpma | todo | todo |
 | 104 | 18 | Doğal sayı ile çarpma | todo | todo |
 | 105 | 18 | Doğal sayı ile çarpma | todo | todo |
