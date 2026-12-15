@@ -1,12 +1,11 @@
 # GOAL — kalıcı proje hedefi
 
-**GOAL (2026-12-15, çoklu ajan):**
-Complete the entire MASAL-ACADEMY educational gaming platform autonomously, develop all shared infrastructure and 75 assigned games, coordinate Codex's independent production of the other 75 games, validate all deliverables and integrate the complete project without repeatedly requesting instructions to continue.
+**GOAL (2026-12-15, tek geliştirici):**
+Claude Code develops all 150 candidate games and shared infrastructure, validates deliverables and integrates verified work into main without repeated instructions.
 
 Önceki hedef (2026-12-14, kapsamı yukarıdakine dahil): Develop, integrate, test, validate and deliver the complete MASAL-ACADEMY educational gaming platform, fulfilling every applicable requirement defined in the project documentation and completing every executable task in tasks.md, without requiring repeated user instructions to continue.
 
-Çoklu ajan çerçevesi: `GAME_OWNERSHIP.json` (75 Claude / 75 Codex), `GAME_CONTRACT.md`, `MULTI_AGENT_RULES.md`,
-`tasks-claude.md`, `tasks-codex.md`. Claude: `claude/development` @ `MASAL-ACADEMY`; Codex: `codex/games` @ `MASAL-ACADEMY-CODEX`; entegrasyon `main`.
+Tek geliştirici: Claude Code. Oyun dalları GAME_OWNERSHIP.json içindedir; ortak entegrasyon main. Görevler tasks.md ve tasks-claude.md.
 
 The goal remains active until all executable development, game production, academic content, integration, testing, quality assurance and documentation tasks have been completed and verified.
 
