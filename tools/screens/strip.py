@@ -2,7 +2,9 @@
 Neden: görsellerde örnek/gerçek görünen kişi adları ve sayılar var; kişisel veri depoya girmez.
 Kullanım (repo kökünden): python tools/screens/strip.py EKRAN KAYNAK.png ÇIKTI.webp
 Bölge: (x0, y0, x1, y1, kip) — True: bölgenin hepsi; False: açık renk yazı; 'dark': açık zemindeki koyu yazı;
-(r, g, b): bölge düz renkle doldurulur (sayfa o alana kendi tablosunu çizer)."""
+(r, g, b): bölge düz renkle doldurulur (sayfa o alana kendi tablosunu çizer);
+'glass': açık panel koyu cama çevrilir (sahip kuralı: yazılarda beyaz zemin yok) — nötr piksellerin parlaklığı
+ters çevrilir (beyaz zemin → koyu lacivert, koyu yazı → açık), renkli simgeler korunur. Silme ve dolgudan sonra uygulanır."""
 import sys
 import cv2
 import numpy as np
@@ -46,6 +48,11 @@ SCREENS = {
         (293, 826, 548, 870, (241, 246, 253)),                  # sayfa numaraları
         (1050, 830, 1222, 864, 'dark'),                         # "Toplam 22 öğrenci"
         (1356, 660, 1596, 692, 'dark'), (1356, 730, 1596, 762, 'dark'), (1356, 800, 1596, 832, 'dark'),  # özet örnekleri
+        (282, 232, 1664, 324, 'glass'),   # özet kartları
+        (286, 386, 1244, 880, 'glass'),   # liste paneli
+        (1262, 386, 1662, 556, 'glass'),  # sınıf yönetimi
+        (1262, 618, 1662, 878, 'glass'),  # sınıf özeti
+        (852, 344, 1100, 386, 'glass'), (1106, 344, 1228, 386, 'glass'),  # arama kutusu, süzgeç
     ],
 }
 
@@ -53,8 +60,11 @@ def strip(spots, src, out):
     im = cv2.cvtColor(np.array(Image.open(src).convert('RGB')), cv2.COLOR_RGB2BGR)
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
     mask = np.zeros(im.shape[:2], np.uint8)
-    fills = []
+    fills, glass = [], []
     for x0, y0, x1, y1, full in spots:
+        if full == 'glass':
+            glass.append((x0, y0, x1, y1))
+            continue
         if isinstance(full, tuple):
             fills.append((x0, y0, x1, y1, full))
             continue
@@ -72,6 +82,18 @@ def strip(spots, src, out):
     clean = cv2.inpaint(im, mask, 7, cv2.INPAINT_TELEA)
     for x0, y0, x1, y1, (r, g, b) in fills:
         clean[y0:y1, x0:x1] = (b, g, r)
+    for x0, y0, x1, y1 in glass:
+        roi = clean[y0:y1, x0:x1].astype(np.float32)
+        h = cv2.cvtColor(clean[y0:y1, x0:x1], cv2.COLOR_BGR2HSV).astype(np.float32)
+        sat, val = h[..., 1] / 255, h[..., 2] / 255
+        t = np.clip((val - 0.60) / (0.88 - 0.60), 0, 1)[..., None] ** 1.6   # 1 = açık zemin, 0 = koyu yazı
+        bg = np.array([92, 30, 26], np.float32) + (val[..., None] - 0.8) * np.array([60, 30, 20], np.float32)  # koyu cam (BGR)
+        fg = np.array([255, 242, 236], np.float32)                               # açık yazı (BGR)
+        inv = fg * (1 - t) + bg * t
+        w = np.clip((0.42 - sat) / 0.22, 0, 1)                                  # nötr pikseller (renkli simge kalır)
+        w = np.maximum(w, np.clip((0.80 - val) / 0.15, 0, 1) * (sat < 0.85))   # koyu lacivert yazı da yazıdır
+        w = w[..., None]
+        clean[y0:y1, x0:x1] = np.clip(roi * (1 - w) + inv * w, 0, 255).astype(np.uint8)
     Image.fromarray(cv2.cvtColor(clean, cv2.COLOR_BGR2RGB)).save(out, quality=92, method=6)
     print('ok', out)
 
