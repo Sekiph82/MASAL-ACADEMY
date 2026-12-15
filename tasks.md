@@ -4,9 +4,9 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 ## M00 — Çoklu ajan koordinasyonu
 
-- [ ] **MA-T01** | testing | Worktree izolasyonu, GAME_OWNERSHIP.json, GAME_CONTRACT.md, MULTI_AGENT_RULES.md, tasks-claude.md, tasks-codex.md | Kabul: main ve codex/games'de yayımlı; ortak testler sahipliği denetler. | Kanıt: tests/unit/games.test.ts (GAME_OWNERSHIP 150/150, tek sahip)
+- [x] **MA-T01** | done | Worktree izolasyonu, GAME_OWNERSHIP.json, GAME_CONTRACT.md, MULTI_AGENT_RULES.md, tasks-claude.md, tasks-codex.md | Kabul: main ve codex/games'de yayımlı; ortak testler sahipliği denetler. | Kanıt: commit e7e4e2e (main, claude/development, codex/games uzakta aynı); tests/unit/games.test.ts (GAME_OWNERSHIP 150/150, tek sahip); git worktree list: MASAL-ACADEMY-CODEX [codex/games]
 - [ ] **MA-T02** | todo | Codex teslimatlarını inceleme ve main'e entegrasyon (sürekli) | Kabul: MULTI_AGENT_RULES §4. | Kanıt: —
-- [ ] **MA-T03** | todo | Ortak oyun iskelesi scripts/new-game.mjs | Kabul: iskele ortak testleri ve ga validate launch/render geçer. | Kanıt: —
+- [x] **MA-T03** | done | Ortak oyun iskelesi scripts/new-game.mjs + templates/masal-plain | Kabul: iskele ortak testleri ve ga validate launch/render geçer. | Kanıt: tests/unit/scaffold.test.ts 3/3 (sahiplik koruması, yer tutucu yok, örnek oyun doğru yolla biter, üzerine yazmaz); G06-02-04 ham iskelesi ga validate 7/7 PASS (determinism N/A), Playwright sm-x810-landscape/portrait 4/4 PASS; GAME_CONTRACT v1.1 §1
 
 ## M01 — Kaynak ve keşif
 

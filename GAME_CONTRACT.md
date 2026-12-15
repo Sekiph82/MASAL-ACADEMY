@@ -15,6 +15,14 @@ serbesttir; ancak ortak dosyalar (§2) kopyalanmaz, eşitlenir.
 
 Her oyun tek klasördür: `games/grade-06/<GAME_ID>/` (ID `docs/GAME_CATALOG.json` ve `GAME_OWNERSHIP.json` ile aynı).
 
+Yeni oyun iskelesiyle başlar (v1.1, geriye uyumlu ek): `node scripts/new-game.mjs <GAME_ID> --owner <claude|codex>`.
+İskele upstream `ga init --engine plain` paketini üretir, örnek oyunu `templates/masal-plain` ile değiştirir (öğrenme motoru:
+aşama, yardım düzeyi, hata kodu, deneme olayları, bağımsız mod, doğrulama tanığı, dünya tabelaları, klavye yansıtmalı tuş
+takımı) ve `tests/unit/games/<ID>.test.ts`, `tests/e2e/games/<ID>.spec.ts` dosyalarını yazar. Sahibi olmayan ajan için durur.
+İskele içeriği (eşit gruplar × çarpma) yer tutucudur; yayın öncesi konuya özgü içerikle değiştirilir. Ham iskele `ga validate`
+7/7 ve iki SM-X810 profilinde E2E geçer (`tests/unit/scaffold.test.ts` iskeleyi sürekli denetler). Pizza (G06-01-07) aynı
+motorun genişletilmiş referans uygulamasıdır.
+
 ```
 games/grade-06/G06-SS-NN/
   ga.json                 Game-Anything manifesti (ga init üretir; aşağıdaki alanlar zorunlu)
@@ -43,7 +51,7 @@ Oluşturma: `node vendor/game-anything/harness/cli/ga.mjs init games/grade-06/<I
 
 ## 2. Ortak dosyalar (yalnız Claude değiştirir)
 
-`packages/**`, `apps/**`, `scripts/**`, `tests/e2e/shell.spec.ts`, `playwright.config.ts`, `vitest.config.ts`,
+`packages/**`, `apps/**`, `scripts/**`, `templates/**`, `tests/e2e/shell.spec.ts`, `playwright.config.ts`, `vitest.config.ts`,
 `tsconfig.json`, `package.json`, `package-lock.json`, `curriculum/**`, `docs/**`, `GAME_CONTRACT.md`,
 `MULTI_AGENT_RULES.md`, `GAME_OWNERSHIP.json`, `tasks.md`, `tasks-claude.md`, `GOAL.md`, `PROGRESS.md`, `CHECKPOINT.md`.
 Oyun sahibi yalnız kendi `games/grade-06/<ID>/**` klasörünü ve `tests/unit/games/<ID>.test.ts`, `tests/e2e/games/<ID>.spec.ts`

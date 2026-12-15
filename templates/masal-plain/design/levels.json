@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "unit-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "İSKELE"
+      ],
+      "goal": "İSKELE: birim hedefi",
+      "minutes": 3
+    }
+  ]
+}

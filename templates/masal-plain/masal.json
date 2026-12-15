@@ -1,0 +1,61 @@
+{
+  "id": "__GAME_ID__",
+  "subjectId": "__SUBJECT__",
+  "title": "__TITLE__",
+  "topic": "__TOPIC__",
+  "entry": "games/__GAME_ID__/game/index.html",
+  "status": "candidate_unverified",
+  "curriculumStatus": "unverified",
+  "curriculumNote": "İSKELE: örnek içerik. Gerçek seviye/çıktı eşlemesi curriculum/grade-06/outcomes ve docs/level-plans ile yazılacak.",
+  "outcomeIds": [],
+  "levels": [
+    {
+      "levelId": "__GAME_ID__-L01",
+      "title": "Örneği izle",
+      "phase": "model",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_DEMO_ADD",
+        "E_DEMO_ORDER"
+      ]
+    },
+    {
+      "levelId": "__GAME_ID__-L02",
+      "title": "Birlikte çöz",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_DEMO_ADD",
+        "E_DEMO_ORDER"
+      ]
+    },
+    {
+      "levelId": "__GAME_ID__-L03",
+      "title": "Tek başına",
+      "phase": "independent",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_DEMO_ADD",
+        "E_DEMO_ORDER"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_DEMO_ADD": "__GAME_ID__-L01",
+    "E_DEMO_ORDER": "__GAME_ID__-L02"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "MASAL öğrenme motoru (aşama, yardım, hata kodu, deneme olayı) GA'da yok; templates/masal-plain iskelesi."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "CC0-1.0"
+  ]
+}

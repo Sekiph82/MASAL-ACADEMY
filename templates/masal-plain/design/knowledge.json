@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "goal": "__TOPIC__",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "İSKELE: konuya özgü kural yazılacak.",
+      "source": "curriculum/grade-06/outcomes (doğrulanacak)",
+      "boundary": "exact",
+      "misconception": "İSKELE",
+      "misconceptionSource": "İSKELE",
+      "mechanic": "İSKELE",
+      "verification": "İSKELE"
+    }
+  ]
+}

@@ -8,9 +8,9 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 
 ## Platform ve koordinasyon (durum kaynağı: tasks.md)
 
-- [ ] **MA-T01** | owner: claude | game_id: — | Çoklu ajan kurulumu: worktree, GAME_OWNERSHIP, GAME_CONTRACT, MULTI_AGENT_RULES, görev listeleri | dependencies: — | status: testing | acceptance: dosyalar main'de, codex/games aynı tabandan, ortak testler sahipliği denetler | evidence: bu commit
+- [x] **MA-T01** | owner: claude | game_id: — | Çoklu ajan kurulumu: worktree, GAME_OWNERSHIP, GAME_CONTRACT, MULTI_AGENT_RULES, görev listeleri | dependencies: — | status: done | acceptance: dosyalar main'de, codex/games aynı tabandan, ortak testler sahipliği denetler | evidence: commit e7e4e2e
 - [ ] **MA-T02** | owner: claude | game_id: — | Codex teslimat inceleme/entegrasyon döngüsü (MULTI_AGENT_RULES §4) | dependencies: MA-T01 | status: todo (sürekli) | acceptance: her teslim için reports/reviews/ notu, testler tekrar, main'e birleştirme | evidence: —
-- [ ] **MA-T03** | owner: claude | game_id: — | Ortak oyun iskelesi: `scripts/new-game.mjs` (ga init + MASAL dosyaları + test şablonları) | dependencies: MA-T01 | status: todo | acceptance: yeni oyun iskelesi ortak testleri ve ga validate launch/render geçer | evidence: —
+- [x] **MA-T03** | owner: claude | game_id: — | Ortak oyun iskelesi: `scripts/new-game.mjs` (ga init + MASAL dosyaları + test şablonları) | dependencies: MA-T01 | status: done | acceptance: yeni oyun iskelesi ortak testleri ve ga validate launch/render geçer | evidence: tests/unit/scaffold.test.ts; ham iskele ga validate 7/7, E2E SM-X810 4/4
 - Platform görevleri: M01-T04…T09, M02-T03/T05/T06, M03-T01/T02/T05/T06, M04-T02…T07, M05-T11…T14, M06-*, M07-* → `tasks.md`.
 
 ## Kapsam kararları (müfredat — Claude)
