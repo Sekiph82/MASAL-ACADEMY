@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('kabuk açılır, 10 ders listelenir, dokunma hedefleri ≥48 CSS px', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'MASAL Akademi' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ERA Academy' })).toBeVisible();
   const subjects = page.getByRole('list', { name: 'Dersler' }).getByRole('button');
   await expect(subjects).toHaveCount(10);
   for (const b of await page.getByRole('button').all()) {

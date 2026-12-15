@@ -22,7 +22,7 @@ export function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <h1>MASAL Akademi</h1>
+        <h1 className="brand"><img src="brand/logo-era.webp" alt="" width="56" height="56" />ERA Academy</h1>
         <button type="button" className="btn ghost" aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
           {muted ? '🔇 Ses kapalı' : '🔊 Ses açık'}
         </button>

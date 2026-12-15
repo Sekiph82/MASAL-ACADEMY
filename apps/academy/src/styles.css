@@ -20,6 +20,8 @@ body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; margin: 0; }
+.brand img { width: 56px; height: 56px; object-fit: contain; }
 h1 { font-size: 1.6rem; margin: 0; color: var(--accent); }
 .section-title { font-size: 1.3rem; margin: 20px 0 12px; }
 .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }

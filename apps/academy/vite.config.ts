@@ -9,10 +9,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['icons/*.svg'],
+      includeAssets: ['icons/*.svg', 'brand/*.webp'],
       manifest: {
-        name: 'MASAL Akademi',
-        short_name: 'MASAL',
+        name: 'ERA Academy',
+        short_name: 'ERA Academy',
         description: '6. sınıf için oyunla öğren, sına, eksiğini tamamla.',
         lang: 'tr',
         dir: 'ltr',
