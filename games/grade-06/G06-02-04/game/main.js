@@ -96,7 +96,7 @@
   function fitCamera() {
     const home = view.screen === 'home';
     const top = home ? 0 : $('hud').getBoundingClientRect().bottom;
-    const bot = home ? cam.H : $('bar').getBoundingClientRect().top;
+    const br = $('bar').getBoundingClientRect(); const bot = home || !br.height ? cam.H : br.top;
     if (!home) document.documentElement.style.setProperty('--bar-real', `${Math.ceil(cam.H - bot)}px`);
     const h = Math.max(200, bot - top);
     cam.top = top; cam.bot = bot;
@@ -242,23 +242,45 @@
       return { cx, oy: FLOOR - oh / 2 };
     }
     const lay = actorsFor(T, S.f); const pushing = k.running && moving;
-    S.f.forEach((f, i) => {
+    // önce yerleşim, sonra: halat (robotların arkasında) → robotlar → robot başı kuvvet etiketleri.
+    // Aynı taraftaki çekiciler tek halatı birlikte tutar (halat çekme gibi); halat arabanın kenarına bağlanır.
+    const reveal0 = !(st && (st.k === 'point' || st.k === 'pick') && S.si === 0);
+    const items = S.f.map((f, i) => {
       const p = lay[i]; const on = f.on !== false && (f.n > 0 || f.q);
       let pose = !on ? (moving ? 'run' : 'idle') : p.role === 'push' ? 'push' : 'pull';
       // fren: hareket yönüne karşı iten robot yavaşlatır
       if (on && p.role === 'push' && k.sim && moving && Math.sign(k.v) === -f.dir) pose = 'brake';
+      const pulling = pose === 'pull';
       if (anim.win > now) pose = 'cheer';
       const key = `${p.sprite}/${pose}`; const h = pose === 'pull' ? 128 : pose === 'brake' ? 118 : 140;
-      const w = sprW(key, h); const gap = p.slot * (pose === 'pull' ? 150 : 96);
+      const w = sprW(key, h); const gap = p.slot * (pulling ? 168 : 96);
       const x = cx + p.side * (ow / 2 + w / 2 - (pose === 'pull' ? 6 : 14) + gap);
       const bob = still() ? 0 : Math.sin(now / (pushing ? 90 : 320) + i) * (pushing ? 2.5 : 1.5);
-      const flip = pose === 'pull' ? p.side < 0 : p.side > 0; // sheet pozları sağa bakar
-      spr(key, x, FLOOR + 4 + bob, h, { flip, alpha: f.on === false ? 0.75 : 1 });
-      if (pose === 'pull' && p.slot) { g.strokeStyle = '#d9a441'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - p.side * (w / 2 - 4), FLOOR - h * 0.5); g.lineTo(x - p.side * (w / 2 + gap * 0.7), FLOOR - h * 0.5); g.stroke(); }
-      label(f.id, x, FLOOR + 32, '#1d1446', '#ffffffee', 16);
+      return { f, p, on, pose, pulling, key, h, w, x, bob };
     });
+    for (const it of items) {
+      // çekme pozunda robot sola bakar, halatı sağa (arkasına) uzanır: soldaki çekici çevrilmeden arabadan uzağa yürür,
+      // halatı arabaya gider. Diğer pozlar sağa bakar. Bu yüzden her pozda yalnız sağdaki robot aynalanır.
+      const flip = it.p.side > 0;
+      spr(it.key, it.x, FLOOR + 4 + it.bob, it.h, { flip, alpha: it.f.on === false ? 0.75 : 1 });
+    }
+    for (const it of items) {
+      const shown = it.on && !(it.f.hidden && !reveal0); // ok gizliyse değer de gizli (cevabı ele vermez)
+      const val = shown ? (it.f.q ? '? N' : `${it.f.n} N`) : '';
+      label(val ? `${it.f.id} · ${val}` : it.f.id, it.x, FLOOR - it.h - 18, '#fff', it.on ? fColor(it.f.dir) : '#495057', 17);
+    }
     if (obj === 'daily/ball') { g.save(); g.translate(cx, FLOOR + 4 - oh / 2); g.rotate((k.x * PXM + scroll) / 40); spr(obj, 0, 0, oh, { anchor: 'center' }); g.restore(); }
     else spr(obj, cx, FLOOR + 4, oh);
+    // halat: arabanın üstüne çizilir (kanca görünür), robotların el hizasında; arkadaki robota kadar uzanır
+    for (const side of [-1, 1]) {
+      const ps = items.filter((it) => it.pulling && it.p.side === side);
+      if (!ps.length) continue;
+      const far = ps.reduce((a, b) => (Math.abs(b.x - cx) > Math.abs(a.x - cx) ? b : a));
+      const y = FLOOR + 4 - 0.36 * far.h; const x0 = cx + side * (ow / 2 - 10); const x1 = far.x + side * far.w * 0.2;
+      g.lineCap = 'round'; g.strokeStyle = '#8a5a1a'; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+      g.strokeStyle = '#d9a441'; g.lineWidth = 5; g.setLineDash([10, 6]); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#495057'; g.beginPath(); g.arc(x0, y, 7, 0, 7); g.fill(); // halat kancası
+    }
     if (moving || T.v0) { // hareket yönü (kuvvet değil): kesikli yeşil + hız efekti
       const vd = Math.sign(k.v || T.v0 || 0);
       if (vd) { arrow(cx - vd * 60, FLOOR + 56, vd * 120, COL.motion, { w: 8, dashed: true }); spr('effects/fx-speed', cx - vd * (ow / 2 + 46), FLOOR - oh * 0.5, 44, { flip: vd < 0, alpha: Math.min(1, Math.abs(k.v) / 1.5) }); }
@@ -267,7 +289,7 @@
     // kuvvet okları: uygulama noktasından; aynı yöndekiler ayrı şeritte (6. sınıf gösterimi)
     const ay = FLOOR - oh / 2; const ppn = Math.min(24, 230 / Math.max(1, ...S.f.map((f) => (f.q ? 4 : f.n))));
     const reveal = !(st && (st.k === 'point' || st.k === 'pick') && S.si === 0);
-    const lanes = { 1: 0, '-1': 0 }; const baseY = FLOOR - oh - 40;
+    const lanes = { 1: 0, '-1': 0 }; const baseY = FLOOR - Math.max(oh, 150) - 46; // robot başı etiketlerinin üstünde
     g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, ay); g.lineTo(cx, baseY - 70); g.stroke(); g.setLineDash([]);
     for (const f of S.f) {
       if (f.on === false || (f.n === 0 && !f.q) || (f.hidden && !reveal)) continue;
@@ -406,6 +428,8 @@
 
   // ------------------------------------------------------------ rehber öğrenci (tepki pozları) ve iddia balonu
   function drawGuide(S, T, now) {
+    // sağ tarafta robot varsa rehber öğrenci onun üstüne binmesin
+    if (['tug', 'push', 'push2', 'cart', 'mixed', 'ball'].includes(T.scene) && actorsFor(T, S.f).some((p) => p.side > 0)) return;
     const C = cfgOf(T); const who = (C && C.guide && C.guide.who) || 'student-girl';
     let pose = (C && C.guide && C.guide.pose) || 'point';
     if (anim.reactUntil > now) pose = anim.react;
@@ -435,7 +459,7 @@
     label(`${Math.abs(v).toFixed(1)} m/s`, x, y + 16, '#fff', '#0b2553', 16);
   }
   function drawSparks(dt) {
-    for (const p of anim.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.life -= dt; g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.fillRect(p.x, p.y, 8, 8); }
+    for (const p of anim.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.life -= dt; g.globalAlpha = Math.max(0, p.life) * 0.9; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 4 + 3 * p.life, 0, 7); g.fill(); }
     g.globalAlpha = 1; anim.sparks = anim.sparks.filter((p) => p.life > 0);
   }
   function drawRuler(S, st, now) {
@@ -829,7 +853,7 @@
   }
   function burst() {
     if (still()) return;
-    for (let i = 0; i < 26; i++) anim.sparks.push({ x: CX, y: 300, vx: (Math.random() - 0.5) * 520, vy: -200 - Math.random() * 320, life: 1, c: ['#ffd43b', '#b197fc', '#74c0fc', '#69db7c'][i % 4] });
+    for (let i = 0; i < 18; i++) anim.sparks.push({ x: CX + (Math.random() - 0.5) * 120, y: 300, vx: (Math.random() - 0.5) * 700, vy: -260 - Math.random() * 360, life: 1.1, c: ['#ffd43b', '#b197fc', '#74c0fc', '#69db7c'][i % 4] });
   }
   // Dokunmatik: eylem parmak kalkınca (pointerup) işlenir; ardından gelen sentetik click yok sayılır.
   let pressed = null, touchDone = 0;
@@ -866,6 +890,7 @@
     document.body.dataset.screen = view.screen;
     // deney adımı olmayan görevde (okuma/sıralama/hipotez vb.) deney paneli ve kullanılmayan deney kontrolleri gizlenir
     document.body.dataset.exp = T && T.steps.some((x) => x.k === 'run') ? '1' : '0';
+    document.body.dataset.done = S.done ? '1' : '0';
     if (view.screen === 'home') renderHome(S);
     else { renderHud(S); renderQ(S, legal); }
     if (view.screen === 'play') renderBar(S, legal);

@@ -352,3 +352,9 @@ body[data-exp="0"] .qpanel { width: min(36vw, 470px); }
 #graph, .datapanel #graph { max-height: none; height: auto; }
 .q-meta { display: none; } /* aşama adı üst barda zaten var; başlık satırı tek satır kalır */
 .q-top { flex-wrap: nowrap; }
+/* bitiş ekranı: tebrik yalnız ortadaki kartta; soru/veri/kontrol panelleri kapalı */
+body[data-done="1"] :is(#qpanel, #data, #bar) { display: none !important; }
+/* GA çekirdeğinin "son beş oyun" kutusu yalnız İngilizce/Çince; Türkçe arayüzde gösterilmez (ilerleme kabukta ve İlerlemem'de) */
+[data-ga-run-history] { display: none !important; }
+#result { top: 24%; }
+#end-actions { top: calc(24% + 80px); }
