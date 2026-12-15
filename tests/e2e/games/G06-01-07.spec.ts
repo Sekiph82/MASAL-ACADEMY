@@ -113,3 +113,66 @@ test('her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtül
   });
   expect(problems).toEqual([]);
 });
+
+for(const [first,last] of [[1,66],[67,102],[103,120]]) test('V9 • '+first+'–'+last+' fişlerini dokunarak hazırla', async ({page}, info) => {
+  test.setTimeout(300000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const errors:string[]=[];
+  page.on('pageerror', e=>errors.push(e.message));
+  await page.goto('/games/G06-01-07/game/index.html');
+  await page.locator('[data-ga-action="pick-big"]').waitFor();
+  const route:string[]=await page.evaluate(({first,last})=>{
+    const g=window.__GA__ as any, r=(window as any).GAME_RULES;
+    const s=g.state(), route=g.structureWitness().routes[0].actions;
+    const result:string[]=[];
+    for(const id of route){
+      const pos=Number(r.task(s).id);
+      if(pos>last) break;
+      if(pos===first && first>1 && result.length===0) g.restore(s);
+      if(pos>=first) result.push(id);
+      else if(!r.actions(s).some((a:any)=>a.id===id)) throw Error('Başlangıç rotası bozuk');
+      r.apply(s,r.actions(s).find((a:any)=>a.id===id));
+    }
+
+    return result;
+  },{first,last});
+  for(const id of route){
+    const s=await page.evaluate(()=>{const g=window.__GA__ as any;const {li,ti,si}=g.state();return {li,ti,si};});
+
+    if(info.project.name==='sm-x810-landscape' && ((s.li===0 && s.ti===5 && s.si===4)||(s.li===1 && s.ti===2 && s.si===2))){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-'+(s.li?'009':'006')+'.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===0 && s.ti===0 && s.si===3 && id==='check'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-001.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===3 && s.ti===4 && s.si===4){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-023.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===8 && s.ti===5 && s.si===2){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-054.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===9 && s.ti===3 && s.si===1 && id==='serve'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-058.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===12 && s.ti===2 && id==='serve'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-075.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===15 && s.ti===1 && id==='serve'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-092.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===18 && s.ti===1 && s.si===1 && id==='serve'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-110.png'});
+    }
+    const button=page.locator('[data-ga-action="'+id+'"]');
+    const point = await button.evaluate(el=>{
+      el.scrollIntoView({block:'nearest'});
+      const r=el.getBoundingClientRect();
+      const x=r.left+r.width/2,y=r.top+r.height/2;
+      if(document.elementFromPoint(x,y)?.closest('[data-ga-action]')!==el) throw Error('Örtülü düğme '+el.outerHTML);
+      return {x,y};
+    },undefined,{timeout:5000});
+    await page.touchscreen.tap(point.x,point.y);
+    expect(errors).toEqual([]);
+  }
+  expect(await page.evaluate(()=>Object.keys(window.__GA__.state().receipts as object))).toHaveLength(last);
+});

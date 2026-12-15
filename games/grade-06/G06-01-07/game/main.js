@@ -75,10 +75,30 @@
 
   // ------------------------------------------------------------ yerleşim: pizzalar
   // Görev türüne göre hangi pizzaların görüneceği ve konumları (dünya koordinatı).
+  function counterMode(S) {
+    const T=R.task(S);
+    return !S.done && T.v9 && T.unit<5 && !T.data.odd && !T.data.change && T.data.order.length===1 && R.step(S).kind==='field';
+  }
+  function counterGeometry() {
+    const {x,y,w,h}=cam.box;
+    return {x:x+w*.5,y:y+h*.58,r:Math.max(102,Math.min(190,h*.31,w*.32))};
+  }
   function pizzaSlots(S) {
+    if(counterMode(S)){
+      const c=counterGeometry();
+      return [{p:0,x:(c.x-cam.ox)/cam.s,y:(c.y-cam.oy)/cam.s,r:(c.r-40)/cam.s}];
+    }
     const T = R.task(S);
     const u = T.unit;
     const r = 150;
+    if(T.unit===6)return [];
+    if(T.kind==='batch') return R.step(S).id==='portion' ? [{p:1,x:500,y:560,r:178}] : [];
+    if (T.kind==='ruler') return [];
+    if(T.kind==='assemble' && R.step(S).kind==='select') return [{p:0,x:500,y:540,r:185}];
+    if (T.kind==='ledger') return [{p:0,x:470,y:560,r:190}];
+    if (T.data.odd) return [0,1,2,3].map(p=>({p,x:125+245*p,y:520,r:106}));
+    if (T.v9 && T.data.order.length === 3) return [0,1,2].map(p=>({p,x:175+320*p,y:535,r:140}));
+    if (T.v9 && T.data.order.length === 2) return [{p:0,x:260,y:510,r:165},{p:1,x:740,y:510,r:165}];
     if (u === 1) return [{ p: 0, x: 470, y: 560, r: 190 }];
     if (u === 2) return [{ p: 0, x: 300, y: 560, r }, { p: 1, x: 690, y: 560, r }];
     if (u === 3) return [{ p: 0, x: 330, y: 560, r: 170 }, { p: 1, x: 700, y: 600, r: 120 }];
@@ -123,8 +143,8 @@
     // tezgâh
     const cg = g.createLinearGradient(0, 330, 0, 900);
     cg.addColorStop(0, '#b9825a'); cg.addColorStop(1, '#8c5a3a');
-    g.fillStyle = cg; g.fillRect(-400, 330, 1330 + 400, 800);
-    g.fillStyle = '#d9a77b'; g.fillRect(-400, 330, 1330 + 400, 18);
+    g.fillStyle = cg; g.fillRect(-1000, 330, 4000, 2400);
+    g.fillStyle = '#d9a77b'; g.fillRect(-1000, 330, 4000, 18);
     g.restore();
   }
   function roundRect(x, y, w, h, r, fill) {
@@ -135,23 +155,32 @@
   function drawCustomer(S, now) {
     const T = R.task(S);
     const bob = reduced.matches ? 0 : Math.sin(now / 380) * 4;
-    const x = 120, y = 300 + bob;
+    const x = T.v9 ? 410 : 120, y = (T.v9 ? 325 : 300) + bob;
     const hue = (S.ti * 67 + S.li * 31) % 360;
-    g.fillStyle = `hsl(${hue} 45% 45%)`; roundRect(x - 55, y - 10, 110, 120, 40, true); // gövde
+    g.fillStyle = `hsl(${hue} 45% 45%)`; roundRect(x - 55, y - 10, 110, T.v9 ? 42 : 120, 24, true); // gövde
     g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(x, y - 55, 46, 0, Math.PI * 2); g.fill(); // baş
     g.fillStyle = `hsl(${(hue + 180) % 360} 35% 25%)`; g.beginPath(); g.arc(x, y - 72, 44, Math.PI, 0); g.fill(); // saç
     g.fillStyle = '#2d1f1a'; g.beginPath(); g.arc(x - 15, y - 55, 5, 0, 7); g.arc(x + 15, y - 55, 5, 0, 7); g.fill();
+    if (T.v9) {
+      g.fillStyle='#fff'; g.beginPath(); g.arc(x-14,y-57,1.8,0,7); g.arc(x+16,y-57,1.8,0,7); g.fill();
+      g.fillStyle='#dd795a88';
+      for (const side of [-1,1]) {g.beginPath();g.ellipse(x+side*27,y-42,8,5,0,0,7);g.fill();}
+      g.fillStyle='#fdf2ce'; roundRect(x-28,y-4,56,35,9,true);
+      g.fillStyle='#efaa71'; for (const dx of [-48,48]) roundRect(x+dx-14,y+8,28,20,10,true);
+    }
     const happy = pulse && pulse.kind === 'ok' && now - pulse.start < 900;
     g.strokeStyle = '#2d1f1a'; g.lineWidth = 4; g.beginPath();
     if (happy) g.arc(x, y - 42, 14, 0.1 * Math.PI, 0.9 * Math.PI); else { g.moveTo(x - 10, y - 34); g.lineTo(x + 10, y - 34); }
     g.stroke();
     // sipariş balonu: kesir(ler) büyük yazı
     const o = T.data.order;
-    const txt = o.map((f) => `${f.a}/${f.b}`).join(' + ');
+    if (T.v9) g.translate(0,45);
+    const txt = T.v9 ? 'Fiş ' + T.id : o.map((f) => `${f.a}/${f.b}`).join(' + ');
     g.fillStyle = '#fffdf6'; roundRect(x + 70, y - 150, 60 + txt.length * 26, 92, 22, true);
     g.beginPath(); g.moveTo(x + 80, y - 70); g.lineTo(x + 60, y - 40); g.lineTo(x + 110, y - 62); g.fill();
     g.fillStyle = '#7a2e12'; g.font = `700 52px ${col('--ga-font', 'sans-serif')}`; g.textBaseline = 'middle';
     g.fillText(txt, x + 98, y - 104);
+    if (T.v9) g.translate(0,-45);
   }
 
   function drawPizza(S, slot, now) {
@@ -159,7 +188,7 @@
     const { p, x, y, r } = slot;
     const n = S.cut[p] || 0;
     const sel = new Set(S.sel[p]);
-    const unequal = T.kind === 'judge' && T.data.unequal && p === 0;
+    const unequal = (S.unequal ?? T.data.unequal) && p === 0;
     const tray = T.rep === 'tray';
     // tahta
     g.fillStyle = '#6e4327'; g.beginPath(); g.ellipse(x, y + r * 0.92, r * 1.12, r * 0.22, 0, 0, Math.PI * 2); g.fill();
@@ -182,7 +211,56 @@
       g.translate(Math.cos(mid) * lift * 14, Math.sin(mid) * lift * 14);
       g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a0, a1); g.closePath();
       paintDough(x, y, r, sel.has(i), n === 0);
+      if (T.data.ingredients && sel.has(i)) {
+        const mushroom=!S.transfers.length || S.transfers[0].includes(i);
+        g.save(); g.clip(); g.translate(x+Math.cos(mid)*r*.53,y+Math.sin(mid)*r*.53);
+        if(mushroom){
+          g.fillStyle='#6a3924'; g.fillRect(-9,-1,18,24);
+          g.beginPath();g.arc(0,0,25,Math.PI,2*Math.PI);g.fill();
+        } else {
+          g.fillStyle='#ffcc49';g.fillRect(-18,-18,36,36);
+          g.fillStyle='#a45312';g.beginPath();g.arc(4,5,7,0,7);g.fill();
+        }
+        g.restore();
+      }
+      if (T.data.topping && n) {
+        g.save(); g.clip();
+        g.fillStyle = sel.has(i) ? '#ffda63' : '#ffe7a6';
+        g.beginPath(); g.arc(x,y,r*.79,0,7); g.fill();
+        g.translate(x+Math.cos(mid)*r*.53, y+Math.sin(mid)*r*.53);
+        if (sel.has(i) && T.data.topping === 'mushroom') {
+          g.fillStyle='#71412f'; g.fillRect(-8,-3,16,24);
+          g.beginPath(); g.arc(0,1,24,Math.PI,2*Math.PI); g.fill();
+          g.fillStyle='#fff3d0'; g.fillRect(-5,1,10,17);
+        } else if (T.data.topping === 'cheese') {
+          if (sel.has(i)) {
+            g.fillStyle='#b67215'; for(const [a,b] of [[0,-8],[-9,7],[10,7]]) { g.beginPath(); g.arc(a,b,5,0,7); g.fill(); }
+          } else {
+            g.fillStyle='#308049'; g.beginPath(); g.ellipse(0,0,11,24,.7,0,7); g.fill();
+            g.fillStyle='#ce3923'; g.beginPath(); g.arc(-12,-8,10,0,7); g.fill();
+          }
+        }
+        g.restore();
+      }
       g.restore();
+    }
+    if (T.data.change && p===1 && n) {
+      if (T.id==='023' && R.step(S).id==='sameArea') {
+        g.save();
+        const end=2*Math.PI*2/5-Math.PI/2;
+        g.fillStyle='rgba(24,124,102,.35)';
+        g.beginPath();g.moveTo(x,y);g.arc(x,y,r,-Math.PI/2,end);g.closePath();g.fill();
+        g.lineWidth=4;g.strokeStyle='#176456';g.setLineDash([7,5]);
+        for(let i=0;i<5;i++){
+          const angle=2*Math.PI*i/5-Math.PI/2;
+          g.beginPath();g.moveTo(x,y);g.lineTo(x+r*Math.cos(angle),y+r*Math.sin(angle));g.stroke();
+        }
+        g.restore();
+      }
+      // Kaynak porsiyonun yayı sağdaki kesimin üzerine taşınır.
+      const f=T.data.order[0];
+      g.beginPath();g.arc(x,y,r*.9,-Math.PI/2,Math.PI*2*f.a/f.b-Math.PI/2);
+      g.strokeStyle='#176456';g.lineWidth=8;g.stroke();
     }
     // kesim çizgileri
     if (n > 1) {
@@ -194,7 +272,7 @@
       }
     }
     // sayaç: seçilen / toplam
-    if (n) {
+    if (n && !counterMode(S)) {
       g.fillStyle = '#fffdf6'; roundRect(x - 62, y + r * 1.0, 124, 50, 16, true);
       g.fillStyle = '#7a2e12'; g.font = `700 32px ${col('--ga-font', 'sans-serif')}`; g.textAlign = 'center';
       g.fillText(`${sel.size}/${n}`, x, y + r * 1.0 + 26); g.textAlign = 'start';
@@ -224,9 +302,54 @@
     const S = K.S;
     drawBackdrop(now);
     g.save(); g.translate(cam.ox, cam.oy); g.scale(cam.s, cam.s);
-    drawCustomer(S, now);
+    if(!counterMode(S)) drawCustomer(S, now);
+    if(R.task(S).kind==='batch' && R.step(S).id!=='portion'){
+      const T=R.task(S);
+      const boxing=R.step(S).id==='box';
+      for(let i=0;i<5;i++){
+        const x=140+i*180;
+        g.fillStyle=boxing && S.sel[0].includes(i)?'#11624e':'#dbab77';
+        roundRect(x-84,425,168,195,15,true);
+        g.beginPath();g.arc(x,512,74,0,Math.PI*2);
+        paintDough(x,512,75,boxing && S.sel[0].includes(i),false);
+        if(!boxing){
+          const per=T.data.L;
+          const input=Number(S.values[S.focus]||0);
+          const filled=S.focus==='trays'?input*per:input;
+          if(['trays','rnum','leftover'].includes(S.focus)){
+            const shown=S.focus==='leftover' ? input+Number(S.values.trays)*per : filled;
+            g.beginPath();g.moveTo(x,512);g.arc(x,512,74,-Math.PI/2,Math.PI*(2*Math.min(1,Math.max(0,shown/per-i))-.5));
+            g.fillStyle='#16845b88';g.fill();
+          }
+          for(let j=0;j<per;j++){
+            const a=2*Math.PI*j/per-Math.PI/2;g.beginPath();g.moveTo(x,512);
+            g.lineTo(x+74*Math.cos(a),512+74*Math.sin(a));g.strokeStyle='#733d23';g.lineWidth=2;g.stroke();
+          }
+        }
+      }
+    }
     for (const slot of pizzaSlots(S)) drawPizza(S, slot, now);
     drawEndingWorld(now);
+    if(counterMode(S)){
+      const c=counterGeometry();
+      g.save(); g.setTransform(canvas.width/cam.W,0,0,canvas.height/cam.H,0,0);
+      const ring=(radius,color,width,end=1)=>{
+        g.beginPath(); g.arc(c.x,c.y,radius,-Math.PI/2,Math.PI*2*end-Math.PI/2);
+        g.strokeStyle=color;g.lineWidth=width;g.stroke();
+      };
+      ring(c.r,'#593720',58);ring(c.r,'#b77944',50);
+      const value=Number(S.values[S.focus]||0);
+      const n=S.cut[0], radius=c.r-34;
+      ring(radius,'#fff3cf',10);
+      ring(radius,value>n?'#bd382b':'#177965',10,Math.min(1,value/n));
+      for(let j=0;j<n;j++){
+        const a=j*Math.PI*2/n-Math.PI/2;
+        g.beginPath();g.moveTo(c.x+Math.cos(a)*(radius-6),c.y+Math.sin(a)*(radius-6));
+        g.lineTo(c.x+Math.cos(a)*(radius+6),c.y+Math.sin(a)*(radius+6));
+        g.strokeStyle='#553324';g.lineWidth=2;g.stroke();
+      }
+      g.restore();
+    }
     g.restore();
     if (pulse && now - pulse.start < 600 && !reduced.matches) {
       g.fillStyle = pulse.kind === 'ok' ? 'rgba(60,170,90,0.10)' : 'rgba(200,80,40,0.10)';
@@ -254,18 +377,121 @@
     return b;
   }
 
+  function portionBoard(S,T,st,ids){
+    const board=document.createElement('div');
+    board.className='portion-board';
+    const [first,second]=T.data.order;
+    const area=T.kind==='area',bulk=T.kind==='bulk';
+    const cols=area?S.cut[0]+1:bulk?S.cut[0]:S.cut[0]+1;
+    const rows=area?S.cut[1]+1:bulk?1:S.cut.length;
+    const {x,y,w,h}=cam.box;
+    const head=y?0:100;
+    const size=Math.max(48,Math.min(76,(w-36)/cols,(h-head-24)/rows));
+    Object.assign(board.style,{left:(x+w/2)+'px',top:(y+(h+head)/2)+'px',gridTemplateColumns:'repeat('+cols+','+size+'px)',gridAutoRows:size+'px'});
+    function tile(text,cls){
+      const el=document.createElement('span');
+      el.className=cls; el.textContent=text;board.append(el);
+      return el;
+    }
+    function mark(p,i,text){
+      const id='slice-'+p+'-'+i, on=S.sel[p].includes(i);
+      const label=on?'✓':text;
+      const el=ids.has(id)?button(id,'tile',label,board):tile(label,'tile fixed');
+      el.setAttribute('aria-pressed',String(on));
+      el.setAttribute('aria-label',t(area?(p?'rowLabel':'colLabel'):bulk?'groupLabel':'pieceLabel',{i:i+1,p:p+1}));
+      return el;
+    }
+    if(area){
+      tile('×','');
+      for(let i=0;i<S.cut[0];i++)mark(0,i,String(i+1));
+      for(let j=0;j<S.cut[1];j++){
+        mark(1,j,String(j+1));
+        for(let i=0;i<S.cut[0];i++){
+          const col=S.sel[0].includes(i), hit=col&&S.sel[1].includes(j);
+          const el=tile(hit?'✦':'','crust '+(hit?'herb':col?'cheese':''));
+          if(i && i%first.b===0)el.classList.add('new-pie');
+        }
+      }
+    }else if(bulk){
+      for(let i=0;i<second.b;i++){
+        const el=mark(0,i,'');el.classList.add('bundle');
+        for(let k=0;k<first.a/second.b;k++)el.append(document.createElement('i'));
+      }
+    }else S.cut.forEach((n,p)=>{
+      tile(String(p+1)+'.','');
+      for(let i=0;i<n;i++){
+        const el=mark(p,i,'');el.classList.add('crust');
+        if(i && i%first.b===0)el.classList.add('new-pie');
+      }
+    });
+    hot.append(board);
+  }
   function layoutHotspots(S, legal) {
     hot.replaceChildren();
     const st = R.step(S);
     const ids = new Set(legal.map((a) => a.id));
+    if(counterMode(S)){
+      const c=counterGeometry();
+      for(let digit=0;digit<10;digit++){
+        const a=digit*Math.PI/5-Math.PI/2;
+        const b=button('key-'+digit,'dial-digit',String(digit),hot);
+        b.dataset.gaWorldObject='pizza-0';
+        Object.assign(b.style,{left:(c.x+c.r*Math.cos(a)-24)+'px',top:(c.y+c.r*Math.sin(a)-24)+'px'});
+      }
+    }
+    const current=R.task(S);
+    if(current.unit===6)portionBoard(S,current,st,ids);
+    if(current.kind==='batch' && st.id==='box'){
+      for(let i=0;i<5;i++){
+        const c=toScreen(140+i*180,512);
+        const b=button('slice-0-'+i,'box-pizza',S.sel[0].includes(i)?'✓':String(i+1),hot);
+        b.setAttribute('aria-pressed',String(S.sel[0].includes(i)));
+        b.setAttribute('aria-label',(i+1)+'. pizza');
+        Object.assign(b.style,{left:c.x+'px',top:c.y+'px'});
+      }
+    }
+    if(current.kind==='ruler'){
+      const {divisions,end}=current.data;
+      const rail=document.createElement('div');
+      rail.className='rail';
+      Object.assign(rail.style,{width:(cam.box.w-96)+'px',left:'48px',top:(cam.box.y+cam.box.h*.65)+'px'});
+      for(let i=0;i<=end*divisions;i++){
+        const tick=document.createElement('div');
+        tick.className='tick';
+        tick.style.left=(100*i/(end*divisions))+'%';
+        const labels=S.placed.filter(mark=>mark.index===i).map(mark=>mark.label==='?'?i+'/'+divisions:mark.label);
+        if(labels.length)tick.dataset.label=labels.join(' = ');
+        if(i%divisions===0)tick.dataset.unit=String(i/divisions);
+        if(st.kind==='choice' && st.label){
+          const b=button('pick-'+i,'pin',null,tick);
+          b.setAttribute('aria-label',i+' adım');
+        }
+        rail.append(tick);
+      }
+      hot.append(rail);
+    }
     for (const slot of pizzaSlots(S)) {
       const n = S.cut[slot.p] || 0;
       const T = R.task(S);
+      if(st.rank!==undefined && ids.has('pick-'+slot.p)){
+        const c=toScreen(slot.x,slot.y);
+        const f=T.data.order[slot.p];
+        const plate=button('pick-'+slot.p,'plate',f.a+'/'+f.b,hot);
+        Object.assign(plate.style,{left:c.x+'px',top:c.y+'px'});
+      }
       const tray = T.rep === 'tray';
-      const unequal = T.kind === 'judge' && T.data.unequal && slot.p === 0;
+      const unequal = (S.unequal ?? T.data.unequal) && slot.p === 0;
       for (let i = 0; i < n; i++) {
         const id = `slice-${slot.p}-${i}`;
         if (!ids.has(id)) continue;
+        if(T.kind==='assemble' && n>12){
+          const left=cam.box.x+cam.box.w/2-3*54;
+          const top=cam.box.y+cam.box.h*.56-2*54;
+          const b=button(id,'grid-slice',String(i+1),hot);
+          b.setAttribute('aria-pressed',String(S.sel[0].includes(i)));
+          Object.assign(b.style,{left:(left+i%6*54)+'px',top:(top+Math.floor(i/6)*54)+'px'});
+          continue;
+        }
         // Hedefler ≥48 px ve birbirini örtmez: dilim içinde yer yoksa hedefler numaralı kenar sekmelerine taşınır
         // (yuvarlakta daha geniş halka, tepside iki sıra). Dokunulan sekme aynı dilimi seçer.
         let cx, cy, rim = false;
@@ -320,10 +546,10 @@
     const ids = new Set(legal.map((a) => a.id));
     const indep = R.independent(S);
     book.replaceChildren();
-    const h = document.createElement('h2'); h.textContent = t(`phase.${lv.phase}`); book.append(h);
+    const h = document.createElement('h2'); h.textContent = T.v9 ? T.id+' · '+t('ticket'+T.id) : t(`phase.${lv.phase}`); book.append(h);
     const allFields = indep && T.steps.every((x) => x.kind === 'field');
     if (st.kind === 'field' || allFields) {
-      const rows = allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
+      const rows = T.unit>=6?[st]:['batch','assemble'].includes(T.kind) ? [st] : allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
       const list = document.createElement('div'); list.className = 'rows';
       for (const f of rows) {
         const row = document.createElement('div');
@@ -336,12 +562,23 @@
         row.prepend(lab);
         list.append(row);
       }
+      if(['batch','assemble'].includes(T.kind) && S.fieldOk.lcm){
+        const receipt=document.createElement('p');
+        receipt.className='prompt';
+        const pairs=T.data.order.map((f,i)=> f.a+'/'+f.b+' = '+(S.values['n'+(i+1)]||'?')+'/'+S.values.lcm);
+        receipt.textContent=pairs.join('   ·   ');
+        if(Number(S.values.lcm)!==T.data.L) receipt.textContent+=' · '+t('bundled',{k:Number(S.values.lcm)/T.data.L});
+        book.append(receipt);
+      }
       book.append(list);
       if (S.focus) {
         const pad = document.createElement('div'); pad.className = 'keypad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', t('ui.keypad'));
-        for (const k of [7, 8, 9, 4, 5, 6, 1, 2, 3]) button(`key-${k}`, 'key', String(k), pad);
+        if(counterMode(S)){
+          pad.classList.add('dial-control');
+          const cue=document.createElement('p'); cue.className='prompt';cue.textContent=t('dialHelp');book.append(cue);
+        } else for (const k of [7, 8, 9, 4, 5, 6, 1, 2, 3]) button(`key-${k}`, 'key', String(k), pad);
         button('key-del', 'key', '⌫', pad).setAttribute('aria-label', t('ui.del'));
-        button('key-0', 'key', '0', pad);
+        if(!counterMode(S)) button('key-0', 'key', '0', pad);
         const chk = button('check', 'key check', t('ui.check'), pad);
         if (!S.turn && st.kind === 'field') chk.dataset.gaPrompt = 'check';
         book.append(pad);
@@ -352,7 +589,15 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t(st.prompt.key, { ...varsOf(T), ...(st.prompt.vars || {}) }); book.append(p);
       // İlk ekranda tek yönlendirme: soru satırı seçenek türünü ("pick") işaret eder.
       if (!S.turn && S.li === 0) p.dataset.gaPrompt = 'pick';
-      for (const o of st.options) button(`pick-${o.id}`, 'opt', t(o.text, varsOf(T)), book);
+      if(st.label){
+        p.textContent=st.label==='?'?t('between'):st.label+' · '+t('place');
+      } else if(st.rank!==undefined){
+        const sequence=S.placed.map(({index})=>T.data.order[index]);
+        const output=document.createElement('p');
+        output.className='prompt';
+        output.textContent=sequence.map(f=>f.a+'/'+f.b).join(T.data.descending?' > ':' < ');
+        book.append(output);
+      } else for (const o of st.options) button(`pick-${o.id}`, 'opt', t(o.text, varsOf(T)), book);
     } else if (st.kind === 'judge') {
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.judge', { b: st.claim.b }); book.append(p);
       const row = document.createElement('div'); row.className = 'pair';
@@ -361,10 +606,11 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
-      button('serve', 'key check wide', t('ui.serve'), book);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.unit===6?t(T.kind==='bulk'?'selectBulk':T.kind==='repeat'?'selectRepeat':st.pizza?'selectRow':'selectCol',{i:st.pizza+1,b:T.data.order[0].b}):T.kind==='batch' ? t(st.id==='box'?'boxPrompt':'portionPrompt') : T.kind==='assemble' ? t(T.data.op>0?'serveAdd':'serveSub') : T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      if(T.kind==='ledger') p.textContent=T.data.ingredients ? t(S.transfers.length?'addCheese':'addMushroom') : t(st.delta<0?'removePortion':'addPortion',{n:Math.abs(st.delta)});
+      button('serve', 'key check wide', t(T.unit===6?'applyPart':T.kind==='ledger'?'lockPortion':'ui.serve'), book);
     } else if (st.kind === 'cut') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.change ? t('recutCut') : T.data.mixed && st.pizza ? t('mixedCut') : T.v9 && T.id==='006' ? t(st.pizza?'cutRight':'cutLeft') : t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
     }
   }
   const varsOf = (T) => { const o = T.data.order; return { a: o[0]?.a, b: o[0]?.b, c: o[1]?.a, d: o[1]?.b, L: T.data.L }; };
@@ -381,10 +627,12 @@
   function renderHud(S) {
     const lv = R.level(S);
     hud.level.textContent = t('hud.level', { n: lv.n, unit: lv.unit, phase: t(`phase.${lv.phase}`) });
-    hud.goal.textContent = t(`goal.unit${lv.unit}`);
+    hud.goal.textContent = R.task(S).v9 ? t('goalV'+lv.n) : t(`goal.unit${lv.unit}`);
     hud.progress.textContent = t('hud.task', { i: Math.min(S.ti + 1, lv.count), n: lv.count, s: S.served });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
     fb.textContent = t(f.key, { ...varsOf(R.task(S)), ...(f.vars || {}) });
+    if(R.task(S).kind==='ruler' && f.key==='fb.tick' && f.vars?.i!=null) fb.textContent=f.vars.i+' / '+f.vars.d+' · '+fb.textContent;
+    if (R.task(S).v9 && (f.key === 'fb.listen' || f.key === 'intro.concept') && R.task(S).id !== '001') fb.textContent = t('ticket'+R.task(S).id);
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
@@ -434,7 +682,11 @@
   }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
-    if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    if (p.savedSnapshot) { try {
+      const saved=p.savedSnapshot;
+      K.api.reset(saved.seed || 1);
+      K.api.restore(R.migrate(saved,K.api.snapshot()));
+    } catch { /* bozuk kayıt: baştan */ } }
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) jump(li); }
     render();
   });
@@ -465,6 +717,7 @@
   function render() {
     const S = K.S;
     const legal = K.api.legalActions();
+    if (S.done) { hot.replaceChildren(); book.replaceChildren(); renderHud(S); dirty = true; return; }
     layoutHotspots(S, legal);
     renderNotebook(S, legal);
     renderTools(S, legal);
@@ -488,7 +741,7 @@
     const seed = K.S.seed;
     const H = window.GAKernel(R);
     H.api.reset(seed);
-    return { version: 1, fill: 'pizza-u1-4', routes: [{ seed, actions: R.solve(H.S) }] };
+    return { version: 1, fill: 'pizza-v9-opening-and-practice', routes: [{ seed, actions: R.solve(H.S) }] };
   };
   window.__GA__ = K.api;
   const seed = Number(params.get('seed')) || 1;
@@ -498,7 +751,7 @@
   render();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   (function loop(now) {
-    if (dirty || !reduced.matches) { dirty = false; drawWorld(now); }
+    if (dirty || (!reduced.matches && !FAST && !document.hidden)) { dirty = false; drawWorld(now); }
     requestAnimationFrame(loop);
   })(performance.now());
 })();

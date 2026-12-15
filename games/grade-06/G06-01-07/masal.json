@@ -2,7 +2,7 @@
   "id": "G06-01-07",
   "subjectId": "MAT",
   "title": "Pizza İmparatorluğu",
-  "topic": "Kesirler: kavram, denklik, toplama (dikey dilim: birim 1–4)",
+  "topic": "Kesirler • eş paylaşım, denklik, sıralama, toplama ve çıkarma",
   "entry": "games/G06-01-07/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
@@ -14,19 +14,21 @@
   "levels": [
     {
       "levelId": "G06-01-07-L01",
-      "title": "Eş dilim keşfi",
+      "title": "Eşit parçalar",
       "phase": "model",
       "outcomeIds": [],
       "errorCodes": [
         "E_CONCEPT_DEN",
         "E_UNEQUAL",
         "E_NUM_COUNT",
-        "E_DEN_COUNT"
+        "E_DEN_COUNT",
+        "E_PARTWHOLE",
+        "E_SWAP"
       ]
     },
     {
       "levelId": "G06-01-07-L02",
-      "title": "Siparişi hazırla",
+      "title": "Pay ve payda",
       "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
@@ -38,181 +40,281 @@
     },
     {
       "levelId": "G06-01-07-L03",
-      "title": "Çırağın kesimi",
-      "phase": "diagnostic",
+      "title": "Kesir türleri",
+      "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_UNEQUAL",
-        "E_PARTWHOLE",
-        "E_DEN_COUNT"
-      ]
-    },
-    {
-      "levelId": "G06-01-07-L04",
-      "title": "Tek başına sipariş",
-      "phase": "independent",
-      "outcomeIds": [],
-      "errorCodes": [
-        "E_DEN_COUNT",
         "E_NUM_COUNT",
-        "E_SWAP",
+        "E_DEN_COUNT",
         "E_PARTWHOLE"
       ]
     },
     {
+      "levelId": "G06-01-07-L04",
+      "title": "Denk kesirler",
+      "phase": "guided",
+      "outcomeIds": [],
+      "errorCodes": [
+        "E_NOT_EQUIV",
+        "E_NUM_COUNT",
+        "E_DEN_COUNT",
+        "E_CONCEPT_EQ"
+      ]
+    },
+    {
       "levelId": "G06-01-07-L05",
-      "title": "Aynı miktar, büyük dilim",
+      "title": "Genişletme",
       "phase": "model",
       "outcomeIds": [],
       "errorCodes": [
-        "E_CONCEPT_EQ",
         "E_NOT_EQUIV",
-        "E_DEN_COUNT",
-        "E_NUM_COUNT"
+        "E_NUM_COUNT",
+        "E_REDUCE_NUM_ONLY",
+        "E_SCALE_DEN"
       ]
     },
     {
       "levelId": "G06-01-07-L06",
-      "title": "Sadeleştirme tezgâhı",
+      "title": "Sadeleştirme",
       "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_NOT_COMMON",
         "E_NOT_EQUIV",
+        "E_NUM_COUNT",
         "E_REDUCE_NUM_ONLY",
-        "E_DEN_COUNT",
-        "E_NUM_COUNT"
+        "E_NOT_COMMON"
       ]
     },
     {
       "levelId": "G06-01-07-L07",
-      "title": "Yarım kalan sadeleştirme",
-      "phase": "diagnostic",
+      "title": "Eşit pay/payda karşılaştırma",
+      "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_REDUCE_NUM_ONLY",
-        "E_NOT_EQUIV"
+        "E_ORDER"
       ]
     },
     {
       "levelId": "G06-01-07-L08",
-      "title": "Tek başına sadeleştir",
-      "phase": "independent",
+      "title": "Farklı payda karşılaştırma",
+      "phase": "guided",
       "outcomeIds": [],
       "errorCodes": [
-        "E_NOT_COMMON",
-        "E_NOT_EQUIV",
-        "E_REDUCE_NUM_ONLY"
+        "E_ORDER",
+        "E_MATCH"
       ]
     },
     {
       "levelId": "G06-01-07-L09",
-      "title": "Tabakları birleştir",
-      "phase": "model",
+      "title": "Sayı doğrusu",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_CONCEPT_ADD",
-        "E_NUM_COUNT"
+        "E_MARK"
       ]
     },
     {
       "levelId": "G06-01-07-L10",
-      "title": "Eş paydalı toplama",
+      "title": "Eşit paydalı toplama",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
+        "E_INVERSE",
+        "E_DEN_SUM",
         "E_ADD_NUM",
-        "E_DEN_SUM"
+        "E_REMOVE",
+        "E_REDUCE"
       ]
     },
     {
       "levelId": "G06-01-07-L11",
-      "title": "Payda toplanır mı?",
-      "phase": "diagnostic",
+      "title": "Eşit paydalı çıkarma",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_DEN_SUM"
+        "E_INVERSE",
+        "E_DEN_SUM",
+        "E_ADD_NUM",
+        "E_REMOVE",
+        "E_REDUCE"
       ]
     },
     {
       "levelId": "G06-01-07-L12",
-      "title": "Tek başına topla",
-      "phase": "independent",
+      "title": "Ortak payda",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
+        "E_DEN_SUM",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_SCALE_DEN",
+        "E_SCALE_NUM",
+        "E_UNLIKE_PARTS",
         "E_ADD_NUM",
-        "E_DEN_SUM"
+        "E_REMOVE",
+        "E_REDUCE",
+        "E_NUM_COUNT"
       ]
     },
     {
       "levelId": "G06-01-07-L13",
-      "title": "Farklı dilimler",
-      "phase": "model",
-      "outcomeIds": [
-        "G6-MAT-4",
-        "G6-MAT-7"
-      ],
-      "errorCodes": [
-        "E_UNLIKE_PARTS",
-        "E_DEN_SUM",
-        "E_DEN_COUNT"
-      ]
-    },
-    {
-      "levelId": "G06-01-07-L14",
-      "title": "Ortak payda tarifi",
+      "title": "Farklı paydalı toplama",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-4",
         "G6-MAT-7"
       ],
       "errorCodes": [
+        "E_DEN_SUM",
         "E_LCM",
         "E_NOT_MULTIPLE",
-        "E_DEN_SUM",
         "E_SCALE_DEN",
         "E_SCALE_NUM",
+        "E_UNLIKE_PARTS",
         "E_ADD_NUM",
-        "E_DEN_COUNT",
+        "E_REMOVE",
+        "E_REDUCE",
+        "E_NUM_COUNT"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L14",
+      "title": "Farklı paydalı çıkarma",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_DEN_SUM",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_SCALE_DEN",
+        "E_SCALE_NUM",
+        "E_UNLIKE_PARTS",
+        "E_ADD_NUM",
+        "E_REMOVE",
+        "E_REDUCE",
         "E_NUM_COUNT"
       ]
     },
     {
       "levelId": "G06-01-07-L15",
-      "title": "Çırağın toplaması",
-      "phase": "diagnostic",
+      "title": "Bir bütünü aşan toplam",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_DEN_SUM",
+        "E_WHOLE",
+        "E_MIXED",
+        "E_BORROW",
         "E_SCALE_NUM",
-        "E_ADD_NUM"
+        "E_DEN_SUM",
+        "E_NUM_COUNT",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_ADD_NUM",
+        "E_REDUCE"
       ]
     },
     {
       "levelId": "G06-01-07-L16",
-      "title": "Tek başına ortak payda",
-      "phase": "independent",
+      "title": "Tam sayılı toplama",
+      "phase": "partial",
       "outcomeIds": [
         "G6-MAT-4",
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_NOT_MULTIPLE",
+        "E_WHOLE",
+        "E_MIXED",
+        "E_BORROW",
         "E_SCALE_NUM",
-        "E_ADD_NUM",
         "E_DEN_SUM",
-        "E_SCALE_DEN",
+        "E_NUM_COUNT",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_ADD_NUM",
         "E_REDUCE"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L17",
+      "title": "Tam sayılı çıkarma",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_WHOLE",
+        "E_MIXED",
+        "E_BORROW",
+        "E_SCALE_NUM",
+        "E_DEN_SUM",
+        "E_NUM_COUNT",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_ADD_NUM",
+        "E_REDUCE"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L18",
+      "title": "Doğal sayı ile çarpma",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_AREA",
+        "E_REPEAT",
+        "E_PRODUCT",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L19",
+      "title": "Kesrin kesri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_AREA",
+        "E_REPEAT",
+        "E_PRODUCT",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L20",
+      "title": "İleri çarpma",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_AREA",
+        "E_REPEAT",
+        "E_PRODUCT",
+        "E_REDUCE",
+        "E_MIXED"
       ]
     }
   ],
@@ -221,22 +323,33 @@
     "E_NUM_COUNT": "G06-01-07-L02",
     "E_SWAP": "G06-01-07-L02",
     "E_CONCEPT_DEN": "G06-01-07-L01",
-    "E_UNEQUAL": "G06-01-07-L03",
+    "E_UNEQUAL": "G06-01-07-L01",
     "E_PARTWHOLE": "G06-01-07-L03",
-    "E_NOT_EQUIV": "G06-01-07-L05",
-    "E_CONCEPT_EQ": "G06-01-07-L05",
+    "E_NOT_EQUIV": "G06-01-07-L04",
+    "E_CONCEPT_EQ": "G06-01-07-L04",
     "E_NOT_COMMON": "G06-01-07-L06",
     "E_REDUCE": "G06-01-07-L06",
-    "E_REDUCE_NUM_ONLY": "G06-01-07-L07",
+    "E_REDUCE_NUM_ONLY": "G06-01-07-L06",
     "E_DEN_SUM": "G06-01-07-L11",
     "E_ADD_NUM": "G06-01-07-L10",
     "E_CONCEPT_ADD": "G06-01-07-L09",
     "E_UNLIKE_PARTS": "G06-01-07-L13",
-    "E_LCM": "G06-01-07-L14",
-    "E_NOT_MULTIPLE": "G06-01-07-L14",
-    "E_SCALE_DEN": "G06-01-07-L14",
-    "E_SCALE_NUM": "G06-01-07-L15",
-    "E_METHOD": "G06-01-07-L14"
+    "E_LCM": "G06-01-07-L12",
+    "E_NOT_MULTIPLE": "G06-01-07-L12",
+    "E_SCALE_DEN": "G06-01-07-L12",
+    "E_SCALE_NUM": "G06-01-07-L12",
+    "E_METHOD": "G06-01-07-L14",
+    "E_MARK": "G06-01-07-L09",
+    "E_ORDER": "G06-01-07-L07",
+    "E_MATCH": "G06-01-07-L08",
+    "E_INVERSE": "G06-01-07-L10",
+    "E_REMOVE": "G06-01-07-L11",
+    "E_WHOLE": "G06-01-07-L15",
+    "E_MIXED": "G06-01-07-L16",
+    "E_BORROW": "G06-01-07-L17",
+    "E_AREA": "G06-01-07-L19",
+    "E_REPEAT": "G06-01-07-L18",
+    "E_PRODUCT": "G06-01-07-L20"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
