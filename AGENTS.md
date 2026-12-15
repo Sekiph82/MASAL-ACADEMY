@@ -10,7 +10,7 @@
 9. Mevcut kullanıcı değişikliklerini koru; destructive git işlemleri yapma. Küçük commitler; yetkili remote varsa push. Her oturumda reports/status.md güncelle. Onay bekleyen işi atlayıp bağımsız işleri sürdür.
 10. Oyunlar ortak SDK, erişilebilir dokunmatik kontrol, Türkçe arayüz, ses kapatma, süre baskısı olmadan öğrenme, offline kayıt ve kaynak manifesti içermeli. Üretim hızı uğruna pedagojiyi düşürme.
 
-Codex ve diğer ajanlar aynı kurallara tabidir. CLAUDE.md ile çelişki varsa daha sıkı kuralı uygula ve raporla.
+Claude Code tüm oyunların tek geliştiricisidir. CLAUDE.md ile çelişki varsa daha sıkı kuralı uygula ve raporla.
 
 
 ## Bağlayıcı güncelleme v3

@@ -1,6 +1,6 @@
 # MASAL Academy — Oyun Sözleşmesi (GAME_CONTRACT v1)
 
-Durum: **yürürlükte, v1** (2026-12-15). Sahibi: Claude (platform). Codex ve Claude'un yazdığı **her** oyun bu
+Durum: **yürürlükte, v1** (2026-12-15). Sahibi: Claude (platform). Claude'un yazdığı **her** oyun bu
 sözleşmeye uyar. Geriye dönük uyumsuz değişiklik yalnız yeni sürümle (v2) ve geçiş planıyla yapılır
 (bkz. `MULTI_AGENT_RULES.md` §5). Bağlayıcı belgeler aynen geçerlidir: `CLAUDE.md`, `docs/DEEP_LEARNING.md`,
 `docs/ACADEMIC_TRANSFER.md`, `docs/GAME_QUALITY.md`, `docs/TABLET_FIRST.md`, `docs/GAME_ANYTHING.md`,
@@ -15,7 +15,7 @@ serbesttir; ancak ortak dosyalar (§2) kopyalanmaz, eşitlenir.
 
 Her oyun tek klasördür: `games/grade-06/<GAME_ID>/` (ID `docs/GAME_CATALOG.json` ve `GAME_OWNERSHIP.json` ile aynı).
 
-Yeni oyun iskelesiyle başlar (v1.1, geriye uyumlu ek): `node scripts/new-game.mjs <GAME_ID> --owner <claude|codex>`.
+Yeni oyun iskelesiyle başlar (v1.1, geriye uyumlu ek): `node scripts/new-game.mjs <GAME_ID> --owner <claude>`.
 İskele upstream `ga init --engine plain` paketini üretir, örnek oyunu `templates/masal-plain` ile değiştirir (öğrenme motoru:
 aşama, yardım düzeyi, hata kodu, deneme olayları, bağımsız mod, doğrulama tanığı, dünya tabelaları, klavye yansıtmalı tuş
 takımı) ve `tests/unit/games/<ID>.test.ts`, `tests/e2e/games/<ID>.spec.ts` dosyalarını yazar. Sahibi olmayan ajan için durur.

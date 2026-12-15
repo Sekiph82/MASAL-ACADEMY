@@ -15,9 +15,9 @@ const run = (...a: string[]) => spawnSync(process.execPath, [script, ...a, '--ou
 
 describe.skipIf(!existsSync(ga))('oyun iskelesi', () => {
   it('sahibi olmayan ajan iskele üretemez', () => {
-    const r = run('G06-01-07', '--owner', 'claude');
+    const r = run('G06-01-07', '--owner', 'unauthorized');
     expect(r.status).toBe(1);
-    expect(r.stderr).toMatch(/sahibi codex/);
+    expect(r.stderr).toMatch(/sahibi claude/);
   });
 
   it('iskele eksiksiz, yer tutucusuz ve doğru yolla bitirilebilir', { timeout: 120_000 }, () => {
