@@ -14,9 +14,9 @@
     { n: 1, unit: 1, phase: 'model', count: 6 },
     { n: 2, unit: 1, phase: 'guided', count: 6 },
     { n: 3, unit: 1, phase: 'guided', count: 6 },
-    { n: 4, unit: 1, phase: 'independent', count: 5 },
-    { n: 5, unit: 2, phase: 'model', count: 3 },
-    { n: 6, unit: 2, phase: 'guided', count: 3 },
+    { n: 4, unit: 2, phase: 'guided', count: 6 },
+    { n: 5, unit: 2, phase: 'model', count: 6 },
+    { n: 6, unit: 2, phase: 'guided', count: 6 },
     { n: 7, unit: 2, phase: 'diagnostic', count: 3 },
     { n: 8, unit: 2, phase: 'independent', count: 5 },
     { n: 9, unit: 3, phase: 'model', count: 3 },
@@ -33,7 +33,7 @@
   const ERROR_TO_LEVEL = {
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
     E_UNEQUAL: LV(1), E_PARTWHOLE: LV(3),
-    E_NOT_EQUIV: LV(5), E_CONCEPT_EQ: LV(5), E_NOT_COMMON: LV(6), E_REDUCE: LV(6), E_REDUCE_NUM_ONLY: LV(7),
+    E_NOT_EQUIV: LV(4), E_CONCEPT_EQ: LV(4), E_NOT_COMMON: LV(6), E_REDUCE: LV(6), E_REDUCE_NUM_ONLY: LV(6),
     E_DEN_SUM: LV(11), E_ADD_NUM: LV(10), E_CONCEPT_ADD: LV(9),
     E_UNLIKE_PARTS: LV(13), E_LCM: LV(14), E_NOT_MULTIPLE: LV(14), E_SCALE_DEN: LV(14), E_SCALE_NUM: LV(15), E_METHOD: LV(14),
   };
@@ -255,6 +255,23 @@
       id, unit:1, rep:'round', kind:'concept', v9:true,
       data:{order:[fr(a,b)], ...data}, steps
     });
+    // Sol pizza siparişin değişmeyen büyüklüğünü gösterir.
+    // Sağ pizza öğrencinin çarpanına göre yeniden kesilir.
+    const transform = (id,a,b,k) => {
+      const reduce = Number(id)>=31;
+      const factor = reduce ? 1/k : k;
+      const c = Math.round(a*factor), d = Math.round(b*factor);
+      const steps = [];
+      if (id==='029' || id==='035') steps.push(reason('both','E_REDUCE_NUM_ONLY'));
+      if (id==='036') steps.push(field('midN',12,'field.midN'),field('midD',18,'field.midD'),field('nextDiv',6,'field.nextDiv'));
+      if (Number(id)>=25) steps.push(field(reduce?'group':'split', k, reduce?'field.group':'field.split'));
+      else steps.push(cutStep(1,d));
+      steps.push(field('newD',d,'field.newD'),field('newN',c,'field.newN'));
+      if(d>12) steps.push(field('packs',a,'field.packs'),field('singles',0,'field.singles'));
+      else steps.push(selectStep(1,c));
+      if (['019','022','023'].includes(id)) steps.push(reason('sameArea','E_CONCEPT_EQ'));
+      return { ...order(id,a,b,steps,{target:fr(c,d),change:true,reduce,k}), unit:2 };
+    };
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -287,6 +304,15 @@
       trays('015',7,4),trays('016',5,2),
       order('017',3,8,[...portion(3,8),reason('under','E_PARTWHOLE'),...portion(8,8,1),reason('exact','E_PARTWHOLE'),...portion(3,8,2),reason('over','E_PARTWHOLE')],{order:[fr(3,8),fr(8,8),fr(3,8)],classify:true}),
       trays('018',17,6),
+      transform('019',1,2,2),transform('020',1,2,4),transform('021',2,3,2),
+      transform('022',3,4,2),transform('023',2,5,2),
+      order('024',1,3,[choice('odd',shuffle(t,[3,6,9,10].map((d,i)=>({
+        id:String(d),text:'odd'+d,correct:d===10,error:'E_NOT_EQUIV'
+      }))),{key:'oddQ'}),field('proof',12,'field.proof')],{odd:true}),
+      transform('025',2,3,3),transform('026',3,5,4),transform('027',5,6,3),
+      transform('028',4,7,4),transform('029',2,3,4),transform('030',3,4,5),
+      transform('031',6,8,2),transform('032',8,12,4),transform('033',6,18,6),
+      transform('034',15,25,5),transform('035',12,18,6),transform('036',24,36,12),
     ];
   }
 
@@ -295,6 +321,7 @@
     const byUnit = { 1: u1Fractions(t, 14), 2: u2Pairs(t, 14), 3: u3Pairs(t, 14), 4: u4Pairs(t, 14) };
     const used = { 1: 0, 2: 0, 3: 0, 4: 0 };
     for (const level of LEVELS) {
+      if (level.n <= 6) continue;
       const list = [];
       for (let i = 0; i < level.count; i++) {
         const p = byUnit[level.unit][used[level.unit]++ % byUnit[level.unit].length];
@@ -304,9 +331,7 @@
       tasks[level.id] = list;
     }
     const orders = openingOrders(t);
-    tasks[LV(1)] = orders.slice(0,6);
-    tasks[LV(2)] = orders.slice(6,12);
-    tasks[LV(3)] = orders.slice(12,18);
+    for(let i=0;i<6;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
     return tasks;
   }
 
@@ -333,10 +358,11 @@
     S.unequal = !!T.data.unequal;
     if (T.data.initial) S.cut[0] = T.data.initial;
     if (T.kind === 'judge' || S.unequal) S.cut[0] = o[0].b;
+    if (T.data.odd) { S.cut=[3,6,9,10]; S.sel=[[0],[0,1],[0,1,2],[0,1,2,3]]; }
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
     if (T.unit === 3) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
     if (T.unit === 4) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); S.cut[1] = o[1].b; S.sel[1] = range(o[1].a); }
-    S.feedback = { key: T.data.mixed ? 'intro.trays' : independent(S) ? 'fb.independentStart' : `intro.${T.kind}`, tone: 'info', vars: orderVars(T) };
+    S.feedback = { key: T.data.change ? (T.data.reduce ? 'intro.merge' : 'intro.split') : T.data.mixed ? 'intro.trays' : independent(S) ? 'fb.independentStart' : `intro.${T.kind}`, tone: 'info', vars: orderVars(T) };
     const firstField = task(S).steps.find((s) => s.kind === 'field');
     if (firstField && (independent(S) || step(S).kind === 'field')) S.focus = step(S).kind === 'field' ? step(S).id : firstField.id;
   }
@@ -444,6 +470,11 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if (T.data.change || T.data.odd) {
+      const error = ['group','nextDiv'].includes(st.id) ? 'E_NOT_COMMON'
+        : (st.id==='split' ? 'E_SCALE_DEN' : 'E_NOT_EQUIV');
+      return {ok:false,error,key:'fb.'+st.id};
+    }
     if (st.id === 'rest') return {ok:false,error:'E_PARTWHOLE',key:'fb.rest'};
     if (['trays','total','leftover'].includes(st.id)) return {ok:false,error:'E_PARTWHOLE',key:'fb.'+st.id};
     if (st.id === 'whole') return {ok:false,error:'E_PARTWHOLE',key:'fb.whole'};
@@ -526,7 +557,7 @@
         const ok = n === st.expect;
         attempt(S, st.pizza && T.v9 ? 'cut'+(st.pizza+1) : 'cut', ok, 'E_DEN_COUNT', n);
         if (ok) { S.feedback = { key: 'fb.cutOk', tone: 'ok', vars: { n } }; advanceStep(S); }
-        else { S.taskWrong = true; S.feedback = { key: T.unit === 4 ? 'fb.cutCommon' : 'fb.cutWrong', tone: 'warn', vars: { n, ...orderVars(T), ...(T.v9 ? T.data.order[st.pizza] : {}) } }; }
+        else { S.taskWrong = true; S.feedback = { key: T.unit === 4 ? 'fb.cutCommon' : 'fb.cutWrong', tone: 'warn', vars: { n, ...orderVars(T), ...(T.v9 ? T.data.order[st.pizza] ?? T.data.target : {}) } }; }
         return;
       }
       if (id.startsWith('slice-')) {
@@ -542,7 +573,7 @@
         const k = S.sel[st.pizza].length;
         const ok = k === st.expect;
         attempt(S, st.pizza && T.v9 ? 'select'+(st.pizza+1) : 'select', ok, 'E_NUM_COUNT', k);
-        if (ok) { S.feedback = { key: 'fb.selectOk', tone: 'ok', vars: { k, n: S.cut[st.pizza] } }; advanceStep(S); }
+        if (ok) { if(T.data.change) S.sel[st.pizza]=Array.from({length:k},(_,i)=>i); S.feedback = { key: 'fb.selectOk', tone: 'ok', vars: { k, n: S.cut[st.pizza] } }; advanceStep(S); }
         else { S.taskWrong = true; S.feedback = { key: 'fb.selectWrong', tone: 'warn', vars: { k, e: st.expect } }; }
         return;
       }
@@ -583,6 +614,10 @@
           const r = checkField(S, f, S.values[f.id] || '');
           if (r.ok) {
             S.fieldOk[f.id] = true;
+            if (T.data.change) {
+              if (f.id==='group'||f.id==='split') S.cut[1]=T.data.target.b;
+              if (f.id==='packs') S.sel[1]=Array.from({length:T.data.k*Number(S.values.packs)},(_,i)=>i);
+            }
             if (r.update) for (const x of fieldSteps(S)) if (x.id in r.update) x.expect = r.update[x.id];
             attempt(S, f.id, true, null, S.values[f.id]);
             continue;
@@ -710,6 +745,7 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
+    if(T.data.change && ['cut','select'].includes(st.kind)) return 'hint.recut.'+lvl;
     if (st.kind === 'field') return `hint.${S.focus || st.id}.${lvl}`;
     return `hint.${st.kind}${T.unit}.${lvl}`;
   }

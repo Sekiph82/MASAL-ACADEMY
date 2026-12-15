@@ -75,10 +75,23 @@
 
   // ------------------------------------------------------------ yerleşim: pizzalar
   // Görev türüne göre hangi pizzaların görüneceği ve konumları (dünya koordinatı).
+  function counterMode(S) {
+    const T=R.task(S);
+    return !S.done && T.v9 && !T.data.odd && !T.data.change && T.data.order.length===1 && R.step(S).kind==='field';
+  }
+  function counterGeometry() {
+    const {x,y,w,h}=cam.box;
+    return {x:x+w*.5,y:y+h*.58,r:Math.max(102,Math.min(190,h*.31,w*.32))};
+  }
   function pizzaSlots(S) {
+    if(counterMode(S)){
+      const c=counterGeometry();
+      return [{p:0,x:(c.x-cam.ox)/cam.s,y:(c.y-cam.oy)/cam.s,r:(c.r-40)/cam.s}];
+    }
     const T = R.task(S);
     const u = T.unit;
     const r = 150;
+    if (T.data.odd) return [0,1,2,3].map(p=>({p,x:125+245*p,y:520,r:106}));
     if (T.v9 && T.data.order.length === 3) return [0,1,2].map(p=>({p,x:175+320*p,y:535,r:140}));
     if (T.v9 && T.data.order.length === 2) return [{p:0,x:260,y:510,r:165},{p:1,x:740,y:510,r:165}];
     if (u === 1) return [{ p: 0, x: 470, y: 560, r: 190 }];
@@ -214,6 +227,24 @@
       }
       g.restore();
     }
+    if (T.data.change && p===1 && n) {
+      if (T.id==='023' && R.step(S).id==='sameArea') {
+        g.save();
+        const end=2*Math.PI*2/5-Math.PI/2;
+        g.fillStyle='rgba(24,124,102,.35)';
+        g.beginPath();g.moveTo(x,y);g.arc(x,y,r,-Math.PI/2,end);g.closePath();g.fill();
+        g.lineWidth=4;g.strokeStyle='#176456';g.setLineDash([7,5]);
+        for(let i=0;i<5;i++){
+          const angle=2*Math.PI*i/5-Math.PI/2;
+          g.beginPath();g.moveTo(x,y);g.lineTo(x+r*Math.cos(angle),y+r*Math.sin(angle));g.stroke();
+        }
+        g.restore();
+      }
+      // Kaynak porsiyonun yayı sağdaki kesimin üzerine taşınır.
+      const f=T.data.order[0];
+      g.beginPath();g.arc(x,y,r*.9,-Math.PI/2,Math.PI*2*f.a/f.b-Math.PI/2);
+      g.strokeStyle='#176456';g.lineWidth=8;g.stroke();
+    }
     // kesim çizgileri
     if (n > 1) {
       g.strokeStyle = '#5a2d14aa'; g.lineWidth = 3;
@@ -224,7 +255,7 @@
       }
     }
     // sayaç: seçilen / toplam
-    if (n) {
+    if (n && !counterMode(S)) {
       g.fillStyle = '#fffdf6'; roundRect(x - 62, y + r * 1.0, 124, 50, 16, true);
       g.fillStyle = '#7a2e12'; g.font = `700 32px ${col('--ga-font', 'sans-serif')}`; g.textAlign = 'center';
       g.fillText(`${sel.size}/${n}`, x, y + r * 1.0 + 26); g.textAlign = 'start';
@@ -254,9 +285,29 @@
     const S = K.S;
     drawBackdrop(now);
     g.save(); g.translate(cam.ox, cam.oy); g.scale(cam.s, cam.s);
-    drawCustomer(S, now);
+    if(!counterMode(S)) drawCustomer(S, now);
     for (const slot of pizzaSlots(S)) drawPizza(S, slot, now);
     drawEndingWorld(now);
+    if(counterMode(S)){
+      const c=counterGeometry();
+      g.save(); g.setTransform(canvas.width/cam.W,0,0,canvas.height/cam.H,0,0);
+      const ring=(radius,color,width,end=1)=>{
+        g.beginPath(); g.arc(c.x,c.y,radius,-Math.PI/2,Math.PI*2*end-Math.PI/2);
+        g.strokeStyle=color;g.lineWidth=width;g.stroke();
+      };
+      ring(c.r,'#593720',58);ring(c.r,'#b77944',50);
+      const value=Number(S.values[S.focus]||0);
+      const n=S.cut[0], radius=c.r-34;
+      ring(radius,'#fff3cf',10);
+      ring(radius,value>n?'#bd382b':'#177965',10,Math.min(1,value/n));
+      for(let j=0;j<n;j++){
+        const a=j*Math.PI*2/n-Math.PI/2;
+        g.beginPath();g.moveTo(c.x+Math.cos(a)*(radius-6),c.y+Math.sin(a)*(radius-6));
+        g.lineTo(c.x+Math.cos(a)*(radius+6),c.y+Math.sin(a)*(radius+6));
+        g.strokeStyle='#553324';g.lineWidth=2;g.stroke();
+      }
+      g.restore();
+    }
     g.restore();
     if (pulse && now - pulse.start < 600 && !reduced.matches) {
       g.fillStyle = pulse.kind === 'ok' ? 'rgba(60,170,90,0.10)' : 'rgba(200,80,40,0.10)';
@@ -288,6 +339,15 @@
     hot.replaceChildren();
     const st = R.step(S);
     const ids = new Set(legal.map((a) => a.id));
+    if(counterMode(S)){
+      const c=counterGeometry();
+      for(let digit=0;digit<10;digit++){
+        const a=digit*Math.PI/5-Math.PI/2;
+        const b=button('key-'+digit,'dial-digit',String(digit),hot);
+        b.dataset.gaWorldObject='pizza-0';
+        Object.assign(b.style,{left:(c.x+c.r*Math.cos(a)-24)+'px',top:(c.y+c.r*Math.sin(a)-24)+'px'});
+      }
+    }
     for (const slot of pizzaSlots(S)) {
       const n = S.cut[slot.p] || 0;
       const T = R.task(S);
@@ -369,9 +429,12 @@
       book.append(list);
       if (S.focus) {
         const pad = document.createElement('div'); pad.className = 'keypad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', t('ui.keypad'));
-        for (const k of [7, 8, 9, 4, 5, 6, 1, 2, 3]) button(`key-${k}`, 'key', String(k), pad);
+        if(counterMode(S)){
+          pad.classList.add('dial-control');
+          const cue=document.createElement('p'); cue.className='prompt';cue.textContent=t('dialHelp');book.append(cue);
+        } else for (const k of [7, 8, 9, 4, 5, 6, 1, 2, 3]) button(`key-${k}`, 'key', String(k), pad);
         button('key-del', 'key', '⌫', pad).setAttribute('aria-label', t('ui.del'));
-        button('key-0', 'key', '0', pad);
+        if(!counterMode(S)) button('key-0', 'key', '0', pad);
         const chk = button('check', 'key check', t('ui.check'), pad);
         if (!S.turn && st.kind === 'field') chk.dataset.gaPrompt = 'check';
         book.append(pad);
@@ -391,10 +454,10 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
       button('serve', 'key check wide', t('ui.serve'), book);
     } else if (st.kind === 'cut') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.mixed && st.pizza ? t('mixedCut') : T.v9 && T.id==='006' ? t(st.pizza?'cutRight':'cutLeft') : t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.change ? t('recutCut') : T.data.mixed && st.pizza ? t('mixedCut') : T.v9 && T.id==='006' ? t(st.pizza?'cutRight':'cutLeft') : t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
     }
   }
   const varsOf = (T) => { const o = T.data.order; return { a: o[0]?.a, b: o[0]?.b, c: o[1]?.a, d: o[1]?.b, L: T.data.L }; };

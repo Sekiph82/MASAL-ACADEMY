@@ -18,7 +18,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
       const S = fresh(seed);
       for (const unit of [1, 2, 3, 4]) {
         const lvls = R.LEVELS.filter((l: any) => l.unit === unit);
-        const keys = lvls.filter((l:any)=>l.n>3).flatMap((l: any) => S.tasks[l.id].map((t: any) => JSON.stringify(t.data.order)));
+        const keys = lvls.filter((l:any)=>l.n>6).flatMap((l: any) => S.tasks[l.id].map((t: any) => JSON.stringify(t.data.order)));
         expect(new Set(keys).size).toBe(keys.length);
       }
     }
@@ -127,6 +127,44 @@ describe('Pizza İmparatorluğu kuralları', () => {
     }
   });
 
+  it('019–036 seçilen alan sabit kalır, sadeleştirme en küçük paydada biter',()=>{
+    const S=fresh();
+    for(let li=3;li<6;li++)for(const t of S.tasks[R.LEVELS[li].id]){
+      if(t.id==='024'){expect(t.steps[0].options.find((o:any)=>o.correct).id).toBe('10');continue;}
+      const {order:[a],target:b,k,reduce}=t.data;
+      expect(a.a*b.b).toBe(b.a*a.b);
+      expect(reduce ? R.gcd(b.a,b.b) : b.b/a.b).toBe(reduce ? 1 : k);
+    }
+  });
+
+  it('V9 • her fişte hatalı karar ilerletmez, doğrusu işlem kaydı bırakır',()=>{
+    const source = JSON.parse(readFileSync(join(gamesDir,'G06-01-07','design/tasks.json'),'utf8'));
+    const tr = JSON.parse(readFileSync(join(gamesDir,'G06-01-07','game/i18n/tr.json'),'utf8'));
+    expect(source.levels).toHaveLength(32);
+    expect(source.tasks.map((t:any)=>t.id)).toEqual(Array.from({length:200},(_,i)=>String(i+1).padStart(3,'0')));
+    expect(source.levels.flatMap((l:any)=>l.taskIds)).toEqual(source.tasks.map((t:any)=>t.id));
+    const S=fresh();
+    for(const task of source.tasks.slice(0,36)){
+      expect(R.task(S).id).toBe(task.id);
+      expect(tr['ticket'+task.id]).toBe(task.question);
+      expect(R.level(S).n).toBe(task.level);
+      const st = R.step(S);
+      if(st.kind==='field'){
+        play(S,'key-9');play(S,'key-9');play(S,'check');
+      }else{
+        const wrong=R.actions(S).find((a:any)=>R.tags(S,a).some((x:string)=>x.endsWith(':violate')));
+        expect(play(S,wrong.id)).toBe(true);
+      }
+      expect(S.events.find((e:any)=>e.type==='attempt').payload).toMatchObject({taskId:task.id,correct:false});
+      expect(R.step(S)).toBe(st);
+      for(const id of R.solve(S)){
+        if(R.task(S).id!==task.id)break;
+        expect(play(S,id)).toBe(true);
+      }
+      expect(S.receipts[task.id].corrected).toBe(true);
+    }
+  });
+
   it('doğru çözümlerle 16 seviyenin tamamı bitirilebilir ve olaylar tutarlı', () => {
     const S = fresh(7);
     const events: any[] = [];
@@ -137,7 +175,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(R.status(S)).toBe('won');
     const done = events.filter((e) => e.type === 'level_completed');
     expect(done).toHaveLength(16);
-    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 3 ? 0 : e.payload.tasksTotal))).toBe(true);
+    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 6 ? 0 : e.payload.tasksTotal))).toBe(true);
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
   });
 
