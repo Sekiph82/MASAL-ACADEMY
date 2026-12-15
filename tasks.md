@@ -1,11 +1,11 @@
 # tasks.md
 
-Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; çoklu ajan: MULTI_AGENT_RULES.md, GAME_CONTRACT.md, GAME_OWNERSHIP.json, tasks-claude.md, tasks-codex.md (oyun görevleri GM-<ID>, kapsam kararları RS-<ID>; tasks.md'yi yalnız Claude yazar); checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
+Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; tek geliştirici: MULTI_AGENT_RULES.md, GAME_CONTRACT.md, GAME_OWNERSHIP.json, tasks-claude.md (oyun görevleri GM-<ID>, kapsam kararları RS-<ID>; tasks.md'yi yalnız Claude yazar); checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
 
-## M00 — Çoklu ajan koordinasyonu
+## M00 — Tek geliştirici koordinasyonu
 
-- [x] **MA-T01** | done | Worktree izolasyonu, GAME_OWNERSHIP.json, GAME_CONTRACT.md, MULTI_AGENT_RULES.md, tasks-claude.md, tasks-codex.md | Kabul: main ve codex/games'de yayımlı; ortak testler sahipliği denetler. | Kanıt: commit e7e4e2e (main, claude/development, codex/games uzakta aynı); tests/unit/games.test.ts (GAME_OWNERSHIP 150/150, tek sahip); git worktree list: MASAL-ACADEMY-CODEX [codex/games]
-- [ ] **MA-T02** | todo | Codex teslimatlarını inceleme ve main'e entegrasyon (sürekli) | Kabul: MULTI_AGENT_RULES §4. | Kanıt: —
+- [ ] **MA-T01** | in_progress | Tek geliştirici geçişi ve oyun isimli dallar | Kabul: 150 oyun dalı, tek sahip, eski dalların güvenli temizliği ve yerel test. | Kanıt: GAME_OWNERSHIP.json; dal envanteri.
+- [ ] **MA-T02** | todo | Oyun teslimatlarını test et ve main'e entegre et (sürekli). | Kanıt: —
 - [x] **MA-T03** | done | Ortak oyun iskelesi scripts/new-game.mjs + templates/masal-plain | Kabul: iskele ortak testleri ve ga validate launch/render geçer. | Kanıt: tests/unit/scaffold.test.ts 3/3 (sahiplik koruması, yer tutucu yok, örnek oyun doğru yolla biter, üzerine yazmaz); G06-02-04 ham iskelesi ga validate 7/7 PASS (determinism N/A), Playwright sm-x810-landscape/portrait 4/4 PASS; GAME_CONTRACT v1.1 §1
 
 ## M01 — Kaynak ve keşif
@@ -68,9 +68,9 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 ### M04-S01 — Uygulama
 
-- [ ] **M04-T01** | in_progress | Matematik pilot tasarımı ve kodu (G06-01-07, sahibi Codex: GM-G06-01-07) | Kabul: G0–G4 ve G6 raporu. | Kanıt: games/grade-06/G06-01-07 birim 1–4 (L01–L16) oynanabilir; reports/evidence/M04-T01-pizza-slice.md; kalan: birim 5–13, transfer/sınav seviyeleri, G6 premium inceleme, G7, gerçek cihaz/öğrenci
+- [ ] **M04-T01** | in_progress | Matematik pilot tasarımı ve kodu (G06-01-07, sahibi Claude: GM-G06-01-07) | Kabul: G0–G4 ve G6 raporu. | Kanıt: games/grade-06/G06-01-07 birim 1–4 (L01–L16) oynanabilir; reports/evidence/M04-T01-pizza-slice.md; kalan: birim 5–13, transfer/sınav seviyeleri, G6 premium inceleme, G7, gerçek cihaz/öğrenci
 
-- [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu (G06-02-04 Kuvvet Arenası, sahibi Claude; önceki aday G06-02-20 Devre Mühendisi Codex'e atandı) | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
+- [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu (G06-02-04 Kuvvet Arenası, sahibi Claude) | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
 
 - [ ] **M04-T03** | todo | İki pilot uçtan uca döngü | Kabul: Oyun-test-tekrar E2E. | Kanıt: —
 
