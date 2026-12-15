@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12237a">
+<title>ERA Academy — Öğrenci Girişi</title>
+<style>
+  /* Sahibin öğrenci giriş görseli (1672×941) birebir sahne. Alanlar, onay kutusu, göz, bağlantı ve düğmeler
+     çizili yerlerinin tam üstünde gerçek denetimler. Konumlar görsel pikselinden yüzdeye çevrildi. */
+  html, body { margin: 0; height: 100%; background: #12237a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .stage { position: absolute; left: 50%; top: 50%; aspect-ratio: 1672 / 941; container-type: inline-size;
+    width: min(100vw, calc(100dvh * 1672 / 941)); transform: translate(-50%, -50%);
+    background: url("ogrenci-girisi.webp") center / 100% 100% no-repeat; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  /* görselin tamamı görünür (geri düğmesi ve panel kesilmez); ekranın artan kenarı aynı görselin bulanık kopyası */
+  body::before { content: ""; position: fixed; inset: -40px; background: url("ogrenci-girisi.webp") center / cover no-repeat;
+    filter: blur(28px) brightness(.85); }
+  /* px → %: x/1672, y/941 */
+  .hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; }
+  .hit:focus-visible, .field:focus-within { outline: 4px solid #ffd43b; outline-offset: 3px; }
+  .back { left: 1.8%; top: 2.9%; width: 5.7%; height: 9.7%; border-radius: 50%; }
+  .field { position: absolute; left: 47.3%; width: 41%; height: 8.9%; border-radius: 2.2cqw; }
+  .field.no { top: 41.2%; } .field.pw { top: 52.6%; }
+  /* çizili yer tutucu yazıyı yazı yazılınca örten yama (alanın kendi rengi) */
+  .field .cover { position: absolute; left: 14.5%; right: 2.5%; top: 16%; bottom: 16%; border-radius: 1cqw;
+    background: linear-gradient(#f6f7fe, #f1f2fd 50%, #f5f7fe); opacity: 0; pointer-events: none; }
+  .field.pw .cover { right: 14%; }
+  .field.filled .cover { opacity: 1; }
+  .field input { position: absolute; left: 17%; right: 3%; top: 0; bottom: 0; width: auto; margin: 0; padding: 0;
+    border: 0; background: transparent; outline: 0; color: #1d1d6b; font-family: inherit; font-weight: 600; font-size: 2.15cqw; line-height: 1; caret-color: #3b2bd9; }
+  .field.pw input { right: 15%; letter-spacing: .12em; }
+  .field input::placeholder { color: transparent; }
+  .eye { right: 2.3%; top: 18%; width: 10%; height: 64%; border-radius: 1cqw; }
+  .eye::after { content: ""; position: absolute; left: 18%; right: 18%; top: 48%; height: .3cqw; background: #2b2a6e;
+    border-radius: 1cqw; transform: rotate(-35deg); opacity: 0; }
+  .eye[aria-pressed="true"]::after { opacity: 1; }
+  .remember { left: 47.3%; top: 63.3%; width: 13.4%; height: 6.2%; border-radius: 1cqw; }
+  /* işaret kaldırılınca çizili yeşil kutunun üstüne boş kutu */
+  .box { position: absolute; left: 47.45%; top: 63.9%; width: 3%; height: 5.3%; border-radius: .7cqw; pointer-events: none;
+    background: #fbfbff; box-shadow: 0 0 0 .55cqw #d3d4fc, inset 0 0 0 .2cqw #6b6bb0; display: none; }
+  .remember[aria-checked="false"] + .box { display: block; }
+  .forgot { left: 74.8%; top: 63.9%; width: 13.6%; height: 5%; border-radius: .6cqw; }
+  .go { left: 51.5%; top: 71.8%; width: 32.4%; height: 12.8%; border-radius: 6cqw; transition: transform .12s, filter .12s; }
+  .hit:active { transform: scale(.97); background: #ffffff22; }
+  .go:active { filter: brightness(1.08); }
+  .toast { position: fixed; left: 50%; bottom: 5dvh; transform: translateX(-50%); max-width: min(90vw, 600px); margin: 0;
+    padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
+    font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 9; }
+  .toast[hidden] { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .go, .hit { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="ERA Academy öğrenci girişi">
+  <h1 class="sr">Öğrenci Girişi</h1>
+  <button class="hit back" type="button" id="back" aria-label="Geri">Geri</button>
+  <form id="form" novalidate autocomplete="off">
+    <label class="field no" id="f-no"><span class="cover"></span><span class="sr">Öğrenci Numarası</span>
+      <input id="no" name="no" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Öğrenci Numarası"></label>
+    <label class="field pw" id="f-pw"><span class="cover"></span><span class="sr">Şifre</span>
+      <input id="pw" name="pw" type="password" autocomplete="off" maxlength="32" placeholder="Şifre"></label>
+    <button class="hit eye" type="button" id="eye" aria-label="Şifreyi göster" aria-pressed="false" style="left:auto;right:calc(100% - 88.3% + 2.3% * .41)"></button>
+    <button class="hit remember" type="button" id="remember" role="checkbox" aria-checked="true" aria-label="Beni Hatırla"></button>
+    <span class="box"></span>
+    <button class="hit forgot" type="button" id="forgot">Şifremi Unuttum?</button>
+    <button class="hit go" type="submit">Giriş Yap</button>
+  </form>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script>
+  // Gizlilik: şifre hiçbir yere kaydedilmez veya gönderilmez. Numara yalnız "Beni Hatırla" açıkken bu cihazda tutulur.
+  // Sunucu ve hesap doğrulaması henüz yok (Cloudflare yetkisi gerekir); bu ekran cihazda çalışır ve bunu açıkça söyler.
+  const $ = (id) => document.getElementById(id);
+  const KEY = 'era.student.no';
+  const toast = $('toast'); let tm;
+  const say = (t, ms = 3400) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
+  const sync = (inp) => inp.closest('.field').classList.toggle('filled', inp.value.length > 0 || document.activeElement === inp);
+  for (const inp of [$('no'), $('pw')]) {
+    ['input', 'focus', 'blur'].forEach((e) => inp.addEventListener(e, () => sync(inp)));
+  }
+  $('no').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D+/g, ''); });
+  try { const saved = localStorage.getItem(KEY); if (saved) { $('no').value = saved; sync($('no')); } } catch {}
+  // göz düğmesi şifre alanının sağ ucunda
+  const eye = $('eye'); eye.removeAttribute('style'); $('f-pw').append(eye);
+  eye.addEventListener('click', (e) => { e.preventDefault(); const show = $('pw').type === 'password';
+    $('pw').type = show ? 'text' : 'password'; eye.setAttribute('aria-pressed', String(show)); eye.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); });
+  $('remember').addEventListener('click', () => { const r = $('remember'); r.setAttribute('aria-checked', String(r.getAttribute('aria-checked') !== 'true')); });
+  $('forgot').addEventListener('click', () => say('Şifreni unuttuysan öğretmenine ya da velinize söyle; yeni şifreyi onlar verir.'));
+  $('back').addEventListener('click', () => { location.href = 'index.html'; });
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const no = $('no').value.trim(), pw = $('pw').value;
+    if (!no) { say('Öğrenci numaranı yaz.'); $('no').focus(); return; }
+    if (!pw) { say('Şifreni yaz.'); $('pw').focus(); return; }
+    try { if ($('remember').getAttribute('aria-checked') === 'true') localStorage.setItem(KEY, no); else localStorage.removeItem(KEY); } catch {}
+    $('pw').value = '';
+    say('Bu cihazda giriş yapıldı. Hesap doğrulaması öğretmen paneliyle gelecek.', 1800);
+    setTimeout(() => { location.href = '../'; }, 1200);
+  });
+</script>
+</body>
+</html>
