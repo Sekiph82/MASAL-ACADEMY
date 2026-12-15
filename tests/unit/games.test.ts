@@ -10,8 +10,9 @@ const owners = new Map<string, string>(ownership.games.map((g: { game_id: string
 
 it('GAME_OWNERSHIP: 150 oyun, her oyunun tek sahibi var', () => {
   expect(ownership.games).toHaveLength(150);
+  expect(new Set(ownership.games.map((g: { branch: string }) => g.branch)).size).toBe(150);
   expect(new Set(ownership.games.map((g: { game_id: string }) => g.game_id)).size).toBe(150);
-  expect(ownership.games.every((g: { owner: string }) => g.owner === 'claude' || g.owner === 'codex')).toBe(true);
+  expect(ownership.games.every((g: { owner: string }) => g.owner === 'claude')).toBe(true);
 });
 
 describe.each(games)('oyun %s', (id) => {
