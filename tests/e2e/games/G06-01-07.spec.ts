@@ -114,7 +114,7 @@ test('her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtül
   expect(problems).toEqual([]);
 });
 
-for(const [first,last] of [[1,66],[67,102],[103,120]]) test('V9 • '+first+'–'+last+' fişlerini dokunarak hazırla', async ({page}, info) => {
+for(const [first,last] of [[1,66],[67,102],[103,120],[121,144]]) test('V9 • '+first+'–'+last+' fişlerini dokunarak hazırla', async ({page}, info) => {
   test.setTimeout(300000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors:string[]=[];
@@ -162,6 +162,9 @@ for(const [first,last] of [[1,66],[67,102],[103,120]]) test('V9 • '+first+'–
     }
     if(info.project.name==='sm-x810-landscape' && s.li===18 && s.ti===1 && s.si===1 && id==='serve'){
       await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-110.png'});
+    }
+    if(info.project.name==='sm-x810-landscape' && s.li===22 && s.ti===2 && id==='serve'){
+      await page.screenshot({scale:'css',path:'games/grade-06/G06-01-07/qa/shots/v9-135.png'});
     }
     const button=page.locator('[data-ga-action="'+id+'"]');
     const point = await button.evaluate(el=>{

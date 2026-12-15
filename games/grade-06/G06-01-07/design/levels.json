@@ -84,6 +84,22 @@
       ],
       "goal": "Seçilen alanın bir bölümünü ayır.",
       "minutes": 8
+    },
+    {
+      "id": "unit-7",
+      "kind": "practise",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Eşit paylaştır",
+        "Porsiyonları ölç",
+        "Artanı yorumla",
+        "Bölmeyi doğrula"
+      ],
+      "goal": "Kişi başına düşen miktarı ve stoktan kaç porsiyon çıktığını ayırt et.",
+      "minutes": 8
     }
   ]
 }

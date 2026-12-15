@@ -143,7 +143,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(source.tasks.map((t:any)=>t.id)).toEqual(Array.from({length:200},(_,i)=>String(i+1).padStart(3,'0')));
     expect(source.levels.flatMap((l:any)=>l.taskIds)).toEqual(source.tasks.map((t:any)=>t.id));
     const S=fresh();
-    for(const task of source.tasks.slice(0,120)){
+    for(const task of source.tasks.slice(0,144)){
       expect(R.task(S).id).toBe(task.id);
       expect(tr['ticket'+task.id]).toBe(task.question);
       expect(R.level(S).n).toBe(task.level);
@@ -215,7 +215,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     }
     expect(R.status(S)).toBe('won');
     const done = events.filter((e) => e.type === 'level_completed');
-    expect(done).toHaveLength(20);
+    expect(done).toHaveLength(24);
     expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === 0)).toBe(true);
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
   });
@@ -293,6 +293,18 @@ describe('Pizza İmparatorluğu kuralları', () => {
     S.values.lcm = String(T.data.L * 2);
     play(S, 'check');
     expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_LCM');
+  });
+
+  it('121–144 bölüm, kalan ve tanımsız durum',()=>{
+    const S=fresh();
+    const expected=[[1,4],[1,4],[5,12],[1,6],[1,4],[3,8],[2,1],[8,1],[4,1],[8,1],[6,1],[8,1],[6,1],[4,1],[5,2],[7,2],[3,2],[6,1],[8,3],[4,1],[5,4],[6,1],[1,1],[0,0]];
+    expected.forEach(([a,b],i)=>{
+      const t=S.tasks[R.LEVELS[20+Math.floor(i/6)].id][i%6];
+      const {stock,full,size,rest,top,bot}=t.data;
+      expect(stock).toBe(full*size+rest);
+      if(!b){expect(bot).toBe(0);expect(t.steps.every((s:any)=>s.kind==='choice')).toBe(true);return;}
+      expect(top*b).toBe(a*bot);expect(rest).toBeLessThan(size);
+    });
   });
 
   it('103–120 porsiyonları kaynak sonuçlarıyla çapraz çarpar',()=>{

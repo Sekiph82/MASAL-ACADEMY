@@ -316,6 +316,74 @@
         "E_REDUCE",
         "E_MIXED"
       ]
+    },
+    {
+      "levelId": "G06-01-07-L21",
+      "title": "Kesri doğal sayıya bölme",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_SHARE",
+        "E_MEASURE",
+        "E_RECIP",
+        "E_ZERO",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L22",
+      "title": "Doğal sayıyı kesre bölme",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_SHARE",
+        "E_MEASURE",
+        "E_RECIP",
+        "E_ZERO",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L23",
+      "title": "Kesri kesre bölme",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_SHARE",
+        "E_MEASURE",
+        "E_RECIP",
+        "E_ZERO",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L24",
+      "title": "Bölmenin anlamı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_SHARE",
+        "E_MEASURE",
+        "E_RECIP",
+        "E_ZERO",
+        "E_REDUCE",
+        "E_MIXED"
+      ]
     }
   ],
   "errorToLevel": {
@@ -349,7 +417,11 @@
     "E_BORROW": "G06-01-07-L17",
     "E_AREA": "G06-01-07-L19",
     "E_REPEAT": "G06-01-07-L18",
-    "E_PRODUCT": "G06-01-07-L20"
+    "E_PRODUCT": "G06-01-07-L20",
+    "E_SHARE": "G06-01-07-L21",
+    "E_MEASURE": "G06-01-07-L22",
+    "E_RECIP": "G06-01-07-L23",
+    "E_ZERO": "G06-01-07-L24"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

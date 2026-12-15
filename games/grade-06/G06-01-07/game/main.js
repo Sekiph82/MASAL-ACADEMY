@@ -91,7 +91,7 @@
     const T = R.task(S);
     const u = T.unit;
     const r = 150;
-    if(T.unit===6)return [];
+    if(T.data.cut)return [];
     if(T.kind==='batch') return R.step(S).id==='portion' ? [{p:1,x:500,y:560,r:178}] : [];
     if (T.kind==='ruler') return [];
     if(T.kind==='assemble' && R.step(S).kind==='select') return [{p:0,x:500,y:540,r:185}];
@@ -377,6 +377,49 @@
     return b;
   }
 
+  function packingBoard(S,T,st,ids){
+    const {stock,L,size}=T.data,share=T.kind==='share';
+    const {x,y,w,h}=cam.box;
+    const pane=document.createElement('section');
+    pane.className='pack-station';
+    Object.assign(pane.style,{left:(x+w/2)+'px',top:(y+h*.56)+'px',width:Math.min(680,w-24)+'px'});
+    hot.append(pane);
+    if(!size){pane.textContent=t('emptyLadle');return;}
+    const picked=S.sel.flat().length*(share?1:size);
+    const caption=document.createElement('strong');
+    caption.textContent=picked>stock?t('noStock'):t('stockScale',{L});
+    pane.append(caption);
+    const rack=document.createElement('div');rack.className='rack';
+    pane.append(rack);
+    for(let i=0;i<stock;i++){
+      const chip=document.createElement('i');
+      chip.className=i<picked?'taken':'';
+      if(i && i%L===0)chip.style.marginLeft='6px';
+      rack.append(chip);
+    }
+    if(st.kind!=='select' && !S.sel.flat().length)return;
+    const cartons=document.createElement('div');
+    cartons.className='cartons';pane.append(cartons);
+    const p=share?(st.pizza??S.sel.length-1):0;
+    for(let i=0;i<S.cut[p];i++){
+      const id='slice-'+p+'-'+i,on=S.sel[p].includes(i);
+      const el=button(id,'parcel',on?'✓':String(i+1),cartons);
+      el.setAttribute('aria-label',t(share?'pieceLabel':'packLabel',{i:i+1,p:p+1}));
+      el.setAttribute('aria-pressed',String(on));
+      if(!ids.has(id)){delete el.dataset.gaAction;el.disabled=true;}
+      if(!share)for(let j=0;j<size;j++)el.append(document.createElement('i'));
+    }
+    if(share){
+      const guests=document.createElement('div');
+      guests.className='guests';
+      S.sel.forEach((sel,i)=>{
+        const plate=document.createElement('span');
+        plate.className=p===i?'active':'';
+        plate.textContent=sel.length+'/'+L;guests.append(plate);
+      });
+      pane.append(guests);
+    }
+  }
   function portionBoard(S,T,st,ids){
     const board=document.createElement('div');
     board.className='portion-board';
@@ -440,6 +483,7 @@
       }
     }
     const current=R.task(S);
+    if(current.unit===7)packingBoard(S,current,st,ids);
     if(current.unit===6)portionBoard(S,current,st,ids);
     if(current.kind==='batch' && st.id==='box'){
       for(let i=0;i<5;i++){
@@ -606,9 +650,9 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.unit===6?t(T.kind==='bulk'?'selectBulk':T.kind==='repeat'?'selectRepeat':st.pizza?'selectRow':'selectCol',{i:st.pizza+1,b:T.data.order[0].b}):T.kind==='batch' ? t(st.id==='box'?'boxPrompt':'portionPrompt') : T.kind==='assemble' ? t(T.data.op>0?'serveAdd':'serveSub') : T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.unit===7?t(T.kind+'Prompt',{...varsOf(T),i:st.pizza+1}):T.unit===6?t(T.kind==='bulk'?'selectBulk':T.kind==='repeat'?'selectRepeat':st.pizza?'selectRow':'selectCol',{i:st.pizza+1,b:T.data.order[0].b}):T.kind==='batch' ? t(st.id==='box'?'boxPrompt':'portionPrompt') : T.kind==='assemble' ? t(T.data.op>0?'serveAdd':'serveSub') : T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
       if(T.kind==='ledger') p.textContent=T.data.ingredients ? t(S.transfers.length?'addCheese':'addMushroom') : t(st.delta<0?'removePortion':'addPortion',{n:Math.abs(st.delta)});
-      button('serve', 'key check wide', t(T.unit===6?'applyPart':T.kind==='ledger'?'lockPortion':'ui.serve'), book);
+      button('serve', 'key check wide', t(T.data.cut?'applyPart':T.kind==='ledger'?'lockPortion':'ui.serve'), book);
     } else if (st.kind === 'cut') {
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.data.change ? t('recutCut') : T.data.mixed && st.pizza ? t('mixedCut') : T.v9 && T.id==='006' ? t(st.pizza?'cutRight':'cutLeft') : t(`prompt.cut.${T.kind}`, varsOf(T)); book.append(p);
     }

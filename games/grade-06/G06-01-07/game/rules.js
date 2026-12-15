@@ -30,10 +30,15 @@
     { n: 18, unit: 6, phase: 'guided', count: 6 },
     { n: 19, unit: 6, phase: 'guided', count: 6 },
     { n: 20, unit: 6, phase: 'guided', count: 6 },
+    { n: 21, unit: 7, phase: 'partial', count: 6 },
+    { n: 22, unit: 7, phase: 'partial', count: 6 },
+    { n: 23, unit: 7, phase: 'partial', count: 6 },
+    { n: 24, unit: 7, phase: 'partial', count: 6 },
   ].map((l) => ({ ...l, id: LV(l.n) }));
 
   // Hata kodu → öğretici seviye (ACADEMIC_TRANSFER.md §10). masal.json ile aynı tutulur.
   const ERROR_TO_LEVEL = {
+    E_SHARE: LV(21), E_MEASURE: LV(22), E_RECIP: LV(23), E_ZERO: LV(24),
     E_AREA: LV(19), E_REPEAT: LV(18), E_PRODUCT: LV(20),
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
     E_WHOLE: LV(15), E_MIXED: LV(16), E_BORROW: LV(17),
@@ -394,6 +399,37 @@
       if(id==='105'){add('fullCount',Math.floor(top/bot));add('extraCount',(top%bot)/g);}
       return {id,unit:6,v9:true,kind,rep:'tray',data:{order:[fr(a,b),fr(c,d)],cut,top,bot},steps};
     }
+    function divide(id,a,b,c,d){
+      const share=+id<=126;
+      const steps=[],add=(k,n)=>steps.push(field(k,n,'field.'+k));
+      const L=share?b*c:lcm(b,d), stock=a*L/b, size=share?a:c*L/d;
+      const full=size?Math.floor(stock/size):0;
+      const rest=size?stock%size:stock;
+      const top=a*d,bot=b*c,g=gcd(top,bot);
+      if(id==='126')steps.push(reason('halfWrong','E_SHARE'));
+      if(id==='132')steps.push(reason('smallUnit','E_MEASURE'));
+      if(id==='138')steps.push(reason('flipWrong','E_RECIP'));
+      if(id==='142'||id==='125')add('convertTop',a);
+      if(id==='140'){add('fourTop',3);add('fourBottom',2);}
+      if(id==='143'){add('oneTop',3);add('oneBottom',4);}
+      if(!size){
+        steps.push(reason('emptyScoop','E_ZERO'),reason('reverseZero','E_ZERO'));
+      }else if(share){
+        add('subdivide',L);
+        for(let p=0;p<c;p++)steps.push({...selectStep(p,a),id:'guest'+p});
+      }else{
+        add('stockUnits',stock);add('perPack',size);
+        steps.push({...selectStep(0,full),id:'pack'});
+        if(rest)add('restStock',rest);
+        if(id==='139'||id==='138'){add('flipTop',d);add('flipBottom',c);}
+      }
+      if(size){
+        add('quotTop',top/g);add('quotBottom',bot/g);
+        if(id==='143')steps.push(reason('sameUnit','E_MEASURE'));
+      }
+      return {id,unit:7,v9:true,kind:share?'share':'measure',rep:'tray',steps,
+        data:{order:[fr(a,b),fr(c,d)],stock,L,size,full,rest,top,bot,cut:share?Array(c).fill(a+1):[Math.max(full+1,4)]}};
+    }
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -487,6 +523,30 @@
       product('118',5,4,3,1),
       product('119',3,4,2,3),
       product('120',5,6,2,3),
+      divide('121',1,2,2,1),
+      divide('122',3,4,3,1),
+      divide('123',5,6,2,1),
+      divide('124',2,3,4,1),
+      divide('125',3,2,6,1),
+      divide('126',3,4,2,1),
+      divide('127',1,1,1,2),
+      divide('128',2,1,1,4),
+      divide('129',3,1,3,4),
+      divide('130',5,1,5,8),
+      divide('131',4,1,2,3),
+      divide('132',2,1,1,4),
+      divide('133',3,4,1,8),
+      divide('134',2,3,1,6),
+      divide('135',5,6,1,3),
+      divide('136',7,8,1,4),
+      divide('137',3,5,2,5),
+      divide('138',3,4,1,8),
+      divide('139',2,3,1,4),
+      divide('140',3,2,3,8),
+      divide('141',5,6,2,3),
+      divide('142',9,4,3,8),
+      divide('143',3,4,3,4),
+      divide('144',2,3,0,1),
     ];
   }
 
@@ -524,7 +584,7 @@
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
     S.placed=[];
     S.transfers=[];
-    if(T.unit===6){S.cut=T.data.cut.slice();S.sel=S.cut.map(()=>[]);}
+    if(T.data.cut){S.cut=T.data.cut.slice();S.sel=S.cut.map(()=>[]);}
     if(T.kind==='batch') S.cut=[5,T.data.L,0];
     if(T.kind==='ledger'){S.cut[0]=o[0].b;S.sel[0]=range(o[0].a);}
     if (T.kind==='sort') {
@@ -643,6 +703,7 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if(T.unit===7)return {ok:false,error:st.id==='convertTop'?'E_MIXED':st.id.startsWith('flip')?'E_RECIP':T.kind==='share'?'E_SHARE':'E_MEASURE',key:st.id==='convertTop'?'fb.improper':'fb.'+st.id};
     if(T.unit===6){
       const key=st.id==='inGroup'?'groupSize':st.id==='productBottom'?'denProduct':/^(cancel|reduced)/.test(st.id)?'simplifyProduct':st.id==='convertTop'?'improper':'multiply';
       return {ok:false,error:st.id==='convertTop'?'E_MIXED':T.kind==='area'?'E_PRODUCT':'E_REPEAT',key:'fb.'+key};
@@ -769,14 +830,14 @@
         const k = set.indexOf(i);
         if (k >= 0) set.splice(k, 1); else set.push(i);
         set.sort((x, y) => x - y);
-        S.feedback = { key: T.unit===6?'fb.cover':T.kind==='batch' && p===0?'fb.boxed':'fb.selected', tone: 'info', vars: { k: set.length, n: S.cut[p] } };
+        S.feedback = { key: T.data.cut?'fb.cover':T.kind==='batch' && p===0?'fb.boxed':'fb.selected', tone: 'info', vars: { k: set.length, n: S.cut[p] } };
         return;
       }
       if (id === 'serve') {
         const k = S.sel[st.pizza].length;
         const ok = k === st.expect;
-        if(T.unit===6){
-          attempt(S,st.id,ok,T.kind==='area'?'E_AREA':'E_REPEAT',k);
+        if(T.data.cut){
+          attempt(S,st.id,ok,({area:'E_AREA',bulk:'E_REPEAT',repeat:'E_REPEAT',share:'E_SHARE',measure:'E_MEASURE'})[T.kind],k);
           S.feedback={tone:ok?'ok':'warn',key:ok?'fb.stepOk':'fb.'+T.kind};
           if(ok)advanceStep(S);else S.taskWrong=true;
           return;
@@ -1030,7 +1091,8 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
-    if(T.unit===6)return 'hint.'+T.kind+'.'+lvl;
+    if(T.unit===7 && st.kind==='field' && st.id!=='convertTop')return 'hint.'+st.id+'.'+lvl;
+    if(T.data.cut)return 'hint.'+T.kind+'.'+lvl;
     if(T.kind==='batch') return 'hint.batch.'+lvl;
     if(T.kind==='assemble') return 'hint.assemble.'+lvl;
     if(T.kind==='ledger') return 'hint.ledger.'+lvl;
