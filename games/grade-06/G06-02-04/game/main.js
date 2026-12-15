@@ -93,11 +93,19 @@
     const home = view.screen === 'home';
     const top = home ? 0 : $('hud').getBoundingClientRect().bottom;
     const bot = home ? cam.H : $('bar').getBoundingClientRect().top;
-    if (!home) document.documentElement.style.setProperty('--bar-h', `${Math.ceil(cam.H - bot)}px`);
+    if (!home) document.documentElement.style.setProperty('--bar-real', `${Math.ceil(cam.H - bot)}px`);
     const h = Math.max(200, bot - top);
     cam.top = top; cam.bot = bot;
     cam.s = Math.min(cam.W / REG.w, h / REG.h);
     cam.ox = (cam.W - REG.w * cam.s) / 2;
+    if (!home) {
+      // deney odağını (dünya x≈560) soru paneli ile veri paneli arasındaki boşluğun ortasına getir
+      const q = $('qpanel').getBoundingClientRect(); const d = $('data').getBoundingClientRect();
+      if (q.width && d.width && d.left > q.right) {
+        const want = (q.right + d.left) / 2 - 560 * cam.s;
+        cam.ox = Math.min(cam.W - (REG.w - 120) * cam.s, Math.max(cam.ox, want));
+      }
+    }
     cam.oy = home ? top + (h - REG.h * cam.s) / 2 + 30 * cam.s : top + (h - REG.h * cam.s);
   }
 
@@ -738,7 +746,7 @@
     const S = K.S; openDlg(t('home.tasks'), (b) => {
       const list = el('div', 'lvl', null, b);
       for (const [i, l] of R.LEVELS.entries()) {
-        const x = el('button', null, `${l.n}. ${l.title}${S.completed[l.id] ? ' ✓' : ''}`, list); x.type = 'button';
+        const x = el('button', i === S.li ? 'cur' : S.completed[l.id] ? 'done' : null, `${l.n}. ${l.title}${S.completed[l.id] ? ' ✓' : ''}`, list); x.type = 'button';
         x.disabled = i > S.unlocked; x.addEventListener('click', () => { dlg.close(); jump(i); setScreen('play'); });
       }
     });

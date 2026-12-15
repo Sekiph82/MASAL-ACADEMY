@@ -3,6 +3,18 @@ import type { MasalManifest } from '@masal/game-sdk';
 import { loadCatalog, type Catalog, type Subject } from './catalog';
 import { GamePlayer } from './GamePlayer';
 
+/** Tablette oyun açılınca tarayıcı çubuklarını gizle (kullanıcı dokunuşuyla; desteklenmezse sessizce geç). */
+function enterFullscreen(): void {
+  const d = document.documentElement;
+  if (document.fullscreenElement || !d.requestFullscreen) return;
+  d.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+    .catch(() => undefined);
+}
+function leaveFullscreen(): void {
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => undefined);
+}
+
 type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'game'; subject: Subject; game: MasalManifest };
 
 export function App() {
@@ -16,7 +28,7 @@ export function App() {
   }, []);
 
   if (view.kind === 'game') {
-    return <GamePlayer game={view.game} muted={muted} onExit={() => setView({ kind: 'subject', subject: view.subject })} />;
+    return <GamePlayer game={view.game} muted={muted} onExit={() => { leaveFullscreen(); setView({ kind: 'subject', subject: view.subject }); }} />;
   }
 
   return (
@@ -54,7 +66,7 @@ export function App() {
           <ul className="grid" aria-label={`${view.subject.name} oyunları`}>
             {view.subject.games.map((g) => (
               <li key={g.id}>
-                <button type="button" className="card" onClick={() => setView({ kind: 'game', subject: view.subject, game: g })}>
+                <button type="button" className="card" onClick={() => { enterFullscreen(); setView({ kind: 'game', subject: view.subject, game: g }); }}>
                   <span className="card-title">{g.title}</span>
                   <span className="card-meta">{g.topic}</span>
                 </button>

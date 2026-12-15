@@ -22,5 +22,7 @@ export default defineConfig({
     tablet('1180x820', 1180, 820),
     tablet('800x1280', 800, 1280),
     tablet('1280x800', 1280, 800),
+    // Gerçek SM-X810 Chrome'da adres/sekme çubukları + Android gezinme çubuğu + kabuk başlığı açıkken oyun iframe'i (sahip fotoğrafı 2026-12-15).
+    tablet('sm-x810-chrome-ui', 1280, 560),
   ],
 });
