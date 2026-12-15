@@ -48,11 +48,6 @@ SCREENS = {
         (293, 826, 548, 870, (241, 246, 253)),                  # sayfa numaraları
         (1050, 830, 1222, 864, 'dark'),                         # "Toplam 22 öğrenci"
         (1356, 660, 1596, 692, 'dark'), (1356, 730, 1596, 762, 'dark'), (1356, 800, 1596, 832, 'dark'),  # özet örnekleri
-        (282, 232, 1664, 324, 'glass'),   # özet kartları
-        (286, 386, 1244, 880, 'glass'),   # liste paneli
-        (1262, 386, 1662, 556, 'glass'),  # sınıf yönetimi
-        (1262, 618, 1662, 878, 'glass'),  # sınıf özeti
-        (852, 344, 1100, 386, 'glass'), (1106, 344, 1228, 386, 'glass'),  # arama kutusu, süzgeç
     ],
 }
 
@@ -83,17 +78,17 @@ def strip(spots, src, out):
     for x0, y0, x1, y1, (r, g, b) in fills:
         clean[y0:y1, x0:x1] = (b, g, r)
     for x0, y0, x1, y1 in glass:
-        roi = clean[y0:y1, x0:x1].astype(np.float32)
+        # Koyu cam: nötr (beyaz/gri zemin) ve koyu (yazı) pikseller düz koyu cama boyanır; renkli simgeler kalır.
+        # Yazılar görselden silinir; sayfa onları keskin HTML yazısı olarak yeniden yazar.
         h = cv2.cvtColor(clean[y0:y1, x0:x1], cv2.COLOR_BGR2HSV).astype(np.float32)
         sat, val = h[..., 1] / 255, h[..., 2] / 255
-        t = np.clip((val - 0.60) / (0.88 - 0.60), 0, 1)[..., None] ** 1.6   # 1 = açık zemin, 0 = koyu yazı
-        bg = np.array([92, 30, 26], np.float32) + (val[..., None] - 0.8) * np.array([60, 30, 20], np.float32)  # koyu cam (BGR)
-        fg = np.array([255, 242, 236], np.float32)                               # açık yazı (BGR)
-        inv = fg * (1 - t) + bg * t
-        w = np.clip((0.42 - sat) / 0.22, 0, 1)                                  # nötr pikseller (renkli simge kalır)
-        w = np.maximum(w, np.clip((0.80 - val) / 0.15, 0, 1) * (sat < 0.85))   # koyu lacivert yazı da yazıdır
-        w = w[..., None]
-        clean[y0:y1, x0:x1] = np.clip(roi * (1 - w) + inv * w, 0, 255).astype(np.uint8)
+        w = np.clip((0.40 - sat) / 0.18, 0, 1)                                 # nötr
+        w = np.maximum(w, np.clip((0.80 - val) / 0.15, 0, 1) * (sat < 0.85))   # koyu lacivert yazı
+        w = cv2.GaussianBlur(cv2.dilate(w, np.ones((3, 3), np.uint8)), (3, 3), 0)[..., None]
+        yy = np.linspace(0, 1, y1 - y0, dtype=np.float32)[:, None, None]
+        bg = np.array([96, 34, 28], np.float32) * (1 - 0.18 * yy)              # koyu cam (BGR), aşağı doğru hafif koyulaşır
+        roi = clean[y0:y1, x0:x1].astype(np.float32)
+        clean[y0:y1, x0:x1] = np.clip(roi * (1 - w) + bg * w, 0, 255).astype(np.uint8)
     Image.fromarray(cv2.cvtColor(clean, cv2.COLOR_BGR2RGB)).save(out, quality=92, method=6)
     print('ok', out)
 
