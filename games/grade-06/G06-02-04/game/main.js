@@ -244,7 +244,6 @@
     const lay = actorsFor(T, S.f); const pushing = k.running && moving;
     // önce yerleşim, sonra: halat (robotların arkasında) → robotlar → robot başı kuvvet etiketleri.
     // Aynı taraftaki çekiciler tek halatı birlikte tutar (halat çekme gibi); halat arabanın kenarına bağlanır.
-    const reveal0 = !(st && (st.k === 'point' || st.k === 'pick') && S.si === 0);
     const items = S.f.map((f, i) => {
       const p = lay[i]; const on = f.on !== false && (f.n > 0 || f.q);
       let pose = !on ? (moving ? 'run' : 'idle') : p.role === 'push' ? 'push' : 'pull';
@@ -264,11 +263,8 @@
       const flip = it.p.side > 0;
       spr(it.key, it.x, FLOOR + 4 + it.bob, it.h, { flip, alpha: it.f.on === false ? 0.75 : 1 });
     }
-    for (const it of items) {
-      const shown = it.on && !(it.f.hidden && !reveal0); // ok gizliyse değer de gizli (cevabı ele vermez)
-      const val = shown ? (it.f.q ? '? N' : `${it.f.n} N`) : '';
-      label(val ? `${it.f.id} · ${val}` : it.f.id, it.x, FLOOR - it.h - 18, '#fff', it.on ? fColor(it.f.dir) : '#495057', 17);
-    }
+    // robot başında yalnız kimlik (F1, F2…); değer tek yerde, okun yanında yazılır
+    for (const it of items) label(it.f.id, it.x, FLOOR - it.h - 18, '#fff', it.on ? fColor(it.f.dir) : '#495057', 17);
     if (obj === 'daily/ball') { g.save(); g.translate(cx, FLOOR + 4 - oh / 2); g.rotate((k.x * PXM + scroll) / 40); spr(obj, 0, 0, oh, { anchor: 'center' }); g.restore(); }
     else spr(obj, cx, FLOOR + 4, oh);
     // halat: arabanın üstüne çizilir (kanca görünür), robotların el hizasında; arkadaki robota kadar uzanır
@@ -297,7 +293,7 @@
       const dir = f.drawnWrong && !reveal ? -f.dir : f.dir; const len = (f.q ? 4 : f.n) * ppn;
       const start = f.wrongStart && !reveal ? cx + dir * 110 : cx;
       arrow(start, y, dir * len, fColor(dir), { w: 14, ticks: ppn >= 14 ? ppn : 0, dashed: !!f.q });
-      label(fLabel(f), start + dir * (len + 44), y, '#fff', fColor(dir), 17);
+      label(f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`, start + dir * (len + 58), y, '#fff', fColor(dir), 17);
     }
     if (T.balancer && S.balance) { const y = baseY - 90; arrow(cx, y, S.balance * ppn, COL.bal, { w: 14 }); label(`${t('world.balF')} ${Math.abs(S.balance)} N`, cx + Math.sign(S.balance) * (Math.abs(S.balance) * ppn + 80), y, '#fff', COL.bal, 17); }
     g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, ay, 8, 0, 7); g.fill(); g.strokeStyle = '#1d1446'; g.lineWidth = 3; g.stroke();
@@ -357,22 +353,22 @@
   function drawGauge(S, T, st) {
     const G = T.gauge; const x = 500, top = 130, len = 230; const per = G.per || 1; const divs = G.divs || 10;
     g.strokeStyle = '#ced4da'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, 40); g.lineTo(x, top - 50); g.stroke();
-    g.fillStyle = '#f8f9fa'; rr(x - 70, top - 34, 186, len + 70, 26); g.fill(); g.strokeStyle = '#5f3dc4'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = '#1a0f4fe6'; rr(x - 70, top - 34, 186, len + 70, 26); g.fill(); g.strokeStyle = '#b197fc'; g.lineWidth = 4; g.stroke();
     g.fillStyle = '#ffd43b'; g.beginPath(); g.arc(x, top - 48, 14, 0, 7); g.fill(); g.strokeStyle = '#5f3dc4'; g.lineWidth = 4; g.stroke();
-    g.font = `700 22px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#1d1446';
+    g.font = `700 22px ${FONT}`; g.textBaseline = 'middle'; g.fillStyle = '#f3f0ff';
     for (let i = 0; i <= divs; i++) {
-      const y = top + (i * len) / divs; g.strokeStyle = '#1d1446'; g.lineWidth = i % 5 === 0 ? 4 : 2;
+      const y = top + (i * len) / divs; g.strokeStyle = '#e5dbff'; g.lineWidth = i % 5 === 0 ? 4 : 2;
       g.beginPath(); g.moveTo(x + 22, y); g.lineTo(x + (i % 5 === 0 ? 50 : 40), y); g.stroke();
-      if (G.unit !== '?' && (divs <= 10 || i % 2 === 0)) { g.fillStyle = '#1d1446'; g.textAlign = 'left'; g.fillText(String(i * per), x + 58, y); }
+      if (G.unit !== '?' && (divs <= 10 || i % 2 === 0)) { g.fillStyle = '#f3f0ff'; g.textAlign = 'left'; g.fillText(String(i * per), x + 58, y); }
     }
     g.textAlign = 'center'; g.fillText(G.unit === '?' ? '?' : 'N', x + 70, top - 16);
     let mark = G.zero && S.zeroed ? 0 : G.mark ?? 0;
     if (G.pull && S.f[0]) mark = S.f[0].n / per;
     if (st && st.k === 'order' && S.ordered.length) mark = (parseInt(st.items[S.ordered[S.ordered.length - 1]], 10) || 0) / per;
     const py = top + (Math.max(0, Math.min(divs, mark)) * len) / divs;
-    g.strokeStyle = '#868e96'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, top - 26); for (let i = 1; i <= 14; i++) g.lineTo(x + (i % 2 ? 12 : -12), top - 26 + (i * (py - top + 20)) / 14); g.stroke();
+    g.strokeStyle = '#ced4da'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, top - 26); for (let i = 1; i <= 14; i++) g.lineTo(x + (i % 2 ? 12 : -12), top - 26 + (i * (py - top + 20)) / 14); g.stroke();
     g.fillStyle = '#e03131'; rr(x - 24, py - 6, 70, 12, 6); g.fill();
-    g.strokeStyle = '#495057'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, py + 6); g.lineTo(x, top + len + 50); g.stroke();
+    g.strokeStyle = '#adb5bd'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, py + 6); g.lineTo(x, top + len + 50); g.stroke();
     if (G.pull || G.mark || (st && st.k === 'order')) spr('weights/weight-3', x, top + len + 140, 90);
     if (G.zero && S.zeroed) label(t('world.zeroed'), x + 210, top, '#fff', COL.bal, 17);
     spr('dynamometers/dyn-stand-long', 800, FLOOR + 4, 260);
@@ -382,8 +378,8 @@
   // ------------------------------------------------------------ sahne: ölçekli ızgara (kuvvet oku çizimi)
   function drawGrid(T, st) {
     const scale = st && st.k === 'ruler' ? st.scale : T.scaleShow;
-    g.fillStyle = '#ffffff'; rr(140, 90, 780, 330, 18); g.fill(); g.strokeStyle = '#845ef7'; g.lineWidth = 5; g.stroke();
-    g.strokeStyle = '#e5dbff'; g.lineWidth = 1.5;
+    g.fillStyle = '#140b3fe0'; rr(140, 90, 780, 330, 18); g.fill(); g.strokeStyle = '#b197fc'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = '#b197fc44'; g.lineWidth = 1.5;
     for (let x = 160; x <= 900; x += SQ) { g.beginPath(); g.moveTo(x, 100); g.lineTo(x, 410); g.stroke(); }
     for (let y = 106; y <= 410; y += SQ) { g.beginPath(); g.moveTo(150, y); g.lineTo(910, y); g.stroke(); }
     if (scale) label(t('world.scale', { s: scale }), 280, 126, '#1d1446', '#ffd43b', 18);
@@ -396,8 +392,8 @@
     return { cx: CX, oy: 250, top: 90 };
   }
   function drawCompass(T) {
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(CX, 260, 150, 0, 7); g.fill(); g.strokeStyle = '#7048e8'; g.lineWidth = 6; g.stroke();
-    g.fillStyle = '#1d1446'; g.font = `700 24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#1a0f4fe6'; g.beginPath(); g.arc(CX, 260, 150, 0, 7); g.fill(); g.strokeStyle = '#b197fc'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#f3f0ff'; g.font = `700 24px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('K', CX, 136); g.fillText('G', CX, 384); g.fillText('D', CX + 126, 260); g.fillText('B', CX - 126, 260);
     const f = (T.forces || [])[0];
     if (f) { arrow(CX, 260, f.dir * Math.min(110, f.n * 9), fColor(f.dir), { w: 14 }); label(`${f.n} N`, CX + f.dir * 60, 218, '#fff', fColor(f.dir), 17); }
@@ -440,8 +436,8 @@
   function drawClaim(T) {
     if (!T.claim) return;
     const w = 360; g.font = `700 18px ${FONT}`;
-    g.fillStyle = '#fff4e6'; rr(600, 20, w, 98, 16); g.fill(); g.strokeStyle = '#e8590c'; g.lineWidth = 3; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#1d1446'; g.textBaseline = 'alphabetic'; wrap(`${t('world.claimer')}: ${T.claim}`, 616, 50, w - 30, 24, 'left');
+    g.fillStyle = '#3a1d0ae6'; rr(600, 20, w, 98, 16); g.fill(); g.strokeStyle = '#e8590c'; g.lineWidth = 3; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#ffe8cc'; g.textBaseline = 'alphabetic'; wrap(`${t('world.claimer')}: ${T.claim}`, 616, 50, w - 30, 24, 'left');
   }
   /** Kadranlı ölçer (dinamometre/hızölçer): temiz yüz + kodla çizilen iğne. frac: 0..1 */
   function dial(key, x, y, h, frac, { from = -Math.PI * 1.2, span = Math.PI * 1.4 } = {}) {
@@ -467,19 +463,19 @@
     const pulse = still() ? 0.7 : 0.55 + 0.3 * Math.sin(now / 250); const ghost = R.ghost(S);
     if (st.axis === 'y') {
       const x = 820, y0 = 270; const m = R.MAX.y;
-      g.fillStyle = '#ffffffee'; rr(x - 44, y0 - m * SQ - 30, 88, 2 * m * SQ + 60, 16); g.fill();
-      g.strokeStyle = '#3a0ca3'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y0 - m * SQ); g.lineTo(x, y0 + m * SQ); g.stroke();
+      g.fillStyle = '#1a0f4fe6'; rr(x - 44, y0 - m * SQ - 30, 88, 2 * m * SQ + 60, 16); g.fill();
+      g.strokeStyle = '#e5dbff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y0 - m * SQ); g.lineTo(x, y0 + m * SQ); g.stroke();
       for (let k = -m; k <= m; k++) { g.lineWidth = k ? 2 : 4; g.beginPath(); g.moveTo(x - 12, y0 - k * SQ); g.lineTo(x + 12, y0 - k * SQ); g.stroke(); }
       if (ghost) arrow(x, y0, target * SQ, col, { axis: 'y', w: 12, dashed: true, alpha: pulse });
       if (S.arrow) arrow(x, y0, S.arrow * SQ, col, { axis: 'y', w: 14, ticks: SQ });
       return;
     }
     const y = 518; const m = R.MAX.x; const x0 = 500;
-    g.fillStyle = '#ffffffee'; rr(x0 - m * SQ - 30, y - 38, 2 * m * SQ + 60, 76, 16); g.fill(); g.strokeStyle = '#845ef7'; g.lineWidth = 3; g.stroke();
-    g.fillStyle = '#1d1446'; g.font = `700 18px ${FONT}`; g.textBaseline = 'middle';
+    g.fillStyle = '#1a0f4fe6'; rr(x0 - m * SQ - 30, y - 38, 2 * m * SQ + 60, 76, 16); g.fill(); g.strokeStyle = '#b197fc88'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#f3f0ff'; g.font = `700 18px ${FONT}`; g.textBaseline = 'middle';
     g.textAlign = 'left'; g.fillText(t('ruler.left'), x0 - m * SQ - 18, y - 22); g.textAlign = 'right'; g.fillText(t('ruler.right'), x0 + m * SQ + 18, y - 22);
     g.textAlign = 'center'; g.fillText(t('world.scale', { s: st.scale }), x0, y - 22);
-    g.strokeStyle = '#3a0ca3'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - m * SQ, y + 8); g.lineTo(x0 + m * SQ, y + 8); g.stroke();
+    g.strokeStyle = '#e5dbff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 - m * SQ, y + 8); g.lineTo(x0 + m * SQ, y + 8); g.stroke();
     for (let k = -m; k <= m; k++) { g.lineWidth = k ? 2 : 4; g.beginPath(); g.moveTo(x0 + k * SQ, y); g.lineTo(x0 + k * SQ, y + 18); g.stroke(); }
     if (ghost) arrow(x0, y + 8, target * SQ, col, { w: 12, dashed: true, alpha: pulse });
     if (S.arrow) arrow(x0, y + 8, S.arrow * SQ, col, { w: 14, ticks: SQ });
@@ -601,6 +597,13 @@
   }
 
   // ------------------------------------------------------------ soru paneli: tek soru/cevap alanı
+  // iki cümle aynı bilgiyi mi veriyor? (kelime kökleri ~ilk 4 harf; Jaccard ≥ 0.6)
+  function repeats(q, a) {
+    const w = (x) => new Set(String(x).toLocaleLowerCase('tr').replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter((y) => y.length > 1).map((y) => y.slice(0, 4)));
+    const A = w(q), B = w(a); if (!B.size) return false;
+    let n = 0; for (const x of B) if (A.has(x)) n++;
+    return n / (A.size + B.size - n) >= 0.6 || n / B.size >= 0.85;
+  }
   function renderQ(S, legal) {
     const body = $('q-body'); body.replaceChildren(); body.style.gridTemplateColumns = '';
     const tools = $('tools'); tools.replaceChildren();
@@ -615,6 +618,8 @@
     if (R.isExam(S)) el('span', 'exam-tag', t('q.exam'), meta); else meta.textContent = t(`phase.${R.modelTask(S) ? 'model' : 'guided'}`);
     $('q-text').textContent = T.question;
     ask.textContent = st.k === 'next' ? t('ui.nextAsk') : st.ask || '';
+    // yönerge sorunun aynısını tekrar ediyorsa gösterme (ekranda her bilgi bir kez); ilk görevin açılış yönergesi kalır
+    if (st.k !== 'next' && !(firstTask(S) && S.si === 0) && repeats(T.question, ask.textContent)) ask.textContent = '';
     if (ids.has('hint')) act('hint', 'tool', t('ui.hint', { n: S.taskHint, m: R.maxHint(S) }), tools);
     act('listen', 'tool', '🔁', tools, { label: t('ui.listen') });
     const dirSym = (axis, d) => (axis === 'y' ? (d > 0 ? '↑' : '↓') : (d > 0 ? '→' : '←'));

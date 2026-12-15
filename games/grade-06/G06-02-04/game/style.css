@@ -358,3 +358,30 @@ body[data-done="1"] :is(#qpanel, #data, #bar) { display: none !important; }
 [data-ga-run-history] { display: none !important; }
 #result { top: 24%; }
 #end-actions { top: calc(24% + 80px); }
+
+/* ================================================================ beyaz zemin yok — bütün ekranlar (sahip kuralı 2026-12-15).
+   Metin taşıyan her yüzey koyu mor/lacivert cam; yazı açık renk. */
+:root { --glass: #1a0f4fe6; --glass-2: #241468f0; --glass-line: #b197fc88; --on-glass: #f3f0ff; --on-glass-2: #d0bfff; }
+.profile { background: var(--glass); border: 1px solid var(--glass-line); box-shadow: 0 6px 18px #05021a80; }
+.profile .who strong { color: var(--on-glass); }
+.profile .who span { color: var(--on-glass-2); }
+#result { background: var(--glass-2); color: var(--on-glass); border: 1px solid var(--glass-line); box-shadow: 0 12px 30px #05021a99; }
+dialog { background: var(--glass-2); color: var(--on-glass); border: 1px solid var(--glass-line); box-shadow: 0 16px 40px #05021aaa; }
+dialog h2 { color: #fff; }
+dialog p { color: var(--on-glass); }
+#dlg-close { box-shadow: 0 -10px 14px #241468; }
+.lvl button { background: #ffffff12; color: var(--on-glass); border: 1px solid var(--glass-line); }
+.lvl button.cur { background: #f59f0033; border-color: #ffd43b; color: #fff; }
+.lvl button.done { border-color: #69db7c; }
+.lvl button:disabled { opacity: .4; }
+.rw figure { background: #ffffff12; color: var(--on-glass); border: 1px solid var(--glass-line); }
+.ga-button { background: #ffffff1a; color: var(--on-glass); border: 1px solid var(--glass-line); }
+.ga-button[aria-pressed="true"] { background: #2f9e4455; border-color: #69db7c; color: #fff; }
+.cb { background: #ffffff1a; color: var(--on-glass); border: 1px solid var(--glass-line); box-shadow: 0 2px 0 #0b0630; }
+.cb.sel { background: #f59f00; border-color: #ffd43b; color: #2b1700; }
+.val { background: #0b0630cc; color: #fff; border: 1px solid var(--glass-line); }
+.bigbtn.save { background: linear-gradient(#7950f2, #5527c9); color: #fff; border: 1px solid #d0bfff; box-shadow: 0 3px 0 #1b0d55; }
+.tool { background: #ffffff1a; color: var(--on-glass); }
+#end-actions { top: auto; bottom: 7%; }
+#end-actions .ga-button { background: linear-gradient(#7950f2, #5527c9); color: #fff; border: 1px solid #d0bfff; box-shadow: 0 4px 0 #1b0d55; font-size: 20px; }
+#dlg-close { background: linear-gradient(#7950f2, #5527c9); color: #fff; border: 1px solid #d0bfff; }
