@@ -55,6 +55,20 @@
       ],
       "goal": "Farklı dilim boylarını ortak paydada buluştur, topla ve sonucu en sade hâliyle yaz; son seviyede defter boş.",
       "minutes": 4
+    },
+    {
+      "id": "unit-5",
+      "kind": "practise",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Tam sayılı kesir",
+        "Bileşik kesir"
+      ],
+      "goal": "Bütünleri yeniden paylaştır ve kalan dilimleri paketle.",
+      "minutes": 8
     }
   ]
 }

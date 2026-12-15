@@ -2,7 +2,7 @@
   "id": "G06-01-07",
   "subjectId": "MAT",
   "title": "Pizza İmparatorluğu",
-  "topic": "Kesirler: kavram, denklik, toplama (dikey dilim: birim 1–4)",
+  "topic": "Kesirler • eş paylaşım, denklik, sıralama, toplama ve çıkarma",
   "entry": "games/G06-01-07/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
@@ -209,31 +209,63 @@
     },
     {
       "levelId": "G06-01-07-L15",
-      "title": "Çırağın toplaması",
-      "phase": "diagnostic",
+      "title": "Bir bütünü aşan toplam",
+      "phase": "guided",
       "outcomeIds": [
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_DEN_SUM",
+        "E_WHOLE",
+        "E_MIXED",
+        "E_BORROW",
         "E_SCALE_NUM",
-        "E_ADD_NUM"
+        "E_DEN_SUM",
+        "E_NUM_COUNT",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_ADD_NUM",
+        "E_REDUCE"
       ]
     },
     {
       "levelId": "G06-01-07-L16",
-      "title": "Tek başına ortak payda",
-      "phase": "independent",
+      "title": "Tam sayılı toplama",
+      "phase": "partial",
       "outcomeIds": [
         "G6-MAT-4",
         "G6-MAT-7"
       ],
       "errorCodes": [
-        "E_NOT_MULTIPLE",
+        "E_WHOLE",
+        "E_MIXED",
+        "E_BORROW",
         "E_SCALE_NUM",
-        "E_ADD_NUM",
         "E_DEN_SUM",
-        "E_SCALE_DEN",
+        "E_NUM_COUNT",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_ADD_NUM",
+        "E_REDUCE"
+      ]
+    },
+    {
+      "levelId": "G06-01-07-L17",
+      "title": "Tam sayılı çıkarma",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-4",
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_WHOLE",
+        "E_MIXED",
+        "E_BORROW",
+        "E_SCALE_NUM",
+        "E_DEN_SUM",
+        "E_NUM_COUNT",
+        "E_LCM",
+        "E_NOT_MULTIPLE",
+        "E_ADD_NUM",
         "E_REDUCE"
       ]
     }
@@ -263,7 +295,10 @@
     "E_ORDER": "G06-01-07-L07",
     "E_MATCH": "G06-01-07-L08",
     "E_INVERSE": "G06-01-07-L10",
-    "E_REMOVE": "G06-01-07-L11"
+    "E_REMOVE": "G06-01-07-L11",
+    "E_WHOLE": "G06-01-07-L15",
+    "E_MIXED": "G06-01-07-L16",
+    "E_BORROW": "G06-01-07-L17"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

@@ -14,7 +14,7 @@
     "episodes": 6,
     "randomEpisodes": 12,
     "idleEpisodes": 3,
-    "maxSteps": 1200,
+    "maxSteps": 4000,
     "minWinSteps": 20,
     "rollouts": 2,
     "rolloutDepth": 6

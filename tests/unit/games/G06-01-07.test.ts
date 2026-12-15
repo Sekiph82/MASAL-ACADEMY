@@ -13,10 +13,10 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(JSON.stringify(fresh(3).tasks)).not.toBe(JSON.stringify(fresh(4).tasks));
   });
 
-  it('bağımsız seviyede tekrar eden görev yok ve rehberli görevlerle çakışmaz', () => {
+  it('V9 içinde tam aynı veri ve adımlar tekrarlanmaz', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const S = fresh(seed);
-      for (const unit of [1, 2, 3, 4]) {
+      for (const unit of [1, 2, 3, 4, 5]) {
         const lvls = R.LEVELS.filter((l: any) => l.unit === unit);
         const keys = lvls.flatMap((l: any) => S.tasks[l.id].map((t: any) => t.v9 ? JSON.stringify([t.data,t.steps]) : JSON.stringify(t.data.order)));
         expect(new Set(keys).size).toBe(keys.length);
@@ -27,12 +27,11 @@ describe('Pizza İmparatorluğu kuralları', () => {
   it('birim 4 görevleri matematiksel olarak doğru (EKOK, genişletme, toplam ≤ 1)', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const S = fresh(seed);
-      for (const l of R.LEVELS.filter((x: any) => x.unit === 4 && x.n>14)) {
+      for (const l of R.LEVELS.filter((x: any) => x.unit === 4)) {
         for (const t of S.tasks[l.id]) {
-          const [p, q] = t.data.order;
-          expect(t.data.L).toBe(R.lcm(p.b, q.b));
-          expect(t.data.n1 / t.data.L).toBeCloseTo(p.a / p.b, 12);
-          expect(t.data.n2 / t.data.L).toBeCloseTo(q.a / q.b, 12);
+          expect(t.data.L).toBe(t.data.order.reduce((d:number,f:any)=>R.lcm(d,f.b),1));
+          t.data.order.forEach((f:any,i:number)=>expect(t.data.nums[i]/t.data.L).toBeCloseTo(f.a/f.b,12));
+          if(!t.data.op) continue;
           expect(t.data.sum.a).toBeLessThanOrEqual(t.data.sum.b);
           expect(R.gcd(t.data.simple.a, t.data.simple.b)).toBe(1);
         }
@@ -144,7 +143,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(source.tasks.map((t:any)=>t.id)).toEqual(Array.from({length:200},(_,i)=>String(i+1).padStart(3,'0')));
     expect(source.levels.flatMap((l:any)=>l.taskIds)).toEqual(source.tasks.map((t:any)=>t.id));
     const S=fresh();
-    for(const task of source.tasks.slice(0,84)){
+    for(const task of source.tasks.slice(0,102)){
       expect(R.task(S).id).toBe(task.id);
       expect(tr['ticket'+task.id]).toBe(task.question);
       expect(R.level(S).n).toBe(task.level);
@@ -197,7 +196,17 @@ describe('Pizza İmparatorluğu kuralları', () => {
     });
   });
 
-  it('doğru çözümlerle 16 seviyenin tamamı bitirilebilir ve olaylar tutarlı', () => {
+  it('V9 kayıtları güncel fişlere taşır, eski pilotu ayrı saklar',()=>{
+    const S=fresh();
+    play(S,'pick-big');
+    delete S.tasks['G06-01-07-L17'];
+    const restored=R.migrate(S,fresh());
+    expect(restored.si).toBe(1);
+    expect(restored.tasks['G06-01-07-L17']).toHaveLength(6);
+    expect(R.migrate({old:42},fresh()).legacyPilot).toEqual({old:42});
+  });
+
+  it('doğru çözümlerle 17 seviyenin tamamı bitirilebilir ve olaylar tutarlı', () => {
     const S = fresh(7);
     const events: any[] = [];
     let guard = 0;
@@ -206,8 +215,8 @@ describe('Pizza İmparatorluğu kuralları', () => {
     }
     expect(R.status(S)).toBe('won');
     const done = events.filter((e) => e.type === 'level_completed');
-    expect(done).toHaveLength(16);
-    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === (i < 14 ? 0 : e.payload.tasksTotal))).toBe(true);
+    expect(done).toHaveLength(17);
+    expect(done.every((e,i) => e.payload.tasksCorrect === e.payload.tasksTotal && e.payload.tasksIndependentCorrect === 0)).toBe(true);
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
   });
 
@@ -216,7 +225,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
       const S = fresh(seed);
       const route = R.solve(S);
       expect(route[0]).toBe('pick-big');
-      expect(route.length).toBeLessThan(1199);
+      expect(route.length).toBeLessThan(JSON.parse(readFileSync(join(gamesDir,'G06-01-07','ga.json'),'utf8')).playtest.maxSteps);
       for (const id of route) {
         const a = R.actions(S).find((x: any) => x.id === id);
         expect(a, id).toBeTruthy();
@@ -286,25 +295,26 @@ describe('Pizza İmparatorluğu kuralları', () => {
     expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_LCM');
   });
 
-  it('L16 bağımsız: payı genişletmeden yazmak E_SCALE_NUM; doğru sonuç ama yardım alınırsa bağımsız sayılmaz', () => {
-    const S = fresh(9);
-    S.unlocked = 15; R.jumpTo(S, 15);
-    const T = R.task(S);
-    const [p] = T.data.order;
-    S.values = { lcm: String(T.data.L), n1: String(p.a), n2: String(T.data.n2), rnum: String(p.a + T.data.n2), rden: String(T.data.L) };
-    play(S, 'check');
-    const codes = S.events.filter((e: any) => e.type === 'attempt' && !e.payload.correct).map((e: any) => e.payload.errorCode);
-    expect(codes).toContain('E_SCALE_NUM');
-    // yardım alıp doğru çöz
-    const S2 = fresh(9); S2.unlocked = 15; R.jumpTo(S2, 15);
-    play(S2, 'hint');
-    expect(S2.events[0].payload.hintLevel).toBe(1);
-    for (const a of solveStep(S2)) play(S2, a);
-    expect(S2.levelRun.correct).toBe(1);
-    expect(S2.levelRun.independent).toBe(0);
+  it('085–102 tam sayılı işlemler ve paketleme',()=>{
+    const S=fresh();
+    const ratios=[[17,12],[19,12],[23,12],[3,2],[11,6],[5,12],[15,4],[17,4],[9,2],[4,1],[22,5],[49,12],[5,2],[5,3],[21,8],[7,4],[23,12],[3,2]];
+    ratios.forEach(([a,b],i)=>{
+      const t=S.tasks[R.LEVELS[14+Math.floor(i/6)].id][i%6];
+      expect((t.data.whole*t.data.L+t.data.rest)*b).toBe(a*t.data.L);
+      expect(t.data.rest).toBeLessThan(t.data.L);
+    });
   });
 
-  it('rastgele tıklama ustalık vermez: 300 rastgele eylemde bağımsız seviye doğru bitmez', () => {
+  it('Ölçek hatası ve yardımlı performans ayrı kaydedilir',()=>{
+    const S=fresh();S.unlocked=12;R.jumpTo(S,12);
+    for(const a of ['hint','key-4','check','key-2','check','key-1','check'])play(S,a);
+    expect(S.events[0].payload.errorCode).toBe('E_SCALE_NUM');
+    for(const a of R.solve(S)){if(R.task(S).id!=='073')break; play(S,a);}
+    expect(S.receipts['073'].hints).toBe(1);
+    expect(S.levelRun.independent).toBe(0);
+  });
+
+  it('300 rastgele eylemle birim tamamlanmaz', () => {
     for (let seed = 1; seed <= 10; seed++) {
       const S = fresh(seed); S.unlocked = 15; R.jumpTo(S, 15);
       const tl = tools(seed * 97);
@@ -312,6 +322,7 @@ describe('Pizza İmparatorluğu kuralları', () => {
         const acts = R.actions(S);
         R.apply(S, acts[tl.int(0, acts.length - 1)]);
       }
+      expect(S.li).toBe(15);
       expect(S.levelRun.independent).toBe(0);
     }
   });

@@ -1,7 +1,6 @@
 // Pizza İmparatorluğu — saf kurallar (DOM yok, Math.random yok, Date yok).
 // Game-Anything kernel sözleşmesi: init/actions/apply/status/progress/phase/tags/env.
-// Dikey dilim: birim 1–4 (seviye L01–L16): kesir kavramı, denk kesir/sadeleştirme,
-// eş paydalı toplama, farklı paydalı toplama (EKOK). Kaynak: docs/PIZZA_GDD.md, GAME_LEVELS.json.
+// V9 çalışma fişleri design/tasks.json kaynağıyla test edilir.
 // Öğrenme mekaniğin içindedir: dilim kesme/seçme işlemin anlamını, defter adımları yöntemi ölçer.
 (() => {
   const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
@@ -25,13 +24,15 @@
     { n: 12, unit: 4, phase: 'guided', count: 6 },
     { n: 13, unit: 4, phase: 'guided', count: 6 },
     { n: 14, unit: 4, phase: 'guided', count: 6 },
-    { n: 15, unit: 4, phase: 'diagnostic', count: 3 },
-    { n: 16, unit: 4, phase: 'independent', count: 5 },
+    { n: 15, unit: 5, phase: 'guided', count: 6 },
+    { n: 16, unit: 5, phase: 'partial', count: 6 },
+    { n: 17, unit: 5, phase: 'partial', count: 6 },
   ].map((l) => ({ ...l, id: LV(l.n) }));
 
   // Hata kodu → öğretici seviye (ACADEMIC_TRANSFER.md §10). masal.json ile aynı tutulur.
   const ERROR_TO_LEVEL = {
     E_DEN_COUNT: LV(2), E_NUM_COUNT: LV(2), E_SWAP: LV(2), E_CONCEPT_DEN: LV(1),
+    E_WHOLE: LV(15), E_MIXED: LV(16), E_BORROW: LV(17),
     E_INVERSE: LV(10), E_REMOVE: LV(11),
     E_ORDER: LV(7), E_MATCH: LV(8), E_MARK: LV(9),
     E_UNEQUAL: LV(1), E_PARTWHOLE: LV(3),
@@ -343,6 +344,30 @@
       }else steps.push(reason('unitSize','E_UNLIKE_PARTS'));
       return {id,unit:4,kind:'assemble',v9:true,rep:'round',data,steps};
     }
+    function batch(id,pairs,op=1){
+      const order=pairs.map(([a,b])=>fr(a,b));
+      const L=order.reduce((v,f)=>lcm(v,f.b),1);
+      const nums=order.map(f=>f.a*(L/f.b));
+      const amount=nums.slice(1).reduce((v,x)=>v+op*x,nums[0]);
+      const g=gcd(amount,L),whole=Math.floor(amount/L),rest=amount%L;
+      const steps=[];
+      if(id==='102')steps.push(reason('borrow','E_BORROW'));
+      order.forEach(({a,b},i)=>{
+        if(a>b && b!==1 && id!=='089')steps.push(field('improper'+i,a,'field.improper',{vars:{i:i+1,b}}));
+      });
+      if(order.length>1){
+        steps.push(field('lcm',L,'field.lcm',{lcmOf:order.map(f=>f.b),least:true}));
+        nums.forEach((n,i)=>steps.push(field('n'+(i+1),n,'field.nAt',{vars:{pos:i+1,top:order[i].a}})));
+        steps.push(field('rnum',amount,'field.rnum'),field('rden',L,'field.rden'));
+      }
+      if(id==='096')steps.push(field('wholeSum',3,'field.wholeSum'),field('partsSum',13,'field.partsSum'));
+      steps.push(field('trays',whole,'field.trays'),field('leftover',rest,'field.leftover'));
+      if(g>1)steps.push(field('fnum',amount/g,'field.fnum',{dep:'simple'}),field('fden',L/g,'field.fden',{dep:'simple'}));
+      if(id==='085')steps.push(field('capacity',Math.ceil(amount/L),'field.capacity'));
+      steps.push({...selectStep(0,whole),id:'box'});
+      if(rest)steps.push({...selectStep(1,rest),id:'portion'});
+      return {id,unit:5,v9:true,kind:'batch',rep:'round',data:{order,L,op,nums,whole,rest,sum:fr(amount,L)},steps};
+    }
     const predict = taskU1(LEVELS[0],fr(1,2),0,t).steps[0];
     const rest = n => field('rest',n,'field.rest');
     const trays = (id,a,b) => {
@@ -409,25 +434,22 @@
       assemble('079',[[3,4],[1,2]],-1),assemble('080',[[5,6],[1,4]],-1),
       assemble('081',[[7,8],[1,3]],-1),assemble('082',[[1,1],[5,12]],-1),
       assemble('083',[[4,5],[1,2]],-1),assemble('084',[[5,6],[3,4]],-1),
+      batch('085',[[3,4],[2,3]]),batch('086',[[5,6],[3,4]]),
+      batch('087',[[1,2],[3,4],[2,3]]),batch('088',[[7,8],[5,8]]),
+      batch('089',[[11,6]]),batch('090',[[2,1],[5,6],[3,4]],-1),
+      batch('091',[[5,4],[10,4]]),batch('092',[[3,2],[11,4]]),
+      batch('093',[[8,3],[11,6]]),batch('094',[[3,2],[7,3],[1,6]]),
+      batch('095',[[8,5],[14,5]]),batch('096',[[7,3],[7,4]]),
+      batch('097',[[15,4],[5,4]],-1),batch('098',[[13,3],[8,3]],-1),
+      batch('099',[[5,1],[19,8]],-1),batch('100',[[7,2],[7,4]],-1),
+      batch('101',[[25,6],[3,2],[3,4]],-1),batch('102',[[13,4],[7,4]],-1),
     ];
   }
 
   function buildTasks(t) {
     const tasks = {};
-    const byUnit = { 1: u1Fractions(t, 14), 2: u2Pairs(t, 14), 3: u3Pairs(t, 14), 4: u4Pairs(t, 14) };
-    const used = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    for (const level of LEVELS) {
-      if (level.n <= 14) continue;
-      const list = [];
-      for (let i = 0; i < level.count; i++) {
-        const p = byUnit[level.unit][used[level.unit]++ % byUnit[level.unit].length];
-        const mk = [null, taskU1, taskU2, taskU3, taskU4][level.unit];
-        list.push(mk(level, p, i, t));
-      }
-      tasks[level.id] = list;
-    }
     const orders = openingOrders(t);
-    for(let i=0;i<14;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
+    for(let i=0;i<LEVELS.length;i++) tasks[LV(i+1)] = orders.slice(i*6,i*6+6);
     return tasks;
   }
 
@@ -458,6 +480,7 @@
     if (T.unit === 2) { S.cut[0] = o[0].b; S.sel[0] = range(o[0].a); }
     S.placed=[];
     S.transfers=[];
+    if(T.kind==='batch') S.cut=[5,T.data.L,0];
     if(T.kind==='ledger'){S.cut[0]=o[0].b;S.sel[0]=range(o[0].a);}
     if (T.kind==='sort') {
       S.cut=o.map(f=>f.b); S.sel=o.map(f=>range(f.a));
@@ -575,6 +598,13 @@
       return { ok: false, error: 'E_NOT_COMMON', key: 'fb.notCommon', vars: { v, a, b } };
     }
     if (v === exp) return { ok: true };
+    if(T.kind==='batch'){
+      if(st.id.startsWith('improper'))return {ok:false,error:'E_MIXED',key:'fb.improper'};
+      if(st.id.startsWith('n'))return {ok:false,error:'E_SCALE_NUM',key:'fb.scaleNumGen'};
+      if(st.id==='rnum') return T.data.op===1 ? {ok:false,error:'E_ADD_NUM',key:'fb.addNum'} : {ok:false,error:'E_BORROW',key:'fb.subtract'};
+      if(st.id==='rden')return {ok:false,error:'E_DEN_SUM',key:'fb.rdenSame'};
+      return {ok:false,error:'E_WHOLE',key:'fb.'+st.id};
+    }
     if (T.kind==='assemble'){
       if(st.id==='rnum' && T.data.op<0)return {ok:false,error:'E_REMOVE',key:'fb.subtract'};
       if(st.id==='k3')return {ok:false,error:'E_SCALE_DEN',key:'fb.factorK'};
@@ -690,12 +720,18 @@
         const k = set.indexOf(i);
         if (k >= 0) set.splice(k, 1); else set.push(i);
         set.sort((x, y) => x - y);
-        S.feedback = { key: 'fb.selected', tone: 'info', vars: { k: set.length, n: S.cut[p] } };
+        S.feedback = { key: T.kind==='batch' && p===0?'fb.boxed':'fb.selected', tone: 'info', vars: { k: set.length, n: S.cut[p] } };
         return;
       }
       if (id === 'serve') {
         const k = S.sel[st.pizza].length;
         const ok = k === st.expect;
+        if(T.kind==='batch'){
+          attempt(S,st.id,ok,st.pizza?'E_NUM_COUNT':'E_WHOLE',k);
+          if(ok){S.feedback={tone:'ok',key:'fb.stepOk'};advanceStep(S);}
+          else{S.taskWrong=true; S.feedback={tone:'warn',key:st.pizza?'fb.leftover':'fb.trays'};}
+          return;
+        }
         if(T.kind==='ledger'){
           attempt(S,st.id,ok,st.delta<0?'E_REMOVE':'E_ADD_NUM',k);
           if(!ok){
@@ -843,6 +879,38 @@
       setup(S, { spec }) { S.unlocked = spec.startLevel; S.events = []; startLevel(S, spec.startLevel); S.events = []; },
       verify(S) { const outcome = S.done ? 'won' : 'playing'; return { success: S.done, outcome, score: S.served }; },
     },
+    // Sürüm değiştiğinde kayıtlı görev listesini çalıştırma. Yeni katalogdan
+    // yeniden kur, yalnız kimliği ve adım sırası değişmeyen fişi devam ettir.
+    migrate(saved,fresh) {
+      const merged=JSON.parse(JSON.stringify(fresh));
+      if(!saved?.tasks?.[LV(1)]?.[0]?.v9){
+        merged.legacyPilot=saved;
+        return merged;
+      }
+      const prior=saved.tasks[LV(saved.li+1)]?.[saved.ti];
+      const current=merged.tasks[LV(saved.li+1)]?.[saved.ti];
+      const same=prior?.v9 && current?.id===prior.id &&
+        JSON.stringify(current.steps)===JSON.stringify(prior.steps);
+      if(same) return {...saved,tasks:merged.tasks};
+      merged.receipts=saved.receipts||{};
+      for(const l of LEVELS){
+        const tickets=merged.tasks[l.id];
+        const missing=tickets.findIndex(t=>!merged.receipts[t.id]);
+        startLevel(merged,l.n-1);
+        if(missing>=0){
+          merged.ti=missing;merged.levelRun.total=missing;
+          freshTaskState(merged);
+          break;
+        }
+        merged.completed[l.id]=saved.completed?.[l.id]||{total:tickets.length,correct:0,independent:0};
+        if(l===LEVELS.at(-1)){
+          merged.done=true;merged.ti=tickets.length;merged.si=tickets.at(-1).steps.length;
+        }
+      }
+      merged.served=Object.keys(merged.receipts).length;
+      merged.events=[];
+      return merged;
+    },
     /** Menü/yönlendirme: açık bir seviyeye atla (kabuk startLevelId veya seviye haritası). Snapshot kopyası üzerinde çalışır. */
     jumpTo(S, li) {
       if (!(li >= 0 && li < LEVELS.length) || li > S.unlocked) return false;
@@ -907,6 +975,7 @@
     const st = step(S);
     const T = task(S);
     const lvl = Math.min(S.taskHint, 3);
+    if(T.kind==='batch') return 'hint.batch.'+lvl;
     if(T.kind==='assemble') return 'hint.assemble.'+lvl;
     if(T.kind==='ledger') return 'hint.ledger.'+lvl;
     if(T.kind==='ruler'||T.kind==='sort') return 'hint.'+T.kind+'.'+lvl;

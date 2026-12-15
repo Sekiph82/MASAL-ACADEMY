@@ -85,3 +85,6 @@ dialog::backdrop { background: #0006; }
 
 .grid-slice {position:absolute; pointer-events:auto; width:50px;height:50px; border-radius:10px; border:2px solid #5b361b; background:#fff0cd; font:700 18px var(--ga-font);color:#58310f;}
 .grid-slice[aria-pressed=true] {background:#145f50;color:white;}
+
+.box-pizza {position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#fff8e7;color:#783a1f;border:3px solid #804421;font:700 22px var(--ga-font);}
+.box-pizza[aria-pressed=true]{background:#155c4c;color:white;border-color:#f3ce96;}

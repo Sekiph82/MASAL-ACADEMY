@@ -77,7 +77,7 @@
   // Görev türüne göre hangi pizzaların görüneceği ve konumları (dünya koordinatı).
   function counterMode(S) {
     const T=R.task(S);
-    return !S.done && T.v9 && !T.data.odd && !T.data.change && T.data.order.length===1 && R.step(S).kind==='field';
+    return !S.done && T.v9 && T.kind!=='batch' && !T.data.odd && !T.data.change && T.data.order.length===1 && R.step(S).kind==='field';
   }
   function counterGeometry() {
     const {x,y,w,h}=cam.box;
@@ -91,6 +91,7 @@
     const T = R.task(S);
     const u = T.unit;
     const r = 150;
+    if(T.kind==='batch') return R.step(S).id==='portion' ? [{p:1,x:500,y:560,r:178}] : [];
     if (T.kind==='ruler') return [];
     if(T.kind==='assemble' && R.step(S).kind==='select') return [{p:0,x:500,y:540,r:185}];
     if (T.kind==='ledger') return [{p:0,x:470,y:560,r:190}];
@@ -301,6 +302,31 @@
     drawBackdrop(now);
     g.save(); g.translate(cam.ox, cam.oy); g.scale(cam.s, cam.s);
     if(!counterMode(S)) drawCustomer(S, now);
+    if(R.task(S).kind==='batch' && R.step(S).id!=='portion'){
+      const T=R.task(S);
+      const boxing=R.step(S).id==='box';
+      for(let i=0;i<5;i++){
+        const x=140+i*180;
+        g.fillStyle=boxing && S.sel[0].includes(i)?'#11624e':'#dbab77';
+        roundRect(x-84,425,168,195,15,true);
+        g.beginPath();g.arc(x,512,74,0,Math.PI*2);
+        paintDough(x,512,75,boxing && S.sel[0].includes(i),false);
+        if(!boxing){
+          const per=T.data.L;
+          const input=Number(S.values[S.focus]||0);
+          const filled=S.focus==='trays'?input*per:input;
+          if(['trays','rnum','leftover'].includes(S.focus)){
+            const shown=S.focus==='leftover' ? input+Number(S.values.trays)*per : filled;
+            g.beginPath();g.moveTo(x,512);g.arc(x,512,74,-Math.PI/2,Math.PI*(2*Math.min(1,Math.max(0,shown/per-i))-.5));
+            g.fillStyle='#16845b88';g.fill();
+          }
+          for(let j=0;j<per;j++){
+            const a=2*Math.PI*j/per-Math.PI/2;g.beginPath();g.moveTo(x,512);
+            g.lineTo(x+74*Math.cos(a),512+74*Math.sin(a));g.strokeStyle='#733d23';g.lineWidth=2;g.stroke();
+          }
+        }
+      }
+    }
     for (const slot of pizzaSlots(S)) drawPizza(S, slot, now);
     drawEndingWorld(now);
     if(counterMode(S)){
@@ -364,6 +390,15 @@
       }
     }
     const current=R.task(S);
+    if(current.kind==='batch' && st.id==='box'){
+      for(let i=0;i<5;i++){
+        const c=toScreen(140+i*180,512);
+        const b=button('slice-0-'+i,'box-pizza',S.sel[0].includes(i)?'✓':String(i+1),hot);
+        b.setAttribute('aria-pressed',String(S.sel[0].includes(i)));
+        b.setAttribute('aria-label',(i+1)+'. pizza');
+        Object.assign(b.style,{left:c.x+'px',top:c.y+'px'});
+      }
+    }
     if(current.kind==='ruler'){
       const {divisions,end}=current.data;
       const rail=document.createElement('div');
@@ -463,7 +498,7 @@
     const h = document.createElement('h2'); h.textContent = T.v9 ? T.id+' · '+t('ticket'+T.id) : t(`phase.${lv.phase}`); book.append(h);
     const allFields = indep && T.steps.every((x) => x.kind === 'field');
     if (st.kind === 'field' || allFields) {
-      const rows = T.kind==='assemble' ? [st] : allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
+      const rows = ['batch','assemble'].includes(T.kind) ? [st] : allFields ? R.fieldSteps(S) : T.steps.filter((x, i) => x.kind === 'field' && i <= S.si);
       const list = document.createElement('div'); list.className = 'rows';
       for (const f of rows) {
         const row = document.createElement('div');
@@ -476,7 +511,7 @@
         row.prepend(lab);
         list.append(row);
       }
-      if(T.kind==='assemble' && S.fieldOk.lcm){
+      if(['batch','assemble'].includes(T.kind) && S.fieldOk.lcm){
         const receipt=document.createElement('p');
         receipt.className='prompt';
         const pairs=T.data.order.map((f,i)=> f.a+'/'+f.b+' = '+(S.values['n'+(i+1)]||'?')+'/'+S.values.lcm);
@@ -520,7 +555,7 @@
       const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('prompt.blame'); book.append(p);
       for (const l of st.lines) button(`blame-${l.id}`, 'opt line', t(l.text, l.vars), book);
     } else if (st.kind === 'select') {
-      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.kind==='assemble' ? t(T.data.op>0?'serveAdd':'serveSub') : T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
+      const p = document.createElement('p'); p.className = 'prompt'; p.textContent = T.kind==='batch' ? t(st.id==='box'?'boxPrompt':'portionPrompt') : T.kind==='assemble' ? t(T.data.op>0?'serveAdd':'serveSub') : T.kind==='ledger' ? '' : T.data.change ? t('recut') : T.data.mixed ? t(st.pizza===T.data.order.length-1?'mixedPart':'mixedFull') : T.v9 ? t('action'+T.id+(['','b','c'][st.pizza])) : t(`prompt.select.${T.kind}`, { ...varsOf(T), e: st.expect }); book.append(p);
       if(T.kind==='ledger') p.textContent=T.data.ingredients ? t(S.transfers.length?'addCheese':'addMushroom') : t(st.delta<0?'removePortion':'addPortion',{n:Math.abs(st.delta)});
       button('serve', 'key check wide', t(T.kind==='ledger'?'lockPortion':'ui.serve'), book);
     } else if (st.kind === 'cut') {
@@ -597,11 +632,9 @@
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
     if (p.savedSnapshot) { try {
-      const restored = p.savedSnapshot;
-      // Eski pilotun fişleri V9 ilerlemesi sayılmaz. Kayıtlı çalışmayı ayrı tut.
-      if (!restored.tasks?.[R.LEVELS[0].id]?.[0]?.v9) {
-        K.S.legacyPilot = restored;
-      } else K.api.restore(restored);
+      const saved=p.savedSnapshot;
+      K.api.reset(saved.seed || 1);
+      K.api.restore(R.migrate(saved,K.api.snapshot()));
     } catch { /* bozuk kayıt: baştan */ } }
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) jump(li); }
     render();
