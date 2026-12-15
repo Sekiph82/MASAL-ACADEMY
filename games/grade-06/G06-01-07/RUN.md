@@ -15,7 +15,7 @@ aşamalı yardım verir (bağımsız seviyede en fazla 1).
 
 Doğrulama:
 
-- Birim testleri: `npx vitest run tests/unit/games.test.ts`
+- Birim testleri: `npx vitest run tests/unit/games.test.ts tests/unit/games/G06-01-07.test.ts`
 - Game-Anything: `node vendor/game-anything/harness/cli/ga.mjs validate games/grade-06/G06-01-07`
 
 Kapsam ve kaynak: `masal.json`, `design/knowledge.json`, `docs/PIZZA_GDD.md`.

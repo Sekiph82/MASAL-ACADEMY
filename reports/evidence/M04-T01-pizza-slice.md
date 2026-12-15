@@ -30,13 +30,13 @@ Tarih: 2026-12-14. Ortam: Windows 11 geliştirme makinesi, Chromium headless she
 | `npx playwright test` | 56/56 PASS (8 tablet profili × 7 test; her birim/adım türünde eylem hedefleri ekranda ve örtülmemiş) |
 | `node scripts/verify-games.mjs` (`ga validate`) | 7 PASS (launch, render, input, restart, readability, onboarding, world); determinism NOT_APPLICABLE (birim testiyle doğrulandı) |
 
-Oyun birim testleri (`tests/unit/games.test.ts`): manifest geçerliliği; ga.json tr/tablet/yatay; hata→seviye eşlemesi
+Oyun birim testleri (`tests/unit/games.test.ts` ortak + `tests/unit/games/G06-01-07.test.ts`): manifest geçerliliği; ga.json tr/tablet/yatay; hata→seviye eşlemesi
 manifestle aynı; i18n anahtarları ve ulaşılabilir her ipucu anahtarı (1–3) mevcut; tohum determinizmi; birim içinde tekrar eden
 görev yok; birim 4 matematik doğruluğu (EKOK, genişletme, toplam ≤ 1, en sade hâl); doğru çözümle 16 seviye bitiyor, olaylar
 tutarlı; doğrulama tanığı (`solve`) kazanıyor ve her adımı kurala uyuyor; yanlış rakam/bıçak/seçenek ihlal etiketli;
 L14 E_DEN_SUM ve E_LCM; L16 E_SCALE_NUM; yardımlı tamamlama bağımsız sayılmıyor; rastgele oyunla ustalık yok.
 
-Kabuk E2E (`tests/e2e/pizza.spec.ts`): oyun iframe'de açılır; dokunmayla ilk eylem; deneme kayıtları takma UUID ile IndexedDB'ye
+Kabuk E2E (`tests/e2e/games/G06-01-07.spec.ts`): oyun iframe'de açılır; dokunmayla ilk eylem; deneme kayıtları takma UUID ile IndexedDB'ye
 yazılır; oyun durumu öğrenci kimliğini içermez; görünür eylem hedefleri ≥48 CSS px; oyun içi kayıt → çevrimdışı yeniden yükleme
 → aynı tur sayısından devam.
 

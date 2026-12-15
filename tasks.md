@@ -1,6 +1,12 @@
 # tasks.md
 
-Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
+Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner approval. Kalıcı hedef: GOAL.md; çoklu ajan: MULTI_AGENT_RULES.md, GAME_CONTRACT.md, GAME_OWNERSHIP.json, tasks-claude.md, tasks-codex.md (oyun görevleri GM-<ID>, kapsam kararları RS-<ID>; tasks.md'yi yalnız Claude yazar); checkpoint: CHECKPOINT.md; ilerleme: PROGRESS.md. Başlangıçta hiçbir iş tamamlanmış değildir. Her satır için kanıt yolu ve commit ekle. Milestone sırası bağımlılık rehberidir; bağımsız işleri sürdür. M05 alt görevlerini M01 matrisiyle üret; oyun sayısı uydurma.
+
+## M00 — Çoklu ajan koordinasyonu
+
+- [ ] **MA-T01** | testing | Worktree izolasyonu, GAME_OWNERSHIP.json, GAME_CONTRACT.md, MULTI_AGENT_RULES.md, tasks-claude.md, tasks-codex.md | Kabul: main ve codex/games'de yayımlı; ortak testler sahipliği denetler. | Kanıt: tests/unit/games.test.ts (GAME_OWNERSHIP 150/150, tek sahip)
+- [ ] **MA-T02** | todo | Codex teslimatlarını inceleme ve main'e entegrasyon (sürekli) | Kabul: MULTI_AGENT_RULES §4. | Kanıt: —
+- [ ] **MA-T03** | todo | Ortak oyun iskelesi scripts/new-game.mjs | Kabul: iskele ortak testleri ve ga validate launch/render geçer. | Kanıt: —
 
 ## M01 — Kaynak ve keşif
 
@@ -30,11 +36,11 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [x] **M02-T01** | done | PWA ve monorepo kur | Kabul: Yerel build. | Kanıt: reports/evidence/M02-T01-platform.md (typecheck 0 hata, vitest 14/14, build OK, Playwright 32/32 tablet)
 
-- [x] **M02-T02** | done | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: packages/game-sdk birim testleri 14/14; tests/e2e/pizza.spec.ts gerçek GA oyunu ↔ kabuk iframe, 8 tablet profilinde PASS (48/48); reports/evidence/M04-T01-pizza-slice.md
+- [x] **M02-T02** | done | Game SDK ve katalog | Kabul: Manifest ve olay sözleşmesi testleri. | Kanıt: packages/game-sdk birim testleri 14/14; tests/e2e/games/G06-01-07.spec.ts (eski adı pizza.spec.ts) gerçek GA oyunu ↔ kabuk iframe, 8 tablet profilinde PASS (48/48); reports/evidence/M04-T01-pizza-slice.md
 
 - [ ] **M02-T03** | todo | Öğrenci arayüzü | Kabul: Ders/konu/oyun akışı. | Kanıt: —
 
-- [x] **M02-T04** | done | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: storage.test.ts 5/5; attempts.test.ts 2/2; tests/e2e/pizza.spec.ts "oyun içi kayıt → çevrimdışı yeniden açılış → kaldığı yerden devam" 8 profilde PASS (Chromium çevrimdışı emülasyonu). Gerçek cihaz uçak modu M02-T06'da ayrıca doğrulanacak
+- [x] **M02-T04** | done | Offline ve kayıt | Kabul: Uçak modu ve yeniden açma testleri. | Kanıt: storage.test.ts 5/5; attempts.test.ts 2/2; tests/e2e/games/G06-01-07.spec.ts "oyun içi kayıt → çevrimdışı yeniden açılış → kaldığı yerden devam" 8 profilde PASS (Chromium çevrimdışı emülasyonu). Gerçek cihaz uçak modu M02-T06'da ayrıca doğrulanacak
 
 - [ ] **M02-T05** | todo | Erişilebilirlik ve ses | Kabul: Dokunmatik/klavye/metin alternatifleri. | Kanıt: —
 
@@ -62,9 +68,9 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 ### M04-S01 — Uygulama
 
-- [ ] **M04-T01** | in_progress | Matematik pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: games/grade-06/G06-01-07 birim 1–4 (L01–L16) oynanabilir; reports/evidence/M04-T01-pizza-slice.md; kalan: birim 5–13, transfer/sınav seviyeleri, G6 premium inceleme, G7, gerçek cihaz/öğrenci
+- [ ] **M04-T01** | in_progress | Matematik pilot tasarımı ve kodu (G06-01-07, sahibi Codex: GM-G06-01-07) | Kabul: G0–G4 ve G6 raporu. | Kanıt: games/grade-06/G06-01-07 birim 1–4 (L01–L16) oynanabilir; reports/evidence/M04-T01-pizza-slice.md; kalan: birim 5–13, transfer/sınav seviyeleri, G6 premium inceleme, G7, gerçek cihaz/öğrenci
 
-- [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
+- [ ] **M04-T02** | todo | Fen pilot tasarımı ve kodu (G06-02-04 Kuvvet Arenası, sahibi Claude; önceki aday G06-02-20 Devre Mühendisi Codex'e atandı) | Kabul: G0–G4 ve G6 raporu. | Kanıt: —
 
 - [ ] **M04-T03** | todo | İki pilot uçtan uca döngü | Kabul: Oyun-test-tekrar E2E. | Kanıt: —
 
