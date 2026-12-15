@@ -8,9 +8,9 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 
 ## Checkpoint (Codex günceller)
 
-- Aktif görev: GM-G06-01-07 • V9, L01–02
-- Son doğrulanan test: —
-- Son commit: —
+- Aktif görev: GM-G06-01-07 • V9, L01–09 uygulandı, 055 sırada
+- Son doğrulanan test: 25/25 birim, 001–036 sekiz profil (32/32), ayrıntılar reports/evidence/G06-01-07.md
+- Son oyun kodu: 922bbc4
 
 ## Başlarken
 
@@ -105,60 +105,60 @@ OUT oyunlar `blocked`: RS görevi (Claude, müfredat) yeniden kapsamlama veya "z
 
 | Görev | Seviye | Beceri | Geliştirme | Test |
 |---|---|---|---|---|
-| 001 | 1 | Eşit parçalar | in_progress | todo |
-| 002 | 1 | Eşit parçalar | in_progress | todo |
-| 003 | 1 | Eşit parçalar | in_progress | todo |
-| 004 | 1 | Eşit parçalar | in_progress | todo |
-| 005 | 1 | Eşit parçalar | in_progress | todo |
-| 006 | 1 | Eşit parçalar | in_progress | todo |
-| 007 | 2 | Pay ve payda | in_progress | todo |
-| 008 | 2 | Pay ve payda | in_progress | todo |
-| 009 | 2 | Pay ve payda | in_progress | todo |
-| 010 | 2 | Pay ve payda | in_progress | todo |
-| 011 | 2 | Pay ve payda | in_progress | todo |
-| 012 | 2 | Pay ve payda | in_progress | todo |
-| 013 | 3 | Kesir türleri | todo | todo |
-| 014 | 3 | Kesir türleri | todo | todo |
-| 015 | 3 | Kesir türleri | todo | todo |
-| 016 | 3 | Kesir türleri | todo | todo |
-| 017 | 3 | Kesir türleri | todo | todo |
-| 018 | 3 | Kesir türleri | todo | todo |
-| 019 | 4 | Denk kesirler | todo | todo |
-| 020 | 4 | Denk kesirler | todo | todo |
-| 021 | 4 | Denk kesirler | todo | todo |
-| 022 | 4 | Denk kesirler | todo | todo |
-| 023 | 4 | Denk kesirler | todo | todo |
-| 024 | 4 | Denk kesirler | todo | todo |
-| 025 | 5 | Genişletme | todo | todo |
-| 026 | 5 | Genişletme | todo | todo |
-| 027 | 5 | Genişletme | todo | todo |
-| 028 | 5 | Genişletme | todo | todo |
-| 029 | 5 | Genişletme | todo | todo |
-| 030 | 5 | Genişletme | todo | todo |
-| 031 | 6 | Sadeleştirme | todo | todo |
-| 032 | 6 | Sadeleştirme | todo | todo |
-| 033 | 6 | Sadeleştirme | todo | todo |
-| 034 | 6 | Sadeleştirme | todo | todo |
-| 035 | 6 | Sadeleştirme | todo | todo |
-| 036 | 6 | Sadeleştirme | todo | todo |
-| 037 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
-| 038 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
-| 039 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
-| 040 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
-| 041 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
-| 042 | 7 | Eşit pay/payda karşılaştırma | todo | todo |
-| 043 | 8 | Farklı payda karşılaştırma | todo | todo |
-| 044 | 8 | Farklı payda karşılaştırma | todo | todo |
-| 045 | 8 | Farklı payda karşılaştırma | todo | todo |
-| 046 | 8 | Farklı payda karşılaştırma | todo | todo |
-| 047 | 8 | Farklı payda karşılaştırma | todo | todo |
-| 048 | 8 | Farklı payda karşılaştırma | todo | todo |
-| 049 | 9 | Sayı doğrusu | todo | todo |
-| 050 | 9 | Sayı doğrusu | todo | todo |
-| 051 | 9 | Sayı doğrusu | todo | todo |
-| 052 | 9 | Sayı doğrusu | todo | todo |
-| 053 | 9 | Sayı doğrusu | todo | todo |
-| 054 | 9 | Sayı doğrusu | todo | todo |
+| 001 | 1 | Eşit parçalar | in_progress | testing |
+| 002 | 1 | Eşit parçalar | in_progress | testing |
+| 003 | 1 | Eşit parçalar | in_progress | testing |
+| 004 | 1 | Eşit parçalar | in_progress | testing |
+| 005 | 1 | Eşit parçalar | in_progress | testing |
+| 006 | 1 | Eşit parçalar | in_progress | testing |
+| 007 | 2 | Pay ve payda | in_progress | testing |
+| 008 | 2 | Pay ve payda | in_progress | testing |
+| 009 | 2 | Pay ve payda | in_progress | testing |
+| 010 | 2 | Pay ve payda | in_progress | testing |
+| 011 | 2 | Pay ve payda | in_progress | testing |
+| 012 | 2 | Pay ve payda | in_progress | testing |
+| 013 | 3 | Kesir türleri | in_progress | testing |
+| 014 | 3 | Kesir türleri | in_progress | testing |
+| 015 | 3 | Kesir türleri | in_progress | testing |
+| 016 | 3 | Kesir türleri | in_progress | testing |
+| 017 | 3 | Kesir türleri | in_progress | testing |
+| 018 | 3 | Kesir türleri | in_progress | testing |
+| 019 | 4 | Denk kesirler | in_progress | testing |
+| 020 | 4 | Denk kesirler | in_progress | testing |
+| 021 | 4 | Denk kesirler | in_progress | testing |
+| 022 | 4 | Denk kesirler | in_progress | testing |
+| 023 | 4 | Denk kesirler | in_progress | testing |
+| 024 | 4 | Denk kesirler | in_progress | testing |
+| 025 | 5 | Genişletme | in_progress | testing |
+| 026 | 5 | Genişletme | in_progress | testing |
+| 027 | 5 | Genişletme | in_progress | testing |
+| 028 | 5 | Genişletme | in_progress | testing |
+| 029 | 5 | Genişletme | in_progress | testing |
+| 030 | 5 | Genişletme | in_progress | testing |
+| 031 | 6 | Sadeleştirme | in_progress | testing |
+| 032 | 6 | Sadeleştirme | in_progress | testing |
+| 033 | 6 | Sadeleştirme | in_progress | testing |
+| 034 | 6 | Sadeleştirme | in_progress | testing |
+| 035 | 6 | Sadeleştirme | in_progress | testing |
+| 036 | 6 | Sadeleştirme | in_progress | testing |
+| 037 | 7 | Eşit pay/payda karşılaştırma | in_progress | testing |
+| 038 | 7 | Eşit pay/payda karşılaştırma | in_progress | testing |
+| 039 | 7 | Eşit pay/payda karşılaştırma | in_progress | testing |
+| 040 | 7 | Eşit pay/payda karşılaştırma | in_progress | testing |
+| 041 | 7 | Eşit pay/payda karşılaştırma | in_progress | testing |
+| 042 | 7 | Eşit pay/payda karşılaştırma | in_progress | testing |
+| 043 | 8 | Farklı payda karşılaştırma | in_progress | testing |
+| 044 | 8 | Farklı payda karşılaştırma | in_progress | testing |
+| 045 | 8 | Farklı payda karşılaştırma | in_progress | testing |
+| 046 | 8 | Farklı payda karşılaştırma | in_progress | testing |
+| 047 | 8 | Farklı payda karşılaştırma | in_progress | testing |
+| 048 | 8 | Farklı payda karşılaştırma | in_progress | testing |
+| 049 | 9 | Sayı doğrusu | in_progress | testing |
+| 050 | 9 | Sayı doğrusu | in_progress | testing |
+| 051 | 9 | Sayı doğrusu | in_progress | testing |
+| 052 | 9 | Sayı doğrusu | in_progress | testing |
+| 053 | 9 | Sayı doğrusu | in_progress | testing |
+| 054 | 9 | Sayı doğrusu | in_progress | testing |
 | 055 | 10 | Eşit paydalı toplama | todo | todo |
 | 056 | 10 | Eşit paydalı toplama | todo | todo |
 | 057 | 10 | Eşit paydalı toplama | todo | todo |
