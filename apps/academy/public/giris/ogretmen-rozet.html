@@ -76,9 +76,9 @@
   B.forEach((b, i) => {
     const x = i < 5 ? 368 + i * 126.5 : 1052 + (i - 5) * 131, k = rows.filter((r) => has(r, b)).length;
     labels(st, W, H, [[b[0], x, 449, { s: 14, w: 800, a: 'c', ...DK }], [`${k} öğrenci`, x, 470, { s: 14, a: 'c', c: k ? '#1f7a2c' : '#6b77a8' }]]);
-    // ortak rozet amblemi (öğrenci/veli ile aynı), mockup madalyasının üstüne
-    el(st, W, H, 'div', [x - 50, 346, x + 50, 434], { pointerEvents: 'none', background: 'radial-gradient(closest-side, #f1f6fe 86%, #f1f6fe00)' });
-    const im = el(st, W, H, 'img', [x - 44, 348, x + 44, 432], { pointerEvents: 'none', objectFit: 'contain', filter: k ? 'none' : 'grayscale(1)', opacity: k ? 1 : 0.6 }); im.src = badgeImg(BADGE_KEYS[i]); im.alt = '';
+    // ortak rozet amblemi (öğrenci/veli ile aynı); kilit yalnız hiç kazanılmamışsa
+    const im = el(st, W, H, 'img', [x - 46, 346, x + 46, 438], { pointerEvents: 'none', objectFit: 'contain', filter: k ? 'drop-shadow(0 .15cqw .2cqw #0005)' : 'grayscale(1)', opacity: k ? 1 : 0.6 }); im.src = badgeImg(BADGE_KEYS[i]); im.alt = '';
+    if (!k) labels(st, W, H, [['🔒', x + 32, 422, { s: 20, a: 'c' }]]);
     const h = el(st, W, H, 'button', [x - 60, 350, x + 60, 482], {}, 'hit'); h.type = 'button'; h.textContent = b[0];
     h.onclick = () => say(`${b[0]}: ${b[1]}. ${k}/${rows.length} öğrenci kazandı.`);
   });
