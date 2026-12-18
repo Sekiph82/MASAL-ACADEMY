@@ -832,7 +832,9 @@ def main(paths):
                 top = max(ss.count(x) for x in set(ss))
                 if len(ss) >= 4 and top / len(ss) > 0.7:
                     errs.append(f'L{L}: bir anlam türü sahnelerin %{round(100 * top / len(ss))}’i (en çok %70)')
-            if L in FIG_LEVEL and not any(not (set(sc.get('figures') or []) & FIG_LEVEL[L]) for sc in scenes):
+            # L5: başka sanat henüz açık değil; karşıt örnek 'Kukla yok' kartlarıyla verilir
+            kukla_yok = L == 5 and 'Kukla yok' in json.dumps(ts, ensure_ascii=False)
+            if L in FIG_LEVEL and not kukla_yok and not any(not (set(sc.get('figures') or []) & FIG_LEVEL[L]) for sc in scenes):
                 errs.append(f'L{L}: en az bir sahne bu seviyenin sanatını taşımamalı (sanatsız/başka sanatlı karşıt örnek)')
         for s, lv in SENSE_INTRO.items():
             if lv == L and s not in senses:
