@@ -1470,25 +1470,30 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          1
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Karşılaştırma-zıtlık yapısı → not alarak dinle; iki sütun: Mani | Tekerleme; satırlar: benzerlik, biçim, kullanıldığı yer",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Duyduğun her şeyi sırasıyla tek bir listeye yaz; tabloyu sonra kurarsın",
             "error": "E_STRATEGY",
             "why": "Tek liste, bilgileri iki türe ayırmaz; dinlerken farklar birbirine karışır."
           },
           {
+            "id": "c",
             "text": "Başı, ortası, sonu diye üç bölüm aç; olayın nasıl geliştiğini yaz",
             "error": "E_STRUCTURE",
             "why": "Yayın bir olay anlatmıyor; iki şeyi karşılaştırıyor. Başı-ortası-sonu planı öyküleyici metinler içindir."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            1
+          ]
+        }
       },
       "solution": "Doğru plan: karşılaştırma-zıtlık yapısı → not alarak dinleme, iki sütunlu tablo. Kanıt 1. bölümdedir: 'karşılaştıracağız'. 2. ve 3. bölümler 'benzerliklerinden' ve 'farklara' sözleriyle açılarak planı doğrular.",
       "evidence": {
@@ -1539,31 +1544,37 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          1,
-          2
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Katılımlı dinleme + soru sorma stratejisi: Önceki cevapları dinle; sorun cevaplanmadıysa kısa ve net sor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Katılımsız dinleme: Yayını arka planda açık bırak, sıran gelince bağlan.",
             "error": "E_STRATEGY",
             "why": "Sen yayına katılacaksın; katılımsız dinleme yayına katılmayan dinleyici içindir."
           },
           {
+            "id": "c",
             "text": "Hemen ara; önceki dinleyicilerin sorularını dinlemene gerek yok.",
             "error": "E_DETAIL",
             "why": "Leyla Hanım 2. bölümde tam tersini söylüyor: önce önceki cevapları dinle."
           },
           {
+            "id": "d",
             "text": "Soruyu yazılı mesajla gönder; sözlük yazarı yalnız mesaj kabul ediyor.",
             "error": "E_ASSUME",
             "why": "Yayında mesajdan hiç söz edilmiyor; 'Hatlarımız açık' deniyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            1,
+            2
+          ]
+        }
       },
       "solution": "Katılımlı dinleme ve soru sorma stratejisi. Kanıtlar: 1. bölüm 'canlı yayında! Hatlarımız açık' (etkileşimli); 2. bölüm 'Sorunuzu sormadan önce önceki cevapları dinlemeyi unutmayın'.",
       "evidence": {
@@ -1615,62 +1626,91 @@
         "Yöntem kartını seç."
       ],
       "interaction": {
-        "type": "siniflama",
-        "slots": [
-          "Dikkatle dinle, not al",
-          "Hızlıca geçebilirsin"
-        ],
-        "items": [
-          "1. bölüm: Sunucunun açılışı ve selamı",
-          "2. bölüm: Mani ile tekerlemenin ortak özellikleri",
-          "3. bölüm: Maninin dize sayısı ve uyağı",
-          "4. bölüm: Tekerlemenin söyleyiş eğlencesi",
-          "6. bölüm, ilk cümle: Manilerin söylendiği yerler",
-          "6. bölüm, ikinci cümle: Tekerlemelerin kullanıldığı yerler"
-        ],
-        "key": {
-          "Dikkatle dinle, not al": [
-            "2. bölüm: Mani ile tekerlemenin ortak özellikleri",
-            "3. bölüm: Maninin dize sayısı ve uyağı",
-            "6. bölüm, ilk cümle: Manilerin söylendiği yerler"
-          ],
-          "Hızlıca geçebilirsin": [
-            "1. bölüm: Sunucunun açılışı ve selamı",
-            "4. bölüm: Tekerlemenin söyleyiş eğlencesi",
-            "6. bölüm, ikinci cümle: Tekerlemelerin kullanıldığı yerler"
-          ]
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "4. bölüm: Tekerlemenin söyleyiş eğlencesi",
-            "slot": "Dikkatle dinle, not al",
-            "error": "E_STRATEGY",
-            "why": "Amacın yalnız mani; tekerleme bilgisi bu amaç için gereksiz."
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "1. bölüm: Sunucunun açılışı ve selamı"
+              },
+              {
+                "id": "i2",
+                "text": "2. bölüm: Mani ile tekerlemenin ortak özellikleri"
+              },
+              {
+                "id": "i3",
+                "text": "3. bölüm: Maninin dize sayısı ve uyağı"
+              },
+              {
+                "id": "i4",
+                "text": "4. bölüm: Tekerlemenin söyleyiş eğlencesi"
+              },
+              {
+                "id": "i5",
+                "text": "6. bölüm, ilk cümle: Manilerin söylendiği yerler"
+              },
+              {
+                "id": "i6",
+                "text": "6. bölüm, ikinci cümle: Tekerlemelerin kullanıldığı yerler"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Dikkatle dinle, not al"
+              },
+              {
+                "id": "s2",
+                "text": "Hızlıca geçebilirsin"
+              }
+            ],
+            "key": {
+              "i1": "s2",
+              "i2": "s1",
+              "i3": "s1",
+              "i4": "s2",
+              "i5": "s1",
+              "i6": "s2"
+            },
+            "traps": [
+              {
+                "item": "i4",
+                "slot": "s1",
+                "error": "E_STRATEGY",
+                "why": "Amacın yalnız mani; tekerleme bilgisi bu amaç için gereksiz."
+              },
+              {
+                "item": "i2",
+                "slot": "s2",
+                "error": "E_DETAIL",
+                "why": "'İkisi de' denen bilgi maniyi de anlatır."
+              }
+            ]
           },
           {
-            "item": "2. bölüm: Mani ile tekerlemenin ortak özellikleri",
-            "slot": "Hızlıca geçebilirsin",
-            "error": "E_DETAIL",
-            "why": "'İkisi de' denen bilgi maniyi de anlatır."
-          }
-        ],
-        "options": [
-          {
-            "text": "Seçici dinleme: yalnız amacıma yarayan bölümlere odaklanmak",
-            "group": "yöntem",
-            "correct": true
-          },
-          {
-            "text": "Eleştirel dinleme: konuşmacının görüşlerini sorgulamak",
-            "group": "yöntem",
-            "error": "E_STRATEGY",
-            "why": "Görüşleri sorgulamak değil, belirli bilgiyi seçmek gerekiyor."
-          },
-          {
-            "text": "Yaratıcı dinleme: duyduklarından yeni bir mani uydurmak",
-            "group": "yöntem",
-            "error": "E_STRATEGY",
-            "why": "Yeni ürün üretmek sonraki iş; şimdi bilgi toplaman gerekiyor."
+            "type": "secim",
+            "label": "yöntem",
+            "options": [
+              {
+                "id": "a",
+                "text": "Seçici dinleme: yalnız amacıma yarayan bölümlere odaklanmak",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Eleştirel dinleme: konuşmacının görüşlerini sorgulamak",
+                "error": "E_STRATEGY",
+                "why": "Görüşleri sorgulamak değil, belirli bilgiyi seçmek gerekiyor."
+              },
+              {
+                "id": "c",
+                "text": "Yaratıcı dinleme: duyduklarından yeni bir mani uydurmak",
+                "error": "E_STRATEGY",
+                "why": "Yeni ürün üretmek sonraki iş; şimdi bilgi toplaman gerekiyor."
+              }
+            ]
           }
         ]
       },
@@ -1721,45 +1761,51 @@
       ],
       "interaction": {
         "type": "secim",
-        "solutions": [
-          {
-            "by": "Çırak Nil",
-            "steps": [
-              "1. Amaç: Örnek kelimeleri yakalamak.",
-              "2. Yöntem: Not alarak dinleme.",
-              "3. İşaret: Leyla Hanım 'örneğin' ve 'bir örnek daha' deyince yazmaya başlamak."
-            ]
-          },
-          {
-            "by": "Çırak Ege",
-            "steps": [
-              "1. Amaç: Örnek kelimeleri yakalamak.",
-              "2. Yöntem: Empati kurarak dinleme; Defne'nin ne hissettiğini düşünmek.",
-              "3. İşaret: Defne'nin sesindeki heyecanı not etmek."
-            ]
-          }
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Ege, 2. adım: Empati kurarak dinleme duyguları anlamaya yarar; amaç örnekleri kaydetmek olduğu için not alarak dinlemeliydi.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Nil, 3. adım: 'Örneğin' sözü önemli değildir; örnekler yayının sonunda toplu verilir.",
             "error": "E_ASSUME",
             "why": "Yayında örneklerin sonda toplu verileceği söylenmiyor; örnekler 4. bölümde tek tek geliyor."
           },
           {
+            "id": "c",
             "text": "Ege, 1. adım: Amaç Defne'nin sorusunu bulmaktır.",
             "error": "E_DETAIL",
             "why": "Amaç kartı açıkça 'örnek kelimeler' diyor."
           },
           {
+            "id": "d",
             "text": "İki plan da doğru; her yöntem her amaca uyar.",
             "error": "E_STRATEGY",
             "why": "Yöntem amaca göre seçilir; empati kurarak dinleme örnek toplamaya yaramaz."
           }
-        ]
+        ],
+        "shown": {
+          "solutions": [
+            {
+              "by": "Çırak Nil",
+              "steps": [
+                "1. Amaç: Örnek kelimeleri yakalamak.",
+                "2. Yöntem: Not alarak dinleme.",
+                "3. İşaret: Leyla Hanım 'örneğin' ve 'bir örnek daha' deyince yazmaya başlamak."
+              ]
+            },
+            {
+              "by": "Çırak Ege",
+              "steps": [
+                "1. Amaç: Örnek kelimeleri yakalamak.",
+                "2. Yöntem: Empati kurarak dinleme; Defne'nin ne hissettiğini düşünmek.",
+                "3. İşaret: Defne'nin sesindeki heyecanı not etmek."
+              ]
+            }
+          ]
+        }
       },
       "solution": "Hata Ege'nin 2. adımındadır: Amaç örnekleri kaydetmek, yöntem not alarak dinleme olmalı. Düzeltilmiş adım: 'Yöntem: Not alarak dinleme; örnek geldiğinde yaz.' Örnekler 4. bölümde: kalem, kitap, zeytin.",
       "evidence": {
@@ -1810,30 +1856,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          3
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Çıkarım yapma: Bilmecedeki ipuçlarını birleştirip söylenmeyen cevabı bulmak",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Soru sorma: Bilmece okunurken sunucuya soru sorup ek ipucu istemek",
             "error": "E_DETAIL",
             "why": "2. bölümde bilmece okunurken soru sorulamayacağı söyleniyor."
           },
           {
+            "id": "c",
             "text": "Karşılaştırma tablosu: İki bilmeceyi benzerlik ve farklılık sütunlarına yazmak",
             "error": "E_STRATEGY",
             "why": "Bilmece çözmek için iki şeyi karşılaştırmak gerekmez."
           },
           {
+            "id": "d",
             "text": "Cevap zaten söylenecek; yalnızca her bilmecenin son cümlesini dinlemek",
             "error": "E_ASSUME",
             "why": "3. bölümde cevapların hiçbir zaman doğrudan söylenmeyeceği vurgulanıyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3
+          ]
+        }
       },
       "solution": "Çıkarım yapma. Kanıt (3. bölüm): 'Cevaplar hiçbir zaman doğrudan söylenmeyecek ... ipuçlarını birleştirip cevabı siz bulacaksınız.' Deneme bilmecesinin cevabı (mektup) da ipuçlarının birleştirilmesiyle bulunur.",
       "evidence": {
@@ -1880,62 +1932,82 @@
         "Yapı, strateji, yöntem ve not başlıkları yuvalarına birer kart yerleştir."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "pinTarget": [
-          2
-        ],
-        "slots": [
-          "Yapı",
-          "Strateji",
-          "Yöntem",
-          "Not başlıkları"
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Tanıtıcı: Bir yeri bölümleri ve özellikleriyle anlatıyor",
-            "group": "Yapı",
-            "correct": true
+            "type": "secim",
+            "label": "Yapı",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tanıtıcı: Bir yeri bölümleri ve özellikleriyle anlatıyor",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Karşılaştırma-zıtlık: İki müzeyi karşılaştırıyor",
+                "error": "E_STRUCTURE",
+                "why": "Yayında ikinci bir müze yok; tek bir yer tanıtılıyor."
+              }
+            ]
           },
           {
-            "text": "Karşılaştırma-zıtlık: İki müzeyi karşılaştırıyor",
-            "group": "Yapı",
-            "error": "E_STRUCTURE",
-            "why": "Yayında ikinci bir müze yok; tek bir yer tanıtılıyor."
+            "type": "secim",
+            "label": "Strateji",
+            "options": [
+              {
+                "id": "a",
+                "text": "Metin yapısını analiz edip bilgileri başlıklar altında organize etmek",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Çıkarım yapma: Söylenmeyen gizli anlamı bulmak",
+                "error": "E_STRATEGY",
+                "why": "Bilgiler açıkça söyleniyor; gizli bir anlam aramaya gerek yok."
+              }
+            ]
           },
           {
-            "text": "Metin yapısını analiz edip bilgileri başlıklar altında organize etmek",
-            "group": "Strateji",
-            "correct": true
+            "type": "secim",
+            "label": "Yöntem",
+            "options": [
+              {
+                "id": "a",
+                "text": "Not alarak dinleme",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Empati kurarak dinleme",
+                "error": "E_STRATEGY",
+                "why": "Can'a bilgi aktaracaksın; rehberin duygularını anlamak bu amaca yetmez."
+              }
+            ]
           },
           {
-            "text": "Çıkarım yapma: Söylenmeyen gizli anlamı bulmak",
-            "group": "Strateji",
-            "error": "E_STRATEGY",
-            "why": "Bilgiler açıkça söyleniyor; gizli bir anlam aramaya gerek yok."
-          },
-          {
-            "text": "Not alarak dinleme",
-            "group": "Yöntem",
-            "correct": true
-          },
-          {
-            "text": "Empati kurarak dinleme",
-            "group": "Yöntem",
-            "error": "E_STRATEGY",
-            "why": "Can'a bilgi aktaracaksın; rehberin duygularını anlamak bu amaca yetmez."
-          },
-          {
-            "text": "Nerede? / Hangi salonlar, içinde ne var? / Ne zaman açık? / Giriş ücreti?",
-            "group": "Not başlıkları",
-            "correct": true
-          },
-          {
-            "text": "Kim? / Ne hissetti? / Sonunda ne oldu?",
-            "group": "Not başlıkları",
-            "error": "E_STRUCTURE",
-            "why": "Bunlar öykü soruları; tanıtıcı bir yayının bilgisini toplamaz."
+            "type": "secim",
+            "label": "Not başlıkları",
+            "options": [
+              {
+                "id": "a",
+                "text": "Nerede? / Hangi salonlar, içinde ne var? / Ne zaman açık? / Giriş ücreti?",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Kim? / Ne hissetti? / Sonunda ne oldu?",
+                "error": "E_STRUCTURE",
+                "why": "Bunlar öykü soruları; tanıtıcı bir yayının bilgisini toplamaz."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        }
       },
       "solution": "Yapı: tanıtıcı; strateji: metin yapısını analiz edip bilgiyi organize etmek; yöntem: not alarak dinleme; başlıklar: yer, salonlar ve içerikleri, açık olduğu günler-saatler, ücret. Kanıt (2. bölüm): 'Müzede üç salon var.'",
       "evidence": {
@@ -1984,25 +2056,30 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          4
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Başlıktaki 'sözlük oldu' ile ilk cümledeki 'pek kullanılmayan kırk iki kelime' birlikte düşünülünce",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Yalnız 'tarif defteri' sözüne bakınca; demek ki yemek yapılacak",
             "error": "E_PARTIAL",
             "why": "İpuçlarının yalnız birini kullanıyor; 'sözlük oldu' sözünü atlıyor."
           },
           {
+            "id": "c",
             "text": "Tahminin gerekçesi olmaz; tahmin bir histir",
             "error": "E_PREDICT",
             "why": "Tahmin bir his değil, ipucuna ve ön bilgiye dayanan bir akıl yürütmedir."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Gerekçe: 'sözlük oldu' + 'kırk iki kelime' → eski kelimelerden sözlük. Tuttu: 4. bölümde 'küçük bir sözlük hazırladı' denir.",
       "evidence": {
@@ -2058,20 +2135,24 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Tahmin: Ş harfi ortadan kaybolunca insanlar Ş'li kelimeleri doğru söyleyemeyecek. Gerekçe: Başlık Ş'nin gittiğini söylüyor; bavul ve uzaklaşan ayak sesi de bir yolculuğu duyuruyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Tahmin: Bir ailenin deniz tatili anlatılacak. Gerekçe: Bavul sesi duyuldu.",
             "error": "E_PARTIAL",
             "why": "Yalnız ses efektine dayanıyor; başlıktaki 'Ş harfi' ipucunu atlıyor."
           },
           {
+            "id": "c",
             "text": "Tahmin: Harfler okulda sınava girecek. Gerekçe: Harfler okulda öğrenilir.",
             "error": "E_PREDICT",
             "why": "Gerekçe, duyulan ipuçlarının hiçbirine bağlanmıyor."
           },
           {
+            "id": "d",
             "text": "Tahmin: Ş harfi bir daha hiç dönmeyecek. Gerekçe: Bu tür hikâyeler hep üzücü biter.",
             "error": "E_OVERREACH",
             "why": "Duyulan hiçbir ipucu hikâyenin sonunu söylemiyor; genelleme yapıyor."
@@ -2127,30 +2208,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          4
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Çocukların mektubu Ş harfini geri getirecek; çünkü 4. bölümde çocuklar Ş'ye mektup yazmaya karar verdi.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Köy halkı Ş harfi olmadan yaşamaya alışacak; çünkü fırıncı 'seker' demeye başladı bile.",
             "error": "E_PARTIAL",
             "why": "Yalnız 2. bölüme dayanıyor; 4. bölümdeki mektup kararını atlıyor."
           },
           {
+            "id": "c",
             "text": "Ş harfi başka bir köye taşınacak; çünkü harfler tatilden dönmez.",
             "error": "E_PREDICT",
             "why": "Duyulan hiçbir bölümde başka bir köyden söz edilmiyor."
           },
           {
+            "id": "d",
             "text": "Fırıncı yeni bir harf icat edecek; çünkü anlatıcı bunu söyledi.",
             "error": "E_ASSUME",
             "why": "Anlatıcı böyle bir şey söylemedi."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Tahmin: Mektup Ş'yi geri getirecek; gerekçe: 4. bölümdeki mektup kararı. Tuttu: 6. bölümde 'Gelen, güneşten yanmış, mutlu bir Ş'ydi.'",
       "evidence": {
@@ -2203,40 +2290,45 @@
       ],
       "interaction": {
         "type": "secim",
-        "solutions": [
-          {
-            "by": "Çırak Nil",
-            "steps": [
-              "1. İpucu: başlıktaki 'tarif defteri'.",
-              "2. Tahmin: Elif defterdeki yemekleri pişirecek.",
-              "3. Dinledikten sonra: Tutmadı."
-            ]
-          },
-          {
-            "by": "Çırak Ege",
-            "steps": [
-              "1. İpucu: başlıktaki 'tarif defteri' ve 'sözlük oldu'; ilk cümlede 'kırk iki kelime'.",
-              "2. Tahmin: Eski kelimelerden sözlük hazırlanacak.",
-              "3. Dinledikten sonra: Tuttu."
-            ]
-          }
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Nil, 1. adım: Başlığın yarısını ('sözlük oldu') ve ilk cümledeki 'kırk iki kelime'yi atladı; tahmini bütün ipuçlarına dayanmıyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Nil, 3. adım: Tahmini tutmadığı için yanlıştır; iyi tahmin her zaman tutar.",
             "error": "E_PREDICT",
             "why": "Tahminin tutmaması tek başına hata değildir; hata ipucunun eksik kullanılmasıdır."
           },
           {
+            "id": "c",
             "text": "Ege, 2. adım: Ege cevabı önceden bilmiş olmalı; bu tahmin değil.",
             "error": "E_OVERREACH",
             "why": "Ege'nin tahmini duyduğu ipuçlarından çıkıyor; kanıtsız bir suçlama yapılıyor."
           }
-        ]
+        ],
+        "shown": {
+          "solutions": [
+            {
+              "by": "Çırak Nil",
+              "steps": [
+                "1. İpucu: başlıktaki 'tarif defteri'.",
+                "2. Tahmin: Elif defterdeki yemekleri pişirecek.",
+                "3. Dinledikten sonra: Tutmadı."
+              ]
+            },
+            {
+              "by": "Çırak Ege",
+              "steps": [
+                "1. İpucu: başlıktaki 'tarif defteri' ve 'sözlük oldu'; ilk cümlede 'kırk iki kelime'.",
+                "2. Tahmin: Eski kelimelerden sözlük hazırlanacak.",
+                "3. Dinledikten sonra: Tuttu."
+              ]
+            }
+          ]
+        }
       },
       "solution": "Hata Nil'in 1. adımında: ipuçlarının bir kısmını kullandı. Düzeltilmiş 1. adım: 'tarif defteri' + 'sözlük oldu' + 'kırk iki kelime'. Not: Bütün ipuçlarına dayanan bir tahmin tutmasa bile mantıklıdır.",
       "evidence": {
@@ -2286,30 +2378,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          2
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık sesi duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Dağ kuşlarının ötüşleri anlatılacak; çünkü ıslık sesi kuş sesine benziyor.",
             "error": "E_PARTIAL",
             "why": "Yalnız sese dayanıyor; ilk cümle bu tahmini açıkça dışlıyor."
           },
           {
+            "id": "c",
             "text": "Köyde telefonların nasıl çalıştığı anlatılacak; çünkü 'konuşan' sözü telefonu çağrıştırıyor.",
             "error": "E_PREDICT",
             "why": "Hiçbir ipucu telefona işaret etmiyor; ıslık sesini hesaba katmıyor."
           },
           {
+            "id": "d",
             "text": "Köyde ıslıkla şarkı söyleme yarışması yapılacak; çünkü ıslık eğlencelidir.",
             "error": "E_OVERREACH",
             "why": "İpuçlarında yarışma yok; tahmin ipuçlarının çok ötesine geçiyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        }
       },
       "solution": "Tahmin: İnsanlar ıslıkla haberleşiyor; gerekçe: başlık + ıslık + 'kuştan gelmiyor'. Tuttu: 2. bölümde 'birbirlerine ıslıkla seslenir. Bu ıslığa kuş dili denir.'",
       "evidence": {
@@ -2359,30 +2457,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          4
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var, birinci kart 'benden yeni kelimeler türer' diyor ve ikinci kartta ağaç resmi var.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Kütüphanedeki kitapların arasına bakmalarını söyleyecek; çünkü sözlükler kütüphanede durur.",
             "error": "E_PREDICT",
             "why": "Duyulan ipuçlarını kullanmıyor; yalnız genel bilgiye dayanıyor."
           },
           {
+            "id": "c",
             "text": "Bir köşkün kapısına bakmalarını söyleyecek; çünkü K-Ö-K 'köşk' kelimesinin başı.",
             "error": "E_PARTIAL",
             "why": "Yalnız harflere dayanıyor; öbür iki kartı hesaba katmıyor."
           },
           {
+            "id": "d",
             "text": "Görevi bırakacaklar; çünkü telsizde parazit var.",
             "error": "E_OVERREACH",
             "why": "Parazit, görevin bırakılacağını göstermez; bu tahmin kanıtsız."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Tahmin: ağacın kökü. Gerekçe: üç ipucu birlikte (K-Ö-K, 'benden yeni kelimeler türer', ağaç resmi). Tuttu: 4. bölüm 'bahçedeki en yaşlı ağacın köküne bakın'.",
       "evidence": {
@@ -2432,30 +2536,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          3
-        ],
         "options": [
           {
+            "id": "a",
             "text": "haberleşme",
             "correct": true
           },
           {
+            "id": "b",
             "text": "akşam yemeği",
             "error": "E_KEYWORD",
             "why": "Hasan Amca'nın verdiği tek bir örnek; içeriğin tamamını yansıtmıyor."
           },
           {
+            "id": "c",
             "text": "rüzgâr",
             "error": "E_KEYWORD",
             "why": "Arka planda duyulan bir ses; yayının konusu değil."
           },
           {
+            "id": "d",
             "text": "kuş göçü",
             "error": "E_ASSUME",
             "why": "Yayında kuş göçü hiç anlatılmıyor; ses kuşa benzediği için böyle sanılıyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3
+          ]
+        }
       },
       "solution": "Dördüncü anahtar kelime: haberleşme. Yayında hiç geçmez; ama 3. bölümde karşılıklı ıslıklarla 'Akşama yemeğe gel' çağrısı ve cevabı duyulur. Anahtar kelimeler arasındaki ilişki: Kuş dili, ıslıkla haberleşmenin adıdır.",
       "evidence": {
@@ -2504,60 +2614,95 @@
         "Anahtar kelimeleri bağlayan cümleyi seç."
       ],
       "interaction": {
-        "type": "siniflama",
-        "slots": [
-          "Anahtar kelime",
-          "Ayrıntı"
-        ],
-        "items": [
-          "sözlük",
-          "alfabetik sıra",
-          "hızlı bulma",
-          "dinleyici sorusu",
-          "telefon zili",
-          "Defne",
-          "kalem",
-          "zeytin"
-        ],
-        "key": {
-          "Anahtar kelime": [
-            "sözlük",
-            "alfabetik sıra",
-            "hızlı bulma",
-            "dinleyici sorusu"
-          ],
-          "Ayrıntı": [
-            "telefon zili",
-            "Defne",
-            "kalem",
-            "zeytin"
-          ]
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "kalem",
-            "slot": "Anahtar kelime",
-            "error": "E_KEYWORD",
-            "why": "'Kalem' yalnız bir örnek."
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "sözlük"
+              },
+              {
+                "id": "i2",
+                "text": "alfabetik sıra"
+              },
+              {
+                "id": "i3",
+                "text": "hızlı bulma"
+              },
+              {
+                "id": "i4",
+                "text": "dinleyici sorusu"
+              },
+              {
+                "id": "i5",
+                "text": "telefon zili"
+              },
+              {
+                "id": "i6",
+                "text": "Defne"
+              },
+              {
+                "id": "i7",
+                "text": "kalem"
+              },
+              {
+                "id": "i8",
+                "text": "zeytin"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Anahtar kelime"
+              },
+              {
+                "id": "s2",
+                "text": "Ayrıntı"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s1",
+              "i3": "s1",
+              "i4": "s1",
+              "i5": "s2",
+              "i6": "s2",
+              "i7": "s2",
+              "i8": "s2"
+            },
+            "traps": [
+              {
+                "item": "i7",
+                "slot": "s1",
+                "error": "E_KEYWORD",
+                "why": "'Kalem' yalnız bir örnek."
+              },
+              {
+                "item": "i6",
+                "slot": "s1",
+                "error": "E_KEYWORD",
+                "why": "Soruyu soranın adı içeriği değil, kimin aradığını söyler."
+              }
+            ]
           },
           {
-            "item": "Defne",
-            "slot": "Anahtar kelime",
-            "error": "E_KEYWORD",
-            "why": "Soruyu soranın adı içeriği değil, kimin aradığını söyler."
-          }
-        ],
-        "options": [
-          {
-            "text": "Bir dinleyici sorusu üzerine, sözlükteki kelimelerin hızlı bulunabilmesi için alfabetik sırayla dizildiği anlatılıyor.",
-            "group": "ilişki",
-            "correct": true
-          },
-          {
-            "text": "Defne, kalem ve kitap kelimelerini telefonda sözlükte aradı.",
-            "group": "ilişki",
-            "error": "E_DETAIL",
-            "why": "Kişiler ve örnekler karışmış; Defne yalnız soru sordu."
+            "type": "secim",
+            "label": "ilişki",
+            "options": [
+              {
+                "id": "a",
+                "text": "Bir dinleyici sorusu üzerine, sözlükteki kelimelerin hızlı bulunabilmesi için alfabetik sırayla dizildiği anlatılıyor.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Defne, kalem ve kitap kelimelerini telefonda sözlükte aradı.",
+                "error": "E_DETAIL",
+                "why": "Kişiler ve örnekler karışmış; Defne yalnız soru sordu."
+              }
+            ]
           }
         ]
       },
@@ -2607,60 +2752,109 @@
         "Merkez kelimeyi seç."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "items": [
-          "Ş harfi",
-          "kaybolma",
-          "yanlış söyleyiş",
-          "mektup",
-          "fırın",
-          "bavul",
-          "kuş",
-          "güneş yanığı"
-        ],
-        "slots": [
-          "1. bölüm",
-          "2-3. bölüm",
-          "4-5. bölüm",
-          "Bütün hikâye boyunca"
-        ],
-        "key": {
-          "kaybolma": "1. bölüm",
-          "yanlış söyleyiş": "2-3. bölüm",
-          "mektup": "4-5. bölüm",
-          "Ş harfi": "Bütün hikâye boyunca"
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "fırın",
-            "slot": "2-3. bölüm",
-            "error": "E_KEYWORD",
-            "why": "Fırın, hatanın duyulduğu yer; hikâyenin konusu değil."
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "Ş harfi"
+              },
+              {
+                "id": "i2",
+                "text": "kaybolma"
+              },
+              {
+                "id": "i3",
+                "text": "yanlış söyleyiş"
+              },
+              {
+                "id": "i4",
+                "text": "mektup"
+              },
+              {
+                "id": "i5",
+                "text": "fırın"
+              },
+              {
+                "id": "i6",
+                "text": "bavul"
+              },
+              {
+                "id": "i7",
+                "text": "kuş"
+              },
+              {
+                "id": "i8",
+                "text": "güneş yanığı"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "1. bölüm"
+              },
+              {
+                "id": "s2",
+                "text": "2-3. bölüm"
+              },
+              {
+                "id": "s3",
+                "text": "4-5. bölüm"
+              },
+              {
+                "id": "s4",
+                "text": "Bütün hikâye boyunca"
+              }
+            ],
+            "key": {
+              "i1": "s4",
+              "i2": "s1",
+              "i3": "s2",
+              "i4": "s3",
+              "i5": null,
+              "i6": null,
+              "i7": null,
+              "i8": null
+            },
+            "traps": [
+              {
+                "item": "i5",
+                "slot": "s2",
+                "error": "E_KEYWORD",
+                "why": "Fırın, hatanın duyulduğu yer; hikâyenin konusu değil."
+              },
+              {
+                "item": "i6",
+                "slot": "s1",
+                "error": "E_KEYWORD",
+                "why": "Bavul yalnız bir ses efekti."
+              }
+            ]
           },
           {
-            "item": "bavul",
-            "slot": "1. bölüm",
-            "error": "E_KEYWORD",
-            "why": "Bavul yalnız bir ses efekti."
-          }
-        ],
-        "options": [
-          {
-            "text": "Ş harfi",
-            "group": "merkez",
-            "correct": true
-          },
-          {
-            "text": "mektup",
-            "group": "merkez",
-            "error": "E_MAIN",
-            "why": "Mektup hikâyenin bir olayı; bütün kelimeleri birbirine bağlamıyor."
-          },
-          {
-            "text": "fırın",
-            "group": "merkez",
-            "error": "E_KEYWORD",
-            "why": "Fırın yalnız bir mekân ayrıntısı."
+            "type": "secim",
+            "label": "merkez",
+            "options": [
+              {
+                "id": "a",
+                "text": "Ş harfi",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "mektup",
+                "error": "E_MAIN",
+                "why": "Mektup hikâyenin bir olayı; bütün kelimeleri birbirine bağlamıyor."
+              },
+              {
+                "id": "c",
+                "text": "fırın",
+                "error": "E_KEYWORD",
+                "why": "Fırın yalnız bir mekân ayrıntısı."
+              }
+            ]
           }
         ]
       },
@@ -2712,42 +2906,47 @@
       ],
       "interaction": {
         "type": "secim",
-        "solutions": [
-          {
-            "by": "Çırak Nil",
-            "steps": [
-              "Elif",
-              "cuma",
-              "kütüphane",
-              "kırk iki"
-            ]
-          },
-          {
-            "by": "Çırak Ege",
-            "steps": [
-              "eski kelimeler",
-              "büyüklere sorma",
-              "sözlük",
-              "sergi"
-            ]
-          }
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Nil'in notu hatalı: Yazdığı kelimeler kim, ne zaman, nerede, kaç gibi ayrıntılar; haberin içeriğini, yani eski kelimelerden sözlük hazırlanmasını yansıtmıyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Ege'nin notu hatalı: 'Büyüklere sorma' sözü haberde aynen geçmiyor; anahtar kelime mutlaka metinde aynen geçmelidir.",
             "error": "E_KEYWORD",
             "why": "Anahtar kelime yayında aynen geçmek zorunda değildir."
           },
           {
+            "id": "c",
             "text": "Nil'in notu doğru: Sayılar ve tarihler en önemli bilgilerdir, çünkü spiker onları net söyledi.",
             "error": "E_MAIN",
             "why": "Net söylenen bir ayrıntı, haberin içeriği değildir."
           }
-        ]
+        ],
+        "shown": {
+          "solutions": [
+            {
+              "by": "Çırak Nil",
+              "steps": [
+                "Elif",
+                "cuma",
+                "kütüphane",
+                "kırk iki"
+              ]
+            },
+            {
+              "by": "Çırak Ege",
+              "steps": [
+                "eski kelimeler",
+                "büyüklere sorma",
+                "sözlük",
+                "sergi"
+              ]
+            }
+          ]
+        }
       },
       "solution": "Hatalı olan Nil'in notu: Hepsi ayrıntı. Düzeltme: 'eski kelimeler, büyüklere sorma, sözlük, sergi'. Ege 'büyüklere sordu' sözünü kısa bir anahtar ifadeye dönüştürmüş; bu doğrudur.",
       "evidence": {
@@ -2795,30 +2994,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          3
-        ],
         "options": [
           {
+            "id": "a",
             "text": "yansıma kelimeler – doğadaki sesler – taklit etme – her dilin sesi farklı duyması",
             "correct": true
           },
           {
+            "id": "b",
             "text": "dere – kâğıt – saat – ateş",
             "error": "E_KEYWORD",
             "why": "Bunlar örnek seslerin kaynakları, yani ayrıntılar."
           },
           {
+            "id": "c",
             "text": "ödev – ev – üç ses – yazmak",
             "error": "E_MAIN",
             "why": "Son bölümdeki yönergeyi yayının içeriği sanıyor."
           },
           {
+            "id": "d",
             "text": "kuşlar – köpekler – hayvan sesleri – ötüş",
             "error": "E_PARTIAL",
             "why": "Örneklerin yalnız bir kısmına dayanıyor; kâğıt, saat ve ateş de var."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3
+          ]
+        }
       },
       "solution": "Doğru set: yansıma kelimeler, doğadaki sesler, taklit etme, dillerin sesi farklı duyması. Kanıt: 3. bölüm 'Bu kelimelere yansıma adı veriliyor' ve 4. bölüm 'Her dil sesi kendi kulağıyla duyar'.",
       "evidence": {
@@ -2866,30 +3071,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          2
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Kelime Kulübü – yabancı kelimeler – Türkçe karşılıklar",
             "correct": true
           },
           {
+            "id": "b",
             "text": "online – feedback – ders",
             "error": "E_KEYWORD",
             "why": "Zehra'nın verdiği örnekler; içeriğin tamamı değil."
           },
           {
+            "id": "c",
             "text": "muhabir – soru – örnek",
             "error": "E_DETAIL",
             "why": "Muhabirin konuşmasıyla röportajın içeriği karıştırılmış."
           },
           {
+            "id": "d",
             "text": "kulüp başkanı – zorlanma – gülmek",
             "error": "E_MAIN",
             "why": "Arkadaşların tepkisi yayının yalnız bir ayrıntısı."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        }
       },
       "solution": "Kelime Kulübü, yabancı kelimeler, Türkçe karşılıklar. Kanıt: 2. bölümde Zehra kulübün işini anlatır: yabancı kelimeleri bulup Türkçe karşılıklarını panoya yazmak.",
       "evidence": {
@@ -2942,26 +3153,31 @@
       ],
       "interaction": {
         "type": "secim",
-        "dictionary": [
-          "çay (1): Kurutulmuş yapraklarından demlenerek içecek yapılan bitki; bu içecek.",
-          "çay (2): Irmaktan küçük akarsu, dere."
-        ],
         "options": [
           {
+            "id": "a",
             "text": "İkinci 'çay' = çay (2), dere. İki 'çay' eş sesli: söylenişleri aynı, anlamları farklı.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "İkinci 'çay' = çay (1), içecek. İki 'çay' aynı kelime, aynı anlam.",
             "error": "E_VOCAB",
             "why": "'Kenarına yaklaşmayın, sular yükseldi' sözleri içeceğe uymuyor."
           },
           {
+            "id": "c",
             "text": "İkinci 'çay' = çay (2), dere. İki 'çay' eş anlamlı.",
             "error": "E_LEXICAL",
             "why": "Anlam doğru ama ilişki yanlış: anlamları farklı, sesleri aynı."
           }
-        ]
+        ],
+        "shown": {
+          "dictionary": [
+            "çay (1): Kurutulmuş yapraklarından demlenerek içecek yapılan bitki; bu içecek.",
+            "çay (2): Irmaktan küçük akarsu, dere."
+          ]
+        }
       },
       "solution": "İkinci 'çay' dere anlamındadır (ipuçları: 'kenarına', 'sular yükseldi'). İlk 'çay' (çay bahçesi) içecekle ilgilidir. İkisi eş sesli kelimedir.",
       "evidence": {
@@ -3010,26 +3226,31 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          2,
-          6
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Saat onda, spor salonunda",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Saat onda, bahçedeki büyük çadırda",
             "error": "E_DETAIL",
             "why": "Vurgulu 'değil' kaçırılmış; bilgi tersine dönmüş."
           },
           {
+            "id": "c",
             "text": "Yer değişmedi; atölye her zamanki yerinde",
             "error": "E_ASSUME",
             "why": "Anons yerlerin değiştiğini söylüyor; 'her zamanki yer' hiç söylenmedi."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2,
+            6
+          ]
+        }
       },
       "solution": "Saat onda, spor salonunda. Kanıt: 2. bölüm 'bahçedeki büyük çadırda değil, spor salonunda'; 6. bölüm aynı bilgiyi tekrarlar.",
       "evidence": {
@@ -3081,30 +3302,37 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          3
-        ],
-        "dictionary": [
-          "ağız (1): Yüzde, yemek yemeye ve konuşmaya yarayan organ.",
-          "ağız (2): Bir dilin bir yöreye özgü söyleyiş biçimi.",
-          "ağız (3): Bir şeyin açık olan yeri, giriş."
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Bir yöreye özgü konuşma, söyleyiş biçimi",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Yüzdeki, yemek yediğimiz organ",
             "error": "E_VOCAB",
             "why": "Kelimenin en bilinen anlamı; cümledeki ipucuyla uyuşmuyor."
           },
           {
+            "id": "c",
             "text": "Karadeniz'in kıyısı, denize giriş yeri",
             "error": "E_PARTIAL",
             "why": "Yalnız 'Karadeniz' sözüne dayanıyor; cümlenin devamını hesaba katmıyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3
+          ]
+        },
+        "shown": {
+          "dictionary": [
+            "ağız (1): Yüzde, yemek yemeye ve konuşmaya yarayan organ.",
+            "ağız (2): Bir dilin bir yöreye özgü söyleyiş biçimi.",
+            "ağız (3): Bir şeyin açık olan yeri, giriş."
+          ]
+        }
       },
       "solution": "Yöreye özgü söyleyiş. İpucu aynı bölümün devamında: 'sonra aynı masalı kendi yörenizin söyleyişiyle anlatacaksınız'. Sözlükte ağız (2).",
       "evidence": {
@@ -3155,40 +3383,45 @@
       ],
       "interaction": {
         "type": "secim",
-        "solutions": [
-          {
-            "by": "Çırak Nil",
-            "steps": [
-              "1. Anonsun ilk ve son bölümüne odaklandım.",
-              "2. İlk bölümde 'bazı etkinliklerin yeri değişti' denmiş, sonda atölye bilgisi tekrarlanmış.",
-              "3. Mesaj: Bazı etkinliklerin yeri değişti; atölye spor salonunda."
-            ]
-          },
-          {
-            "by": "Çırak Ege",
-            "steps": [
-              "1. En uzun bölüme odaklandım (4. bölüm).",
-              "2. Orada çay bahçesi ve dere anlatılıyor.",
-              "3. Mesaj: Öğle arasında çay bahçesi açık."
-            ]
-          }
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Ege, 1. adım: Mesajı en uzun bölümde aradı. Anonsun açık mesajı 1. bölümde söyleniyor ve sonda tekrarlanıyor; çay bahçesi bir ayrıntı.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Nil, 1. adım: Ortadaki bölümleri dinlemeden mesaj bulunamaz; Nil'in yolu yanlış.",
             "error": "E_STRATEGY",
             "why": "Nil'in yolu doğru: açık mesaj anonsta başta söylenir, sonda tekrarlanır."
           },
           {
+            "id": "c",
             "text": "Ege'nin mesajı doğru; yemek ve dinlenme her etkinlikte en önemli bilgidir.",
             "error": "E_MAIN",
             "why": "Bir ayrıntıyı mesaj sanıyor."
           }
-        ]
+        ],
+        "shown": {
+          "solutions": [
+            {
+              "by": "Çırak Nil",
+              "steps": [
+                "1. Anonsun ilk ve son bölümüne odaklandım.",
+                "2. İlk bölümde 'bazı etkinliklerin yeri değişti' denmiş, sonda atölye bilgisi tekrarlanmış.",
+                "3. Mesaj: Bazı etkinliklerin yeri değişti; atölye spor salonunda."
+              ]
+            },
+            {
+              "by": "Çırak Ege",
+              "steps": [
+                "1. En uzun bölüme odaklandım (4. bölüm).",
+                "2. Orada çay bahçesi ve dere anlatılıyor.",
+                "3. Mesaj: Öğle arasında çay bahçesi açık."
+              ]
+            }
+          ]
+        }
       },
       "solution": "Hata Ege'nin 1. adımında. Düzeltme: 1. bölümde 'Dikkat' ile verilen ve 6. bölümde tekrarlanan bilgiye odaklanmak. Açık mesaj: Bazı etkinliklerin yeri değişti; atölye spor salonunda.",
       "evidence": {
@@ -3238,29 +3471,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          3,
-          4
-        ],
-        "dictionary": [
-          "imece: Köyde ya da bir toplulukta, bir işin herkesin katılımıyla, karşılık beklenmeden birlikte yapılması."
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Bir topluluğun, karşılık beklemeden bir işi hep birlikte yapması",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Okul müdürünün verdiği bir ödül",
             "error": "E_VOCAB",
             "why": "Yalnız kelimeden hemen sonraki 'okul müdürü' sözüne bakıyor."
           },
           {
+            "id": "c",
             "text": "Kütüphaneye yeni kitaplar alınması",
             "error": "E_ASSUME",
             "why": "Haberde yeni kitap alındığı söylenmiyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3,
+            4
+          ]
+        },
+        "shown": {
+          "dictionary": [
+            "imece: Köyde ya da bir toplulukta, bir işin herkesin katılımıyla, karşılık beklenmeden birlikte yapılması."
+          ]
+        }
       },
       "solution": "İmece: karşılık beklemeden birlikte yapılan iş. İpuçları: 2. bölüm 'veliler, öğretmenler ve öğrenciler ... buluştu'; 3. bölüm 'Kimi raf taşıdı, kimi duvarları boyadı'; 4. bölüm 'kimse emeği için para istememişti'.",
       "evidence": {
@@ -3308,63 +3548,97 @@
         "Kartları 'Tema sözleri' ve 'Temayla ilgisiz' kutularına yerleştir."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          4
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Bilmeceleri ve manileri ilk kim yazmış?",
-            "group": "soru",
-            "correct": true
+            "type": "secim",
+            "label": "soru",
+            "options": [
+              {
+                "id": "a",
+                "text": "Bilmeceleri ve manileri ilk kim yazmış?",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Dedesi kış gecelerinde ne yapar?",
+                "error": "E_DETAIL",
+                "why": "Bu, Barış'ın sorusundan önce anlattığı durum."
+              },
+              {
+                "id": "c",
+                "text": "Bilmeceler neden kuşaktan kuşağa aktarılır?",
+                "error": "E_ASSUME",
+                "why": "Barış böyle sormadı; 'kuşaktan kuşağa' sunucunun cevabında geçiyor."
+              }
+            ]
           },
           {
-            "text": "Dedesi kış gecelerinde ne yapar?",
-            "group": "soru",
-            "error": "E_DETAIL",
-            "why": "Bu, Barış'ın sorusundan önce anlattığı durum."
-          },
-          {
-            "text": "Bilmeceler neden kuşaktan kuşağa aktarılır?",
-            "group": "soru",
-            "error": "E_ASSUME",
-            "why": "Barış böyle sormadı; 'kuşaktan kuşağa' sunucunun cevabında geçiyor."
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "bilmece"
+              },
+              {
+                "id": "i2",
+                "text": "mani"
+              },
+              {
+                "id": "i3",
+                "text": "tekerleme"
+              },
+              {
+                "id": "i4",
+                "text": "ağızdan ağıza aktarmak"
+              },
+              {
+                "id": "i5",
+                "text": "telefon hattı"
+              },
+              {
+                "id": "i6",
+                "text": "kış gecesi"
+              },
+              {
+                "id": "i7",
+                "text": "cızırtı"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Tema sözleri (dil ve sözlü kültür)"
+              },
+              {
+                "id": "s2",
+                "text": "Temayla ilgisiz"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s1",
+              "i3": "s1",
+              "i4": "s1",
+              "i5": "s2",
+              "i6": "s2",
+              "i7": "s2"
+            },
+            "traps": [
+              {
+                "item": "i6",
+                "slot": "s1",
+                "error": "E_LEXICAL",
+                "why": "Kış gecesi yalnız ortamı anlatır; dil ve sözlü kültürle ilgili bir söz değildir."
+              }
+            ]
           }
         ],
-        "slots": [
-          "Tema sözleri (dil ve sözlü kültür)",
-          "Temayla ilgisiz"
-        ],
-        "items": [
-          "bilmece",
-          "mani",
-          "tekerleme",
-          "ağızdan ağıza aktarmak",
-          "telefon hattı",
-          "kış gecesi",
-          "cızırtı"
-        ],
-        "key": {
-          "Tema sözleri (dil ve sözlü kültür)": [
-            "bilmece",
-            "mani",
-            "tekerleme",
-            "ağızdan ağıza aktarmak"
-          ],
-          "Temayla ilgisiz": [
-            "telefon hattı",
-            "kış gecesi",
-            "cızırtı"
+        "pin": {
+          "targets": [
+            4
           ]
-        },
-        "traps": [
-          {
-            "item": "kış gecesi",
-            "slot": "Tema sözleri (dil ve sözlü kültür)",
-            "error": "E_LEXICAL",
-            "why": "Kış gecesi yalnız ortamı anlatır; dil ve sözlü kültürle ilgili bir söz değildir."
-          }
-        ]
+        }
       },
       "solution": "Soru: 'Bilmeceleri ve manileri ilk kim yazmış?' (4. bölüm, tekrar sonrası). Tema sözleri: bilmece, mani, tekerleme, ağızdan ağıza aktarmak.",
       "evidence": {
@@ -3416,34 +3690,48 @@
         "Haberin tamamını dinle; ilk ipucunu pinle."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          3
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Tahmin: Kelimelerin nasıl kaybolduğu araştırılacak. Gerekçe: Başlık 'kayboldu' diyor; ilk cümle bunun üç gecedir sürdüğünü söylüyor.",
-            "group": "tahmin",
-            "correct": true
+            "type": "secim",
+            "label": "tahmin",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tahmin: Kelimelerin nasıl kaybolduğu araştırılacak. Gerekçe: Başlık 'kayboldu' diyor; ilk cümle bunun üç gecedir sürdüğünü söylüyor.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Tahmin: Kelime Duvarı yıkılacak. Gerekçe: Kelimeler kayboluyor.",
+                "error": "E_OVERREACH",
+                "why": "Kelimelerin kaybolması duvarın yıkılacağını göstermez."
+              }
+            ]
           },
           {
-            "text": "Tahmin: Kelime Duvarı yıkılacak. Gerekçe: Kelimeler kayboluyor.",
-            "group": "tahmin",
-            "error": "E_OVERREACH",
-            "why": "Kelimelerin kaybolması duvarın yıkılacağını göstermez."
-          },
-          {
-            "text": "Soru sorma: 'Ne oldu? Ne zaman? Kim ne gördü?' sorularını önceden yazıp cevaplarını not alarak dinlemek",
-            "group": "strateji",
-            "correct": true
-          },
-          {
-            "text": "Karşılaştırma-zıtlık tablosu kurmak",
-            "group": "strateji",
-            "error": "E_STRATEGY",
-            "why": "Haber iki şeyi karşılaştırmıyor; dosya soruların cevabını istiyor."
+            "type": "secim",
+            "label": "strateji",
+            "options": [
+              {
+                "id": "a",
+                "text": "Soru sorma: 'Ne oldu? Ne zaman? Kim ne gördü?' sorularını önceden yazıp cevaplarını not alarak dinlemek",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Karşılaştırma-zıtlık tablosu kurmak",
+                "error": "E_STRATEGY",
+                "why": "Haber iki şeyi karşılaştırmıyor; dosya soruların cevabını istiyor."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3
+          ]
+        }
       },
       "solution": "Tahmin: kayboluşun araştırılması (başlık + 'üç gecedir'). Strateji: soru sorma ve not alarak dinleme. İlk ipucu (3. bölüm): kelimenin yerinde düz beyaz boya ve 'sanki biri özenle kapatmış gibi'.",
       "evidence": {
@@ -3493,41 +3781,55 @@
         "Anahtar kelime üçlüsünü seç."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          3,
-          5
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Saat ikide sarı yağmurluklu biri kelimenin üstünü boyadı ve 'Pazar sabahı sekizde gelin' yazan bir kâğıt bıraktı.",
-            "group": "bilgi",
-            "correct": true
+            "type": "secim",
+            "label": "bilgi",
+            "options": [
+              {
+                "id": "a",
+                "text": "Saat ikide sarı yağmurluklu biri kelimenin üstünü boyadı ve 'Pazar sabahı sekizde gelin' yazan bir kâğıt bıraktı.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Saat on ikide biri kelimeyi kazıyarak sildi ve kaçtı.",
+                "error": "E_DETAIL",
+                "why": "Saat ve olay karışmış: 'iki' tekrarlandı; 'silmiyor, üstünü boyuyor' denildi."
+              },
+              {
+                "id": "c",
+                "text": "Saat ikide biri duvara 'Kelimeler gitti' yazdı.",
+                "error": "E_ASSUME",
+                "why": "Kâğıtta böyle bir söz yok."
+              }
+            ]
           },
           {
-            "text": "Saat on ikide biri kelimeyi kazıyarak sildi ve kaçtı.",
-            "group": "bilgi",
-            "error": "E_DETAIL",
-            "why": "Saat ve olay karışmış: 'iki' tekrarlandı; 'silmiyor, üstünü boyuyor' denildi."
-          },
-          {
-            "text": "Saat ikide biri duvara 'Kelimeler gitti' yazdı.",
-            "group": "bilgi",
-            "error": "E_ASSUME",
-            "why": "Kâğıtta böyle bir söz yok."
-          },
-          {
-            "text": "boyama – not – pazar sabahı",
-            "group": "anahtar",
-            "correct": true
-          },
-          {
-            "text": "cırcır böceği – merdiven – fotoğraf",
-            "group": "anahtar",
-            "error": "E_KEYWORD",
-            "why": "Arka plan sesi ve küçük ayrıntılar."
+            "type": "secim",
+            "label": "anahtar",
+            "options": [
+              {
+                "id": "a",
+                "text": "boyama – not – pazar sabahı",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "cırcır böceği – merdiven – fotoğraf",
+                "error": "E_KEYWORD",
+                "why": "Arka plan sesi ve küçük ayrıntılar."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            3,
+            5
+          ]
+        }
       },
       "solution": "Saat iki; sarı yağmurluklu kişi kelimenin üstünü boyadı, 'Pazar sabahı sekizde gelin' yazan kâğıt bıraktı. Anahtar kelimeler: boyama, not, pazar sabahı.",
       "evidence": {
@@ -3580,29 +3882,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          2
-        ],
-        "dictionary": [
-          "astar (1): Giysinin iç yüzüne dikilen ince kumaş.",
-          "astar (2): Boyadan önce yüzeye sürülen, boyanın iyi tutmasını sağlayan ilk kat."
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Boyadan önce duvara sürülen, yüzeyi hazırlayan ilk kat; burada boya işine ait bir terim",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Giysinin içine dikilen ince kumaş; burada gerçek anlamıyla kullanılmış",
             "error": "E_VOCAB",
             "why": "Sözlükteki ilk anlamı bağlama bakmadan seçiyor."
           },
           {
+            "id": "c",
             "text": "Eski yazıyı silmeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış",
             "error": "E_LEXICAL",
             "why": "Hem anlam hem anlam ilişkisi yanlış."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        },
+        "shown": {
+          "dictionary": [
+            "astar (1): Giysinin iç yüzüne dikilen ince kumaş.",
+            "astar (2): Boyadan önce yüzeye sürülen, boyanın iyi tutmasını sağlayan ilk kat."
+          ]
+        }
       },
       "solution": "Astar (2): boyadan önce sürülen ilk kat; bu konuşmada boyacılığa ait bir terim. İpuçları: 'önce duvara astar sürülür', 'Astar kurumadan yeni yazı tutmaz', 'Beyaz astar'. Vakadaki anlamı: Kelimeler silinmemiş; yeni yazı için astarla kapatılmış.",
       "evidence": {
@@ -3652,40 +3961,54 @@
         "5. bölümü dinle."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          4
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "'Pazar sabahına yetişmeli, çocuklar kendi kelimelerini getirecek.'",
-            "group": "aktarılan söz",
-            "correct": true
+            "type": "secim",
+            "label": "aktarılan söz",
+            "options": [
+              {
+                "id": "a",
+                "text": "'Pazar sabahına yetişmeli, çocuklar kendi kelimelerini getirecek.'",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "'Duvardaki kelimeleri ben sildim.'",
+                "error": "E_ASSUME",
+                "why": "Nehir böyle bir şey söylemedi."
+              }
+            ]
           },
           {
-            "text": "'Duvardaki kelimeleri ben sildim.'",
-            "group": "aktarılan söz",
-            "error": "E_ASSUME",
-            "why": "Nehir böyle bir şey söylemedi."
-          },
-          {
-            "text": "Kelime Kulübü, çocukların getireceği kelimelerle duvarda yeni bir etkinlik başlatacak; çünkü Nehir renkli kâğıt aldı ve çocukların kelime getireceğini söyledi.",
-            "group": "tahmin",
-            "correct": true
-          },
-          {
-            "text": "Nehir Abla kelimeleri geri yazıp özür dileyecek; çünkü suçu o işledi.",
-            "group": "tahmin",
-            "error": "E_OVERREACH",
-            "why": "Kanıt olmadan birini suçluyor."
-          },
-          {
-            "text": "Meydanda kâğıt satışı yapılacak; çünkü Nehir kırtasiyedeydi.",
-            "group": "tahmin",
-            "error": "E_PARTIAL",
-            "why": "Yalnız kırtasiye ayrıntısına dayanıyor; aktarılan sözü atlıyor."
+            "type": "secim",
+            "label": "tahmin",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kelime Kulübü, çocukların getireceği kelimelerle duvarda yeni bir etkinlik başlatacak; çünkü Nehir renkli kâğıt aldı ve çocukların kelime getireceğini söyledi.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Nehir Abla kelimeleri geri yazıp özür dileyecek; çünkü suçu o işledi.",
+                "error": "E_OVERREACH",
+                "why": "Kanıt olmadan birini suçluyor."
+              },
+              {
+                "id": "c",
+                "text": "Meydanda kâğıt satışı yapılacak; çünkü Nehir kırtasiyedeydi.",
+                "error": "E_PARTIAL",
+                "why": "Yalnız kırtasiye ayrıntısına dayanıyor; aktarılan sözü atlıyor."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Aktarılan söz: 'Pazar sabahına yetişmeli, çocuklar kendi kelimelerini getirecek.' Tahmin: Çocukların kelimeleriyle yeni bir etkinlik; gerekçe: renkli kâğıt + aktarılan söz. 5. bölüm kesin cevap vermez; tahmin pazar sabahı yayınında kontrol edilecek.",
       "evidence": {
@@ -3736,46 +4059,60 @@
         "Anahtar kelime ikilisini seç."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          5
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Kelimeler çalınmadı; Kelime Kulübü duvarı, çocukların ailelerinden duyduğu yeni kelimeler için hazırladı.",
-            "group": "sonuç",
-            "correct": true
+            "type": "secim",
+            "label": "sonuç",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kelimeler çalınmadı; Kelime Kulübü duvarı, çocukların ailelerinden duyduğu yeni kelimeler için hazırladı.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Kelimeleri Irmak sildi, çünkü ilk yeni kelimeyi o getirdi.",
+                "error": "E_OVERREACH",
+                "why": "İlk kelimeyi getirmek, kelimeleri silmek demek değil."
+              },
+              {
+                "id": "c",
+                "text": "Duvara artık hiç kelime yazılmayacak.",
+                "error": "E_DETAIL",
+                "why": "3. bölümde tam tersi söyleniyor: her hafta bir çocuk yazacak."
+              },
+              {
+                "id": "d",
+                "text": "Gelincik, tarlada açan kırmızı bir çiçektir.",
+                "error": "E_MAIN",
+                "why": "Bu bir ayrıntı; vakanın sonucu değil."
+              }
+            ]
           },
           {
-            "text": "Kelimeleri Irmak sildi, çünkü ilk yeni kelimeyi o getirdi.",
-            "group": "sonuç",
-            "error": "E_OVERREACH",
-            "why": "İlk kelimeyi getirmek, kelimeleri silmek demek değil."
-          },
-          {
-            "text": "Duvara artık hiç kelime yazılmayacak.",
-            "group": "sonuç",
-            "error": "E_DETAIL",
-            "why": "3. bölümde tam tersi söyleniyor: her hafta bir çocuk yazacak."
-          },
-          {
-            "text": "Gelincik, tarlada açan kırmızı bir çiçektir.",
-            "group": "sonuç",
-            "error": "E_MAIN",
-            "why": "Bu bir ayrıntı; vakanın sonucu değil."
-          },
-          {
-            "text": "yeni kelimeler – ailelerden duyulan sözler",
-            "group": "anahtar",
-            "correct": true
-          },
-          {
-            "text": "alkış – mikrofon",
-            "group": "anahtar",
-            "error": "E_KEYWORD",
-            "why": "Ortamın sesleri; içerik değil."
+            "type": "secim",
+            "label": "anahtar",
+            "options": [
+              {
+                "id": "a",
+                "text": "yeni kelimeler – ailelerden duyulan sözler",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "alkış – mikrofon",
+                "error": "E_KEYWORD",
+                "why": "Ortamın sesleri; içerik değil."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            5
+          ]
+        }
       },
       "solution": "Sonuç: Kelimeler çalınmadı; duvar ailelerden duyulan yeni kelimeler için hazırlandı. Kanıt (5. bölüm): 'Kelimeler çalınmamış, çoğalmak için yer açmış.' Anahtar kelimeler: yeni kelimeler, ailelerden duyulan sözler.",
       "evidence": {
@@ -3826,25 +4163,30 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          2
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Meclisin İlk Günü (belgesel, 25 dakika, dinleyici bağlantısı yok)",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Sor Bakalım Tarih (canlı, 40 dakika)",
             "error": "E_MATERIAL",
             "why": "40 dakika yarım saati aşıyor; soru sorma ihtiyacı da yok."
           },
           {
+            "id": "c",
             "text": "Şiirle Bağımsızlık (10 dakika)",
             "error": "E_CRITERION",
             "why": "Yalnız kısa olduğu için seçilmiş; amaç ölçütü (bilgi) karşılanmıyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        }
       },
       "solution": "Meclisin İlk Günü: konu TBMM'nin açılışı (amaç), 25 dakika (süre), dinleyici bağlantısı yok (etkileşimsiz, ihtiyaca uygun). Sor Bakalım Tarih süre ölçütünde, Şiirle Bağımsızlık amaç ölçütünde elenir.",
       "evidence": {
@@ -3895,31 +4237,52 @@
       "interaction": {
         "type": "eslestirme",
         "items": [
-          "Aklındaki soruyu doğrudan bir tarih öğretmenine sormak istiyor.",
-          "7 yaşındaki kardeşi hikâye dinlemeyi seviyor; 15 dakikası var.",
-          "Sınıfta okuyacağı şiir için örnek okuyuş dinlemek istiyor; 15 dakikası var."
+          {
+            "id": "i1",
+            "text": "Aklındaki soruyu doğrudan bir tarih öğretmenine sormak istiyor."
+          },
+          {
+            "id": "i2",
+            "text": "7 yaşındaki kardeşi hikâye dinlemeyi seviyor; 15 dakikası var."
+          },
+          {
+            "id": "i3",
+            "text": "Sınıfta okuyacağı şiir için örnek okuyuş dinlemek istiyor; 15 dakikası var."
+          }
         ],
         "slots": [
-          "Meclisin İlk Günü",
-          "Sor Bakalım Tarih",
-          "Şiirle Bağımsızlık",
-          "Küçük Meclis"
+          {
+            "id": "s1",
+            "text": "Meclisin İlk Günü"
+          },
+          {
+            "id": "s2",
+            "text": "Sor Bakalım Tarih"
+          },
+          {
+            "id": "s3",
+            "text": "Şiirle Bağımsızlık"
+          },
+          {
+            "id": "s4",
+            "text": "Küçük Meclis"
+          }
         ],
         "key": {
-          "Aklındaki soruyu doğrudan bir tarih öğretmenine sormak istiyor.": "Sor Bakalım Tarih",
-          "7 yaşındaki kardeşi hikâye dinlemeyi seviyor; 15 dakikası var.": "Küçük Meclis",
-          "Sınıfta okuyacağı şiir için örnek okuyuş dinlemek istiyor; 15 dakikası var.": "Şiirle Bağımsızlık"
+          "i1": "s2",
+          "i2": "s4",
+          "i3": "s3"
         },
         "traps": [
           {
-            "item": "Aklındaki soruyu doğrudan bir tarih öğretmenine sormak istiyor.",
-            "slot": "Meclisin İlk Günü",
+            "item": "i1",
+            "slot": "s1",
             "error": "E_MATERIAL",
             "why": "Belgeselde dinleyici bağlantısı yok; soru sorulamaz."
           },
           {
-            "item": "7 yaşındaki kardeşi hikâye dinlemeyi seviyor; 15 dakikası var.",
-            "slot": "Meclisin İlk Günü",
+            "item": "i2",
+            "slot": "s1",
             "error": "E_CRITERION",
             "why": "Konu uygun olsa da süre (25 dk) ve ilgi (hikâye) ölçütleri karşılanmıyor."
           }
@@ -3971,43 +4334,59 @@
       ],
       "interaction": {
         "type": "siniflama",
-        "pinTarget": [
-          6
+        "items": [
+          {
+            "id": "i1",
+            "text": "Meclisin İlk Günü"
+          },
+          {
+            "id": "i2",
+            "text": "Sor Bakalım Tarih"
+          },
+          {
+            "id": "i3",
+            "text": "Şiirle Bağımsızlık"
+          },
+          {
+            "id": "i4",
+            "text": "Küçük Meclis"
+          }
         ],
         "slots": [
-          "Akşam arşivden dinleyebilirim",
-          "Yalnız yayın saatinde dinlenebilir"
-        ],
-        "items": [
-          "Meclisin İlk Günü",
-          "Sor Bakalım Tarih",
-          "Şiirle Bağımsızlık",
-          "Küçük Meclis"
+          {
+            "id": "s1",
+            "text": "Akşam arşivden dinleyebilirim"
+          },
+          {
+            "id": "s2",
+            "text": "Yalnız yayın saatinde dinlenebilir"
+          }
         ],
         "key": {
-          "Akşam arşivden dinleyebilirim": [
-            "Meclisin İlk Günü",
-            "Şiirle Bağımsızlık",
-            "Küçük Meclis"
-          ],
-          "Yalnız yayın saatinde dinlenebilir": [
-            "Sor Bakalım Tarih"
-          ]
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s1",
+          "i4": "s1"
         },
         "traps": [
           {
-            "item": "Sor Bakalım Tarih",
-            "slot": "Akşam arşivden dinleyebilirim",
+            "item": "i2",
+            "slot": "s1",
             "error": "E_DETAIL",
             "why": "Canlı yayınlar arşive girmiyor; ayrıca soru sormak için yayın saatinde olmak gerekir."
           },
           {
-            "item": "Küçük Meclis",
-            "slot": "Yalnız yayın saatinde dinlenebilir",
+            "item": "i4",
+            "slot": "s2",
             "error": "E_ASSUME",
             "why": "Radyo tiyatrosu canlı değil; arşivden dinlenebilir."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            6
+          ]
+        }
       },
       "solution": "Arşivden: Meclisin İlk Günü, Şiirle Bağımsızlık, Küçük Meclis. Yalnız yayın saatinde: Sor Bakalım Tarih (canlı). Kanıt: 6. bölüm 'Canlı yayın dışındaki bütün programlar ... arşivimizden de dinlenebilecek.'",
       "evidence": {
@@ -4058,40 +4437,45 @@
       ],
       "interaction": {
         "type": "secim",
-        "solutions": [
-          {
-            "by": "Çırak Nil",
-            "steps": [
-              "1. Amaç: örnek okuyuş dinlemek.",
-              "2. Ölçüt: 20 dakikadan kısa olmalı.",
-              "3. Seçim: Şiirle Bağımsızlık (10 dakika, öğrenciler şiir okuyor)."
-            ]
-          },
-          {
-            "by": "Çırak Ege",
-            "steps": [
-              "1. Amaç: örnek okuyuş dinlemek.",
-              "2. Ölçüt: En uzun program en çok şeyi öğretir.",
-              "3. Seçim: Meclisin İlk Günü (25 dakika)."
-            ]
-          }
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Ege, 2. adım: 'En uzun program en iyisidir' bir ölçüt değil. Amaç örnek okuyuş olduğu için okuyuşun öne çıktığı program seçilmeli; belgesel ayrıca 20 dakikaya sığmıyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Nil, 3. adım: 10 dakika çok kısa; bu sürede hiçbir şey öğrenilmez.",
             "error": "E_CRITERION",
             "why": "Süre ihtiyaca göre değerlendirilir; 10 dakika 20 dakikalık sınırın içinde."
           },
           {
+            "id": "c",
             "text": "Ege'nin seçimi doğru; belgesel de 23 Nisan'la ilgili olduğu için her amaca uyar.",
             "error": "E_MATERIAL",
             "why": "Konu ilgili olsa da amaç bilgi değil, okuyuş örneği."
           }
-        ]
+        ],
+        "shown": {
+          "solutions": [
+            {
+              "by": "Çırak Nil",
+              "steps": [
+                "1. Amaç: örnek okuyuş dinlemek.",
+                "2. Ölçüt: 20 dakikadan kısa olmalı.",
+                "3. Seçim: Şiirle Bağımsızlık (10 dakika, öğrenciler şiir okuyor)."
+              ]
+            },
+            {
+              "by": "Çırak Ege",
+              "steps": [
+                "1. Amaç: örnek okuyuş dinlemek.",
+                "2. Ölçüt: En uzun program en çok şeyi öğretir.",
+                "3. Seçim: Meclisin İlk Günü (25 dakika)."
+              ]
+            }
+          ]
+        }
       },
       "solution": "Hata Ege'nin 2. adımında: Uzunluk bir ölçüt değildir. Doğru ölçütler: amaç (okuyuş örneği) ve süre (20 dakikadan kısa) → Şiirle Bağımsızlık.",
       "evidence": {
@@ -4140,30 +4524,36 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          4
-        ],
         "options": [
           {
+            "id": "a",
             "text": "3 numara: Kısa Tur",
             "correct": true
           },
           {
+            "id": "b",
             "text": "1 numara: Kağnılarla Gelen Umut",
             "error": "E_MATERIAL",
             "why": "12 dakika sürüyor ve yalnız tek bir konuyu anlatıyor."
           },
           {
+            "id": "c",
             "text": "2 numara: Rehbere Sor",
             "error": "E_DETAIL",
             "why": "Yalnız saat başında başlıyor ve 20 dakika sürüyor."
           },
           {
+            "id": "d",
             "text": "4 numara: Mektuplar",
             "error": "E_CRITERION",
             "why": "İlgi çekici olabilir ama süre ve genel bakış ölçütlerini karşılamıyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Kısa Tur: 3 dakika (5 dakikaya sığar) ve müzenin bütün salonlarını tanıtır (genel bakış ihtiyacı).",
       "evidence": {
@@ -4212,26 +4602,31 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          2,
-          5
-        ],
         "options": [
           {
+            "id": "a",
             "text": "'Marşın Doğduğu Gün' belgeseli: Konusu marşın 12 Mart 1921'de kabulü, 20 dakika sürüyor, soru sormayı gerektirmiyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "'Bayrak Türküleri' müzik programı",
             "error": "E_MATERIAL",
             "why": "Bir saat sürüyor ve içinde neredeyse hiç konuşma, yani bilgi yok."
           },
           {
+            "id": "c",
             "text": "'Tarih Hattı' canlı yayını",
             "error": "E_CRITERION",
             "why": "Zeynep soru sormaya gerek olmadığını söyledi; ayrıca konusu belli değil."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2,
+            5
+          ]
+        }
       },
       "solution": "Ölçütler: konu = marşın kabul edildiği gün (2. bölüm), süre = günde en fazla yarım saat (2. bölüm), öncelik = doğru bilgi, soru sormaya gerek yok (5. bölüm). Uygun yayın: Marşın Doğduğu Gün.",
       "evidence": {
@@ -4280,25 +4675,30 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          7
-        ],
         "options": [
           {
+            "id": "a",
             "text": "7. bölüm: horoz sesi ve sabah kuşları → sabah oldu",
             "correct": true
           },
           {
+            "id": "b",
             "text": "4. bölüm: geçiş müziği → öğle oldu",
             "error": "E_SECTION",
             "why": "Geçiş müziği yeni bölümün başladığını gösterir, saati söylemez."
           },
           {
+            "id": "c",
             "text": "6. bölüm: kalabalık sesler → akşam oldu",
             "error": "E_ASSUME",
             "why": "Kalabalık sesi zamanla ilgili değil; akşamı gösteren bir ses yok."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            7
+          ]
+        }
       },
       "solution": "Zaman 7. bölümde değişir: horoz sesi ve sabah kuşları sabahı, 'Horozlar öttüğünde' sözü de bunu doğrular. Mekân: karlı yol → cephe gerisindeki köy. İlişki: Gece başlayan yolculuk sabah varışla biter.",
       "evidence": {
@@ -4348,47 +4748,76 @@
         "Bölümler arasındaki bağı seç."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "pinTarget": [
-          4,
-          7
-        ],
-        "items": [
-          "1-3. bölümler: Gülsüm ile ninesi karlı yolda; tekerlek 'durmam' diyor.",
-          "4-6. bölümler: Tekerlek çukura saplanıyor; kadınlar birlikte çıkarıyor.",
-          "7-8. bölümler: Sabah köye varış; tekerleğin son sözü."
-        ],
-        "slots": [
-          "Giriş (serim)",
-          "Gelişme (düğüm)",
-          "Sonuç (çözüm)"
-        ],
-        "key": {
-          "1-3. bölümler: Gülsüm ile ninesi karlı yolda; tekerlek 'durmam' diyor.": "Giriş (serim)",
-          "4-6. bölümler: Tekerlek çukura saplanıyor; kadınlar birlikte çıkarıyor.": "Gelişme (düğüm)",
-          "7-8. bölümler: Sabah köye varış; tekerleğin son sözü.": "Sonuç (çözüm)"
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "4-6. bölümler: Tekerlek çukura saplanıyor; kadınlar birlikte çıkarıyor.",
-            "slot": "Sonuç (çözüm)",
-            "error": "E_SECTION",
-            "why": "Çukurdan çıkış bir çözüm gibi görünse de yolculuk sürüyor; sonuç ikinci geçiş müziğinden sonra gelir."
-          }
-        ],
-        "options": [
-          {
-            "text": "Girişte tekerleğin 'ben durmam' sözü, sonuçta yolculuğun tamamlanmasıyla karşılığını buluyor; aradaki çukur, bu sözün sınandığı yer.",
-            "group": "bağ",
-            "correct": true
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "1-3. bölümler: Gülsüm ile ninesi karlı yolda; tekerlek 'durmam' diyor."
+              },
+              {
+                "id": "i2",
+                "text": "4-6. bölümler: Tekerlek çukura saplanıyor; kadınlar birlikte çıkarıyor."
+              },
+              {
+                "id": "i3",
+                "text": "7-8. bölümler: Sabah köye varış; tekerleğin son sözü."
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Giriş (serim)"
+              },
+              {
+                "id": "s2",
+                "text": "Gelişme (düğüm)"
+              },
+              {
+                "id": "s3",
+                "text": "Sonuç (çözüm)"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3"
+            },
+            "traps": [
+              {
+                "item": "i2",
+                "slot": "s3",
+                "error": "E_SECTION",
+                "why": "Çukurdan çıkış bir çözüm gibi görünse de yolculuk sürüyor; sonuç ikinci geçiş müziğinden sonra gelir."
+              }
+            ]
           },
           {
-            "text": "Bölümler birbirinden bağımsız; her biri ayrı bir hikâye.",
-            "group": "bağ",
-            "error": "E_SECTION",
-            "why": "Aynı kişiler, aynı yolculuk ve aynı tekerlek üç bölümü birbirine bağlıyor."
+            "type": "secim",
+            "label": "bağ",
+            "options": [
+              {
+                "id": "a",
+                "text": "Girişte tekerleğin 'ben durmam' sözü, sonuçta yolculuğun tamamlanmasıyla karşılığını buluyor; aradaki çukur, bu sözün sınandığı yer.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Bölümler birbirinden bağımsız; her biri ayrı bir hikâye.",
+                "error": "E_SECTION",
+                "why": "Aynı kişiler, aynı yolculuk ve aynı tekerlek üç bölümü birbirine bağlıyor."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4,
+            7
+          ]
+        }
       },
       "solution": "Giriş 1-3 (kim, nerede, ne taşıyorlar), gelişme 4-6 (çukur sorunu ve birlikte çözme), sonuç 7-8 (sabah varış). Bağ: Girişteki 'ben durmam' sözü sonuçta tamamlanır.",
       "evidence": {
@@ -4434,58 +4863,99 @@
         "Konuşturmanın anlatıma katkısını seç."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "pinTarget": [
-          2
-        ],
-        "items": [
-          "'Yüküm ağır, yolum uzun, ama ben durmam.' (tekerlek)",
-          "'Rüzgâr bile onlara yol vermek için bir an sustu.'",
-          "'Kar, yolları beyaz bir yorgan gibi örtmüştü.'",
-          "'Nefesim bile donup yere düşecek!'",
-          "'Yolun soğuktu ama yüreğin sıcaktı.'"
-        ],
-        "slots": [
-          "Konuşturma",
-          "Kişileştirme",
-          "Benzetme",
-          "Abartma",
-          "Karşıtlık"
-        ],
-        "key": {
-          "'Yüküm ağır, yolum uzun, ama ben durmam.' (tekerlek)": "Konuşturma",
-          "'Rüzgâr bile onlara yol vermek için bir an sustu.'": "Kişileştirme",
-          "'Kar, yolları beyaz bir yorgan gibi örtmüştü.'": "Benzetme",
-          "'Nefesim bile donup yere düşecek!'": "Abartma",
-          "'Yolun soğuktu ama yüreğin sıcaktı.'": "Karşıtlık"
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "'Yüküm ağır, yolum uzun, ama ben durmam.' (tekerlek)",
-            "slot": "Kişileştirme",
-            "error": "E_FIGURE",
-            "why": "Tekerlek ayrı bir sesle konuşuyor; konuşan varlık konuşturmadır."
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "'Yüküm ağır, yolum uzun, ama ben durmam.' (tekerlek)"
+              },
+              {
+                "id": "i2",
+                "text": "'Rüzgâr bile onlara yol vermek için bir an sustu.'"
+              },
+              {
+                "id": "i3",
+                "text": "'Kar, yolları beyaz bir yorgan gibi örtmüştü.'"
+              },
+              {
+                "id": "i4",
+                "text": "'Nefesim bile donup yere düşecek!'"
+              },
+              {
+                "id": "i5",
+                "text": "'Yolun soğuktu ama yüreğin sıcaktı.'"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Konuşturma"
+              },
+              {
+                "id": "s2",
+                "text": "Kişileştirme"
+              },
+              {
+                "id": "s3",
+                "text": "Benzetme"
+              },
+              {
+                "id": "s4",
+                "text": "Abartma"
+              },
+              {
+                "id": "s5",
+                "text": "Karşıtlık"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3",
+              "i4": "s4",
+              "i5": "s5"
+            },
+            "traps": [
+              {
+                "item": "i1",
+                "slot": "s2",
+                "error": "E_FIGURE",
+                "why": "Tekerlek ayrı bir sesle konuşuyor; konuşan varlık konuşturmadır."
+              },
+              {
+                "item": "i2",
+                "slot": "s1",
+                "error": "E_FIGURE",
+                "why": "Rüzgâr hiç konuşmuyor; yalnız insan gibi davranıyor."
+              }
+            ]
           },
           {
-            "item": "'Rüzgâr bile onlara yol vermek için bir an sustu.'",
-            "slot": "Konuşturma",
-            "error": "E_FIGURE",
-            "why": "Rüzgâr hiç konuşmuyor; yalnız insan gibi davranıyor."
+            "type": "secim",
+            "label": "katkı",
+            "options": [
+              {
+                "id": "a",
+                "text": "Yolculuğun zorluğunu ve kararlılığı, yükü taşıyan tekerleğin kendi ağzından duyurarak canlı ve yakın kılıyor.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Tekerleklerin gerçekten konuşabildiğini öğretiyor.",
+                "error": "E_LITERAL",
+                "why": "Söz sanatı gerçek bilgi vermez; anlatımı güçlendirir."
+              }
+            ]
           }
         ],
-        "options": [
-          {
-            "text": "Yolculuğun zorluğunu ve kararlılığı, yükü taşıyan tekerleğin kendi ağzından duyurarak canlı ve yakın kılıyor.",
-            "group": "katkı",
-            "correct": true
-          },
-          {
-            "text": "Tekerleklerin gerçekten konuşabildiğini öğretiyor.",
-            "group": "katkı",
-            "error": "E_LITERAL",
-            "why": "Söz sanatı gerçek bilgi vermez; anlatımı güçlendirir."
-          }
-        ]
+        "pin": {
+          "targets": [
+            2
+          ]
+        }
       },
       "solution": "Konuşturma: tekerlek; kişileştirme: rüzgârın susması; benzetme: kar yorgan gibi; abartma: nefesin donup düşmesi; karşıtlık: soğuk yol / sıcak yürek. Konuşturma, zorluğu ve kararlılığı yükün kendisine söyleterek anlatımı canlandırır.",
       "evidence": {
@@ -4536,40 +5006,45 @@
       ],
       "interaction": {
         "type": "secim",
-        "solutions": [
-          {
-            "by": "Çırak Nil",
-            "steps": [
-              "1. Mekân: karlı yol (rüzgâr, karda ayak sesi).",
-              "2. Zaman: gece başlıyor, sabah bitiyor (baykuş, horoz).",
-              "3. 'Rüzgâr bile ... bir an sustu' → kişileştirme."
-            ]
-          },
-          {
-            "by": "Çırak Ege",
-            "steps": [
-              "1. Mekân: köy meydanı, çünkü kalabalık sesleri duyuluyor.",
-              "2. Zaman: kış gecesi (kar, baykuş).",
-              "3. 'Kar, yolları beyaz bir yorgan gibi örtmüştü' → benzetme."
-            ]
-          }
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Ege, 1. adım: Kalabalık sesi yalnız 6. bölümde, kadınlar bir araya gelince duyulur. Olay baştan sona karlı yolda geçer: rüzgâr, karda ayak sesi, çukur.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Nil, 3. adım: Rüzgâr konuşmadığı için bu bir söz sanatı değildir.",
             "error": "E_FIGURE",
             "why": "Konuşmayan ama insan gibi davranan varlık kişileştirmedir."
           },
           {
+            "id": "c",
             "text": "Nil, 2. adım: Zaman sözle söylenmediği için bulunamaz.",
             "error": "E_LITERAL",
             "why": "Radyoda zaman ses efektleriyle de verilir."
           }
-        ]
+        ],
+        "shown": {
+          "solutions": [
+            {
+              "by": "Çırak Nil",
+              "steps": [
+                "1. Mekân: karlı yol (rüzgâr, karda ayak sesi).",
+                "2. Zaman: gece başlıyor, sabah bitiyor (baykuş, horoz).",
+                "3. 'Rüzgâr bile ... bir an sustu' → kişileştirme."
+              ]
+            },
+            {
+              "by": "Çırak Ege",
+              "steps": [
+                "1. Mekân: köy meydanı, çünkü kalabalık sesleri duyuluyor.",
+                "2. Zaman: kış gecesi (kar, baykuş).",
+                "3. 'Kar, yolları beyaz bir yorgan gibi örtmüştü' → benzetme."
+              ]
+            }
+          ]
+        }
       },
       "solution": "Hata Ege'nin 1. adımında: Tek bir bölümdeki sese dayanarak mekânı yanlış belirlemiş. Düzeltme: Mekân karlı yol; 6. bölümdeki kalabalık, yolda bir araya gelen kadınlardır.",
       "evidence": {
@@ -4621,31 +5096,37 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          4,
-          7
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Mekân: meclis binasının önü; zaman: aynı sabah; işlev: gelişme. Ali kalabalığa katılıp meclisi görüyor; sonuçtaki kararı için hazırlık burada yapılıyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Mekân: çeşme başı; zaman: sabah; işlev: giriş",
             "error": "E_STORY",
             "why": "Çeşme ilk bölümün mekânı; ilk geçiş müziğinden sonra yer değişiyor."
           },
           {
+            "id": "c",
             "text": "Mekân: meclis binasının önü; zaman: akşam; işlev: sonuç",
             "error": "E_SECTION",
             "why": "Akşam ve sonuç ikinci geçiş müziğinden sonra gelen bölümde."
           },
           {
+            "id": "d",
             "text": "Mekân: okul; zaman: 23 Nisan 1920 akşamı; işlev: gelişme",
             "error": "E_ASSUME",
             "why": "Hikâyede okul sahnesi yok; Ali okula başlamaya yalnızca karar veriyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4,
+            7
+          ]
+        }
       },
       "solution": "İkinci bölüm (4-6): meclis binasının önü, aynı sabah; gelişme bölümü. Giriş 1-3 (çeşme başı, kalabalığın nedeni), sonuç 7 (akşam, Ali'nin kararı). Bağ: Ferit Bey'in 'milletin sesi sen de olabilirsin' sözü sonuçtaki kararı hazırlar.",
       "evidence": {
@@ -4692,50 +5173,88 @@
         "Konuşturmanın anlatıma katkısını seç."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "pinTarget": [
-          2
-        ],
-        "items": [
-          "'Ben bu okulu, Cumhuriyet'in ilk yıllarında temeli atılırken gördüm.' (çınar)",
-          "'Çocukların sesi, dallarımdaki kuş cıvıltısı gibiydi.'",
-          "'Gölgeme sığmak için bütün kasaba sıraya girdi!'",
-          "'Dallarım yaşlı ama yüreğim hep genç.'"
-        ],
-        "slots": [
-          "Konuşturma",
-          "Benzetme",
-          "Abartma",
-          "Karşıtlık",
-          "Kişileştirme"
-        ],
-        "key": {
-          "'Ben bu okulu, Cumhuriyet'in ilk yıllarında temeli atılırken gördüm.' (çınar)": "Konuşturma",
-          "'Çocukların sesi, dallarımdaki kuş cıvıltısı gibiydi.'": "Benzetme",
-          "'Gölgeme sığmak için bütün kasaba sıraya girdi!'": "Abartma",
-          "'Dallarım yaşlı ama yüreğim hep genç.'": "Karşıtlık"
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "'Gölgeme sığmak için bütün kasaba sıraya girdi!'",
-            "slot": "Benzetme",
-            "error": "E_FIGURE",
-            "why": "Cümlede 'gibi' yok; bir durum olduğundan çok büyük söyleniyor."
-          }
-        ],
-        "options": [
-          {
-            "text": "Okulun geçmişini, her şeyi görmüş bir tanığın ağzından dinletiyor; anlatımı canlı ve yakın kılıyor.",
-            "group": "katkı",
-            "correct": true
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "'Ben bu okulu, Cumhuriyet'in ilk yıllarında temeli atılırken gördüm.' (çınar)"
+              },
+              {
+                "id": "i2",
+                "text": "'Çocukların sesi, dallarımdaki kuş cıvıltısı gibiydi.'"
+              },
+              {
+                "id": "i3",
+                "text": "'Gölgeme sığmak için bütün kasaba sıraya girdi!'"
+              },
+              {
+                "id": "i4",
+                "text": "'Dallarım yaşlı ama yüreğim hep genç.'"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Konuşturma"
+              },
+              {
+                "id": "s2",
+                "text": "Benzetme"
+              },
+              {
+                "id": "s3",
+                "text": "Abartma"
+              },
+              {
+                "id": "s4",
+                "text": "Karşıtlık"
+              },
+              {
+                "id": "s5",
+                "text": "Kişileştirme"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3",
+              "i4": "s4"
+            },
+            "traps": [
+              {
+                "item": "i3",
+                "slot": "s2",
+                "error": "E_FIGURE",
+                "why": "Cümlede 'gibi' yok; bir durum olduğundan çok büyük söyleniyor."
+              }
+            ]
           },
           {
-            "text": "Ağaçların gerçekten konuşup hatırladığını gösteriyor.",
-            "group": "katkı",
-            "error": "E_LITERAL",
-            "why": "Konuşturma bir anlatım yoludur; gerçek bilgi vermez."
+            "type": "secim",
+            "label": "katkı",
+            "options": [
+              {
+                "id": "a",
+                "text": "Okulun geçmişini, her şeyi görmüş bir tanığın ağzından dinletiyor; anlatımı canlı ve yakın kılıyor.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Ağaçların gerçekten konuşup hatırladığını gösteriyor.",
+                "error": "E_LITERAL",
+                "why": "Konuşturma bir anlatım yoludur; gerçek bilgi vermez."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        }
       },
       "solution": "Konuşturma: çınarın kendi sesiyle anlatması; benzetme: çocukların sesi kuş cıvıltısı gibi; abartma: bütün kasabanın gölgeye sıra olması; karşıtlık: yaşlı dallar / genç yürek. Katkı: Okulun geçmişi bir tanığın ağzından canlı anlatılır. ('Kişileştirme' yuvası boş kalır: Çınar yalnız insan gibi davranmıyor, konuşuyor.)",
       "evidence": {
@@ -4784,40 +5303,54 @@
         "Kararını veren bölümü pinle ve dosyayı seç."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          4
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Tören yarın saat onda okul bahçesinde; oyuncular bugün saat üçte müzik odasında.",
-            "group": "not",
-            "correct": true
+            "type": "secim",
+            "label": "not",
+            "options": [
+              {
+                "id": "a",
+                "text": "Tören yarın saat onda okul bahçesinde; oyuncular bugün saat üçte müzik odasında.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Tören bugün saat üçte müzik odasında.",
+                "error": "E_DETAIL",
+                "why": "İki saat ve iki yer karışmış."
+              }
+            ]
           },
           {
-            "text": "Tören bugün saat üçte müzik odasında.",
-            "group": "not",
-            "error": "E_DETAIL",
-            "why": "İki saat ve iki yer karışmış."
-          },
-          {
-            "text": "3. dosya: 20 Nisan'daki son prova; oyunun tamamı var",
-            "group": "dosya",
-            "correct": true
-          },
-          {
-            "text": "1. dosya: 8 Nisan'daki ilk prova",
-            "group": "dosya",
-            "error": "E_MATERIAL",
-            "why": "Eski ve yarım; amaç son hâli bulmak."
-          },
-          {
-            "text": "2. dosya: ses efektleri",
-            "group": "dosya",
-            "error": "E_CRITERION",
-            "why": "Konuşma yok; oyunun kendisini içermiyor."
+            "type": "secim",
+            "label": "dosya",
+            "options": [
+              {
+                "id": "a",
+                "text": "3. dosya: 20 Nisan'daki son prova; oyunun tamamı var",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "1. dosya: 8 Nisan'daki ilk prova",
+                "error": "E_MATERIAL",
+                "why": "Eski ve yarım; amaç son hâli bulmak."
+              },
+              {
+                "id": "c",
+                "text": "2. dosya: ses efektleri",
+                "error": "E_CRITERION",
+                "why": "Konuşma yok; oyunun kendisini içermiyor."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Not: Tören yarın 10.00, okul bahçesi; oyuncular bugün 15.00, müzik odası. Dosya: 3. dosya (son prova, tamamı var). Kanıt: 4. bölüm; 5. bölümdeki 'kaydın son hâline' amacı da bunu destekler.",
       "evidence": {
@@ -4870,38 +5403,54 @@
         "Sözlükte kontrol et."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          2
-        ],
-        "dictionary": [
-          "kurgu (1): Gerçekte olmamış, hayal gücüyle oluşturulmuş olaylar dizisi.",
-          "kurgu (2): Ses ya da görüntü kayıtlarının kesilip birleştirilerek düzenlenmesi; montaj."
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Kurgu odası; ikinci kat, kütüphanenin yanındaki küçük oda",
-            "group": "yer",
-            "correct": true
+            "type": "secim",
+            "label": "yer",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kurgu odası; ikinci kat, kütüphanenin yanındaki küçük oda",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Kurgu odası; birinci kat, müzik odasının yanı",
+                "error": "E_DETAIL",
+                "why": "Kat ve yan oda karışmış."
+              }
+            ]
           },
           {
-            "text": "Kurgu odası; birinci kat, müzik odasının yanı",
-            "group": "yer",
-            "error": "E_DETAIL",
-            "why": "Kat ve yan oda karışmış."
-          },
-          {
-            "text": "Kayıtların kesilip müzikle birleştirilerek düzenlenmesi; burada radyo işine ait bir terim",
-            "group": "anlam",
-            "correct": true
-          },
-          {
-            "text": "Hayal ürünü olaylar, uydurma hikâye",
-            "group": "anlam",
-            "error": "E_VOCAB",
-            "why": "Sözcüğün başka bir anlamı; Ozan'ın anlattığı işe uymuyor."
+            "type": "secim",
+            "label": "anlam",
+            "options": [
+              {
+                "id": "a",
+                "text": "Kayıtların kesilip müzikle birleştirilerek düzenlenmesi; burada radyo işine ait bir terim",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Hayal ürünü olaylar, uydurma hikâye",
+                "error": "E_VOCAB",
+                "why": "Sözcüğün başka bir anlamı; Ozan'ın anlattığı işe uymuyor."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2
+          ]
+        },
+        "shown": {
+          "dictionary": [
+            "kurgu (1): Gerçekte olmamış, hayal gücüyle oluşturulmuş olaylar dizisi.",
+            "kurgu (2): Ses ya da görüntü kayıtlarının kesilip birleştirilerek düzenlenmesi; montaj."
+          ]
+        }
       },
       "solution": "Yer: kurgu odası, ikinci kat, kütüphanenin yanı (4. bölüm). Anlam: kurgu (2), kayıtları kesip birleştirerek düzenleme; burada radyo işine ait bir terim. İpucu 2. bölümde: 'konuşmaları kesip müzikle birleştiriyordu'.",
       "evidence": {
@@ -4950,31 +5499,37 @@
       ],
       "interaction": {
         "type": "secim",
-        "pinTarget": [
-          1,
-          5
-        ],
         "options": [
           {
+            "id": "a",
             "text": "Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği, 'Ertesi sabah' sözü ve bayrağın göndere çekilmesi.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Giriş (serim) bölümü; çünkü 'Ertesi sabah' sözüyle yeni bir gün başlıyor.",
             "error": "E_SECTION",
             "why": "Yeni bir gün, yeni bir hikâye demek değil; kapanış müziği bitişi gösteriyor."
           },
           {
+            "id": "c",
             "text": "Gelişme bölümü; mekân: evdeki ocak başı",
             "error": "E_STORY",
             "why": "Ocak başı bu parçada duyulmuyor."
           },
           {
+            "id": "d",
             "text": "Sonuç bölümü; zaman: dün gece, çünkü 'mum ışığında' sözü geçiyor",
             "error": "E_PARTIAL",
             "why": "Geçmişe yapılan göndermeyi sahnenin zamanı sanıyor."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            1,
+            5
+          ]
+        }
       },
       "solution": "Sonuç bölümü; ertesi sabah, yeni okulun bahçesi. Kanıtlar: 1. bölüm 'Ertesi sabah ... bahçesinde', 5. bölümde kapanış müziği; sorun (bayrak) çözülmüş, göndere çekiliyor. 'Dün gece mum ışığında' sözü daha önceki bir bölüme bağ kurar.",
       "evidence": {
@@ -5025,47 +5580,79 @@
         "Parçaları sırala ve bağı seç."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "pinTarget": [
-          4
-        ],
-        "items": [
-          "'Sandıkta yıllarca bekledim. Meğer beni bir bayrak olmak için saklamışlar!' (kırmızı kumaş)",
-          "'Nazlı'nın elleri, kanat çırpan bir kuş gibi hızlıydı.'",
-          "'Gözlerim kapanıyor ama yüreğim uyumuyor!'"
-        ],
-        "slots": [
-          "Konuşturma",
-          "Benzetme",
-          "Karşıtlık",
-          "Abartma"
-        ],
-        "key": {
-          "'Sandıkta yıllarca bekledim. Meğer beni bir bayrak olmak için saklamışlar!' (kırmızı kumaş)": "Konuşturma",
-          "'Nazlı'nın elleri, kanat çırpan bir kuş gibi hızlıydı.'": "Benzetme",
-          "'Gözlerim kapanıyor ama yüreğim uyumuyor!'": "Karşıtlık"
-        },
-        "traps": [
+        "type": "adimli",
+        "steps": [
           {
-            "item": "'Sandıkta yıllarca bekledim. Meğer beni bir bayrak olmak için saklamışlar!' (kırmızı kumaş)",
-            "slot": "Abartma",
-            "error": "E_FIGURE",
-            "why": "Kumaş ayrı bir sesle konuşuyor; konuşan cansız varlık konuşturmadır."
-          }
-        ],
-        "options": [
-          {
-            "text": "Sıra: Parça 2 → Parça 1. Parça 2'de sorun ortaya çıkıyor (bayrak yok) ve bayrak gece dikiliyor; Parça 1'de göndere çekilerek sorun çözülüyor. 'Dün gece mum ışığında' sözü iki parçayı bağlıyor.",
-            "group": "sıra ve bağ",
-            "correct": true
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "'Sandıkta yıllarca bekledim. Meğer beni bir bayrak olmak için saklamışlar!' (kırmızı kumaş)"
+              },
+              {
+                "id": "i2",
+                "text": "'Nazlı'nın elleri, kanat çırpan bir kuş gibi hızlıydı.'"
+              },
+              {
+                "id": "i3",
+                "text": "'Gözlerim kapanıyor ama yüreğim uyumuyor!'"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Konuşturma"
+              },
+              {
+                "id": "s2",
+                "text": "Benzetme"
+              },
+              {
+                "id": "s3",
+                "text": "Karşıtlık"
+              },
+              {
+                "id": "s4",
+                "text": "Abartma"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3"
+            },
+            "traps": [
+              {
+                "item": "i1",
+                "slot": "s4",
+                "error": "E_FIGURE",
+                "why": "Kumaş ayrı bir sesle konuşuyor; konuşan cansız varlık konuşturmadır."
+              }
+            ]
           },
           {
-            "text": "Sıra: Parça 1 → Parça 2, çünkü dosyada ilk o bulundu.",
-            "group": "sıra ve bağ",
-            "error": "E_SECTION",
-            "why": "Bulunma sırası hikâyenin sırası değildir."
+            "type": "secim",
+            "label": "sıra ve bağ",
+            "options": [
+              {
+                "id": "a",
+                "text": "Sıra: Parça 2 → Parça 1. Parça 2'de sorun ortaya çıkıyor (bayrak yok) ve bayrak gece dikiliyor; Parça 1'de göndere çekilerek sorun çözülüyor. 'Dün gece mum ışığında' sözü iki parçayı bağlıyor.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Sıra: Parça 1 → Parça 2, çünkü dosyada ilk o bulundu.",
+                "error": "E_SECTION",
+                "why": "Bulunma sırası hikâyenin sırası değildir."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Konuşturma: kırmızı kumaş; benzetme: eller kuş gibi; karşıtlık: gözler kapanıyor / yürek uyumuyor. Sıra: Parça 2 (giriş: açılış müziği, sorun) → Parça 1 (sonuç: kapanış müziği, çözüm). Bağ: gece dikilen bayrak ertesi sabah göndere çekilir.",
       "evidence": {
@@ -5113,61 +5700,92 @@
         "Tema sözlerini kutuya yerleştir."
       ],
       "interaction": {
-        "type": "secim",
-        "pinTarget": [
-          3
-        ],
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Sesli betimlemeli hâl (11 dakika)",
-            "group": "hâl",
-            "correct": true
+            "type": "secim",
+            "label": "hâl",
+            "options": [
+              {
+                "id": "a",
+                "text": "Sesli betimlemeli hâl (11 dakika)",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "Tam hâl (9 dakika), çünkü en kısa tam sürüm",
+                "error": "E_CRITERION",
+                "why": "Kerem'in ölçütü süre değil; sahnelerin anlatılması."
+              },
+              {
+                "id": "c",
+                "text": "Kısa tanıtım (1 dakika)",
+                "error": "E_MATERIAL",
+                "why": "Yalnızca merak uyandırmak için hazırlanmış; oyunun tamamı değil."
+              }
+            ]
           },
           {
-            "text": "Tam hâl (9 dakika), çünkü en kısa tam sürüm",
-            "group": "hâl",
-            "error": "E_CRITERION",
-            "why": "Kerem'in ölçütü süre değil; sahnelerin anlatılması."
-          },
-          {
-            "text": "Kısa tanıtım (1 dakika)",
-            "group": "hâl",
-            "error": "E_MATERIAL",
-            "why": "Yalnızca merak uyandırmak için hazırlanmış; oyunun tamamı değil."
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "egemenlik"
+              },
+              {
+                "id": "i2",
+                "text": "meclis"
+              },
+              {
+                "id": "i3",
+                "text": "bağımsızlık yolu"
+              },
+              {
+                "id": "i4",
+                "text": "emeği geçenleri anmak"
+              },
+              {
+                "id": "i5",
+                "text": "hoparlör"
+              },
+              {
+                "id": "i6",
+                "text": "dakika"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Tema sözleri (Bağımsızlık Yolu)"
+              },
+              {
+                "id": "s2",
+                "text": "Temayla ilgisiz"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s1",
+              "i3": "s1",
+              "i4": "s1",
+              "i5": "s2",
+              "i6": "s2"
+            },
+            "traps": [
+              {
+                "item": "i5",
+                "slot": "s1",
+                "error": "E_LEXICAL",
+                "why": "Hoparlör yalnız yayının nasıl yapılacağını anlatır."
+              }
+            ]
           }
         ],
-        "slots": [
-          "Tema sözleri (Bağımsızlık Yolu)",
-          "Temayla ilgisiz"
-        ],
-        "items": [
-          "egemenlik",
-          "meclis",
-          "bağımsızlık yolu",
-          "emeği geçenleri anmak",
-          "hoparlör",
-          "dakika"
-        ],
-        "key": {
-          "Tema sözleri (Bağımsızlık Yolu)": [
-            "egemenlik",
-            "meclis",
-            "bağımsızlık yolu",
-            "emeği geçenleri anmak"
-          ],
-          "Temayla ilgisiz": [
-            "hoparlör",
-            "dakika"
+        "pin": {
+          "targets": [
+            3
           ]
-        },
-        "traps": [
-          {
-            "item": "hoparlör",
-            "slot": "Tema sözleri (Bağımsızlık Yolu)",
-            "error": "E_LEXICAL",
-            "why": "Hoparlör yalnız yayının nasıl yapılacağını anlatır."
-          }
-        ]
+        }
       },
       "solution": "Sesli betimlemeli hâl: sahnelerde ne olduğu oyuncuların sözlerinin arasında anlatılıyor (3. bölüm). Tema sözleri: egemenlik, meclis, bağımsızlık yolu, emeği geçenleri anmak (5. bölüm).",
       "evidence": {

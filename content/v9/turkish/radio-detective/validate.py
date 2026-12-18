@@ -48,6 +48,170 @@ MECH = {'radyo', 'pin', 'kartlar', 'ip_panosu', 'sozluk', 'frekans', 'iki_kanal'
 OUT_OF_SCOPE = re.compile(r'ikna tekni|medya içeriğini sorgula|sebep-sonuç metin yap|problem-çözüm metin yap', re.I)
 
 
+# ---- Etkileşim: SPEC.md §6 kanonik biçimi -------------------------------------------------
+ITYPES = {'secim', 'coklu_secim', 'pin', 'siniflama', 'eslestirme', 'siralama', 'tablo', 'yazma', 'kayit', 'adimli'}
+ALLOWED = {  # tür → izinli anahtarlar (pin, shown, label her türde serbest)
+    'secim': {'options'}, 'coklu_secim': {'options'}, 'pin': set(),
+    'siniflama': {'items', 'slots', 'key', 'traps'}, 'eslestirme': {'items', 'slots', 'key', 'traps'},
+    'siralama': {'items', 'key', 'traps'}, 'tablo': {'rows', 'cols', 'key', 'traps'},
+    'yazma': {'slots', 'answer', 'traps'}, 'kayit': {'slots', 'answer', 'traps'}, 'adimli': {'steps'},
+}
+COMMON = {'type', 'pin', 'shown', 'label'}
+
+
+def _ids(lst, where, errs, i):
+    ids = [x.get('id') for x in lst if isinstance(x, dict)]
+    if len(ids) != len(lst) or not all(isinstance(x, str) and x for x in ids) or any(not x.get('text') for x in lst):
+        errs.append(f'{i}: {where}: her öğe {{id, text}} olmalı')
+    if len(set(ids)) != len(ids):
+        errs.append(f'{i}: {where}: kimlik tekrar')
+    return set(ids)
+
+
+def _err(i, t, o, where, errs):
+    e = o.get('error')
+    if not e:
+        errs.append(f'{i}: {where}: error yok')
+        return
+    if e not in ERRORS:
+        errs.append(f'{i}: {where}: bilinmeyen hata kodu {e}')
+    if e not in (t.get('feedback') or {}):
+        errs.append(f'{i}: {where}: {e} için feedback yok')
+    if e not in (t.get('repair') or {}):
+        errs.append(f'{i}: {where}: {e} için repair yok')
+    if not o.get('why'):
+        errs.append(f'{i}: {where}: why yok')
+
+
+def check_interaction(i, t, segnums, errs, it=None, where='interaction', depth=0):
+    it = t.get('interaction') if it is None else it
+    if not isinstance(it, dict):
+        errs.append(f'{i}: {where} nesne değil')
+        return
+    ty = it.get('type')
+    if ty not in ITYPES or (ty == 'adimli' and depth):
+        errs.append(f'{i}: {where}: geçersiz type {ty}')
+        return
+    extra = set(it) - COMMON - ALLOWED[ty]
+    if extra:
+        errs.append(f'{i}: {where}: {ty} için tanımsız anahtar {sorted(extra)}')
+    pin = it.get('pin')
+    if ty == 'pin' and not pin:
+        errs.append(f'{i}: {where}: pin türünde pin bloğu yok')
+    if pin is not None:
+        if not isinstance(pin, dict) or set(pin) - {'targets', 'traps', 'prompts'} or not pin.get('targets'):
+            errs.append(f'{i}: {where}.pin: {{targets, traps?, prompts?}} olmalı')
+        else:
+            for n in pin['targets']:
+                if n not in segnums:
+                    errs.append(f'{i}: {where}.pin: hedef bölüm {n} yayında yok')
+            for k, tr in enumerate(pin.get('traps', [])):
+                if set(tr) != {'segment', 'error', 'why'}:
+                    errs.append(f'{i}: {where}.pin.traps[{k}]: {{segment, error, why}} olmalı')
+                if tr.get('segment') not in segnums:
+                    errs.append(f'{i}: {where}.pin.traps[{k}]: bölüm {tr.get("segment")} yayında yok')
+                if tr.get('segment') in pin['targets']:
+                    errs.append(f'{i}: {where}.pin.traps[{k}]: tuzak bölümü aynı zamanda hedef')
+                _err(i, t, tr, f'{where}.pin.traps[{k}]', errs)
+    if 'shown' in it and (not isinstance(it['shown'], dict) or not it['shown']):
+        errs.append(f'{i}: {where}.shown boş/nesne değil')
+    if ty in ('secim', 'coklu_secim'):
+        opts = it.get('options') or []
+        ids = _ids(opts, f'{where}.options', errs, i)
+        if len(opts) < 2:
+            errs.append(f'{i}: {where}: en az 2 seçenek olmalı')
+        nc = sum(1 for o in opts if o.get('correct') is True)
+        if ty == 'secim' and nc != 1:
+            errs.append(f'{i}: {where}: secim tam 1 doğru seçenek ister ({nc})')
+        if ty == 'coklu_secim' and nc < 2:
+            errs.append(f'{i}: {where}: coklu_secim en az 2 doğru ister ({nc})')
+        for o in opts:
+            w = f'{where}.options[{o.get("id")}]'
+            if o.get('correct') is True:
+                if set(o) != {'id', 'text', 'correct'}:
+                    errs.append(f'{i}: {w}: doğru seçenek yalnız {{id, text, correct}} taşır')
+            else:
+                if set(o) != {'id', 'text', 'error', 'why'}:
+                    errs.append(f'{i}: {w}: yanlış seçenek {{id, text, error, why}} olmalı')
+                _err(i, t, o, w, errs)
+    elif ty in ('siniflama', 'eslestirme'):
+        items, slots = it.get('items') or [], it.get('slots') or []
+        iids = _ids(items, f'{where}.items', errs, i)
+        sids = _ids(slots, f'{where}.slots', errs, i)
+        if iids & sids:
+            errs.append(f'{i}: {where}: kart ve yuva kimlikleri çakışıyor')
+        key = it.get('key') or {}
+        if set(key) != iids:
+            errs.append(f'{i}: {where}.key her kartı tam bir kez kapsamalı (eksik {sorted(iids - set(key))}, fazla {sorted(set(key) - iids)})')
+        for k, v in key.items():
+            if v is not None and (not isinstance(v, str) or v not in sids):
+                errs.append(f'{i}: {where}.key[{k}]: yuva {v} yok')
+        if not any(v is not None for v in key.values()):
+            errs.append(f'{i}: {where}.key: hiçbir kart yerleşmiyor')
+        for k, tr in enumerate(it.get('traps') or []):
+            w = f'{where}.traps[{k}]'
+            keys = set(tr) - {'error', 'why', 'text'}
+            if keys == {'item', 'slot'}:
+                if tr['item'] not in iids or tr['slot'] not in sids:
+                    errs.append(f'{i}: {w}: kart/yuva kimliği yok')
+                elif key.get(tr['item']) == tr['slot']:
+                    errs.append(f'{i}: {w}: tuzak doğru cevapla aynı')
+            elif keys == {'slot', 'empty'}:
+                if tr['slot'] not in sids or tr['empty'] is not True:
+                    errs.append(f'{i}: {w}: boş yuva tuzağı geçersiz')
+            elif keys or not tr.get('text'):
+                errs.append(f'{i}: {w}: {{item, slot}} | {{slot, empty}} | {{text}} + error, why olmalı')
+            _err(i, t, tr, w, errs)
+    elif ty == 'siralama':
+        items = it.get('items') or []
+        iids = _ids(items, f'{where}.items', errs, i)
+        key = it.get('key') or {}
+        order, disc = key.get('order') or [], key.get('discard') or []
+        if set(key) - {'order', 'discard'} or not order or sorted(order + disc) != sorted(iids) or len(set(order + disc)) != len(order + disc):
+            errs.append(f'{i}: {where}.key: order + discard her kartı tam bir kez içermeli')
+        for k, tr in enumerate(it.get('traps') or []):
+            w = f'{where}.traps[{k}]'
+            keys = set(tr) - {'error', 'why'}
+            if keys == {'order'}:
+                if sorted(tr['order']) != sorted(order) or tr['order'] == order:
+                    errs.append(f'{i}: {w}: yanlış sıra, doğru sıranın kartlarının başka bir dizilişi olmalı')
+            elif keys == {'item', 'slot'}:
+                want = 'discard' if tr['item'] in order else 'order'
+                if tr['item'] not in iids or tr['slot'] != want:
+                    errs.append(f'{i}: {w}: kart yok ya da slot "{want}" olmalı')
+            else:
+                errs.append(f'{i}: {w}: {{order}} | {{item, slot}} + error, why olmalı')
+            _err(i, t, tr, w, errs)
+    elif ty == 'tablo':
+        rows, cols = it.get('rows') or [], it.get('cols') or []
+        rids = _ids(rows, f'{where}.rows', errs, i)
+        cids = _ids(cols, f'{where}.cols', errs, i)
+        key = it.get('key') or {}
+        if set(key) != rids or any(not isinstance(v, dict) or set(v) != cids or not all(isinstance(x, bool) for x in v.values()) for v in key.values()):
+            errs.append(f'{i}: {where}.key: her satır × sütun için true/false olmalı')
+        for k, tr in enumerate(it.get('traps') or []):
+            w = f'{where}.traps[{k}]'
+            if set(tr) - {'error', 'why'} != {'row', 'col', 'value'} or tr['row'] not in rids or tr['col'] not in cids:
+                errs.append(f'{i}: {w}: {{row, col, value}} geçersiz')
+            elif key.get(tr['row'], {}).get(tr['col']) == tr['value']:
+                errs.append(f'{i}: {w}: tuzak değeri doğru cevapla aynı')
+            _err(i, t, tr, w, errs)
+    elif ty in ('yazma', 'kayit'):
+        if 'slots' in it and (not isinstance(it['slots'], list) or not all(isinstance(x, str) and x for x in it['slots'])):
+            errs.append(f'{i}: {where}.slots: metin listesi olmalı')
+        for k, tr in enumerate(it.get('traps') or []):
+            w = f'{where}.traps[{k}]'
+            if set(tr) != {'pattern', 'error', 'why'} or not tr.get('pattern'):
+                errs.append(f'{i}: {w}: {{pattern, error, why}} olmalı')
+            _err(i, t, tr, w, errs)
+    elif ty == 'adimli':
+        steps = it.get('steps') or []
+        if len(steps) < 2:
+            errs.append(f'{i}: {where}: adimli en az 2 adım ister')
+        for k, st in enumerate(steps):
+            check_interaction(i, t, segnums, errs, st, f'{where}.steps[{k}]', depth + 1)
+
+
 def main(paths):
     errs, warns = [], []
     B, T = {}, []
@@ -132,23 +296,14 @@ def main(paths):
                 q = ev.get('quote')
                 if q and not any(q in segs.get(n, '') for n in ev.get('segments', [])):
                     errs.append(f'{i}: kanıt alıntısı bölüm metninde birebir yok: "{q[:50]}"')
-        it = t.get('interaction') or {}
-        opts = it.get('options') or []
-        if it.get('type') in ('secim',) and not any(o.get('correct') for o in opts):
-            errs.append(f'{i}: doğru seçenek yok')
-        for o in opts:
-            e = o.get('error')
-            if o.get('correct') and e:
-                errs.append(f'{i}: doğru seçenekte hata kodu')
-            if not o.get('correct') and not e and it.get('type') == 'secim':
-                errs.append(f'{i}: yanlış seçenekte hata kodu yok: {o.get("text", "")[:40]}')
-            if e:
-                if e not in ERRORS:
-                    errs.append(f'{i}: bilinmeyen hata kodu {e}')
-                if e not in (t.get('feedback') or {}):
-                    errs.append(f'{i}: {e} için feedback yok')
-                if e not in (t.get('repair') or {}):
-                    errs.append(f'{i}: {e} için repair yok')
+        segnums = {s['n'] for s in b['segments']} if b else set()
+        for b2 in (t['broadcast2'] if isinstance(t.get('broadcast2'), list) else [t['broadcast2']] if t.get('broadcast2') else []):
+            if b2 in B:
+                segnums |= {s['n'] + 100 for s in B[b2]['segments']}
+        try:
+            check_interaction(i, t, segnums, errs)
+        except (TypeError, KeyError, AttributeError) as ex:
+            errs.append(f'{i}: interaction kanonik biçimde değil ({type(ex).__name__}: {ex})')
         for e, lv in (t.get('repair') or {}).items():
             if e not in ERRORS or lv not in LEVELS:
                 errs.append(f'{i}: repair {e}→{lv} geçersiz')

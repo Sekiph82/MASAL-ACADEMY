@@ -1677,25 +1677,37 @@
         "Öğrenci gerekçe kartını seçer; döküm açılır ve pin ile karşılaştırılır."
       ],
       "interaction": {
-        "type": "pin",
+        "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Arkadaşını annesinin önünde mahcup etmeden, sessizce uyarmak istedi.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Çünkü Haruto 'Bizde evin içine ayakkabıyla girilmez.' dedi.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "Bu, Haruto'nun ne dediğini tekrarlıyor; soru ise neden fısıldadığını soruyor. Fısıltı tonunu, annesinin orada olmasıyla birleştirmen gerekiyor."
           },
           {
+            "id": "c",
             "text": "Emir'e kızdığı için onunla yüksek sesle konuşmak istemedi.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Yayında Haruto'nun kızdığını gösteren bir ses yok; tonu sert değil, alçak ve yumuşak. Kanıtı olmayan bir duygu yükledin."
           },
           {
+            "id": "d",
             "text": "Evde bebek uyuduğu için herkes alçak sesle konuşuyordu.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında bebek sesi ya da uyuyan biri yok; anne 6. bölümde normal sesle konuşuyor. Duymadığın bir şeyi duymuş gibi düşündün."
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            4
+          ]
+        }
       },
       "solution": "Haruto fısıldıyor (ses tonu) ve bir kuralı hatırlatıyor (içerik); annesi de oradadır ve şaşkınlıkla duraksamıştır (3. bölüm). İpuçları birleşince Haruto'nun arkadaşını utandırmadan uyarmak istediği çıkarılır. Kanıt: 2–4. bölümler.",
       "evidence": {
@@ -1750,20 +1762,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Konuşma yalnızlık ve çekingenlikle başlıyor; yeni arkadaşlıklarla sevince ve aidiyete dönüşüyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Zeynep yeni şehrinde yalnız ve üzgündür.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Bu yalnız 2. bölüm için doğru. Yayının devamında Zeynep'in sesi canlanıyor ve gülüyor; ana duygu bütünden çıkarılır."
           },
           {
+            "id": "c",
             "text": "Zeynep kar yağınca çok şaşırdı.",
-            "error": "E_MAIN"
+            "error": "E_MAIN",
+            "why": "Karı ilk kez görmek bir ayrıntıdır; ana duygu, konuşmanın baştan sona nasıl değiştiğini kapsamalıdır."
           },
           {
+            "id": "d",
             "text": "Zeynep Erzurum'u sevmediği için Antalya'ya dönmek istiyor.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Zeynep hiçbir yerde dönmek istediğini söylemiyor; tersine arkadaşlarıyla kardan adam yapmaya koşuyor. Kanıtsız bir sonuç çıkardın."
           }
         ]
       },
@@ -1823,20 +1842,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Yeni bir yere alışmak, insanlar birbirine kendi dünyasından bir şey öğrettikçe kolaylaşır.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Erzurum'da kışın bol kar yağar.",
-            "error": "E_MAIN"
+            "error": "E_MAIN",
+            "why": "Bu yayında geçen bir ayrıntı; ana fikir, ayrıntıların hepsini birleştiren düşüncedir."
           },
           {
+            "id": "c",
             "text": "Yeni okula giden çocuklar teneffüste yalnız kalır.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Bu yalnız 2. bölüme dayanıyor ve bir genelleme yapıyor. Yayının sonunda Zeynep artık yalnız değil."
           },
           {
+            "id": "d",
             "text": "Soğuk şehirlerde yaşayanlar, sıcak şehirlerde yaşayanlardan daha dostçadır.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Yayın iki şehrin insanlarını kıyaslamıyor; böyle bir genelleme için hiçbir kanıt yok."
           }
         ]
       },
@@ -1892,26 +1918,35 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "B hatalı: 6. bölüm kızgınlığı değil hoşgörüyü gösteriyor; seçilen kanıt sonucu desteklemiyor. Doğru çıkarım A'daki gibi şaşkınlıktır.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "A hatalı: Duraklama ya da ses tonu kanıt olamaz; yalnız sözcükler kanıttır.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "Dinlerken ses tonu, duraklama ve ses efektleri de kanıttır. A'daki duraklama ve şaşkın ton, sözcüklerden daha güçlü bir ipucu veriyor."
           },
           {
+            "id": "c",
             "text": "İkisi de doğru: Anne hem şaşırdı hem de çok kızdı ama bunu gizledi.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Annenin kızdığını gösteren bir ses ya da söz yok; 'gizledi' demek kanıtsız bir ekleme."
           },
           {
+            "id": "d",
             "text": "A hatalı: Anne, Emir geç kaldığı için şaşırdı.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında geç kalma diye bir bilgi yok. Annenin şaşkınlığının ipucu, 2. bölümde duyulan ayakkabı sesleri."
           }
         ],
-        "items": [
-          "Çözüm A: 'Annesi şaşırdı. Kanıt: 2. bölümde ahşap zeminde ayakkabı sesleri duyuluyor; 3. bölümde sesi şaşkın, \"Hı...\" deyip duraklıyor.'",
-          "Çözüm B: 'Annesi Emir'e kızdı. Kanıt: 6. bölümde \"Önemli değil\" diyor.'"
-        ]
+        "shown": {
+          "items": [
+            "Çözüm A: 'Annesi şaşırdı. Kanıt: 2. bölümde ahşap zeminde ayakkabı sesleri duyuluyor; 3. bölümde sesi şaşkın, \"Hı...\" deyip duraklıyor.'",
+            "Çözüm B: 'Annesi Emir'e kızdı. Kanıt: 6. bölümde \"Önemli değil\" diyor.'"
+          ]
+        }
       },
       "solution": "B hatalıdır: 'Önemli değil' (6. bölüm) sıcak bir tonla söylenen hoşgörü cümlesidir, kızgınlığa kanıt olamaz. A doğrudur: 2. bölümdeki ayakkabı sesleri + 3. bölümdeki şaşkın ton, 'Hı...' ve duraklama annenin şaşırdığını gösterir.",
       "evidence": {
@@ -1965,20 +2000,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Gök gürültüsü ve dağın ardından gelen bulut yağmurun yaklaştığını gösteriyor; ıslanmadan çadırı kurmak istiyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Keçiler yorulduğu için dinlenmek istedi.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında keçilerin yorulduğuna dair bir ses ya da söz yok. Duymadığını duymuş gibi düşündün; 3. bölümdeki sesi yeniden dinle."
           },
           {
+            "id": "c",
             "text": "Çünkü çadırı şimdi kurmak istedi.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "Bu, Ayşe Nine'nin ne yaptığını söylüyor ama nedenini açıklamıyor. Gök gürültüsü ile bulutu birleştirip nedeni çıkarman gerekiyor."
           },
           {
+            "id": "d",
             "text": "Yolu kaybettiği için endişelendi ve durmak zorunda kaldı.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Ayşe Nine'nin sesi kararlı ve sakin; yolu kaybettiğini gösteren hiçbir şey yok. Kanıtsız bir sonuç çıkardın."
           }
         ]
       },
@@ -2030,20 +2072,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Farklı bir yolla iletişim kuran biriyle, onun dilini öğrenmeye çaba gösterince güçlü bir bağ kurulabilir.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "İşaret dilini bilmemek insanı zor durumda bırakır.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Bu yalnız 3. bölümdeki ana dayanıyor. Yayının devamında Ece bu zorluğu aşıyor; ana fikir bütünden çıkar."
           },
           {
+            "id": "c",
             "text": "İşaret dilinde 'merhaba' ve 'teşekkür ederim' için ayrı işaretler vardır.",
-            "error": "E_MAIN"
+            "error": "E_MAIN",
+            "why": "Bu bir ayrıntı; Ece'nin yaşadığı değişimi ve sonucunu kapsamıyor."
           },
           {
+            "id": "d",
             "text": "İşaret dili bir günde kolayca öğrenilebilir.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Ece 'yanlış yapınca baştan başladım, defalarca çalıştım' diyor; 'bir günde kolayca' demek yayınla çelişiyor."
           }
         ]
       },
@@ -2095,37 +2144,54 @@
       ],
       "interaction": {
         "type": "eslestirme",
-        "options": [
+        "items": [
           {
-            "text": "2. kart (haritada kutup ayısı) → eş anlam oluşturma",
-            "correct": true
+            "id": "i1",
+            "text": "2. kart (haritada kutup ayısı)"
           },
           {
-            "text": "5. kart (buzun altı kesitleri) → anlamı destekleme",
-            "correct": true
+            "id": "i2",
+            "text": "5. kart (buzun altı kesitleri)"
           },
           {
-            "text": "6. kart (termometreler) → tek başına anlam oluşturma",
-            "correct": true
-          },
-          {
-            "text": "6. kart (termometreler) → anlamı destekleme",
-            "error": "E_MEDIA"
-          },
-          {
-            "text": "6. kart → eş anlam oluşturma; çünkü Oya Antarktika'nın daha soğuk olduğunu söyledi.",
-            "error": "E_ASSUME"
+            "id": "i3",
+            "text": "6. kart (termometreler)"
           }
         ],
         "slots": [
-          "eş anlam oluşturma",
-          "anlamı destekleme",
-          "tek başına anlam oluşturma"
+          {
+            "id": "s1",
+            "text": "eş anlam oluşturma"
+          },
+          {
+            "id": "s2",
+            "text": "anlamı destekleme"
+          },
+          {
+            "id": "s3",
+            "text": "tek başına anlam oluşturma"
+          }
         ],
-        "items": [
-          "2. kart",
-          "5. kart",
-          "6. kart"
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s3"
+        },
+        "traps": [
+          {
+            "item": "i3",
+            "slot": "s2",
+            "error": "E_MEDIA",
+            "why": "Bir görselin anlamı desteklemesi için sesin o bilgiyi söylemiş olması gerekir. Oya hangisinin daha soğuk olduğunu hiç söylemiyor; bilgiyi yalnız görsel taşıyor, yani 'tek başına anlam oluşturma'.",
+            "text": "6. kart (termometreler) → anlamı destekleme"
+          },
+          {
+            "item": "i3",
+            "slot": "s1",
+            "error": "E_ASSUME",
+            "why": "Oya bunu söylemedi; yalnız soruyu sordu ve ekrana yönlendirdi. 6. bölümü ekranı kapatıp yeniden dinle.",
+            "text": "6. kart → eş anlam oluşturma; çünkü Oya Antarktika'nın daha soğuk olduğunu söyledi."
+          }
         ]
       },
       "solution": "2. kart sesin söylediğini tekrarlar (eş anlam). 5. kart sesin söylediğini gözle açıklar (destekleme). 6. kart, sesin hiç vermediği bilgiyi ('Antarktika daha soğuktur') tek başına verir. Kanıt: 6. bölüm 'Cevap ekrandaki termometrelerde.'",
@@ -2177,20 +2243,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Kaydın saat kaçta ve nerede yapılacağını",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Seksek çizimlerinin ülkeden ülkeye değiştiğini",
-            "error": "E_MEDIA"
+            "error": "E_MEDIA",
+            "why": "Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir."
           },
           {
+            "id": "c",
             "text": "Şenliğe rahat ayakkabıyla gelinmesi gerektiğini",
-            "error": "E_MEDIA"
+            "error": "E_MEDIA",
+            "why": "Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir."
           },
           {
+            "id": "d",
             "text": "Şenliğin cumartesi günü olduğunu",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "Şenliğin günü 1. bölümde sesle söyleniyor: 'cumartesi günü'. Ayrıntıyı kaçırdın; 1. bölümü yeniden dinle."
           }
         ]
       },
@@ -2240,37 +2313,54 @@
       ],
       "interaction": {
         "type": "siniflama",
-        "options": [
+        "items": [
           {
-            "text": "Kart A → eş anlam oluşturma",
-            "correct": true
+            "id": "i1",
+            "text": "Kart A: Büyük harflerle 'SEKSEK – 6. sınıflar' yazısı"
           },
           {
-            "text": "Kart B → anlamı destekleme",
-            "correct": true
+            "id": "i2",
+            "text": "Kart B: Kare kutulu seksek ile salyangoz biçimli seksek yan yana; altında 'Aynı oyun, farklı çizim' yazısı"
           },
           {
-            "text": "Kart C → tek başına anlam oluşturma",
-            "correct": true
-          },
-          {
-            "text": "Kart C → anlamı destekleme",
-            "error": "E_MEDIA"
-          },
-          {
-            "text": "Kart C → eş anlam oluşturma; çünkü Kaan köşenin yerini söyledi.",
-            "error": "E_ASSUME"
+            "id": "i3",
+            "text": "Kart C: 'Seksek köşesi: spor salonunun arkasındaki çimenlik' yazısı"
           }
         ],
         "slots": [
-          "eş anlam oluşturma",
-          "anlamı destekleme",
-          "tek başına anlam oluşturma"
+          {
+            "id": "s1",
+            "text": "eş anlam oluşturma"
+          },
+          {
+            "id": "s2",
+            "text": "anlamı destekleme"
+          },
+          {
+            "id": "s3",
+            "text": "tek başına anlam oluşturma"
+          }
         ],
-        "items": [
-          "Kart A: Büyük harflerle 'SEKSEK – 6. sınıflar' yazısı",
-          "Kart B: Kare kutulu seksek ile salyangoz biçimli seksek yan yana; altında 'Aynı oyun, farklı çizim' yazısı",
-          "Kart C: 'Seksek köşesi: spor salonunun arkasındaki çimenlik' yazısı"
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s3"
+        },
+        "traps": [
+          {
+            "item": "i3",
+            "slot": "s2",
+            "error": "E_MEDIA",
+            "why": "Kart C, sesin hiç söylemediği bir bilgi (köşenin yeri) ekliyor. Destekleme için bilginin seste bulunması gerekir; burada bilgi yalnız kartta var.",
+            "text": "Kart C → anlamı destekleme"
+          },
+          {
+            "item": "i3",
+            "slot": "s1",
+            "error": "E_ASSUME",
+            "why": "Kaan yalnız 'seksek köşesinde' diyor; köşenin nerede olduğunu söylemiyor. 3. bölümü yeniden dinle.",
+            "text": "Kart C → eş anlam oluşturma; çünkü Kaan köşenin yerini söyledi."
+          }
         ]
       },
       "solution": "Kart A, sesin söylediğini yazıyla tekrarlar (eş anlam). Kart B, 'çizimi değişir' sözünü iki farklı çizimle gösterir (destekleme). Kart C, sesin vermediği yer bilgisini ekler (tek başına anlam). Kanıt: 3. bölüm 'Altıncı sınıflar seksek köşesinde.'",
@@ -2321,22 +2411,29 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "A hatalı: Oya 2. bölümde kutup ayılarının kuzeyde yaşadığını sesle söylüyor; harita aynı bilgiyi tekrarlıyor. İlişki 'eş anlam oluşturma'dır.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "B hatalı: Kesit çizimi yeni bilgi verdiği için tek başına anlam oluşturur.",
-            "error": "E_MEDIA"
+            "error": "E_MEDIA",
+            "why": "Kesit, sesin zaten söylediği bilgiyi (donmuş okyanus / buzla kaplı kıta) gösteriyor; yeni bir bilgi vermiyor. Bu yüzden destekleme ilişkisidir."
           },
           {
+            "id": "c",
             "text": "A hatalı: Oya kutup ayılarından hiç söz etmediği için harita yayınla ilgisizdir.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Oya 2. bölümde kutup ayılarını açıkça anıyor. 2. bölümü yeniden dinle."
           }
         ],
-        "items": [
-          "Çözüm A: '2. kart (haritada kutup ayısı) tek başına anlam oluşturur; çünkü kutup ayısının nerede yaşadığını harita gösteriyor.'",
-          "Çözüm B: '5. kart (buzun altı kesitleri) anlamı destekler; çünkü donmuş okyanus ile buzla kaplı kıta arasındaki farkı gözle görünür kılıyor.'"
-        ]
+        "shown": {
+          "items": [
+            "Çözüm A: '2. kart (haritada kutup ayısı) tek başına anlam oluşturur; çünkü kutup ayısının nerede yaşadığını harita gösteriyor.'",
+            "Çözüm B: '5. kart (buzun altı kesitleri) anlamı destekler; çünkü donmuş okyanus ile buzla kaplı kıta arasındaki farkı gözle görünür kılıyor.'"
+          ]
+        }
       },
       "solution": "A hatalıdır: Harita, sesin söylediği 'kutup ayıları kuzeyde' bilgisini tekrar eder; yeni bilgi yoktur → eş anlam oluşturma. B doğrudur: Kesit, 'donmuş okyanus' ve 'buzla kaplı kıta' sözlerini gözle anlaşılır kılar → anlamı destekleme.",
       "evidence": {
@@ -2383,37 +2480,54 @@
       ],
       "interaction": {
         "type": "eslestirme",
-        "options": [
+        "items": [
           {
-            "text": "1. kart (tekneden inen öğrenciler) → eş anlam oluşturma",
-            "correct": true
+            "id": "i1",
+            "text": "1. kart (tekneden inen öğrenciler)"
           },
           {
-            "text": "3. kart (can yeleği adımları) → anlamı destekleme",
-            "correct": true
+            "id": "i2",
+            "text": "3. kart (can yeleği adımları)"
           },
           {
-            "text": "4. kart (fırtına tablosu) → tek başına anlam oluşturma",
-            "correct": true
-          },
-          {
-            "text": "3. kart → eş anlam oluşturma",
-            "error": "E_MEDIA"
-          },
-          {
-            "text": "4. kart → eş anlam oluşturma; çünkü Tolga fırtınalı günlerde teknenin kalkmadığını söyledi.",
-            "error": "E_ASSUME"
+            "id": "i3",
+            "text": "4. kart (fırtına tablosu)"
           }
         ],
         "slots": [
-          "eş anlam oluşturma",
-          "anlamı destekleme",
-          "tek başına anlam oluşturma"
+          {
+            "id": "s1",
+            "text": "eş anlam oluşturma"
+          },
+          {
+            "id": "s2",
+            "text": "anlamı destekleme"
+          },
+          {
+            "id": "s3",
+            "text": "tek başına anlam oluşturma"
+          }
         ],
-        "items": [
-          "1. kart",
-          "3. kart",
-          "4. kart"
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s3"
+        },
+        "traps": [
+          {
+            "item": "i2",
+            "slot": "s1",
+            "error": "E_MEDIA",
+            "why": "Ses yalnız 'doğru giymesine dikkat ediyor' diyor; kart bunun nasıl yapıldığını gösterip açıklıyor. Aynısını tekrarlamıyor, sesi destekliyor.",
+            "text": "3. kart → eş anlam oluşturma"
+          },
+          {
+            "item": "i3",
+            "slot": "s1",
+            "error": "E_ASSUME",
+            "why": "Tolga bunu söylemedi; yalnız soruyu sorup ekrana yönlendirdi. 4. bölümü ekransız yeniden dinle.",
+            "text": "4. kart → eş anlam oluşturma; çünkü Tolga fırtınalı günlerde teknenin kalkmadığını söyledi."
+          }
         ]
       },
       "solution": "1. kart sesin söylediğini tekrarlar (eş anlam). 3. kart, 'can yeleğini doğru giymek' sözünü adım adım gösterir (destekleme). 4. kart, fırtınalı günlerde teknenin kalkmadığı ve derslerin çevrim içi yapıldığı bilgisini tek başına verir. Kanıt: 4. bölüm.",
@@ -2458,19 +2572,32 @@
         "Bilgiyi yalnız sesle anlaşılacak bir cümleye dönüştürüp yaz."
       ],
       "interaction": {
-        "type": "yazma",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "5. kart (salon krokisi)",
-            "correct": true
+            "type": "secim",
+            "options": [
+              {
+                "id": "a",
+                "text": "5. kart (salon krokisi)",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "4. kart (dokunmayın simgesi)",
+                "error": "E_MEDIA",
+                "why": "Bu kartın bilgisini rehber zaten sesle veriyor; kart yalnız tekrarlıyor ya da gösteriyor. Ekranı görmeyen ziyaretçi bu bilgiyi yine alır."
+              },
+              {
+                "id": "c",
+                "text": "2. kart (bağlama fotoğrafı)",
+                "error": "E_MEDIA",
+                "why": "Bu kartın bilgisini rehber zaten sesle veriyor; kart yalnız tekrarlıyor ya da gösteriyor. Ekranı görmeyen ziyaretçi bu bilgiyi yine alır."
+              }
+            ]
           },
           {
-            "text": "4. kart (dokunmayın simgesi)",
-            "error": "E_MEDIA"
-          },
-          {
-            "text": "2. kart (bağlama fotoğrafı)",
-            "error": "E_MEDIA"
+            "type": "yazma"
           }
         ]
       },
@@ -2524,20 +2651,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "4. bölümdeki basketbol örneği görüşü desteklemiyor; turnuvanın dil öğrenmekle ilgisi yok. 3. ve 6. bölümdeki örnekler ise görüşü destekliyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "4. bölüm iyi bir örnek; çünkü turnuvada ikinci olmak büyük başarıdır.",
-            "error": "E_CRITERION"
+            "error": "E_CRITERION",
+            "why": "Burada başarıya göre değil, ölçüte göre karar veriyoruz: Örnek, 'yeni dil başka bir dünyanın kapısını açar' görüşünü destekliyor mu? Turnuva bununla ilgili değil."
           },
           {
+            "id": "c",
             "text": "Doruk'un bütün örnekleri zayıf; çünkü 4. bölümde konudan uzaklaştı.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Tek bir örnek bütün değerlendirmeyi belirlemez. 3. ve 6. bölümdeki örnekler görüşü destekliyor; her örneği ayrı değerlendir."
           },
           {
+            "id": "d",
             "text": "6. bölümdeki dede örneği desteklemiyor; çünkü dedesi Almanya'ya basketbol oynamaya gitmişti.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "Dede Almanya'da çalışıyordu, basketbol oynamıyordu; ayrıntıyı karıştırdın. 6. bölümü yeniden dinle."
           }
         ]
       },
@@ -2595,20 +2729,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Evet, yardım ediyor: Zeynep'i oyuna çağırıp kartopu yapmayı gülerek öğrettiler; önce teneffüsleri yalnız geçiren Zeynep, sonunda onlarla kardan adam yapmaya koşuyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Evet; çünkü kartopu oynamak çok eğlencelidir.",
-            "error": "E_CRITERION"
+            "error": "E_CRITERION",
+            "why": "Ölçüt oyunun eğlenceli olup olmaması değil, davranışın Zeynep'in uyumuna yardım edip etmediği. Yargını ölçüte bağla."
           },
           {
+            "id": "c",
             "text": "Hayır; Zeynep'in kar bilmemesine güldükleri için onunla alay ettiler.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "'Gülerek öğrettiler' sözü ve Zeynep'in neşeli sesi alay değil dostluk gösteriyor. Tonu yanlış yorumladın."
           },
           {
+            "id": "d",
             "text": "Karar verilemez; çünkü 2. bölümde Zeynep hâlâ yalnız.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "2. bölüm davranıştan önceki durumdur. Değerlendirme için davranıştan sonra ne değiştiğine de bakmalısın (4–7. bölümler)."
           }
         ]
       },
@@ -2726,26 +2867,35 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "B hatalı: Tek bir anı (3. bölüm) bütün davranış sanmış; Ece'nin işaretleri öğrenip selam verdiği bölümleri hesaba katmamış.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "A hatalı: Değerlendirmede ölçüt kullanılmamalı, yalnız beğeni söylenmeli.",
-            "error": "E_CRITERION"
+            "error": "E_CRITERION",
+            "why": "Değerlendirme ölçütsüz yapılmaz; ölçüt, yargının neye göre verildiğini gösterir. A'nın ölçütü doğru."
           },
           {
+            "id": "c",
             "text": "B doğru: 'Öylece kaldım' diyen biri komşusuyla bir daha konuşmaz.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Yayında Ece ertesi gün komşusunun kapısını çalıyor. 'Bir daha konuşmaz' demek yayınla çelişen bir sonuç."
           },
           {
+            "id": "d",
             "text": "A hatalı: Ece işaretleri videolardan değil, okuldaki öğretmeninden öğrendi.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "Ece 4. bölümde 'videolardan' öğrendiğini söylüyor; ayrıntıyı karıştırdın."
           }
         ],
-        "items": [
-          "Jüri notu A: 'Ölçüt: Ece'nin davranışı iletişim kurmaya yardım ediyor mu? Kanıt: 4. bölümde işaretleri öğrenip defalarca çalışıyor, 5. bölümde kapıyı çalıp işaretle selam veriyor. Yargı: Evet, Ece'nin davranışı iletişimi başlattı.'",
-          "Jüri notu B: 'Ölçüt: Aynı. Kanıt: 3. bölümde Ece \"Öylece kaldım\" diyor. Yargı: Hayır, Ece iletişim kurmaktan kaçtı.'"
-        ]
+        "shown": {
+          "items": [
+            "Jüri notu A: 'Ölçüt: Ece'nin davranışı iletişim kurmaya yardım ediyor mu? Kanıt: 4. bölümde işaretleri öğrenip defalarca çalışıyor, 5. bölümde kapıyı çalıp işaretle selam veriyor. Yargı: Evet, Ece'nin davranışı iletişimi başlattı.'",
+            "Jüri notu B: 'Ölçüt: Aynı. Kanıt: 3. bölümde Ece \"Öylece kaldım\" diyor. Yargı: Hayır, Ece iletişim kurmaktan kaçtı.'"
+          ]
+        }
       },
       "solution": "B hatalıdır: Yalnız 3. bölüme dayanıyor. A doğrudur: 4. bölümde Ece işaretleri öğrenip defalarca çalışıyor, 5. bölümde işaretle selam veriyor; ölçüte göre davranışı iletişimi başlatmıştır.",
       "evidence": {
@@ -2801,20 +2951,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Ada'nın görüşü daha iyi desteklenmiş: Bir gerekçe ('Misafirler bizi tanımaya geliyor') ve yaşanmış bir örnek (geçen yılki sofra) veriyor. Umut ise görüşünü yalnız tekrar ediyor; 'Herkes pizzayı sever' sözünü bir örnekle desteklemiyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Umut'un görüşü daha iyi; çünkü ben de pizzayı çok severim.",
-            "error": "E_CRITERION"
+            "error": "E_CRITERION",
+            "why": "Kendi zevkin bir ölçüt değil. Masadaki ölçüt: Görüş gerekçe ve örnekle destekleniyor mu?"
           },
           {
+            "id": "c",
             "text": "İkisi de eşit desteklenmiş; ikisi de 'çünkü' diyerek gerekçe verdi.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "'Çünkü' sözcüğünün geçmesi gerekçe verildiğini göstermez. 'Çünkü pizza güzel' görüşün kendisini tekrar ediyor; yeni bir neden söylemiyor."
           },
           {
+            "id": "d",
             "text": "Umut'un görüşü yanlış; çünkü misafirler pizza sevmez.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Yayında misafirlerin ne sevdiğine dair hiçbir bilgi yok; kanıtsız bir yargı verdin."
           }
         ]
       },
@@ -2926,20 +3083,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Bir ses efekti duyduğumda yayını durdurup 5 sn geri saracağım ve efektin hemen ardından gelen cümleyle birleştireceğim.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Bir dahaki sefere daha dikkatli dinleyeceğim.",
-            "error": "E_REFLECT"
+            "error": "E_REFLECT",
+            "why": "'Daha dikkatli olacağım' bir dilek, tedbir değil. Ne zaman, hangi araçla, ne yapacağını söylemeli."
           },
           {
+            "id": "c",
             "text": "Yayını 0,85× hıza indirip baştan sona yazıya dökeceğim.",
-            "error": "E_STRATEGY"
+            "error": "E_STRATEGY",
+            "why": "Bora'nın sorunu hız değildi; gök gürültüsünü duymuştu. Tedbir, asıl soruna (efekti cümleyle bağlamamak) uymalı."
           },
           {
+            "id": "d",
             "text": "Pinimi her zaman yayının son bölümüne koyacağım; çünkü sonuç hep sondadır.",
-            "error": "E_EVIDENCE"
+            "error": "E_EVIDENCE",
+            "why": "Kanıt her zaman sonda olmaz; ipucunun duyulduğu bölüme pin konur. Burada ipucu 3–4. bölümde."
           }
         ]
       },
@@ -2992,36 +3156,50 @@
       ],
       "interaction": {
         "type": "siniflama",
-        "options": [
+        "items": [
           {
-            "text": "1. bölümdeki soru → gerçek soru",
-            "correct": true
+            "id": "i1",
+            "text": "1. bölüm: 'Doruk, sence yeni bir dil öğrenmek neden önemli?'"
           },
           {
-            "text": "2. bölümdeki soru → sözde soru",
-            "correct": true
+            "id": "i2",
+            "text": "2. bölüm: 'Kim istemez ki uzak bir ülkedeki arkadaşının şakasına gülebilmeyi?'"
           },
           {
-            "text": "5. bölümdeki soru → gerçek soru",
-            "correct": true
-          },
-          {
-            "text": "2. bölümdeki soru → gerçek soru; çünkü sonunda soru işareti var.",
-            "error": "E_CLASSIFY"
-          },
-          {
-            "text": "5. bölümdeki soru → sözde soru; çünkü sunucu şaşkın bir tonla soruyor.",
-            "error": "E_CLASSIFY"
+            "id": "i3",
+            "text": "5. bölüm: 'Peki bu turnuvanın dille ne ilgisi var?'"
           }
         ],
         "slots": [
-          "gerçek soru",
-          "sözde soru"
+          {
+            "id": "s1",
+            "text": "gerçek soru"
+          },
+          {
+            "id": "s2",
+            "text": "sözde soru"
+          }
         ],
-        "items": [
-          "1. bölüm: 'Doruk, sence yeni bir dil öğrenmek neden önemli?'",
-          "2. bölüm: 'Kim istemez ki uzak bir ülkedeki arkadaşının şakasına gülebilmeyi?'",
-          "5. bölüm: 'Peki bu turnuvanın dille ne ilgisi var?'"
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s1"
+        },
+        "traps": [
+          {
+            "item": "i2",
+            "slot": "s1",
+            "error": "E_CLASSIFY",
+            "why": "Ölçüt soru işareti ya da ton değil, sorunun cevap bekleyip beklemediği. Sorudan sonra ne olduğunu dinle: Biri cevap veriyorsa gerçek soru, konuşan devam ediyorsa sözde sorudur.",
+            "text": "2. bölümdeki soru → gerçek soru; çünkü sonunda soru işareti var."
+          },
+          {
+            "item": "i3",
+            "slot": "s2",
+            "error": "E_CLASSIFY",
+            "why": "Ölçüt soru işareti ya da ton değil, sorunun cevap bekleyip beklemediği. Sorudan sonra ne olduğunu dinle: Biri cevap veriyorsa gerçek soru, konuşan devam ediyorsa sözde sorudur.",
+            "text": "5. bölümdeki soru → sözde soru; çünkü sunucu şaşkın bir tonla soruyor."
+          }
         ]
       },
       "solution": "1. ve 5. bölümdeki sorular cevap bekler; ardından Doruk cevap verir. 2. bölümdeki 'Kim istemez ki…?' cevap beklemez, Doruk düşüncesini vurgulamak için sorar ve konuşmayı sürdürür: sözde soru.",
@@ -3125,26 +3303,35 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "B hatalı: Güçlü ve gelişmeye açık yön somut değil; tedbir ne zaman, hangi araçla ne yapılacağını söylemiyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "A hatalı: Tedbir çok uzun; 'daha dikkatli olacağım' demek yeterli.",
-            "error": "E_REFLECT"
+            "error": "E_REFLECT",
+            "why": "'Daha dikkatli olacağım' ölçülebilir değil. A'nın tedbiri ne zaman (\"ekrana bakın\" duyunca) ve ne yapacağını (durdurup kartı okumak) söylüyor; doğru olan bu."
           },
           {
+            "id": "c",
             "text": "A hatalı: Yayında tekne sesi yok, muhabir stüdyodaydı.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "2. bölümde dalga ve tekne motoru sesleri açıkça duyuluyor; muhabir teknede. Bölümü yeniden dinle."
           },
           {
+            "id": "d",
             "text": "İkisi de doğru; süreç değerlendirmesinde ne yazarsan doğrudur.",
-            "error": "E_CRITERION"
+            "error": "E_CRITERION",
+            "why": "Süreç değerlendirmesinin de ölçütleri var: güçlü yön, gelişmeye açık yön ve somut tedbir. B bu ölçütleri karşılamıyor."
           }
         ],
-        "items": [
-          "Günlük A: 'Güçlü yönüm: Teknedeki dalga ve motor seslerini duyunca muhabirin teknede olduğunu anladım. Gelişmeye açık yönüm: Fırtınalı günlerin cevabını sesle bekledim, ekrana bakmadım. Tedbirim: \"Ekrana bakın\" sözünü duyunca yayını durdurup ekran kartını okuyacağım.'",
-          "Günlük B: 'Güçlü yönüm: Her şeyi anladım. Gelişmeye açık yönüm: Biraz dalgındım. Tedbirim: Bir dahaki sefere daha çok dikkat edeceğim.'"
-        ]
+        "shown": {
+          "items": [
+            "Günlük A: 'Güçlü yönüm: Teknedeki dalga ve motor seslerini duyunca muhabirin teknede olduğunu anladım. Gelişmeye açık yönüm: Fırtınalı günlerin cevabını sesle bekledim, ekrana bakmadım. Tedbirim: \"Ekrana bakın\" sözünü duyunca yayını durdurup ekran kartını okuyacağım.'",
+            "Günlük B: 'Güçlü yönüm: Her şeyi anladım. Gelişmeye açık yönüm: Biraz dalgındım. Tedbirim: Bir dahaki sefere daha çok dikkat edeceğim.'"
+          ]
+        }
       },
       "solution": "B hatalıdır: 'Her şeyi anladım', 'biraz dalgındım' ve 'daha çok dikkat edeceğim' ifadeleri somut değildir. A doğrudur: 2. bölümdeki ses efektleri gerçekten var; 4. bölümde ses cevabı vermeyip ekrana yönlendiriyor; tedbir somut.",
       "evidence": {
@@ -3197,20 +3384,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Güçlü yön: Yeri ve öğle yemeği bilgisini doğru yakalamış. Gelişmeye açık yön: Parazitten sonra gelen düzeltmeyi kaçırmış, saati 11.30 yazmış. Tedbir: 'Düzeltiyorum', '… değil' gibi sözleri duyunca durdurup 5 sn geri saracak ve notunu düzeltecek.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Güçlü yön: Saati doğru yazmış. Gelişmeye açık yön: Salonun adını kaçırmış. Tedbir: Salon adlarını ezberleyecek.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "Bora'nın saati yanlış (11.30 değil 11.00); salon adını ise doğru yazmış. Notları yayınla yeniden karşılaştır."
           },
           {
+            "id": "c",
             "text": "Güçlü yön: İyi dinlemiş. Gelişmeye açık yön: Biraz hata yapmış. Tedbir: Daha dikkatli olacak.",
-            "error": "E_REFLECT"
+            "error": "E_REFLECT",
+            "why": "Bu değerlendirme somut değil: Hangi bilgi doğru, hangisi yanlış, ne zaman ne yapılacak? Hiçbirini söylemiyor."
           },
           {
+            "id": "d",
             "text": "Güçlü yön: Yeri doğru yazmış. Gelişmeye açık yön: Saati kaçırmış. Tedbir: Bütün yayınları baştan sona üç kez dinleyecek.",
-            "error": "E_STRATEGY"
+            "error": "E_STRATEGY",
+            "why": "Her yayını üç kez dinlemek soruna yönelik değil. Sorun, parazitten sonraki düzeltmeyi kaçırmaktı; tedbir o ana yönelmeli."
           }
         ]
       },
@@ -3323,20 +3517,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Muson: Mevsime göre yön değiştiren ve haftalarca yağmur getiren rüzgâr. 'Hazine': mecaz anlamda, çiftçiler için çok değerli olan şey.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Muson: Hindistan'da yazın kutlanan bir bayram. 'Hazine': mecaz anlamda, çok değerli olan şey.",
-            "error": "E_VOCAB"
+            "error": "E_VOCAB",
+            "why": "Bu tahmin bağlamı kullanmıyor: 'herkes gökyüzüne bakar' sözüne takılıp 2. bölümdeki asıl ipucunu (rüzgâr, haftalarca yağmur) atladın."
           },
           {
+            "id": "c",
             "text": "Muson: Mevsime göre yön değiştiren, yağmur getiren rüzgâr. 'Hazine': gerçek anlamda, gökten düşen altın ve mücevherler.",
-            "error": "E_LEXICAL"
+            "error": "E_LEXICAL",
+            "why": "Gökten altın düşmüyor; 'hazine' burada 'çok değerli şey' anlamında, yani mecaz anlamda kullanılmış."
           },
           {
+            "id": "d",
             "text": "Muson: Yalnızca bir günlük şiddetli sağanak. 'Hazine': mecaz anlamda, çok değerli olan şey.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Yalnız 3. bölümdeki sağanak sesine dayandın. 2. bölümde yağmurların 'haftalarca' sürdüğü söyleniyor; muson tek bir sağanak değil."
           }
         ]
       },
@@ -3388,42 +3589,100 @@
       ],
       "interaction": {
         "type": "eslestirme",
-        "options": [
+        "items": [
           {
-            "text": "Yer → kapalı spor salonu",
-            "correct": true
+            "id": "i1",
+            "text": "kapalı spor salonu"
           },
           {
-            "text": "Başlama saati → 17.00",
-            "correct": true
+            "id": "i2",
+            "text": "17.00"
           },
           {
-            "text": "Kulise geliş → 16.45",
-            "correct": true
+            "id": "i3",
+            "text": "16.45"
           },
           {
-            "text": "Mavi yelek duyurusu → koro şefi Tarık",
-            "correct": true
+            "id": "i4",
+            "text": "koro şefi Tarık"
           },
           {
-            "text": "Neden → yağmur başladığı için açık hava sahnesi uygun değil",
-            "correct": true
+            "id": "i5",
+            "text": "yağmur başladığı için açık hava sahnesi uygun değil"
           },
           {
-            "text": "Başlama saati → 16.45",
-            "error": "E_DETAIL"
+            "id": "i6",
+            "text": "görevli Yasemin"
           },
           {
-            "text": "Mavi yelek duyurusu → görevli Yasemin",
-            "error": "E_DETAIL"
+            "id": "i7",
+            "text": "Yasemin öyle duyurduğu için"
           },
           {
-            "text": "Neden → Yasemin öyle duyurduğu için",
-            "error": "E_LITERAL"
+            "id": "i8",
+            "text": "konser ertelendiği için"
+          }
+        ],
+        "slots": [
+          {
+            "id": "s1",
+            "text": "Yer"
           },
           {
-            "text": "Neden → konser ertelendiği için",
-            "error": "E_ASSUME"
+            "id": "s2",
+            "text": "Başlama saati"
+          },
+          {
+            "id": "s3",
+            "text": "Kulise geliş"
+          },
+          {
+            "id": "s4",
+            "text": "Mavi yelek duyurusu"
+          },
+          {
+            "id": "s5",
+            "text": "Neden"
+          }
+        ],
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s3",
+          "i4": "s4",
+          "i5": "s5",
+          "i6": null,
+          "i7": null,
+          "i8": null
+        },
+        "traps": [
+          {
+            "item": "i3",
+            "slot": "s2",
+            "error": "E_DETAIL",
+            "why": "Saatleri ya da konuşmacıları karıştırdın: 16.45 yalnız koro üyelerinin kulise geliş saati, konser 17.00'de başlıyor. Mavi yelek bilgisini veren, nefes nefese konuşan ikinci ses: koro şefi Tarık.",
+            "text": "Başlama saati → 16.45"
+          },
+          {
+            "item": "i6",
+            "slot": "s4",
+            "error": "E_DETAIL",
+            "why": "Saatleri ya da konuşmacıları karıştırdın: 16.45 yalnız koro üyelerinin kulise geliş saati, konser 17.00'de başlıyor. Mavi yelek bilgisini veren, nefes nefese konuşan ikinci ses: koro şefi Tarık.",
+            "text": "Mavi yelek duyurusu → görevli Yasemin"
+          },
+          {
+            "item": "i7",
+            "slot": "s5",
+            "error": "E_LITERAL",
+            "why": "Bu, nedeni açıklamıyor; yalnız duyurunun yapıldığını söylüyor. 4. bölümdeki sesleri birleştirerek nedeni çıkar.",
+            "text": "Neden → Yasemin öyle duyurduğu için"
+          },
+          {
+            "item": "i8",
+            "slot": "s5",
+            "error": "E_ASSUME",
+            "why": "Konser ertelenmedi; 2. bölümde 'Saat değişmedi' deniyor. Duymadığın bir bilgiyi eklemişsin.",
+            "text": "Neden → konser ertelendiği için"
           }
         ]
       },
@@ -3476,20 +3735,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Dinleyici yanılıyor: Ses yalnız soruyu soruyor ve 'çoğu kişinin' ne düşündüğünü aktarıyor; hörgüçte yağ depolandığını 3. ekran kartı tek başına veriyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Dinleyici haklı: Leyla hörgüçte su olduğunu söyledi.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Leyla bunu söylemedi; 'çoğu kişi düşünür' diyerek başkalarının inancını aktardı ve sustu. 3. bölümü yeniden dinle."
           },
           {
+            "id": "c",
             "text": "Dinleyici yanılıyor; hörgüçte yağ var. 3. kart, sesin söylediğini tekrarlıyor (eş anlam).",
-            "error": "E_MEDIA"
+            "error": "E_MEDIA",
+            "why": "Ses hörgüçte ne olduğunu hiç söylemiyor; bilgi yalnız kartta. Bu yüzden ilişki eş anlam değil, tek başına anlam oluşturmadır."
           },
           {
+            "id": "d",
             "text": "Dinleyici yanılıyor; bunu 4. kart (açık renkli giysiler) gösteriyor.",
-            "error": "E_EVIDENCE"
+            "error": "E_EVIDENCE",
+            "why": "Cevabın doğru ama kanıtın yanlış: 4. kart giysilerle ilgili. Hörgüç bilgisini veren 3. karttır."
           }
         ]
       },
@@ -3541,20 +3807,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Ölçüt: Görüş yaşanmış örneklerle destekleniyor mu? Pazar ve kaybolma örnekleri, birkaç kelimenin bile insanlarla bağ kurmayı ve yolu bulmayı sağladığını gösteriyor. Yargı: Görüş iyi desteklenmiş; çorap önerisi ise görüşle ilgisiz bir şaka.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Poyraz çok hızlı ve gülerek konuştuğu için görüşü zayıf.",
-            "error": "E_CRITERION"
+            "error": "E_CRITERION",
+            "why": "Konuşma hızı ya da gülmek, görüşün içeriğini değerlendirmek için bir ölçüt değil. Örneklerin görüşü destekleyip desteklemediğine bak."
           },
           {
+            "id": "c",
             "text": "Görüş önemsiz; çünkü Poyraz çorap gibi basit şeylerden söz ediyor.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Yalnız 5. bölüme dayandın. Poyraz'ın asıl görüşü 2. bölümde, onu destekleyen örnekler 3. ve 4. bölümde."
           },
           {
+            "id": "d",
             "text": "Poyraz'a göre o ülkenin dilini bilmeyen biri hiç gezemez; bu yüzden görüşü yanlış.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Poyraz böyle bir şey söylemiyor; yalnız birkaç kelime öğrenmenin işe yaradığını anlatıyor. Görüşe söylenmemiş bir anlam yükledin."
           }
         ]
       },
@@ -3608,20 +3881,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Güçlü yön: Yavaşlanan 4. bölümdeki kayıp eşya bilgisini doğru almış. Gelişmeye açık yön: Çok hızlı ve rüzgârlı 3. bölümde atölyenin 16.00'ya alındığını ve mavi çadırı kaçırmış, mataranın rengini çadırla karıştırmış. Tedbir: Gürültülü ve hızlı bölümlerde hızı 0,85×'e indirip o bölümü yeniden dinleyecek; saat ve renk gibi bilgilerde durdurup not alacak.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Güçlü yön: Atölye saatini doğru yazmış. Gelişmeye açık yön: Mataranın rengini kaçırmış. Tedbir: Renkleri daha iyi dinleyecek.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "Su'nun atölye saati yanlış (15.00 değil 16.00), mataranın rengi ise doğru. Notları yayınla yeniden karşılaştır."
           },
           {
+            "id": "c",
             "text": "Güçlü yön: Festivali sevmiş. Gelişmeye açık yön: Biraz dalgınmış. Tedbir: Daha dikkatli olacak.",
-            "error": "E_REFLECT"
+            "error": "E_REFLECT",
+            "why": "Bu değerlendirme somut değil; hangi bölümde neyin kaçtığını ve ne yapılacağını söylemiyor."
           },
           {
+            "id": "d",
             "text": "Güçlü yön: Matarayı doğru yazmış. Gelişmeye açık yön: Atölyeyi kaçırmış. Tedbir: Bundan sonra canlı yayınları dinlemeyecek, yalnız yazılı duyuruları okuyacak.",
-            "error": "E_STRATEGY"
+            "error": "E_STRATEGY",
+            "why": "Dinlemeyi bırakmak bir tedbir değil. Radyo aracındaki hız ayarı ve geri sarma, tam bu tür hızlı bölümler için var."
           }
         ]
       },
@@ -3672,20 +3952,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Duru'nun gözünden: Kardeşi hasta olduğu için çok yorgundu ve cümlesini yarım bıraktı; Kaan'ın boşuna yol gitmesini istemedi.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Duru'nun gözünden: Kaan projeye yeterince katkı vermiyor, artık gelmesine gerek yok.",
-            "error": "E_PERSPECTIVE"
+            "error": "E_PERSPECTIVE",
+            "why": "Bu Kaan'ın yanlış yorumu; Duru'nun değil. Duru'nun bakış açısını korumak için onun yaşadıklarına (5. bölüm) dayanmalısın."
           },
           {
+            "id": "c",
             "text": "Duru'nun gözünden: Yarın kütüphaneye gelmesen de olur.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "Bu, mesajı aynen tekrarlıyor; bir yorum değil. Yorum, mesajın Duru için ne anlama geldiğini söylemeli."
           },
           {
+            "id": "d",
             "text": "Duru'nun gözünden: Kütüphane yarın kapalı olduğu için Kaan'ın gelmemesini söyledi.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında kütüphanenin kapalı olduğu söylenmiyor. Duru'nun asıl nedeni 5. bölümde."
           }
         ]
       },
@@ -3740,20 +4027,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Bence sesli mesajda ses tonu sözcüklerden çok şey anlatır; ama karşımızdakinin o anki durumunu bilmeden tonu yorumlarsak yanılabiliriz. Emin olmadan kırılmak yerine sormak daha iyidir.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Duru, Kaan'a 'yarın kütüphaneye gelmesen de olur' diye sesli mesaj gönderdi; ertesi gün okulda konuştular.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "Bu kart olayı yeniden anlatıyor, yorumlamıyor. Yorum, olayın sana ne düşündürdüğünü kendi sözlerinle söyler."
           },
           {
+            "id": "c",
             "text": "Bence sesli mesaj hiç kullanılmamalı; her zaman yanlış anlaşılır.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Bir yanlış anlamadan 'her zaman' sonucuna varmak aşırı bir genelleme; yayın bunu desteklemiyor."
           },
           {
+            "id": "d",
             "text": "Bence Duru, Kaan'a gerçekten kızmıştı ama ertesi gün fikrini değiştirdi.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Duru'nun kızdığını gösteren bir şey yok; 5. bölümde yorgun olduğunu ve neden yarım bıraktığını anlatıyor."
           }
         ]
       },
@@ -3807,20 +4101,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Kerem'in gözünden: Pencereden karı izleyen yeni arkadaşım yalnız görünüyordu; onu oyuna çağırıp kartopu yapmayı öğrettim. Şimdi o da bize denizde yüzmeyi öğretecek, yazı bekliyorum.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Kerem'in gözünden: İlk hafta okulda kimseyi tanımıyordum, teneffüslerde pencereden karı izliyordum.",
-            "error": "E_PERSPECTIVE"
+            "error": "E_PERSPECTIVE",
+            "why": "Bu Zeynep'in kendi cümlesi; Kerem'in bakışına geçmedin. Kerem bu durumu dışarıdan nasıl görmüş olabilir?"
           },
           {
+            "id": "c",
             "text": "Kerem'in gözünden: Zeynep'e acıdığım için istemeye istemeye oyuna çağırdım.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Yayında Kerem'in isteksiz olduğuna dair hiçbir ipucu yok; tersine 'gülerek öğrettiler' deniyor."
           },
           {
+            "id": "d",
             "text": "Kerem'in gözünden: Zeynep bana kar yağdığı gün yüzmeyi öğretti.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "Yüzme dersi yazın, tatilde verilecek; henüz verilmedi. 5. bölümü yeniden dinle."
           }
         ]
       },
@@ -3875,26 +4176,35 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "B hatalı: Gezginin değil Berk'in bakış açısına kaymış ('ablam', 'simit sırası'). A ise gezginin bakışını koruyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "A hatalı: Gezgin Türkçe bilmediği için onun gözünden yorum yapılamaz.",
-            "error": "E_PERSPECTIVE"
+            "error": "E_PERSPECTIVE",
+            "why": "Bir kişinin bakış açısından yorum yapmak için onun dilini bilmek gerekmez; yaşadıklarına ve duygularına dayanırız. A bunu yapıyor."
           },
           {
+            "id": "c",
             "text": "B doğru: Gezgin de simit sırasındaydı ve sırasını kaybetmekten korktu.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında gezginin simit sırasında olduğu söylenmiyor; sıradakiler Nazlı ile Berk."
           },
           {
+            "id": "d",
             "text": "A hatalı: Krokiyi çizen Nazlı değil, Berk'ti.",
-            "error": "E_DETAIL"
+            "error": "E_DETAIL",
+            "why": "5. bölümde krokiyi Nazlı'nın çizdiği anlatılıyor. Bölümü yeniden dinle."
           }
         ],
-        "items": [
-          "Yorum A: 'Gezginin gözünden: Kimse dilimi bilmiyordu, yolumu kaybetmiştim. Bir kız yavaş yavaş konuşup bana bir kroki çizdi; o kâğıtla kuleyi bulabileceğimi anladım ve rahatladım.'",
-          "Yorum B: 'Gezginin gözünden: Simit sırası kaçacaktı, ablam boş yere bu yabancıyla uğraşıyordu. Sonunda ona da simit almayı önerdim.'"
-        ]
+        "shown": {
+          "items": [
+            "Yorum A: 'Gezginin gözünden: Kimse dilimi bilmiyordu, yolumu kaybetmiştim. Bir kız yavaş yavaş konuşup bana bir kroki çizdi; o kâğıtla kuleyi bulabileceğimi anladım ve rahatladım.'",
+            "Yorum B: 'Gezginin gözünden: Simit sırası kaçacaktı, ablam boş yere bu yabancıyla uğraşıyordu. Sonunda ona da simit almayı önerdim.'"
+          ]
+        }
       },
       "solution": "B hatalıdır: 'Ablam', 'simit sırası kaçacaktı' sözleri Berk'e aittir; yorum gezginin bakışından kaymıştır. A gezginin yaşadıklarına (endişe → kroki → rahatlama) dayanır ve bakışı korur.",
       "evidence": {
@@ -3947,20 +4257,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Lara'nın gözünden: Dedeme resimlerle kısa ve eğlenceli mesajlar gönderdiğimi düşünüyordum; o sesimi duymak istedi. Şimdi her akşam ona okulu anlatıyorum, o da bana türkü gönderiyor; böylece birbirimizi daha iyi anlıyoruz.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Lara'nın gözünden: Ters surat ne demek, hâlâ bilmiyorum; bir hafta düşündüm durdum.",
-            "error": "E_PERSPECTIVE"
+            "error": "E_PERSPECTIVE",
+            "why": "Bu Hüsnü Dede'nin cümlesi. Lara'nın bakışına geçmek için onun yaptıklarına ve bildiklerine dayanmalısın."
           },
           {
+            "id": "c",
             "text": "Lara'nın gözünden: Dedem mesajlarıma hiç cevap vermediği için ona kırgındım.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında dedenin cevap vermediği söylenmiyor; tersine ona türküler gönderiyor."
           },
           {
+            "id": "d",
             "text": "Lara'nın gözünden: Resimli mesajlar kötüdür, kimse onları anlamaz.",
-            "error": "E_OVERREACH"
+            "error": "E_OVERREACH",
+            "why": "Bir dedenin bir resmi anlamaması, 'kimse anlamaz' sonucunu doğurmaz; aşırı bir genelleme yaptın."
           }
         ]
       },
@@ -4068,48 +4385,66 @@
       ],
       "interaction": {
         "type": "siniflama",
-        "options": [
+        "items": [
           {
-            "text": "cumartesi günü → Zaman",
-            "correct": true
+            "id": "i1",
+            "text": "cumartesi günü"
           },
           {
-            "text": "okulun bahçesi → Yer",
-            "correct": true
+            "id": "i2",
+            "text": "okulun bahçesi"
           },
           {
-            "text": "seksek köşesi → Yer",
-            "correct": true
+            "id": "i3",
+            "text": "seksek köşesi"
           },
           {
-            "text": "rahat ayakkabı giyin → Uyarı / öneri",
-            "correct": true
+            "id": "i4",
+            "text": "rahat ayakkabı giyin"
           },
           {
-            "text": "her sınıf bir oyun tanıtacak ve öğretecek → Etkinlik",
-            "correct": true
-          },
-          {
-            "text": "seksek köşesi → Etkinlik",
-            "error": "E_CLASSIFY"
-          },
-          {
-            "text": "Grupların adı: 'Kaan'ın söyledikleri' ve 'Ekrandakiler'",
-            "error": "E_CLASSIFY"
+            "id": "i5",
+            "text": "her sınıf bir oyun tanıtacak ve öğretecek"
           }
         ],
         "slots": [
-          "Zaman",
-          "Yer",
-          "Uyarı / öneri",
-          "Etkinlik"
+          {
+            "id": "s1",
+            "text": "Zaman"
+          },
+          {
+            "id": "s2",
+            "text": "Yer"
+          },
+          {
+            "id": "s3",
+            "text": "Uyarı / öneri"
+          },
+          {
+            "id": "s4",
+            "text": "Etkinlik"
+          }
         ],
-        "items": [
-          "cumartesi günü",
-          "okulun bahçesi",
-          "seksek köşesi",
-          "rahat ayakkabı giyin",
-          "her sınıf bir oyun tanıtacak ve öğretecek"
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s2",
+          "i4": "s3",
+          "i5": "s4"
+        },
+        "traps": [
+          {
+            "item": "i3",
+            "slot": "s4",
+            "error": "E_CLASSIFY",
+            "why": "Gruplama ölçüte uymuyor. 'Seksek köşesi' bir oyunun adını taşısa da bir yerdir; grupları da konuşmacıya göre değil, bilginin türüne göre adlandırmalısın.",
+            "text": "seksek köşesi → Etkinlik"
+          },
+          {
+            "text": "Grupların adı: 'Kaan'ın söyledikleri' ve 'Ekrandakiler'",
+            "error": "E_CLASSIFY",
+            "why": "Gruplama ölçüte uymuyor. 'Seksek köşesi' bir oyunun adını taşısa da bir yerdir; grupları da konuşmacıya göre değil, bilginin türüne göre adlandırmalısın."
+          }
         ]
       },
       "solution": "Ölçüt: bilginin türü. Zaman: cumartesi günü. Yer: okulun bahçesi, seksek köşesi. Uyarı/öneri: rahat ayakkabı. Etkinlik: her sınıfın bir oyun tanıtıp öğretmesi.",
@@ -4157,55 +4492,81 @@
       ],
       "interaction": {
         "type": "eslestirme",
-        "options": [
+        "items": [
           {
-            "text": "2. bölüm → tanımlama",
-            "correct": true
+            "id": "i1",
+            "text": "2. bölüm"
           },
           {
-            "text": "3. bölüm → benzetme",
-            "correct": true
+            "id": "i2",
+            "text": "3. bölüm"
           },
           {
-            "text": "4. bölüm → örneklendirme",
-            "correct": true
+            "id": "i3",
+            "text": "4. bölüm"
           },
           {
-            "text": "5. bölüm → karşılaştırma",
-            "correct": true
+            "id": "i4",
+            "text": "5. bölüm"
           },
           {
-            "text": "6. bölüm → tanık gösterme",
-            "correct": true
+            "id": "i5",
+            "text": "6. bölüm"
           },
           {
-            "text": "7. bölüm → sayısal verilerden yararlanma",
-            "correct": true
-          },
-          {
-            "text": "3. bölüm → örneklendirme",
-            "error": "E_DEVELOP"
-          },
-          {
-            "text": "6. bölüm → sayısal verilerden yararlanma; çünkü 'kırk yıl' diyor",
-            "error": "E_DEVELOP"
+            "id": "i6",
+            "text": "7. bölüm"
           }
         ],
         "slots": [
-          "tanımlama",
-          "benzetme",
-          "örneklendirme",
-          "karşılaştırma",
-          "tanık gösterme",
-          "sayısal verilerden yararlanma"
+          {
+            "id": "s1",
+            "text": "tanımlama"
+          },
+          {
+            "id": "s2",
+            "text": "benzetme"
+          },
+          {
+            "id": "s3",
+            "text": "örneklendirme"
+          },
+          {
+            "id": "s4",
+            "text": "karşılaştırma"
+          },
+          {
+            "id": "s5",
+            "text": "tanık gösterme"
+          },
+          {
+            "id": "s6",
+            "text": "sayısal verilerden yararlanma"
+          }
         ],
-        "items": [
-          "2. bölüm",
-          "3. bölüm",
-          "4. bölüm",
-          "5. bölüm",
-          "6. bölüm",
-          "7. bölüm"
+        "key": {
+          "i1": "s1",
+          "i2": "s2",
+          "i3": "s3",
+          "i4": "s4",
+          "i5": "s5",
+          "i6": "s6"
+        },
+        "traps": [
+          {
+            "item": "i2",
+            "slot": "s3",
+            "error": "E_DEVELOP",
+            "why": "Yolu cümlede geçen tek bir sözcük değil, cümlenin düşünceye ne kattığı belirler: 'gibi' ile iki şeyi benzetmek benzetmedir; yaşayan birinin sözünü aktarmak, içinde 'kırk yıl' gibi bir sayı geçse bile tanık göstermedir.",
+            "text": "3. bölüm → örneklendirme"
+          },
+          {
+            "item": "i5",
+            "slot": "s6",
+            "error": "E_DEVELOP",
+            "why": "Yolu cümlede geçen tek bir sözcük değil, cümlenin düşünceye ne kattığı belirler: 'gibi' ile iki şeyi benzetmek benzetmedir; yaşayan birinin sözünü aktarmak, içinde 'kırk yıl' gibi bir sayı geçse bile tanık göstermedir.",
+            "text": "6. bölüm → sayısal verilerden yararlanma; çünkü 'kırk yıl' diyor"
+          }
         ]
       },
       "solution": "Tanımlama (2), benzetme (3), örneklendirme (4), karşılaştırma (5: mektup günlerce / telgraf aynı gün), tanık gösterme (6: telgrafçı Nuri Bey'in tanıklığı), sayısal veri (7: 60 öğrenciden 45'i).",
@@ -4252,49 +4613,84 @@
         "Öğrenci önemsiz kartı dışarıda bırakır."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Yapı → tanıtıcı",
-            "correct": true
+            "type": "secim",
+            "label": "Yapı",
+            "options": [
+              {
+                "id": "a",
+                "text": "tanıtıcı",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "karşılaştırma-zıtlık; çünkü 5. bölümde mektupla karşılaştırma var",
+                "error": "E_STRUCTURE",
+                "why": "Yayında bir karşılaştırma cümlesi geçiyor ama yayın baştan sona iki şeyi değil, tek bir konuyu (telgraf) tanıtıyor. Yapıyı bütüne bakarak belirle."
+              }
+            ]
           },
           {
-            "text": "Tanım → elektrik sinyalleriyle uzağa mesaj gönderen araç",
-            "correct": true
-          },
-          {
-            "text": "Nasıl çalışır? → Mors alfabesi: kısa ve uzun sinyaller",
-            "correct": true
-          },
-          {
-            "text": "Örnek → SOS sinyali",
-            "correct": true
-          },
-          {
-            "text": "Etkisi → mesajlar aynı gün ulaşabiliyordu",
-            "correct": true
-          },
-          {
-            "text": "Yapı → karşılaştırma-zıtlık; çünkü 5. bölümde mektupla karşılaştırma var",
-            "error": "E_STRUCTURE"
-          },
-          {
-            "text": "Nasıl çalışır? → bayram sabahları çok tebrik gelirdi",
-            "error": "E_DETAIL"
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "elektrik sinyalleriyle uzağa mesaj gönderen araç"
+              },
+              {
+                "id": "i2",
+                "text": "Mors alfabesi: kısa ve uzun sinyaller"
+              },
+              {
+                "id": "i3",
+                "text": "SOS sinyali"
+              },
+              {
+                "id": "i4",
+                "text": "mesajlar aynı gün ulaşabiliyordu"
+              },
+              {
+                "id": "i5",
+                "text": "bayram sabahları çok tebrik gelirdi"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Tanım"
+              },
+              {
+                "id": "s2",
+                "text": "Nasıl çalışır?"
+              },
+              {
+                "id": "s3",
+                "text": "Örnek"
+              },
+              {
+                "id": "s4",
+                "text": "Etkisi"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3",
+              "i4": "s4",
+              "i5": null
+            },
+            "traps": [
+              {
+                "item": "i5",
+                "slot": "s2",
+                "error": "E_DETAIL",
+                "why": "Bu cümle telgrafın nasıl çalıştığını değil, bir telgrafçının anısını anlatıyor. 3. bölümü yeniden dinle.",
+                "text": "Nasıl çalışır? → bayram sabahları çok tebrik gelirdi"
+              }
+            ]
           }
-        ],
-        "slots": [
-          "Tanım",
-          "Nasıl çalışır?",
-          "Örnek",
-          "Etkisi"
-        ],
-        "items": [
-          "elektrik sinyalleriyle uzağa mesaj gönderen araç",
-          "Mors alfabesi: kısa ve uzun sinyaller",
-          "SOS sinyali",
-          "mesajlar aynı gün ulaşabiliyordu",
-          "bayram sabahları çok tebrik gelirdi"
         ]
       },
       "solution": "Yapı tanıtıcıdır: Konu (telgraf) tanımlanır, nasıl çalıştığı, örneği ve etkisi verilir. 'Bayram sabahları…' bilgisi tanıklık için kullanılmış bir ayrıntıdır, 'nasıl çalışır' dalına girmez.",
@@ -4345,22 +4741,29 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "A hatalı: 3. bölümde sayı yok; Doruk 'Örneğin' diyerek Nil'in yaşadığı somut bir durumu anlatıyor. Bu örneklendirmedir.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "B hatalı: Doruk dedesinden söz ettiği için bu tanık göstermedir.",
-            "error": "E_DEVELOP"
+            "error": "E_DEVELOP",
+            "why": "Tanık göstermede bir başkasının sözü düşünceyi desteklemek için aktarılır. Doruk dedesinin sözünü aktarmıyor, yaşadığını örnek olarak anlatıyor: Bu örneklendirmedir."
           },
           {
+            "id": "c",
             "text": "A doğru: Doruk, Nil'in üç dil bildiğini söyledi.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Doruk Nil'in kaç dil bildiğinden hiç söz etmiyor. 3. bölümü yeniden dinle."
           }
         ],
-        "items": [
-          "Çözüm A: '3. bölümde Doruk, görüşünü sayısal verilerden yararlanarak geliştiriyor; çünkü Nil'in kaç dil bildiğini söylüyor.'",
-          "Çözüm B: '6. bölümde Doruk, dedesinin yaşadıklarını anlatarak görüşünü örneklendirmeyle geliştiriyor.'"
-        ]
+        "shown": {
+          "items": [
+            "Çözüm A: '3. bölümde Doruk, görüşünü sayısal verilerden yararlanarak geliştiriyor; çünkü Nil'in kaç dil bildiğini söylüyor.'",
+            "Çözüm B: '6. bölümde Doruk, dedesinin yaşadıklarını anlatarak görüşünü örneklendirmeyle geliştiriyor.'"
+          ]
+        }
       },
       "solution": "A hatalıdır: 3. bölümde sayısal veri yoktur; 'Örneğin' ile somut bir durum verilir → örneklendirme. B doğrudur: Dedenin yaşadıkları da bir örnektir; Doruk dedesinin sözlerini aktarmıyor, onun yaşadığını örnek olarak anlatıyor.",
       "evidence": {
@@ -4410,61 +4813,92 @@
         "Kartları sütunlara yerleştir; 'Ortak özellik' sütununu unutma."
       ],
       "interaction": {
-        "type": "siniflama",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Yapı → karşılaştırma-zıtlık",
-            "correct": true
+            "type": "secim",
+            "label": "Yapı",
+            "options": [
+              {
+                "id": "a",
+                "text": "karşılaştırma-zıtlık",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "tanıtıcı; çünkü kutupları tanıtıyor",
+                "error": "E_STRUCTURE",
+                "why": "Yayın iki şeyi aynı ölçütlerle yan yana koyup benzerlik ve farklarını veriyor; bu karşılaştırma-zıtlık yapısıdır. Tanıtıcı yapı tek bir konuyu tanıtır."
+              }
+            ]
           },
           {
-            "text": "kutup ayıları → Kuzey Kutbu",
-            "correct": true
-          },
-          {
-            "text": "penguenler → Güney Kutbu (Antarktika)",
-            "correct": true
-          },
-          {
-            "text": "donmuş okyanus → Kuzey Kutbu",
-            "correct": true
-          },
-          {
-            "text": "buzla kaplı kıta → Güney Kutbu (Antarktika)",
-            "correct": true
-          },
-          {
-            "text": "daha soğuk → Güney Kutbu (Antarktika)",
-            "correct": true
-          },
-          {
-            "text": "çok soğuk → Ortak özellik",
-            "correct": true
-          },
-          {
-            "text": "Yapı → tanıtıcı; çünkü kutupları tanıtıyor",
-            "error": "E_STRUCTURE"
-          },
-          {
-            "text": "donmuş okyanus → Güney Kutbu (Antarktika)",
-            "error": "E_DETAIL"
-          },
-          {
-            "text": "'Ortak özellik' sütununu boş bırakmak; zıtlık yapısında yalnız farklar olur",
-            "error": "E_COMPARE"
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "kutup ayıları"
+              },
+              {
+                "id": "i2",
+                "text": "penguenler"
+              },
+              {
+                "id": "i3",
+                "text": "donmuş okyanus"
+              },
+              {
+                "id": "i4",
+                "text": "buzla kaplı kıta"
+              },
+              {
+                "id": "i5",
+                "text": "daha soğuk"
+              },
+              {
+                "id": "i6",
+                "text": "çok soğuk"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Kuzey Kutbu"
+              },
+              {
+                "id": "s2",
+                "text": "Güney Kutbu (Antarktika)"
+              },
+              {
+                "id": "s3",
+                "text": "Ortak özellik"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s1",
+              "i4": "s2",
+              "i5": "s2",
+              "i6": "s3"
+            },
+            "traps": [
+              {
+                "item": "i3",
+                "slot": "s2",
+                "error": "E_DETAIL",
+                "why": "Donmuş okyanus Kuzey Kutbu'dur; Antarktika buzla kaplı bir kıtadır. 5. bölümü yeniden dinle.",
+                "text": "donmuş okyanus → Güney Kutbu (Antarktika)"
+              },
+              {
+                "slot": "s3",
+                "empty": true,
+                "text": "'Ortak özellik' sütununu boş bırakmak; zıtlık yapısında yalnız farklar olur",
+                "error": "E_COMPARE",
+                "why": "Karşılaştırma-zıtlık yapısı benzerlikleri de içerir: Oya 1. bölümde 'İkisi de çok soğuk' diyor."
+              }
+            ]
           }
-        ],
-        "slots": [
-          "Kuzey Kutbu",
-          "Güney Kutbu (Antarktika)",
-          "Ortak özellik"
-        ],
-        "items": [
-          "kutup ayıları",
-          "penguenler",
-          "donmuş okyanus",
-          "buzla kaplı kıta",
-          "daha soğuk",
-          "çok soğuk"
         ]
       },
       "solution": "Yapı karşılaştırma-zıtlıktır: İki kutup aynı ölçütlerle (canlılar, buzun altı, sıcaklık) yan yana konur; ortak yön de (ikisi de çok soğuk) söylenir. Kanıt: 1. bölüm.",
@@ -4517,39 +4951,75 @@
         "Gruplara ad ver."
       ],
       "interaction": {
-        "type": "siniflama",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Ölçüt → haberleşmenin biçimi (yazılı mı, sözlü mü?)",
-            "correct": true
+            "type": "secim",
+            "label": "Ölçüt",
+            "options": [
+              {
+                "id": "a",
+                "text": "haberleşmenin biçimi (yazılı mı, sözlü mü?)",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "kimin kullandığı (Hatice Hanım, Mira, gençler)",
+                "error": "E_CLASSIFY",
+                "why": "Gruplama ölçüte uymuyor. Kişilere göre değil, haberleşme yollarına göre grupluyoruz; mesaj grubu telefonda olsa da yazıyla yapılır."
+              }
+            ]
           },
           {
-            "text": "giriş panosu → Yazılı haberleşme",
-            "correct": true
-          },
-          {
-            "text": "mesaj grubu → Yazılı haberleşme",
-            "correct": true
-          },
-          {
-            "text": "asansördeki kâğıt → Yazılı haberleşme",
-            "correct": true
-          },
-          {
-            "text": "bahçede çay toplantısı → Sözlü / yüz yüze haberleşme",
-            "correct": true
-          },
-          {
-            "text": "kapı kapı sözlü duyuru → Sözlü / yüz yüze haberleşme",
-            "correct": true
-          },
-          {
-            "text": "Ölçüt → kimin kullandığı (Hatice Hanım, Mira, gençler)",
-            "error": "E_CLASSIFY"
-          },
-          {
-            "text": "mesaj grubu → Sözlü / yüz yüze haberleşme; çünkü telefonla yapılıyor",
-            "error": "E_CLASSIFY"
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "giriş panosu"
+              },
+              {
+                "id": "i2",
+                "text": "mesaj grubu"
+              },
+              {
+                "id": "i3",
+                "text": "asansördeki kâğıt"
+              },
+              {
+                "id": "i4",
+                "text": "bahçede çay toplantısı"
+              },
+              {
+                "id": "i5",
+                "text": "kapı kapı sözlü duyuru"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Yazılı haberleşme"
+              },
+              {
+                "id": "s2",
+                "text": "Sözlü / yüz yüze haberleşme"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s1",
+              "i3": "s1",
+              "i4": "s2",
+              "i5": "s2"
+            },
+            "traps": [
+              {
+                "item": "i2",
+                "slot": "s2",
+                "error": "E_CLASSIFY",
+                "why": "Gruplama ölçüte uymuyor. Kişilere göre değil, haberleşme yollarına göre grupluyoruz; mesaj grubu telefonda olsa da yazıyla yapılır.",
+                "text": "mesaj grubu → Sözlü / yüz yüze haberleşme; çünkü telefonla yapılıyor"
+              }
+            ]
           }
         ]
       },
@@ -4592,41 +5062,99 @@
         "Sayısal verinin düşünceye katkısını seç."
       ],
       "interaction": {
-        "type": "pin",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "2. bölüm → sayısal verilerden yararlanma",
-            "correct": true
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "2. bölüm"
+              },
+              {
+                "id": "i2",
+                "text": "3. bölüm"
+              },
+              {
+                "id": "i3",
+                "text": "4. bölüm"
+              },
+              {
+                "id": "i4",
+                "text": "6. bölüm"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "sayısal verilerden yararlanma"
+              },
+              {
+                "id": "s2",
+                "text": "benzetme"
+              },
+              {
+                "id": "s3",
+                "text": "örneklendirme"
+              },
+              {
+                "id": "s4",
+                "text": "tanık gösterme"
+              },
+              {
+                "id": "s5",
+                "text": "tanımlama"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3",
+              "i4": "s4"
+            },
+            "traps": [
+              {
+                "item": "i4",
+                "slot": "s3",
+                "error": "E_DEVELOP",
+                "why": "Yol karışmış: Kerim'in değil başka birinin (dinleyicinin) sözü düşünceyi desteklemek için kullanılıyorsa bu tanık göstermedir; 2. bölümde bir tanım değil, sayı var.",
+                "text": "6. bölüm → örneklendirme; çünkü Asya bir şey anlatıyor"
+              },
+              {
+                "item": "i1",
+                "slot": "s5",
+                "error": "E_DEVELOP",
+                "why": "Yol karışmış: Kerim'in değil başka birinin (dinleyicinin) sözü düşünceyi desteklemek için kullanılıyorsa bu tanık göstermedir; 2. bölümde bir tanım değil, sayı var.",
+                "text": "2. bölüm → tanımlama"
+              }
+            ]
           },
           {
-            "text": "3. bölüm → benzetme",
-            "correct": true
-          },
-          {
-            "text": "4. bölüm → örneklendirme",
-            "correct": true
-          },
-          {
-            "text": "6. bölüm → tanık gösterme",
-            "correct": true
-          },
-          {
-            "text": "Katkı: Sayısal veri, radyonun gerçekten daha çok öğrenciye ulaştığını ölçülebilir biçimde gösteriyor.",
-            "correct": true
-          },
-          {
-            "text": "6. bölüm → örneklendirme; çünkü Asya bir şey anlatıyor",
-            "error": "E_DEVELOP"
-          },
-          {
-            "text": "2. bölüm → tanımlama",
-            "error": "E_DEVELOP"
-          },
-          {
-            "text": "Katkı: '210 öğrenci dinliyor' bilgisi Kerim'in ana düşüncesidir.",
-            "error": "E_MAIN"
+            "type": "secim",
+            "label": "Katkı",
+            "options": [
+              {
+                "id": "a",
+                "text": "Sayısal veri, radyonun gerçekten daha çok öğrenciye ulaştığını ölçülebilir biçimde gösteriyor.",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "'210 öğrenci dinliyor' bilgisi Kerim'in ana düşüncesidir.",
+                "error": "E_MAIN",
+                "why": "210 sayısı düşünceyi destekleyen bir ayrıntıdır; ana düşünce 'Radyo okulu birbirine bağladı' cümlesidir."
+              }
+            ]
           }
-        ]
+        ],
+        "pin": {
+          "targets": [
+            2,
+            3,
+            4,
+            6
+          ]
+        }
       },
       "solution": "Sayısal veri (2: 30 → 210), benzetme (3: 'ortak bir sofrası gibi'), örneklendirme (4: 'Örneğin… Funda Hanım'), tanık gösterme (6: dinleyici Asya'nın sözleri). Sayısal veri, 'bağladı' düşüncesini ölçülebilir bir artışla destekler; ana düşünce ise 1. bölümde söylenendir.",
       "evidence": {
@@ -4669,46 +5197,91 @@
         "Haritanın satırlarını doldur."
       ],
       "interaction": {
-        "type": "eslestirme",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Yapı → karşılaştırma-zıtlık",
-            "correct": true
+            "type": "secim",
+            "label": "Yapı",
+            "options": [
+              {
+                "id": "a",
+                "text": "karşılaştırma-zıtlık",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "tanıtıcı; çünkü iki haberleşme yolunu tanıtıyor",
+                "error": "E_STRUCTURE",
+                "why": "Yayın iki şeyi tek tek tanıtmıyor; aynı ölçütlerle yan yana koyup farklarını ve ortak yönünü veriyor. Bu karşılaştırma-zıtlık yapısıdır."
+              }
+            ]
           },
           {
-            "text": "Hız → mektup: günler sonra / sesli mesaj: birkaç saniyede",
-            "correct": true
-          },
-          {
-            "text": "Duygu → mektup: kelimeler / sesli mesaj: ses tonu, gülüş, duraklama",
-            "correct": true
-          },
-          {
-            "text": "Saklama → mektup: yıllarca kutuda / sesli mesaj: telefon değişince kaybolabilir",
-            "correct": true
-          },
-          {
-            "text": "Ortak yön → ikisi de uzaktaki birine 'Seni düşünüyorum.' demenin yolu",
-            "correct": true
-          },
-          {
-            "text": "Yapı → tanıtıcı; çünkü iki haberleşme yolunu tanıtıyor",
-            "error": "E_STRUCTURE"
-          },
-          {
-            "text": "Ortak yön kutusunu boş bırakmak; yayın yalnız farkları anlatıyor",
-            "error": "E_COMPARE"
-          },
-          {
-            "text": "Saklama → mektup: kaybolabilir / sesli mesaj: yıllarca durur",
-            "error": "E_DETAIL"
+            "type": "eslestirme",
+            "items": [
+              {
+                "id": "i1",
+                "text": "mektup: günler sonra / sesli mesaj: birkaç saniyede"
+              },
+              {
+                "id": "i2",
+                "text": "mektup: kelimeler / sesli mesaj: ses tonu, gülüş, duraklama"
+              },
+              {
+                "id": "i3",
+                "text": "mektup: yıllarca kutuda / sesli mesaj: telefon değişince kaybolabilir"
+              },
+              {
+                "id": "i4",
+                "text": "ikisi de uzaktaki birine 'Seni düşünüyorum.' demenin yolu"
+              },
+              {
+                "id": "i5",
+                "text": "mektup: kaybolabilir / sesli mesaj: yıllarca durur"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "Hız"
+              },
+              {
+                "id": "s2",
+                "text": "Duygu"
+              },
+              {
+                "id": "s3",
+                "text": "Saklama"
+              },
+              {
+                "id": "s4",
+                "text": "Ortak yön"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s2",
+              "i3": "s3",
+              "i4": "s4",
+              "i5": null
+            },
+            "traps": [
+              {
+                "item": "i5",
+                "slot": "s3",
+                "error": "E_DETAIL",
+                "why": "Bilgileri ters yerleştirdin: Mektup kutuda yıllarca durabilir, sesli mesaj telefon değişince kaybolabilir. 4. bölümü yeniden dinle.",
+                "text": "Saklama → mektup: kaybolabilir / sesli mesaj: yıllarca durur"
+              },
+              {
+                "slot": "s4",
+                "empty": true,
+                "text": "Ortak yön kutusunu boş bırakmak; yayın yalnız farkları anlatıyor",
+                "error": "E_COMPARE",
+                "why": "5. bölümde Ilgaz açıkça bir ortak yön söylüyor. Karşılaştırma-zıtlık yapısı benzerliği de içerir."
+              }
+            ]
           }
-        ],
-        "slots": [
-          "Hız",
-          "Duygu",
-          "Saklama",
-          "Ortak yön"
         ]
       },
       "solution": "Yapı karşılaştırma-zıtlıktır: İki haberleşme yolu üç ölçütte (hız, duygu, saklama) karşılaştırılır ve bir ortak yön verilir. Kanıt: 1. ve 5. bölümler.",
@@ -4758,20 +5331,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "'Hattın Ucunda': Canlı ve etkileşimli; telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor; on beş dakika sürüyor ve öğleden önce, on bir buçukta başlıyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "'Şarkılar Sokağı': Mesaj gönderilebildiği için duyuru da yapılır.",
-            "error": "E_MATERIAL"
+            "error": "E_MATERIAL",
+            "why": "Program ihtiyaca uymuyor: Elif Teyze'nin hem duyuru yapması hem cevap alması (etkileşimli program), bunu öğleden önce ve on beş dakikada yapması gerekiyor. Bu program bu şartları karşılamıyor."
           },
           {
+            "id": "c",
             "text": "'Mahalle Masalları': Sabah onda, en erken program olduğu için.",
-            "error": "E_MATERIAL"
+            "error": "E_MATERIAL",
+            "why": "Program ihtiyaca uymuyor: Elif Teyze'nin hem duyuru yapması hem cevap alması (etkileşimli program), bunu öğleden önce ve on beş dakikada yapması gerekiyor. Bu program bu şartları karşılamıyor."
           },
           {
+            "id": "d",
             "text": "'Hattın Ucunda': Çünkü öğlen başlıyor ve kırk dakika sürüyor.",
-            "error": "E_EVIDENCE"
+            "error": "E_EVIDENCE",
+            "why": "Program doğru ama gerekçen yanlış: 'Hattın Ucunda' on bir buçukta başlıyor ve on beş dakika sürüyor. Öğlen başlayan kırk dakikalık program 'Kırk Dakika Bilim'."
           }
         ]
       },
@@ -4823,20 +5403,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Seçici dinleyip yalnız kitap takasıyla ilgili bilgileri not alırım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Programın tamamını kelimesi kelimesine yazarım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.",
-            "error": "E_STRATEGY"
+            "error": "E_STRATEGY",
+            "why": "Çıkarımın doğru ama yöntemin amaca uymuyor: Bütün programı yazmak, yalnız kitap takası bilgisine ihtiyacı olan biri için zaman kaybıdır. Amaca uygun yöntem seçici dinlemedir."
           },
           {
+            "id": "c",
             "text": "Seçici dinlerim. Masalar, koroya yer açmak için taşınıyor.",
-            "error": "E_ASSUME"
+            "error": "E_ASSUME",
+            "why": "Yayında koroya yer açmaktan söz edilmiyor; koro saat dörtte ve yeri belirtilmemiş. 4. bölümdeki sesi yeniden dinle."
           },
           {
+            "id": "d",
             "text": "Seçici dinlerim. Masalar sundurmaya taşınıyor; çünkü Banu öyle söyledi.",
-            "error": "E_LITERAL"
+            "error": "E_LITERAL",
+            "why": "Bu, ne yapıldığını söylüyor ama nedenini açıklamıyor. Yağmur sesini 'açıkta kalmasın' sözüyle birleştir."
           }
         ]
       },
@@ -4889,20 +5476,27 @@
         "type": "secim",
         "options": [
           {
+            "id": "a",
             "text": "Ana fikir: Haberleşme araçları değişse de komşuların birbirini düşünmesi ve yardımlaşması sürüyor. Yol: karşılaştırma (geçmişte sepet, bugün mahalle grubu).",
             "correct": true
           },
           {
+            "id": "b",
             "text": "Ana fikir: Haberleşme araçları değişse de komşular yardımlaşmayı sürdürüyor. Yol: sayısal verilerden yararlanma (beş dakika, üç genç).",
-            "error": "E_DEVELOP"
+            "error": "E_DEVELOP",
+            "why": "Ana fikir doğru ama yol yanlış: Bir cümlede sayı geçmesi, düşüncenin sayısal veriyle geliştirildiği anlamına gelmez. Yayın baştan sona geçmişi bugünle karşılaştırıyor."
           },
           {
+            "id": "c",
             "text": "Ana fikir: Eskiden pencereden sepetle börek gönderilirdi. Yol: karşılaştırma.",
-            "error": "E_MAIN"
+            "error": "E_MAIN",
+            "why": "Bu bir ayrıntı; ana fikir hem geçmişi hem bugünü kapsamalı."
           },
           {
+            "id": "d",
             "text": "Ana fikir: Telefon komşuluğu bitirdi. Yol: karşılaştırma.",
-            "error": "E_PARTIAL"
+            "error": "E_PARTIAL",
+            "why": "Yalnız 'Sepet gitti, telefon geldi' sözüne dayandın; cümlenin devamını ve 5. bölümü atladın. Gençler fenerle kapıya geliyor; komşuluk bitmemiş."
           }
         ]
       },
@@ -4953,43 +5547,84 @@
         "Kartları gruplara yerleştir ve grupları adlandır."
       ],
       "interaction": {
-        "type": "siniflama",
-        "options": [
+        "type": "adimli",
+        "steps": [
           {
-            "text": "Ölçüt → çağrının amacı",
-            "correct": true
+            "type": "secim",
+            "label": "Ölçüt",
+            "options": [
+              {
+                "id": "a",
+                "text": "çağrının amacı",
+                "correct": true
+              },
+              {
+                "id": "b",
+                "text": "çağrıyı yapan kişi (Yusuf Bey, Lale Hanım, Rıza Bey…)",
+                "error": "E_CLASSIFY",
+                "why": "Kişilere göre gruplama, çağrıların içeriği hakkında bir şey söylemez ve her kişi tek başına bir grup olur. Çağrıları amaçlarına göre grupla."
+              }
+            ]
           },
           {
-            "text": "kaldırımdaki çukur → İstek",
-            "correct": true
-          },
-          {
-            "text": "kütüphane cumartesi de açık olsun → İstek",
-            "correct": true
-          },
-          {
-            "text": "parktaki gece gürültüsü → Yakınma",
-            "correct": true
-          },
-          {
-            "text": "taşan çöp kutuları → Yakınma",
-            "correct": true
-          },
-          {
-            "text": "geçit görevlisine teşekkür → Teşekkür",
-            "correct": true
-          },
-          {
-            "text": "temizliğe katılan gençlere teşekkür → Teşekkür",
-            "correct": true
-          },
-          {
-            "text": "Ölçüt → çağrıyı yapan kişi (Yusuf Bey, Lale Hanım, Rıza Bey…)",
-            "error": "E_CLASSIFY"
-          },
-          {
-            "text": "taşan çöp kutuları → Teşekkür; çünkü Rıza Bey teşekkür etti",
-            "error": "E_DETAIL"
+            "type": "siniflama",
+            "items": [
+              {
+                "id": "i1",
+                "text": "kaldırımdaki çukur"
+              },
+              {
+                "id": "i2",
+                "text": "kütüphane cumartesi de açık olsun"
+              },
+              {
+                "id": "i3",
+                "text": "parktaki gece gürültüsü"
+              },
+              {
+                "id": "i4",
+                "text": "taşan çöp kutuları"
+              },
+              {
+                "id": "i5",
+                "text": "geçit görevlisine teşekkür"
+              },
+              {
+                "id": "i6",
+                "text": "temizliğe katılan gençlere teşekkür"
+              }
+            ],
+            "slots": [
+              {
+                "id": "s1",
+                "text": "İstek"
+              },
+              {
+                "id": "s2",
+                "text": "Yakınma"
+              },
+              {
+                "id": "s3",
+                "text": "Teşekkür"
+              }
+            ],
+            "key": {
+              "i1": "s1",
+              "i2": "s1",
+              "i3": "s2",
+              "i4": "s2",
+              "i5": "s3",
+              "i6": "s3"
+            },
+            "traps": [
+              {
+                "item": "i4",
+                "slot": "s3",
+                "error": "E_DETAIL",
+                "why": "6. bölümde iki ayrı çağrı var: Rıza Bey'in teşekkürü ve başka dinleyicilerin çöp kutusu yakınması. Bölümü geri sarıp ikinci cümleyi dinle.",
+                "text": "taşan çöp kutuları → Teşekkür; çünkü Rıza Bey teşekkür etti"
+              }
+            ]
           }
         ]
       },

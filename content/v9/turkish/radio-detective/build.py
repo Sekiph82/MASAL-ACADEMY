@@ -25,6 +25,93 @@ PHASE_TR = {'model': 'Model (Frekans gösterir)', 'guided': 'Rehberli', 'guided_
             'independent': 'Bağımsız', 'transfer': 'Transfer', 'case': 'Vaka', 'repair': 'Onarım', 'exam': 'Sınav', 'meb_slot': 'MEB yuvası'}
 
 
+def error_codes(x, out=None):
+    """Etkileşimdeki bütün hata kodları (iç içe adımlar, pin tuzakları dahil), sırayla."""
+    out = [] if out is None else out
+    if isinstance(x, dict):
+        if isinstance(x.get('error'), str):
+            out.append(x['error'])
+        for k, v in x.items():
+            if k != 'shown':
+                error_codes(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            error_codes(v, out)
+    return out
+
+
+def seg_label(n):
+    return f'Kanal 2 / {n - 100}' if n > 100 else str(n)
+
+
+def render_interaction(it, ind='  '):
+    """SPEC §6 kanonik etkileşimini okunur cevap anahtarı satırlarına çevirir."""
+    L = []
+    ty = it['type']
+    txt = lambda lst: {x['id']: x['text'] for x in lst}
+    if ty in ('secim', 'coklu_secim'):
+        for o in it['options']:
+            L.append(f'{ind}- ✔ {o["text"]}' if o.get('correct') else f'{ind}- ✘ {o["text"]} — `{o["error"]}`: {o["why"]}')
+    elif ty in ('siniflama', 'eslestirme'):
+        I, S = txt(it['items']), txt(it['slots'])
+        for sid, st in S.items():
+            got = [I[i] for i, v in it['key'].items() if v == sid]
+            L.append(f'{ind}- **{st}** ← ' + ('; '.join(got) if got else '_(boş kalır)_'))
+        none = [I[i] for i, v in it['key'].items() if v is None]
+        if none:
+            L.append(f'{ind}- _hiçbir yuvaya girmez:_ ' + '; '.join(none))
+        for tr in it.get('traps', []):
+            if 'item' in tr:
+                head = f'{I[tr["item"]]} → {S[tr["slot"]]}' + (f' (“{tr["text"]}”)' if tr.get('text') else '')
+            elif tr.get('empty'):
+                head = f'“{S[tr["slot"]]}” boş bırakılır'
+            else:
+                head = tr['text']
+            L.append(f'{ind}- ✘ {head} — `{tr["error"]}`: {tr["why"]}')
+    elif ty == 'siralama':
+        I = txt(it['items'])
+        L.append(f'{ind}- **Sıra:** ' + ' → '.join(f'{k + 1}) {I[i]}' for k, i in enumerate(it['key']['order'])))
+        if it['key'].get('discard'):
+            L.append(f'{ind}- **Atılır:** ' + '; '.join(I[i] for i in it['key']['discard']))
+        for tr in it.get('traps', []):
+            head = ('sıra ' + ' → '.join(str(it['key']['order'].index(i) + 1) for i in tr['order'])) if 'order' in tr else \
+                (f'{I[tr["item"]]} özete alınır' if tr['slot'] == 'order' else f'{I[tr["item"]]} atılır')
+            L.append(f'{ind}- ✘ {head} — `{tr["error"]}`: {tr["why"]}')
+    elif ty == 'tablo':
+        C = txt(it['cols'])
+        R = txt(it['rows'])
+        for rid, row in it['key'].items():
+            L.append(f'{ind}- {R[rid]}: ' + ', '.join(f'{C[c]} {"✔" if v else "✘"}' for c, v in row.items()))
+        for tr in it.get('traps', []):
+            L.append(f'{ind}- ✘ {R[tr["row"]][:40]}… / {C[tr["col"]]} = {"✔" if tr["value"] else "✘"} — `{tr["error"]}`: {tr["why"]}')
+    elif ty in ('yazma', 'kayit'):
+        if it.get('slots'):
+            L.append(f'{ind}- **Alanlar:** ' + ' | '.join(it['slots']))
+        if it.get('answer'):
+            L.append(f'{ind}- **Beklenen:** {it["answer"]}')
+        for tr in it.get('traps', []):
+            L.append(f'{ind}- ✘ {tr["pattern"]} — `{tr["error"]}`: {tr["why"]}')
+    elif ty == 'adimli':
+        for k, st in enumerate(it['steps']):
+            L.append(f'{ind}- Adım {k + 1}' + (f' ({st["label"]})' if st.get('label') else '') + f' · {st["type"]}')
+            L += render_interaction(st, ind + '  ')
+    pin = it.get('pin')
+    if pin:
+        L.append(f'{ind}- 📌 **Pin:** bölüm ' + ', '.join(seg_label(n) for n in pin['targets']) +
+                 (f' ({"; ".join(pin["prompts"])})' if pin.get('prompts') else ''))
+        for tr in pin.get('traps', []):
+            L.append(f'{ind}- ✘ 📌 bölüm {seg_label(tr["segment"])} — `{tr["error"]}`: {tr["why"]}')
+    sh = it.get('shown')
+    if sh:
+        for sol in sh.get('solutions', []):
+            L.append(f'{ind}- _Gösterilen — {sol["by"]}:_ ' + ' '.join(sol['steps']))
+        for x in sh.get('items', []):
+            L.append(f'{ind}- _Gösterilen:_ {x}')
+        if sh.get('dictionary'):
+            L.append(f'{ind}- _Sözlük:_ ' + ' · '.join(sh['dictionary']))
+    return L
+
+
 def main():
     B, T = [], []
     for p in ('part-A.json', 'part-B.json', 'part-C.json'):
@@ -69,7 +156,7 @@ def main():
                 md.append(f'- **{t["id"]}** · MEB yuvası — resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir.')
                 continue
             b = bmap.get(t['broadcast'], {})
-            wrong = [f'{o["error"]}' for o in (t.get('interaction') or {}).get('options', []) if o.get('error')]
+            wrong = error_codes(t.get('interaction') or {})
             md += [f'### {t["id"]} · {PHASE_TR.get(t["phase"], t["phase"])} · {t["skill"]}', '',
                    f'- **Yayın:** {t["broadcast"]} — {b.get("kind", "")}: “{b.get("title", "")}”' + (f' + {t["broadcast2"]}' if t.get('broadcast2') else ''),
                    f'- **Görev:** {t["question"]}',
@@ -78,6 +165,9 @@ def main():
                    f'- **Çözüm:** {t["solution"]}']
             if t.get('evidence'):
                 md.append(f'- **Kanıt:** bölüm {t["evidence"].get("segments")} — “{t["evidence"].get("quote", "")}”')
+            if t.get('interaction'):
+                md.append(f'- **Etkileşim ({t["interaction"]["type"]}) — cevap anahtarı:**')
+                md += render_interaction(t['interaction'])
             if t.get('rubric'):
                 md.append(f'- **Rubrik:** {"; ".join(t["rubric"])}')
             if wrong:

@@ -179,9 +179,9 @@ Her bölüm dosyası (`part-A.json` vb.) şu nesnedir:
   "question": "Öğrenciye görünen görev metni",
   "mechanic": "pin|kartlar|ip_panosu|sozluk|frekans|iki_kanal|ozet_makinesi|juri_masasi|cozum_ofisi|muhabir_mikrofonu|ekran",
   "steps": ["öğrencinin sırayla yaptığı oyun içi işlemler"],
-  "interaction": { "type": "secim|siralama|siniflama|eslestirme|pin|yazma|kayit",
-                   "options": [ { "text": "…", "correct": true }, { "text": "…", "error": "E_ASSUME" } ],
-                   "slots": ["…"], "items": ["…"] },
+  "interaction": { "type": "secim", "options": [ { "id": "a", "text": "…", "correct": true },
+                                                { "id": "b", "text": "…", "error": "E_ASSUME", "why": "…" } ],
+                   "pin": { "targets": [3] } },   // biçim: aşağıdaki "Etkileşim (kanonik biçim)"
   "solution": "Doğru sonuç ve kısa gerekçe (öğretmen görür)",
   "evidence": { "segments": [3], "quote": "yayından birebir kısa parça" },
   "rubric": ["yalnız açık uçlu/konuşma görevlerinde ölçütler"],
@@ -194,9 +194,43 @@ Her bölüm dosyası (`part-A.json` vb.) şu nesnedir:
 - `evidence.quote`, ilgili segment metninin **birebir** alt dizgesidir (doğrulama betiği kontrol eder).
 - Her yanlış seçeneğin bir `error` kodu, her kodun `feedback` cümlesi ve `repair` seviyesi vardır.
 - `independent`, `transfer`, `case` ve `exam` görevlerinde `help: "none"`, `hints` boş olabilir; `model`: `full`; `guided`: `full`; `guided_faded`: `on_request`; `diagnostic`: `on_request`.
-- `diagnostic` görevlerinde `interaction.options` iki çözümü ve "hatalı adım + neden" seçimini içerir.
+- `diagnostic` görevlerinde öğrenciye gösterilen iki çözüm `interaction.shown` içindedir (`solutions` ya da `items`); "hatalı adım + neden" seçimi `options` ile verilir.
 - Konuşma (T.K) görevleri `mechanic: "muhabir_mikrofonu"`, `interaction.type: "kayit"` ve 3–4 maddelik `rubric` taşır; `solution` örnek doğru cevaptır.
 - Görevler gerçekten farklı olmalı: yalnız ad/sayı değiştirilmiş kopya yok; `independent`, `transfer`, `case` ve `exam` yayını daha önce hiçbir görevde kullanılmamıştır. Aynı seviyedeki görevler en az 3 farklı yayın kullanır (5–6 görev).
+
+### Etkileşim (kanonik biçim)
+`interaction` her görevde tek biçimdedir; `validate.py` bunu katı denetler. Cevap anahtarı yalnız burada tutulur; metinler, cevaplar, hata kodları ve açıklamalar değişmeden bu kalıba yerleşir.
+
+**Ortak alanlar**
+- `type` ∈ `secim | coklu_secim | pin | siniflama | eslestirme | siralama | tablo | yazma | kayit | adimli`.
+- `pin` (isteğe bağlı, her türde): `{ "targets": [bölüm no], "traps": [ { "segment": n, "error", "why" } ], "prompts": ["…"] }`. Kanıt pini adımıdır; hedefler yayının bölüm numaralarıdır (ikinci yayın `broadcast2` bölümleri `100 + n`). `prompts` pin yuvalarının etiketleridir. Saf pin görevi: `{ "type": "pin", "pin": {…} }`.
+- `shown` (isteğe bağlı): öğrenciye gösterilen malzeme; özgün anahtarlarıyla durur: `solutions` (Çırak çözümleri `[{by, steps}]`), `dictionary` (oyun içi sözlük satırları), `items` (tanı görevinde gösterilen çözüm/not metinleri).
+- `label` (isteğe bağlı): adımın kısa adı (ör. "Yapı", "Ölçüt", "yöntem").
+- Her `error` hata kodu tablosundandır ve görevin `feedback` ile `repair` alanında bulunur; her `error` yanında `why` (öğrenciye nedeni açıklayan cümle) vardır. Özgün `why` yoksa görevin `feedback[error]` cümlesi kullanılır.
+
+**Türler**
+| Tür | Alanlar | Kural |
+|---|---|---|
+| `secim` / `coklu_secim` | `options: [ {id:"a", text, correct:true} \| {id, text, error, why} ]` | `secim` tam 1, `coklu_secim` en az 2 doğru |
+| `siniflama` / `eslestirme` | `items: [{id:"i1", text}]`, `slots: [{id:"s1", text}]`, `key: {itemId: slotId \| null}`, `traps` | `key` her kartı tam bir kez kapsar; `null` = hiçbir yuvaya girmeyen çeldirici kart |
+| `siralama` | `items`, `key: {order: [ids], discard: [ids]}`, `traps` | `order + discard` her kartı tam bir kez içerir |
+| `tablo` (✔/✘ ızgarası) | `rows: [{id:"r1", text}]`, `cols: [{id:"c1", text}]`, `key: {rowId: {colId: true\|false}}`, `traps: [{row, col, value, error, why}]` | her satır × sütun dolu; tuzak değeri doğru değerden farklı |
+| `yazma` / `kayit` | `slots: ["istem"]` (isteğe bağlı), `answer` (kısa beklenen cevap, isteğe bağlı), `traps: [{pattern, error, why}]` | `pattern` öğretmen/öz-denetim için gözlenebilir hata örüntüsüdür; `rubric` görev düzeyinde kalır |
+| `adimli` | `steps: [ {type, label?, …} ]` | en az 2 adım; adımlar yukarıdaki türlerden biridir (iç içe `adimli` yok). Bir görev seçim + eşleme gibi birden çok parça isterse kullanılır |
+
+**Tuzak (`traps`) biçimleri**
+- `siniflama`/`eslestirme`: `{item, slot, error, why, text?}` (kart yanlış yuvaya; `text` seçenekli eski yazımdaki özgün yanlış seçenek metnidir), `{slot, empty:true, error, why, text?}` (yuva boş bırakılır), `{text, error, why}` (kart→yuva ile ifade edilemeyen kavram yanılgısı).
+- `siralama`: `{item, slot:"order"|"discard", error, why}` (atılacak kart özete alınır / gerekli kart atılır), `{order:[ids], error, why}` (yanlış sıra).
+
+**Örnek (`adimli`)**
+```json
+{ "type": "adimli",
+  "steps": [ { "type": "secim", "label": "Yapı", "options": [ {"id":"a","text":"karşılaştırma-zıtlık","correct":true},
+                                                              {"id":"b","text":"tanıtıcı","error":"E_STRUCTURE","why":"…"} ] },
+             { "type": "eslestirme", "items": [ {"id":"i1","text":"…"} ], "slots": [ {"id":"s1","text":"Hız"} ],
+               "key": {"i1":"s1"}, "traps": [ {"slot":"s1","empty":true,"error":"E_COMPARE","why":"…"} ] } ],
+  "pin": { "targets": [1, 5] } }
+```
 
 ### Hata kodları (yalnız bunlar)
 | Kod | Anlam | Varsayılan onarım |
