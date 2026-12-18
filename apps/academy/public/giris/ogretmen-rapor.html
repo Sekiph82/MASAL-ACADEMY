@@ -31,7 +31,7 @@
 <script type="module">
   import { masteredSet, MASTERY_MIN } from './ustalik.js';
   import { mountTeacher, loadClass, loadGames } from './ogretmen.js';
-  import { labels, el, barCls, ring } from './ekran.js';
+  import { labels, el, barCls, ring, shortSubj } from './ekran.js';
   import { toaster, GAME_LEVELS, progressOf } from './ogrenci-veri.js';
   import { downloadXlsx } from './rapor-xlsx.js';
   import { cloudClass } from './bulut.js';
@@ -66,12 +66,12 @@
   const inTerm = (t) => { if (!f.term) return true; const m = new Date(t).getMonth(); return f.term === 1 ? (m >= 8 || m === 0) : (m >= 1 && m <= 5); };
 
   // ── başlık ve sabit yazılar ──
-  labels(st, W, H, [['Kazanım Takibi, Başarı Analizi ve Raporlar', 418, 182, { s: 22, w: 600, max: 372, min: 0.7 }],
+  labels(st, W, H, [['Kazanımlar ve Raporlar', 398, 150, { s: 27, w: 900, max: 330, min: 0.75 }], ['Kazanım Takibi, Başarı Analizi ve Raporlar', 399, 186, { s: 15, w: 600, max: 330, min: 0.75 }],
     ['Kazanım (MEB 6. Sınıf resmî kod)', 345, 643, { s: 17, w: 800, max: 340, ...DK }], ['Ders', 708, 643, { s: 17, w: 800, a: 'c', ...DK }],
     ['Oyun Analiz Raporu', 1245, 764, { s: 19, w: 800, max: 215, ...DK }]]);
   // "Dönem" kartı → "Ders" kartı (Dönem başlık şeridine taşındı)
   // dört süzgeç kartı, uzatılmış başlık şeridinin üstünde aynı biçimde: Dönem, Ders, Ünite, Kazanım Tipi
-  const CX = [806, 1017, 1228, 1439], CW = 205;
+  const CX = [740, 969, 1198, 1427], CW = 223;
   [['📅', 'Dönem'], ['📚', 'Ders'], ['🗂️', 'Ünite'], ['🎯', 'Kazanım Tipi']].forEach(([ico, t], i) => {
     const x = CX[i];
     el(st, W, H, 'div', [x, 126, x + CW, 210], { pointerEvents: 'none' }, 'dcard');
@@ -88,8 +88,13 @@
     const s = el(st, W, H, 'select', box, {}, 'dds'); s.setAttribute('aria-label', aria);
     s.addEventListener('focus', () => v.classList.add('f')); s.addEventListener('blur', () => v.classList.remove('f'));
     const sync = () => {
-      const t = s.selectedOptions[0]?.textContent || ''; v.textContent = vbox.pre ? `${vbox.pre} ${t}` : t; s.title = t;
-      v.style.fontSize = `${((t.length > 16 ? size * 0.82 : t.length > 12 ? size * 0.9 : size) / W) * 100}cqw`;
+      const t = s.selectedOptions[0]?.textContent || ''; const shown = shortSubj(t); v.textContent = vbox.pre ? `${vbox.pre} ${shown}` : shown; s.title = t;
+      const H1 = `${((vbox[3] - vbox[1]) / W) * 100}cqw`, H2 = `${((vbox[3] - vbox[1]) / 2 / W) * 100}cqw`;
+      Object.assign(v.style, { whiteSpace: 'nowrap', display: 'block', webkitLineClamp: '', webkitBoxOrient: '', lineHeight: H1 });
+      let k = 1; for (; k >= 0.72; k -= 0.04) { v.style.fontSize = `${(size * k / W) * 100}cqw`; if (v.scrollWidth <= v.clientWidth + 1) break; }
+      if (v.scrollWidth > v.clientWidth + 1) { // tek satıra sığmıyor: iki satır, küçük yazı, gerekirse "…"
+        Object.assign(v.style, { whiteSpace: 'normal', display: '-webkit-box', webkitLineClamp: '2', webkitBoxOrient: 'vertical', lineHeight: H2, fontSize: `${(size * 0.74 / W) * 100}cqw`, overflowWrap: 'anywhere' });
+      }
     };
     s.addEventListener('change', () => { onChange(s.value); sync(); });
     return { s, sync, fill(opts, val) { // opts: [[değer, yazı, grup?]]
