@@ -16,7 +16,7 @@ export default defineConfig({
         description: '6. sınıf için oyunla öğren, sına, eksiğini tamamla.',
         lang: 'tr',
         dir: 'ltr',
-        start_url: '.',
+        start_url: 'giris/index.html',
         scope: '.',
         display: 'standalone',
         orientation: 'landscape',

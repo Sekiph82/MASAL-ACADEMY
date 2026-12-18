@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** Kabuk → Matematik → Pizza İmparatorluğu; oyun iframe'i hazır olana dek bekler. */
 async function openPizza(page: Page) {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await page.getByRole('button', { name: /Matematik/ }).tap();
   await page.getByRole('button', { name: /Pizza İmparatorluğu/ }).tap();
   const frame = page.frameLocator('iframe.game-frame');
@@ -55,7 +55,7 @@ test('pizza oyunu kabukta açılır; SDK olayları takma kimlikle yerel depoya y
 });
 
 test('oyun içi kayıt → çevrimdışı yeniden açılış → kaldığı yerden devam', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

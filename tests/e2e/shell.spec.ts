@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('kabuk açılır, 10 ders listelenir, dokunma hedefleri ≥48 CSS px', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await expect(page.getByRole('heading', { name: 'ERA Academy' })).toBeVisible();
   const subjects = page.getByRole('list', { name: 'Dersler' }).getByRole('button');
   await expect(subjects).toHaveCount(10);
@@ -15,7 +15,7 @@ test('kabuk açılır, 10 ders listelenir, dokunma hedefleri ≥48 CSS px', asyn
 });
 
 test('ders seçimi dokunmayla çalışır ve geri dönülür', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await page.getByRole('button', { name: /Matematik/ }).tap();
   await expect(page.getByRole('heading', { name: 'Matematik' })).toBeVisible();
   await page.getByRole('button', { name: '← Dersler' }).tap();
@@ -23,7 +23,7 @@ test('ders seçimi dokunmayla çalışır ve geri dönülür', async ({ page }) 
 });
 
 test('ses düğmesi durum bildirir', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   const b = page.getByRole('button', { name: /Ses/ });
   await expect(b).toHaveAttribute('aria-pressed', 'false');
   await b.tap();
@@ -31,7 +31,7 @@ test('ses düğmesi durum bildirir', async ({ page }) => {
 });
 
 test('service worker kaydolur ve ikinci açılış çevrimdışı çalışır', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

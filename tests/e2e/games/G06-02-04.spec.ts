@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 const ID = 'G06-02-04';
 
 test('kabukta açılır; ilk dokunuş oyun durumunu değiştirir', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await page.getByRole('button', { name: /Fen Bilimleri/ }).tap();
   await page.getByRole('button', { name: /Kuvvet Arenası/ }).tap();
   const frame = page.frameLocator('iframe.game-frame');
