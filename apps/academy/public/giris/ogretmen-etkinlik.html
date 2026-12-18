@@ -53,14 +53,19 @@
   ]);
   const SUBJ = [null, ...new Set(lib.map((x) => x.subjectName))];
   let tab = 0, subj = 0, page = 0;
-  const subjLbl = el(st, W, H, 'p', [1482, 322, 1615, 352], { margin: 0, display: 'grid', alignItems: 'center', font: '700 1.1cqw system-ui,sans-serif', color: '#13235f', background: '#fff', whiteSpace: 'nowrap', overflow: 'hidden' });
+  const subjLbl = el(st, W, H, 'p', [1482, 322, 1615, 352], { margin: 0, display: 'grid', alignItems: 'center', font: '700 1.1cqw system-ui,sans-serif', color: '#13235f', background: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', lineHeight: '1.8cqw' });
   const grid = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  // Ders süzgeci: gerçek açılır liste (görünmez select etiketin üstünde)
+  const subjSel = el(st, W, H, 'select', [1428, 314, 1658, 360], { opacity: 0, cursor: 'pointer', fontSize: '16px', zIndex: 3 });
+  subjSel.setAttribute('aria-label', 'Ders süzgeci');
+  SUBJ.forEach((n, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = n || 'Tüm Dersler'; subjSel.append(o); });
+  subjSel.onchange = () => { subj = +subjSel.value; page = 0; draw(); };
   const ICON = { Matematik: ['🧮', '#cfe0ff', '#7aa2ff'], 'Fen Bilimleri': ['🔬', '#ecd9ff', '#a66cff'], Türkçe: ['📖', '#ffe3c8', '#ff9f43'], İngilizce: ['🗣️', '#d6f0ff', '#3fa9f5'], 'Sosyal Bilgiler': ['🌍', '#d9f7d4', '#3ccf4e'] };
   function draw() {
     grid.innerHTML = '';
     let list = tab === 0 ? games.map((g) => ({ ...g, open: true })) : tab === 1 ? finished.map((g) => ({ ...g, open: true })) : lib;
     if (SUBJ[subj]) list = list.filter((x) => x.subjectName === SUBJ[subj]);
-    subjLbl.textContent = SUBJ[subj] || 'Tüm Konular';
+    subjLbl.textContent = SUBJ[subj] || 'Tüm Dersler'; subjSel.value = String(subj);
     const pages = Math.max(1, Math.ceil(list.length / 6)); page = Math.min(page, pages - 1);
     list.slice(page * 6, page * 6 + 6).forEach((g, i) => {
       const x = [296, 748, 1200][i % 3], y = i < 3 ? 385 : 563, w = i % 3 === 2 ? 452 : 430;
@@ -95,17 +100,31 @@
   hit([288, 312, 652, 362], 'Kullanılabilir Etkinlikler', () => { tab = 0; page = 0; draw(); });
   hit([666, 312, 1022, 362], 'Tamamlanan Etkinlikler', () => { tab = 1; page = 0; draw(); });
   hit([1036, 312, 1350, 362], 'Etkinlik Kütüphanesi', () => { tab = 2; page = 0; draw(); say('Kütüphane: müfredat adayı oyunlar; açık olanlar başlatılabilir.'); });
-  hit([1428, 314, 1658, 360], 'Konu süzgeci', () => { subj = (subj + 1) % SUBJ.length; page = 0; draw(); });
   hit([1052, 805, 1240, 898], 'Yeni Etkinlik Oluştur', async () => {
     const v = await dialog({ title: 'Yeni etkinlik', text: 'Sınıf için bir oyun etkinliği planla (yalnız bu cihazda).', fields: [{ id: 't', label: 'Etkinlik adı', max: 40, value: games[0] ? `${games[0].name} oturumu` : '' }, { id: 'w', label: 'Zaman (ör. 20 Ara, 14:00)', max: 24 }], ok: 'Planla',
       validate: (x) => (!x.t ? 'Adı yaz.' : !x.w ? 'Zamanı yaz.' : null) });
     if (v) { saveEvents([{ title: v.t, when: v.w }, ...eventsOf()]); say('Etkinlik planlandı.'); draw(); }
   });
-  hit([1256, 805, 1442, 898], 'Hazır Etkinlikten Seç', () => { tab = 0; page = 0; draw(); say('Kullanılabilir etkinliklerden birini başlat.'); });
-  hit([1458, 805, 1645, 898], 'Rastgele Etkinlik Öner', () => {
+  hit([1256, 805, 1442, 898], 'Hazır Etkinlikten Seç', async () => {
     if (!games.length) return say('Henüz açık oyun yok.');
-    const g = games.slice().sort((a, b) => playedBy(a.id) - playedBy(b.id))[0];
-    say(`Öneri: ${g.name} (${g.subjectName}) — en az oynanan açık oyun.`);
+    const v = await dialog({ title: 'Hazır etkinlikten seç', text: 'Açık oyunlardan birini seç; şimdi başlat ya da sınıf için planla (yalnız bu cihazda).',
+      fields: [{ id: 'g', label: 'Oyun', options: games.map((g) => [g.id, `${g.name} — ${g.subjectName}`]) }, { id: 'w', label: 'Zaman (planlamak için; ör. 20 Ara, 14:00)', max: 24 }],
+      ok: 'Planla', danger: 'Şimdi Başlat', validate: (x) => (x.danger || x.w ? null : 'Planlamak için zamanı yaz ya da Şimdi Başlat’a dokun.') });
+    if (!v) return;
+    const g = games.find((x) => x.id === v.g) || games[0];
+    if (v.danger) { location.href = `../?oyun=${g.id}`; return; }
+    saveEvents([{ title: `${g.name} oturumu`, when: v.w }, ...eventsOf()]); say(`${g.name} oturumu planlandı.`); draw();
+  });
+  hit([1458, 805, 1645, 898], 'Rastgele Etkinlik Öner', async () => {
+    if (!games.length) return say('Henüz açık oyun yok.');
+    const low = Math.min(...games.map((x) => playedBy(x.id))), pool = games.filter((x) => playedBy(x.id) === low);
+    const g = pool[Math.floor(Math.random() * pool.length)];
+    const v = await dialog({ title: 'Önerilen etkinlik', text: `${g.name} (${g.subjectName}) — sınıfta en az oynanan açık oyun${low ? ` (${low} öğrenci oynadı)` : ' (henüz kimse oynamadı)'}. Konu: ${g.topic || '—'}.`,
+      fields: [{ id: 'w', label: 'Zaman (planlamak için; ör. 20 Ara, 14:00)', max: 24 }], ok: 'Planla', danger: 'Şimdi Başlat',
+      validate: (x) => (x.danger || x.w ? null : 'Planlamak için zamanı yaz ya da Şimdi Başlat’a dokun.') });
+    if (!v) return;
+    if (v.danger) { location.href = `../?oyun=${g.id}`; return; }
+    saveEvents([{ title: `${g.name} oturumu`, when: v.w }, ...eventsOf()]); say(`${g.name} oturumu planlandı.`); draw();
   });
   draw();
 </script>
