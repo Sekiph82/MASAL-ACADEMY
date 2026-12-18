@@ -1,7 +1,7 @@
 {
  "schema": "outcome-ledger/v1",
  "generated": "2026-12-18",
- "status": "proposal — sahip onayı bekliyor (yeniden kapsamlandırmalar: G06-03-08, 13, 14, 15; odak daraltma: 03, 04, 05). Radyo Dedektifi sahipliği SABİT.",
+ "status": "2026-12-18 sahip kararları işlendi: 13/14/15 ve 08 yeni 6. sınıf kapsamına geçti, 01 ayrı kalır. Kalan atamalar öneri; öğretmen incelemesi yok.",
  "source": {
   "title": "Ortaokul Türkçe Dersi Öğretim Programı (Türkiye Yüzyılı Maarif Modeli), 2026-2027",
   "url": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-turkce-dersi_20260902_111157_977.pdf",
@@ -34,7 +34,8 @@
   "Dil bilgisi programda ayrı öğrenme çıktısı değildir: 'İşlev temelli dil yapıları ve söz varlığı' (DYS, Ek 1) ilgili temada etkinlikle işlenir ve ölçme-değerlendirmeye dâhil edilmez (PDF s.8). languageStructures[].assessed=false.",
   "Harfli bileşeni olmayan çıktılar (T.O.6.2, T.K.6.8, T.K.6.22, T.Y.6.17, T.Y.6.18) tek '*' bileşeniyle; T.Y.6.18 6. sınıf notuna göre yazım/noktalama olarak iki türetilmiş alt kaleme bölündü (derived=true).",
   "Belirsizlik: T.D.6.17 satırında 6. sınıf sütununa ait ayrı not ayrıştırılamadı (s.35); Ek 1'de DYS.DO.6.6 'S.DO.6.6.' olarak basılmış (s.199), tema sayfası s.112/118/123'te DYS.DO.6.6.",
-  "Bu defter sahiplik önerisidir; gerçek öğrenci/öğretmen doğrulaması yoktur."
+  "Bu defter sahiplik önerisidir; gerçek öğrenci/öğretmen doğrulaması yoktur.",
+  "Olumsuzluk ifadeleri yalnız DYS.DO.6.8/KY.6.4 (s.124, s.199); DYS ölçmeye dâhil değil (s.8). \"ama, ancak, aslında, yalnız, yoksa\" birden çok resmî listede geçer (s.99, 106, 117, 124)."
  ],
  "outcomes": [
   {
@@ -3842,7 +3843,8 @@
     "deyim/atasözü (G06-03-04/05)",
     "sesli ipucu, radyo, pin (G06-03-19)"
    ],
-   "ownerApprovalNeeded": "Kapsam dar (tek çıktı): 150-200 görev hedefi için bağlam türü çeşitliliği gerekir; gerekirse 02 ile birleştirme sahibe sorulmalı."
+   "ownerApprovalNeeded": "Kapsam dar (tek çıktı): 150-200 görev hedefi için bağlam türü çeşitliliği gerekir; gerekirse 02 ile birleştirme sahibe sorulmalı.",
+   "ownerDecision": "2026-12-18 sahip onayı: ayrı kalır, daha az ama derin görev (150 zorunlu değil)"
   },
   {
    "id": "G06-03-02",
@@ -4006,8 +4008,7 @@
     "DYS.KY.6.8"
    ],
    "secondary": [
-    "T.O.6.8",
-    "T.O.6.11"
+    "T.O.6.8"
    ],
    "outOfScope": [
     {
@@ -4134,7 +4135,8 @@
     "hikâye sunumu (G06-03-20)",
     "sesli okuma-noktalama (G06-03-18)"
    ],
-   "ownerApprovalNeeded": "Konu 'amaç-sonuç' 6. sınıfta bağımsız çıktı değil (yalnız T.O.6.8 notunda); 'Görev planla ve sun' olarak yeniden kapsamlandırma sahip onayı ister."
+   "ownerApprovalNeeded": "Konu 'amaç-sonuç' 6. sınıfta bağımsız çıktı değil (yalnız T.O.6.8 notunda); 'Görev planla ve sun' olarak yeniden kapsamlandırma sahip onayı ister.",
+   "ownerDecision": "2026-12-18 sahip onayı: yeni 6. sınıf kapsamı (önerilen kazanımlar); oyun adı/kurgu korunur"
   },
   {
    "id": "G06-03-09",
@@ -4365,7 +4367,8 @@
     "yazım düzeltme (G06-03-17)",
     "radyo çoklu ortam (G06-03-19)"
    ],
-   "ownerApprovalNeeded": "Konu 'İsimler' 6. sınıfta yok; 'isim çekim ekleri + görsel/çoklu ortam' olarak yeniden kapsamlandırma sahip onayı ister. DYS ölçme-değerlendirmeye dâhil edilmez."
+   "ownerApprovalNeeded": "Konu 'İsimler' 6. sınıfta yok; 'isim çekim ekleri + görsel/çoklu ortam' olarak yeniden kapsamlandırma sahip onayı ister. DYS ölçme-değerlendirmeye dâhil edilmez.",
+   "ownerDecision": "2026-12-18 sahip onayı: yeni 6. sınıf kapsamı (önerilen kazanımlar); oyun adı/kurgu korunur"
   },
   {
    "id": "G06-03-14",
@@ -4403,7 +4406,8 @@
     "ölçüte göre sınıflama (G06-03-15)",
     "iki kanal ses karşılaştırması (G06-03-19)"
    ],
-   "ownerApprovalNeeded": "Konu 'Sıfatlar' 6. sınıfta yok; 'karşılaştırma + bakış açısıyla yorum' olarak yeniden kapsamlandırma sahip onayı ister."
+   "ownerApprovalNeeded": "Konu 'Sıfatlar' 6. sınıfta yok; 'karşılaştırma + bakış açısıyla yorum' olarak yeniden kapsamlandırma sahip onayı ister.",
+   "ownerDecision": "2026-12-18 sahip onayı: yeni 6. sınıf kapsamı (önerilen kazanımlar); oyun adı/kurgu korunur"
   },
   {
    "id": "G06-03-15",
@@ -4441,7 +4445,8 @@
     "karakter karşılaştırma tablosu (G06-03-14)",
     "dinlemede sınıflama (G06-03-19)"
    ],
-   "ownerApprovalNeeded": "Konu 'Zamirler' 6. sınıfta yok; 'sınıflandırma' olarak yeniden kapsamlandırma sahip onayı ister."
+   "ownerApprovalNeeded": "Konu 'Zamirler' 6. sınıfta yok; 'sınıflandırma' olarak yeniden kapsamlandırma sahip onayı ister.",
+   "ownerDecision": "2026-12-18 sahip onayı: yeni 6. sınıf kapsamı (önerilen kazanımlar); oyun adı/kurgu korunur"
   },
   {
    "id": "G06-03-16",

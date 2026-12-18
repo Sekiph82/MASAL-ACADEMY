@@ -48,7 +48,7 @@ Programda dil bilgisi ayrı öğrenme çıktısı **değildir**; "işlev temelli
 | 03 Kelime Eşleştirme | Eş ve zıt anlam (PARTIAL) | T.Y.6.15 | T.O.6.20, T.K.6.20 | Kendi/editlenen kısa yazıda sözcük seç-değiştir: anlamı koruyan ya da güçlendiren sözcüğü (eş/yakın/zıt, yaygınlaşmamış yabancı sözcüğün Türkçesi) yerleştir, yanlış anlamda kullanılanı düzelt (T.Y.6.15). | **gerekli** |
 | 04 Deyimler Ülkesi | Deyimler (IN) | T.K.6.21, T.Y.6.16 | T.O.6.20, T.K.6.20, T.Y.6.15, T.O.6.19 | Karakterin açık mesajını örtük ifadeye (deyim, mecaz, 6. sınıf söz sanatı) ya da örtük ifadeyi açık mesaja çevir; konuşma balonunda ve kısa yazıda bağlama uygun yerleştir (T.K.6.21, T.Y.6.16). | — |
 | 05 Bilgelik Hazinesi | Atasözleri (IN) | T.K.6.1, T.K.6.7, T.K.6.20 | T.O.6.20, T.K.6.21 | Durum kartı çek → uygun atasözünü seç ve neden uyduğunu söyle → kısa doğaçlama sözlü mesajda (açılış-söz sırası-kapanış kalıplarıyla) doğru kullan; yanlış anlamda kullanılmış atasözünü düzelt (yerel ses kaydı, rubrik). | — |
-| 06 Mesaj Dedektifi | Cümlede anlam (PARTIAL) | T.O.6.6, T.K.6.22, T.Y.6.17, DYS.DO.6.7, DYS.DO.6.8, DYS.KY.6.3, DYS.KY.6.4, DYS.KY.6.8 | T.O.6.8, T.O.6.11 | Bağlantı ifadesini değiştir-gör: aynı mesajın kesin/olası/şartlı/sınırlı/vurgulu/varsayımlı/zıt/olumsuz sürümlerinin anlam farkını açıkla; açıkça söyleneni metinden kanıtla; cümleyi kendi sözleriyle yeniden kur. | — |
+| 06 Mesaj Dedektifi | Cümlede anlam (PARTIAL) | T.O.6.6, T.K.6.22, T.Y.6.17, DYS.DO.6.7, DYS.DO.6.8, DYS.KY.6.3, DYS.KY.6.4, DYS.KY.6.8 | T.O.6.8 | Bağlantı ifadesini değiştir-gör: aynı mesajın kesin/olası/şartlı/sınırlı/vurgulu/varsayımlı/zıt/olumsuz sürümlerinin anlam farkını açıkla; açıkça söyleneni metinden kanıtla; cümleyi kendi sözleriyle yeniden kur. | — |
 | 07 Olay Zinciri | Neden-sonuç (PARTIAL) | T.O.6.8, T.O.6.13 | T.O.6.16, T.O.6.9 | Olay kartlarını zincire diz; her halkada metinde açıkça yazmayan nedeni/sonucu/amacı/koşulu/ihtimali sınırlı bölümden kanıt cümlesiyle çıkar; şahıs-mekân-zaman-olay örgüsü ilişkilerini haritala. | — |
 | 08 Görev Planlayıcısı | Amaç-sonuç (PARTIAL) | T.O.6.24, T.K.6.2, T.K.6.3, T.K.6.5, T.K.6.9, T.K.6.23 | T.O.6.8 | Metinde çözümüyle verilen görevi incele → alternatif plan üret → en uygununu gerekçelendir → planı görsel destekli sözlü sunum olarak (plan-hazırlık-prova-sunum, beden dili) yerel kayıtla sun. | **gerekli** |
 | 09 Gizli Mesaj | Paragraf (PARTIAL) | T.O.6.15, T.O.6.16, T.O.6.21, T.Y.6.10 | T.O.6.6, T.O.6.9, T.Y.6.3 | Karışık metin parçalarını giriş-gelişme-sonuç / serim-düğüm-çözüm akışına yerleştir, kopuk geçişi bul, anahtar kelimeleri çıkar, önemli-önemsiz ayırıp kendi cümleleriyle yazılı özet çıkar. | — |
@@ -100,7 +100,7 @@ Programda dil bilgisi ayrı öğrenme çıktısı **değildir**; "işlev temelli
 | T.O.6.8 | Basit çıkarımlar yoluyla metnin derin anlamını belirleyebilme | a, b | — | 07 Olay Zinciri | 02, 06, 08, 11 | 39 |
 | T.O.6.9 | Üst düzey çıkarımlar yoluyla metnin derin anlamını belirleyebilme | a, b | — | 10 Hikâye Dedektifi | 07, 09, 14 | 39 |
 | T.O.6.10 | Okuduklarını karşılaştırabilme | a, b, c | Metinler arası karşılaştırmada, okunan metinler ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından … | 14 Karakter Tasarımcısı | — | 40 |
-| T.O.6.11 | Metindeki unsurları sınıflandırabilme | a, b, c, ç | — | 15 Kim Kimdir? | 06 | 40 |
+| T.O.6.11 | Metindeki unsurları sınıflandırabilme | a, b, c, ç | — | 15 Kim Kimdir? | — | 40 |
 | T.O.6.12 | Metni yorumlayabilme | a, b, c | — | 14 Karakter Tasarımcısı | — | 40 |
 | T.O.6.13 | Öyküleyici metinde hikâye unsurlarını belirlemeye yönelik çözümleme yapabilme | a, b | — | 07 Olay Zinciri | 12, 14, 20 | 40 |
 | T.O.6.14 | Bilgilendirici metinde metin yapılarından hareketle önemli bilgileri belirlemeye yönelik çözümleme yapabilme | a, b | Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm). Çalışmalar paragraf … | 12 Yazarlar Kulübü | — | 41 |
@@ -349,3 +349,9 @@ Kod kümesi (91 + 18 DYS = 109), tema listeleri ve tema sayfaları PDF ile **uyu
 - Bu defter sahiplik önerisidir; gerçek öğrenci/öğretmen doğrulaması yoktur.
 - Radyo Dedektifi SPEC §4'te diğer oyunlara ilişkin parantez notu ('Karakter Tasarımcısı T.K.6.11/6.20') bu defterde T.K.6.20 için G06-03-05 lehine değişti; Radyo'nun kendi kodları ve seviyeleri etkilenmez. SPEC metni bu defterde değiştirilmedi.
 - Konuşma ve sesli okuma görevleri (05, 08, 18, 20) yerel ses kaydı kullanır; kayıt yüklenmez, otomatik puanlanmaz (rubrik + öğretmen).
+
+## Sahip kararları (2026-12-18)
+- 13 Sözcük Şehri, 14 Karakter Tasarımcısı, 15 Kim Kimdir?: yeni 6. sınıf kapsamı (yukarıdaki önerilen kazanımlar); oyun adı ve kurgusu korunur.
+- 08 Görev Planlayıcısı: konuşma ve çözüm oyunu (T.O.6.24 + konuşma planlama/yürütme).
+- 01 Kelime Dedektifi: ayrı kalır; görev sayısı zorlanmaz (60–90 derin görev).
+- 06 Mesaj Dedektifi: T.O.6.11 ikincil listeden çıkarıldı (sınıflama 15'in). Olumsuzluk yalnız DYS (ölçülmez).
