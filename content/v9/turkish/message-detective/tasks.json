@@ -13789,7 +13789,7 @@
    "skill": "'artık' sınırlandırmasından çıkarım: önceki durum farklıydı",
    "material": "M061",
    "swapCue": "Mühür 1. cümlede 'artık' çipini çıkarınca takvimdeki eski günün silik izi kaybolur ve yalnız salı yanar; 'kesinlikle' takılınca salı kalın çerçeveye alınır ama eski günün izi yine yoktur. Çıkarım, yalnız 'artık' takılıyken sahnede görünen değişim izine dayanır.",
-   "question": "Olay Zinciri'nde bir olayın gizli nedenini metnin bütününden buldun; burada çıkarımın dayanağı tek bir bağlantı ifadesidir. Mühür'ün 1. cümledeki 'artık' çipiyle yaptığı denemeyi izle. Sonra sen karar ver: Kulüp daha önce salı günleri mi toplanıyordu? Cevabını seç ve dayanağı olan sözü merceğe al.",
+   "question": "Olay Zinciri'nde bir olayın gizli nedenini metnin sınırlı bir bölümündeki ipuçlarından buluyorsun; burada çıkarımın dayanağı tek bir bağlantı ifadesidir. Mühür'ün 1. cümledeki 'artık' çipiyle yaptığı denemeyi izle. Sonra sen karar ver: Kulüp daha önce salı günleri mi toplanıyordu? Cevabını seç ve dayanağı olan sözü merceğe al.",
    "mechanic": "degistir_gor",
    "steps": [
     "Mühür 1. cümleyi okur, 'artık' sözünü Vurgu Işığı'na alır: 'Bu söz bana bir değişiklik olduğunu söylüyor.'",
