@@ -140,7 +140,7 @@
       if (sim.outcome2) sims.push(P.simulate({ v0dir: T.v02 || 0, stages: [sim.outcome2], net: netF(T.forces2 || []) }));
     }
     Object.assign(anim, { at: sim.at, start: performance.now(), taskId: sim.taskId, sims });
-    view.session.exps += 1;
+    view.session.exps += 1; save();
   }
   /** Bu kare için cismin hareket durumu; deney yoksa başlangıç koşulu (v0 ile sabit süratli ya da duran). */
   function kin(T, now, row = 0) {
@@ -831,16 +831,21 @@
   // ------------------------------------------------------------ köprü (MASAL kabuğu) ve kayıt
   function relay(events) { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); }
   let saveTimer = null;
-  function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
+  // Bugünkü Görev sayaçları öğrencinin oyun kaydıyla birlikte saklanır (gün değişince sıfırlanır); önceden yalnız bellekteydi.
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const snap = () => { const x = K.api.snapshot(); x._daily = { day: today(), ...view.session }; return x; };
+  function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: snap() }), 250); }
   bridge.on('init', (p) => {
     muted = !!p.muted;
     if (p.profile) { profile.nickname = String(p.profile.nickname || '').slice(0, 24); profile.grade = p.profile.grade || 6; }
     if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    const dd = p.savedSnapshot && p.savedSnapshot._daily;
+    if (dd && dd.day === today()) for (const k of ['tasks', 'levels', 'careful', 'exps']) view.session[k] = Math.max(0, Number(dd[k]) || 0);
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) { jump(li); view.screen = 'play'; } }
     render();
   });
   bridge.on('set_muted', (p) => { muted = !!p.muted; });
-  bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
+  bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: snap() }); });
 
   // ------------------------------------------------------------ eylem
   function onStep(action) {

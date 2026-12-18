@@ -32,6 +32,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json,ogg,mp3,woff2}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/games\//],
+        // ?oyun=… gibi parametreli giriş sayfaları önbellekte kendi dosyasıyla eşleşsin; yoksa index.html'e düşüp oyunu yeniden açıyordu (Geri döngüsü).
+        ignoreURLParametersMatching: [/.*/],
       },
     }),
   ],
