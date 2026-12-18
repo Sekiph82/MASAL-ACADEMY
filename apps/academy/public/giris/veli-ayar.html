@@ -37,7 +37,7 @@
   const save = (m) => { localStorage.setItem(KEY, JSON.stringify(S)); say(m); };
   const active = c.att.length > 0 || c.played.length > 0;
   labels(st, W, H, [[c.name, 476, 165, { s: 36, w: 800, max: 380 }], ['Saklanmaz', 992, 203, { s: 24, w: 800 }],
-    [active ? 'Aktif Öğrenci' : 'Henüz oynamadı', 1268, 172, { s: 24, w: 800 }], [`Son: ${when(c.last)}`, 1268, 203, { s: 16 }],
+    [active ? 'Aktif Öğrenci' : 'Henüz oynamadı', 1268, 172, { s: 22, w: 800, max: 190 }], [`Son: ${when(c.last)}`, 1268, 203, { s: 16 }],
     ['Veli', 668, 341, { s: 17, w: 700, ...DK }], ['Toplanmaz', 668, 376, { s: 17, w: 700, c: '#5b6b9a' }], ['Toplanmaz', 668, 411, { s: 17, w: 700, c: '#5b6b9a' }], ['••••••', 668, 446, { s: 17, w: 800, ...DK }],
     [c.name, 1092, 346, { s: 22, w: 800, max: 225, ...DK }]]);
   const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };

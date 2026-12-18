@@ -22,7 +22,7 @@
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { mountParent, loadChild, weekRange, when, labels, el, toaster } from './veli.js';
-  import { barCls } from './ekran.js';
+  import { barCls, shortSubj } from './ekran.js';
   const W = 1671, H = 941, st = document.getElementById('stage');
   (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
@@ -49,13 +49,13 @@
       const y = 428 + i * 43.4, v = sRate(s);
       const r = btn([352, y - 20, 745, y + 20], `${s.name} seç`, () => { sel = i; gi = 0; draw(); }, `row${i === sel ? ' on' : ''}`);
       r.setAttribute('aria-pressed', i === sel);
-      L([[ICON[s.id] || '📘', 382, y, { s: 24, a: 'c' }], [s.name, 420, y, { s: 18, w: 700, max: 115, ...DK }], [v == null ? '—' : pct(v), 737, y, { s: 20, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
+      L([[ICON[s.id] || '📘', 382, y, { s: 24, a: 'c' }], [shortSubj(s.name), 420, y, { s: 17, w: 700, max: 118, min: 0.7, ...DK }], [v == null ? '—' : pct(v), 737, y, { s: 20, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
       el(layer, W, H, 'div', [540, y - 9, 672, y + 9], {}, 'bar').innerHTML = `<i class="${barCls(v ?? 0)}" style="width:${Math.round((v ?? 0) * 100)}%"></i>`;
     });
     const s = c.subjects[sel]; if (!s) return;
     const gs = c.games.filter((g) => g.subject === s.id), g = gs[gi % Math.max(1, gs.length)];
     if (s.id !== 'MAT') el(layer, W, H, 'div', [796, 352, 890, 432], {}, 'tile').textContent = ICON[s.id] || '📘';
-    L([[s.name, 902, 372, { s: 30, w: 800, max: 200 }], ['Oyun İlerlemesi', 904, 409, { s: 22, w: 600 }]]);
+    L([[shortSubj(s.name), 902, 372, { s: 30, w: 800, max: 200 }], ['Oyun İlerlemesi', 904, 409, { s: 22, w: 600 }]]);
     if (g) {
       const p = c.progress(g), Lv = c.levels(g);
       L([[g.name + (gs.length > 1 ? `  (${gi % gs.length + 1}/${gs.length})` : ''), 1136, 368, { s: 22, w: 800, max: 360 }], [pct(p), 1484, 410, { s: 24, w: 800, a: 'r' }],

@@ -19,7 +19,7 @@
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { mountParent, loadChild, weekRange, weekStart, badges, labels, el, toaster } from './veli.js';
-  import { ring, barCls } from './ekran.js';
+  import { ring, barCls, shortSubj } from './ekran.js';
   const W = 1672, H = 941, st = document.getElementById('stage');
   (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
@@ -46,7 +46,7 @@
     // ders bazlı performans (bu hafta)
     c.subjects.slice(0, 10).forEach((s, i) => {
       const y = 454 + i * 42.6, gs = c.games.filter((g) => g.subject === s.id), v = c.rate(A.filter((a) => a.oc.some((o) => gs.some((g) => g.outcomes.includes(o)))));
-      L([[ICON[s.id] || '📘', 316, y, { s: 24, a: 'c' }], [s.name, 355, y, { s: 18, w: 700, max: 120, ...DK }], [v == null ? '—' : pct(v), 690, y, { s: 20, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
+      L([[ICON[s.id] || '📘', 316, y, { s: 24, a: 'c' }], [shortSubj(s.name), 355, y, { s: 17, w: 700, max: 122, min: 0.7, ...DK }], [v == null ? '—' : pct(v), 690, y, { s: 20, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
       el(layer, W, H, 'div', [480, y - 9, 628, y + 9], {}, 'bar').innerHTML = `<i class="${barCls(v ?? 0)}" style="width:${Math.round((v ?? 0) * 100)}%"></i>`;
     });
     // haftalık gelişim grafiği: gün başına doğru oranı

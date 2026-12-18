@@ -1,6 +1,9 @@
 // ERA Academy — ekran yardımcısı: koyu cama çevrilmiş panellerin etiketlerini görsel koordinatıyla keskin HTML yazısı olarak yerleştirir.
 // Koordinatlar sahibin görselindeki piksel (x, y); yazı boyu da piksel. Sahne container-type: inline-size olmalı (cqw).
 // L(metin, x, y, { s: boy, a: 'l'|'c'|'r', w: kalınlık, c: renk, id, cls })
+/** Dar kutular için kısa ders adı (tam ad title/erişilebilir adda kalır). */
+const SHORT_SUBJ = { 'Din Kültürü ve Ahlak Bilgisi': 'Din Kültürü', 'Bilişim Teknolojileri ve Yazılım': 'Bilişim Tek.', 'Beden Eğitimi ve Spor': 'Beden Eğitimi' };
+export const shortSubj = (n) => SHORT_SUBJ[n] || n;
 export function labels(stage, W, H, list) {
   for (const [text, x, y, o = {}] of list) {
     const p = document.createElement('p');
@@ -16,7 +19,7 @@ export function labels(stage, W, H, list) {
     if (o.max) Object.assign(p.style, { maxWidth: `${(o.max / W) * 100}%`, overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '1.3' }); // 1.3: İ/Ö noktaları kesilmesin
     stage.append(p);
     // Sığmayan yazı önce küçülür (en çok %20), ancak yine sığmazsa "…" ile kesilir.
-    if (o.max) for (let k = 0.95; k >= 0.8 && p.scrollWidth > p.clientWidth + 1; k -= 0.05) p.style.fontSize = `${((o.s || 18) * k / W) * 100}cqw`;
+    if (o.max) for (let k = 0.95; k >= (o.min || 0.8) && p.scrollWidth > p.clientWidth + 1; k -= 0.05) p.style.fontSize = `${((o.s || 18) * k / W) * 100}cqw`;
   }
 }
 // Kutu çerçevesi (silinen düğme/alan sınırları için): [x0, y0, x1, y1, kenar rengi, zemin]

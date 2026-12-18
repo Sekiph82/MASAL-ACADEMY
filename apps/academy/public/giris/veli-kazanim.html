@@ -72,7 +72,7 @@
       const hasGame = os.some((o) => c.games.some((g) => g.outcomes.includes(o.id)));
       const b = el(layer, W, H, 'button', [290, y - 28, 620, y + 28], { pointerEvents: 'auto' }, `row${i === ti ? ' on' : ''}`); b.type = 'button'; b.textContent = t;
       b.onclick = () => { ti = i; page = 0; draw(); };
-      L([['📘', 318, y, { s: 24, a: 'c' }], [`${i + 1}. Ünite`, 350, y - 12, { s: 18, w: 800, ...DK }], [t, 350, y + 12, { s: 16, max: 170, ...DK }],
+      L([['📘', 318, y, { s: 24, a: 'c' }], [`${i + 1}. Ünite`, 350, y - 12, { s: 18, w: 800, ...DK }], [t, 350, y + 12, { s: 16, max: 175, min: 0.55, ...DK }],
         [hasGame ? '🎮' : '', 517, y, { s: 20, a: 'c' }], [pct(v), 588, y, { s: 19, w: 800, a: 'r', ...DK }], ['›', 607, y, { s: 26, a: 'c', ...DK }]]);
     });
     if (themes.length > 6) L([[`+${themes.length - 6} ünite (Ünite seçiminden)`, 455, 902, { s: 14, w: 700, a: 'c', c: '#fff' }]]);

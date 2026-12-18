@@ -19,7 +19,7 @@
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { mountParent, loadChild, weekRange, weekStart, when, labels, el, toaster } from './veli.js';
-  import { ring, barCls } from './ekran.js';
+  import { ring, barCls, shortSubj } from './ekran.js';
   const W = 1671, H = 941, st = document.getElementById('stage');
   (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
@@ -40,7 +40,7 @@
   c.subjects.slice(0, 10).forEach((s, i) => {
     const y = 488 + i * 42.5, gs = c.games.filter((g) => g.subject === s.id);
     const v = c.rate(c.att.filter((a) => a.oc.some((o) => gs.some((g) => g.outcomes.includes(o)))));
-    labels(st, W, H, [[ICON[s.id] || '📘', 313, y, { s: 22, a: 'c' }], [s.name, 352, y, { s: 17, w: 600, max: 126, ...DK }],
+    labels(st, W, H, [[ICON[s.id] || '📘', 313, y, { s: 22, a: 'c' }], [shortSubj(s.name), 352, y, { s: 17, w: 600, max: 126, ...DK }],
       [v == null ? '—' : pct(v), 690, y, { s: 19, w: 800, a: 'r', c: v == null ? '#7a86b0' : '#13235f' }]]);
     el(st, W, H, 'div', [484, y - 8, 630, y + 8], {}, 'bar').innerHTML = `<i class="${barCls(v ?? 0)}" style="width:${Math.round((v ?? 0) * 100)}%"></i>`;
   });
