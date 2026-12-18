@@ -427,18 +427,26 @@
     }
   }
   let saveTimer = null;
+  // Bugünkü oturum sayaçları (servis edilen sipariş, biten seviye, ipucu) kayıtla saklanır; gün değişince sıfırlanır.
+  // Değerlendirme sayfasının "Bugün" bölümü bunu okur. Kişisel veri içermez.
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const daily = { tasks: 0, levels: 0, hints: 0 };
+  const snap = () => { const x = K.api.snapshot(); x._daily = { day: today(), ...daily }; return x; };
   function save() {
     if (!bridge.embedded) return;
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250);
+    saveTimer = setTimeout(() => bridge.emit('save', { snapshot: snap() }), 250);
   }
+  function saveNow() { clearTimeout(saveTimer); if (bridge.embedded) bridge.emit('save', { snapshot: snap() }); }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
     if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    const dd = p.savedSnapshot && p.savedSnapshot._daily;
+    if (dd && dd.day === today()) for (const k of Object.keys(daily)) daily[k] = Math.max(0, Number(dd[k]) || 0);
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) jump(li); }
     render();
   });
-  bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
+  bridge.on('pause', saveNow);
 
   // ------------------------------------------------------------ eylem
   // Harness K.api.step'i doğrudan da çağırabilir; bu yüzden tepki K.on içinde, tıklama yalnız step çağırır.
@@ -453,7 +461,18 @@
     if (served) { sfx.bell(); pulse = { kind: 'ok', start: performance.now() }; }
     else if (tone2 === 'ok' && !id.startsWith('slice-') && !id.startsWith('key-')) { sfx.ok(); pulse = { kind: 'ok', start: performance.now() }; }
     if (tone2 === 'warn') { sfx.warn(); pulse = { kind: 'warn', start: performance.now() }; }
-    relay(S.events);
+    const evs = S.events || [];
+    if (served) daily.tasks += 1;
+    daily.levels += evs.filter((e) => e.type === 'level_completed').length;
+    daily.hints += evs.filter((e) => e.type === 'hint_used').length;
+    relay(evs);
+    if (S.done && evs.some((e) => e.type === 'level_completed')) {
+      // Oyun bitti: önce kayıt, kısa kutlamadan sonra kabuğa "bitti" bildirilir (kabuk değerlendirmeye geçer).
+      saveNow();
+      const n = Object.keys(S.completed || {}).length;
+      setTimeout(() => bridge.emit('game_completed', { levelsCompleted: n, levelsTotal: R.LEVELS.length }), FAST ? 0 : 2500);
+      return;
+    }
     save();
   }
   document.addEventListener('click', (e) => {

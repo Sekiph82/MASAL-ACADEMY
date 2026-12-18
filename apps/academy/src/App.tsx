@@ -16,7 +16,7 @@ function leaveFullscreen(): void {
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => undefined);
 }
 
-type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'game'; subject: Subject; game: MasalManifest; startLevelId?: string | null; fromHome?: boolean };
+type View = { kind: 'home' } | { kind: 'subject'; subject: Subject } | { kind: 'game'; subject: Subject; game: MasalManifest; startLevelId?: string | null };
 
 /** Öğrencinin Ayarlar ekranındaki ses tercihi (cihazda, oturuma göre). */
 function savedMute(): boolean {
@@ -42,7 +42,7 @@ export function App() {
       for (const s of want ? c.subjects : []) {
         const g = s.games.find((x) => x.id === want);
         // ?seviye=<levelId>: değerlendirme/görev ekranının önerdiği seviye (oyun yalnız açık seviyeye atlar)
-        if (g) { setView({ kind: 'game', subject: s, game: g, startLevelId: q.get('seviye'), fromHome: true }); break; }
+        if (g) { setView({ kind: 'game', subject: s, game: g, startLevelId: q.get('seviye') }); break; }
       }
       // Derslerim: ?ders=<id> o dersin oyun listesini açar
       const ders = !want && c.subjects.find((s) => s.id === q.get('ders'));
@@ -51,13 +51,17 @@ export function App() {
   }, []);
 
   if (view.kind === 'game') {
-    // Öğrenci ekranlarından açılan oyundan çıkınca oyun sonrası değerlendirmeye gidilir
+    // Oyun bitince ya da öğrenci yarıda bırakınca (Geri) — kayıt yazıldıktan sonra — o oyunun değerlendirme sayfasına
+    // gidilir. replace: tarayıcının Geri tuşu değerlendirmeden tekrar oyuna (döngüye) dönmez.
     const exit = () => {
       leaveFullscreen();
-      if (view.fromHome) window.location.href = `${import.meta.env.BASE_URL}giris/degerlendirme.html?oyun=${encodeURIComponent(view.game.id)}`;
-      else setView({ kind: 'subject', subject: view.subject });
+      window.location.replace(`${import.meta.env.BASE_URL}giris/degerlendirme.html?oyun=${encodeURIComponent(view.game.id)}&bitti=0`);
     };
-    return <GamePlayer game={view.game} muted={muted} startLevelId={view.startLevelId ?? null} onExit={exit} />;
+    const complete = () => {
+      leaveFullscreen();
+      window.location.replace(`${import.meta.env.BASE_URL}giris/degerlendirme.html?oyun=${encodeURIComponent(view.game.id)}&bitti=1`);
+    };
+    return <GamePlayer game={view.game} muted={muted} startLevelId={view.startLevelId ?? null} onExit={exit} onComplete={complete} />;
   }
 
   return (

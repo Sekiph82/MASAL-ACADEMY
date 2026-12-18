@@ -56,3 +56,7 @@ dialog::backdrop { background: #0006; }
   #feedback { right: 14px; bottom: calc(40vh + 78px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Game-Anything çekirdeğinin İngilizce "son beş oyun" paneli öğrenci arayüzünde gösterilmez (arayüz yalnız Türkçe;
+   oyun sonu sonuçları kabuktaki değerlendirme sayfasındadır). */
+[data-ga-run-history], [data-ga-history], [data-ga-history-label] { display: none !important; }

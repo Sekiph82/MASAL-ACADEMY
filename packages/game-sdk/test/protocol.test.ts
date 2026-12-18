@@ -43,6 +43,11 @@ describe('oyun olayı doğrulama', () => {
     expect(validateGameMessage(env('level_completed', p)).ok).toBe(false);
     expect(validateGameMessage(env('level_completed', { ...p, tasksIndependentCorrect: 1 })).ok).toBe(true);
   });
+  it('oyun bitti olayını yalnız seviye sayılarıyla kabul eder', () => {
+    expect(validateGameMessage(env('game_completed', { levelsCompleted: 16, levelsTotal: 16 })).ok).toBe(true);
+    expect(validateGameMessage(env('game_completed', { levelsCompleted: -1, levelsTotal: 16 })).ok).toBe(false);
+    expect(validateGameMessage(env('game_completed', { levelsCompleted: 1, levelsTotal: 16, name: 'x' })).ok).toBe(false);
+  });
   it('geçersiz aşama ve yardım düzeyini reddeder', () => {
     expect(validateGameMessage(env('level_started', { levelId: 'L1', phase: 'boss' })).ok).toBe(false);
     expect(validateGameMessage(env('hint_used', { levelId: 'L1', taskId: 'T', hintLevel: 4 })).ok).toBe(false);

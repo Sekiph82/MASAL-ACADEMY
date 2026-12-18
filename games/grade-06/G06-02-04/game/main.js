@@ -868,7 +868,7 @@
     render();
   });
   bridge.on('set_muted', (p) => { muted = !!p.muted; });
-  bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: snap() }); });
+  bridge.on('pause', () => { clearTimeout(saveTimer); if (bridge.embedded) bridge.emit('save', { snapshot: snap() }); });
 
   // ------------------------------------------------------------ eylem
   function onStep(action) {
@@ -882,7 +882,15 @@
     } else if (S.feedback?.tone === 'ok' && !evs.some((e) => e.type === 'sim')) { sfx.ok(); anim.react = 'happy'; anim.reactUntil = now + 1400; }
     if (evs.some((e) => e.type === 'level_completed')) view.session.levels += 1;
     if (S.feedback?.tone === 'warn') { sfx.warn(); anim.react = 'think'; anim.reactUntil = now + 2200; }
-    relay(evs); save();
+    relay(evs);
+    if (S.done && evs.some((e) => e.type === 'level_completed')) {
+      // Oyun bitti: hemen kaydet, kısa kutlamadan sonra kabuğa bildir (kabuk değerlendirme sayfasına geçer).
+      clearTimeout(saveTimer); if (bridge.embedded) bridge.emit('save', { snapshot: snap() });
+      const n = Object.keys(S.completed || {}).length;
+      setTimeout(() => bridge.emit('game_completed', { levelsCompleted: n, levelsTotal: R.LEVELS.length }), FAST ? 0 : 2500);
+      return;
+    }
+    save();
   }
   function burst() {
     if (still()) return;

@@ -62,6 +62,7 @@
   "fb.denCount": "Payda, bütünün kaç eş parçaya bölündüğüdür. Pizzadaki tüm dilimleri say.",
   "fb.stepOk": "Doğru! Sıradaki adıma geç.",
   "fb.taskOk": "Sipariş doğru: {r}. Servis edildi!",
+  "fb.allDone": "Tüm siparişleri tamamladın! Şimdi değerlendirme sayfanı açıyoruz.",
   "intro.concept": "Müşteri {a}/{b} istiyor. Önce tahmin et, sonra pizzayı kesip gör.",
   "intro.make": "Sipariş {a}/{b}: pizzayı kes, dilimleri seç, defterine kesri yaz.",
   "intro.judge": "Çırak pizzayı kesti. Dilimler gerçekten eşit mi?",

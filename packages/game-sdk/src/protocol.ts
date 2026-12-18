@@ -69,6 +69,12 @@ export interface SavePayload {
   snapshot: unknown;
 }
 
+/** Oyunun tüm seviyeleri bitti (son seviye tamamlandı). Öncesinde güncel `save` gönderilir. */
+export interface GameCompletedPayload {
+  levelsCompleted: number;
+  levelsTotal: number;
+}
+
 export interface GameEventMap {
   ready: ReadyPayload;
   level_started: LevelStartedPayload;
@@ -77,6 +83,7 @@ export interface GameEventMap {
   hint_used: HintUsedPayload;
   level_completed: LevelCompletedPayload;
   save: SavePayload;
+  game_completed: GameCompletedPayload;
 }
 export type GameEventType = keyof GameEventMap;
 
@@ -182,6 +189,7 @@ const gameEventChecks: Record<GameEventType, Check> = {
   hint_used: shape({ levelId: id, taskId: id, hintLevel: hint }),
   level_completed: shape({ levelId: id, phase, tasksTotal: nat, tasksCorrect: nat, tasksIndependentCorrect: nat }),
   save: shape({ snapshot: json(512 * 1024) }),
+  game_completed: shape({ levelsCompleted: nat, levelsTotal: nat }),
 };
 
 const hostCommandChecks: Record<HostCommandType, Check> = {

@@ -260,8 +260,10 @@
 
   // ---------------------------------------------------------------- durum yardımcıları
   const level = (S) => LEVELS[S.li];
-  const task = (S) => S.tasks[level(S).id][S.ti];
-  const step = (S) => task(S).steps[S.si];
+  // Oyun bitince S.ti son seviyenin görev sayısına eşit kalır; görünüm/kaynak çağrıları son göreve kıstırılır
+  // (önceden undefined döndüğü için görünüm çöküyor ve oyun sonunda ekran donuyordu).
+  const task = (S) => { const list = S.tasks[level(S).id]; return list[Math.min(S.ti, list.length - 1)]; };
+  const step = (S) => { const st = task(S).steps; return st[Math.min(S.si, st.length - 1)]; };
   const independent = (S) => level(S).phase === 'independent';
   const fieldSteps = (S) => task(S).steps.filter((s) => s.kind === 'field');
 
@@ -319,7 +321,7 @@
     if (S.ti >= lv.count) {
       emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: r.total, tasksCorrect: r.correct, tasksIndependentCorrect: r.independent } });
       S.completed[lv.id] = { correct: r.correct, total: r.total, independent: r.independent };
-      if (S.li + 1 >= LEVELS.length) { S.done = true; return; }
+      if (S.li + 1 >= LEVELS.length) { S.done = true; S.focus = null; S.feedback = { key: 'fb.allDone', tone: 'ok' }; return; }
       startLevel(S, S.li + 1);
       return;
     }
@@ -419,6 +421,7 @@
       return S;
     },
     actions(S) {
+      if (S.done) return [];
       const st = step(S);
       const acts = [];
       const T = task(S);

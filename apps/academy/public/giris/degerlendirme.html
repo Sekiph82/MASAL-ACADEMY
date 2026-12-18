@@ -19,15 +19,44 @@ const cat = await catalog();
 const games = cat.subjects.flatMap((s) => s.games.map((g) => ({ ...g, subjectName: s.name })));
 const g = games.find((x) => x.id === q.get('oyun')) || games[0];
 const { head, body, c } = await page({ title: 'Oyun Sonrası Değerlendirme', sub: g ? `${g.title} • ${g.subjectName}` : '', icon: '📋', back: 'ana.html' });
-head.append(h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, '▶ Oyuna dön'), h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ana.html') }, '🏠 Ana sayfa'));
+// Oyuna dönüş replace ile: oyundan çıkınca yine bu sayfaya gelinir; tarayıcı geçmişinde oyun↔değerlendirme döngüsü birikmez.
+const go = (url) => location.replace(url);
+head.append(h('button', { class: 'btn', type: 'button', onclick: () => go(play(g.id)) }, '▶ Oyuna dön'), h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ana.html') }, '🏠 Ana sayfa'));
 const A = c.st.attempts.filter((a) => String(a.familyId || '').startsWith(g.id)).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 const L = (lid) => g.levels.find((l) => l.levelId === lid), lidOf = (a) => String(a.familyId).split(':')[0];
+const rate = (l) => (l.length ? l.filter((a) => a.correct).length / l.length : null);
+const snap0 = c.st.saves[g.id] || {}, ls0 = levelState(c.st.saves[g.id]);
+const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, todayKey = dayKey(new Date());
+if (q.get('bitti') === '1' || snap0.done) body.append(h('p', { class: 'card ok', role: 'status' }, q.get('bitti') === '1'
+  ? `🎉 Tebrikler! ${g.title} oyununun bütün seviyelerini bitirdin. Aşağıda bugünkü çalışmanı ve oyunun genel değerlendirmesini görebilirsin.`
+  : `✓ ${g.title} oyununu bitirdin. İstersen önerilen seviyeleri tekrar oynayabilirsin.`));
+// --- Bugün: bu cihazda bugün bu oyunda yapılan çözümler (deneme kayıtları) + oyunun gün sayaçları (_daily)
+{
+  const T = A.filter((a) => a.at && dayKey(new Date(a.at)) === todayKey);
+  const dd = snap0._daily && snap0._daily.day === todayKey ? snap0._daily : null;
+  const lvT = [...new Set(T.map(lidOf))].map(L).filter(Boolean);
+  const tasksT = dd && Number.isFinite(Number(dd.tasks)) ? Number(dd.tasks) : new Set(T.map((a) => String(a.questionId).split(':')[0])).size;
+  body.append(h('h2', { class: 'sec' }, '📅 Bugün'));
+  if (!T.length && !dd) body.append(h('p', { class: 'card' }, `Bugün ${g.title} oyununda henüz çözüm yapmadın.`));
+  else body.append(h('div', { class: 'grid', style: { '--cols': 4 } },
+    h('div', { class: 'card stat' }, h('p', {}, '✅ Biten görev'), h('p', { class: 'big' }, tasksT), h('p', { class: 'muted' }, `${T.length} çözüm adımı`)),
+    h('div', { class: 'card stat' }, h('p', {}, '🎯 Doğru adım'), h('p', { class: 'big' }, T.length ? pct(rate(T)) : '—'), h('p', { class: 'muted' }, `${T.filter((a) => a.correct).length} / ${T.length} doğru`)),
+    h('div', { class: 'card stat' }, h('p', {}, '💡 İpucu'), h('p', { class: 'big' }, T.filter((a) => a.helpLevel).length), h('p', { class: 'muted' }, `ipucuyla adım • ipucusuz doğru ${T.filter((a) => a.correct && !a.helpLevel).length}`)),
+    h('div', { class: 'card stat' }, h('p', {}, '🧗 Seviye'), h('p', { class: 'big' }, dd && Number(dd.levels) ? `+${Number(dd.levels)}` : lvT.length), h('p', { class: 'muted' }, dd && Number(dd.levels) ? `bugün tamamlanan • ${lvT.length} seviyede çalıştın` : 'bugün çalıştığın seviye'))));
+  if (lvT.length) body.append(h('p', { class: 'card' }, `Bugün çalıştığın seviyeler: ${lvT.map((l) => `${g.levels.indexOf(l) + 1}. ${l.title}`).join(' • ')}`));
+}
+// --- Genel: oyunun tamamındaki ilerleme
+const doneN = Object.keys(ls0.completed).filter((id) => L(id)).length, totalN = g.levels.length;
+body.append(h('h2', { class: 'sec' }, '📊 Genel'), h('div', { class: 'card' },
+  h('div', { class: 'row' }, h('h3', {}, `${doneN} / ${totalN} seviye tamamlandı`), h('span', { class: 'sp' }),
+    h('span', { class: `chip ${ls0.done ? 'ok' : doneN ? 'warn' : 'lock'}` }, ls0.done ? '✓ Oyun bitti' : doneN ? 'Devam ediyor' : 'Yeni başladın')),
+  prog(totalN ? doneN / totalN : 0, `${g.title} seviye ilerlemesi`),
+  h('p', { class: 'muted' }, ls0.done ? 'Bütün seviyeleri bitirdin.' : `Şu anki seviye: ${g.levels[ls0.li] ? `${ls0.li + 1}. ${g.levels[ls0.li].title}` : '—'}`)));
 if (!A.length) {
   body.append(empty('📝', 'Henüz değerlendirilecek çözüm yok', `${g.title} oyununda görev çözdükçe burada soru soru sonuçların, kazanımların ve önerilen tekrarların görünür.`,
-    h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, '▶ Oyuna başla')));
+    h('button', { class: 'btn', type: 'button', onclick: () => go(play(g.id)) }, '▶ Oyuna başla')));
 } else {
   const ind = A.filter((a) => a.novel), exam = A.filter((a) => a.phase === 'exam' || a.phase === 'assessment');
-  const rate = (l) => (l.length ? l.filter((a) => a.correct).length / l.length : null);
   body.append(h('div', { class: 'grid', style: { '--cols': 4 } },
     h('div', { class: 'card stat' }, h('p', {}, '🧩 Çözüm adımı'), h('p', { class: 'big' }, A.length), h('p', { class: 'muted' }, `doğru ${pct(rate(A))}`)),
     h('div', { class: 'card stat' }, h('p', {}, '🧑‍🎓 Bağımsız görev'), h('p', { class: 'big' }, ind.length ? pct(rate(ind)) : '—'), h('p', { class: 'muted' }, `${ind.filter((a) => a.correct).length} / ${ind.length} doğru`)),
@@ -49,14 +78,14 @@ if (!A.length) {
     const open = e.index <= ls.unlocked;
     return h('div', { class: 'card lvl' }, h('span', { class: 'n', 'aria-hidden': 'true' }, e.index + 1),
       h('div', {}, h('h3', {}, e.title), h('p', { class: 'muted' }, `Bu beceride ${e.n} hatalı adımın var; bu seviyeyi tekrar oynamanı öneriyoruz.`)),
-      h('button', { class: `btn ${open ? '' : 'grey'}`, type: 'button', disabled: !open, onclick: () => (location.href = play(g.id, e.levelId)) }, open ? 'Seviyeye git' : '🔒'));
+      h('button', { class: `btn ${open ? '' : 'grey'}`, type: 'button', disabled: !open, onclick: () => go(play(g.id, e.levelId)) }, open ? 'Seviyeye git' : '🔒'));
   })) : h('p', { class: 'card ok' }, '✓ Hatalı adımların bir beceride toplanmıyor; tekrar önerisi yok.'));
   // Tekrar ölçüm
   const snap = c.st.saves[g.id] || {}, retest = (snap.retest || []).length || (snap.pendingRetest || []).length;
   body.append(h('h2', { class: 'sec' }, '📏 Tekrar ölçüm'), h('div', { class: 'card row' },
     h('p', { style: { flex: 1 } }, retest ? `Sınavda yanlış yaptığın ${retest} soru için farklı sayılarla ve farklı bağlamla tekrar ölçüm hazır. Önce önerilen seviyeleri tekrar et, sonra devam et.`
       : snap.done ? '✓ Oyunu bitirdin. Sınavdaki yanlışların için tekrar ölçüm tamamlandı ya da gerekmedi.' : 'Sınav seviyesinde yanlış yaparsan, oyun sonunda aynı kazanımı farklı sorularla yeniden ölçer.'),
-    retest ? h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, '▶ Tekrar ölçüme geç') : null));
+    retest ? h('button', { class: 'btn', type: 'button', onclick: () => go(play(g.id)) }, '▶ Tekrar ölçüme geç') : null));
   // Soru bazında sonuçlar
   const byQ = new Map(); for (const a of A) { const e = byQ.get(a.questionId) || { tries: [], a }; e.tries.push(a); e.a = a; byQ.set(a.questionId, e); }
   const rows = [...byQ.values()].reverse().slice(0, 60);

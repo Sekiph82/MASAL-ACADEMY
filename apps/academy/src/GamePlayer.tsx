@@ -9,14 +9,37 @@ interface Props {
   game: MasalManifest;
   muted: boolean;
   startLevelId?: string | null;
+  /** Öğrenci oyundan çıkınca (Geri) — ilerleme kaydedildikten sonra çağrılır. */
   onExit: () => void;
+  /** Oyun bittiğinde (game_completed) — son kayıt yazıldıktan sonra çağrılır. Verilmezse onExit kullanılır. */
+  onComplete?: () => void;
 }
 
+/** Geri'de oyunun kaydını bekleme üst sınırı (ms); oyun yanıt vermezse yine de çıkılır. */
+const LEAVE_WAIT_MS = 1200;
+/** Çıkışta bekleyen kayıt/deneme yazımları için en uzun bekleme (ms). */
+const FLUSH_MAX_MS = 8000;
+
 /** Oyunu izole iframe içinde çalıştırır; yalnız doğrulanmış SDK mesajlarını kabul eder. */
-export function GamePlayer({ game, muted, startLevelId = null, onExit }: Props) {
+export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplete }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const host = useRef<GameHost | null>(null);
   const [ready, setReady] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  // Son kayıt yazımı (IndexedDB) ve bir sonraki 'save' olayını bekleyenler: çıkışta ilerleme kaybolmasın.
+  const saving = useRef<Promise<void>>(Promise.resolve());
+  const saveWaiters = useRef<Array<() => void>>([]);
+  // Yazımı süren deneme kayıtları: sayfadan ayrılmadan önce tamamlanmaları beklenir (son adımlar kaybolmasın).
+  const pending = useRef(new Set<Promise<unknown>>());
+  // Üst sınır: normal oyunda bekleyen yazım ~0'dır; olağandışı yoğunlukta (ör. otomatik oynatma) çıkış yine de kilitlenmez.
+  const flushed = () =>
+    Promise.race([
+      Promise.all([saving.current, ...pending.current]).then(() => undefined),
+      new Promise<void>((res) => setTimeout(res, FLUSH_MAX_MS)),
+    ]);
+  const done = useRef(false);
+  const exitRef = useRef({ onExit, onComplete });
+  exitRef.current = { onExit, onComplete };
 
   useEffect(() => {
     const h = new GameHost({
@@ -45,16 +68,26 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit }: Props) 
     });
     // Çevrimdışı otomatik kayıt: oyun ilerlemesi ve denemeler cihazda (IndexedDB) tutulur.
     h.on('save', (p) => {
-      void getStore().then((db) => db.saveGame(game.id, p.snapshot)).catch((e) => console.warn('[masal] kayıt hatası', e));
+      saving.current = getStore().then((db) => db.saveGame(game.id, p.snapshot)).catch((e) => console.warn('[masal] kayıt hatası', e));
+      const waiters = saveWaiters.current.splice(0);
+      waiters.forEach((fn) => fn());
+    });
+    // Oyun bitti: son kayıt yazılınca kabuk değerlendirme sayfasına geçer.
+    h.on('game_completed', () => {
+      if (done.current) return;
+      done.current = true;
+      void flushed().then(() => (exitRef.current.onComplete ?? exitRef.current.onExit)());
     });
     h.on('attempt', (p) => {
       const at = new Date().toISOString();
-      void getStore()
+      const w = getStore()
         .then(async (db) => {
           learnerId ??= (await db.profile()).learnerId;
           await db.addAttempt(toAttempt(game, learnerId, p, { attemptId: uuid(), at }));
         })
-        .catch((e) => console.warn('[masal] deneme kaydı hatası', e));
+        .catch((e) => console.warn('[masal] deneme kaydı hatası', e))
+        .finally(() => pending.current.delete(w));
+      pending.current.add(w);
     });
     host.current = h;
     return () => h.dispose();
@@ -66,11 +99,24 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit }: Props) 
     if (ready) host.current?.send('set_muted', { muted });
   }, [muted, ready]);
 
+  /** Geri: oyundan güncel kaydı iste (pause → save), yazılmasını bekle, sonra çık. */
+  const leave = () => {
+    if (done.current) return;
+    done.current = true;
+    setLeaving(true);
+    const gotSave = new Promise<void>((res) => {
+      saveWaiters.current.push(res);
+      setTimeout(res, LEAVE_WAIT_MS);
+    });
+    if (!host.current?.send('pause', {})) saveWaiters.current.splice(0).forEach((fn) => fn());
+    void gotSave.then(flushed).then(() => exitRef.current.onExit());
+  };
+
   return (
     <section className="player" aria-label={game.title}>
       <header className="player-bar">
-        <button type="button" className="btn ghost" onClick={onExit}>
-          ← Geri
+        <button type="button" className="btn ghost" onClick={leave} disabled={leaving} aria-busy={leaving}>
+          {leaving ? 'Kaydediliyor…' : '← Geri'}
         </button>
         <h2>{game.title}</h2>
       </header>
