@@ -311,12 +311,15 @@
     const lanes = { 1: 0, '-1': 0 }; const baseY = FLOOR - Math.max(oh, 150) - 46; // robot başı etiketlerinin üstünde
     g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, ay); g.lineTo(cx, baseY - 70); g.stroke(); g.setLineDash([]);
     for (const f of S.f) {
-      if (f.on === false || (f.n === 0 && !f.q) || (f.hidden && !reveal)) continue;
+      if (f.on === false || (f.n === 0 && !f.q) || (f.hidden && !reveal) || (st && st.hide)) continue; // st.hide: yön soran adımda ok cevabı vermesin
       const lane = Math.min(3, lanes[f.dir]++); const y = baseY - lane * 40;
-      const dir = f.drawnWrong && !reveal ? -f.dir : f.dir; const len = (f.q ? 4 : f.n) * ppn;
+      // yanlış çizim iddiası: öğrenci düzeltene kadar (cetvel adımında da) ok yanlış yönde durur
+      const wrongNow = !reveal || (st && st.k === 'ruler');
+      const dir = f.drawnWrong && wrongNow ? -f.dir : f.dir; const len = (f.q ? 4 : f.n) * ppn;
       const start = f.wrongStart && !reveal ? cx + dir * 110 : cx;
       arrow(start, y, dir * len, fColor(dir), { w: 14, ticks: ppn >= 14 ? ppn : 0, dashed: !!f.q });
-      label(f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`, start + dir * (len + 58), y, '#fff', fColor(dir), 17);
+      // etiket okun ucunda değil ortasında: sahne sola kayınca sola bakan okun etiketi soru panelinin altında kalmasın
+      label(f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`, start + dir * Math.max(len / 2, 60), y, '#fff', fColor(dir), 17);
     }
     if (T.balancer && S.balance) { const y = baseY - 90; arrow(cx, y, S.balance * ppn, COL.bal, { w: 14 }); label(`${t('world.balF')} ${Math.abs(S.balance)} N`, cx + Math.sign(S.balance) * (Math.abs(S.balance) * ppn + 80), y, '#fff', COL.bal, 17); }
     g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, ay, 8, 0, 7); g.fill(); g.strokeStyle = '#1d1446'; g.lineWidth = 3; g.stroke();
@@ -557,7 +560,9 @@
     const k = kin(T, now); const net = R.netOf(S.f) + (T.balancer ? S.balance : 0);
     const vert = T.scene === 'lift'; const dirW = (d) => (vert ? (d > 0 ? '↑' : '↓') : (d > 0 ? '→' : '←'));
     const fs = S.f.filter((f) => f.on !== false && (f.n || f.q)).map((f) => `${f.id} ${f.q ? '?' : f.n} N ${dirW(f.dir)}`).join(' · ') || '—';
-    const hideNet = R.isExam(S) || S.f.some((f) => f.q || f.hidden);
+    // bileşkeyi soran (num/cetvel) ya da deneyden önce tahmin isteyen adımda bileşke gösterilmez
+    const st = R.step(S); const asks = st && (st.k === 'num' || st.k === 'ruler' || (st.k === 'pick' && T.steps.slice(S.si + 1).some((x) => x.k === 'run')));
+    const hideNet = R.isExam(S) || S.f.some((f) => f.q || f.hidden) || !!asks;
     let stt = 'still';
     if (!k.sim) stt = T.v0 ? 'moving' : 'still';
     else if (k.v === 0) stt = k.sim.events.includes('stopped') && k.tt > 0 ? 'stopped' : 'still';

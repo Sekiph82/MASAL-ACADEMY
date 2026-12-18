@@ -136,13 +136,13 @@
 
 - **Soru:** İlerleyen topa uygun yönde kuvvet uygulayarak farklı hedefe yönlendir.
 - **Arka plan / sahne:** arena / ball
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** daily/ball, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** soru-paneli → deneyi-baslat → hiz-olcumu → sonucu-kaydet → soru-paneli
-- **Başlangıç:** v0=1; F1 3 N yukarı (kapalı); net 0 N
+- **Başlangıç:** v0=1; F1 6 N sola (kapalı); net 0 N
 - **Beklenen sonuç:** Cisim aynı süratle hareketine devam eder (net kuvvet 0, durmaz). Çözüm: Kuvvet hareket yönünü değiştirebilir.
-- **Animasyonlar:** robot-blue.idle, obj.steady, dyn-dial.needle, graph.v-t, student-girl.point, student.happy|think (geri bildirim)
-- **Doğrulama:** seçim = "Yukarı doğru" | deney çalıştırılır; gözlenen hareket beklenen sonuçla karşılaştırılır | seçim = "Hareket yönünü değiştirdi"
+- **Animasyonlar:** robot-blue.idle, obj.slower, obj.stop, obj.startL, obj.faster, dyn-dial.needle, graph.v-t, student-girl.point, student.happy|think (geri bildirim)
+- **Doğrulama:** seçim = "Sola doğru (harekete ters)" | deney çalıştırılır; gözlenen hareket beklenen sonuçla karşılaştırılır | seçim = "Hareket yönünü değiştirdi"
 - **Yanlışta öğretim/telafi:** E_EFFECT→S2; tekrar seviyeleri: 2; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
 ## 012 · S2 Kuvvetin etkileri · öğrenme

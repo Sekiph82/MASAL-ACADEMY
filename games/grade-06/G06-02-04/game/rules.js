@@ -106,6 +106,8 @@
   function resetStep(S) {
     S.val = ''; S.arrow = 0; S.sel = []; S.pick = null; S.placed = {}; S.chosen = null; S.ordered = []; S.slots = {}; S.combos = []; S.pt = null;
     const st = step(S);
+    // çok aşamalı görev: adım yeni aşamanın kuvvetlerini getirir (sahne ve veri paneli o aşamayı gösterir)
+    if (st && st.fs) S.f = st.fs.map((f, i) => ({ ...f, id: `F${i + 1}`, on: !f.off }));
     if (st && (st.k === 'set' || st.k === 'combo' || st.k === 'dirs')) S.stepBase = JSON.parse(JSON.stringify(S.f));
   }
   function startLevel(S, li) {
