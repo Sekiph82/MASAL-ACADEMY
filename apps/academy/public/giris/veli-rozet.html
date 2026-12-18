@@ -9,9 +9,9 @@
 <style>
   /* Sahibin veli "Rozetler & Başarılar" görseli (1672×941) birebir sahne; örnek rozetler ve sayılar silindi. Rozetler yalnız
      çocuğun kendi ilerlemesinden; yarış/sıralama yok. Tarih yalnız kayıtta bulunan olaylar için yazılır. */
-  .medal { border: 0; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; font-size: 3cqw;
-    background: radial-gradient(circle at 35% 30%, #fff6c8, #ffc83d 55%, #d48a00); box-shadow: 0 0 0 .3cqw #ffe27a, 0 .3cqw .6cqw #0006; }
-  .medal.off { background: radial-gradient(circle at 35% 30%, #e9edf7, #aab4cc 60%, #7d89a8); box-shadow: 0 0 0 .3cqw #c6cde0, 0 .3cqw .6cqw #0005; filter: grayscale(.6); }
+  .medal { border: 0; padding: 0; cursor: pointer; background: var(--b) center / contain no-repeat; filter: drop-shadow(0 .2cqw .3cqw #0008); position: absolute; }
+  .medal.off { filter: grayscale(1) opacity(.55); }
+  .medal.off::after { content: '🔒'; position: absolute; right: 2%; bottom: 4%; font-size: 1.6cqw; filter: none; }
   .medal:focus-visible { outline: 3px solid #ffd43b; outline-offset: 3px; }
   .row { background: #fff; border-radius: .9cqw; box-shadow: 0 .1cqw .3cqw #0a144622; }
 </style>
@@ -39,7 +39,7 @@
   // rozet ızgarası (5 × 2)
   B.forEach((b, i) => {
     const cx = 360 + (i % 5) * 135, cy = i < 5 ? 510 : 650;
-    const m = el(st, W, H, 'button', [cx - 46, cy - 46, cx + 46, cy + 46], {}, `medal${b.has ? '' : ' off'}`); m.type = 'button'; m.textContent = b.has ? b.icon : '🔒';
+    const m = el(st, W, H, 'button', [cx - 46, cy - 46, cx + 46, cy + 46], {}, `medal${b.has ? '' : ' off'}`); m.type = 'button'; m.style.setProperty('--b', `url("${b.img}")`);
     m.setAttribute('aria-label', `${b.name}: ${b.has ? 'kazanıldı' : `${b.v}/${b.t}`}`);
     m.onclick = () => say(`${b.name}: ${b.rule}. ${b.has ? 'Kazanıldı 🎉' : `İlerleme ${b.v} / ${b.t}.`}`);
     labels(st, W, H, [[b.name, cx, cy + 60, { s: 15, w: 800, a: 'c' }]]);

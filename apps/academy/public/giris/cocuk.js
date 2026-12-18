@@ -29,6 +29,9 @@ export async function summarize(sid) {
 }
 
 
+/** Rozet amblemleri (öğrenci, öğretmen ve veli ekranlarında aynı resim): public/rozet/<anahtar>.webp, badges() sırasıyla. */
+export const BADGE_KEYS = ['yildiz', 'ilk-oyun', 'gorev', 'dikkatli', 'bitirici', 'usta', 'tum-seviye', 'kazanim-avci', 'iki-ders', 'sampiyon'];
+export const badgeImg = (k) => `../rozet/${k}.webp`;
 /** Rozetler (öğretmen "Rozet ve Ödüller" ile aynı kurallar): yalnız çocuğun kendi ilerlemesinden. */
 export function badges(c) {
   const careful = Object.values(c.st.saves).reduce((a, s) => a + Object.values(s?.taskStars || {}).filter((x) => x === 3).length, 0);
@@ -37,5 +40,5 @@ export function badges(c) {
     ['🧠', 'Dikkatli Çözücü', '5 görevi ipucusuz 3 yıldızla bitir', careful, 5], ['🏆', 'Oyun Bitirici', 'Bir oyunu bitir', c.done.length, 1],
     ['🥇', 'Usta', '250 yıldız', c.stars, 250], ['🧩', 'Tüm Seviyeler', 'Açık oyunların tüm seviyeleri', c.lvDone, Math.max(1, c.totalLv)],
     ['🎯', 'Kazanım Avcısı', '3 kazanımda ipucusuz yeni görev doğru', c.mastered.size, 3], ['🌍', 'İki Ders', 'İki farklı dersin oyununu oyna', subj, 2], ['👑', 'Arena Şampiyonu', '480 yıldız', c.stars, 480]];
-  return L.map(([icon, name, rule, v, t]) => ({ icon, name, rule, v: Math.min(v, t), t, has: v >= t }));
+  return L.map(([icon, name, rule, v, t], i) => ({ icon, img: badgeImg(BADGE_KEYS[i]), name, rule, v: Math.min(v, t), t, has: v >= t }));
 }

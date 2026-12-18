@@ -88,7 +88,7 @@
     const L = (l) => labels(layer, W, H, l), E = (t, b, s, c) => { const e = el(layer, W, H, t, b, s, c); if (t === 'button') { e.type = 'button'; e.style.pointerEvents = 'auto'; } return e; };
     const all = tasksOf().map((t) => ({ t, ...stat(t) }));
     const cnt = { run: all.filter((x) => x.s === 'run').length, done: all.filter((x) => x.s === 'done').length, plan: all.filter((x) => x.s === 'plan').length, soon: all.filter((x) => x.soon).length };
-    L([[`${rows.length} Öğrenci`, 373, 290, { s: 25, w: 800, max: 150, ...DK }], [String(cnt.run), 580, 290, { s: 30, w: 800, ...DK }], [String(cnt.done), 762, 290, { s: 30, w: 800, ...DK }],
+    L([[`${rows.length} Öğrenci`, 373, 290, { s: 24, w: 800, max: 112, ...DK }], [String(cnt.run), 580, 290, { s: 30, w: 800, ...DK }], [String(cnt.done), 762, 290, { s: 30, w: 800, ...DK }],
       [String(all.filter((x) => x.s === 'run' && x.prog > 0).length), 948, 290, { s: 30, w: 800, ...DK }], [String(cnt.plan), 1150, 290, { s: 30, w: 800, ...DK }]]);
     const num = [all.length, cnt.run, cnt.done, cnt.soon];
     TABS.forEach(([n, , x0, x1], i) => { const b = E('button', [x0, 343, x1, 375], {}, `tab${tab === i ? ' on' : ''}`); b.textContent = i ? `${n} (${num[i]})` : n; b.setAttribute('aria-pressed', tab === i); b.onclick = () => { tab = i; draw(); }; });
@@ -110,7 +110,7 @@
     if (list.length > 4) L([[`+${list.length - 4} görev daha (bitiş tarihine göre ilk 4)`, 1640, 668, { s: 15, w: 700, a: 'r', c: '#fff' }]]);
     // planlanan görev kartları
     const plan = all.filter((x) => x.s === 'plan').sort((a, b) => a.t.start.localeCompare(b.t.start));
-    if (!plan.length) L([['Planlanmış görev yok. Başlangıç tarihi ileride olan görevler burada görünür.', 970, 820, { s: 20, w: 700, a: 'c', ...DK }]]);
+    if (!plan.length) L([['Planlanmış görev yok.', 511, 800, { s: 20, w: 800, a: 'c', max: 400, ...DK }], ['Başlangıç tarihi ileride olan görevler burada görünür.', 511, 832, { s: 15, w: 700, a: 'c', max: 400, ...DK }]]);
     plan.slice(0, 3).forEach(({ t, g }, i) => {
       const x0 = [298, 744, 1188][i], x1 = [724, 1168, 1642][i], [ic, a, b2] = ICON[g?.subject] || ['🎮', '#e3e8f5', '#8d99cc'], o = oc(t.outcome);
       const c = E('div', [x0, 746, x1, 896], { pointerEvents: 'auto' }, 'card');

@@ -25,7 +25,7 @@ body.append(h('div', { class: 'grid', style: { '--cols': 4 } },
   h('button', { class: 'card stat tile', type: 'button', onclick: () => (location.href = 'ogrenci-rutbe.html') }, h('p', {}, '🛡️ Rütbem'), h('p', { class: 'big', style: { fontSize: '2.1cqw' } }, RANK_NAMES[c.rank]), h('p', { class: 'muted' }, c.rank < 3 ? `Sonraki: ${RANKS[c.rank + 1] - c.stars} yıldız ›` : 'En yüksek rütbe ›'))));
 body.append(h('h2', { class: 'sec' }, `Rozetlerim (${got} / ${B.length})`),
   h('div', { class: 'grid', style: { '--cols': 5 } }, B.map((b) => h('div', { class: 'card stat', style: { opacity: b.has ? 1 : 0.8 } },
-    h('p', { style: { fontSize: '3.6cqw', lineHeight: 1, filter: b.has ? 'none' : 'grayscale(1)' }, 'aria-hidden': 'true' }, b.icon),
+    h('img', { src: b.img, alt: '', 'aria-hidden': 'true', style: { width: '6.4cqw', height: '6.4cqw', objectFit: 'contain', filter: b.has ? 'none' : 'grayscale(1)', opacity: b.has ? 1 : 0.55 } }),
     h('h3', { style: { margin: '.4cqw 0 .2cqw' } }, b.name), h('p', { class: 'muted', style: { fontSize: '1.2cqw' } }, b.rule),
     prog(b.v / b.t, `${b.name} ilerlemesi`), b.has ? h('span', { class: 'chip ok' }, '✓ Kazanıldı') : h('span', { class: 'chip' }, `${b.v} / ${b.t}`)))));
 body.append(h('p', { class: 'card', style: { marginTop: '1.2cqw' } }, '🔒 Ödüller satın alınmaz ve kaybedilmez; yalnız öğrenerek kazanılır. Sınıf sıralaması yoktur: kendi ilerlemenle yarışırsın.'));

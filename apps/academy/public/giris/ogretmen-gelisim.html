@@ -34,6 +34,7 @@
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { masteredSet } from './ustalik.js';
+  import { badgeImg } from './cocuk.js';
   import { mountTeacher, loadClass, loadGames, dialog } from './ogretmen.js';
   import { labels, el, barCls, ring } from './ekran.js';
   import { toaster, fit, progressOf, GAME_LEVELS, RANKS, RANK_NAMES } from './ogrenci-veri.js';
@@ -133,10 +134,11 @@
       ['📅', 295, 892, { s: 22, a: 'c' }], ['Bu Hafta Çözülen Adım', 328, 892, { s: 19, ...DK }], [String(wk), 655, 892, { s: 19, a: 'r', w: 800, ...DK }]]);
     E('div', [470, 844, 600, 858], {}, 'bar').innerHTML = `<i class="${barCls(sv)}" style="width:${Math.round(sv * 100)}%"></i>`;
     // rozetler (rekabetsiz, yalnız kendi ilerlemesi)
-    const B = [['🎮', 'İlk Oyun', r.active], ['🏁', 'İlk Seviye', r.lvDone >= 1], ['🧠', 'Dikkatli', careful >= 5], ['🏆', 'Oyun Bitirici', doneG >= 1], ['⭐', 'Yıldız', r.stars >= 60]];
+    const B = [['ilk-oyun', 'İlk Oyun', r.active], ['gorev', 'Görev Tamamlayıcı', r.lvDone >= 1], ['dikkatli', 'Dikkatli Çözücü', careful >= 5], ['bitirici', 'Oyun Bitirici', doneG >= 1], ['yildiz', 'Yıldız Toplayıcı', r.stars >= 60]];
     B.forEach(([ic, nm, on], i) => {
       const x = 738 + i * 86;
-      L([[ic, x, 832, { s: 46, a: 'c', cls: on ? '' : 'off' }], [nm, x, 884, { s: 15, a: 'c', w: 700, ...DK }]]);
+      const im = el(layer, W, H, 'img', [x - 34, 798, x + 34, 866], { objectFit: 'contain', filter: on ? 'none' : 'grayscale(1)', opacity: on ? 1 : 0.45 }); im.src = badgeImg(ic); im.alt = '';
+      L([[nm, x, 884, { s: 13, a: 'c', w: 700, max: 84, ...DK }]]);
     });
     layer.querySelectorAll('.off').forEach((e) => { e.style.filter = 'grayscale(1)'; e.style.opacity = '.35'; });
     // notlar ve öneriler
