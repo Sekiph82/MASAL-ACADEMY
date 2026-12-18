@@ -20,6 +20,11 @@
   .card em { position: absolute; right: 6%; bottom: 10%; font: 800 1cqw system-ui, sans-serif; font-style: normal; }
   .badge { display: grid; place-items: center; border-radius: 2cqw; font: 800 1.15cqw system-ui, sans-serif; color: #fff; }
   .btnx { border: 0; padding: 0; cursor: pointer; background: transparent; }
+  /* Öğrenci şeridi: görseldeki başlık/oklar silindi; şerit, oklar ve 6 kart HTML */
+  .rail { border-radius: 1.3cqw; background: linear-gradient(180deg, #0a4bb0, #003c9c); box-shadow: inset 0 0 0 .12cqw #ffffff22; }
+  .arw { border: 0; padding: 0; border-radius: 50%; background: #fff; color: #13235f; font: 900 1.9cqw/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 .15cqw .4cqw #0008; display: grid; place-items: center; }
+  .arw:disabled { opacity: .45; cursor: default; }
+  .arw:focus-visible { outline: 4px solid #ffd43b; }
 </style>
 </head>
 <body style="--img:url(ogretmen-gelisim.webp);--ar:1672/941">
@@ -42,12 +47,13 @@
   const games = await loadGames();
   const rows = await loadClass(games);
   const want = new URLSearchParams(location.search).get('id');
-  let sel = Math.max(0, rows.findIndex((r) => r.id === want)), first = Math.max(0, Math.min(sel - 2, rows.length - 5));
+  let sel = Math.max(0, rows.findIndex((r) => r.id === want)), first = Math.max(0, Math.min(sel - 2, rows.length - 6));
   const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
   const btn = (box, label, fn, cls = 'hit') => { const b = el(st, W, H, 'button', box, {}, cls); b.type = 'button'; b.textContent = label; b.onclick = fn; return b; };
-  btn([292, 118, 485, 158], 'Öğrenci Listesi', () => (location.href = 'ogretmen-sinifim.html'));
-  btn([496, 163, 544, 211], 'Önceki öğrenciler', () => { first = Math.max(0, first - 5); draw(); }, 'hit');
-  btn([1622, 163, 1666, 211], 'Sonraki öğrenciler', () => { first = Math.min(Math.max(0, rows.length - 5), first + 5); draw(); }, 'hit');
+  const N = 6;
+  st.insertBefore(el(st, W, H, 'div', [284, 122, 1660, 230], { pointerEvents: 'none' }, 'rail'), layer);
+  const prevB = btn([294, 152, 342, 200], '‹', () => { first = Math.max(0, first - N); draw(); }, 'arw'); prevB.setAttribute('aria-label', 'Önceki öğrenciler');
+  const nextB = btn([1602, 152, 1650, 200], '›', () => { first = Math.min(Math.max(0, rows.length - N), first + N); draw(); }, 'arw'); nextB.setAttribute('aria-label', 'Sonraki öğrenciler');
   const notesOf = (id) => { try { return JSON.parse(localStorage.getItem(`era.note.${id}`) || '[]'); } catch { return []; } };
   btn([1196, 880, 1397, 924], 'Not Ekle', async () => {
     const r = rows[sel]; if (!r) return say('Önce Sınıfım ekranından öğrenci ekle.');
@@ -67,9 +73,10 @@
     const L = (list) => labels(layer, W, H, list);
     const E = (tag, box, style, cls) => el(layer, W, H, tag, box, style, cls);
     // kartlar
-    rows.slice(first, first + 5).forEach((r, k) => {
-      const i = first + k, x = 558 + k * 214;
-      const c = el(st, W, H, 'button', [x, 134, x + 200, 226], {}, `card${i === sel ? ' sel' : ''}`);
+    prevB.disabled = first <= 0; nextB.disabled = first + N >= rows.length;
+    rows.slice(first, first + N).forEach((r, k) => {
+      const i = first + k, x = 354 + k * 209;
+      const c = el(st, W, H, 'button', [x, 134, x + 199, 218], {}, `card${i === sel ? ' sel' : ''}`);
       c.type = 'button'; c.setAttribute('aria-label', `${r.name} gelişimini göster`);
       c.innerHTML = `<b></b><span></span><i style="--w:${Math.round((r.success ?? 0) * 100)}%"></i><em></em>`;
       c.querySelector('b').textContent = r.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toLocaleUpperCase('tr');
@@ -114,7 +121,8 @@
     recent.forEach(([id, s], i) => {
       const g = games.find((x) => x.id === id), y = 568 + i * 55, p = progressOf(id, s.snap);
       const when = new Date(s.at).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      L([['🎮', 1262, y + 10, { s: 30, a: 'c' }], [g?.name || id, 1305, y, { s: 20, w: 800, ...DK, max: 200 }], [g?.subjectName || '', 1305, y + 22, { s: 16, ...DK }],
+      E('div', [1232, y - 16, 1292, y + 30], { background: `#dfe7ff url("../oyun-resim/${id}.webp") center/cover no-repeat`, borderRadius: '.6cqw', boxShadow: '0 .1cqw .3cqw #0a144633' });
+      L([[g?.name || id, 1305, y, { s: 20, w: 800, ...DK, max: 200 }], [g?.subjectName || '', 1305, y + 22, { s: 16, ...DK }],
         [s.snap?.done ? '✅ Tamamlandı' : `Devam ediyor ${pct(p)}`, 1645, y, { s: 16, a: 'r', w: 800, c: s.snap?.done ? '#1f9a2c' : '#1f5fd0' }], [when, 1645, y + 22, { s: 15, a: 'r', ...DK }]]);
     });
     // kazanımlar
