@@ -1,0 +1,4863 @@
+{
+ "schema": "outcome-ledger/v1",
+ "generated": "2026-12-18",
+ "status": "proposal — sahip onayı bekliyor (yeniden kapsamlandırmalar: G06-03-08, 13, 14, 15; odak daraltma: 03, 04, 05). Radyo Dedektifi sahipliği SABİT.",
+ "source": {
+  "title": "Ortaokul Türkçe Dersi Öğretim Programı (Türkiye Yüzyılı Maarif Modeli), 2026-2027",
+  "url": "https://tymm.meb.gov.tr/assets/pdf/ortaokul-turkce-dersi_20260902_111157_977.pdf",
+  "sha256": "f9c44b1059a0d5a7a5aa4e0de3dce6821fce3d873c256ca86219e2347f07497a",
+  "pages": {
+   "processTable9": "32-56 (Dinleme 32-37, Okuma 38-44, Konuşma 45-51, Yazma 52-56)",
+   "grade6Themes": "90-125",
+   "ek1LanguageStructures": "198-202 (6. sınıf: 199)",
+   "ek4Capitalization": "244",
+   "dysPrinciples": "8-9"
+  },
+  "pageNumbering": "PDF sayfa sırası (basılı sayfa numarasıyla aynı)",
+  "method": "pypdf koordinatlı metin çıkarımı; 9. Tablo sol sütun = süreç bileşenleri (tüm sınıflar ortak), 6. sınıf sütunu x≈429; çok sütunlu satırlar elle doğrulandı (G6_FIX)."
+ },
+ "counts": {
+  "outcomes": 91,
+  "bySkill": {
+   "Dinleme/İzleme": 23,
+   "Okuma": 25,
+   "Konuşma": 24,
+   "Yazma": 19
+  },
+  "components": 234,
+  "languageStructures": 18,
+  "games": 20
+ },
+ "notes": [
+  "Süreç bileşenleri (a, b, c, ç, d) 9. Tablo'da tüm sınıflar için ortaktır; sınıfa özgü olan sütundaki açıklamadır (grade6Note).",
+  "Kod numaraları sınıflar arasında kayar (ör. T.D.6.23 = T.D.5.20 = T.D.7.25); 6. sınıf kodu olmayan satırlar (ikna teknikleri, medya sorgulama, problem çözümüne yönelik konuşma/yazma, ikna edici konuşma/yazı) 6. sınıf kapsamı dışındadır.",
+  "Dil bilgisi programda ayrı öğrenme çıktısı değildir: 'İşlev temelli dil yapıları ve söz varlığı' (DYS, Ek 1) ilgili temada etkinlikle işlenir ve ölçme-değerlendirmeye dâhil edilmez (PDF s.8). languageStructures[].assessed=false.",
+  "Harfli bileşeni olmayan çıktılar (T.O.6.2, T.K.6.8, T.K.6.22, T.Y.6.17, T.Y.6.18) tek '*' bileşeniyle; T.Y.6.18 6. sınıf notuna göre yazım/noktalama olarak iki türetilmiş alt kaleme bölündü (derived=true).",
+  "Belirsizlik: T.D.6.17 satırında 6. sınıf sütununa ait ayrı not ayrıştırılamadı (s.35); Ek 1'de DYS.DO.6.6 'S.DO.6.6.' olarak basılmış (s.199), tema sayfası s.112/118/123'te DYS.DO.6.6.",
+  "Bu defter sahiplik önerisidir; gerçek öğrenci/öğretmen doğrulaması yoktur."
+ ],
+ "outcomes": [
+  {
+   "code": "T.D.6.1",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlemede/izlemede materyal seçimini yönetebilme",
+   "page": 32,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinleme/izleme şekli (etkileşimli veya etkileşimsiz), amacı, ilgi ve ihtiyaçları, faaliyetin süresi ve bilgiye erişim olanaklarını analiz ederek görüş oluşturur.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Analiz sonuçları doğrultusunda metin ve diğer yardımcı materyalleri (ses ve/veya video kayıtları, film, belgesel, dijital içerikler, etkileşimli sunumlar vb.) seçer.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.2",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlemede/izlemede strateji, yöntem ve teknik seçimlerini yönetebilme",
+   "page": 32,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Bilişsel stratejiler: çıkarım yapma, soru sorma, metin yapılarının analizi ve bilgileri organize etme (tanıtıcı, karşılaştırma-zıtlık). Metin yapılarının analizi Kademeli Sorumluluk Devri Modeli ile doğrudan öğretilir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinleme/izleme şekli (etkileşimli veya etkileşimsiz), amacı, ilgi ve ihtiyaçları; materyalin özellikleri ve faaliyetin süresini analiz ederek görüş oluşturur.",
+     "grade6Notes": "Bilişsel stratejiler: çıkarım yapma, soru sorma, metin yapılarının analizi ve bilgileri organize etme (tanıtıcı, karşılaştırma-zıtlık). Metin yapılarının analizi Kademeli Sorumluluk Devri Modeli ile doğrudan öğretilir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Analiz sonuçları doğrultusunda dinlerken/izlerken kullanacağı strateji ve/veya yöntemi/tekniği seçer.",
+     "grade6Notes": "Bilişsel stratejiler: çıkarım yapma, soru sorma, metin yapılarının analizi ve bilgileri organize etme (tanıtıcı, karşılaştırma-zıtlık). Metin yapılarının analizi Kademeli Sorumluluk Devri Modeli ile doğrudan öğretilir.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.3",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinleyeceğinin/izleyeceğinin içeriğine yönelik tahminde bulunabilme",
+   "page": 32,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinleyeceğinin/izleyeceğinin başlık, görsel ve/veya belirli bir bölümünden hareketle içerikle ilgili ipuçlarını belirleyip ön bilgileriyle ilişkilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "İçerik veya sonraki bölümlerle ilgili mantıklı tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Tahminine yönelik gerekçelendirme yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.4",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğinde/izlediğinde geçen anlamını bilmediği söz varlığı unsurlarının anlamını tahmin edebilme",
+   "page": 33,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinin/izlediğinin bağlamından söz varlığı unsurlarının anlamıyla ilgili ipuçlarını belirleyip ön bilgileriyle ilişkilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Söz varlığı unsurlarının anlamına ilişkin mantıklı tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Tahminin doğruluğunu kaynaklardan (sözlük, başvuru kitapları, genel ağ vb.), ebeveyn veya öğretmenden yardım alarak kontrol edip yargıya ulaşır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.5",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğinin/izlediğinin yüzey anlamını belirleyebilme",
+   "page": 33,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediği/izlediği ve varsa ona eşlik eden görsellerden hareketle bağlama dair ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Dinlediğinde/izlediğinde doğrudan verilen bilgileri (tanımı verilen kavram, düşünce, yönerge, iletilmek istenen mesaj, açıkça ifade edilen ana fikir vb.) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.6",
+   "skill": "Dinleme/İzleme",
+   "wording": "Basit çıkarımlar yoluyla dinlediğinin/izlediğinin derin anlamını belirleyebilme",
+   "page": 33,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinin/izlediğinin sınırlı bir bölümünden bağlama dair ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Ön bilgileri ve ipuçlarından hareketle anlamı belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.7",
+   "skill": "Dinleme/İzleme",
+   "wording": "Üst düzey çıkarımlar yoluyla dinlediğinin/izlediğinin derin anlamını belirleyebilme",
+   "page": 33,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinin/izlediğinin bütününden bağlama dair ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Ön bilgileri ve ipuçlarından hareketle anlamı belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.8",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediklerini/izlediklerini karşılaştırabilme",
+   "page": 33,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Metinler arası karşılaştırmada dinledikleri/ izledikleri ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Karşılaştırılabilir unsurlara ilişkin özellikleri belirler.",
+     "grade6Notes": "Metinler arası karşılaştırmada dinledikleri/ izledikleri ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Belirlediği özelliklerdeki benzerlikleri listeler.",
+     "grade6Notes": "Metinler arası karşılaştırmada dinledikleri/ izledikleri ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Belirlediği özelliklerdeki farklılıkları listeler.",
+     "grade6Notes": "Metinler arası karşılaştırmada dinledikleri/ izledikleri ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.9",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğindeki/izlediğindeki unsurları sınıflandırabilme",
+   "page": 34,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Sınıflandırma ölçütüne karar verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Dinlediğini/izlediğini ölçüte göre inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Dinlediğindeki/izlediğindeki unsurları ölçüte göre gruplandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "ç",
+     "text": "Oluşturulan grupları adlandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.10",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğini/izlediğini yorumlayabilme",
+   "page": 34,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğindeki/izlediğindeki olay, bilgi, durum vb.ni inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Dinlediğindeki/izlediğindeki olay, bilgi, durum vb.ni kaynağın, dinleyicinin/izleyicinin veya bunların dışında bir başkasının bakış açısını dikkate alıp genişleterek veya daraltarak dönüştürür.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Dinlediğindeki/izlediğindeki olay, bilgi, durumu vb.ni seçilen bakış açısıyla kendine özgü bir biçimde yeniden ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.11",
+   "skill": "Dinleme/İzleme",
+   "wording": "Öyküleyici metinde hikâye unsurlarını belirlemeye yönelik çözümleme yapabilme",
+   "page": 34,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Şahıs ve/veya varlık kadrosunu, mekânı, zamanı ve olay örgüsünü belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Hikâye unsurları arasındaki ilişkiyi belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.12",
+   "skill": "Dinleme/İzleme",
+   "wording": "Bilgilendirici metinde metin yapılarından hareketle önemli bilgileri belirlemeye yönelik çözümleme yapabilme",
+   "page": 34,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm)",
+   "components": [
+    {
+     "id": "a",
+     "text": "Metin yapısından hareketle önemli bilgileri belirler.",
+     "grade6Notes": "Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm)",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Bilgiler arasındaki ilişkiyi ortaya koyar.",
+     "grade6Notes": "Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm)",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.13",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğinin/izlediğinin anahtar kelimelerini belirlemeye yönelik çözümleme yapabilme",
+   "page": 34,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinin/izlediğinin içeriğini yansıtan anahtar kelimeleri belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Anahtar kelimelerin dinlediğiyle/izlediğiyle ilişkisini ortaya koyar.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.14",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğinin/izlediğinin bölümlerini belirlemeye yönelik çözümleme yapabilme",
+   "page": 35,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin türüne uygun olarak giriş, gelişme, sonuç veya serim, düğüm, çözüm bölümlerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Metnin bölümlerinin birbirleriyle bağlantısını belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.15",
+   "skill": "Dinleme/İzleme",
+   "wording": "Bilgilendirici metinde düşünceyi geliştirme yollarını belirlemeye yönelik çözümleme yapabilme",
+   "page": 35,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": "Tanık gösterme, sayısal verilerden yararlanma, tanımlama, karşılaştırma, benzetme ve örneklendirme.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinde/izlediğinde başvurulan düşünceyi geliştirme yollarını belirler.",
+     "grade6Notes": "Tanık gösterme, sayısal verilerden yararlanma, tanımlama, karşılaştırma, benzetme ve örneklendirme.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Düşünceyi geliştirme yollarının içerikle ilişkisini ortaya koyar.",
+     "grade6Notes": "Tanık gösterme, sayısal verilerden yararlanma, tanımlama, karşılaştırma, benzetme ve örneklendirme.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.16",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğindeki/izlediğindeki söz sanatlarını belirlemeye yönelik çözümleme yapabilme",
+   "page": 35,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": "Karşıtlık, abartma, kişileştirme, konuşturma ve benzetme. (5. sınıf: kişileştirme, konuşturma, benzetme)",
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğindeki/izlediğindeki söz sanatlarını belirler.",
+     "grade6Notes": "Karşıtlık, abartma, kişileştirme, konuşturma ve benzetme. (5. sınıf: kişileştirme, konuşturma, benzetme)",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Söz sanatlarının metnin anlatımıyla ilişkisini ortaya koyar.",
+     "grade6Notes": "Karşıtlık, abartma, kişileştirme, konuşturma ve benzetme. (5. sınıf: kişileştirme, konuşturma, benzetme)",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.17",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğinden/izlediğinden hareketle söz varlığını geliştirmeye yönelik çözümleme yapabilme",
+   "page": 35,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "6. sınıf sütununda ayrı not bulunamadı (belirsiz); ortak açıklama: eş, yakın, zıt, terim, gerçek, mecaz, eş sesli, çağrıştırdığı kelimeler, atasözü, deyim, kalıp söz, ikileme, pekiştirme; yabancı kelimenin Türkçesi.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinin/izlediğinin temayla ilgili söz varlığı unsurlarını belirler.",
+     "grade6Notes": "6. sınıf sütununda ayrı not bulunamadı (belirsiz); ortak açıklama: eş, yakın, zıt, terim, gerçek, mecaz, eş sesli, çağrıştırdığı kelimeler, atasözü, deyim, kalıp söz, ikileme, pekiştirme; yabancı kelimenin Türkçesi.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Söz varlığı unsurlarının anlam ilişkilerini inceler.",
+     "grade6Notes": "6. sınıf sütununda ayrı not bulunamadı (belirsiz); ortak açıklama: eş, yakın, zıt, terim, gerçek, mecaz, eş sesli, çağrıştırdığı kelimeler, atasözü, deyim, kalıp söz, ikileme, pekiştirme; yabancı kelimenin Türkçesi.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.18",
+   "skill": "Dinleme/İzleme",
+   "wording": "Çoklu ortam ögelerine yönelik çözümleme yapabilme",
+   "page": 36,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Çoklu ortam ögelerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Ögeler arasındaki anlam ilişkilerini (eş anlam oluşturma, anlamı destekleme veya tek başına anlam oluşturma) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.19",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğini/izlediğini özetleyebilme",
+   "page": 36,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinde/izlediğinde sunulan bilgileri çözümler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Çözümlemeden hareketle önemli ve önemsiz bilgileri sınıflandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Dinlediğindeki/izlediğindeki önemli bilgileri kronolojik akışa ve/veya düşünce akışına uygun olarak kendi cümleleriyle ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.20",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğini/izlediğini değerlendirebilme",
+   "page": 36,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": "Dinlediğinin/izlediğinin içeriğini (şahıs ve/ veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Değerlendirme ölçütüne karar verir.",
+     "grade6Notes": "Dinlediğinin/izlediğinin içeriğini (şahıs ve/ veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Dinlediğini/izlediğini ölçüte göre inceler.",
+     "grade6Notes": "Dinlediğinin/izlediğinin içeriğini (şahıs ve/ veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Dinlediğindeki/izlediğindeki unsurları belirlediği ölçütle karşılaştırır.",
+     "grade6Notes": "Dinlediğinin/izlediğinin içeriğini (şahıs ve/ veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "ç",
+     "text": "Karşılaştırma sonucundan hareketle bir yargıya ulaşır.",
+     "grade6Notes": "Dinlediğinin/izlediğinin içeriğini (şahıs ve/ veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.21",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğini/izlediğini eleştirebilme",
+   "page": 37,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Dinlediğinin/izlediğinin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediği/izlediği içeriği sorgular.",
+     "grade6Notes": "Dinlediğinin/izlediğinin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Sorguladıklarıyla ilgili akıl yürüterek olumlu ve/veya olumsuz yargıya ulaşır.",
+     "grade6Notes": "Dinlediğinin/izlediğinin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Olumlu yargıya yönelik gerekçe ve/veya olumsuz yargıya yönelik alternatif sunar.",
+     "grade6Notes": "Dinlediğinin/izlediğinin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.22",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinlediğindeki/izlediğindeki probleme çözüm üretebilme",
+   "page": 37,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Dinlediğinde/izlediğinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinlediğinde/izlediğinde yer alan olay ya da durumu problem biçiminde tanımlar.",
+     "grade6Notes": "Dinlediğinde/izlediğinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Olay ya da durumun problemli yönünü özetler.",
+     "grade6Notes": "Dinlediğinde/izlediğinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Ön bilgi, gözlem ve veriye dayanarak probleme alternatif çözümler üretir.",
+     "grade6Notes": "Dinlediğinde/izlediğinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "ç",
+     "text": "Akıl yürüterek en uygun çözümü belirler.",
+     "grade6Notes": "Dinlediğinde/izlediğinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "d",
+     "text": "Problem çözme sürecini değerlendirir.",
+     "grade6Notes": "Dinlediğinde/izlediğinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.D.6.23",
+   "skill": "Dinleme/İzleme",
+   "wording": "Dinleme/izleme sürecini değerlendirebilme",
+   "page": 37,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinleme/izleme sürecindeki güçlü ve gelişmeye açık yönlerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Deneyimlediği süreçteki gelişmeye açık yönlerini destekleyecek tedbirler alıp, güçlü yönlerini sonraki çalışmalara aktararak dinleyici/izleyici kimliğinin gelişimine yön verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.1",
+   "skill": "Okuma",
+   "wording": "Okumada materyal seçimini yönetebilme",
+   "page": 38,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Amacı, ilgi ve ihtiyaçları, materyalin özellikleri, faaliyetin süresi ve bilgiye erişim olanaklarını analiz ederek görüş oluşturur.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "Analiz sonuçları doğrultusunda metin ve diğer yardımcı materyalleri (sözlük, genel ağ, çalışma kâğıdı, grafik organize edici vb.) seçer.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.2",
+   "skill": "Okuma",
+   "wording": "Akıcı okuyabilme",
+   "page": 38,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": "Harfli bileşen yok. Açıklama: doğru okuma, okuma hızı, sesli okumada vurgu-tonlama-duraklamayı metin türü ve noktalamaya göre düzenleme; 5 ve 6. sınıfta yıl başı tanılama.",
+   "components": [
+    {
+     "id": "*",
+     "derived": true,
+     "text": "[lettered bileşen yok; çıktının tamamı]",
+     "grade6Notes": "Harfli bileşen yok. Açıklama: doğru okuma, okuma hızı, sesli okumada vurgu-tonlama-duraklamayı metin türü ve noktalamaya göre düzenleme; 5 ve 6. sınıfta yıl başı tanılama.",
+     "primary": "G06-03-18"
+    }
+   ],
+   "primary": "G06-03-18",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.3",
+   "skill": "Okuma",
+   "wording": "Okumada strateji, yöntem ve teknik seçimlerini yönetebilme",
+   "page": 38,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Bilişsel stratejiler: çıkarım yapma, soru sorma, metin yapılarının analizi ve bilgileri organize etme (tanıtıcı, karşılaştırma-zıtlık). Metin yapılarının analizi Kademeli Sorumluluk Devri Modeli ile doğrudan öğretilir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Amacı, ilgi ve ihtiyaçları, materyalin özellikleri, faaliyetin süresi ve bilgiye erişim olanaklarını analiz ederek görüş oluşturur.",
+     "grade6Notes": "Bilişsel stratejiler: çıkarım yapma, soru sorma, metin yapılarının analizi ve bilgileri organize etme (tanıtıcı, karşılaştırma-zıtlık). Metin yapılarının analizi Kademeli Sorumluluk Devri Modeli ile doğrudan öğretilir.",
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "Analiz sonuçları doğrultusunda okurken kullanacağı strateji ve/veya yöntemi/tekniği seçer.",
+     "grade6Notes": "Bilişsel stratejiler: çıkarım yapma, soru sorma, metin yapılarının analizi ve bilgileri organize etme (tanıtıcı, karşılaştırma-zıtlık). Metin yapılarının analizi Kademeli Sorumluluk Devri Modeli ile doğrudan öğretilir.",
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.4",
+   "skill": "Okuma",
+   "wording": "Okuyacağı metnin içeriğine yönelik tahminde bulunabilme",
+   "page": 39,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Okuyacağı metnin başlık, görsel ve/veya belirli bir bölümünden hareketle içerikle ilgili ipuçlarını belirleyip ön bilgileriyle ilişkilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "Metnin içeriği veya sonraki bölümleriyle ilgili mantıklı tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "c",
+     "text": "Tahminine yönelik gerekçelendirme yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.5",
+   "skill": "Okuma",
+   "wording": "Metinde geçen anlamını bilmediği söz varlığı unsurlarının anlamını tahmin edebilme",
+   "page": 39,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin bağlamından söz varlığı unsurlarının anlamıyla ilgili ipuçlarını belirleyip ön bilgileriyle ilişkilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-01"
+    },
+    {
+     "id": "b",
+     "text": "Söz varlığı unsurlarının anlamına ilişkin mantıklı tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-01"
+    },
+    {
+     "id": "c",
+     "text": "Tahminin doğruluğunu kaynaklardan (sözlük, başvuru kitapları, genel ağ vb.), ebeveyn veya öğretmenden yardım alarak kontrol edip yargıya ulaşır.",
+     "grade6Notes": null,
+     "primary": "G06-03-01"
+    }
+   ],
+   "primary": "G06-03-01",
+   "secondary": [
+    "G06-03-02"
+   ]
+  },
+  {
+   "code": "T.O.6.6",
+   "skill": "Okuma",
+   "wording": "Metnin yüzey anlamını belirleyebilme",
+   "page": 39,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metin ve varsa ona eşlik eden görsellerden hareketle bağlama dair ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-06"
+    },
+    {
+     "id": "b",
+     "text": "Metinde doğrudan verilen bilgileri (tanımı verilen kavram, düşünce, yönerge, iletilmek istenen mesaj, açıkça ifade edilen ana fikir vb.) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-06"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": [
+    "G06-03-09",
+    "G06-03-10"
+   ]
+  },
+  {
+   "code": "T.O.6.7",
+   "skill": "Okuma",
+   "wording": "Görselle iletilen anlamı belirleyebilme",
+   "page": 39,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Görseldeki unsurlardan hareketle anlama ilişkin ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-13"
+    },
+    {
+     "id": "b",
+     "text": "Ön bilgileri ve ipuçlarından hareketle açık ve/veya örtük olarak iletilen mesajı belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-13"
+    }
+   ],
+   "primary": "G06-03-13",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.8",
+   "skill": "Okuma",
+   "wording": "Basit çıkarımlar yoluyla metnin derin anlamını belirleyebilme",
+   "page": 39,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin sınırlı bir bölümünden ve varsa görselden yararlanarak bağlama dair ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-07"
+    },
+    {
+     "id": "b",
+     "text": "Ön bilgileri ve ipuçlarından hareketle anlamı belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-07"
+    }
+   ],
+   "primary": "G06-03-07",
+   "secondary": [
+    "G06-03-02",
+    "G06-03-06",
+    "G06-03-08",
+    "G06-03-11"
+   ]
+  },
+  {
+   "code": "T.O.6.9",
+   "skill": "Okuma",
+   "wording": "Üst düzey çıkarımlar yoluyla metnin derin anlamını belirleyebilme",
+   "page": 39,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin bütününden ve varsa görselden yararlanarak bağlama dair ipuçlarını bulur.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "Ön bilgileri ve ipuçlarından hareketle anlamı belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": [
+    "G06-03-07",
+    "G06-03-09",
+    "G06-03-14"
+   ]
+  },
+  {
+   "code": "T.O.6.10",
+   "skill": "Okuma",
+   "wording": "Okuduklarını karşılaştırabilme",
+   "page": 40,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": "Metinler arası karşılaştırmada, okunan metinler ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Karşılaştırılabilir unsurlara ilişkin özellikleri belirler.",
+     "grade6Notes": "Metinler arası karşılaştırmada, okunan metinler ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "b",
+     "text": "Belirlediği özelliklerdeki benzerlikleri listeler.",
+     "grade6Notes": "Metinler arası karşılaştırmada, okunan metinler ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "c",
+     "text": "Belirlediği özelliklerdeki farklılıkları listeler.",
+     "grade6Notes": "Metinler arası karşılaştırmada, okunan metinler ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından karşılaştırılır.",
+     "primary": "G06-03-14"
+    }
+   ],
+   "primary": "G06-03-14",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.11",
+   "skill": "Okuma",
+   "wording": "Metindeki unsurları sınıflandırabilme",
+   "page": 40,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Sınıflandırma ölçütüne karar verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "b",
+     "text": "Metni ölçüte göre inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "c",
+     "text": "Metindeki unsurları ölçüte göre gruplandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "ç",
+     "text": "Oluşturulan grupları adlandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    }
+   ],
+   "primary": "G06-03-15",
+   "secondary": [
+    "G06-03-06"
+   ]
+  },
+  {
+   "code": "T.O.6.12",
+   "skill": "Okuma",
+   "wording": "Metni yorumlayabilme",
+   "page": 40,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metindeki olay, bilgi, durum vb.ni inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "b",
+     "text": "Metindeki olay, bilgi, durum vb.ni yazarın, okurun veya bunların dışında bir başkasının bakış açısını dikkate alıp genişleterek veya daraltarak dönüştürür.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "c",
+     "text": "Metindeki olay, bilgi, durum vb.ni seçilen bakış açısıyla kendine özgü bir biçimde yeniden ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    }
+   ],
+   "primary": "G06-03-14",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.13",
+   "skill": "Okuma",
+   "wording": "Öyküleyici metinde hikâye unsurlarını belirlemeye yönelik çözümleme yapabilme",
+   "page": 40,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Şahıs ve/veya varlık kadrosunu, mekânı, zamanı ve olay örgüsünü belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-07"
+    },
+    {
+     "id": "b",
+     "text": "Hikâye unsurları arasındaki ilişkiyi belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-07"
+    }
+   ],
+   "primary": "G06-03-07",
+   "secondary": [
+    "G06-03-12",
+    "G06-03-14",
+    "G06-03-20"
+   ]
+  },
+  {
+   "code": "T.O.6.14",
+   "skill": "Okuma",
+   "wording": "Bilgilendirici metinde metin yapılarından hareketle önemli bilgileri belirlemeye yönelik çözümleme yapabilme",
+   "page": 41,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm). Çalışmalar paragraf düzeyinde değil metin düzeyinde yapılır.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Metin yapısından hareketle önemli bilgileri belirler.",
+     "grade6Notes": "Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm). Çalışmalar paragraf düzeyinde değil metin düzeyinde yapılır.",
+     "primary": "G06-03-12"
+    },
+    {
+     "id": "b",
+     "text": "Bilgiler arasındaki ilişkiyi ortaya koyar.",
+     "grade6Notes": "Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm). Çalışmalar paragraf düzeyinde değil metin düzeyinde yapılır.",
+     "primary": "G06-03-12"
+    }
+   ],
+   "primary": "G06-03-12",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.15",
+   "skill": "Okuma",
+   "wording": "Metnin anahtar kelimelerini belirlemeye yönelik çözümleme yapabilme",
+   "page": 41,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin içeriğini yansıtan anahtar kelimeleri belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    },
+    {
+     "id": "b",
+     "text": "Anahtar kelimelerin metinle ilişkisini ortaya koyar.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    }
+   ],
+   "primary": "G06-03-09",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.16",
+   "skill": "Okuma",
+   "wording": "Metnin bölümlerini belirlemeye yönelik çözümleme yapabilme",
+   "page": 41,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin türüne uygun olarak giriş, gelişme, sonuç veya serim, düğüm, çözüm bölümlerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    },
+    {
+     "id": "b",
+     "text": "Metnin bölümlerinin birbirleriyle bağlantısını belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    }
+   ],
+   "primary": "G06-03-09",
+   "secondary": [
+    "G06-03-07",
+    "G06-03-12"
+   ]
+  },
+  {
+   "code": "T.O.6.17",
+   "skill": "Okuma",
+   "wording": "Şiirin biçim özelliklerini belirlemeye yönelik çözümleme yapabilme",
+   "page": 41,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": "Mısra, dörtlük gibi dış yapı özellikleri ve ahenk unsurlarından ölçü (hece ölçüsü); ayrıntıya girilmez. (7. sınıf: ses tekrarları)",
+   "components": [
+    {
+     "id": "a",
+     "text": "Okuduğu şiirin biçim özelliklerini belirler.",
+     "grade6Notes": "Mısra, dörtlük gibi dış yapı özellikleri ve ahenk unsurlarından ölçü (hece ölçüsü); ayrıntıya girilmez. (7. sınıf: ses tekrarları)",
+     "primary": "G06-03-12"
+    },
+    {
+     "id": "b",
+     "text": "Şiirin biçim özelliklerinin birbirleriyle ve şiirsel söyleyişle ilişkisini ortaya koyar.",
+     "grade6Notes": "Mısra, dörtlük gibi dış yapı özellikleri ve ahenk unsurlarından ölçü (hece ölçüsü); ayrıntıya girilmez. (7. sınıf: ses tekrarları)",
+     "primary": "G06-03-12"
+    }
+   ],
+   "primary": "G06-03-12",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.18",
+   "skill": "Okuma",
+   "wording": "Bilgilendirici metinde düşünceyi geliştirme yollarını belirlemeye yönelik çözümleme yapabilme",
+   "page": 41,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": "Tanık gösterme, sayısal verilerden yararlanma, tanımlama, karşılaştırma, benzetme ve örneklendirme.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazarın başvurduğu düşünceyi geliştirme yollarını belirler.",
+     "grade6Notes": "Tanık gösterme, sayısal verilerden yararlanma, tanımlama, karşılaştırma, benzetme ve örneklendirme.",
+     "primary": "G06-03-12"
+    },
+    {
+     "id": "b",
+     "text": "Düşünceyi geliştirme yollarının içerikle ilişkisini ortaya koyar.",
+     "grade6Notes": "Tanık gösterme, sayısal verilerden yararlanma, tanımlama, karşılaştırma, benzetme ve örneklendirme.",
+     "primary": "G06-03-12"
+    }
+   ],
+   "primary": "G06-03-12",
+   "secondary": [
+    "G06-03-11"
+   ]
+  },
+  {
+   "code": "T.O.6.19",
+   "skill": "Okuma",
+   "wording": "Metindeki söz sanatlarını belirlemeye yönelik çözümleme yapabilme",
+   "page": 42,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": "Karşıtlık, abartma, kişileştirme, konuşturma ve benzetme. (5. sınıf: kişileştirme, konuşturma, benzetme)",
+   "components": [
+    {
+     "id": "a",
+     "text": "Okuduğundaki söz sanatlarını belirler.",
+     "grade6Notes": "Karşıtlık, abartma, kişileştirme, konuşturma ve benzetme. (5. sınıf: kişileştirme, konuşturma, benzetme)",
+     "primary": "G06-03-02"
+    },
+    {
+     "id": "b",
+     "text": "Söz sanatlarının metnin anlatımıyla ilişkisini ortaya koyar.",
+     "grade6Notes": "Karşıtlık, abartma, kişileştirme, konuşturma ve benzetme. (5. sınıf: kişileştirme, konuşturma, benzetme)",
+     "primary": "G06-03-02"
+    }
+   ],
+   "primary": "G06-03-02",
+   "secondary": [
+    "G06-03-04"
+   ]
+  },
+  {
+   "code": "T.O.6.20",
+   "skill": "Okuma",
+   "wording": "Metinden hareketle söz varlığını geliştirmeye yönelik çözümleme yapabilme",
+   "page": 42,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Gerçek, mecaz, terim anlamlı kelimeler. (5. sınıf odağı: eş, yakın, zıt anlamlı ve eş sesli kelimeler; çağrıştırdığı kelimeler, atasözü, deyim, kalıp sözler, ikileme, pekiştirme)",
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin temayla ilgili söz varlığı unsurlarını belirler.",
+     "grade6Notes": "Gerçek, mecaz, terim anlamlı kelimeler. (5. sınıf odağı: eş, yakın, zıt anlamlı ve eş sesli kelimeler; çağrıştırdığı kelimeler, atasözü, deyim, kalıp sözler, ikileme, pekiştirme)",
+     "primary": "G06-03-02"
+    },
+    {
+     "id": "b",
+     "text": "Söz varlığı unsurlarının anlam ilişkilerini inceler.",
+     "grade6Notes": "Gerçek, mecaz, terim anlamlı kelimeler. (5. sınıf odağı: eş, yakın, zıt anlamlı ve eş sesli kelimeler; çağrıştırdığı kelimeler, atasözü, deyim, kalıp sözler, ikileme, pekiştirme)",
+     "primary": "G06-03-02"
+    }
+   ],
+   "primary": "G06-03-02",
+   "secondary": [
+    "G06-03-01",
+    "G06-03-03",
+    "G06-03-04",
+    "G06-03-05"
+   ]
+  },
+  {
+   "code": "T.O.6.21",
+   "skill": "Okuma",
+   "wording": "Okuduğunu özetleyebilme",
+   "page": 42,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Metinde sunulan bilgileri çözümler.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    },
+    {
+     "id": "b",
+     "text": "Çözümlemeden hareketle önemli ve önemsiz bilgileri sınıflandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    },
+    {
+     "id": "c",
+     "text": "Metindeki önemli bilgileri kronolojik akışa ve/veya düşünce akışına uygun olarak kendi cümleleriyle ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    }
+   ],
+   "primary": "G06-03-09",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.22",
+   "skill": "Okuma",
+   "wording": "Okuduğunu değerlendirebilme",
+   "page": 43,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": "Metnin içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Değerlendirme ölçütüne karar verir.",
+     "grade6Notes": "Metnin içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "b",
+     "text": "Metni ölçüte göre inceler.",
+     "grade6Notes": "Metnin içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "c",
+     "text": "Metindeki unsurları belirlediği ölçütle karşılaştırır.",
+     "grade6Notes": "Metnin içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "ç",
+     "text": "Karşılaştırma sonucundan hareketle bir yargıya ulaşır.",
+     "grade6Notes": "Metnin içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) değerlendirir.",
+     "primary": "G06-03-11"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.23",
+   "skill": "Okuma",
+   "wording": "Metni eleştirebilme",
+   "page": 43,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": "Metnin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Metnin içeriğini sorgular.",
+     "grade6Notes": "Metnin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "b",
+     "text": "Sorguladıklarıyla ilgili akıl yürüterek olumlu ve/veya olumsuz yargıya ulaşır.",
+     "grade6Notes": "Metnin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "c",
+     "text": "Olumlu yargıya yönelik gerekçe ve/veya olumsuz yargıya yönelik alternatif sunar.",
+     "grade6Notes": "Metnin başlığını, içeriğini (şahıs ve/veya varlıklar ile bunların davranışları, karakter özellikleri, olay vb.; ileri sürülen görüşler, ana düşünce ve yardımcı düşünceler, seçilen örnekler vb.) eleştirir.",
+     "primary": "G06-03-11"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": [
+    "G06-03-10"
+   ]
+  },
+  {
+   "code": "T.O.6.24",
+   "skill": "Okuma",
+   "wording": "Metindeki probleme çözüm üretebilme",
+   "page": 44,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Metinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Metinde yer alan olay ya da durumu problem biçiminde tanımlar.",
+     "grade6Notes": "Metinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "b",
+     "text": "Olay ya da durumun problemli yönünü özetler.",
+     "grade6Notes": "Metinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "c",
+     "text": "Ön bilgi, gözlem ve veriye dayanarak probleme alternatif çözümler üretir.",
+     "grade6Notes": "Metinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "ç",
+     "text": "Akıl yürüterek en uygun çözümü belirler.",
+     "grade6Notes": "Metinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "d",
+     "text": "Problem çözme sürecini değerlendirir.",
+     "grade6Notes": "Metinde çözümüyle birlikte verilen bir probleme alternatif çözüm üretir.",
+     "primary": "G06-03-08"
+    }
+   ],
+   "primary": "G06-03-08",
+   "secondary": []
+  },
+  {
+   "code": "T.O.6.25",
+   "skill": "Okuma",
+   "wording": "Okuma sürecini değerlendirebilme",
+   "page": 44,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Okuma sürecindeki güçlü ve gelişmeye açık yönlerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "Deneyimlediği süreçteki gelişmeye açık yönlerini destekleyecek tedbirler alıp, güçlü yönlerini sonraki çalışmalara aktararak okur kimliğinin gelişimine yön verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.1",
+   "skill": "Konuşma",
+   "wording": "Konuşma sürecini yönetebilme",
+   "page": 45,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşmayı başlatma, sürdürme, sonlandırmayla ilgili selam, hitap vb. kalıp ifadeleri kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-05"
+    },
+    {
+     "id": "b",
+     "text": "Söz sırası alır ve/veya verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-05"
+    }
+   ],
+   "primary": "G06-03-05",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.2",
+   "skill": "Konuşma",
+   "wording": "Konuşmada yöntem ve teknik seçimlerini yönetebilme",
+   "page": 45,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşma türü (sözlü üretim veya sözlü etkileşim), amacı, süresi, ilgi ve ihtiyaçlarını analiz ederek görüş oluşturur.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "b",
+     "text": "Analiz sonuçları doğrultusunda konuşurken kullanacağı yöntemi ve/veya tekniği seçer.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    }
+   ],
+   "primary": "G06-03-08",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.3",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında amaç ve içeriğe yönelik seçimlerini yönetebilme",
+   "page": 45,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": "Konuşma amacını (bilgilendirme, olaya dayalı anlatım, mizahi) göz önüne alarak içeriğe yönelik seçim yapar. Olaya dayalı, betimleyici, tanıtma, sıralı-kronolojik, bilgilendirici, karşılaştırma-zıtlık anlatım biçimlerinden seçerek kullanır.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşma amacını, konusunu, türünü ve anlatım biçimini belirler.",
+     "grade6Notes": "Konuşma amacını (bilgilendirme, olaya dayalı anlatım, mizahi) göz önüne alarak içeriğe yönelik seçim yapar. Olaya dayalı, betimleyici, tanıtma, sıralı-kronolojik, bilgilendirici, karşılaştırma-zıtlık anlatım biçimlerinden seçerek kullanır.",
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "b",
+     "text": "Amaç, konu, tür ve anlatım biçimi tercihleri doğrultusunda konuşmasını sürdürür.",
+     "grade6Notes": "Konuşma amacını (bilgilendirme, olaya dayalı anlatım, mizahi) göz önüne alarak içeriğe yönelik seçim yapar. Olaya dayalı, betimleyici, tanıtma, sıralı-kronolojik, bilgilendirici, karşılaştırma-zıtlık anlatım biçimlerinden seçerek kullanır.",
+     "primary": "G06-03-08"
+    }
+   ],
+   "primary": "G06-03-08",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.4",
+   "skill": "Konuşma",
+   "wording": "İletişimi sürdürmek amacıyla soru sorabilme",
+   "page": 46,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Sözde soru [cevap alma amacı gütmeyen; anlamı güçlendirmek, duygu (şaşma, kınama, özlem, rica vb.) aktarmak, bir düşünceyi onaylatmak vb. için] sorar.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Bağlamdaki olay, bilgi, durumu belirler.",
+     "grade6Notes": "Sözde soru [cevap alma amacı gütmeyen; anlamı güçlendirmek, duygu (şaşma, kınama, özlem, rica vb.) aktarmak, bir düşünceyi onaylatmak vb. için] sorar.",
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Bağlamı ve karşısındakini dikkate alarak soru sorar.",
+     "grade6Notes": "Sözde soru [cevap alma amacı gütmeyen; anlamı güçlendirmek, duygu (şaşma, kınama, özlem, rica vb.) aktarmak, bir düşünceyi onaylatmak vb. için] sorar.",
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.5",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında çoklu ortam ögeleriyle içerik oluşturabilme",
+   "page": 46,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşmasında kullanacağı çoklu ortam ögelerini (fotoğraf, resim, tablo, grafik, harita, ses, müzik, video vb.) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "b",
+     "text": "Ögelerin işlevlerini (eş anlam oluşturma, destekleme, tek başına anlam verme) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "c",
+     "text": "Çoklu ortam ögelerini içerikle ilişkilendirerek konuşmasında kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    }
+   ],
+   "primary": "G06-03-08",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.6",
+   "skill": "Konuşma",
+   "wording": "Yaratıcı konuşma yapabilme",
+   "page": 46,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Alışılmışın dışında konu, varlık vb. unsurları belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "b",
+     "text": "Kurguladığı unsurları birbirleriyle ilişilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "c",
+     "text": "Bunları gözlem, deneyim, hayal gücüyle vb. zenginleştirerek özgün bir anlatım oluşturur.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    }
+   ],
+   "primary": "G06-03-20",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.7",
+   "skill": "Konuşma",
+   "wording": "Hazırlıksız konuşma yapabilme",
+   "page": 46,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Çıkış noktasından ve ön bilgilerinden hareketle kısa süreli zihinsel planlama yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-05"
+    },
+    {
+     "id": "b",
+     "text": "Doğaçlama yoluyla bağlama uygun ve doğal bir biçimde konuşur.",
+     "grade6Notes": null,
+     "primary": "G06-03-05"
+    }
+   ],
+   "primary": "G06-03-05",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.8",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında sesini uygun şekilde kullanabilme",
+   "page": 47,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": "Nefes kontrolünü diyafram aracılığıyla sağlar. Sesleri doğru boğumlayarak anlaşılır konuşma çalışmaları yapar. Kelimeleri doğru telaffuz eder. İşitilebilir bir ses düzeyinde, dinleyici kitlesinin büyüklüğüne ve mekâna göre sesini alçaltıp, yükselterek konuşur. Duraklayarak veya ses tonuna duygu katarak konuşma alıştırmaları yapar.",
+   "components": [
+    {
+     "id": "*",
+     "derived": true,
+     "text": "[lettered bileşen yok; çıktının tamamı]",
+     "grade6Notes": "Nefes kontrolünü diyafram aracılığıyla sağlar. Sesleri doğru boğumlayarak anlaşılır konuşma çalışmaları yapar. Kelimeleri doğru telaffuz eder. İşitilebilir bir ses düzeyinde, dinleyici kitlesinin büyüklüğüne ve mekâna göre sesini alçaltıp, yükselterek konuşur. Duraklayarak veya ses tonuna duygu katarak konuşma alıştırmaları yapar.",
+     "primary": "G06-03-18"
+    }
+   ],
+   "primary": "G06-03-18",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.9",
+   "skill": "Konuşma",
+   "wording": "Sözlü sunum yapabilme",
+   "page": 47,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşma planı yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "b",
+     "text": "Hazırlık yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "c",
+     "text": "Prova yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "d",
+     "text": "Hedef kitleye uygun; ses, beden dili ve görsellerle desteklenen sunum yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    }
+   ],
+   "primary": "G06-03-08",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.10",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında tahminlerinden yararlanabilme",
+   "page": 47,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşmasında ele alacağı olay, bilgi ya da durumu ön bilgileriyle ilişkilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "İlişkilendirmelerden hareketle olay, bilgi ya da duruma yönelik mantıklı tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "c",
+     "text": "Konuşmasında tahminlerine yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.11",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında karşılaştırma yapabilme",
+   "page": 47,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Karşılaştırılabilir unsurlara ilişkin özellikleri belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "b",
+     "text": "Özellikler arasındaki benzerlikleri tespit ederek konuşmasında kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "c",
+     "text": "Özellikler arasındaki farklılıkları tespit ederek konuşmasında kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    }
+   ],
+   "primary": "G06-03-14",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.12",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında sınıflandırma yapabilme",
+   "page": 48,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Sınıflandırma ölçütüne karar verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "b",
+     "text": "Konuşma içeriğindeki unsurları ölçüte göre ayırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "c",
+     "text": "Unsurları ayırt edici özelliklerinden hareketle gruplandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "ç",
+     "text": "Gruplamaları adlandırarak konuşmasında sınıflandırmaya yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    }
+   ],
+   "primary": "G06-03-15",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.13",
+   "skill": "Konuşma",
+   "wording": "Yorumunu sözlü olarak ifade edebilme",
+   "page": 48,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yorumlayacağı olay, bilgi, durum vb.ni inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Olay, bilgi, durum vb.ni bağlamdan kopmadan, farklı bakış açısıyla, genişleterek veya daraltarak dönüştürür.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Olay, bilgi, durum vb.ni belirlenen bakış açısıyla kendine özgü biçimde konuşmasında yeniden ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.14",
+   "skill": "Konuşma",
+   "wording": "Sözlü olarak özetleyebilme",
+   "page": 48,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Olay, bilgi, durum vb.ni çözümler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Çözümlemeden hareketle önemli ve önemsiz bilgileri sınıflandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Önemli bilgileri kronolojik akışa ve/veya düşünce akışına uygun olarak kendi cümleleriyle ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.15",
+   "skill": "Konuşma",
+   "wording": "Değerlendirmesini sözlü olarak ifade edebilme",
+   "page": 48,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Değerlendirme ölçütüne karar verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Olay, bilgi, durum vb.ni ölçüte göre inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "İnceleme sonuçlarını belirlediği ölçütle karşılaştırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "ç",
+     "text": "Karşılaştırma sonucunda ulaştığı yargıya konuşmasında yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.16",
+   "skill": "Konuşma",
+   "wording": "Sözlü olarak tartışabilme",
+   "page": 49,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Düşüncelerini savunurken önermelerine yönelik mantıklı temellendirme yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "b",
+     "text": "Varsa söylenenlerdeki tutarsız, geçersiz görüş ve bilgiyi tespit eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "c",
+     "text": "Doğru görüş ve bilgiyi kabul eder; tutarsız, geçersiz görüş ve bilgiyi çürütür.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.17",
+   "skill": "Konuşma",
+   "wording": "Eleştirisini sözlü olarak ifade edebilme",
+   "page": 49,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Eleştireceği olay, bilgi, problem, durum vb.ni sorgular.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Sorgulanan olay, bilgi, problem, durum vb.ne ilişkin akıl yürüterek olumlu ve/veya olumsuz yargıya ulaşır.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "c",
+     "text": "Ulaştığı yargıya konuşmasında yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.18",
+   "skill": "Konuşma",
+   "wording": "Hazırlıklı konuşmasını yapılandırabilme",
+   "page": 49,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşma sürecini planlar.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "b",
+     "text": "Plana uygun hazırlık yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "c",
+     "text": "Konuşma içeriğine yönelik metin veya taslak hazırlar.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "ç",
+     "text": "Dinleyici/izleyici kitlesinden gelebilecek sorulara yönelik tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "d",
+     "text": "Konuşmasını yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    }
+   ],
+   "primary": "G06-03-20",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.19",
+   "skill": "Konuşma",
+   "wording": "Düşünceyi geliştirme yollarını kullanarak konuşmasını yapılandırabilme",
+   "page": 50,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": "Düşünceyi geliştirme yollarından tanık gösterme ve sayısal verilerden yararlanmayı kullanır. Gerek görülmesi hâlinde önceki sınıf seviyesinde işlenilen düşünceyi geliştirme yollarının kullanımına yönelik çalışmalara yer verilir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Kullanacağı düşünceyi geliştirme yollarını belirler.",
+     "grade6Notes": "Düşünceyi geliştirme yollarından tanık gösterme ve sayısal verilerden yararlanmayı kullanır. Gerek görülmesi hâlinde önceki sınıf seviyesinde işlenilen düşünceyi geliştirme yollarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-12"
+    },
+    {
+     "id": "b",
+     "text": "Düşünceyi geliştirme yollarını konuşma içeriğiyle uyumlu şekilde kullanır.",
+     "grade6Notes": "Düşünceyi geliştirme yollarından tanık gösterme ve sayısal verilerden yararlanmayı kullanır. Gerek görülmesi hâlinde önceki sınıf seviyesinde işlenilen düşünceyi geliştirme yollarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-12"
+    }
+   ],
+   "primary": "G06-03-12",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.20",
+   "skill": "Konuşma",
+   "wording": "Konuşmasını zenginleştirecek biçimde söz varlığını kullanabilme",
+   "page": 50,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda kullanılmaması.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Kullanacağı söz varlığı unsurlarını belirler.",
+     "grade6Notes": "Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda kullanılmaması.",
+     "primary": "G06-03-05"
+    },
+    {
+     "id": "b",
+     "text": "Söz varlığı unsurlarına bağlama uygun şekilde konuşmasında yer verir.",
+     "grade6Notes": "Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda kullanılmaması.",
+     "primary": "G06-03-05"
+    }
+   ],
+   "primary": "G06-03-05",
+   "secondary": [
+    "G06-03-03",
+    "G06-03-04"
+   ]
+  },
+  {
+   "code": "T.K.6.21",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında açık ve örtük ifadeleri kullanabilme",
+   "page": 50,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri açık ifade etmeye yönelik çalışmalar yapılır. Gerek görülmesi hâlinde önceki sınıf düzeyinde işlenilen söz sanatlarının kullanımına yönelik çalışmalara yer verilir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Kullanacağı örtük ileti unsurlarını (söz sanatları, mecaz, deyim, atasözü ve diğer söz varlığı unsurları) belirler.",
+     "grade6Notes": "Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri açık ifade etmeye yönelik çalışmalar yapılır. Gerek görülmesi hâlinde önceki sınıf düzeyinde işlenilen söz sanatlarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-04"
+    },
+    {
+     "id": "b",
+     "text": "Konuşmasında açık ve örtük iletilere bağlama uygun şekilde yer verir.",
+     "grade6Notes": "Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri açık ifade etmeye yönelik çalışmalar yapılır. Gerek görülmesi hâlinde önceki sınıf düzeyinde işlenilen söz sanatlarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-04"
+    }
+   ],
+   "primary": "G06-03-04",
+   "secondary": [
+    "G06-03-05"
+   ]
+  },
+  {
+   "code": "T.K.6.22",
+   "skill": "Konuşma",
+   "wording": "Uygun bağlantı ifadelerini kullanabilme",
+   "page": 51,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Sınırlandırma ifade etme; Varsayım ifade etme; Vurgulama (önem) ifade etme; Kesinlik ifade etme; Şart ifade etme; Zıtlık ifade etme; Olasılık (İhtimal) ifade etme.",
+   "components": [
+    {
+     "id": "*",
+     "derived": true,
+     "text": "[lettered bileşen yok; çıktının tamamı]",
+     "grade6Notes": "Sınırlandırma ifade etme; Varsayım ifade etme; Vurgulama (önem) ifade etme; Kesinlik ifade etme; Şart ifade etme; Zıtlık ifade etme; Olasılık (İhtimal) ifade etme.",
+     "primary": "G06-03-06"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.23",
+   "skill": "Konuşma",
+   "wording": "Konuşmasında beden dilini kullanabilme",
+   "page": 51,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Dinleyicilerle/izleyicilerle göz teması kurar.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "b",
+     "text": "Baş, el, kol, bacak ve bedenin genel duruşunu içeriğe uygun kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    },
+    {
+     "id": "c",
+     "text": "İçeriğe uygun olarak yaygın yüz ifadelerini (şaşırma, kızgınlık, mutluluk vb.) kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-08"
+    }
+   ],
+   "primary": "G06-03-08",
+   "secondary": []
+  },
+  {
+   "code": "T.K.6.24",
+   "skill": "Konuşma",
+   "wording": "Konuşma sürecini değerlendirebilme",
+   "page": 51,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Konuşma sürecindeki güçlü ve gelişmeye açık yönlerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    },
+    {
+     "id": "b",
+     "text": "Deneyimlediği süreçteki gelişmeye açık yönlerini destekleyecek tedbirler alıp, güçlü yönlerini sonraki çalışmalara aktararak konuşan kimliğinin gelişimine yön verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-19"
+    }
+   ],
+   "primary": "G06-03-19",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.1",
+   "skill": "Yazma",
+   "wording": "Yazma sürecini yönetebilme",
+   "page": 52,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazma şekli (yazılı üretim ve yazılı etkileşim), amacı, bağlamı ve olanakları doğrultusunda yazma içeriğini, hedef kitlesini, yazma ortamını ve araçlarını belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "b",
+     "text": "Yazılı etkileşiminde yazışmayı başlatma, sürdürme, sonlandırmayla ilgili selam, hitap vb. kalıp ifadeleri kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    }
+   ],
+   "primary": "G06-03-20",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.2",
+   "skill": "Yazma",
+   "wording": "Yazmada strateji, yöntem ve teknik seçimlerini yönetebilme",
+   "page": 52,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazma şekli (yazılı üretim ve yazılı etkileşim), amacı, bağlamı ve olanaklarını analiz ederek görüş oluşturur.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "b",
+     "text": "Analiz sonuçları doğrultusunda yazarken kullanacağı strateji ve/veya yöntemi/tekniği seçer.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    }
+   ],
+   "primary": "G06-03-20",
+   "secondary": [
+    "G06-03-17"
+   ]
+  },
+  {
+   "code": "T.Y.6.3",
+   "skill": "Yazma",
+   "wording": "Yazısında içerik ve yapıya yönelik seçimlerini yönetebilme",
+   "page": 52,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Betimleme, tanıtma, öyküleme ve açıklama paragraf türlerinden; öyküleyici ve bilgilendirici (sıralı-kronolojik, tanıtıcı, karşılaştırma-zıtlık) metin yapılarından uygun olanları seçerek kullanır.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazma amacına uygun paragraf türü ve/veya metin yapısını belirler.",
+     "grade6Notes": "Betimleme, tanıtma, öyküleme ve açıklama paragraf türlerinden; öyküleyici ve bilgilendirici (sıralı-kronolojik, tanıtıcı, karşılaştırma-zıtlık) metin yapılarından uygun olanları seçerek kullanır.",
+     "primary": "G06-03-12"
+    },
+    {
+     "id": "b",
+     "text": "Seçtiği paragraf türünü ve/veya metin yapısını yazısında uygun biçimde kullanır.",
+     "grade6Notes": "Betimleme, tanıtma, öyküleme ve açıklama paragraf türlerinden; öyküleyici ve bilgilendirici (sıralı-kronolojik, tanıtıcı, karşılaştırma-zıtlık) metin yapılarından uygun olanları seçerek kullanır.",
+     "primary": "G06-03-12"
+    }
+   ],
+   "primary": "G06-03-12",
+   "secondary": [
+    "G06-03-09",
+    "G06-03-20"
+   ]
+  },
+  {
+   "code": "T.Y.6.4",
+   "skill": "Yazma",
+   "wording": "Yazısında çoklu ortam ögeleriyle içerik oluşturabilme",
+   "page": 52,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazısında kullanacağı çoklu ortam ögelerini (fotoğraf, resim, tablo, grafik, harita, ses, müzik, video vb.) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-13"
+    },
+    {
+     "id": "b",
+     "text": "Ögelerin işlevlerini (eş anlam oluşturma, destekleme, tek başına anlam verme) belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-13"
+    },
+    {
+     "id": "c",
+     "text": "Çoklu ortam ögelerini içerikle ilişkilendirerek yazısında kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-13"
+    }
+   ],
+   "primary": "G06-03-13",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.5",
+   "skill": "Yazma",
+   "wording": "Yaratıcı yazı yazabilme",
+   "page": 53,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Alışılmışın dışında konu, varlık vb. unsurları belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "b",
+     "text": "Kurguladığı unsurları birbirleriyle ilişilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "c",
+     "text": "Bunları gözlem, deneyim, hayal gücüyle vb. zenginleştirerek özgün bir metin oluşturur.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    }
+   ],
+   "primary": "G06-03-20",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.6",
+   "skill": "Yazma",
+   "wording": "Yazılı üretim ve yazılı etkileşiminde tahminlerinden yararlanabilme",
+   "page": 53,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazısında ele alacağı olay, bilgi ya da durumu ön bilgileriyle ilişkilendirir.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "b",
+     "text": "İlişkilendirmelerden hareketle olay, bilgi ya da duruma yönelik mantıklı tahminde bulunur.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    },
+    {
+     "id": "c",
+     "text": "Yazısında tahminlerine yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-10"
+    }
+   ],
+   "primary": "G06-03-10",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.7",
+   "skill": "Yazma",
+   "wording": "Yazısında karşılaştırma yapabilme",
+   "page": 53,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Karşılaştırılabilir unsurlara ilişkin özellikleri belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "b",
+     "text": "Özellikler arasındaki benzerlikleri tespit ederek yazısında kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "c",
+     "text": "Özellikler arasındaki farklılıkları tespit ederek yazısında kullanır.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    }
+   ],
+   "primary": "G06-03-14",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.8",
+   "skill": "Yazma",
+   "wording": "Yazısında sınıflandırma yapabilme",
+   "page": 53,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Sınıflandırma ölçütüne karar verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "b",
+     "text": "Yazısının içeriğindeki unsurları ölçüte göre ayırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "c",
+     "text": "Unsurları ayırt edici özelliklerinden hareketle gruplandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    },
+    {
+     "id": "ç",
+     "text": "Gruplamaları adlandırarak yazısında sınıflandırmaya yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-15"
+    }
+   ],
+   "primary": "G06-03-15",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.9",
+   "skill": "Yazma",
+   "wording": "Yorumunu yazılı olarak ifade edebilme",
+   "page": 53,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yorumlayacağı olay, bilgi, durum vb.ni inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "b",
+     "text": "Olay, bilgi, durum vb.ni bağlamdan kopmadan, farklı bakış açısıyla, genişleterek veya daraltarak dönüştürür.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    },
+    {
+     "id": "c",
+     "text": "Olay, bilgi, durum vb.ni belirlenen bakış açısıyla kendine özgü biçimde yazısında yeniden ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-14"
+    }
+   ],
+   "primary": "G06-03-14",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.10",
+   "skill": "Yazma",
+   "wording": "Yazılı olarak özetleyebilme",
+   "page": 53,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Olay, bilgi, durum vb.ni çözümler.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    },
+    {
+     "id": "b",
+     "text": "Çözümlemeden hareketle önemli ve önemsiz bilgileri sınıflandırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    },
+    {
+     "id": "c",
+     "text": "Önemli bilgileri kronolojik akışa ve/veya düşünce akışına uygun olarak kendi cümleleriyle ifade eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-09"
+    }
+   ],
+   "primary": "G06-03-09",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.11",
+   "skill": "Yazma",
+   "wording": "Değerlendirmesini yazılı olarak ifade edebilme",
+   "page": 54,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Değerlendirme ölçütüne karar verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "b",
+     "text": "Olay, bilgi, durum vb.ni ölçüte göre inceler.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "c",
+     "text": "İnceleme sonuçlarını belirlediği ölçütle karşılaştırır.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "ç",
+     "text": "Karşılaştırma sonucunda ulaştığı yargıya yazısında yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.12",
+   "skill": "Yazma",
+   "wording": "Yazılı üretiminde ve yazılı etkileşiminde tartışabilme",
+   "page": 54,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Düşüncelerini savunurken önermelerine yönelik mantıklı temellendirme yapar.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "b",
+     "text": "Varsa içerikteki tutarsız, geçersiz görüş ve bilgiyi tespit eder.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "c",
+     "text": "Doğru görüş ve bilgiyi kabul eder; tutarsız, geçersiz görüş ve bilgiyi çürütür.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.13",
+   "skill": "Yazma",
+   "wording": "Eleştirisini yazılı olarak ifade edebilme",
+   "page": 54,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Eleştireceği olay, bilgi, problem, durum vb.ni sorgular.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "b",
+     "text": "Sorgulanan olay, bilgi, problem, durum vb.ne ilişkin akıl yürüterek olumlu ve/veya olumsuz yargıya ulaşır.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    },
+    {
+     "id": "c",
+     "text": "Ulaştığı yargıya yazısında yer verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-11"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.14",
+   "skill": "Yazma",
+   "wording": "Düşünceyi geliştirme yollarını kullanarak metni yapılandırabilme",
+   "page": 54,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    }
+   ],
+   "grade6Note": "Düşünceyi geliştirme yollarından tanık gösterme ve sayısal verilerden yararlanmayı kullanır. Gerek görülmesi hâlinde önceki sınıf seviyesinde işlenilen düşünceyi geliştirme yollarının kullanımına yönelik çalışmalara yer verilir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Kullanacağı düşünceyi geliştirme yollarını belirler.",
+     "grade6Notes": "Düşünceyi geliştirme yollarından tanık gösterme ve sayısal verilerden yararlanmayı kullanır. Gerek görülmesi hâlinde önceki sınıf seviyesinde işlenilen düşünceyi geliştirme yollarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-12"
+    },
+    {
+     "id": "b",
+     "text": "Düşünceyi geliştirme yollarını yazısının içeriğiyle uyumlu şekilde kullanır.",
+     "grade6Notes": "Düşünceyi geliştirme yollarından tanık gösterme ve sayısal verilerden yararlanmayı kullanır. Gerek görülmesi hâlinde önceki sınıf seviyesinde işlenilen düşünceyi geliştirme yollarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-12"
+    }
+   ],
+   "primary": "G06-03-12",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.15",
+   "skill": "Yazma",
+   "wording": "Yazısını zenginleştirecek biçimde söz varlığını kullanabilme",
+   "page": 55,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda kullanılmaması.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Kullanacağı söz varlığı unsurlarını belirler.",
+     "grade6Notes": "Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda kullanılmaması.",
+     "primary": "G06-03-03"
+    },
+    {
+     "id": "b",
+     "text": "Söz varlığı unsurlarını bağlama uygun şekilde yazısında kullanır.",
+     "grade6Notes": "Türkçeyi doğru, güzel ve etkili kullandığı cümleler kurar: Sözcüğün yanlış anlamda kullanılmaması. Atasözü ve deyimlerin yanlış anlamda kullanılmaması.",
+     "primary": "G06-03-03"
+    }
+   ],
+   "primary": "G06-03-03",
+   "secondary": [
+    "G06-03-04",
+    "G06-03-17"
+   ]
+  },
+  {
+   "code": "T.Y.6.16",
+   "skill": "Yazma",
+   "wording": "Yazısında açık ve örtük ifadeleri kullanabilme",
+   "page": 55,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    }
+   ],
+   "grade6Note": "Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri açık ifade etmeye yönelik çalışmalar yapılır. Gerek görülmesi hâlinde önceki sınıf düzeyinde işlenilen söz sanatlarının kullanımına yönelik çalışmalara yer verilir.",
+   "components": [
+    {
+     "id": "a",
+     "text": "Kullanacağı örtük ileti unsurlarını (söz sanatları, mecaz, deyim, atasözü ve diğer söz varlığı unsurları) belirler.",
+     "grade6Notes": "Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri açık ifade etmeye yönelik çalışmalar yapılır. Gerek görülmesi hâlinde önceki sınıf düzeyinde işlenilen söz sanatlarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-04"
+    },
+    {
+     "id": "b",
+     "text": "Yazısında açık ve örtük iletilere bağlama uygun şekilde yer verir.",
+     "grade6Notes": "Söz sanatlarından karşıtlık, abartma, kişileştirme, konuşturma, benzetmenin yanı sıra diğer örtük ileti unsurlarını kullanma ve iletileri açık ifade etmeye yönelik çalışmalar yapılır. Gerek görülmesi hâlinde önceki sınıf düzeyinde işlenilen söz sanatlarının kullanımına yönelik çalışmalara yer verilir.",
+     "primary": "G06-03-04"
+    }
+   ],
+   "primary": "G06-03-04",
+   "secondary": []
+  },
+  {
+   "code": "T.Y.6.17",
+   "skill": "Yazma",
+   "wording": "Uygun bağlantı ifadelerini kullanabilme",
+   "page": 55,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Sınırlandırma ifade etme; Varsayım ifade etme; Vurgulama (önem) ifade etme; Kesinlik ifade etme; Şart ifade etme; Zıtlık ifade etme; Olasılık (İhtimal) ifade etme.",
+   "components": [
+    {
+     "id": "*",
+     "derived": true,
+     "text": "[lettered bileşen yok; çıktının tamamı]",
+     "grade6Notes": "Sınırlandırma ifade etme; Varsayım ifade etme; Vurgulama (önem) ifade etme; Kesinlik ifade etme; Şart ifade etme; Zıtlık ifade etme; Olasılık (İhtimal) ifade etme.",
+     "primary": "G06-03-06"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": [
+    "G06-03-20"
+   ]
+  },
+  {
+   "code": "T.Y.6.18",
+   "skill": "Yazma",
+   "wording": "Yazım ve noktalama işaretleriyle ilgili kuralları uygulayabilme",
+   "page": 56,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği",
+     "pages": "90-95"
+    },
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar",
+     "pages": "102-107"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji",
+     "pages": "114-119"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": "Virgül, noktalı virgül, iki nokta, kısa çizgi, eğik çizgi, yay ayraç ve kesme işareti. Büyük harflerin kullanımı, bitişik ve ayrı yazılan dil yapıları (dA/-DA, ki/-ki, mI), kısaltmalar ve kısaltmalara getirilen eklerin yazımı.",
+   "components": [
+    {
+     "id": "Y18-yazım",
+     "derived": true,
+     "text": "[türetilmiş alt kalem, harf yok] Yazım kurallarını uygular",
+     "grade6Notes": "Büyük harflerin kullanımı (Ek 4 C.13-18: 1. tema; C.20-26: 2. tema), bitişik ve ayrı yazılan dil yapıları dA/-DA, ki/-ki, mI (3. tema), kısaltmalar ve kısaltmalara getirilen eklerin yazımı (4. tema); 5-6. temada önceki kuralların uygulanması.",
+     "primary": "G06-03-17"
+    },
+    {
+     "id": "Y18-noktalama",
+     "derived": true,
+     "text": "[türetilmiş alt kalem, harf yok] Noktalama işaretleriyle ilgili kuralları uygular",
+     "grade6Notes": "Virgül (1. tema), noktalı virgül ve kısa çizgi (2. tema), iki nokta (3. tema), eğik çizgi (4. tema), kesme işareti ve yay ayraç (5. tema); 6. temada tekrar.",
+     "primary": "G06-03-18"
+    }
+   ],
+   "primary": [
+    "G06-03-17",
+    "G06-03-18"
+   ],
+   "secondary": [
+    "G06-03-13",
+    "G06-03-20"
+   ]
+  },
+  {
+   "code": "T.Y.6.19",
+   "skill": "Yazma",
+   "wording": "Yazma sürecini değerlendirebilme",
+   "page": 56,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu",
+     "pages": "96-101"
+    },
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler",
+     "pages": "108-113"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar",
+     "pages": "120-125"
+    }
+   ],
+   "grade6Note": null,
+   "components": [
+    {
+     "id": "a",
+     "text": "Yazma sürecindeki güçlü ve gelişmeye açık yönlerini belirler.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    },
+    {
+     "id": "b",
+     "text": "Gelişmeye açık yönlerini destekleyecek tedbirler alıp, güçlü yönlerini sonraki yazma çalışmalarına aktararak yazar kimliğinin gelişimine yön verir.",
+     "grade6Notes": null,
+     "primary": "G06-03-20"
+    }
+   ],
+   "primary": "G06-03-20",
+   "secondary": []
+  }
+ ],
+ "languageStructures": [
+  {
+   "code": "DYS.DO.6.1",
+   "text": "Kelimelerin kökünü ve ekini ayırt eder.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu"
+    }
+   ],
+   "primary": "G06-03-16",
+   "secondary": [
+    "G06-03-13"
+   ]
+  },
+  {
+   "code": "DYS.DO.6.2",
+   "text": "Yapım ve çekim ekini ayırt eder.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu"
+    }
+   ],
+   "primary": "G06-03-16",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.3",
+   "text": "Yapım eklerinin işlevlerini ayırt eder. Yapım ekleri ezberletilmez, kelime türetmenin mantığı kavratılır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar"
+    }
+   ],
+   "primary": "G06-03-16",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.4",
+   "text": "Çekim eklerinin işlevlerini ayırt eder. [İsim çekim ekleri (çoğul eki, hâl ekleri, ilgi (tamlayan) eki, iyelik ekleri ve soru eki) üzerinde durulur.]",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler"
+    }
+   ],
+   "primary": "G06-03-13",
+   "secondary": [
+    "G06-03-16"
+   ]
+  },
+  {
+   "code": "DYS.DO.6.5",
+   "text": "Seslerin özelliklerini ayırt eder. Ünlü ve ünsüzlerin nitelikleri, büyük ünlü uyumu üzerinde durulur.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 1,
+     "name": "Dilimizin Zenginliği"
+    }
+   ],
+   "primary": "G06-03-16",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.6",
+   "text": "Söz varlığı ve dil yapılarının birleşmesinde karşılaşılan yardımcı ünsüzleri (y, ş, s, n), pekiştirme ünsüzleri ve ses olaylarını fark eder. (Ek 1'de 'S.DO.6.6.' diye basılmış; tema sayfalarında DYS.DO.6.6.)",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar"
+    }
+   ],
+   "primary": "G06-03-16",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.7",
+   "text": "Zıtlık ifade etme işlevli söz varlığını (ama, fakat, lakin, aksine, ancak, yoksa, aslında, hâlbuki, tam tersine vb.) belirler.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.8",
+   "text": "Olumsuzluk ifade etme işlevli dil yapıları ve söz varlığını (-sIz, -mA, -mAz; maalesef, ne yazık ki ... vb.) belirler.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.9",
+   "text": "Sınıflandırma ifade etme işlevli dil yapıları ve söz varlığını (-A göre, -A bakımından; tür, çeşit, sınıf ... vb.) belirler.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar"
+    }
+   ],
+   "primary": "G06-03-15",
+   "secondary": []
+  },
+  {
+   "code": "DYS.DO.6.10",
+   "text": "Eleştiri ifade etme işlevli dil yapıları ve söz varlığını (-A göre, -Abilmek; bakımından, açısından ... tutarlı, tutarsız vb.) belirler.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.1",
+   "text": "Çekim eklerini işlevlerine uygun kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler"
+    }
+   ],
+   "primary": "G06-03-13",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.2",
+   "text": "Yardımcı ünsüzleri, pekiştirme ünsüzlerini ve ses olaylarını kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    },
+    {
+     "no": 6,
+     "name": "Lider Ruhlar"
+    }
+   ],
+   "primary": "G06-03-16",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.3",
+   "text": "Zıtlık ifade etme işlevli söz varlığını işlevine uygun kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.4",
+   "text": "Olumsuzluk ifade etme işlevli dil yapıları ve söz varlığını işlevine uygun kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 6,
+     "name": "Lider Ruhlar"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.5",
+   "text": "Sınıflandırma ifade etme işlevli dil yapıları ve söz varlığını işlevine uygun kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 3,
+     "name": "Farklı Dünyalar"
+    }
+   ],
+   "primary": "G06-03-15",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.6",
+   "text": "Eleştiri ifade etme işlevli dil yapıları ve söz varlığını işlevine uygun kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 4,
+     "name": "İletişim ve Sosyal İlişkiler"
+    },
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.7",
+   "text": "Değerlendirme ifade etme işlevli dil yapıları ve söz varlığını (-DIr, -Abilir, -DIğI için; oldukça, kısmen ... vb.) işlevine uygun kullanır.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 2,
+     "name": "Bağımsızlık Yolu"
+    }
+   ],
+   "primary": "G06-03-11",
+   "secondary": []
+  },
+  {
+   "code": "DYS.KY.6.8",
+   "text": "Cümleleri kendi ifadeleriyle yeniden kurar.",
+   "page": 199,
+   "assessed": false,
+   "themes": [
+    {
+     "no": 5,
+     "name": "Bilim ve Teknoloji"
+    }
+   ],
+   "primary": "G06-03-06",
+   "secondary": []
+  }
+ ],
+ "games": [
+  {
+   "id": "G06-03-01",
+   "name": "Kelime Dedektifi",
+   "topic": "Sözcükte anlam",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.5"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.20"
+   ],
+   "outOfScope": [
+    {
+     "item": "Çok anlamlılık / gerçek-mecaz-terim ayrımı (v7 L1 'yüz')",
+     "reason": "T.O.6.20 6. sınıf odağı; İki Anlamlı Dünya'nın birincil alanı",
+     "ref": "PDF s.42",
+     "action": "başka oyuna taşı (G06-03-02)"
+    },
+    {
+     "item": "Eş sesli kelime alıştırması",
+     "reason": "T.O.5.20 (5. sınıf) odağı",
+     "ref": "PDF s.42",
+     "action": "önceki sınıf tekrarı / zenginleştirme"
+    }
+   ],
+   "coreMechanic": "Bilinmeyen sözcüğün çevresinden ipucu kartı topla → anlam tahmini + gerekçe → oyun içi özgün sözlükte doğrula/düzelt (T.O.6.5 a-b-c).",
+   "forbiddenMechanics": [
+    "gerçek/mecaz sahne canlandırma (G06-03-02)",
+    "eş-zıt sözcük değiştirme (G06-03-03)",
+    "deyim/atasözü (G06-03-04/05)",
+    "sesli ipucu, radyo, pin (G06-03-19)"
+   ],
+   "ownerApprovalNeeded": "Kapsam dar (tek çıktı): 150-200 görev hedefi için bağlam türü çeşitliliği gerekir; gerekirse 02 ile birleştirme sahibe sorulmalı."
+  },
+  {
+   "id": "G06-03-02",
+   "name": "İki Anlamlı Dünya",
+   "topic": "Gerçek ve mecaz",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.19",
+    "T.O.6.20"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.8",
+    "T.O.6.5"
+   ],
+   "outOfScope": [
+    {
+     "item": "Eş/yakın/zıt, eş sesli, deyim-atasözü tanıma",
+     "reason": "T.O.5.20 (5. sınıf) odağı; 6. sınıf odağı gerçek-mecaz-terim",
+     "ref": "PDF s.42",
+     "action": "önceki sınıf tekrarı"
+    },
+    {
+     "item": "Söz sanatlarını konuşma/yazıda kullanma",
+     "reason": "T.K.6.21/T.Y.6.16 (G06-03-04)",
+     "ref": "",
+     "action": "başka oyuna taşı"
+    }
+   ],
+   "coreMechanic": "Aynı ifadeyi 'gerçek' ve 'mecaz' sahnelerinde canlandır, bağlama uyan anlamı (gerçek/mecaz/terim) kanıtla; metindeki söz sanatını bul ve anlatıma katkısını açıkla.",
+   "forbiddenMechanics": [
+    "bilinmeyen sözcük + sözlük doğrulama (G06-03-01)",
+    "örtük↔açık ifade dönüştürme üretimi (G06-03-04)",
+    "deyim/atasözü seçme (G06-03-05)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-03",
+   "name": "Kelime Eşleştirme",
+   "topic": "Eş ve zıt anlam",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.Y.6.15"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.20",
+    "T.K.6.20"
+   ],
+   "outOfScope": [
+    {
+     "item": "Eş-zıt anlam tanıma/eşleştirme alıştırması (ana döngü olarak)",
+     "reason": "T.O.5.20 (5. sınıf) odağı; 6. sınıfta yalnız yazıda kullanım (T.Y.6.15) olarak kapsamda",
+     "ref": "PDF s.42, s.55",
+     "action": "önceki sınıf tekrarı (ön test) / ana döngüden çıkar"
+    },
+    {
+     "item": "Sözcüğün yanlış yerde kullanılması, anlam belirsizliği, mantık hatası",
+     "reason": "T.Y.7.16 (7. sınıf) notu",
+     "ref": "PDF s.55",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Kendi/editlenen kısa yazıda sözcük seç-değiştir: anlamı koruyan ya da güçlendiren sözcüğü (eş/yakın/zıt, yaygınlaşmamış yabancı sözcüğün Türkçesi) yerleştir, yanlış anlamda kullanılanı düzelt (T.Y.6.15).",
+   "forbiddenMechanics": [
+    "eş-zıt kart eşleştirme (Radyo yasak listesi; yalnız ön test)",
+    "deyim/atasözü (G06-03-04/05)",
+    "gerçek/mecaz (G06-03-02)"
+   ],
+   "ownerApprovalNeeded": "Konu adı 'Yazıda söz varlığı seçimi' olarak daraltılmalı (sahip onayı)."
+  },
+  {
+   "id": "G06-03-04",
+   "name": "Deyimler Ülkesi",
+   "topic": "Deyimler",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "T.K.6.21",
+    "T.Y.6.16"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.20",
+    "T.K.6.20",
+    "T.Y.6.15",
+    "T.O.6.19"
+   ],
+   "outOfScope": [
+    {
+     "item": "Deyim-anlam eşleştirme / deyim sözlüğü ezberi (ana döngü olarak)",
+     "reason": "Deyim tanıma T.O.5.20 (5. sınıf) odağı; 6. sınıfta deyim, örtük ileti unsuru olarak kullanımda",
+     "ref": "PDF s.42, s.50, s.55",
+     "action": "önceki sınıf tekrarı / ön test"
+    }
+   ],
+   "coreMechanic": "Karakterin açık mesajını örtük ifadeye (deyim, mecaz, 6. sınıf söz sanatı) ya da örtük ifadeyi açık mesaja çevir; konuşma balonunda ve kısa yazıda bağlama uygun yerleştir (T.K.6.21, T.Y.6.16).",
+   "forbiddenMechanics": [
+    "atasözü seçip sözlü kullanma (G06-03-05)",
+    "söz sanatı tanıma okuma döngüsü (G06-03-02)",
+    "eş-zıt değiştirme (G06-03-03)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-05",
+   "name": "Bilgelik Hazinesi",
+   "topic": "Atasözleri",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "T.K.6.1",
+    "T.K.6.7",
+    "T.K.6.20"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.20",
+    "T.K.6.21"
+   ],
+   "outOfScope": [
+    {
+     "item": "Atasözü-anlam eşleştirme / ezber (ana döngü olarak)",
+     "reason": "T.O.5.20 (5. sınıf) odağı",
+     "ref": "PDF s.42",
+     "action": "önceki sınıf tekrarı"
+    },
+    {
+     "item": "Deyim-atasözü ayrımı tanım ezberi",
+     "reason": "çıktı değil; ayrım yalnız kullanım hatasını önlemek için",
+     "ref": "",
+     "action": "ana döngüden çıkar"
+    }
+   ],
+   "coreMechanic": "Durum kartı çek → uygun atasözünü seç ve neden uyduğunu söyle → kısa doğaçlama sözlü mesajda (açılış-söz sırası-kapanış kalıplarıyla) doğru kullan; yanlış anlamda kullanılmış atasözünü düzelt (yerel ses kaydı, rubrik).",
+   "forbiddenMechanics": [
+    "örtük↔açık dönüştürme (G06-03-04)",
+    "yazıda sözcük değiştirme (G06-03-03)"
+   ],
+   "ownerApprovalNeeded": "Konuşma bileşenleri (T.K.6.1, 6.7) eklendi: mikrofon yerel, yüklenmez; otomatik puan yok."
+  },
+  {
+   "id": "G06-03-06",
+   "name": "Mesaj Dedektifi",
+   "topic": "Cümlede anlam",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.6",
+    "T.K.6.22",
+    "T.Y.6.17",
+    "DYS.DO.6.7",
+    "DYS.DO.6.8",
+    "DYS.KY.6.3",
+    "DYS.KY.6.4",
+    "DYS.KY.6.8"
+   ],
+   "primaryLanguageStructures": [
+    "DYS.DO.6.7",
+    "DYS.DO.6.8",
+    "DYS.KY.6.3",
+    "DYS.KY.6.4",
+    "DYS.KY.6.8"
+   ],
+   "secondary": [
+    "T.O.6.8",
+    "T.O.6.11"
+   ],
+   "outOfScope": [
+    {
+     "item": "Neden-sonuç cümlesi / sebep-sonuç dil yapıları",
+     "reason": "DYS.DO.7.12 (7. sınıf)",
+     "ref": "PDF s.201",
+     "action": "kaldır"
+    },
+    {
+     "item": "Amaç-sonuç cümlesi dil yapıları",
+     "reason": "DYS.DO.5.7 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "önceki sınıf tekrarı"
+    },
+    {
+     "item": "Karşılaştırma cümlesi dil yapıları",
+     "reason": "DYS.DO.5.6 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "önceki sınıf tekrarı"
+    },
+    {
+     "item": "Ayrıntılandırma, çıkarım, sonuca geldiğini, seçenek, sebep-sonuç, yeniden ifade bağlantı ifadeleri",
+     "reason": "T.K.7.23/T.Y.7.18 (7. sınıf) listesi",
+     "ref": "PDF s.51, s.55",
+     "action": "kaldır"
+    },
+    {
+     "item": "Öznel-nesnel yargı ayırma (ana döngü olarak)",
+     "reason": "T.O.6.11 sınıflandırma ölçütü; G06-03-15 birincil",
+     "ref": "",
+     "action": "başka oyuna taşı"
+    }
+   ],
+   "coreMechanic": "Bağlantı ifadesini değiştir-gör: aynı mesajın kesin/olası/şartlı/sınırlı/vurgulu/varsayımlı/zıt/olumsuz sürümlerinin anlam farkını açıkla; açıkça söyleneni metinden kanıtla; cümleyi kendi sözleriyle yeniden kur.",
+   "forbiddenMechanics": [
+    "neden-sonuç zinciri (G06-03-07)",
+    "ölçüte göre gruplama (G06-03-15)",
+    "üst düzey ana fikir çıkarımı (G06-03-10)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-07",
+   "name": "Olay Zinciri",
+   "topic": "Neden-sonuç",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.8",
+    "T.O.6.13"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.16",
+    "T.O.6.9"
+   ],
+   "outOfScope": [
+    {
+     "item": "Sebep-sonuç metin yapısı",
+     "reason": "T.O.7.13 (7. sınıf)",
+     "ref": "PDF s.41",
+     "action": "kaldır"
+    },
+    {
+     "item": "'çünkü, bu yüzden' gibi sebep-sonuç bağlayıcılarını dil yapısı olarak öğretme (v7 L2)",
+     "reason": "DYS.DO.7.12 (7. sınıf)",
+     "ref": "PDF s.201",
+     "action": "kaldır / zenginleştirme"
+    }
+   ],
+   "coreMechanic": "Olay kartlarını zincire diz; her halkada metinde açıkça yazmayan nedeni/sonucu/amacı/koşulu/ihtimali sınırlı bölümden kanıt cümlesiyle çıkar; şahıs-mekân-zaman-olay örgüsü ilişkilerini haritala.",
+   "forbiddenMechanics": [
+    "bağlantı ifadesi değiştirme (G06-03-06)",
+    "görev planı/alternatif çözüm (G06-03-08)",
+    "metin bölümlerini sıralama (G06-03-09)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-08",
+   "name": "Görev Planlayıcısı",
+   "topic": "Amaç-sonuç",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.24",
+    "T.K.6.2",
+    "T.K.6.3",
+    "T.K.6.5",
+    "T.K.6.9",
+    "T.K.6.23"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.8"
+   ],
+   "outOfScope": [
+    {
+     "item": "Amaç-sonuç dil yapıları (-mAk için, amacıyla)",
+     "reason": "DYS.DO.5.7 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "önceki sınıf tekrarı"
+    },
+    {
+     "item": "Problem-çözüm metin yapısı",
+     "reason": "T.O.7.13 (7. sınıf)",
+     "ref": "PDF s.41",
+     "action": "kaldır"
+    },
+    {
+     "item": "Metindeki durumu kendisi problem olarak yapılandırma",
+     "reason": "T.O.7.25 notu (7. sınıf); 6. sınıf: çözümüyle verilen probleme alternatif",
+     "ref": "PDF s.44",
+     "action": "kaldır"
+    },
+    {
+     "item": "Problem çözümüne yönelik konuşma/yazma",
+     "reason": "T.K.7.18, T.Y.7.14 (7. sınıf, 6. sınıf kodu yok)",
+     "ref": "PDF s.49, s.54",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Metinde çözümüyle verilen görevi incele → alternatif plan üret → en uygununu gerekçelendir → planı görsel destekli sözlü sunum olarak (plan-hazırlık-prova-sunum, beden dili) yerel kayıtla sun.",
+   "forbiddenMechanics": [
+    "neden-sonuç zinciri (G06-03-07)",
+    "hikâye sunumu (G06-03-20)",
+    "sesli okuma-noktalama (G06-03-18)"
+   ],
+   "ownerApprovalNeeded": "Konu 'amaç-sonuç' 6. sınıfta bağımsız çıktı değil (yalnız T.O.6.8 notunda); 'Görev planla ve sun' olarak yeniden kapsamlandırma sahip onayı ister."
+  },
+  {
+   "id": "G06-03-09",
+   "name": "Gizli Mesaj",
+   "topic": "Paragraf",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.15",
+    "T.O.6.16",
+    "T.O.6.21",
+    "T.Y.6.10"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.6",
+    "T.O.6.9",
+    "T.Y.6.3"
+   ],
+   "outOfScope": [
+    {
+     "item": "Konu/ana düşünce bulma (ana döngü olarak)",
+     "reason": "T.O.6.9 (G06-03-10) / T.O.6.6 (G06-03-06)",
+     "ref": "",
+     "action": "başka oyuna taşı"
+    },
+    {
+     "item": "Paragraf türü yazma",
+     "reason": "T.Y.6.3 (G06-03-12)",
+     "ref": "",
+     "action": "başka oyuna taşı"
+    },
+    {
+     "item": "Bilgilendirici metin yapısı çalışmasını paragraf düzeyinde yapma",
+     "reason": "T.O.6.14 notu: metin düzeyinde",
+     "ref": "PDF s.41",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Karışık metin parçalarını giriş-gelişme-sonuç / serim-düğüm-çözüm akışına yerleştir, kopuk geçişi bul, anahtar kelimeleri çıkar, önemli-önemsiz ayırıp kendi cümleleriyle yazılı özet çıkar.",
+   "forbiddenMechanics": [
+    "metin yapısı/paragraf türü seçme (G06-03-12)",
+    "olay zinciri nedenselliği (G06-03-07)",
+    "dinleyerek özet (G06-03-19)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-10",
+   "name": "Hikâye Dedektifi",
+   "topic": "Ana fikir",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.1",
+    "T.O.6.3",
+    "T.O.6.4",
+    "T.O.6.9",
+    "T.O.6.25",
+    "T.K.6.10",
+    "T.Y.6.6"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.6",
+    "T.O.6.23"
+   ],
+   "outOfScope": [
+    {
+     "item": "'Başlık = ana fikir' yaklaşımı",
+     "reason": "kavram yanılgısı; başlık eleştirisi T.O.6.23 (G06-03-11)",
+     "ref": "",
+     "action": "onarım görevi olarak kalır"
+    }
+   ],
+   "coreMechanic": "Vaka dosyası: başlık/görselden gerekçeli hipotez kur → okuma materyali ve stratejisi seç → metnin bütününden kanıt toplayıp doğrudan söylenmeyen konu/ana fikir/ana duygu/karakter özelliğini çıkar → tahminini raporda yaz/söyle → okuma günlüğünde süreci değerlendir.",
+   "forbiddenMechanics": [
+    "radyo/pin/frekans ses araçları (G06-03-19)",
+    "sınırlı bölümden basit çıkarım zinciri (G06-03-07)",
+    "başlık eleştirisi jürisi (G06-03-11)"
+   ],
+   "ownerApprovalNeeded": "Okuma süreç çıktıları (T.O.6.1, 6.3, 6.25) ve tahmin üretimi (T.Y.6.6, T.K.6.10) eklendi; Radyo Dedektifi'nin okuma karşılığı."
+  },
+  {
+   "id": "G06-03-11",
+   "name": "Kanıt Avcısı",
+   "topic": "Yardımcı fikir",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.22",
+    "T.O.6.23",
+    "T.K.6.16",
+    "T.Y.6.11",
+    "T.Y.6.12",
+    "T.Y.6.13",
+    "DYS.DO.6.10",
+    "DYS.KY.6.6",
+    "DYS.KY.6.7"
+   ],
+   "primaryLanguageStructures": [
+    "DYS.DO.6.10",
+    "DYS.KY.6.6",
+    "DYS.KY.6.7"
+   ],
+   "secondary": [
+    "T.O.6.18",
+    "T.O.6.8"
+   ],
+   "outOfScope": [
+    {
+     "item": "Yardımcı fikri bulma (tek başına)",
+     "reason": "T.O.6.8 notunda (G06-03-07); burada yardımcı düşünce/örneklerin değerlendirilmesi (T.O.6.22)",
+     "ref": "",
+     "action": "başka oyuna taşı"
+    },
+    {
+     "item": "İkna tekniklerini belirleme",
+     "reason": "T.O.7.19 (7. sınıf; 6. sınıf kodu yok)",
+     "ref": "PDF s.42",
+     "action": "kaldır"
+    },
+    {
+     "item": "Basılı/dijital medya metnini sorgulama",
+     "reason": "T.O.7.23 (7. sınıf)",
+     "ref": "PDF s.43",
+     "action": "kaldır"
+    },
+    {
+     "item": "Metnin dilini/organizasyonunu değerlendirme veya eleştirme",
+     "reason": "T.O.7.22/7.24 notu (7. sınıf); 6. sınıf: içerik (+ eleştiride başlık)",
+     "ref": "PDF s.43",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Ölçüt seç → metinden kanıt kartı topla → başlığı/iddiayı/örneği tart: olumlu-olumsuz yargı + gerekçe/alternatif; tartışmada tutarsız görüşü tespit edip çürüt; yargını yazılı/sözlü ifade et.",
+   "forbiddenMechanics": [
+    "düşünceyi geliştirme yolu söküp kurma (G06-03-12)",
+    "dinleyici jürisi/eleştirmen masası ses döngüsü (G06-03-19)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-12",
+   "name": "Yazarlar Kulübü",
+   "topic": "Metin türleri",
+   "currentScopeFlag": "PARTIAL",
+   "primary": [
+    "T.O.6.14",
+    "T.O.6.17",
+    "T.O.6.18",
+    "T.K.6.19",
+    "T.Y.6.3",
+    "T.Y.6.14"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.13",
+    "T.O.6.16"
+   ],
+   "outOfScope": [
+    {
+     "item": "Metin türlerini tanımlama/sınıflandırma (masal, fabl, anı…)",
+     "reason": "Öğrenme çıktısı değil; türler 3. Tablo'da araç",
+     "ref": "PDF s.23",
+     "action": "ana döngüden çıkar"
+    },
+    {
+     "item": "Sebep-sonuç, problem-çözüm metin yapıları; sebep-sonuç, ikna, tartışma paragrafı",
+     "reason": "T.O.7.13, T.Y.7.3 (7. sınıf)",
+     "ref": "PDF s.41, s.52",
+     "action": "kaldır"
+    },
+    {
+     "item": "Şiirde ses tekrarları (uyak/redif)",
+     "reason": "T.O.7.16 notu (7. sınıf); 6. sınıf yalnız hece ölçüsü, ayrıntısız",
+     "ref": "PDF s.41",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Yazar atölyesi: örnek metnin iskeletini (tanıtıcı / karşılaştırma-zıtlık yapı, paragraf türü, düşünceyi geliştirme yolu, şiirin mısra-dörtlük-hece düzeni) sök; aynı yapıyı amaca göre seçip kendi paragrafında/konuşmasında kur.",
+   "forbiddenMechanics": [
+    "olay örgüsü zinciri (G06-03-07)",
+    "metin bölümlerini sıralama (G06-03-09)",
+    "hikâye üretim stüdyosu (G06-03-20)"
+   ],
+   "ownerApprovalNeeded": "Okuma ikizleri T.O.6.14/6.18 ve yazma/konuşma ikizleri T.Y.6.14/T.K.6.19 eklendi; şiir T.O.6.17 başka oyunda yok."
+  },
+  {
+   "id": "G06-03-13",
+   "name": "Sözcük Şehri",
+   "topic": "İsimler",
+   "currentScopeFlag": "OUT",
+   "primary": [
+    "T.O.6.7",
+    "T.Y.6.4",
+    "DYS.DO.6.4",
+    "DYS.KY.6.1"
+   ],
+   "primaryLanguageStructures": [
+    "DYS.DO.6.4",
+    "DYS.KY.6.1"
+   ],
+   "secondary": [
+    "DYS.DO.6.1",
+    "T.Y.6.18"
+   ],
+   "outOfScope": [
+    {
+     "item": "İsim türleri (özel/cins, tekil/çoğul/topluluk, somut/soyut)",
+     "reason": "DYS.DO.5.2 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "kaldır (gerekirse ön test)"
+    },
+    {
+     "item": "İsim-fiil ayrımı",
+     "reason": "DYS.DO.5.1 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "kaldır"
+    },
+    {
+     "item": "Özel isimlerin büyük harfle yazımı",
+     "reason": "T.Y.6.18 yazım (G06-03-17)",
+     "ref": "",
+     "action": "başka oyuna taşı"
+    }
+   ],
+   "coreMechanic": "Şehir haritası, kroki, tabela ve grafik simgeleri okuyup (görsel anlam) yol tarifini isim çekim ekleriyle (-e/-de/-den, iyelik, ilgi, çoğul, soru) yaz; tarifini görsel-yazı-ses öğeleriyle destekleyen şehir rehberi sayfası kur.",
+   "forbiddenMechanics": [
+    "kök-ek fabrikası (G06-03-16)",
+    "yazım düzeltme (G06-03-17)",
+    "radyo çoklu ortam (G06-03-19)"
+   ],
+   "ownerApprovalNeeded": "Konu 'İsimler' 6. sınıfta yok; 'isim çekim ekleri + görsel/çoklu ortam' olarak yeniden kapsamlandırma sahip onayı ister. DYS ölçme-değerlendirmeye dâhil edilmez."
+  },
+  {
+   "id": "G06-03-14",
+   "name": "Karakter Tasarımcısı",
+   "topic": "Sıfatlar",
+   "currentScopeFlag": "OUT",
+   "primary": [
+    "T.O.6.10",
+    "T.O.6.12",
+    "T.K.6.11",
+    "T.Y.6.7",
+    "T.Y.6.9"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.O.6.13",
+    "T.O.6.9"
+   ],
+   "outOfScope": [
+    {
+     "item": "Sıfat türleri (niteleme/belirtme), sıfat-isim ayrımı",
+     "reason": "DYS.DO.5.3 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "kaldır"
+    },
+    {
+     "item": "Metinler arası içerik karşılaştırması (ana odak olarak)",
+     "reason": "T.O.5.10 notu (5. sınıf); 6. sınıf odağı dil",
+     "ref": "PDF s.40",
+     "action": "önceki sınıf tekrarı"
+    }
+   ],
+   "coreMechanic": "İki karakteri/metni özellik tablosunda karşılaştır (benzerlik-farklılık; metinler arası dil: kelime seçimi, cümle uzunluğu) ve bir olayı seçilen karakterin bakış açısıyla genişletip daraltarak yeniden yaz/anlat.",
+   "forbiddenMechanics": [
+    "ölçüte göre sınıflama (G06-03-15)",
+    "iki kanal ses karşılaştırması (G06-03-19)"
+   ],
+   "ownerApprovalNeeded": "Konu 'Sıfatlar' 6. sınıfta yok; 'karşılaştırma + bakış açısıyla yorum' olarak yeniden kapsamlandırma sahip onayı ister."
+  },
+  {
+   "id": "G06-03-15",
+   "name": "Kim Kimdir?",
+   "topic": "Zamirler",
+   "currentScopeFlag": "OUT",
+   "primary": [
+    "T.O.6.11",
+    "T.K.6.12",
+    "T.Y.6.8",
+    "DYS.DO.6.9",
+    "DYS.KY.6.5"
+   ],
+   "primaryLanguageStructures": [
+    "DYS.DO.6.9",
+    "DYS.KY.6.5"
+   ],
+   "secondary": [],
+   "outOfScope": [
+    {
+     "item": "Zamir türleri / ismin yerine geçen sözcükler",
+     "reason": "DYS.DO.5.5 (5. sınıf)",
+     "ref": "PDF s.198",
+     "action": "kaldır"
+    },
+    {
+     "item": "Art/ön gönderim",
+     "reason": "DYS.DO.8.1 (8. sınıf)",
+     "ref": "PDF s.202",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Ölçüt kartı seç (tür, nitelik, gerçek-hayal, öznel-nesnel, öncelik-sonralık) → metindeki kişi/varlık/bilgi kartlarını grupla → grupları adlandır → '-A göre / -A bakımından' yapılarıyla sınıflamayı konuşarak/yazarak sun.",
+   "forbiddenMechanics": [
+    "karakter karşılaştırma tablosu (G06-03-14)",
+    "dinlemede sınıflama (G06-03-19)"
+   ],
+   "ownerApprovalNeeded": "Konu 'Zamirler' 6. sınıfta yok; 'sınıflandırma' olarak yeniden kapsamlandırma sahip onayı ister."
+  },
+  {
+   "id": "G06-03-16",
+   "name": "Kelime Fabrikası",
+   "topic": "Kök ve ekler",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "DYS.DO.6.1",
+    "DYS.DO.6.2",
+    "DYS.DO.6.3",
+    "DYS.DO.6.5",
+    "DYS.DO.6.6",
+    "DYS.KY.6.2"
+   ],
+   "primaryLanguageStructures": [
+    "DYS.DO.6.1",
+    "DYS.DO.6.2",
+    "DYS.DO.6.3",
+    "DYS.DO.6.5",
+    "DYS.DO.6.6",
+    "DYS.KY.6.2"
+   ],
+   "secondary": [
+    "DYS.DO.6.4"
+   ],
+   "outOfScope": [
+    {
+     "item": "Fiil çekim ekleri (kip, kişi)",
+     "reason": "DYS.DO.7.1 (7. sınıf)",
+     "ref": "PDF s.200",
+     "action": "kaldır"
+    },
+    {
+     "item": "Ek listesi ezberi / yapım eki terim sınıflaması ezberi",
+     "reason": "Program: ekler ezberletilmez",
+     "ref": "PDF s.199",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Kök + ek parçalarını fabrika bandında birleştir; her ekin anlamı nasıl değiştirdiğini metindeki örnekten keşfet; ünlü uyumu ve ses olaylarını (yumuşama, benzeşme, düşme, türeme, yardımcı ünsüz) makinenin uyarısıyla düzelt; türettiği sözcüğü kendi cümlesinde kullan.",
+   "forbiddenMechanics": [
+    "şehir tarifi çekim ekleri (G06-03-13)",
+    "yazım kuralı düzeltme (G06-03-17)"
+   ],
+   "ownerApprovalNeeded": "DYS ölçme-değerlendirmeye dâhil edilmez; görevler metinden belirleme + anlatmada kullanma biçiminde olmalı."
+  },
+  {
+   "id": "G06-03-17",
+   "name": "Editör Masal",
+   "topic": "Yazım",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "T.Y.6.18[Y18-yazım]"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.Y.6.2",
+    "T.Y.6.15"
+   ],
+   "outOfScope": [
+    {
+     "item": "Birleşik kelimeler, pekiştirmeli kelimeler, ikilemeler, düzeltme işareti",
+     "reason": "T.Y.7.19 / 8. sınıf notu",
+     "ref": "PDF s.56",
+     "action": "kaldır"
+    },
+    {
+     "item": "Hece yapısı, satır sonunda bölme, sayıların yazımı",
+     "reason": "T.Y.5.16 (5. sınıf)",
+     "ref": "PDF s.56",
+     "action": "önceki sınıf tekrarı"
+    }
+   ],
+   "coreMechanic": "Gazete sayfasında hatalı yazımı bul → hangi kural (Ek 4 büyük harf maddesi, dA/ki/mI, kısaltma eki) olduğunu seç → düzelt ve kuralı kendi cümlesiyle açıkla; ek mi bağlaç mı testini uygula.",
+   "forbiddenMechanics": [
+    "noktalama + sesli okuma (G06-03-18)",
+    "kök-ek fabrikası (G06-03-16)"
+   ],
+   "ownerApprovalNeeded": ""
+  },
+  {
+   "id": "G06-03-18",
+   "name": "Noktalama Polisi",
+   "topic": "Noktalama",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "T.O.6.2",
+    "T.K.6.8",
+    "T.Y.6.18[Y18-noktalama]"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [],
+   "outOfScope": [
+    {
+     "item": "Nokta, soru işareti, ünlem, üç nokta, tırnak, uzun çizgi (v7 L2)",
+     "reason": "T.Y.5.16 (5. sınıf) listesi",
+     "ref": "PDF s.56",
+     "action": "önceki sınıf tekrarı"
+    },
+    {
+     "item": "Denden işareti; köşeli ayraç, tek tırnak",
+     "reason": "7. / 8. sınıf listesi",
+     "ref": "PDF s.56",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Yanlış/eksik noktalanmış metni işaretle → her işaretin anlama ve okuyuşa etkisini (durak, vurgu, tonlama) sesli okuyarak dene → kendi okuyuşunu dinleyip akıcılık kontrol listesiyle değerlendir (yerel kayıt).",
+   "forbiddenMechanics": [
+    "yazım düzeltme (G06-03-17)",
+    "radyo dinleme (G06-03-19)",
+    "sunum provası (G06-03-08)"
+   ],
+   "ownerApprovalNeeded": "Akıcı okuma (T.O.6.2) ve ses kullanımı (T.K.6.8) eklendi; mikrofon yerel, otomatik puan yok."
+  },
+  {
+   "id": "G06-03-19",
+   "name": "Radyo Dedektifi",
+   "topic": "Dinleme",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "T.D.6.1",
+    "T.D.6.2",
+    "T.D.6.3",
+    "T.D.6.4",
+    "T.D.6.5",
+    "T.D.6.6",
+    "T.D.6.7",
+    "T.D.6.8",
+    "T.D.6.9",
+    "T.D.6.10",
+    "T.D.6.11",
+    "T.D.6.12",
+    "T.D.6.13",
+    "T.D.6.14",
+    "T.D.6.15",
+    "T.D.6.16",
+    "T.D.6.17",
+    "T.D.6.18",
+    "T.D.6.19",
+    "T.D.6.20",
+    "T.D.6.21",
+    "T.D.6.22",
+    "T.D.6.23",
+    "T.K.6.4",
+    "T.K.6.13",
+    "T.K.6.14",
+    "T.K.6.15",
+    "T.K.6.17",
+    "T.K.6.24"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [],
+   "outOfScope": [
+    {
+     "item": "İkna teknikleri, medya sorgulama",
+     "reason": "7-8. sınıf",
+     "ref": "",
+     "action": "kaldır (SPEC §2)"
+    },
+    {
+     "item": "Sebep-sonuç / problem-çözüm metin yapısı; dil/organizasyon değerlendirme-eleştirisi",
+     "reason": "7. sınıf",
+     "ref": "",
+     "action": "kaldır (SPEC §2)"
+    }
+   ],
+   "coreMechanic": "Sesli ipuçlarından vakayı çöz: radyo, pin, kartlar, ip panosu, sözlük, frekans, iki kanal, özet makinesi, jüri masası, çözüm ofisi, muhabir mikrofonu, ekran (SABİT, SPEC.md).",
+   "forbiddenMechanics": [
+    "deyim/atasözü anlam eşleştirme",
+    "eş-zıt anlam eşleştirme",
+    "kişi/karakter karşılaştırma",
+    "neden-sonuç zinciri kurma",
+    "paragraf yapısı",
+    "yazım-noktalama",
+    "karakter betimleme",
+    "yaratıcı hikâye yazma"
+   ],
+   "ownerApprovalNeeded": "SABİT: SPEC.md §2-§5. §4 tablosundaki diğer oyun notlarından biri (T.K.6.20 → Karakter Tasarımcısı) bu defterde G06-03-05'e verildi; Radyo'nun kendi sahipliği değişmez."
+  },
+  {
+   "id": "G06-03-20",
+   "name": "Hikâye Stüdyosu",
+   "topic": "Yazma",
+   "currentScopeFlag": "IN",
+   "primary": [
+    "T.K.6.6",
+    "T.K.6.18",
+    "T.Y.6.1",
+    "T.Y.6.2",
+    "T.Y.6.5",
+    "T.Y.6.19"
+   ],
+   "primaryLanguageStructures": [],
+   "secondary": [
+    "T.Y.6.3",
+    "T.O.6.13",
+    "T.Y.6.18",
+    "T.Y.6.17"
+   ],
+   "outOfScope": [
+    {
+     "item": "İkna edici yazı",
+     "reason": "T.Y.8.18 (8. sınıf)",
+     "ref": "PDF s.55",
+     "action": "kaldır"
+    },
+    {
+     "item": "Problem çözümüne yönelik yazma",
+     "reason": "T.Y.7.14 (7. sınıf)",
+     "ref": "PDF s.54",
+     "action": "kaldır"
+    }
+   ],
+   "coreMechanic": "Stüdyoda hikâye üret: hedef kitle/ortam planı → taslak → gözden geçirme → paylaşma; alışılmışın dışında unsurları kurgulayıp (geriye dönüş, beklenmedik son) yaz ve hazırlıklı sesli anlatım yap; seçki dosyasında süreci değerlendir.",
+   "forbiddenMechanics": [
+    "metin yapısı söküp kurma (G06-03-12)",
+    "yazım/noktalama düzeltme (G06-03-17/18)",
+    "olay zinciri çıkarımı (G06-03-07)"
+   ],
+   "ownerApprovalNeeded": "T.K.6.6/6.18 Radyo SPEC §4 notuyla uyumlu."
+  }
+ ],
+ "orphans": [
+  {
+   "items": "T.O.6.1, T.O.6.3, T.O.6.25 (okuma materyali/strateji/süreç)",
+   "proposedOwner": "G06-03-10",
+   "rationale": "Radyo'nun dinlemede yaptığı gibi okuma süreci tek okuma-ana oyununda.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.O.6.2 akıcı okuma, T.K.6.8 ses kullanımı",
+   "proposedOwner": "G06-03-18",
+   "rationale": "Program noktalamayı vurgu-tonlama-duraklamaya bağlar (s.8, s.38).",
+   "status": "proposed"
+  },
+  {
+   "items": "T.O.6.7 görsel anlam, T.Y.6.4 çoklu ortam (yazı)",
+   "proposedOwner": "G06-03-13",
+   "rationale": "Yeniden kapsamlandırılmış Sözcük Şehri: harita/kroki/tabela + rehber sayfası.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.O.6.10, T.K.6.11, T.Y.6.7 karşılaştırma; T.O.6.12, T.Y.6.9 yorum",
+   "proposedOwner": "G06-03-14",
+   "rationale": "Sıfatlar kapsam dışı; Radyo §4 notu T.K.6.11'i zaten buraya verir.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.K.6.12, T.Y.6.8 sınıflandırma",
+   "proposedOwner": "G06-03-15",
+   "rationale": "Zamirler kapsam dışı; T.O.6.11 ile tek sınıflama oyunu.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.K.6.1, T.K.6.7 (konuşma süreci, hazırlıksız konuşma)",
+   "proposedOwner": "G06-03-05",
+   "rationale": "Atasözü kartı doğaçlama için çıkış noktası olur.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.K.6.2, 6.3, 6.5, 6.9, 6.23; T.O.6.24",
+   "proposedOwner": "G06-03-08",
+   "rationale": "Görev planla-sun kümesi; sahip onayı gerekir.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.O.6.17 şiirin biçim özellikleri",
+   "proposedOwner": "G06-03-12",
+   "rationale": "Hiçbir oyun konusu şiir içermiyor.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.Y.6.6, T.K.6.10 tahminlerden yararlanma",
+   "proposedOwner": "G06-03-10",
+   "rationale": "Tahmin kümesi (T.O.6.4) ile birlikte.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.Y.6.11-6.13, T.K.6.16, T.O.6.22 değerlendirme/tartışma/eleştiri",
+   "proposedOwner": "G06-03-11",
+   "rationale": "Kanıta dayalı yargı kümesi.",
+   "status": "proposed"
+  },
+  {
+   "items": "T.Y.6.1, 6.2, 6.19 yazma süreci",
+   "proposedOwner": "G06-03-20",
+   "rationale": "Yazma ana oyunu.",
+   "status": "proposed"
+  },
+  {
+   "items": "DYS.DO.6.4/KY.6.1, 6.7/KY.6.3, 6.8/KY.6.4, 6.9/KY.6.5, 6.10/KY.6.6, KY.6.7, KY.6.8",
+   "proposedOwner": "13/06/15/11",
+   "rationale": "İşlevine göre ilgili beceri oyununa bağlandı.",
+   "status": "proposed"
+  }
+ ],
+ "orphansAfterResolution": [],
+ "conflicts": [
+  {
+   "item": "T.O.6.8 (basit çıkarım: neden, koşul, amaç, sonuç, ihtimal, yardımcı düşünce)",
+   "candidates": [
+    "G06-03-06",
+    "G06-03-07",
+    "G06-03-08",
+    "G06-03-11"
+   ],
+   "resolution": "G06-03-07 birincil; 06/08/11 yalnız ikincil",
+   "rationale": "PDF s.39 notu neden/sonuç/amaç/koşul/ihtimal/yardımcı düşünceyi tek çıktıda toplar; bileşenler (a ipucu, b anlam) bölünemez. Olay Zinciri'nin nedensel zincir döngüsü bu çıktının en doğal taşıyıcısı."
+  },
+  {
+   "item": "T.O.6.20 (söz varlığı; 6. sınıf: gerçek, mecaz, terim)",
+   "candidates": [
+    "G06-03-02",
+    "G06-03-03",
+    "G06-03-04",
+    "G06-03-05"
+   ],
+   "resolution": "G06-03-02 birincil; 03→T.Y.6.15, 04→T.K.6.21+T.Y.6.16, 05→T.K.6.20",
+   "rationale": "6. sınıf sütunu yalnız gerçek-mecaz-terim der (s.42); eş/zıt, deyim, atasözü 5. sınıf odağıdır. Diğer üç oyun 6. sınıfta üretim çıktılarına taşındı."
+  },
+  {
+   "item": "T.K.6.20 / T.Y.6.15 (6. sınıf notu: sözcük ve atasözü-deyimin yanlış anlamda kullanılmaması)",
+   "candidates": [
+    "G06-03-03",
+    "G06-03-04",
+    "G06-03-05",
+    "G06-03-14 (Radyo SPEC §4 notu)"
+   ],
+   "resolution": "T.Y.6.15→G06-03-03; T.K.6.20→G06-03-05",
+   "rationale": "Aynı not iki beceride (yazma/konuşma) var; beceri bazında bölündü. Radyo SPEC §4'teki 'Karakter Tasarımcısı T.K.6.20' notu konuyla uyumsuz (karakter karşılaştırma ≠ söz varlığı); SPEC metninde not güncellemesi sahibe önerilir, Radyo sahipliği etkilenmez."
+  },
+  {
+   "item": "T.Y.6.18 (yazım ve noktalama)",
+   "candidates": [
+    "G06-03-17",
+    "G06-03-18"
+   ],
+   "resolution": "6. sınıf notuna göre türetilmiş iki alt kalem: Y18-yazım→17, Y18-noktalama→18",
+   "rationale": "Çıktının harfli bileşeni yok; 6. sınıf sütunu (s.56) ve tema sayfaları yazım ile noktalamayı ayrı listeler."
+  },
+  {
+   "item": "Ana fikir (T.O.6.6 açık ana fikir / T.O.6.9 örtük konu-ana fikir)",
+   "candidates": [
+    "G06-03-06",
+    "G06-03-09",
+    "G06-03-10"
+   ],
+   "resolution": "T.O.6.6→06, T.O.6.9→10; 09 ikincil",
+   "rationale": "Program açık ve örtük ana fikri farklı çıktılara koyar (s.39)."
+  },
+  {
+   "item": "T.O.6.13 (hikâye unsurları)",
+   "candidates": [
+    "G06-03-07",
+    "G06-03-10",
+    "G06-03-12",
+    "G06-03-20"
+   ],
+   "resolution": "G06-03-07 birincil",
+   "rationale": "Bileşen b 'unsurlar arasındaki ilişki' olay örgüsü zinciriyle örtüşür; Radyo §4 ikiz listesinin ilk adayı."
+  },
+  {
+   "item": "T.O.6.14 ve T.O.6.18 (bilgilendirici metin yapısı; düşünceyi geliştirme yolları)",
+   "candidates": [
+    "G06-03-11",
+    "G06-03-12"
+   ],
+   "resolution": "G06-03-12 birincil (yazma/konuşma ikizleri T.Y.6.14, T.K.6.19 ile)",
+   "rationale": "Yazarın yapı tercihlerini söküp kurma tek döngüde; Kanıt Avcısı değerlendirme/eleştiri/tartışma kümesini aldı."
+  },
+  {
+   "item": "T.O.6.23 (eleştiri; 6. sınıf: başlık ve içerik)",
+   "candidates": [
+    "G06-03-10",
+    "G06-03-11",
+    "G06-03-17"
+   ],
+   "resolution": "G06-03-11 birincil",
+   "rationale": "Radyo §4 ikiz notu ile uyumlu; ölçüt-kanıt-yargı döngüsü değerlendirme (T.O.6.22) ile aynı oyunda."
+  },
+  {
+   "item": "T.O.6.16 (metnin bölümleri)",
+   "candidates": [
+    "G06-03-09",
+    "G06-03-20"
+   ],
+   "resolution": "G06-03-09 birincil",
+   "rationale": "Okuma çözümlemesi; Hikâye Stüdyosu yalnız kendi taslağında kullanır."
+  },
+  {
+   "item": "T.Y.6.3 (paragraf türleri, metin yapıları)",
+   "candidates": [
+    "G06-03-09",
+    "G06-03-12",
+    "G06-03-20"
+   ],
+   "resolution": "G06-03-12 birincil",
+   "rationale": "Okuma ikizi T.O.6.14 ile tek oyunda; 09 ve 20 ikincil."
+  },
+  {
+   "item": "T.O.6.11 (sınıflandırma; ölçüt öznel-nesnel dahil)",
+   "candidates": [
+    "G06-03-06",
+    "G06-03-15"
+   ],
+   "resolution": "G06-03-15 birincil",
+   "rationale": "Radyo §4 ikiz notu ile uyumlu; öznel-nesnel ayırma s.40 notunda sınıflama ölçütüdür."
+  },
+  {
+   "item": "T.K.6.18 (hazırlıklı konuşma)",
+   "candidates": [
+    "G06-03-08",
+    "G06-03-20"
+   ],
+   "resolution": "G06-03-20 birincil",
+   "rationale": "Radyo SPEC §4 notu korunur; 08 sözlü sunum (T.K.6.9) alır."
+  }
+ ]
+}
