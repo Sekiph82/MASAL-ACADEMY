@@ -47,9 +47,9 @@
   const totalBadges = rows.reduce((a, r) => a + earned(r).length, 0);
 
   labels(st, W, H, [['Öğrenci Başarıları, Rozetler ve Ödül Yönetimi', 410, 176, { s: 20, w: 600 }],
-    [`${rows.length} Öğrenci`, 390, 266, { s: 26, w: 800, ...DK }], [String(totalBadges), 664, 266, { s: 30, w: 800, ...DK }],
+    [`${rows.length} Öğrenci`, 390, 266, { s: 26, w: 800, max: 190, ...DK }], [String(totalBadges), 664, 266, { s: 30, w: 800, ...DK }],
     ['Toplam Yıldız', 942, 231, { s: 19, w: 700, ...DK }], [rows.reduce((a, r) => a + r.stars, 0).toLocaleString('tr-TR'), 942, 266, { s: 30, w: 800, ...DK }],
-    [`${rows.reduce((a, r) => a + r.lvDone, 0)} / ${rows.reduce((a, r) => a + r.totalLv, 0)}`, 1222, 266, { s: 30, w: 800, ...DK }],
+    [`${rows.reduce((a, r) => a + r.lvDone, 0)} / ${rows.reduce((a, r) => a + r.totalLv, 0)}`, 1222, 266, { s: 30, w: 800, max: 200, ...DK }],
     [rows.length ? pct(rows.filter((r) => r.active).length / rows.length) : '%0', 1500, 266, { s: 30, w: 800, ...DK }],
     ['Desteğe İhtiyacı Olanlar', 1150, 529, { s: 24, w: 800 }], ['Ödül Fikirleri', 1556, 870, { s: 19, w: 800, a: 'c' }]]);
   // rozet adları + kaç öğrenci kazandı

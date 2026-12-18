@@ -48,7 +48,7 @@
   c.games.slice(0, 6).forEach((g, i) => {
     const x = 294 + (i % 3) * 232, y = i < 3 ? 450 : 612, [ic, a, b] = TH[g.subject] || ['🎮', '#e3e8f5', '#8d99cc'], s = c.st.saves[g.id];
     const card = el(st, W, H, 'div', [x, y, x + 216, y + 148], {}, 'gc');
-    card.innerHTML = `<div class="th" style="background:linear-gradient(160deg,${a},${b})">${ic}</div><b></b><i></i><span></span><button type="button"></button>`;
+    card.innerHTML = `<div class="th" style="background:#dfe7ff url(&quot;../oyun-resim/${g.id}.webp&quot;) center/cover no-repeat"></div><b></b><i></i><span></span><button type="button"></button>`;
     card.querySelector('b').textContent = g.name; card.querySelector('i').textContent = `📘 ${g.subjectName}`;
     const sp = card.querySelector('span'); sp.textContent = s?.done ? '✓' : s ? `${Math.round(c.progress(g) * 100)}` : '▶'; sp.style.background = s?.done ? '#22b14c' : s ? '#3d5ce0' : '#9aa6c8';
     if (s && !s.done) sp.style.fontSize = '.75cqw';
@@ -70,7 +70,7 @@
   if (!rec.length) labels(st, W, H, [['Henüz oyun etkinliği yok.', 1328, 702, { s: 19, w: 700, a: 'c', ...DK }]]);
   rec.slice(0, 3).forEach((g, i) => {
     const y = 657 + i * 47, s = c.st.saves[g.id], [ic, a, b] = TH[g.subject] || ['🎮', '#e3e8f5', '#8d99cc'];
-    el(st, W, H, 'div', [1030, y - 20, 1126, y + 20], { background: `linear-gradient(160deg,${a},${b})` }, 'thumb').textContent = ic;
+    el(st, W, H, 'div', [1030, y - 20, 1126, y + 20], { background: `#dfe7ff url("../oyun-resim/${g.id}.webp") center/cover no-repeat` }, 'thumb');
     labels(st, W, H, [['🎮', 1165, y, { s: 22, a: 'c' }], [g.name, 1204, y - 10, { s: 18, w: 800, max: 200, ...DK }], [g.subjectName, 1204, y + 11, { s: 14, ...DK }],
       [s.done ? '✅ Tamamlandı' : `Devam ${pct(c.progress(g))}`, 1620, y - 10, { s: 15, w: 800, a: 'r', c: s.done ? '#1f7a2c' : '#1f5fd0' }], [when(c.st.savedAt[g.id]), 1620, y + 11, { s: 14, a: 'r', ...DK }]]);
   });
@@ -78,7 +78,7 @@
   const cur = rec.find((g) => !c.st.saves[g.id].done);
   if (cur) {
     const [ic, a, b] = TH[cur.subject] || ['🎮', '#e3e8f5', '#8d99cc'], p = c.progress(cur), L = c.levels(cur);
-    el(st, W, H, 'div', [294, 845, 430, 905], { background: `linear-gradient(160deg,${a},${b})` }, 'thumb').textContent = ic;
+    el(st, W, H, 'div', [294, 845, 430, 905], { background: `#dfe7ff url("../oyun-resim/${cur.id}.webp") center/cover no-repeat` }, 'thumb');
     labels(st, W, H, [[`${cur.name} – Seviye ${Math.min(L, Math.round(p * L) + 1)}`, 450, 850, { s: 20, w: 800, max: 340, ...DK }], [cur.subjectName, 450, 872, { s: 17, ...DK }], [pct(p), 788, 896, { s: 18, w: 800, a: 'r', ...DK }]]);
     el(st, W, H, 'div', [450, 888, 735, 904], {}, 'bar').innerHTML = `<i style="width:${Math.round(p * 100)}%"></i>`;
   } else labels(st, W, H, [['Yarım kalan oyun yok.', 545, 872, { s: 19, w: 700, a: 'c', ...DK }]]);

@@ -15,6 +15,8 @@ export function labels(stage, W, H, list) {
     });
     if (o.max) Object.assign(p.style, { maxWidth: `${(o.max / W) * 100}%`, overflow: 'hidden', textOverflow: 'ellipsis' });
     stage.append(p);
+    // Sığmayan yazı önce küçülür (en çok %20), ancak yine sığmazsa "…" ile kesilir.
+    if (o.max) for (let k = 0.95; k >= 0.8 && p.scrollWidth > p.clientWidth + 1; k -= 0.05) p.style.fontSize = `${((o.s || 18) * k / W) * 100}cqw`;
   }
 }
 // Kutu çerçevesi (silinen düğme/alan sınırları için): [x0, y0, x1, y1, kenar rengi, zemin]

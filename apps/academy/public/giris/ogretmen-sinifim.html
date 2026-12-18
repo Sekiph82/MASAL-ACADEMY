@@ -19,7 +19,8 @@
   .tname { left: 23.05%; top: .7%; font-size: 2.1cqw; transform: none; max-width: 20%; overflow: hidden; text-overflow: ellipsis; }
   .tsub { left: 23.05%; top: 6.5%; font-size: 1.45cqw; font-weight: 600; }
   .val { font-size: 2.05cqw; }
-  .val small { font-size: .75em; }
+  .val small { font-size: .6em; }
+  #v-n { font-size: 1.85cqw; } #v-lv { font-size: 1.7cqw; }
   .up { color: #20a020; font-size: .7em; }
   #body { position: absolute; left: 17.49%; top: 45.75%; width: 56.59%; height: 40.55%; }
   .rw { position: absolute; left: 0; right: 0; height: 10%; font-size: 1.15cqw; font-weight: 700; color: #1c2c6e; border-bottom: 1px solid #dfe6f5; }
@@ -44,10 +45,16 @@
   #pages button { min-width: 2.6cqw; height: 100%; padding: 0 .6cqw; border-radius: .7cqw; border: 1px solid #c8d3ef; background: #fff; color: #1c2c6e; font: 800 1.15cqw system-ui, sans-serif; cursor: pointer; }
   #pages button[aria-current="page"] { background: #1f6fe5; color: #fff; border-color: #1f6fe5; }
   .total { right: 26.9%; top: 89.9%; font-size: 1.15cqw; font-weight: 700; }
-  .oz { left: 81.4%; font-size: 1.25cqw; font-weight: 700; max-width: 14.5%; overflow: hidden; text-overflow: ellipsis; }
-  #q { position: absolute; left: 53%; top: 37.1%; width: 12.4%; height: 3.3%; border: 0; border-radius: 1cqw; background: #fff; color: #1c2c6e; font: 700 1.1cqw system-ui, sans-serif; padding: 0; opacity: 0; }
+  .oz { left: 81.4%; font-size: 1.25cqw; font-weight: 700; max-width: 13.6%; overflow: hidden; text-overflow: ellipsis; }
+  #q { position: absolute; left: 53%; top: 37.1%; width: 9.8%; height: 3.3%; border: 0; border-radius: 1cqw; background: #fff; color: #1c2c6e; font: 700 1.1cqw system-ui, sans-serif; padding: 0; opacity: 0; }
   #q:focus, #q.has { opacity: 1; } #q:focus { outline: 3px solid #ffd43b; }
-  #flt { position: absolute; left: 66.3%; top: 36.9%; width: 7%; height: 3.6%; opacity: 0; cursor: pointer; font-size: 16px; }
+  #flt { position: absolute; left: 63.4%; top: 36.9%; width: 10.3%; height: 3.6%; opacity: 0; cursor: pointer; font-size: 16px; z-index: 2; }
+  /* Görselde sabit "Tümü" yazısının üstüne seçili süzgeci gösteren hap (en uzun seçenek sığar) */
+  #fltv { position: absolute; left: 63.4%; top: 36.9%; width: 10.3%; height: 3.6%; margin: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: .4cqw;
+    border-radius: 1.2cqw; background: #fff; border: .12cqw solid #9fb3ea; color: #13235f; font: 800 .98cqw system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+  #fltv::after { content: '▾'; font-size: 1.1cqw; }
+  #flt:focus-visible + #fltv { outline: 3px solid #ffd43b; }
+  .oz-go { left: 75.6%; width: 22.6%; height: 6.9%; border-radius: 1.2cqw; }
   .hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; transition: transform .12s; }
   .hit:active { transform: scale(.97); background: #ffffff22; }
   .hit:focus-visible { outline: 4px solid #ffd43b; outline-offset: 3px; }
@@ -80,6 +87,10 @@
   <p class="t oz" style="top:86.6%" id="oz3">Planlanmış etkinlik yok</p>
   <input id="q" type="search" placeholder="" aria-label="Öğrenci ara" autocomplete="off">
   <select id="flt" aria-label="Öğrenci süzgeci"><option value="all">Tümü</option><option value="act">Oynayanlar</option><option value="idle">Henüz oynamayanlar</option></select>
+  <p id="fltv" aria-hidden="true">Tümü</p>
+  <button class="hit oz-go" style="top:68.4%" type="button" data-go="ogretmen-etkinlik.html">En çok oynanan oyun: Oyun Etkinlikleri</button>
+  <button class="hit oz-go" style="top:75.8%" type="button" data-go="ogretmen-gorev.html">Devam eden görev: Oyun Görevleri</button>
+  <button class="hit oz-go" style="top:83.2%" type="button" data-go="ogretmen-etkinlik.html#yaklasan">Yaklaşan etkinlik: Oyun Etkinlikleri</button>
 
   <button class="hit" style="left:.9%;top:14.6%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="genel">Genel Bakış</button>
   <button class="hit" style="left:.9%;top:22.3%;width:15%;height:6.2%;border-radius:1.5cqw" type="button" data-nav="sinifim">Sınıfım</button>
@@ -191,7 +202,9 @@
     addStudent(v.tc, v.name); say(`${v.name} listeye eklendi. Şifresi TC kimlik numarasının son 6 hanesi.`, 4200); refresh();
   };
   $('q').addEventListener('input', () => { $('q').classList.toggle('has', !!$('q').value); page = 0; draw(); });
-  $('flt').addEventListener('change', () => { page = 0; draw(); });
+  const fltLabel = () => { $('fltv').textContent = $('flt').selectedOptions[0]?.textContent || 'Tümü'; };
+  $('flt').addEventListener('change', () => { fltLabel(); page = 0; draw(); }); fltLabel();
+  document.querySelectorAll('.hit[data-go]').forEach((b) => b.addEventListener('click', () => (location.href = b.dataset.go)));
   document.querySelectorAll('.hit[data-nav]').forEach((b) => b.addEventListener('click', () => {
     const to = NAV[b.dataset.nav]; if (to) { if (!location.pathname.endsWith(to)) location.href = to; } else say(`${b.textContent} ekranı hazırlanıyor.`);
   }));

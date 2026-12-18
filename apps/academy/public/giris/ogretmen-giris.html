@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#12237a">
 <title>ERA Academy — Öğretmen Girişi</title>
 <link rel="stylesheet" href="giris-sayfa.css">
+<style>
+  /* Sınıf kodu + PIN + iki bağlantı tek panele kaydırmasız sığsın */
+  .lp .scroll { gap: calc(.6 * var(--u, 1cqw)); }
+  .lp label.f { min-height: calc(4.6 * var(--u, 1cqw)); }
+  .lp .go { min-height: calc(5.2 * var(--u, 1cqw)); }
+  .lp .err { min-height: calc(1.4 * var(--u, 1cqw)); }
+  .alts { display: flex; justify-content: center; gap: calc(2 * var(--u, 1cqw)); flex-wrap: wrap; }
+</style>
 </head>
 <!-- Sahne: sahibin Öğrenci Girişi görseli; başlık hapı ve panel görseldeki çizimin üstünde HTML. Öğretmen paneli bu cihazda 6 haneli PIN ile açılır; PIN açık saklanmaz. -->
 <body>
@@ -19,8 +27,10 @@
       <label class="f"><i aria-hidden="true">🔒</i><span class="sr">PIN</span><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 haneli PIN"></label>
       <div class="err" id="err" role="alert"></div>
       <button class="go" type="submit">➜ Giriş Yap</button>
-      <button class="alt" type="button" id="forgot">PIN'imi unuttum</button>
-      <button class="alt" type="button" id="newc" hidden>Yeni sınıf kur</button>
+      <div class="alts">
+        <button class="alt" type="button" id="forgot">PIN'imi unuttum</button>
+        <button class="alt" type="button" id="newc" hidden>Yeni sınıf kur</button>
+      </div>
     </form>
   </section>
 </main>

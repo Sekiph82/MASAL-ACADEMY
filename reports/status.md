@@ -55,3 +55,10 @@
 - Geri tuşu döngüsü: service worker `?oyun=` parametreli giriş sayfalarını index.html'e düşürüyordu; `ignoreURLParametersMatching` ile düzeltildi (yerel SW'li önizlemede doğrulandı).
 - Kuvvet Arenası "Bugünkü Görev" sayaçları kayda bağlandı (gün bazlı).
 - Kuvvet Arenası görev/sahne denetimi: 200 görevin 92'si OK, 99 uyumsuz, 5 fizik-metin çelişkisi, 4 etkileşim sorunu (ajan denetimi, masaüstü Chromium; SM-X810/öğrenci testi yok). Düzeltme sahip onayı bekliyor.
+
+### 2026-12-18 (devam 2) — Müfredat sırası, oyun sonu, veli/öğretmen görsel düzeltmeleri
+- Sahibin 150 oyunluk 2026-27 haritası `docs/GAME_CURRICULUM_MAP_2026.md`; `giris/oyun-sira.json` bundan üretildi (sıra, tema, konu, kod). Ünite sekmeleri resmî temalar, kilitsiz; `unite-ilerleme.html` gerçek veriyle.
+- Oyun sonu/çıkışta değerlendirme sayfası (`game_completed` olayı, geriye uyumlu); Pizza bitiş donması giderildi. Kuvvet Arenası fizik-metin çelişkileri (011, 023, 049, 053, 197, 198, 200) düzeltildi.
+- Öğretmen öğrenci listesi Türkçe alfabetik sırada, numara bu sıraya göre.
+- Öğretmen ve veli görsellerinde farklı logolar (kitap arması, MASAL ACADEMY) öğrenci tarafındaki ERA logosuyla değiştirildi; oyun kartlarında sahibin oyun resimleri; taşan yazılar önce küçülür sonra "…" ile kesilir; veli Kazanımlar ders düğmesi tek satır; ünite kilitleri kaldırıldı.
+- Testler yerel (aşağıdaki commit mesajlarında). Gerçek SM-X810, öğrenci, öğretmen, veli testi YAPILMADI.

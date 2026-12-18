@@ -60,7 +60,7 @@
   if (!rec.length) labels(st, W, H, [['Henüz oyun etkinliği yok.', 968, 760, { s: 20, w: 700, a: 'c', ...DK }]]);
   rec.slice(0, 3).forEach((g, i) => {
     const y = 668 + i * 85, s = c.st.saves[g.id], [ic, a, b] = TH[g.subject] || ['🎮', '#e3e8f5', '#8d99cc'];
-    el(st, W, H, 'div', [738, y - 34, 838, y + 34], { background: `linear-gradient(160deg,${a},${b})` }, 'thumb').textContent = ic;
+    el(st, W, H, 'div', [738, y - 34, 838, y + 34], { background: `#dfe7ff url("../oyun-resim/${g.id}.webp") center/cover no-repeat` }, 'thumb');
     labels(st, W, H, [['🎮', 867, y - 12, { s: 22, a: 'c' }], [g.name, 896, y - 14, { s: 20, w: 800, max: 180, ...DK }], [`${g.subjectName}`, 896, y + 12, { s: 16, max: 180, ...DK }],
       [s?.done ? '✅ Tamamlandı' : `▶ Devam ${pct(c.progress(g))}`, 1205, y - 14, { s: 16, w: 800, a: 'r', c: s?.done ? '#1f7a2c' : '#1f5fd0' }], [when(c.st.savedAt[g.id]), 1205, y + 12, { s: 15, a: 'r', ...DK }]]);
   });
@@ -69,7 +69,7 @@
   const r = c.rate(c.att);
   el(st, W, H, 'div', [1258, 472, 1428, 642]).innerHTML = ring(r ?? 0);
   labels(st, W, H, [[r == null ? '—' : pct(r), 1343, 545, { s: 40, w: 900, a: 'c', ...DK }], ['Genel Başarı', 1343, 580, { s: 17, a: 'c', ...DK }],
-    ['🎯', 1478, 484, { s: 24, a: 'c' }], ['Kazanım (bağımsız)', 1515, 472, { s: 15, w: 700, ...DK }], [`${got} / ${covered.length}`, 1515, 497, { s: 22, w: 800, ...DK }],
+    ['🎯', 1478, 484, { s: 24, a: 'c' }], ['Kazanım (bağımsız)', 1515, 472, { s: 15, w: 700, max: 120, ...DK }], [`${got} / ${covered.length}`, 1515, 497, { s: 22, w: 800, ...DK }],
     ['🎮', 1478, 546, { s: 24, a: 'c' }], ['Oynanan Oyun', 1515, 534, { s: 15, w: 700, ...DK }], [String(c.played.length), 1515, 559, { s: 22, w: 800, ...DK }],
     ['📅', 1478, 608, { s: 24, a: 'c' }], ['Bu Hafta Aktif Gün', 1515, 596, { s: 15, w: 700, ...DK }], [`${c.days(weekStart())} / 7`, 1515, 621, { s: 22, w: 800, ...DK }]]);
   // öneriler (veriden)

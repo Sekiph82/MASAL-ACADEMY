@@ -66,9 +66,9 @@
       const x = [296, 748, 1200][i % 3], y = i < 3 ? 385 : 563, w = i % 3 === 2 ? 452 : 430;
       const c = el(grid, W, H, 'div', [x, y, x + w, y + 165], { pointerEvents: 'auto' }, 'gc');
       const [ic, a, b] = ICON[g.subjectName] || ['🎮', '#e3e8f5', '#8d99cc'];
-      c.innerHTML = `<div class="th" style="background:linear-gradient(160deg,${a},${b})">${ic}</div><h3></h3><p style="top:29%"></p><p style="top:43%"></p><p style="top:57%"></p><button type="button"></button>`;
+      c.innerHTML = `<div class="th" style="background:#dfe7ff url(&quot;../oyun-resim/${g.id}.webp&quot;) center/cover no-repeat"></div><h3></h3><p style="top:29%"></p><p style="top:43%"></p><p style="top:57%"></p><button type="button"></button>`;
       c.querySelector('h3').textContent = g.name;
-      const ps = c.querySelectorAll('p'); ps[0].textContent = `Konu: ${g.topic || '—'}`; ps[1].textContent = g.subjectName;
+      const ps = c.querySelectorAll('p'); ps[0].textContent = `Konu: ${g.topic || '—'}`; ps[0].title = g.topic || ''; ps[1].textContent = g.subjectName;
       ps[2].textContent = g.open ? `Katılım: ${n ? pct(playedBy(g.id) / n) : '%0'} • ${GAME_LEVELS[g.id] || '?'} seviye` + (tab === 1 ? ` • ${doneBy(g.id)} bitirdi` : '') : 'Henüz açılmadı';
       const b2 = c.querySelector('button'); b2.textContent = g.open ? '▶ Etkinliği Başlat' : 'Hazırlanıyor';
       if (g.open) b2.onclick = () => (location.href = `../?oyun=${g.id}`); else b2.disabled = true;

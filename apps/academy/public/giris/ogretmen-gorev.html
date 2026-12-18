@@ -88,7 +88,7 @@
     const L = (l) => labels(layer, W, H, l), E = (t, b, s, c) => { const e = el(layer, W, H, t, b, s, c); if (t === 'button') { e.type = 'button'; e.style.pointerEvents = 'auto'; } return e; };
     const all = tasksOf().map((t) => ({ t, ...stat(t) }));
     const cnt = { run: all.filter((x) => x.s === 'run').length, done: all.filter((x) => x.s === 'done').length, plan: all.filter((x) => x.s === 'plan').length, soon: all.filter((x) => x.soon).length };
-    L([[`${rows.length} Öğrenci`, 373, 290, { s: 25, w: 800, ...DK }], [String(cnt.run), 580, 290, { s: 30, w: 800, ...DK }], [String(cnt.done), 762, 290, { s: 30, w: 800, ...DK }],
+    L([[`${rows.length} Öğrenci`, 373, 290, { s: 25, w: 800, max: 150, ...DK }], [String(cnt.run), 580, 290, { s: 30, w: 800, ...DK }], [String(cnt.done), 762, 290, { s: 30, w: 800, ...DK }],
       [String(all.filter((x) => x.s === 'run' && x.prog > 0).length), 948, 290, { s: 30, w: 800, ...DK }], [String(cnt.plan), 1150, 290, { s: 30, w: 800, ...DK }]]);
     const num = [all.length, cnt.run, cnt.done, cnt.soon];
     TABS.forEach(([n, , x0, x1], i) => { const b = E('button', [x0, 343, x1, 375], {}, `tab${tab === i ? ' on' : ''}`); b.textContent = i ? `${n} (${num[i]})` : n; b.setAttribute('aria-pressed', tab === i); b.onclick = () => { tab = i; draw(); }; });

@@ -46,8 +46,8 @@
   const SN = [['✅', 'Kazanıldı', '#1f7a2c'], ['🔄', 'Devam Ediyor', '#c46a00'], ['🎯', 'Pekiştirilmeli', '#c0392b'], ['○', 'Başlanmadı', '#7a86b0']];
   const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
   // süzgeçler (yerel select)
-  const dv = el(st, W, H, 'p', [1000, 256, 1210, 290], { margin: 0, display: 'grid', placeItems: 'center', font: '800 1.4cqw system-ui,sans-serif', color: '#fff', pointerEvents: 'none' });
-  const tv = el(st, W, H, 'p', [1300, 256, 1560, 290], { margin: 0, display: 'grid', placeItems: 'center', font: '800 1.4cqw system-ui,sans-serif', color: '#fff', pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden' });
+  const dv = el(st, W, H, 'p', [1000, 256, 1210, 290], { margin: 0, display: 'block', lineHeight: '2.04cqw', textAlign: 'center', font: '800 1.4cqw system-ui,sans-serif', color: '#fff', pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
+  const tv = el(st, W, H, 'p', [1300, 256, 1560, 290], { margin: 0, display: 'block', lineHeight: '2.04cqw', textAlign: 'center', font: '800 1.4cqw system-ui,sans-serif', color: '#fff', pointerEvents: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
   const ds = el(st, W, H, 'select', [958, 250, 1262, 296], {}, 'sel'); ds.setAttribute('aria-label', 'Ders');
   SUB.forEach((n, i) => { const o = document.createElement('option'); o.value = i; o.textContent = n; ds.append(o); });
   ds.onchange = () => { si = +ds.value; ti = 0; page = 0; draw(); };
@@ -58,7 +58,7 @@
     const L = (l) => labels(layer, W, H, l);
     const sname = SUB[si] || '', outs = OUT.filter((o) => o.subject === sname);
     const themes = [...new Set(outs.map((o) => o.theme))];
-    ds.value = si; dv.textContent = `Ders: ${sname}`;
+    ds.value = si; dv.textContent = `Ders: ${sname}`; ds.title = sname;
     ts.innerHTML = themes.map((t, i) => `<option value="${i}"></option>`).join(''); [...ts.options].forEach((o, i) => (o.textContent = themes[i])); ts.value = ti;
     tv.textContent = themes[ti] || 'Tüm Üniteler';
     const S = outs.map(status), cnt = [0, 1, 2, 3].map((k) => S.filter((x) => x === k).length), n = outs.length || 1;
@@ -73,7 +73,7 @@
       const b = el(layer, W, H, 'button', [290, y - 28, 620, y + 28], { pointerEvents: 'auto' }, `row${i === ti ? ' on' : ''}`); b.type = 'button'; b.textContent = t;
       b.onclick = () => { ti = i; page = 0; draw(); };
       L([['📘', 318, y, { s: 24, a: 'c' }], [`${i + 1}. Ünite`, 350, y - 12, { s: 18, w: 800, ...DK }], [t, 350, y + 12, { s: 16, max: 170, ...DK }],
-        [hasGame ? '🎮' : '🔒', 517, y, { s: 20, a: 'c' }], [pct(v), 588, y, { s: 19, w: 800, a: 'r', ...DK }], ['›', 607, y, { s: 26, a: 'c', ...DK }]]);
+        [hasGame ? '🎮' : '', 517, y, { s: 20, a: 'c' }], [pct(v), 588, y, { s: 19, w: 800, a: 'r', ...DK }], ['›', 607, y, { s: 26, a: 'c', ...DK }]]);
     });
     if (themes.length > 6) L([[`+${themes.length - 6} ünite (Ünite seçiminden)`, 455, 902, { s: 14, w: 700, a: 'c', c: '#fff' }]]);
     // ünite ayrıntısı

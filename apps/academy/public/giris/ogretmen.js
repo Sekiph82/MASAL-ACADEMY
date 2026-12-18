@@ -165,6 +165,9 @@ export async function loadClass(games) {
       weekGames: games.filter((g) => saves[g.id] && Date.parse(saves[g.id].savedAt) >= weekAgo).map((g) => g.id),
     };
   }));
+  // Alfabetik (Türkçe) sıra; numara bu sıraya göre verilir.
+  rows.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'tr', { sensitivity: 'base' }));
+  rows.forEach((r, i) => { r.no = i + 1; });
   return rows;
 }
 

@@ -40,10 +40,10 @@
   // Başlıklar ve özet sayılar
   labels(st, W, H, [
     ['Oyun Tabanlı Öğrenme', 428, 182, { s: 26, w: 600 }],
-    [`${n} Öğrenci`, 388, 291, { s: 32, w: 800, ...DK }],
-    ['Bu Hafta Oynanan', 665, 249, { s: 19, ...DK }], ['Oyun', 665, 270, { s: 19, ...DK }],
-    [String(sum('week')), 665, 298, { s: 32, w: 800, ...DK }],
-    [`${sum('lvDone')} / ${sum('totalLv')}`, 938, 291, { s: 32, w: 800, ...DK }],
+    [`${n} Öğrenci`, 388, 291, { s: 30, w: 800, max: 152, ...DK }],
+    ['Bu Hafta Oynanan', 665, 244, { s: 17, max: 165, ...DK }], ['Oyun', 665, 264, { s: 17, ...DK }],
+    [String(sum('week')), 665, 294, { s: 30, w: 800, ...DK }],
+    [`${sum('lvDone')} / ${sum('totalLv')}`, 938, 291, { s: 32, w: 800, max: 170, ...DK }],
     [sum('stars').toLocaleString('tr-TR'), 1215, 291, { s: 32, w: 800, ...DK }],
     [n ? pct(act / n) : '%0', 1495, 291, { s: 32, w: 800, ...DK }],
     ['Sınıf Başarısı (6-C)', 315, 352, { s: 25, w: 800 }], ['Sınıf İlerleme Trendi', 892, 352, { s: 25, w: 800 }],
@@ -53,7 +53,7 @@
 
   // Sınıf başarısı: halka + ders/oyun satırları (oyunun kazanımlarına düşen denemeler)
   el(st, W, H, 'div', [310, 385, 460, 535]).innerHTML = ring(succ);
-  labels(st, W, H, [[att.length ? pct(succ) : '—', 385, 450, { s: 44, w: 900, a: 'c', ...DK }], ['Sınıf', 385, 486, { s: 18, a: 'c', ...DK }], ['Başarısı', 385, 506, { s: 18, a: 'c', ...DK }]]);
+  labels(st, W, H, [[att.length ? pct(succ) : '—', 385, 450, { s: 38, w: 900, a: 'c', ...DK }], ['Sınıf', 385, 486, { s: 18, a: 'c', ...DK }], ['Başarısı', 385, 506, { s: 18, a: 'c', ...DK }]]);
   games.slice(0, 5).forEach((g, i) => {
     const a = att.filter((x) => x.oc.some((o) => g.outcomes.includes(o)));
     const v = a.length ? a.filter((x) => x.ok).length / a.length : 0, y = 400 + i * 33;
@@ -98,10 +98,10 @@
   const COL = { MAT: ['#3b82f6', '#1e40af'], FEN: ['#a855f7', '#6b21a8'] };
   games.slice(0, 3).forEach((g, i) => {
     const [a, b] = COL[g.subject] || ['#22c55e', '#166534'];
-    const c = el(st, W, H, 'button', [1082 + i * 196, 618, 1266 + i * 196, 742], { background: `linear-gradient(160deg, ${a}, ${b})` }, 'gcard');
+    const c = el(st, W, H, 'button', [1082 + i * 196, 618, 1266 + i * 196, 742], { background: `linear-gradient(#0000 35%, ${b}ee 72%), #dfe7ff url("../oyun-resim/${g.id}.webp") center/cover no-repeat` }, 'gcard');
     c.type = 'button'; c.setAttribute('aria-label', `${g.name} oyununu aç`); c.onclick = () => (location.href = `../?oyun=${g.id}`);
-    c.innerHTML = `<span style="position:absolute;left:8%;top:14%;font:900 1.25cqw/1.1 system-ui,sans-serif;color:#fff">${g.name}</span>
-      <span style="position:absolute;left:8%;top:52%;font:700 .95cqw system-ui,sans-serif;color:#e8eeff">${g.subjectName}</span>
+    c.innerHTML = `<span style="position:absolute;left:7%;right:26%;bottom:34%;font:900 1.05cqw/1.1 system-ui,sans-serif;color:#fff;text-shadow:0 .1cqw .3cqw #000a">${g.name}</span>
+      <span style="position:absolute;left:8%;bottom:10%;font:700 .95cqw system-ui,sans-serif;color:#e8eeff">${g.subjectName}</span>
       <span style="position:absolute;right:7%;bottom:10%;width:2.2cqw;height:2.2cqw;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center;font-size:1.1cqw;box-shadow:0 0 0 .2cqw #fff">▶</span>`;
   });
 
