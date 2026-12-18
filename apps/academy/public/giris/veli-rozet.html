@@ -24,6 +24,7 @@
 <script type="module">
   import { mountParent, loadChild, weekStart, badges, labels, el, toaster, RANKS, RANK_NAMES } from './veli.js';
   const W = 1672, H = 941, st = document.getElementById('stage');
+  (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
   const DK = { c: '#13235f' };
   mountParent(st, { W, H, menuX: [10, 255], nav: [['genel', 238], ['akademik', 315], ['etkinlik', 395], ['kazanim', 476], ['rapor', 558], ['rozet', 638], ['ayar', 718]], bell: [1398, 14, 1478, 82], veli: [1518, 14, 1652, 82] }, say);

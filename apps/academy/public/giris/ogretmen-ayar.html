@@ -33,6 +33,7 @@
   import { labels, el } from './ekran.js';
   import { toaster } from './ogrenci-veri.js';
   const W = 1672, H = 941, st = document.getElementById('stage');
+  (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
   const DK = { c: '#13235f' };
   await mountTeacher(st, { W, H, nav: [['genel', 166], ['sinifim', 234], ['gelisim', 300], ['etkinlik', 366], ['rapor', 440], ['gorev', 512], ['rozet', 578], ['ayar', 654]],
@@ -56,7 +57,7 @@
   const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
   hit([464, 388, 668, 428], 'Profil Düzenle', async () => {
     const v = await dialog({ title: 'Profil', text: 'Öğrencilerin ve velilerin göreceği görünen ad.', fields: [{ id: 'n', label: 'Görünen ad', max: 40, value: teacher()?.name || '' }], ok: 'Kaydet', validate: (x) => (x.n ? null : 'Adı yaz.') });
-    if (v) { setTeacherName(v.n); location.reload(); }
+    if (v) { setTeacherName(v.n); try { const { cloudTeacherUpdate } = await import('./bulut.js'); await cloudTeacherUpdate({ name: v.n }); } catch { /* çevrimdışı */ } location.reload(); }
   });
 
   // seçimler (yerel select, saydam; görünen değer yazılır)
@@ -117,6 +118,7 @@
     if (!changePin(v.o, v.p)) { say('Şu anki PIN yanlış; değişmedi.'); return; }
     // PIN değişince yeni kurtarma kodu (eski kurulumda kod yoksa ilk kez) verilir
     const code = newRecoveryCode(v.p);
+    try { const { cloudTeacherUpdate } = await import('./bulut.js'); await cloudTeacherUpdate({ pin: v.p, rec: code }); } catch { say('Sunucu güncellenemedi; başka cihazda eski PIN geçerli olabilir. Bağlantı gelince yeniden dene.'); }
     await dialog({ title: 'PIN değiştirildi', text: `Yeni kurtarma kodun: ${code} — PIN'ini unutursan bu kodla açarsın. Yaz ve sakla; bir kez gösterilir. Eski kod artık çalışmaz.`, ok: 'Yazdım', cancel: null });
   });
   hit([298, 838, 690, 878], 'Oturum etkinlikleri', () => {

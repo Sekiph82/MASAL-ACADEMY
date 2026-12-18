@@ -32,6 +32,7 @@
   import { labels, el, barCls } from './ekran.js';
   import { toaster, progressOf } from './ogrenci-veri.js';
   const W = 1670, H = 942, st = document.getElementById('stage');
+  (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
   const pct = (v) => `%${Math.round(v * 100)}`;
   const DK = { c: '#13235f' };

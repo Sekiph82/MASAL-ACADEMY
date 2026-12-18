@@ -42,7 +42,10 @@ export const GAME_ART = {
   'G06-01-05': [MATI, [352, 566, 590, 686]], 'G06-01-06': [MATI, [607, 566, 847, 686]], 'G06-01-07': [MATI, [863, 566, 1107, 686]], 'G06-01-08': [MATI, [1123, 566, 1367, 686]],
   'G06-02-04': [ANA, [1082, 218, 1334, 352]],
 };
-export const artStyle = (gid, sid) => (GAME_ART[gid] ? crop(...GAME_ART[gid]) : { background: `linear-gradient(135deg, ${SUBJECT_COLOR[sid] || '#2a55e0'}, #13235f)` });
+/** Sahibin verdiği oyun kartı resimleri (public/oyun-resim/<oyun>.webp) */
+export const GAME_IMG = new Set(["G06-01-01", "G06-01-02", "G06-01-03", "G06-01-04", "G06-01-05", "G06-01-06", "G06-01-07", "G06-01-08", "G06-01-09", "G06-01-10", "G06-01-11", "G06-01-12", "G06-01-13", "G06-01-14", "G06-01-15", "G06-01-16", "G06-01-17", "G06-01-18", "G06-01-19", "G06-01-20", "G06-01-21", "G06-01-23", "G06-01-24", "G06-02-01", "G06-02-02", "G06-02-03", "G06-02-04", "G06-02-05", "G06-02-06", "G06-10-04"]);
+export const artStyle = (gid, sid) => (GAME_IMG.has(gid) ? { background: `#dfe7ff url("../oyun-resim/${gid}.webp") center / cover no-repeat` }
+  : GAME_ART[gid] ? crop(...GAME_ART[gid]) : { background: `linear-gradient(135deg, ${SUBJECT_COLOR[sid] || '#2a55e0'}, #13235f)` });
 export const subjectIcon = (sid, size = '4.6cqw') => h('span', { class: 'ico', 'aria-hidden': 'true',
   style: SUBJECT_ART[sid] ? { ...crop(...SUBJECT_ART[sid]), width: size, height: size, boxShadow: 'none' } : { width: size, height: size } }, SUBJECT_ART[sid] ? '' : '📘');
 
@@ -50,7 +53,7 @@ export const subjectIcon = (sid, size = '4.6cqw') => h('span', { class: 'ico', '
 export async function page(o) {
   const stage = document.getElementById('stage'), say = toaster(document.getElementById('toast'));
   try { if (SID && localStorage.getItem(`era.fs.${SID}`) === 'l') document.documentElement.classList.add('fs-l'); } catch { /* yok say */ }
-  stage.append(h('p', { class: 't name', id: 'name' }, ''), h('p', { class: 't num n-star', id: 'star', 'aria-label': 'Yıldız' }, '0'),
+  stage.append(h('p', { class: 't name', id: 'name' }, '\u00a0'), h('p', { class: 't num n-star', id: 'star', 'aria-label': 'Yıldız' }, '0'),
     h('p', { class: 't num n-gem', id: 'gem', 'aria-label': 'Puan (yıldız × 10)' }, '0'), h('p', { class: 't num n-heart', id: 'heart', 'aria-label': 'İpucusuz doğru çözüm' }, '0'));
   const hit = (style, label, fn) => stage.append(h('button', { class: 'hit', type: 'button', style, onclick: fn }, label));
   hit({ left: '1.5%', top: '1.3%', width: '4.8%', height: '8.5%', borderRadius: '50%' }, 'Geri', () => (history.length > 1 && document.referrer.includes('/giris/') ? history.back() : (location.href = o.back || 'ana.html')));
@@ -63,6 +66,9 @@ export async function page(o) {
     h('header', {}, ico, h('div', {}, h('h1', { id: 'pt' }, o.title), o.sub ? h('p', {}, o.sub) : null), h('span', { class: 'sp' }), head), body);
   stage.append(pane);
   document.title = `ERA Academy — ${o.title}`;
+  // Dar ekran: üst çubuk parçaları panel olarak dizilir, içerik paneli altında tam genişlikte akar
+  const M = await import('./mobil.js');
+  if (M.isMobile() && M.mobile(stage, 1671, 941, { regions: [[0, 5, 370, 88], [390, 5, 840, 88], [905, 5, 1345, 88], [1345, 5, 1660, 88]] })) document.querySelector('.mlist').append(pane);
   const c = await summarize(SID);
   fillTopBar(c.st);
   return { stage, pane, head, body, say, c };

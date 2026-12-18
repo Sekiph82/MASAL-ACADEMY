@@ -16,15 +16,17 @@
     <form id="f1" class="scroll" novalidate>
       <p><b>Öğretmen paneli kurulumu.</b> Bu tablette paneli yalnız sen açabilmelisin. Adını ve 6 haneli bir PIN belirle.</p>
       <label class="f"><i aria-hidden="true">👤</i><span class="sr">Görünen adın</span><input id="name" maxlength="40" autocomplete="off" placeholder="Görünen adın (ör. Sınıf öğretmeni)"></label>
+      <label class="f" id="lrow" hidden><i aria-hidden="true">🏫</i><span class="sr">Sınıf</span><input id="label" maxlength="12" autocomplete="off" value="6-C" placeholder="Sınıf (ör. 6-C)"></label>
       <label class="f"><i aria-hidden="true">🔒</i><span class="sr">PIN</span><input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN (6 hane)"></label>
       <label class="f"><i aria-hidden="true">🔁</i><span class="sr">PIN tekrar</span><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN tekrar"></label>
-      <label class="chk"><input type="checkbox" id="ok1"><span>Öğrenci kayıtlarının yalnız bu cihazda tutulduğunu, hiçbir sunucuya gönderilmediğini ve paneli başkasıyla paylaşmayacağımı biliyorum.</span></label>
+      <label class="chk"><input type="checkbox" id="ok1"><span id="ok1t">Öğrenci kayıtlarının yalnız bu cihazda tutulduğunu, hiçbir sunucuya gönderilmediğini ve paneli başkasıyla paylaşmayacağımı biliyorum.</span></label>
       <div class="err" id="e1" role="alert"></div>
       <button class="go" type="submit">Kurulumu Tamamla</button>
     </form>
     <div id="f2" class="scroll" hidden>
       <p><b>Kurtarma kodun:</b> PIN'ini unutursan paneli bu kodla açarsın. Kâğıda yaz ve güvenli yerde sakla. <b>Bir kez gösterilir.</b></p>
       <div class="code" id="code" aria-live="polite"></div>
+      <p id="ccp" hidden><b>Sınıf kodun:</b> <span class="code" id="ccode"></span> Başka bir cihazdan (laptop, telefon) öğretmen girişinde bu kod ve PIN'in gerekir.</p>
       <label class="chk"><input type="checkbox" id="ok2"><span>Kurtarma kodunu yazdım.</span></label>
       <div class="err" id="e2" role="alert"></div>
       <button class="go" type="button" id="done">Panele Geç</button>
@@ -40,16 +42,24 @@ const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; cle
 const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
 const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
 import { teacher, setupTeacher, teacherLogin } from './ogretmen.js';
-if (teacher() && !sessionStorage.getItem('era.setup')) location.replace(`ogretmen-giris.html?next=${encodeURIComponent(next)}`);
+import { cloudOn, cloudClass, cloudCreateClass } from './bulut.js';
+const on = await cloudOn();
+if (teacher() && !sessionStorage.getItem('era.setup') && !(on && !cloudClass() && new URLSearchParams(location.search).has('yeni'))) location.replace(`ogretmen-giris.html?next=${encodeURIComponent(next)}`);
+if (on) { $('lrow').hidden = false; $('ok1t').textContent = 'Sınıf kaydının ERA Academy Cloudflare sunucusunda tutulacağını (öğrenci adları cihazda şifrelenir, TC gönderilmez) ve paneli başkasıyla paylaşmayacağımı biliyorum.'; }
 digits($('p1')); digits($('p2')); $('name').focus();
 $('back').onclick = () => (location.href = 'index.html');
-$('f1').onsubmit = (e) => {
+$('f1').onsubmit = async (e) => {
   e.preventDefault();
   const n = $('name').value.trim(), a = $('p1').value, b = $('p2').value;
   const err = !n ? 'Adını yaz.' : !/^\d{6}$/.test(a) ? 'PIN 6 haneli olmalı.' : /^(\d)\1{5}$|^(012345|123456|234567|345678|456789|987654|876543|765432|654321|543210)$/.test(a) ? 'Tahmini kolay bir PIN seçme (ör. 111111, 123456).' : a !== b ? 'PIN\'ler aynı değil.' : !$('ok1').checked ? 'Onay kutusunu işaretle.' : null;
   if (err) { $('e1').textContent = err; return; }
+  if (on && teacher()) localStorage.removeItem('era.teacher'); // bulutta yeni sınıf: eski yerel kurulumun yerine geçer
   const code = setupTeacher(n, a);
   if (!code) { $('e1').textContent = 'Bu cihazda öğretmen paneli zaten kurulu.'; return; }
+  if (on) {
+    try { $('ccode').textContent = await cloudCreateClass(n, a, code, ($('label').value.trim() || '6-C').slice(0, 12)); $('ccp').hidden = false; }
+    catch { localStorage.removeItem('era.teacher'); $('e1').textContent = 'Sınıf sunucuda açılamadı. İnternet bağlantını kontrol edip yeniden dene.'; return; }
+  }
   sessionStorage.setItem('era.setup', '1'); teacherLogin(a); $('p1').value = $('p2').value = '';
   $('code').textContent = code; $('f1').hidden = true; $('f2').hidden = false; $('ok2').focus();
 };

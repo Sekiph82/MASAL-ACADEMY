@@ -34,7 +34,7 @@ body.append(h('div', { class: 'grid', style: { '--cols': 2 } },
     h('p', { class: 'muted' }, 'Takma adlar hazır listeden seçilir; kişisel bilgi yazılmaz.')),
   h('div', { class: 'card' }, h('h2', {}, '🔐 Hesap'), h('p', {}, 'Giriş: TC kimlik numaran ve son 6 hanesi. Şifren değiştirilemez; sorun olursa öğretmenine söyle.'),
     h('p', { class: 'muted' }, 'TC numaran bu cihazda saklanmaz; yalnız ondan türetilen gizli bir kimlik tutulur. Verilerin hiçbir yere gönderilmez.'),
-    h('button', { class: 'btn red', type: 'button', style: { marginTop: '.6cqw' }, onclick: () => { try { localStorage.removeItem('era.session'); localStorage.removeItem('era.remember'); } catch { /* yok say */ } location.href = 'ogrenci.html'; } }, '🚪 Çıkış Yap'))));
+    h('button', { class: 'btn red', type: 'button', style: { marginTop: '.6cqw' }, onclick: () => { import('./bulut.js').then((m) => m.cloudLogout('student')).catch(() => {}); try { localStorage.removeItem('era.session'); localStorage.removeItem('era.remember'); } catch { /* yok say */ } location.href = 'ogrenci.html'; } }, '🚪 Çıkış Yap'))));
 </script>
 </body>
 </html>

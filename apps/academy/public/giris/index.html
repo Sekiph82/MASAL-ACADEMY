@@ -34,6 +34,7 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module" src="durum.js"></script>
+<script type="module">import('./mobil-bolge.js').then((m) => m.autoMobile(document.querySelector('main.stage'), 1671, 941));</script>
 <script>
   // Öğrenci: öğrenci giriş ekranı (takma kimlik, cihazda). Öğretmen: PIN kapılı panel. Veli: öğretmenin verdiği veli koduyla ayrı giriş.
   const toast = document.getElementById('toast'); let tm;

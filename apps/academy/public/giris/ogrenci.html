@@ -72,6 +72,8 @@
   // Kural (sahip kararı): giriş TC kimlik no, şifre TC'nin son 6 hanesi. Denetim kimlik.js'te (öğretmen paneliyle ortak).
   // Gizlilik: TC ve şifre hiçbir yere kaydedilmez/gönderilmez; yalnız TC'den türeyen geri çevrilemez oturum kimliği saklanır.
   import { checkLogin } from './kimlik.js';
+  import * as B from './bulut.js';
+  (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1672, 941);
   import './durum.js';
   const $ = (id) => document.getElementById(id);
   const toast = $('toast'); let tm;
@@ -98,10 +100,16 @@
   $('remember').addEventListener('click', () => { const r = $('remember'); r.setAttribute('aria-checked', String(r.getAttribute('aria-checked') !== 'true')); });
   $('forgot').addEventListener('click', () => { location.href = 'ogrenci-sifre.html'; });
   $('back').addEventListener('click', () => { location.href = 'index.html'; });
-  $('form').addEventListener('submit', (e) => {
+  $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const tc = $('no').value.trim(), pw = $('pw').value;
-    const r = checkLogin(tc, pw);
+    let r = checkLogin(tc, pw);
+    // Bulut: öğrenci her cihazdan girer; sınıf listesi ve adı sunucudan gelir
+    const keep = $('remember').getAttribute('aria-checked') === 'true';
+    if ((r.ok || r.why === 'not-in-roster') && await B.cloudOn()) {
+      try { await B.cloudStudentLogin(tc, keep); r = checkLogin(tc, pw); }
+      catch (x) { if (x.why === 'not-in-roster') { say(MSG['not-in-roster']); return; } if (x.why === 'locked') { say(`Çok sayıda hatalı deneme. ${x.wait} dakika sonra yeniden dene.`); return; } }
+    }
     if (!r.ok) { say(MSG[r.why]); (r.why.startsWith('pw') ? $('pw') : $('no')).focus(); return; }
     try {
       localStorage.setItem('era.session', r.id);

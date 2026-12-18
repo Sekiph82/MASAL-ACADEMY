@@ -1,4 +1,5 @@
-// ERA Academy — bağlantı ve kayıt durumu (tüm ekranlar). Uygulama çevrimdışı çalışır: veri bu cihazda kalır, sunucu yok.
+// ERA Academy — bağlantı, kayıt ve senkron durumu (tüm ekranlar). Uygulama çevrimdışı çalışır: veri önce bu cihaza yazılır;
+// bulut sunucusu varsa (bulut.js) bağlantı gelince eşitlenir.
 // Çevrimdışı olunca, bağlantı geri gelince ve cihaz kaydı açılamazsa üstte kısa bir bant gösterir.
 const CSS = `.durum{position:fixed;left:50%;top:max(1.2dvh,8px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;
 max-width:min(92vw,720px);padding:10px 18px;border-radius:16px;font:700 18px/1.3 system-ui,"Segoe UI",Roboto,sans-serif;box-shadow:0 8px 22px #05123a88}
@@ -18,7 +19,11 @@ function show(kind, text, ms = 0) {
 }
 const ready = (fn) => (document.body ? fn() : addEventListener('DOMContentLoaded', fn));
 addEventListener('offline', () => show('off', '📴 Çevrimdışısın. Sorun yok: ilerlemen bu cihaza kaydediliyor.'));
-addEventListener('online', () => show('on', '📶 Bağlantı geri geldi. Verilerin zaten bu cihazda; eşitlenecek sunucu yok.', 4000));
+addEventListener('online', () => { show('on', '📶 Bağlantı geri geldi. İlerlemen eşitleniyor.', 4000); sync(); });
+// Bulut senkronu: sayfa açılışında ve bağlantı gelince
+const sync = () => import('./bulut.js').then((m) => m.autoSync()).catch(() => {});
+addEventListener('era-sync', (e) => { if (!e.detail.ok && navigator.onLine !== false) show('err', e.detail.why === 'no-session' ? '🔐 Oturum süren doldu; eşitleme için yeniden giriş yap. İlerlemen bu cihazda duruyor.' : '☁️ Sunucuyla eşitlenemedi. İlerlemen bu cihazda duruyor; sonra yeniden denenecek.', 8000); });
+ready(sync);
 ready(() => { if (navigator.onLine === false) show('off', '📴 Çevrimdışısın. Sorun yok: ilerlemen bu cihaza kaydediliyor.'); });
 // Cihaz kaydı (IndexedDB) açılamıyorsa: gizli sekme ya da dolu depolama. Oyun kayıtsız açılır; kullanıcıya söylenir.
 ready(() => {

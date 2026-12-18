@@ -52,7 +52,16 @@ const toast = $('toast'); let tm;
 const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
 const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
 const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
-import { parentLogin, setParentPin, parentConsent, setParentConsent } from './kimlik.js';
+import { parentLogin, setParentPin, parentConsent, setParentConsent, issueParentCode, checkParentPin } from './kimlik.js';
+import { cloudOn, cloudParentLogin } from './bulut.js';
+const on = await cloudOn();
+if (on) { // bulut: kayıt sunucuda tutulur; onay metni buna göre
+  document.querySelector('#f3 li').innerHTML = 'ERA Academy, çocuğunuzun oyun ilerlemesini ve çözüm adımlarını okulun <b>ERA Academy (Cloudflare) sunucusunda</b> saklar; öğretmen ve siz farklı cihazlardan görebilirsiniz. Adı cihazda şifrelenir. Reklam ya da yapay zekâ servisine gönderilmez.';
+  document.querySelector('#f3 .chk span').textContent = 'Yukarıdakileri okudum; çocuğumun öğrenme verisinin bu amaçla ERA Academy sunucusunda tutulmasına onay veriyorum.';
+}
+let cloudTc = '', cloudCode = '';
+// yerel ekranların çalışması için bulut girişinin cihazdaki karşılığı
+const mirror = (pid, pin) => { if (!checkParentPin(pid, pin)) { issueParentCode(pid); setParentPin(pid, pin); } if (!parentConsent(pid)) setParentConsent(pid); };
 digits($('tc')); digits($('p1')); digits($('p2')); $('tc').focus();
 $('back').onclick = () => (location.href = 'index.html');
 $('help').onclick = () => say('Veli kodu öğretmen tarafından verilir. PIN\'inizi unuttuysanız öğretmenden yeni veli kodu isteyin; yeni kodla yeniden PIN belirlersiniz.', 6000);
@@ -62,8 +71,22 @@ let id = null, tc6 = '', needPin = false;
 const show = (f) => { for (const x of ['f1', 'f2', 'f3']) $(x).hidden = x !== f; $('pt').textContent = f === 'f3' ? 'Veli Onayı' : f === 'f2' ? 'Veli PIN\'i' : 'Veli Girişi'; };
 const enter = () => { tc6 = ''; sessionStorage.setItem('era.parent', id); location.href = 'veli-genel.html'; };
 const after = () => (!parentConsent(id) ? (show('f3'), $('c1').focus()) : needPin ? (show('f2'), $('p1').focus()) : enter());
-$('f1').onsubmit = (e) => {
+$('f1').onsubmit = async (e) => {
   e.preventDefault();
+  if (on) {
+    const tc = $('tc').value.trim(), sec = $('sec').value.trim();
+    try {
+      const r = await cloudParentLogin(tc, sec);
+      $('sec').value = '';
+      if (r.needPin) { id = r.id; cloudTc = tc; cloudCode = sec; needPin = true; tc6 = tc.slice(5); $('tc').value = ''; show('f3'); $('c1').focus(); return; }
+      id = r.id; mirror(id, sec); $('tc').value = ''; enter(); return;
+    } catch (x) {
+      $('sec').value = '';
+      if (x.why === 'locked') { $('e1').textContent = `Çok sayıda hatalı deneme. ${x.wait} dakika sonra yeniden deneyin.`; return; }
+      if (WHY[x.why]) { $('e1').textContent = x.why === 'not-in-roster' ? 'Bu öğrenci sınıf listesinde yok.' : WHY[x.why]; return; }
+      // bağlantı yok: cihazdaki kayıtla dene
+    }
+  }
   const r = parentLogin($('tc').value, $('sec').value);
   $('sec').value = '';
   if (!r.ok) { $('e1').textContent = r.why === 'locked' ? `Çok sayıda hatalı deneme. ${r.wait} dakika sonra yeniden deneyin.` : WHY[r.why]; return; }
@@ -71,15 +94,19 @@ $('f1').onsubmit = (e) => {
   after();
 };
 // Veli onayı (açık rıza): okunup işaretlenmeden panel açılmaz
-$('f3').onsubmit = (e) => { e.preventDefault(); if (!$('c1').checked) { $('e3').textContent = 'Devam etmek için onay kutusunu işaretleyin.'; return; } setParentConsent(id); after(); };
+$('f3').onsubmit = (e) => { e.preventDefault(); if (!$('c1').checked) { $('e3').textContent = 'Devam etmek için onay kutusunu işaretleyin.'; return; } if (cloudTc) { show('f2'); $('p1').focus(); return; } setParentConsent(id); after(); };
 $('no').onclick = () => { id = null; tc6 = ''; say('Onay verilmeden veli paneli açılmaz. Sorunuz için öğretmene başvurabilirsiniz.'); show('f1'); };
-$('f2').onsubmit = (e) => {
+$('f2').onsubmit = async (e) => {
   e.preventDefault();
   const a = $('p1').value, b = $('p2').value;
   if (!/^\d{6}$/.test(a)) { $('e2').textContent = 'PIN 6 haneli olmalı.'; return; }
   if (a !== b) { $('e2').textContent = 'PIN\'ler aynı değil.'; return; }
   if (a === tc6) { $('e2').textContent = 'Çocuğunuzun şifresiyle aynı olamaz.'; return; }
   if (/^(\d)\1{5}$|^(012345|123456|234567|345678|456789|987654|876543|765432|654321|543210)$/.test(a)) { $('e2').textContent = 'Tahmini kolay bir PIN seçmeyin (ör. 111111, 123456).'; return; }
+  if (cloudTc) {
+    try { await cloudParentLogin(cloudTc, cloudCode, a, true); } catch (x) { $('e2').textContent = x.why === 'wrong' ? 'Veli kodu artık geçerli değil; öğretmenden yeni kod isteyin.' : 'Sunucuya ulaşılamadı; yeniden deneyin.'; return; }
+    cloudTc = cloudCode = ''; mirror(id, a); enter(); return;
+  }
   setParentPin(id, a); enter();
 };
 </script>

@@ -37,3 +37,14 @@
 - Ustalık kuralı sıkılaştırıldı (ustalik.js, P0 "rastgele deneme ustalık vermez"): bağımsız görevde en az 2 ipucusuz doğru + son deneme doğru. Öğrenci, veli ve öğretmen ekranları ortak kuralı kullanır.
 - Testler (yerel): typecheck temiz, build başarılı, vitest 121/121, Playwright 107/108 tam takımda (aynı G06-02-04 hedef boyut testi yük altında zaman aşımı; tek başına 5/5 geçti).
 - Gerçek SM-X810, öğrenci, öğretmen ve veli testi YAPILMADI; tarayıcı bölmesinde 1280×800 elle kontrol + 35 sayfa hata taraması.
+
+## 2026-12-18 — Claude oturumu: bulut senkron, telefon/laptop görünümü, oyun kartı görselleri (branch kuvvet-arenasi)
+- Sahip kapsamı genişletti: öğrenci/öğretmen/veli ekranları telefon, laptop ve web tarayıcıda da çalışır; Cloudflare ücretsiz planında yayın + bulut senkron (sahip onayı ve wrangler OAuth izniyle).
+- Sunucu (apps/server): Cloudflare Worker `era-academy` + D1 `era-academy`; adres https://era-academy.eraacademy.workers.dev (pages.dev bu ağda erişilemedi). TC, PIN ve şifre sunucuya gitmez: yalnız türetilmiş kanıt (sha256 ×3000) ve sunucuda tuzlu özet; adlar cihazda AES-GCM ile şifreli; 5 hatada 5 dk kilit; oturum belirteci özet olarak saklanır. Sınıf kodu + PIN ile öğretmen her cihazdan girer; veli ilk girişte açık onay + kendi PIN'i.
+- İstemci (giris/bulut.js): giriş/kurulum/kurtarma/veli/öğrenci ekranları bulut akışıyla; durum.js her açılışta ve bağlantı gelince eşitler, hata olursa bant gösterir. Çevrimdışı çalışma korunur.
+- Telefon/dik tablet (giris/mobil.js + mobil-bolge.js): sahibin görselleri panel panel kesilip alt alta dizilir; menü yatay şerit; küçük kutular ikişer. Şablon ekranlar (öğrenci alt ekranları, giriş ekranları) tam genişlik akış; geniş ekranda görünüm değişmedi.
+- Oyun kartı görselleri: sahibin verdiği 30 görsel (public/oyun-resim/<oyun-id>.webp) katalogdaki adlarla eşleştirildi.
+- MEB soruları: ÖDSGM 6. sınıf beceri temelli test PDF'i "Bu kitapçığın her hakkı Ölçme, Değerlendirme ve Sınav Hizmetleri Genel Müdürlüğüne aittir" diyor; sayfada yeniden kullanım izni yok. Uygulama içine konmadı; yazılı izin (ÖDSGM/CİMER) bekleniyor.
+- Gerçek kişi adları ve test TC'leri repoya/loga yazılmadı (yalnız canlı sunucuda şifreli).
+- Testler (yerel): typecheck temiz, vitest 121/121, Playwright 108/108, build başarılı; canlı /api/ping ok; canlı öğretmen/öğrenci/veli(1. adım) girişi denendi; tarayıcı bölmesinde 390×844, 800×1280, 1366×768 elle kontrol.
+- Gerçek telefon, SM-X810, öğrenci, öğretmen ve veli testi YAPILMADI.

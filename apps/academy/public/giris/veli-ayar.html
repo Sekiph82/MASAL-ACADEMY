@@ -26,6 +26,7 @@
   import { mountParent, loadChild, when, labels, el, toaster, dialog } from './veli.js';
   import { checkParentPin, setParentPin } from './kimlik.js';
   const W = 1670, H = 941, st = document.getElementById('stage');
+  (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
   const DK = { c: '#13235f' };
   mountParent(st, { W, H, menuX: [15, 280], nav: [['genel', 202], ['akademik', 267], ['etkinlik', 330], ['kazanim', 392], ['rapor', 455], ['rozet', 516], ['ayar', 589]], bell: [1398, 12, 1478, 80], veli: [1518, 12, 1652, 80] }, say);
@@ -46,7 +47,7 @@
   hit([440, 428, 900, 462], 'Şifre ve güvenlik', async () => {
     const v = await dialog({ title: 'Veli PIN\'ini değiştir', fields: [{ id: 'o', label: 'Şu anki PIN', type: 'password', max: 6, numeric: true }, { id: 'p', label: 'Yeni PIN (6 hane)', type: 'password', max: 6, numeric: true }, { id: 'q', label: 'Yeni PIN tekrar', type: 'password', max: 6, numeric: true }],
       ok: 'Değiştir', validate: (x) => (!checkParentPin(c.id, x.o) ? 'Şu anki PIN yanlış.' : !/^\d{6}$/.test(x.p) ? 'Yeni PIN 6 haneli olmalı.' : x.p !== x.q ? 'PIN\'ler aynı değil.' : null) });
-    if (v) { setParentPin(c.id, v.p); say('Veli PIN\'i değiştirildi.'); }
+    if (v) { setParentPin(c.id, v.p); try { const { cloudParentPin } = await import('./bulut.js'); await cloudParentPin(v.p); } catch { /* çevrimdışı */ } say('Veli PIN\'i değiştirildi.'); }
   });
   hit([1324, 368, 1480, 424], 'Profil bilgilerini düzenle', () => say('Çocuğun adı öğretmenin sınıf listesinden gelir; değişiklik için öğretmene başvurun.'));
   // bildirim tercihleri
@@ -63,7 +64,7 @@
   hit([802, 806, 998, 842], 'Uygulama dili', () => say('Uygulama dili Türkçe.'));
   hit([900, 852, 1022, 892], 'Koyu tema', () => say('Koyu tema henüz hazır değil; açık tema kullanılıyor.'));
   hit([752, 852, 890, 892], 'Açık tema', () => say('Açık tema kullanılıyor.'));
-  hit([1102, 788, 1484, 860], 'Güvenli çıkış yap', () => { sessionStorage.removeItem('era.parent'); location.href = 'index.html'; });
+  hit([1102, 788, 1484, 860], 'Güvenli çıkış yap', async () => { (await import('./bulut.js')).cloudLogout('parent'); sessionStorage.removeItem('era.parent'); location.href = 'index.html'; });
 </script>
 </body>
 </html>

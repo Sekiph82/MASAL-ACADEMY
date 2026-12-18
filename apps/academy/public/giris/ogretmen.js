@@ -60,7 +60,10 @@ export function dialog({ title, text = '', fields = [], ok = 'Tamam', cancel = '
 
 /** Öğretmen kapısı: oturum açık değilse giriş ekranına (ilk kullanımda kurulum ekranına) gönderir. Oturum sekme kapanana dek sürer. */
 export async function gate() {
-  if (sessionStorage.getItem('era.teacher.ok') === '1' && teacher()) return teacher();
+  // Bulut sınıfı varsa sunucu oturumu da gerekir (öğretmen başka cihazdan girerken PIN'i sunucu doğrular)
+  const { cloudOn, cloudClass, hasToken } = await import('./bulut.js');
+  const cloudOk = !cloudClass() || hasToken('teacher') || !(await cloudOn());
+  if (sessionStorage.getItem('era.teacher.ok') === '1' && teacher() && cloudOk) return teacher();
   const next = location.pathname.split('/').pop() + location.search;
   location.replace(`${teacher() ? 'ogretmen-giris.html' : 'ogretmen-kurulum.html'}?next=${encodeURIComponent(next)}`);
   return new Promise(() => {});
@@ -69,6 +72,14 @@ const save = (t) => localStorage.setItem(TKEY, JSON.stringify(t));
 const REC_ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
 const recCode = () => { const r = crypto.getRandomValues(new Uint8Array(12)); const s = [...r].map((x) => REC_ABC[x % REC_ABC.length]).join(''); return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`; };
 const recNorm = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+export const freshRecoveryCode = () => recCode();
+/** Bulut girişi başarılı olunca cihazdaki öğretmen kaydını o PIN'e (ve varsa yeni kurtarma koduna) eşitler; oturumu açar. */
+export function adoptTeacher(name, pin, rec) {
+  const t = teacher() || { fail: 0, until: 0, at: Date.now() };
+  t.name = String(name || t.name || 'Öğretmen').trim().slice(0, 40); t.salt = rnd(); t.pin = pinHash(pin, t.salt); t.fail = 0; t.until = 0;
+  if (rec) { t.recSalt = rnd(); t.rec = pinHash(recNorm(rec), t.recSalt); }
+  save(t); sessionStorage.setItem('era.teacher.ok', '1');
+}
 /** İlk kurulum: ad + PIN; bir kez gösterilecek kurtarma kodunu döndürür (yalnız tuzlu özeti saklanır). Öğretmen zaten varsa null. */
 export function setupTeacher(name, pin) {
   if (teacher() || !/^\d{6}$/.test(pin)) return null;
@@ -181,7 +192,7 @@ export async function mountTeacher(stage, o, say) {
   };
   const [mx0, mx1] = o.menuX || [15, 262];
   const NAMES = { genel: 'Genel Bakış', sinifim: 'Sınıfım', gelisim: 'Öğrenci Gelişimi', etkinlik: 'Oyun Etkinlikleri', rapor: 'Kazanımlar ve Raporlar', gorev: 'Oyun Görevleri', rozet: 'Rozet ve Ödüller', ayar: 'Ayarlar' };
-  for (const [k, y] of o.nav) hit(mx0, y - 31, mx1, y + 31, NAMES[k], () => { const to = NAV[k]; if (to) { if (!location.pathname.endsWith(to)) location.href = to; } else say(`${NAMES[k]} ekranı hazırlanıyor.`); });
+  for (const [k, y] of o.nav) hit(mx0, y - 31, mx1, y + 31, NAMES[k], () => { const to = NAV[k]; if (to) { if (!location.pathname.endsWith(to)) location.href = to; } else say(`${NAMES[k]} ekranı hazırlanıyor.`); }).dataset.href = NAV[k];
   if (o.bell) hit(...o.bell, 'Bildirimler', () => openPanel('Bildirimler', (l) => { fillItems(l, [{ icon: '⏳', title: 'Yükleniyor…' }]); teacherNotes().then((i) => fillItems(l, i)); }), '50%');
   if (o.mail) hit(...o.mail, 'Duyurular', () => teacherMail(say), '50%');
   if (o.cls) hit(...o.cls, 'Sınıf seç', () => say('Bu cihazda tek sınıf var.'), '3cqw');

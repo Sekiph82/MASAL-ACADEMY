@@ -161,6 +161,7 @@
       ok: 'Yeni veli kodu ver' });
     if (!go) return;
     const code = issueParentCode(r.id);
+    try { const { cloudOn, cloudParentCode } = await import('./bulut.js'); if (await cloudOn()) await cloudParentCode(r.id, code); } catch { say('Veli kodu sunucuya kaydedilemedi; bağlantıyı kontrol edip yeniden kod ver.'); return; }
     await dialog({ title: 'Veli kodu', text: `${code} — Bu kodu yalnız veliye ver; bir kez gösterilir. Veli, çocuğun TC kimlik numarası ve bu kodla girip kendi PIN'ini belirler.`, ok: 'Tamam', cancel: null });
   }
   async function edit(r) {
@@ -170,7 +171,9 @@
     if (!v) return;
     if (v.danger) {
       const sure = await dialog({ title: 'Listeden çıkarılsın mı?', text: `${r.name} sınıf listesinden çıkarılacak ve bu cihazda giriş yapamayacak. Oyun kaydı silinmez; yeniden eklenirse kaldığı yerden devam eder.`, ok: 'Çıkar' });
-      if (sure) { removeFromRoster(r.id); say(`${r.name} listeden çıkarıldı.`); }
+      if (sure) {
+        try { const { cloudOn, cloudRemoveStudent } = await import('./bulut.js'); if (await cloudOn()) await cloudRemoveStudent(r.id); } catch { say('Sunucuda çıkarılamadı; bağlantıyı kontrol edip yeniden dene.'); return; }
+        removeFromRoster(r.id); say(`${r.name} listeden çıkarıldı.`); }
     } else { rename(r.id, v.name); say('Ad kaydedildi.'); }
     refresh();
   }
@@ -184,6 +187,7 @@
         return null;
       } });
     if (!v) return;
+    try { const { cloudOn, cloudAddStudent } = await import('./bulut.js'); if (await cloudOn()) await cloudAddStudent(v.tc, v.name); } catch (x) { say(x.why === 'other-class' ? 'Bu öğrenci başka bir sınıfa kayıtlı.' : 'Öğrenci sunucuya eklenemedi; bağlantıyı kontrol edip yeniden dene.'); return; }
     addStudent(v.tc, v.name); say(`${v.name} listeye eklendi. Şifresi TC kimlik numarasının son 6 hanesi.`, 4200); refresh();
   };
   $('q').addEventListener('input', () => { $('q').classList.toggle('has', !!$('q').value); page = 0; draw(); });
@@ -194,6 +198,7 @@
   document.querySelectorAll('.hit[data-say]').forEach((b) => b.addEventListener('click', () => say(b.dataset.say)));
 
   const t = await gate();
+  (await import('./mobil-bolge.js')).autoMobile(document.getElementById('stage'), 1670, 941);
   $('tname').textContent = t.name; fit($('tname'));
   try { const c = await (await fetch('../catalog.json')).json(); games = c.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title || g.name }))); } catch {}
   refresh();

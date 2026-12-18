@@ -15,10 +15,12 @@
   <section class="lp">
     <form id="f" class="scroll" novalidate>
       <p id="hi">Hoş geldin.</p>
+      <label class="f" id="crow" hidden><i aria-hidden="true">🏫</i><span class="sr">Sınıf kodu</span><input id="ccode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Sınıf kodu (6 karakter)"></label>
       <label class="f"><i aria-hidden="true">🔒</i><span class="sr">PIN</span><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 haneli PIN"></label>
       <div class="err" id="err" role="alert"></div>
       <button class="go" type="submit">➜ Giriş Yap</button>
       <button class="alt" type="button" id="forgot">PIN'imi unuttum</button>
+      <button class="alt" type="button" id="newc" hidden>Yeni sınıf kur</button>
     </form>
   </section>
 </main>
@@ -30,17 +32,35 @@ const toast = $('toast'); let tm;
 const say = (t, ms = 3600) => { toast.textContent = t; toast.hidden = false; clearTimeout(tm); tm = setTimeout(() => (toast.hidden = true), ms); };
 const digits = (i) => i && i.addEventListener('input', () => { i.value = i.value.replace(/\D+/g, ''); });
 const next = (() => { const n = new URLSearchParams(location.search).get('next') || ''; return /^ogretmen-[a-z]+\.html(\?[\w=&%-]*)?$/.test(n) ? n : 'ogretmen-genel.html'; })();
-import { teacher, teacherLogin } from './ogretmen.js';
-const t = teacher();
-if (!t) location.replace(`ogretmen-kurulum.html?next=${encodeURIComponent(next)}`);
-else if (sessionStorage.getItem('era.teacher.ok') === '1') location.replace(next);
-$('hi').textContent = `Hoş geldin, ${t?.name || ''}. Öğretmen panelini açmak için PIN'ini yaz.`;
-digits($('pin')); $('pin').focus();
+import { teacher, teacherLogin, adoptTeacher } from './ogretmen.js';
+import { cloudOn, cloudClass, cloudTeacherLogin, hasToken } from './bulut.js';
+const on = await cloudOn(), cc = cloudClass(), t = teacher();
+// Bulut varsa öğretmen her cihazdan sınıf kodu + PIN ile girer; yoksa panel bu cihazda kurulur.
+if (!t && !on) location.replace(`ogretmen-kurulum.html?next=${encodeURIComponent(next)}`);
+else if (sessionStorage.getItem('era.teacher.ok') === '1' && (!on || !cc || hasToken('teacher'))) location.replace(next);
+if (on && !cc) { $('crow').hidden = false; $('newc').hidden = false; $('hi').textContent = 'Sınıf kodun ve PIN\'inle gir. İlk kez kullanıyorsan "Yeni sınıf kur".'; }
+else $('hi').textContent = `Hoş geldin, ${t?.name || ''}. Öğretmen panelini açmak için PIN'ini yaz.`;
+$('newc').onclick = () => (location.href = `ogretmen-kurulum.html?yeni=1&next=${encodeURIComponent(next)}`);
+digits($('pin')); (on && !cc ? $('ccode') : $('pin')).focus();
 $('back').onclick = () => (location.href = 'index.html');
 $('forgot').onclick = () => (location.href = `ogretmen-sifre.html?next=${encodeURIComponent(next)}`);
-$('f').onsubmit = (e) => {
+$('f').onsubmit = async (e) => {
   e.preventDefault();
-  const r = teacherLogin($('pin').value);
+  const pin = $('pin').value;
+  if (on && (cc || $('ccode').value)) {
+    try {
+      const c = await cloudTeacherLogin(cc?.code || $('ccode').value, pin);
+      adoptTeacher(c.name, pin); $('pin').value = ''; location.href = next; return;
+    } catch (x) {
+      $('pin').value = '';
+      if (x.why === 'locked') { $('err').textContent = `Çok sayıda hatalı deneme. ${x.wait} dakika sonra yeniden dene.`; return; }
+      if (x.why === 'wrong') { $('err').textContent = `PIN yanlış.${x.left > 0 && x.left < 5 ? ` ${x.left} deneme hakkın kaldı.` : ''}`; $('pin').focus(); return; }
+      if (x.why === 'no-class' || x.why === 'bad-code') { $('err').textContent = 'Bu sınıf kodu bulunamadı.'; return; }
+      if (!t) { $('err').textContent = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.'; return; }
+      // bağlantı yok: cihazdaki kayıtla devam
+    }
+  }
+  const r = teacherLogin(pin);
   $('pin').value = '';
   if (r.ok) { location.href = next; return; }
   $('err').textContent = r.why === 'locked' ? `Çok sayıda hatalı deneme. ${r.wait} dakika sonra yeniden dene.` : `PIN yanlış.${r.left > 0 && r.left < 5 ? ` ${r.left} deneme hakkın kaldı.` : ''}`;

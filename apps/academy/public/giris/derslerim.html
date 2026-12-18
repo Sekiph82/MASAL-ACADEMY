@@ -61,6 +61,7 @@
 <script type="module">
   import './durum.js';
   import { loadStudent, fillTopBar, toaster } from './ogrenci-veri.js';
+  (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1672, 941);
   const say = toaster(document.getElementById('toast'));
   // Dersin oyunu varsa uygulamadaki oyun listesi açılır; yoksa dürüstçe "hazırlanıyor" denir.
   let ready = new Set();

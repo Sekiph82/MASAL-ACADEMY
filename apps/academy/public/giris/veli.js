@@ -15,10 +15,11 @@ if (!PID) location.replace('veli-giris.html');
 export { dialog, toaster, progressOf, GAME_LEVELS, RANKS, RANK_NAMES };
 
 /** Kenar menü ve üst düğmeler. o: { W, H, nav: [[anahtar, yMerkez]], menuX: [x0,x1], bell: kutu, veli: kutu } */
+const PNAMES = { genel: 'Genel Bakış', akademik: 'Akademik Gelişim', etkinlik: 'Oyun Etkinlikleri', kazanim: 'Kazanımlar', rapor: 'Çalışma Raporları', rozet: 'Rozet ve Ödüller', ayar: 'Ayarlar' };
 export function mountParent(stage, o, say) {
   const [x0, x1] = o.menuX || [10, 250];
   for (const [k, y] of o.nav) {
-    const b = el(stage, o.W, o.H, 'button', [x0, y - 34, x1, y + 34], {}, 'hit'); b.type = 'button'; b.textContent = k;
+    const b = el(stage, o.W, o.H, 'button', [x0, y - 34, x1, y + 34], {}, 'hit'); b.type = 'button'; b.textContent = PNAMES[k] || k; b.dataset.href = PNAV[k];
     b.onclick = () => (location.href = PNAV[k]);
   }
   if (o.bell) {
@@ -28,7 +29,7 @@ export function mountParent(stage, o, say) {
   }
   if (o.veli) {
     const b = el(stage, o.W, o.H, 'button', o.veli, {}, 'hit'); b.type = 'button'; b.textContent = 'Veli menüsü';
-    b.onclick = async () => { const v = await dialog({ title: 'Veli', text: 'Veli panelinden çıkılsın mı?', ok: 'Çıkış yap' }); if (v) { sessionStorage.removeItem('era.parent'); location.href = 'index.html'; } };
+    b.onclick = async () => { const v = await dialog({ title: 'Veli', text: 'Veli panelinden çıkılsın mı?', ok: 'Çıkış yap' }); if (v) { (await import('./bulut.js')).cloudLogout('parent'); sessionStorage.removeItem('era.parent'); location.href = 'index.html'; } };
   }
 }
 

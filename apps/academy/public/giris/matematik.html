@@ -90,6 +90,7 @@
   import './durum.js';
   import { masteredSet, brief } from './ustalik.js';
   import { RANKS, RANK_NAMES, loadStudent, fillTopBar, toaster, progressOf, fit } from './ogrenci-veri.js';
+  (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1671, 941);
   const $ = (id) => document.getElementById(id);
   const say = toaster($('toast'));
   const pct = (x) => `%${Math.round(x * 100)}`;
