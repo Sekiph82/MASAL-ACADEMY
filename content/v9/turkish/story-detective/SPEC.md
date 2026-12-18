@@ -97,7 +97,7 @@ Bütün hedefler ≥48 CSS px; her sürüklemeye dokun-seç alternatifi; yatay �
 | `anahtar_dokumhanesi` | **Anahtar Dökümhanesi.** Taşlar (≥2 oda, metnin yarısından fazlası) + ön bilgi kartı → Ana Anahtar; Öz Odası açılır. | T.O.6.9 |
 | `bilgi_haritasi` | **Bilgi Haritası.** Grafik organize edici seçer ve doldurur: tanıtıcı metin için "konu → özellik" ağı, karşılaştırma-zıtlık için iki sütun. Yapı **adlandırması** amaç değil, stratejinin aracıdır. | T.O.6.3 (`yapi_organize`), T.O.6.1.b |
 | `vaka_raporu` | **Vaka Raporu.** Kısa yazılı ürün (not, mektup cevabı, rapor) — ön bilgi + mantıklı tahmin + yazıda tahmine yer verme; 3–5 ölçütlü rubrik, otomatik puan yok. | T.Y.6.6 |
-| `sesli_rapor` | **Sesli Vaka Notu.** Cihazda yerel kayıt (yüklenmez, silinebilir); öğrenci kaydını dinleyip rubriği işaretler, yetişkin onaylar. | T.K.6.10 |
+| `sesli_rapor` | **Sesli Vaka Notu.** Cihazda yerel kayıt (yüklenmez, silinebilir); öğrenci kaydını yeniden açıp rubriği işaretler, yetişkin onaylar. | T.K.6.10 |
 | `okur_gunlugu` | **Okur Günlüğü ve Kitaplık.** Rota kaydı tekrar oynatılır; güçlü/gelişmeye açık yön + tedbir; arşive cilt ekleme. | T.O.6.25 |
 
 ### Etkileşim özelliği: okuma rotası (`routeCue` + `interaction.route`)

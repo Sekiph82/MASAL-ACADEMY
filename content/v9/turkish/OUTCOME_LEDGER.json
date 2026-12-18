@@ -3857,7 +3857,6 @@
    ],
    "primaryLanguageStructures": [],
    "secondary": [
-    "T.O.6.8",
     "T.O.6.5"
    ],
    "outOfScope": [
@@ -3880,7 +3879,10 @@
     "örtük↔açık ifade dönüştürme üretimi (G06-03-04)",
     "deyim/atasözü seçme (G06-03-05)"
    ],
-   "ownerApprovalNeeded": ""
+   "ownerApprovalNeeded": "",
+   "notes": [
+    "T.O.6.5 yalnız a bileşeni (L17, L21 karşıtlık); b ve c G06-03-01 Kelime Dedektifi ana döngüsü."
+   ]
   },
   {
    "id": "G06-03-03",
