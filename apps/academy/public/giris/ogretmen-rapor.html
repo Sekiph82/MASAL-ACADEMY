@@ -15,7 +15,11 @@
   .col { border-radius: .7cqw .7cqw .3cqw .3cqw; }
   .ddv { margin: 0; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #13235f; font-weight: 700; pointer-events: none; }
   .ddv.f { outline: 3px solid #ffd43b; outline-offset: 2px; border-radius: .6cqw; }
-  .ddp { background: #eef3fd; border-radius: 1cqw; padding: 0 .7cqw; box-shadow: 0 0 0 .12cqw #9fb6ff, 0 .2cqw .5cqw #0a144655; }
+  /* Dönem kartı: diğer süzgeç kartlarıyla (Ders/Ünite/Kazanım Tipi) aynı biçim */
+  .dcard { background: linear-gradient(#fbfdff, #dde8fb); border-radius: 1.1cqw; box-shadow: 0 0 0 .14cqw #ffffffcc, 0 .25cqw .6cqw #0a144666; }
+  .dico { display: grid; place-items: center; font-size: 2cqw; }
+  .ddp { background: #fff; border-radius: .7cqw; box-shadow: inset 0 0 0 .12cqw #c3d1f0, 0 .1cqw .25cqw #0a144633;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2313235f' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") right .7cqw center / .95cqw no-repeat; }
   .dds { opacity: 0; cursor: pointer; font-size: 16px; z-index: 3; }
 </style>
 </head>
@@ -62,15 +66,20 @@
   const inTerm = (t) => { if (!f.term) return true; const m = new Date(t).getMonth(); return f.term === 1 ? (m >= 8 || m === 0) : (m >= 1 && m <= 5); };
 
   // ── başlık ve sabit yazılar ──
-  labels(st, W, H, [['Kazanım Takibi, Başarı Analizi ve Raporlar', 418, 182, { s: 22, w: 600, max: 372 }],
+  labels(st, W, H, [['Kazanım Takibi, Başarı Analizi ve Raporlar', 418, 182, { s: 22, w: 600, max: 372, min: 0.7 }],
     ['Kazanım (MEB 6. Sınıf resmî kod)', 345, 643, { s: 17, w: 800, max: 340, ...DK }], ['Ders', 708, 643, { s: 17, w: 800, a: 'c', ...DK }],
     ['Oyun Analiz Raporu', 1245, 764, { s: 19, w: 800, max: 215, ...DK }]]);
   // "Dönem" kartı → "Ders" kartı (Dönem başlık şeridine taşındı)
-  el(st, W, H, 'div', [1026, 131, 1124, 159], { background: '#eff4fd', borderRadius: '.4cqw' });
-  const ic = el(st, W, H, 'div', [968, 134, 1022, 190], { background: '#f1f5fd', borderRadius: '.8cqw', display: 'grid', placeItems: 'center', fontSize: '2.2cqw' });
-  ic.textContent = '📚'; ic.setAttribute('aria-hidden', 'true');
-  labels(st, W, H, [['Ders', 1030, 145, { s: 19, w: 800, c: '#13235f' }]]);
-  const pill = el(st, W, H, 'div', [800, 166, 934, 200], {}, 'ddp');
+  // dört süzgeç kartı, uzatılmış başlık şeridinin üstünde aynı biçimde: Dönem, Ders, Ünite, Kazanım Tipi
+  const CX = [806, 1017, 1228, 1439], CW = 205;
+  [['📅', 'Dönem'], ['📚', 'Ders'], ['🗂️', 'Ünite'], ['🎯', 'Kazanım Tipi']].forEach(([ico, t], i) => {
+    const x = CX[i];
+    el(st, W, H, 'div', [x, 126, x + CW, 210], { pointerEvents: 'none' }, 'dcard');
+    const d = el(st, W, H, 'div', [x + 6, 134, x + 50, 200], { pointerEvents: 'none' }, 'dico'); d.textContent = ico; d.setAttribute('aria-hidden', 'true');
+    labels(st, W, H, [[t, x + 56, 146, { s: 18, w: 800, c: '#13235f', max: CW - 62 }]]);
+    el(st, W, H, 'div', [x + 54, 162, x + CW - 8, 198], { pointerEvents: 'none' }, 'ddp');
+  });
+  const box = (i) => [CX[i] + 52, 158, CX[i] + CW - 6, 202], vb = (i) => [CX[i] + 62, 165, CX[i] + CW - 30, 195];
 
   // ── gerçek açılır listeler (görünmez select, üstünde seçili değeri gösteren yazı) ──
   function dd(box, vbox, aria, onChange, size = 15) {
@@ -94,12 +103,10 @@
       s.value = val; sync();
     } };
   }
-  const dSubj = dd([1022, 158, 1174, 200], [1032, 164, 1142, 194], 'Ders seç', (v) => { f.subj = v; f.unit = ''; fillUnits(); page = 0; draw(); });
-  const tvb = [810, 168, 926, 198]; tvb.pre = 'Dönem:';
-  const dTerm = dd([800, 162, 934, 204], tvb, 'Dönem seç', (v) => { f.term = +v; page = 0; draw(); }, 15);
-  pill.style.pointerEvents = 'none';
-  const dUnit = dd([1250, 158, 1404, 200], [1260, 164, 1374, 194], 'Ünite seç', (v) => { f.unit = v; page = 0; draw(); });
-  const dType = dd([1490, 158, 1644, 200], [1500, 164, 1614, 194], 'Kazanım tipi seç', (v) => { f.type = +v; page = 0; draw(); });
+  const dSubj = dd(box(1), vb(1), 'Ders seç', (v) => { f.subj = v; f.unit = ''; fillUnits(); page = 0; draw(); });
+  const dTerm = dd(box(0), vb(0), 'Dönem seç', (v) => { f.term = +v; page = 0; draw(); }, 15);
+  const dUnit = dd(box(2), vb(2), 'Ünite seç', (v) => { f.unit = v; page = 0; draw(); });
+  const dType = dd(box(3), vb(3), 'Kazanım tipi seç', (v) => { f.type = +v; page = 0; draw(); });
   dSubj.fill([['', 'Tüm Dersler'], ...SUBJ.map((s) => [s, s])], f.subj);
   dTerm.fill(TERM.map((t, i) => [String(i), t]), '0');
   dType.fill(TYPE.map((t, i) => [String(i), t]), '0');
