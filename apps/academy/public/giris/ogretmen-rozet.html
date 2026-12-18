@@ -11,6 +11,25 @@
      sıralaması ve mağaza/satın alma yok — o paneller "Desteğe İhtiyacı Olanlar" ve "Ödül Fikirleri" olarak kullanılır.
      Rozetler yalnız öğrencinin kendi ilerlemesinden verilir; süre baskısı ya da seri zorlaması yok. */
   .dot { border-radius: 50%; }
+  .stu { appearance: none; -webkit-appearance: none; border: .12cqw solid #b8c6ea; border-radius: .7cqw; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2313235f' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") right .6cqw center / .9cqw no-repeat;
+    color: #13235f; font: 800 1.15cqw system-ui, sans-serif; padding: 0 2cqw 0 .7cqw; cursor: pointer; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  .stu:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+  .sh { position: fixed; inset: 0; background: #0a1446a8; display: grid; place-items: center; z-index: 50; padding: 2vh 2vw; }
+  .sh > div { background: #f6f8ff; color: #13235f; border-radius: 18px; width: min(860px, 96vw); max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 10px 40px #0008; font: 500 16px system-ui, sans-serif; }
+  .sh header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: linear-gradient(#2453c9, #173a9c); color: #fff; border-radius: 18px 18px 0 0; }
+  .sh header h2 { margin: 0; font: 900 21px system-ui, sans-serif; flex: 1; }
+  .sh header button, .sh .act { border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px; font: 800 16px system-ui, sans-serif; cursor: pointer; }
+  .sh header button { background: #fff; color: #173a9c; }
+  .sh .body { overflow: auto; padding: 14px 18px 18px; display: grid; gap: 10px; }
+  .sh .it { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 1px 4px #0a144622; }
+  .sh .it img { width: 64px; height: 64px; object-fit: contain; }
+  .sh .it img.off { filter: grayscale(1); opacity: .55; }
+  .sh .it h3 { margin: 0 0 2px; font: 900 17px system-ui, sans-serif; }
+  .sh .it p { margin: 0; color: #3b4a7a; overflow-wrap: anywhere; }
+  .sh .bar { height: 10px; background: #e3e8f5; border-radius: 6px; overflow: hidden; margin-top: 6px; } .sh .bar i { display: block; height: 100%; background: #22b14c; }
+  .sh .act { background: #22b14c; color: #fff; } .sh .act.no { background: #e3e8f5; color: #13235f; } .sh .act.bad { background: #d6455d; color: #fff; }
+  .sh .note { background: #fff6d6; border-radius: 12px; padding: 10px 12px; margin: 0; }
+  .sh .tw { display: flex; gap: 8px; } .sh .tw input { flex: 1; min-height: 44px; border-radius: 12px; border: 2px solid #b8c6ea; padding: 0 12px; font: 600 16px system-ui, sans-serif; }
 </style>
 </head>
 <body style="--img:url(ogretmen-rozet.webp);--ar:1670/942">
@@ -63,7 +82,36 @@
     const h = el(st, W, H, 'button', [x - 60, 350, x + 60, 482], {}, 'hit'); h.type = 'button'; h.textContent = b[0];
     h.onclick = () => say(`${b[0]}: ${b[1]}. ${k}/${rows.length} öğrenci kazandı.`);
   });
-  const allB = (title) => () => say(`${title}: ` + B.slice(...(title.startsWith('Kazanılan') ? [0, 5] : [5])).map((b) => `${b[0]} (${b[1]})`).join(' • '));
+  // tam ekran bilgi/yönetim penceresi (dokunmatik, Esc ile kapanır)
+  function sheet(title, fill) {
+    const w = document.createElement('div'); w.className = 'sh';
+    w.innerHTML = '<div role="dialog" aria-modal="true"><header><h2></h2><button type="button">Kapat</button></header><div class="body"></div></div>';
+    w.querySelector('h2').textContent = title;
+    const close = () => { w.remove(); document.removeEventListener('keydown', esc); };
+    const esc = (e) => { if (e.key === 'Escape') close(); };
+    w.querySelector('header button').onclick = close; w.onclick = (e) => { if (e.target === w) close(); };
+    document.addEventListener('keydown', esc); document.body.append(w);
+    const body = w.querySelector('.body'); fill(body, close); w.querySelector('header button').focus();
+    return body;
+  }
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const badgeRow = (b, i, extra) => {
+    const it = mk('div', 'it'), k = rows.filter((r) => has(r, b)).length;
+    const im = mk('img', k ? '' : 'off'); im.src = badgeImg(BADGE_KEYS[i]); im.alt = '';
+    const tx = mk('div'); tx.append(mk('h3', '', b[0]), mk('p', '', `Kural: ${b[1]}`), mk('p', '', `${k} / ${rows.length} öğrenci kazandı`));
+    if (extra) extra(tx, b, k);
+    it.append(im, tx, mk('span')); return it;
+  };
+  const allB = (title) => () => sheet(title, (body) => {
+    const earnSide = title.startsWith('Kazanılan');
+    body.append(mk('p', 'note', earnSide ? 'Kazanan öğrenciler adlarıyla listelenir. Rozetler yalnız öğrencinin kendi ilerlemesinden gelir; sınıf sıralaması yoktur.' : 'Her rozet için hedefe en yakın öğrenciler gösterilir; öğrenciyi teşvik etmek için kullanabilirsin.'));
+    (earnSide ? EARN : NEXT).forEach((b, j) => body.append(badgeRow(b, earnSide ? j : j + 5, (tx, b2) => {
+      const got = rows.filter((r) => has(r, b2)).map((r) => r.name);
+      if (earnSide || got.length) tx.append(mk('p', '', got.length ? `Kazananlar: ${got.join(', ')}` : 'Henüz kazanan yok.'));
+      const near = rows.filter((r) => !has(r, b2)).map((r) => { const [v, t] = b2[2](r); return [r, v / t, `${Math.min(v, t)}/${t}`]; }).filter((x) => x[1] > 0).sort((a, c) => c[1] - a[1]).slice(0, 3);
+      if (near.length) tx.append(mk('p', '', `En yakın: ${near.map(([r, , f]) => `${r.name} (${f})`).join(', ')}`));
+    })));
+  });
   const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
   hit([815, 314, 940, 342], 'Kazanılan rozetler tümü', allB('Kazanılan rozetler'));
   hit([1518, 314, 1645, 342], 'Kazanılabilecek rozetler tümü', allB('Kazanılabilecek rozetler'));
@@ -76,18 +124,20 @@
     const r = rows[cur];
     if (!r) { labels(car, W, H, [['Sınıf listesi boş.', 520, 605, { s: 22, w: 800, ...DK }]]); return; }
     const nx = B.filter((b) => !has(r, b)).map((b) => { const [v, t] = b[2](r); return [b, v, t]; }).sort((a, b) => b[1] / b[2] - a[1] / a[2])[0];
-    labels(car, W, H, [[r.name, 436, 582, { s: 21, w: 800, max: 185, ...DK }], ['⭐', 460, 622, { s: 26, a: 'c' }], [`${r.stars} Yıldız`, 486, 624, { s: 26, w: 800, max: 130, ...DK }],
+    labels(car, W, H, [['⭐', 460, 622, { s: 26, a: 'c' }], [`${r.stars} Yıldız`, 486, 624, { s: 26, w: 800, max: 130, ...DK }],
       [nx ? `Sonraki Rozet: ${nx[0][0]}` : 'Tüm rozetler kazanıldı 🎉', 722, 580, { s: 16, w: 800, max: 262, ...DK }]]);
     if (nx) {
       const v = Math.min(1, nx[1] / nx[2]);
       el(car, W, H, 'div', [722, 602, 976, 620], {}, 'bar').innerHTML = `<i style="width:${Math.round(v * 100)}%"></i>`;
       labels(car, W, H, [[`${Math.min(nx[1], nx[2])} / ${nx[2]}`, 976, 638, { s: 17, w: 800, a: 'r', ...DK }]]);
     }
-    const n = Math.min(rows.length, 8);
-    for (let i = 0; i < n; i++) el(car, W, H, 'div', [662 - n * 12 + i * 24, 653, 674 - n * 12 + i * 24, 665], { background: i === cur % 8 ? '#22b14c' : '#cfd6ea' }, 'dot');
   }
-  hit([990, 580, 1032, 622], 'Sonraki öğrenci', () => { cur = (cur + 1) % Math.max(1, rows.length); drawCar(); });
-  hit([300, 556, 640, 680], 'Öğrenci gelişimini aç', () => rows[cur] && (location.href = `ogretmen-gelisim.html?id=${rows[cur].id}`));
+  // öğrenci seçimi: açılır liste (mockup'taki ileri okunun yerine)
+  el(st, W, H, 'div', [982, 574, 1040, 630], { background: '#ebf3fd', borderRadius: '50%', pointerEvents: 'none' });
+  const stuSel = el(st, W, H, 'select', [430, 562, 636, 600], {}, 'stu'); stuSel.setAttribute('aria-label', 'Öğrenci seç');
+  rows.forEach((r, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = `${r.no}. ${r.name}`; stuSel.append(o); });
+  stuSel.onchange = () => { cur = +stuSel.value; drawCar(); };
+  hit([300, 556, 425, 680], 'Öğrenci gelişimini aç', () => rows[cur] && (location.href = `ogretmen-gelisim.html?id=${rows[cur].id}`));
   drawCar();
 
   // desteğe ihtiyacı olanlar (sıralama değil, destek listesi)
@@ -119,13 +169,39 @@
 
   // ödül yönetimi
   const rewards = () => { try { return JSON.parse(localStorage.getItem('era.rewards') || '[]'); } catch { return []; } };
-  hit([926, 770, 1094, 894], 'Rozet tanımları', () => say('Rozetler yalnız öğrencinin kendi ilerlemesinden gelir: ' + B.map((b) => `${b[0]} = ${b[1]}`).join(' • ')));
-  hit([1106, 770, 1274, 894], 'Puan kuralları', () => say('Yıldız: her görevde en çok 3 yıldız; ipucusuz ve doğru çözüm daha çok yıldız. Süre baskısı ve kayıp puan yok.'));
-  hit([1286, 770, 1454, 894], 'Sınıf ödülleri oluştur', async () => {
-    const v = await dialog({ title: 'Sınıf ödülü', text: 'Sınıf içi, satın almasız bir ödül tanımla (ör. “Cuma oyun saati”). Yalnız bu cihazda saklanır.', fields: [{ id: 'r', label: 'Ödül', max: 50 }], ok: 'Ekle', validate: (x) => (x.r ? null : 'Ödülü yaz.') });
-    if (v) { localStorage.setItem('era.rewards', JSON.stringify([v.r, ...rewards()].slice(0, 20))); say(`Eklendi. Sınıf ödülleri: ${[v.r, ...rewards().slice(1)].join(' • ')}`); }
+  const saveRewards = (l) => localStorage.setItem('era.rewards', JSON.stringify(l.slice(0, 20)));
+  hit([926, 770, 1094, 894], 'Rozet tanımları', () => sheet('Rozet Tanımları', (body) => {
+    body.append(mk('p', 'note', 'Rozetler otomatik verilir: öğrenci kuralı oyunda kendi çalışmasıyla karşıladığında kazanır. Öğretmen elle rozet vermez ya da geri almaz; böylece rozet gerçek öğrenmeyi gösterir.'));
+    B.forEach((b, i) => body.append(badgeRow(b, i)));
+  }));
+  hit([1106, 770, 1274, 894], 'Puan kuralları', () => sheet('Puan (Yıldız) Kuralları', (body) => {
+    [['⭐ 3 yıldız', 'Görev ipucusuz ve ilk denemede doğru çözüldü.'], ['⭐ 2 yıldız', 'Görev bir ipucuyla ya da ikinci denemede doğru çözüldü.'], ['⭐ 1 yıldız', 'Görev rehberli yardımla tamamlandı.'],
+      ['🧠 Dikkatli çözüm', '3 yıldızlı (ipucusuz) görevler sayılır; “Dikkatli Çözücü” rozeti 5 tanede gelir.'], ['🎯 Kazanım', 'Kazanım, yeni (daha önce görülmemiş) görevde ipucusuz doğru çözümle sayılır; yalnız yıldız toplamak yetmez.'],
+      ['⏱️ Süre', 'Süre baskısı yoktur; yavaş çözmek yıldız kaybettirmez.'], ['🚫 Ceza yok', 'Yanlış cevap yıldız silmez; neden yanlış olduğu açıklanır ve tekrar denenir.'], ['🛒 Mağaza yok', 'Yıldızlar satın alma ya da yarış için kullanılmaz.']]
+      .forEach(([h, t]) => { const it = mk('div', 'it'); it.style.gridTemplateColumns = '150px 1fr'; it.append(mk('h3', '', h), mk('p', '', t)); body.append(it); });
+  }));
+  const rewardsSheet = (title) => sheet(title, function fill(body) {
+    body.innerHTML = '';
+    body.append(mk('p', 'note', 'Sınıf içi, satın almasız ödüller (ör. “Cuma oyun saati”). Yalnız bu cihazda saklanır.'));
+    const tw = mk('div', 'tw'), inp = mk('input'); inp.maxLength = 50; inp.placeholder = 'Yeni ödül yaz'; inp.setAttribute('aria-label', 'Yeni ödül');
+    const add = mk('button', 'act', 'Ekle'); add.type = 'button';
+    add.onclick = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } saveRewards([v, ...rewards()]); fill(body); say('Ödül eklendi.'); };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') add.click(); };
+    tw.append(inp, add); body.append(tw);
+    const l = rewards();
+    if (!l.length) body.append(mk('p', '', 'Henüz sınıf ödülü yok.'));
+    l.forEach((x, i) => { const it = mk('div', 'it'); it.style.gridTemplateColumns = '40px 1fr auto'; const d = mk('button', 'act bad', 'Sil'); d.type = 'button';
+      d.onclick = () => { saveRewards(rewards().filter((_, k) => k !== i)); fill(body); }; it.append(mk('span', '', '🎁'), mk('h3', '', x), d); body.append(it); });
   });
-  hit([1466, 770, 1640, 894], 'Ödül fikirleri', () => { const l = rewards(); say(l.length ? `Sınıf ödülleri: ${l.join(' • ')}` : 'Fikir: sınıf panosunda teşekkür, oyun saati, yardımcı öğretmen günü. Mağaza ve satın alma yoktur.'); });
+  hit([1286, 770, 1454, 894], 'Sınıf ödülleri oluştur', () => rewardsSheet('Sınıf Ödülleri'));
+  const IDEAS = ['Sınıf panosunda teşekkür kartı', 'Cuma son 10 dakika oyun saati', 'Günün yardımcı öğretmeni', 'Sınıf kitaplığından ilk kitap seçimi', 'Sınıf bitkisini sulama görevi', 'Tahtaya günün sorusunu yazma', 'Aileye güzel haber notu', 'Bir sonraki oyunu sınıf için seçme'];
+  hit([1466, 770, 1640, 894], 'Ödül fikirleri', () => sheet('Ödül Fikirleri', function fill(body) {
+    body.innerHTML = '';
+    body.append(mk('p', 'note', 'Para, mağaza ya da satın alma içermeyen, sınıf içi fikirler. “Ekle” ile sınıf ödüllerine kaydet.'));
+    const have = rewards();
+    IDEAS.forEach((x) => { const it = mk('div', 'it'); it.style.gridTemplateColumns = '40px 1fr auto'; const on = have.includes(x); const b2 = mk('button', on ? 'act no' : 'act', on ? 'Eklendi' : 'Ekle'); b2.type = 'button'; b2.disabled = on;
+      b2.onclick = () => { saveRewards([x, ...rewards()]); fill(body); }; it.append(mk('span', '', '💡'), mk('h3', '', x), b2); body.append(it); });
+  }));
 </script>
 </body>
 </html>
