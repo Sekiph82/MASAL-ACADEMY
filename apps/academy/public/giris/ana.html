@@ -59,8 +59,8 @@
   <p class="t num n-star" id="star" aria-label="Yıldız">0</p>
   <p class="t num n-gem" id="gem" aria-label="Puan (yıldız × 10)">0</p>
   <p class="t num n-heart" id="heart" aria-label="İpucusuz doğru çözüm">0</p>
-  <p class="t lvl" id="lvl">0 / 31 Seviye</p>
-  <div class="bar" role="progressbar" aria-label="Kuvvet Arenası ilerlemesi" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
+  <p class="t lvl" id="lvl">0 / 47 Seviye</p>
+  <div class="bar" role="progressbar" aria-label="Tüm oyunlarda seviye ilerlemesi" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="fill"></i></div>
   <p class="t pct" id="pct">%0</p>
   <p class="t rank" id="rank">Çaylak<br>Seviye 1</p>
 
@@ -81,22 +81,25 @@
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import './durum.js';
-  import { LEVELS, RANKS, RANK_NAMES, loadStudent, fillTopBar, toaster } from './ogrenci-veri.js';
+  import { RANKS, RANK_NAMES, GAME_LEVELS, loadStudent, fillTopBar, toaster } from './ogrenci-veri.js';
   (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1671, 941);
   const $ = (id) => document.getElementById(id);
   const say = toaster($('toast'));
   let st = { stars: 0, done: 0, rank: 0 };
   function render() {
     fillTopBar(st);
-    const pct = Math.round((st.done / LEVELS) * 100);
-    $('lvl').textContent = `${st.done} / ${LEVELS} Seviye`; $('pct').textContent = `%${pct}`;
+    // tüm oyunların seviyeleri (İlerlemem sayfasıyla aynı hesap)
+    const ids = Object.keys(GAME_LEVELS), total = ids.reduce((a, id) => a + GAME_LEVELS[id], 0);
+    const done = ids.reduce((a, id) => { const s = st.saves?.[id]; return a + (s?.done ? GAME_LEVELS[id] : Math.min(GAME_LEVELS[id], s?.li || 0)); }, 0);
+    const pct = Math.round((done / total) * 100);
+    $('lvl').textContent = `${done} / ${total} Seviye`; $('pct').textContent = `%${pct}`;
     $('fill').style.width = `${pct}%`; $('bar').setAttribute('aria-valuenow', String(pct));
     $('rank').innerHTML = ''; $('rank').append(RANK_NAMES[st.rank], document.createElement('br'), `Seviye ${st.rank + 1}`);
   }
   const SAY = {
     prof: 'Profil ekranı hazırlanıyor.',
     set: 'Ayarlar ekranı hazırlanıyor. Ses, oyunun içindeki ayarlardan kapatılabilir.',
-    prog: () => `Kuvvet Arenası: ${st.done} / ${LEVELS} seviye tamamlandı.`,
+    prog: () => $('lvl').textContent,
     rank: () => (st.rank < 3 ? `Rütben: ${RANK_NAMES[st.rank]}. Sonraki rütbe için ${RANKS[st.rank + 1] - st.stars} yıldız daha.` : 'En yüksek rütbedesin!'),
     rankinfo: 'Rütbe yalnız topladığın yıldızlara bağlıdır; hiçbir şey kaybedilmez.',
     labs: 'Deneyler bölümü hazırlanıyor. Kuvvet Arenası içinde deney yapabilirsin.',

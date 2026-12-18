@@ -7,6 +7,24 @@
 <title>ERA Academy — İlerlemem</title>
 <link rel="stylesheet" href="ekran.css">
 <link rel="stylesheet" href="ogrenci-sayfa.css">
+<style>
+  /* İlerlemem tek ekrana sığar (geniş ekran; telefonda body.m kaydırmalı kalır) */
+  body:not(.m) .ilr .card { padding: calc(.6 * var(--u, 1cqw)) calc(.9 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .avatar { width: calc(3.8 * var(--u, 1cqw)); height: calc(3.8 * var(--u, 1cqw)); }
+  body:not(.m) .ilr > .card.row:first-child { padding-top: calc(.4 * var(--u, 1cqw)); padding-bottom: calc(.4 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .subj { gap: calc(.5 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .big { font-size: calc(1.8 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .stat .big { margin: 0; }
+  body:not(.m) .ilr .sec { margin: calc(.45 * var(--u, 1cqw)) 0 calc(.3 * var(--u, 1cqw)); font-size: calc(1.45 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .grid { gap: calc(.7 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .card h3 { font-size: calc(1.3 * var(--u, 1cqw)); margin-bottom: calc(.2 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .card p { font-size: calc(1.15 * var(--u, 1cqw)); margin: calc(.1 * var(--u, 1cqw)) 0; }
+  body:not(.m) .ilr .prog { margin: calc(.25 * var(--u, 1cqw)) 0; height: calc(.8 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .btn { min-height: calc(3 * var(--u, 1cqw)); padding: 0 calc(1 * var(--u, 1cqw)); font-size: calc(1.15 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .subj .card { padding: calc(.5 * var(--u, 1cqw)) calc(.7 * var(--u, 1cqw)); }
+  body:not(.m) .ilr .subj h3 { font-size: calc(1.05 * var(--u, 1cqw)) !important; }
+  body:not(.m) .ilr .subj p { font-size: calc(.95 * var(--u, 1cqw)); }
+</style>
 </head>
 <!-- Sahne: sahibin Matematik görseli (üst çubuk + karakterler); orta panel aynı mavi cam biçiminde HTML. Veri yalnız bu cihazdaki kayıttan. -->
 <body style="--img:url(matematik.webp);--ar:1671/941">
@@ -16,12 +34,13 @@
 import { page, h, pct, prog, empty, artStyle, crop, play, weekStart, when } from './ogrenci-sayfa.js';
 import { RANK_NAMES } from './ogrenci-veri.js';
 const { body, c } = await page({ title: 'İlerlemem', sub: 'Profilin ve tüm derslerdeki gelişimin', icon: '📊' });
+body.classList.add('ilr');
 const outs = [...new Set(c.games.flatMap((g) => g.outcomes))];
 body.append(h('div', { class: 'card row', style: { gap: '1.4cqw' } },
   h('span', { class: 'avatar', style: crop(['matematik.webp', 1671, 941], [410, 8, 496, 94]), 'aria-hidden': 'true' }),
-  h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', { style: { fontSize: '2.2cqw' } }, c.name), h('p', { class: 'muted' }, `6. Sınıf • Ortaokul • Rütbe: ${RANK_NAMES[c.rank]}`)),
+  h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', { style: { fontSize: '1.8cqw', margin: 0 } }, c.name), h('p', { class: 'muted' }, `6. Sınıf • Ortaokul • Rütbe: ${RANK_NAMES[c.rank]}`)),
   h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-ayar.html') }, '⚙️ Ayarlar')));
-body.append(h('div', { class: 'grid', style: { '--cols': 4, marginTop: '1cqw' } },
+body.append(h('div', { class: 'grid', style: { '--cols': 4, marginTop: '.7cqw' } },
   h('div', { class: 'card stat' }, h('p', {}, '🏁 Seviye'), h('p', { class: 'big' }, `${c.lvDone} / ${c.totalLv}`), prog(c.totalLv ? c.lvDone / c.totalLv : 0, 'Seviye ilerlemesi')),
   h('button', { class: 'card stat tile', type: 'button', onclick: () => (location.href = 'ogrenci-kazanimlar.html') }, h('p', {}, '🎯 Kazanım'), h('p', { class: 'big' }, `${outs.filter((o) => c.mastered.has(o)).length} / ${outs.length}`), h('p', { class: 'muted' }, 'Kazanımlarım ›')),
   h('div', { class: 'card stat' }, h('p', {}, '✅ Doğru oranı'), h('p', { class: 'big' }, c.att.length ? pct(c.rate(c.att)) : '—'), h('p', { class: 'muted' }, `${c.att.length} çözüm adımı`)),
@@ -31,17 +50,17 @@ if (!c.played.length) body.append(empty('🚀', 'Henüz oyun oynamadın', 'İlk 
 else body.append(h('div', { class: 'grid', style: { '--cols': 2 } }, c.games.map((g) => {
   const snap = c.st.saves[g.id], p = c.progress(g), r = c.gameRate(g);
   return h('div', { class: 'card row', style: { gap: '1.2cqw', alignItems: 'stretch' } },
-    h('div', { class: 'art', style: { ...artStyle(g.id, g.subject), width: '13cqw', height: 'auto', margin: 0, flex: 'none' } }),
+    h('div', { class: 'art', style: { ...artStyle(g.id, g.subject), width: '9cqw', height: 'auto', margin: 0, flex: 'none' } }),
     h('div', { style: { flex: 1, minWidth: 0 } }, h('h3', {}, g.name), h('p', { class: 'muted' }, `${g.subjectName} • son: ${when(c.st.savedAt[g.id])}`),
       prog(p, `${g.name} ilerlemesi`), h('p', {}, snap ? `İlerleme ${pct(p)} • doğru ${r == null ? '—' : pct(r)}` : 'Başlanmadı'),
-      h('div', { class: 'row', style: { marginTop: '.5cqw', flexWrap: 'wrap' } },
+      h('div', { class: 'row', style: { marginTop: '.3cqw', flexWrap: 'nowrap', gap: '.6cqw' } },
         h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, snap ? '▶ Devam' : '▶ Başla'),
         snap ? h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `degerlendirme.html?oyun=${g.id}`) }, '📋 Değerlendirme') : null)));
 })));
-body.append(h('h2', { class: 'sec' }, 'Derslere göre'), h('div', { class: 'grid', style: { '--cols': 5 } }, c.subjects.map((s) => {
+body.append(h('h2', { class: 'sec' }, 'Derslere göre'), h('div', { class: 'grid subj', style: { '--cols': 5 } }, c.subjects.map((s) => {
   const gs = c.games.filter((g) => g.subject === s.id), p = gs.length ? gs.reduce((a, g) => a + c.progress(g), 0) / gs.length : 0;
   return h('button', { class: 'card tile', type: 'button', onclick: () => (location.href = s.id === 'MAT' ? 'matematik.html' : `ders.html?d=${s.id}`) },
-    h('h3', { style: { fontSize: '1.35cqw' } }, s.name), gs.length ? [prog(p, `${s.name} ilerlemesi`), h('p', {}, pct(p))] : h('p', { class: 'muted' }, 'Oyun hazırlanıyor'));
+    h('h3', {}, s.name), gs.length ? [prog(p, `${s.name} ilerlemesi`), h('p', {}, pct(p))] : h('p', { class: 'muted' }, 'Oyun hazırlanıyor'));
 })));
 </script>
 </body>
