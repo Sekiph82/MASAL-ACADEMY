@@ -215,6 +215,14 @@ const routes: Record<string, (env: Env, req: Request, b: any) => Promise<unknown
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    // MEB soruları (sahibin kararıyla yalnız sınıf içi kullanım): giriş yapmış öğrenci/öğretmen/veli görebilir, herkese açık değil
+    if (url.pathname.startsWith('/meb/')) {
+      if (req.method !== 'GET') return json({ ok: false, why: 'method' }, 405);
+      try { await auth(env, req, ['teacher', 'student', 'parent']); } catch (e) { return json({ ok: false, why: e instanceof Fail ? e.why : 'no-session' }, 401); }
+      const r = await env.ASSETS.fetch(req);
+      const h = new Headers(r.headers); h.set('cache-control', 'private, max-age=86400'); h.set('x-robots-tag', 'noindex');
+      return new Response(r.body, { status: r.status, headers: h });
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const name = url.pathname.slice(5);
     if (name === 'ping') return json({ ok: true, v: 1 });

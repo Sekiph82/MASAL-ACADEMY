@@ -69,9 +69,8 @@ if (!A.length) {
         h('td', {}, err.length ? err.join(', ') : '—'), h('td', {}, (a.outcomeIds || []).map((o) => c.outcome(o).code || o).join(', ') || 'önkoşul'));
     })))));
 }
-body.append(h('div', { class: 'card', style: { marginTop: '1.2cqw' } }, h('h3', {}, '🏛️ MEB değerlendirmesi'),
-  h('p', {}, 'İzinli resmî MEB soruları henüz eklenmedi: kaynak ve kullanım hakkı doğrulaması bekliyor. Bu sayfadaki tüm sorular ERA Academy\'nin özgün sorularıdır; MEB sorusu değildir.'),
-  h('p', { class: 'muted' }, 'Toplam puan tek başına değerlendirme değildir: her soru, kazanımı ve hatanın nedeniyle birlikte gösterilir.')));
+body.append(await (await import('./meb.js')).mebSection(g.id));
+body.append(h('p', { class: 'muted', style: { marginTop: '1cqw' } }, 'Oyundaki sorular ERA Academy\'nin özgün sorularıdır; MEB soruları yukarıda ayrıca, kaynağıyla gösterilir. Toplam puan tek başına değerlendirme değildir: her soru, kazanımı ve hatanın nedeniyle birlikte gösterilir.'));
 </script>
 </body>
 </html>

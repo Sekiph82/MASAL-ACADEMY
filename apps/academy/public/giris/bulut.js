@@ -250,3 +250,17 @@ export async function autoSync() {
     return null;
   }
 }
+
+// --- MEB soruları (sınıf içi; sunucu /meb/* yalnız oturumla verir)
+const anyTok = () => tok('student') || tok('teacher') || tok('parent');
+/** MEB soru dizini ya da null (oturum yok / bulut kapalı / henüz yüklenmedi). */
+export async function mebIndex() {
+  const t = anyTok(); if (!t) return null;
+  try { const r = await fetch('/meb/index.json', { headers: { authorization: `Bearer ${t}` } }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+/** Soru görselini oturumla indirip blob adresi verir. */
+export async function mebImage(path) {
+  const t = anyTok(); if (!t) return null;
+  const r = await fetch(`/meb/${path}`, { headers: { authorization: `Bearer ${t}` } });
+  return r.ok ? URL.createObjectURL(await r.blob()) : null;
+}
