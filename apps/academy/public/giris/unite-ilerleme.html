@@ -124,7 +124,7 @@
   const subjPage = s.id === 'MAT' ? 'matematik.html' : `ders.html?d=${s.id}`;
   // Üniteler = resmî 2026-2027 temaları (oyun-sira.json); eşleşmeyen oyunlar "Ek". Kilit yok.
   const UNITS = TH.map((t, i) => ({ label: `Ünite ${i + 1}`, short: t.kisa, full: t.ad.replace(/^\d+\.\s*/, ''), ad: t.ad, key: String(i), i }));
-  if ((s.candidates || []).some((x) => T[x.id] == null)) UNITS.push({ label: 'Ek', short: 'Karma', full: 'Ek / Karma', key: 'ek', i: null });
+  if ((s.candidates || []).some((x) => T[x.id] == null)) UNITS.push({ label: 'Genel', short: 'Tekrar', full: 'Genel değerlendirme', key: 'ek', i: null });
   let cur = Math.max(0, UNITS.findIndex((u) => u.key === (q.get('u') || '0'))), tabPage = Math.floor(cur / 4);
   const ready = new Set(cat.subjects.flatMap((x) => x.games.map((g) => g.id)));
   const mastered = masteredSet(st.attempts.map(brief));

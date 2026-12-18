@@ -84,7 +84,12 @@ export function sortByCurriculum(cat, rank = {}) {
 export const catalog = () => Promise.all([
   fetch('../catalog.json').then((r) => r.json()).catch(() => ({ subjects: [] })),
   fetch('oyun-sira.json').then((r) => r.json()).catch(() => ({})),
-]).then(([c, j]) => Object.assign(sortByCurriculum(c, j.sira), { sira: j }));
+]).then(([c, j]) => {
+  // sahip onaylı hedef konu (docs/GAME_CURRICULUM_MAP_2026.md) kart konusunu belirler
+  const K = j.konu || {};
+  for (const s of c.subjects || []) for (const k of ['games', 'candidates']) for (const x of s[k] || []) if (K[x.id]) x.topic = K[x.id];
+  return Object.assign(sortByCurriculum(c, j.sira), { sira: j });
+});
 /** Oyun kaydından seviye durumu: { li, unlocked, completed{}, done } */
 export const levelState = (snap) => ({ li: snap?.li || 0, unlocked: snap?.unlocked ?? (snap?.li || 0), completed: snap?.completed || {}, done: !!snap?.done });
 export const play = (gid, levelId) => `../?oyun=${encodeURIComponent(gid)}${levelId ? `&seviye=${encodeURIComponent(levelId)}` : ''}`;

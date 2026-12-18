@@ -29,7 +29,7 @@ head.append(h('div', { class: 'card', style: { padding: '.6cqw 1cqw', minWidth: 
 const T = cat.sira?.tema || {}, TH = cat.sira?.temalar?.[s.id] || [];
 const inUnit = (i) => (x) => (i < TH.length ? T[x.id] === i : T[x.id] == null);
 const UNITS = TH.map((t, i) => ({ label: `Ünite ${i + 1}`, short: t.kisa, full: t.ad, i }));
-if ((s.candidates || []).some((x) => T[x.id] == null) || s.games.some((g) => T[g.id] == null)) UNITS.push({ label: 'Ek', short: 'Karma', full: 'Ek / Karma — resmî temaya eşleşmeyen oyunlar', i: TH.length });
+if ((s.candidates || []).some((x) => T[x.id] == null) || s.games.some((g) => T[g.id] == null)) UNITS.push({ label: 'Genel', short: 'Tekrar', full: 'Genel değerlendirme ve tüm temalarda kullanılan oyunlar', i: TH.length });
 const PER = 4;
 let cur = Math.max(0, UNITS.findIndex((u) => s.games.some(inUnit(u.i)))), tabPage = Math.floor(cur / PER);
 const units = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Üniteler (resmî 2026-2027 temaları)', style: { overflow: 'visible' } }), area = h('div');

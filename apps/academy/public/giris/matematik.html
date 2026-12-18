@@ -209,7 +209,7 @@
     if (!u.games.length) list.append(el('p', { class: 'empty-theme' }, 'Bu ünitenin oyunları hazırlanıyor.'));
   }
   // Ünite ilerlemesi şeridi → seçili ünitenin ilerleme sayfası
-  $('unit-go').addEventListener('click', () => { const u = UNITS[cur]; location.href = `unite-ilerleme.html?d=MAT&u=${u && u.label === 'Ek' ? 'ek' : cur}`; });
+  $('unit-go').addEventListener('click', () => { const u = UNITS[cur]; location.href = `unite-ilerleme.html?d=MAT&u=${u && u.label === 'Genel' ? 'ek' : cur}`; });
   SAY.kaz = () => `Kazanımlar: ${s.kaz} / ${s.kazT}. Bir kazanım, yeni görevlerde en az iki kez ipucusuz doğru çözünce ve son denemen de doğruysa sayılır.`;
   SAY.rank = () => (st.rank < 3 ? `Rütben: ${RANK_NAMES[st.rank]}. Sonraki rütbe için ${RANKS[st.rank + 1] - st.stars} yıldız daha.` : 'En yüksek rütbedesin!');
   SAY.gen = () => `Tüm derslerde ${s.genN} oyun bitti; genel ilerleme ${pct(s.gen)}.`;
@@ -222,7 +222,7 @@
     const games = m.candidates.map((x) => ({ id: x.id, name: x.name, topic: x.topic }));
     UNITS = th.map((t, i) => ({ label: `Ünite ${i + 1}`, short: t.kisa, full: t.ad, games: games.filter((g) => T[g.id] === i) }));
     const extra = games.filter((g) => T[g.id] == null);
-    if (extra.length) UNITS.push({ label: 'Ek', short: 'Karma', full: 'Ek / Karma — resmî temaya eşleşmeyen oyunlar', games: extra });
+    if (extra.length) UNITS.push({ label: 'Genel', short: 'Tekrar', full: 'Genel değerlendirme ve tüm temalarda kullanılan oyunlar', games: extra });
     for (const sub of c.subjects) for (const g of sub.games) {
       ready.add(g.id);
       if (sub.id === 'MAT') for (const o of [...(g.outcomeIds || []), ...(g.levels || []).flatMap((l) => l.outcomeIds || [])]) total.outcomes.add(o);
