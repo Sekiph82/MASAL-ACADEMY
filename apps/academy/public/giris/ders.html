@@ -25,10 +25,16 @@ const got = outs.filter((o) => c.mastered.has(o)).length;
 const avg = s.games.length ? s.games.reduce((a, g) => a + progressOf(g.id, c.st.saves[g.id]), 0) / s.games.length : 0;
 head.append(h('div', { class: 'card', style: { padding: '.6cqw 1cqw', minWidth: '17cqw' } }, h('b', {}, `Ders ilerlemesi ${pct(avg)}`), prog(avg, 'Ders ilerlemesi')),
   h('button', { class: 'card tile', type: 'button', style: { padding: '.6cqw 1cqw' }, onclick: () => (location.href = `ogrenci-kazanimlar.html?d=${s.id}`) }, h('b', {}, '🎯 Kazanımlar'), h('p', {}, `${got} / ${outs.length} ›`)));
-const soon = (s.candidates || []).filter((x) => !s.games.some((g) => g.id === x.id));
-body.append(h('h2', { class: 'sec' }, 'Oyunlar'));
-if (s.games.length) {
-  body.append(h('div', { class: 'grid', style: { '--cols': s.games.length > 1 ? 2 : 1 } }, s.games.map((g) => {
+// Üniteler = resmî 2026-2027 temaları (curriculum/grade-06/outcomes; oyun-sira.json). Her sekmede yalnız o ünitenin oyunları, müfredat sırasıyla. Kilit yok.
+const T = cat.sira?.tema || {}, TH = cat.sira?.temalar?.[s.id] || [];
+const inUnit = (i) => (x) => (i < TH.length ? T[x.id] === i : T[x.id] == null);
+const UNITS = TH.map((t, i) => ({ label: `Ünite ${i + 1}`, short: t.kisa, full: t.ad, i }));
+if ((s.candidates || []).some((x) => T[x.id] == null) || s.games.some((g) => T[g.id] == null)) UNITS.push({ label: 'Ek', short: 'Karma', full: 'Ek / Karma — resmî temaya eşleşmeyen oyunlar', i: TH.length });
+const PER = 4;
+let cur = Math.max(0, UNITS.findIndex((u) => s.games.some(inUnit(u.i)))), tabPage = Math.floor(cur / PER);
+const units = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Üniteler (resmî 2026-2027 temaları)', style: { overflow: 'visible' } }), area = h('div');
+body.append(units, area);
+function gameCard(g) {
     const snap = c.st.saves[g.id], p = progressOf(g.id, snap);
     return h('div', { class: 'card row', style: { alignItems: 'stretch', gap: '1.4cqw' } },
       h('div', { class: 'art', style: { ...artStyle(g.id, s.id), width: '24cqw', height: 'auto', minHeight: '13cqw', margin: 0, flex: 'none' } }),
@@ -38,18 +44,29 @@ if (s.games.length) {
       h('div', { class: 'row', style: { marginTop: '.8cqw', flexWrap: 'wrap' } },
         h('button', { class: 'btn', type: 'button', onclick: () => (location.href = play(g.id)) }, snap ? '▶ Kaldığın Yerden Devam Et' : '▶ Oyuna Başla'),
         snap ? h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `degerlendirme.html?oyun=${g.id}`) }, '📋 Değerlendirme') : null)));
-  })));
-} else {
-  body.append(empty('🛠️', `${s.name} oyunları hazırlanıyor`, 'Bu dersin ilk oyunu tamamlanınca burada açılır. O zamana kadar diğer derslerin oyunlarını oynayabilirsin.',
-    h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-oyunlar.html?t=tum') }, '🎮 Açık oyunlara git')));
 }
-body.append(h('div', { class: 'row', style: { margin: '1.2cqw 0 .2cqw', flexWrap: 'wrap' } },
-  h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-gorevler.html') }, '📅 Bugünkü Görevler'),
-  h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `ogrenci-oyunlar.html?d=${s.id}`) }, '🎮 Tüm Oyunlar'),
-  h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-ilerleme.html') }, '📊 Genel İlerlemem')));
-if (soon.length) body.append(h('h2', { class: 'sec' }, `Hazırlanan konular (${soon.length})`),
-  h('div', { class: 'grid', style: { '--cols': 4 } }, soon.map((x) => h('div', { class: 'card' }, h('div', { class: 'art', style: { ...artStyle(x.id, s.id), height: '6cqw' } }), h('h3', {}, x.name), h('p', { class: 'muted' }, x.topic), h('span', { class: 'chip lock' }, '🔒 Hazırlanıyor')))),
-  h('p', { class: 'card muted', style: { marginTop: '1cqw' } }, 'Konular adaydır; resmî 2026-2027 programıyla doğrulanması sürüyor.'));
+function draw() {
+  const first = tabPage * PER, pages = Math.ceil(UNITS.length / PER), tabW = { width: 'calc((100% - 12cqw) / 4)', textAlign: 'left', padding: '.5cqw 1.2cqw', lineHeight: 1.15 };
+  const arrow = (txt, lbl, d) => h('button', { type: 'button', 'aria-label': lbl, style: { width: '4.2cqw', padding: 0, borderRadius: '50%', fontSize: '2.2cqw' }, onclick: () => { tabPage += d; draw(); } }, txt);
+  units.replaceChildren(...[tabPage > 0 ? arrow('‹', 'Önceki üniteler', -1) : null,
+    ...UNITS.slice(first, first + PER).map((u, k) => h('button', { type: 'button', 'aria-pressed': String(first + k === cur), title: u.full, 'aria-label': `${u.label}: ${u.full}`, style: tabW,
+      onclick: () => { cur = first + k; draw(); } }, h('b', { style: { display: 'block' } }, u.label), h('small', { style: { display: 'block', fontSize: '1.15cqw', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, u.short))),
+    tabPage < pages - 1 ? arrow('›', 'Sonraki üniteler', 1) : null].filter(Boolean));
+  const u = UNITS[cur] || { i: -1, full: '' }, f = inUnit(u.i);
+  const open = s.games.filter(f), soon = (s.candidates || []).filter((x) => !s.games.some((g) => g.id === x.id)).filter(f);
+  area.replaceChildren(h('div', { class: 'row', style: { alignItems: 'center' } }, h('h2', { class: 'sec' }, `${u.label || 'Oyunlar'}: ${u.full.replace(/^\d+\.\s*/, '')}`), h('span', { class: 'sp' }),
+    h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `unite-ilerleme.html?d=${s.id}&u=${u.i < TH.length ? u.i : 'ek'}`) }, '📊 Ünite ilerlemesi ›')));
+  if (open.length) area.append(h('div', { class: 'grid', style: { '--cols': open.length > 1 ? 2 : 1 } }, open.map(gameCard)));
+  else if (!soon.length) area.append(empty('🛠️', 'Bu ünitenin oyunları hazırlanıyor', 'Oyunlar hazırlandıkça burada açılır.', null));
+  if (soon.length) area.append(h('h2', { class: 'sec' }, `Hazırlanan oyunlar (${soon.length})`),
+    h('div', { class: 'grid', style: { '--cols': 4 } }, soon.map((x) => h('div', { class: 'card' }, h('div', { class: 'art', style: { ...artStyle(x.id, s.id), height: '6cqw' } }), h('h3', {}, x.name), h('p', { class: 'muted' }, x.topic), h('span', { class: 'chip lock' }, '⏳ Hazırlanıyor')))));
+  area.append(h('div', { class: 'row', style: { margin: '1.2cqw 0 .2cqw', flexWrap: 'wrap' } },
+    h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-gorevler.html') }, '📅 Bugünkü Görevler'),
+    h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `ogrenci-oyunlar.html?d=${s.id}`) }, '🎮 Tüm Oyunlar'),
+    h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-ilerleme.html') }, '📊 Genel İlerlemem')),
+    h('p', { class: 'card muted', style: { marginTop: '1cqw' } }, 'Oyun konuları adaydır; resmî 2026-2027 programıyla eşleşmesi doğrulanıyor.'));
+}
+draw();
 </script>
 </body>
 </html>

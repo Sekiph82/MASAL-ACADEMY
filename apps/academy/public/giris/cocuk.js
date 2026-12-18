@@ -4,11 +4,14 @@ import { loadStudent, progressOf, GAME_LEVELS, RANKS, RANK_NAMES } from './ogren
 
 /** Öğrencinin verisi + katalog + kazanım dizini. */
 export async function summarize(sid) {
-  const [st, cat, kz] = await Promise.all([loadStudent(sid),
+  const [st, cat, kz, sira] = await Promise.all([loadStudent(sid),
     fetch('../catalog.json').then((r) => r.json()).catch(() => ({ subjects: [] })),
-    fetch('../kazanimlar.json').then((r) => r.json()).catch(() => ({ outcomes: [] }))]);
-  const games = cat.subjects.flatMap((s) => s.games.map((g) => ({ id: g.id, name: g.title, topic: g.topic, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
-  const subjects = cat.subjects.map((s) => ({ id: s.id, name: s.name, games: s.games.map((g) => g.id), candidates: (s.candidates || []).length }));
+    fetch('../kazanimlar.json').then((r) => r.json()).catch(() => ({ outcomes: [] })),
+    fetch('oyun-sira.json').then((r) => r.json()).then((j) => j.sira || {}).catch(() => ({}))]);
+  // Oyunlar resmî konu sırasıyla (oyun-sira.json); ders sırası katalogdaki gibi.
+  const order = (l) => l.map((g, i) => [g, i]).sort((x, y) => (sira[x[0].id] ?? Infinity) - (sira[y[0].id] ?? Infinity) || x[1] - y[1]).map(([g]) => g);
+  const games = cat.subjects.flatMap((s) => order(s.games).map((g) => ({ id: g.id, name: g.title, topic: g.topic, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
+  const subjects = cat.subjects.map((s) => ({ id: s.id, name: s.name, games: order(s.games).map((g) => g.id), candidates: (s.candidates || []).length }));
   const att = st.attempts.map((a) => ({ t: Date.parse(a.at), ok: !!a.correct, oc: a.outcomeIds || [], help: a.helpLevel || 0, novel: !!a.novel }));
   const stars = Object.values(st.saves).reduce((a, s) => a + (s?.stars || 0), 0);
   const rank = RANKS.reduce((r, v, i) => (stars >= v ? i : r), 0);

@@ -74,8 +74,17 @@ export async function page(o) {
   return { stage, pane, head, body, say, c };
 }
 
-/** Katalog (açık oyunlar + aday konular). */
-export const catalog = () => fetch('../catalog.json').then((r) => r.json()).catch(() => ({ subjects: [] }));
+/** Oyunları resmî 2026-2027 konu sırasına dizer (oyun-sira.json → sira: oyun → sıra; ilk konu önce). Ders sırası katalogdaki gibi kalır. */
+export function sortByCurriculum(cat, rank = {}) {
+  const r = (x) => rank[x.id] ?? Infinity;
+  for (const s of cat.subjects || []) for (const k of ['games', 'candidates']) if (Array.isArray(s[k])) s[k] = s[k].map((x, i) => [x, i]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map(([x]) => x);
+  return cat;
+}
+/** Katalog (açık oyunlar + aday konular), müfredat konu sırasıyla. cat.sira = { sira, tema (oyun → resmî tema sırası | null), temalar (ders → [{ad, kisa}]) }. */
+export const catalog = () => Promise.all([
+  fetch('../catalog.json').then((r) => r.json()).catch(() => ({ subjects: [] })),
+  fetch('oyun-sira.json').then((r) => r.json()).catch(() => ({})),
+]).then(([c, j]) => Object.assign(sortByCurriculum(c, j.sira), { sira: j }));
 /** Oyun kaydından seviye durumu: { li, unlocked, completed{}, done } */
 export const levelState = (snap) => ({ li: snap?.li || 0, unlocked: snap?.unlocked ?? (snap?.li || 0), completed: snap?.completed || {}, done: !!snap?.done });
 export const play = (gid, levelId) => `../?oyun=${encodeURIComponent(gid)}${levelId ? `&seviye=${encodeURIComponent(levelId)}` : ''}`;

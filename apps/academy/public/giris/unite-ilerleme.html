@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a8a">
+<title>ERA Academy — Ünite İlerlemesi</title>
+<style>
+  /* Sahibin Ünite İlerlemesi görseli (1672×941) birebir sahne; görseldeki örnek ad, sayaç, sekme, ilerleme, yıldız ve sayılar
+     aynı renkte panellerle örtülür ve giriş yapan öğrencinin bu cihazdaki kaydından yazılır. Veri bulunmayan değer "—". */
+  html, body { margin: 0; height: 100%; background: #0f2a8a; overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body::before { content: ""; position: fixed; inset: -40px; background: url("unite-ilerleme.webp") center bottom / cover no-repeat; filter: blur(28px) brightness(.85); }
+  .stage { position: absolute; left: 50%; top: 0; transform: translateX(-50%); aspect-ratio: 1672 / 941; container-type: inline-size;
+    width: min(100vw, calc(100dvh * 1672 / 941)); background: url("unite-ilerleme.webp") center / 100% 100% no-repeat;
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #fff; }
+  .o { position: absolute; margin: 0; box-sizing: border-box; }
+  .layer { position: absolute; pointer-events: none; z-index: 2; } .layer > * { pointer-events: auto; }
+  .t { white-space: nowrap; font-weight: 800; line-height: 1; text-shadow: 0 .12cqw .25cqw #0a1446cc; display: flex; align-items: center; }
+  .c { justify-content: center; }
+  .cov { border-radius: 1cqw; }
+  .pill { border-radius: 3cqw; }
+  .name { font-size: 1.95cqw; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.15; padding-top: .35cqw; }
+  .num { font-size: 2.6cqw; }
+  .hit { position: absolute; padding: 0; border: 0; background: transparent; color: transparent; font-size: 0; cursor: pointer; }
+  .hit:focus-visible, .tab:focus-visible, .arrow:focus-visible, .btn:focus-visible { outline: 4px solid #ffd43b; outline-offset: 3px; }
+  .tab { padding: 0 1cqw 0 1.6cqw; border-radius: 2cqw; cursor: pointer; text-align: left; overflow: hidden; border: .14cqw solid #3d64d6;
+    background: linear-gradient(#1a40a8, #10308f); color: #fff; box-shadow: inset 0 .12cqw 0 #ffffff22; font-family: inherit; display: flex; flex-direction: column; justify-content: center; }
+  .tab b, .tab small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tab b { font-size: 1.55cqw; font-weight: 800; } .tab small { font-size: 1.3cqw; font-weight: 700; margin-top: .15cqw; }
+  .tab[aria-pressed="true"] { background: linear-gradient(#fff36a, #f7d500); border-color: #fff8b0; color: #10206b; box-shadow: 0 .2cqw .5cqw #0006, inset 0 .15cqw 0 #ffffffaa; }
+  .arrow { border-radius: 50%; cursor: pointer; padding: 0; border: .14cqw solid #6f8dff; background: linear-gradient(#2a50d0, #1636b0); color: #fff;
+    font: 900 2.6cqw/1 system-ui, sans-serif; display: grid; place-items: center; }
+  .sign { border-radius: 1cqw; background: linear-gradient(#c58a52, #a8662f); box-shadow: inset 0 0 0 .2cqw #7a4318, inset 0 .3cqw .4cqw #ffffff33;
+    flex-direction: column; justify-content: center; font-size: 2.1cqw; line-height: 1.12; text-shadow: 0 .15cqw 0 #5a2c0c, 0 0 .3cqw #5a2c0c; text-align: center; white-space: normal; }
+  .ubar { border-radius: 2cqw; background: #0a1a5c; box-shadow: inset 0 0 0 .12cqw #6f8dff88; overflow: hidden; }
+  .ubar i { display: block; height: 100%; width: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, #8ff05a 0 2.2cqw, #2fb31b 2.2cqw 2.35cqw); box-shadow: inset 0 .15cqw 0 #ffffff66; }
+  .note { font-size: 1.3cqw; font-weight: 700; color: #dfe6ff; }
+  .node { border-radius: 50%; border: .25cqw solid #cfe0ff; background: radial-gradient(circle at 50% 35%, #4f7cff, #1b3ca8 70%); color: #fff;
+    font: 900 1.9cqw/1 system-ui, sans-serif; display: grid; place-items: center; text-shadow: 0 .12cqw .2cqw #0a1446; box-shadow: 0 .25cqw .5cqw #0007; }
+  .node.done { background: radial-gradient(circle at 50% 35%, #7cf06a, #23a51a 70%); border-color: #eaffd8; }
+  .node.cur { border-color: #ffe14a; box-shadow: 0 0 .9cqw #ffe14a, 0 .25cqw .5cqw #0007; }
+  .stars { border-radius: 2cqw; background: #0b2466e6; display: flex; align-items: center; justify-content: center; gap: .15cqw; font-size: 1.55cqw; line-height: 1; }
+  .stars .on { color: #ffd43b; text-shadow: 0 0 .3cqw #ffb300; } .stars .off { color: #7d88b4; } .stars .tick { color: #8ff05a; font-weight: 900; font-size: 1.3cqw; }
+  .veil { border-radius: 1.6cqw; background: #0a1a5cd9; display: grid; place-items: center; text-align: center; font-size: 2cqw; font-weight: 800; text-shadow: 0 .12cqw .25cqw #000a; }
+  .kzlist { border-radius: .9cqw; background: #e9effd; color: #10206b; overflow-y: auto; padding: .3cqw .5cqw; scrollbar-width: thin; }
+  .kzrow { display: flex; align-items: center; gap: .6cqw; padding: .35cqw .2cqw; border-bottom: .08cqw solid #c9d5f5; font-size: 1.05cqw; font-weight: 700; line-height: 1.15; }
+  .kzrow:last-child { border-bottom: 0; }
+  .box { flex: none; width: 1.7cqw; height: 1.7cqw; border-radius: .35cqw; border: .15cqw solid #6f8dcc; background: #fff; display: grid; place-items: center; font-size: 1.3cqw; font-weight: 900; }
+  .box.ok { background: #2fb31b; border-color: #1d7d10; color: #fff; }
+  .val { justify-content: flex-end; font-size: 1.45cqw; padding-right: .2cqw; }
+  .sugg { border-radius: 1cqw; background: #0b2a84; display: flex; align-items: center; gap: .7cqw; padding: .3cqw .4cqw; }
+  .sugg .img { flex: none; width: 5cqw; height: 4.6cqw; border-radius: .7cqw; background: #13235f center / cover no-repeat; box-shadow: 0 0 0 .12cqw #9fb6ff; }
+  .sugg .txt { flex: 1; min-width: 0; } .sugg b { display: block; font-size: 1.25cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sugg small { display: block; font-size: 1cqw; font-weight: 600; color: #dfe6ff; margin-top: .15cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .play { flex: none; width: 2.7cqw; height: 2.7cqw; border-radius: 50%; border: .14cqw solid #d6ffc4; background: linear-gradient(#5fe03c, #239a12); color: #fff; font: 900 1.3cqw/1 system-ui; cursor: pointer; display: grid; place-items: center; }
+  .play[disabled], .start[disabled] { filter: grayscale(1); opacity: .65; cursor: default; }
+  .bval { font-size: 2.1cqw; }
+  .start { border-radius: 2cqw; border: .14cqw solid #c9ffb0; background: linear-gradient(#5fe03c, #239a12); color: #fff; font: 800 1.55cqw/1 system-ui, sans-serif; cursor: pointer; text-shadow: 0 .1cqw .2cqw #0a3a05; }
+  .toast { position: fixed; left: 50%; bottom: 5dvh; transform: translateX(-50%); max-width: min(90vw, 620px); margin: 0; padding: 14px 22px; border-radius: 18px;
+    background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff; font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 9; }
+  .toast[hidden] { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-label="ERA Academy ünite ilerlemesi">
+  <h1 class="sr" id="h1">Ünite İlerlemesi</h1>
+  <!-- üst çubuk: görseldeki örnek ad ve sayaçlar örtülür -->
+  <p class="o cov" style="left:29.2%;top:.6%;width:16.4%;height:4.8%;background:#012377"></p>
+  <p class="o t name" style="left:29.6%;top:.6%;width:15.8%;height:4.8%" id="name">Misafir Kaşif</p>
+  <p class="o t num c pill" style="left:60.1%;top:2.2%;width:6.3%;height:5.4%;background:#06246e" id="star" aria-label="Yıldız">0</p>
+  <p class="o t num c pill" style="left:71.2%;top:2.2%;width:7.9%;height:5.4%;background:#06246e" id="gem" aria-label="Puan (yıldız × 10)">0</p>
+  <p class="o t num c pill" style="left:85.6%;top:2.2%;width:5.6%;height:5.4%;background:#06246e" id="heart" aria-label="İpucusuz doğru çözüm">0</p>
+  <button class="hit" style="left:1.5%;top:1%;width:4.8%;height:8.5%;border-radius:50%" type="button" id="back">Geri</button>
+  <button class="hit" style="left:23.4%;top:.5%;width:25%;height:9.6%;border-radius:3cqw" type="button" data-go="ogrenci-ilerleme.html">Profil</button>
+  <button class="hit" style="left:94.2%;top:1%;width:4.5%;height:8%;border-radius:50%" type="button" data-go="ogrenci-ayar.html">Ayarlar</button>
+  <!-- başlık (yalnız Matematik dışı derste örtülür) -->
+  <p class="o t" style="left:15.8%;top:12.8%;width:34.2%;height:9.6%;background:#0b3aa8;border-radius:2cqw;font-size:2.9cqw;padding-left:1.4cqw;gap:1cqw;display:none" id="title"></p>
+  <!-- sekmeler -->
+  <p class="o cov" style="left:14.9%;top:26.2%;width:63.1%;height:8.8%;background:#02277d;border-radius:3cqw"></p>
+  <div id="tabs" class="layer" style="left:0;top:0;width:100%;height:100%" role="navigation" aria-label="Üniteler (resmî 2026-2027 temaları)"></div>
+  <!-- ünite tabelası + ilerleme -->
+  <p class="o t sign" style="left:22.3%;top:39%;width:13.3%;height:9.1%" id="sign">—</p>
+  <p class="o cov" style="left:42.5%;top:43.8%;width:24%;height:5.2%;background:#073f99"></p>
+  <div class="o ubar" style="left:43%;top:44.6%;width:17.9%;height:3.4%" role="progressbar" aria-label="Ünite ilerleme durumu" id="ubar"><i></i></div>
+  <p class="o t note" style="left:43%;top:44.6%;width:17.9%;height:3.4%;justify-content:center" id="ubar-note"></p>
+  <p class="o t" style="left:61.4%;top:44%;width:4.9%;height:4.6%;font-size:2.3cqw" id="upct">—</p>
+  <!-- seviye haritası -->
+  <div id="map" class="layer" style="left:0;top:0;width:100%;height:100%"></div>
+  <!-- sağ sütun -->
+  <div class="o kzlist" style="left:79.9%;top:23%;width:19%;height:13.4%" id="kz" role="list" aria-label="Ünite kazanımları"></div>
+  <button class="hit" style="left:80.8%;top:37.5%;width:17.9%;height:5%;border-radius:2cqw" type="button" id="kz-go">Tüm Kazanımları Gör</button>
+  <p class="o cov" style="left:93.4%;top:50.6%;width:5.4%;height:14.8%;background:#01236f"></p>
+  <p class="o t val" style="left:93.4%;top:50.7%;width:5.1%;height:3.4%" id="st-task">—</p>
+  <p class="o t val" style="left:93.4%;top:54.5%;width:5.1%;height:3.4%" id="st-ok">—</p>
+  <p class="o t val" style="left:93.4%;top:58.3%;width:5.1%;height:3.4%" id="st-rate">—</p>
+  <p class="o t val" style="left:93.4%;top:62.1%;width:5.1%;height:3.4%" id="st-time">—</p>
+  <div class="o sugg" style="left:79.8%;top:75.2%;width:19%;height:9.6%" id="sugg"></div>
+  <!-- alt satır -->
+  <p class="o cov" style="left:23.9%;top:91.2%;width:8.4%;height:4.7%;background:#18198c"></p>
+  <p class="o t bval" style="left:24.4%;top:91.2%;width:8%;height:4.7%" id="b-kz">—</p>
+  <p class="o cov" style="left:39.2%;top:91.2%;width:7.8%;height:4.7%;background:#162e99"></p>
+  <p class="o t bval" style="left:39.7%;top:91.2%;width:7.4%;height:4.7%" id="b-task">—</p>
+  <p class="o cov" style="left:54.1%;top:91.2%;width:8.4%;height:4.7%;background:#1a1f90"></p>
+  <p class="o t bval" style="left:54.6%;top:91.2%;width:8%;height:4.7%" id="b-meb">—</p>
+  <button class="o start" style="left:70.5%;top:91.4%;width:6.9%;height:4.2%" type="button" id="test">Başla</button>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+<script type="module">
+  import './durum.js';
+  import { masteredSet, brief } from './ustalik.js';
+  import { SID, loadStudent, fillTopBar, toaster, progressOf, fit } from './ogrenci-veri.js';
+  import { catalog } from './ogrenci-sayfa.js';
+  (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1672, 941);
+  const $ = (id) => document.getElementById(id);
+  const say = toaster($('toast'));
+  const pct = (x) => `%${Math.round(x * 100)}`;
+  const P = (x0, y0, x1, y1) => ({ left: `${(x0 / 16.72).toFixed(2)}%`, top: `${(y0 / 9.41).toFixed(2)}%`, width: `${((x1 - x0) / 16.72).toFixed(2)}%`, height: `${((y1 - y0) / 9.41).toFixed(2)}%` });
+  const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) if (k === 'style') Object.assign(e.style, v); else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x != null)); return e; };
+  const q = new URLSearchParams(location.search);
+  const [cat, st, kzj, mebMap] = await Promise.all([catalog(), loadStudent(), fetch('../kazanimlar.json').then((r) => r.json()).catch(() => ({ outcomes: [] })), fetch('meb-eslesme.json').then((r) => r.json()).catch(() => ({}))]);
+  const s = cat.subjects.find((x) => x.id === q.get('d')) || cat.subjects.find((x) => x.id === 'MAT') || { id: 'MAT', name: 'Matematik', games: [], candidates: [] };
+  const J = cat.sira || {}, T = J.tema || {}, TH = J.temalar?.[s.id] || [];
+  const subjPage = s.id === 'MAT' ? 'matematik.html' : `ders.html?d=${s.id}`;
+  // Üniteler = resmî 2026-2027 temaları (oyun-sira.json); eşleşmeyen oyunlar "Ek". Kilit yok.
+  const UNITS = TH.map((t, i) => ({ label: `Ünite ${i + 1}`, short: t.kisa, full: t.ad.replace(/^\d+\.\s*/, ''), ad: t.ad, key: String(i), i }));
+  if ((s.candidates || []).some((x) => T[x.id] == null)) UNITS.push({ label: 'Ek', short: 'Karma', full: 'Ek / Karma', key: 'ek', i: null });
+  let cur = Math.max(0, UNITS.findIndex((u) => u.key === (q.get('u') || '0'))), tabPage = Math.floor(cur / 4);
+  const ready = new Set(cat.subjects.flatMap((x) => x.games.map((g) => g.id)));
+  const mastered = masteredSet(st.attempts.map(brief));
+  const mebLog = (() => { try { return JSON.parse(localStorage.getItem(`era.meb.${SID || 'x'}`) || '{}'); } catch { return {}; } })();
+  const pre = `G6-${J.dosya?.[s.id] || s.id}-`, themeOf = (o) => (String(o.theme).startsWith('Temalar:') ? o.topic : o.theme);
+  const gOuts = (g) => [...(g.outcomeIds || []), ...(g.levels || []).flatMap((l) => l.outcomeIds || [])];
+  if (s.id !== 'MAT') { $('title').style.display = 'flex'; $('title').replaceChildren(el('span', {}, s.name), el('span', { style: { fontSize: '2cqw' } }, '6. Sınıf')); }
+  $('back').addEventListener('click', () => (location.href = subjPage));
+  $('kz-go').addEventListener('click', () => (location.href = `ogrenci-kazanimlar.html?d=${s.id}`));
+  document.querySelectorAll('.hit[data-go]').forEach((b) => b.addEventListener('click', () => (location.href = b.dataset.go)));
+  fillTopBar(st);
+
+  // Görseldeki harita düğümleri (görsel pikseli: merkez x, y, yarıçap) ve yıldız şeritleri
+  const NODES = [[407, 685, 44], [552, 632, 36], [715, 658, 36], [878, 667, 36], [1008, 632, 36]];
+  const STARS = [[407, 729], [552, 668], [715, 694], [878, 705], [1015, 668]], FINAL = [1183, 702];
+  const starRow = (x, y, kids, label) => el('p', { class: 'o stars', style: P(x - 54, y - 17, x + 54, y + 17), 'aria-label': label }, kids);
+  const starKids = (n, done) => (n == null ? (done ? [el('span', { class: 'tick' }, '✓ Bitti')] : [0, 1, 2].map(() => el('span', { class: 'off' }, '★')))
+    : [0, 1, 2].map((k) => el('span', { class: k < n ? 'on' : 'off' }, '★')));
+
+  function draw() {
+    const u = UNITS[cur] || { label: 'Ünite', short: '—', full: '—', i: -1, key: '0' };
+    history.replaceState(null, '', `?d=${s.id}&u=${u.key}`);
+    document.title = `ERA Academy — ${u.label}: ${u.full}`; $('h1').textContent = `${s.name} — ${u.label}: ${u.full}`;
+    const inUnit = (x) => (u.i == null ? T[x.id] == null : T[x.id] === u.i);
+    const games = (s.candidates || []).filter(inUnit), open = s.games.filter(inUnit);
+    // Sekmeler: 4'erli sayfa; ‹ önceki, › sonraki
+    const pages = Math.ceil(UNITS.length / 4), first = tabPage * 4, L0 = 304, R0 = 1244, gap = 12, tw = (R0 - L0 - gap * 3) / 4;
+    const tabs = $('tabs'); tabs.replaceChildren();
+    if (tabPage > 0) tabs.append(el('button', { class: 'o arrow', type: 'button', 'aria-label': 'Önceki üniteler', style: P(254, 266, 298, 310), onclick: () => { tabPage -= 1; draw(); } }, '‹'));
+    UNITS.slice(first, first + 4).forEach((x, k) => tabs.append(el('button', { class: 'o tab', type: 'button', 'aria-pressed': String(first + k === cur), title: x.ad || x.full, 'aria-label': `${x.label}: ${x.full}`,
+      style: P(L0 + k * (tw + gap), 254, L0 + k * (tw + gap) + tw, 322), onclick: () => { cur = first + k; draw(); } }, el('b', {}, x.label), el('small', {}, x.short))));
+    if (tabPage < pages - 1) tabs.append(el('button', { class: 'o arrow', type: 'button', 'aria-label': 'Sonraki üniteler', style: P(1250, 266, 1294, 310), onclick: () => { tabPage += 1; draw(); } }, '›'));
+    // Tabela + ilerleme: yalnız ünitenin açık oyunları
+    $('sign').replaceChildren(el('span', {}, u.label), el('span', { style: { fontSize: u.short.length > 12 ? '1.4cqw' : '' } }, u.short)); $('sign').title = u.full;
+    const up = open.length ? open.reduce((a, g) => a + progressOf(g.id, st.saves[g.id]), 0) / open.length : null;
+    $('ubar').firstElementChild.style.width = `${Math.round((up || 0) * 100)}%`; $('ubar').setAttribute('aria-valuenow', String(Math.round((up || 0) * 100)));
+    $('ubar').style.visibility = up == null ? 'hidden' : ''; $('ubar-note').textContent = up == null ? 'Oyun hazırlanıyor' : ''; $('upct').textContent = up == null ? '—' : pct(up);
+    // Seviye haritası: ünitenin açık oyunlarının gerçek seviyeleri (5'li pencere, sıradaki seviyeyi içerir) ve kayıttaki yıldızlar
+    const lv = open.flatMap((g) => (g.levels || []).map((l, n) => {
+      const sv = st.saves[g.id] || {}, doneL = !!(sv.done || sv.completed?.[l.levelId]);
+      const ts = Object.entries(sv.taskStars || {}).filter(([k]) => k.startsWith(`${l.levelId}-`)).map(([, v]) => v);
+      return { g, l, n: n + 1, done: doneL, cur: !sv.done && (sv.li || 0) === n, stars: doneL && ts.length ? Math.min(...ts) : doneL ? null : 0 };
+    }));
+    const map = $('map'); map.replaceChildren();
+    if (!lv.length) {
+      map.append(el('p', { class: 'o veil', style: P(300, 488, 1296, 786) }, games.length ? `Oyun hazırlanıyor — ${games.map((x) => x.name).join(', ')}` : 'Bu ünitenin oyunları hazırlanıyor'));
+    } else {
+      const next = Math.max(0, lv.findIndex((x) => !x.done)), start = Math.max(0, Math.min(Math.floor(next / 5) * 5, lv.length - 5));
+      lv.slice(start, start + 5).forEach((x, k) => {
+        const [cx, cy, r] = NODES[k];
+        map.append(el('button', { class: `o node${x.done ? ' done' : ''}${x.cur ? ' cur' : ''}`, type: 'button', style: P(cx - r, cy - r, cx + r, cy + r),
+          'aria-label': `${x.g.title} — Seviye ${x.n}: ${x.l.title}${x.done ? ' (bitti)' : x.cur ? ' (sıradaki)' : ''}`, title: `${x.n}. ${x.l.title}`,
+          onclick: () => (location.href = `../?oyun=${encodeURIComponent(x.g.id)}&seviye=${encodeURIComponent(x.l.levelId)}`) }, `L${x.n}`));
+        map.append(starRow(...STARS[k], starKids(x.done ? x.stars : 0, x.done), x.done ? (x.stars == null ? 'Bitti' : `${x.stars} yıldız`) : 'Henüz bitmedi'));
+      });
+      for (let k = lv.slice(start, start + 5).length; k < 5; k++) { const [cx, cy, r] = NODES[k]; map.append(el('p', { class: 'o node', style: { ...P(cx - r, cy - r, cx + r, cy + r), opacity: '.55' } }, '—'), starRow(...STARS[k], [el('span', { class: 'off' }, '—')], 'Seviye yok')); }
+      const allDone = open.every((g) => st.saves[g.id]?.done);
+      map.append(starRow(...FINAL, starKids(null, allDone), allDone ? 'Ünite finali bitti' : 'Ünite finali henüz bitmedi'));
+    }
+    // Ünite kazanımları: ders dosyasındaki bu temanın resmî öğrenme çıktıları; öğrenilen = yeni görevde ipucusuz ustalık
+    const outs = u.i == null ? [] : kzj.outcomes.filter((o) => o.id.startsWith(pre) && themeOf(o) === TH[u.i]?.ad).sort((a, b) => +a.id.slice(pre.length) - +b.id.slice(pre.length));
+    $('kz').replaceChildren(...(outs.length ? outs.map((o) => el('div', { class: 'kzrow', role: 'listitem', title: o.code },
+      el('span', { class: `box${mastered.has(o.id) ? ' ok' : ''}`, 'aria-label': mastered.has(o.id) ? 'Öğrenildi' : 'Henüz öğrenilmedi' }, mastered.has(o.id) ? '✓' : ''), el('span', {}, o.topic)))
+      : [el('div', { class: 'kzrow' }, u.i == null ? 'Ek oyunlar resmî kazanıma bağlı değildir.' : 'Kazanım kaydı yok.')]));
+    // İstatistikler: ünitenin açık oyunlarının denemeleri
+    const ids = new Set(outs.map((o) => o.id));
+    const A = st.attempts.filter((a) => open.some((g) => String(a.familyId || '').startsWith(g.id) || (a.outcomeIds || []).some((o) => gOuts(g).includes(o))) || (a.outcomeIds || []).some((o) => ids.has(o)));
+    const tasks = open.reduce((a, g) => a + Object.keys(st.saves[g.id]?.taskStars || {}).length, 0), ok = A.filter((a) => a.correct).length;
+    const ms = A.reduce((a, x) => a + (x.durationMs || 0), 0);
+    $('st-task').textContent = open.length ? String(tasks) : '—';
+    $('st-ok').textContent = A.length ? String(ok) : '—';
+    $('st-rate').textContent = A.length ? pct(ok / A.length) : '—';
+    $('st-time').textContent = ms > 0 ? (ms < 60000 ? '<1 dk' : `${Math.round(ms / 60000)} dk`) : '—';
+    // Önerilen sonraki adım: ünitede müfredat sırasıyla bitmemiş ilk açık oyun; yoksa sıradaki hazırlanan oyun
+    const nx = open.find((g) => !st.saves[g.id]?.done) || null, soon = games.find((x) => !ready.has(x.id)) || null, pick = nx ? { id: nx.id, name: nx.title, topic: nx.topic.split(';')[0] } : soon;
+    $('sugg').replaceChildren(...(pick ? [el('span', { class: 'img', style: { backgroundImage: `url("../oyun-resim/${pick.id}.webp")` } }),
+      el('span', { class: 'txt' }, el('b', {}, pick.name), el('small', {}, pick.topic), el('small', {}, nx ? (st.saves[nx.id] ? `İlerleme ${pct(progressOf(nx.id, st.saves[nx.id]))}` : 'Henüz başlamadın') : 'Hazırlanıyor')),
+      el('button', { class: 'play', type: 'button', 'aria-label': nx ? `${pick.name} oyna` : `${pick.name} hazırlanıyor`, ...(nx ? {} : { disabled: '' }),
+        onclick: () => (nx ? (location.href = `../?oyun=${encodeURIComponent(nx.id)}`) : say(`${pick.name} hazırlanıyor.`)) }, '▶')]
+      : [el('span', { class: 'txt' }, el('b', {}, '—'), el('small', {}, 'Bu ünitede oyun yok'))]));
+    // Alt satır
+    $('b-kz').textContent = outs.length ? `${outs.filter((o) => mastered.has(o.id)).length} / ${outs.length}` : '—';
+    const lvT = lv.length, lvD = lv.filter((x) => x.done).length;
+    $('b-task').textContent = lvT ? `${lvD} / ${lvT}` : '—'; $('b-task').title = 'Biten seviye / ünitedeki seviye';
+    const pool = [...new Set(open.flatMap((g) => (mebMap[g.id] || []).flatMap((m) => m.ids || [])))];
+    $('b-meb').textContent = pool.length ? `${pool.filter((id) => mebLog[id]).length} / ${pool.length}` : '—';
+    const tg = open[0];
+    $('test').toggleAttribute('disabled', !tg); $('test').setAttribute('aria-label', tg ? `Ünite testi: ${tg.title} değerlendirmesi` : 'Ünite testi: açık oyun yok');
+    $('test').onclick = () => (tg ? (location.href = `degerlendirme.html?oyun=${encodeURIComponent(tg.id)}`) : null);
+  }
+  draw();
+</script>
+</body>
+</html>
