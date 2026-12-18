@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<script id="onbellek-onar">/* Eski önbellek yeni sayfaya eski modül verirse (ör. "does not provide an export") önbelleği bir kez temizleyip yenile */
+addEventListener('error', function (e) { var m = String((e && e.message) || ''); if (!/does not provide an export|Failed to fetch dynamically imported module|Importing a module script failed/.test(m)) return;
+  if (sessionStorage.getItem('era.onar')) return; sessionStorage.setItem('era.onar', '1');
+  Promise.all([navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : 0,
+    self.caches ? caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }) : 0]).then(function () { location.reload(); }); }, true);
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a8a">
