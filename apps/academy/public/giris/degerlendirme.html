@@ -48,7 +48,7 @@ if (!A.length) {
   body.append(recs.length ? h('div', { class: 'grid', style: { '--cols': 2 } }, recs.map((e) => {
     const open = e.index <= ls.unlocked;
     return h('div', { class: 'card lvl' }, h('span', { class: 'n', 'aria-hidden': 'true' }, e.index + 1),
-      h('div', {}, h('h3', {}, e.title), h('p', { class: 'muted' }, `${e.n} hatalı adım bu beceriye işaret ediyor (${[...e.codes].join(', ')}).`)),
+      h('div', {}, h('h3', {}, e.title), h('p', { class: 'muted' }, `Bu beceride ${e.n} hatalı adımın var; bu seviyeyi tekrar oynamanı öneriyoruz.`)),
       h('button', { class: `btn ${open ? '' : 'grey'}`, type: 'button', disabled: !open, onclick: () => (location.href = play(g.id, e.levelId)) }, open ? 'Seviyeye git' : '🔒'));
   })) : h('p', { class: 'card ok' }, '✓ Hatalı adımların bir beceride toplanmıyor; tekrar önerisi yok.'));
   // Tekrar ölçüm
