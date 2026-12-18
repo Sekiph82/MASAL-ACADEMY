@@ -135,7 +135,7 @@
   function drawCustomer(S, now) {
     const T = R.task(S);
     const bob = reduced.matches ? 0 : Math.sin(now / 380) * 4;
-    const x = 120, y = 300 + bob;
+    const x = 880, y = 300 + bob; // sağda: soldaki başlık/sipariş kartlarının arkasında kalmasın
     const hue = (S.ti * 67 + S.li * 31) % 360;
     g.fillStyle = `hsl(${hue} 45% 45%)`; roundRect(x - 55, y - 10, 110, 120, 40, true); // gövde
     g.fillStyle = '#f1c27d'; g.beginPath(); g.arc(x, y - 55, 46, 0, Math.PI * 2); g.fill(); // baş
@@ -148,10 +148,12 @@
     // sipariş balonu: kesir(ler) büyük yazı
     const o = T.data.order;
     const txt = o.map((f) => `${f.a}/${f.b}`).join(' + ');
-    g.fillStyle = '#fffdf6'; roundRect(x + 70, y - 150, 60 + txt.length * 26, 92, 22, true);
-    g.beginPath(); g.moveTo(x + 80, y - 70); g.lineTo(x + 60, y - 40); g.lineTo(x + 110, y - 62); g.fill();
+    // balon müşterinin solunda (müşteri sağda)
+    const bw = 60 + txt.length * 26, bx = x - 70 - bw;
+    g.fillStyle = '#fffdf6'; roundRect(bx, y - 150, bw, 92, 22, true);
+    g.beginPath(); g.moveTo(x - 80, y - 70); g.lineTo(x - 60, y - 40); g.lineTo(x - 110, y - 62); g.fill();
     g.fillStyle = '#7a2e12'; g.font = `700 52px ${col('--ga-font', 'sans-serif')}`; g.textBaseline = 'middle';
-    g.fillText(txt, x + 98, y - 104);
+    g.fillText(txt, bx + 28, y - 104);
   }
 
   function drawPizza(S, slot, now) {

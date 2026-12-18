@@ -13,7 +13,7 @@ export function labels(stage, W, H, list) {
       fontSize: `${((o.s || 18) / W) * 100}cqw`, fontWeight: String(o.w || 700), color: o.c || '#fff',
       textShadow: '0 .1cqw .2cqw #0a144699',
     });
-    if (o.max) Object.assign(p.style, { maxWidth: `${(o.max / W) * 100}%`, overflow: 'hidden', textOverflow: 'ellipsis' });
+    if (o.max) Object.assign(p.style, { maxWidth: `${(o.max / W) * 100}%`, overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '1.3' }); // 1.3: İ/Ö noktaları kesilmesin
     stage.append(p);
     // Sığmayan yazı önce küçülür (en çok %20), ancak yine sığmazsa "…" ile kesilir.
     if (o.max) for (let k = 0.95; k >= 0.8 && p.scrollWidth > p.clientWidth + 1; k -= 0.05) p.style.fontSize = `${((o.s || 18) * k / W) * 100}cqw`;
