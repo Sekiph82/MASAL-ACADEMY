@@ -4083,7 +4083,10 @@
     "görev planı/alternatif çözüm (G06-03-08)",
     "metin bölümlerini sıralama (G06-03-09)"
    ],
-   "ownerApprovalNeeded": ""
+   "ownerApprovalNeeded": "",
+   "notes": [
+    "T.O.6.8: 'bir düşüncenin sebebi' (s.39) de 07'ye aittir (davranış sebebiyle birlikte, sınırlı bölüm)."
+   ]
   },
   {
    "id": "G06-03-08",
@@ -4198,8 +4201,7 @@
    ],
    "primaryLanguageStructures": [],
    "secondary": [
-    "T.O.6.6",
-    "T.O.6.23"
+    "T.O.6.6"
    ],
    "outOfScope": [
     {

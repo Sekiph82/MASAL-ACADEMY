@@ -96,11 +96,11 @@ Resmî kodlarla (T.O = okuma, T.D = dinleme) eşleme: 6. sınıf Türkçe oyunla
 | 6.4 bağlamdan sözcük | T.O.6.5 | Kelime Dedektifi | birleşik: yalnız duyulan sözcük (eş sesli, vurgu, cümleyi geri sarıp dinleme) |
 | 6.5 yüzey anlam | T.O.6.6 | Mesaj Dedektifi, Hikâye Dedektifi | birleşik: anons/yönerge, konuşmacı ayırma, not alma |
 | 6.6 basit çıkarım | T.O.6.8 | İki Anlamlı Dünya, Mesaj Dedektifi, Olay Zinciri, Görev Planlayıcısı, Gizli Mesaj | birleşik: sesli ipucu (tonlama, duraklama, ses efekti, arka plan sesi) |
-| 6.7 üst düzey çıkarım | T.O.6.9 | Gizli Mesaj | birleşik (6.6 ile) |
+| 6.7 üst düzey çıkarım | T.O.6.9 | Hikâye Dedektifi (konu, ana fikir, ana duygu), Olay Zinciri (bütünden sonuç/amaç) | birleşik (6.6 ile) |
 | 6.8 karşılaştırma (dil) | T.O.6.10 | — | tam seviye |
 | 6.9 sınıflandırma | T.O.6.11 | Kim Kimdir? (kişiler) | birleşik: kişi değil bilgi/olay sınıflama |
 | 6.10 yorum | T.O.6.12 | — | tam seviye |
-| 6.11 hikâye unsurları | T.O.6.13 | Olay Zinciri, Hikâye Dedektifi, Yazarlar Kulübü | birleşik: radyo tiyatrosu, mekân/zaman yalnız sesle |
+| 6.11 hikâye unsurları | T.O.6.13 | Olay Zinciri | birleşik: radyo tiyatrosu, mekân/zaman yalnız sesle |
 | 6.12 bilgilendirici yapı | T.O.6.14 | Kanıt Avcısı, Yazarlar Kulübü | birleşik: dinlerken bilgi haritası |
 | 6.13 anahtar kelime | T.O.6.15 | — | tam seviye |
 | 6.14 bölümler | T.O.6.16 | Gizli Mesaj | birleşik (radyo tiyatrosu: jingle/geçiş müziğiyle bölümler) |
