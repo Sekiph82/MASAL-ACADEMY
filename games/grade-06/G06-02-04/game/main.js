@@ -111,8 +111,9 @@
       const q = $('qpanel').getBoundingClientRect(); const d = $('data').getBoundingClientRect();
       const dl = d.width ? d.left : cam.W;
       if (q.width && dl > q.right) {
-        const want = (q.right + dl) / 2 - 560 * cam.s;
-        cam.ox = Math.min(cam.W - 985 * cam.s, Math.max(cam.ox, want));
+        // sahne soru panelinin altındaki boş alanı da kullanır: deney odağı ekranın ortasına yakın, sağdaki hedef görünür kalır
+        const want = Math.min((q.right + dl) / 2, cam.W / 2 - 20) - 560 * cam.s;
+        cam.ox = Math.min(cam.W - 985 * cam.s, want);
       }
     }
     cam.oy = home ? top + (h - REG.h * cam.s) / 2 + 30 * cam.s : top + (h - REG.h * cam.s);
@@ -207,11 +208,19 @@
   function actorsFor(T, forces) {
     const C = cfgOf(T); const cnt = { L: 0, R: 0 };
     return forces.map((f, i) => {
-      const a = C && C.actors && C.actors[i];
-      const role = (a && a.role) || f.role || (T.scene === 'push' || T.scene === 'push2' ? 'push' : 'pull');
-      const side = role === 'push' ? -f.dir : f.dir; const key = side < 0 ? 'L' : 'R'; const slot = cnt[key]++;
+      const a = C && C.actors && C.actors.find((x) => x.force === f.id);
+      // görev tanımındaki rol (it/çek) üretilmiş config'ten önce gelir; direnç/sürtünme kuvvetinin robotu yoktur
+      const role = f.role || roleOf(f, T) || (a && a.role) || 'pull';
+      const side = role === 'push' ? -f.dir : f.dir;
+      if (role === 'none') return { role, side, slot: 0, sprite: null };
+      const key = side < 0 ? 'L' : 'R'; const slot = cnt[key]++;
       return { role, side, slot, sprite: (a && a.sprite) || ROBOTS[i % ROBOTS.length] };
     });
+  }
+  function roleOf(f, T) {
+    if (/direnç|sürtünme|hava/i.test(f.label || '')) return 'none';
+    if (/itme/i.test(f.label || '')) return 'push';
+    return T.scene === 'push' || T.scene === 'push2' ? 'push' : null;
   }
   const OBJ_H = { 'crates/crate-wood': 110, 'crates/crate-cart': 118, 'crates/crate-hazard': 110, 'crates/toolbox': 96, 'crates/boxes-pallet': 120,
     'vehicles/car-blue': 92, 'vehicles/car-race': 92, 'vehicles/kart': 96, 'vehicles/cart-shop': 118, 'vehicles/bicycle': 110, 'daily/ball': 80, 'daily/door': 220, 'daily/drawer': 120 };
@@ -232,9 +241,16 @@
     const C = cfgOf(T); const deco = (C && C.objects) || [];
     const wrapX = (x) => ((((x - scroll) % 1100) + 1100) % 1100) - 50;
     if (deco.includes('arena-props/cone')) { spr('arena-props/cone', wrapX(60), FLOOR + 8, 54); spr('arena-props/cone', wrapX(990), FLOOR + 8, 54); }
-    if (deco.includes('arena-props/flag-finish')) spr('arena-props/flag-finish', wrapX(30), FLOOR + 6, 110);
     const obj = mainObj(T); const oh = OBJ_H[obj] || 110; const ow = sprW(obj, oh);
     const cx = CX + dx;
+    // hedef bölgesi: görev "hedef / işaretli alan / güvenli bölge" diyorsa o tarafta çizilir; sandık varınca yeşil parlar
+    if (T.target) {
+      const tx = CX + T.target * 255; const there = Math.abs(cx - tx) < 80;
+      if (there) { g.fillStyle = '#40c05766'; g.beginPath(); g.ellipse(tx, FLOOR + 8, 110, 24, 0, 0, 7); g.fill(); }
+      spr('arena-props/flag-finish', tx + T.target * 40, FLOOR + 2, 150, { flip: T.target < 0 });
+      spr('arena-props/finish-mat', tx, FLOOR + 22, 46);
+      label(t('world.target'), tx + T.target * 40, FLOOR - 168, '#fff', there ? '#2b8a3e' : '#e8590c', 19);
+    }
     if (T.scene === 'door') {
       const open = S.si > 0;
       spr(obj, cx, FLOOR + 4, oh, { sx: open ? 0.45 : 1 });
@@ -245,18 +261,18 @@
     // önce yerleşim, sonra: halat (robotların arkasında) → robotlar → robot başı kuvvet etiketleri.
     // Aynı taraftaki çekiciler tek halatı birlikte tutar (halat çekme gibi); halat arabanın kenarına bağlanır.
     const items = S.f.map((f, i) => {
-      const p = lay[i]; const on = f.on !== false && (f.n > 0 || f.q);
+      const p = lay[i]; if (p.role === 'none') return null; const on = f.on !== false && (f.n > 0 || f.q);
       let pose = !on ? (moving ? 'run' : 'idle') : p.role === 'push' ? 'push' : 'pull';
       // fren: hareket yönüne karşı iten robot yavaşlatır
       if (on && p.role === 'push' && k.sim && moving && Math.sign(k.v) === -f.dir) pose = 'brake';
       const pulling = pose === 'pull';
       if (anim.win > now) pose = 'cheer';
       const key = `${p.sprite}/${pose}`; const h = pose === 'pull' ? 128 : pose === 'brake' ? 118 : 140;
-      const w = sprW(key, h); const gap = p.slot * (pulling ? 168 : 96);
+      const w = sprW(key, h); const gap = p.slot * (pulling ? 168 : 96) + (f.gap || 0); // f.gap: robot cisimden uzakta (ulaşamıyor)
       const x = cx + p.side * (ow / 2 + w / 2 - (pose === 'pull' ? 6 : 14) + gap);
       const bob = still() ? 0 : Math.sin(now / (pushing ? 90 : 320) + i) * (pushing ? 2.5 : 1.5);
       return { f, p, on, pose, pulling, key, h, w, x, bob };
-    });
+    }).filter(Boolean);
     for (const it of items) {
       // çekme pozunda robot sola bakar, halatı sağa (arkasına) uzanır: soldaki çekici çevrilmeden arabadan uzağa yürür,
       // halatı arabaya gider. Diğer pozlar sağa bakar. Bu yüzden her pozda yalnız sağdaki robot aynalanır.
@@ -268,6 +284,13 @@
     if (obj === 'daily/ball') { g.save(); g.translate(cx, FLOOR + 4 - oh / 2); g.rotate((k.x * PXM + scroll) / 40); spr(obj, 0, 0, oh, { anchor: 'center' }); g.restore(); }
     else spr(obj, cx, FLOOR + 4, oh);
     // halat: arabanın üstüne çizilir (kanca görünür), robotların el hizasında; arkadaki robota kadar uzanır
+    // halat çekme sahnesinde halat cevaptan önce de görünür: kuvvet yokken gevşek (sarkık) durur
+    if (T.scene === 'tug') for (const it of items) {
+      if (it.pulling || it.p.role !== 'pull' || S.si < (it.f.ropeFrom || 0)) continue; // ropeFrom: halat bu adımdan sonra bağlanır
+      const side = it.p.side; const y = FLOOR + 4 - 0.4 * it.h; const x0 = cx + side * (ow / 2 - 10); const x1 = it.x - side * it.w * 0.25;
+      g.lineCap = 'round'; g.strokeStyle = '#8a5a1a'; g.lineWidth = 8; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, FLOOR - 4, x1, y); g.stroke();
+      g.fillStyle = '#495057'; g.beginPath(); g.arc(x0, y, 7, 0, 7); g.fill();
+    }
     for (const side of [-1, 1]) {
       const ps = items.filter((it) => it.pulling && it.p.side === side);
       if (!ps.length) continue;
@@ -425,7 +448,7 @@
   // ------------------------------------------------------------ rehber öğrenci (tepki pozları) ve iddia balonu
   function drawGuide(S, T, now) {
     // sağ tarafta robot varsa rehber öğrenci onun üstüne binmesin
-    if (['tug', 'push', 'push2', 'cart', 'mixed', 'ball'].includes(T.scene) && actorsFor(T, S.f).some((p) => p.side > 0)) return;
+    if (['tug', 'push', 'push2', 'cart', 'mixed', 'ball'].includes(T.scene) && (T.target || actorsFor(T, S.f).some((p) => p.side > 0 && p.role !== 'none'))) return;
     const C = cfgOf(T); const who = (C && C.guide && C.guide.who) || 'student-girl';
     let pose = (C && C.guide && C.guide.pose) || 'point';
     if (anim.reactUntil > now) pose = anim.react;
@@ -433,12 +456,7 @@
     if (!A[`${who}/${pose}`]) pose = 'happy';
     spr(`${who}/${pose}`, 900, BUST(), 190, { flip: true });
   }
-  function drawClaim(T) {
-    if (!T.claim) return;
-    const w = 360; g.font = `700 18px ${FONT}`;
-    g.fillStyle = '#3a1d0ae6'; rr(600, 20, w, 98, 16); g.fill(); g.strokeStyle = '#e8590c'; g.lineWidth = 3; g.setLineDash([8, 5]); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#ffe8cc'; g.textBaseline = 'alphabetic'; wrap(`${t('world.claimer')}: ${T.claim}`, 616, 50, w - 30, 24, 'left');
-  }
+
   /** Kadranlı ölçer (dinamometre/hızölçer): temiz yüz + kodla çizilen iğne. frac: 0..1 */
   function dial(key, x, y, h, frac, { from = -Math.PI * 1.2, span = Math.PI * 1.4 } = {}) {
     const a = A[key]; if (!a || !spr(key, x, y, h)) return;
@@ -524,7 +542,6 @@
       default: at = drawHorizontal(S, T, st, now);
     }
     if (!FLAT.has(T.scene)) drawGuide(S, T, now);
-    drawClaim(T);
     if (st.k === 'ruler') drawRuler(S, st, now);
     const k0 = kin(T, now);
     if (view.speedOn && !FLAT.has(T.scene) && T.scene !== 'twin' && T.scene !== 'trio' && (k0.sim || T.v0)) drawSpeedo(k0.v, at);
@@ -617,6 +634,7 @@
     $('q-head').textContent = `${t('ui.task')} ${T.id}`;
     if (R.isExam(S)) el('span', 'exam-tag', t('q.exam'), meta); else meta.textContent = t(`phase.${R.modelTask(S) ? 'model' : 'guided'}`);
     $('q-text').textContent = T.question;
+    $('q-claim').textContent = T.claim ? `${t('world.claimer')}: “${T.claim}”` : '';
     ask.textContent = st.k === 'next' ? t('ui.nextAsk') : st.ask || '';
     // yönerge sorunun aynısını tekrar ediyorsa gösterme (ekranda her bilgi bir kez); ilk görevin açılış yönergesi kalır
     if (st.k !== 'next' && !(firstTask(S) && S.si === 0) && repeats(T.question, ask.textContent)) ask.textContent = '';

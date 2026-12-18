@@ -44,8 +44,8 @@ function draw() {
         h('button', { class: 'btn blue', type: 'button', onclick: () => { cur = 'ALL'; draw(); } }, 'Tüm dersleri göster')),
     h('h2', { class: 'sec' }, `Hazırlanan oyunlar (${soon.length})`),
     soon.length ? h('div', { class: 'grid', style: { '--cols': 4 } }, soon.map(([s, x]) => h('div', { class: 'card' },
-      h('div', { class: 'art', style: { ...artStyle(x.id, s.id), height: '6cqw', filter: 'grayscale(.55) brightness(.95)' } }, '🔒'),
-      h('h3', {}, x.name), h('p', { class: 'muted' }, `${s.name} • ${x.topic}`), h('span', { class: 'chip lock' }, 'Hazırlanıyor'))))
+      h('div', { class: 'art', style: { ...artStyle(x.id, s.id), height: '6cqw' } }),
+      h('h3', {}, x.name), h('p', { class: 'muted' }, `${s.name} • ${x.topic}`), h('span', { class: 'chip lock' }, '🔒 Hazırlanıyor'))))
       : h('p', { class: 'card muted' }, 'Bu derste hazırlanan başka oyun yok.'),
     h('p', { class: 'card muted', style: { marginTop: '1cqw' } }, 'Hazırlanan oyunların konuları adaydır; resmî 2026-2027 programıyla doğrulanması sürüyor.'));
 }

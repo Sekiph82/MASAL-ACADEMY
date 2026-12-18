@@ -83,12 +83,13 @@ function config(id) {
   const pushScene = T.scene === 'push' || T.scene === 'push2';
   const cnt = { L: 0, R: 0 };
   const actors = horiz ? forces.map((f, i) => {
-    const role = pushScene ? 'push' : 'pull';
+    const role = f.role || (/direnç|sürtünme|hava/i.test(f.label || '') ? 'none' : /itme/i.test(f.label || '') ? 'push' : pushScene ? 'push' : 'pull');
+    if (role === 'none') return null; // direnç/sürtünme: robot yok, yalnız ok
     const side = role === 'push' ? -f.dir : f.dir;
     const k = cnt[side < 0 ? 'L' : 'R']++;
     return { force: f.id, sprite: ROBOTS[i % ROBOTS.length], role, side: side < 0 ? 'sol' : 'sağ', slot: k,
       pose: f.on === false || f.n === 0 ? 'idle' : role, start: `${side < 0 ? 'sol' : 'sağ'} ${k + 1}. sıra` };
-  }) : T.scene === 'lift' ? forces.map((f, i) => ({ force: f.id, sprite: ROBOTS[i % ROBOTS.length], role: f.dir > 0 ? 'lift' : 'pull-down', side: 'orta', slot: i, pose: f.dir > 0 ? 'lift' : 'pull', start: 'yükün yanında' }))
+  }).filter(Boolean) : T.scene === 'lift' ? forces.map((f, i) => ({ force: f.id, sprite: ROBOTS[i % ROBOTS.length], role: f.dir > 0 ? 'lift' : 'pull-down', side: 'orta', slot: i, pose: f.dir > 0 ? 'lift' : 'pull', start: 'yükün yanında' }))
     : T.scene === 'twin' || T.scene === 'trio' ? [{ force: '-', sprite: 'robot-green', role: 'observe', side: 'sağ', slot: 0, pose: 'idle', start: 'pist kenarı' }] : [];
   const guide = exam ? { who: 'student-boy', pose: 'think', x: 'sol' } : { who: 'student-girl', pose: R.modelTask ? 'point' : 'point', x: 'sol' };
   const objects = [];
@@ -123,7 +124,7 @@ function config(id) {
     id, level: lv, levelTitle: R.LEVELS[lv - 1].title, phase: exam ? 'assessment' : 'learning',
     background: bg, scene: T.scene, actors, guide, objects,
     toolOrder: tools,
-    initial: { v0: T.v0 || 0, forces: forces.map((f) => ({ id: f.id, n: f.q ? '?' : f.n, dir: dirTR(f), on: f.on !== false, adjustable: !!(f.adj || f.tog || f.flip) })), net: netNow },
+    initial: { v0: T.v0 || 0, forces: forces.map((f) => ({ id: f.id, n: f.q ? '?' : f.n, dir: dirTR(f), on: f.on !== false, adjustable: !!(f.adj || f.tog || f.flip), ...(f.label ? { label: f.label } : {}), ...(f.role ? { role: f.role } : {}) })), net: netNow },
     expected: { net, motion: T.v0 === undefined && !hasRun ? null : motion, text: hasRun ? OUT_TR[motion] : null, solution: C.solution },
     animations: anims,
     validation: T.steps.map(validation),

@@ -25,7 +25,7 @@
 - **Başlangıç:** v0=0; F1 3 N sola (kapalı); net 0 N
 - **Beklenen sonuç:** Cisim durmaya devam eder (net kuvvet 0). Çözüm: Çekme kuvvetinin etkisini keşfet.
 - **Animasyonlar:** robot-blue.idle, obj.still, dyn-dial.needle, graph.v-t, student-girl.point, student.happy|think (geri bildirim)
-- **Doğrulama:** seçim = "Halatı kendine doğru çek" | deney çalıştırılır; gözlenen hareket beklenen sonuçla karşılaştırılır | next
+- **Doğrulama:** seçim = "Halatı kendine doğru çekmeli" | deney çalıştırılır; gözlenen hareket beklenen sonuçla karşılaştırılır | next
 - **Yanlışta öğretim/telafi:** E_PUSHPULL→S1; tekrar seviyeleri: 1; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
 ## 003 · S1 İtme ve çekme · öğrenme
@@ -71,7 +71,7 @@
 
 - **Soru:** İki robotun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.
 - **Arka plan / sahne:** arena / mixed
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sağ 2. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sol 1. sıra); robot-yellow (F2, pull, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/crate-hazard, ropes/rope-straight, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** soru-paneli → soru-paneli → deneyi-baslat → hiz-olcumu → sonucu-kaydet → soru-paneli
 - **Başlangıç:** v0=0; F1 3 N sağa (kapalı), F2 2 N sağa (kapalı); net 0 N
@@ -84,7 +84,7 @@
 
 - **Soru:** Duran oyuncak arabayı kuvvet uygulayarak hareket ettir.
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sol 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** vehicles/car-blue, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** soru-paneli → deneyi-baslat → hiz-olcumu → sonucu-kaydet → soru-paneli
 - **Başlangıç:** v0=0; F1 3 N sağa (kapalı); net 0 N
@@ -97,7 +97,7 @@
 
 - **Soru:** Hareket eden topu ters yönlü kuvvetle durdur.
 - **Arka plan / sahne:** arena / ball
-- **Karakterler:** robot-blue (F1, pull, sol 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** daily/ball, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** soru-paneli → deneyi-baslat → hiz-olcumu → sonucu-kaydet → soru-paneli
 - **Başlangıç:** v0=1; F1 3 N sola (kapalı); net 0 N
@@ -110,7 +110,7 @@
 
 - **Soru:** İlerleyen yarış arabasına hareket yönünde net kuvvet uygula.
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sol 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** vehicles/car-blue, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** soru-paneli → deneyi-baslat → hiz-olcumu → sonucu-kaydet → soru-paneli
 - **Başlangıç:** v0=1; F1 4 N sağa (kapalı); net 0 N
@@ -123,7 +123,7 @@
 
 - **Soru:** Hedefe hızlı yaklaşan arabayı ters yönlü net kuvvetle yavaşlat.
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sol 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** vehicles/car-blue, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** soru-paneli → deneyi-baslat → hiz-olcumu → sonucu-kaydet → soru-paneli
 - **Başlangıç:** v0=1; F1 4 N sola (kapalı); net 0 N
@@ -318,12 +318,12 @@
 
 - **Soru:** İki robotun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.
 - **Arka plan / sahne:** arena / mixed
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sağ 2. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sol 1. sıra); robot-yellow (F2, pull, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/crate-hazard, ropes/rope-straight, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** uygulama-noktasi → uygulama-noktasi
 - **Başlangıç:** v0=0; F1 3 N sağa, F2 2 N sağa; net 5 N
 - **Beklenen sonuç:** — Çözüm: Farklı noktalardan kuvvet uygulanabilir.
-- **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
+- **Animasyonlar:** robot-blue.push, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
 - **Doğrulama:** uygulama noktası = Sol yüzey (iten robot) | uygulama noktası = Sağ yüzey (halat halkası)
 - **Yanlışta öğretim/telafi:** E_POINT→S4; tekrar seviyeleri: 4; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
@@ -1501,12 +1501,12 @@
 
 - **Soru:** Sabit hızlı araçta ileri çekiş 8 N, geri direnç 8 N; bileşkeyi bul.
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sol 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** vehicles/car-blue, arena-props/cone, arena-props/flag-finish, measure/ruler
 - **Öğrenci işlemleri (araç sırası):** kuvvet-oku-cetveli
 - **Başlangıç:** v0=1; F1 8 N sağa, F2 8 N sola; net 0 N
 - **Beklenen sonuç:** — Çözüm: 0 N.
-- **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
+- **Animasyonlar:** robot-blue.pull, student-girl.point, student.happy|think (geri bildirim)
 - **Doğrulama:** ok = 0 kare (ölçek 1 kare = 1 N → 0 N)
 - **Yanlışta öğretim/telafi:** E_BAL_MOVING→S19; tekrar seviyeleri: 19; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
@@ -2177,12 +2177,12 @@
 
 - **Soru:** Alışveriş arabasında ileri 18 N itme, geri 6 N direnç; bileşke?
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sol 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, push, sol 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/crate-cart, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** sayi-tuslari → soru-paneli
 - **Başlangıç:** v0=1; F1 18 N sağa, F2 6 N sola; net 12 N
 - **Beklenen sonuç:** — Çözüm: 12 N ileri.
-- **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
+- **Animasyonlar:** robot-blue.push, student-girl.point, student.happy|think (geri bildirim)
 - **Doğrulama:** sayı = 12 N | seçim = "İleri"
 - **Yanlışta öğretim/telafi:** E_APPLY→S28; tekrar seviyeleri: 28; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
@@ -2190,12 +2190,12 @@
 
 - **Soru:** Sabit hızlı bisiklette ileri 15 N, geri direnç bilinmiyor.
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sol 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** vehicles/car-blue, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** sayi-tuslari
 - **Başlangıç:** v0=1; F1 15 N sağa, F2 ? N sola; net 15 N
 - **Beklenen sonuç:** — Çözüm: 15 N geri.
-- **Animasyonlar:** robot-blue.pull, robot-yellow.idle, student-girl.point, student.happy|think (geri bildirim)
+- **Animasyonlar:** robot-blue.pull, student-girl.point, student.happy|think (geri bildirim)
 - **Doğrulama:** sayı = 15 N
 - **Yanlışta öğretim/telafi:** E_APPLY→S28; tekrar seviyeleri: 28; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
@@ -2229,12 +2229,12 @@
 
 - **Soru:** İleri hareketli araçta ileri 40 N, geri direnç 55 N.
 - **Arka plan / sahne:** arena / cart
-- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sol 1. sıra); rehber student-girl (point)
+- **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** vehicles/car-blue, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** sayi-tuslari → soru-paneli
 - **Başlangıç:** v0=1; F1 40 N sağa, F2 55 N sola; net -15 N
 - **Beklenen sonuç:** — Çözüm: 15 N geri; başlangıçta yavaşlar.
-- **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
+- **Animasyonlar:** robot-blue.pull, student-girl.point, student.happy|think (geri bildirim)
 - **Doğrulama:** sayı = 15 N | seçim = "Geri; araç başlangıçta yavaşlar"
 - **Yanlışta öğretim/telafi:** E_APPLY→S28; tekrar seviyeleri: 28; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 

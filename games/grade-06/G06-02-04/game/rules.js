@@ -74,7 +74,7 @@
     return {
       id, variant, question: variant ? src.question : content.question, solution: content.solution, skill: content.skill,
       mode: content.mode, misconception: content.misconception, repair: content.repair, reviewLevels: content.reviewLevels,
-      scene: src.scene || 'lab', obj: src.obj || null, claim: src.claim || null,
+      scene: src.scene || 'lab', obj: src.obj || null, claim: src.claim || null, target: src.target || 0,
       forces: (src.forces || []).map((f, i) => ({ ...f, id: `F${i + 1}`, on: !f.off })),
       forces2: src.forces2 ? src.forces2.map((f, i) => ({ ...f, id: `F${i + 1}`, on: !f.off })) : null,
       trio: src.trio || null, v0: src.v0 ?? 0, v02: src.v02 ?? src.v0 ?? 0,

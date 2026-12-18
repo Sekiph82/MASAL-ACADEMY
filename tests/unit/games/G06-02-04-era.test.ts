@@ -81,7 +81,7 @@ describe(`${ID} görev yapılandırması (200 görev)`, () => {
       const c = CFG[id];
       for (const k of ['background', 'scene', 'actors', 'guide', 'objects', 'toolOrder', 'initial', 'expected', 'animations', 'validation', 'remediation']) expect(c, `${id}.${k}`).toHaveProperty(k);
       expect(['arena', 'lab', 'depot']).toContain(c.background);
-      if (['tug', 'push', 'push2', 'cart', 'mixed', 'ball', 'lift'].includes(c.scene)) expect(c.actors.length, id).toBe(c.initial.forces.length);
+      if (['tug', 'push', 'push2', 'cart', 'mixed', 'ball', 'lift'].includes(c.scene)) expect(c.actors.length, id).toBe(c.initial.forces.filter((f: any) => f.role !== 'none' && !/direnç|sürtünme|hava/i.test(f.label || '')).length); // direnç kuvvetinin robotu yok
     }
     expect(ids.every((id) => CFG[id] || !/^\d{3}$/.test(id))).toBe(true);
   });

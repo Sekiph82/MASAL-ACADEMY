@@ -18,7 +18,8 @@ export async function mebSection(gameId) {
   const units = map[gameId] || [];
   if (!idx) { note('MEB soruları sınıf girişiyle açılır (internet bağlantısı ve sınıf hesabı gerekir).'); return card; }
   if (!units.length) { note('Bu oyunun konusuyla eşleşen MEB ünitesi henüz belirlenmedi.'); return card; }
-  const pool = idx.questions.filter((q) => units.some((u) => u.ders === q.ders && u.unite === q.unite));
+  // ünite birden çok konu içerebilir: eşlemede ids varsa yalnız oyunun konusuna uyan sorular alınır
+  const pool = idx.questions.filter((q) => units.some((u) => u.ders === q.ders && u.unite === q.unite && (!u.ids || u.ids.includes(q.id))));
   const log = mebLog();
   const titles = units.map((u) => idx.units.find((x) => x.ders === u.ders && x.unite === u.unite)?.title || `${u.unite}. ünite`);
   card.append(h('p', {}, `${DERS[units[0].ders] || ''} — ${titles.join(' • ')}`),

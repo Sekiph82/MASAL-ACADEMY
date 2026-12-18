@@ -43,6 +43,11 @@
     padding: 14px 22px; border-radius: 18px; background: #1a0f4fe6; border: 1px solid #b197fc88; color: #f3f0ff;
     font: 600 20px/1.35 system-ui, "Segoe UI", Roboto, sans-serif; text-align: center; box-shadow: 0 10px 28px #05021a99; z-index: 9; }
   .toast[hidden] { display: none; }
+  /* Bugünkü Görev kartı: en son oynanan oyun (arka plandaki Kuvvet görseli yerine) */
+  .cont-art { position: absolute; left: 64.7%; top: 22.9%; width: 15%; height: 14%; border-radius: 1.1cqw 0 0 1.1cqw; background: #13235f center / cover no-repeat; }
+  .cont-ttl { position: absolute; left: 79.7%; top: 22.9%; width: 15.2%; height: 14%; margin: 0; display: flex; align-items: center; padding: 0 .8cqw; box-sizing: border-box;
+    border-radius: 0 1.1cqw 1.1cqw 0; background: #1d3a9c; color: #fff; font-weight: 800; font-size: 1.9cqw; line-height: 1.1; white-space: normal; text-shadow: 0 .12cqw .25cqw #0a1446cc; }
+  .cont-art[hidden], .cont-ttl[hidden] { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (prefers-reduced-motion: reduce) { .hit { transition: none; } }
 </style>
@@ -63,7 +68,8 @@
   <button class="hit h-set" type="button" data-go="ogrenci-ayar.html">Ayarlar</button>
   <button class="hit h-all" type="button" data-go="derslerim.html">6. Sınıf Tüm Dersler</button>
   <button class="hit h-lessons" type="button" data-go="derslerim.html">Derslere Git</button>
-  <button class="hit h-cont" type="button" data-go="../?oyun=G06-02-04">Bugünkü Görev: Kuvvet ve Hareket — Devam Et</button>
+ <div class="cont-art" id="contArt" hidden></div><p class="cont-ttl" id="contTtl" hidden></p>
+  <button class="hit h-cont" id="cont" type="button" data-go="../?oyun=G06-02-04">Bugünkü Görev: Kuvvet ve Hareket — Devam Et</button>
   <button class="hit" style="left:63%;top:15.5%;width:33%;height:7%;border-radius:2cqw" type="button" data-go="ogrenci-gorevler.html">Bugünkü Görevler</button>
   <button class="hit h-prog" type="button" data-go="ogrenci-ilerleme.html">İlerlemem</button>
   <button class="hit h-rank" type="button" data-go="ogrenci-rutbe.html">Rütbem</button>
@@ -100,7 +106,19 @@
     if (b.dataset.go) location.href = b.dataset.go;
     else { const m = SAY[b.dataset.say]; say(typeof m === 'function' ? m() : m); }
   }));
-  loadStudent().then((s) => { st = s; render(); });
+  loadStudent().then(async (s) => {
+    st = s; render();
+    // Devam Et: öğrencinin en son oynadığı oyun (kayıt zamanına göre); kayıt yoksa varsayılan Kuvvet Arenası kalır
+    const last = Object.entries(s.savedAt || {}).sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (!last || last === 'G06-02-04') return;
+    try {
+      const cat = await (await fetch('../catalog.json')).json();
+      const g = cat.subjects.flatMap((x) => x.games).find((x) => x.id === last); if (!g) return;
+      $('cont').dataset.go = `../?oyun=${encodeURIComponent(last)}`; $('cont').textContent = `Son oynadığın oyun: ${g.title} — Devam Et`;
+      $('contArt').style.backgroundImage = `url("../oyun-resim/${last}.webp")`; $('contTtl').textContent = g.title;
+      $('contArt').hidden = false; $('contTtl').hidden = false;
+    } catch { /* katalog yoksa varsayılan kart */ }
+  });
 </script>
 </body>
 </html>

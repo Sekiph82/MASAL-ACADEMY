@@ -48,7 +48,7 @@ body.append(h('div', { class: 'row', style: { margin: '1.2cqw 0 .2cqw', flexWrap
   h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = `ogrenci-oyunlar.html?d=${s.id}`) }, '🎮 Tüm Oyunlar'),
   h('button', { class: 'btn blue', type: 'button', onclick: () => (location.href = 'ogrenci-ilerleme.html') }, '📊 Genel İlerlemem')));
 if (soon.length) body.append(h('h2', { class: 'sec' }, `Hazırlanan konular (${soon.length})`),
-  h('div', { class: 'grid', style: { '--cols': 4 } }, soon.map((x) => h('div', { class: 'card' }, h('h3', {}, `🔒 ${x.name}`), h('p', { class: 'muted' }, x.topic)))),
+  h('div', { class: 'grid', style: { '--cols': 4 } }, soon.map((x) => h('div', { class: 'card' }, h('div', { class: 'art', style: { ...artStyle(x.id, s.id), height: '6cqw' } }), h('h3', {}, x.name), h('p', { class: 'muted' }, x.topic), h('span', { class: 'chip lock' }, '🔒 Hazırlanıyor')))),
   h('p', { class: 'card muted', style: { marginTop: '1cqw' } }, 'Konular adaydır; resmî 2026-2027 programıyla doğrulanması sürüyor.'));
 </script>
 </body>

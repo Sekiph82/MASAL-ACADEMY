@@ -34,7 +34,7 @@
     run('Robot itiyor. Deneyi başlat ve sandığın gittiği yönü izle.'),
   ] });
   def('002', { scene: 'tug', forces: [L(3, { off: true })], target: -1, steps: [
-    pick('Sandık halatla sana (sola) bağlı. Güvenli bölgeye getirmek için ne yaparsın?', ['Halatı kendine doğru çek', 'Sandığı senden uzağa it', 'Halatı bırak'], 0,
+    pick('Sandık halatla soldaki robota bağlı. Sandığı soldaki güvenli bölgeye getirmek için robot ne yapmalı?', ['Halatı kendine doğru çekmeli', 'Sandığı kendinden uzağa itmeli', 'Halatı bırakmalı'], 0,
       { fx: [{ on: [0] }, { dirs: [1], on: [0] }, {}], err: 'E_PUSHPULL' }),
     run('Robot halatı çekiyor. Deneyi başlat.'),
   ] });
@@ -46,7 +46,7 @@
     pick('Şimdi çek: kapı hangi yöne gitti?', ['Senden uzağa', 'Sana doğru'], 1, { err: 'E_PUSHPULL' }),
     pick('İki denemeyi karşılaştır.', ['Aynı kapıya farklı yönlerde kuvvet uygulanabilir', 'Kapı yalnız itilerek açılır', 'Çekme kuvvet sayılmaz'], 0, { err: 'E_PUSHPULL' }),
   ] });
-  def('005', { scene: 'tug', forces: [L(3, { off: true })], target: -1, steps: [
+  def('005', { scene: 'tug', forces: [L(3, { off: true, gap: 150, ropeFrom: 1 })], steps: [
     pick('Robot sandığa ulaşamıyor. Hangi aracı seçmeli?', ['Halat', 'Kısa sopa', 'Hiçbiri, beklemeli'], 0, { err: 'E_PUSHPULL' }),
     pick('Halatla sandığı robota doğru getirmek için hangi kuvvet uygulanır?', ['Çekme', 'İtme'], 0, { fx: [{ on: [0] }, { dirs: [1], on: [0] }], err: 'E_PUSHPULL' }),
     run(),
@@ -59,19 +59,19 @@
   ] });
 
   // ---------------------------------------------------------------- Seviye 2 · Kuvvetin etkileri
-  def('007', { scene: 'cart', obj: 'car', forces: [R(3, { off: true })], v0: 0, steps: [
+  def('007', { scene: 'cart', obj: 'car', forces: [R(3, { off: true, role: 'push' })], v0: 0, steps: [
     pick('Duran oyuncak araba. Hareket ettirmek için ne yaparsın?', ['Arabaya kuvvet uygula (it)', 'Hiçbir şey yapma'], 0, { fx: [{ on: [0] }, {}], err: 'E_EFFECT' }),
     run(), pick('Kuvvet duran arabaya ne yaptı?', ['Hareket ettirdi', 'Şeklini değiştirdi', 'Hiçbir etkisi olmadı'], 0, { err: 'E_EFFECT' }),
   ] });
-  def('008', { scene: 'ball', forces: [L(3, { off: true })], v0: 1, steps: [
+  def('008', { scene: 'ball', forces: [L(3, { off: true, role: 'push' })], v0: 1, steps: [
     pick('Top sağa doğru yuvarlanıyor. Durdurmak için hangi yönde kuvvet uygularsın?', ['Hareketine ters yönde (sola)', 'Hareketiyle aynı yönde (sağa)'], 0, { fx: [{ on: [0] }, { on: [0], dirs: [1] }], err: 'E_EFFECT' }),
     run('Kuvveti uygula ve izle.'), pick('Sonuç?', ['Kuvvet hareket eden topu durdurabilir', 'Hareket eden cisim durdurulamaz'], 0, { err: 'E_EFFECT' }),
   ] });
-  def('009', { scene: 'cart', obj: 'car', forces: [R(4, { off: true })], v0: 1, steps: [
+  def('009', { scene: 'cart', obj: 'car', forces: [R(4, { off: true, role: 'push' })], v0: 1, steps: [
     pick('Araba sağa ilerliyor. Hızlanması için net kuvveti hangi yönde uygularsın?', ['Hareket yönünde (sağa)', 'Harekete ters (sola)'], 0, { fx: [{ on: [0] }, { on: [0], dirs: [-1] }], err: 'E_EFFECT' }),
     run(), pick('Araba ne yaptı?', ['Hızlandı', 'Yavaşladı', 'Aynı süratle gitti'], 0, { err: 'E_EFFECT' }),
   ] });
-  def('010', { scene: 'cart', obj: 'car', forces: [L(4, { off: true })], v0: 1, steps: [
+  def('010', { scene: 'cart', obj: 'car', forces: [L(4, { off: true, role: 'push' })], target: 1, v0: 1, steps: [
     pick('Araba hedefe hızla yaklaşıyor (sağa). Yavaşlatmak için net kuvvet hangi yönde olmalı?', ['Harekete ters (sola)', 'Hareket yönünde (sağa)'], 0, { fx: [{ on: [0] }, { on: [0], dirs: [1] }], err: 'E_EFFECT' }),
     run(), pick('Başlangıçta ne oldu?', ['Araba yavaşladı', 'Araba hızlandı', 'Araba anında geri döndü'], 0, { err: 'E_EFFECT' }),
   ] });
@@ -332,7 +332,7 @@
   def('132', { scene: 'cart', forces: [L(4)], v0: 1, stages: ['slower', 'stop', 'startL'], steps: [run('Sola net kuvveti sürdür, izle.'), order('Aşamaları sırala.', ['Yavaşlama', 'Durma', 'Sola hareket'], { err: 'E_BRAKE' })] });
   def('133', { scene: 'cart', forces: [R(4, { tog: true }), L(4, { off: true, tog: true })], v0: -1, stages: ['slower', 'stop'], steps: [run('Sola ilerleyen araba sağ net kuvvetle duruyor. İzle.'), set('Durduğu anda dengele: sola 4 N ekle.', { on: [0, 1] }, { err: 'E_BRAKE' }), pick('Sonra ne olur?', MOVE_START, 0, { err: 'E_BAL_STILL' })] });
   def('134', { scene: 'cart', forces: [L(4)], v0: 1, steps: [pick('Sağa giden arabayı geri dönmeden yavaşlatmak için ters net kuvveti ne zaman kaldırırsın?', ['Araba durmadan önce', 'Araba durduktan çok sonra', 'Hiç kaldırmam'], 0, { err: 'E_BRAKE', fx: [{ stages: ['slower', 'steady'] }, { stages: ['slower', 'stop', 'startL'] }, { stages: ['slower', 'stop', 'startL'] }] }), run()] });
-  def('135', { scene: 'cart', forces: [R(4)], v0: 0, steps: [
+  def('135', { scene: 'cart', forces: [R(4)], target: 1, v0: 0, steps: [
     pick('1. aşama: hızlandırmak için net kuvvet?', ['Sağa', 'Sola', 'Sıfır'], 0, { err: 'E_BRAKE', fx: [{ stages: ['startR'] }, { stages: ['startL'] }, { stages: ['still'] }] }),
     pick('2. aşama: yavaşlatmak için?', ['Sola', 'Sağa', 'Sıfır'], 0, { err: 'E_BRAKE', fx: [{ stages: ['startR', 'slower'] }, { stages: ['startR', 'faster'] }, { stages: ['startR', 'steady'] }] }),
     pick('3. aşama: hedefte durunca?', ['Net kuvveti sıfırla', 'Sola net kuvveti sürdür'], 0, { err: 'E_BRAKE', fx: [{ stages: ['startR', 'slower', 'stop'] }, { stages: ['startR', 'slower', 'stop', 'startL'] }] }),
@@ -385,7 +385,7 @@
   def('170', { scene: 'lift', obj: 'lift', forces: [UP(6000), DN(6000)], big: true, v0: 1, steps: [num('Sabit hızla yukarı çıkan asansör: yukarı 6000 N, aşağı 6000 N. Bileşke?', 0, { err: 'E_APPLY' }), pick('Hareket?', ['Sabit hızla sürer', 'Durur', 'Hızlanır'], 0, { err: 'E_BAL_MOVING' })] });
   def('171', { scene: 'lift', forces: [DN(100, { label: 'ağırlık' }), UP(0, { label: 'çekme', q: true })], big: true, v0: 0, steps: [pick('Duran 100 N yükü yukarı hareket ettirmek için hangi çekme?', ['80 N', '100 N', '120 N'], 2, { err: 'E_APPLY', why: { 0: '80 − 100 = 20 N aşağı; yük kalkmaz.', 1: '100 − 100 = 0 N; yük durmaya devam eder.' } }), num('Net kuvvet kaç N (yukarı)?', 20, { err: 'E_APPLY' })] });
   def('172', { scene: 'cart', obj: 'car', forces: [R(40, { label: 'ileri' }), L(55, { label: 'direnç' })], big: true, v0: 1, steps: [num('İleri 40 N, geri direnç 55 N. Bileşke kaç N?', 15, { err: 'E_APPLY' }), pick('Yön ve ilk değişim?', ['Geri; araç başlangıçta yavaşlar', 'İleri; hızlanır'], 0, { err: 'E_APPLY' })] });
-  def('173', { scene: 'cart', obj: 'crate', forces: [R(4)], v0: 0, steps: [
+  def('173', { scene: 'cart', obj: 'crate', forces: [R(4)], target: 1, v0: 0, steps: [
     pick('Depo robotu: sandığı başlat. Net kuvvet?', ['Sağa', 'Sola', 'Sıfır'], 0, { err: 'E_APPLY', fx: [{ stages: ['startR'] }, { stages: ['startL'] }, { stages: ['still'] }] }),
     pick('Hedefe yaklaşırken yavaşlat.', ['Sola net kuvvet', 'Sağa net kuvvet'], 0, { err: 'E_APPLY', fx: [{ stages: ['startR', 'slower'] }, { stages: ['startR', 'faster'] }] }),
     pick('Hedefte durunca?', ['Net kuvveti sıfırla', 'Sola net kuvvet sürsün'], 0, { err: 'E_APPLY', fx: [{ stages: ['startR', 'slower', 'stop'] }, { stages: ['startR', 'slower', 'stop', 'startL'] }] }),

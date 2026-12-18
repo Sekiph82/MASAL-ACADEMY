@@ -46,6 +46,7 @@
   "world.scale": "1 kare = {s} N",
   "world.zeroed": "Sıfırlandı ✓",
   "world.claimer": "Kıvılcım",
+  "world.target": "HEDEF",
   "world.netLive": "Bileşke: {n} N {d}",
   "world.combos": "farklı çözüm {k}/{n}",
   "world.orderEmpty": "Adımları sırayla seç.",
