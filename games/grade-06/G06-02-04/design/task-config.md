@@ -2214,7 +2214,7 @@
 
 ## 171 · S28 Günlük hayat ve mühendislik · öğrenme
 
-- **Soru:** Duran 100 N ağırlıklı yükü yukarı hareket ettirmek için 80,100,120 N seçeneklerinden seç.
+- **Soru:** Duran 100 N ağırlıklı yükü yukarı hareket ettirmek için 80 N, 100 N ve 120 N seçeneklerinden seç.
 - **Arka plan / sahne:** depot / lift
 - **Karakterler:** robot-blue (F1, pull-down, yükün yanında); robot-yellow (F2, lift, yükün yanında); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/toolbox
@@ -2370,7 +2370,7 @@
 
 ## 183 · S30 Bağımsız akademik sınav · bağımsız ölçme
 
-- **Soru:** Aynı yönde 8,12,5 N kuvvet uygulanıyor. Bileşke büyüklüğü?
+- **Soru:** Aynı yönde 8 N, 12 N ve 5 N kuvvet uygulanıyor. Bileşke büyüklüğü?
 - **Arka plan / sahne:** arena / push
 - **Karakterler:** robot-blue (F1, push, sol 1. sıra); robot-yellow (F2, push, sol 2. sıra); robot-green (F3, push, sol 3. sıra); rehber student-boy (think)
 - **Nesneler / ölçüm araçları:** crates/crate-wood, arena-props/cone, arena-props/flag-finish
@@ -2513,7 +2513,7 @@
 
 ## 194 · S31 Beceri temelli final · bağımsız ölçme
 
-- **Soru:** Halat yarışında A takımı sola 12,8,10 N; B takımı sağa 14,9 N uygular. Bileşke ve B'nin denge için ek kuvveti?
+- **Soru:** Halat yarışında A takımı sola 12 N, 8 N ve 10 N; B takımı sağa 14 N ve 9 N uygular. Bileşke ve B'nin denge için ek kuvveti?
 - **Arka plan / sahne:** arena / tug
 - **Karakterler:** robot-blue (F1, pull, sol 1. sıra); robot-yellow (F2, pull, sol 2. sıra); robot-green (F3, pull, sol 3. sıra); robot-orange (F4, pull, sağ 1. sıra); robot-pink (F5, pull, sağ 2. sıra); rehber student-boy (think)
 - **Nesneler / ölçüm araçları:** crates/crate-hazard, ropes/rope-straight, arena-props/cone, arena-props/flag-finish
@@ -2526,7 +2526,7 @@
 
 ## 195 · S31 Beceri temelli final · bağımsız ölçme
 
-- **Soru:** Özdeş duran arabalara eşit süre aynı yönde 2,5,8 N net kuvvet uygulanıyor. Hangisinin hareketi daha fazla değişir? Bağımsız, bağımlı ve kontrol değişkenlerini yaz.
+- **Soru:** Özdeş duran arabalara eşit süre aynı yönde 2 N, 5 N ve 8 N net kuvvet uygulanıyor. Hangisinin hareketi daha fazla değişir? Bağımsız, bağımlı ve kontrol değişkenlerini yaz.
 - **Arka plan / sahne:** lab / lab
 - **Karakterler:** —; rehber student-boy (think)
 - **Nesneler / ölçüm araçları:** research/card-notes
