@@ -1,0 +1,5072 @@
+{
+  "broadcasts": [
+    {
+      "id": "B30",
+      "kind": "radyo tiyatrosu",
+      "title": "Kapıdaki Ayakkabılar",
+      "theme": 3,
+      "seconds": 32,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "sfx": "kapı zili, ardından kapının açılma sesi",
+          "pause": false,
+          "text": "Emir, yaz tatilinde mektup arkadaşı Haruto'nun ailesini ziyaret etmek için Japonya'ya gitmişti. İlk akşam kapıyı Haruto'nun annesi açtı."
+        },
+        {
+          "n": 2,
+          "speaker": "Emir",
+          "tone": "heyecanlı",
+          "sfx": "ayakkabıyla ahşap zeminde yürüyen ayak sesleri",
+          "pause": false,
+          "text": "Merhaba! Davetiniz için çok teşekkür ederim. İçerisi ne kadar güzel!"
+        },
+        {
+          "n": 3,
+          "speaker": "Haruto'nun annesi",
+          "tone": "şaşkın",
+          "pause": true,
+          "text": "Hoş geldin Emir... Hı... Buyur."
+        },
+        {
+          "n": 4,
+          "speaker": "Haruto",
+          "tone": "fısıltı",
+          "pause": false,
+          "text": "Emir, ayakkabıların... Bizde evin içine ayakkabıyla girilmez."
+        },
+        {
+          "n": 5,
+          "speaker": "Emir",
+          "tone": "mahcup",
+          "sfx": "ayakkabı çıkarma sesi, hafif gülüşmeler",
+          "pause": false,
+          "text": "Eyvah, hemen çıkarıyorum! Bizim evde de girişte terlik giyeriz aslında. Heyecandan unuttum."
+        },
+        {
+          "n": 6,
+          "speaker": "Haruto'nun annesi",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Önemli değil. Al bakalım, bu terlikler senin için."
+        }
+      ]
+    },
+    {
+      "id": "B31",
+      "kind": "dinleyici hattı",
+      "title": "Yeni Şehrin İlk Kışı",
+      "theme": 3,
+      "seconds": 41,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Burak",
+          "tone": "neşeli",
+          "sfx": "telefon bağlantı sesi",
+          "pause": false,
+          "text": "Dinleyici hattımız açık. Merhaba, kiminle görüşüyoruz?"
+        },
+        {
+          "n": 2,
+          "speaker": "Zeynep",
+          "tone": "çekingen ve yavaş",
+          "pause": true,
+          "text": "Merhaba... Ben Zeynep. Bu yıl Antalya'dan Erzurum'a taşındık. İlk hafta okulda kimseyi tanımıyordum. Teneffüslerde pencereden karı izliyordum."
+        },
+        {
+          "n": 3,
+          "speaker": "Sunucu Burak",
+          "tone": "meraklı",
+          "pause": false,
+          "text": "Kar mı? Antalya'da pek kar görmüyorsunuzdur."
+        },
+        {
+          "n": 4,
+          "speaker": "Zeynep",
+          "tone": "sesi canlanarak",
+          "pause": false,
+          "text": "Hiç görmemiştim! Sonra sınıftan Kerem ile Aylin beni kartopu oynamaya çağırdı. Kartopu yapmayı bilmiyordum, gülerek öğrettiler."
+        },
+        {
+          "n": 5,
+          "speaker": "Zeynep",
+          "tone": "neşeli",
+          "pause": false,
+          "text": "Ben de onlara yazın denizde nasıl yüzüleceğini öğreteceğim. Söz verdim, tatilde Antalya'ya gelecekler."
+        },
+        {
+          "n": 6,
+          "speaker": "Sunucu Burak",
+          "tone": "sıcak",
+          "sfx": "arka planda çocuk sesleri ve kapı zili",
+          "pause": false,
+          "text": "Ne güzel bir değiş tokuş! Zeynep, arkandan gelen o sesler kimin?"
+        },
+        {
+          "n": 7,
+          "speaker": "Zeynep",
+          "tone": "gülerek, hızlı",
+          "pause": false,
+          "text": "Kerem ile Aylin! Kapıda beni bekliyorlar; kardan adam yapacağız. Görüşürüz!"
+        }
+      ]
+    },
+    {
+      "id": "B32",
+      "kind": "telsiz",
+      "title": "Göç Yolunda Telsiz",
+      "theme": 3,
+      "seconds": 33,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Nehir",
+          "tone": "sakin",
+          "sfx": "telsiz cızırtısı",
+          "pause": false,
+          "text": "Defne, sesin geliyor mu? Toroslar'daki yayla göçünü anlatıyordun."
+        },
+        {
+          "n": 2,
+          "speaker": "Defne",
+          "tone": "nefes nefese",
+          "sfx": "keçi çanları, rüzgâr",
+          "pause": false,
+          "text": "Geliyor! Ayşe Nine'nin ailesiyle yaylaya çıkıyoruz. Keçiler önde, biz arkadayız. Yokuş bitmek bilmiyor!"
+        },
+        {
+          "n": 3,
+          "speaker": "Defne",
+          "tone": "alçak sesle",
+          "sfx": "uzaktan gelen gök gürültüsü",
+          "pause": true,
+          "text": "Bir saniye... Ayşe Nine durdu, uzun uzun dağın tepesine baktı."
+        },
+        {
+          "n": 4,
+          "speaker": "Ayşe Nine",
+          "tone": "kararlı ve sakin",
+          "pause": false,
+          "text": "Bulut dağın ardından geliyor. Çadırı şimdi kuralım; yola sabah devam ederiz."
+        },
+        {
+          "n": 5,
+          "speaker": "Defne",
+          "tone": "hızlı",
+          "sfx": "kazık çakma sesleri, hızlı ayak sesleri",
+          "pause": false,
+          "text": "Herkes hızla çalışıyor. Çocuklar keçileri büyük ağaçların altına topluyor, çuvalları çadırın içine taşıyor."
+        },
+        {
+          "n": 6,
+          "speaker": "Spiker Nehir",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Teşekkürler Defne. Yarın sabah yine bağlanacağız."
+        }
+      ]
+    },
+    {
+      "id": "B33",
+      "kind": "podcast",
+      "title": "Komşumun Dili",
+      "theme": 3,
+      "seconds": 45,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Mert",
+          "tone": "sakin",
+          "sfx": "kısa jingle",
+          "pause": false,
+          "text": "Farklı Pencereler'e hoş geldiniz. Bugünkü konuğum Ece."
+        },
+        {
+          "n": 2,
+          "speaker": "Ece",
+          "tone": "hızlı ve heyecanlı",
+          "pause": false,
+          "text": "Merhaba! Geçen yıl yan dairemize Melis Abla taşındı. Melis Abla işitme engelli; işaret diliyle konuşuyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Ece",
+          "tone": "yavaşlayarak",
+          "pause": true,
+          "text": "İlk gün merdivende karşılaştık. El salladım, o da elleriyle bir şey söyledi. Anlamadım... Öylece kaldım."
+        },
+        {
+          "n": 4,
+          "speaker": "Ece",
+          "tone": "kararlı",
+          "pause": false,
+          "text": "O akşam videolardan 'merhaba' ve 'teşekkür ederim' işaretlerini öğrendim. Yanlış yapınca baştan başladım, defalarca çalıştım."
+        },
+        {
+          "n": 5,
+          "speaker": "Ece",
+          "tone": "gülerek",
+          "sfx": "kapı zili",
+          "pause": false,
+          "text": "Ertesi gün kapısını çaldım ve işaretle 'merhaba' dedim. Melis Abla'nın yüzü aydınlandı! Şimdi her hafta bana yeni bir işaret öğretiyor."
+        },
+        {
+          "n": 6,
+          "speaker": "Sunucu Mert",
+          "tone": "meraklı",
+          "pause": false,
+          "text": "Peki sen ona ne öğretiyorsun?"
+        },
+        {
+          "n": 7,
+          "speaker": "Ece",
+          "tone": "düşünceli",
+          "pause": false,
+          "text": "Ben de sevdiğim kitaplardan cümleler yazıp gösteriyorum. Bazen yazıyla, bazen işaretle anlaşıyoruz."
+        }
+      ]
+    },
+    {
+      "id": "B34",
+      "kind": "belgesel",
+      "title": "Kutuplar Karışmasın",
+      "theme": 3,
+      "seconds": 36,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Belgeselci Oya",
+          "tone": "meraklı",
+          "pause": false,
+          "text": "Dünyanın iki ucunda iki buz dünyası var: Kuzey Kutbu ve Güney Kutbu. İkisi de çok soğuk ama birbirine karıştırılmamalı."
+        },
+        {
+          "n": 2,
+          "speaker": "Belgeselci Oya",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Kutup ayıları kuzeyde, Kuzey Kutbu çevresinde yaşar."
+        },
+        {
+          "n": 3,
+          "speaker": "Belgeselci Oya",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Penguenlerin neredeyse tamamı ise güney yarım kürede yaşar. Antarktika, onların en bilinen yurdudur."
+        },
+        {
+          "n": 4,
+          "speaker": "Belgeselci Oya",
+          "tone": "gülümseyerek",
+          "pause": false,
+          "text": "Yani doğada bir kutup ayısıyla bir penguenin karşılaşması beklenmez."
+        },
+        {
+          "n": 5,
+          "speaker": "Belgeselci Oya",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Kuzey Kutbu'nun büyük bölümü donmuş bir okyanustur. Antarktika ise buzla kaplı bir kıtadır."
+        },
+        {
+          "n": 6,
+          "speaker": "Belgeselci Oya",
+          "tone": "merak uyandıran",
+          "pause": true,
+          "text": "Peki hangisi daha soğuk? Cevap ekrandaki termometrelerde."
+        }
+      ],
+      "screen": [
+        {
+          "n": 2,
+          "kind": "görsel",
+          "desc": "Dünya haritası; kuzey uçta bir kutup ayısı simgesi."
+        },
+        {
+          "n": 3,
+          "kind": "görsel",
+          "desc": "Dünya haritası; Antarktika çevresinde penguen simgeleri."
+        },
+        {
+          "n": 4,
+          "kind": "görsel",
+          "desc": "Bir kutup ayısı ve bir penguen çizimi, aralarında kırmızı çarpı; altında 'Doğada karşılaşmazlar' yazısı."
+        },
+        {
+          "n": 5,
+          "kind": "görsel",
+          "desc": "Yan yana iki kesit çizimi: Solda buz tabakasının altında deniz suyu, sağda kalın buzun altında kaya ve toprak."
+        },
+        {
+          "n": 6,
+          "kind": "görsel",
+          "desc": "İki termometre: Antarktika'nın termometresi çok daha aşağıda; altında 'Antarktika, Kuzey Kutbu'ndan daha soğuktur.' yazısı."
+        }
+      ]
+    },
+    {
+      "id": "B35",
+      "kind": "tanıtım",
+      "title": "Dünya Çocuk Oyunları Şenliği",
+      "theme": 3,
+      "seconds": 27,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Kaan",
+          "tone": "neşeli",
+          "sfx": "davul ve çocuk sesleri",
+          "pause": false,
+          "text": "Okulumuzun bahçesinde cumartesi günü Dünya Çocuk Oyunları Şenliği var!"
+        },
+        {
+          "n": 2,
+          "speaker": "Sunucu Kaan",
+          "tone": "neşeli",
+          "pause": false,
+          "text": "Her sınıf, başka bir ülkede oynanan bir çocuk oyununu tanıtacak ve herkese öğretecek."
+        },
+        {
+          "n": 3,
+          "speaker": "Sunucu Kaan",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Altıncı sınıflar seksek köşesinde. Seksek pek çok ülkede oynanır ama çizimi ve kuralları ülkeden ülkeye değişir."
+        },
+        {
+          "n": 4,
+          "speaker": "Sunucu Kaan",
+          "tone": "uyarıcı",
+          "pause": false,
+          "text": "Şenliğe gelirken rahat ayakkabı giymeyi unutmayın."
+        },
+        {
+          "n": 5,
+          "speaker": "Sunucu Kaan",
+          "tone": "hızlı",
+          "pause": false,
+          "text": "Kayıt ve oyun saatleri için ekrana bakın. Hepinizi bekliyoruz!"
+        }
+      ],
+      "screen": [
+        {
+          "n": 1,
+          "kind": "görsel",
+          "desc": "Okul bahçesinde renkli flamalar ve oyun oynayan çocuklar."
+        },
+        {
+          "n": 3,
+          "kind": "görsel",
+          "desc": "Üç farklı seksek çizimi yan yana: kare kutulardan oluşan düz bir seksek, salyangoz gibi kıvrılan yuvarlak bir seksek ve uzun, merdiven biçimli bir seksek."
+        },
+        {
+          "n": 4,
+          "kind": "görsel",
+          "desc": "Spor ayakkabı simgesi; altında 'Rahat ayakkabı!' yazısı."
+        },
+        {
+          "n": 5,
+          "kind": "yazı",
+          "desc": "Kayıt: 10.00–10.30, kütüphane önü. Oyunlar: 10.30–12.30."
+        }
+      ]
+    },
+    {
+      "id": "B36",
+      "kind": "haber",
+      "title": "Martı Adası'nın Okul Teknesi",
+      "theme": 3,
+      "seconds": 27,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Seda",
+          "tone": "sakin",
+          "sfx": "haber jingle'ı",
+          "pause": false,
+          "text": "Martı Adası'ndaki ortaokulun öğrencileri her sabah okula tekneyle geliyor."
+        },
+        {
+          "n": 2,
+          "speaker": "Muhabir Tolga",
+          "tone": "canlı",
+          "sfx": "dalga ve tekne motoru sesi",
+          "pause": false,
+          "text": "Şu an okul teknesindeyim. Yolculuk yirmi dakika sürüyor. Öğrencilerin kimi kitap okuyor, kimi martıları izliyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Muhabir Tolga",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Kaptan Halil, yolculuk boyunca herkesin can yeleğini doğru giymesine dikkat ediyor."
+        },
+        {
+          "n": 4,
+          "speaker": "Muhabir Tolga",
+          "tone": "merak uyandıran",
+          "pause": true,
+          "text": "Peki, fırtınalı günlerde ne oluyor? Ekrandaki tabloya bakalım."
+        },
+        {
+          "n": 5,
+          "speaker": "Spiker Seda",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Martı Adası'ndan haberlerin devamı öğle bülteninde."
+        }
+      ],
+      "screen": [
+        {
+          "n": 1,
+          "kind": "görsel",
+          "desc": "Sırt çantalı öğrenciler iskelede tekneden iniyor."
+        },
+        {
+          "n": 3,
+          "kind": "görsel",
+          "desc": "Can yeleğinin nasıl giyileceğini gösteren üç adımlı çizim: yeleği giy, kemerleri tak, kayışları sık."
+        },
+        {
+          "n": 4,
+          "kind": "yazı",
+          "desc": "Rüzgâr çok sertse tekne kalkmaz; o gün dersler uzaktan, çevrim içi yapılır."
+        }
+      ]
+    },
+    {
+      "id": "B37",
+      "kind": "anons",
+      "title": "Sergi Rehberi: Dünya Çalgıları",
+      "theme": 3,
+      "seconds": 29,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Rehber",
+          "tone": "sakin",
+          "sfx": "hafif geleneksel müzik",
+          "pause": false,
+          "text": "Dünya Çalgıları Sergisi'ne hoş geldiniz. Bu salonda farklı ülkelerden çalgılar var."
+        },
+        {
+          "n": 2,
+          "speaker": "Rehber",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Sol taraftaki vitrinde telli çalgılar duruyor. Bağlama da bunlardan biri; telleri tezeneyle ya da parmaklarla çalınır."
+        },
+        {
+          "n": 3,
+          "speaker": "Rehber",
+          "tone": "sakin",
+          "sfx": "derin bir davul sesi",
+          "pause": false,
+          "text": "Ortadaki büyük vitrinde vurmalı çalgılar var. Şimdi duyduğunuz ses, bu vitrindeki büyük davula ait."
+        },
+        {
+          "n": 4,
+          "speaker": "Rehber",
+          "tone": "kararlı",
+          "pause": false,
+          "text": "Salondaki çalgılara dokunmak yasaktır. Yalnız dinleme köşesindeki çalgıları deneyebilirsiniz."
+        },
+        {
+          "n": 5,
+          "speaker": "Rehber",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Dinleme köşesinin yerini ekrandaki krokide görebilirsiniz. İyi gezmeler!"
+        }
+      ],
+      "screen": [
+        {
+          "n": 2,
+          "kind": "görsel",
+          "desc": "Vitrinde duran bir bağlama fotoğrafı; telleri ve yanında bir tezene görünüyor."
+        },
+        {
+          "n": 4,
+          "kind": "görsel",
+          "desc": "Kırmızı çarpılı el simgesi; yanında 'Dokunmayın' yazısı."
+        },
+        {
+          "n": 5,
+          "kind": "görsel",
+          "desc": "Salon krokisi: Dinleme köşesi salonun sağ arka köşesinde, merdivenin hemen yanında; yeşil bir yıldızla işaretli."
+        }
+      ]
+    },
+    {
+      "id": "B38",
+      "kind": "röportaj",
+      "title": "Yeni Bir Dil, Yeni Bir Dünya",
+      "theme": 3,
+      "seconds": 49,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Aslı",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Bugünkü konuğumuz Doruk, okulunun dil kulübünün başkanı. Doruk, sence yeni bir dil öğrenmek neden önemli?"
+        },
+        {
+          "n": 2,
+          "speaker": "Doruk",
+          "tone": "kararlı",
+          "pause": false,
+          "text": "Bence yeni bir dil, insana başka bir dünyanın kapısını açar. Kim istemez ki uzak bir ülkedeki arkadaşının şakasına gülebilmeyi?"
+        },
+        {
+          "n": 3,
+          "speaker": "Doruk",
+          "tone": "canlı",
+          "pause": false,
+          "text": "Örneğin kulübümüzden Nil, İspanyolca öğrendikten sonra mektup arkadaşının gönderdiği şarkıyı çeviri olmadan anladı. Sözlerin ne kadar komik olduğunu ancak o zaman fark etti."
+        },
+        {
+          "n": 4,
+          "speaker": "Doruk",
+          "tone": "duraksayarak",
+          "pause": true,
+          "text": "Bir de... geçen ay kulübümüz basketbol turnuvasında ikinci oldu. Çok sevindik."
+        },
+        {
+          "n": 5,
+          "speaker": "Sunucu Aslı",
+          "tone": "şaşkın",
+          "pause": false,
+          "text": "Tebrikler! Peki bu turnuvanın dille ne ilgisi var?"
+        },
+        {
+          "n": 6,
+          "speaker": "Doruk",
+          "tone": "gülerek",
+          "pause": false,
+          "text": "Haklısın, aklıma gelince söyleyiverdim. Asıl örneğim dedem: Almanya'da çalışırken komşularının dilini öğrenmiş. Bayramlarda onlara kendi dillerinde kart yazarmış; hâlâ mektuplaşıyorlar."
+        }
+      ]
+    },
+    {
+      "id": "B39",
+      "kind": "haber",
+      "title": "Karşılama Sofrasında Ne Olsun?",
+      "theme": 3,
+      "seconds": 37,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Ozan",
+          "tone": "sakin",
+          "sfx": "kalabalık okul koridoru",
+          "pause": false,
+          "text": "Gelecek ay kardeş okulumuzdan misafir öğrenciler gelecek. Öğrenci meclisi, karşılama sofrasında ne olacağını tartışıyor."
+        },
+        {
+          "n": 2,
+          "speaker": "Muhabir Elif",
+          "tone": "canlı",
+          "pause": false,
+          "text": "Meclis üyesi Ada'nın görüşü net."
+        },
+        {
+          "n": 3,
+          "speaker": "Ada",
+          "tone": "kararlı",
+          "pause": false,
+          "text": "Bence sofraya kendi yöremizin yemeklerini koymalıyız. Misafirler bizi tanımaya geliyor. Geçen yıl biz onlara gittiğimizde bize kendi yemeklerini tattırmışlardı; o geziden en çok o sofrayı hatırlıyoruz."
+        },
+        {
+          "n": 4,
+          "speaker": "Muhabir Elif",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Meclisin öteki üyesi Umut ise farklı düşünüyor."
+        },
+        {
+          "n": 5,
+          "speaker": "Umut",
+          "tone": "aceleyle",
+          "pause": false,
+          "text": "Bence sofrada yalnız pizza olsun. Çünkü pizza güzel. Herkes pizzayı sever, en iyisi pizza."
+        },
+        {
+          "n": 6,
+          "speaker": "Muhabir Elif",
+          "tone": "sakin",
+          "sfx": "okul zili",
+          "pause": false,
+          "text": "Karar cuma günkü toplantıda verilecek. Siz olsanız hangisini seçerdiniz?"
+        }
+      ]
+    },
+    {
+      "id": "B40",
+      "kind": "radyo tiyatrosu",
+      "title": "Yolunu Soran Gezgin",
+      "theme": 3,
+      "seconds": 33,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "sfx": "kalabalık çarşı, martı sesleri, vapur düdüğü",
+          "pause": false,
+          "text": "Eminönü'nde bir cumartesi sabahı. Nazlı ile kardeşi Berk simit almak için sıradalar."
+        },
+        {
+          "n": 2,
+          "speaker": "Gezgin",
+          "tone": "endişeli, yavaş, yabancı aksanıyla",
+          "pause": false,
+          "text": "Pardon... Galata? Kule? Nerede?"
+        },
+        {
+          "n": 3,
+          "speaker": "Berk",
+          "tone": "alaycı fısıltı",
+          "pause": false,
+          "text": "Abla, boş ver. Türkçe bilmiyor, anlaşamayız. Sıra kaçacak."
+        },
+        {
+          "n": 4,
+          "speaker": "Nazlı",
+          "tone": "nazik ve tane tane",
+          "pause": false,
+          "text": "Bir dakika Berk. Galata Kulesi... köprüden karşıya... sonra yokuş yukarı."
+        },
+        {
+          "n": 5,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "sfx": "kâğıt koparma ve kalem sesi",
+          "pause": false,
+          "text": "Nazlı defterinden bir sayfa kopardı. Köprüyü, yokuşu ve kuleyi çizdi; yolu bir okla gösterdi."
+        },
+        {
+          "n": 6,
+          "speaker": "Gezgin",
+          "tone": "sevinçli",
+          "pause": false,
+          "text": "Teşekkürler! Çok teşekkürler!"
+        },
+        {
+          "n": 7,
+          "speaker": "Berk",
+          "tone": "utangaç",
+          "pause": true,
+          "text": "Abla... sıra bize geldi. Ona da bir simit alalım mı?"
+        }
+      ]
+    },
+    {
+      "id": "B41",
+      "kind": "telsiz",
+      "title": "Müzede Toplanma",
+      "theme": 3,
+      "seconds": 24,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Öğretmen Selim",
+          "tone": "sakin",
+          "sfx": "telsiz cızırtısı",
+          "pause": false,
+          "text": "6/B grubu, beni duyuyor musunuz? Müzede toplanma bilgisini veriyorum."
+        },
+        {
+          "n": 2,
+          "speaker": "Öğretmen Selim",
+          "tone": "sakin",
+          "sfx": "yoğun parazit",
+          "pause": false,
+          "text": "Toplanma saati on bir buçuk... Parazit var, tekrar ediyorum."
+        },
+        {
+          "n": 3,
+          "speaker": "Öğretmen Selim",
+          "tone": "yavaş ve vurgulu",
+          "pause": false,
+          "text": "Düzeltiyorum: Toplanma saati on bir buçuk değil, on bir. On bir! Yer: Maskeler Salonu'nun önü."
+        },
+        {
+          "n": 4,
+          "speaker": "Öğretmen Selim",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Öğle yemeği müze bahçesinde. Defterlerinizi kantinde unutmayın."
+        },
+        {
+          "n": 5,
+          "speaker": "Öğrenci Arda",
+          "tone": "kararlı",
+          "sfx": "telsiz düğmesi",
+          "pause": false,
+          "text": "Anlaşıldı öğretmenim. Saat on bir, Maskeler Salonu."
+        }
+      ]
+    },
+    {
+      "id": "B42",
+      "kind": "podcast",
+      "title": "Okula Giden Yollar",
+      "theme": 3,
+      "seconds": 37,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu İpek",
+          "tone": "neşeli",
+          "sfx": "podcast jingle'ı",
+          "pause": false,
+          "text": "Okula Giden Yollar'ın bu bölümünde dünyanın farklı yerlerinden çocukların okul yolculuklarını dinledik."
+        },
+        {
+          "n": 2,
+          "speaker": "Sunucu İpek",
+          "tone": "canlı",
+          "pause": false,
+          "text": "Hollanda'da bisiklet çok yaygın. Lotte her sabah okula bisikletiyle gidiyor; yağmurlu günlerde bile."
+        },
+        {
+          "n": 3,
+          "speaker": "Sunucu İpek",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Van'daki bir köyde yaşayan Rojda ise karlı günlerde okula ağabeyiyle birlikte yürüyor. Yolları bir saat sürüyor."
+        },
+        {
+          "n": 4,
+          "speaker": "Sunucu İpek",
+          "tone": "düşünceli",
+          "pause": true,
+          "text": "Peki biz okula giderken etrafımıza ne kadar dikkat ediyoruz? Belki de her gün yürüdüğümüz yolda, bilmediğimiz bir dünya saklı."
+        },
+        {
+          "n": 5,
+          "speaker": "Sunucu İpek",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Bölümün kapanışını bu hafta sizden biri yapacak. Mikrofon sende, dedektif!"
+        }
+      ]
+    },
+    {
+      "id": "B43",
+      "kind": "belgesel",
+      "title": "Muson Gelince",
+      "theme": 3,
+      "seconds": 34,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Belgeselci Sinan",
+          "tone": "sakin",
+          "sfx": "uzaktan gök gürültüsü",
+          "pause": false,
+          "text": "Hindistan'ın pek çok bölgesinde yaz başlarken herkes gözünü gökyüzüne diker."
+        },
+        {
+          "n": 2,
+          "speaker": "Belgeselci Sinan",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Çünkü muson geliyor. Rüzgâr yön değiştiriyor; denizin üzerinden esen nemli hava, karaya haftalarca sürecek yağmurlar getiriyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Belgeselci Sinan",
+          "tone": "neşeli",
+          "sfx": "sağanak yağmur, çocuk gülüşmeleri",
+          "pause": false,
+          "text": "Çocuklar ilk yağmurda sokaklara koşuyor. Kurumuş topraktan yağmur kokusu yükseliyor."
+        },
+        {
+          "n": 4,
+          "speaker": "Belgeselci Sinan",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Çiftçiler de pirinç tarlalarını bu yağmurlarla ekmeye başlıyor. Çünkü pirinç, suyla dolu tarlalarda yetişir."
+        },
+        {
+          "n": 5,
+          "speaker": "Belgeselci Sinan",
+          "tone": "vurgulu",
+          "pause": true,
+          "text": "Yağmurlar gecikirse çiftçilerin yüzü asılır. Bu yüzden onlar için muson, gökyüzünden gelen bir hazinedir."
+        }
+      ]
+    },
+    {
+      "id": "B44",
+      "kind": "anons",
+      "title": "Dünya Çocuk Korosu Duyurusu",
+      "theme": 3,
+      "seconds": 29,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Görevli Yasemin",
+          "tone": "kararlı",
+          "sfx": "kalabalık uğultusu, mikrofon cızırtısı",
+          "pause": false,
+          "text": "Sayın misafirler, Dünya Çocuk Korosu konseriyle ilgili önemli bir duyuru!"
+        },
+        {
+          "n": 2,
+          "speaker": "Görevli Yasemin",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Konser açık hava sahnesinde değil, kapalı spor salonunda yapılacak. Saat değişmedi; konser on yedide başlıyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Görevli Yasemin",
+          "tone": "sakin",
+          "sfx": "parazit",
+          "pause": false,
+          "text": "Koro üyeleri lütfen on altı... kırk beşte kulise gelsin."
+        },
+        {
+          "n": 4,
+          "speaker": "Görevli Yasemin",
+          "tone": "sakin",
+          "sfx": "uzaktan gök gürültüsü, çadıra vuran yağmur damlaları",
+          "pause": false,
+          "text": "Şemsiyesi olmayan misafirlerimiz, yan kapıdaki kapalı geçitten salona ulaşabilir."
+        },
+        {
+          "n": 5,
+          "speaker": "Koro şefi Tarık",
+          "tone": "nefes nefese",
+          "pause": false,
+          "text": "Bir ekleme yapayım: Yurt dışından gelen koro üyelerimiz yolunu bulamazsa mavi yelekli görevlilere sorsun."
+        }
+      ]
+    },
+    {
+      "id": "B45",
+      "kind": "belgesel",
+      "title": "Çölde Bir Kervan",
+      "theme": 3,
+      "seconds": 28,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Belgeselci Leyla",
+          "tone": "sakin",
+          "sfx": "rüzgâr, deve çanları",
+          "pause": false,
+          "text": "Çölde bir kervanla yol alıyoruz. Gündüz güneş yakıcı, gece ise hava soğuk."
+        },
+        {
+          "n": 2,
+          "speaker": "Belgeselci Leyla",
+          "tone": "canlı",
+          "pause": false,
+          "text": "Develer bu yolculuğun yıldızları. Günlerce su içmeden yürüyebiliyorlar."
+        },
+        {
+          "n": 3,
+          "speaker": "Belgeselci Leyla",
+          "tone": "merak uyandıran",
+          "pause": true,
+          "text": "Peki hörgücün içinde ne var? Çoğu kişi su olduğunu düşünür..."
+        },
+        {
+          "n": 4,
+          "speaker": "Belgeselci Leyla",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Kervandaki insanlar da çöle uygun giyinmiş: uzun, bol ve açık renkli kıyafetler."
+        },
+        {
+          "n": 5,
+          "speaker": "Belgeselci Leyla",
+          "tone": "sakin",
+          "sfx": "çıtırdayan kamp ateşi",
+          "pause": false,
+          "text": "Akşam oldu, kamp kuruluyor. Yarın yolculuğa devam edeceğiz."
+        }
+      ],
+      "screen": [
+        {
+          "n": 2,
+          "kind": "görsel",
+          "desc": "Kumda sıra hâlinde yürüyen develer."
+        },
+        {
+          "n": 3,
+          "kind": "görsel",
+          "desc": "Hörgücün kesit çizimi: İçi sarı yağ dokusuyla dolu; üzerinde 'Hörgüçte su değil, yağ depolanır.' yazısı."
+        },
+        {
+          "n": 4,
+          "kind": "görsel",
+          "desc": "Uzun, bol, açık renkli giysiler giymiş yolcular; güneş ışınlarının açık renkli kumaştan geri yansıdığını gösteren oklar."
+        }
+      ]
+    },
+    {
+      "id": "B46",
+      "kind": "röportaj",
+      "title": "Gezginin Bavulu",
+      "theme": 3,
+      "seconds": 36,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Hande",
+          "tone": "meraklı",
+          "pause": false,
+          "text": "Konuğumuz Poyraz, ailesiyle birçok ülke gezmiş. Poyraz, gezgin bir çocuğun bavulunda ne olmalı?"
+        },
+        {
+          "n": 2,
+          "speaker": "Poyraz",
+          "tone": "kararlı",
+          "pause": false,
+          "text": "Bence en önemli şey, gidilen yerin dilinden birkaç kelime: 'merhaba', 'teşekkürler', 'lütfen'."
+        },
+        {
+          "n": 3,
+          "speaker": "Poyraz",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Bir köy pazarında 'teşekkürler'i o dilde söyledim; satıcı teyze öyle sevindi ki bana bir elma hediye etti."
+        },
+        {
+          "n": 4,
+          "speaker": "Poyraz",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Bir keresinde de kayboldum. Yol sormak için öğrendiğim tek cümleyi kullandım ve otelimizi buldum."
+        },
+        {
+          "n": 5,
+          "speaker": "Poyraz",
+          "tone": "çok hızlı, gülerek",
+          "pause": false,
+          "text": "Ha, bir de yanınıza mutlaka yedek çorap alın. Islak çorap çok kötü!"
+        },
+        {
+          "n": 6,
+          "speaker": "Sunucu Hande",
+          "tone": "gülerek",
+          "pause": false,
+          "text": "Onu da not ettik!"
+        }
+      ]
+    },
+    {
+      "id": "B47",
+      "kind": "haber",
+      "title": "Festival Alanından Canlı",
+      "theme": 3,
+      "seconds": 28,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Muhabir Oğuz",
+          "tone": "çok hızlı ve heyecanlı",
+          "sfx": "kalabalık, müzik, tencere tıngırtıları",
+          "pause": false,
+          "text": "Dünya Mutfakları Festivali'ndeyiz! Kuyruklar uzun, kokular harika!"
+        },
+        {
+          "n": 2,
+          "speaker": "Muhabir Oğuz",
+          "tone": "hızlı",
+          "pause": false,
+          "text": "İtalya standında makarna, Meksika standında mısır ekmeği, Japonya standında pirinç topları hazırlanıyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Muhabir Oğuz",
+          "tone": "çok hızlı",
+          "sfx": "mikrofona çarpan rüzgâr",
+          "pause": false,
+          "text": "Önemli not: Yemek atölyesi saat on beşten on altıya alındı. Katılacaklar mavi çadırın önünde toplansın."
+        },
+        {
+          "n": 4,
+          "speaker": "Muhabir Oğuz",
+          "tone": "yavaşlayarak",
+          "pause": false,
+          "text": "Bir de kayıp eşya duyurusu: Kırmızı bir su matarası bulundu; bilgi çadırında sahibini bekliyor."
+        },
+        {
+          "n": 5,
+          "speaker": "Spiker Pelin",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Teşekkürler Oğuz. Festival yarın da sürecek."
+        }
+      ]
+    },
+    {
+      "id": "B48",
+      "kind": "radyo tiyatrosu",
+      "title": "Yarım Kalan Sesli Mesaj",
+      "theme": 4,
+      "seconds": 43,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Kaan, akşam yemeğinden sonra telefonundaki sesli mesajı açtı. Mesaj, en yakın arkadaşı Duru'dandı."
+        },
+        {
+          "n": 2,
+          "speaker": "Duru (sesli mesaj)",
+          "tone": "yorgun ve yavaş",
+          "sfx": "arkada ağlayan bir bebek ve açık bir televizyon",
+          "pause": true,
+          "text": "Kaan... yarın kütüphaneye gelmesen de olur. Proje... neyse, sonra konuşuruz."
+        },
+        {
+          "n": 3,
+          "speaker": "Kaan",
+          "tone": "kırgın",
+          "pause": false,
+          "text": "Gelmesem de olurmuş! Demek projede bana ihtiyacı yok."
+        },
+        {
+          "n": 4,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "sfx": "okul zili",
+          "pause": false,
+          "text": "Ertesi sabah okul kapısında karşılaştılar."
+        },
+        {
+          "n": 5,
+          "speaker": "Duru",
+          "tone": "telaşlı",
+          "pause": false,
+          "text": "Kaan, mesajımı dinledin mi? Kardeşim hastaydı, bütün gece uyumadı. 'Ben kütüphaneye gelemeyeceğim, sen de boşuna gelme, hafta sonu birlikte çalışırız' diyecektim. Çok yorgundum, yarım bıraktım."
+        },
+        {
+          "n": 6,
+          "speaker": "Kaan",
+          "tone": "rahatlayarak, gülerek",
+          "pause": false,
+          "text": "Ben de bana kızdığını sandım! Sesin tuhaftı ama nedenini hiç düşünmedim."
+        },
+        {
+          "n": 7,
+          "speaker": "Duru",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Bir dahaki sefere sesli mesajın altına kısa bir not da yazarım."
+        }
+      ]
+    },
+    {
+      "id": "B49",
+      "kind": "dinleyici hattı",
+      "title": "Ters Duran Surat",
+      "theme": 4,
+      "seconds": 44,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Gül",
+          "tone": "sıcak",
+          "sfx": "telefon bağlantı sesi",
+          "pause": false,
+          "text": "Hattımızda Hüsnü Dede var. Buyurun Hüsnü Dede."
+        },
+        {
+          "n": 2,
+          "speaker": "Hüsnü Dede",
+          "tone": "yavaş, gülümseyerek",
+          "pause": false,
+          "text": "Torunum Lara Ankara'da okuyor. Bana telefondan küçük resimler gönderiyordu: sarı yüzler, kalpler, bir de ters duran bir surat."
+        },
+        {
+          "n": 3,
+          "speaker": "Hüsnü Dede",
+          "tone": "şaşkın",
+          "pause": true,
+          "text": "Ters surat ne demek, hâlâ bilmiyorum. Üzüldü mü, şaka mı yaptı? Bir hafta düşündüm durdum."
+        },
+        {
+          "n": 4,
+          "speaker": "Hüsnü Dede",
+          "tone": "neşeli",
+          "sfx": "arka planda kuş sesleri, çay bardağı şıngırtısı",
+          "pause": false,
+          "text": "Sonra Lara'ya 'Bana sesini gönder' dedim. Şimdi her akşam sesli mesaj gönderiyor; okulda ne olduğunu anlatıyor, gülüyor."
+        },
+        {
+          "n": 5,
+          "speaker": "Hüsnü Dede",
+          "tone": "duygulu",
+          "pause": false,
+          "text": "Sesini duyunca sanki karşımda oturuyor. Ben de ona eski türküler söyleyip gönderiyorum."
+        },
+        {
+          "n": 6,
+          "speaker": "Sunucu Gül",
+          "tone": "gülerek",
+          "pause": false,
+          "text": "Ne güzel! Lara'ya buradan bir şey söylemek ister misiniz?"
+        },
+        {
+          "n": 7,
+          "speaker": "Hüsnü Dede",
+          "tone": "gülerek",
+          "pause": false,
+          "text": "Ters suratın anlamını bir gün bana anlatsın!"
+        }
+      ]
+    },
+    {
+      "id": "B50",
+      "kind": "haber",
+      "title": "Sohbet Bankı",
+      "theme": 4,
+      "seconds": 38,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Can",
+          "tone": "sakin",
+          "sfx": "haber jingle'ı",
+          "pause": false,
+          "text": "Lale Ortaokulu'nun bahçesine ilginç bir bank kondu: Sohbet Bankı."
+        },
+        {
+          "n": 2,
+          "speaker": "Muhabir Sena",
+          "tone": "canlı",
+          "sfx": "teneffüs sesleri, top sekmesi",
+          "pause": false,
+          "text": "Bu banka oturan öğrenci, 'Biriyle konuşmak istiyorum' demiş oluyor. Yanına gelen herkes selam verip sohbete katılabiliyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Öğrenci Yiğit",
+          "tone": "önce çekingen, sonra rahat",
+          "pause": true,
+          "text": "Okula bu yıl geldim. İlk gün banka oturmaya utandım. Üçüncü gün oturdum; beş dakika içinde iki kişi yanıma geldi. Şimdi aynı satranç kulübündeyiz."
+        },
+        {
+          "n": 4,
+          "speaker": "Öğrenci Melek",
+          "tone": "düşünceli",
+          "pause": false,
+          "text": "Ben eskiden bankın önünden geçer, kimseyi fark etmezdim. Şimdi bankta biri oturunca yanına gidip 'Merhaba' diyorum."
+        },
+        {
+          "n": 5,
+          "speaker": "Muhabir Sena",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Okul yönetimi, bahçeye iki sohbet bankı daha koymayı düşünüyor."
+        }
+      ]
+    },
+    {
+      "id": "B51",
+      "kind": "belgesel",
+      "title": "Haberleşmenin Yolculuğu: Telgraf",
+      "theme": 4,
+      "seconds": 45,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Belgeselci Harun",
+          "tone": "sakin",
+          "sfx": "eski telgraf makinesinin tıkırtısı",
+          "pause": false,
+          "text": "Haberleşmenin uzun bir yolculuğu var. Bugün bu yolculuğun önemli bir durağına, telgrafa gidiyoruz."
+        },
+        {
+          "n": 2,
+          "speaker": "Belgeselci Harun",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Telgraf, elektrik sinyalleriyle uzak yerlere mesaj gönderen bir araçtır."
+        },
+        {
+          "n": 3,
+          "speaker": "Belgeselci Harun",
+          "tone": "sakin",
+          "sfx": "kısa ve uzun bip sesleri",
+          "pause": false,
+          "text": "Telgrafta Mors alfabesi kullanılırdı. Bu alfabe, kısa ve uzun seslerden örülmüş bir kumaş gibidir."
+        },
+        {
+          "n": 4,
+          "speaker": "Belgeselci Harun",
+          "tone": "vurgulu",
+          "sfx": "üç kısa, üç uzun, üç kısa bip",
+          "pause": false,
+          "text": "Örneğin yardım çağrısı olan SOS, üç kısa, üç uzun ve üç kısa sinyalle gönderilir."
+        },
+        {
+          "n": 5,
+          "speaker": "Belgeselci Harun",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Bir mektup bir şehirden ötekine günlerce yol alırken telgraf mesajı aynı gün ulaşabiliyordu."
+        },
+        {
+          "n": 6,
+          "speaker": "Emekli telgrafçı Nuri Bey",
+          "tone": "yaşlı, gülümseyen ses",
+          "pause": false,
+          "text": "Kırk yıl telgraf başında çalıştım. Bayram sabahları o kadar çok tebrik gelirdi ki parmaklarım akşama kadar durmazdı."
+        },
+        {
+          "n": 7,
+          "speaker": "Belgeselci Harun",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Okulumuzda yaptığımız ankete göre altıncı sınıflardan 60 öğrencinin 45'i Mors alfabesini hiç duymamış."
+        }
+      ]
+    },
+    {
+      "id": "B52",
+      "kind": "haber",
+      "title": "Çınar Apartmanı'nın Haberleşme Yolları",
+      "theme": 4,
+      "seconds": 34,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Deniz",
+          "tone": "sakin",
+          "sfx": "haber jingle'ı",
+          "pause": false,
+          "text": "Çınar Apartmanı'nda komşular birbirleriyle farklı yollarla haberleşiyor."
+        },
+        {
+          "n": 2,
+          "speaker": "Muhabir Efe",
+          "tone": "canlı",
+          "sfx": "asansör kapısı",
+          "pause": false,
+          "text": "Girişteki panoya kayıp eşya ilanları ve toplantı duyuruları asılıyor."
+        },
+        {
+          "n": 3,
+          "speaker": "Muhabir Efe",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Apartmanın mesaj grubunda ise su kesintisi gibi acil haberler anında paylaşılıyor."
+        },
+        {
+          "n": 4,
+          "speaker": "Yönetici Hatice Hanım",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Her ayın ilk pazarı bahçede çay toplantısı yapıyoruz; sorunları yüz yüze konuşuyoruz."
+        },
+        {
+          "n": 5,
+          "speaker": "Muhabir Efe",
+          "tone": "vurgulu",
+          "sfx": "kapı zili",
+          "pause": false,
+          "text": "Gençler, telefon kullanmayan yaşlı komşuların kapısını çalıp duyuruları onlara sözlü olarak da iletiyor."
+        },
+        {
+          "n": 6,
+          "speaker": "Mira",
+          "tone": "heyecanlı",
+          "pause": false,
+          "text": "Ben de merdivende bir kedi bulunca asansöre bir kâğıt astım: 'Bu kedi kimin?' Ertesi gün sahibi geldi!"
+        }
+      ]
+    },
+    {
+      "id": "B53",
+      "kind": "röportaj",
+      "title": "Okul Radyosu Bir Yaşında",
+      "theme": 4,
+      "seconds": 36,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Tuba",
+          "tone": "neşeli",
+          "sfx": "okul radyosu jingle'ı",
+          "pause": false,
+          "text": "Okul radyomuz bir yaşında! Konuğumuz radyo kulübünün başkanı Kerim. Kerim'e göre radyo, okulu birbirine bağladı."
+        },
+        {
+          "n": 2,
+          "speaker": "Kerim",
+          "tone": "gururlu",
+          "pause": false,
+          "text": "Başladığımızda teneffüs yayınımızı yalnız 30 öğrenci dinliyordu. Şimdi bu sayı 210'a çıktı."
+        },
+        {
+          "n": 3,
+          "speaker": "Kerim",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Radyo, okulun ortak bir sofrası gibi; herkes oturup bir şey anlatabiliyor."
+        },
+        {
+          "n": 4,
+          "speaker": "Kerim",
+          "tone": "canlı",
+          "pause": false,
+          "text": "Örneğin geçen hafta kütüphaneci Funda Hanım sevdiği kitapları tanıttı; ertesi gün kütüphanede o kitaplar için sıra oluştu."
+        },
+        {
+          "n": 5,
+          "speaker": "Sunucu Tuba",
+          "tone": "neşeli",
+          "sfx": "telefon zili",
+          "pause": false,
+          "text": "Hattımızda bir dinleyici var. Buyurun."
+        },
+        {
+          "n": 6,
+          "speaker": "Dinleyici Asya",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Ben yedinci sınıftayım. Radyo sayesinde koridorda hiç konuşmadığım çocuklarla aynı programı konuşur olduk."
+        }
+      ]
+    },
+    {
+      "id": "B54",
+      "kind": "podcast",
+      "title": "Mektup mu, Sesli Mesaj mı?",
+      "theme": 4,
+      "seconds": 43,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Sunucu Ilgaz",
+          "tone": "neşeli",
+          "sfx": "podcast jingle'ı",
+          "pause": false,
+          "text": "Bugün iki haberleşme yolunu yan yana koyuyoruz: mektup ve sesli mesaj."
+        },
+        {
+          "n": 2,
+          "speaker": "Sunucu Ilgaz",
+          "tone": "vurgulu",
+          "pause": false,
+          "text": "Önce hız: Mektup, postayla günler sonra ulaşır. Sesli mesaj ise birkaç saniyede karşı tarafa gider."
+        },
+        {
+          "n": 3,
+          "speaker": "Sunucu Ilgaz",
+          "tone": "vurgulu",
+          "pause": false,
+          "text": "Sonra duygu: Mektupta duyguyu yalnız kelimeler taşır. Sesli mesajda ise ses tonu, gülüş ve duraklamalar da duyguyu anlatır."
+        },
+        {
+          "n": 4,
+          "speaker": "Sunucu Ilgaz",
+          "tone": "düşünceli",
+          "pause": true,
+          "text": "Peki ya saklamak? Mektup bir kutuda yıllarca durabilir. Sesli mesaj ise telefon değişince kaybolabilir."
+        },
+        {
+          "n": 5,
+          "speaker": "Sunucu Ilgaz",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "İkisinin ortak bir yanı da var: İkisi de uzaktaki birine 'Seni düşünüyorum.' demenin bir yolu."
+        },
+        {
+          "n": 6,
+          "speaker": "Sunucu Ilgaz",
+          "tone": "gülerek",
+          "pause": false,
+          "text": "Siz hangisini seçerdiniz? Bize yazın ya da... sesli mesaj bırakın!"
+        }
+      ]
+    },
+    {
+      "id": "B55",
+      "kind": "anons",
+      "title": "Mahalle Radyosu Cumartesi Akışı",
+      "theme": 4,
+      "seconds": 33,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Nur",
+          "tone": "neşeli",
+          "sfx": "radyo jingle'ı",
+          "pause": false,
+          "text": "Mahalle Radyosu'nda cumartesi yayın akışı! Kalemleriniz hazır mı?"
+        },
+        {
+          "n": 2,
+          "speaker": "Spiker Nur",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Saat onda 'Mahalle Masalları' var: Yirmi dakikalık bir masal kuşağı. Bu programda yalnız dinliyorsunuz."
+        },
+        {
+          "n": 3,
+          "speaker": "Spiker Nur",
+          "tone": "vurgulu",
+          "pause": false,
+          "text": "On bir buçukta 'Hattın Ucunda' başlıyor: On beş dakikalık canlı dinleyici programı. Telefonla bağlanıp duyuru yapabilir, dinleyicilere soru sorabilirsiniz."
+        },
+        {
+          "n": 4,
+          "speaker": "Spiker Nur",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Öğlen 'Kırk Dakika Bilim' var: Bu haftaki belgeselin konusu kuş göçleri."
+        },
+        {
+          "n": 5,
+          "speaker": "Spiker Nur",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Akşam altıda 'Şarkılar Sokağı': Bir saatlik müzik yayını. Şarkı isteklerinizi önceden mesajla gönderebilirsiniz."
+        }
+      ]
+    },
+    {
+      "id": "B56",
+      "kind": "telsiz",
+      "title": "Şenlik Telsizi",
+      "theme": 4,
+      "seconds": 29,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Koordinatör Banu",
+          "tone": "kararlı",
+          "sfx": "telsiz cızırtısı",
+          "pause": false,
+          "text": "Tüm gönüllülere! Mahalle şenliğinin programını okuyorum, iyi dinleyin."
+        },
+        {
+          "n": 2,
+          "speaker": "Koordinatör Banu",
+          "tone": "hızlı",
+          "pause": false,
+          "text": "Saat ikide çocuk koşusu, üçte kitap takası, dörtte mahalle korosu."
+        },
+        {
+          "n": 3,
+          "speaker": "Koordinatör Banu",
+          "tone": "hızlı",
+          "pause": false,
+          "text": "Ses sistemi parkın girişinde, ikram masası çeşmenin yanında. Kitap takası masaları da çınar ağacının altında."
+        },
+        {
+          "n": 4,
+          "speaker": "Koordinatör Banu",
+          "tone": "aniden ciddileşen",
+          "sfx": "masaya vuran yağmur damlaları, giderek artıyor",
+          "pause": true,
+          "text": "Bir dakika... Gönüllüler, kitap takası masaları açıkta kalmasın. Masaları muhtarlığın sundurmasına taşıyalım."
+        },
+        {
+          "n": 5,
+          "speaker": "Gönüllü Okan",
+          "tone": "aceleyle",
+          "sfx": "telsiz düğmesi",
+          "pause": false,
+          "text": "Anlaşıldı Banu Abla! Kitapları kolilere koyup sundurmaya geçiyoruz."
+        }
+      ]
+    },
+    {
+      "id": "B57",
+      "kind": "röportaj",
+      "title": "Sepetle Gelen Haber",
+      "theme": 4,
+      "seconds": 43,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Muhabir Arda",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Mahallemizin en eski sakinlerinden Saadet Teyze ile konuşuyoruz."
+        },
+        {
+          "n": 2,
+          "speaker": "Saadet Teyze",
+          "tone": "yavaş, gülümseyerek",
+          "sfx": "çay kaşığı şıngırtısı",
+          "pause": false,
+          "text": "Biz gençken evlerde telefon pek yoktu. Karşı komşuya haber vermek için pencereden sepet sarkıtırdık; içine bir not, bazen de bir tabak börek koyardık."
+        },
+        {
+          "n": 3,
+          "speaker": "Saadet Teyze",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Biri hastalansa bütün sokak duyardı. Kimi çorba getirirdi, kimi ilaç almaya koşardı."
+        },
+        {
+          "n": 4,
+          "speaker": "Muhabir Arda",
+          "tone": "meraklı",
+          "pause": false,
+          "text": "Bugün neler değişti?"
+        },
+        {
+          "n": 5,
+          "speaker": "Saadet Teyze",
+          "tone": "düşünceli",
+          "pause": true,
+          "text": "Şimdi torunum bana telefondan mahalle grubunu gösterdi. Geçen hafta elektrikler kesilince gruba yazmışlar: 'Saadet Teyze'nin feneri var mı?' Beş dakika sonra kapımda üç genç vardı, ellerinde fener."
+        },
+        {
+          "n": 6,
+          "speaker": "Saadet Teyze",
+          "tone": "gülerek",
+          "pause": false,
+          "text": "Sepet gitti, telefon geldi. Ama kapıma gelenlerin yüzündeki gülümseme hiç değişmedi."
+        }
+      ]
+    },
+    {
+      "id": "B58",
+      "kind": "haber",
+      "title": "Mahalle Hattı'nda Bu Hafta",
+      "theme": 4,
+      "seconds": 37,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Spiker Ece",
+          "tone": "sakin",
+          "sfx": "haber jingle'ı",
+          "pause": false,
+          "text": "Mahalle Hattı'na bu hafta gelen çağrıları sizin için özetliyoruz."
+        },
+        {
+          "n": 2,
+          "speaker": "Spiker Ece",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Fırın Sokağı'ndan Yusuf Bey, kaldırımdaki çukurun onarılmasını istedi."
+        },
+        {
+          "n": 3,
+          "speaker": "Spiker Ece",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Lale Hanım, parkta gece geç saatlere kadar süren gürültüden yakındı."
+        },
+        {
+          "n": 4,
+          "speaker": "Spiker Ece",
+          "tone": "gülümseyerek",
+          "pause": false,
+          "text": "Okul servisindeki çocuklar, sabahları onları karşıdan karşıya geçiren görevli Hasan Bey'e teşekkür etti."
+        },
+        {
+          "n": 5,
+          "speaker": "Spiker Ece",
+          "tone": "sakin",
+          "pause": false,
+          "text": "Bir dinleyicimiz, kütüphanenin cumartesi günleri de açık olmasını istedi."
+        },
+        {
+          "n": 6,
+          "speaker": "Spiker Ece",
+          "tone": "hızlı",
+          "pause": false,
+          "text": "Emekli öğretmen Rıza Bey, mahalle temizliğine katılan gençlere teşekkür etti. Çöp kutularının sık sık taşmasından yakınanlar da oldu."
+        },
+        {
+          "n": 7,
+          "speaker": "Spiker Ece",
+          "tone": "sıcak",
+          "pause": false,
+          "text": "Hattımız her gün açık. Sesinizi duyurmaktan çekinmeyin."
+        }
+      ]
+    },
+    {
+      "id": "B59",
+      "kind": "radyo tiyatrosu",
+      "title": "Üst Kattaki Piyano",
+      "theme": 4,
+      "seconds": 39,
+      "segments": [
+        {
+          "n": 1,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "sfx": "üst kattan gelen piyano; aynı parça tekrar tekrar başa dönüyor",
+          "pause": false,
+          "text": "Akşam saat yedi. Batu, ertesi günkü sınavına çalışırken üst kattan yine aynı piyano parçası geliyordu."
+        },
+        {
+          "n": 2,
+          "speaker": "Batu",
+          "tone": "sinirli",
+          "sfx": "kalem masaya sertçe bırakılıyor",
+          "pause": false,
+          "text": "Üçüncü kez aynı yerde takıldı! Ben nasıl çalışacağım?"
+        },
+        {
+          "n": 3,
+          "speaker": "Anlatıcı",
+          "tone": "sakin",
+          "sfx": "merdiven sesleri, kapı zili",
+          "pause": false,
+          "text": "Batu yukarı çıkıp kapıyı çaldı. Kapıyı sekiz yaşındaki Elçin açtı; gözleri kızarmıştı."
+        },
+        {
+          "n": 4,
+          "speaker": "Elçin",
+          "tone": "titrek ve alçak sesle",
+          "pause": false,
+          "text": "Cumartesi okulumuzda konserim var... Hep aynı yerde yanlış yapıyorum."
+        },
+        {
+          "n": 5,
+          "speaker": "Batu",
+          "tone": "sesi yumuşayarak",
+          "pause": true,
+          "text": "Hmm... Ben de sınava çalışıyorum. Şöyle yapalım mı? Sen saat sekize kadar çal, sonra ben çalışayım. Yarın da gelip o zor yeri birlikte sayarak dinleriz."
+        },
+        {
+          "n": 6,
+          "speaker": "Elçin",
+          "tone": "sevinçli",
+          "pause": false,
+          "text": "Olur! Sen dinlersen daha az korkarım."
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "047",
+      "level": 9,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.6"
+      ],
+      "components": [
+        "T.D.6.6.a",
+        "T.D.6.6.b"
+      ],
+      "skill": "Ses tonundan basit çıkarım (davranış sebebi)",
+      "broadcast": "B30",
+      "audioCue": "Cevap, 4. bölümdeki fısıltı tonunda ve 3. bölümdeki duraklamada; döküm görev bitene dek gizli olduğu için ton ancak dinlenerek fark edilir. 2. bölümde ahşap zemindeki ayakkabı sesleri, sorunu kimse söylemeden duyurur.",
+      "question": "Bunu okurken Gizli Mesaj ve Mesaj Dedektifi'nde cümlelerden ipucu topladın; dinlerken ipucu bir de seste saklıdır. Haruto 4. bölümde neden fısıldayarak konuştu? Frekans'ın düşünmesini dinle; fısıltıyı duyduğun anda 📌 koy ve gerekçe kartını seç.",
+      "mechanic": "pin",
+      "steps": [
+        "Frekans 1–3. bölümleri oynatır ve sesli düşünür: 'Ahşap zeminde ayakkabı sesi duyuyorum; annenin sesi şaşkın, sonra bir duraklama var.'",
+        "Öğrenci 4. bölümü dinler ve fısıltıyı duyduğu anda 📌 koyar (kritik adım).",
+        "Frekans fısıltı + uyarı cümlesi + annenin orada olması ipuçlarını ip panosunda birleştirir.",
+        "Öğrenci gerekçe kartını seçer; döküm açılır ve pin ile karşılaştırılır."
+      ],
+      "interaction": {
+        "type": "pin",
+        "options": [
+          {
+            "text": "Arkadaşını annesinin önünde mahcup etmeden, sessizce uyarmak istedi.",
+            "correct": true
+          },
+          {
+            "text": "Çünkü Haruto 'Bizde evin içine ayakkabıyla girilmez.' dedi.",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "Emir'e kızdığı için onunla yüksek sesle konuşmak istemedi.",
+            "error": "E_OVERREACH"
+          },
+          {
+            "text": "Evde bebek uyuduğu için herkes alçak sesle konuşuyordu.",
+            "error": "E_ASSUME"
+          }
+        ]
+      },
+      "solution": "Haruto fısıldıyor (ses tonu) ve bir kuralı hatırlatıyor (içerik); annesi de oradadır ve şaşkınlıkla duraksamıştır (3. bölüm). İpuçları birleşince Haruto'nun arkadaşını utandırmadan uyarmak istediği çıkarılır. Kanıt: 2–4. bölümler.",
+      "evidence": {
+        "segments": [
+          2,
+          3,
+          4
+        ],
+        "quote": "Emir, ayakkabıların..."
+      },
+      "hints": [
+        "Kural: Ses tonu da ipucudur; ne söylendiği kadar nasıl söylendiği de anlam taşır.",
+        "Yöntem: Tonu duyduğun bölümün öncesini 5 sn geri sarıp dinle: Odada başka kim var, az önce ne oldu?",
+        "Hayalet çözüm: 'Fısıltı + annenin şaşkın duraksaması + uyarı cümlesi → Haruto … istedi.'"
+      ],
+      "feedback": {
+        "E_LITERAL": "Bu, Haruto'nun ne dediğini tekrarlıyor; soru ise neden fısıldadığını soruyor. Fısıltı tonunu, annesinin orada olmasıyla birleştirmen gerekiyor.",
+        "E_OVERREACH": "Yayında Haruto'nun kızdığını gösteren bir ses yok; tonu sert değil, alçak ve yumuşak. Kanıtı olmayan bir duygu yükledin.",
+        "E_ASSUME": "Yayında bebek sesi ya da uyuyan biri yok; anne 6. bölümde normal sesle konuşuyor. Duymadığın bir şeyi duymuş gibi düşündün."
+      },
+      "repair": {
+        "E_LITERAL": 9,
+        "E_OVERREACH": 23,
+        "E_ASSUME": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "048",
+      "level": 9,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.7"
+      ],
+      "components": [
+        "T.D.6.7.a",
+        "T.D.6.7.b"
+      ],
+      "skill": "Bütünden ana duygu çıkarımı",
+      "broadcast": "B31",
+      "audioCue": "2. bölümde Zeynep'in sesi yavaş ve çekingen, cümleler arasında duraklıyor; 4. bölümden sonra ses canlanıyor, 7. bölümde hızlanıp gülüyor. Duygudaki değişim, ses tonunun değişiminden de duyulur.",
+      "question": "Zeynep'in konuşmasının bütününe yayılan ana duygu nedir? Frekans ilk kanıt pinini 2. bölüme koyar; sen sesin değiştiği yeri bulup ikinci pini koy, ip panosunda iki pini sonuç kartına bağla.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "Frekans 2. bölümü oynatır: 'Ses yavaş, çekingen; arada uzun bir duraklama var.' ve pini koyar.",
+        "Öğrenci yayının devamını dinler; sesin canlandığı ya da gülüşün duyulduğu bölüme ikinci pini koyar (kritik adım).",
+        "Frekans iki pini yan yana koyar: 'Tek bölüm değil, baş ile son birlikte okunmalı.'",
+        "Öğrenci sonuç kartını seçer ve pinleri iple bağlar."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Konuşma yalnızlık ve çekingenlikle başlıyor; yeni arkadaşlıklarla sevince ve aidiyete dönüşüyor.",
+            "correct": true
+          },
+          {
+            "text": "Zeynep yeni şehrinde yalnız ve üzgündür.",
+            "error": "E_PARTIAL"
+          },
+          {
+            "text": "Zeynep kar yağınca çok şaşırdı.",
+            "error": "E_MAIN"
+          },
+          {
+            "text": "Zeynep Erzurum'u sevmediği için Antalya'ya dönmek istiyor.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "Ana duygu tek bölümden çıkmaz: 2. bölümdeki çekingen, duraklamalı ses ile 4–7. bölümlerdeki canlı, gülen ses birlikte değerlendirilince yalnızlıktan sevince/aidiyete geçiş görülür. Kanıt: 2, 4 ve 7. bölümler.",
+      "evidence": {
+        "segments": [
+          2,
+          4,
+          7
+        ],
+        "quote": "İlk hafta okulda kimseyi tanımıyordum."
+      },
+      "hints": [
+        "Kural: Üst düzey çıkarımda kanıt bütün yayından toplanır; başla son birlikte düşünülür.",
+        "Yöntem: Yayının başında ve sonunda sesin hızını, yüksekliğini ve gülüşleri karşılaştır.",
+        "Hayalet çözüm: 'Başta … bir ses, sonda … bir ses → ana duygu …'dan …'e dönüşüyor.'"
+      ],
+      "feedback": {
+        "E_PARTIAL": "Bu yalnız 2. bölüm için doğru. Yayının devamında Zeynep'in sesi canlanıyor ve gülüyor; ana duygu bütünden çıkarılır.",
+        "E_MAIN": "Karı ilk kez görmek bir ayrıntıdır; ana duygu, konuşmanın baştan sona nasıl değiştiğini kapsamalıdır.",
+        "E_OVERREACH": "Zeynep hiçbir yerde dönmek istediğini söylemiyor; tersine arkadaşlarıyla kardan adam yapmaya koşuyor. Kanıtsız bir sonuç çıkardın."
+      },
+      "repair": {
+        "E_PARTIAL": 9,
+        "E_MAIN": 4,
+        "E_OVERREACH": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "049",
+      "level": 9,
+      "phase": "guided",
+      "outcomes": [
+        "T.D.6.6",
+        "T.D.6.7"
+      ],
+      "components": [
+        "T.D.6.6.a",
+        "T.D.6.6.b",
+        "T.D.6.7.a",
+        "T.D.6.7.b"
+      ],
+      "skill": "Amaç çıkarımından ana fikre (karma)",
+      "broadcast": "B31",
+      "audioCue": "5. bölümdeki neşeli ton ve 6. bölümdeki arka plan sesleri (çocuk sesleri, kapı zili), değiş tokuşun gerçekleştiğini duyurur; ana fikir tek bölümden değil, tonun değiştiği bütün konuşmadan çıkar.",
+      "question": "İki adımlı görev. 1) 5. bölümü dinle: Zeynep neden yüzme öğretmeye söz verdi? Amaç kartını seç ve 📌 koy. 2) Bu amacı yayının bütünüyle birleştir: Yayının doğrudan söylenmeyen ana fikri hangisi?",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "5. bölümü dinle; Zeynep'in amacını gösteren cümleye 📌 koy (ipucu: 'Ben de' sözüne kulak ver).",
+        "Amaç kartını seç: 'Kendisine kartopu öğretenlere, kendi dünyasından bir şey öğretmek istiyor.'",
+        "4. bölümdeki 'gülerek öğrettiler' ile 5. bölümü iple bağla.",
+        "6–7. bölümdeki arka plan seslerini dinle ve ana fikir kartını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Yeni bir yere alışmak, insanlar birbirine kendi dünyasından bir şey öğrettikçe kolaylaşır.",
+            "correct": true
+          },
+          {
+            "text": "Erzurum'da kışın bol kar yağar.",
+            "error": "E_MAIN"
+          },
+          {
+            "text": "Yeni okula giden çocuklar teneffüste yalnız kalır.",
+            "error": "E_PARTIAL"
+          },
+          {
+            "text": "Soğuk şehirlerde yaşayanlar, sıcak şehirlerde yaşayanlardan daha dostçadır.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "1) Amaç (basit çıkarım, 5. bölüm): Zeynep, kendisine kartopunu öğretenlere kendi dünyasından (deniz, yüzme) bir şey öğretmek istiyor. 2) Ana fikir (üst düzey çıkarım): Yeni bir yere uyum, karşılıklı öğretme ve paylaşmayla kolaylaşır. Kanıt: 4–5. bölümler ve 6. bölümdeki arka plan sesleri.",
+      "evidence": {
+        "segments": [
+          4,
+          5
+        ],
+        "quote": "gülerek öğrettiler"
+      },
+      "hints": [
+        "Kural: Basit çıkarım bir iki cümleden, ana fikir bütünden çıkar; önce küçük ipucunu bul, sonra büyüt.",
+        "Yöntem: 'Ben de onlara…' cümlesini 4. bölümdeki 'öğrettiler' sözüyle eşleştir: Kim kime ne öğretiyor?",
+        "Hayalet çözüm: 'Onlar bana …, ben de onlara … → Yeni bir yere alışmak … ile kolaylaşır.'"
+      ],
+      "feedback": {
+        "E_MAIN": "Bu yayında geçen bir ayrıntı; ana fikir, ayrıntıların hepsini birleştiren düşüncedir.",
+        "E_PARTIAL": "Bu yalnız 2. bölüme dayanıyor ve bir genelleme yapıyor. Yayının sonunda Zeynep artık yalnız değil.",
+        "E_OVERREACH": "Yayın iki şehrin insanlarını kıyaslamıyor; böyle bir genelleme için hiçbir kanıt yok."
+      },
+      "repair": {
+        "E_MAIN": 4,
+        "E_PARTIAL": 9,
+        "E_OVERREACH": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "050",
+      "level": 9,
+      "phase": "diagnostic",
+      "outcomes": [
+        "T.D.6.6"
+      ],
+      "components": [
+        "T.D.6.6.a",
+        "T.D.6.6.b"
+      ],
+      "skill": "Kanıtla anlık duygu çıkarımı — hata ayıklama",
+      "broadcast": "B30",
+      "audioCue": "3. bölümdeki şaşkın ton, 'Hı...' sesi ve duraklama annenin anlık duygusunu taşır; 6. bölümdeki sıcak ton ise kızgınlık iddiasını çürütür. İkisini karşılaştırmak için iki bölümü ayrı ayrı yeniden dinlemek gerekir.",
+      "question": "Çırak Dedektif 'Haruto'nun annesi 3. bölümde ne hissetti?' sorusuna iki çözüm getirdi. Hangisi hatalı? Hatalı adımı ve nedenini seç.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "Çözüm A ile Çözüm B'yi oku.",
+        "Her çözümün gösterdiği bölümü yeniden dinle ve tonunu not et.",
+        "Kanıtın sonucu destekleyip desteklemediğini ip panosunda dene.",
+        "Hatalı çözümü, hatalı adımı ve nedenini seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "B hatalı: 6. bölüm kızgınlığı değil hoşgörüyü gösteriyor; seçilen kanıt sonucu desteklemiyor. Doğru çıkarım A'daki gibi şaşkınlıktır.",
+            "correct": true
+          },
+          {
+            "text": "A hatalı: Duraklama ya da ses tonu kanıt olamaz; yalnız sözcükler kanıttır.",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "İkisi de doğru: Anne hem şaşırdı hem de çok kızdı ama bunu gizledi.",
+            "error": "E_OVERREACH"
+          },
+          {
+            "text": "A hatalı: Anne, Emir geç kaldığı için şaşırdı.",
+            "error": "E_ASSUME"
+          }
+        ],
+        "items": [
+          "Çözüm A: 'Annesi şaşırdı. Kanıt: 2. bölümde ahşap zeminde ayakkabı sesleri duyuluyor; 3. bölümde sesi şaşkın, \"Hı...\" deyip duraklıyor.'",
+          "Çözüm B: 'Annesi Emir'e kızdı. Kanıt: 6. bölümde \"Önemli değil\" diyor.'"
+        ]
+      },
+      "solution": "B hatalıdır: 'Önemli değil' (6. bölüm) sıcak bir tonla söylenen hoşgörü cümlesidir, kızgınlığa kanıt olamaz. A doğrudur: 2. bölümdeki ayakkabı sesleri + 3. bölümdeki şaşkın ton, 'Hı...' ve duraklama annenin şaşırdığını gösterir.",
+      "evidence": {
+        "segments": [
+          2,
+          3,
+          6
+        ],
+        "quote": "Hoş geldin Emir... Hı... Buyur."
+      },
+      "hints": [
+        "Kural: Bir çıkarımın kanıtı, sonucu gerçekten desteklemelidir; aynı yayından olması yetmez.",
+        "Yöntem: B'nin kanıtını (6. bölüm) dinle ve tonuna bak: Kızgın mı, sıcak mı?"
+      ],
+      "feedback": {
+        "E_LITERAL": "Dinlerken ses tonu, duraklama ve ses efektleri de kanıttır. A'daki duraklama ve şaşkın ton, sözcüklerden daha güçlü bir ipucu veriyor.",
+        "E_OVERREACH": "Annenin kızdığını gösteren bir ses ya da söz yok; 'gizledi' demek kanıtsız bir ekleme.",
+        "E_ASSUME": "Yayında geç kalma diye bir bilgi yok. Annenin şaşkınlığının ipucu, 2. bölümde duyulan ayakkabı sesleri."
+      },
+      "repair": {
+        "E_LITERAL": 9,
+        "E_OVERREACH": 23,
+        "E_ASSUME": 23
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "051",
+      "level": 9,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.6"
+      ],
+      "components": [
+        "T.D.6.6.a",
+        "T.D.6.6.b"
+      ],
+      "skill": "Ses efektinden neden çıkarımı",
+      "broadcast": "B32",
+      "audioCue": "Neden hiçbir cümlede söylenmiyor: 3. bölümdeki uzaktan gelen gök gürültüsü (ses efekti), Defne'nin alçalan sesi ve duraklama ile 4. bölümdeki 'bulut' sözü birleşince anlaşılır. 5. bölümdeki hızlı ayak ve kazık sesleri de aceleyi duyurur.",
+      "question": "Ayşe Nine yolculuğa neden ara verdi? Cevabı seç ve kanıtını duyduğun bölümlere 📌 koy.",
+      "mechanic": "pin",
+      "steps": [
+        "Yayını dinle; nedenin ipucunu duyduğun anda 📌 koy.",
+        "Gerekirse 5 sn geri sar.",
+        "Neden kartını seç.",
+        "Döküm açılınca pinlerini kontrol et."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Gök gürültüsü ve dağın ardından gelen bulut yağmurun yaklaştığını gösteriyor; ıslanmadan çadırı kurmak istiyor.",
+            "correct": true
+          },
+          {
+            "text": "Keçiler yorulduğu için dinlenmek istedi.",
+            "error": "E_ASSUME"
+          },
+          {
+            "text": "Çünkü çadırı şimdi kurmak istedi.",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "Yolu kaybettiği için endişelendi ve durmak zorunda kaldı.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "Ayşe Nine, gök gürültüsü ve dağın ardından gelen bulut yüzünden yağmurun yaklaştığını anlıyor; ıslanmamak için çadırı hemen kurduruyor. Kanıt: 3. bölümdeki gök gürültüsü, 4. bölümdeki 'Bulut dağın ardından geliyor.' ve 5. bölümde çuvalların içeri taşınması.",
+      "evidence": {
+        "segments": [
+          3,
+          4,
+          5
+        ],
+        "quote": "Bulut dağın ardından geliyor."
+      },
+      "hints": [],
+      "feedback": {
+        "E_ASSUME": "Yayında keçilerin yorulduğuna dair bir ses ya da söz yok. Duymadığını duymuş gibi düşündün; 3. bölümdeki sesi yeniden dinle.",
+        "E_LITERAL": "Bu, Ayşe Nine'nin ne yaptığını söylüyor ama nedenini açıklamıyor. Gök gürültüsü ile bulutu birleştirip nedeni çıkarman gerekiyor.",
+        "E_OVERREACH": "Ayşe Nine'nin sesi kararlı ve sakin; yolu kaybettiğini gösteren hiçbir şey yok. Kanıtsız bir sonuç çıkardın."
+      },
+      "repair": {
+        "E_ASSUME": 23,
+        "E_LITERAL": 9,
+        "E_OVERREACH": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "052",
+      "level": 9,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.7"
+      ],
+      "components": [
+        "T.D.6.7.a",
+        "T.D.6.7.b"
+      ],
+      "skill": "Bütünden ana fikir çıkarımı",
+      "broadcast": "B33",
+      "audioCue": "3. bölümdeki yavaşlama ve duraklama ile 5. bölümdeki gülüş, Ece'nin yaşadığı değişimi duyurur; ana fikir tek bölümden değil, tonun değiştiği bütün yayından çıkar.",
+      "question": "Ece'nin anlattıklarının bütününden çıkan ama hiçbir cümlede doğrudan söylenmeyen ana fikir hangisi? Yayının farklı yerlerinden en az iki kanıt pinini sonuç kartına bağla.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "Yayını sonuna kadar dinle; tonun değiştiği yerlere 📌 koy.",
+        "En az iki pini ip panosunda sonuç kartına bağla.",
+        "Ana fikir kartını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Farklı bir yolla iletişim kuran biriyle, onun dilini öğrenmeye çaba gösterince güçlü bir bağ kurulabilir.",
+            "correct": true
+          },
+          {
+            "text": "İşaret dilini bilmemek insanı zor durumda bırakır.",
+            "error": "E_PARTIAL"
+          },
+          {
+            "text": "İşaret dilinde 'merhaba' ve 'teşekkür ederim' için ayrı işaretler vardır.",
+            "error": "E_MAIN"
+          },
+          {
+            "text": "İşaret dili bir günde kolayca öğrenilebilir.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "Ana fikir yayının bütünüdür: Ece önce anlamıyor (3), çaba gösterip işaretleri çalışıyor (4), selamlaşınca bağ kuruluyor (5) ve karşılıklı öğrenme sürüyor (7). Kanıt: 3, 4, 5, 7. bölümler.",
+      "evidence": {
+        "segments": [
+          3,
+          4,
+          5,
+          7
+        ],
+        "quote": "defalarca çalıştım"
+      },
+      "hints": [],
+      "feedback": {
+        "E_PARTIAL": "Bu yalnız 3. bölümdeki ana dayanıyor. Yayının devamında Ece bu zorluğu aşıyor; ana fikir bütünden çıkar.",
+        "E_MAIN": "Bu bir ayrıntı; Ece'nin yaşadığı değişimi ve sonucunu kapsamıyor.",
+        "E_OVERREACH": "Ece 'yanlış yapınca baştan başladım, defalarca çalıştım' diyor; 'bir günde kolayca' demek yayınla çelişiyor."
+      },
+      "repair": {
+        "E_PARTIAL": 9,
+        "E_MAIN": 4,
+        "E_OVERREACH": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "053",
+      "level": 10,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Ekran kartı ile ses arasındaki anlam ilişkisi",
+      "broadcast": "B34",
+      "audioCue": "6. bölümde Oya soruyu sorup duraklıyor ve cevabı sesle vermiyor; bunu ancak sesi dikkatle dinleyen fark eder. Bir ekran kartının yeni bilgi taşıyıp taşımadığına, sesin tam olarak ne söylediğini duyarak karar verilir.",
+      "question": "Görüntülü yayındaki üç ekran kartını (2, 5, 6) sesle kurdukları ilişkiye yerleştir. Frekans 2. ve 5. kartı sesli düşünerek yerleştirir; 6. kartı sen yerleştir ve sesin cevabı vermediği cümleye 📌 koy.",
+      "mechanic": "ekran",
+      "steps": [
+        "Frekans 2. bölümü dinler: 'Ses \"kutup ayıları kuzeyde\" diyor, harita da aynını gösteriyor → eş anlam oluşturma.'",
+        "Frekans 5. bölümü dinler: 'Ses \"donmuş okyanus\" ve \"buzla kaplı kıta\" diyor; kesit, altlarında ne olduğunu gözle gösterip açıklıyor → anlamı destekleme.'",
+        "Öğrenci 6. bölümü dinler; ses cevabı veriyor mu? Cevabı vermeyen cümleye 📌 koyar (kritik adım).",
+        "Öğrenci 6. kartı ilişki yuvasına yerleştirir."
+      ],
+      "interaction": {
+        "type": "eslestirme",
+        "options": [
+          {
+            "text": "2. kart (haritada kutup ayısı) → eş anlam oluşturma",
+            "correct": true
+          },
+          {
+            "text": "5. kart (buzun altı kesitleri) → anlamı destekleme",
+            "correct": true
+          },
+          {
+            "text": "6. kart (termometreler) → tek başına anlam oluşturma",
+            "correct": true
+          },
+          {
+            "text": "6. kart (termometreler) → anlamı destekleme",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "6. kart → eş anlam oluşturma; çünkü Oya Antarktika'nın daha soğuk olduğunu söyledi.",
+            "error": "E_ASSUME"
+          }
+        ],
+        "slots": [
+          "eş anlam oluşturma",
+          "anlamı destekleme",
+          "tek başına anlam oluşturma"
+        ],
+        "items": [
+          "2. kart",
+          "5. kart",
+          "6. kart"
+        ]
+      },
+      "solution": "2. kart sesin söylediğini tekrarlar (eş anlam). 5. kart sesin söylediğini gözle açıklar (destekleme). 6. kart, sesin hiç vermediği bilgiyi ('Antarktika daha soğuktur') tek başına verir. Kanıt: 6. bölüm 'Cevap ekrandaki termometrelerde.'",
+      "evidence": {
+        "segments": [
+          6
+        ],
+        "quote": "Cevap ekrandaki termometrelerde."
+      },
+      "hints": [
+        "Kural: Görsel sesin aynısını söylüyorsa eş anlam; sesi gösterip açıklıyorsa destekleme; sesin vermediği bilgiyi veriyorsa tek başına anlam oluşturur.",
+        "Yöntem: Ekranı kapatıp yalnız sesi dinle; sonra sor: 'Bu bilgiyi sesten öğrenebildim mi?'",
+        "Hayalet çözüm: 'Ses … diyor / demiyor → kart … ilişkisi kurar.'"
+      ],
+      "feedback": {
+        "E_MEDIA": "Bir görselin anlamı desteklemesi için sesin o bilgiyi söylemiş olması gerekir. Oya hangisinin daha soğuk olduğunu hiç söylemiyor; bilgiyi yalnız görsel taşıyor, yani 'tek başına anlam oluşturma'.",
+        "E_ASSUME": "Oya bunu söylemedi; yalnız soruyu sordu ve ekrana yönlendirdi. 6. bölümü ekranı kapatıp yeniden dinle."
+      },
+      "repair": {
+        "E_MEDIA": 10,
+        "E_ASSUME": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "054",
+      "level": 10,
+      "phase": "guided",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Yalnız ekranın taşıdığı bilgiyi bulma",
+      "broadcast": "B35",
+      "audioCue": "5. bölümde Kaan hızlanarak saatleri söylemeden ekrana yönlendiriyor; sesin hangi bilgiyi vermediğini duymak için bölümü tekrar dinlemek gerekir.",
+      "question": "Ali şenlik duyurusunu ekranı görmeden, yalnız radyodan dinledi. Ali hangi bilgiyi hiç öğrenemez? Cevabı seç ve sesin bu bilgiyi ekrana bıraktığı yere 📌 koy.",
+      "mechanic": "ekran",
+      "steps": [
+        "Ekranı kapat ve yayını yalnız sesle dinle; duyduğun bilgileri not kartına yaz.",
+        "Ekranı aç; not kartında olmayan bilgiyi bul.",
+        "Sesin ekrana yönlendirdiği cümleye 📌 koy.",
+        "Cevap kartını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Kaydın saat kaçta ve nerede yapılacağını",
+            "correct": true
+          },
+          {
+            "text": "Seksek çizimlerinin ülkeden ülkeye değiştiğini",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "Şenliğe rahat ayakkabıyla gelinmesi gerektiğini",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "Şenliğin cumartesi günü olduğunu",
+            "error": "E_DETAIL"
+          }
+        ]
+      },
+      "solution": "Kayıt saati ve yeri yalnız 5. ekran kartında (yazı) var; ses 'ekrana bakın' diyerek bu bilgiyi vermiyor. Bu kart tek başına anlam oluşturur. Kanıt: 5. bölüm.",
+      "evidence": {
+        "segments": [
+          5
+        ],
+        "quote": "Kayıt ve oyun saatleri için ekrana bakın."
+      },
+      "hints": [
+        "Kural: Tek başına anlam oluşturan öge, sesin hiç vermediği bilgiyi taşır.",
+        "Yöntem: Önce yalnız sesle not al, sonra ekranla karşılaştır; notunda olmayan bilgi ekranın kendi bilgisidir.",
+        "Hayalet çözüm: 'Kaan bu bilgi için \"ekrana bakın\" diyor → ses vermiyor → yalnız ekran veriyor.'"
+      ],
+      "feedback": {
+        "E_MEDIA": "Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir.",
+        "E_DETAIL": "Şenliğin günü 1. bölümde sesle söyleniyor: 'cumartesi günü'. Ayrıntıyı kaçırdın; 1. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_MEDIA": 10,
+        "E_DETAIL": 4
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "055",
+      "level": 10,
+      "phase": "guided_faded",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Yapımcı gibi kart ilişkisi kurma",
+      "broadcast": "B35",
+      "audioCue": "Kartın yeni bilgi ekleyip eklemediğini anlamak için 3. bölümde sesin tam olarak ne söylediğini duymak gerekir; Kaan köşenin adını söylüyor ama yerini söylemiyor. Gerekirse 3. bölümü tekrar dinle.",
+      "question": "Yapımcı, 3. bölüm (seksek) için üç yeni ekran kartı hazırladı. Önce 3. bölümü dinle; sonra her kartı sesle kuracağı ilişkinin yuvasına yerleştir.",
+      "mechanic": "kartlar",
+      "steps": [
+        "3. bölümü dinle ve sesin verdiği bilgileri not et.",
+        "Her kartı nota göre karşılaştır: Aynı mı, açıklıyor mu, yeni mi?",
+        "Kartları yuvalara sürükle."
+      ],
+      "interaction": {
+        "type": "siniflama",
+        "options": [
+          {
+            "text": "Kart A → eş anlam oluşturma",
+            "correct": true
+          },
+          {
+            "text": "Kart B → anlamı destekleme",
+            "correct": true
+          },
+          {
+            "text": "Kart C → tek başına anlam oluşturma",
+            "correct": true
+          },
+          {
+            "text": "Kart C → anlamı destekleme",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "Kart C → eş anlam oluşturma; çünkü Kaan köşenin yerini söyledi.",
+            "error": "E_ASSUME"
+          }
+        ],
+        "slots": [
+          "eş anlam oluşturma",
+          "anlamı destekleme",
+          "tek başına anlam oluşturma"
+        ],
+        "items": [
+          "Kart A: Büyük harflerle 'SEKSEK – 6. sınıflar' yazısı",
+          "Kart B: Kare kutulu seksek ile salyangoz biçimli seksek yan yana; altında 'Aynı oyun, farklı çizim' yazısı",
+          "Kart C: 'Seksek köşesi: spor salonunun arkasındaki çimenlik' yazısı"
+        ]
+      },
+      "solution": "Kart A, sesin söylediğini yazıyla tekrarlar (eş anlam). Kart B, 'çizimi değişir' sözünü iki farklı çizimle gösterir (destekleme). Kart C, sesin vermediği yer bilgisini ekler (tek başına anlam). Kanıt: 3. bölüm 'Altıncı sınıflar seksek köşesinde.'",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "Altıncı sınıflar seksek köşesinde."
+      },
+      "hints": [
+        "Kural: Önce sesin ne söylediğini kesinleştir, sonra kartı onunla karşılaştır.",
+        "Yöntem: Her kart için sor: 'Bu kart sese yeni bir bilgi ekliyor mu?'"
+      ],
+      "feedback": {
+        "E_MEDIA": "Kart C, sesin hiç söylemediği bir bilgi (köşenin yeri) ekliyor. Destekleme için bilginin seste bulunması gerekir; burada bilgi yalnız kartta var.",
+        "E_ASSUME": "Kaan yalnız 'seksek köşesinde' diyor; köşenin nerede olduğunu söylemiyor. 3. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_MEDIA": 10,
+        "E_ASSUME": 23
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "056",
+      "level": 10,
+      "phase": "diagnostic",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Çoklu ortam ilişkisinde hata ayıklama",
+      "broadcast": "B34",
+      "audioCue": "A çözümündeki hatayı bulmak için 2. bölümü ekranı kapatarak dinlemek gerekir: Oya 'kuzeyde' sözünü sesle açıkça söylüyor.",
+      "question": "Çırak Dedektif iki çözüm getirdi. Hangisi hatalı? Hatalı adımı ve nedenini seç.",
+      "mechanic": "ekran",
+      "steps": [
+        "İki çözümü oku.",
+        "Çözümlerin sözünü ettiği bölümleri ekranı kapatarak dinle.",
+        "Sesin söylediğini kartla karşılaştır.",
+        "Hatalı çözümü ve nedenini seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "A hatalı: Oya 2. bölümde kutup ayılarının kuzeyde yaşadığını sesle söylüyor; harita aynı bilgiyi tekrarlıyor. İlişki 'eş anlam oluşturma'dır.",
+            "correct": true
+          },
+          {
+            "text": "B hatalı: Kesit çizimi yeni bilgi verdiği için tek başına anlam oluşturur.",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "A hatalı: Oya kutup ayılarından hiç söz etmediği için harita yayınla ilgisizdir.",
+            "error": "E_ASSUME"
+          }
+        ],
+        "items": [
+          "Çözüm A: '2. kart (haritada kutup ayısı) tek başına anlam oluşturur; çünkü kutup ayısının nerede yaşadığını harita gösteriyor.'",
+          "Çözüm B: '5. kart (buzun altı kesitleri) anlamı destekler; çünkü donmuş okyanus ile buzla kaplı kıta arasındaki farkı gözle görünür kılıyor.'"
+        ]
+      },
+      "solution": "A hatalıdır: Harita, sesin söylediği 'kutup ayıları kuzeyde' bilgisini tekrar eder; yeni bilgi yoktur → eş anlam oluşturma. B doğrudur: Kesit, 'donmuş okyanus' ve 'buzla kaplı kıta' sözlerini gözle anlaşılır kılar → anlamı destekleme.",
+      "evidence": {
+        "segments": [
+          2
+        ],
+        "quote": "Kutup ayıları kuzeyde"
+      },
+      "hints": [
+        "Kural: 'Tek başına anlam' için sesin o bilgiyi hiç vermemesi gerekir.",
+        "Yöntem: 2. bölümü ekransız dinle; harita sana sesin söylemediği bir şey söylüyor mu?"
+      ],
+      "feedback": {
+        "E_MEDIA": "Kesit, sesin zaten söylediği bilgiyi (donmuş okyanus / buzla kaplı kıta) gösteriyor; yeni bir bilgi vermiyor. Bu yüzden destekleme ilişkisidir.",
+        "E_ASSUME": "Oya 2. bölümde kutup ayılarını açıkça anıyor. 2. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_MEDIA": 10,
+        "E_ASSUME": 23
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "057",
+      "level": 10,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Görüntülü haberde öge–ses ilişkileri",
+      "broadcast": "B36",
+      "audioCue": "4. bölümde Tolga soruyu sorup duraklıyor ve cevabı sesle vermiyor; dalga ve motor sesleri arasında bunu ayırt etmek için bölümü yeniden dinlemek gerekebilir.",
+      "question": "Görüntülü haberin üç ekran kartını sesle kurdukları ilişkiye yerleştir. Sonra fırtınalı günlerde ne olduğunu hangi ögeden öğrendiğini 📌 ile göster.",
+      "mechanic": "ekran",
+      "steps": [
+        "Haberi dinle ve izle.",
+        "Her kartı ilişki yuvasına yerleştir.",
+        "Sesin cevabı ekrana bıraktığı cümleye 📌 koy."
+      ],
+      "interaction": {
+        "type": "eslestirme",
+        "options": [
+          {
+            "text": "1. kart (tekneden inen öğrenciler) → eş anlam oluşturma",
+            "correct": true
+          },
+          {
+            "text": "3. kart (can yeleği adımları) → anlamı destekleme",
+            "correct": true
+          },
+          {
+            "text": "4. kart (fırtına tablosu) → tek başına anlam oluşturma",
+            "correct": true
+          },
+          {
+            "text": "3. kart → eş anlam oluşturma",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "4. kart → eş anlam oluşturma; çünkü Tolga fırtınalı günlerde teknenin kalkmadığını söyledi.",
+            "error": "E_ASSUME"
+          }
+        ],
+        "slots": [
+          "eş anlam oluşturma",
+          "anlamı destekleme",
+          "tek başına anlam oluşturma"
+        ],
+        "items": [
+          "1. kart",
+          "3. kart",
+          "4. kart"
+        ]
+      },
+      "solution": "1. kart sesin söylediğini tekrarlar (eş anlam). 3. kart, 'can yeleğini doğru giymek' sözünü adım adım gösterir (destekleme). 4. kart, fırtınalı günlerde teknenin kalkmadığı ve derslerin çevrim içi yapıldığı bilgisini tek başına verir. Kanıt: 4. bölüm.",
+      "evidence": {
+        "segments": [
+          4
+        ],
+        "quote": "Ekrandaki tabloya bakalım."
+      },
+      "hints": [],
+      "feedback": {
+        "E_MEDIA": "Ses yalnız 'doğru giymesine dikkat ediyor' diyor; kart bunun nasıl yapıldığını gösterip açıklıyor. Aynısını tekrarlamıyor, sesi destekliyor.",
+        "E_ASSUME": "Tolga bunu söylemedi; yalnız soruyu sorup ekrana yönlendirdi. 4. bölümü ekransız yeniden dinle."
+      },
+      "repair": {
+        "E_MEDIA": 10,
+        "E_ASSUME": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "058",
+      "level": 10,
+      "phase": "transfer",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Ekran bilgisini yalnız sesle aktarma",
+      "broadcast": "B37",
+      "audioCue": "5. bölümde rehber yeri söylemiyor, yalnız krokiye yönlendiriyor; bunu fark etmek için sesi ekrandan ayrı dinlemek gerekir (ekranı kapatıp yalnız sesle dinleme adımı).",
+      "question": "Sergi radyosu bu rehberi ekranı göremeyen ziyaretçiler için yalnız sesle de yayınlayacak. Hangi ekran kartı sesle anlatılmazsa bilgi kaybolur? O kartı seç ve bilgisini tek cümlelik bir anons cümlesine dönüştürüp yaz.",
+      "mechanic": "ekran",
+      "steps": [
+        "Rehberi ekranla birlikte dinle.",
+        "Ekranı kapatıp yeniden dinle; kaybolan bilgiyi bul.",
+        "Kartı seç.",
+        "Bilgiyi yalnız sesle anlaşılacak bir cümleye dönüştürüp yaz."
+      ],
+      "interaction": {
+        "type": "yazma",
+        "options": [
+          {
+            "text": "5. kart (salon krokisi)",
+            "correct": true
+          },
+          {
+            "text": "4. kart (dokunmayın simgesi)",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "2. kart (bağlama fotoğrafı)",
+            "error": "E_MEDIA"
+          }
+        ]
+      },
+      "solution": "5. kart. Örnek cümle: 'Dinleme köşesi, salonun sağ arka köşesinde, merdivenin hemen yanındadır.' Ses yalnız 'krokide görebilirsiniz' diyor; yer bilgisini tek başına kroki taşıyor.",
+      "evidence": {
+        "segments": [
+          5
+        ],
+        "quote": "Dinleme köşesinin yerini ekrandaki krokide görebilirsiniz."
+      },
+      "rubric": [
+        "Seçilen kart, sesin vermediği bilgiyi taşıyan kroki kartıdır.",
+        "Cümle krokideki yeri eksiksiz söyler: sağ arka köşe, merdivenin yanı.",
+        "Cümle ekran görülmeden anlaşılır; 'burada, şurada' gibi göstermeye dayalı sözcük kullanmaz.",
+        "Cümle kendi sözcükleriyle kurulmuş, kısa ve anons diline uygundur."
+      ],
+      "hints": [],
+      "feedback": {
+        "E_MEDIA": "Bu kartın bilgisini rehber zaten sesle veriyor; kart yalnız tekrarlıyor ya da gösteriyor. Ekranı görmeyen ziyaretçi bu bilgiyi yine alır."
+      },
+      "repair": {
+        "E_MEDIA": 10
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "059",
+      "level": 11,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.D.6.20.a",
+        "T.D.6.20.b",
+        "T.D.6.20.ç"
+      ],
+      "skill": "Seçilen örnekleri ölçüte göre değerlendirme",
+      "broadcast": "B38",
+      "audioCue": "4. bölümdeki duraksama ('Bir de...') ve 5. bölümde sunucunun şaşkın tonu, örneğin konunun dışına çıktığını sesle de duyurur.",
+      "question": "Jüri masasındasın. Ölçüt: 'Seçilen örnekler, Doruk'un görüşünü destekliyor mu?' Frekans 3. ve 6. bölümdeki örnekleri değerlendirir; sen 4. bölümü dinle, 📌 koy ve yargını seç.",
+      "mechanic": "juri_masasi",
+      "steps": [
+        "Frekans ölçüt kartını masaya koyar ve Doruk'un görüşünü (2. bölüm) pinler.",
+        "Frekans 3. ve 6. bölümü değerlendirir: 'İkisinde de yeni dil, başka bir kültürü anlamayı sağlıyor → destekliyor.'",
+        "Öğrenci 4. bölümü dinler ve pinler (kritik adım).",
+        "Öğrenci yargı kartını seçer."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "4. bölümdeki basketbol örneği görüşü desteklemiyor; turnuvanın dil öğrenmekle ilgisi yok. 3. ve 6. bölümdeki örnekler ise görüşü destekliyor.",
+            "correct": true
+          },
+          {
+            "text": "4. bölüm iyi bir örnek; çünkü turnuvada ikinci olmak büyük başarıdır.",
+            "error": "E_CRITERION"
+          },
+          {
+            "text": "Doruk'un bütün örnekleri zayıf; çünkü 4. bölümde konudan uzaklaştı.",
+            "error": "E_PARTIAL"
+          },
+          {
+            "text": "6. bölümdeki dede örneği desteklemiyor; çünkü dedesi Almanya'ya basketbol oynamaya gitmişti.",
+            "error": "E_DETAIL"
+          }
+        ]
+      },
+      "solution": "Ölçüte göre 3. bölüm (Nil'in şarkıyı çevirisiz anlaması) ve 6. bölüm (dedenin komşularıyla kendi dillerinde mektuplaşması) görüşü destekler; 4. bölümdeki basketbol turnuvası dille ilgisizdir. Kanıt: 4–5. bölümler.",
+      "evidence": {
+        "segments": [
+          4,
+          5
+        ],
+        "quote": "Peki bu turnuvanın dille ne ilgisi var?"
+      },
+      "hints": [
+        "Kural: Değerlendirmede önce ölçüt seçilir; yargı ölçüte göre verilir, beğeniye göre değil.",
+        "Yöntem: Her örnek için sor: 'Bu örnek görüşü gösteriyor mu?'",
+        "Hayalet çözüm: '… örneği görüşü destekliyor/desteklemiyor, çünkü …'"
+      ],
+      "feedback": {
+        "E_CRITERION": "Burada başarıya göre değil, ölçüte göre karar veriyoruz: Örnek, 'yeni dil başka bir dünyanın kapısını açar' görüşünü destekliyor mu? Turnuva bununla ilgili değil.",
+        "E_PARTIAL": "Tek bir örnek bütün değerlendirmeyi belirlemez. 3. ve 6. bölümdeki örnekler görüşü destekliyor; her örneği ayrı değerlendir.",
+        "E_DETAIL": "Dede Almanya'da çalışıyordu, basketbol oynamıyordu; ayrıntıyı karıştırdın. 6. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_PARTIAL": 9,
+        "E_DETAIL": 4
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "060",
+      "level": 11,
+      "phase": "guided",
+      "outcomes": [
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.D.6.20.a",
+        "T.D.6.20.b",
+        "T.D.6.20.c",
+        "T.D.6.20.ç"
+      ],
+      "skill": "Bir davranışı ölçüte göre değerlendirme",
+      "broadcast": "B31",
+      "audioCue": "4. bölümdeki 'gülerek öğrettiler' sözü ve Zeynep'in canlanan sesi, gülmenin alay değil dostluk olduğunu duyurur; 6–7. bölümdeki arka plan sesleri davranışın sonucunu gösterir.",
+      "question": "Ölçüt: 'Kerem ile Aylin'in davranışı, yeni gelen birinin uyum sağlamasına yardım ediyor mu?' Davranıştan önceki ve sonraki durumu karşılaştıran iki kanıt pini koy, sonra yargını seç.",
+      "mechanic": "juri_masasi",
+      "steps": [
+        "Ölçüt kartını masaya koy.",
+        "Davranıştan önceki durumu gösteren bölüme 📌 koy (ipucu: 2. bölümdeki çekingen ses).",
+        "Davranışın kendisini ve sonrasını gösteren bölümlere 📌 koy.",
+        "Önce/sonra karşılaştırmasına dayanan yargıyı seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Evet, yardım ediyor: Zeynep'i oyuna çağırıp kartopu yapmayı gülerek öğrettiler; önce teneffüsleri yalnız geçiren Zeynep, sonunda onlarla kardan adam yapmaya koşuyor.",
+            "correct": true
+          },
+          {
+            "text": "Evet; çünkü kartopu oynamak çok eğlencelidir.",
+            "error": "E_CRITERION"
+          },
+          {
+            "text": "Hayır; Zeynep'in kar bilmemesine güldükleri için onunla alay ettiler.",
+            "error": "E_OVERREACH"
+          },
+          {
+            "text": "Karar verilemez; çünkü 2. bölümde Zeynep hâlâ yalnız.",
+            "error": "E_PARTIAL"
+          }
+        ]
+      },
+      "solution": "Davranıştan önce Zeynep yalnızdır (2. bölüm); Kerem ile Aylin onu oyuna çağırıp kartopunu öğretir (4); sonunda kapıda onu beklerler (6–7). Ölçüte göre davranış uyumu kolaylaştırmıştır.",
+      "evidence": {
+        "segments": [
+          2,
+          4,
+          7
+        ],
+        "quote": "beni kartopu oynamaya çağırdı"
+      },
+      "hints": [
+        "Kural: Bir davranışı değerlendirmek için davranıştan önceki ve sonraki durumu karşılaştır.",
+        "Yöntem: Zeynep'in sesinin 2. bölümde ve 7. bölümde nasıl olduğunu karşılaştır.",
+        "Hayalet çözüm: 'Önce …, davranış …, sonra … → Ölçüte göre davranış yardım ediyor/etmiyor.'"
+      ],
+      "feedback": {
+        "E_CRITERION": "Ölçüt oyunun eğlenceli olup olmaması değil, davranışın Zeynep'in uyumuna yardım edip etmediği. Yargını ölçüte bağla.",
+        "E_OVERREACH": "'Gülerek öğrettiler' sözü ve Zeynep'in neşeli sesi alay değil dostluk gösteriyor. Tonu yanlış yorumladın.",
+        "E_PARTIAL": "2. bölüm davranıştan önceki durumdur. Değerlendirme için davranıştan sonra ne değiştiğine de bakmalısın (4–7. bölümler)."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_OVERREACH": 23,
+        "E_PARTIAL": 9
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "061",
+      "level": 11,
+      "phase": "guided_faded",
+      "outcomes": [
+        "T.K.6.15",
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.K.6.15.a",
+        "T.K.6.15.b",
+        "T.K.6.15.c",
+        "T.K.6.15.ç",
+        "T.D.6.20.c",
+        "T.D.6.20.ç"
+      ],
+      "skill": "Sözlü değerlendirme",
+      "broadcast": "B38",
+      "audioCue": "Kayıttan önce yayını dinleyip örnekleri pinlersin; kendi kaydını dinlerken ölçütü söyleyip söylemediğini, duraklamalarının yerinde olup olmadığını kulağınla kontrol edersin.",
+      "question": "Muhabir mikrofonu sende. Doruk'un seçtiği örnekleri 30–45 saniyelik sözlü bir değerlendirmeyle değerlendir: ölçütünü söyle, en az iki örneği karşılaştır, yargını gerekçesiyle bildir. Kaydını dinle ve rubrikle kendini değerlendir. (Kayıt yalnız bu cihazda kalır, istersen silebilirsin.)",
+      "mechanic": "muhabir_mikrofonu",
+      "steps": [
+        "Yayını dinle; örnekleri 📌 ile işaretle.",
+        "Konuşma kartlarına plan yap: ölçüt → örnekler → karşılaştırma → yargı.",
+        "Kaydet (mikrofon yoksa kartlarla sesli oku).",
+        "Kaydını dinle ve rubrik maddelerini işaretle."
+      ],
+      "interaction": {
+        "type": "kayit"
+      },
+      "solution": "Örnek: 'Ölçütüm, örneklerin Doruk'un görüşünü destekleyip desteklemediği. Doruk, yeni bir dilin başka bir dünyanın kapısını açtığını söylüyor. Nil'in İspanyolca şarkıyı çevirisiz anlaması ve dedesinin komşularıyla kendi dillerinde mektuplaşması bu görüşü destekliyor; ikisinde de dil, başka bir kültürü anlamayı sağlıyor. Basketbol turnuvası ise dille ilgili değil, bu yüzden görüşü desteklemiyor. Bence Doruk'un görüşü genel olarak iyi desteklenmiş, çünkü üç örnekten ikisi konuya tam uyuyor.'",
+      "evidence": {
+        "segments": [
+          3,
+          4,
+          6
+        ],
+        "quote": "Asıl örneğim dedem"
+      },
+      "rubric": [
+        "Değerlendirme ölçütünü açıkça söyler.",
+        "Yayından en az iki örneği doğru adlandırır ve birbiriyle karşılaştırır.",
+        "Basketbol örneğinin görüşü neden desteklemediğini içerikle açıklar.",
+        "Yargısını 'Bence…, çünkü…' yapısıyla gerekçeli söyler; anlaşılır hızda, yerinde duraklamalarla konuşur."
+      ],
+      "hints": [
+        "Kural: Sözlü değerlendirme 'ölçüt → inceleme → karşılaştırma → yargı' sırasıyla ilerler.",
+        "Yöntem: 'Ölçütüm…', 'Bu örnek…, şu örnek ise…', 'Bence…, çünkü…' kalıplarını kullan."
+      ],
+      "feedback": {
+        "E_CRITERION": "Kaydında ölçüt yoksa ya da örnekleri 'güzel/sıkıcı' diye beğeniye göre değerlendirdiysen, değerlendirme ölçüte dayanmıyor. Önce ölçütünü söyle.",
+        "E_EVIDENCE": "Yargın doğru olabilir ama yayından örnek anmadıysan kanıtın eksik. En az iki örneği adıyla söyle."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_EVIDENCE": 23
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "062",
+      "level": 11,
+      "phase": "diagnostic",
+      "outcomes": [
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.D.6.20.a",
+        "T.D.6.20.b",
+        "T.D.6.20.ç"
+      ],
+      "skill": "Değerlendirmede hata ayıklama: tek an mı, bütün mü?",
+      "broadcast": "B33",
+      "audioCue": "3. bölümdeki yavaş ton ve duraklama tek başına 'kaçtı' sonucunu doğurmaz; 4–5. bölümlerde ses kararlı ve neşeli hâle geliyor. Bütün yayını dinlemeden yargı verilemez.",
+      "question": "İki jüri üyesi Ece'nin davranışını aynı ölçütle değerlendirdi. Hangisi hatalı? Hatalı adımı ve nedenini seç.",
+      "mechanic": "juri_masasi",
+      "steps": [
+        "İki jüri notunu oku.",
+        "Her notun dayandığı bölümleri yeniden dinle.",
+        "Kanıtın bütün yayını kapsayıp kapsamadığına bak.",
+        "Hatalı notu ve nedenini seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "B hatalı: Tek bir anı (3. bölüm) bütün davranış sanmış; Ece'nin işaretleri öğrenip selam verdiği bölümleri hesaba katmamış.",
+            "correct": true
+          },
+          {
+            "text": "A hatalı: Değerlendirmede ölçüt kullanılmamalı, yalnız beğeni söylenmeli.",
+            "error": "E_CRITERION"
+          },
+          {
+            "text": "B doğru: 'Öylece kaldım' diyen biri komşusuyla bir daha konuşmaz.",
+            "error": "E_OVERREACH"
+          },
+          {
+            "text": "A hatalı: Ece işaretleri videolardan değil, okuldaki öğretmeninden öğrendi.",
+            "error": "E_DETAIL"
+          }
+        ],
+        "items": [
+          "Jüri notu A: 'Ölçüt: Ece'nin davranışı iletişim kurmaya yardım ediyor mu? Kanıt: 4. bölümde işaretleri öğrenip defalarca çalışıyor, 5. bölümde kapıyı çalıp işaretle selam veriyor. Yargı: Evet, Ece'nin davranışı iletişimi başlattı.'",
+          "Jüri notu B: 'Ölçüt: Aynı. Kanıt: 3. bölümde Ece \"Öylece kaldım\" diyor. Yargı: Hayır, Ece iletişim kurmaktan kaçtı.'"
+        ]
+      },
+      "solution": "B hatalıdır: Yalnız 3. bölüme dayanıyor. A doğrudur: 4. bölümde Ece işaretleri öğrenip defalarca çalışıyor, 5. bölümde işaretle selam veriyor; ölçüte göre davranışı iletişimi başlatmıştır.",
+      "evidence": {
+        "segments": [
+          3,
+          4,
+          5
+        ],
+        "quote": "Yanlış yapınca baştan başladım"
+      },
+      "hints": [
+        "Kural: Bir davranış, yayının bütünündeki kanıtlara göre değerlendirilir.",
+        "Yöntem: B'nin kanıtından sonraki iki bölümü dinle: Ece ne yapıyor?"
+      ],
+      "feedback": {
+        "E_CRITERION": "Değerlendirme ölçütsüz yapılmaz; ölçüt, yargının neye göre verildiğini gösterir. A'nın ölçütü doğru.",
+        "E_OVERREACH": "Yayında Ece ertesi gün komşusunun kapısını çalıyor. 'Bir daha konuşmaz' demek yayınla çelişen bir sonuç.",
+        "E_DETAIL": "Ece 4. bölümde 'videolardan' öğrendiğini söylüyor; ayrıntıyı karıştırdın."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_OVERREACH": 23,
+        "E_DETAIL": 4
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "063",
+      "level": 11,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.D.6.20.a",
+        "T.D.6.20.b",
+        "T.D.6.20.c",
+        "T.D.6.20.ç"
+      ],
+      "skill": "İki görüşü ölçüte göre karşılaştırarak değerlendirme",
+      "broadcast": "B39",
+      "audioCue": "Umut'un aceleci tonu ve aynı sözcüğü üst üste tekrar etmesi dinlerken fark edilir; ama yargı tona değil, söylenen gerekçenin içeriğine dayanmalıdır. İki konuşmacının sesi ayrı ayrı pinlenir.",
+      "question": "Ölçüt: 'Görüş, gerekçe ve örnekle destekleniyor mu?' İki meclis üyesinin görüşünü bu ölçüte göre karşılaştır, kanıtları pinle ve yargını seç.",
+      "mechanic": "juri_masasi",
+      "steps": [
+        "Ölçüt kartını masaya koy.",
+        "Ada'nın ve Umut'un konuştuğu bölümleri ayrı ayrı 📌 ile işaretle.",
+        "Her görüşte gerekçe ve örnek var mı, kontrol et.",
+        "Yargını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Ada'nın görüşü daha iyi desteklenmiş: Bir gerekçe ('Misafirler bizi tanımaya geliyor') ve yaşanmış bir örnek (geçen yılki sofra) veriyor. Umut ise görüşünü yalnız tekrar ediyor; 'Herkes pizzayı sever' sözünü bir örnekle desteklemiyor.",
+            "correct": true
+          },
+          {
+            "text": "Umut'un görüşü daha iyi; çünkü ben de pizzayı çok severim.",
+            "error": "E_CRITERION"
+          },
+          {
+            "text": "İkisi de eşit desteklenmiş; ikisi de 'çünkü' diyerek gerekçe verdi.",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "Umut'un görüşü yanlış; çünkü misafirler pizza sevmez.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "Ada: görüş + gerekçe + yaşanmış örnek. Umut: 'Çünkü pizza güzel' gerekçe değil, görüşün tekrarı; örnek yok. Ölçüte göre Ada'nın görüşü daha iyi desteklenmiştir. Kanıt: 3. ve 5. bölümler.",
+      "evidence": {
+        "segments": [
+          3,
+          5
+        ],
+        "quote": "Misafirler bizi tanımaya geliyor."
+      },
+      "hints": [],
+      "feedback": {
+        "E_CRITERION": "Kendi zevkin bir ölçüt değil. Masadaki ölçüt: Görüş gerekçe ve örnekle destekleniyor mu?",
+        "E_LITERAL": "'Çünkü' sözcüğünün geçmesi gerekçe verildiğini göstermez. 'Çünkü pizza güzel' görüşün kendisini tekrar ediyor; yeni bir neden söylemiyor.",
+        "E_OVERREACH": "Yayında misafirlerin ne sevdiğine dair hiçbir bilgi yok; kanıtsız bir yargı verdin."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_LITERAL": 9,
+        "E_OVERREACH": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "064",
+      "level": 11,
+      "phase": "transfer",
+      "outcomes": [
+        "T.K.6.15",
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.K.6.15.a",
+        "T.K.6.15.b",
+        "T.K.6.15.c",
+        "T.K.6.15.ç",
+        "T.D.6.20.a",
+        "T.D.6.20.b",
+        "T.D.6.20.c",
+        "T.D.6.20.ç"
+      ],
+      "skill": "Bir olayı sözlü olarak değerlendirme",
+      "broadcast": "B40",
+      "audioCue": "3. bölümdeki alaycı fısıltı ile 4. bölümdeki tane tane konuşma, iletişim çabasındaki farkı sesle duyurur; 7. bölümdeki duraklama ve utangaç ton, olayın sonundaki değişimi gösterir.",
+      "question": "Muhabir mikrofonu sende. Bu olayı 'farklı dil konuşan biriyle iletişim kurma' ölçütüne göre 40–60 saniyede sözlü olarak değerlendir: ölçütünü söyle, yayından iki kanıt ver, olayın başındaki ve sonundaki durumu karşılaştır, yargını gerekçesiyle bildir. (Kayıt yalnız bu cihazda kalır.)",
+      "mechanic": "muhabir_mikrofonu",
+      "steps": [
+        "Radyo tiyatrosunu dinle ve kanıtları 📌 ile işaretle.",
+        "Konuşma planını kartlarla kur.",
+        "Kaydet.",
+        "Kaydını dinle ve rubriği işaretle."
+      ],
+      "interaction": {
+        "type": "kayit"
+      },
+      "solution": "Örnek: 'Ölçütüm, farklı dil konuşan biriyle iletişim kurmanın başarılıp başarılmadığı. Olayın başında Berk, gezginle anlaşılamayacağını düşünüyor. Nazlı ise yavaş ve tane tane konuşuyor, sonra yolu kroki çizip okla gösteriyor. Sonunda gezgin sevinçle teşekkür ediyor, Berk bile ona simit almayı öneriyor. Bence bu olayda iletişim başarılı oldu, çünkü ortak bir dil olmasa da yavaş konuşma ve çizim gibi başka yollar bulundu.'",
+      "evidence": {
+        "segments": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "quote": "yolu bir okla gösterdi"
+      },
+      "rubric": [
+        "Ölçütü açıkça söyler.",
+        "Yayından en az iki kanıt verir (ör. tane tane konuşma, kroki çizme).",
+        "Olayın başındaki durumu sonundaki durumla karşılaştırır.",
+        "Yargısını gerekçesiyle söyler; kişileri değil olayı ve davranışı değerlendirir."
+      ],
+      "hints": [],
+      "feedback": {
+        "E_CRITERION": "Kaydında ölçüt yoksa ya da karakterleri sevip sevmediğini söylediysen, değerlendirme ölçüte dayanmıyor. Ölçütü kaydın başında söyle.",
+        "E_EVIDENCE": "Yargın yayından kanıtla desteklenmeli: tane tane konuşma, kroki, gezginin teşekkürü gibi."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_EVIDENCE": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "065",
+      "level": 12,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.23"
+      ],
+      "components": [
+        "T.D.6.23.a",
+        "T.D.6.23.b"
+      ],
+      "skill": "Dinleme sürecini değerlendirme: somut tedbir",
+      "broadcast": "B32",
+      "audioCue": "Bora gök gürültüsünü (ses efekti) duymuş ama ardından gelen cümleyle bağlamamış; doğru tedbir, ses efektini duyunca durdurup geri sarmaktır. Bunu görmek için 3–4. bölümü yeniden dinlemek gerekir.",
+      "question": "Çırak Bora, Göç Yolunda Telsiz yayınını dinleyip günlüğüne şunu yazdı: 'Gök gürültüsünü duydum. Ayşe Nine'nin neden durduğunu anlayamadım. Hiç geri sarmadım. Pinimi 6. bölüme koydum.' Frekans güçlü ve gelişmeye açık yönü gösterir; Bora için somut tedbiri sen seç.",
+      "mechanic": "radyo",
+      "steps": [
+        "Frekans: 'Güçlü yön: Ses efektini fark etmiş.'",
+        "Frekans: 'Gelişmeye açık yön: Efekti ardından gelen cümleyle bağlamamış; pini de nedenin olmadığı 6. bölüme koymuş.'",
+        "Öğrenci 3–4. bölümleri dinleyip doğru pin yerini gösterir (kritik adım).",
+        "Öğrenci somut tedbir kartını seçer."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Bir ses efekti duyduğumda yayını durdurup 5 sn geri saracağım ve efektin hemen ardından gelen cümleyle birleştireceğim.",
+            "correct": true
+          },
+          {
+            "text": "Bir dahaki sefere daha dikkatli dinleyeceğim.",
+            "error": "E_REFLECT"
+          },
+          {
+            "text": "Yayını 0,85× hıza indirip baştan sona yazıya dökeceğim.",
+            "error": "E_STRATEGY"
+          },
+          {
+            "text": "Pinimi her zaman yayının son bölümüne koyacağım; çünkü sonuç hep sondadır.",
+            "error": "E_EVIDENCE"
+          }
+        ]
+      },
+      "solution": "Somut tedbir; ne zaman (ses efektini duyunca), hangi araçla (durdur, 5 sn geri) ve ne yapılacağını (efekti ardından gelen cümleyle birleştir) söyler. Bora'nın sorunu hız değil, efekti cümleyle bağlamamaktı. Kanıt: 3–4. bölümler.",
+      "evidence": {
+        "segments": [
+          3,
+          4
+        ],
+        "quote": "Bulut dağın ardından geliyor."
+      },
+      "hints": [
+        "Kural: Süreç değerlendirmesi 'güçlü yön + gelişmeye açık yön + somut tedbir' içerir.",
+        "Yöntem: Tedbiri sınamak için sor: 'Bu tedbiri bir sonraki yayında hangi anda, hangi düğmeyle uygulayacağım?'",
+        "Hayalet çözüm: '… duyduğumda … düğmesine basıp … yapacağım.'"
+      ],
+      "feedback": {
+        "E_REFLECT": "'Daha dikkatli olacağım' bir dilek, tedbir değil. Ne zaman, hangi araçla, ne yapacağını söylemeli.",
+        "E_STRATEGY": "Bora'nın sorunu hız değildi; gök gürültüsünü duymuştu. Tedbir, asıl soruna (efekti cümleyle bağlamamak) uymalı.",
+        "E_EVIDENCE": "Kanıt her zaman sonda olmaz; ipucunun duyulduğu bölüme pin konur. Burada ipucu 3–4. bölümde."
+      },
+      "repair": {
+        "E_REFLECT": 12,
+        "E_STRATEGY": 1,
+        "E_EVIDENCE": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "066",
+      "level": 12,
+      "phase": "guided",
+      "outcomes": [
+        "T.K.6.4"
+      ],
+      "components": [
+        "T.K.6.4.a",
+        "T.K.6.4.b"
+      ],
+      "skill": "Gerçek soru ile sözde soruyu sesle ayırma",
+      "broadcast": "B38",
+      "audioCue": "Gerçek sorudan sonra konuşmacı susar ve karşısındaki cevap verir (konuşmacı değişimi); 2. bölümdeki sözde sorudan sonra Doruk duraklamadan konuşmaya devam eder. Ayrım tonlamadan ve konuşmacı değişiminden duyulur.",
+      "question": "Yayındaki üç soruyu dinle ve 'gerçek soru' ya da 'sözde soru' yuvasına yerleştir. Sözde soru, cevap beklemeyen sorudur.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Her sorunun geçtiği bölümü dinle.",
+        "Sorudan sonra ne oluyor? Biri cevap veriyor mu, konuşan devam mı ediyor?",
+        "Kartları yuvalara yerleştir."
+      ],
+      "interaction": {
+        "type": "siniflama",
+        "options": [
+          {
+            "text": "1. bölümdeki soru → gerçek soru",
+            "correct": true
+          },
+          {
+            "text": "2. bölümdeki soru → sözde soru",
+            "correct": true
+          },
+          {
+            "text": "5. bölümdeki soru → gerçek soru",
+            "correct": true
+          },
+          {
+            "text": "2. bölümdeki soru → gerçek soru; çünkü sonunda soru işareti var.",
+            "error": "E_CLASSIFY"
+          },
+          {
+            "text": "5. bölümdeki soru → sözde soru; çünkü sunucu şaşkın bir tonla soruyor.",
+            "error": "E_CLASSIFY"
+          }
+        ],
+        "slots": [
+          "gerçek soru",
+          "sözde soru"
+        ],
+        "items": [
+          "1. bölüm: 'Doruk, sence yeni bir dil öğrenmek neden önemli?'",
+          "2. bölüm: 'Kim istemez ki uzak bir ülkedeki arkadaşının şakasına gülebilmeyi?'",
+          "5. bölüm: 'Peki bu turnuvanın dille ne ilgisi var?'"
+        ]
+      },
+      "solution": "1. ve 5. bölümdeki sorular cevap bekler; ardından Doruk cevap verir. 2. bölümdeki 'Kim istemez ki…?' cevap beklemez, Doruk düşüncesini vurgulamak için sorar ve konuşmayı sürdürür: sözde soru.",
+      "evidence": {
+        "segments": [
+          2
+        ],
+        "quote": "Kim istemez ki uzak bir ülkedeki arkadaşının şakasına gülebilmeyi?"
+      },
+      "hints": [
+        "Kural: Sözde soru cevap beklemez; düşünceyi vurgulamak ya da dinleyeni düşündürmek için sorulur.",
+        "Yöntem: Sorudan sonraki iki saniyeyi dinle: konuşmacı değişiyor mu?",
+        "Hayalet çözüm: 'Sorudan sonra … konuştu → … soru.'"
+      ],
+      "feedback": {
+        "E_CLASSIFY": "Ölçüt soru işareti ya da ton değil, sorunun cevap bekleyip beklemediği. Sorudan sonra ne olduğunu dinle: Biri cevap veriyorsa gerçek soru, konuşan devam ediyorsa sözde sorudur."
+      },
+      "repair": {
+        "E_CLASSIFY": 12
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "067",
+      "level": 12,
+      "phase": "guided_faded",
+      "outcomes": [
+        "T.K.6.4"
+      ],
+      "components": [
+        "T.K.6.4.a",
+        "T.K.6.4.b"
+      ],
+      "skill": "Bağlama uygun sözde soru üretme",
+      "broadcast": "B32",
+      "audioCue": "Sözde sorunun cevap beklemediği, tonlamayla ve sorudan sonra beklemeden konuşmayı sürdürmeyle sesle gösterilir; kaydını dinleyerek bunu kontrol edersin.",
+      "question": "Stüdyodasın; Göç Yolunda Telsiz yayını bitti. Dinleyicileri düşündürmek için bu yayına uygun bir sözde soru içeren kısa bir kapanış kaydet. Sorudan sonra cevap beklemeden konuşmayı sürdür. (Kayıt yalnız bu cihazda kalır.)",
+      "mechanic": "muhabir_mikrofonu",
+      "steps": [
+        "Yayını yeniden dinle; konusunu tek sözcükle not et (ör. gökyüzünü okumak).",
+        "Sözde soru kartlarına bak; birini bağlama uyarla ya da kendininkini kur.",
+        "Kaydet.",
+        "Kaydını dinle: Sorudan sonra bekledin mi? Rubriği işaretle."
+      ],
+      "interaction": {
+        "type": "kayit"
+      },
+      "solution": "Örnek: 'Gökyüzünü Ayşe Nine kadar iyi okuyabilen kaç kişi kaldı ki? Yarın sabah yine yayladayız; bizi dinlemeye devam edin.'",
+      "evidence": {
+        "segments": [
+          3,
+          4
+        ],
+        "quote": "Ayşe Nine durdu, uzun uzun dağın tepesine baktı."
+      },
+      "rubric": [
+        "Soru cevap beklemeyen bir sözde sorudur; ardından konuşma sürer.",
+        "Soru yayının konusuyla (yayla göçü, gökyüzünü okuma, doğaya uyum) ilgilidir.",
+        "Tonlama cevap beklenmediğini hissettirir; sorudan sonra uzun bekleme yoktur.",
+        "Kapanış bir ya da iki cümleyi geçmez ve anlaşılırdır."
+      ],
+      "hints": [
+        "Kural: Sözde soru, dinleyiciyi düşündürür; cevabı sorunun içinde saklıdır.",
+        "Yöntem: 'Kim … istemez ki?', '… mı var?' gibi kalıplarla başla ve sorudan sonra hemen devam et."
+      ],
+      "feedback": {
+        "E_CLASSIFY": "Kaydındaki soru bir cevap bekliyor (ör. 'Siz hiç yaylaya gittiniz mi?'). Sözde soru, cevabı beklenmeyen ve düşünceyi vurgulayan bir sorudur.",
+        "E_MAIN": "Sorun yayının konusuyla bağlantılı değil. Kapanış, dinlenen yayının ana düşüncesine bağlanmalı."
+      },
+      "repair": {
+        "E_CLASSIFY": 12,
+        "E_MAIN": 4
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "068",
+      "level": 12,
+      "phase": "diagnostic",
+      "outcomes": [
+        "T.D.6.23"
+      ],
+      "components": [
+        "T.D.6.23.a",
+        "T.D.6.23.b"
+      ],
+      "skill": "Süreç değerlendirmesinde hata ayıklama",
+      "broadcast": "B36",
+      "audioCue": "A'nın güçlü yönünü doğrulamak için 2. bölümdeki dalga ve motor seslerini, gelişmeye açık yönünü doğrulamak için 4. bölümdeki duraklamayı yeniden dinlemek gerekir.",
+      "question": "İki çırak, Martı Adası haberini dinledikten sonra dinleme günlüklerini yazdı. Hangisi hatalı? Hatalı adımı ve nedenini seç.",
+      "mechanic": "radyo",
+      "steps": [
+        "İki günlüğü oku.",
+        "Günlüklerde anılan bölümleri yeniden dinle.",
+        "Her günlükte güçlü yön, gelişmeye açık yön ve tedbir somut mu, kontrol et.",
+        "Hatalı günlüğü ve nedenini seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "B hatalı: Güçlü ve gelişmeye açık yön somut değil; tedbir ne zaman, hangi araçla ne yapılacağını söylemiyor.",
+            "correct": true
+          },
+          {
+            "text": "A hatalı: Tedbir çok uzun; 'daha dikkatli olacağım' demek yeterli.",
+            "error": "E_REFLECT"
+          },
+          {
+            "text": "A hatalı: Yayında tekne sesi yok, muhabir stüdyodaydı.",
+            "error": "E_DETAIL"
+          },
+          {
+            "text": "İkisi de doğru; süreç değerlendirmesinde ne yazarsan doğrudur.",
+            "error": "E_CRITERION"
+          }
+        ],
+        "items": [
+          "Günlük A: 'Güçlü yönüm: Teknedeki dalga ve motor seslerini duyunca muhabirin teknede olduğunu anladım. Gelişmeye açık yönüm: Fırtınalı günlerin cevabını sesle bekledim, ekrana bakmadım. Tedbirim: \"Ekrana bakın\" sözünü duyunca yayını durdurup ekran kartını okuyacağım.'",
+          "Günlük B: 'Güçlü yönüm: Her şeyi anladım. Gelişmeye açık yönüm: Biraz dalgındım. Tedbirim: Bir dahaki sefere daha çok dikkat edeceğim.'"
+        ]
+      },
+      "solution": "B hatalıdır: 'Her şeyi anladım', 'biraz dalgındım' ve 'daha çok dikkat edeceğim' ifadeleri somut değildir. A doğrudur: 2. bölümdeki ses efektleri gerçekten var; 4. bölümde ses cevabı vermeyip ekrana yönlendiriyor; tedbir somut.",
+      "evidence": {
+        "segments": [
+          2,
+          4
+        ],
+        "quote": "Ekrandaki tabloya bakalım."
+      },
+      "hints": [
+        "Kural: Somut tedbir; zaman, araç ve eylem içerir.",
+        "Yöntem: Her tedbiri 'Bunu yarın hangi anda yapacağım?' sorusuyla sına."
+      ],
+      "feedback": {
+        "E_REFLECT": "'Daha dikkatli olacağım' ölçülebilir değil. A'nın tedbiri ne zaman (\"ekrana bakın\" duyunca) ve ne yapacağını (durdurup kartı okumak) söylüyor; doğru olan bu.",
+        "E_DETAIL": "2. bölümde dalga ve tekne motoru sesleri açıkça duyuluyor; muhabir teknede. Bölümü yeniden dinle.",
+        "E_CRITERION": "Süreç değerlendirmesinin de ölçütleri var: güçlü yön, gelişmeye açık yön ve somut tedbir. B bu ölçütleri karşılamıyor."
+      },
+      "repair": {
+        "E_REFLECT": 12,
+        "E_DETAIL": 4,
+        "E_CRITERION": 11
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "069",
+      "level": 12,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.23"
+      ],
+      "components": [
+        "T.D.6.23.a",
+        "T.D.6.23.b"
+      ],
+      "skill": "Notları yayınla karşılaştırarak süreç değerlendirme",
+      "broadcast": "B41",
+      "audioCue": "Doğru saat, 2. bölümdeki parazitten sonra 3. bölümde vurgulu ve yavaş bir düzeltmeyle veriliyor; parazit ve vurgu yalnız dinlenerek fark edilir.",
+      "question": "Önce yayını dinle. Sonra Çırak Bora'nın notlarını yayınla karşılaştır: 'Toplanma: 11.30, Maskeler Salonu önü. Öğle yemeği: müze bahçesi. Tekrar dinleme: 0. Hız: 1×.' Bora'nın dinleme süreci için doğru değerlendirmeyi seç. Ardından kendi dinleme kaydını (tekrar sayın, pinlerin) aç ve kendi güçlü yönünü ve bir tedbirini tek cümleyle yaz.",
+      "mechanic": "radyo",
+      "steps": [
+        "Yayını dinle ve kendi notunu al.",
+        "Bora'nın notlarını yayınla satır satır karşılaştır.",
+        "Değerlendirme kartını seç.",
+        "Kendi kaydına bakıp kendi değerlendirme cümleni yaz."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Güçlü yön: Yeri ve öğle yemeği bilgisini doğru yakalamış. Gelişmeye açık yön: Parazitten sonra gelen düzeltmeyi kaçırmış, saati 11.30 yazmış. Tedbir: 'Düzeltiyorum', '… değil' gibi sözleri duyunca durdurup 5 sn geri saracak ve notunu düzeltecek.",
+            "correct": true
+          },
+          {
+            "text": "Güçlü yön: Saati doğru yazmış. Gelişmeye açık yön: Salonun adını kaçırmış. Tedbir: Salon adlarını ezberleyecek.",
+            "error": "E_DETAIL"
+          },
+          {
+            "text": "Güçlü yön: İyi dinlemiş. Gelişmeye açık yön: Biraz hata yapmış. Tedbir: Daha dikkatli olacak.",
+            "error": "E_REFLECT"
+          },
+          {
+            "text": "Güçlü yön: Yeri doğru yazmış. Gelişmeye açık yön: Saati kaçırmış. Tedbir: Bütün yayınları baştan sona üç kez dinleyecek.",
+            "error": "E_STRATEGY"
+          }
+        ]
+      },
+      "solution": "Bora yeri ve öğle yemeğini doğru almış; 3. bölümdeki düzeltmeyi kaçırıp 11.30 yazmış (doğrusu 11.00). Hedefli tedbir: düzeltme sözlerinde durdurup geri sarmak. Kendi cümlesi rubrikle değerlendirilir.",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "on bir buçuk değil, on bir"
+      },
+      "rubric": [
+        "Kendi kaydından somut bir güçlü yön adlandırır.",
+        "Gelişmeye açık yönü yayındaki bir ana bağlar (ör. parazit, düzeltme).",
+        "Tedbir ne zaman, hangi araçla, ne yapılacağını söyler."
+      ],
+      "hints": [],
+      "feedback": {
+        "E_DETAIL": "Bora'nın saati yanlış (11.30 değil 11.00); salon adını ise doğru yazmış. Notları yayınla yeniden karşılaştır.",
+        "E_REFLECT": "Bu değerlendirme somut değil: Hangi bilgi doğru, hangisi yanlış, ne zaman ne yapılacak? Hiçbirini söylemiyor.",
+        "E_STRATEGY": "Her yayını üç kez dinlemek soruna yönelik değil. Sorun, parazitten sonraki düzeltmeyi kaçırmaktı; tedbir o ana yönelmeli."
+      },
+      "repair": {
+        "E_DETAIL": 4,
+        "E_REFLECT": 12,
+        "E_STRATEGY": 1
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "070",
+      "level": 12,
+      "phase": "transfer",
+      "outcomes": [
+        "T.K.6.24",
+        "T.K.6.4"
+      ],
+      "components": [
+        "T.K.6.24.a",
+        "T.K.6.24.b",
+        "T.K.6.4.a",
+        "T.K.6.4.b"
+      ],
+      "skill": "Sözde sorulu kapanış ve konuşma sürecini değerlendirme",
+      "broadcast": "B42",
+      "audioCue": "Kendi kaydını dinleyerek hızını, duraklamalarını ve sözde sorudaki tonlamayı değerlendirirsin; 4. bölümdeki İpek'in sorusu, cevap beklemeyen tonlamanın sesli örneğidir.",
+      "question": "Bölümün kapanışını sen yap: 20–30 saniyelik, bu bölüme uygun en az bir sözde soru içeren bir kapanış kaydet. Sonra kaydını dinle ve konuşma sürecini değerlendir: bir güçlü yönünü, bir gelişmeye açık yönünü ve bir sonraki kayıt için somut tedbirini söyle. (Kayıt yalnız bu cihazda kalır, istersen silebilirsin.)",
+      "mechanic": "muhabir_mikrofonu",
+      "steps": [
+        "Podcast bölümünü dinle.",
+        "Kapanış planını kur: bölümü bağla → sözde soru → veda.",
+        "Kaydet.",
+        "Kaydını dinle; güçlü yön, gelişmeye açık yön ve tedbiri kaydet ya da yaz."
+      ],
+      "interaction": {
+        "type": "kayit"
+      },
+      "solution": "Örnek kapanış: 'Lotte bisikletiyle, Rojda karlı yollarda okula gidiyor. Kim bilir, yarın sabah bizim yolumuzda neler saklı? Yarın okula giderken bir şeyi ilk kez fark etmeye çalışın; bir sonraki bölümde görüşmek üzere!' Örnek öz değerlendirme: 'Güçlü yönüm: Sözde soruyu cevap beklemeden, düşen bir tonla söyledim. Gelişmeye açık yönüm: İlk cümlede çok hızlı konuştum. Tedbirim: Bir sonraki kayıtta ilk cümleyi yazıp iki kez sesli prova edeceğim ve virgüllerde kısa durak vereceğim.'",
+      "evidence": {
+        "segments": [
+          4
+        ],
+        "quote": "Belki de her gün yürüdüğümüz yolda"
+      },
+      "rubric": [
+        "Kapanış bölümün konusuyla (farklı okul yolları) bağlantılıdır.",
+        "En az bir sözde soru vardır; sorudan sonra cevap beklenmeden konuşma sürer.",
+        "Öz değerlendirmede kayıttan somut bir güçlü yön ve bir gelişmeye açık yön adlandırılır (hız, duraklama, ses yüksekliği, konuya bağlılık).",
+        "Tedbir somuttur: ne zaman, neyi, nasıl değiştireceğini söyler."
+      ],
+      "hints": [],
+      "feedback": {
+        "E_REFLECT": "Öz değerlendirmen somut değil. Kayıttan bir an seç (ör. 'ilk cümlede hızlandım') ve bir sonraki kayıtta ne yapacağını söyle.",
+        "E_CLASSIFY": "Kapanıştaki soru cevap bekliyor. Sözde soru, düşünceyi vurgulamak için sorulur ve ardından konuşma sürer."
+      },
+      "repair": {
+        "E_REFLECT": 12,
+        "E_CLASSIFY": 12
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "071",
+      "level": 13,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.4",
+        "T.D.6.17"
+      ],
+      "components": [
+        "T.D.6.4.a",
+        "T.D.6.4.b",
+        "T.D.6.4.c",
+        "T.D.6.17.a",
+        "T.D.6.17.b"
+      ],
+      "skill": "Duyulan sözcüğün anlamını bağlamdan bulma ve gerçek/mecaz anlam",
+      "broadcast": "B43",
+      "audioCue": "Sözcük önce 2. bölümde duyuluyor; anlamı, cümlenin devamını ve 3. bölümdeki sağanak yağmur sesini geri sarıp yeniden dinleyerek bulunur. 'Hazine' sözcüğünün mecaz olduğunu 5. bölümdeki duraklamalı, vurgulu söyleyiş de destekler.",
+      "question": "Vaka dosyası: Dünya Frekansı'nın belgeselinde iki sözcük dinleyicilerin kafasını karıştırdı. 1) 'Muson' sözcüğünün anlamını bağlamdan tahmin et, ipucu pinlerini koy ve tahminini oyun içi sözlükte kontrol et. 2) 5. bölümdeki 'hazine' sözcüğü hangi anlamda kullanılmış?",
+      "mechanic": "sozluk",
+      "steps": [
+        "Belgeseli dinle; 'muson' sözcüğünü duyduğun yere ve anlamına ipucu veren cümlelere 📌 koy.",
+        "Tahmin kartını seç.",
+        "Oyun içi sözlüğü aç: 'muson: Mevsime göre yön değiştiren, özellikle Güney ve Güneydoğu Asya'da uzun süreli yağışlar getiren rüzgâr.' Tahminini onayla ya da düzelt.",
+        "5. bölümü dinle ve 'hazine' sözcüğünün anlamını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Muson: Mevsime göre yön değiştiren ve haftalarca yağmur getiren rüzgâr. 'Hazine': mecaz anlamda, çiftçiler için çok değerli olan şey.",
+            "correct": true
+          },
+          {
+            "text": "Muson: Hindistan'da yazın kutlanan bir bayram. 'Hazine': mecaz anlamda, çok değerli olan şey.",
+            "error": "E_VOCAB"
+          },
+          {
+            "text": "Muson: Mevsime göre yön değiştiren, yağmur getiren rüzgâr. 'Hazine': gerçek anlamda, gökten düşen altın ve mücevherler.",
+            "error": "E_LEXICAL"
+          },
+          {
+            "text": "Muson: Yalnızca bir günlük şiddetli sağanak. 'Hazine': mecaz anlamda, çok değerli olan şey.",
+            "error": "E_PARTIAL"
+          }
+        ]
+      },
+      "solution": "2. bölümdeki 'Rüzgâr yön değiştiriyor… haftalarca sürecek yağmurlar' bağlamı muson'un mevsimlik, yağmur getiren rüzgâr olduğunu gösterir; sözlük bunu doğrular. 'Hazine' burada gerçek anlamda (altın) değil, mecaz anlamda 'çok değerli şey' olarak kullanılmıştır.",
+      "evidence": {
+        "segments": [
+          2
+        ],
+        "quote": "Rüzgâr yön değiştiriyor"
+      },
+      "hints": [],
+      "feedback": {
+        "E_VOCAB": "Bu tahmin bağlamı kullanmıyor: 'herkes gökyüzüne bakar' sözüne takılıp 2. bölümdeki asıl ipucunu (rüzgâr, haftalarca yağmur) atladın.",
+        "E_LEXICAL": "Gökten altın düşmüyor; 'hazine' burada 'çok değerli şey' anlamında, yani mecaz anlamda kullanılmış.",
+        "E_PARTIAL": "Yalnız 3. bölümdeki sağanak sesine dayandın. 2. bölümde yağmurların 'haftalarca' sürdüğü söyleniyor; muson tek bir sağanak değil."
+      },
+      "repair": {
+        "E_VOCAB": 4,
+        "E_LEXICAL": 4,
+        "E_PARTIAL": 9
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "072",
+      "level": 13,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.5",
+        "T.D.6.6"
+      ],
+      "components": [
+        "T.D.6.5.a",
+        "T.D.6.5.b",
+        "T.D.6.6.a",
+        "T.D.6.6.b"
+      ],
+      "skill": "Anonsta ayrıntı, konuşmacı ve nedeni yakalama",
+      "broadcast": "B44",
+      "audioCue": "Kulis saati parazitin içinden duyuluyor (geri sarıp yeniden dinlemek gerekir); konserin neden taşındığı yalnız 4. bölümdeki gök gürültüsü ve yağmur sesinden çıkarılır; mavi yelek bilgisini veren konuşmacı değişimi sesten anlaşılır.",
+      "question": "Vaka not kartını doldur: konserin yeri, başlama saati, koro üyelerinin kulise geliş saati, mavi yelekli görevlileri kimin duyurduğu ve konserin neden kapalı salona alındığı.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Anonsu dinle; her bilgiyi duyduğun anda 📌 koy.",
+        "Parazitli bölümü geri sarıp yeniden dinle.",
+        "Not kartındaki yuvalara bilgileri sürükle.",
+        "'Neden' yuvası için ses efektlerini düşün."
+      ],
+      "interaction": {
+        "type": "eslestirme",
+        "options": [
+          {
+            "text": "Yer → kapalı spor salonu",
+            "correct": true
+          },
+          {
+            "text": "Başlama saati → 17.00",
+            "correct": true
+          },
+          {
+            "text": "Kulise geliş → 16.45",
+            "correct": true
+          },
+          {
+            "text": "Mavi yelek duyurusu → koro şefi Tarık",
+            "correct": true
+          },
+          {
+            "text": "Neden → yağmur başladığı için açık hava sahnesi uygun değil",
+            "correct": true
+          },
+          {
+            "text": "Başlama saati → 16.45",
+            "error": "E_DETAIL"
+          },
+          {
+            "text": "Mavi yelek duyurusu → görevli Yasemin",
+            "error": "E_DETAIL"
+          },
+          {
+            "text": "Neden → Yasemin öyle duyurduğu için",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "Neden → konser ertelendiği için",
+            "error": "E_ASSUME"
+          }
+        ]
+      },
+      "solution": "Yer: kapalı spor salonu; başlama: 17.00 (saat değişmedi); kulis: 16.45; mavi yelek bilgisini nefes nefese konuşan ikinci ses, koro şefi Tarık veriyor. Neden: 4. bölümdeki gök gürültüsü ve çadıra vuran yağmur, açık havanın uygun olmadığını gösteriyor.",
+      "evidence": {
+        "segments": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "quote": "Şemsiyesi olmayan misafirlerimiz"
+      },
+      "hints": [],
+      "feedback": {
+        "E_DETAIL": "Saatleri ya da konuşmacıları karıştırdın: 16.45 yalnız koro üyelerinin kulise geliş saati, konser 17.00'de başlıyor. Mavi yelek bilgisini veren, nefes nefese konuşan ikinci ses: koro şefi Tarık.",
+        "E_LITERAL": "Bu, nedeni açıklamıyor; yalnız duyurunun yapıldığını söylüyor. 4. bölümdeki sesleri birleştirerek nedeni çıkar.",
+        "E_ASSUME": "Konser ertelenmedi; 2. bölümde 'Saat değişmedi' deniyor. Duymadığın bir bilgiyi eklemişsin."
+      },
+      "repair": {
+        "E_DETAIL": 4,
+        "E_LITERAL": 9,
+        "E_ASSUME": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "073",
+      "level": 13,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.18"
+      ],
+      "components": [
+        "T.D.6.18.a",
+        "T.D.6.18.b"
+      ],
+      "skill": "Ekran ögesiyle bir yanılgıyı düzeltme",
+      "broadcast": "B45",
+      "audioCue": "3. bölümde Leyla soruyu sorup duraklıyor ve 'çoğu kişi … düşünür' diyerek yaygın bir inancı aktarıyor; cevabı sesle vermiyor. Dinleyicinin yanılgısı, aktarılan inancı Leyla'nın görüşü sanmaktan doğuyor; bunu ayırmak için tonu ve duraklamayı dinlemek gerekir.",
+      "question": "Vaka: Bir dinleyici 'Develer hörgüçlerinde su taşır, radyoda duydum!' diye yazdı. Yayını ve ekran kartlarını incele: Dinleyici yanılıyor mu? Hörgüçte ne var, bu bilgiyi hangi öge veriyor ve bu ögenin sesle ilişkisi ne?",
+      "mechanic": "ekran",
+      "steps": [
+        "Belgeseli ekranla birlikte izle ve dinle.",
+        "3. bölümü ekranı kapatarak yeniden dinle: Leyla cevabı söylüyor mu?",
+        "Cevabı ve ilişkiyi seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Dinleyici yanılıyor: Ses yalnız soruyu soruyor ve 'çoğu kişinin' ne düşündüğünü aktarıyor; hörgüçte yağ depolandığını 3. ekran kartı tek başına veriyor.",
+            "correct": true
+          },
+          {
+            "text": "Dinleyici haklı: Leyla hörgüçte su olduğunu söyledi.",
+            "error": "E_ASSUME"
+          },
+          {
+            "text": "Dinleyici yanılıyor; hörgüçte yağ var. 3. kart, sesin söylediğini tekrarlıyor (eş anlam).",
+            "error": "E_MEDIA"
+          },
+          {
+            "text": "Dinleyici yanılıyor; bunu 4. kart (açık renkli giysiler) gösteriyor.",
+            "error": "E_EVIDENCE"
+          }
+        ]
+      },
+      "solution": "Leyla 'Çoğu kişi su olduğunu düşünür...' diyerek bir inancı aktarıyor, cevabı vermiyor. 'Hörgüçte su değil, yağ depolanır.' bilgisi yalnız 3. ekran kartında: tek başına anlam oluşturma.",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "Çoğu kişi su olduğunu düşünür..."
+      },
+      "hints": [],
+      "feedback": {
+        "E_ASSUME": "Leyla bunu söylemedi; 'çoğu kişi düşünür' diyerek başkalarının inancını aktardı ve sustu. 3. bölümü yeniden dinle.",
+        "E_MEDIA": "Ses hörgüçte ne olduğunu hiç söylemiyor; bilgi yalnız kartta. Bu yüzden ilişki eş anlam değil, tek başına anlam oluşturmadır.",
+        "E_EVIDENCE": "Cevabın doğru ama kanıtın yanlış: 4. kart giysilerle ilgili. Hörgüç bilgisini veren 3. karttır."
+      },
+      "repair": {
+        "E_ASSUME": 23,
+        "E_MEDIA": 10,
+        "E_EVIDENCE": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "074",
+      "level": 13,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.20"
+      ],
+      "components": [
+        "T.D.6.20.a",
+        "T.D.6.20.b",
+        "T.D.6.20.c",
+        "T.D.6.20.ç"
+      ],
+      "skill": "Bir görüşü uygun ölçütle değerlendirme",
+      "broadcast": "B46",
+      "audioCue": "5. bölümdeki hızlanan, gülen ses konunun şakaya döndüğünü duyurur; ama değerlendirme sesin hızına değil, söylenen örneklerin görüşle ilişkisine dayanır. Üç örneği ayrı ayrı pinlemek gerekir.",
+      "question": "Vaka: Jüri masasındasın. Poyraz'ın görüşünü değerlendiren dört jüri notu geldi. Uygun ölçüte dayanan, örnekleri karşılaştıran, kanıtlı ve gerekçeli yargıyı seç; kanıt pinlerini koy.",
+      "mechanic": "juri_masasi",
+      "steps": [
+        "Röportajı dinle; Poyraz'ın görüşünü ve her örneği 📌 ile işaretle.",
+        "Jüri notlarının ölçütlerini karşılaştır.",
+        "Uygun yargıyı seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Ölçüt: Görüş yaşanmış örneklerle destekleniyor mu? Pazar ve kaybolma örnekleri, birkaç kelimenin bile insanlarla bağ kurmayı ve yolu bulmayı sağladığını gösteriyor. Yargı: Görüş iyi desteklenmiş; çorap önerisi ise görüşle ilgisiz bir şaka.",
+            "correct": true
+          },
+          {
+            "text": "Poyraz çok hızlı ve gülerek konuştuğu için görüşü zayıf.",
+            "error": "E_CRITERION"
+          },
+          {
+            "text": "Görüş önemsiz; çünkü Poyraz çorap gibi basit şeylerden söz ediyor.",
+            "error": "E_PARTIAL"
+          },
+          {
+            "text": "Poyraz'a göre o ülkenin dilini bilmeyen biri hiç gezemez; bu yüzden görüşü yanlış.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "Uygun ölçüt içerikle ilgilidir: örnekler görüşü destekliyor mu? 3. ve 4. bölümdeki örnekler destekler; 5. bölümdeki çorap önerisi görüşle ilgisizdir ama görüşü çürütmez. Yargı: Görüş iyi desteklenmiştir.",
+      "evidence": {
+        "segments": [
+          3,
+          4
+        ],
+        "quote": "satıcı teyze öyle sevindi ki"
+      },
+      "hints": [],
+      "feedback": {
+        "E_CRITERION": "Konuşma hızı ya da gülmek, görüşün içeriğini değerlendirmek için bir ölçüt değil. Örneklerin görüşü destekleyip desteklemediğine bak.",
+        "E_PARTIAL": "Yalnız 5. bölüme dayandın. Poyraz'ın asıl görüşü 2. bölümde, onu destekleyen örnekler 3. ve 4. bölümde.",
+        "E_OVERREACH": "Poyraz böyle bir şey söylemiyor; yalnız birkaç kelime öğrenmenin işe yaradığını anlatıyor. Görüşe söylenmemiş bir anlam yükledin."
+      },
+      "repair": {
+        "E_CRITERION": 11,
+        "E_PARTIAL": 9,
+        "E_OVERREACH": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "075",
+      "level": 13,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.23",
+        "T.D.6.5"
+      ],
+      "components": [
+        "T.D.6.23.a",
+        "T.D.6.23.b",
+        "T.D.6.5.a",
+        "T.D.6.5.b"
+      ],
+      "skill": "Hızlı ve gürültülü yayında dinleme sürecini değerlendirme",
+      "broadcast": "B47",
+      "audioCue": "3. bölüm çok hızlı ve rüzgâr sesiyle örtülü; atölye bilgisini doğru almak için hızı 0,85×'e indirip yeniden dinlemek gerekir. 4. bölümdeki yavaşlama, Su'nun neden o bölümü doğru aldığını açıklar.",
+      "question": "Vaka: Dedektif Su bu yayını dinleyip günlüğüne şunları yazdı: 'Atölye: 15.00, kırmızı çadır. Kayıp matara: kırmızı, bilgi çadırında. Yayını hiç durdurmadım, hızı değiştirmedim.' Yayını dinle, Su'nun notlarını kontrol et ve Su'nun dinleme süreci için en uygun değerlendirmeyi seç.",
+      "mechanic": "radyo",
+      "steps": [
+        "Yayını dinle; gerekirse hızı 0,85×'e indir.",
+        "Su'nun notlarını yayınla karşılaştır.",
+        "Değerlendirme kartını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Güçlü yön: Yavaşlanan 4. bölümdeki kayıp eşya bilgisini doğru almış. Gelişmeye açık yön: Çok hızlı ve rüzgârlı 3. bölümde atölyenin 16.00'ya alındığını ve mavi çadırı kaçırmış, mataranın rengini çadırla karıştırmış. Tedbir: Gürültülü ve hızlı bölümlerde hızı 0,85×'e indirip o bölümü yeniden dinleyecek; saat ve renk gibi bilgilerde durdurup not alacak.",
+            "correct": true
+          },
+          {
+            "text": "Güçlü yön: Atölye saatini doğru yazmış. Gelişmeye açık yön: Mataranın rengini kaçırmış. Tedbir: Renkleri daha iyi dinleyecek.",
+            "error": "E_DETAIL"
+          },
+          {
+            "text": "Güçlü yön: Festivali sevmiş. Gelişmeye açık yön: Biraz dalgınmış. Tedbir: Daha dikkatli olacak.",
+            "error": "E_REFLECT"
+          },
+          {
+            "text": "Güçlü yön: Matarayı doğru yazmış. Gelişmeye açık yön: Atölyeyi kaçırmış. Tedbir: Bundan sonra canlı yayınları dinlemeyecek, yalnız yazılı duyuruları okuyacak.",
+            "error": "E_STRATEGY"
+          }
+        ]
+      },
+      "solution": "Su, 4. bölümü (yavaş) doğru almış; 3. bölümde (çok hızlı, rüzgârlı) değişikliği (15.00 → 16.00) ve mavi çadırı kaçırmış, 'kırmızı'yı matara ile karıştırmış. Hedefli tedbir: hız 0,85× + o bölümü yeniden dinleme + durdurup not alma.",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "saat on beşten on altıya alındı"
+      },
+      "hints": [],
+      "feedback": {
+        "E_DETAIL": "Su'nun atölye saati yanlış (15.00 değil 16.00), mataranın rengi ise doğru. Notları yayınla yeniden karşılaştır.",
+        "E_REFLECT": "Bu değerlendirme somut değil; hangi bölümde neyin kaçtığını ve ne yapılacağını söylemiyor.",
+        "E_STRATEGY": "Dinlemeyi bırakmak bir tedbir değil. Radyo aracındaki hız ayarı ve geri sarma, tam bu tür hızlı bölümler için var."
+      },
+      "repair": {
+        "E_DETAIL": 4,
+        "E_REFLECT": 12,
+        "E_STRATEGY": 1
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "076",
+      "level": 14,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.10"
+      ],
+      "components": [
+        "T.D.6.10.a",
+        "T.D.6.10.b"
+      ],
+      "skill": "Bir mesajı başka bakış açısından yorumlama",
+      "broadcast": "B48",
+      "audioCue": "2. bölümdeki yorgun, yavaş ses, yarım kalan cümle ve arkadaki bebek ağlaması, Duru'nun durumunu sözcüklerden önce duyurur; Kaan bu sesleri yorumlamadı.",
+      "question": "Frekans, Duru'nun 2. bölümdeki sesli mesajını önce Kaan'ın bakış açısından yorumlar ('Bana kırgın.'). Şimdi aynı mesajı Duru'nun bakış açısından yorumlayan kartı seç ve kanıtını pinle.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "Frekans 2–3. bölümü dinler: 'Kaan yalnız sözcükleri duydu: \"gelmesen de olur\" → kırgınlık.'",
+        "Frekans 2. bölümü yeniden oynatır ve arka plan sesine dikkat çeker.",
+        "Öğrenci 5. bölümü dinler ve Duru'nun durumunu gösteren cümleye 📌 koyar (kritik adım).",
+        "Öğrenci, pini Duru'nun bakışını taşıyan kartla iple bağlar."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Duru'nun gözünden: Kardeşi hasta olduğu için çok yorgundu ve cümlesini yarım bıraktı; Kaan'ın boşuna yol gitmesini istemedi.",
+            "correct": true
+          },
+          {
+            "text": "Duru'nun gözünden: Kaan projeye yeterince katkı vermiyor, artık gelmesine gerek yok.",
+            "error": "E_PERSPECTIVE"
+          },
+          {
+            "text": "Duru'nun gözünden: Yarın kütüphaneye gelmesen de olur.",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "Duru'nun gözünden: Kütüphane yarın kapalı olduğu için Kaan'ın gelmemesini söyledi.",
+            "error": "E_ASSUME"
+          }
+        ]
+      },
+      "solution": "Duru'nun bakışı: yorgunluk ve hasta kardeş (2. bölümdeki ses ipuçları + 5. bölüm) yüzünden mesaj yarım kalmış; amacı Kaan'ı boşuna yormamaktı. Kanıt: 2 ve 5. bölümler.",
+      "evidence": {
+        "segments": [
+          2,
+          5
+        ],
+        "quote": "Kardeşim hastaydı, bütün gece uyumadı."
+      },
+      "hints": [
+        "Kural: Bakış açısıyla yorumda, o kişinin bildiği ve yaşadığı şeylere dayanılır.",
+        "Yöntem: Kişinin konuştuğu bütün bölümleri pinle; sesindeki ipuçlarına da kulak ver.",
+        "Hayalet çözüm: '… gözünden: … olduğu için … yaptı; amacı … idi.'"
+      ],
+      "feedback": {
+        "E_PERSPECTIVE": "Bu Kaan'ın yanlış yorumu; Duru'nun değil. Duru'nun bakış açısını korumak için onun yaşadıklarına (5. bölüm) dayanmalısın.",
+        "E_LITERAL": "Bu, mesajı aynen tekrarlıyor; bir yorum değil. Yorum, mesajın Duru için ne anlama geldiğini söylemeli.",
+        "E_ASSUME": "Yayında kütüphanenin kapalı olduğu söylenmiyor. Duru'nun asıl nedeni 5. bölümde."
+      },
+      "repair": {
+        "E_PERSPECTIVE": 14,
+        "E_LITERAL": 9,
+        "E_ASSUME": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "077",
+      "level": 14,
+      "phase": "guided",
+      "outcomes": [
+        "T.D.6.10"
+      ],
+      "components": [
+        "T.D.6.10.a",
+        "T.D.6.10.c"
+      ],
+      "skill": "Olayı kendine özgü biçimde yeniden ifade etme",
+      "broadcast": "B48",
+      "audioCue": "Yorumun dayanağı, 2. bölümdeki yorgun ton ile 6. bölümdeki rahatlamış gülüş arasındaki farktır; ton değişimini duymadan olayın anlamı kurulamaz.",
+      "question": "Olayı kendi bakışınla yorumla: Hangi kart, yayındaki cümleleri tekrarlamadan olaydan çıkardığın anlamı kendi sözlerinle söylüyor? Seçtiğin kartı yayındaki bir kanıtla bağla.",
+      "mechanic": "kartlar",
+      "steps": [
+        "2. ve 6. bölümü art arda dinle; tondaki farkı not et.",
+        "Kartları oku: Hangisi yalnız olayı anlatıyor, hangisi anlam kuruyor?",
+        "Yorum kartını seç ve bir kanıt pinine bağla."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Bence sesli mesajda ses tonu sözcüklerden çok şey anlatır; ama karşımızdakinin o anki durumunu bilmeden tonu yorumlarsak yanılabiliriz. Emin olmadan kırılmak yerine sormak daha iyidir.",
+            "correct": true
+          },
+          {
+            "text": "Duru, Kaan'a 'yarın kütüphaneye gelmesen de olur' diye sesli mesaj gönderdi; ertesi gün okulda konuştular.",
+            "error": "E_LITERAL"
+          },
+          {
+            "text": "Bence sesli mesaj hiç kullanılmamalı; her zaman yanlış anlaşılır.",
+            "error": "E_OVERREACH"
+          },
+          {
+            "text": "Bence Duru, Kaan'a gerçekten kızmıştı ama ertesi gün fikrini değiştirdi.",
+            "error": "E_ASSUME"
+          }
+        ]
+      },
+      "solution": "Doğru kart, olayın özetini değil, olaydan çıkan kişisel anlamı kendine özgü cümlelerle söyler ve yayınla uyumludur (2. bölüm: yorgun ton; 6. bölüm: 'nedenini hiç düşünmedim').",
+      "evidence": {
+        "segments": [
+          6
+        ],
+        "quote": "Sesin tuhaftı ama nedenini hiç düşünmedim."
+      },
+      "hints": [
+        "Kural: Kendine özgü yorum, olayı tekrar etmez; olaydan bir anlam çıkarır.",
+        "Yöntem: 'Bu olay bana … konusunda … düşündürdü' kalıbını dene.",
+        "Hayalet çözüm: 'Bence … ; çünkü yayında …'"
+      ],
+      "feedback": {
+        "E_LITERAL": "Bu kart olayı yeniden anlatıyor, yorumlamıyor. Yorum, olayın sana ne düşündürdüğünü kendi sözlerinle söyler.",
+        "E_OVERREACH": "Bir yanlış anlamadan 'her zaman' sonucuna varmak aşırı bir genelleme; yayın bunu desteklemiyor.",
+        "E_ASSUME": "Duru'nun kızdığını gösteren bir şey yok; 5. bölümde yorgun olduğunu ve neden yarım bıraktığını anlatıyor."
+      },
+      "repair": {
+        "E_LITERAL": 14,
+        "E_OVERREACH": 23,
+        "E_ASSUME": 23
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "078",
+      "level": 14,
+      "phase": "guided_faded",
+      "outcomes": [
+        "T.D.6.10"
+      ],
+      "components": [
+        "T.D.6.10.a",
+        "T.D.6.10.b"
+      ],
+      "skill": "Konuşmayan bir kişinin bakış açısını kurma",
+      "broadcast": "B31",
+      "audioCue": "Kerem yayında hiç konuşmuyor; bakış açısını, Zeynep'in anlatımındaki ton değişimi ve 6. bölümdeki arka plan sesleri (kapıdaki çocuk sesleri) üzerinden kurarsın.",
+      "question": "Zeynep'in anlattıklarını Kerem'in bakış açısından yorumla: Kerem, sınıfa gelen yeni arkadaşını ve kartopu gününü nasıl görmüş olabilir? Önce kanıt pinlerini koy, sonra kartı seç.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "Kerem'in yaptıklarını anlatan bölümleri 📌 ile işaretle.",
+        "Kerem'in görebileceği ve bilebileceği şeyleri ayır.",
+        "Kerem'in bakışını koruyan kartı seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Kerem'in gözünden: Pencereden karı izleyen yeni arkadaşım yalnız görünüyordu; onu oyuna çağırıp kartopu yapmayı öğrettim. Şimdi o da bize denizde yüzmeyi öğretecek, yazı bekliyorum.",
+            "correct": true
+          },
+          {
+            "text": "Kerem'in gözünden: İlk hafta okulda kimseyi tanımıyordum, teneffüslerde pencereden karı izliyordum.",
+            "error": "E_PERSPECTIVE"
+          },
+          {
+            "text": "Kerem'in gözünden: Zeynep'e acıdığım için istemeye istemeye oyuna çağırdım.",
+            "error": "E_OVERREACH"
+          },
+          {
+            "text": "Kerem'in gözünden: Zeynep bana kar yağdığı gün yüzmeyi öğretti.",
+            "error": "E_DETAIL"
+          }
+        ]
+      },
+      "solution": "Kerem'in bakışı: yalnız görünen arkadaşı oyuna çağırıp ona kartopu öğretmesi (4) ve karşılığında yüzme öğrenecek olması (5). Kanıt: 4–5. bölümler.",
+      "evidence": {
+        "segments": [
+          4,
+          5
+        ],
+        "quote": "Ben de onlara yazın denizde nasıl yüzüleceğini öğreteceğim."
+      },
+      "hints": [
+        "Kural: Bir kişinin bakışında yalnız onun görebileceği, bilebileceği ve hissedebileceği şeyler yer alır.",
+        "Yöntem: Kartı 'ben' diye okuyup sor: 'Bunu Kerem söyleyebilir mi?'"
+      ],
+      "feedback": {
+        "E_PERSPECTIVE": "Bu Zeynep'in kendi cümlesi; Kerem'in bakışına geçmedin. Kerem bu durumu dışarıdan nasıl görmüş olabilir?",
+        "E_OVERREACH": "Yayında Kerem'in isteksiz olduğuna dair hiçbir ipucu yok; tersine 'gülerek öğrettiler' deniyor.",
+        "E_DETAIL": "Yüzme dersi yazın, tatilde verilecek; henüz verilmedi. 5. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_PERSPECTIVE": 14,
+        "E_OVERREACH": 23,
+        "E_DETAIL": 4
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "079",
+      "level": 14,
+      "phase": "diagnostic",
+      "outcomes": [
+        "T.D.6.10"
+      ],
+      "components": [
+        "T.D.6.10.a",
+        "T.D.6.10.b"
+      ],
+      "skill": "Bakış açısı kaymasını bulma",
+      "broadcast": "B40",
+      "audioCue": "2. bölümdeki endişeli, yavaş ve aksanlı ses ile 6. bölümdeki sevinçli ses, gezginin duygusundaki değişimi sesle verir; konuşmacı değişimini doğru izlemek bakış açısını korumanın anahtarıdır.",
+      "question": "Çırak Dedektif, Eminönü olayını gezginin bakış açısından iki kez yorumladı. Hangisi hatalı? Hatalı adımı ve nedenini seç.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "İki yorumu oku.",
+        "Gezginin konuştuğu bölümleri (2 ve 6) yeniden dinle.",
+        "Her yorumda 'ben' kim? Kontrol et.",
+        "Hatalı yorumu ve nedenini seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "B hatalı: Gezginin değil Berk'in bakış açısına kaymış ('ablam', 'simit sırası'). A ise gezginin bakışını koruyor.",
+            "correct": true
+          },
+          {
+            "text": "A hatalı: Gezgin Türkçe bilmediği için onun gözünden yorum yapılamaz.",
+            "error": "E_PERSPECTIVE"
+          },
+          {
+            "text": "B doğru: Gezgin de simit sırasındaydı ve sırasını kaybetmekten korktu.",
+            "error": "E_ASSUME"
+          },
+          {
+            "text": "A hatalı: Krokiyi çizen Nazlı değil, Berk'ti.",
+            "error": "E_DETAIL"
+          }
+        ],
+        "items": [
+          "Yorum A: 'Gezginin gözünden: Kimse dilimi bilmiyordu, yolumu kaybetmiştim. Bir kız yavaş yavaş konuşup bana bir kroki çizdi; o kâğıtla kuleyi bulabileceğimi anladım ve rahatladım.'",
+          "Yorum B: 'Gezginin gözünden: Simit sırası kaçacaktı, ablam boş yere bu yabancıyla uğraşıyordu. Sonunda ona da simit almayı önerdim.'"
+        ]
+      },
+      "solution": "B hatalıdır: 'Ablam', 'simit sırası kaçacaktı' sözleri Berk'e aittir; yorum gezginin bakışından kaymıştır. A gezginin yaşadıklarına (endişe → kroki → rahatlama) dayanır ve bakışı korur.",
+      "evidence": {
+        "segments": [
+          2,
+          5,
+          6
+        ],
+        "quote": "Teşekkürler! Çok teşekkürler!"
+      },
+      "hints": [
+        "Kural: Bakış açısını korumak, yorumun baştan sona aynı kişinin gözünden kalmasıdır.",
+        "Yöntem: Yorumdaki her 'ben' ve 'benim' sözcüğünün kime ait olduğunu sor."
+      ],
+      "feedback": {
+        "E_PERSPECTIVE": "Bir kişinin bakış açısından yorum yapmak için onun dilini bilmek gerekmez; yaşadıklarına ve duygularına dayanırız. A bunu yapıyor.",
+        "E_ASSUME": "Yayında gezginin simit sırasında olduğu söylenmiyor; sıradakiler Nazlı ile Berk.",
+        "E_DETAIL": "5. bölümde krokiyi Nazlı'nın çizdiği anlatılıyor. Bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_PERSPECTIVE": 14,
+        "E_ASSUME": 23,
+        "E_DETAIL": 4
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "080",
+      "level": 14,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.10"
+      ],
+      "components": [
+        "T.D.6.10.a",
+        "T.D.6.10.b"
+      ],
+      "skill": "Duyulmayan bir kişinin bakışından yorum",
+      "broadcast": "B49",
+      "audioCue": "3. bölümdeki şaşkın duraklama ile 4–5. bölümdeki neşeli ve duygulu ses, iletişim yolu değişince duygunun da değiştiğini gösterir; Lara hiç konuşmadığı için onun bakışı bu ses ipuçlarından kurulur.",
+      "question": "Hüsnü Dede'nin anlattığı olayı Lara'nın bakış açısından yorumlayan kartı seç ve kanıt pinlerini koy.",
+      "mechanic": "pin",
+      "steps": [
+        "Dinleyici hattını dinle; Lara'nın yaptıklarını anlatan yerlere 📌 koy.",
+        "Lara'nın bilebileceklerini ayır.",
+        "Kartı seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Lara'nın gözünden: Dedeme resimlerle kısa ve eğlenceli mesajlar gönderdiğimi düşünüyordum; o sesimi duymak istedi. Şimdi her akşam ona okulu anlatıyorum, o da bana türkü gönderiyor; böylece birbirimizi daha iyi anlıyoruz.",
+            "correct": true
+          },
+          {
+            "text": "Lara'nın gözünden: Ters surat ne demek, hâlâ bilmiyorum; bir hafta düşündüm durdum.",
+            "error": "E_PERSPECTIVE"
+          },
+          {
+            "text": "Lara'nın gözünden: Dedem mesajlarıma hiç cevap vermediği için ona kırgındım.",
+            "error": "E_ASSUME"
+          },
+          {
+            "text": "Lara'nın gözünden: Resimli mesajlar kötüdür, kimse onları anlamaz.",
+            "error": "E_OVERREACH"
+          }
+        ]
+      },
+      "solution": "Lara'nın bakışı: resimli mesajlar gönderiyordu (2), dedesi sesini istedi (4), artık sesli mesajla anlaşıyorlar ve dedesi türkü gönderiyor (5). Kanıt: 2, 4, 5. bölümler.",
+      "evidence": {
+        "segments": [
+          4,
+          5
+        ],
+        "quote": "Bana sesini gönder"
+      },
+      "hints": [],
+      "feedback": {
+        "E_PERSPECTIVE": "Bu Hüsnü Dede'nin cümlesi. Lara'nın bakışına geçmek için onun yaptıklarına ve bildiklerine dayanmalısın.",
+        "E_ASSUME": "Yayında dedenin cevap vermediği söylenmiyor; tersine ona türküler gönderiyor.",
+        "E_OVERREACH": "Bir dedenin bir resmi anlamaması, 'kimse anlamaz' sonucunu doğurmaz; aşırı bir genelleme yaptın."
+      },
+      "repair": {
+        "E_PERSPECTIVE": 14,
+        "E_ASSUME": 23,
+        "E_OVERREACH": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "081",
+      "level": 14,
+      "phase": "transfer",
+      "outcomes": [
+        "T.K.6.13",
+        "T.D.6.10"
+      ],
+      "components": [
+        "T.K.6.13.a",
+        "T.K.6.13.b",
+        "T.K.6.13.c",
+        "T.D.6.10.a",
+        "T.D.6.10.b",
+        "T.D.6.10.c"
+      ],
+      "skill": "Bir haberi sözlü olarak yorumlama",
+      "broadcast": "B50",
+      "audioCue": "Yiğit'in 3. bölümde çekingen başlayıp rahatlayan sesi ve duraklaması, bankın ona ne hissettirdiğini sözcüklerden önce duyurur; yorumunu kaydedip dinleyerek ses tonunun anlattıklarına uyup uymadığını kontrol edersin.",
+      "question": "Muhabir mikrofonu sende. Sohbet Bankı haberini 40–60 saniyede sözlü olarak yorumla: Önce Yiğit ya da Melek'in bakış açısından bankın onun için ne anlama geldiğini söyle; sonra kendi bakışınla bankın okuldaki iletişime ne kattığını kendi cümlelerinle yorumla. (Kayıt yalnız bu cihazda kalır.)",
+      "mechanic": "muhabir_mikrofonu",
+      "steps": [
+        "Haberi dinle ve seçtiğin kişinin konuştuğu bölümü 📌 ile işaretle.",
+        "Konuşma planı: kişinin bakışı → 'Bana göre…' → kanıt.",
+        "Kaydet.",
+        "Kaydını dinle ve rubriği işaretle."
+      ],
+      "interaction": {
+        "type": "kayit"
+      },
+      "solution": "Örnek: 'Yiğit'in gözünden: Yeni geldiğim okulda kimseyle konuşmaya cesaret edemiyordum. Banka oturmak, \"beni de aranıza alın\" demenin kolay bir yoluydu; artık satranç arkadaşlarım var. Bana göre Sohbet Bankı, utangaç öğrencilerin yerine konuşan bir işaret gibi. Melek'in değişimi de gösteriyor ki bank yalnız yeni gelenlere değil, eskilere de etrafındakileri fark etmeyi öğretiyor.'",
+      "evidence": {
+        "segments": [
+          3,
+          4
+        ],
+        "quote": "İlk gün banka oturmaya utandım."
+      },
+      "rubric": [
+        "Seçtiği kişinin bakış açısını korur; o kişinin yaşadıklarına yayından dayanır.",
+        "Kendi bakışına geçtiğini açıkça belirtir ('Bana göre…').",
+        "Yorum, haberdeki cümleleri tekrar etmeden kendine özgü bir anlam kurar ve yayından en az bir kanıtla desteklenir.",
+        "Anlaşılır hız, yerinde duraklama ve uygun ses tonuyla konuşur."
+      ],
+      "hints": [],
+      "feedback": {
+        "E_PERSPECTIVE": "Seçtiğin kişinin bakışından çıkıp başka birinin ya da kendi düşüncelerine kaydın. Bakış açısı değişirken bunu 'Bana göre…' diyerek açıkça belirt.",
+        "E_LITERAL": "Kaydında haberi yeniden anlattın ama yorum yapmadın. Bankın senin için ne anlama geldiğini kendi cümlelerinle söyle."
+      },
+      "repair": {
+        "E_PERSPECTIVE": 14,
+        "E_LITERAL": 14
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "082",
+      "level": 15,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.9"
+      ],
+      "components": [
+        "T.D.6.9.a",
+        "T.D.6.9.b",
+        "T.D.6.9.c",
+        "T.D.6.9.ç"
+      ],
+      "skill": "Duyulan bilgileri ölçüte göre sınıflama",
+      "broadcast": "B35",
+      "audioCue": "Bilgiler dinlenirken kartlara düşülür: Kaan'ın vurguladığı gün, yer ve uyarı sözcükleri not alınır; 'seksek köşesi' ifadesindeki 'köşe' sözcüğünü kaçırmamak için 3. bölüm tekrar dinlenebilir.",
+      "question": "Bunu Kim Kimdir? oyununda kişiler için yaptın; burada kişileri değil, duyduğun bilgileri gruplayacaksın. Şenlik duyurusundaki bilgileri 'bilginin türü' ölçütüne göre grupla. Frekans ilk iki kartı yerleştirir; gerisini sen yap.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Frekans ölçütü söyler: 'Bilgi; zaman mı, yer mi, uyarı mı, etkinlik mi?'",
+        "Frekans 'cumartesi günü' kartını Zaman, 'okulun bahçesi' kartını Yer yuvasına koyar.",
+        "Öğrenci kalan kartları dinleyerek yerleştirir (kritik adım).",
+        "Öğrenci grup adlarını kontrol eder."
+      ],
+      "interaction": {
+        "type": "siniflama",
+        "options": [
+          {
+            "text": "cumartesi günü → Zaman",
+            "correct": true
+          },
+          {
+            "text": "okulun bahçesi → Yer",
+            "correct": true
+          },
+          {
+            "text": "seksek köşesi → Yer",
+            "correct": true
+          },
+          {
+            "text": "rahat ayakkabı giyin → Uyarı / öneri",
+            "correct": true
+          },
+          {
+            "text": "her sınıf bir oyun tanıtacak ve öğretecek → Etkinlik",
+            "correct": true
+          },
+          {
+            "text": "seksek köşesi → Etkinlik",
+            "error": "E_CLASSIFY"
+          },
+          {
+            "text": "Grupların adı: 'Kaan'ın söyledikleri' ve 'Ekrandakiler'",
+            "error": "E_CLASSIFY"
+          }
+        ],
+        "slots": [
+          "Zaman",
+          "Yer",
+          "Uyarı / öneri",
+          "Etkinlik"
+        ],
+        "items": [
+          "cumartesi günü",
+          "okulun bahçesi",
+          "seksek köşesi",
+          "rahat ayakkabı giyin",
+          "her sınıf bir oyun tanıtacak ve öğretecek"
+        ]
+      },
+      "solution": "Ölçüt: bilginin türü. Zaman: cumartesi günü. Yer: okulun bahçesi, seksek köşesi. Uyarı/öneri: rahat ayakkabı. Etkinlik: her sınıfın bir oyun tanıtıp öğretmesi.",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "Altıncı sınıflar seksek köşesinde."
+      },
+      "hints": [
+        "Kural: Önce ölçüt belirlenir, sonra her kart aynı ölçüte göre yerleştirilir ve gruplar adlandırılır.",
+        "Yöntem: Her kart için sor: 'Bu bilgi ne zaman, nerede, ne yapılacağını mı, neye dikkat edileceğini mi söylüyor?'",
+        "Hayalet çözüm: '… bir … bildirdiği için … grubuna girer.'"
+      ],
+      "feedback": {
+        "E_CLASSIFY": "Gruplama ölçüte uymuyor. 'Seksek köşesi' bir oyunun adını taşısa da bir yerdir; grupları da konuşmacıya göre değil, bilginin türüne göre adlandırmalısın."
+      },
+      "repair": {
+        "E_CLASSIFY": 15
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "083",
+      "level": 15,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.15"
+      ],
+      "components": [
+        "T.D.6.15.a",
+        "T.D.6.15.b"
+      ],
+      "skill": "Düşünceyi geliştirme yollarını dinlerken yakalama",
+      "broadcast": "B51",
+      "audioCue": "Konuşmacı değişimi (6. bölümde yaşlı, farklı bir ses) tanık göstermeyi sesle duyurur; 4. bölümdeki SOS bip sesleri örneği somutlaştırır. Yolları dinlerken anında pinlemek gerekir.",
+      "question": "Bunu Kanıt Avcısı'nda okurken yaptın; dinlerken yollar bir kez geçer ve sesle işaretlenir. Belgeseli dinlerken düşüncenin geliştirildiği her yolu duyduğun anda 📌 ile işaretle. Frekans 2–4. bölümleri gösterir; 5–7. bölümleri sen eşleştir.",
+      "mechanic": "pin",
+      "steps": [
+        "Frekans 2. bölümde 📌 koyar: '\"… bir araçtır\" → tanımlama.'",
+        "Frekans 3. bölümde 📌 koyar: '\"… bir kumaş gibidir\" → benzetme.'",
+        "Frekans 4. bölümde 📌 koyar: '\"Örneğin\" + SOS sesleri → örneklendirme.'",
+        "Öğrenci 5, 6 ve 7. bölümleri dinleyip pinler ve yolları eşleştirir (kritik adım)."
+      ],
+      "interaction": {
+        "type": "eslestirme",
+        "options": [
+          {
+            "text": "2. bölüm → tanımlama",
+            "correct": true
+          },
+          {
+            "text": "3. bölüm → benzetme",
+            "correct": true
+          },
+          {
+            "text": "4. bölüm → örneklendirme",
+            "correct": true
+          },
+          {
+            "text": "5. bölüm → karşılaştırma",
+            "correct": true
+          },
+          {
+            "text": "6. bölüm → tanık gösterme",
+            "correct": true
+          },
+          {
+            "text": "7. bölüm → sayısal verilerden yararlanma",
+            "correct": true
+          },
+          {
+            "text": "3. bölüm → örneklendirme",
+            "error": "E_DEVELOP"
+          },
+          {
+            "text": "6. bölüm → sayısal verilerden yararlanma; çünkü 'kırk yıl' diyor",
+            "error": "E_DEVELOP"
+          }
+        ],
+        "slots": [
+          "tanımlama",
+          "benzetme",
+          "örneklendirme",
+          "karşılaştırma",
+          "tanık gösterme",
+          "sayısal verilerden yararlanma"
+        ],
+        "items": [
+          "2. bölüm",
+          "3. bölüm",
+          "4. bölüm",
+          "5. bölüm",
+          "6. bölüm",
+          "7. bölüm"
+        ]
+      },
+      "solution": "Tanımlama (2), benzetme (3), örneklendirme (4), karşılaştırma (5: mektup günlerce / telgraf aynı gün), tanık gösterme (6: telgrafçı Nuri Bey'in tanıklığı), sayısal veri (7: 60 öğrenciden 45'i).",
+      "evidence": {
+        "segments": [
+          6
+        ],
+        "quote": "Kırk yıl telgraf başında çalıştım."
+      },
+      "hints": [
+        "Kural: Tanımlama 'nedir?', benzetme 'neye benzer?', örneklendirme 'mesela?', karşılaştırma 'farkı ne?', tanık 'kim söylüyor?', sayısal veri 'kaç, ne kadar?' sorusunu cevaplar.",
+        "Yöntem: Konuşmacı değiştiğinde ve 'örneğin', 'gibi', 'göre' sözcüklerini duyduğunda pin hazır olsun.",
+        "Hayalet çözüm: '… bölümde … sözü duyuldu → … yolu.'"
+      ],
+      "feedback": {
+        "E_DEVELOP": "Yolu cümlede geçen tek bir sözcük değil, cümlenin düşünceye ne kattığı belirler: 'gibi' ile iki şeyi benzetmek benzetmedir; yaşayan birinin sözünü aktarmak, içinde 'kırk yıl' gibi bir sayı geçse bile tanık göstermedir."
+      },
+      "repair": {
+        "E_DEVELOP": 15
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "084",
+      "level": 15,
+      "phase": "model",
+      "outcomes": [
+        "T.D.6.12"
+      ],
+      "components": [
+        "T.D.6.12.a",
+        "T.D.6.12.b"
+      ],
+      "skill": "Tanıtıcı yapıyı dinlerken bilgi haritasına dökme",
+      "broadcast": "B51",
+      "audioCue": "1. bölümdeki giriş cümlesi ve telgraf tıkırtısı yayının tek bir konuyu tanıtacağını duyurur; dinlerken bilgi haritasının dallarına not düşülür. Tek bir karşılaştırma cümlesi (5. bölüm) bütün yapıyı belirlemez.",
+      "question": "Bunu okurken Kanıt Avcısı'nda yaptın; dinlerken haritayı yayın akarken doldurursun. Frekans yapıyı 'tanıtıcı' olarak belirler ve haritanın merkezine 'telgraf'ı koyar. Sen önemli bilgileri haritanın dallarına yerleştir; önemsiz kartı dışarıda bırak.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Frekans: 'Yayın tek bir şeyi tanıtıyor: telgraf. Bu, tanıtıcı yapı.'",
+        "Frekans 'Tanım' dalına 2. bölümdeki bilgiyi koyar.",
+        "Öğrenci yayını dinleyerek kalan dallara bilgileri yerleştirir (kritik adım).",
+        "Öğrenci önemsiz kartı dışarıda bırakır."
+      ],
+      "interaction": {
+        "type": "eslestirme",
+        "options": [
+          {
+            "text": "Yapı → tanıtıcı",
+            "correct": true
+          },
+          {
+            "text": "Tanım → elektrik sinyalleriyle uzağa mesaj gönderen araç",
+            "correct": true
+          },
+          {
+            "text": "Nasıl çalışır? → Mors alfabesi: kısa ve uzun sinyaller",
+            "correct": true
+          },
+          {
+            "text": "Örnek → SOS sinyali",
+            "correct": true
+          },
+          {
+            "text": "Etkisi → mesajlar aynı gün ulaşabiliyordu",
+            "correct": true
+          },
+          {
+            "text": "Yapı → karşılaştırma-zıtlık; çünkü 5. bölümde mektupla karşılaştırma var",
+            "error": "E_STRUCTURE"
+          },
+          {
+            "text": "Nasıl çalışır? → bayram sabahları çok tebrik gelirdi",
+            "error": "E_DETAIL"
+          }
+        ],
+        "slots": [
+          "Tanım",
+          "Nasıl çalışır?",
+          "Örnek",
+          "Etkisi"
+        ],
+        "items": [
+          "elektrik sinyalleriyle uzağa mesaj gönderen araç",
+          "Mors alfabesi: kısa ve uzun sinyaller",
+          "SOS sinyali",
+          "mesajlar aynı gün ulaşabiliyordu",
+          "bayram sabahları çok tebrik gelirdi"
+        ]
+      },
+      "solution": "Yapı tanıtıcıdır: Konu (telgraf) tanımlanır, nasıl çalıştığı, örneği ve etkisi verilir. 'Bayram sabahları…' bilgisi tanıklık için kullanılmış bir ayrıntıdır, 'nasıl çalışır' dalına girmez.",
+      "evidence": {
+        "segments": [
+          1,
+          2
+        ],
+        "quote": "Telgraf, elektrik sinyalleriyle uzak yerlere mesaj gönderen bir araçtır."
+      },
+      "hints": [
+        "Kural: Tanıtıcı yapı bir konuyu tanımı, özellikleri, örnekleri ve önemiyle tanıtır.",
+        "Yöntem: Her bilgi için sor: 'Bu, haritanın hangi dalını cevaplıyor: Ne? Nasıl? Örnek? Etki?'"
+      ],
+      "feedback": {
+        "E_STRUCTURE": "Yayında bir karşılaştırma cümlesi geçiyor ama yayın baştan sona iki şeyi değil, tek bir konuyu (telgraf) tanıtıyor. Yapıyı bütüne bakarak belirle.",
+        "E_DETAIL": "Bu cümle telgrafın nasıl çalıştığını değil, bir telgrafçının anısını anlatıyor. 3. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_STRUCTURE": 15,
+        "E_DETAIL": 4
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "085",
+      "level": 15,
+      "phase": "diagnostic",
+      "outcomes": [
+        "T.D.6.15"
+      ],
+      "components": [
+        "T.D.6.15.a",
+        "T.D.6.15.b"
+      ],
+      "skill": "Geliştirme yolu karışıklığını bulma",
+      "broadcast": "B38",
+      "audioCue": "3. bölümde 'Örneğin' sözcüğü vurgulu duyulur; Doruk hiçbir sayı söylemez. A çözümündeki iddiayı denetlemek için 3. bölümü geri sarıp dinlemek yeterlidir.",
+      "question": "Çırak Dedektif, Doruk'un röportajında düşüncenin nasıl geliştirildiğine dair iki çözüm getirdi. Hangisi hatalı? Hatalı adımı ve nedenini seç.",
+      "mechanic": "pin",
+      "steps": [
+        "İki çözümü oku.",
+        "3. ve 6. bölümü yeniden dinle; ipucu sözcüklerine 📌 koy.",
+        "Hatalı çözümü ve nedenini seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "A hatalı: 3. bölümde sayı yok; Doruk 'Örneğin' diyerek Nil'in yaşadığı somut bir durumu anlatıyor. Bu örneklendirmedir.",
+            "correct": true
+          },
+          {
+            "text": "B hatalı: Doruk dedesinden söz ettiği için bu tanık göstermedir.",
+            "error": "E_DEVELOP"
+          },
+          {
+            "text": "A doğru: Doruk, Nil'in üç dil bildiğini söyledi.",
+            "error": "E_ASSUME"
+          }
+        ],
+        "items": [
+          "Çözüm A: '3. bölümde Doruk, görüşünü sayısal verilerden yararlanarak geliştiriyor; çünkü Nil'in kaç dil bildiğini söylüyor.'",
+          "Çözüm B: '6. bölümde Doruk, dedesinin yaşadıklarını anlatarak görüşünü örneklendirmeyle geliştiriyor.'"
+        ]
+      },
+      "solution": "A hatalıdır: 3. bölümde sayısal veri yoktur; 'Örneğin' ile somut bir durum verilir → örneklendirme. B doğrudur: Dedenin yaşadıkları da bir örnektir; Doruk dedesinin sözlerini aktarmıyor, onun yaşadığını örnek olarak anlatıyor.",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "Örneğin kulübümüzden Nil"
+      },
+      "hints": [
+        "Kural: Sayısal veri için ölçülebilir bir sayı gerekir; 'örneğin' ile verilen somut durum örneklendirmedir.",
+        "Yöntem: 3. bölümü dinlerken bir sayı duyduğunda pin koy; pin koyabildin mi?"
+      ],
+      "feedback": {
+        "E_DEVELOP": "Tanık göstermede bir başkasının sözü düşünceyi desteklemek için aktarılır. Doruk dedesinin sözünü aktarmıyor, yaşadığını örnek olarak anlatıyor: Bu örneklendirmedir.",
+        "E_ASSUME": "Doruk Nil'in kaç dil bildiğinden hiç söz etmiyor. 3. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_DEVELOP": 15,
+        "E_ASSUME": 23
+      },
+      "help": "on_request",
+      "source": "original"
+    },
+    {
+      "id": "086",
+      "level": 15,
+      "phase": "guided",
+      "outcomes": [
+        "T.D.6.9",
+        "T.D.6.12"
+      ],
+      "components": [
+        "T.D.6.9.a",
+        "T.D.6.9.b",
+        "T.D.6.9.c",
+        "T.D.6.12.a",
+        "T.D.6.12.b"
+      ],
+      "skill": "Karşılaştırma-zıtlık yapısını bilgi haritasına dökme (karma)",
+      "broadcast": "B34",
+      "audioCue": "1. bölümdeki 'İkisi de… ama…' vurgusu karşılaştırma-zıtlık yapısını sesle duyurur; 'kuzeyde / güneyde' sözcüklerini ayırt etmek için 2–3. bölümler tekrar dinlenebilir.",
+      "question": "Kutuplar belgeselini bir bilgi haritasına dök: Önce yapıyı belirle, sonra bilgileri 'Kuzey Kutbu', 'Güney Kutbu (Antarktika)' ve 'Ortak özellik' sütunlarına yerleştir.",
+      "mechanic": "kartlar",
+      "steps": [
+        "1. bölümü dinle: Yayın kaç şeyi ele alıyor, nasıl? Yapı kartını seç.",
+        "Her bilgiyi duyduğun anda karta düş.",
+        "Kartları sütunlara yerleştir; 'Ortak özellik' sütununu unutma."
+      ],
+      "interaction": {
+        "type": "siniflama",
+        "options": [
+          {
+            "text": "Yapı → karşılaştırma-zıtlık",
+            "correct": true
+          },
+          {
+            "text": "kutup ayıları → Kuzey Kutbu",
+            "correct": true
+          },
+          {
+            "text": "penguenler → Güney Kutbu (Antarktika)",
+            "correct": true
+          },
+          {
+            "text": "donmuş okyanus → Kuzey Kutbu",
+            "correct": true
+          },
+          {
+            "text": "buzla kaplı kıta → Güney Kutbu (Antarktika)",
+            "correct": true
+          },
+          {
+            "text": "daha soğuk → Güney Kutbu (Antarktika)",
+            "correct": true
+          },
+          {
+            "text": "çok soğuk → Ortak özellik",
+            "correct": true
+          },
+          {
+            "text": "Yapı → tanıtıcı; çünkü kutupları tanıtıyor",
+            "error": "E_STRUCTURE"
+          },
+          {
+            "text": "donmuş okyanus → Güney Kutbu (Antarktika)",
+            "error": "E_DETAIL"
+          },
+          {
+            "text": "'Ortak özellik' sütununu boş bırakmak; zıtlık yapısında yalnız farklar olur",
+            "error": "E_COMPARE"
+          }
+        ],
+        "slots": [
+          "Kuzey Kutbu",
+          "Güney Kutbu (Antarktika)",
+          "Ortak özellik"
+        ],
+        "items": [
+          "kutup ayıları",
+          "penguenler",
+          "donmuş okyanus",
+          "buzla kaplı kıta",
+          "daha soğuk",
+          "çok soğuk"
+        ]
+      },
+      "solution": "Yapı karşılaştırma-zıtlıktır: İki kutup aynı ölçütlerle (canlılar, buzun altı, sıcaklık) yan yana konur; ortak yön de (ikisi de çok soğuk) söylenir. Kanıt: 1. bölüm.",
+      "evidence": {
+        "segments": [
+          1
+        ],
+        "quote": "İkisi de çok soğuk ama birbirine karıştırılmamalı."
+      },
+      "hints": [
+        "Kural: Karşılaştırma-zıtlık yapısında iki şey aynı ölçütlerle yan yana konur; hem benzerlik hem farklılık verilir.",
+        "Yöntem: 'ikisi de', 'ise', 'ama' sözcüklerini duyduğunda pin koy; bunlar haritanın sınırlarını çizer.",
+        "Hayalet çözüm: 'Ölçüt: … → Kuzey: … / Güney: … ; Ortak: …'"
+      ],
+      "feedback": {
+        "E_STRUCTURE": "Yayın iki şeyi aynı ölçütlerle yan yana koyup benzerlik ve farklarını veriyor; bu karşılaştırma-zıtlık yapısıdır. Tanıtıcı yapı tek bir konuyu tanıtır.",
+        "E_DETAIL": "Donmuş okyanus Kuzey Kutbu'dur; Antarktika buzla kaplı bir kıtadır. 5. bölümü yeniden dinle.",
+        "E_COMPARE": "Karşılaştırma-zıtlık yapısı benzerlikleri de içerir: Oya 1. bölümde 'İkisi de çok soğuk' diyor."
+      },
+      "repair": {
+        "E_STRUCTURE": 15,
+        "E_DETAIL": 4,
+        "E_COMPARE": 15
+      },
+      "help": "full",
+      "source": "original"
+    },
+    {
+      "id": "087",
+      "level": 15,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.9"
+      ],
+      "components": [
+        "T.D.6.9.a",
+        "T.D.6.9.b",
+        "T.D.6.9.c",
+        "T.D.6.9.ç"
+      ],
+      "skill": "Kendi ölçütünü belirleyerek sınıflama",
+      "broadcast": "B52",
+      "audioCue": "Her haberleşme yolu farklı bir ses ortamında duyuluyor (asansör kapısı, kapı zili, bahçe); dinlerken her yolu duyduğun anda karta düşmen gerekir. 5. bölümdeki 'sözlü olarak' vurgusu bir grubun adını verir.",
+      "question": "Haberde geçen haberleşme yollarını kendi seçeceğin bir ölçüte göre grupla ve gruplarına ad ver. Önce ölçüt kartını seç, sonra kartları yerleştir.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Haberi dinle; her haberleşme yolunu duyduğunda karta düş.",
+        "Ölçüt kartını seç.",
+        "Kartları gruplara yerleştir.",
+        "Gruplara ad ver."
+      ],
+      "interaction": {
+        "type": "siniflama",
+        "options": [
+          {
+            "text": "Ölçüt → haberleşmenin biçimi (yazılı mı, sözlü mü?)",
+            "correct": true
+          },
+          {
+            "text": "giriş panosu → Yazılı haberleşme",
+            "correct": true
+          },
+          {
+            "text": "mesaj grubu → Yazılı haberleşme",
+            "correct": true
+          },
+          {
+            "text": "asansördeki kâğıt → Yazılı haberleşme",
+            "correct": true
+          },
+          {
+            "text": "bahçede çay toplantısı → Sözlü / yüz yüze haberleşme",
+            "correct": true
+          },
+          {
+            "text": "kapı kapı sözlü duyuru → Sözlü / yüz yüze haberleşme",
+            "correct": true
+          },
+          {
+            "text": "Ölçüt → kimin kullandığı (Hatice Hanım, Mira, gençler)",
+            "error": "E_CLASSIFY"
+          },
+          {
+            "text": "mesaj grubu → Sözlü / yüz yüze haberleşme; çünkü telefonla yapılıyor",
+            "error": "E_CLASSIFY"
+          }
+        ]
+      },
+      "solution": "Ölçüt 'biçim': Yazılı (pano, mesaj grubu, asansördeki kâğıt) / Sözlü-yüz yüze (çay toplantısı, kapı kapı duyuru). Öğretmen notu: Bütün kartlara tutarlı uygulanan başka bir ölçüt de (ör. 'acil mi, değil mi?') kabul edilir; ölçüt kişilere dayanamaz.",
+      "evidence": {
+        "segments": [
+          5
+        ],
+        "quote": "duyuruları onlara sözlü olarak da iletiyor"
+      },
+      "hints": [],
+      "feedback": {
+        "E_CLASSIFY": "Gruplama ölçüte uymuyor. Kişilere göre değil, haberleşme yollarına göre grupluyoruz; mesaj grubu telefonda olsa da yazıyla yapılır."
+      },
+      "repair": {
+        "E_CLASSIFY": 15
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "088",
+      "level": 15,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.15"
+      ],
+      "components": [
+        "T.D.6.15.a",
+        "T.D.6.15.b"
+      ],
+      "skill": "Geliştirme yollarını ve içerikle ilişkisini belirleme",
+      "broadcast": "B53",
+      "audioCue": "6. bölümde telefon zilinin ardından yeni bir sesin (dinleyicinin) girmesi tanık göstermeyi sesle duyurur; sayıları (30, 210) doğru yakalamak için 2. bölümü 0,85× hızda yeniden dinleyebilirsin.",
+      "question": "Kerim'in 'Radyo okulu birbirine bağladı' düşüncesi hangi yollarla geliştirilmiş? Her yolu duyduğun bölüme 📌 koy ve yolu adlandır. Sonra sayısal verinin bu düşünceye ne kattığını seç.",
+      "mechanic": "pin",
+      "steps": [
+        "Röportajı dinle; her geliştirme yolunu duyduğun anda 📌 koy.",
+        "Pinleri yol adlarıyla eşleştir.",
+        "Sayısal verinin düşünceye katkısını seç."
+      ],
+      "interaction": {
+        "type": "pin",
+        "options": [
+          {
+            "text": "2. bölüm → sayısal verilerden yararlanma",
+            "correct": true
+          },
+          {
+            "text": "3. bölüm → benzetme",
+            "correct": true
+          },
+          {
+            "text": "4. bölüm → örneklendirme",
+            "correct": true
+          },
+          {
+            "text": "6. bölüm → tanık gösterme",
+            "correct": true
+          },
+          {
+            "text": "Katkı: Sayısal veri, radyonun gerçekten daha çok öğrenciye ulaştığını ölçülebilir biçimde gösteriyor.",
+            "correct": true
+          },
+          {
+            "text": "6. bölüm → örneklendirme; çünkü Asya bir şey anlatıyor",
+            "error": "E_DEVELOP"
+          },
+          {
+            "text": "2. bölüm → tanımlama",
+            "error": "E_DEVELOP"
+          },
+          {
+            "text": "Katkı: '210 öğrenci dinliyor' bilgisi Kerim'in ana düşüncesidir.",
+            "error": "E_MAIN"
+          }
+        ]
+      },
+      "solution": "Sayısal veri (2: 30 → 210), benzetme (3: 'ortak bir sofrası gibi'), örneklendirme (4: 'Örneğin… Funda Hanım'), tanık gösterme (6: dinleyici Asya'nın sözleri). Sayısal veri, 'bağladı' düşüncesini ölçülebilir bir artışla destekler; ana düşünce ise 1. bölümde söylenendir.",
+      "evidence": {
+        "segments": [
+          6
+        ],
+        "quote": "Radyo sayesinde koridorda hiç konuşmadığım çocuklarla"
+      },
+      "hints": [],
+      "feedback": {
+        "E_DEVELOP": "Yol karışmış: Kerim'in değil başka birinin (dinleyicinin) sözü düşünceyi desteklemek için kullanılıyorsa bu tanık göstermedir; 2. bölümde bir tanım değil, sayı var.",
+        "E_MAIN": "210 sayısı düşünceyi destekleyen bir ayrıntıdır; ana düşünce 'Radyo okulu birbirine bağladı' cümlesidir."
+      },
+      "repair": {
+        "E_DEVELOP": 15,
+        "E_MAIN": 4
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "089",
+      "level": 15,
+      "phase": "independent",
+      "outcomes": [
+        "T.D.6.12"
+      ],
+      "components": [
+        "T.D.6.12.a",
+        "T.D.6.12.b"
+      ],
+      "skill": "Karşılaştırma-zıtlık yapısını dinlerken haritalama",
+      "broadcast": "B54",
+      "audioCue": "Ilgaz her ölçüte geçerken 'Önce hız', 'Sonra duygu', 'Peki ya saklamak?' diye vurgulu geçişler yapıyor ve duraklıyor; bu sesli geçişler haritanın satırlarını verir.",
+      "question": "Bu bölümün bilgilendirici yapısını belirle ve dinlerken bilgi haritasını doldur: Her ölçüt satırında mektup ve sesli mesaj bilgisini, ortak yön kutusunda benzerliği yerleştir.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Bölümü dinle; vurgulu geçişlerde 📌 koy.",
+        "Yapı kartını seç.",
+        "Haritanın satırlarını doldur."
+      ],
+      "interaction": {
+        "type": "eslestirme",
+        "options": [
+          {
+            "text": "Yapı → karşılaştırma-zıtlık",
+            "correct": true
+          },
+          {
+            "text": "Hız → mektup: günler sonra / sesli mesaj: birkaç saniyede",
+            "correct": true
+          },
+          {
+            "text": "Duygu → mektup: kelimeler / sesli mesaj: ses tonu, gülüş, duraklama",
+            "correct": true
+          },
+          {
+            "text": "Saklama → mektup: yıllarca kutuda / sesli mesaj: telefon değişince kaybolabilir",
+            "correct": true
+          },
+          {
+            "text": "Ortak yön → ikisi de uzaktaki birine 'Seni düşünüyorum.' demenin yolu",
+            "correct": true
+          },
+          {
+            "text": "Yapı → tanıtıcı; çünkü iki haberleşme yolunu tanıtıyor",
+            "error": "E_STRUCTURE"
+          },
+          {
+            "text": "Ortak yön kutusunu boş bırakmak; yayın yalnız farkları anlatıyor",
+            "error": "E_COMPARE"
+          },
+          {
+            "text": "Saklama → mektup: kaybolabilir / sesli mesaj: yıllarca durur",
+            "error": "E_DETAIL"
+          }
+        ],
+        "slots": [
+          "Hız",
+          "Duygu",
+          "Saklama",
+          "Ortak yön"
+        ]
+      },
+      "solution": "Yapı karşılaştırma-zıtlıktır: İki haberleşme yolu üç ölçütte (hız, duygu, saklama) karşılaştırılır ve bir ortak yön verilir. Kanıt: 1. ve 5. bölümler.",
+      "evidence": {
+        "segments": [
+          1,
+          5
+        ],
+        "quote": "İkisinin ortak bir yanı da var"
+      },
+      "hints": [],
+      "feedback": {
+        "E_STRUCTURE": "Yayın iki şeyi tek tek tanıtmıyor; aynı ölçütlerle yan yana koyup farklarını ve ortak yönünü veriyor. Bu karşılaştırma-zıtlık yapısıdır.",
+        "E_COMPARE": "5. bölümde Ilgaz açıkça bir ortak yön söylüyor. Karşılaştırma-zıtlık yapısı benzerliği de içerir.",
+        "E_DETAIL": "Bilgileri ters yerleştirdin: Mektup kutuda yıllarca durabilir, sesli mesaj telefon değişince kaybolabilir. 4. bölümü yeniden dinle."
+      },
+      "repair": {
+        "E_STRUCTURE": 15,
+        "E_COMPARE": 15,
+        "E_DETAIL": 4
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "090",
+      "level": 16,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.1"
+      ],
+      "components": [
+        "T.D.6.1.a",
+        "T.D.6.1.b"
+      ],
+      "skill": "İhtiyaca göre dinleme materyali seçme",
+      "broadcast": "B55",
+      "audioCue": "Akış hızlı okunuyor; saatleri ve süreleri not almak, 3. bölümdeki vurgulu 'canlı' sözünü yakalamak için gerekirse geri sarmak gerekir. Programın etkileşimli olup olmadığı ancak dinlenerek öğrenilir.",
+      "question": "Vaka — Mahalle Hattı: Elif Teyze'nin kedisi Pamuk dün akşam kayboldu. Elif Teyze bugün öğleden önce bir programa katılıp mahalleliye duyuru yapmak ve kediyi gören var mı diye sormak istiyor; on beş dakikası var. Hangi programı önerirsin? Programı seç ve gerekçeni yayındaki bilgiyle pinle.",
+      "mechanic": "radyo",
+      "steps": [
+        "Yayın akışını dinle; her program için saat, süre ve dinleme biçimini (yalnız dinleme / katılım) not al.",
+        "İhtiyaç kartını oku: amaç, zaman, süre.",
+        "Programı seç ve gerekçeyi gösteren bölüme 📌 koy."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "'Hattın Ucunda': Canlı ve etkileşimli; telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor; on beş dakika sürüyor ve öğleden önce, on bir buçukta başlıyor.",
+            "correct": true
+          },
+          {
+            "text": "'Şarkılar Sokağı': Mesaj gönderilebildiği için duyuru da yapılır.",
+            "error": "E_MATERIAL"
+          },
+          {
+            "text": "'Mahalle Masalları': Sabah onda, en erken program olduğu için.",
+            "error": "E_MATERIAL"
+          },
+          {
+            "text": "'Hattın Ucunda': Çünkü öğlen başlıyor ve kırk dakika sürüyor.",
+            "error": "E_EVIDENCE"
+          }
+        ]
+      },
+      "solution": "'Hattın Ucunda' ihtiyaca uyar: etkileşimli (duyuru + soru), öğleden önce (11.30), 15 dakika. 'Şarkılar Sokağı' akşamdır ve yalnız şarkı isteği alır; 'Mahalle Masalları' etkileşimsizdir.",
+      "evidence": {
+        "segments": [
+          3
+        ],
+        "quote": "Telefonla bağlanıp duyuru yapabilir, dinleyicilere soru sorabilirsiniz."
+      },
+      "hints": [],
+      "feedback": {
+        "E_MATERIAL": "Program ihtiyaca uymuyor: Elif Teyze'nin hem duyuru yapması hem cevap alması (etkileşimli program), bunu öğleden önce ve on beş dakikada yapması gerekiyor. Bu program bu şartları karşılamıyor.",
+        "E_EVIDENCE": "Program doğru ama gerekçen yanlış: 'Hattın Ucunda' on bir buçukta başlıyor ve on beş dakika sürüyor. Öğlen başlayan kırk dakikalık program 'Kırk Dakika Bilim'."
+      },
+      "repair": {
+        "E_MATERIAL": 6,
+        "E_EVIDENCE": 23
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "091",
+      "level": 16,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.2",
+        "T.D.6.6"
+      ],
+      "components": [
+        "T.D.6.2.a",
+        "T.D.6.2.b",
+        "T.D.6.6.a",
+        "T.D.6.6.b"
+      ],
+      "skill": "Dinleme yöntemi seçme ve sesli ipucundan neden çıkarma",
+      "broadcast": "B56",
+      "audioCue": "Neden hiçbir cümlede söylenmiyor: 4. bölümde masaya vuran ve giderek artan yağmur sesi, Banu'nun duraklaması ve 'açıkta kalmasın' sözü birleşince anlaşılır.",
+      "question": "Vaka: Sen kitap takası ekibindesin ve telsizde çok bilgi var. 1) Bu yayını hangi yöntemle dinlemelisin? 2) Banu masaları neden taşıttı? Cevabı ve kanıt pinini birlikte ver.",
+      "mechanic": "pin",
+      "steps": [
+        "Dinlemeden önce amacını belirle ve yöntem kartını seç.",
+        "Telsizi dinle; kitap takasıyla ilgili bilgileri not al.",
+        "Nedenin ipucunu duyduğun anda 📌 koy.",
+        "Cevap kartını seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Seçici dinleyip yalnız kitap takasıyla ilgili bilgileri not alırım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.",
+            "correct": true
+          },
+          {
+            "text": "Programın tamamını kelimesi kelimesine yazarım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.",
+            "error": "E_STRATEGY"
+          },
+          {
+            "text": "Seçici dinlerim. Masalar, koroya yer açmak için taşınıyor.",
+            "error": "E_ASSUME"
+          },
+          {
+            "text": "Seçici dinlerim. Masalar sundurmaya taşınıyor; çünkü Banu öyle söyledi.",
+            "error": "E_LITERAL"
+          }
+        ]
+      },
+      "solution": "Yöntem: seçici dinleme + not alma (amaç yalnız kitap takası bilgisi). Neden: 4. bölümdeki artan yağmur sesi ve 'açıkta kalmasın' sözü, kitapların ıslanmaması için masaların kapalı yere taşındığını gösterir.",
+      "evidence": {
+        "segments": [
+          4
+        ],
+        "quote": "kitap takası masaları açıkta kalmasın"
+      },
+      "hints": [],
+      "feedback": {
+        "E_STRATEGY": "Çıkarımın doğru ama yöntemin amaca uymuyor: Bütün programı yazmak, yalnız kitap takası bilgisine ihtiyacı olan biri için zaman kaybıdır. Amaca uygun yöntem seçici dinlemedir.",
+        "E_ASSUME": "Yayında koroya yer açmaktan söz edilmiyor; koro saat dörtte ve yeri belirtilmemiş. 4. bölümdeki sesi yeniden dinle.",
+        "E_LITERAL": "Bu, ne yapıldığını söylüyor ama nedenini açıklamıyor. Yağmur sesini 'açıkta kalmasın' sözüyle birleştir."
+      },
+      "repair": {
+        "E_STRATEGY": 1,
+        "E_ASSUME": 23,
+        "E_LITERAL": 9
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "092",
+      "level": 16,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.7",
+        "T.D.6.15"
+      ],
+      "components": [
+        "T.D.6.7.a",
+        "T.D.6.7.b",
+        "T.D.6.15.a",
+        "T.D.6.15.b"
+      ],
+      "skill": "Bütünden ana fikir ve geliştirme yolu",
+      "broadcast": "B57",
+      "audioCue": "Saadet Teyze'nin 6. bölümdeki gülüşü ve 5. bölümdeki düşünceli duraklaması, değişime üzülmediğini sesle duyurur; ana fikir tek cümleden değil, geçmiş ve bugün anlatımının bütününden çıkar.",
+      "question": "Vaka: Saadet Teyze'nin anlattıklarının bütününden çıkan, doğrudan söylenmeyen ana fikri ve bu düşüncenin yayının bütününde en çok hangi yolla geliştirildiğini birlikte seç; kanıt pinlerini koy.",
+      "mechanic": "ip_panosu",
+      "steps": [
+        "Röportajı dinle; 'geçmiş' ve 'bugün' anlatımlarına ayrı renkte 📌 koy.",
+        "Pinleri ip panosunda ana fikir kartına bağla.",
+        "Geliştirme yolunu seç."
+      ],
+      "interaction": {
+        "type": "secim",
+        "options": [
+          {
+            "text": "Ana fikir: Haberleşme araçları değişse de komşuların birbirini düşünmesi ve yardımlaşması sürüyor. Yol: karşılaştırma (geçmişte sepet, bugün mahalle grubu).",
+            "correct": true
+          },
+          {
+            "text": "Ana fikir: Haberleşme araçları değişse de komşular yardımlaşmayı sürdürüyor. Yol: sayısal verilerden yararlanma (beş dakika, üç genç).",
+            "error": "E_DEVELOP"
+          },
+          {
+            "text": "Ana fikir: Eskiden pencereden sepetle börek gönderilirdi. Yol: karşılaştırma.",
+            "error": "E_MAIN"
+          },
+          {
+            "text": "Ana fikir: Telefon komşuluğu bitirdi. Yol: karşılaştırma.",
+            "error": "E_PARTIAL"
+          }
+        ]
+      },
+      "solution": "Geçmiş (2–3: sepet, hastaya çorba) ile bugün (5: mahalle grubu, fenerle gelen gençler) yan yana konur; ikisinde de komşular birbirine koşar. Ana fikir: Araçlar değişse de dayanışma sürüyor. Yol: karşılaştırma. 'Beş dakika', 'üç genç' gibi sayılar bir veri sunmak için değil, olayı anlatmak için geçer.",
+      "evidence": {
+        "segments": [
+          2,
+          5,
+          6
+        ],
+        "quote": "Sepet gitti, telefon geldi."
+      },
+      "hints": [],
+      "feedback": {
+        "E_DEVELOP": "Ana fikir doğru ama yol yanlış: Bir cümlede sayı geçmesi, düşüncenin sayısal veriyle geliştirildiği anlamına gelmez. Yayın baştan sona geçmişi bugünle karşılaştırıyor.",
+        "E_MAIN": "Bu bir ayrıntı; ana fikir hem geçmişi hem bugünü kapsamalı.",
+        "E_PARTIAL": "Yalnız 'Sepet gitti, telefon geldi' sözüne dayandın; cümlenin devamını ve 5. bölümü atladın. Gençler fenerle kapıya geliyor; komşuluk bitmemiş."
+      },
+      "repair": {
+        "E_DEVELOP": 15,
+        "E_MAIN": 4,
+        "E_PARTIAL": 9
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "093",
+      "level": 16,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.9"
+      ],
+      "components": [
+        "T.D.6.9.a",
+        "T.D.6.9.b",
+        "T.D.6.9.c",
+        "T.D.6.9.ç"
+      ],
+      "skill": "Çağrıları amaca göre sınıflama ve adlandırma",
+      "broadcast": "B58",
+      "audioCue": "Ece 6. bölümde hızlanıyor ve tek bölümde iki ayrı çağrı veriyor; ikinci çağrıyı kaçırmamak için bölümü geri sarıp dinlemek gerekir. Her çağrının amacını 'istedi / yakındı / teşekkür etti' fiillerine kulak vererek bulursun.",
+      "question": "Vaka: Mahalle Hattı'na gelen çağrıları bir ölçüte göre grupla ve gruplara ad ver. Dikkat: Bir bölümde iki ayrı çağrı var.",
+      "mechanic": "kartlar",
+      "steps": [
+        "Haberi dinle; her çağrıyı duyduğunda bir karta düş.",
+        "Ölçüt kartını seç.",
+        "Kartları gruplara yerleştir ve grupları adlandır."
+      ],
+      "interaction": {
+        "type": "siniflama",
+        "options": [
+          {
+            "text": "Ölçüt → çağrının amacı",
+            "correct": true
+          },
+          {
+            "text": "kaldırımdaki çukur → İstek",
+            "correct": true
+          },
+          {
+            "text": "kütüphane cumartesi de açık olsun → İstek",
+            "correct": true
+          },
+          {
+            "text": "parktaki gece gürültüsü → Yakınma",
+            "correct": true
+          },
+          {
+            "text": "taşan çöp kutuları → Yakınma",
+            "correct": true
+          },
+          {
+            "text": "geçit görevlisine teşekkür → Teşekkür",
+            "correct": true
+          },
+          {
+            "text": "temizliğe katılan gençlere teşekkür → Teşekkür",
+            "correct": true
+          },
+          {
+            "text": "Ölçüt → çağrıyı yapan kişi (Yusuf Bey, Lale Hanım, Rıza Bey…)",
+            "error": "E_CLASSIFY"
+          },
+          {
+            "text": "taşan çöp kutuları → Teşekkür; çünkü Rıza Bey teşekkür etti",
+            "error": "E_DETAIL"
+          }
+        ]
+      },
+      "solution": "Ölçüt: çağrının amacı (haberde 'istedi / yakındı / teşekkür etti' fiilleriyle verilir). İstek: çukur, kütüphane. Yakınma: gürültü, çöp kutuları. Teşekkür: geçit görevlisi, temizlik gönüllüleri. 6. bölümde iki ayrı çağrı vardır.",
+      "evidence": {
+        "segments": [
+          6
+        ],
+        "quote": "Çöp kutularının sık sık taşmasından yakınanlar da oldu."
+      },
+      "hints": [],
+      "feedback": {
+        "E_CLASSIFY": "Kişilere göre gruplama, çağrıların içeriği hakkında bir şey söylemez ve her kişi tek başına bir grup olur. Çağrıları amaçlarına göre grupla.",
+        "E_DETAIL": "6. bölümde iki ayrı çağrı var: Rıza Bey'in teşekkürü ve başka dinleyicilerin çöp kutusu yakınması. Bölümü geri sarıp ikinci cümleyi dinle."
+      },
+      "repair": {
+        "E_CLASSIFY": 15,
+        "E_DETAIL": 4
+      },
+      "help": "none",
+      "source": "original"
+    },
+    {
+      "id": "094",
+      "level": 16,
+      "phase": "case",
+      "outcomes": [
+        "T.D.6.10",
+        "T.K.6.13"
+      ],
+      "components": [
+        "T.D.6.10.a",
+        "T.D.6.10.b",
+        "T.D.6.10.c",
+        "T.K.6.13.a",
+        "T.K.6.13.b",
+        "T.K.6.13.c"
+      ],
+      "skill": "Bir olayı başka bakış açısından ve kendi bakışından sözlü yorumlama",
+      "broadcast": "B59",
+      "audioCue": "2. bölümdeki sinirli ses ile 5. bölümde yumuşayan ses ve duraklama, Batu'nun Elçin'i dinledikten sonra değiştiğini duyurur; Elçin'in duyguları 4. bölümdeki titrek, alçak sesten çıkarılır.",
+      "question": "Vaka — muhabir mikrofonu: Olayı önce Elçin'in bakış açısından yorumla (Batu kapıyı çaldığında ve olayın sonunda ne hissetmiş olabilir?), sonra kendi bakışınla bu olayın komşuluk ve iletişim hakkında ne anlattığını kendi cümlelerinle söyle. 40–60 saniyelik kaydını dinle ve rubrikle kontrol et. (Kayıt yalnız bu cihazda kalır.)",
+      "mechanic": "muhabir_mikrofonu",
+      "steps": [
+        "Radyo tiyatrosunu dinle; Elçin'in duygusunu gösteren ses ipuçlarına 📌 koy.",
+        "Konuşma planı: Elçin'in gözünden → 'Bana göre…' → kanıt.",
+        "Kaydet.",
+        "Kaydını dinle ve rubriği işaretle."
+      ],
+      "interaction": {
+        "type": "kayit"
+      },
+      "solution": "Örnek: 'Elçin'in gözünden: Kapı çalınınca korktum; zaten konser için çok çalışıyordum ve yine yanlış yapıyordum. Batu Abi kızmak yerine bana bir plan önerdi, üstelik beni dinlemeye gelecek; artık cumartesiden daha az korkuyorum. Bana göre bu olay, komşular arasında bir rahatsızlık olduğunda sesimizi yükseltmek yerine karşımızdakinin derdini dinlemenin iki taraf için de çözüm getirdiğini gösteriyor.'",
+      "evidence": {
+        "segments": [
+          4,
+          5
+        ],
+        "quote": "Hep aynı yerde yanlış yapıyorum."
+      },
+      "rubric": [
+        "Elçin'in bakış açısını korur; onun duygularını yayındaki ses ipuçlarına (titrek, alçak ses; sevinçli ses) dayandırır.",
+        "Kendi bakışına geçtiğini açıkça belirtir ve yayındaki cümleleri tekrarlamadan kendine özgü bir yorum kurar.",
+        "Yorumunu en az bir kanıtla destekler (ör. Batu'nun sesinin yumuşaması, ortak plan önerisi).",
+        "Konuşması anlaşılır; hız, duraklama ve ses tonu yoruma uygundur."
+      ],
+      "hints": [],
+      "feedback": {
+        "E_PERSPECTIVE": "Elçin'in bakışından çıkıp Batu'nun ya da anlatıcının gözünden konuştun. Elçin yalnız kendi gördüklerini ve hissettiklerini bilebilir.",
+        "E_LITERAL": "Kaydında olayı yeniden anlattın ama yorum yapmadın. 'Bana göre…' diyerek olayın sana ne düşündürdüğünü söyle."
+      },
+      "repair": {
+        "E_PERSPECTIVE": 14,
+        "E_LITERAL": 14
+      },
+      "help": "none",
+      "source": "original"
+    }
+  ]
+}
