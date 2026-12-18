@@ -203,7 +203,7 @@ export async function mountTeacher(stage, o, say) {
   const [nx, ny] = o.name || [387, 24];
   const mk = (txt, x, y, size, weight) => {
     const p = document.createElement('p'); p.textContent = txt;
-    Object.assign(p.style, { position: 'absolute', margin: 0, left: pct(x, o.W), top: pct(y, o.H), transform: 'translateY(-50%)', whiteSpace: 'nowrap', lineHeight: 1,
+    Object.assign(p.style, { position: 'absolute', margin: 0, left: pct(x, o.W), top: pct(y, o.H), transform: 'translateY(-50%)', whiteSpace: 'nowrap', lineHeight: 1.35,
       color: '#fff', fontWeight: weight, fontSize: `${(size / o.W) * 100}cqw`, textShadow: '0 .12cqw .25cqw #0a1446cc', maxWidth: '22%', overflow: 'hidden', textOverflow: 'ellipsis' });
     stage.append(p);
   };

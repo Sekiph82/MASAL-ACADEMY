@@ -1,7 +1,7 @@
 /* ERA Academy — öğrenci alt ekranları. Sahne: sahibin Matematik görseli (1671×941); üst çubuk ve karakterler görselden,
    orta alan görselin mavi cam paneli biçiminde HTML panel. Metin en az ≈18 px (1280 genişlikte calc(1.45 * var(--u, 1cqw))). */
 .t { position: absolute; margin: 0; white-space: nowrap; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 calc(.12 * var(--u, 1cqw)) calc(.25 * var(--u, 1cqw)) #0a1446cc; }
-.t.name { left: 30.8%; top: 1.6%; font-size: calc(1.95 * var(--u, 1cqw)); max-width: 16.2%; overflow: hidden; text-overflow: ellipsis; }
+.t.name { left: 30.8%; top: 1.6%; font-size: calc(1.95 * var(--u, 1cqw)); max-width: 16.2%; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .t.num { top: 5.1%; font-size: calc(2.6 * var(--u, 1cqw)); transform: translate(-50%, -50%); }
 .n-star { left: 62.8%; } .n-gem { left: 75.5%; } .n-heart { left: 88.4%; }
 .pane { position: absolute; left: 20.1%; top: 14.2%; width: 79.1%; height: 84.3%; box-sizing: border-box; display: flex; flex-direction: column;
