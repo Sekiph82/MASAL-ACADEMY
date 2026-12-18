@@ -53,7 +53,7 @@
 
   // Sınıf başarısı: halka + ders/oyun satırları (oyunun kazanımlarına düşen denemeler)
   el(st, W, H, 'div', [310, 385, 460, 535]).innerHTML = ring(succ);
-  labels(st, W, H, [[att.length ? pct(succ) : '—', 385, 450, { s: 38, w: 900, a: 'c', ...DK }], ['Sınıf', 385, 486, { s: 18, a: 'c', ...DK }], ['Başarısı', 385, 506, { s: 18, a: 'c', ...DK }]]);
+  labels(st, W, H, [[att.length ? pct(succ) : '—', 385, 446, { s: 34, w: 900, a: 'c', max: 100, ...DK }], ['Sınıf', 385, 479, { s: 15, w: 700, a: 'c', ...DK }], ['Başarısı', 385, 496, { s: 15, w: 700, a: 'c', ...DK }]]); // halkanın iç dairesinde ortalı
   games.slice(0, 5).forEach((g, i) => {
     const a = att.filter((x) => x.oc.some((o) => g.outcomes.includes(o)));
     const v = a.length ? a.filter((x) => x.ok).length / a.length : 0, y = 400 + i * 33;
