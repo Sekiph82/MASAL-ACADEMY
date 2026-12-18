@@ -8,11 +8,15 @@
 <link rel="stylesheet" href="ekran.css">
 <style>
   /* Sahibin öğretmen "Kazanımlar ve Raporlar" görseli (1670×942) birebir sahne. İngilizce'ye özel örnek kazanımlar/sayılar
-     strip.py ile silindi; açık oyunların resmî kazanım kodları ve bu cihazdaki sınıf denemeleri çizilir. Raporlar CSV olarak
-     yalnız bu cihaza indirilir (ağa gönderilmez). */
+     strip.py ile silindi; resmî 6. sınıf kazanım kodları (kazanimlar.json) ve bu cihazdaki sınıf denemeleri çizilir.
+     Raporlar .xlsx olarak yalnız bu cihaza indirilir (rapor-xlsx.js, kütüphanesiz; ağa hiçbir şey gönderilmez). */
   .pill { display: grid; place-items: center; border-radius: 2cqw; font: 800 1cqw system-ui, sans-serif; }
   .ok { background: #d6f5d6; color: #1c7a28; } .go { background: #ffe9b8; color: #9a5b00; } .no { background: #e5e9f4; color: #56628c; }
   .col { border-radius: .7cqw .7cqw .3cqw .3cqw; }
+  .ddv { margin: 0; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #13235f; font-weight: 700; pointer-events: none; }
+  .ddv.f { outline: 3px solid #ffd43b; outline-offset: 2px; border-radius: .6cqw; }
+  .ddp { background: #eef3fd; border-radius: 1cqw; padding: 0 .7cqw; box-shadow: 0 0 0 .12cqw #9fb6ff, 0 .2cqw .5cqw #0a144655; }
+  .dds { opacity: 0; cursor: pointer; font-size: 16px; z-index: 3; }
 </style>
 </head>
 <body style="--img:url(ogretmen-rapor.webp);--ar:1670/942">
@@ -21,10 +25,12 @@
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
-  import { masteredSet } from './ustalik.js';
+  import { masteredSet, MASTERY_MIN } from './ustalik.js';
   import { mountTeacher, loadClass, loadGames } from './ogretmen.js';
   import { labels, el, barCls, ring } from './ekran.js';
-  import { toaster } from './ogrenci-veri.js';
+  import { toaster, GAME_LEVELS, progressOf } from './ogrenci-veri.js';
+  import { downloadXlsx } from './rapor-xlsx.js';
+  import { cloudClass } from './bulut.js';
   const W = 1670, H = 942, st = document.getElementById('stage');
   (await import('./mobil-bolge.js')).autoMobile(st, W, H);
   const say = toaster(document.getElementById('toast'));
@@ -34,111 +40,291 @@
     bell: [1280, 8, 1350, 76], mail: [1362, 8, 1432, 76], cls: [1450, 12, 1660, 72], name: [389, 24] }, say);
   const games = await loadGames();
   const rows = await loadClass(games);
-  let OUT = [];
-  try { OUT = (await (await fetch('../kazanimlar.json')).json()).outcomes; } catch { /* dizin yoksa kodlar gösterilir */ }
-  const info = (id) => OUT.find((o) => o.id === id) || { id, code: id, subject: '', theme: '', topic: '' };
-  const covered = [...new Set(games.flatMap((g) => g.outcomes))].map(info);
-  const SHORT = { Matematik: 'MAT', 'Fen Bilimleri': 'FEN', Türkçe: 'TR', İngilizce: 'İNG', 'Sosyal Bilgiler': 'SB' };
-
-  labels(st, W, H, [['Kazanım Takibi, Başarı Analizi ve Raporlar', 418, 182, { s: 22, w: 600, max: 505 }],
-    ['Oyun Bazlı Başarı', 832, 350, { s: 25, w: 800 }], ['Ders Bazlı Başarı', 1270, 350, { s: 25, w: 800 }],
-    ['Ders Kazanımları (6. Sınıf)', 362, 598, { s: 25, w: 800 }], ['Kazanım (MEB 6. Sınıf resmî kod)', 345, 643, { s: 17, w: 800, ...DK }], ['Ders', 708, 643, { s: 17, w: 800, a: 'c', ...DK }],
-    ['Oyun Analiz Raporu', 1245, 764, { s: 19, w: 800, max: 215, ...DK }]]);
-
-  // süzgeçler
+  let OUT = [], SUBJ = [];
+  try { OUT = (await (await fetch('../kazanimlar.json')).json()).outcomes || []; } catch { /* dizin yoksa yalnız oyunlara bağlı kodlar */ }
+  try { SUBJ = (await (await fetch('../catalog.json')).json()).subjects.map((s) => s.name); } catch { /* yoksa kazanım dizininden */ }
+  // Oyunlara bağlı olup dizinde bulunmayan kodlar da gösterilir (dersi oyundan alınır)
+  const known = new Set(OUT.map((o) => o.id));
+  for (const g of games) for (const id of g.outcomes) if (!known.has(id)) { known.add(id); OUT.push({ id, code: id, subject: g.subjectName, theme: '', topic: g.topic || '' }); }
+  for (const o of OUT) if (o.subject && !SUBJ.includes(o.subject)) SUBJ.push(o.subject);
+  // Denemedeki kazanım kimliği bazen resmî kod olarak ("MAT.6.1.7" / "MAT.6.1.7.") kaydedilir → dizin kimliğine eşlenir
+  const BYCODE = new Map(OUT.map((o) => [String(o.code).replace(/\.$/, ''), o.id]));
+  for (const r of rows) for (const a of r.att) a.oc = a.oc.map((id) => (known.has(id) ? id : BYCODE.get(String(id).replace(/\.$/, '')) || id));
+  const LINK = new Map(); for (const g of games) for (const id of g.outcomes) LINK.set(id, [...(LINK.get(id) || []), g]);
+  const SHORT = { Matematik: 'MAT', 'Fen Bilimleri': 'FEN', Türkçe: 'TÜR', İngilizce: 'İNG', 'Sosyal Bilgiler': 'SOS', 'Din Kültürü ve Ahlak Bilgisi': 'DKAB',
+    'Bilişim Teknolojileri ve Yazılım': 'BTY', 'Görsel Sanatlar': 'GÖR', Müzik: 'MÜZ', 'Beden Eğitimi ve Spor': 'BES' };
+  const CLS = cloudClass()?.label || '6-C';
   const TERM = ['Tüm Yıl', '1. Dönem', '2. Dönem'];
-  const THEMES = ['Tümü', ...new Set(covered.map((o) => o.theme).filter(Boolean))];
   const TYPE = ['Tümü', 'Tamamlandı', 'Devam Ediyor', 'Başlanmadı'];
-  const f = { term: 0, theme: 0, type: 0 };
-  const fl = [1030, 1258, 1498].map((x) => el(st, W, H, 'p', [x, 164, x + 110, 194], { margin: 0, display: 'grid', alignItems: 'center', font: '700 1.2cqw system-ui,sans-serif', color: '#13235f', whiteSpace: 'nowrap', overflow: 'hidden' }));
-  const inTerm = (t) => { if (!f.term) return true; const d = new Date(t), m = d.getMonth(); return f.term === 1 ? (m >= 8 || m === 0) : (m >= 1 && m <= 5); };
-  const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
-  let all = false;
+  const f = { subj: SUBJ.find((s) => games.some((g) => g.subjectName === s)) || '', unit: '', term: 0, type: 0 };
+  const unitKey = (o) => `${o.subject}||${o.theme}`;
+  const unitName = () => (f.unit ? f.unit.split('||')[1] || '—' : 'Tümü');
+  const inTerm = (t) => { if (!f.term) return true; const m = new Date(t).getMonth(); return f.term === 1 ? (m >= 8 || m === 0) : (m >= 1 && m <= 5); };
 
-  function analyse() {
-    const A = rows.map((r) => ({ r, att: r.att.filter((a) => inTerm(a.t)) }));
-    const outs = covered.filter((o) => !f.theme || o.theme === THEMES[f.theme]).map((o) => {
-      const at = A.flatMap((x) => x.att.filter((a) => a.oc.includes(o.id)));
-      const mastered = A.filter((x) => masteredSet(x.att).has(o.id)).length;
-      const rate = at.length ? at.filter((a) => a.ok).length / at.length : null;
-      const status = !at.length ? 2 : rate >= 0.8 && rows.length && mastered / rows.length >= 0.5 ? 0 : 1;
-      return { ...o, n: at.length, rate, mastered, status };
-    });
-    return { A, outs, shown: outs.filter((o) => !f.type || o.status === f.type - 1) };
+  // ── başlık ve sabit yazılar ──
+  labels(st, W, H, [['Kazanım Takibi, Başarı Analizi ve Raporlar', 418, 182, { s: 22, w: 600, max: 372 }],
+    ['Kazanım (MEB 6. Sınıf resmî kod)', 345, 643, { s: 17, w: 800, max: 340, ...DK }], ['Ders', 708, 643, { s: 17, w: 800, a: 'c', ...DK }],
+    ['Oyun Analiz Raporu', 1245, 764, { s: 19, w: 800, max: 215, ...DK }]]);
+  // "Dönem" kartı → "Ders" kartı (Dönem başlık şeridine taşındı)
+  el(st, W, H, 'div', [1026, 131, 1124, 159], { background: '#eff4fd', borderRadius: '.4cqw' });
+  const ic = el(st, W, H, 'div', [968, 134, 1022, 190], { background: '#f1f5fd', borderRadius: '.8cqw', display: 'grid', placeItems: 'center', fontSize: '2.2cqw' });
+  ic.textContent = '📚'; ic.setAttribute('aria-hidden', 'true');
+  labels(st, W, H, [['Ders', 1030, 145, { s: 19, w: 800, c: '#13235f' }]]);
+  const pill = el(st, W, H, 'div', [800, 166, 934, 200], {}, 'ddp');
+
+  // ── gerçek açılır listeler (görünmez select, üstünde seçili değeri gösteren yazı) ──
+  function dd(box, vbox, aria, onChange, size = 15) {
+    const v = el(st, W, H, 'p', vbox, { lineHeight: `${((vbox[3] - vbox[1]) / W) * 100}cqw`, fontSize: `${(size / W) * 100}cqw` }, 'ddv');
+    v.setAttribute('aria-hidden', 'true');
+    const s = el(st, W, H, 'select', box, {}, 'dds'); s.setAttribute('aria-label', aria);
+    s.addEventListener('focus', () => v.classList.add('f')); s.addEventListener('blur', () => v.classList.remove('f'));
+    const sync = () => {
+      const t = s.selectedOptions[0]?.textContent || ''; v.textContent = vbox.pre ? `${vbox.pre} ${t}` : t; s.title = t;
+      v.style.fontSize = `${((t.length > 16 ? size * 0.82 : t.length > 12 ? size * 0.9 : size) / W) * 100}cqw`;
+    };
+    s.addEventListener('change', () => { onChange(s.value); sync(); });
+    return { s, sync, fill(opts, val) { // opts: [[değer, yazı, grup?]]
+      s.innerHTML = ''; const groups = new Map();
+      for (const [value, text, g] of opts) {
+        const o = document.createElement('option'); o.value = value; o.textContent = text;
+        if (!g) { s.append(o); continue; }
+        if (!groups.has(g)) { const og = document.createElement('optgroup'); og.label = g; groups.set(g, og); s.append(og); }
+        groups.get(g).append(o);
+      }
+      s.value = val; sync();
+    } };
   }
+  const dSubj = dd([1022, 158, 1174, 200], [1032, 164, 1142, 194], 'Ders seç', (v) => { f.subj = v; f.unit = ''; fillUnits(); page = 0; draw(); });
+  const tvb = [810, 168, 926, 198]; tvb.pre = 'Dönem:';
+  const dTerm = dd([800, 162, 934, 204], tvb, 'Dönem seç', (v) => { f.term = +v; page = 0; draw(); }, 15);
+  pill.style.pointerEvents = 'none';
+  const dUnit = dd([1250, 158, 1404, 200], [1260, 164, 1374, 194], 'Ünite seç', (v) => { f.unit = v; page = 0; draw(); });
+  const dType = dd([1490, 158, 1644, 200], [1500, 164, 1614, 194], 'Kazanım tipi seç', (v) => { f.type = +v; page = 0; draw(); });
+  dSubj.fill([['', 'Tüm Dersler'], ...SUBJ.map((s) => [s, s])], f.subj);
+  dTerm.fill(TERM.map((t, i) => [String(i), t]), '0');
+  dType.fill(TYPE.map((t, i) => [String(i), t]), '0');
+  function fillUnits() {
+    const seen = new Set(), opts = [['', 'Tüm Üniteler']];
+    for (const o of OUT) {
+      if ((f.subj && o.subject !== f.subj) || !o.theme || seen.has(unitKey(o))) continue;
+      seen.add(unitKey(o)); opts.push([unitKey(o), o.theme, f.subj ? null : o.subject]);
+    }
+    dUnit.fill(opts, f.unit);
+  }
+  fillUnits();
 
+  // ── çözümleme: tüm panel ve raporlar aynı süzgeçten geçer ──
+  function analyse() {
+    const outs = OUT.filter((o) => (!f.subj || o.subject === f.subj) && (!f.unit || unitKey(o) === f.unit));
+    const ids = new Set(outs.map((o) => o.id)), narrowed = !!(f.subj || f.unit);
+    const sg = games.filter((g) => (!f.subj || g.subjectName === f.subj) && (!f.unit || g.outcomes.some((id) => ids.has(id))));
+    const A = rows.map((r) => {
+      const termAtt = r.att.filter((a) => inTerm(a.t)), att = termAtt.filter((a) => !narrowed || a.oc.some((id) => ids.has(id)));
+      const by = new Map(); for (const a of att) for (const id of a.oc) if (ids.has(id) || !narrowed) by.set(id, [...(by.get(id) || []), a]);
+      const ms = new Set([...masteredSet(termAtt)].filter((id) => ids.has(id)));
+      return { r, att, by, ms };
+    });
+    const stats = outs.map((o) => {
+      const per = A.map((x) => x.by.get(o.id) || []), at = per.flat(), ok = at.filter((a) => a.ok).length;
+      const mastered = A.filter((x) => x.ms.has(o.id)).length, tried = per.filter((l) => l.length).length;
+      const rate = at.length ? ok / at.length : null;
+      const status = !at.length ? 2 : rate >= 0.8 && rows.length && mastered / rows.length >= 0.5 ? 0 : 1;
+      return { ...o, n: at.length, ok, rate, mastered, tried, status, games: LINK.get(o.id) || [] };
+    });
+    // oyuna bağlı ya da denenmiş kazanımlar önce, sonra müfredat sırası
+    const order = [...stats].sort((a, b) => (b.games.length || b.n ? 1 : 0) - (a.games.length || a.n ? 1 : 0));
+    return { A, sg, ids, outs: stats, shown: order.filter((o) => !f.type || o.status === f.type - 1) };
+  }
+  const rateOf = (l) => (l.length ? l.filter((a) => a.ok).length / l.length : null);
+  const gameAtt = (x, g) => x.att.filter((a) => a.oc.some((id) => g.outcomes.includes(id)));
+
+  const layer = el(st, W, H, 'div', [0, 0, W, H], { pointerEvents: 'none' });
+  const PER = 6; let page = 0;
   function draw() {
     layer.innerHTML = '';
-    fl[0].textContent = TERM[f.term]; fl[1].textContent = THEMES[f.theme]; fl[2].textContent = TYPE[f.type];
     const L = (l) => labels(layer, W, H, l), E = (t, b, s, c) => el(layer, W, H, t, b, s, c);
-    const { A, outs, shown } = analyse();
-    const att = A.flatMap((x) => x.att), okRate = att.length ? att.filter((a) => a.ok).length / att.length : 0;
+    const { A, sg, outs, shown } = analyse();
+    const att = A.flatMap((x) => x.att), okRate = rateOf(att);
     const indep = att.filter((a) => a.ok && !a.help && a.novel).length;
-    const reached = A.filter((x) => x.att.length && x.att.filter((a) => a.ok).length / x.att.length >= 0.7).length;
+    const reached = A.filter((x) => x.att.length && rateOf(x.att) >= 0.7).length;
     const cnt = [0, 1, 2].map((s) => outs.filter((o) => o.status === s).length), tot = outs.length || 1;
-    L([[String(outs.length), 382, 282, { s: 32, w: 800, ...DK }], [String(cnt[0]), 614, 282, { s: 32, w: 800, ...DK }], [outs.length ? pct(cnt[0] / tot) : '%0', 820, 282, { s: 32, w: 800, ...DK }],
-      [att.length ? pct(okRate) : '—', 1082, 282, { s: 32, w: 800, ...DK }], [`${reached} / ${rows.length}`, 1290, 282, { s: 32, w: 800, ...DK }],
-      ['Bağımsız Doğru', 1500, 254, { s: 19, w: 700, ...DK }], [String(indep), 1500, 284, { s: 32, w: 800, c: '#1f9a2c' }]]);
+    L([[String(outs.length), 382, 282, { s: 32, w: 800, max: 125, ...DK }], [String(cnt[0]), 614, 282, { s: 32, w: 800, max: 100, ...DK }], [outs.length ? pct(cnt[0] / tot) : '%0', 820, 282, { s: 32, w: 800, max: 150, ...DK }],
+      [okRate == null ? '—' : pct(okRate), 1082, 282, { s: 32, w: 800, max: 100, ...DK }], [`${reached} / ${rows.length}`, 1290, 282, { s: 32, w: 800, max: 110, ...DK }],
+      ['Bağımsız Doğru', 1500, 254, { s: 19, w: 700, max: 148, ...DK }], [String(indep), 1500, 284, { s: 32, w: 800, max: 148, c: '#1f9a2c' }]]);
     // tamamlanma halkası
     E('div', [295, 385, 455, 545]).innerHTML = ring(cnt[0] / tot);
     L([[pct(cnt[0] / tot), 375, 452, { s: 38, w: 900, a: 'c', ...DK }], ['Genel', 375, 488, { s: 16, a: 'c', ...DK }], ['Tamamlanma', 375, 506, { s: 16, a: 'c', ...DK }]]);
-    [['✅', 'Tamamlanan Kazanım'], ['🟠', 'Devam Eden Kazanım'], ['⚪', 'Başlanmayan Kazanım']].forEach(([ic, t], i) => {
+    [['✅', 'Tamamlanan'], ['🟠', 'Devam Eden'], ['⚪', 'Başlanmayan']].forEach(([i0, t], i) => {
       const y = 412 + i * 50;
-      L([[ic, 486, y, { s: 20, a: 'c' }], [t, 506, y, { s: 16, w: 700, max: 150, ...DK }], [String(cnt[i]), 688, y, { s: 19, w: 800, a: 'r', ...DK }], [pct(cnt[i] / tot), 735, y, { s: 19, w: 800, a: 'r', ...DK }]]);
+      L([[i0, 486, y, { s: 20, a: 'c' }], [t, 506, y, { s: 17, w: 700, max: 118, ...DK }], [String(cnt[i]), 664, y, { s: 19, w: 800, a: 'r', ...DK }], [pct(cnt[i] / tot), 738, y, { s: 19, w: 800, a: 'r', ...DK }]]);
     });
     // oyun bazlı
-    games.slice(0, 5).forEach((g, i) => {
-      const a = att.filter((x) => x.oc.some((o) => g.outcomes.includes(o))), v = a.length ? a.filter((x) => x.ok).length / a.length : 0, y = 397 + i * 33;
-      L([[g.name, 792, y, { s: 18, w: 700, max: 140, ...DK }], [a.length ? pct(v) : '—', 1172, y, { s: 18, w: 800, a: 'r', ...DK }]]);
+    L([['Oyun Bazlı Başarı', 832, 350, { s: 25, w: 800, max: 340 }]]);
+    if (!sg.length) L([['Bu süzgeçte açık oyun yok.', 975, 460, { s: 18, w: 700, a: 'c', max: 390, ...DK }]]);
+    sg.slice(0, 5).forEach((g, i) => {
+      const a = A.flatMap((x) => gameAtt(x, g)), v = rateOf(a) ?? 0, y = 397 + i * 33;
+      L([[g.name, 792, y, { s: 17, w: 700, max: 144, ...DK }], [a.length ? pct(v) : '—', 1172, y, { s: 18, w: 800, a: 'r', ...DK }]]);
       E('div', [940, y - 8, 1118, y + 8], {}, 'bar').innerHTML = `<i class="${barCls(v)}" style="width:${Math.round(v * 100)}%"></i>`;
     });
-    // ders bazlı sütunlar
-    const subs = [...new Set(games.map((g) => g.subjectName))];
+    if (sg.length > 5) L([[`+${sg.length - 5} oyun daha (Oyun Analiz Raporu)`, 975, 548, { s: 14, w: 700, a: 'c', max: 390, ...DK }]]);
+    // ders bazlı (Tüm Dersler) ya da ünite bazlı (bir ders seçiliyse) sütunlar
+    let cols;
+    if (!f.subj) cols = SUBJ.filter((s) => games.some((g) => g.subjectName === s)).map((s) => [SHORT[s] || s, (o) => o.subject === s]);
+    else {
+      const th = [...new Set(outs.filter((o) => o.games.length || o.n).map((o) => o.theme))];
+      cols = th.map((t) => [t || '—', (o) => o.theme === t]);
+    }
+    L([[f.subj ? `Ünite Bazlı Başarı (${SHORT[f.subj] || f.subj})` : 'Ders Bazlı Başarı', 1270, 350, { s: 25, w: 800, max: 370 }]]);
+    if (!cols.length) L([['Bu süzgeçte oyuna bağlı kazanım yok.', 1430, 460, { s: 18, w: 700, a: 'c', max: 420, ...DK }]]);
     const COL = ['#2bb5f0', '#8f5cf0', '#f0569a', '#ff8a1f', '#7b6cf0'];
-    subs.slice(0, 5).forEach((s, i) => {
-      const oc = games.filter((g) => g.subjectName === s).flatMap((g) => g.outcomes);
-      const a = att.filter((x) => x.oc.some((o) => oc.includes(o))), v = a.length ? a.filter((x) => x.ok).length / a.length : 0;
+    cols.slice(0, 5).forEach(([name, test], i) => {
+      const oc = new Set(outs.filter(test).map((o) => o.id));
+      const a = att.filter((x) => x.oc.some((o) => oc.has(o))), v = rateOf(a) ?? 0;
       const x = 1240 + i * 84, h = Math.max(4, v * 100);
       E('div', [x, 515 - h, x + 62, 515], { background: `linear-gradient(${COL[i]}, ${COL[i]}cc)` }, 'col');
-      L([[a.length ? pct(v) : '—', x + 31, 500 - h, { s: 20, w: 800, a: 'c', ...DK }], [s, x + 31, 533, { s: 15, w: 700, a: 'c', max: 80, ...DK }]]);
+      L([[a.length ? pct(v) : '—', x + 31, 500 - h, { s: 20, w: 800, a: 'c', ...DK }], [name, x + 31, 533, { s: 14, w: 700, a: 'c', max: 82, ...DK }]]);
     });
-    // kazanım tablosu
-    const list = all ? shown : shown.slice(0, 6);
+    // kazanım tablosu (sayfalı)
+    L([[`${f.subj || 'Tüm Ders'} Kazanımları (6. Sınıf)${f.unit ? ` — ${unitName()}` : ''}`, 362, 598, { s: 23, w: 800, max: 560 }]]);
+    const pages = Math.max(1, Math.ceil(shown.length / PER)); page = Math.min(page, pages - 1);
+    E('div', [936, 585, 1142, 615], { background: 'linear-gradient(#0350bc,#0447b2)', borderRadius: '.5cqw' });
+    L([[shown.length ? `${page * PER + 1}–${Math.min(shown.length, page * PER + PER)} / ${shown.length}${pages > 1 ? '  Sonraki ›' : ''}` : '0 kazanım', 1128, 600, { s: 16, w: 700, a: 'r', max: 200 }]]);
     if (!shown.length) L([['Bu süzgeçte kazanım yok.', 715, 760, { s: 20, w: 700, a: 'c', ...DK }]]);
-    list.slice(0, 6).forEach((o, i) => {
+    shown.slice(page * PER, page * PER + PER).forEach((o, i) => {
       const y = 678 + i * 34.5, S = [['ok', '✓ Tamamlandı'], ['go', '◔ Devam Ediyor'], ['no', '○ Başlanmadı']][o.status];
-      L([[String(outs.indexOf(o) + 1), 312, y, { s: 18, a: 'c', ...DK }], [`${o.code} ${o.topic}`, 345, y, { s: 17, max: 345, ...DK }], [SHORT[o.subject] || o.subject, 708, y, { s: 17, w: 800, a: 'c', ...DK }],
+      L([[String(page * PER + i + 1), 312, y, { s: 18, a: 'c', ...DK }], [`${o.games.length ? '🎮 ' : ''}${o.code} ${o.topic}`, 345, y, { s: 17, max: 340, ...DK }], [SHORT[o.subject] || o.subject, 708, y, { s: 16, w: 800, a: 'c', max: 64, ...DK }],
         [o.rate == null ? '—' : pct(o.rate), 1090, y, { s: 18, w: 800, a: 'r', ...DK }], ['›', 1122, y, { s: 26, a: 'c', ...DK }]]);
       E('div', [752, y - 14, 890, y + 14], {}, `pill ${S[0]}`).textContent = S[1];
       E('div', [905, y - 7, 1040, y + 7], {}, 'bar').innerHTML = `<i class="${barCls(o.rate ?? 0)}" style="width:${Math.round((o.rate ?? 0) * 100)}%"></i>`;
-      const b = E('button', [292, y - 16, 1140, y + 16], { pointerEvents: 'auto' }, 'hit'); b.type = 'button'; b.textContent = o.code;
-      b.onclick = () => say(`${o.code} — ${o.theme}: ${o.topic}. ${o.n} deneme, ${o.mastered}/${rows.length} öğrenci ipucusuz yeni görevde doğru.`);
+      const b = E('button', [292, y - 16, 1140, y + 16], { pointerEvents: 'auto' }, 'hit'); b.type = 'button'; b.textContent = `${o.code} ${o.topic}`;
+      b.onclick = () => say(`${o.code} — ${o.theme}: ${o.topic}. ${o.games.length ? `Oyun: ${o.games.map((g) => g.name).join(', ')}.` : 'Henüz açık oyun yok.'} ${o.n} deneme, ${o.mastered}/${rows.length} öğrenci ipucusuz yeni görevde ustalaştı.`);
     });
   }
   const hit = (box, label, fn) => { const b = el(st, W, H, 'button', box, {}, 'hit'); b.type = 'button'; b.textContent = label; b.onclick = fn; };
-  hit([1022, 160, 1172, 198], 'Dönem', () => { f.term = (f.term + 1) % TERM.length; draw(); });
-  hit([1250, 160, 1402, 198], 'Ünite', () => { f.theme = (f.theme + 1) % THEMES.length; draw(); });
-  hit([1490, 160, 1642, 198], 'Kazanım tipi', () => { f.type = (f.type + 1) % TYPE.length; draw(); });
-  hit([940, 582, 1135, 614], 'Tüm kazanımları gör', () => { all = !all; say(all ? 'Tüm kazanımlar: tabloda ilk 6 gösterilir; ayrıntı için satıra dokun veya rapor oluştur.' : 'İlk 6 kazanım.'); draw(); });
+  hit([936, 582, 1142, 618], 'Sonraki kazanımlar', () => {
+    const n = analyse().shown.length, pages = Math.max(1, Math.ceil(n / PER));
+    if (pages < 2) { say('Bu süzgeçteki tüm kazanımlar tabloda. Ayrıntı için satıra dokun veya rapor oluştur.'); return; }
+    page = (page + 1) % pages; draw();
+  });
 
-  // CSV raporları (yalnız bu cihaza indirilir)
-  function csv(name, head, body) {
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const txt = '\ufeff' + [head, ...body].map((r) => r.map(q).join(';')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
-    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.csv`; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000); say('Rapor bu cihaza indirildi (CSV).');
+  // ── .xlsx raporları (yalnız bu cihaza indirilir) ──
+  const DASH = '—', P = (v) => (v == null ? DASH : { v, f: 'pct' }), D = (t) => (t ? { v: t, f: 'date' } : DASH);
+  const lvOf = (g, r) => Math.round(progressOf(g.id, r.saves[g.id]?.snap) * (GAME_LEVELS[g.id] || 0));
+  const MASTERY = `Kazanıldı (ustalık): öğrenci bu kazanımı yeni (daha önce görmediği, bağımsız) görevlerde en az ${MASTERY_MIN} kez ipucusuz doğru çözmüş ve bu kazanımdaki son bağımsız denemesi de ipucusuz doğru. Rastgele deneme ya da ipuçlu doğru ustalık saymaz.`;
+  function bilgi(title, about, colsDoc, extra = []) {
+    const R = [[{ v: title, title: true }], [],
+      [{ v: 'Sınıf', b: true }, CLS], [{ v: 'Oluşturulma', b: true }, new Date().toLocaleString('tr-TR')],
+      [{ v: 'Ders', b: true }, f.subj || 'Tüm Dersler'], [{ v: 'Ünite / Tema', b: true }, f.unit ? unitName() : 'Tüm Üniteler'],
+      [{ v: 'Dönem', b: true }, `${TERM[f.term]}${f.term ? ' (denemeler bu tarih aralığına göre süzüldü; 1. Dönem Eylül–Ocak, 2. Dönem Şubat–Haziran)' : ''}`],
+      ...extra, [{ v: 'Öğrenci sayısı', b: true }, rows.length], [],
+      [{ v: 'Bu rapor', b: true }, about], [],
+      [{ v: 'Tanımlar', b: true }, MASTERY],
+      ['', 'Deneme: oyunda öğrencinin yanıtladığı her görev adımı. Doğru %: doğru deneme / tüm denemeler (bu süzgeçte). İpucu: o denemede yardım/ipucu kullanıldı.'],
+      ['', 'İpucusuz yeni doğru: daha önce görülmemiş (bağımsız) görevde ipucu almadan verilen doğru yanıt — öğrenmenin en güçlü kanıtı.'],
+      ['', 'Seviye ve yıldız oyunun bu cihazdaki güncel kaydıdır (dönem süzgecinden etkilenmez). Değer yoksa "—" yazılır; hiçbir değer tahmin edilmez.'], [],
+      [{ v: 'Sütunlar', b: true }], ...colsDoc.map(([k, v]) => [{ v: k, b: true }, v]), [],
+      [{ v: 'Gizlilik', b: true }, 'Bu dosya yalnız bu cihazda, bu cihazdaki kayıtlardan üretildi; hiçbir sunucuya gönderilmedi. Öğrenci adları öğretmenin bu cihaza yazdığı adlardır — dosyayı paylaşırken dikkat edin.']];
+    return { name: 'Bilgi', cols: [26, 110], wrap: true, rows: R };
   }
-  const R = () => analyse();
-  hit([1474, 634, 1644, 674], 'Sınıf başarı raporu', () => csv('sinif-basari', ['No', 'Öğrenci', 'Başarı', 'Oyun katılımı', 'Tamamlanan seviye', 'Yıldız'],
-    rows.map((r) => [r.no, r.name, r.success == null ? '' : pct(r.success), pct(r.join), `${r.lvDone}/${r.totalLv}`, r.stars])));
-  hit([1474, 690, 1644, 730], 'Öğrenci bazlı kazanım raporu', () => { const { outs, A } = R(); csv('ogrenci-kazanim', ['Öğrenci', ...outs.map((o) => o.code)],
-    A.map((x) => [x.r.name, ...outs.map((o) => { const a = x.att.filter((t) => t.oc.includes(o.id)); return a.length ? pct(a.filter((t) => t.ok).length / a.length) : ''; })])); });
-  hit([1474, 745, 1644, 785], 'Oyun bazlı analiz raporu', () => { const { A } = R(); csv('oyun-analiz', ['Oyun', 'Ders', 'Oynayan', 'Bitiren', 'Deneme', 'Doğru oranı'],
-    games.map((g) => { const a = A.flatMap((x) => x.att.filter((t) => t.oc.some((o) => g.outcomes.includes(o))));
-      return [g.name, g.subjectName, rows.filter((r) => r.saves[g.id]).length, rows.filter((r) => r.saves[g.id]?.snap?.done).length, a.length, a.length ? pct(a.filter((t) => t.ok).length / a.length) : '']; })); });
-  hit([1474, 800, 1644, 840], 'Kazanım tamamlanma raporu', () => { const { outs } = R(); csv('kazanim-tamamlanma', ['Kod', 'Ders', 'Tema', 'Konu', 'Durum', 'Doğru oranı', 'İpucusuz yeni doğru (öğrenci)'],
-    outs.map((o) => [o.code, o.subject, o.theme, o.topic, TYPE[o.status + 1], o.rate == null ? '' : pct(o.rate), `${o.mastered}/${rows.length}`])); });
+  const fname = (n) => `${n}-${(f.subj ? SHORT[f.subj] || 'ders' : 'tum-dersler').toLocaleLowerCase('tr').replace(/[^a-z0-9ıöüçşğ]+/g, '')}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const save = (n, sheets) => { try { downloadXlsx(fname(n), sheets); say('Rapor bu cihaza indirildi (Excel .xlsx).'); } catch { say('Rapor oluşturulamadı.'); } };
+  function student(x, sg) {
+    const r = x.r, n = x.att.length, ok = x.att.filter((a) => a.ok).length, rate = n ? ok / n : null;
+    const played = sg.filter((g) => r.saves[g.id]), last = Math.max(0, ...played.map((g) => r.saves[g.id].at || 0), ...x.att.map((a) => a.t || 0));
+    const state = !n && !played.length ? 'Henüz başlamadı' : n >= 10 && rate < 0.6 ? 'Destek gerekli' : n && rate >= 0.7 ? 'Hedefe ulaştı' : 'Devam ediyor';
+    return { r, n, ok, rate, played: played.length, done: played.filter((g) => r.saves[g.id].snap?.done).length,
+      lv: sg.reduce((a, g) => a + lvOf(g, r), 0), lvTot: sg.reduce((a, g) => a + (GAME_LEVELS[g.id] || 0), 0),
+      help: x.att.filter((a) => a.help).length, indep: x.att.filter((a) => a.ok && !a.help && a.novel).length,
+      mastered: x.ms.size, stars: played.reduce((a, g) => a + (r.saves[g.id].snap?.stars || 0), 0), last: last || null, state };
+  }
+  const noStudents = () => { if (rows.length) return false; say('Sınıf listesi boş; önce Sınıfım ekranından öğrenci ekle.'); return true; };
+
+  hit([1474, 634, 1644, 674], 'Sınıf başarı raporu (Excel)', () => {
+    if (noStudents()) return;
+    const { A, sg } = analyse(), S = A.map((x) => student(x, sg));
+    const head = ['No', 'Ad Soyad', 'Oynanan oyun', 'Bitirilen oyun', 'Tamamlanan seviye', 'Toplam seviye', 'Deneme', 'Doğru', 'Doğru %', 'İpucu kullanılan deneme', 'İpucusuz yeni doğru', 'Kazanılan kazanım', 'Yıldız', 'Son etkinlik', 'Durum'];
+    const body = S.map((s) => [s.r.no, s.r.name, s.played, s.done, s.lv, s.lvTot, s.n, s.ok, P(s.rate), s.help, s.indep, s.mastered, s.stars, D(s.last), s.state]);
+    const sum = (k) => S.reduce((a, s) => a + s[k], 0), n = sum('n');
+    const cnt = (t) => S.filter((s) => s.state === t).length;
+    body.push({ sum: true, cells: ['', `SINIF (${rows.length} öğrenci)`, sum('played'), sum('done'), sum('lv'), sum('lvTot'), n, sum('ok'), P(n ? sum('ok') / n : null), sum('help'), sum('indep'), sum('mastered'), sum('stars'), D(Math.max(0, ...S.map((s) => s.last || 0)) || null),
+      `Hedefe ulaşan ${cnt('Hedefe ulaştı')} · Destek ${cnt('Destek gerekli')} · Başlamayan ${cnt('Henüz başlamadı')}`] });
+    save('sinif-basari', [bilgi('Sınıf Başarı Raporu', `Her öğrencinin seçili ders/ünite/dönemdeki oyun ilerlemesi ve deneme sonuçları. Son satır sınıf toplamıdır (Doğru % tüm sınıf denemelerinden). Kapsamdaki açık oyun: ${sg.map((g) => g.name).join(', ') || 'yok'}.`, [
+      ['Oynanan / Bitirilen oyun', 'Kapsamdaki açık oyunlardan kaydı olan / sonuna kadar bitirilen oyun sayısı.'], ['Tamamlanan / Toplam seviye', 'Kapsamdaki oyunlarda geçilen seviye ve toplam seviye.'],
+      ['Deneme, Doğru, Doğru %', 'Kapsamdaki kazanımlara ait denemeler.'], ['İpucu kullanılan deneme', 'İpucu/yardım alınan deneme sayısı.'], ['İpucusuz yeni doğru', 'Bağımsız yeni görevde ipucusuz doğru sayısı.'],
+      ['Kazanılan kazanım', 'Ustalık kuralına göre kazanılan kazanım sayısı (Tanımlar).'], ['Son etkinlik', 'Kapsamdaki son oyun kaydı ya da deneme zamanı.'],
+      ['Durum', 'Henüz başlamadı: kayıt ve deneme yok. Destek gerekli: en az 10 denemede doğru oranı %60 altı. Hedefe ulaştı: doğru oranı en az %70. Devam ediyor: diğerleri.']]),
+    { name: 'Sınıf Başarı', head: true, cols: [5, 26, 10, 10, 12, 10, 9, 9, 9, 12, 12, 12, 8, 17, 18], rows: [head, ...body] }]);
+  });
+
+  hit([1474, 690, 1644, 730], 'Öğrenci bazlı kazanım raporu (Excel)', () => {
+    if (noStudents()) return;
+    const { A, outs } = analyse(), O = outs.filter((o) => o.games.length || o.n);
+    const st1 = (x, o) => { const l = x.by.get(o.id) || []; return { l, s: x.ms.has(o.id) ? 'Kazanıldı' : l.length ? 'Devam ediyor' : 'Başlanmadı' }; };
+    const long = [['No', 'Öğrenci', 'Ders', 'Ünite / Tema', 'Kazanım kodu', 'Kazanım konusu', 'Bağlı oyun', 'Deneme', 'Doğru', 'Doğru %', 'İpucusuz yeni doğru', 'Durum']];
+    for (const x of A) for (const o of O) {
+      const { l, s } = st1(x, o), ok = l.filter((a) => a.ok).length;
+      long.push([x.r.no, x.r.name, o.subject, o.theme || DASH, o.code, o.topic || DASH, o.games.map((g) => g.name).join(', ') || DASH, l.length, ok, P(l.length ? ok / l.length : null), l.filter((a) => a.ok && !a.help && a.novel).length, s]);
+    }
+    if (!O.length) long.push(['', 'Bu süzgeçte oyuna bağlı ya da denenmiş kazanım yok.']);
+    const mx = [['No', 'Öğrenci', ...O.map((o) => o.code), 'Kazanıldı', 'Devam ediyor', 'Başlanmadı']];
+    for (const x of A) {
+      const c = O.map((o) => st1(x, o)), k = (t) => c.filter((v) => v.s === t).length;
+      mx.push([x.r.no, x.r.name, ...c.map(({ l, s }) => (s === 'Devam ediyor' ? `Devam (${pct(rateOf(l))})` : s)), k('Kazanıldı'), k('Devam ediyor'), k('Başlanmadı')]);
+    }
+    const list = [['Kazanım kodu', 'Ders', 'Ünite / Tema', 'Konu', 'Bağlı oyun'], ...O.map((o) => [o.code, o.subject, o.theme || DASH, o.topic || DASH, o.games.map((g) => g.name).join(', ') || DASH])];
+    save('ogrenci-kazanim', [bilgi('Öğrenci Bazlı Kazanım Raporu', 'Her öğrencinin her kazanımdaki durumu. "Öğrenci × Kazanım" sayfası uzun liste; "Matris" sayfası öğrencileri satırda, kazanım kodlarını sütunda gösterir (kodların konusu "Kazanımlar" sayfasında). Yalnız açık oyuna bağlı ya da denenmiş kazanımlar listelenir; henüz oyunu olmayan kazanımlar Kazanım Tamamlanma Raporu\'nda.', [
+      ['Durum', 'Kazanıldı: ustalık kuralı sağlandı. Devam ediyor: deneme var ama ustalık henüz yok (matriste parantezde doğru %). Başlanmadı: bu kazanımda deneme yok.'],
+      ['Deneme / Doğru / Doğru %', 'Öğrencinin bu kazanımdaki denemeleri (seçili dönem).'], ['İpucusuz yeni doğru', 'Bu kazanımda bağımsız yeni görevde ipucusuz doğru sayısı.']]),
+    { name: 'Öğrenci × Kazanım', head: true, cols: [5, 24, 16, 26, 14, 34, 22, 9, 8, 9, 12, 14], rows: long },
+    { name: 'Matris', head: true, cols: [5, 24, ...O.map(() => 15), 10, 12, 11], rows: mx },
+    { name: 'Kazanımlar', head: true, cols: [14, 16, 30, 40, 24], rows: list }]);
+  });
+
+  hit([1474, 745, 1644, 785], 'Oyun bazlı analiz raporu (Excel)', () => {
+    const { A, sg, outs } = analyse(), byId = new Map(outs.map((o) => [o.id, o]));
+    const g1 = [['Oyun', 'Ders', 'Konu', 'Seviye sayısı', 'Oynayan', 'Bitiren', 'Ort. tamamlanan seviye (oynayanlar)', 'Deneme', 'Doğru %', 'İpucu kullanım oranı', 'İpucusuz yeni doğru', 'Bağlı kazanımlar', 'En çok zorlanılan kazanım', 'O kazanımda doğru %']];
+    for (const g of sg) {
+      const pl = rows.filter((r) => r.saves[g.id]), a = A.flatMap((x) => gameAtt(x, g)), lv = GAME_LEVELS[g.id];
+      const hard = g.outcomes.map((id) => { const l = a.filter((t) => t.oc.includes(id)); return { o: byId.get(id) || { code: id, topic: '' }, n: l.length, r: rateOf(l) }; })
+        .filter((h) => h.n >= 3).sort((p, q) => p.r - q.r)[0];
+      g1.push([g.name, g.subjectName, g.topic || DASH, lv || DASH, pl.length, pl.filter((r) => r.saves[g.id].snap?.done).length,
+        pl.length && lv ? Math.round((pl.reduce((s, r) => s + lvOf(g, r), 0) / pl.length) * 10) / 10 : DASH, a.length, P(rateOf(a)),
+        P(a.length ? a.filter((t) => t.help).length / a.length : null), a.filter((t) => t.ok && !t.help && t.novel).length,
+        g.outcomes.map((id) => byId.get(id)?.code || id).join(', '), hard ? `${hard.o.code} ${hard.o.topic}`.trim() : DASH, hard ? P(hard.r) : DASH]);
+    }
+    if (!sg.length) g1.push(['Bu süzgeçte açık oyun yok.']);
+    const g2 = [['Oyun', 'No', 'Öğrenci', 'Durum', 'Tamamlanan seviye', 'Toplam seviye', 'Yıldız', 'Deneme', 'Doğru %', 'İpucu kullanılan deneme', 'İpucusuz yeni doğru', 'Son kayıt']];
+    for (const g of sg) for (const x of A) {
+      const sv = x.r.saves[g.id], a = gameAtt(x, g);
+      g2.push([g.name, x.r.no, x.r.name, !sv ? 'Başlamadı' : sv.snap?.done ? 'Bitirdi' : 'Devam ediyor', lvOf(g, x.r), GAME_LEVELS[g.id] || DASH, sv?.snap?.stars || 0,
+        a.length, P(rateOf(a)), a.filter((t) => t.help).length, a.filter((t) => t.ok && !t.help && t.novel).length, D(sv?.at)]);
+    }
+    save('oyun-analiz', [bilgi('Oyun Analiz Raporu', 'Kapsamdaki her açık oyunun sınıf genelindeki kullanımı ve başarısı; ikinci sayfada oyun × öğrenci ayrıntısı. Denemeler oyuna, oyunun bağlı olduğu kazanım kodlarıyla eşlenir (iki oyun aynı kazanımı paylaşırsa deneme ikisinde de sayılır).', [
+      ['Oynayan / Bitiren', 'Bu cihazda o oyuna kaydı olan / oyunu bitiren öğrenci sayısı.'], ['Ort. tamamlanan seviye', 'Oynayan öğrencilerin geçtiği seviyelerin ortalaması.'],
+      ['İpucu kullanım oranı', 'İpucu/yardım alınan denemelerin tüm denemelere oranı.'], ['En çok zorlanılan kazanım', 'En az 3 denemesi olan bağlı kazanımlar içinde doğru oranı en düşük olan; yeterli deneme yoksa "—".']]),
+    { name: 'Oyunlar', head: true, cols: [24, 16, 36, 9, 9, 9, 14, 9, 9, 12, 12, 22, 34, 12], rows: g1 },
+    { name: 'Oyun × Öğrenci', head: true, cols: [24, 5, 24, 13, 12, 10, 8, 9, 9, 12, 12, 17], rows: g2 }]);
+  });
+
+  hit([1474, 800, 1644, 840], 'Kazanım tamamlanma raporu (Excel)', () => {
+    const { outs, shown } = analyse(), n = rows.length;
+    const k1 = [['Kod', 'Ders', 'Ünite / Tema', 'Konu', 'Bağlı oyunlar', 'Deneme', 'Doğru %', 'Deneyen öğrenci', 'Kazanan öğrenci', 'Kazanan oranı (sınıf)', 'Durum', 'Not']];
+    for (const o of shown) k1.push([o.code, o.subject, o.theme || DASH, o.topic || DASH, o.games.map((g) => g.name).join(', ') || DASH, o.n, P(o.rate), o.tried, o.mastered,
+      P(n ? o.mastered / n : null), TYPE[o.status + 1], o.games.length ? (o.status === 1 && o.rate != null && o.rate < 0.6 ? 'Sınıf genelinde zorlanılıyor; tekrar önerilir' : DASH) : 'Bu kazanım için henüz açık oyun yok']);
+    if (!shown.length) k1.push(['Bu süzgeçte kazanım yok.']);
+    const th = new Map(); for (const o of outs) { const k = `${o.subject}||${o.theme}`; th.set(k, [...(th.get(k) || []), o]); }
+    const k2 = [['Ders', 'Ünite / Tema', 'Kazanım sayısı', 'Oyuna bağlı', 'Tamamlandı', 'Devam Ediyor', 'Başlanmadı', 'Tamamlanma %', 'Deneme', 'Doğru %']];
+    for (const [k, l] of th) {
+      const c = (s) => l.filter((o) => o.status === s).length, nn = l.reduce((a, o) => a + o.n, 0), ok = l.reduce((a, o) => a + o.ok, 0);
+      k2.push([k.split('||')[0], k.split('||')[1] || DASH, l.length, l.filter((o) => o.games.length).length, c(0), c(1), c(2), P(c(0) / l.length), nn, P(nn ? ok / nn : null)]);
+    }
+    save('kazanim-tamamlanma', [bilgi('Kazanım Tamamlanma Raporu', 'Seçili ders/ünitedeki resmî 6. sınıf kazanımlarının (TYMM 2026-2027 kodları) sınıf genelindeki durumu; ikinci sayfada ünite özeti. Henüz açık oyunu olmayan kazanımlar da "Başlanmadı" olarak listelenir.', [
+      ['Durum', `Tamamlandı: doğru oranı en az %80 ve sınıfın en az yarısı kazanımda ustalaştı. Devam Ediyor: deneme var ama bu ölçüt sağlanmadı. Başlanmadı: hiç deneme yok.`],
+      ['Deneyen / Kazanan öğrenci', 'Bu kazanımda en az bir denemesi olan / ustalık kuralını sağlayan öğrenci sayısı.'], ['Kazanan oranı', 'Kazanan öğrenci / sınıf mevcudu.']],
+    [[{ v: 'Kazanım tipi süzgeci', b: true }, TYPE[f.type]]]),
+    { name: 'Kazanımlar', head: true, cols: [14, 16, 28, 40, 22, 9, 9, 10, 10, 12, 14, 34], rows: k1 },
+    { name: 'Ünite Özeti', head: true, cols: [16, 34, 10, 10, 11, 12, 11, 12, 9, 9], rows: k2 }]);
+  });
   draw();
 </script>
 </body>
