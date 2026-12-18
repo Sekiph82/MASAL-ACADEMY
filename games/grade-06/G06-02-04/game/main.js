@@ -115,6 +115,14 @@
         const want = Math.min((q.right + dl) / 2, cam.W / 2 - 20) - 560 * cam.s;
         cam.ox = Math.min(cam.W - 985 * cam.s, want);
       }
+      cam.qb = q.width ? q : null; cam.db = d.width ? d : null; // ok etiketleri panellerin altında kalmasın (drawHorizontal)
+      // yatay sahnede tüm robotlar ve cisim ekranda kalsın (kenarda yarım robot olmasın)
+      const E = view.ext; const T0 = S0 && !S0.done ? R.task(S0) : null;
+      if (E && T0 && E.key === T0.id) {
+        const m = 10; const need = (E.max - E.min) * cam.s + 2 * m;
+        if (need > cam.W) cam.s = (cam.W - 2 * m) / (E.max - E.min);
+        cam.ox = Math.min(Math.max(cam.ox, m - E.min * cam.s), cam.W - m - E.max * cam.s);
+      }
     }
     cam.oy = home ? top + (h - REG.h * cam.s) / 2 + 30 * cam.s : top + (h - REG.h * cam.s);
   }
@@ -270,19 +278,8 @@
     drawTrack(scroll);
     const C = cfgOf(T); const deco = (C && C.objects) || [];
     const wrapX = (x) => ((((x - scroll) % 1100) + 1100) % 1100) - 50;
-    if (deco.includes('arena-props/cone')) { spr('arena-props/cone', wrapX(60), FLOOR + 8, 54); spr('arena-props/cone', wrapX(990), FLOOR + 8, 54); }
     const obj = mainObj(T); const oh = OBJ_H[obj] || 110; const ow = sprW(obj, oh);
     const cx = CX + dx;
-    let targetLabel = null;
-    // hedef bölgesi: görev "hedef / işaretli alan / güvenli bölge" diyorsa o tarafta çizilir; sandık varınca yeşil parlar
-    if (T.target) {
-      const tx = CX + T.target * 255; const there = Math.abs(cx - tx) < 80;
-      if (there) { g.fillStyle = '#40c05766'; g.beginPath(); g.ellipse(tx, FLOOR + 8, 110, 24, 0, 0, 7); g.fill(); }
-      spr('arena-props/flag-finish', tx + T.target * 40, FLOOR + 2, 150, { flip: T.target < 0 });
-      spr('arena-props/finish-mat', tx, FLOOR + 22, 46);
-      // HEDEF etiketi pistin altında, bitiş matının önünde: hedefe yürüyen robotun F etiketiyle çakışmasın
-      targetLabel = [t('world.target'), tx, FLOOR + 50, there ? '#2b8a3e' : '#e8590c'];
-    }
     if (T.scene === 'door') {
       const open = S.si > 0;
       spr(obj, cx, FLOOR + 4, oh, { sx: open ? 0.45 : 1 });
@@ -308,6 +305,33 @@
       const bob = still() ? 0 : Math.sin(now / (pushing ? 90 : 320) + i) * (pushing ? 2.5 : 1.5);
       return { f, p, on, pose, pulling, key, h, w, x, bob };
     }).filter(Boolean);
+    // sahnede dolu yatay aralıklar (robotlar + cisim): süs konileri ve hedef bayrağı bunlarla çakışırsa geri çekilir
+    const occ = items.map((it) => [it.x - it.w / 2, it.x + it.w / 2]).concat([[cx - ow / 2, cx + ow / 2]]);
+    const gapTo = (a, b) => occ.reduce((m, [l, r]) => Math.min(m, Math.max(l - b, a - r)), 1e9); // <0: çakışıyor
+    // durağan yerleşimin genişliği (deney öncesi): kamera tüm takımı ekrana sığdırır (194: 5 robot); deney sırasında kamera sabit
+    if (!animFor(T) && !follow) {
+      const ext = { key: T.id, min: Math.min(...occ.map((o) => o[0])), max: Math.max(...occ.map((o) => o[1])) };
+      if (!view.ext || view.ext.key !== ext.key || view.ext.min !== ext.min || view.ext.max !== ext.max) { view.ext = ext; fitCamera(); dirty = true; }
+    }
+    if (deco.includes('arena-props/cone')) for (const x0 of [60, 990]) {
+      // koni bir robota / cisme değiyorsa görünmez olur (yaklaşırken solar): robotun önünde ya da içinde koni durmaz
+      const x = wrapX(x0); const a = Math.max(0, Math.min(1, gapTo(x - 18, x + 18) / 30));
+      if (a > 0) spr('arena-props/cone', x, FLOOR + 8, 54, { alpha: a });
+    }
+    let targetLabel = null;
+    // hedef bölgesi: görev "hedef / işaretli alan / güvenli bölge" diyorsa o tarafta çizilir; sandık varınca yeşil parlar
+    if (T.target) {
+      const tx = CX + T.target * 255; const there = Math.abs(cx - tx) < 80;
+      if (there) { g.fillStyle = '#40c05766'; g.beginPath(); g.ellipse(tx, FLOOR + 8, 110, 24, 0, 0, 7); g.fill(); }
+      // bayrak direği robotun kolu ile halatı arasından görünmesin: robot bayrağın üstüne gelince bayrak solup kaybolur
+      // (hedefi bitiş matı + HEDEF etiketi göstermeye devam eder; hedefe varan sandıktır)
+      const fx = tx + T.target * 40; const fw = sprW('arena-props/flag-finish', 150) * 0.8;
+      const fGap = items.reduce((m, it) => Math.min(m, Math.max(it.x - it.w * 0.4 - (fx + fw / 2), fx - fw / 2 - (it.x + it.w * 0.4))), 1e9); // robot gövdesi (sprite kenar boşluğu hariç)
+      spr('arena-props/flag-finish', fx, FLOOR + 2, 150, { flip: T.target < 0, alpha: Math.max(0, Math.min(1, 1 + fGap / 12)) });
+      spr('arena-props/finish-mat', tx, FLOOR + 22, 46);
+      // HEDEF etiketi pistin altında, bitiş matının önünde: hedefe yürüyen robotun F etiketiyle çakışmasın
+      targetLabel = [t('world.target'), tx, FLOOR + 50, there ? '#2b8a3e' : '#e8590c'];
+    }
     // çekme halatı TEK kaynaktan: çekme pozu sprite'ı halatı elinde taşır (baked). Kod yalnız sandık kancası ile
     // sprite halatının ucu arasındaki boşluğu (ve takımda arka robotun ucundan öndekinin eline) aynı yükseklik/kalınlıkta
     // doldurur; robotların ARKASINDA çizilir ki sprite halatıyla çakışan kısım görünmesin (çift halat yok).
@@ -324,7 +348,7 @@
         from = [it.x - side * PULL_HAND * it.w, y]; // sonraki (arkadaki) robotun halatı bu robotun eline gelir
       }
     }
-    for (const it of items) {
+    for (const it of [...items].sort((a, b) => Math.abs(b.x - cx) - Math.abs(a.x - cx))) { // uzaktaki önce: öndeki robot üstte
       // çekme pozunda robot sola bakar, halatı sağa (arkasına) uzanır: soldaki çekici çevrilmeden arabadan uzağa yürür,
       // halatı arabaya gider. Diğer pozlar sağa bakar. Bu yüzden her pozda yalnız sağdaki robot aynalanır.
       const flip = it.p.side > 0;
@@ -354,9 +378,24 @@
     if (k.running && Math.abs(k.v) > 0.2 && !still()) spr('effects/fx-dust', cx - Math.sign(k.v) * (ow / 2 + 6), FLOOR + 10, 38, { alpha: 0.7, flip: k.v < 0 });
     if (targetLabel) label(targetLabel[0], targetLabel[1], targetLabel[2], '#fff', targetLabel[3], 19);
     // kuvvet okları: uygulama noktasından; aynı yöndekiler ayrı şeritte (6. sınıf gösterimi)
-    const ay = FLOOR - oh / 2; const ppn = Math.min(24, 230 / Math.max(1, ...S.f.map((f) => (f.q ? 4 : f.n))));
+    const ay = FLOOR - oh / 2; let ppn = Math.min(24, 230 / Math.max(1, ...S.f.map((f) => (f.q ? 4 : f.n))));
     const reveal = !(st && (st.k === 'point' || st.k === 'pick') && S.si === 0);
     const lanes = { 1: 0, '-1': 0 }; const baseY = FLOOR - Math.max(oh, 150) - 46; // robot başı etiketlerinin üstünde
+    const fTxt = (f) => (f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`);
+    const shown = S.f.filter((f) => !(f.on === false || (f.n === 0 && !f.q) || (f.hidden && !reveal) || (st && st.hide)));
+    {
+      // ok + etiketi soru/veri panelinin altında kalmasın: panel ok şeritleriyle aynı yükseklikteyse ölçek (N başına birim)
+      // iki yön için birlikte küçültülür (oklar yine aynı ölçekte karşılaştırılabilir)
+      const nmax = Math.min(4, Math.max(0, ...[1, -1].map((d) => shown.filter((f) => f.dir === d).length)));
+      const topLane = baseY - Math.max(0, nmax - 1) * 40 - 20; const toW = (sx) => (sx - cam.ox) / cam.s; const toWy = (sy) => (sy - cam.oy) / cam.s;
+      const left = cam.qb && toWy(cam.qb.bottom) > topLane ? toW(cam.qb.right) + 6 : 4;
+      const right = cam.db && toWy(cam.db.bottom) > topLane ? toW(cam.db.left) - 6 : REG.w - 4;
+      g.font = `700 17px ${FONT}`;
+      for (const f of shown) {
+        const n = f.q ? 4 : f.n; if (!n) continue; const lw = g.measureText(fTxt(f)).width + 18;
+        const avail = f.dir < 0 ? cx - left : right - cx; ppn = Math.max(6, Math.min(ppn, (avail - 8 - lw) / n));
+      }
+    }
     let topY = FLOOR - oh; // ok yığınının en üstü: hızölçer bunun üstüne yerleşir (etiketlerle çakışmasın)
     const guide = () => { g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, ay); g.lineTo(cx, Math.min(baseY, topY) - 24); g.stroke(); g.setLineDash([]); };
     const drawn = [];
@@ -374,7 +413,7 @@
     for (const [start, y, dir, len, f] of drawn) {
       arrow(start, y, dir * len, fColor(dir), { w: 14, ticks: ppn >= 14 ? ppn : 0, dashed: !!f.q });
       // etiket okun ucunun hemen ötesinde: okun üstüne binip oku (yön ve uzunluğu) gizlemesin
-      const txt = f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`;
+      const txt = fTxt(f);
       g.font = `700 17px ${FONT}`; const lw = g.measureText(txt).width + 18;
       label(txt, start + dir * (len + 8 + lw / 2), y, '#fff', fColor(dir), 17);
     }
