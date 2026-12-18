@@ -203,6 +203,7 @@
   }
 
   // ------------------------------------------------------------ sahne: yatay (çekme/itme/araba/top/kapı)
+  const ROPED = new Set(['tug', 'mixed']); // çekici halatla bağlı sahneler: çekmezken de gevşek halat görünür
   const ROBOTS = ['robot-blue', 'robot-yellow', 'robot-green', 'robot-orange', 'robot-pink'];
   /** Kuvvet kaynakları: iten cismin arkasında, çeken halatla önünde. Sprite task-config'ten. */
   function actorsFor(T, forces) {
@@ -230,6 +231,35 @@
     const C = cfgOf(T); const o = C && C.objects && C.objects.find((k) => /^(crates|vehicles|daily)\//.test(k));
     return o || (T.scene === 'cart' ? 'crates/crate-cart' : 'crates/crate-wood');
   }
+  // çekme pozu sprite'larındaki halatın ölçülen yeri (assets/era/0x-robot-*/pull.webp, alfa taraması):
+  // halat merkezi sprite üstünden h oranı; uç ve el robot merkezinden w oranı (sprite sağa bakar, halat sağa uzanır).
+  const PULL_ROPE_Y = { 'robot-blue': 0.562, 'robot-green': 0.557, 'robot-orange': 0.570, 'robot-pink': 0.579, 'robot-yellow': 0.581 };
+  const PULL_TIP = 0.46; const PULL_HAND = 0.08;
+  const ropeY = (it) => FLOOR + 4 + it.bob - it.h * (1 - (it.pose === 'pull' ? PULL_ROPE_Y[it.p.sprite] || 0.565 : 0.6));
+  /** Sprite halatıyla aynı görünüm: koyu kontur + turuncu gövde + eğik burgu çizgileri (kalınlık ≈ sprite halatı). */
+  function ropeDraw(pt, len) {
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    const N = Math.max(2, Math.ceil(len / 4));
+    const path = () => { g.beginPath(); for (let i = 0; i <= N; i++) { const [x, y] = pt(i / N); if (i) g.lineTo(x, y); else g.moveTo(x, y); } };
+    g.strokeStyle = '#4a2300'; g.lineWidth = 11; path(); g.stroke();
+    g.strokeStyle = '#e8890c'; g.lineWidth = 7; path(); g.stroke();
+    g.strokeStyle = '#ffc94d'; g.lineWidth = 2.4; g.lineCap = 'butt';
+    const M = Math.floor(len / 7);
+    for (let i = 1; i < M; i++) { // burgu: halat yönüne göre eğik kısa çizgiler
+      const u = i / M; const [x, y] = pt(u); const [x2, y2] = pt(Math.min(1, u + 0.01));
+      const L = Math.hypot(x2 - x, y2 - y) || 1; const tx = (x2 - x) / L, ty = (y2 - y) / L; const nx = -ty, ny = tx;
+      g.beginPath(); g.moveTo(x - tx * 2 + nx * 3, y - ty * 2 + ny * 3); g.lineTo(x + tx * 2 - nx * 3, y + ty * 2 - ny * 3); g.stroke();
+    }
+    g.restore();
+  }
+  function ropeLine(x0, y0, x1, y1) {
+    const len = Math.hypot(x1 - x0, y1 - y0); if (len < 1) return;
+    ropeDraw((u) => [x0 + (x1 - x0) * u, y0 + (y1 - y0) * u], len);
+  }
+  function ropeCurve(x0, y0, qx, qy, x1, y1) {
+    const len = Math.hypot(qx - x0, qy - y0) + Math.hypot(x1 - qx, y1 - qy);
+    ropeDraw((u) => { const v = 1 - u; return [v * v * x0 + 2 * v * u * qx + u * u * x1, v * v * y0 + 2 * v * u * qy + u * u * y1]; }, len);
+  }
   const POINT_XY = { 'left-mid': [-62, -52], 'right-mid': [62, -52], top: [0, -100], center: [0, -52], floor: [-150, 4] };
   function drawHorizontal(S, T, st, now) {
     const k = kin(T, now); const moving = Math.abs(k.v) > 0.001;
@@ -243,13 +273,15 @@
     if (deco.includes('arena-props/cone')) { spr('arena-props/cone', wrapX(60), FLOOR + 8, 54); spr('arena-props/cone', wrapX(990), FLOOR + 8, 54); }
     const obj = mainObj(T); const oh = OBJ_H[obj] || 110; const ow = sprW(obj, oh);
     const cx = CX + dx;
+    let targetLabel = null;
     // hedef bölgesi: görev "hedef / işaretli alan / güvenli bölge" diyorsa o tarafta çizilir; sandık varınca yeşil parlar
     if (T.target) {
       const tx = CX + T.target * 255; const there = Math.abs(cx - tx) < 80;
       if (there) { g.fillStyle = '#40c05766'; g.beginPath(); g.ellipse(tx, FLOOR + 8, 110, 24, 0, 0, 7); g.fill(); }
       spr('arena-props/flag-finish', tx + T.target * 40, FLOOR + 2, 150, { flip: T.target < 0 });
       spr('arena-props/finish-mat', tx, FLOOR + 22, 46);
-      label(t('world.target'), tx + T.target * 40, FLOOR - 168, '#fff', there ? '#2b8a3e' : '#e8590c', 19);
+      // HEDEF etiketi pistin altında, bitiş matının önünde: hedefe yürüyen robotun F etiketiyle çakışmasın
+      targetLabel = [t('world.target'), tx, FLOOR + 50, there ? '#2b8a3e' : '#e8590c'];
     }
     if (T.scene === 'door') {
       const open = S.si > 0;
@@ -269,10 +301,29 @@
       if (anim.win > now) pose = 'cheer';
       const key = `${p.sprite}/${pose}`; const h = pose === 'pull' ? 128 : pose === 'brake' ? 118 : 140;
       const w = sprW(key, h); const gap = p.slot * (pulling ? 168 : 96) + (f.gap || 0); // f.gap: robot cisimden uzakta (ulaşamıyor)
-      const x = cx + p.side * (ow / 2 + w / 2 - (pose === 'pull' ? 6 : 14) + gap);
+      // halatlı sahnede henüz çekmeyen çekici, çekerken duracağı yerde bekler: gevşek halat görünür, robot sandığa binmez
+      const slack = ROPED.has(T.scene) && p.role === 'pull' && !pulling;
+      const wp = slack ? sprW(`${p.sprite}/pull`, 128) : w;
+      const x = slack ? cx + p.side * (ow / 2 + wp / 2 - 6 + p.slot * 168 + (f.gap || 0)) : cx + p.side * (ow / 2 + w / 2 - (pose === 'pull' ? 6 : 14) + gap);
       const bob = still() ? 0 : Math.sin(now / (pushing ? 90 : 320) + i) * (pushing ? 2.5 : 1.5);
       return { f, p, on, pose, pulling, key, h, w, x, bob };
     }).filter(Boolean);
+    // çekme halatı TEK kaynaktan: çekme pozu sprite'ı halatı elinde taşır (baked). Kod yalnız sandık kancası ile
+    // sprite halatının ucu arasındaki boşluğu (ve takımda arka robotun ucundan öndekinin eline) aynı yükseklik/kalınlıkta
+    // doldurur; robotların ARKASINDA çizilir ki sprite halatıyla çakışan kısım görünmesin (çift halat yok).
+    const hooks = [];
+    for (const side of [-1, 1]) {
+      const ps = items.filter((it) => it.pulling && it.p.side === side).sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx));
+      if (!ps.length) continue;
+      const x0 = cx + side * (ow / 2 - 10); hooks.push([x0, ropeY(ps[0])]);
+      let from = [x0, ropeY(ps[0])];
+      for (const it of ps) {
+        const y = ropeY(it); const baked = it.pose === 'pull';
+        const tip = baked ? it.x - side * PULL_TIP * it.w : it.x - side * 0.2 * it.w; // ödül pozunda sprite halatsız: ele kadar
+        ropeLine(from[0], from[1], tip, y);
+        from = [it.x - side * PULL_HAND * it.w, y]; // sonraki (arkadaki) robotun halatı bu robotun eline gelir
+      }
+    }
     for (const it of items) {
       // çekme pozunda robot sola bakar, halatı sağa (arkasına) uzanır: soldaki çekici çevrilmeden arabadan uzağa yürür,
       // halatı arabaya gider. Diğer pozlar sağa bakar. Bu yüzden her pozda yalnız sağdaki robot aynalanır.
@@ -285,50 +336,56 @@
     else spr(obj, cx, FLOOR + 4, oh);
     // halat: arabanın üstüne çizilir (kanca görünür), robotların el hizasında; arkadaki robota kadar uzanır
     // halat çekme sahnesinde halat cevaptan önce de görünür: kuvvet yokken gevşek (sarkık) durur
-    if (T.scene === 'tug') for (const it of items) {
+    if (ROPED.has(T.scene)) for (const it of items) {
       if (it.pulling || it.p.role !== 'pull' || S.si < (it.f.ropeFrom || 0)) continue; // ropeFrom: halat bu adımdan sonra bağlanır
-      const side = it.p.side; const y = FLOOR + 4 - 0.4 * it.h; const x0 = cx + side * (ow / 2 - 10); const x1 = it.x - side * it.w * 0.25;
-      g.lineCap = 'round'; g.strokeStyle = '#8a5a1a'; g.lineWidth = 8; g.beginPath(); g.moveTo(x0, y); g.quadraticCurveTo((x0 + x1) / 2, FLOOR - 4, x1, y); g.stroke();
-      g.fillStyle = '#495057'; g.beginPath(); g.arc(x0, y, 7, 0, 7); g.fill();
+      // gevşek halat: sandık kancasından (çekme halatıyla aynı yükseklik) robotun sandığa bakan eline sarkar
+      const side = it.p.side; const x0 = cx + side * (ow / 2 - 10); const y0 = FLOOR + 4 - 128 * (1 - 0.565);
+      const x1 = it.x - side * it.w * 0.36; const y1 = FLOOR + 4 + it.bob - 0.27 * it.h;
+      ropeCurve(x0, y0, (x0 + x1) / 2, FLOOR + 2, x1, y1);
+      g.fillStyle = '#495057'; g.beginPath(); g.arc(x0, y0, 7, 0, 7); g.fill(); g.strokeStyle = '#212529'; g.lineWidth = 2; g.stroke();
     }
-    for (const side of [-1, 1]) {
-      const ps = items.filter((it) => it.pulling && it.p.side === side);
-      if (!ps.length) continue;
-      const far = ps.reduce((a, b) => (Math.abs(b.x - cx) > Math.abs(a.x - cx) ? b : a));
-      const y = FLOOR + 4 - 0.36 * far.h; const x0 = cx + side * (ow / 2 - 10); const x1 = far.x + side * far.w * 0.2;
-      g.lineCap = 'round'; g.strokeStyle = '#8a5a1a'; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
-      g.strokeStyle = '#d9a441'; g.lineWidth = 5; g.setLineDash([10, 6]); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.setLineDash([]);
-      g.fillStyle = '#495057'; g.beginPath(); g.arc(x0, y, 7, 0, 7); g.fill(); // halat kancası
-    }
+    for (const [x0, y] of hooks) { g.fillStyle = '#495057'; g.beginPath(); g.arc(x0, y, 7, 0, 7); g.fill(); g.strokeStyle = '#212529'; g.lineWidth = 2; g.stroke(); } // halat kancası
     if (moving || T.v0) { // hareket yönü (kuvvet değil): kesikli yeşil + hız efekti
       const vd = Math.sign(k.v || T.v0 || 0);
-      if (vd) { arrow(cx - vd * 60, FLOOR + 56, vd * 120, COL.motion, { w: 8, dashed: true }); spr('effects/fx-speed', cx - vd * (ow / 2 + 46), FLOOR - oh * 0.5, 44, { flip: vd < 0, alpha: Math.min(1, Math.abs(k.v) / 1.5) }); }
+      // hız çizgileri cismin arkasında; arkada robot varsa onun da arkasına (robotun yüzünün üstüne binmesin)
+      const back = items.filter((it) => it.p.side === -vd).reduce((m, it) => Math.max(m, Math.abs(it.x - cx) + it.w / 2), ow / 2);
+      if (vd) { arrow(cx - vd * 60, FLOOR + 56, vd * 120, COL.motion, { w: 8, dashed: true }); spr('effects/fx-speed', cx - vd * (back + 40), FLOOR - oh * 0.5, 44, { flip: vd < 0, alpha: Math.min(1, Math.abs(k.v) / 1.5) }); }
     }
     if (k.running && Math.abs(k.v) > 0.2 && !still()) spr('effects/fx-dust', cx - Math.sign(k.v) * (ow / 2 + 6), FLOOR + 10, 38, { alpha: 0.7, flip: k.v < 0 });
+    if (targetLabel) label(targetLabel[0], targetLabel[1], targetLabel[2], '#fff', targetLabel[3], 19);
     // kuvvet okları: uygulama noktasından; aynı yöndekiler ayrı şeritte (6. sınıf gösterimi)
     const ay = FLOOR - oh / 2; const ppn = Math.min(24, 230 / Math.max(1, ...S.f.map((f) => (f.q ? 4 : f.n))));
     const reveal = !(st && (st.k === 'point' || st.k === 'pick') && S.si === 0);
     const lanes = { 1: 0, '-1': 0 }; const baseY = FLOOR - Math.max(oh, 150) - 46; // robot başı etiketlerinin üstünde
-    g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, ay); g.lineTo(cx, baseY - 70); g.stroke(); g.setLineDash([]);
+    let topY = FLOOR - oh; // ok yığınının en üstü: hızölçer bunun üstüne yerleşir (etiketlerle çakışmasın)
+    const guide = () => { g.strokeStyle = '#ffffffaa'; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(cx, ay); g.lineTo(cx, Math.min(baseY, topY) - 24); g.stroke(); g.setLineDash([]); };
+    const drawn = [];
     for (const f of S.f) {
       if (f.on === false || (f.n === 0 && !f.q) || (f.hidden && !reveal) || (st && st.hide)) continue; // st.hide: yön soran adımda ok cevabı vermesin
-      const lane = Math.min(3, lanes[f.dir]++); const y = baseY - lane * 40;
+      const lane = Math.min(3, lanes[f.dir]++); const y = baseY - lane * 40; topY = Math.min(topY, y - 16);
       // yanlış çizim iddiası: öğrenci düzeltene kadar (cetvel adımında da) ok yanlış yönde durur
       const wrongNow = !reveal || (st && st.k === 'ruler');
       const dir = f.drawnWrong && wrongNow ? -f.dir : f.dir; const len = (f.q ? 4 : f.n) * ppn;
       const start = f.wrongStart && !reveal ? cx + dir * 110 : cx;
-      arrow(start, y, dir * len, fColor(dir), { w: 14, ticks: ppn >= 14 ? ppn : 0, dashed: !!f.q });
-      // etiket okun ucunda değil ortasında: sahne sola kayınca sola bakan okun etiketi soru panelinin altında kalmasın
-      label(f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`, start + dir * Math.max(len / 2, 60), y, '#fff', fColor(dir), 17);
+      drawn.push([start, y, dir, len, f]);
     }
-    if (T.balancer && S.balance) { const y = baseY - 90; arrow(cx, y, S.balance * ppn, COL.bal, { w: 14 }); label(`${t('world.balF')} ${Math.abs(S.balance)} N`, cx + Math.sign(S.balance) * (Math.abs(S.balance) * ppn + 80), y, '#fff', COL.bal, 17); }
+    if (T.balancer && S.balance) topY = Math.min(topY, baseY - Math.max(90, 40 * Math.max(lanes[1], lanes[-1])) - 16);
+    guide();
+    for (const [start, y, dir, len, f] of drawn) {
+      arrow(start, y, dir * len, fColor(dir), { w: 14, ticks: ppn >= 14 ? ppn : 0, dashed: !!f.q });
+      // etiket okun ucunun hemen ötesinde: okun üstüne binip oku (yön ve uzunluğu) gizlemesin
+      const txt = f.label ? fLabel(f) : `${f.id} = ${f.q ? '?' : f.n} N`;
+      g.font = `700 17px ${FONT}`; const lw = g.measureText(txt).width + 18;
+      label(txt, start + dir * (len + 8 + lw / 2), y, '#fff', fColor(dir), 17);
+    }
+    if (T.balancer && S.balance) { const y = baseY - Math.max(90, 40 * Math.max(lanes[1], lanes[-1])); arrow(cx, y, S.balance * ppn, COL.bal, { w: 14 }); label(`${t('world.balF')} ${Math.abs(S.balance)} N`, cx + Math.sign(S.balance) * (Math.abs(S.balance) * ppn + 80), y, '#fff', COL.bal, 17); }
     g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, ay, 8, 0, 7); g.fill(); g.strokeStyle = '#1d1446'; g.lineWidth = 3; g.stroke();
     if (st && st.k === 'point') st.pts.forEach((p, i) => {
       const [px, py] = POINT_XY[p] || [0, -52]; const x = cx + px * (ow / 124); const y = FLOOR + py * (oh / 104);
       g.fillStyle = '#fab005ee'; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
       g.fillStyle = '#3b1d00'; g.font = `700 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String.fromCharCode(65 + i), x, y + 1);
     });
-    return { cx, oy: ay, top: FLOOR - oh };
+    return { cx, oy: ay, top: FLOOR - oh, arrowTop: topY };
   }
 
   // ------------------------------------------------------------ sahne: dikey (asansör/vinç/kaldırma)
@@ -471,7 +528,9 @@
   }
   /** Hız ölçümü: hızölçer + iğne, cismin üstünde (deney sırasında ve sonrasında). */
   function drawSpeedo(v, at) {
-    const x = Math.max(90, Math.min(REG.w - 90, at.cx)); const y = Math.max(70, (at.top || at.oy) - 120);
+    // ok yığını varsa onun üstüne (gösterge + hız etiketi okların etiketlerini örtmesin), yoksa cismin üstüne
+    const x = Math.max(90, Math.min(REG.w - 90, at.cx));
+    const y = Math.max(70, at.arrowTop !== undefined ? Math.min((at.top || at.oy) - 120, at.arrowTop - 34) : (at.top || at.oy) - 120);
     dial('control/meter', x, y, 66, Math.abs(v) / 4, { from: Math.PI, span: Math.PI });
     label(`${Math.abs(v).toFixed(1)} m/s`, x, y + 16, '#fff', '#0b2553', 16);
   }
