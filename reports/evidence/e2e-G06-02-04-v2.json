@@ -196,12 +196,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 38807,
+                  "duration": 37673,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:27:29.955Z",
+                  "startTime": "2026-12-19T20:43:14.844Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -216,15 +216,15 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 32551,
+                  "duration": 22382,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:30:03.191Z",
+                  "startTime": "2026-12-19T20:45:38.729Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -239,7 +239,7 @@
         },
         {
           "title": "dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değiştirir; eşle çipi sürüklenir",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
@@ -252,48 +252,18 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "failed",
-                  "duration": 24186,
-                  "error": {
-                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
-                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts:52:77",
-                    "location": {
-                      "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts",
-                      "column": 77,
-                      "line": 52
-                    },
-                    "snippet": " \u001b[90m 50 |\u001b[39m   \u001b[36mfor\u001b[39m (\u001b[36mlet\u001b[39m k \u001b[33m=\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m k \u001b[33m<=\u001b[39m \u001b[35m10\u001b[39m\u001b[33m;\u001b[39m k\u001b[33m++\u001b[39m) \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mmove(fb\u001b[33m.\u001b[39mx \u001b[33m+\u001b[39m fb\u001b[33m.\u001b[39mwidth \u001b[33m/\u001b[39m \u001b[35m2\u001b[39m \u001b[33m+\u001b[39m k \u001b[33m*\u001b[39m \u001b[35m10\u001b[39m\u001b[33m,\u001b[39m fb\u001b[33m.\u001b[39my \u001b[33m+\u001b[39m fb\u001b[33m.\u001b[39mheight \u001b[33m/\u001b[39m \u001b[35m2\u001b[39m \u001b[33m-\u001b[39m k \u001b[33m*\u001b[39m \u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 51 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mup()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 52 |\u001b[39m   expect(\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m (window \u001b[36mas\u001b[39m any)\u001b[33m.\u001b[39m__GA__\u001b[33m.\u001b[39mstate()\u001b[33m.\u001b[39mvals[\u001b[35m0\u001b[39m]))\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 53 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m { \u001b[36mconst\u001b[39m \u001b[33mG\u001b[39m \u001b[33m=\u001b[39m (window \u001b[36mas\u001b[39m any)\u001b[33m.\u001b[39m__GA__\u001b[33m;\u001b[39m \u001b[33mG\u001b[39m\u001b[33m.\u001b[39mstep(\u001b[32m'f0=4'\u001b[39m)\u001b[33m;\u001b[39m \u001b[33mG\u001b[39m\u001b[33m.\u001b[39mstep(\u001b[32m'f1=9'\u001b[39m)\u001b[33m;\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 54 |\u001b[39m   \u001b[36mconst\u001b[39m chip \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.chip'\u001b[39m)\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(chip)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m chip\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 55 |\u001b[39m   expect(\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m (window \u001b[36mas\u001b[39m any)\u001b[33m.\u001b[39m__GA__\u001b[33m.\u001b[39mstate()\u001b[33m.\u001b[39mpaired))\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "location": {
-                        "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts",
-                        "column": 77,
-                        "line": 52
-                      },
-                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  50 |   for (let k = 1; k <= 10; k++) await page.mouse.move(fb.x + fb.width / 2 + k * 10, fb.y + fb.height / 2 - k * 1);\n  51 |   await page.mouse.up();\n> 52 |   expect(await page.evaluate(() => (window as any).__GA__.state().vals[0])).toBeGreaterThan(0);\n     |                                                                             ^\n  53 |   await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=4'); G.step('f1=9'); });\n  54 |   const chip = page.locator('.chip'); await expect(chip).toBeVisible(); await chip.click();\n  55 |   expect(await page.evaluate(() => (window as any).__GA__.state().paired)).toBe(true);\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts:52:77"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 40672,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:28:09.152Z",
+                  "startTime": "2026-12-19T20:43:53.242Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\G06-02-04-v2-dokunmatik-sü-2c661-ştirir-eşle-çipi-sürüklenir-sm-x810-landscape\\error-context.md"
-                    }
-                  ],
-                  "errorLocation": {
-                    "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts",
-                    "column": 77,
-                    "line": 52
-                  }
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             },
             {
               "timeout": 120000,
@@ -303,50 +273,20 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
-                  "status": "failed",
-                  "duration": 25029,
-                  "error": {
-                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m",
-                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts:52:77",
-                    "location": {
-                      "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts",
-                      "column": 77,
-                      "line": 52
-                    },
-                    "snippet": " \u001b[90m 50 |\u001b[39m   \u001b[36mfor\u001b[39m (\u001b[36mlet\u001b[39m k \u001b[33m=\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m k \u001b[33m<=\u001b[39m \u001b[35m10\u001b[39m\u001b[33m;\u001b[39m k\u001b[33m++\u001b[39m) \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mmove(fb\u001b[33m.\u001b[39mx \u001b[33m+\u001b[39m fb\u001b[33m.\u001b[39mwidth \u001b[33m/\u001b[39m \u001b[35m2\u001b[39m \u001b[33m+\u001b[39m k \u001b[33m*\u001b[39m \u001b[35m10\u001b[39m\u001b[33m,\u001b[39m fb\u001b[33m.\u001b[39my \u001b[33m+\u001b[39m fb\u001b[33m.\u001b[39mheight \u001b[33m/\u001b[39m \u001b[35m2\u001b[39m \u001b[33m-\u001b[39m k \u001b[33m*\u001b[39m \u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 51 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mup()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 52 |\u001b[39m   expect(\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m (window \u001b[36mas\u001b[39m any)\u001b[33m.\u001b[39m__GA__\u001b[33m.\u001b[39mstate()\u001b[33m.\u001b[39mvals[\u001b[35m0\u001b[39m]))\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 53 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m { \u001b[36mconst\u001b[39m \u001b[33mG\u001b[39m \u001b[33m=\u001b[39m (window \u001b[36mas\u001b[39m any)\u001b[33m.\u001b[39m__GA__\u001b[33m;\u001b[39m \u001b[33mG\u001b[39m\u001b[33m.\u001b[39mstep(\u001b[32m'f0=4'\u001b[39m)\u001b[33m;\u001b[39m \u001b[33mG\u001b[39m\u001b[33m.\u001b[39mstep(\u001b[32m'f1=9'\u001b[39m)\u001b[33m;\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 54 |\u001b[39m   \u001b[36mconst\u001b[39m chip \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mlocator(\u001b[32m'.chip'\u001b[39m)\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m expect(chip)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m \u001b[36mawait\u001b[39m chip\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 55 |\u001b[39m   expect(\u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mevaluate(() \u001b[33m=>\u001b[39m (window \u001b[36mas\u001b[39m any)\u001b[33m.\u001b[39m__GA__\u001b[33m.\u001b[39mstate()\u001b[33m.\u001b[39mpaired))\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "location": {
-                        "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts",
-                        "column": 77,
-                        "line": 52
-                      },
-                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: > \u001b[32m0\u001b[39m\nReceived:   \u001b[31m0\u001b[39m\n\n  50 |   for (let k = 1; k <= 10; k++) await page.mouse.move(fb.x + fb.width / 2 + k * 10, fb.y + fb.height / 2 - k * 1);\n  51 |   await page.mouse.up();\n> 52 |   expect(await page.evaluate(() => (window as any).__GA__.state().vals[0])).toBeGreaterThan(0);\n     |                                                                             ^\n  53 |   await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=4'); G.step('f1=9'); });\n  54 |   const chip = page.locator('.chip'); await expect(chip).toBeVisible(); await chip.click();\n  55 |   expect(await page.evaluate(() => (window as any).__GA__.state().paired)).toBe(true);\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts:52:77"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 31489,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:30:36.787Z",
+                  "startTime": "2026-12-19T20:46:01.405Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\G06-02-04-v2-dokunmatik-sü-2c661-ştirir-eşle-çipi-sürüklenir-sm-x810-chrome-ui\\error-context.md"
-                    }
-                  ],
-                  "errorLocation": {
-                    "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-02-04-v2.spec.ts",
-                    "column": 77,
-                    "line": 52
-                  }
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             }
           ],
           "id": "01481fce36961d151dcc-c98f1979088612317aa8",
@@ -367,15 +307,15 @@
               "projectName": "sm-x810-landscape",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 72492,
+                  "duration": 61928,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:28:35.575Z",
+                  "startTime": "2026-12-19T20:44:34.114Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -390,15 +330,15 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 3,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 64090,
+                  "duration": 51509,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:31:10.478Z",
+                  "startTime": "2026-12-19T20:46:32.997Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -408,7 +348,7 @@
           ],
           "id": "01481fce36961d151dcc-9ee7507caf1d61b924ca",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 58,
+          "line": 72,
           "column": 1
         },
         {
@@ -424,15 +364,15 @@
               "projectName": "sm-x810-landscape",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9257,
+                  "duration": 1438,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:29:48.439Z",
+                  "startTime": "2026-12-19T20:45:36.126Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -447,15 +387,15 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 3,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2442,
+                  "duration": 3343,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T18:32:15.632Z",
+                  "startTime": "2026-12-19T20:47:24.531Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -465,7 +405,7 @@
           ],
           "id": "01481fce36961d151dcc-0ed3b0327bdeb01430c0",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 81,
+          "line": 95,
           "column": 1
         }
       ]
@@ -473,11 +413,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T18:27:26.941Z",
-    "duration": 292291.846,
-    "expected": 6,
+    "startTime": "2026-12-19T20:43:10.041Z",
+    "duration": 260829.685,
+    "expected": 8,
     "skipped": 0,
-    "unexpected": 2,
+    "unexpected": 0,
     "flaky": 0
   }
 }

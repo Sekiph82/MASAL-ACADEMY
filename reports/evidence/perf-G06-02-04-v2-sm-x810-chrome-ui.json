@@ -1,6 +1,6 @@
 {
   "project": "sm-x810-chrome-ui",
-  "loadMs": 941,
+  "loadMs": 1797,
   "stats": {
     "calls": 50,
     "shadowCalls": 37,

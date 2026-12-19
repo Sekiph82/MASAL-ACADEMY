@@ -46,7 +46,10 @@ test('dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değ
   expect(await page.evaluate(() => (window as any).__GA__.state().net)).toBeGreaterThan(0);
   // görev 2: kuvvet tutamacı
   await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; while (G.state().ti < 1) G.step([...R.goodActions(G.state())][0]); });
-  await page.waitForTimeout(600); const f = page.locator('.handle.pos'); await expect(f).toBeVisible(); const fb = (await f.boundingBox())!;
+  const f = page.locator('.handle.pos'); await expect(f).toBeVisible();
+  // kamera geçişi bitene dek bekle (tutamaç yerinde dursun)
+  let prev = ''; for (let k = 0; k < 40; k++) { await page.waitForTimeout(250); const bb = await f.boundingBox(); const cur = bb ? `${Math.round(bb.x)},${Math.round(bb.y)}` : ''; if (cur && cur === prev) break; prev = cur; }
+  const fb = (await f.boundingBox())!;
   await page.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2); await page.mouse.down();
   for (let k = 1; k <= 10; k++) await page.mouse.move(fb.x + fb.width / 2 + k * 10, fb.y + fb.height / 2 - k * 1);
   await page.mouse.up();
