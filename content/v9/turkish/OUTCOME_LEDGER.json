@@ -1668,8 +1668,7 @@
    "primary": "G06-03-02",
    "secondary": [
     "G06-03-01",
-    "G06-03-03",
-    "G06-03-05"
+    "G06-03-03"
    ]
   },
   {
@@ -3946,7 +3945,7 @@
   {
    "id": "G06-03-05",
    "name": "Bilgelik Hazinesi",
-   "topic": "Atasözleri",
+   "topic": "Konuşmada atasözü ve konuşma yönetimi",
    "currentScopeFlag": "IN",
    "primary": [
     "T.K.6.1",
@@ -3955,7 +3954,6 @@
    ],
    "primaryLanguageStructures": [],
    "secondary": [
-    "T.O.6.20",
     "T.K.6.21"
    ],
    "outOfScope": [
@@ -3977,7 +3975,10 @@
     "örtük↔açık dönüştürme (G06-03-04)",
     "yazıda sözcük değiştirme (G06-03-03)"
    ],
-   "ownerApprovalNeeded": "Konuşma bileşenleri (T.K.6.1, 6.7) eklendi: mikrofon yerel, yüklenmez; otomatik puan yok."
+   "ownerApprovalNeeded": "Konuşma bileşenleri (T.K.6.1, 6.7) eklendi: mikrofon yerel, yüklenmez; otomatik puan yok.",
+   "notes": [
+    "Kapsam (s.45–50): T.K.6.20 (6. sınıf notu: atasözü ve deyimlerin konuşmada yanlış anlamda kullanılmaması), T.K.6.1 a/b, T.K.6.7 a/b; T.K.6.21 ikincil yalnız atasözü, 5. tema, L10. Atasözü anlamını bilmek 5. sınıf (T.O.5.20) — anlamlar oyun içi kartlarda. T.O.6.20 ikincilden çıkarıldı. Açık boşluk: sözcüğün konuşmada yanlış anlamda kullanılması (T.K.6.20 notu) hiçbir oyunda yok — sahip kararı bekliyor."
+   ]
   },
   {
    "id": "G06-03-06",
