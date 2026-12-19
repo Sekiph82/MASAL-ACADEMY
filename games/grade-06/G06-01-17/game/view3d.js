@@ -313,6 +313,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     a.play(); c.cur = name;
   }
   function update(M) {
+    scene.fog.near = M.town ? 70 : 34; scene.fog.far = M.town ? 150 : 80; // kasaba haritası uzaktan görülür: sis soluklaştırmasın
     if (lost) return;
     const now = performance.now(); cur = M;
     canvas.style.visibility = M.exam ? 'hidden' : 'visible';
@@ -327,6 +328,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     M.focus3 = [0, 0.4, 0];
     placeRegions(M, now); placeLines(M); placeTapes(M); placeFences(M); placeStakes(M); placeProps(M, now); placeStreet(M);
     if (loaded) {
+      for (const [k, c] of Object.entries(chars)) c.o.visible = !!(M.chars && M.chars[k]); // sahnede olmayan karakter gizlenir
       for (const [k, pos] of Object.entries(M.chars || {})) {
         const c = chars[k]; if (!c) continue; const to = new THREE.Vector3(pos[0], 0, pos[1]);
         if (!c.placed || newScene && still()) { c.o.position.copy(to); c.placed = true; c.o.rotation.y = FACE; } else walkTo(c, to, now);

@@ -171,6 +171,7 @@
     const lv = R.level(S);
     const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
     if (S.done || M.exam) return M;
+    if (S.placing) return townModel(S, M);
     const T = R.task(S); const st = R.step(S); const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate)); const c = CT(T.id);
     M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer;
     const before = T.steps.slice(0, S.si);
@@ -354,6 +355,26 @@
     if (e === 'E_UNIT_MIX') M.labels.push({ text: t('world.E_UNIT_MIX'), pos: [xt, 0.6, 1.4], cls: 'bad' });
     M.bounds = null;
   }
+  // Kasaba haritası: biten seviyenin binası boş arsaya yerleştirilir; kasaba her seviyede büyür ve kayıtta kalır
+  const TOWN_HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
+  const lotPos = (k) => [-16 + (k % 9) * 4, -7.5 + Math.floor(k / 9) * 5];
+  function townModel(S, M) {
+    M.key = `town:${S.town.length}`; M.layout = 'town'; M.transfer = true; M.town = true;
+    const ids = new Set(K.api.legalActions().map((a) => a.id));
+    const sq = (x, z, w, h) => [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2]];
+    for (let r = 0; r < 4; r++) M.regions.push({ poly: sq(0, -7.5 + r * 5 + 2.5, 38, 1.2), holes: [], state: 'road', lift: 0, key: `town:road${r}`, drop: false });
+    for (let k = 0; k < 36; k++) {
+      const [x, z] = lotPos(k); const b = S.town.find((q) => q.lot === k);
+      M.regions.push({ poly: sq(x, z, 3.2, 3.2), holes: [], state: b ? 'grass' : 'soil', lift: 0, key: `town:lot${k}`, drop: false });
+      if (b) M.props.push({ key: `house${k}`, model: TOWN_HOUSES[b.n % TOWN_HOUSES.length], pos: [x, z], s: 2.6, state: 'idle', text: null, anim: 'drop' });
+      else if (ids.has(`lot-${k}`)) M.buttons.push({ action: `lot-${k}`, text: '＋', pos: [x, 0.3, z], cls: 'lot-btn', aria: t('ui.lot', { k: k + 1 }) });
+    }
+    const lv = R.LEVELS.find((l) => l.id === S.placing.levelId);
+    void lv;
+    M.chars = { ayla: [-19.5, 8.5] };
+    M.bounds = [-20.5, -11.5, 19, 9.5]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
+    return M;
+  }
   function crateModel(M, L, st, v, e, it0) {
     const n = Number(v) || 0;
     M.props.push({ key: 'truck', model: 'truck', pos: [L.half.x + 3.2, 0.6], s: 1.1, state: 'idle', text: null, anim: 'drive' });
@@ -506,6 +527,11 @@
   function renderNotebook(S, legal) {
     book.replaceChildren();
     if (S.done) { const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('ending.won'); book.append(p); return; }
+    if (S.placing) {
+      const h = document.createElement('h2'); h.textContent = t('ui.townTitle'); book.append(h);
+      const p = document.createElement('p'); p.className = 'question'; p.textContent = t('ui.townText', { n: S.town.length }); book.append(p);
+      const g = document.createElement('p'); g.className = 'prompt'; g.textContent = t('do.lot'); book.append(g); return;
+    }
     const ids = new Set(legal.map((a) => a.id));
     const T = R.task(S); const st = R.step(S); const c = CT(T.id); const exam = R.level(S).part === 'exam';
     const h = document.createElement('h2'); h.textContent = c.title; book.append(h);

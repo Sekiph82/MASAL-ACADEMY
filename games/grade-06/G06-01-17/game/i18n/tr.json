@@ -176,5 +176,12 @@
   "fb.rotated": "Parsel çeyrek tur döndü: sıralar ve sütunlar yer değiştirdi. Kare sayısı değişti mi?",
   "do.cutDrag": "Makası sürükle: şerit 1 m adımlarla kayar. Her parça dikdörtgen olacak yeri bul, sonra ✂ makasa dokun.",
   "fb.repairNow": "Bu seviyede bir hata kaldı. Önce “{title}” atölyesinde onaralım; sonra aynı seviyeyi yeni ölçülerle tekrar deneyeceksin.",
-  "fb.retakeNow": "Yeniden ölçüm: aynı beceri, hiç görmediğin yeni ölçüler. Bu kez yardımsız ve hatasız dene."
+  "fb.retakeNow": "Yeniden ölçüm: aynı beceri, hiç görmediğin yeni ölçüler. Bu kez yardımsız ve hatasız dene.",
+  "fb.placeBuilding": "Seviye tamam! Yaptığın bina hazır: kasaba haritasında boş bir arsaya dokun ve binayı yerleştir.",
+  "fb.placed": "Bina yerine kondu. Kasabada artık {n} bina var.",
+  "ui.lot": "{k}. arsaya binayı koy",
+  "ui.townGoal": "“{title}” binası hazır — boş arsaya yerleştir",
+  "ui.townTitle": "Kasaba Haritası",
+  "ui.townText": "Bu seviyede çözdüğün parseller bir binaya dönüştü. Kasabada şimdiye kadar {n} bina var; her seviye kasabayı büyütür.",
+  "do.lot": "Haritada kesikli çizgili boş bir arsaya (＋) dokun."
 }

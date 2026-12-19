@@ -262,6 +262,14 @@
   }
 
   // ------------------------------------------------------------ motor
+  const LOTS = 36; // kasaba haritası: 4 sıra × 9 arsa
+  // kasaba merkezden büyür: boş arsa, var olan bir binanın yanındaysa seçilebilir (ilk bina merkezdeki 6 arsadan birine)
+  const lotOpen = (S, k) => {
+    if (S.town.some((b) => b.lot === k)) return false;
+    if (!S.town.length) return [12, 13, 14, 21, 22, 23].includes(k);
+    const col = k % 9; const nb = [k - 9, k + 9, col > 0 ? k - 1 : -1, col < 8 ? k + 1 : -1];
+    return nb.some((q) => S.town.some((b) => b.lot === q));
+  };
   const level = (S) => LEVELS[S.li];
   const task = (S) => S.tasks[level(S).id][S.ti];
   const step = (S) => task(S).steps[S.si];
@@ -332,6 +340,11 @@
     }
     if (S.after && S.after.retake != null && S.after.retake !== S.li) { const r = S.after.retake; S.after = null; startLevel(S, r); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return; }
     if (S.after && S.after.retake === S.li) S.after = null;
+    // Kasaba hedefi: biten seviyenin binasını öğrenci kasaba haritasında boş bir arsaya kendisi yerleştirir (kalıcı)
+    if (lv.part !== 'exam' && S.li + 1 < LEVELS.length && !S.town.some((b) => b.levelId === lv.id)) {
+      S.unlocked = Math.max(S.unlocked, S.li + 1); S.placing = { levelId: lv.id, next: S.li + 1 };
+      S.feedback = { key: 'fb.placeBuilding', tone: 'ok' }; return;
+    }
     if (S.li + 1 < LEVELS.length) { S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = S.repair ? { key: 'fb.levelUpRepair', tone: 'info', vars: { title: LEVELS.find((l) => l.id === S.repair.levelId).title } } : { key: 'fb.levelUp', tone: 'ok' }; }
     else { S.done = true; S.feedback = { key: 'ending.won', tone: 'ok' }; }
   }
@@ -344,6 +357,7 @@
   function goodActions(S) {
     const good = new Set();
     if (S.done) return good;
+    if (S.placing) { for (let k = 0; k < LOTS; k++) if (lotOpen(S, k)) { good.add(`lot-${k}`); break; } return good; }
     const st = step(S); const w = S.w;
     switch (st.kind) {
       case 'tile': good.add('lay-row'); break;
@@ -380,13 +394,14 @@
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, evalExpr,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], placing: null };
       startLevel(S, 0);
       S.events = [];
       return S;
     },
     actions(S) {
       const acts = [];
+      if (S.placing && !S.done) { for (let k = 0; k < LOTS; k++) if (lotOpen(S, k)) acts.push({ id: `lot-${k}`, type: 'lot' }); acts.push({ id: 'listen', type: 'listen', idle: true }); return acts; }
       if (!S.done) {
         const st = step(S); const w = S.w;
         const keypad = () => { for (let k = 0; k <= 9; k++) acts.push({ id: `key-${k}`, type: 'key' }); acts.push({ id: 'key-del', type: 'key' }); };
@@ -417,6 +432,13 @@
       const id = a.id;
       if (id === 'listen') { S.feedback = { key: 'fb.listen', tone: 'info' }; return; }
       if (S.done) return;
+      if (S.placing) {
+        if (!id.startsWith('lot-')) return;
+        const k = Number(id.slice(4)); if (!(k >= 0 && k < LOTS) || !lotOpen(S, k)) return;
+        const P2 = S.placing; S.town.push({ lot: k, levelId: P2.levelId, n: LEVELS.findIndex((l) => l.id === P2.levelId) });
+        S.placing = null; emit(S, { type: 'building_placed', payload: { levelId: P2.levelId, lot: k } });
+        startLevel(S, P2.next); S.feedback = { key: 'fb.placed', tone: 'ok', vars: { n: S.town.length } }; return;
+      }
       const st = step(S); const w = S.w; const T = task(S);
       if (id === 'hint') {
         S.taskHint += 1; S.hintsUsed += 1;

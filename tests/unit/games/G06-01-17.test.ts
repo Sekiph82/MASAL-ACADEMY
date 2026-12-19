@@ -129,6 +129,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     for (let li = 0; li < R.LEVELS.length; li++) {
       const S = fresh(5); S.unlocked = li; R.jumpTo(S, li);
       while (S.li === li && R.status(S) === 'playing') {
+        if (S.placing) { act(S, R.solve(S, 1)[0]); continue; } // kasaba haritasına bina yerleştirme
         const st = R.step(S);
         const probes: { ids: string[]; want: string | null }[] = [];
         if (st.kind === 'number') for (const tp of st.traps) probes.push({ ids: Array(9).fill('key-del').concat([...tp.value].map((c: string) => `key-${c}`), 'check'), want: tp.error });
@@ -253,6 +254,20 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       expect(S.unlocked).toBeGreaterThan(li);
     }
     expect(gen).toBeGreaterThan(10);
+  });
+
+  it('kasaba hedefi: seviye bitince bina öğrencinin seçtiği arsaya konur; kasaba merkezden büyür ve durumda kalır', () => {
+    const S = fresh(2); let g = 0;
+    while (!S.placing && g++ < 300) act(S, R.solve(S, 1)[0]);
+    expect(S.placing).toBeTruthy();
+    const lots = R.actions(S).filter((a: any) => a.id.startsWith('lot-')).map((a: any) => a.id);
+    expect(lots.sort()).toEqual(['lot-12', 'lot-13', 'lot-14', 'lot-21', 'lot-22', 'lot-23']);
+    expect(act(S, 'lot-0')).toBe(false); // merkezden uzak arsa açık değil
+    act(S, 'lot-13'); expect(S.town).toEqual([{ lot: 13, levelId: R.LEVELS[0].id, n: 0 }]); expect(S.li).toBe(1);
+    while (!S.placing && g++ < 600) act(S, R.solve(S, 1)[0]);
+    const lots2 = R.actions(S).filter((a: any) => a.id.startsWith('lot-')).map((a: any) => a.id).sort();
+    expect(lots2).toEqual(['lot-12', 'lot-14', 'lot-22', 'lot-4']);
+    expect(JSON.parse(JSON.stringify(S)).town).toHaveLength(1); // kayıtla taşınır
   });
 
   it('yardımlı doğru çözüm bağımsız başarı sayılmaz', () => {

@@ -124,3 +124,6 @@ html[data-exam="1"] #feedback { right: 14px; }
   textarea.note { min-height: 72px; }
   #notebook .keypad .key { min-height: 48px; }
 }
+
+.lot-btn { position: absolute; width: 52px; height: 52px; border-radius: 12px; border: 3px dashed #7a4b1f; background: #fff8e6cc; font-size: 26px; font-weight: 800; color: #7a4b1f; transform: translate(-50%, -50%); pointer-events: auto; }
+.lot-btn:hover, .lot-btn:focus-visible { background: #ffe08a; }
