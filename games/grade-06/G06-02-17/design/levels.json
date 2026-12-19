@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-02-17-L01",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Birim hacim başına kütle",
+        "Suda konum"
+      ],
+      "goal": "Ölçülen kütle ve hacimden yoğunluğu bul, sudaki konumu tahmin et ve dene.",
+      "minutes": 9
+    }
+  ]
+}

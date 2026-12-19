@@ -1,0 +1,66 @@
+{
+  "id": "G06-02-17",
+  "subjectId": "FEN",
+  "title": "Batıyor mu?",
+  "topic": "Yoğunluk",
+  "entry": "games/G06-02-17/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026-2027 s.132,134–136. FB.6.5.3 ve 4, 5 için kısa gözlem. Tek karma öğretim seviyesi. Öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-FEN-26",
+    "G6-FEN-27",
+    "G6-FEN-28"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-17-L01",
+      "title": "Kıyı laboratuvarı",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27",
+        "G6-FEN-28"
+      ],
+      "errorCodes": [
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
+        "E_READ",
+        "E_DIVIDE_ORDER",
+        "E_UNIT",
+        "E_CALC",
+        "E_COMPARE",
+        "E_PREDICT"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_MASS_ONLY": "G06-02-17-L01",
+    "E_SIZE_ONLY": "G06-02-17-L01",
+    "E_READ": "G06-02-17-L01",
+    "E_DIVIDE_ORDER": "G06-02-17-L01",
+    "E_UNIT": "G06-02-17-L01",
+    "E_CALC": "G06-02-17-L01",
+    "E_COMPARE": "G06-02-17-L01",
+    "E_PREDICT": "G06-02-17-L01"
+  },
+  "rulesDeps": [
+    "content-v9.js"
+  ],
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "guided/starters/3d/renderer-min r187",
+      "3d/game/vendor/three/addons/GLTFLoader",
+      "flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "balance-3d torku modeller. Taşırma, yoğunluk kıyası ve tahmin bayrağı için ayrı deney ve dokunma mantığı gerekir."
+  },
+  "assetLicenses": [
+    "CC0-1.0",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

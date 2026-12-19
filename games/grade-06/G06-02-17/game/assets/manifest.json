@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "models/apple.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/food-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Food Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 26-06-2024 01:23\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "91299bb421d93a1d6081c80444077f02fb750a4ed5451ec292eea9bc62678b0c",
+        "kit": "food-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_food-kit.zip",
+        "packSha256": "cdad90853682499b94c9fda2f87678b24bfd8f3264e0ed323f6b6a27fd7c6f6f",
+        "originalSha256": "2a80ab65d5bc2cb4f2bca1e8176cbb591849a288596d4b2e76e411338761a526",
+        "member": "Models/GLB format/apple.glb"
+      }
+    },
+    {
+      "path": "models/carrot.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/food-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Food Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 26-06-2024 01:23\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "5f1b007439f3b527fbb4d167237931b7054366ff18845a88b95eb7bee718d6f7",
+        "kit": "food-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_food-kit.zip",
+        "packSha256": "cdad90853682499b94c9fda2f87678b24bfd8f3264e0ed323f6b6a27fd7c6f6f",
+        "originalSha256": "621949f7fb7947a810a3f6adca7d6166c8f7ef5a1016737cd0d245d12d60ab4e",
+        "member": "Models/GLB format/carrot.glb"
+      }
+    },
+    {
+      "path": "models/tree-log-small.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "2e2808f9f6d77ebb0bdc9c04d2ae165de3a9b47da2227bc7cbaf269f37ae125a",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "5b416addc4cb01d9d6ad30ec282606a8fefb018043d3253d5e42c1e353aab3c8",
+        "member": "Models/GLB format/tree-log-small.glb"
+      }
+    },
+    {
+      "path": "models/resource-stone.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "d8ac68f1505c4ffb48d58548bca3b9e1732bfa9028f18b90daea1155d242aea8",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "c0ad4ecc890f99dc7c62da067824e31de0f0515de4437e73d8690136bd06e3c0",
+        "member": "Models/GLB format/resource-stone.glb"
+      }
+    },
+    {
+      "path": "models/fish.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "eb974817184a8e12995a374521bfe046c89eb2c4393465db17376c9e0771cc44",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "274842585f064b42baa84cb4ec086c8613971726a16acd5c955d2bf90dabe6c2",
+        "member": "Models/GLB format/fish.glb"
+      }
+    },
+    {
+      "path": "models/grass.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "29bd59b5c0113d096531291e9450f4c7611f6ab5943dec9ca6f5e6e9f3b4a95c",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "f9430602f076fad8f67b396008ba412fc0c073a93eb8c863ec0944564cbda93d",
+        "member": "Models/GLB format/grass.glb"
+      }
+    },
+    {
+      "path": "models/barrel.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "d1cc2bfa49424553ac765c6f376f9cefe2c1747a0f1ea264f167b878c87742d5",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "3a0d12f6bdd1badd361f64ce0fbbf878a4ccfc2de8ff1ac4ed4c1aea2a9ee04a",
+        "member": "Models/GLB format/barrel.glb"
+      }
+    },
+    {
+      "path": "models/workbench.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "68da4c233b3e99ea13d4354f3397a1e1668f292b0f810223dff12e3de448f4ae",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "bf72d2d535fa29127e5078a6c4c2023a74fa5cd7d02d91ad550e897e088e1dc8",
+        "member": "Models/GLB format/workbench.glb"
+      }
+    },
+    {
+      "path": "models/floor.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/survival-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "9b72dd210ef7049bc2b5b460ce208867f48b0437fd8783d388e8e84d80732e5f",
+        "kit": "survival-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+        "originalSha256": "f55838210cf23836db136de661ac260f7f667c277ed134a0faa8c2ca811db9ac",
+        "member": "Models/GLB format/floor.glb"
+      }
+    },
+    {
+      "path": "models/boat-sail-a.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/watercraft-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Watercraft Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 17-04-2024 13:39\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "4d40e114c9496fe9b49a5871f756466c4850319c52fc9d4d2cd3fddd417a2548",
+        "kit": "watercraft-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+        "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+        "originalSha256": "35c8e2adae1d3f0fe9d0e37c65422f1c6c6f1f10d818f9bde273a9da264eef4c",
+        "member": "Models/GLB format/boat-sail-a.glb"
+      }
+    },
+    {
+      "path": "models/boat-tug-a.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/watercraft-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Watercraft Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 17-04-2024 13:39\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "41027feee4739aa893e0c1387a8fbdcc61ae2514719eccdf78c0311e7dc7aa60",
+        "kit": "watercraft-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+        "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+        "originalSha256": "02bae14474daa601658692fb7737fc7b7547a869412590243e08e883b8ba3985",
+        "member": "Models/GLB format/boat-tug-a.glb"
+      }
+    },
+    {
+      "path": "models/buoy.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/watercraft-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Watercraft Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 17-04-2024 13:39\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "2c3d54dad9490442a008aa89dd903a7553d835d1e96f7d9559b52e89be3f4c7d",
+        "kit": "watercraft-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+        "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+        "originalSha256": "25cde68fddeaf8a43bb5c7d844817680f0ad9598b0df34a3b4ab79aafa55e14e",
+        "member": "Models/GLB format/buoy.glb"
+      }
+    },
+    {
+      "path": "models/buoy-flag.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/watercraft-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Watercraft Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 17-04-2024 13:39\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "dd428e32de7ebec6b9b3b58dbd1882d0b6d51c90f96b5a2cb7164eb773fdc2b8",
+        "kit": "watercraft-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+        "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+        "originalSha256": "2c1116caef32bc00ac939f73c7c48fff343ef577580fad2210f31c0afc5836bd",
+        "member": "Models/GLB format/buoy-flag.glb"
+      }
+    },
+    {
+      "path": "models/tree_palmBend.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/nature-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Nature Kit (2.1)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 29-04-2020 01:02\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tThis content is free to use in personal, educational and commercial projects.\r\r\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tRequest:  http://request.kenney.nl\r\n\tPatreon:  http://patreon.com/kenney/\r\n\r\n\tFollow on Twitter for updates:\r\n\thttp://twitter.com/KenneyNL",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "8af9dae16ce3c03183f9457996ebdd135167199514e8f4f944ee2bd82828d5c9",
+        "kit": "nature-kit",
+        "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+        "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+        "originalSha256": "8af9dae16ce3c03183f9457996ebdd135167199514e8f4f944ee2bd82828d5c9",
+        "member": "Models/GLTF format/tree_palmBend.glb"
+      }
+    },
+    {
+      "path": "models/platform_beach.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/nature-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Nature Kit (2.1)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 29-04-2020 01:02\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tThis content is free to use in personal, educational and commercial projects.\r\r\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tRequest:  http://request.kenney.nl\r\n\tPatreon:  http://patreon.com/kenney/\r\n\r\n\tFollow on Twitter for updates:\r\n\thttp://twitter.com/KenneyNL",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
+        "kit": "nature-kit",
+        "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+        "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+        "originalSha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
+        "member": "Models/GLTF format/platform_beach.glb"
+      }
+    },
+    {
+      "path": "models/rock_largeB.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/nature-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Nature Kit (2.1)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 29-04-2020 01:02\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tThis content is free to use in personal, educational and commercial projects.\r\r\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tRequest:  http://request.kenney.nl\r\n\tPatreon:  http://patreon.com/kenney/\r\n\r\n\tFollow on Twitter for updates:\r\n\thttp://twitter.com/KenneyNL",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "a12f8c3affa550fe46a262d34c802cc8999f611097097788f9ae4dc1c9e1cb83",
+        "kit": "nature-kit",
+        "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+        "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+        "originalSha256": "caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b",
+        "member": "Models/GLTF format/rock_largeB.glb"
+      }
+    },
+    {
+      "path": "models/plant_bush.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/nature-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Nature Kit (2.1)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 29-04-2020 01:02\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tThis content is free to use in personal, educational and commercial projects.\r\r\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tRequest:  http://request.kenney.nl\r\n\tPatreon:  http://patreon.com/kenney/\r\n\r\n\tFollow on Twitter for updates:\r\n\thttp://twitter.com/KenneyNL",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "ae7b1beb39e242b13f5f29e3ec23ef21034b814f82297b8aa00a9bf4e1b09590",
+        "kit": "nature-kit",
+        "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+        "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+        "originalSha256": "ae7b1beb39e242b13f5f29e3ec23ef21034b814f82297b8aa00a9bf4e1b09590",
+        "member": "Models/GLTF format/plant_bush.glb"
+      }
+    },
+    {
+      "path": "models/character-female-c.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/mini-characters",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Mini Characters (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 07-11-2026 11:14\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:\t twitter.com/KenneyNL\r\n\t• BlueSky:\t kenney.bsky.social\r\n\t• Instagram: instagram.com/kenney_nl",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "c59bb1e52f47a4cb36ef5007a0d90d3c346ff08ad15b6c293ce15f908dea4e8c",
+        "kit": "mini-characters",
+        "file": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+        "derivation": "9af5ffb / Mini Characters 2.0, gltf-transform 4.5.1 copy, dedup, prune, webp, resize"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-19T14:46:07.662Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-19T14:46:07.675Z"
+      }
+    },
+    {
+      "path": "three/LICENSE",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.core.js",
+        "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.module.js",
+        "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/addons/loaders/GLTFLoader.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/three/addons/loaders/GLTFLoader.js",
+        "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/addons/utils/BufferGeometryUtils.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/three/addons/utils/BufferGeometryUtils.js",
+        "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/addons/utils/SkeletonUtils.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/three/addons/utils/SkeletonUtils.js",
+        "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+        "at": "2026-12-19T15:00:00.000Z"
+      }
+    },
+    {
+      "path": "models.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/users/kenney",
+        "license": "CC0-1.0",
+        "author": "Kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "660fb202adae97dfa39c4db9a1fa965a870612adfc541137f4448e8681f61079",
+        "derivation": "Base64 of the listed GLBs, for offline Workbox."
+      }
+    }
+  ]
+}

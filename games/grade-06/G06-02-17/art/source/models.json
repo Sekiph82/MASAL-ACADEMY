@@ -1,0 +1,127 @@
+{
+  "apple": {
+    "kit": "food-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_food-kit.zip",
+    "packSha256": "cdad90853682499b94c9fda2f87678b24bfd8f3264e0ed323f6b6a27fd7c6f6f",
+    "originalSha256": "2a80ab65d5bc2cb4f2bca1e8176cbb591849a288596d4b2e76e411338761a526",
+    "member": "Models/GLB format/apple.glb"
+  },
+  "carrot": {
+    "kit": "food-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_food-kit.zip",
+    "packSha256": "cdad90853682499b94c9fda2f87678b24bfd8f3264e0ed323f6b6a27fd7c6f6f",
+    "originalSha256": "621949f7fb7947a810a3f6adca7d6166c8f7ef5a1016737cd0d245d12d60ab4e",
+    "member": "Models/GLB format/carrot.glb"
+  },
+  "tree-log-small": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "5b416addc4cb01d9d6ad30ec282606a8fefb018043d3253d5e42c1e353aab3c8",
+    "member": "Models/GLB format/tree-log-small.glb"
+  },
+  "resource-stone": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "c0ad4ecc890f99dc7c62da067824e31de0f0515de4437e73d8690136bd06e3c0",
+    "member": "Models/GLB format/resource-stone.glb"
+  },
+  "fish": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "274842585f064b42baa84cb4ec086c8613971726a16acd5c955d2bf90dabe6c2",
+    "member": "Models/GLB format/fish.glb"
+  },
+  "grass": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "f9430602f076fad8f67b396008ba412fc0c073a93eb8c863ec0944564cbda93d",
+    "member": "Models/GLB format/grass.glb"
+  },
+  "barrel": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "3a0d12f6bdd1badd361f64ce0fbbf878a4ccfc2de8ff1ac4ed4c1aea2a9ee04a",
+    "member": "Models/GLB format/barrel.glb"
+  },
+  "workbench": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "bf72d2d535fa29127e5078a6c4c2023a74fa5cd7d02d91ad550e897e088e1dc8",
+    "member": "Models/GLB format/workbench.glb"
+  },
+  "floor": {
+    "kit": "survival-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
+    "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
+    "originalSha256": "f55838210cf23836db136de661ac260f7f667c277ed134a0faa8c2ca811db9ac",
+    "member": "Models/GLB format/floor.glb"
+  },
+  "boat-sail-a": {
+    "kit": "watercraft-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+    "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+    "originalSha256": "35c8e2adae1d3f0fe9d0e37c65422f1c6c6f1f10d818f9bde273a9da264eef4c",
+    "member": "Models/GLB format/boat-sail-a.glb"
+  },
+  "boat-tug-a": {
+    "kit": "watercraft-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+    "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+    "originalSha256": "02bae14474daa601658692fb7737fc7b7547a869412590243e08e883b8ba3985",
+    "member": "Models/GLB format/boat-tug-a.glb"
+  },
+  "buoy": {
+    "kit": "watercraft-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+    "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+    "originalSha256": "25cde68fddeaf8a43bb5c7d844817680f0ad9598b0df34a3b4ab79aafa55e14e",
+    "member": "Models/GLB format/buoy.glb"
+  },
+  "buoy-flag": {
+    "kit": "watercraft-kit",
+    "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+    "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+    "originalSha256": "2c1116caef32bc00ac939f73c7c48fff343ef577580fad2210f31c0afc5836bd",
+    "member": "Models/GLB format/buoy-flag.glb"
+  },
+  "tree_palmBend": {
+    "kit": "nature-kit",
+    "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+    "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+    "originalSha256": "8af9dae16ce3c03183f9457996ebdd135167199514e8f4f944ee2bd82828d5c9",
+    "member": "Models/GLTF format/tree_palmBend.glb"
+  },
+  "platform_beach": {
+    "kit": "nature-kit",
+    "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+    "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+    "originalSha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
+    "member": "Models/GLTF format/platform_beach.glb"
+  },
+  "rock_largeB": {
+    "kit": "nature-kit",
+    "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+    "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+    "originalSha256": "caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b",
+    "member": "Models/GLTF format/rock_largeB.glb"
+  },
+  "plant_bush": {
+    "kit": "nature-kit",
+    "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
+    "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
+    "originalSha256": "ae7b1beb39e242b13f5f29e3ec23ef21034b814f82297b8aa00a9bf4e1b09590",
+    "member": "Models/GLTF format/plant_bush.glb"
+  },
+  "character-female-c": {
+    "kit": "mini-characters",
+    "file": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+    "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+    "derivation": "9af5ffb / Mini Characters 2.0, gltf-transform 4.5.1 copy, dedup, prune, webp, resize"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "id": "g06-02-17",
+  "title": "Batıyor mu?",
+  "tagline": "Kıyı laboratuvarında suyun sırrını çöz",
+  "knowledgeGoal": "Ölçülen kütle ve hacimden yoğunluğu bul, sudaki konumu tahmin et ve dene.",
+  "genre": "deney",
+  "minutes": 9,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "weigh"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "kütük"
+      ],
+      "goal": [
+        "su"
+      ],
+      "firstAction": [
+        "teraziye koy"
+      ],
+      "confirmed": [
+        "tartıldı"
+      ],
+      "nextAction": [
+        "tam batır"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "weigh-log",
+        "seed": 1,
+        "prefix": [],
+        "action": "weigh"
+      }
+    ]
+  },
+  "art": {
+    "line": "open",
+    "staging": {
+      "cases": [
+        {
+          "id": "weigh",
+          "actor": "keeper",
+          "seed": 1,
+          "prefix": [],
+          "action": "weigh"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "low-poly",
+    "stylisation": "Low-poly coastal laboratory with a transparent water tank.",
+    "palette": [
+      "#102f46",
+      "#fffaf0",
+      "#ffbc38",
+      "#0a6976",
+      "#dc5828",
+      "#067061"
+    ],
+    "camera": "Tilted perspective orbit",
+    "conceit": "Floating field station"
+  },
+  "domain": "Yoğunluk",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

@@ -1,0 +1,35 @@
+
+Ön kontrol G06-02-17 — 67.2 sn
+┌─────────┬────┬──────────────────────────────────────────────────────────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ #  │ denetim                                                      │ durum  │ neden                                                                                        │
+├─────────┼────┼──────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 1  │ 'Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farkl' │ 'WARN' │ 'Bağımsız aşamalı seviye yok (LEVELS[].phase ∈ independent/transfer/exam/assessment/advance' │
+│ 1       │ 2  │ 'Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle'     │ 'WARN' │ 'Bağımsız seviye yok; tekrar ölçüm denenemedi'                                               │
+│ 2       │ 3  │ 'Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağ' │ 'WARN' │ 'Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 ço' │
+│ 3       │ 4  │ 'Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)'            │ 'WARN' │ 'İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı'                │
+│ 4       │ 5  │ 'Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)'          │ 'PASS' │ ''                                                                                           │
+│ 5       │ 6  │ 'Dokunma hedefleri ≥48 CSS px (her adım türü)'               │ 'PASS' │ ''                                                                                           │
+│ 6       │ 7  │ 'Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)'          │ 'PASS' │ ''                                                                                           │
+│ 7       │ 8  │ 'Can/kalp/kayıp durumu veya zorlayıcı ödül yok'              │ 'PASS' │ ''                                                                                           │
+│ 8       │ 9  │ 'Ses kapatma düğmesi var ve çalışıyor'                       │ 'PASS' │ ''                                                                                           │
+│ 9       │ 10 │ '3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF ' │ 'PASS' │ ''                                                                                           │
+│ 10      │ 11 │ 'Sınav seviyesi: ipucu, dünya dekoru, çözüm yok'             │ 'WARN' │ "phase='exam' seviye yok"                                                                    │
+└─────────┴────┴──────────────────────────────────────────────────────────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+[WARN] 1. Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev
+  - Bağımsız aşamalı seviye yok (LEVELS[].phase ∈ independent/transfer/exam/assessment/advanced)  @ rules.js LEVELS
+
+[WARN] 2. Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle
+  - Bağımsız seviye yok; tekrar ölçüm denenemedi
+
+[WARN] 3. Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)
+  - Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı
+
+[WARN] 4. Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)
+  - İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı
+  - İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)  @ content\v9\science\sink-float
+
+[WARN] 11. Sınav seviyesi: ipucu, dünya dekoru, çözüm yok
+  - phase='exam' seviye yok  @ rules.js LEVELS
+
+Rapor: reports\evidence\precheck-G06-02-17.json  (PASS 6 · WARN 5 · FAIL 0)

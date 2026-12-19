@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Ölçülen kütle ve hacimden yoğunluğu bul, sudaki konumu tahmin et ve dene.",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Cisim tam batınca taşan su hacmi cismin hacmidir.",
+      "misconception": "Yüzen cismi serbest bırakıp kısmi hacmi okumak",
+      "mechanic": "Batır ve ölçeği oku.",
+      "boundary": "exact",
+      "source": "TYMM Fen s.132,134–135 FB.6.5.3–4",
+      "misconceptionSource": "GDD §7",
+      "verification": "tests/unit/games/G06-02-17.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Yoğunluk birim hacmin kütlesidir.",
+      "misconception": "Hacmi kütleye bölmek",
+      "mechanic": "Ölçüleri sırala ve birimi tak.",
+      "boundary": "exact",
+      "source": "TYMM Fen s.132,134–135 FB.6.5.3–4",
+      "misconceptionSource": "GDD §7",
+      "verification": "tests/unit/games/G06-02-17.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Cismin ortalama yoğunluğu suyla kıyaslandığında denge konumunu gösterir.",
+      "misconception": "Ağır olan her zaman batar.",
+      "mechanic": "Bayrağı dik, bırak ve gözle.",
+      "boundary": "exact",
+      "source": "TYMM Fen s.132,134–135 FB.6.5.3–4",
+      "misconceptionSource": "GDD §7",
+      "verification": "tests/unit/games/G06-02-17.test.ts"
+    }
+  ]
+}

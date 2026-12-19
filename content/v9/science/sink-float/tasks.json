@@ -1,0 +1,187 @@
+{
+  "gameId": "G06-02-17",
+  "source": "FEN 2026-2027 s.132,134-136",
+  "tasks": [
+    {
+      "id": "SF-01",
+      "levelId": "G06-02-17-L01",
+      "phase": "model",
+      "obj": "tree-log-small",
+      "name": "Çam kütüğü",
+      "m": 60,
+      "v": 120,
+      "d": 0.5,
+      "result": "float",
+      "cue": "Kütük suyun üstünde kalır mı? Önce terazide tart.",
+      "hint": "Bir santimetreküpün kütlesini bul. 60 ÷ 120 = 0,5 g/cm³. Su için bu değer 1.",
+      "act": [
+        "weigh",
+        "immerse",
+        "read",
+        "divide",
+        "stamp",
+        "compare",
+        "flag",
+        "release",
+        "observe"
+      ],
+      "does": "Kütüğü tartıp birim hacmin kütlesini modelle",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "rights": "original"
+    },
+    {
+      "id": "SF-02",
+      "levelId": "G06-02-17-L01",
+      "phase": "guided",
+      "obj": "resource-stone",
+      "name": "Kıyı taşı",
+      "m": 60,
+      "v": 30,
+      "d": 2,
+      "result": "sink",
+      "cue": "Kütükle aynı kütlede bir taş. İkisi de aynı yerde mi duracak?",
+      "hint": "Kütleler aynı. Daha küçük hacme sığan 60 gramın yoğunluğunu karşılaştır.",
+      "act": [
+        "weigh",
+        "immerse",
+        "read",
+        "divide",
+        "stamp",
+        "compare",
+        "flag",
+        "release",
+        "observe"
+      ],
+      "does": "Kütleyi sabit tutup değişen hacmin sonucunu sına",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "rights": "original"
+    },
+    {
+      "id": "SF-03",
+      "levelId": "G06-02-17-L01",
+      "phase": "guided_faded",
+      "obj": "boat-tug-a",
+      "name": "Dengeli oyuncak",
+      "m": 80,
+      "v": 80,
+      "d": 1,
+      "result": "stay",
+      "cue": "Su geçirmeyen bu oyuncak, suyun içinde bırakılınca nereye gider?",
+      "hint": "Suyla aynı hacimdeki kütleyi düşün. Tam batmış hâlde durgun bırak.",
+      "act": [
+        "weigh",
+        "immerse",
+        "read",
+        "divide",
+        "stamp",
+        "compare",
+        "flag",
+        "release",
+        "observe"
+      ],
+      "does": "Nötr oyuncağı su içinde durgun bırak",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "rights": "original"
+    },
+    {
+      "id": "SF-04",
+      "levelId": "G06-02-17-L01",
+      "phase": "diagnostic",
+      "obj": "apple",
+      "name": "İri elma",
+      "m": 120,
+      "v": 150,
+      "d": 0.8,
+      "result": "float",
+      "cue": "“Taştan ağır, kesin batar!” Bu iddiayı deneyle sına.",
+      "hint": "Taşta 30 cm³ içine 60 g sığdı. Elmanın her cm³’ü için hesabı yinele.",
+      "act": [
+        "weigh",
+        "immerse",
+        "read",
+        "divide",
+        "stamp",
+        "compare",
+        "flag",
+        "release",
+        "observe"
+      ],
+      "does": "Ağır elma iddiasını taş verileriyle çürüt",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "rights": "original"
+    },
+    {
+      "id": "SF-05",
+      "levelId": "G06-02-17-L01",
+      "phase": "independent",
+      "obj": "carrot",
+      "name": "Taze havuç",
+      "m": 88,
+      "v": 80,
+      "d": 1.1,
+      "result": "sink",
+      "cue": "Havucun sudaki yerini ölçümlerle bul. Elmayla aynı mı?",
+      "hint": "Teraziyi ve taşan suyu birlikte kullan.",
+      "act": [
+        "weigh",
+        "immerse",
+        "read",
+        "divide",
+        "stamp",
+        "compare",
+        "flag",
+        "release",
+        "observe"
+      ],
+      "does": "Yeni sebze örneğini ölçüp dip tahminini sına",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "rights": "original"
+    },
+    {
+      "id": "SF-06",
+      "levelId": "G06-02-17-L01",
+      "phase": "independent",
+      "obj": "rock_largeB",
+      "name": "Göl buzu",
+      "m": 92,
+      "v": 100,
+      "d": 0.92,
+      "result": "float",
+      "cue": "Gölün yüzeyi donuyor. Buzun konumunu bul, alttaki yaşamı gözle.",
+      "hint": "Erimeyi ihmal et. Aynı hacimde suyla karşılaştır.",
+      "act": [
+        "weigh",
+        "immerse",
+        "read",
+        "divide",
+        "stamp",
+        "compare",
+        "flag",
+        "release",
+        "observe"
+      ],
+      "does": "Buzu aynı hacimde suyla kıyaslayıp gölde gözle",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27",
+        "G6-FEN-28"
+      ],
+      "rights": "original"
+    }
+  ]
+}

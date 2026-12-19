@@ -1,0 +1,172 @@
+sm-x810-landscape { masalGame: 'G06-02-17', gaFlow: 'off', view: '3d' }
+01-tank {
+  calls: 121,
+  peak: 121,
+  triangles: 35110,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+02-scale {
+  calls: 108,
+  peak: 121,
+  triangles: 35110,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+03-volume {
+  calls: 111,
+  peak: 121,
+  triangles: 35110,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+04-density {
+  calls: 121,
+  peak: 121,
+  triangles: 35110,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+05-flag {
+  calls: 123,
+  peak: 123,
+  triangles: 35466,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+06-wrong {
+  calls: 124,
+  peak: 124,
+  triangles: 36170,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+07-cheer {
+  calls: 123,
+  peak: 124,
+  triangles: 36170,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+08-lake {
+  calls: 124,
+  peak: 125,
+  triangles: 36170,
+  firstFrameMs: 1087,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+sm-x810-landscape offline finish OK
+compact { masalGame: 'G06-02-17', gaFlow: 'off', view: '3d' }
+01-tank {
+  calls: 123,
+  peak: 123,
+  triangles: 35310,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+02-scale {
+  calls: 111,
+  peak: 123,
+  triangles: 35310,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+03-volume {
+  calls: 114,
+  peak: 123,
+  triangles: 35310,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+04-density {
+  calls: 123,
+  peak: 123,
+  triangles: 35310,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+05-flag {
+  calls: 125,
+  peak: 125,
+  triangles: 35666,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+06-wrong {
+  calls: 126,
+  peak: 126,
+  triangles: 36370,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+07-cheer {
+  calls: 125,
+  peak: 126,
+  triangles: 36370,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+08-lake {
+  calls: 126,
+  peak: 126,
+  triangles: 36370,
+  firstFrameMs: 1863,
+  yaw: 0.23,
+  zoom: 1,
+  pitch: 0.63,
+  models: 18
+}
+compact offline finish OK
+THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
+fallback {
+  masalGame: 'G06-02-17',
+  gaFlow: 'off',
+  view: '2d',
+  reason: 'Error: THREE.WebGLRenderer: Error creating WebGL context.'
+}
+WebGL disabled: won

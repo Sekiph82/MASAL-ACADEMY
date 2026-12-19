@@ -1,0 +1,5 @@
+Offline launch { controller: true, models: 18 }
+Orbit, pinch, recenter OK
+Offline reload restored the weighing step OK
+Touch drag planted sink flag OK
+Context loss preserves prediction in 2D OK
