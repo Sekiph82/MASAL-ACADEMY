@@ -1741,7 +1741,7 @@
        },
        {
         "id": "c",
-        "text": "Defne'nin akşamları kesin üşüyeceğini söylüyor.",
+        "text": "Defne'nin akşamları hırkası olsa da olmasa da kesin üşüyeceğini söylüyor.",
         "error": "E_CONDITION",
         "why": "Üşümek, hırkayı almama şartına bağlı. Defne hırkayı alırsa bu sonuç gerçekleşmez."
        }
@@ -2496,7 +2496,7 @@
        },
        {
         "id": "c",
-        "text": "Yünün o anda ıslak olduğu kesin bilgi olarak veriliyor.",
+        "text": "Yünün o anda gerçekten ıslak olduğu, Hatice Teyze tarafından kesin bir bilgi olarak veriliyor.",
         "error": "E_CONDITION",
         "why": "Hatice Teyze yünün ıslak olduğunu söylemiyor; ıslandığında ne olacağını söylüyor. Şartı gerçekleşmiş bir olay sandın."
        }
@@ -3341,7 +3341,7 @@
        },
        {
         "id": "b",
-        "text": "Teyzem beni sabah dokuzda kesinlikle alacak.",
+        "text": "Teyzem beni sabah dokuzda kapıdan kesinlikle gelip alacak.",
         "error": "E_CONDITION",
         "why": "Teyzenin gelişi ailenin iznine bağlı; 'kesinlikle' diyerek şartı düşürdün ve izin konusunu atladın."
        },
@@ -3982,7 +3982,7 @@
        },
        {
         "id": "b",
-        "text": "Soldaki mavi etiketli 'Tadım' tepsisinden.",
+        "text": "Soldaki mavi etiketli 'Tadım' tepsisinden, herkes gibi.",
         "error": "E_VISUAL",
         "why": "Görselde iki tepsi var; 4. cümle süt alerjisi olanlar için ayrı tepsi hazırlanacağını söylüyor. Ayrı tepsi, kırmızı etiketli olan."
        },
@@ -4123,13 +4123,13 @@
        },
        {
         "id": "b",
-        "text": "Tavayı en iyi yetişkinler kullanır; çocuklar da isterse tek başına kullanabilir.",
+        "text": "Tavayı en iyi yetişkinler kullanır; ama çocuklar da isterse tek başına kullanabilir.",
         "error": "E_LIMIT",
         "why": "'yalnız' tavayı kullanmayı yetişkin yardımıyla sınırlıyor; tek başına kullanma bu sınırın dışında kalıyor."
        },
        {
         "id": "c",
-        "text": "Tavayı yalnız yetişkinler kullanabilir; çocuklar yardım edemez.",
+        "text": "Tavayı yalnız yetişkinler kullanabilir; çocuklar tavanın başında yardım bile edemez.",
         "error": "E_LIMIT",
         "why": "Sınırın kapsamını yanlış kurdun: Kural çocukları dışarıda bırakmıyor, tavanın yetişkinin yardımıyla kullanılmasını istiyor."
        }
@@ -4260,7 +4260,7 @@
        },
        {
         "id": "b",
-        "text": "Evet: duyuruda 'tadına bakmayın' diye bir cümle yok.",
+        "text": "Evet: duyuruda 'tadına bakmayın' diye açık bir yasak cümlesi hiç yok.",
         "error": "E_LIMIT",
         "why": "Sınırlandırma ifadesi yasakları tek tek saymaz; 'yalnız kokusundan' dendiğinde koku dışındaki yollar dışarıda kalır."
        },
@@ -4383,12 +4383,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Parkın ortasındaki yeşil bayraklı büyük çınar ağacının altında.",
+        "text": "Yeşil bayraklı büyük çınar ağacının altında.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Girişteki mavi kapının yanında.",
+        "text": "Haritada girişi gösteren mavi kapının hemen yanında.",
         "error": "E_VISUAL",
         "why": "Haritada mavi kapı girişi gösteriyor; 3. cümle sofranın yeşil bayrakla gösterilen çınar ağacının altında kurulacağını söylüyor."
        },
@@ -4703,7 +4703,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Hayır: 'artık' toplantı gününün değiştiğini gösteriyor; kulüp daha önce başka bir gün toplanıyordu.",
+        "text": "Hayır: 'artık' toplantı gününün değiştiğini, önceden başka bir gün olduğunu gösteriyor.",
         "correct": true
        },
        {
@@ -4714,7 +4714,7 @@
        },
        {
         "id": "c",
-        "text": "Hayır: kulüp daha önce perşembe günleri toplanıyordu.",
+        "text": "Hayır: kulüp daha önce perşembe günleri toplanıyordu; 'artık' sözü bunu açıkça gösteriyor.",
         "error": "E_OVERREACH",
         "why": "'artık' yalnız önceki günün salı olmadığını gösterir; hangi gün olduğunu söylemez. Perşembe, ifadenin izin verdiğinden fazlası."
        }
@@ -5141,7 +5141,7 @@
        },
        {
         "id": "c",
-        "text": "Biliyor: Bora özür dilediği için Kerem artık kırgın değil.",
+        "text": "Biliyor: Bora notta özür dilediği için Kerem artık ona hiç kırgın değil.",
         "error": "E_OVERREACH",
         "why": "Notta Kerem'in kırgınlığının geçtiğine dair bir söz yok; 'Eğer hâlâ kırgınsan' tam tersine bunun belirsiz olduğunu gösteriyor."
        }
@@ -5164,7 +5164,7 @@
        },
        {
         "id": "c",
-        "text": "Ancak Kerem teneffüste konuşmaya gelirse.",
+        "text": "Ancak Kerem teneffüste konuşmaya gelirse topu ona atacak.",
         "error": "E_CONDITION",
         "why": "Topu atma sözü hiçbir şarta bağlanmamış; şart yalnız 'konuşalım' önerisine ait."
        }
@@ -5669,18 +5669,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Kardeş sınıfın şenliğe davet edilmesi henüz kesin değil; ilk mektuplara cevap gelmesine bağlı.",
+        "text": "Kardeş sınıfın davet edilmesi henüz kesin değil; ilk mektuplara gelecek cevaba bağlı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Kardeş sınıf bahar şenliğine kesinlikle gelecek.",
+        "text": "Kardeş sınıf, mektuplar yazıldığı için bahar şenliğine kesinlikle gelecek.",
         "error": "E_CONDITION",
         "why": "Davet 'cevap gelirse' şartına bağlı; haber davetin yapıldığını söylemiyor, kardeş sınıfın geleceğini hiç söylemiyor."
        },
        {
         "id": "c",
-        "text": "İlk mektuplara cevap gelmeyecek.",
+        "text": "İlk mektuplara cevap gelmeyecek, bu yüzden kardeş sınıf şenliğe davet edilmeyecek.",
         "error": "E_OVERREACH",
         "why": "Şart, cevabın gelip gelmeyeceğini söylemez; yalnız gelirse ne olacağını söyler."
        }
@@ -5790,18 +5790,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Hayır: davetiye yalnızca Çınar Sokağı'nda oturan ailelere dağıtıldı; Melis karşı sokakta oturuyor.",
+        "text": "Hayır: davetiye yalnızca Çınar Sokağı'nda oturanlara dağıtıldı; Melis karşı sokakta oturuyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Evet: davetiye onun kapısının önünde bulundu.",
+        "text": "Evet: davetiye onun kapısının önünde bulunduğuna göre ona da gönderilmiş.",
         "error": "E_OVERREACH",
         "why": "Davetiyenin nerede bulunduğu, kime gönderildiğini göstermez. 'yalnızca bu sokakta oturan aileler' karşı sokaktakileri dışarıda bırakıyor."
        },
        {
         "id": "c",
-        "text": "Davetiye bunu söylemiyor.",
+        "text": "Davetiye Melis'in adını hiç anmadığı için bu konuda bir şey söylemiyor; bilemeyiz.",
         "error": "E_LITERAL",
         "why": "Melis'in adı geçmiyor ama 'yalnızca' sınırın dışındakileri de belirler: Çınar Sokağı'nda oturmayan bir aileye davetiye dağıtılmadı."
        }
@@ -5933,18 +5933,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Hayır: 'yeter ki' zarfı vermeyi, içinde ne yazdığını doğru söyleme şartına bağlıyor; Mira bu şartı sağlayamıyor.",
+        "text": "Hayır: 'yeter ki' zarfı vermeyi içeriği doğru söyleme şartına bağlıyor; Mira bu şartı sağlayamıyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Evet: Hasan Bey zarfı sahibine vereceğini söylüyor.",
+        "text": "Evet: Hasan Bey duyuruda, bulduğu bu zarfı sahibine her durumda mutlaka geri vereceğini açıkça söylüyor.",
         "error": "E_CONDITION",
         "why": "Verme sözü bir şarta bağlı: 'yeter ki içinde ne yazdığını doğru söylesin'. Şart sağlanmadan söz geçerli olmaz."
        },
        {
         "id": "c",
-        "text": "Evet, ama ancak akşam altıdan sonra.",
+        "text": "Evet, ama ancak zarf akşam saat altıda muhtarlığa götürüldükten sonra alınabilir.",
         "error": "E_DETAIL",
         "why": "Saat altı, zarfın muhtarlığa gideceği zamanı gösteriyor; zarfı almanın şartı içeriği doğru söylemek."
        }
@@ -6171,7 +6171,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Bu plana göre olamaz: gönüllüler cumartesi saat yedide parkta olmalı; Ali'nin kursu yedi buçukta bitiyor.",
+        "text": "Olamaz: gönüllüler cumartesi saat yedide parkta olmalı; Ali'nin kursu yedi buçukta bitiyor.",
         "correct": true
        },
        {
@@ -6182,7 +6182,7 @@
        },
        {
         "id": "c",
-        "text": "Olabilir: iki gönüllüye ihtiyaç var, Ali de onlardan biri olur.",
+        "text": "Olabilir: masaları kurmak için iki gönüllüye ihtiyaç var, Ali de onlardan biri olabilir.",
         "error": "E_CONDITION",
         "why": "İhtiyaç olması yetmez; gönüllü olmanın koşulu cumartesi yedide parkta olmak. Ali bu koşulu sağlayamıyor."
        }
@@ -6294,13 +6294,13 @@
        },
        {
         "id": "b",
-        "text": "7 numaralı evde.",
+        "text": "Bulunduğu gibi, hâlâ 7 numaralı evde bekliyor.",
         "error": "E_CONDITION",
         "why": "Termos 7 numaralı evde yalnız pazartesi akşamına kadar bekliyor; kimse gelmezse 5. cümledeki sonuç gerçekleşir."
        },
        {
         "id": "c",
-        "text": "Bunu bilmek mümkün değil.",
+        "text": "Bunu bilmek mümkün değil; ilan salı günü için bir şey söylemiyor.",
         "error": "E_LITERAL",
         "why": "5. cümledeki şart salı sabahı için bir sonuç veriyor: Pazartesi akşamına kadar kimse gelmediyse termos kayıp eşya kutusundadır."
        }
@@ -6433,12 +6433,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Hayır: 'Varsayalım ki' bunun düşünülen bir durum olduğunu gösteriyor; 6. cümle de üssün hayalî olduğunu açıkça söylüyor.",
+        "text": "Hayır: 'Varsayalım ki' düşünülen bir durumu gösteriyor; 6. cümle de üssün hayalî olduğunu söylüyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Evet: okuyan Ay'daki üste bir gün geçiriyor.",
+        "text": "Evet: kartı okuyan kişi Ay'daki üste gerçekten bir gün geçiriyor, kart bunu anlatıyor.",
         "error": "E_HYPOTHESIS",
         "why": "'Varsayalım ki' ile başlayan cümle olmuş bir olayı değil, düşünmemiz istenen bir durumu anlatır. Varsayımı gerçek olay sandın."
        },
@@ -7025,18 +7025,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Bir hafta hiç güneş görülmeyen bir durum tartışma için düşünülüyor; böyle bir hafta yaşanmadı.",
+        "text": "Güneşsiz bir hafta tartışma için düşünülüyor; böyle bir hafta yaşanmadı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Geçen hafta hiç güneş görmedik.",
+        "text": "Geçen yedi gün güneşi bir kez bile görmedik; gökyüzü hep bulutluydu.",
         "error": "E_HYPOTHESIS",
         "why": "'Varsayalım ki' bu haftanın yaşandığını değil, düşünülmesini istiyor. Varsayımı olmuş bir olay sandın."
        },
        {
         "id": "c",
-        "text": "Gelecek hafta güneş çıkmayacak.",
+        "text": "Gelecek hafta boyunca güneş hiç çıkmayacak; hava tahmini böyle diyor.",
         "error": "E_HYPOTHESIS",
         "why": "Kart bir hava tahmini vermiyor; tartışma için bir durum kuruyor."
        }
@@ -8108,7 +8108,7 @@
        },
        {
         "id": "c",
-        "text": "Dedenin hem kâğıda yazması hem de mesaj göndermesi.",
+        "text": "Dedenin hem mektubu kâğıda yazması hem de torununa mesaj göndermesi.",
         "error": "E_CONTRAST",
         "why": "'hâlbuki' ekleme yapmaz; dede mesaj göndermedi, gönderebileceğini söylüyor."
        }

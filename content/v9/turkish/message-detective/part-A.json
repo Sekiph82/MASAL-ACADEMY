@@ -1486,7 +1486,7 @@
      },
      {
       "id": "b",
-      "text": "Kar için en çok sözcüğü köylerde yaşayanlar bilir.",
+      "text": "Kar için en çok sözcüğü her zaman köylerde yaşayan insanlar bilir.",
       "error": "E_ASSUME",
       "why": "Mektupta böyle bir karşılaştırma yok; nene yalnız kendi köyünde kullanılan iki sözcüğü anlatıyor."
      },
@@ -1581,7 +1581,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Kâğıt, 2. adım: Metin 'çoğunun' diyor; 'hiçbir' demek, söyleyeni bilinen ninnileri de yok saymaktır.",
+      "text": "Kâğıt, 2. adım: Metin 'çoğunun' diyor; 'hiçbir' demek, istisnaları yok saymaktır.",
       "correct": true
      },
      {
@@ -1598,7 +1598,7 @@
      },
      {
       "id": "d",
-      "text": "Kâğıt, 1. adım: Görseldeki şarkı söyleyen büyük, söyleyenin bilindiğini gösterir.",
+      "text": "Kâğıt, 1. adım: Görseldeki şarkı söyleyen büyük, ninninin söyleyeninin bilindiğini gösterir.",
       "error": "E_VISUAL",
       "why": "Görsel bir ninninin söylendiği anı gösteriyor; ninniyi ilk kimin söylediği hakkında bilgi vermiyor."
      }
@@ -2232,7 +2232,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Kâğıt, 3. adım: Takılan öğrenci kartı bırakmaz; tekerlemeyi baştan bir kez daha söyler.",
+      "text": "Kâğıt, 3. adım: Takılan öğrenci kartı bırakmaz, tekerlemeyi baştan söyler.",
       "correct": true
      },
      {
@@ -2249,7 +2249,7 @@
      },
      {
       "id": "d",
-      "text": "İki özet de doğru; takılınca ne yapılacağı kurallarda yazmıyor.",
+      "text": "İki özet de doğru; takılan öğrencinin ne yapacağı kurallarda hiç yazmıyor.",
       "error": "E_DETAIL",
       "why": "3. cümle takılan öğrencinin ne yapacağını açıkça söylüyor."
      }
@@ -2319,12 +2319,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Kâğıdın köşesine gerçek adını ve soyadını yazması",
+        "text": "Köşeye gerçek adını ve soyadını yazması",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Şiirini çizgisiz kâğıda temize çekmesi",
+        "text": "Şiirini çizgisiz bir kâğıda temize çekmesi",
         "error": "E_INSTRUCTION",
         "why": "1. cümle tam olarak bunu istiyor; Defne burada yönergeye uymuş."
        },
@@ -2901,7 +2901,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Zarf, 2. adım: Metin süslü sözlerin gerekmediğini söylüyor; süslü konuşanların içten olmadığını söylemiyor.",
+      "text": "Zarf, 2. adım: Metin süslü sözlerin gerekmediğini söylüyor; süslü konuşanın içten olmadığını değil.",
       "correct": true
      },
      {
@@ -2918,7 +2918,7 @@
      },
      {
       "id": "d",
-      "text": "İkisi de doğru; ikisi de aynı cümleyi seçmiş.",
+      "text": "İkisi de doğru; ikisi de merceği mesajın açıkça yazdığı aynı cümleye doğru koymuş.",
       "error": "E_ASSUME",
       "why": "Aynı cümleyi seçmek yetmez; kartta yazan da cümlenin söylediğiyle aynı olmalı. Zarf'ın kartı metinde olmayan bir yargı ekliyor."
      }
@@ -3019,7 +3019,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Öğrencinin o hafta öğrendiği yeni bir sözcük",
+        "text": "O hafta öğrenilen yeni bir sözcük",
         "correct": true
        },
        {
@@ -3030,7 +3030,7 @@
        },
        {
         "id": "c",
-        "text": "Sözcüklerin anlamları",
+        "text": "Sözcüklerin sözlükteki anlamları ve örnek cümleleri",
         "error": "E_ASSUME",
         "why": "Haberde anlam yazıldığı söylenmiyor; görselde de her yaprakta tek bir sözcük var."
        }
@@ -3216,7 +3216,7 @@
        },
        {
         "id": "d",
-        "text": "Karlı bir dağın yamacında kayak yapan çocuklar",
+        "text": "Karlı bir dağın yamacında kayak yapan küçük çocuklar",
         "error": "E_VISUAL",
         "why": "Kartpostalda kardan ya da kayaktan söz edilmiyor."
        }
@@ -3608,7 +3608,7 @@
        },
        {
         "id": "c",
-        "text": "Kamış kalemi mürekkebe batırıp denemeli.",
+        "text": "Kamış kalemi mürekkebe batırıp kendisi denemeli.",
         "error": "E_ASSUME",
         "why": "3. cümle kamış kalemin nasıl kullanıldığını anlatıyor; ziyaretçiye deneme izni vermiyor, 4. cümle dokunmayı da yasaklıyor."
        }
@@ -3684,7 +3684,7 @@
        },
        {
         "id": "b",
-        "text": "Pul sol üst köşeye yapıştırılmalıydı.",
+        "text": "Pul, zarfın sağ üstüne değil sol üst köşesine yapıştırılmalıydı.",
         "error": "E_VISUAL",
         "why": "2. cümle ve görsel pul kutucuğunun sağ üst köşede olduğunu gösteriyor; Zarf'ın pulu doğru yerde."
        },
@@ -3844,12 +3844,12 @@
       "options": [
        {
         "id": "a",
-        "text": "'kesinlikle' Baran'ın geleceğinden emin olduğunu gösterir; 'belki' takılınca geleceği belirsizleşir ve ekip anahtarsız kalabilir.",
+        "text": "'kesinlikle' Baran'ın geleceğinden emin olduğunu gösterir; 'belki' ile gelişi belirsizleşir, ekip anahtarsız kalabilir.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "İki cümle aynı şeyi söyler; yalnız bir sözcük değişti.",
+        "text": "İki cümle aynı şeyi söyler; yalnız bir sözcük değişti, cümlenin anlamı ise hiç değişmedi.",
         "error": "E_CERTAINTY",
         "why": "Sahne değişti: yeşil tik soru işaretine döndü. Kesinlik ifadesi gidince Baran'ın emin olduğu bilgisi de gidiyor."
        },
@@ -4164,12 +4164,12 @@
       "options": [
        {
         "id": "a",
-        "text": "İstek yine var ama kesinlik vurgusu zayıflar; cümlenin devamı spor ayakkabının yine gerektiğini söyler.",
+        "text": "İstek yine var ama kesinlik vurgusu zayıflar; devamı spor ayakkabının yine gerektiğini söyler.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Spor ayakkabı da şapka gibi isteğe bağlı olur.",
+        "text": "Spor ayakkabı da tıpkı şapka gibi isteğe bağlı olur; isteyen onu hiç giymeyebilir.",
         "error": "E_CERTAINTY",
         "why": "Çip çıksa da 'okul ayakkabısıyla kimse koşmayacak' sözü kuralı koruyor; değişen yalnız vurgunun gücü."
        },
@@ -5212,18 +5212,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Birinci sınıflara: Meclise okulun en küçükleri de katılmış; bu beklenmedik bir katılım.",
+        "text": "Birinci sınıflara: Okulun en küçükleri de meclise katılmış; bu beklenmedik.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Toplantılara: Meclis toplantıları çok önemliydi.",
+        "text": "Toplantılara: Meclis toplantıları o yıl her zamankinden çok daha önemliydi.",
         "error": "E_EMPHASIS",
         "why": "'bile' önündeki ögeyi, yani 'okulun en küçükleri, birinci sınıflar'ı öne çıkarıyor; toplantıların önemi söylenmiyor."
        },
        {
         "id": "c",
-        "text": "Meclis toplantılarına yalnız birinci sınıflar katıldı.",
+        "text": "Meclis toplantılarına yalnız birinci sınıflar katıldı; başka sınıftan kimse gelmedi.",
         "error": "E_FUNCTION",
         "why": "'bile' sınır koymaz; 'en beklenmeyenler de' der. 3. cümleye göre meclis öğrencilerden oluşuyor; yalnız birinci sınıflardan değil."
        }
@@ -5350,12 +5350,12 @@
       "options": [
        {
         "id": "a",
-        "text": "'öncelikle' fren kontrolünü programın ilk sırasına koyar; 'özellikle' ise onun en çok önem verilen konu olduğunu söyler.",
+        "text": "'öncelikle' fren kontrolünü ilk sıraya koyar; 'özellikle' onu en önemli konu yapar.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Hiçbir şey değişmez; ikisi de 'yalnızca frenler gösterilecek' demektir.",
+        "text": "Hiçbir şey değişmez; ikisi de 'yalnızca frenler gösterilecek' anlamına gelir, başka konu yok.",
         "error": "E_FUNCTION",
         "why": "İki ifade de sınır koymaz; 2. cümleye göre lastik ve zincir de öğretilecek. Sahnede de fren kartı ya parlıyor ya en üste çıkıyor; öbür kartlar yerinde."
        },
@@ -5663,13 +5663,13 @@
        },
        {
         "id": "b",
-        "text": "Fenerlerin parkta dağıtılması",
+        "text": "Fenerlerin parkta çocuklara tek tek dağıtılması",
         "error": "E_VISUAL",
         "why": "Fener dağıtımı 4. cümlede yazıyor ve görselde yok; görsel 3. cümleye eşlik ediyor."
        },
        {
         "id": "c",
-        "text": "Rıza Dede'nin elinde baston olması",
+        "text": "Rıza Dede'nin elinde bir baston tutarak durması",
         "error": "E_VISUAL",
         "why": "Baston görselde var ama tek başına şaşkınlığı göstermiyor; çocukların bakışı, katılımın beklenmedik olduğunu gösteriyor."
        }
@@ -6119,7 +6119,7 @@
        },
        {
         "id": "c",
-        "text": "Kutlama günü isteğe bağlı; asıl önemli olan nota resim çizmek.",
+        "text": "Kutlama günü isteğe bağlı; asıl önemli olan nota renkli bir resim çizmek ve süslemek.",
         "error": "E_CERTAINTY",
         "why": "3. cümlede 'mutlaka' var; gün kesin isteniyor. Resimden söz edilmiyor."
        }

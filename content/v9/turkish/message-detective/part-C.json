@@ -2086,12 +2086,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Bulutlu bir havada teleskopla gözlem yapamayız; böyle olursa sınıfa geçip gökyüzüyle ilgili bir belgesel izleriz.",
+        "text": "Bulutlu havada teleskopla gözlem yapamayız; öyle olursa sınıfta gökyüzüyle ilgili bir belgesel izleriz.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Hava bulutlu olacağı için gözlem yapılmayacak ve sınıfta belgesel izlenecek.",
+        "text": "Hava bulutlu olacağı için teleskopla gözlem yapılmayacak ve onun yerine sınıfta belgesel izlenecek.",
         "error": "E_CONDITION",
         "why": "Davetiye havanın bulutlu olacağını söylemiyor; yalnız bulutlu olursa ne yapılacağını söylüyor. Bu kart şartı olmuş bir olay gibi kuruyor."
        },
@@ -2103,7 +2103,7 @@
        },
        {
         "id": "d",
-        "text": "Hava açık olursa sınıfta belgesel izleyeceğiz.",
+        "text": "Hava açık olursa teleskopları bırakıp içeride bir belgesel film izleyeceğiz.",
         "error": "E_DETAIL",
         "why": "Belgesel bulutlu hava için düşünülen plan; hava açıksa teleskoplarla kraterler incelenecek. Kart iki durumu karıştırmış."
        }
@@ -2403,7 +2403,7 @@
        },
        {
         "id": "c",
-        "text": "Evet; bildikleri için Elif bant sarmayı önerdi.",
+        "text": "Evet; ekip bunu bildiği için Elif tekerleklere bant sarmayı önerdi.",
         "error": "E_OVERREACH",
         "why": "Elif'in önerisi denemeden sonra geldi (4. cümle). 'Sanıyorduk' ve 'meğer' ekibin önceden bilmediğini gösteriyor."
        },
@@ -2598,12 +2598,12 @@
       "options": [
        {
         "id": "a",
-        "text": "fakat — güçlü motor iyi bir haber, kısa kablo ise bu habere karşı duran bir sorun.",
+        "text": "fakat — güçlü motor iyi bir haber; kısa kablo ise ona karşı duran bir sorun.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "hatta — kısa kablo da motorun bir başka iyi özelliği.",
+        "text": "hatta — kısa kablo da tıpkı güç gibi motorun bir başka iyi özelliği olarak sayılıyor.",
         "error": "E_CONTRAST",
         "why": "Kısa kablo motoru kutuya takmayı zorlaştırıyor; iyi bir özellik değil. 'Hatta' öncekini güçlendiren bir bilgi ekler; burada iki bilgi birbirine karşı duruyor."
        },
@@ -2645,12 +2645,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Hayır; 'Diyelim ki' bir varsayım kuruyor, 3. cümle de kablolar uzatılmadan motorun takılmamasını istiyor.",
+        "text": "Hayır; 'Diyelim ki' varsayım kuruyor, 3. cümle de kablolar uzatılmadan motorun takılmamasını istiyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Evet; motor takıldı ve kol tam açılmıyor.",
+        "text": "Evet; motor kutuya takıldı ve kol bu yüzden tam açılmıyor, 4. cümle bunu söylüyor.",
         "error": "E_HYPOTHESIS",
         "why": "'Diyelim ki' ile başlayan cümle olmamış bir durumu düşünüyor. Motor perşembeyi bekliyor."
        },
@@ -2895,7 +2895,7 @@
       "options": [
        {
         "id": "a",
-        "text": "2. ve 3. cümleler: Tabla çok ısınır, yazıcı çalışırken tablaya asla dokunulmaz.",
+        "text": "2. ve 3. cümleler: Tabla çok ısınır, çalışırken tablaya asla dokunulmaz.",
         "correct": true
        },
        {
@@ -2906,7 +2906,7 @@
        },
        {
         "id": "c",
-        "text": "Görsel, tablanın kırmızı renkte olduğunu söylüyor.",
+        "text": "Görsel, tablanın kırmızı renkte olduğunu ve bu yüzden tehlikeli olduğunu söylüyor.",
         "error": "E_VISUAL",
         "why": "Kırmızı, uyarı simgesinin rengi; metin de tablanın renginden değil, ısınmasından söz ediyor."
        }
@@ -3016,7 +3016,7 @@
        },
        {
         "id": "b",
-        "text": "Okul bahçesinde; yağmur yağmazsa eski plan geçerli olur.",
+        "text": "Okul bahçesinde; yağmur yağmazsa duyurudaki eski plan yine geçerli olur.",
         "error": "E_CONDITION",
         "why": "6. cümle bu tahmini kapatıyor: 'hava güneşli olsa bile' yer değişmeyecek. Yeni yer kesin."
        },
@@ -3768,7 +3768,7 @@
        },
        {
         "id": "b",
-        "text": "Evet; üç koli doldu.",
+        "text": "Evet; afişe göre üç koli de ağzına kadar doldu.",
         "error": "E_POSSIBILITY",
         "why": "'Neredeyse doldu' dolmaya çok az kaldığını ama dolmadığını söyler."
        },
@@ -4082,18 +4082,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Kulüp bu yıl ilçe turnuvasına katılmayacak; turnuva bu yıl hiç düzenlenmiyor.",
+        "text": "Kulüp bu yıl turnuvaya katılmayacak; turnuva bu yıl hiç düzenlenmiyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Kulüp başvuru tarihini kaçırdığı için turnuvaya katılamayacak.",
+        "text": "Kulüp başvuru tarihini kaçırdığı için bu yıl turnuvaya katılamayacak.",
         "error": "E_ASSUME",
         "why": "3. cümle bu düşünceyi açıkça reddediyor: 'durum öyle değil'. Sebep, turnuvanın bu yıl düzenlenmemesi."
        },
        {
         "id": "c",
-        "text": "Kulüp turnuvaya katılacak ama Ilgın buna üzülüyor.",
+        "text": "Kulüp turnuvaya yine katılacak ama Ilgın bu duruma çok üzülüyor.",
         "error": "E_NEGATION",
         "why": "'Katılamayacağız' olumsuzdur; kulüp turnuvaya gitmiyor. Ilgın'ın üzüntüsü gidilemediği için."
        }
@@ -6304,7 +6304,7 @@
        },
        {
         "id": "c",
-        "text": "kesinlikle — gördükleri şeyin doğru olduğunu söylemek gerekiyor.",
+        "text": "kesinlikle — gördükleri şeyin doğru olduğunu açıkça söylemek gerekiyor.",
         "error": "E_CONTRAST",
         "why": "Gördükleri zaten olmuş bir olay; eksik olan, Asya'nın düşüncesiyle bu olayın zıt olduğunu gösteren ifade."
        }
@@ -7304,13 +7304,13 @@
        },
        {
         "id": "b",
-        "text": "özellikle — bir kitabı öne çıkarmak gerekiyor.",
+        "text": "özellikle — değiş tokuşta bir kitabı ötekilerden öne çıkarmak gerekiyor.",
         "error": "E_LIMIT",
         "why": "'Özellikle' öne çıkarır ama sınır koymaz; bir öğrenci beş kitap da getirebilir. İlan sayıyı sınırlamak istiyor."
        },
        {
         "id": "c",
-        "text": "belki — kaç kitap getirileceği belli değil.",
+        "text": "belki — her öğrencinin değiş tokuşa kaç kitap getireceği henüz belli değil.",
         "error": "E_USE",
         "why": "İlan bir kural koyuyor; 'belki' kuralı tahmine çevirir ve kimse kaç kitap getireceğini bilemez."
        }
@@ -7469,13 +7469,13 @@
      },
      {
       "id": "c",
-      "text": "Nektar: arıların tüylerine yapışan çiçek tozu.",
+      "text": "Nektar: arıların çiçekten çiçeğe giderken tüylerine yapışan çiçek tozu.",
       "error": "E_DETAIL",
       "why": "Kartta nektar tanımlanmıyor; tüylere yapışan şey çiçek tozu (2. cümle)."
      },
      {
       "id": "d",
-      "text": "Tozlaşma: bitkilerin meyve vermesi.",
+      "text": "Tozlaşma: bitkilerin çiçek açtıktan sonra meyve vermesi.",
       "error": "E_ASSUME",
       "why": "5. cümle tozlaşma olmadan birçok bitkinin meyve veremeyeceğini söylüyor; ama tozlaşmanın tanımı bu değil. Tanım 1. cümlede."
      }
@@ -7542,7 +7542,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Sahnenin sol tarafında; metin 6. sınıfların mavi alanda olduğunu, kroki de mavi alanın sahnenin solunda olduğunu gösteriyor.",
+      "text": "Sahnenin solunda; metin mavi alanı söylüyor, kroki de mavi alanı sahnenin solunda gösteriyor.",
       "correct": true
      },
      {
@@ -7559,7 +7559,7 @@
      },
      {
       "id": "d",
-      "text": "Metinde yazmadığı için bilinemez.",
+      "text": "Metin yalnız alanın rengini söylüyor, yeri açıkça yazmıyor; bu yüzden standın yeri bilinemez.",
       "error": "E_ASSUME",
       "why": "Metin 'mavi alan' diyor, kroki mavi alanın yerini gösteriyor; ikisi birlikte cevabı veriyor."
      }
@@ -7755,7 +7755,7 @@
      },
      {
       "id": "d",
-      "text": "Yatılı okulda yaşamak çok zordur.",
+      "text": "Yatılı okulda ailesinden uzak yaşamak bir çocuk için çok zordur.",
       "error": "E_ASSUME",
       "why": "Mektupta böyle bir yargı yok; Deniz başta zorlandığını anlatıyor ama mesajı güvenle ilgili."
      }

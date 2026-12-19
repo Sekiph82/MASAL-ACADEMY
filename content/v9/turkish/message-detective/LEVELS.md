@@ -86,7 +86,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
 - **Kanıt:** cümle [3] — “Bence bir dili zengin yapan şey”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Bir dil, insanların gördüğü farkları anlatacak sözcükleri bulabildikçe zengin olur.
-  - ✘ Kar için en çok sözcüğü köylerde yaşayanlar bilir. — `E_ASSUME`: Mektupta böyle bir karşılaştırma yok; nene yalnız kendi köyünde kullanılan iki sözcüğü anlatıyor.
+  - ✘ Kar için en çok sözcüğü her zaman köylerde yaşayan insanlar bilir. — `E_ASSUME`: Mektupta böyle bir karşılaştırma yok; nene yalnız kendi köyünde kullanılan iki sözcüğü anlatıyor.
   - ✘ Deniz defterini bayramda nenesine getirmelidir. — `E_MAIN`: Bu, 5. cümledeki bir istek; mektupta açıkça söylenen düşünce değil.
   - ✘ 'Lapa kar' sözcüğü 'serpinti'den daha güzeldir. — `E_ASSUME`: Nene iki sözcüğü karşılaştırıp hangisinin güzel olduğunu söylemiyor.
   - 🔍 **Mercek:** cümle 3
@@ -104,10 +104,10 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
 - **Çözüm:** Hata Kâğıt'ın 2. adımında: Metin ninnilerin çoğunun söyleyeninin bilinmediğini söyler; 'hiçbiri' demek metinde yazmayan bir genelleme yapmaktır. Doğru: 'Ninnilerin çoğunun söyleyeni bilinmez.'
 - **Kanıt:** cümle [3] — “Ninnilerin çoğunun söyleyeni bilinmez”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Kâğıt, 2. adım: Metin 'çoğunun' diyor; 'hiçbir' demek, söyleyeni bilinen ninnileri de yok saymaktır.
+  - ✔ Kâğıt, 2. adım: Metin 'çoğunun' diyor; 'hiçbir' demek, istisnaları yok saymaktır.
   - ✘ Zarf, 1. adım: Merceği 2. cümleye koymalıydı. — `E_EVIDENCE`: 2. cümle sözlerin tekrarından söz ediyor; söyleyen hakkındaki bilgi 3. cümlede.
   - ✘ İkisi de doğru; 'çoğu' ile 'hepsi' aynı anlama gelir. — `E_DETAIL`: 'Çoğu' birkaçının dışarıda kalabileceğini gösterir; 'hepsi' ya da 'hiçbiri' istisna bırakmaz.
-  - ✘ Kâğıt, 1. adım: Görseldeki şarkı söyleyen büyük, söyleyenin bilindiğini gösterir. — `E_VISUAL`: Görsel bir ninninin söylendiği anı gösteriyor; ninniyi ilk kimin söylediği hakkında bilgi vermiyor.
+  - ✘ Kâğıt, 1. adım: Görseldeki şarkı söyleyen büyük, ninninin söyleyeninin bilindiğini gösterir. — `E_VISUAL`: Görsel bir ninninin söylendiği anı gösteriyor; ninniyi ilk kimin söylediği hakkında bilgi vermiyor.
   - 🔍 **Mercek:** cümle 3
   - _Gösterilen — Kâğıt:_ 1. Mercek: 3. cümle. 2. Cevap: Hiçbir ninninin söyleyeni bilinmez.
   - _Gösterilen — Zarf:_ 1. Mercek: 3. cümle. 2. Cevap: Ninnilerin çoğunun söyleyeni bilinmez; sözler dilden dile aktarılır.
@@ -233,10 +233,10 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
 - **Çözüm:** Hata Kâğıt'ın 3. adımındadır. 3. cümle: 'Tekerlemede takılan öğrenci kartı bırakmaz; tekerlemeyi baştan bir kez daha söyler.' Düzeltilmiş adım: 'Takılırsan kartı bırakma, tekerlemeyi baştan bir kez daha söyle.'
 - **Kanıt:** cümle [3] — “Tekerlemede takılan öğrenci kartı bırakmaz”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Kâğıt, 3. adım: Takılan öğrenci kartı bırakmaz; tekerlemeyi baştan bir kez daha söyler.
+  - ✔ Kâğıt, 3. adım: Takılan öğrenci kartı bırakmaz, tekerlemeyi baştan söyler.
   - ✘ Zarf, 2. adım: Kart, tekerleme söylendikten sonra gösterilir. — `E_INSTRUCTION`: 4. cümle kartın tekerlemeyi söylemeden önce gösterildiğini söylüyor; Zarf'ın sırası doğru.
   - ✘ Zarf, 3. adım: Takılan öğrenci yarıştan çıkar. — `E_ASSUME`: Kurallarda yarıştan çıkmak diye bir şey yok.
-  - ✘ İki özet de doğru; takılınca ne yapılacağı kurallarda yazmıyor. — `E_DETAIL`: 3. cümle takılan öğrencinin ne yapacağını açıkça söylüyor.
+  - ✘ İki özet de doğru; takılan öğrencinin ne yapacağı kurallarda hiç yazmıyor. — `E_DETAIL`: 3. cümle takılan öğrencinin ne yapacağını açıkça söylüyor.
   - 🔍 **Mercek:** cümle 3
   - _Gösterilen — Kâğıt:_ 1. Takımlar tek sıra olur. 2. Kartı al, takımına göster, tekerlemeyi söyle. 3. Takılırsan kartı arkadaşına ver, o devam etsin.
   - _Gösterilen — Zarf:_ 1. Takımlar tek sıra olur. 2. Kartı takımına göster, tekerlemeyi söyle, kartı arkadaşına ver. 3. Takılırsan tekerlemeyi baştan bir kez daha söyle.
@@ -253,8 +253,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
 - **Kanıt:** cümle [2, 4] — “şiirini kulüp öğretmeninin masasındaki sarı kutuya bırak”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Uymayan iş) · secim
-    - ✔ Kâğıdın köşesine gerçek adını ve soyadını yazması
-    - ✘ Şiirini çizgisiz kâğıda temize çekmesi — `E_INSTRUCTION`: 1. cümle tam olarak bunu istiyor; Defne burada yönergeye uymuş.
+    - ✔ Köşeye gerçek adını ve soyadını yazması
+    - ✘ Şiirini çizgisiz bir kâğıda temize çekmesi — `E_INSTRUCTION`: 1. cümle tam olarak bunu istiyor; Defne burada yönergeye uymuş.
     - ✘ Adını sağ alt köşeye yazması — `E_DETAIL`: Yer doğru, yazılan şey yanlış: 2. cümle sağ alt köşeye ad değil, takma ad yazılmasını istiyor.
     - 🔍 **Mercek:** cümle 2
   - Adım 2 (Nereye?) · secim
@@ -363,10 +363,10 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
 - **Çözüm:** Hata Zarf'ın 2. adımındadır: 4. cümle 'süslü sözler gerekmez' der; süslü konuşanlar hakkında bir yargı bildirmez. Zarf metinde yazmayan bir yargı eklemiştir. Kâğıt'ın kartı doğrudur.
 - **Kanıt:** cümle [4] — “Konuşmaya başlamak için süslü sözler gerekmez, içten bir cümle yeter.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Zarf, 2. adım: Metin süslü sözlerin gerekmediğini söylüyor; süslü konuşanların içten olmadığını söylemiyor.
+  - ✔ Zarf, 2. adım: Metin süslü sözlerin gerekmediğini söylüyor; süslü konuşanın içten olmadığını değil.
   - ✘ Kâğıt, 1. adım: Mesaj 3. cümlededir. — `E_MAIN`: 3. cümle mesajı destekleyen bir anı; mesaj 4. cümlede açıkça söyleniyor.
   - ✘ Zarf, 1. adım: Merceği 5. cümleye koymalıydı. — `E_EVIDENCE`: 5. cümle Can'dan bir şey yapmasını istiyor; mesaj 4. cümlede.
-  - ✘ İkisi de doğru; ikisi de aynı cümleyi seçmiş. — `E_ASSUME`: Aynı cümleyi seçmek yetmez; kartta yazan da cümlenin söylediğiyle aynı olmalı. Zarf'ın kartı metinde olmayan bir yargı ekliyor.
+  - ✘ İkisi de doğru; ikisi de merceği mesajın açıkça yazdığı aynı cümleye doğru koymuş. — `E_ASSUME`: Aynı cümleyi seçmek yetmez; kartta yazan da cümlenin söylediğiyle aynı olmalı. Zarf'ın kartı metinde olmayan bir yargı ekliyor.
   - 🔍 **Mercek:** cümle 4
   - _Gösterilen — Kâğıt:_ 1. Mercek: 4. cümle. 2. Mesaj kartı: Konuşmaya başlamak için içten bir cümle yeter.
   - _Gösterilen — Zarf:_ 1. Mercek: 4. cümle. 2. Mesaj kartı: Süslü sözler kullanan kişiler içten değildir.
@@ -389,9 +389,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
     - ✘ Üç yüz yaprağa ulaşmak — `E_DETAIL`: 3. cümle ağacın üç yüz yaprağı zaten geçtiğini söylüyor; bu bir hedef olarak verilmiyor.
     - 🔍 **Mercek:** cümle 4
   - Adım 2 (Yapraklar) · secim
-    - ✔ Öğrencinin o hafta öğrendiği yeni bir sözcük
+    - ✔ O hafta öğrenilen yeni bir sözcük
     - ✘ Öğrencilerin adları — `E_VISUAL`: Görseldeki yapraklarda birer sözcük var; 2. cümle bunların yeni öğrenilen sözcükler olduğunu söylüyor, ad değil.
-    - ✘ Sözcüklerin anlamları — `E_ASSUME`: Haberde anlam yazıldığı söylenmiyor; görselde de her yaprakta tek bir sözcük var.
+    - ✘ Sözcüklerin sözlükteki anlamları ve örnek cümleleri — `E_ASSUME`: Haberde anlam yazıldığı söylenmiyor; görselde de her yaprakta tek bir sözcük var.
     - 🔍 **Mercek:** cümle 2
 - **Yanlışta:** E_ASSUME → L1: Bu bilgi mesajda yazmıyor; kendi tahminini metne ekledin. Yalnız merceğe alabildiğin bir cümlede yazanı kabul et; hiçbir cümle söylemiyorsa cevap 'mesaj bunu söylemiyor' olur.; E_MAIN → L3: Seçtiğin, mesajdaki bir ayrıntı. Gönderenin iletmek istediği mesaj, metinde açıkça söylenen ve öbür cümlelerin desteklediği düşüncedir; 'söylemek istediğim şu', 'amacımız' gibi işaretleri ara.; E_DETAIL → L1: Mesajda doğrudan yazan bir ayrıntıyı (kim, ne, nerede, ne zaman, kaç) kaçırdın ya da karıştırdın. Merceği ilgili cümleye tut ve seçtiğin sözü cümledeki sözcüklerle tek tek karşılaştır.; E_VISUAL → L1: Görsel bir ipucudur ama cevap metinde yazılı olmalı. Görseli, eşlik ettiği cümleyle birlikte oku; görselde görüp metinde bulamadığın bir bilgiyi cevaba ekleme.
 - **Kazanım:** T.O.6.6.a, T.O.6.6.b · yardım: none
@@ -436,7 +436,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
     - ✔ Gökyüzünde renkli balonlar, altında külaha benzeyen sivri kayalar
     - ✘ Deniz kıyısında yelkenli tekneler — `E_VISUAL`: Kartpostalda denizden söz edilmiyor; 2. ve 3. cümleler balonları ve sivri kayaları anlatıyor.
     - ✘ Bir balonun sepetinden el sallayan Ayla — `E_DETAIL`: 2. cümle Ayla'nın balonları yerden izlediğini söylüyor; balona binmemiş.
-    - ✘ Karlı bir dağın yamacında kayak yapan çocuklar — `E_VISUAL`: Kartpostalda kardan ya da kayaktan söz edilmiyor.
+    - ✘ Karlı bir dağın yamacında kayak yapan küçük çocuklar — `E_VISUAL`: Kartpostalda kardan ya da kayaktan söz edilmiyor.
     - 🔍 **Mercek:** cümle 2, 3
   - Adım 2 (Peri bacası) · secim
     - ✔ Külaha benzeyen sivri kayalar
@@ -508,7 +508,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
   - Adım 2 (Ziyaretçi kuralı) · secim
     - ✔ Eşyalara dokunmamalı ve flaşla fotoğraf çekmemeli.
     - ✘ Vitrinin fotoğrafını hiç çekmemeli. — `E_INSTRUCTION`: 4. cümle fotoğrafı yasaklamıyor; yalnız fotoğraf çekerken flaş kullanılmamasını istiyor.
-    - ✘ Kamış kalemi mürekkebe batırıp denemeli. — `E_ASSUME`: 3. cümle kamış kalemin nasıl kullanıldığını anlatıyor; ziyaretçiye deneme izni vermiyor, 4. cümle dokunmayı da yasaklıyor.
+    - ✘ Kamış kalemi mürekkebe batırıp kendisi denemeli. — `E_ASSUME`: 3. cümle kamış kalemin nasıl kullanıldığını anlatıyor; ziyaretçiye deneme izni vermiyor, 4. cümle dokunmayı da yasaklıyor.
     - 🔍 **Mercek:** cümle 4
 - **Yanlışta:** E_DETAIL → L1: Mesajda doğrudan yazan bir ayrıntıyı (kim, ne, nerede, ne zaman, kaç) kaçırdın ya da karıştırdın. Merceği ilgili cümleye tut ve seçtiğin sözü cümledeki sözcüklerle tek tek karşılaştır.; E_VISUAL → L1: Görsel bir ipucudur ama cevap metinde yazılı olmalı. Görseli, eşlik ettiği cümleyle birlikte oku; görselde görüp metinde bulamadığın bir bilgiyi cevaba ekleme.; E_INSTRUCTION → L2: Yönergenin bir adımını, sırasını ya da kimin için geçerli olduğunu kaçırdın. Yönergeyi adım adım oku; 'önce', 'sonra', '-meden önce' gibi sıra sözlerine ve kuralın kime söylendiğine dikkat et.; E_ASSUME → L1: Bu bilgi mesajda yazmıyor; kendi tahminini metne ekledin. Yalnız merceğe alabildiğin bir cümlede yazanı kabul et; hiçbir cümle söylemiyorsa cevap 'mesaj bunu söylemiyor' olur.
 - **Kazanım:** T.O.6.6.a, T.O.6.6.b · yardım: none
@@ -524,7 +524,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.6
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Çiğnenen kural) · secim
     - ✔ Mesaj yalnız sol yarıya yazılmalıydı; sağ yarı adres içindir.
-    - ✘ Pul sol üst köşeye yapıştırılmalıydı. — `E_VISUAL`: 2. cümle ve görsel pul kutucuğunun sağ üst köşede olduğunu gösteriyor; Zarf'ın pulu doğru yerde.
+    - ✘ Pul, zarfın sağ üstüne değil sol üst köşesine yapıştırılmalıydı. — `E_VISUAL`: 2. cümle ve görsel pul kutucuğunun sağ üst köşede olduğunu gösteriyor; Zarf'ın pulu doğru yerde.
     - ✘ Adres küçük harflerle yazılmalıydı. — `E_DETAIL`: 3. cümle adresin büyük ve okunaklı harflerle yazılmasını istiyor; Zarf bu kurala uymuş.
     - 🔍 **Mercek:** cümle 1
   - Adım 2 (Amaç) · secim
@@ -559,8 +559,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - ✔ Ekip kapıda kalmaz; Baran geleceğinden emin ve anahtar onda.
     - ✘ Ekip kapıda kalabilir; Baran gelip gelmeyeceğini bilmiyor. — `E_CERTAINTY`: Notta 'kesinlikle' var; bu çip Baran'ın emin olduğunu gösterir. Belirsizlik ancak 'belki' takılınca ortaya çıkar.
   - Adım 2 (Fark kartı) · secim
-    - ✔ 'kesinlikle' Baran'ın geleceğinden emin olduğunu gösterir; 'belki' takılınca geleceği belirsizleşir ve ekip anahtarsız kalabilir.
-    - ✘ İki cümle aynı şeyi söyler; yalnız bir sözcük değişti. — `E_CERTAINTY`: Sahne değişti: yeşil tik soru işaretine döndü. Kesinlik ifadesi gidince Baran'ın emin olduğu bilgisi de gidiyor.
+    - ✔ 'kesinlikle' Baran'ın geleceğinden emin olduğunu gösterir; 'belki' ile gelişi belirsizleşir, ekip anahtarsız kalabilir.
+    - ✘ İki cümle aynı şeyi söyler; yalnız bir sözcük değişti, cümlenin anlamı ise hiç değişmedi. — `E_CERTAINTY`: Sahne değişti: yeşil tik soru işaretine döndü. Kesinlik ifadesi gidince Baran'ın emin olduğu bilgisi de gidiyor.
     - ✘ 'belki' takılınca provanın günü değişir. — `E_DETAIL`: Prova günü 1. cümlede yazılı ve değişmiyor; değişen, Baran'ın geleceğinden emin olup olmadığı.
   - 🔍 **Mercek:** cümle 2
 - **Yanlışta:** E_CERTAINTY → L5: Kesinlik ifadesi (kesinlikle, mutlaka, elbette, asla, tabii) gönderenin emin olduğunu ya da bir şeyi kesin istediğini gösterir; 'belki' ise emin olmadığını. Çipi değiştir ve Anlam Ölçeri'nin ibresinin nereye kaydığına bak.; E_DETAIL → L1: Mesajda doğrudan yazan bir ayrıntıyı (kim, ne, nerede, ne zaman, kaç) kaçırdın ya da karıştırdın. Merceği ilgili cümleye tut ve seçtiğin sözü cümledeki sözcüklerle tek tek karşılaştır.
@@ -616,8 +616,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - ✘ Su şişesi → İsteyen getirir — `E_CERTAINTY`: 4. cümledeki 'elbette' su şişesinin kesin istendiğini gösteriyor; çeşmenin bakımda olması da bunu destekliyor.
     - ✘ Yedek tişört → Mesaj kesin istiyor — `E_ASSUME`: Duyuruda yedek tişörtten hiç söz edilmiyor.
   - Adım 2 (Fark) · secim
-    - ✔ İstek yine var ama kesinlik vurgusu zayıflar; cümlenin devamı spor ayakkabının yine gerektiğini söyler.
-    - ✘ Spor ayakkabı da şapka gibi isteğe bağlı olur. — `E_CERTAINTY`: Çip çıksa da 'okul ayakkabısıyla kimse koşmayacak' sözü kuralı koruyor; değişen yalnız vurgunun gücü.
+    - ✔ İstek yine var ama kesinlik vurgusu zayıflar; devamı spor ayakkabının yine gerektiğini söyler.
+    - ✘ Spor ayakkabı da tıpkı şapka gibi isteğe bağlı olur; isteyen onu hiç giymeyebilir. — `E_CERTAINTY`: Çip çıksa da 'okul ayakkabısıyla kimse koşmayacak' sözü kuralı koruyor; değişen yalnız vurgunun gücü.
     - ✘ Artık okul ayakkabısıyla koşulabilir. — `E_DETAIL`: 2. cümlenin ikinci bölümü değişmedi: Okul ayakkabısıyla kimse koşmayacak.
   - 🔍 **Mercek:** cümle 2, 3, 4
 - **Yanlışta:** E_CERTAINTY → L5: Kesinlik ifadesi (kesinlikle, mutlaka, elbette, asla, tabii) gönderenin emin olduğunu ya da bir şeyi kesin istediğini gösterir; 'belki' ise emin olmadığını. Çipi değiştir ve Anlam Ölçeri'nin ibresinin nereye kaydığına bak.; E_ASSUME → L1: Bu bilgi mesajda yazmıyor; kendi tahminini metne ekledin. Yalnız merceğe alabildiğin bir cümlede yazanı kabul et; hiçbir cümle söylemiyorsa cevap 'mesaj bunu söylemiyor' olur.; E_DETAIL → L1: Mesajda doğrudan yazan bir ayrıntıyı (kim, ne, nerede, ne zaman, kaç) kaçırdın ya da karıştırdın. Merceği ilgili cümleye tut ve seçtiğin sözü cümledeki sözcüklerle tek tek karşılaştır.
@@ -826,9 +826,9 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - [de] (vurgulama) → Birinci sınıflar masaya ekleniyor; ışık yarı yarıya, 'şaşırtıcı' parıltı yok.
     - [] (yok) → Işık sönüyor; birinci sınıfların katıldığı bilgisi kalıyor ama öne çıkmıyor.
   - Adım 1 (Işık) · secim
-    - ✔ Birinci sınıflara: Meclise okulun en küçükleri de katılmış; bu beklenmedik bir katılım.
-    - ✘ Toplantılara: Meclis toplantıları çok önemliydi. — `E_EMPHASIS`: 'bile' önündeki ögeyi, yani 'okulun en küçükleri, birinci sınıflar'ı öne çıkarıyor; toplantıların önemi söylenmiyor.
-    - ✘ Meclis toplantılarına yalnız birinci sınıflar katıldı. — `E_FUNCTION`: 'bile' sınır koymaz; 'en beklenmeyenler de' der. 3. cümleye göre meclis öğrencilerden oluşuyor; yalnız birinci sınıflardan değil.
+    - ✔ Birinci sınıflara: Okulun en küçükleri de meclise katılmış; bu beklenmedik.
+    - ✘ Toplantılara: Meclis toplantıları o yıl her zamankinden çok daha önemliydi. — `E_EMPHASIS`: 'bile' önündeki ögeyi, yani 'okulun en küçükleri, birinci sınıflar'ı öne çıkarıyor; toplantıların önemi söylenmiyor.
+    - ✘ Meclis toplantılarına yalnız birinci sınıflar katıldı; başka sınıftan kimse gelmedi. — `E_FUNCTION`: 'bile' sınır koymaz; 'en beklenmeyenler de' der. 3. cümleye göre meclis öğrencilerden oluşuyor; yalnız birinci sınıflardan değil.
   - Adım 2 (Yeni cümle) · yazma
     - **Alanlar:** Afişe eklenecek cümle
     - **Beklenen:** Halk oyunları gösterisine öğretmenlerimiz bile katılacak!
@@ -855,8 +855,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - [öncelikle] (vurgulama) → Fren kartı panonun en üst sırasına taşınıyor: İlk gösterilecek konu.
     - [] (yok) → Fren kartı öbür kartlarla aynı görünüyor; öne çıkmıyor.
   - Adım 1 (Fark) · secim
-    - ✔ 'öncelikle' fren kontrolünü programın ilk sırasına koyar; 'özellikle' ise onun en çok önem verilen konu olduğunu söyler.
-    - ✘ Hiçbir şey değişmez; ikisi de 'yalnızca frenler gösterilecek' demektir. — `E_FUNCTION`: İki ifade de sınır koymaz; 2. cümleye göre lastik ve zincir de öğretilecek. Sahnede de fren kartı ya parlıyor ya en üste çıkıyor; öbür kartlar yerinde.
+    - ✔ 'öncelikle' fren kontrolünü ilk sıraya koyar; 'özellikle' onu en önemli konu yapar.
+    - ✘ Hiçbir şey değişmez; ikisi de 'yalnızca frenler gösterilecek' anlamına gelir, başka konu yok. — `E_FUNCTION`: İki ifade de sınır koymaz; 2. cümleye göre lastik ve zincir de öğretilecek. Sahnede de fren kartı ya parlıyor ya en üste çıkıyor; öbür kartlar yerinde.
     - ✘ 'öncelikle' takılınca frenler hiç gösterilmez. — `E_EMPHASIS`: 'öncelikle' bir şeyi kaldırmaz, öne alır; fren kartı panodan inmiyor, en üste çıkıyor.
   - Adım 2 (Eren'e sesli not) · kayit
     - **Alanlar:** Atölye ne zaman, nerede? | Eren'i rahatlatacak bilgi (vurgulu) | Atölyede ne öğrenilecek? | Unutulmaması gereken
@@ -922,8 +922,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - ✘ çip olmasın — `E_EMPHASIS`: Çip çıkınca bilgi kalır ama muhtarlığın vurgulamak istediği şaşkınlık kaybolur.
   - Adım 2 (Görsel ipucu) · secim
     - ✔ Çocukların Rıza Dede'ye şaşkınlık ve sevinçle bakması
-    - ✘ Fenerlerin parkta dağıtılması — `E_VISUAL`: Fener dağıtımı 4. cümlede yazıyor ve görselde yok; görsel 3. cümleye eşlik ediyor.
-    - ✘ Rıza Dede'nin elinde baston olması — `E_VISUAL`: Baston görselde var ama tek başına şaşkınlığı göstermiyor; çocukların bakışı, katılımın beklenmedik olduğunu gösteriyor.
+    - ✘ Fenerlerin parkta çocuklara tek tek dağıtılması — `E_VISUAL`: Fener dağıtımı 4. cümlede yazıyor ve görselde yok; görsel 3. cümleye eşlik ediyor.
+    - ✘ Rıza Dede'nin elinde bir baston tutarak durması — `E_VISUAL`: Baston görselde var ama tek başına şaşkınlığı göstermiyor; çocukların bakışı, katılımın beklenmedik olduğunu gösteriyor.
   - 🔍 **Mercek:** cümle 2, 3
 - **Yanlışta:** E_EMPHASIS → L6: Vurgu ifadesi bağlı olduğu ögeyi öne çıkarır. Işığı ifadenin hemen yanındaki ögeye tut: 'X bile' dendiğinde öne çıkan X'tir. Sonra ifadeyi çıkar ve neyin sönükleştiğine bak.; E_VISUAL → L1: Görsel bir ipucudur ama cevap metinde yazılı olmalı. Görseli, eşlik ettiği cümleyle birlikte oku; görselde görüp metinde bulamadığın bir bilgiyi cevaba ekleme.
 - **Kazanım:** T.Y.6.17.*, T.O.6.6.a, T.O.6.6.b · yardım: none
@@ -1001,7 +1001,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
   - Adım 1 (Kartın istediği) · secim
     - ✔ En çok üç cümle; kutlama günü mutlaka yazılmalı; sınıfın etkinliği özellikle öne çıkarılmalı.
     - ✘ Uzun bir mektup; sınıfın bütün öğrencilerinin adları yazılmalı. — `E_INSTRUCTION`: 2. cümle notun kısa olmasını, üç cümlenin yeteceğini söylüyor; adlardan söz edilmiyor.
-    - ✘ Kutlama günü isteğe bağlı; asıl önemli olan nota resim çizmek. — `E_CERTAINTY`: 3. cümlede 'mutlaka' var; gün kesin isteniyor. Resimden söz edilmiyor.
+    - ✘ Kutlama günü isteğe bağlı; asıl önemli olan nota renkli bir resim çizmek ve süslemek. — `E_CERTAINTY`: 3. cümlede 'mutlaka' var; gün kesin isteniyor. Resimden söz edilmiyor.
   - Adım 2 (Kutlama notu) · yazma
     - **Alanlar:** 6-B'nin kapı notu (en çok üç cümle)
     - **Beklenen:** 6-B olarak Cumhuriyet Bayramı'nı 29 Ekim'de mutlaka birlikte kutlayacağız. Bayram için özellikle fener yapımına hazırlanıyoruz: 28 Ekim öğleden sonra bahçede fenerlerimizi yapacağız. Hepinizi fenerlerimizi görmeye bekleriz!
@@ -1271,7 +1271,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
   - Adım 2 ('yoksa' ne iş görüyor?) · secim
     - ✔ Hırkayı almazsa ne olacağını söylüyor: almamak üşümeye bağlanıyor (şart).
     - ✘ Hırkanın kalın olmasını öne çıkarıyor. — `E_FUNCTION`: Öne çıkarma vurgulama ifadesinin işidir. 'yoksa' burada hırkayı almama durumunu bir sonuca bağlıyor: 'almazsan üşürsün'.
-    - ✘ Defne'nin akşamları kesin üşüyeceğini söylüyor. — `E_CONDITION`: Üşümek, hırkayı almama şartına bağlı. Defne hırkayı alırsa bu sonuç gerçekleşmez.
+    - ✘ Defne'nin akşamları hırkası olsa da olmasa da kesin üşüyeceğini söylüyor. — `E_CONDITION`: Üşümek, hırkayı almama şartına bağlı. Defne hırkayı alırsa bu sonuç gerçekleşmez.
   - 🔍 **Mercek:** cümle 3, 4
   - ✘ 🔍 cümle 2 — `E_EVIDENCE`: 2. cümle sisi anlatıyor ama karşılama yerini söylemiyor; yer bilgisi 3. ve 4. cümlelerde.
 - **Yanlışta:** E_EVIDENCE → L1: 2. cümle sisi anlatıyor ama karşılama yerini söylemiyor; yer bilgisi 3. ve 4. cümlelerde.; E_CONDITION → L9: İzin şartı sağlandı ama 4. cümlede ikinci bir şart var: Sis çok yoğun olursa minibüs köye çıkamaz ve Defne otogarda beklenir.; E_FUNCTION → L10: Öne çıkarma vurgulama ifadesinin işidir. 'yoksa' burada hırkayı almama durumunu bir sonuca bağlıyor: 'almazsan üşürsün'.
@@ -1416,7 +1416,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.6, T.Y.6.17
   - Adım 2 (6. cümlede 'mı') · secim
     - ✔ Şart bildiriyor: Yün ıslanınca iş kolaylaşır; soru sürümünde ise bir şey soruluyor.
     - ✘ İki cümlede de bir şey soruluyor. — `E_FUNCTION`: 6. cümle soru işaretiyle değil noktayla bitiyor ve bir sonuç bildiriyor: 'iş kolaylaşır'. Burada 'mı', 'ıslanırsa' anlamında şart kuruyor.
-    - ✘ Yünün o anda ıslak olduğu kesin bilgi olarak veriliyor. — `E_CONDITION`: Hatice Teyze yünün ıslak olduğunu söylemiyor; ıslandığında ne olacağını söylüyor. Şartı gerçekleşmiş bir olay sandın.
+    - ✘ Yünün o anda gerçekten ıslak olduğu, Hatice Teyze tarafından kesin bir bilgi olarak veriliyor. — `E_CONDITION`: Hatice Teyze yünün ıslak olduğunu söylemiyor; ıslandığında ne olacağını söylüyor. Şartı gerçekleşmiş bir olay sandın.
   - Adım 3 ('eğer' ile) · yazma
     - **Alanlar:** Hatice Teyze'nin sözünü 'mı' yerine 'eğer' kullanarak yeniden yaz; anlam aynı kalsın.
     - **Beklenen:** Eğer yün ıslanırsa iş kolaylaşır.
@@ -1586,7 +1586,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.K.6.22
     - [] (yok) → Cümle: 'Önlüğünü getir…' Önlük çantada kalır ama yeşil tik kaybolur: istek var, kesinlik vurgusu yok.
   - Adım 1 (Şart kartı) · secim
     - ✔ İzin verirseniz teyzem beni sabah dokuzda kapıdan alacak.
-    - ✘ Teyzem beni sabah dokuzda kesinlikle alacak. — `E_CONDITION`: Teyzenin gelişi ailenin iznine bağlı; 'kesinlikle' diyerek şartı düşürdün ve izin konusunu atladın.
+    - ✘ Teyzem beni sabah dokuzda kapıdan kesinlikle gelip alacak. — `E_CONDITION`: Teyzenin gelişi ailenin iznine bağlı; 'kesinlikle' diyerek şartı düşürdün ve izin konusunu atladın.
     - ✘ Teyzem belki gelir, belki gelmez. — `E_CONDITION`: Teyze bir olasılıktan söz etmiyor; gelişi bir şarta bağlıyor: 'izin verirse'. Şart ile olasılık farklıdır.
   - Adım 2 (Aktarma) · kayit
     - **Alanlar:** Mesajı Yusuf'un ağzından 20–40 saniyede anlat: şart (izin), sınırlandırma (çark) ve kesinlik (önlük ya da dönüş saati) mutlaka geçsin.
@@ -1717,7 +1717,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - ✘ Kerem, tadımdan sonra tariflerin dağıtıl… / Tabak verilmez / hayır = ✔ — `E_ASSUME`: İlanda tariflerden hiç söz edilmiyor; 'hayır' demek de metinde olmayan bir bilgi eklemektir.
   - Adım 2 (Oğuz'un tepsisi) · secim
     - ✔ Sağdaki kırmızı etiketli 'Alerji tepsisi'nden.
-    - ✘ Soldaki mavi etiketli 'Tadım' tepsisinden. — `E_VISUAL`: Görselde iki tepsi var; 4. cümle süt alerjisi olanlar için ayrı tepsi hazırlanacağını söylüyor. Ayrı tepsi, kırmızı etiketli olan.
+    - ✘ Soldaki mavi etiketli 'Tadım' tepsisinden, herkes gibi. — `E_VISUAL`: Görselde iki tepsi var; 4. cümle süt alerjisi olanlar için ayrı tepsi hazırlanacağını söylüyor. Ayrı tepsi, kırmızı etiketli olan.
     - ✘ Oğuz'a hiç tabak verilmez. — `E_CONDITION`: Oğuz şartı yerine getirdi: alerjisini görevliye söyledi. Şart sağlanınca ona ayrı tepsiden tabak verilir.
   - Adım 3 (Defne'ye uyarı) · yazma
     - **Alanlar:** Görevlinin Defne'ye söyleyeceği tek cümlelik uyarıyı yaz; tabağı bir şarta bağla.
@@ -1746,8 +1746,8 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - [özellikle] (vurgulama) → Cümle: 'Tavayı özellikle bir yetişkinin yardımıyla kullanın.' Yetişkin figürü ışıkla öne çıkar ama çizgi silik: güçlü bir öneri, bir sınır değil.
   - Adım 1 (Tava kuralı) · secim
     - ✔ Tava, bir yetişkinin yardımı olmadan kullanılmaz; tavayı kullanmanın tek yolu yetişkin yardımıdır.
-    - ✘ Tavayı en iyi yetişkinler kullanır; çocuklar da isterse tek başına kullanabilir. — `E_LIMIT`: 'yalnız' tavayı kullanmayı yetişkin yardımıyla sınırlıyor; tek başına kullanma bu sınırın dışında kalıyor.
-    - ✘ Tavayı yalnız yetişkinler kullanabilir; çocuklar yardım edemez. — `E_LIMIT`: Sınırın kapsamını yanlış kurdun: Kural çocukları dışarıda bırakmıyor, tavanın yetişkinin yardımıyla kullanılmasını istiyor.
+    - ✘ Tavayı en iyi yetişkinler kullanır; ama çocuklar da isterse tek başına kullanabilir. — `E_LIMIT`: 'yalnız' tavayı kullanmayı yetişkin yardımıyla sınırlıyor; tek başına kullanma bu sınırın dışında kalıyor.
+    - ✘ Tavayı yalnız yetişkinler kullanabilir; çocuklar tavanın başında yardım bile edemez. — `E_LIMIT`: Sınırın kapsamını yanlış kurdun: Kural çocukları dışarıda bırakmıyor, tavanın yetişkinin yardımıyla kullanılmasını istiyor.
   - Adım 2 (Sesli tarif) · kayit
     - **Alanlar:** Tarifi 40–60 saniyede anlat; en az bir sınırlandırma, bir şart ve bir kesinlik ifadesi kullan.
     - **Beklenen:** Yassı ekmek için yalnızca un, su, tuz ve biraz zeytinyağı gerekiyor. Hamuru yoğurduktan sonra mutlaka on dakika dinlendirin. Hamur elinize yapışırsa biraz daha un ekleyin. Ekmekleri sıcak tavada iki yüzü de kızarana kadar pişirin. Tavayı yalnız bir yetişkinin yardımıyla kullanın.
@@ -1775,7 +1775,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - [özellikle] (vurgulama) → Cümle: '…baharatları özellikle kokusundan tanımaya çalışacak.' Burun parlar ama dil soluk yanar: koku öne çıkar, öbür duyular dışarıda bırakılmaz.
   - Adım 1 (Tat sorusu) · secim
     - ✔ Hayır: 'yalnız kokusundan' tanımayı kokuyla sınırlıyor; 5. cümle dokunmayı da yasaklıyor.
-    - ✘ Evet: duyuruda 'tadına bakmayın' diye bir cümle yok. — `E_LIMIT`: Sınırlandırma ifadesi yasakları tek tek saymaz; 'yalnız kokusundan' dendiğinde koku dışındaki yollar dışarıda kalır.
+    - ✘ Evet: duyuruda 'tadına bakmayın' diye açık bir yasak cümlesi hiç yok. — `E_LIMIT`: Sınırlandırma ifadesi yasakları tek tek saymaz; 'yalnız kokusundan' dendiğinde koku dışındaki yollar dışarıda kalır.
     - ✘ Evet, ama yalnız üç kez. — `E_CONDITION`: 'Üç kez' sınırı yanlış cevap sayısına ait (4. cümle); tat almakla ilgisi yok.
   - Adım 2 (Yeni şart ifadesi) · yazma
     - **Alanlar:** 6. cümleyi 'yoksa' yerine başka bir şart ifadesiyle yeniden yaz; anlam aynı kalsın.
@@ -1801,8 +1801,8 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.6, T.Y.6.17, T.K.6.22
     - [yeter ki] (şart) → Şart Kapısı yalnız elinde görev kartı olan figürlere açılır: yemek getirmeyen ama yardım edecek olan geçer.
     - [mutlaka] (kesinlik) → Cümle: 'Yemek getiremeyenler de gelebilir; mutlaka masaları kurmaya ya da toplamaya yardım etsinler.' Kapı herkese açılır; görev kartı bir şart olmaktan çıkar, güçlü bir istek olarak figürlerin üstünde asılı kalır.
   - Adım 1 (Sofranın yeri) · secim
-    - ✔ Parkın ortasındaki yeşil bayraklı büyük çınar ağacının altında.
-    - ✘ Girişteki mavi kapının yanında. — `E_VISUAL`: Haritada mavi kapı girişi gösteriyor; 3. cümle sofranın yeşil bayrakla gösterilen çınar ağacının altında kurulacağını söylüyor.
+    - ✔ Yeşil bayraklı büyük çınar ağacının altında.
+    - ✘ Haritada girişi gösteren mavi kapının hemen yanında. — `E_VISUAL`: Haritada mavi kapı girişi gösteriyor; 3. cümle sofranın yeşil bayrakla gösterilen çınar ağacının altında kurulacağını söylüyor.
     - ✘ Sağdaki süs havuzunun başında. — `E_VISUAL`: Havuzda bayrak yok; metindeki ipucu 'yeşil bayrak' ve 'çınar ağacı'. Görseli metinle birlikte okumalısın.
   - Adım 2 (Babaanneye not) · kayit
     - **Alanlar:** Babaannene 30–50 saniyelik bir sesli not bırak: yeri, yağmur şartını ve yemek getirememenin şartını aktar.
@@ -1867,9 +1867,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8
     - [] (yok) → Cümle: 'Toplantılarımızı salı günleri yapıyoruz.' Yalnız salı yanar; eski damga kaybolur, önceden ne olduğu bilinmez.
     - [kesinlikle] (kesinlik) → Cümle: 'Toplantılarımızı kesinlikle salı günleri yapıyoruz.' Salı kalın çerçeveye alınır; değişiklik izi yine yok.
   - Adım 1 (Çıkarım) · secim
-    - ✔ Hayır: 'artık' toplantı gününün değiştiğini gösteriyor; kulüp daha önce başka bir gün toplanıyordu.
+    - ✔ Hayır: 'artık' toplantı gününün değiştiğini, önceden başka bir gün olduğunu gösteriyor.
     - ✘ Evet: kulüp eskiden de salı günleri toplanıyordu. — `E_LITERAL`: Mesaj yalnız bugünkü günü söylüyor gibi görünse de 'artık' bir değişiklik bildirir: Önceki durum farklıydı. Bu çıkarımı yapmadan yüzeyde kaldın.
-    - ✘ Hayır: kulüp daha önce perşembe günleri toplanıyordu. — `E_OVERREACH`: 'artık' yalnız önceki günün salı olmadığını gösterir; hangi gün olduğunu söylemez. Perşembe, ifadenin izin verdiğinden fazlası.
+    - ✘ Hayır: kulüp daha önce perşembe günleri toplanıyordu; 'artık' sözü bunu açıkça gösteriyor. — `E_OVERREACH`: 'artık' yalnız önceki günün salı olmadığını gösterir; hangi gün olduğunu söylemez. Perşembe, ifadenin izin verdiğinden fazlası.
   - Adım 2 (Dayanak) · isaret
     - 🔍 **Mercek:** cümle 1
     - ✘ 🔍 cümle 2 — `E_EVIDENCE`: 2. cümle geçen haftaki toplantıyı anlatıyor ama o toplantının hangi gün yapıldığını söylemiyor.
@@ -1942,11 +1942,11 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8
   - Adım 1 (Kırgınlık) · secim
     - ✔ Bilmiyor: kırgınlığı 'Eğer hâlâ kırgınsan' diye bir şart olarak söylüyor; emin değil.
     - ✘ Biliyor: Kerem'in hâlâ kırgın olduğu kesin. — `E_CONDITION`: 'Eğer' Kerem'in kırgınlığını gerçekleşmiş bir durum olarak değil, olabilecek bir durum olarak koyuyor. Şartı gerçekleşmiş sandın.
-    - ✘ Biliyor: Bora özür dilediği için Kerem artık kırgın değil. — `E_OVERREACH`: Notta Kerem'in kırgınlığının geçtiğine dair bir söz yok; 'Eğer hâlâ kırgınsan' tam tersine bunun belirsiz olduğunu gösteriyor.
+    - ✘ Biliyor: Bora notta özür dilediği için Kerem artık ona hiç kırgın değil. — `E_OVERREACH`: Notta Kerem'in kırgınlığının geçtiğine dair bir söz yok; 'Eğer hâlâ kırgınsan' tam tersine bunun belirsiz olduğunu gösteriyor.
   - Adım 2 (Yarınki maç) · secim
     - ✔ Evet: Bora 'mutlaka atacağım' diyerek kesin söz veriyor.
     - ✘ Belki: Bora henüz karar vermedi. — `E_CERTAINTY`: 'mutlaka' kesinlik bildirir; Bora kararını vermiş ve kesin söz vermiş.
-    - ✘ Ancak Kerem teneffüste konuşmaya gelirse. — `E_CONDITION`: Topu atma sözü hiçbir şarta bağlanmamış; şart yalnız 'konuşalım' önerisine ait.
+    - ✘ Ancak Kerem teneffüste konuşmaya gelirse topu ona atacak. — `E_CONDITION`: Topu atma sözü hiçbir şarta bağlanmamış; şart yalnız 'konuşalım' önerisine ait.
   - 🔍 **Mercek:** cümle 3, 4
   - ✘ 🔍 cümle 2 — `E_EVIDENCE`: 2. cümle Bora'nın dünkü niyetini anlatıyor; Kerem'in bugünkü durumu ya da yarınki maç hakkında değil.
 - **Yanlışta:** E_EVIDENCE → L1: 2. cümle Bora'nın dünkü niyetini anlatıyor; Kerem'in bugünkü durumu ya da yarınki maç hakkında değil.; E_CONDITION → L9: 'Eğer' Kerem'in kırgınlığını gerçekleşmiş bir durum olarak değil, olabilecek bir durum olarak koyuyor. Şartı gerçekleşmiş sandın.; E_OVERREACH → L13: Notta Kerem'in kırgınlığının geçtiğine dair bir söz yok; 'Eğer hâlâ kırgınsan' tam tersine bunun belirsiz olduğunu gösteriyor.; E_CERTAINTY → L5: 'mutlaka' kesinlik bildirir; Bora kararını vermiş ve kesin söz vermiş.
@@ -2038,9 +2038,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8
 - **Kanıt:** cümle [2, 3, 4] — “Mektup yazmaktan hiç hoşlanmadığını söyleyen Okan bile iki sayfa yazdı.”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Davet) · secim
-    - ✔ Kardeş sınıfın şenliğe davet edilmesi henüz kesin değil; ilk mektuplara cevap gelmesine bağlı.
-    - ✘ Kardeş sınıf bahar şenliğine kesinlikle gelecek. — `E_CONDITION`: Davet 'cevap gelirse' şartına bağlı; haber davetin yapıldığını söylemiyor, kardeş sınıfın geleceğini hiç söylemiyor.
-    - ✘ İlk mektuplara cevap gelmeyecek. — `E_OVERREACH`: Şart, cevabın gelip gelmeyeceğini söylemez; yalnız gelirse ne olacağını söyler.
+    - ✔ Kardeş sınıfın davet edilmesi henüz kesin değil; ilk mektuplara gelecek cevaba bağlı.
+    - ✘ Kardeş sınıf, mektuplar yazıldığı için bahar şenliğine kesinlikle gelecek. — `E_CONDITION`: Davet 'cevap gelirse' şartına bağlı; haber davetin yapıldığını söylemiyor, kardeş sınıfın geleceğini hiç söylemiyor.
+    - ✘ İlk mektuplara cevap gelmeyecek, bu yüzden kardeş sınıf şenliğe davet edilmeyecek. — `E_OVERREACH`: Şart, cevabın gelip gelmeyeceğini söylemez; yalnız gelirse ne olacağını söyler.
   - Adım 2 (Satır Arası) · yazma
     - **Alanlar:** 1. çıkarım + dayandığın ifade | 2. çıkarım + dayandığın ifade | Yanlış çıkarım örneği + neden çıkarılamaz?
     - **Beklenen:** 1) Mektuplar şimdilik Türkçe dersleri dışında yazılmıyor. (Dayanak: 'yalnızca') 2) Okan'dan başka öğrenciler de mektup yazdı ve Okan'ın iki sayfa yazması beklenmedik bir şeydi. (Dayanak: 'bile') Yanlış çıkarım: 'Kardeş sınıf şenliğe gelecek.' Haber daveti cevaba bağlıyor ('gelirse'); cevabın geldiği de, kardeş sınıfın geleceği de yazmıyor.
@@ -2068,9 +2068,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, 
 - **Kanıt:** cümle [3, 4] — “Davetiye yalnızca bu sokakta oturan ailelere dağıtıldı.”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Melis'in ailesi) · secim
-    - ✔ Hayır: davetiye yalnızca Çınar Sokağı'nda oturan ailelere dağıtıldı; Melis karşı sokakta oturuyor.
-    - ✘ Evet: davetiye onun kapısının önünde bulundu. — `E_OVERREACH`: Davetiyenin nerede bulunduğu, kime gönderildiğini göstermez. 'yalnızca bu sokakta oturan aileler' karşı sokaktakileri dışarıda bırakıyor.
-    - ✘ Davetiye bunu söylemiyor. — `E_LITERAL`: Melis'in adı geçmiyor ama 'yalnızca' sınırın dışındakileri de belirler: Çınar Sokağı'nda oturmayan bir aileye davetiye dağıtılmadı.
+    - ✔ Hayır: davetiye yalnızca Çınar Sokağı'nda oturanlara dağıtıldı; Melis karşı sokakta oturuyor.
+    - ✘ Evet: davetiye onun kapısının önünde bulunduğuna göre ona da gönderilmiş. — `E_OVERREACH`: Davetiyenin nerede bulunduğu, kime gönderildiğini göstermez. 'yalnızca bu sokakta oturan aileler' karşı sokaktakileri dışarıda bırakıyor.
+    - ✘ Davetiye Melis'in adını hiç anmadığı için bu konuda bir şey söylemiyor; bilemeyiz. — `E_LITERAL`: Melis'in adı geçmiyor ama 'yalnızca' sınırın dışındakileri de belirler: Çınar Sokağı'nda oturmayan bir aileye davetiye dağıtılmadı.
   - Adım 2 (Kart nereye?) · secim
     - ✔ Kartı cumaya kadar 7 numaralı evin posta kutusuna bırakmalı.
     - ✘ Kartı pazar günü parka getirmeli. — `E_DETAIL`: 4. cümle kartın cumaya kadar 7 numaralı evin posta kutusuna bırakılacağını söylüyor; parka gitmek çayın kendisi.
@@ -2096,9 +2096,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, 
     - [yeter ki] (şart) → Kulübe kapısı yalnız zarfın içeriğini doğru söyleyen figüre açılır.
     - [mutlaka] (kesinlik) → Cümle: 'Zarfı sahibine mutlaka vereceğim; içinde ne yazdığını doğru söylesin.' Kapı, zarfın sahibi olduğunu söyleyen herkese açılır; içerik sorusu bir ricaya dönüşür.
   - Adım 1 (Mira'nın durumu) · secim
-    - ✔ Hayır: 'yeter ki' zarfı vermeyi, içinde ne yazdığını doğru söyleme şartına bağlıyor; Mira bu şartı sağlayamıyor.
-    - ✘ Evet: Hasan Bey zarfı sahibine vereceğini söylüyor. — `E_CONDITION`: Verme sözü bir şarta bağlı: 'yeter ki içinde ne yazdığını doğru söylesin'. Şart sağlanmadan söz geçerli olmaz.
-    - ✘ Evet, ama ancak akşam altıdan sonra. — `E_DETAIL`: Saat altı, zarfın muhtarlığa gideceği zamanı gösteriyor; zarfı almanın şartı içeriği doğru söylemek.
+    - ✔ Hayır: 'yeter ki' zarfı vermeyi içeriği doğru söyleme şartına bağlıyor; Mira bu şartı sağlayamıyor.
+    - ✘ Evet: Hasan Bey duyuruda, bulduğu bu zarfı sahibine her durumda mutlaka geri vereceğini açıkça söylüyor. — `E_CONDITION`: Verme sözü bir şarta bağlı: 'yeter ki içinde ne yazdığını doğru söylesin'. Şart sağlanmadan söz geçerli olmaz.
+    - ✘ Evet, ama ancak zarf akşam saat altıda muhtarlığa götürüldükten sonra alınabilir. — `E_DETAIL`: Saat altı, zarfın muhtarlığa gideceği zamanı gösteriyor; zarfı almanın şartı içeriği doğru söylemek.
   - Adım 2 ('aksi takdirde') · yazma
     - **Alanlar:** Hasan Bey'in 4. cümlesini 'aksi takdirde' kullanarak yeniden yaz.
     - **Beklenen:** Zarfınızı akşam saat altıya kadar gelip alın; aksi takdirde onu muhtarlığa teslim edeceğim.
@@ -2145,9 +2145,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, 
 - **Kanıt:** cümle [4] — “cumartesi akşamı saat yedide parka gelmeli”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ali gönüllü olabilir mi?) · secim
-    - ✔ Bu plana göre olamaz: gönüllüler cumartesi saat yedide parkta olmalı; Ali'nin kursu yedi buçukta bitiyor.
+    - ✔ Olamaz: gönüllüler cumartesi saat yedide parkta olmalı; Ali'nin kursu yedi buçukta bitiyor.
     - ✘ Olabilir: pazar sabahı erkenden gelip masaları kurar. — `E_DETAIL`: 4. cümle 'pazar sabahı değil' diyerek bu seçeneği açıkça dışarıda bırakıyor.
-    - ✘ Olabilir: iki gönüllüye ihtiyaç var, Ali de onlardan biri olur. — `E_CONDITION`: İhtiyaç olması yetmez; gönüllü olmanın koşulu cumartesi yedide parkta olmak. Ali bu koşulu sağlayamıyor.
+    - ✘ Olabilir: masaları kurmak için iki gönüllüye ihtiyaç var, Ali de onlardan biri olabilir. — `E_CONDITION`: İhtiyaç olması yetmez; gönüllü olmanın koşulu cumartesi yedide parkta olmak. Ali bu koşulu sağlayamıyor.
   - Adım 2 (Ali'ye not) · kayit
     - **Alanlar:** Ali'ye 20–40 saniyelik bir sesli not bırak; en az bir şart ve bir sınırlandırma ifadesi kullan.
     - **Beklenen:** Ali, gönüllü olmak istiyorsan cumartesi akşamı saat yedide parkta olman gerekiyor. Senin kursun ancak yedi buçukta bitiyor, bu sefer gönüllü olamazsın. Pazar sabahı gelmek de olmaz, gönüllüler yalnızca cumartesi akşamı çağrılıyor.
@@ -2172,8 +2172,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, 
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Salı sabahı) · secim
     - ✔ Pazartesi akşamına kadar kimse almadıysa mahalle evindeki kayıp eşya kutusunda.
-    - ✘ 7 numaralı evde. — `E_CONDITION`: Termos 7 numaralı evde yalnız pazartesi akşamına kadar bekliyor; kimse gelmezse 5. cümledeki sonuç gerçekleşir.
-    - ✘ Bunu bilmek mümkün değil. — `E_LITERAL`: 5. cümledeki şart salı sabahı için bir sonuç veriyor: Pazartesi akşamına kadar kimse gelmediyse termos kayıp eşya kutusundadır.
+    - ✘ Bulunduğu gibi, hâlâ 7 numaralı evde bekliyor. — `E_CONDITION`: Termos 7 numaralı evde yalnız pazartesi akşamına kadar bekliyor; kimse gelmezse 5. cümledeki sonuç gerçekleşir.
+    - ✘ Bunu bilmek mümkün değil; ilan salı günü için bir şey söylemiyor. — `E_LITERAL`: 5. cümledeki şart salı sabahı için bir sonuç veriyor: Pazartesi akşamına kadar kimse gelmediyse termos kayıp eşya kutusundadır.
   - Adım 2 (Kayıp termos ilanı) · yazma
     - **Alanlar:** Sokak panosu için 2–3 cümlelik kayıp termos ilanı yaz.
     - **Beklenen:** Parkta mavi bir termos bulundu; üzerinde yalnızca bir kedi çıkartması var. Termosun içinde ne olduğunu söylerseniz onu 7 numaralı evden hemen alabilirsiniz. Pazartesi akşamına kadar gelmezseniz termosu mahalle evindeki kayıp eşya kutusunda bulabilirsiniz.
@@ -2205,8 +2205,8 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.K.6.22
     - [] (yok) → Cümle: 'Ay'daki bir araştırma üssünde bir gün geçiriyorsun.' Işık söner; Anlam Ölçeri 'gerçek olay'a kayar, figür gerçek takvime yürür: kart artık bir haber veriyor gibi.
     - [belki] (olasılık) → Cümle: 'Belki Ay'daki bir araştırma üssünde bir gün geçiriyorsun.' İbre 'olası'ya gider: sanki bunun gerçekten olma ihtimali tartılıyor.
   - Adım 1 (Kart ne söylüyor?) · secim
-    - ✔ Hayır: 'Varsayalım ki' bunun düşünülen bir durum olduğunu gösteriyor; 6. cümle de üssün hayalî olduğunu açıkça söylüyor.
-    - ✘ Evet: okuyan Ay'daki üste bir gün geçiriyor. — `E_HYPOTHESIS`: 'Varsayalım ki' ile başlayan cümle olmuş bir olayı değil, düşünmemiz istenen bir durumu anlatır. Varsayımı gerçek olay sandın.
+    - ✔ Hayır: 'Varsayalım ki' düşünülen bir durumu gösteriyor; 6. cümle de üssün hayalî olduğunu söylüyor.
+    - ✘ Evet: kartı okuyan kişi Ay'daki üste gerçekten bir gün geçiriyor, kart bunu anlatıyor. — `E_HYPOTHESIS`: 'Varsayalım ki' ile başlayan cümle olmuş bir olayı değil, düşünmemiz istenen bir durumu anlatır. Varsayımı gerçek olay sandın.
     - ✘ Okuyan yakında Ay'a gidecek. — `E_HYPOTHESIS`: Kart bir gelecek planı vermiyor; varsayım, bir düşünce deneyi kurmak için kullanılıyor.
   - Adım 2 (Dayanak) · isaret
     - 🔍 **Mercek:** cümle 1, 6
@@ -2316,9 +2316,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.K.6.22
     - [] (yok) → Cümle: 'Bir hafta boyunca hiç güneş görmedik.' Gerçek takvim bulutla kaplanır, 'geçen hafta' etiketi belirir: artık olmuş bir olay.
     - [belki] (olasılık) → Cümle: 'Belki bir hafta boyunca hiç güneş görmedik.' Bulut yarı saydamlaşır: olmuş olabilir, emin değiliz.
   - Adım 1 (5. cümle) · secim
-    - ✔ Bir hafta hiç güneş görülmeyen bir durum tartışma için düşünülüyor; böyle bir hafta yaşanmadı.
-    - ✘ Geçen hafta hiç güneş görmedik. — `E_HYPOTHESIS`: 'Varsayalım ki' bu haftanın yaşandığını değil, düşünülmesini istiyor. Varsayımı olmuş bir olay sandın.
-    - ✘ Gelecek hafta güneş çıkmayacak. — `E_HYPOTHESIS`: Kart bir hava tahmini vermiyor; tartışma için bir durum kuruyor.
+    - ✔ Güneşsiz bir hafta tartışma için düşünülüyor; böyle bir hafta yaşanmadı.
+    - ✘ Geçen yedi gün güneşi bir kez bile görmedik; gökyüzü hep bulutluydu. — `E_HYPOTHESIS`: 'Varsayalım ki' bu haftanın yaşandığını değil, düşünülmesini istiyor. Varsayımı olmuş bir olay sandın.
+    - ✘ Gelecek hafta boyunca güneş hiç çıkmayacak; hava tahmini böyle diyor. — `E_HYPOTHESIS`: Kart bir hava tahmini vermiyor; tartışma için bir durum kuruyor.
   - Adım 2 (Açılış konuşması) · kayit
     - **Alanlar:** Kulüp toplantısı için 30–60 saniyelik bir açılış konuşması kaydet.
     - **Beklenen:** Arkadaşlar, varsayalım ki bir hafta boyunca hiç güneş görmedik. Kartımıza göre panel güneş ışığından elektrik üretiyor, gece hiç üretmiyor ve bulutlu günlerde açık günlerden daha az üretiyor. O hâlde böyle bir haftada panelimiz ne kadar elektrik üretir? Hiç üretmez mi? Az da olsa üretir mi? Bunu tartışalım.
@@ -2522,7 +2522,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.K.6.22 · DYS (ölçülmez): DY
   - Adım 1 (5. cümle) · secim
     - ✔ Dedenin mektubu kâğıda yazması ↔ torununa bir mesajla hemen ulaşabilecek olması.
     - ✘ Kâğıt ile mesajın zıt anlamlı sözcükler olması. — `E_CONTRAST`: Zıtlık iki sözcük arasında değil, iki durum arasında: dede kâğıda yazmayı seçti, oysa çok daha hızlı bir yol vardı.
-    - ✘ Dedenin hem kâğıda yazması hem de mesaj göndermesi. — `E_CONTRAST`: 'hâlbuki' ekleme yapmaz; dede mesaj göndermedi, gönderebileceğini söylüyor.
+    - ✘ Dedenin hem mektubu kâğıda yazması hem de torununa mesaj göndermesi. — `E_CONTRAST`: 'hâlbuki' ekleme yapmaz; dede mesaj göndermedi, gönderebileceğini söylüyor.
   - Adım 2 (Dedeye cevap) · kayit
     - **Alanlar:** Dedene 40–60 saniyelik sesli bir cevap kaydet; en az iki farklı türde zıtlık kur.
     - **Beklenen:** Sevgili dedeciğim, mektubun çok hoşuma gitti. Herkes biz çocukların bütün gün telefona baktığımızı sanıyor; aslında ben teneffüslerde arkadaşlarımla ip atlıyorum. Mesaj yazmak hızlı, ama senin mektubunu okumak çok daha güzeldi. Ben de sana bir sonraki cevabımı kâğıda yazacağım.
@@ -2678,10 +2678,10 @@ Hangi çözüm hatalı, hatalı adım nedir ve neden? Sonra hatalı cümleyi dü
     - [belki] (olasılık) → Öğretmenler soluklaşıyor; bazı öğrenciler teleskoba tek başına eğiliyor.
     - [] (yok) → Kural cümlesi kalıyor ama kilit gevşiyor; ibre 'kesin'den biraz aşağı kayıyor.
   - Adım 1 (4. cümle) · secim
-    - ✔ Bulutlu bir havada teleskopla gözlem yapamayız; böyle olursa sınıfa geçip gökyüzüyle ilgili bir belgesel izleriz.
-    - ✘ Hava bulutlu olacağı için gözlem yapılmayacak ve sınıfta belgesel izlenecek. — `E_CONDITION`: Davetiye havanın bulutlu olacağını söylemiyor; yalnız bulutlu olursa ne yapılacağını söylüyor. Bu kart şartı olmuş bir olay gibi kuruyor.
+    - ✔ Bulutlu havada teleskopla gözlem yapamayız; öyle olursa sınıfta gökyüzüyle ilgili bir belgesel izleriz.
+    - ✘ Hava bulutlu olacağı için teleskopla gözlem yapılmayacak ve onun yerine sınıfta belgesel izlenecek. — `E_CONDITION`: Davetiye havanın bulutlu olacağını söylemiyor; yalnız bulutlu olursa ne yapılacağını söylüyor. Bu kart şartı olmuş bir olay gibi kuruyor.
     - ✘ Hava bulutlu olursa gözlem yapılamaz; o zaman sınıfta belgesel izleriz. — `E_PARAPHRASE`: Bu kart cümlenin neredeyse aynısı; yalnız sonu kısaltılmış. Kendi sözlerinle kurarken yapı değişmeli.
-    - ✘ Hava açık olursa sınıfta belgesel izleyeceğiz. — `E_DETAIL`: Belgesel bulutlu hava için düşünülen plan; hava açıksa teleskoplarla kraterler incelenecek. Kart iki durumu karıştırmış.
+    - ✘ Hava açık olursa teleskopları bırakıp içeride bir belgesel film izleyeceğiz. — `E_DETAIL`: Belgesel bulutlu hava için düşünülen plan; hava açıksa teleskoplarla kraterler incelenecek. Kart iki durumu karıştırmış.
   - Adım 2 (5. cümle) · yazma
     - **Alanlar:** 5. cümleyi ('Teleskoplara mutlaka bir öğretmenle birlikte bakılmalı.') kendi sözlerinle yaz.
     - **Beklenen:** Yanınızda bir öğretmen yokken teleskoplara kesinlikle bakmayın.
@@ -2745,7 +2745,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22 · DY
   - Adım 2 (Ekip halı sorununu denemeden önce biliyor muydu?) · secim
     - ✔ Hayır; 'meğer' ekibin denemede beklemediği bir şeyi öğrendiğini gösteriyor.
     - ✘ Günlük bu konuda bir şey söylemiyor; bilemeyiz. — `E_LITERAL`: 'Meğer' tam da bunu söylüyor: Sonradan fark edilen, beklenmeyen bir durum. Bağlantı ifadesinin işaret ettiği çıkarımı yapmalısın.
-    - ✘ Evet; bildikleri için Elif bant sarmayı önerdi. — `E_OVERREACH`: Elif'in önerisi denemeden sonra geldi (4. cümle). 'Sanıyorduk' ve 'meğer' ekibin önceden bilmediğini gösteriyor.
+    - ✘ Evet; ekip bunu bildiği için Elif tekerleklere bant sarmayı önerdi. — `E_OVERREACH`: Elif'in önerisi denemeden sonra geldi (4. cümle). 'Sanıyorduk' ve 'meğer' ekibin önceden bilmediğini gösteriyor.
     - ✘ Hayır; ekip robotu halıda hiç denemedi. — `E_DETAIL`: Ekip robotu halıda denedi ve tekerleklerin döndüğünü gördü. 'Meğer' bu denemede ortaya çıkan sürprizi anlatıyor.
   - 🔍 **Mercek:** cümle 2
   - ✘ 🔍 cümle 4 — `E_EVIDENCE`: 4. cümle Elif'in önerisini söylüyor; ekibin ne sandığını ve neyle karşılaştığını gösteren cümle 2. cümle.
@@ -2790,12 +2790,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22 · DY
       - [fakat] (zıtlık) → Güçlü motor parlıyor ama kısa kablolar kutuya yetişmiyor; araya kırmızı bir dikkat çizgisi giriyor.
       - [hatta] (vurgulama) → Kısa kablo bir övgü gibi parlıyor; ekip alkışlıyor, sorun görünmez oluyor.
       - [kesinlikle] (kesinlik) → Kabloların kısalığı kesin damgası alıyor ama güçlü motorla arasındaki karşıtlık kayboluyor.
-    - ✔ fakat — güçlü motor iyi bir haber, kısa kablo ise bu habere karşı duran bir sorun.
-    - ✘ hatta — kısa kablo da motorun bir başka iyi özelliği. — `E_CONTRAST`: Kısa kablo motoru kutuya takmayı zorlaştırıyor; iyi bir özellik değil. 'Hatta' öncekini güçlendiren bir bilgi ekler; burada iki bilgi birbirine karşı duruyor.
+    - ✔ fakat — güçlü motor iyi bir haber; kısa kablo ise ona karşı duran bir sorun.
+    - ✘ hatta — kısa kablo da tıpkı güç gibi motorun bir başka iyi özelliği olarak sayılıyor. — `E_CONTRAST`: Kısa kablo motoru kutuya takmayı zorlaştırıyor; iyi bir özellik değil. 'Hatta' öncekini güçlendiren bir bilgi ekler; burada iki bilgi birbirine karşı duruyor.
     - ✘ kesinlikle — cümleye kesinlik gerekiyor. — `E_FUNCTION`: Kablonun kısa olduğu zaten açıkça söyleniyor; eksik olan, güçlü motor ile kısa kablo arasındaki karşıtlığı gösteren ifade.
   - Adım 2 (Motor kısa kablolarla takıldı mı?) · secim
-    - ✔ Hayır; 'Diyelim ki' bir varsayım kuruyor, 3. cümle de kablolar uzatılmadan motorun takılmamasını istiyor.
-    - ✘ Evet; motor takıldı ve kol tam açılmıyor. — `E_HYPOTHESIS`: 'Diyelim ki' ile başlayan cümle olmamış bir durumu düşünüyor. Motor perşembeyi bekliyor.
+    - ✔ Hayır; 'Diyelim ki' varsayım kuruyor, 3. cümle de kablolar uzatılmadan motorun takılmamasını istiyor.
+    - ✘ Evet; motor kutuya takıldı ve kol bu yüzden tam açılmıyor, 4. cümle bunu söylüyor. — `E_HYPOTHESIS`: 'Diyelim ki' ile başlayan cümle olmamış bir durumu düşünüyor. Motor perşembeyi bekliyor.
     - ✘ Not bunu söylemiyor; bilemeyiz. — `E_LITERAL`: 3. cümle 'takmayalım' diyor, 5. ve 6. cümleler takma gününü perşembeye koyuyor; 4. cümle yalnız bir varsayım. Bağlantı ifadeleri cevabı veriyor.
   - Adım 3 (Ekibe cümle) · yazma
     - **Alanlar:** Ekibe tek cümle: Motor neden henüz takılmadı? Bir zıtlık ifadesi kullan.
@@ -2834,9 +2834,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22 · DY
     - ✘ Küçük bir anahtarlık on dakikada basılıy… / Kart söylemiyor = ✔ — `E_EMPHASIS`: 'Bile' en küçük işin bile yarım saat sürdüğünü vurguluyor; on dakika bu bilgiyle çelişir. Kart bunu söylüyor.
     - ✘ Yazıcı her gün öğleden sonra açık.… / Olur = ✔ — `E_ASSUME`: Kartta yazıcının açık olduğu saatlerden hiç söz edilmiyor; bu senin tahminin.
   - Adım 2 (Görsel ipucu) · secim
-    - ✔ 2. ve 3. cümleler: Tabla çok ısınır, yazıcı çalışırken tablaya asla dokunulmaz.
+    - ✔ 2. ve 3. cümleler: Tabla çok ısınır, çalışırken tablaya asla dokunulmaz.
     - ✘ 1. cümle: Yazıcıyı yalnızca kulüp üyeleri çalıştırır. — `E_VISUAL`: Görselde üyelik kartı ya da kişi yok; simge sıcak yüzeyi ve dokunma yasağını gösteriyor.
-    - ✘ Görsel, tablanın kırmızı renkte olduğunu söylüyor. — `E_VISUAL`: Kırmızı, uyarı simgesinin rengi; metin de tablanın renginden değil, ısınmasından söz ediyor.
+    - ✘ Görsel, tablanın kırmızı renkte olduğunu ve bu yüzden tehlikeli olduğunu söylüyor. — `E_VISUAL`: Kırmızı, uyarı simgesinin rengi; metin de tablanın renginden değil, ısınmasından söz ediyor.
   - 🔍 **Mercek:** cümle 1, 2
   - ✘ 🔍 cümle 5 — `E_EVIDENCE`: 5. cümle baskı bittikten sonrasını anlatıyor; kimin çalıştırabileceği ve dokunma yasağı 1. ve 2. cümlelerde.
 - **Yanlışta:** E_EVIDENCE → L1: 5. cümle baskı bittikten sonrasını anlatıyor; kimin çalıştırabileceği ve dokunma yasağı 1. ve 2. cümlelerde.; E_LIMIT → L8: 'Yalnızca kulüp üyeleri çalıştırabilir' sınırı Can'ı dışarıda bırakıyor; Can yazıcıyı kendisi çalıştıramaz.; E_OVERREACH → L13: Sınır yalnız yazıcıyı çalıştırmayı kapsıyor. 6. cümle, üye olmayanların isteklerini Aylin Öğretmen'e iletebileceğini açıkça söylüyor.; E_CERTAINTY → L5: 'Asla' hiçbir istisna bırakmaz; kısa bir an dokunmak da dokunmaktır.; E_EMPHASIS → L6: 'Bile' en küçük işin bile yarım saat sürdüğünü vurguluyor; on dakika bu bilgiyle çelişir. Kart bunu söylüyor.; E_ASSUME → L23: Kartta yazıcının açık olduğu saatlerden hiç söz edilmiyor; bu senin tahminin.; E_VISUAL → L1: Görselde üyelik kartı ya da kişi yok; simge sıcak yüzeyi ve dokunma yasağını gösteriyor.
@@ -2858,7 +2858,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22 · DY
     - [Özellikle] (vurgulama) → Yağmur bulutu parlıyor ama bahçe planıyla karşıtlık kurulmuyor; sahne karışıyor.
   - Adım 1 (Cuma günü hava güneşli olursa gösteri nerede?) · secim
     - ✔ Spor salonunda; duyuru hava güneşli olsa bile yerin değişmeyeceğini söylüyor.
-    - ✘ Okul bahçesinde; yağmur yağmazsa eski plan geçerli olur. — `E_CONDITION`: 6. cümle bu tahmini kapatıyor: 'hava güneşli olsa bile' yer değişmeyecek. Yeni yer kesin.
+    - ✘ Okul bahçesinde; yağmur yağmazsa duyurudaki eski plan yine geçerli olur. — `E_CONDITION`: 6. cümle bu tahmini kapatıyor: 'hava güneşli olsa bile' yer değişmeyecek. Yeni yer kesin.
     - ✘ Sınıfta. — `E_DETAIL`: Duyuruda sınıftan söz edilmiyor; yeni yer spor salonu (4. cümle).
   - Adım 2 (Sesli not) · kayit
     - **Alanlar:** Defne'ye sesli not (3–4 cümle)
@@ -3010,7 +3010,7 @@ Hangi not hatalı, hatalı adım nedir ve neden? Sonra hatalı notu düzelt.
     - [] (yok) → Araba netleşiyor ama cümlenin sonundaki 'kesin bilgiyi pazartesi' sözüyle çelişki doğuyor.
   - Adım 1 (Üçüncü koli doldu mu?) · secim
     - ✔ Hayır; üçüncü koli dolmak üzere ama henüz tam dolmadı.
-    - ✘ Evet; üç koli doldu. — `E_POSSIBILITY`: 'Neredeyse doldu' dolmaya çok az kaldığını ama dolmadığını söyler.
+    - ✘ Evet; afişe göre üç koli de ağzına kadar doldu. — `E_POSSIBILITY`: 'Neredeyse doldu' dolmaya çok az kaldığını ama dolmadığını söyler.
     - ✘ Bilmiyoruz; afiş koliler hakkında bir şey söylemiyor. — `E_DETAIL`: 2. cümle iki kolinin dolduğunu, üçüncüsünün de dolmak üzere olduğunu açıkça söylüyor.
   - Adım 2 (Kolilerin nasıl gönderileceği belli mi?) · secim
     - ✔ Henüz belli değil; Arda 'galiba' diyor ve kesin bilgiyi pazartesi vereceğini söylüyor.
@@ -3078,9 +3078,9 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.6 · DYS (ölçülmez): DYS.DO.6.8, DYS.KY
     - ✔ Olumsuz anlam 'katılamayacağız' sözcüğünde de var; 'ne yazık ki' yalnız üzüntüyü ekliyor.
     - ✘ 'Ne yazık ki' olmadan cümle 'katılacağız' anlamına gelir. — `E_NEGATION`: Cümlede 'katılamayacağız' yazıyor; olumsuzluk bu sözcüğün içinde. Çip çıkınca üzüntü gider ama kapı açılmaz.
   - Adım 2 (2. ve 3. cümleler doğrudan ne söylüyor?) · secim
-    - ✔ Kulüp bu yıl ilçe turnuvasına katılmayacak; turnuva bu yıl hiç düzenlenmiyor.
-    - ✘ Kulüp başvuru tarihini kaçırdığı için turnuvaya katılamayacak. — `E_ASSUME`: 3. cümle bu düşünceyi açıkça reddediyor: 'durum öyle değil'. Sebep, turnuvanın bu yıl düzenlenmemesi.
-    - ✘ Kulüp turnuvaya katılacak ama Ilgın buna üzülüyor. — `E_NEGATION`: 'Katılamayacağız' olumsuzdur; kulüp turnuvaya gitmiyor. Ilgın'ın üzüntüsü gidilemediği için.
+    - ✔ Kulüp bu yıl turnuvaya katılmayacak; turnuva bu yıl hiç düzenlenmiyor.
+    - ✘ Kulüp başvuru tarihini kaçırdığı için bu yıl turnuvaya katılamayacak. — `E_ASSUME`: 3. cümle bu düşünceyi açıkça reddediyor: 'durum öyle değil'. Sebep, turnuvanın bu yıl düzenlenmemesi.
+    - ✘ Kulüp turnuvaya yine katılacak ama Ilgın bu duruma çok üzülüyor. — `E_NEGATION`: 'Katılamayacağız' olumsuzdur; kulüp turnuvaya gitmiyor. Ilgın'ın üzüntüsü gidilemediği için.
   - 🔍 **Mercek:** cümle 2, 3
   - ✘ 🔍 cümle 6 — `E_EVIDENCE`: 6. cümle kulüp içindeki maçları anlatıyor; turnuvayla ilgili olumsuz bilgi 2. ve 3. cümlelerde.
 - **Yanlışta:** E_EVIDENCE → L1: 6. cümle kulüp içindeki maçları anlatıyor; turnuvayla ilgili olumsuz bilgi 2. ve 3. cümlelerde.; E_NEGATION → L20: Cümlede 'katılamayacağız' yazıyor; olumsuzluk bu sözcüğün içinde. Çip çıkınca üzüntü gider ama kapı açılmaz.; E_ASSUME → L23: 3. cümle bu düşünceyi açıkça reddediyor: 'durum öyle değil'. Sebep, turnuvanın bu yıl düzenlenmemesi.
@@ -3508,7 +3508,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22
       - [kesinlikle] (kesinlik) → Görülen olay kesin damgası alıyor ama 'düşünüyordum' ile karşıtlık kayboluyor.
     - ✔ oysa — Asya'nın beklediği ile olan birbirine zıt.
     - ✘ özellikle — serçeleri öne çıkarmak gerekiyor. — `E_CONTRAST`: 'Özellikle' bir ögeyi öne çıkarır ama iki bilgiyi karşı karşıya koymaz. Burada Asya'nın düşüncesi (kuşlar hemen gelmez) ile olan (serçeler yuva yaptı) birbirine zıt.
-    - ✘ kesinlikle — gördükleri şeyin doğru olduğunu söylemek gerekiyor. — `E_CONTRAST`: Gördükleri zaten olmuş bir olay; eksik olan, Asya'nın düşüncesiyle bu olayın zıt olduğunu gösteren ifade.
+    - ✘ kesinlikle — gördükleri şeyin doğru olduğunu açıkça söylemek gerekiyor. — `E_CONTRAST`: Gördükleri zaten olmuş bir olay; eksik olan, Asya'nın düşüncesiyle bu olayın zıt olduğunu gösteren ifade.
   - Adım 2 (3. cümlenin yuvası) · secim
     - 🔁 **Değiştir-gör:** cümle 3, “galiba” yuvası
       - [galiba] (olasılık) → Boş kuş evlerinin üstünde küçük soru işaretleri: Dolabilirler.
@@ -3681,8 +3681,8 @@ Tema: tekrar · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17
       - [belki] (olasılık) → Kitap yuvaları belirsizleşiyor: Kimi bir, kimi beş kitap getiriyor.
       - [özellikle] (vurgulama) → Kitaplar parlıyor ama sayı sınırı kalkıyor; masa kitapla doluyor.
     - ✔ yalnızca — herkesin getirebileceği kitap sayısı birle sınırlanıyor; değiş tokuş adil oluyor.
-    - ✘ özellikle — bir kitabı öne çıkarmak gerekiyor. — `E_LIMIT`: 'Özellikle' öne çıkarır ama sınır koymaz; bir öğrenci beş kitap da getirebilir. İlan sayıyı sınırlamak istiyor.
-    - ✘ belki — kaç kitap getirileceği belli değil. — `E_USE`: İlan bir kural koyuyor; 'belki' kuralı tahmine çevirir ve kimse kaç kitap getireceğini bilemez.
+    - ✘ özellikle — değiş tokuşta bir kitabı ötekilerden öne çıkarmak gerekiyor. — `E_LIMIT`: 'Özellikle' öne çıkarır ama sınır koymaz; bir öğrenci beş kitap da getirebilir. İlan sayıyı sınırlamak istiyor.
+    - ✘ belki — her öğrencinin değiş tokuşa kaç kitap getireceği henüz belli değil. — `E_USE`: İlan bir kural koyuyor; 'belki' kuralı tahmine çevirir ve kimse kaç kitap getireceğini bilemez.
   - Adım 2 (4. cümlenin yuvası) · secim
     - 🔁 **Değiştir-gör:** cümle 4, “ama” yuvası
       - [ama] (zıtlık) → Ayna katlanıyor: Bir yanda 'zorunlu değil' yazan açık kapı, öbür yanda yeni kitapla eve dönen öğrenciler.
@@ -3716,8 +3716,8 @@ Tema: sınav · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Tozlaşma: çiçek tozlarının bir çiçekten başka bir çiçeğe taşınması.
   - ✘ Arı: nektar toplayan bir böcek. — `E_MAIN`: Kart arıyı tanımlamıyor; arı, tozlaşmanın nasıl olduğunu anlatan cümlelerde geçiyor.
-  - ✘ Nektar: arıların tüylerine yapışan çiçek tozu. — `E_DETAIL`: Kartta nektar tanımlanmıyor; tüylere yapışan şey çiçek tozu (2. cümle).
-  - ✘ Tozlaşma: bitkilerin meyve vermesi. — `E_ASSUME`: 5. cümle tozlaşma olmadan birçok bitkinin meyve veremeyeceğini söylüyor; ama tozlaşmanın tanımı bu değil. Tanım 1. cümlede.
+  - ✘ Nektar: arıların çiçekten çiçeğe giderken tüylerine yapışan çiçek tozu. — `E_DETAIL`: Kartta nektar tanımlanmıyor; tüylere yapışan şey çiçek tozu (2. cümle).
+  - ✘ Tozlaşma: bitkilerin çiçek açtıktan sonra meyve vermesi. — `E_ASSUME`: 5. cümle tozlaşma olmadan birçok bitkinin meyve veremeyeceğini söylüyor; ama tozlaşmanın tanımı bu değil. Tanım 1. cümlede.
   - 🔍 **Mercek:** cümle 1
   - ✘ 🔍 cümle 5 — `E_EVIDENCE`: 5. cümle tozlaşmanın önemini söylüyor; tanım 1. cümlede ('… taşınmasıdır').
 - **Yanlışta:** E_MAIN → L3: Kart arıyı tanımlamıyor; arı, tozlaşmanın nasıl olduğunu anlatan cümlelerde geçiyor.; E_DETAIL → L1: Kartta nektar tanımlanmıyor; tüylere yapışan şey çiçek tozu (2. cümle).; E_ASSUME → L23: 5. cümle tozlaşma olmadan birçok bitkinin meyve veremeyeceğini söylüyor; ama tozlaşmanın tanımı bu değil. Tanım 1. cümlede.; E_EVIDENCE → L1: 5. cümle tozlaşmanın önemini söylüyor; tanım 1. cümlede ('… taşınmasıdır').
@@ -3732,10 +3732,10 @@ Tema: sınav · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22
 - **Çözüm:** Sahnenin sol tarafında. Metin (3. cümle) 6. sınıfları mavi alana koyar; kroki mavi alanı sahnenin soluna yerleştirir.
 - **Kanıt:** cümle [3] — “krokide mavi renkle boyanan alanda yer alıyor”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Sahnenin sol tarafında; metin 6. sınıfların mavi alanda olduğunu, kroki de mavi alanın sahnenin solunda olduğunu gösteriyor.
+  - ✔ Sahnenin solunda; metin mavi alanı söylüyor, kroki de mavi alanı sahnenin solunda gösteriyor.
   - ✘ Sahnenin sağ tarafında, su damlasının yanında. — `E_VISUAL`: Su damlası yeşil alanın önünde; 3. cümle 6. sınıfların mavi alanda olduğunu söylüyor.
   - ✘ Ana kapının yanında. — `E_VISUAL`: Ana kapının tam karşısında sahne var; standların yeri krokide mavi alan olarak gösteriliyor.
-  - ✘ Metinde yazmadığı için bilinemez. — `E_ASSUME`: Metin 'mavi alan' diyor, kroki mavi alanın yerini gösteriyor; ikisi birlikte cevabı veriyor.
+  - ✘ Metin yalnız alanın rengini söylüyor, yeri açıkça yazmıyor; bu yüzden standın yeri bilinemez. — `E_ASSUME`: Metin 'mavi alan' diyor, kroki mavi alanın yerini gösteriyor; ikisi birlikte cevabı veriyor.
   - 🔍 **Mercek:** cümle 3
   - ✘ 🔍 cümle 4 — `E_EVIDENCE`: 4. cümle sahnenin yerini söylüyor; 6. sınıfların alanını söyleyen cümle 3. cümle.
 - **Yanlışta:** E_VISUAL → L1: Su damlası yeşil alanın önünde; 3. cümle 6. sınıfların mavi alanda olduğunu söylüyor.; E_ASSUME → L23: Metin 'mavi alan' diyor, kroki mavi alanın yerini gösteriyor; ikisi birlikte cevabı veriyor.; E_EVIDENCE → L1: 4. cümle sahnenin yerini söylüyor; 6. sınıfların alanını söyleyen cümle 3. cümle.
@@ -3772,7 +3772,7 @@ Tema: sınav · Kodlar: T.O.6.6, T.O.6.8, T.Y.6.17, T.K.6.22
   - ✔ Kendi işini yapabilmek insana büyük bir güven verir.
   - ✘ Yatılı okulda ilk ay bitti. — `E_MAIN`: Bu bir ayrıntı; Deniz mektubun mesajını 4. cümlede açıkça söylüyor.
   - ✘ Deniz hafta sonu ablasına dolabını anlatacak. — `E_MAIN`: Bu, Deniz'in bir sonraki planı; mesaj değil. Mesaj 'şunu söylemek istiyorum' sözünden sonra geliyor.
-  - ✘ Yatılı okulda yaşamak çok zordur. — `E_ASSUME`: Mektupta böyle bir yargı yok; Deniz başta zorlandığını anlatıyor ama mesajı güvenle ilgili.
+  - ✘ Yatılı okulda ailesinden uzak yaşamak bir çocuk için çok zordur. — `E_ASSUME`: Mektupta böyle bir yargı yok; Deniz başta zorlandığını anlatıyor ama mesajı güvenle ilgili.
   - 🔍 **Mercek:** cümle 4
   - ✘ 🔍 cümle 2 — `E_EVIDENCE`: 2. cümle başlangıçtaki zorluğu anlatıyor; mesaj 4. cümlede açıkça yazıyor.
 - **Yanlışta:** E_MAIN → L3: Bu bir ayrıntı; Deniz mektubun mesajını 4. cümlede açıkça söylüyor.; E_ASSUME → L23: Mektupta böyle bir yargı yok; Deniz başta zorlandığını anlatıyor ama mesajı güvenle ilgili.; E_EVIDENCE → L1: 2. cümle başlangıçtaki zorluğu anlatıyor; mesaj 4. cümlede açıkça yazıyor.
