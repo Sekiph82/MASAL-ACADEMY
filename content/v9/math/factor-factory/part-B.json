@@ -1,0 +1,3276 @@
+{
+ "tasks": [
+  {
+   "id": "030",
+   "level": 6,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b"
+   ],
+   "skill": "Bir varsayımı iki örnek sayıyla sınayıp “bazen” rafına koyma",
+   "context": "fabrika",
+   "numbers": [
+    12,
+    13,
+    24
+   ],
+   "mechanic": "varsayim_panosu",
+   "factoryCue": "12 sandık için pres 1 × 12, 2 × 6 ve 3 × 4 paletlerini basar, Çarpan Duvarı'na 6 çarpan asılır; 13 sandık için yalnız 1 × 13 paleti kurulur ve duvara 2 çarpan asılır.",
+   "question": "Tork panoya bir varsayım kartı astı: “Büyük sayının çarpanı daha çoktur.” Usta Nehir kartı 12 ve 13 sandıklık siparişlerle sınıyor. Ustayı izle; sonra 13'ün çarpan sayısını 12'ninkiyle karşılaştır ve kartı doğru rafa koy.",
+   "steps": [
+    "Usta Nehir'in 12 ve 13 için kurduğu paletleri izle.",
+    "13'ün çarpan sayısını 12'ninkiyle karşılaştır.",
+    "Kartı “her zaman / bazen / hiçbir zaman” raflarından birine koy."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "siralama",
+      "role": "model",
+      "label": "Usta Nehir sesli düşünüyor",
+      "items": [
+       "“Kartı sınamak için bir küçük, bir büyük sayı seçiyorum: 12 ve 13.”",
+       "“12 sandığı 1 × 12, 2 × 6 ve 3 × 4 paletlerine dizebiliyorum. Çarpanlar 1, 2, 3, 4, 6, 12: altı tane.”",
+       "“13 sandığı 2, 3 ve 4 satıra denedim, her seferinde sandık arttı; 4 × 4 = 16 olduğu için daha fazla denemem gerekmiyor. Yalnız 1 × 13 kuruldu: iki çarpan.”",
+       "“Büyük olan 13'ün çarpanı daha az. Ama 12 ile 24'ü karşılaştırınca büyük olan 24'ün çarpanı daha çok (8). Kart bazı çiftlerde tutuyor, bazılarında tutmuyor.”"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "13 ile 12'yi karşılaştır",
+      "prompt": "13'ün çarpan sayısı 12'ninkine göre nasıldır?",
+      "options": [
+       {
+        "text": "13'ün çarpanı daha azdır: 13 sandık yalnız 1 × 13 paletine dizilir, yani yalnız iki çarpanı vardır.",
+        "correct": true,
+        "expr": "nd(13) < nd(12)",
+        "id": "a"
+       },
+       {
+        "text": "13'ün çarpanı daha çoktur: sipariş büyüdükçe kurulabilen palet sayısı da hep artar.",
+        "error": "E_BIGGER_MORE",
+        "expr": "nd(13) > nd(12)",
+        "id": "b"
+       },
+       {
+        "text": "İkisi eşittir: 12 de 13 de yalnız 1 × sayı paletine dizilir, ikisinin de 2 çarpanı vardır.",
+        "error": "E_STOP_EARLY",
+        "expr": "nd(13) == nd(12)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "Kartı rafa koy",
+      "claim": "C_BIGGER_MORE",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen"
+     }
+    ]
+   },
+   "solution": "nd(12) = 6, nd(13) = 2: büyük sayı olan 13'ün çarpanı daha az. 12 → 24 (8 çarpan) çiftinde kart tutar. Kart 1–100 arasında bazen doğrudur.",
+   "rubric": [],
+   "hints": [
+    "Bir sayının çarpanı, o kadar sandığı tam dolu dikdörtgen palete dizen satır ya da sütun sayısıdır.",
+    "12 ve 13 için 1'den başlayarak her satır sayısını dene; sandık artarsa o sayı çarpan değildir.",
+    "12: 1, 2, 3, 4, 6, 12 (6 çarpan); 13: 1, 13 (2 çarpan). Büyük olan 13'ün çarpanı daha az; kart her zaman doğru değildir."
+   ],
+   "feedback": {
+    "E_BIGGER_MORE": "Sayının büyüklüğü çarpan sayısını belirlemez: 13, 12'den büyük ama 2, 3 ya da 4 satır 13 sandığı tam doldurmaz; yalnız 1 ve 13 çarpandır.",
+    "E_STOP_EARLY": "12'de aramayı 1 × 12'de bıraktın: 2 × 6 ve 3 × 4 paletleri de tam dolar. Küçük kenarın kendisiyle çarpımı 12'yi geçene kadar (4 × 4 = 16) aramayı sürdür."
+   },
+   "repair": {
+    "E_BIGGER_MORE": 6,
+    "E_STOP_EARLY": 3
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "031",
+   "level": 6,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b"
+   ],
+   "skill": "Yalnız benzer örneklere dayanan bir varsayımı farklı türden sayılarla sınama",
+   "context": "fabrika",
+   "numbers": [
+    15,
+    12,
+    14,
+    16,
+    9,
+    22
+   ],
+   "mechanic": "varsayim_panosu",
+   "factoryCue": "15 sandık 2 satıra dizilince bir sandık banttan düşer; pres yalnız 1 × 15 ve 3 × 5 paletlerini tam doldurur ve panoda 15'in kendisi hariç en büyük çarpanı olarak 5 yanar.",
+   "question": "Tork yeni bir kart getirdi: “Bir sayının kendisi hariç en büyük çarpanı o sayının yarısıdır.” Kartın 12, 14 ve 16 sandıklık siparişlerde doğru çıktığını söylüyor. Adımları izleyerek kartı 15 sandıklık siparişle ve tezgâhtaki diğer sayılarla sına.",
+   "steps": [
+    "Tork'un üç örneğinin ortak yönünü bul.",
+    "15'in kendisi hariç en büyük çarpanını paletle bul.",
+    "Tezgâhtaki sayılardan kartı çürütenleri seç ve kartı rafına koy."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "1. Üç örnek ne kanıtlar?",
+      "prompt": "12, 14 ve 16'nın üçünde de kart tuttu. Buna göre ne söyleyebiliriz?",
+      "options": [
+       {
+        "text": "Kart her zaman doğrudur; üç ayrı siparişte de tuttuğuna göre kural kanıtlanmış olur.",
+        "error": "E_ONE_EXAMPLE",
+        "id": "a"
+       },
+       {
+        "text": "Henüz karar verilemez; üç örnek de çift sayı, tek sayılarla da sınamak gerekir.",
+        "correct": true,
+        "expr": "max(divisors(12)[:-1]) * 2 == 12 and max(divisors(14)[:-1]) * 2 == 14 and max(divisors(16)[:-1]) * 2 == 16",
+        "id": "b"
+       },
+       {
+        "text": "Kart hiçbir zaman doğru değildir; bir sayının yarısı onun çarpanı olamaz.",
+        "error": "E_SOMETIMES",
+        "expr": "max(divisors(12)[:-1]) * 2 != 12",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "2. 15'in kendisi hariç en büyük çarpanı",
+      "prompt": "15'in kendisi hariç en büyük çarpanı kaçtır?",
+      "answer": 5,
+      "expr": "max(divisors(15)[:-1])",
+      "traps": [
+       {
+        "value": 7,
+        "error": "E_REMAINDER",
+        "expr": "15 // 2"
+       }
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "3. Kartı çürütenleri seç, kartı rafa koy",
+      "claim": "C_HALF_IS_MAX",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen",
+      "pick": {
+       "from": [
+        9,
+        14,
+        15,
+        22
+       ],
+       "want": "counter",
+       "answer": [
+        9,
+        15
+       ]
+      }
+     }
+    ]
+   },
+   "solution": "12, 14, 16 ve 22'de kart tutar; 15 (en büyük çarpan 5) ve 9 (en büyük çarpan 3) karşı örnektir. Kart bazen doğrudur.",
+   "rubric": [],
+   "hints": [
+    "Bir kartın “her zaman” rafına gidebilmesi için hiç karşı örneği olmamalıdır; birkaç örneğin tutması yetmez.",
+    "Tork'un sayılarının hepsi çift. Tek sayıların yarısı tam sayı değildir; 15'i 2 satıra dizmeyi dene.",
+    "15'in çarpanları 1, 3, 5, 15; kendisi hariç en büyüğü 5, yarısı değil. 9'da da en büyük 3'tür. Kart bazen doğrudur."
+   ],
+   "feedback": {
+    "E_ONE_EXAMPLE": "Üç örnekte tutması kartı kanıtlamaz; üç örneğin hepsi çift sayı. Tek bir karşı örnek, örneğin 15, kartı “her zaman” rafından indirir.",
+    "E_SOMETIMES": "Kart 12, 14, 16 ve 22'de gerçekten tutuyor: 12 = 2 × 6 ve 6, 12'nin kendisi hariç en büyük çarpanı. Bazı sayılarda doğru, bazılarında yanlış olan kart “bazen” rafına gider.",
+    "E_REMAINDER": "15 sandık 2 satıra dizilince 7'şer sandıktan sonra 1 sandık artar; 7 bu yüzden 15'in çarpanı değildir. Çarpan, paleti artan sandık bırakmadan dolduran sayıdır."
+   },
+   "repair": {
+    "E_ONE_EXAMPLE": 6,
+    "E_SOMETIMES": 6,
+    "E_REMAINDER": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "032",
+   "level": 6,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b"
+   ],
+   "skill": "İki örnekten çıkarılmış bir genellemeyi yeni bir sayıyla çürütme",
+   "context": "fabrika",
+   "numbers": [
+    21,
+    9,
+    25,
+    15,
+    27
+   ],
+   "mechanic": "varsayim_panosu",
+   "factoryCue": "21 sandık için pres 1 × 21 ve 3 × 7 paletlerini basar; Çarpan Duvarı'na 1, 3, 7, 21 asılır, sayaç 4 gösterir ve kartın üzerinde kırmızı ışık yanar.",
+   "question": "Tork 9 ve 25 sandıklık siparişlere bakıp panoya şu kartı astı: “Tek sayıların çarpan sayısı tektir.” Şimdi 21 sandıklık sipariş geldi. Önce 21'in çarpan sayısını bul, sonra Tork'un akıl yürütmesini değerlendir ve kartı çürüten sayıları seç.",
+   "steps": [
+    "21 sandıkla kurulabilen paletleri bul ve çarpanları say.",
+    "Tork'un akıl yürütmesindeki hatayı seç.",
+    "Tezgâhtaki tek sayılardan kartı çürütenleri seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. 21'in çarpan sayısı",
+      "prompt": "21'in kaç çarpanı var?",
+      "answer": 4,
+      "expr": "len(divisors(21))",
+      "traps": [
+       {
+        "value": 3,
+        "error": "E_ONE_SELF"
+       },
+       {
+        "value": 2,
+        "error": "E_STOP_EARLY"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "2. Tork nerede yanıldı?",
+      "prompt": "Tork 9 ve 25'e bakarak kartın her zaman doğru olduğunu söyledi. Hatası nedir?",
+      "options": [
+       {
+        "text": "Küçük sayılara baktı; büyük tek sayıların çarpanı daha çok olduğu için çarpan sayısı tek kalmaz.",
+        "error": "E_BIGGER_MORE",
+        "id": "a"
+       },
+       {
+        "text": "Kart hiçbir zaman doğru değildir; 9 ile 25'in çarpanları da aslında çift sayıdadır.",
+        "error": "E_SOMETIMES",
+        "expr": "nd(9) % 2 == 0",
+        "id": "b"
+       },
+       {
+        "text": "İki örnekten genel kural çıkardı; 21 gibi tek bir karşı örnek kartı düşürür.",
+        "correct": true,
+        "expr": "nd(21) % 2 == 0",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "3. Kartı çürüten sayıları seç",
+      "claim": "C_ODD_ODD_COUNT",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen",
+      "pick": {
+       "from": [
+        9,
+        15,
+        21,
+        25,
+        27
+       ],
+       "want": "counter",
+       "answer": [
+        15,
+        21,
+        27
+       ]
+      }
+     }
+    ]
+   },
+   "solution": "21'in çarpanları 1, 3, 7, 21 (4 tane). 15, 21 ve 27 karşı örnektir; 9 ve 25'te kart tutar. Tork iki örnekten genelleme yaptı; kart bazen doğrudur.",
+   "rubric": [],
+   "hints": [
+    "Karşı örnek, kartın söylediğini sağlamayan tek bir sayıdır; bir tane bulmak kartı düşürmeye yeter.",
+    "21 için 1'den başlayarak satır dene; küçük kenarın kendisiyle çarpımı 21'i geçince (5 × 5 = 25) dur.",
+    "21 = 1 × 21 = 3 × 7; çarpanlar 1, 3, 7, 21: dört tane. 9 ve 25'te 3 × 3 ile 5 × 5 paletleri sayıyı tek bırakır. Kart bazen doğrudur."
+   ],
+   "feedback": {
+    "E_ONE_SELF": "1'i ya da 21'in kendisini saymadın: 1 × 21 paleti de tam dolar. Her sayının çarpan listesinde 1 ve sayının kendisi bulunur.",
+    "E_STOP_EARLY": "Aramayı erken bitirdin: 1 × 21'den sonra 3 × 7 paleti de tam dolar. 4 × 4 = 16, 21'den küçük olduğu için 4'e kadar denemelisin.",
+    "E_BIGGER_MORE": "Sayının büyüklüğü çarpan sayısının tek ya da çift olmasını belirlemez: 25, 21'den büyük ama 3 çarpanı var; 21'in ise 4 çarpanı var.",
+    "E_SOMETIMES": "9'un çarpanları 1, 3, 9: üç tane, tek. Kart 9 ve 25'te gerçekten tutuyor, 21'de tutmuyor; bu yüzden “bazen” rafına gider."
+   },
+   "repair": {
+    "E_ONE_SELF": 3,
+    "E_STOP_EARLY": 3,
+    "E_BIGGER_MORE": 6,
+    "E_SOMETIMES": 6
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "033",
+   "level": 6,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b"
+   ],
+   "skill": "Varsayımı sınayan iki çözümden sayıya değil büyüklüğe bakan hatalı çözümü bulma",
+   "context": "fabrika",
+   "numbers": [
+    35,
+    24,
+    12
+   ],
+   "mechanic": "ariza_masasi",
+   "factoryCue": "Duvarda 24 için dört palet (1 × 24, 2 × 12, 3 × 8, 4 × 6), 35 için yalnız iki palet (1 × 35, 5 × 7) yanıyor; Tork'un tabelasında “EVET”, Pırıl'ınkinde “HAYIR” yazıyor.",
+   "question": "Pırıl ile Tork, “Büyük sayının çarpanı daha çoktur.” kartını 24 ve 35 sandıklık siparişlerle sınadı. Soru: 35'in çarpan sayısı 24'ünkinden fazla mı? Biri yanlış karar verdi. Hatalıyı bul, sonra kart için doğru kararı seç.",
+   "steps": [
+    "Pırıl'ın ve Tork'un çalışmalarını oku.",
+    "İki sayının çarpanlarını paletlerden say.",
+    "Hatalı robotu seç.",
+    "Kart için doğru kararı seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "1. Hatalı çözümü bul",
+      "n": 35,
+      "expr": "nd(35) > nd(24)",
+      "solutions": [
+       {
+        "by": "Pırıl",
+        "value": false,
+        "work": "24: 1 × 24, 2 × 12, 3 × 8, 4 × 6, yani 8 çarpan. 35: 1 × 35, 5 × 7, yani 4 çarpan. 35'in çarpanı daha az: HAYIR."
+       },
+       {
+        "by": "Tork",
+        "value": true,
+        "work": "35, 24'ten büyük. Büyük siparişte daha çok sandık var, daha çok palet kurulur: EVET."
+       }
+      ],
+      "wrong": "Tork",
+      "error": "E_BIGGER_MORE"
+     },
+     {
+      "type": "secim",
+      "label": "2. Kart hangi rafa gider?",
+      "prompt": "Kart için doğru karar hangisi?",
+      "options": [
+       {
+        "text": "Her zaman rafına: 12'den 24'e çarpan sayısı arttı; 35 tek bir istisna olduğu için kartı bozmaz.",
+        "error": "E_ONE_EXAMPLE",
+        "id": "a"
+       },
+       {
+        "text": "Bazen rafına: 12'den 24'e geçince çarpan sayısı 6'dan 8'e çıkıyor, 24'ten 35'e geçince 8'den 4'e iniyor.",
+        "correct": true,
+        "expr": "nd(24) > nd(12) and nd(35) < nd(24)",
+        "id": "b"
+       },
+       {
+        "text": "Hiçbir zaman rafına: büyük sayının çarpanı her durumda küçük sayınınkinden azdır.",
+        "error": "E_SOMETIMES",
+        "expr": "nd(24) < nd(12)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Tork hatalı (E_BIGGER_MORE): nd(24) = 8, nd(35) = 4. 12 → 24'te kart tutar, 24 → 35'te tutmaz: kart bazen doğrudur.",
+   "rubric": [],
+   "hints": [
+    "Çarpan sayısını tahmin etme; her sayı için paletleri tek tek kur ve say.",
+    "24 için 1'den 4'e, 35 için 1'den 5'e kadar satır dene (5 × 5 = 25 ≤ 35, 6 × 6 = 36 > 35).",
+    "24'ün 8, 35'in 4 çarpanı var: Tork yanıldı. Ama 12 (6 çarpan) ile 24 (8 çarpan) çiftinde kart tutuyor; karar “bazen”."
+   ],
+   "feedback": {
+    "E_BIGGER_MORE": "Tork sayının büyüklüğüne baktı, paletleri saymadı. 35'te yalnız 1 × 35 ve 5 × 7 kurulur (4 çarpan); 24'te dört palet vardır (8 çarpan).",
+    "E_ONE_EXAMPLE": "Bir kartın “her zaman” rafında kalması için hiç karşı örneği olmamalıdır. 35 bir karşı örnektir; istisna diye geçilemez.",
+    "E_SOMETIMES": "Kart 12 ve 24 çiftinde tutuyor: 24'ün çarpanı 12'ninkinden çok. Bazı çiftlerde tutan, bazılarında tutmayan kart “bazen” rafına gider."
+   },
+   "repair": {
+    "E_BIGGER_MORE": 6,
+    "E_ONE_EXAMPLE": 6,
+    "E_SOMETIMES": 6
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "034",
+   "level": 6,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b"
+   ],
+   "skill": "Bir varsayımı yeni sayıda sınayıp rafını gerekçesiyle belirleme",
+   "context": "fabrika",
+   "numbers": [
+    64,
+    32,
+    3,
+    6
+   ],
+   "mechanic": "varsayim_panosu",
+   "factoryCue": "64 sandık için pres 1 × 64, 2 × 32, 4 × 16 ve 8 × 8 paletlerini basar; 8 × 8 paletinde satır ve sütun aynı olduğu için duvara tek bir 8 asılır ve sayaç 7'de durur.",
+   "question": "Panoya yeni kart: “Bir sayıyı 2 ile çarparsak çarpan sayısı da 2 katına çıkar.” Kart 3 → 6 için doğru (2 çarpandan 4 çarpana). 32 sandıklık siparişin 6 çarpanı var; şimdi 64 sandıklık sipariş geldi. 64'ün çarpan sayısını bul, kartı rafına koy ve kararını gerekçelendir.",
+   "steps": [
+    "64 ile kurulabilen bütün paletleri bul.",
+    "64'ün çarpanlarını say.",
+    "Kartı rafına koy.",
+    "Kararının gerekçesini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. 64'ün çarpan sayısı",
+      "prompt": "64'ün kaç çarpanı var?",
+      "answer": 7,
+      "expr": "nd(64)",
+      "traps": [
+       {
+        "value": 8,
+        "error": "E_DOUBLE_ROOT"
+       },
+       {
+        "value": 12,
+        "error": "E_ONE_EXAMPLE",
+        "expr": "2 * nd(32)"
+       }
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "2. Kartı rafa koy",
+      "claim": "C_DOUBLE_DOUBLE",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen"
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Gerekçe",
+      "prompt": "Kart neden bu rafa gider?",
+      "options": [
+       {
+        "text": "Hiçbir zaman rafına gider: 64'te bozulduğuna göre kart başka hiçbir sayıda tutmaz.",
+        "error": "E_SOMETIMES",
+        "expr": "nd(6) != 2 * nd(3)",
+        "id": "a"
+       },
+       {
+        "text": "Bazen rafına gider: 3'te tutar (2 → 4 çarpan), 32'de tutmaz (6 → 7 çarpan).",
+        "correct": true,
+        "expr": "nd(6) == 2 * nd(3) and nd(64) != 2 * nd(32)",
+        "id": "b"
+       },
+       {
+        "text": "Her zaman rafına gider: 64 büyük bir sayı, 12 çarpanı olmalı; sayım eksik yapılmıştır.",
+        "error": "E_BIGGER_MORE",
+        "expr": "nd(64) == 2 * nd(32)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "nd(64) = 7 (1, 2, 4, 8, 16, 32, 64); nd(32) = 6 ve 2 × 6 = 12 ≠ 7. 3 → 6'da kart tutar. Kart bazen doğrudur.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_DOUBLE_ROOT": "8 × 8 paletinde satır ve sütun aynı sayıdır; 8 bir kez sayılır. Çarpanlar 1, 2, 4, 8, 16, 32, 64: yedi tane.",
+    "E_ONE_EXAMPLE": "12, kartın 32'de de tuttuğunu varsaydığın için çıktı. Kartı sınarken sonucu karttan alamazsın; 64'ün çarpanlarını tek tek saymalısın.",
+    "E_SOMETIMES": "Kart 3 → 6'da gerçekten tutuyor (2 ve 4 çarpan). Bir sayıda bozulması kartı “hiçbir zaman” yapmaz; kart bazen doğrudur.",
+    "E_BIGGER_MORE": "Büyüklük çarpan sayısını belirlemez: 64'ün yalnız yedi çarpanı var, ondan küçük 60'ın ise on iki."
+   },
+   "repair": {
+    "E_DOUBLE_ROOT": 3,
+    "E_ONE_EXAMPLE": 6,
+    "E_SOMETIMES": 6,
+    "E_BIGGER_MORE": 6
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "035",
+   "level": 6,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b"
+   ],
+   "skill": "Gündelik bir varsayımı çarpan sayılarıyla sınayıp değerlendirme",
+   "context": "kitaplık",
+   "numbers": [
+    99,
+    60
+   ],
+   "mechanic": "varsayim_panosu",
+   "factoryCue": "Raf planında 99 kitap için 1, 3, 9, 11, 33 ve 99 raf seçenekleri yeşil yanar; 60 kitap için 12 seçenek yanar ve iki sayaç yan yana karşılaştırılır.",
+   "question": "Bir kütüphaneci 99 kitabı her rafta eşit sayıda kitap olacak biçimde dizecek. 60 kitaplık başka bir koleksiyonun 12 farklı raf sayısıyla eşit dizilebildiğini biliyor. Bir öğrenci “99, 60'tan büyük; o hâlde 99 kitabın diziliş seçeneği daha çoktur.” diyor. 99'un çarpanlarını say, iki sayıyı karşılaştır ve bu varsayımı değerlendir.",
+   "steps": [
+    "99'un çarpanlarını 1'den başlayarak çift çift bul.",
+    "Çarpan sayısını 60'ınkiyle karşılaştır.",
+    "Varsayım için gerekçeli kararı seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. 99 kitap kaç farklı raf sayısıyla eşit dizilir?",
+      "prompt": "99'un kaç çarpanı var?",
+      "answer": 6,
+      "expr": "nd(99)",
+      "traps": [
+       {
+        "value": 4,
+        "error": "E_STOP_EARLY"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "2. Karşılaştır",
+      "prompt": "99 ile 60'ın diziliş seçeneklerini karşılaştır.",
+      "options": [
+       {
+        "text": "99'un seçeneği daha çoktur; kitap sayısı arttıkça kitapları dizmenin yolları da artar.",
+        "error": "E_BIGGER_MORE",
+        "expr": "nd(99) > nd(60)",
+        "id": "a"
+       },
+       {
+        "text": "60'ın seçeneği daha çoktur: 60'ın 12, 99'un yalnız 6 çarpanı vardır.",
+        "correct": true,
+        "expr": "nd(60) > nd(99)",
+        "id": "b"
+       },
+       {
+        "text": "Eşittir: ikisi de 6 farklı biçimde dizilir, çünkü ikisi de 3'e kalansız bölünür.",
+        "error": "E_STOP_EARLY",
+        "expr": "nd(60) == nd(99)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Varsayımı değerlendir",
+      "prompt": "Öğrencinin varsayımı hakkında hangi değerlendirme doğrudur?",
+      "options": [
+       {
+        "text": "Bu örnekte yanlıştır: 99 daha büyük ama 60'tan az çarpanı var; büyüklük çarpan sayısını belirlemez.",
+        "correct": true,
+        "expr": "99 > 60 and nd(99) < nd(60)",
+        "id": "a"
+       },
+       {
+        "text": "Yanlış çıktığı tek örnek bu olabilir; birçok sayı çiftinde doğru olduğu için yine de genel kural olarak kullanılabilir.",
+        "error": "E_ONE_EXAMPLE",
+        "id": "b"
+       },
+       {
+        "text": "Hiçbir sayı çiftinde doğru değildir; büyük sayının çarpanı her zaman daha azdır.",
+        "error": "E_SOMETIMES",
+        "expr": "nd(12) < nd(6)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "99: 1, 3, 9, 11, 33, 99 (6 çarpan); 60'ın 12 çarpanı var. 99 > 60 ama çarpanı az: varsayım bu çiftte yanlış; 6 → 12 gibi çiftlerde tuttuğu için genel olarak bazen doğrudur.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_STOP_EARLY": "Aramayı erken bitirdin: 99'da 9 × 11, 60'ta 4 × 15, 5 × 12 ve 6 × 10 çiftleri de var. Küçük sayının kendisiyle çarpımı sayıyı geçene kadar aramalısın.",
+    "E_BIGGER_MORE": "Kitap sayısının büyük olması diziliş sayısını artırmaz: 99'u eşit dizen raf sayıları yalnız 1, 3, 9, 11, 33, 99'dur; 60'ınkiler 12 tanedir.",
+    "E_ONE_EXAMPLE": "Bir varsayımın genel kural olabilmesi için hiç karşı örneği olmamalıdır; 99 ile 60 çifti tek başına “her zaman” iddiasını düşürür.",
+    "E_SOMETIMES": "Varsayım bazı çiftlerde tutar: 12'nin 6, 6'nın 4 çarpanı var. Hem doğru hem yanlış çıktığı çiftler olduğu için varsayım bazen doğrudur."
+   },
+   "repair": {
+    "E_STOP_EARLY": 3,
+    "E_BIGGER_MORE": 6,
+    "E_ONE_EXAMPLE": 6,
+    "E_SOMETIMES": 6
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "036",
+   "level": 7,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.c"
+   ],
+   "skill": "Bir “her” varsayımını tek karşı örnekle çürütme",
+   "context": "fabrika",
+   "numbers": [
+    16,
+    1,
+    7,
+    10
+   ],
+   "mechanic": "karsi_ornek",
+   "factoryCue": "Tezgâhta 16 sandık için beş, 7 için iki çarpan ışığı yanar; 1 sandıklık siparişte pres yalnız 1 × 1 paletini basar ve duvarda tek bir çarpan ışığı kalır.",
+   "question": "Panoda kart: “Her doğal sayının en az iki çarpanı vardır.” Usta Nehir bir kartı çürütmek için tek bir karşı örneğin yettiğini gösteriyor. Ustayı izle; sonra tezgâhtaki 1, 7, 10 ve 16 sandıklık siparişler arasından karşı örneği seç.",
+   "steps": [
+    "Usta Nehir'in 16 ve 7 için yaptığı sınamayı izle.",
+    "1 sandıklık siparişi palete diz.",
+    "Kartı çürüten siparişi seç.",
+    "Karşı örneğin kartı neden düşürdüğünü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "siralama",
+      "role": "model",
+      "label": "Usta Nehir sesli düşünüyor",
+      "items": [
+       "“16'nın çarpanları 1, 2, 4, 8, 16: beş tane. Kart tutuyor ama bu bir kanıt değil.”",
+       "“7'nin çarpanları 1 ve 7: tam iki tane. Kart yine tutuyor.”",
+       "“Kartı çürütmek için kartın söylediğini sağlamayan tek bir sayı aramalıyım.”",
+       "“1 sandığı yalnız 1 × 1 paletine dizebilirim; burada 1 ile sayının kendisi aynı. 1'in tek çarpanı var: karşı örneği buldum.”"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "Karşı örneği seç",
+      "claim": "C_AT_LEAST_2",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen",
+      "pick": {
+       "from": [
+        1,
+        7,
+        10,
+        16
+       ],
+       "want": "counter",
+       "answer": [
+        1
+       ]
+      }
+     },
+     {
+      "type": "secim",
+      "label": "Karşı örnek ne yapar?",
+      "prompt": "Kartı “her zaman” rafından indirmek için ne gerekir?",
+      "options": [
+       {
+        "text": "Tek bir karşı örnek yeter: 1'in yalnız bir çarpanı olduğu için kart her zaman doğru olamaz.",
+        "correct": true,
+        "expr": "nd(1) < 2",
+        "id": "a"
+       },
+       {
+        "text": "7 de bir karşı örnektir: 7 sandık yalnız 1 × 7 paletine dizilebildiği için çarpanı kart için az sayılır.",
+        "error": "E_COUNTEREX",
+        "expr": "nd(7) < 2",
+        "id": "b"
+       },
+       {
+        "text": "Tek örnek yetmez: kartı indirmek için en az üç farklı karşı örnek bulmak gerekir.",
+        "error": "E_ONE_EXAMPLE",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "1'in yalnız bir çarpanı var: karşı örnek [1]. 7, 10, 16 kartı destekler. Kart bazen doğrudur; tek karşı örnek yeter.",
+   "rubric": [],
+   "hints": [
+    "Karşı örnek, kartın söylediğini sağlamayan sayıdır; kartı destekleyen sayılar karşı örnek değildir.",
+    "Her siparişin çarpanlarını say ve 2 ile karşılaştır: en az iki mi?",
+    "16 → 5, 7 → 2, 10 → 4 çarpan: hepsi kartı destekler. 1 → 1 çarpan: tek karşı örnek ve kartı “bazen” rafına indirmeye yeter."
+   ],
+   "feedback": {
+    "E_COUNTEREX": "7'nin çarpanları 1 ve 7: tam iki tane. Kart “en az iki” dediği için 7 kartı destekler; karşı örnek değildir.",
+    "E_ONE_EXAMPLE": "“Her” diyen bir kartı düşürmek için kartı sağlamayan tek bir sayı yeter. Destekleyen örnekler çoğalınca kart kanıtlanmaz, ama tek karşı örnek onu düşürür."
+   },
+   "repair": {
+    "E_COUNTEREX": 7,
+    "E_ONE_EXAMPLE": 6
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "037",
+   "level": 7,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.c"
+   ],
+   "skill": "Toplamla ilgili bir varsayımda karşı örnek olan toplamları seçme",
+   "context": "fabrika",
+   "numbers": [
+    12,
+    5,
+    7
+   ],
+   "mechanic": "karsi_ornek",
+   "factoryCue": "Tezgâhta 12'nin çarpanları yanar; iki çarpan seçilince toplamları kadar satır prese girer. 2 + 3 = 5 satırda 2 sandık banttan düşer ve kart kırmızıya döner.",
+   "question": "Tork bir kart daha astı: “a ve b, n'nin çarpanıysa a + b de n'nin çarpanıdır.” Örneğin 1 ve 2, 12'nin çarpanı; 1 + 2 = 3 de çarpan. Adımları izleyerek kartı 12 sandıklık siparişte sına: karşı örnek olan toplamları seç ve kartı rafına koy.",
+   "steps": [
+    "12'nin çarpanlarını duvardan oku.",
+    "Her toplam kadar satırla 12 sandığı dizmeyi dene.",
+    "Artan sandık bırakan toplamları karşı örnek olarak seç.",
+    "Kartı rafına koy."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "1. Karşı örnek olan toplamlar",
+      "prompt": "Hangi toplamlar kartı çürütür?",
+      "options": [
+       {
+        "text": "2 + 3 = 5",
+        "correct": true,
+        "expr": "not is_factor(5, 12)",
+        "id": "a"
+       },
+       {
+        "text": "2 + 4 = 6",
+        "error": "E_COUNTEREX",
+        "expr": "not is_factor(6, 12)",
+        "id": "b"
+       },
+       {
+        "text": "3 + 4 = 7",
+        "correct": true,
+        "expr": "not is_factor(7, 12)",
+        "id": "c"
+       },
+       {
+        "text": "1 + 3 = 4",
+        "error": "E_COUNTEREX",
+        "expr": "not is_factor(4, 12)",
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "2. 5 neden 12'nin çarpanı değil?",
+      "prompt": "5 satırlık deneme ne gösterdi?",
+      "options": [
+       {
+        "text": "12 sandık 5 satıra dizilince 2 sandık artar; 5, 12'yi kalansız bölmez.",
+        "correct": true,
+        "expr": "rem(12, 5) == 2",
+        "id": "a"
+       },
+       {
+        "text": "12 ÷ 5 işleminin bir sonucu (2) olduğuna göre 5 de 12'nin çarpanıdır; artan sandık önemli değildir.",
+        "error": "E_REMAINDER",
+        "expr": "rem(12, 5) == 0",
+        "id": "b"
+       },
+       {
+        "text": "5, 1 ile 12 arasında olduğu için 12'nin çarpanları arasına girer.",
+        "error": "E_NOT_FACTOR",
+        "expr": "is_factor(5, 12)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "3. Kartı rafa koy",
+      "claim": "C_SUM_FACTOR",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen"
+     }
+    ]
+   },
+   "solution": "Karşı örnekler: 2 + 3 = 5 ve 3 + 4 = 7 (12'yi bölmez). 2 + 4 = 6 ve 1 + 3 = 4 kartı destekler. Kart bazen doğrudur.",
+   "rubric": [],
+   "hints": [
+    "Bir toplamın kartı çürütmesi için 12'nin çarpanı olmaması, yani 12 sandığı tam dolduramaması gerekir.",
+    "12'nin çarpanları 1, 2, 3, 4, 6, 12. Her toplamın bu listede olup olmadığına bak.",
+    "5 ve 7 listede yok: 2 + 3 ve 3 + 4 karşı örnektir. 2 + 4 = 6 ve 1 + 3 = 4 kartı destekler; kart bazen doğrudur."
+   ],
+   "feedback": {
+    "E_COUNTEREX": "Bu toplam 12'nin çarpanıdır; kartın söylediği burada tutuyor. Kartı destekleyen bir örnek karşı örnek değildir.",
+    "E_REMAINDER": "Bölmede kalan varsa sayı çarpan değildir: 12 sandık 5 satıra 2'şer dizilince 2 sandık artar.",
+    "E_NOT_FACTOR": "Çarpan olmak için 1 ile 12 arasında olmak yetmez; 12'yi kalansız bölmek gerekir. 5 ve 7, 12'yi bölmez."
+   },
+   "repair": {
+    "E_COUNTEREX": 7,
+    "E_REMAINDER": 2,
+    "E_NOT_FACTOR": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "038",
+   "level": 7,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Koşullu bir varsayımı destekleyen örnekleri seçme ve koşul dışındaki sayıyı ayırt etme",
+   "context": "fabrika",
+   "numbers": [
+    27,
+    9,
+    12,
+    15,
+    22
+   ],
+   "mechanic": "karsi_ornek",
+   "factoryCue": "27 sandık 1 × 27 ve 3 × 9 paletlerine dizilir; 2, 4 ve 6 satır denendiğinde her seferinde sandık banttan düşer. Kartı destekleyen sipariş tezgâhta yeşil yanar.",
+   "question": "Panodaki kart: “Tek sayıların çift çarpanı yoktur.” Tezgâhta 9, 12, 15, 22 ve 27 sandıklık siparişler var. Kartı destekleyen siparişleri seç. Dikkat: Bir sayının kartı destekleyebilmesi için kartın sözünü ettiği türden olması gerekir.",
+   "steps": [
+    "Her siparişin tek mi çift mi olduğuna bak.",
+    "Tek siparişlerin çarpanlarında çift sayı ara.",
+    "Kartı destekleyen siparişleri seç.",
+    "12'nin kart için ne anlama geldiğine karar ver."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "varsayim",
+      "label": "1. Destekleyen siparişleri seç",
+      "claim": "C_ODD_NO_EVEN",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "her_zaman",
+      "pick": {
+       "from": [
+        9,
+        12,
+        15,
+        22,
+        27
+       ],
+       "want": "support",
+       "answer": [
+        9,
+        15,
+        27
+       ]
+      }
+     },
+     {
+      "type": "secim",
+      "label": "2. 12 kartı çürütür mü?",
+      "prompt": "12'nin 2, 4, 6 ve 12 gibi çift çarpanları var. Bu, kart için ne anlama gelir?",
+      "options": [
+       {
+        "text": "Kartı çürütür: 12'nin çift çarpanları olduğu için 12 bir karşı örnektir.",
+        "error": "E_COUNTEREX",
+        "id": "a"
+       },
+       {
+        "text": "Kartı etkilemez: kart yalnız tek sayılardan söz eder, 12 ise çift olduğu için kartın dışında kalır.",
+        "correct": true,
+        "expr": "rem(12, 2) == 0",
+        "id": "b"
+       },
+       {
+        "text": "Kart bazen doğru olur: tek sayılarda tutar, 12 gibi sayılarda bozulur.",
+        "error": "E_SOMETIMES",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Destekleyenler: 9, 15, 27 (çarpanları hep tek). 12 ve 22 çift; kartın kapsamında değil. Kart her zaman doğrudur.",
+   "rubric": [],
+   "hints": [
+    "Kart yalnız tek sayılar hakkında konuşuyor; çift sayılar kartı ne destekler ne çürütür.",
+    "9, 15 ve 27'nin çarpanlarını yaz; içlerinde 2, 4, 6 gibi çift sayı var mı?",
+    "9: 1, 3, 9; 15: 1, 3, 5, 15; 27: 1, 3, 9, 27. Hepsi tek: üçü de kartı destekler. 12 ve 22 kartın dışında kalır."
+   ],
+   "feedback": {
+    "E_COUNTEREX": "Karşı örnek, kartın koşulunu sağlayıp sonucunu bozan sayıdır. 12 tek değil; kartın koşulunu sağlamadığı için karşı örnek olamaz.",
+    "E_SOMETIMES": "Kartın bozulduğu bir tek sayı yok: tek sayıda sandığı 2 satıra dizince hep bir sandık artar, bu yüzden hiçbir çift sayı onun çarpanı olamaz. Kart her zaman doğrudur."
+   },
+   "repair": {
+    "E_COUNTEREX": 7,
+    "E_SOMETIMES": 6
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "039",
+   "level": 7,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Koşulsuz bir varsayımda karşı örneği destekleyen örnekten ayırma",
+   "context": "fabrika",
+   "numbers": [
+    39,
+    22,
+    15
+   ],
+   "mechanic": "ariza_masasi",
+   "factoryCue": "39 sandık için pres 1 × 39 ve 3 × 13 paletlerini basar; duvarda kendisi hariç en büyük çarpan olarak 13 yanar, yarı çizgisi 19,5'te kalır ve tezgâh “karşı örnek” ışığını yakar.",
+   "question": "Kart: “Bir sayının kendisi hariç en büyük çarpanı o sayının yarısıdır.” Pırıl ve Tork, 39 sandıklık siparişin bu kart için karşı örnek olup olmadığına karar verdi. Biri yanlış karar verdi. Hatalıyı bul; sonra kartı destekleyen siparişi seç.",
+   "steps": [
+    "Robotların çalışmasını oku.",
+    "39'un kendisi hariç en büyük çarpanını bul ve 39'un yarısıyla karşılaştır.",
+    "Hatalı robotu seç.",
+    "Kartı destekleyen siparişi seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "1. Hatalı kararı bul",
+      "n": 39,
+      "expr": "max(divisors(39)[:-1]) * 2 != 39",
+      "solutions": [
+       {
+        "by": "Pırıl",
+        "value": true,
+        "work": "39 = 3 × 13. Kendisi hariç en büyük çarpan 13. 13'ün iki katı 26, 39 değil. Kart burada bozuluyor: 39 karşı örnek."
+       },
+       {
+        "by": "Tork",
+        "value": false,
+        "work": "39 tek sayı, yarısı tam sayı değil. Kart yarıdan söz ettiği için 39 kartın dışında kalır: karşı örnek değil."
+       }
+      ],
+      "wrong": "Tork",
+      "error": "E_COUNTEREX"
+     },
+     {
+      "type": "secim",
+      "label": "2. Destekleyen sipariş",
+      "prompt": "Hangi sipariş kartı destekler?",
+      "options": [
+       {
+        "text": "39: en büyük çarpanı 13'tür ve 13, 39'u kalansız böler.",
+        "error": "E_COUNTEREX",
+        "expr": "max(divisors(39)[:-1]) * 2 == 39",
+        "id": "a"
+       },
+       {
+        "text": "22: kendisi hariç en büyük çarpanı 11, 22'nin yarısı.",
+        "correct": true,
+        "expr": "max(divisors(22)[:-1]) * 2 == 22",
+        "id": "b"
+       },
+       {
+        "text": "15: yarısı 7'dir; 15 ÷ 7 yaklaşık 2 olduğu için 7 en büyük çarpandır.",
+        "error": "E_REMAINDER",
+        "expr": "max(divisors(15)[:-1]) * 2 == 15",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Tork hatalı (E_COUNTEREX): kart koşulsuz; 39'un en büyük çarpanı 13 ve 13 × 2 ≠ 39, 39 karşı örnektir. Destekleyen: 22 (11 × 2 = 22).",
+   "rubric": [],
+   "hints": [
+    "Kart koşul koymuyor, her sayıdan söz ediyor. Kartın söylediğini sağlamayan her sayı karşı örnektir.",
+    "39'un çarpanlarını bul; kendisi hariç en büyüğünü 2 ile çarp ve 39 ile karşılaştır.",
+    "39: 1, 3, 13, 39. 13 × 2 = 26 ≠ 39: kart 39'da bozulur, Pırıl haklı. 22'de 11 × 2 = 22: kartı destekler."
+   ],
+   "feedback": {
+    "E_COUNTEREX": "Kart “bir sayının” diyerek her sayıdan söz ediyor, tek sayıları dışarıda bırakmıyor. 39'da kendisi hariç en büyük çarpan 13'tür ve yarı değildir; bu yüzden 39 karşı örnektir, destekleyen örnek değildir.",
+    "E_REMAINDER": "15 sandık 7 satıra dizilince 1 sandık artar; 7, 15'in çarpanı değildir. 15'in kendisi hariç en büyük çarpanı 5'tir."
+   },
+   "repair": {
+    "E_COUNTEREX": 7,
+    "E_REMAINDER": 2
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "040",
+   "level": 7,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.c"
+   ],
+   "skill": "Çarpan sayısıyla ilgili bir varsayımı çürüten sayıları bulma ve gerekçelendirme",
+   "context": "fabrika",
+   "numbers": [
+    81,
+    14,
+    21,
+    36
+   ],
+   "mechanic": "karsi_ornek",
+   "factoryCue": "81 sandık için pres 1 × 81, 3 × 27 ve 9 × 9 paletlerini basar; 9 × 9 paletinde iki kenar aynı olduğu için duvara tek bir 9 asılır ve sayaç tek sayıda, 5'te durur.",
+   "question": "Kart: “Her sayının çarpan sayısı çifttir.” Gerekçesi: “Çarpanlar hep çift çift gelir.” 81 sandıklık sipariş geldi. 81'in çarpanlarını say, tezgâhtaki 14, 21, 36 ve 81 arasından kartı çürütenleri seç ve 81'in neden karşı örnek olduğunu gerekçelendir.",
+   "steps": [
+    "81 ile kurulabilen paletleri bul.",
+    "81'in çarpanlarını say.",
+    "Kartı çürüten siparişleri seç.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. 81'in çarpan sayısı",
+      "prompt": "81'in kaç çarpanı var?",
+      "answer": 5,
+      "expr": "nd(81)",
+      "traps": [
+       {
+        "value": 6,
+        "error": "E_DOUBLE_ROOT"
+       },
+       {
+        "value": 4,
+        "error": "E_STOP_EARLY"
+       }
+      ]
+     },
+     {
+      "type": "varsayim",
+      "label": "2. Kartı çürütenleri seç",
+      "claim": "C_EVEN_COUNT",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "bazen",
+      "pick": {
+       "from": [
+        14,
+        21,
+        36,
+        81
+       ],
+       "want": "counter",
+       "answer": [
+        36,
+        81
+       ]
+      }
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Gerekçe",
+      "prompt": "81 kartı neden çürütür?",
+      "options": [
+       {
+        "text": "Çürütmez: 9 × 9 paletindeki iki 9 ayrı sayılınca 6 çarpan çıkar, sayı yine çift olur.",
+        "error": "E_DOUBLE_ROOT",
+        "expr": "nd(81) == 6",
+        "id": "a"
+       },
+       {
+        "text": "Çürütür: 9 × 9'da 9'un eşi kendisidir; 9 bir kez sayılır, çarpan sayısı 5 olur.",
+        "correct": true,
+        "expr": "nd(81) % 2 == 1",
+        "id": "b"
+       },
+       {
+        "text": "Çürütmez: 1 × 81, 3 × 27 ve 9 × 9 olmak üzere üç çift var; çift çift gelen çarpanlar kartı destekler.",
+        "error": "E_COUNTEREX",
+        "expr": "nd(81) % 2 == 0",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "nd(81) = 5 (1, 3, 9, 27, 81). Karşı örnekler: 36 (9 çarpan) ve 81; 14 ve 21'in 4 çarpanı var. 9 × 9'da 9 bir kez sayılır.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_DOUBLE_ROOT": "9 × 9 paletinde satır ve sütun aynı sayıdır; 9 listeye bir kez yazılır. 81'in çarpanları 1, 3, 9, 27, 81: beş tane.",
+    "E_STOP_EARLY": "9 × 9 paletini kaçırdın. 9 × 9 = 81 olduğu için aramayı 9'a kadar sürdürmelisin.",
+    "E_COUNTEREX": "Çift sayısı ile çarpan sayısı aynı şey değildir: üç çiftten biri (9 × 9) tek bir çarpan verir. 81'in 5 çarpanı var; kartı destekleyen değil, çürüten örnektir."
+   },
+   "repair": {
+    "E_DOUBLE_ROOT": 3,
+    "E_STOP_EARLY": 3,
+    "E_COUNTEREX": 7
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "041",
+   "level": 7,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.a",
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Koşullu bir genellemeyi destekleyen örnekleri seçip koşul dışındaki sayıları ayırt etme",
+   "context": "sergi",
+   "numbers": [
+    63,
+    35,
+    50,
+    72
+   ],
+   "mechanic": "karsi_ornek",
+   "factoryCue": "Sergi duvarında 63 fotoğraf 7 sıraya 9'ar asılır; 2, 4 ve 6 sıra denendiğinde her seferinde bir fotoğraf açıkta kalır ve sıra sayacında yalnız tek sayılar yeşil yanar.",
+   "question": "Bir okul sergisinde 63 fotoğraf, her sırada eşit sayıda olacak biçimde duvara asılacak. Görevli “Tek sayıda fotoğraf hiçbir zaman çift sayıda sıraya eşit dağıtılamaz.” diyor. 63'ün çarpanlarını bul; 35, 50, 63 ve 72 arasından bu sözü destekleyen örnekleri seç ve değerlendirmeni gerekçelendir.",
+   "steps": [
+    "63'ün çarpanlarını 1'den başlayarak çift çift bul.",
+    "Çarpanlar arasında çift sayı olup olmadığına bak.",
+    "Sözü destekleyen örnekleri seç.",
+    "50 ve 72'nin rolünü değerlendir."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "liste",
+      "label": "1. 63'ün çarpanları",
+      "n": 63,
+      "answer": [
+       1,
+       3,
+       7,
+       9,
+       21,
+       63
+      ],
+      "errors": {
+       "missing": "E_MISSING_PAIR",
+       "extra": "E_NOT_FACTOR"
+      }
+     },
+     {
+      "type": "varsayim",
+      "label": "2. Destekleyen örnekleri seç",
+      "claim": "C_ODD_NO_EVEN",
+      "domain": [
+       1,
+       100
+      ],
+      "verdict": "her_zaman",
+      "pick": {
+       "from": [
+        35,
+        50,
+        63,
+        72
+       ],
+       "want": "support",
+       "answer": [
+        35,
+        63
+       ]
+      }
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Gerekçe",
+      "prompt": "Hangi değerlendirme doğrudur?",
+      "options": [
+       {
+        "text": "50 ve 72 sözü çürütür: ikisi de çift sayıda sıraya eşit dağıtılabildiği için karşı örnektir.",
+        "error": "E_COUNTEREX",
+        "id": "a"
+       },
+       {
+        "text": "35 ve 63'te söz tuttu; iki örnek tuttuğuna göre söz bütün sayılar için kanıtlanmış olur.",
+        "error": "E_ONE_EXAMPLE",
+        "id": "b"
+       },
+       {
+        "text": "35 ve 63 destekler; 50 ile 72 çift olduğu için sözün konusu dışındadır, sözü ne destekler ne çürütür.",
+        "correct": true,
+        "expr": "rem(50, 2) == 0 and rem(72, 2) == 0",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "63: 1, 3, 7, 9, 21, 63 (hepsi tek). Destekleyenler 35 ve 63; 50 ve 72 çift, sözün kapsamı dışında. Söz her zaman doğrudur: tek sayıda fotoğraf 2 sıraya dizilince biri hep artar.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_MISSING_PAIR": "Her çarpanın bir eşi vardır: 3'ün eşi 21, 7'nin eşi 9. Çifti tamamlamadan listeyi bitirme.",
+    "E_NOT_FACTOR": "Listeye 63'ü kalansız bölmeyen bir sayı yazdın. 63 fotoğraf 2, 4 ya da 6 sıraya dizilince hep fotoğraf artar.",
+    "E_COUNTEREX": "Söz yalnız tek sayıda fotoğraftan söz ediyor. 50 ve 72 çift olduğu için sözün koşulunu sağlamıyor; karşı örnek olamaz.",
+    "E_ONE_EXAMPLE": "İki örneğin tutması sözü kanıtlamaz. Söz her tek sayıda doğrudur, çünkü tek sayıda fotoğraf 2 sıraya dizilince hep biri artar; gerekçe budur, örnek sayısı değil."
+   },
+   "repair": {
+    "E_MISSING_PAIR": 3,
+    "E_NOT_FACTOR": 2,
+    "E_COUNTEREX": 7,
+    "E_ONE_EXAMPLE": 6
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "042",
+   "level": 8,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.ç"
+   ],
+   "skill": "Bir palet örneğinden sembolik çarpan önermesi kurma",
+   "context": "fabrika",
+   "numbers": [
+    24,
+    4,
+    6
+   ],
+   "mechanic": "onerme_plakasi",
+   "factoryCue": "Pres 4 satır × 6 sütunu boşluksuz doldurur; plaka makinesinin ekranında “4 × 6 = 24” yanar, ardından 4'ün yerine a, 6'nın yerine b, 24'ün yerine n harfi kayarak gelir.",
+   "question": "Usta Nehir 24 sandığı 4 satır, 6 sütunluk palete diziyor ve bu durumu her sipariş için geçerli bir önermeye çeviriyor. Ustayı izle; sonra paleti sembolle gösteren eşitliği seç ve önerme plakasını çiplerle diz.",
+   "steps": [
+    "Usta Nehir'in 4 × 6 paletinden genel önermeye geçişini izle.",
+    "Paleti sembolle gösteren eşitliği seç.",
+    "Çipleri dizerek önermeyi plakaya bas."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "siralama",
+      "role": "model",
+      "label": "Usta Nehir sesli düşünüyor",
+      "items": [
+       "“24 sandık 4 satıra boşluksuz dizildi, her satırda 6 sandık var: 4 × 6 = 24.”",
+       "“Palet tam dolduğu için 4 de 6 da 24'ün çarpanı.”",
+       "“Bu yalnız 24 için değil, her tam dolu palet için böyle. Sayıları harfe çeviriyorum: satır a, sütun b, sandık sayısı n.”",
+       "“Önermem: a × b = n ise a ile b, n'nin çarpanlarıdır. Bunu her palette sınayabilirim.”"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Paleti sembolle göster",
+      "prompt": "4 satır, 6 sütunluk 24 sandıklık paleti hangi eşitlik gösterir?",
+      "options": [
+       {
+        "text": "a + b = n, çünkü 4 + 6 kadar sandık kullanıldı",
+        "error": "E_SYMBOL",
+        "expr": "4 + 6 == 24",
+        "id": "a"
+       },
+       {
+        "text": "a × b = n, çünkü 4 × 6 = 24",
+        "correct": true,
+        "expr": "4 * 6 == 24",
+        "id": "b"
+       },
+       {
+        "text": "a × n = b, çünkü satır sayısı toplamla çarpılır",
+        "error": "E_SYMBOL",
+        "expr": "4 * 24 == 6",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "onerme",
+      "label": "Önermeyi plakaya bas",
+      "claim": "C_PAIR",
+      "chips": [
+       {
+        "id": "k1",
+        "text": "a × b = n"
+       },
+       {
+        "id": "k2",
+        "text": "ise"
+       },
+       {
+        "id": "k3",
+        "text": "a ile b,"
+       },
+       {
+        "id": "k4",
+        "text": "n'nin çarpanlarıdır."
+       }
+      ],
+      "decoys": [
+       {
+        "id": "d1",
+        "text": "a + b = n",
+        "error": "E_SYMBOL"
+       },
+       {
+        "id": "d2",
+        "text": "n'nin katlarıdır.",
+        "error": "E_FACTOR_MULTIPLE"
+       }
+      ],
+      "answer": [
+       "k1",
+       "k2",
+       "k3",
+       "k4"
+      ],
+      "sentence": "a × b = n ise a ile b, n'nin çarpanlarıdır."
+     }
+    ]
+   },
+   "solution": "Sembol: a × b = n (4 × 6 = 24). Önerme: a × b = n ise a ile b, n'nin çarpanlarıdır (C_PAIR).",
+   "rubric": [],
+   "hints": [
+    "Palette sandık sayısı satır sayısı ile sütun sayısının çarpımıdır.",
+    "Sayıları harfe çevir: satır a, sütun b, sandık n. İşlem toplama değil çarpmadır.",
+    "4 × 6 = 24 → a × b = n. Önerme: a × b = n ise a ile b, n'nin çarpanlarıdır."
+   ],
+   "feedback": {
+    "E_SYMBOL": "Palette sandık sayısı satır sayısı ile sütun sayısının çarpımıdır: 4 + 6 = 10, 24 değil; 4 × 24 de 6 etmez. Doğru sembol a × b = n'dir.",
+    "E_FACTOR_MULTIPLE": "a ve b, n'den büyük olamaz; n'yi tam dolduran parçalardır, yani n'nin çarpanlarıdır. n ise onların katıdır."
+   },
+   "repair": {
+    "E_SYMBOL": 8,
+    "E_FACTOR_MULTIPLE": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "043",
+   "level": 8,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.ç",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Gözlemlenen bir düzenliliği sözel ve doğrulanabilir bir önermeye çevirme",
+   "context": "fabrika",
+   "numbers": [
+    24,
+    37,
+    97
+   ],
+   "mechanic": "onerme_plakasi",
+   "factoryCue": "Pres her siparişte 1 satır seçildiğinde sütunu sandık sayısı kadar uzatır: 1 × 24, 1 × 37 ve 1 × 97 paletleri boşluksuz dolar ve plakada “1” çipi parlar.",
+   "question": "Sıradaki plaka sözel olacak. Tezgâhta 24, 37 ve 97 sandıklık siparişler var; hepsi 1 satırlık palete dizilebiliyor. Adımları izleyerek bu gözlemi her sayı için geçerli sözel bir önermeye çevir.",
+   "steps": [
+    "1 satırlık paletin hangi siparişlerde kurulduğunu bul.",
+    "Gözlemin her sayı için geçerli olup olmadığına karar ver.",
+    "Sözel çipleri dizerek önermeyi bas."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "1. 1 satırlık palet",
+      "prompt": "1 satırlık palet hangi siparişlerde boşluksuz dolar?",
+      "options": [
+       {
+        "text": "Yalnız çift siparişlerde; 37 ve 97 gibi tek sayılarda 1 satıra dizince sandık artar.",
+        "error": "E_REMAINDER",
+        "expr": "not is_factor(1, 37)",
+        "id": "a"
+       },
+       {
+        "text": "Her siparişte: n sandık 1 satıra n sütun olarak dizilir, kalan olmaz.",
+        "correct": true,
+        "expr": "is_factor(1, 24) and is_factor(1, 37) and is_factor(1, 97)",
+        "id": "b"
+       },
+       {
+        "text": "Yalnız küçük siparişlerde; 97 gibi büyük sayılarda tek satır yetmez, en az 2 satır gerekir.",
+        "error": "E_BIGGER_MORE",
+        "expr": "not is_factor(1, 97)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "onerme",
+      "label": "2. Sözel önermeyi bas",
+      "claim": "C_ONE",
+      "chips": [
+       {
+        "id": "s1",
+        "text": "1,"
+       },
+       {
+        "id": "s2",
+        "text": "sıfır hariç"
+       },
+       {
+        "id": "s3",
+        "text": "her doğal sayının"
+       },
+       {
+        "id": "s4",
+        "text": "çarpanıdır."
+       }
+      ],
+      "decoys": [
+       {
+        "id": "z1",
+        "text": "bazı doğal sayıların",
+        "error": "E_PROPOSITION"
+       },
+       {
+        "id": "z2",
+        "text": "katıdır.",
+        "error": "E_FACTOR_MULTIPLE"
+       }
+      ],
+      "answer": [
+       "s1",
+       "s2",
+       "s3",
+       "s4"
+      ],
+      "sentence": "1, sıfır hariç her doğal sayının çarpanıdır."
+     }
+    ]
+   },
+   "solution": "1 her sayıyı kalansız böler: “1, sıfır hariç her doğal sayının çarpanıdır.” (C_ONE)",
+   "rubric": [],
+   "hints": [
+    "Bir önerme, gözlemin bütün durumlarını kapsamalı ve sınanabilir olmalıdır; “bazı” sözcüğü neyin doğru olduğunu söylemez.",
+    "n sandık 1 satıra dizilince satırda n sandık olur. Hangi n için sandık artar?",
+    "Hiçbir n için sandık artmaz: 1 her sayının çarpanıdır. Önerme: 1, sıfır hariç her doğal sayının çarpanıdır."
+   ],
+   "feedback": {
+    "E_REMAINDER": "37 sandık 1 satıra dizilince satırda 37 sandık olur, hiç sandık artmaz. Sayının tek ya da çift olması 1 satırlık paleti etkilemez.",
+    "E_BIGGER_MORE": "Sayı büyüdükçe 1 satırlık palet yalnız uzar; 97 sandık 1 × 97 olarak boşluksuz dizilir. Büyüklük kalanı belirlemez.",
+    "E_PROPOSITION": "“Bazı doğal sayıların” dersen önerme hangi sayılar için doğru olduğunu söylemez; gözlem ise her siparişte tuttu. Önerme “her” demeli ve sıfırı dışarıda bırakmalıdır.",
+    "E_FACTOR_MULTIPLE": "1, her sayıyı tam dolduran en küçük parçadır, yani çarpandır. Her sayı 1'in katıdır; 1 ise onların katı değildir."
+   },
+   "repair": {
+    "E_REMAINDER": 2,
+    "E_BIGGER_MORE": 6,
+    "E_PROPOSITION": 8,
+    "E_FACTOR_MULTIPLE": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "044",
+   "level": 8,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.ç",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Çarpanın çarpanı ilişkisini sayıyla doğrulayıp sembolik önermeye çevirme",
+   "context": "fabrika",
+   "numbers": [
+    72,
+    8,
+    24
+   ],
+   "mechanic": "onerme_plakasi",
+   "factoryCue": "Pres önce 3 satıra 24'er sandık dizer; sonra her 24'lük satırı 8'lik bloklara ayırır. Bloklar yeniden dizilince 8 satır × 9 sütun boşluksuz dolar.",
+   "question": "Sipariş 72 sandık. Duvarda 24'ün 72'nin çarpanı, 8'in de 24'ün çarpanı olduğu yazıyor. 72 sandığı 8 satıra dizince her satırda kaç sandık olacağını bul; sonra bu zinciri sembolik bir önermeye çevir.",
+   "steps": [
+    "72 sandığı 8 satıra dizip satır başına sandık sayısını bul.",
+    "Zincirdeki çarpan ilişkilerini oku.",
+    "Sembolik önermeyi çiplerle diz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. 8 satırda kaç sütun?",
+      "prompt": "72 sandık 8 satıra dizilince her satırda kaç sandık olur?",
+      "answer": 9,
+      "expr": "(72 // 24) * (24 // 8)",
+      "traps": [
+       {
+        "value": 64,
+        "error": "E_INVERSE",
+        "expr": "72 - 8"
+       },
+       {
+        "value": 16,
+        "error": "E_INVERSE",
+        "expr": "24 - 8"
+       }
+      ]
+     },
+     {
+      "type": "onerme",
+      "label": "2. Sembolik önerme",
+      "claim": "C_FACTOR_OF_FACTOR",
+      "chips": [
+       {
+        "id": "f1",
+        "text": "a, b'nin çarpanı"
+       },
+       {
+        "id": "f2",
+        "text": "ve"
+       },
+       {
+        "id": "f3",
+        "text": "b de n'nin çarpanıysa"
+       },
+       {
+        "id": "f4",
+        "text": "a, n'nin de çarpanıdır."
+       }
+      ],
+      "decoys": [
+       {
+        "id": "g1",
+        "text": "a, n'nin katıdır.",
+        "error": "E_FACTOR_MULTIPLE"
+       },
+       {
+        "id": "g2",
+        "text": "b, a'nın çarpanıysa",
+        "error": "E_SYMBOL"
+       }
+      ],
+      "answer": [
+       "f1",
+       "f2",
+       "f3",
+       "f4"
+      ],
+      "sentence": "a, b'nin çarpanı ve b de n'nin çarpanıysa a, n'nin de çarpanıdır."
+     }
+    ]
+   },
+   "solution": "72 ÷ 8 = 9. 8, 24'ün; 24, 72'nin çarpanı olduğundan 8, 72'nin çarpanıdır. Önerme: a, b'nin çarpanı ve b de n'nin çarpanıysa a, n'nin de çarpanıdır.",
+   "rubric": [],
+   "hints": [
+    "Eksik çarpan bölmeyle bulunur: 8 × ? = 72.",
+    "24 = 8 × 3 ve 72 = 24 × 3. O hâlde 72 = 8 × 3 × 3 = 8 × 9.",
+    "Her satırda 9 sandık. Önerme: a, b'nin çarpanı ve b de n'nin çarpanıysa a, n'nin de çarpanıdır."
+   ],
+   "feedback": {
+    "E_INVERSE": "Eksik çarpanı çıkarmayla buldun. 8 satırın her birinde kaç sandık olduğunu bulmak için 72'yi 8'e bölmelisin: 8 × 9 = 72.",
+    "E_FACTOR_MULTIPLE": "a küçük parçadır ve n'yi tam doldurur; n'nin katı olamaz. a, n'nin çarpanıdır; n ise a'nın katıdır.",
+    "E_SYMBOL": "Zincirde a küçük, b büyük sayıdır: 8, 24'ün çarpanıdır. “b, a'nın çarpanı” demek 24'ün 8'in çarpanı olduğunu söyler; bu yanlıştır."
+   },
+   "repair": {
+    "E_INVERSE": 4,
+    "E_FACTOR_MULTIPLE": 2,
+    "E_SYMBOL": 8
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "045",
+   "level": 8,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.ç",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Yanlış bir hesaba dayanan önermeyi bulup doğru sözel önermeyi kurma",
+   "context": "fabrika",
+   "numbers": [
+    48,
+    24
+   ],
+   "mechanic": "ariza_masasi",
+   "factoryCue": "Duvarda 48'in paletleri sıralanır; en sağda 1 satır × 48 sütunluk palet yanar ve “en büyük çarpan” ışığı 24'te değil, 48'de durur.",
+   "question": "Pırıl ve Tork 48 sandıklık siparişin en büyük çarpanını bulup buna dayanarak birer önerme yazdı. Pırıl: “Bir sayının en büyük çarpanı kendisidir.” Tork: “Bir sayının en büyük çarpanı onun yarısıdır.” Hatalı çözümü bul, sonra doğru önermeyi plakaya bas.",
+   "steps": [
+    "Robotların çalışmasını oku.",
+    "48'in en büyük çarpanını paletlerden bul.",
+    "Hatalı robotu seç.",
+    "Doğru sözel önermeyi diz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "1. Hatalı çözümü bul",
+      "n": 48,
+      "expr": "max(divisors(48))",
+      "solutions": [
+       {
+        "by": "Pırıl",
+        "value": 48,
+        "work": "1 × 48 paleti de tam dolar; 48, kendisini kalansız böler. En büyük çarpan 48."
+       },
+       {
+        "by": "Tork",
+        "value": 24,
+        "work": "2 × 24 paletinin büyük kenarını seçtim: 24. Daha büyük çarpan olamaz, çünkü 48'in yarısı 24."
+       }
+      ],
+      "wrong": "Tork",
+      "error": "E_ONE_SELF"
+     },
+     {
+      "type": "onerme",
+      "label": "2. Doğru önermeyi bas",
+      "claim": "C_MAX_SELF",
+      "chips": [
+       {
+        "id": "m1",
+        "text": "Bir sayının"
+       },
+       {
+        "id": "m2",
+        "text": "en büyük çarpanı"
+       },
+       {
+        "id": "m3",
+        "text": "o sayının kendisidir."
+       }
+      ],
+      "decoys": [
+       {
+        "id": "y1",
+        "text": "onun yarısıdır.",
+        "error": "E_PROPOSITION"
+       },
+       {
+        "id": "y2",
+        "text": "en büyük katı",
+        "error": "E_FACTOR_MULTIPLE"
+       }
+      ],
+      "answer": [
+       "m1",
+       "m2",
+       "m3"
+      ],
+      "sentence": "Bir sayının en büyük çarpanı o sayının kendisidir."
+     }
+    ]
+   },
+   "solution": "Tork hatalı (E_ONE_SELF): 1 × 48 paletini unuttu, en büyük çarpan 48. Önerme: Bir sayının en büyük çarpanı o sayının kendisidir (C_MAX_SELF).",
+   "rubric": [],
+   "hints": [
+    "Bir sayının kendisi de onun çarpanıdır: 1 satırlık palet her zaman kurulur.",
+    "48'in çarpan çiftlerini yaz: 1 × 48, 2 × 24, ... En büyük sayı hangi çiftte?",
+    "En büyük çarpan 48: Tork 1 × 48 paletini unuttu. Önerme: Bir sayının en büyük çarpanı o sayının kendisidir."
+   ],
+   "feedback": {
+    "E_ONE_SELF": "Tork 1 × 48 paletini unuttu. 48 kendisini kalansız böler; 48'in en büyük çarpanı 24 değil, 48'dir.",
+    "E_PROPOSITION": "“Yarısıdır” önermesi doğrulanamaz: 48'in en büyük çarpanı 48'dir; kendisi hariç bakılsa bile 15'te en büyük çarpan 5'tir, yarı değil.",
+    "E_FACTOR_MULTIPLE": "Katlar durmadan büyür, bir sayının en büyük katı yoktur. Önerme çarpanlar hakkında olmalı: çarpanlar sayıyı geçmez."
+   },
+   "repair": {
+    "E_ONE_SELF": 3,
+    "E_PROPOSITION": 8,
+    "E_FACTOR_MULTIPLE": 2
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "046",
+   "level": 8,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.ç",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Arama kuralını sembolik önermeye çevirip bir örnek üzerinde yazılı gerekçelendirme",
+   "context": "fabrika",
+   "numbers": [
+    88
+   ],
+   "mechanic": "onerme_plakasi",
+   "factoryCue": "Pres 1, 2, 4 ve 8 satırda 88 sandığı boşluksuz doldurur; 3, 5, 6, 7 ve 9 satırda sandık banttan düşer. 10 × 10 = 100 olduğu için ışık 10'da söner ve arama biter.",
+   "question": "88 sandıklık siparişin bütün paletlerini bul. Sonra Usta Nehir'in arama kuralını sembolik bir önermeye çevir ve 8 × 11 paleti için önermenin neden doğru olduğunu yaz. Yazın yalnız bu cihazda kalır.",
+   "steps": [
+    "88 ile kurulabilen bütün paletleri bul.",
+    "Aramanın nerede bittiğine bak.",
+    "Sembolik önermeyi çiplerle diz.",
+    "8 × 11 paleti için gerekçeni yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "palet",
+      "label": "1. Bütün paletler",
+      "n": 88,
+      "mode": "all",
+      "answer": [
+       [
+        1,
+        88
+       ],
+       [
+        2,
+        44
+       ],
+       [
+        4,
+        22
+       ],
+       [
+        8,
+        11
+       ]
+      ],
+      "errors": {
+       "rotated": "E_ROW_COL"
+      }
+     },
+     {
+      "type": "onerme",
+      "label": "2. Sembolik önerme",
+      "claim": "C_SMALL_PARTNER",
+      "chips": [
+       {
+        "id": "p1",
+        "text": "a × b = n"
+       },
+       {
+        "id": "p2",
+        "text": "ve a ≤ b"
+       },
+       {
+        "id": "p3",
+        "text": "ise"
+       },
+       {
+        "id": "p4",
+        "text": "a × a ≤ n"
+       }
+      ],
+      "decoys": [
+       {
+        "id": "q1",
+        "text": "a × a = n",
+        "error": "E_SYMBOL"
+       },
+       {
+        "id": "q2",
+        "text": "b × b ≤ n",
+        "error": "E_PROPOSITION"
+       }
+      ],
+      "answer": [
+       "p1",
+       "p2",
+       "p3",
+       "p4"
+      ],
+      "sentence": "a × b = n ve a ≤ b ise a × a ≤ n"
+     },
+     {
+      "type": "yazma",
+      "role": "gerekce",
+      "label": "3. Gerekçeni yaz",
+      "prompt": "8 × 11 paletinde önerme neden doğrudur? Bu önerme aramayı nerede bitirmemizi sağlar?",
+      "example": "88 = 8 × 11 ve 8 ≤ 11. 8 × 8 = 64, 88'i geçmiyor; önerme tutuyor. Küçük kenar 10 olsaydı 10 × 10 = 100 > 88 olurdu; bu yüzden küçük kenarı 9'a kadar denemek yeter."
+     }
+    ]
+   },
+   "solution": "Çiftler: 1 × 88, 2 × 44, 4 × 22, 8 × 11. Önerme: a × b = n ve a ≤ b ise a × a ≤ n (C_SMALL_PARTNER). 8 × 8 = 64 ≤ 88; 10 × 10 = 100 > 88, arama 9'da biter.",
+   "rubric": [
+    "8 × 11 çiftinde 8 × 8 = 64 ≤ 88 karşılaştırmasını yapar.",
+    "a ≤ b olduğu için a × a'nın a × b'yi, yani n'yi geçemeyeceğini açıklar.",
+    "Aramanın 9'da bittiğini; 10 × 10 = 100 > 88 olduğu için yeni küçük kenar kalmadığını belirtir.",
+    "Kişisel bilgi içermez; sayılarla ve matematiksel dille yazar."
+   ],
+   "hints": [],
+   "feedback": {
+    "E_ROW_COL": "8 × 11 ile 11 × 8 aynı paletin döndürülmüş hâlidir; çift olarak bir kez sayılır.",
+    "E_SYMBOL": "a × a = n yalnız iki kenar eşit olduğunda doğrudur; 88'de böyle bir palet yok. Önerme “geçmez” diyor: a × a ≤ n.",
+    "E_PROPOSITION": "b büyük kenardır: 11 × 11 = 121, 88'i geçer. Önerme küçük kenar için kurulmalıdır; yoksa doğrulanamaz."
+   },
+   "repair": {
+    "E_ROW_COL": 1,
+    "E_SYMBOL": 8,
+    "E_PROPOSITION": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "047",
+   "level": 8,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.ç",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Döşeme durumundaki gözlemi sözel önermeye çevirip duruma uygulama",
+   "context": "karo döşeme",
+   "numbers": [
+    80,
+    5,
+    16,
+    6
+   ],
+   "mechanic": "onerme_plakasi",
+   "factoryCue": "Zemin planında 5 sıra seçilince 16'şar karo boşluksuz yerleşir; 6 sıra seçilince köşede 2 karo açıkta kalır ve plan kırmızı çerçeveyle işaretlenir.",
+   "question": "Bir salonun zeminine 80 karo, her sırada eşit sayıda olacak biçimde döşenecek. 5 sıra denendiğinde hiç karo artmıyor. Her sırada kaç karo olduğunu bul, bu gözlemi her sayı için geçerli sözel bir önermeye çevir ve önermenin bu zemin için ne söylediğini gerekçelendir.",
+   "steps": [
+    "80 karoyu 5 sıraya böl.",
+    "Gözlemi sözel önermeye çevir.",
+    "Önermenin zemin için anlamını seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. Her sırada kaç karo?",
+      "prompt": "80 karo 5 sıraya eşit döşenirse her sırada kaç karo olur?",
+      "answer": 16,
+      "expr": "80 // 5",
+      "traps": [
+       {
+        "value": 75,
+        "error": "E_INVERSE",
+        "expr": "80 - 5"
+       }
+      ]
+     },
+     {
+      "type": "onerme",
+      "label": "2. Sözel önerme",
+      "claim": "C_DIV_EQ",
+      "chips": [
+       {
+        "id": "w1",
+        "text": "Bir sayıyı"
+       },
+       {
+        "id": "w2",
+        "text": "kalansız bölen"
+       },
+       {
+        "id": "w3",
+        "text": "her sayı"
+       },
+       {
+        "id": "w4",
+        "text": "o sayının bir çarpanıdır."
+       }
+      ],
+      "decoys": [
+       {
+        "id": "v1",
+        "text": "kalanlı bölen",
+        "error": "E_REMAINDER"
+       },
+       {
+        "id": "v2",
+        "text": "o sayının katıdır.",
+        "error": "E_FACTOR_MULTIPLE"
+       }
+      ],
+      "answer": [
+       "w1",
+       "w2",
+       "w3",
+       "w4"
+      ],
+      "sentence": "Bir sayıyı kalansız bölen her sayı o sayının bir çarpanıdır."
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Gerekçe",
+      "prompt": "Önerme bu zemin için ne söyler?",
+      "options": [
+       {
+        "text": "80 ÷ 5 kalansız olduğundan 5, 80'in çarpanıdır: zemin 5 sıra × 16 karo olarak boşluksuz döşenir.",
+        "correct": true,
+        "expr": "rem(80, 5) == 0",
+        "id": "a"
+       },
+       {
+        "text": "80 ÷ 6 = 13 kalan 2 olsa da 6 da çarpandır; artan 2 karo kenara konur.",
+        "error": "E_REMAINDER",
+        "expr": "rem(80, 6) == 0",
+        "id": "b"
+       },
+       {
+        "text": "5 + 16 toplamı karo sayısını verdiği için 5 ile 16, 80'in çarpanıdır.",
+        "error": "E_SYMBOL",
+        "expr": "5 + 16 == 80",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "80 ÷ 5 = 16. Önerme: Bir sayıyı kalansız bölen her sayı o sayının bir çarpanıdır (C_DIV_EQ). 5, 80'in çarpanıdır; 6 değildir.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_INVERSE": "Sıra başına karo sayısı çıkarmayla değil bölmeyle bulunur: 5 × ? = 80, ? = 16.",
+    "E_REMAINDER": "Kalan varsa döşeme boşluklu kalır; 6, 80'i kalansız bölmediği için çarpan değildir. Önerme yalnız kalansız bölen sayılar için geçerlidir.",
+    "E_FACTOR_MULTIPLE": "80'i kalansız bölen 5, 80'den küçüktür; 80'in katı değil, çarpanıdır. Bir sayının katları o sayıdan küçük olamaz.",
+    "E_SYMBOL": "Döşemede karo sayısı sıra sayısı ile sıradaki karo sayısının çarpımıdır: 5 × 16 = 80. 5 + 16 = 21 karo sayısını vermez."
+   },
+   "repair": {
+    "E_INVERSE": 4,
+    "E_REMAINDER": 2,
+    "E_FACTOR_MULTIPLE": 2,
+    "E_SYMBOL": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "048",
+   "level": 9,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.ç"
+   ],
+   "skill": "Bir çarpan cümlesini aynı ilişkiyi söyleyen kat cümlesine çevirme",
+   "context": "fabrika",
+   "numbers": [
+    35,
+    7,
+    5
+   ],
+   "mechanic": "kat_koprusu",
+   "factoryCue": "Pres 7 satırı 5'er sandıkla boşluksuz doldurur; köprünün bir ucunda “7, 35'in çarpanıdır”, öbür ucunda “35, 7'nin katıdır” tabelası aynı anda yanar.",
+   "question": "Kat Köprüsü'nde her çarpan cümlesinin karşı kıyıda bir kat cümlesi vardır. Usta Nehir 35 sandığı 7 satıra diziyor ve köprüden geçiyor. Ustayı izle; sonra paleti kur ve aynı ilişkiyi kat cümlesiyle söyle.",
+   "steps": [
+    "Usta Nehir'in köprüden geçişini izle.",
+    "35 sandığı 7 satıra diz.",
+    "Çarpan cümlesini kat cümlesine çevir."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "siralama",
+      "role": "model",
+      "label": "Usta Nehir sesli düşünüyor",
+      "items": [
+       "“35 sandığı 7 satıra dizdim, her satırda 5 sandık var: 7 × 5 = 35.”",
+       "“Hiç sandık artmadı, yani 7, 35'in çarpanı.”",
+       "“Aynı eşitliği öbür yönden okuyorum: 35, 7'nin 5 tanesinden oluşuyor. Demek ki 35, 7'nin katıdır.”",
+       "“Çarpan küçük parçadır, kat o parçalardan oluşan bütündür. Köprü iki yönde de aynı ilişkiyi söyler.”"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "type": "palet",
+      "label": "35 sandığı 7 satıra diz",
+      "n": 35,
+      "mode": "rows",
+      "rows": 7,
+      "answer": [
+       [
+        7,
+        5
+       ]
+      ],
+      "errors": {
+       "remainder": "E_REMAINDER"
+      }
+     },
+     {
+      "type": "secim",
+      "label": "Kat cümlesiyle söyle",
+      "prompt": "“7, 35'in çarpanıdır” cümlesinin köprüdeki karşılığı hangisi?",
+      "options": [
+       {
+        "text": "7, 35'in katıdır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(35, 7)",
+        "id": "a"
+       },
+       {
+        "text": "35, 7'nin katıdır.",
+        "correct": true,
+        "expr": "is_factor(7, 35)",
+        "id": "b"
+       },
+       {
+        "text": "35, 7'nin çarpanıdır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(35, 7)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "7 × 5 = 35: 7, 35'in çarpanıdır; 35, 7'nin katıdır.",
+   "rubric": [],
+   "hints": [
+    "Palet boşluksuz doluyorsa satır sayısı sandık sayısının çarpanıdır.",
+    "7 × 5 = 35 eşitliğinde 35 bütündür; 7'nin 5 tanesinden oluşur.",
+    "7, 35'in çarpanıdır ↔ 35, 7'nin katıdır."
+   ],
+   "feedback": {
+    "E_REMAINDER": "Seçtiğin satır sayısında sandık arttı; sandık artıyorsa o sayı çarpan değildir. 7 satırda 35 sandık 5'er dizilir, hiç artmaz.",
+    "E_FACTOR_MULTIPLE": "Çarpan ile katın yönünü karıştırdın: küçük sayı (7) çarpandır; onun 5 tanesinden oluşan büyük sayı (35) kattır."
+   },
+   "repair": {
+    "E_REMAINDER": 2,
+    "E_FACTOR_MULTIPLE": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "049",
+   "level": 9,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.ç"
+   ],
+   "skill": "Çarpan ve kat cümlelerini eşleştirip yeni bir sayıya uygulama",
+   "context": "fabrika",
+   "numbers": [
+    35,
+    70
+   ],
+   "mechanic": "kat_koprusu",
+   "factoryCue": "Her doğru eşleşmede köprüden bir palet geçer: 7 × 5, 5 × 7 ve 1 × 35 paletleri karşı kıyıya ulaşır. 70 sandık köprüye girince 35'lik iki palete ayrılır.",
+   "question": "Köprünün sol kıyısında 35'in çarpan cümleleri, sağ kıyısında kat cümleleri var. Adımları izleyerek her çarpan cümlesini aynı ilişkiyi söyleyen kat cümlesiyle eşleştir; sonra 70 sandıklık sipariş hakkında doğru cümleyi seç.",
+   "steps": [
+    "Sol kıyıdaki çarpan cümlelerini oku.",
+    "Her cümleyi aynı ilişkiyi söyleyen kat cümlesiyle eşleştir.",
+    "70 ile 35 arasındaki ilişkiyi seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "eslestirme",
+      "label": "1. Köprüyü kur",
+      "left": [
+       {
+        "text": "7, 35'in çarpanıdır.",
+        "value": [
+         7,
+         35
+        ]
+       },
+       {
+        "text": "5, 35'in çarpanıdır.",
+        "value": [
+         5,
+         35
+        ]
+       },
+       {
+        "text": "1, 35'in çarpanıdır.",
+        "value": [
+         1,
+         35
+        ]
+       }
+      ],
+      "right": [
+       {
+        "text": "35, 5'in katıdır.",
+        "value": [
+         5,
+         35
+        ]
+       },
+       {
+        "text": "35, 1'in katıdır.",
+        "value": [
+         1,
+         35
+        ]
+       },
+       {
+        "text": "35, 7'nin katıdır.",
+        "value": [
+         7,
+         35
+        ]
+       }
+      ],
+      "answer": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "rule": "l[0] == r[0] and l[1] == r[1] and is_factor(l[0], l[1])"
+     },
+     {
+      "type": "secim",
+      "label": "2. 70 ile 35",
+      "prompt": "70 sandıklık sipariş için hangisi doğrudur?",
+      "options": [
+       {
+        "text": "70, 35'in çarpanıdır; çünkü 35 × 2 = 70 eşitliğinde ikisi de yer alır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(70, 35)",
+        "id": "a"
+       },
+       {
+        "text": "35 × 2 = 70 olduğu için 2, 35'in de çarpanıdır.",
+        "error": "E_REMAINDER",
+        "expr": "is_factor(2, 35)",
+        "id": "b"
+       },
+       {
+        "text": "70, 35'in katıdır; 35 ise 70'in çarpanıdır.",
+        "correct": true,
+        "expr": "is_factor(35, 70)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "7 ↔ “35, 7'nin katıdır”; 5 ↔ “35, 5'in katıdır”; 1 ↔ “35, 1'in katıdır”. 70 = 35 × 2: 70, 35'in katıdır; 35, 70'in çarpanıdır.",
+   "rubric": [],
+   "hints": [
+    "Çarpan cümlesinde küçük sayı başta, kat cümlesinde büyük sayı başta durur.",
+    "“a, n'nin çarpanıdır” ile “n, a'nın katıdır” aynı ilişkidir; yalnız okuma yönü değişir.",
+    "7 ↔ 35, 7'nin katı; 5 ↔ 35, 5'in katı; 1 ↔ 35, 1'in katı. 70 = 35 × 2 olduğu için 70, 35'in katıdır."
+   ],
+   "feedback": {
+    "E_FACTOR_MULTIPLE": "Bir sayının çarpanı o sayıdan büyük olamaz. 70, 35'ten büyüktür; 35'in iki tanesinden oluşur, yani 35'in katıdır.",
+    "E_REMAINDER": "35 sandık 2 satıra dizilince 1 sandık artar; 2, 35'in çarpanı değildir. 2 yalnız 70'in çarpanıdır."
+   },
+   "repair": {
+    "E_FACTOR_MULTIPLE": 2,
+    "E_REMAINDER": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "050",
+   "level": 9,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.ç"
+   ],
+   "skill": "Kalan bandıyla kat ilişkisini sınayıp sembolik köprü önermesi kurma",
+   "context": "fabrika",
+   "numbers": [
+    72,
+    6,
+    7,
+    8,
+    9
+   ],
+   "mechanic": "kat_koprusu",
+   "factoryCue": "Bant 72 sandığı 7'li kutulara doldurunca 2 sandık artar ve köprü kapanır; 6'lı, 8'li ve 9'lu kutularda bant boş kalır ve köprüde “72, bu sayının katıdır” tabelası yanar.",
+   "question": "Köprüye 72 sandıklık sipariş geldi. Kalan Bandı'nda 6'lı, 7'li, 8'li ve 9'lu kutuları dene: 72 hangi sayıların katıdır? Sonra gözlemini sembolik bir köprü önermesine çevir.",
+   "steps": [
+    "Her kutu boyuyla 72 sandığı dene.",
+    "Kalan bırakmayan kutu boylarını seç.",
+    "Sembolik köprü önermesini diz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kalan",
+      "label": "1. Kalansız kutular",
+      "n": 72,
+      "tries": [
+       6,
+       7,
+       8,
+       9
+      ],
+      "answer": [
+       6,
+       8,
+       9
+      ],
+      "errors": {
+       "remainder": "E_REMAINDER"
+      }
+     },
+     {
+      "type": "onerme",
+      "label": "2. Köprü önermesi",
+      "claim": "C_MULTIPLE_FACTOR",
+      "chips": [
+       {
+        "id": "b1",
+        "text": "n, a'nın katıysa"
+       },
+       {
+        "id": "b2",
+        "text": "a da"
+       },
+       {
+        "id": "b3",
+        "text": "n'nin çarpanıdır."
+       }
+      ],
+      "decoys": [
+       {
+        "id": "e1",
+        "text": "n'nin katıdır.",
+        "error": "E_FACTOR_MULTIPLE"
+       },
+       {
+        "id": "e2",
+        "text": "n, a'dan büyükse",
+        "error": "E_PROPOSITION"
+       }
+      ],
+      "answer": [
+       "b1",
+       "b2",
+       "b3"
+      ],
+      "sentence": "n, a'nın katıysa a da n'nin çarpanıdır."
+     }
+    ]
+   },
+   "solution": "72 ÷ 6, 72 ÷ 8, 72 ÷ 9 kalansız; 72 ÷ 7 kalan 2. 72; 6'nın, 8'in ve 9'un katıdır. Önerme: n, a'nın katıysa a da n'nin çarpanıdır (C_MULTIPLE_FACTOR).",
+   "rubric": [],
+   "hints": [
+    "72 bir sayının katıysa o sayının kutularına hiç sandık artmadan dolar.",
+    "72 ÷ 7 = 10, kalan 2: 72, 7'nin katı değildir. Diğer kutuları da böyle dene.",
+    "72 = 6 × 12 = 8 × 9: 72; 6'nın, 8'in ve 9'un katıdır. Önerme: n, a'nın katıysa a da n'nin çarpanıdır."
+   ],
+   "feedback": {
+    "E_REMAINDER": "7'li kutularda 2 sandık artıyor: 72, 7'nin katı değildir ve 7, 72'nin çarpanı değildir.",
+    "E_FACTOR_MULTIPLE": "Köprünün iki ucunda farklı sözcükler durur: n kat ise a çarpandır. “a da n'nin katıdır” demek küçük sayıyı büyük sayının katı yapar.",
+    "E_PROPOSITION": "“n, a'dan büyükse” koşulu yetmez: 72, 7'den büyük ama 7'nin katı değil. Önerme kat koşuluyla kurulmalıdır."
+   },
+   "repair": {
+    "E_REMAINDER": 2,
+    "E_FACTOR_MULTIPLE": 2,
+    "E_PROPOSITION": 8
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "051",
+   "level": 9,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.ç"
+   ],
+   "skill": "Kat hesabında çarpan–kat yönünü karıştıran çözümü bulma",
+   "context": "fabrika",
+   "numbers": [
+    60,
+    15
+   ],
+   "mechanic": "ariza_masasi",
+   "factoryCue": "Bant 60 sandığı 15'lik kutulara doldurur: 4 kutu dolar, bantta sandık kalmaz. Tork'un ekranında 900 yanınca köprü sallanır ve kapanır.",
+   "question": "60 sandık 15'lik kutulara konacak. Pırıl ve Tork, 60 ile 15 arasındaki köprüyü kurmak için 60'ın 15'in kaç katı olduğunu hesapladı. Biri hatalı. Hatalı çözümü bul, sonra hatanın nedenini seç.",
+   "steps": [
+    "Robotların çalışmasını oku.",
+    "60 sandığın kaç tane 15'lik kutuya dolduğunu bul.",
+    "Hatalı robotu seç.",
+    "Hatanın nedenini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "1. Hatalı çözümü bul",
+      "n": 60,
+      "expr": "60 // 15",
+      "solutions": [
+       {
+        "by": "Pırıl",
+        "value": 4,
+        "work": "15 × 4 = 60. 60, 15'in 4 katıdır; 15 de 60'ın çarpanıdır."
+       },
+       {
+        "by": "Tork",
+        "value": 900,
+        "work": "Katı bulmak için iki sayıyı çarptım: 60 × 15 = 900. 60, 15'in 900 katıdır; 60 da 15'in çarpanıdır."
+       }
+      ],
+      "wrong": "Tork",
+      "error": "E_FACTOR_MULTIPLE"
+     },
+     {
+      "type": "secim",
+      "label": "2. Hatanın nedeni",
+      "prompt": "Tork'un köprüsü neden çöktü?",
+      "options": [
+       {
+        "text": "Tork haklıdır; büyük sayı küçük sayının çarpanı olur, bu yüzden 60 da 15'in bir çarpanıdır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(60, 15)",
+        "id": "a"
+       },
+       {
+        "text": "Kat, 15'in bir doğal sayıyla çarpımıdır: 15 × 4 = 60. 60 kattır, 15 çarpandır.",
+        "correct": true,
+        "expr": "is_factor(15, 60) and 15 * 4 == 60",
+        "id": "b"
+       },
+       {
+        "text": "60 ÷ 15 işleminde kalan olduğu için ikisi arasında köprü kurulamaz.",
+        "error": "E_REMAINDER",
+        "expr": "rem(60, 15) != 0",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Tork hatalı (E_FACTOR_MULTIPLE): 60 ÷ 15 = 4; 60, 15'in 4 katıdır, 15 de 60'ın çarpanıdır. 900 ise iki sayının da katıdır.",
+   "rubric": [],
+   "hints": [
+    "“60, 15'in kaç katı?” sorusu “15 × ? = 60” demektir.",
+    "60 sandığı 15'lik kutulara dağıt ve dolan kutuları say.",
+    "15 × 4 = 60: 60, 15'in 4 katı. Tork iki sayıyı çarparak 900 buldu; 900 ise ikisinin de katıdır."
+   ],
+   "feedback": {
+    "E_FACTOR_MULTIPLE": "Tork çarpan ile katın yönünü karıştırdı. 60, 15'in 4 katıdır; 15, 60'ın çarpanıdır. 60 × 15 = 900 ise hem 60'ın hem 15'in bir katıdır.",
+    "E_REMAINDER": "60 sandık 15'lik 4 kutuya artmadan dolar: 60 ÷ 15 = 4, kalan 0. Köprü kurulabilir."
+   },
+   "repair": {
+    "E_FACTOR_MULTIPLE": 2,
+    "E_REMAINDER": 2
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "052",
+   "level": 9,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.e"
+   ],
+   "skill": "Çarpan ve kat cümlelerinin doğruluğunu sınayıp çarpanın sayıyı geçemeyeceğini gerekçelendirme",
+   "context": "fabrika",
+   "numbers": [
+    26,
+    13,
+    2,
+    52,
+    4
+   ],
+   "mechanic": "kat_koprusu",
+   "factoryCue": "Pres 26 sandığı 2 × 13 paletine dizer; 4 satır denenince 2 sandık banttan düşer. 52 sandık köprüye girince 26'lık iki palete ayrılır ve “kat” kıyısına geçer.",
+   "question": "26 sandıklık sipariş Kat Köprüsü'ne geldi. Tabelalardaki cümlelerden doğru olanların hepsini seç; ardından 52'nin neden 26'nın çarpanı olamayacağını gerekçelendir.",
+   "steps": [
+    "26 ile kurulabilen paletleri bul.",
+    "Her tabeladaki cümleyi paletle sına.",
+    "Doğru cümlelerin hepsini seç.",
+    "52 için gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "1. Doğru köprü cümleleri",
+      "prompt": "Hangi cümleler doğrudur?",
+      "options": [
+       {
+        "text": "26, 13'ün katıdır.",
+        "correct": true,
+        "expr": "is_factor(13, 26)",
+        "id": "a"
+       },
+       {
+        "text": "26, 52'nin katıdır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(52, 26)",
+        "id": "b"
+       },
+       {
+        "text": "4, 26'nın çarpanıdır.",
+        "error": "E_REMAINDER",
+        "expr": "is_factor(4, 26)",
+        "id": "c"
+       },
+       {
+        "text": "2, 26'nın çarpanıdır.",
+        "correct": true,
+        "expr": "is_factor(2, 26)",
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "2. Gerekçe",
+      "prompt": "52 neden 26'nın çarpanı olamaz?",
+      "options": [
+       {
+        "text": "Olabilir: 26 × 2 = 52 eşitliğinde iki sayı birlikte geçtiği için 52 de 26'nın çarpanıdır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(52, 26)",
+        "id": "a"
+       },
+       {
+        "text": "Bir sayının çarpanı o sayıdan büyük olamaz; 52, 26'nın iki katıdır.",
+        "correct": true,
+        "expr": "is_factor(26, 52) and 52 > 26",
+        "id": "b"
+       },
+       {
+        "text": "52 ÷ 26 işlemi kalanlıdır, bu yüzden aralarında hiçbir ilişki yoktur.",
+        "error": "E_REMAINDER",
+        "expr": "rem(52, 26) != 0",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Doğrular: “26, 13'ün katıdır” ve “2, 26'nın çarpanıdır”. 52 > 26 ve 52 = 26 × 2: 52, 26'nın katıdır, çarpanı olamaz.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_FACTOR_MULTIPLE": "Çarpan, sayıyı tam dolduran parçadır ve sayıdan büyük olamaz. 52, 26'dan büyüktür; 26'nın 2 katıdır.",
+    "E_REMAINDER": "26 sandık 4 satıra dizilince 2 sandık artar; 4, 26'nın çarpanı değildir. 52 ÷ 26 ise kalansızdır: 52, 26'nın katıdır."
+   },
+   "repair": {
+    "E_FACTOR_MULTIPLE": 2,
+    "E_REMAINDER": 2
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "053",
+   "level": 9,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.b",
+    "MAT.6.1.1.ç"
+   ],
+   "skill": "Sıralı diziliş durumunda çarpan–kat ilişkisini kurup gerekçelendirme",
+   "context": "koro dizilişi",
+   "numbers": [
+    98,
+    7,
+    14
+   ],
+   "mechanic": "kat_koprusu",
+   "factoryCue": "Sahne planında 7 sıra seçilince her sıraya 14 koro üyesi yerleşir ve boş yer kalmaz; sahnenin iki yanındaki ekranlarda “7 × 14 = 98” yanar.",
+   "question": "98 kişilik bir koro, her sırada eşit sayıda kişi olacak biçimde 7 sıraya dizilecek. Her sırada kaç kişi olacağını bul. Sonra 98 ile 7 arasındaki ilişkiyi kat cümlesiyle ifade et ve seçimini gerekçelendir.",
+   "steps": [
+    "98 kişiyi 7 sıraya böl.",
+    "Bölmenin kalanına bak.",
+    "Doğru kat cümlesini seç.",
+    "Seçiminin gerekçesini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. Bir sırada kaç kişi?",
+      "prompt": "98 kişi 7 sıraya eşit dizilirse her sırada kaç kişi olur?",
+      "answer": 14,
+      "expr": "98 // 7",
+      "traps": [
+       {
+        "value": 91,
+        "error": "E_INVERSE",
+        "expr": "98 - 7"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "2. Kat cümlesi",
+      "prompt": "98 ile 7 arasındaki ilişkiyi hangi cümle doğru söyler?",
+      "options": [
+       {
+        "text": "98, 7'nin katıdır.",
+        "correct": true,
+        "expr": "is_factor(7, 98)",
+        "id": "a"
+       },
+       {
+        "text": "7, 98'in katıdır.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(98, 7)",
+        "id": "b"
+       },
+       {
+        "text": "98, 14'ün katı değildir.",
+        "error": "E_REMAINDER",
+        "expr": "not is_factor(14, 98)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Gerekçe",
+      "prompt": "Bu cümle neden doğrudur?",
+      "options": [
+       {
+        "text": "7 + 14 = 21; sıra ve kişi sayısının toplamı olduğu için 98, 7'nin katıdır.",
+        "error": "E_SYMBOL",
+        "expr": "7 + 14 == 98",
+        "id": "a"
+       },
+       {
+        "text": "7 × 14 = 98 ve bölmede kalan yoktur; 98, 7'nin 14 katıdır, 7 de 98'in bir çarpanıdır.",
+        "correct": true,
+        "expr": "7 * 14 == 98 and rem(98, 7) == 0",
+        "id": "b"
+       },
+       {
+        "text": "98, 7'den büyük olduğu için her durumda 7'nin katıdır; bölmeye gerek yoktur.",
+        "error": "E_FACTOR_MULTIPLE",
+        "expr": "is_factor(7, 99)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "98 ÷ 7 = 14, kalan 0. 98, 7'nin katıdır; 7, 98'in çarpanıdır. Büyük olmak tek başına yetmez: 99, 7'nin katı değildir.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_INVERSE": "Sıra başına kişi sayısı çıkarmayla değil bölmeyle bulunur: 7 × ? = 98, ? = 14.",
+    "E_FACTOR_MULTIPLE": "Büyük olmak kat olmak için yetmez: 99 da 7'den büyüktür ama 7 sıraya eşit dizilemez. Kat, küçük sayının tam tekrarıdır: 98 = 7 × 14. Küçük sayı (7) kat olamaz.",
+    "E_REMAINDER": "98 kişi 14'erli 7 sıraya boşluksuz dizilir; bu yüzden 98, 14'ün de katıdır (14 × 7 = 98).",
+    "E_SYMBOL": "Sıra sayısı ile sıradaki kişi sayısı toplanmaz, çarpılır: 7 × 14 = 98. 21 toplamı kişi sayısını vermez."
+   },
+   "repair": {
+    "E_INVERSE": 4,
+    "E_FACTOR_MULTIPLE": 2,
+    "E_REMAINDER": 2,
+    "E_SYMBOL": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "054",
+   "level": 10,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.c",
+    "MAT.6.1.1.d"
+   ],
+   "skill": "Alanı bilinen dikdörtgende çarpan çiftlerinden en kısa çevreyi bulma",
+   "context": "fabrika",
+   "numbers": [
+    60,
+    5,
+    12
+   ],
+   "mechanic": "cevre_tezgahi",
+   "factoryCue": "Çevre Tezgâhı'nda 60 m²'lik alan 1 × 60'tan 6 × 10'a kadar yeniden şekillenir; çit sayacı sırayla 122, 64, 46, 38, 34 ve 32 m gösterir, en kısa çit yeşil yanar.",
+   "question": "Fabrikanın 60 m²'lik dikdörtgen bir depo alanı çitle çevrilecek; kenarlar tam metre olmalı. Usta Nehir en az çitle hangi kenarları seçeceğini gösteriyor. Ustayı izle; 5 m × 12 m'lik alanın çevresini hesapla, sonra en kısa çiti veren kenarları seç.",
+   "steps": [
+    "Usta Nehir'in çarpan çiftlerinden çevre tablosu kurmasını izle.",
+    "5 m × 12 m'lik alanın çevresini hesapla.",
+    "En kısa çiti veren kenarları seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "siralama",
+      "role": "model",
+      "label": "Usta Nehir sesli düşünüyor",
+      "items": [
+       "“Alan 60 m² ve kenarlar tam metre: kenarlar 60'ın bir çarpan çifti olmalı.”",
+       "“Çiftler: 1 × 60, 2 × 30, 3 × 20, 4 × 15, 5 × 12, 6 × 10. 7, 60'ı bölmüyor; 8 × 8 = 64 ise 60'ı geçiyor, liste tamam.”",
+       "“Çit, alanın çevresidir: 2 × (kısa kenar + uzun kenar). 1 × 60 için 2 × 61 = 122 m, 6 × 10 için 2 × 16 = 32 m.”",
+       "“Alan hep 60 m², ama kenarlar birbirine yaklaştıkça çit kısalıyor: 122 m'den 32 m'ye iniyor.”"
+      ],
+      "answer": [
+       0,
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "5 m × 12 m'lik alanın çiti",
+      "prompt": "5 m × 12 m'lik alanın çevresi kaç metredir?",
+      "answer": 34,
+      "expr": "per(5, 12)",
+      "traps": [
+       {
+        "value": 60,
+        "error": "E_PERIMETER",
+        "expr": "5 * 12"
+       },
+       {
+        "value": 17,
+        "error": "E_PERIMETER",
+        "expr": "5 + 12"
+       }
+      ]
+     },
+     {
+      "type": "cevre",
+      "label": "En kısa çit",
+      "n": 60,
+      "ask": "min",
+      "answer": {
+       "pair": [
+        6,
+        10
+       ],
+       "perimeter": 32
+      },
+      "errors": {
+       "area": "E_PERIMETER",
+       "wrong_pair": "E_PERIMETER"
+      }
+     }
+    ]
+   },
+   "solution": "Çiftler ve çevreler: 1 × 60 → 122, 2 × 30 → 64, 3 × 20 → 46, 4 × 15 → 38, 5 × 12 → 34, 6 × 10 → 32. En kısa: 6 × 10 → 32 m.",
+   "rubric": [],
+   "hints": [
+    "Alan sabitse kenarlar alanın bir çarpan çiftidir; çit dört kenarın toplamıdır.",
+    "Her çift için 2 × (a + b) hesapla ve karşılaştır.",
+    "5 × 12: 2 × 17 = 34 m. 6 × 10: 2 × 16 = 32 m, en kısa çit."
+   ],
+   "feedback": {
+    "E_PERIMETER": "Çit alanın çevresidir, yani dört kenarın toplamı: 2 × (a + b). 5 × 12 = 60 alanı verir, 5 + 12 = 17 ise yalnız iki kenarın toplamıdır; çit 34 m'dir. En kısa çit kenarları birbirine en yakın çiftte, 6 × 10'dadır."
+   },
+   "repair": {
+    "E_PERIMETER": 10
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "055",
+   "level": 10,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.c",
+    "MAT.6.1.1.d"
+   ],
+   "skill": "Alanı bilinen dikdörtgende en uzun çevreyi gerekçesiyle bulma",
+   "context": "fabrika",
+   "numbers": [
+    60,
+    1
+   ],
+   "mechanic": "cevre_tezgahi",
+   "factoryCue": "Tezgâh kenarları birbirinden uzaklaştırdıkça çit sayacı artar: 6 × 10'da 32 m, 2 × 30'da 64 m, 1 × 60'ta 122 m; çit boyunca raf ışıkları yanar.",
+   "question": "Aynı 60 m²'lik depo alanında bu kez çitin iç yüzü boyunca sandık rafları kurulacak; raflar çit boyunca dizildiği için olabildiğince uzun bir çit isteniyor. Adımları izle: önce en uzun çitin hangi çiftte olduğunu gerekçesiyle seç, sonra tezgâhta kenarları ayarla.",
+   "steps": [
+    "Kenarlar birbirinden uzaklaştıkça çite ne olduğunu gözle.",
+    "En uzun çitin hangi çiftte olacağını seç.",
+    "Tezgâhta kenarları ayarla ve çit uzunluğunu doğrula."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "1. Hangi çift?",
+      "prompt": "60 m²'lik alanın en uzun çiti hangi çiftte olur?",
+      "options": [
+       {
+        "text": "6 m × 10 m'de; alanın en dengeli biçimi bu olduğu için en çok çit onda gerekir.",
+        "error": "E_PERIMETER",
+        "expr": "per(6, 10) == per_max(60)",
+        "id": "a"
+       },
+       {
+        "text": "1 m × 60 m'de; kenarlar birbirinden en uzak olduğu için çevre en uzundur.",
+        "correct": true,
+        "expr": "per(1, 60) == per_max(60)",
+        "id": "b"
+       },
+       {
+        "text": "60 m × 1 m'de; 1 m × 60 m'den farklı bir alan olduğu için ondan daha uzun çit gerekir.",
+        "error": "E_ROW_COL",
+        "expr": "per(60, 1) > per(1, 60)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "cevre",
+      "label": "2. Kenarları ayarla",
+      "n": 60,
+      "ask": "max",
+      "answer": {
+       "pair": [
+        1,
+        60
+       ],
+       "perimeter": 122
+      },
+      "errors": {
+       "area": "E_PERIMETER",
+       "wrong_pair": "E_PERIMETER"
+      }
+     }
+    ]
+   },
+   "solution": "En uzun çit: 1 × 60 → 2 × 61 = 122 m (per_max(60)). 60 × 1 aynı alandır.",
+   "rubric": [],
+   "hints": [
+    "Alan aynıyken kenarlar birbirinden uzaklaştıkça çevre uzar.",
+    "60'ın birbirinden en uzak çarpan çifti 1 ve 60'tır.",
+    "1 × 60: 2 × 61 = 122 m. En uzun çit budur."
+   ],
+   "feedback": {
+    "E_PERIMETER": "Alan aynı olsa da çevreler farklıdır: 6 × 10'da çit 32 m, 1 × 60'ta 122 m. Kenarlar birbirinden uzaklaştıkça çit uzar.",
+    "E_ROW_COL": "60 × 1 ile 1 × 60 aynı alanın döndürülmüş hâlidir; çitleri de aynıdır (122 m)."
+   },
+   "repair": {
+    "E_PERIMETER": 10,
+    "E_ROW_COL": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "056",
+   "level": 10,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.c",
+    "MAT.6.1.1.d"
+   ],
+   "skill": "Aynı alanlı iki planın çevrelerini karşılaştırıp en kısa çevreyi bulma",
+   "context": "fabrika",
+   "numbers": [
+    72,
+    8,
+    9,
+    6,
+    12
+   ],
+   "mechanic": "cevre_tezgahi",
+   "factoryCue": "İki plan tezgâhta yan yana yanar; çit sayaçları 34 m ve 36 m gösterir. Ardından tezgâh 72'nin bütün çiftlerini dener ve en kısa çit ışığı 8 × 9'da durur.",
+   "question": "72 m²'lik bir depo alanı için iki plan var: 8 m × 9 m ve 6 m × 12 m. Tork “Alanları aynı, çitleri de aynıdır.” diyor. İki planın çit farkını hesapla, sonra 72 m²'lik alanın en kısa çitini bul.",
+   "steps": [
+    "İki planın çevresini ayrı ayrı hesapla.",
+    "Farkı bul ve Tork'un sözünü değerlendir.",
+    "72'nin bütün çarpan çiftlerinde en kısa çiti bul."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "1. Çit farkı",
+      "prompt": "6 m × 12 m'lik planın çiti, 8 m × 9 m'lik planınkinden kaç metre uzundur?",
+      "answer": 2,
+      "expr": "per(6, 12) - per(8, 9)",
+      "traps": [
+       {
+        "value": 0,
+        "error": "E_PERIMETER"
+       },
+       {
+        "value": 1,
+        "error": "E_PERIMETER",
+        "expr": "(6 + 12) - (8 + 9)"
+       }
+      ]
+     },
+     {
+      "type": "cevre",
+      "label": "2. En kısa çit",
+      "n": 72,
+      "ask": "min",
+      "answer": {
+       "pair": [
+        8,
+        9
+       ],
+       "perimeter": 34
+      },
+      "errors": {
+       "area": "E_PERIMETER",
+       "wrong_pair": "E_PERIMETER"
+      }
+     }
+    ]
+   },
+   "solution": "per(6, 12) = 36, per(8, 9) = 34, fark 2 m. En kısa: 8 × 9 → 34 m.",
+   "rubric": [],
+   "hints": [
+    "Aynı alanlı iki dikdörtgenin çevresi farklı olabilir; her birini 2 × (a + b) ile hesapla.",
+    "8 × 9: 2 × 17 = 34 m. 6 × 12: 2 × 18 = 36 m.",
+    "Fark 2 m: Tork yanılıyor. 72'nin çiftlerinde kenarları birbirine en yakın olan 8 × 9'dur; en kısa çit 34 m."
+   ],
+   "feedback": {
+    "E_PERIMETER": "Alanın aynı olması çevrenin aynı olduğunu göstermez: 8 × 9'da çit 34 m, 6 × 12'de 36 m. Yarım çevreleri (17 ve 18) değil, dört kenarın toplamını karşılaştır; en kısa çit kenarları en yakın çiftte, 8 × 9'dadır."
+   },
+   "repair": {
+    "E_PERIMETER": 10
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "057",
+   "level": 10,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.c",
+    "MAT.6.1.1.d"
+   ],
+   "skill": "En kısa çevre aramasında bir çarpan çiftini dışarıda bırakan çözümü bulma",
+   "context": "fabrika",
+   "numbers": [
+    36,
+    6,
+    4,
+    9
+   ],
+   "mechanic": "ariza_masasi",
+   "factoryCue": "Tezgâh 36'nın çiftlerini sırayla kurar; çit sayacı 4 × 9'da 26 m, 6 × 6'da 24 m gösterir. Dört köşesi dik açılı 6 × 6 alan da dikdörtgen ışığıyla yanar.",
+   "question": "36 m²'lik bir alan en kısa çitle çevrilecek. Pırıl 6 m × 6 m'yi, Tork 4 m × 9 m'yi seçti. Tork “6 × 6 bir kare; dikdörtgen değil, o yüzden saymadım.” diyor. Hatalı çözümü bul, sonra Tork'a ne söyleyeceğini seç.",
+   "steps": [
+    "Robotların çalışmasını oku.",
+    "İki planın çitini hesapla.",
+    "Hatalı robotu seç.",
+    "Tork'a gerekçeli bir yanıt seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "1. Hatalı çözümü bul",
+      "n": 36,
+      "expr": "per_min(36)",
+      "solutions": [
+       {
+        "by": "Pırıl",
+        "value": 24,
+        "work": "36'nın çiftleri: 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6. Çitler: 74, 40, 30, 26, 24 m. En kısa 6 × 6: 24 m."
+       },
+       {
+        "by": "Tork",
+        "value": 26,
+        "work": "6 × 6 karedir, dikdörtgen sayılmaz. Kalanlardan en kısa çit 4 × 9'da: 2 × 13 = 26 m."
+       }
+      ],
+      "wrong": "Tork",
+      "error": "E_PERIMETER"
+     },
+     {
+      "type": "secim",
+      "label": "2. Tork'a yanıt",
+      "prompt": "Tork'a hangi yanıt doğrudur?",
+      "options": [
+       {
+        "text": "4 × 9 doğrudur; alanı 36 m² olan bütün dikdörtgenlerin çiti aynı uzunluktadır.",
+        "error": "E_PERIMETER",
+        "expr": "per(6, 6) == per(4, 9)",
+        "id": "a"
+       },
+       {
+        "text": "9 × 4'ü de denemek gerekir; döndürülen alanın çiti daha kısa olabilir.",
+        "error": "E_ROW_COL",
+        "expr": "per(9, 4) < per(4, 9)",
+        "id": "b"
+       },
+       {
+        "text": "6 × 6 da dört köşesi dik açılı bir dikdörtgendir; çiti 24 m ile 36 m²'lik alanların en kısasıdır.",
+        "correct": true,
+        "expr": "per(6, 6) == per_min(36)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Tork hatalı (E_PERIMETER): kare de bir dikdörtgendir. per_min(36) = 24, 6 × 6; 4 × 9 → 26 m.",
+   "rubric": [],
+   "hints": [
+    "Kare, dört kenarı eşit olan bir dikdörtgendir; 6 × 6 da bir çarpan çifti olarak sayılır.",
+    "36'nın her çifti için 2 × (a + b) hesapla.",
+    "6 × 6: 24 m; 4 × 9: 26 m. Pırıl haklı."
+   ],
+   "feedback": {
+    "E_PERIMETER": "Tork 6 × 6 çiftini dışarıda bıraktığı için en kısa çiti kaçırdı. Aynı alanlı dikdörtgenlerin çitleri farklıdır: 6 × 6'da 24 m, 4 × 9'da 26 m.",
+    "E_ROW_COL": "9 × 4, 4 × 9'un döndürülmüş hâlidir; kenarlar aynı olduğu için çit de aynıdır (26 m)."
+   },
+   "repair": {
+    "E_PERIMETER": 10,
+    "E_ROW_COL": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "058",
+   "level": 10,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.c",
+    "MAT.6.1.1.d"
+   ],
+   "skill": "Alanı bilinen dikdörtgende en kısa çevreyi bulup pratik yolu gerekçelendirme",
+   "context": "fabrika",
+   "numbers": [
+    44
+   ],
+   "mechanic": "cevre_tezgahi",
+   "factoryCue": "Tezgâh 44'ün çiftlerini kurar: 1 × 44'te çit sayacı 90 m, 2 × 22'de 48 m, 4 × 11'de 30 m gösterir; 7 × 7 = 49 > 44 olduğu için tezgâh aramayı durdurur.",
+   "question": "44 m²'lik dikdörtgen bir yükleme alanı en az çitle çevrilecek; kenarlar tam metre olmalı. En kısa çiti ve kenarlarını bul, sonra seçimini gerekçelendir.",
+   "steps": [
+    "44'ün bütün çarpan çiftlerini bul.",
+    "Her çiftin çitini hesapla.",
+    "En kısa çiti seç.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "cevre",
+      "label": "1. En kısa çit",
+      "n": 44,
+      "ask": "min",
+      "answer": {
+       "pair": [
+        4,
+        11
+       ],
+       "perimeter": 30
+      },
+      "errors": {
+       "area": "E_PERIMETER",
+       "wrong_pair": "E_PERIMETER"
+      }
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "2. Gerekçe",
+      "prompt": "4 m × 11 m neden en kısa çiti verir?",
+      "options": [
+       {
+        "text": "44'ün çiftleri içinde kenarları birbirine en yakın olan 4 × 11'dir; çit 30 m olur.",
+        "correct": true,
+        "expr": "per(4, 11) == per_min(44)",
+        "id": "a"
+       },
+       {
+        "text": "Bütün çiftlerin alanı 44 m² olduğu için çitleri de eşittir; 4 × 11 yalnızca rastgele seçilmiştir.",
+        "error": "E_PERIMETER",
+        "expr": "per(1, 44) == per(4, 11)",
+        "id": "b"
+       },
+       {
+        "text": "4 + 11 = 15 en küçük toplam olduğu için çit 15 m'dir.",
+        "error": "E_PERIMETER",
+        "expr": "per(4, 11) == 15",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Çiftler: 1 × 44 → 90 m, 2 × 22 → 48 m, 4 × 11 → 30 m. En kısa: 4 × 11 → 30 m; kenarlar birbirine en yakın çift.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_PERIMETER": "Aynı alanlı dikdörtgenlerin çiti farklıdır: 1 × 44'te 90 m, 4 × 11'de 30 m. Çit dört kenarın toplamıdır, 2 × (4 + 11) = 30 m; yalnız iki kenarın toplamı olan 15 değildir."
+   },
+   "repair": {
+    "E_PERIMETER": 10
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "059",
+   "level": 10,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.1.1"
+   ],
+   "components": [
+    "MAT.6.1.1.c",
+    "MAT.6.1.1.d"
+   ],
+   "skill": "Bahçe durumunda en kısa ve en uzun çevreyi bulup ortak gerekçeyi açıklama",
+   "context": "okul bahçesi",
+   "numbers": [
+    56,
+    7,
+    8,
+    1
+   ],
+   "mechanic": "cevre_tezgahi",
+   "factoryCue": "Bahçe planında kenarlar değiştikçe tel sayacı 1 × 56'da 114 m, 2 × 28'de 60 m, 4 × 14'te 36 m, 7 × 8'de 30 m gösterir; en kısa ve en uzun çevre farklı renklerde yanar.",
+   "question": "Okulda 56 m²'lik dikdörtgen bir sebze bahçesi yapılacak; kenarlar tam metre olacak. Çevresine tel çekilecek ve tel az olduğu için en kısa çevre aranıyor. Başka bir sınıf ise kenar boyunca olabildiğince çok çiçek dikmek için en uzun çevreyi istiyor. İki çevreyi bul ve iki sonucu açıklayan gerekçeyi seç.",
+   "steps": [
+    "56'nın bütün çarpan çiftlerini bul.",
+    "Her çiftin çevresini hesapla.",
+    "En kısa ve en uzun çevreyi seç.",
+    "İki sonucu açıklayan gerekçeyi seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "cevre",
+      "label": "1. En kısa tel",
+      "n": 56,
+      "ask": "min",
+      "answer": {
+       "pair": [
+        7,
+        8
+       ],
+       "perimeter": 30
+      },
+      "errors": {
+       "area": "E_PERIMETER",
+       "wrong_pair": "E_PERIMETER"
+      }
+     },
+     {
+      "type": "cevre",
+      "label": "2. En uzun çevre",
+      "n": 56,
+      "ask": "max",
+      "answer": {
+       "pair": [
+        1,
+        56
+       ],
+       "perimeter": 114
+      },
+      "errors": {
+       "area": "E_PERIMETER",
+       "wrong_pair": "E_PERIMETER"
+      }
+     },
+     {
+      "type": "secim",
+      "role": "gerekce",
+      "label": "3. Gerekçe",
+      "prompt": "Hangi açıklama iki sonucu birlikte doğru açıklar?",
+      "options": [
+       {
+        "text": "Alanı büyük olan bahçenin teli de uzundur; 56 m²'lik bütün bahçelerin teli bu yüzden aynı olmalıdır.",
+        "error": "E_PERIMETER",
+        "expr": "per(7, 8) == per(1, 56)",
+        "id": "a"
+       },
+       {
+        "text": "Alan aynı kalırken kenarlar birbirine yaklaştıkça çevre kısalır, birbirinden uzaklaştıkça uzar.",
+        "correct": true,
+        "expr": "per(7, 8) < per(4, 14) and per(4, 14) < per(2, 28) and per(2, 28) < per(1, 56)",
+        "id": "b"
+       },
+       {
+        "text": "7 × 8 ile 8 × 7 farklı bahçelerdir; tel uzunluğu kenarların hangi yönde durduğuna göre değişir.",
+        "error": "E_ROW_COL",
+        "expr": "per(7, 8) != per(8, 7)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "En kısa: 7 × 8 → 30 m; en uzun: 1 × 56 → 114 m. Alan sabitken kenarlar yaklaştıkça çevre kısalır, uzaklaştıkça uzar.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_PERIMETER": "Alan aynı olsa da çevre değişir: 7 × 8'de tel 30 m, 1 × 56'da 114 m. Çevre 2 × (a + b) ile hesaplanır.",
+    "E_ROW_COL": "7 × 8 ile 8 × 7 aynı bahçenin döndürülmüş hâlidir; tel uzunluğu ikisinde de 30 m'dir."
+   },
+   "repair": {
+    "E_PERIMETER": 10,
+    "E_ROW_COL": 1
+   },
+   "help": "none",
+   "source": "original"
+  }
+ ]
+}
