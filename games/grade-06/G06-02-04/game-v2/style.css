@@ -1,0 +1,72 @@
+/* Kuvvet Arenası v2 — 3D sahne ≥%70, sağda çekmece defter; tutamaçlar ve düğmeler ≥48 px (yatay/dikey tablet, 1280×560). */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --nb-w: min(26vw, 380px); --ink: #13324a; }
+body { margin: 0; height: 100dvh; overflow: hidden; font-family: var(--ga-font); color: var(--ga-ink); background: #cfe8f6; touch-action: manipulation; }
+#world, #stage, #hotspots { position: fixed; inset: 0; }
+#stage3d { position: fixed; inset: 0; touch-action: none; }
+html[data-view="3d"] #stage { pointer-events: none; }
+#hotspots { pointer-events: none; }
+.band.top { position: fixed; top: 0; left: 0; right: var(--nb-w); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 14px; pointer-events: none; align-items: baseline; }
+.band.top h1 { margin: 0; font-size: clamp(20px, 2.2vw, 30px); color: #0f3d66; text-shadow: 0 2px 0 #fff; }
+.band.top p { margin: 0; font-size: clamp(14px, 1.4vw, 19px); font-weight: 700; color: #13324a; text-shadow: 0 1px 0 #fff; }
+#end-actions { pointer-events: auto; }
+#notebook {
+  position: fixed; top: 8px; right: 8px; width: calc(var(--nb-w) - 16px); max-height: calc(100dvh - 84px); overflow: auto; box-sizing: border-box;
+  background: #fffdf8f2; border-radius: 22px; box-shadow: 0 6px 0 #9cc3df, 0 10px 30px #0002; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+#notebook h2 { margin: 0; font-size: clamp(17px, 1.7vw, 22px); color: #1d4e6f; }
+.prompt { margin: 0; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.35; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.steps li { font-size: clamp(14px, 1.3vw, 18px); padding: 4px 10px; border-radius: 10px; color: #5b6b78; }
+.steps li.now { background: #fff1c9; color: #13324a; font-weight: 700; }
+.steps li.done { color: #2f7d32; }
+.steps li.done::before { content: "✓ "; }
+.steps li.off { text-decoration: line-through; opacity: .5; }
+.legend { margin: 0; font-size: clamp(13px, 1.2vw, 16px); color: #3e5566; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sw { display: inline-block; width: 18px; height: 12px; border-radius: 3px; vertical-align: middle; }
+#feedback { position: fixed; left: 14px; right: var(--nb-w); bottom: 74px; margin: 0; padding: 10px 14px; border-radius: 16px; background: #fffdf8ee; font-size: clamp(15px, 1.45vw, 20px); line-height: 1.35; box-shadow: 0 4px 0 #9cc3df; }
+#feedback[data-tone="ok"] { border-left: 8px solid #2f7d32; }
+#feedback[data-tone="warn"] { border-left: 8px solid #c0392b; }
+#feedback[data-tone="hint"] { border-left: 8px solid #e9b949; }
+.band.bottom { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; pointer-events: none; gap: 10px; }
+#tools { display: flex; gap: 10px; flex-wrap: wrap; }
+.tool { pointer-events: auto; min-height: 52px; min-width: 52px; padding: 0 16px; border-radius: 26px; border: 2px solid #0f3d66; background: #f4fbff; color: #0f3d66; font: 700 17px var(--ga-font); cursor: pointer; }
+button:focus-visible { outline: 3px solid #1d6fa5; outline-offset: 2px; }
+
+/* Dünyaya bağlı öğeler (ekran izdüşümü; ortalanmış) */
+.hs { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; }
+.handle { width: 58px; height: 58px; border-radius: 50%; border: 4px solid #fff; cursor: grab; touch-action: none; box-shadow: 0 4px 0 #0005, 0 0 0 6px #ffffff55;
+  font: 700 22px var(--ga-font); color: #fff; display: grid; place-items: center; animation: pulse 1.6s ease-in-out infinite; }
+.handle.pos { background: #2f7fe0; } .handle.neg { background: #f0801c; } .handle.net { background: #8b3fd9; }
+.handle.ok { animation: none; box-shadow: 0 4px 0 #0005, 0 0 0 6px #4fd16a88; }
+.handle:active { cursor: grabbing; }
+@keyframes pulse { 50% { box-shadow: 0 4px 0 #0005, 0 0 0 12px #ffe06666; } }
+.pm { display: flex; gap: 6px; align-items: center; }
+.pm button { width: 52px; height: 52px; border-radius: 16px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 700 26px var(--ga-font); cursor: pointer; box-shadow: 0 3px 0 #13324a66; }
+.pm button:active { transform: translateY(2px); box-shadow: 0 1px 0 #13324a66; }
+.tag { position: absolute; transform: translate(-50%, -50%); pointer-events: none; padding: 3px 10px; border-radius: 12px; background: #13324a; color: #fff;
+  font: 700 clamp(16px, 1.4vw, 20px) var(--ga-font); white-space: nowrap; box-shadow: 0 2px 6px #0003; }
+.tag.pos { background: #1f5fae; } .tag.neg { background: #b65a0d; } .tag.net { background: #6b2bb0; } .tag.ok { outline: 3px solid #4fd16a; }
+.tag.gauge::before { content: "⚖ "; font-weight: 400; }
+.big { min-height: 64px; padding: 0 30px; border-radius: 32px; border: 4px solid #fff; background: #d9352b; color: #fff; font: 800 clamp(20px, 2vw, 26px) var(--ga-font);
+  cursor: pointer; box-shadow: 0 6px 0 #8f1d16, 0 10px 18px #0004; letter-spacing: .04em; }
+.big:active { transform: translate(-50%, calc(-50% + 4px)); box-shadow: 0 2px 0 #8f1d16; }
+.big.go { background: #2f7d32; box-shadow: 0 6px 0 #1e5a22, 0 10px 18px #0004; }
+.big.again { background: #e9b949; color: #3b2a00; box-shadow: 0 6px 0 #9a7417, 0 10px 18px #0004; }
+.chip { min-height: 56px; padding: 0 18px; border-radius: 28px; border: 3px solid #fff; background: #ffd23f; color: #3b2a00; font: 800 20px var(--ga-font); cursor: grab; touch-action: none;
+  box-shadow: 0 5px 0 #9a7417, 0 0 0 0 #ffd23f88; animation: chip 1.4s ease-in-out infinite; }
+@keyframes chip { 50% { box-shadow: 0 5px 0 #9a7417, 0 0 0 10px #ffd23f55; } }
+.chip.dragging { animation: none; opacity: .9; }
+@media (orientation: portrait) {
+  :root { --nb-w: 0px; }
+  #notebook { top: auto; left: 8px; right: 8px; width: auto; max-height: 30vh; bottom: 70px; }
+  #feedback { right: 14px; bottom: calc(30vh + 78px); }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  #notebook { padding: 10px 12px; gap: 6px; }
+  .steps li { padding: 2px 8px; }
+  #feedback { bottom: 68px; padding: 6px 12px; }
+  .band.bottom { padding: 6px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

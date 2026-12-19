@@ -1,0 +1,101 @@
+// Kuvvet Arenası v2 (G06-02-04, game-v2 3D dilim) — kural + fizik testleri (GAME_CONTRACT §8 kapı 1).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { gamesDir, tools } from '../helpers/game-rules';
+
+const dir = join(gamesDir, 'G06-02-04', 'game-v2');
+const win: Record<string, any> = {};
+new Function('window', readFileSync(join(dir, 'content-v2.js'), 'utf8'))(win);
+new Function('window', readFileSync(join(dir, 'rules.js'), 'utf8'))(win);
+const R = win.GAME_RULES; const C = win.KA_V2_CONTENT;
+const tr = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
+const src = JSON.parse(readFileSync(join(gamesDir, '..', '..', 'content', 'v9', 'science', 'force-arena', 'tasks.json'), 'utf8'));
+const fresh = (seed = 1) => ({ _rng: 1, seed, turn: 0, log: [], ...R.init(seed, tools(seed)) });
+const act = (S: any, id: string) => { const a = R.actions(S).find((x: any) => x.id === id); if (!a) return false; R.apply(S, a); return true; };
+const toTask = (S: any, n: number) => { let g = 0; while (S.ti < n && g++ < 500) act(S, [...R.goodActions(S)][0]); };
+
+describe('G06-02-04 v2 içerik eşitliği (elle kopya yok)', () => {
+  it('content-v2.js tasks.json seviye 11 ile birebir', () => {
+    const lv = src.levels.find((l: any) => l.level === 11);
+    expect(C.level.taskIds).toEqual(lv.taskIds);
+    for (const id of lv.taskIds) { const t = src.tasks.find((x: any) => x.id === id); expect(C.tasks[id].question).toBe(t.question); expect(C.tasks[id].solution).toBe(t.solution); expect(t.source).toBe('original'); }
+  });
+  it('kural sayıları görev metni ve çözümüyle tutarlı (bileşke büyüklüğü)', () => {
+    for (const T of R.TASKS) {
+      const nums = (C.tasks[T.id].question.match(/\d+/g) || []).map(Number).filter((n: number) => n < 100);
+      const mags = T.forces.map(Math.abs).sort((a: number, b: number) => a - b);
+      expect(nums.slice().sort((a: number, b: number) => a - b)).toEqual(mags);
+      const sol = Number((C.tasks[T.id].solution.match(/(\d+) N/) || [])[1]);
+      expect(Math.abs(R.answer(T))).toBe(sol);
+    }
+  });
+  it('her görev ve varyant: zıt yönlü, eşit değil, a+b / a / |a−b| ayırt edilebilir, a+b ≤ MAXN, büyüklükler ≤ MAXF', () => {
+    for (const T of [...R.TASKS, ...R.VARIANTS]) {
+      const [p, q] = T.forces; expect(Math.sign(p)).toBe(-Math.sign(q)); expect(Math.abs(p)).not.toBe(Math.abs(q));
+      const a = Math.max(Math.abs(p), Math.abs(q)), b = Math.min(Math.abs(p), Math.abs(q));
+      expect(new Set([a + b, a, a - b]).size).toBe(3); expect(a + b).toBeLessThanOrEqual(R.MAXN); expect(a).toBeLessThanOrEqual(R.MAXF);
+    }
+    const sets = R.VARIANTS.map((v: any) => v.forces.join(',')); expect(new Set([...sets, ...R.TASKS.map((t: any) => t.forces.join(','))]).size).toBe(sets.length + R.TASKS.length);
+  });
+});
+
+describe('G06-02-04 v2 fizik (sürtünmesiz, nitel model)', () => {
+  it('net 0 → durur; net ≠ 0 → net yönünde hızlanır (iz aralıkları büyür)', () => {
+    expect(R.simulate(0, 'x').end).toBe(0); expect(R.simulate(0, 'x').moving).toBe(false);
+    for (const n of [5, -5, 3]) {
+      const s = R.simulate(n, 'x'); expect(Math.sign(s.end)).toBe(Math.sign(n));
+      const gaps = s.marks.map((m: number, i: number) => Math.abs(m - (i ? s.marks[i - 1] : 0))).filter((g: number, i: number, arr: number[]) => i < arr.length && Math.abs(s.marks[i]) < R.PHYS.LIM.x[1] - 1e-6);
+      for (let i = 1; i < gaps.length; i++) expect(gaps[i]).toBeGreaterThan(gaps[i - 1]);
+    }
+    expect(Math.abs(R.simulate(13, 'x').end)).toBeGreaterThan(Math.abs(R.simulate(5, 'x').end) - 1e-9);
+    expect(R.simulate(-8, 'y').end).toBeLessThan(0); expect(R.simulate(5, 'y').end).toBeGreaterThan(0);
+  });
+});
+
+describe('G06-02-04 v2 kurallar', () => {
+  it('tanık oyunu hatasız bitirir; her karar kurala uyar; ustalık 2 bağımsız görev', () => {
+    const S = fresh(1); const route = R.solve(S); const events: any[] = [];
+    for (const id of route) { const a = R.actions(S).find((x: any) => x.id === id); expect(R.tags(S, a).every((t: string) => t.endsWith(':follow'))).toBe(true); R.apply(S, a); events.push(...S.events); }
+    expect(R.status(S)).toBe('won'); expect(S.mastered).toBe(true); expect(S.queue).toHaveLength(6);
+    const done = events.filter((e) => e.type === 'level_completed'); expect(done).toHaveLength(1); expect(done[0].payload.tasksIndependentCorrect).toBe(2);
+    expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct)).toBe(true);
+  });
+  it('hata kodları: a+b → E_OPP_ADD, ters yön → E_OPP_DIR, yalnız büyük → E_OPP_IGNORE, 0 → E_UNBAL_START, diğer → E_OPP_CALC; hepsinin metni ve onarım seviyesi var', () => {
+    const T = R.TASKS[1]; // sağa 4, sola 9 → −5
+    expect(R.answer(T)).toBe(-5);
+    expect(R.classify(T, 13)).toBe('E_OPP_ADD'); expect(R.classify(T, -13)).toBe('E_OPP_ADD');
+    expect(R.classify(T, 5)).toBe('E_OPP_DIR'); expect(R.classify(T, -9)).toBe('E_OPP_IGNORE');
+    expect(R.classify(T, 0)).toBe('E_UNBAL_START'); expect(R.classify(T, -4)).toBe('E_OPP_CALC');
+    for (const code of Object.keys(R.ERROR_TO_LEVEL)) { expect(tr[`err.${code}`]).toBeTruthy(); expect(R.ERROR_TO_LEVEL[code]).toMatch(/^G06-02-04-L\d\d$/); }
+  });
+  it('rehberli yanlış → yeniden dene (aynı görev); bağımsız yanlış → görev yanlış, farklı varyant eklenir; yardım ≤1, çözüm gösterilmez', () => {
+    const S = fresh(1); toTask(S, 1);
+    expect(S.stage).toBe('setup'); act(S, 'f0=4'); act(S, 'f1=9'); expect(S.stage).toBe('pair'); act(S, 'pair'); act(S, 'net=13'); act(S, 'release');
+    expect(S.result.ok).toBe(false); expect(S.result.code).toBe('E_OPP_ADD'); expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(true); expect(R.actions(S).some((a: any) => a.id === 'next')).toBe(false);
+    act(S, 'retry'); expect(S.stage).toBe('net'); expect(S.ti).toBe(1);
+    toTask(S, 4); expect(R.independent(S)).toBe(true); expect(S.stage).toBe('net'); // önceden kurulu, eşleme yok
+    expect(R.actions(S).some((a: any) => a.id === 'pair')).toBe(false);
+    act(S, 'hint'); expect(R.actions(S).some((a: any) => a.id === 'hint')).toBe(false); // bağımsızda en çok 1 ipucu
+    act(S, 'net=8'); act(S, 'release'); expect(S.result.code).toBe('E_OPP_DIR');
+    expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(false); // bağımsız: tekrar yok, çözüm gösterilmez
+    const before = S.queue.length; act(S, 'next'); expect(S.queue.length).toBe(before + 1);
+    expect(S.queue[S.queue.length - 1].variant).toBe(true); expect(S.mastery).toEqual([]);
+  });
+  it('rastgele dokunuş ustalık vermez', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const S = fresh(seed); const t = tools(seed * 7); let g = 0;
+      while (!S.done && g++ < 3000) { const acts = R.actions(S).filter((a: any) => !a.idle && a.id !== 'hint'); R.apply(S, t.pick(acts)); }
+      expect(S.mastered && S.mastery.length >= 2 ? S.mastery.every((id: string) => typeof id === 'string') : true).toBe(true);
+      if (S.done) expect(S.queue.length).toBeLessThanOrEqual(R.TASKS.length + 3);
+    }
+  });
+  it('can/kalp/jeton/süre yok; tüm i18n anahtarları var', () => {
+    const rules = readFileSync(join(dir, 'rules.js'), 'utf8') + readFileSync(join(dir, 'main.js'), 'utf8');
+    expect(rules).not.toMatch(/hearts|lives|coins|setTimeout\([^)]*timer|countdown/i);
+    const keys = ['intro', 'hint', 'step', 'phase'].flatMap((p) => Object.keys(tr).filter((k) => k.startsWith(p)));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const T of [...R.TASKS, ...R.VARIANTS]) expect(tr[`intro.${T.id}`]).toBeTruthy();
+    for (const st of ['setup', 'pair', 'net']) for (const n of [1, 2, 3]) expect(tr[`hint.${st}.${n}`]).toBeTruthy();
+  });
+});

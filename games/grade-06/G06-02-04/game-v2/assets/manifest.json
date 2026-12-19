@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "note": "Ses: WebAudio sentez (dosya yok). Kodla çizilenler: kuvvet blok-okları, halat, dinamometre, buz gölgelendiricisi, iz noktaları, vinç kirişi.",
+  "assets": [
+    {
+      "path": "models/arena.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "author": "Kenney (www.kenney.nl)",
+        "license": "CC0-1.0",
+        "url": "https://kenney.nl/assets",
+        "downloadUrl": [
+          "https://opengameart.org/sites/default/files/kenney_platformer-kit.zip",
+          "https://opengameart.org/sites/default/files/kenney_conveyor-kit.zip",
+          "https://opengameart.org/sites/default/files/kenney_toy-car-kit.zip"
+        ],
+        "note": "Platformer Kit 3.0 + Conveyor Kit + Toy Car Kit seçili modeller; gltf-transform 4.5.1 copy/merge/dedup/prune/weld/quantize/webp/resize1024",
+        "sha256": "01e4586c6c6a3bb5523fdbc024bc79e6c9dcdac54eb1244c49ee1f4f2df7aa9e",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "models/character-female-a.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "author": "Kenney (www.kenney.nl)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/mini-characters",
+        "downloadUrl": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "note": "Mini Characters 2.0; gltf-transform copy/dedup/prune/webp/resize1024; animasyonlar korunur",
+        "sha256": "e6f95421fa3ddd427ec667d4584b4c5f33bbb3ee949211e606b76e99988b3c2b",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "models/character-female-d.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "author": "Kenney (www.kenney.nl)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/mini-characters",
+        "downloadUrl": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "note": "Mini Characters 2.0; gltf-transform copy/dedup/prune/webp/resize1024; animasyonlar korunur",
+        "sha256": "e8267ad9eb84c972b4ad773a9ff48e4b58f35b15f383e6a889101befb42d9fcb",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "models/character-male-b.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "author": "Kenney (www.kenney.nl)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/mini-characters",
+        "downloadUrl": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "note": "Mini Characters 2.0; gltf-transform copy/dedup/prune/webp/resize1024; animasyonlar korunur",
+        "sha256": "e48a28e703f17b222dc228f6d8a20a128d173cca28914dc0fae04310ed0ccbbe",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "models/character-male-e.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "author": "Kenney (www.kenney.nl)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/mini-characters",
+        "downloadUrl": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "note": "Mini Characters 2.0; gltf-transform copy/dedup/prune/webp/resize1024; animasyonlar korunur",
+        "sha256": "3d5f2959d36a9e3a4f490e5bb2bc0bc4a76587a6bbf3c9920bb2e6323e3fb54a",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "models/character-male-f.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "author": "Kenney (www.kenney.nl)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/mini-characters",
+        "downloadUrl": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "note": "Mini Characters 2.0; gltf-transform copy/dedup/prune/webp/resize1024; animasyonlar korunur",
+        "sha256": "bcd7d3beee9a2e62789e113a08e0945a3221ee560c5f3c0da7b0a06b187ec8ce",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js",
+        "note": "r187, Game-Anything 6f511d4 modes/guided/starters/3d paketiyle aynı (G06-01-17 kopyası)",
+        "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js",
+        "note": "r187, Game-Anything 6f511d4 modes/guided/starters/3d paketiyle aynı (G06-01-17 kopyası)",
+        "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "three/addons/loaders/GLTFLoader.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js",
+        "note": "r187, Game-Anything 6f511d4 modes/guided/starters/3d paketiyle aynı (G06-01-17 kopyası)",
+        "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "three/addons/utils/BufferGeometryUtils.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js",
+        "note": "r187, Game-Anything 6f511d4 modes/guided/starters/3d paketiyle aynı (G06-01-17 kopyası)",
+        "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "three/addons/utils/SkeletonUtils.js",
+      "kind": "code",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js",
+        "note": "r187, Game-Anything 6f511d4 modes/guided/starters/3d paketiyle aynı (G06-01-17 kopyası)",
+        "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "three/LICENSE",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js",
+        "note": "r187, Game-Anything 6f511d4 modes/guided/starters/3d paketiyle aynı (G06-01-17 kopyası)",
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-19"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-19"
+      }
+    }
+  ]
+}
