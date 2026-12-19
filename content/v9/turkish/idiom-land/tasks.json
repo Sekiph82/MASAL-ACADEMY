@@ -2942,12 +2942,12 @@
    "material": "D001",
    "material2": [],
    "circuitCue": "Ece'nin sözü Harfi'nin ekranına düşer düşmez eteklerde çalan küçük ziller belirir ve Harfi şaşırır. Öğrenci asıl iletiyi taşıyan açık cümleyi seçince ekran, ilk damlada sevinçten yerinde duramayan takıma döner ve lamba yeşil yanar. Zilleri yeniden getiren ya da ilk damlayı unutan cümle takılınca ekran bulanır, lamba yanmaz.",
-   "question": "Ilgın Hanım sesli düşünüyor: “Ece ‘hepimizin etekleri zil çaldı’ dedi. Harfi bunu harfiyen okudu, ekranına ziller düştü. Ben önce iletiyi sorarım: Kim, ne zaman, ne hissetti? Takım, robot ilk damlayı bırakınca çok sevindi, yerinde duramadı. Kese kartı da bunu söylüyor. Şimdi bunu zilsiz, açıkça söylemeliyim.” Ilgın Hanım'ın bulduğu iletiyi taşıyan açık cümleyi seç ve Harfi'nin ekranına gönder.",
+   "question": "Ilgın Hanım sesli düşünüyor: “Ece ‘hepimizin etekleri zil çaldı’ dedi. Harfi bunu harfiyen okudu, ekranına ziller düştü. Ben önce iletiyi sorarım: Kim, ne zaman, ne hissetti? Takım, robot ilk damlayı bırakınca çok sevindi, yerinde duramadı. Kese kartı da bunu söylüyor. Şimdi bunu zilsiz, açıkça söylemeliyim.” Ilgın Hanım'ın bulduğu iletiyi taşıyan açık cümlenin söz balonunu Harfi'nin ekranına gönder.",
    "mechanic": "harfi_ekrani",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle.",
     "Harfi'nin ekranındaki harfiyen resme bak.",
-    "İletiyi taşıyan açık cümleyi seç."
+    "İletiyi taşıyan söz balonunu Harfi'nin ekranına gönder."
    ],
    "interaction": {
     "type": "secim",
@@ -3021,7 +3021,10 @@
        "why": "Ziller gerçek sanıldı; takımın çok sevindiği bilgisi cümlede yok."
       }
      ]
-    }
+    },
+    "act": "send",
+    "obj": "harfi_ekrani",
+    "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner."
    },
    "solution": "Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.",
    "evidence": {
@@ -3160,7 +3163,10 @@
         "error": "E_KERNEL",
         "why": "Yavaşlık iletinin kendisidir; çıkarırsan Harfi kolun nasıl uzandığını öğrenemez."
        }
-      ]
+      ],
+      "act": "carry",
+      "obj": "tabela",
+      "does": "Avatar her sözü taşıyıp ilgili mahalle tabelasının dibine bırakır; doğru tabelada söz tabelaya yapışıp ışır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner."
      },
      {
       "type": "yazma",
@@ -3175,7 +3181,10 @@
         "error": "E_STILLFIG",
         "why": "Cümlede benzeyen hâlâ duruyor; açıklama örtük parçayı taşımamalı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "harfi_ekrani",
+      "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -3223,10 +3232,10 @@
    "material": "D002",
    "material2": [],
    "circuitCue": "Mert'in cümlesi ekrana düşer düşmez Harfi yorganından kalkıp esneyen bir kamera çizer ve 'Kamera nasıl uyur?' diye sorar. Öğrenci korunacak öğeleri seçince bu öğeler ekranda yeşil çerçeve alır. Açık cümlede 'uyanıp' kalırsa kamera yine yatağından kalkar; 'çalışmaya başlama' bilgisi düşerse ekran boş bir yemlik gösterir ve lamba yanmaz.",
-   "question": "Mert'in buluş defterindeki 3. cümle Harfi'nin ekranına düştü: kamera yatağından kalkıp esniyor. Harfi şaşkın. Önce iletide korunacak öğeleri seç, sonra cümlenin iletisini Harfi'ye açık bir cümleyle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Mert'in buluş defterindeki 3. cümle Harfi'nin ekranına düştü: kamera yatağından kalkıp esniyor. Harfi şaşkın. Önce Harfi Gözlüğü ile iletide korunacak öğelere dokun, sonra cümlenin iletisini Harfi'ye açık bir cümleyle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "harfi_ekrani",
    "steps": [
-    "İletide korunacak öğeleri seç.",
+    "Harfi Gözlüğü ile iletide korunacak öğelere dokun.",
     "Harfi'ye açık cümleyi yaz."
    ],
    "interaction": {
@@ -3301,7 +3310,10 @@
         "error": "E_STILLFIG",
         "why": "Bu sözcük açık cümleye taşınırsa Harfi yine uyuyan bir kamera çizer."
        }
-      ]
+      ],
+      "act": "tap",
+      "obj": "harfi_gozlugu",
+      "does": "Harfi Gözlüğü açıkken öğrenci sahnedeki parçalara dokunur; dokunulan parça parlar ve kendi açıklamasını söyler. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      },
      {
       "type": "yazma",
@@ -3316,7 +3328,10 @@
         "error": "E_STILLFIG",
         "why": "Uyanma sözü kaldıkça cümle kamerayı hâlâ insan gibi anlatıyor."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "harfi_ekrani",
+      "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -3362,11 +3377,11 @@
    "material": "D002",
    "material2": [],
    "circuitCue": "Zeynep'in cümlesi ekrana düşer düşmez Harfi fotoğrafların yanına bir sayaç koyar ve bine kadar sayar. İki devre yan yana durur: Harfi'nin devresinde sayaç bin gösterir, lamba kırmızı yanar, çünkü ekip gerçekten bin kez saymadı. Kıvılcım'ın devresinde sayaç silinir, ekranda fotoğraflara dönüp dönüp bakan ekip belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi açık cümlesini takınca lamba yeşil yanar.",
-   "question": "Harfi ve Kıvılcım, Zeynep'in 4. cümlesini açık söylemek için iki devre kurdu. Biri hatalı. Hangisinin hatalı olduğunu ve nedenini seç, sonra iletiyi kendi açık cümlenle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Harfi ve Kıvılcım, Zeynep'in 4. cümlesini açık söylemek için iki devre kurdu. Biri hatalı. Test lambasıyla hangisinin hatalı olduğunu ve nedenini bul, sonra iletiyi kendi açık cümlenle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "harfi_ekrani",
    "steps": [
     "İki devreyi karşılaştır.",
-    "Hatalı devreyi ve nedenini seç.",
+    "Test lambasıyla hatalı devreyi ve nedenini bul.",
     "İletiyi kendi açık cümlenle yaz."
    ],
    "interaction": {
@@ -3447,7 +3462,10 @@
         "error": "E_STILLFIG",
         "why": "Kaynaktaki sözcükleri korumak açıklama değildir; 'bin kez' cümlede örtük olarak kaldı."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: öğe ışıklarından biri sönük kalır, resim yarım döner; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      },
      {
       "type": "yazma",
@@ -3462,7 +3480,10 @@
         "error": "E_STILLFIG",
         "why": "Abartılı sayı cümlede kaldıkça Harfi yine bine kadar sayar."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "harfi_ekrani",
+      "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -3569,7 +3590,10 @@
        "why": "Ölçer gerçekten konuşmuş sanıldı; rüzgârın gücü bilgisi kayboldu."
       }
      ]
-    }
+    },
+    "act": "type",
+    "obj": "harfi_ekrani",
+    "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
    },
    "solution": "Örnek açık cümle: 'Dün öğleden sonra rüzgâr ölçerin kanatları hızla döndü; bu, rüzgârın çok güçlü estiğini gösteriyordu.' Ölçerin sözü yerine sözün taşıdığı bilgi (rüzgâr çok güçlü) yazıldı. Eşdeğer cümleleri yetişkin kabul eder.",
    "evidence": {
@@ -3670,7 +3694,10 @@
        "why": "Deyim harfiyen okundu; kapak sorunu üzerine düşünme bilgisi kayboldu."
       }
      ]
-    }
+    },
+    "act": "type",
+    "obj": "meydan_panosu",
+    "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
    },
    "solution": "Örnek rapor cümlesi: 'Arda ile Nehir bütün hafta kapak sorununu uzun uzun düşündü ve sonunda kapağa küçük bir mandal ekledi.' 'Kafa yormak' deyiminin Kese anlamı (bir konu üzerinde uzun uzun düşünmek) açık yazıldı; kimin, ne zaman, ne üzerinde düşündüğü korundu.",
    "evidence": {
@@ -3710,12 +3737,12 @@
    "material": "D005",
    "material2": [],
    "circuitCue": "Benzetme modülü tezgâha konur; benzetilen yuvasında vantilatörün kanatları hazırdır. Benzeyen yuvasına kelebek kanatları takılınca ortak yön ışığı 'ses çıkarmadan hareket' diye yanar ve afişte kanatların yanında süzülen kelebekler belirir. Gök gürültüsü takılınca afişten gürültü yükselir, lamba kırmızı yanar; yuva boş kalırsa devre kıvılcım çıkarmaz.",
-   "question": "Söz sanatlarını okuduğun metinde bulmayı İki Anlamlı Dünya'da çalışırsın; burada onları kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim belli: Vantilatörün kanatları çok sessiz dönüyor. Afiş ziyaretçinin aklında kalmalı, o yüzden benzetme modülünü takıyorum. Benzetilen yuvasında kanatlar var. Benzeyen için sessizliğiyle bilinen bir şey arıyorum: Kelebek kanatları uçarken hiç ses çıkarmaz. Ortak yön: ses çıkarmadan hareket etmek.” Benzeyen yuvasına Ilgın Hanım'ın seçtiği parçayı tak, sonra afiş cümlesini seç.",
+   "question": "Söz sanatlarını okuduğun metinde bulmayı İki Anlamlı Dünya'da çalışırsın; burada onları kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim belli: Vantilatörün kanatları çok sessiz dönüyor. Afiş ziyaretçinin aklında kalmalı, o yüzden benzetme modülünü takıyorum. Benzetilen yuvasında kanatlar var. Benzeyen için sessizliğiyle bilinen bir şey arıyorum: Kelebek kanatları uçarken hiç ses çıkarmaz. Ortak yön: ses çıkarmadan hareket etmek.” Benzeyen yuvasına Ilgın Hanım'ın uzattığı parçayı tak, sonra afiş cümlesini meydan panosuna as.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle.",
     "Benzeyen yuvasına parçayı tak.",
-    "Afiş cümlesini seç."
+    "Afiş cümlesini meydan panosuna as."
    ],
    "interaction": {
     "type": "adimli",
@@ -3782,7 +3809,10 @@
         "error": "E_PARTS",
         "why": "Benzeyen yuvası boş kalınca iki şey birbirine bağlanmaz, benzetme kurulmaz."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "secim",
@@ -3805,7 +3835,10 @@
         "error": "E_DRIFT",
         "why": "Ortak yön renge kaydı; ileti kanatların sessizliğiydi."
        }
-      ]
+      ],
+      "act": "hang",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; canlanan sahne başka bir olayı gösterir."
      }
     ]
    },
@@ -3958,7 +3991,10 @@
         "error": "E_PARTS",
         "why": "Kumanda benzeyen yuvasına konursa kendine benzetilir; asıl benzeyen yuvası boş kalır."
        }
-      ]
+      ],
+      "act": "connect",
+      "obj": "kopru_ayagi",
+      "does": "Benzetme Köprüsü'nde benzetilen bir ayağa, benzeyen öbür ayağa konur, ortak yön köprü tahtası olur; köprü kurulunca Harfi karşıya yürür. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "yazma",
@@ -3973,7 +4009,10 @@
         "error": "E_FLAT",
         "why": "'Çok hafif' düz bir söyleyiş; benzeyen cümleye girmedi."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -4022,10 +4061,10 @@
    "material": "D006",
    "material2": [],
    "circuitCue": "Benzetme modülü rafından indirilir; benzetilen yuvasında taşıyıcı durur. Karınca ve 'kendinden ağır yükü kolayca taşımak' yuvalara oturunca afişte sırtında kocaman bir yaprak taşıyan karıncayla yan yana yürüyen taşıyıcı belirir. Kelebek takılırsa taşıyıcı afişte uçmaya kalkar ve kolileri düşürür; ortak yön yuvası boş kalırsa devre kıvılcım çıkarmaz.",
-   "question": "Mavi Takım afiş için şu iletiyi örtük söylemek istiyor: Taşıyıcı kendinden ağır kutuları kolayca taşıyor. Önce iletiye uyan benzetmeyi seç, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Mavi Takım afiş için şu iletiyi örtük söylemek istiyor: Taşıyıcı kendinden ağır kutuları kolayca taşıyor. Önce Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan benzetmeyi seç.",
+    "Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak.",
     "Afiş cümleni yaz."
    ],
    "interaction": {
@@ -4098,7 +4137,10 @@
         "error": "E_PARTS",
         "why": "Ortak yön boş kalınca okur taşıyıcının karıncaya hangi yönden benzediğini bilemez."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "yazma",
@@ -4113,7 +4155,10 @@
         "error": "E_DRIFT",
         "why": "Kelebek benzetmesi iletiyi hafifliğe kaydırır."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: canlanan sahne başka bir olayı gösterir."
      }
     ]
    },
@@ -4162,11 +4207,11 @@
    "material": "D006",
    "material2": [],
    "circuitCue": "İki devre tezgâhta yan yana durur. Harfi'nin devresinde modül yuvası boştur; afişe düz cümle düşer ve ziyaretçiler afişin önünden bakmadan geçer. Kıvılcım'ın devresinde benzetme modülü takılıdır; afişte basamaklara sağlam basarak tırmanan bir dağ keçisi ile taşıyıcı yan yana belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi cümlesini takınca lamba yeşil yanar.",
-   "question": "Harfi ile Kıvılcım, 'Taşıyıcı basamakları dengesini kaybetmeden çıkıyor.' iletisi için birer afiş devresi kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra afiş için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Harfi ile Kıvılcım, 'Taşıyıcı basamakları dengesini kaybetmeden çıkıyor.' iletisi için birer afiş devresi kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra afiş için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
     "İki devreyi karşılaştır.",
-    "Hatalı devreyi ve nedenini seç.",
+    "Test lambasıyla hatalı devreyi ve nedenini bul.",
     "Afiş için kendi örtük cümleni yaz."
    ],
    "interaction": {
@@ -4246,7 +4291,10 @@
         "error": "E_PARTS",
         "why": "Kıvılcım'ın ortak yön yuvası 'sarp yerlerde dengesini korumak' diye dolu; yuva boş değil."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "yazma",
@@ -4261,7 +4309,10 @@
         "error": "E_FLAT",
         "why": "Çekirdek ileti aynen yazıldı; benzetme kurulmadı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -4383,7 +4434,10 @@
         "error": "E_DRIFT",
         "why": "Yavaşlığıyla bilinen bir benzeyen iletiyi tersine çevirir; robot çevikti."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: canlanan sahne başka bir olayı gösterir."
      },
      {
       "type": "yazma",
@@ -4391,7 +4445,10 @@
       "slots": [
        "Sloganın:"
       ],
-      "answer": "Meyve toplayıcı robot, sincap gibi dallara tırmanıp en uçtaki elmayı kapıyor!"
+      "answer": "Meyve toplayıcı robot, sincap gibi dallara tırmanıp en uçtaki elmayı kapıyor!",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -4435,10 +4492,10 @@
    "material": "D008",
    "material2": [],
    "circuitCue": "Davetiye kartı tezgâhın ortasında boş bekler. Öğrenci dört benzetme kartından birini modül yuvasına takınca kartta aracın yanına benzeyeni çizilir. Penguen takılınca araç kartın üstünde karda kayarak süzülür ve lamba yanar; kartopu takılınca araç kartta yuvarlanıp büyümeye başlar, ileti kayar. Modülsüz kart takılırsa davetiye düz kalır ve lamba sönük kalır.",
-   "question": "Turuncu Takım, beşinci sınıfları standa çağıran bir davetiye hazırlıyor. Mektuptaki 3. cümlenin iletisini davetiyede örtük söylemek istiyorlar. Önce iletiye uyan benzetme kartını seç, sonra davetiye cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Turuncu Takım, beşinci sınıfları standa çağıran bir davetiye hazırlıyor. Mektuptaki 3. cümlenin iletisini davetiyede örtük söylemek istiyorlar. Önce Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak, sonra davetiye cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan benzetme kartını seç.",
+    "Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak.",
     "Davetiye cümleni yaz."
    ],
    "interaction": {
@@ -4516,7 +4573,10 @@
         "error": "E_FLAT",
         "why": "Modül takılmazsa davetiye düz kalır; küçüklerin merakını uyandırmaz."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      },
      {
       "type": "yazma",
@@ -4524,7 +4584,10 @@
       "slots": [
        "Davetiye cümlen:"
       ],
-      "answer": "Paletli araç, karın üstünde penguen gibi kayarak standımızda sizi bekliyor!"
+      "answer": "Paletli araç, karın üstünde penguen gibi kayarak standımızda sizi bekliyor!",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -4568,12 +4631,12 @@
    "material": "D009",
    "material2": [],
    "circuitCue": "Kişileştirme modülünün iki yuvası vardır: varlık ve insana özgü davranış. Varlık yuvasında anahtar bulucu hazırdır. 'Hiç pes etmemek' yuvaya takılınca tanıtım yazısında bulucunun ekranına kararlı bir yüz çizilir ve lamba yanar. Varlık yuvasına Ozan konursa modül kıvılcım çıkarır, çünkü Ozan zaten bir insandır; davranış yuvası boş kalırsa yazı düz kalır.",
-   "question": "Ilgın Hanım sesli düşünüyor: “İletim şu: Anahtar bulucu kaybolan anahtarı bulana kadar aramayı sürdürüyor. Tanıtım yazısında bunu sıcak bir dille söylemek için kişileştirme modülünü takıyorum. Varlık insan olmayan bir şey olmalı: anahtar bulucu. Ona insana özgü bir davranış vereceğim. Bulana kadar vazgeçmemek, inatçı bir insanın davranışıdır: hiç pes etmemek.” Davranış yuvasına Ilgın Hanım'ın seçtiği kartı tak, sonra tanıtım cümlesini seç.",
+   "question": "Ilgın Hanım sesli düşünüyor: “İletim şu: Anahtar bulucu kaybolan anahtarı bulana kadar aramayı sürdürüyor. Tanıtım yazısında bunu sıcak bir dille söylemek için kişileştirme modülünü takıyorum. Varlık insan olmayan bir şey olmalı: anahtar bulucu. Ona insana özgü bir davranış vereceğim. Bulana kadar vazgeçmemek, inatçı bir insanın davranışıdır: hiç pes etmemek.” Davranış yuvasına Ilgın Hanım'ın uzattığı kartı tak, sonra tanıtım cümlesini meydan panosuna as.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle.",
     "Davranış yuvasına kartı tak.",
-    "Tanıtım cümlesini seç."
+    "Tanıtım cümlesini meydan panosuna as."
    ],
    "interaction": {
     "type": "adimli",
@@ -4639,7 +4702,10 @@
         "error": "E_PARTS",
         "why": "Bulucuya insana özgü hiçbir davranış verilmedi; yuva boş kaldı."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "secim",
@@ -4662,7 +4728,10 @@
         "error": "E_FLAT",
         "why": "Bu, çekirdek iletinin kendisi; cihaza insana özgü bir davranış verilmedi."
        }
-      ]
+      ],
+      "act": "hang",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -4809,7 +4878,10 @@
         "error": "E_SPEAK",
         "why": "Ötmek bir davranıştır, söz değildir; söz yuvasına tırnak içinde bir söz girer."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; nesne davranır ama konuşma balonu boş kalır."
      },
      {
       "type": "yazma",
@@ -4824,7 +4896,10 @@
         "error": "E_SPEAK",
         "why": "Cümlede söz yok, yalnız bir ses davranışı var."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: nesne davranır ama konuşma balonu boş kalır."
      }
     ]
    },
@@ -4873,10 +4948,10 @@
    "material": "D010",
    "material2": [],
    "circuitCue": "Konuşturma modülü rafından iner; varlık yuvasında pencere durur. Tırnaklı söz söz yuvasına oturunca afişte pencerenin çerçevesinden bir konuşma balonu çıkar ve pencere kapanır. 'Telaşla kapanır' kartı takılırsa balon açılmaz, çünkü pencere bir şey söylemez; Baran varlık yuvasına konursa modül kıvılcım çıkarır.",
-   "question": "Pencere takımı afişte şu iletiyi örtük söylemek istiyor: Pencere ilk yağmur damlasında kendiliğinden kapanıyor. Önce iletiye uyan konuşturma kartını seç, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Pencere takımı afişte şu iletiyi örtük söylemek istiyor: Pencere ilk yağmur damlasında kendiliğinden kapanıyor. Önce Modül Rafı'ndan iletiye uyan konuşturma modülünü al, tezgâha tak, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan konuşturma kartını seç.",
+    "Modül Rafı'ndan iletiye uyan konuşturma modülünü al, tezgâha tak.",
     "Afiş cümleni yaz."
    ],
    "interaction": {
@@ -4949,7 +5024,10 @@
         "error": "E_HUMAN",
         "why": "Baran bir insandır; bir insanın konuşması konuşturma değildir."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: nesne davranır ama konuşma balonu boş kalır; zaten insan olan karakter Canlı Bahçe'de hiç değişmez."
      },
      {
       "type": "yazma",
@@ -4964,7 +5042,10 @@
         "error": "E_SPEAK",
         "why": "Pencerenin davranışı yazıldı ama sözü yazılmadı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: nesne davranır ama konuşma balonu boş kalır."
      }
     ]
    },
@@ -5012,11 +5093,11 @@
    "material": "D010",
    "material2": [],
    "circuitCue": "İki kişileştirme devresi tezgâhta durur. Kıvılcım'ın devresinde varlık yuvasında Asya vardır; modül kıvılcım çıkarır, çünkü 'nazlanmadan' davranışı zaten bir insana aittir ve pencere cümleden kaybolur. Harfi'nin devresinde pencere varlık yuvasındadır; slogan panosunda sert rüzgârda nazlanmadan kapanan bir pencere belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi cümlesini takınca lamba yeşil yanar.",
-   "question": "Harfi ile Kıvılcım, Asya'nın 5. cümledeki iletisi için birer slogan devresi kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra slogan için kendi kişileştirmeli cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Harfi ile Kıvılcım, Asya'nın 5. cümledeki iletisi için birer slogan devresi kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra slogan için kendi kişileştirmeli cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "İki devreyi karşılaştır.",
-    "Hatalı devreyi ve nedenini seç.",
+    "Test lambasıyla hatalı devreyi ve nedenini bul.",
     "Kendi slogan cümleni yaz."
    ],
    "interaction": {
@@ -5104,7 +5185,10 @@
         "error": "E_DRIFT",
         "why": "'Hiç nazlanmadan' pencerenin hemen kapandığını anlatır; ileti korunuyor."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: nesne davranır ama konuşma balonu boş kalır; canlanan sahne başka bir olayı gösterir."
      },
      {
       "type": "yazma",
@@ -5119,7 +5203,10 @@
         "error": "E_HUMAN",
         "why": "Varlık yine bir insan seçildi."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez."
      }
     ]
    },
@@ -5170,10 +5257,10 @@
    "material": "D011",
    "material2": [],
    "circuitCue": "Kişileştirme modülü tezgâhta iki boş yuvayla durur. Öğrencinin seçtiği kart yuvalara oturunca afişte makinenin tablasında kırışıklığı görünce kaşlarını çatan sevimli bir yüz belirir ve lamba yanar. Varlık yuvasına öğrenciler konursa modül kıvılcım çıkarır; davranış yuvası boşsa yüz çizilmez; buruşturmayı seven bir makine takılırsa afişteki gömlekler buruşur ve ileti kayar.",
-   "question": "Mor Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Katlama makinesi gömlekleri kırışıksız katlıyor. İletiye uyan kişileştirme kartını seç, sonra afiş cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Mor Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Katlama makinesi gömlekleri kırışıksız katlıyor. Modül Rafı'ndan iletiye uyan kişileştirme modülünü al, tezgâha tak, sonra afiş cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan kişileştirme kartını seç.",
+    "Modül Rafı'ndan iletiye uyan kişileştirme modülünü al, tezgâha tak.",
     "Afiş cümleni yaz."
    ],
    "interaction": {
@@ -5249,7 +5336,10 @@
         "error": "E_DRIFT",
         "why": "Buruşturmayı seven bir makine iletiyi tersine çevirir; makine kırışıkları düzeltiyor."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz; canlanan sahne başka bir olayı gösterir."
      },
      {
       "type": "yazma",
@@ -5257,7 +5347,10 @@
       "slots": [
        "Afiş cümlen:"
       ],
-      "answer": "Katlama makinesi kırışıklığa hiç tahammül etmiyor; her gömleği dümdüz katlıyor."
+      "answer": "Katlama makinesi kırışıklığa hiç tahammül etmiyor; her gömleği dümdüz katlıyor.",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -5374,7 +5467,10 @@
         "error": "E_HUMAN",
         "why": "Konuşan varlık olarak bir insan yazıldı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez."
      },
      {
       "type": "yazma",
@@ -5382,7 +5478,10 @@
       "slots": [
        "Sloganın:"
       ],
-      "answer": "Akıllı çöp kutusu “Kâğıt bir bölmeye, plastik öbür bölmeye; karıştırmadan ayırırım!” diyor."
+      "answer": "Akıllı çöp kutusu “Kâğıt bir bölmeye, plastik öbür bölmeye; karıştırmadan ayırırım!” diyor.",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -5426,12 +5525,12 @@
    "material": "D013",
    "material2": [],
    "circuitCue": "Abartma modülünün iki yuvası vardır: abartı ve gerçekte olan. Gerçekte olan yuvasında 'standa çok fazla ziyaretçi geldi' hazırdır. Abartı yuvasına 'bütün şehir akın etti' takılınca afişte standın önüne bütün bir şehrin minik insanları dökülür ve lamba yanar. Ölçümdeki sayıyı büyüten bir kart takılırsa modül ısınır ve 'ölçüm bükülmez' uyarısı çıkar.",
-   "question": "Ilgın Hanım sesli düşünüyor: “İletim şu: Baloncuk robotunun standına çok fazla ziyaretçi geldi. Ertesi günün afişinde bu coşkuyu büyüterek söylemek için abartma modülünü takıyorum. Ama dikkat: Ölçülen baloncuk sayısına dokunmam; o afişin altında olduğu gibi kalır. Abartıyı kalabalıkta yaparım: Sanki bütün şehir standa akın etti.” Abartı yuvasına Ilgın Hanım'ın seçtiği kartı tak, sonra afiş cümlesini seç.",
+   "question": "Ilgın Hanım sesli düşünüyor: “İletim şu: Baloncuk robotunun standına çok fazla ziyaretçi geldi. Ertesi günün afişinde bu coşkuyu büyüterek söylemek için abartma modülünü takıyorum. Ama dikkat: Ölçülen baloncuk sayısına dokunmam; o afişin altında olduğu gibi kalır. Abartıyı kalabalıkta yaparım: Sanki bütün şehir standa akın etti.” Abartı yuvasına Ilgın Hanım'ın uzattığı kartı tak, sonra afiş cümlesini meydan panosuna as.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle.",
     "Abartı yuvasına kartı tak.",
-    "Afiş cümlesini seç."
+    "Afiş cümlesini meydan panosuna as."
    ],
    "interaction": {
     "type": "adimli",
@@ -5493,7 +5592,10 @@
         "error": "E_PARTS",
         "why": "Abartı yuvası boş kalınca cümlede büyütülmüş bir görüntü yok; devre çalışmaz."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "secim",
@@ -5516,7 +5618,10 @@
         "error": "E_FLAT",
         "why": "Bu, çekirdek iletinin kendisi; afişte coşkuyu taşıyan bir abartı yok."
        }
-      ]
+      ],
+      "act": "hang",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -5665,7 +5770,10 @@
         "error": "E_OPPOSE",
         "why": "Sabun karışımı minicik gövdenin karşıtı değildir; iki kutup birbirine karşıt olmalı."
        }
-      ]
+      ],
+      "act": "place",
+      "obj": "sokak_ucu",
+      "does": "Gece-Gündüz Sokağı'nın iki ucuna kutuplar konur; karşıtsa bir uç gece, öbürü gündüz olur ve sokak aydınlanır. Yanlışta: sokağın iki ucu aynı renkte kalır."
      },
      {
       "type": "yazma",
@@ -5680,7 +5788,10 @@
         "error": "E_FLAT",
         "why": "Cümle çekirdek iletiyi düz söylüyor; karşıt görüntüler kurulmadı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -5728,10 +5839,10 @@
    "material": "D014",
    "material2": [],
    "circuitCue": "Abartma modülü rafından iner; gerçekte olan yuvasında 'çok yükseğe çıkıyor' durur. 'Gökyüzüne değiyor' kartı takılınca afişte kurbağa bulutların arasına sıçrar ve lamba yanar. 'Tam iki metre yükseliyor' kartı takılırsa modül ısınır, çünkü ölçüm notundaki otuz santimetre bükülmüş olur; abartı yuvası boşsa kurbağa afişte yerinden kıpırdamaz.",
-   "question": "Tuna ile Melis afiş için şu iletiyi örtük söylemek istiyor: Robot kurbağa sıçrayınca çok yükseğe çıkıyor. Önce iletiye uyan abartma kartını seç, sonra afiş cümleni yaz. Ölçüm notuna dokunma. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Tuna ile Melis afiş için şu iletiyi örtük söylemek istiyor: Robot kurbağa sıçrayınca çok yükseğe çıkıyor. Önce Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak, sonra afiş cümleni yaz. Ölçüm notuna dokunma. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan abartma kartını seç.",
+    "Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak.",
     "Afiş cümleni yaz."
    ],
    "interaction": {
@@ -5802,7 +5913,10 @@
         "error": "E_DRIFT",
         "why": "Kurbağa sıçrayıp hemen iniyor; ileti yükseklikti, bu abartı süreye kaydı."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; canlanan sahne başka bir olayı gösterir."
      },
      {
       "type": "yazma",
@@ -5817,7 +5931,10 @@
         "error": "E_FACTBEND",
         "why": "Abartılı cümleye ölçü birimi girdi; ölçüm ayrı ve açık yazılır."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar."
      }
     ]
    },
@@ -5867,11 +5984,11 @@
    "material": "D014",
    "material2": [],
    "circuitCue": "İki karşıtlık devresi yan yana durur. Kıvılcım'ın devresinde ikinci kutupta 'ama' vardır; ibre kıpırdamaz ve slogan yarım kalır: 'havada sessiz ama yerde.' Harfi'nin devresinde iki kutup sessizlik ve gümbürtüdür; ibre iki uca açılır, slogan panosunda havada sessizce süzülen ve yere gürültüyle inen kurbağa belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi sloganını takınca lamba yeşil yanar.",
-   "question": "Harfi ile Kıvılcım, Melis'in 5. cümledeki gözlemi için birer slogan devresi kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra karşıtlıkla kendi sloganını yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Harfi ile Kıvılcım, Melis'in 5. cümledeki gözlemi için birer slogan devresi kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra karşıtlıkla kendi sloganını yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "İki devreyi karşılaştır.",
-    "Hatalı devreyi ve nedenini seç.",
+    "Test lambasıyla hatalı devreyi ve nedenini bul.",
     "Karşıtlıkla kendi sloganını yaz."
    ],
    "interaction": {
@@ -5957,7 +6074,10 @@
         "error": "E_OPPOSE",
         "why": "Havada sessizlik ile yerde gümbürtü iki karşıt görüntüdür; Harfi'nin kutupları yerinde."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır."
      },
      {
       "type": "yazma",
@@ -5972,7 +6092,10 @@
         "error": "E_OPPOSE",
         "why": "İkinci kutup yine eksik; 'ama'dan sonra karşıt görüntü gelmedi."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: sokağın iki ucu aynı renkte kalır."
      }
     ]
    },
@@ -6021,10 +6144,10 @@
    "material": "D015",
    "material2": [],
    "circuitCue": "Abartma modülü tezgâhta boş yuvalarla bekler. Öğrencinin seçtiği kart takılınca afişte balsa planör rampadan çıkıp kartın gösterdiği yere uçar. Okyanusun ötesine giden planör afişte dünyayı dolaşır ve lamba yanar; ölçülen uzaklığı büyüten kart takılırsa modül ısınır, afişin altındaki ölçüm satırı kırmızıya döner. Abartı yuvası boşsa planör rampada kalır.",
-   "question": "Sarı Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Planör rampası planörleri çok uzağa gönderiyor. İletiye uyan abartma kartını seç, sonra afiş cümleni yaz. Ölçülen uzaklık afişin altında ayrıca yazılacak. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Sarı Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Planör rampası planörleri çok uzağa gönderiyor. Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak, sonra afiş cümleni yaz. Ölçülen uzaklık afişin altında ayrıca yazılacak. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan abartma kartını seç.",
+    "Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak.",
     "Afiş cümleni yaz."
    ],
    "interaction": {
@@ -6095,7 +6218,10 @@
         "error": "E_PARTS",
         "why": "Abartı yuvası boş kalınca büyütülmüş bir görüntü olmaz; afiş düz kalır."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "yazma",
@@ -6103,7 +6229,10 @@
       "slots": [
        "Afiş cümlen:"
       ],
-      "answer": "Sarı Takım'ın rampası balsa planörleri okyanusun ötesine gönderiyor!"
+      "answer": "Sarı Takım'ın rampası balsa planörleri okyanusun ötesine gönderiyor!",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -6149,10 +6278,10 @@
    "material": "D016",
    "material2": [],
    "circuitCue": "Tanıtım yazısı tezgâhın ortasında boş durur; altında karşıtlık modülünün ibresi vardır. Öğrencinin seçtiği kutuplar takılınca ibre açılır: 'ipince bir kol' ile 'kocaman yükler' karşı karşıya gelince ibre tam açılır ve yazıda ince kolun ucunda kocaman bir yük yükselir. 'Ama' ya da 'uzun bir kol' takılırsa ibre kıpırdamaz; uydurma ölçü takılırsa modül ısınır.",
-   "question": "Efe ile Sude, vinç maketini tanıtan kısa bir yazı hazırlıyor. İleti: Vinç maketinin kolu çok ince olduğu hâlde ağır yükleri kaldırıyor. Bu iletiyi karşıtlıkla örtük söyle: önce iletiye uyan kutup kartını seç, sonra tanıtım cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Efe ile Sude, vinç maketini tanıtan kısa bir yazı hazırlıyor. İleti: Vinç maketinin kolu çok ince olduğu hâlde ağır yükleri kaldırıyor. Bu iletiyi karşıtlıkla örtük söyle: önce Modül Rafı'ndan iletiye uyan kutup modülünü al, tezgâha tak, sonra tanıtım cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
-    "İletiye uyan karşıtlık kartını seç.",
+    "Modül Rafı'ndan iletiye uyan karşıtlık modülünü al, tezgâha tak.",
     "Tanıtım cümleni yaz."
    ],
    "interaction": {
@@ -6228,7 +6357,10 @@
         "error": "E_FACTBEND",
         "why": "Metinde böyle bir ölçüm yok; sayı uydurmak ölçüm bilgisini büker."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: sokağın iki ucu aynı renkte kalır; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "yazma",
@@ -6236,7 +6368,10 @@
       "slots": [
        "Tanıtım cümlen:"
       ],
-      "answer": "Vinç maketimizde ipince bir kol, kocaman yükleri havaya kaldırıyor!"
+      "answer": "Vinç maketimizde ipince bir kol, kocaman yükleri havaya kaldırıyor!",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -6280,12 +6415,12 @@
    "material": "D017",
    "material2": [],
    "circuitCue": "Deyim Kesesi açılır; kartların arkasında anlamları yazılıdır. 'Pabucu dama atılmak' kartı deyim yuvasına oturunca tanıtım yazısında eski daktilonun yanında yeni tahta parlar, daktilo usulca rafa çekilir ve lamba yanar. 'Çığır açmak' kartı takılırsa yazı yeni tahtayı alkışlar ama daktilonun önemini yitirdiği ileti kaybolur; kalıbı bozulmuş kart yuvaya oturmaz.",
-   "question": "Atasözlerini konuşmanda kullanmayı Bilgelik Hazinesi'nde çalışırsın; burada deyimleri kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim şu: Dokunmatik yazı tahtası gelince eski daktilo eski önemini yitirdi. Kesedeki kartların arkasını okuyorum. ‘Pabucu dama atılmak’ kartında ‘yeni çıkan bir şey yüzünden eski önemini yitirmek’ yazıyor; iletime tam uyuyor. Kalıbı da bozmayacağım: pabucu, dama, atıldı.” Ilgın Hanım'ın seçtiği kartı deyim yuvasına tak, sonra tanıtım cümlesini seç.",
+   "question": "Atasözlerini konuşmanda kullanmayı Bilgelik Hazinesi'nde çalışırsın; burada deyimleri kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim şu: Dokunmatik yazı tahtası gelince eski daktilo eski önemini yitirdi. Kesedeki kartların arkasını okuyorum. ‘Pabucu dama atılmak’ kartında ‘yeni çıkan bir şey yüzünden eski önemini yitirmek’ yazıyor; iletime tam uyuyor. Kalıbı da bozmayacağım: pabucu, dama, atıldı.” Ilgın Hanım'ın uzattığı kartı deyim yuvasına tak, sonra tanıtım cümlesini Kalıp Kilidi'ne oturt.",
    "mechanic": "deyim_kesesi",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle.",
     "Kese kartını deyim yuvasına tak.",
-    "Tanıtım cümlesini seç."
+    "Tanıtım cümlesini Kalıp Kilidi'ne oturt."
    ],
    "interaction": {
     "type": "adimli",
@@ -6347,7 +6482,10 @@
         "error": "E_MISUSE",
         "why": "Bu kart unutulmayan bir etkiyi anlatır; ileti tam tersine daktilonun önemsenmemesi."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "secim",
@@ -6370,7 +6508,10 @@
         "error": "E_FLAT",
         "why": "Bu, çekirdek iletinin kendisi; tanıtım yazısında örtük ifade kullanılmadı."
        }
-      ]
+      ],
+      "act": "lock",
+      "obj": "kalip_kilidi",
+      "does": "Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -6520,7 +6661,10 @@
         "error": "E_LITERAL",
         "why": "Şeker tadı sözcüğün gerçek anlamıdır; tıkırtının tadı olmaz, cümlede başka bir anlam taşır."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: canlanan sahne başka bir olayı gösterir; Harfi harfiyen resmi büyütür ve başını kaşır."
      },
      {
       "type": "yazma",
@@ -6535,7 +6679,10 @@
         "error": "E_FLAT",
         "why": "Çekirdek ileti düz yazıldı; mecaz sözcük kullanılmadı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -6584,10 +6731,10 @@
    "material": "D018",
    "material2": [],
    "circuitCue": "Deyim Kesesi açılır. 'Ter dökmek' kartı yuvaya oturunca gazete sayfasında değirmen başında alnı terlemiş bir takım çizimi belirir ve lamba yanar. 'İpe un sermek' kartı takılırsa çizimde takım işten kaçıp bahaneler sıralar; ileti ters döner. 'Ter akıttı' gibi kalıbı bozulmuş bir söz yuvaya oturmaz, deyim yuvası kıvılcım çıkarır.",
-   "question": "Okul gazetesi Kırmızı Takım için şu iletiyi canlı bir dille yazmak istiyor: Kırmızı Takım değirmeni yapmak için çok emek harcadı. Önce iletiye anlamı uyan Kese kartını seç, sonra gazete cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Okul gazetesi Kırmızı Takım için şu iletiyi canlı bir dille yazmak istiyor: Kırmızı Takım değirmeni yapmak için çok emek harcadı. Önce iletiye anlamı uyan Kese kartını karaktere ver, sonra gazete cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "deyim_kesesi",
    "steps": [
-    "İletiye anlamı uyan Kese kartını seç.",
+    "İletiye anlamı uyan Kese kartını karaktere ver.",
     "Gazete cümleni yaz."
    ],
    "interaction": {
@@ -6659,7 +6806,10 @@
         "error": "E_MISUSE",
         "why": "Bu kart boş konuşmayı anlatır; iletide konuşma değil emek var."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -6674,7 +6824,10 @@
         "error": "E_FORM",
         "why": "Deyimdeki sözcükler değişti; kalıp korunmadı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      }
     ]
    },
@@ -6721,11 +6874,11 @@
    "material": "D018",
    "material2": [],
    "circuitCue": "İki devre yan yana durur. Kıvılcım'ın devresinde 'burnu havada olmak' kartı takılıdır; duyuru panosunda değirmen standı burnunu havaya dikip öteki standlara tepeden bakan bir karaktere döner, lamba kırmızı yanar. Harfi'nin devresinde mecaz modülü takılıdır: 'kalbi' sözcüğü, fuar haritasının ortasında atan bir ışık olarak belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi cümlesini takınca lamba yeşil yanar.",
-   "question": "Harfi ile Kıvılcım, buluş defterinin son cümlesindeki iletiyi fuar kapanış duyurusunda örtük söylemek için birer devre kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra duyuru için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Harfi ile Kıvılcım, buluş defterinin son cümlesindeki iletiyi fuar kapanış duyurusunda örtük söylemek için birer devre kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra duyuru için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "İki devreyi karşılaştır.",
-    "Hatalı devreyi ve nedenini seç.",
+    "Test lambasıyla hatalı devreyi ve nedenini bul.",
     "Duyuru için kendi örtük cümleni yaz."
    ],
    "interaction": {
@@ -6813,7 +6966,10 @@
         "error": "E_FORM",
         "why": "Kıvılcım kalıbı doğru kullandı; sorun kalıpta değil, deyimin anlamında."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      },
      {
       "type": "yazma",
@@ -6828,7 +6984,10 @@
         "error": "E_MISUSE",
         "why": "Anlamı iletiye uymayan deyim yine kullanıldı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      }
     ]
    },
@@ -6879,10 +7038,10 @@
    "material": "D019",
    "material2": [],
    "circuitCue": "Deyim Kesesi açılır; dört kart görünür. Öğrencinin seçtiği kart deyim yuvasına oturunca afişte çocuklar kartın anlattığını yapar: 'el ele vermek' kartında el ele tutuşup tuğla ve kozalak taşıyan bir sınıf belirir ve lamba yanar. 'Yerinde saymak' takılırsa afişteki otel hiç yükselmez; 'kulak asmamak' takılırsa çocuklar birbirini dinlemez. Kalıbı bozulmuş söz yuvaya oturmaz.",
-   "question": "Doğa ve bilim standı, böcek otelini tanıtan bir afiş hazırlıyor. İleti: Altıncı sınıflar böcek otelini birlikte, yardımlaşarak kurdu. İletiye anlamı uyan Kese kartını seç, sonra afiş cümleni deyimin kalıbını bozmadan yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Doğa ve bilim standı, böcek otelini tanıtan bir afiş hazırlıyor. İleti: Altıncı sınıflar böcek otelini birlikte, yardımlaşarak kurdu. İletiye anlamı uyan Kese kartını karaktere ver, sonra afiş cümleni deyimin kalıbını bozmadan yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "deyim_kesesi",
    "steps": [
-    "İletiye anlamı uyan Kese kartını seç.",
+    "İletiye anlamı uyan Kese kartını karaktere ver.",
     "Afiş cümleni yaz."
    ],
    "interaction": {
@@ -6957,7 +7116,10 @@
         "error": "E_FLAT",
         "why": "Modül takılmazsa afiş düz kalır; ileti doğru ama örtük ifade yok."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      },
      {
       "type": "yazma",
@@ -6965,7 +7127,10 @@
       "slots": [
        "Afiş cümlen:"
       ],
-      "answer": "Altıncı sınıflar böcek otelini kurmak için el ele verdi."
+      "answer": "Altıncı sınıflar böcek otelini kurmak için el ele verdi.",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -7073,7 +7238,10 @@
         "error": "E_LITERAL",
         "why": "Sözcük gerçek anlamıyla (parlaklık) kullanıldı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır."
      },
      {
       "type": "yazma",
@@ -7081,7 +7249,10 @@
       "slots": [
        "Gazete başlığın:"
       ],
-      "answer": "Jüri, tekerleği bir ölçü aracına çeviren parlak fikri alkışladı."
+      "answer": "Jüri, tekerleği bir ölçü aracına çeviren parlak fikri alkışladı.",
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır."
      }
     ]
    },
@@ -7122,12 +7293,12 @@
    "material": "D100",
    "material2": [],
    "circuitCue": "Kadran “örtük”e çevrilirse devre ısınır: karttaki süslü sözü okuyan öğrenci makarayı takmayı atlar, Harfi'nin ekranında İnci boşluğa boncuk dizmeye çalışır. Kadran “açık”ta olunca iki adım (ip makarası, yeşil düğme) doğru sırayla cümlede durduğu için Test Lambası yanar.",
-   "question": "Ilgın Hanım, İnci'yi ilk kez çalıştıracak altıncı sınıflar için bir yönerge kartı hazırlıyor; Kıvılcım ise karta süslü bir söz yazmak istiyor. Ilgın Hanım'ın sesli düşünmesini izle. Sonra Bağlam Kadranı'nı sen çevir ve karta girecek cümleyi seç.",
+   "question": "Ilgın Hanım, İnci'yi ilk kez çalıştıracak altıncı sınıflar için bir yönerge kartı hazırlıyor; Kıvılcım ise karta süslü bir söz yazmak istiyor. Ilgın Hanım'ın sesli düşünmesini izle. Sonra Bağlam Kadranı'nı sen çevir ve karta girecek cümleyi meydan panosuna as.",
    "mechanic": "baglam_kadrani",
    "steps": [
     "Kartı kimin, ne için okuyacağını incele",
-    "Bağlam Kadranı'nı çevir ve gerekçeyi seç",
-    "Karta girecek cümleyi seç"
+    "Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak",
+    "Karta girecek cümleyi meydan panosuna as"
    ],
    "interaction": {
     "type": "adimli",
@@ -7158,7 +7329,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; kip yer darlığına göre değil, okurun adımları uygulayacak olmasına göre seçilir."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -7181,7 +7355,10 @@
         "error": "E_KERNEL",
         "why": "İp makarasını takma adımı düşmüş; ileti eksik kaldı ve robot boşlukta çalışır."
        }
-      ]
+      ],
+      "act": "hang",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; öğe ışıklarından biri sönük kalır, resim yarım döner."
      }
     ],
     "circuit": {
@@ -7253,12 +7430,12 @@
    "material": "D100",
    "material2": [],
    "circuitCue": "Kadran örtüğe dönünce Deyim Kesesi açılır. Anlamı iletiye uyan kart yuvaya oturunca Harfi'nin ekranında İnci'nin boncuğu dikkatle incelediği resim belirir. “İpe un sermek” takılırsa ekranda işten kaçan bir robot görünür; kalıbı bozuk kart yuvaya hiç oturmaz.",
-   "question": "Duru, fuar afişinde İnci'nin boncukları ne kadar titiz dizdiğini anlatmak istiyor. Bağlam Kadranı'nı çevir, Deyim Kesesi'nden iletiye uyan kartı seç ve afiş cümlesini seç. Kese kartlarının arkasında anlamları yazılı.",
+   "question": "Duru, fuar afişinde İnci'nin boncukları ne kadar titiz dizdiğini anlatmak istiyor. Bağlam Kadranı'nı çevir, Deyim Kesesi'nden iletiye uyan kartı karaktere ver ve afiş cümlesini Kalıp Kilidi'ne oturt. Kese kartlarının arkasında anlamları yazılı.",
    "mechanic": "deyim_kesesi",
    "steps": [
     "Bağlam Kadranı'nı çevir",
-    "Deyim Kesesi'nden kart seç",
-    "Afiş cümlesini seç"
+    "Deyim Kesesi'nden bir kartı karaktere ver",
+    "Afiş cümlesini Kalıp Kilidi'ne oturt"
    ],
    "interaction": {
     "type": "adimli",
@@ -7284,7 +7461,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de ileti, yani İnci'nin titizliği korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -7307,7 +7487,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim çabukluğu anlatır; Duru'nun iletisi hız değil titizliktir."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "secim",
@@ -7330,7 +7513,10 @@
         "error": "E_FLAT",
         "why": "Cümle doğru ama düz kaldı; afiş için örtük ifade istenmişti."
        }
-      ]
+      ],
+      "act": "lock",
+      "obj": "kalip_kilidi",
+      "does": "Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -7429,7 +7615,7 @@
    "question": "Nehir, akıllı sebilin denemesini perşembe günü fuar jürisine bir raporla bildirecek. Defterinde ise sebilin görevliye “göz kırptığını” yazmış. Bağlam Kadranı'nı çevir, sonra rapora girecek cümleyi kendin yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "baglam_kadrani",
    "steps": [
-    "Bağlam Kadranı'nı çevir ve gerekçeyi seç",
+    "Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak",
     "Örtük sözü bul ve iletisini düşün",
     "Rapor cümlesini açık yaz"
    ],
@@ -7457,7 +7643,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; raporun açık yazılmasının nedeni okurun yaşı değil, bilgiyi doğru bildirmesidir."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -7477,7 +7666,10 @@
         "error": "E_KERNEL",
         "why": "Kırmızı ışık ve görevlinin değiştirmesi kaybolmuş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner."
      }
     ],
     "circuit": {
@@ -7578,12 +7770,12 @@
    "material": "D102",
    "material2": [],
    "circuitCue": "Harfi kadranı açığa çevirdiği için afiş devresi ısınır ve ziyaretçi düz cümleyi görmeden geçer. Kıvılcım'ın devresinde kişileştirme modülünün iki yuvası (Hışır, yapraklarla inatlaşmak) doludur ve Hışır ile yol cümlede durur; lamba yalnız bu devrede yanar.",
-   "question": "Harfi ile Kıvılcım, Hışır'ın standına asılacak afiş için birer devre kurdu; biri hatalı. Hatalı devreyi ve nedenini bul, sonra kadranı, modülü ve afiş cümlesini doğru seç. İpucu yalnız istersen açılır.",
+   "question": "Harfi ile Kıvılcım, Hışır'ın standına asılacak afiş için birer devre kurdu; biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra kadranı doğru çevir, modülü tezgâha tak ve afiş cümlesini meydan panosuna as. İpucu yalnız istersen açılır.",
    "mechanic": "baglam_kadrani",
    "steps": [
     "İki devreyi karşılaştır",
-    "Hatalı devreyi ve nedenini seç",
-    "Kadranı, modülü ve afiş cümlesini doğru seç"
+    "Test lambasıyla hatalı devreyi ve nedenini bul",
+    "Kadranı doğru çevir, modülü tezgâha tak ve afiş cümlesini meydan panosuna as"
    ],
    "interaction": {
     "type": "adimli",
@@ -7628,7 +7820,10 @@
         "error": "E_DRIFT",
         "why": "Kıvılcım'ın cümlesinde Hışır da yol da öğrencilerden önce açılması da duruyor; ileti kaymamış."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: modül takılır ama iletiyle uyuşmaz, karakter tuhaf bir tepki verir; canlanan sahne başka bir olayı gösterir."
      },
      {
       "type": "secim",
@@ -7651,7 +7846,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük ifadede de Hışır'ın yolu açtığı iletisi korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -7674,7 +7872,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim kendini üstün görmek demektir; Hışır'ın yolu açması iletisine uymaz."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "secim",
@@ -7697,7 +7898,10 @@
         "text": "Hışır, yapraklarla inatlaşıp okul yolunu öğrencilerden önce açtı.",
         "correct": true
        }
-      ]
+      ],
+      "act": "hang",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; canlanan sahne başka bir olayı gösterir."
      }
     ],
     "circuit": {
@@ -7795,7 +7999,7 @@
    "question": "Emir'in günlüğündeki gözlem fen sınıfının panosundaki ölçüm sayfasına geçecek. Önce Bağlam Kadranı'nı çevir, sonra sayfaya girecek cümleyi kendin yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "baglam_kadrani",
    "steps": [
-    "Bağlam Kadranı'nı çevir ve gerekçeyi seç",
+    "Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak",
     "Ölçüm sayfasına girecek cümleyi yaz"
    ],
    "interaction": {
@@ -7822,7 +8026,10 @@
         "text": "Açık: Ölçüm bilgisi panoyu okuyan herkese olduğu gibi, doğrudan verilmeli.",
         "correct": true
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -7842,7 +8049,10 @@
         "error": "E_KERNEL",
         "why": "Sabah ile öğleden sonra arasındaki fark kaybolmuş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner."
      }
     ],
     "circuit": {
@@ -7936,7 +8146,7 @@
    "question": "Gözlem kulübü ailelere bir davetiye gönderecek: kulüp, perşembe akşamki gözlem gecesinde aileleri büyük bir istekle bekliyor. Bağlamı belirle, kullanacağın unsuru yaz ve davetiye cümlesini kendin kur. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "baglam_kadrani",
    "steps": [
-    "Bağlam Kadranı'nı çevir ve gerekçeyi seç",
+    "Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak",
     "Kullanacağın unsuru yaz",
     "Davetiye cümlesini yaz"
    ],
@@ -7964,7 +8174,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de perşembe akşamı ve gözlem gecesi korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -7979,7 +8192,10 @@
         "error": "E_MISUSE",
         "why": "Göz atmak kısaca bakmaktır; istekle beklemek değildir."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -7999,7 +8215,10 @@
         "error": "E_FORM",
         "why": "Deyimin kalıbı burada bozulmuş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      }
     ],
     "circuit": {
@@ -8123,7 +8342,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de Kağıtçık'ın kâğıdı katlaması iletisi korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -8138,7 +8360,10 @@
         "error": "E_PARTS",
         "why": "Yalnız unsurun adı yazılmış; yuvalar boş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "yazma",
@@ -8153,7 +8378,10 @@
         "error": "E_FLAT",
         "why": "Harfi'nin düz cümlesi aynen kalmış."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -8275,7 +8503,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; güvenlik notu kâğıt küçük olduğu için değil, uyarıyı doğru vermek için açık yazılır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -8295,7 +8526,10 @@
         "error": "E_CONTEXT",
         "why": "Güvenlik notu örtük yazılmış."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      }
     ],
     "circuit": {
@@ -8452,7 +8686,10 @@
        "why": "Deyim harfiyen okunmuş, ileti kaçmış."
       }
      ]
-    }
+    },
+    "act": "type",
+    "obj": "harfi_ekrani",
+    "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır."
    },
    "solution": "Örnek: “Siyah çizgiyi izleyen robotların yarışının başlamasına çok az kaldı.” Kese kartı: eli kulağında olmak = olmasına çok az kalmış olmak. Deyim tekrar edilmemeli.",
    "evidence": {
@@ -8492,11 +8729,11 @@
    "material": "D108",
    "material2": [],
    "circuitCue": "Karşıtlık modülünün iki kutbu dolunca afişte minicik bir robot dev raflar arasında belirir. Kutuplardan birine “ama” konursa yuva kıvılcım çıkarmaz; karşıt olmayan iki sözcük takılırsa resim belirmez. Harfi'nin düz cümlesi takılırsa afiş soluk kalır.",
-   "question": "Bulucu'nun afişinde robotun küçüklüğü ile yaptığı büyük iş bir arada anlatılacak. Bağlamı belirle, Modül Rafı'ndan uygun unsuru seç ve afiş cümlesini kendin yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Bulucu'nun afişinde robotun küçüklüğü ile yaptığı büyük iş bir arada anlatılacak. Bağlamı belirle, Modül Rafı'ndan uygun unsuru al, tezgâha tak ve afiş cümlesini kendin yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "modul_rafi",
    "steps": [
     "Bağlamı belirle",
-    "Modül Rafı'ndan unsuru seç",
+    "Modül Rafı'ndan unsuru al, tezgâha tak",
     "Afiş cümlesini yaz"
    ],
    "interaction": {
@@ -8523,7 +8760,10 @@
         "text": "Örtük: Afiş, küçük robotun büyük işini gezenlere çarpıcı bir sözle göstermeli.",
         "correct": true
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -8552,7 +8792,10 @@
         "error": "E_FACTBEND",
         "why": "Robotun hızı bir ölçümdür; sayı ve süre abartılarak bükülmez."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: sokağın iki ucu aynı renkte kalır; Kese kartı yanlış resmi canlandırır, karakter itiraz eder; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "yazma",
@@ -8567,7 +8810,10 @@
         "error": "E_FLAT",
         "why": "Cümle örtük olmadan düz kalmış."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -8694,7 +8940,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de Fil'in hamleleri ve izleyenler korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -8709,7 +8958,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim sır söylemektir, şaşırmak değil."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -8724,7 +8976,10 @@
         "error": "E_FORM",
         "why": "Deyimin kalıbı burada bozulmuş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      }
     ],
     "circuit": {
@@ -8815,13 +9070,13 @@
    "material": "D110",
    "material2": [],
    "circuitCue": "Kadran üç konumludur. “Hem açık hem örtük”e dönünce Buluş Defteri iki yuvalı açılır: üstte açık kalması gereken çalışma adımı, altta örtük söz. Suluğun nasıl dolduğu örtüğe gömülürse defter sayfası bulanıklaşır ve Harfi'nin ekranında sihirli bir çeşme belirir; ikisi yerinde olunca lamba yanar.",
-   "question": "Defne'nin defter sayfası fuarda ziyaretçilere gösterilecek. Ilgın Hanım sayfaya girecek kısa paragrafı sesli düşünerek kuruyor. Sen Bağlam Kadranı'nı çevir; sonra modülü ve paragrafı seç.",
+   "question": "Defne'nin defter sayfası fuarda ziyaretçilere gösterilecek. Ilgın Hanım sayfaya girecek kısa paragrafı sesli düşünerek kuruyor. Sen Bağlam Kadranı'nı çevir; sonra modülü tezgâha tak ve paragraf sayfasını Buluş Defteri'ne tak.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle",
     "Bağlam Kadranı'nı çevir",
-    "Modülü seç",
-    "Paragrafı seç"
+    "Modülü raftan al, tezgâha tak",
+    "Paragraf sayfasını Buluş Defteri'ne tak"
    ],
    "interaction": {
     "type": "adimli",
@@ -8852,7 +9107,10 @@
         "text": "Hem açık hem örtük: Suluğun çalışma adımı açık kalmalı, kirpilerin hâli örtük söylenebilir.",
         "correct": true
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -8875,7 +9133,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim söyleneni önemsememektir; kirpilerin suluğa gelmesi iletisine uymaz."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "secim",
@@ -8898,7 +9159,10 @@
         "error": "E_FLAT",
         "why": "İki cümle de düz kaldı; sayfayı canlandıracak örtük söz yok."
        }
-      ]
+      ],
+      "act": "pin",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -8986,11 +9250,11 @@
    "material": "D110",
    "material2": [],
    "circuitCue": "Kadran “hem açık hem örtük”e dönünce Buluş Defteri açılır. Çatının yaprakları yana kaydırdığı açık yuvada durmazsa ziyaretçi suyun neden temiz kaldığını anlamaz. Kese kartı “ağzı kulaklarına varmak” yuvaya oturunca sayfada gülümseyen Defne belirir; anlamı uymayan kart takılırsa Harfi'nin ekranında kaygılı bir yüz çıkar.",
-   "question": "Defne aynı sayfaya suluğun çatısını da eklemek istiyor: çatı yaprakları nasıl uzak tutuyor ve Defne bunu görünce ne hissetti? Kadranı çevir, Kese kartını seç ve paragrafı başlangıçtan yararlanarak yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Defne aynı sayfaya suluğun çatısını da eklemek istiyor: çatı yaprakları nasıl uzak tutuyor ve Defne bunu görünce ne hissetti? Kadranı çevir, Kese kartını karaktere ver ve paragrafı başlangıçtan yararlanarak yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "bulus_defteri",
    "steps": [
     "Bağlam Kadranı'nı çevir",
-    "Kese kartını seç",
+    "Kese kartını karaktere ver",
     "Paragrafı yaz"
    ],
    "interaction": {
@@ -9017,7 +9281,10 @@
         "error": "E_CONTEXT",
         "why": "Çatının işi buluşun çalışma bilgisidir; açık kalmazsa ziyaretçi buluşu anlamaz."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -9040,7 +9307,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim dayanamaz olmaktır; temiz suyu gören Defne'nin sevinciyle uyuşmaz."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -9061,7 +9331,10 @@
         "error": "E_OVERLOAD",
         "why": "Çatının işi örtük söze gömülmüş."
        }
-      ]
+      ],
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; Buluş Defteri'nde ölçüm satırı sise gömülür."
      }
     ],
     "circuit": {
@@ -9168,11 +9441,11 @@
    "material": "D111",
    "material2": [],
    "circuitCue": "Konuşturma modülünde iki yuva vardır: varlık ve tırnak içindeki söz. Söz yuvası boş kalırsa Esinti yalnız ışık yakar, konuşmaz. Pencerenin ne zaman ve kaç dakika açılacağı açık yuvada durmazsa Harfi'nin ekranında pencereler kendiliğinden açılır; ikisi yerinde olunca lamba yanar.",
-   "question": "Esinti'yi sınıf arkadaşlarına bir tanıtım yazısıyla anlatacaksın: ışık sarıya dönünce ne zaman ve ne kadar süre pencere açılacağı açık kalmalı, kutunun uyarısı ise örtük bir sözle verilmeli. Kadranı çevir, modülü seç ve paragrafı yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Esinti'yi sınıf arkadaşlarına bir tanıtım yazısıyla anlatacaksın: ışık sarıya dönünce ne zaman ve ne kadar süre pencere açılacağı açık kalmalı, kutunun uyarısı ise örtük bir sözle verilmeli. Kadranı çevir, modülü raftan al, tezgâha tak ve paragrafı yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "bulus_defteri",
    "steps": [
     "Bağlam Kadranı'nı çevir",
-    "Modülü seç",
+    "Modülü raftan al, tezgâha tak",
     "Paragrafı yaz"
    ],
    "interaction": {
@@ -9199,7 +9472,10 @@
         "error": "E_CONTEXT",
         "why": "Tanıtım yazısı kutuyu sevdirmeli; uyarının örtük söylenmesi yazıyı akılda kalıcı yapar."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -9222,7 +9498,10 @@
         "text": "konuşturma: Esinti – “Haydi, sınıfa taze hava gelsin!”",
         "correct": true
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: nesne davranır ama konuşma balonu boş kalır; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "yazma",
@@ -9243,7 +9522,10 @@
         "error": "E_FACTBEND",
         "why": "Havanın temizliği abartılarak bükülmüş."
        }
-      ]
+      ],
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; ölçüm panosu titreşir, kırmızı uyarı yanar."
      }
     ],
     "circuit": {
@@ -9349,12 +9631,12 @@
    "material": "D112",
    "material2": [],
    "circuitCue": "İki defter sayfası tezgâha konur. Kıvılcım'ın sayfasında “on iki top” bilgisi açık yuvada yoktur; Harfi'nin ekranında bahçedeki bütün toplar bir anda uçuşur ve ölçüm kaybolur. Harfi'nin sayfasında sayı açık yuvada, abartı örtük yuvadadır; lamba yalnız orada yanar.",
-   "question": "Harfi ile Kıvılcım, Toparlak'ın buluş defteri sayfası için birer paragraf yazdı; biri hatalı. Hatalı paragrafı ve nedenini bul. Sonra kadranı ve modülü seç, doğru paragrafı kendin yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Harfi ile Kıvılcım, Toparlak'ın buluş defteri sayfası için birer paragraf yazdı; biri hatalı. Test lambasıyla hatalı paragrafı ve nedenini bul. Sonra kadranı çevir, modülü raftan alıp tezgâha tak, doğru paragrafı kendin yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "bulus_defteri",
    "steps": [
     "İki paragrafı karşılaştır",
-    "Hatalı paragrafı ve nedenini seç",
-    "Kadranı ve modülü seç",
+    "Test lambasıyla hatalı paragrafı ve nedenini bul",
+    "Kadranı çevir, modülü raftan alıp tezgâha tak",
     "Doğru paragrafı yaz"
    ],
    "interaction": {
@@ -9402,7 +9684,10 @@
         "error": "E_DEVICE",
         "why": "Abartma bu sayfaya uyar; sorun unsurda değil, açık kalması gereken sayının kaybolmasında."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; modül takılır ama iletiyle uyuşmaz, karakter tuhaf bir tepki verir."
      },
      {
       "type": "secim",
@@ -9425,7 +9710,10 @@
         "error": "E_CONTEXT",
         "why": "Abartı yalan değil, okurun bildiği bir büyütmedir; yalnız ölçümün kendisi abartılmaz."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -9448,7 +9736,10 @@
         "error": "E_OPPOSE",
         "why": "Top ile top kutusu karşıt kavramlar değildir; karşıtlık kurulmaz."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır."
      },
      {
       "type": "yazma",
@@ -9464,7 +9755,10 @@
         "error": "E_OVERLOAD",
         "why": "On iki top bilgisi örtüğe gömülmüş."
        }
-      ]
+      ],
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür."
      }
     ],
     "circuit": {
@@ -9599,7 +9893,10 @@
         "text": "Hem açık hem örtük: Yem saati açık bildirilmeli, Minnoş'un balıkları koruması örtük söylenebilir.",
         "correct": true
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -9614,7 +9911,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim önemsememektir, korumak değil."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -9629,7 +9929,10 @@
         "error": "E_OVERLOAD",
         "why": "Yem saati paragraftan düşmüş."
        }
-      ]
+      ],
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür."
      }
     ],
     "circuit": {
@@ -9756,7 +10059,10 @@
         "error": "E_CONTEXT",
         "why": "Davet mektubu rapor değildir; duvar saatinin hikâyesi örtük söylenince davet sıcaklaşır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -9771,7 +10077,10 @@
         "error": "E_MISUSE",
         "why": "Bu deyim beğeni kazanmaktır, ilgi yitirmek değil."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -9791,7 +10100,10 @@
         "error": "E_FORM",
         "why": "Deyimin kalıbı burada bozulmuş."
        }
-      ]
+      ],
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      }
     ],
     "circuit": {
@@ -9889,11 +10201,11 @@
    "material": "D115",
    "material2": [],
    "circuitCue": "Doruk'un sözü Harfi'nin ekranına düşer ve zilli etekler belirir. Açıklamada deyim kalırsa etekler ekrandan gitmez; söz harfiyen söylenirse ekrana ziller dolar. Çocukların sevinip yerinde duramadığı açıkça söylenince ekranda konfetilerin peşinden koşan neşeli çocuklar belirir.",
-   "question": "Harfi, Doruk'un “Çocukların etekleri zil çaldı” sözünü duyunca ekranında zilli etekler belirdi. Ilgın Hanım bu sözü Harfi'ye nasıl açıklayacağını sesli düşünüyor. Sonra Harfi'ye söylenecek açık cümleyi sen seç.",
+   "question": "Harfi, Doruk'un “Çocukların etekleri zil çaldı” sözünü duyunca ekranında zilli etekler belirdi. Ilgın Hanım bu sözü Harfi'ye nasıl açıklayacağını sesli düşünüyor. Sonra Harfi'ye söylenecek açık cümlenin balonunu sen Harfi'nin ekranına gönder.",
    "mechanic": "harfi_ekrani",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle",
-    "Harfi'ye söylenecek açık cümleyi seç"
+    "Harfi'ye söylenecek açık cümlenin balonunu Harfi'nin ekranına gönder"
    ],
    "interaction": {
     "type": "secim",
@@ -9959,7 +10271,10 @@
        "why": "Söz harfiyen okunmuş, sevinç iletisi kaybolmuş."
       }
      ]
-    }
+    },
+    "act": "send",
+    "obj": "harfi_ekrani",
+    "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır."
    },
    "solution": "Doğru: “Çocuklar konfetileri görünce çok sevindi, yerlerinde duramadılar.” Kese kartının anlamı söylenir, deyim tekrar edilmez.",
    "evidence": {
@@ -9998,10 +10313,10 @@
    "material": "D115",
    "material2": [],
    "circuitCue": "Harfi'nin ekranında dut yiyen bir kuş belirir. Açıklamada “bülbül” kalırsa kuş ekrandan gitmez; konfeti haznesinin boşaldığı ya da Şenlik'in sustuğu söylenmezse ekran boş kalır. Üç öğe söylenince ekranda sessizce duran Şenlik ve boş konfeti haznesi belirir.",
-   "question": "Konfeti haznesi boşalınca Doruk, Şenlik için “dut yemiş bülbüle döndü” dedi; Harfi'nin ekranında dut yiyen bir kuş belirdi. Harfi'nin resmi neden yanlış, seç; sonra iletiyi Harfi'ye başlangıçtan yararlanarak sesli söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
+   "question": "Konfeti haznesi boşalınca Doruk, Şenlik için “dut yemiş bülbüle döndü” dedi; Harfi'nin ekranında dut yiyen bir kuş belirdi. Harfi'nin resmi neden yanlış, test lambasıyla bul; sonra iletiyi Harfi'ye başlangıçtan yararlanarak sesli söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
    "mechanic": "fuar_standi",
    "steps": [
-    "Harfi'nin ekranındaki resmin neden yanlış olduğunu seç",
+    "Harfi'nin ekranındaki resmin neden yanlış olduğunu test lambasıyla bul",
     "İletiyi Harfi'ye sesli ve açık söyle"
    ],
    "interaction": {
@@ -10027,7 +10342,10 @@
         "text": "Harfi deyimi harfiyen okumuş; Doruk, robotun birden sustuğunu söylemek istiyor.",
         "correct": true
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; öğe ışıklarından biri sönük kalır, resim yarım döner."
      },
      {
       "type": "kayit",
@@ -10042,7 +10360,10 @@
         "error": "E_STILLFIG",
         "why": "Deyimin bir parçası açıklamada hâlâ kalmış."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ],
     "circuit": {
@@ -10200,7 +10521,10 @@
        "why": "Benzetme harfiyen anlaşılmış, robot kol kaybolmuş."
       }
      ]
-    }
+    },
+    "act": "speak",
+    "obj": "fuar_mikrofonu",
+    "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
    },
    "solution": "Örnek söz: “Robot kol, kremayı her pastanın üstüne çok özenli, düzgün ve güzel bir biçimde sürdü.” “Ressam” sözü kalmamalı.",
    "evidence": {
@@ -10244,11 +10568,11 @@
    "material": "D117",
    "material2": [],
    "circuitCue": "İki açıklama Harfi'nin ekranına düşer. Kıvılcım'ınkinde “parladı” kaldığı için ekranda ışık saçan bir fare robot belirir. Umut'unkinde yarış, başarı ve çıkış söylenmiştir; ekranda çıkışa ilk varan robot belirir ve lamba yanar.",
-   "question": "Harfi, labirent yarışıyla ilgili “parladı” sözünü anlamadı. Kıvılcım ile Umut ona birer açıklama yaptı; biri hatalı. Hatalı açıklamayı ve nedenini bul, sonra doğru açıklamayı Harfi'ye sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
+   "question": "Harfi, labirent yarışıyla ilgili “parladı” sözünü anlamadı. Kıvılcım ile Umut ona birer açıklama yaptı; biri hatalı. Test lambasıyla hatalı açıklamayı ve nedenini bul, sonra doğru açıklamayı Harfi'ye sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
    "mechanic": "fuar_standi",
    "steps": [
     "İki açıklamayı karşılaştır",
-    "Hatalı açıklamayı ve nedenini seç",
+    "Test lambasıyla hatalı açıklamayı ve nedenini bul",
     "Doğru açıklamayı sesli söyle"
    ],
    "interaction": {
@@ -10290,7 +10614,10 @@
         "error": "E_KERNEL",
         "why": "Çıkışı ilk bulmak tam da başarının kendisidir; iletinin parçası olarak kalmalı."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; öğe ışıklarından biri sönük kalır, resim yarım döner."
      },
      {
       "type": "kayit",
@@ -10305,7 +10632,10 @@
         "error": "E_STILLFIG",
         "why": "Mecaz sözcük açıklamada hâlâ kalmış."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ],
     "circuit": {
@@ -10460,7 +10790,10 @@
        "why": "Konuşturma harfiyen okunmuş, dönme iletisi kaybolmuş."
       }
      ]
-    }
+    },
+    "act": "speak",
+    "obj": "fuar_mikrofonu",
+    "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır."
    },
    "solution": "Örnek söz: “Okul çatısındaki panel gün boyunca hep güneşin bulunduğu yöne doğru döner.” Panelin tırnaklı sözü tekrar edilmemeli.",
    "evidence": {
@@ -10558,7 +10891,10 @@
        "why": "Abartı harfiyen okunmuş, alkış iletisi kaybolmuş."
       }
      ]
-    }
+    },
+    "act": "speak",
+    "obj": "fuar_mikrofonu",
+    "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
    },
    "solution": "Örnek söz: “Robot ilk kez çalışınca sınıftaki herkes çok coşkuyla alkış tuttu.” Sallanan duvarlar tekrar edilmemeli.",
    "evidence": {
@@ -10598,13 +10934,13 @@
    "material": "D120",
    "material2": [],
    "circuitCue": "Kadran örtüğe dönünce Kese açılır. “Bir çırpıda” kartı yuvaya oturunca standın ekranında yapbozun bir anda tamamlandığı resim belirir. “Yerinde saymak” takılırsa ekranda hiç ilerlemeyen bir yapboz görünür; “iki çırpıda” yazılırsa kart kalıba uymadığı için yuvaya oturmaz.",
-   "question": "Ilgın Hanım, standda Parça'yı ziyaretçilere sesli tanıtacak. Robotun büyük yapbozu çabucak bitirdiğini nasıl söyleyeceğini sesli düşünüyor. Sen kadranı çevir, Kese kartını ve söylenecek cümleyi seç.",
+   "question": "Ilgın Hanım, standda Parça'yı ziyaretçilere sesli tanıtacak. Robotun büyük yapbozu çabucak bitirdiğini nasıl söyleyeceğini sesli düşünüyor. Sen kadranı çevir, Kese kartını karaktere ver ve söylenecek cümleyi Kalıp Kilidi'ne oturt.",
    "mechanic": "deyim_kesesi",
    "steps": [
     "Ilgın Hanım'ın sesli düşünmesini izle",
     "Kadranı çevir",
-    "Kese kartını seç",
-    "Söylenecek cümleyi seç"
+    "Kese kartını karaktere ver",
+    "Söylenecek cümleyi Kalıp Kilidi'ne oturt"
    ],
    "interaction": {
     "type": "adimli",
@@ -10635,7 +10971,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de Parça'nın yapbozu çabucak bitirmesi korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -10658,7 +10997,10 @@
         "text": "deyim: bir çırpıda (hiç duraksamadan, çabucak)",
         "correct": true
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "secim",
@@ -10681,7 +11023,10 @@
         "error": "E_FLAT",
         "why": "Cümle doğru ama düz; ziyaretçiyi yakalayacak örtük söz yok."
        }
-      ]
+      ],
+      "act": "lock",
+      "obj": "kalip_kilidi",
+      "does": "Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -10763,7 +11108,7 @@
    "material": "D120",
    "material2": [],
    "circuitCue": "Benzetme modülü stant tezgâhına konur. Benzeyen yuvası boş kalırsa devre kıvılcım çıkarmaz; benzeyen yuvasına “bir kaplumbağa” konursa ekranda ağır ağır yürüyen bir kol belirir ve ileti kayar. Üç yuva dolunca ekranda yapbozun üstünde vızıldayarak gezinen bir kol belirir.",
-   "question": "Parça'nın kolu yapbozun üstünde durmadan, hızla gezinir. Bunu ziyaretçilere bir benzetmeyle sesli anlat: önce kadranı çevir, modülü seç, sonra başlangıçtan yararlanarak söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
+   "question": "Parça'nın kolu yapbozun üstünde durmadan, hızla gezinir. Bunu ziyaretçilere bir benzetmeyle sesli anlat: önce kadranı çevir, modülü raftan al, tezgâha tak, sonra başlangıçtan yararlanarak söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
    "mechanic": "fuar_standi",
    "steps": [
     "Kadranı çevir",
@@ -10794,7 +11139,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de kolun yapbozun üstünde hızla gezinmesi korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -10817,7 +11165,10 @@
         "error": "E_DRIFT",
         "why": "Kaplumbağa yavaşlığı anlatır; kolun hızlı olduğu iletisi kayar."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz; canlanan sahne başka bir olayı gösterir."
      },
      {
       "type": "kayit",
@@ -10832,7 +11183,10 @@
         "error": "E_DRIFT",
         "why": "Benzeyen yavaşlığı anlatıyor, ileti kaymış."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: canlanan sahne başka bir olayı gösterir."
      }
     ],
     "circuit": {
@@ -10939,11 +11293,11 @@
    "material": "D121",
    "material2": [],
    "circuitCue": "Kişileştirme modülünün iki yuvası vardır: insan dışı varlık ve insana özgü davranış. Varlık yuvasına bir insan konursa yuva kıvılcım çıkarmaz; insana özgü davranış yuvası boş kalırsa lamba yalnız söner. Lamba ve esneme yuvaya oturunca standın ekranında esneyerek ışığını kısan bir gece lambası belirir.",
-   "question": "Gece lambanızı standa gelen ziyaretçilere sesli tanıtacaksın. Lambanın uyku saatinde ışığını yavaş yavaş kıstığını örtük bir sözle söyle: önce kadranı çevir, modülü seç. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
+   "question": "Gece lambanızı standa gelen ziyaretçilere sesli tanıtacaksın. Lambanın uyku saatinde ışığını yavaş yavaş kıstığını örtük bir sözle söyle: önce kadranı çevir, modülü raftan al, tezgâha tak. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
    "mechanic": "fuar_standi",
    "steps": [
     "Kadranı çevir",
-    "Modülü seç",
+    "Modülü raftan al, tezgâha tak",
     "Sözünü sesli söyle"
    ],
    "interaction": {
@@ -10970,7 +11324,10 @@
         "text": "Örtük: Ziyaretçiye lambanın yumuşak geçişini sevimli bir resimle anlatmak akılda kalır.",
         "correct": true
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -10993,7 +11350,10 @@
         "error": "E_PARTS",
         "why": "Karanlık olmak insana özgü bir davranış değildir; insani yuva boş kalır."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "kayit",
@@ -11008,7 +11368,10 @@
         "error": "E_FLAT",
         "why": "İleti düz söylenmiş, kişileştirme yok."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -11109,12 +11472,12 @@
    "material": "D122",
    "material2": [],
    "circuitCue": "İki öneri stant tezgâhına konur. Kıvılcım'ınkinde sayıyla büyütülmüş bir yük vardır; Harfi'nin ekranında tek bir robotun dev bir kutuyu kaldırdığı yanlış resim belirir ve devre ısınır. Nil'inkinde karşıtlığın iki kutbu (minicik, koca kutular) doludur ve robotların birlikte çalıştığı korunur; lamba orada yanar.",
-   "question": "Kulüp, karınca robotlarını tanıtırken ziyaretçilere söylenecek söz için iki öneri aldı: biri Kıvılcım'dan, biri Nil'den. Biri hatalı. Hatalı öneriyi ve nedenini bul; sonra kadranı ve modülü seç, doğru sözü sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
+   "question": "Kulüp, karınca robotlarını tanıtırken ziyaretçilere söylenecek söz için iki öneri aldı: biri Kıvılcım'dan, biri Nil'den. Biri hatalı. Test lambasıyla hatalı öneriyi ve nedenini bul; sonra kadranı çevir, modülü raftan alıp tezgâha tak, doğru sözü sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
    "mechanic": "fuar_standi",
    "steps": [
     "İki öneriyi karşılaştır",
-    "Hatalı öneriyi ve nedenini seç",
-    "Kadranı ve modülü seç",
+    "Test lambasıyla hatalı öneriyi ve nedenini bul",
+    "Kadranı çevir, modülü raftan alıp tezgâha tak",
     "Doğru sözü sesli söyle"
    ],
    "interaction": {
@@ -11160,7 +11523,10 @@
         "text": "Kıvılcım'ın önerisi hatalı: yükü sayıyla büyütmüş, üstelik robotların kutuyu birlikte taşıdığı kaybolmuş.",
         "correct": true
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: sokağın iki ucu aynı renkte kalır; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -11183,7 +11549,10 @@
         "error": "E_FACTBEND",
         "why": "Kutunun ağırlığı bir ölçümdür; örtük konuşmada da ölçüm büyütülmez."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "secim",
@@ -11206,7 +11575,10 @@
         "error": "E_OPPOSE",
         "why": "Robotlar ile birlikte karşıt kavramlar değildir."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır."
      },
      {
       "type": "kayit",
@@ -11221,7 +11593,10 @@
         "error": "E_FACTBEND",
         "why": "Yük ya da güç sayıyla büyütülmüş."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar."
      }
     ],
     "circuit": {
@@ -11322,11 +11697,11 @@
    "material": "D123",
    "material2": [],
    "circuitCue": "Mecaz modülünde sözcük yuvası ile gerçek ve mecaz anlam yuvaları vardır. “Pusula” sözcüğü mecaz anlamıyla yuvaya oturunca standın ekranında kaybolan bir ailenin önünde yol gösteren robot belirir. Anlamı uymayan bir Kese kartı takılırsa ekranda ilgisiz bir resim çıkar; düz söz söylenirse ekran soluk kalır.",
-   "question": "Müzedeki rehber robotu fuarda ziyaretçilere sesli tanıtacaksın. Robotun kaybolan ziyaretçilere yol bulduğunu örtük bir sözle söyle: önce bağlamı belirle ve kullanacağın unsuru seç. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
+   "question": "Müzedeki rehber robotu fuarda ziyaretçilere sesli tanıtacaksın. Robotun kaybolan ziyaretçilere yol bulduğunu örtük bir sözle söyle: önce bağlamı belirle ve kullanacağın unsuru Modül Rafı'ndan al. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.",
    "mechanic": "fuar_standi",
    "steps": [
     "Bağlamı belirle",
-    "Unsuru seç",
+    "Unsuru Modül Rafı'ndan al, tezgâha tak",
     "Sözünü sesli söyle"
    ],
    "interaction": {
@@ -11353,7 +11728,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de robotun ziyaretçilere yol bulduğu korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -11382,7 +11760,10 @@
         "error": "E_FACTBEND",
         "why": "Süre bir ölçümdür; saniyeyle abartılarak bükülmez."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; zaten insan olan karakter Canlı Bahçe'de hiç değişmez; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "kayit",
@@ -11397,7 +11778,10 @@
         "error": "E_MISUSE",
         "why": "Deyimin anlamı iletiye hiç uymuyor."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      }
     ],
     "circuit": {
@@ -11526,7 +11910,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; örtük sözde de defterin çıkışta olduğu korunmalıdır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -11541,7 +11928,10 @@
         "error": "E_SPEAK",
         "why": "Deftere verilecek söz yazılmamış."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: nesne davranır ama konuşma balonu boş kalır."
      },
      {
       "type": "kayit",
@@ -11556,7 +11946,10 @@
         "error": "E_FLAT",
         "why": "Duyuru düz söylenmiş, konuşturma yok."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ],
     "circuit": {
@@ -11646,12 +12039,12 @@
    "material": "D200",
    "material2": [],
    "circuitCue": "Benzetme modülü tezgâha konunca üç yuva açılır: benzetilen, benzeyen, ortak yön. Benzeyen yuvası boş kalırsa devre kıvılcım çıkarmaz; düz cümle takılırsa afiş soluk kalır; sayıyı abartan modül takılınca lamba kırmızı yanar. Doğru cümlede lamba yeşil yanar ve afişte Filiz'in çevresinde arı çizgileri belirir.",
-   "question": "Ilgın Hanım, Filiz'in fuar afişi için devreyi kuruyor ve sesli düşünüyor: \"Afiş ziyaretçinin dikkatini çekmeli; iletimiz Filiz'in kalemleri hiç yorulmadan dizmesi. Bunu bir benzetmeyle söyleyebilirim.\" Sen modül rafından uygun unsuru seç, sonra afişe yazılacak cümleyi seç.",
+   "question": "Ilgın Hanım, Filiz'in fuar afişi için devreyi kuruyor ve sesli düşünüyor: \"Afiş ziyaretçinin dikkatini çekmeli; iletimiz Filiz'in kalemleri hiç yorulmadan dizmesi. Bunu bir benzetmeyle söyleyebilirim.\" Sen Modül Rafı'ndan uygun unsuru al, tezgâha tak, sonra afişe yazılacak cümleyi meydan panosuna as.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Fuar kartını oku.",
-    "Modül rafından unsuru seç.",
-    "Devre tezgâhında afiş cümlesini seç.",
+    "Modül Rafı'ndan unsuru al, tezgâha tak.",
+    "Devre Tezgâhı'ndan çıkan afiş cümlesini meydan panosuna as.",
     "Lambanın yanmasını izle."
    ],
    "interaction": {
@@ -11724,7 +12117,10 @@
         "error": "E_FACTBEND",
         "why": "Kalem sayısı bir ölçümdür; sayıyı abartmak bilgiyi bozar."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "secim",
@@ -11747,7 +12143,10 @@
         "error": "E_FLAT",
         "why": "Bu cümlede hiçbir örtük unsur yok; afişte dikkat çekmez."
        }
-      ]
+      ],
+      "act": "hang",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: canlanan sahne başka bir olayı gösterir; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -11797,7 +12196,7 @@
    "mechanic": "fuar_standi",
    "steps": [
     "2. cümleyi oku.",
-    "Bağlam Kadranı'nı çevir ve gerekçeyi seç.",
+    "Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak.",
     "İletiyi Harfi'ye sesli ve açık söyle."
    ],
    "interaction": {
@@ -11873,7 +12272,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; stantta ziyaretçilere örtük söz söylenebilir."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "kayit",
@@ -11893,7 +12295,10 @@
         "error": "E_LITERAL",
         "why": "Halı çırpmak iletinin parçası değil; harfiyen okuma."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır."
      }
     ]
    },
@@ -11942,12 +12347,12 @@
    "material": "D201",
    "material2": [],
    "circuitCue": "Konuşturma modülü tezgâha konunca iki yuva açılır: varlık ve söz. Söz yuvası boş kalırsa taş kabın üstündeki konuşma balonu boş kalır ve devre kıvılcım çıkarmaz. Anlamı iletiye uymayan Kese kartı takılınca ziyaretçi kartında yanlış resim belirir. Kadran açık konumdaysa stant ışığı söner. Doğru sözde balon dolar, lamba yanar.",
-   "question": "Pusula'yı fuar standında ziyaretçilere tanıtacaksın. Konuşmanı kazı havuzundan çıkan eski bir taş kabın ağzından açmak istiyorsun. Bağlamı seç, modül rafından unsuru seç ve stant sözünü sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Pusula'yı fuar standında ziyaretçilere tanıtacaksın. Konuşmanı kazı havuzundan çıkan eski bir taş kabın ağzından açmak istiyorsun. Bağlam Kadranı'nı çevir, Modül Rafı'ndan unsuru al, tezgâha tak ve stant sözünü sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "fuar_standi",
    "steps": [
     "Buluş defterini oku.",
-    "Bağlamı seç.",
-    "Unsuru seç.",
+    "Bağlam Kadranı'nı çevir.",
+    "Unsuru Modül Rafı'ndan al, tezgâha tak.",
     "Stant sözünü sesli söyle."
    ],
    "interaction": {
@@ -12024,7 +12429,10 @@
         "error": "E_FACTBEND",
         "why": "Sayılar abartılmaz; örtüklük sayıyı bükerek değil bir unsurla kurulur."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "secim",
@@ -12047,7 +12455,10 @@
         "error": "E_FLAT",
         "why": "Düz cümle taş kabı konuşturmaz; istenen örtük açılış yok."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      },
      {
       "type": "kayit",
@@ -12062,7 +12473,10 @@
         "error": "E_FLAT",
         "why": "Söz düz kalmış; taş kap konuşmuyor."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -12119,7 +12533,7 @@
    "mechanic": "baglam_kadrani",
    "steps": [
     "İki devreyi karşılaştır.",
-    "Hatalı devreyi ve nedenini seç.",
+    "Test lambasıyla hatalı devreyi ve nedenini bul.",
     "Kadranı çevir.",
     "Rapor cümlesini açık yaz."
    ],
@@ -12204,7 +12618,10 @@
         "error": "E_KERNEL",
         "why": "Kıvılcım'ın cümlesinde Pusula geçiyor; asıl sorun bağlama uymayan örtük söz."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; öğe ışıklarından biri sönük kalır, resim yarım döner."
      },
      {
       "type": "secim",
@@ -12227,7 +12644,10 @@
         "error": "E_CONTEXT",
         "why": "Karar doğru ama gerekçe yanlış; sorun uzunluk değil, raporun bilgi vermesi."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -12242,7 +12662,10 @@
         "error": "E_STILLFIG",
         "why": "Örtük parça rapora taşınmış; açık yazılmalı."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -12291,11 +12714,11 @@
    "material": "D202",
    "material2": [],
    "circuitCue": "Kadran açık konumdaysa tanıtım kartı soluk kalır. Seçilen modülün bir yuvası boşsa (ör. konuşturmada söz) devre kıvılcım çıkarmaz. Ölçüyü abartan cümle takılınca lamba kırmızı yanar. İleti korunmuş ve unsur tamsa lamba yeşil yanar; kartta Uçuşçu ipinin ucunda süzülür.",
-   "question": "Kulüp, Uçuşçu için fuarda bir tanıtım kartı hazırlıyor. Kartta balonun her sabah aksatmadan bulutların arasına yükseldiği, ziyaretçinin aklında kalacak bir cümleyle anlatılacak. Bağlamı seç, kullanacağın unsuru ve parçalarını yaz, sonra kart cümleni yaz. Sayı ya da ölçü kullanma. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Kulüp, Uçuşçu için fuarda bir tanıtım kartı hazırlıyor. Kartta balonun her sabah aksatmadan bulutların arasına yükseldiği, ziyaretçinin aklında kalacak bir cümleyle anlatılacak. Bağlam Kadranı'nı çevir, kullanacağın unsuru ve parçalarını yaz, sonra kart cümleni yaz. Sayı ya da ölçü kullanma. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Haberi oku.",
-    "Bağlamı seç.",
+    "Bağlam Kadranı'nı çevir.",
     "Unsuru ve parçalarını yaz.",
     "Kart cümleni yaz."
    ],
@@ -12369,7 +12792,10 @@
         "error": "E_FACTBEND",
         "why": "Sayıyı abartmak bilgiyi bozar; örtüklük bir unsurla kurulur."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; ölçüm panosu titreşir, kırmızı uyarı yanar."
      },
      {
       "type": "yazma",
@@ -12378,7 +12804,10 @@
        "Unsur:",
        "Parçaları:"
       ],
-      "answer": "Konuşturma — varlık: bulutlar; söz: “Uçuşçu gelince bir sabah bile gizlenemiyoruz!”"
+      "answer": "Konuşturma — varlık: bulutlar; söz: “Uçuşçu gelince bir sabah bile gizlenemiyoruz!”",
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar."
      },
      {
       "type": "yazma",
@@ -12393,7 +12822,10 @@
         "error": "E_FACTBEND",
         "why": "Kart cümlesine sayı ya da ölçü girmiş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar."
      }
     ]
    },
@@ -12439,11 +12871,11 @@
    "material": "D203",
    "material2": [],
    "circuitCue": "Benzetme jüri kartına harfiyen düşer: deniz dibinde bir kaplumbağa belirir. Kadran örtük konumdaysa jüri kartı ısınır. Sözünde benzeyen kalırsa kaplumbağa silinmez; 'yavaş' bilgisi kaybolursa kart boş kalır. Açık ve tam söz söylenince yerine yavaşça ilerleyen Mercan ve incelediği taşlar belirir.",
-   "question": "Fuarda jüriye Mercan'ı sözlü tanıtacaksın. 2. cümledeki benzetme, aracın gerçekte nasıl hareket ettiğini jüriye doğrudan anlatmıyor. Bağlamı seç ve Mercan'ın nasıl ilerlediğini jüriye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Fuarda jüriye Mercan'ı sözlü tanıtacaksın. 2. cümledeki benzetme, aracın gerçekte nasıl hareket ettiğini jüriye doğrudan anlatmıyor. Bağlam Kadranı'nı çevir ve Mercan'ın nasıl ilerlediğini jüriye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "fuar_standi",
    "steps": [
     "Günlüğü oku.",
-    "Bağlamı seç.",
+    "Bağlam Kadranı'nı çevir.",
     "Jüriye açık sözünü söyle."
    ],
    "interaction": {
@@ -12517,7 +12949,10 @@
         "error": "E_OVERLOAD",
         "why": "Jürinin istediği bilgi benzetmelerin arasında kaybolur; burada açık söz yeter."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; Buluş Defteri'nde ölçüm satırı sise gömülür."
      },
      {
       "type": "kayit",
@@ -12532,7 +12967,10 @@
         "error": "E_STILLFIG",
         "why": "Benzeyen sözünde kaldı; jüri yine kaplumbağa resmi görür."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -12577,11 +13015,11 @@
    "material": "D210",
    "material2": [],
    "circuitCue": "Elif'in sözü Harfi'nin ekranına harfiyen düşer: kulaklarına kadar uzanan bir ağız belirir. Kadran örtük konumdaysa ekran ısınır. Deyim cümlede kalırsa resim silinmez; sevinç ya da gülümseme kaybolursa ekran boş kalır. Açık ve tam cümlede yerine gülümseyen bir öğrenci belirir.",
-   "question": "Yapay Zekâ Günü sunumunun slaytlarını Harfi hazırlıyor. Harfi, Elif'in 5. cümlesindeki sözü okuyunca slayda kulaklarına kadar uzanan bir ağız çizdi. Bağlamı seç ve sözün iletisini Harfi'ye açık bir cümleyle yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Yapay Zekâ Günü sunumunun slaytlarını Harfi hazırlıyor. Harfi, Elif'in 5. cümlesindeki sözü okuyunca slayda kulaklarına kadar uzanan bir ağız çizdi. Bağlam Kadranı'nı çevir ve sözün iletisini Harfi'ye açık bir cümleyle yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "harfi_ekrani",
    "steps": [
     "Röportajı oku.",
-    "Bağlamı seç.",
+    "Bağlam Kadranı'nı çevir.",
     "İletiyi Harfi'ye açık yaz."
    ],
    "interaction": {
@@ -12649,7 +13087,10 @@
         "error": "E_STILLFIG",
         "why": "Harfi'ye yazılan her şey açıktır; örtük parçalar onu yine şaşırtır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      },
      {
       "type": "yazma",
@@ -12664,7 +13105,10 @@
         "error": "E_STILLFIG",
         "why": "Deyim cümlende kaldı; Harfi yine yanlış resim çizer."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "harfi_ekrani",
+      "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -12708,11 +13152,11 @@
    "material": "D211",
    "material2": [],
    "circuitCue": "Seçilen Kese kartı deyim yuvasına takılır. Anlamı iletiye uymayan kart takılınca konuk kartında yanlış resim belirir; kalıbı bozulan kart yuvaya oturmaz. Düz söz söylenirse sahne ışığı yanmaz. Doğru kart kalıbıyla kullanılınca lamba yanar ve ekranda tek tek incelenen kabuk çizgileri belirir.",
-   "question": "Yapay Zekâ Günü sunumunu Arda açacak. Arda, ilk cümlesinde programın deniz kabuğu fotoğraflarını ne kadar titiz incelediğini bir Kese deyimiyle söylemek istiyor. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı seç ve açılış cümlesini sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Yapay Zekâ Günü sunumunu Arda açacak. Arda, ilk cümlesinde programın deniz kabuğu fotoğraflarını ne kadar titiz incelediğini bir Kese deyimiyle söylemek istiyor. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı karaktere ver ve açılış cümlesini sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "deyim_kesesi",
    "steps": [
     "Tanıtım yazısını oku.",
-    "Kese kartlarının anlamlarını oku ve kartı seç.",
+    "Kese kartlarının anlamlarını oku ve kartı karaktere ver.",
     "Açılış cümlesini sesli söyle."
    ],
    "interaction": {
@@ -12792,7 +13236,10 @@
         "error": "E_MISUSE",
         "why": "Program işinden kaçmıyor; bahane bulma anlamı iletiye uymaz."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "kayit",
@@ -12807,7 +13254,10 @@
         "error": "E_FORM",
         "why": "Kalıp bozulmuş; deyim 'kılı kırk yarmak' biçiminde kullanılır."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      }
     ]
    },
@@ -12916,7 +13366,10 @@
        "Kutup 1:",
        "Kutup 2:"
       ],
-      "answer": "Karşıtlık — kutup 1: hata; kutup 2: doğru"
+      "answer": "Karşıtlık — kutup 1: hata; kutup 2: doğru",
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar."
      },
      {
       "type": "yazma",
@@ -12931,7 +13384,10 @@
         "error": "E_OPPOSE",
         "why": "'ama' iki sözü bağlar ama karşıt iki kavram kurmaz."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: sokağın iki ucu aynı renkte kalır."
      }
     ]
    },
@@ -12975,11 +13431,11 @@
    "material": "D213",
    "material2": [],
    "circuitCue": "Kadran örtük konumdayken yönerge söylenirse standın ekranında karışık oklar belirir ve ziyaretçi kartı ısınır. Bir adım (yeşil düğme, çarkın durması, çömleği alma) eksikse lamba yarım yanar. Bütün adımlar açık ve sırayla söylenince lamba yeşil yanar ve Çarkçı çalışır.",
-   "question": "Yapay Zekâ Günü'nde Çarkçı'nın standında görevlisin. Standa gelen her gruba çarkın nasıl çalıştırılacağını sözlü anlatacaksın. Bağlamı seç ve adımları sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Yapay Zekâ Günü'nde Çarkçı'nın standında görevlisin. Standa gelen her gruba çarkın nasıl çalıştırılacağını sözlü anlatacaksın. Bağlam Kadranı'nı çevir ve adımları sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "fuar_standi",
    "steps": [
     "Duyuruyu oku.",
-    "Bağlamı seç.",
+    "Bağlam Kadranı'nı çevir.",
     "Adımları sesli ve açık söyle."
    ],
    "interaction": {
@@ -13043,7 +13499,10 @@
         "error": "E_OVERLOAD",
         "why": "Adımlar süsün içinde kaybolur; yönergenin hepsi açık olmalı."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; Buluş Defteri'nde ölçüm satırı sise gömülür."
      },
      {
       "type": "kayit",
@@ -13058,7 +13517,10 @@
         "error": "E_CONTEXT",
         "why": "Yönergeye benzetme girmiş; adımlar açık söylenmeli."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      }
     ]
    },
@@ -13102,11 +13564,11 @@
    "material": "D214",
    "material2": [],
    "circuitCue": "Kadran 'hem açık hem örtük' konumuna çevrilir. Robotun ne yaptığı (okuma, kalınan bölümü yazma) örtük sözün içine gömülürse Buluş Defteri'nin bilgi satırı boş kalır. Kişileştirmenin insana özgü davranış yuvası boşsa devre kıvılcım çıkarmaz. Bilgi açık, duygu örtük olunca lamba yanar.",
-   "question": "Projeyi hazırlayan öğrenciler, Yapay Zekâ Günü broşürüne Sayfa'yı anlatan kısa bir paragraf yazacak. Paragraf, robotun ne yaptığını doğru bildirmeli ve okura sıcak bir duygu da vermeli. Bağlamı seç, kullanacağın unsuru yaz, sonra paragrafını yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Projeyi hazırlayan öğrenciler, Yapay Zekâ Günü broşürüne Sayfa'yı anlatan kısa bir paragraf yazacak. Paragraf, robotun ne yaptığını doğru bildirmeli ve okura sıcak bir duygu da vermeli. Bağlam Kadranı'nı çevir, kullanacağın unsuru yaz, sonra paragrafını yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "bulus_defteri",
    "steps": [
     "Bilgi metnini oku.",
-    "Bağlamı seç.",
+    "Bağlam Kadranı'nı çevir.",
     "Unsuru yaz.",
     "Paragrafını yaz."
    ],
@@ -13184,7 +13646,10 @@
         "error": "E_CONTEXT",
         "why": "Broşür okura sıcak bir duygu da vermek istiyor; tek bir örtük cümle bağlama uygundur."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "yazma",
@@ -13192,7 +13657,10 @@
       "slots": [
        "Unsur ve parçaları:"
       ],
-      "answer": "Kişileştirme — varlık: robot; insana özgü davranış: hikâyenin devamını heyecanla beklemek"
+      "answer": "Kişileştirme — varlık: robot; insana özgü davranış: hikâyenin devamını heyecanla beklemek",
+      "act": "type",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar."
      },
      {
       "type": "yazma",
@@ -13200,7 +13668,10 @@
       "slots": [
        "Broşür paragrafın"
       ],
-      "answer": "Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor. Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor."
+      "answer": "Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor. Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor.",
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer."
      }
     ]
    },
@@ -13245,11 +13716,11 @@
    "material": "D220",
    "material2": [],
    "circuitCue": "Harfi'nin ekranında tarlanın ortasında dev bir göz ile kulak durur. Deyim cümlede kalırsa resim silinmez; 'koruma' bilgisi düşerse Tıkır ekranda boş boş durur. İleti açık ve tam yazılınca tarlanın kıyısında nöbet tutan Tıkır belirir.",
-   "question": "Onarım Atölyesi: Harfi, Rıza Amca'nın 5. cümlesindeki sözü okuyup ekranına tarlanın ortasında duran kocaman bir göz ile bir kulak çizdi ve şunu yazdı: 'Tıkır'ın gözü ve kulağı tarlada duruyor.' Önce Harfi'nin neden yanıldığını seç, sonra sözün iletisini açık yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Onarım Atölyesi: Harfi, Rıza Amca'nın 5. cümlesindeki sözü okuyup ekranına tarlanın ortasında duran kocaman bir göz ile bir kulak çizdi ve şunu yazdı: 'Tıkır'ın gözü ve kulağı tarlada duruyor.' Önce Harfi'nin neden yanıldığını test lambasıyla bul, sonra sözün iletisini açık yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "harfi_ekrani",
    "steps": [
     "Harfi'nin ekranına ve cümlesine bak.",
-    "Yanlışın nedenini seç.",
+    "Yanlışın nedenini test lambasıyla bul.",
     "İletiyi açık yaz."
    ],
    "interaction": {
@@ -13330,7 +13801,10 @@
         "error": "E_KERNEL",
         "why": "Kol sallamak bu sözün iletisi değil; 5. cümle tarlayı korumayı anlatıyor."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner."
      },
      {
       "type": "yazma",
@@ -13345,7 +13819,10 @@
         "error": "E_STILLFIG",
         "why": "Deyim cümlende kaldı; ekrandaki göz silinmez."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "harfi_ekrani",
+      "does": "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer."
      }
     ]
    },
@@ -13509,7 +13986,10 @@
         "error": "E_PARTS",
         "why": "Tıkır benzetilendir; benzeyen yuvasına başka bir varlık gelmeli."
        }
-      ]
+      ],
+      "act": "connect",
+      "obj": "kopru_ayagi",
+      "does": "Benzetme Köprüsü'nde benzetilen bir ayağa, benzeyen öbür ayağa konur, ortak yön köprü tahtası olur; köprü kurulunca Harfi karşıya yürür. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz."
      },
      {
       "type": "yazma",
@@ -13524,7 +14004,10 @@
         "error": "E_FLAT",
         "why": "Cümle düz başlamış ve benzetme yok."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez."
      }
     ]
    },
@@ -13574,12 +14057,12 @@
    "material": "D221",
    "material2": [],
    "circuitCue": "Ölçümü bükerek abartan cümle takılınca lamba kırmızı yanar ve ölçüm kaydı kilitlenir. Karşıtlık modülünün kutup yuvasına 'ama' takılırsa yuva boş sayılır. İki karşıt görüntü (dünkü yamuk, bugünkü kusursuz atkılar) oturunca afişte iki atkı yan yana belirir.",
-   "question": "Onarım Atölyesi: Kıvılcım, Kıvrım'ın afişi için iki cümle getirdi: 'Kıvrım artık bir atkıyı bir saniyede örüyor!' ve 'Kıvrım yavaş ama dikkatli.' Kıvılcım ikincisine karşıtlık diyor. İki cümlenin hatalarını seç, uygun unsuru seç ve afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Onarım Atölyesi: Kıvılcım, Kıvrım'ın afişi için iki cümle getirdi: 'Kıvrım artık bir atkıyı bir saniyede örüyor!' ve 'Kıvrım yavaş ama dikkatli.' Kıvılcım ikincisine karşıtlık diyor. İki cümlenin hatalarını test lambasıyla bul, uygun unsuru Modül Rafı'ndan al, tezgâha tak ve afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "devre_tezgahi",
    "steps": [
     "Kıvılcım'ın iki cümlesini incele.",
-    "Hataları seç.",
-    "Unsuru seç.",
+    "Hataları test lambasıyla bul.",
+    "Unsuru Modül Rafı'ndan al, tezgâha tak.",
     "Afiş cümlesini yaz."
    ],
    "interaction": {
@@ -13660,7 +14143,10 @@
         "error": "E_OPPOSE",
         "why": "Yavaş ile dikkatli karşıt değildir; bir robot hem yavaş hem dikkatli olabilir."
        }
-      ]
+      ],
+      "act": "test",
+      "obj": "test_lambasi",
+      "does": "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır."
      },
      {
       "type": "secim",
@@ -13683,7 +14169,10 @@
         "error": "E_OPPOSE",
         "why": "Tek başına 'ama' iki kutup kurmaz; karşıt iki görüntü gerekir."
        }
-      ]
+      ],
+      "act": "plug",
+      "obj": "devre_tezgahi",
+      "does": "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır."
      },
      {
       "type": "yazma",
@@ -13698,7 +14187,10 @@
         "error": "E_FACTBEND",
         "why": "Afiş cümlesine ölçüm girmiş ya da bükülmüş."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar."
      }
     ]
    },
@@ -13748,11 +14240,11 @@
    "material": "D221",
    "material2": [],
    "circuitCue": "Kıvılcım'ın taktığı 'ipe un sermek' kartı devreye girince afişte işten kaçan bir ekip belirir; ileti ters döner. Kalıbı bozulan 'ter akıtmak' yuvaya oturmaz. Anlamı uyan kart kalıbı bozulmadan kullanılınca lamba yanar ve afişte emekle örülen atkılar belirir.",
-   "question": "Onarım Atölyesi: Kıvılcım, ekibin Kıvrım için harcadığı emeği anlatmak üzere önce 'ipe un sermek' kartını taktı, sonra kalıbı değiştirip 'ter akıtmak' diye yazdı. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı seç ve kalıbını bozmadan afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Onarım Atölyesi: Kıvılcım, ekibin Kıvrım için harcadığı emeği anlatmak üzere önce 'ipe un sermek' kartını taktı, sonra kalıbı değiştirip 'ter akıtmak' diye yazdı. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı karaktere ver ve kalıbını bozmadan afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "deyim_kesesi",
    "steps": [
     "Kıvılcım'ın iki denemesine bak.",
-    "Kese kartlarının anlamlarını oku ve kartı seç.",
+    "Kese kartlarının anlamlarını oku ve kartı karaktere ver.",
     "Afiş cümlesini yaz."
    ],
    "interaction": {
@@ -13840,7 +14332,10 @@
         "error": "E_FORM",
         "why": "Bu kart Kesede yok; kalıp 'ter dökmek' biçimindedir."
        }
-      ]
+      ],
+      "act": "give",
+      "obj": "kese_karti",
+      "does": "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      },
      {
       "type": "yazma",
@@ -13855,7 +14350,10 @@
         "error": "E_FORM",
         "why": "Kalıp bozulmuş ya da yanlış kart kullanılmış."
        }
-      ]
+      ],
+      "act": "type",
+      "obj": "meydan_panosu",
+      "does": "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer."
      }
     ]
    },
@@ -14014,7 +14512,10 @@
         "error": "E_SPEAK",
         "why": "Damlalar yalnız duruyor; tırnak içinde bir sözleri yok."
        }
-      ]
+      ],
+      "act": "carry",
+      "obj": "tabela",
+      "does": "Avatar her sözü taşıyıp ilgili mahalle tabelasının dibine bırakır; doğru tabelada söz tabelaya yapışıp ışır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; nesne davranır ama konuşma balonu boş kalır."
      },
      {
       "type": "kayit",
@@ -14029,7 +14530,10 @@
         "error": "E_HUMAN",
         "why": "Konuşan yine bir insan olmuş."
        }
-      ]
+      ],
+      "act": "speak",
+      "obj": "fuar_mikrofonu",
+      "does": "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez."
      }
     ]
    },
@@ -14079,12 +14583,12 @@
    "material": "D222",
    "material2": [],
    "circuitCue": "Kadran 'hem açık hem örtük' konumunda olmalı. Kullanım adımı (mavi düğme) benzetmenin içine gömülürse Buluş Defteri'nin adım satırı boş kalır ve ziyaretçi robotu çalıştıramaz. Kadran örtüğe çevrilirse kadran ısınır. Adım açık, yardımseverlik örtük olunca iki lamba birden yanar.",
-   "question": "Onarım Atölyesi: Kıvılcım, Şemsiyeci'nin fuar tanıtımına şu paragrafı yazdı: 'Şemsiyeci'nin kalbine dokunun; o da sadık bir yol arkadaşı gibi sizi takip etsin.' Okuyan, robotu nasıl çalıştıracağını anlayamadı. Bağlamı yeniden seç, unsuru seç ve kullanım adımı açık kalan bir paragraf yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "question": "Onarım Atölyesi: Kıvılcım, Şemsiyeci'nin fuar tanıtımına şu paragrafı yazdı: 'Şemsiyeci'nin kalbine dokunun; o da sadık bir yol arkadaşı gibi sizi takip etsin.' Okuyan, robotu nasıl çalıştıracağını anlayamadı. Bağlam Kadranı'nı yeniden çevir, unsuru Modül Rafı'ndan al, tezgâha tak ve kullanım adımı açık kalan bir paragraf yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
    "mechanic": "bulus_defteri",
    "steps": [
     "Kıvılcım'ın paragrafını incele.",
-    "Bağlamı seç.",
-    "Unsuru seç.",
+    "Bağlam Kadranı'nı çevir.",
+    "Unsuru Modül Rafı'ndan al, tezgâha tak.",
     "Paragrafı yeniden yaz."
    ],
    "interaction": {
@@ -14163,7 +14667,10 @@
         "error": "E_CONTEXT",
         "why": "Kullanım adımı bir yönergedir; yönerge her zaman açık yazılır."
        }
-      ]
+      ],
+      "act": "turn",
+      "obj": "baglam_kadrani",
+      "does": "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür."
      },
      {
       "type": "secim",
@@ -14186,7 +14693,10 @@
         "error": "E_MISUSE",
         "why": "Şemsiyeci yardımsever; kendini üstün gören biri değil."
        }
-      ]
+      ],
+      "act": "mount",
+      "obj": "modul_rafi",
+      "does": "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; Kese kartı yanlış resmi canlandırır, karakter itiraz eder."
      },
      {
       "type": "yazma",
@@ -14201,7 +14711,10 @@
         "error": "E_OVERLOAD",
         "why": "Mavi düğme adımı yine örtük söze gömülmüş."
        }
-      ]
+      ],
+      "act": "write",
+      "obj": "bulus_defteri",
+      "does": "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür."
      }
     ]
    },
@@ -15420,5 +15933,207 @@
    "status": "pending_source_rights",
    "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
   }
- ]
+ ],
+ "kese": {
+  "ağzı kulaklarına varmak": {
+   "meaning": "çok sevinip geniş geniş gülümsemek",
+   "literal": "Karakterin gülümsemesi lastik gibi uzar, iki ucu kulaklarına değip küçük bir fiyonk atar.",
+   "real": "Karakter iyi haberi duyunca geniş geniş gülümser, yüzü ışıl ışıl olur."
+  },
+  "etekleri zil çalmak": {
+   "meaning": "çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)",
+   "literal": "Karakterlerin eteklerinde minik ziller belirir, her adımda şıngır şıngır çalar.",
+   "real": "Takım sevinçten yerinde duramaz, zıplayıp birbirine sarılır."
+  },
+  "dört gözle beklemek": {
+   "meaning": "bir şeyi büyük bir istekle beklemek",
+   "literal": "Karakterin yüzünde dört göz açılır, dördü birden kapıya diker bakışını.",
+   "real": "Karakter pencerenin önünde kargonun gelişini büyük bir istekle bekler."
+  },
+  "içi içine sığmamak": {
+   "meaning": "heyecandan ya da sabırsızlıktan rahat duramamak",
+   "literal": "Karakterin içinden küçük bir kopyası taşıp dışarı fırlar, yerine sığmayıp zıplar.",
+   "real": "Karakter fuar sabahı heyecandan oturamaz, bir o yana bir bu yana yürür."
+  },
+  "dili tutulmak": {
+   "meaning": "şaşkınlıktan ya da heyecandan konuşamaz olmak",
+   "literal": "Minik bir oyuncak eldiven karakterin dilini nazikçe tutar, sözcükler ağızda sıraya dizilir.",
+   "real": "Karakter sürprizi görünce şaşkınlıktan bir süre tek söz söyleyemez."
+  },
+  "ağzı açık kalmak": {
+   "meaning": "çok şaşırıp hayran kalmak",
+   "literal": "Karakterin çenesi aşağıda takılı kalır, içine bir kelebek merakla bakar.",
+   "real": "Karakter dönen robota hayran hayran bakar, gözünü ayıramaz."
+  },
+  "kulak vermek": {
+   "meaning": "söylenene dikkatini vermek",
+   "literal": "Karakter fiyonklu bir paketten oyuncak bir kulak çıkarıp konuşana uzatır.",
+   "real": "Karakter arkadaşının anlattıklarını başını sallayarak dikkatle dinler."
+  },
+  "kulak kesilmek": {
+   "meaning": "bütün dikkatini toplayıp söyleneni izlemek",
+   "literal": "Karakterin bütün gövdesi kocaman, pembe bir kulağa dönüşür ve sese doğru döner.",
+   "real": "Karakter kıpırdamadan, bütün dikkatiyle anlatılanı izler."
+  },
+  "kulak asmamak": {
+   "meaning": "söyleneni önemsememek, dikkate almamak",
+   "literal": "Duvardaki askıda boş bir kulak askısı sallanır; karakter kulağını oraya asmadan geçer gider.",
+   "real": "Karakter yapılan uyarıyı önemsemez, kendi bildiğini yapmayı sürdürür."
+  },
+  "göz atmak": {
+   "meaning": "bir şeye kısaca, hızlıca bakmak",
+   "literal": "Karakter oyuncak bir gözü top gibi sayfaya atar, göz sayfada zıplayıp geri gelir.",
+   "real": "Karakter ziyaretçi broşürüne kısaca bakıp hemen sonraki sayfayı çevirir."
+  },
+  "göz kulak olmak": {
+   "meaning": "birini ya da bir şeyi gözetip korumak",
+   "literal": "Karakter kocaman bir göz ile kocaman bir kulaktan yapılmış bir bekçiye dönüşür, saksının yanında dikilir.",
+   "real": "Karakter arkadaşı dönene kadar standı gözetir, kimse dokunmasın diye bekler."
+  },
+  "gözünü dört açmak": {
+   "meaning": "çok dikkatli olmak, her şeyi gözden geçirmek",
+   "literal": "Karakterin alnında dört göz birden pırıl pırıl açılır, dördü dört yöne bakar.",
+   "real": "Karakter kabloları tek tek, çok dikkatle gözden geçirir."
+  },
+  "el ele vermek": {
+   "meaning": "bir işi birlikte, yardımlaşarak yapmak",
+   "literal": "Karakterler ellerini birbirine uzatır; eller birleşip halka olur ve hep birlikte döner.",
+   "real": "Takım işi bölüşür, herkes bir parçayı taşıyıp yardımlaşır."
+  },
+  "baş başa vermek": {
+   "meaning": "bir konuyu birlikte düşünüp konuşmak",
+   "literal": "İki karakterin başları birbirine değer, tepelerinde tek bir ampul yanar.",
+   "real": "İki arkadaş masaya eğilip sorunu birlikte düşünür, konuşur."
+  },
+  "kolları sıvamak": {
+   "meaning": "bir işe başlamak için hazırlanıp işe girişmek",
+   "literal": "Karakterin kolları kendi kendine yukarı kıvrılır, kollar tezgâha doğru hazır ol durur.",
+   "real": "Karakter aletlerini toplar ve hemen işe girişir."
+  },
+  "ter dökmek": {
+   "meaning": "bir iş için çok emek harcamak",
+   "literal": "Karakter bir kovadan ter damlaları döker, damlalar yerde küçük bir göl olur.",
+   "real": "Takım haftalarca uğraşıp robotu bitirmek için çok emek verir."
+  },
+  "kafa yormak": {
+   "meaning": "bir konu üzerinde uzun uzun düşünmek",
+   "literal": "Karakterin başı koşu bandında koşar, alnında minik ter damlaları belirir.",
+   "real": "Karakter bir sorunun çözümü üzerinde uzun uzun düşünür."
+  },
+  "ipe un sermek": {
+   "meaning": "istemediği bir işi yapmamak için bahaneler bulmak",
+   "literal": "Karakter çamaşır ipine kaşık kaşık un serer, un bulut gibi uçuşur.",
+   "real": "Karakter istemediği işi yapmamak için ardı ardına bahaneler sayar."
+  },
+  "yerinde saymak": {
+   "meaning": "hiç ilerleme gösterememek",
+   "literal": "Karakter bir taşın üstünde durup yüksek sesle bir, iki, üç diye sayar, hiç kıpırdamaz.",
+   "real": "Proje haftalardır hiç ilerlemez, takvim aynı sayfada kalır."
+  },
+  "eli kulağında olmak": {
+   "meaning": "olmasına çok az kalmış olmak",
+   "literal": "Karakterin eli kendi kulağına yapışık durur, eliyle kulağı birlikte sallanır.",
+   "real": "Fuarın açılışına çok az kalmıştır, son hazırlıklar yapılır."
+  },
+  "gözden düşmek": {
+   "meaning": "eskiden gördüğü ilgiyi ve değeri yitirmek",
+   "literal": "Minik bir oyuncak, kocaman bir gözün kenarından kaydırak gibi kayıp yere iner.",
+   "real": "Eskiden herkesin oynadığı oyuncak artık kimsenin ilgisini çekmez, rafta bekler."
+  },
+  "göze girmek": {
+   "meaning": "birinin beğenisini ve güvenini kazanmak",
+   "literal": "Karakter kocaman bir gözün göz bebeğindeki kapıdan içeri yürüyüp girer.",
+   "real": "Yeni gelen çırak, özenli işiyle ustanın beğenisini ve güvenini kazanır."
+  },
+  "pabucu dama atılmak": {
+   "meaning": "yeni çıkan bir şey yüzünden eski önemini yitirmek",
+   "literal": "Eski bir pabuç havada süzülüp yumuşacık bir çatıya konar, orada oturup bakar.",
+   "real": "Yeni makine gelince eski makinenin önemi kalmaz, köşeye çekilir."
+  },
+  "kılı kırk yarmak": {
+   "meaning": "en küçük ayrıntıya kadar titiz davranmak",
+   "literal": "Karakter tek bir saç telini cımbızla kırk ince şeride ayırır, şeritler yelpaze gibi açılır.",
+   "real": "Karakter raporu en küçük ayrıntısına kadar titizlikle denetler."
+  },
+  "burnu havada olmak": {
+   "meaning": "kendini başkalarından üstün görmek",
+   "literal": "Karakterin burnu balon gibi şişip havaya yükselir, karakter parmak uçlarında yürür.",
+   "real": "Karakter kendini herkesten üstün görür, kimseyi dinlemez."
+  },
+  "diken üstünde olmak": {
+   "meaning": "kaygıyla bekleyip rahat edememek",
+   "literal": "Karakter bir kaktüs yastığın biraz üstünde havada durur, oturamadan kıpır kıpır eder.",
+   "real": "Karakter jürinin kararını kaygıyla bekler, rahat edemez."
+  },
+  "sabrı taşmak": {
+   "meaning": "artık dayanamaz duruma gelmek",
+   "literal": "Karakterin elindeki 'sabır' etiketli kavanoz dolup taşar, köpükler yere akar.",
+   "real": "Karakter uzun süre bekledikten sonra artık dayanamayacağını söyler."
+  },
+  "kafası çalışmak": {
+   "meaning": "akıllı olmak, bir şeyi çabuk kavramak",
+   "literal": "Karakterin başında küçük dişliler döner, kulaklarından minik buhar bulutları çıkar.",
+   "real": "Karakter sorunun çözümünü çabucak kavrar ve akıllıca bir yol bulur."
+  },
+  "gözünde büyütmek": {
+   "meaning": "bir şeyi olduğundan daha zor ya da önemli sanmak",
+   "literal": "Karakterin gözünde yansıyan küçük çakıl taşı büyüyüp koca bir dağa döner.",
+   "real": "Karakter kısa bir sunumu olduğundan çok daha zor sanıp endişelenir."
+  },
+  "ayak uydurmak": {
+   "meaning": "bir duruma ya da topluluğa uyum sağlamak",
+   "literal": "Karakterin ayakları bir müzik kutusunun ritmine göre kendi kendine adım atar.",
+   "real": "Yeni öğrenci sınıfın düzenine kısa sürede uyum sağlar."
+  },
+  "işin içinden çıkmak": {
+   "meaning": "zor bir işi sonuçlandırmak, sorunu çözmek",
+   "literal": "Karakter üstünde 'iş' yazan kocaman bir kutunun içinden tırmanıp dışarı çıkar.",
+   "real": "Takım zorlu sorunu çözer ve robotu çalıştırır."
+  },
+  "kendini dev aynasında görmek": {
+   "meaning": "kendini olduğundan çok daha büyük ve önemli sanmak",
+   "literal": "Karakter aynaya bakınca aynada tavana değen bir dev görünür, karakter el sallar.",
+   "real": "Karakter küçük bir başarıdan sonra kendini olduğundan çok daha önemli sanır."
+  },
+  "dut yemiş bülbüle dönmek": {
+   "meaning": "üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak",
+   "literal": "Karakter bir anda ağzında dut taneleri olan sessiz bir bülbüle dönüşüp dala konar.",
+   "real": "Konuşkan karakter şaşırınca birden susar, hiç konuşmaz olur."
+  },
+  "ağzından kaçırmak": {
+   "meaning": "söylememesi gereken bir şeyi istemeden söylemek",
+   "literal": "Karakterin ağzından küçük bir söz balonu ayaklanıp kaçar, karakter ardından koşar.",
+   "real": "Karakter sürpriz olması gereken haberi istemeden söyleyiverir."
+  },
+  "hevesi kırılmak": {
+   "meaning": "bir işe olan isteği azalmak",
+   "literal": "Karakterin elindeki 'heves' yazılı oyuncak kale tıkırdayarak parçalarına ayrılır.",
+   "real": "Karakter emek verdiği çizimi kimse fark etmeyince işe olan isteğini yitirir."
+  },
+  "bir çırpıda": {
+   "meaning": "hiç duraksamadan, çabucak",
+   "literal": "Karakter çırpma teliyle tek bir kez çırpar, bütün iş bir anda kendiliğinden tamamlanır.",
+   "real": "Karakter yapbozu hiç duraksamadan, çabucak tamamlar."
+  },
+  "çığır açmak": {
+   "meaning": "bir alanda yeni bir yol, yeni bir dönem başlatmak",
+   "literal": "Karakter düz bir duvarda kapı açar, kapının ardında ışıklı yepyeni bir yol uzanır.",
+   "real": "Bir buluş, o alanda çalışan herkes için yeni bir dönem başlatır."
+  },
+  "iz bırakmak": {
+   "meaning": "unutulmayacak bir etki yapmak",
+   "literal": "Karakterin yürüdüğü yerde parlayan ayak izleri kalır, izler hiç silinmez.",
+   "real": "Bir öğretmenin sözleri öğrencilerin aklında yıllarca unutulmaz."
+  },
+  "ayakları yere basmak": {
+   "meaning": "gerçekçi düşünmek, hayallere kapılmamak",
+   "literal": "Karakterin ayakları yere kök salar gibi sıkıca basar, rüzgâr esse de kıpırdamaz.",
+   "real": "Karakter hayal yerine yapılabilir, gerçekçi bir plan önerir."
+  },
+  "havadan sudan konuşmak": {
+   "meaning": "önemsiz, gelişigüzel konulardan söz etmek",
+   "literal": "Karakterler bir bulut ve bir bardak suyla karşılıklı oturup sohbet eder.",
+   "real": "Karakterler önemli konuya geçmeden önemsiz şeylerden söz eder."
+  }
+ }
 }

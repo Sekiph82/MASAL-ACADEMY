@@ -27,12 +27,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 001 · Model (Ilgın gösterir) · Bir deyimle verilen örtük sevinci Harfi'ye açık bir cümleyle anlatma
 
 - **Metin:** D001 — diyalog: “Fesleğen Saksısındaki İlk Damla”
-- **Görev:** Ilgın Hanım sesli düşünüyor: “Ece ‘hepimizin etekleri zil çaldı’ dedi. Harfi bunu harfiyen okudu, ekranına ziller düştü. Ben önce iletiyi sorarım: Kim, ne zaman, ne hissetti? Takım, robot ilk damlayı bırakınca çok sevindi, yerinde duramadı. Kese kartı da bunu söylüyor. Şimdi bunu zilsiz, açıkça söylemeliyim.” Ilgın Hanım'ın bulduğu iletiyi taşıyan açık cümleyi seç ve Harfi'nin ekranına gönder.
-- **Araç:** harfi_ekrani · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Harfi'nin ekranındaki harfiyen resme bak. → İletiyi taşıyan açık cümleyi seç.
+- **Görev:** Ilgın Hanım sesli düşünüyor: “Ece ‘hepimizin etekleri zil çaldı’ dedi. Harfi bunu harfiyen okudu, ekranına ziller düştü. Ben önce iletiyi sorarım: Kim, ne zaman, ne hissetti? Takım, robot ilk damlayı bırakınca çok sevindi, yerinde duramadı. Kese kartı da bunu söylüyor. Şimdi bunu zilsiz, açıkça söylemeliyim.” Ilgın Hanım'ın bulduğu iletiyi taşıyan açık cümlenin söz balonunu Harfi'nin ekranına gönder.
+- **Araç:** harfi_ekrani · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Harfi'nin ekranındaki harfiyen resme bak. → İletiyi taşıyan söz balonunu Harfi'nin ekranına gönder.
 - **Devre:** Ece'nin sözü Harfi'nin ekranına düşer düşmez eteklerde çalan küçük ziller belirir ve Harfi şaşırır. Öğrenci asıl iletiyi taşıyan açık cümleyi seçince ekran, ilk damlada sevinçten yerinde duramayan takıma döner ve lamba yeşil yanar. Zilleri yeniden getiren ya da ilk damlayı unutan cümle takılınca ekran bulanır, lamba yanmaz.
 - **Çözüm:** Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “hepimizin etekleri zil çaldı”
 - **Etkileşim (secim) — cevap anahtarı:**
+  - _dünyada:_ `send` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner.
   - ✔ Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.
   - ✘ Robot ilk damlayı bırakınca takımın eteklerindeki ziller çalmaya başladı. — `E_LITERAL`: Bu cümle sözü harfiyen okuyor; ortada gerçek zil yok, takımın sevinci kayboldu.
   - ✘ Robot ilk damlayı bırakınca hepimizin etekleri zil çaldı, yani çok sevindik. — `E_STILLFIG`: Deyim açıklamada aynen duruyor; Harfi'nin ekranına yine ziller düşer.
@@ -61,11 +62,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “Robotun kolu ise kaplumbağa gibi yavaş uzanıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · siniflama
+    - _dünyada:_ `carry` → `tabela` — Avatar her sözü taşıyıp ilgili mahalle tabelasının dibine bırakır; doğru tabelada söz tabelaya yapışıp ışır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - **İletide kalır** ← Robotun kolu; yavaş uzanıyor
     - **Açık cümleden çıkar (Harfi'nin ekranındaki resim)** ← kaplumbağa
     - ✘ kaplumbağa → İletide kalır — `E_STILLFIG`: Kaplumbağa iletide kalırsa Harfi'nin ekranına yine kaplumbağa çizilir.
     - ✘ yavaş uzanıyor → Açık cümleden çıkar (Harfi'nin ekranındaki resim) — `E_KERNEL`: Yavaşlık iletinin kendisidir; çıkarırsan Harfi kolun nasıl uzandığını öğrenemez.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - **Alanlar:** Harfi'nin raporuna açık cümle:
     - **Örnek cevap:** Robotun kolu saksıya doğru çok yavaş uzanıyor; ekip onu hızlandırmak istiyor.
     - ✘ kaplumbağa — `E_STILLFIG`: Cümlede benzeyen hâlâ duruyor; açıklama örtük parçayı taşımamalı.
@@ -85,18 +88,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 003 · Azalan yardım · Kişileştirmeyle verilen örtük bir bilgiyi korunacak öğeleri seçerek açık yazma
 
 - **Metin:** D002 — buluş defteri: “Kuş Yemliği Kamerası”
-- **Görev:** Mert'in buluş defterindeki 3. cümle Harfi'nin ekranına düştü: kamera yatağından kalkıp esniyor. Harfi şaşkın. Önce iletide korunacak öğeleri seç, sonra cümlenin iletisini Harfi'ye açık bir cümleyle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** harfi_ekrani · **Adımlar:** İletide korunacak öğeleri seç. → Harfi'ye açık cümleyi yaz.
+- **Görev:** Mert'in buluş defterindeki 3. cümle Harfi'nin ekranına düştü: kamera yatağından kalkıp esniyor. Harfi şaşkın. Önce Harfi Gözlüğü ile iletide korunacak öğelere dokun, sonra cümlenin iletisini Harfi'ye açık bir cümleyle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** harfi_ekrani · **Adımlar:** Harfi Gözlüğü ile iletide korunacak öğelere dokun. → Harfi'ye açık cümleyi yaz.
 - **Devre:** Mert'in cümlesi ekrana düşer düşmez Harfi yorganından kalkıp esneyen bir kamera çizer ve 'Kamera nasıl uyur?' diye sorar. Öğrenci korunacak öğeleri seçince bu öğeler ekranda yeşil çerçeve alır. Açık cümlede 'uyanıp' kalırsa kamera yine yatağından kalkar; 'çalışmaya başlama' bilgisi düşerse ekran boş bir yemlik gösterir ve lamba yanmaz.
 - **Çözüm:** Korunacak öğeler: her sabah, kameranın gün doğmadan çalışmaya başlaması. Örnek açık cümle: 'Kameramız her sabah güneş doğmadan çalışmaya başlıyor ve kuş gelince çekime hazır oluyor.' 'Uyanmak' insana özgü davranışı yerine kameranın gerçekte yaptığı iş (çalışmaya başlamak) yazıldı.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “Kameramız her sabah güneşten önce uyanıp kuşları bekliyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · coklu_secim
+    - _dünyada:_ `tap` → `harfi_gozlugu` — Harfi Gözlüğü açıkken öğrenci sahnedeki parçalara dokunur; dokunulan parça parlar ve kendi açıklamasını söyler. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - ✔ her sabah
     - ✔ kameranın gün doğmadan çalışmaya başlaması
     - ✘ kameranın gerçekten uykudan kalkması — `E_LITERAL`: Kamera uyumaz; 'uyanmak' burada çalışmaya başlamayı anlatıyor.
     - ✘ 'uyanıp' sözcüğünün kendisi — `E_STILLFIG`: Bu sözcük açık cümleye taşınırsa Harfi yine uyuyan bir kamera çizer.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - **Alanlar:** Harfi'ye açık cümle:
     - **Örnek cevap:** Kameramız her sabah güneş doğmadan çalışmaya başlıyor ve kuş gelince çekime hazır oluyor.
     - ✘ uyan — `E_STILLFIG`: Uyanma sözü kaldıkça cümle kamerayı hâlâ insan gibi anlatıyor.
@@ -116,19 +121,21 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 004 · Hatalı devre · Abartıyı gerçek bir sayı sanan açıklamayı bulup iletiyi açık yazma
 
 - **Metin:** D002 — buluş defteri: “Kuş Yemliği Kamerası”
-- **Görev:** Harfi ve Kıvılcım, Zeynep'in 4. cümlesini açık söylemek için iki devre kurdu. Biri hatalı. Hangisinin hatalı olduğunu ve nedenini seç, sonra iletiyi kendi açık cümlenle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** harfi_ekrani · **Adımlar:** İki devreyi karşılaştır. → Hatalı devreyi ve nedenini seç. → İletiyi kendi açık cümlenle yaz.
+- **Görev:** Harfi ve Kıvılcım, Zeynep'in 4. cümlesini açık söylemek için iki devre kurdu. Biri hatalı. Test lambasıyla hangisinin hatalı olduğunu ve nedenini bul, sonra iletiyi kendi açık cümlenle yaz. İpucunu yalnız istersen açabilirsin. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** harfi_ekrani · **Adımlar:** İki devreyi karşılaştır. → Test lambasıyla hatalı devreyi ve nedenini bul. → İletiyi kendi açık cümlenle yaz.
 - **Devre:** Zeynep'in cümlesi ekrana düşer düşmez Harfi fotoğrafların yanına bir sayaç koyar ve bine kadar sayar. İki devre yan yana durur: Harfi'nin devresinde sayaç bin gösterir, lamba kırmızı yanar, çünkü ekip gerçekten bin kez saymadı. Kıvılcım'ın devresinde sayaç silinir, ekranda fotoğraflara dönüp dönüp bakan ekip belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi açık cümlesini takınca lamba yeşil yanar.
 - **Çözüm:** Hatalı devre Harfi'nin: 'bin kez' gerçek bir sayım değil, çok kez bakıldığını büyüterek anlatıyor. Örnek açık cümle: 'Ekip ilk hafta çektiği fotoğraflara defalarca, hiç sıkılmadan baktı.' İlk hafta, fotoğraflar ve çok kez bakma bilgisi korundu.
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “İlk hafta çektiğimiz fotoğraflara bin kez baktık”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: öğe ışıklarından biri sönük kalır, resim yarım döner; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - ✔ Harfi'nin devresi hatalı: 'bin kez' sözünü gerçek bir sayı sandı; ekip fotoğraflara çok kez baktığını anlatıyor.
     - ✘ Kıvılcım'ın devresi hatalı: 'defalarca' sözcüğü iletiyi değiştiriyor, çünkü Zeynep cümlesinde bin sayısını açıkça vermiş ve o sayı korunmalıydı. — `E_KERNEL`: Kaynaktaki sayı gerçek bir sayım değil; 'defalarca' iletiyi doğru veriyor.
     - ✘ Harfi'nin devresi doğru, çünkü açık cümle kaynaktaki sözcükleri koruyor. — `E_STILLFIG`: Kaynaktaki sözcükleri korumak açıklama değildir; 'bin kez' cümlede örtük olarak kaldı.
     - _Gösterilen — Harfi:_ Kaynak: bin kez baktık Açık cümle: Ekip ilk hafta çektiği fotoğraflara tam bin kez baktı. Harfi: 'Bin kez saydım, doğru!'
     - _Gösterilen — Kıvılcım:_ Kaynak: bin kez baktık Açık cümle: Ekip ilk hafta çektiği fotoğraflara defalarca baktı.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - **Alanlar:** Düzeltilmiş açık cümle:
     - **Örnek cevap:** Ekip ilk hafta çektiği fotoğraflara defalarca, hiç sıkılmadan baktı.
     - ✘ bin kez — `E_STILLFIG`: Abartılı sayı cümlede kaldıkça Harfi yine bine kadar sayar.
@@ -152,6 +159,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Çözüm:** Örnek açık cümle: 'Dün öğleden sonra rüzgâr ölçerin kanatları hızla döndü; bu, rüzgârın çok güçlü estiğini gösteriyordu.' Ölçerin sözü yerine sözün taşıdığı bilgi (rüzgâr çok güçlü) yazıldı. Eşdeğer cümleleri yetişkin kabul eder.
 - **Kanıt:** cümle [3, 4] (0 = başlık; 100+ = ikinci metin) — “Rüzgâr ölçer sanki”
 - **Etkileşim (yazma) — cevap anahtarı:**
+  - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
   - **Alanlar:** Harfi'ye açık cümle:
   - **Örnek cevap:** Dün öğleden sonra rüzgâr ölçerin kanatları hızla döndü; bu, rüzgârın çok güçlü estiğini gösteriyordu.
   - ✘ diye seslen — `E_STILLFIG`: Rüzgâr ölçerin sesleniş sözü açık cümlede kaldı.
@@ -176,6 +184,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Çözüm:** Örnek rapor cümlesi: 'Arda ile Nehir bütün hafta kapak sorununu uzun uzun düşündü ve sonunda kapağa küçük bir mandal ekledi.' 'Kafa yormak' deyiminin Kese anlamı (bir konu üzerinde uzun uzun düşünmek) açık yazıldı; kimin, ne zaman, ne üzerinde düşündüğü korundu.
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “bütün hafta bu kapak için kafa yorduk”
 - **Etkileşim (yazma) — cevap anahtarı:**
+  - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
   - **Alanlar:** Jüri raporuna açık cümle:
   - **Örnek cevap:** Arda ile Nehir bütün hafta kapak sorununu uzun uzun düşündü ve sonunda kapağa küçük bir mandal ekledi.
   - ✘ kafa yor — `E_STILLFIG`: Deyim rapor cümlesinde aynen kaldı.
@@ -199,17 +208,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 007 · Model (Ilgın gösterir) · Açık bir iletiyi benzetme modülüyle afiş için örtük ifadeye çevirme
 
 - **Metin:** D005 — diyalog: “Kelebek Kanatlı Vantilatör”
-- **Görev:** Söz sanatlarını okuduğun metinde bulmayı İki Anlamlı Dünya'da çalışırsın; burada onları kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim belli: Vantilatörün kanatları çok sessiz dönüyor. Afiş ziyaretçinin aklında kalmalı, o yüzden benzetme modülünü takıyorum. Benzetilen yuvasında kanatlar var. Benzeyen için sessizliğiyle bilinen bir şey arıyorum: Kelebek kanatları uçarken hiç ses çıkarmaz. Ortak yön: ses çıkarmadan hareket etmek.” Benzeyen yuvasına Ilgın Hanım'ın seçtiği parçayı tak, sonra afiş cümlesini seç.
-- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Benzeyen yuvasına parçayı tak. → Afiş cümlesini seç.
+- **Görev:** Söz sanatlarını okuduğun metinde bulmayı İki Anlamlı Dünya'da çalışırsın; burada onları kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim belli: Vantilatörün kanatları çok sessiz dönüyor. Afiş ziyaretçinin aklında kalmalı, o yüzden benzetme modülünü takıyorum. Benzetilen yuvasında kanatlar var. Benzeyen için sessizliğiyle bilinen bir şey arıyorum: Kelebek kanatları uçarken hiç ses çıkarmaz. Ortak yön: ses çıkarmadan hareket etmek.” Benzeyen yuvasına Ilgın Hanım'ın uzattığı parçayı tak, sonra afiş cümlesini meydan panosuna as.
+- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Benzeyen yuvasına parçayı tak. → Afiş cümlesini meydan panosuna as.
 - **Devre:** Benzetme modülü tezgâha konur; benzetilen yuvasında vantilatörün kanatları hazırdır. Benzeyen yuvasına kelebek kanatları takılınca ortak yön ışığı 'ses çıkarmadan hareket' diye yanar ve afişte kanatların yanında süzülen kelebekler belirir. Gök gürültüsü takılınca afişten gürültü yükselir, lamba kırmızı yanar; yuva boş kalırsa devre kıvılcım çıkarmaz.
 - **Çözüm:** Benzeyen: kelebek kanatları; ortak yön: ses çıkarmadan hareket etmek. Afiş cümlesi: 'Vantilatörün kanatları kelebek kanatları gibi sessiz dönüyor.' Benzetilen ve benzeyen üründe, sessizlik iletisi korundu; ölçüm sonucu afişin altında açık kalır.
 - **Kanıt:** cümle [1] (0 = başlık; 100+ = ikinci metin) — “neredeyse hiç ses çıkarmıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ Benzeyen: kelebek kanatları (ortak yön: ses çıkarmadan hareket etmek)
     - ✘ Benzeyen: gök gürültüsü (ortak yön: uzaklardan bile duyulan güçlü bir ses çıkarmak) — `E_DRIFT`: Gök gürültüsü çok ses çıkarır; ileti sessizlikti, bu benzeyen iletiyi tersine çevirir.
     - ✘ Benzeyen yuvası boş: kanatlar gibi sessiz dönüyor — `E_PARTS`: Benzeyen yuvası boş kalınca iki şey birbirine bağlanmaz, benzetme kurulmaz.
   - Adım 2 (Örtük İfade) · secim
+    - _dünyada:_ `hang` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; canlanan sahne başka bir olayı gösterir.
     - ✔ Vantilatörün kanatları kelebek kanatları gibi sessiz dönüyor.
     - ✘ Vantilatörün kanatları çok sessiz dönüyor. — `E_FLAT`: Bu, çekirdek iletinin kendisi; afişte örtük bir ifade kullanılmadı.
     - ✘ Vantilatörün kanatları kelebek kanatları gibi rengârenk görünüyor. — `E_DRIFT`: Ortak yön renge kaydı; ileti kanatların sessizliğiydi.
@@ -234,6 +245,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “Uzaktan kumandası da çok hafif”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · eslestirme
+    - _dünyada:_ `connect` → `kopru_ayagi` — Benzetme Köprüsü'nde benzetilen bir ayağa, benzeyen öbür ayağa konur, ortak yön köprü tahtası olur; köprü kurulunca Harfi karşıya yürür. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - **Benzetilen** ← uzaktan kumanda
     - **Benzeyen** ← tüy
     - **Ortak yön** ← çok hafif olması
@@ -241,6 +253,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
     - ✘ taş → Benzeyen — `E_DRIFT`: Taş ağırlığıyla bilinir; kumandayı taşa benzetmek onun ağır olduğunu anlatır.
     - ✘ uzaktan kumanda → Benzeyen — `E_PARTS`: Kumanda benzeyen yuvasına konursa kendine benzetilir; asıl benzeyen yuvası boş kalır.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Tanıtım yazısı için cümlen:
     - **Örnek cevap:** Vantilatörün uzaktan kumandası tüy kadar hafif.
     - ✘ çok hafif — `E_FLAT`: 'Çok hafif' düz bir söyleyiş; benzeyen cümleye girmedi.
@@ -260,17 +273,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 009 · Azalan yardım · İletinin öne çıkan özelliğine uyan benzetmeyi seçip afiş cümlesi yazma
 
 - **Metin:** D006 — tanıtım yazısı: “Merdiven Tırmanan Taşıyıcı”
-- **Görev:** Mavi Takım afiş için şu iletiyi örtük söylemek istiyor: Taşıyıcı kendinden ağır kutuları kolayca taşıyor. Önce iletiye uyan benzetmeyi seç, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan benzetmeyi seç. → Afiş cümleni yaz.
+- **Görev:** Mavi Takım afiş için şu iletiyi örtük söylemek istiyor: Taşıyıcı kendinden ağır kutuları kolayca taşıyor. Önce Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak. → Afiş cümleni yaz.
 - **Devre:** Benzetme modülü rafından indirilir; benzetilen yuvasında taşıyıcı durur. Karınca ve 'kendinden ağır yükü kolayca taşımak' yuvalara oturunca afişte sırtında kocaman bir yaprak taşıyan karıncayla yan yana yürüyen taşıyıcı belirir. Kelebek takılırsa taşıyıcı afişte uçmaya kalkar ve kolileri düşürür; ortak yön yuvası boş kalırsa devre kıvılcım çıkarmaz.
 - **Çözüm:** Benzetme: taşıyıcı — karınca, ortak yön: kendinden ağır yükü kolayca taşımak. Örnek afiş cümlesi: 'Taşıyıcımız, karınca gibi kendinden ağır kutuları sırtlanıp taşıyor.' Taşıyıcı ve ağır kutular korundu.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “kendi gövdesinden ağır kutuları hiç zorlanmadan sırtında taşıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ Benzetme: taşıyıcı — karınca (ortak yön: kendinden ağır yükü kolayca taşımak)
     - ✘ Benzetme: taşıyıcı — kelebek (ortak yön: rüzgârda hafifçe süzülmek) — `E_DRIFT`: Kelebek yük taşımaz; ileti taşıyıcının gücüydü, benzetme hafifliğe kaydı.
     - ✘ Benzetme: taşıyıcı — karınca (ortak yön yuvası boş) — `E_PARTS`: Ortak yön boş kalınca okur taşıyıcının karıncaya hangi yönden benzediğini bilemez.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: canlanan sahne başka bir olayı gösterir.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Taşıyıcımız, karınca gibi kendinden ağır kutuları sırtlanıp taşıyor.
     - ✘ kelebek — `E_DRIFT`: Kelebek benzetmesi iletiyi hafifliğe kaydırır.
@@ -290,19 +305,21 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 010 · Hatalı devre · Afişte modül takılmadan bırakılan düz cümleyi bulup benzetmeyle düzeltme
 
 - **Metin:** D006 — tanıtım yazısı: “Merdiven Tırmanan Taşıyıcı”
-- **Görev:** Harfi ile Kıvılcım, 'Taşıyıcı basamakları dengesini kaybetmeden çıkıyor.' iletisi için birer afiş devresi kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra afiş için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İki devreyi karşılaştır. → Hatalı devreyi ve nedenini seç. → Afiş için kendi örtük cümleni yaz.
+- **Görev:** Harfi ile Kıvılcım, 'Taşıyıcı basamakları dengesini kaybetmeden çıkıyor.' iletisi için birer afiş devresi kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra afiş için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** İki devreyi karşılaştır. → Test lambasıyla hatalı devreyi ve nedenini bul. → Afiş için kendi örtük cümleni yaz.
 - **Devre:** İki devre tezgâhta yan yana durur. Harfi'nin devresinde modül yuvası boştur; afişe düz cümle düşer ve ziyaretçiler afişin önünden bakmadan geçer. Kıvılcım'ın devresinde benzetme modülü takılıdır; afişte basamaklara sağlam basarak tırmanan bir dağ keçisi ile taşıyıcı yan yana belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi cümlesini takınca lamba yeşil yanar.
 - **Çözüm:** Hatalı devre Harfi'nin: afiş örtük ifade istiyordu, Harfi iletiyi düz bıraktı. Örnek afiş cümlesi: 'Taşıyıcı, dağ keçisi gibi basamaklara sağlam basarak tırmanıyor.' (Başka uygun benzeyenleri yetişkin kabul eder; ortak yön denge olmalı.)
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “dengesini kaybetmeden çıkıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ Harfi'nin devresi hatalı: afiş için modül takmadı, iletiyi düz bıraktı.
     - ✘ Kıvılcım'ın devresi hatalı: taşıyıcı bir hayvan olmadığı için dağ keçisi iletiyi değiştiriyor. — `E_DRIFT`: Benzetmede iki şey zaten farklıdır; ortak yön olan denge iletiyi koruyor.
     - ✘ Kıvılcım'ın devresi hatalı: benzetmenin ortak yön yuvası boş. — `E_PARTS`: Kıvılcım'ın ortak yön yuvası 'sarp yerlerde dengesini korumak' diye dolu; yuva boş değil.
     - _Gösterilen — Harfi:_ Unsur: modül takılmadı Ürün: Taşıyıcı basamakları dengesini kaybetmeden çıkıyor.
     - _Gösterilen — Kıvılcım:_ Unsur: benzetme — taşıyıcı / dağ keçisi / sarp yerlerde dengesini korumak Ürün: Taşıyıcı, dağ keçisi gibi basamaklara sağlam basarak tırmanıyor.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Afiş için kendi cümlen:
     - **Örnek cevap:** Taşıyıcı, dağ keçisi gibi basamaklara sağlam basarak tırmanıyor.
     - ✘ dengesini kaybetmeden çıkıyor — `E_FLAT`: Çekirdek ileti aynen yazıldı; benzetme kurulmadı.
@@ -327,10 +344,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “Robot dal dal çok çevik tırmanıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: canlanan sahne başka bir olayı gösterir.
     - **Alanlar:** Benzetilen: | Benzeyen: | Ortak yön:
     - **Örnek cevap:** Benzetilen: meyve toplayıcı robot; benzeyen: sincap; ortak yön: dallarda çevik hareket etmek
     - ✘ kaplumbağa|salyangoz — `E_DRIFT`: Yavaşlığıyla bilinen bir benzeyen iletiyi tersine çevirir; robot çevikti.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Sloganın:
     - **Örnek cevap:** Meyve toplayıcı robot, sincap gibi dallara tırmanıp en uçtaki elmayı kapıyor!
   - ⚡ **Devre:**
@@ -349,18 +368,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 012 · Transfer · Mektuptaki açık bir bilgiyi benzetmeyle küçüklere davetiyeye taşıma
 
 - **Metin:** D008 — mektup: “Kar Tatilinde Doğan Buluş”
-- **Görev:** Turuncu Takım, beşinci sınıfları standa çağıran bir davetiye hazırlıyor. Mektuptaki 3. cümlenin iletisini davetiyede örtük söylemek istiyorlar. Önce iletiye uyan benzetme kartını seç, sonra davetiye cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan benzetme kartını seç. → Davetiye cümleni yaz.
+- **Görev:** Turuncu Takım, beşinci sınıfları standa çağıran bir davetiye hazırlıyor. Mektuptaki 3. cümlenin iletisini davetiyede örtük söylemek istiyorlar. Önce Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak, sonra davetiye cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan benzetme modülünü al, tezgâha tak. → Davetiye cümleni yaz.
 - **Devre:** Davetiye kartı tezgâhın ortasında boş bekler. Öğrenci dört benzetme kartından birini modül yuvasına takınca kartta aracın yanına benzeyeni çizilir. Penguen takılınca araç kartın üstünde karda kayarak süzülür ve lamba yanar; kartopu takılınca araç kartta yuvarlanıp büyümeye başlar, ileti kayar. Modülsüz kart takılırsa davetiye düz kalır ve lamba sönük kalır.
 - **Çözüm:** Benzetme: paletli araç — penguen, ortak yön: karın üstünde kayarak ilerlemek. Örnek davetiye cümlesi: 'Paletli araç, karın üstünde penguen gibi kayarak standımızda sizi bekliyor!' Araç, kar ve kayarak ilerleme korundu.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “Paletli araç karın üstünde batmadan, kayarak ilerliyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Benzetme: paletli araç — penguen (ortak yön: karın üstünde kayarak ilerlemek)
     - ✘ Benzetme: paletli araç — kartopu (ortak yön: yuvarlandıkça büyümek) — `E_DRIFT`: Kartopu yuvarlanıp büyür; araç kayıyor, büyümüyor. İleti kayar.
     - ✘ Benzetme: paletli araç — penguen (ortak yön yuvası boş) — `E_PARTS`: Ortak yön yazılmazsa küçükler aracın pengueni hangi yönden andırdığını bilemez.
     - ✘ Modül takma: paletli araç karın üstünde kayarak ilerliyor. — `E_FLAT`: Modül takılmazsa davetiye düz kalır; küçüklerin merakını uyandırmaz.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Davetiye cümlen:
     - **Örnek cevap:** Paletli araç, karın üstünde penguen gibi kayarak standımızda sizi bekliyor!
   - ⚡ **Devre:**
@@ -383,17 +404,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 013 · Model (Ilgın gösterir) · Açık bir iletiyi kişileştirmeyle tanıtım yazısı için örtük ifadeye çevirme
 
 - **Metin:** D009 — buluş defteri: “Kayıp Anahtar Bulucu”
-- **Görev:** Ilgın Hanım sesli düşünüyor: “İletim şu: Anahtar bulucu kaybolan anahtarı bulana kadar aramayı sürdürüyor. Tanıtım yazısında bunu sıcak bir dille söylemek için kişileştirme modülünü takıyorum. Varlık insan olmayan bir şey olmalı: anahtar bulucu. Ona insana özgü bir davranış vereceğim. Bulana kadar vazgeçmemek, inatçı bir insanın davranışıdır: hiç pes etmemek.” Davranış yuvasına Ilgın Hanım'ın seçtiği kartı tak, sonra tanıtım cümlesini seç.
-- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Davranış yuvasına kartı tak. → Tanıtım cümlesini seç.
+- **Görev:** Ilgın Hanım sesli düşünüyor: “İletim şu: Anahtar bulucu kaybolan anahtarı bulana kadar aramayı sürdürüyor. Tanıtım yazısında bunu sıcak bir dille söylemek için kişileştirme modülünü takıyorum. Varlık insan olmayan bir şey olmalı: anahtar bulucu. Ona insana özgü bir davranış vereceğim. Bulana kadar vazgeçmemek, inatçı bir insanın davranışıdır: hiç pes etmemek.” Davranış yuvasına Ilgın Hanım'ın uzattığı kartı tak, sonra tanıtım cümlesini meydan panosuna as.
+- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Davranış yuvasına kartı tak. → Tanıtım cümlesini meydan panosuna as.
 - **Devre:** Kişileştirme modülünün iki yuvası vardır: varlık ve insana özgü davranış. Varlık yuvasında anahtar bulucu hazırdır. 'Hiç pes etmemek' yuvaya takılınca tanıtım yazısında bulucunun ekranına kararlı bir yüz çizilir ve lamba yanar. Varlık yuvasına Ozan konursa modül kıvılcım çıkarır, çünkü Ozan zaten bir insandır; davranış yuvası boş kalırsa yazı düz kalır.
 - **Çözüm:** Kişileştirme: varlık anahtar bulucu, insana özgü davranış hiç pes etmemek. Tanıtım cümlesi: 'Anahtar bulucumuz kaybolan anahtarı bulana kadar hiç pes etmez.' Cihaz ve kaybolan anahtar korundu.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “kaybolan anahtarı bulana kadar aramayı sürdürüyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ İnsana özgü davranış: hiç pes etmemek
     - ✘ Varlık: Ozan (anahtarı kanepenin arasında arayan çocuk) — `E_HUMAN`: Ozan bir insandır; insanın davranışını ona vermek kişileştirme değildir.
     - ✘ Davranış yuvası boş: bulucu anahtarı arıyor — `E_PARTS`: Bulucuya insana özgü hiçbir davranış verilmedi; yuva boş kaldı.
   - Adım 2 (Örtük İfade) · secim
+    - _dünyada:_ `hang` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Anahtar bulucumuz kaybolan anahtarı bulana kadar hiç pes etmez.
     - ✘ Ozan kaybolan anahtarı bulana kadar hiç pes etmez. — `E_HUMAN`: Pes etmemek zaten insanın davranışı; cümle cihazdan insana kaydı.
     - ✘ Anahtar bulucu kaybolan anahtarı bulana kadar aramayı sürdürüyor. — `E_FLAT`: Bu, çekirdek iletinin kendisi; cihaza insana özgü bir davranış verilmedi.
@@ -418,12 +441,14 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “Anahtar yakındayken bulucu kısa kısa sesli uyarı veriyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · eslestirme
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; nesne davranır ama konuşma balonu boş kalır.
     - **Varlık (insan dışı)** ← bulucu
     - **Söz (tırnak içinde)** ← “Yaklaştın, aradığın tam burada!”
     - _hiçbir yuvaya girmez:_ kısa kısa öter; Defne
     - ✘ Defne → Varlık (insan dışı) — `E_HUMAN`: Defne bir insandır; insanın konuşması konuşturma sayılmaz.
     - ✘ kısa kısa öter → Söz (tırnak içinde) — `E_SPEAK`: Ötmek bir davranıştır, söz değildir; söz yuvasına tırnak içinde bir söz girer.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: nesne davranır ama konuşma balonu boş kalır.
     - **Alanlar:** Konuşma balonu cümlen:
     - **Örnek cevap:** Anahtar yakındayken bulucu “Yaklaştın, aradığın tam burada!” diye sesleniyor.
     - ✘ ötüyor — `E_SPEAK`: Cümlede söz yok, yalnız bir ses davranışı var.
@@ -443,17 +468,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 015 · Azalan yardım · İletiye uyan konuşturma kartını seçip pencereye söz vererek afiş cümlesi yazma
 
 - **Metin:** D010 — röportaj: “Yağmuru Fark Eden Pencere”
-- **Görev:** Pencere takımı afişte şu iletiyi örtük söylemek istiyor: Pencere ilk yağmur damlasında kendiliğinden kapanıyor. Önce iletiye uyan konuşturma kartını seç, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan konuşturma kartını seç. → Afiş cümleni yaz.
+- **Görev:** Pencere takımı afişte şu iletiyi örtük söylemek istiyor: Pencere ilk yağmur damlasında kendiliğinden kapanıyor. Önce Modül Rafı'ndan iletiye uyan konuşturma modülünü al, tezgâha tak, sonra afiş cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan konuşturma modülünü al, tezgâha tak. → Afiş cümleni yaz.
 - **Devre:** Konuşturma modülü rafından iner; varlık yuvasında pencere durur. Tırnaklı söz söz yuvasına oturunca afişte pencerenin çerçevesinden bir konuşma balonu çıkar ve pencere kapanır. 'Telaşla kapanır' kartı takılırsa balon açılmaz, çünkü pencere bir şey söylemez; Baran varlık yuvasına konursa modül kıvılcım çıkarır.
 - **Çözüm:** Konuşturma: varlık pencere, söz “Yağmur geldi, sıraları ıslatmam!” Örnek afiş cümlesi: 'İlk damla düşünce pencere “Yağmur geldi, sıraları ıslatmam!” deyip kapanıveriyor.' Pencere, yağmur ve kapanma korundu.
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “pencereyi kendiliğinden kapatıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: nesne davranır ama konuşma balonu boş kalır; zaten insan olan karakter Canlı Bahçe'de hiç değişmez.
     - ✔ Konuşturma: pencere — “Yağmur geldi, sıraları ıslatmam!”
     - ✘ Konuşturma: pencere — ilk damlayı görünce telaşla ve gürültüyle hemen kapanır — `E_SPEAK`: Telaşla kapanmak bir davranıştır; pencereye tırnak içinde bir söz verilmedi.
     - ✘ Konuşturma: Baran — “Yağmur geldi, pencereyi kapatıyorum!” — `E_HUMAN`: Baran bir insandır; bir insanın konuşması konuşturma değildir.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: nesne davranır ama konuşma balonu boş kalır.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** İlk damla düşünce pencere “Yağmur geldi, sıraları ıslatmam!” deyip kapanıveriyor.
     - ✘ telaşla kapan — `E_SPEAK`: Pencerenin davranışı yazıldı ama sözü yazılmadı.
@@ -473,19 +500,21 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 016 · Hatalı devre · Kişileştirmede insanı varlık yuvasına koyan devreyi bulup düzeltme
 
 - **Metin:** D010 — röportaj: “Yağmuru Fark Eden Pencere”
-- **Görev:** Harfi ile Kıvılcım, Asya'nın 5. cümledeki iletisi için birer slogan devresi kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra slogan için kendi kişileştirmeli cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** devre_tezgahi · **Adımlar:** İki devreyi karşılaştır. → Hatalı devreyi ve nedenini seç. → Kendi slogan cümleni yaz.
+- **Görev:** Harfi ile Kıvılcım, Asya'nın 5. cümledeki iletisi için birer slogan devresi kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra slogan için kendi kişileştirmeli cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** devre_tezgahi · **Adımlar:** İki devreyi karşılaştır. → Test lambasıyla hatalı devreyi ve nedenini bul. → Kendi slogan cümleni yaz.
 - **Devre:** İki kişileştirme devresi tezgâhta durur. Kıvılcım'ın devresinde varlık yuvasında Asya vardır; modül kıvılcım çıkarır, çünkü 'nazlanmadan' davranışı zaten bir insana aittir ve pencere cümleden kaybolur. Harfi'nin devresinde pencere varlık yuvasındadır; slogan panosunda sert rüzgârda nazlanmadan kapanan bir pencere belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi cümlesini takınca lamba yeşil yanar.
 - **Çözüm:** Hatalı devre Kıvılcım'ın: varlık yuvasında bir insan (Asya) var; kişileştirme insan olmayan bir varlığa insana özgü davranış verir. Örnek slogan: 'Sert rüzgâr esince pencere hiç nazlanmadan kapanıyor.' Başka insana özgü davranışları (ör. 'üşenmeden') yetişkin kabul eder.
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “Rüzgâr çok sert eserse pencere yine kendiliğinden kapanıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: nesne davranır ama konuşma balonu boş kalır; canlanan sahne başka bir olayı gösterir.
     - ✔ Kıvılcım'ın devresi hatalı: varlık yuvasına bir insanı, Asya'yı koydu.
     - ✘ Harfi'nin devresi hatalı: pencere sloganda tırnak içinde hiçbir şey söylemiyor, bu yüzden insana benzemiyor. — `E_SPEAK`: Bu bir kişileştirme devresi; varlığın söz söylemesi gerekmez, insana özgü davranış yeter.
     - ✘ Harfi'nin devresi hatalı: 'hiç nazlanmadan' sözü iletiyi değiştiriyor. — `E_DRIFT`: 'Hiç nazlanmadan' pencerenin hemen kapandığını anlatır; ileti korunuyor.
     - _Gösterilen — Kıvılcım:_ Unsur: kişileştirme — varlık: Asya, insana özgü davranış: hiç nazlanmadan Ürün: Sert rüzgâr esince Asya hiç nazlanmadan pencereyi kapatıyor.
     - _Gösterilen — Harfi:_ Unsur: kişileştirme — varlık: pencere, insana özgü davranış: hiç nazlanmadan Ürün: Sert rüzgâr esince pencere hiç nazlanmadan kapanıyor.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez.
     - **Alanlar:** Slogan için kendi cümlen:
     - **Örnek cevap:** Sert rüzgâr esince pencere hiç nazlanmadan kapanıyor.
     - ✘ Asya — `E_HUMAN`: Varlık yine bir insan seçildi.
@@ -504,18 +533,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 017 · Bağımsız · Açık bir iletiyi kişileştirmeyle afişe yardımsız çevirme
 
 - **Metin:** D011 — tanıtım yazısı: “Kırışıksız Katlama Makinesi”
-- **Görev:** Mor Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Katlama makinesi gömlekleri kırışıksız katlıyor. İletiye uyan kişileştirme kartını seç, sonra afiş cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan kişileştirme kartını seç. → Afiş cümleni yaz.
+- **Görev:** Mor Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Katlama makinesi gömlekleri kırışıksız katlıyor. Modül Rafı'ndan iletiye uyan kişileştirme modülünü al, tezgâha tak, sonra afiş cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan kişileştirme modülünü al, tezgâha tak. → Afiş cümleni yaz.
 - **Devre:** Kişileştirme modülü tezgâhta iki boş yuvayla durur. Öğrencinin seçtiği kart yuvalara oturunca afişte makinenin tablasında kırışıklığı görünce kaşlarını çatan sevimli bir yüz belirir ve lamba yanar. Varlık yuvasına öğrenciler konursa modül kıvılcım çıkarır; davranış yuvası boşsa yüz çizilmez; buruşturmayı seven bir makine takılırsa afişteki gömlekler buruşur ve ileti kayar.
 - **Çözüm:** Kişileştirme: varlık katlama makinesi, insana özgü davranış kırışıklığa tahammül etmemek. Örnek afiş cümlesi: 'Katlama makinesi kırışıklığa hiç tahammül etmiyor; her gömleği dümdüz katlıyor.' Makine, kırışıklık ve katlama korundu.
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “kumaştaki kırışıkları bir silindirle düzeltiyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz; canlanan sahne başka bir olayı gösterir.
     - ✔ Kişileştirme: katlama makinesi — kırışıklığa hiç tahammül etmemek
     - ✘ Kişileştirme: Mor Takım'ın öğrencileri — kırışıklığa hiç tahammül etmemek — `E_HUMAN`: Öğrenciler zaten insandır; tahammül etmemek onlar için kişileştirme olmaz.
     - ✘ Kişileştirme: katlama makinesi — (davranış yuvası boş) — `E_PARTS`: Davranış yuvası boş kalınca makineye insana özgü hiçbir şey verilmez.
     - ✘ Kişileştirme: katlama makinesi — gömlekleri buruşturmaya bayılmak — `E_DRIFT`: Buruşturmayı seven bir makine iletiyi tersine çevirir; makine kırışıkları düzeltiyor.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Katlama makinesi kırışıklığa hiç tahammül etmiyor; her gömleği dümdüz katlıyor.
   - ⚡ **Devre:**
@@ -540,10 +571,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “Akıllı çöp kutusu kâğıt ve plastik atıkları ayrı bölmelere ayırıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez.
     - **Alanlar:** Konuşan varlık: | Söz (tırnak içinde):
     - **Örnek cevap:** Varlık: akıllı çöp kutusu; söz: “Kâğıt bir bölmeye, plastik öbür bölmeye; karıştırmadan ayırırım!”
     - ✘ başkan|öğrenci — `E_HUMAN`: Konuşan varlık olarak bir insan yazıldı.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Sloganın:
     - **Örnek cevap:** Akıllı çöp kutusu “Kâğıt bir bölmeye, plastik öbür bölmeye; karıştırmadan ayırırım!” diyor.
   - ⚡ **Devre:**
@@ -567,17 +600,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 019 · Model (Ilgın gösterir) · Açık bir iletiyi ölçümü bükmeden abartmayla afiş için örtük ifadeye çevirme
 
 - **Metin:** D013 — haber: “Fuarın En Kalabalık Standı”
-- **Görev:** Ilgın Hanım sesli düşünüyor: “İletim şu: Baloncuk robotunun standına çok fazla ziyaretçi geldi. Ertesi günün afişinde bu coşkuyu büyüterek söylemek için abartma modülünü takıyorum. Ama dikkat: Ölçülen baloncuk sayısına dokunmam; o afişin altında olduğu gibi kalır. Abartıyı kalabalıkta yaparım: Sanki bütün şehir standa akın etti.” Abartı yuvasına Ilgın Hanım'ın seçtiği kartı tak, sonra afiş cümlesini seç.
-- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Abartı yuvasına kartı tak. → Afiş cümlesini seç.
+- **Görev:** Ilgın Hanım sesli düşünüyor: “İletim şu: Baloncuk robotunun standına çok fazla ziyaretçi geldi. Ertesi günün afişinde bu coşkuyu büyüterek söylemek için abartma modülünü takıyorum. Ama dikkat: Ölçülen baloncuk sayısına dokunmam; o afişin altında olduğu gibi kalır. Abartıyı kalabalıkta yaparım: Sanki bütün şehir standa akın etti.” Abartı yuvasına Ilgın Hanım'ın uzattığı kartı tak, sonra afiş cümlesini meydan panosuna as.
+- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Abartı yuvasına kartı tak. → Afiş cümlesini meydan panosuna as.
 - **Devre:** Abartma modülünün iki yuvası vardır: abartı ve gerçekte olan. Gerçekte olan yuvasında 'standa çok fazla ziyaretçi geldi' hazırdır. Abartı yuvasına 'bütün şehir akın etti' takılınca afişte standın önüne bütün bir şehrin minik insanları dökülür ve lamba yanar. Ölçümdeki sayıyı büyüten bir kart takılırsa modül ısınır ve 'ölçüm bükülmez' uyarısı çıkar.
 - **Çözüm:** Abartı: bütün şehir akın etti; gerçekte olan: standa çok fazla ziyaretçi geldi. Afiş cümlesi: 'Baloncuk robotunun standına bütün şehir akın etti!' Kalabalık büyütüldü, ölçülen baloncuk sayısına dokunulmadı.
 - **Kanıt:** cümle [1, 5] (0 = başlık; 100+ = ikinci metin) — “Gün boyu standın önünden ziyaretçi eksik olmadı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ Abartı: bütün şehir akın etti (gerçekte: standa çok fazla ziyaretçi geldi)
     - ✘ Abartı: robot bir dakikada tam bin baloncuk üfledi (gerçekte: robot bir dakikada otuz baloncuk üfledi) — `E_FACTBEND`: Bu kart ölçülen baloncuk sayısını büyütüyor; ölçüm abartılmaz, olduğu gibi açık yazılır.
     - ✘ Abartı yuvası boş: standa ziyaretçi geldi — `E_PARTS`: Abartı yuvası boş kalınca cümlede büyütülmüş bir görüntü yok; devre çalışmaz.
   - Adım 2 (Örtük İfade) · secim
+    - _dünyada:_ `hang` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Baloncuk robotunun standına bütün şehir akın etti!
     - ✘ Baloncuk robotu bir dakikada bin baloncuk üfledi! — `E_FACTBEND`: Ölçülen sayı otuzdu; uydurma bir sayı yazmak bilgiyi büker.
     - ✘ Baloncuk robotunun standına gün boyu çok fazla ziyaretçi geldi. — `E_FLAT`: Bu, çekirdek iletinin kendisi; afişte coşkuyu taşıyan bir abartı yok.
@@ -602,12 +637,14 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “baloncukların bazıları bir sınıf masasından büyük oluyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · eslestirme
+    - _dünyada:_ `place` → `sokak_ucu` — Gece-Gündüz Sokağı'nın iki ucuna kutuplar konur; karşıtsa bir uç gece, öbürü gündüz olur ve sokak aydınlanır. Yanlışta: sokağın iki ucu aynı renkte kalır.
     - **Kutup 1** ← minicik gövde
     - **Kutup 2** ← dev baloncuklar
     - _hiçbir yuvaya girmez:_ ama; sabun karışımı
     - ✘ ama → Kutup 2 — `E_OPPOSE`: 'Ama' bir kavram değildir; kutba karşıt bir görüntü konmalı.
     - ✘ sabun karışımı → Kutup 2 — `E_OPPOSE`: Sabun karışımı minicik gövdenin karşıtı değildir; iki kutup birbirine karşıt olmalı.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Tanıtım cümlen:
     - **Örnek cevap:** Baloncuk robotunun minicik gövdesinden dev baloncuklar yükseliyor.
     - ✘ küçük olduğu hâlde — `E_FLAT`: Cümle çekirdek iletiyi düz söylüyor; karşıt görüntüler kurulmadı.
@@ -627,17 +664,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 021 · Azalan yardım · Ölçümü bükmeden abartmayla afiş cümlesi yazma
 
 - **Metin:** D014 — buluş defteri: “Kurmalı Robot Kurbağa”
-- **Görev:** Tuna ile Melis afiş için şu iletiyi örtük söylemek istiyor: Robot kurbağa sıçrayınca çok yükseğe çıkıyor. Önce iletiye uyan abartma kartını seç, sonra afiş cümleni yaz. Ölçüm notuna dokunma. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan abartma kartını seç. → Afiş cümleni yaz.
+- **Görev:** Tuna ile Melis afiş için şu iletiyi örtük söylemek istiyor: Robot kurbağa sıçrayınca çok yükseğe çıkıyor. Önce Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak, sonra afiş cümleni yaz. Ölçüm notuna dokunma. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak. → Afiş cümleni yaz.
 - **Devre:** Abartma modülü rafından iner; gerçekte olan yuvasında 'çok yükseğe çıkıyor' durur. 'Gökyüzüne değiyor' kartı takılınca afişte kurbağa bulutların arasına sıçrar ve lamba yanar. 'Tam iki metre yükseliyor' kartı takılırsa modül ısınır, çünkü ölçüm notundaki otuz santimetre bükülmüş olur; abartı yuvası boşsa kurbağa afişte yerinden kıpırdamaz.
 - **Çözüm:** Abartma: gökyüzüne değiyor; gerçekte olan: çok yükseğe çıkıyor. Örnek afiş cümlesi: 'Robot kurbağamız sıçrayınca gökyüzüne değiyor!' Kurbağa ve sıçrayış korundu; otuz santimetrelik ölçüm afişin altında açık kalır.
 - **Kanıt:** cümle [3, 4] (0 = başlık; 100+ = ikinci metin) — “Yay boşalınca kurbağa havaya sıçrıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; canlanan sahne başka bir olayı gösterir.
     - ✔ Abartma: gökyüzüne değiyor (gerçekte: çok yükseğe çıkıyor)
     - ✘ Abartma: tam iki metre yükseliyor (gerçekte: otuz santimetre yükseliyor) — `E_FACTBEND`: Ölçüm notunda otuz santimetre yazıyor; ölçümü büyütmek bilgiyi büker.
     - ✘ Abartma: bütün gün havada kalıp bir türlü yere inmiyor (gerçekte: havada biraz kalıyor) — `E_DRIFT`: Kurbağa sıçrayıp hemen iniyor; ileti yükseklikti, bu abartı süreye kaydı.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Robot kurbağamız sıçrayınca gökyüzüne değiyor!
     - ✘ metre|santim — `E_FACTBEND`: Abartılı cümleye ölçü birimi girdi; ölçüm ayrı ve açık yazılır.
@@ -657,19 +696,21 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 022 · Hatalı devre · Karşıtlıkta kutup yerine bağlayıcı sözcük koyan devreyi bulup düzeltme
 
 - **Metin:** D014 — buluş defteri: “Kurmalı Robot Kurbağa”
-- **Görev:** Harfi ile Kıvılcım, Melis'in 5. cümledeki gözlemi için birer slogan devresi kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra karşıtlıkla kendi sloganını yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** devre_tezgahi · **Adımlar:** İki devreyi karşılaştır. → Hatalı devreyi ve nedenini seç. → Karşıtlıkla kendi sloganını yaz.
+- **Görev:** Harfi ile Kıvılcım, Melis'in 5. cümledeki gözlemi için birer slogan devresi kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra karşıtlıkla kendi sloganını yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** devre_tezgahi · **Adımlar:** İki devreyi karşılaştır. → Test lambasıyla hatalı devreyi ve nedenini bul. → Karşıtlıkla kendi sloganını yaz.
 - **Devre:** İki karşıtlık devresi yan yana durur. Kıvılcım'ın devresinde ikinci kutupta 'ama' vardır; ibre kıpırdamaz ve slogan yarım kalır: 'havada sessiz ama yerde.' Harfi'nin devresinde iki kutup sessizlik ve gümbürtüdür; ibre iki uca açılır, slogan panosunda havada sessizce süzülen ve yere gürültüyle inen kurbağa belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi sloganını takınca lamba yeşil yanar.
 - **Çözüm:** Hatalı devre Kıvılcım'ın: 'ama' bir kutup olamaz, sessizliğin karşıtı (gümbürtü) eksik. Örnek slogan: 'Robot kurbağa: havada sessizlik, yerde gümbürtü!' (Karşıt kutupları farklı sözcüklerle kuran sloganları yetişkin kabul eder.)
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “Havadayken hiç ses çıkarmıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır.
     - ✔ Kıvılcım'ın devresi hatalı: ikinci kutba 'ama' sözcüğünü koydu, gümbürtü yok.
     - ✘ Harfi'nin devresi hatalı: 'gümbürtü' sözcüğü kurbağanın çıkardığı sesin ölçümünü olduğundan büyük gösteriyor. — `E_FACTBEND`: Metinde sesin ölçümü yok; gümbürtü 5. cümledeki gümbür gümbür sesi anlatır, ölçüm bükülmüyor.
     - ✘ Harfi'nin devresi hatalı: 'havada' ile 'yerde' birbirinin karşıtı değil, ikisi de bir yer bildiriyor. — `E_OPPOSE`: Havada sessizlik ile yerde gümbürtü iki karşıt görüntüdür; Harfi'nin kutupları yerinde.
     - _Gösterilen — Kıvılcım:_ Unsur: karşıtlık — kutup 1: havada sessizlik, kutup 2: ama Ürün: Robot kurbağa havada sessiz ama yerde.
     - _Gösterilen — Harfi:_ Unsur: karşıtlık — kutup 1: havada sessizlik, kutup 2: yerde gümbürtü Ürün: Robot kurbağa: havada sessizlik, yerde gümbürtü!
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: sokağın iki ucu aynı renkte kalır.
     - **Alanlar:** Karşıtlıkla kendi sloganın:
     - **Örnek cevap:** Robot kurbağa: havada sessizlik, yerde gümbürtü!
     - ✘ sessiz ama yerde — `E_OPPOSE`: İkinci kutup yine eksik; 'ama'dan sonra karşıt görüntü gelmedi.
@@ -688,18 +729,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 023 · Bağımsız · Ölçülmüş bir bilgiyi bükmeden abartmayla afiş cümlesi yazma
 
 - **Metin:** D015 — haber: “Balsa Planör Rampası Denendi”
-- **Görev:** Sarı Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Planör rampası planörleri çok uzağa gönderiyor. İletiye uyan abartma kartını seç, sonra afiş cümleni yaz. Ölçülen uzaklık afişin altında ayrıca yazılacak. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan abartma kartını seç. → Afiş cümleni yaz.
+- **Görev:** Sarı Takım fuar afişinde şu iletiyi örtük söylemek istiyor: Planör rampası planörleri çok uzağa gönderiyor. Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak, sonra afiş cümleni yaz. Ölçülen uzaklık afişin altında ayrıca yazılacak. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan abartma modülünü al, tezgâha tak. → Afiş cümleni yaz.
 - **Devre:** Abartma modülü tezgâhta boş yuvalarla bekler. Öğrencinin seçtiği kart takılınca afişte balsa planör rampadan çıkıp kartın gösterdiği yere uçar. Okyanusun ötesine giden planör afişte dünyayı dolaşır ve lamba yanar; ölçülen uzaklığı büyüten kart takılırsa modül ısınır, afişin altındaki ölçüm satırı kırmızıya döner. Abartı yuvası boşsa planör rampada kalır.
 - **Çözüm:** Abartma: okyanusun ötesine göndermek; gerçekte olan: çok uzağa göndermek. Örnek afiş cümlesi: 'Sarı Takım'ın rampası balsa planörleri okyanusun ötesine gönderiyor!' Rampa ve planörler korundu; on iki metrelik ölçüm afişin altında açık kalır.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “en iyi planör on iki metre uzağa gitti”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ Abartma: planörleri okyanusun ötesine göndermek (gerçekte: çok uzağa göndermek)
     - ✘ Abartma: planörleri tam yüz metre uzağa göndermek (gerçekte: on iki metre uzağa göndermek) — `E_FACTBEND`: Denemede ölçülen uzaklık on iki metre; ölçülen uzaklığı büyütmek bilgiyi büker.
     - ✘ Abartma: planörleri sonsuza kadar havada tutmak (gerçekte: planörler bir süre havada kalıyor) — `E_DRIFT`: İleti uzaklıktı; bu abartı uçuşun süresine kaydı.
     - ✘ Abartma: (abartı yuvası boş) planörleri gönderiyor — `E_PARTS`: Abartı yuvası boş kalınca büyütülmüş bir görüntü olmaz; afiş düz kalır.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Sarı Takım'ın rampası balsa planörleri okyanusun ötesine gönderiyor!
   - ⚡ **Devre:**
@@ -717,18 +760,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 024 · Transfer · Diyalogdaki bir gözlemi karşıtlıkla tanıtım yazısına taşıma
 
 - **Metin:** D016 — diyalog: “Masadaki İnce Kollu Vinç”
-- **Görev:** Efe ile Sude, vinç maketini tanıtan kısa bir yazı hazırlıyor. İleti: Vinç maketinin kolu çok ince olduğu hâlde ağır yükleri kaldırıyor. Bu iletiyi karşıtlıkla örtük söyle: önce iletiye uyan kutup kartını seç, sonra tanıtım cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** İletiye uyan karşıtlık kartını seç. → Tanıtım cümleni yaz.
+- **Görev:** Efe ile Sude, vinç maketini tanıtan kısa bir yazı hazırlıyor. İleti: Vinç maketinin kolu çok ince olduğu hâlde ağır yükleri kaldırıyor. Bu iletiyi karşıtlıkla örtük söyle: önce Modül Rafı'ndan iletiye uyan kutup modülünü al, tezgâha tak, sonra tanıtım cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Modül Rafı'ndan iletiye uyan karşıtlık modülünü al, tezgâha tak. → Tanıtım cümleni yaz.
 - **Devre:** Tanıtım yazısı tezgâhın ortasında boş durur; altında karşıtlık modülünün ibresi vardır. Öğrencinin seçtiği kutuplar takılınca ibre açılır: 'ipince bir kol' ile 'kocaman yükler' karşı karşıya gelince ibre tam açılır ve yazıda ince kolun ucunda kocaman bir yük yükselir. 'Ama' ya da 'uzun bir kol' takılırsa ibre kıpırdamaz; uydurma ölçü takılırsa modül ısınır.
 - **Çözüm:** Karşıtlık: ipince bir kol — kocaman yükler. Örnek tanıtım cümlesi: 'Vinç maketimizde ipince bir kol, kocaman yükleri havaya kaldırıyor!' Vinç maketi, yük ve kaldırma korundu; makaralarla ilgili bilgi standda açık anlatılır.
 - **Kanıt:** cümle [1] (0 = başlık; 100+ = ikinci metin) — “şu demir ağırlığı kaldırıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: sokağın iki ucu aynı renkte kalır; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✔ Karşıtlık: ipince bir kol — kocaman yükler
     - ✘ Karşıtlık: ipince bir kol — ama — `E_OPPOSE`: 'Ama' ikinci bir görüntü getirmez; kolun karşısına karşıt bir kavram konmalı.
     - ✘ Karşıtlık: ipince bir kol — yukarıya doğru uzanan uzun bir kol — `E_OPPOSE`: İnce ve uzun birbirinin karşıtı değildir; ikisi aynı kolu anlatır.
     - ✘ Karşıtlık: on gramlık kol — yüz kiloluk yük — `E_FACTBEND`: Metinde böyle bir ölçüm yok; sayı uydurmak ölçüm bilgisini büker.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Tanıtım cümlen:
     - **Örnek cevap:** Vinç maketimizde ipince bir kol, kocaman yükleri havaya kaldırıyor!
   - ⚡ **Devre:**
@@ -751,17 +796,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 025 · Model (Ilgın gösterir) · İletiye anlamı uyan deyimi Kese kartından seçip kalıbını bozmadan kullanma
 
 - **Metin:** D017 — tanıtım yazısı: “Daktilo ile Dokunmatik Tahta Yan Yana”
-- **Görev:** Atasözlerini konuşmanda kullanmayı Bilgelik Hazinesi'nde çalışırsın; burada deyimleri kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim şu: Dokunmatik yazı tahtası gelince eski daktilo eski önemini yitirdi. Kesedeki kartların arkasını okuyorum. ‘Pabucu dama atılmak’ kartında ‘yeni çıkan bir şey yüzünden eski önemini yitirmek’ yazıyor; iletime tam uyuyor. Kalıbı da bozmayacağım: pabucu, dama, atıldı.” Ilgın Hanım'ın seçtiği kartı deyim yuvasına tak, sonra tanıtım cümlesini seç.
-- **Araç:** deyim_kesesi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Kese kartını deyim yuvasına tak. → Tanıtım cümlesini seç.
+- **Görev:** Atasözlerini konuşmanda kullanmayı Bilgelik Hazinesi'nde çalışırsın; burada deyimleri kendi yazında kullanırsın. Ilgın Hanım sesli düşünüyor: “İletim şu: Dokunmatik yazı tahtası gelince eski daktilo eski önemini yitirdi. Kesedeki kartların arkasını okuyorum. ‘Pabucu dama atılmak’ kartında ‘yeni çıkan bir şey yüzünden eski önemini yitirmek’ yazıyor; iletime tam uyuyor. Kalıbı da bozmayacağım: pabucu, dama, atıldı.” Ilgın Hanım'ın uzattığı kartı deyim yuvasına tak, sonra tanıtım cümlesini Kalıp Kilidi'ne oturt.
+- **Araç:** deyim_kesesi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Kese kartını deyim yuvasına tak. → Tanıtım cümlesini Kalıp Kilidi'ne oturt.
 - **Devre:** Deyim Kesesi açılır; kartların arkasında anlamları yazılıdır. 'Pabucu dama atılmak' kartı deyim yuvasına oturunca tanıtım yazısında eski daktilonun yanında yeni tahta parlar, daktilo usulca rafa çekilir ve lamba yanar. 'Çığır açmak' kartı takılırsa yazı yeni tahtayı alkışlar ama daktilonun önemini yitirdiği ileti kaybolur; kalıbı bozulmuş kart yuvaya oturmaz.
 - **Çözüm:** Kese kartı: pabucu dama atılmak — yeni çıkan bir şey yüzünden eski önemini yitirmek. Tanıtım cümlesi: 'Dokunmatik yazı tahtası gelince eski daktilonun pabucu dama atıldı.' Deyimin anlamı iletiye uyuyor, kalıbı bozulmadı; daktilo ve yeni tahta korundu.
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “eski daktilo eski önemini yitirmiş”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ Kese kartı: pabucu dama atılmak — yeni çıkan bir şey yüzünden eski önemini yitirmek
     - ✘ Kese kartı: çığır açmak — bir alanda yeni bir yol, yeni bir dönem başlatmak — `E_MISUSE`: Bu kart yeni bir dönem başlatanı anlatır; ileti eski daktilonun önemini yitirmesi.
     - ✘ Kese kartı: iz bırakmak — unutulmayacak bir etki yapmak — `E_MISUSE`: Bu kart unutulmayan bir etkiyi anlatır; ileti tam tersine daktilonun önemsenmemesi.
   - Adım 2 (Örtük İfade) · secim
+    - _dünyada:_ `lock` → `kalip_kilidi` — Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Dokunmatik yazı tahtası gelince eski daktilonun pabucu dama atıldı.
     - ✘ Dokunmatik yazı tahtası gelince eski daktilonun ayakkabısı da çatının üstüne atıldı. — `E_FORM`: Deyimin sözcükleri değiştirildi; kalıp bozulunca deyim olmaz.
     - ✘ Dokunmatik yazı tahtası gelince eski daktilo eski önemini yitirdi. — `E_FLAT`: Bu, çekirdek iletinin kendisi; tanıtım yazısında örtük ifade kullanılmadı.
@@ -786,6 +833,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “ziyaretçiler daktilonun tıkırtısını çok hoş buluyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · eslestirme
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: canlanan sahne başka bir olayı gösterir; Harfi harfiyen resmi büyütür ve başını kaşır.
     - **Sözcük** ← tatlı
     - **Gerçek anlamı** ← şeker tadında olan
     - **Bu cümledeki anlamı** ← hoşa giden, sevimli olan
@@ -793,6 +841,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
     - ✘ gürültülü → Sözcük — `E_DRIFT`: 'Gürültülü' sesi rahatsız edici gösterir; ileti tıkırtının hoşa gitmesi.
     - ✘ şeker tadında olan → Bu cümledeki anlamı — `E_LITERAL`: Şeker tadı sözcüğün gerçek anlamıdır; tıkırtının tadı olmaz, cümlede başka bir anlam taşır.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Daktilonun tatlı tıkırtısı ziyaretçileri gülümsetiyor.
     - ✘ hoşuna gidiyor — `E_FLAT`: Çekirdek ileti düz yazıldı; mecaz sözcük kullanılmadı.
@@ -812,17 +861,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 027 · Azalan yardım · Emeği anlatan iletiye uyan Kese kartını seçip deyimi kalıbıyla kullanma
 
 - **Metin:** D018 — buluş defteri: “Kapaklardan Su Değirmeni”
-- **Görev:** Okul gazetesi Kırmızı Takım için şu iletiyi canlı bir dille yazmak istiyor: Kırmızı Takım değirmeni yapmak için çok emek harcadı. Önce iletiye anlamı uyan Kese kartını seç, sonra gazete cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** deyim_kesesi · **Adımlar:** İletiye anlamı uyan Kese kartını seç. → Gazete cümleni yaz.
+- **Görev:** Okul gazetesi Kırmızı Takım için şu iletiyi canlı bir dille yazmak istiyor: Kırmızı Takım değirmeni yapmak için çok emek harcadı. Önce iletiye anlamı uyan Kese kartını karaktere ver, sonra gazete cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** deyim_kesesi · **Adımlar:** İletiye anlamı uyan Kese kartını karaktere ver. → Gazete cümleni yaz.
 - **Devre:** Deyim Kesesi açılır. 'Ter dökmek' kartı yuvaya oturunca gazete sayfasında değirmen başında alnı terlemiş bir takım çizimi belirir ve lamba yanar. 'İpe un sermek' kartı takılırsa çizimde takım işten kaçıp bahaneler sıralar; ileti ters döner. 'Ter akıttı' gibi kalıbı bozulmuş bir söz yuvaya oturmaz, deyim yuvası kıvılcım çıkarır.
 - **Çözüm:** Kese kartı: ter dökmek — bir iş için çok emek harcamak. Örnek gazete cümlesi: 'Kırmızı Takım değirmeni yapmak için günlerce ter döktü.' Deyim kalıbıyla kullanıldı; takım ve değirmen korundu.
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “çok emek harcadı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ Kese kartı: ter dökmek — bir iş için çok emek harcamak
     - ✘ Kese kartı: ipe un sermek — istemediği bir işi yapmamak için bahaneler bulmak — `E_MISUSE`: Bu kart işten kaçmayı anlatır; Kırmızı Takım ise işe çok emek verdi.
     - ✘ Kese kartı: havadan sudan konuşmak — önemsiz, gelişigüzel konulardan söz etmek — `E_MISUSE`: Bu kart boş konuşmayı anlatır; iletide konuşma değil emek var.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - **Alanlar:** Gazete cümlen:
     - **Örnek cevap:** Kırmızı Takım değirmeni yapmak için günlerce ter döktü.
     - ✘ ter akıt|terler döktü — `E_FORM`: Deyimdeki sözcükler değişti; kalıp korunmadı.
@@ -842,19 +893,21 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 028 · Hatalı devre · Anlamı iletiye uymayan deyimi seçen devreyi bulup mecazla düzeltme
 
 - **Metin:** D018 — buluş defteri: “Kapaklardan Su Değirmeni”
-- **Görev:** Harfi ile Kıvılcım, buluş defterinin son cümlesindeki iletiyi fuar kapanış duyurusunda örtük söylemek için birer devre kurdu. Biri hatalı. Hatalı devreyi ve nedenini seç, sonra duyuru için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** devre_tezgahi · **Adımlar:** İki devreyi karşılaştır. → Hatalı devreyi ve nedenini seç. → Duyuru için kendi örtük cümleni yaz.
+- **Görev:** Harfi ile Kıvılcım, buluş defterinin son cümlesindeki iletiyi fuar kapanış duyurusunda örtük söylemek için birer devre kurdu. Biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra duyuru için kendi örtük cümleni yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** devre_tezgahi · **Adımlar:** İki devreyi karşılaştır. → Test lambasıyla hatalı devreyi ve nedenini bul. → Duyuru için kendi örtük cümleni yaz.
 - **Devre:** İki devre yan yana durur. Kıvılcım'ın devresinde 'burnu havada olmak' kartı takılıdır; duyuru panosunda değirmen standı burnunu havaya dikip öteki standlara tepeden bakan bir karaktere döner, lamba kırmızı yanar. Harfi'nin devresinde mecaz modülü takılıdır: 'kalbi' sözcüğü, fuar haritasının ortasında atan bir ışık olarak belirir. Öğrenci hatalı devreyi ve nedenini seçip kendi cümlesini takınca lamba yeşil yanar.
 - **Çözüm:** Hatalı devre Kıvılcım'ın: 'burnu havada olmak' kendini başkalarından üstün görmek demektir, ilgi görmek değil. Örnek duyuru cümlesi: 'Su değirmeni standı bu yıl fuarın kalbi oldu.' ('Kalbi' bir yerin en canlı, en önemli bölümü anlamıyla.) Başka uygun örtük ifadeleri yetişkin kabul eder.
 - **Kanıt:** cümle [6] (0 = başlık; 100+ = ikinci metin) — “fuarın en çok ilgi gören yeri oldu”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - ✔ Kıvılcım'ın devresi hatalı: 'burnu havada olmak' üstünlük taslamaktır, ilgi görmek değil.
     - ✘ Harfi'nin devresi hatalı: bir standın gerçekten atan bir kalbi olmaz. — `E_LITERAL`: 'Kalbi' burada gerçek anlamıyla değil, bir yerin en canlı bölümü anlamıyla kullanıldı.
     - ✘ Kıvılcım'ın devresi hatalı: deyimin kalıbı bozulmuş, sözcüklerin yeri değişmiş. — `E_FORM`: Kıvılcım kalıbı doğru kullandı; sorun kalıpta değil, deyimin anlamında.
     - _Gösterilen — Kıvılcım:_ Unsur: deyim — burnu havada olmak Ürün: Su değirmeni standının burnu havada oldu.
     - _Gösterilen — Harfi:_ Unsur: mecaz — kalbi (gerçek anlamı: vücuda kan pompalayan organ; bu cümlede: bir yerin en canlı, en önemli bölümü) Ürün: Su değirmeni standı bu yıl fuarın kalbi oldu.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - **Alanlar:** Duyuru için kendi cümlen:
     - **Örnek cevap:** Su değirmeni standı bu yıl fuarın kalbi oldu.
     - ✘ burnu havada — `E_MISUSE`: Anlamı iletiye uymayan deyim yine kullanıldı.
@@ -873,18 +926,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 029 · Bağımsız · Birlikte çalışmayı anlatan iletiye uyan deyimi seçip afiş cümlesinde yardımsız kullanma
 
 - **Metin:** D019 — hikâye: “Bahçenin Köşesindeki Böcek Oteli”
-- **Görev:** Doğa ve bilim standı, böcek otelini tanıtan bir afiş hazırlıyor. İleti: Altıncı sınıflar böcek otelini birlikte, yardımlaşarak kurdu. İletiye anlamı uyan Kese kartını seç, sonra afiş cümleni deyimin kalıbını bozmadan yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** deyim_kesesi · **Adımlar:** İletiye anlamı uyan Kese kartını seç. → Afiş cümleni yaz.
+- **Görev:** Doğa ve bilim standı, böcek otelini tanıtan bir afiş hazırlıyor. İleti: Altıncı sınıflar böcek otelini birlikte, yardımlaşarak kurdu. İletiye anlamı uyan Kese kartını karaktere ver, sonra afiş cümleni deyimin kalıbını bozmadan yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** deyim_kesesi · **Adımlar:** İletiye anlamı uyan Kese kartını karaktere ver. → Afiş cümleni yaz.
 - **Devre:** Deyim Kesesi açılır; dört kart görünür. Öğrencinin seçtiği kart deyim yuvasına oturunca afişte çocuklar kartın anlattığını yapar: 'el ele vermek' kartında el ele tutuşup tuğla ve kozalak taşıyan bir sınıf belirir ve lamba yanar. 'Yerinde saymak' takılırsa afişteki otel hiç yükselmez; 'kulak asmamak' takılırsa çocuklar birbirini dinlemez. Kalıbı bozulmuş söz yuvaya oturmaz.
 - **Çözüm:** Kese kartı: el ele vermek — bir işi birlikte, yardımlaşarak yapmak. Örnek afiş cümlesi: 'Altıncı sınıflar böcek otelini kurmak için el ele verdi.' Deyimin anlamı iletiye uyuyor, kalıbı bozulmadı; altıncı sınıflar ve böcek oteli korundu.
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “birlikte, yardımlaşarak kurdu”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Kese kartı: el ele vermek — bir işi birlikte, yardımlaşarak yapmak
     - ✘ Kese kartı: kulak asmamak — söyleneni önemsememek, dikkate almamak — `E_MISUSE`: Bu kart söyleneni önemsememeyi anlatır; iletide birlikte çalışma var.
     - ✘ Kese kartı: yerinde saymak — hiç ilerleme gösterememek — `E_MISUSE`: Bu kart ilerleyememeyi anlatır; oysa otel kısa sürede kuruldu.
     - ✘ Modül takma, düz yaz: Altıncı sınıflar böcek otelini birlikte ve yardımlaşarak kurdu. — `E_FLAT`: Modül takılmazsa afiş düz kalır; ileti doğru ama örtük ifade yok.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Altıncı sınıflar böcek otelini kurmak için el ele verdi.
   - ⚡ **Devre:**
@@ -909,10 +964,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “Tekerleği ölçü aracı olarak kullanmak çok akıllıca bir fikir”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır.
     - **Alanlar:** Sözcük: | Gerçek anlamı: | Başlıktaki anlamı:
     - **Örnek cevap:** Sözcük: parlak; gerçek anlamı: ışığı çok yansıtan; başlıktaki anlamı: çok akıllıca ve başarılı
     - ✘ boya|cila — `E_LITERAL`: Sözcük gerçek anlamıyla (parlaklık) kullanıldı.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır.
     - **Alanlar:** Gazete başlığın:
     - **Örnek cevap:** Jüri, tekerleği bir ölçü aracına çeviren parlak fikri alkışladı.
   - ⚡ **Devre:**
@@ -935,17 +992,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 031 · Model (Ilgın gösterir) · Yönerge bağlamında açık ifadenin gerektiğine gerekçesiyle karar verme
 
 - **Metin:** D100 — diyalog: “Kolye Dizen Robot İnci”
-- **Görev:** Ilgın Hanım, İnci'yi ilk kez çalıştıracak altıncı sınıflar için bir yönerge kartı hazırlıyor; Kıvılcım ise karta süslü bir söz yazmak istiyor. Ilgın Hanım'ın sesli düşünmesini izle. Sonra Bağlam Kadranı'nı sen çevir ve karta girecek cümleyi seç.
-- **Araç:** baglam_kadrani · **Adımlar:** Kartı kimin, ne için okuyacağını incele → Bağlam Kadranı'nı çevir ve gerekçeyi seç → Karta girecek cümleyi seç
+- **Görev:** Ilgın Hanım, İnci'yi ilk kez çalıştıracak altıncı sınıflar için bir yönerge kartı hazırlıyor; Kıvılcım ise karta süslü bir söz yazmak istiyor. Ilgın Hanım'ın sesli düşünmesini izle. Sonra Bağlam Kadranı'nı sen çevir ve karta girecek cümleyi meydan panosuna as.
+- **Araç:** baglam_kadrani · **Adımlar:** Kartı kimin, ne için okuyacağını incele → Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak → Karta girecek cümleyi meydan panosuna as
 - **Devre:** Kadran “örtük”e çevrilirse devre ısınır: karttaki süslü sözü okuyan öğrenci makarayı takmayı atlar, Harfi'nin ekranında İnci boşluğa boncuk dizmeye çalışır. Kadran “açık”ta olunca iki adım (ip makarası, yeşil düğme) doğru sırayla cümlede durduğu için Test Lambası yanar.
 - **Çözüm:** Kadran: açık. Yönerge her zaman açık yazılır, çünkü okur adımları harfiyen uygular. Kart: “Önce ip makarasını robotun koluna takın, sonra yeşil düğmeye basın.”
 - **Kanıt:** cümle [5, 6] (0 = başlık; 100+ = ikinci metin) — “önce ip makarasını robotun koluna takmalarını”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Açık: Kartı okuyan öğrenci adımları harfiyen uygulayacak; sıra ve düğme net yazılmalı.
     - ✘ Örtük: Altıncı sınıflar renkli sözleri daha çok sever, bu yüzden kart da eğlenceli ve süslü olmalı. — `E_CONTEXT`: Yönerge eğlendirmek için değil, adımı doğru yaptırmak için yazılır.
     - ✘ Açık: Kartta yer az olduğu için kısa ve düz yazmak gerekir. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; kip yer darlığına göre değil, okurun adımları uygulayacak olmasına göre seçilir.
   - Adım 2 (Açık İfade) · secim
+    - _dünyada:_ `hang` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - ✔ Önce ip makarasını robotun koluna takın, sonra yeşil düğmeye basın.
     - ✘ İnci'nin sofrasını kurun, sonra yeşil düğmeyle onu tatlı uykusundan nazikçe uyandırın. — `E_CONTEXT`: Yönergede sofra ve uyku sözü adımı gizler; okur makarayı takması gerektiğini anlamaz.
     - ✘ Yeşil düğmeye basın ve İnci'nin boncukları dizmesini izleyin. — `E_KERNEL`: İp makarasını takma adımı düşmüş; ileti eksik kaldı ve robot boşlukta çalışır.
@@ -963,21 +1022,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 032 · Rehberli · Afiş bağlamında örtük ifadeye karar verip Kese deyimiyle titizliği anlatma
 
 - **Metin:** D100 — diyalog: “Kolye Dizen Robot İnci”
-- **Görev:** Duru, fuar afişinde İnci'nin boncukları ne kadar titiz dizdiğini anlatmak istiyor. Bağlam Kadranı'nı çevir, Deyim Kesesi'nden iletiye uyan kartı seç ve afiş cümlesini seç. Kese kartlarının arkasında anlamları yazılı.
-- **Araç:** deyim_kesesi · **Adımlar:** Bağlam Kadranı'nı çevir → Deyim Kesesi'nden kart seç → Afiş cümlesini seç
+- **Görev:** Duru, fuar afişinde İnci'nin boncukları ne kadar titiz dizdiğini anlatmak istiyor. Bağlam Kadranı'nı çevir, Deyim Kesesi'nden iletiye uyan kartı karaktere ver ve afiş cümlesini Kalıp Kilidi'ne oturt. Kese kartlarının arkasında anlamları yazılı.
+- **Araç:** deyim_kesesi · **Adımlar:** Bağlam Kadranı'nı çevir → Deyim Kesesi'nden bir kartı karaktere ver → Afiş cümlesini Kalıp Kilidi'ne oturt
 - **Devre:** Kadran örtüğe dönünce Deyim Kesesi açılır. Anlamı iletiye uyan kart yuvaya oturunca Harfi'nin ekranında İnci'nin boncuğu dikkatle incelediği resim belirir. “İpe un sermek” takılırsa ekranda işten kaçan bir robot görünür; kalıbı bozuk kart yuvaya hiç oturmaz.
 - **Çözüm:** Kadran: örtük (afiş). Kart: kılı kırk yarmak (en küçük ayrıntıya kadar titiz davranmak). Afiş: “İnci, boncukları dizerken kılı kırk yarar.”
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “en küçük ayrıntıyı bile atlamadı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Örtük: Afiş ziyaretçinin dikkatini çekmeli; titizliği bir deyimle anlatmak akılda kalır.
     - ✘ Açık: Afişte her şey bir ölçüm sayfasındaki satırlar gibi düz ve sayılarla yazılmalı. — `E_CONTEXT`: Afiş yönerge ya da ölçüm sayfası değildir; ziyaretçinin dikkatini çekmek için örtük söz uygundur.
     - ✘ Örtük: Afişte ne yazdığı önemli değil, yeter ki renkli olsun. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de ileti, yani İnci'nin titizliği korunmalıdır.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ deyim: kılı kırk yarmak (en küçük ayrıntıya kadar titiz davranmak)
     - ✘ deyim: ipe un sermek (istemediği bir işi yapmamak için bahaneler bulmak) — `E_MISUSE`: Bu deyim işten kaçmak için bahane bulmaktır; İnci işten kaçmıyor.
     - ✘ deyim: bir çırpıda (hiç duraksamadan, çabucak) — `E_MISUSE`: Bu deyim çabukluğu anlatır; Duru'nun iletisi hız değil titizliktir.
   - Adım 3 (Örtük İfade) · secim
+    - _dünyada:_ `lock` → `kalip_kilidi` — Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ İnci, boncukları dizerken kılı kırk yarar.
     - ✘ İnci, boncukları dizerken kılı kırk böler. — `E_FORM`: Deyimin kalıbı bozulmuş; Kesede “kılı kırk yarmak” yazar, “böler” denmez.
     - ✘ İnci, boncukları ipe çok dikkatli ve özenli bir biçimde dizer. — `E_FLAT`: Cümle doğru ama düz kaldı; afiş için örtük ifade istenmişti.
@@ -998,16 +1060,18 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 
 - **Metin:** D101 — buluş defteri: “Akıllı Sebilin Deneme Günleri”
 - **Görev:** Nehir, akıllı sebilin denemesini perşembe günü fuar jürisine bir raporla bildirecek. Defterinde ise sebilin görevliye “göz kırptığını” yazmış. Bağlam Kadranı'nı çevir, sonra rapora girecek cümleyi kendin yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** baglam_kadrani · **Adımlar:** Bağlam Kadranı'nı çevir ve gerekçeyi seç → Örtük sözü bul ve iletisini düşün → Rapor cümlesini açık yaz
+- **Araç:** baglam_kadrani · **Adımlar:** Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak → Örtük sözü bul ve iletisini düşün → Rapor cümlesini açık yaz
 - **Devre:** Rapor Harfi'nin ekranına düşer: “göz kırptı” sözü kalırsa ekranda göz kırpan bir sebil çizilir ve jüri sebilin gözü olduğunu sanar. Kadran açıkta, kırmızı ışık, görevli ve damacananın değiştirilmesi cümlede olunca ekran gerçek resme döner ve lamba yanar.
 - **Çözüm:** Kadran: açık (rapor). Örnek: “Teneffüste damacana boşalınca sebil kırmızı yandı, görevli de bunu görüp damacanayı değiştirdi.” Eşdeğer cümleler kabul edilir; “göz kırptı” kalmamalı.
 - **Kanıt:** cümle [3, 4] (0 = başlık; 100+ = ikinci metin) — “kırmızı ışığıyla görevliye göz kırptı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Açık: Rapor jüriye denemede gerçekten ne olduğunu bildirir; göz kırpma jüriyi yanıltır.
     - ✘ Örtük: Jüri de bir okurdur; göz kırpan sevimli sebil onu gülümsetir ve hatırlatır. — `E_CONTEXT`: Rapor her zaman açık yazılır; jüri sebilin ne yaptığını harfiyen öğrenmelidir.
     - ✘ Açık: Jüri üyeleri çocuk olmadığı için açık yazmak gerekir. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; raporun açık yazılmasının nedeni okurun yaşı değil, bilgiyi doğru bildirmesidir.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - **Alanlar:** Rapora girecek açık cümlen:
     - **Örnek cevap:** Teneffüste damacana boşalınca sebil kırmızı yandı, görevli de bunu görüp damacanayı değiştirdi.
     - ✘ göz kırp — `E_STILLFIG`: Göz kırpma örtük parçadır; raporda kalmamalı.
@@ -1029,27 +1093,31 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 034 · Hatalı devre · Afiş için kurulan iki devreden bağlama uymayanı bulup düzeltme
 
 - **Metin:** D102 — haber: “Hışır Okul Yolunu Süpürdü”
-- **Görev:** Harfi ile Kıvılcım, Hışır'ın standına asılacak afiş için birer devre kurdu; biri hatalı. Hatalı devreyi ve nedenini bul, sonra kadranı, modülü ve afiş cümlesini doğru seç. İpucu yalnız istersen açılır.
-- **Araç:** baglam_kadrani · **Adımlar:** İki devreyi karşılaştır → Hatalı devreyi ve nedenini seç → Kadranı, modülü ve afiş cümlesini doğru seç
+- **Görev:** Harfi ile Kıvılcım, Hışır'ın standına asılacak afiş için birer devre kurdu; biri hatalı. Test lambasıyla hatalı devreyi ve nedenini bul, sonra kadranı doğru çevir, modülü tezgâha tak ve afiş cümlesini meydan panosuna as. İpucu yalnız istersen açılır.
+- **Araç:** baglam_kadrani · **Adımlar:** İki devreyi karşılaştır → Test lambasıyla hatalı devreyi ve nedenini bul → Kadranı doğru çevir, modülü tezgâha tak ve afiş cümlesini meydan panosuna as
 - **Devre:** Harfi kadranı açığa çevirdiği için afiş devresi ısınır ve ziyaretçi düz cümleyi görmeden geçer. Kıvılcım'ın devresinde kişileştirme modülünün iki yuvası (Hışır, yapraklarla inatlaşmak) doludur ve Hışır ile yol cümlede durur; lamba yalnız bu devrede yanar.
 - **Çözüm:** Hatalı devre Harfi'nin: afiş için kadran açık, ürün düz. Doğrusu: kadran örtük; kişileştirme (Hışır – yapraklarla inatlaşmak); “Hışır, yapraklarla inatlaşıp okul yolunu öğrencilerden önce açtı.”
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “giriş yolunun tamamını süpürdü”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: modül takılır ama iletiyle uyuşmaz, karakter tuhaf bir tepki verir; canlanan sahne başka bir olayı gösterir.
     - ✘ Kıvılcım'ın devresi hatalı: Hışır bir makine olduğu için ona insana özgü bir davranış verilemez. — `E_DEVICE`: Hışır insan değil; ona insana özgü inatlaşmayı vermek kişileştirmedir ve afişe uyar.
     - ✔ Harfi'nin devresi hatalı: afiş için kadranı açığa çevirmiş, ürünü de düz kalmış.
     - ✘ Kıvılcım'ın devresi hatalı: ileti kaymış, cümlede Hışır'ın yolu açtığı hiç anlaşılmıyor. — `E_DRIFT`: Kıvılcım'ın cümlesinde Hışır da yol da öğrencilerden önce açılması da duruyor; ileti kaymamış.
     - _Gösterilen — Harfi:_ Kadran: açık (her cümle düz olmalı) Modül: yok Afiş: Hışır sabah okul yolunu temizledi.
     - _Gösterilen — Kıvılcım:_ Kadran: örtük (afiş dikkat çekmeli) Modül: kişileştirme — Hışır / yapraklarla inatlaşıp Afiş: Hışır, yapraklarla inatlaşıp okul yolunu öğrencilerden önce açtı.
   - Adım 2 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Afişteki her cümle bir rapor gibi düz olmalı. — `E_CONTEXT`: Afiş rapor değildir; dikkat çekmek için örtük söz bu bağlama uyar.
     - ✔ Örtük: Afiş, Hışır'ın sabahki başarısını ziyaretçinin aklında canlı bir resimle bırakmalı.
     - ✘ Örtük: Afişte iletinin doğru olması gerekmez, ziyaretçiyi güldüren güzel bir süs yeter. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük ifadede de Hışır'ın yolu açtığı iletisi korunmalıdır.
   - Adım 3 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ kişileştirme: Hışır – yapraklarla inatlaşmak
     - ✘ kişileştirme: kulüp üyeleri – yapraklarla inatlaşmak — `E_HUMAN`: Kulüp üyeleri insandır; insana insana özgü davranış vermek kişileştirme olmaz.
     - ✘ deyim: burnu havada olmak (kendini başkalarından üstün görmek) — `E_MISUSE`: Bu deyim kendini üstün görmek demektir; Hışır'ın yolu açması iletisine uymaz.
   - Adım 4 (Örtük İfade) · secim
+    - _dünyada:_ `hang` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; canlanan sahne başka bir olayı gösterir.
     - ✘ Hışır sabah okul yolunu temizledi. — `E_FLAT`: Bu cümle düz; afiş için örtük ifade istenmişti.
     - ✘ Hışır, yapraklarla inatlaşıp bütün sonbaharı okulumuzdan çok uzaklara kovdu. — `E_DRIFT`: Hışır sonbaharı kovmadı, yalnız yolu açtı; ileti kaydı.
     - ✔ Hışır, yapraklarla inatlaşıp okul yolunu öğrencilerden önce açtı.
@@ -1070,16 +1138,18 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 
 - **Metin:** D103 — günlük: “Pencere Önünde Dans Eden Çiçek”
 - **Görev:** Emir'in günlüğündeki gözlem fen sınıfının panosundaki ölçüm sayfasına geçecek. Önce Bağlam Kadranı'nı çevir, sonra sayfaya girecek cümleyi kendin yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** baglam_kadrani · **Adımlar:** Bağlam Kadranı'nı çevir ve gerekçeyi seç → Ölçüm sayfasına girecek cümleyi yaz
+- **Araç:** baglam_kadrani · **Adımlar:** Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak → Ölçüm sayfasına girecek cümleyi yaz
 - **Devre:** Kadran örtükte kalırsa devre ısınır: panoyu okuyan öğrenci çiçeğin gerçekten tavana yapıştığını sanır. Abartı (“yerinden fırlayıp tavana yapışacak”) cümlede kalırsa Harfi'nin ekranında tavana yapışmış bir çiçek belirir. Öğleden sonra, sabah ve hız bilgisi açık yazılınca lamba yanar.
 - **Çözüm:** Kadran: açık (ölçüm). Örnek: “Güneş öğleden sonra çok güçlüydü ve çiçek çok hızlı sallandı; sabah ise çiçek neredeyse hiç sallanmadı.” Eşdeğer cümleler kabul edilir; abartı kalmamalı.
 - **Kanıt:** cümle [2, 4] (0 = başlık; 100+ = ikinci metin) — “yerinden fırlayıp tavana yapışacak sandım”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Örtük: Panoyu okuyanlar tavana yapışan çiçeği daha kolay hatırlar, sayfa da renklenir. — `E_CONTEXT`: Ölçüm bilgisi hiçbir zaman örtük yazılmaz; tavana yapışan çiçek okuru yanıltır.
     - ✘ Açık: Günlükteki cümle çok uzun olduğu için kısaltmak gerekir. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; açık yazmanın nedeni uzunluk değil, ölçümün doğru bildirilmesidir.
     - ✔ Açık: Ölçüm bilgisi panoyu okuyan herkese olduğu gibi, doğrudan verilmeli.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - **Alanlar:** Ölçüm sayfasına girecek açık cümlen:
     - **Örnek cevap:** Güneş öğleden sonra çok güçlüydü ve çiçek çok hızlı sallandı; sabah ise çiçek neredeyse hiç sallanmadı.
     - ✘ fırlayıp|yapışacak — `E_STILLFIG`: Abartı açık ölçüm cümlesinde kalmış.
@@ -1101,20 +1171,23 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 
 - **Metin:** D104 — duyuru: “Gözcü ile Gökyüzü Gecesi”
 - **Görev:** Gözlem kulübü ailelere bir davetiye gönderecek: kulüp, perşembe akşamki gözlem gecesinde aileleri büyük bir istekle bekliyor. Bağlamı belirle, kullanacağın unsuru yaz ve davetiye cümlesini kendin kur. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** baglam_kadrani · **Adımlar:** Bağlam Kadranı'nı çevir ve gerekçeyi seç → Kullanacağın unsuru yaz → Davetiye cümlesini yaz
+- **Araç:** baglam_kadrani · **Adımlar:** Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak → Kullanacağın unsuru yaz → Davetiye cümlesini yaz
 - **Devre:** Kadran örtüğe dönünce Kese açılır. “Dört gözle beklemek” kartı yuvaya oturunca davetiyede kapıda gülümseyen kulüp üyeleri belirir. “Göz atmak” takılırsa Harfi'nin ekranında ailelerin gökyüzüne bir an bakıp gittiği resim çıkar; “üç gözle” yazılırsa kart yuvaya oturmaz.
 - **Çözüm:** Kadran: örtük (davetiye). Unsur: deyim — dört gözle beklemek. Örnek: “Gözcü ve kulübümüz, perşembe akşamki gözlem gecesinde sizi dört gözle bekliyor.” Perşembe akşamı ve gözlem gecesi korunmalı.
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “aileleri ne kadar büyük bir istekle beklediği”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Davetiye bir yönerge gibi yalnız gün ve yer bildirmeli. — `E_CONTEXT`: Davetiye yönerge değildir; ailelere duyulan isteği anlatmak için örtük söz uygundur.
     - ✔ Örtük: Davetiye ailelere kulübün sevincini ve isteğini sıcak bir sözle duyurmalı.
     - ✘ Örtük: Davetiyede gün ve yer yazmaya hiç gerek yok, ailelerin aklında kalan güzel bir söz yeter. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de perşembe akşamı ve gözlem gecesi korunmalıdır.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - **Alanlar:** Kullanacağın unsur ve parçaları:
     - **Örnek cevap:** deyim: dört gözle beklemek (bir şeyi büyük bir istekle beklemek)
     - ✘ göz atmak — `E_MISUSE`: Göz atmak kısaca bakmaktır; istekle beklemek değildir.
   - Adım 3 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - **Alanlar:** Davetiye cümlen:
     - **Örnek cevap:** Gözcü ve kulübümüz, perşembe akşamki gözlem gecesinde sizi dört gözle bekliyor.
     - ✘ büyük bir istekle — `E_FLAT`: İleti düz yazılmış; örtük söz yok.
@@ -1147,14 +1220,17 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “ince ince ve çok hızlı katlıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Örtük: Afiş, Kağıtçık'ın hızını ve ustalığını gezenlerin aklında bir resimle bırakmalı.
     - ✘ Açık: Harfi'nin cümlesi doğru olduğu için afişte hiçbir sözcüğü değişmeden aynen kalmalı. — `E_CONTEXT`: Cümle doğru ama afiş için düz kalıyor; afişte dikkat çeken örtük söz uygundur.
     - ✘ Örtük: Afişte kâğıt sözcüğü geçmese de olur. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de Kağıtçık'ın kâğıdı katlaması iletisi korunmalıdır.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - **Alanlar:** Kullanacağın unsur ve parçaları:
     - **Örnek cevap:** benzetme: Kağıtçık (benzetilen) – bir sihirbazın elleri (benzeyen) – hızlı ve ustaca iş görmesi (ortak yön) – gibi
     - ✘ ^benzetme$ — `E_PARTS`: Yalnız unsurun adı yazılmış; yuvalar boş.
   - Adım 3 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Kağıtçık, kâğıtları bir sihirbazın elleri gibi hızla ve özenle katlıyor.
     - ✘ ^Kağıtçık hızlı katlar\.?$ — `E_FLAT`: Harfi'nin düz cümlesi aynen kalmış.
@@ -1181,10 +1257,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [1, 2, 3] (0 = başlık; 100+ = ikinci metin) — “bir fırıldak gibi dönüyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Örtük: “Tango fırtınası” sözü ziyaretçiyi daha çok etkiler ve pistten uzak tutar. — `E_CONTEXT`: Güvenlik notu her zaman açık yazılır; fırtına sözü nerede durulacağını söylemez.
     - ✔ Açık: Güvenlik notu, pistin yanındakilere nerede durmaları gerektiğini doğrudan söylemeli.
     - ✘ Açık: Not küçük bir kâğıda yazılacağı için süse yer yok. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; güvenlik notu kâğıt küçük olduğu için değil, uyarıyı doğru vermek için açık yazılır.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - **Alanlar:** Güvenlik notun:
     - **Örnek cevap:** Tango dönerken kolları iki yana açılır; çarpmaması için sarı şeridin dışında durun.
     - ✘ fırıldak — `E_STILLFIG`: Benzetme açık notta hâlâ kalmış.
@@ -1211,6 +1289,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Çözüm:** Örnek: “Siyah çizgiyi izleyen robotların yarışının başlamasına çok az kaldı.” Kese kartı: eli kulağında olmak = olmasına çok az kalmış olmak. Deyim tekrar edilmemeli.
 - **Kanıt:** cümle [1] (0 = başlık; 100+ = ikinci metin) — “Yarışının Eli Kulağında”
 - **Etkileşim (yazma) — cevap anahtarı:**
+  - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır.
   - **Alanlar:** Harfi'ye yazacağın açık cümle:
   - **Örnek cevap:** Siyah çizgiyi izleyen robotların yarışının başlamasına çok az kaldı.
   - ✘ eli kulağında — `E_STILLFIG`: Deyim açık cümlede kalmış.
@@ -1230,22 +1309,25 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 040 · Vaka · Küçüklük ile büyük işi karşıtlıkla afişe yazma
 
 - **Metin:** D108 — fuar kartı: “Bulucu Kayıp Kitabın İzinde”
-- **Görev:** Bulucu'nun afişinde robotun küçüklüğü ile yaptığı büyük iş bir arada anlatılacak. Bağlamı belirle, Modül Rafı'ndan uygun unsuru seç ve afiş cümlesini kendin yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** modul_rafi · **Adımlar:** Bağlamı belirle → Modül Rafı'ndan unsuru seç → Afiş cümlesini yaz
+- **Görev:** Bulucu'nun afişinde robotun küçüklüğü ile yaptığı büyük iş bir arada anlatılacak. Bağlamı belirle, Modül Rafı'ndan uygun unsuru al, tezgâha tak ve afiş cümlesini kendin yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** modul_rafi · **Adımlar:** Bağlamı belirle → Modül Rafı'ndan unsuru al, tezgâha tak → Afiş cümlesini yaz
 - **Devre:** Karşıtlık modülünün iki kutbu dolunca afişte minicik bir robot dev raflar arasında belirir. Kutuplardan birine “ama” konursa yuva kıvılcım çıkarmaz; karşıt olmayan iki sözcük takılırsa resim belirmez. Harfi'nin düz cümlesi takılırsa afiş soluk kalır.
 - **Çözüm:** Kadran: örtük (afiş). Unsur: karşıtlık (küçücük – koca kütüphane). Örnek: “Küçücük Bulucu, koca kütüphanede kaybolan her kitabı buluyor.” Eşdeğer karşıtlıklar kabul edilir.
 - **Kanıt:** cümle [1, 2] (0 = başlık; 100+ = ikinci metin) — “kütüphanenin bütün raflarını tek tek dolaşabiliyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Afiş bir kütüphane raporu gibi yazılmalı. — `E_CONTEXT`: Afiş rapor değildir; gezenlerin dikkatini çekmek için örtük söz uygundur.
     - ✘ Örtük: Afişte Bulucu'nun kitap bulduğunu söylemeye gerek yok, küçük ve sevimli olduğunu söylemek yeter. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de Bulucu'nun kaybolan kitabı bulması korunmalıdır.
     - ✔ Örtük: Afiş, küçük robotun büyük işini gezenlere çarpıcı bir sözle göstermeli.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: sokağın iki ucu aynı renkte kalır; Kese kartı yanlış resmi canlandırır, karakter itiraz eder; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✘ karşıtlık: küçük – hızlı — `E_OPPOSE`: Küçük ile hızlı karşıt kavramlar değildir; karşıtlık için iki karşıt kutup gerekir.
     - ✔ karşıtlık: küçücük Bulucu – koca kütüphane
     - ✘ deyim: burnu havada olmak (kendini başkalarından üstün görmek) — `E_MISUSE`: Bu deyim kendini üstün görmek demektir; Bulucu'nun küçüklüğünü ve büyük işini anlatmaz.
     - ✘ abartma: Bulucu bir saniyede bin kitabı yerine koyar — `E_FACTBEND`: Robotun hızı bir ölçümdür; sayı ve süre abartılarak bükülmez.
   - Adım 3 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Küçücük Bulucu, koca kütüphanede kaybolan her kitabı buluyor.
     - ✘ küçük bir robottur — `E_FLAT`: Cümle örtük olmadan düz kalmış.
@@ -1272,14 +1354,17 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “şaşkınlıkla bakakaldı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Afiş, yarışma sonuçlarını sırasıyla bildiren bir rapor gibi yazılmalı. — `E_CONTEXT`: Afiş rapor değildir; izleyenlerin hayranlığını canlı anlatmak için örtük söz uygundur.
     - ✔ Örtük: Afiş, izleyenlerin şaşkınlığını ve hayranlığını canlı bir sözle anlatmalı.
     - ✘ Örtük: Afişte Fil'in adı geçmese de olur, deyim yeter. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de Fil'in hamleleri ve izleyenler korunmalıdır.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - **Alanlar:** Kese kartın:
     - **Örnek cevap:** deyim: ağzı açık kalmak (çok şaşırıp hayran kalmak)
     - ✘ ağzından kaçır — `E_MISUSE`: Bu deyim sır söylemektir, şaşırmak değil.
   - Adım 3 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - **Alanlar:** Afiş cümlen:
     - **Örnek cevap:** Fil'in hamlelerini izleyenlerin ağzı açık kalıyor.
     - ✘ ağzı açık duruyor|ağzı açılıyor — `E_FORM`: Deyimin kalıbı burada bozulmuş.
@@ -1304,21 +1389,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 042 · Model (Ilgın gösterir) · Buluş defteri paragrafında açık kalacak bilgiyi ve örtük söylenecek yeri ayırma
 
 - **Metin:** D110 — buluş defteri: “Defne'nin Kendiliğinden Dolan Kirpi Suluğu”
-- **Görev:** Defne'nin defter sayfası fuarda ziyaretçilere gösterilecek. Ilgın Hanım sayfaya girecek kısa paragrafı sesli düşünerek kuruyor. Sen Bağlam Kadranı'nı çevir; sonra modülü ve paragrafı seç.
-- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle → Bağlam Kadranı'nı çevir → Modülü seç → Paragrafı seç
+- **Görev:** Defne'nin defter sayfası fuarda ziyaretçilere gösterilecek. Ilgın Hanım sayfaya girecek kısa paragrafı sesli düşünerek kuruyor. Sen Bağlam Kadranı'nı çevir; sonra modülü tezgâha tak ve paragraf sayfasını Buluş Defteri'ne tak.
+- **Araç:** devre_tezgahi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle → Bağlam Kadranı'nı çevir → Modülü raftan al, tezgâha tak → Paragraf sayfasını Buluş Defteri'ne tak
 - **Devre:** Kadran üç konumludur. “Hem açık hem örtük”e dönünce Buluş Defteri iki yuvalı açılır: üstte açık kalması gereken çalışma adımı, altta örtük söz. Suluğun nasıl dolduğu örtüğe gömülürse defter sayfası bulanıklaşır ve Harfi'nin ekranında sihirli bir çeşme belirir; ikisi yerinde olunca lamba yanar.
 - **Çözüm:** Kadran: hem açık hem örtük. Açık: “Suluğun kabı boşalınca hazneden yeni su iner.” Örtük (kişileştirme): “Kirpiler de her akşam suluğun önünde sabırla sırasını bekliyor.”
 - **Kanıt:** cümle [2, 4] (0 = başlık; 100+ = ikinci metin) — “hazneden kaba yeni su iniyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Örtük: Defter sayfası bir afiş gibi baştan sona süslenmeli. — `E_CONTEXT`: Ziyaretçi suluğun nasıl çalıştığını öğrenemez; çalışma adımı açık kalmalı.
     - ✘ Açık: Ziyaretçi yalnız suluğun nasıl çalıştığını merak eder, kirpilerin ve akşamların hiçbir önemi yoktur. — `E_CONTEXT`: Defter sayfası ziyaretçiye de gösterilecek; kirpilerin hâli örtük söylenince sayfa canlanır.
     - ✔ Hem açık hem örtük: Suluğun çalışma adımı açık kalmalı, kirpilerin hâli örtük söylenebilir.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ kişileştirme: kirpiler – sırasını beklemek
     - ✘ kişileştirme: Defne – sırasını sabırla beklemek — `E_HUMAN`: Defne bir insandır; ona insana özgü davranış vermek kişileştirme olmaz.
     - ✘ deyim: kulak asmamak (söyleneni önemsememek, dikkate almamak) — `E_MISUSE`: Bu deyim söyleneni önemsememektir; kirpilerin suluğa gelmesi iletisine uymaz.
   - Adım 3 (Paragraf) · secim
+    - _dünyada:_ `pin` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✘ Suluk, susamış kirpilere her akşam sihirli bir çeşme açar. Kirpiler de önünde sabırla sırasını bekliyor. — `E_OVERLOAD`: Hazneden su inmesi bilgisi sihirli çeşmenın içine gömülmüş; ziyaretçi suluğun nasıl çalıştığını öğrenemez.
     - ✔ Suluğun kabı boşalınca hazneden yeni su iner. Kirpiler de her akşam suluğun önünde sabırla sırasını bekliyor.
     - ✘ Suluğun kabı boşalınca hazneden yeni su iner. Her akşam suluğa pek çok kirpi gelir ve kaptaki suyu içer. — `E_FLAT`: İki cümle de düz kaldı; sayfayı canlandıracak örtük söz yok.
@@ -1338,21 +1426,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 043 · Rehberli · Çatının işini açık, Defne'nin sevincini Kese deyimiyle örtük yazan paragraf kurma
 
 - **Metin:** D110 — buluş defteri: “Defne'nin Kendiliğinden Dolan Kirpi Suluğu”
-- **Görev:** Defne aynı sayfaya suluğun çatısını da eklemek istiyor: çatı yaprakları nasıl uzak tutuyor ve Defne bunu görünce ne hissetti? Kadranı çevir, Kese kartını seç ve paragrafı başlangıçtan yararlanarak yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** bulus_defteri · **Adımlar:** Bağlam Kadranı'nı çevir → Kese kartını seç → Paragrafı yaz
+- **Görev:** Defne aynı sayfaya suluğun çatısını da eklemek istiyor: çatı yaprakları nasıl uzak tutuyor ve Defne bunu görünce ne hissetti? Kadranı çevir, Kese kartını karaktere ver ve paragrafı başlangıçtan yararlanarak yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** bulus_defteri · **Adımlar:** Bağlam Kadranı'nı çevir → Kese kartını karaktere ver → Paragrafı yaz
 - **Devre:** Kadran “hem açık hem örtük”e dönünce Buluş Defteri açılır. Çatının yaprakları yana kaydırdığı açık yuvada durmazsa ziyaretçi suyun neden temiz kaldığını anlamaz. Kese kartı “ağzı kulaklarına varmak” yuvaya oturunca sayfada gülümseyen Defne belirir; anlamı uymayan kart takılırsa Harfi'nin ekranında kaygılı bir yüz çıkar.
 - **Çözüm:** Kadran: hem açık hem örtük. Açık: “Suluğun eğik çatısı düşen yaprakları yana kaydırır, böylece su temiz kalır.” Örtük: “Rüzgârlı akşam suyu tertemiz gören Defne'nin ağzı kulaklarına vardı.”
 - **Kanıt:** cümle [3, 5] (0 = başlık; 100+ = ikinci metin) — “düşen yapraklar yana kayıyor, su temiz kalıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Hem açık hem örtük: Çatının işi açık anlatılmalı, Defne'nin sevinci bir deyimle verilebilir.
     - ✘ Açık: Defter sayfasında duygu yazılmaz, yalnız bilgi olur. — `E_CONTEXT`: Bu sayfa ziyaretçiye gösterilecek; Defne'nin sevinci örtük söylenince sayfa canlanır.
     - ✘ Örtük: Çatının yaprakları nasıl uzak tuttuğu da bir benzetmeyle anlatılmalı ki sayfa baştan sona renkli olsun. — `E_CONTEXT`: Çatının işi buluşun çalışma bilgisidir; açık kalmazsa ziyaretçi buluşu anlamaz.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✘ deyim: diken üstünde olmak (kaygıyla bekleyip rahat edememek) — `E_MISUSE`: Bu deyim kaygılanmaktır; Defne kaygılı değil, sevinçliydi.
     - ✔ deyim: ağzı kulaklarına varmak (çok sevinip geniş geniş gülümsemek)
     - ✘ deyim: sabrı taşmak (artık dayanamaz duruma gelmek) — `E_MISUSE`: Bu deyim dayanamaz olmaktır; temiz suyu gören Defne'nin sevinciyle uyuşmaz.
   - Adım 3 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; Buluş Defteri'nde ölçüm satırı sise gömülür.
     - **Alanlar:** Açık cümlen (çatı): | Örtük cümlen (Defne'nin sevinci):
     - **Örnek cevap:** Suluğun eğik çatısı düşen yaprakları yana kaydırır, böylece su temiz kalır. Rüzgârlı akşam suyu tertemiz gören Defne'nin ağzı kulaklarına vardı.
     - ✘ ağzı kulağına — `E_FORM`: Deyim Kesedeki kalıbından farklı yazılmış.
@@ -1375,21 +1466,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 044 · Azalan yardım · Pencere açma zamanını açık, kutunun uyarısını konuşturmayla veren paragraf yazma
 
 - **Metin:** D111 — buluş defteri: “Esinti'nin Sarı Işığı”
-- **Görev:** Esinti'yi sınıf arkadaşlarına bir tanıtım yazısıyla anlatacaksın: ışık sarıya dönünce ne zaman ve ne kadar süre pencere açılacağı açık kalmalı, kutunun uyarısı ise örtük bir sözle verilmeli. Kadranı çevir, modülü seç ve paragrafı yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** bulus_defteri · **Adımlar:** Bağlam Kadranı'nı çevir → Modülü seç → Paragrafı yaz
+- **Görev:** Esinti'yi sınıf arkadaşlarına bir tanıtım yazısıyla anlatacaksın: ışık sarıya dönünce ne zaman ve ne kadar süre pencere açılacağı açık kalmalı, kutunun uyarısı ise örtük bir sözle verilmeli. Kadranı çevir, modülü raftan al, tezgâha tak ve paragrafı yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** bulus_defteri · **Adımlar:** Bağlam Kadranı'nı çevir → Modülü raftan al, tezgâha tak → Paragrafı yaz
 - **Devre:** Konuşturma modülünde iki yuva vardır: varlık ve tırnak içindeki söz. Söz yuvası boş kalırsa Esinti yalnız ışık yakar, konuşmaz. Pencerenin ne zaman ve kaç dakika açılacağı açık yuvada durmazsa Harfi'nin ekranında pencereler kendiliğinden açılır; ikisi yerinde olunca lamba yanar.
 - **Çözüm:** Kadran: hem açık hem örtük. Açık: “Kutunun ışığı sarıya dönünce pencereyi beş dakika açın.” Örtük (konuşturma): “O anda Esinti bize “Haydi, sınıfa taze hava gelsin!” diye sesleniyor.” Eşdeğer konuşturmalar kabul edilir.
 - **Kanıt:** cümle [3, 4] (0 = başlık; 100+ = ikinci metin) — “pencereyi beş dakika açtık”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Örtük: Tanıtım yazısının tamamı kutunun ağzından, onun sözleriyle yazılmalı. — `E_CONTEXT`: Pencerenin ne zaman ve ne kadar açılacağı da örtüğe kaçar; arkadaşlar ne yapacağını bilemez.
     - ✔ Hem açık hem örtük: Pencereyi açma zamanı ve süresi açık, kutunun uyarısı örtük yazılmalı.
     - ✘ Açık: Sınıf arkadaşları kutuyu her gün gördüğü ve zaten iyi tanıdığı için hiçbir süse gerek yok. — `E_CONTEXT`: Tanıtım yazısı kutuyu sevdirmeli; uyarının örtük söylenmesi yazıyı akılda kalıcı yapar.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: nesne davranır ama konuşma balonu boş kalır; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✘ konuşturma: Esinti – sarıya dönen ışık (söz yok) — `E_SPEAK`: Konuşturmada varlığa söz verilir; ışığın renk değiştirmesi bir söz değildir.
     - ✘ abartma: Esinti sınıfın havasını yüzde yüz temizler — `E_FACTBEND`: Havanın temizliği bir ölçümdür; yüzdeyle abartılarak bükülmez.
     - ✔ konuşturma: Esinti – “Haydi, sınıfa taze hava gelsin!”
   - Adım 3 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - **Alanlar:** Açık cümlen (ne zaman, ne kadar): | Örtük cümlen (kutunun uyarısı):
     - **Örnek cevap:** Kutunun ışığı sarıya dönünce pencereyi beş dakika açın. O anda Esinti bize “Haydi, sınıfa taze hava gelsin!” diye sesleniyor.
     - ✘ kendiliğinden açılır — `E_OVERLOAD`: Pencere açma bilgisi örtüğe gömülmüş.
@@ -1412,27 +1506,31 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 ### 045 · Hatalı devre · Sayıyı abartıya gömen paragrafı bulup açık bilgi ve abartmayla düzeltme
 
 - **Metin:** D112 — haber: “Teneffüsün Top Avcısı Toparlak”
-- **Görev:** Harfi ile Kıvılcım, Toparlak'ın buluş defteri sayfası için birer paragraf yazdı; biri hatalı. Hatalı paragrafı ve nedenini bul. Sonra kadranı ve modülü seç, doğru paragrafı kendin yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** bulus_defteri · **Adımlar:** İki paragrafı karşılaştır → Hatalı paragrafı ve nedenini seç → Kadranı ve modülü seç → Doğru paragrafı yaz
+- **Görev:** Harfi ile Kıvılcım, Toparlak'ın buluş defteri sayfası için birer paragraf yazdı; biri hatalı. Test lambasıyla hatalı paragrafı ve nedenini bul. Sonra kadranı çevir, modülü raftan alıp tezgâha tak, doğru paragrafı kendin yaz. İpucu yalnız istersen açılır. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** bulus_defteri · **Adımlar:** İki paragrafı karşılaştır → Test lambasıyla hatalı paragrafı ve nedenini bul → Kadranı çevir, modülü raftan alıp tezgâha tak → Doğru paragrafı yaz
 - **Devre:** İki defter sayfası tezgâha konur. Kıvılcım'ın sayfasında “on iki top” bilgisi açık yuvada yoktur; Harfi'nin ekranında bahçedeki bütün toplar bir anda uçuşur ve ölçüm kaybolur. Harfi'nin sayfasında sayı açık yuvada, abartı örtük yuvadadır; lamba yalnız orada yanar.
 - **Çözüm:** Hatalı paragraf Kıvılcım'ın: on iki top bilgisi kaybolmuş. Doğrusu: kadran hem açık hem örtük; abartma; “Toparlak bir teneffüste on iki top topladı ve hepsini top kutusuna bıraktı. Toparlak'ın peşine düştüğü top dünyanın öbür ucuna kaçsa bile kurtulamaz.”
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “on iki topu bulup kapının yanındaki top kutusuna bıraktı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; modül takılır ama iletiyle uyuşmaz, karakter tuhaf bir tepki verir.
     - ✘ Harfi'nin paragrafı hatalı: bir paragrafta sayı ile abartı yan yana duramaz. — `E_CONTEXT`: Karma paragrafta ölçüm açık, abartı örtük olarak yan yana durabilir; Harfi'nin paragrafı tam bunu yapıyor.
     - ✔ Kıvılcım'ın paragrafı hatalı: on iki top bilgisi kaybolmuş, sayının yerine bütün toplar ve bir anda gelmiş.
     - ✘ Kıvılcım'ın paragrafı hatalı: abartma bir buluş defterinde ve fuar sayfasında hiçbir zaman kullanılmaz. — `E_DEVICE`: Abartma bu sayfaya uyar; sorun unsurda değil, açık kalması gereken sayının kaybolmasında.
     - _Gösterilen — Harfi:_ Kadran: hem açık hem örtük Açık parça: Toparlak bir teneffüste on iki top topladı ve hepsini top kutusuna bıraktı. Modül: abartma — dünyanın öbür ucuna kaçsa bile kurtulamaz Paragraf: Toparlak bir teneffüste on iki top topladı ve hepsini top kutusuna bıraktı. Toparlak'ın peşine düştüğü top dünyanın öbür ucuna kaçsa bile kurtulamaz.
     - _Gösterilen — Kıvılcım:_ Kadran: hem açık hem örtük Açık parça: yok Modül: abartma — dünyanın öbür ucuna kaçsa bile kurtulamaz Paragraf: Toparlak bahçedeki bütün topları bir anda topladı. Peşine düştüğü top dünyanın öbür ucuna kaçsa bile kurtulamaz.
   - Adım 2 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Örtük: Buluş defterinde sayılar da abartılırsa sayfa daha eğlenceli olur. — `E_FACTBEND`: Top sayısı bir ölçümdür; örtük yazılırsa ya da büyütülürse okur yanılır.
     - ✔ Hem açık hem örtük: Top sayısı açık kalmalı, Toparlak'ın ustalığı abartıyla anlatılabilir.
     - ✘ Açık: Abartı yalan söylemektir, bu yüzden bir buluş defterinde ve tanıtımda hiç yer almamalı. — `E_CONTEXT`: Abartı yalan değil, okurun bildiği bir büyütmedir; yalnız ölçümün kendisi abartılmaz.
   - Adım 3 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır.
     - ✔ abartma: dünyanın öbür ucuna kaçsa bile kurtulamaz
     - ✘ abartma: Toparlak bir teneffüste bin top topladı — `E_FACTBEND`: Abartılan şey top sayısı, yani bir ölçüm; ölçüm bükülmez.
     - ✘ karşıtlık: top – top kutusu — `E_OPPOSE`: Top ile top kutusu karşıt kavramlar değildir; karşıtlık kurulmaz.
   - Adım 4 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür.
     - **Alanlar:** Açık cümlen (top sayısı): | Örtük cümlen (abartma):
     - **Örnek cevap:** Toparlak bir teneffüste on iki top topladı ve hepsini top kutusuna bıraktı. Toparlak'ın peşine düştüğü top dünyanın öbür ucuna kaçsa bile kurtulamaz.
     - ✘ bütün topları bir anda — `E_OVERLOAD`: On iki top bilgisi örtüğe gömülmüş.
@@ -1461,14 +1559,17 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “her akşam saat altıda balıklara bir kaşık yem veriyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Örtük: Nöbetçiler duyuruyu daha çok okusun diye yem saati de bir benzetmeyle yazılmalı. — `E_CONTEXT`: Yem saati uygulanacak bir bilgidir; benzetmeye gömülürse nöbetçi saati öğrenemez.
     - ✘ Açık: Duyuruda duygu ve resim olmaz, yalnız saat yazılır. — `E_CONTEXT`: Bu duyuru Minnoş'u tanıtır da; robotun balıklara sahip çıkması örtük söylenebilir.
     - ✔ Hem açık hem örtük: Yem saati açık bildirilmeli, Minnoş'un balıkları koruması örtük söylenebilir.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - **Alanlar:** Kullanacağın unsur ve parçaları:
     - **Örnek cevap:** deyim: göz kulak olmak (birini ya da bir şeyi gözetip korumak)
     - ✘ kulak asma — `E_MISUSE`: Bu deyim önemsememektir, korumak değil.
   - Adım 3 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür.
     - **Alanlar:** Duyuru paragrafın:
     - **Örnek cevap:** Minnoş her akşam saat altıda balıklara bir kaşık yem verir. Okul boşalınca da hafta sonu boyunca akvaryuma o göz kulak olur.
     - ✘ ^Minnoş balıklara göz kulak olur — `E_OVERLOAD`: Yem saati paragraftan düşmüş.
@@ -1496,14 +1597,17 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Kanıt:** cümle [2, 5] (0 = başlık; 100+ = ikinci metin) — “cumartesi sabahı spor salonundaki fuarda”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Hem açık hem örtük: Davetin günü ve yeri açık, duvar saatinin eski hâli bir deyimle anlatılabilir.
     - ✘ Örtük: Mektubun tamamı deyimlerle süslenirse kardeş okul daha çok merak eder ve mutlaka gelir. — `E_CONTEXT`: Gün ve yer de örtüğe gömülürse kardeş okul nereye, ne zaman geleceğini bilemez.
     - ✘ Açık: Kardeş okula yazılan mektup resmî bir rapordur. — `E_CONTEXT`: Davet mektubu rapor değildir; duvar saatinin hikâyesi örtük söylenince davet sıcaklaşır.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - **Alanlar:** Kullanacağın unsur ve parçaları:
     - **Örnek cevap:** deyim: gözden düşmek (eskiden gördüğü ilgiyi ve değeri yitirmek)
     - ✘ göze gir — `E_MISUSE`: Bu deyim beğeni kazanmaktır, ilgi yitirmek değil.
   - Adım 3 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - **Alanlar:** Mektup paragrafın:
     - **Örnek cevap:** Dijital saatler çıkınca eski duvar saatimiz gözden düşmüştü, ama biz onu zile bağlayıp yeniden çalıştırdık. Duvar saatimizi cumartesi sabahı spor salonundaki fuarda görmeye bekleriz.
     - ✘ yeniden doğdu — `E_OVERLOAD`: Gün ve yer bilgisi örtük sözde kaybolmuş.
@@ -1530,12 +1634,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 048 · Model (Ilgın gösterir) · Bir deyimin iletisini Harfi'ye sözlü ve açık söyleme
 
 - **Metin:** D115 — diyalog: “Fuar Kapısındaki Şenlik”
-- **Görev:** Harfi, Doruk'un “Çocukların etekleri zil çaldı” sözünü duyunca ekranında zilli etekler belirdi. Ilgın Hanım bu sözü Harfi'ye nasıl açıklayacağını sesli düşünüyor. Sonra Harfi'ye söylenecek açık cümleyi sen seç.
-- **Araç:** harfi_ekrani · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle → Harfi'ye söylenecek açık cümleyi seç
+- **Görev:** Harfi, Doruk'un “Çocukların etekleri zil çaldı” sözünü duyunca ekranında zilli etekler belirdi. Ilgın Hanım bu sözü Harfi'ye nasıl açıklayacağını sesli düşünüyor. Sonra Harfi'ye söylenecek açık cümlenin balonunu sen Harfi'nin ekranına gönder.
+- **Araç:** harfi_ekrani · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle → Harfi'ye söylenecek açık cümlenin balonunu Harfi'nin ekranına gönder
 - **Devre:** Doruk'un sözü Harfi'nin ekranına düşer ve zilli etekler belirir. Açıklamada deyim kalırsa etekler ekrandan gitmez; söz harfiyen söylenirse ekrana ziller dolar. Çocukların sevinip yerinde duramadığı açıkça söylenince ekranda konfetilerin peşinden koşan neşeli çocuklar belirir.
 - **Çözüm:** Doğru: “Çocuklar konfetileri görünce çok sevindi, yerlerinde duramadılar.” Kese kartının anlamı söylenir, deyim tekrar edilmez.
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “Çocukların etekleri zil çaldı”
 - **Etkileşim (secim) — cevap anahtarı:**
+  - _dünyada:_ `send` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır.
   - ✘ Çocukların etekleri zil çaldı, yani konfetileri görünce hepsi çok eğlendi. — `E_STILLFIG`: Deyim açıklamada yine geçiyor; Harfi zilli etekleri görmeye devam eder.
   - ✔ Çocuklar konfetileri görünce çok sevindi, yerlerinde duramadılar.
   - ✘ Çocukların eteklerinde küçük ziller vardı ve koşarken o ziller hep birlikte çalıyordu. — `E_LITERAL`: Deyim harfiyen anlatılmış; çocukların sevinci kaybolmuş.
@@ -1554,17 +1659,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 049 · Rehberli · Deyimi harfiyen okuyan Harfi'nin yanlışını görüp iletiyi sesli ve açık söyleme
 
 - **Metin:** D115 — diyalog: “Fuar Kapısındaki Şenlik”
-- **Görev:** Konfeti haznesi boşalınca Doruk, Şenlik için “dut yemiş bülbüle döndü” dedi; Harfi'nin ekranında dut yiyen bir kuş belirdi. Harfi'nin resmi neden yanlış, seç; sonra iletiyi Harfi'ye başlangıçtan yararlanarak sesli söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
-- **Araç:** fuar_standi · **Adımlar:** Harfi'nin ekranındaki resmin neden yanlış olduğunu seç → İletiyi Harfi'ye sesli ve açık söyle
+- **Görev:** Konfeti haznesi boşalınca Doruk, Şenlik için “dut yemiş bülbüle döndü” dedi; Harfi'nin ekranında dut yiyen bir kuş belirdi. Harfi'nin resmi neden yanlış, test lambasıyla bul; sonra iletiyi Harfi'ye başlangıçtan yararlanarak sesli söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
+- **Araç:** fuar_standi · **Adımlar:** Harfi'nin ekranındaki resmin neden yanlış olduğunu test lambasıyla bul → İletiyi Harfi'ye sesli ve açık söyle
 - **Devre:** Harfi'nin ekranında dut yiyen bir kuş belirir. Açıklamada “bülbül” kalırsa kuş ekrandan gitmez; konfeti haznesinin boşaldığı ya da Şenlik'in sustuğu söylenmezse ekran boş kalır. Üç öğe söylenince ekranda sessizce duran Şenlik ve boş konfeti haznesi belirir.
 - **Çözüm:** Resim yanlış çünkü Harfi deyimi harfiyen okudu. Örnek söz: “Konfeti haznesi boşalınca Şenlik birden ezgi çalmayı bıraktı ve tamamen sustu.”
 - **Kanıt:** cümle [3, 4] (0 = başlık; 100+ = ikinci metin) — “dut yemiş bülbüle döndü”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - ✘ Harfi'nin resmi doğru; Şenlik gerçekten bir bülbül gibi ötüyor ve dut yiyordu. — `E_LITERAL`: Robot dut yemez; Doruk deyimi kullandı, Harfi onu harfiyen okudu.
     - ✘ Harfi'nin resmi yanlış, çünkü konfeti haznesi aslında hiç boşalmamıştı ve robot çalışmayı sürdürdü. — `E_KERNEL`: Metne göre konfeti haznesi boşalmıştı; sorun Harfi'nin deyimi harfiyen anlamasıdır.
     - ✔ Harfi deyimi harfiyen okumuş; Doruk, robotun birden sustuğunu söylemek istiyor.
   - Adım 2 (Açık İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Harfi'ye söyleyeceğin açık cümle:
     - **Örnek cevap:** Konfeti haznesi boşalınca Şenlik birden ezgi çalmayı bıraktı ve tamamen sustu.
@@ -1591,6 +1698,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 - **Çözüm:** Örnek söz: “Robot kol, kremayı her pastanın üstüne çok özenli, düzgün ve güzel bir biçimde sürdü.” “Ressam” sözü kalmamalı.
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “robot kol kremayı her pastanın üstüne bir ressam gibi sürdü”
 - **Etkileşim (kayit) — cevap anahtarı:**
+  - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
   - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
   - **Alanlar:** Harfi'ye söyleyeceğin açık söz:
   - **Örnek cevap:** Robot kol, kremayı her pastanın üstüne çok özenli, düzgün ve güzel bir biçimde sürdü.
@@ -1611,19 +1719,21 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 051 · Hatalı devre · Mecazı açıklarken yineleyen sözü bulup iletiyi Harfi'ye açık söyleme
 
 - **Metin:** D117 — günlük: “Labirentte Bir Fare Robot”
-- **Görev:** Harfi, labirent yarışıyla ilgili “parladı” sözünü anlamadı. Kıvılcım ile Umut ona birer açıklama yaptı; biri hatalı. Hatalı açıklamayı ve nedenini bul, sonra doğru açıklamayı Harfi'ye sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
-- **Araç:** fuar_standi · **Adımlar:** İki açıklamayı karşılaştır → Hatalı açıklamayı ve nedenini seç → Doğru açıklamayı sesli söyle
+- **Görev:** Harfi, labirent yarışıyla ilgili “parladı” sözünü anlamadı. Kıvılcım ile Umut ona birer açıklama yaptı; biri hatalı. Test lambasıyla hatalı açıklamayı ve nedenini bul, sonra doğru açıklamayı Harfi'ye sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
+- **Araç:** fuar_standi · **Adımlar:** İki açıklamayı karşılaştır → Test lambasıyla hatalı açıklamayı ve nedenini bul → Doğru açıklamayı sesli söyle
 - **Devre:** İki açıklama Harfi'nin ekranına düşer. Kıvılcım'ınkinde “parladı” kaldığı için ekranda ışık saçan bir fare robot belirir. Umut'unkinde yarış, başarı ve çıkış söylenmiştir; ekranda çıkışa ilk varan robot belirir ve lamba yanar.
 - **Çözüm:** Hatalı açıklama Kıvılcım'ın: “parladı” sözü yinelenmiş. Doğru söz: “Fare robotumuz labirent yarışında çok başarılı oldu, çıkışı herkesten önce buldu.”
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “yarışta parladı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: Harfi harfiyen resmi büyütür ve başını kaşır; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - ✔ Kıvılcım'ın açıklaması hatalı: “parladı” sözünü açıklarken yine kullanmış, ileti açılmamış.
     - ✘ Umut'un açıklaması hatalı: Harfi'ye robotun yarış sırasında gerçekten ışık saçtığı söylenmeli. — `E_LITERAL`: Robot ışık saçmadı; “parladı” burada çok başarılı olmak demek.
     - ✘ Umut'un açıklaması hatalı: çıkışı herkesten önce bulmak, yarışın sonucu ve başarıyla ilgili bir bilgi değildir. — `E_KERNEL`: Çıkışı ilk bulmak tam da başarının kendisidir; iletinin parçası olarak kalmalı.
     - _Gösterilen — Kıvılcım:_ Söz: Fare robot yarışta parladı, yani çok parlak bir yarış çıkardı.
     - _Gösterilen — Umut:_ Söz: Fare robotumuz labirent yarışında çok başarılı oldu, çıkışı herkesten önce buldu.
   - Adım 2 (Açık İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Harfi'ye söyleyeceğin açık söz:
     - **Örnek cevap:** Fare robotumuz labirent yarışında çok başarılı oldu, çıkışı herkesten önce buldu.
@@ -1649,6 +1759,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 - **Çözüm:** Örnek söz: “Okul çatısındaki panel gün boyunca hep güneşin bulunduğu yöne doğru döner.” Panelin tırnaklı sözü tekrar edilmemeli.
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “Güneş nereye giderse ben de yüzümü oraya çeviririm!”
 - **Etkileşim (kayit) — cevap anahtarı:**
+  - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır.
   - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
   - **Alanlar:** Harfi'ye söyleyeceğin açık söz:
   - **Örnek cevap:** Okul çatısındaki panel gün boyunca hep güneşin bulunduğu yöne doğru döner.
@@ -1675,6 +1786,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 - **Çözüm:** Örnek söz: “Robot ilk kez çalışınca sınıftaki herkes çok coşkuyla alkış tuttu.” Sallanan duvarlar tekrar edilmemeli.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “okulun duvarları sallandı”
 - **Etkileşim (kayit) — cevap anahtarı:**
+  - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
   - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
   - **Alanlar:** Harfi'ye söyleyeceğin açık söz:
   - **Örnek cevap:** Robot ilk kez çalışınca sınıftaki herkes çok coşkuyla alkış tuttu.
@@ -1699,21 +1811,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 054 · Model (Ilgın gösterir) · Stant konuşmasında çabukluk iletisini Kese deyimiyle örtük söyleme
 
 - **Metin:** D120 — fuar kartı: “Yapboz Ustası Parça”
-- **Görev:** Ilgın Hanım, standda Parça'yı ziyaretçilere sesli tanıtacak. Robotun büyük yapbozu çabucak bitirdiğini nasıl söyleyeceğini sesli düşünüyor. Sen kadranı çevir, Kese kartını ve söylenecek cümleyi seç.
-- **Araç:** deyim_kesesi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle → Kadranı çevir → Kese kartını seç → Söylenecek cümleyi seç
+- **Görev:** Ilgın Hanım, standda Parça'yı ziyaretçilere sesli tanıtacak. Robotun büyük yapbozu çabucak bitirdiğini nasıl söyleyeceğini sesli düşünüyor. Sen kadranı çevir, Kese kartını karaktere ver ve söylenecek cümleyi Kalıp Kilidi'ne oturt.
+- **Araç:** deyim_kesesi · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle → Kadranı çevir → Kese kartını karaktere ver → Söylenecek cümleyi Kalıp Kilidi'ne oturt
 - **Devre:** Kadran örtüğe dönünce Kese açılır. “Bir çırpıda” kartı yuvaya oturunca standın ekranında yapbozun bir anda tamamlandığı resim belirir. “Yerinde saymak” takılırsa ekranda hiç ilerlemeyen bir yapboz görünür; “iki çırpıda” yazılırsa kart kalıba uymadığı için yuvaya oturmaz.
 - **Çözüm:** Kadran: örtük (stant konuşması). Kart: bir çırpıda. Söz: “Parça, kocaman yapbozu bir çırpıda tamamlıyor.”
 - **Kanıt:** cümle [4] (0 = başlık; 100+ = ikinci metin) — “ara vermeden, çabucak bitirir”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Ziyaretçiye konuşurken her söz bir yönerge gibi düz ve sıralı olmalı. — `E_CONTEXT`: Stant konuşması yönerge değildir; ziyaretçiyi yakalamak için örtük söz uygundur.
     - ✔ Örtük: Stant konuşması ziyaretçiyi yakalamalı; robotun çabukluğu bir deyimle akılda kalır.
     - ✘ Örtük: Ziyaretçi zaten robotu gözüyle görüyor, bu yüzden söylenen sözün doğru olması hiç gerekmez. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de Parça'nın yapbozu çabucak bitirmesi korunmalıdır.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✘ deyim: yerinde saymak (hiç ilerleme gösterememek) — `E_MISUSE`: Bu deyim hiç ilerleyememektir; Parça ise yapbozu çabucak bitiriyor.
     - ✘ deyim: kafa yormak (bir konu üzerinde uzun uzun düşünmek) — `E_MISUSE`: Bu deyim uzun uzun düşünmektir; iletideki çabuklukla uyuşmaz.
     - ✔ deyim: bir çırpıda (hiç duraksamadan, çabucak)
   - Adım 3 (Örtük İfade) · secim
+    - _dünyada:_ `lock` → `kalip_kilidi` — Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Parça, kocaman yapbozu bir çırpıda tamamlıyor.
     - ✘ Parça, kocaman yapbozu iki çırpıda tamamlıyor. — `E_FORM`: Deyimin kalıbı bozulmuş; Kesede “bir çırpıda” yazar.
     - ✘ Parça, büyük yapbozu hiç ara vermeden ve çok çabuk bir biçimde tamamlıyor. — `E_FLAT`: Cümle doğru ama düz; ziyaretçiyi yakalayacak örtük söz yok.
@@ -1732,21 +1847,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 055 · Rehberli · Robot kolun hızını stant konuşmasında benzetmeyle sesli söyleme
 
 - **Metin:** D120 — fuar kartı: “Yapboz Ustası Parça”
-- **Görev:** Parça'nın kolu yapbozun üstünde durmadan, hızla gezinir. Bunu ziyaretçilere bir benzetmeyle sesli anlat: önce kadranı çevir, modülü seç, sonra başlangıçtan yararlanarak söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
+- **Görev:** Parça'nın kolu yapbozun üstünde durmadan, hızla gezinir. Bunu ziyaretçilere bir benzetmeyle sesli anlat: önce kadranı çevir, modülü raftan al, tezgâha tak, sonra başlangıçtan yararlanarak söyle. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
 - **Araç:** fuar_standi · **Adımlar:** Kadranı çevir → Benzetme modülünü kur → Sözünü sesli söyle
 - **Devre:** Benzetme modülü stant tezgâhına konur. Benzeyen yuvası boş kalırsa devre kıvılcım çıkarmaz; benzeyen yuvasına “bir kaplumbağa” konursa ekranda ağır ağır yürüyen bir kol belirir ve ileti kayar. Üç yuva dolunca ekranda yapbozun üstünde vızıldayarak gezinen bir kol belirir.
 - **Çözüm:** Kadran: örtük. Benzetme: Parça'nın kolu – bir arı – hızlı ve durmadan gezinmesi – gibi. Söz: “Parça'nın kolu, yapbozun üstünde bir arı gibi dolaşıyor.” Eşdeğer benzetmeler kabul edilir.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “Kolu tahtanın üstünde hiç durmadan, hızla gezinir”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Örtük: Ziyaretçi kolun hızını bir resimle görünce standı hatırlar.
     - ✘ Açık: Stant konuşması bir güvenlik notu gibi olmalı. — `E_CONTEXT`: Burada uyarı değil tanıtım var; ziyaretçiyi yakalamak için örtük söz uygundur.
     - ✘ Örtük: Benzetme olsun yeter; kolun yapbozun üstünde ne yaptığını söylemek gerekmez, ziyaretçi zaten görüyor. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de kolun yapbozun üstünde hızla gezinmesi korunmalıdır.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz; canlanan sahne başka bir olayı gösterir.
     - ✘ benzetme: Parça'nın kolu – (benzeyen yuvası boş) – hızlı gezinmesi — `E_PARTS`: Benzeyen yuvası boş kalmış; benzetme kurulamaz.
     - ✔ benzetme: Parça'nın kolu – bir arı – hızlı ve durmadan gezinmesi – gibi
     - ✘ benzetme: Parça'nın kolu – bir kaplumbağa – yavaş ve ağır ilerlemesi – gibi — `E_DRIFT`: Kaplumbağa yavaşlığı anlatır; kolun hızlı olduğu iletisi kayar.
   - Adım 3 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: canlanan sahne başka bir olayı gösterir.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Ziyaretçilere söyleyeceğin söz:
     - **Örnek cevap:** Parça'nın kolu, yapbozun üstünde bir arı gibi dolaşıyor.
@@ -1768,21 +1886,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 056 · Azalan yardım · Lambanın ışığını kısmasını kişileştirmeyle stant konuşmasında söyleme
 
 - **Metin:** D121 — fuar kartı: “Uykucu Gece Lambası”
-- **Görev:** Gece lambanızı standa gelen ziyaretçilere sesli tanıtacaksın. Lambanın uyku saatinde ışığını yavaş yavaş kıstığını örtük bir sözle söyle: önce kadranı çevir, modülü seç. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
-- **Araç:** fuar_standi · **Adımlar:** Kadranı çevir → Modülü seç → Sözünü sesli söyle
+- **Görev:** Gece lambanızı standa gelen ziyaretçilere sesli tanıtacaksın. Lambanın uyku saatinde ışığını yavaş yavaş kıstığını örtük bir sözle söyle: önce kadranı çevir, modülü raftan al, tezgâha tak. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
+- **Araç:** fuar_standi · **Adımlar:** Kadranı çevir → Modülü raftan al, tezgâha tak → Sözünü sesli söyle
 - **Devre:** Kişileştirme modülünün iki yuvası vardır: insan dışı varlık ve insana özgü davranış. Varlık yuvasına bir insan konursa yuva kıvılcım çıkarmaz; insana özgü davranış yuvası boş kalırsa lamba yalnız söner. Lamba ve esneme yuvaya oturunca standın ekranında esneyerek ışığını kısan bir gece lambası belirir.
 - **Çözüm:** Kadran: örtük. Kişileştirme: gece lambamız – esneyip. Söz: “Uyku saati gelince gece lambamız esneyip ışığını yavaş yavaş kısıyor.” Eşdeğer kişileştirmeler kabul edilir.
 - **Kanıt:** cümle [1] (0 = başlık; 100+ = ikinci metin) — “ışığını kendiliğinden yavaş yavaş kısıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Lambayı tanıtmak, kutusundan çıkan bir kullanım yönergesini sırasıyla okumak demektir. — `E_CONTEXT`: Bu bir tanıtım konuşması; yönerge değil, ziyaretçinin aklında kalacak bir söz istenir.
     - ✘ Örtük: Lamba sözünü hiç söylemeden yalnız uykudan söz etmek yeter. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de lamba ve ışığın kısılması korunmalıdır.
     - ✔ Örtük: Ziyaretçiye lambanın yumuşak geçişini sevimli bir resimle anlatmak akılda kalır.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - ✔ kişileştirme: gece lambamız – esneyip ışığını kısmak
     - ✘ kişileştirme: çocuk – esneyip yatağında yavaş yavaş uykuya dalmak — `E_HUMAN`: Çocuk zaten insandır; ona insana özgü esnemeyi vermek kişileştirme olmaz.
     - ✘ kişileştirme: oda – karanlık olmak — `E_PARTS`: Karanlık olmak insana özgü bir davranış değildir; insani yuva boş kalır.
   - Adım 3 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Ziyaretçilere söyleyeceğin söz:
     - **Örnek cevap:** Uyku saati gelince gece lambamız esneyip ışığını yavaş yavaş kısıyor.
@@ -1804,27 +1925,31 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 057 · Hatalı devre · Ölçümü abartan stant sözünü bulup karşıtlıkla düzeltip sesli söyleme
 
 - **Metin:** D122 — haber: “Karınca Robotlar Kutuları Taşıdı”
-- **Görev:** Kulüp, karınca robotlarını tanıtırken ziyaretçilere söylenecek söz için iki öneri aldı: biri Kıvılcım'dan, biri Nil'den. Biri hatalı. Hatalı öneriyi ve nedenini bul; sonra kadranı ve modülü seç, doğru sözü sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
-- **Araç:** fuar_standi · **Adımlar:** İki öneriyi karşılaştır → Hatalı öneriyi ve nedenini seç → Kadranı ve modülü seç → Doğru sözü sesli söyle
+- **Görev:** Kulüp, karınca robotlarını tanıtırken ziyaretçilere söylenecek söz için iki öneri aldı: biri Kıvılcım'dan, biri Nil'den. Biri hatalı. Test lambasıyla hatalı öneriyi ve nedenini bul; sonra kadranı çevir, modülü raftan alıp tezgâha tak, doğru sözü sesli söyle. İpucu yalnız istersen açılır. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
+- **Araç:** fuar_standi · **Adımlar:** İki öneriyi karşılaştır → Test lambasıyla hatalı öneriyi ve nedenini bul → Kadranı çevir, modülü raftan alıp tezgâha tak → Doğru sözü sesli söyle
 - **Devre:** İki öneri stant tezgâhına konur. Kıvılcım'ınkinde sayıyla büyütülmüş bir yük vardır; Harfi'nin ekranında tek bir robotun dev bir kutuyu kaldırdığı yanlış resim belirir ve devre ısınır. Nil'inkinde karşıtlığın iki kutbu (minicik, koca kutular) doludur ve robotların birlikte çalıştığı korunur; lamba orada yanar.
 - **Çözüm:** Hatalı öneri Kıvılcım'ın: ağırlık sayıyla büyütülmüş, robotların birlikte taşıdığı kaybolmuş. Doğrusu: kadran örtük; karşıtlık (minicik – koca kutular); “Karınca robotlarımız minicik ama koca kutuları birlikte taşıyor.”
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “kendilerinden çok daha büyük bir kutuyu”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: sokağın iki ucu aynı renkte kalır; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Nil'in önerisi hatalı: minicik ile koca birbirinin karşıtı değildir. — `E_OPPOSE`: Minicik ile koca birbirinin karşıtı iki kavramdır; karşıtlık doğru kurulmuş.
     - ✘ Nil'in önerisi hatalı: bir fuar standında ziyaretçilere hiçbir zaman örtük söz söylenmez, her şey düz anlatılır. — `E_CONTEXT`: Stant konuşması ziyaretçiyi yakalamak için örtük olabilir; Nil'in kadranı doğru.
     - ✔ Kıvılcım'ın önerisi hatalı: yükü sayıyla büyütmüş, üstelik robotların kutuyu birlikte taşıdığı kaybolmuş.
     - _Gösterilen — Kıvılcım:_ Kadran: örtük Modül: abartma Söz: Karınca robotlarımız tek başına 500 kilogramlık kutuyu taşır!
     - _Gösterilen — Nil:_ Kadran: örtük Modül: karşıtlık — minicik / koca kutular Söz: Karınca robotlarımız minicik ama koca kutuları birlikte taşıyor.
   - Adım 2 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✔ Örtük: Ziyaretçi, küçük robotların büyük işini çarpıcı bir sözle daha iyi hatırlar.
     - ✘ Açık: Stant konuşması yalnız robotların boyunu ve ağırlığını sırasıyla sayan bir liste olmalı. — `E_CONTEXT`: Burada ölçüm bildirilmiyor, robotlar tanıtılıyor; örtük söz ziyaretçiyi yakalar.
     - ✘ Örtük: Ziyaretçiyi şaşırtmak için kutunun ağırlığı büyütülebilir. — `E_FACTBEND`: Kutunun ağırlığı bir ölçümdür; örtük konuşmada da ölçüm büyütülmez.
   - Adım 3 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır.
     - ✘ abartma: tek başına 500 kilogramlık kutuyu taşır — `E_FACTBEND`: Abartılan şey ağırlık, yani bir ölçüm; üstelik robotlar tek başına taşıyamıyor.
     - ✔ karşıtlık: minicik – koca kutular
     - ✘ karşıtlık: robotlar – birlikte — `E_OPPOSE`: Robotlar ile birlikte karşıt kavramlar değildir.
   - Adım 4 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Ziyaretçilere söyleyeceğin söz:
     - **Örnek cevap:** Karınca robotlarımız minicik ama koca kutuları birlikte taşıyor.
@@ -1846,22 +1971,25 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 ### 058 · Bağımsız · Rehber robotun işini mecazla stant konuşmasında sesli söyleme
 
 - **Metin:** D123 — diyalog: “Müzedeki Yol Gösterici”
-- **Görev:** Müzedeki rehber robotu fuarda ziyaretçilere sesli tanıtacaksın. Robotun kaybolan ziyaretçilere yol bulduğunu örtük bir sözle söyle: önce bağlamı belirle ve kullanacağın unsuru seç. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
-- **Araç:** fuar_standi · **Adımlar:** Bağlamı belirle → Unsuru seç → Sözünü sesli söyle
+- **Görev:** Müzedeki rehber robotu fuarda ziyaretçilere sesli tanıtacaksın. Robotun kaybolan ziyaretçilere yol bulduğunu örtük bir sözle söyle: önce bağlamı belirle ve kullanacağın unsuru Modül Rafı'ndan al. İstersen sözünü kaydedebilirsin; kayıt yalnız bu cihazda kalır, istersen silebilirsin. Mikrofon kullanmak istemezsen sesli söyle, Fuar Hocası dinlesin.
+- **Araç:** fuar_standi · **Adımlar:** Bağlamı belirle → Unsuru Modül Rafı'ndan al, tezgâha tak → Sözünü sesli söyle
 - **Devre:** Mecaz modülünde sözcük yuvası ile gerçek ve mecaz anlam yuvaları vardır. “Pusula” sözcüğü mecaz anlamıyla yuvaya oturunca standın ekranında kaybolan bir ailenin önünde yol gösteren robot belirir. Anlamı uymayan bir Kese kartı takılırsa ekranda ilgisiz bir resim çıkar; düz söz söylenirse ekran soluk kalır.
 - **Çözüm:** Kadran: örtük. Mecaz: pusula (yön gösteren alet → yol gösteren). Söz: “Rehber robot, müzede kaybolan ziyaretçilerin pusulası oluyor.” Eşdeğer örtük sözler kabul edilir.
 - **Kanıt:** cümle [2, 4] (0 = başlık; 100+ = ikinci metin) — “müzede kaybolan bir aileyi çıkış kapısına o götürmüş”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Fuarda yapılan her konuşma bir yol tarifi gibi düz olmalı. — `E_CONTEXT`: Bu bir tanıtım konuşmasıdır, yol tarifi değil; örtük söz ziyaretçiyi yakalar.
     - ✔ Örtük: Tanıtım konuşması, robotun ne kadar yardımcı olduğunu akılda kalan bir sözle vermeli.
     - ✘ Örtük: Robotun müzede ne iş yaptığını söylemek gerekmez, ziyaretçilerin hoşuna gidecek güzel bir söz yeter. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de robotun ziyaretçilere yol bulduğu korunmalıdır.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; zaten insan olan karakter Canlı Bahçe'de hiç değişmez; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✘ deyim: gözden düşmek (eskiden gördüğü ilgiyi ve değeri yitirmek) — `E_MISUSE`: Bu deyim değer yitirmektir; robotun yol göstermesi iletisine uymaz.
     - ✘ kişileştirme: Can – ziyaretçilere sabırla yol göstermek — `E_HUMAN`: Can bir insandır; ona insana özgü davranış vermek kişileştirme olmaz.
     - ✔ mecaz: pusula (gerçek: yön gösteren alet; mecaz: yol gösteren, yön bulduran)
     - ✘ abartma: robot müzedeki herkesi tek bir saniyede salonuna götürür — `E_FACTBEND`: Süre bir ölçümdür; saniyeyle abartılarak bükülmez.
   - Adım 3 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Ziyaretçilere söyleyeceğin söz:
     - **Örnek cevap:** Rehber robot, müzede kaybolan ziyaretçilerin pusulası oluyor.
@@ -1889,14 +2017,17 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “çıkış kapısının yanındaki masaya bıraktı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✘ Açık: Kapanışta yapılan her duyuru bir güvenlik notu gibi okunmalı. — `E_CONTEXT`: Bu duyuru bir uyarı değil, sevimli bir hatırlatmadır; örtük söz dikkat çeker.
     - ✔ Örtük: Kapanış duyurusu yorgun ziyaretçinin dikkatini sevimli bir sözle deftere çekmeli.
     - ✘ Örtük: Duyuruda defterin çıkışta olduğu söylenmese de olur, ziyaretçiler defteri kendileri arayıp bulur. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; örtük sözde de defterin çıkışta olduğu korunmalıdır.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: nesne davranır ama konuşma balonu boş kalır.
     - **Alanlar:** Kullanacağın unsur ve parçaları:
     - **Örnek cevap:** konuşturma: anı defteri (varlık) – “Eve dönmeden bana iki satır yazın, sayfalarım sizi bekliyor!” (söz)
     - ✘ ^konuşturma$ — `E_SPEAK`: Deftere verilecek söz yazılmamış.
   - Adım 3 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Duyurun:
     - **Örnek cevap:** Çıkıştaki anı defteri size sesleniyor: “Eve dönmeden bana iki satır yazın, sayfalarım sizi bekliyor!”
@@ -1922,17 +2053,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 060 · Model (Ilgın gösterir) · Aynı iletiyi yazılı afiş için benzetmeyle örtük ifadeye çevirme (Ilgın Hanım gösterir; aynı ileti sonra Harfi'ye sözlü açıklanacak)
 
 - **Metin:** D200 — diyalog: “Boya Kalemlerini Dizen Robot Filiz”
-- **Görev:** Ilgın Hanım, Filiz'in fuar afişi için devreyi kuruyor ve sesli düşünüyor: "Afiş ziyaretçinin dikkatini çekmeli; iletimiz Filiz'in kalemleri hiç yorulmadan dizmesi. Bunu bir benzetmeyle söyleyebilirim." Sen modül rafından uygun unsuru seç, sonra afişe yazılacak cümleyi seç.
-- **Araç:** devre_tezgahi · **Adımlar:** Fuar kartını oku. → Modül rafından unsuru seç. → Devre tezgâhında afiş cümlesini seç. → Lambanın yanmasını izle.
+- **Görev:** Ilgın Hanım, Filiz'in fuar afişi için devreyi kuruyor ve sesli düşünüyor: "Afiş ziyaretçinin dikkatini çekmeli; iletimiz Filiz'in kalemleri hiç yorulmadan dizmesi. Bunu bir benzetmeyle söyleyebilirim." Sen Modül Rafı'ndan uygun unsuru al, tezgâha tak, sonra afişe yazılacak cümleyi meydan panosuna as.
+- **Araç:** devre_tezgahi · **Adımlar:** Fuar kartını oku. → Modül Rafı'ndan unsuru al, tezgâha tak. → Devre Tezgâhı'ndan çıkan afiş cümlesini meydan panosuna as. → Lambanın yanmasını izle.
 - **Devre:** Benzetme modülü tezgâha konunca üç yuva açılır: benzetilen, benzeyen, ortak yön. Benzeyen yuvası boş kalırsa devre kıvılcım çıkarmaz; düz cümle takılırsa afiş soluk kalır; sayıyı abartan modül takılınca lamba kırmızı yanar. Doğru cümlede lamba yeşil yanar ve afişte Filiz'in çevresinde arı çizgileri belirir.
 - **Çözüm:** Unsur: benzetme (benzetilen Filiz, benzeyen çalışkan bir arı, ortak yön hiç durmadan çalışması). Afiş cümlesi: "Filiz, çalışkan bir arı gibi sınıftaki her kalemi kendi rengine yerleştiriyor." İleti (Filiz, kalemler) korunur; sayı abartılmaz.
 - **Kanıt:** cümle [1, 4] (0 = başlık; 100+ = ikinci metin) — “hiç yorulmadan çalıştığını”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✔ Benzetme: Filiz'i hiç durmadan çalışan bir arıya benzetmek
     - ✘ Düz cümle: 'Filiz kalemleri diziyor.' cümlesini afişe olduğu gibi yazmak — `E_FLAT`: Bu cümle düz; afiş ziyaretçinin dikkatini çekecek örtük bir ifade istiyor.
     - ✘ Abartma: 'Filiz bir saniyede bin kalem dizer.' diyerek sayıyı büyütmek — `E_FACTBEND`: Kalem sayısı bir ölçümdür; sayıyı abartmak bilgiyi bozar.
   - Adım 2 (Örtük İfade) · secim
+    - _dünyada:_ `hang` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: canlanan sahne başka bir olayı gösterir; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Filiz, çalışkan bir arı gibi sınıftaki her kalemi kendi rengine yerleştiriyor.
     - ✘ Çalışkan bir arı gibi vızıldayan Filiz, sınıftaki çiçeklerden bal topluyor. — `E_DRIFT`: Filiz bal toplamıyor; kalemleri dizme iletisi kaybolmuş.
     - ✘ Filiz sınıftaki bütün kalemleri diziyor. — `E_FLAT`: Bu cümlede hiçbir örtük unsur yok; afişte dikkat çekmez.
@@ -1952,16 +2085,18 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 
 - **Metin:** D200 — diyalog: “Boya Kalemlerini Dizen Robot Filiz”
 - **Görev:** Aynı iletiyi bu kez Harfi'ye sesli anlatacaksın. Harfi, Kerem'in 2. cümlesindeki sözü duyunca ekranına çırpılan bir halı çizdi. Önce Bağlam Kadranı'nı çevir, sonra Kerem'in sözünü Harfi'ye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** fuar_standi · **Adımlar:** 2. cümleyi oku. → Bağlam Kadranı'nı çevir ve gerekçeyi seç. → İletiyi Harfi'ye sesli ve açık söyle.
+- **Araç:** fuar_standi · **Adımlar:** 2. cümleyi oku. → Bağlam Kadranı'nı çevir ve gerekçe çarkını göbeğine tak. → İletiyi Harfi'ye sesli ve açık söyle.
 - **Devre:** Kerem'in sözü Harfi'nin ekranına harfiyen düşer: çırpılan bir halı belirir. Kadran örtük konumdaysa Harfi'nin ekranı ısınır. Sözünde deyim kalırsa halı silinmez; iletinin bir öğesi (Filiz, kutular, çabukluk) eksikse ekran yarım kalır. Açık ve tam söz söylenince halı silinir, yerine kutuları hızla dolaşan Filiz belirir.
 - **Çözüm:** Kadran açık (dinleyen Harfi). Örnek söz: "Harfi, Filiz dün sabah sınıftaki kalem kutularını hiç duraksamadan, çabucak dolaştı." Filiz, kalem kutuları ve çabukluk korunur; "bir çırpıda" tekrar edilmez.
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “öyle bir çırpıda dolaştı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Açık: Harfi her sözü harfiyen anlar; iletiyi ona doğrudan söylemeliyim.
     - ✘ Örtük: Harfi'yi güldürmek için sözüme başka bir deyim daha eklemeliyim. — `E_CONTEXT`: Harfi deyimleri harfiyen anlar; yeni bir deyim onu yine şaşırtır.
     - ✘ Açık: Çünkü fuar standında hiçbir dinleyiciye deyim söylenmez, bu kural herkes için geçerlidir. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; stantta ziyaretçilere örtük söz söylenebilir.
   - Adım 2 (Açık İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; Harfi harfiyen resmi büyütür ve başını kaşır.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Harfi'ye söyleyeceğin açık cümle
     - **Örnek cevap:** Harfi, Filiz dün sabah sınıftaki kalem kutularını hiç duraksamadan, çabucak dolaştı.
@@ -1984,21 +2119,24 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 062 · Azalan yardım · Stant konuşmasında iletiyi konuşturmayla örtük söyleme
 
 - **Metin:** D201 — buluş defteri: “Kazı Havuzunda Tarayıcı Robot Pusula”
-- **Görev:** Pusula'yı fuar standında ziyaretçilere tanıtacaksın. Konuşmanı kazı havuzundan çıkan eski bir taş kabın ağzından açmak istiyorsun. Bağlamı seç, modül rafından unsuru seç ve stant sözünü sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** fuar_standi · **Adımlar:** Buluş defterini oku. → Bağlamı seç. → Unsuru seç. → Stant sözünü sesli söyle.
+- **Görev:** Pusula'yı fuar standında ziyaretçilere tanıtacaksın. Konuşmanı kazı havuzundan çıkan eski bir taş kabın ağzından açmak istiyorsun. Bağlam Kadranı'nı çevir, Modül Rafı'ndan unsuru al, tezgâha tak ve stant sözünü sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** fuar_standi · **Adımlar:** Buluş defterini oku. → Bağlam Kadranı'nı çevir. → Unsuru Modül Rafı'ndan al, tezgâha tak. → Stant sözünü sesli söyle.
 - **Devre:** Konuşturma modülü tezgâha konunca iki yuva açılır: varlık ve söz. Söz yuvası boş kalırsa taş kabın üstündeki konuşma balonu boş kalır ve devre kıvılcım çıkarmaz. Anlamı iletiye uymayan Kese kartı takılınca ziyaretçi kartında yanlış resim belirir. Kadran açık konumdaysa stant ışığı söner. Doğru sözde balon dolar, lamba yanar.
 - **Çözüm:** Kadran örtük (stant açılışı). Unsur: konuşturma (varlık eski taş kap, söz tırnak içinde). Örnek söz: "Kazı havuzundaki eski taş kap seslendi: “Pusula sayesinde ziyaretçiler taş aletleri artık dikkatle izliyor!”" Pusula, taş aletler ve ziyaretçiler korunur; sayı abartılmaz.
 - **Kanıt:** cümle [1, 2] (0 = başlık; 100+ = ikinci metin) — “taş aleti ışıkla tarıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✔ Örtük: Stant konuşmasının ilk cümlesi ziyaretçinin ilgisini çekmeli; ileti korunarak örtük söylenebilir.
     - ✘ Açık: Stantta yalnız ölçüm sonuçları okunur. — `E_CONTEXT`: Ölçümler raporda; stant sözü ziyaretçiyi karşılar ve örtük olabilir.
     - ✘ Örtük: Pusula'nın taradığı alet sayısını olduğundan çok daha büyük söyleyerek ziyaretçileri şaşırtmalıyım. — `E_FACTBEND`: Sayılar abartılmaz; örtüklük sayıyı bükerek değil bir unsurla kurulur.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - ✔ Konuşturma: eski taş kaba tırnak içinde bir söz söylet.
     - ✘ Deyim: 'kulak asmamak' kartı (söyleneni önemsememek, dikkate almamak) — `E_MISUSE`: Ziyaretçiler Pusula'yı önemsiyor; bu kartın anlamı tam tersini söyler.
     - ✘ Düz cümle: 'Pusula taş aletleri tanıtıyor.' sözünü olduğu gibi söyle. — `E_FLAT`: Düz cümle taş kabı konuşturmaz; istenen örtük açılış yok.
   - Adım 3 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Stant sözün (taş kabın ağzından)
     - **Örnek cevap:** Kazı havuzundaki eski taş kap seslendi: “Pusula sayesinde ziyaretçiler taş aletleri artık dikkatle izliyor!”
@@ -2021,22 +2159,25 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 
 - **Metin:** D201 — buluş defteri: “Kazı Havuzunda Tarayıcı Robot Pusula”
 - **Görev:** Harfi ve Kıvılcım, Pusula'nın deneme raporu için iki devre kurdu. Hangisinin hatalı olduğunu ve nedenini bul. Sonra kadranı doğru konuma çevir ve rapor cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** baglam_kadrani · **Adımlar:** İki devreyi karşılaştır. → Hatalı devreyi ve nedenini seç. → Kadranı çevir. → Rapor cümlesini açık yaz.
+- **Araç:** baglam_kadrani · **Adımlar:** İki devreyi karşılaştır. → Test lambasıyla hatalı devreyi ve nedenini bul. → Kadranı çevir. → Rapor cümlesini açık yaz.
 - **Devre:** Harfi ile Kıvılcım aynı rapor için iki devre getirir. Kadran örtük konumdayken rapor cümlesi takılırsa kadran ısınır ve jüri kartında soru işaretleri belirir. Rapor cümlesinde bir öğe eksikse lamba yarım yanar. Açık ve tam rapor cümlesinde lamba yeşil yanar.
 - **Çözüm:** Hatalı devre Kıvılcım'ınki: rapor jüriye bilgi verir, kadran açık olmalı. Rapor cümlesi: "Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü." (Pusula, aletler, ekran korunur.)
 - **Kanıt:** cümle [6] (0 = başlık; 100+ = ikinci metin) — “kaç aleti taradığını”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - ✔ Kıvılcım'ın devresi hatalı: rapor jüriye bilgi verir, kadran açık olmalıydı.
     - ✘ Harfi'nin devresi hatalı: raporda bir benzetme olmazsa jüri okurken sıkılır ve sonucu unutur. — `E_CONTEXT`: Raporun amacı bilgi vermek; benzetme jüriye yanlış resim verebilir.
     - ✘ Kıvılcım'ın devresi hatalı, çünkü cümlesinde Pusula'nın adı hiç geçmiyor. — `E_KERNEL`: Kıvılcım'ın cümlesinde Pusula geçiyor; asıl sorun bağlama uymayan örtük söz.
     - _Gösterilen — Harfi:_ Kadran: açık — rapor jüriye bilgi verir. Ürün: 'Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü.'
     - _Gösterilen — Kıvılcım:_ Kadran: örtük — rapor da parıldasın. Ürün: 'Pusula kazı havuzunda rüzgâr gibi esti, hiçbir alette dili tutulmadı.'
   - Adım 2 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Açık: Rapor jüriye denemede olanı doğrudan bildirir.
     - ✘ Örtük: Rapor fuarın en dikkat çekici yazısı olmalı ki jüri onu hatırlasın. — `E_CONTEXT`: Dikkat çekmek afişin işidir; raporun işi doğru bilgi vermek.
     - ✘ Açık: Çünkü Kıvılcım'ın cümlesi rapor sayfasına sığmayacak kadar uzun. — `E_CONTEXT`: Karar doğru ama gerekçe yanlış; sorun uzunluk değil, raporun bilgi vermesi.
   - Adım 3 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - **Alanlar:** Rapor cümlen
     - **Örnek cevap:** Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü.
     - ✘ rüzgâr|dili tutul — `E_STILLFIG`: Örtük parça rapora taşınmış; açık yazılmalı.
@@ -2056,20 +2197,23 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 064 · Bağımsız · Yeni bir buluşun iletisini tanıtım kartı için seçtiği unsurla yazılı örtük ifadeye çevirme (yardımsız)
 
 - **Metin:** D202 — haber: “Her Sabah Gökyüzüne Yükselen Balon Uçuşçu”
-- **Görev:** Kulüp, Uçuşçu için fuarda bir tanıtım kartı hazırlıyor. Kartta balonun her sabah aksatmadan bulutların arasına yükseldiği, ziyaretçinin aklında kalacak bir cümleyle anlatılacak. Bağlamı seç, kullanacağın unsuru ve parçalarını yaz, sonra kart cümleni yaz. Sayı ya da ölçü kullanma. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** devre_tezgahi · **Adımlar:** Haberi oku. → Bağlamı seç. → Unsuru ve parçalarını yaz. → Kart cümleni yaz.
+- **Görev:** Kulüp, Uçuşçu için fuarda bir tanıtım kartı hazırlıyor. Kartta balonun her sabah aksatmadan bulutların arasına yükseldiği, ziyaretçinin aklında kalacak bir cümleyle anlatılacak. Bağlam Kadranı'nı çevir, kullanacağın unsuru ve parçalarını yaz, sonra kart cümleni yaz. Sayı ya da ölçü kullanma. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** devre_tezgahi · **Adımlar:** Haberi oku. → Bağlam Kadranı'nı çevir. → Unsuru ve parçalarını yaz. → Kart cümleni yaz.
 - **Devre:** Kadran açık konumdaysa tanıtım kartı soluk kalır. Seçilen modülün bir yuvası boşsa (ör. konuşturmada söz) devre kıvılcım çıkarmaz. Ölçüyü abartan cümle takılınca lamba kırmızı yanar. İleti korunmuş ve unsur tamsa lamba yeşil yanar; kartta Uçuşçu ipinin ucunda süzülür.
 - **Çözüm:** Kadran örtük (tanıtım kartı). Örnek: konuşturma — "Bulutlar yakındı: “Uçuşçu gelince bir sabah bile gizlenemiyoruz, her gün fotoğrafımız çekiliyor!”" Eşdeğer unsurlar (benzetme, kişileştirme, abartma…) parçaları tam ve ileti korunmuşsa yetişkin onaylar.
 - **Kanıt:** cümle [2, 6] (0 = başlık; 100+ = ikinci metin) — “her sabah okul bahçesinden yükselip”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; ölçüm panosu titreşir, kırmızı uyarı yanar.
     - ✔ Örtük: Tanıtım kartı ziyaretçinin dikkatini çekmeli; ileti korunarak örtük söylenebilir.
     - ✘ Açık: Tanıtım kartında örtük söze hiç yer yoktur. — `E_CONTEXT`: Tanıtım kartı bir yönerge değil; ilgiyi çekmek için örtük ifade uygundur.
     - ✘ Örtük: Balonun yüksekliğini gerçek olmayan büyük sayılarla anlatırsam kart ziyaretçinin daha çok ilgisini çeker. — `E_FACTBEND`: Sayıyı abartmak bilgiyi bozar; örtüklük bir unsurla kurulur.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar.
     - **Alanlar:** Unsur: | Parçaları:
     - **Örnek cevap:** Konuşturma — varlık: bulutlar; söz: “Uçuşçu gelince bir sabah bile gizlenemiyoruz!”
   - Adım 3 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar.
     - **Alanlar:** Kart cümlen
     - **Örnek cevap:** Bulutlar yakındı: “Uçuşçu gelince bir sabah bile gizlenemiyoruz, her gün fotoğrafımız çekiliyor!”
     - ✘ \d|saniye|dakika — `E_FACTBEND`: Kart cümlesine sayı ya da ölçü girmiş.
@@ -2089,17 +2233,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 065 · Transfer · Yeni bir metindeki benzetmeyi jüriye sözlü ve açık anlatma (yardımsız transfer)
 
 - **Metin:** D203 — günlük: “Mercan'ın Deniz Dibindeki İlk Yolculuğu”
-- **Görev:** Fuarda jüriye Mercan'ı sözlü tanıtacaksın. 2. cümledeki benzetme, aracın gerçekte nasıl hareket ettiğini jüriye doğrudan anlatmıyor. Bağlamı seç ve Mercan'ın nasıl ilerlediğini jüriye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** fuar_standi · **Adımlar:** Günlüğü oku. → Bağlamı seç. → Jüriye açık sözünü söyle.
+- **Görev:** Fuarda jüriye Mercan'ı sözlü tanıtacaksın. 2. cümledeki benzetme, aracın gerçekte nasıl hareket ettiğini jüriye doğrudan anlatmıyor. Bağlam Kadranı'nı çevir ve Mercan'ın nasıl ilerlediğini jüriye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** fuar_standi · **Adımlar:** Günlüğü oku. → Bağlam Kadranı'nı çevir. → Jüriye açık sözünü söyle.
 - **Devre:** Benzetme jüri kartına harfiyen düşer: deniz dibinde bir kaplumbağa belirir. Kadran örtük konumdaysa jüri kartı ısınır. Sözünde benzeyen kalırsa kaplumbağa silinmez; 'yavaş' bilgisi kaybolursa kart boş kalır. Açık ve tam söz söylenince yerine yavaşça ilerleyen Mercan ve incelediği taşlar belirir.
 - **Çözüm:** Kadran açık (jüri bilgi istiyor). Örnek söz: "Mercan deniz dibinde çok yavaş ilerledi; ama yolundaki taşların altını tek tek inceledi." Mercan ve yavaşlık korunur; kaplumbağa tekrar edilmez.
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “bir kaplumbağa gibi ağır ağır ilerledi”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; Buluş Defteri'nde ölçüm satırı sise gömülür.
     - ✔ Açık: Jüri aracın gerçek hareketini öğrenmek istiyor; doğrudan söylemeliyim.
     - ✘ Örtük: Jüri de bir ziyaretçidir; benzetmeyi olduğu gibi söylersem aracı daha iyi hayal eder. — `E_CONTEXT`: Jüri bilgi istiyor; benzetme aracın gerçek hızını göstermez.
     - ✘ Hem açık hem örtük: Her cümleye yeni bir benzetme eklemeliyim. — `E_OVERLOAD`: Jürinin istediği bilgi benzetmelerin arasında kaybolur; burada açık söz yeter.
   - Adım 2 (Açık İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Jüriye söyleyeceğin açık söz
     - **Örnek cevap:** Mercan deniz dibinde çok yavaş ilerledi; ama yolundaki taşların altını tek tek inceledi.
@@ -2125,17 +2271,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 066 · Vaka · Sunum slaydı için deyimli bir sözün iletisini Harfi'ye açık yazma (vaka)
 
 - **Metin:** D210 — röportaj: “Mırıldanılan Ezgiyi Notaya Çeviren Robot”
-- **Görev:** Yapay Zekâ Günü sunumunun slaytlarını Harfi hazırlıyor. Harfi, Elif'in 5. cümlesindeki sözü okuyunca slayda kulaklarına kadar uzanan bir ağız çizdi. Bağlamı seç ve sözün iletisini Harfi'ye açık bir cümleyle yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** harfi_ekrani · **Adımlar:** Röportajı oku. → Bağlamı seç. → İletiyi Harfi'ye açık yaz.
+- **Görev:** Yapay Zekâ Günü sunumunun slaytlarını Harfi hazırlıyor. Harfi, Elif'in 5. cümlesindeki sözü okuyunca slayda kulaklarına kadar uzanan bir ağız çizdi. Bağlam Kadranı'nı çevir ve sözün iletisini Harfi'ye açık bir cümleyle yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** harfi_ekrani · **Adımlar:** Röportajı oku. → Bağlam Kadranı'nı çevir. → İletiyi Harfi'ye açık yaz.
 - **Devre:** Elif'in sözü Harfi'nin ekranına harfiyen düşer: kulaklarına kadar uzanan bir ağız belirir. Kadran örtük konumdaysa ekran ısınır. Deyim cümlede kalırsa resim silinmez; sevinç ya da gülümseme kaybolursa ekran boş kalır. Açık ve tam cümlede yerine gülümseyen bir öğrenci belirir.
 - **Çözüm:** Kadran açık (okuyan Harfi). Örnek: "Bir öğrenci, kendi uydurduğu ezgiyi ekranda nota olarak görünce çok sevindi ve geniş geniş gülümsedi." Öğrenci, notalar, sevinip gülümseme korunur.
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “ağzı kulaklarına vardı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - ✔ Açık: Harfi her sözü harfiyen anlar; slayda anının iletisi doğrudan yazılmalı.
     - ✘ Örtük: Slayt eğlenceli olsun diye deyimi aynen bırakmalıyım. — `E_CONTEXT`: Slaydı hazırlayan Harfi; deyimi harfiyen çizer ve konuklar yanlış resim görür.
     - ✘ Hem açık hem örtük: Deyimi yazıp yanına sevinci anlatan uzun bir benzetme de eklemeliyim ki slayt renklensin. — `E_STILLFIG`: Harfi'ye yazılan her şey açıktır; örtük parçalar onu yine şaşırtır.
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - **Alanlar:** Harfi'ye yazacağın açık cümle
     - **Örnek cevap:** Bir öğrenci, kendi uydurduğu ezgiyi ekranda nota olarak görünce çok sevindi ve geniş geniş gülümsedi.
     - ✘ kulaklarına var — `E_STILLFIG`: Deyim cümlende kaldı; Harfi yine yanlış resim çizer.
@@ -2154,18 +2302,20 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 067 · Vaka · Sunum açılışında iletiye uyan Kese deyimini seçip sözlü örtük ifadede kullanma (vaka)
 
 - **Metin:** D211 — tanıtım yazısı: “Deniz Kabuklarını Tanıyan Program”
-- **Görev:** Yapay Zekâ Günü sunumunu Arda açacak. Arda, ilk cümlesinde programın deniz kabuğu fotoğraflarını ne kadar titiz incelediğini bir Kese deyimiyle söylemek istiyor. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı seç ve açılış cümlesini sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** deyim_kesesi · **Adımlar:** Tanıtım yazısını oku. → Kese kartlarının anlamlarını oku ve kartı seç. → Açılış cümlesini sesli söyle.
+- **Görev:** Yapay Zekâ Günü sunumunu Arda açacak. Arda, ilk cümlesinde programın deniz kabuğu fotoğraflarını ne kadar titiz incelediğini bir Kese deyimiyle söylemek istiyor. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı karaktere ver ve açılış cümlesini sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** deyim_kesesi · **Adımlar:** Tanıtım yazısını oku. → Kese kartlarının anlamlarını oku ve kartı karaktere ver. → Açılış cümlesini sesli söyle.
 - **Devre:** Seçilen Kese kartı deyim yuvasına takılır. Anlamı iletiye uymayan kart takılınca konuk kartında yanlış resim belirir; kalıbı bozulan kart yuvaya oturmaz. Düz söz söylenirse sahne ışığı yanmaz. Doğru kart kalıbıyla kullanılınca lamba yanar ve ekranda tek tek incelenen kabuk çizgileri belirir.
 - **Çözüm:** Kart: kılı kırk yarmak (en küçük ayrıntıya kadar titiz davranmak). Örnek söz: "Bu program deniz kabuğu fotoğraflarına bakarken kılı kırk yarıyor; tek bir çizgiyi bile atlamıyor." Program ve deniz kabuğu fotoğrafları korunur; kalıp bozulmaz.
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = ikinci metin) — “en küçük çizgiye”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ kılı kırk yarmak — en küçük ayrıntıya kadar titiz davranmak
     - ✘ kulak asmamak — söyleneni önemsememek, dikkate almamak — `E_MISUSE`: Program ayrıntıları önemsiyor; bu kart tam tersini anlatır.
     - ✘ havadan sudan konuşmak — önemsiz, gelişigüzel konulardan söz etmek — `E_MISUSE`: İleti programın titizliği; gelişigüzel konuşmakla ilgisi yok.
     - ✘ ipe un sermek — istemediği bir işi yapmamak için bahaneler bulmak — `E_MISUSE`: Program işinden kaçmıyor; bahane bulma anlamı iletiye uymaz.
   - Adım 2 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Açılış cümlen
     - **Örnek cevap:** Bu program deniz kabuğu fotoğraflarına bakarken kılı kırk yarıyor; tek bir çizgiyi bile atlamıyor.
@@ -2193,9 +2343,11 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 - **Kanıt:** cümle [3, 4] (0 = başlık; 100+ = ikinci metin) — “yeni bir komut öğretiyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar.
     - **Alanlar:** Unsur: | Kutup 1: | Kutup 2:
     - **Örnek cevap:** Karşıtlık — kutup 1: hata; kutup 2: doğru
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: sokağın iki ucu aynı renkte kalır.
     - **Alanlar:** Afiş cümlen
     - **Örnek cevap:** Kodcu'nun ekranında yapılan her hata, öğrenilen yeni bir komutla doğruya döner.
     - ✘ \bama\b — `E_OPPOSE`: 'ama' iki sözü bağlar ama karşıt iki kavram kurmaz.
@@ -2215,17 +2367,19 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 069 · Vaka · Stant yönergesini sözlü ve açık söyleme; süslü yönergeden kaçınma (vaka)
 
 - **Metin:** D213 — duyuru: “Kendi Kendine Dönen Çömlek Çarkı Çarkçı”
-- **Görev:** Yapay Zekâ Günü'nde Çarkçı'nın standında görevlisin. Standa gelen her gruba çarkın nasıl çalıştırılacağını sözlü anlatacaksın. Bağlamı seç ve adımları sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** fuar_standi · **Adımlar:** Duyuruyu oku. → Bağlamı seç. → Adımları sesli ve açık söyle.
+- **Görev:** Yapay Zekâ Günü'nde Çarkçı'nın standında görevlisin. Standa gelen her gruba çarkın nasıl çalıştırılacağını sözlü anlatacaksın. Bağlam Kadranı'nı çevir ve adımları sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** fuar_standi · **Adımlar:** Duyuruyu oku. → Bağlam Kadranı'nı çevir. → Adımları sesli ve açık söyle.
 - **Devre:** Kadran örtük konumdayken yönerge söylenirse standın ekranında karışık oklar belirir ve ziyaretçi kartı ısınır. Bir adım (yeşil düğme, çarkın durması, çömleği alma) eksikse lamba yarım yanar. Bütün adımlar açık ve sırayla söylenince lamba yeşil yanar ve Çarkçı çalışır.
 - **Çözüm:** Kadran açık (yönerge). Örnek söz: "Önce Çarkçı'nın yanındaki yeşil düğmeye basın; çark durana kadar bekleyin, sonra çömleğinizi alın." Üç adım sırasıyla ve açık.
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “yeşil düğmeye basmaları”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür; Buluş Defteri'nde ölçüm satırı sise gömülür.
     - ✔ Açık: Bu bir yönerge; ziyaretçi adımları yanlış anlamamalı.
     - ✘ Örtük: Çarkı bir rüzgâr gülüne benzetirsem ziyaretçiler standımızla çok daha fazla ilgilenir. — `E_CONTEXT`: Yönergede benzetme adımları gizler; ziyaretçi ne yapacağını bilemez.
     - ✘ Hem açık hem örtük: Adımların her birini bir deyimle süslemeliyim. — `E_OVERLOAD`: Adımlar süsün içinde kaybolur; yönergenin hepsi açık olmalı.
   - Adım 2 (Açık İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Ziyaretçilere söyleyeceğin yönerge
     - **Örnek cevap:** Önce Çarkçı'nın yanındaki yeşil düğmeye basın; çark durana kadar bekleyin, sonra çömleğinizi alın.
@@ -2245,20 +2399,23 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21, T.Y.6.16
 ### 070 · Vaka · Broşür için açık bilgi ve örtük duygu taşıyan kısa paragraf yazma (vaka)
 
 - **Metin:** D214 — bilgi metni: “Huzurevinde Kitap Okuyan Robot Sayfa”
-- **Görev:** Projeyi hazırlayan öğrenciler, Yapay Zekâ Günü broşürüne Sayfa'yı anlatan kısa bir paragraf yazacak. Paragraf, robotun ne yaptığını doğru bildirmeli ve okura sıcak bir duygu da vermeli. Bağlamı seç, kullanacağın unsuru yaz, sonra paragrafını yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** bulus_defteri · **Adımlar:** Bilgi metnini oku. → Bağlamı seç. → Unsuru yaz. → Paragrafını yaz.
+- **Görev:** Projeyi hazırlayan öğrenciler, Yapay Zekâ Günü broşürüne Sayfa'yı anlatan kısa bir paragraf yazacak. Paragraf, robotun ne yaptığını doğru bildirmeli ve okura sıcak bir duygu da vermeli. Bağlam Kadranı'nı çevir, kullanacağın unsuru yaz, sonra paragrafını yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** bulus_defteri · **Adımlar:** Bilgi metnini oku. → Bağlam Kadranı'nı çevir. → Unsuru yaz. → Paragrafını yaz.
 - **Devre:** Kadran 'hem açık hem örtük' konumuna çevrilir. Robotun ne yaptığı (okuma, kalınan bölümü yazma) örtük sözün içine gömülürse Buluş Defteri'nin bilgi satırı boş kalır. Kişileştirmenin insana özgü davranış yuvası boşsa devre kıvılcım çıkarmaz. Bilgi açık, duygu örtük olunca lamba yanar.
 - **Çözüm:** Kadran hem açık hem örtük. Açık: "Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor." Örtük (kişileştirme): "Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor."
 - **Kanıt:** cümle [2, 4] (0 = başlık; 100+ = ikinci metin) — “hangi bölümünde kalındığını”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Hem açık hem örtük: Robotun ne yaptığı açık yazılmalı; bir cümle duyguyu örtük verebilir.
     - ✘ Örtük: Broşürde her şey, robotun kitabı nasıl okuduğu da dahil, duygulu sözlerle anlatılmalı. — `E_OVERLOAD`: Konuklar robotun ne yaptığını öğrenemez; bilgi duygunun içinde kaybolur.
     - ✘ Açık: Broşürde duyguya yer yoktur. — `E_CONTEXT`: Broşür okura sıcak bir duygu da vermek istiyor; tek bir örtük cümle bağlama uygundur.
   - Adım 2 (Unsur) · yazma
+    - _dünyada:_ `type` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar.
     - **Alanlar:** Unsur ve parçaları:
     - **Örnek cevap:** Kişileştirme — varlık: robot; insana özgü davranış: hikâyenin devamını heyecanla beklemek
   - Adım 3 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer.
     - **Alanlar:** Broşür paragrafın
     - **Örnek cevap:** Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor. Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor.
   - ⚡ **Devre:**
@@ -2283,19 +2440,21 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
 ### 071 · Onarım · Harfiyen okunan deyimi onarma: iletiyi açık yazma (E_LITERAL, E_STILLFIG, E_KERNEL)
 
 - **Metin:** D220 — diyalog: “Mısır Tarlasının Nöbetçisi Tıkır”
-- **Görev:** Onarım Atölyesi: Harfi, Rıza Amca'nın 5. cümlesindeki sözü okuyup ekranına tarlanın ortasında duran kocaman bir göz ile bir kulak çizdi ve şunu yazdı: 'Tıkır'ın gözü ve kulağı tarlada duruyor.' Önce Harfi'nin neden yanıldığını seç, sonra sözün iletisini açık yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** harfi_ekrani · **Adımlar:** Harfi'nin ekranına ve cümlesine bak. → Yanlışın nedenini seç. → İletiyi açık yaz.
+- **Görev:** Onarım Atölyesi: Harfi, Rıza Amca'nın 5. cümlesindeki sözü okuyup ekranına tarlanın ortasında duran kocaman bir göz ile bir kulak çizdi ve şunu yazdı: 'Tıkır'ın gözü ve kulağı tarlada duruyor.' Önce Harfi'nin neden yanıldığını test lambasıyla bul, sonra sözün iletisini açık yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** harfi_ekrani · **Adımlar:** Harfi'nin ekranına ve cümlesine bak. → Yanlışın nedenini test lambasıyla bul. → İletiyi açık yaz.
 - **Devre:** Harfi'nin ekranında tarlanın ortasında dev bir göz ile kulak durur. Deyim cümlede kalırsa resim silinmez; 'koruma' bilgisi düşerse Tıkır ekranda boş boş durur. İleti açık ve tam yazılınca tarlanın kıyısında nöbet tutan Tıkır belirir.
 - **Çözüm:** Harfi deyimi harfiyen okudu (E_LITERAL). Açık cümle: "Tıkır sabahtan akşama kadar tarlayı gözetiyor ve kuşlardan koruyor." Deyim tekrar edilmez; 'koruma' öğesi korunur.
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “tarlaya göz kulak oluyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer; öğe ışıklarından biri sönük kalır, resim yarım döner.
     - ✔ Harfi deyimi harfiyen okudu; asıl ileti Tıkır'ın tarlayı gözetip koruması.
     - ✘ Harfi'nin cümlesine 'göz kulak' sözünü geri eklemek yeterli olur, başka bir şey değiştirmeye gerek yok. — `E_STILLFIG`: Deyimi geri eklemek Harfi'yi yine şaşırtır; iletinin kendisi yazılmalı.
     - ✘ Harfi'nin cümlesi yanlış, çünkü Tıkır'ın kollarını salladığını yazmamış. — `E_KERNEL`: Kol sallamak bu sözün iletisi değil; 5. cümle tarlayı korumayı anlatıyor.
     - _Gösterilen:_ Harfi'nin ekranı: tarlanın ortasında kocaman bir göz ile bir kulak
     - _Gösterilen:_ Harfi'nin cümlesi: 'Tıkır'ın gözü ve kulağı tarlada duruyor.'
   - Adım 2 (Açık İfade) · yazma
+    - _dünyada:_ `type` → `harfi_ekrani` — Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim 0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar. Yanlışta: örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer.
     - **Alanlar:** Harfi'ye açık cümlen
     - **Örnek cevap:** Tıkır sabahtan akşama kadar tarlayı gözetiyor ve kuşlardan koruyor.
     - ✘ göz kulak — `E_STILLFIG`: Deyim cümlende kaldı; ekrandaki göz silinmez.
@@ -2323,6 +2482,7 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
 - **Kanıt:** cümle [2, 5] (0 = başlık; 100+ = ikinci metin) — “kollarını sallıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · eslestirme
+    - _dünyada:_ `connect` → `kopru_ayagi` — Benzetme Köprüsü'nde benzetilen bir ayağa, benzeyen öbür ayağa konur, ortak yön köprü tahtası olur; köprü kurulunca Harfi karşıya yürür. Yanlışta: canlanan sahne başka bir olayı gösterir; tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz.
     - **benzetilen** ← Tıkır
     - **benzeyen** ← hiç uyumayan bir bekçi
     - **ortak yön** ← hiç yorulmadan nöbet tutması
@@ -2330,6 +2490,7 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
     - ✘ renkli ışıklar → benzeyen — `E_DRIFT`: Renkli ışıklar Tıkır'ın bir parçası; ona benzetilen başka bir şey değil.
     - ✘ Tıkır → benzeyen — `E_PARTS`: Tıkır benzetilendir; benzeyen yuvasına başka bir varlık gelmeli.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ziyaretçiler panoya bakıp geçer, sahne renklenmez.
     - **Alanlar:** Afiş cümlen
     - **Örnek cevap:** Tıkır, hiç uyumayan bir bekçi gibi kargaları tarladan uzak tutuyor.
     - ✘ ^Tıkır kargaları — `E_FLAT`: Cümle düz başlamış ve benzetme yok.
@@ -2350,22 +2511,25 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
 ### 073 · Onarım · Ölçümü abartan ve 'ama' ile karşıtlık sanan cümleleri onarma (E_FACTBEND, E_OPPOSE)
 
 - **Metin:** D221 — buluş defteri: “Yün Atkı Ören Robot Kol Kıvrım”
-- **Görev:** Onarım Atölyesi: Kıvılcım, Kıvrım'ın afişi için iki cümle getirdi: 'Kıvrım artık bir atkıyı bir saniyede örüyor!' ve 'Kıvrım yavaş ama dikkatli.' Kıvılcım ikincisine karşıtlık diyor. İki cümlenin hatalarını seç, uygun unsuru seç ve afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** devre_tezgahi · **Adımlar:** Kıvılcım'ın iki cümlesini incele. → Hataları seç. → Unsuru seç. → Afiş cümlesini yaz.
+- **Görev:** Onarım Atölyesi: Kıvılcım, Kıvrım'ın afişi için iki cümle getirdi: 'Kıvrım artık bir atkıyı bir saniyede örüyor!' ve 'Kıvrım yavaş ama dikkatli.' Kıvılcım ikincisine karşıtlık diyor. İki cümlenin hatalarını test lambasıyla bul, uygun unsuru Modül Rafı'ndan al, tezgâha tak ve afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** devre_tezgahi · **Adımlar:** Kıvılcım'ın iki cümlesini incele. → Hataları test lambasıyla bul. → Unsuru Modül Rafı'ndan al, tezgâha tak. → Afiş cümlesini yaz.
 - **Devre:** Ölçümü bükerek abartan cümle takılınca lamba kırmızı yanar ve ölçüm kaydı kilitlenir. Karşıtlık modülünün kutup yuvasına 'ama' takılırsa yuva boş sayılır. İki karşıt görüntü (dünkü yamuk, bugünkü kusursuz atkılar) oturunca afişte iki atkı yan yana belirir.
 - **Çözüm:** Hatalar: ölçüm bükülmüş (dört saat → bir saniye) ve 'ama' karşıtlık kurmaz. Unsur: karşıtlık (dün yamuk kalan ↔ bugün kusursuz). Afiş: "Kıvrım'ın dün yamuk kalan atkıları, bugün kusursuz ilmeklerle masada duruyor."
 - **Kanıt:** cümle [2, 4] (0 = başlık; 100+ = ikinci metin) — “dört saatte örüyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · coklu_secim
+    - _dünyada:_ `test` → `test_lambasi` — Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp bozuk yuvayı gösterir, sağlam devrede yeşil yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır.
     - ✔ Birinci cümle ölçümü bükmüş: Kıvrım bir atkıyı dört saatte örüyor.
     - ✔ İkinci cümlede karşıt iki görüntü yok; 'ama' yalnız iki sözü birbirine bağlıyor.
     - ✘ Birinci cümle doğru; afişte sayılar dikkat çeksin diye her zaman büyütülebilir. — `E_FACTBEND`: Ölçüm afişte de değişmez; sayıyı büyütmek bilgiyi bozar.
     - ✘ İkinci cümle doğru bir karşıtlık; 'yavaş' ile 'dikkatli' karşıt kavramlardır. — `E_OPPOSE`: Yavaş ile dikkatli karşıt değildir; bir robot hem yavaş hem dikkatli olabilir.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `plug` → `devre_tezgahi` — Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve lamba yanar. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; sokağın iki ucu aynı renkte kalır.
     - ✔ Karşıtlık: dünkü yamuk atkılar ile bugünkü kusursuz atkıları karşı karşıya koy.
     - ✘ Abartma: 'Kıvrım bir göz kırpımında yüz atkı örer, kimse ona yetişemez.' de. — `E_FACTBEND`: Örme süresi bir ölçümdür; sayıyla abartılmaz.
     - ✘ Yalnız 'ama' sözüyle iki düz cümleyi yan yana koy. — `E_OPPOSE`: Tek başına 'ama' iki kutup kurmaz; karşıt iki görüntü gerekir.
   - Adım 3 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar.
     - **Alanlar:** Afiş cümlen
     - **Örnek cevap:** Kıvrım'ın dün yamuk kalan atkıları, bugün kusursuz ilmeklerle masada duruyor.
     - ✘ \d|saniye|dakika — `E_FACTBEND`: Afiş cümlesine ölçüm girmiş ya da bükülmüş.
@@ -2386,18 +2550,20 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
 ### 074 · Onarım · Anlamı uymayan Kese kartını ve bozulan kalıbı onarma (E_MISUSE, E_FORM)
 
 - **Metin:** D221 — buluş defteri: “Yün Atkı Ören Robot Kol Kıvrım”
-- **Görev:** Onarım Atölyesi: Kıvılcım, ekibin Kıvrım için harcadığı emeği anlatmak üzere önce 'ipe un sermek' kartını taktı, sonra kalıbı değiştirip 'ter akıtmak' diye yazdı. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı seç ve kalıbını bozmadan afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** deyim_kesesi · **Adımlar:** Kıvılcım'ın iki denemesine bak. → Kese kartlarının anlamlarını oku ve kartı seç. → Afiş cümlesini yaz.
+- **Görev:** Onarım Atölyesi: Kıvılcım, ekibin Kıvrım için harcadığı emeği anlatmak üzere önce 'ipe un sermek' kartını taktı, sonra kalıbı değiştirip 'ter akıtmak' diye yazdı. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı karaktere ver ve kalıbını bozmadan afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** deyim_kesesi · **Adımlar:** Kıvılcım'ın iki denemesine bak. → Kese kartlarının anlamlarını oku ve kartı karaktere ver. → Afiş cümlesini yaz.
 - **Devre:** Kıvılcım'ın taktığı 'ipe un sermek' kartı devreye girince afişte işten kaçan bir ekip belirir; ileti ters döner. Kalıbı bozulan 'ter akıtmak' yuvaya oturmaz. Anlamı uyan kart kalıbı bozulmadan kullanılınca lamba yanar ve afişte emekle örülen atkılar belirir.
 - **Çözüm:** Kart: ter dökmek (bir iş için çok emek harcamak). Afiş: "Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce ter döktü." 'ipe un sermek' anlamca uymaz; 'ter akıtmak' kalıbı bozar.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “her ilmek adımını ayrı ayrı yazdık”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · secim
+    - _dünyada:_ `give` → `kese_karti` — Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real). Yanlışta: Kese kartı yanlış resmi canlandırır, karakter itiraz eder; Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - ✔ ter dökmek — bir iş için çok emek harcamak
     - ✘ ipe un sermek — istemediği bir işi yapmamak için bahaneler bulmak — `E_MISUSE`: Ekip işten kaçmadı; bu kart bahane bulmayı anlatır.
     - ✘ havadan sudan konuşmak — önemsiz, gelişigüzel konulardan söz etmek — `E_MISUSE`: İleti emek harcamak; boş konuşmakla ilgisi yok.
     - ✘ ter akıtmak — Kıvılcım'ın kendi yazdığı kart — `E_FORM`: Bu kart Kesede yok; kalıp 'ter dökmek' biçimindedir.
   - Adım 2 (Örtük İfade) · yazma
+    - _dünyada:_ `type` → `meydan_panosu` — Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve mahalleye renk dalgası yayılır. Yanlışta: Kalıp Kilidi oturmaz, kelime taşı geri düşer.
     - **Alanlar:** Afiş cümlen
     - **Örnek cevap:** Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce ter döktü.
     - ✘ ter akıt|ipe un — `E_FORM`: Kalıp bozulmuş ya da yanlış kart kullanılmış.
@@ -2425,12 +2591,14 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
 - **Kanıt:** cümle [2, 3] (0 = başlık; 100+ = ikinci metin) — “hiç ıslatmadı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Unsur) · siniflama
+    - _dünyada:_ `carry` → `tabela` — Avatar her sözü taşıyıp ilgili mahalle tabelasının dibine bırakır; doğru tabelada söz tabelaya yapışıp ışır. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez; nesne davranır ama konuşma balonu boş kalır.
     - **Konuşan bir insan; konuşturma değil** ← Nermin Teyze konuştu: “Şemsiyeci harika!”
     - **Varlık konuşmuyor; söz eksik** ← Yağmur damlaları şemsiyenin üstünde sessizce durdu.
     - **Doğru konuşturma** ← Yağmur damlaları söylendi: “Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik!”
     - ✘ Nermin Teyze konuştu: “Şemsiyeci harika!” → Doğru konuşturma — `E_HUMAN`: Nermin Teyze bir insan; insanın konuşması konuşturma sayılmaz.
     - ✘ Yağmur damlaları şemsiyenin üstünde sessizce durdu. → Doğru konuşturma — `E_SPEAK`: Damlalar yalnız duruyor; tırnak içinde bir sözleri yok.
   - Adım 2 (Örtük İfade) · kayit
+    - _dünyada:_ `speak` → `fuar_mikrofonu` — Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, yetişkin rubrikle onaylar. Yanlışta: zaten insan olan karakter Canlı Bahçe'de hiç değişmez.
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Stant sözün (yağmur damlalarının ağzından)
     - **Örnek cevap:** Yağmur damlaları söylendi: “Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik, eve kadar şemsiyede kaldık!”
@@ -2452,21 +2620,24 @@ Tema: 5 (tekrar) · Kodlar: T.K.6.21, T.Y.6.16
 ### 076 · Onarım · Kullanım adımını örtük söze gömen tanıtım paragrafını onarma (E_OVERLOAD, E_CONTEXT)
 
 - **Metin:** D222 — günlük: “Yağmurda Yol Arkadaşı Robot Şemsiyeci”
-- **Görev:** Onarım Atölyesi: Kıvılcım, Şemsiyeci'nin fuar tanıtımına şu paragrafı yazdı: 'Şemsiyeci'nin kalbine dokunun; o da sadık bir yol arkadaşı gibi sizi takip etsin.' Okuyan, robotu nasıl çalıştıracağını anlayamadı. Bağlamı yeniden seç, unsuru seç ve kullanım adımı açık kalan bir paragraf yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
-- **Araç:** bulus_defteri · **Adımlar:** Kıvılcım'ın paragrafını incele. → Bağlamı seç. → Unsuru seç. → Paragrafı yeniden yaz.
+- **Görev:** Onarım Atölyesi: Kıvılcım, Şemsiyeci'nin fuar tanıtımına şu paragrafı yazdı: 'Şemsiyeci'nin kalbine dokunun; o da sadık bir yol arkadaşı gibi sizi takip etsin.' Okuyan, robotu nasıl çalıştıracağını anlayamadı. Bağlam Kadranı'nı yeniden çevir, unsuru Modül Rafı'ndan al, tezgâha tak ve kullanım adımı açık kalan bir paragraf yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.
+- **Araç:** bulus_defteri · **Adımlar:** Kıvılcım'ın paragrafını incele. → Bağlam Kadranı'nı çevir. → Unsuru Modül Rafı'ndan al, tezgâha tak. → Paragrafı yeniden yaz.
 - **Devre:** Kadran 'hem açık hem örtük' konumunda olmalı. Kullanım adımı (mavi düğme) benzetmenin içine gömülürse Buluş Defteri'nin adım satırı boş kalır ve ziyaretçi robotu çalıştıramaz. Kadran örtüğe çevrilirse kadran ısınır. Adım açık, yardımseverlik örtük olunca iki lamba birden yanar.
 - **Çözüm:** Kadran hem açık hem örtük. Açık: "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın." Örtük (benzetme): "Şemsiyeci, sadık bir yol arkadaşı gibi sizi adım adım takip eder."
 - **Kanıt:** cümle [5] (0 = başlık; 100+ = ikinci metin) — “mavi düğmeye basmak yetiyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bağlam) · secim
+    - _dünyada:_ `turn` → `baglam_kadrani` — Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür; kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür.
     - ✔ Hem açık hem örtük: Kullanım adımı açık yazılmalı; robotun yardımseverliği bir benzetmeyle verilebilir.
     - ✘ Örtük: Tanıtım yazısının her cümlesi, mavi düğmeye basma adımı da dahil, renkli sözlerle yazılmalı ki ziyaretçi sıkılmasın. — `E_OVERLOAD`: Adım örtük söze gömülünce ziyaretçi robotu çalıştıramaz.
     - ✘ Örtük: Yönerge bile süslü olursa ziyaretçi daha çok okur. — `E_CONTEXT`: Kullanım adımı bir yönergedir; yönerge her zaman açık yazılır.
   - Adım 2 (Unsur) · secim
+    - _dünyada:_ `mount` → `modul_rafi` — Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır. Yanlışta: ölçüm panosu titreşir, kırmızı uyarı yanar; Kese kartı yanlış resmi canlandırır, karakter itiraz eder.
     - ✔ Benzetme: Şemsiyeci'yi sadık bir yol arkadaşına benzet.
     - ✘ Abartma: 'Şemsiyeci bin bulutu bir anda durdurur, yağmur ondan korkar.' de. — `E_FACTBEND`: Robotun ne kadar yağmuru durdurduğu bir bilgidir; sayıyla abartılmaz.
     - ✘ Deyim: 'burnu havada olmak' kartı (kendini başkalarından üstün görmek) — `E_MISUSE`: Şemsiyeci yardımsever; kendini üstün gören biri değil.
   - Adım 3 (Paragraf) · yazma
+    - _dünyada:_ `write` → `bulus_defteri` — Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar net görünür, örtük satır küçük bir canlanma çizer. Yanlışta: Buluş Defteri'nde ölçüm satırı sise gömülür.
     - **Alanlar:** Tanıtım paragrafın
     - **Örnek cevap:** Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın. Şemsiyeci, sadık bir yol arkadaşı gibi sizi adım adım takip eder.
     - ✘ kalbine dokun — `E_OVERLOAD`: Mavi düğme adımı yine örtük söze gömülmüş.

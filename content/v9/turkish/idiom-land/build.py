@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from validate import IDIOMS  # noqa: E402  (Kese anlamları; kese.json ile birlikte tasks.json'a)
 TITLES = {
     1: 'Harfi’nin Ekranı: Örtük İletiyi Açık Söyle', 2: 'Benzetme Modülü: İki Şeyi Ortak Yönle Bağla',
     3: 'Canlanan Makineler: Kişileştirme ve Konuşturma', 4: 'Abartma ve Karşıtlık Modülleri',
@@ -98,6 +100,8 @@ def render_interaction(it, ind='  '):
     L = []
     ty = it['type']
     txt = lambda lst: {x['id']: x['text'] for x in lst}
+    if it.get('obj'):
+        L.append(f'{ind}- _dünyada:_ `{it["act"]}` → `{it["obj"]}` — {it["does"]}')
     if ty in ('secim', 'coklu_secim'):
         for o in it['options']:
             L.append(f'{ind}- ✔ {o["text"]}' if o.get('correct') else f'{ind}- ✘ {o["text"]} — `{o["error"]}`: {o["why"]}')
@@ -195,6 +199,9 @@ def main(argv):
                  'yetişkin onaylar. L15 MEB yuvaları kaynak ve hak doğrulanana dek boştur. Ayrıntı: SPEC.md.'
                  + (f' DENEME ÇIKTISI — eksik bölüm: {", ".join(missing)}.' if missing else ''),
         'levels': levels, 'materials': Mt, 'tasks': T,
+        # Harfi Gözlüğü canlanma tarifleri (kese.json; validate.py 40 deyimin hepsini denetler)
+        'kese': {k: {'meaning': IDIOMS[k][1], **v} for k, v in
+                 json.loads((HERE / 'kese.json').read_text(encoding='utf-8'))['animate'].items()},
     }
     (base / 'tasks.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 

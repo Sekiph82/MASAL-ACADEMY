@@ -146,7 +146,7 @@ Radyo'daki `audioCue`, Mesaj'daki `swapCue`, Olay Zinciri'ndeki `chainCue`, Hik�
 - **Deyim anlamları doğrudur:** yalnız §3 Deyim Kesesi'ndeki 40 deyim kullanılır; anlam alanı Kesedekinin aynısı olmak zorundadır (betik denetler); Kese anlamları yaygın kullanımla karşılaştırılarak özgün sözlerle yazıldı, sözlük maddesi kopyalanmadı; **öğretmen incelemesi zorunludur** (§8.4). Kesede olmayan deyim kullanılamaz; yeni deyim ancak SPEC + `validate.py` birlikte güncellenerek eklenir.
 - Mecaz unsurunun gerçek ve mecaz anlamı yaygın kullanıma uygun olmalıdır (yazar denetimi; öğretmen kontrolü).
 
-**Deyim Kesesi** (40 deyim; anlamlar özgün; `validate.py` `IDIOMS` ile birebir):
+**Deyim Kesesi** (40 deyim; anlamlar özgün; `validate.py` `IDIOMS` ile birebir). Her kartın **canlanma tarifi** `kese.json` → `animate[deyim] = {literal, real}`: `literal` Harfi Gözlüğü açıkken sözün harfiyen canlanışı (komik, güvenli, şiddet yok), `real` gözlük kapanınca görünen gerçek durum (deyimi tekrar etmez); tek satır, 6–25 sözcük. `validate.py` 40 deyimin hepsini, fazlasız denetler; `build.py` tarifleri anlamla birlikte `tasks.json` → `kese` alanına yazar.
 | Deyim | Kesedeki anlam |
 |---|---|
 | ağzı kulaklarına varmak | çok sevinip geniş geniş gülümsemek |
@@ -372,6 +372,24 @@ Radyo Dedektifi §6 kanonik biçiminin aynısıdır; ortak blok farklıdır: Rad
   - Tuzak türleri (tek alternatif + `error` + `why`): `need` (yanlış bağlam kararı), `device` (yanlış unsur; `E_MISUSE` ise Keseden başka bir deyim), `part` `{kind, field, text}` (yanlış parça), `drop` `{kind, field}` (eksik zorunlu parça), `output` (yanlış ürün). Yapısal denetim: `E_STILLFIG` tuzağında örtük parça/deyim gerçekten kalır; `E_LITERAL`/`E_KERNEL` tuzağı bir `keep` öğesini gerçekten kaybeder; `E_DRIFT` tuzağı bir `keep` öğesini kaybeder ya da başka anlamlı bir Kese deyimi taşır; `E_FLAT` tuzağı örtük parça içermez; `E_FORM` tuzağı deyim kalıbına uymaz ama onunla sözcük paylaşır; `E_FACTBEND` tuzağı ölçü/sayı ya da sağlık/güvenlik bilgisi büker; `E_OVERLOAD` tuzağı bir `plain` parçasını kaybeder; konuşturma varken kişileştirme çeldirici olamaz; tuzak doğru cevapla aynı olamaz. `model` dışındaki aşamalarda en az bir devre tuzağı.
 - `shown` (isteğe bağlı): `solutions` (`[{by, steps}]`), `items`, `cards` (fuar kartı, Kese kartı, açık ifade kartı, Harfi'nin ekranı…).
 - `label` (isteğe bağlı): adımın kısa adı; yalnız "Bağlam", "Unsur", "Açık İfade", "Örtük İfade", "Paragraf".
+- **3D dünya bağı `act` / `obj` / `does`** (sahip yönü 2026-12-19, GDD §5/§7/§13; sınav dışında **her yaprak adımda zorunlu**, `adimli` kabında ve L14 sınavında yasak): `obj` 3D Deyimler Ülkesi'ndeki nesnedir, `act` ona yapılan eylem, `does` dünyada görünen sonuç ve yanlışta GDD §7 tepkisi ("Yanlışta: …", her hata kodunun dünya tepkisi birebir). Seçenek listesi yalnız nesne seçiminin içeriğidir (hangi söz balonu, hangi Kese kartı, kadranın hangi konumu), metin düğmesi değildir; metin kartı/düğme nesnesi (`secenek_karti`, `kart`, `sik`…) hata. Sınav dışı `question`/`steps` "seç/işaretle" demez, dünya eylemini söyler. Nesne → eylem → tür (`validate.py` `OBJ3D`):
+
+  | `obj` | `act` | tür | Ne olur |
+  |---|---|---|---|
+  | `harfi_ekrani` | `send`, `type` | secim (Açık İfade, kitle Harfi), yazma | söz balonu/cümle Harfi'nin ekranına; harfiyen resim gerçeğe çözülür |
+  | `harfi_gozlugu` | `tap` | coklu_secim | gözlük açıkken sahnedeki örtük parçalara dokunulur |
+  | `meydan_panosu` | `hang`, `type` | secim (Örtük/Açık İfade, kitle ziyaretçi), yazma (Örtük İfade) | cümle meydan panosunda canlanır; düzse ziyaretçiler geçer |
+  | `baglam_kadrani` | `turn` | secim (Bağlam) | kadran açık/örtük/ikisi konumuna, gerekçe çarkı göbeğe |
+  | `modul_rafi` | `mount` | secim (Unsur) | raftan modül alınıp tezgâha takılır |
+  | `devre_tezgahi` | `plug`, `type` | secim/eslestirme/yazma (Unsur) | yuvalar dolar, devre kıvılcım çıkarır |
+  | `kopru_ayagi` | `connect` | eslestirme (benzetme parçaları) | benzetilen ↔ benzeyen ayaklar, ortak yön tahtası |
+  | `sokak_ucu` | `place` | eslestirme (karşıtlık kutupları) | gece/gündüz uçları |
+  | `tabela` | `carry` | siniflama | söz ilgili tabelaya taşınır |
+  | `kese_karti` | `give` | secim (Unsur, Kese kartları) | kart karaktere verilir, deyim canlanır (`kese.json`) |
+  | `kalip_kilidi` | `lock` | secim (Örtük İfade, `E_FORM` çeldiricili) | söz taşları kilide; kalıp bozuksa taş düşer |
+  | `test_lambasi` | `test` | secim/coklu_secim (hatalı devre/tanılama) | lamba hatalı devrede kırmızı, bozuk yuvayı gösterir |
+  | `bulus_defteri` | `pin`, `write` | secim/yazma (Paragraf) | paragraf sayfası Buluş Defteri'ne |
+  | `fuar_mikrofonu` | `speak` | kayit | Fuar Standı mikrofonu, kayıt yalnız cihazda |
 - `answerCheck` (yalnız sınavda, seçim düğümünde; sınavdaki "Açık İfade", "Örtük İfade", "Bağlam" seçimlerinde zorunlu): `{keep, figurative}` | `{device}` | `{need}` (§3 "Sınavda tek savunulabilir cevap").
 - Her `error` aşağıdaki tablodandır, görevin `feedback` ve `repair` alanında bulunur ve yanında `why` vardır.
 

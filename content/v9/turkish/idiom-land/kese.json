@@ -1,0 +1,165 @@
+{
+ "about": "Deyim Kesesi canlanma tarifleri (GDD §3, §8). literal = Harfi Gözlüğü açıkken söz harfiyen canlanır (komik, güvenli, şiddet yok); real = gözlük kapanınca görünen gerçek durum. Anahtarlar validate.py IDIOMS ile birebir; validate.py hepsini denetler. Anlamlar kese kartındaki (IDIOMS) anlamdır, burada tekrarlanmaz.",
+ "animate": {
+  "ağzı kulaklarına varmak": {
+   "literal": "Karakterin gülümsemesi lastik gibi uzar, iki ucu kulaklarına değip küçük bir fiyonk atar.",
+   "real": "Karakter iyi haberi duyunca geniş geniş gülümser, yüzü ışıl ışıl olur."
+  },
+  "etekleri zil çalmak": {
+   "literal": "Karakterlerin eteklerinde minik ziller belirir, her adımda şıngır şıngır çalar.",
+   "real": "Takım sevinçten yerinde duramaz, zıplayıp birbirine sarılır."
+  },
+  "dört gözle beklemek": {
+   "literal": "Karakterin yüzünde dört göz açılır, dördü birden kapıya diker bakışını.",
+   "real": "Karakter pencerenin önünde kargonun gelişini büyük bir istekle bekler."
+  },
+  "içi içine sığmamak": {
+   "literal": "Karakterin içinden küçük bir kopyası taşıp dışarı fırlar, yerine sığmayıp zıplar.",
+   "real": "Karakter fuar sabahı heyecandan oturamaz, bir o yana bir bu yana yürür."
+  },
+  "dili tutulmak": {
+   "literal": "Minik bir oyuncak eldiven karakterin dilini nazikçe tutar, sözcükler ağızda sıraya dizilir.",
+   "real": "Karakter sürprizi görünce şaşkınlıktan bir süre tek söz söyleyemez."
+  },
+  "ağzı açık kalmak": {
+   "literal": "Karakterin çenesi aşağıda takılı kalır, içine bir kelebek merakla bakar.",
+   "real": "Karakter dönen robota hayran hayran bakar, gözünü ayıramaz."
+  },
+  "kulak vermek": {
+   "literal": "Karakter fiyonklu bir paketten oyuncak bir kulak çıkarıp konuşana uzatır.",
+   "real": "Karakter arkadaşının anlattıklarını başını sallayarak dikkatle dinler."
+  },
+  "kulak kesilmek": {
+   "literal": "Karakterin bütün gövdesi kocaman, pembe bir kulağa dönüşür ve sese doğru döner.",
+   "real": "Karakter kıpırdamadan, bütün dikkatiyle anlatılanı izler."
+  },
+  "kulak asmamak": {
+   "literal": "Duvardaki askıda boş bir kulak askısı sallanır; karakter kulağını oraya asmadan geçer gider.",
+   "real": "Karakter yapılan uyarıyı önemsemez, kendi bildiğini yapmayı sürdürür."
+  },
+  "göz atmak": {
+   "literal": "Karakter oyuncak bir gözü top gibi sayfaya atar, göz sayfada zıplayıp geri gelir.",
+   "real": "Karakter ziyaretçi broşürüne kısaca bakıp hemen sonraki sayfayı çevirir."
+  },
+  "göz kulak olmak": {
+   "literal": "Karakter kocaman bir göz ile kocaman bir kulaktan yapılmış bir bekçiye dönüşür, saksının yanında dikilir.",
+   "real": "Karakter arkadaşı dönene kadar standı gözetir, kimse dokunmasın diye bekler."
+  },
+  "gözünü dört açmak": {
+   "literal": "Karakterin alnında dört göz birden pırıl pırıl açılır, dördü dört yöne bakar.",
+   "real": "Karakter kabloları tek tek, çok dikkatle gözden geçirir."
+  },
+  "el ele vermek": {
+   "literal": "Karakterler ellerini birbirine uzatır; eller birleşip halka olur ve hep birlikte döner.",
+   "real": "Takım işi bölüşür, herkes bir parçayı taşıyıp yardımlaşır."
+  },
+  "baş başa vermek": {
+   "literal": "İki karakterin başları birbirine değer, tepelerinde tek bir ampul yanar.",
+   "real": "İki arkadaş masaya eğilip sorunu birlikte düşünür, konuşur."
+  },
+  "kolları sıvamak": {
+   "literal": "Karakterin kolları kendi kendine yukarı kıvrılır, kollar tezgâha doğru hazır ol durur.",
+   "real": "Karakter aletlerini toplar ve hemen işe girişir."
+  },
+  "ter dökmek": {
+   "literal": "Karakter bir kovadan ter damlaları döker, damlalar yerde küçük bir göl olur.",
+   "real": "Takım haftalarca uğraşıp robotu bitirmek için çok emek verir."
+  },
+  "kafa yormak": {
+   "literal": "Karakterin başı koşu bandında koşar, alnında minik ter damlaları belirir.",
+   "real": "Karakter bir sorunun çözümü üzerinde uzun uzun düşünür."
+  },
+  "ipe un sermek": {
+   "literal": "Karakter çamaşır ipine kaşık kaşık un serer, un bulut gibi uçuşur.",
+   "real": "Karakter istemediği işi yapmamak için ardı ardına bahaneler sayar."
+  },
+  "yerinde saymak": {
+   "literal": "Karakter bir taşın üstünde durup yüksek sesle bir, iki, üç diye sayar, hiç kıpırdamaz.",
+   "real": "Proje haftalardır hiç ilerlemez, takvim aynı sayfada kalır."
+  },
+  "eli kulağında olmak": {
+   "literal": "Karakterin eli kendi kulağına yapışık durur, eliyle kulağı birlikte sallanır.",
+   "real": "Fuarın açılışına çok az kalmıştır, son hazırlıklar yapılır."
+  },
+  "gözden düşmek": {
+   "literal": "Minik bir oyuncak, kocaman bir gözün kenarından kaydırak gibi kayıp yere iner.",
+   "real": "Eskiden herkesin oynadığı oyuncak artık kimsenin ilgisini çekmez, rafta bekler."
+  },
+  "göze girmek": {
+   "literal": "Karakter kocaman bir gözün göz bebeğindeki kapıdan içeri yürüyüp girer.",
+   "real": "Yeni gelen çırak, özenli işiyle ustanın beğenisini ve güvenini kazanır."
+  },
+  "pabucu dama atılmak": {
+   "literal": "Eski bir pabuç havada süzülüp yumuşacık bir çatıya konar, orada oturup bakar.",
+   "real": "Yeni makine gelince eski makinenin önemi kalmaz, köşeye çekilir."
+  },
+  "kılı kırk yarmak": {
+   "literal": "Karakter tek bir saç telini cımbızla kırk ince şeride ayırır, şeritler yelpaze gibi açılır.",
+   "real": "Karakter raporu en küçük ayrıntısına kadar titizlikle denetler."
+  },
+  "burnu havada olmak": {
+   "literal": "Karakterin burnu balon gibi şişip havaya yükselir, karakter parmak uçlarında yürür.",
+   "real": "Karakter kendini herkesten üstün görür, kimseyi dinlemez."
+  },
+  "diken üstünde olmak": {
+   "literal": "Karakter bir kaktüs yastığın biraz üstünde havada durur, oturamadan kıpır kıpır eder.",
+   "real": "Karakter jürinin kararını kaygıyla bekler, rahat edemez."
+  },
+  "sabrı taşmak": {
+   "literal": "Karakterin elindeki 'sabır' etiketli kavanoz dolup taşar, köpükler yere akar.",
+   "real": "Karakter uzun süre bekledikten sonra artık dayanamayacağını söyler."
+  },
+  "kafası çalışmak": {
+   "literal": "Karakterin başında küçük dişliler döner, kulaklarından minik buhar bulutları çıkar.",
+   "real": "Karakter sorunun çözümünü çabucak kavrar ve akıllıca bir yol bulur."
+  },
+  "gözünde büyütmek": {
+   "literal": "Karakterin gözünde yansıyan küçük çakıl taşı büyüyüp koca bir dağa döner.",
+   "real": "Karakter kısa bir sunumu olduğundan çok daha zor sanıp endişelenir."
+  },
+  "ayak uydurmak": {
+   "literal": "Karakterin ayakları bir müzik kutusunun ritmine göre kendi kendine adım atar.",
+   "real": "Yeni öğrenci sınıfın düzenine kısa sürede uyum sağlar."
+  },
+  "işin içinden çıkmak": {
+   "literal": "Karakter üstünde 'iş' yazan kocaman bir kutunun içinden tırmanıp dışarı çıkar.",
+   "real": "Takım zorlu sorunu çözer ve robotu çalıştırır."
+  },
+  "kendini dev aynasında görmek": {
+   "literal": "Karakter aynaya bakınca aynada tavana değen bir dev görünür, karakter el sallar.",
+   "real": "Karakter küçük bir başarıdan sonra kendini olduğundan çok daha önemli sanır."
+  },
+  "dut yemiş bülbüle dönmek": {
+   "literal": "Karakter bir anda ağzında dut taneleri olan sessiz bir bülbüle dönüşüp dala konar.",
+   "real": "Konuşkan karakter şaşırınca birden susar, hiç konuşmaz olur."
+  },
+  "ağzından kaçırmak": {
+   "literal": "Karakterin ağzından küçük bir söz balonu ayaklanıp kaçar, karakter ardından koşar.",
+   "real": "Karakter sürpriz olması gereken haberi istemeden söyleyiverir."
+  },
+  "hevesi kırılmak": {
+   "literal": "Karakterin elindeki 'heves' yazılı oyuncak kale tıkırdayarak parçalarına ayrılır.",
+   "real": "Karakter emek verdiği çizimi kimse fark etmeyince işe olan isteğini yitirir."
+  },
+  "bir çırpıda": {
+   "literal": "Karakter çırpma teliyle tek bir kez çırpar, bütün iş bir anda kendiliğinden tamamlanır.",
+   "real": "Karakter yapbozu hiç duraksamadan, çabucak tamamlar."
+  },
+  "çığır açmak": {
+   "literal": "Karakter düz bir duvarda kapı açar, kapının ardında ışıklı yepyeni bir yol uzanır.",
+   "real": "Bir buluş, o alanda çalışan herkes için yeni bir dönem başlatır."
+  },
+  "iz bırakmak": {
+   "literal": "Karakterin yürüdüğü yerde parlayan ayak izleri kalır, izler hiç silinmez.",
+   "real": "Bir öğretmenin sözleri öğrencilerin aklında yıllarca unutulmaz."
+  },
+  "ayakları yere basmak": {
+   "literal": "Karakterin ayakları yere kök salar gibi sıkıca basar, rüzgâr esse de kıpırdamaz.",
+   "real": "Karakter hayal yerine yapılabilir, gerçekçi bir plan önerir."
+  },
+  "havadan sudan konuşmak": {
+   "literal": "Karakterler bir bulut ve bir bardak suyla karşılıklı oturup sohbet eder.",
+   "real": "Karakterler önemli konuya geçmeden önemsiz şeylerden söz eder."
+  }
+ }
+}

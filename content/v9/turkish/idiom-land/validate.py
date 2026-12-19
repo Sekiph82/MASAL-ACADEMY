@@ -365,7 +365,70 @@ ALLOWED = {
     'siralama': {'items', 'key', 'traps'}, 'yazma': {'slots', 'answer', 'traps'}, 'kayit': {'slots', 'answer', 'traps'},
     'adimli': {'steps'},
 }
-COMMON = {'type', 'circuit', 'shown', 'label'}
+COMMON = {'type', 'circuit', 'shown', 'label', 'act', 'obj', 'does'}
+# ---- 3D dünya bağı (GDD §2, §5, §7; sahip yönü 2026-12-19: "oynanır, test değil") ------------------------------
+# Sınav dışı her yaprak adım (adimli kabı hariç) 3D Deyimler Ülkesi'nde bir nesneye yapılan eylemdir:
+# obj → (izinli eylemler, izinli etkileşim türleri, dünyadaki temel etki). Seçenek listesi yalnız nesne seçiminin
+# içeriğidir (hangi balon, hangi Kese kartı, kadranın hangi konumu), metin düğmesi değildir. L14 sınavı düzdür (bağ yok).
+OBJ3D = {
+    'harfi_ekrani': ({'send', 'type'}, {'secim', 'yazma'},
+                     "Harfi'nin göğsündeki ekrana söz balonu gönderilir ya da cümle yazılır; ileti açık ve tamsa harfiyen resim "
+                     "0,6 sn'de gerçek sahneye çözülür, öğe ışıkları (kim/ne/nasıl) yanar, test lambası yeşil yanar."),
+    'harfi_gozlugu': ({'tap'}, {'coklu_secim'},
+                      "Harfi Gözlüğü açıkken öğrenci sahnedeki parçalara dokunur; dokunulan parça parlar ve kendi açıklamasını söyler."),
+    'meydan_panosu': ({'hang', 'type'}, {'secim', 'yazma'},
+                      "Cümle Fuar Meydanı'nın panosuna asılır ya da yazılır; söz panoda canlanır, ziyaretçiler durup bakar ve "
+                      "mahalleye renk dalgası yayılır."),
+    'baglam_kadrani': ({'turn'}, {'secim'},
+                       "Öğrenci Bağlam Kadranı'nı açık / örtük / ikisi konumuna çevirir ve gerekçe çarkını göbeğe takar; kadranın "
+                       "ucu sahnedeki okura dokunur, pano o kipe göre yeniden kurulur."),
+    'modul_rafi': ({'mount'}, {'secim'},
+                   "Öğrenci Modül Rafı'ndan bir modül alıp Devre Tezgâhı'na takar; modül iletiye uyarsa sahne o unsurla canlanır."),
+    'devre_tezgahi': ({'plug', 'type'}, {'secim', 'eslestirme', 'yazma'},
+                      "Parçalar Devre Tezgâhı'nın yuvalarına takılır ya da yazılır; yuvalar dolunca devre kıvılcım çıkarır ve "
+                      "lamba yanar."),
+    'kopru_ayagi': ({'connect'}, {'eslestirme'},
+                    "Benzetme Köprüsü'nde benzetilen bir ayağa, benzeyen öbür ayağa konur, ortak yön köprü tahtası olur; "
+                    "köprü kurulunca Harfi karşıya yürür."),
+    'sokak_ucu': ({'place'}, {'eslestirme'},
+                  "Gece-Gündüz Sokağı'nın iki ucuna kutuplar konur; karşıtsa bir uç gece, öbürü gündüz olur ve sokak aydınlanır."),
+    'tabela': ({'carry'}, {'siniflama'},
+               "Avatar her sözü taşıyıp ilgili mahalle tabelasının dibine bırakır; doğru tabelada söz tabelaya yapışıp ışır."),
+    'kese_karti': ({'give'}, {'secim'},
+                   "Öğrenci Deyim Çarşısı'ndan bir Kese kartını sahnedeki karaktere verir; kart takılınca deyim Harfi "
+                   "Gözlüğü'nde canlanır (kese.json literal), gözlük kapanınca gerçek durum görünür (real)."),
+    'kalip_kilidi': ({'lock'}, {'secim'},
+                     "Söz taşları Kalıp Kilidi'ne dizilir; kalıp ve anlam doğruysa kilit tık diye oturur, söz sahnede canlanır."),
+    'test_lambasi': ({'test'}, {'secim', 'coklu_secim'},
+                     "Öğrenci test lambasını Harfi'nin ya da Kıvılcım'ın devresine tutar; hatalı devrede lamba kırmızı yanıp "
+                     "bozuk yuvayı gösterir, sağlam devrede yeşil yanar."),
+    'bulus_defteri': ({'pin', 'write'}, {'secim', 'yazma'},
+                      "Paragraf Buluş Evi'ndeki Buluş Defteri'ne sayfa olarak takılır ya da yazılır; açık kalması gereken satırlar "
+                      "net görünür, örtük satır küçük bir canlanma çizer."),
+    'fuar_mikrofonu': ({'speak'}, {'kayit'},
+                       "Öğrenci Fuar Standı'ndaki mikrofona konuşur (kayıt yalnız cihazda); ziyaretçiler ve Harfi dinleyip tepki verir, "
+                       "yetişkin rubrikle onaylar."),
+}
+# GDD §7: hata → dünyadaki tepki (does alanında "Yanlışta:" ile yazılır)
+ERR_WORLD = {
+    'E_LITERAL': 'Harfi harfiyen resmi büyütür ve başını kaşır',
+    'E_KERNEL': 'öğe ışıklarından biri sönük kalır, resim yarım döner',
+    'E_STILLFIG': "örtük parça kaldığı için Harfi'nin ekranına yine harfiyen resim düşer",
+    'E_PARTS': 'tezgâhta boş yuva kalır, devre kıvılcım çıkarmaz',
+    'E_DEVICE': 'modül takılır ama iletiyle uyuşmaz, karakter tuhaf bir tepki verir',
+    'E_DRIFT': 'canlanan sahne başka bir olayı gösterir',
+    'E_FLAT': 'ziyaretçiler panoya bakıp geçer, sahne renklenmez',
+    'E_HUMAN': "zaten insan olan karakter Canlı Bahçe'de hiç değişmez",
+    'E_SPEAK': 'nesne davranır ama konuşma balonu boş kalır',
+    'E_FACTBEND': 'ölçüm panosu titreşir, kırmızı uyarı yanar',
+    'E_OPPOSE': 'sokağın iki ucu aynı renkte kalır',
+    'E_MISUSE': 'Kese kartı yanlış resmi canlandırır, karakter itiraz eder',
+    'E_FORM': 'Kalıp Kilidi oturmaz, kelime taşı geri düşer',
+    'E_CONTEXT': 'kadran ısınır, panodaki ziyaretçiler yanlış yöne yürür',
+    'E_OVERLOAD': "Buluş Defteri'nde ölçüm satırı sise gömülür",
+}
+PAPER_OBJECTS = {'secenek_karti', 'metin_dugmesi', 'sik', 'kart', 'gerekce_karti', 'cevap_karti', 'liste', 'buton'}
+CHOOSE_WORD = re.compile(r'\b(seç|işaretle)\w*', re.I)   # sınav dışı öğrenci yönergesi dünya eylemiyle yazılır
 SHOWN = {'solutions', 'items', 'cards'}
 CIRCUIT_KEYS = {'context', 'kernel', 'keep', 'source', 'devices', 'output', 'plain', 'starters', 'play', 'traps'}
 TRAP_KINDS = {'need', 'device', 'part', 'drop', 'output'}
@@ -698,6 +761,30 @@ def check_interaction(i, t, C, errs, warns, L, need, it=None, where='interaction
     if extra:
         bad = sorted(extra & set(ALIEN_BLOCKS))
         errs.append(f'{i}: {where}: {ty} için tanımsız anahtar {sorted(extra)}' + (f' (başka oyunun bloğu {bad}; burada circuit)' if bad else ''))
+    wb = [k for k in ('act', 'obj', 'does') if k in it]
+    if ty == 'adimli' or t.get('phase') == 'exam':
+        if wb:
+            errs.append(f'{i}: {where}: {"sınav" if ty != "adimli" else "adimli kabı"} düğümünde dünya bağı ({wb}) olmaz')
+    else:
+        ob, does = it.get('obj'), it.get('does') or ''
+        if ob in PAPER_OBJECTS:
+            errs.append(f'{i}: {where}: metin kartı/düğmesi nesnesi {ob!r} yasak; adım 3D dünya nesnesine eylem olmalı')
+        elif ob not in OBJ3D:
+            errs.append(f'{i}: {where}: dünyadaki 3D nesne (obj) yok ya da geçersiz: {ob!r} ({sorted(OBJ3D)}); düz liste yalnız sınavda')
+        elif it.get('act') not in OBJ3D[ob][0]:
+            errs.append(f'{i}: {where}: {ob!r} nesnesiyle eylem {it.get("act")!r} olmaz (izinli: {sorted(OBJ3D[ob][0])})')
+        elif ty not in OBJ3D[ob][1]:
+            errs.append(f'{i}: {where}: {ty} adımı {ob!r} nesnesiyle yapılmaz (izinli: {sorted(OBJ3D[ob][1])})')
+        if len(does.split()) < 8:
+            errs.append(f'{i}: {where}: adımın dünyadaki etkisi (does) yok ya da çok kısa')
+        wrong = {o.get('error') for o in it.get('options') or [] if o.get('error')} | \
+                {x.get('error') for x in it.get('traps') or [] if x.get('error')}
+        if wrong:
+            if 'Yanlışta:' not in does:
+                errs.append(f'{i}: {where}: does yanlış cevabın dünyadaki tepkisini ("Yanlışta: …", GDD §7) içermeli')
+            for e in sorted(wrong & set(ERR_WORLD)):
+                if ERR_WORLD[e] not in does:
+                    errs.append(f'{i}: {where}: does {e} için GDD §7 dünya tepkisini içermiyor')
     if it.get('label') is not None and it['label'] not in LABELS:
         errs.append(f'{i}: {where}: tanımsız adım adı "{it["label"]}" ({sorted(LABELS)})')
     if ty == 'devre' and 'circuit' not in it:
@@ -878,6 +965,38 @@ def expected_repair(e, L):
         return d
     prior = [x for x in TEACH_LEVELS if x <= L]
     return prior[-1] if prior else None
+
+
+KESE_PATH = __import__('pathlib').Path(__file__).with_name('kese.json')
+
+
+def check_kese(errs):
+    """kese.json: 40 Kese deyiminin her biri için Harfi Gözlüğü canlanma tarifi (literal + real), GDD §3/§8."""
+    try:
+        an = json.load(open(KESE_PATH, encoding='utf-8')).get('animate') or {}
+    except (OSError, ValueError) as ex:
+        errs.append(f'kese.json okunamadı: {ex}')
+        return
+    if set(an) != set(IDIOMS):
+        errs.append(f'kese.json: eksik {sorted(set(IDIOMS) - set(an))}, fazla {sorted(set(an) - set(IDIOMS))}')
+    seen = {}
+    for k, v in an.items():
+        if not isinstance(v, dict) or set(v) != {'literal', 'real'}:
+            errs.append(f'kese.json[{k}]: yalnız {{literal, real}} olmalı')
+            continue
+        for f in ('literal', 'real'):
+            s = v[f] or ''
+            if not 6 <= len(s.split()) <= 25:
+                errs.append(f'kese.json[{k}].{f}: tek satır, 6–25 sözcük')
+            if s in seen:
+                errs.append(f'kese.json[{k}].{f}: {seen[s]} ile aynı')
+            seen[s] = k
+            hit = re.search(r'\bkan\b|\bkanı|yaral|kes(er|ip|ti)\b|vur(ur|du)|döv|silah|bıçak|öl(dü|ür)|acıt|patla', s, re.I) or \
+                OTHER_TOOLS.search(s) or GAME_NAMES.search(s)
+            if hit:
+                errs.append(f'kese.json[{k}].{f}: güvenli/özgün olmayan öğe "{hit.group(0)}" (şiddet yok, başka oyunun aracı yok)')
+        if IDIOM_RX[k].search(low(v['real'])):
+            errs.append(f'kese.json[{k}].real: gerçek durum deyimi tekrar etmeden anlatılmalı')
 
 
 def main(paths):
@@ -1203,6 +1322,11 @@ def main(paths):
             hit = rx.search(st)
             if hit:
                 errs.append(f'{i}: öğrenci metninde {msg}: "{hit.group(0)}"')
+        if phase != 'exam':
+            for k, s in [('question', q)] + [(f'steps[{n}]', x) for n, x in enumerate(t.get('steps') or [])]:
+                hit = CHOOSE_WORD.search(s or '')
+                if hit:
+                    errs.append(f'{i}: {k}: "{hit.group(0)}" — sınav dışında yönerge dünya eylemiyle yazılır (gönder, çevir, tak, ver…)')
         if K21 not in outs and MIC.search(st):
             errs.append(f'{i}: ses kaydı/mikrofon yalnız T.K.6.21 görevinde: "{MIC.search(st).group(0)}"')
         if PERSONAL.search(q):
@@ -1320,6 +1444,7 @@ def main(paths):
                 errs.append(f'L{L}: sınavda en az bir sözlü kayıt olmalı')
             if len(ty_all) < 4:
                 errs.append(f'L{L}: sınavda en az 4 farklı etkileşim türü olmalı ({sorted(ty_all)})')
+    check_kese(errs)
     if partial:
         print('UYARI --partial: seviye sayısı/aşama sırası/bileşen, vaka, birleşik, onarım ve sınav kapsamı/açılışlar/'
               'seviye odakları/bağlam dengesi denetlenmedi; bölüm kabulü için --partial olmadan (bütün bölümlerle) çalıştır')
