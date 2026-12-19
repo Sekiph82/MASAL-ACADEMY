@@ -1,0 +1,3783 @@
+{
+ "tasks": [
+  {
+   "id": "036",
+   "level": 7,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "Bir Metrekarelik Karo Çerçevesi",
+   "topic": "iskele karo çerçevesi",
+   "skill": "1 m × 1 m çerçeveyi 1 dm × 1 dm karolarla kaplayarak m² ile dm² arasındaki ilişkiyi gözlemleme",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    1,
+    10
+   ],
+   "mechanic": "karo_atolyesi",
+   "world": {
+    "action": "lay_tiles",
+    "cue": "Ayla iskelede 1 m × 1 m'lik ahşap çerçeve kurar; öğrenci 1 dm'lik karo şeritlerini çerçeveye dizer, her şerit 10 karo taşır ve sayaç 10, 20, … 100 diye yükselir."
+   },
+   "question": "Ayla Karo Atölyesi'nde: \"Bu çerçevenin bir kenarı 1 m, yani 10 dm. Karoların kenarı 1 dm. Bir kenara kaç karo sığar, çerçeveyi kaç karo doldurur?\" Karoları diz, sonra Ayla'nın vardığı ilişkiyi seç.",
+   "steps": [
+    "Bir kenara karoları diz.",
+    "Çerçeveyi doldur.",
+    "İlişkiyi seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "karo",
+      "label": "Çerçeveyi kapla",
+      "act": "lay_tiles",
+      "big": "m",
+      "small": "dm",
+      "perSide": 10,
+      "answer": 100,
+      "traps": [
+       {
+        "value": 10,
+        "error": "E_UNIT_LENGTH"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Ayla'nın ilişkisi",
+      "act": "lay_tiles",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "1 m = 10 dm olduğu için 1 m² = 10 dm².",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(1,'m2','dm2') == 10",
+        "id": "a"
+       },
+       {
+        "text": "1 m² = 10 × 10 = 100 dm².",
+        "correct": true,
+        "expr": "conv(1,'m2','dm2') == 100",
+        "id": "b"
+       },
+       {
+        "text": "1 m² = 1000 dm²; her yönde 10 kat, bir de derinlik var.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(1,'m2','dm2') == 1000",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Bir kenara 10 karo, 10 sıra: 10 × 10 = 100 karo. 1 m² = 100 dm².",
+   "rubric": [],
+   "hints": [
+    "Bir kenar 1 m = 10 dm.",
+    "Her sırada 10 karo, 10 sıra var.",
+    "10 × 10 = 100 → 1 m² = 100 dm²."
+   ],
+   "feedback": {
+    "E_UNIT_LENGTH": "10, yalnız bir sırayı doldurur. Çerçevede 10 sıra var: 10 × 10 = 100 karo."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "037",
+   "level": 7,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "Desimetrekarelik Mozaik Kare",
+   "topic": "tersane mozaiği",
+   "skill": "1 dm²lik kareyi 1 cm²lik mozaiklerle kaplayarak dm² ile cm² ilişkisini tespit etme",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    1,
+    10
+   ],
+   "mechanic": "karo_atolyesi",
+   "world": {
+    "action": "lay_tiles",
+    "cue": "Tersane duvarındaki 1 dm × 1 dm'lik kare büyüteçle yakınlaşır; öğrenci 1 cm'lik mozaik şeritlerini yerleştirir, sayaç onar onar artar."
+   },
+   "question": "Tersane duvarına 1 dm × 1 dm'lik bir mozaik kare yapılacak; mozaik taşlarının kenarı 1 cm. Adım 1: bir kenara kaç taş sığar? Adım 2: kareyi doldur. Adım 3: ilişkiyi seç.",
+   "steps": [
+    "Bir kenardaki taş sayısını bul.",
+    "Kareyi doldur.",
+    "İlişkiyi seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "karo",
+      "label": "Mozaik",
+      "act": "lay_tiles",
+      "big": "dm",
+      "small": "cm",
+      "perSide": 10,
+      "answer": 100,
+      "traps": [
+       {
+        "value": 10,
+        "error": "E_UNIT_LENGTH"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "İlişki",
+      "act": "lay_tiles",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "1 dm = 10 cm, ama 1 dm² = 100 cm².",
+        "correct": true,
+        "expr": "conv(1,'dm2','cm2') == 100",
+        "id": "a"
+       },
+       {
+        "text": "1 dm = 10 cm olduğundan 1 dm² = 10 cm²; birimler hep 10'ar değişir.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(1,'dm2','cm2') == 10",
+        "id": "b"
+       },
+       {
+        "text": "Alanda birimler 20 kat değişir: iki kenar 10 + 10.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(1,'dm2','cm2') == 20",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Bir kenara 10 taş, 10 sıra: 100 taş. 1 dm² = 100 cm².",
+   "rubric": [],
+   "hints": [
+    "Kenar 1 dm = 10 cm.",
+    "10 sıra × 10 taş.",
+    "1 dm² = 100 cm²."
+   ],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "038",
+   "level": 7,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "Üç Metrekarelik İskele Ucu",
+   "topic": "iskele ucu",
+   "skill": "Birden fazla m²lik alanı dm² karolarla kaplarken karo sayısını ilişkiden çıkarma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    3,
+    10
+   ],
+   "mechanic": "karo_atolyesi",
+   "world": {
+    "action": "lay_tiles",
+    "cue": "İskelenin ucunda üç ayrı 1 m²'lik çerçeve yan yana durur; ilk çerçeve dolunca öğrenci diğer ikisine 'aynısını kopyala' der ve sayaç üç kez 100 artar."
+   },
+   "question": "İskele ucunda üç tane 1 m × 1 m'lik bölüm var; hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? İstersen ipucu al.",
+   "steps": [
+    "Bir bölümdeki karo sayısını bul.",
+    "Üç bölüm için toplamı bul."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Bir çerçeve (karo)",
+      "act": "lay_tiles",
+      "expr": "10 * 10",
+      "answer": 100,
+      "traps": [
+       {
+        "value": 10,
+        "error": "E_UNIT_LENGTH",
+        "expr": "10"
+       }
+      ]
+     },
+     {
+      "type": "karo",
+      "label": "Üç çerçeve",
+      "act": "lay_tiles",
+      "big": "m",
+      "small": "dm",
+      "perSide": 10,
+      "count": 3,
+      "answer": 300,
+      "traps": [
+       {
+        "value": 30,
+        "error": "E_UNIT_LENGTH"
+       },
+       {
+        "value": 3000,
+        "error": "E_UNIT_LENGTH"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden?",
+      "act": "lay_tiles",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "3 m = 30 dm olduğu için her bölüme 10, toplam 30 karo yeter.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(3,'m2','dm2') == 30",
+        "id": "a"
+       },
+       {
+        "text": "Her m² 1000 dm²; 3 m² için 3000 karo.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(3,'m2','dm2') == 3000",
+        "id": "b"
+       },
+       {
+        "text": "Her m² 100 dm²; 3 m² = 300 dm², yani 300 karo.",
+        "correct": true,
+        "expr": "conv(3,'m2','dm2') == 300",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "1 m² = 100 dm² → 3 m² = 300 dm² = 300 karo.",
+   "rubric": [],
+   "hints": [
+    "Bir çerçeve 100 karo.",
+    "Üç çerçeve var.",
+    "3 × 100 = 300."
+   ],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "039",
+   "level": 7,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "Milimetrelik Saat Kadranı",
+   "topic": "liman saati",
+   "skill": "cm² ile mm² ilişkisinde uzunluk ilişkisini kullanan hatalı çözümü bulma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    1,
+    10
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Liman saatinin 1 cm²'lik camı büyütülür; hatalı fiş seçilince camın yalnız bir sırası mm taşlarla dolar, kalan dokuz sıra boş görünür."
+   },
+   "question": "Liman saatinin 1 cm × 1 cm'lik camı 1 mm × 1 mm'lik süs taşlarıyla kaplanacak. Sarı Kask ile Mavi Kask kaç taş gerektiğini hesapladı; biri hatalı. Hatalı fişi bul, sonra camı taşlarla doldurup kontrol et.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "Camı doldurup kontrol et."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "conv(1,'cm2','mm2')",
+      "wrong": "Sarı Kask",
+      "error": "E_UNIT_LENGTH",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 10,
+        "work": "1 cm = 10 mm, demek ki 1 cm² = 10 mm²; 10 taş."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 100,
+        "work": "Bir kenara 10 taş, 10 sıra: 10 × 10 = 100 taş."
+       }
+      ]
+     },
+     {
+      "type": "karo",
+      "label": "Camı doldur",
+      "act": "lay_tiles",
+      "big": "cm",
+      "small": "mm",
+      "perSide": 10,
+      "answer": 100
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: uzunluk ilişkisini (× 10) alana taşımış. Alan iki yönde ölçülür: 1 cm² = 100 mm².",
+   "rubric": [],
+   "hints": [
+    "Kenar 1 cm = 10 mm.",
+    "Kaç sıra var?",
+    "10 × 10 = 100; Sarı Kask yalnız bir sırayı saymış."
+   ],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "040",
+   "level": 7,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "Beş Metrekarelik Kayıkhane Zemini",
+   "topic": "kayıkhane zemini",
+   "skill": "Birkaç m²lik alanın kaç dm² karo istediğini yardımsız bulma ve gerekçelendirme",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    5,
+    10
+   ],
+   "mechanic": "karo_atolyesi",
+   "world": {
+    "action": "lay_tiles",
+    "cue": "Kayıkhanede beş tane 1 m²'lik zemin çerçevesi yanar; öğrenci karo sayısını yazınca karolar çerçevelere yağar, eksik ya da fazla sayıda karo kenarda yığılır."
+   },
+   "question": "Kayıkhanenin zemininde beş tane 1 m × 1 m'lik bölüm var ve hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? Gerekçeni seç.",
+   "steps": [
+    "Karo sayısını bul.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "karo",
+      "label": "Karo sayısı",
+      "act": "lay_tiles",
+      "role": "sonuc",
+      "big": "m",
+      "small": "dm",
+      "perSide": 10,
+      "count": 5,
+      "answer": 500,
+      "traps": [
+       {
+        "value": 50,
+        "error": "E_UNIT_LENGTH"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "lay_tiles",
+      "role": "gerekce",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "5 m = 50 dm eder; o hâlde her kenara bir karo, toplam 50 karo gerekir.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(5,'m2','dm2') == 50",
+        "id": "a"
+       },
+       {
+        "text": "1 m² 10 sıra × 10 karodur; 5 bölüm 5 × 100 = 500.",
+        "correct": true,
+        "expr": "conv(5,'m2','dm2') == 500",
+        "id": "b"
+       },
+       {
+        "text": "Karo küçüldükçe sayı azalır; 5 karo yeter.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(5,'m2','dm2') == 5",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "5 m² = 500 dm² → 500 karo.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "041",
+   "level": 7,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "Sergi Panosundaki Fotoğraf Kareleri",
+   "topic": "fotoğraf sergisi panosu",
+   "skill": "Sergi panosunda m² ile dm² ilişkisini kullanarak kare fotoğraf sayısını bulma",
+   "context": "sergi",
+   "plots": {},
+   "numbers": [
+    2,
+    10
+   ],
+   "mechanic": "karo_atolyesi",
+   "world": {
+    "action": "lay_tiles",
+    "cue": "Proje Masası'nda iki tane 1 m × 1 m'lik pano maketi belirir; öğrenci 1 dm'lik fotoğraf kartlarını sıra sıra dizer."
+   },
+   "question": "Bir okul sergisinde iki tane 1 m × 1 m'lik pano var. Panolar arada boşluk kalmayacak biçimde 1 dm × 1 dm'lik kare fotoğraflarla kaplanacak. Kaç fotoğraf gerekir? Gerekçeni seç.",
+   "steps": [
+    "Fotoğraf sayısını bul.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "karo",
+      "label": "Fotoğraflar",
+      "act": "lay_tiles",
+      "role": "sonuc",
+      "big": "m",
+      "small": "dm",
+      "perSide": 10,
+      "count": 2,
+      "answer": 200,
+      "traps": [
+       {
+        "value": 20,
+        "error": "E_UNIT_LENGTH"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "lay_tiles",
+      "role": "gerekce",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "İki pano, her biri 10 dm uzun; toplam 20 fotoğraf.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(2,'m2','dm2') == 20",
+        "id": "a"
+       },
+       {
+        "text": "İki pano 2 m² eder; 2 m² = 2000 dm² olduğundan 2000 fotoğraf.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(2,'m2','dm2') == 2000",
+        "id": "b"
+       },
+       {
+        "text": "Her pano 10 × 10 = 100 dm²; iki pano 200 dm², yani 200 fotoğraf.",
+        "correct": true,
+        "expr": "conv(2,'m2','dm2') == 200",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "1 m² = 100 dm²; 2 m² = 200 dm² → 200 fotoğraf.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "042",
+   "level": 8,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b",
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "Merdivende İki Basamak İnmek",
+   "topic": "rıhtım tabelası",
+   "skill": "m²den cm²ye geçerken her basamakta 100 ile çarpıldığını çıkarma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    4,
+    10,
+    100
+   ],
+   "mechanic": "birim_merdiveni",
+   "world": {
+    "action": "ladder",
+    "cue": "Birim Merdiveni'nde m², dm², cm², mm² basamakları vardır; Ayla 4 m²'lik tabela kartını bir basamak indirince kart 400 dm²'ye, bir daha indirince 40000 cm²'ye dönüşür."
+   },
+   "question": "Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: \"Her basamakta birim 10 kat küçülür ama kare birim iki yönde ölçüldüğü için sayı 100 kat büyür.\" Sonucu yaz ve Ayla'nın kuralını seç.",
+   "steps": [
+    "Kartı iki basamak indir.",
+    "Sonucu yaz.",
+    "Kuralı seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "donusum",
+      "label": "Tabela (cm²)",
+      "act": "ladder",
+      "value": 4,
+      "from": "m²",
+      "to": "cm²",
+      "answer": 40000,
+      "traps": [
+       {
+        "value": 400,
+        "error": "E_UNIT_LENGTH",
+        "expr": "4 * 10 * 10"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kural",
+      "act": "ladder",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "Her basamakta × 10: 4 → 40 → 400 cm².",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(4,'m2','cm2') == 400",
+        "id": "a"
+       },
+       {
+        "text": "Her basamakta × 100: 4 → 400 → 40000 cm².",
+        "correct": true,
+        "expr": "conv(4,'m2','cm2') == 40000",
+        "id": "b"
+       },
+       {
+        "text": "Küçük birime inerken bölünür: 4 m² küçük bir sayıya döner.",
+        "error": "E_UNIT_DIRECTION",
+        "expr": "conv(4,'m2','cm2') < 4",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "4 m² = 400 dm² = 40000 cm².",
+   "rubric": [],
+   "hints": [
+    "Basamaklar: m² → dm² → cm².",
+    "Her basamak × 100.",
+    "4 × 100 × 100 = 40000."
+   ],
+   "feedback": {
+    "E_UNIT_DIRECTION": "Küçük birime geçince ölçen kareler küçülür, daha çok kare gerekir; sayı büyümeli.",
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_DIRECTION": 8,
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "043",
+   "level": 8,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "Kilometrekarelik Liman Sahası",
+   "topic": "liman sahası",
+   "skill": "Uzunlukta 1 km = 1000 m ilişkisinden 1 km² = 1000000 m² sonucuna analojiyle ulaşma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    3,
+    1000
+   ],
+   "mechanic": "birim_merdiveni",
+   "world": {
+    "action": "ladder",
+    "cue": "Merdivenin yanına km² basamağı eklenir; öğrenci 1 km'lik kenara 1000 tane 1 m'lik kazık çakar, sonra kazık sıralarını 1000 kez çoğaltır ve sayaç milyona ulaşır."
+   },
+   "question": "Liman sahası 3 km². Adım 1: 1 km = 1000 m olduğunu kullanarak 1 km²'nin kaç m² olduğunu seç. Adım 2: 3 km²'yi m²'ye çevir.",
+   "steps": [
+    "1 km² kaç m²?",
+    "3 km²'yi çevir."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "1 km²",
+      "act": "ladder",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "1000 m²; çünkü 1 km = 1000 m.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(1,'km2','m2') == 1000",
+        "id": "a"
+       },
+       {
+        "text": "1000 × 1000 = 1000000 m²; kenar iki yönde 1000 m.",
+        "correct": true,
+        "expr": "conv(1,'km2','m2') == 1000000",
+        "id": "b"
+       },
+       {
+        "text": "100 m²; çünkü alan birimleri her basamakta hep 100 kat değişir.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(1,'km2','m2') == 100",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "donusum",
+      "label": "Liman sahası (m²)",
+      "act": "ladder",
+      "value": 3,
+      "from": "km²",
+      "to": "m²",
+      "answer": 3000000,
+      "traps": [
+       {
+        "value": 3000,
+        "error": "E_UNIT_LENGTH",
+        "expr": "3 * 1000"
+       },
+       {
+        "value": 300,
+        "error": "E_UNIT_LENGTH",
+        "expr": "3 * 100"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "1 km² = 1000 m × 1000 m = 1000000 m²; 3 km² = 3000000 m².",
+   "rubric": [],
+   "hints": [
+    "1 km'lik kenara 1000 tane 1 m sığar.",
+    "Kare iki yönde: 1000 sıra × 1000.",
+    "3 × 1000000 = 3000000."
+   ],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "044",
+   "level": 8,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b",
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "Santimetrekareden Yukarı Çıkmak",
+   "topic": "balıkçı tabelası",
+   "skill": "Küçük birimden büyük birime geçerken 100e bölme yönünü uygulama",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    2500,
+    100
+   ],
+   "mechanic": "birim_merdiveni",
+   "world": {
+    "action": "ladder",
+    "cue": "Öğrenci 2500 cm²'lik kartı merdivende yukarı taşır; kart dm² basamağına çıkınca 100 küçük kare tek bir büyük kareye birleşir ve sayı küçülür."
+   },
+   "question": "Balıkçı tabelası 2500 cm². Tabela dm² ile ölçülecek. Kartı doğru yöne taşı ve sonucu yaz.",
+   "steps": [
+    "Yönü seç.",
+    "Sonucu yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Yön",
+      "act": "ladder",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "Yukarı: dm² büyük birim, sayı 100'e bölünür.",
+        "correct": true,
+        "expr": "conv(2500,'cm2','dm2') == 2500 // 100",
+        "id": "a"
+       },
+       {
+        "text": "Aşağı: dm²'ye geçerken sayı 100 ile çarpılır.",
+        "error": "E_UNIT_DIRECTION",
+        "expr": "conv(2500,'cm2','dm2') == 2500 * 100",
+        "id": "b"
+       },
+       {
+        "text": "Yukarı: sayı 10'a bölünür.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(2500,'cm2','dm2') == 2500 // 10",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "donusum",
+      "label": "Tabela (dm²)",
+      "act": "ladder",
+      "value": 2500,
+      "from": "cm²",
+      "to": "dm²",
+      "answer": 25,
+      "traps": [
+       {
+        "value": 250000,
+        "error": "E_UNIT_DIRECTION",
+        "expr": "2500 * 100"
+       },
+       {
+        "value": 250,
+        "error": "E_UNIT_LENGTH",
+        "expr": "2500 // 10"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "2500 cm² ÷ 100 = 25 dm².",
+   "rubric": [],
+   "hints": [
+    "dm², cm²'den büyük birimdir.",
+    "Büyük birime çıkınca sayı küçülür.",
+    "2500 ÷ 100 = 25."
+   ],
+   "feedback": {
+    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_DIRECTION": 8,
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "045",
+   "level": 8,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.b",
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "Karışık Birimli Teras Siparişi",
+   "topic": "rıhtım terası",
+   "skill": "Farklı birimlerdeki alanları dönüştürmeden toplayan hatalı çözümü bulma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    3,
+    50,
+    100
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince terasa yalnız 53 küçük karo yığılır; teras büyük ölçüde çıplak kalır."
+   },
+   "question": "Rıhtım terası iki bölümden oluşuyor: 3 m² ve 50 dm². İkisi de dm² karolarla kaplanacak. Sarı Kask ile Mavi Kask toplam karo sayısını hesapladı; biri hatalı. Hatalı fişi bul, sonra 3 m²'yi merdivende çevirerek kontrol et.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "3 m²'yi dm²'ye çevir."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "conv(3,'m2','dm2') + 50",
+      "wrong": "Sarı Kask",
+      "error": "E_UNIT_MIX",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 53,
+        "work": "3 + 50 = 53 karo."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 350,
+        "work": "3 m² = 300 dm²; 300 + 50 = 350 karo."
+       }
+      ]
+     },
+     {
+      "type": "donusum",
+      "label": "3 m² (dm²)",
+      "act": "ladder",
+      "value": 3,
+      "from": "m²",
+      "to": "dm²",
+      "answer": 300,
+      "traps": [
+       {
+        "value": 30,
+        "error": "E_UNIT_LENGTH",
+        "expr": "3 * 10"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: m² ile dm²'yi aynı birim saymış. 3 m² = 300 dm²; toplam 350 dm² = 350 karo.",
+   "rubric": [],
+   "hints": [
+    "İki sayının birimi aynı mı?",
+    "Önce 3 m²'yi dm²'ye çevir.",
+    "300 + 50 = 350."
+   ],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7,
+    "E_UNIT_MIX": 8
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "046",
+   "level": 8,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b",
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "İki Yelken Bezini Karşılaştırma",
+   "topic": "yelkenli kulübü",
+   "skill": "Farklı birimlerdeki iki alanı aynı birime çevirip karşılaştırma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    70000,
+    6,
+    100,
+    600,
+    700
+   ],
+   "mechanic": "birim_merdiveni",
+   "world": {
+    "action": "ladder",
+    "cue": "Öğrenci iki yelken kartını merdivende aynı basamağa taşır; aynı basamağa gelen kartlar yan yana tartılır ve büyük olan direğe çekilir."
+   },
+   "question": "Yelkenli kulübünde iki yelken bezi var: biri 70000 mm², öteki 6 dm². Hangisi daha büyük? Önce 70000 mm²'yi cm²'ye çevir, sonra karşılaştır ve gerekçeni seç.",
+   "steps": [
+    "70000 mm²'yi cm²'ye çevir.",
+    "Karşılaştır.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "donusum",
+      "label": "70000 mm² (cm²)",
+      "act": "ladder",
+      "role": "sonuc",
+      "value": 70000,
+      "from": "mm²",
+      "to": "cm²",
+      "answer": 700,
+      "traps": [
+       {
+        "value": 7000,
+        "error": "E_UNIT_LENGTH",
+        "expr": "70000 // 10"
+       },
+       {
+        "value": 7000000,
+        "error": "E_UNIT_DIRECTION",
+        "expr": "70000 * 100"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "ladder",
+      "role": "gerekce",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "70000 mm² = 700 cm², 6 dm² = 600 cm²; birinci bez büyük.",
+        "correct": true,
+        "expr": "conv(70000,'mm2','cm2') > conv(6,'dm2','cm2')",
+        "id": "a"
+       },
+       {
+        "text": "6 dm² büyük; dm² büyük birim olduğu için her zaman kazanır.",
+        "error": "E_UNIT_MIX",
+        "expr": "conv(6,'dm2','cm2') > conv(70000,'mm2','cm2')",
+        "id": "b"
+       },
+       {
+        "text": "70000, 6'dan büyük sayı olduğu için birinci bez çok daha büyüktür; birim önemsiz.",
+        "error": "E_UNIT_MIX",
+        "expr": "70000 > 6 and conv(6,'dm2','mm2') == 6",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "70000 mm² = 700 cm²; 6 dm² = 600 cm². 700 > 600: birinci bez büyük (100 cm² fark).",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
+   },
+   "repair": {
+    "E_UNIT_DIRECTION": 8,
+    "E_UNIT_LENGTH": 7,
+    "E_UNIT_MIX": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "047",
+   "level": 8,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.b",
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "İki Tarlanın Farkı",
+   "topic": "mısır ve buğday tarlaları",
+   "skill": "km² ve m² ile verilen iki tarlayı aynı birimde karşılaştırıp farkı bulma",
+   "context": "çiftlik",
+   "plots": {},
+   "numbers": [
+    2,
+    1500000,
+    500000
+   ],
+   "mechanic": "birim_merdiveni",
+   "world": {
+    "action": "ladder",
+    "cue": "Proje Masası'nda iki tarla maketi açılır; öğrenci km² kartını merdivende m² basamağına indirir ve iki kart yan yana dizilir."
+   },
+   "question": "Bir çiftlikte mısır tarlası 2 km², buğday tarlası 1500000 m². Hangi tarla büyük, fark kaç m²? Farkı yaz ve gerekçeni seç.",
+   "steps": [
+    "2 km²'yi m²'ye çevir.",
+    "Farkı bul.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Fark (m²)",
+      "act": "ladder",
+      "role": "sonuc",
+      "expr": "conv(2,'km2','m2') - 1500000",
+      "answer": 500000,
+      "traps": [
+       {
+        "value": 1499998,
+        "error": "E_UNIT_MIX",
+        "expr": "1500000 - 2"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "ladder",
+      "role": "gerekce",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "Buğday tarlası büyük; 1500000 sayısı 2'den çok büyük.",
+        "error": "E_UNIT_MIX",
+        "expr": "1500000 > conv(2,'km2','m2')",
+        "id": "a"
+       },
+       {
+        "text": "2 km² = 2000000 m²; mısır tarlası 500000 m² büyük.",
+        "correct": true,
+        "expr": "conv(2,'km2','m2') - 1500000 == 500000",
+        "id": "b"
+       },
+       {
+        "text": "2 km² = 2000 m²; buğday tarlası 1498000 m² büyük.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(2,'km2','m2') == 2000",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "2 km² = 2000000 m². 2000000 − 1500000 = 500000 m²; mısır tarlası büyük.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7,
+    "E_UNIT_MIX": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "048",
+   "level": 9,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Eğik Kanal Parseli",
+   "topic": "kanal kıyısı parseli",
+   "skill": "Paralelkenarın bir ucunu kesip kaydırarak aynı taban ve yükseklikli dikdörtgen elde etme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 8,
+     "h": 4,
+     "s": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    8,
+    4,
+    5
+   ],
+   "mechanic": "kaydirma_kizagi",
+   "world": {
+    "action": "shear",
+    "cue": "Ayla Kaydırma Kızağı'yla parselin sol ucundaki üçgeni keser, karşı uca kaydırır; parsel 8 × 4'lük dikdörtgene dönüşür ve kareler yeniden sıralanır."
+   },
+   "question": "Kanal kıyısındaki parsel paralelkenar: tabanı 8 m, eğik kenarı 5 m, iki kenar arası dik uzaklık (yükseklik) 4 m. Ayla: \"Bir ucu kesip öbür uca kaydırırsam dikdörtgen olur; alan değişmez.\" Kaydırmayı tamamla, sonra alanı yaz.",
+   "steps": [
+    "Ucu kesip kaydır.",
+    "Oluşan dikdörtgenin ölçülerini oku.",
+    "Alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kaydir",
+      "label": "Kaydır",
+      "act": "shear",
+      "plot": "p1",
+      "answer": [
+       8,
+       4
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 32,
+      "traps": [
+       {
+        "value": 40,
+        "error": "E_SLANT_SIDE",
+        "expr": "rect(8,5)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kaydırınca 8 × 4 dikdörtgen olur: alan 32 m². 40, eğik kenarı yükseklik sanmaktır.",
+   "rubric": [],
+   "hints": [
+    "Kesilen parça yalnız yer değiştirir.",
+    "Dikdörtgenin kenarları taban ve yükseklik olur.",
+    "8 × 4 = 32."
+   ],
+   "feedback": {
+    "E_SLANT_SIDE": "5 m eğik kenardır; kaydırınca oluşan dikdörtgenin yüksekliği 4 m'dir. 8 × 5 alanı büyütür."
+   },
+   "repair": {
+    "E_SLANT_SIDE": 9
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "049",
+   "level": 9,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Balık Halinin Eğik Avlusu",
+   "topic": "balık hali avlusu",
+   "skill": "Paralelkenarda tabana ait yüksekliği (dik kazık) seçip kaydırarak alanı bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 10,
+     "h": 6,
+     "s": 10,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    10,
+    6
+   ],
+   "mechanic": "kaydirma_kizagi",
+   "world": {
+    "action": "stake",
+    "cue": "Öğrenci yükseklik kazığını tabana dik çakar; kazık eğik kenara yaslanırsa sarı uyarı yanar. Sonra kızak ucu kaydırır."
+   },
+   "question": "Balık halinin avlusu paralelkenar: taban 10 m, eğik kenar 10 m, tabana dik uzaklık 6 m. Adım 1: yükseklik kazığını seç. Adım 2: kaydır. Adım 3: alanı yaz.",
+   "steps": [
+    "Kazığı seç.",
+    "Kaydır.",
+    "Alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Yükseklik kazığı",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "10 m'lik eğik kenar",
+        "error": "E_SLANT_SIDE",
+        "expr": "para(10,10) == A('p1')",
+        "id": "a"
+       },
+       {
+        "text": "Tabana dik 6 m'lik kazık",
+        "correct": true,
+        "expr": "para(10,6) == A('p1')",
+        "id": "b"
+       },
+       {
+        "text": "Taban ile eğik kenarın toplamı 20 m",
+        "error": "E_ADD_SIDES",
+        "expr": "10 + 10 == A('p1')",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "kaydir",
+      "label": "Kaydır",
+      "act": "shear",
+      "plot": "p1",
+      "answer": [
+       10,
+       6
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 60,
+      "traps": [
+       {
+        "value": 100,
+        "error": "E_SLANT_SIDE",
+        "expr": "rect(10,10)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Yükseklik tabana dik 6 m; kaydırınca 10 × 6 = 60 m².",
+   "rubric": [],
+   "hints": [
+    "Yükseklik tabana dik ölçülür.",
+    "Eğik kenar 10 m ama dik uzaklık 6 m.",
+    "10 × 6 = 60."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "050",
+   "level": 9,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Tersane Önündeki Eğik Şerit",
+   "topic": "tersane önü şeridi",
+   "skill": "Kaydırmada alanın korunduğunu dikdörtgen alan bağıntısını gözden geçirerek gerekçelendirme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 12,
+     "h": 3,
+     "s": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    12,
+    3,
+    5
+   ],
+   "mechanic": "kaydirma_kizagi",
+   "world": {
+    "action": "shear",
+    "cue": "Öğrenci şeridin ucunu keser ve kaydırır; kesilen üçgen karşı uçtaki boşluğa tam oturur, sayaçtaki kare sayısı değişmez."
+   },
+   "question": "Tersane önündeki şerit paralelkenar: taban 12 m, eğik kenar 5 m, yükseklik 3 m. Kaydırıp alanı yaz, sonra kaydırmanın alana etkisini seç.",
+   "steps": [
+    "Kaydır.",
+    "Alanı yaz.",
+    "Etkisini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kaydir",
+      "label": "Kaydır",
+      "act": "shear",
+      "plot": "p1",
+      "answer": [
+       12,
+       3
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 36,
+      "traps": [
+       {
+        "value": 60,
+        "error": "E_SLANT_SIDE",
+        "expr": "rect(12,5)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kaydırmanın etkisi",
+      "act": "shear",
+      "obj": "parsel",
+      "options": [
+       {
+        "text": "Kesilen üçgen atıldığı için alan biraz küçülür.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') < rect(12,3)",
+        "id": "a"
+       },
+       {
+        "text": "Dikdörtgen olunca alan 12 × 5 = 60 m²'ye çıkar.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == rect(12,5)",
+        "id": "b"
+       },
+       {
+        "text": "Hiçbir parça eklenmez ya da atılmaz; alan 12 × 3 = 36 m² kalır.",
+        "correct": true,
+        "expr": "A('p1') == rect(12,3)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kaydırma alanı korur: 12 × 3 = 36 m².",
+   "rubric": [],
+   "hints": [
+    "Parçayı attık mı, ekledik mi?",
+    "Dikdörtgen: taban × yükseklik.",
+    "12 × 3 = 36."
+   ],
+   "feedback": {
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_SLANT_SIDE": 9
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "051",
+   "level": 9,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Feneri Çevreleyen Eğik Arsa",
+   "topic": "deniz feneri arsası",
+   "skill": "Eğik kenarı yükseklik sanan hatalı çözümü bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 9,
+     "h": 8,
+     "s": 10,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    9,
+    8,
+    10,
+    72,
+    90
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince kızak parseli 9 × 10'luk dikdörtgene uzatır; dikdörtgen parselin üstünden taşar ve fazlası denize sarkar."
+   },
+   "question": "Deniz feneri arsası paralelkenar: taban 9 m, eğik kenar 10 m, yükseklik 8 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "Nedenini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "A('p1')",
+      "wrong": "Sarı Kask",
+      "error": "E_SLANT_SIDE",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 90,
+        "work": "Taban 9, kenar 10: 9 × 10 = 90 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 72,
+        "work": "Kaydırdım: 9 × 8 = 72 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden?",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Sarı Kask doğru; paralelkenarda iki komşu kenar çarpılır.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == 90",
+        "id": "a"
+       },
+       {
+        "text": "Sarı Kask eğik kenarı kullandı; kaydırınca dikdörtgenin yüksekliği 8 m olur.",
+        "correct": true,
+        "expr": "A('p1') == 72",
+        "id": "b"
+       },
+       {
+        "text": "İkisi de yanlış; taban ile iki kenarın toplamı 27 alınmalı.",
+        "error": "E_ADD_SIDES",
+        "expr": "9 + 8 + 10 == A('p1')",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: 10 m eğik kenardır. Alan 9 × 8 = 72 m².",
+   "rubric": [],
+   "hints": [
+    "Hangi uzunluk tabana dik?",
+    "Kaydırınca hangi dikdörtgen oluşur?",
+    "9 × 8 = 72."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "052",
+   "level": 9,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Gümrük Deposunun Eşkenar Avlusu",
+   "topic": "gümrük deposu avlusu",
+   "skill": "Eşkenar biçimli eğik parselde yüksekliği ayırt edip alanı yardımsız bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 13,
+     "h": 12,
+     "s": 13,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    13,
+    12
+   ],
+   "mechanic": "kaydirma_kizagi",
+   "world": {
+    "action": "shear",
+    "cue": "Öğrenci kazığı çakar ve kızağı çalıştırır; doğru dikdörtgende depo binası avluya oturur, yanlışta bina parsel kenarından taşar."
+   },
+   "question": "Gümrük deposunun avlusu paralelkenar: dört kenarı da 13 m, karşılıklı kenarlar arası dik uzaklık 12 m. Kaydırarak alanı bul ve gerekçeni seç.",
+   "steps": [
+    "Kaydır.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kaydir",
+      "label": "Kaydır",
+      "act": "shear",
+      "plot": "p1",
+      "answer": [
+       13,
+       12
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 156,
+      "traps": [
+       {
+        "value": 169,
+        "error": "E_SLANT_SIDE",
+        "expr": "rect(13,13)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Yükseklik dik uzaklık 12 m; kaydırınca 13 × 12 = 156.",
+        "correct": true,
+        "expr": "A('p1') == rect(13,12)",
+        "id": "a"
+       },
+       {
+        "text": "Bütün kenarlar 13 olduğu için alan 13 × 13 = 169 olur; avlu bir karedir.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == rect(13,13)",
+        "id": "b"
+       },
+       {
+        "text": "Kenarlar eşitse alan kenarların toplamıdır: 52.",
+        "error": "E_PERIMETER",
+        "expr": "A('p1') == 13 + 13 + 13 + 13",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "13 × 12 = 156 m². Kenarlar eşit olsa da yükseklik eğik kenar değildir.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_PERIMETER": 1,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "053",
+   "level": 9,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Paralelkenar Biçimli Tarla",
+   "topic": "ayçiçeği tarlası",
+   "skill": "Tarım bağlamında paralelkenar tarlanın alanını kaydırma fikriyle bulma",
+   "context": "tarla",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 15,
+     "h": 9,
+     "s": 15,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    15,
+    9
+   ],
+   "mechanic": "kaydirma_kizagi",
+   "world": {
+    "action": "shear",
+    "cue": "Proje Masası'nda tarla maketi açılır; öğrenci maketin ucundaki üçgeni kaydırır, ekin sıraları dikdörtgende yeniden hizalanır."
+   },
+   "question": "Bir ayçiçeği tarlası paralelkenar biçiminde: taban 15 m, eğik kenar 15 m, yükseklik 9 m. Tohum ekim alanını bul ve gerekçeni seç.",
+   "steps": [
+    "Kaydır.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kaydir",
+      "label": "Kaydır",
+      "act": "shear",
+      "plot": "p1",
+      "answer": [
+       15,
+       9
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 135,
+      "traps": [
+       {
+        "value": 225,
+        "error": "E_SLANT_SIDE",
+        "expr": "rect(15,15)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Tarla eğik olduğu için alan 15 × 15'ten biraz fazladır.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') > rect(15,15)",
+        "id": "a"
+       },
+       {
+        "text": "Eğik kenar da 15 m olduğundan 15 × 15 = 225 m² ekilir.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == rect(15,15)",
+        "id": "b"
+       },
+       {
+        "text": "Kaydırınca 15 × 9 dikdörtgen olur; 135 m².",
+        "correct": true,
+        "expr": "A('p1') == rect(15,9)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "15 × 9 = 135 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "054",
+   "level": 10,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "İkiz Üçgenli Çay Bahçesi",
+   "topic": "rıhtım çay bahçesi",
+   "skill": "Üçgenin ikizini döndürüp ekleyerek paralelkenar kurma ve üçgen alanını yarı olarak bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 8,
+     "h": 3,
+     "unit": "m",
+     "s": [
+      5,
+      5
+     ]
+    }
+   },
+   "numbers": [
+    8,
+    3,
+    5
+   ],
+   "mechanic": "ikiz_ucgen",
+   "world": {
+    "action": "twin",
+    "cue": "Ayla İkiz Üçgen Vinci'yle parselin bir kopyasını çevirip yanına yapıştırır; iki üçgen 8 × 3'lük paralelkenar olur, sonra ikiz kaldırılır ve sayaç yarıya iner."
+   },
+   "question": "Çay bahçesi üçgen biçiminde: taban 8 m, yükseklik 3 m, eğik kenarlar 5'er m. Ayla: \"İkizini çevirip eklersem paralelkenar olur; üçgen onun yarısıdır.\" İkizi ekle, sonra üçgenin alanını yaz.",
+   "steps": [
+    "İkiz üçgeni ekle.",
+    "Paralelkenarın ölçülerini oku.",
+    "Üçgenin alanını yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "ikiz",
+      "label": "İkiz üçgen",
+      "act": "twin",
+      "plot": "p1",
+      "answer": [
+       8,
+       3
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Üçgen (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 12,
+      "traps": [
+       {
+        "value": 24,
+        "error": "E_NO_HALF",
+        "expr": "para(8,3)"
+       },
+       {
+        "value": 20,
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(8,5)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "İki üçgen 8 × 3 = 24 m²'lik paralelkenar yapar; üçgen yarısı: 12 m².",
+   "rubric": [],
+   "hints": [
+    "İki eş üçgen bir paralelkenar olur.",
+    "Paralelkenar: taban × yükseklik.",
+    "24 ÷ 2 = 12."
+   ],
+   "feedback": {
+    "E_NO_HALF": "24, iki üçgenden oluşan paralelkenarın alanıdır. Bahçe tek üçgen: 24 ÷ 2 = 12 m².",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "055",
+   "level": 10,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Yelkenli Rıhtımındaki Üçgen",
+   "topic": "yelken rıhtımı üçgeni",
+   "skill": "Üçgende tabana ait yüksekliği seçip ikiz yöntemiyle alanı bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 14,
+     "h": 12,
+     "unit": "m",
+     "s": [
+      13,
+      15
+     ]
+    }
+   },
+   "numbers": [
+    14,
+    12,
+    13,
+    15
+   ],
+   "mechanic": "ikiz_ucgen",
+   "world": {
+    "action": "stake",
+    "cue": "Öğrenci tepeden tabana dik kazık indirir; eğik kenarlardan birine yaslanan kazık sarı yanar. Sonra vinç ikizi ekler."
+   },
+   "question": "Rıhtımdaki üçgen parselin tabanı 14 m, kenarları 13 m ve 15 m, tepeden tabana dik uzaklık 12 m. Adım 1: yükseklik kazığını seç. Adım 2: ikizi ekle. Adım 3: alanı yaz.",
+   "steps": [
+    "Kazığı seç.",
+    "İkizi ekle.",
+    "Alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Yükseklik",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "15 m'lik eğik kenar (sağda)",
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(14,15) == A('p1')",
+        "id": "a"
+       },
+       {
+        "text": "13 m'lik kenar",
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(14,13) == A('p1')",
+        "id": "b"
+       },
+       {
+        "text": "Tepeden tabana dik 12 m",
+        "correct": true,
+        "expr": "tri(14,12) == A('p1')",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "ikiz",
+      "label": "İkiz",
+      "act": "twin",
+      "plot": "p1",
+      "answer": [
+       14,
+       12
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 84,
+      "traps": [
+       {
+        "value": 168,
+        "error": "E_NO_HALF",
+        "expr": "para(14,12)"
+       },
+       {
+        "value": 105,
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(14,15)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Paralelkenar 14 × 12 = 168; üçgen 84 m².",
+   "rubric": [],
+   "hints": [
+    "Yükseklik tabana dik iner.",
+    "İkizle paralelkenar: 14 × 12.",
+    "168 ÷ 2 = 84."
+   ],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "056",
+   "level": 10,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Dik Köşeli Balıkçı Barınağı",
+   "topic": "balıkçı barınağı",
+   "skill": "Dik üçgende dik kenarın yükseklik olduğunu başka bir örnekle değerlendirme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 12,
+     "h": 5,
+     "unit": "m",
+     "s": [
+      5,
+      13
+     ]
+    }
+   },
+   "numbers": [
+    12,
+    5,
+    13
+   ],
+   "mechanic": "ikiz_ucgen",
+   "world": {
+    "action": "twin",
+    "cue": "Öğrenci ikizi döndürünce iki dik üçgen 12 × 5'lik dikdörtgen olur; vinç dikdörtgenin köşelerini yeşil yakar."
+   },
+   "question": "Barınak parseli dik üçgen: dik kenarlar 12 m ve 5 m, uzun kenar 13 m. İkizi ekle, alanı yaz ve yükseklik hakkında doğru çıkarımı seç.",
+   "steps": [
+    "İkizi ekle.",
+    "Alanı yaz.",
+    "Çıkarımı seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "ikiz",
+      "label": "İkiz",
+      "act": "twin",
+      "plot": "p1",
+      "answer": [
+       12,
+       5
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 30,
+      "traps": [
+       {
+        "value": 60,
+        "error": "E_NO_HALF",
+        "expr": "rect(12,5)"
+       },
+       {
+        "value": 78,
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(12,13)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Çıkarım",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Dik üçgende 12 m'lik tabana ait yükseklik 5 m'lik dik kenarın kendisidir.",
+        "correct": true,
+        "expr": "A('p1') == tri(12,5)",
+        "id": "a"
+       },
+       {
+        "text": "Yükseklik her zaman en uzun kenardır; burada 13 m.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == tri(12,13)",
+        "id": "b"
+       },
+       {
+        "text": "Dik üçgen ikizle dikdörtgen olduğu için alan 12 × 5 = 60 m² kalır.",
+        "error": "E_NO_HALF",
+        "expr": "A('p1') == rect(12,5)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "İki üçgen 12 × 5 = 60 m²'lik dikdörtgen; üçgen 30 m². Dik kenar, öteki dik kenara ait yüksekliktir.",
+   "rubric": [],
+   "hints": [
+    "Dik kenar tabana zaten diktir.",
+    "İkizle 12 × 5 dikdörtgen.",
+    "60 ÷ 2 = 30."
+   ],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "057",
+   "level": 10,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Yarıya Bölmeyi Unutan Fiş",
+   "topic": "kıyı yürüyüş üçgeni",
+   "skill": "Üçgen alanında ikiye bölmeyi unutan hatalı çözümü bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 16,
+     "h": 6,
+     "unit": "m",
+     "s": [
+      10,
+      10
+     ]
+    }
+   },
+   "numbers": [
+    16,
+    6,
+    10,
+    48,
+    96
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince çim üçgenin dışına taşar ve ikiz üçgenin hayaleti de yeşerir; sayaç iki kat gösterir."
+   },
+   "question": "Kıyı yürüyüş yolundaki üçgen çimlik: taban 16 m, yükseklik 6 m, eğik kenarlar 10'ar m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "Nedenini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "A('p1')",
+      "wrong": "Sarı Kask",
+      "error": "E_NO_HALF",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 96,
+        "work": "Taban × yükseklik: 16 × 6 = 96 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 48,
+        "work": "İkizle paralelkenar 16 × 6 = 96; üçgen yarısı, 48 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden?",
+      "act": "twin",
+      "obj": "parsel",
+      "options": [
+       {
+        "text": "Sarı Kask doğru; üçgenin alanı taban × yüksekliktir.",
+        "error": "E_NO_HALF",
+        "expr": "A('p1') == 96",
+        "id": "a"
+       },
+       {
+        "text": "İkisi de yanlış; eğik kenar 10 ile 16 × 10 ÷ 2 = 80 alınmalı.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == tri(16,10)",
+        "id": "b"
+       },
+       {
+        "text": "Sarı Kask paralelkenarı buldu; üçgen onun yarısı, 48 m².",
+        "correct": true,
+        "expr": "A('p1') == 48",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: 96 ikiz üçgenle oluşan paralelkenarın alanıdır. Üçgen 48 m².",
+   "rubric": [],
+   "hints": [
+    "16 × 6 hangi şeklin alanı?",
+    "Üçgen o şeklin kaçta kaçı?",
+    "96 ÷ 2 = 48."
+   ],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "058",
+   "level": 10,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Kanal Ağzındaki Çeşitkenar Üçgen",
+   "topic": "kanal ağzı üçgeni",
+   "skill": "Kenarları farklı üçgende yüksekliği seçip alanı yardımsız bulma ve çıkarımı değerlendirme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 21,
+     "h": 12,
+     "unit": "m",
+     "s": [
+      13,
+      20
+     ]
+    }
+   },
+   "numbers": [
+    21,
+    12,
+    13,
+    20
+   ],
+   "mechanic": "ikiz_ucgen",
+   "world": {
+    "action": "twin",
+    "cue": "Öğrenci kazığı tepeden indirir, ikizi ekler; doğru siparişte üçgene taş döşenir ve kanal ağzına küçük bir fener konur."
+   },
+   "question": "Kanal ağzındaki üçgen parselin tabanı 21 m, kenarları 13 m ve 20 m, tepeden tabana dik uzaklık 12 m. İkizi ekle, alanı yaz ve gerekçeni seç.",
+   "steps": [
+    "İkizi ekle.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "ikiz",
+      "label": "İkiz",
+      "act": "twin",
+      "plot": "p1",
+      "answer": [
+       21,
+       12
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 126,
+      "traps": [
+       {
+        "value": 252,
+        "error": "E_NO_HALF",
+        "expr": "para(21,12)"
+       },
+       {
+        "value": 210,
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(21,20)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "En uzun kenar 20 m yükseklik sayılır; 21 × 20 ÷ 2 = 210 m² eder.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == tri(21,20)",
+        "id": "a"
+       },
+       {
+        "text": "İkizle 21 × 12 = 252'lik paralelkenar; üçgen yarısı, 126.",
+        "correct": true,
+        "expr": "A('p1') == para(21,12) // 2",
+        "id": "b"
+       },
+       {
+        "text": "İkizle oluşan paralelkenarın tamamı alınır: 252.",
+        "error": "E_NO_HALF",
+        "expr": "A('p1') == para(21,12)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "21 × 12 ÷ 2 = 126 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "059",
+   "level": 10,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Seranın Üçgen Cam Alnı",
+   "topic": "sera çatı alnı",
+   "skill": "Sera bağlamında üçgen cam yüzeyin alanını ikiz yöntemiyle bulma",
+   "context": "sera",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 10,
+     "h": 12,
+     "unit": "m",
+     "s": [
+      13,
+      13
+     ]
+    }
+   },
+   "numbers": [
+    10,
+    12,
+    13
+   ],
+   "mechanic": "ikiz_ucgen",
+   "world": {
+    "action": "twin",
+    "cue": "Proje Masası'nda sera maketi belirir; öğrenci üçgen cam panelin ikizini çevirip yanına koyar, iki panel paralelkenar olur."
+   },
+   "question": "Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. Kaç m² cam gerekir? Gerekçeni seç.",
+   "steps": [
+    "İkiz paneli ekle.",
+    "Cam alanını yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "ikiz",
+      "label": "İkiz panel",
+      "act": "twin",
+      "plot": "p1",
+      "answer": [
+       10,
+       12
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Cam (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 60,
+      "traps": [
+       {
+        "value": 120,
+        "error": "E_NO_HALF",
+        "expr": "para(10,12)"
+       },
+       {
+        "value": 65,
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(10,13)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "twin",
+      "role": "gerekce",
+      "obj": "parsel",
+      "options": [
+       {
+        "text": "İki eş panel 10 × 12 = 120 m²'lik paralelkenar yapar; bir panel 60 m².",
+        "correct": true,
+        "expr": "A('p1') * 2 == para(10,12)",
+        "id": "a"
+       },
+       {
+        "text": "Panelin eğik kenarı 13 m olduğu için 10 × 13 ÷ 2 = 65 m².",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == tri(10,13)",
+        "id": "b"
+       },
+       {
+        "text": "Üçgen, paralelkenarın tamamıdır: 120 m².",
+        "error": "E_NO_HALF",
+        "expr": "A('p1') == para(10,12)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "10 × 12 ÷ 2 = 60 m² cam.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "060",
+   "level": 11,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "İki Paralel Yol Arasındaki Üç Parsel",
+   "topic": "rıhtım caddesi parselleri",
+   "skill": "İki paralel yol arasındaki dikdörtgen, paralelkenar ve üçgen parsellerin yüksekliklerinin eşit olduğunu görme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 6,
+     "h": 8,
+     "unit": "m"
+    },
+    "p2": {
+     "shape": "para",
+     "b": 6,
+     "h": 8,
+     "s": 10,
+     "unit": "m"
+    },
+    "p3": {
+     "shape": "tri",
+     "b": 12,
+     "h": 8,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    6,
+    8,
+    10,
+    12
+   ],
+   "mechanic": "paralel_yollar",
+   "world": {
+    "action": "stake",
+    "cue": "Ayla Rıhtım Caddesi'nden Kanal Yolu'na tek bir dik kazık çakar; kazık üç parselin üstünden kayar ve her birinde 8 m'yi gösterir."
+   },
+   "question": "Rıhtım Caddesi ile Kanal Yolu paralel; aralarındaki dik uzaklık 8 m. Aralarında üç parsel var: 6 m tabanlı dikdörtgen, 6 m tabanlı paralelkenar (eğik kenar 10 m) ve 12 m tabanlı üçgen. Ayla kazığı gösteriyor. Yükseklikleri seç, sonra üç parselin toplam alanını yaz.",
+   "steps": [
+    "Kazığı kaydır.",
+    "Yükseklikleri seç.",
+    "Toplam alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Yükseklikler",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Üçünün de yüksekliği 8 m: iki yol arasındaki dik uzaklık.",
+        "correct": true,
+        "expr": "A('p1') == rect(6,8) and A('p2') == para(6,8)",
+        "id": "a"
+       },
+       {
+        "text": "Her parselin yüksekliği kendi en uzun kenarıdır: 8, 10, 12.",
+        "error": "E_HEIGHT_PAIR",
+        "expr": "A('p3') == tri(12,12)",
+        "id": "b"
+       },
+       {
+        "text": "Paralelkenarın yüksekliği 10, ötekiler 8 m.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p2') == para(6,10)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Toplam alan (m²)",
+      "act": "order",
+      "expr": "A('p1') + A('p2') + A('p3')",
+      "answer": 144,
+      "traps": [
+       {
+        "value": 192,
+        "error": "E_NO_HALF",
+        "expr": "rect(6,8) + para(6,8) + para(12,8)"
+       },
+       {
+        "value": 168,
+        "error": "E_SLANT_SIDE",
+        "expr": "rect(6,8) + rect(6,10) + tri(12,10)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hepsinin yüksekliği 8 m: 6 × 8 = 48, 6 × 8 = 48, 12 × 8 ÷ 2 = 48; toplam 144 m².",
+   "rubric": [],
+   "hints": [
+    "Paralel yollar arası dik uzaklık her yerde aynı.",
+    "Üçgende ÷ 2 unutulmaz.",
+    "48 + 48 + 48 = 144."
+   ],
+   "feedback": {
+    "E_HEIGHT_PAIR": "Yükseklik, seçtiğin tabana ait olmalı: o tabana dik inen uzunluk. Başka kenara ait yüksekliği ya da eğik kenarı kullanma.",
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_HEIGHT_PAIR": 11,
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "061",
+   "level": 11,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Kayık Parkının İki Yüksekliği",
+   "topic": "kayık parkı",
+   "skill": "Paralelkenarda her tabanın kendi yüksekliğiyle eşleştiğini iki ayrı hesapla doğrulama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 15,
+     "h": 4,
+     "s": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    15,
+    4,
+    5,
+    12
+   ],
+   "mechanic": "paralel_yollar",
+   "world": {
+    "action": "stake",
+    "cue": "Öğrenci iki kazık çakar: 15 m'lik tabana dik 4 m'lik kazık ve 5 m'lik kenara dik 12 m'lik kazık; yanlış eşleşmede kazık havada kalır."
+   },
+   "question": "Kayık parkı paralelkenar: kenarları 15 m ve 5 m. 15 m'lik kenara ait yükseklik 4 m, 5 m'lik kenara ait yükseklik 12 m. Adım 1: 15 m'lik taban için kazığı seç. Adım 2: alanı yaz. Adım 3: 5 m'lik kenarı taban alıp yeniden hesapla.",
+   "steps": [
+    "Kazığı seç.",
+    "Alanı yaz.",
+    "Öbür tabanla kontrol et."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "15 m için kazık",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "12 m'lik kazık",
+        "error": "E_HEIGHT_PAIR",
+        "expr": "para(15,12) == A('p1')",
+        "id": "a"
+       },
+       {
+        "text": "4 m'lik kazık",
+        "correct": true,
+        "expr": "para(15,4) == A('p1')",
+        "id": "b"
+       },
+       {
+        "text": "5 m'lik eğik kenar",
+        "error": "E_SLANT_SIDE",
+        "expr": "para(15,5) == A('p1')",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 60,
+      "traps": [
+       {
+        "value": 180,
+        "error": "E_HEIGHT_PAIR",
+        "expr": "para(15,12)"
+       },
+       {
+        "value": 75,
+        "error": "E_SLANT_SIDE",
+        "expr": "para(15,5)"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "5 m taban ile (m²)",
+      "act": "stake",
+      "expr": "para(5,12)",
+      "answer": 60,
+      "traps": [
+       {
+        "value": 20,
+        "error": "E_HEIGHT_PAIR",
+        "expr": "para(5,4)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "15 × 4 = 60 ve 5 × 12 = 60: her taban kendi yüksekliğiyle aynı alanı verir.",
+   "rubric": [],
+   "hints": [
+    "Yükseklik hangi tabana dik?",
+    "15 m'lik tabana dik olan 4 m.",
+    "15 × 4 = 5 × 12 = 60."
+   ],
+   "feedback": {
+    "E_HEIGHT_PAIR": "Yükseklik, seçtiğin tabana dik olmalı. 15 m'lik tabanın yüksekliği 4 m; 12 m ise 5 m'lik kenara aittir.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_HEIGHT_PAIR": 11,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "062",
+   "level": 11,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Aynı Tabanlı Üçgen Bayraklar",
+   "topic": "liman bayrak parselleri",
+   "skill": "Aynı tabanlı ve aynı paralel yollar arasındaki üçgenlerin alanlarının eşit olduğunu genelleme kulesinde sınama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 10,
+     "h": 7,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    10,
+    7
+   ],
+   "mechanic": "paralel_yollar",
+   "world": {
+    "action": "lamp",
+    "cue": "Öğrenci üçgenin tepesini Kanal Yolu boyunca sürükler; şekil değişir ama sayaç 35'te sabit kalır ve kule lambası yanar."
+   },
+   "question": "Liman yolunda iki paralel yol arası 7 m. Tabanı 10 m olan üçgen parselin tepesi karşı yol boyunca kayabiliyor. Alanı yaz ve kuledeki genellemeyi değerlendir.",
+   "steps": [
+    "Alanı yaz.",
+    "Tepeyi kaydır.",
+    "Genellemeyi değerlendir."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 35,
+      "traps": [
+       {
+        "value": 70,
+        "error": "E_NO_HALF",
+        "expr": "para(10,7)"
+       }
+      ]
+     },
+     {
+      "type": "genelleme",
+      "label": "Kule lambası",
+      "act": "lamp",
+      "claim": "G_TRI_SAME_BH",
+      "verdict": "her_zaman"
+     },
+     {
+      "type": "secim",
+      "label": "Neden?",
+      "act": "lamp",
+      "obj": "kule_lambasi",
+      "options": [
+       {
+        "text": "Tepe kayınca eğik kenarlar uzar, alan büyür.",
+        "error": "E_HEIGHT_PAIR",
+        "expr": "A('p1') > tri(10,7)",
+        "id": "a"
+       },
+       {
+        "text": "Taban 10 m ve yükseklik hep 7 m kalır; alan 10 × 7 ÷ 2 = 35.",
+        "correct": true,
+        "expr": "A('p1') == tri(10,7)",
+        "id": "b"
+       },
+       {
+        "text": "Tepe ortadayken alan en büyüktür, kenara kayınca küçülür.",
+        "error": "E_HEIGHT_PAIR",
+        "expr": "A('p1') < tri(10,7)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Tepe nerede olursa olsun yükseklik yollar arası 7 m'dir; alan 35 m².",
+   "rubric": [],
+   "hints": [
+    "Yükseklik yollar arası dik uzaklık.",
+    "Tepe kayınca yükseklik değişir mi?",
+    "10 × 7 ÷ 2 = 35, her konumda."
+   ],
+   "feedback": {
+    "E_HEIGHT_PAIR": "Yükseklik, seçtiğin tabana ait olmalı: o tabana dik inen uzunluk. Başka kenara ait yüksekliği ya da eğik kenarı kullanma.",
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun."
+   },
+   "repair": {
+    "E_HEIGHT_PAIR": 11,
+    "E_NO_HALF": 10
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "063",
+   "level": 11,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Yanlış Kazıkla Yapılan Hesap",
+   "topic": "tekne çekek yeri",
+   "skill": "Bir kenarı başka kenara ait yükseklikle çarpan hatalı çözümü bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 20,
+     "h": 3,
+     "s": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    20,
+    3,
+    5,
+    12,
+    60,
+    240
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince 12 m'lik kazık 20 m'lik tabana çakılır; kazığın ucu karşı yolu aşıp denize iner."
+   },
+   "question": "Tekne çekek yeri paralelkenar: kenarlar 20 m ve 5 m; 20 m'lik kenara ait yükseklik 3 m, 5 m'lik kenara ait yükseklik 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "Nedenini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "para(20,3)",
+      "wrong": "Sarı Kask",
+      "error": "E_HEIGHT_PAIR",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 240,
+        "work": "Uzun kenar ile uzun kazık: 20 × 12 = 240 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 60,
+        "work": "5 m'lik kenarı taban aldım, ona ait kazık 12: 5 × 12 = 60 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden?",
+      "act": "stake",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Sarı Kask doğru; en uzun kenar en uzun kazıkla çarpılır.",
+        "error": "E_HEIGHT_PAIR",
+        "expr": "A('p1') == 240",
+        "id": "a"
+       },
+       {
+        "text": "12 m'lik kazık 5 m'lik kenara aittir; 20 m'lik taban 3 m ile çarpılır.",
+        "correct": true,
+        "expr": "A('p1') == para(20,3) == para(5,12)",
+        "id": "b"
+       },
+       {
+        "text": "İkisi de yanlış; 20 × 5 = 100, kenarlar çarpılır.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == para(20,5)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: 20 × 3 = 5 × 12 = 60 m². 20 ile 12 eşleşmez.",
+   "rubric": [],
+   "hints": [
+    "Her kazık hangi kenara dik?",
+    "20 m'lik tabana dik olan 3 m.",
+    "20 × 3 = 60 = 5 × 12."
+   ],
+   "feedback": {
+    "E_HEIGHT_PAIR": "Yükseklik, seçtiğin tabana ait olmalı: o tabana dik inen uzunluk. Başka kenara ait yüksekliği ya da eğik kenarı kullanma.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_HEIGHT_PAIR": 11,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "064",
+   "level": 11,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Köprü Başındaki İki Parsel",
+   "topic": "köprü başı parselleri",
+   "skill": "Aynı paralel yollar arasında farklı şekilli iki parselin alanlarını karşılaştırma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 10,
+     "h": 9,
+     "s": 15,
+     "unit": "m"
+    },
+    "p2": {
+     "shape": "tri",
+     "b": 20,
+     "h": 9,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    10,
+    9,
+    15,
+    20
+   ],
+   "mechanic": "paralel_yollar",
+   "world": {
+    "action": "stake",
+    "cue": "Öğrenci tek kazığı iki parselin üstünden kaydırır; doğru siparişlerde iki parsele aynı sayıda bank yerleşir."
+   },
+   "question": "Köprü başındaki iki paralel yol arası 9 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 15 m) ve 20 m tabanlı üçgen parsel var. İki parselin alanını yaz, karşılaştır ve gerekçeni seç.",
+   "steps": [
+    "Paralelkenarın alanını yaz.",
+    "Üçgenin alanını yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Paralelkenar (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 90,
+      "traps": [
+       {
+        "value": 150,
+        "error": "E_SLANT_SIDE",
+        "expr": "para(10,15)"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Üçgen (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p2",
+      "answer": 90,
+      "traps": [
+       {
+        "value": 180,
+        "error": "E_NO_HALF",
+        "expr": "para(20,9)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "Üçgenin tabanı iki kat olduğu için alanı da iki kat, 180 m².",
+        "error": "E_NO_HALF",
+        "expr": "A('p2') == 2 * A('p1')",
+        "id": "a"
+       },
+       {
+        "text": "Yükseklikler aynı 9 m; üçgenin tabanı 2 kat ama yarısı alındığı için alanlar eşit.",
+        "correct": true,
+        "expr": "A('p1') == A('p2')",
+        "id": "b"
+       },
+       {
+        "text": "Paralelkenar büyük; eğik kenarı 15 m olduğu için 150 m².",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == para(10,15)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "10 × 9 = 90; 20 × 9 ÷ 2 = 90. Alanlar eşit.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "065",
+   "level": 11,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Müze Duvarındaki Panolar",
+   "topic": "müze duvar panoları",
+   "skill": "Müze bağlamında iki paralel şerit arasındaki üçgen ve paralelkenar panoların alanını karşılaştırma",
+   "context": "müze",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 12,
+     "h": 5,
+     "unit": "m"
+    },
+    "p2": {
+     "shape": "para",
+     "b": 6,
+     "h": 5,
+     "s": 13,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    12,
+    5,
+    6,
+    13
+   ],
+   "mechanic": "paralel_yollar",
+   "world": {
+    "action": "stake",
+    "cue": "Proje Masası'nda müze duvarı maketi açılır; öğrenci iki paralel şerit arasına dik kazık yerleştirir ve kazık iki panonun yanından kayar."
+   },
+   "question": "Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Panoların alanlarını yaz ve gerekçeni seç.",
+   "steps": [
+    "Üçgen panonun alanını yaz.",
+    "Paralelkenar panonun alanını yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Üçgen pano (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 30,
+      "traps": [
+       {
+        "value": 60,
+        "error": "E_NO_HALF",
+        "expr": "para(12,5)"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Paralelkenar pano (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p2",
+      "answer": 30,
+      "traps": [
+       {
+        "value": 78,
+        "error": "E_SLANT_SIDE",
+        "expr": "para(6,13)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "İkisinin de yüksekliği 5 m; 12 × 5 ÷ 2 = 6 × 5 = 30.",
+        "correct": true,
+        "expr": "A('p1') == A('p2') == 30",
+        "id": "a"
+       },
+       {
+        "text": "Paralelkenar pano büyük; eğik kenarı 13 m olduğu için 78 m².",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p2') == para(6,13)",
+        "id": "b"
+       },
+       {
+        "text": "Üçgen pano büyük; tabanı daha uzun olduğu için 60 m².",
+        "error": "E_NO_HALF",
+        "expr": "A('p1') == para(12,5)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Üçgen 12 × 5 ÷ 2 = 30, paralelkenar 6 × 5 = 30; eşit.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "066",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.1"
+   ],
+   "components": [
+    "MAT.6.4.1.a",
+    "MAT.6.4.1.b"
+   ],
+   "title": "İskele Kahvesinin Karo Zemini",
+   "topic": "iskele kahvesi",
+   "skill": "m² ile dm² ilişkisini kullanarak karo sayısını bulma",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    4,
+    10
+   ],
+   "mechanic": "karo_atolyesi",
+   "world": {
+    "action": "lay_tiles",
+    "cue": "Vaka sabahı: iskele kahvesinin dört çerçevesi yanar; öğrenci karo sayısını yazınca karolar dökülür ve masalar dizilir."
+   },
+   "question": "Rıhtım günü, sabah: iskele kahvesinin zemini dört tane 1 m × 1 m'lik bölüm. Hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? Gerekçeni seç.",
+   "steps": [
+    "Karo sayısını bul.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "karo",
+      "label": "Karo sayısı",
+      "act": "lay_tiles",
+      "role": "sonuc",
+      "big": "m",
+      "small": "dm",
+      "perSide": 10,
+      "count": 4,
+      "answer": 400,
+      "traps": [
+       {
+        "value": 40,
+        "error": "E_UNIT_LENGTH"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "lay_tiles",
+      "role": "gerekce",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "4 m = 40 dm; 40 karo.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(4,'m2','dm2') == 40",
+        "id": "a"
+       },
+       {
+        "text": "Her m² 1000 dm² olduğundan 4000 karo gerekir.",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(4,'m2','dm2') == 4000",
+        "id": "b"
+       },
+       {
+        "text": "Her m² 100 dm²; 4 m² = 400 dm².",
+        "correct": true,
+        "expr": "conv(4,'m2','dm2') == 400",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "4 m² = 400 dm² → 400 karo.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "067",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.1",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.1.c",
+    "MAT.6.4.3.a"
+   ],
+   "title": "Balıkçı Teknesinin Güverte Boyası",
+   "topic": "tekne güvertesi",
+   "skill": "Farklı birimlerdeki iki yüzeyi cm²ye çevirip toplama",
+   "context": "kasaba",
+   "plots": {},
+   "numbers": [
+    3,
+    2500,
+    100
+   ],
+   "mechanic": "birim_merdiveni",
+   "world": {
+    "action": "ladder",
+    "cue": "Vaka öğlesi: güverte kartı merdivende cm² basamağına iner, iki kart aynı basamakta birleşir ve boya kutusu dolar."
+   },
+   "question": "Rıhtım günü, öğle: teknenin güvertesi 3 m², dümen kabininin tavanı 2500 cm². İkisi aynı boya ile boyanacak; boya cm² ile hesaplanıyor. Toplam alanı yaz ve gerekçeni seç.",
+   "steps": [
+    "3 m²'yi cm²'ye çevir.",
+    "Topla.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Toplam (cm²)",
+      "act": "ladder",
+      "role": "sonuc",
+      "expr": "conv(3,'m2','cm2') + 2500",
+      "answer": 32500,
+      "traps": [
+       {
+        "value": 2503,
+        "error": "E_UNIT_MIX",
+        "expr": "3 + 2500"
+       },
+       {
+        "value": 2800,
+        "error": "E_UNIT_LENGTH",
+        "expr": "3 * 100 + 2500"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "ladder",
+      "role": "gerekce",
+      "obj": "birim_karosu",
+      "options": [
+       {
+        "text": "3 m² = 300 cm²; toplam 2800 cm².",
+        "error": "E_UNIT_LENGTH",
+        "expr": "conv(3,'m2','cm2') == 300",
+        "id": "a"
+       },
+       {
+        "text": "3 m² = 30000 cm²; 30000 + 2500 = 32500 cm².",
+        "correct": true,
+        "expr": "conv(3,'m2','cm2') == 30000",
+        "id": "b"
+       },
+       {
+        "text": "Birimler farklı ama sayılar toplanabilir: 2503.",
+        "error": "E_UNIT_MIX",
+        "expr": "conv(3,'m2','cm2') == 3",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "3 m² = 300 dm² = 30000 cm²; 30000 + 2500 = 32500 cm².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
+   },
+   "repair": {
+    "E_UNIT_LENGTH": 7,
+    "E_UNIT_MIX": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "068",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Liman Ofisinin Eğik Bahçesi",
+   "topic": "liman ofisi bahçesi",
+   "skill": "Paralelkenar bahçeyi kaydırıp alanı bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 16,
+     "h": 5,
+     "s": 13,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    16,
+    5,
+    13
+   ],
+   "mechanic": "kaydirma_kizagi",
+   "world": {
+    "action": "shear",
+    "cue": "Vaka ikindisi: öğrenci bahçenin ucunu kaydırır; doğru siparişte liman ofisinin önüne çim serilir."
+   },
+   "question": "Rıhtım günü, ikindi: liman ofisinin bahçesi paralelkenar; taban 16 m, eğik kenar 13 m, yükseklik 5 m. Kaydır, alanı yaz ve gerekçeni seç.",
+   "steps": [
+    "Kaydır.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kaydir",
+      "label": "Kaydır",
+      "act": "shear",
+      "plot": "p1",
+      "answer": [
+       16,
+       5
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 80,
+      "traps": [
+       {
+        "value": 208,
+        "error": "E_SLANT_SIDE",
+        "expr": "para(16,13)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "13 m'lik eğik kenar yüksekliktir; 16 × 13 = 208.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == para(16,13)",
+        "id": "a"
+       },
+       {
+        "text": "Kaydırınca 16 × 5 dikdörtgen: 80 m².",
+        "correct": true,
+        "expr": "A('p1') == rect(16,5)",
+        "id": "b"
+       },
+       {
+        "text": "Kaydırınca parça atılır; alan 80'den az olur.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') < rect(16,5)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "16 × 5 = 80 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "069",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.b",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Fener Önündeki İkizkenar Üçgen",
+   "topic": "fener önü üçgeni",
+   "skill": "Üçgen parselin alanını ikiz yöntemiyle bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "tri",
+     "b": 18,
+     "h": 12,
+     "unit": "m",
+     "s": [
+      15,
+      15
+     ]
+    }
+   },
+   "numbers": [
+    18,
+    12,
+    15
+   ],
+   "mechanic": "ikiz_ucgen",
+   "world": {
+    "action": "twin",
+    "cue": "Vaka akşamı: öğrenci ikizi ekler; doğru siparişte üçgen parsele çiçek dikilir ve fenerin ışığı yanar."
+   },
+   "question": "Rıhtım günü, akşam: fener önündeki üçgen parselin tabanı 18 m, eğik kenarları 15'er m, yüksekliği 12 m. İkizi ekle, alanı yaz ve gerekçeni seç.",
+   "steps": [
+    "İkizi ekle.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "ikiz",
+      "label": "İkiz",
+      "act": "twin",
+      "plot": "p1",
+      "answer": [
+       18,
+       12
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 108,
+      "traps": [
+       {
+        "value": 216,
+        "error": "E_NO_HALF",
+        "expr": "para(18,12)"
+       },
+       {
+        "value": 135,
+        "error": "E_SLANT_SIDE",
+        "expr": "tri(18,15)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "twin",
+      "role": "gerekce",
+      "obj": "parsel",
+      "options": [
+       {
+        "text": "İkizle oluşan paralelkenarın tamamı 216 m² eder; bahçe parseli odur.",
+        "error": "E_NO_HALF",
+        "expr": "A('p1') == para(18,12)",
+        "id": "a"
+       },
+       {
+        "text": "Eğik kenar 15 ile 18 × 15 ÷ 2 = 135.",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == tri(18,15)",
+        "id": "b"
+       },
+       {
+        "text": "İki eş üçgen 18 × 12 = 216 yapar; parsel yarısı, 108 m².",
+        "correct": true,
+        "expr": "A('p1') == para(18,12) // 2",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "18 × 12 ÷ 2 = 108 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "070",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Kanal Yolundaki Eş Alanlı Parseller",
+   "topic": "kanal yolu parselleri",
+   "skill": "Aynı paralel yollar arasında yarı tabanlı paralelkenar ile üçgenin alanlarının eşitliğini değerlendirme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "para",
+     "b": 10,
+     "h": 4,
+     "s": 5,
+     "unit": "m"
+    },
+    "p2": {
+     "shape": "tri",
+     "b": 20,
+     "h": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    10,
+    4,
+    5,
+    20
+   ],
+   "mechanic": "paralel_yollar",
+   "world": {
+    "action": "stake",
+    "cue": "Gün sonu: öğrenci tek kazığı iki parselin üstünden kaydırır; iki parsele aynı sayıda fener dikilir."
+   },
+   "question": "Rıhtım günü, gün sonu: kanal yolundaki iki paralel yol arası 4 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 5 m) ve 20 m tabanlı üçgen var. Toplam alanı yaz ve iki parseli karşılaştıran gerekçeni seç.",
+   "steps": [
+    "Toplam alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Toplam (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "expr": "A('p1') + A('p2')",
+      "answer": 80,
+      "traps": [
+       {
+        "value": 120,
+        "error": "E_NO_HALF",
+        "expr": "para(10,4) + para(20,4)"
+       },
+       {
+        "value": 90,
+        "error": "E_SLANT_SIDE",
+        "expr": "para(10,5) + tri(20,4)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "stake",
+      "role": "gerekce",
+      "obj": "yukseklik_kazigi",
+      "options": [
+       {
+        "text": "İkisi de 40 m²: yükseklik ortak 4 m, üçgenin tabanı iki kat ama alanı yarıya bölünür.",
+        "correct": true,
+        "expr": "A('p1') == A('p2') == 40",
+        "id": "a"
+       },
+       {
+        "text": "Üçgen büyük; tabanı iki kat olduğu için 80 m², toplam 120 m².",
+        "error": "E_NO_HALF",
+        "expr": "A('p2') == para(20,4)",
+        "id": "b"
+       },
+       {
+        "text": "Paralelkenar büyük; eğik kenar 5 olduğu için 50 m².",
+        "error": "E_SLANT_SIDE",
+        "expr": "A('p1') == para(10,5)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "10 × 4 = 40 ve 20 × 4 ÷ 2 = 40; toplam 80 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+   },
+   "repair": {
+    "E_NO_HALF": 10,
+    "E_SLANT_SIDE": 9
+   },
+   "help": "none",
+   "source": "original"
+  }
+ ]
+}

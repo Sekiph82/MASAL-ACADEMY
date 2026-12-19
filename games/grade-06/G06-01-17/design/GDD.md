@@ -1,7 +1,8 @@
 # Şehir Mimarı (G06-01-17) — GDD (dikey dilim, TASLAK 2026-12-19)
 
-Durum: deneme dilimi (gerçek CC0 3D model testi). Sahip/öğretmen incelemesi yapılmadı. Seviye planı (`content/v9/...`) henüz yok;
-`docs/level-plans/GAME_LEVELS.json` aday listesinden yalnız 6 görevlik özgün dilim çıkarıldı.
+Durum: deneme dilimi (gerçek CC0 3D model testi). Sahip/öğretmen incelemesi yapılmadı. **2026-12-19 güncelleme:** tam seviye planı
+`content/v9/math/city-architect/` (SPEC.md, LEVEL_LISTESI.md; 20 seviye, 117 özgün + 15 MEB yuvası) yazıldı ve dünyayı genişletti —
+bkz. §10. §0–§9 dilimi anlatır; kapsam kararı §10'da güncellenmiştir (6.4.1 ve 6.4.2 b–c artık bu oyunda). Kod bu görevde değişmedi.
 
 ## 0. Kapsam doğrulaması (TYMM 2026, Ortaokul Matematik 5-8, sha256 `75f52f93…9155734`)
 - **MAT.6.4.3 (G6-MAT-18), s. 96:** "Geometrik şekillerin alanları ile modellenen gerçek yaşam durumlarına yönelik problem
@@ -61,3 +62,31 @@ kenar etiketleri) kodla ve bakıştan bağımsız çizilir (doğruluk öğesi); 
 
 ## 9. Yasaklar
 Süre baskısı, kayıp durumu, seçenek listesi, sohbet, satın alma, kişisel veri yok. Kayıt yalnız cihazda (köprü `save`).
+
+## 10. Tam plan uzantısı (2026-12-19, sahip onayı bekliyor — `content/v9/math/city-architect/SPEC.md`)
+**Kapsam (yeniden doğrulandı, s. 95–100):** MAT.6.4.1 a–c (alan birimleri; dönüşüm yalnız m²–km² ve m²–dm²–cm²–mm², s. 99),
+MAT.6.4.2 a–c (dikdörtgen → paralelkenar → üçgen bağıntısı), MAT.6.4.3 a–h (10 bileşen; dilim yalnız a, c, d, e, f kullanıyordu).
+Çevre, çember, dam²/hm²/ha, uzunluk dönüşümü, şekil sınıflama, açı, para kapsam dışı (SPEC §3 çakışma tablosu).
+
+**Dünya:** kasaba üç mahalleye büyür — Çınar (L1–L6: dikdörtgen, ters parsel, L/U, havuz), Rıhtım (L7–L12: birim karoları,
+birim merdiveni, eğik parsel, üçgen parsel, paralel yollar), Meydan (L13–L19: iki yol, kaplama siparişi, yöntem atlası,
+genelleme kulesi, festival, onarım, sınav). Her vaka (L6, L12, L17) mahallenin "açılış günü"dür; biten mahalle haritada ışıklanır.
+
+**Karakterler:** Baş Mimar **Ayla** (model aşamasında gösterir), ekip **Sarı Kask** ve **Mavi Kask** (tanılama aşamasında iki fiş;
+biri hatalı, öğrenci denetler). Kişisel veri yok; adlar kurgusal.
+
+**Yeni etkileşimler (her biri dünyada eylem):** `karo` (1 birimlik çerçeveye küçük birim karoları dizmek), `donusum` (Birim
+Merdiveni'nde kartı basamak basamak taşımak), `kaydir` (Kaydırma Kızağı: paralelkenarın ucunu kesip karşıya kaydırmak),
+`ikiz` (İkiz Üçgen Vinci: üçgenin kopyasını çevirip paralelkenar kurmak), `stake` (yükseklik kazığı — tabana dik/eğik),
+`crate` (Kaplama Deposu: kutu/rulo sayısı, yukarı yuvarlama), `genelleme` (Genelleme Kulesi lambaları: her zaman/bazen/hiçbir zaman,
+karşı örnek seçimi), `tanilama` (Denetim Masası), `siniflama` (Yöntem Atlası sayfaları), `yazma` (Mimar Defteri, yalnız cihazda).
+Transfer görevleri **Proje Masası** maketinde (sınıf, tarla, sera, müze, stadyum…); L19 sınavı sade ekran, oyun dekoru yok.
+
+**Yeni hata → dünya:** E_UNIT_LENGTH (karolar yalnız bir sırayı doldurur), E_UNIT_DIRECTION/E_UNIT_MIX (kart yanlış basamakta
+kırmızı / terasa birkaç karo yığılır), E_SLANT_SIDE (kazık eğik kenara yaslanır, dikdörtgen parselden taşar), E_NO_HALF (ikiz
+üçgenin hayaleti de yeşerir), E_HEIGHT_PAIR (kazık karşı yolu aşar), E_ROUND_DOWN (son köşe çıplak kalır), E_ONE_WAY (iki sayaç
+farklı durur), E_STRATEGY_SCOPE (atlas sayfası parselden taşar), E_ONE_EXAMPLE (kule lambası söner), E_INVERSE, E_EXTRA_DATA,
+E_UNIT_NAME, E_OVERLAP, E_ESTIMATE. Tam tablo ve onarım seviyeleri: SPEC §5. Pilotun 8 kodu korunur (onarım: L1, L4, L5).
+
+**Pilot dilim eşlemesi:** dilim L01 → plan 001 (aynı 8×5); L02 → 002 (9×6); L03 L-parsel → L4 (019); L04 havuzlu park → L5 (025,
+12×9 havuz 4×3 korunur); L05 şantiye → L6 VAKA 1 (sabit ölçüler + gerekçe adımı).

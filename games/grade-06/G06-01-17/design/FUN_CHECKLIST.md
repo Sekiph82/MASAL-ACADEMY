@@ -11,3 +11,13 @@
 | Rastgele dokunarak ilerlenebilir mi? | hayır | Sayı siparişi tuş takımıyla; birim testi rastgele oyunun bağımsız ustalık vermediğini denetler. |
 | 3D öğrenmeye katkı? | kısmen | Kareler/kesim/havuz 3D parselde; ölçü etiketleri bakıştan bağımsız 2D bindirme. Evler ve vatandaş dekor/ödül. |
 | Eksik | — | Müzik, ayrı ses kanalları, transfer + sınav ekranı, 150–200 görev envanteri (dilim kapsamı dışında). |
+
+## Tam plan ön kontrolü (2026-12-19, ajan; insan incelemesi değil)
+
+| Soru | Durum | Gerekçe |
+|---|---|---|
+| Her görevin cevabı dünyada eylem mi? | evet (plan) | `validate.py`: sınav dışı her düğümde `act`, her görevde `world` zorunlu; düz seçim yalnız dünya nesnesine bağlıysa. |
+| Mekanik çeşitliliği | evet (plan) | 16 mekanik / 18 dünya eylemi; aynı mekanik tek seviyede yoğun, her seviyede ≥3 etkileşim bileşimi. |
+| Rastgele dokunarak ilerlenebilir mi? | hayır (plan) | Sayılar tuş takımıyla; seçimlerde uzunluk ipucu ≤%45 (doğru=tek en uzun %31, tek en kısa %19); gerekçe adımı. |
+| Mahalle açılışı / ilerleme hissi | evet (plan) | 3 mahalle, 3 vaka günü; ödül yalnız doğru çözümle, seri/süre/puan yok. |
+| Eksik | — | Yeni etkileşimlerin (karo, merdiven, kızak, ikiz, kule, depo) 3D kodu yok; ses/müzik; öğrenci ve öğretmen denemesi. |

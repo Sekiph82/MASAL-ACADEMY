@@ -1,0 +1,4299 @@
+{
+ "tasks": [
+  {
+   "id": "001",
+   "level": 1,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Sekize Beşlik İlk Park",
+   "topic": "çınar parkı çimi",
+   "skill": "Dikdörtgen parseli sıra sıra döşeyerek alan = sıra sayısı × sıradaki kare bağıntısını gözden geçirme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 8,
+     "h": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    8,
+    5
+   ],
+   "mechanic": "doseme_arabasi",
+   "world": {
+    "action": "lay_rows",
+    "cue": "Ayla ilk iki sırayı döşer; öğrenci kalan sıralara dokundukça 8 karelik çim şeridi zıplayarak iner, sayaç '3 sıra × 8 kare' diye artar; son sırada parsel tamamen yeşerir."
+   },
+   "question": "Baş Mimar Ayla Çınar Parkı'nın 8 m × 5 m parselinde çim döşemeyi gösteriyor: \"Parsel 1 m × 1 m karelere bölünmüş. Bir sırada 8 kare var; ben iki sıra döşedim.\" Kalan sıraları sen döşe, sonra Ayla'nın kuralını seç.",
+   "steps": [
+    "Döşeme Arabası'yla kalan sıralara dokun.",
+    "Sayaçtaki sıra ve kare sayısını oku.",
+    "Ayla'nın alan kuralını seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "doseme",
+      "label": "Sıraları döşe",
+      "act": "lay_rows",
+      "plot": "p1",
+      "rows": 5,
+      "perRow": 8,
+      "answer": 40
+     },
+     {
+      "type": "secim",
+      "label": "Ayla'nın kuralı",
+      "act": "order",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Alan dört kenarın toplamıdır: 8 + 5 + 8 + 5 = 26 m².",
+        "error": "E_PERIMETER",
+        "expr": "per(8,5) == 40",
+        "id": "a"
+       },
+       {
+        "text": "Alan = sıra sayısı × sıradaki kare: 5 × 8 = 40 m².",
+        "correct": true,
+        "expr": "rect(8,5) == 40",
+        "id": "b"
+       },
+       {
+        "text": "Alan bir uzun ve bir kısa kenarın toplamı: 8 + 5 = 13 m².",
+        "error": "E_ADD_SIDES",
+        "expr": "8 + 5 == 40",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "5 sıra var, her sırada 8 kare: 5 × 8 = 40 birim kare, yani 40 m². 26, parselin çevresidir (çit); 13 yalnız bir sıra ve bir sütundur.",
+   "rubric": [],
+   "hints": [
+    "Parselin içini kaplayan kareleri sayıyoruz.",
+    "Her sırada aynı sayıda kare var; sıra sayısıyla çarp.",
+    "5 sıra × 8 kare = 40 kare = 40 m²."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_PERIMETER": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "002",
+   "level": 1,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Dokuza Altılık Bostan",
+   "topic": "çınar bostanı",
+   "skill": "Yeni dikdörtgen parselde sıra döşemesini başlatıp alanı sipariş defterine yazma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 9,
+     "h": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    9,
+    6
+   ],
+   "mechanic": "doseme_arabasi",
+   "world": {
+    "action": "lay_rows",
+    "cue": "Öğrenci ilk sırayı döşeyince 9 kare yanar; Döşeme Arabası kalan sıraları gölge olarak gösterir. Doğru sipariş gelince gölgeler çime döner; çevre yazılırsa parsel kenarına çit dizilir."
+   },
+   "question": "Mahalle bostanı 9 m × 6 m. Adım 1: ilk sırayı döşe ve bir sırada kaç kare olduğunu gör. Adım 2: kaç sıra olduğunu say. Adım 3: Sipariş Defteri'ne çim alanını yaz.",
+   "steps": [
+    "İlk sırayı döşe.",
+    "Sıra sayısını bul.",
+    "Alanı m² olarak sipariş et."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "doseme",
+      "label": "Sıra döşe",
+      "act": "lay_rows",
+      "plot": "p1",
+      "rows": 6,
+      "perRow": 9,
+      "answer": 54
+     },
+     {
+      "type": "alan",
+      "label": "Çim siparişi (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 54,
+      "traps": [
+       {
+        "value": 30,
+        "error": "E_PERIMETER",
+        "expr": "per(9,6)"
+       },
+       {
+        "value": 15,
+        "error": "E_ADD_SIDES",
+        "expr": "9 + 6"
+       },
+       {
+        "value": 45,
+        "error": "E_CALC"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Bir sırada 9 kare, 6 sıra: 6 × 9 = 54 m².",
+   "rubric": [],
+   "hints": [
+    "Bir sıradaki kare sayısı = uzun kenar = 9.",
+    "Sıra sayısı kısa kenar kadardır: 6 sıra.",
+    "6 × 9 = 54; sipariş 54 m²."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_CALC": "45, 5 × 9 eder; parselde 6 sıra var. 6 × 9'u yeniden hesapla.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_CALC": 1,
+    "E_PERIMETER": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "003",
+   "level": 1,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Döndürülen Oyun Parseli",
+   "topic": "çınar oyun parseli",
+   "skill": "Dikdörtgen parsel döndürülünce alanın değişmediğini görme ve alanı hesaplama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 12,
+     "h": 7,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    12,
+    7
+   ],
+   "mechanic": "doseme_arabasi",
+   "world": {
+    "action": "rotate",
+    "cue": "Öğrenci parseli çeyrek tur döndürür; sıra şeritleri 12 sıra × 7 kareye dönüşür ama döşenmiş kareler aynı kalır ve sayaç değişmez."
+   },
+   "question": "Oyun parseli 12 m × 7 m. Önce çim siparişini yaz. Sonra parseli döndür: artık 12 sıra ve her sırada 7 kare var. Döndürmenin alana etkisini seç.",
+   "steps": [
+    "Alanı sipariş et.",
+    "Parseli döndür.",
+    "Döndürmenin etkisini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Çim siparişi (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 84,
+      "traps": [
+       {
+        "value": 38,
+        "error": "E_PERIMETER",
+        "expr": "per(12,7)"
+       },
+       {
+        "value": 19,
+        "error": "E_ADD_SIDES",
+        "expr": "12 + 7"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Döndürünce",
+      "act": "rotate",
+      "obj": "parsel",
+      "options": [
+       {
+        "text": "Sıra sayısı 7'den 12'ye çıktığı için alan büyür; artık 12 × 12 = 144 m² olur.",
+        "error": "E_CALC",
+        "expr": "rect(12,12) == rect(12,7)",
+        "id": "a"
+       },
+       {
+        "text": "Alan aynı kalır: 12 sıra × 7 kare = 7 sıra × 12 kare = 84 m².",
+        "correct": true,
+        "expr": "rect(7,12) == rect(12,7)",
+        "id": "b"
+       },
+       {
+        "text": "Döndürünce çit uzar, alan da çite göre 38 m²'ye iner.",
+        "error": "E_PERIMETER",
+        "expr": "per(12,7) == rect(12,7)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Alan 7 × 12 = 84 m². Döndürünce 12 × 7 olur; kareler aynı kareler olduğu için alan yine 84 m².",
+   "rubric": [],
+   "hints": [
+    "Döndürmek kare eklemez, kare silmez.",
+    "Sıra ve sıradaki kare sayıları yer değiştirir.",
+    "7 × 12 = 12 × 7 = 84."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_CALC": "Yöntem doğru, çarpım yanlış. Sıra × sıradaki kare çarpımını yeniden yap; istersen sıraları tek tek döşeyip say.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_CALC": 1,
+    "E_PERIMETER": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "004",
+   "level": 1,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c"
+   ],
+   "title": "İki Kaskın Otopark Hesabı",
+   "topic": "çınar otoparkı",
+   "skill": "İki çözümden çevreyi alan sanan hatalı olanı bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 11,
+     "h": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    11,
+    4
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Sarı Kask ile Mavi Kask fişlerini Denetim Masası'na koyar; hatalı fiş seçilince otopark kenarına 30 m'lik çit dizilir, parsel içi boş kalır."
+   },
+   "question": "Otopark 11 m × 4 m. Sarı Kask ile Mavi Kask asfalt siparişi için alan hesapladı; biri hatalı. Hatalı fişi bul, sonra nedenini seç.",
+   "steps": [
+    "İki fişi oku.",
+    "Hatalı fişi seç.",
+    "Hatanın nedenini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "rect(11,4)",
+      "wrong": "Mavi Kask",
+      "error": "E_PERIMETER",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 44,
+        "work": "4 sıra, her sırada 11 kare: 4 × 11 = 44 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 30,
+        "work": "Kenarları dolaştım: 11 + 4 + 11 + 4 = 30 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden hatalı?",
+      "act": "inspect",
+      "obj": "siparis_fisi",
+      "options": [
+       {
+        "text": "Mavi Kask sadece iki kenarı toplamalıydı: 11 + 4 = 15 m².",
+        "error": "E_ADD_SIDES",
+        "expr": "11 + 4 == rect(11,4)",
+        "id": "a"
+       },
+       {
+        "text": "Mavi Kask çevreyi buldu; alan parselin içini kaplayan 44 karedir.",
+        "correct": true,
+        "expr": "per(11,4) != rect(11,4)",
+        "id": "b"
+       },
+       {
+        "text": "Mavi Kask doğru; dört kenarı da saymak alanı eksiksiz verir, 30 m².",
+        "error": "E_PERIMETER",
+        "expr": "per(11,4) == rect(11,4)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Mavi Kask: 30, otoparkın çevresidir. Alan 4 × 11 = 44 m².",
+   "rubric": [],
+   "hints": [
+    "Fişlerden hangisi parselin içini sayıyor?",
+    "Kenarları dolaşmak çiti verir.",
+    "4 sıra × 11 = 44; Mavi Kask'ınki çevre."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_PERIMETER": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "005",
+   "level": 1,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Basketbol Sahası Zemini",
+   "topic": "çınar basketbol sahası",
+   "skill": "Yeni dikdörtgen sahanın alanını yardımsız bulma ve yöntemi gerekçelendirme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 15,
+     "h": 8,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    15,
+    8
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "order",
+    "cue": "Doğru sipariş yazılınca sahaya 8 sıra kauçuk karo birden iner ve potalar dikilir; çevre yazılırsa sahanın kenarına çizgi boyanır ama içi boş kalır."
+   },
+   "question": "Basketbol sahası 15 m × 8 m. Zemin 1 m² kauçuk karolarla kaplanacak. Kaç m² karo sipariş edersin? Sonra yönteminin gerekçesini seç.",
+   "steps": [
+    "Alanı sipariş et.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Karo siparişi (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 120,
+      "traps": [
+       {
+        "value": 46,
+        "error": "E_PERIMETER",
+        "expr": "per(15,8)"
+       },
+       {
+        "value": 23,
+        "error": "E_ADD_SIDES",
+        "expr": "15 + 8"
+       },
+       {
+        "value": 105,
+        "error": "E_CALC"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "order",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Sahanın dört kenarı toplanır; çizgiler sahayı çevreler.",
+        "error": "E_PERIMETER",
+        "expr": "per(15,8) == 120",
+        "id": "a"
+       },
+       {
+        "text": "Uzun kenar ile kısa kenar toplanır: bir sıra ve bir sütun yeter, 23 m².",
+        "error": "E_ADD_SIDES",
+        "expr": "15 + 8 == 120",
+        "id": "b"
+       },
+       {
+        "text": "8 sıra var, her sırada 15 karo: 8 × 15 = 120.",
+        "correct": true,
+        "expr": "rect(15,8) == 120",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "8 × 15 = 120 m². 46 çevre, 23 bir sıra ile bir sütundur.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_CALC": "105, 7 × 15 eder; sahada 8 sıra var.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_CALC": 1,
+    "E_PERIMETER": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "006",
+   "level": 1,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Sınıfın Halı Kareleri",
+   "topic": "sınıf zemini",
+   "skill": "Okul bağlamında zemin karolarını sıra sıra yerleştirerek alanı bulma",
+   "context": "sınıf",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 9,
+     "h": 8,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    9,
+    8
+   ],
+   "mechanic": "doseme_arabasi",
+   "world": {
+    "action": "lay_rows",
+    "cue": "Proje Masası'nda sınıf maketi belirir; öğrenci halı karo şeritlerini sıralara yerleştirir, maket kapı tarafından pencereye doğru dolar."
+   },
+   "question": "Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir ve kaç karo gerektiğini bul. Sonra arkadaşının \"çevre kadar karo yeter\" önerisini değerlendir.",
+   "steps": [
+    "Sıraları yerleştir.",
+    "Kaç karo gerektiğini bul.",
+    "Öneriyi gerekçeyle değerlendir."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "doseme",
+      "label": "Karo sıraları",
+      "act": "lay_rows",
+      "role": "sonuc",
+      "plot": "p1",
+      "rows": 8,
+      "perRow": 9,
+      "answer": 72,
+      "traps": [
+       {
+        "value": 34,
+        "error": "E_PERIMETER",
+        "expr": "per(9,8)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Öneri",
+      "act": "order",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Öneri doğru; 34 karo kenarlara dizilince zemin örtülür.",
+        "error": "E_PERIMETER",
+        "expr": "per(9,8) == rect(9,8)",
+        "id": "a"
+       },
+       {
+        "text": "Öneri yanlış: 34 karo yalnız kenarları dolaşır, zemin 8 × 9 = 72 karo ister.",
+        "correct": true,
+        "expr": "rect(9,8) == 72",
+        "id": "b"
+       },
+       {
+        "text": "Öneri eksik; bir kenara 9, diğerine 8 karo koyunca 17 karo yeter.",
+        "error": "E_ADD_SIDES",
+        "expr": "9 + 8 == rect(9,8)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "8 sıra × 9 karo = 72 karo (72 m²). Çevre 34 m'dir; kenara dizilen karolar içi örtmez.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_PERIMETER": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "007",
+   "level": 2,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Fırın Bahçesinin Ölçü Etiketleri",
+   "topic": "fırın bahçesi",
+   "skill": "Gerçek yaşam probleminde alanla ilgili bileşenleri (kenarlar, birim) gereksiz verilerden ayırma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 10,
+     "h": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    10,
+    6,
+    32,
+    4
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "tag",
+    "cue": "Parselin üstünde dört ölçü etiketi asılıdır; Ayla gerekli etiketlere dokununca etiketler yeşil yanar, gereksizler (ağaç boyu, eski çit) soluklaşır."
+   },
+   "question": "Fırın bahçesine çim serilecek. Ayla parselde dört etiket gösteriyor: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: \"Çim zemini kaplar; bana yalnız tabanı kaplayan ölçüler lazım.\" Gerekli etiketleri seç, sonra sipariş fişini seç.",
+   "steps": [
+    "Gerekli ölçü etiketlerine dokun.",
+    "Doğru sipariş fişini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "Gerekli etiketler",
+      "act": "tag",
+      "obj": "olcu_etiketi",
+      "options": [
+       {
+        "text": "Uzun kenar 10 m",
+        "correct": true,
+        "id": "a"
+       },
+       {
+        "text": "Kısa kenar 6 m",
+        "correct": true,
+        "id": "b"
+       },
+       {
+        "text": "Eski çit 32 m",
+        "error": "E_EXTRA_DATA",
+        "id": "c"
+       },
+       {
+        "text": "Ağaç boyu 4 m",
+        "error": "E_EXTRA_DATA",
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Sipariş fişi",
+      "act": "order",
+      "obj": "siparis_fisi",
+      "options": [
+       {
+        "text": "Çim: 60 m",
+        "error": "E_UNIT_NAME",
+        "expr": "False",
+        "id": "a"
+       },
+       {
+        "text": "Çim: 60 m²",
+        "correct": true,
+        "expr": "rect(10,6) == 60",
+        "id": "b"
+       },
+       {
+        "text": "Çim: 32 m²",
+        "error": "E_PERIMETER",
+        "expr": "per(10,6) == rect(10,6)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Çimi parsele ser (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 60
+     }
+    ]
+   },
+   "solution": "Alan için yalnız iki kenar gerekir: 10 × 6 = 60 m². Eski çit (32 m) çevre, ağaç boyu (4 m) yüksekliktir; ikisi de alanı değiştirmez. Alan kare birimle yazılır: 60 m².",
+   "rubric": [],
+   "hints": [
+    "Çim zemini kaplar: tabanın iki kenarı yeter.",
+    "Çit çevreyi, ağaç boyu yüksekliği gösterir.",
+    "10 × 6 = 60; birim m²."
+   ],
+   "feedback": {
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
+    "E_UNIT_NAME": "Alan kare birimle yazılır (m², dm², cm²). 'm' bir uzunluk birimidir; sipariş fişi kare birim ister."
+   },
+   "repair": {
+    "E_EXTRA_DATA": 2,
+    "E_PERIMETER": 1,
+    "E_UNIT_NAME": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "008",
+   "level": 2,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.ç"
+   ],
+   "title": "Pazar Tezgâhları Zemini",
+   "topic": "çınar pazar yeri",
+   "skill": "Verilenleri seçip pazar yeri zeminini hesaplama ve problemi kendi sözleriyle anlatma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 14,
+     "h": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    14,
+    5,
+    3,
+    20
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "tag",
+    "cue": "Pazar yeri parselinde etiketler sallanır; öğrenci gerekli olanlara dokunur, Sipariş Defteri açılır ve sesli not düğmesi yanar."
+   },
+   "question": "Pazar yerinin zemini taşla kaplanacak. Etiketler: zemin 14 m × 5 m, tente yüksekliği 3 m, tezgâh sayısı 20. Adım 1: gerekli etiketleri seç. Adım 2: alanı yaz. Adım 3: problemi kendi sözlerinle anlat: ne verildi, ne isteniyor, hangi ölçüleri neden kullandın? Yazın yalnız bu cihazda kalır.",
+   "steps": [
+    "Gerekli etiketleri seç.",
+    "Alanı sipariş et.",
+    "Problemi kendi sözlerinle anlat."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "Gerekli etiketler",
+      "act": "tag",
+      "obj": "olcu_etiketi",
+      "options": [
+       {
+        "text": "Zemin uzunluğu 14 m",
+        "correct": true,
+        "id": "a"
+       },
+       {
+        "text": "Tente yüksekliği 3 m",
+        "error": "E_EXTRA_DATA",
+        "id": "b"
+       },
+       {
+        "text": "Zemin genişliği 5 m",
+        "correct": true,
+        "id": "c"
+       },
+       {
+        "text": "Tezgâh sayısı 20",
+        "error": "E_EXTRA_DATA",
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Taş siparişi (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 70,
+      "traps": [
+       {
+        "value": 210,
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(14,5) * 3"
+       },
+       {
+        "value": 38,
+        "error": "E_PERIMETER",
+        "expr": "per(14,5)"
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Kendi sözlerinle",
+      "act": "record",
+      "prompt": "Problemde ne verildi, ne isteniyor, hangi ölçüleri neden kullandın?",
+      "example": "Zeminin taş alanı isteniyor. Zemin 14 m'ye 5 m. Tente yüksekliği ve tezgâh sayısı zemini kaplamaz, onları kullanmadım. 5 sıra × 14 = 70 m²."
+     }
+    ]
+   },
+   "solution": "Zemin 14 × 5 = 70 m². Tente yüksekliği ve tezgâh sayısı alanı etkilemez.",
+   "rubric": [
+    "İstenen alanı (taş zemini) belirtir.",
+    "Kullanılan iki kenarı yazar.",
+    "En az bir gereksiz veriyi ve nedenini söyler.",
+    "Sonucu m² ile yazar."
+   ],
+   "hints": [
+    "Taş zemini kaplar.",
+    "Yalnız zeminin iki kenarını kullan.",
+    "5 × 14 = 70 m²; tente ve tezgâh dışarıda kalır."
+   ],
+   "feedback": {
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_EXTRA_DATA": 2,
+    "E_PERIMETER": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "009",
+   "level": 2,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Kreş Bahçesinin Sipariş Fişi",
+   "topic": "kreş bahçesi",
+   "skill": "Bileşenler arasındaki ilişkiyi (alan = uzun kenar × kısa kenar) doğru kuran sipariş fişini seçip hesaplama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 13,
+     "h": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    13,
+    6,
+    2
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "order",
+    "cue": "Sipariş Defteri'nde üç hazır fiş vardır; öğrenci birini parsele sürükler, fiş doğruysa kauçuk zemin parsele yayılır, yanlışsa duvarın yüzüne tırmanır."
+   },
+   "question": "Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce ilişkiyi doğru kuran fişi seç, sonra alanı yaz.",
+   "steps": [
+    "İlişkiyi doğru kuran fişi seç.",
+    "Alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "İlişki fişi",
+      "act": "place",
+      "obj": "siparis_fisi",
+      "options": [
+       {
+        "text": "Alan = uzun kenar × duvar yüksekliği",
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(13,2) == rect(13,6)",
+        "id": "a"
+       },
+       {
+        "text": "Alan = uzun kenar × kısa kenar",
+        "correct": true,
+        "expr": "rect(13,6) == 78",
+        "id": "b"
+       },
+       {
+        "text": "Alan = 2 × (uzun kenar + kısa kenar)",
+        "error": "E_PERIMETER",
+        "expr": "per(13,6) == rect(13,6)",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kauçuk siparişi (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 78,
+      "traps": [
+       {
+        "value": 26,
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(13,2)"
+       },
+       {
+        "value": 38,
+        "error": "E_PERIMETER",
+        "expr": "per(13,6)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Alan = 13 × 6 = 78 m². Duvar yüksekliği zemini kaplamaz.",
+   "rubric": [],
+   "hints": [
+    "Zemin hangi iki ölçüyle kaplanır?",
+    "Duvar dik durur, zeminde değildir.",
+    "13 × 6 = 78 m²."
+   ],
+   "feedback": {
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_EXTRA_DATA": 2,
+    "E_PERIMETER": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "010",
+   "level": 2,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Çiçek Tarhında Yol Payı",
+   "topic": "çiçek tarhı",
+   "skill": "Gereksiz veriyi çarpıma katan hatalı çözümü bulma ve birim yazımını denetleme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 16,
+     "h": 3,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    16,
+    3,
+    2,
+    48,
+    96
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "İki fiş masaya konur; hatalı fiş seçilince tarhın kenarındaki 2 m'lik yol da toprağa gömülür ve fazladan toprak yığını belirir."
+   },
+   "question": "Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra doğru sipariş satırını seç.",
+   "steps": [
+    "İki fişi karşılaştır.",
+    "Hatalı fişi seç.",
+    "Doğru sipariş satırını seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "rect(16,3)",
+      "wrong": "Mavi Kask",
+      "error": "E_EXTRA_DATA",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 48,
+        "work": "3 sıra × 16 kare = 48 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 96,
+        "work": "16 × 3 = 48, yol 2 m olduğu için 48 × 2 = 96 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Sipariş satırı",
+      "act": "order",
+      "obj": "siparis_fisi",
+      "options": [
+       {
+        "text": "Toprak: 48 m",
+        "error": "E_UNIT_NAME",
+        "expr": "False",
+        "id": "a"
+       },
+       {
+        "text": "Toprak: 96 m²",
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(16,3) * 2 == rect(16,3)",
+        "id": "b"
+       },
+       {
+        "text": "Toprak: 48 m²",
+        "correct": true,
+        "expr": "rect(16,3) == 48",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Mavi Kask: yol tarhın parçası değildir, 2 ile çarpmak gereksiz veriyi kullanmaktır. Tarhın alanı 16 × 3 = 48 m²; birim m².",
+   "rubric": [],
+   "hints": [
+    "Toprak yalnız tarha serilir.",
+    "Yol genişliği tarhın alanına girmez.",
+    "16 × 3 = 48 m²; Mavi Kask fazladan 2 ile çarptı."
+   ],
+   "feedback": {
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_UNIT_NAME": "Alan kare birimle yazılır (m², dm², cm²). 'm' bir uzunluk birimidir; sipariş fişi kare birim ister."
+   },
+   "repair": {
+    "E_EXTRA_DATA": 2,
+    "E_UNIT_NAME": 2
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "011",
+   "level": 2,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Mahalle Oyun Bahçesinin Ölçüleri",
+   "topic": "mahalle oyun bahçesi",
+   "skill": "Gereksiz ölçüler arasından gerekli bileşenleri seçip alanı yardımsız bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 17,
+     "h": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    17,
+    6,
+    46,
+    3
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "tag",
+    "cue": "Oyun bahçesinde dört etiket vardır; seçilen etiketler Sipariş Defteri'ne uçar. Doğru siparişte bahçeye yumuşak zemin döşenir, kaydırak yerine oturur."
+   },
+   "question": "Oyun bahçesine yumuşak zemin döşenecek. Etiketler: 17 m, 6 m, eski çit 46 m, kaydırak yüksekliği 3 m. Gerekli etiketleri seç, alanı yaz ve hangi etiketleri neden kullanmadığını gerekçesiyle seç.",
+   "steps": [
+    "Gerekli etiketleri seç.",
+    "Alanı sipariş et.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "Gerekli etiketler",
+      "act": "tag",
+      "obj": "olcu_etiketi",
+      "options": [
+       {
+        "text": "Eski çit 46 m",
+        "error": "E_EXTRA_DATA",
+        "id": "a"
+       },
+       {
+        "text": "17 m",
+        "correct": true,
+        "id": "b"
+       },
+       {
+        "text": "Kaydırak 3 m",
+        "error": "E_EXTRA_DATA",
+        "id": "c"
+       },
+       {
+        "text": "6 m",
+        "correct": true,
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Zemin siparişi (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 102,
+      "traps": [
+       {
+        "value": 46,
+        "error": "E_PERIMETER",
+        "expr": "per(17,6)"
+       },
+       {
+        "value": 306,
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(17,6) * 3"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "tag",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Çit kenarı dolaşır, kaydırak dik durur; zemini yalnız 17 m ile 6 m kaplar.",
+        "correct": true,
+        "expr": "rect(17,6) == 102",
+        "id": "a"
+       },
+       {
+        "text": "Çit gerekli: 46 m'lik çit zemini sardığı için alan 46 m² olur.",
+        "error": "E_PERIMETER",
+        "expr": "per(17,6) == 102",
+        "id": "b"
+       },
+       {
+        "text": "Kaydırak gerekli; zemin 3 kat yüksek düşünülüp 306 m² sipariş edilir.",
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(17,6) * 3 == 102",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "17 × 6 = 102 m². 46 m çevre, 3 m yüksekliktir; zemini kaplamazlar.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_EXTRA_DATA": 2,
+    "E_PERIMETER": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "012",
+   "level": 2,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.ç"
+   ],
+   "title": "Çalışma Odasının Parkesi",
+   "topic": "çalışma odası parkesi",
+   "skill": "Ev bağlamında parke alanı için gerekli ölçüleri seçme ve problemi kendi sözleriyle açıklama",
+   "context": "ev",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 5,
+     "h": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    5,
+    4,
+    3,
+    2
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "tag",
+    "cue": "Proje Masası'nda oda maketi açılır; tavan, pencere ve zemin ölçü etiketleri ayrı renklerde yanar. Öğrenci zemine ait etiketlere dokunur."
+   },
+   "question": "Bir çalışma odasının zemini 5 m × 4 m. Tavan yüksekliği 3 m, pencere genişliği 2 m. Zemin parkeyle kaplanacak. Gerekli ölçüleri seç, parke alanını yaz ve bir arkadaşına problemi nasıl çözdüğünü kendi sözlerinle anlat. Yazın yalnız bu cihazda kalır.",
+   "steps": [
+    "Gerekli ölçüleri seç.",
+    "Parke alanını yaz.",
+    "Çözümünü kendi sözlerinle anlat."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "Gerekli ölçüler",
+      "act": "tag",
+      "obj": "olcu_etiketi",
+      "options": [
+       {
+        "text": "Zemin 5 m",
+        "correct": true,
+        "id": "a"
+       },
+       {
+        "text": "Tavan 3 m",
+        "error": "E_EXTRA_DATA",
+        "id": "b"
+       },
+       {
+        "text": "Pencere 2 m",
+        "error": "E_EXTRA_DATA",
+        "id": "c"
+       },
+       {
+        "text": "Zemin 4 m",
+        "correct": true,
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Parke (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 20,
+      "traps": [
+       {
+        "value": 60,
+        "error": "E_EXTRA_DATA",
+        "expr": "rect(5,4) * 3"
+       },
+       {
+        "value": 18,
+        "error": "E_PERIMETER",
+        "expr": "per(5,4)"
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Kendi sözlerinle",
+      "act": "record",
+      "role": "gerekce",
+      "prompt": "Ne isteniyor, hangi ölçüleri kullandın, hangilerini neden kullanmadın?",
+      "example": "Parke zemini kaplar; zemin 5 m'ye 4 m, 4 sıra × 5 = 20 m². Tavan yüksekliği ve pencere zeminde değil, kullanmadım."
+     }
+    ]
+   },
+   "solution": "5 × 4 = 20 m². Tavan ve pencere zemini kaplamaz.",
+   "rubric": [
+    "İsteneni (zemin alanı) belirtir.",
+    "İki zemin kenarını kullanır.",
+    "Gereksiz verileri nedeniyle ayırır.",
+    "20 m² sonucunu birimle yazar."
+   ],
+   "hints": [],
+   "feedback": {
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_EXTRA_DATA": 2,
+    "E_PERIMETER": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "013",
+   "level": 3,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Kırk Sekiz Metrekarelik Bahçe",
+   "topic": "kitapçı arka bahçesi",
+   "skill": "Alanı ve bir kenarı bilinen dikdörtgen parselin eksik kenarını bölmeyle bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 8,
+     "h": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    48,
+    8
+   ],
+   "mechanic": "ters_parsel",
+   "world": {
+    "action": "resize",
+    "cue": "Ayla parselin köşe kazığını sürükler; her yeni sıra 8 kare ekler, sayaç 48'e ulaşınca kazık kilitlenir ve kenar etiketi 6 m'yi gösterir."
+   },
+   "question": "Ayla ters bir siparişi gösteriyor: \"Kitapçının arka bahçesi 48 m² olacak, bir kenarı 8 m. Diğer kenar kaç metre? 8 × ? = 48 sorusunu bölmeyle çözerim.\" Köşe kazığını sürükleyerek eksik kenarı bul, sonra alanı kontrol et.",
+   "steps": [
+    "Kazığı sürükleyerek sıra ekle.",
+    "Eksik kenarı yaz.",
+    "Alanı kontrol et."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Eksik kenar (m)",
+      "act": "resize",
+      "expr": "48 // 8",
+      "answer": 6,
+      "traps": [
+       {
+        "value": 40,
+        "error": "E_INVERSE",
+        "expr": "48 - 8"
+       },
+       {
+        "value": 24,
+        "error": "E_INVERSE",
+        "expr": "48 // 2"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 48
+     }
+    ]
+   },
+   "solution": "8 × ? = 48 → 48 ÷ 8 = 6 m. Kontrol: 8 × 6 = 48 m².",
+   "rubric": [],
+   "hints": [
+    "Alan = kenar × kenar.",
+    "Eksik kenarı bulmak için alanı bilinen kenara böl.",
+    "48 ÷ 8 = 6; 8 × 6 = 48."
+   ],
+   "feedback": {
+    "E_INVERSE": "Alandan kenarı çıkarmak ya da alanı yarıya bölmek kenarı vermez. 8 × ? = 48 sorusu bölmeyle çözülür: 48 ÷ 8."
+   },
+   "repair": {
+    "E_INVERSE": 3
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "014",
+   "level": 3,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Bisiklet Parkının Eksik Kenarı",
+   "topic": "bisiklet parkı",
+   "skill": "Eksik kenarı bölmeyle bulup neden bölme olduğunu seçme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 9,
+     "h": 7,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    63,
+    9,
+    4
+   ],
+   "mechanic": "ters_parsel",
+   "world": {
+    "action": "resize",
+    "cue": "Öğrenci kazığı sürükledikçe 9 karelik sıralar eklenir; sayaç 63'te durur. Yanlış kenar yazılırsa parsel ya kısa kalır ya yola taşar."
+   },
+   "question": "Bisiklet parkı 63 m² olacak; bir kenarı 9 m. Adım 1: kazığı sürükleyerek eksik kenarı bul. Adım 2: neden bölme yaptığını seç. Adım 3: alanı kontrol et.",
+   "steps": [
+    "Eksik kenarı bul.",
+    "Neden bölme?",
+    "Alanı kontrol et."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Eksik kenar (m)",
+      "act": "resize",
+      "expr": "63 // 9",
+      "answer": 7,
+      "traps": [
+       {
+        "value": 54,
+        "error": "E_INVERSE",
+        "expr": "63 - 9"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden bölme?",
+      "act": "resize",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Alandan bilinen kenar çıkarılır; geriye kalan diğer kenardır, 54 m.",
+        "error": "E_INVERSE",
+        "expr": "63 - 9 == 7",
+        "id": "a"
+       },
+       {
+        "text": "9 × ? = 63 sorusunu bölme çözer: 63 ÷ 9 = 7.",
+        "correct": true,
+        "expr": "63 // 9 == 7",
+        "id": "b"
+       },
+       {
+        "text": "Parselin çevresi 63 olsun diye kenarlar 63'ü dörde bölerek bulunur.",
+        "error": "E_PERIMETER",
+        "expr": "63 // 4 == 7",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 63
+     }
+    ]
+   },
+   "solution": "9 × 7 = 63 olduğu için eksik kenar 63 ÷ 9 = 7 m.",
+   "rubric": [],
+   "hints": [
+    "Alan = 9 × eksik kenar.",
+    "Çarpmanın tersi bölmedir.",
+    "63 ÷ 9 = 7; 9 × 7 = 63."
+   ],
+   "feedback": {
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_INVERSE": 3,
+    "E_PERIMETER": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "015",
+   "level": 3,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Kare Biçimli Fidan Parseli",
+   "topic": "fidan parseli",
+   "skill": "Alanı bilinen kare parselin kenarını, eşit kenarlı çarpımı deneyerek bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 8,
+     "h": 8,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    64
+   ],
+   "mechanic": "ters_parsel",
+   "world": {
+    "action": "resize",
+    "cue": "Kare parselin iki köşe kazığı birlikte hareket eder; öğrenci sürükledikçe kare büyür, 8 × 8'de sayaç 64'e ulaşır ve kazıklar kilitlenir."
+   },
+   "question": "Fidan parseli kare biçiminde olacak ve alanı 64 m². Kazıkları birlikte sürükleyerek karenin kenarını bul. İpucu istersen Ayla yardım eder.",
+   "steps": [
+    "Kare olduğu için iki kenar eşit.",
+    "Kenar × kenar = 64 olan sayıyı bul.",
+    "Alanı kontrol et."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Kare kenarı (m)",
+      "act": "resize",
+      "expr": "64 // 8",
+      "answer": 8,
+      "traps": [
+       {
+        "value": 32,
+        "error": "E_INVERSE",
+        "expr": "64 // 2"
+       },
+       {
+        "value": 16,
+        "error": "E_PERIMETER"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 64
+     }
+    ]
+   },
+   "solution": "Karede iki kenar eşit: 8 × 8 = 64, kenar 8 m. 32 (yarısı) ya da 16 (dörtte biri, çevre gibi düşünme) kenar değildir.",
+   "rubric": [],
+   "hints": [
+    "Karenin iki kenarı eşittir.",
+    "Kendisiyle çarpınca 64 eden sayıyı ara: 6 × 6, 7 × 7, 8 × 8…",
+    "8 × 8 = 64 → kenar 8 m."
+   ],
+   "feedback": {
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.",
+    "E_PERIMETER": "16, 64'ü dörde bölmektir; bu, çevresi 64 olan karenin kenarıdır. Burada 64 alandır."
+   },
+   "repair": {
+    "E_INVERSE": 3,
+    "E_PERIMETER": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "016",
+   "level": 3,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Otopark Ekinin Genişliği",
+   "topic": "otopark ek alanı",
+   "skill": "Eksik kenarı çıkarmayla bulan hatalı çözümü tanıma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 6,
+     "h": 12,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    72,
+    6,
+    66
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince otopark eki o kenarla kurulur: 66 m'lik şerit yola taşar ve trafik konisi devrilir."
+   },
+   "question": "Otoparka 72 m²'lik ek yapılacak; ekin bir kenarı 6 m. Sarı Kask ile Mavi Kask diğer kenarı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "steps": [
+    "Fişleri oku.",
+    "Hatalı olanı seç.",
+    "Nedenini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "72 // 6",
+      "wrong": "Sarı Kask",
+      "error": "E_INVERSE",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 66,
+        "work": "Alan 72, kenar 6; 72 − 6 = 66 m."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 12,
+        "work": "6 × ? = 72; 72 ÷ 6 = 12 m."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Neden?",
+      "act": "inspect",
+      "obj": "siparis_fisi",
+      "options": [
+       {
+        "text": "Sarı Kask çıkarma yaptı; 6 × 66 = 396 eder, 72 değil. Bölme gerekir.",
+        "correct": true,
+        "expr": "rect(6,66) != 72",
+        "id": "a"
+       },
+       {
+        "text": "Mavi Kask yanlış: 12 m çok kısa, ek 66 m olmalı.",
+        "error": "E_INVERSE",
+        "expr": "rect(6,66) == 72",
+        "id": "b"
+       },
+       {
+        "text": "İkisi de yanlış; alan iki kenarın toplamı olduğundan 72 − 6 doğru yol olsa da 66 eksik.",
+        "error": "E_ADD_SIDES",
+        "expr": "72 - 6 == 12",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 72
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: 6 × 66 = 396 ≠ 72. Doğrusu 72 ÷ 6 = 12 m; 6 × 12 = 72 m².",
+   "rubric": [],
+   "hints": [
+    "Bulduğun kenarı çarparak kontrol et.",
+    "6 × 66 kaç eder?",
+    "6 × 12 = 72 tutar; Sarı Kask çıkarma yapmış."
+   ],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_INVERSE": 3
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "017",
+   "level": 3,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Kapalı Pazarın Derinliği",
+   "topic": "kapalı pazar zemini",
+   "skill": "Alanı ve bir kenarı verilen parselin eksik kenarını yardımsız bulup kontrol etme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 7,
+     "h": 13,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    91,
+    7
+   ],
+   "mechanic": "ters_parsel",
+   "world": {
+    "action": "resize",
+    "cue": "Öğrenci kazığı sürükler; parsel her sırada 7 kare büyür. Doğru kenarda kapalı pazarın çatısı parselin üstüne oturur."
+   },
+   "question": "Kapalı pazarın zemini 91 m² olacak; ön cephesi 7 m. Pazarın derinliği kaç metre? Kazığı sürükleyerek bul, alanı kontrol et ve yönteminin gerekçesini seç.",
+   "steps": [
+    "Derinliği bul.",
+    "Alanı kontrol et.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Derinlik (m)",
+      "act": "resize",
+      "role": "sonuc",
+      "expr": "91 // 7",
+      "answer": 13,
+      "traps": [
+       {
+        "value": 84,
+        "error": "E_INVERSE",
+        "expr": "91 - 7"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 91
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "resize",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "91'den cepheyi çıkarınca derinlik kalır: 84 m.",
+        "error": "E_INVERSE",
+        "expr": "91 - 7 == 13",
+        "id": "a"
+       },
+       {
+        "text": "7 × ? = 91 olduğundan 91 ÷ 7 = 13; kontrol: 7 × 13 = 91.",
+        "correct": true,
+        "expr": "rect(7,13) == 91",
+        "id": "b"
+       },
+       {
+        "text": "Derinlik cephenin yarısıdır çünkü pazarlar dar olur.",
+        "error": "E_INVERSE",
+        "expr": "7 // 2 == 13",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "91 ÷ 7 = 13 m; 7 × 13 = 91 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez."
+   },
+   "repair": {
+    "E_INVERSE": 3
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "018",
+   "level": 3,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Okulun Spor Zemini",
+   "topic": "okul spor zemini",
+   "skill": "Okul bağlamında alanı bilinen zeminin eksik kenarını bulma",
+   "context": "okul",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 12,
+     "h": 8,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    96,
+    12
+   ],
+   "mechanic": "ters_parsel",
+   "world": {
+    "action": "resize",
+    "cue": "Proje Masası'nda okul avlusu maketi açılır; öğrenci zemin şeridinin kenar tutamacını sürükler, her adımda 12 karelik sıra eklenir."
+   },
+   "question": "Bir okul 96 m²'lik dikdörtgen spor zemini yaptıracak; zeminin bir kenarı 12 m olacak. Diğer kenar kaç metre olmalı? Bul, kontrol et ve gerekçeni seç.",
+   "steps": [
+    "Eksik kenarı bul.",
+    "Kontrol et.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Eksik kenar (m)",
+      "act": "resize",
+      "role": "sonuc",
+      "expr": "96 // 12",
+      "answer": 8,
+      "traps": [
+       {
+        "value": 84,
+        "error": "E_INVERSE",
+        "expr": "96 - 12"
+       },
+       {
+        "value": 48,
+        "error": "E_INVERSE",
+        "expr": "96 // 2"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 96
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "order",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Zeminin alanı yarıya bölünür, çünkü iki kenar vardır: 48 m.",
+        "error": "E_INVERSE",
+        "expr": "96 // 2 == 8",
+        "id": "a"
+       },
+       {
+        "text": "Kenarlar 96'yı paylaşır: 96 − 12 = 84 m.",
+        "error": "E_INVERSE",
+        "expr": "96 - 12 == 8",
+        "id": "b"
+       },
+       {
+        "text": "12 × 8 = 96 olduğu için eksik kenar 96 ÷ 12 = 8 m.",
+        "correct": true,
+        "expr": "rect(12,8) == 96",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "96 ÷ 12 = 8 m; 12 × 8 = 96 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez."
+   },
+   "repair": {
+    "E_INVERSE": 3
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "019",
+   "level": 4,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "L Parselde İlk Kesim",
+   "topic": "eczane köşesi",
+   "skill": "L biçimli parseli tek kesimle iki dikdörtgene ayırıp alanları toplama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "L",
+     "w": 8,
+     "h": 6,
+     "nw": 3,
+     "nh": 2,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    8,
+    6,
+    3,
+    2,
+    5,
+    4
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "cut",
+    "cue": "Parselin üstünde kesik çizgiler parlar; Ayla dikey çizgiye dokununca Kesme Bandı parseli 5 × 6 ve 3 × 4 iki dikdörtgene ayırır, parçalar hafifçe aralanır."
+   },
+   "question": "Eczane köşesindeki parsel L biçiminde: 8 m × 6 m'lik dikdörtgenin sağ üst köşesinden 3 m × 2 m'lik parça yol olmuş. Ayla: \"Parseli iki dikdörtgene ayıran kesimi seçerim, sonra parçaları toplarım.\" Kesimi seç, sonra toplam alanı yaz.",
+   "steps": [
+    "Kesim çizgisini seç.",
+    "Parçaların alanlarını topla."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "Dikey kesim (soldan 5 m)",
+        "correct": true,
+        "pieces": [
+         [
+          5,
+          6
+         ],
+         [
+          3,
+          4
+         ]
+        ],
+        "id": "a"
+       },
+       {
+        "text": "Çapraz kesim (köşeden köşeye)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "b"
+       },
+       {
+        "text": "Dikey kesim (soldan 2 m)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Toplam alan (m²)",
+      "act": "order",
+      "expr": "rect(5,6) + rect(3,4)",
+      "answer": 42,
+      "traps": [
+       {
+        "value": 48,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(8,6)"
+       },
+       {
+        "value": 30,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(5,6)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Dikey kesim: 5 × 6 = 30 ve 3 × 4 = 12; toplam 42 m². 48, yol köşesini de sayar.",
+   "rubric": [],
+   "hints": [
+    "Her parça dikdörtgen olmalı.",
+    "Kesim, eksik köşenin kenarından geçmeli.",
+    "30 + 12 = 42 m²."
+   ],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "020",
+   "level": 4,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Fırın Arkasındaki L Arsa",
+   "topic": "fırın arkası arsa",
+   "skill": "L parselde doğru kesimi seçip örtüşen dikdörtgen hatasından kaçınarak alanı bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "L",
+     "w": 10,
+     "h": 7,
+     "nw": 4,
+     "nh": 3,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    10,
+    7,
+    4,
+    3,
+    6
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "cut",
+    "cue": "Öğrenci bir çizgiye dokunur; geçerli kesimde iki parça ayrılır. Örtüşen iki dikdörtgen seçilirse ortak bölge iki kat çimle kabarır ve kırmızı yanar."
+   },
+   "question": "Fırın arkasındaki arsa L biçiminde: 10 m × 7 m'lik dikdörtgenin sağ üst köşesinden 4 m × 3 m'lik parça eksik. Adım 1: iki dikdörtgene ayıran kesimi seç. Adım 2: parçaları topla.",
+   "steps": [
+    "Kesimi seç.",
+    "Toplam alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "İki tam dikdörtgen: 10 × 4 ve 6 × 7",
+        "pieces": [
+         [
+          10,
+          4
+         ],
+         [
+          6,
+          7
+         ]
+        ],
+        "error": "E_OVERLAP",
+        "id": "a"
+       },
+       {
+        "text": "Dikey kesim (soldan 6 m)",
+        "correct": true,
+        "pieces": [
+         [
+          6,
+          7
+         ],
+         [
+          4,
+          4
+         ]
+        ],
+        "id": "b"
+       },
+       {
+        "text": "Yatay kesim (alttan 3 m)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Toplam alan (m²)",
+      "act": "order",
+      "expr": "rect(6,7) + rect(4,4)",
+      "answer": 58,
+      "traps": [
+       {
+        "value": 70,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(10,7)"
+       },
+       {
+        "value": 42,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(6,7)"
+       },
+       {
+        "value": 82,
+        "error": "E_OVERLAP",
+        "expr": "rect(10,4) + rect(6,7)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Soldan 6 m'de dikey kesim: 6 × 7 = 42 ve 4 × 4 = 16; toplam 58 m². 10 × 4 ile 6 × 7 örtüşür (6 × 4 bölge iki kez).",
+   "rubric": [],
+   "hints": [
+    "Parçalar örtüşmemeli, boşluk da kalmamalı.",
+    "Eksik köşenin kenarı soldan 6 m'de.",
+    "42 + 16 = 58 m²."
+   ],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_OVERLAP": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "021",
+   "level": 4,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Okul Önündeki U Meydan",
+   "topic": "okul önü meydanı",
+   "skill": "U biçimli parselde önce tahmin yapıp sonra üç dikdörtgene kesme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "U",
+     "w": 12,
+     "h": 8,
+     "nx": 4,
+     "nw": 4,
+     "nh": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    12,
+    8,
+    4,
+    5,
+    3,
+    60,
+    80,
+    100,
+    30
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "flag",
+    "cue": "Öğrenci tahmin bayrağını sayı şeridine diker; kesimden sonra gerçek alan şeritte yanar ve bayrağın aralığa düşüp düşmediği görünür."
+   },
+   "question": "Okul önündeki meydan U biçiminde: 12 m × 8 m'lik dikdörtgenin üst kenarının ortasından 4 m genişliğinde, 5 m derinliğinde bir parça bahçe olarak ayrılmış (soldan 4 m sonra başlıyor). Önce tahmin bayrağını dik, sonra kes ve alanı yaz.",
+   "steps": [
+    "Tahmin aralığını seç.",
+    "Kesimi seç.",
+    "Alanı yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Tahmin",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "options": [
+       {
+        "text": "60–80 m²",
+        "correct": true,
+        "expr": "60 <= A('p1') <= 80",
+        "id": "a"
+       },
+       {
+        "text": "80–100 m²",
+        "error": "E_ESTIMATE",
+        "expr": "80 <= A('p1') <= 100",
+        "id": "b"
+       },
+       {
+        "text": "10–30 m²",
+        "error": "E_ESTIMATE",
+        "expr": "10 <= A('p1') <= 30",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "İki dikey kesim (4 m ve 8 m)",
+        "correct": true,
+        "pieces": [
+         [
+          4,
+          8
+         ],
+         [
+          4,
+          3
+         ],
+         [
+          4,
+          8
+         ]
+        ],
+        "id": "a"
+       },
+       {
+        "text": "Tek dikey kesim (6 m)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "b"
+       },
+       {
+        "text": "Kesmeden 12 × 8",
+        "pieces": [
+         [
+          12,
+          8
+         ]
+        ],
+        "error": "E_BOUNDING_BOX",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Alan (m²)",
+      "act": "order",
+      "expr": "rect(4,8) + rect(4,3) + rect(4,8)",
+      "answer": 76,
+      "traps": [
+       {
+        "value": 96,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(12,8)"
+       },
+       {
+        "value": 32,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(4,8)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Tahmin: 12 × 8 = 96'dan biraz az → 60–80. Kesim: 4 × 8 + 4 × 3 + 4 × 8 = 32 + 12 + 32 = 76 m².",
+   "rubric": [],
+   "hints": [
+    "Tahmin için önce büyük dikdörtgeni düşün, sonra çentik kadar azalt.",
+    "Çentiğin iki kenarından dikey kes.",
+    "32 + 12 + 32 = 76 m²."
+   ],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_ESTIMATE": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "022",
+   "level": 4,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Taksi Durağı Parseli",
+   "topic": "taksi durağı parseli",
+   "skill": "Örtüşen dikdörtgenlerle fazla hesaplayan çözümü tahminle yakalama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "L",
+     "w": 9,
+     "h": 8,
+     "nw": 5,
+     "nh": 3,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    9,
+    8,
+    5,
+    3,
+    4,
+    72,
+    77
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince iki dikdörtgen parselin üstüne yerleşir; örtüşen 4 × 5'lik bölge koyu renkte yanıp söner."
+   },
+   "question": "Taksi durağı parseli L biçiminde: 9 m × 8 m'lik dikdörtgenin sağ üst köşesinden 5 m × 3 m eksik. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra tahminle nasıl yakalayacağını seç.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "Tahmin kontrolünü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "A('p1')",
+      "wrong": "Mavi Kask",
+      "error": "E_OVERLAP",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 57,
+        "work": "Yatay kesim: 9 × 5 = 45 ve 4 × 3 = 12; 45 + 12 = 57 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 77,
+        "work": "Alttaki 9 × 5 = 45 ve soldaki 4 × 8 = 32; 45 + 32 = 77 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Tahmin kontrolü",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "options": [
+       {
+        "text": "77 iyi bir sonuç; L parsel büyük olduğu için 9 × 8'den de büyük olabilir.",
+        "error": "E_ESTIMATE",
+        "expr": "A('p1') > rect(9,8)",
+        "id": "a"
+       },
+       {
+        "text": "Parsel 9 × 8 = 72'lik dikdörtgenin içinde; 77 ondan büyük olamaz.",
+        "correct": true,
+        "expr": "A('p1') < 72",
+        "id": "b"
+       },
+       {
+        "text": "Tahmine gerek yok; iki fiş farklıysa büyük olan doğrudur.",
+        "error": "E_ESTIMATE",
+        "expr": "A('p1') == 77",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Mavi Kask: 9 × 5 ile 4 × 8 dikdörtgenleri 4 × 5'lik bölgede örtüşür. Parsel 9 × 8 = 72'den küçük olmalıdır; 77 bu tahmini aşar. Doğrusu 57 m².",
+   "rubric": [],
+   "hints": [
+    "Parseli çevreleyen dikdörtgenin alanı üst sınırdır.",
+    "9 × 8 = 72; sonuç bundan küçük olmalı.",
+    "77 > 72 → Mavi Kask iki kez saymış."
+   ],
+   "feedback": {
+    "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
+    "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli."
+   },
+   "repair": {
+    "E_ESTIMATE": 4,
+    "E_OVERLAP": 4
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "023",
+   "level": 4,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Sağlık Ocağının L Bahçesi",
+   "topic": "sağlık ocağı bahçesi",
+   "skill": "L parselde tahmin, kesim ve toplamı yardımsız yapma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "L",
+     "w": 11,
+     "h": 9,
+     "nw": 6,
+     "nh": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    11,
+    9,
+    6,
+    4,
+    5,
+    60,
+    80,
+    100,
+    40
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "cut",
+    "cue": "Öğrenci tahmin bayrağını diker, kesim çizgisine dokunur; doğru kesimde iki parçaya sırayla çim yayılır ve bahçeye bank konur."
+   },
+   "question": "Sağlık ocağının bahçesi L biçiminde: 11 m × 9 m'lik dikdörtgenin sağ üst köşesinden 6 m × 4 m eksik. Tahmin aralığını seç, kesimi seç, alanı yaz ve sonucunun neden makul olduğunu seç.",
+   "steps": [
+    "Tahmin et.",
+    "Kes.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Tahmin",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "options": [
+       {
+        "text": "40–60 m²",
+        "error": "E_ESTIMATE",
+        "expr": "40 <= A('p1') <= 60",
+        "id": "a"
+       },
+       {
+        "text": "60–80 m²",
+        "correct": true,
+        "expr": "60 <= A('p1') <= 80",
+        "id": "b"
+       },
+       {
+        "text": "80–100 m²",
+        "error": "E_ESTIMATE",
+        "expr": "80 <= A('p1') <= 100",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "Yatay kesim (alttan 5 m)",
+        "correct": true,
+        "pieces": [
+         [
+          11,
+          5
+         ],
+         [
+          5,
+          4
+         ]
+        ],
+        "id": "a"
+       },
+       {
+        "text": "Dikey kesim (soldan 6 m)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "b"
+       },
+       {
+        "text": "11 × 5 ile 5 × 9 birlikte",
+        "pieces": [
+         [
+          11,
+          5
+         ],
+         [
+          5,
+          9
+         ]
+        ],
+        "error": "E_OVERLAP",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "expr": "rect(11,5) + rect(5,4)",
+      "answer": 75,
+      "traps": [
+       {
+        "value": 99,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(11,9)"
+       },
+       {
+        "value": 55,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(11,5)"
+       },
+       {
+        "value": 100,
+        "error": "E_OVERLAP",
+        "expr": "rect(11,5) + rect(5,9)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "order",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "75, 11 × 9 = 99'dan eksik köşe (24) kadar küçük ve tahmin aralığında.",
+        "correct": true,
+        "expr": "rect(11,9) - rect(6,4) == 75",
+        "id": "a"
+       },
+       {
+        "text": "75 makul çünkü iki parçadan büyüğü 55'tir ve sonuç ona yakın olmalı.",
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(11,5) == 75",
+        "id": "b"
+       },
+       {
+        "text": "Sonuç 100 olmalı; parçalar ne kadar çoksa alan o kadar büyük olur.",
+        "error": "E_OVERLAP",
+        "expr": "rect(11,5) + rect(5,9) == 75",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Alttan 5 m'de yatay kesim: 11 × 5 = 55 ve 5 × 4 = 20; toplam 75 m². Kontrol: 99 − 24 = 75.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
+    "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_ESTIMATE": 4,
+    "E_OVERLAP": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "024",
+   "level": 4,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Salonun L Biçimli Zemini",
+   "topic": "oturma salonu zemini",
+   "skill": "Ev bağlamında L biçimli zeminin halı alanını kesip toplayarak bulma",
+   "context": "ev",
+   "plots": {
+    "p1": {
+     "shape": "L",
+     "w": 7,
+     "h": 6,
+     "nw": 3,
+     "nh": 2,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    7,
+    6,
+    3,
+    2,
+    4
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "cut",
+    "cue": "Proje Masası'nda salon maketi açılır; öğrenci maketin üstündeki kesik çizgiye dokunur, halı iki dikdörtgen parçaya ayrılır."
+   },
+   "question": "Bir evin oturma salonu L biçiminde: 7 m × 6 m'lik dikdörtgenin bir köşesinden 3 m × 2 m'lik bölüm mutfağa ayrılmış. Salona halı serilecek. Kesimi seç, halı alanını yaz ve gerekçeni seç.",
+   "steps": [
+    "Kesimi seç.",
+    "Halı alanını yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "Ortadan dikey kesim",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "a"
+       },
+       {
+        "text": "Dikey kesim (soldan 4 m)",
+        "correct": true,
+        "pieces": [
+         [
+          4,
+          6
+         ],
+         [
+          3,
+          4
+         ]
+        ],
+        "id": "b"
+       },
+       {
+        "text": "Kesmeden 7 × 6",
+        "pieces": [
+         [
+          7,
+          6
+         ]
+        ],
+        "error": "E_BOUNDING_BOX",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Halı (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "expr": "rect(4,6) + rect(3,4)",
+      "answer": 36,
+      "traps": [
+       {
+        "value": 42,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(7,6)"
+       },
+       {
+        "value": 24,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(4,6)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "order",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Mutfak bölümü de salonun içinde sayılır; 7 × 6 = 42 m² halı alınır.",
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(7,6) == 36",
+        "id": "a"
+       },
+       {
+        "text": "İki parça 24 + 12 = 36; mutfak payı 6 m² dışarıda kalır.",
+        "correct": true,
+        "expr": "rect(7,6) - rect(3,2) == 36",
+        "id": "b"
+       },
+       {
+        "text": "Büyük parça yeter; küçük parçaya halı gerekmez, 24 m² alınır.",
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(4,6) == 36",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Soldan 4 m'de kes: 4 × 6 = 24 ve 3 × 4 = 12; toplam 36 m². Kontrol: 42 − 6 = 36.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "025",
+   "level": 5,
+   "phase": "model",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Havuzlu Park Açılıyor",
+   "topic": "havuzlu çınar parkı",
+   "skill": "İçinde havuz olan parkta çim alanını bütün − havuz ile bulma ve sonucu kontrol etme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 12,
+     "h": 9,
+     "nw": 4,
+     "nh": 3,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    12,
+    9,
+    4,
+    3
+   ],
+   "mechanic": "havuz_vinci",
+   "world": {
+    "action": "place",
+    "cue": "Ayla Havuz Vinci'yle 4 × 3'lük havuzu parkın ortasına indirir; havuzun altındaki 12 kare çimden silinir ve sayaç 108'den 96'ya düşer."
+   },
+   "question": "Ayla 12 m × 9 m'lik parkın ortasına 4 m × 3 m'lik havuz koyuyor: \"Havuzun üstü çim olmaz. Önce bütün parkı, sonra havuzu hesaplar, çıkarırım.\" Çim siparişini yaz, sonra Ayla'nın kontrolünü seç.",
+   "steps": [
+    "Çim alanını yaz.",
+    "Kontrolü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Çim (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 96,
+      "traps": [
+       {
+        "value": 108,
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(12,9)"
+       },
+       {
+        "value": 120,
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(12,9) + rect(4,3)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kontrol",
+      "act": "place",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Çim ile havuzun farkı bütün parkı verir: 96 − 12 = 84.",
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(12,9) - rect(4,3) - rect(4,3) == rect(12,9)",
+        "id": "a"
+       },
+       {
+        "text": "Çim + havuz = bütün park: 96 + 12 = 108 = 12 × 9.",
+        "correct": true,
+        "expr": "rect(12,9) - rect(4,3) + rect(4,3) == rect(12,9)",
+        "id": "b"
+       },
+       {
+        "text": "Kontrol gerekmez; havuz küçük olduğu için 108 m² sipariş edilir.",
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(12,9) == 96",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Bütün park 12 × 9 = 108, havuz 4 × 3 = 12; çim 108 − 12 = 96 m². Kontrol: 96 + 12 = 108.",
+   "rubric": [],
+   "hints": [
+    "Havuzun altı çim olmaz.",
+    "Bütün − havuz.",
+    "108 − 12 = 96; 96 + 12 = 108."
+   ],
+   "feedback": {
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+   },
+   "repair": {
+    "E_HOLE_ADDED": 5,
+    "E_HOLE_IGNORED": 5
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "026",
+   "level": 5,
+   "phase": "guided",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Süs Havuzlu Meydan Parkı",
+   "topic": "süs havuzlu park",
+   "skill": "Bütün ve havuz alanını ayrı ayrı bulup çim alanını hesaplama",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 14,
+     "h": 10,
+     "nw": 6,
+     "nh": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    14,
+    10,
+    6,
+    4
+   ],
+   "mechanic": "havuz_vinci",
+   "world": {
+    "action": "place",
+    "cue": "Öğrenci havuzu vinçle parka indirir; adım adım önce bütün park sarı, sonra havuz mavi, en sonda çim yeşil yanar."
+   },
+   "question": "Park 14 m × 10 m; ortasına 6 m × 4 m'lik süs havuzu yapılacak. Adım 1: bütün parkın alanı. Adım 2: havuzun alanı. Adım 3: çim alanı.",
+   "steps": [
+    "Bütün parkı hesapla.",
+    "Havuzu hesapla.",
+    "Çimi hesapla."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Bütün park (m²)",
+      "act": "order",
+      "expr": "rect(14,10)",
+      "answer": 140,
+      "traps": [
+       {
+        "value": 48,
+        "error": "E_PERIMETER",
+        "expr": "per(14,10)"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Havuz (m²)",
+      "act": "place",
+      "expr": "rect(6,4)",
+      "answer": 24,
+      "traps": [
+       {
+        "value": 20,
+        "error": "E_PERIMETER",
+        "expr": "per(6,4)"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Çim (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 116,
+      "traps": [
+       {
+        "value": 164,
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(14,10) + rect(6,4)"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "140 − 24 = 116 m² çim.",
+   "rubric": [],
+   "hints": [
+    "Önce bütün dikdörtgen.",
+    "Havuz da dikdörtgen: 6 × 4.",
+    "140 − 24 = 116."
+   ],
+   "feedback": {
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_HOLE_ADDED": 5,
+    "E_PERIMETER": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "027",
+   "level": 5,
+   "phase": "guided_faded",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Havuzlu ve Büfeli Park",
+   "topic": "büfeli park",
+   "skill": "Çim olmayan iki bölümü (havuz ve büfe) bütün alandan çıkarma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 15,
+     "h": 8,
+     "nw": 5,
+     "nh": 2,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    15,
+    8,
+    5,
+    2,
+    3,
+    101,
+    19
+   ],
+   "mechanic": "havuz_vinci",
+   "world": {
+    "action": "place",
+    "cue": "Öğrenci havuzu ve 3 × 3'lük büfeyi parka yerleştirir; ikisinin altındaki çim kareleri tek tek silinir."
+   },
+   "question": "Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul ve kontrolünü seç.",
+   "steps": [
+    "Çim alanını hesapla.",
+    "Kontrolü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Çim (m²)",
+      "act": "order",
+      "expr": "rect(15,8) - rect(5,2) - rect(3,3)",
+      "answer": 101,
+      "traps": [
+       {
+        "value": 110,
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(15,8) - rect(5,2)"
+       },
+       {
+        "value": 139,
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(15,8) + rect(5,2) + rect(3,3)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kontrol",
+      "act": "place",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "101 + 10 + 9 = 120 = 15 × 8; çim, havuz ve büfe bütünü verir.",
+        "correct": true,
+        "expr": "101 + rect(5,2) + rect(3,3) == rect(15,8)",
+        "id": "a"
+       },
+       {
+        "text": "101 + 10 = 111 = bütün; büfe zaten çimin üstünde durur.",
+        "error": "E_HOLE_IGNORED",
+        "expr": "101 + rect(5,2) == rect(15,8)",
+        "id": "b"
+       },
+       {
+        "text": "101 − 19 = 82 bütünü verir; çıkarma ile kontrol edilir.",
+        "error": "E_HOLE_ADDED",
+        "expr": "101 - 19 == rect(15,8)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "120 − 10 − 9 = 101 m². Kontrol: 101 + 10 + 9 = 120.",
+   "rubric": [],
+   "hints": [
+    "Çim olmayan her bölüm çıkar.",
+    "Havuz 10, büfe 9 m².",
+    "120 − 19 = 101."
+   ],
+   "feedback": {
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+   },
+   "repair": {
+    "E_HOLE_ADDED": 5,
+    "E_HOLE_IGNORED": 5
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "028",
+   "level": 5,
+   "phase": "diagnostic",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Gölet Kenarındaki Çimenlik",
+   "topic": "gölet çimenliği",
+   "skill": "Havuz alanını ekleyen hatalı çözümü bulup kontrol yöntemini seçme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 13,
+     "h": 11,
+     "nw": 7,
+     "nh": 5,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    13,
+    11,
+    7,
+    5
+   ],
+   "mechanic": "denetim_masasi",
+   "world": {
+    "action": "inspect",
+    "cue": "Hatalı fiş seçilince çim parkın dışına, kaldırıma taşar; sayaç parkın kendi alanını aşınca kırmızı yanar."
+   },
+   "question": "Park 13 m × 11 m; ortasında 7 m × 5 m gölet var. Sarı Kask ile Mavi Kask çim alanını hesapladı; biri hatalı. Hatalı fişi bul, sonra hatayı nasıl yakalayacağını seç.",
+   "steps": [
+    "Fişleri karşılaştır.",
+    "Hatalı fişi seç.",
+    "Kontrol yolunu seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "tanilama",
+      "label": "Hatalı fiş",
+      "act": "inspect",
+      "expr": "A('p1')",
+      "wrong": "Sarı Kask",
+      "error": "E_HOLE_ADDED",
+      "solutions": [
+       {
+        "by": "Sarı Kask",
+        "value": 178,
+        "work": "13 × 11 = 143, gölet 7 × 5 = 35; 143 + 35 = 178 m²."
+       },
+       {
+        "by": "Mavi Kask",
+        "value": 108,
+        "work": "13 × 11 = 143, gölet 35; 143 − 35 = 108 m²."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kontrol yolu",
+      "act": "inspect",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Göletin çevresine çim döşenir, o yüzden göleti eklemek doğrudur.",
+        "error": "E_HOLE_ADDED",
+        "expr": "A('p1') > rect(13,11)",
+        "id": "a"
+       },
+       {
+        "text": "İki fiş de aynı yolu izlediği için ikisi de kabul edilir.",
+        "error": "E_HOLE_IGNORED",
+        "expr": "A('p1') == rect(13,11)",
+        "id": "b"
+       },
+       {
+        "text": "Çim, parkın bir parçasıdır; 178, parkın 143'lük alanını aşamaz.",
+        "correct": true,
+        "expr": "A('p1') < rect(13,11)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı Sarı Kask: göleti eklemiş. Çim, bütünden küçük olmalı: 143 − 35 = 108 m².",
+   "rubric": [],
+   "hints": [
+    "Çim parkın içinde kalır.",
+    "Parça bütünden büyük olabilir mi?",
+    "178 > 143 → hatalı; doğrusu 108."
+   ],
+   "feedback": {
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+   },
+   "repair": {
+    "E_HOLE_ADDED": 5,
+    "E_HOLE_IGNORED": 5
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "029",
+   "level": 5,
+   "phase": "independent",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Yüzme Havuzlu Spor Parkı",
+   "topic": "spor parkı",
+   "skill": "Havuzlu parkta tahmin, hesap ve kontrolü yardımsız yapma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 16,
+     "h": 12,
+     "nw": 8,
+     "nh": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    16,
+    12,
+    8,
+    6,
+    120,
+    160,
+    200,
+    240,
+    144
+   ],
+   "mechanic": "havuz_vinci",
+   "world": {
+    "action": "place",
+    "cue": "Öğrenci havuzu parkın ortasına indirir; doğru siparişte çim havuzun çevresine yayılır, havuza su dolar."
+   },
+   "question": "Spor parkı 16 m × 12 m; ortasında 8 m × 6 m yüzme havuzu var. Tahmin aralığını seç, çim alanını yaz ve sonucunu nasıl kontrol ettiğini seç.",
+   "steps": [
+    "Tahmin et.",
+    "Çim alanını yaz.",
+    "Kontrolünü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Tahmin",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "options": [
+       {
+        "text": "160–200 m²",
+        "error": "E_ESTIMATE",
+        "expr": "160 <= A('p1') <= 200",
+        "id": "a"
+       },
+       {
+        "text": "120–160 m²",
+        "correct": true,
+        "expr": "120 <= A('p1') <= 160",
+        "id": "b"
+       },
+       {
+        "text": "200–240 m²",
+        "error": "E_HOLE_ADDED",
+        "expr": "200 <= A('p1') <= 240",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Çim (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 144,
+      "traps": [
+       {
+        "value": 192,
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(16,12)"
+       },
+       {
+        "value": 240,
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(16,12) + rect(8,6)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kontrol",
+      "act": "place",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "144 + 192 = 336; çim ile park toplanınca kontrol edilir.",
+        "error": "E_HOLE_ADDED",
+        "expr": "144 + rect(16,12) == rect(16,12)",
+        "id": "a"
+       },
+       {
+        "text": "144 + 48 = 192 = 16 × 12; çim ile havuz bütün parkı verir.",
+        "correct": true,
+        "expr": "144 + rect(8,6) == rect(16,12)",
+        "id": "b"
+       },
+       {
+        "text": "144, 192'den küçük olduğu için kesin doğrudur, başka kontrol gerekmez.",
+        "error": "E_HOLE_IGNORED",
+        "expr": "144 < rect(16,12) and 144 == 100",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "192 − 48 = 144 m². Kontrol: 144 + 48 = 192.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+   },
+   "repair": {
+    "E_ESTIMATE": 4,
+    "E_HOLE_ADDED": 5,
+    "E_HOLE_IGNORED": 5
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "030",
+   "level": 5,
+   "phase": "transfer",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Spor Salonunun Minder Alanı",
+   "topic": "spor salonu parkesi",
+   "skill": "Spor salonu bağlamında ortadaki minder alanını çıkararak parke alanını bulma",
+   "context": "spor salonu",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 20,
+     "h": 12,
+     "nw": 6,
+     "nh": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    20,
+    12,
+    6,
+    4,
+    216
+   ],
+   "mechanic": "havuz_vinci",
+   "world": {
+    "action": "place",
+    "cue": "Proje Masası'nda salon maketi açılır; öğrenci minder parçasını maketin ortasına koyar, altındaki parke çıtaları kalkar."
+   },
+   "question": "Bir spor salonunun zemini 20 m × 12 m. Ortadaki 6 m × 4 m'lik bölüm minderle kaplı kalacak, geri kalanına parke döşenecek. Parke alanını bul ve kontrolünü seç.",
+   "steps": [
+    "Parke alanını yaz.",
+    "Kontrolünü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Parke (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 216,
+      "traps": [
+       {
+        "value": 240,
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(20,12)"
+       },
+       {
+        "value": 264,
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(20,12) + rect(6,4)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kontrol",
+      "act": "place",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "216 + 24 = 240 = 20 × 12; parke ile minder bütün zemini verir.",
+        "correct": true,
+        "expr": "216 + rect(6,4) == rect(20,12)",
+        "id": "a"
+       },
+       {
+        "text": "216 + 240 = 456; iki alan toplanarak kontrol edilir.",
+        "error": "E_HOLE_ADDED",
+        "expr": "216 + rect(20,12) == rect(20,12)",
+        "id": "b"
+       },
+       {
+        "text": "Minder de zemindir; 240 m² parke alınırsa kontrol gerekmez.",
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(20,12) == 216",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "240 − 24 = 216 m². Kontrol: 216 + 24 = 240.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+   },
+   "repair": {
+    "E_HOLE_ADDED": 5,
+    "E_HOLE_IGNORED": 5
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "031",
+   "level": 6,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.2",
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.2.a",
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c"
+   ],
+   "title": "Belediye Bahçesi Siparişi",
+   "topic": "belediye bahçesi",
+   "skill": "Gerekli bileşenleri seçip dikdörtgen bahçenin alanını bulma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 18,
+     "h": 7,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    18,
+    7,
+    50,
+    2
+   ],
+   "mechanic": "siparis_defteri",
+   "world": {
+    "action": "tag",
+    "cue": "Belediye bahçesinin etiketleri sallanır; seçilenler deftere uçar. Doğru siparişte çim yayılır ve sokağa yeni bir Kenney evi oturur."
+   },
+   "question": "Açılış günü, sabah: belediye bahçesine çim serilecek. Etiketler: 18 m, 7 m, eski çit 50 m, fıskiye boyu 2 m. Gerekli etiketleri seç, çim alanını yaz ve gerekçeni seç.",
+   "steps": [
+    "Etiketleri seç.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "label": "Gerekli etiketler",
+      "act": "tag",
+      "obj": "olcu_etiketi",
+      "options": [
+       {
+        "text": "18 m",
+        "correct": true,
+        "id": "a"
+       },
+       {
+        "text": "Fıskiye 2 m",
+        "error": "E_EXTRA_DATA",
+        "id": "b"
+       },
+       {
+        "text": "7 m",
+        "correct": true,
+        "id": "c"
+       },
+       {
+        "text": "Eski çit 50 m",
+        "error": "E_EXTRA_DATA",
+        "id": "ç"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Çim (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 126,
+      "traps": [
+       {
+        "value": 50,
+        "error": "E_PERIMETER",
+        "expr": "per(18,7)"
+       },
+       {
+        "value": 25,
+        "error": "E_ADD_SIDES",
+        "expr": "18 + 7"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "tag",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Çit bahçeyi sardığı için alan çit kadardır: 50 m².",
+        "error": "E_PERIMETER",
+        "expr": "per(18,7) == 126",
+        "id": "a"
+       },
+       {
+        "text": "Çim zemini kaplar: 7 sıra × 18 = 126; çit ve fıskiye zemin değil.",
+        "correct": true,
+        "expr": "rect(18,7) == 126",
+        "id": "b"
+       },
+       {
+        "text": "Bir kenara 18, ötekine 7 kare dizilir; 25 m² yeter.",
+        "error": "E_ADD_SIDES",
+        "expr": "18 + 7 == 126",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "18 × 7 = 126 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+   },
+   "repair": {
+    "E_ADD_SIDES": 1,
+    "E_EXTRA_DATA": 2,
+    "E_PERIMETER": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "032",
+   "level": 6,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.b",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Fidanlığın Eksik Kenarı",
+   "topic": "mahalle fidanlığı",
+   "skill": "Alanı bilinen fidanlığın eksik kenarını bulup kontrol etme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "rect",
+     "w": 14,
+     "h": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    84,
+    14
+   ],
+   "mechanic": "ters_parsel",
+   "world": {
+    "action": "resize",
+    "cue": "Fidanlık kazığı sürüklenir; her sırada 14 fidan çukuru açılır, 84'te kazık kilitlenir ve fidanlar dikilir."
+   },
+   "question": "Açılış günü, öğle: 84 m²'lik dikdörtgen fidanlığın bir kenarı 14 m. Diğer kenarı bul, alanı kontrol et ve gerekçeni seç.",
+   "steps": [
+    "Eksik kenarı bul.",
+    "Kontrol et.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "sayi",
+      "label": "Eksik kenar (m)",
+      "act": "resize",
+      "role": "sonuc",
+      "expr": "84 // 14",
+      "answer": 6,
+      "traps": [
+       {
+        "value": 70,
+        "error": "E_INVERSE",
+        "expr": "84 - 14"
+       },
+       {
+        "value": 42,
+        "error": "E_INVERSE",
+        "expr": "84 // 2"
+       }
+      ]
+     },
+     {
+      "type": "alan",
+      "label": "Kontrol (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 84
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "resize",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "Alan yarıya bölünür; iki kenar alanı paylaşır, 42 m.",
+        "error": "E_INVERSE",
+        "expr": "84 // 2 == 6",
+        "id": "a"
+       },
+       {
+        "text": "14 × 6 = 84 olduğu için eksik kenar 84 ÷ 14 = 6.",
+        "correct": true,
+        "expr": "rect(14,6) == 84",
+        "id": "b"
+       },
+       {
+        "text": "84 − 14 = 70; kalan sayı diğer kenardır.",
+        "error": "E_INVERSE",
+        "expr": "84 - 14 == 6",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "84 ÷ 14 = 6 m; 14 × 6 = 84 m².",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez."
+   },
+   "repair": {
+    "E_INVERSE": 3
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "033",
+   "level": 6,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e"
+   ],
+   "title": "Pazar Arkasındaki L Arsa",
+   "topic": "pazar arkası arsa",
+   "skill": "L parselde tahmin, kesim ve toplam",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "L",
+     "w": 12,
+     "h": 10,
+     "nw": 5,
+     "nh": 6,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    12,
+    10,
+    5,
+    6,
+    7,
+    4,
+    80,
+    100,
+    120,
+    130
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "cut",
+    "cue": "Açılış günü arsa kesilir: doğru kesimde iki parsel ayrı renklerle yanar, üzerine iki küçük dükkân oturur."
+   },
+   "question": "Açılış günü, ikindi: pazar arkasındaki arsa L biçiminde; 12 m × 10 m'lik dikdörtgenin sağ üst köşesinden 5 m × 6 m eksik. Tahmin et, kes, alanı yaz ve gerekçeni seç.",
+   "steps": [
+    "Tahmin et.",
+    "Kes.",
+    "Alanı yaz.",
+    "Gerekçeni seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Tahmin",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "options": [
+       {
+        "text": "80–100 m²",
+        "correct": true,
+        "expr": "80 <= A('p1') <= 100",
+        "id": "a"
+       },
+       {
+        "text": "100–120 m²",
+        "error": "E_ESTIMATE",
+        "expr": "100 <= A('p1') <= 120",
+        "id": "b"
+       },
+       {
+        "text": "120–130 m²",
+        "error": "E_BOUNDING_BOX",
+        "expr": "120 <= A('p1') <= 130",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "Dikey kesim (soldan 7 m)",
+        "correct": true,
+        "pieces": [
+         [
+          7,
+          10
+         ],
+         [
+          5,
+          4
+         ]
+        ],
+        "id": "a"
+       },
+       {
+        "text": "Dikey kesim (soldan 5 m)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "b"
+       },
+       {
+        "text": "12 × 4 ile 7 × 10 birlikte",
+        "pieces": [
+         [
+          12,
+          4
+         ],
+         [
+          7,
+          10
+         ]
+        ],
+        "error": "E_OVERLAP",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "expr": "rect(7,10) + rect(5,4)",
+      "answer": 90,
+      "traps": [
+       {
+        "value": 120,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(12,10)"
+       },
+       {
+        "value": 70,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(7,10)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Gerekçe",
+      "act": "order",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "90, en büyük parça 70'e eşit olmalı; 20 fazla yazılmış.",
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(7,10) == 90",
+        "id": "a"
+       },
+       {
+        "text": "Sonuç 120 olmalı; eksik köşe yine arsanın sahibine aittir.",
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(12,10) == 90",
+        "id": "b"
+       },
+       {
+        "text": "90 = 120 − 30; bütünden eksik köşeyi çıkarınca da aynı sonuç.",
+        "correct": true,
+        "expr": "rect(12,10) - rect(5,6) == 90",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "7 × 10 = 70 ve 5 × 4 = 20; toplam 90 m². Kontrol: 120 − 30 = 90.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
+    "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_ESTIMATE": 4,
+    "E_OVERLAP": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "034",
+   "level": 6,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.f"
+   ],
+   "title": "Kuğulu Gölet Parkı",
+   "topic": "kuğulu park",
+   "skill": "Havuzlu parkta çim alanını bulup kontrol etme",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "pool",
+     "w": 17,
+     "h": 9,
+     "nw": 5,
+     "nh": 3,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    17,
+    9,
+    5,
+    3,
+    138
+   ],
+   "mechanic": "havuz_vinci",
+   "world": {
+    "action": "place",
+    "cue": "Akşam üstü gölet parka indirilir; doğru siparişte kuğu maketleri göletin üstünde süzülür, çim kenara kadar yayılır."
+   },
+   "question": "Açılış günü, akşam: kuğulu park 17 m × 9 m; ortasında 5 m × 3 m gölet var. Çim alanını yaz ve kontrolünü seç.",
+   "steps": [
+    "Çim alanını yaz.",
+    "Kontrolünü seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "alan",
+      "label": "Çim (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "plot": "p1",
+      "answer": 138,
+      "traps": [
+       {
+        "value": 153,
+        "error": "E_HOLE_IGNORED",
+        "expr": "rect(17,9)"
+       },
+       {
+        "value": 168,
+        "error": "E_HOLE_ADDED",
+        "expr": "rect(17,9) + rect(5,3)"
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Kontrol",
+      "act": "place",
+      "role": "gerekce",
+      "obj": "mimar_notu",
+      "options": [
+       {
+        "text": "138 − 15 = 123 parkı verir; kontrol için gölet çıkarılır.",
+        "error": "E_HOLE_ADDED",
+        "expr": "138 - rect(5,3) == rect(17,9)",
+        "id": "a"
+       },
+       {
+        "text": "138, 153'ten küçük olduğundan kontrol tamamdır.",
+        "error": "E_HOLE_IGNORED",
+        "expr": "138 == rect(17,9)",
+        "id": "b"
+       },
+       {
+        "text": "138 + 15 = 153 = 17 × 9; çim ve gölet parkın tamamı.",
+        "correct": true,
+        "expr": "138 + rect(5,3) == rect(17,9)",
+        "id": "c"
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "153 − 15 = 138 m²; 138 + 15 = 153.",
+   "rubric": [],
+   "hints": [],
+   "feedback": {
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+   },
+   "repair": {
+    "E_HOLE_ADDED": 5,
+    "E_HOLE_IGNORED": 5
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "035",
+   "level": 6,
+   "phase": "case",
+   "outcomes": [
+    "MAT.6.4.3"
+   ],
+   "components": [
+    "MAT.6.4.3.a",
+    "MAT.6.4.3.c",
+    "MAT.6.4.3.d",
+    "MAT.6.4.3.e",
+    "MAT.6.4.3.ç"
+   ],
+   "title": "U Biçimli Çocuk Bahçesi",
+   "topic": "u biçimli çocuk bahçesi",
+   "skill": "U parseli kesip alanını bulma ve yolu kendi sözleriyle anlatma",
+   "context": "kasaba",
+   "plots": {
+    "p1": {
+     "shape": "U",
+     "w": 14,
+     "h": 9,
+     "nx": 5,
+     "nw": 4,
+     "nh": 4,
+     "unit": "m"
+    }
+   },
+   "numbers": [
+    14,
+    9,
+    5,
+    4
+   ],
+   "mechanic": "kesme_bandi",
+   "world": {
+    "action": "cut",
+    "cue": "Gün sonunda U bahçe kesilir; üç parça ayrı ayrı yanar, öğrencinin sesli notu Mimar Defteri'ne kaydedilir."
+   },
+   "question": "Açılış günü, gün sonu: çocuk bahçesi U biçiminde; 14 m × 9 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde ve 4 m derinliğinde bir girinti var. Kesimi seç, alanı yaz ve çözüm yolunu kendi sözlerinle anlat. Yazın yalnız bu cihazda kalır.",
+   "steps": [
+    "Kesimi seç.",
+    "Alanı yaz.",
+    "Yolunu anlat."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "kesim",
+      "label": "Kesim",
+      "act": "cut",
+      "obj": "kesim_cizgisi",
+      "plot": "p1",
+      "options": [
+       {
+        "text": "Tek yatay kesim (alttan 4 m)",
+        "pieces": null,
+        "error": "E_BAD_CUT",
+        "id": "a"
+       },
+       {
+        "text": "Yatay kesim (alttan 5 m)",
+        "correct": true,
+        "pieces": [
+         [
+          14,
+          5
+         ],
+         [
+          5,
+          4
+         ],
+         [
+          5,
+          4
+         ]
+        ],
+        "id": "b"
+       },
+       {
+        "text": "Kesmeden 14 × 9",
+        "pieces": [
+         [
+          14,
+          9
+         ]
+        ],
+        "error": "E_BOUNDING_BOX",
+        "id": "c"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Alan (m²)",
+      "act": "order",
+      "role": "sonuc",
+      "expr": "rect(14,5) + rect(5,4) + rect(5,4)",
+      "answer": 110,
+      "traps": [
+       {
+        "value": 126,
+        "error": "E_BOUNDING_BOX",
+        "expr": "rect(14,9)"
+       },
+       {
+        "value": 70,
+        "error": "E_PIECE_ONLY",
+        "expr": "rect(14,5)"
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Yolunu anlat",
+      "act": "record",
+      "role": "gerekce",
+      "prompt": "Parseli nasıl böldün, hangi alanları topladın, sonucu nasıl kontrol ettin?",
+      "example": "Alttan 5 m'den yatay kestim: 14 × 5 = 70 ve iki kol 5 × 4 = 20'şer. 70 + 20 + 20 = 110. Kontrol: 14 × 9 = 126, girinti 16, 126 − 16 = 110."
+     }
+    ]
+   },
+   "solution": "Alttan 5 m'de yatay kesim: 70 + 20 + 20 = 110 m². Kontrol: 126 − 16 = 110.",
+   "rubric": [
+    "Kesim yerini ve parçaları söyler.",
+    "Parça alanlarını doğru hesaplar.",
+    "Toplamı m² ile yazar.",
+    "Bir kontrol yolu verir."
+   ],
+   "hints": [],
+   "feedback": {
+    "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
+   },
+   "repair": {
+    "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_PIECE_ONLY": 4
+   },
+   "help": "none",
+   "source": "original"
+  }
+ ]
+}
