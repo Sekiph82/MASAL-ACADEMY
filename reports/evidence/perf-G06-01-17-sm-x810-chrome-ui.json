@@ -5,8 +5,8 @@
     "height": 560
   },
   "view": "3d",
-  "firstActionMs": 422,
-  "ready3dMs": 2355,
+  "firstActionMs": 497,
+  "ready3dMs": 2878,
   "scenes": {
     "01-doseme": {
       "calls": 17,
@@ -249,5 +249,5 @@
       "geometries": 58
     }
   },
-  "transferredBytes": 1312503
+  "transferredBytes": 1312567
 }
