@@ -6,6 +6,7 @@ const URL = '/games/grade-06/G06-02-04/game-v2/index.html';
 const ready = (page: any) => page.waitForFunction(() => { const g = (window as any).__KA2__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 60_000 });
 
 test('3D yüklenir; her aşamada tüm düğme hedefleri ≥48 px, ekranda ve örtülmemiş; tanık oyunu bitirir', async ({ page }) => {
+  test.setTimeout(300_000); // 10 seviye + sınav: tam tanık yolu
   await page.goto(`${URL}?seed=1&fast`); await ready(page);
   expect(await page.evaluate(() => (window as any).__KA2__.view())).toBe('3d');
   const problems = await page.evaluate(async () => {
@@ -37,7 +38,7 @@ test('3D yüklenir; her aşamada tüm düğme hedefleri ≥48 px, ekranda ve ör
 
 test('dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değiştirir; eşle çipi sürüklenir', async ({ page }) => {
   await page.goto(`${URL}?seed=1&fast`); await ready(page);
-  await page.evaluate(() => { const G = (window as any).__GA__; G.step('demo'); }); await page.waitForTimeout(300);
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; G.jumpTo(R.L11); G.step('demo'); }); await page.waitForTimeout(300);
   const h = page.locator('.handle.net'); await expect(h).toBeVisible();
   const b = (await h.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
@@ -45,7 +46,7 @@ test('dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değ
   await page.mouse.up();
   expect(await page.evaluate(() => (window as any).__GA__.state().net)).toBeGreaterThan(0);
   // görev 2: kuvvet tutamacı
-  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; while (G.state().ti < 1) G.step([...R.goodActions(G.state())][0]); });
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; const b = G.state().queue.findIndex((q: any) => q.li === R.L11); while (G.state().ti < b + 1) G.step([...R.goodActions(G.state())][0]); });
   const f = page.locator('.handle.pos'); await expect(f).toBeVisible();
   // kamera geçişi bitene dek bekle (tutamaç yerinde dursun)
   let prev = ''; for (let k = 0; k < 40; k++) { await page.waitForTimeout(250); const bb = await f.boundingBox(); const cur = bb ? `${Math.round(bb.x)},${Math.round(bb.y)}` : ''; if (cur && cur === prev) break; prev = cur; }
@@ -75,9 +76,10 @@ test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, i
   test.setTimeout(300_000); // 8 sahne + sınav + bitiş: tam akış
   const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true });
   const t0 = Date.now(); await page.goto(`${URL}?seed=1`); await ready(page); const loadMs = Date.now() - t0;
+  await page.evaluate(() => (window as any).__GA__.jumpTo((window as any).GAME_RULES.L11));
   const settle = () => page.waitForTimeout(4500);
   const P = info.project.name;
-  const go = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.state().ti < n && g++ < 400) G.step([...R.goodActions(G.state())][0]); }, n);
+  const go = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; const b = G.state().queue.findIndex((q: any) => q.li === R.L11); let g = 0; while (G.state().ti < b + n && g++ < 400) G.step([...R.goodActions(G.state())][0]); }, n);
   await settle(); await page.screenshot({ path: `${dir}/${P}-1-model.png` });
   const stats = await page.evaluate(() => (window as any).__KA2__.stats());
   await go(1); await settle(); await page.screenshot({ path: `${dir}/${P}-5-dial.png` });
@@ -113,4 +115,18 @@ test('2D yedek (WebGL yok) oyunu bitirir; ses düğmesi ve reduced-motion', asyn
   const r = await page.evaluate(() => { const G = (window as any).__GA__; for (const id of G.structureWitness().routes[0].actions) G.step(G.legalActions().find((a: any) => a.id === id)); return G.status(); });
   expect(r).toBe('won');
   const mute = page.locator('#mute'); await mute.click(); await expect(mute).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('çekirdek bileşke seviyeleri: uç uca, hedef çerçeve, çoklu kuvvet, dengeleyici, iddia (kanıt görüntüleri)', async ({ page }, info) => {
+  test.setTimeout(240_000);
+  const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true });
+  await page.goto(`${URL}?seed=1`); await ready(page); const P = info.project.name;
+  const to = (id: string, stage: string, extra: string[] = []) => page.evaluate(({ id, stage, extra }) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0;
+    while (!(G.state().queue[G.state().ti].id === id && G.state().stage === stage) && !G.state().done && g++ < 2000) G.step([...R.goodActions(G.state())][0]); for (const a of extra) G.step(a); return G.state().stage; }, { id, stage, extra });
+  for (const [name, id, stage, extra] of [['9-same-dir', '053', 'net', ['net=7']], ['10-find-wrong', '060', 'find', ['f1=20', 'run']], ['12-claim', '075', 'claim', []], ['13-multi-pair', '079', 'pair', []], ['14-equiv-model', '083', 'demo', []], ['16-balance', '097', 'find', ['f1=-6']]] as [string, string, string, string[]][]) {
+    expect(await to(id, stage, extra)).not.toBe('');
+    await page.waitForTimeout(stage === 'find' && extra.includes('run') ? 8000 : 4500);
+    await page.screenshot({ path: `${dir}/${P}-${name}.png` });
+  }
+  const fb = await page.evaluate(() => (window as any).__GA__.state().stage); expect(fb).toBe('find');
 });

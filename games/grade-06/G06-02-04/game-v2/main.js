@@ -6,7 +6,7 @@
   const R = window.GAME_RULES;
   const K = window.GAKernel(R);
   const C = window.KA_V2_CONTENT;
-  const { worldPoint, GEOM, COL } = await import('./geom.js');
+  const { worldPoint, GEOM, COL, slot } = await import('./geom.js');
   const params = new URLSearchParams(location.search);
   const FAST = params.has('fast');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,9 +75,11 @@
 
   // Görünüm modeli (doğruluk öğeleri hep kurallar durumundan)
   function worldModel(S) {
-    const T = R.task(S);
-    return { taskId: `${T.id}:${S.ti}`, axis: T.axis, teams: !!T.teams, forces: T.forces.map((f, i) => ({ sign: f, val: S.vals[i], target: Math.abs(f) })),
-      paired: S.paired, pairs: S.pairs, sameTries: S.sameTries, sameI, demoT: demo.task === `${T.id}:${S.ti}` ? demo.t : 0, trophies: S.masteredTasks.length, glow: !R.independent(S) && T.phase !== 'partial', net: S.net, showNet: S.stage === 'net' || S.stage === 'result', result: S.result, stage: S.stage };
+    const T = R.task(S); const find = T.mode === 'find'; const live = find && !R.independent(S) && T.phase !== 'partial';
+    return { taskId: `${T.id}:${S.ti}`, axis: T.axis, teams: !!T.teams, find, target: find ? T.goal : null,
+      forces: T.forces.map((f, i) => { const u = find && T.unk.includes(i); return { sign: S.sg ? S.sg[i] : Math.sign(f), val: S.vals[i], target: Math.abs(f), free: !!(u && T.free), unk: u, off: !!(u && T.pick && !S.vals[i]) }; }),
+      paired: S.paired, pairs: S.pairs, sameTries: S.sameTries, sameI, demoT: demo.task === `${T.id}:${S.ti}` ? demo.t : 0, trophies: cups(S), glow: !R.independent(S) && T.phase !== 'partial',
+      net: find ? R.netOf(S) : S.net, showNet: find ? live || S.stage === 'result' : S.stage === 'net' || S.stage === 'result', result: S.result, stage: S.stage };
   }
   // 2D yedek: yandan bakış (x → yatay, y → dikey; z yok). Aynı worldPoint geometrisi.
   function p2(w) {
@@ -129,7 +131,7 @@
   // Sürükleme: imleç ekranında en yakın değer (0..MAXF ya da −MAXN..MAXN) seçilir; değer değişince kural eylemi gider.
   function dragValue(e, h, kind, i, lo, hi, prefix) {
     e.preventDefault(); h.setPointerCapture?.(e.pointerId); h.classList.add('dragging'); dragging = true;
-    const now0 = prefix === 'net' ? K.S.net : K.S.vals[+prefix.slice(1)]; const p0 = point(kind, i, now0); const off = { x: e.clientX - p0.x, y: e.clientY - p0.y }; // tutma payı
+    const now0 = curVal(prefix); const p0 = point(kind, i, now0); const off = { x: e.clientX - p0.x, y: e.clientY - p0.y }; // tutma payı
     const move = (ev) => {
       let best = null, bd = 1e9; const px = ev.clientX - off.x, py = ev.clientY - off.y;
       for (let k = lo; k <= hi; k++) { const p = point(kind, i, k); const dd = Math.hypot(p.x - px, p.y - py); if (dd < bd) { bd = dd; best = k; } }
@@ -146,7 +148,8 @@
   // sonuç, sandık koşusu bitene dek gizli kalır (önce izle, sonra oku)
   let shownTok = null; let waitT = 0;
   const waiting = () => { const S = K.S; if (!on3d() || FAST || S.stage !== 'result' || !S.result || S.result.tok === shownTok) return false; if (!waitT) waitT = performance.now(); return true; };
-  const isCurrent = (prefix, v) => (prefix === 'net' ? K.S.net === v : K.S.vals[+prefix.slice(1)] === v);
+  const curVal = (prefix) => { if (prefix === 'net') return K.S.net; const i = +prefix.slice(1); const T = R.task(K.S); return T.mode === 'find' && T.free ? K.S.sg[i] * K.S.vals[i] : K.S.vals[i]; };
+  const isCurrent = (prefix, v) => curVal(prefix) === v;
   function layoutHotspots(S, legal) {
     if (!S.done && S.stage === 'exam') { hot.replaceChildren(); return; } // sınav düz sayfa: dünyada hedef yok
     hot.replaceChildren();
@@ -154,13 +157,15 @@
     const ids = new Set(legal.map((a) => a.id)); const T = R.task(S); const M = worldModel(S);
     const x = T.axis === 'x';
     // Dinamometre okumaları (her zaman; bağımsızda tek bilgi kaynağı)
-    if (!x && S.stage !== 'setup' && S.stage !== 'eq') anchor(el('span', 'tag gauge wt', t('ui.weightTag', { w: 4 })), 'weight', 0, null, 120, 0); // ağırlık ⇅ kanca desteği
+    if (!x && S.stage !== 'setup' && S.stage !== 'eq') anchor(el('span', 'tag gauge wt lead', t('ui.weightTag', { w: 4 })), 'weight', 0, null, 200, 0); // ağırlık ⇅ kanca desteği: yanda, kılavuz çizgiyle
     M.forces.forEach((f, i) => {
-      const ok = S.stage === 'setup' && f.val === f.target;
-      anchor(el('span', `tag gauge ${f.sign > 0 ? 'pos' : 'neg'}${ok ? ' ok' : ''}`, t('ui.forceLabel', { n: f.val })), 'gauge', i, null, 0, x ? -58 : 0);
+      const ok = S.stage === 'setup' && f.val === f.target; const sgn = f.val || !f.free ? f.sign : 1;
+      if (f.unk && !f.val && !f.off) return; // kurulmamış bilinmeyen (0 N): etiket yok, tutamaç var
+      const j = slot(M, i, sgn > 0 ? 1 : -1).j; // aynı yöndeki etiketler basamaklı (üst üste binmez)
+      anchor(el('span', `tag gauge ${sgn > 0 ? 'pos' : 'neg'}${ok ? ' ok' : ''}${f.off ? ' off' : ''}`, t('ui.forceLabel', { n: f.off ? f.target : f.val })), 'gauge', i, null, 0, x ? -58 - j * 36 : j * 30);
     });
     // Dinamometre kadranı (takımın halatında): ibre takımın gerçek kuvvetini gösterir; öğrenci çentikleri sayar (0–20 N, 5'te bir rakam)
-    if (S.stage === 'setup' && T.setup === 'student') M.forces.forEach((f, i) => {
+    if (S.stage === 'setup' && T.setup === 'student' && !T.from) M.forces.forEach((f, i) => {
       const v = Math.abs(f.target), a = (-120 + (v / 20) * 240) * Math.PI / 180, col = f.sign > 0 ? '#1d5fa8' : '#d9622b';
       let ticks = ''; for (let n = 0; n <= 20; n++) { const q = (-120 + n * 12) * Math.PI / 180, r1 = n % 5 ? 33 : 29; ticks += `<line x1="${44 + 37 * Math.sin(q)}" y1="${46 - 37 * Math.cos(q)}" x2="${44 + r1 * Math.sin(q)}" y2="${46 - r1 * Math.cos(q)}" stroke="#223" stroke-width="${n % 5 ? 1.2 : 2.4}"/>`; if (!(n % 5)) ticks += `<text x="${44 + 22 * Math.sin(q)}" y="${50 - 22 * Math.cos(q)}" font-size="9" text-anchor="middle" fill="#223">${n}</text>`; }
       const d = el('div', `hs dial ${f.sign > 0 ? 'pos' : 'neg'}`); d.setAttribute('role', 'img'); d.setAttribute('aria-label', t('ui.dial'));
@@ -172,24 +177,39 @@
       const h = anchor(el('div', `hs handle ${f.sign > 0 ? 'pos' : 'neg'}${f.val === f.target ? ' ok' : ''}`, x ? '⟷' : '↕'), 'tip', i, null, x ? s * 34 : 0, x ? 0 : -s * 34);
       h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragForce')); h.setAttribute('aria-valuenow', f.val); h.setAttribute('aria-valuemin', 0); h.setAttribute('aria-valuemax', R.MAXF);
       h.addEventListener('pointerdown', (e) => dragValue(e, h, 'tip', i, 0, R.MAXF, `f${i}`));
-      const pm = anchor(el('div', 'hs pm'), 'gauge', i, null, x ? 0 : 150, x ? 6 : 0);
+      const r = slot(M, i, Math.sign(f.sign) || 1).j; const pm = anchor(el('div', 'hs pm'), 'gauge', i, null, x ? 0 : 150, x ? 6 + r * 62 : r * 62); // aynı yöndeki kuvvetlerin −/+ düğmeleri basamaklı
       const mi = button(`f${i}-down`, '', '−', pm); mi.setAttribute('aria-label', t('ui.less'));
       const pl = button(`f${i}-up`, '', '+', pm); pl.setAttribute('aria-label', t('ui.more'));
     });
-    if (ids.has('demo')) anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'crate', 0, null, 0, 96);
+    if (S.stage === 'find') {
+      M.forces.forEach((f, i) => {
+        if (!f.unk) return;
+        if (T.pick) { anchor(button(`tog-${i}`, `hs big ${f.val ? 'again' : 'go'} tog`, t(f.val ? 'ui.togOn' : 'ui.togOff'), hot), 'gauge', i, null, 0, x ? 64 + slot(M, i, 1).j * 66 : 0); return; } // robot başına bir satır (üst üste binmez)
+        if (T.flip) { anchor(button(`flip-${i}`, 'hs big rest tog', t('ui.flip'), hot), 'gauge', i, null, 0, x ? 64 + slot(M, i, Math.sign(f.sign) || 1).j * 66 : 0); return; }
+        const s = f.val ? Math.sign(f.sign) : 1;
+        const r = T.unk.indexOf(i); const many = T.free && T.unk.length > 1; const h = anchor(el('div', `hs handle ${f.val && f.sign < 0 ? 'neg' : 'pos'}`, `${many ? r + 1 : ''}${x ? '⟷' : '↕'}`), 'tip', i, null, x ? s * 34 : r * 66, x ? (f.val ? 0 : r * 66) : -s * 34);
+        h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragForce')); h.setAttribute('aria-valuenow', f.free ? f.sign * f.val : f.val);
+        h.addEventListener('pointerdown', (e) => dragValue(e, h, 'tip', i, T.free ? -R.MAXF : 0, R.MAXF, `f${i}`));
+        if (many) return; // serbest yönlü çoklu bilinmeyende −/+ defterde (yön değişince yer değiştirmez; kısa ekranda üst üste binmez)
+        const pm = anchor(el('div', 'hs pm'), 'gauge', i, null, x ? 0 : 150, x ? 62 + r * 62 : r * 62);
+        const mi = button(`f${i}-down`, '', T.free ? (x ? '◀' : '▼') : '−', pm); mi.setAttribute('aria-label', t(T.free ? 'ui.freeLess' : 'ui.less'));
+        const pl = button(`f${i}-up`, '', T.free ? (x ? '▶' : '▲') : '+', pm); pl.setAttribute('aria-label', t(T.free ? 'ui.freeMore' : 'ui.more'));
+      });
+      anchor(button('run', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -330, x ? 96 : 0);
+    }
+    if (M.find && S.stage !== 'demo') anchor(el('span', 'tag net tgt', t('ui.target', { n: Math.abs(M.target) })), 'targetbase', 0, null, x ? -120 : -150, x ? -8 : 0); // okların başında, sol yanda
+    if (ids.has('demo')) anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'crate', 0, null, 0, x ? 96 : -150);
     if (ids.has('link')) {
       // Öğrenci eşler: bir mavi bloğu bir turuncu bloğun üstüne sürükler (ya da önce birine sonra öbürüne dokunur).
       // Çipler okların yanında (üstünde değil) durur: kısa ok asla örtülmez.
-      const iP = M.forces[0].sign > 0 ? 0 : 1; const iN = 1 - iP; const k = (S.pairs || 0) + 1;
-      // Her eşlenmemiş bloğun kendi tutamacı var (renk başına en çok 3 görünür; kalanlar eşlendikçe öne gelir): öğrenci istediği bloğu tutar
-      // Her eşlenmemiş blok tutulabilir: renk başına en çok 3 tutamaç, okun yanında ok yönünde 64 px aralıkla dizilir
-      // (sıradaki eşlenmemiş bloklar k, k+1, k+2); öğrenci istediği tutamacı karşı rengin herhangi bir tutamacına bırakır
+      // Yön tarafları: 0 = olumlu (mavi), 1 = olumsuz (turuncu); aynı yöndeki oklar uç uca olduğundan bloklar taraf boyunca sayılır
+      const iP = 0; const iN = 1; const k = (S.pairs || 0) + 1; const side = R.sideSums(M.forces.map((f) => f.sign * f.val));
       const chips = [];
       for (const i of [iP, iN]) {
-        const free = Math.max(1, Math.min(3, Math.abs(M.forces[i].val) - (S.pairs || 0))); const dir = Math.sign(M.forces[i].sign) || 1;
+        const free = Math.max(1, Math.min(3, side[i] - (S.pairs || 0))); const dir = i ? -1 : 1;
         for (let j = 0; j < free; j++) {
           const dx = x ? dir * j * 64 : 62, dy = x ? (i === iP ? -54 : 54) : -dir * j * 64;
-          const c = anchor(button(i === iN && j === 0 ? 'link' : null, `hs chip blk ${i === iP ? 'pos' : 'neg'}${sel === i ? ' sel' : ''}`, '■', hot), 'tip', i, Math.max(0.5, k - 0.5), dx, dy);
+          const c = anchor(button(i === iN && j === 0 ? 'link' : null, `hs chip blk ${i === iP ? 'pos' : 'neg'}${sel === i ? ' sel' : ''}`, '■', hot), 'side', i, Math.max(0.5, k - 0.5), dx, dy);
           c.setAttribute('aria-label', t(i === iP ? 'ui.linkSrc' : 'ui.linkDst')); c.dataset.blk = i; c.dataset.q = k + j; chips.push(c);
         }
       }
@@ -205,7 +225,7 @@
               if (sel != null && sel !== me) { sel = null; K.api.step('link'); } else { sel = sel === me ? null : me; render(); }
               return;
             }
-            const near = (i) => { let b = 1e9; for (let q = 0; q <= M.forces[i].val; q++) { const p = point('tip', i, q); b = Math.min(b, Math.hypot(p.x - ev.clientX, p.y - ev.clientY)); } for (const o of hot.querySelectorAll(`.blk[data-blk="${i}"]`)) { if (o === c) continue; const r = o.getBoundingClientRect(); b = Math.min(b, Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY)); } return b; };
+            const near = (i) => { let b = 1e9; for (let q = 0; q <= side[i]; q++) { const p = point('side', i, q); b = Math.min(b, Math.hypot(p.x - ev.clientX, p.y - ev.clientY)); } for (const o of hot.querySelectorAll(`.blk[data-blk="${i}"]`)) { if (o === c) continue; const r = o.getBoundingClientRect(); b = Math.min(b, Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY)); } return b; };
             const dO = near(other), dM = near(me);
             if (dO < 70 && dO <= dM) { sel = null; K.api.step('link'); }
             else if (dM < 70) { sameI = me; K.api.step(`link-same-${me}`); }
@@ -223,17 +243,14 @@
       const h = anchor(el('div', 'hs handle net', x ? '⟷' : '↕'), 'net', 0);
       h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragNet')); h.setAttribute('aria-valuenow', S.net);
       h.addEventListener('pointerdown', (e) => dragValue(e, h, 'net', 0, -R.maxNet(T), R.maxNet(T), 'net'));
-      anchor(el('span', 'tag net', t('ui.netLabel', { n: Math.abs(S.net) })), 'net', 0, null, 0, x ? -50 : 0).style.marginLeft = x ? '0' : '-130px';
+      anchor(el('span', 'tag net', t(T.equiv ? 'ui.equiv' : 'ui.netLabel', { n: Math.abs(S.net) })), 'net', 0, null, 0, x ? -50 : 0).style.marginLeft = x ? '0' : '-130px';
       const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : 110, x ? -100 : 0);
       const a = button('net-down', '', x ? '◀' : '▼', pm); a.setAttribute('aria-label', t('ui.netLess'));
       const b = button('net-up', '', x ? '▶' : '▲', pm); b.setAttribute('aria-label', t('ui.netMore'));
       anchor(button('run', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -330, x ? 96 : 0);
     }
     if (S.stage === 'explain') { /* yöntem seçenekleri defterde */ }
-    if (S.stage === 'result') {
-      const id = ids.has('next') ? 'next' : 'retry';
-      anchor(button(id, `hs big ${id === 'next' ? 'go' : 'again'}${waiting() ? ' wait' : ''}`, t(`ui.${id}`), hot), 'crate', 0, null, x ? 0 : -240, x ? 96 : 0);
-    }
+    if (S.stage === 'result' && M.find) anchor(el('span', 'tag net', t('ui.netLabel', { n: Math.abs(M.net) })), 'netbase', 0, null, x ? -120 : -150, x ? 22 : 44);
     keepIn();
   }
   // ------------------------------------------------------------ defter (çekmece)
@@ -264,33 +281,43 @@
     if (S.stage === 'exam') { renderExam(S, T); return; }
     book.append(el('h2', null, t(`phase.${T.phase}`)));
     // kadranlı görevde sayılar metinde verilmez (kurulum bitene dek): öğrenci kuvveti kadrandan okur
-    const q = T.setup === 'student' && S.stage === 'setup' ? t('q.read') : C.tasks[T.id] ? C.tasks[T.id].question : t(`vq.${T.id}`);
+    const q = T.setup === 'student' && S.stage === 'setup' && !T.from ? t('q.read') : qText(T.id);
     book.append(el('p', 'prompt', q));
-    if (T.setup === 'student' && S.stage === 'setup') book.append(el('p', 'team', t('setup.read'))); // sayılar metinde değil: dinamometre kadranından okunur
+    if (T.setup === 'student' && S.stage === 'setup' && !T.from) book.append(el('p', 'team', t('setup.read')));
+    if (S.stage === 'claim') { // iddia sınama: deneyin sonucuna göre seç (rehberli yanlışta açıklama okunur, yeniden seçilir)
+      const cid = T.base || T.id; book.append(el('h2', null, t('step.claim'))); book.append(el('p', 'prompt', t(`claim.${cid}.q`)));
+      const g = el('div', 'tiles claim'); for (const o of T.claim.opts) button(`claim-${o}`, 'tile', t(`claim.${cid}.opt.${o}`), g); book.append(g); return;
+    } // sayılar metinde değil: dinamometre kadranından okunur
     if (S.stage === 'explain') {
       // Yöntemi üret: iki boşluklu cümle + yön; her kutu iki seçenek arasında dokunarak değişir, sonra Denetle
       book.append(el('h2', null, t('ui.why')));
+      const kind = R.whyKind(T); const slots = R.WHY[kind].slots;
       const row = (lead, keys, tail) => { const r = el('p', 'why'); if (lead) r.append(el('span', null, t(lead)));
-        for (const k of keys) { const g = el('span', 'whyslot'); for (const v of R.WHY_SLOTS[k]) { const b2 = button(`why-${k}-${v}`, `tile${S.why[k] === v ? ' on' : ''}`, t(`why.v.${v}`), g); b2.setAttribute('aria-pressed', S.why[k] === v); } r.append(g); }
+        for (const k of keys) { const g = el('span', 'whyslot'); for (const v of slots[k]) { const b2 = button(`why-${k}-${v}`, `tile${S.why[k] === v ? ' on' : ''}`, t(`why.v.${v}`), g); b2.setAttribute('aria-pressed', S.why[k] === v); } r.append(g); }
         if (tail) r.append(el('span', null, t(tail))); book.append(r); };
-      row('why.lead', ['a'], 'why.kuvvet'); row(null, ['op', 'b'], 'why.kuvvet'); row('why.dirLead', ['dir'], 'why.dirTail');
+      for (const [lead, keys, tail] of WHY_ROWS[kind]) row(lead, keys, tail);
       const ready = Object.values(S.why).every((v) => v); const ck = button('why-check', `big go${ready ? '' : ' wait'}`, t('ui.whyCheck'), book); if (!ready) ck.disabled = true;
       return;
     }
+    if (S.stage === 'find' && T.free && T.unk.length > 1) { // çoklu serbest kuvvet: her kuvvetin ◀ ▶ düğmeleri (tutamaçtaki numarayla)
+      T.unk.forEach((i, r) => { const row = el('div', 'pm nbpm'); row.append(el('span', 'pmn', String(r + 1)), el('span', null, t('ui.freeRow', { n: r + 1 })));
+        const ax = T.axis === 'x'; const mi = button(`f${i}-down`, '', ax ? '◀' : '▼', row); mi.setAttribute('aria-label', t('ui.freeLess')); const pl = button(`f${i}-up`, '', ax ? '▶' : '▲', row); pl.setAttribute('aria-label', t('ui.freeMore')); book.append(row); });
+    }
     if (S.stage === 'eq') { renderEq(S, T); return; } // denklem kurulurken defter yalnız işleme odaklanır (kısa ekranda taşmasın)
-    const order = [...(T.pair === 'demo' ? ['demo'] : ['setup']), ...(T.eq ? ['eq'] : ['pair']), 'net', 'release', ...(R.independent(S) ? ['explain'] : [])];
+    const tail = T.claim ? ['claim'] : R.independent(S) ? ['explain'] : [];
+    const order = T.mode === 'find' ? [...(T.demo ? ['demo'] : []), 'find', 'release', ...tail] : [...(T.pair === 'demo' ? ['demo'] : ['setup']), ...(T.eq ? ['eq'] : R.small(T) ? ['pair'] : []), 'net', 'release', ...tail]; // aynı yönlüde eşleme adımı yok
     const steps = el('ol', 'steps');
     const cur = S.stage === 'result' ? 'release' : S.stage;
     for (const st of order) {
       const li = el('li', null, t(`step.${st}`));
-      const skip = (st === 'setup' && T.setup !== 'student') || (st === 'demo' && S.stage !== 'demo') || (st === 'pair' && (T.pair === 'none' || (T.pair === 'hint' && !S.paired)));
+      const skip = (st === 'setup' && T.setup !== 'student') || (st === 'demo' && S.stage !== 'demo') || (st === 'pair' && (T.pair === 'none' || R.small(T) === 0 || (T.pair === 'hint' && !S.paired)));
       const idx = order.indexOf(st), ci = order.indexOf(cur);
       if (skip) li.className = T.setup === 'auto' && st !== 'net' ? 'done' : 'off'; else if (idx < ci || (S.stage === 'result' && S.result.ok && (st !== 'explain' || S.explained))) li.className = 'done'; else if (st === cur) li.className = 'now';
       steps.append(li);
     }
     book.append(steps);
     const lg = el('p', 'legend'); const sw = (c) => { const s = el('span', 'sw'); s.style.background = c; return s; };
-    lg.append(sw(COL.pos), sw(COL.neg), sw(COL.net), el('span', null, t('ui.legend')));
+    lg.append(sw(COL.pos), sw(COL.neg), sw(COL.net), el('span', null, t('ui.legend'))); if (T.mode === 'find') lg.append(sw(COL.target), el('span', null, t('ui.legendTarget')));
     book.append(lg);
     if (S.stage === 'result' && !S.result.ok) book.append(el('p', 'legend', t('ui.ghost')));
   }
@@ -300,7 +327,7 @@
     S.eq.s.forEach((v, k) => {
       const slot = el('button', `slot${v == null ? ' empty' : ''}`, v == null ? '□' : String(v)); slot.type = 'button'; slot.dataset.slot = k;
       slot.addEventListener('click', () => { if (sel && sel.tile != null) { const id = `eq-s${k}=${sel.tile}`; sel = null; K.api.step(id); } });
-      row.append(slot); if (k === 0) row.append(el('span', 'op', '−')); if (k === 1) row.append(el('span', 'op', '=')); if (k === 2) row.append(el('span', 'op', 'N'));
+      row.append(slot); if (k === 0) row.append(el('span', 'op', R.eqOp(T) === '+' ? '+' : '−')); if (k === 1) row.append(el('span', 'op', '=')); if (k === 2) row.append(el('span', 'op', 'N'));
     });
     box2.append(row);
     const tiles = el('div', 'tiles');
@@ -325,15 +352,27 @@
     box2.append(act); book.append(box2);
   }
   let trophySeen = 0;
-  const qText = (id) => C.tasks[id]?.question || C.exam?.[id]?.question || t(`vq.${id}`);
+  const WHY_ROWS = { opp: [['why.lead', ['a'], 'why.kuvvet'], [null, ['op', 'b'], 'why.kuvvet'], ['why.dirLead', ['dir'], 'why.dirTail']],
+    same: [['why.same.lead', ['op'], null], ['why.dirLead', ['dir'], null]], multi: [['why.multi.l1', ['s1'], null], ['why.multi.l2', ['s2'], 'why.multi.t2'], ['why.dirLead', ['dir'], 'why.multi.t3']],
+    find: [['why.find.l1', ['a'], null], [null, ['op', 'b'], null]], bal: [['why.bal.l1', ['mag'], null], ['why.bal.l2', ['dir'], null]] };
+  const fmtF = (v, ax) => (v ? t('gen.f', { n: Math.abs(v), d: t(`dir.${ax}.${v > 0 ? 'pos' : 'neg'}`) }) : '0 N');
+  /** Varyant görev metni (tasks.json'da yok: farklı sayılı özgün varyant) — sayılar kurallardan. */
+  function genQ(T) {
+    const known = T.forces.filter((_, i) => !(T.mode === 'find' && T.unk.includes(i))).map((f) => fmtF(f, T.axis));
+    const list = known.length > 1 ? `${known.slice(0, -1).join(', ')}${t('gen.and')}${known[known.length - 1]}` : known[0] || '';
+    if (T.mode === 'find') return T.combos ? t('gen.design', { g: fmtF(T.goal, T.axis), n: T.combos }) : T.bal ? t('gen.bal', { list }) : t('gen.find', { list, g: fmtF(T.goal, T.axis) });
+    return T.net0 != null ? t('gen.fix', { list, p: fmtF(T.net0, T.axis) }) : t('gen.net', { list });
+  }
+  const qText = (id) => { if (C.tasks[id]) return C.tasks[id].question; if (C.exam?.[id]) return C.exam[id].question; const T = R.task(K.S); if (T && T.id === id && T.alt) return genQ(T); return t(`vq.${id}`); };
   const cups = (S) => S.masteredTasks.filter((id) => !(C.exam && C.exam[id])).length; // kupa = bağımsız kökteki temiz görev (sınav ayrı)
   // "Tahminin 4 N sola": yön sözcüğü ekle
-  const dirVars = (v) => (v.pd === undefined ? v : { ...v, p: v.pd ? `${v.p} N ${t(`dir.${v.ax}.${v.pd > 0 ? 'pos' : 'neg'}`)}` : '0 N' });
-  const demoMs = (T) => (1.6 + Math.min(...T.forces.map(Math.abs)) * 0.55 + 0.4) * 1000;
+  const dirVars = (v) => { const o = { ...v }; for (const k of ['p', 'g', 'k', 'u']) if (v[`${k}d`] !== undefined) o[k] = v[`${k}d`] ? `${v[k]} N ${t(`dir.${v.ax}.${v[`${k}d`] > 0 ? 'pos' : 'neg'}`)}` : '0 N'; return o; };
+  const demoMs = (T) => (1.6 + (T.mode === 'find' ? 0 : R.small(T)) * 0.55 + 0.4) * 1000;
   function renderHud(S) {
     const lv = R.level(S); $('level').textContent = t('hud.level', { n: lv.n, title: t(lv.titleKey) });
     const [a, b] = S.done ? [0, 0] : R.levelSpan(S); $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti - a + 1, n: b - a + 1 }); $('progress').hidden = S.done;
-    $('mastery').textContent = t('hud.mastery', { k: Math.min(2, cups(S)) });
+    const span = S.done ? [] : S.queue.slice(a, b + 1); const need = lv.phase === 'independent' ? 2 : span.filter((q) => ['independent', 'transfer'].includes(q.phase) && !q.variant).length;
+    $('mastery').hidden = S.done || !need; if (need) $('mastery').textContent = t('hud.mastery', { k: Math.min(need, span.filter((q) => S.masteredTasks.includes(q.id)).length), n: need });
     const f = S.feedback || { key: 'intro.065', tone: 'info' };
     let text = f.key.startsWith('q.') ? (qText(f.key.slice(2))) : t(f.key, dirVars(f.vars || {}));
     if (f.more) text += ` ${t(f.more)}`;
@@ -346,6 +385,7 @@
   function renderTools(S, legal) {
     tools.replaceChildren();
     const ids = new Set(legal.map((a) => a.id));
+    if (S.stage === 'result') { const id = ids.has('next') ? 'next' : 'retry'; button(id, `big dock ${id === 'next' ? 'go' : 'again'}${waiting() ? ' wait' : ''}`, t(`ui.${id}`), tools); } // sonuç düğmesi alt çubukta (gökyüzünde yüzmez)
     if (ids.has('hint')) button('hint', 'ga-button tool', t(R.independent(S) ? 'ui.hintIndep' : 'ui.hint', { n: R.maxHint(S) - S.taskHint }), tools);
     button('listen', 'ga-button tool', t('ui.listen'), tools);
     if (on3d() && S.stage !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
@@ -366,10 +406,11 @@
     if (id === 'listen') { const T = R.task(S); speak(T.setup === 'student' && S.stage === 'setup' ? t('q.read') : qText(T.id)); }
     if (id.startsWith('why-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
     if (S.done && V3.api && V3.api.celebrate) V3.api.celebrate();
-    if (/^f\d|^net/.test(id)) sfx.tick();
+    if (/^f\d|^net|^tog-|^flip-/.test(id)) sfx.tick();
+    if (id.startsWith('claim-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
     if (id === 'link' || id === 'pair-rest') sfx.pop(0);
     if (id.startsWith('link-same')) sfx.hmm0();
-    if (id === 'demo') { const T = R.task(S); demo.task = `${T.id}:${S.ti}`; demo.t = performance.now(); for (let k = 0; k < Math.min(...T.forces.map(Math.abs)); k++) setTimeout(() => sfx.pop(k), 1600 + k * 550); }
+    if (id === 'demo') { const T = R.task(S); demo.task = `${T.id}:${S.ti}`; demo.t = performance.now(); for (let k = 0; k < R.small(T); k++) setTimeout(() => sfx.pop(k), 1600 + k * 550); }
     if (id === 'eq-check') { if (S.stage === 'net') sfx.ok0(); else sfx.hmm0(); }
     if (/^(tile|eq-s|dir-)/.test(id)) sfx.tick();
     if (id === 'next' && S.masteredTasks.length > trophySeen) { trophySeen = S.masteredTasks.length; sfx.crowd(); }
@@ -384,7 +425,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const S = K.S; if (!S || S.done) return;
-    const map = { ArrowRight: 'net-up', ArrowUp: 'net-up', ArrowLeft: 'net-down', ArrowDown: 'net-down', Enter: S.stage === 'net' ? 'run' : S.stage === 'result' ? (S.result.ok || R.independent(S) ? 'next' : 'retry') : null };
+    const map = { ArrowRight: 'net-up', ArrowUp: 'net-up', ArrowLeft: 'net-down', ArrowDown: 'net-down', Enter: S.stage === 'net' || S.stage === 'find' ? 'run' : S.stage === 'result' ? (S.result.ok || R.independent(S) ? 'next' : 'retry') : null };
     const id = map[e.key]; if (id && S.stage !== 'setup' && K.api.legalActions().some((a) => a.id === id)) { e.preventDefault(); K.api.step(id); }
   });
   function render() {
@@ -398,8 +439,10 @@
   const scheduleRender = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
   K.on((ev, action) => { if (ev === 'step') onStep(action); scheduleRender(); });
   K.api.structureWitness = () => { const seed = K.S.seed; const H = window.GAKernel(R); H.api.reset(seed); return { version: 1, fill: 'G06-02-04-v2', routes: [{ seed, actions: R.solve(H.S) }] }; };
+  K.api.jumpTo = (li) => { const ok = R.jumpTo(K.S, li); render(); return ok; }; // seviye seçimi (öğretmen/test): ?level=<sıra>
   window.__GA__ = K.api;
   K.api.reset(Number(params.get('seed')) || 1);
+  if (params.has('level')) K.api.jumpTo(Number(params.get('level')));
   addEventListener('resize', () => { resize(); render(); });
   resize(); render(); setViewAttr();
   window.__KA2__ = { view: () => (on3d() ? '3d' : '2d'), stats: () => (V3.api ? V3.api.stats() : null), ready: () => (V3.api ? V3.api.ready : Promise.resolve()), reason: () => V3.reason, running: () => !!(V3.api && V3.api.running()) };

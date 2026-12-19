@@ -119,3 +119,14 @@ html.exam #feedback{display:none}
 .key.dir{flex:1}
 .key.on{background:#ffc93c;outline:3px solid #8a5a00}
 .examrep{margin:6px 0;padding-left:18px}.examrep li{margin:4px 0}.examrep li.ok{color:#1f6b2a}.examrep li.no{color:#8a3a00}
+/* Aşama 2 adım 2: sonuç düğmesi alt çubukta; ağırlık etiketi kılavuz çizgili; hedef çerçeve etiketi; iddia seçenekleri */
+.big.dock { pointer-events: auto; min-height: 56px; padding: 0 26px; }
+.big.dock:active { transform: translateY(3px); }
+.tag.gauge.wt.lead::after { content: ""; position: absolute; right: 100%; top: 50%; width: 96px; border-top: 2px dashed #5b6472; }
+.tag.gauge.off { background: #8795a3; opacity: .85; }
+.tag.net.tgt { background: #efe6fb; color: #4b1d85; border: 2px dashed #8b3fd9; }
+.big.tog { min-height: 56px; padding: 0 18px; font-size: 18px; }
+.tiles.claim { flex-direction: column; align-items: stretch; }
+.tiles.claim .tile { text-align: left; min-height: 52px; }
+.pm .pmn { order: -1; min-width: 34px; height: 34px; border-radius: 50%; background: #13324a; color: #fff; font: 800 18px var(--ga-font); display: grid; place-items: center; }
+.pm.nbpm { margin: 6px 0; gap: 10px; }

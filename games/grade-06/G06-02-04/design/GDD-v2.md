@@ -136,3 +136,52 @@ Süre baskısı, kayıp durumu (`ux.loss: none`), can/kalp/jeton, sohbet, satın
 - **Seviye kökleri:** L11 öğrenme (065, 066, 069, 067) → L11-B bağımsız (tohuma göre 068/070, v2/v1 ya da v4/v3; yanlışta aynı köke farklı varyant) → L30 sınav (tasks.json seviye 30'dan 184, 185, 187, 188, 190; düz sayfa, rakam tuşları + yön, ipucu yok, anında doğru/yanlış yok; sonda soru bazında rapor ve hata → seviye yönlendirmesi; yanlışta aynı türden özgün sınav varyantı x1–x4).
 - **İçerik dünya eylemleri:** `content/v9/science/force-arena/world.py` 180 öğrenme görevine act/obj/does ve aşama yazar; `validate.py` OBJ3D kuralı (kâğıt kart yasak, nesne–eylem uyumu, sınavda dünya eylemi yok, her seviyede bağımsız görev, destek aşamalı azalır) — 0 hata.
 - Açık: 31 seviyenin oyun içi yapımı (L09–L17 bileşke çekirdeği önce; L24–L27 deney/hipotez mekaniği ayrı tasarım ister).
+
+## Aşama 2 — adım 2 (çekirdek bileşke seviyeleri L09–L17 + L18–L29 dünya tasarımı, 2026-12-20)
+
+### Göz kontrolü düzeltmeleri (4-crane-up.png)
+- Vinçte ağırlık/destek artık sandığın ön sağında **ince gri oklar** (aşağı ağırlık, yukarı destek; ölçekli değil, eşit ve zıt olduklarını gösterir); gri bloklar kalktı.
+- "ağırlık 4 N ⇅ destek 4 N" etiketi okların **yanında, kesik kılavuz çizgiyle**; sandığın üstüne binmez.
+- Sonuç düğmesi (Devam / Tekrar dene) gökyüzünde yüzmez: **alt araç çubuğuna** yerleşti (hem buz pisti hem vinç).
+
+### Ortak motor genişlemesi (tek oyun döngüsü, çok mekanik)
+- **Uç uca oklar:** aynı yöndeki kuvvetler halat başına bir çocuk/robot; oklar sandık yüzünden uç uca dizilir, her kuvvet iki tonlu (koyu/açık) blok dizisi, kendi ok ucu ve kendi dinamometre etiketi. Aynı yönde 3 çeken için iskeletli kopya karakter (b3/o3).
+- **Eşleme taraf bazlı:** zıt yön toplamları eşlenir (çoklu kuvvette de aynı "çift çift patlat" eylemi); kalan sarı blok = bileşke.
+- **Bilinmeyen kuvvet modu (`find`):** dünyada lila **hedef çerçeve** (hedef bileşke). Öğrenci bilinmeyen halatın okunu sürükler (serbest yönlü görevde sağa/sola), rehberli görevde mor canlı bileşke çerçeveyi doldurur; az yardımlı/bağımsızda canlı bileşke gizli. BIRAK → gerçek sandık bileşkeyle, mor hayalet hedefle gider: yanlış **dünyada görünür** (sandık hedeften ayrılır / dengede kayar).
+- **Tasarım:** aynı bileşke için farklı kombinasyonlar (aynısı E_DESIGN_SAME), robot bağla/çöz (E_PICK), yalnız bir kuvveti değiştir (E_ONLY_ONE), yön çevir (⇄).
+- **Düzelt görevleri:** robotun yanlış çizdiği mor ok sahnede başlar (net0); öğrenci düzeltir.
+- **İddia sınama (claim):** aktarım görevinde deneyden sonra iddia seçimi; rehberlide yanlış seçim açıklama + yeniden seçim, bağımsızda ustalıktan düşer.
+- **G7 yöntem cümlesi türe göre:** zıt (büyük − küçük), aynı yön (toplam, aynı yön), çoklu (her yönü topla → farkı al → büyük toplamın yönü), bilinmeyen (hedef − bilinen), denge (eşit büyüklük, zıt yön).
+- **Varyantlar:** bağımsız yanlışta aynı türden farklı sayılı özgün görev (metin oyunda sayılardan üretilir; MEB sorusu değil).
+
+### Seviye → mekanik eşlemesi (L09–L17, tasks.json 053–106)
+| Seviye | Dünya | Mekanik | Hata kodları |
+|---|---|---|---|
+| L09 Aynı yönlü iki kuvvet | buz + vinç | uç uca ok, toplam bileşke; □+□=□; iddia (058) | E_SAME_SUB, E_SAME_CALC, E_OPP_DIR |
+| L10 Aynı yönde eksik kuvvet | buz + vinç | hedef çerçeve, eksik halat; iki kombinasyon; robot seç; yanlış oku düzelt; iddia (064) | E_FIND_SUM, E_UNKNOWN, E_DESIGN_SAME, E_PICK |
+| L12 Zıt kuvvet değişince | buz | halatı yeni değere çek (from→to), eşle; 20 N yanlış oku düzelt; iddia (075); eksik sol kuvvet | E_OPP_ADD/IGNORE/CALC/DIR, E_BAL_ZERO |
+| L13 Çoklu kuvvet | buz + vinç | 3–4 halat, taraf toplamları, çoklu eşleme, yön toplamlarıyla □−□=□ | E_MULTI_CALC, E_OPP_ADD, E_OPP_DIR |
+| L14 Tek eşdeğer kuvvet | buz | mor ok = "tek robot"; sıfır bileşkeye çizilmiş 5 N'yi düzelt; 2 kombinasyon; iddia (088) | E_OPP_*, E_BAL_ZERO, E_DESIGN_SAME |
+| L15 Bileşke tasarımı | buz | robot ekle, tek kuvvet değiştir, 5 robot, bileşkeyi bozmadan 2 robot ekle, 3 kombinasyon, yön çevir | E_ONLY_ONE, E_DESIGN_ZERO, E_DESIGN_SAME, E_BAL_MAG |
+| L16 Dengeleyici | buz + vinç | serbest yönlü dengeleyici; yanlış yönlüyü düzelt; iki robotla dengele | E_BAL_SAME, E_BAL_MAG, E_DESIGN_ZERO |
+| L17 Bilinmeyen kuvvet | buz | bileşkeden geri git (yön dahil) | E_FIND_SUM, E_UNKNOWN, E_OPP_DIR |
+
+### L18–L29 dünya mekanik tasarımları (henüz kurulmadı; L01–L08'den sonra)
+Ortak ilke: cevap yine dünyada eylem; hareket seviyelerinde **zaman şeridi** (0,3 sn iz noktaları) ve **başlangıç hızı** eklenir. Fizik aynı saf modelle genişler: x(t) = v₀·t + ½·K·F·t² (sürtünmesiz; durma anı v₀ + K·F·t = 0).
+- **L18 Duranda denge (yanilgi değil, denge):** buz pistinde duran sandık; öğrenci dengelenmiş takımları kurar, BIRAK → sandık kıpırdamaz, iz noktası yok. Vinçte 20 N destek ⇅ 20 N ağırlık okları kurulur. İddia: "duran cisme kuvvet uygulanmaz" → kuvvet okları görünür ama bileşke 0.
+- **L19 Hareketlide denge:** kızak arabası **önceden kayıyor** (v₀ ≠ 0, eşit aralıklı iz noktaları). Öğrenci eşit zıt kuvvetler kurar ya da kuvvetleri kaldırır → iz aralıkları **eşit kalır** (sabit hız). Tahmin bayrağı: "durur / sabit gider / hızlanır". Hata E_ZERO_STOP (net 0 → durur sanmak) → L19.
+- **L20 Duranda dengesizlik:** duran sandık, dengeyi bozan ek robot; seçilen bileşke yönünde hareket başlar. Üç kombinasyon tasarımı (L15 motoru). E_UNBAL_START buraya.
+- **L21 Hızlanma/yavaşlama:** hareketli araba + net kuvvet; öğrenci önce **tahmin bayrağını** (hızlanır/yavaşlar) dikip sonra BIRAK. İz aralıkları büyür (hızlanma) / küçülür (yavaşlama). 2 N ve 6 N iki kulvarda yan yana yarış (aynı kütle). E_DIR_MOTION (kuvvet yönü = hareket yönü yanılgısı).
+- **L22 Frenleme ve yön değiştirme:** ters net kuvvet **zaman tutamacıyla** uygulanır: öğrenci "kuvveti kes" anını zaman şeridinde seçer; araba yavaşlar, durur, sürdürülürse geri döner. Hedefte durdurma görevi (135): hızlandır → kes → yavaşlat → durduğu an dengele.
+- **L23 Hareket tahminleri:** aynı kuvvetler, farklı başlangıç hareketleri (sağa / sola / duran) üç kulvarda; öğrenci her kulvara tahmin bayrağı diker, sonra üçü birlikte koşar. Net kuvvet sola iken olası hareket yönleri (141) bayrak seçimiyle.
+- **L24 Araştırma sorusu ve hipotez:** **hipotez panosu** — kelime kartlarından (değişken, yön, ölçülebilir sonuç) sınanabilir cümle kurulur; "daha güzel hareket eder" kartı ölçülemez diye reddedilir. Pano cümlesi L25 deneyinin girdisi olur.
+- **L25 Değişkenler ve düzenek:** **deney düzeneği tezgahı** — araba, dinamometre, ip, pist parçaları sürüklenir; bağımsız/bağımlı/sabit değişken rozetleri parçalara takılır; farklı kütleli hatalı düzenek düzeltilir (E_CONTROL).
+- **L26 Deney ve veri kaydı:** her BIRAK sonrası satır otomatik değil — öğrenci kuvvetleri ve gözlemi **tablo kartlarına** yazar; üç tekrar tutarlılığı (159); "13 N bileşke" yazan hatalı satır düzeltilir (160 → 5 N sağ).
+- **L27 Çıkarım ve rapor:** iki deney raporu panoda; kanıt gücü (tekrar, sabit koşul) rozetleriyle karşılaştırılır; V diyagramı kartla tamamlanır. Hipotezle uyuşmayan sonuçta "veriyi değiştir" seçeneği E_DATA_FIX ile reddedilir.
+- **L28 Günlük hayat ve mühendislik:** **mühendis tezgahı** — alışveriş arabası, bisiklet, asansör (6000 N ölçek değişimi: 1 blok = 1000 N), 100 N yükü kaldıracak motor seçimi (80/100/120 N), depo robot sistemi (başlat → yavaşlat → hedefte durdur; L22 zaman tutamacı).
+- **L29 Kavram yanılgısı kapısı (onarım):** her kapı bir yanılgı iddiası taşır (net 0 → durur; kuvvet yönü = hareket yönü; zıt kuvvetler her zaman yok eder; sağ/sol farklı doğrultu; dengeleyici aynı yönde; kontrolsüz deney). Öğrenci karşı örneği **dünyada kurar**; kapı yalnız deney karşı örneği gösterince açılır. Yalnız ilgili hata kodu kaydı olan öğrenciye açılır (ERROR_TO_LEVEL), diğerleri atlar.
+
+### Sıradaki adımlar
+1. L01–L08 (itme/çekme, etkiler, dinamometre, uygulama noktası, büyüklük, yön/doğrultu, ölçekli ok, şema) — her biri kendi dünya eylemiyle.
+2. Kapı: precheck + 2 profil Playwright + taze G6 incelemesi.
+3. L18–L29 kurulumu (başlangıç hızlı fizik genişlemesi önce birim testiyle).

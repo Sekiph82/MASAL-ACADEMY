@@ -13,7 +13,11 @@ const tr = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
 const src = JSON.parse(readFileSync(join(gamesDir, '..', '..', 'content', 'v9', 'science', 'force-arena', 'tasks.json'), 'utf8'));
 const fresh = (seed = 1) => ({ _rng: 1, seed, turn: 0, log: [], ...R.init(seed, tools(seed)) });
 const act = (S: any, id: string) => { const a = R.actions(S).find((x: any) => x.id === id); if (!a) return false; R.apply(S, a); return true; };
-const toTask = (S: any, n: number) => { let g = 0; while (S.ti < n && g++ < 500) act(S, [...R.goodActions(S)][0]); };
+// L11 dilim testleri: seviye 11 başlangıcına atla; toTask(n) = L11 içindeki n. görev
+const l11 = (seed = 1) => { const S = fresh(seed); R.jumpTo(S, R.L11); return S; };
+const toTask = (S: any, n: number) => { const base = S.queue.findIndex((q: any) => q.li === R.L11); let g = 0; while (S.ti < base + n && g++ < 500) act(S, [...R.goodActions(S)][0]); };
+const solveTask = (S: any) => { const ti = S.ti; let g = 0; while (S.ti === ti && !S.done && g++ < 400) act(S, [...R.goodActions(S)][0]); };
+const toId = (S: any, id: string) => { let g = 0; while (R.task(S).id !== id && !S.done && g++ < 3000) act(S, [...R.goodActions(S)][0]); };
 
 describe('G06-02-04 v2 içerik eşitliği (elle kopya yok)', () => {
   it('content-v2.js tasks.json seviye 11 ile birebir', () => {
@@ -57,8 +61,16 @@ describe('G06-02-04 v2 kurallar', () => {
   it('tanık oyunu hatasız bitirir; her karar kurala uyar; ustalık 2 bağımsız görev', () => {
     const S = fresh(1); const route = R.solve(S); const events: any[] = [];
     for (const id of route) { const a = R.actions(S).find((x: any) => x.id === id); expect(R.tags(S, a).every((t: string) => t.endsWith(':follow'))).toBe(true); R.apply(S, a); events.push(...S.events); }
-    expect(R.status(S)).toBe('won'); expect(S.mastered).toBe(true); expect(S.queue.filter((q: any) => !q.exam)).toHaveLength(6); expect(S.examLog).toHaveLength(R.EXAM.length - 1);
-    const done = events.filter((e) => e.type === 'level_completed'); expect(done.map((e) => e.payload.phase)).toEqual(['guided', 'independent', 'exam']); expect(done[1].payload.tasksIndependentCorrect).toBe(2);
+    expect(R.status(S)).toBe('won'); expect(S.mastered).toBe(true); expect(S.examLog).toHaveLength(R.EXAM.length - 1);
+    const done = events.filter((e) => e.type === 'level_completed'); expect(done.map((e) => e.payload.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
+    expect(done.find((e) => e.payload.levelId === 'G06-02-04-L11-B').payload.tasksIndependentCorrect).toBe(2);
+    expect(Object.values(S.mastery).every((m) => m === true)).toBe(true);
+    // tanık yolundaki her geri bildirim anahtarı çevride var (eksik çeviri oyunu kırar)
+    const H = fresh(2); let g = 0; const keys = new Set<string>();
+    while (!H.done && g++ < 5000) { act(H, [...R.goodActions(H)][0]); keys.add(H.feedback.key); if (H.feedback.more) keys.add(H.feedback.more); }
+    for (const k of keys) if (!k.startsWith('q.')) expect(tr[k], k).toBeTruthy();
+    const W = fresh(3); g = 0; // yanlış yollar: her görevde bir yanlış deneme
+    while (!W.done && g++ < 8000) { const ids = R.actions(W).map((a: any) => a.id); const bad = ids.find((id: string) => /^(net=|f\d=)/.test(id) && !R.goodActions(W).has(id)); if (bad && W.tries === 0 && (W.stage === 'net' || W.stage === 'find')) { act(W, bad); act(W, 'run'); } else act(W, [...R.goodActions(W)][0]); for (const k of [W.feedback.key, W.feedback.more]) if (k && !k.startsWith('q.')) expect(tr[k], k).toBeTruthy(); }
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct)).toBe(true);
   });
   it('hata kodları: a+b → E_OPP_ADD, ters yön → E_OPP_DIR, yalnız büyük → E_OPP_IGNORE, 0 → E_UNBAL_START, diğer → E_OPP_CALC; hepsinin metni ve onarım seviyesi var', () => {
@@ -70,21 +82,21 @@ describe('G06-02-04 v2 kurallar', () => {
     for (const code of Object.keys(R.ERROR_TO_LEVEL)) { expect(tr[`err.${code}`]).toBeTruthy(); expect(R.ERROR_TO_LEVEL[code]).toMatch(/^G06-02-04-L\d\d$/); }
   });
   it('rehberli yanlış → yeniden dene (aynı görev); bağımsız yanlış → görev yanlış, farklı varyant eklenir; yardım ≤1, çözüm gösterilmez', () => {
-    const S = fresh(1); toTask(S, 1);
+    const S = l11(1); toTask(S, 1);
     expect(S.stage).toBe('setup'); act(S, 'f0=3'); act(S, 'f1=7'); expect(S.stage).toBe('pair'); act(S, 'link-same-0'); expect(S.pairs).toBe(0); expect(S.feedback.key).toBe('fb.sameDir.x'); expect(S.taskWrong).toBe(false);
     act(S, 'link'); expect(S.stage).toBe('pair'); expect(S.pairs).toBe(1); expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false); act(S, 'link'); act(S, 'pair-rest'); expect(S.stage).toBe('net'); act(S, 'net=10'); act(S, 'run');
     expect(S.result.ok).toBe(false); expect(S.result.code).toBe('E_OPP_ADD'); expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(true); expect(R.actions(S).some((a: any) => a.id === 'next')).toBe(false);
-    act(S, 'retry'); expect(S.stage).toBe('net'); expect(S.ti).toBe(1);
+    act(S, 'retry'); expect(S.stage).toBe('net'); expect(S.ti).toBe(S.queue.findIndex((q: any) => q.li === R.L11) + 1);
     toTask(S, 4); expect(R.independent(S)).toBe(true); expect(S.stage).toBe('net'); // önceden kurulu, eşleme yok
     expect(R.actions(S).some((a: any) => a.id === 'pair')).toBe(false);
     act(S, 'hint'); expect(R.actions(S).some((a: any) => a.id === 'hint')).toBe(false); // bağımsızda en çok 1 ipucu
     act(S, 'net=8'); act(S, 'run'); expect(S.result.code).toBe('E_OPP_DIR');
     expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(false); // bağımsız: tekrar yok, çözüm gösterilmez
     const before = S.queue.length; act(S, 'next'); expect(S.queue.length).toBe(before + 1);
-    expect(S.queue[S.ti + 1].variant).toBe(true); expect(S.queue[S.ti + 1].li).toBe(1); expect(S.masteredTasks).toEqual([]);
+    expect(S.queue[S.ti + 1].variant).toBe(true); expect(S.queue[S.ti + 1].li).toBe(R.L11 + 1); expect(S.masteredTasks).toEqual([]);
   });
   it('G7: bağımsız doğru sonrası yöntem cümlesi kurulur (seçim değil üretim); yanlış yöntem ustalığa sayılmaz', () => {
-    const S = fresh(1); toTask(S, 4); act(S, `net=${R.answer(R.task(S))}`); act(S, 'run'); expect(S.result.ok).toBe(true);
+    const S = l11(1); toTask(S, 4); act(S, `net=${R.answer(R.task(S))}`); act(S, 'run'); expect(S.result.ok).toBe(true);
     act(S, 'next'); expect(S.stage).toBe('explain');
     expect(R.actions(S).some((a: any) => a.id === 'why-check')).toBe(false);
     for (const id of ['why-a-big', 'why-op-plus', 'why-b-small', 'why-dir-big']) act(S, id);
@@ -95,10 +107,11 @@ describe('G06-02-04 v2 kurallar', () => {
     act(S, 'why-dir-big'); act(S, 'why-check'); expect(S.masteredTasks).toEqual(['070']);
   });
   it('seviye kökleri ayrı: öğrenme / bağımsız / sınav; bağımsız çift tohuma göre değişir; sınavda ipucu ve dünya eylemi yok', () => {
-    expect(R.LEVELS.map((l: any) => l.phase)).toEqual(['guided', 'independent', 'exam']);
-    const ids = (seed: number) => fresh(seed).queue.filter((q: any) => q.li === 1).map((q: any) => q.id).join();
+    expect(R.LEVELS.map((l: any) => l.n)).toEqual([9, 10, 11, 11, 12, 13, 14, 15, 16, 17, 30]);
+    expect(R.LEVELS[R.L11 + 1].phase).toBe('independent'); expect(R.LEVELS[R.LEVELS.length - 1].phase).toBe('exam');
+    const ids = (seed: number) => fresh(seed).queue.filter((q: any) => q.li === R.L11 + 1).map((q: any) => q.id).join();
     expect(ids(1)).toBe('068,070'); expect(ids(8)).not.toBe(ids(1));
-    const S = fresh(1); expect(R.jumpTo(S, 2)).toBe(true); expect(S.stage).toBe('exam');
+    const S = fresh(1); expect(R.jumpTo(S, R.LEVELS.length - 1)).toBe(true); expect(S.stage).toBe('exam');
     expect(R.actions(S).some((a: any) => /hint/.test(a.id))).toBe(false);
     const T = R.task(S); const a = String(Math.abs(R.answer(T)));
     for (const ch of a) act(S, `key-${ch}`); if (R.answer(T)) act(S, R.answer(T) > 0 ? 'xdir-neg' : 'xdir-pos'); act(S, 'check');
@@ -108,7 +121,7 @@ describe('G06-02-04 v2 kurallar', () => {
     for (const e of R.EXAM) expect(C.exam[e.id].mode).toBe('independent_assessment');
   });
   it('bağımsız görevde "Kalanları eşle" kısayolu yok', () => {
-    const S = fresh(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');
+    const S = l11(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');
     expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false);
   });
   it('bağımsız görevde eşleme mesajı kalan blok sayısını söylemez; ustalık çifti farklı cevaplı', () => {
@@ -117,7 +130,7 @@ describe('G06-02-04 v2 kurallar', () => {
     expect(new Set(ind.map(Math.abs)).size).toBe(ind.length);
   });
   it('model görevde Ece gösterir; kısmi görevde □ − □ = □ + yön kurulur, yanlış kart hata kodu verir', () => {
-    const S = fresh(3); expect(S.stage).toBe('demo'); act(S, 'demo'); expect(S.paired).toBe(true); expect(S.stage).toBe('net');
+    const S = l11(3); expect(S.stage).toBe('demo'); act(S, 'demo'); expect(S.paired).toBe(true); expect(S.stage).toBe('net');
     toTask(S, 3); expect(R.task(S).id).toBe('067'); act(S, 'f0=9'); act(S, 'f1=4'); expect(S.stage).toBe('eq');
     expect(R.eqTiles(R.task(S))).toEqual([4, 5, 9, 13]);
     act(S, 'tile-9'); act(S, 'tile-4'); act(S, 'tile-13'); act(S, 'dir-pos'); act(S, 'eq-check'); expect(S.stage).toBe('eq'); expect(S.lastError ?? S.errors.E_OPP_ADD).toBeTruthy(); expect(S.taskWrong).toBe(true);
@@ -134,7 +147,7 @@ describe('G06-02-04 v2 kurallar', () => {
       const S = fresh(seed); const t = tools(seed * 7); let g = 0;
       while (!S.done && g++ < 3000) { const acts = R.actions(S).filter((a: any) => !a.idle && a.id !== 'hint'); R.apply(S, t.pick(acts)); }
       expect(S.mastered && S.masteredTasks.length >= 2 ? S.masteredTasks.every((id: string) => typeof id === 'string') : true).toBe(true);
-      if (S.done) expect(S.queue.length).toBeLessThanOrEqual(R.TASKS.length + 3 + R.EXAM.length);
+      if (S.done) expect(S.queue.length).toBeLessThanOrEqual(R.CORE.length + R.TASKS.length + 3 * R.LEVELS.length + R.EXAM.length);
     }
   });
   it('can/kalp/jeton/süre yok; tüm i18n anahtarları var', () => {
@@ -146,3 +159,66 @@ describe('G06-02-04 v2 kurallar', () => {
     for (const st of ['setup', 'pair', 'net']) for (const n of [1, 2, 3]) expect(tr[`hint.${st}.${n}`]).toBeTruthy();
   });
 });
+
+describe('G06-02-04 v2 çekirdek bileşke seviyeleri (L09–L17)', () => {
+  it('içerik eşitliği: görev metinleri tasks.json ile birebir; sayılar görev verisinde; hepsi özgün', () => {
+    for (const n of [9, 10, 12, 13, 14, 15, 16, 17]) {
+      const lv = src.levels.find((l: any) => l.level === n); expect(C.levels[n].taskIds).toEqual(lv.taskIds);
+      expect(R.CORE.filter((t: any) => t.lv === n).map((t: any) => t.id)).toEqual(lv.taskIds);
+    }
+    for (const T of R.CORE) {
+      const s = src.tasks.find((x: any) => x.id === T.id); expect(C.tasks[T.id].question).toBe(s.question); expect(s.source).toBe('original');
+      const nums = (s.question.match(/\d+/g) || []).map(Number);
+      const known = new Set<number>([...T.forces.map(Math.abs), Math.abs(R.answer(T)), ...(T.from || []).map(Math.abs), ...(T.from || []).map((f: number, i: number) => Math.abs(Math.abs(f) - Math.abs(T.forces[i]))), ...(T.init || []).map(Math.abs), ...(T.net0 != null ? [Math.abs(T.net0)] : [])]);
+      for (const x of nums) expect(known.has(x), `${T.id}: ${x}`).toBe(true);
+    }
+  });
+  it('görev sayıları benzersiz (aynı kuvvet takımı iki görevde yok); büyüklükler sınırda', () => {
+    const key = (t: any) => `${t.mode}|${t.axis}|${t.forces.join(',')}|${t.goal ?? ''}|${t.net0 ?? ''}|${(t.from || []).join(',')}`;
+    const all = [...R.CORE, ...R.ALTS, ...R.TASKS, ...R.VARIANTS]; expect(new Set(all.map(key)).size).toBe(all.length);
+    for (const t of all) for (const f of t.forces) expect(Math.abs(f)).toBeLessThanOrEqual(R.MAXF);
+  });
+  it('aynı yön: Ece uç uca gösterir; çıkarma E_SAME_SUB, ters yön E_OPP_DIR', () => {
+    const S = fresh(1); expect(R.task(S).id).toBe('053'); expect(S.stage).toBe('demo'); act(S, 'demo'); expect(S.stage).toBe('net');
+    act(S, 'net=1'); act(S, 'run'); expect(S.result.code).toBe('E_SAME_SUB'); act(S, 'retry'); act(S, 'net=-7'); act(S, 'run'); expect(S.result.code).toBe('E_OPP_DIR');
+    act(S, 'retry'); act(S, 'net=7'); act(S, 'run'); expect(S.result.ok).toBe(true);
+    toId(S, '056'); act(S, 'f0=2'); act(S, 'f1=9'); expect(S.stage).toBe('eq'); expect(R.eqOp(R.task(S))).toBe('+');
+    act(S, 'tile-9'); act(S, 'tile-2'); act(S, 'tile-7'); act(S, 'dir-pos'); act(S, 'eq-check'); expect(S.errors.E_SAME_SUB).toBe(2);
+    act(S, 'eq-clear'); act(S, 'tile-2'); act(S, 'tile-9'); act(S, 'tile-11'); act(S, 'dir-pos'); act(S, 'eq-check'); expect(S.stage).toBe('net'); // + değişmeli: sıra serbest
+  });
+  it('eksik kuvvet: hedefin kendisini vermek E_FIND_SUM; doğru kuvvet sandığı hedefe götürür', () => {
+    const S = fresh(1); toId(S, '060'); expect(S.stage).toBe('find'); act(S, 'f1=20'); act(S, 'run');
+    expect(S.result.ok).toBe(false); expect(S.result.code).toBe('E_UNKNOWN'); expect(S.result.predicted).toBe(24); expect(S.result.actual).toBe(30);
+    act(S, 'retry'); expect(S.stage).toBe('find'); act(S, 'f1=14'); act(S, 'run'); expect(S.result.ok).toBe(true);
+    toId(S, '102'); act(S, 'f1=6'); act(S, 'run'); expect(S.result.code).toBe('E_FIND_SUM'); act(S, 'retry'); act(S, 'f1=9'); act(S, 'run'); expect(S.result.ok).toBe(true);
+  });
+  it('tasarım: iki farklı kombinasyon gerekir; aynısı E_DESIGN_SAME', () => {
+    const S = fresh(1); toId(S, '061'); act(S, 'f0=8'); act(S, 'f1=10'); act(S, 'run'); expect(S.result.ok).toBe(true); act(S, 'next');
+    expect(R.task(S).id).toBe('061'); expect(S.stage).toBe('find'); act(S, 'f0=10'); act(S, 'f1=8'); act(S, 'run'); expect(S.result.code).toBe('E_DESIGN_SAME');
+    act(S, 'retry'); act(S, 'f0=6'); act(S, 'f1=12'); act(S, 'run'); expect(S.result.ok).toBe(true); act(S, 'next'); expect(R.task(S).id).toBe('062');
+    act(S, 'tog-0'); act(S, 'tog-1'); act(S, 'tog-2'); act(S, 'run'); expect(S.result.code).toBe('E_PICK');
+  });
+  it('yalnız bir kuvvet değişir (E_ONLY_ONE); dengeleyici aynı yönde E_BAL_SAME, yanlış büyüklük E_BAL_MAG', () => {
+    const S = fresh(1); toId(S, '090'); act(S, 'f0=21'); act(S, 'f1=12'); act(S, 'f0=17'); act(S, 'f1=8'); act(S, 'run'); expect(S.result.code).toBe('E_ONLY_ONE');
+    toId(S, '096'); act(S, 'f1=-13'); act(S, 'run'); expect(S.result.code).toBe('E_BAL_SAME'); act(S, 'retry'); act(S, 'f1=10'); act(S, 'run'); expect(S.result.code).toBe('E_BAL_MAG');
+    act(S, 'retry'); act(S, 'f1=13'); act(S, 'run'); expect(S.result.ok).toBe(true);
+  });
+  it('iddia sınama: rehberli değil, bağımsızda yanlış iddia görevi ustalıktan düşürür ve yöntem yerine iddia sorulur', () => {
+    const S = fresh(1); toId(S, '075'); act(S, 'net=2'); act(S, 'run'); act(S, 'next'); expect(S.stage).toBe('claim');
+    act(S, 'claim-always'); expect(S.errors.E_BAL_ZERO).toBe(1); expect(S.masteredTasks).not.toContain('075'); expect(S.queue.some((q: any) => q.id === '075a1')).toBe(true);
+    expect(tr['claim.075.no']).toBeTruthy();
+  });
+  it('bağımsız/aktarım yanlışı → aynı türden farklı sayılı varyant; yöntem cümlesi görev türüne göre (bal/find/multi/same)', () => {
+    const S = fresh(1); toId(S, '105'); act(S, 'f2=2'); act(S, 'run'); expect(S.result.ok).toBe(false); act(S, 'next');
+    expect(R.task(S).id).toBe('106'); const v = S.queue[S.ti + 1]; expect(v.id).toBe('105a1'); expect(v.alt).toBe(true); expect(v.li).toBe(R.task(S).li);
+    const kinds = new Set(R.CORE.filter((t: any) => ['independent', 'transfer'].includes(t.phase) && !t.claim).map((t: any) => R.whyKind(t)));
+    expect([...kinds].sort()).toEqual(['bal', 'find', 'multi', 'same']);
+    for (const k of Object.keys(R.WHY)) for (const v of Object.values(R.WHY[k].slots).flat()) expect(tr[`why.v.${v}`]).toBeTruthy();
+  });
+  it('her seviyenin ustalığı bağımsız görevlerinden: yardım alan görev ustalığa sayılmaz', () => {
+    const S = fresh(1); toId(S, '057'); act(S, 'hint'); solveTask(S); toId(S, '059');
+    expect(S.mastery['G06-02-04-L09']).toBe('repaired'); expect(S.masteredTasks).not.toContain('057'); expect(S.masteredTasks).toContain('057a1');
+    const S2 = fresh(1); toId(S2, '058'); act(S2, 'net=4'); act(S2, 'run'); act(S2, 'next'); toId(S2, '059'); expect(S2.mastery['G06-02-04-L09']).toBe(false); // aktarım yanlış, varyantı yok → ustalık yok
+  });
+});
+

@@ -7,8 +7,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
+import { clone as cloneSkinned } from './assets/three/addons/utils/SkeletonUtils.js';
 
-import { GEOM, COL, worldPoint } from './geom.js';
+import { GEOM, COL, worldPoint, slot } from './geom.js';
 const SHADOW = /tree|crate|flag|gate|structure|barrel|sign|character|poles/;
 
 export function create({ container, reduced, fast, onFail, requestDraw, onCamera, quality }) {
@@ -80,17 +81,20 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   // ------------------------------------------------------------ dinamik öğeler
   const groups = {}; for (const k of ['decor', 'rig', 'arrows', 'marks']) { groups[k] = new THREE.Group(); scene.add(groups[k]); }
   // Kuvvet blokları: tek InstancedMesh (bir çizim çağrısı); renk örnek başına
-  const MAXB = 16 + 16 + 25 + 4 + 8;
+  const MAXB = 24 + 24 + 25 + 25 + 8; // iki yön (uç uca) + bileşke + hedef çerçeve
   const blockGeo = new THREE.BoxGeometry(1, 1, 1);
   const blocks = new THREE.InstancedMesh(blockGeo, new THREE.MeshLambertMaterial({ color: '#ffffff' }), MAXB);
   blocks.count = 0; blocks.castShadow = true; blocks.frustumCulled = false; scene.add(blocks);
   const coneGeo = new THREE.ConeGeometry(0.17, 0.32, 14); coneGeo.translate(0, 0.16, 0);
-  const cones = [0, 1, 2].map((k) => { const mm = new THREE.Mesh(coneGeo, new THREE.MeshLambertMaterial({ color: '#fff' })); mm.castShadow = true; scene.add(mm); return mm; });
+  const cones = [0, 1, 2, 3, 4, 5, 6].map((k) => { const mm = new THREE.Mesh(coneGeo, new THREE.MeshLambertMaterial({ color: '#fff' })); mm.castShadow = true; scene.add(mm); return mm; });
   // Halatlar (birim silindir, her karede iki nokta arasına yerleştirilir)
   const ropeGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 8); ropeGeo.translate(0, 0.5, 0);
-  const ropes = [0, 1, 2].map((k) => { const mm = new THREE.Mesh(ropeGeo, new THREE.MeshLambertMaterial({ color: k ? '#c96b1a' : '#2a62b8' })); mm.castShadow = true; scene.add(mm); return mm; });
+  const ropes = Array.from({ length: 12 }, (_, k) => { const mm = new THREE.Mesh(ropeGeo, new THREE.MeshLambertMaterial({ color: k ? '#c96b1a' : '#2a62b8' })); mm.castShadow = true; scene.add(mm); return mm; });
   const gaugeGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.42, 14); gaugeGeo.rotateZ(Math.PI / 2);
-  const gauges = [0, 1].map(() => { const gm = new THREE.Mesh(gaugeGeo, new THREE.MeshLambertMaterial({ color: '#e9edf2' })); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.08, 14).rotateZ(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#d63c3c' })); gm.add(band); gm.castShadow = true; scene.add(gm); return gm; });
+  const gauges = Array.from({ length: 6 }, () => { const gm = new THREE.Mesh(gaugeGeo, new THREE.MeshLambertMaterial({ color: '#e9edf2' })); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.08, 14).rotateZ(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#d63c3c' })); gm.add(band); gm.castShadow = true; scene.add(gm); return gm; });
+  // Vinç: yükün ağırlığı (aşağı) ve kanca desteği (yukarı) — ince gri oklar (dengede; bileşkeye katılmaz)
+  const wMat = new THREE.MeshLambertMaterial({ color: '#7b8492' });
+  const wArrows = [-1, 1].map((sg) => { const g = new THREE.Group(); const L = GEOM.WEIGHT * GEOM.SY * 2.2; const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, L, 8), wMat); sh.position.y = L / 2; const hd = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.16, 10), wMat); hd.position.y = L + 0.08; g.add(sh, hd); g.rotation.z = sg < 0 ? Math.PI : 0; g.visible = false; scene.add(g); return g; });
   // İz noktaları (eşit zaman aralıklı; aralık büyüyorsa hızlanıyor) — gerçek ve tahmin
   const markGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.03, 12);
   const marks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: '#56606e' }), 24); marks.count = 0; marks.frustumCulled = false; scene.add(marks);
@@ -132,6 +136,8 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       acts.idle?.play(); scene.add(o);
       chars[key] = { o, mixer, acts, cur: 'idle', until: 0 };
     });
+    // aynı yöne üçüncü çeken: aynı modelin iskeletli kopyası (çoklu kuvvet görevleri)
+    for (const [nk, src] of [['b3', 'b1'], ['o3', 'o1']]) { const g = cs[Object.keys(CHAR).indexOf(src)]; const o = cloneSkinned(chars[src].o); const mixer = new THREE.AnimationMixer(o); const acts = {}; for (const clip of g.animations) acts[clip.name] = mixer.clipAction(clip); acts.idle?.play(); o.visible = false; scene.add(o); chars[nk] = { o, mixer, acts, cur: 'idle', until: 0 }; }
     buildDecor();
     crate = make('crate-strong'); crate.scale.setScalar(1 / 0.6); scene.add(crate);
     ghost = make('crate-strong'); ghost.scale.setScalar(1 / 0.6);
@@ -280,31 +286,35 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     c.acts[c.cur]?.fadeOut(0.2); a.reset().fadeIn(0.2); if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.setLoop(THREE.LoopRepeat, Infinity);
     a.play(); c.cur = name;
   }
+  const TEAM = { pos: ['b1', 'b2', 'b3'], neg: ['o1', 'o2', 'o3'] }; const KIDS = ['b1', 'b2', 'b3', 'o1', 'o2', 'o3'];
+  /** Her kuvveti çeken çocuk: yönünün sıradaki üyesi (teams → tek kuvvete iki çocuk). off: bağlı olmayan robot (halat yok). */
+  function members(m) {
+    const out = []; const used = { pos: 0, neg: 0 };
+    m.forces.forEach((f, i) => { if (f.free && !f.val) return; const side = f.sign > 0 ? 'pos' : 'neg'; const n = m.teams ? 2 : 1;
+      for (let q = 0; q < n; q++) { const r = used[side]++; const k = TEAM[side][r]; if (k) out.push({ k, i, r, s: f.sign > 0 ? 1 : -1, off: f.off }); } });
+    return out;
+  }
+  const zOff = (r) => [0, 0.3, -0.3][r] || 0;
   /** Çocukları ve Ece'yi göreve göre yerleştir (d: sandığın yer değiştirmesi; halatlar sabit boyda çocuklarla birlikte kayar). */
   function placeChars(m, d) {
     if (!loaded) return;
-    const team = (i) => (m.forces[i].sign > 0 ? ['b1', 'b2'] : ['o1', 'o2']);
-    const all = ['b1', 'b2', 'o1', 'o2'];
+    const used = new Set(); const mem = members(m); const base = worldPoint(m, 'crate', 0, null, d);
     if (m.axis === 'x') {
-      const used = new Set();
-      m.forces.forEach((f, i) => {
-        const s = Math.sign(f.sign); const n = m.teams ? 2 : 1; const base = worldPoint(m, 'crate', 0, null, d);
-        team(i).slice(0, n).forEach((k, j) => { const c = chars[k]; used.add(k); c.o.visible = true; c.o.position.set(base[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.95 + j * 0.85), 0, GEOM.LANE_Z + (j ? 0.25 : 0)); c.o.rotation.y = -s * Math.PI / 2; });
-      });
-      for (const k of all) if (!used.has(k)) { const c = chars[k]; c.o.visible = true; const idx = all.indexOf(k); c.o.position.set((idx < 2 ? -1 : 1) * (2.2 + (idx % 2) * 0.9), 0, -4.9); c.o.rotation.y = 0.15; }
+      for (const u of mem) { const c = chars[u.k]; used.add(u.k); c.o.visible = true; c.o.position.set(base[0] + u.s * (0.5 + GEOM.KID * GEOM.SX + 0.95 + u.r * GEOM.MEMBER), 0, GEOM.LANE_Z + zOff(u.r)); c.o.rotation.y = -u.s * Math.PI / 2; }
+      let k2 = 0; for (const k of KIDS) if (!used.has(k)) { const c = chars[k]; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.position.set((k2 < 2 ? -1 : 1) * (2.2 + (k2 % 2) * 0.9), 0, -4.9); c.o.rotation.y = 0.15; k2++; }
       chars.ece.o.position.set(2.6, 0, GEOM.LANE_Z - 3.6); chars.ece.o.rotation.y = -0.25;
     } else {
-      all.forEach((k, idx) => { const c = chars[k]; c.o.visible = true; c.o.position.set((idx < 2 ? -1 : 1) * (2.3 + (idx % 2) * 0.85), 0, GEOM.CRANE_Z + 0.9 + (idx % 2) * 0.5); c.o.rotation.y = (idx < 2 ? 0.5 : -0.5); });
-      chars.ece.o.position.set(1.5, 0, GEOM.CRANE_Z + 1.5); chars.ece.o.rotation.y = -0.35;
-      const o = chars.o1; o.o.position.set(-1.95, 0, GEOM.CRANE_Z + 0.25); o.o.rotation.y = Math.PI / 2; // aşağı halatı makaradan çeken çocuk
+      for (const u of mem) if (u.s < 0) { const c = chars[u.k]; used.add(u.k); c.o.visible = true; c.o.position.set(-1.95 - u.r * 0.8, 0, GEOM.CRANE_Z + 0.25 + u.r * 0.35); c.o.rotation.y = Math.PI / 2; } // aşağı halatı makaradan çeken çocuk(lar)
+      let k2 = 0; for (const k of KIDS) if (!used.has(k)) { const c = chars[k]; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.position.set((k2 < 2 ? 1 : 1.9) + (k2 % 2) * 0.85, 0, GEOM.CRANE_Z + 0.9 + (k2 % 2) * 0.5); c.o.rotation.y = -0.5; k2++; }
+      chars.ece.o.position.set(1.5, 0, GEOM.CRANE_Z + 1.9); chars.ece.o.rotation.y = -0.35;
     }
   }
   function setPose(m) {
     if (!loaded) return;
-    const pulling = m.axis === 'x';
-    for (const k of ['b1', 'b2', 'o1', 'o2']) { const c = chars[k]; if (performance.now() < c.until) continue; const pull = (pulling && c.o.position.z > GEOM.LANE_Z - 0.5) || (!pulling && k === 'o1'); play(c, pull ? 'holding-both' : 'idle');
+    const mem = members(m);
+    for (const k of KIDS) { const c = chars[k]; if (performance.now() < c.until) continue; const u = mem.find((q) => q.k === k); const pull = !!u && !u.off && (m.axis === 'x' || u.s < 0); play(c, pull ? 'holding-both' : 'idle');
       // kuvvetle orantılı geriye yaslanma (büyük kuvvet = daha çok yaslanır)
-      c.o.rotation.order = 'YXZ'; const fi = m.forces.findIndex((f) => (f.sign > 0) === (k[0] === 'b')); c.o.rotation.x = pull && fi >= 0 ? -Math.min(0.22, m.forces[fi].val * 0.016) : 0; }
+      c.o.rotation.order = 'YXZ'; c.o.rotation.x = pull ? -Math.min(0.22, m.forces[u.i].val * 0.016) : 0; }
     if (performance.now() >= chars.ece.until) play(chars.ece, 'idle');
   }
   function drawArrows(m, d, now) {
@@ -315,27 +325,37 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       if (ax === 'x') tv.x += dir * S * 0.5; else tv.y += dir * S * 0.5;
       tq.identity(); tmpM.compose(tv, tq, ts); blocks.setMatrixAt(n, tmpM); blocks.setColorAt(n, tcol.set(color)); n++;
     };
-    const mags = m.forces.map((f) => f.val); const small = Math.min(...mags); const bigI = mags[0] >= mags[1] ? 0 : 1;
-    const pk = m.paired ? 1 : 0; const dg = demoGone(m, now); const gone = dg != null ? dg : Math.min(small, m.pairs || 0); // her dokunuş bir çift (öğrenci eşler)
+    // yön tarafları: aynı yöndeki oklar uç uca; eşleme her iki tarafta sandık yüzünden dışarı doğru sayar
+    const side = [0, 0]; m.forces.forEach((f) => { side[f.sign > 0 ? 0 : 1] += f.val; });
+    const small = m.find ? 0 : Math.min(...side); const bigS = side[0] >= side[1] ? 0 : 1;
+    const dg = demoGone(m, now); const gone = dg != null ? dg : Math.min(small, m.pairs || 0);
+    const seen = [0, 0]; let ci = 0;
     m.forces.forEach((f, i) => {
-      const s = Math.sign(f.sign); const a = worldPoint(m, 'app', i, null, d);
+      const s = f.sign > 0 ? 1 : -1; const si = s > 0 ? 0 : 1; const a = worldPoint(m, 'app', i, null, d); const rank = slot(m, i, s).j;
       for (let k = 0; k < f.val; k++) {
-        const p = m.axis === 'x' ? [a[0] + s * k * S, a[1], a[2]] : [a[0], a[1] + s * k * S, a[2]];
-        const popAge = now - (popT[i] || 0); const popping = k === gone - 1 && popAge < 380 && !still();
-        const cancelled = k < gone && k < small && !popping; const rem = m.paired && m.glow && i === bigI && k >= small;
-        const shake = now - sameT < 450 && i === sameI ? Math.sin(now / 25) * 0.06 : 0; if (shake) { if (m.axis === 'x') p[2] += shake; else p[0] += shake; }
-        put(p, s, 1, popping ? '#ffffff' : (now - sameT < 450 && i === sameI) ? COL.bad : cancelled ? COL.gone : rem ? COL.glow : s > 0 ? COL.pos : COL.neg, popping ? 1 + popAge / 250 : cancelled ? 0.55 : 1);
+        const K = seen[si] + k; const p = m.axis === 'x' ? [a[0] + s * k * S, a[1], a[2]] : [a[0], a[1] + s * k * S, a[2]];
+        const popAge = now - (popT[si] || 0); const popping = K === gone - 1 && popAge < 380 && !still();
+        const cancelled = K < gone && K < small && !popping; const rem = m.paired && m.glow && si === bigS && K >= small && small > 0;
+        const shaking = now - sameT < 450 && si === sameI; const shake = shaking ? Math.sin(now / 25) * 0.06 : 0; if (shake) { if (m.axis === 'x') p[2] += shake; else p[0] += shake; }
+        put(p, s, 1, popping ? '#ffffff' : shaking ? COL.bad : cancelled ? COL.gone : rem ? COL.glow : s > 0 ? (rank % 2 ? COL.pos2 : COL.pos) : (rank % 2 ? COL.neg2 : COL.neg), popping ? 1 + popAge / 250 : cancelled ? 0.55 : 1);
       }
-      const tip = worldPoint(m, 'tip', i, null, d); const cn = cones[i]; cn.visible = f.val > 0;
+      seen[si] += f.val;
+      const cn = cones[ci++]; if (!cn) return; cn.visible = f.val > 0; const tip = worldPoint(m, 'tip', i, null, d);
       cn.position.set(...tip); cn.quaternion.setFromUnitVectors(UP, m.axis === 'x' ? new THREE.Vector3(s, 0, 0) : new THREE.Vector3(0, s, 0));
-      cn.material.color.set(m.paired && pk >= 1 && i !== bigI ? COL.gone : s > 0 ? COL.pos : COL.neg); void small;
+      cn.material.color.set(m.paired && small > 0 && seen[si] <= small ? COL.gone : s > 0 ? (rank % 2 ? COL.pos2 : COL.pos) : (rank % 2 ? COL.neg2 : COL.neg));
     });
-    // Bileşke tahmini (mor) — sandığın üstünde/yanında
-    // Dikey: yükün ağırlığı (gri, aşağı) ve vinç kancasının desteği (gri, yukarı) eşit ve zıt → dengede, bileşkeyi değiştirmez
-    if (m.axis === 'y') { const w = worldPoint(m, 'weight', 0, null, d); for (const sg of [-1, 1]) for (let k = 0; k < GEOM.WEIGHT; k++) put([w[0], w[1] + sg * k * S, w[2]], sg, 1, sg < 0 ? '#6b7280' : '#a3aab5'); }
+    for (; ci < 5; ci++) cones[ci].visible = false;
+    // Dikey: yükün ağırlığı (aşağı) ve kanca desteği (yukarı) — ince gri oklar, sandığın ön sağında (bileşkeyi değiştirmez)
+    const w = worldPoint(m, 'weight', 0, null, d); const C = GEOM.crate[m.axis];
+    wArrows.forEach((g, k) => { g.visible = m.axis === 'y'; if (g.visible) g.position.set(w[0], w[1] + (k ? C.h : -C.h), w[2]); });
+    // Hedef bileşke (bilinmeyen kuvvet görevleri): lila çerçeve blokları; bileşke (mor) onun önünde
+    const tb = m.find ? worldPoint(m, 'targetbase', 0, null, d) : null; const ts0 = Math.sign(m.target || 0);
+    if (tb) for (let k = 0; k < Math.abs(m.target); k++) put(m.axis === 'x' ? [tb[0] + ts0 * k * S, tb[1], tb[2]] : [tb[0], tb[1] + ts0 * k * S, tb[2]], ts0, 1, COL.target, 0.8);
+    const tc = cones[6]; tc.visible = !!tb && m.target !== 0;
+    if (tc.visible) { tc.position.set(...worldPoint(m, 'target', 0, null, d)); tc.quaternion.setFromUnitVectors(UP, m.axis === 'x' ? new THREE.Vector3(ts0, 0, 0) : new THREE.Vector3(0, ts0, 0)); tc.material.color.set(COL.target); }
     const nb = worldPoint(m, 'netbase', 0, null, d); const ns = Math.sign(m.net); const shownNet = m.showNet;
     if (shownNet) for (let k = 0; k < Math.abs(m.net); k++) { const p = m.axis === 'x' ? [nb[0] + ns * k * S, nb[1], nb[2]] : [nb[0], nb[1] + ns * k * S, nb[2]]; put(p, ns, 1, m.result && !m.result.ok ? COL.bad : COL.net); }
-    const nc = cones[2]; nc.visible = shownNet && m.net !== 0;
+    const nc = cones[5]; nc.visible = shownNet && m.net !== 0;
     if (nc.visible) { nc.position.set(...worldPoint(m, 'net', 0, null, d)); nc.quaternion.setFromUnitVectors(UP, m.axis === 'x' ? new THREE.Vector3(ns, 0, 0) : new THREE.Vector3(0, ns, 0)); nc.material.color.set(m.result && !m.result.ok ? COL.bad : COL.net); }
     blocks.count = n; blocks.instanceMatrix.needsUpdate = true; if (blocks.instanceColor) blocks.instanceColor.needsUpdate = true;
   }
@@ -343,28 +363,38 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     if (!crate) return;
     const c = worldPoint(m, 'crate', 0, null, d); const C = GEOM.crate[m.axis];
     crate.position.set(c[0], c[1] - C.h, c[2]); crate.scale.setScalar((C.h * 2) / 0.6);
-    m.forces.forEach((f, i) => {
-      const s = Math.sign(f.sign); const a = worldPoint(m, 'app', i, null, d); const g = worldPoint(m, 'gauge', i, null, d);
-      let end;
-      if (m.axis === 'x') { const kidX = c[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.95); end = [kidX - s * 0.25, 0.72, GEOM.LANE_Z]; segment(ropes[i], [a[0], 0.55, a[2]], end); gauges[i].position.set(c[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.45), 0.62, GEOM.LANE_Z); gauges[i].rotation.set(0, 0, 0); }
-      else { end = s > 0 ? [0, GEOM.CRANE_TOP, GEOM.CRANE_Z] : [0, 0.95, GEOM.CRANE_Z]; segment(ropes[i], a, end); if (s < 0) { segment(ropes[2], end, [-1.7, 0.72, GEOM.CRANE_Z + 0.25]); ropes[2].material.color.set('#c96b1a'); } gauges[i].position.set(0, s > 0 ? (a[1] + end[1]) / 2 + 0.4 : (a[1] + end[1]) / 2, GEOM.CRANE_Z); gauges[i].rotation.set(0, 0, Math.PI / 2); }
-      ropes[i].material.color.set(s > 0 ? '#2a62b8' : '#c96b1a'); gauges[i].visible = true; void g;
-    });
+    let ri = 0, gi = 0; const mem = members(m); const seenI = new Set();
+    for (const u of mem) {
+      if (u.off) continue; const s = u.s;
+      if (m.axis === 'x') {
+        const z = GEOM.LANE_Z + zOff(u.r); const kidX = c[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.95 + u.r * GEOM.MEMBER);
+        segment(ropes[ri], [c[0] + s * C.h, 0.55, z], [kidX - s * 0.25, 0.72, z]); ropes[ri].material.color.set(s > 0 ? '#2a62b8' : '#c96b1a'); ropes[ri++].visible = true;
+        if (!seenI.has(u.i) && gauges[gi]) { seenI.add(u.i); const g = gauges[gi++]; g.position.set(c[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.45 + u.r * GEOM.MEMBER), 0.62, z); g.rotation.set(0, 0, 0); g.visible = true; }
+      } else {
+        const ox = (u.r - 0.5) * 0.2 * (s > 0 ? 1 : 1); const a = [c[0] + ox, c[1] + s * C.h, c[2]];
+        if (s > 0) { segment(ropes[ri], a, [ox, GEOM.CRANE_TOP, GEOM.CRANE_Z]); ropes[ri].material.color.set('#2a62b8'); ropes[ri++].visible = true; }
+        else { const pul = [ox, 0.95, GEOM.CRANE_Z]; segment(ropes[ri], a, pul); ropes[ri].material.color.set('#c96b1a'); ropes[ri++].visible = true; segment(ropes[ri], pul, [-1.7 - u.r * 0.8, 0.72, GEOM.CRANE_Z + 0.25 + u.r * 0.35]); ropes[ri].material.color.set('#c96b1a'); ropes[ri++].visible = true; }
+        if (!seenI.has(u.i) && gauges[gi]) { seenI.add(u.i); const g = gauges[gi++]; const end = s > 0 ? GEOM.CRANE_TOP : 0.95; g.position.set(ox, (a[1] + end) / 2 + (s > 0 ? 0.4 : 0), GEOM.CRANE_Z); g.rotation.set(0, 0, Math.PI / 2); g.visible = true; }
+      }
+    }
+    for (; ri < ropes.length; ri++) ropes[ri].visible = false;
+    for (; gi < gauges.length; gi++) gauges[gi].visible = false;
   }
   /** Model görevde Ece yürür, halatı tutar, bloklar çift çift patlar, geri döner (öğretim gösterimi). */
   function demoPose(m, now) {
     const e = chars.ece; if (!e || !demoT || m.axis !== 'x') return;
     const t = (now - demoT) / 1000; const home = [2.6, 0, GEOM.LANE_Z - 3.6]; const at = [0.9, 0, GEOM.LANE_Z - 0.9];
-    const small = Math.min(...m.forces.map((f) => f.val)); const popEnd = 1.6 + small * 0.55;
+    const small = sideSmall(m); const popEnd = 1.6 + small * 0.55;
     if (still() || t > popEnd + 1.6) { e.o.position.set(...home); e.o.rotation.y = -0.25; return; }
     const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
     if (t < 1.4) { e.o.position.set(...lerp3(home, at, t / 1.4)); e.o.rotation.y = Math.atan2(at[0] - home[0], at[2] - home[2]); play(e, 'walk'); }
     else if (t < popEnd) { e.o.position.set(...at); e.o.rotation.y = 0; play(e, 'holding-both');
-      const k = Math.floor((t - 1.6) / 0.55); if (k >= 0 && k !== e.demoK) { e.demoK = k; popT = [now, now]; m.forces.forEach((f, i) => { const a = worldPoint(m, 'app', i, null, 0); const s = Math.sign(f.sign); emit([a[0] + s * (k + 0.5) * GEOM.SX, a[1], a[2]], 7, 1.6, 1.4); }); } }
+      const k = Math.floor((t - 1.6) / 0.55); if (k >= 0 && k !== e.demoK) { e.demoK = k; popT = [now, now]; if (k < small) for (const si of [0, 1]) emit(worldPoint(m, 'side', si, k + 0.5, 0), 7, 1.6, 1.4); } }
     else { const k2 = Math.min(1, (t - popEnd) / 1.4); e.o.position.set(...lerp3(at, home, k2)); e.o.rotation.y = Math.atan2(home[0] - at[0], home[2] - at[2]); play(e, k2 >= 1 ? 'idle' : 'walk'); }
   }
   /** Gösterimde patlamış blok sayısı (zamanla artar). */
-  const demoGone = (m, now) => { if (!demoT || still()) return null; const small = Math.min(...m.forces.map((f) => f.val)); const t = (now - demoT) / 1000; return Math.max(0, Math.min(small, Math.floor((t - 1.6) / 0.55) + 1)); };
+  const sideSmall = (m) => { if (m.find) return 0; const sd = [0, 0]; m.forces.forEach((f) => { sd[f.sign > 0 ? 0 : 1] += f.val; }); return Math.min(...sd); };
+  const demoGone = (m, now) => { if (!demoT || still()) return null; const small = sideSmall(m); const t = (now - demoT) / 1000; return Math.max(0, Math.min(small, Math.floor((t - 1.6) / 0.55) + 1)); };
   // Kupa rafı (dünyada kalıcı): ahşap raf + her temiz bağımsız görev için altın kupa (puan/jeton yok)
   const RACK = [-4.6, 0, GEOM.LANE_Z - 3.5]; let rack = null;
   const cupGeo = new THREE.LatheGeometry([[0, 0], [0.16, 0], [0.16, 0.05], [0.05, 0.08], [0.05, 0.22], [0.2, 0.3], [0.24, 0.55], [0.2, 0.56], [0.03, 0.34]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
@@ -372,14 +402,14 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   function buildRack() {
     if (rack || !loaded) return; rack = new THREE.Group(); rack.position.set(...RACK);
     const wood = new THREE.MeshLambertMaterial({ color: '#9b5d2e' });
-    for (const y of [0.55, 1.25]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.5), wood); sh.position.y = y; sh.castShadow = true; rack.add(sh); }
-    for (const x of [-1.3, 1.3]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 0.5), wood); lg.position.set(x, 0.7, 0); rack.add(lg); }
+    for (const y of [0.55, 1.25, 1.95]) { const sh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.5), wood); sh.position.y = y; sh.castShadow = true; rack.add(sh); }
+    for (const x of [-1.3, 1.3]) { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.1, 0.5), wood); lg.position.set(x, 1.05, 0); rack.add(lg); }
     const sign = make('sign'); if (sign) { sign.position.set(1.7, 0, 0.2); sign.scale.setScalar(1.6); rack.add(sign); }
     scene.add(rack);
   }
   function setTrophies(n, now) {
     if (!loaded) return; buildRack();
-    while (trophies.length < n) { const k = trophies.length; const o = new THREE.Mesh(cupGeo, cupMat); o.castShadow = true; o.scale.setScalar(1.5); const row = k < 3 ? 0 : 1; o.userData.base = row ? 1.3 : 0.6; o.position.set(RACK[0] - 0.85 + (k % 3) * 0.85, o.userData.base - 2, RACK[2]); scene.add(o); trophies.push({ o, t0: now }); emit([o.position.x, o.userData.base + 0.4, RACK[2]], 18, 2, 2.2); }
+    while (trophies.length < Math.min(9, n)) { const k = trophies.length; const o = new THREE.Mesh(cupGeo, cupMat); o.castShadow = true; o.scale.setScalar(1.5); const row = Math.floor(k / 3); o.userData.base = 0.6 + row * 0.7; o.position.set(RACK[0] - 0.85 + (k % 3) * 0.85, o.userData.base - 2, RACK[2]); scene.add(o); trophies.push({ o, t0: now }); emit([o.position.x, o.userData.base + 0.4, RACK[2]], 18, 2, 2.2); }
     trophyN = n;
   }
   function riseTrophies(now) { for (const tr of trophies) { const k = still() ? 1 : Math.min(1, (now - tr.t0) / 1200); const b = tr.o.userData.base; tr.o.position.y = b - (1 - Math.pow(k, 0.5)) * 1.2; tr.o.visible = k > 0.05; tr.o.rotation.y = now / 900; } }
@@ -394,11 +424,11 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     } else if (needFit) { fit(); needFit = false; }
     if (model.paired && !lastPaired) pairT = now; lastPaired = model.paired;
     // eşleme pufu: her yeni çift iki bloğu birden patlatır
-    if ((model.pairs || 0) > lastPairs && !model.demoT) { const g = model.pairs; const n = g - lastPairs; popT = [now, now]; if (!still()) model.forces.forEach((f, i) => { const a = worldPoint(model, 'app', i, null, 0); const s = Math.sign(f.sign); const S = model.axis === 'x' ? GEOM.SX : GEOM.SY; for (let k = g - n; k < g; k++) emit(model.axis === 'x' ? [a[0] + s * (k + 0.5) * S, a[1], a[2]] : [a[0], a[1] + s * (k + 0.5) * S, a[2]], 6, 1.6, 1.4); }); }
+    if ((model.pairs || 0) > lastPairs && !model.demoT) { const g = model.pairs; const n = g - lastPairs; popT = [now, now]; if (!still()) for (const si of [0, 1]) for (let k = g - n; k < g; k++) emit(worldPoint(model, 'side', si, k + 0.5, 0), 6, 1.6, 1.4); }
     lastPairs = model.pairs || 0;
     if ((model.sameTries || 0) > lastSame) { sameT = now; sameI = model.sameI || 0; if (chars.ece) { play(chars.ece, 'emote-no', true); chars.ece.until = now + 1200; } }
     lastSame = model.sameTries || 0;
-    if (model.demoT && model.demoT !== demoT) { demoT = model.demoT; if (chars.ece) { chars.ece.demoK = -1; chars.ece.until = now + (3.4 + Math.min(...model.forces.map((f) => f.val)) * 0.55) * 1000; } }
+    if (model.demoT && model.demoT !== demoT) { demoT = model.demoT; if (chars.ece) { chars.ece.demoK = -1; chars.ece.until = now + (3.4 + sideSmall(model) * 0.55) * 1000; } }
     if ((model.trophies || 0) !== trophyN) setTrophies(model.trophies || 0, now);
     const tok = model.result ? model.result.tok : null;
     if (tok !== resTok) {
@@ -438,7 +468,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       if (t >= run.tEnd && !run.cheered) {
         speed.count = 0; if (run.ok && !still()) { const c0 = worldPoint(cur, 'crate', 0, null, d); emit([c0[0], c0[1], c0[2]], 24, 3, 2.2); }
         run.cheered = true;
-        if (run.ok) { for (const k of ['ece', 'b1', 'b2', 'o1', 'o2']) { const c = chars[k]; if (!c) continue; const winner = cur.axis === 'y' || k === 'ece' || (Math.sign(run.net) > 0 ? k[0] === 'b' : k[0] === 'o'); if (winner) { play(c, 'emote-yes', true); c.until = now + (still() ? 0 : 1600); } } }
+        if (run.ok) { for (const k of ['ece', ...KIDS]) { const c = chars[k]; if (!c || !c.o.visible) continue; const winner = cur.axis === 'y' || k === 'ece' || (Math.sign(run.net) > 0 ? k[0] === 'b' : k[0] === 'o'); if (winner) { play(c, 'emote-yes', true); c.until = now + (still() ? 0 : 1600); } } }
         else if (chars.ece) { play(chars.ece, 'emote-no', true); chars.ece.until = now + (still() ? 0 : 1600); }
       }
       setGoal();
@@ -463,7 +493,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     ok: true, ready,
     update,
     resize(b) { if (b.x !== box.x || b.y !== box.y || b.w !== box.w || b.h !== box.h || innerWidth !== VW || innerHeight !== VH) { Object.assign(box, b); needFit = true; if (cur) { fit(); needFit = false; } } },
-    celebrate() { celebrating = true; axis = 'x'; BASE = BASES.x; follow = 0; wide = 0; run = null; if (ghost) ghost.visible = false; buildRack(); blocks.count = 0; speed.count = 0; marks.count = 0; gmarks.count = 0; for (const o of [...ropes, ...cones, ...gauges]) o.visible = false;
+    celebrate() { celebrating = true; axis = 'x'; BASE = BASES.x; follow = 0; wide = 0; run = null; if (ghost) ghost.visible = false; buildRack(); blocks.count = 0; speed.count = 0; marks.count = 0; gmarks.count = 0; for (const o of [...ropes, ...cones, ...gauges, ...wArrows]) o.visible = false; for (const k of ['b3', 'o3']) if (chars[k]) chars[k].o.visible = false;
       // kazanan takım + Ece kupa rafının önünde; kamera rafı ve takımı birlikte çerçeveler
       ['ece', 'b1', 'b2', 'o1', 'o2'].forEach((k, i) => { const c = chars[k]; if (!c) return; c.o.visible = true; c.o.rotation.set(0, 0, 0); c.o.position.set(RACK[0] + 2.0 + i * 0.85, 0, RACK[2] + 0.9 + (i % 2) * 0.35); c.o.rotation.y = -0.35; });
       Object.assign(goal, { tx: RACK[0] + 2.2, ty: 1.0, tz: RACK[2] + 0.6, dist: fitD.x * 0.62 }); camMoved = true; const all = Object.values(chars); for (const c of all) { play(c, 'emote-yes'); c.until = performance.now() + 1e9; } const cols = new Float32Array(SN * 3); const pal = [[1, 0.82, 0.25], [0.18, 0.5, 0.88], [0.94, 0.5, 0.11], [0.55, 0.25, 0.85], [1, 1, 1]]; for (let i = 0; i < SN; i++) cols.set(pal[i % pal.length], i * 3); snowGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); snow.material.vertexColors = true; snow.material.size = 0.16; snow.material.needsUpdate = true; },
