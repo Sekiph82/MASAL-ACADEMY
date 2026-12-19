@@ -1611,9 +1611,7 @@
     }
    ],
    "primary": "G06-03-02",
-   "secondary": [
-    "G06-03-04"
-   ]
+   "secondary": []
   },
   {
    "code": "T.O.6.20",
@@ -1671,7 +1669,6 @@
    "secondary": [
     "G06-03-01",
     "G06-03-03",
-    "G06-03-04",
     "G06-03-05"
    ]
   },
@@ -2608,8 +2605,7 @@
    ],
    "primary": "G06-03-05",
    "secondary": [
-    "G06-03-03",
-    "G06-03-04"
+    "G06-03-03"
    ]
   },
   {
@@ -3346,7 +3342,6 @@
    ],
    "primary": "G06-03-03",
    "secondary": [
-    "G06-03-04",
     "G06-03-17"
    ]
   },
@@ -3920,19 +3915,14 @@
   {
    "id": "G06-03-04",
    "name": "Deyimler Ülkesi",
-   "topic": "Deyimler",
+   "topic": "Açık ve örtük ifade",
    "currentScopeFlag": "IN",
    "primary": [
     "T.K.6.21",
     "T.Y.6.16"
    ],
    "primaryLanguageStructures": [],
-   "secondary": [
-    "T.O.6.20",
-    "T.K.6.20",
-    "T.Y.6.15",
-    "T.O.6.19"
-   ],
+   "secondary": [],
    "outOfScope": [
     {
      "item": "Deyim-anlam eşleştirme / deyim sözlüğü ezberi (ana döngü olarak)",
@@ -3947,7 +3937,11 @@
     "söz sanatı tanıma okuma döngüsü (G06-03-02)",
     "eş-zıt değiştirme (G06-03-03)"
    ],
-   "ownerApprovalNeeded": ""
+   "ownerApprovalNeeded": "",
+   "notes": [
+    "Kapsam: açık/örtük ifade kullanımı (T.Y.6.16, T.K.6.21; yalnız 5. tema s.115–117). Deyim a bileşeninin bir öğesi; deyim tanıma/anlamı 5. sınıf (T.O.5.20, s.42). Atasözü → G06-03-05. Konu etiketi 'Açık ve örtük ifade' (oyun adı korunur).",
+    "İkinciller T.O.6.19, T.O.6.20, T.K.6.20, T.Y.6.15 çıkarıldı (02/03/05 döngülerine kayıyordu). Kese deyim anlamları öğretmen incelemesine işaretli."
+   ]
   },
   {
    "id": "G06-03-05",
