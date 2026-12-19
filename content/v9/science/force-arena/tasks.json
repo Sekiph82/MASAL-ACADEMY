@@ -25,7 +25,8 @@
         "004",
         "005",
         "006"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 2,
@@ -37,7 +38,8 @@
         "010",
         "011",
         "012"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 3,
@@ -51,7 +53,8 @@
         "018",
         "019",
         "020"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 4,
@@ -63,7 +66,8 @@
         "024",
         "025",
         "026"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 5,
@@ -75,7 +79,8 @@
         "030",
         "031",
         "032"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 6,
@@ -89,7 +94,8 @@
         "038",
         "039",
         "040"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 7,
@@ -101,7 +107,8 @@
         "044",
         "045",
         "046"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 8,
@@ -113,7 +120,8 @@
         "050",
         "051",
         "052"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 9,
@@ -125,7 +133,8 @@
         "056",
         "057",
         "058"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 10,
@@ -137,7 +146,8 @@
         "062",
         "063",
         "064"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 11,
@@ -149,7 +159,8 @@
         "068",
         "069",
         "070"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 12,
@@ -161,7 +172,8 @@
         "074",
         "075",
         "076"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 13,
@@ -173,7 +185,8 @@
         "080",
         "081",
         "082"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 14,
@@ -185,7 +198,8 @@
         "086",
         "087",
         "088"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 15,
@@ -197,7 +211,8 @@
         "092",
         "093",
         "094"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 16,
@@ -209,7 +224,8 @@
         "098",
         "099",
         "100"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 17,
@@ -221,7 +237,8 @@
         "104",
         "105",
         "106"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 18,
@@ -233,7 +250,8 @@
         "110",
         "111",
         "112"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 19,
@@ -245,7 +263,8 @@
         "116",
         "117",
         "118"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 20,
@@ -257,7 +276,8 @@
         "122",
         "123",
         "124"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 21,
@@ -269,7 +289,8 @@
         "128",
         "129",
         "130"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 22,
@@ -281,7 +302,8 @@
         "134",
         "135",
         "136"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 23,
@@ -293,7 +315,8 @@
         "140",
         "141",
         "142"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 24,
@@ -305,7 +328,8 @@
         "146",
         "147",
         "148"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 25,
@@ -317,7 +341,8 @@
         "152",
         "153",
         "154"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 26,
@@ -329,7 +354,8 @@
         "158",
         "159",
         "160"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 27,
@@ -341,7 +367,8 @@
         "164",
         "165",
         "166"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 28,
@@ -355,7 +382,8 @@
         "172",
         "173",
         "174"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 29,
@@ -367,7 +395,8 @@
         "178",
         "179",
         "180"
-      ]
+      ],
+      "phase": "learn"
     },
     {
       "level": 30,
@@ -385,7 +414,8 @@
         "190",
         "191",
         "192"
-      ]
+      ],
+      "phase": "exam"
     },
     {
       "level": 31,
@@ -399,1633 +429,2355 @@
         "198",
         "199",
         "200"
-      ]
+      ],
+      "phase": "exam"
     }
   ],
   "tasks": [
     {
       "id": "001",
       "level": 1,
+      "phase": "model",
       "question": "Arena girişindeki sandığı ileri iterek işaretli alana götür.",
       "solution": "İtme kuvveti cismin itilme yönünde hareket etmesini sağlayabilir.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "002",
       "level": 1,
+      "phase": "guided",
       "question": "Halat bağlı sandığı kendine çekerek güvenli bölgeye getir.",
       "solution": "Çekme kuvvetinin etkisini keşfet.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pull",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "003",
       "level": 1,
+      "phase": "guided",
       "question": "Alışveriş arabası, kapı, çekmece ve halatı çalıştır; kuvvetleri itme ve çekme olarak sınıflandır.",
       "solution": "Günlük hayatta itme ve çekmeyi ayırt et.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pull",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "004",
       "level": 1,
+      "phase": "partial",
       "question": "Kapıyı önce iterek sonra çekerek aç; yönleri karşılaştır.",
       "solution": "Aynı cisme farklı yönlerde kuvvet uygulanabilir.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pull",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "005",
       "level": 1,
+      "phase": "independent",
       "question": "Robotun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
       "solution": "Amaca uygun çekme kuvveti oluştur.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "006",
       "level": 1,
+      "phase": "transfer",
       "question": "İki robotun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.",
       "solution": "İtme ve çekme aynı yönde hareket oluşturabilir.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pull",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "007",
       "level": 2,
+      "phase": "model",
       "question": "Duran oyuncak arabayı kuvvet uygulayarak hareket ettir.",
       "solution": "Kuvvet duran cismi hareket ettirebilir.",
       "skill": "Kuvvetin etkileri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "accelerate",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "008",
       "level": 2,
+      "phase": "guided",
       "question": "Hareket eden topu ters yönlü kuvvetle durdur.",
       "solution": "Kuvvet hareket eden cismi durdurabilir.",
       "skill": "Kuvvetin etkileri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "009",
       "level": 2,
+      "phase": "guided",
       "question": "İlerleyen yarış arabasına hareket yönünde net kuvvet uygula.",
       "solution": "Araba hızlanabilir.",
       "skill": "Kuvvetin etkileri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "turn",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "010",
       "level": 2,
+      "phase": "partial",
       "question": "Hedefe hızlı yaklaşan arabayı ters yönlü net kuvvetle yavaşlat.",
       "solution": "Araba başlangıçta yavaşlar.",
       "skill": "Kuvvetin etkileri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "011",
       "level": 2,
+      "phase": "independent",
       "question": "İlerleyen topa uygun yönde kuvvet uygulayarak farklı hedefe yönlendir.",
       "solution": "Kuvvet hareket yönünü değiştirebilir.",
       "skill": "Kuvvetin etkileri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "turn",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "012",
       "level": 2,
+      "phase": "transfer",
       "question": "Sünger, oyun hamuru ve yaya kuvvet uygula; kaldırınca değişimleri karşılaştır.",
       "solution": "Şekil değişimi geçici veya kalıcı olabilir.",
       "skill": "Kuvvetin etkileri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "squash",
+      "obj": "sekil_tezgahi",
+      "does": "Öğrenci sünger, hamur ya da yaya kuvvet uygular; şekil değişimi görünür, kuvvet kalkınca kalıcı mı geçici mi olduğu izlenir."
     },
     {
       "id": "013",
       "level": 3,
+      "phase": "model",
       "question": "Cetvel, termometre, terazi ve dinamometreden kuvvet ölçme aracını seç.",
       "solution": "Dinamometre.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "read",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "014",
       "level": 3,
+      "phase": "guided",
       "question": "Dinamometreye doğru ölçü birimini yerleştir.",
       "solution": "Newton (N).",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "read",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "015",
       "level": 3,
+      "phase": "guided",
       "question": "Her bölmesi 1 N olan dinamometrenin dördüncü bölmesini oku.",
       "solution": "4 N.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "read",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "016",
       "level": 3,
+      "phase": "partial",
       "question": "Her bölmesi 2 N olan dinamometrenin beşinci bölmesini oku.",
       "solution": "10 N.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "read",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "017",
       "level": 3,
+      "phase": "independent",
       "question": "0–10 N aralığı on eşit bölmeli dinamometrenin yedinci bölmesini oku.",
       "solution": "7 N.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "read",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "018",
       "level": 3,
+      "phase": "independent",
       "question": "18 N ölçmek için 5, 10 ve 30 N kapasiteli dinamometrelerden seç.",
       "solution": "30 N kapasiteli araç.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "hang",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "019",
       "level": 3,
+      "phase": "independent",
       "question": "Kuvvet yokken 2 N gösteren dinamometreyi ayarla.",
       "solution": "Sıfır ayarını kontrol et.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "calibrate",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "020",
       "level": 3,
+      "phase": "transfer",
       "question": "Aynı dinamometreye 3, 6 ve 9 N uygula; esneklik sınırı içinde uzamayı karşılaştır.",
       "solution": "Kuvvet arttıkça uzama artar.",
       "skill": "Dinamometre ve Newton",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "read",
+      "obj": "yay_dinamometre",
+      "does": "Dinamometre yayı uzar, ibre kadranda döner; öğrenci ibreyi okur ya da sıfırını ayarlar."
     },
     {
       "id": "021",
       "level": 4,
+      "phase": "model",
       "question": "Robotun sandığa temas ettiği noktayı işaretle.",
       "solution": "Uygulama noktası.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "attach",
+      "obj": "halat_kancasi",
+      "does": "Halat seçilen noktaya kancalanır; kuvvet oku o noktadan başlar ve sandık o noktadan çekilir."
     },
     {
       "id": "022",
       "level": 4,
+      "phase": "guided",
       "question": "Sandığın sol yüzeyinin ortasına sağa yönelen kuvvet oku yerleştir.",
       "solution": "Ok uygulama noktasından başlar.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "attach",
+      "obj": "halat_kancasi",
+      "does": "Halat seçilen noktaya kancalanır; kuvvet oku o noktadan başlar ve sandık o noktadan çekilir."
     },
     {
       "id": "023",
       "level": 4,
+      "phase": "guided",
       "question": "Halatın arabaya bağlandığı noktayı ve çekme yönünü ayrı göster.",
       "solution": "Nokta ve yön ayrı özelliklerdir.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "attach",
+      "obj": "halat_kancasi",
+      "does": "Halat seçilen noktaya kancalanır; kuvvet oku o noktadan başlar ve sandık o noktadan çekilir."
     },
     {
       "id": "024",
       "level": 4,
+      "phase": "partial",
       "question": "Sandığa uygulanan kuvvetin yanlış çizilmiş başlangıç noktasını düzelt.",
       "solution": "Ok uygulama noktasından başlamalı.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "attach",
+      "obj": "halat_kancasi",
+      "does": "Halat seçilen noktaya kancalanır; kuvvet oku o noktadan başlar ve sandık o noktadan çekilir."
     },
     {
       "id": "025",
       "level": 4,
+      "phase": "independent",
       "question": "İki robotun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.",
       "solution": "Farklı noktalardan kuvvet uygulanabilir.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "attach",
+      "obj": "halat_kancasi",
+      "does": "Halat seçilen noktaya kancalanır; kuvvet oku o noktadan başlar ve sandık o noktadan çekilir."
     },
     {
       "id": "026",
       "level": 4,
+      "phase": "transfer",
       "question": "Üç şemadan gerçek uygulama noktalarıyla uyumlu olanı seç ve gerekçelendir.",
       "solution": "Uygulama noktalarını doğru yorumla.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "attach",
+      "obj": "halat_kancasi",
+      "does": "Halat seçilen noktaya kancalanır; kuvvet oku o noktadan başlar ve sandık o noktadan çekilir."
     },
     {
       "id": "027",
       "level": 5,
+      "phase": "model",
       "question": "Robot kuvvetini 3 N'dan 6 N'a yükselt; dinamometreyi gözlemle.",
       "solution": "Kuvvet büyüklüğü ölçülebilir.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "028",
       "level": 5,
+      "phase": "guided",
       "question": "4 N ve 9 N uygulayan robotları karşılaştır.",
       "solution": "9 N > 4 N.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "029",
       "level": 5,
+      "phase": "guided",
       "question": "2, 7 ve 5 N kuvvetlerini küçükten büyüğe sırala.",
       "solution": "2 < 5 < 7 N.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "030",
       "level": 5,
+      "phase": "partial",
       "question": "Her birimi 2 N olan çizimde 8 N oku oluştur.",
       "solution": "Dört birim.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "031",
       "level": 5,
+      "phase": "independent",
       "question": "Sağa ve sola 6 N kuvvet oluştur; büyüklüklerini karşılaştır.",
       "solution": "Büyüklükler eşit.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "032",
       "level": 5,
+      "phase": "transfer",
       "question": "12 N kuvvet 4 N kuvvetin kaç katıdır?",
       "solution": "3 kat.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "033",
       "level": 6,
+      "phase": "model",
       "question": "Sandığa sağa 5 N kuvvet uygula; yönünü belirt.",
       "solution": "Sağ.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "034",
       "level": 6,
+      "phase": "guided",
       "question": "Sandığa sola 5 N uygula; doğrultusunu belirt.",
       "solution": "Yatay, sol.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "035",
       "level": 6,
+      "phase": "guided",
       "question": "Yük kaldırma robotuna yukarı 8 N uygulat.",
       "solution": "Düşey, yukarı.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "036",
       "level": 6,
+      "phase": "partial",
       "question": "Aşağı ve yukarı kuvvetleri aynı doğrultu grubuna koy.",
       "solution": "Düşey.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "037",
       "level": 6,
+      "phase": "independent",
       "question": "Sağ, sol, yukarı, aşağı kuvvetleri doğrultularına göre sınıflandır.",
       "solution": "Yatay: sağ ve sol; düşey: yukarı ve aşağı.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "sort",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "038",
       "level": 6,
+      "phase": "independent",
       "question": "Doğu ve batı yönlü kuvvetlerin yön ve doğrultularını karşılaştır.",
       "solution": "Zıt yön, aynı doğrultu.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "039",
       "level": 6,
+      "phase": "independent",
       "question": "Sağ ve sol kuvvetlerin farklı doğrultuda olduğunu söyleyen robotu düzelt.",
       "solution": "Yön ve doğrultu farklı kavramlardır.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "040",
       "level": 6,
+      "phase": "transfer",
       "question": "Verilen dört kuvvetin uygulama noktası, büyüklüğü, yönü ve doğrultusunu tanımla.",
       "solution": "Dört özelliği eksiksiz yorumla.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "041",
       "level": 7,
+      "phase": "model",
       "question": "Her kare 1 N iken sağa 5 N ok çiz.",
       "solution": "Beş kare sağa.",
       "skill": "Ölçekli kuvvet okları",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "042",
       "level": 7,
+      "phase": "guided",
       "question": "Her kare 2 N iken sola 10 N ok çiz.",
       "solution": "Beş kare sola.",
       "skill": "Ölçekli kuvvet okları",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "043",
       "level": 7,
+      "phase": "guided",
       "question": "Her kare 3 N iken yukarı 12 N ok çiz.",
       "solution": "Dört kare yukarı.",
       "skill": "Ölçekli kuvvet okları",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "044",
       "level": 7,
+      "phase": "partial",
       "question": "Her kare 2 N iken 4 N ve 8 N okları göster.",
       "solution": "İki ve dört kare.",
       "skill": "Ölçekli kuvvet okları",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "045",
       "level": 7,
+      "phase": "independent",
       "question": "Eşit büyüklükte zıt yönlü iki ok oluştur.",
       "solution": "Eşit uzunluk, zıt yön.",
       "skill": "Ölçekli kuvvet okları",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "046",
       "level": 7,
+      "phase": "transfer",
       "question": "Her kare 2 N iken altı karelik okun büyüklüğünü hesapla.",
       "solution": "12 N.",
       "skill": "Ölçekli kuvvet okları",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "047",
       "level": 8,
+      "phase": "model",
       "question": "Her kare 2 N, ok üç kare sağa; büyüklük, yön ve doğrultuyu belirle.",
       "solution": "6 N, sağ, yatay.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "fix_arrow",
+      "obj": "sema_tahtasi",
+      "does": "Hatalı şemadaki ok seçilip düzeltilir; düzeltilen şemaya göre sandık arenada yeniden hareket eder."
     },
     {
       "id": "048",
       "level": 8,
+      "phase": "guided",
       "question": "4 N ve 8 N okları eşit çizilmiş; düzelt.",
       "solution": "8 N oku iki kat uzun olmalı.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "fix_arrow",
+      "obj": "sema_tahtasi",
+      "does": "Hatalı şemadaki ok seçilip düzeltilir; düzeltilen şemaya göre sandık arenada yeniden hareket eder."
     },
     {
       "id": "049",
       "level": 8,
+      "phase": "guided",
       "question": "Sandık sola çekilirken sağa çizilmiş oku düzelt.",
       "solution": "Sola yönelt.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "fix_arrow",
+      "obj": "sema_tahtasi",
+      "does": "Hatalı şemadaki ok seçilip düzeltilir; düzeltilen şemaya göre sandık arenada yeniden hareket eder."
     },
     {
       "id": "050",
       "level": 8,
+      "phase": "partial",
       "question": "Uygulama noktası, ölçek ve yönü eksik şemayı tamamla.",
       "solution": "Eksiksiz kuvvet gösterimi.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "fix_arrow",
+      "obj": "sema_tahtasi",
+      "does": "Hatalı şemadaki ok seçilip düzeltilir; düzeltilen şemaya göre sandık arenada yeniden hareket eder."
     },
     {
       "id": "051",
       "level": 8,
+      "phase": "independent",
       "question": "8 N kuvveti 1 kare=1 N ve 1 kare=2 N ölçeklerinde karşılaştır.",
       "solution": "Sekiz ve dört kare; kuvvetler eşit.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "fix_arrow",
+      "obj": "sema_tahtasi",
+      "does": "Hatalı şemadaki ok seçilip düzeltilir; düzeltilen şemaya göre sandık arenada yeniden hareket eder."
     },
     {
       "id": "052",
       "level": 8,
+      "phase": "transfer",
       "question": "Uzun okun daha uzun yol anlamına geldiğini söyleyen robotu düzelt.",
       "solution": "Ok uzunluğu kuvvet büyüklüğünü gösterir.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "fix_arrow",
+      "obj": "sema_tahtasi",
+      "does": "Hatalı şemadaki ok seçilip düzeltilir; düzeltilen şemaya göre sandık arenada yeniden hareket eder."
     },
     {
       "id": "053",
       "level": 9,
+      "phase": "model",
       "question": "Sandığı sağa 3 N ve 4 N ile it; toplam etkiyi tahmin et.",
       "solution": "7 N sağa.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_team",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "054",
       "level": 9,
+      "phase": "guided",
       "question": "Arabayı sola 5 N ve 6 N ile çek; bileşkeyi oluştur.",
       "solution": "11 N sola.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_team",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "055",
       "level": 9,
+      "phase": "guided",
       "question": "Yukarı 8 N ve 7 N kuvvetleri birleştir.",
       "solution": "15 N yukarı.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "hoist",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "056",
       "level": 9,
+      "phase": "partial",
       "question": "Aynı yönlü 2 N ve 9 N oklarını uç uca yerleştir.",
       "solution": "11 N aynı yönde.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_team",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "057",
       "level": 9,
+      "phase": "independent",
       "question": "Sağa 6 N ve 6 N uygulayan iki robotu tek robotla eşdeğer yap.",
       "solution": "12 N sağa.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_team",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "058",
       "level": 9,
+      "phase": "transfer",
       "question": "Aynı yönlü pozitif büyüklükte iki kuvvetin bileşkesi herhangi birinden küçük olabilir mi? Deney yap.",
       "solution": "Hayır; her birinden büyüktür.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_team",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "059",
       "level": 10,
+      "phase": "model",
       "question": "Sağa toplam 15 N gerekiyor; ilk robot 9 N, ikinciyi ayarla.",
       "solution": "6 N sağa.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "060",
       "level": 10,
+      "phase": "guided",
       "question": "Kaldırma robotları toplam 24 N; ilki 10 N, ikinciyi bul.",
       "solution": "14 N yukarı.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "remove",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "061",
       "level": 10,
+      "phase": "guided",
       "question": "18 N sağ bileşke için iki farklı kombinasyon tasarla.",
       "solution": "Örnek 8+10 ve 6+12 N.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "062",
       "level": 10,
+      "phase": "partial",
       "question": "Üç robot arasından 4 N ve 7 N olanları seçip 11 N sağ oluştur.",
       "solution": "4+7=11 N sağa.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "063",
       "level": 10,
+      "phase": "independent",
       "question": "Aynı yönlü 8 N ve 3 N bileşkesini 5 N bulan robotu düzelt.",
       "solution": "11 N.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "064",
       "level": 10,
+      "phase": "transfer",
       "question": "Sağa 12 N ve 5 N uygulayanlardan ikinciyi kaldır.",
       "solution": "17 N'dan 12 N'a düşer; yön değişmez.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "remove",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "065",
       "level": 11,
+      "phase": "model",
       "question": "Sağa 7 N, sola 4 N; bileşkeyi hesapla.",
       "solution": "3 N sağa.",
       "skill": "Zıt yönlü kuvvet farkı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "066",
       "level": 11,
+      "phase": "guided",
       "question": "Sağa 3 N, sola 7 N; bileşkeyi çiz.",
       "solution": "4 N sola.",
       "skill": "Zıt yönlü kuvvet farkı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "067",
       "level": 11,
+      "phase": "guided",
       "question": "Yukarı 9 N, aşağı 4 N; karşılaştır.",
       "solution": "5 N yukarı.",
       "skill": "Zıt yönlü kuvvet farkı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "hoist",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "068",
       "level": 11,
+      "phase": "partial",
       "question": "Yukarı 6 N, aşağı 14 N; bileşkeyi bul.",
       "solution": "8 N aşağı.",
       "skill": "Zıt yönlü kuvvet farkı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "hoist",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "069",
       "level": 11,
+      "phase": "independent",
       "question": "Halat takımları 9 N ve 11 N zıt yönlü; bileşkeyi göster.",
       "solution": "2 N büyük kuvvet yönünde.",
       "skill": "Zıt yönlü kuvvet farkı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "070",
       "level": 11,
+      "phase": "transfer",
       "question": "Zıt 10 N ve 4 N oklarını eşleştirip kalanı göster.",
       "solution": "6 N büyük kuvvet yönünde.",
       "skill": "Zıt yönlü kuvvet farkı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "071",
       "level": 12,
+      "phase": "model",
       "question": "Sağa 12 N, sola 5 N; sol kuvveti 3 N artır.",
       "solution": "4 N sağa.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "072",
       "level": 12,
+      "phase": "guided",
       "question": "Sağa 6 N, sola 10 N; sağı 13 N'a çıkar.",
       "solution": "Önce 4 N sola, sonra 3 N sağa.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "073",
       "level": 12,
+      "phase": "guided",
       "question": "Sağa 9 N, sola 9 N; bileşkeyi bul.",
       "solution": "0 N.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "074",
       "level": 12,
+      "phase": "partial",
       "question": "Zıt 14 N ve 6 N kuvveti 20 N bulan robotu düzelt.",
       "solution": "8 N büyük kuvvet yönünde.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "075",
       "level": 12,
+      "phase": "independent",
       "question": "Zıt kuvvetler her zaman birbirini yok eder iddiasını iki deneyle sına.",
       "solution": "6 ve 6 dengeler; 6 ve 4 dengelemez.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "076",
       "level": 12,
+      "phase": "transfer",
       "question": "Bileşke 4 N sola, sağ kuvvet 7 N; solu bul.",
       "solution": "11 N sola.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pair",
+      "obj": "halat_takimi",
+      "does": "Takımların blokları halatta dizilir; zıt bloklar çift çift silinir, kalan sarı bloklar bileşkeyi oluşturur ve sandık o yöne gider."
     },
     {
       "id": "077",
       "level": 13,
+      "phase": "model",
       "question": "Sağa 2, 4, 6 N kuvvet uygula.",
       "solution": "12 N sağa.",
       "skill": "Çoklu kuvvetler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "078",
       "level": 13,
+      "phase": "guided",
       "question": "Sağa 5 ve 7 N, sola 4 N.",
       "solution": "8 N sağa.",
       "skill": "Çoklu kuvvetler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "079",
       "level": 13,
+      "phase": "guided",
       "question": "Sağa 10 N, sola 3 ve 9 N.",
       "solution": "2 N sola.",
       "skill": "Çoklu kuvvetler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "080",
       "level": 13,
+      "phase": "partial",
       "question": "Sağa 4 ve 6 N, sola 2 ve 5 N.",
       "solution": "3 N sağa.",
       "skill": "Çoklu kuvvetler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "081",
       "level": 13,
+      "phase": "independent",
       "question": "Yukarı 8 ve 6 N, aşağı 5 ve 4 N.",
       "solution": "5 N yukarı.",
       "skill": "Çoklu kuvvetler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "082",
       "level": 13,
+      "phase": "transfer",
       "question": "Sağa 3 ve 7 N, sola 4 ve 6 N.",
       "solution": "0 N.",
       "skill": "Çoklu kuvvetler",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "083",
       "level": 14,
+      "phase": "model",
       "question": "Üç robotun 15 N sağ bileşkesini tek robotla oluştur.",
       "solution": "15 N sağa; bileşke toplam etkiyi temsil eder.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "084",
       "level": 14,
+      "phase": "guided",
       "question": "Sağa 8 ve 3 N, sola 5 N; ölçekli bileşke çiz.",
       "solution": "6 N sağa.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "085",
       "level": 14,
+      "phase": "guided",
       "question": "Sağa 4 N, sola 5 ve 7 N; bileşkeyi göster.",
       "solution": "8 N sola.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "086",
       "level": 14,
+      "phase": "partial",
       "question": "Sıfır bileşkeye yanlış çizilen 5 N sağ oku düzelt.",
       "solution": "0 N; belirli yön yok.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "087",
       "level": 14,
+      "phase": "independent",
       "question": "İki kombinasyonla 8 N sağ bileşke üret.",
       "solution": "5+3 veya 12−4 N.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "088",
       "level": 14,
+      "phase": "transfer",
       "question": "Eşit büyüklükte fakat zıt yönlü bileşkelerin etkilerini karşılaştır.",
       "solution": "Yönleri farklıdır.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "drag_arrow",
+      "obj": "kuvvet_oku",
+      "does": "Öğrenci okun ucunu sürükler; blok sayısı büyüklüğü, ok yönü doğrultu ve yönü gösterir; ölçek çizgisi okunur."
     },
     {
       "id": "089",
       "level": 15,
+      "phase": "model",
       "question": "6 N sağ ve 2 N sol kuvvetli sandığa robot ekleyerek 10 N sağ net kuvvet oluştur.",
       "solution": "6 N sağa ekle.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "090",
       "level": 15,
+      "phase": "guided",
       "question": "18 N sağ ve 12 N sol sistemde yalnız bir kuvveti değiştirip 9 N sağ bileşke yap.",
       "solution": "Sağı 3 N artır veya solu 3 N azalt.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "091",
       "level": 15,
+      "phase": "guided",
       "question": "Sağa 3, 5, 7 N; sola 4, 6 N uygulayan beş robotun bileşkesini bul.",
       "solution": "5 N sağa.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "092",
       "level": 15,
+      "phase": "partial",
       "question": "Bileşkeyi değiştirmeden iki robot ekle.",
       "solution": "Örnek 4 N sağ ve 4 N sol.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "093",
       "level": 15,
+      "phase": "independent",
       "question": "12 N sağ bileşke için üç kombinasyon oluştur.",
       "solution": "7+5; 15−3; 8+6−2.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "094",
       "level": 15,
+      "phase": "transfer",
       "question": "4, 6 ve 10 N robotlarının yönlerini seçerek bileşkeyi sıfır yap.",
       "solution": "4 ve 6 aynı yönde, 10 zıt.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "assign",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "095",
       "level": 16,
+      "phase": "model",
       "question": "8 N sağ bileşkeyi dengele.",
       "solution": "8 N sola.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "096",
       "level": 16,
+      "phase": "guided",
       "question": "13 N sol bileşkeyi dengele.",
       "solution": "13 N sağa.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "097",
       "level": 16,
+      "phase": "guided",
       "question": "9 N yukarı bileşkeyi dengele.",
       "solution": "9 N aşağı.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "098",
       "level": 16,
+      "phase": "partial",
       "question": "12 N sağ, 5 N sol sisteme üçüncü robotla denge kur.",
       "solution": "7 N sola.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "099",
       "level": 16,
+      "phase": "independent",
       "question": "Dengeleyiciyi bileşkeyle aynı yönde uygulayan robotu düzelt.",
       "solution": "Eşit büyüklük, zıt yön.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "100",
       "level": 16,
+      "phase": "transfer",
       "question": "5 N sağ bileşkeyi iki robotla dengele.",
       "solution": "Örnek 2 N ve 3 N sola.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "101",
       "level": 17,
+      "phase": "model",
       "question": "İki sağ kuvvetin bileşkesi 20 N; biri 8 N, diğerini bul.",
       "solution": "12 N sağa.",
       "skill": "Bilinmeyen kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "102",
       "level": 17,
+      "phase": "guided",
       "question": "15 N sağ ve bilinmeyen sol kuvvetin bileşkesi 6 N sağ.",
       "solution": "9 N sola.",
       "skill": "Bilinmeyen kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "103",
       "level": 17,
+      "phase": "guided",
       "question": "14 N sol ve bilinmeyen sağ kuvvetin bileşkesi 4 N sol.",
       "solution": "10 N sağa.",
       "skill": "Bilinmeyen kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "104",
       "level": 17,
+      "phase": "partial",
       "question": "7 ve 5 N sağ, bilinmeyen sol; sistem dengede.",
       "solution": "12 N sola.",
       "skill": "Bilinmeyen kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "105",
       "level": 17,
+      "phase": "independent",
       "question": "10 N sağ, 3 N sol ve üçüncü kuvvetin bileşkesi 2 N sol.",
       "solution": "9 N sola.",
       "skill": "Bilinmeyen kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "106",
       "level": 17,
+      "phase": "transfer",
       "question": "6 N sağ bileşkeyi 4 N sola dönüştürmek için ek kuvveti bul.",
       "solution": "10 N sola.",
       "skill": "Bilinmeyen kuvvet",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "balance",
+      "obj": "denge_tablasi",
+      "does": "Öğrenci dengeleyici kuvveti tablaya ekler; bileşke 0 N olunca tabla durur, olmazsa kayar."
     },
     {
       "id": "107",
       "level": 18,
+      "phase": "model",
       "question": "Duran sandığa sağa ve sola 5 N uygula.",
       "solution": "0 N; durur.",
       "skill": "Duran cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "108",
       "level": 18,
+      "phase": "guided",
       "question": "Halat çekmede iki takımı 12 N ve 12 N ayarla.",
       "solution": "Denge oluşur.",
       "skill": "Duran cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "109",
       "level": 18,
+      "phase": "guided",
       "question": "Duran sandığa sağa 4 ve 6 N, sola 10 N uygula.",
       "solution": "0 N; çoklu kuvvetler dengelenebilir.",
       "skill": "Duran cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "110",
       "level": 18,
+      "phase": "partial",
       "question": "Yükte yukarı 20 N destek ve aşağı 20 N ağırlığı göster.",
       "solution": "Düşey bileşke 0 N.",
       "skill": "Duran cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "111",
       "level": 18,
+      "phase": "independent",
       "question": "Duran sandıkta yatay kuvvet olmayan ve eşit zıt kuvvet bulunan durumu karşılaştır.",
       "solution": "Her ikisinde yatay bileşke 0 N.",
       "skill": "Duran cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "112",
       "level": 18,
+      "phase": "transfer",
       "question": "Duran cisme kuvvet uygulanmaz iddiasını deneyle düzelt.",
       "solution": "Dengelenmiş kuvvetler uygulanabilir.",
       "skill": "Duran cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "113",
       "level": 19,
+      "phase": "model",
       "question": "Sürtünmesiz pistte sağa ilerleyen arabaya 4 N sağ ve 4 N sol uygula.",
       "solution": "0 N; sabit hızla ilerler.",
       "skill": "Hareketli cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "114",
       "level": 19,
+      "phase": "guided",
       "question": "Sürtünmesiz pistte hareketli arabanın yatay kuvvetlerini kaldır.",
       "solution": "Hareket devam eder.",
       "skill": "Hareketli cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "115",
       "level": 19,
+      "phase": "guided",
       "question": "Sola ilerleyen arabaya sağa ve sola 7 N uygula.",
       "solution": "Aynı hız ve yönde ilerler.",
       "skill": "Hareketli cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "116",
       "level": 19,
+      "phase": "partial",
       "question": "Sabit hızlı araçta ileri çekiş 8 N, geri direnç 8 N; bileşkeyi bul.",
       "solution": "0 N.",
       "skill": "Hareketli cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "117",
       "level": 19,
+      "phase": "independent",
       "question": "Net kuvveti sıfır olan duran ve hareketli arabaları karşılaştır.",
       "solution": "Biri durur, diğeri sabit hızla gider.",
       "skill": "Hareketli cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "118",
       "level": 19,
+      "phase": "transfer",
       "question": "Sıfır net kuvvette tüm cisimler durur iddiasını deneyle çürüt.",
       "solution": "Mevcut hareket durumu korunur.",
       "skill": "Hareketli cisimlerin dengesi",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "119",
       "level": 20,
+      "phase": "model",
       "question": "Sürtünmesiz pistte duran sandığa 5 N sağ, 2 N sol uygula.",
       "solution": "3 N sağ; hareket sağa başlar.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "120",
       "level": 20,
+      "phase": "guided",
       "question": "Duran arabaya 4 N sağ, 9 N sol uygula.",
       "solution": "5 N sol; hareket sola başlar.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "121",
       "level": 20,
+      "phase": "guided",
       "question": "Dengede duran sandığa ek 3 N sağ uygula.",
       "solution": "Denge bozulur; sağa hareket başlar.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "122",
       "level": 20,
+      "phase": "partial",
       "question": "10 N sağ ve 10 N sol sistemden sol robotu kaldır.",
       "solution": "10 N sağ.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "remove",
+      "obj": "robot_cekici",
+      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "123",
       "level": 20,
+      "phase": "independent",
       "question": "Duran arabayı sola başlatacak üç kombinasyon oluştur.",
       "solution": "Her kombinasyonun net kuvveti sola olmalı.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "124",
       "level": 20,
+      "phase": "transfer",
       "question": "Hareket başlatmak için mutlaka tek kuvvet gerekir iddiasını düzelt.",
       "solution": "Birden çok kuvvetin sıfırdan farklı bileşkesi de hareket başlatabilir.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "push",
+      "obj": "sandik",
+      "does": "Öğrencinin kurduğu kuvvet okuyla sandık buzda itilir ya da çekilir; izi buzda kalır, durduğu yer işaretlenir."
     },
     {
       "id": "125",
       "level": 21,
+      "phase": "model",
       "question": "Sağa ilerleyen arabaya 5 N sağ net kuvvet uygula.",
       "solution": "Hızlanır.",
       "skill": "Hızlanma ve yavaşlama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "accelerate",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "126",
       "level": 21,
+      "phase": "guided",
       "question": "Sağa ilerleyen arabaya 5 N sol net kuvvet uygula; ilk değişimi gözle.",
       "solution": "Başlangıçta yavaşlar.",
       "skill": "Hızlanma ve yavaşlama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "accelerate",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "127",
       "level": 21,
+      "phase": "guided",
       "question": "Sola ilerleyen arabaya 6 N sol net kuvvet uygula.",
       "solution": "Sola hızlanır.",
       "skill": "Hızlanma ve yavaşlama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "accelerate",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "128",
       "level": 21,
+      "phase": "partial",
       "question": "Sola ilerleyen arabaya 6 N sağ net kuvvet uygula.",
       "solution": "Başlangıçta yavaşlar.",
       "skill": "Hızlanma ve yavaşlama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "accelerate",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "129",
       "level": 21,
+      "phase": "independent",
       "question": "Eşit kütleli, aynı başlangıç hareketli arabalara 2 N ve 6 N ileri net kuvveti eşit süre uygula.",
       "solution": "Diğer koşullar eşitse 6 N daha fazla hareket değişimi oluşturur.",
       "skill": "Hızlanma ve yavaşlama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "accelerate",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "130",
       "level": 21,
+      "phase": "transfer",
       "question": "Yavaşlamak için mutlaka önden itilmesi gerekir iddiasını düzelt.",
       "solution": "Net kuvvetin hareket yönüne zıt olması önemlidir.",
       "skill": "Hızlanma ve yavaşlama",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "131",
       "level": 22,
+      "phase": "model",
       "question": "Sağa ilerleyen arabayı sola net kuvvetle durdur.",
       "solution": "Yavaşlar ve yeterli süre sonunda durur.",
       "skill": "Frenleme ve yön değiştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "132",
       "level": 22,
+      "phase": "guided",
       "question": "Sağa ilerleyen arabaya sola net kuvvet uygulamayı sürdür; aşamaları sırala.",
       "solution": "Yavaşlama, durma, sola hareket.",
       "skill": "Frenleme ve yön değiştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "133",
       "level": 22,
+      "phase": "guided",
       "question": "Sola ilerleyen arabayı sağ net kuvvetle durdur; durduğu anda dengele.",
       "solution": "Durmaya devam eder.",
       "skill": "Frenleme ve yön değiştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "134",
       "level": 22,
+      "phase": "partial",
       "question": "Sağa giden arabayı geri dönmeden yavaşlat.",
       "solution": "Ters net kuvveti durmadan önce kaldır.",
       "skill": "Frenleme ve yön değiştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "turn",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "135",
       "level": 22,
+      "phase": "independent",
       "question": "Arabayı önce hızlandır, sonra yavaşlat, hedefte durdur.",
       "solution": "Net kuvveti zamanında değiştir.",
       "skill": "Frenleme ve yön değiştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "brake",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "136",
       "level": 22,
+      "phase": "transfer",
       "question": "Ters net kuvvet arabayı anında geri döndürür iddiasını deneyle sına.",
       "solution": "Önce yavaşlar; sürdürülürse yön değiştirebilir.",
       "skill": "Frenleme ve yön değiştirme",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "turn",
+      "obj": "kizak_arabasi",
+      "does": "Kızak arabası seçilen net kuvvetle hızlanır, yavaşlar ya da yön değiştirir; hız izi ve hayalet tahmin yan yana görünür."
     },
     {
       "id": "137",
       "level": 23,
+      "phase": "model",
       "question": "Sağa hareketli arabaya 9 N sağ, 4 N sol uygula.",
       "solution": "5 N sağ; hızlanır.",
       "skill": "Hareket tahminleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "does": "Öğrenci tahmin bayrağını pistte bir noktaya diker; araba koşunca gerçek durak bayrağın yanında yanar."
     },
     {
       "id": "138",
       "level": 23,
+      "phase": "guided",
       "question": "Sağa hareketli arabaya 4 N sağ, 9 N sol uygula.",
       "solution": "5 N sol; başlangıçta yavaşlar.",
       "skill": "Hareket tahminleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "does": "Öğrenci tahmin bayrağını pistte bir noktaya diker; araba koşunca gerçek durak bayrağın yanında yanar."
     },
     {
       "id": "139",
       "level": 23,
+      "phase": "guided",
       "question": "Sola hareketli arabaya 8 N sağ, 3 N sol uygula.",
       "solution": "5 N sağ; başlangıçta yavaşlar.",
       "skill": "Hareket tahminleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "does": "Öğrenci tahmin bayrağını pistte bir noktaya diker; araba koşunca gerçek durak bayrağın yanında yanar."
     },
     {
       "id": "140",
       "level": 23,
+      "phase": "partial",
       "question": "Sağa hareketli arabaya 6 N sağ, 6 N sol uygula.",
       "solution": "0 N; sabit hız.",
       "skill": "Hareket tahminleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "does": "Öğrenci tahmin bayrağını pistte bir noktaya diker; araba koşunca gerçek durak bayrağın yanında yanar."
     },
     {
       "id": "141",
       "level": 23,
+      "phase": "independent",
       "question": "Net kuvveti sola olan araba hangi yönlerde hareket ediyor olabilir?",
       "solution": "Sağa, sola veya o anda duruyor olabilir.",
       "skill": "Hareket tahminleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "does": "Öğrenci tahmin bayrağını pistte bir noktaya diker; araba koşunca gerçek durak bayrağın yanında yanar."
     },
     {
       "id": "142",
       "level": 23,
+      "phase": "transfer",
       "question": "Aynı kuvvetler ama farklı başlangıç hareketleri olan arabaların farklı değişimlerini açıkla.",
       "solution": "Net kuvvet ile başlangıç hareketinin ilişkisi belirleyicidir.",
       "skill": "Hareket tahminleri",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "flag",
+      "obj": "tahmin_bayragi",
+      "does": "Öğrenci tahmin bayrağını pistte bir noktaya diker; araba koşunca gerçek durak bayrağın yanında yanar."
     },
     {
       "id": "143",
       "level": 24,
+      "phase": "model",
       "question": "Dengelenmiş kuvvetlerin hareketli arabaya etkisini araştıran soru oluştur.",
       "solution": "Örnek: Net kuvvet sıfırken hareket durumu değişir mi?",
       "skill": "Araştırma sorusu ve hipotez",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pin",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "144",
       "level": 24,
+      "phase": "guided",
       "question": "Sağa hareketli arabaya sola net kuvvet uygulanması için sınanabilir hipotez yaz.",
       "solution": "Örnek: Başlangıçta yavaşlar.",
       "skill": "Araştırma sorusu ve hipotez",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pin",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "145",
       "level": 24,
+      "phase": "guided",
       "question": "Bu araba daha güzel hareket eder hipotezini sınanabilir yap.",
       "solution": "Ölçülebilir ve gözlenebilir değişim belirt.",
       "skill": "Araştırma sorusu ve hipotez",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pin",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "146",
       "level": 24,
+      "phase": "partial",
       "question": "Eşit kütleli arabalarda net kuvvet büyüklüğünün etkisi için hipotez oluştur.",
       "solution": "Diğer koşullar eşitse daha büyük net kuvvet daha fazla hareket değişimi oluşturur.",
       "skill": "Araştırma sorusu ve hipotez",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pin",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "147",
       "level": 24,
+      "phase": "independent",
       "question": "Bileşkenin sıfır olup olmaması ile hareket durumunu ilişkilendiren iki hipotez oluştur.",
       "solution": "Her ikisi deneyle sınanabilir olmalı.",
       "skill": "Araştırma sorusu ve hipotez",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pin",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "148",
       "level": 24,
+      "phase": "transfer",
       "question": "Araştırma sorusu, hipotez, gözlem ve sonuç ifadelerini sınıflandır.",
       "solution": "Bilimsel aşamaları ayırt et.",
       "skill": "Araştırma sorusu ve hipotez",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "pin",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "149",
       "level": 25,
+      "phase": "model",
       "question": "Net kuvvet büyüklüğünün hareket değişimine etkisi deneyinde bağımsız değişkeni belirle.",
       "solution": "Net kuvvet büyüklüğü.",
       "skill": "Deney değişkenleri ve düzenek",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_variable",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "150",
       "level": 25,
+      "phase": "guided",
       "question": "Aynı deneyde bağımlı değişkeni belirle.",
       "solution": "Arabanın hareketindeki değişim.",
       "skill": "Deney değişkenleri ve düzenek",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_variable",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "151",
       "level": 25,
+      "phase": "guided",
       "question": "Aynı deneyde sabit koşulları seç.",
       "solution": "Kütle, başlangıç hareketi, yüzey, uygulama süresi ve yön.",
       "skill": "Deney değişkenleri ve düzenek",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_variable",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "152",
       "level": 25,
+      "phase": "partial",
       "question": "Farklı kütleli arabalara farklı kuvvetler uygulanan deneyi düzelt.",
       "solution": "Eşit kütleli arabalar kullan.",
       "skill": "Deney değişkenleri ve düzenek",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_variable",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "153",
       "level": 25,
+      "phase": "independent",
       "question": "Kuvvet yönünün etkisi için araba, dinamometre, ip ve pist ile düzenek kur.",
       "solution": "Aynı başlangıç koşullarında eşit büyüklükte farklı yönlü net kuvvetler.",
       "skill": "Deney değişkenleri ve düzenek",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_variable",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "154",
       "level": 25,
+      "phase": "transfer",
       "question": "Dengelenmiş ve dengelenmemiş kuvvetleri karşılaştıran kontrollü deney tasarla.",
       "solution": "Yalnız araştırılan net kuvvet durumu değişsin.",
       "skill": "Deney değişkenleri ve düzenek",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "set_variable",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "155",
       "level": 26,
+      "phase": "model",
       "question": "Duran arabaya 5 N sağ, 5 N sol uygula; kuvvetleri ve gözlemi tabloya yaz.",
       "solution": "0 N; durur.",
       "skill": "Deney ve veri kaydı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "record",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "156",
       "level": 26,
+      "phase": "guided",
       "question": "Duran arabaya 8 N sağ, 3 N sol uygula; tahmin ve gözlemi kaydet.",
       "solution": "5 N sağ; sağa hareket başlar.",
       "skill": "Deney ve veri kaydı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "record",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "157",
       "level": 26,
+      "phase": "guided",
       "question": "Sağa hareketli arabaya 4 N sağ, 4 N sol uygula; kaydet.",
       "solution": "0 N; hareket değişmez.",
       "skill": "Deney ve veri kaydı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "record",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "158",
       "level": 26,
+      "phase": "partial",
       "question": "Sağa hareketli arabaya 3 N sağ, 7 N sol uygula; kaydet.",
       "solution": "4 N sol; başlangıçta yavaşlar.",
       "skill": "Deney ve veri kaydı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "record",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "159",
       "level": 26,
+      "phase": "independent",
       "question": "Aynı düzeneği üç kez çalıştır; tutarlılığı değerlendir.",
       "solution": "Tekrarlı gözlemler güvenilirliği destekler.",
       "skill": "Deney ve veri kaydı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "run_trial",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "160",
       "level": 26,
+      "phase": "transfer",
       "question": "Tabloda 9 N sağ, 4 N sol, 13 N bileşke yazıyor; düzelt.",
       "solution": "5 N sağ.",
       "skill": "Deney ve veri kaydı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "record",
+      "obj": "deney_duzenegi",
+      "does": "Öğrenci düzenekte tek değişkeni ayarlar, denemeyi koşturur; sonuç veri tablosuna satır olarak düşer."
     },
     {
       "id": "161",
       "level": 27,
+      "phase": "model",
       "question": "Net kuvveti sıfır olan duran ve hareketli arabaların sonuçlarını karşılaştır.",
       "solution": "Başlangıç hareket durumu korunur.",
       "skill": "Bilimsel çıkarım ve rapor",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "conclude",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "162",
       "level": 27,
+      "phase": "guided",
       "question": "Aynı başlangıç hareketindeki arabalara eşit büyüklükte zıt net kuvvetlerin etkisini yorumla.",
       "solution": "Hareket yönündeki hızlandırır; ters yönlü başlangıçta yavaşlatır.",
       "skill": "Bilimsel çıkarım ve rapor",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "conclude",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "163",
       "level": 27,
+      "phase": "guided",
       "question": "Sonuç hipotezle uyuşmazsa ne yapılmalı?",
       "solution": "Verileri değiştirme; hipotezi ve koşulları yeniden değerlendir.",
       "skill": "Bilimsel çıkarım ve rapor",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "conclude",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "164",
       "level": 27,
+      "phase": "partial",
       "question": "Araştırma sorusu, hipotez, malzemeler, değişkenler, işlem, gözlem ve sonuç içeren rapor oluştur.",
       "solution": "Bütün bilimsel aşamalar bulunmalı.",
       "skill": "Bilimsel çıkarım ve rapor",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "conclude",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "165",
       "level": 27,
+      "phase": "independent",
       "question": "Kuvvet deneyinin V diyagramını kavram, soru, gözlem ve sonuçla tamamla.",
       "solution": "Kavramları kanıtlarla ilişkilendir.",
       "skill": "Bilimsel çıkarım ve rapor",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "conclude",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "166",
       "level": 27,
+      "phase": "transfer",
       "question": "İki deney raporundan hangisi daha güçlü kanıt sunuyor? Gerekçelendir.",
       "solution": "İddia gözlem ve güvenilir veriyle desteklenmeli.",
       "skill": "Bilimsel çıkarım ve rapor",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "conclude",
+      "obj": "hipotez_panosu",
+      "does": "Öğrenci hipotez/sonuç kartını panoya iğneler; pano kartı deney kayıtlarıyla karşılaştırır."
     },
     {
       "id": "167",
       "level": 28,
+      "phase": "model",
       "question": "Halat çekmede sola 35 N, sağa 28 N; bileşke?",
       "solution": "7 N sola.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "168",
       "level": 28,
+      "phase": "guided",
       "question": "Alışveriş arabasında ileri 18 N itme, geri 6 N direnç; bileşke?",
       "solution": "12 N ileri.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "169",
       "level": 28,
+      "phase": "guided",
       "question": "Sabit hızlı bisiklette ileri 15 N, geri direnç bilinmiyor.",
       "solution": "15 N geri.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "170",
       "level": 28,
+      "phase": "partial",
       "question": "Sabit hızla yukarı çıkan asansörde yukarı 6000 N, aşağı 6000 N.",
       "solution": "0 N; hareket sürer.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "171",
       "level": 28,
+      "phase": "independent",
       "question": "Duran 100 N ağırlıklı yükü yukarı hareket ettirmek için 80 N, 100 N ve 120 N seçeneklerinden seç.",
       "solution": "120 N; 20 N yukarı net.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "172",
       "level": 28,
+      "phase": "independent",
       "question": "İleri hareketli araçta ileri 40 N, geri direnç 55 N.",
       "solution": "15 N geri; başlangıçta yavaşlar.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "173",
       "level": 28,
+      "phase": "independent",
       "question": "Depodaki sandığı başlatan, yavaşlatan ve hedefte durduran robot sistemi tasarla.",
       "solution": "Aşamaya uygun net kuvvet ve yön.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "174",
       "level": 28,
+      "phase": "transfer",
       "question": "Günlük hayattan dengelenmiş ve dengelenmemiş kuvvetlere üçer örnekli poster hazırla.",
       "solution": "Doğru sınıflandırma ve açıklama.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "design",
+      "obj": "muhendis_tezgahi",
+      "does": "Öğrenci tezgâhta parçaları seçer; tasarım arenada sınanır ve net kuvveti okla gösterilir."
     },
     {
       "id": "175",
       "level": 29,
+      "phase": "repair",
       "question": "Bileşke sıfırsa cisim kesinlikle durur iddiasını deneyle çürüt.",
       "solution": "Hareketli arabaya dengelenmiş kuvvetler uygula; sabit hareket.",
       "skill": "Kavram yanılgısı onarımı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "test_claim",
+      "obj": "yanilgi_kapisi",
+      "does": "Yanılgı kapısındaki iddia arenada deneyle sınanır; deney iddiayı çürütürse kapı açılır."
     },
     {
       "id": "176",
       "level": 29,
+      "phase": "repair",
       "question": "Kuvvet yönü her zaman hareket yönüdür iddiasını frenlemeyle düzelt.",
       "solution": "Sağa hareketli cisim sola net kuvvetle yavaşlayabilir.",
       "skill": "Kavram yanılgısı onarımı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "test_claim",
+      "obj": "yanilgi_kapisi",
+      "does": "Yanılgı kapısındaki iddia arenada deneyle sınanır; deney iddiayı çürütürse kapı açılır."
     },
     {
       "id": "177",
       "level": 29,
+      "phase": "repair",
       "question": "Zıt kuvvetler her zaman birbirini yok eder iddiasına karşı örnek oluştur.",
       "solution": "9 N sağ ve 4 N sol =5 N sağ.",
       "skill": "Kavram yanılgısı onarımı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "test_claim",
+      "obj": "yanilgi_kapisi",
+      "does": "Yanılgı kapısındaki iddia arenada deneyle sınanır; deney iddiayı çürütürse kapı açılır."
     },
     {
       "id": "178",
       "level": 29,
+      "phase": "repair",
       "question": "Sağ ve sol farklı doğrultudur iddiasını oklarla düzelt.",
       "solution": "Aynı yatay doğrultu.",
       "skill": "Kavram yanılgısı onarımı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "test_claim",
+      "obj": "yanilgi_kapisi",
+      "does": "Yanılgı kapısındaki iddia arenada deneyle sınanır; deney iddiayı çürütürse kapı açılır."
     },
     {
       "id": "179",
       "level": 29,
+      "phase": "independent",
       "question": "Dengeleyici bileşkeyle aynı yöndedir iddiasını deneyle düzelt.",
       "solution": "Eşit büyüklük ve zıt yön.",
       "skill": "Kavram yanılgısı onarımı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "test_claim",
+      "obj": "yanilgi_kapisi",
+      "does": "Yanılgı kapısındaki iddia arenada deneyle sınanır; deney iddiayı çürütürse kapı açılır."
     },
     {
       "id": "180",
       "level": 29,
+      "phase": "independent",
       "question": "Farklı kütle, kuvvet ve pistlerle yalnız kuvvet büyüklüğünü araştıran deneyi yeniden tasarla.",
       "solution": "Diğer koşullar sabit tutulmalı.",
       "skill": "Kavram yanılgısı onarımı",
       "mode": "interactive_learning",
-      "source": "original"
+      "source": "original",
+      "act": "test_claim",
+      "obj": "yanilgi_kapisi",
+      "does": "Yanılgı kapısındaki iddia arenada deneyle sınanır; deney iddiayı çürütürse kapı açılır."
     },
     {
       "id": "181",
       "level": 30,
+      "phase": "exam",
       "question": "Bir cisme doğu yönünde 12 N kuvvet uygulanıyor. Büyüklük, yön ve doğrultuyu yaz.",
       "solution": "12 N, doğu, doğu-batı doğrultusu.",
       "skill": "Kuvvet özellikleri",
@@ -2042,6 +2794,7 @@
     {
       "id": "182",
       "level": 30,
+      "phase": "exam",
       "question": "Her kare 2 N, sola yedi kare uzunlukta ok var. Büyüklük ve yön?",
       "solution": "14 N sola.",
       "skill": "Ölçekli şema",
@@ -2058,6 +2811,7 @@
     {
       "id": "183",
       "level": 30,
+      "phase": "exam",
       "question": "Aynı yönde 8 N, 12 N ve 5 N kuvvet uygulanıyor. Bileşke büyüklüğü?",
       "solution": "25 N.",
       "skill": "Aynı yönlü çoklu kuvvet",
@@ -2074,6 +2828,7 @@
     {
       "id": "184",
       "level": 30,
+      "phase": "exam",
       "question": "Sandığa doğu 18 N ve batı 11 N kuvvet uygulanıyor. Bileşke büyüklüğü ve yönü?",
       "solution": "7 N doğu.",
       "skill": "Zıt kuvvet bileşkesi",
@@ -2090,6 +2845,7 @@
     {
       "id": "185",
       "level": 30,
+      "phase": "exam",
       "question": "Sağa 7 ve 9 N, sola 4 ve 6 N uygulanıyor. Bileşke?",
       "solution": "16−10=6 N sağ.",
       "skill": "Yönlere göre gruplama",
@@ -2107,6 +2863,7 @@
     {
       "id": "186",
       "level": 30,
+      "phase": "exam",
       "question": "Bileşke 15 N sola. Dengeleyicinin büyüklüğü, yönü ve doğrultusu?",
       "solution": "15 N sağ, yatay.",
       "skill": "Dengeleyici kuvvet",
@@ -2122,6 +2879,7 @@
     {
       "id": "187",
       "level": 30,
+      "phase": "exam",
       "question": "14 N sağ ve bilinmeyen sol kuvvetin bileşkesi 5 N sola. Bilinmeyen kaç N?",
       "solution": "19 N sola.",
       "skill": "Bilinmeyen kuvvet",
@@ -2137,6 +2895,7 @@
     {
       "id": "188",
       "level": 30,
+      "phase": "exam",
       "question": "Duran cisme 10 N sağ ve 10 N sol uygulanıyor. Hareketi gerekçelendir.",
       "solution": "0 N; durmaya devam eder.",
       "skill": "Duran cisim dengesi",
@@ -2152,6 +2911,7 @@
     {
       "id": "189",
       "level": 30,
+      "phase": "exam",
       "question": "Sürtünmesiz pistte sağa hareketli arabaya 8 N sağ ve 8 N sol uygulanıyor. Hareketi açıkla.",
       "solution": "0 N; aynı hız ve yönde devam.",
       "skill": "Hareketli cisim dengesi",
@@ -2167,6 +2927,7 @@
     {
       "id": "190",
       "level": 30,
+      "phase": "exam",
       "question": "Sağa hareketli arabaya 6 N sağ,14 N sol uygulanıyor. Bileşke ve ilk hareket değişimi?",
       "solution": "8 N sol; başlangıçta yavaşlar.",
       "skill": "Net kuvvet ve hareket",
@@ -2184,6 +2945,7 @@
     {
       "id": "191",
       "level": 30,
+      "phase": "exam",
       "question": "Sola hareketli arabaya sağ net kuvvet uygulanıp sürdürülüyor. Değişimleri sırala.",
       "solution": "Yavaşlar, durur, sağa hareket eder.",
       "skill": "Zaman içinde hareket değişimi",
@@ -2199,6 +2961,7 @@
     {
       "id": "192",
       "level": 30,
+      "phase": "exam",
       "question": "Duran cisme kuvvet uygulanmaz iddiasına günlük yaşamdan karşı örnek ver.",
       "solution": "Masadaki kitap: ağırlık ve destek dengelenmiştir.",
       "skill": "Gerekçeli karşı örnek",
@@ -2215,6 +2978,7 @@
     {
       "id": "193",
       "level": 31,
+      "phase": "exam",
       "question": "Özdeş üç araba başlangıçta sağa hareket ediyor. A:10 N sağ,10 N sol; B:14 N sağ,6 N sol; C:5 N sağ,12 N sol. Bileşkeleri ve başlangıç hareket değişimlerini açıkla.",
       "solution": "A 0 N sabit; B 8 N sağ hızlanır; C 7 N sol yavaşlar.",
       "skill": "Sistem karşılaştırma",
@@ -2232,6 +2996,7 @@
     {
       "id": "194",
       "level": 31,
+      "phase": "exam",
       "question": "Halat yarışında A takımı sola 12 N, 8 N ve 10 N; B takımı sağa 14 N ve 9 N uygular. Bileşke ve B'nin denge için ek kuvveti?",
       "solution": "30 N sol,23 N sağ; 7 N sol bileşke; 7 N sağ ek.",
       "skill": "Çoklu kuvvet ve denge",
@@ -2249,6 +3014,7 @@
     {
       "id": "195",
       "level": 31,
+      "phase": "exam",
       "question": "Özdeş duran arabalara eşit süre aynı yönde 2 N, 5 N ve 8 N net kuvvet uygulanıyor. Hangisinin hareketi daha fazla değişir? Bağımsız, bağımlı ve kontrol değişkenlerini yaz.",
       "solution": "8 N; bağımsız net kuvvet büyüklüğü; bağımlı hareket değişimi; kontrol kütle,yüzey,başlangıç,süre,yön.",
       "skill": "Kontrollü deney değişkenleri",
@@ -2265,6 +3031,7 @@
     {
       "id": "196",
       "level": 31,
+      "phase": "exam",
       "question": "A deneyinde hafif arabaya pürüzsüz pistte 4 N, B deneyinde ağır arabaya pürüzlü pistte 8 N uygulanıyor. B'nin daha fazla hareket değişimini yalnız kuvvetle açıklamak doğru mu? Deneyi düzelt.",
       "solution": "Hayır; kütle ve yüzey de değişmiş. Eşit kütle,yüzey,başlangıç,süre; yalnız kuvvet büyüklüğünü değiştir.",
       "skill": "Deney tasarımını düzeltme",
@@ -2282,6 +3049,7 @@
     {
       "id": "197",
       "level": 31,
+      "phase": "exam",
       "question": "Sağa sabit hızlı araçta sağ ve sol 30 N. Sonra sağ 45 N, sonra sağ 20 N oluyor. Her aşamanın net kuvvetini ve hareket değişimini açıkla.",
       "solution": "0 N sabit;15 N sağ hızlanma;10 N sol, araç hâlâ sağa gidiyorsa başlangıçta yavaşlama.",
       "skill": "Aşamalı kuvvet değişimi",
@@ -2301,6 +3069,7 @@
     {
       "id": "198",
       "level": 31,
+      "phase": "exam",
       "question": "Duran yükte ağırlık 120 N aşağı; çekmeler 80 ve 40 N yukarı. İlk çekme 100 N olursa ne olur? Önceki ve yeni bileşkeleri bul.",
       "solution": "80+40−120=0 N durur;100+40−120=20 N yukarı, hareket başlar.",
       "skill": "Düşey kuvvet dengesi",
@@ -2318,6 +3087,7 @@
     {
       "id": "199",
       "level": 31,
+      "phase": "exam",
       "question": "Deney 1: duran araba, net 0 N, duruyor. Deney 2: sağa hareketli araba, net 0 N, ilerliyor. Deney 3: sağa hareketli araba, net 6 N sol, yavaşlıyor. Bilimsel sonuç yaz.",
       "solution": "Dengelenmiş kuvvetler mevcut hareketi korur; dengelenmemiş kuvvetler hareketi değiştirir; ters net kuvvet başlangıçta yavaşlatır.",
       "skill": "Bilimsel çıkarım",
@@ -2336,6 +3106,7 @@
     {
       "id": "200",
       "level": 31,
+      "phase": "exam",
       "question": "Duran sandığa ilk aşamada 18 N sağ,6 N sol; ikinci aşamada 12 N sağ,12 N sol; üçüncüde 5 N sağ,15 N sol uygulanıyor. Üçüncü aşama sonunda duruyor. Bileşkeleri, hareket değişimlerini ve durmaya devam etmek için ek kuvveti bul.",
       "solution": "12 N sağ hareket başlar;0 N sabit;10 N sol yavaşlar ve durur;10 N sağ eklenirse net 0 N olur.",
       "skill": "Bütünleşik mühendislik problemi",
