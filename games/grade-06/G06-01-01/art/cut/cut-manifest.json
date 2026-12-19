@@ -1,0 +1,74 @@
+[
+ {
+  "name": "backdrop-factory",
+  "draft": "art/drafts/imagegen-20261219/backdrop-factory.png",
+  "draftSha256": "70de309260de563a7b05aba977ec2261ef67469a5475d34c610a19fee5849c4a",
+  "out": "game/assets/ff3d/backdrop-factory.webp",
+  "sha256": "aaa64f7cd1f8947bbfd4464616177dd38cc9e7513151160c1379b889b245eb4f",
+  "size": [
+   2048,
+   1024
+  ],
+  "derivation": "merkez 2:1 kırp → 2048×1024"
+ },
+ {
+  "name": "floor-factory",
+  "draft": "art/drafts/imagegen-20261219/floor-factory.png",
+  "draftSha256": "51eebed65cf5c7a970ca71658b3afbae1101adbe03d7a0740ea67951a7136f3d",
+  "out": "game/assets/ff3d/floor-factory.webp",
+  "sha256": "27eda6dbe31802e6df817b7c152b3de226af2577d91102ed576dc95f228f60ea",
+  "size": [
+   512,
+   512
+  ],
+  "derivation": "→ 512² (döşenebilir doku)"
+ },
+ {
+  "name": "crate-wood",
+  "draft": "art/drafts/imagegen-20261219/crate-wood.png",
+  "draftSha256": "73a21714222cd335a88bdf6d62df1d23ee3eb2cb92aced0a324f78af056bdca3",
+  "out": "game/assets/ff3d/crate-wood.webp",
+  "sha256": "3ad76aa76ff6b6c04297aae6337ba40c4cfaa63f3735e200580cf17202485da9",
+  "size": [
+   512,
+   512
+  ],
+  "derivation": "→ 512² (döşenebilir doku)"
+ },
+ {
+  "name": "card-usta-nehir",
+  "draft": "art/drafts/imagegen-20261219/card-usta-nehir.png",
+  "draftSha256": "0de58a895546c4adec98aa5902dbf4c8d375bfa9b6c532b45db3d9bae83f8580",
+  "out": "game/assets/ff3d/card-usta-nehir.webp",
+  "sha256": "4902cb1c61170db6d04b6267cfed768e187941af7ede3fd361445ed9051a4d02",
+  "size": [
+   328,
+   512
+  ],
+  "derivation": "alfa<140→0 (hale), bbox (54, 12, 1011, 1508) kırp → yükseklik 512"
+ },
+ {
+  "name": "card-piril",
+  "draft": "art/drafts/imagegen-20261219/card-piril.png",
+  "draftSha256": "10e3704aca760e19e31d9388db83e4e31a7b14a0ceb5819aec5bad89ba404b72",
+  "out": "game/assets/ff3d/card-piril.webp",
+  "sha256": "0f39a66eced470b61029db440998fd847a07763324179f83244b52f896b3b0eb",
+  "size": [
+   299,
+   512
+  ],
+  "derivation": "alfa<140→0 (hale), bbox (220, 3, 968, 1285) kırp → yükseklik 512"
+ },
+ {
+  "name": "card-tork",
+  "draft": "art/drafts/imagegen-20261219/card-tork.png",
+  "draftSha256": "917994f08fe84f2286f35c1077085900b1f41c9dc96c1a004fab59feafcbe36a",
+  "out": "game/assets/ff3d/card-tork.webp",
+  "sha256": "626d7ea2a9d6d771bd6a75664571f8b259781d33f9ed663d0ddf2d201923e273",
+  "size": [
+   569,
+   512
+  ],
+  "derivation": "alfa<140→0 (hale), bbox (2, 2, 1310, 1180) kırp → yükseklik 512"
+ }
+]

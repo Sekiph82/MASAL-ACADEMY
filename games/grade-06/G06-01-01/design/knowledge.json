@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "goal": "MAT.6.1.1 çarpan yönü: bir doğal sayının çarpanlarını dikdörtgen (palet) modeli, kalan ve çarpan çiftleriyle bulma; çarpanlarla ilgili varsayım, karşı örnek, önerme ve pratik (çevre) uygulama.",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "a × b = n (a, b doğal sayı) ise a ve b, n'nin çarpanıdır; n, a'ya kalansız bölünür. Çarpanlar çiftler hâlinde bulunur; a ≤ √n olan a'lar denenince arama biter. Bir varsayım birkaç örnekle kanıtlanmaz; tek karşı örnek çürütür.",
+      "source": "TYMM 2026 Matematik 6, MAT.6.1.1 (a–f), resmî PDF s. 66–69, sha256 75f52f93672c8991eabe102adb37ab4d16de63f35fe8488fc29cdedae9155734",
+      "boundary": "exact",
+      "misconception": "Çevrilmiş paleti yeni çift sanma; kalanlı bölümü çarpan sayma; çarpan/kat karışıklığı; aramayı erken bitirme; 1 ve sayının kendisini unutma; birkaç örnekle genelleme; alan ile çevreyi karıştırma.",
+      "misconceptionSource": "content/v9/math/factor-factory/SPEC.md §6 hata kodları (E_ROW_COL … E_METHOD_SCOPE); öğretmen doğrulaması yok.",
+      "mechanic": "Palet Presi (satır × sütun ızgara, artan sandık kalan kovasına), Kalan Bandı, Çarpan Duvarı (çift listesi), Varsayım rafları, Önerme Plakası, Çevre Tezgâhı, Arıza Masası (robot teşhisi).",
+      "verification": "rules.js kalan/çift/çevre hesabı; tests/unit/games/G06-01-01.test.ts içerik cevap anahtarını hesapla eşitler; content/v9/math/factor-factory/validate.py."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-01/art/drafts/imagegen-20261219",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "cover.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Key art, 16:10 landscape, 1600x1000 framing. Scene: inside a bright friendly crate factory, a large machine press neatly arranging small wooden crates into a perfect rectangular pallet grid on a conveyor, a few crates glowing amber, a teal round robot and an orange boxy robot watching, warm light. Clear calm empty area in the upper third for a native UI title. No people. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": []
+  }
+ ]
+}

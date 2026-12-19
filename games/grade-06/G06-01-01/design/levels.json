@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-01-01-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Palet Presi: Çarpan Çifti Bir Dikdörtgendir"
+      ],
+      "goal": "Palet Presi: Çarpan Çifti Bir Dikdörtgendir — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L02",
+      "kind": "apply",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Palet Presi: Çarpan Çifti Bir Dikdörtgendir — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L03",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kalan Bandı: Çarpan = Kalansız Bölen"
+      ],
+      "goal": "Kalan Bandı: Çarpan = Kalansız Bölen — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L04",
+      "kind": "apply",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Kalan Bandı: Çarpan = Kalansız Bölen — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L05",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Çarpan Defteri: Hiçbirini Kaçırma"
+      ],
+      "goal": "Çarpan Defteri: Hiçbirini Kaçırma — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L06",
+      "kind": "apply",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Çarpan Defteri: Hiçbirini Kaçırma — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L07",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Ters Sipariş: Eksik Çarpanı Bul"
+      ],
+      "goal": "Ters Sipariş: Eksik Çarpanı Bul — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L08",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Ters Sipariş: Eksik Çarpanı Bul — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L09",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "VAKA 1 — Açılış Haftası",
+      "minutes": 10
+    },
+    {
+      "id": "G06-01-01-L10",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Varsayım Panosu: Her Zaman mı, Bazen mi?"
+      ],
+      "goal": "Varsayım Panosu: Her Zaman mı, Bazen mi? — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L11",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Varsayım Panosu: Her Zaman mı, Bazen mi? — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L12",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Karşı Örnek Tezgâhı"
+      ],
+      "goal": "Karşı Örnek Tezgâhı — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L13",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Karşı Örnek Tezgâhı — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L14",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Önerme Plakası: Sözle ve Sembolle"
+      ],
+      "goal": "Önerme Plakası: Sözle ve Sembolle — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L15",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Önerme Plakası: Sözle ve Sembolle — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L16",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kat Köprüsü: Çarpan ile Kat Aynı İlişkinin İki Yüzü"
+      ],
+      "goal": "Kat Köprüsü: Çarpan ile Kat Aynı İlişkinin İki Yüzü — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L17",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Kat Köprüsü: Çarpan ile Kat Aynı İlişkinin İki Yüzü — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L18",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Çevre Tezgâhı: En Kısa ve En Uzun Çit"
+      ],
+      "goal": "Çevre Tezgâhı: En Kısa ve En Uzun Çit — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L19",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Çevre Tezgâhı: En Kısa ve En Uzun Çit — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L20",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Sipariş Planlayıcı: Koşullu Siparişler"
+      ],
+      "goal": "Sipariş Planlayıcı: Koşullu Siparişler — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L21",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Sipariş Planlayıcı: Koşullu Siparişler — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L22",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Tek Kalan Raf: Kaç Çarpan Var?"
+      ],
+      "goal": "Tek Kalan Raf: Kaç Çarpan Var? — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L23",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Tek Kalan Raf: Kaç Çarpan Var? — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L24",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Yöntem Masası: Bu Doğrulama Başka Yerde İşe Yarar mı?"
+      ],
+      "goal": "Yöntem Masası: Bu Doğrulama Başka Yerde İşe Yarar mı? — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-01-L25",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Yöntem Masası: Bu Doğrulama Başka Yerde İşe Yarar mı? — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-01-L26",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "VAKA 2 — Büyük Fabrika Fuarı",
+      "minutes": 10
+    },
+    {
+      "id": "G06-01-01-L27",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Onarım Atölyesi: Pırıl ile Tork'un Arızaları",
+      "minutes": 12
+    },
+    {
+      "id": "G06-01-01-L28",
+      "kind": "exam",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Bağımsız Akademik Sınav",
+      "minutes": 24
+    }
+  ]
+}

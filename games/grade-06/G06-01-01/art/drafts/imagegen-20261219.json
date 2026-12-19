@@ -1,0 +1,46 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-01/art/drafts/imagegen-20261219",
+ "max_jobs": 7,
+ "jobs": [
+  {
+   "name": "backdrop-factory.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Wide 2:1 background panorama for a 3D stage, eye-level front view, horizon slightly below the middle, 2048x1024 framing. The bottom 15 percent is a plain flat dark floor strip with no markings. Nothing in the foreground; all scenery stays far in the back and softly out of focus. Subject: bright friendly toy-crate workshop factory hall back wall: tall windows with daylight, teal steel beams, a long idle conveyor belt along the wall, two big round machine housings with amber lamps, hanging warm industrial lights, soft haze. Keep any shelves blurry so that no crate rows can be counted. No people, no robots, no characters. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": []
+  },
+  {
+   "name": "floor-factory.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly, 1024x1024. Material: clean painted concrete workshop floor in warm grey with subtle teal speckles and faint wear, no lines, no markings. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": []
+  },
+  {
+   "name": "crate-wood.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Seamless tileable square texture, front orthographic view, evenly lit, no perspective, 1024x1024. Material: the face of a small sturdy wooden shipping crate: light warm pine planks with a darker frame border around all four edges, small metal corner plates, hand-painted look. The frame border must be exactly at the image edges so one image maps to one crate face. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": []
+  },
+  {
+   "name": "card-usta-nehir.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Single character, full body, three-quarter view, centered, isolated on a fully transparent background, soft contact shadow only. Subject: an experienced friendly factory engineer and mentor, adult, wearing teal work overalls, an amber safety helmet and safety glasses pushed up, holding a tablet clipboard, confident welcoming pose, stylized proportions suitable for 11-12 year olds (not babyish). Not a real person. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": [],
+   "require_alpha": true
+  },
+  {
+   "name": "card-piril.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Single robot character, full body, three-quarter view, centered, isolated on a fully transparent background, soft contact shadow only. Subject: Piril, a small rounded teal and cream workshop helper robot with a round glowing screen face showing two simple oval eyes, two slim arms, hovering on a single small wheel, careful and attentive personality. Distinct silhouette from a boxy robot. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": [],
+   "require_alpha": true
+  },
+  {
+   "name": "card-tork.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Single robot character, full body, three-quarter view, centered, isolated on a fully transparent background, soft contact shadow only. Subject: Tork, a sturdy boxy amber-orange and navy workshop robot with two strong gripper arms, short caterpillar tracks, a wide visor face with two simple square eyes, energetic and a bit hasty personality, friendly. Distinct silhouette from a rounded robot. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": [],
+   "require_alpha": true
+  },
+  {
+   "name": "cover.png",
+   "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish proportions. Accent palette: deep navy #13293d, teal #1f7a8c, amber #f2a541, warm wood #c8894b, cream #f4ecd8; tidy geometric mood, modular blocks, clear silhouettes. Key art, 16:10 landscape, 1600x1000 framing. Scene: inside a bright friendly crate factory, a large machine press neatly arranging small wooden crates into a perfect rectangular pallet grid on a conveyor, a few crates glowing amber, a teal round robot and an orange boxy robot watching, warm light. Clear calm empty area in the upper third for a native UI title. No people. No text, no letters, no numbers, no digits, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no weapons, no frightening imagery, no UI elements, no measurement scales or arrows.",
+   "references": []
+  }
+ ]
+}

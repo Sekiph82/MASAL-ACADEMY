@@ -1,0 +1,476 @@
+{
+  "id": "G06-01-01",
+  "subjectId": "MAT",
+  "title": "Faktör Fabrikası",
+  "topic": "Çarpanlar",
+  "entry": "games/G06-01-01/game/index.html",
+  "status": "testing",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "MAT.6.1.1 (çarpan yönü, bileşen a–f) resmî TYMM PDF s. 67–69, sha256 75f52f93… ile doğrulandı (2026-12-19). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı. Matematik kazanım defteri yok (reports/requests/2026-12-19-claude-math-outcome-ledger.md).",
+  "outcomeIds": [
+    "G6-MAT-1"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-01-L01",
+      "title": "Palet Presi: Çarpan Çifti Bir Dikdörtgendir — Öğren",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L02",
+      "title": "Palet Presi: Çarpan Çifti Bir Dikdörtgendir — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L03",
+      "title": "Kalan Bandı: Çarpan = Kalansız Bölen — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_NOT_FACTOR",
+        "E_REMAINDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L04",
+      "title": "Kalan Bandı: Çarpan = Kalansız Bölen — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_REMAINDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L05",
+      "title": "Çarpan Defteri: Hiçbirini Kaçırma — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_DOUBLE_ROOT",
+        "E_MISSING_PAIR",
+        "E_NOT_FACTOR",
+        "E_ONE_SELF",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L06",
+      "title": "Çarpan Defteri: Hiçbirini Kaçırma — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_MISSING_PAIR",
+        "E_NOT_FACTOR",
+        "E_ONE_SELF",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L07",
+      "title": "Ters Sipariş: Eksik Çarpanı Bul — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_INVERSE",
+        "E_MISSING_PAIR",
+        "E_NOT_FACTOR",
+        "E_ONE_SELF",
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L08",
+      "title": "Ters Sipariş: Eksik Çarpanı Bul — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_INVERSE",
+        "E_REMAINDER",
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L09",
+      "title": "VAKA 1 — Açılış Haftası",
+      "phase": "advanced",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_INVERSE",
+        "E_MISSING_PAIR",
+        "E_NOT_FACTOR",
+        "E_ONE_SELF",
+        "E_REMAINDER",
+        "E_ROW_COL",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L10",
+      "title": "Varsayım Panosu: Her Zaman mı, Bazen mi? — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_BIGGER_MORE",
+        "E_ONE_EXAMPLE",
+        "E_ONE_SELF",
+        "E_REMAINDER",
+        "E_SOMETIMES",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L11",
+      "title": "Varsayım Panosu: Her Zaman mı, Bazen mi? — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_BIGGER_MORE",
+        "E_DOUBLE_ROOT",
+        "E_ONE_EXAMPLE",
+        "E_SOMETIMES",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L12",
+      "title": "Karşı Örnek Tezgâhı — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_COUNTEREX",
+        "E_NOT_FACTOR",
+        "E_ONE_EXAMPLE",
+        "E_REMAINDER",
+        "E_SOMETIMES"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L13",
+      "title": "Karşı Örnek Tezgâhı — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_COUNTEREX",
+        "E_DOUBLE_ROOT",
+        "E_MISSING_PAIR",
+        "E_NOT_FACTOR",
+        "E_ONE_EXAMPLE",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L14",
+      "title": "Önerme Plakası: Sözle ve Sembolle — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_BIGGER_MORE",
+        "E_FACTOR_MULTIPLE",
+        "E_INVERSE",
+        "E_ONE_SELF",
+        "E_PROPOSITION",
+        "E_REMAINDER",
+        "E_SYMBOL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L15",
+      "title": "Önerme Plakası: Sözle ve Sembolle — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_INVERSE",
+        "E_PROPOSITION",
+        "E_REMAINDER",
+        "E_ROW_COL",
+        "E_SYMBOL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L16",
+      "title": "Kat Köprüsü: Çarpan ile Kat Aynı İlişkinin İki Yüzü — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_PROPOSITION",
+        "E_REMAINDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L17",
+      "title": "Kat Köprüsü: Çarpan ile Kat Aynı İlişkinin İki Yüzü — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_INVERSE",
+        "E_REMAINDER",
+        "E_SYMBOL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L18",
+      "title": "Çevre Tezgâhı: En Kısa ve En Uzun Çit — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_PERIMETER",
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L19",
+      "title": "Çevre Tezgâhı: En Kısa ve En Uzun Çit — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_PERIMETER",
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L20",
+      "title": "Sipariş Planlayıcı: Koşullu Siparişler — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_CONSTRAINT",
+        "E_INVERSE",
+        "E_ONE_SELF",
+        "E_REMAINDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L21",
+      "title": "Sipariş Planlayıcı: Koşullu Siparişler — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_CONSTRAINT",
+        "E_FACTOR_MULTIPLE",
+        "E_REMAINDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L22",
+      "title": "Tek Kalan Raf: Kaç Çarpan Var? — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_DOUBLE_ROOT",
+        "E_ODD_COUNT",
+        "E_ONE_EXAMPLE",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L23",
+      "title": "Tek Kalan Raf: Kaç Çarpan Var? — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_ODD_COUNT",
+        "E_SOMETIMES"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L24",
+      "title": "Yöntem Masası: Bu Doğrulama Başka Yerde İşe Yarar mı? — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_COUNTEREX",
+        "E_DOUBLE_ROOT",
+        "E_METHOD_SCOPE",
+        "E_ONE_EXAMPLE",
+        "E_REMAINDER"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L25",
+      "title": "Yöntem Masası: Bu Doğrulama Başka Yerde İşe Yarar mı? — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_COUNTEREX",
+        "E_METHOD_SCOPE",
+        "E_ONE_EXAMPLE",
+        "E_REMAINDER",
+        "E_ROW_COL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L26",
+      "title": "VAKA 2 — Büyük Fabrika Fuarı",
+      "phase": "advanced",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_FACTOR_MULTIPLE",
+        "E_METHOD_SCOPE",
+        "E_ODD_COUNT",
+        "E_ONE_EXAMPLE",
+        "E_ONE_SELF",
+        "E_PERIMETER",
+        "E_PROPOSITION",
+        "E_SOMETIMES",
+        "E_STOP_EARLY",
+        "E_SYMBOL"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L27",
+      "title": "Onarım Atölyesi: Pırıl ile Tork'un Arızaları",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_CONSTRAINT",
+        "E_COUNTEREX",
+        "E_DOUBLE_ROOT",
+        "E_FACTOR_MULTIPLE",
+        "E_INVERSE",
+        "E_MISSING_PAIR",
+        "E_ONE_EXAMPLE",
+        "E_PERIMETER",
+        "E_REMAINDER",
+        "E_SOMETIMES",
+        "E_STOP_EARLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-01-L28",
+      "title": "Bağımsız Akademik Sınav",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-MAT-1"
+      ],
+      "errorCodes": [
+        "E_BIGGER_MORE",
+        "E_CONSTRAINT",
+        "E_COUNTEREX",
+        "E_FACTOR_MULTIPLE",
+        "E_METHOD_SCOPE",
+        "E_MISSING_PAIR",
+        "E_NOT_FACTOR",
+        "E_ODD_COUNT",
+        "E_ONE_EXAMPLE",
+        "E_ONE_SELF",
+        "E_PERIMETER",
+        "E_REMAINDER",
+        "E_ROW_COL",
+        "E_SOMETIMES",
+        "E_STOP_EARLY",
+        "E_SYMBOL"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_ROW_COL": "G06-01-01-L01",
+    "E_REMAINDER": "G06-01-01-L03",
+    "E_FACTOR_MULTIPLE": "G06-01-01-L03",
+    "E_NOT_FACTOR": "G06-01-01-L03",
+    "E_MISSING_PAIR": "G06-01-01-L05",
+    "E_STOP_EARLY": "G06-01-01-L05",
+    "E_ONE_SELF": "G06-01-01-L05",
+    "E_DOUBLE_ROOT": "G06-01-01-L05",
+    "E_INVERSE": "G06-01-01-L07",
+    "E_ONE_EXAMPLE": "G06-01-01-L10",
+    "E_SOMETIMES": "G06-01-01-L10",
+    "E_BIGGER_MORE": "G06-01-01-L10",
+    "E_COUNTEREX": "G06-01-01-L12",
+    "E_PROPOSITION": "G06-01-01-L14",
+    "E_SYMBOL": "G06-01-01-L14",
+    "E_PERIMETER": "G06-01-01-L18",
+    "E_CONSTRAINT": "G06-01-01-L20",
+    "E_ODD_COUNT": "G06-01-01-L22",
+    "E_METHOD_SCOPE": "G06-01-01-L24"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "modes/guided/starters/browser (ga init --engine plain)",
+      "game/ga-kernel.js",
+      "game/i18n.js (tr uyarlaması)",
+      "modes/guided/style-packs/flat-vector",
+      "harness/cli ga validate",
+      "modes/guided/starters/3d/game/assets/three (Three.js r187 three.module.js + three.core.js, MIT)"
+    ],
+    "customCodeRationale": "rules.js konuya özgü: içerik hattından (content/v9/math/factor-factory) üretilen 100 görev, 14 etkileşim türü, kalan/çarpan çifti/çevre hesaplayan doğrulama, hata kodu→onarım seviyesi ve MASAL köprüsü upstream'de yok. 3D görünüm (view3d.js): r187 üzerine palet ızgarası (InstancedMesh), pres ve kalan kovası; ızgara sayıları modelden birebir. 2D teknik yedek aynı sahne modelini çizer. Ses WebAudio sentezi."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "CC0-1.0",
+    "MIT (Three.js r187)",
+    "LicenseRef-OpenAI-Output (ff3d/*.webp, codex-imagegen; art/source/PROVENANCE.md)"
+  ],
+  "rulesDeps": [
+    "content-v9.js"
+  ]
+}

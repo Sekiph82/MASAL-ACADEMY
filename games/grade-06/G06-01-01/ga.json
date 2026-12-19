@@ -1,0 +1,125 @@
+{
+  "id": "g06-01-01",
+  "title": "Faktör Fabrikası",
+  "tagline": "Sandıkları boşluksuz paletlere diz, çarpanları keşfet",
+  "knowledgeGoal": "MAT.6.1.1 çarpan yönü: bir sayının çarpanlarını dikdörtgen modeli, kalan ve çarpan çiftleriyle bulma; çarpanlarla ilgili varsayım kurma, karşı örnekle sınama, önerme yazma, çevre problemine uygulama",
+  "genre": "öğretici bulmaca",
+  "minutes": 12,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "key-6"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "çarpan",
+        "palet",
+        "sandık"
+      ],
+      "goal": [
+        "palet",
+        "boş göz"
+      ],
+      "firstAction": [
+        "satır",
+        "sandık"
+      ],
+      "confirmed": [
+        "doğru"
+      ],
+      "nextAction": [
+        "adım"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "opening-key",
+        "seed": 1,
+        "prefix": [],
+        "action": "key-6"
+      }
+    ]
+  },
+  "art": {
+    "line": "open",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-pallet",
+          "actor": "keeper",
+          "seed": 1,
+          "prefix": [
+            "key-6"
+          ],
+          "action": "check"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "stylized low-poly",
+    "stylisation": "Bright toy-crate factory hall; crates, pallets and press drawn in code (Three.js), backdrop/floor/crate textures by codex-imagegen.",
+    "palette": [
+      "#13293d",
+      "#1f7a8c",
+      "#f2a541",
+      "#c8894b",
+      "#f4ecd8",
+      "#2f7d32",
+      "#e4572e",
+      "#cfe3ea"
+    ],
+    "camera": "Perspective three-quarter view over the pallet press, remainder bin on the right.",
+    "conceit": "Low-poly factory diorama"
+  },
+  "domain": "Çarpanlar",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}
