@@ -174,9 +174,11 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - İş: oyunlardaki `tone()/noise()` bip'lerini `masal-audio.js` + core set ile değiştir (önce 3D pilotlar G06-02-04, G06-01-07), altyazı + `#mute` + `set_muted` testleri.
 - Kapı: sahip önizlemeyi dinleyip onaylar (insan dinleme incelemesi); onaysız oyuna alınmaz.
 
-### M05-QA — Türkçe uzunluk ipucu düzeltme turu (todo)
+### M05-QA — Türkçe uzunluk ipucu düzeltme turu (done — içerik; öğretmen incelemesi ayrı)
 - Kaynak: `masal-content-qa` `exam-scan` (2026-12-19). Tek doğrulu seçimde "doğru = tek başına en uzun şık" oranı; eşik ≤ %45 (şans ≈ %30).
 - Ölçüm: event-chain %66 (n=119) · evidence-hunter %80 (137) · hidden-message %60 (73) · message-detective %74 (107) · radio-detective %90 (94) · story-detective %92 (238) · two-meanings %78 (129) · word-detective %75 (118) · writers-club %56 (145). 189 şüpheli görev (LENGTH_CUE 203, WRONG_QUOTES_EVIDENCE 13, ALL_NONE 9, HEDGED_WHY 1).
 - İş: önce exam, sonra case/transfer/independent; çeldiricileri doğru kadar ayrıntılı yaz, anlam ve error kodları değişmez. Her düzeltmeden sonra oyunun validate.py + `exam-scan`; build.py yeniden.
 - Ayrıca: oyunlar arası aynı başlıklar (Kamptan Mektup, Güneş Fırını, Meddah, Ninemin Anlattıkları, Arıların Dansı) — birini yeniden adlandır.
 - Kapı: oyun başına ≤ %45, validate 0/0. Öğretmen incelemesi ayrı.
+- Kanıt 2026-12-19 (sahip onayı "Evet, düzelt"): sonra event-chain %30 · evidence-hunter %34 · hidden-message %30 · message-detective %32 · radio-detective %37 · story-detective %30 · two-meanings %26 · word-detective %33 · writers-club %32; validate-all 10/10 ok; commitler 676a6b5, 36857f1, 4293d3f, 1f35802, 8c23648, 6d0d20a, b85ac35, 5491efa, 87be252. Doğru şık/kimlik/hata kodu/metin değişmedi. Öğretmen bakacak maddeler: `reports/reviews/M05-QA-ogretmen-maddeleri.md`.
+- Açık: oyunlar arası aynı başlıklar (yeniden adlandırma) ve idiom-land %14 (şansın altında; dengelenebilir).
