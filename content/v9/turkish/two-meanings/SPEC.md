@@ -64,7 +64,7 @@ Durum: **şartname (LEVEL_PLAN_STANDARD §1 adım 2)**. Görevler henüz yazılm
 | Bilinmeyen sözcüğün anlamını tahmin + sözlükten doğrulama | T.O.6.5 b, c → G06-03-01 | s. 39 | Sözlük Rafı'nda sözcük **bilinir**; numaralı anlamlardan bağlama uyanı seçilir (T.O.6.20 açıklaması); tahmin→doğrula döngüsü yok |
 | Metnin anahtar kelimeleri | T.O.6.15 → G06-03-09 | s. 41 | "Tema sözü" metnin önemli sözcüğü değil, **temanın kavram alanına giren** sözcüktür; "anahtar kelime" adı kullanılmaz (betik reddeder) |
 | Düşünceyi geliştirme yolu olarak benzetme (bilgilendirici metinde açıklama tekniği) | T.O.6.18 → G06-03-12 | s. 41 | benzetme yalnız **söz sanatı** (ifade düzeyinde öğeler + anlatıma katkı); "düşünceyi geliştirme" sorulmaz |
-| Şiirin biçim özellikleri (mısra, dörtlük, hece ölçüsü) | T.O.6.17 → G06-03-12 | s. 42 | şiir/mâni/türkü metin olarak kullanılır; biçim sorulmaz |
+| Şiirin biçim özellikleri (mısra, dörtlük, hece ölçüsü) | T.O.6.17 → G06-03-12 | s. 41 | şiir/mâni/türkü metin olarak kullanılır; biçim sorulmaz |
 | Mecazdan kahramanın duygusunu/amacını, olayın nedenini çıkarma | T.O.6.8 → G06-03-07 | s. 39 | yok |
 | Konu, ana fikir, ana duygu | T.O.6.9 → G06-03-10 | s. 39 | yok |
 | Zıtlık bağlantı ifadeleri (ama, fakat, hâlbuki…) | T.K.6.22/T.Y.6.17, DYS.DO.6.7 → G06-03-06 | s. 51, 55, 199 | karşıtlık kutbu olamaz; "zıtlık ifadesi" öğretilmez |
