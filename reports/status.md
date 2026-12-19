@@ -62,3 +62,13 @@
 - Öğretmen öğrenci listesi Türkçe alfabetik sırada, numara bu sıraya göre.
 - Öğretmen ve veli görsellerinde farklı logolar (kitap arması, MASAL ACADEMY) öğrenci tarafındaki ERA logosuyla değiştirildi; oyun kartlarında sahibin oyun resimleri; taşan yazılar önce küçülür sonra "…" ile kesilir; veli Kazanımlar ders düğmesi tek satır; ünite kilitleri kaldırıldı.
 - Testler yerel (aşağıdaki commit mesajlarında). Gerçek SM-X810, öğrenci, öğretmen, veli testi YAPILMADI.
+
+## 2026-12-18/19 — Claude oturumu: Türkçe seviye planları (branch kuvvet-arenasi)
+- Sahip onaylı biçim (Radyo Dedektifi örneği) tüm oyunlara uygulanıyor: `docs/LEVEL_PLAN_STANDARD.md`; sahiplik defteri `content/v9/turkish/OUTCOME_LEDGER.json/.md` (her 6. sınıf bileşeni tek birincil oyun; sahip kararları 2026-12-18).
+- Tamamlanan planlar (SPEC + validate.py + build.py + tasks.json + LEVELS.md + LEVEL_LISTESI.md, 15 MEB yuvası boş):
+  - G06-03-19 Radyo Dedektifi, G06-03-06 Mesaj Dedektifi (24 sv/144), G06-03-07 Olay Zinciri (21/128), G06-03-10 Hikâye Dedektifi (25/149), G06-03-02 İki Anlamlı Dünya (22/131), G06-03-01 Kelime Dedektifi (15/84, sahip kararı 60–90), G06-03-12 Yazarlar Kulübü (22/133), G06-03-09 Gizli Mesaj (19/116).
+- Her plan: tüm bölümler birlikte `validate.py` 0 hata/0 uyarı; metin/konu/hedef sözcük bölümler arası tekrar denetimi; örnek görev ve olgu kontrolü elle.
+- Kuvvet Arenası görsel düzeltmeleri (tek ip, bayrak, görev 194 kamera, koniler) ve dört belirsiz sayı listesi canlıya alındı.
+- Açık: öğretmen/uzman olgu ve "kısmen" karar incelemesi (her LEVEL_LISTESI raporunda listelendi); `curriculum/grade-06/outcomes/TR.json` 10 hatalı açıklama; verify-games "world" kapısı (önceden de başarısız).
+- Gerçek öğrenci, öğretmen ve SM-X810 doğrulaması YAPILMADI; planlar içerik tasarımıdır, oyun koduna bağlanmadı.
+- Sıradaki: G06-03-11 Kanıt Avcısı (şartname yazılıyor), sonra 04, 05, 03, 17, 18, 20, 16, 15, 14, 13, 08.
