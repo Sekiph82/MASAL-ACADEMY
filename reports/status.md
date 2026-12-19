@@ -100,3 +100,9 @@
 - vitest 33/33, verify-games PASS, Playwright SM-X810 yatay+chrome-ui 14/16 (2 kabuk testi rota hatası, düzeltildi); tam tablet matrisi makine yükünde 3D açılış zaman aşımları verdi.
 - Ajan CLAUDE_PEER_REVIEW: REVISE 54/100 (reports/reviews/G06-01-01-G6-2026-12-19.md). Düzeltilenler: cevaba özgü geri bildirim (sütun/döndürme/çit), bağımsızda canlı önizleme ve örnek cevap yok, başlık kontrastı, çip 18px, dikey yerleşim. Açık: vardiya başına daha çok bağımsız/transfer varyantı, ✓ yalnız hatasız bağımsız, yöntem yazısı kaydı, 3D'nin muhakeme adımlarına taşınması, müzik, ga validate restart çökmesi.
 - Gerçek SM-X810, öğrenci, öğretmen testi YAPILMADI. Dağıtım yok.
+
+## 2026-12-19 — Claude oturumu: Pizza İmparatorluğu 3D görünüm (M04-T01-3D, branch kuvvet-arenasi)
+- Sahip isteği "pizza imparatorlugu oyununu da 3d hale getirelim": Three.js r187 (upstream starters/3d, paket içi, MIT) ile 3D ana görünüm; 2D yalnız teknik yedek. Kurallar/içerik/köprü/`__GA__` değişmedi; 3D dokunma = aynı DOM eylemi; kesirler DOM'da tam.
+- codex-imagegen: 6 gerçek taslak, 5 kesilmiş doku (4 iş runner Errno 13 sonrası Codex çıktısından elle uzlaştırıldı; PROVENANCE).
+- Testler (yerel): vitest 146/146; build OK; verify-games world FAIL 53% (önceden), diğerleri PASS; Playwright SM-X810 landscape + 1280×560 seri geçti. Kanıt: reports/evidence/G06-01-07-3d.md.
+- CLAUDE_PEER_REVIEW 51/100 REVISE; doğrudan ret: L16 bağımlı alan ✓ kilidi (kural/defter mantığı, ayrı görev). Gerçek SM-X810, öğrenci, öğretmen testi YAPILMADI.
