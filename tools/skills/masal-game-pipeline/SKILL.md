@@ -10,21 +10,24 @@ Bu oturum orkestratördür: işi alt skill'lere ve taze ajanlara dağıtır, kan
 ## Komutlar
 - `/masal-game <GAME_ID>` · `/masal-game next` · `/masal-game resume <GAME_ID>`
 
-## Akış
+## Akış (v0.3 — sahip onayı 2026-12-19: "çözüm önerilerinin hepsini okeyliyorum… gerçekten güzel oyunlar çıksın")
+Sıra değişti: **önce oyun, sonra içerik; erken inceleme; ortak 3D şablon; tek seferde bir oyun.** Bütün yeni oyunlar gerçek 3D (masal-3d-kit §8, CC0 glTF, eğik kamera, dünya eylemleri). Düz şık yalnız bağımsız sınavda.
+
 | # | Adım | Skill / ajan | Kapı |
 |---|---|---|---|
-| 0 | Hazırlık: sahiplik, git durumu (dal değiştirme yok, değişiklikleri koru), belgeler | — | `GAME_OWNERSHIP.json` sahibi bu ajan |
-| 1 | İçerik hattı: kazanım defteri → SPEC + validate.py + build.py (şartname ajanı) → 3 paralel parça ajanı (A/B/C) → tüm parçalar birlikte validate → elle örnek/olgu/tekrar konu kontrolü → build (tasks.json, LEVELS.md, LEVEL_LISTESI.md, 15 meb_slot) → commit/push → LEVEL_LISTESI sahibe | `docs/LEVEL_PLAN_STANDARD.md`; örnekler `content/v9/turkish/*` | validate 0 hata/0 uyarı; sınavda tek savunulabilir cevap; parçalar arası konu tekrarı yok; **content-qa kapısı** (masal-content-qa): `validate-all` + `ledger` + `exam-scan` (uzunluk ipucu ≤ %45) + yeni parçalar için `check-new` = 0 engel; `teacher` listesi sahibe |
-| 2 | GDD + FUN_CHECKLIST | masal-fun-design | gerekçesiz "hayır" yok |
-| 3 | ART_BRIEF + görsel üretim | masal-art-bible → codex-imagegen (yalnız sahibin bilgisayarında) | QC + sha256 + PROVENANCE + ekran görüntüsü/zoom |
-| 4 | Yapım: rules → 2D oynanabilir → 3D | masal-game-builder + masal-3d-kit (Three.js, upstream starter) | vitest + ga validate |
-| 5 | Otomatik test ve kanıt | masal-playtest | E2E tablet profilleri yeşil, kanıt dosyası |
-| 6 | Bağımsız inceleme | masal-fun-review (taze ajan) | G6 ≥90 ve her ölçüt ≥4 → yoksa 4'e dön (en fazla 3 tur) |
-| 7 | Kapanış | — | `status: testing`; tasks.md + reports/status.md; küçük commit + push (`kuvvet-arenasi` veya yetkili dal); dağıtım `npm run sync:games; npm run build && node scripts/deploy-cloudflare.mjs` yalnız doğrulanmış aşamada; ardından canlı öğrenci oyun sayfası (giris/ogrenci-oyunlar.html, catalog.json) kontrol edilir — yeni kart görünür, bitmemiş oyun oynanabilir listelenmez (sahip isteği 2026-12-19) |
+| 0 | Hazırlık: sahiplik, git durumu (dal değiştirme yok), kapsam (resmî PDF, sayfa no), başka oyunla çakışma | — | kazanım doğrulandı |
+| 1 | GDD + FUN_CHECKLIST: dünya, karakter, her etkileşimin 3D eylemi, hata→dünya tepkisi | masal-fun-design | gerekçesiz "hayır" yok |
+| 2 | **3D dilim:** ortak şablondan (`templates/masal-3d-game`, Şehir Mimarı'ndan çıkarılır) tek seviye, 5–6 özgün görev, CC0 modeller, görseller | masal-game-builder + masal-3d-kit + masal-art-bible | ön kontrol (`scripts/precheck-game.mjs`) temiz |
+| 3 | **Erken inceleme** (taze ajan, dilim üzerinde) | masal-fun-review | **≥70 ve eğlence/sanat ≥3** → yoksa 1–2'ye dön; içerik yazılmaz |
+| 4 | İçerik hattı, **dünya eylemi biçiminde**: SPEC + validate.py (act/obj/does zorunlu, kâğıt kart yasak) + build; parçalar sırayla ya da tek ajan; content-qa kapısı (validate-all, ledger, exam-scan ≤%45 iki yön, check-new = 0) → LEVEL_LISTESI sahibe | `docs/LEVEL_PLAN_STANDARD.md`, masal-content-qa | validate 0/0 |
+| 5 | Tam yapım: bütün etkileşimler 3D; aşamalı commit (kota kesintisine karşı) | masal-game-builder + masal-3d-kit | vitest + verify-games + **ön kontrol temiz** |
+| 6 | Test: geliştirmede yalnız 2 profil (sm-x810-landscape, 1280×560); 9 profil yalnız sonda, tek iş parçacığı | masal-playtest | E2E yeşil, kanıt dosyası, ekran görüntüsü + zoom elle bakıldı |
+| 7 | Son inceleme | masal-fun-review | G6 ≥90 ve her ölçüt ≥4 → yoksa 5'e dön |
+| 8 | Kapanış | — | `status: testing`; tasks.md + status.md; commit + push; dağıtım (`npm run sync:games; npm run build && node scripts/deploy-cloudflare.mjs`; yarım kod varsa son çalışan commit dağıtılır) → canlı öğrenci sayfası kontrolü |
 
-1. adım içerik hattını değiştirmez, çağırır. İçerik bitmeden 2. adımın kapısı geçilmez; GDD taslağı içerikle paralel başlayabilir.
+**Ön kontrol** (`scripts/precheck-game.mjs <ID>`), incelemelerde tekrar eden ret nedenlerini incelemeden önce yakalar: hatalı çözülen seviye ✓ sayılmaz; ustalık = hatasız bağımsız + farklı ikinci görev; tekrar ölçüm farklı görevle; kilitlenen yanlış ara cevap yok; eşdeğer cevaplar kabul (8/8 = 1/1); uzunluk ipucu; dokunma hedefi ≥48 px; 1280×560 ve SM-X810'da taşma/örtüşme yok; can/kayıp/zorlayıcı ödül yok; ses kapatma; 3D gerçekten eğik kamera + glTF model (ilkel şekil sahnenin ana nesnesi olamaz).
 
-Görsel üretim bulutta yapılamaz: 3. adım `blocked (yerel üretim bekliyor)`; yapım kodla çizilen low-poly + onaylı varlıklarla sürer, placeholder yayınlanmaz.
+**Ortak şablon:** düzeltme şablonda yapılır, oyunlara yayılır; oyun kodu şablondan ayrışmaz.
 
 ## Paralellik
 Bağımsız oyunlar ayrı ajanlarla paralel; her ajan yalnız kendi `games/grade-06/<ID>/**`, `content/v9/<ders>/<oyun>/**` ve test dosyalarını yazar. Ortak dosya (`OUTCOME_LEDGER`, docs, templates, scripts) değişikliği orkestratörde veya `reports/requests/` ile. Yeni işler mevcut görev sürerken alt ajana verilir.
@@ -35,7 +38,8 @@ Bağımsız oyunlar ayrı ajanlarla paralel; her ajan yalnız kendi `games/grade
 - Özgün soruyu MEB sorusu diye etiketlemez; MEB yuvaları izinli kaynak olmadan doldurulmaz.
 - Ücretli servis, GitHub Actions, kişisel veri, ağ isteği yapan oyun yok. Destructive git, force push yok.
 
-## Pilot sırası
-1. Kuvvet Arenası (G06-02-04) — mevcut içerik ve rules üzerinde 3D görünüm; sahip onaylı 3D pilot (2026-12-19); 2D eski görünüm, yalnız teknik yedek.
-2. Kanıt Avcısı (G06-03-11) — seviye planı hazır (`content/v9/turkish/evidence-hunter/`), `dig-evidence` şablonu.
+## Pilot sırası (2026-12-19 güncel)
+1. Şehir Mimarı (G06-01-17) — gerçek 3D yöntemin ilk oyunu; ortak şablon bundan çıkarılır.
+2. Deyimler Ülkesi (G06-03-04) — GDD hazır, içerik dünya eylemine çevriliyor.
+Kuvvet Arenası sahip kararıyla olduğu gibi kalır (3D'si 2D taklidi; gerçek 3D değil). Tek seferde bir oyun.
 İki pilot G6'yı geçmeden seri üretim yok (GAME_QUALITY).

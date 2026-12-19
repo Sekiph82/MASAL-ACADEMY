@@ -182,3 +182,9 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - Kapı: oyun başına ≤ %45, validate 0/0. Öğretmen incelemesi ayrı.
 - Kanıt 2026-12-19 (sahip onayı "Evet, düzelt"): sonra event-chain %30 · evidence-hunter %34 · hidden-message %30 · message-detective %32 · radio-detective %37 · story-detective %30 · two-meanings %26 · word-detective %33 · writers-club %32; validate-all 10/10 ok; commitler 676a6b5, 36857f1, 4293d3f, 1f35802, 8c23648, 6d0d20a, b85ac35, 5491efa, 87be252. Doğru şık/kimlik/hata kodu/metin değişmedi. Öğretmen bakacak maddeler: `reports/reviews/M05-QA-ogretmen-maddeleri.md`.
 - Açık: oyunlar arası aynı başlıklar (yeniden adlandırma) ve idiom-land %14 (şansın altında; dengelenebilir).
+
+### M08 — Oyun üretim süreci v0.3 (sahip onayı 2026-12-19: "çözüm önerilerinin hepsini okeyliyorum… gerçekten güzel oyunlar çıksın")
+- M08-T01 (todo, Şehir Mimarı bitince): ortak 3D şablon `templates/masal-3d-game` — eğik kamera, glTF yükleyici + yedek, karakter, dokunmatik eylem kiti, ustalık/onarım/tekrar ölçüm motoru, sınav sayfası, tablet düzeni; G06-01-17 şablona taşınır.
+- M08-T02 (in_progress): `scripts/precheck-game.mjs` — inceleme öncesi otomatik ön kontrol (masal-game-pipeline v0.3 listesi).
+- M08-T03 (done): masal-game-pipeline v0.3 akışı — GDD → 3D dilim → erken inceleme ≥70 → dünya eylemli içerik → tam yapım → 2 profil test → son inceleme ≥90.
+- M08-T04 (kural): tek seferde bir oyun; sonraki bütün oyunlar gerçek 3D; Kuvvet Arenası olduğu gibi kalır.
