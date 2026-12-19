@@ -1596,7 +1596,7 @@
      },
      {
       "id": "d",
-      "text": "Podcastin cümleleri kısa, çünkü sunucu neşeli bir sesle konuşuyor.",
+      "text": "Podcastin cümleleri kısa, çünkü sunucu neşeli ve hızlı bir sesle konuşuyor; belgeselde ise anlatıcı yavaş ve sakin konuşuyor.",
       "error": "E_COMPARE",
       "why": "Bu kart dil ölçütünün dışına çıkıyor. Cümle uzunluğu, bilginin kaç cümleye bölündüğüdür; konuşmanın süresi, bilgi miktarı ya da ses tonu bu ölçüte girmez."
      }
@@ -1863,7 +1863,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Benzerlik: İkisi de bilimsel terim seçiyor (Kanal 1: titreşim, ortam; Kanal 2: kırılır, yansır). Farklılık: Kanal 1'in cümleleri kısa ve soru-cevap biçiminde; Kanal 2'nin cümleleri uzun ve birkaç bilgiyi bir arada veriyor.",
+      "text": "Benzerlik: İkisi de bilimsel terim seçiyor (Kanal 1: titreşim, ortam; Kanal 2: kırılır, yansır). Farklılık: Kanal 1'in cümleleri kısa, soru-cevap biçiminde; Kanal 2'ninkiler uzun ve bilgi yüklü.",
       "correct": true
      },
      {
@@ -1874,7 +1874,7 @@
      },
      {
       "id": "c",
-      "text": "Benzerlik: İkisi de uzun cümleler kuruyor. Farklılık: Kanal 1 hiç terim kullanmıyor, yalnız günlük sözcükler seçiyor.",
+      "text": "Benzerlik: İkisi de uzun ve birkaç bilgiyi bir arada veren cümleler kuruyor. Farklılık: Kanal 1 hiç bilimsel terim kullanmıyor, yalnız herkesin bildiği günlük sözcükler seçiyor; Kanal 2 ise terimlerle konuşuyor.",
       "error": "E_ASSUME",
       "why": "Kanal 1'de 'titreşim' ve 'ortam' terimleri açıkça geçiyor; 3. bölümü yeniden dinle. Ayrıca Kanal 1'in cümleleri kısadır, uzun değil."
      },
@@ -2853,7 +2853,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Başlık yanıltıcı: Robot uçmuyor, tekerlekle ilerliyor; 'Uçan Robot' sözü içerikle çelişiyor. İçerik ise robotun parçalarını ve nasıl çalıştığını açıkça anlatıyor. Öneri: 'Engelleri Tanıyan Tekerlekli Robotumuz'.",
+      "text": "Başlık yanıltıcı: Robot uçmuyor, tekerlekle ilerliyor. İçerik ise robotun parçalarını ve nasıl çalıştığını açıkça anlatıyor. Öneri: 'Engelleri Tanıyan Tekerlekli Robotumuz'.",
       "correct": true
      },
      {
@@ -2864,7 +2864,7 @@
      },
      {
       "id": "c",
-      "text": "Başlık heyecanlı olduğu için başarılı; başlığın içerikle uyuşması gerekmez.",
+      "text": "Başlık heyecanlı ve merak uyandırıcı olduğu için başarılı; bir başlığın içerikle birebir uyuşması gerekmez, okuru habere çekmesi ve ilgisini canlı tutması yeterlidir.",
       "error": "E_CRITIQUE",
       "why": "Bir başlığın ilgi çekmesi iyi, ama başlık içeriği doğru yansıtmalıdır. Başlık eleştirisinin ölçütü, başlık-içerik uyumudur."
      },
@@ -3013,7 +3013,7 @@
        },
        {
         "id": "d",
-        "text": "Not almadan bir kez dinler, aklımda tutarım; anons nasılsa kısa.",
+        "text": "Not almadan anonsu bir kez dinler, bütün bilgileri aklımda tutarım; anons nasılsa kısa, saatleri ve yerleri kolayca unutmam.",
         "error": "E_STRATEGY",
         "why": "Seçtiğin yöntem bu amaca hizmet etmiyor. Görevin birçok saat ve yer bilgisini eksiksiz iletmek; bunun için not alarak ve yalnız gereken bilgiyi seçerek dinlemek gerekir."
        }
@@ -3098,7 +3098,7 @@
      },
      {
       "id": "d",
-      "text": "Burak takımın lideridir ve Ayşe'den daha zekidir.",
+      "text": "Burak takımın lideridir ve Ayşe'den daha zekidir; bu yüzden volkan modelini sonunda o kurtarır.",
       "error": "E_OVERREACH",
       "why": "Yayında kimin lider olduğu ya da kimin daha zeki olduğu söylenmiyor, sezdirilmiyor da. Kanıtın olmadığı yargıya varma."
      }
@@ -3272,7 +3272,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Başlık mikroskopta görülen 'gizli dünyayı' vaat ediyor, ama yayının çoğu kutunun açılmasına ayrılmış; gözleme yalnız 4. bölüm ayrılmış. Olumlu: Soğan zarı örneği somut. Öneri: Gözlemlere daha çok yer verilmeli ya da başlık 'Yeni Mikroskobumuz Geldi' olmalı.",
+      "text": "Başlık 'gizli dünyayı' vaat ediyor, ama yayının çoğu kutunun açılmasına ayrılmış; gözlem yalnız 4. bölümde. Olumlu: Soğan zarı örneği somut. Öneri: Başlık 'Yeni Mikroskobumuz Geldi' olabilir.",
       "correct": true
      },
      {
@@ -3283,7 +3283,7 @@
      },
      {
       "id": "c",
-      "text": "Başlık içerikle tam uyumlu, çünkü 4. bölümde hücreler görülüyor.",
+      "text": "Başlık içerikle tam uyumlu, çünkü 4. bölümde mikroskopla soğan zarındaki hücreler görülüyor; yani yayın, başlığın vaat ettiği gizli dünyayı dinleyiciye adım adım ve bütün ayrıntılarıyla gösteriyor.",
       "error": "E_PARTIAL",
       "why": "4. bölüm başlığı karşılıyor, ama yayının yalnız bir bölümü. Başlığı yayının bütününe göre değerlendir: Diğer bölümler neyi anlatıyor?"
      },
@@ -3347,7 +3347,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Güçlü yönüm: Sorunu ve iki nedenini doğru yakaladım. Gelişmeye açık yönüm: Konuk konuşmaya başladıktan sonraki bilgileri kaçırdım. Tedbirim: Bir sonraki dinlemede 'sorun – öneri – karar' başlıklı not kartı açacağım ve her konuşmacı değiştiğinde durdurup not alacağım.",
+      "text": "Güçlü yönüm: Sorunu ve iki nedenini yakaladım. Gelişmeye açık yönüm: Konuk konuşmaya başlayınca bilgileri kaçırdım. Tedbirim: Her konuşmacı değiştiğinde durdurup 'sorun – öneri – karar' kartına not alacağım.",
       "correct": true
      },
      {
@@ -3358,7 +3358,7 @@
      },
      {
       "id": "c",
-      "text": "Yayın çok hızlıydı; eksiklerin sebebi ben değilim.",
+      "text": "Yayın çok hızlıydı ve konuşmacılar sürekli değişiyordu; özetimdeki eksiklerin sebebi ben değilim, yayını hazırlayanlar. Bir dahaki sefere daha yavaş konuşulan, tek konuşmacılı ve kısa bir yayın seçerim.",
       "error": "E_REFLECT",
       "why": "Bu kartta somut bir tedbir yok ya da sorumluluk dışarıya atılıyor. Ne yapacağını açıkça söyle: Hızı 0,85×'e indirmek, konuşmacı değişince not almak gibi."
      },
@@ -3496,7 +3496,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Yağmur ölçeri, içi kumla doldurulmuş ağır bir kovanın ortasına ağzı açıkta kalacak biçimde gömmek: Kap devrilmez, yağmuru toplamaya devam eder; malzemesi okulda bulunabilir.",
+      "text": "Yağmur ölçeri, kumla doldurulmuş ağır bir kovanın ortasına ağzı açıkta kalacak biçimde gömmek: Kap devrilmez, ölçüm sürer; malzemesi okulda bulunur.",
       "correct": true
      },
      {
@@ -3507,7 +3507,7 @@
      },
      {
       "id": "c",
-      "text": "Rüzgârı durdurmak için çatıya çok yüksek bir duvar örmek.",
+      "text": "Rüzgârı durdurmak için çatının kenarına tuğladan çok yüksek ve sağlam bir duvar örmek; böylece hiçbir rüzgâr ölçere ulaşamaz ve kap devrilmez.",
       "error": "E_SOLUTION",
       "why": "Bu kart problemi çözmüyor ya da uygulanamıyor. Ölçüm yapmamak ölçümleri eksik bırakır; çatıya dev bir duvar örmek bir okulun yapabileceği bir iş değildir."
      },
@@ -3856,12 +3856,12 @@
     "options": [
      {
       "id": "a",
-      "text": "Alternatif: Telsizle merkezden bir sonraki işaretin tarifini istemek. En uygun: Takımın çözümü (ezberlenen işaretler), çünkü yola çıkmadan planlanmıştı, herkes bir işaret üstlenmişti ve telsiz parazitliyken de işe yarıyordu; telsizden tarif istemek yedek çözüm olarak kalır.",
+      "text": "Alternatif: Telsizle merkezden sonraki işaretin tarifini istemek. En uygun: Takımın çözümü (ezberlenen işaretler); çünkü önceden planlanmıştı, herkes bir işaret üstlenmişti ve telsiz parazitliyken de işe yarıyordu.",
       "correct": true
      },
      {
       "id": "b",
-      "text": "Alternatif: Islak haritanın kurumasını beklemek. En uygun bu, çünkü harita en güvenilir kaynaktır.",
+      "text": "Alternatif: Islak haritayı güneşe serip kurumasını beklemek, sonra yola onunla devam etmek. En uygun bu, çünkü harita her zaman en güvenilir kaynaktır; ezberlenen işaretler ise yolda kolayca unutulabilir.",
       "error": "E_SOLUTION",
       "why": "Bu çözüm uygulanabilir ya da güvenli değil. Islak harita kurusa da silinen yazılar geri gelmez; takımın dağılması ise yeni bir sorun çıkarır. Takımı bir arada tutan ve hemen uygulanabilen bir yol ara."
      },
@@ -3942,7 +3942,7 @@
      },
      {
       "id": "d",
-      "text": "'Sor Bakalım', çünkü kırk beş dakika sürüyor ve konuklar deneyimlerini anlatıyor.",
+      "text": "'Sor Bakalım', çünkü kırk beş dakika sürüyor, konuklar liderlik deneyimlerini anlatıyor ve dinleyiciler de canlı yayında soru sorabiliyor.",
       "error": "E_DETAIL",
       "why": "Bilgileri karıştırdın: Kırk beş dakikalık, konukların deneyim anlattığı program 'Lider Kimdir?'. 'Sor Bakalım' on beş dakika sürüyor. 2. ve 3. bölümleri yeniden dinle."
      }
@@ -4010,7 +4010,7 @@
      },
      {
       "id": "d",
-      "text": "Kerem tamir etmekten sıkıldığı için işi Mina'ya bırakmış.",
+      "text": "Kerem bisiklet tamir etmekten sıkıldığı ve yorulduğu için işi yarıda bırakıp Mina'ya devretmiş; artık onunla hiç ilgilenmiyor.",
       "error": "E_OVERREACH",
       "why": "Kerem'in sıkıldığına dair hiçbir ipucu yok; 6. bölümde gülümseyerek izliyor. Kanıtı olmayan bir duyguyu karaktere yükleme."
      }
@@ -4631,7 +4631,7 @@
      },
      {
       "id": "c",
-      "text": "Gerginlik: 6. bölümdeki alkış sesi.",
+      "text": "Gerginlik: 6. bölümde duyulan alkış sesi; bu ses Ayşe'nin o anki duygusunu gösteriyor.",
       "error": "E_EVIDENCE",
       "why": "Duygu doğru olabilir ama kanıt başka bir ana ait: 6. bölümdeki alkış sorun çözüldükten sonra duyuluyor. Kanıtı 2. bölümden göster."
      },
@@ -4704,13 +4704,13 @@
      },
      {
       "id": "b",
-      "text": "Kitapları geri getirmeyenlere ceza veriliyor.",
+      "text": "Kitapları zamanında geri getirmeyen öğrencilere ceza veriliyor ve defterden adları siliniyor.",
       "error": "E_ASSUME",
       "why": "Haberde ceza diye bir şey geçmiyor; pinleyecek bir yer bulamazsın. Bu, duyulmamış bir bilgi."
      },
      {
       "id": "c",
-      "text": "Ay sonunda köşede kırk kitap bulundu.",
+      "text": "Ay sonunda köşedeki kitaplar sayıldı ve kırk kitap bulundu.",
       "error": "E_DETAIL",
       "why": "Sayıları karıştırdın: Kırk kitap başta vardı, ay sonunda yirmi altı kitap bulundu. 2. bölümü 0,85× hızda yeniden dinle."
      },
@@ -4776,13 +4776,13 @@
      },
      {
       "id": "b",
-      "text": "Arıların bal yapışı anlatılacak, çünkü arıların en bilinen işi bal yapmaktır.",
+      "text": "Arıların çiçeklerden topladıkları nektarla bal yapışı anlatılacak, çünkü arıların en bilinen ve en önemli işi bal yapmaktır.",
       "error": "E_PREDICT",
       "why": "Tahmin, duyduğun ipuçlarına dayanmalı. Başlık ve ilk cümle sana iki ipucu veriyor; yalnız ön bilgiyle ya da hiç tahmin etmeden ilerleme."
      },
      {
       "id": "c",
-      "text": "Arıların kovan önünde yaptığı bir dans gösterisi anlatılacak, çünkü başlıkta 'dans' geçiyor.",
+      "text": "Arıların kovanın önünde hep birlikte yaptığı eğlenceli bir dans gösterisi anlatılacak; çünkü başlıkta açıkça 'dans' sözcüğü geçiyor ve dans bir gösteridir.",
       "error": "E_PARTIAL",
       "why": "Yalnız başlıktaki 'dans' sözüne dayandın; ilk cümledeki 'çiçeklerin yerini nasıl anlatır' ipucunu kullanmadın. İpuçlarını birlikte düşün."
      },
@@ -4852,7 +4852,7 @@
      },
      {
       "id": "c",
-      "text": "Yumurtaları bozulmasın diye soğukta saklayan dolap.",
+      "text": "Yumurtaları bozulmasın diye satılana kadar soğukta saklayan büyük bir dolap.",
       "error": "E_VOCAB",
       "why": "Tahminin bağlama uymuyor: Yumurtalardan civciv çıktığına göre yumurtalar pişirilmemiş ya da soğutulmamış, sıcak ve nemli tutulmuş. Sözcüğün çevresindeki cümleleri yeniden dinle."
      },
@@ -4920,7 +4920,7 @@
      },
      {
       "id": "c",
-      "text": "Otobüs sekiz buçukta kalkar.",
+      "text": "Otobüs sabah sekiz buçukta okulun önünden merkeze doğru kalkar.",
       "error": "E_DETAIL",
       "why": "Ayrıntıyı karıştırdın: Sekiz buçuk buluşma saati, otobüs dokuzda kalkıyor; yemek ise evden getirilecek, çünkü merkezde yiyecek satılmıyor. 2. ve 3. bölümleri yeniden dinle."
      },
@@ -5002,7 +5002,7 @@
      },
      {
       "id": "d",
-      "text": "Sesin ne olduğu anlaşılamaz, çünkü yayında 'musluk' sözcüğü geçmiyor.",
+      "text": "Sesin ne olduğu anlaşılamaz, çünkü yayında 'musluk' sözcüğü hiç geçmiyor ve kimse adını söylemiyor.",
       "error": "E_LITERAL",
       "why": "Bir şeyin adının söylenmemesi, anlaşılamayacağı anlamına gelmez. Damla sesi, 'boşa akacaksın' sözü ve musluk gıcırtısı birlikte cevabı veriyor."
      }
@@ -5060,7 +5060,7 @@
      },
      {
       "id": "b",
-      "text": "mağara – yağmur – toprak – santimetre",
+      "text": "mağara – yağmur suyu – toprak altı – santimetre",
       "error": "E_KEYWORD",
       "why": "Bu kelimeler belgeselde geçiyor ama içeriğin özünü vermiyor: Belgesel sarkıtların kireçli damlalardan nasıl oluştuğunu anlatıyor. Bu süreci taşıyan kelimeleri seç."
      },
@@ -5422,7 +5422,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Başlık bir soru soruyor ama podcast bu soruya hiç cevap vermiyor; üstelik 'hep' sözü yayında desteklenmeyen bir genelleme. İçerik ise bıyıkların görevini örnekle açıkça anlatıyor. Öneri: Başlık 'Kedilerin Bıyık Sırrı' olmalı ya da düşme konusu da anlatılmalı.",
+      "text": "Başlık soru soruyor ama podcast cevap vermiyor; 'hep' sözü de desteklenmeyen bir genelleme. İçerik bıyıkların görevini örnekle anlatıyor. Öneri: Başlık 'Kedilerin Bıyık Sırrı' olmalı.",
       "correct": true
      },
      {
@@ -5433,7 +5433,7 @@
      },
      {
       "id": "c",
-      "text": "Başlık uygun, çünkü podcastte kedilerin bıyıkları sayesinde ayaklarının üstüne düştüğü anlatılıyor.",
+      "text": "Başlık uygun, çünkü podcastte kedilerin bıyıkları sayesinde dengelerini bulup düştüklerinde hep ayaklarının üstüne geldiği örneklerle anlatılıyor; başlıktaki soru da böylece tam olarak ve açıkça cevaplanıyor.",
       "error": "E_ASSUME",
       "why": "Podcastte bıyıklarla düşme arasında hiçbir bağ kurulmuyor; düşmeden hiç söz edilmiyor. Duymadığın bir açıklamayı ekleme."
      },

@@ -228,9 +228,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.3
 - **Çözüm:** Tahmin: İnsanlar ıslıkla haberleşiyor; gerekçe: başlık + ıslık + 'kuştan gelmiyor'. Tuttu: 2. bölümde 'birbirlerine ıslıkla seslenir. Bu ıslığa kuş dili denir.'
 - **Kanıt:** bölüm [2] — “birbirlerine ıslıkla seslenir”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık sesi duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.
+  - ✔ Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.
   - ✘ Dağ kuşlarının ötüşleri anlatılacak; çünkü ıslık sesi kuş sesine benziyor. — `E_PARTIAL`: Yalnız sese dayanıyor; ilk cümle bu tahmini açıkça dışlıyor.
-  - ✘ Köyde telefonların nasıl çalıştığı anlatılacak; çünkü 'konuşan' sözü telefonu çağrıştırıyor. — `E_PREDICT`: Hiçbir ipucu telefona işaret etmiyor; ıslık sesini hesaba katmıyor.
+  - ✘ Köyde telefonların ve telsizlerin dağlar arasında nasıl çalıştığı anlatılacak; çünkü başlıktaki 'konuşan' sözü uzaktan konuşmayı, yani hemen aklımıza gelen telefonu çağrıştırıyor. — `E_PREDICT`: Hiçbir ipucu telefona işaret etmiyor; ıslık sesini hesaba katmıyor.
   - ✘ Köyde ıslıkla şarkı söyleme yarışması yapılacak; çünkü ıslık eğlencelidir. — `E_OVERREACH`: İpuçlarında yarışma yok; tahmin ipuçlarının çok ötesine geçiyor.
   - 📌 **Pin:** bölüm 2
 - **Yanlışta:** E_PARTIAL → L2: Yalnız ses efektine dayandın. Islık kuş sesine benziyor, ama ilk cümle 'bir kuştan gelmiyor' diyor. Bütün ipuçlarını birlikte kullanmalısın.; E_PREDICT → L2: Tahminin duyduğun ipuçlarına dayanmıyor. 'Konuşan' sözü ile duyulan ıslık birlikte düşünülmeli; telefonla ilgili hiçbir ipucu yok.; E_OVERREACH → L2: Tahminin ipuçlarının söylediğinden çok ileri gidiyor. Başlıkta, seste ve ilk cümlede yarışmaya dair bir ipucu yok.
@@ -245,9 +245,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.3
 - **Çözüm:** Tahmin: ağacın kökü. Gerekçe: üç ipucu birlikte (K-Ö-K, 'benden yeni kelimeler türer', ağaç resmi). Tuttu: 4. bölüm 'bahçedeki en yaşlı ağacın köküne bakın'.
 - **Kanıt:** bölüm [4] — “bahçedeki en yaşlı ağacın köküne bakın”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var, birinci kart 'benden yeni kelimeler türer' diyor ve ikinci kartta ağaç resmi var.
+  - ✔ Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K var, 1. kart 'benden yeni kelimeler türer' diyor, 2. kartta ağaç resmi var.
   - ✘ Kütüphanedeki kitapların arasına bakmalarını söyleyecek; çünkü sözlükler kütüphanede durur. — `E_PREDICT`: Duyulan ipuçlarını kullanmıyor; yalnız genel bilgiye dayanıyor.
-  - ✘ Bir köşkün kapısına bakmalarını söyleyecek; çünkü K-Ö-K 'köşk' kelimesinin başı. — `E_PARTIAL`: Yalnız harflere dayanıyor; öbür iki kartı hesaba katmıyor.
+  - ✘ Bir köşkün kapısına bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var ve bu harfler 'köşk' kelimesinin başı, köşklerin de büyük ve süslü kapıları olur. — `E_PARTIAL`: Yalnız harflere dayanıyor; öbür iki kartı hesaba katmıyor.
   - ✘ Görevi bırakacaklar; çünkü telsizde parazit var. — `E_OVERREACH`: Parazit, görevin bırakılacağını göstermez; bu tahmin kanıtsız.
   - 📌 **Pin:** bölüm 4
 - **Yanlışta:** E_PREDICT → L2: Tahminin duyduğun ipuçlarına bağlanmıyor. Kartlardaki harfler, cümle ve resim başka bir yeri gösteriyor.; E_PARTIAL → L2: Yalnız bir ipucuna dayandın. Üç harf 'köşk'ün başı olabilir; ama 'benden yeni kelimeler türer' ve ağaç resmi birlikte 'kök' sözcüğünü işaret ediyor.; E_OVERREACH → L2: Parazit bir iletişim sorunudur; görevin bırakılacağına dair hiçbir ipucu duyulmadı.
@@ -345,10 +345,10 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.13
 - **Çözüm:** Doğru set: yansıma kelimeler, doğadaki sesler, taklit etme, dillerin sesi farklı duyması. Kanıt: 3. bölüm 'Bu kelimelere yansıma adı veriliyor' ve 4. bölüm 'Her dil sesi kendi kulağıyla duyar'.
 - **Kanıt:** bölüm [3] — “Bu kelimelere 'yansıma' adı veriliyor.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ yansıma kelimeler – doğadaki sesler – taklit etme – her dilin sesi farklı duyması
+  - ✔ yansıma kelimeler – doğadaki sesler – taklit etme – her dilin farklı duyması
   - ✘ dere – kâğıt – saat – ateş — `E_KEYWORD`: Bunlar örnek seslerin kaynakları, yani ayrıntılar.
   - ✘ ödev – ev – üç ses – yazmak — `E_MAIN`: Son bölümdeki yönergeyi yayının içeriği sanıyor.
-  - ✘ kuşlar – köpekler – hayvan sesleri – ötüş — `E_PARTIAL`: Örneklerin yalnız bir kısmına dayanıyor; kâğıt, saat ve ateş de var.
+  - ✘ kuşlar – köpekler – evdeki hayvanların çıkardığı farklı sesler – kuşların sabahki ötüşü — `E_PARTIAL`: Örneklerin yalnız bir kısmına dayanıyor; kâğıt, saat ve ateş de var.
   - 📌 **Pin:** bölüm 3
 - **Yanlışta:** E_KEYWORD → L3: Seçtiğin kelime yayındaki küçük bir ayrıntıyı ya da arka plandaki bir sesi yansıtıyor. Anahtar kelime, yayının bütününün ne anlattığını en kısa yoldan söylemeli.; E_MAIN → L3: Son bölümdeki ödev yönergesi bir ayrıntıdır. Yayının konusu, sesleri taklit eden yansıma kelimelerdir.; E_PARTIAL → L3: Yayının yalnız bir bölümüne dayandın. Hayvan sesleri örneklerden yalnız biri; dere, kâğıt ve saat sesleri de aynı konuyu anlatıyor.
 - **Kazanım:** T.D.6.13.a, T.D.6.13.b · yardım: none
@@ -365,7 +365,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.13
   - ✔ Kelime Kulübü – yabancı kelimeler – Türkçe karşılıklar
   - ✘ online – feedback – ders — `E_KEYWORD`: Zehra'nın verdiği örnekler; içeriğin tamamı değil.
   - ✘ muhabir – soru – örnek — `E_DETAIL`: Muhabirin konuşmasıyla röportajın içeriği karıştırılmış.
-  - ✘ kulüp başkanı – zorlanma – gülmek — `E_MAIN`: Arkadaşların tepkisi yayının yalnız bir ayrıntısı.
+  - ✘ kulüp başkanı – derste zorlanma – arkadaşların gülmesi — `E_MAIN`: Arkadaşların tepkisi yayının yalnız bir ayrıntısı.
   - 📌 **Pin:** bölüm 2
 - **Yanlışta:** E_KEYWORD → L3: Seçtiğin kelime yayındaki küçük bir ayrıntıyı ya da arka plandaki bir sesi yansıtıyor. Anahtar kelime, yayının bütününün ne anlattığını en kısa yoldan söylemeli.; E_DETAIL → L3: Konuşmacıları karıştırdın. Muhabir yalnız soru soruyor; röportajın içeriği Zehra'nın cevaplarında. Sesler değiştiğinde konuşanın kim olduğunu not et.; E_MAIN → L3: Arkadaşların başta zorlanması ve gülerek hatırlatması bir ayrıntı. Röportajın asıl konusu kulübün yabancı kelimelere Türkçe karşılık bulmasıdır.
 - **Kazanım:** T.D.6.13.a, T.D.6.13.b · yardım: none
@@ -451,8 +451,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.4, T.D.6.5, T.D.6.17
 - **Kanıt:** bölüm [3, 4] — “kimse emeği için para istememişti”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Bir topluluğun, karşılık beklemeden bir işi hep birlikte yapması
-  - ✘ Okul müdürünün verdiği bir ödül — `E_VOCAB`: Yalnız kelimeden hemen sonraki 'okul müdürü' sözüne bakıyor.
-  - ✘ Kütüphaneye yeni kitaplar alınması — `E_ASSUME`: Haberde yeni kitap alındığı söylenmiyor.
+  - ✘ Okul müdürünün yıl sonunda en başarılı öğrencilere verdiği bir ödül — `E_VOCAB`: Yalnız kelimeden hemen sonraki 'okul müdürü' sözüne bakıyor.
+  - ✘ Okul kütüphanesine bağışla yeni kitaplar alınması ve raflara dizilmesi — `E_ASSUME`: Haberde yeni kitap alındığı söylenmiyor.
   - 📌 **Pin:** bölüm 3, 4
   - _Sözlük:_ imece: Köyde ya da bir toplulukta, bir işin herkesin katılımıyla, karşılık beklenmeden birlikte yapılması.
 - **Yanlışta:** E_VOCAB → L4: Bağlamın yalnız küçük bir parçasına baktın. 'İmece'den önceki cümleler herkesin birlikte çalıştığını ve kimsenin para istemediğini anlatıyor; anlamı bu ipuçları verir.; E_ASSUME → L4: Haberde duyulmayan bir bilgiye dayandın. Kitap alındığı söylenmiyor; Mert kitapları yalnızca sıraya dizdiğini söylüyor.
@@ -469,7 +469,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.4, T.D.6.5, T.D.6.17
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (soru) · secim
     - ✔ Bilmeceleri ve manileri ilk kim yazmış?
-    - ✘ Dedesi kış gecelerinde ne yapar? — `E_DETAIL`: Bu, Barış'ın sorusundan önce anlattığı durum.
+    - ✘ Dedesi uzun kış gecelerinde evde ne yapar? — `E_DETAIL`: Bu, Barış'ın sorusundan önce anlattığı durum.
     - ✘ Bilmeceler neden kuşaktan kuşağa aktarılır? — `E_ASSUME`: Barış böyle sormadı; 'kuşaktan kuşağa' sunucunun cevabında geçiyor.
   - Adım 2 · siniflama
     - **Tema sözleri (dil ve sözlü kültür)** ← bilmece; mani; tekerleme; ağızdan ağıza aktarmak
@@ -514,7 +514,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.2, T.D.6.3, T.D.6.4, T.D.6.5, T.D
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (bilgi) · secim
     - ✔ Saat ikide sarı yağmurluklu biri kelimenin üstünü boyadı ve 'Pazar sabahı sekizde gelin' yazan bir kâğıt bıraktı.
-    - ✘ Saat on ikide biri kelimeyi kazıyarak sildi ve kaçtı. — `E_DETAIL`: Saat ve olay karışmış: 'iki' tekrarlandı; 'silmiyor, üstünü boyuyor' denildi.
+    - ✘ Saat on ikide biri duvardaki kelimeyi kazıyarak sildi, altına bir kâğıt bıraktı ve karanlıkta hemen koşarak kaçtı. — `E_DETAIL`: Saat ve olay karışmış: 'iki' tekrarlandı; 'silmiyor, üstünü boyuyor' denildi.
     - ✘ Saat ikide biri duvara 'Kelimeler gitti' yazdı. — `E_ASSUME`: Kâğıtta böyle bir söz yok.
   - Adım 2 (anahtar) · secim
     - ✔ boyama – not – pazar sabahı
@@ -534,7 +534,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.2, T.D.6.3, T.D.6.4, T.D.6.5, T.D
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Boyadan önce duvara sürülen, yüzeyi hazırlayan ilk kat; burada boya işine ait bir terim
   - ✘ Giysinin içine dikilen ince kumaş; burada gerçek anlamıyla kullanılmış — `E_VOCAB`: Sözlükteki ilk anlamı bağlama bakmadan seçiyor.
-  - ✘ Eski yazıyı silmeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış — `E_LEXICAL`: Hem anlam hem anlam ilişkisi yanlış.
+  - ✘ Eski yazıyı boyalı duvardan silmeye ve temizlemeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış — `E_LEXICAL`: Hem anlam hem anlam ilişkisi yanlış.
   - 📌 **Pin:** bölüm 2
   - _Sözlük:_ astar (1): Giysinin iç yüzüne dikilen ince kumaş. · astar (2): Boyadan önce yüzeye sürülen, boyanın iyi tutmasını sağlayan ilk kat.
 - **Yanlışta:** E_VOCAB → L4: Sözlükteki ilk anlamı bağlamı dinlemeden seçtin. Usta duvardan ve yeni yazıdan söz ediyor; bir giysi ile ilgisi yok.; E_LEXICAL → L4: Usta 'silmek' demiyor; astar eski yazının üstünü örter. Sözcük burada mecaz değil, boya işine ait bir terim olarak kullanılıyor.
@@ -554,7 +554,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.2, T.D.6.3, T.D.6.4, T.D.6.5, T.D
     - ✘ 'Duvardaki kelimeleri ben sildim.' — `E_ASSUME`: Nehir böyle bir şey söylemedi.
   - Adım 2 (tahmin) · secim
     - ✔ Kelime Kulübü, çocukların getireceği kelimelerle duvarda yeni bir etkinlik başlatacak; çünkü Nehir renkli kâğıt aldı ve çocukların kelime getireceğini söyledi.
-    - ✘ Nehir Abla kelimeleri geri yazıp özür dileyecek; çünkü suçu o işledi. — `E_OVERREACH`: Kanıt olmadan birini suçluyor.
+    - ✘ Nehir Abla kelimeleri duvara geri yazıp herkesten tek tek özür dileyecek; çünkü kelimeleri silen oydu ve bütün suçu o işledi. — `E_OVERREACH`: Kanıt olmadan birini suçluyor.
     - ✘ Meydanda kâğıt satışı yapılacak; çünkü Nehir kırtasiyedeydi. — `E_PARTIAL`: Yalnız kırtasiye ayrıntısına dayanıyor; aktarılan sözü atlıyor.
   - 📌 **Pin:** bölüm 4
 - **Yanlışta:** E_ASSUME → L4: Duyulmayan bir sözü Nehir'e yükledin. Irmak'ın fısıldayarak aktardığı söz 4. bölümde; geri sarıp dinle.; E_OVERREACH → L2: Kanıtsız bir suçlama yaptın. Nehir'in renkli kâğıt alması ve çocukların kelime getireceğini söylemesi bir hazırlığı gösterir, bir suçu değil.; E_PARTIAL → L2: Yalnız bir ayrıntıya dayandın. Nehir'in kırtasiyede olması tek başına bir şey söylemez; aktardığı söz neye hazırlandığını gösteriyor.
@@ -571,7 +571,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.D.6.2, T.D.6.3, T.D.6.4, T.D.6.5, T.D
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (sonuç) · secim
     - ✔ Kelimeler çalınmadı; Kelime Kulübü duvarı, çocukların ailelerinden duyduğu yeni kelimeler için hazırladı.
-    - ✘ Kelimeleri Irmak sildi, çünkü ilk yeni kelimeyi o getirdi. — `E_OVERREACH`: İlk kelimeyi getirmek, kelimeleri silmek demek değil.
+    - ✘ Kelimeleri Irmak sildi, çünkü duvara ilk yeni kelimeyi getiren ve yazan oydu. — `E_OVERREACH`: İlk kelimeyi getirmek, kelimeleri silmek demek değil.
     - ✘ Duvara artık hiç kelime yazılmayacak. — `E_DETAIL`: 3. bölümde tam tersi söyleniyor: her hafta bir çocuk yazacak.
     - ✘ Gelincik, tarlada açan kırmızı bir çiçektir. — `E_MAIN`: Bu bir ayrıntı; vakanın sonucu değil.
   - Adım 2 (anahtar) · secim
@@ -596,7 +596,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.D.6.1
 - **Kanıt:** bölüm [2] — “belgesel yirmi beş dakika sürüyor”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Meclisin İlk Günü (belgesel, 25 dakika, dinleyici bağlantısı yok)
-  - ✘ Sor Bakalım Tarih (canlı, 40 dakika) — `E_MATERIAL`: 40 dakika yarım saati aşıyor; soru sorma ihtiyacı da yok.
+  - ✘ Sor Bakalım Tarih (canlı, 40 dakika, dinleyiciler soru sorabiliyor) — `E_MATERIAL`: 40 dakika yarım saati aşıyor; soru sorma ihtiyacı da yok.
   - ✘ Şiirle Bağımsızlık (10 dakika) — `E_CRITERION`: Yalnız kısa olduğu için seçilmiş; amaç ölçütü (bilgi) karşılanmıyor.
   - 📌 **Pin:** bölüm 2
 - **Yanlışta:** E_MATERIAL → L6: Seçtiğin yayın ihtiyaç kartındaki ölçütlere (amaç, ilgi, süre, dinleme şekli) uymuyor. İhtiyaç kartını yeniden oku; yayın akışında o ölçütün söylendiği yeri geri sarıp dinle.; E_CRITERION → L6: Tek bir ölçüte bakarak seçtin. Kısa olması iyi, ama amaç TBMM'nin açılışı hakkında bilgi toplamak; şiir okuyuşu programı bu bilgiyi vermez.
@@ -681,7 +681,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.D.6.1
 - **Kanıt:** bölüm [2, 5] — “Benim için en önemlisi doğru bilgi.”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ 'Marşın Doğduğu Gün' belgeseli: Konusu marşın 12 Mart 1921'de kabulü, 20 dakika sürüyor, soru sormayı gerektirmiyor.
-  - ✘ 'Bayrak Türküleri' müzik programı — `E_MATERIAL`: Bir saat sürüyor ve içinde neredeyse hiç konuşma, yani bilgi yok.
+  - ✘ 'Bayrak Türküleri' müzik programı: Bir saat boyunca bayrakla ilgili türküler çalıyor, araya neredeyse hiç konuşma girmiyor, soru sormayı gerektirmiyor. — `E_MATERIAL`: Bir saat sürüyor ve içinde neredeyse hiç konuşma, yani bilgi yok.
   - ✘ 'Tarih Hattı' canlı yayını — `E_CRITERION`: Zeynep soru sormaya gerek olmadığını söyledi; ayrıca konusu belli değil.
   - 📌 **Pin:** bölüm 2, 5
 - **Yanlışta:** E_MATERIAL → L6: Seçtiğin yayın ihtiyaç kartındaki ölçütlere (amaç, ilgi, süre, dinleme şekli) uymuyor. İhtiyaç kartını yeniden oku; yayın akışında o ölçütün söylendiği yeri geri sarıp dinle.; E_CRITERION → L6: Zeynep'in ölçütlerinden birini atladın. 5. bölümde 'Soru sormama da gerek yok' diyor; canlı programın konusu da henüz belli değil.
@@ -782,7 +782,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.D.6.11, T.D.6.14, T.D.6.16
   - ✔ Mekân: meclis binasının önü; zaman: aynı sabah; işlev: gelişme. Ali kalabalığa katılıp meclisi görüyor; sonuçtaki kararı için hazırlık burada yapılıyor.
   - ✘ Mekân: çeşme başı; zaman: sabah; işlev: giriş — `E_STORY`: Çeşme ilk bölümün mekânı; ilk geçiş müziğinden sonra yer değişiyor.
   - ✘ Mekân: meclis binasının önü; zaman: akşam; işlev: sonuç — `E_SECTION`: Akşam ve sonuç ikinci geçiş müziğinden sonra gelen bölümde.
-  - ✘ Mekân: okul; zaman: 23 Nisan 1920 akşamı; işlev: gelişme — `E_ASSUME`: Hikâyede okul sahnesi yok; Ali okula başlamaya yalnızca karar veriyor.
+  - ✘ Mekân: okul bahçesi; zaman: 23 Nisan 1920 akşamı; işlev: gelişme. Ali okulun ilk gününde arkadaşlarıyla tanışıyor ve heyecanla yeni sınıfına giriyor. — `E_ASSUME`: Hikâyede okul sahnesi yok; Ali okula başlamaya yalnızca karar veriyor.
   - 📌 **Pin:** bölüm 4, 7
 - **Yanlışta:** E_STORY → L7: Mekânı karıştırdın. Çeşme şırıltısı ilk bölümde; ilk geçiş müziğinden sonra kalabalık uğultusu yaklaşır ve anlatıcı 'Meclis binasının önünde' der.; E_SECTION → L7: Bölümleri karıştırdın. İki geçiş müziği arasındaki bölüm gelişmedir; akşam ve Ali'nin kararı ikinci geçiş müziğinden sonra, sonuç bölümünde gelir.; E_ASSUME → L7: Hikâyede duyulmayan bir sahne ekledin. Ali yalnızca okula başlamaya karar veriyor; okulda geçen bir sahne yok.
 - **Kazanım:** T.D.6.11.a, T.D.6.11.b, T.D.6.14.a, T.D.6.14.b · yardım: none
@@ -829,7 +829,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.D.6.1, T.D.6.4, T.D.6.5, T.D.6.11, T.D
     - ✘ Tören bugün saat üçte müzik odasında. — `E_DETAIL`: İki saat ve iki yer karışmış.
   - Adım 2 (dosya) · secim
     - ✔ 3. dosya: 20 Nisan'daki son prova; oyunun tamamı var
-    - ✘ 1. dosya: 8 Nisan'daki ilk prova — `E_MATERIAL`: Eski ve yarım; amaç son hâli bulmak.
+    - ✘ 1. dosya: 8 Nisan'daki ilk prova; oyunun yarısına kadar kayıt var — `E_MATERIAL`: Eski ve yarım; amaç son hâli bulmak.
     - ✘ 2. dosya: ses efektleri — `E_CRITERION`: Konuşma yok; oyunun kendisini içermiyor.
   - 📌 **Pin:** bölüm 4
 - **Yanlışta:** E_DETAIL → L4: İki ayrı bilgiyi karıştırdın. Tören yarın saat onda bahçede; saat üç ve müzik odası oyuncuların bugünkü buluşması için söylendi.; E_MATERIAL → L6: Seçtiğin yayın ihtiyaç kartındaki ölçütlere (amaç, ilgi, süre, dinleme şekli) uymuyor. İhtiyaç kartını yeniden oku; yayın akışında o ölçütün söylendiği yeri geri sarıp dinle.; E_CRITERION → L6: Amaç ölçütünü atladın. Aranan, oyunun son hâli; yalnız ses efektlerinden oluşan dosyada konuşma, yani oyunun kendisi yok.
@@ -864,10 +864,10 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.D.6.1, T.D.6.4, T.D.6.5, T.D.6.11, T.D
 - **Çözüm:** Sonuç bölümü; ertesi sabah, yeni okulun bahçesi. Kanıtlar: 1. bölüm 'Ertesi sabah ... bahçesinde', 5. bölümde kapanış müziği; sorun (bayrak) çözülmüş, göndere çekiliyor. 'Dün gece mum ışığında' sözü daha önceki bir bölüme bağ kurar.
 - **Kanıt:** bölüm [1, 5] — “Ertesi sabah bütün köy, yeni okulun bahçesinde toplanmıştı.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği, 'Ertesi sabah' sözü ve bayrağın göndere çekilmesi.
+  - ✔ Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği ve 'Ertesi sabah' sözü.
   - ✘ Giriş (serim) bölümü; çünkü 'Ertesi sabah' sözüyle yeni bir gün başlıyor. — `E_SECTION`: Yeni bir gün, yeni bir hikâye demek değil; kapanış müziği bitişi gösteriyor.
   - ✘ Gelişme bölümü; mekân: evdeki ocak başı — `E_STORY`: Ocak başı bu parçada duyulmuyor.
-  - ✘ Sonuç bölümü; zaman: dün gece, çünkü 'mum ışığında' sözü geçiyor — `E_PARTIAL`: Geçmişe yapılan göndermeyi sahnenin zamanı sanıyor.
+  - ✘ Sonuç bölümü; zaman: dün gece, mekân: yeni okulun bahçesi. Kanıt: kapanış müziği ve 'mum ışığında' sözünün geçmesi. — `E_PARTIAL`: Geçmişe yapılan göndermeyi sahnenin zamanı sanıyor.
   - 📌 **Pin:** bölüm 1, 5
 - **Yanlışta:** E_SECTION → L7: Bölümü yanlış belirledin. Parçanın sonunda kapanış müziği yükseliyor ve bayrak göndere çekilerek sorun çözülüyor; bu, sonuç bölümünün işaretleridir.; E_STORY → L7: Mekânı karıştırdın. Bu parçada rüzgâr, makara ve kalabalık sesleri açık havadaki okul bahçesini duyuruyor; ocak sesi yok.; E_PARTIAL → L7: Tek bir söze dayandın. 'Dün gece mum ışığında' geçmişte olanı hatırlatıyor; sahnenin kendisi 'Ertesi sabah' geçiyor.
 - **Kazanım:** T.D.6.11.a, T.D.6.11.b, T.D.6.14.a, T.D.6.14.b · yardım: none
@@ -949,7 +949,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.6, T.D.6.7
   - ✔ Konuşma yalnızlık ve çekingenlikle başlıyor; yeni arkadaşlıklarla sevince ve aidiyete dönüşüyor.
   - ✘ Zeynep yeni şehrinde yalnız ve üzgündür. — `E_PARTIAL`: Bu yalnız 2. bölüm için doğru. Yayının devamında Zeynep'in sesi canlanıyor ve gülüyor; ana duygu bütünden çıkarılır.
   - ✘ Zeynep kar yağınca çok şaşırdı. — `E_MAIN`: Karı ilk kez görmek bir ayrıntıdır; ana duygu, konuşmanın baştan sona nasıl değiştiğini kapsamalıdır.
-  - ✘ Zeynep Erzurum'u sevmediği için Antalya'ya dönmek istiyor. — `E_OVERREACH`: Zeynep hiçbir yerde dönmek istediğini söylemiyor; tersine arkadaşlarıyla kardan adam yapmaya koşuyor. Kanıtsız bir sonuç çıkardın.
+  - ✘ Zeynep yeni şehri Erzurum'u hiç sevmediği için Antalya'ya geri dönmek istiyor. — `E_OVERREACH`: Zeynep hiçbir yerde dönmek istediğini söylemiyor; tersine arkadaşlarıyla kardan adam yapmaya koşuyor. Kanıtsız bir sonuç çıkardın.
 - **Yanlışta:** E_PARTIAL → L9: Bu yalnız 2. bölüm için doğru. Yayının devamında Zeynep'in sesi canlanıyor ve gülüyor; ana duygu bütünden çıkarılır.; E_MAIN → L4: Karı ilk kez görmek bir ayrıntıdır; ana duygu, konuşmanın baştan sona nasıl değiştiğini kapsamalıdır.; E_OVERREACH → L23: Zeynep hiçbir yerde dönmek istediğini söylemiyor; tersine arkadaşlarıyla kardan adam yapmaya koşuyor. Kanıtsız bir sonuç çıkardın.
 - **Kazanım:** T.D.6.7.a, T.D.6.7.b · yardım: full
 
@@ -965,7 +965,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.6, T.D.6.7
   - ✔ Yeni bir yere alışmak, insanlar birbirine kendi dünyasından bir şey öğrettikçe kolaylaşır.
   - ✘ Erzurum'da kışın bol kar yağar. — `E_MAIN`: Bu yayında geçen bir ayrıntı; ana fikir, ayrıntıların hepsini birleştiren düşüncedir.
   - ✘ Yeni okula giden çocuklar teneffüste yalnız kalır. — `E_PARTIAL`: Bu yalnız 2. bölüme dayanıyor ve bir genelleme yapıyor. Yayının sonunda Zeynep artık yalnız değil.
-  - ✘ Soğuk şehirlerde yaşayanlar, sıcak şehirlerde yaşayanlardan daha dostçadır. — `E_OVERREACH`: Yayın iki şehrin insanlarını kıyaslamıyor; böyle bir genelleme için hiçbir kanıt yok.
+  - ✘ Soğuk şehirlerde yaşayan insanlar, sıcak şehirlerde yaşayanlardan her zaman daha dostça ve daha yardımseverdir. — `E_OVERREACH`: Yayın iki şehrin insanlarını kıyaslamıyor; böyle bir genelleme için hiçbir kanıt yok.
 - **Yanlışta:** E_MAIN → L4: Bu yayında geçen bir ayrıntı; ana fikir, ayrıntıların hepsini birleştiren düşüncedir.; E_PARTIAL → L9: Bu yalnız 2. bölüme dayanıyor ve bir genelleme yapıyor. Yayının sonunda Zeynep artık yalnız değil.; E_OVERREACH → L23: Yayın iki şehrin insanlarını kıyaslamıyor; böyle bir genelleme için hiçbir kanıt yok.
 - **Kazanım:** T.D.6.6.a, T.D.6.6.b, T.D.6.7.a, T.D.6.7.b · yardım: full
 
@@ -999,7 +999,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.6, T.D.6.7
   - ✔ Gök gürültüsü ve dağın ardından gelen bulut yağmurun yaklaştığını gösteriyor; ıslanmadan çadırı kurmak istiyor.
   - ✘ Keçiler yorulduğu için dinlenmek istedi. — `E_ASSUME`: Yayında keçilerin yorulduğuna dair bir ses ya da söz yok. Duymadığını duymuş gibi düşündün; 3. bölümdeki sesi yeniden dinle.
   - ✘ Çünkü çadırı şimdi kurmak istedi. — `E_LITERAL`: Bu, Ayşe Nine'nin ne yaptığını söylüyor ama nedenini açıklamıyor. Gök gürültüsü ile bulutu birleştirip nedeni çıkarman gerekiyor.
-  - ✘ Yolu kaybettiği için endişelendi ve durmak zorunda kaldı. — `E_OVERREACH`: Ayşe Nine'nin sesi kararlı ve sakin; yolu kaybettiğini gösteren hiçbir şey yok. Kanıtsız bir sonuç çıkardın.
+  - ✘ Dağda yolu kaybettiği için endişelendi ve yolculuğa devam edemeyip bir süre durmak zorunda kaldı. — `E_OVERREACH`: Ayşe Nine'nin sesi kararlı ve sakin; yolu kaybettiğini gösteren hiçbir şey yok. Kanıtsız bir sonuç çıkardın.
 - **Yanlışta:** E_ASSUME → L23: Yayında keçilerin yorulduğuna dair bir ses ya da söz yok. Duymadığını duymuş gibi düşündün; 3. bölümdeki sesi yeniden dinle.; E_LITERAL → L9: Bu, Ayşe Nine'nin ne yaptığını söylüyor ama nedenini açıklamıyor. Gök gürültüsü ile bulutu birleştirip nedeni çıkarman gerekiyor.; E_OVERREACH → L23: Ayşe Nine'nin sesi kararlı ve sakin; yolu kaybettiğini gösteren hiçbir şey yok. Kanıtsız bir sonuç çıkardın.
 - **Kazanım:** T.D.6.6.a, T.D.6.6.b · yardım: none
 
@@ -1014,7 +1014,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.6, T.D.6.7
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Farklı bir yolla iletişim kuran biriyle, onun dilini öğrenmeye çaba gösterince güçlü bir bağ kurulabilir.
   - ✘ İşaret dilini bilmemek insanı zor durumda bırakır. — `E_PARTIAL`: Bu yalnız 3. bölümdeki ana dayanıyor. Yayının devamında Ece bu zorluğu aşıyor; ana fikir bütünden çıkar.
-  - ✘ İşaret dilinde 'merhaba' ve 'teşekkür ederim' için ayrı işaretler vardır. — `E_MAIN`: Bu bir ayrıntı; Ece'nin yaşadığı değişimi ve sonucunu kapsamıyor.
+  - ✘ İşaret dilinde 'merhaba', 'teşekkür ederim' gibi günlük sözlerin her biri için ayrı ayrı, elle yapılan işaretler vardır. — `E_MAIN`: Bu bir ayrıntı; Ece'nin yaşadığı değişimi ve sonucunu kapsamıyor.
   - ✘ İşaret dili bir günde kolayca öğrenilebilir. — `E_OVERREACH`: Ece 'yanlış yapınca baştan başladım, defalarca çalıştım' diyor; 'bir günde kolayca' demek yayınla çelişiyor.
 - **Yanlışta:** E_PARTIAL → L9: Bu yalnız 3. bölümdeki ana dayanıyor. Yayının devamında Ece bu zorluğu aşıyor; ana fikir bütünden çıkar.; E_MAIN → L4: Bu bir ayrıntı; Ece'nin yaşadığı değişimi ve sonucunu kapsamıyor.; E_OVERREACH → L23: Ece 'yanlış yapınca baştan başladım, defalarca çalıştım' diyor; 'bir günde kolayca' demek yayınla çelişiyor.
 - **Kazanım:** T.D.6.7.a, T.D.6.7.b · yardım: none
@@ -1052,7 +1052,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.18
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Kaydın saat kaçta ve nerede yapılacağını
   - ✘ Seksek çizimlerinin ülkeden ülkeye değiştiğini — `E_MEDIA`: Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir.
-  - ✘ Şenliğe rahat ayakkabıyla gelinmesi gerektiğini — `E_MEDIA`: Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir.
+  - ✘ Şenliğe rahat bir ayakkabıyla gelinmesi gerektiğini — `E_MEDIA`: Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir.
   - ✘ Şenliğin cumartesi günü olduğunu — `E_DETAIL`: Şenliğin günü 1. bölümde sesle söyleniyor: 'cumartesi günü'. Ayrıntıyı kaçırdın; 1. bölümü yeniden dinle.
 - **Yanlışta:** E_MEDIA → L10: Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir.; E_DETAIL → L4: Şenliğin günü 1. bölümde sesle söyleniyor: 'cumartesi günü'. Ayrıntıyı kaçırdın; 1. bölümü yeniden dinle.
 - **Kazanım:** T.D.6.18.a, T.D.6.18.b · yardım: full
@@ -1202,9 +1202,9 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.20, T.K.6.15
 - **Çözüm:** Ada: görüş + gerekçe + yaşanmış örnek. Umut: 'Çünkü pizza güzel' gerekçe değil, görüşün tekrarı; örnek yok. Ölçüte göre Ada'nın görüşü daha iyi desteklenmiştir. Kanıt: 3. ve 5. bölümler.
 - **Kanıt:** bölüm [3, 5] — “Misafirler bizi tanımaya geliyor.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Ada'nın görüşü daha iyi desteklenmiş: Bir gerekçe ('Misafirler bizi tanımaya geliyor') ve yaşanmış bir örnek (geçen yılki sofra) veriyor. Umut ise görüşünü yalnız tekrar ediyor; 'Herkes pizzayı sever' sözünü bir örnekle desteklemiyor.
+  - ✔ Ada'nın görüşü daha iyi desteklenmiş: Bir gerekçe ('Misafirler bizi tanımaya geliyor') ve yaşanmış bir örnek (geçen yılki sofra) veriyor. Umut ise görüşünü yalnız tekrar ediyor.
   - ✘ Umut'un görüşü daha iyi; çünkü ben de pizzayı çok severim. — `E_CRITERION`: Kendi zevkin bir ölçüt değil. Masadaki ölçüt: Görüş gerekçe ve örnekle destekleniyor mu?
-  - ✘ İkisi de eşit desteklenmiş; ikisi de 'çünkü' diyerek gerekçe verdi. — `E_LITERAL`: 'Çünkü' sözcüğünün geçmesi gerekçe verildiğini göstermez. 'Çünkü pizza güzel' görüşün kendisini tekrar ediyor; yeni bir neden söylemiyor.
+  - ✘ İkisi de eşit desteklenmiş; ikisi de görüşünü söyledikten hemen sonra 'çünkü' diyerek bir gerekçe ekledi, bu yüzden ikisinin de görüşü tam olarak aynı ölçüde iyi desteklenmiş sayılır. — `E_LITERAL`: 'Çünkü' sözcüğünün geçmesi gerekçe verildiğini göstermez. 'Çünkü pizza güzel' görüşün kendisini tekrar ediyor; yeni bir neden söylemiyor.
   - ✘ Umut'un görüşü yanlış; çünkü misafirler pizza sevmez. — `E_OVERREACH`: Yayında misafirlerin ne sevdiğine dair hiçbir bilgi yok; kanıtsız bir yargı verdin.
 - **Yanlışta:** E_CRITERION → L11: Kendi zevkin bir ölçüt değil. Masadaki ölçüt: Görüş gerekçe ve örnekle destekleniyor mu?; E_LITERAL → L9: 'Çünkü' sözcüğünün geçmesi gerekçe verildiğini göstermez. 'Çünkü pizza güzel' görüşün kendisini tekrar ediyor; yeni bir neden söylemiyor.; E_OVERREACH → L23: Yayında misafirlerin ne sevdiğine dair hiçbir bilgi yok; kanıtsız bir yargı verdin.
 - **Kazanım:** T.D.6.20.a, T.D.6.20.b, T.D.6.20.c, T.D.6.20.ç · yardım: none
@@ -1238,7 +1238,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.23, T.K.6.4, T.K.6.24
   - ✔ Bir ses efekti duyduğumda yayını durdurup 5 sn geri saracağım ve efektin hemen ardından gelen cümleyle birleştireceğim.
   - ✘ Bir dahaki sefere daha dikkatli dinleyeceğim. — `E_REFLECT`: 'Daha dikkatli olacağım' bir dilek, tedbir değil. Ne zaman, hangi araçla, ne yapacağını söylemeli.
   - ✘ Yayını 0,85× hıza indirip baştan sona yazıya dökeceğim. — `E_STRATEGY`: Bora'nın sorunu hız değildi; gök gürültüsünü duymuştu. Tedbir, asıl soruna (efekti cümleyle bağlamamak) uymalı.
-  - ✘ Pinimi her zaman yayının son bölümüne koyacağım; çünkü sonuç hep sondadır. — `E_EVIDENCE`: Kanıt her zaman sonda olmaz; ipucunun duyulduğu bölüme pin konur. Burada ipucu 3–4. bölümde.
+  - ✘ Pinimi bundan sonra her zaman yayının son bölümüne koyacağım; çünkü bir yayında sonuç ve en önemli bilgi hep sondadır. — `E_EVIDENCE`: Kanıt her zaman sonda olmaz; ipucunun duyulduğu bölüme pin konur. Burada ipucu 3–4. bölümde.
 - **Yanlışta:** E_REFLECT → L12: 'Daha dikkatli olacağım' bir dilek, tedbir değil. Ne zaman, hangi araçla, ne yapacağını söylemeli.; E_STRATEGY → L1: Bora'nın sorunu hız değildi; gök gürültüsünü duymuştu. Tedbir, asıl soruna (efekti cümleyle bağlamamak) uymalı.; E_EVIDENCE → L23: Kanıt her zaman sonda olmaz; ipucunun duyulduğu bölüme pin konur. Burada ipucu 3–4. bölümde.
 - **Kazanım:** T.D.6.23.a, T.D.6.23.b · yardım: full
 
@@ -1297,10 +1297,10 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.23, T.K.6.4, T.K.6.24
 - **Çözüm:** Bora yeri ve öğle yemeğini doğru almış; 3. bölümdeki düzeltmeyi kaçırıp 11.30 yazmış (doğrusu 11.00). Hedefli tedbir: düzeltme sözlerinde durdurup geri sarmak. Kendi cümlesi rubrikle değerlendirilir.
 - **Kanıt:** bölüm [3] — “on bir buçuk değil, on bir”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Güçlü yön: Yeri ve öğle yemeği bilgisini doğru yakalamış. Gelişmeye açık yön: Parazitten sonra gelen düzeltmeyi kaçırmış, saati 11.30 yazmış. Tedbir: 'Düzeltiyorum', '… değil' gibi sözleri duyunca durdurup 5 sn geri saracak ve notunu düzeltecek.
+  - ✔ Güçlü yön: Yeri ve öğle yemeğini doğru yakalamış. Gelişmeye açık yön: Parazitten sonraki düzeltmeyi kaçırıp saati 11.30 yazmış. Tedbir: '… değil' gibi düzeltme sözlerini duyunca durdurup 5 sn geri saracak.
   - ✘ Güçlü yön: Saati doğru yazmış. Gelişmeye açık yön: Salonun adını kaçırmış. Tedbir: Salon adlarını ezberleyecek. — `E_DETAIL`: Bora'nın saati yanlış (11.30 değil 11.00); salon adını ise doğru yazmış. Notları yayınla yeniden karşılaştır.
   - ✘ Güçlü yön: İyi dinlemiş. Gelişmeye açık yön: Biraz hata yapmış. Tedbir: Daha dikkatli olacak. — `E_REFLECT`: Bu değerlendirme somut değil: Hangi bilgi doğru, hangisi yanlış, ne zaman ne yapılacak? Hiçbirini söylemiyor.
-  - ✘ Güçlü yön: Yeri doğru yazmış. Gelişmeye açık yön: Saati kaçırmış. Tedbir: Bütün yayınları baştan sona üç kez dinleyecek. — `E_STRATEGY`: Her yayını üç kez dinlemek soruna yönelik değil. Sorun, parazitten sonraki düzeltmeyi kaçırmaktı; tedbir o ana yönelmeli.
+  - ✘ Güçlü yön: Yeri ve öğle yemeği bilgisini doğru yazmış. Gelişmeye açık yön: Saati kaçırmış. Tedbir: Bundan sonra bütün yayınları baştan sona en az üç kez, hiç durdurmadan dinleyecek ve öyle not alacak. — `E_STRATEGY`: Her yayını üç kez dinlemek soruna yönelik değil. Sorun, parazitten sonraki düzeltmeyi kaçırmaktı; tedbir o ana yönelmeli.
 - **Rubrik:** Kendi kaydından somut bir güçlü yön adlandırır.; Gelişmeye açık yönü yayındaki bir ana bağlar (ör. parazit, düzeltme).; Tedbir ne zaman, hangi araçla, ne yapılacağını söyler.
 - **Yanlışta:** E_DETAIL → L4: Bora'nın saati yanlış (11.30 değil 11.00); salon adını ise doğru yazmış. Notları yayınla yeniden karşılaştır.; E_REFLECT → L12: Bu değerlendirme somut değil: Hangi bilgi doğru, hangisi yanlış, ne zaman ne yapılacak? Hiçbirini söylemiyor.; E_STRATEGY → L1: Her yayını üç kez dinlemek soruna yönelik değil. Sorun, parazitten sonraki düzeltmeyi kaçırmaktı; tedbir o ana yönelmeli.
 - **Kazanım:** T.D.6.23.a, T.D.6.23.b · yardım: none
@@ -1333,7 +1333,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.17, T.D.6.
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Muson: Mevsime göre yön değiştiren ve haftalarca yağmur getiren rüzgâr. 'Hazine': mecaz anlamda, çiftçiler için çok değerli olan şey.
   - ✘ Muson: Hindistan'da yazın kutlanan bir bayram. 'Hazine': mecaz anlamda, çok değerli olan şey. — `E_VOCAB`: Bu tahmin bağlamı kullanmıyor: 'herkes gökyüzüne bakar' sözüne takılıp 2. bölümdeki asıl ipucunu (rüzgâr, haftalarca yağmur) atladın.
-  - ✘ Muson: Mevsime göre yön değiştiren, yağmur getiren rüzgâr. 'Hazine': gerçek anlamda, gökten düşen altın ve mücevherler. — `E_LEXICAL`: Gökten altın düşmüyor; 'hazine' burada 'çok değerli şey' anlamında, yani mecaz anlamda kullanılmış.
+  - ✘ Muson: Mevsime göre yön değiştiren, yağmur getiren rüzgâr. 'Hazine': gerçek anlamda, gökten yağmurla birlikte düşen değerli altın ve mücevherler. — `E_LEXICAL`: Gökten altın düşmüyor; 'hazine' burada 'çok değerli şey' anlamında, yani mecaz anlamda kullanılmış.
   - ✘ Muson: Yalnızca bir günlük şiddetli sağanak. 'Hazine': mecaz anlamda, çok değerli olan şey. — `E_PARTIAL`: Yalnız 3. bölümdeki sağanak sesine dayandın. 2. bölümde yağmurların 'haftalarca' sürdüğü söyleniyor; muson tek bir sağanak değil.
 - **Yanlışta:** E_VOCAB → L4: Bu tahmin bağlamı kullanmıyor: 'herkes gökyüzüne bakar' sözüne takılıp 2. bölümdeki asıl ipucunu (rüzgâr, haftalarca yağmur) atladın.; E_LEXICAL → L4: Gökten altın düşmüyor; 'hazine' burada 'çok değerli şey' anlamında, yani mecaz anlamda kullanılmış.; E_PARTIAL → L9: Yalnız 3. bölümdeki sağanak sesine dayandın. 2. bölümde yağmurların 'haftalarca' sürdüğü söyleniyor; muson tek bir sağanak değil.
 - **Kazanım:** T.D.6.4.a, T.D.6.4.b, T.D.6.4.c, T.D.6.17.a, T.D.6.17.b · yardım: none
@@ -1371,7 +1371,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.17, T.D.6.
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Dinleyici yanılıyor: Ses yalnız soruyu soruyor ve 'çoğu kişinin' ne düşündüğünü aktarıyor; hörgüçte yağ depolandığını 3. ekran kartı tek başına veriyor.
   - ✘ Dinleyici haklı: Leyla hörgüçte su olduğunu söyledi. — `E_ASSUME`: Leyla bunu söylemedi; 'çoğu kişi düşünür' diyerek başkalarının inancını aktardı ve sustu. 3. bölümü yeniden dinle.
-  - ✘ Dinleyici yanılıyor; hörgüçte yağ var. 3. kart, sesin söylediğini tekrarlıyor (eş anlam). — `E_MEDIA`: Ses hörgüçte ne olduğunu hiç söylemiyor; bilgi yalnız kartta. Bu yüzden ilişki eş anlam değil, tek başına anlam oluşturmadır.
+  - ✘ Dinleyici yanılıyor; hörgüçte yağ var. 3. ekran kartı, Leyla'nın sesle söylediği bilgiyi aynen tekrarlıyor; yani ses ile kart eş anlam oluşturuyor. — `E_MEDIA`: Ses hörgüçte ne olduğunu hiç söylemiyor; bilgi yalnız kartta. Bu yüzden ilişki eş anlam değil, tek başına anlam oluşturmadır.
   - ✘ Dinleyici yanılıyor; bunu 4. kart (açık renkli giysiler) gösteriyor. — `E_EVIDENCE`: Cevabın doğru ama kanıtın yanlış: 4. kart giysilerle ilgili. Hörgüç bilgisini veren 3. karttır.
 - **Yanlışta:** E_ASSUME → L23: Leyla bunu söylemedi; 'çoğu kişi düşünür' diyerek başkalarının inancını aktardı ve sustu. 3. bölümü yeniden dinle.; E_MEDIA → L10: Ses hörgüçte ne olduğunu hiç söylemiyor; bilgi yalnız kartta. Bu yüzden ilişki eş anlam değil, tek başına anlam oluşturmadır.; E_EVIDENCE → L23: Cevabın doğru ama kanıtın yanlış: 4. kart giysilerle ilgili. Hörgüç bilgisini veren 3. karttır.
 - **Kazanım:** T.D.6.18.a, T.D.6.18.b · yardım: none
@@ -1385,10 +1385,10 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.17, T.D.6.
 - **Çözüm:** Uygun ölçüt içerikle ilgilidir: örnekler görüşü destekliyor mu? 3. ve 4. bölümdeki örnekler destekler; 5. bölümdeki çorap önerisi görüşle ilgisizdir ama görüşü çürütmez. Yargı: Görüş iyi desteklenmiştir.
 - **Kanıt:** bölüm [3, 4] — “satıcı teyze öyle sevindi ki”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Ölçüt: Görüş yaşanmış örneklerle destekleniyor mu? Pazar ve kaybolma örnekleri, birkaç kelimenin bile insanlarla bağ kurmayı ve yolu bulmayı sağladığını gösteriyor. Yargı: Görüş iyi desteklenmiş; çorap önerisi ise görüşle ilgisiz bir şaka.
+  - ✔ Ölçüt: Görüş yaşanmış örneklerle destekleniyor mu? Pazar ve kaybolma örnekleri, birkaç kelimenin bile bağ kurmayı ve yolu bulmayı sağladığını gösteriyor. Yargı: Görüş iyi desteklenmiş.
   - ✘ Poyraz çok hızlı ve gülerek konuştuğu için görüşü zayıf. — `E_CRITERION`: Konuşma hızı ya da gülmek, görüşün içeriğini değerlendirmek için bir ölçüt değil. Örneklerin görüşü destekleyip desteklemediğine bak.
   - ✘ Görüş önemsiz; çünkü Poyraz çorap gibi basit şeylerden söz ediyor. — `E_PARTIAL`: Yalnız 5. bölüme dayandın. Poyraz'ın asıl görüşü 2. bölümde, onu destekleyen örnekler 3. ve 4. bölümde.
-  - ✘ Poyraz'a göre o ülkenin dilini bilmeyen biri hiç gezemez; bu yüzden görüşü yanlış. — `E_OVERREACH`: Poyraz böyle bir şey söylemiyor; yalnız birkaç kelime öğrenmenin işe yaradığını anlatıyor. Görüşe söylenmemiş bir anlam yükledin.
+  - ✘ Poyraz'a göre gittiği ülkenin dilini hiç bilmeyen biri orada ne alışveriş yapabilir ne de yolunu bulabilir; bu yüzden onun görüşü yanlış ve çok abartılı. — `E_OVERREACH`: Poyraz böyle bir şey söylemiyor; yalnız birkaç kelime öğrenmenin işe yaradığını anlatıyor. Görüşe söylenmemiş bir anlam yükledin.
 - **Yanlışta:** E_CRITERION → L11: Konuşma hızı ya da gülmek, görüşün içeriğini değerlendirmek için bir ölçüt değil. Örneklerin görüşü destekleyip desteklemediğine bak.; E_PARTIAL → L9: Yalnız 5. bölüme dayandın. Poyraz'ın asıl görüşü 2. bölümde, onu destekleyen örnekler 3. ve 4. bölümde.; E_OVERREACH → L23: Poyraz böyle bir şey söylemiyor; yalnız birkaç kelime öğrenmenin işe yaradığını anlatıyor. Görüşe söylenmemiş bir anlam yükledin.
 - **Kazanım:** T.D.6.20.a, T.D.6.20.b, T.D.6.20.c, T.D.6.20.ç · yardım: none
 
@@ -1401,10 +1401,10 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.17, T.D.6.
 - **Çözüm:** Su, 4. bölümü (yavaş) doğru almış; 3. bölümde (çok hızlı, rüzgârlı) değişikliği (15.00 → 16.00) ve mavi çadırı kaçırmış, 'kırmızı'yı matara ile karıştırmış. Hedefli tedbir: hız 0,85× + o bölümü yeniden dinleme + durdurup not alma.
 - **Kanıt:** bölüm [3] — “saat on beşten on altıya alındı”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Güçlü yön: Yavaşlanan 4. bölümdeki kayıp eşya bilgisini doğru almış. Gelişmeye açık yön: Çok hızlı ve rüzgârlı 3. bölümde atölyenin 16.00'ya alındığını ve mavi çadırı kaçırmış, mataranın rengini çadırla karıştırmış. Tedbir: Gürültülü ve hızlı bölümlerde hızı 0,85×'e indirip o bölümü yeniden dinleyecek; saat ve renk gibi bilgilerde durdurup not alacak.
+  - ✔ Güçlü yön: Yavaşlanan 4. bölümdeki kayıp eşya bilgisini doğru almış. Gelişmeye açık yön: Hızlı, rüzgârlı 3. bölümde atölyenin 16.00'ya ve mavi çadıra alındığını kaçırmış. Tedbir: Böyle bölümlerde hızı 0,85×'e indirip yeniden dinleyecek.
   - ✘ Güçlü yön: Atölye saatini doğru yazmış. Gelişmeye açık yön: Mataranın rengini kaçırmış. Tedbir: Renkleri daha iyi dinleyecek. — `E_DETAIL`: Su'nun atölye saati yanlış (15.00 değil 16.00), mataranın rengi ise doğru. Notları yayınla yeniden karşılaştır.
   - ✘ Güçlü yön: Festivali sevmiş. Gelişmeye açık yön: Biraz dalgınmış. Tedbir: Daha dikkatli olacak. — `E_REFLECT`: Bu değerlendirme somut değil; hangi bölümde neyin kaçtığını ve ne yapılacağını söylemiyor.
-  - ✘ Güçlü yön: Matarayı doğru yazmış. Gelişmeye açık yön: Atölyeyi kaçırmış. Tedbir: Bundan sonra canlı yayınları dinlemeyecek, yalnız yazılı duyuruları okuyacak. — `E_STRATEGY`: Dinlemeyi bırakmak bir tedbir değil. Radyo aracındaki hız ayarı ve geri sarma, tam bu tür hızlı bölümler için var.
+  - ✘ Güçlü yön: Matarayı doğru yazmış. Gelişmeye açık yön: Atölyenin saatini ve yerini kaçırmış. Tedbir: Bundan sonra canlı yayınları hiç dinlemeyecek, yalnız okul panosundaki yazılı duyuruları okuyup not alacak; böylece hızlı konuşulan hiçbir bilgiyi bir daha kaçırmayacak. — `E_STRATEGY`: Dinlemeyi bırakmak bir tedbir değil. Radyo aracındaki hız ayarı ve geri sarma, tam bu tür hızlı bölümler için var.
 - **Yanlışta:** E_DETAIL → L4: Su'nun atölye saati yanlış (15.00 değil 16.00), mataranın rengi ise doğru. Notları yayınla yeniden karşılaştır.; E_REFLECT → L12: Bu değerlendirme somut değil; hangi bölümde neyin kaçtığını ve ne yapılacağını söylemiyor.; E_STRATEGY → L1: Dinlemeyi bırakmak bir tedbir değil. Radyo aracındaki hız ayarı ve geri sarma, tam bu tür hızlı bölümler için var.
 - **Kazanım:** T.D.6.23.a, T.D.6.23.b, T.D.6.5.a, T.D.6.5.b · yardım: none
 
@@ -1488,9 +1488,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.D.6.10, T.K.6.13
 - **Çözüm:** Lara'nın bakışı: resimli mesajlar gönderiyordu (2), dedesi sesini istedi (4), artık sesli mesajla anlaşıyorlar ve dedesi türkü gönderiyor (5). Kanıt: 2, 4, 5. bölümler.
 - **Kanıt:** bölüm [4, 5] — “Bana sesini gönder”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Lara'nın gözünden: Dedeme resimlerle kısa ve eğlenceli mesajlar gönderdiğimi düşünüyordum; o sesimi duymak istedi. Şimdi her akşam ona okulu anlatıyorum, o da bana türkü gönderiyor; böylece birbirimizi daha iyi anlıyoruz.
+  - ✔ Lara'nın gözünden: Dedeme resimli kısa mesajlar gönderiyordum; o ise sesimi duymak istedi. Şimdi her akşam ona okulu anlatıyorum, o da bana türkü gönderiyor.
   - ✘ Lara'nın gözünden: Ters surat ne demek, hâlâ bilmiyorum; bir hafta düşündüm durdum. — `E_PERSPECTIVE`: Bu Hüsnü Dede'nin cümlesi. Lara'nın bakışına geçmek için onun yaptıklarına ve bildiklerine dayanmalısın.
-  - ✘ Lara'nın gözünden: Dedem mesajlarıma hiç cevap vermediği için ona kırgındım. — `E_ASSUME`: Yayında dedenin cevap vermediği söylenmiyor; tersine ona türküler gönderiyor.
+  - ✘ Lara'nın gözünden: Dedeme her gün resimli, renkli mesajlar gönderdim ama o mesajlarıma hiç cevap vermediği için ona çok kırgındım ve sonunda yazmayı bıraktım. — `E_ASSUME`: Yayında dedenin cevap vermediği söylenmiyor; tersine ona türküler gönderiyor.
   - ✘ Lara'nın gözünden: Resimli mesajlar kötüdür, kimse onları anlamaz. — `E_OVERREACH`: Bir dedenin bir resmi anlamaması, 'kimse anlamaz' sonucunu doğurmaz; aşırı bir genelleme yaptın.
 - **Yanlışta:** E_PERSPECTIVE → L14: Bu Hüsnü Dede'nin cümlesi. Lara'nın bakışına geçmek için onun yaptıklarına ve bildiklerine dayanmalısın.; E_ASSUME → L23: Yayında dedenin cevap vermediği söylenmiyor; tersine ona türküler gönderiyor.; E_OVERREACH → L23: Bir dedenin bir resmi anlamaması, 'kimse anlamaz' sonucunu doğurmaz; aşırı bir genelleme yaptın.
 - **Kazanım:** T.D.6.10.a, T.D.6.10.b · yardım: none
@@ -1690,10 +1690,10 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.D.6.1, T.D.6.2, T.D.6.6, T
 - **Çözüm:** 'Hattın Ucunda' ihtiyaca uyar: etkileşimli (duyuru + soru), öğleden önce (11.30), 15 dakika. 'Şarkılar Sokağı' akşamdır ve yalnız şarkı isteği alır; 'Mahalle Masalları' etkileşimsizdir.
 - **Kanıt:** bölüm [3] — “Telefonla bağlanıp duyuru yapabilir, dinleyicilere soru sorabilirsiniz.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ 'Hattın Ucunda': Canlı ve etkileşimli; telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor; on beş dakika sürüyor ve öğleden önce, on bir buçukta başlıyor.
+  - ✔ 'Hattın Ucunda': Canlı ve etkileşimli; telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor; on bir buçukta başlıyor, on beş dakika sürüyor.
   - ✘ 'Şarkılar Sokağı': Mesaj gönderilebildiği için duyuru da yapılır. — `E_MATERIAL`: Program ihtiyaca uymuyor: Elif Teyze'nin hem duyuru yapması hem cevap alması (etkileşimli program), bunu öğleden önce ve on beş dakikada yapması gerekiyor. Bu program bu şartları karşılamıyor.
   - ✘ 'Mahalle Masalları': Sabah onda, en erken program olduğu için. — `E_MATERIAL`: Program ihtiyaca uymuyor: Elif Teyze'nin hem duyuru yapması hem cevap alması (etkileşimli program), bunu öğleden önce ve on beş dakikada yapması gerekiyor. Bu program bu şartları karşılamıyor.
-  - ✘ 'Hattın Ucunda': Çünkü öğlen başlıyor ve kırk dakika sürüyor. — `E_EVIDENCE`: Program doğru ama gerekçen yanlış: 'Hattın Ucunda' on bir buçukta başlıyor ve on beş dakika sürüyor. Öğlen başlayan kırk dakikalık program 'Kırk Dakika Bilim'.
+  - ✘ 'Hattın Ucunda': Çünkü canlı yayın; öğlen başlıyor, kırk dakika sürüyor ve bu sürede telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor. — `E_EVIDENCE`: Program doğru ama gerekçen yanlış: 'Hattın Ucunda' on bir buçukta başlıyor ve on beş dakika sürüyor. Öğlen başlayan kırk dakikalık program 'Kırk Dakika Bilim'.
 - **Yanlışta:** E_MATERIAL → L6: Program ihtiyaca uymuyor: Elif Teyze'nin hem duyuru yapması hem cevap alması (etkileşimli program), bunu öğleden önce ve on beş dakikada yapması gerekiyor. Bu program bu şartları karşılamıyor.; E_EVIDENCE → L23: Program doğru ama gerekçen yanlış: 'Hattın Ucunda' on bir buçukta başlıyor ve on beş dakika sürüyor. Öğlen başlayan kırk dakikalık program 'Kırk Dakika Bilim'.
 - **Kazanım:** T.D.6.1.a, T.D.6.1.b · yardım: none
 
@@ -1707,7 +1707,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.D.6.1, T.D.6.2, T.D.6.6, T
 - **Kanıt:** bölüm [4] — “kitap takası masaları açıkta kalmasın”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Seçici dinleyip yalnız kitap takasıyla ilgili bilgileri not alırım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.
-  - ✘ Programın tamamını kelimesi kelimesine yazarım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor. — `E_STRATEGY`: Çıkarımın doğru ama yöntemin amaca uymuyor: Bütün programı yazmak, yalnız kitap takası bilgisine ihtiyacı olan biri için zaman kaybıdır. Amaca uygun yöntem seçici dinlemedir.
+  - ✘ Programın tamamını hiç atlamadan, baştan sona kelimesi kelimesine yazarım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor. — `E_STRATEGY`: Çıkarımın doğru ama yöntemin amaca uymuyor: Bütün programı yazmak, yalnız kitap takası bilgisine ihtiyacı olan biri için zaman kaybıdır. Amaca uygun yöntem seçici dinlemedir.
   - ✘ Seçici dinlerim. Masalar, koroya yer açmak için taşınıyor. — `E_ASSUME`: Yayında koroya yer açmaktan söz edilmiyor; koro saat dörtte ve yeri belirtilmemiş. 4. bölümdeki sesi yeniden dinle.
   - ✘ Seçici dinlerim. Masalar sundurmaya taşınıyor; çünkü Banu öyle söyledi. — `E_LITERAL`: Bu, ne yapıldığını söylüyor ama nedenini açıklamıyor. Yağmur sesini 'açıkta kalmasın' sözüyle birleştir.
 - **Yanlışta:** E_STRATEGY → L1: Çıkarımın doğru ama yöntemin amaca uymuyor: Bütün programı yazmak, yalnız kitap takası bilgisine ihtiyacı olan biri için zaman kaybıdır. Amaca uygun yöntem seçici dinlemedir.; E_ASSUME → L23: Yayında koroya yer açmaktan söz edilmiyor; koro saat dörtte ve yeri belirtilmemiş. 4. bölümdeki sesi yeniden dinle.; E_LITERAL → L9: Bu, ne yapıldığını söylüyor ama nedenini açıklamıyor. Yağmur sesini 'açıkta kalmasın' sözüyle birleştir.
@@ -1723,7 +1723,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.D.6.1, T.D.6.2, T.D.6.6, T
 - **Kanıt:** bölüm [2, 5, 6] — “Sepet gitti, telefon geldi.”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Ana fikir: Haberleşme araçları değişse de komşuların birbirini düşünmesi ve yardımlaşması sürüyor. Yol: karşılaştırma (geçmişte sepet, bugün mahalle grubu).
-  - ✘ Ana fikir: Haberleşme araçları değişse de komşular yardımlaşmayı sürdürüyor. Yol: sayısal verilerden yararlanma (beş dakika, üç genç). — `E_DEVELOP`: Ana fikir doğru ama yol yanlış: Bir cümlede sayı geçmesi, düşüncenin sayısal veriyle geliştirildiği anlamına gelmez. Yayın baştan sona geçmişi bugünle karşılaştırıyor.
+  - ✘ Ana fikir: Haberleşme araçları değişse de komşular birbirini düşünüp yardımlaşmayı sürdürüyor. Yol: sayısal verilerden yararlanma (beş dakika, üç genç). — `E_DEVELOP`: Ana fikir doğru ama yol yanlış: Bir cümlede sayı geçmesi, düşüncenin sayısal veriyle geliştirildiği anlamına gelmez. Yayın baştan sona geçmişi bugünle karşılaştırıyor.
   - ✘ Ana fikir: Eskiden pencereden sepetle börek gönderilirdi. Yol: karşılaştırma. — `E_MAIN`: Bu bir ayrıntı; ana fikir hem geçmişi hem bugünü kapsamalı.
   - ✘ Ana fikir: Telefon komşuluğu bitirdi. Yol: karşılaştırma. — `E_PARTIAL`: Yalnız 'Sepet gitti, telefon geldi' sözüne dayandın; cümlenin devamını ve 5. bölümü atladın. Gençler fenerle kapıya geliyor; komşuluk bitmemiş.
 - **Yanlışta:** E_DEVELOP → L15: Ana fikir doğru ama yol yanlış: Bir cümlede sayı geçmesi, düşüncenin sayısal veriyle geliştirildiği anlamına gelmez. Yayın baştan sona geçmişi bugünle karşılaştırıyor.; E_MAIN → L4: Bu bir ayrıntı; ana fikir hem geçmişi hem bugünü kapsamalı.; E_PARTIAL → L9: Yalnız 'Sepet gitti, telefon geldi' sözüne dayandın; cümlenin devamını ve 5. bölümü atladın. Gençler fenerle kapıya geliyor; komşuluk bitmemiş.
@@ -1793,7 +1793,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.D.6.8
   - ✔ Aynı bilgiyi belgesel tek, uzun bir cümleyle; podcast üç kısa cümleyle veriyor. Belgeselin cümlesi uzun, podcastinkiler kısa.
   - ✘ Belgesel daha uzun konuştuğu için daha çok bilgi veriyor. — `E_COMPARE`: Bu kart dil ölçütünün dışına çıkıyor. Cümle uzunluğu, bilginin kaç cümleye bölündüğüdür; konuşmanın süresi, bilgi miktarı ya da ses tonu bu ölçüte girmez.
   - ✘ İki kanal da bu bilgiyi aynı sayıda cümleyle veriyor. — `E_DETAIL`: Sayacına tekrar bak: Belgesel bilgiyi tek soluktaki bir cümleyle veriyor, podcastte ise üç kez ses düşüp duruyor. 3. bölümleri geri sarıp yeniden say.
-  - ✘ Podcastin cümleleri kısa, çünkü sunucu neşeli bir sesle konuşuyor. — `E_COMPARE`: Bu kart dil ölçütünün dışına çıkıyor. Cümle uzunluğu, bilginin kaç cümleye bölündüğüdür; konuşmanın süresi, bilgi miktarı ya da ses tonu bu ölçüte girmez.
+  - ✘ Podcastin cümleleri kısa, çünkü sunucu neşeli ve hızlı bir sesle konuşuyor; belgeselde ise anlatıcı yavaş ve sakin konuşuyor. — `E_COMPARE`: Bu kart dil ölçütünün dışına çıkıyor. Cümle uzunluğu, bilginin kaç cümleye bölündüğüdür; konuşmanın süresi, bilgi miktarı ya da ses tonu bu ölçüte girmez.
 - **Yanlışta:** E_COMPARE → L17: Bu kart dil ölçütünün dışına çıkıyor. Cümle uzunluğu, bilginin kaç cümleye bölündüğüdür; konuşmanın süresi, bilgi miktarı ya da ses tonu bu ölçüte girmez.; E_DETAIL → L4: Sayacına tekrar bak: Belgesel bilgiyi tek soluktaki bir cümleyle veriyor, podcastte ise üç kez ses düşüp duruyor. 3. bölümleri geri sarıp yeniden say.
 - **Kazanım:** T.D.6.8.a, T.D.6.8.c · yardım: full
 
@@ -1844,9 +1844,9 @@ Hangi tablo hatalı, hatalı adım nedir ve neden?
 - **Çözüm:** Doğru tablo: benzerlik terim seçimi (Kanal 1: 'Ses, bir titreşimdir.', 'ortam'; Kanal 2: 'kırılır', 'yansır'); farklılık cümle uzunluğu (Kanal 1: 'Güzel soru! Duyamaz.' gibi kısa cümleler ve soru-cevap; Kanal 2: tek cümlede birden çok bilgi). Konu, yayın yeri ve konuşmacı sayısı dil ölçütü değildir.
 - **Kanıt:** bölüm [3, 103] — “Ses, bir titreşimdir.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Benzerlik: İkisi de bilimsel terim seçiyor (Kanal 1: titreşim, ortam; Kanal 2: kırılır, yansır). Farklılık: Kanal 1'in cümleleri kısa ve soru-cevap biçiminde; Kanal 2'nin cümleleri uzun ve birkaç bilgiyi bir arada veriyor.
+  - ✔ Benzerlik: İkisi de bilimsel terim seçiyor (Kanal 1: titreşim, ortam; Kanal 2: kırılır, yansır). Farklılık: Kanal 1'in cümleleri kısa, soru-cevap biçiminde; Kanal 2'ninkiler uzun ve bilgi yüklü.
   - ✘ Benzerlik yok, çünkü biri sesi, öbürü ışığı anlatıyor. Farklılık: konuları farklı. — `E_COMPARE`: Konu, yayının nerede çıktığı ya da kaç kişinin konuştuğu dil ölçütü değildir. Kelime seçimine ve cümle uzunluğuna bak: Farklı konulardaki iki yayın da benzer sözcük türleri seçebilir.
-  - ✘ Benzerlik: İkisi de uzun cümleler kuruyor. Farklılık: Kanal 1 hiç terim kullanmıyor, yalnız günlük sözcükler seçiyor. — `E_ASSUME`: Kanal 1'de 'titreşim' ve 'ortam' terimleri açıkça geçiyor; 3. bölümü yeniden dinle. Ayrıca Kanal 1'in cümleleri kısadır, uzun değil.
+  - ✘ Benzerlik: İkisi de uzun ve birkaç bilgiyi bir arada veren cümleler kuruyor. Farklılık: Kanal 1 hiç bilimsel terim kullanmıyor, yalnız herkesin bildiği günlük sözcükler seçiyor; Kanal 2 ise terimlerle konuşuyor. — `E_ASSUME`: Kanal 1'de 'titreşim' ve 'ortam' terimleri açıkça geçiyor; 3. bölümü yeniden dinle. Ayrıca Kanal 1'in cümleleri kısadır, uzun değil.
   - ✘ Benzerlik: İkisi de radyoda yayınlanıyor. Farklılık: Kanal 1'de üç kişi, Kanal 2'de bir kişi konuşuyor. — `E_COMPARE`: Konu, yayının nerede çıktığı ya da kaç kişinin konuştuğu dil ölçütü değildir. Kelime seçimine ve cümle uzunluğuna bak: Farklı konulardaki iki yayın da benzer sözcük türleri seçebilir.
 - **Yanlışta:** E_COMPARE → L17: Konu, yayının nerede çıktığı ya da kaç kişinin konuştuğu dil ölçütü değildir. Kelime seçimine ve cümle uzunluğuna bak: Farklı konulardaki iki yayın da benzer sözcük türleri seçebilir.; E_ASSUME → L23: Kanal 1'de 'titreşim' ve 'ortam' terimleri açıkça geçiyor; 3. bölümü yeniden dinle. Ayrıca Kanal 1'in cümleleri kısadır, uzun değil.
 - **Kazanım:** T.D.6.8.a, T.D.6.8.b, T.D.6.8.c · yardım: none
@@ -2056,9 +2056,9 @@ Hangi eleştiri hatalı, hatalı adım nedir ve neden?
 - **Çözüm:** Başlık içerikle çelişiyor (4. bölüm: 'Şimdilik hayır.'); pervane yalnız gelecek yılın planı. İçerik açık: altı haftada yapılan, dört tekerlekli, iki motorlu, engel sensörlü robot. Olumsuz başlık yargısı gerekçe ve alternatif başlıkla verilir.
 - **Kanıt:** bölüm [4] — “Şimdilik hayır.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Başlık yanıltıcı: Robot uçmuyor, tekerlekle ilerliyor; 'Uçan Robot' sözü içerikle çelişiyor. İçerik ise robotun parçalarını ve nasıl çalıştığını açıkça anlatıyor. Öneri: 'Engelleri Tanıyan Tekerlekli Robotumuz'.
+  - ✔ Başlık yanıltıcı: Robot uçmuyor, tekerlekle ilerliyor. İçerik ise robotun parçalarını ve nasıl çalıştığını açıkça anlatıyor. Öneri: 'Engelleri Tanıyan Tekerlekli Robotumuz'.
   - ✘ Başlık uygun, çünkü takım robotu uçurmayı başardı. — `E_ASSUME`: Haberde robotun uçtuğu söylenmiyor; Defne 'Şimdilik hayır.' diyor. Başlığın sözünü içerikte duyulmuş sanma.
-  - ✘ Başlık heyecanlı olduğu için başarılı; başlığın içerikle uyuşması gerekmez. — `E_CRITIQUE`: Bir başlığın ilgi çekmesi iyi, ama başlık içeriği doğru yansıtmalıdır. Başlık eleştirisinin ölçütü, başlık-içerik uyumudur.
+  - ✘ Başlık heyecanlı ve merak uyandırıcı olduğu için başarılı; bir başlığın içerikle birebir uyuşması gerekmez, okuru habere çekmesi ve ilgisini canlı tutması yeterlidir. — `E_CRITIQUE`: Bir başlığın ilgi çekmesi iyi, ama başlık içeriği doğru yansıtmalıdır. Başlık eleştirisinin ölçütü, başlık-içerik uyumudur.
   - ✘ Başlık uygun, çünkü 5. bölümde pervaneden söz ediliyor. — `E_PARTIAL`: Pervane 5. bölümde yalnız bir gelecek planı olarak geçiyor. Haberin bütünü robotun şu an yerde ilerlediğini anlatıyor.
 - **Yanlışta:** E_ASSUME → L23: Haberde robotun uçtuğu söylenmiyor; Defne 'Şimdilik hayır.' diyor. Başlığın sözünü içerikte duyulmuş sanma.; E_CRITIQUE → L19: Bir başlığın ilgi çekmesi iyi, ama başlık içeriği doğru yansıtmalıdır. Başlık eleştirisinin ölçütü, başlık-içerik uyumudur.; E_PARTIAL → L9: Pervane 5. bölümde yalnız bir gelecek planı olarak geçiyor. Haberin bütünü robotun şu an yerde ilerlediğini anlatıyor.
 - **Kazanım:** T.D.6.21.a, T.D.6.21.b, T.D.6.21.c · yardım: none
@@ -2096,7 +2096,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.D.6.2, T.D.6.7, T.D.6.8, T.D.6.19, T.D.6
     - ✔ Not alarak ve seçici dinlerim: Yalnız etkinlik–yer–saat bilgilerini tabloya yazarım; değişiklik uyarısı gelince durdurup kontrol ederim.
     - ✘ Empati kurarak dinlerim: Anonsu yapan kişinin duygularını anlamaya çalışırım. — `E_STRATEGY`: Seçtiğin yöntem bu amaca hizmet etmiyor. Görevin birçok saat ve yer bilgisini eksiksiz iletmek; bunun için not alarak ve yalnız gereken bilgiyi seçerek dinlemek gerekir.
     - ✘ Yaratıcı dinlerim: Anonsu dinlerken şenliğe eklenebilecek yeni etkinlikler hayal ederim. — `E_STRATEGY`: Seçtiğin yöntem bu amaca hizmet etmiyor. Görevin birçok saat ve yer bilgisini eksiksiz iletmek; bunun için not alarak ve yalnız gereken bilgiyi seçerek dinlemek gerekir.
-    - ✘ Not almadan bir kez dinler, aklımda tutarım; anons nasılsa kısa. — `E_STRATEGY`: Seçtiğin yöntem bu amaca hizmet etmiyor. Görevin birçok saat ve yer bilgisini eksiksiz iletmek; bunun için not alarak ve yalnız gereken bilgiyi seçerek dinlemek gerekir.
+    - ✘ Not almadan anonsu bir kez dinler, bütün bilgileri aklımda tutarım; anons nasılsa kısa, saatleri ve yerleri kolayca unutmam. — `E_STRATEGY`: Seçtiğin yöntem bu amaca hizmet etmiyor. Görevin birçok saat ve yer bilgisini eksiksiz iletmek; bunun için not alarak ve yalnız gereken bilgiyi seçerek dinlemek gerekir.
   - Adım 2 · yazma
     - **Alanlar:** Robot yarışması: yer + saat
     - **Beklenen:** Saat üçte, Kırmızı Salon'da
@@ -2116,7 +2116,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.D.6.2, T.D.6.7, T.D.6.8, T.D.6.19, T.D.6
   - ✔ Bir şey ters gittiğinde paniğe kapılmak yerine sakince nedenini aramak, sorunu çözmeyi sağlar.
   - ✘ Ayşe bilim şenliğinde çok heyecanlanmıştır. — `E_PARTIAL`: Bu yalnız 2. bölüme dayanıyor. Ana fikir için sahnenin bütününe bak: Gerginlik nasıl çözüldü, sonunda Ayşe ne not aldı?
   - ✘ Volkan modelinde karbonat yerine su kullanılmalıdır. — `E_DETAIL`: Yayında karbonatın yerine bir şey konmuyor; sorun, sirke yerine su şişesinin kullanılmasıydı. 4. bölümü yeniden dinle.
-  - ✘ Burak takımın lideridir ve Ayşe'den daha zekidir. — `E_OVERREACH`: Yayında kimin lider olduğu ya da kimin daha zeki olduğu söylenmiyor, sezdirilmiyor da. Kanıtın olmadığı yargıya varma.
+  - ✘ Burak takımın lideridir ve Ayşe'den daha zekidir; bu yüzden volkan modelini sonunda o kurtarır. — `E_OVERREACH`: Yayında kimin lider olduğu ya da kimin daha zeki olduğu söylenmiyor, sezdirilmiyor da. Kanıtın olmadığı yargıya varma.
 - **Yanlışta:** E_PARTIAL → L9: Bu yalnız 2. bölüme dayanıyor. Ana fikir için sahnenin bütününe bak: Gerginlik nasıl çözüldü, sonunda Ayşe ne not aldı?; E_DETAIL → L4: Yayında karbonatın yerine bir şey konmuyor; sorun, sirke yerine su şişesinin kullanılmasıydı. 4. bölümü yeniden dinle.; E_OVERREACH → L23: Yayında kimin lider olduğu ya da kimin daha zeki olduğu söylenmiyor, sezdirilmiyor da. Kanıtın olmadığı yargıya varma.
 - **Kazanım:** T.D.6.7.a, T.D.6.7.b · yardım: none
 
@@ -2148,9 +2148,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.D.6.2, T.D.6.7, T.D.6.8, T.D.6.19, T.D.6
 - **Çözüm:** Başlık-içerik uyumu kısmi: 'gizli dünya' yalnız 4. bölümde (soğan zarındaki hücreler). 1–3. bölümler kutu, köpük ve kurulum. Gerekçeli olumsuz yargı + olumlu yön + öneri birinci karttadır. Mikroskop çalıştı: ışığı yandı ve gözlem yapıldı.
 - **Kanıt:** bölüm [2, 4] — “Köpükleri toplamamız on dakika sürdü!”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Başlık mikroskopta görülen 'gizli dünyayı' vaat ediyor, ama yayının çoğu kutunun açılmasına ayrılmış; gözleme yalnız 4. bölüm ayrılmış. Olumlu: Soğan zarı örneği somut. Öneri: Gözlemlere daha çok yer verilmeli ya da başlık 'Yeni Mikroskobumuz Geldi' olmalı.
+  - ✔ Başlık 'gizli dünyayı' vaat ediyor, ama yayının çoğu kutunun açılmasına ayrılmış; gözlem yalnız 4. bölümde. Olumlu: Soğan zarı örneği somut. Öneri: Başlık 'Yeni Mikroskobumuz Geldi' olabilir.
   - ✘ Yayın başarısız, çünkü eğlenceli değil. — `E_CRITIQUE`: 'Eğlenceli değil' kişisel bir beğeni; gerekçesi ve önerisi yok. Başlık ile içeriği karşılaştırarak gerekçelendir.
-  - ✘ Başlık içerikle tam uyumlu, çünkü 4. bölümde hücreler görülüyor. — `E_PARTIAL`: 4. bölüm başlığı karşılıyor, ama yayının yalnız bir bölümü. Başlığı yayının bütününe göre değerlendir: Diğer bölümler neyi anlatıyor?
+  - ✘ Başlık içerikle tam uyumlu, çünkü 4. bölümde mikroskopla soğan zarındaki hücreler görülüyor; yani yayın, başlığın vaat ettiği gizli dünyayı dinleyiciye adım adım ve bütün ayrıntılarıyla gösteriyor. — `E_PARTIAL`: 4. bölüm başlığı karşılıyor, ama yayının yalnız bir bölümü. Başlığı yayının bütününe göre değerlendir: Diğer bölümler neyi anlatıyor?
   - ✘ Başlık yanıltıcı, çünkü mikroskop hiç çalışmadı. — `E_ASSUME`: 3. bölümü yeniden dinle: Mikroskobun ışığı yanıyor ve 4. bölümde gözlem yapılıyor. Mikroskop çalıştı.
 - **Yanlışta:** E_CRITIQUE → L19: 'Eğlenceli değil' kişisel bir beğeni; gerekçesi ve önerisi yok. Başlık ile içeriği karşılaştırarak gerekçelendir.; E_PARTIAL → L9: 4. bölüm başlığı karşılıyor, ama yayının yalnız bir bölümü. Başlığı yayının bütününe göre değerlendir: Diğer bölümler neyi anlatıyor?; E_ASSUME → L23: 3. bölümü yeniden dinle: Mikroskobun ışığı yanıyor ve 4. bölümde gözlem yapılıyor. Mikroskop çalıştı.
 - **Kazanım:** T.D.6.21.a, T.D.6.21.b, T.D.6.21.c · yardım: none
@@ -2164,9 +2164,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.D.6.2, T.D.6.7, T.D.6.8, T.D.6.19, T.D.6
 - **Çözüm:** Örnek özet: Yusuf, sınıflarındaki fesleğenin gölgede durduğu ve hafta sonları sulanmadığı için bir haftada solduğunu anlattı. Bahçıvan Leyla Hanım, saksının güneş alan pencereye alınmasını ve toprağın üstü kuruyunca, altta su biriktirmeden sulanmasını önerdi. Sınıf, bir sulama nöbeti çizelgesi hazırlamaya ve cuma günleri saksıyı bir öğrencinin evine götürmeye karar verdi. Doğru günlük kartı birincisidir: somut güçlü yön, somut eksik ve uygulanabilir tedbir içerir.
 - **Kanıt:** bölüm [4, 5] — “Kapının yanındaki gölge köşede.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Güçlü yönüm: Sorunu ve iki nedenini doğru yakaladım. Gelişmeye açık yönüm: Konuk konuşmaya başladıktan sonraki bilgileri kaçırdım. Tedbirim: Bir sonraki dinlemede 'sorun – öneri – karar' başlıklı not kartı açacağım ve her konuşmacı değiştiğinde durdurup not alacağım.
+  - ✔ Güçlü yönüm: Sorunu ve iki nedenini yakaladım. Gelişmeye açık yönüm: Konuk konuşmaya başlayınca bilgileri kaçırdım. Tedbirim: Her konuşmacı değiştiğinde durdurup 'sorun – öneri – karar' kartına not alacağım.
   - ✘ Bir dahaki sefere daha dikkatli olurum. — `E_REFLECT`: Bu kartta somut bir tedbir yok ya da sorumluluk dışarıya atılıyor. Ne yapacağını açıkça söyle: Hızı 0,85×'e indirmek, konuşmacı değişince not almak gibi.
-  - ✘ Yayın çok hızlıydı; eksiklerin sebebi ben değilim. — `E_REFLECT`: Bu kartta somut bir tedbir yok ya da sorumluluk dışarıya atılıyor. Ne yapacağını açıkça söyle: Hızı 0,85×'e indirmek, konuşmacı değişince not almak gibi.
+  - ✘ Yayın çok hızlıydı ve konuşmacılar sürekli değişiyordu; özetimdeki eksiklerin sebebi ben değilim, yayını hazırlayanlar. Bir dahaki sefere daha yavaş konuşulan, tek konuşmacılı ve kısa bir yayın seçerim. — `E_REFLECT`: Bu kartta somut bir tedbir yok ya da sorumluluk dışarıya atılıyor. Ne yapacağını açıkça söyle: Hızı 0,85×'e indirmek, konuşmacı değişince not almak gibi.
   - ✘ Özetim iyiydi, çünkü uzundu. — `E_CRITERION`: Bir özetin uzunluğu başarısının ölçütü değildir. Ölçütler: önemli bilgiler, doğru sıra, kendi cümlen.
 - **Rubrik:** Özette sorun var: fesleğen gölgede durduğu ve hafta sonları sulanmadığı için soldu.; Özette bahçıvanın önerileri var: güneş alan yere koymak, toprağın üstü kuruyunca sulamak, suyu saksının altında biriktirmemek.; Özette sınıfın kararları var: sulama nöbet çizelgesi, cuma günü saksıyı eve götürme.; Yayın sırası korunmuş; kopya cümle yok.
 - **Yanlışta:** E_REFLECT → L12: Bu kartta somut bir tedbir yok ya da sorumluluk dışarıya atılıyor. Ne yapacağını açıkça söyle: Hızı 0,85×'e indirmek, konuşmacı değişince not almak gibi.; E_CRITERION → L18: Bir özetin uzunluğu başarısının ölçütü değildir. Ölçütler: önemli bilgiler, doğru sıra, kendi cümlen.
@@ -2201,9 +2201,9 @@ Tema: 6 Lider Ruhlar · Kodlar: T.D.6.22
 - **Çözüm:** Doğru alternatif: kabı ağır, kumlu bir kovanın içine sabitlemek. Problemi çözer, uygulanabilir, ölçümü engellemez. En uygun çözüm için örnek gerekçe: Yayındaki direk çözümü zaten işe yaramış ve kalıcıdır; kova çözümü ise direk bulunamayan bir yerde yedek olarak kullanılabilir. 'Ölçüm yapmamak' problemi çözmez, ölçümleri eksik bırakır; duvar uygulanamaz; termometre başka bir aracın konusudur.
 - **Kanıt:** bölüm [4] — “rüzgâr, plastik yağmur ölçerimizi devirdi”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Yağmur ölçeri, içi kumla doldurulmuş ağır bir kovanın ortasına ağzı açıkta kalacak biçimde gömmek: Kap devrilmez, yağmuru toplamaya devam eder; malzemesi okulda bulunabilir.
+  - ✔ Yağmur ölçeri, kumla doldurulmuş ağır bir kovanın ortasına ağzı açıkta kalacak biçimde gömmek: Kap devrilmez, ölçüm sürer; malzemesi okulda bulunur.
   - ✘ Rüzgârlı günlerde ölçüm yapmamak. — `E_SOLUTION`: Bu kart problemi çözmüyor ya da uygulanamıyor. Ölçüm yapmamak ölçümleri eksik bırakır; çatıya dev bir duvar örmek bir okulun yapabileceği bir iş değildir.
-  - ✘ Rüzgârı durdurmak için çatıya çok yüksek bir duvar örmek. — `E_SOLUTION`: Bu kart problemi çözmüyor ya da uygulanamıyor. Ölçüm yapmamak ölçümleri eksik bırakır; çatıya dev bir duvar örmek bir okulun yapabileceği bir iş değildir.
+  - ✘ Rüzgârı durdurmak için çatının kenarına tuğladan çok yüksek ve sağlam bir duvar örmek; böylece hiçbir rüzgâr ölçere ulaşamaz ve kap devrilmez. — `E_SOLUTION`: Bu kart problemi çözmüyor ya da uygulanamıyor. Ölçüm yapmamak ölçümleri eksik bırakır; çatıya dev bir duvar örmek bir okulun yapabileceği bir iş değildir.
   - ✘ Termometreyi gölge bir yere taşımak. — `E_DETAIL`: Problem termometreyle ilgili değil; rüzgâr yağmur ölçeri deviriyordu. 4. bölümü yeniden dinle.
 - **Yanlışta:** E_SOLUTION → L21: Bu kart problemi çözmüyor ya da uygulanamıyor. Ölçüm yapmamak ölçümleri eksik bırakır; çatıya dev bir duvar örmek bir okulun yapabileceği bir iş değildir.; E_DETAIL → L21: Problem termometreyle ilgili değil; rüzgâr yağmur ölçeri deviriyordu. 4. bölümü yeniden dinle.
 - **Kazanım:** T.D.6.22.a, T.D.6.22.c, T.D.6.22.ç · yardım: full
@@ -2274,8 +2274,8 @@ Hangi dosya hatalı, hatalı adım nedir ve neden?
 - **Çözüm:** Problem: Harita ıslanıp okunmaz hâle geldi. Takımın çözümü: önceden ezberlenmiş işaretleri sırayla izlemek. Uygun alternatif: merkezden telsizle tarif istemek. En uygun çözüm ölçütleri: hemen uygulanabilir mi, takımı bir arada tutuyor mu, telsiz parazitine dayanıklı mı? Takımın çözümü üçünü de karşılar. Haritanın kurumasını beklemek zaman kaybettirir ve silinen yazıları geri getirmez; dağılmak takımın birbirini kaybetmesine yol açar.
 - **Kanıt:** bölüm [3, 4] — “Herkes yola çıkmadan bir işaret ezberlemişti.”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Alternatif: Telsizle merkezden bir sonraki işaretin tarifini istemek. En uygun: Takımın çözümü (ezberlenen işaretler), çünkü yola çıkmadan planlanmıştı, herkes bir işaret üstlenmişti ve telsiz parazitliyken de işe yarıyordu; telsizden tarif istemek yedek çözüm olarak kalır.
-  - ✘ Alternatif: Islak haritanın kurumasını beklemek. En uygun bu, çünkü harita en güvenilir kaynaktır. — `E_SOLUTION`: Bu çözüm uygulanabilir ya da güvenli değil. Islak harita kurusa da silinen yazılar geri gelmez; takımın dağılması ise yeni bir sorun çıkarır. Takımı bir arada tutan ve hemen uygulanabilen bir yol ara.
+  - ✔ Alternatif: Telsizle merkezden sonraki işaretin tarifini istemek. En uygun: Takımın çözümü (ezberlenen işaretler); çünkü önceden planlanmıştı, herkes bir işaret üstlenmişti ve telsiz parazitliyken de işe yarıyordu.
+  - ✘ Alternatif: Islak haritayı güneşe serip kurumasını beklemek, sonra yola onunla devam etmek. En uygun bu, çünkü harita her zaman en güvenilir kaynaktır; ezberlenen işaretler ise yolda kolayca unutulabilir. — `E_SOLUTION`: Bu çözüm uygulanabilir ya da güvenli değil. Islak harita kurusa da silinen yazılar geri gelmez; takımın dağılması ise yeni bir sorun çıkarır. Takımı bir arada tutan ve hemen uygulanabilen bir yol ara.
   - ✘ Alternatif: Takım dağılsın, herkes ayrı bir yönde kontrol noktasını arasın. — `E_SOLUTION`: Bu çözüm uygulanabilir ya da güvenli değil. Islak harita kurusa da silinen yazılar geri gelmez; takımın dağılması ise yeni bir sorun çıkarır. Takımı bir arada tutan ve hemen uygulanabilen bir yol ara.
   - ✘ Alternatif gerekmez, çünkü harita ıslanmadı; yalnız telsiz bozuldu. — `E_DETAIL`: 3. bölümü parazite rağmen yeniden dinle (5 sn geri sar, 0,85×): Berk 'haritamız ıslandı' diyor; telsiz çalışıyor.
 - **Yanlışta:** E_SOLUTION → L21: Bu çözüm uygulanabilir ya da güvenli değil. Islak harita kurusa da silinen yazılar geri gelmez; takımın dağılması ise yeni bir sorun çıkarır. Takımı bir arada tutan ve hemen uygulanabilen bir yol ara.; E_DETAIL → L21: 3. bölümü parazite rağmen yeniden dinle (5 sn geri sar, 0,85×): Berk 'haritamız ıslandı' diyor; telsiz çalışıyor.
@@ -2298,7 +2298,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.D.6.1, T.D.6.7, T.D.6.12, T.D.6.22, T.D.6.23
   - ✔ 'Sor Bakalım': On beş dakikalık, canlı ve etkileşimli; meclis üyelerine kendi sorusunu sorabilir ve yirmi dakikasına sığar.
   - ✘ 'Lider Kimdir?': Adında 'lider' geçtiği için en uygunu budur. — `E_MATERIAL`: Bu program Kuzey'in ihtiyacına uymuyor. Yayın seçerken üçünü birden kontrol et: Konusu amaca uygun mu? Süresi yetiyor mu? Soru sorulabiliyor mu?
   - ✘ 'Ezgi Saati': Hazırlık yaparken dinlendirir. — `E_MATERIAL`: Bu program Kuzey'in ihtiyacına uymuyor. Yayın seçerken üçünü birden kontrol et: Konusu amaca uygun mu? Süresi yetiyor mu? Soru sorulabiliyor mu?
-  - ✘ 'Sor Bakalım', çünkü kırk beş dakika sürüyor ve konuklar deneyimlerini anlatıyor. — `E_DETAIL`: Bilgileri karıştırdın: Kırk beş dakikalık, konukların deneyim anlattığı program 'Lider Kimdir?'. 'Sor Bakalım' on beş dakika sürüyor. 2. ve 3. bölümleri yeniden dinle.
+  - ✘ 'Sor Bakalım', çünkü kırk beş dakika sürüyor, konuklar liderlik deneyimlerini anlatıyor ve dinleyiciler de canlı yayında soru sorabiliyor. — `E_DETAIL`: Bilgileri karıştırdın: Kırk beş dakikalık, konukların deneyim anlattığı program 'Lider Kimdir?'. 'Sor Bakalım' on beş dakika sürüyor. 2. ve 3. bölümleri yeniden dinle.
 - **Yanlışta:** E_MATERIAL → L6: Bu program Kuzey'in ihtiyacına uymuyor. Yayın seçerken üçünü birden kontrol et: Konusu amaca uygun mu? Süresi yetiyor mu? Soru sorulabiliyor mu?; E_DETAIL → L6: Bilgileri karıştırdın: Kırk beş dakikalık, konukların deneyim anlattığı program 'Lider Kimdir?'. 'Sor Bakalım' on beş dakika sürüyor. 2. ve 3. bölümleri yeniden dinle.
 - **Kazanım:** T.D.6.1.a, T.D.6.1.b · yardım: none
 
@@ -2314,7 +2314,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.D.6.1, T.D.6.7, T.D.6.12, T.D.6.22, T.D.6.23
   - ✔ Kerem, işi başkasının yerine yapmak yerine öğreten, sabırlı bir lider; öğrettiği kişi de sonunda başkalarına öğretmeye başlıyor.
   - ✘ Kerem bisiklet tamirini çok iyi biliyor. — `E_MAIN`: Doğru bir ayrıntı, ama sahnenin asıl anlattığı Kerem'in nasıl davrandığı ve bunun Mina'yı nasıl değiştirdiği. Ayrıntıyı ana fikir sanma.
   - ✘ Mina'nın bisikletinin zinciri çıkmış. — `E_LITERAL`: Bu yayında açıkça söylenen bir bilgi; senden istenen ise söylenmeyeni bütünden çıkarmak. Kerem ne yaptı, Mina sonunda ne yaptı?
-  - ✘ Kerem tamir etmekten sıkıldığı için işi Mina'ya bırakmış. — `E_OVERREACH`: Kerem'in sıkıldığına dair hiçbir ipucu yok; 6. bölümde gülümseyerek izliyor. Kanıtı olmayan bir duyguyu karaktere yükleme.
+  - ✘ Kerem bisiklet tamir etmekten sıkıldığı ve yorulduğu için işi yarıda bırakıp Mina'ya devretmiş; artık onunla hiç ilgilenmiyor. — `E_OVERREACH`: Kerem'in sıkıldığına dair hiçbir ipucu yok; 6. bölümde gülümseyerek izliyor. Kanıtı olmayan bir duyguyu karaktere yükleme.
 - **Yanlışta:** E_MAIN → L9: Doğru bir ayrıntı, ama sahnenin asıl anlattığı Kerem'in nasıl davrandığı ve bunun Mina'yı nasıl değiştirdiği. Ayrıntıyı ana fikir sanma.; E_LITERAL → L9: Bu yayında açıkça söylenen bir bilgi; senden istenen ise söylenmeyeni bütünden çıkarmak. Kerem ne yaptı, Mina sonunda ne yaptı?; E_OVERREACH → L23: Kerem'in sıkıldığına dair hiçbir ipucu yok; 6. bölümde gülümseyerek izliyor. Kanıtı olmayan bir duyguyu karaktere yükleme.
 - **Kazanım:** T.D.6.7.a, T.D.6.7.b · yardım: none
 
@@ -2443,7 +2443,7 @@ Tema: tekrar · Kodlar: T.D.6.5, T.D.6.6, T.D.6.7
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Gerginlik ve utanç: Titrek, alçak sesi ve 'Herkes bize bakıyor.' sözü.
   - ✘ Öfke: Burak'a kızıyor. — `E_ASSUME`: Ayşe Burak'a hiçbir şey söylemiyor; sesinde öfke değil titreme var. Duymadığın bir duyguyu ekleme.
-  - ✘ Gerginlik: 6. bölümdeki alkış sesi. — `E_EVIDENCE`: Duygu doğru olabilir ama kanıt başka bir ana ait: 6. bölümdeki alkış sorun çözüldükten sonra duyuluyor. Kanıtı 2. bölümden göster.
+  - ✘ Gerginlik: 6. bölümde duyulan alkış sesi; bu ses Ayşe'nin o anki duygusunu gösteriyor. — `E_EVIDENCE`: Duygu doğru olabilir ama kanıt başka bir ana ait: 6. bölümdeki alkış sorun çözüldükten sonra duyuluyor. Kanıtı 2. bölümden göster.
   - ✘ Ayşe bilimden hiç hoşlanmıyor. — `E_OVERREACH`: Tek bir gergin andan Ayşe'nin bilimi sevmediği sonucu çıkmaz; sonunda gülümseyip not alıyor bile.
   - 📌 **Pin:** bölüm 2 (Ses kanıtı (2. bölüm tonu); Söz kanıtı)
 - **Yanlışta:** E_ASSUME → L4: Ayşe Burak'a hiçbir şey söylemiyor; sesinde öfke değil titreme var. Duymadığın bir duyguyu ekleme.; E_EVIDENCE → L9: Duygu doğru olabilir ama kanıt başka bir ana ait: 6. bölümdeki alkış sorun çözüldükten sonra duyuluyor. Kanıtı 2. bölümden göster.; E_OVERREACH → L9: Tek bir gergin andan Ayşe'nin bilimi sevmediği sonucu çıkmaz; sonunda gülümseyip not alıyor bile.
@@ -2459,8 +2459,8 @@ Tema: tekrar · Kodlar: T.D.6.5, T.D.6.6, T.D.6.7
 - **Kanıt:** bölüm [3] — “Kitabı alan adını, kitabın adını ve tarihi yazıyor.”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Ödünç defterine kitabı alanın adı, kitabın adı ve tarih yazılıyor.
-  - ✘ Kitapları geri getirmeyenlere ceza veriliyor. — `E_ASSUME`: Haberde ceza diye bir şey geçmiyor; pinleyecek bir yer bulamazsın. Bu, duyulmamış bir bilgi.
-  - ✘ Ay sonunda köşede kırk kitap bulundu. — `E_DETAIL`: Sayıları karıştırdın: Kırk kitap başta vardı, ay sonunda yirmi altı kitap bulundu. 2. bölümü 0,85× hızda yeniden dinle.
+  - ✘ Kitapları zamanında geri getirmeyen öğrencilere ceza veriliyor ve defterden adları siliniyor. — `E_ASSUME`: Haberde ceza diye bir şey geçmiyor; pinleyecek bir yer bulamazsın. Bu, duyulmamış bir bilgi.
+  - ✘ Ay sonunda köşedeki kitaplar sayıldı ve kırk kitap bulundu. — `E_DETAIL`: Sayıları karıştırdın: Kırk kitap başta vardı, ay sonunda yirmi altı kitap bulundu. 2. bölümü 0,85× hızda yeniden dinle.
   - ✘ Kitapları başka sınıfların öğrencileri alıp götürmüş. — `E_OVERREACH`: Emir 'Kimin hangi kitabı aldığını bilmiyorduk.' diyor; kitapları kimin aldığı yayında yok. Bu bir varsayım.
 - **Yanlışta:** E_ASSUME → L4: Haberde ceza diye bir şey geçmiyor; pinleyecek bir yer bulamazsın. Bu, duyulmamış bir bilgi.; E_DETAIL → L4: Sayıları karıştırdın: Kırk kitap başta vardı, ay sonunda yirmi altı kitap bulundu. 2. bölümü 0,85× hızda yeniden dinle.; E_OVERREACH → L9: Emir 'Kimin hangi kitabı aldığını bilmiyorduk.' diyor; kitapları kimin aldığı yayında yok. Bu bir varsayım.
 - **Kazanım:** T.D.6.5.a, T.D.6.5.b · yardım: none
@@ -2480,8 +2480,8 @@ Tema: sınav · Kodlar: T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.13, T.D.6.15, 
 - **Kanıt:** bölüm [1] — “çiçeklerin yerini nasıl anlatır”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Bal arılarının yiyeceğin yerini birbirine dansla nasıl bildirdiği anlatılacak. Gerekçe: Başlıkta 'dans dili', ilk cümlede 'çiçeklerin yerini nasıl anlatır' sorusu var.
-  - ✘ Arıların bal yapışı anlatılacak, çünkü arıların en bilinen işi bal yapmaktır. — `E_PREDICT`: Tahmin, duyduğun ipuçlarına dayanmalı. Başlık ve ilk cümle sana iki ipucu veriyor; yalnız ön bilgiyle ya da hiç tahmin etmeden ilerleme.
-  - ✘ Arıların kovan önünde yaptığı bir dans gösterisi anlatılacak, çünkü başlıkta 'dans' geçiyor. — `E_PARTIAL`: Yalnız başlıktaki 'dans' sözüne dayandın; ilk cümledeki 'çiçeklerin yerini nasıl anlatır' ipucunu kullanmadın. İpuçlarını birlikte düşün.
+  - ✘ Arıların çiçeklerden topladıkları nektarla bal yapışı anlatılacak, çünkü arıların en bilinen ve en önemli işi bal yapmaktır. — `E_PREDICT`: Tahmin, duyduğun ipuçlarına dayanmalı. Başlık ve ilk cümle sana iki ipucu veriyor; yalnız ön bilgiyle ya da hiç tahmin etmeden ilerleme.
+  - ✘ Arıların kovanın önünde hep birlikte yaptığı eğlenceli bir dans gösterisi anlatılacak; çünkü başlıkta açıkça 'dans' sözcüğü geçiyor ve dans bir gösteridir. — `E_PARTIAL`: Yalnız başlıktaki 'dans' sözüne dayandın; ilk cümledeki 'çiçeklerin yerini nasıl anlatır' ipucunu kullanmadın. İpuçlarını birlikte düşün.
   - ✘ Dinlemeden tahmin yapılamaz. — `E_PREDICT`: Tahmin, duyduğun ipuçlarına dayanmalı. Başlık ve ilk cümle sana iki ipucu veriyor; yalnız ön bilgiyle ya da hiç tahmin etmeden ilerleme.
 - **Yanlışta:** E_PREDICT → L2: Tahmin, duyduğun ipuçlarına dayanmalı. Başlık ve ilk cümle sana iki ipucu veriyor; yalnız ön bilgiyle ya da hiç tahmin etmeden ilerleme.; E_PARTIAL → L2: Yalnız başlıktaki 'dans' sözüne dayandın; ilk cümledeki 'çiçeklerin yerini nasıl anlatır' ipucunu kullanmadın. İpuçlarını birlikte düşün.
 - **Kazanım:** T.D.6.3.a, T.D.6.3.b, T.D.6.3.c · yardım: none
@@ -2497,7 +2497,7 @@ Tema: sınav · Kodlar: T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.13, T.D.6.15, 
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Yumurtaları civciv çıkana kadar sıcak ve nemli tutan alet.
   - ✘ Yumurtaları pişiren makine. — `E_VOCAB`: Tahminin bağlama uymuyor: Yumurtalardan civciv çıktığına göre yumurtalar pişirilmemiş ya da soğutulmamış, sıcak ve nemli tutulmuş. Sözcüğün çevresindeki cümleleri yeniden dinle.
-  - ✘ Yumurtaları bozulmasın diye soğukta saklayan dolap. — `E_VOCAB`: Tahminin bağlama uymuyor: Yumurtalardan civciv çıktığına göre yumurtalar pişirilmemiş ya da soğutulmamış, sıcak ve nemli tutulmuş. Sözcüğün çevresindeki cümleleri yeniden dinle.
+  - ✘ Yumurtaları bozulmasın diye satılana kadar soğukta saklayan büyük bir dolap. — `E_VOCAB`: Tahminin bağlama uymuyor: Yumurtalardan civciv çıktığına göre yumurtalar pişirilmemiş ya da soğutulmamış, sıcak ve nemli tutulmuş. Sözcüğün çevresindeki cümleleri yeniden dinle.
   - ✘ Civcivleri çiftliğe taşıyan araç. — `E_DETAIL`: Çiftlik 5. bölümde civcivlerin bahar gelince döneceği yer olarak geçiyor. 'Kuluçka makinesi' 2. ve 3. bölümlerde yumurtalarla birlikte anlatılıyor.
 - **Yanlışta:** E_VOCAB → L4: Tahminin bağlama uymuyor: Yumurtalardan civciv çıktığına göre yumurtalar pişirilmemiş ya da soğutulmamış, sıcak ve nemli tutulmuş. Sözcüğün çevresindeki cümleleri yeniden dinle.; E_DETAIL → L4: Çiftlik 5. bölümde civcivlerin bahar gelince döneceği yer olarak geçiyor. 'Kuluçka makinesi' 2. ve 3. bölümlerde yumurtalarla birlikte anlatılıyor.
 - **Kazanım:** T.D.6.4.a, T.D.6.4.b, T.D.6.4.c · yardım: none
@@ -2513,7 +2513,7 @@ Tema: sınav · Kodlar: T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.13, T.D.6.15, 
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Merkezde deney masalarına görevli izin vermeden dokunulmaz.
   - ✘ Merkezde fotoğraf çekmek yasaktır. — `E_ASSUME`: Anonsta fotoğraf hakkında hiçbir şey söylenmiyor. Gezilerde sık duyulan bir kuralı bu anonsta duymuş gibi seçme.
-  - ✘ Otobüs sekiz buçukta kalkar. — `E_DETAIL`: Ayrıntıyı karıştırdın: Sekiz buçuk buluşma saati, otobüs dokuzda kalkıyor; yemek ise evden getirilecek, çünkü merkezde yiyecek satılmıyor. 2. ve 3. bölümleri yeniden dinle.
+  - ✘ Otobüs sabah sekiz buçukta okulun önünden merkeze doğru kalkar. — `E_DETAIL`: Ayrıntıyı karıştırdın: Sekiz buçuk buluşma saati, otobüs dokuzda kalkıyor; yemek ise evden getirilecek, çünkü merkezde yiyecek satılmıyor. 2. ve 3. bölümleri yeniden dinle.
   - ✘ Öğle yemeği merkezde verilecektir. — `E_DETAIL`: Ayrıntıyı karıştırdın: Sekiz buçuk buluşma saati, otobüs dokuzda kalkıyor; yemek ise evden getirilecek, çünkü merkezde yiyecek satılmıyor. 2. ve 3. bölümleri yeniden dinle.
   - 📌 **Pin:** bölüm 4 (Kuralın söylendiği an)
 - **Yanlışta:** E_ASSUME → L23: Anonsta fotoğraf hakkında hiçbir şey söylenmiyor. Gezilerde sık duyulan bir kuralı bu anonsta duymuş gibi seçme.; E_DETAIL → L4: Ayrıntıyı karıştırdın: Sekiz buçuk buluşma saati, otobüs dokuzda kalkıyor; yemek ise evden getirilecek, çünkü merkezde yiyecek satılmıyor. 2. ve 3. bölümleri yeniden dinle.
@@ -2531,7 +2531,7 @@ Tema: sınav · Kodlar: T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.13, T.D.6.15, 
   - ✔ Ses, açık kalıp damlatan bir musluktan geliyordu; Kerime musluğu kapattı.
   - ✘ Laboratuvarda biri saklanıyordu. — `E_OVERREACH`: Yayında başka bir kişiye dair hiçbir ses ya da söz yok; Kerime 'Demek sendin' diye rahatlıyor ve ardından musluk gıcırtısı duyuluyor.
   - ✘ Bir deney tüpü kırılmıştı. — `E_ASSUME`: Kırılma ya da cam sesi duyulmuyor; ses düzenli damlalar. Duymadığın bir olayı ekleme.
-  - ✘ Sesin ne olduğu anlaşılamaz, çünkü yayında 'musluk' sözcüğü geçmiyor. — `E_LITERAL`: Bir şeyin adının söylenmemesi, anlaşılamayacağı anlamına gelmez. Damla sesi, 'boşa akacaksın' sözü ve musluk gıcırtısı birlikte cevabı veriyor.
+  - ✘ Sesin ne olduğu anlaşılamaz, çünkü yayında 'musluk' sözcüğü hiç geçmiyor ve kimse adını söylemiyor. — `E_LITERAL`: Bir şeyin adının söylenmemesi, anlaşılamayacağı anlamına gelmez. Damla sesi, 'boşa akacaksın' sözü ve musluk gıcırtısı birlikte cevabı veriyor.
 - **Yanlışta:** E_OVERREACH → L23: Yayında başka bir kişiye dair hiçbir ses ya da söz yok; Kerime 'Demek sendin' diye rahatlıyor ve ardından musluk gıcırtısı duyuluyor.; E_ASSUME → L23: Kırılma ya da cam sesi duyulmuyor; ses düzenli damlalar. Duymadığın bir olayı ekleme.; E_LITERAL → L9: Bir şeyin adının söylenmemesi, anlaşılamayacağı anlamına gelmez. Damla sesi, 'boşa akacaksın' sözü ve musluk gıcırtısı birlikte cevabı veriyor.
 - **Kazanım:** T.D.6.6.a, T.D.6.6.b · yardım: none
 
@@ -2545,7 +2545,7 @@ Tema: sınav · Kodlar: T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.13, T.D.6.15, 
 - **Kanıt:** bölüm [3] — “taşıdığı kirecin bir kısmını tavanda bırakır”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ kireç – damla – yavaş birikim – sarkıt/dikit
-  - ✘ mağara – yağmur – toprak – santimetre — `E_KEYWORD`: Bu kelimeler belgeselde geçiyor ama içeriğin özünü vermiyor: Belgesel sarkıtların kireçli damlalardan nasıl oluştuğunu anlatıyor. Bu süreci taşıyan kelimeleri seç.
+  - ✘ mağara – yağmur suyu – toprak altı – santimetre — `E_KEYWORD`: Bu kelimeler belgeselde geçiyor ama içeriğin özünü vermiyor: Belgesel sarkıtların kireçli damlalardan nasıl oluştuğunu anlatıyor. Bu süreci taşıyan kelimeleri seç.
   - ✘ sivri – tavan – yer – sütun — `E_KEYWORD`: Bu kelimeler belgeselde geçiyor ama içeriğin özünü vermiyor: Belgesel sarkıtların kireçli damlalardan nasıl oluştuğunu anlatıyor. Bu süreci taşıyan kelimeleri seç.
   - ✘ yüzlerce yıl — `E_MAIN`: Süre bilgisi önemli bir ayrıntı ama tek başına belgeselin içeriğini yansıtmaz. Anahtar kelimeler bütün süreci kapsamalı.
 - **Yanlışta:** E_KEYWORD → L3: Bu kelimeler belgeselde geçiyor ama içeriğin özünü vermiyor: Belgesel sarkıtların kireçli damlalardan nasıl oluştuğunu anlatıyor. Bu süreci taşıyan kelimeleri seç.; E_MAIN → L3: Süre bilgisi önemli bir ayrıntı ama tek başına belgeselin içeriğini yansıtmaz. Anahtar kelimeler bütün süreci kapsamalı.
@@ -2613,9 +2613,9 @@ Tema: sınav · Kodlar: T.D.6.3, T.D.6.4, T.D.6.5, T.D.6.6, T.D.6.13, T.D.6.15, 
 - **Çözüm:** Başlık-içerik uyumsuz: Düşme konusu hiç işlenmiyor (2.–4. bölümler bıyık, 5. bölüm kapanış). İçerik olumlu: bıyıkların dar yerlerde gövdenin geçip geçemeyeceğini anlamaya yardım ettiği örnekle açıklanıyor. Gerekçeli yargı ve öneri birinci karttadır. Bıyıkla düşme arasında yayında bir bağ kurulmuyor.
 - **Kanıt:** bölüm [5] — “Eyvah, süremiz doldu!”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Başlık bir soru soruyor ama podcast bu soruya hiç cevap vermiyor; üstelik 'hep' sözü yayında desteklenmeyen bir genelleme. İçerik ise bıyıkların görevini örnekle açıkça anlatıyor. Öneri: Başlık 'Kedilerin Bıyık Sırrı' olmalı ya da düşme konusu da anlatılmalı.
+  - ✔ Başlık soru soruyor ama podcast cevap vermiyor; 'hep' sözü de desteklenmeyen bir genelleme. İçerik bıyıkların görevini örnekle anlatıyor. Öneri: Başlık 'Kedilerin Bıyık Sırrı' olmalı.
   - ✘ Başlık güzel, çünkü kedileri herkes sever. — `E_CRITIQUE`: Kedileri sevmek başlığın içerikle uyumunu göstermez. Gerekçen podcastin içeriğinden gelmeli.
-  - ✘ Başlık uygun, çünkü podcastte kedilerin bıyıkları sayesinde ayaklarının üstüne düştüğü anlatılıyor. — `E_ASSUME`: Podcastte bıyıklarla düşme arasında hiçbir bağ kurulmuyor; düşmeden hiç söz edilmiyor. Duymadığın bir açıklamayı ekleme.
+  - ✘ Başlık uygun, çünkü podcastte kedilerin bıyıkları sayesinde dengelerini bulup düştüklerinde hep ayaklarının üstüne geldiği örneklerle anlatılıyor; başlıktaki soru da böylece tam olarak ve açıkça cevaplanıyor. — `E_ASSUME`: Podcastte bıyıklarla düşme arasında hiçbir bağ kurulmuyor; düşmeden hiç söz edilmiyor. Duymadığın bir açıklamayı ekleme.
   - ✘ Podcast kötü, çünkü kısa. — `E_CRITERION`: Kısalık tek başına ölçüt değil. Başlığın vaadini ve içeriğin ne anlattığını karşılaştır.
 - **Yanlışta:** E_CRITIQUE → L19: Kedileri sevmek başlığın içerikle uyumunu göstermez. Gerekçen podcastin içeriğinden gelmeli.; E_ASSUME → L23: Podcastte bıyıklarla düşme arasında hiçbir bağ kurulmuyor; düşmeden hiç söz edilmiyor. Duymadığın bir açıklamayı ekleme.; E_CRITERION → L19: Kısalık tek başına ölçüt değil. Başlığın vaadini ve içeriğin ne anlattığını karşılaştır.
 - **Kazanım:** T.D.6.21.a, T.D.6.21.b, T.D.6.21.c · yardım: none

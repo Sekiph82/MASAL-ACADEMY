@@ -2381,7 +2381,7 @@
         "options": [
           {
             "id": "a",
-            "text": "Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık sesi duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.",
+            "text": "Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.",
             "correct": true
           },
           {
@@ -2392,7 +2392,7 @@
           },
           {
             "id": "c",
-            "text": "Köyde telefonların nasıl çalıştığı anlatılacak; çünkü 'konuşan' sözü telefonu çağrıştırıyor.",
+            "text": "Köyde telefonların ve telsizlerin dağlar arasında nasıl çalıştığı anlatılacak; çünkü başlıktaki 'konuşan' sözü uzaktan konuşmayı, yani hemen aklımıza gelen telefonu çağrıştırıyor.",
             "error": "E_PREDICT",
             "why": "Hiçbir ipucu telefona işaret etmiyor; ıslık sesini hesaba katmıyor."
           },
@@ -2460,7 +2460,7 @@
         "options": [
           {
             "id": "a",
-            "text": "Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var, birinci kart 'benden yeni kelimeler türer' diyor ve ikinci kartta ağaç resmi var.",
+            "text": "Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K var, 1. kart 'benden yeni kelimeler türer' diyor, 2. kartta ağaç resmi var.",
             "correct": true
           },
           {
@@ -2471,7 +2471,7 @@
           },
           {
             "id": "c",
-            "text": "Bir köşkün kapısına bakmalarını söyleyecek; çünkü K-Ö-K 'köşk' kelimesinin başı.",
+            "text": "Bir köşkün kapısına bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var ve bu harfler 'köşk' kelimesinin başı, köşklerin de büyük ve süslü kapıları olur.",
             "error": "E_PARTIAL",
             "why": "Yalnız harflere dayanıyor; öbür iki kartı hesaba katmıyor."
           },
@@ -2997,7 +2997,7 @@
         "options": [
           {
             "id": "a",
-            "text": "yansıma kelimeler – doğadaki sesler – taklit etme – her dilin sesi farklı duyması",
+            "text": "yansıma kelimeler – doğadaki sesler – taklit etme – her dilin farklı duyması",
             "correct": true
           },
           {
@@ -3014,7 +3014,7 @@
           },
           {
             "id": "d",
-            "text": "kuşlar – köpekler – hayvan sesleri – ötüş",
+            "text": "kuşlar – köpekler – evdeki hayvanların çıkardığı farklı sesler – kuşların sabahki ötüşü",
             "error": "E_PARTIAL",
             "why": "Örneklerin yalnız bir kısmına dayanıyor; kâğıt, saat ve ateş de var."
           }
@@ -3091,7 +3091,7 @@
           },
           {
             "id": "d",
-            "text": "kulüp başkanı – zorlanma – gülmek",
+            "text": "kulüp başkanı – derste zorlanma – arkadaşların gülmesi",
             "error": "E_MAIN",
             "why": "Arkadaşların tepkisi yayının yalnız bir ayrıntısı."
           }
@@ -3479,13 +3479,13 @@
           },
           {
             "id": "b",
-            "text": "Okul müdürünün verdiği bir ödül",
+            "text": "Okul müdürünün yıl sonunda en başarılı öğrencilere verdiği bir ödül",
             "error": "E_VOCAB",
             "why": "Yalnız kelimeden hemen sonraki 'okul müdürü' sözüne bakıyor."
           },
           {
             "id": "c",
-            "text": "Kütüphaneye yeni kitaplar alınması",
+            "text": "Okul kütüphanesine bağışla yeni kitaplar alınması ve raflara dizilmesi",
             "error": "E_ASSUME",
             "why": "Haberde yeni kitap alındığı söylenmiyor."
           }
@@ -3561,7 +3561,7 @@
               },
               {
                 "id": "b",
-                "text": "Dedesi kış gecelerinde ne yapar?",
+                "text": "Dedesi uzun kış gecelerinde evde ne yapar?",
                 "error": "E_DETAIL",
                 "why": "Bu, Barış'ın sorusundan önce anlattığı durum."
               },
@@ -3794,7 +3794,7 @@
               },
               {
                 "id": "b",
-                "text": "Saat on ikide biri kelimeyi kazıyarak sildi ve kaçtı.",
+                "text": "Saat on ikide biri duvardaki kelimeyi kazıyarak sildi, altına bir kâğıt bıraktı ve karanlıkta hemen koşarak kaçtı.",
                 "error": "E_DETAIL",
                 "why": "Saat ve olay karışmış: 'iki' tekrarlandı; 'silmiyor, üstünü boyuyor' denildi."
               },
@@ -3896,7 +3896,7 @@
           },
           {
             "id": "c",
-            "text": "Eski yazıyı silmeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış",
+            "text": "Eski yazıyı boyalı duvardan silmeye ve temizlemeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış",
             "error": "E_LEXICAL",
             "why": "Hem anlam hem anlam ilişkisi yanlış."
           }
@@ -3991,7 +3991,7 @@
               },
               {
                 "id": "b",
-                "text": "Nehir Abla kelimeleri geri yazıp özür dileyecek; çünkü suçu o işledi.",
+                "text": "Nehir Abla kelimeleri duvara geri yazıp herkesten tek tek özür dileyecek; çünkü kelimeleri silen oydu ve bütün suçu o işledi.",
                 "error": "E_OVERREACH",
                 "why": "Kanıt olmadan birini suçluyor."
               },
@@ -4072,7 +4072,7 @@
               },
               {
                 "id": "b",
-                "text": "Kelimeleri Irmak sildi, çünkü ilk yeni kelimeyi o getirdi.",
+                "text": "Kelimeleri Irmak sildi, çünkü duvara ilk yeni kelimeyi getiren ve yazan oydu.",
                 "error": "E_OVERREACH",
                 "why": "İlk kelimeyi getirmek, kelimeleri silmek demek değil."
               },
@@ -4171,7 +4171,7 @@
           },
           {
             "id": "b",
-            "text": "Sor Bakalım Tarih (canlı, 40 dakika)",
+            "text": "Sor Bakalım Tarih (canlı, 40 dakika, dinleyiciler soru sorabiliyor)",
             "error": "E_MATERIAL",
             "why": "40 dakika yarım saati aşıyor; soru sorma ihtiyacı da yok."
           },
@@ -4610,7 +4610,7 @@
           },
           {
             "id": "b",
-            "text": "'Bayrak Türküleri' müzik programı",
+            "text": "'Bayrak Türküleri' müzik programı: Bir saat boyunca bayrakla ilgili türküler çalıyor, araya neredeyse hiç konuşma girmiyor, soru sormayı gerektirmiyor.",
             "error": "E_MATERIAL",
             "why": "Bir saat sürüyor ve içinde neredeyse hiç konuşma, yani bilgi yok."
           },
@@ -5116,7 +5116,7 @@
           },
           {
             "id": "d",
-            "text": "Mekân: okul; zaman: 23 Nisan 1920 akşamı; işlev: gelişme",
+            "text": "Mekân: okul bahçesi; zaman: 23 Nisan 1920 akşamı; işlev: gelişme. Ali okulun ilk gününde arkadaşlarıyla tanışıyor ve heyecanla yeni sınıfına giriyor.",
             "error": "E_ASSUME",
             "why": "Hikâyede okul sahnesi yok; Ali okula başlamaya yalnızca karar veriyor."
           }
@@ -5333,7 +5333,7 @@
               },
               {
                 "id": "b",
-                "text": "1. dosya: 8 Nisan'daki ilk prova",
+                "text": "1. dosya: 8 Nisan'daki ilk prova; oyunun yarısına kadar kayıt var",
                 "error": "E_MATERIAL",
                 "why": "Eski ve yarım; amaç son hâli bulmak."
               },
@@ -5502,7 +5502,7 @@
         "options": [
           {
             "id": "a",
-            "text": "Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği, 'Ertesi sabah' sözü ve bayrağın göndere çekilmesi.",
+            "text": "Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği ve 'Ertesi sabah' sözü.",
             "correct": true
           },
           {
@@ -5519,7 +5519,7 @@
           },
           {
             "id": "d",
-            "text": "Sonuç bölümü; zaman: dün gece, çünkü 'mum ışığında' sözü geçiyor",
+            "text": "Sonuç bölümü; zaman: dün gece, mekân: yeni okulun bahçesi. Kanıt: kapanış müziği ve 'mum ışığında' sözünün geçmesi.",
             "error": "E_PARTIAL",
             "why": "Geçmişe yapılan göndermeyi sahnenin zamanı sanıyor."
           }

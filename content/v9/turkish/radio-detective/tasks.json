@@ -6005,7 +6005,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık sesi duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.",
+      "text": "Köyde insanların ıslıkla birbirine seslendiği anlatılacak; çünkü başlık 'konuşan köy' diyor, ıslık duyuluyor ve ilk cümle sesin kuştan gelmediğini söylüyor.",
       "correct": true
      },
      {
@@ -6016,7 +6016,7 @@
      },
      {
       "id": "c",
-      "text": "Köyde telefonların nasıl çalıştığı anlatılacak; çünkü 'konuşan' sözü telefonu çağrıştırıyor.",
+      "text": "Köyde telefonların ve telsizlerin dağlar arasında nasıl çalıştığı anlatılacak; çünkü başlıktaki 'konuşan' sözü uzaktan konuşmayı, yani hemen aklımıza gelen telefonu çağrıştırıyor.",
       "error": "E_PREDICT",
       "why": "Hiçbir ipucu telefona işaret etmiyor; ıslık sesini hesaba katmıyor."
      },
@@ -6084,7 +6084,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var, birinci kart 'benden yeni kelimeler türer' diyor ve ikinci kartta ağaç resmi var.",
+      "text": "Bahçedeki bir ağacın köküne bakmalarını söyleyecek; çünkü kartta K-Ö-K var, 1. kart 'benden yeni kelimeler türer' diyor, 2. kartta ağaç resmi var.",
       "correct": true
      },
      {
@@ -6095,7 +6095,7 @@
      },
      {
       "id": "c",
-      "text": "Bir köşkün kapısına bakmalarını söyleyecek; çünkü K-Ö-K 'köşk' kelimesinin başı.",
+      "text": "Bir köşkün kapısına bakmalarını söyleyecek; çünkü kartta K-Ö-K harfleri var ve bu harfler 'köşk' kelimesinin başı, köşklerin de büyük ve süslü kapıları olur.",
       "error": "E_PARTIAL",
       "why": "Yalnız harflere dayanıyor; öbür iki kartı hesaba katmıyor."
      },
@@ -6621,7 +6621,7 @@
     "options": [
      {
       "id": "a",
-      "text": "yansıma kelimeler – doğadaki sesler – taklit etme – her dilin sesi farklı duyması",
+      "text": "yansıma kelimeler – doğadaki sesler – taklit etme – her dilin farklı duyması",
       "correct": true
      },
      {
@@ -6638,7 +6638,7 @@
      },
      {
       "id": "d",
-      "text": "kuşlar – köpekler – hayvan sesleri – ötüş",
+      "text": "kuşlar – köpekler – evdeki hayvanların çıkardığı farklı sesler – kuşların sabahki ötüşü",
       "error": "E_PARTIAL",
       "why": "Örneklerin yalnız bir kısmına dayanıyor; kâğıt, saat ve ateş de var."
      }
@@ -6715,7 +6715,7 @@
      },
      {
       "id": "d",
-      "text": "kulüp başkanı – zorlanma – gülmek",
+      "text": "kulüp başkanı – derste zorlanma – arkadaşların gülmesi",
       "error": "E_MAIN",
       "why": "Arkadaşların tepkisi yayının yalnız bir ayrıntısı."
      }
@@ -7103,13 +7103,13 @@
      },
      {
       "id": "b",
-      "text": "Okul müdürünün verdiği bir ödül",
+      "text": "Okul müdürünün yıl sonunda en başarılı öğrencilere verdiği bir ödül",
       "error": "E_VOCAB",
       "why": "Yalnız kelimeden hemen sonraki 'okul müdürü' sözüne bakıyor."
      },
      {
       "id": "c",
-      "text": "Kütüphaneye yeni kitaplar alınması",
+      "text": "Okul kütüphanesine bağışla yeni kitaplar alınması ve raflara dizilmesi",
       "error": "E_ASSUME",
       "why": "Haberde yeni kitap alındığı söylenmiyor."
      }
@@ -7185,7 +7185,7 @@
        },
        {
         "id": "b",
-        "text": "Dedesi kış gecelerinde ne yapar?",
+        "text": "Dedesi uzun kış gecelerinde evde ne yapar?",
         "error": "E_DETAIL",
         "why": "Bu, Barış'ın sorusundan önce anlattığı durum."
        },
@@ -7418,7 +7418,7 @@
        },
        {
         "id": "b",
-        "text": "Saat on ikide biri kelimeyi kazıyarak sildi ve kaçtı.",
+        "text": "Saat on ikide biri duvardaki kelimeyi kazıyarak sildi, altına bir kâğıt bıraktı ve karanlıkta hemen koşarak kaçtı.",
         "error": "E_DETAIL",
         "why": "Saat ve olay karışmış: 'iki' tekrarlandı; 'silmiyor, üstünü boyuyor' denildi."
        },
@@ -7520,7 +7520,7 @@
      },
      {
       "id": "c",
-      "text": "Eski yazıyı silmeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış",
+      "text": "Eski yazıyı boyalı duvardan silmeye ve temizlemeye yarayan bir sıvı; burada mecaz anlamıyla kullanılmış",
       "error": "E_LEXICAL",
       "why": "Hem anlam hem anlam ilişkisi yanlış."
      }
@@ -7615,7 +7615,7 @@
        },
        {
         "id": "b",
-        "text": "Nehir Abla kelimeleri geri yazıp özür dileyecek; çünkü suçu o işledi.",
+        "text": "Nehir Abla kelimeleri duvara geri yazıp herkesten tek tek özür dileyecek; çünkü kelimeleri silen oydu ve bütün suçu o işledi.",
         "error": "E_OVERREACH",
         "why": "Kanıt olmadan birini suçluyor."
        },
@@ -7696,7 +7696,7 @@
        },
        {
         "id": "b",
-        "text": "Kelimeleri Irmak sildi, çünkü ilk yeni kelimeyi o getirdi.",
+        "text": "Kelimeleri Irmak sildi, çünkü duvara ilk yeni kelimeyi getiren ve yazan oydu.",
         "error": "E_OVERREACH",
         "why": "İlk kelimeyi getirmek, kelimeleri silmek demek değil."
        },
@@ -7795,7 +7795,7 @@
      },
      {
       "id": "b",
-      "text": "Sor Bakalım Tarih (canlı, 40 dakika)",
+      "text": "Sor Bakalım Tarih (canlı, 40 dakika, dinleyiciler soru sorabiliyor)",
       "error": "E_MATERIAL",
       "why": "40 dakika yarım saati aşıyor; soru sorma ihtiyacı da yok."
      },
@@ -8234,7 +8234,7 @@
      },
      {
       "id": "b",
-      "text": "'Bayrak Türküleri' müzik programı",
+      "text": "'Bayrak Türküleri' müzik programı: Bir saat boyunca bayrakla ilgili türküler çalıyor, araya neredeyse hiç konuşma girmiyor, soru sormayı gerektirmiyor.",
       "error": "E_MATERIAL",
       "why": "Bir saat sürüyor ve içinde neredeyse hiç konuşma, yani bilgi yok."
      },
@@ -8740,7 +8740,7 @@
      },
      {
       "id": "d",
-      "text": "Mekân: okul; zaman: 23 Nisan 1920 akşamı; işlev: gelişme",
+      "text": "Mekân: okul bahçesi; zaman: 23 Nisan 1920 akşamı; işlev: gelişme. Ali okulun ilk gününde arkadaşlarıyla tanışıyor ve heyecanla yeni sınıfına giriyor.",
       "error": "E_ASSUME",
       "why": "Hikâyede okul sahnesi yok; Ali okula başlamaya yalnızca karar veriyor."
      }
@@ -8957,7 +8957,7 @@
        },
        {
         "id": "b",
-        "text": "1. dosya: 8 Nisan'daki ilk prova",
+        "text": "1. dosya: 8 Nisan'daki ilk prova; oyunun yarısına kadar kayıt var",
         "error": "E_MATERIAL",
         "why": "Eski ve yarım; amaç son hâli bulmak."
        },
@@ -9126,7 +9126,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği, 'Ertesi sabah' sözü ve bayrağın göndere çekilmesi.",
+      "text": "Sonuç (çözüm) bölümü; zaman: ertesi sabah; mekân: yeni okulun bahçesi. Kanıt: kapanış müziği ve 'Ertesi sabah' sözü.",
       "correct": true
      },
      {
@@ -9143,7 +9143,7 @@
      },
      {
       "id": "d",
-      "text": "Sonuç bölümü; zaman: dün gece, çünkü 'mum ışığında' sözü geçiyor",
+      "text": "Sonuç bölümü; zaman: dün gece, mekân: yeni okulun bahçesi. Kanıt: kapanış müziği ve 'mum ışığında' sözünün geçmesi.",
       "error": "E_PARTIAL",
       "why": "Geçmişe yapılan göndermeyi sahnenin zamanı sanıyor."
      }
@@ -9560,7 +9560,7 @@
      },
      {
       "id": "d",
-      "text": "Zeynep Erzurum'u sevmediği için Antalya'ya dönmek istiyor.",
+      "text": "Zeynep yeni şehri Erzurum'u hiç sevmediği için Antalya'ya geri dönmek istiyor.",
       "error": "E_OVERREACH",
       "why": "Zeynep hiçbir yerde dönmek istediğini söylemiyor; tersine arkadaşlarıyla kardan adam yapmaya koşuyor. Kanıtsız bir sonuç çıkardın."
      }
@@ -9640,7 +9640,7 @@
      },
      {
       "id": "d",
-      "text": "Soğuk şehirlerde yaşayanlar, sıcak şehirlerde yaşayanlardan daha dostçadır.",
+      "text": "Soğuk şehirlerde yaşayan insanlar, sıcak şehirlerde yaşayanlardan her zaman daha dostça ve daha yardımseverdir.",
       "error": "E_OVERREACH",
       "why": "Yayın iki şehrin insanlarını kıyaslamıyor; böyle bir genelleme için hiçbir kanıt yok."
      }
@@ -9798,7 +9798,7 @@
      },
      {
       "id": "d",
-      "text": "Yolu kaybettiği için endişelendi ve durmak zorunda kaldı.",
+      "text": "Dağda yolu kaybettiği için endişelendi ve yolculuğa devam edemeyip bir süre durmak zorunda kaldı.",
       "error": "E_OVERREACH",
       "why": "Ayşe Nine'nin sesi kararlı ve sakin; yolu kaybettiğini gösteren hiçbir şey yok. Kanıtsız bir sonuç çıkardın."
      }
@@ -9864,7 +9864,7 @@
      },
      {
       "id": "c",
-      "text": "İşaret dilinde 'merhaba' ve 'teşekkür ederim' için ayrı işaretler vardır.",
+      "text": "İşaret dilinde 'merhaba', 'teşekkür ederim' gibi günlük sözlerin her biri için ayrı ayrı, elle yapılan işaretler vardır.",
       "error": "E_MAIN",
       "why": "Bu bir ayrıntı; Ece'nin yaşadığı değişimi ve sonucunu kapsamıyor."
      },
@@ -10035,7 +10035,7 @@
      },
      {
       "id": "c",
-      "text": "Şenliğe rahat ayakkabıyla gelinmesi gerektiğini",
+      "text": "Şenliğe rahat bir ayakkabıyla gelinmesi gerektiğini",
       "error": "E_MEDIA",
       "why": "Bu bilgiyi Kaan sesle de söylüyor; ekran kartı ya aynını tekrarlıyor (eş anlam) ya da gösterip açıklıyor (destekleme). Ekranı görmeyen biri onu yine öğrenir."
      },
@@ -10732,7 +10732,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Ada'nın görüşü daha iyi desteklenmiş: Bir gerekçe ('Misafirler bizi tanımaya geliyor') ve yaşanmış bir örnek (geçen yılki sofra) veriyor. Umut ise görüşünü yalnız tekrar ediyor; 'Herkes pizzayı sever' sözünü bir örnekle desteklemiyor.",
+      "text": "Ada'nın görüşü daha iyi desteklenmiş: Bir gerekçe ('Misafirler bizi tanımaya geliyor') ve yaşanmış bir örnek (geçen yılki sofra) veriyor. Umut ise görüşünü yalnız tekrar ediyor.",
       "correct": true
      },
      {
@@ -10743,7 +10743,7 @@
      },
      {
       "id": "c",
-      "text": "İkisi de eşit desteklenmiş; ikisi de 'çünkü' diyerek gerekçe verdi.",
+      "text": "İkisi de eşit desteklenmiş; ikisi de görüşünü söyledikten hemen sonra 'çünkü' diyerek bir gerekçe ekledi, bu yüzden ikisinin de görüşü tam olarak aynı ölçüde iyi desteklenmiş sayılır.",
       "error": "E_LITERAL",
       "why": "'Çünkü' sözcüğünün geçmesi gerekçe verildiğini göstermez. 'Çünkü pizza güzel' görüşün kendisini tekrar ediyor; yeni bir neden söylemiyor."
      },
@@ -10881,7 +10881,7 @@
      },
      {
       "id": "d",
-      "text": "Pinimi her zaman yayının son bölümüne koyacağım; çünkü sonuç hep sondadır.",
+      "text": "Pinimi bundan sonra her zaman yayının son bölümüne koyacağım; çünkü bir yayında sonuç ve en önemli bilgi hep sondadır.",
       "error": "E_EVIDENCE",
       "why": "Kanıt her zaman sonda olmaz; ipucunun duyulduğu bölüme pin konur. Burada ipucu 3–4. bölümde."
      }
@@ -11165,7 +11165,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Güçlü yön: Yeri ve öğle yemeği bilgisini doğru yakalamış. Gelişmeye açık yön: Parazitten sonra gelen düzeltmeyi kaçırmış, saati 11.30 yazmış. Tedbir: 'Düzeltiyorum', '… değil' gibi sözleri duyunca durdurup 5 sn geri saracak ve notunu düzeltecek.",
+      "text": "Güçlü yön: Yeri ve öğle yemeğini doğru yakalamış. Gelişmeye açık yön: Parazitten sonraki düzeltmeyi kaçırıp saati 11.30 yazmış. Tedbir: '… değil' gibi düzeltme sözlerini duyunca durdurup 5 sn geri saracak.",
       "correct": true
      },
      {
@@ -11182,7 +11182,7 @@
      },
      {
       "id": "d",
-      "text": "Güçlü yön: Yeri doğru yazmış. Gelişmeye açık yön: Saati kaçırmış. Tedbir: Bütün yayınları baştan sona üç kez dinleyecek.",
+      "text": "Güçlü yön: Yeri ve öğle yemeği bilgisini doğru yazmış. Gelişmeye açık yön: Saati kaçırmış. Tedbir: Bundan sonra bütün yayınları baştan sona en az üç kez, hiç durdurmadan dinleyecek ve öyle not alacak.",
       "error": "E_STRATEGY",
       "why": "Her yayını üç kez dinlemek soruna yönelik değil. Sorun, parazitten sonraki düzeltmeyi kaçırmaktı; tedbir o ana yönelmeli."
      }
@@ -11309,7 +11309,7 @@
      },
      {
       "id": "c",
-      "text": "Muson: Mevsime göre yön değiştiren, yağmur getiren rüzgâr. 'Hazine': gerçek anlamda, gökten düşen altın ve mücevherler.",
+      "text": "Muson: Mevsime göre yön değiştiren, yağmur getiren rüzgâr. 'Hazine': gerçek anlamda, gökten yağmurla birlikte düşen değerli altın ve mücevherler.",
       "error": "E_LEXICAL",
       "why": "Gökten altın düşmüyor; 'hazine' burada 'çok değerli şey' anlamında, yani mecaz anlamda kullanılmış."
      },
@@ -11527,7 +11527,7 @@
      },
      {
       "id": "c",
-      "text": "Dinleyici yanılıyor; hörgüçte yağ var. 3. kart, sesin söylediğini tekrarlıyor (eş anlam).",
+      "text": "Dinleyici yanılıyor; hörgüçte yağ var. 3. ekran kartı, Leyla'nın sesle söylediği bilgiyi aynen tekrarlıyor; yani ses ile kart eş anlam oluşturuyor.",
       "error": "E_MEDIA",
       "why": "Ses hörgüçte ne olduğunu hiç söylemiyor; bilgi yalnız kartta. Bu yüzden ilişki eş anlam değil, tek başına anlam oluşturmadır."
      },
@@ -11588,7 +11588,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Ölçüt: Görüş yaşanmış örneklerle destekleniyor mu? Pazar ve kaybolma örnekleri, birkaç kelimenin bile insanlarla bağ kurmayı ve yolu bulmayı sağladığını gösteriyor. Yargı: Görüş iyi desteklenmiş; çorap önerisi ise görüşle ilgisiz bir şaka.",
+      "text": "Ölçüt: Görüş yaşanmış örneklerle destekleniyor mu? Pazar ve kaybolma örnekleri, birkaç kelimenin bile bağ kurmayı ve yolu bulmayı sağladığını gösteriyor. Yargı: Görüş iyi desteklenmiş.",
       "correct": true
      },
      {
@@ -11605,7 +11605,7 @@
      },
      {
       "id": "d",
-      "text": "Poyraz'a göre o ülkenin dilini bilmeyen biri hiç gezemez; bu yüzden görüşü yanlış.",
+      "text": "Poyraz'a göre gittiği ülkenin dilini hiç bilmeyen biri orada ne alışveriş yapabilir ne de yolunu bulabilir; bu yüzden onun görüşü yanlış ve çok abartılı.",
       "error": "E_OVERREACH",
       "why": "Poyraz böyle bir şey söylemiyor; yalnız birkaç kelime öğrenmenin işe yaradığını anlatıyor. Görüşe söylenmemiş bir anlam yükledin."
      }
@@ -11662,7 +11662,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Güçlü yön: Yavaşlanan 4. bölümdeki kayıp eşya bilgisini doğru almış. Gelişmeye açık yön: Çok hızlı ve rüzgârlı 3. bölümde atölyenin 16.00'ya alındığını ve mavi çadırı kaçırmış, mataranın rengini çadırla karıştırmış. Tedbir: Gürültülü ve hızlı bölümlerde hızı 0,85×'e indirip o bölümü yeniden dinleyecek; saat ve renk gibi bilgilerde durdurup not alacak.",
+      "text": "Güçlü yön: Yavaşlanan 4. bölümdeki kayıp eşya bilgisini doğru almış. Gelişmeye açık yön: Hızlı, rüzgârlı 3. bölümde atölyenin 16.00'ya ve mavi çadıra alındığını kaçırmış. Tedbir: Böyle bölümlerde hızı 0,85×'e indirip yeniden dinleyecek.",
       "correct": true
      },
      {
@@ -11679,7 +11679,7 @@
      },
      {
       "id": "d",
-      "text": "Güçlü yön: Matarayı doğru yazmış. Gelişmeye açık yön: Atölyeyi kaçırmış. Tedbir: Bundan sonra canlı yayınları dinlemeyecek, yalnız yazılı duyuruları okuyacak.",
+      "text": "Güçlü yön: Matarayı doğru yazmış. Gelişmeye açık yön: Atölyenin saatini ve yerini kaçırmış. Tedbir: Bundan sonra canlı yayınları hiç dinlemeyecek, yalnız okul panosundaki yazılı duyuruları okuyup not alacak; böylece hızlı konuşulan hiçbir bilgiyi bir daha kaçırmayacak.",
       "error": "E_STRATEGY",
       "why": "Dinlemeyi bırakmak bir tedbir değil. Radyo aracındaki hız ayarı ve geri sarma, tam bu tür hızlı bölümler için var."
      }
@@ -12038,7 +12038,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Lara'nın gözünden: Dedeme resimlerle kısa ve eğlenceli mesajlar gönderdiğimi düşünüyordum; o sesimi duymak istedi. Şimdi her akşam ona okulu anlatıyorum, o da bana türkü gönderiyor; böylece birbirimizi daha iyi anlıyoruz.",
+      "text": "Lara'nın gözünden: Dedeme resimli kısa mesajlar gönderiyordum; o ise sesimi duymak istedi. Şimdi her akşam ona okulu anlatıyorum, o da bana türkü gönderiyor.",
       "correct": true
      },
      {
@@ -12049,7 +12049,7 @@
      },
      {
       "id": "c",
-      "text": "Lara'nın gözünden: Dedem mesajlarıma hiç cevap vermediği için ona kırgındım.",
+      "text": "Lara'nın gözünden: Dedeme her gün resimli, renkli mesajlar gönderdim ama o mesajlarıma hiç cevap vermediği için ona çok kırgındım ve sonunda yazmayı bıraktım.",
       "error": "E_ASSUME",
       "why": "Yayında dedenin cevap vermediği söylenmiyor; tersine ona türküler gönderiyor."
      },
@@ -13112,7 +13112,7 @@
     "options": [
      {
       "id": "a",
-      "text": "'Hattın Ucunda': Canlı ve etkileşimli; telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor; on beş dakika sürüyor ve öğleden önce, on bir buçukta başlıyor.",
+      "text": "'Hattın Ucunda': Canlı ve etkileşimli; telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor; on bir buçukta başlıyor, on beş dakika sürüyor.",
       "correct": true
      },
      {
@@ -13129,7 +13129,7 @@
      },
      {
       "id": "d",
-      "text": "'Hattın Ucunda': Çünkü öğlen başlıyor ve kırk dakika sürüyor.",
+      "text": "'Hattın Ucunda': Çünkü canlı yayın; öğlen başlıyor, kırk dakika sürüyor ve bu sürede telefonla bağlanıp hem duyuru yapılabiliyor hem soru sorulabiliyor.",
       "error": "E_EVIDENCE",
       "why": "Program doğru ama gerekçen yanlış: 'Hattın Ucunda' on bir buçukta başlıyor ve on beş dakika sürüyor. Öğlen başlayan kırk dakikalık program 'Kırk Dakika Bilim'."
      }
@@ -13189,7 +13189,7 @@
      },
      {
       "id": "b",
-      "text": "Programın tamamını kelimesi kelimesine yazarım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.",
+      "text": "Programın tamamını hiç atlamadan, baştan sona kelimesi kelimesine yazarım. Masalar, yağmur başladığı için kitaplar ıslanmasın diye taşınıyor.",
       "error": "E_STRATEGY",
       "why": "Çıkarımın doğru ama yöntemin amaca uymuyor: Bütün programı yazmak, yalnız kitap takası bilgisine ihtiyacı olan biri için zaman kaybıdır. Amaca uygun yöntem seçici dinlemedir."
      },
@@ -13262,7 +13262,7 @@
      },
      {
       "id": "b",
-      "text": "Ana fikir: Haberleşme araçları değişse de komşular yardımlaşmayı sürdürüyor. Yol: sayısal verilerden yararlanma (beş dakika, üç genç).",
+      "text": "Ana fikir: Haberleşme araçları değişse de komşular birbirini düşünüp yardımlaşmayı sürdürüyor. Yol: sayısal verilerden yararlanma (beş dakika, üç genç).",
       "error": "E_DEVELOP",
       "why": "Ana fikir doğru ama yol yanlış: Bir cümlede sayı geçmesi, düşüncenin sayısal veriyle geliştirildiği anlamına gelmez. Yayın baştan sona geçmişi bugünle karşılaştırıyor."
      },
@@ -13595,7 +13595,7 @@
      },
      {
       "id": "d",
-      "text": "Podcastin cümleleri kısa, çünkü sunucu neşeli bir sesle konuşuyor.",
+      "text": "Podcastin cümleleri kısa, çünkü sunucu neşeli ve hızlı bir sesle konuşuyor; belgeselde ise anlatıcı yavaş ve sakin konuşuyor.",
       "error": "E_COMPARE",
       "why": "Bu kart dil ölçütünün dışına çıkıyor. Cümle uzunluğu, bilginin kaç cümleye bölündüğüdür; konuşmanın süresi, bilgi miktarı ya da ses tonu bu ölçüte girmez."
      }
@@ -13862,7 +13862,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Benzerlik: İkisi de bilimsel terim seçiyor (Kanal 1: titreşim, ortam; Kanal 2: kırılır, yansır). Farklılık: Kanal 1'in cümleleri kısa ve soru-cevap biçiminde; Kanal 2'nin cümleleri uzun ve birkaç bilgiyi bir arada veriyor.",
+      "text": "Benzerlik: İkisi de bilimsel terim seçiyor (Kanal 1: titreşim, ortam; Kanal 2: kırılır, yansır). Farklılık: Kanal 1'in cümleleri kısa, soru-cevap biçiminde; Kanal 2'ninkiler uzun ve bilgi yüklü.",
       "correct": true
      },
      {
@@ -13873,7 +13873,7 @@
      },
      {
       "id": "c",
-      "text": "Benzerlik: İkisi de uzun cümleler kuruyor. Farklılık: Kanal 1 hiç terim kullanmıyor, yalnız günlük sözcükler seçiyor.",
+      "text": "Benzerlik: İkisi de uzun ve birkaç bilgiyi bir arada veren cümleler kuruyor. Farklılık: Kanal 1 hiç bilimsel terim kullanmıyor, yalnız herkesin bildiği günlük sözcükler seçiyor; Kanal 2 ise terimlerle konuşuyor.",
       "error": "E_ASSUME",
       "why": "Kanal 1'de 'titreşim' ve 'ortam' terimleri açıkça geçiyor; 3. bölümü yeniden dinle. Ayrıca Kanal 1'in cümleleri kısadır, uzun değil."
      },
@@ -14852,7 +14852,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Başlık yanıltıcı: Robot uçmuyor, tekerlekle ilerliyor; 'Uçan Robot' sözü içerikle çelişiyor. İçerik ise robotun parçalarını ve nasıl çalıştığını açıkça anlatıyor. Öneri: 'Engelleri Tanıyan Tekerlekli Robotumuz'.",
+      "text": "Başlık yanıltıcı: Robot uçmuyor, tekerlekle ilerliyor. İçerik ise robotun parçalarını ve nasıl çalıştığını açıkça anlatıyor. Öneri: 'Engelleri Tanıyan Tekerlekli Robotumuz'.",
       "correct": true
      },
      {
@@ -14863,7 +14863,7 @@
      },
      {
       "id": "c",
-      "text": "Başlık heyecanlı olduğu için başarılı; başlığın içerikle uyuşması gerekmez.",
+      "text": "Başlık heyecanlı ve merak uyandırıcı olduğu için başarılı; bir başlığın içerikle birebir uyuşması gerekmez, okuru habere çekmesi ve ilgisini canlı tutması yeterlidir.",
       "error": "E_CRITIQUE",
       "why": "Bir başlığın ilgi çekmesi iyi, ama başlık içeriği doğru yansıtmalıdır. Başlık eleştirisinin ölçütü, başlık-içerik uyumudur."
      },
@@ -15012,7 +15012,7 @@
        },
        {
         "id": "d",
-        "text": "Not almadan bir kez dinler, aklımda tutarım; anons nasılsa kısa.",
+        "text": "Not almadan anonsu bir kez dinler, bütün bilgileri aklımda tutarım; anons nasılsa kısa, saatleri ve yerleri kolayca unutmam.",
         "error": "E_STRATEGY",
         "why": "Seçtiğin yöntem bu amaca hizmet etmiyor. Görevin birçok saat ve yer bilgisini eksiksiz iletmek; bunun için not alarak ve yalnız gereken bilgiyi seçerek dinlemek gerekir."
        }
@@ -15097,7 +15097,7 @@
      },
      {
       "id": "d",
-      "text": "Burak takımın lideridir ve Ayşe'den daha zekidir.",
+      "text": "Burak takımın lideridir ve Ayşe'den daha zekidir; bu yüzden volkan modelini sonunda o kurtarır.",
       "error": "E_OVERREACH",
       "why": "Yayında kimin lider olduğu ya da kimin daha zeki olduğu söylenmiyor, sezdirilmiyor da. Kanıtın olmadığı yargıya varma."
      }
@@ -15271,7 +15271,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Başlık mikroskopta görülen 'gizli dünyayı' vaat ediyor, ama yayının çoğu kutunun açılmasına ayrılmış; gözleme yalnız 4. bölüm ayrılmış. Olumlu: Soğan zarı örneği somut. Öneri: Gözlemlere daha çok yer verilmeli ya da başlık 'Yeni Mikroskobumuz Geldi' olmalı.",
+      "text": "Başlık 'gizli dünyayı' vaat ediyor, ama yayının çoğu kutunun açılmasına ayrılmış; gözlem yalnız 4. bölümde. Olumlu: Soğan zarı örneği somut. Öneri: Başlık 'Yeni Mikroskobumuz Geldi' olabilir.",
       "correct": true
      },
      {
@@ -15282,7 +15282,7 @@
      },
      {
       "id": "c",
-      "text": "Başlık içerikle tam uyumlu, çünkü 4. bölümde hücreler görülüyor.",
+      "text": "Başlık içerikle tam uyumlu, çünkü 4. bölümde mikroskopla soğan zarındaki hücreler görülüyor; yani yayın, başlığın vaat ettiği gizli dünyayı dinleyiciye adım adım ve bütün ayrıntılarıyla gösteriyor.",
       "error": "E_PARTIAL",
       "why": "4. bölüm başlığı karşılıyor, ama yayının yalnız bir bölümü. Başlığı yayının bütününe göre değerlendir: Diğer bölümler neyi anlatıyor?"
      },
@@ -15346,7 +15346,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Güçlü yönüm: Sorunu ve iki nedenini doğru yakaladım. Gelişmeye açık yönüm: Konuk konuşmaya başladıktan sonraki bilgileri kaçırdım. Tedbirim: Bir sonraki dinlemede 'sorun – öneri – karar' başlıklı not kartı açacağım ve her konuşmacı değiştiğinde durdurup not alacağım.",
+      "text": "Güçlü yönüm: Sorunu ve iki nedenini yakaladım. Gelişmeye açık yönüm: Konuk konuşmaya başlayınca bilgileri kaçırdım. Tedbirim: Her konuşmacı değiştiğinde durdurup 'sorun – öneri – karar' kartına not alacağım.",
       "correct": true
      },
      {
@@ -15357,7 +15357,7 @@
      },
      {
       "id": "c",
-      "text": "Yayın çok hızlıydı; eksiklerin sebebi ben değilim.",
+      "text": "Yayın çok hızlıydı ve konuşmacılar sürekli değişiyordu; özetimdeki eksiklerin sebebi ben değilim, yayını hazırlayanlar. Bir dahaki sefere daha yavaş konuşulan, tek konuşmacılı ve kısa bir yayın seçerim.",
       "error": "E_REFLECT",
       "why": "Bu kartta somut bir tedbir yok ya da sorumluluk dışarıya atılıyor. Ne yapacağını açıkça söyle: Hızı 0,85×'e indirmek, konuşmacı değişince not almak gibi."
      },
@@ -15495,7 +15495,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Yağmur ölçeri, içi kumla doldurulmuş ağır bir kovanın ortasına ağzı açıkta kalacak biçimde gömmek: Kap devrilmez, yağmuru toplamaya devam eder; malzemesi okulda bulunabilir.",
+      "text": "Yağmur ölçeri, kumla doldurulmuş ağır bir kovanın ortasına ağzı açıkta kalacak biçimde gömmek: Kap devrilmez, ölçüm sürer; malzemesi okulda bulunur.",
       "correct": true
      },
      {
@@ -15506,7 +15506,7 @@
      },
      {
       "id": "c",
-      "text": "Rüzgârı durdurmak için çatıya çok yüksek bir duvar örmek.",
+      "text": "Rüzgârı durdurmak için çatının kenarına tuğladan çok yüksek ve sağlam bir duvar örmek; böylece hiçbir rüzgâr ölçere ulaşamaz ve kap devrilmez.",
       "error": "E_SOLUTION",
       "why": "Bu kart problemi çözmüyor ya da uygulanamıyor. Ölçüm yapmamak ölçümleri eksik bırakır; çatıya dev bir duvar örmek bir okulun yapabileceği bir iş değildir."
      },
@@ -15855,12 +15855,12 @@
     "options": [
      {
       "id": "a",
-      "text": "Alternatif: Telsizle merkezden bir sonraki işaretin tarifini istemek. En uygun: Takımın çözümü (ezberlenen işaretler), çünkü yola çıkmadan planlanmıştı, herkes bir işaret üstlenmişti ve telsiz parazitliyken de işe yarıyordu; telsizden tarif istemek yedek çözüm olarak kalır.",
+      "text": "Alternatif: Telsizle merkezden sonraki işaretin tarifini istemek. En uygun: Takımın çözümü (ezberlenen işaretler); çünkü önceden planlanmıştı, herkes bir işaret üstlenmişti ve telsiz parazitliyken de işe yarıyordu.",
       "correct": true
      },
      {
       "id": "b",
-      "text": "Alternatif: Islak haritanın kurumasını beklemek. En uygun bu, çünkü harita en güvenilir kaynaktır.",
+      "text": "Alternatif: Islak haritayı güneşe serip kurumasını beklemek, sonra yola onunla devam etmek. En uygun bu, çünkü harita her zaman en güvenilir kaynaktır; ezberlenen işaretler ise yolda kolayca unutulabilir.",
       "error": "E_SOLUTION",
       "why": "Bu çözüm uygulanabilir ya da güvenli değil. Islak harita kurusa da silinen yazılar geri gelmez; takımın dağılması ise yeni bir sorun çıkarır. Takımı bir arada tutan ve hemen uygulanabilen bir yol ara."
      },
@@ -15941,7 +15941,7 @@
      },
      {
       "id": "d",
-      "text": "'Sor Bakalım', çünkü kırk beş dakika sürüyor ve konuklar deneyimlerini anlatıyor.",
+      "text": "'Sor Bakalım', çünkü kırk beş dakika sürüyor, konuklar liderlik deneyimlerini anlatıyor ve dinleyiciler de canlı yayında soru sorabiliyor.",
       "error": "E_DETAIL",
       "why": "Bilgileri karıştırdın: Kırk beş dakikalık, konukların deneyim anlattığı program 'Lider Kimdir?'. 'Sor Bakalım' on beş dakika sürüyor. 2. ve 3. bölümleri yeniden dinle."
      }
@@ -16009,7 +16009,7 @@
      },
      {
       "id": "d",
-      "text": "Kerem tamir etmekten sıkıldığı için işi Mina'ya bırakmış.",
+      "text": "Kerem bisiklet tamir etmekten sıkıldığı ve yorulduğu için işi yarıda bırakıp Mina'ya devretmiş; artık onunla hiç ilgilenmiyor.",
       "error": "E_OVERREACH",
       "why": "Kerem'in sıkıldığına dair hiçbir ipucu yok; 6. bölümde gülümseyerek izliyor. Kanıtı olmayan bir duyguyu karaktere yükleme."
      }
@@ -16630,7 +16630,7 @@
      },
      {
       "id": "c",
-      "text": "Gerginlik: 6. bölümdeki alkış sesi.",
+      "text": "Gerginlik: 6. bölümde duyulan alkış sesi; bu ses Ayşe'nin o anki duygusunu gösteriyor.",
       "error": "E_EVIDENCE",
       "why": "Duygu doğru olabilir ama kanıt başka bir ana ait: 6. bölümdeki alkış sorun çözüldükten sonra duyuluyor. Kanıtı 2. bölümden göster."
      },
@@ -16703,13 +16703,13 @@
      },
      {
       "id": "b",
-      "text": "Kitapları geri getirmeyenlere ceza veriliyor.",
+      "text": "Kitapları zamanında geri getirmeyen öğrencilere ceza veriliyor ve defterden adları siliniyor.",
       "error": "E_ASSUME",
       "why": "Haberde ceza diye bir şey geçmiyor; pinleyecek bir yer bulamazsın. Bu, duyulmamış bir bilgi."
      },
      {
       "id": "c",
-      "text": "Ay sonunda köşede kırk kitap bulundu.",
+      "text": "Ay sonunda köşedeki kitaplar sayıldı ve kırk kitap bulundu.",
       "error": "E_DETAIL",
       "why": "Sayıları karıştırdın: Kırk kitap başta vardı, ay sonunda yirmi altı kitap bulundu. 2. bölümü 0,85× hızda yeniden dinle."
      },
@@ -16775,13 +16775,13 @@
      },
      {
       "id": "b",
-      "text": "Arıların bal yapışı anlatılacak, çünkü arıların en bilinen işi bal yapmaktır.",
+      "text": "Arıların çiçeklerden topladıkları nektarla bal yapışı anlatılacak, çünkü arıların en bilinen ve en önemli işi bal yapmaktır.",
       "error": "E_PREDICT",
       "why": "Tahmin, duyduğun ipuçlarına dayanmalı. Başlık ve ilk cümle sana iki ipucu veriyor; yalnız ön bilgiyle ya da hiç tahmin etmeden ilerleme."
      },
      {
       "id": "c",
-      "text": "Arıların kovan önünde yaptığı bir dans gösterisi anlatılacak, çünkü başlıkta 'dans' geçiyor.",
+      "text": "Arıların kovanın önünde hep birlikte yaptığı eğlenceli bir dans gösterisi anlatılacak; çünkü başlıkta açıkça 'dans' sözcüğü geçiyor ve dans bir gösteridir.",
       "error": "E_PARTIAL",
       "why": "Yalnız başlıktaki 'dans' sözüne dayandın; ilk cümledeki 'çiçeklerin yerini nasıl anlatır' ipucunu kullanmadın. İpuçlarını birlikte düşün."
      },
@@ -16851,7 +16851,7 @@
      },
      {
       "id": "c",
-      "text": "Yumurtaları bozulmasın diye soğukta saklayan dolap.",
+      "text": "Yumurtaları bozulmasın diye satılana kadar soğukta saklayan büyük bir dolap.",
       "error": "E_VOCAB",
       "why": "Tahminin bağlama uymuyor: Yumurtalardan civciv çıktığına göre yumurtalar pişirilmemiş ya da soğutulmamış, sıcak ve nemli tutulmuş. Sözcüğün çevresindeki cümleleri yeniden dinle."
      },
@@ -16919,7 +16919,7 @@
      },
      {
       "id": "c",
-      "text": "Otobüs sekiz buçukta kalkar.",
+      "text": "Otobüs sabah sekiz buçukta okulun önünden merkeze doğru kalkar.",
       "error": "E_DETAIL",
       "why": "Ayrıntıyı karıştırdın: Sekiz buçuk buluşma saati, otobüs dokuzda kalkıyor; yemek ise evden getirilecek, çünkü merkezde yiyecek satılmıyor. 2. ve 3. bölümleri yeniden dinle."
      },
@@ -17001,7 +17001,7 @@
      },
      {
       "id": "d",
-      "text": "Sesin ne olduğu anlaşılamaz, çünkü yayında 'musluk' sözcüğü geçmiyor.",
+      "text": "Sesin ne olduğu anlaşılamaz, çünkü yayında 'musluk' sözcüğü hiç geçmiyor ve kimse adını söylemiyor.",
       "error": "E_LITERAL",
       "why": "Bir şeyin adının söylenmemesi, anlaşılamayacağı anlamına gelmez. Damla sesi, 'boşa akacaksın' sözü ve musluk gıcırtısı birlikte cevabı veriyor."
      }
@@ -17059,7 +17059,7 @@
      },
      {
       "id": "b",
-      "text": "mağara – yağmur – toprak – santimetre",
+      "text": "mağara – yağmur suyu – toprak altı – santimetre",
       "error": "E_KEYWORD",
       "why": "Bu kelimeler belgeselde geçiyor ama içeriğin özünü vermiyor: Belgesel sarkıtların kireçli damlalardan nasıl oluştuğunu anlatıyor. Bu süreci taşıyan kelimeleri seç."
      },
@@ -17421,7 +17421,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Başlık bir soru soruyor ama podcast bu soruya hiç cevap vermiyor; üstelik 'hep' sözü yayında desteklenmeyen bir genelleme. İçerik ise bıyıkların görevini örnekle açıkça anlatıyor. Öneri: Başlık 'Kedilerin Bıyık Sırrı' olmalı ya da düşme konusu da anlatılmalı.",
+      "text": "Başlık soru soruyor ama podcast cevap vermiyor; 'hep' sözü de desteklenmeyen bir genelleme. İçerik bıyıkların görevini örnekle anlatıyor. Öneri: Başlık 'Kedilerin Bıyık Sırrı' olmalı.",
       "correct": true
      },
      {
@@ -17432,7 +17432,7 @@
      },
      {
       "id": "c",
-      "text": "Başlık uygun, çünkü podcastte kedilerin bıyıkları sayesinde ayaklarının üstüne düştüğü anlatılıyor.",
+      "text": "Başlık uygun, çünkü podcastte kedilerin bıyıkları sayesinde dengelerini bulup düştüklerinde hep ayaklarının üstüne geldiği örneklerle anlatılıyor; başlıktaki soru da böylece tam olarak ve açıkça cevaplanıyor.",
       "error": "E_ASSUME",
       "why": "Podcastte bıyıklarla düşme arasında hiçbir bağ kurulmuyor; düşmeden hiç söz edilmiyor. Duymadığın bir açıklamayı ekleme."
      },
