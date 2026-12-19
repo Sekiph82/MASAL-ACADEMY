@@ -94,6 +94,8 @@ Durumlar: todo (=pending) | in_progress | testing | done | blocked | owner appro
 
 - [ ] **M05-T01** | todo | Matematik oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
 
+- [ ] **M05-T01-G01** | in_progress | Faktör Fabrikası (G06-01-01, MAT.6.1.1 çarpan yönü) yeniden yapım — sahip isteği 2026-12-19 ("faktor-fabrikasi gpt yapmisti. onu da duzelt lutfen bu yeni skillslerle") | GPT tek dosyalık prototipi (origin/faktor-fabrikasi e909ed0) onaylı sayılmaz; önce denetim `games/grade-06/G06-01-01/design/GPT_PROTOTYPE_AUDIT.md`. Plan (masal-game-pipeline): (1) içerik hattı `content/v9/math/factor-factory/` SPEC + validate.py + build.py → tasks.json, LEVELS.md, LEVEL_LISTESI.md, 15 boş MEB yuvası; cevaplar kodla hesaplanır → sahip LEVEL_LISTESI'ni görür; (2) GDD + FUN_CHECKLIST (masal-fun-design); (3) ART_BRIEF + codex-imagegen (masal-art-bible); (4) `scripts/new-game.mjs G06-01-01 --owner claude`, rules.js + 3D görünüm (Three.js r187 upstream starters/3d; 2D yalnız teknik yedek); (5) masal-playtest; (6) taze CLAUDE_PEER_REVIEW | Kabul: resmî MAT.6.1.1 a–f bileşenleri PDF'ten doğrulanmış (sha256 75f52f93…); validate 0 hata/0 uyarı; vitest + verify-games G06-01-07 düzeninde G06-01-01 + Playwright tablet profilleri (1280×560 dahil) yeşil; ekran görüntüsü+yakınlaştırma; ağ isteği/kişisel veri/süre baskısı yok; status en fazla `testing`; gerçek SM-X810 ve öğrenci/öğretmen incelemesi ayrı (blocked) | Kanıt: —
+
 - [ ] **M05-T02** | todo | Fen oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
 
 - [ ] **M05-T03** | todo | Türkçe oyunları | Kabul: Resmi çıktı matrisinden türetilmiş alt görevler ve her oyun G0–G4 ve G6. | Kanıt: —
@@ -166,3 +168,8 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - [ ] **M05-T12** | todo | 150 aday oyun için müfredat doğrulaması ve v8 seviye incelemesi | Kabul: her seviyenin konuya özgü somut görevleri, önkoşulları, kapsamı ve hata eşlemesi doğrulanmış.
 - [ ] **M05-T13** | todo | Her oyun için 150–200 farklı görev üretimi | Kabul: görev envanteri, cevap/rubrik ve çeşitlilik denetimi; 180 başlangıç hedefi; MEB kaynak izinleri ayrı.
 - [ ] **M05-T14** | todo | Öğrenme derinliği ve transfer kapısı | Kabul: rehberli uygulama, bağımsız çözüm, hata onarımı, gecikmeli ölçüm ve gerçek öğrenci kanıtı; pilotlar seri üretimden önce.
+
+### M04-SFX — Ortak ses seti oyunlara (todo)
+- Kaynak: `tools/skills/masal-sfx` (core.json 22 ses / 51 varyant, ~372 KB .ogg; yerel build 2026-12-19 OK).
+- İş: oyunlardaki `tone()/noise()` bip'lerini `masal-audio.js` + core set ile değiştir (önce 3D pilotlar G06-02-04, G06-01-07), altyazı + `#mute` + `set_muted` testleri.
+- Kapı: sahip önizlemeyi dinleyip onaylar (insan dinleme incelemesi); onaysız oyuna alınmaz.
