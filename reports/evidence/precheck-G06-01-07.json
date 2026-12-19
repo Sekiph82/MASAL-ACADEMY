@@ -1,0 +1,365 @@
+{
+  "gameId": "G06-01-07",
+  "date": "2026-12-19T18:27:09.891Z",
+  "seed": 1,
+  "runtimeMs": 89392,
+  "declares3D": true,
+  "viewports": [
+    {
+      "name": "sm-x810-landscape",
+      "width": 1400,
+      "height": 876,
+      "dpr": 2
+    },
+    {
+      "name": "sm-x810-chrome-ui",
+      "width": 1280,
+      "height": 560,
+      "dpr": 2
+    }
+  ],
+  "solver": {
+    "steps": 434,
+    "finished": "won",
+    "notes": []
+  },
+  "summary": {
+    "PASS": 4,
+    "WARN": 1,
+    "FAIL": 6
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "levels": 4
+      }
+    },
+    {
+      "id": 2,
+      "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "G06-01-07-L04: hatadan sonra yeniden ölçüm aynı görevleri getiriyor (G06-01-07-L04-T1, G06-01-07-L04-T2, G06-01-07-L04-T3, G06-01-07-L04-T4, G06-01-07-L04-T5)",
+          "loc": "G06-01-07-L04"
+        },
+        {
+          "msg": "G06-01-07-L08: hatadan sonra yeniden ölçüm aynı görevleri getiriyor (G06-01-07-L08-T1, G06-01-07-L08-T2, G06-01-07-L08-T3, G06-01-07-L08-T4, G06-01-07-L08-T5)",
+          "loc": "G06-01-07-L08"
+        },
+        {
+          "msg": "G06-01-07-L12: hatadan sonra yeniden ölçüm aynı görevleri getiriyor (G06-01-07-L12-T1, G06-01-07-L12-T2, G06-01-07-L12-T3, G06-01-07-L12-T4, G06-01-07-L12-T5)",
+          "loc": "G06-01-07-L12"
+        },
+        {
+          "msg": "G06-01-07-L16: hatadan sonra yeniden ölçüm aynı görevleri getiriyor (G06-01-07-L16-T1, G06-01-07-L16-T2, G06-01-07-L16-T3, G06-01-07-L16-T4, G06-01-07-L16-T5)",
+          "loc": "G06-01-07-L16"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "G06-01-07-L16 G06-01-07-L16-T1: 'lcm' yanlış (13) iken buna bağlı 'rden'=13 ✓ kabul edilip kilitlendi; 'lcm' düzeltilince yeniden denetlenmedi (doğrusu 12)",
+          "loc": "G06-01-07-L16/G06-01-07-L16-T1/rden"
+        },
+        {
+          "msg": "G06-01-07-L16 G06-01-07-L16-T2: 'lcm' yanlış (7) iken buna bağlı 'rden'=7 ✓ kabul edilip kilitlendi; 'lcm' düzeltilince yeniden denetlenmedi (doğrusu 6)",
+          "loc": "G06-01-07-L16/G06-01-07-L16-T2/rden"
+        },
+        {
+          "msg": "G06-01-07-L16 G06-01-07-L16-T3: 'lcm' yanlış (9) iken buna bağlı 'rden'=9 ✓ kabul edilip kilitlendi; 'lcm' düzeltilince yeniden denetlenmedi (doğrusu 8)",
+          "loc": "G06-01-07-L16/G06-01-07-L16-T3/rden"
+        },
+        {
+          "msg": "G06-01-07-L16 G06-01-07-L16-T4: 'lcm' yanlış (10) iken buna bağlı 'rden'=10 ✓ kabul edilip kilitlendi; 'lcm' düzeltilince yeniden denetlenmedi (doğrusu 9)",
+          "loc": "G06-01-07-L16/G06-01-07-L16-T4/rden"
+        },
+        {
+          "msg": "G06-01-07-L16 G06-01-07-L16-T5: 'lcm' yanlış (9) iken buna bağlı 'rden'=9 ✓ kabul edilip kilitlendi; 'lcm' düzeltilince yeniden denetlenmedi (doğrusu 8)",
+          "loc": "G06-01-07-L16/G06-01-07-L16-T5/rden"
+        }
+      ],
+      "data": {
+        "probes": 50,
+        "unsupported": 0,
+        "multiChecks": 15
+      }
+    },
+    {
+      "id": 4,
+      "name": "Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "G06-01-07-L02 G06-01-07-L02-T1: 8/10 kabul, eşdeğeri 4/5 reddedildi",
+          "loc": "G06-01-07-L02/G06-01-07-L02-T1/num/den"
+        },
+        {
+          "msg": "G06-01-07-L04 G06-01-07-L04-T4: 8/12 kabul, eşdeğeri 2/3 reddedildi",
+          "loc": "G06-01-07-L04/G06-01-07-L04-T4/num/den"
+        },
+        {
+          "msg": "G06-01-07-L10 G06-01-07-L10-T2: 8/10 kabul, eşdeğeri 4/5 reddedildi",
+          "loc": "G06-01-07-L10/G06-01-07-L10-T2/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L10 G06-01-07-L10-T3: 9/9 kabul, eşdeğeri 1/1 reddedildi (ikisi de 1 bütün)",
+          "loc": "G06-01-07-L10/G06-01-07-L10-T3/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L12 G06-01-07-L12-T1: 8/8 kabul, eşdeğeri 1/1 reddedildi (ikisi de 1 bütün)",
+          "loc": "G06-01-07-L12/G06-01-07-L12-T1/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L12 G06-01-07-L12-T4: 6/9 kabul, eşdeğeri 2/3 reddedildi",
+          "loc": "G06-01-07-L12/G06-01-07-L12-T4/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L14 G06-01-07-L14-T2: 3/6 kabul, eşdeğeri 1/2 reddedildi",
+          "loc": "G06-01-07-L14/G06-01-07-L14-T2/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L14 G06-01-07-L14-T3: 3/12 kabul, eşdeğeri 1/4 reddedildi",
+          "loc": "G06-01-07-L14/G06-01-07-L14-T3/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L15 G06-01-07-L15-T1: 9/12 kabul, eşdeğeri 3/4 reddedildi",
+          "loc": "G06-01-07-L15/G06-01-07-L15-T1/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L15 G06-01-07-L15-T2: 6/10 kabul, eşdeğeri 3/5 reddedildi",
+          "loc": "G06-01-07-L15/G06-01-07-L15-T2/rnum/rden"
+        },
+        {
+          "msg": "G06-01-07-L15 G06-01-07-L15-T3: 5/10 kabul, eşdeğeri 1/2 reddedildi",
+          "loc": "G06-01-07-L15/G06-01-07-L15-T3/rnum/rden"
+        },
+        {
+          "msg": "İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)",
+          "loc": "games/grade-06/G06-01-07/game"
+        }
+      ],
+      "data": {
+        "probed": 11,
+        "declared": false
+      }
+    },
+    {
+      "id": 5,
+      "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "groups": 38,
+        "skipped": 0,
+        "skippedSample": [],
+        "measured": 38,
+        "longestRate": 0.289,
+        "shortestRate": 0.026,
+        "contentQa": null
+      }
+    },
+    {
+      "id": 6,
+      "name": "Dokunma hedefleri ≥48 CSS px (her adım türü)",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "sm-x810-landscape: <48 CSS px: button:\"Baştan oyna\" 131×44",
+          "loc": "son [end]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: <48 CSS px: button:\"Baştan oyna\" 131×44",
+          "loc": "son [end]"
+        }
+      ],
+      "data": {
+        "states": {
+          "sm-x810-landscape": 14,
+          "sm-x810-chrome-ui": 14
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: check [843,523,1256,579]",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: key-del ← #stage3d",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: key-0 ← #stage3d",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: check ← #stage3d",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-landscape: örtüşen: slice-0-0 ∩ slice-0-1 (35×19)",
+          "loc": "G06-01-07-L01 [G|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-landscape: örtüşen: slice-0-0 ∩ slice-0-5 (2×82)",
+          "loc": "G06-01-07-L01 [G|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-landscape: örtüşen: slice-0-1 ∩ slice-0-2 (58×9)",
+          "loc": "G06-01-07-L01 [G|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-landscape: örtüşen: slice-0-2 ∩ slice-0-3 (2×82)",
+          "loc": "G06-01-07-L01 [G|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-landscape: örtüşen: slice-0-3 ∩ slice-0-4 (35×19)",
+          "loc": "G06-01-07-L01 [G|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-landscape: örtüşen: slice-0-4 ∩ slice-0-5 (58×9)",
+          "loc": "G06-01-07-L01 [G|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-0-0 ∩ slice-0-1 (56×18)",
+          "loc": "G06-01-07-L04 [I|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-0-0 ∩ slice-0-2 (12×74)",
+          "loc": "G06-01-07-L04 [I|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-0-1 ∩ slice-0-2 (38×25)",
+          "loc": "G06-01-07-L04 [I|select|hint,serve,slice-0]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-1-0 ∩ slice-1-1 (44×14)",
+          "loc": "G06-01-07-L05 [G|select|hint,serve,slice-1]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-1-0 ∩ slice-1-2 (10×59)",
+          "loc": "G06-01-07-L05 [G|select|hint,serve,slice-1]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-1-1 ∩ slice-1-2 (30×20)",
+          "loc": "G06-01-07-L05 [G|select|hint,serve,slice-1]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: check ∩ #mute (125×27)",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-2-1 ∩ slice-2-2 (15×5)",
+          "loc": "G06-01-07-L14 [G|select|hint,serve,slice-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-2-4 ∩ slice-2-5 (6×17)",
+          "loc": "G06-01-07-L14 [G|select|hint,serve,slice-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-2-7 ∩ slice-2-8 (15×5)",
+          "loc": "G06-01-07-L14 [G|select|hint,serve,slice-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtüşen: slice-2-10 ∩ slice-2-11 (6×17)",
+          "loc": "G06-01-07-L14 [G|select|hint,serve,slice-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: key-del kesik (kaydırma gerekir: #notebook)",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: key-0 kesik (kaydırma gerekir: #notebook)",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: check kesik (kaydırma gerekir: #notebook)",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Kontrol et\" ekran dışına taşıyor",
+          "loc": "G06-01-07-L08 [I|field|check,focus,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"En sade sonucun paydası\" ekran dışına taşıyor",
+          "loc": "son [end]"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Can/kalp/kayıp durumu veya zorlayıcı ödül yok",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 9,
+      "name": "Ses kapatma düğmesi var ve çalışıyor",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 10,
+      "name": "3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF model, ilkel şekil ana nesne değil",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "Kamera perspektif değil (ortografik)",
+          "loc": "view3d.js"
+        },
+        {
+          "msg": "Hiç glTF/GLB modeli yüklenmedi (ağ kaydı)",
+          "loc": "game/assets/models"
+        },
+        {
+          "msg": "Sahnenin en büyük 7 nesnesinin 6'i ilkel geometri: BoxGeometry r=22.73, BoxGeometry r=20.00, PlaneGeometry r=8.29, CircleGeometry r=2.24, PlaneGeometry r=2.12",
+          "loc": "view3d.js"
+        }
+      ],
+      "data": {
+        "camera": {
+          "perspective": false,
+          "pitch": 56
+        },
+        "gltf": [],
+        "meshCount": 7,
+        "top": [
+          "BoxGeometry r=22.73",
+          "BoxGeometry r=20.00",
+          "PlaneGeometry r=8.29",
+          "CircleGeometry r=2.24",
+          "PlaneGeometry r=2.12",
+          "CylinderGeometry r=2.09",
+          "ExtrudeGeometry r=1.90"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "name": "Sınav seviyesi: ipucu, dünya dekoru, çözüm yok",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "phase='exam' seviye yok",
+          "loc": "rules.js LEVELS"
+        }
+      ],
+      "data": {
+        "examLevels": []
+      }
+    }
+  ]
+}

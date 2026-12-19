@@ -1,0 +1,390 @@
+{
+  "gameId": "G06-02-04",
+  "date": "2026-12-19T18:28:21.266Z",
+  "seed": 1,
+  "runtimeMs": 70103,
+  "declares3D": true,
+  "viewports": [
+    {
+      "name": "sm-x810-landscape",
+      "width": 1400,
+      "height": 876,
+      "dpr": 2
+    },
+    {
+      "name": "sm-x810-chrome-ui",
+      "width": 1280,
+      "height": 560,
+      "dpr": 2
+    }
+  ],
+  "solver": {
+    "steps": 1084,
+    "finished": "won",
+    "notes": []
+  },
+  "summary": {
+    "PASS": 2,
+    "WARN": 2,
+    "FAIL": 7
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "G06-02-04-L30: hatalı çözülen seviye hatasız çözümle aynı işaretleniyor ({\"completed\":true}) — seviye ✓/kilit açılımı hatadan bağımsız",
+          "loc": "rules.js finishTask/G06-02-04-L30"
+        },
+        {
+          "msg": "G06-02-04-L31: hatalı çözülen seviye hatasız çözümle aynı işaretleniyor ({\"completed\":true}) — seviye ✓/kilit açılımı hatadan bağımsız",
+          "loc": "rules.js finishTask/G06-02-04-L31"
+        }
+      ],
+      "data": {
+        "levels": 2
+      }
+    },
+    {
+      "id": 2,
+      "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "G06-02-04-L30: hatadan sonra yeniden ölçüm aynı görevleri getiriyor (181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192)",
+          "loc": "G06-02-04-L30"
+        },
+        {
+          "msg": "G06-02-04-L31: hatadan sonra yeniden ölçüm aynı görevleri getiriyor (193, 194, 195, 196, 197, 198, 199, 200)",
+          "loc": "G06-02-04-L31"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı"
+        }
+      ],
+      "data": {
+        "probes": 0,
+        "unsupported": 0,
+        "multiChecks": 0
+      }
+    },
+    {
+      "id": 4,
+      "name": "Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı"
+        },
+        {
+          "msg": "İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)",
+          "loc": "content\\v9\\science\\force-arena"
+        }
+      ],
+      "data": {
+        "probed": 0,
+        "declared": false
+      }
+    },
+    {
+      "id": 5,
+      "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "groups": 169,
+        "skipped": 0,
+        "skippedSample": [],
+        "measured": 57,
+        "longestRate": 0.386,
+        "shortestRate": 0.088,
+        "contentQa": null
+      }
+    },
+    {
+      "id": 6,
+      "name": "Dokunma hedefleri ≥48 CSS px (her adım türü)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "states": {
+          "sm-x810-landscape": 26,
+          "sm-x810-chrome-ui": 26
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-2-0 [19,545,148,595]",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-2-1 [154,545,272,595]",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-2-0 [19,527,415,577]",
+          "loc": "G06-02-04-L31 [I||slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-2-1 [19,583,332,633]",
+          "loc": "G06-02-04-L31 [I||slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-1-1 [19,529,230,579]",
+          "loc": "G06-02-04-L31 [I||check,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-2-0 [19,590,415,640]",
+          "loc": "G06-02-04-L31 [I||check,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: ekran dışında: slot-2-1 [19,646,332,696]",
+          "loc": "G06-02-04-L31 [I||check,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: slot-2-0 ← #bar",
+          "loc": "G06-02-04-L24 [G||hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: slot-2-1 ← #bar",
+          "loc": "G06-02-04-L24 [G||hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: slot-1-1 ← #bar",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: slot-1-2 ← #bar",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: slot-1-1 ← #stage",
+          "loc": "G06-02-04-L31 [I||slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: örtülü: slot-1-0 ← #stage",
+          "loc": "G06-02-04-L31 [I||check,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: button:\"İtme\" kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L01 [G||hint,item]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: button:\"Çekme\" kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L01 [G||hint,item]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: bin-0 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L01 [G||bin,hint,item]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: bin-1 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L01 [G||bin,hint,item]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: slot-2-0 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L24 [G||hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: slot-2-1 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L24 [G||hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: slot-1-1 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: slot-1-2 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: bin-2 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L31 [I||bin,item]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: slot-1-0 kesik (kaydırma gerekir: #qpanel)",
+          "loc": "G06-02-04-L31 [I||check,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-landscape: etiket: \"Kuvvet Arenası\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-landscape: etiket: \"Kuvveti Ayarla\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-landscape: etiket: \"Yönü Seç\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-landscape: etiket: \"Hız Ölçümü\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-landscape: etiket: \"Cevap\" metni kırpılıyor",
+          "loc": "G06-02-04-L03 [G||check,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Kuvvet Arenası\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Kuvveti Ayarla\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Yönü Seç\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Hız Ölçümü\" metni kırpılıyor",
+          "loc": "G06-02-04-L01 [start]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Cevap\" metni kırpılıyor",
+          "loc": "G06-02-04-L03 [G||check,hint,key]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"Seviye tamam! Şimdi Seviye 24:\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L24 [G||hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"güzel midir?\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"değişir mi?\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"✓ Önceki görev (143) tamamland\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L24 [G||check,hint,slot-0,slot-1]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"dengelenmemiş kuvvetler hareke\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L31 [I||slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"hiçbir kuvvet hareketi değişti\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L31 [I||slot-0,slot-1,slot-2]"
+        },
+        {
+          "msg": "sm-x810-chrome-ui: etiket: \"✓ Önceki görev (198) tamamland\" ekran dışına taşıyor",
+          "loc": "G06-02-04-L31 [I||slot-0,slot-1,slot-2]"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Can/kalp/kayıp durumu veya zorlayıcı ödül yok",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "i18n anahtarı can/kalp sayacı: hud.hearts = \"Dikkatli çözüm\"",
+          "loc": "game/i18n/tr.json"
+        },
+        {
+          "msg": "görünür kalp/can öğesi: span#c-heart.counter",
+          "loc": "DOM"
+        },
+        {
+          "msg": "görünür kalp/can öğesi: img. src=badge-heart.webp",
+          "loc": "DOM"
+        },
+        {
+          "msg": "görünür kalp/can öğesi: b#hearts.",
+          "loc": "DOM"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Ses kapatma düğmesi var ve çalışıyor",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "Ana ekranda ses kapatma düğmesi (#mute, GAME_CONTRACT §7) yok — ayar penceresinde olabilir",
+          "loc": "index.html"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF model, ilkel şekil ana nesne değil",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "Varsayılan açılış 2D (yazılım WebGL reddi); ölçüm ?view=3d ile yapıldı — gerçek GPU'da 3D beklenir",
+          "loc": "view3d.js"
+        },
+        {
+          "msg": "Kamera eğimi 0.0° — önden (düz) bakış",
+          "loc": "view3d.js camera"
+        },
+        {
+          "msg": "Hiç glTF/GLB modeli yüklenmedi (ağ kaydı)",
+          "loc": "game/assets/models"
+        },
+        {
+          "msg": "Sahnenin en büyük 8 nesnesinin 8'i ilkel geometri: BoxGeometry r=4500.55, PlaneGeometry r=1488.49, CircleGeometry r=110.00, RingGeometry r=110.00, PlaneGeometry r=106.78",
+          "loc": "view3d.js"
+        }
+      ],
+      "data": {
+        "camera": {
+          "perspective": true,
+          "pitch": 0,
+          "fov": 34
+        },
+        "gltf": [],
+        "meshCount": 133,
+        "top": [
+          "BoxGeometry r=4500.55",
+          "PlaneGeometry r=1488.49",
+          "CircleGeometry r=110.00",
+          "RingGeometry r=110.00",
+          "PlaneGeometry r=106.78",
+          "BoxGeometry r=73.81",
+          "BoxGeometry r=60.62",
+          "BoxGeometry r=60.62"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "name": "Sınav seviyesi: ipucu, dünya dekoru, çözüm yok",
+      "status": "FAIL",
+      "reasons": [
+        {
+          "msg": "G06-02-04-L30: sınavda dünya sahnesi ekranın görünen %67'i (sınav düz sayfa olmalı)",
+          "loc": "G06-02-04-L30"
+        },
+        {
+          "msg": "G06-02-04-L31: sınavda dünya sahnesi ekranın görünen %67'i (sınav düz sayfa olmalı)",
+          "loc": "G06-02-04-L31"
+        }
+      ],
+      "data": {
+        "examLevels": [
+          "G06-02-04-L30",
+          "G06-02-04-L31"
+        ]
+      }
+    }
+  ]
+}
