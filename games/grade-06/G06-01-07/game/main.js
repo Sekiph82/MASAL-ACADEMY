@@ -531,7 +531,17 @@
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-ga-restart]')) { K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
-    if (b && !b.disabled) K.api.step(b.dataset.gaAction);
+    if (!b || b.disabled) return;
+    // SDK oturumu 'ready' ile başlar: açılıştaki (3D yüklenirken) dokunuş kaybolmaz, 'ready' sonrası uygulanır
+    if (!isReady) { pendingAction = b.dataset.gaAction; return; }
+    K.api.step(b.dataset.gaAction);
+  });
+  let isReady = false, pendingAction = null;
+  // açılışta görünüm kararı defteri yeniden kurabilir: dokunuş 'pointerdown'da da kaydedilir (click eski düğmede kaybolsa bile)
+  document.addEventListener('pointerdown', (e) => {
+    if (isReady) return;
+    const b = e.target.closest?.('[data-ga-action]');
+    if (b && !b.disabled) pendingAction = b.dataset.gaAction;
   });
 
   // Görünüm kararı (3D/2D) verilene dek DOM eylem düğmeleri çizilmez: açılışta düğmeler yeniden kurulurken
@@ -607,6 +617,9 @@
   // 3D en geç 25 sn içinde hazır olmazsa 2D teknik yedekle başlanır (önbellekli PWA'da yükleme < 1 sn; sınır yalnız takılmaya karşı)
   await Promise.race([boot3D(), new Promise((r) => setTimeout(() => { if (booting) to2D('timeout'); r(); }, 25000))]);
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
+  isReady = true;
+  if (pendingAction && K.api.legalActions().some((a) => a.id === pendingAction)) K.api.step(pendingAction);
+  pendingAction = null;
   (function loop(now) {
     if (view) view.frame(now);
     else if (dirty || !reduced.matches) { dirty = false; drawWorld(now); }
