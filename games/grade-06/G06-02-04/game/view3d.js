@@ -103,7 +103,7 @@ function floorTex([base, line]) {
 }
 
 // ------------------------------------------------------------------ sahne kurulumu
-export function create({ world, assets, reduced, fast, quality: qParam, floorY, onFail, onTap, requestDraw = () => {} }) {
+export function create({ world, assets, reduced, fast, quality: qParam, floorY, onFail, onTap, requestDraw = () => {}, force = false }) {
   const canvas = document.createElement('canvas');
   canvas.id = 'stage3d'; canvas.setAttribute('aria-hidden', 'true');
   let renderer;
@@ -117,7 +117,14 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
   world.prepend(canvas);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const still = () => fast || reduced.matches;
-  let tier = ['high', 'medium', 'low'].includes(qParam) ? qParam : 'high';
+  // Yazılım rasterleştirici (GPU yok: SwiftShader/llvmpipe) → baştan Düşük kademe; sürekli animasyon yok, yalnız değişince çizim.
+  let gpuName = '';
+  try { const gl = renderer.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); gpuName = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''); } catch { /* bilinmiyor */ }
+  const software = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+  // GPU'suz yazılım WebGL'i gerçek cihazda "WebGL yok" sayılır (Chrome da SwiftShader'ı kullanıcıya kapatıyor) → 2D yedek.
+  // Yalnız açıkça ?view=3d istenirse (test/kanıt) Düşük kademede sürer.
+  if (software && !force) { renderer.dispose(); canvas.remove(); return { ok: false, reason: 'software-renderer' }; }
+  let tier = ['high', 'medium', 'low'].includes(qParam) ? qParam : software ? 'low' : 'high';
   const autoTier = !qParam;
   let failed = false;
   const fail = (why) => { if (failed) return; failed = true; try { onFail(why); } catch { /* yedek */ } };
@@ -400,7 +407,7 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
     // Deneyi Başlat halkası: cisme dokunmak = "Deneyi Başlat" düğmesi
     ring.visible = !!(o && info.canRun);
     if (ring.visible) {
-      const x = o.cx + scroll; const rr = o.ow * 0.72; const p = still() ? 0.5 : 0.5 + 0.5 * Math.sin(now / 260);
+      const x = o.cx + scroll; const rr = o.ow * 0.72; const p = still() || tier === 'low' ? 0.5 : 0.5 + 0.5 * Math.sin(now / 260);
       ring.position.set(x, 0.9, mdl ? -mdl.depth * 0.38 : 0); ring.scale.set(rr * (1 + 0.06 * p), rr * 0.5 * (1 + 0.06 * p), 1); ring.material.opacity = 0.55 + 0.4 * p;
     }
     if (o && (info.canRun)) {
@@ -428,7 +435,7 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
       conf.instanceMatrix.needsUpdate = true;
     }
     // çiz: yalnız değişince ya da animasyon sürerken (pil/ısı)
-    const animating = (!still() && (beams.visible || ring.visible || conf.visible)) || squashUntil > now;
+    const animating = (!still() && ((tier !== 'low' && (beams.visible || ring.visible)) || conf.visible)) || squashUntil > now;
     const key = `${kind}|${cam.W}|${cam.H}|${k.toFixed(4)}|${cam.ox.toFixed(1)}|${cam.oy.toFixed(1)}|${scroll.toFixed(2)}|${JSON.stringify(o)}|${JSON.stringify(info.shadows)}|${JSON.stringify(info.target)}|${info.canRun}|${(info.cones || []).join()}`;
     if (!dirty && !animating && key === lastKey) return;
     dirty = false; lastKey = key;
@@ -483,7 +490,7 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
     proxies: () => proxyList.map((p) => ({ ...p })),
     pick,
     invalidate: () => { dirty = true; },
-    stats: () => ({ revision: THREE.REVISION, tier, autoTier, fps: Math.round(fps.value), drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
+    stats: () => ({ revision: THREE.REVISION, tier, gpu: gpuName, software, autoTier, fps: Math.round(fps.value), drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
     loseContext: () => { const ext = renderer.getContext().getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); },
   };
 }

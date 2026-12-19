@@ -91,7 +91,7 @@
 - Sahip kararı: 3D ana görünüm; mevcut 2D sahip onaylı değil (2D eski görünüm, yalnız teknik yedek).
 - Three.js r187 upstream renderer-min'den paket içine (CDN yok); `game/view3d.js` 3D set + 2D kodlu doğruluk bindirmesi; 3D dokunma = aynı DOM eylemi; WebGL yok/bağlam kaybı/yazılım WebGL → 2D yedek, oyun biter. Kurallar/içerik/köprü değişmedi.
 - codex-imagegen: 3 fon üretildi ve oyunda (taslak); 6 doku `[Errno 13] Permission denied …result.png` ile üretilemedi (PROVENANCE).
-- Testler: vitest 146/146, build OK, 3D spec 7/7 (sm-x810-landscape); tam 9 profil koşusu makine yükü altında zaman aşımlarıyla (ayrıntı kanıtta); verify-games world FAIL (önceden), input FAIL (yük).
+- Testler: vitest 146/146, build OK, Playwright G06-02-04+3D 9 profil 103/108, 5 zaman aşımı tekrar koşuda 5/5; verify-games world FAIL (önceden), diğer kapılar PASS.
 - CLAUDE_PEER_REVIEW: 58/100 REVISE. Gerçek SM-X810, öğrenci, öğretmen testi YAPILMADI. Dağıtım yapılmadı.
 - Kanıt: reports/evidence/M04-T02-kuvvet-arenasi-3d.md
 

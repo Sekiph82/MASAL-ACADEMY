@@ -23,13 +23,14 @@ const SCENES = [
   ['gauge', "R.task(S).scene==='gauge'"],
   ['exam', "R.isExam(S) && ['push','tug','cart'].includes(R.task(S).scene)"],
 ];
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// GPU varsa ANGLE/D3D11 ile (gerçek GPU yolu); yoksa yazılım WebGL. ?view=3d 3D'yi her durumda zorlar; GPU adı shots.json'a yazılır.
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 const stats = {};
 for (const [name, w, h] of PROFILES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'tr-TR', reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   for (const [scene, pred] of SCENES) {
-    await page.goto(`${base}/games/G06-02-04/game/index.html${pred ? '?play' : ''}`);
+    await page.goto(`${base}/games/G06-02-04/game/index.html?view=3d${pred ? '&play' : ''}`);
     await page.locator(pred ? '[data-ga-action]:visible' : '#b-play').first().waitFor();
     await page.evaluate(() => window.__KA_VIEW__.ready());
     if (pred) {

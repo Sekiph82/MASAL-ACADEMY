@@ -1,0 +1,332 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "-c",
+      "playwright.solo.config.ts",
+      "tests/e2e/games/G06-02-04-3d.spec.ts",
+      "--project=sm-x810-landscape",
+      "-g",
+      "çevrimdışı|uygulama noktası"
+    ],
+    "configFile": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\playwright.solo.config.ts",
+    "rootDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "sm-x810-landscape",
+        "name": "sm-x810-landscape",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "sm-x810-portrait",
+        "name": "sm-x810-portrait",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "768x1024",
+        "name": "768x1024",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "1024x768",
+        "name": "1024x768",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "820x1180",
+        "name": "820x1180",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "1180x820",
+        "name": "1180x820",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "800x1280",
+        "name": "800x1280",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "1280x800",
+        "name": "1280x800",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "sm-x810-chrome-ui",
+        "name": "sm-x810-chrome-ui",
+        "testDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "sm-x810-landscape",
+        "testDir": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e",
+        "snapshotDir": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://localhost:4183",
+          "locale": "tr-TR",
+          "serviceWorkers": "allow",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1400,
+            "height": 876
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 2,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "sm-x810-landscape"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "reports/evidence/e2e-G06-02-04-3d-b.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 8,
+    "webServer": {
+      "command": "npx vite preview --port 4183 --strictPort",
+      "cwd": "apps/academy",
+      "url": "http://localhost:4183",
+      "reuseExistingServer": false,
+      "timeout": 60000
+    }
+  },
+  "suites": [
+    {
+      "title": "games\\G06-02-04-3d.spec.ts",
+      "file": "games/G06-02-04-3d.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "3D dokunma = aynı eylem: uygulama noktası (A/B/C) vekili pt-i düğmesine tıklar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-landscape",
+              "projectName": "sm-x810-landscape",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5990,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T11:34:39.310Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1fbbb861b65bf5d94e18-e51093db2d9962f537b5",
+          "file": "games/G06-02-04-3d.spec.ts",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "title": "çevrimdışı: kabuk önbelleğinden açılan oyunda 3D (Three.js paket içi) çalışır",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-landscape",
+              "projectName": "sm-x810-landscape",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16308,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T11:34:45.622Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1fbbb861b65bf5d94e18-d69bd412c86085d922d3",
+          "file": "games/G06-02-04-3d.spec.ts",
+          "line": 126,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-19T11:34:34.684Z",
+    "duration": 29542.511,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

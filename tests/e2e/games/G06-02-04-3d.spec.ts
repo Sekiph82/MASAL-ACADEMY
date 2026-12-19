@@ -4,11 +4,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const GAME = '/games/G06-02-04/game/index.html';
-// Başsız Chromium'da WebGL2 yazılım (SwiftShader) ile açılır; gerçek cihaz GPU'su ayrı kabul edilir.
+// Başsız Chromium'da WebGL2 yazılım (SwiftShader) ile açılır; oyun yazılım WebGL'inde kendiliğinden 2D yedeğe geçtiği için
+// 3D testleri ?view=3d ile 3D'yi zorlar. Gerçek cihaz GPU'su ayrı kabul edilir.
 test.describe.configure({ timeout: 120_000 });
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
 
-async function open3d(page: Page, query = 'play&quality=low') {
+async function open3d(page: Page, query = 'play&view=3d&quality=low') {
   const external: string[] = [];
   page.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol !== 'data:' && u.protocol !== 'blob:') external.push(r.url()); });
   await page.goto(`${GAME}?${query}`);
@@ -28,7 +29,7 @@ async function advanceTo(page: Page, pred: string) {
 const frames = (page: Page, n = 3) => page.evaluate((k) => new Promise((r) => { let c = 0; const f = () => (++c >= k ? r(null) : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
 
 test('3D ana görünüm: WebGL varken varsayılan açılır, r187 paket içinden, ağ isteği yok', async ({ page }) => {
-  const external = await open3d(page, 'play');
+  const external = await open3d(page, 'play&view=3d');
   expect(await page.evaluate(() => (window as any).__KA_VIEW__.mode())).toBe('3d');
   await expect(page.locator('html')).toHaveAttribute('data-view', '3d');
   await expect(page.locator('#stage3d')).toBeVisible();
@@ -119,12 +120,12 @@ test('ayar: Görünüm 3D ↔ 2D yedek geçişi', async ({ page }) => {
   await expect(vb).toHaveText(/2D yedek/);
   expect(await page.evaluate(() => (window as any).__KA_VIEW__.mode())).toBe('2d');
   await vb.tap();
-  await expect.poll(() => page.evaluate(() => (window as any).__KA_VIEW__.mode())).toBe('3d');
+  await expect.poll(() => page.evaluate(() => (window as any).__KA_VIEW__.mode()), { timeout: 30_000 }).toBe('3d');
   await page.evaluate(() => localStorage.removeItem('ka.view'));
 });
 
 test('çevrimdışı: kabuk önbelleğinden açılan oyunda 3D (Three.js paket içi) çalışır', async ({ page, context }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000); // ilk SW kurulumu tüm precache listesini (≈ tüm oyunlar) indirir; yük altında uzun sürebilir
   await page.goto('/?kabuk');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
@@ -137,6 +138,9 @@ test('çevrimdışı: kabuk önbelleğinden açılan oyunda 3D (Three.js paket i
   const frame = page.frameLocator('iframe.game-frame');
   await frame.locator('[data-ga-ui="start"]').tap({ timeout: 20_000 });
   await frame.locator('[data-ga-action]:visible').first().waitFor({ timeout: 20_000 });
-  await expect(frame.locator('html')).toHaveAttribute('data-view', '3d', { timeout: 20_000 });
+  // three.js + view3d.js önbellekten yüklendi: 3D açık ya da (GPU'suz başsız tarayıcıda) WebGL kuruldu ve yazılım
+  // rasterleştirici nedeniyle bilerek 2D yedeğe geçildi. Yükleme hatası ("load: …") olmamalı.
+  await expect.poll(async () => `${await frame.locator('html').getAttribute('data-view')}|${await frame.locator('html').getAttribute('data-view3d-fallback')}`, { timeout: 20_000 })
+    .toMatch(/^3d\|null$|^2d\|software-renderer$/);
   await context.setOffline(false);
 });

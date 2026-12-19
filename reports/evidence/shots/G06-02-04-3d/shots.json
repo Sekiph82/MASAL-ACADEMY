@@ -1,0 +1,776 @@
+{
+  "sm-x810-landscape-home": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 44,
+      "triangles": 826,
+      "textures": 6,
+      "geometries": 33
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-push": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 39,
+      "triangles": 846,
+      "textures": 7,
+      "geometries": 34
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-tug": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 42,
+      "triangles": 776,
+      "textures": 9,
+      "geometries": 57
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-cart-run": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 18,
+      "triangles": 200,
+      "textures": 7,
+      "geometries": 35
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-point": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 37,
+      "triangles": 726,
+      "textures": 7,
+      "geometries": 34
+    },
+    "proxies": [
+      [
+        "pt-0",
+        62,
+        62
+      ],
+      [
+        "pt-1",
+        62,
+        62
+      ],
+      [
+        "pt-2",
+        62,
+        62
+      ]
+    ]
+  },
+  "sm-x810-landscape-ruler": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 41,
+      "triangles": 774,
+      "textures": 9,
+      "geometries": 56
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-lift": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 39,
+      "triangles": 462,
+      "textures": 9,
+      "geometries": 69
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-lab": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 12,
+      "triangles": 138,
+      "textures": 9,
+      "geometries": 42
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-twin": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 9,
+      "triangles": 102,
+      "textures": 7,
+      "geometries": 37
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-gauge": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 14,
+      "triangles": 218,
+      "textures": 9,
+      "geometries": 44
+    },
+    "proxies": []
+  },
+  "sm-x810-landscape-exam": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 39,
+      "triangles": 730,
+      "textures": 7,
+      "geometries": 36
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-home": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 71,
+      "triangles": 1150,
+      "textures": 7,
+      "geometries": 60
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-push": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 54,
+      "triangles": 1062,
+      "textures": 7,
+      "geometries": 49
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-tug": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 57,
+      "triangles": 992,
+      "textures": 9,
+      "geometries": 72
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-cart-run": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 33,
+      "triangles": 416,
+      "textures": 7,
+      "geometries": 50
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-point": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 52,
+      "triangles": 942,
+      "textures": 7,
+      "geometries": 49
+    },
+    "proxies": [
+      [
+        "pt-0",
+        49,
+        49
+      ],
+      [
+        "pt-1",
+        49,
+        49
+      ],
+      [
+        "pt-2",
+        49,
+        49
+      ]
+    ]
+  },
+  "sm-x810-chrome-ui-ruler": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 56,
+      "triangles": 990,
+      "textures": 9,
+      "geometries": 71
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-lift": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 84,
+      "triangles": 1002,
+      "textures": 9,
+      "geometries": 129
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-lab": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 19,
+      "triangles": 362,
+      "textures": 8,
+      "geometries": 64
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-twin": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 36,
+      "triangles": 426,
+      "textures": 7,
+      "geometries": 65
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-gauge": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 30,
+      "triangles": 802,
+      "textures": 8,
+      "geometries": 75
+    },
+    "proxies": []
+  },
+  "sm-x810-chrome-ui-exam": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 54,
+      "triangles": 946,
+      "textures": 7,
+      "geometries": 51
+    },
+    "proxies": []
+  },
+  "1024x768-home": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 44,
+      "triangles": 826,
+      "textures": 6,
+      "geometries": 33
+    },
+    "proxies": []
+  },
+  "1024x768-push": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 37,
+      "triangles": 810,
+      "textures": 7,
+      "geometries": 32
+    },
+    "proxies": []
+  },
+  "1024x768-tug": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 40,
+      "triangles": 740,
+      "textures": 9,
+      "geometries": 55
+    },
+    "proxies": []
+  },
+  "1024x768-cart-run": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 16,
+      "triangles": 164,
+      "textures": 7,
+      "geometries": 33
+    },
+    "proxies": []
+  },
+  "1024x768-point": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 35,
+      "triangles": 690,
+      "textures": 7,
+      "geometries": 32
+    },
+    "proxies": [
+      [
+        "pt-0",
+        48,
+        48
+      ],
+      [
+        "pt-1",
+        48,
+        48
+      ],
+      [
+        "pt-2",
+        48,
+        48
+      ]
+    ]
+  },
+  "1024x768-ruler": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 39,
+      "triangles": 738,
+      "textures": 9,
+      "geometries": 54
+    },
+    "proxies": []
+  },
+  "1024x768-lift": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 34,
+      "triangles": 402,
+      "textures": 10,
+      "geometries": 62
+    },
+    "proxies": []
+  },
+  "1024x768-lab": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 12,
+      "triangles": 138,
+      "textures": 9,
+      "geometries": 40
+    },
+    "proxies": []
+  },
+  "1024x768-twin": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 6,
+      "triangles": 66,
+      "textures": 7,
+      "geometries": 32
+    },
+    "proxies": []
+  },
+  "1024x768-gauge": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 12,
+      "triangles": 138,
+      "textures": 9,
+      "geometries": 40
+    },
+    "proxies": []
+  },
+  "1024x768-exam": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 37,
+      "triangles": 694,
+      "textures": 7,
+      "geometries": 34
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-home": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 44,
+      "triangles": 826,
+      "textures": 6,
+      "geometries": 33
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-push": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 36,
+      "triangles": 762,
+      "textures": 7,
+      "geometries": 31
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-tug": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 39,
+      "triangles": 692,
+      "textures": 9,
+      "geometries": 54
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-cart-run": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 16,
+      "triangles": 212,
+      "textures": 7,
+      "geometries": 32
+    },
+    "proxies": [
+      [
+        "run",
+        126,
+        81
+      ]
+    ]
+  },
+  "sm-x810-portrait-point": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 34,
+      "triangles": 642,
+      "textures": 7,
+      "geometries": 31
+    },
+    "proxies": [
+      [
+        "pt-0",
+        48,
+        48
+      ],
+      [
+        "pt-1",
+        48,
+        48
+      ],
+      [
+        "pt-2",
+        48,
+        48
+      ]
+    ]
+  },
+  "sm-x810-portrait-ruler": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 38,
+      "triangles": 690,
+      "textures": 9,
+      "geometries": 53
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-lift": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 21,
+      "triangles": 246,
+      "textures": 10,
+      "geometries": 48
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-lab": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 10,
+      "triangles": 114,
+      "textures": 9,
+      "geometries": 37
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-twin": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 6,
+      "triangles": 66,
+      "textures": 7,
+      "geometries": 31
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-gauge": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 10,
+      "triangles": 114,
+      "textures": 9,
+      "geometries": 37
+    },
+    "proxies": []
+  },
+  "sm-x810-portrait-exam": {
+    "mode": "3d",
+    "stats": {
+      "revision": "187",
+      "tier": "high",
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A6) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "software": false,
+      "autoTier": true,
+      "fps": 0,
+      "drawCalls": 36,
+      "triangles": 646,
+      "textures": 7,
+      "geometries": 33
+    },
+    "proxies": []
+  }
+}

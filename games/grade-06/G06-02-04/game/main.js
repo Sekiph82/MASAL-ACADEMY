@@ -45,7 +45,7 @@
           const b = [...document.querySelectorAll('[data-ga-action]')].find((x) => x.dataset.gaAction === id);
           if (b && !b.disabled) b.click(); // aynı DOM eylem yolu (document click → K.api.step)
         },
-        requestDraw: () => { dirty = true; },
+        requestDraw: () => { dirty = true; }, force: params.get('view') === '3d',
       });
       if (api.ok) { V3.api = api; V3.reason = ''; } else V3.reason = api.reason || 'webgl';
     }).catch((e) => { V3.reason = `load: ${(e && e.message) || e}`; }).finally(() => { V3.loading = null; setViewAttr(); dirty = true; if (ready) render(); });
