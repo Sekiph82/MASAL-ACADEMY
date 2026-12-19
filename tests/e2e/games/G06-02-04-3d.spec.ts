@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const GAME = '/games/G06-02-04/game/index.html';
 // Başsız Chromium'da WebGL2 yazılım (SwiftShader) ile açılır; gerçek cihaz GPU'su ayrı kabul edilir.
+test.describe.configure({ timeout: 120_000 });
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
 
 async function open3d(page: Page, query = 'play&quality=low') {
@@ -123,14 +124,14 @@ test('ayar: Görünüm 3D ↔ 2D yedek geçişi', async ({ page }) => {
 });
 
 test('çevrimdışı: kabuk önbelleğinden açılan oyunda 3D (Three.js paket içi) çalışır', async ({ page, context }) => {
-  test.setTimeout(90_000);
-  await page.goto('/');
+  test.setTimeout(120_000);
+  await page.goto('/?kabuk');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  // önbelleği ısıt: oyun + three modülleri (precache listesinde)
+  // oyun + three modülleri service worker precache listesinde (vite-plugin-pwa globPatterns **/*.js)
   await context.setOffline(true);
-  await page.goto('/?kabuk');
+  await page.reload();
   await page.getByRole('button', { name: /Fen Bilimleri/ }).tap();
   await page.getByRole('button', { name: /Kuvvet Arenası/ }).tap();
   const frame = page.frameLocator('iframe.game-frame');

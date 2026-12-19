@@ -313,8 +313,8 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
   const tpRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
   for (const m of [tpFill, tpRing]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 2; targetPad.add(m); }
   // --- ödül konfetisi (juice; azaltılmış harekette yok)
-  const CONF = 70;
-  const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 14), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), CONF);
+  const CONF = 40;
+  const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(7, 11), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), CONF);
   const confState = []; const cols = ['#ffd43b', '#b197fc', '#74c0fc', '#69db7c', '#ff8787'].map((c) => new THREE.Color(c));
   for (let i = 0; i < CONF; i++) { conf.setColorAt(i, cols[i % cols.length]); confState.push({}); }
   conf.visible = false; conf.frustumCulled = false; scene.add(conf);
@@ -418,7 +418,7 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
     // konfeti
     if (info.win && confT < 0 && !still() && o) {
       confT = now; conf.visible = true;
-      confState.forEach((c) => Object.assign(c, { x: o.cx + scroll + (Math.random() - 0.5) * 220, y: o.oh + 40 + Math.random() * 120, z: (Math.random() - 0.5) * 160, vx: (Math.random() - 0.5) * 420, vy: 260 + Math.random() * 380, vz: (Math.random() - 0.5) * 300, r: Math.random() * 6, s: 2 + Math.random() * 6 }));
+      confState.forEach((c) => Object.assign(c, { x: o.cx + scroll + (Math.random() - 0.5) * 40, y: o.oh + 10, z: (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 520, vy: 380 + Math.random() * 420, vz: (Math.random() - 0.5) * 300, r: Math.random() * 6, s: 2 + Math.random() * 6 }));
     }
     if (!info.win) confT = -1;
     if (conf.visible) {
