@@ -198,8 +198,9 @@ test('WebGL yok → 2D teknik yedek; oyun DOM eylemleriyle sonuna kadar biter', 
 test('3D bağlam kaybı → oyun 2D yedekte sürer', async ({ page }) => {
   await page.goto('/games/G06-01-07/game/index.html', { waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => `${document.documentElement.dataset.view}:${document.documentElement.dataset.viewReason ?? ''}`), { timeout: 45_000, message: 'görünüm:neden' }).toBe('3d:');
-  await page.evaluate(() => (document.getElementById('stage3d') as HTMLCanvasElement).getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext());
-  await expect(page.locator('html[data-view="2d"]')).toHaveCount(1);
+  // kayıp bir sonraki görevde tetiklenir: evaluate dönüşü GL işine bağlanmaz
+  await page.evaluate(() => { setTimeout(() => (document.getElementById('stage3d') as HTMLCanvasElement).getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(), 0); });
+  await expect.poll(() => page.evaluate(() => `${document.documentElement.dataset.view}:${document.documentElement.dataset.viewReason ?? ''}`), { timeout: 30_000 }).toBe('2d:context-lost');
   await page.locator('[data-ga-action="pick-big"]').tap();
   await expect(page.locator('#feedback[data-ga-confirmed="pick-big"]')).toHaveCount(1);
 });

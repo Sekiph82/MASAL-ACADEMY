@@ -142,14 +142,14 @@ export async function createView3D(opts) {
   const pizzaTex = gPizza || canvasTex(512, 512, (g, w, h) => drawPizzaTop(g, w, h, false));
   const trayTex = gTray || canvasTex(512, 512, (g, w, h) => drawPizzaTop(g, w, h, true));
   for (const [t, sx, sy] of [[pizzaTex, 0.5, 0.5], [trayTex, 1 / 2.1, 1 / 2.1]]) { t.repeat.set(sx, -sy); t.offset.set(0.5, 0.5); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; }
-  const woodTex = gWood || canvasTex(512, 512, drawWood); woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(3.2, 2.2);
+  const woodTex = gWood || canvasTex(512, 512, drawWood); woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(8, 5.4);
   const tileTex = gTile || canvasTex(512, 512, drawTiles); tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(4, 1.4);
 
   const lam = (o) => new THREE.MeshLambertMaterial(o);
   const M = {
     counter: lam({ map: woodTex, color: '#d8c6b2' }), counterEdge: lam({ color: '#8c5a3a' }), wall: lam({ map: tileTex }),
     board: lam({ map: woodTex, color: '#e0b07c' }), boardEdge: lam({ color: '#7a4a2a' }),
-    crust: lam({ color: '#c98a45' }), plate: new THREE.MeshBasicMaterial({ color: '#4a2410' }), shadow: new THREE.MeshBasicMaterial({ color: '#3b2212', transparent: true, opacity: 0.22, depthWrite: false }),
+    crust: lam({ color: '#c98a45' }), crustSel: new THREE.MeshBasicMaterial({ color: '#ffd23f' }), plate: new THREE.MeshBasicMaterial({ color: '#4a2410' }), shadow: new THREE.MeshBasicMaterial({ color: '#3b2212', transparent: true, opacity: 0.22, depthWrite: false }),
   };
   const topMat = (tex, sel) => new THREE.MeshLambertMaterial({ map: tex, emissive: sel ? '#6b3a00' : '#000000', emissiveIntensity: sel ? 0.55 : 0 });
   const TOP = { round: [topMat(pizzaTex, false), topMat(pizzaTex, true)], tray: [topMat(trayTex, false), topMat(trayTex, true)] };
@@ -159,9 +159,10 @@ export async function createView3D(opts) {
   // --- set: tezgâh, arka tezgâh, duvar, fırın/raf (üretilmiş arka plan varsa onda; kodla ikilenmez)
   const set = new THREE.Group(); scene.add(set);
   let backdrop = null;
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(16, 0.5, 8.6), [M.counterEdge, M.counterEdge, M.counter, M.counterEdge, M.counterEdge, M.counterEdge]);
-  counter.position.set(0, -0.25, 3.5); set.add(counter);
-  const ledge = new THREE.Mesh(new THREE.BoxGeometry(16, 0.55, 0.5), [M.counterEdge, M.counterEdge, M.counter, M.counterEdge, M.counter, M.counterEdge]);
+  // tezgâh kadrajdan geniş: kısa yatay/dikey ekranda kenarı ve altındaki boşluk görünmez (arka kenar z −0.8'de sabit)
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(40, 0.5, 21.6), [M.counterEdge, M.counterEdge, M.counter, M.counterEdge, M.counterEdge, M.counterEdge]);
+  counter.position.set(0, -0.25, 10); set.add(counter);
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(40, 0.55, 0.5), [M.counterEdge, M.counterEdge, M.counter, M.counterEdge, M.counter, M.counterEdge]);
   ledge.position.set(0, 0.0, -1.0); set.add(ledge);
   if (gBack) {
     // arka plan görseli: duvarın tamamı (fırın, raflar resimde) — kodla fırın/raf çizilmez
@@ -281,7 +282,7 @@ export async function createView3D(opts) {
   let S = null, won = false, pulse = null, dirty = true, alive = true, paused = false;
   let lastActive = performance.now(); // ortam animasyonu son etkileşimden 8 sn sonra uyur (pil/ısı); dokunuşla uyanır
   const IDLE_MS = 8000;
-  let wasStill = false;
+  let wasStill = false, lost = false;
   const sel = (p, i) => !!S && (S.sel[p] || []).includes(i);
 
   function resize(box, w, h) {
@@ -305,6 +306,7 @@ export async function createView3D(opts) {
     for (const sl of slices) {
       const tray = sl.mesh.userData.tray;
       sl.mesh.material[0] = sel(sl.p, sl.i) ? TOP[tray ? 'tray' : 'round'][1] : TOP[tray ? 'tray' : 'round'][0];
+      sl.mesh.material[1] = sel(sl.p, sl.i) ? M.crustSel : M.crust; // seçili dilimin kenarı parlak sarı: yalnız kalkma değil, renkle de ayrılır
     }
     if (cardMats) {
       const ci = (S.ti * 3 + S.li) % 4;
@@ -336,7 +338,8 @@ export async function createView3D(opts) {
     if (a) onTap(a);
   });
 
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); alive = false; onLost && onLost(); });
+  // bağlam kaybı olayının içinde GL kaynakları serbest bırakılmaz (yazılım GL'de kilitlenme); 2D geçişi sonraki göreve ertelenir
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); alive = false; lost = true; setTimeout(() => onLost && onLost(), 0); });
   document.addEventListener('visibilitychange', () => { paused = document.hidden; });
 
   // --- kare döngüsü + FPS ölçer (kademe düşürme; geri yükseltme yok → salınım yok)
@@ -415,6 +418,6 @@ export async function createView3D(opts) {
     },
     tier: () => tier,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, tier, dpr: renderer.getPixelRatio(), generated: { pizza: !!gPizza, tray: !!gTray, wood: !!gWood, tile: !!gTile, backdrop: !!gBack, cards: !!gCards } }),
-    dispose() { alive = false; renderer.dispose(); },
+    dispose() { alive = false; if (!lost) renderer.dispose(); },
   };
 }

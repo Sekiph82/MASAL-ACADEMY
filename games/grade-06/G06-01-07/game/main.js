@@ -538,10 +538,11 @@
   // dokunuş kaybolmaz (yavaş cihazda 3D yükleme sürerken yarış yok).
   let booting = true;
   function render() {
-    if (booting) return;
     const S = K.S;
     const legal = K.api.legalActions();
-    layoutHotspots(S, legal);
+    // görünüm kararı (3D/2D) verilene dek sahne üstü dokunma vekilleri kurulmaz (konumları görünüme bağlı);
+    // defter, araçlar ve hedef satırı hemen çizilir
+    if (!booting) layoutHotspots(S, legal);
     if (view) view.update(S, { won: K.api.status() === 'won', pulse });
     renderNotebook(S, legal);
     renderTools(S, legal);
@@ -572,6 +573,7 @@
   K.api.reset(seed);
   addEventListener('resize', () => { resize(); render(); });
   resize();
+  render(); // açılış: defter + HUD + hedef satırı; sahne vekilleri görünüm kararından sonra
 
   // ------------------------------------------------------------ 3D ana görünüm / 2D teknik yedek
   const root = document.documentElement;
