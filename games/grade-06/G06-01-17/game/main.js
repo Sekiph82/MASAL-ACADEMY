@@ -8,6 +8,7 @@
   const R = window.GAME_RULES;
   const K = window.GAKernel(R);
   const C = R.CONTENT;
+  const CT = (id) => (K && K.S && K.S.gen && K.S.gen[id]) || C.tasks[id]; // üretilmiş yeni ölçüm görevleri durumda saklanır
   const params = new URLSearchParams(location.search);
   const FAST = params.has('fast');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -144,7 +145,7 @@
   function layoutFor(T, rot = false) {
     const ck = rot ? `${T.id}:rot` : T.id;
     if (layoutCache.has(ck)) return layoutCache.get(ck);
-    const c = C.tasks[T.id];
+    const c = CT(T.id);
     // döndürülmüş parsel: kenarlar yer değiştirir (öğrencinin ⟳ eylemi dünyada gerçekten çevirir)
     const ent = Object.entries(c.plots || {}).map(([id, p]) => [id, rot && p.shape === 'rect' ? { ...p, w: p.h, h: p.w } : p]);
     const karo = T.steps.find((s) => s.karo);
@@ -170,7 +171,7 @@
     const lv = R.level(S);
     const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
     if (S.done || M.exam) return M;
-    const T = R.task(S); const st = R.step(S); const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate)); const c = C.tasks[T.id];
+    const T = R.task(S); const st = R.step(S); const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate)); const c = CT(T.id);
     M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer;
     const before = T.steps.slice(0, S.si);
     const e = S.lastError?.code || null;
@@ -357,7 +358,7 @@
     const n = Number(v) || 0;
     M.props.push({ key: 'truck', model: 'truck', pos: [L.half.x + 3.2, 0.6], s: 1.1, state: 'idle', text: null, anim: 'drive' });
     for (let k = 0; k < Math.min(n, 10); k++) M.props.push({ key: `crate${k}`, model: 'crate', pos: [L.half.x + 2.2 + (k % 3) * 0.9, 1.6 + Math.floor(k / 3) * 0.9], s: 0.42, state: 'idle', text: null });
-    const q = (C.tasks[R.task(K.S).id]?.question || ''); const u = /rulo/i.test(q) ? 'rulo' : /paket/i.test(q) ? 'paket' : /kutu/i.test(q) ? 'kutu' : /torba|çuval/i.test(q) ? 'torba' : 'kasa';
+    const q = (CT(R.task(K.S).id)?.question || ''); const u = /rulo/i.test(q) ? 'rulo' : /paket/i.test(q) ? 'paket' : /kutu/i.test(q) ? 'kutu' : /torba|çuval/i.test(q) ? 'torba' : 'kasa';
     M.labels.push({ text: n ? t('ui.crates', { n, u }) : t('ui.cratesEmpty', { u }), pos: [L.half.x + 3.2, 2.2, -1.8], cls: 'order big' });
     const unit = it0.toW(0, 0);
     void unit;
@@ -506,7 +507,7 @@
     book.replaceChildren();
     if (S.done) { const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('ending.won'); book.append(p); return; }
     const ids = new Set(legal.map((a) => a.id));
-    const T = R.task(S); const st = R.step(S); const c = C.tasks[T.id]; const exam = R.level(S).part === 'exam';
+    const T = R.task(S); const st = R.step(S); const c = CT(T.id); const exam = R.level(S).part === 'exam';
     const h = document.createElement('h2'); h.textContent = c.title; book.append(h);
     const q = document.createElement('p'); q.className = 'question'; q.textContent = c.question; book.append(q);
     const stp = document.createElement('p'); stp.className = 'step-label'; stp.textContent = t('ui.stepOf', { i: S.si + 1, n: T.steps.length, label: st.label }); book.append(stp);
@@ -544,7 +545,7 @@
     const lv = R.level(S);
     $('level').textContent = t('hud.level', { n: lv.n, sec: t(`section.${SECTION(lv)}`), phase: t(`phase.${lv.phase}`) });
     $('goal').textContent = lv.title;
-    $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, lv.taskIds.length), n: lv.taskIds.length });
+    $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, S.tasks[lv.id].length), n: S.tasks[lv.id].length });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
     fb.textContent = f.text || t(f.key, { ...(f.vars || {}) });
     fb.dataset.tone = f.tone;

@@ -221,6 +221,40 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     const k = T6.steps.findIndex((x: any) => x.kind === 'tile'); expect(T6.steps[k + 1].kind).toBe('number');
   });
 
+  it('onarım zorunlu: hatalı ustalık sonraki seviyeyi açmaz; onarım → yeni ölçülerle üretilmiş görev; doğru çözüm ustalık verir', () => {
+    let gen = 0;
+    for (let li = 0; li < R.LEVELS.length; li++) {
+      const L = R.LEVELS[li]; if (!INDEP.has(L.phase) || L.part === 'exam') continue;
+      const S = fresh(4); S.unlocked = li; R.jumpTo(S, li);
+      let g = 0;
+      while (R.step(S).kind !== 'number' && g++ < 300 && S.li === li) act(S, R.solve(S, 1)[0]);
+      if (S.li !== li) continue;
+      const st = R.step(S); const wrong = st.expect === '1' ? '2' : '1';
+      for (const c of wrong) act(S, `key-${c}`); act(S, 'check');
+      while (S.li === li && g++ < 600) act(S, R.solve(S, 1)[0]);
+      expect(S.mastery[L.id]).toBe('needs_repair');
+      expect(S.unlocked).toBe(li); // sonraki seviye kilitli
+      // onarım seviyesini (varsa) bitir → aynı seviyeye yeni ölçülerle dönülür
+      while (S.li !== li && g++ < 3000 && R.status(S) === 'playing') act(S, R.solve(S, 1)[0]);
+      expect(S.li).toBe(li);
+      const ids = S.tasks[L.id].map((x: any) => x.id);
+      expect(ids.some((x: string) => L.taskIds.includes(x))).toBe(false);
+      for (const id of ids) if (S.gen[id]) {
+        gen++;
+        const c = S.gen[id]; const p = c.plots.p1; const want = R.plotArea(p);
+        for (const x of S.tasks[L.id].find((q: any) => q.id === id).steps) if (x.kind === 'number' && x.act === 'order') {
+          expect(Number(x.expect)).toBe(want);
+          for (const tp of x.traps) expect(tp.value).not.toBe(x.expect);
+        }
+        expect(c.question).not.toMatch(/MEB/);
+      }
+      while (S.li === li && g++ < 4000) act(S, R.solve(S, 1)[0]);
+      expect(S.mastery[L.id]).toBe('mastered');
+      expect(S.unlocked).toBeGreaterThan(li);
+    }
+    expect(gen).toBeGreaterThan(10);
+  });
+
   it('yardımlı doğru çözüm bağımsız başarı sayılmaz', () => {
     const S = fresh(5); const li = 2; S.unlocked = li; R.jumpTo(S, li);
     expect(act(S, 'hint')).toBe(true);

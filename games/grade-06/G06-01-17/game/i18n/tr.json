@@ -174,5 +174,7 @@
   "ui.cutTurn": "⟲ Yön değiştir",
   "ui.rotate": "⟳ Parseli döndür",
   "fb.rotated": "Parsel çeyrek tur döndü: sıralar ve sütunlar yer değiştirdi. Kare sayısı değişti mi?",
-  "do.cutDrag": "Makası sürükle: şerit 1 m adımlarla kayar. Her parça dikdörtgen olacak yeri bul, sonra ✂ makasa dokun."
+  "do.cutDrag": "Makası sürükle: şerit 1 m adımlarla kayar. Her parça dikdörtgen olacak yeri bul, sonra ✂ makasa dokun.",
+  "fb.repairNow": "Bu seviyede bir hata kaldı. Önce “{title}” atölyesinde onaralım; sonra aynı seviyeyi yeni ölçülerle tekrar deneyeceksin.",
+  "fb.retakeNow": "Yeniden ölçüm: aynı beceri, hiç görmediğin yeni ölçüler. Bu kez yardımsız ve hatasız dene."
 }

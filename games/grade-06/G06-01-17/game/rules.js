@@ -170,8 +170,8 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(t.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
-  function buildTask(t, tid) {
-    const c = C.tasks[tid];
+  function buildTask(t, tid, cc) {
+    const c = cc || C.tasks[tid];
     const T = { id: tid, unit: c.level, help: c.help, codes: [...codesOf(c.interaction)].sort(), steps: buildSteps(c) };
     for (const st of T.steps) if (st.kind === 'choice' && !st.inspect && !st.shear) st.options = shuffle(t, st.options);
     for (const st of T.steps) if (st.kind === 'sort') st.items = shuffle(t, st.items);
@@ -189,11 +189,72 @@
     if (!ids.length) ids = LEVELS.slice(0, li).filter((x) => x.part === 'master' || x.part === 'case').slice(-3).flatMap((x) => x.taskIds);
     return ids.filter((x) => !own.has(x));
   }
-  function retakeTasks(S, li) { // hatadan sonra aynı seviyeye dönüşte farklı görev kimlikleri (deterministik dönüş + karıştırma)
+  // ------------------------------------------------------------ yeni ölçüm görevi üreteci
+  // Onarımdan sonra seviye, görülmemiş ölçülerle yeniden ölçülür: seviyenin şablonundan (parsel biçimi / ters problem) tohumla
+  // yeni boyut üretilir; cevap ve tuzaklar kural motorunda (plotArea / evalExpr) hesaplanır. Özgün içeriktir, MEB sorusu değildir.
+  const PLACES = ['fırın bahçesi', 'okul bahçesi', 'oyun parkı', 'pazar yeri', 'otopark', 'kütüphane avlusu', 'spor sahası', 'bostan'];
+  function templateOf(L) {
+    for (const tid of L.taskIds) {
+      const c = C.tasks[tid]; const fl = flat(c.interaction);
+      const p = c.plots && Object.values(c.plots)[0];
+      if (fl.some((x) => x.act === 'resize') && p && p.shape === 'rect') return 'inverse';
+      if (p && ['rect', 'L', 'pool', 'tri', 'para'].includes(p.shape)) return p.shape;
+    }
+    return null;
+  }
+  function genTask(rnd, L, k, n) {
+    const kind = templateOf(L); if (!kind) return null;
+    const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+    const place = PLACES[ri(0, PLACES.length - 1)]; const id = `y${L.n}-${k}-${n}`;
+    const trap = (value, error, answer) => (value !== answer ? { value, error } : null);
+    let plots, steps, question;
+    if (kind === 'rect' || kind === 'inverse') {
+      let w = ri(6, 14), h = ri(3, 11); if (w === h) h = h > 3 ? h - 1 : h + 2;
+      plots = { p1: { shape: 'rect', w, h, unit: 'm' } }; const A = w * h;
+      if (kind === 'inverse') {
+        question = `Yeni ölçüm: ${place} ${A} m² olacak; bir kenarı ${w} m. Kazığı sürükleyerek diğer kenarı bul.`;
+        steps = [{ type: 'sayi', label: 'Eksik kenar (m)', act: 'resize', plot: 'p1', expr: `A('p1') / ${w}`, traps: [trap(A - w, 'E_INVERSE', h), trap(A * w, 'E_INVERSE', h)].filter(Boolean) }];
+      } else {
+        question = `Yeni ölçüm: ${place} ${w} m × ${h} m. Çim siparişini m² olarak yaz.`;
+        steps = [{ type: 'alan', label: 'Çim siparişi (m²)', act: 'order', plot: 'p1', traps: [trap(2 * (w + h), 'E_PERIMETER', A), trap(w + h, 'E_ADD_SIDES', A)].filter(Boolean) }];
+      }
+    } else if (kind === 'L') {
+      const w = ri(8, 14), h = ri(6, 10), nw = ri(2, w - 4), nh = ri(2, h - 3);
+      plots = { p1: { shape: 'L', w, h, nw, nh, unit: 'm' } }; const A = w * h - nw * nh;
+      const wrong = [1, 2, 3, w - nw - 2, w - nw + 1].find((x) => x > 0 && x < w && x !== w - nw);
+      question = `Yeni ölçüm: ${place} L biçiminde: ${w} m × ${h} m'lik dikdörtgenin sağ üst köşesinden ${nw} m × ${nh} m'lik parça yol olmuş. Parseli iki dikdörtgene kes, sonra toplam alanı yaz.`;
+      steps = [{ type: 'kesim', label: 'Kesim', act: 'cut', plot: 'p1', options: [{ id: 'a', text: `Dikey kesim (soldan ${w - nw} m)`, correct: true }, { id: 'b', text: `Dikey kesim (soldan ${wrong} m)`, error: 'E_BAD_CUT' }] },
+        { type: 'alan', label: 'Toplam alan (m²)', act: 'order', plot: 'p1', traps: [trap(w * h, 'E_BOUNDING_BOX', A), trap((w - nw) * h, 'E_PIECE_ONLY', A), trap((w - nw) * h + w * (h - nh), 'E_OVERLAP', A)].filter(Boolean) }];
+    } else if (kind === 'pool') {
+      const w = ri(10, 18), h = ri(8, 13), nw = ri(2, w - 6), nh = ri(2, h - 5);
+      plots = { p1: { shape: 'pool', w, h, nw, nh, unit: 'm' } }; const A = w * h - nw * nh;
+      question = `Yeni ölçüm: ${place} ${w} m × ${h} m; ortasında ${nw} m × ${nh} m havuz var. Havuzun üstüne çim olmaz. Çim alanını yaz.`;
+      steps = [{ type: 'alan', label: 'Çim alanı (m²)', act: 'order', plot: 'p1', traps: [trap(w * h, 'E_HOLE_IGNORED', A), trap(w * h + nw * nh, 'E_HOLE_ADDED', A)].filter(Boolean) }];
+    } else if (kind === 'tri') {
+      let b = ri(4, 14), h = ri(3, 10); if ((b * h) % 2) b += 1;
+      plots = { p1: { shape: 'tri', b, h, unit: 'm' } }; const A = (b * h) / 2;
+      question = `Yeni ölçüm: ${place} köşesinde üçgen çiçeklik; tabanı ${b} m, yüksekliği ${h} m. Üçgenin alanını yaz.`;
+      steps = [{ type: 'alan', label: 'Alan (m²)', act: 'order', plot: 'p1', traps: [trap(b * h, 'E_NO_HALF', A), trap(b + h, 'E_ADD_SIDES', A)].filter(Boolean) }];
+    } else if (kind === 'para') {
+      const [o, h, s] = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13]][ri(0, 4)]; const b = ri(6, 14);
+      plots = { p1: { shape: 'para', b, h, s, unit: 'm' } }; const A = b * h; void o;
+      question = `Yeni ölçüm: ${place} paralelkenar biçiminde; tabanı ${b} m, eğik kenarı ${s} m, yüksekliği ${h} m. Alanını yaz.`;
+      steps = [{ type: 'alan', label: 'Alan (m²)', act: 'order', plot: 'p1', traps: [trap(b * s, 'E_SLANT_SIDE', A), trap(2 * (b + s), 'E_PERIMETER', A)].filter(Boolean) }];
+    }
+    const base = C.tasks[L.taskIds[0]];
+    return { id, gen: true, level: L.content, phase: 'independent', title: `Yeni Ölçüm ${n + 1}: ${place[0].toLocaleUpperCase('tr')}${place.slice(1)}`, question, plots,
+      interaction: { type: 'adimli', steps }, help: base.help, hints: [], feedback: {}, source: { kind: 'generated' } };
+  }
+  function retakeTasks(S, li) { // hatadan sonra aynı seviyeye dönüşte farklı görevler: önce şablondan üretilmiş yeni ölçüler, yoksa görülmemiş görev havuzu
     const L = LEVELS[li]; const k = S.retake[L.id]; const pool = retakePool(li); const n = L.taskIds.length;
-    if (!pool.length) return;
-    let seed = (k * 7919 + li * 104729) >>> 0;
+    let seed = ((S.seed0 || 1) * 31 + k * 7919 + li * 104729) >>> 0;
     const t = { rand: () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } };
+    if (L.part !== 'exam' && templateOf(L)) {
+      S.gen = S.gen || {}; const out = [];
+      for (let i = 0; i < n; i++) { const c = genTask(t.rand, L, k, i); if (!c) break; S.gen[c.id] = c; out.push(buildTask(t, c.id, c)); }
+      if (out.length === n) { S.tasks[L.id] = out; return; }
+    }
+    if (!pool.length) return;
     const start = ((k - 1) * n) % pool.length; const ids = [];
     for (let i = 0; ids.length < n && i < pool.length; i++) ids.push(pool[(start + i) % pool.length]);
     for (const x of L.taskIds) if (ids.length < n && !ids.includes(x)) ids.push(x);
@@ -204,7 +265,7 @@
   const level = (S) => LEVELS[S.li];
   const task = (S) => S.tasks[level(S).id][S.ti];
   const step = (S) => task(S).steps[S.si];
-  const content = (S) => C.tasks[task(S).id];
+  const content = (S) => (S.gen && S.gen[task(S).id]) || C.tasks[task(S).id];
   const INDEPENDENT = new Set(['independent', 'exam', 'advanced']);
   const independent = (S) => INDEPENDENT.has(level(S).phase);
   const maxHint = (S) => (independent(S) ? 0 : HELPFUL[task(S).help] ?? 0);
@@ -253,7 +314,7 @@
     S.solved[task(S).id] = !S.taskWrong && S.taskHint === 0 ? 'clean' : 'done';
     if (level(S).part !== 'exam') S.built.push(task(S).id); // biten parsel kasabaya bir bina olarak eklenir
     emit(S, { type: 'served', payload: null });
-    if (S.ti + 1 < level(S).taskIds.length) { S.ti += 1; resetTask(S); S.feedback = { key: 'fb.nextTask', tone: 'ok' }; return; }
+    if (S.ti + 1 < S.tasks[level(S).id].length) { S.ti += 1; resetTask(S); S.feedback = { key: 'fb.nextTask', tone: 'ok' }; return; }
     const lv = level(S);
     S.completed[lv.id] = true;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: run.total, tasksCorrect: run.correct, tasksIndependentCorrect: run.independent } });
@@ -262,7 +323,15 @@
     const errs = Object.entries(run.errors).sort((a, b) => b[1] - a[1]);
     S.mastery[lv.id] = INDEPENDENT.has(lv.phase) ? (run.independent === run.total && run.total >= 2 ? 'mastered' : 'needs_repair') : S.mastery[lv.id] || null;
     S.repair = INDEPENDENT.has(lv.phase) && errs.length ? { code: errs[0][0], levelId: ERROR_TO_LEVEL[errs[0][0]] } : null;
-    if (S.mastery[lv.id] === 'needs_repair') { S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1; }
+    if (S.mastery[lv.id] === 'needs_repair') {
+      S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
+      // Onarım zorunlu: sonraki seviye açılmaz. Önce hatanın öğretici seviyesi, sonra aynı seviye yeni ölçülerle.
+      const ri = S.repair ? LEVELS.findIndex((l) => l.id === S.repair.levelId) : -1;
+      if (ri >= 0 && ri !== S.li && !S.after) { S.after = { retake: S.li }; startLevel(S, ri); S.feedback = { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title } }; return; }
+      startLevel(S, S.li); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return;
+    }
+    if (S.after && S.after.retake != null && S.after.retake !== S.li) { const r = S.after.retake; S.after = null; startLevel(S, r); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return; }
+    if (S.after && S.after.retake === S.li) S.after = null;
     if (S.li + 1 < LEVELS.length) { S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = S.repair ? { key: 'fb.levelUpRepair', tone: 'info', vars: { title: LEVELS.find((l) => l.id === S.repair.levelId).title } } : { key: 'fb.levelUp', tone: 'ok' }; }
     else { S.done = true; S.feedback = { key: 'ending.won', tone: 'ok' }; }
   }
@@ -311,7 +380,7 @@
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, evalExpr,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0 };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null };
       startLevel(S, 0);
       S.events = [];
       return S;
