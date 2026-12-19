@@ -1,0 +1,911 @@
+{
+ "decided": "2026-12-19",
+ "by": "Claude (sahip yetkisi: \"bunlara da karar ver ve kaydet\")",
+ "modes": {
+  "3D": "gerçek 3D: eğik yörünge kamerası, dokunmatik döndür/yakınlaştır, CC0 glTF modeller, fiziksel eylem",
+  "2.5D": "sabit eğik/izometrik kamera (serbest döndürme yok), 3D model ya da önceden işlenmiş görsel, derinlik sıralı sahne, karakterler ve mekânlar",
+  "2D": "düz ama cilalı, resimli ve animasyonlu; kesin sembol/metin/nota/grafik/sayı doğrusu gerektiren oyunlar"
+ },
+ "games": [
+  {
+   "id": "G06-01-01",
+   "name": "Faktör Fabrikası",
+   "topic": "Çarpanlar",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-02",
+   "name": "Tren İstasyonu",
+   "topic": "Katlar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-03",
+   "name": "Sayı Kasası",
+   "topic": "Bölünebilme",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-04",
+   "name": "Asal Gezegen",
+   "topic": "Asal sayılar",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-05",
+   "name": "Hazine Paylaşımı",
+   "topic": "Ortak bölenler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-06",
+   "name": "Festival Planlayıcısı",
+   "topic": "Ortak katlar",
+   "view": "2D"
+  },
+  {
+   "id": "G06-01-07",
+   "name": "Pizza İmparatorluğu",
+   "topic": "Kesir kavramı",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-08",
+   "name": "Pastane Ustası",
+   "topic": "Kesir işlemleri",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-09",
+   "name": "Süpermarket",
+   "topic": "Ondalık sayılar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-10",
+   "name": "İndirim Avcısı",
+   "topic": "Yüzde",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-11",
+   "name": "Sayı Gezgini",
+   "topic": "Sayı doğrusu",
+   "view": "2D"
+  },
+  {
+   "id": "G06-01-12",
+   "name": "Robot Kodları",
+   "topic": "Cebirsel ifadeler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-13",
+   "name": "Kristal Madeni",
+   "topic": "Örüntüler",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-14",
+   "name": "Denge Ustası",
+   "topic": "Eşitlik",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-15",
+   "name": "Lazer Labirenti",
+   "topic": "Açılar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-16",
+   "name": "Şekil Atölyesi",
+   "topic": "Geometrik şekiller",
+   "view": "2D"
+  },
+  {
+   "id": "G06-01-17",
+   "name": "Şehir Mimarı",
+   "topic": "Alan",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-18",
+   "name": "Bahçe Tasarımcısı",
+   "topic": "Çevre",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-19",
+   "name": "Köprü Mühendisi",
+   "topic": "Uzunluk",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-20",
+   "name": "Araştırma Dedektifi",
+   "topic": "Veri toplama",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-01-21",
+   "name": "Haber Merkezi",
+   "topic": "Grafikler",
+   "view": "2D"
+  },
+  {
+   "id": "G06-01-22",
+   "name": "Takım Menajeri",
+   "topic": "Aritmetik ortalama",
+   "view": "2D"
+  },
+  {
+   "id": "G06-01-23",
+   "name": "Şans Laboratuvarı",
+   "topic": "Olasılık",
+   "view": "3D"
+  },
+  {
+   "id": "G06-01-24",
+   "name": "Matematik Adası",
+   "topic": "Karma problemler",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-01",
+   "name": "Uzay Kaptanı",
+   "topic": "Güneş sistemi",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-02",
+   "name": "Gölge Avcısı",
+   "topic": "Güneş tutulması",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-03",
+   "name": "Ay Görevi",
+   "topic": "Ay tutulması",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-04",
+   "name": "Kuvvet Arenası",
+   "topic": "Kuvvet",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-05",
+   "name": "Roket Mühendisi",
+   "topic": "Bileşke kuvvet",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-06",
+   "name": "Yarış Mühendisi",
+   "topic": "Sürat",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-07",
+   "name": "Trafik Kontrolü",
+   "topic": "Hareket",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-02-08",
+   "name": "Mikro Yolculuk",
+   "topic": "Vücut sistemleri",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-09",
+   "name": "Yaşam Bahçesi",
+   "topic": "Üreme ve gelişme",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-10",
+   "name": "Beyin Komuta Merkezi",
+   "topic": "Sinir sistemi",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-11",
+   "name": "Vücut Kontrolü",
+   "topic": "Denetleyici sistemler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-02-12",
+   "name": "Işık Dedektifi",
+   "topic": "Işık",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-13",
+   "name": "Aynalar Sarayı",
+   "topic": "Yansıma",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-14",
+   "name": "Renk Laboratuvarı",
+   "topic": "Renkler",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-15",
+   "name": "Atom Atölyesi",
+   "topic": "Madde",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-16",
+   "name": "Buz Krallığı",
+   "topic": "Hâl değişimi",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-17",
+   "name": "Batıyor mu?",
+   "topic": "Yoğunluk",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-18",
+   "name": "Termal Mühendis",
+   "topic": "Isı",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-19",
+   "name": "Ekolojik Ev",
+   "topic": "Yalıtım",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-20",
+   "name": "Karanlık Şehir",
+   "topic": "Elektrik devreleri",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-02-21",
+   "name": "Devre Mühendisi",
+   "topic": "Elektriksel direnç",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-02-22",
+   "name": "Elektrik Dedektifi",
+   "topic": "İletken ve yalıtkan",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-02-23",
+   "name": "Yeşil Dünya",
+   "topic": "Çevre",
+   "view": "3D"
+  },
+  {
+   "id": "G06-02-24",
+   "name": "Genç Bilim İnsanı",
+   "topic": "Bilimsel yöntem",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-01",
+   "name": "Kelime Dedektifi",
+   "topic": "Sözcükte anlam",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-02",
+   "name": "İki Anlamlı Dünya",
+   "topic": "Gerçek ve mecaz",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-03",
+   "name": "Kelime Eşleştirme",
+   "topic": "Eş ve zıt anlam",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-04",
+   "name": "Deyimler Ülkesi",
+   "topic": "Deyimler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-05",
+   "name": "Bilgelik Hazinesi",
+   "topic": "Atasözleri",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-06",
+   "name": "Mesaj Dedektifi",
+   "topic": "Cümlede anlam",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-07",
+   "name": "Olay Zinciri",
+   "topic": "Neden-sonuç",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-08",
+   "name": "Görev Planlayıcısı",
+   "topic": "Amaç-sonuç",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-09",
+   "name": "Gizli Mesaj",
+   "topic": "Paragraf",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-10",
+   "name": "Hikâye Dedektifi",
+   "topic": "Ana fikir",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-11",
+   "name": "Kanıt Avcısı",
+   "topic": "Yardımcı fikir",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-12",
+   "name": "Yazarlar Kulübü",
+   "topic": "Metin türleri",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-13",
+   "name": "Sözcük Şehri",
+   "topic": "İsimler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-14",
+   "name": "Karakter Tasarımcısı",
+   "topic": "Sıfatlar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-15",
+   "name": "Kim Kimdir?",
+   "topic": "Zamirler",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-16",
+   "name": "Kelime Fabrikası",
+   "topic": "Kök ve ekler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-03-17",
+   "name": "Editör Masal",
+   "topic": "Yazım",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-18",
+   "name": "Noktalama Polisi",
+   "topic": "Noktalama",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-19",
+   "name": "Radyo Dedektifi",
+   "topic": "Dinleme",
+   "view": "2D"
+  },
+  {
+   "id": "G06-03-20",
+   "name": "Hikâye Stüdyosu",
+   "topic": "Yazma",
+   "view": "2D"
+  },
+  {
+   "id": "G06-04-01",
+   "name": "My Daily Adventure",
+   "topic": "Günlük yaşam",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-02",
+   "name": "Time Traveller",
+   "topic": "Saatler",
+   "view": "2D"
+  },
+  {
+   "id": "G06-04-03",
+   "name": "Breakfast Café",
+   "topic": "Yiyecekler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-04",
+   "name": "Restaurant Manager",
+   "topic": "Restoran",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-05",
+   "name": "City Explorer",
+   "topic": "Şehir",
+   "view": "3D"
+  },
+  {
+   "id": "G06-04-06",
+   "name": "Find Your Way",
+   "topic": "Yol tarifi",
+   "view": "3D"
+  },
+  {
+   "id": "G06-04-07",
+   "name": "Weather Reporter",
+   "topic": "Hava durumu",
+   "view": "2D"
+  },
+  {
+   "id": "G06-04-08",
+   "name": "Emotion Island",
+   "topic": "Duygular",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-09",
+   "name": "Career Town",
+   "topic": "Meslekler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-10",
+   "name": "Holiday Adventure",
+   "topic": "Tatil",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-11",
+   "name": "Time Machine",
+   "topic": "Geçmiş zaman",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-12",
+   "name": "Monster Challenge",
+   "topic": "Karşılaştırmalar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-13",
+   "name": "Magic Library",
+   "topic": "Kitaplar",
+   "view": "2D"
+  },
+  {
+   "id": "G06-04-14",
+   "name": "Save the Planet",
+   "topic": "Çevre",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-15",
+   "name": "Shopping Challenge",
+   "topic": "Alışveriş",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-16",
+   "name": "Wildlife Explorer",
+   "topic": "Hayvanlar",
+   "view": "3D"
+  },
+  {
+   "id": "G06-04-17",
+   "name": "Word Factory",
+   "topic": "Kelime bilgisi",
+   "view": "2D"
+  },
+  {
+   "id": "G06-04-18",
+   "name": "Secret Agent",
+   "topic": "Dinleme",
+   "view": "2D"
+  },
+  {
+   "id": "G06-04-19",
+   "name": "English Traveller",
+   "topic": "Konuşma",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-04-20",
+   "name": "Sentence Builder",
+   "topic": "Cümle kurma",
+   "view": "2D"
+  },
+  {
+   "id": "G06-05-01",
+   "name": "Toplum Mimarı",
+   "topic": "Birey ve toplum",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-02",
+   "name": "Adalet Merkezi",
+   "topic": "Hak ve sorumluluklar",
+   "view": "2D"
+  },
+  {
+   "id": "G06-05-03",
+   "name": "Kültür Yolculuğu",
+   "topic": "Kültürel değerler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-04",
+   "name": "Zaman Makinesi",
+   "topic": "Türk tarihi",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-05",
+   "name": "Bozkır Macerası",
+   "topic": "Orta Asya",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-06",
+   "name": "İpek Yolu",
+   "topic": "Ticaret yolları",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-07",
+   "name": "Medeniyet Kurucusu",
+   "topic": "Medeniyetler",
+   "view": "3D"
+  },
+  {
+   "id": "G06-05-08",
+   "name": "Harita Kaptanı",
+   "topic": "Coğrafi konum",
+   "view": "3D"
+  },
+  {
+   "id": "G06-05-09",
+   "name": "İklim Dedektifi",
+   "topic": "İklim",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-10",
+   "name": "Coğrafya Kâşifi",
+   "topic": "Yeryüzü şekilleri",
+   "view": "3D"
+  },
+  {
+   "id": "G06-05-11",
+   "name": "Kaynak Yöneticisi",
+   "topic": "Doğal kaynaklar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-12",
+   "name": "Genç Girişimci",
+   "topic": "Ekonomi",
+   "view": "2D"
+  },
+  {
+   "id": "G06-05-13",
+   "name": "Ticaret Kasabası",
+   "topic": "Üretim ve tüketim",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-14",
+   "name": "Şehir Meclisi",
+   "topic": "Demokrasi",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-15",
+   "name": "Gelecek Laboratuvarı",
+   "topic": "Bilim ve teknoloji",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-05-16",
+   "name": "Dünya Elçisi",
+   "topic": "Uluslararası ilişkiler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-06-01",
+   "name": "Tarih Yolculuğu",
+   "topic": "Peygamberler",
+   "view": "2D"
+  },
+  {
+   "id": "G06-06-02",
+   "name": "Bilgi Kütüphanesi",
+   "topic": "İlahi kitaplar",
+   "view": "2D"
+  },
+  {
+   "id": "G06-06-03",
+   "name": "Bilgi Haritası",
+   "topic": "İbadet bilgisi",
+   "view": "2D"
+  },
+  {
+   "id": "G06-06-04",
+   "name": "Zaman ve Bilgi",
+   "topic": "Namaz",
+   "view": "2D"
+  },
+  {
+   "id": "G06-06-05",
+   "name": "Kavram Adası",
+   "topic": "Temel dinî kavramlar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-06-06",
+   "name": "Sağlıklı Seçimler",
+   "topic": "Zararlı alışkanlıklardan korunma",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-06-07",
+   "name": "İyilik Şehri",
+   "topic": "Yardımlaşma",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-06-08",
+   "name": "Karar Yolculuğu",
+   "topic": "Ahlaki değerler",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-06-09",
+   "name": "Kültür Müzesi",
+   "topic": "Kültürel miras",
+   "view": "3D"
+  },
+  {
+   "id": "G06-06-10",
+   "name": "Bilgi Hazinesi",
+   "topic": "Genel tekrar",
+   "view": "2D"
+  },
+  {
+   "id": "G06-07-01",
+   "name": "Bilgisayar Toplama",
+   "topic": "Donanım",
+   "view": "3D"
+  },
+  {
+   "id": "G06-07-02",
+   "name": "Sistem Ustası",
+   "topic": "İşletim sistemleri",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-07-03",
+   "name": "Dijital Arşiv",
+   "topic": "Dosya yönetimi",
+   "view": "2D"
+  },
+  {
+   "id": "G06-07-04",
+   "name": "Ağ Mühendisi",
+   "topic": "İnternet",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-07-05",
+   "name": "Siber Dedektif",
+   "topic": "Güvenli internet",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-07-06",
+   "name": "Dijital Dünya",
+   "topic": "Dijital vatandaşlık",
+   "view": "2D"
+  },
+  {
+   "id": "G06-07-07",
+   "name": "Şifre Kalesi",
+   "topic": "Şifre güvenliği",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-07-08",
+   "name": "Robot Labirenti",
+   "topic": "Algoritmalar",
+   "view": "3D"
+  },
+  {
+   "id": "G06-07-09",
+   "name": "Robot Fabrikası",
+   "topic": "Döngüler",
+   "view": "3D"
+  },
+  {
+   "id": "G06-07-10",
+   "name": "Karar Robotu",
+   "topic": "Koşullar",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-07-11",
+   "name": "Bug Hunter",
+   "topic": "Hata ayıklama",
+   "view": "2D"
+  },
+  {
+   "id": "G06-07-12",
+   "name": "Mini Oyun Stüdyosu",
+   "topic": "Blok kodlama",
+   "view": "2D"
+  },
+  {
+   "id": "G06-08-01",
+   "name": "Renk Sihirbazı",
+   "topic": "Renk teorisi",
+   "view": "2D"
+  },
+  {
+   "id": "G06-08-02",
+   "name": "Tasarım Stüdyosu",
+   "topic": "Renk uyumu",
+   "view": "2D"
+  },
+  {
+   "id": "G06-08-03",
+   "name": "3D Sokak",
+   "topic": "Perspektif",
+   "view": "3D"
+  },
+  {
+   "id": "G06-08-04",
+   "name": "Sanat Yönetmeni",
+   "topic": "Kompozisyon",
+   "view": "2D"
+  },
+  {
+   "id": "G06-08-05",
+   "name": "Gölge Atölyesi",
+   "topic": "Işık ve gölge",
+   "view": "3D"
+  },
+  {
+   "id": "G06-08-06",
+   "name": "Desen Fabrikası",
+   "topic": "Desen",
+   "view": "2D"
+  },
+  {
+   "id": "G06-08-07",
+   "name": "Sanat Müzesi",
+   "topic": "Sanat tarihi",
+   "view": "3D"
+  },
+  {
+   "id": "G06-08-08",
+   "name": "Genç Tasarımcı",
+   "topic": "Görsel tasarım",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-09-01",
+   "name": "Nota Avcısı",
+   "topic": "Notalar",
+   "view": "2D"
+  },
+  {
+   "id": "G06-09-02",
+   "name": "Ritim Ustası",
+   "topic": "Ritim",
+   "view": "2D"
+  },
+  {
+   "id": "G06-09-03",
+   "name": "Orkestra Şefi",
+   "topic": "Tempo",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-09-04",
+   "name": "Enstrüman Adası",
+   "topic": "Müzik aletleri",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-09-05",
+   "name": "Ses Laboratuvarı",
+   "topic": "Ses özellikleri",
+   "view": "2D"
+  },
+  {
+   "id": "G06-09-06",
+   "name": "Melodi Fabrikası",
+   "topic": "Melodi",
+   "view": "2D"
+  },
+  {
+   "id": "G06-09-07",
+   "name": "Dünya Müziği",
+   "topic": "Müzik kültürü",
+   "view": "2D"
+  },
+  {
+   "id": "G06-09-08",
+   "name": "Müzik Stüdyosu",
+   "topic": "Beste",
+   "view": "2D"
+  },
+  {
+   "id": "G06-10-01",
+   "name": "Spor Hakemi",
+   "topic": "Spor kuralları",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-10-02",
+   "name": "Basketbol Koçu",
+   "topic": "Basketbol",
+   "view": "3D"
+  },
+  {
+   "id": "G06-10-03",
+   "name": "Voleybol Takımı",
+   "topic": "Voleybol",
+   "view": "3D"
+  },
+  {
+   "id": "G06-10-04",
+   "name": "Takım Menajeri",
+   "topic": "Futbol",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-10-05",
+   "name": "Olimpiyat Adası",
+   "topic": "Atletizm",
+   "view": "3D"
+  },
+  {
+   "id": "G06-10-06",
+   "name": "Hareket Hazırlığı",
+   "topic": "Isınma",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-10-07",
+   "name": "Takım Kaptanı",
+   "topic": "Takım çalışması",
+   "view": "2.5D"
+  },
+  {
+   "id": "G06-10-08",
+   "name": "Spor Elçisi",
+   "topic": "Fair play",
+   "view": "2.5D"
+  }
+ ]
+}

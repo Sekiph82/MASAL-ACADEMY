@@ -11,7 +11,7 @@ Bu oturum orkestratördür: işi alt skill'lere ve taze ajanlara dağıtır, kan
 - `/masal-game <GAME_ID>` · `/masal-game next` · `/masal-game resume <GAME_ID>`
 
 ## Akış (v0.3 — sahip onayı 2026-12-19: "çözüm önerilerinin hepsini okeyliyorum… gerçekten güzel oyunlar çıksın")
-Sıra değişti: **önce oyun, sonra içerik; erken inceleme; ortak 3D şablon; tek seferde bir oyun.** Bütün yeni oyunlar gerçek 3D (masal-3d-kit §8, CC0 glTF, eğik kamera, dünya eylemleri). Düz şık yalnız bağımsız sınavda.
+Sıra değişti: **önce oyun, sonra içerik; erken inceleme; ortak 3D şablon; tek seferde bir oyun.** Görünüm türü oyuna göre: `docs/GAME_VIEW_MODES.md` (3D / 2.5D / 2D; karar 2026-12-19). 3D oyunlar gerçek 3D (masal-3d-kit §8); 2.5D sabit eğik/izometrik; 2D cilalı ve animasyonlu. Hepsinde dünya eylemi ve aynı kalite çıtası. Düz şık yalnız bağımsız sınavda.
 
 | # | Adım | Skill / ajan | Kapı |
 |---|---|---|---|
