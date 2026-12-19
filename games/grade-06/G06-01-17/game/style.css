@@ -37,7 +37,7 @@ body { margin: 0; height: 100dvh; overflow: hidden; font-family: var(--ga-font);
 #feedback[data-tone="hint"] { border-left: 8px solid #e9b949; }
 .band.bottom { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; pointer-events: none; gap: 10px; }
 #tools { display: flex; gap: 10px; flex-wrap: wrap; }
-.tool { pointer-events: auto; min-height: 52px; min-width: 52px; padding: 0 16px; border-radius: 26px; border: 2px solid #7a2e12; background: #fff7e6; color: #7a2e12; font: 700 18px var(--ga-font); cursor: pointer; }
+.tool { pointer-events: auto; min-height: 52px; min-width: 52px; padding: 0 12px; border-radius: 26px; border: 2px solid #7a2e12; background: #fff7e6; color: #7a2e12; font: 700 18px var(--ga-font); cursor: pointer; white-space: nowrap; }
 dialog { border: 0; border-radius: 22px; padding: 18px; width: min(640px, 92vw); max-height: 82vh; }
 dialog::backdrop { background: #0006; }
 #map-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; max-height: 60vh; overflow: auto; }
@@ -73,3 +73,33 @@ body { background: #bde3f4; }
 .dim { position: absolute; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 10px; background: #13324a; color: #fff;
   font: 700 clamp(18px, 1.4vw, 20px) var(--ga-font); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px #0003; }
 .dim.in { background: #7a2e12; }
+
+/* Tur 3: görev kartı, dünya nesne kartları, hata etiketleri, sınav sayfası */
+#notebook .question { margin: 0; font-size: 18px; line-height: 1.35; }
+#notebook .step-label { margin: 0; font: 700 18px var(--ga-font); color: #7a2e12; }
+#notebook .prompt { font-size: 18px; }
+.val.big { width: 100%; min-height: 52px; box-sizing: border-box; }
+#notebook .keypad { gap: 6px; }
+#notebook .keypad .key { min-height: 48px; font-size: 22px; }
+.opt.on { background: #ffe58a; border-color: #b07a00; }
+textarea.note { width: 100%; box-sizing: border-box; min-height: 110px; border: 2px solid #1d4e6f; border-radius: 14px; padding: 10px; font: 500 18px var(--ga-font); resize: vertical; }
+.rubric { margin: 0; font-size: 18px; color: #5b4a33; }
+.sign { max-width: 210px; min-width: 120px; min-height: 52px; transform: translate(-50%, 0); display: flex; flex-direction: column; gap: 2px; font-size: 18px; line-height: 1.25; }
+.sign:active { transform: translate(-50%, 3px); }
+.sign b { font-weight: 700; } .sign span { font-weight: 500; white-space: pre-line; }
+.sign.bad { background: #f6c3bc; border-color: #b3261e; color: #6b1410; }
+.sign.on { background: #ffe58a; border-color: #b07a00; }
+.sign.slip { max-width: 240px; text-align: left; font-family: ui-monospace, "Cascadia Mono", monospace; }
+.sign.lamp { border-color: #1d4e6f; }
+.sign.small { transform: translate(-50%, -50%); min-width: 0; padding: 8px 12px; }
+.nudge { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #13324a; background: #fff7e6; font: 700 28px var(--ga-font); color: #13324a; cursor: pointer; box-shadow: 0 4px 0 #13324a88; }
+.dim.order { background: #2f7d32; } .dim.big { font-size: clamp(18px, 1.6vw, 22px); padding: 4px 12px; }
+.dim.bad { background: #b3261e; } .dim.slant { background: #5b4a33; } .dim.h { background: #1d6fa5; } .dim.unit { background: #7a2e12; }
+.dim.claim { white-space: normal; max-width: 300px; text-align: center; background: #fffdf6; color: #13324a; border: 2px solid #13324a; }
+.dim.name { font-size: 18px; background: #13324a; color: #fff; }
+.dim.tag { font-size: 18px; background: #fffdf6; color: #13324a; border: 2px solid #ffcf1f; }
+html[data-exam="1"] #stage3d, html[data-exam="1"] #stage, html[data-exam="1"] #hotspots { visibility: hidden; }
+html[data-exam="1"] body { background: #f6f1e6; }
+html[data-exam="1"] #notebook { left: 50%; right: auto; transform: translateX(-50%); width: min(720px, 92vw); top: 86px; max-height: calc(100dvh - 180px); background-image: none; }
+html[data-exam="1"] .band.top { right: 0; }
+html[data-exam="1"] #feedback { right: 14px; }

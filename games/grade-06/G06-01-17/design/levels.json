@@ -2,60 +2,395 @@
   "version": 1,
   "beats": [
     {
-      "id": "unit-1",
+      "id": "G06-01-17-L01",
       "kind": "teach",
       "intendedDifficulty": 1,
       "rules": [
-        "K1",
-        "K2"
+        "K1"
       ],
       "newConcepts": [
-        "birim kare",
-        "dikdörtgen alanı = sıra × sıradaki kare"
+        "Çim Döşe: Alan = Sıra × Sıradaki Kare"
       ],
-      "goal": "Dikdörtgen parselin alanını sıra döşeyerek bul",
-      "minutes": 2
+      "goal": "Çim Döşe: Alan = Sıra × Sıradaki Kare — Öğren",
+      "minutes": 8
     },
     {
-      "id": "unit-2",
-      "kind": "teach",
-      "intendedDifficulty": 2,
+      "id": "G06-01-17-L02",
+      "kind": "apply",
+      "intendedDifficulty": 1,
       "rules": [
-        "K3"
-      ],
-      "newConcepts": [
-        "birleşik alan",
-        "parçalara ayırma"
-      ],
-      "goal": "L parseli iki dikdörtgene kes ve topla",
-      "minutes": 2
-    },
-    {
-      "id": "unit-3",
-      "kind": "teach",
-      "intendedDifficulty": 2,
-      "rules": [
-        "K4"
-      ],
-      "newConcepts": [
-        "kalan alan"
-      ],
-      "goal": "Havuzlu parkta çim alanı = bütün − havuz",
-      "minutes": 2
-    },
-    {
-      "id": "unit-4",
-      "kind": "test",
-      "intendedDifficulty": 3,
-      "rules": [
-        "K1",
-        "K2",
-        "K3",
-        "K4"
+        "K1"
       ],
       "newConcepts": [],
-      "goal": "Görülmemiş parsellerde yardımsız çözüm",
-      "minutes": 2
+      "goal": "Çim Döşe: Alan = Sıra × Sıradaki Kare — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L03",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Sipariş Defteri: Gereken Bilgi, Doğru Birim"
+      ],
+      "goal": "Sipariş Defteri: Gereken Bilgi, Doğru Birim — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L04",
+      "kind": "apply",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Sipariş Defteri: Gereken Bilgi, Doğru Birim — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L05",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Ters Parsel: Eksik Kenarı Bul"
+      ],
+      "goal": "Ters Parsel: Eksik Kenarı Bul — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L06",
+      "kind": "apply",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Ters Parsel: Eksik Kenarı Bul — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L07",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kesme Bandı: L ve U Parseller"
+      ],
+      "goal": "Kesme Bandı: L ve U Parseller — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L08",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Kesme Bandı: L ve U Parseller — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L09",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Havuzlu Park: Bütünden Çıkar"
+      ],
+      "goal": "Havuzlu Park: Bütünden Çıkar — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L10",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Havuzlu Park: Bütünden Çıkar — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L11",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "VAKA 1 — Çınar Mahallesi Açılış Günü",
+      "minutes": 10
+    },
+    {
+      "id": "G06-01-17-L12",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Karo Atölyesi: 1 m² = 100 dm²"
+      ],
+      "goal": "Karo Atölyesi: 1 m² = 100 dm² — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L13",
+      "kind": "apply",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Karo Atölyesi: 1 m² = 100 dm² — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L14",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Birim Merdiveni: Her Basamak 100 Kat"
+      ],
+      "goal": "Birim Merdiveni: Her Basamak 100 Kat — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L15",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Birim Merdiveni: Her Basamak 100 Kat — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L16",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Eğik Parsel: Paralelkenarı Kaydır"
+      ],
+      "goal": "Eğik Parsel: Paralelkenarı Kaydır — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L17",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Eğik Parsel: Paralelkenarı Kaydır — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L18",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Üçgen Parsel: İkizini Ekle, Yarısını Al"
+      ],
+      "goal": "Üçgen Parsel: İkizini Ekle, Yarısını Al — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L19",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Üçgen Parsel: İkizini Ekle, Yarısını Al — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L20",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Paralel Yollar: Aynı Yükseklik"
+      ],
+      "goal": "Paralel Yollar: Aynı Yükseklik — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L21",
+      "kind": "apply",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Paralel Yollar: Aynı Yükseklik — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L22",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "VAKA 2 — Rıhtım Günü",
+      "minutes": 10
+    },
+    {
+      "id": "G06-01-17-L23",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "İki Yol Masası: Topla mı, Çıkar mı?"
+      ],
+      "goal": "İki Yol Masası: Topla mı, Çıkar mı? — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L24",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "İki Yol Masası: Topla mı, Çıkar mı? — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L25",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kaplama Siparişi: Kaç Kutu, Kaç Rulo?"
+      ],
+      "goal": "Kaplama Siparişi: Kaç Kutu, Kaç Rulo? — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L26",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Kaplama Siparişi: Kaç Kutu, Kaç Rulo? — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L27",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Yöntem Atlası: Stratejiyi Taşı"
+      ],
+      "goal": "Yöntem Atlası: Stratejiyi Taşı — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L28",
+      "kind": "apply",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Yöntem Atlası: Stratejiyi Taşı — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L29",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Genelleme Kulesi: Her Zaman mı, Bazen mi?"
+      ],
+      "goal": "Genelleme Kulesi: Her Zaman mı, Bazen mi? — Öğren",
+      "minutes": 8
+    },
+    {
+      "id": "G06-01-17-L30",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Genelleme Kulesi: Her Zaman mı, Bazen mi? — Ustalık",
+      "minutes": 4
+    },
+    {
+      "id": "G06-01-17-L31",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "VAKA 3 — Kasaba Festivali Meydanı",
+      "minutes": 10
+    },
+    {
+      "id": "G06-01-17-L32",
+      "kind": "apply",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Onarım Atölyesi",
+      "minutes": 12
+    },
+    {
+      "id": "G06-01-17-L33",
+      "kind": "exam",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [],
+      "goal": "Bağımsız Akademik Sınav",
+      "minutes": 24
     }
   ]
 }

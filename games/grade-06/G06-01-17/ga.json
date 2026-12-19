@@ -2,7 +2,7 @@
   "id": "g06-01-17",
   "title": "Şehir Mimarı",
   "tagline": "Parselleri kare metrelerle döşe, kasabayı büyüt",
-  "knowledgeGoal": "Alanla modellenen gerçek yaşam problemlerini (dikdörtgen, L parsel, havuzlu park) birim kare, parçalama ve çıkarmayla çözmek",
+  "knowledgeGoal": "Alan ölçmeyi gerçek yaşam problemlerinde kullanmak: birim kare döşeme, ters problem, L/U parçalama, havuzlu park (çıkarma), alan birimleri (mm²–km²), paralelkenar ve üçgen alanı, strateji seçimi ve genelleme (MAT.6.4.1–6.4.3)",
   "genre": "öğretici bulmaca",
   "minutes": 12,
   "entry": "game/index.html",
@@ -19,7 +19,7 @@
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.0.1",
+  "version": "0.3.0",
   "i18n": {
     "locales": [
       "tr"

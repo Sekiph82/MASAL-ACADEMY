@@ -3,10 +3,13 @@
 Sahip: claude. Ders: Matematik. Konu: Alan. Kapsam: IN.
 İskele: `node scripts/new-game.mjs G06-01-17 --owner claude` (templates/masal-plain, Game-Anything ga init plain).
 
-Durum: 3D dikey dilim (in_development, 2026-12-19). 5 seviye / 6 görev: sıra döşe (8×5), dikdörtgen, L parsel kes,
-havuzlu park, bağımsız şantiye. Kapsam MAT.6.4.3 + MAT.6.4.2(a) (TYMM 2026 s. 96, 98) — `design/GDD.md`.
-3D: Three.js r187 + GLTFLoader (upstream paket), Kenney City Kit + Mini Characters (CC0, `art/source/PROVENANCE.md`).
-`?view=2d` 2D yedek; WebGL yoksa/bağlam kaybında otomatik. Seviye planı, transfer/sınav ekranı, G6/G7 incelemesi, gerçek SM-X810 testi YOK.
+Durum: tam oyun (in_development, tur 3, 2026-12-19). İçerik `content/v9/math/city-architect/tasks.json` (117 özgün görev +
+15 MEB yuvası, oyunda değil) → `node games/grade-06/G06-01-17/tools/sync-content.mjs` → `game/content-v9.js`, masal.json, design/levels.json.
+33 oyun seviyesi (öğren + ustalık; vaka, onarım, sınav). Cevaplar yeniden hesaplanır (rules.js, eval yok); 23 hata kodu → onarım seviyesi.
+Ustalık = bağımsız (ipucusuz) hatasız iki görev; sınav (L19) sade sayfa, dünya/ipucu yok. Yöntem açıklamaları yalnız cihazda (localStorage), puanlanmaz.
+3D: Three.js r187 + GLTFLoader (upstream paket), Kenney City Kit + Car Kit + Platformer Kit + Mini Characters (CC0, `art/source/PROVENANCE.md`).
+`?view=2d` 2D yedek; WebGL yoksa/bağlam kaybında otomatik. Test yardımcısı: `__G17__.goTask('019', 0)`.
+Gerçek SM-X810 cihaz testi, öğrenci/öğretmen doğrulaması ve izinli MEB soruları YOK.
 
 Doğrulama:
 

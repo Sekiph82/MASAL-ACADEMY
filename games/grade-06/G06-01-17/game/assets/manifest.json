@@ -277,6 +277,36 @@
         "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
         "at": "2026-12-19T15:00:00.000Z"
       }
+    },
+    {
+      "path": "models/kit.glb",
+      "kind": "model",
+      "source": {
+        "kind": "download",
+        "url": "https://opengameart.org/content/car-kit + https://opengameart.org/content/platformer-kit (Kenney Car Kit 3.1 + Platformer Kit, uploader: kenney)",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0-1.0",
+        "file": "https://opengameart.org/sites/default/files/kenney_car-kit_3.1.zip ; https://opengameart.org/sites/default/files/kenney_platformerKit_0.zip",
+        "packSha256": "fac7dacac5c7874348cf19729af3ef205f3d366493edaf0a827d93f4fdf3d0c4 ; f25eca0c70ce0b5ea4075547ad84e386cb3999c30eb9f4c95133bea5d7e1bd39",
+        "sha256": "aab0a6d71d2abbc138ac02ff5c31fd6b45b6bc2dcf172a89a9cb3f2f0d32d59e",
+        "at": "2026-12-19T19:30:00.000Z",
+        "derivation": "Car Kit: truck, delivery, van, race-future (kontrol dronu), tractor-shovel; Platformer Kit: flag, sign, crate, crateStrong, door, block, blockHalf, platform, barrel. gltf-transform 4.5.1 copy → merge → dedup → prune → weld → quantize → webp → resize 512 (model başına bir sahne)"
+      }
+    },
+    {
+      "path": "models/character-male-c.glb",
+      "kind": "model",
+      "source": {
+        "kind": "download",
+        "url": "https://opengameart.org/content/mini-characters (Kenney Mini Characters 2.0, uploader: kenney)",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0-1.0",
+        "file": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+        "sha256": "90f49f939ee9a319dfd361665ecf8855cc403c862a94d9d968aa3e56063a1c5c",
+        "at": "2026-12-19T19:30:00.000Z",
+        "derivation": "Models/GLB format/character-male-c.glb (Mavi Kask) + Textures/colormap.png: gltf-transform 4.5.1 copy → dedup → prune → webp → resize ≤512"
+      }
     }
   ]
 }

@@ -50,9 +50,29 @@ test('her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtü
   expect(problems).toEqual([]);
 });
 
-// 3D dilim: yükleme süresi, sahne bütçesi (çizim/üçgen), paket boyutu ve 3 sahnenin ekran görüntüsü (kanıt).
-test('3D görünüm yüklenir, witness ile biter; performans ve sahne görüntüleri kaydedilir', async ({ page }, info) => {
-  test.setTimeout(120_000); // yazılım WebGL (SwiftShader) dört sahnede yavaş
+// 3D: yükleme süresi, sahne bütçesi (çizim/üçgen), her etkileşim türünden bir görev + kasaba + sınav görüntüsü (kanıt).
+const SHOTS: [string, string, number, string[]][] = [
+  // [ad, görev, adım, ön eylemler]
+  ['01-doseme', '001', 0, ['lay-row', 'lay-row']],
+  ['02-kalip', '001', 1, []],
+  ['03-denetim', '004', 0, []],
+  ['04-ters-parsel', '013', 0, ['key-5']],
+  ['05-kesim-L', '019', 0, []],
+  ['06-bayrak-U', '021', 0, []],
+  ['07-havuz-dron', '025', 1, []],
+  ['08-karo', '036', 0, ['lay-row']],
+  ['09-merdiven', '042', 0, ['key-4']],
+  ['10-kizak', '048', 0, []],
+  ['11-ikiz', '054', 0, []],
+  ['12-kule', '062', 1, []],
+  ['13-kapi', '071', 1, []],
+  ['14-kamyon', '077', 1, ['key-3']],
+  ['15-atlas', '083', 0, []],
+  ['16-etiket', '007', 0, []],
+  ['17-yazma', '008', 2, []],
+];
+test('3D görünüm yüklenir, witness ile biter; performans ve etkileşim türü görüntüleri kaydedilir', async ({ page }, info) => {
+  test.setTimeout(300_000); // yazılım WebGL (SwiftShader) çok sahnede yavaş
   const fs = await import('node:fs');
   const dir = 'reports/evidence/shots/G06-01-17'; fs.mkdirSync(dir, { recursive: true });
   const t0 = Date.now();
@@ -62,27 +82,40 @@ test('3D görünüm yüklenir, witness ile biter; performans ve sahne görüntü
   await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });
   const ready3d = Date.now() - t0;
   const view = await page.evaluate(() => (window as any).__G17__.view());
-  const shot = async (name: string) => { await page.waitForTimeout(900); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png` }); };
-  const play = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; for (let k = 0; k < n && G.status() === 'playing'; k++) { const id = R.solve(G.state(), 1)[0]; G.step(G.legalActions().find((a: any) => a.id === id)); } }, n);
-  const until = (li: number) => page.evaluate((li) => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (G.state().li < li && k++ < 300) { const id = R.solve(G.state(), 1)[0]; G.step(G.legalActions().find((a: any) => a.id === id)); } }, li);
-  await page.locator('[data-ga-action="lay-row"]').tap(); await page.locator('[data-ga-action="lay-row"]').tap();
-  await shot('1-tile');
-  const s1 = await page.evaluate(() => (window as any).__G17__.stats());
-  await until(2);
-  const bad = await page.evaluate(() => { const S = (window as any).__GA__.state(); const T = S.tasks['G06-01-17-L03'][0]; return T.steps[0].cuts.find((c: any) => !c.ok).id; });
-  await page.locator(`[data-ga-action="cut-${bad}"]`).tap();
-  await shot('2-cut-bad');
-  await until(3);
-  await page.evaluate(() => { const G = (window as any).__GA__; const d = G.state().tasks['G06-01-17-L04'][0].data; const st = (id: string) => G.step(G.legalActions().find((a: any) => a.id === id)); for (const v of [d.big, d.pa, d.big]) { for (const ch of String(v)) st(`key-${ch}`); st('check'); } });
-  await shot('3-pool-error');
-  const s3 = await page.evaluate(() => (window as any).__G17__.stats());
-  await until(4); await page.waitForTimeout(2200);
-  await shot('4-town');
-  const s4 = await page.evaluate(() => (window as any).__G17__.stats());
-  await play(400);
+  const shot = async (name: string) => { await page.waitForTimeout(1100); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png` }); };
+  const scenes: Record<string, any> = {};
+  for (const [name, task, step, pre] of SHOTS) {
+    const at = await page.evaluate(([t, s]) => (window as any).__G17__.goTask(t, s), [task, step] as [string, number]);
+    expect(at?.task, name).toBe(task);
+    for (const a of pre) await page.locator(`[data-ga-action="${a}"]`).first().tap();
+    await shot(name);
+    scenes[name] = await page.evaluate(() => (window as any).__G17__.stats());
+  }
+  // Yanlış cevap dünyada görünür: L parselde yanlış kesim (E_BAD_CUT) ve havuzu yok sayma (E_HOLE_IGNORED)
+  await page.evaluate(() => (window as any).__G17__.goTask('019', 0));
+  const badCut = await page.evaluate(() => { const R = (window as any).GAME_RULES; const st = R.step((window as any).__GA__.state()); return st.options.find((o: any) => !o.correct).id; });
+  await page.locator(`[data-ga-action="pick-${badCut}"]`).first().tap();
+  await shot('18-kesim-hata');
+  await page.evaluate(() => (window as any).__G17__.goTask('025', 0));
+  await page.evaluate(() => { const G = (window as any).__GA__; for (const ch of '108') G.step(`key-${ch}`); G.step('check'); });
+  await shot('19-havuz-hata');
+  scenes.poolError = await page.evaluate(() => (window as any).__G17__.stats());
+  // kasaba: birkaç görev bitince sokakta evler
+  await page.goto(`/games/${ID}/game/index.html?seed=1`);
+  await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });
+  await page.evaluate(() => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (G.state().built.length < 6 && k++ < 400) G.step(R.solve(G.state(), 1)[0]); });
+  await page.waitForTimeout(1600);
+  await shot('20-kasaba');
+  scenes.town = await page.evaluate(() => (window as any).__G17__.stats());
+  // sınav: sade sayfa (dünya yok, ipucu yok)
+  const exam = await page.evaluate(() => { const R = (window as any).GAME_RULES; const ex = R.LEVELS.find((l: any) => l.part === 'exam'); return (window as any).__G17__.goTask(ex.taskIds[0], 0); });
+  expect(exam.act).toBeNull();
+  await shot('21-sinav');
+  expect(await page.locator('[data-ga-action="hint"]').count()).toBe(0);
+  await page.evaluate(() => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (G.status() === 'playing' && k++ < 3000) G.step(R.solve(G.state(), 1)[0]); });
   expect(await page.evaluate(() => (window as any).__GA__.status())).toBe('won');
   const bytes = await page.evaluate(() => performance.getEntriesByType('resource').reduce((n: number, r: any) => n + (r.encodedBodySize || 0), 0) + ((performance.getEntriesByType('navigation')[0] as any)?.encodedBodySize || 0));
-  const perf = { project: info.project.name, view, firstActionMs: firstAction, ready3dMs: ready3d, sceneTile: s1, scenePool: s3, sceneTown: s4, transferredBytes: bytes };
+  const perf = { project: info.project.name, viewport: page.viewportSize(), view, firstActionMs: firstAction, ready3dMs: ready3d, scenes, transferredBytes: bytes };
   fs.writeFileSync(`reports/evidence/perf-G06-01-17-${info.project.name}.json`, JSON.stringify(perf, null, 2));
-  if (view === '3d') { expect(s3.calls).toBeLessThanOrEqual(150); expect(s3.triangles).toBeLessThanOrEqual(150_000); expect(s4.calls).toBeLessThanOrEqual(150); }
+  if (view === '3d') for (const [k, v] of Object.entries(scenes)) { expect(v.calls, k).toBeLessThanOrEqual(150); expect(v.triangles, k).toBeLessThanOrEqual(150_000); }
 });

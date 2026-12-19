@@ -6,97 +6,542 @@
   "entry": "games/G06-01-17/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734): MAT.6.4.3 s.96 (alanla modellenen gerçek yaşam problemi: bileşen belirleme, temsil, strateji, kontrol) ana çıktı; MAT.6.4.2(a) s.96 dikdörtgen alan bağıntısını gözden geçirme (s.98 Temel Kabuller: ön bilgi). Paralelkenar/üçgen (6.4.2 b-c) ve birim dönüşümü (6.4.1) bu dilimde yok. Dikey dilim: seviye planı/görev envanteri ve öğretmen incelemesi yok.",
+  "curriculumNote": "TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 117 özgün görev + 15 boş MEB yuvası (oyuna girmez). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
   "outcomeIds": [
-    "G6-MAT-18",
-    "G6-MAT-17"
+    "G6-MAT-16",
+    "G6-MAT-17",
+    "G6-MAT-18"
   ],
   "levels": [
     {
       "levelId": "G06-01-17-L01",
-      "title": "Çim döşe (örnek parsel)",
+      "title": "Çim Döşe: Alan = Sıra × Sıradaki Kare — Öğren",
       "phase": "model",
       "outcomeIds": [
-        "G6-MAT-17"
+        "G6-MAT-17",
+        "G6-MAT-18"
       ],
       "errorCodes": [
-        "E_PERIMETER",
         "E_ADD_SIDES",
-        "E_CALC"
+        "E_CALC",
+        "E_PERIMETER"
       ]
     },
     {
       "levelId": "G06-01-17-L02",
-      "title": "Bahçe parseli",
+      "title": "Çim Döşe: Alan = Sıra × Sıradaki Kare — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_CALC",
+        "E_PERIMETER"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L03",
+      "title": "Sipariş Defteri: Gereken Bilgi, Doğru Birim — Öğren",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-17",
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_EXTRA_DATA",
         "E_PERIMETER",
-        "E_ADD_SIDES",
-        "E_CALC"
+        "E_UNIT_NAME"
       ]
     },
     {
-      "levelId": "G06-01-17-L03",
-      "title": "L biçimli parsel",
+      "levelId": "G06-01-17-L04",
+      "title": "Sipariş Defteri: Gereken Bilgi, Doğru Birim — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_EXTRA_DATA",
+        "E_PERIMETER"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L05",
+      "title": "Ters Parsel: Eksik Kenarı Bul — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_INVERSE",
+        "E_PERIMETER"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L06",
+      "title": "Ters Parsel: Eksik Kenarı Bul — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_INVERSE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L07",
+      "title": "Kesme Bandı: L ve U Parseller — Öğren",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-18"
       ],
       "errorCodes": [
         "E_BAD_CUT",
-        "E_PERIMETER",
-        "E_ADD_SIDES",
-        "E_CALC",
         "E_BOUNDING_BOX",
+        "E_ESTIMATE",
+        "E_OVERLAP",
         "E_PIECE_ONLY"
       ]
     },
     {
-      "levelId": "G06-01-17-L04",
-      "title": "Havuzlu park",
-      "phase": "guided",
-      "outcomeIds": [
-        "G6-MAT-18"
-      ],
-      "errorCodes": [
-        "E_PERIMETER",
-        "E_ADD_SIDES",
-        "E_CALC",
-        "E_HOLE_IGNORED",
-        "E_HOLE_ADDED"
-      ]
-    },
-    {
-      "levelId": "G06-01-17-L05",
-      "title": "Şantiye (tek başına)",
+      "levelId": "G06-01-17-L08",
+      "title": "Kesme Bandı: L ve U Parseller — Ustalık",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-18"
       ],
       "errorCodes": [
         "E_BAD_CUT",
-        "E_PERIMETER",
-        "E_CALC",
         "E_BOUNDING_BOX",
-        "E_PIECE_ONLY",
+        "E_ESTIMATE",
+        "E_OVERLAP",
+        "E_PIECE_ONLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L09",
+      "title": "Havuzlu Park: Bütünden Çıkar — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_HOLE_ADDED",
         "E_HOLE_IGNORED",
-        "E_HOLE_ADDED"
+        "E_PERIMETER"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L10",
+      "title": "Havuzlu Park: Bütünden Çıkar — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ESTIMATE",
+        "E_HOLE_ADDED",
+        "E_HOLE_IGNORED"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L11",
+      "title": "VAKA 1 — Çınar Mahallesi Açılış Günü",
+      "phase": "advanced",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_BAD_CUT",
+        "E_BOUNDING_BOX",
+        "E_ESTIMATE",
+        "E_EXTRA_DATA",
+        "E_HOLE_ADDED",
+        "E_HOLE_IGNORED",
+        "E_INVERSE",
+        "E_OVERLAP",
+        "E_PERIMETER",
+        "E_PIECE_ONLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L12",
+      "title": "Karo Atölyesi: 1 m² = 100 dm² — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-16"
+      ],
+      "errorCodes": [
+        "E_UNIT_LENGTH"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L13",
+      "title": "Karo Atölyesi: 1 m² = 100 dm² — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-16"
+      ],
+      "errorCodes": [
+        "E_UNIT_LENGTH"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L14",
+      "title": "Birim Merdiveni: Her Basamak 100 Kat — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_UNIT_DIRECTION",
+        "E_UNIT_LENGTH",
+        "E_UNIT_MIX"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L15",
+      "title": "Birim Merdiveni: Her Basamak 100 Kat — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_UNIT_DIRECTION",
+        "E_UNIT_LENGTH",
+        "E_UNIT_MIX"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L16",
+      "title": "Eğik Parsel: Paralelkenarı Kaydır — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L17",
+      "title": "Eğik Parsel: Paralelkenarı Kaydır — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_PERIMETER",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L18",
+      "title": "Üçgen Parsel: İkizini Ekle, Yarısını Al — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_NO_HALF",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L19",
+      "title": "Üçgen Parsel: İkizini Ekle, Yarısını Al — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_NO_HALF",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L20",
+      "title": "Paralel Yollar: Aynı Yükseklik — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_HEIGHT_PAIR",
+        "E_NO_HALF",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L21",
+      "title": "Paralel Yollar: Aynı Yükseklik — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_NO_HALF",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L22",
+      "title": "VAKA 2 — Rıhtım Günü",
+      "phase": "advanced",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_NO_HALF",
+        "E_SLANT_SIDE",
+        "E_UNIT_LENGTH",
+        "E_UNIT_MIX"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L23",
+      "title": "İki Yol Masası: Topla mı, Çıkar mı? — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BAD_CUT",
+        "E_HOLE_ADDED",
+        "E_HOLE_IGNORED",
+        "E_ONE_WAY",
+        "E_OVERLAP",
+        "E_PIECE_ONLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L24",
+      "title": "İki Yol Masası: Topla mı, Çıkar mı? — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BAD_CUT",
+        "E_BOUNDING_BOX",
+        "E_HOLE_ADDED",
+        "E_ONE_WAY",
+        "E_OVERLAP",
+        "E_PIECE_ONLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L25",
+      "title": "Kaplama Siparişi: Kaç Kutu, Kaç Rulo? — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BOUNDING_BOX",
+        "E_ESTIMATE",
+        "E_ROUND_DOWN",
+        "E_UNIT_LENGTH",
+        "E_UNIT_MIX"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L26",
+      "title": "Kaplama Siparişi: Kaç Kutu, Kaç Rulo? — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ESTIMATE",
+        "E_HOLE_IGNORED",
+        "E_PERIMETER",
+        "E_ROUND_DOWN"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L27",
+      "title": "Yöntem Atlası: Stratejiyi Taşı — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BOUNDING_BOX",
+        "E_HOLE_ADDED",
+        "E_INVERSE",
+        "E_STRATEGY_SCOPE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L28",
+      "title": "Yöntem Atlası: Stratejiyi Taşı — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_INVERSE",
+        "E_STRATEGY_SCOPE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L29",
+      "title": "Genelleme Kulesi: Her Zaman mı, Bazen mi? — Öğren",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_CALC",
+        "E_ONE_EXAMPLE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L30",
+      "title": "Genelleme Kulesi: Her Zaman mı, Bazen mi? — Ustalık",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_NO_HALF",
+        "E_ONE_EXAMPLE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L31",
+      "title": "VAKA 3 — Kasaba Festivali Meydanı",
+      "phase": "advanced",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BAD_CUT",
+        "E_BOUNDING_BOX",
+        "E_ESTIMATE",
+        "E_EXTRA_DATA",
+        "E_HOLE_ADDED",
+        "E_HOLE_IGNORED",
+        "E_NO_HALF",
+        "E_ONE_EXAMPLE",
+        "E_ONE_WAY",
+        "E_OVERLAP",
+        "E_PERIMETER",
+        "E_PIECE_ONLY",
+        "E_ROUND_DOWN",
+        "E_SLANT_SIDE",
+        "E_UNIT_MIX"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L32",
+      "title": "Onarım Atölyesi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_BAD_CUT",
+        "E_BOUNDING_BOX",
+        "E_CALC",
+        "E_EXTRA_DATA",
+        "E_HEIGHT_PAIR",
+        "E_HOLE_ADDED",
+        "E_HOLE_IGNORED",
+        "E_INVERSE",
+        "E_NO_HALF",
+        "E_ONE_EXAMPLE",
+        "E_ONE_WAY",
+        "E_PERIMETER",
+        "E_PIECE_ONLY",
+        "E_ROUND_DOWN",
+        "E_SLANT_SIDE",
+        "E_STRATEGY_SCOPE",
+        "E_UNIT_DIRECTION",
+        "E_UNIT_LENGTH",
+        "E_UNIT_MIX",
+        "E_UNIT_NAME"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L33",
+      "title": "Bağımsız Akademik Sınav",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-MAT-16",
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_BOUNDING_BOX",
+        "E_HOLE_ADDED",
+        "E_HOLE_IGNORED",
+        "E_INVERSE",
+        "E_NO_HALF",
+        "E_ONE_WAY",
+        "E_PERIMETER",
+        "E_PIECE_ONLY",
+        "E_ROUND_DOWN",
+        "E_SLANT_SIDE",
+        "E_STRATEGY_SCOPE",
+        "E_UNIT_LENGTH",
+        "E_UNIT_MIX"
       ]
     }
   ],
   "errorToLevel": {
     "E_PERIMETER": "G06-01-17-L01",
     "E_ADD_SIDES": "G06-01-17-L01",
-    "E_CALC": "G06-01-17-L02",
-    "E_BAD_CUT": "G06-01-17-L03",
-    "E_BOUNDING_BOX": "G06-01-17-L03",
-    "E_PIECE_ONLY": "G06-01-17-L03",
-    "E_HOLE_IGNORED": "G06-01-17-L04",
-    "E_HOLE_ADDED": "G06-01-17-L04"
+    "E_CALC": "G06-01-17-L01",
+    "E_EXTRA_DATA": "G06-01-17-L03",
+    "E_UNIT_NAME": "G06-01-17-L03",
+    "E_INVERSE": "G06-01-17-L05",
+    "E_BAD_CUT": "G06-01-17-L07",
+    "E_BOUNDING_BOX": "G06-01-17-L07",
+    "E_PIECE_ONLY": "G06-01-17-L07",
+    "E_OVERLAP": "G06-01-17-L07",
+    "E_ESTIMATE": "G06-01-17-L07",
+    "E_HOLE_IGNORED": "G06-01-17-L09",
+    "E_HOLE_ADDED": "G06-01-17-L09",
+    "E_UNIT_LENGTH": "G06-01-17-L12",
+    "E_UNIT_DIRECTION": "G06-01-17-L14",
+    "E_UNIT_MIX": "G06-01-17-L14",
+    "E_SLANT_SIDE": "G06-01-17-L16",
+    "E_NO_HALF": "G06-01-17-L18",
+    "E_HEIGHT_PAIR": "G06-01-17-L20",
+    "E_ONE_WAY": "G06-01-17-L23",
+    "E_ROUND_DOWN": "G06-01-17-L25",
+    "E_STRATEGY_SCOPE": "G06-01-17-L27",
+    "E_ONE_EXAMPLE": "G06-01-17-L29"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
@@ -115,5 +560,8 @@
     "OFL-1.1",
     "CC0-1.0",
     "MIT"
+  ],
+  "rulesDeps": [
+    "content-v9.js"
   ]
 }
