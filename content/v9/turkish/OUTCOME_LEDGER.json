@@ -3844,7 +3844,11 @@
     "sesli ipucu, radyo, pin (G06-03-19)"
    ],
    "ownerApprovalNeeded": "Kapsam dar (tek çıktı): 150-200 görev hedefi için bağlam türü çeşitliliği gerekir; gerekirse 02 ile birleştirme sahibe sorulmalı.",
-   "ownerDecision": "2026-12-18 sahip onayı: ayrı kalır, daha az ama derin görev (150 zorunlu değil)"
+   "ownerDecision": "2026-12-18 sahip onayı: ayrı kalır, daha az ama derin görev (150 zorunlu değil)",
+   "notes": [
+    "T.O.6.20 ikincil: yalnız b — yaygınlaşmamış yabancı sözcüğün Türkçe karşılığını kaynakta bulma (s.42); L10/L11/L14.",
+    "T.O.6.5 ortak açıklama (s.39): sözcüğün önündeki/arkasındaki cümleleri yeniden okuma. Sözcük parçaları (kök-ek, türetme mantığı, s.199) G06-03-16 Kelime Fabrikası'nın; burada ipucu türü değildir."
+   ]
   },
   {
    "id": "G06-03-02",
