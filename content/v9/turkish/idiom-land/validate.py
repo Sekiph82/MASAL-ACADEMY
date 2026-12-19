@@ -60,7 +60,7 @@ CONNECTIVES = {'ama', 'fakat', 'ancak', 'lakin', 'oysa', 'oysaki', 'hâlbuki', '
 # yaygın kullanımla karşılaştırıldı; öğretmen incelemesi zorunlu. regex çekimli biçimleri yakalar (küçük harf metinde).
 IDIOMS = {
     'ağzı kulaklarına varmak': (r'ağz\w* kulakların\w* var', 'çok sevinip geniş geniş gülümsemek'),
-    'etekleri zil çalmak': (r'etekleri\w* zil\w* çal', 'çok sevindiği için yerinde duramamak'),
+    'etekleri zil çalmak': (r'etekleri\w* zil\w* çal', 'çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)'),
     'dört gözle beklemek': (r'dört gözle bekl', 'bir şeyi büyük bir istekle beklemek'),
     'içi içine sığmamak': (r'\biç(i|im|in|imiz|iniz|leri)\s+iç\w*\s+sığ(ma|mı)', 'heyecandan ya da sabırsızlıktan rahat duramamak'),
     'dili tutulmak': (r'\bdil(i|im|in|imiz|leri)\s+tutul', 'şaşkınlıktan ya da heyecandan konuşamaz olmak'),
@@ -91,7 +91,7 @@ IDIOMS = {
     'ayak uydurmak': (r'\bayak\s+uydur', 'bir duruma ya da topluluğa uyum sağlamak'),
     'işin içinden çıkmak': (r'\bişin\s+içinden\s+çık', 'zor bir işi sonuçlandırmak, sorunu çözmek'),
     'kendini dev aynasında görmek': (r'\bdev\s+aynasında\s+gör', 'kendini olduğundan çok daha büyük ve önemli sanmak'),
-    'dut yemiş bülbüle dönmek': (r'\bdut\s+yemiş\s+bülbüle\s+dön', 'birden susup hiç konuşmaz olmak'),
+    'dut yemiş bülbüle dönmek': (r'\bdut\s+yemiş\s+bülbüle\s+dön', 'üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak'),
     'ağzından kaçırmak': (r'\bağzından\s+kaçır', 'söylememesi gereken bir şeyi istemeden söylemek'),
     'hevesi kırılmak': (r'\bheves(i|im|in|imiz|leri)\s+kırıl', 'bir işe olan isteği azalmak'),
     'bir çırpıda': (r'\bbir\s+çırpıda', 'hiç duraksamadan, çabucak'),

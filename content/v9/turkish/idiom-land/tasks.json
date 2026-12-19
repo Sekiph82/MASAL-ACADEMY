@@ -2955,7 +2955,7 @@
     "shown": {
      "cards": [
       "Harfi'nin ekranı: eteklerde çalan küçük ziller",
-      "Kese kartı: etekleri zil çalmak — çok sevindiği için yerinde duramamak",
+      "Kese kartı: etekleri zil çalmak — çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)",
       "Açık ifade kartı: İletinin kendisini doğrudan söyle; örtük parçayı tekrar etme."
      ]
     },
@@ -3003,7 +3003,7 @@
       "device": {
        "kind": "deyim",
        "idiom": "etekleri zil çalmak",
-       "meaning": "çok sevindiği için yerinde duramamak"
+       "meaning": "çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)"
       }
      },
      "output": {
@@ -3023,7 +3023,7 @@
      ]
     }
    },
-   "solution": "Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.",
+   "solution": "Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.",
    "evidence": {
     "sentences": [
      3
@@ -9900,7 +9900,7 @@
     "label": "Açık İfade",
     "shown": {
      "cards": [
-      "Ilgın Hanım: Kese kartına bakıyorum: etekleri zil çalmak, çok sevindiği için yerinde duramamak. Harfi'ye deyimi değil, bu anlamı söylemeliyim; çocuklar da konfetiler de cümlede kalmalı."
+      "Ilgın Hanım: Kese kartına bakıyorum: etekleri zil çalmak, çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak). Harfi'ye deyimi değil, bu anlamı söylemeliyim; çocuklar da konfetiler de cümlede kalmalı."
      ]
     },
     "options": [
@@ -9941,7 +9941,7 @@
       "device": {
        "kind": "deyim",
        "idiom": "etekleri zil çalmak",
-       "meaning": "çok sevindiği için yerinde duramamak"
+       "meaning": "çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)"
       }
      },
      "output": {
@@ -10065,7 +10065,7 @@
       "device": {
        "kind": "deyim",
        "idiom": "dut yemiş bülbüle dönmek",
-       "meaning": "birden susup hiç konuşmaz olmak"
+       "meaning": "üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak"
       }
      },
      "output": {
@@ -10104,7 +10104,7 @@
     "Bağlam: söz, her şeyi harfiyen anlayan Harfi'ye uygun."
    ],
    "hints": [
-    "Kese kartı: dut yemiş bülbüle dönmek = birden susup hiç konuşmaz olmak.",
+    "Kese kartı: dut yemiş bülbüle dönmek = üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak.",
     "Şenlik'e ne oldu, ne zaman oldu? İkisini de söyle.",
     "Hayalet çözüm: “Konfeti haznesi boşalınca Şenlik birden … sustu.”"
    ],

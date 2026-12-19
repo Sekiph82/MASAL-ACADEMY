@@ -30,7 +30,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
 - **Görev:** Ilgın Hanım sesli düşünüyor: “Ece ‘hepimizin etekleri zil çaldı’ dedi. Harfi bunu harfiyen okudu, ekranına ziller düştü. Ben önce iletiyi sorarım: Kim, ne zaman, ne hissetti? Takım, robot ilk damlayı bırakınca çok sevindi, yerinde duramadı. Kese kartı da bunu söylüyor. Şimdi bunu zilsiz, açıkça söylemeliyim.” Ilgın Hanım'ın bulduğu iletiyi taşıyan açık cümleyi seç ve Harfi'nin ekranına gönder.
 - **Araç:** harfi_ekrani · **Adımlar:** Ilgın Hanım'ın sesli düşünmesini izle. → Harfi'nin ekranındaki harfiyen resme bak. → İletiyi taşıyan açık cümleyi seç.
 - **Devre:** Ece'nin sözü Harfi'nin ekranına düşer düşmez eteklerde çalan küçük ziller belirir ve Harfi şaşırır. Öğrenci asıl iletiyi taşıyan açık cümleyi seçince ekran, ilk damlada sevinçten yerinde duramayan takıma döner ve lamba yeşil yanar. Zilleri yeniden getiren ya da ilk damlayı unutan cümle takılınca ekran bulanır, lamba yanmaz.
-- **Çözüm:** Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.
+- **Çözüm:** Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.
 - **Kanıt:** cümle [3] (0 = başlık; 100+ = ikinci metin) — “hepimizin etekleri zil çaldı”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.
@@ -40,13 +40,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.Y.6.16
   - ⚡ **Devre:**
     - bağlam: Harfi · konuşma balonu · amaç: takımın sevincini Harfi'ye anlatmak → **açık** _(Harfi her sözü harfiyen anlar; ona söylenen her şey açık olmalıdır.)_
     - çekirdek ileti: “Robot ilk damlayı bırakınca takım çok sevindi.” · korunacak: ilk damla | çok sevin
-    - örtük kaynak (cümle 3): “hepimizin etekleri zil çaldı” = deyim (deyim: “etekleri zil çalmak”, anlam: “çok sevindiği için yerinde duramamak”)
+    - örtük kaynak (cümle 3): “hepimizin etekleri zil çaldı” = deyim (deyim: “etekleri zil çalmak”, anlam: “çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)”)
     - ürün (açık): “Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.”
     - başlangıçlar: Robot ilk damlayı bırakınca takım …
     - Devrede: Açık cümle takılınca ekrandaki ziller silinir, yerine sevinçle zıplayan takım belirir; lamba yeşil yanar.
     - ✘ ürün: “Robot ilk damlayı bırakınca takımın eteklerinde ziller çaldı.” — `E_LITERAL`: Ziller gerçek sanıldı; takımın çok sevindiği bilgisi cümlede yok.
   - _Gösterilen:_ Harfi'nin ekranı: eteklerde çalan küçük ziller
-  - _Gösterilen:_ Kese kartı: etekleri zil çalmak — çok sevindiği için yerinde duramamak
+  - _Gösterilen:_ Kese kartı: etekleri zil çalmak — çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)
   - _Gösterilen:_ Açık ifade kartı: İletinin kendisini doğrudan söyle; örtük parçayı tekrar etme.
 - **Yanlışta:** E_LITERAL → L1: Sözü Harfi gibi harfiyen okudun; asıl ileti kayboldu. Sözün resmini değil, anlatmak istediği şeyi yaz.; E_STILLFIG → L1: Açıklarken örtük parçayı tekrar ettin; Harfi'nin ekranına yine harfiyen resim düşer. İletinin kendisini yaz.; E_KERNEL → L1: Açık cümlende iletinin bir öğesi değişti ya da eksildi; kim, ne ve nasıl öğelerinin hepsini koru.
 - **Kazanım:** T.Y.6.16.b · yardım: full
@@ -1542,12 +1542,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
   - ⚡ **Devre:**
     - bağlam: Harfi · fuar konuşması · amaç: Harfi'ye çocukların ne hissettiğini anlatmak → **açık** _(Harfi her sözü harfiyen anlar; örtük sözü duyunca yanlış bir resim görür ve iletiyi kaçırır.)_
     - çekirdek ileti: “Çocuklar konfetileri görünce çok sevinip yerlerinde duramadı.” · korunacak: Çocuk | sevin
-    - örtük kaynak (cümle 2): “Çocukların etekleri zil çaldı” = deyim (deyim: “etekleri zil çalmak”, anlam: “çok sevindiği için yerinde duramamak”)
+    - örtük kaynak (cümle 2): “Çocukların etekleri zil çaldı” = deyim (deyim: “etekleri zil çalmak”, anlam: “çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)”)
     - ürün (açık): “Çocuklar konfetileri görünce çok sevindi, yerlerinde duramadılar.”
     - başlangıçlar: Çocuklar konfetileri görünce …
     - Devrede: Açık cümle söylenince Harfi'nin ekranında konfetilerin peşinden koşan neşeli çocuklar belirir; lamba yanar.
     - ✘ ürün: “Çocukların eteklerinde küçük ziller çalıyordu.” — `E_LITERAL`: Söz harfiyen okunmuş, sevinç iletisi kaybolmuş.
-  - _Gösterilen:_ Ilgın Hanım: Kese kartına bakıyorum: etekleri zil çalmak, çok sevindiği için yerinde duramamak. Harfi'ye deyimi değil, bu anlamı söylemeliyim; çocuklar da konfetiler de cümlede kalmalı.
+  - _Gösterilen:_ Ilgın Hanım: Kese kartına bakıyorum: etekleri zil çalmak, çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak). Harfi'ye deyimi değil, bu anlamı söylemeliyim; çocuklar da konfetiler de cümlede kalmalı.
 - **Yanlışta:** E_STILLFIG → L1: Deyimi açıklamanın içinde yeniden söylersen Harfi yine zilli etekleri görür; yalnız anlamı söyle.; E_LITERAL → L1: Çocukların eteğinde gerçekten zil yok; deyim çok sevinip yerinde duramamak demektir.
 - **Kazanım:** T.K.6.21.b · yardım: full
 
@@ -1572,7 +1572,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.K.6.21
   - ⚡ **Devre:**
     - bağlam: Harfi · fuar konuşması · amaç: Harfi'ye Şenlik'e ne olduğunu anlatmak → **açık** _(Harfi her sözü harfiyen anlar; örtük sözü duyunca yanlış bir resim görür ve iletiyi kaçırır.)_
     - çekirdek ileti: “Konfeti haznesi boşalınca Şenlik birden ezgi çalmayı bırakıp sustu.” · korunacak: hazne | Şenlik | sustu
-    - örtük kaynak (cümle 4): “Şenlik birden dut yemiş bülbüle döndü” = deyim (deyim: “dut yemiş bülbüle dönmek”, anlam: “birden susup hiç konuşmaz olmak”)
+    - örtük kaynak (cümle 4): “Şenlik birden dut yemiş bülbüle döndü” = deyim (deyim: “dut yemiş bülbüle dönmek”, anlam: “üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak”)
     - ürün (açık): “Konfeti haznesi boşalınca Şenlik birden ezgi çalmayı bıraktı ve tamamen sustu.”
     - başlangıçlar: Konfeti haznesi boşalınca Şenlik …
     - Devrede: Üç öğe söylenince Harfi'nin ekranında sessizce duran Şenlik ve boş konfeti haznesi belirir; lamba yanar.

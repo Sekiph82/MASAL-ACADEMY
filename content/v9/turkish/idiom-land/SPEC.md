@@ -150,7 +150,7 @@ Radyo'daki `audioCue`, Mesaj'daki `swapCue`, Olay Zinciri'ndeki `chainCue`, Hik�
 | Deyim | Kesedeki anlam |
 |---|---|
 | ağzı kulaklarına varmak | çok sevinip geniş geniş gülümsemek |
-| etekleri zil çalmak | çok sevindiği için yerinde duramamak |
+| etekleri zil çalmak | çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak) |
 | dört gözle beklemek | bir şeyi büyük bir istekle beklemek |
 | içi içine sığmamak | heyecandan ya da sabırsızlıktan rahat duramamak |
 | dili tutulmak | şaşkınlıktan ya da heyecandan konuşamaz olmak |
@@ -181,7 +181,7 @@ Radyo'daki `audioCue`, Mesaj'daki `swapCue`, Olay Zinciri'ndeki `chainCue`, Hik�
 | ayak uydurmak | bir duruma ya da topluluğa uyum sağlamak |
 | işin içinden çıkmak | zor bir işi sonuçlandırmak, sorunu çözmek |
 | kendini dev aynasında görmek | kendini olduğundan çok daha büyük ve önemli sanmak |
-| dut yemiş bülbüle dönmek | birden susup hiç konuşmaz olmak |
+| dut yemiş bülbüle dönmek | üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak |
 | ağzından kaçırmak | söylememesi gereken bir şeyi istemeden söylemek |
 | hevesi kırılmak | bir işe olan isteği azalmak |
 | bir çırpıda | hiç duraksamadan, çabucak |
@@ -361,7 +361,7 @@ Radyo Dedektifi §6 kanonik biçiminin aynısıdır; ortak blok farklıdır: Rad
     "traps": [ { "drop": { "kind": "benzetme", "field": "benzeyen" }, "error": "E_PARTS", "why": "Benzeyen yuvası boş kalırsa benzetme kurulmaz." },
                { "output": "Temizlik robotu koridoru hızlıca dolaştı.", "error": "E_FLAT", "why": "Bu cümle hâlâ düz; afişte örtük ifade istenmişti." } ] }
   ```
-  Çözme (örtük → açık) örneği: `"source": { "sentence": 2, "text": "etekleri zil çaldı", "device": { "kind": "deyim", "idiom": "etekleri zil çalmak", "meaning": "çok sevindiği için yerinde duramamak" } }`, `"output": { "text": "Ece, robot kendi kendine yürüyünce çok sevindi.", "mode": "acik" }`, `"keep": ["Ece", "çok sevin"]`, `devices` yok.
+  Çözme (örtük → açık) örneği: `"source": { "sentence": 2, "text": "etekleri zil çaldı", "device": { "kind": "deyim", "idiom": "etekleri zil çalmak", "meaning": "çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)" } }`, `"output": { "text": "Ece, robot kendi kendine yürüyünce çok sevindi.", "mode": "acik" }`, `"keep": ["Ece", "çok sevin"]`, `devices` yok.
   - `context` `{audience, medium, purpose, need, why}` zorunlu: `medium` listeden (§5 notları); `need` ∈ `acik | ortuk | ikisi` (`ikisi` L8'den); yönerge/rapor/ölçüm kaydı/güvenlik notu ve kitlesi Harfi olan bağlam → `acik`; `purpose` ≥3, `why` ≥5 sözcük.
   - `kernel`: çekirdek ileti, açık, ≥4 sözcük, Kese deyimi içermez. `keep`: ≥1 öğe; her biri `kernel` ve `output.text` içinde (büyük-küçük harf duyarsız alt dizge; ekli biçim kabul: "Ece" ⊂ "Ece'nin").
   - `source` `{sentence, text, device}` (yalnız çözme): `text` metnin bir cümlesinin birebir alt dizgesi; `device` geçerli unsur ve parçaları `text` içinde; her tür L1'den (02'de ve 5. sınıfta tanınmış).
@@ -422,3 +422,5 @@ Plan = şartname. Görev metinleri, oyun kodu, görsel/ses (Harfi'nin ekranı an
 7. **Harfi ve "yapay zekâ ve insan" konusu** (s. 16). Varsayılan: Harfi kurmaca bir robottur; oyun gerçek yapay zekâ servisi kullanmaz, öğrenciyi gerçek bir sohbet robotuna yönlendirmez; "harfiyen anlayan makine" yalnız açık ifadenin gerekçesidir, gerçek yapay zekâ sistemleri hakkında genelleme yapılmaz.
 8. **Önceki sınıf deyim ön yoklaması** (§2.3). Varsayılan: isteğe bağlı, puansız, görev sayısına girmez; sonuç yalnız Kese kartlarının ilk açılışını etkiler.
 9. **Taze aşamada "Unsur".** Varsayılan: bağımsız/transfer/vaka/sınavda unsur yazılır, söylenir ya da ≥4 karttan seçilir; yazılan eşdeğer unsuru yetişkin kabul eder.
+
+**Sahip kararı 2026-12-19:** 9 açık sorunun tamamı varsayılanlarla onaylandı; görev birleştirme yok (86 görev korunur). 40 Kese anlamı onaylandı; iki ekleme: *etekleri zil çalmak* (eski ve seyrek kullanımda: çok telaşlanmak), *dut yemiş bülbüle dönmek* (üzüntü, korku, şaşkınlık ya da utanç yüzünden). Öğretmen incelemesi ayrıca kaydedilir.

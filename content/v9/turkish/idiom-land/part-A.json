@@ -869,7 +869,7 @@
     "shown": {
      "cards": [
       "Harfi'nin ekranı: eteklerde çalan küçük ziller",
-      "Kese kartı: etekleri zil çalmak — çok sevindiği için yerinde duramamak",
+      "Kese kartı: etekleri zil çalmak — çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)",
       "Açık ifade kartı: İletinin kendisini doğrudan söyle; örtük parçayı tekrar etme."
      ]
     },
@@ -917,7 +917,7 @@
       "device": {
        "kind": "deyim",
        "idiom": "etekleri zil çalmak",
-       "meaning": "çok sevindiği için yerinde duramamak"
+       "meaning": "çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)"
       }
      },
      "output": {
@@ -937,7 +937,7 @@
      ]
     }
    },
-   "solution": "Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.",
+   "solution": "Doğru açık cümle: 'Robot ilk damlayı toprağa bırakınca takımdaki herkes çok sevindi, yerinde duramadı.' Deyimin Kese anlamı (çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)) iletiye açıkça yazıldı; ilk damla ve sevinç korundu, deyim tekrar edilmedi. o2 harfiyen okuma, o3 deyimi tekrar, o4 iletinin bir öğesini (ilk damla) kaybetme.",
    "evidence": {
     "sentences": [
      3

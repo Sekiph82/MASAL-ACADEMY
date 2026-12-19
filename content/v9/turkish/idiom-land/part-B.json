@@ -3714,7 +3714,7 @@
         "label": "Açık İfade",
         "shown": {
           "cards": [
-            "Ilgın Hanım: Kese kartına bakıyorum: etekleri zil çalmak, çok sevindiği için yerinde duramamak. Harfi'ye deyimi değil, bu anlamı söylemeliyim; çocuklar da konfetiler de cümlede kalmalı."
+            "Ilgın Hanım: Kese kartına bakıyorum: etekleri zil çalmak, çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak). Harfi'ye deyimi değil, bu anlamı söylemeliyim; çocuklar da konfetiler de cümlede kalmalı."
           ]
         },
         "options": [
@@ -3755,7 +3755,7 @@
             "device": {
               "kind": "deyim",
               "idiom": "etekleri zil çalmak",
-              "meaning": "çok sevindiği için yerinde duramamak"
+              "meaning": "çok sevindiği için yerinde duramamak (eski ve seyrek kullanımda: çok telaşlanmak)"
             }
           },
           "output": {
@@ -3879,7 +3879,7 @@
             "device": {
               "kind": "deyim",
               "idiom": "dut yemiş bülbüle dönmek",
-              "meaning": "birden susup hiç konuşmaz olmak"
+              "meaning": "üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak"
             }
           },
           "output": {
@@ -3918,7 +3918,7 @@
         "Bağlam: söz, her şeyi harfiyen anlayan Harfi'ye uygun."
       ],
       "hints": [
-        "Kese kartı: dut yemiş bülbüle dönmek = birden susup hiç konuşmaz olmak.",
+        "Kese kartı: dut yemiş bülbüle dönmek = üzüntü, korku, şaşkınlık ya da utanç yüzünden birden susup hiç konuşmaz olmak.",
         "Şenlik'e ne oldu, ne zaman oldu? İkisini de söyle.",
         "Hayalet çözüm: “Konfeti haznesi boşalınca Şenlik birden … sustu.”"
       ],
