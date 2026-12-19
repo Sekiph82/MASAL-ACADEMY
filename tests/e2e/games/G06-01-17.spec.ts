@@ -16,6 +16,7 @@ test('kabukta açılır; ilk dokunuş oyun durumunu değiştirir', async ({ page
 });
 
 test('her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtülmemiş', async ({ page }) => {
+  test.setTimeout(600_000); // 117 görevlik tanık yolu (yazılım WebGL)
   await page.goto(`/games/${ID}/game/index.html`);
   await page.locator('[data-ga-action]').first().waitFor();
   // 3D katman yüklenince düzen bir kez yeniden kurulur; ölçümü ondan sonra yap.

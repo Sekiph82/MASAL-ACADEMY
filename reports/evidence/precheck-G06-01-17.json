@@ -1,0 +1,247 @@
+{
+  "gameId": "G06-01-17",
+  "date": "2026-12-19T19:10:22.292Z",
+  "seed": 1,
+  "runtimeMs": 133146,
+  "declares3D": true,
+  "viewports": [
+    {
+      "name": "sm-x810-landscape",
+      "width": 1400,
+      "height": 876,
+      "dpr": 2
+    },
+    {
+      "name": "sm-x810-chrome-ui",
+      "width": 1280,
+      "height": 560,
+      "dpr": 2
+    }
+  ],
+  "solver": {
+    "steps": 723,
+    "finished": "won",
+    "notes": []
+  },
+  "summary": {
+    "PASS": 8,
+    "WARN": 3,
+    "FAIL": 0
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "levels": 18
+      }
+    },
+    {
+      "id": 2,
+      "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "G06-01-17-L02: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L02"
+        },
+        {
+          "msg": "G06-01-17-L04: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L04"
+        },
+        {
+          "msg": "G06-01-17-L06: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L06"
+        },
+        {
+          "msg": "G06-01-17-L08: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L08"
+        },
+        {
+          "msg": "G06-01-17-L10: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L10"
+        },
+        {
+          "msg": "G06-01-17-L11: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L11"
+        },
+        {
+          "msg": "G06-01-17-L13: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L13"
+        },
+        {
+          "msg": "G06-01-17-L15: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L15"
+        },
+        {
+          "msg": "G06-01-17-L17: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L17"
+        },
+        {
+          "msg": "G06-01-17-L19: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L19"
+        },
+        {
+          "msg": "G06-01-17-L21: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L21"
+        },
+        {
+          "msg": "G06-01-17-L22: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L22"
+        },
+        {
+          "msg": "G06-01-17-L24: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L24"
+        },
+        {
+          "msg": "G06-01-17-L26: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L26"
+        },
+        {
+          "msg": "G06-01-17-L28: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L28"
+        },
+        {
+          "msg": "G06-01-17-L30: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L30"
+        },
+        {
+          "msg": "G06-01-17-L31: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L31"
+        },
+        {
+          "msg": "G06-01-17-L33: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L33"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı"
+        }
+      ],
+      "data": {
+        "probes": 0,
+        "unsupported": 0,
+        "multiChecks": 0
+      }
+    },
+    {
+      "id": 4,
+      "name": "Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı"
+        },
+        {
+          "msg": "İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)",
+          "loc": "content\\v9\\math\\city-architect"
+        }
+      ],
+      "data": {
+        "probed": 0,
+        "declared": false
+      }
+    },
+    {
+      "id": 5,
+      "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "groups": 145,
+        "skipped": 0,
+        "skippedSample": [],
+        "measured": 73,
+        "longestRate": 0.274,
+        "shortestRate": 0.178,
+        "contentQa": {
+          "game": "city-architect",
+          "n": 99,
+          "rate": 0.364,
+          "chance": 0.332,
+          "fail": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Dokunma hedefleri ≥48 CSS px (her adım türü)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "states": {
+          "sm-x810-landscape": 26,
+          "sm-x810-chrome-ui": 26
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 8,
+      "name": "Can/kalp/kayıp durumu veya zorlayıcı ödül yok",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 9,
+      "name": "Ses kapatma düğmesi var ve çalışıyor",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 10,
+      "name": "3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF model, ilkel şekil ana nesne değil",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "camera": {
+          "perspective": true,
+          "pitch": 48.12845479098917,
+          "fov": 34
+        },
+        "gltf": [
+          "assets/models/city.glb",
+          "assets/models/kit.glb",
+          "assets/models/character-female-c.glb",
+          "assets/models/character-worker.glb",
+          "assets/models/character-male-c.glb"
+        ],
+        "meshCount": 12,
+        "top": [
+          "BufferGeometry r=17.01",
+          "ExtrudeGeometry r=5.19",
+          "BufferGeometry(body-mesh) r=1.23",
+          "BufferGeometry(body-mesh) r=1.19",
+          "BufferGeometry(body-mesh) r=1.14",
+          "BufferGeometry(head-mesh) r=1.08",
+          "BufferGeometry(head-mesh) r=1.04",
+          "BufferGeometry(head-mesh) r=1.03"
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "name": "Sınav seviyesi: ipucu, dünya dekoru, çözüm yok",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "examLevels": [
+          "G06-01-17-L33"
+        ]
+      }
+    }
+  ]
+}

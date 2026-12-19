@@ -3,26 +3,26 @@
 ✗ input        FAIL    touch 1180×820: touch on fresh entry: locator.tap: Timeout 8000ms exceeded.
 · determinism  NOT_APPLICABLE opted out in ga.json claims
 ✓ restart      PASS    Player Restart works and reset and snapshot/restore are exact
-✗ readability  FAIL    9 texts under 18px at 1080p: Ayla · Baş Mimar (14px); Sarı Kask (14px); Mavi Kask (14px); Baş Mimar Ayla Çınar Parkı'nın 8 m × 5 m (17px); 3 texts under 4.5:1 contrast: Ayla · Baş Mimar (1.36:1); Sarı Kask (1.36:1); Mavi Kask (1.36:1)
+✓ readability  PASS    44 text elements readable (canvas text not checked)
 ✓ onboarding   PASS    shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
-✓ world        PASS    world 72% of screen, actions in the world, median 47 words
+✓ world        PASS    world 73% of screen, actions in the world, median 46 words
 
 FAIL
 [ga] launch started (suite timeout 3600000 ms)
 [ga] browser started: chromium (channel: chrome)
-[ga] launch PASS in 7420 ms: loads, API complete, no errors
+[ga] launch PASS in 2760 ms: loads, API complete, no errors
 [ga] render started (suite timeout 3600000 ms)
-[ga] render PASS in 5341 ms: drawn and alive on supported platforms
+[ga] render PASS in 3033 ms: drawn and alive on supported platforms
 [ga] input started (suite timeout 3600000 ms)
-[ga] input FAIL in 105627 ms: touch 1180×820: touch on fresh entry: locator.tap: Timeout 8000ms exceeded.
+[ga] input FAIL in 199114 ms: touch 1180×820: touch on fresh entry: locator.tap: Timeout 8000ms exceeded.
 [ga] determinism started (suite timeout 3600000 ms)
 [ga] determinism NOT_APPLICABLE in 1 ms: opted out in ga.json claims
 [ga] restart started (suite timeout 3600000 ms)
-[ga] restart PASS in 126829 ms: Player Restart works and reset and snapshot/restore are exact
+[ga] restart PASS in 70950 ms: Player Restart works and reset and snapshot/restore are exact
 [ga] readability started (suite timeout 3600000 ms)
-[ga] readability FAIL in 3078 ms: 9 texts under 18px at 1080p: Ayla · Baş Mimar (14px); Sarı Kask (14px); Mavi Kask (14px); Baş Mimar Ayla Çınar Parkı'nın 8 m × 5 m (17px); 3 texts under 4.5:1 contrast: Ayla · Baş Mimar (1.36:1); Sarı Kask (1.36:1); Mavi Kask (1.36:1)
+[ga] readability PASS in 2062 ms: 44 text elements readable (canvas text not checked)
 [ga] onboarding started (suite timeout 3600000 ms)
 [ga] opening: sampling tr through the first minute
-[ga] onboarding PASS in 9331 ms: shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
+[ga] onboarding PASS in 3960 ms: shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
 [ga] world started (suite timeout 3600000 ms)
-[ga] world PASS in 146545 ms: world 72% of screen, actions in the world, median 47 words
+[ga] world PASS in 89249 ms: world 73% of screen, actions in the world, median 46 words

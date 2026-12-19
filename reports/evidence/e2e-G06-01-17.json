@@ -305,12 +305,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12905,
+                  "duration": 19373,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:50:31.130Z",
+                  "startTime": "2026-12-19T19:13:10.270Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -325,15 +325,15 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 2,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7674,
+                  "duration": 11116,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:51:21.627Z",
+                  "startTime": "2026-12-19T19:15:54.873Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -348,63 +348,6 @@
         },
         {
           "title": "her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtülmemiş",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "sm-x810-landscape",
-              "projectName": "sm-x810-landscape",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 6364,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-19T15:50:44.433Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            },
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "sm-x810-chrome-ui",
-              "projectName": "sm-x810-chrome-ui",
-              "results": [
-                {
-                  "workerIndex": 1,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 3581,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-12-19T15:51:29.466Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "26049d036dfecce009e4-2b09128170ec268339e4",
-          "file": "games/G06-01-17.spec.ts",
-          "line": 18,
-          "column": 1
-        },
-        {
-          "title": "3D görünüm yüklenir, witness ile biter; performans ve sahne görüntüleri kaydedilir",
           "ok": false,
           "tags": [],
           "tests": [
@@ -419,7 +362,7 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "timedOut",
-                  "duration": 30053,
+                  "duration": 30569,
                   "error": {
                     "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
                     "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
@@ -431,22 +374,22 @@
                     {
                       "location": {
                         "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts",
-                        "column": 38,
-                        "line": 66
+                        "column": 31,
+                        "line": 23
                       },
-                      "message": "Error: page.evaluate: Test timeout of 30000ms exceeded.\n\n  64 |   const shot = async (name: string) => { await page.waitForTimeout(900); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png` }); };\n  65 |   const play = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; for (let k = 0; k < n && G.status() === 'playing'; k++) { const id = R.solve(G.state(), 1)[0]; G.step(G.legalActions().find((a: any) => a.id === id)); } }, n);\n> 66 |   const until = (li: number) => page.evaluate((li) => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (G.state().li < li && k++ < 300) { const id = R.solve(G.state(), 1)[0]; G.step(G.legalActions().find((a: any) => a.id === id)); } }, li);\n     |                                      ^\n  67 |   await page.locator('[data-ga-action=\"lay-row\"]').tap(); await page.locator('[data-ga-action=\"lay-row\"]').tap();\n  68 |   await shot('1-tile');\n  69 |   const s1 = await page.evaluate(() => (window as any).__G17__.stats());\n    at until (C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:66:38)\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:78:9"
+                      "message": "Error: page.evaluate: Test timeout of 30000ms exceeded.\n\n  21 |   // 3D katman yüklenince düzen bir kez yeniden kurulur; ölçümü ondan sonra yap.\n  22 |   await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });\n> 23 |   const problems = await page.evaluate(async () => {\n     |                               ^\n  24 |     const G = (window as any).__GA__;\n  25 |     const route: string[] = G.structureWitness().routes[0].actions;\n  26 |     const seen = new Set<string>(); const out: string[] = [];\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:23:31"
                     }
                   ],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:50:50.851Z",
+                  "startTime": "2026-12-19T19:13:30.311Z",
                   "annotations": [],
                   "attachments": [
                     {
                       "name": "error-context",
                       "contentType": "text/markdown",
-                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\games-G06-01-17-3D-görünüm-2a66b-ahne-görüntüleri-kaydedilir-sm-x810-landscape\\error-context.md"
+                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\games-G06-01-17-her-adım-t-a78cd-kranda-≥48-px-ve-örtülmemiş-sm-x810-landscape\\error-context.md"
                     }
                   ]
                 }
@@ -461,15 +404,94 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "timedOut",
+                  "duration": 30244,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts",
+                        "column": 31,
+                        "line": 23
+                      },
+                      "message": "Error: page.evaluate: Test timeout of 30000ms exceeded.\n\n  21 |   // 3D katman yüklenince düzen bir kez yeniden kurulur; ölçümü ondan sonra yap.\n  22 |   await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });\n> 23 |   const problems = await page.evaluate(async () => {\n     |                               ^\n  24 |     const G = (window as any).__GA__;\n  25 |     const route: string[] = G.structureWitness().routes[0].actions;\n  26 |     const seen = new Set<string>(); const out: string[] = [];\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:23:31"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:16:06.770Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\games-G06-01-17-her-adım-t-a78cd-kranda-≥48-px-ve-örtülmemiş-sm-x810-chrome-ui\\error-context.md"
+                    }
+                  ]
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "26049d036dfecce009e4-2b09128170ec268339e4",
+          "file": "games/G06-01-17.spec.ts",
+          "line": 18,
+          "column": 1
+        },
+        {
+          "title": "3D görünüm yüklenir, witness ile biter; performans ve etkileşim türü görüntüleri kaydedilir",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-landscape",
+              "projectName": "sm-x810-landscape",
+              "results": [
+                {
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 22829,
+                  "duration": 107706,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:51:33.078Z",
+                  "startTime": "2026-12-19T19:14:04.097Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-chrome-ui",
+              "projectName": "sm-x810-chrome-ui",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 73812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-19T19:16:37.838Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -477,9 +499,9 @@
               "status": "expected"
             }
           ],
-          "id": "26049d036dfecce009e4-927abd8f877d380ab78d",
+          "id": "26049d036dfecce009e4-42b7021803928acc3ff4",
           "file": "games/G06-01-17.spec.ts",
-          "line": 54,
+          "line": 74,
           "column": 1
         }
       ]
@@ -487,11 +509,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T15:50:28.570Z",
-    "duration": 87971.403,
-    "expected": 5,
+    "startTime": "2026-12-19T19:13:00.187Z",
+    "duration": 292310.758,
+    "expected": 4,
     "skipped": 0,
-    "unexpected": 1,
+    "unexpected": 2,
     "flaky": 0
   }
 }

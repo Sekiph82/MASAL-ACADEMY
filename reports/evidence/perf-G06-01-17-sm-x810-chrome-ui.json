@@ -1,43 +1,241 @@
 {
   "project": "sm-x810-chrome-ui",
+  "viewport": {
+    "width": 1280,
+    "height": 560
+  },
   "view": "3d",
-  "firstActionMs": 174,
-  "ready3dMs": 1616,
-  "sceneTile": {
-    "calls": 20,
-    "shadowCalls": 16,
-    "triangles": 4449,
-    "info": {
-      "calls": 36,
-      "triangles": 7520
+  "firstActionMs": 182,
+  "ready3dMs": 1378,
+  "scenes": {
+    "01-doseme": {
+      "calls": 15,
+      "shadowCalls": 12,
+      "triangles": 4339,
+      "info": {
+        "calls": 27,
+        "triangles": 8650
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 19
     },
-    "loaded": true,
-    "textures": 9,
-    "geometries": 15
-  },
-  "scenePool": {
-    "calls": 31,
-    "shadowCalls": 22,
-    "triangles": 9448,
-    "info": {
-      "calls": 53,
-      "triangles": 17292
+    "02-kalip": {
+      "calls": 23,
+      "shadowCalls": 20,
+      "triangles": 5209,
+      "info": {
+        "calls": 43,
+        "triangles": 10390
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 27
     },
-    "loaded": true,
-    "textures": 9,
-    "geometries": 47
-  },
-  "sceneTown": {
-    "calls": 33,
-    "shadowCalls": 23,
-    "triangles": 10114,
-    "info": {
-      "calls": 56,
-      "triangles": 18350
+    "03-denetim": {
+      "calls": 17,
+      "shadowCalls": 14,
+      "triangles": 4725,
+      "info": {
+        "calls": 31,
+        "triangles": 9418
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 34
     },
-    "loaded": true,
-    "textures": 9,
-    "geometries": 61
+    "04-ters-parsel": {
+      "calls": 13,
+      "shadowCalls": 11,
+      "triangles": 4315,
+      "info": {
+        "calls": 24,
+        "triangles": 8614
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 38
+    },
+    "05-kesim-L": {
+      "calls": 16,
+      "shadowCalls": 10,
+      "triangles": 4360,
+      "info": {
+        "calls": 26,
+        "triangles": 8646
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 46
+    },
+    "06-bayrak-U": {
+      "calls": 19,
+      "shadowCalls": 16,
+      "triangles": 4699,
+      "info": {
+        "calls": 35,
+        "triangles": 9338
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 54
+    },
+    "07-havuz-dron": {
+      "calls": 34,
+      "shadowCalls": 26,
+      "triangles": 10631,
+      "info": {
+        "calls": 60,
+        "triangles": 21144
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 69
+    },
+    "08-karo": {
+      "calls": 14,
+      "shadowCalls": 12,
+      "triangles": 4332,
+      "info": {
+        "calls": 26,
+        "triangles": 8638
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 74
+    },
+    "09-merdiven": {
+      "calls": 20,
+      "shadowCalls": 18,
+      "triangles": 4624,
+      "info": {
+        "calls": 38,
+        "triangles": 9190
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 78
+    },
+    "10-kizak": {
+      "calls": 16,
+      "shadowCalls": 12,
+      "triangles": 4452,
+      "info": {
+        "calls": 28,
+        "triangles": 8866
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 82
+    },
+    "11-ikiz": {
+      "calls": 14,
+      "shadowCalls": 11,
+      "triangles": 4324,
+      "info": {
+        "calls": 25,
+        "triangles": 8626
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 86
+    },
+    "12-kule": {
+      "calls": 17,
+      "shadowCalls": 14,
+      "triangles": 4504,
+      "info": {
+        "calls": 31,
+        "triangles": 8986
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 94
+    },
+    "13-kapi": {
+      "calls": 14,
+      "shadowCalls": 11,
+      "triangles": 4347,
+      "info": {
+        "calls": 25,
+        "triangles": 8650
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 98
+    },
+    "14-kamyon": {
+      "calls": 25,
+      "shadowCalls": 22,
+      "triangles": 7020,
+      "info": {
+        "calls": 47,
+        "triangles": 14014
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 108
+    },
+    "15-atlas": {
+      "calls": 19,
+      "shadowCalls": 16,
+      "triangles": 4655,
+      "info": {
+        "calls": 35,
+        "triangles": 9270
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 116
+    },
+    "16-etiket": {
+      "calls": 21,
+      "shadowCalls": 18,
+      "triangles": 4757,
+      "info": {
+        "calls": 39,
+        "triangles": 9482
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 123
+    },
+    "17-yazma": {
+      "calls": 14,
+      "shadowCalls": 11,
+      "triangles": 4331,
+      "info": {
+        "calls": 25,
+        "triangles": 8626
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 127
+    },
+    "poolError": {
+      "calls": 19,
+      "shadowCalls": 11,
+      "triangles": 4407,
+      "info": {
+        "calls": 30,
+        "triangles": 8696
+      },
+      "loaded": true,
+      "textures": 12,
+      "geometries": 154
+    },
+    "town": {
+      "calls": 27,
+      "shadowCalls": 24,
+      "triangles": 11978,
+      "info": {
+        "calls": 51,
+        "triangles": 23924
+      },
+      "loaded": true,
+      "textures": 11,
+      "geometries": 29
+    }
   },
-  "transferredBytes": 850980
+  "transferredBytes": 1244574
 }

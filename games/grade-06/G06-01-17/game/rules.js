@@ -137,18 +137,34 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(t.rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  function buildTask(t, tid) {
+    const c = C.tasks[tid];
+    const T = { id: tid, unit: c.level, help: c.help, codes: [...codesOf(c.interaction)].sort(), steps: buildSteps(c) };
+    for (const st of T.steps) if (st.kind === 'choice' && !st.inspect && !st.shear) st.options = shuffle(t, st.options);
+    for (const st of T.steps) if (st.kind === 'sort') st.items = shuffle(t, st.items);
+    return T;
+  }
   function buildTasks(t) {
     const tasks = {};
-    for (const L of LEVELS) {
-      tasks[L.id] = L.taskIds.map((tid) => {
-        const c = C.tasks[tid];
-        const T = { id: tid, unit: c.level, help: c.help, codes: [...codesOf(c.interaction)].sort(), steps: buildSteps(c) };
-        for (const st of T.steps) if (st.kind === 'choice' && !st.inspect && !st.shear) st.options = shuffle(t, st.options);
-        for (const st of T.steps) if (st.kind === 'sort') st.items = shuffle(t, st.items);
-        return T;
-      });
-    }
+    for (const L of LEVELS) tasks[L.id] = L.taskIds.map((tid) => buildTask(t, tid));
     return tasks;
+  }
+  // Yeniden ölçüm havuzu: aynı içerik seviyesinin öbür oyun seviyelerindeki görevler; yoksa önceki iki ustalık seviyesi.
+  function retakePool(li) {
+    const L = LEVELS[li]; const own = new Set(L.taskIds);
+    let ids = LEVELS.filter((x) => x.id !== L.id && x.content === L.content && x.part !== 'exam').flatMap((x) => x.taskIds);
+    if (!ids.length) ids = LEVELS.slice(0, li).filter((x) => x.part === 'master' || x.part === 'case').slice(-3).flatMap((x) => x.taskIds);
+    return ids.filter((x) => !own.has(x));
+  }
+  function retakeTasks(S, li) { // hatadan sonra aynı seviyeye dönüşte farklı görev kimlikleri (deterministik dönüş + karıştırma)
+    const L = LEVELS[li]; const k = S.retake[L.id]; const pool = retakePool(li); const n = L.taskIds.length;
+    if (!pool.length) return;
+    let seed = (k * 7919 + li * 104729) >>> 0;
+    const t = { rand: () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } };
+    const start = ((k - 1) * n) % pool.length; const ids = [];
+    for (let i = 0; ids.length < n && i < pool.length; i++) ids.push(pool[(start + i) % pool.length]);
+    for (const x of L.taskIds) if (ids.length < n && !ids.includes(x)) ids.push(x);
+    S.tasks[L.id] = ids.map((tid) => buildTask(t, tid));
   }
 
   // ------------------------------------------------------------ motor
@@ -165,6 +181,7 @@
   function resetStep(S) { S.w = { value: '', sel: [], idx: 0, off: [], rows: 0, done: false }; S.lastError = null; }
   function resetTask(S) { S.si = 0; S.taskHint = 0; S.taskWrong = false; resetStep(S); }
   function startLevel(S, li) {
+    if (S.retake && S.retake[LEVELS[li].id]) retakeTasks(S, li);
     S.li = li; S.ti = 0; S.levelRun = { total: 0, correct: 0, independent: 0, errors: {} };
     resetTask(S);
     S.feedback = { key: `intro.${level(S).part}`, tone: 'info' };
@@ -207,6 +224,7 @@
     const errs = Object.entries(run.errors).sort((a, b) => b[1] - a[1]);
     S.mastery[lv.id] = INDEPENDENT.has(lv.phase) ? (run.independent === run.total && run.total >= 2 ? 'mastered' : 'needs_repair') : S.mastery[lv.id] || null;
     S.repair = INDEPENDENT.has(lv.phase) && errs.length ? { code: errs[0][0], levelId: ERROR_TO_LEVEL[errs[0][0]] } : null;
+    if (S.mastery[lv.id] === 'needs_repair') { S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1; }
     if (S.li + 1 < LEVELS.length) { S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = S.repair ? { key: 'fb.levelUpRepair', tone: 'info', vars: { title: LEVELS.find((l) => l.id === S.repair.levelId).title } } : { key: 'fb.levelUp', tone: 'ok' }; }
     else { S.done = true; S.feedback = { key: 'ending.won', tone: 'ok' }; }
   }
@@ -248,7 +266,7 @@
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, evalExpr,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0 };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0 };
       startLevel(S, 0);
       S.events = [];
       return S;

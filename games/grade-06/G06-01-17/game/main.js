@@ -208,7 +208,7 @@
         label(rz === 'h' ? `${v || '?'} m` : `${p.h} ${p.unit}`, [...W(it, -0.9, th / 2), 0.2], rz === 'h' ? 'order' : '');
         label(t('ui.areaFixed', { a: R.plotArea(p), k: known }), [...W(it, tw / 2, -1.0), 0.4], 'order');
         const edge = rz === 'h' ? W(it, p.w + 1.0, th) : W(it, tw, p.h + 1.4);
-        btn('nudge-up', '＋', [edge[0] + 0.8, 0.3, edge[1]], 'nudge'); btn('nudge-down', '－', [edge[0] - 0.8, 0.3, edge[1]], 'nudge');
+        btn('nudge-up', '＋', [edge[0] + 1.3, 0.3, edge[1]], 'nudge'); btn('nudge-down', '－', [edge[0] - 1.3, 0.3, edge[1]], 'nudge');
         continue;
       }
       reg(it, sh.poly, p.frame ? 'frame' : 'soil', { ...base, key: `${it.id}:base` });
@@ -234,8 +234,8 @@
     const it0 = L.items[0];
     // -------- adım
     // nesneler parselin önünde bir sıra (kameraya yakın, kartlar okunur); 4'ten çoksa iki sıra
-    const yard = (n, k) => { const per = n > 4 ? Math.ceil(n / 2) : n; const row = Math.floor(k / per), col = k % per; const m = row ? n - per : per; const sp = n > 3 ? 3.8 : 4.4;
-      return [-((m - 1) * sp) / 2 + col * sp, L.half.z + 2.4 + row * 2.6]; };
+    // tek sıra: kartlar alt alta binmez (fitCards genişliği paylaştırır)
+    const yard = (n, k) => { const sp = n > 3 ? 3.8 : 4.4; return [-((n - 1) * sp) / 2 + k * sp, L.half.z + 2.4]; };
     const cardY = 1.9;
     if (st.kind === 'tile') {
       M.tapRow = S.w.rows; M.counting = true;
@@ -251,14 +251,15 @@
       else if (st.act === 'crate' && it0) crateModel(M, L, st, v, e, it0);
       else if (it0 && !st.karo && st.act !== 'resize') label(v ? t('ui.orderVal', { v, u: st.to || '' }) : t('ui.orderEmpty'), [...W(it0, it0.sh.bw / 2, -1.2), 0.6], 'order big');
     } else if (st.kind === 'choice' && st.cut && it0) {
-      const sh = it0.sh; const opts = st.options; let k = 0;
+      const sh = it0.sh; const opts = st.options; let k = 0; const usedH = [];
       for (const o of opts) {
         const ln = cutLines(o.text, it0.p); const off = S.w.off.includes(o.id);
         if (!ln) { M.props.push({ key: `${T.id}:${o.id}`, model: 'sign', pos: yard(opts.filter((x) => !cutLines(x.text, it0.p)).length, k++), s: 1.2, state: off ? 'bad' : 'idle', action: `pick-${o.id}`, text: o.text, anim: 'light' }); continue; }
         const segs = ln.flatMap(([a, b]) => clip(sh, a, b));
         for (const [a, b] of segs) M.tapes.push({ a: W(it0, ...a), b: W(it0, ...b), state: off ? 'bad' : 'idle', action: off ? null : `pick-${o.id}` });
-        const end = segs.reduce((m, s) => (s[1][1] > m[1] || (s[1][1] === m[1] && s[1][0] < m[0]) ? s[1] : m), [0, -1]); // şeridin kameraya yakın ucu (parsel kenarında)
-        const hp = W(it0, end[0], end[1]);
+        const pts = segs.flat(); const lo = pts.reduce((m, q) => (q[1] > m[1] ? q : m)), hi = pts.reduce((m, q) => (q[1] < m[1] ? q : m));
+        const cand = [W(it0, lo[0], lo[1]), W(it0, hi[0], hi[1] - 0.2)]; // önce kameraya yakın uç; çakışırsa öbür uç (tutamaçlar üst üste binmez)
+        const hp = cand.find((c) => !usedH.some((u) => Math.hypot(u[0] - c[0], u[1] - c[1]) < 1.6)) || cand[0]; usedH.push(hp);
         btn(`pick-${o.id}`, '✂', [hp[0], 0.3, hp[1] + 0.35], `cut-btn${off ? ' bad' : ''}`, { aria: o.text, tag: o.text.replace(/\s*\(.*\)/, '').length > 22 ? o.text : o.text });
       }
     } else if (st.kind === 'choice' && st.shear && it0) {
@@ -310,9 +311,10 @@
     // -------- sınır kutusu (kamera çerçevesi)
     const xs = [-L.half.x - 1.6, L.half.x + 1.2]; const zs = [-L.half.z - 1.0, L.half.z + 2.0];
     for (const p of M.props) { xs.push(p.pos[0] + 1.2); zs.push(p.pos[1] - 1.6, p.pos[1] + 1.0); }
-    M.padBottom = M.props.some((p) => p.action && p.text) ? Math.min(170, 40 + 22 * Math.ceil(Math.max(...M.props.filter((p) => p.text).map((p) => p.text.length)) / 16)) : 0; // kart şeridi için alt boşluk (px)
+    const cardsH = M.props.filter((p) => p.action && p.text).map((p) => p.text.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 19)), 0) * 23 + 26);
+    M.padBottom = cardsH.length ? Math.min(Math.round(box.h * 0.36), Math.max(...cardsH)) : 0; // kart şeridi için alt boşluk (px), kısa ekranda sınırlı
     for (const c of Object.values(M.chars)) { xs.push(c[0] - 0.8, c[0] + 0.8); zs.push(c[1] + 0.6); }
-    M.streetZ = -L.half.z - 2.7; if (!L.transfer) zs.push(M.streetZ + 0.2); // sokak (yapılan evler) görünsün
+    M.streetZ = -L.half.z - 2.7; if (!L.transfer && !hasRow) zs.push(M.streetZ + 0.2); // sokak (yapılan evler) görünsün
     M.bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     M.focus = [0, 0];
     return M;
@@ -406,18 +408,26 @@
     const p = c ? project(c[0], 2.55, c[1]) : project(+el.dataset.x, +el.dataset.y, +el.dataset.z); el.style.left = `${p.x}px`; el.style.top = `${p.y}px`;
   }
   function reposition() { for (const el of hot.children) if (el.dataset.x) place(el); declutter(); }
-  function fitCards() { // aynı sıradaki kartlar komşu aralığına sığar (üst üste binmez)
-    const cards = [...hot.querySelectorAll('.sign:not(.small)')].map((el) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top) })).sort((a, b) => a.x - b.x);
-    for (const [i, c] of cards.entries()) {
-      const same = cards.filter((o) => o !== c && Math.abs(o.y - c.y) < 60);
-      const gap = same.length ? Math.min(...same.map((o) => Math.abs(o.x - c.x))) : 400;
-      const w = Math.max(116, Math.min(230, gap - 10)); c.el.style.width = `${w}px`; c.el.style.maxWidth = `${w}px`; c.el.style.minWidth = '0';
-      void i;
+  function fitCards() { // aynı sıradaki kartlar üst üste binmez: sıra korunur, gerekirse nesnelerinin altından yana açılır
+    const cards = [...hot.querySelectorAll('.sign:not(.small)')].map((el) => ({ el, x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
+    const rows = cards.length ? [cards] : []; // nesneler tek sırada: eğik kamerada y farklı olsa da aynı sıra
+    for (const row of rows) {
+      row.sort((a, b) => a.x - b.x); const n = row.length;
+      const w = Math.max(116, Math.min(210, (box.w - 16) / n - 10));
+      for (const c of row) { c.el.style.width = `${w}px`; c.el.style.maxWidth = `${w}px`; c.el.style.minWidth = '0'; }
+      if (n < 2) continue;
+      const need = n * w + (n - 1) * 10; const mean = row.reduce((a, c) => a + c.x, 0) / n;
+      const minGap = Math.min(...row.slice(1).map((c, k) => c.x - row[k].x));
+      if (minGap >= w + 10) continue;
+      let x0 = Math.max(box.x + 8 + w / 2, Math.min(mean - need / 2 + w / 2, box.x + box.w - 8 - need + w / 2));
+      for (const c of row) { c.el.style.left = `${x0}px`; x0 += w + 10; }
     }
   }
   function declutter() {
     fitCards();
-    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .dim:not(.name)')];
+    const nu = hot.querySelector('.nudge[data-ga-action="nudge-up"]'), nd = hot.querySelector('.nudge[data-ga-action="nudge-down"]');
+    if (nu && nd) { const a = parseFloat(nu.style.left), b = parseFloat(nd.style.left); if (a - b < 66) { const m = (a + b) / 2; nu.style.left = `${m + 33}px`; nd.style.left = `${m - 33}px`; nd.style.top = nu.style.top; } }
+    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .dim')];
     const movable = [...hot.querySelectorAll('.dim')];
     for (let pass = 0; pass < 3; pass++) for (const el of movable) {
       const r = el.getBoundingClientRect();
@@ -465,10 +475,12 @@
   }
   function keypad(parent) {
     const pad = document.createElement('div'); pad.className = 'keypad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', t('ui.keypad'));
-    for (const k of [7, 8, 9, 4, 5, 6, 1, 2, 3]) button(`key-${k}`, 'key', String(k), pad).setAttribute('aria-keyshortcuts', String(k));
-    const del = button('key-del', 'key', '⌫', pad); del.setAttribute('aria-label', t('ui.del'));
-    button('key-0', 'key', '0', pad);
-    button('check', 'key check', t('ui.check'), pad);
+    // 4 sütun (7 8 9 ⌫ / 4 5 6 0 / 1 2 3 ✓): kısa yatay ekranda da defter taşmaz
+    for (const k of [7, 8, 9, 'del', 4, 5, 6, 0, 1, 2, 3, 'check']) {
+      if (k === 'del') button('key-del', 'key', '⌫', pad).setAttribute('aria-label', t('ui.del'));
+      else if (k === 'check') button('check', 'key check', '✓', pad).setAttribute('aria-label', t('ui.check'));
+      else button(`key-${k}`, 'key', String(k), pad).setAttribute('aria-keyshortcuts', String(k));
+    }
     parent.append(pad);
   }
   const noteKey = (S, st) => `G06-01-17:note:${R.task(S).id}:${st.id}`;
@@ -502,8 +514,9 @@
       ta.addEventListener('input', () => { try { localStorage.setItem(noteKey(S, st), ta.value); } catch { /* yalnız cihazda */ } });
       book.append(ta);
       const rb = document.createElement('p'); rb.className = 'rubric'; rb.textContent = t('ui.rubric'); book.append(rb);
-      if (ids.has('example-note')) button('example-note', 'opt', t('ui.example'), book);
-      button('save-note', 'key check wide', t('ui.saveNote'), book);
+      const pr = document.createElement('div'); pr.className = 'pair'; book.append(pr);
+      if (ids.has('example-note')) button('example-note', 'opt', t('ui.example'), pr);
+      button('save-note', 'key check wide', t('ui.saveNote'), pr);
     } else help.textContent = t(`do.${st.kind === 'choice' ? (st.cut ? 'cut' : st.shear ? 'shear' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
   }
 
@@ -587,6 +600,15 @@
     if (!on3d()) last2d = proj2d(curModel);
     if (on3d()) V3.api.update(curModel);
     layoutHotspots(S, curModel);
+    // dünyada ± kazığı yoksa (ör. kasa yığını, dikdörtgen olmayan parsel) ± deftere düşer: yasal her eylemin dokunulur hedefi olur
+    if (legal.some((a) => a.id === 'nudge-up') && !hot.querySelector('[data-ga-action="nudge-up"]')) {
+      const pad = document.querySelector('#notebook .keypad');
+      if (pad && !pad.parentNode.querySelector('.pair.nudges')) {
+        const pr = document.createElement('div'); pr.className = 'pair nudges'; pad.before(pr);
+        button('nudge-down', 'key', '－ 1', pr).setAttribute('aria-label', t('ui.nudgeDown'));
+        button('nudge-up', 'key', '＋ 1', pr).setAttribute('aria-label', t('ui.nudgeUp'));
+      }
+    }
     dirty = true;
   }
   let queued = false;

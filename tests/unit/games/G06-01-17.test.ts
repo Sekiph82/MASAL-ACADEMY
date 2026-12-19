@@ -189,6 +189,14 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     expect(S.repair).toBeTruthy();
     expect(R.actions(S).some((a: any) => a.id === 'repair')).toBe(true);
     expect(new Set(R.LEVELS[li].taskIds).size).toBe(2);
+    // yeniden ölçüm: seviyeye dönüşte farklı görev kimlikleri; hatasız tekrar ustalık verir
+    const before = new Set(R.LEVELS[li].taskIds);
+    R.jumpTo(S, li);
+    const again = S.tasks[lid].map((x: any) => x.id);
+    expect(again.length).toBe(2);
+    expect(again.some((x: string) => before.has(x))).toBe(false);
+    while (S.li === li) act(S, R.solve(S, 1)[0]);
+    expect(S.mastery[lid]).toBe('mastered');
   });
 
   it('rastgele oyun bağımsız seviyede ustalık vermez', () => {

@@ -103,3 +103,24 @@ html[data-exam="1"] body { background: #f6f1e6; }
 html[data-exam="1"] #notebook { left: 50%; right: auto; transform: translateX(-50%); width: min(720px, 92vw); top: 86px; max-height: calc(100dvh - 180px); background-image: none; }
 html[data-exam="1"] .band.top { right: 0; }
 html[data-exam="1"] #feedback { right: 14px; }
+
+/* Kısa yatay ekran (ör. 1280×560, tarayıcı çubuğu açık): başlık ve bantlar sıkışır, 3D alan büyür */
+@media (orientation: landscape) and (max-height: 620px) {
+  .band.top { padding: 4px 10px; gap: 2px 12px; }
+  .band.top h1 { display: none; }
+  #feedback { bottom: 64px; padding: 6px 12px; }
+  .band.bottom { padding: 6px 10px; }
+  .tool { min-height: 48px; }
+  #notebook { bottom: auto; max-height: calc(100dvh - 72px); padding: 10px 12px; gap: 6px; }
+  .sign { padding: 6px 10px; }
+}
+
+#notebook .keypad { grid-template-columns: repeat(4, 1fr); }
+#notebook .keypad .key.check { grid-column: auto; font-size: 26px; }
+#end-actions .ga-button { min-height: 52px; padding: 0 18px; }
+.pair .opt, .pair .key { min-height: 52px; font-size: 18px; }
+@media (orientation: landscape) and (max-height: 620px) {
+  #notebook .question { max-height: 24dvh; overflow: auto; }
+  textarea.note { min-height: 72px; }
+  #notebook .keypad .key { min-height: 48px; }
+}

@@ -378,6 +378,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     last = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   }
   frameLoop();
+  window.__VIEW3D__ = { camera: () => camera, scene: () => scene, renderer: () => renderer }; // test/ön kontrol kancası
   return {
     ok: true, ready,
     update,
