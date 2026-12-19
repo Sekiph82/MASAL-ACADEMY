@@ -14,7 +14,9 @@ img { -webkit-user-drag: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 button { font-family: var(--f); color: inherit; }
 button:focus-visible { outline: 4px solid #ffd43b; outline-offset: 2px; }
-#world, #stage { position: fixed; inset: 0; }
+#world, #stage, #stage3d { position: fixed; inset: 0; }
+#stage3d { display: block; }
+.set-note { margin: 8px 0 0; font-size: 18px; color: #5c3d00; }
 #hotspots { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 
 /* ---------------------------------------------------------------- ortak parçalar */

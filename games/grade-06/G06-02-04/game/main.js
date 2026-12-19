@@ -21,6 +21,37 @@
   const FONT = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
   let dirty = true;
 
+  // ------------------------------------------------------------ görünüm: 3D ana görünüm (Three.js r187, view3d.js; WebGL çalışınca varsayılan).
+  // 2D eski görünümdür ve yalnız teknik yedektir (WebGL yok / hata / bağlam kaybı / çok yavaş cihaz): oyun 2D'de de biter.
+  // 3D yalnız görünüm: kural, içerik, __GA__ ve data-ga-action düğmeleri aynıdır; 3D vekile dokunmak aynı DOM düğmesine tıklar.
+  const V3 = { want: true, api: null, reason: '', loading: null };
+  { let v = params.get('view'); try { v = v || localStorage.getItem('ka.view'); } catch { /* depolama yok */ } if (v === '2d') V3.want = false; }
+  const on3d = () => !!(V3.api && V3.api.ok);
+  let fr = null; // bu karenin 3D bilgisi (2D çizim yerleşiminden; aynı sayılar)
+  function setViewAttr() { document.documentElement.dataset.view = on3d() ? '3d' : '2d'; if (V3.reason) document.documentElement.dataset.view3dFallback = V3.reason; else delete document.documentElement.dataset.view3dFallback; }
+  function stop3d(reason = '') {
+    if (V3.api && V3.api.ok) { try { V3.api.dispose(); } catch { /* yedek */ } }
+    V3.api = null; V3.reason = reason; setViewAttr(); dirty = true;
+  }
+  function start3d() {
+    if (V3.api || V3.loading) return V3.loading;
+    V3.loading = import('./view3d.js').then((m) => {
+      if (!V3.want) return;
+      const api = m.create({
+        world: $('world'), assets: A, reduced, fast: FAST, quality: params.get('quality'), floorY: FLOOR,
+        onFail: (why) => { stop3d(why); render(); },
+        onTap: (id) => {
+          if (document.querySelector('dialog[open]') || view.screen !== 'play') return;
+          const b = [...document.querySelectorAll('[data-ga-action]')].find((x) => x.dataset.gaAction === id);
+          if (b && !b.disabled) b.click(); // aynı DOM eylem yolu (document click → K.api.step)
+        },
+        requestDraw: () => { dirty = true; },
+      });
+      if (api.ok) { V3.api = api; V3.reason = ''; } else V3.reason = api.reason || 'webgl';
+    }).catch((e) => { V3.reason = `load: ${(e && e.message) || e}`; }).finally(() => { V3.loading = null; setViewAttr(); dirty = true; if (ready) render(); });
+    return V3.loading;
+  }
+
   // ------------------------------------------------------------ görseller (ERA asset paketi; yüklendikçe çizilir)
   const img = {};
   function im(key) {
@@ -190,6 +221,7 @@
   // ------------------------------------------------------------ arka plan (ERA arena / laboratuvar / depo)
   const BG = { arena: 'arena/bg-arena', lab: 'lab/bg-lab', depot: 'depot/bg-depot' };
   function drawBackground(kind, scroll = 0) {
+    if (on3d()) { g.clearRect(0, 0, cam.W, cam.H); if (fr) fr.bg = kind; return; } // 3D set (onaylı fon görseli uzak fonda) arkada
     const sky = g.createLinearGradient(0, 0, 0, cam.H); sky.addColorStop(0, '#2b1477'); sky.addColorStop(0.55, '#3b1fa0'); sky.addColorStop(1, '#140a3a');
     g.fillStyle = sky; g.fillRect(0, 0, cam.W, cam.H);
     const e = im(BG[kind] || BG.arena); if (!e) return;
@@ -203,6 +235,7 @@
   }
   /** Pist: hareket varsa zemin şeritleri akar (kamera cismi izler). */
   function drawTrack(scroll) {
+    if (on3d()) return; // 3D pist
     g.save();
     g.fillStyle = '#ffffff1a'; rr(-40, FLOOR - 6, REG.w + 80, 22, 10); g.fill();
     g.strokeStyle = '#ffffff66'; g.lineWidth = 4;
@@ -313,7 +346,8 @@
       const ext = { key: T.id, min: Math.min(...occ.map((o) => o[0])), max: Math.max(...occ.map((o) => o[1])) };
       if (!view.ext || view.ext.key !== ext.key || view.ext.min !== ext.min || view.ext.max !== ext.max) { view.ext = ext; fitCamera(); dirty = true; }
     }
-    if (deco.includes('arena-props/cone')) for (const x0 of [60, 990]) {
+    if (deco.includes('arena-props/cone') && on3d()) fr.cones = [60, 990]; // 3D koniler pistin arka kenarında (robotların arkası)
+    else if (deco.includes('arena-props/cone')) for (const x0 of [60, 990]) {
       // koni bir robota / cisme değiyorsa görünmez olur (yaklaşırken solar): robotun önünde ya da içinde koni durmaz
       const x = wrapX(x0); const a = Math.max(0, Math.min(1, gapTo(x - 18, x + 18) / 30));
       if (a > 0) spr('arena-props/cone', x, FLOOR + 8, 54, { alpha: a });
@@ -328,7 +362,7 @@
       const fx = tx + T.target * 40; const fw = sprW('arena-props/flag-finish', 150) * 0.8;
       const fGap = items.reduce((m, it) => Math.min(m, Math.max(it.x - it.w * 0.4 - (fx + fw / 2), fx - fw / 2 - (it.x + it.w * 0.4))), 1e9); // robot gövdesi (sprite kenar boşluğu hariç)
       spr('arena-props/flag-finish', fx, FLOOR + 2, 150, { flip: T.target < 0, alpha: Math.max(0, Math.min(1, 1 + fGap / 12)) });
-      spr('arena-props/finish-mat', tx, FLOOR + 22, 46);
+      if (on3d()) fr.target = { x: tx, there }; else spr('arena-props/finish-mat', tx, FLOOR + 22, 46);
       // HEDEF etiketi pistin altında, bitiş matının önünde: hedefe yürüyen robotun F etiketiyle çakışmasın
       targetLabel = [t('world.target'), tx, FLOOR + 50, there ? '#2b8a3e' : '#e8590c'];
     }
@@ -356,7 +390,9 @@
     }
     // robot başında yalnız kimlik (F1, F2…); değer tek yerde, okun yanında yazılır
     for (const it of items) label(it.f.id, it.x, FLOOR - it.h - 18, '#fff', it.on ? fColor(it.f.dir) : '#495057', 17);
-    if (obj === 'daily/ball') { g.save(); g.translate(cx, FLOOR + 4 - oh / 2); g.rotate((k.x * PXM + scroll) / 40); spr(obj, 0, 0, oh, { anchor: 'center' }); g.restore(); }
+    if (fr) { fr.obj = { key: obj, cx, ow, oh, roll: cx - CX + scroll }; fr.shadows = items.map((it) => ({ x: it.x, w: it.w })); }
+    if (on3d() && V3.api.models(obj)) { /* cisim 3D modelde; 2D sprite çizilmez (ikileme yok) */ }
+    else if (obj === 'daily/ball') { g.save(); g.translate(cx, FLOOR + 4 - oh / 2); g.rotate((k.x * PXM + scroll) / 40); spr(obj, 0, 0, oh, { anchor: 'center' }); g.restore(); }
     else spr(obj, cx, FLOOR + 4, oh);
     // halat: arabanın üstüne çizilir (kanca görünür), robotların el hizasında; arkadaki robota kadar uzanır
     // halat çekme sahnesinde halat cevaptan önce de görünür: kuvvet yokken gevşek (sarkık) durur
@@ -421,6 +457,7 @@
     g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, ay, 8, 0, 7); g.fill(); g.strokeStyle = '#1d1446'; g.lineWidth = 3; g.stroke();
     if (st && st.k === 'point') st.pts.forEach((p, i) => {
       const [px, py] = POINT_XY[p] || [0, -52]; const x = cx + px * (ow / 124); const y = FLOOR + py * (oh / 104);
+      if (fr) fr.pts.push({ id: `pt-${i}`, x, y });
       g.fillStyle = '#fab005ee'; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
       g.fillStyle = '#3b1d00'; g.font = `700 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String.fromCharCode(65 + i), x, y + 1);
     });
@@ -606,7 +643,8 @@
     drawTrack(0);
     const tt = still() ? 0 : now / 1000; const F1 = 3 + (Math.floor(tt / 3) % 3); const F2 = 5;
     const cx = 500; const oh = 130; const ow = sprW('crates/crate-cart', oh);
-    spr('crates/crate-cart', cx, FLOOR + 4, oh);
+    if (fr) { fr.obj = { key: 'crates/crate-cart', cx, ow, oh, roll: 0 }; fr.shadows = [{ x: cx - ow / 2 - sprW('robot-blue/push', 150) / 2 + 14, w: sprW('robot-blue/push', 150) }]; }
+    if (!(on3d() && V3.api.models('crates/crate-cart'))) spr('crates/crate-cart', cx, FLOOR + 4, oh);
     spr('robot-blue/push', cx - ow / 2 - sprW('robot-blue/push', 150) / 2 + 14, FLOOR + 4 + (still() ? 0 : Math.sin(now / 160) * 2), 150);
     // halat → kadranlı dinamometre: ikinci kuvvetin ölçümü (temiz yüz, değer kodla)
     g.strokeStyle = '#d9a441'; g.lineWidth = 6; g.beginPath(); g.moveTo(cx + ow / 2 - 6, FLOOR - 64); g.lineTo(cx + ow / 2 + 70, FLOOR - 64); g.stroke();
@@ -621,6 +659,14 @@
 
   let lastNow = performance.now();
   function drawWorld(now) {
+    fr = on3d() ? { bg: 'arena', obj: null, shadows: [], cones: [], target: null, pts: [] } : null;
+    drawWorld2d(now);
+    if (!fr || !on3d()) return;
+    const play = view.screen === 'play' && !K.S.done;
+    V3.api.frame({ ...fr, cam: { W: cam.W, H: cam.H, s: cam.s, ox: cam.ox, oy: cam.oy }, scroll: play ? view.scroll || 0 : 0,
+      canRun: play && $('b-run').dataset.gaAction === 'run', pads: play ? view.pads : null, win: anim.win > now, screen: view.screen }, now);
+  }
+  function drawWorld2d(now) {
     const S = K.S; const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
     g.setTransform(cam.dpr, 0, 0, cam.dpr, 0, 0);
     if (view.screen === 'home') { drawHome(now); return; }
@@ -930,6 +976,14 @@
       const mb = el('button', 'ga-button', '', row); mb.type = 'button';
       const syncM = () => { mb.textContent = `${t('set.music')}: ${musicOn ? t('set.on') : t('set.off')}`; mb.setAttribute('aria-pressed', String(musicOn)); };
       mb.addEventListener('click', () => { musicOn = !musicOn; syncM(); }); syncM();
+      const vb = el('button', 'ga-button', '', row); vb.type = 'button'; vb.id = 'set-view';
+      const vNote = el('p', 'set-note', '', b);
+      const syncV = () => { vb.textContent = `${t('set.view')}: ${V3.want ? t('set.v3d') : t('set.v2d')}`; vb.setAttribute('aria-pressed', String(V3.want)); vNote.textContent = V3.want && !on3d() && V3.reason ? t('set.v3dNA') : ''; };
+      vb.addEventListener('click', () => {
+        V3.want = !V3.want; try { localStorage.setItem('ka.view', V3.want ? '3d' : '2d'); } catch { /* depolama yok */ }
+        if (V3.want) { V3.reason = ''; const p = start3d(); if (p) p.then(syncV); } else stop3d();
+        setViewAttr(); syncV(); render();
+      }); syncV();
       if (withPause) {
         const r2 = el('div', 'setrow', null, b);
         const h = el('button', 'ga-button', t('ui.home'), r2); h.type = 'button'; h.addEventListener('click', () => { dlg.close(); setScreen('home'); });
@@ -1021,7 +1075,16 @@
     const id = /^[0-9]$/.test(e.key) ? `key-${e.key}` : map[e.key];
     if (id && legal.has(id)) { e.preventDefault(); K.api.step(id); }
   });
-  let prevTask = null;
+  /** 3D yön pedleri: yalnız tek yatay kuvvetin yönü değiştirilebiliyorsa; ped = o kuvvetin flip düğmesi. */
+  function padsFor(S, legal) {
+    if (S.done) return null; const st = R.step(S); const T = R.task(S);
+    if (!['set', 'combo', 'dirs'].includes(st.k) || T.scene === 'lift' || FLAT.has(T.scene) || T.scene === 'twin' || T.scene === 'trio') return null;
+    const ids = new Set(legal.map((a) => a.id));
+    const fl = S.f.map((f, i) => [f, i]).filter(([f]) => f.flip && f.axis !== 'y');
+    if (fl.length !== 1 || !ids.has(`flip-${fl[0][1]}`)) return null;
+    const [f, i] = fl[0]; return f.dir > 0 ? { left: `flip-${i}` } : { right: `flip-${i}` };
+  }
+  let prevTask = null; let ready = false;
   function render() {
     const S = K.S; const legal = K.api.legalActions();
     const T = S.done ? null : R.task(S);
@@ -1033,6 +1096,7 @@
     if (view.screen === 'home') renderHome(S);
     else { renderHud(S); renderQ(S, legal); }
     if (view.screen === 'play') renderBar(S, legal);
+    view.pads = view.screen === 'play' ? padsFor(S, legal) : null;
     fitCamera();
     dirty = true;
   }
@@ -1044,9 +1108,13 @@
     return { version: 1, fill: 'kuvvet-arenasi', routes: [{ seed, actions: R.solve(H.S) }] };
   };
   window.__GA__ = K.api;
+  // test/denetim kancası (yalnız görünüm bilgisi; oyun durumunu değiştirmez)
+  window.__KA_VIEW__ = { mode: () => (on3d() ? '3d' : '2d'), reason: () => V3.reason, ready: () => V3.loading || Promise.resolve(),
+    proxies: () => (on3d() ? V3.api.proxies() : []), stats: () => (on3d() ? V3.api.stats() : null), loseContext: () => on3d() && V3.api.loseContext() };
   K.api.reset(Number(params.get('seed')) || 1);
-  addEventListener('resize', () => { resizeCanvas(); render(); });
-  resizeCanvas(); render();
+  addEventListener('resize', () => { resizeCanvas(); render(); if (on3d()) V3.api.invalidate(); });
+  resizeCanvas(); ready = true; render(); setViewAttr();
+  if (V3.want) start3d();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   (function loop(now) {
     const busy = anim.sparks.length || (anim.at !== null && now - anim.start < 7000) || anim.win > now || anim.reactUntil > now;

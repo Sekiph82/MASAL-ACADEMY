@@ -1527,6 +1527,54 @@
         "scope": "private",
         "license": "LicenseRef-Owner-Authorized"
       }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "reference",
+      "bytes": 376430,
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "license": "MIT",
+        "version": "r187",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.module.js",
+        "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+        "at": "2026-12-19T10:49:55.595Z"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "reference",
+      "bytes": 395916,
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "license": "MIT",
+        "version": "r187",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.core.js",
+        "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+        "at": "2026-12-19T10:49:55.595Z"
+      }
+    },
+    {
+      "path": "three/LICENSE",
+      "kind": "reference",
+      "bytes": 1081,
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "license": "MIT",
+        "version": "r187",
+        "licenseFile": "three/LICENSE",
+        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/LICENSE",
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+        "at": "2026-12-19T10:49:55.595Z"
+      }
     }
   ],
   "imports": [
