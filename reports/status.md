@@ -86,3 +86,17 @@
 - İçerik: `content/v9/math/factor-factory/` SPEC + validate.py (bütün cevaplar kodla hesaplanır; 28 varsayımın doğruluk değeri, karşı örnek kümeleri, çevre, çarpan listesi; uzunluk ipucu ≤%45 kuralı) + build.py → 17 seviye, 115 görev (100 özgün + 15 boş MEB yuvası). validate 0 hata/0 uyarı; masal-content-qa validate-all ok, exam-scan %32 (1 bayrak: 078 "hepsi aynı" çeldiricisi bilerek alan=çevre yanılgısı). `ledger` çalışmadı: matematik defteri yok → `reports/requests/2026-12-19-claude-math-outcome-ledger.md`.
 - **STOP-POINT: sahip `content/v9/math/factor-factory/LEVEL_LISTESI.md` dosyasını görmeli** (kapsam, muhakeme seviyelerinin zorluğu, 100 görev yeterli mi). Öğretmen/öğrenci incelemesi yapılmadı. Sonraki adımlar (GDD, sanat, yapım) sahip onayı beklenirken ilerler; içerik değişirse oyun yeniden eşitlenir.
 - 2026-12-19: M05-QA bitti — 9 Türkçe oyunda doğru=en uzun şık oranı %56–92'den %26–37'ye; validate-all 10/10; öğretmen maddeleri reports/reviews/M05-QA-ogretmen-maddeleri.md. Deyimler Ülkesi planı (8cc83c7, 947580b) sahip kararlarıyla kapandı.
+
+## 2026-12-19 — Claude oturumu: Kuvvet Arenası 3D görünüm pilotu (M04-T02-3D, branch kuvvet-arenasi)
+- Sahip kararı: 3D ana görünüm; mevcut 2D sahip onaylı değil (2D eski görünüm, yalnız teknik yedek).
+- Three.js r187 upstream renderer-min'den paket içine (CDN yok); `game/view3d.js` 3D set + 2D kodlu doğruluk bindirmesi; 3D dokunma = aynı DOM eylemi; WebGL yok/bağlam kaybı/yazılım WebGL → 2D yedek, oyun biter. Kurallar/içerik/köprü değişmedi.
+- codex-imagegen: 3 fon üretildi ve oyunda (taslak); 6 doku `[Errno 13] Permission denied …result.png` ile üretilemedi (PROVENANCE).
+- Testler: vitest 146/146, build OK, 3D spec 7/7 (sm-x810-landscape); tam 9 profil koşusu makine yükü altında zaman aşımlarıyla (ayrıntı kanıtta); verify-games world FAIL (önceden), input FAIL (yük).
+- CLAUDE_PEER_REVIEW: 58/100 REVISE. Gerçek SM-X810, öğrenci, öğretmen testi YAPILMADI. Dağıtım yapılmadı.
+- Kanıt: reports/evidence/M04-T02-kuvvet-arenasi-3d.md
+
+## 2026-12-19 — Faktör Fabrikası 3D yapım + ajan G6 (M05-T01-G01) — CHECKPOINT
+- Oyun 3D (Three.js r187) commit 89630f3, düzeltmeler a9172a6 (push). 100 görev → 28 vardiya; codex-imagegen 7/7 taslak (3 tanesi runner `[Errno 13] Permission denied …result.png` sonrası günlükten uzlaştırıldı).
+- vitest 33/33, verify-games PASS, Playwright SM-X810 yatay+chrome-ui 14/16 (2 kabuk testi rota hatası, düzeltildi); tam tablet matrisi makine yükünde 3D açılış zaman aşımları verdi.
+- Ajan CLAUDE_PEER_REVIEW: REVISE 54/100 (reports/reviews/G06-01-01-G6-2026-12-19.md). Düzeltilenler: cevaba özgü geri bildirim (sütun/döndürme/çit), bağımsızda canlı önizleme ve örnek cevap yok, başlık kontrastı, çip 18px, dikey yerleşim. Açık: vardiya başına daha çok bağımsız/transfer varyantı, ✓ yalnız hatasız bağımsız, yöntem yazısı kaydı, 3D'nin muhakeme adımlarına taşınması, müzik, ga validate restart çökmesi.
+- Gerçek SM-X810, öğrenci, öğretmen testi YAPILMADI. Dağıtım yok.
