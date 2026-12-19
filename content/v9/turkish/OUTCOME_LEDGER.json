@@ -1234,8 +1234,7 @@
    "secondary": [
     "G06-03-02",
     "G06-03-06",
-    "G06-03-08",
-    "G06-03-11"
+    "G06-03-08"
    ]
   },
   {
@@ -1582,9 +1581,7 @@
     }
    ],
    "primary": "G06-03-12",
-   "secondary": [
-    "G06-03-11"
-   ]
+   "secondary": []
   },
   {
    "code": "T.O.6.19",
@@ -1790,9 +1787,7 @@
     }
    ],
    "primary": "G06-03-11",
-   "secondary": [
-    "G06-03-10"
-   ]
+   "secondary": []
   },
   {
    "code": "T.O.6.24",
@@ -4248,10 +4243,7 @@
     "DYS.KY.6.6",
     "DYS.KY.6.7"
    ],
-   "secondary": [
-    "T.O.6.18",
-    "T.O.6.8"
-   ],
+   "secondary": [],
    "outOfScope": [
     {
      "item": "Yardımcı fikri bulma (tek başına)",
@@ -4283,7 +4275,11 @@
     "düşünceyi geliştirme yolu söküp kurma (G06-03-12)",
     "dinleyici jürisi/eleştirmen masası ses döngüsü (G06-03-19)"
    ],
-   "ownerApprovalNeeded": ""
+   "ownerApprovalNeeded": "",
+   "notes": [
+    "T.O.6.8 (yardımcı fikir → 07) ve T.O.6.18 (yalnız 3. tema, geliştirme yolu → 12) ikincilden çıkarıldı. 'Tartma' yerine kıyas tepsisi (02 Etki Terazisi ile çakışmasın).",
+    "Yanlış bilgi örnekleri kurgusal ve zararsız; sağlık/güvenlik, gerçek kişi, millî semboller yasak. Sözlü tartışma yerel kayıt; çevrim içi tartışma yerine senaryolu pano, açık sohbet yok."
+   ]
   },
   {
    "id": "G06-03-12",
