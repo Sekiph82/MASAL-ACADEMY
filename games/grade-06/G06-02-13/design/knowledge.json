@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Yansıyan ışığın yolunu çiz ve ölçümle açıkla.",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Paralel ışınlar pürüzlü yüzeyde dağınık yansır.",
+      "misconception": "Pürüzlü yüzey yansıtmaz.",
+      "mechanic": "Folyoyu değiştir ve demeti çiz.",
+      "boundary": "exact",
+      "source": "TYMM Fen s.127–129 FB.6.4.1",
+      "misconceptionSource": "GDD §7",
+      "verification": "tests/unit/games/G06-02-13.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Gelme ve yansıma açıları normalden ölçülür ve eşittir.",
+      "misconception": "Işık hep geri döner.",
+      "mechanic": "Aynayı yönlendir, iz ve normal çiz.",
+      "boundary": "exact",
+      "source": "TYMM Fen s.127–129 FB.6.4.2",
+      "misconceptionSource": "GDD §7",
+      "verification": "tests/unit/games/G06-02-13.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Tümsek ayna geniş alanı küçük gösterir. Çukurda görünüm uzaklığa bağlıdır.",
+      "misconception": "Tümsek ayna büyütür.",
+      "mechanic": "Aynayı bük ve görüntü boyunu karşılaştır.",
+      "boundary": "exact",
+      "source": "TYMM Fen s.127–129 FB.6.4.3",
+      "misconceptionSource": "GDD §7",
+      "verification": "tests/unit/games/G06-02-13.test.ts"
+    }
+  ]
+}

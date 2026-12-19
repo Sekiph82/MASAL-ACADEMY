@@ -1,0 +1,601 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "audio/audio-manifest.json",
+      "kind": "audio",
+      "bytes": 7833,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "a001fc8c134d63a46a7ad63cd74591cd0a7cfd2c850128e4ea17b183d76400cc",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/level-complete_v1.ogg",
+      "kind": "audio",
+      "bytes": 20052,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "9a6325a9f9af9115ac296171398aa20f2c64f3db030aab00a1c2d79badad20c0",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/level-complete_v2.ogg",
+      "kind": "audio",
+      "bytes": 20109,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "b82c21ab3ad6772b65cea91d22fb2d07f804c1ec25c93178d2166652961be6c9",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/level-complete_v3.ogg",
+      "kind": "audio",
+      "bytes": 20704,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "7f01233d8b0d1132229f1e3ecbd07de4d1c7f42cce1c24384fbcbf966dc9f7d3",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/prism_v1.ogg",
+      "kind": "audio",
+      "bytes": 7482,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "a343bb9b58b1c5ffdacbc07f0c791085c9dab74dff2e5d97dfe64112a8049dbe",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/prism_v2.ogg",
+      "kind": "audio",
+      "bytes": 7406,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "209b71a8a74146d37f7e5501cb232f28294ee95267fd7bafc82178eb21762902",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/prism_v3.ogg",
+      "kind": "audio",
+      "bytes": 7607,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "4726a8fa9a3f2c3d27852eeeab2ecfc4f34d97c38a1da608e51cc1718ec018a4",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/select_v1.ogg",
+      "kind": "audio",
+      "bytes": 1541,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "deafd5ca8c5b6add2cb79c724840a956b10d26df17cd0ab07dc8cdbfdce8a0e7",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/select_v2.ogg",
+      "kind": "audio",
+      "bytes": 1516,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "94c9c49d2f57324d55d556baaf285e638a640c6c3e168213bf52c446c04c67b6",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/select_v3.ogg",
+      "kind": "audio",
+      "bytes": 1570,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "ea874c4b4ef1496f0df9728f0585ad24ea3e5269400452eacc809101bc0e7474",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/try-again_v1.ogg",
+      "kind": "audio",
+      "bytes": 7814,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "43fe3058e4b58373b7fc8f10b2c418d4148f654342c3101c22b81e360330100f",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/try-again_v2.ogg",
+      "kind": "audio",
+      "bytes": 7449,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "1aeda6942775a19d5cb79e8c7d288664c26f6926e2e8797cfe614239adda193f",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/try-again_v3.ogg",
+      "kind": "audio",
+      "bytes": 7482,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "ec166d84fcbfc5fa1b02aec147aef0354dc58f8ea5719171073cd07a01e3a907",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/unlock_v1.ogg",
+      "kind": "audio",
+      "bytes": 14669,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "323e622f0d987a174fb5d26fa55b8a7ea845ab3c210944e2aacc61196327f1d2",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/unlock_v2.ogg",
+      "kind": "audio",
+      "bytes": 15497,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "b77d5c2253f8e88471fe5ecf346a3a30d97ab3319724a61182b14bd92f25cff7",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/unlock_v3.ogg",
+      "kind": "audio",
+      "bytes": 14736,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "03247ea35a0186aa6865a46952c2eb5ad4d39a126462d380af2a1c3d68fc7938",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/whoosh_v1.ogg",
+      "kind": "audio",
+      "bytes": 3070,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "7f65f0e2e51a0e7fed319e9de3b5fbdbc17c56d7304991ab9b38543ee0dfb7db",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/whoosh_v2.ogg",
+      "kind": "audio",
+      "bytes": 3122,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "ad1fca496251bcdff80c8ff2081cba84cb4f593b4d12ce762554a9a63c7a3d9d",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "audio/whoosh_v3.ogg",
+      "kind": "audio",
+      "bytes": 3084,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "2e6bad3e81f48c95e5c4d4df0b3ee87ebc04153771825b4c9eb5c47a98760e4a",
+        "seed": 613,
+        "tool": "masal-sfx 0.2",
+        "toolSha256": "0e47d26f8f0023b284afa54c416f73ec8dbf19f5fedb1fde93c56c07971dddba",
+        "recipeSha256": "090dc432001596d4856f44d595b3783b923e65a18cc5c3bc8839f810e78aa50e"
+      }
+    },
+    {
+      "path": "models/arcade.glb",
+      "kind": "model",
+      "bytes": 30948,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "03bef13ea01eac4bd52b697eb534146fb3b1c309b62502f021d6d99ebe9659a2",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/astrolabe.glb",
+      "kind": "model",
+      "bytes": 26860,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "3e4f7c8b44e35a98b6ae60964bf7a3f6ef0637eeff967b900d4d824d9503b042",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/character-female-c.glb",
+      "kind": "model",
+      "bytes": 147696,
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "c59bb1e52f47a4cb36ef5007a0d90d3c346ff08ad15b6c293ce15f908dea4e8c",
+        "licenseText": "\t\r\n\r\n\tMini Characters (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 07-11-2026 11:14\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:\t twitter.com/KenneyNL\r\n\t• BlueSky:\t kenney.bsky.social\r\n\t• Instagram: instagram.com/kenney_nl",
+        "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+        "derivation": "9af5ffb Mini Characters 2.0, glTF Transform 4.5.1"
+      }
+    },
+    {
+      "path": "models/foil.glb",
+      "kind": "model",
+      "bytes": 2196,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "329e6882dd62978be31053e5da74eebab5a99f0500889f59814976a4b660ee81",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/gallery.glb",
+      "kind": "model",
+      "bytes": 21364,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "50a62932dc9fe775f3240fddb864add6b90b9d8e13561b1705da4dd9dad0e542",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/lamp.glb",
+      "kind": "model",
+      "bytes": 10256,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "e7e65d1cf28ff43a7a7280f6e780ef220a083cf2bf59b5810688677289ea3123",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/leaf.glb",
+      "kind": "model",
+      "bytes": 7408,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "51ae7c368c1cf9d7f538ceb9f54199aa247de6038844b7266da3f36a06b0d1ae",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/mosaic.glb",
+      "kind": "model",
+      "bytes": 60376,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "65e2ab31b61f18e3d62ffc2626b41c00cf4bad5bd4fe49e05e7c8bb77da2908e",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/portal.glb",
+      "kind": "model",
+      "bytes": 25048,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "d999476f5f83e3a3a8403b3bca33a4e5245d9cf674a886a59c79496eda3f1c54",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/prism.glb",
+      "kind": "model",
+      "bytes": 1288,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "27939dd9c7d434b3a8c2acb2896ec772e566deb5552cb3329a58ccd592a482ae",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "models/silver.glb",
+      "kind": "model",
+      "bytes": 2412,
+      "source": {
+        "kind": "generated",
+        "url": "https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/tools/palace.py",
+        "author": "MASAL Academy",
+        "license": "CC0-1.0",
+        "at": "2026-12-20",
+        "sha256": "cd3acbb18ce608a5e980578c37f186ce6fb84c7c93b9a73af32dc26214949299",
+        "toolSha256": "48babf12a4d0db5552f44ddb82d8594a315963a5e35fb0cec4d986f3870b3ab2"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "style-flat-vector",
+      "bytes": 7544,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+        "author": "The Atkinson Hyperlegible Next Project Authors",
+        "license": "OFL-1.1",
+        "at": "2026-12-20",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+      }
+    },
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "style-flat-vector",
+      "bytes": 12672,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+        "author": "The Atkinson Hyperlegible Next Project Authors",
+        "license": "OFL-1.1",
+        "at": "2026-12-20",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "style-flat-vector",
+      "bytes": 4599,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+        "author": "The Atkinson Hyperlegible Next Project Authors",
+        "license": "OFL-1.1",
+        "at": "2026-12-20",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955"
+      }
+    },
+    {
+      "path": "three/addons/loaders/GLTFLoader.js",
+      "kind": "three",
+      "bytes": 119861,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/HKUDS/Game-Anything/tree/6f511d44e692e95e66f89361a54db726387dbc5b/modes/guided/starters/3d/game/vendor/three/addons",
+        "author": "Three.js contributors",
+        "license": "MIT",
+        "at": "2026-12-20",
+        "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1"
+      }
+    },
+    {
+      "path": "three/addons/utils/BufferGeometryUtils.js",
+      "kind": "three",
+      "bytes": 39153,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/HKUDS/Game-Anything/tree/6f511d44e692e95e66f89361a54db726387dbc5b/modes/guided/starters/3d/game/vendor/three/addons",
+        "author": "Three.js contributors",
+        "license": "MIT",
+        "at": "2026-12-20",
+        "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7"
+      }
+    },
+    {
+      "path": "three/addons/utils/SkeletonUtils.js",
+      "kind": "three",
+      "bytes": 11535,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/HKUDS/Game-Anything/tree/6f511d44e692e95e66f89361a54db726387dbc5b/modes/guided/starters/3d/game/vendor/three/addons",
+        "author": "Three.js contributors",
+        "license": "MIT",
+        "at": "2026-12-20",
+        "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+      }
+    },
+    {
+      "path": "three/LICENSE",
+      "kind": "three",
+      "bytes": 1081,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/HKUDS/Game-Anything/tree/6f511d44e692e95e66f89361a54db726387dbc5b/modes/guided/starters/3d/renderer-min",
+        "author": "Three.js contributors",
+        "license": "MIT",
+        "at": "2026-12-20",
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "three",
+      "bytes": 395916,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/HKUDS/Game-Anything/tree/6f511d44e692e95e66f89361a54db726387dbc5b/modes/guided/starters/3d/renderer-min",
+        "author": "Three.js contributors",
+        "license": "MIT",
+        "at": "2026-12-20",
+        "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b"
+      }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "three",
+      "bytes": 376430,
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/HKUDS/Game-Anything/tree/6f511d44e692e95e66f89361a54db726387dbc5b/modes/guided/starters/3d/renderer-min",
+        "author": "Three.js contributors",
+        "license": "MIT",
+        "at": "2026-12-20",
+        "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b"
+      }
+    }
+  ]
+}

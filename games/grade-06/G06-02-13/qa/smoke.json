@@ -1,0 +1,77 @@
+[
+  {
+    "name": "sm-x810-landscape",
+    "width": 1400,
+    "height": 876,
+    "dpr": 2,
+    "first": 3362,
+    "errors": [],
+    "log": [
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "sound": {
+      "played": 20,
+      "extraMuted": 0
+    },
+    "maxCalls": 64,
+    "maxTriangles": 24432,
+    "mastery": [
+      "G06-02-13-L05",
+      "G06-02-13-L06",
+      "G06-02-13-L07"
+    ]
+  },
+  {
+    "name": "sm-x810-chrome-ui",
+    "width": 1280,
+    "height": 560,
+    "dpr": 2,
+    "first": 3914,
+    "errors": [],
+    "log": [
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "sound": {
+      "played": 20,
+      "extraMuted": 0
+    },
+    "maxCalls": 64,
+    "maxTriangles": 24432,
+    "mastery": [
+      "G06-02-13-L05",
+      "G06-02-13-L06",
+      "G06-02-13-L07"
+    ]
+  },
+  {
+    "name": "fallback",
+    "width": 1280,
+    "height": 560,
+    "dpr": 2,
+    "first": 694,
+    "errors": [],
+    "log": [
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "sound": null,
+    "maxCalls": 0,
+    "maxTriangles": 0,
+    "mastery": [
+      "G06-02-13-L05",
+      "G06-02-13-L06",
+      "G06-02-13-L07"
+    ]
+  }
+]

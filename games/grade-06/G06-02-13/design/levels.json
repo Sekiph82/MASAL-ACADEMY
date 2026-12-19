@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-02-13-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Uyuyan kapı"
+      ],
+      "goal": "Lâl içeride kaldı. Fenerden aynaya gelen ışık nereye seker? Kapıdaki elmasa ulaşan yolu bul.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-13-L02",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Dönen kanat"
+      ],
+      "goal": "Kapı yer değiştirdi. Aynanın altın kanadını sürükle. Işığı sağdaki elmasa nasıl çevirirsin?",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-13-L03",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Üçlü kilit"
+      ],
+      "goal": "Tek fener, üç elmas! Folyoyu elinle buruştur. Paralel gelen ışınların ne kadar yayılacağını çiz.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-13-L04",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Ters iz"
+      ],
+      "goal": "Lâl “Işık hep fenere döner” dedi. Onun pembe izini kendi çiziminle karşılaştır. Elmaslı kapıyı aç.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-13-L05",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "İkiz geçit"
+      ],
+      "goal": "İki geçidi yardımsız aç. Fenerin ve kilidin yerlerine bakıp aynayı, ışık yolunu ve dayanağını kur.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-13-L06",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "Sokağa açılan ayna"
+      ],
+      "goal": "Aynayı biçimlendir. Lâl’in görüntüsünün düz aynaya göre boyunu mor çerçeveyle tahmin et.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-13-L07",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Sessiz çalışma"
+      ],
+      "goal": "Yansıma açısını derece olarak yaz. Ardından hangi çizgiye göre ölçtüğünü belirt.",
+      "minutes": 1
+    }
+  ]
+}
