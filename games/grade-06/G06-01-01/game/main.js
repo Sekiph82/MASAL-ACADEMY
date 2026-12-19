@@ -55,7 +55,10 @@
     const nb = book.getBoundingClientRect();
     const top = $('hud').getBoundingClientRect().bottom + 4;
     const bottom = document.querySelector('.band.bottom').getBoundingClientRect().top - 4;
-    cam.box = { x: 8, y: top, w: Math.max(200, nb.left - 16), h: Math.max(160, bottom - top - fb.offsetHeight - 6) };
+    const portrait = cam.H > cam.W;
+    cam.box = portrait
+      ? { x: 8, y: top, w: cam.W - 16, h: Math.max(160, nb.top - top - fb.offsetHeight - 14) }
+      : { x: 8, y: top, w: Math.max(200, nb.left - 16), h: Math.max(160, bottom - top - fb.offsetHeight - 6) };
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (view) view.resize(cam.box, cam.W, cam.H);
     dirty = true;
@@ -80,7 +83,7 @@
     switch (st.kind) {
       case 'number':
         if (st.palet) {
-          const cols = Number(w.value) || 0;
+          const cols = R.independent(S) ? 0 : Number(w.value) || 0; // bağımsızda canlı önizleme yok
           if (cols && st.rows * cols <= 400) { const cap = st.rows * cols; grid = { rows: st.rows, cols, filled: Math.min(n, cap), rem: Math.max(0, n - cap) }; } else pile = n;
         } else pile = n <= 150 ? n : 0;
         break;
@@ -157,14 +160,13 @@
     if (S.done) return;
     const m = sceneOf(S); const b = cam.box; const st = R.step(S);
     const tag = (cls, text, x, y) => { const p = document.createElement('p'); p.className = `tag ${cls}`; p.textContent = text; p.style.left = `${x}px`; p.style.top = `${y}px`; hot.append(p); return p; };
-    const an = view ? view.anchors() : { pallet: { x: b.x + b.w * 0.3, y: b.y + 30 }, bin: { x: b.x + b.w - 95, y: b.y + b.h - 200 } };
-    if (m.n) tag('order', t(R.content(S).context === 'fabrika' ? 'ui.order' : 'ui.model', { n: m.n }), b.x + 10, b.y + 6);
+        if (m.n) tag('order', t(R.content(S).context === 'fabrika' ? 'ui.order' : 'ui.model', { n: m.n }), b.x + 10, b.y + 6);
     if (m.fence) tag('warn', t('ui.fence', { a: m.grid.rows, b: m.grid.cols, p: m.fence }), b.x + 10, b.y + 44);
     else if (m.grid) {
       const filled = m.grid.filled ?? m.grid.rows * m.grid.cols;
       const full = filled === m.grid.rows * m.grid.cols;
-      tag(`grid ${full && !m.grid.rem ? 'ok' : 'warn'}`, full ? t(m.grid.rem ? 'ui.gridRem' : 'ui.gridFull', { r: m.grid.rows, c: m.grid.cols, p: m.grid.rows * m.grid.cols, k: m.grid.rem }) : t('ui.gridGap', { r: m.grid.rows, c: m.grid.cols, e: m.grid.rows * m.grid.cols - filled }), Math.max(b.x + 10, an.pallet.x - 120), Math.max(b.y + 44, an.pallet.y - 54));
-      tag(`bin ${m.grid.rem ? 'warn' : ''}`, t('ui.remainder', { k: m.grid.rem || 0 }), Math.min(b.x + b.w - 150, an.bin.x - 70), Math.max(b.y + 44, an.bin.y - 70));
+      tag(`grid ${full && !m.grid.rem ? 'ok' : 'warn'}`, full ? t(m.grid.rem ? 'ui.gridRem' : 'ui.gridFull', { r: m.grid.rows, c: m.grid.cols, p: m.grid.rows * m.grid.cols, k: m.grid.rem }) : t('ui.gridGap', { r: m.grid.rows, c: m.grid.cols, e: m.grid.rows * m.grid.cols - filled }), b.x + 10, b.y + 44);
+      tag(`bin ${m.grid.rem ? 'warn' : ''}`, t('ui.remainder', { k: m.grid.rem || 0 }), b.x + 10, b.y + 82);
     }
     if (m.pairs && m.pairs.length) {
       const wall = document.createElement('div'); wall.className = 'wall'; wall.setAttribute('aria-label', t('ui.wall'));
@@ -215,7 +217,7 @@
       el('summary', null, t('ui.worked'), d); const ol = el('ol', null, null, d); for (const s of c.steps) el('li', null, s, ol);
     }
     const card = el('section', 'step', null, book);
-    el('h2', null, st.label || t('ui.yourTurn'), card);
+    el('h2', null, st.kind === 'verdict' ? t('ui.verdictTitle') : (st.label || t('ui.yourTurn')), card);
     if (st.prompt) el('p', 'prompt', st.prompt, card);
     const first = S.served === 0 && S.li === 0 && S.si === 0;
     const good = R.goodActions(S);
@@ -305,7 +307,7 @@
         ta.addEventListener('input', () => { notes[key] = ta.value; });
         el('p', 'muted', t('ui.privacy'), card);
         const row = el('div', 'row2', null, card);
-        button('example-note', 'ga-button', t('ui.example'), row);
+        if (ids.has('example-note')) button('example-note', 'ga-button', t('ui.example'), row);
         button('save-note', 'key check', t('ui.saveNote'), row);
         break;
       }

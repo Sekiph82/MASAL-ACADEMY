@@ -172,8 +172,9 @@
     const T = task(S); const L = level(S);
     const c = T.codes.includes(code) ? code : pickCode(T, L, extra.pref || PREF[st.src]);
     attempt(S, st.id, false, c, extra.response ?? '');
-    const own = content(S).feedback[c];
-    S.feedback = own ? { text: own, tone: 'warn', code: c } : { key: `why.${c}`, tone: 'warn', code: c };
+    // Önce öğrencinin kendi cevabına özgü neden (extra.fb); içerik metni yalnız seçeneğe/tuzağa bağlı hatalarda.
+    const own = extra.fb ? null : (extra.generic ? null : content(S).feedback[c]);
+    S.feedback = extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${c}`, tone: 'warn', code: c };
     S.flash = { kind: 'warn', code: c, n: S.flash?.n + 1 || 1 };
   }
   function ok(S, st, response, msg) {
@@ -280,7 +281,7 @@
           case 'order': for (const k of st.shown) if (!w.ord.includes(k)) acts.push({ id: `ord-${k}`, type: 'ord' }); break;
           case 'chips': for (const c of st.chips) acts.push({ id: `chip-${c.id}`, type: 'chip' }); acts.push({ id: 'chip-del', type: 'chip' }); acts.push({ id: 'check', type: 'check' }); break;
           case 'verdict': for (const v of ['her_zaman', 'bazen', 'hicbir_zaman']) if (!w.off.includes(v)) acts.push({ id: `ver-${v}`, type: 'ver' }); break;
-          case 'write': acts.push({ id: 'example-note', type: 'note' }); acts.push({ id: 'save-note', type: 'note' }); break;
+          case 'write': if (!independent(S)) acts.push({ id: 'example-note', type: 'note' }); acts.push({ id: 'save-note', type: 'note' }); break;
           default: break;
         }
         if (S.taskHint < maxHint(S)) acts.push({ id: 'hint', type: 'hint' });
@@ -312,6 +313,10 @@
           if (o.correct) return ok(S, st, o.id);
           w.off.push(o.id);
           const code = o.error === 'ROBOT' ? pickCode(T, level(S), PREF.tanilama) : o.error;
+          if (st.cevre) {
+            const [a, b] = o.id.slice(1).split('x').map(Number);
+            return fail(S, st, code, { response: o.id, fb: { key: st.ask === 'min' ? 'fb.fenceLonger' : 'fb.fenceShorter', vars: { a, b, p: per(a, b) } } });
+          }
           return fail(S, st, code, { response: o.id });
         }
         case 'multi': {
@@ -333,7 +338,14 @@
           if (w.value === '') { S.feedback = { key: 'fb.empty', tone: 'info' }; return; }
           if (w.value === st.expect) return ok(S, st, w.value);
           const trap = st.traps.find((x) => x.value === w.value);
-          return fail(S, st, trap ? trap.error : pickCode(T, level(S), st.pref), { response: w.value });
+          if (trap) return fail(S, st, trap.error, { response: w.value });
+          const v = Number(w.value);
+          if (st.palet) {
+            const p = st.rows * v;
+            const fb = { key: p < st.n ? 'fb.colsShort' : 'fb.colsOver', vars: { r: st.rows, c: v, p, n: st.n, d: Math.abs(st.n - p) } };
+            return fail(S, st, pickCode(T, level(S), st.pref), { response: w.value, fb });
+          }
+          return fail(S, st, pickCode(T, level(S), st.pref), { response: w.value, generic: true });
         }
         case 'list': {
           if (id === 'add') {
@@ -358,7 +370,7 @@
             if (rem) { S.feedback = { key: 'fb.remainder', tone: 'info', vars: { r, q, rem, n: st.n } }; return; }
             const key = [Math.min(r, q), Math.max(r, q)];
             if (w.pairs.some(([a, b]) => a === key[0] && b === key[1])) {
-              if (T.codes.includes(st.errMap.rotated) || T.codes.includes('E_ROW_COL')) return fail(S, st, st.errMap.rotated || 'E_ROW_COL', { response: `${r}x${q}` });
+              if (T.codes.includes(st.errMap.rotated) || T.codes.includes('E_ROW_COL')) return fail(S, st, st.errMap.rotated || 'E_ROW_COL', { response: `${r}x${q}`, fb: { key: 'fb.rotatedErr', vars: { r, q } } });
               S.feedback = { key: 'fb.rotated', tone: 'info', vars: { r, q } }; return;
             }
             w.pairs = [...w.pairs, key].sort((a, b) => a[0] - b[0]);

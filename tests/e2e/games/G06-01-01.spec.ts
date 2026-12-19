@@ -4,10 +4,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 const ID = 'G06-01-01';
 const URL = `/games/${ID}/game/index.html`;
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+test.describe.configure({ timeout: 90_000 });
 type W = { __GA__: any; __VIEW3D__: { pointFor: (id: string) => { x: number; y: number } | null; stats: () => Record<string, unknown> }; GAME_RULES: any };
 
 test('kabukta açılır; ilk dokunuş oyun durumunu değiştirir', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?kabuk');
   await page.getByRole('button', { name: /Matematik/ }).tap();
   await page.getByRole('button', { name: /Faktör Fabrikası/ }).tap();
   const frame = page.frameLocator('iframe.game-frame');

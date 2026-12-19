@@ -7,7 +7,7 @@ body { margin: 0; height: 100dvh; overflow: hidden; font-family: var(--ga-font);
 #hotspots { pointer-events: none; }
 .band.top { position: fixed; top: 0; left: 0; right: var(--nb-w); display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 12px; pointer-events: none; align-items: baseline;
   background: linear-gradient(#13293dee, #13293d00); color: #fff; }
-.band.top h1 { margin: 0; font-size: clamp(18px, 2.1vw, 28px); color: var(--amber); text-shadow: 0 2px 0 #0006; }
+.band.top h1 { margin: 0; font-size: clamp(18px, 2.1vw, 28px); color: #8a3b00; }
 .band.top p { margin: 0; font-size: clamp(14px, 1.4vw, 18px); text-shadow: 0 1px 2px #000a; }
 #end-actions { pointer-events: auto; }
 #notebook {
@@ -17,7 +17,7 @@ body { margin: 0; height: 100dvh; overflow: hidden; font-family: var(--ga-font);
 #notebook.shake { animation: shake 0.35s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .head { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { font-size: 14px; padding: 3px 10px; border-radius: 999px; background: #e7f1f4; color: var(--navy); font-weight: 600; }
+.chip { font-size: 18px; padding: 3px 10px; border-radius: 999px; background: #e7f1f4; color: var(--navy); font-weight: 600; }
 .chip.phase-independent, .chip.phase-exam, .chip.phase-advanced { background: var(--navy); color: #fff; }
 .question { margin: 0; font-size: clamp(16px, 1.45vw, 19px); line-height: 1.4; }
 .worked { background: #fff6e3; border-radius: 12px; padding: 6px 10px; font-size: 15px; }
@@ -89,11 +89,15 @@ dialog { border: none; border-radius: 18px; padding: 16px; max-height: 80vh; wid
   #feedback { bottom: 64px; max-height: 22vh; font-size: 14px; padding: 6px 10px; }
   .key, .opt, .val { min-height: 48px; }
   .question { font-size: 15px; }
+  .keypad { grid-template-columns: repeat(4, 1fr); }
+  .key.check, .key.press, .key.add { grid-column: span 2; }
+  .step h2 { font-size: 16px; }
+  .worked summary { min-height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { #notebook.shake { animation: none; } }
 /* Sınav biçimi: dekor yok, düz sayfa (GDD §11) */
 [data-part="exam"] #stage3d, [data-part="exam"] #stage, [data-part="exam"] #hotspots { display: none; }
 [data-part="exam"] body { background: #f7f7f2; }
-[data-part="exam"] #notebook { top: 64px; bottom: 140px; left: 8px; right: 8px; width: auto; max-width: 900px; margin: 0 auto; }
+[data-part="exam"] #notebook { top: 64px; bottom: calc(12vh + 96px); height: auto; left: 8px; right: 8px; width: auto; max-width: 900px; margin: 0 auto; }
 [data-part="exam"] .band.top { right: 0; }
-[data-part="exam"] #feedback { right: 12px; left: 12px; }
+[data-part="exam"] #feedback { right: 12px; left: 12px; bottom: 76px; max-height: 12vh; }

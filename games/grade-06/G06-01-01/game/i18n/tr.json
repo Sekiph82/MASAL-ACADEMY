@@ -73,7 +73,7 @@
  "fb.empty": "Önce bir sayı yaz.",
  "fb.already": "{v} zaten defterde.",
  "fb.rowsRange": "Satır sayısı 1 ile {n} arasında olmalı.",
- "fb.remainder": "{r} satıra dizince her satırda {q} sandık oldu ama {rem} sandık arttı ve kovaya düştü. Boş göz/artan varsa {r}, {n}'nin çarpanı değildir.",
+ "fb.remainder": "{r} satıra dizince her satırda {q} sandık oldu ama {rem} sandık arttı ve kovaya düştü. Artan varsa {r}, {n} sayısının çarpanı değildir.",
  "fb.rotated": "{r} × {q} paleti duvarda zaten var (çevrilmişi). Çevirmek yeni çift değildir.",
  "fb.pressOk": "Pres kapandı: {r} × {q} = {n}, artan yok. Çift duvara asıldı.",
  "fb.sortOk": "Doğru rafa koydun.",
@@ -102,5 +102,11 @@
  "why.E_METHOD_SCOPE": "Bu yöntem bu durumda geçerli değil; yöntemin dayandığı özelliği kontrol et.",
  "ui.gridRem": "{r} satır × {c} sütun = {p}; {k} sandık arttı",
  "ui.model": "Model: {n} birim (her kutu 1 birim)",
- "ui.fence": "Denenen depo {a} m × {b} m: çit = 2 × ({a} + {b}) = {p} m"
+ "ui.fence": "Denenen depo {a} m × {b} m: çit = 2 × ({a} + {b}) = {p} m",
+ "ui.verdictTitle": "Önce kartı rafa koy: bu varsayım ne zaman doğru?",
+ "fb.colsShort": "{r} satır × {c} sütun = {p} sandık eder; {n} sandıktan {d} tanesi dışarıda kaldı. Her satıra daha çok sandık koy: {r} × ? = {n}.",
+ "fb.colsOver": "{r} satır × {c} sütun = {p} göz eder; {n} sandık yetmez, {d} göz boş kalır. Her satıra daha az sandık koy: {r} × ? = {n}.",
+ "fb.rotatedErr": "{r} × {q} paleti duvarda zaten var: satırla sütunu yer değiştirmek aynı iki çarpanı verir, yeni çift değildir.",
+ "fb.fenceLonger": "{a} m × {b} m deposunun çiti 2 × ({a} + {b}) = {p} m. Alan aynı ama daha kısa çit veren bir çift var: kenarlar birbirine yaklaştıkça çit kısalır.",
+ "fb.fenceShorter": "{a} m × {b} m deposunun çiti 2 × ({a} + {b}) = {p} m. Alan aynı ama daha uzun çit veren bir çift var: kenarlar birbirinden uzaklaştıkça çit uzar."
 }
