@@ -62,10 +62,10 @@ Her eylemin ≥48 px DOM karşılığı (± düğmeleri, "Eşle", "Bırak!") var
 ## 6. Aşama eşlemesi (dilim)
 | Görev | İçerik | Aşama (GAME_CONTRACT §4) | Öğrenci yapar | Yardım |
 |---|---|---|---|---|
-| 065 | sağa 8 N, sola 3 N | model | Ece kurar ve eşler (izler); öğrenci bileşkeyi gösterilen kalan bloklara oturtur, bırakır | 3 |
-| 066 | sağa 4 N, sola 9 N | guided | kurar, eşler, bileşke, bırak | 3 |
-| 069 | halat takımları 12 N / 7 N | guided | kurar (takım), eşler, bileşke, bırak | 3 |
-| 067 | yukarı 15 N, aşağı 10 N (vinç) | partial (azalan) | kurar, **eşleme yok** (ipucu 2 açar), bileşke, bırak | 3 |
+| 065 | sağa 7 N, sola 4 N | model | Ece yürür, halatı tutar, blokları çift çift patlatır; öğrenci bileşkeyi gösterilen kalan bloklara oturtur, bırakır | 3 |
+| 066 | sağa 3 N, sola 7 N | guided | kurar, eşler, bileşke, bırak | 3 |
+| 069 | halat takımları 11 N / 9 N | guided | kurar (takım), eşler, bileşke, bırak | 3 |
+| 067 | yukarı 9 N, aşağı 4 N (vinç) | partial (azalan) | kurar, □ − □ = □ + yön kartları, bileşke, bırak | 3 |
 | 068 | yukarı 6 N, aşağı 14 N | independent | dinamometreyi okur, bileşke, bırak | ≤1, çözüm yok |
 | 070 | zıt 10 N ve 4 N, eşle + kalan | independent | kendisi eşler (yöntem), bileşke, bırak | ≤1 |
 Varyant havuzu (özgün, belirsizlik denetimli): x 11/5, y 7/12, x 6/13, y 16/9.
@@ -111,3 +111,15 @@ Süre baskısı, kayıp durumu (`ux.loss: none`), can/kalp/jeton, sohbet, satın
 - Ustalık çiftleri farklı cevaplı (bağımsız + varyant cevapları: 8, 6, 7, 10, 5, 9).
 - Bitiş kutlaması (karakterler sevinir, renkli konfeti, kalabalık sesi), "Görevi dinle" Türkçe sesli okuma (speechSynthesis, ses kapalıysa sessiz), çekirdeğin İngilizce geçmiş paneli gizli, boş HUD hapı gizli.
 - Kapsam notu: vinç görevlerinde yükün ağırlığı 6. sınıf L11 kapsamında modellenmez (içerik iki halat kuvvetini verir); ağırlık L20+ düzeyine bırakıldı — açık konu.
+
+## Tur 3 değişiklikleri (erken inceleme tur 2: 67/100 REVISE → orkestratör onaylı tur 3, 2026-12-19)
+- **İçerik sayıları (SPEC değişikliği):** `content/v9/science/force-arena/tasks.json` yalnız 065/066/067/069 değişti, cevaplar artık farklı:
+  065 sağa 7 / sola 4 → 3 N sağa; 066 sağa 3 / sola 7 → 4 N sola; 067 yukarı 9 / aşağı 4 → 5 N yukarı; 069 takımlar 9 ve 11 → 2 N büyük yönde.
+  068 (8 N aşağı) ve 070 (6 N) değişmedi; varyantlar 7, 10, 9, 11 N — bağımsız/ustalık cevaplarının hepsi birbirinden ve rehberli cevaplardan farklı.
+  Eski `game/` de aynı içerikle tutarlı kalsın diye `game/task-spec.js` dört tanımı ve `content-v9.js` (sync-content) güncellendi; eski birim testleri 34/34.
+  Not: eski oyunun dikey cetveli en çok 5 kare olduğundan 067 = 5 N seçildi.
+- **Vinç kesmesiz:** dikey sınır kaldırıldı; K_y = 0,038 ve dikey tahmin en çok 20 N (6+14) — en büyük tahmin bile T içinde tampona/zemine değmez, hayalet kendi tahmin noktasında biter. Doğru koşuda yük, görünür üst tampona (ya da zemine) dek hızlanır. Vinç 4 kat yükseldi, kamera kadrajı vinç yoluna sıkıştırıldı.
+- **Büyük ödül:** doğru koşu bitiş kapısına/tampona dek sürer (aynı ½·K·F·t², daha uzun süre), hız çizgileri, kar püskürtmesi, kalabalık sesi; her temiz bağımsız görevde arenada kalıcı altın bayrak yükselir (puan/jeton yok).
+- **Eşleme kararı:** öğrenci bir mavi blok çipini bir turuncu blok çipinin üstüne sürükler (ya da sırayla dokunur) → çift puf ile kaybolur. Aynı yön bloğuna bırakmak reddedilir: bloklar kırmızı titrer, Ece "hayır" der, gerekçe yazılır. İki çiftten sonra "Kalanları eşle". Çipler okların yanında, kısa oku örtmez.
+- **Ece gösterimi (065):** "▶ Ece'yi izle" → Ece yürür, halatı tutar, her çift sırayla patlar, geri döner; bileşke düğmeleri gösterim bitince çıkar.
+- **Kısmi görev (067):** hakem defterinde "□ − □ = □ N + yön" sürüklenebilir kartlarla kurulur (4, 5, 9, 13); yanlış kart E_OPP_ADD / E_OPP_CALC / E_OPP_DIR / E_OPP_IGNORE kaydeder; yeniden denemede eşleme kendiliğinden açılmaz.

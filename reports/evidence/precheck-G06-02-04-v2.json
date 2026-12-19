@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-04",
-  "date": "2026-12-19T19:16:25.038Z",
+  "date": "2026-12-19T19:47:52.591Z",
   "seed": 1,
-  "runtimeMs": 49556,
+  "runtimeMs": 47019,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 44,
+    "steps": 48,
     "finished": "won",
     "notes": []
   },
@@ -92,14 +92,15 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 5,
-        "skipped": 3,
+        "groups": 9,
+        "skipped": 4,
         "skippedSample": [
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
-          "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1"
+          "G06-02-04-L11:eq-s0=4/eq-s1=4/eq-s2=4/eq-s0=5/eq-s1=5/eq-s2=5/eq-s0=9/eq-s1=9/eq-s2=9/eq-s0=13/eq-s1=13/eq-s2=13/eq-clear/eq-check=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3,7",
+          "G06-02-04-L11:net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1"
         ],
-        "measured": 2,
+        "measured": 5,
         "longestRate": 0,
         "shortestRate": 0,
         "contentQa": null
@@ -112,8 +113,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 7,
-          "sm-x810-chrome-ui": 7
+          "sm-x810-landscape": 11,
+          "sm-x810-chrome-ui": 11
         }
       }
     },
@@ -143,7 +144,7 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 32.085636527326116,
+          "pitch": 32.085636527326095,
           "fov": 38
         },
         "gltf": [
@@ -151,10 +152,10 @@
           "assets/models/character-female-d.glb",
           "assets/models/character-male-b.glb",
           "assets/models/character-female-a.glb",
-          "assets/models/character-male-f.glb",
-          "assets/models/character-male-e.glb"
+          "assets/models/character-male-e.glb",
+          "assets/models/character-male-f.glb"
         ],
-        "meshCount": 48,
+        "meshCount": 51,
         "top": [
           "BufferGeometry r=21.65",
           "BufferGeometry r=18.86",

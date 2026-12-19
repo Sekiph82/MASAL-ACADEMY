@@ -77,7 +77,7 @@
   function worldModel(S) {
     const T = R.task(S);
     return { taskId: `${T.id}:${S.ti}`, axis: T.axis, teams: !!T.teams, forces: T.forces.map((f, i) => ({ sign: f, val: S.vals[i], target: Math.abs(f) })),
-      paired: S.paired, pairs: S.pairs, glow: !R.independent(S) && T.phase !== 'partial', net: S.net, showNet: S.stage === 'net' || S.stage === 'result', result: S.result, stage: S.stage };
+      paired: S.paired, pairs: S.pairs, sameTries: S.sameTries, sameI, demoT: demo.task === `${T.id}:${S.ti}` ? demo.t : 0, trophies: S.masteredTasks.length, glow: !R.independent(S) && T.phase !== 'partial', net: S.net, showNet: S.stage === 'net' || S.stage === 'result', result: S.result, stage: S.stage };
   }
   // 2D yedek: yandan bakış (x → yatay, y → dikey; z yok). Aynı worldPoint geometrisi.
   function p2(w) {
@@ -134,7 +134,8 @@
     const upH = () => { dragging = false; h.classList.remove('dragging'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', upH); h.removeEventListener('pointercancel', upH); render(); };
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', upH); h.addEventListener('pointercancel', upH);
   }
-  let dragging = false; // sürüklerken hedefler yeniden kurulmaz (işaretçi yakalama kopmasın)
+  let dragging = false; let sameI = 0; const demo = { task: '', t: 0 }; let sel = null; // seçili blok çipi / denklem kartı (dokunma yolu)
+ // sürüklerken hedefler yeniden kurulmaz (işaretçi yakalama kopmasın)
   const running = () => !!(V3.api && V3.api.running());
   // sonuç, sandık koşusu bitene dek gizli kalır (önce izle, sonra oku)
   let shownTok = null; let waitT = 0;
@@ -159,28 +160,46 @@
       const mi = button(`f${i}-down`, '', '−', pm); mi.setAttribute('aria-label', t('ui.less'));
       const pl = button(`f${i}-up`, '', '+', pm); pl.setAttribute('aria-label', t('ui.more'));
     });
-    if (ids.has('pair')) {
-      const small = M.forces[0].val <= M.forces[1].val ? 0 : 1; const big = 1 - small;
-      const chip = anchor(button('pair', 'hs chip', t('ui.pair'), hot), 'tip', small, Math.max(1, Math.round(M.forces[small].val / 2)), 0, x ? -44 : 0);
-      chip.setAttribute('aria-label', t('ui.pairLabel'));
-      chip.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); chip.setPointerCapture?.(e.pointerId); const x0 = e.clientX, y0 = e.clientY; let movedFar = false;
-        const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { movedFar = true; chip.classList.add('dragging'); chip.style.left = `${ev.clientX}px`; chip.style.top = `${ev.clientY}px`; } };
-        const end = (ev) => {
-          chip.removeEventListener('pointermove', mv); chip.removeEventListener('pointerup', end); chip.removeEventListener('pointercancel', end); chip.classList.remove('dragging');
-          let near = !movedFar;
-          if (movedFar) for (let k = 0; k <= M.forces[big].val; k++) { const p = point('tip', big, k); if (Math.hypot(p.x - ev.clientX, p.y - ev.clientY) < 90) near = true; }
-          if (near && ev.type === 'pointerup' && K.api.legalActions().some((a) => a.id === 'pair')) K.api.step('pair'); else render();
-        };
-        chip.addEventListener('pointermove', mv); chip.addEventListener('pointerup', end); chip.addEventListener('pointercancel', end);
-      });
-      chip.addEventListener('click', (e) => e.stopPropagation()); // eylem pointerup'ta gider (çift adım olmasın); klavye için:
-      chip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); K.api.step('pair'); } });
+    if (ids.has('demo')) anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'crate', 0, null, 0, 96);
+    if (ids.has('link')) {
+      // Öğrenci eşler: bir mavi bloğu bir turuncu bloğun üstüne sürükler (ya da önce birine sonra öbürüne dokunur).
+      // Çipler okların yanında (üstünde değil) durur: kısa ok asla örtülmez.
+      const iP = M.forces[0].sign > 0 ? 0 : 1; const iN = 1 - iP; const k = (S.pairs || 0) + 1;
+      const chipFor = (i, act) => {
+        const c = anchor(button(act, `hs chip blk ${i === iP ? 'pos' : 'neg'}${sel === i ? ' sel' : ''}`, i === iP ? '■' : '■', hot), 'tip', i, Math.max(1, k - 0.5), x ? 0 : 62, x ? (i === iP ? -54 : 54) : 0);
+        c.setAttribute('aria-label', t(i === iP ? 'ui.linkSrc' : 'ui.linkDst')); c.dataset.blk = i; return c;
+      };
+      const src = chipFor(iP, null); const dst = chipFor(iN, 'link');
+      for (const c of [src, dst]) {
+        const me = +c.dataset.blk; const other = me === iP ? iN : iP;
+        c.addEventListener('pointerdown', (e) => {
+          e.preventDefault(); c.setPointerCapture?.(e.pointerId); const x0 = e.clientX, y0 = e.clientY; let far = false;
+          const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { far = true; dragging = true; c.classList.add('dragging'); c.style.left = `${ev.clientX}px`; c.style.top = `${ev.clientY}px`; } };
+          const end = (ev) => {
+            c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', end); c.removeEventListener('pointercancel', end); dragging = false; c.classList.remove('dragging');
+            if (ev.type !== 'pointerup') { render(); return; }
+            if (!far) { // dokunma yolu: birini seç, sonra öbürüne dokun
+              if (sel != null && sel !== me) { sel = null; K.api.step('link'); } else { sel = sel === me ? null : me; render(); }
+              return;
+            }
+            const near = (i) => { let b = 1e9; for (let q = 0; q <= M.forces[i].val; q++) { const p = point('tip', i, q); b = Math.min(b, Math.hypot(p.x - ev.clientX, p.y - ev.clientY)); } const o = hot.querySelector(`.blk[data-blk="${i}"]`); if (o && o !== c) { const r = o.getBoundingClientRect(); b = Math.min(b, Math.hypot(r.left + r.width / 2 - ev.clientX, r.top + r.height / 2 - ev.clientY)); } return b; };
+            const dO = near(other), dM = near(me);
+            if (dO < 70 && dO <= dM) { sel = null; K.api.step('link'); }
+            else if (dM < 70) { sameI = me; K.api.step(`link-same-${me}`); }
+            else render();
+          };
+          c.addEventListener('pointermove', mv); c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+        });
+        c.addEventListener('click', (e) => e.stopPropagation());
+        c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); K.api.step('link'); } });
+      }
+      if (ids.has('pair-rest')) anchor(button('pair-rest', 'hs big rest', t('ui.pairRest'), hot), 'crate', 0, null, x ? 0 : -300, x ? 150 : 0);
     }
-    if (S.stage === 'net') {
+    const demoOn = demo.t && demo.task === `${T.id}:${S.ti}` && on3d() && !FAST && performance.now() - demo.t < demoMs(T);
+    if (S.stage === 'net' && !demoOn) {
       const h = anchor(el('div', 'hs handle net', x ? '⟷' : '↕'), 'net', 0);
       h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragNet')); h.setAttribute('aria-valuenow', S.net);
-      h.addEventListener('pointerdown', (e) => dragValue(e, h, 'net', 0, -R.MAXN, R.MAXN, 'net'));
+      h.addEventListener('pointerdown', (e) => dragValue(e, h, 'net', 0, -R.maxNet(T), R.maxNet(T), 'net'));
       anchor(el('span', 'tag net', t('ui.netLabel', { n: Math.abs(S.net) })), 'net', 0, null, 0, x ? -50 : 0).style.marginLeft = x ? '0' : '-130px';
       const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : 110, x ? -100 : 0);
       const a = button('net-down', '', x ? '◀' : '▼', pm); a.setAttribute('aria-label', t('ui.netLess'));
@@ -208,11 +227,13 @@
       for (const w of R.whyOrder(S)) button(`why-${w}`, 'opt', t(`why.${w}`), book);
       return;
     }
-    const steps = el('ol', 'steps'); const order = R.independent(S) ? ['setup', 'pair', 'net', 'release', 'explain'] : ['setup', 'pair', 'net', 'release'];
+    if (S.stage === 'eq') { renderEq(S, T); return; } // denklem kurulurken defter yalnız işleme odaklanır (kısa ekranda taşmasın)
+    const order = [...(T.pair === 'demo' ? ['demo'] : ['setup']), ...(T.eq ? ['eq'] : ['pair']), 'net', 'release', ...(R.independent(S) ? ['explain'] : [])];
+    const steps = el('ol', 'steps');
     const cur = S.stage === 'result' ? 'release' : S.stage;
     for (const st of order) {
       const li = el('li', null, t(`step.${st}`));
-      const skip = (st === 'setup' && T.setup !== 'student') || (st === 'pair' && (T.pair === 'none' || (T.pair === 'hint' && !S.paired)));
+      const skip = (st === 'setup' && T.setup !== 'student') || (st === 'demo' && S.stage !== 'demo') || (st === 'pair' && (T.pair === 'none' || (T.pair === 'hint' && !S.paired)));
       const idx = order.indexOf(st), ci = order.indexOf(cur);
       if (skip) li.className = T.setup === 'auto' && st !== 'net' ? 'done' : 'off'; else if (idx < ci || (S.stage === 'result' && S.result.ok)) li.className = 'done'; else if (st === cur) li.className = 'now';
       steps.append(li);
@@ -223,6 +244,38 @@
     book.append(lg);
     if (S.stage === 'result' && !S.result.ok) book.append(el('p', 'legend', t('ui.ghost')));
   }
+  /** Kısmi görev: □ − □ = □ + yön (kartlar sürüklenir ya da dokunulur). */
+  function renderEq(S, T) {
+    const box2 = el('div', 'eq'); const row = el('div', 'eqrow');
+    S.eq.s.forEach((v, k) => {
+      const slot = el('button', `slot${v == null ? ' empty' : ''}`, v == null ? '□' : String(v)); slot.type = 'button'; slot.dataset.slot = k;
+      slot.addEventListener('click', () => { if (sel && sel.tile != null) { const id = `eq-s${k}=${sel.tile}`; sel = null; K.api.step(id); } });
+      row.append(slot); if (k === 0) row.append(el('span', 'op', '−')); if (k === 1) row.append(el('span', 'op', '=')); if (k === 2) row.append(el('span', 'op', 'N'));
+    });
+    box2.append(row);
+    const tiles = el('div', 'tiles');
+    for (const v of R.eqTiles(T)) {
+      const b = button(`tile-${v}`, `tile${sel && sel.tile === v ? ' sel' : ''}`, String(v), tiles);
+      b.addEventListener('pointerdown', (e) => {
+        const x0 = e.clientX, y0 = e.clientY; let far = false; b.setPointerCapture?.(e.pointerId);
+        const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { far = true; b.classList.add('dragging'); b.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px)`; } };
+        const up = (ev) => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
+          if (!far) return; b.dataset.dragged = '1'; const tgt = document.elementsFromPoint(ev.clientX, ev.clientY).find((n) => n.dataset && n.dataset.slot != null);
+          if (tgt) K.api.step(`eq-s${tgt.dataset.slot}=${v}`); else render(); };
+        b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      });
+      b.addEventListener('click', (e) => { if (b.dataset.dragged) { e.stopPropagation(); delete b.dataset.dragged; } }, true);
+    }
+    box2.append(tiles);
+    const dirs = el('div', 'tiles');
+    for (const d of ['pos', 'neg']) button(`dir-${d}`, `tile dir${S.eq.dir === (d === 'pos' ? 1 : -1) ? ' on' : ''}`, t(`ui.dir.${T.axis}.${d}`), dirs);
+    box2.append(dirs);
+    const act = el('div', 'tiles'); button('eq-clear', 'tile ghostb', t('ui.eqClear'), act);
+    const ck = button('eq-check', 'tile go', t('ui.eqCheck'), act); if (!(S.eq.s.every((v) => v != null) && S.eq.dir)) { ck.disabled = true; delete ck.dataset.gaAction; }
+    box2.append(act); book.append(box2);
+  }
+  let trophySeen = 0;
+  const demoMs = (T) => (1.6 + Math.min(...T.forces.map(Math.abs)) * 0.55 + 0.4) * 1000;
   function renderHud(S) {
     $('level').textContent = t('hud.level', { n: C.level.n, title: C.level.title });
     $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti + 1, n: S.queue.length }); $('progress').hidden = S.done;
@@ -260,14 +313,19 @@
     if (id.startsWith('why-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
     if (S.done && V3.api && V3.api.celebrate) V3.api.celebrate();
     if (/^f\d|^net/.test(id)) sfx.tick();
-    if (id === 'pair') sfx.pop(0);
+    if (id === 'link' || id === 'pair-rest') sfx.pop(0);
+    if (id.startsWith('link-same')) sfx.hmm0();
+    if (id === 'demo') { const T = R.task(S); demo.task = `${T.id}:${S.ti}`; demo.t = performance.now(); for (let k = 0; k < Math.min(...T.forces.map(Math.abs)); k++) setTimeout(() => sfx.pop(k), 1600 + k * 550); }
+    if (id === 'eq-check') { if (S.stage === 'net') sfx.ok0(); else sfx.hmm0(); }
+    if (/^(tile|eq-s|dir-)/.test(id)) sfx.tick();
+    if (id === 'next' && S.masteredTasks.length > trophySeen) { trophySeen = S.masteredTasks.length; sfx.crowd(); }
     if (id === 'release') { sfx.whistle(); sfx.slide(); if (S.result.ok) { sfx.ok(); sfx.crowd(); } else sfx.hmm(); }
     relay(S.events); save();
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-ga-restart]')) { K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
-    if (b && !b.disabled && b.dataset.gaAction !== 'pair') K.api.step(b.dataset.gaAction);
+    if (b && !b.disabled && b.dataset.gaAction !== 'link') K.api.step(b.dataset.gaAction);
   });
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -278,7 +336,7 @@
   function render() {
     const S = K.S; const legal = K.api.legalActions();
     renderNotebook(S); renderTools(S, legal); renderHud(S); resize();
-    if (on3d() && !S.done) V3.api.update(worldModel(S));
+    if (on3d() && !S.done) V3.api.update(worldModel(S)); else if (on3d() && V3.api.trophies) V3.api.trophies(S.masteredTasks.length);
     if (!dragging) layoutHotspots(S, legal); else for (const e of hot.querySelectorAll('.tag')) e.remove(); dirty = true;
   }
   let queued = false;
@@ -294,5 +352,6 @@
   start3d();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   let wasRunning = false;
-  (function loop() { const r = running(); if (!r && waitT && (wasRunning || performance.now() - waitT > 1500)) { shownTok = K.S.result ? K.S.result.tok : null; waitT = 0; render(); } wasRunning = r; if (dirty || !on3d()) { dirty = false; drawWorld(); } requestAnimationFrame(loop); })();
+  let demoWas = false;
+  (function loop() { const S0 = K.S; const dOn = !!(demo.t && S0 && !S0.done && performance.now() - demo.t < demoMs(R.task(S0))); if (demoWas && !dOn) render(); demoWas = dOn; const r = running(); if (!r && waitT && (wasRunning || performance.now() - waitT > 1500)) { shownTok = K.S.result ? K.S.result.tok : null; waitT = 0; render(); } wasRunning = r; if (dirty || !on3d()) { dirty = false; drawWorld(); } requestAnimationFrame(loop); })();
 })();

@@ -76,3 +76,21 @@ button:focus-visible { outline: 3px solid #1d6fa5; outline-offset: 2px; }
 .opt:active { transform: translateY(2px); }
 .big.wait { opacity: 0; pointer-events: none; }
 [data-ga-run-history] { display: none !important; }
+/* v2 tur 3: blok çipleri (eşleme kararı), denklem kartları */
+.chip.blk { min-width: 56px; min-height: 56px; padding: 0; font-size: 26px; border-radius: 14px; animation: none; }
+.chip.blk.pos { background: #2f7fe0; color: #fff; }
+.chip.blk.neg { background: #f0801c; color: #fff; }
+.chip.blk.sel { outline: 4px solid #ffd23f; outline-offset: 2px; transform: translate(-50%, -50%) scale(1.12); }
+.eq { margin: 10px 0 4px; padding: 10px; border-radius: 14px; background: #f3f6fb; }
+.eqrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.slot { min-width: 56px; min-height: 56px; border-radius: 12px; border: 3px dashed #8b3fd9; background: #fff; font: 800 24px var(--ga-font); color: #3b1a66; }
+.slot:not(.empty) { border-style: solid; background: #efe5fb; }
+.op { font: 800 24px var(--ga-font); color: #17233a; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tile { min-width: 56px; min-height: 52px; padding: 0 12px; border-radius: 12px; border: 2px solid #b9c7dd; background: #fff; font: 800 20px var(--ga-font); color: #17233a; cursor: grab; touch-action: none; }
+.tile.dragging { z-index: 30; position: relative; box-shadow: 0 8px 16px #0003; }
+.tile.dir.on { background: #8b3fd9; color: #fff; border-color: #8b3fd9; }
+.tile.go { background: #2f7d32; color: #fff; border-color: #2f7d32; }
+.tile.go:disabled { opacity: .45; }
+.tile.ghostb { background: #eef1f6; }
+.big.rest { background: #8b3fd9; box-shadow: 0 6px 0 #5b2296, 0 10px 18px #0004; }

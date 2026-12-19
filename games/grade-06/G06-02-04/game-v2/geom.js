@@ -1,8 +1,8 @@
 // Kuvvet Arenası v2 — ortak dünya geometrisi (3D görünüm, 2D yedek ve DOM tutamaçları aynı noktaları kullanır). Saf, three yok.
 export const GEOM = {
   LANE_Z: 0.9, CRANE_Z: -7.4, SX: 0.2, SY: 0.11, KID: 16,
-  crate: { x: { c: [0, 0.5, 0.9], h: 0.5 }, y: { c: [0, 2.9, -7.4], h: 0.45 } },
-  PHYS_K: 0.12, PHYS_T: 2.6, LIM_X: 6.5,
+  crate: { x: { c: [0, 0.5, 0.9], h: 0.5 }, y: { c: [0, 4.0, -7.4], h: 0.45 } },
+  PHYS_K: 0.12, PHYS_KY: 0.038, PHYS_T: 2.6, LIM_X: 6.5, LIM_Y: [-2.6, 2.9], CRANE_TOP: 7.85,
 };
 export const COL = { pos: '#2f7fe0', neg: '#f0801c', net: '#8b3fd9', gone: '#dfe5ec', glow: '#ffd23f', bad: '#e23b2e' };
 /** Dünya noktası (bağımsız fonksiyon: 2D yedek de aynı geometriyi kullanır). kind: app|tip|net|netbase|crate|gauge|kid */

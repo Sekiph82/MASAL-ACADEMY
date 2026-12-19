@@ -25,19 +25,19 @@ window.KA_V2_CONTENT = {
  },
  "tasks": {
   "065": {
-   "question": "Sağa 8 N, sola 3 N; bileşkeyi hesapla.",
-   "solution": "5 N sağa.",
+   "question": "Sağa 7 N, sola 4 N; bileşkeyi hesapla.",
+   "solution": "3 N sağa.",
    "skill": "Zıt yönlü kuvvet farkı",
    "source": "original"
   },
   "066": {
-   "question": "Sağa 4 N, sola 9 N; bileşkeyi çiz.",
-   "solution": "5 N sola.",
+   "question": "Sağa 3 N, sola 7 N; bileşkeyi çiz.",
+   "solution": "4 N sola.",
    "skill": "Zıt yönlü kuvvet farkı",
    "source": "original"
   },
   "067": {
-   "question": "Yukarı 15 N, aşağı 10 N; karşılaştır.",
+   "question": "Yukarı 9 N, aşağı 4 N; karşılaştır.",
    "solution": "5 N yukarı.",
    "skill": "Zıt yönlü kuvvet farkı",
    "source": "original"
@@ -49,8 +49,8 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "069": {
-   "question": "Halat takımları 12 N ve 7 N zıt yönlü; bileşkeyi göster.",
-   "solution": "5 N büyük kuvvet yönünde.",
+   "question": "Halat takımları 9 N ve 11 N zıt yönlü; bileşkeyi göster.",
+   "solution": "2 N büyük kuvvet yönünde.",
    "skill": "Zıt yönlü kuvvet farkı",
    "source": "original"
   },

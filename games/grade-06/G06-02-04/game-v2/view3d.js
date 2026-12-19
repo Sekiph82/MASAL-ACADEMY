@@ -92,7 +92,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   const gaugeGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.42, 14); gaugeGeo.rotateZ(Math.PI / 2);
   const gauges = [0, 1].map(() => { const gm = new THREE.Mesh(gaugeGeo, new THREE.MeshLambertMaterial({ color: '#e9edf2' })); const band = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.08, 14).rotateZ(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#d63c3c' })); gm.add(band); gm.castShadow = true; scene.add(gm); return gm; });
   // İz noktaları (eşit zaman aralıklı; aralık büyüyorsa hızlanıyor) — gerçek ve tahmin
-  const markGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.02, 12);
+  const markGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.03, 12);
   const marks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: '#1d5fa8' }), 12); marks.count = 0; marks.frustumCulled = false; scene.add(marks);
   const gmarks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: COL.net, transparent: true, opacity: 0.6 }), 12); gmarks.count = 0; gmarks.frustumCulled = false; scene.add(gmarks);
   const tmpM = new THREE.Matrix4(); const tq = new THREE.Quaternion(); const tv = new THREE.Vector3(); const ts = new THREE.Vector3(); const tcol = new THREE.Color();
@@ -102,6 +102,17 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     mesh.position.copy(A); mesh.quaternion.setFromUnitVectors(UP, d.normalize()); mesh.scale.set(1, Math.max(0.001, L), 1); mesh.visible = L > 0.01;
   }
 
+  // Efekt parçacıkları (tek Points): eşleme pufu, sandık kar püskürtmesi
+  const FXN = 90; const fxPos = new Float32Array(FXN * 3).fill(-99); const fxVel = new Float32Array(FXN * 3); const fxLife = new Float32Array(FXN); let fxi = 0;
+  const fxGeo = new THREE.BufferGeometry(); fxGeo.setAttribute('position', new THREE.BufferAttribute(fxPos, 3));
+  const fx = new THREE.Points(fxGeo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.2, transparent: true, opacity: 0.95, depthWrite: false })); fx.frustumCulled = false; scene.add(fx);
+  function emit(p, n, spread, up, vx = 0) { for (let k = 0; k < n; k++) { const i = fxi++ % FXN; fxPos.set([p[0] + (Math.random() - 0.5) * 0.2, p[1] + Math.random() * 0.15, p[2] + (Math.random() - 0.5) * 0.2], i * 3); fxVel.set([vx + (Math.random() - 0.5) * spread, up * (0.5 + Math.random()), (Math.random() - 0.5) * spread], i * 3); fxLife[i] = 0.55 + Math.random() * 0.35; } }
+  function stepFx(dt) { const a = fxGeo.attributes.position; for (let i = 0; i < FXN; i++) { if (fxLife[i] <= 0) { a.array[i * 3 + 1] = -99; continue; } fxLife[i] -= dt; fxVel[i * 3 + 1] -= dt * 3.5; for (let j = 0; j < 3; j++) a.array[i * 3 + j] += fxVel[i * 3 + j] * dt; } a.needsUpdate = true; }
+  // Hız çizgileri (doğru koşuda sandığın arkasında)
+  const lineGeo = new THREE.BoxGeometry(1, 0.035, 0.035);
+  const speed = new THREE.InstancedMesh(lineGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8 }), 6); speed.count = 0; speed.frustumCulled = false; scene.add(speed);
+  // Kalıcı kupa bayrakları: her temiz bağımsız görevde bir altın bayrak yükselir (puan/jeton yok)
+  const trophies = []; let trophyN = 0;
   // Kar yağışı (tek Points)
   const SN = 260; const snowPos = new Float32Array(SN * 3);
   for (let i = 0; i < SN; i++) { snowPos[i * 3] = (Math.random() - 0.5) * 34; snowPos[i * 3 + 1] = Math.random() * 12; snowPos[i * 3 + 2] = (Math.random() - 0.5) * 22 - 2; }
@@ -180,9 +191,10 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     add(g, 'sign', -hw + 0.9, cz - hd + 0.6, { s: 2.2, rot: 0.3 });
     // Vinç kulesi (Conveyor Kit sarı yapı, üst üste) + makara kirişi + yere kar yığını
     const cz2 = GEOM.CRANE_Z;
-    for (const sx of [-1.25, 1.25]) for (let k = 0; k < 3; k++) add(g, 'structure-yellow-tall', sx, cz2, { s: 1, sy: 1, y: k * 2, rot: Math.PI / 2 });
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.26, 0.34), new THREE.MeshLambertMaterial({ color: '#f2b51c' })); beam.position.set(0, 6.05, cz2); beam.castShadow = true; g.add(beam);
-    craneDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 16).rotateZ(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#3a4652' })); craneDrum.position.set(0, 5.85, cz2); g.add(craneDrum);
+    for (const sx of [-1.25, 1.25]) for (let k = 0; k < 4; k++) add(g, 'structure-yellow-tall', sx, cz2, { s: 1, sy: 1, y: k * 2, rot: Math.PI / 2 });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.26, 0.34), new THREE.MeshLambertMaterial({ color: '#f2b51c' })); beam.position.set(0, GEOM.CRANE_TOP + 0.2, cz2);
+    const buf = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.26, 0.5), new THREE.MeshLambertMaterial({ color: '#2b2f36' })); buf.position.set(0, GEOM.crate.y.c[1] + GEOM.crate.y.h + GEOM.LIM_Y[1] + 0.13, cz2); buf.castShadow = true; g.add(buf); // üst tampon (durdurucu) beam.castShadow = true; g.add(beam);
+    craneDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.5, 16).rotateZ(Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#3a4652' })); craneDrum.position.set(0, GEOM.CRANE_TOP, cz2); g.add(craneDrum);
     add(g, 'block-snow-low-large', 0, cz2, { s: 0.85, sy: 1.6 });
     add(g, 'platform', 0, cz2 + 1.6, { s: 1.6 });
   }
@@ -204,10 +216,10 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     camera.setViewOffset(VW, VH, VW / 2 - (box.x + box.w / 2), VH / 2 - (box.y + box.h / 2), VW, VH);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
-  const TGT = { x: { tx: 0, ty: 0.9, tz: GEOM.LANE_Z - 0.4 }, y: { tx: 0, ty: 2.9, tz: GEOM.CRANE_Z + 0.4 } };
+  const TGT = { x: { tx: 0, ty: 0.9, tz: GEOM.LANE_Z - 0.4 }, y: { tx: 0, ty: 4.5, tz: GEOM.CRANE_Z + 0.4 } };
   const FRAME = {
     x: [[-6.4, 0, GEOM.LANE_Z - 0.8], [6.4, 0, GEOM.LANE_Z - 0.8], [-6.4, 0, GEOM.LANE_Z + 1.4], [6.4, 0, GEOM.LANE_Z + 1.4], [0, 2.3, GEOM.LANE_Z], [-6, 1.8, GEOM.LANE_Z], [6, 1.8, GEOM.LANE_Z]],
-    y: [[-2.2, 0.3, GEOM.CRANE_Z + 0.6], [2.2, 0.3, GEOM.CRANE_Z + 0.6], [-2.2, 6.3, GEOM.CRANE_Z], [2.2, 6.3, GEOM.CRANE_Z]],
+    y: [[-1.6, 1.1, GEOM.CRANE_Z + 0.6], [1.6, 1.1, GEOM.CRANE_Z + 0.6], [-1.5, GEOM.CRANE_TOP + 0.4, GEOM.CRANE_Z], [1.5, GEOM.CRANE_TOP + 0.4, GEOM.CRANE_Z]],
   };
   function fitFor(ax) {
     const pts = FRAME[ax].map((p) => new THREE.Vector3(...p));
@@ -245,8 +257,15 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
 
   // ------------------------------------------------------------ model → sahne
   let key = ''; let cur = null; let run = null; let pairT = 0; let resTok = null; let needFit = true; let lastPaired = false;
+  let popT = [0, 0]; let lastPairs = 0; let sameT = 0; let sameI = 0; let lastSame = 0; let demoT = 0;
   let wide = 0; // koşu sırasında gerçek ve hayalet sandık ayrışınca kamera geri çekilir
-  const sim = (net, ax, t) => { const [lo, hi] = ax === 'x' ? [-GEOM.LIM_X, GEOM.LIM_X] : [-1.6, 0.9]; return Math.max(lo, Math.min(hi, 0.5 * GEOM.PHYS_K * net * t * t)); };
+  const lim = (ax) => (ax === 'x' ? [-GEOM.LIM_X, GEOM.LIM_X] : GEOM.LIM_Y);
+  const KK = (ax) => (ax === 'x' ? GEOM.PHYS_K : GEOM.PHYS_KY);
+  // vinçte K_y, 25 N bile T içinde tampona değmeyecek biçimde: kesme yalnız tampon/zemin (görünür durdurucu)
+  const sim = (net, ax, t) => { const [lo, hi] = lim(ax); return Math.max(lo, Math.min(hi, 0.5 * KK(ax) * net * t * t)); };
+  // doğru koşu daha uzun sürer: sandık bitiş kapısına/tampona dek hızlanarak gider (aynı fizik, daha uzun süre)
+  const runEnd = (r, ax) => { if (!r.ok || !r.net) return T; const [lo, hi] = lim(ax); const L = r.net > 0 ? hi : -lo; return Math.max(T, Math.min(6, Math.sqrt((2 * L) / (KK(ax) * Math.abs(r.net))))); };
+  const runT = (r) => (still() ? r.tEnd : Math.max(0, Math.min(r.tEnd, (performance.now() - r.t0 - 450) / 1000)));
   function play(c, name, once = false) {
     if (!c || (c.cur === name && !once)) return; const a = c.acts[name]; if (!a) return;
     c.acts[c.cur]?.fadeOut(0.2); a.reset().fadeIn(0.2); if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.setLoop(THREE.LoopRepeat, Infinity);
@@ -276,7 +295,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const pulling = m.axis === 'x';
     for (const k of ['b1', 'b2', 'o1', 'o2']) { const c = chars[k]; if (performance.now() < c.until) continue; const pull = (pulling && c.o.position.z > GEOM.LANE_Z - 0.5) || (!pulling && k === 'o1'); play(c, pull ? 'holding-both' : 'idle');
       // kuvvetle orantılı geriye yaslanma (büyük kuvvet = daha çok yaslanır)
-      c.o.rotation.order = 'YXZ'; const fi = m.forces.findIndex((f) => (f.sign > 0) === (k[0] === 'b')); c.o.rotation.x = pull && fi >= 0 ? -Math.min(0.42, m.forces[fi].val * 0.028) : 0; }
+      c.o.rotation.order = 'YXZ'; const fi = m.forces.findIndex((f) => (f.sign > 0) === (k[0] === 'b')); c.o.rotation.x = pull && fi >= 0 ? -Math.min(0.22, m.forces[fi].val * 0.016) : 0; }
     if (performance.now() >= chars.ece.until) play(chars.ece, 'idle');
   }
   function drawArrows(m, d, now) {
@@ -288,17 +307,19 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       tq.identity(); tmpM.compose(tv, tq, ts); blocks.setMatrixAt(n, tmpM); blocks.setColorAt(n, tcol.set(color)); n++;
     };
     const mags = m.forces.map((f) => f.val); const small = Math.min(...mags); const bigI = mags[0] >= mags[1] ? 0 : 1;
-    const pk = m.paired ? 1 : 0; const gone = Math.min(small, m.pairs || 0); // her dokunuş bir çift (öğrenci eşler)
+    const pk = m.paired ? 1 : 0; const dg = demoGone(m, now); const gone = dg != null ? dg : Math.min(small, m.pairs || 0); // her dokunuş bir çift (öğrenci eşler)
     m.forces.forEach((f, i) => {
       const s = Math.sign(f.sign); const a = worldPoint(m, 'app', i, null, d);
       for (let k = 0; k < f.val; k++) {
         const p = m.axis === 'x' ? [a[0] + s * k * S, a[1], a[2]] : [a[0], a[1] + s * k * S, a[2]];
-        const cancelled = m.paired && k < gone && k < small; const rem = m.paired && m.glow && i === bigI && k >= small;
-        put(p, s, 1, cancelled ? COL.gone : rem ? COL.glow : s > 0 ? COL.pos : COL.neg, cancelled ? 0.55 : 1);
+        const popAge = now - (popT[i] || 0); const popping = k === gone - 1 && popAge < 380 && !still();
+        const cancelled = k < gone && k < small && !popping; const rem = m.paired && m.glow && i === bigI && k >= small;
+        const shake = now - sameT < 450 && i === sameI ? Math.sin(now / 25) * 0.06 : 0; if (shake) { if (m.axis === 'x') p[2] += shake; else p[0] += shake; }
+        put(p, s, 1, popping ? '#ffffff' : (now - sameT < 450 && i === sameI) ? COL.bad : cancelled ? COL.gone : rem ? COL.glow : s > 0 ? COL.pos : COL.neg, popping ? 1 + popAge / 250 : cancelled ? 0.55 : 1);
       }
       const tip = worldPoint(m, 'tip', i, null, d); const cn = cones[i]; cn.visible = f.val > 0;
       cn.position.set(...tip); cn.quaternion.setFromUnitVectors(UP, m.axis === 'x' ? new THREE.Vector3(s, 0, 0) : new THREE.Vector3(0, s, 0));
-      cn.material.color.set(m.paired && pk >= 1 && i !== bigI ? COL.gone : s > 0 ? COL.pos : COL.neg);
+      cn.material.color.set(m.paired && pk >= 1 && i !== bigI ? COL.gone : s > 0 ? COL.pos : COL.neg); void small;
     });
     // Bileşke tahmini (mor) — sandığın üstünde/yanında
     const nb = worldPoint(m, 'netbase', 0, null, d); const ns = Math.sign(m.net); const shownNet = m.showNet;
@@ -315,25 +336,52 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       const s = Math.sign(f.sign); const a = worldPoint(m, 'app', i, null, d); const g = worldPoint(m, 'gauge', i, null, d);
       let end;
       if (m.axis === 'x') { const kidX = c[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.95); end = [kidX - s * 0.25, 0.72, GEOM.LANE_Z]; segment(ropes[i], [a[0], 0.55, a[2]], end); gauges[i].position.set(c[0] + s * (0.5 + GEOM.KID * GEOM.SX + 0.45), 0.62, GEOM.LANE_Z); gauges[i].rotation.set(0, 0, 0); }
-      else { end = s > 0 ? [0, 5.85, GEOM.CRANE_Z] : [0, 0.95, GEOM.CRANE_Z]; segment(ropes[i], a, end); if (s < 0) { segment(ropes[2], end, [-1.7, 0.72, GEOM.CRANE_Z + 0.25]); ropes[2].material.color.set('#c96b1a'); } gauges[i].position.set(0, s > 0 ? (a[1] + end[1]) / 2 + 0.4 : (a[1] + end[1]) / 2, GEOM.CRANE_Z); gauges[i].rotation.set(0, 0, Math.PI / 2); }
+      else { end = s > 0 ? [0, GEOM.CRANE_TOP, GEOM.CRANE_Z] : [0, 0.95, GEOM.CRANE_Z]; segment(ropes[i], a, end); if (s < 0) { segment(ropes[2], end, [-1.7, 0.72, GEOM.CRANE_Z + 0.25]); ropes[2].material.color.set('#c96b1a'); } gauges[i].position.set(0, s > 0 ? (a[1] + end[1]) / 2 + 0.4 : (a[1] + end[1]) / 2, GEOM.CRANE_Z); gauges[i].rotation.set(0, 0, Math.PI / 2); }
       ropes[i].material.color.set(s > 0 ? '#2a62b8' : '#c96b1a'); gauges[i].visible = true; void g;
     });
   }
+  /** Model görevde Ece yürür, halatı tutar, bloklar çift çift patlar, geri döner (öğretim gösterimi). */
+  function demoPose(m, now) {
+    const e = chars.ece; if (!e || !demoT || m.axis !== 'x') return;
+    const t = (now - demoT) / 1000; const home = [2.6, 0, GEOM.LANE_Z - 3.6]; const at = [0.9, 0, GEOM.LANE_Z - 0.9];
+    const small = Math.min(...m.forces.map((f) => f.val)); const popEnd = 1.6 + small * 0.55;
+    if (still() || t > popEnd + 1.6) { e.o.position.set(...home); e.o.rotation.y = -0.25; return; }
+    const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+    if (t < 1.4) { e.o.position.set(...lerp3(home, at, t / 1.4)); e.o.rotation.y = Math.atan2(at[0] - home[0], at[2] - home[2]); play(e, 'walk'); }
+    else if (t < popEnd) { e.o.position.set(...at); e.o.rotation.y = 0; play(e, 'holding-both');
+      const k = Math.floor((t - 1.6) / 0.55); if (k >= 0 && k !== e.demoK) { e.demoK = k; popT = [now, now]; m.forces.forEach((f, i) => { const a = worldPoint(m, 'app', i, null, 0); const s = Math.sign(f.sign); emit([a[0] + s * (k + 0.5) * GEOM.SX, a[1], a[2]], 7, 1.6, 1.4); }); } }
+    else { const k2 = Math.min(1, (t - popEnd) / 1.4); e.o.position.set(...lerp3(at, home, k2)); e.o.rotation.y = Math.atan2(home[0] - at[0], home[2] - at[2]); play(e, k2 >= 1 ? 'idle' : 'walk'); }
+  }
+  /** Gösterimde patlamış blok sayısı (zamanla artar). */
+  const demoGone = (m, now) => { if (!demoT || still()) return null; const small = Math.min(...m.forces.map((f) => f.val)); const t = (now - demoT) / 1000; return Math.max(0, Math.min(small, Math.floor((t - 1.6) / 0.55) + 1)); };
+  function setTrophies(n, now) {
+    if (!loaded) return;
+    while (trophies.length < n) { const o = make('flag'); if (!o) break; o.traverse((mm) => { if (mm.isMesh) { mm.material = mm.material.clone(); mm.material.color = new THREE.Color('#ffc93c'); mm.material.emissive = new THREE.Color('#5a3d00'); } }); const k = trophies.length; o.scale.setScalar(2.4); o.position.set(-5.2 + k * 1.3, -2, GEOM.LANE_Z - 2.9); scene.add(o); trophies.push({ o, t0: now }); }
+    trophyN = n;
+  }
+  function riseTrophies(now) { for (const tr of trophies) { const k = still() ? 1 : Math.min(1, (now - tr.t0) / 1400); tr.o.position.y = -2 + 2 * (1 - Math.pow(1 - k, 3)); tr.o.rotation.y = Math.sin(now / 700) * 0.15; } }
   function update(model) {
     if (lost) return;
     const now = performance.now();
     const k = `${model.taskId}:${model.axis}:${loaded}`;
     if (k !== key) {
       key = k; if (axis !== model.axis) { axis = model.axis; BASE = BASES[axis]; user.zoom = 1; }
-      follow = 0; run = null; resTok = null; marks.count = 0; gmarks.count = 0; if (ghost) ghost.visible = false; lastPaired = model.paired; pairT = model.paired ? now - 10000 : 0;
+      follow = 0; wide = 0; run = null; resTok = null; lastPairs = model.pairs || 0; lastSame = model.sameTries || 0; demoT = 0; marks.count = 0; gmarks.count = 0; if (ghost) ghost.visible = false; lastPaired = model.paired; pairT = model.paired ? now - 10000 : 0;
       fit(); placeChars(model, 0);
     } else if (needFit) { fit(); needFit = false; }
     if (model.paired && !lastPaired) pairT = now; lastPaired = model.paired;
+    // eşleme pufu: her yeni çift iki bloğu birden patlatır
+    if ((model.pairs || 0) > lastPairs && !model.demoT) { const g = model.pairs; const n = g - lastPairs; popT = [now, now]; if (!still()) model.forces.forEach((f, i) => { const a = worldPoint(model, 'app', i, null, 0); const s = Math.sign(f.sign); const S = model.axis === 'x' ? GEOM.SX : GEOM.SY; for (let k = g - n; k < g; k++) emit(model.axis === 'x' ? [a[0] + s * (k + 0.5) * S, a[1], a[2]] : [a[0], a[1] + s * (k + 0.5) * S, a[2]], 6, 1.6, 1.4); }); }
+    lastPairs = model.pairs || 0;
+    if ((model.sameTries || 0) > lastSame) { sameT = now; sameI = model.sameI || 0; if (chars.ece) { play(chars.ece, 'emote-no', true); chars.ece.until = now + 1200; } }
+    lastSame = model.sameTries || 0;
+    if (model.demoT && model.demoT !== demoT) { demoT = model.demoT; if (chars.ece) { chars.ece.demoK = -1; chars.ece.until = now + (3.4 + Math.min(...model.forces.map((f) => f.val)) * 0.55) * 1000; } }
+    if ((model.trophies || 0) !== trophyN) setTrophies(model.trophies || 0, now);
     const tok = model.result ? model.result.tok : null;
     if (tok !== resTok) {
       resTok = tok;
       if (model.result) {
-        run = { t0: now, net: model.result.actual, pred: model.result.predicted, ok: model.result.ok, cheered: false };
+        run = { t0: now, net: model.result.actual, pred: model.result.predicted, ok: model.result.ok, cheered: false }; run.tEnd = runEnd(run, model.axis); wide = 0;
         if (chars.ece) { play(chars.ece, 'interact-right', true); chars.ece.until = now + 700; }
       } else { run = null; follow = 0; marks.count = 0; gmarks.count = 0; if (ghost) ghost.visible = false; placeChars(model, 0); setGoal(); }
     }
@@ -348,22 +396,32 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const dt = Math.min(clock.getDelta(), 0.05); const now = performance.now();
     let d = 0;
     if (cur && run) {
-      const t = still() ? T : Math.min(T, (now - run.t0 - 450) / 1000); const tt = Math.max(0, t);
-      d = sim(run.net, cur.axis, tt); const gd = sim(run.pred, cur.axis, tt);
-      if (cur.axis === 'x') { follow = (d + (run.ok ? d : gd)) / 2 * 0.45; wide = run.ok ? 0 : Math.min(0.45, Math.abs(d - gd) / 12); } else follow = d;
+      const tt = runT(run); const t = tt; const tg = Math.min(T, tt);
+      d = sim(run.net, cur.axis, tt); const gd = sim(run.pred, cur.axis, tg);
+      if (cur.axis === 'x') { follow = run.ok ? d * 0.8 : (d + gd) / 2 * 0.45; wide = run.ok ? 0 : Math.min(0.45, Math.abs(d - gd) / 12); } else follow = d;
       // iz noktaları: her 0,3 sn bir nokta (buzda; vinçte kancanın yanında)
       const put = (im, dist, count) => { let n = 0; for (let k = 1; k <= count; k++) { const tk = k * 0.3; if (tk > tt + 1e-6) break; const p = worldPoint(cur, 'crate', 0, null, sim(dist, cur.axis, tk)); if (cur.axis === 'x') tv.set(p[0], 0.02, p[2] - 0.8); else tv.set(p[0] - 0.62, p[1], p[2] + 0.5); tq.identity(); if (cur.axis === 'y') tq.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2); tmpM.compose(tv, tq, ts.set(1, 1, 1)); im.setMatrixAt(n++, tmpM); } im.count = n; im.instanceMatrix.needsUpdate = true; };
       put(marks, run.net, 8);
       if (!run.ok) put(gmarks, run.pred, 8); else gmarks.count = 0;
       if (ghost) { ghost.visible = !run.ok && tt > 0; const gp = worldPoint(cur, 'crate', 0, null, gd); const C = GEOM.crate[cur.axis]; ghost.position.set(gp[0], gp[1] - C.h, gp[2] + (cur.axis === 'x' ? -0.02 : 0.02)); ghost.scale.setScalar((C.h * 2) / 0.6); }
-      if (t >= T && !run.cheered) {
+      // doğru koşu: hız çizgileri + kar püskürtmesi (hızla orantılı)
+      const v = KK(cur.axis) * run.net * tt; const sp = Math.abs(v);
+      if (run.ok && sp > 0.6 && !still() && t < run.tEnd) {
+        const c0 = worldPoint(cur, 'crate', 0, null, d); const sg = Math.sign(run.net); let n = 0;
+        for (let k = 0; k < 5; k++) { const L = Math.min(2.2, sp * 0.35) * (0.6 + 0.1 * k); if (cur.axis === 'x') tv.set(c0[0] - sg * (0.6 + L / 2 + k * 0.05), 0.15 + k * 0.17, c0[2] + (k % 2 ? 0.3 : -0.3)); else tv.set(c0[0] + (k - 2) * 0.22, c0[1] - sg * (0.6 + L / 2), c0[2] + 0.3); tq.identity(); if (cur.axis === 'y') tq.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2); tmpM.compose(tv, tq, ts.set(L, 1, 1)); speed.setMatrixAt(n++, tmpM); }
+        speed.count = n; speed.instanceMatrix.needsUpdate = true;
+        if (cur.axis === 'x' && Math.random() < 0.9) emit([c0[0] - sg * 0.5, 0.05, c0[2]], 2, 0.8, 1.2, -sg * Math.min(3, sp));
+      } else speed.count = 0;
+      if (t >= run.tEnd && !run.cheered) {
+        speed.count = 0; if (run.ok && !still()) { const c0 = worldPoint(cur, 'crate', 0, null, d); emit([c0[0], c0[1], c0[2]], 24, 3, 2.2); }
         run.cheered = true;
         if (run.ok) { for (const k of ['ece', 'b1', 'b2', 'o1', 'o2']) { const c = chars[k]; if (!c) continue; const winner = cur.axis === 'y' || k === 'ece' || (Math.sign(run.net) > 0 ? k[0] === 'b' : k[0] === 'o'); if (winner) { play(c, 'emote-yes', true); c.until = now + (still() ? 0 : 1600); } } }
         else if (chars.ece) { play(chars.ece, 'emote-no', true); chars.ece.until = now + (still() ? 0 : 1600); }
       }
       setGoal();
     }
-    if (cur && loaded) { if (cur.axis === 'x') placeChars(cur, d); drawRig(cur, d); drawArrows(cur, d, now); setPose(cur); }
+    if (cur && loaded) { if (cur.axis === 'x') placeChars(cur, d); drawRig(cur, d); drawArrows(cur, d, now); setPose(cur); demoPose(cur, now); }
+    stepFx(dt); riseTrophies(now);
     if (craneDrum && cur) craneDrum.rotation.x = -d * 4;
     // kamera hedefe yumuşak geçer
     const kk = still() ? 1 : 1 - Math.pow(0.004, dt);
@@ -383,11 +441,12 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     update,
     resize(b) { if (b.x !== box.x || b.y !== box.y || b.w !== box.w || b.h !== box.h || innerWidth !== VW || innerHeight !== VH) { Object.assign(box, b); needFit = true; if (cur) { fit(); needFit = false; } } },
     celebrate() { const all = Object.values(chars); for (const c of all) { play(c, 'emote-yes'); c.until = performance.now() + 1e9; } const cols = new Float32Array(SN * 3); const pal = [[1, 0.82, 0.25], [0.18, 0.5, 0.88], [0.94, 0.5, 0.11], [0.55, 0.25, 0.85], [1, 1, 1]]; for (let i = 0; i < SN; i++) cols.set(pal[i % pal.length], i * 3); snowGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); snow.material.vertexColors = true; snow.material.size = 0.16; snow.material.needsUpdate = true; },
+    trophies(n) { if (n !== trophyN) setTrophies(n, performance.now()); },
     resetCamera() { Object.assign(user, { yaw: 0, pitch: 0, zoom: 1 }); setGoal(); },
     /** dünya noktası → ekran (o anki yer değiştirme dahil) */
-    point(kind, i = 0, v = null) { if (!cur) return { x: -999, y: -999 }; let d = 0; if (run) { const t = still() ? T : Math.max(0, Math.min(T, (performance.now() - run.t0 - 450) / 1000)); d = sim(run.net, cur.axis, t); } return toScreen(new THREE.Vector3(...worldPoint(cur, kind, i, v, d))); },
+    point(kind, i = 0, v = null) { if (!cur) return { x: -999, y: -999 }; let d = 0; if (run) d = sim(run.net, cur.axis, runT(run)); return toScreen(new THREE.Vector3(...worldPoint(cur, kind, i, v, d))); },
     camera() { const d = new THREE.Vector3(); camera.getWorldDirection(d); return { perspective: !!camera.isPerspectiveCamera, pitch: Math.asin(-d.y) * 180 / Math.PI, fov: camera.fov, position: camera.position.toArray() }; },
-    running() { return !!run && (performance.now() - run.t0 < 450 + T * 1000) && !still(); },
+    running() { return !!run && (performance.now() - run.t0 < 450 + run.tEnd * 1000) && !still(); },
     stats() {
       let calls = 0, shadowCalls = 0, triangles = 0;
       scene.traverseVisible((o) => {

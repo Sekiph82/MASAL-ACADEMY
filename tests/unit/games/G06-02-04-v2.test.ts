@@ -62,16 +62,17 @@ describe('G06-02-04 v2 kurallar', () => {
     expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct)).toBe(true);
   });
   it('hata kodları: a+b → E_OPP_ADD, ters yön → E_OPP_DIR, yalnız büyük → E_OPP_IGNORE, 0 → E_UNBAL_START, diğer → E_OPP_CALC; hepsinin metni ve onarım seviyesi var', () => {
-    const T = R.TASKS[1]; // sağa 4, sola 9 → −5
-    expect(R.answer(T)).toBe(-5);
-    expect(R.classify(T, 13)).toBe('E_OPP_ADD'); expect(R.classify(T, -13)).toBe('E_OPP_ADD');
-    expect(R.classify(T, 5)).toBe('E_OPP_DIR'); expect(R.classify(T, -9)).toBe('E_OPP_IGNORE');
-    expect(R.classify(T, 0)).toBe('E_UNBAL_START'); expect(R.classify(T, -4)).toBe('E_OPP_CALC');
+    const T = R.TASKS[1]; // sağa 3, sola 7 → −4
+    expect(R.answer(T)).toBe(-4);
+    expect(R.classify(T, 10)).toBe('E_OPP_ADD'); expect(R.classify(T, -10)).toBe('E_OPP_ADD');
+    expect(R.classify(T, 4)).toBe('E_OPP_DIR'); expect(R.classify(T, -7)).toBe('E_OPP_IGNORE');
+    expect(R.classify(T, 0)).toBe('E_UNBAL_START'); expect(R.classify(T, -5)).toBe('E_OPP_CALC');
     for (const code of Object.keys(R.ERROR_TO_LEVEL)) { expect(tr[`err.${code}`]).toBeTruthy(); expect(R.ERROR_TO_LEVEL[code]).toMatch(/^G06-02-04-L\d\d$/); }
   });
   it('rehberli yanlış → yeniden dene (aynı görev); bağımsız yanlış → görev yanlış, farklı varyant eklenir; yardım ≤1, çözüm gösterilmez', () => {
     const S = fresh(1); toTask(S, 1);
-    expect(S.stage).toBe('setup'); act(S, 'f0=4'); act(S, 'f1=9'); expect(S.stage).toBe('pair'); act(S, 'pair'); expect(S.stage).toBe('pair'); expect(S.pairs).toBe(1); for (let k = 1; k < 4; k++) act(S, 'pair'); expect(S.stage).toBe('net'); act(S, 'net=13'); act(S, 'release');
+    expect(S.stage).toBe('setup'); act(S, 'f0=3'); act(S, 'f1=7'); expect(S.stage).toBe('pair'); act(S, 'link-same-0'); expect(S.pairs).toBe(0); expect(S.feedback.key).toBe('fb.sameDir.x'); expect(S.taskWrong).toBe(false);
+    act(S, 'link'); expect(S.stage).toBe('pair'); expect(S.pairs).toBe(1); expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false); act(S, 'link'); act(S, 'pair-rest'); expect(S.stage).toBe('net'); act(S, 'net=10'); act(S, 'release');
     expect(S.result.ok).toBe(false); expect(S.result.code).toBe('E_OPP_ADD'); expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(true); expect(R.actions(S).some((a: any) => a.id === 'next')).toBe(false);
     act(S, 'retry'); expect(S.stage).toBe('net'); expect(S.ti).toBe(1);
     toTask(S, 4); expect(R.independent(S)).toBe(true); expect(S.stage).toBe('net'); // önceden kurulu, eşleme yok
@@ -94,6 +95,19 @@ describe('G06-02-04 v2 kurallar', () => {
     expect(tr['fb.pairedQuiet']).not.toMatch(/\{r\}/);
     const ind = [...R.TASKS, ...R.VARIANTS].filter((t: any) => t.phase === 'independent' || t.variant).map((t: any) => R.answer(t));
     expect(new Set(ind.map(Math.abs)).size).toBe(ind.length);
+  });
+  it('model görevde Ece gösterir; kısmi görevde □ − □ = □ + yön kurulur, yanlış kart hata kodu verir', () => {
+    const S = fresh(3); expect(S.stage).toBe('demo'); act(S, 'demo'); expect(S.paired).toBe(true); expect(S.stage).toBe('net');
+    toTask(S, 3); expect(R.task(S).id).toBe('067'); act(S, 'f0=9'); act(S, 'f1=4'); expect(S.stage).toBe('eq');
+    expect(R.eqTiles(R.task(S))).toEqual([4, 5, 9, 13]);
+    act(S, 'tile-9'); act(S, 'tile-4'); act(S, 'tile-13'); act(S, 'dir-pos'); act(S, 'eq-check'); expect(S.stage).toBe('eq'); expect(S.lastError ?? S.errors.E_OPP_ADD).toBeTruthy(); expect(S.taskWrong).toBe(true);
+    act(S, 'eq-clear'); act(S, 'eq-s0=9'); act(S, 'eq-s1=4'); act(S, 'eq-s2=5'); act(S, 'dir-neg'); act(S, 'eq-check'); expect(S.errors.E_OPP_DIR).toBe(1);
+    act(S, 'dir-pos'); act(S, 'eq-check'); expect(S.stage).toBe('net');
+  });
+  it('vinçte kesme yok: 25 N bile T içinde tampona değmez; hayalet kendi yerinde biter', () => {
+    const [lo, hi] = R.PHYS.LIM.y; const end = (n: number) => 0.5 * R.PHYS.K.y * n * R.PHYS.T ** 2; expect(R.MAXN_Y).toBe(20);
+    expect(end(20)).toBeLessThan(hi); expect(-end(20)).toBeGreaterThan(lo);
+    expect(R.simulate(5, 'y').end).not.toBe(R.simulate(25, 'y').end); expect(R.simulate(-8, 'y').end).not.toBe(R.simulate(-14, 'y').end);
   });
   it('rastgele dokunuş ustalık vermez', () => {
     for (const seed of [1, 2, 3, 4, 5]) {

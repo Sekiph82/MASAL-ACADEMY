@@ -1,29 +1,29 @@
 {
   "project": "sm-x810-landscape",
-  "loadMs": 3502,
+  "loadMs": 1705,
   "stats": {
-    "calls": 47,
-    "shadowCalls": 35,
-    "triangles": 21398,
+    "calls": 50,
+    "shadowCalls": 37,
+    "triangles": 21566,
     "info": {
-      "calls": 78,
-      "triangles": 39182
+      "calls": 81,
+      "triangles": 39350
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 37
+    "geometries": 39
   },
   "stats2": {
-    "calls": 49,
-    "shadowCalls": 36,
-    "triangles": 22038,
+    "calls": 52,
+    "shadowCalls": 38,
+    "triangles": 22062,
     "info": {
-      "calls": 82,
-      "triangles": 40006
+      "calls": 86,
+      "triangles": 39950
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 38
+    "geometries": 40
   },
   "modelBytes": 886936
 }

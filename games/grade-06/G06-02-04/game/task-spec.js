@@ -228,11 +228,11 @@
     pick('Bileşke ne oldu?', ['17 N\'dan 12 N\'a düştü, yön değişmedi', 'Yönü değişti', 'Sıfır oldu'], 0, { err: 'E_SAME_SOLVE' }),
   ] });
   // Seviye 11 · Zıt yönlü kuvvet farkı
-  def('065', { scene: 'tug', forces: [R(8), L(3)], steps: [num('Sağa 8 N, sola 3 N. Bileşkenin büyüklüğü?', 5, { err: 'E_OPP_ADD' }), pick('Yönü?', DIR3, 0, { err: 'E_OPP_INFER' })] });
-  def('066', { scene: 'tug', forces: [R(4), L(9)], steps: [ruler('Sağa 4 N, sola 9 N. Bileşkeyi çiz.', -5, { err: 'E_OPP_ADD' })] });
-  def('067', { scene: 'lift', forces: [UP(15), DN(10)], steps: [ruler('Yukarı 15 N, aşağı 10 N. Bileşke (her kare 1 N)?', 5, { axis: 'y', err: 'E_OPP_ADD' })] });
+  def('065', { scene: 'tug', forces: [R(7), L(4)], steps: [num('Sağa 7 N, sola 4 N. Bileşkenin büyüklüğü?', 3, { err: 'E_OPP_ADD' }), pick('Yönü?', DIR3, 0, { err: 'E_OPP_INFER' })] });
+  def('066', { scene: 'tug', forces: [R(3), L(7)], steps: [ruler('Sağa 3 N, sola 7 N. Bileşkeyi çiz.', -4, { err: 'E_OPP_ADD' })] });
+  def('067', { scene: 'lift', forces: [UP(9), DN(4)], steps: [ruler('Yukarı 9 N, aşağı 4 N. Bileşke (her kare 1 N)?', 5, { axis: 'y', err: 'E_OPP_ADD' })] });
   def('068', { scene: 'lift', forces: [UP(6), DN(14)], steps: [num('Yukarı 6 N, aşağı 14 N. Bileşke kaç N?', 8, { err: 'E_OPP_ADD' }), pick('Yönü?', ['Yukarı', 'Aşağı', 'Yok'], 1, { err: 'E_OPP_INFER' })] });
-  def('069', { scene: 'tug', forces: [L(12), R(7)], steps: [ruler('Halat takımları 12 N (sol) ve 7 N (sağ). Bileşkeyi göster.', -5, { err: 'E_OPP_ADD' })] });
+  def('069', { scene: 'tug', forces: [L(11), R(9)], steps: [ruler('Halat takımları 11 N (sol) ve 9 N (sağ). Bileşkeyi göster.', -2, { err: 'E_OPP_ADD' })] });
   def('070', { scene: 'grid', show: [{ dir: 1, sq: 10, label: '10 N' }, { dir: -1, sq: 4, label: '4 N' }], steps: [
     pick('Zıt okların eşit parçalarını eşleştir: kaç N birbirini götürür?', ['4 N', '10 N', '6 N'], 0, { err: 'E_OPP_ADD' }),
     ruler('Kalan kısmı (bileşkeyi) göster.', 6, { err: 'E_OPP_ADD' }),

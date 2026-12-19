@@ -836,38 +836,38 @@
 
 ## 065 · S11 Zıt yönlü kuvvet farkı · öğrenme
 
-- **Soru:** Sağa 8 N, sola 3 N; bileşkeyi hesapla.
+- **Soru:** Sağa 7 N, sola 4 N; bileşkeyi hesapla.
 - **Arka plan / sahne:** arena / tug
 - **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sol 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/crate-hazard, ropes/rope-straight, arena-props/cone, arena-props/flag-finish
 - **Öğrenci işlemleri (araç sırası):** sayi-tuslari → soru-paneli
-- **Başlangıç:** v0=0; F1 8 N sağa, F2 3 N sola; net 5 N
-- **Beklenen sonuç:** — Çözüm: 5 N sağa.
+- **Başlangıç:** v0=0; F1 7 N sağa, F2 4 N sola; net 3 N
+- **Beklenen sonuç:** — Çözüm: 3 N sağa.
 - **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
-- **Doğrulama:** sayı = 5 N | seçim = "Sağa"
+- **Doğrulama:** sayı = 3 N | seçim = "Sağa"
 - **Yanlışta öğretim/telafi:** E_OPP_ADD→S11, E_OPP_INFER→S12; tekrar seviyeleri: 11, 12; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
 ## 066 · S11 Zıt yönlü kuvvet farkı · öğrenme
 
-- **Soru:** Sağa 4 N, sola 9 N; bileşkeyi çiz.
+- **Soru:** Sağa 3 N, sola 7 N; bileşkeyi çiz.
 - **Arka plan / sahne:** arena / tug
 - **Karakterler:** robot-blue (F1, pull, sağ 1. sıra); robot-yellow (F2, pull, sol 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/crate-hazard, ropes/rope-straight, arena-props/cone, arena-props/flag-finish, measure/ruler
 - **Öğrenci işlemleri (araç sırası):** kuvvet-oku-cetveli
-- **Başlangıç:** v0=0; F1 4 N sağa, F2 9 N sola; net -5 N
-- **Beklenen sonuç:** — Çözüm: 5 N sola.
+- **Başlangıç:** v0=0; F1 3 N sağa, F2 7 N sola; net -4 N
+- **Beklenen sonuç:** — Çözüm: 4 N sola.
 - **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
-- **Doğrulama:** ok = 5 kare sola (ölçek 1 kare = 1 N → 5 N)
+- **Doğrulama:** ok = 4 kare sola (ölçek 1 kare = 1 N → 4 N)
 - **Yanlışta öğretim/telafi:** E_OPP_ADD→S11; tekrar seviyeleri: 11; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
 ## 067 · S11 Zıt yönlü kuvvet farkı · öğrenme
 
-- **Soru:** Yukarı 15 N, aşağı 10 N; karşılaştır.
+- **Soru:** Yukarı 9 N, aşağı 4 N; karşılaştır.
 - **Arka plan / sahne:** depot / lift
 - **Karakterler:** robot-blue (F1, lift, yükün yanında); robot-yellow (F2, pull-down, yükün yanında); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/toolbox, measure/ruler
 - **Öğrenci işlemleri (araç sırası):** kuvvet-oku-cetveli
-- **Başlangıç:** v0=0; F1 15 N yukarı, F2 10 N aşağı; net 5 N
+- **Başlangıç:** v0=0; F1 9 N yukarı, F2 4 N aşağı; net 5 N
 - **Beklenen sonuç:** — Çözüm: 5 N yukarı.
 - **Animasyonlar:** robot-blue.lift, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
 - **Doğrulama:** ok = 5 kare yukarı (ölçek 1 kare = 1 N → 5 N)
@@ -888,15 +888,15 @@
 
 ## 069 · S11 Zıt yönlü kuvvet farkı · öğrenme
 
-- **Soru:** Halat takımları 12 N ve 7 N zıt yönlü; bileşkeyi göster.
+- **Soru:** Halat takımları 9 N ve 11 N zıt yönlü; bileşkeyi göster.
 - **Arka plan / sahne:** arena / tug
 - **Karakterler:** robot-blue (F1, pull, sol 1. sıra); robot-yellow (F2, pull, sağ 1. sıra); rehber student-girl (point)
 - **Nesneler / ölçüm araçları:** crates/crate-hazard, ropes/rope-straight, arena-props/cone, arena-props/flag-finish, measure/ruler
 - **Öğrenci işlemleri (araç sırası):** kuvvet-oku-cetveli
-- **Başlangıç:** v0=0; F1 12 N sola, F2 7 N sağa; net -5 N
-- **Beklenen sonuç:** — Çözüm: 5 N büyük kuvvet yönünde.
+- **Başlangıç:** v0=0; F1 11 N sola, F2 9 N sağa; net -2 N
+- **Beklenen sonuç:** — Çözüm: 2 N büyük kuvvet yönünde.
 - **Animasyonlar:** robot-blue.pull, robot-yellow.pull, student-girl.point, student.happy|think (geri bildirim)
-- **Doğrulama:** ok = 5 kare sola (ölçek 1 kare = 1 N → 5 N)
+- **Doğrulama:** ok = 2 kare sola (ölçek 1 kare = 1 N → 2 N)
 - **Yanlışta öğretim/telafi:** E_OPP_ADD→S11; tekrar seviyeleri: 11; ipucu: aşamalı: kural → yöntem → hayalet çözüm
 
 ## 070 · S11 Zıt yönlü kuvvet farkı · öğrenme
