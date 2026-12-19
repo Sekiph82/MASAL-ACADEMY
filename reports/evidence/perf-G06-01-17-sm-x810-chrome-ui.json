@@ -1,31 +1,43 @@
 {
   "project": "sm-x810-chrome-ui",
   "view": "3d",
-  "firstActionMs": 170,
-  "ready3dMs": 1537,
+  "firstActionMs": 174,
+  "ready3dMs": 1616,
   "sceneTile": {
-    "calls": 41,
-    "shadowCalls": 38,
-    "triangles": 7348,
+    "calls": 20,
+    "shadowCalls": 16,
+    "triangles": 4449,
     "info": {
-      "calls": 79,
-      "triangles": 14202
+      "calls": 36,
+      "triangles": 7520
     },
     "loaded": true,
-    "textures": 7,
-    "geometries": 19
+    "textures": 9,
+    "geometries": 15
   },
   "scenePool": {
-    "calls": 45,
-    "shadowCalls": 42,
-    "triangles": 11805,
+    "calls": 31,
+    "shadowCalls": 22,
+    "triangles": 9448,
     "info": {
-      "calls": 87,
-      "triangles": 22732
+      "calls": 53,
+      "triangles": 17292
     },
     "loaded": true,
-    "textures": 7,
-    "geometries": 41
+    "textures": 9,
+    "geometries": 47
   },
-  "transferredBytes": 959311
+  "sceneTown": {
+    "calls": 33,
+    "shadowCalls": 23,
+    "triangles": 10114,
+    "info": {
+      "calls": 56,
+      "triangles": 18350
+    },
+    "loaded": true,
+    "textures": 9,
+    "geometries": 61
+  },
+  "transferredBytes": 850980
 }

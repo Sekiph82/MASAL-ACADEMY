@@ -55,7 +55,8 @@
       const m = await import('./view3d.js');
       const api = m.create({ container: $('world'), reduced, fast: FAST, quality: params.get('quality'),
         onFail: (why) => { if (V3.api) try { V3.api.dispose(); } catch { /* yedek */ } V3.api = null; V3.reason = why; setViewAttr(); render(); },
-        requestDraw: () => { dirty = true; render(); } });
+        requestDraw: () => { dirty = true; render(); }, onCamera: () => reposition(),
+        onTap: (id) => { const b = [...document.querySelectorAll('[data-ga-action]')].find((x) => x.dataset.gaAction === id); if (b && !b.disabled && !document.querySelector('dialog[open]')) b.click(); } });
       if (api.ok) { V3.api = api; api.resize(box); } else V3.reason = api.reason;
     } catch (e) { V3.reason = `load: ${(e && e.message) || e}`; }
     setViewAttr(); render();
@@ -93,7 +94,7 @@
     if (ok.grass) set((i, j) => !inPool(i, j), 'grass');
     const e = S.lastError?.code; let fence = false;
     if (e === 'E_PERIMETER') fence = true;
-    else if (e === 'E_ADD_SIDES') { set(() => true, d.shape === 'pool' ? 'soil' : 'soil'); set((i, j) => j === H - 1 || i === 0, 'grass'); set(inNotch, 'none'); }
+    else if (e === 'E_ADD_SIDES') { set(() => true, d.shape === 'pool' ? 'soil' : 'soil'); set((i, j) => j === H - 1 || i === 0, 'grass'); set(inNotch, 'none'); set(inPool, 'pool'); }
     else if (e === 'E_BOUNDING_BOX') set((i, j) => true, 'spill');
     else if (e === 'E_HOLE_IGNORED') { set((i, j) => !inPool(i, j), 'grass'); set(inPool, 'spill'); }
     else if (e === 'E_HOLE_ADDED') { set(() => true, 'grass'); set(inPool, 'warn'); }
@@ -103,10 +104,9 @@
     if (st.kind === 'field' && !e) { // odak: hangi bölgenin siparişi yazılıyor
       if (S.focus === 'a') set((i, j) => inA(i, j) && !ok.a, 'hot');
       if (S.focus === 'b') set((i, j) => inB(i, j) && !ok.b, 'hot');
-      if (S.focus === 'pool' && !ok.pool) set(inPool, 'hot');
     }
-    const cuts = st.kind === 'cut' ? st.cuts.map((c) => ({ ...c, state: S.badCut === c.id ? 'bad' : '' })) : d.cut ? [{ dir: d.cutDir, at: d.cutAt, state: 'ok' }] : [];
-    return { plot: d, cells, cuts, fence, built: S.built.length, cheer: S.built.length };
+    const cuts = st.kind === 'cut' ? st.cuts.map((c) => ({ ...c, action: `cut-${c.id}`, state: S.badCut === c.id ? 'bad' : '' })) : d.cut ? [{ dir: d.cutDir, at: d.cutAt, state: 'ok' }] : [];
+    return { plot: d, cells, cuts, fence, built: S.built.length, cheer: S.built.length, counting: st.kind === 'field', tapRow: st.kind === 'tile' ? S.rows : null };
   }
   // ızgara köşesi (cx, cy) → ekran pikseli (3D'de kamera izdüşümü, 2D'de üstten ölçek)
   function grid2d(d) { const s = Math.min(box.w / (d.W + 2.4), box.h / (d.H + 2.4)); return { s, ox: box.x + (box.w - d.W * s) / 2, oy: box.y + (box.h - d.H * s) / 2 }; }
@@ -134,35 +134,46 @@
     if (pulse && !reduced.matches) { const k = Math.min(1, (now - pulse.start) / 600); g.globalAlpha = 1 - k; g.strokeStyle = pulse.kind === 'ok' ? '#2f7d32' : '#c0392b'; g.lineWidth = 10; g.strokeRect(box.x + 6, box.y + 6, box.w - 12, box.h - 12); g.globalAlpha = 1; if (k >= 1) pulse = null; }
   }
   // Dünyadaki eylemler (≥48 px DOM düğmeleri; 3D'de izdüşümle sahnedeki yerine oturur) + kenar uzunluğu etiketleri.
+  // Her DOM öğesi bir ızgara noktasına bağlıdır (data-cx/cy); kamera dönünce yalnız konumlar güncellenir.
+  function place(el, cx, cy, d) { el.dataset.cx = cx; el.dataset.cy = cy; const p = project(d, cx, cy); el.style.left = `${p.x}px`; el.style.top = `${p.y}px`; }
+  function reposition() { if (!K.S || K.S.done) return; const d = R.task(K.S).data; for (const el of hot.children) if (el.dataset.cx) place(el, +el.dataset.cx, +el.dataset.cy, d); declutter(); }
+  // Ekran uzayında etiketi tutamaçtan uzağa it (küçük ekranda 1 m ≈ 35 px; etiket ve ✂ çakışmasın).
+  function declutter() {
+    const btns = [...hot.querySelectorAll('.cut-btn, .row-btn')].map((b) => b.getBoundingClientRect());
+    for (const el of hot.querySelectorAll('.dim')) for (let it = 0; it < 3; it++) {
+      const r = el.getBoundingClientRect(); const hit = btns.find((b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4);
+      if (!hit) break;
+      const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, bx = (hit.left + hit.right) / 2, by = (hit.top + hit.bottom) / 2;
+      const dx = cx - bx, dy = cy - by;
+      if (Math.abs(dx) / (r.width + hit.width) >= Math.abs(dy) / (r.height + hit.height)) el.style.left = `${parseFloat(el.style.left) + Math.sign(dx || -1) * ((r.width + hit.width) / 2 + 6 - Math.abs(dx))}px`;
+      else el.style.top = `${parseFloat(el.style.top) + Math.sign(dy || 1) * ((r.height + hit.height) / 2 + 6 - Math.abs(dy))}px`;
+    }
+  }
   function layoutHotspots(S, legal) {
     hot.replaceChildren();
     if (S.done) return;
     const T = R.task(S); const d = T.data; const st = R.step(S); const ids = new Set(legal.map((a) => a.id));
-    const label = (cx, cy, n, cls = '') => { const p = project(d, cx, cy); const el = document.createElement('span'); el.className = `dim ${cls}`; el.textContent = t('ui.sideLabel', { n }); el.style.left = `${p.x}px`; el.style.top = `${p.y}px`; hot.append(el); };
-    // Sol kenar etiketi, sol kesim düğmeleriyle çakışmasın: kesim çizgilerinden en uzak yükseklik.
-    // Kesim düğmeleri: her yönde sıraya göre 1. düğme sol/alt, 2. düğme sağ/üst (birbirini örtmez; doğruluk ipucu vermez).
+    const label = (cx, cy, n, cls = '') => { const el = document.createElement('span'); el.className = `dim ${cls}`; el.textContent = t('ui.sideLabel', { n }); hot.append(el); place(el, cx, cy, d); };
+    // Kenar etiketleri kesim tutamaçlarından uzak dursun: tutamaçlar parsel kenarında, etiketler bir adım dışarıda.
     const side = {}; if (st.kind === 'cut') for (const dir of ['v', 'h']) st.cuts.filter((c) => c.dir === dir).sort((a, b) => a.at - b.at).forEach((c, k) => { side[c.id] = k; });
-    const hc = st.kind === 'cut' ? st.cuts.filter((c) => c.dir === 'h' && side[c.id] === 0).map((c) => c.at) : [];
-    const vc = st.kind === 'cut' ? st.cuts.filter((c) => c.dir === 'v' && side[c.id] === 0).map((c) => c.at) : [];
-    const lx = [d.W / 2, d.W / 4, (3 * d.W) / 4].reduce((b, x) => (Math.min(...vc.map((a) => Math.abs(a - x)), 9) > Math.min(...vc.map((a) => Math.abs(a - b)), 9) ? x : b));
-    const ly = [d.H / 2, d.H - 0.5, 0.5, d.H / 2 + 0.5, d.H / 2 - 0.5].reduce((b, y) => (Math.min(...hc.map((a) => Math.abs(a - y)), 9) > Math.min(...hc.map((a) => Math.abs(a - b)), 9) ? y : b));
-    label(lx, d.H + 0.45, d.W); label(-0.55, ly, d.H);
-    if (d.shape === 'L') { label((d.W - d.nw) / 2, -0.4, d.W - d.nw); label(d.W + 0.5, d.nh + (d.H - d.nh) / 2, d.H - d.nh); label(d.W - d.nw / 2, d.nh + 0.35, d.nw, 'in'); label(d.W - d.nw - 0.45, d.nh / 2, d.nh, 'in'); }
-    if (d.shape === 'pool') { label(d.px + d.pw / 2, d.py + d.ph + 0.3, d.pw, 'in'); label(d.px - 0.4, d.py + d.ph / 2, d.ph, 'in'); }
+    const hc = st.kind === 'cut' ? st.cuts.filter((c) => c.dir === 'h').map((c) => c.at) : [];
+    const vc = st.kind === 'cut' ? st.cuts.filter((c) => c.dir === 'v').map((c) => c.at) : [];
+    const far = (cands, xs) => cands.reduce((b, x) => (Math.min(...xs.map((a) => Math.abs(a - x)), 9) > Math.min(...xs.map((a) => Math.abs(a - b)), 9) ? x : b));
+    label(far([d.W / 2, d.W / 4, (3 * d.W) / 4], vc), d.H + 0.75, d.W); label(-1.5, far([d.H / 2, 0.5, d.H / 2 - 0.5, d.H / 2 + 0.5], hc), d.H);
+    if (d.shape === 'L') { label((d.W - d.nw) / 2, -0.55, d.W - d.nw); label(d.W + 0.75, d.nh + (d.H - d.nh) / 2, d.H - d.nh); label(d.W - d.nw / 2, d.nh - 0.45, d.nw, 'in'); label(d.W - d.nw - 0.6, d.nh / 2, d.nh, 'in'); }
+    if (d.shape === 'pool') { label(d.px + d.pw / 2, d.py + d.ph + 0.35, d.pw, 'in'); label(d.px - 0.45, d.py + d.ph / 2, d.ph, 'in'); }
     if (st.kind === 'tile' && ids.has('lay-row')) {
-      const a = project(d, 0, S.rows), b = project(d, d.W, S.rows + 1);
-      const bt = button('lay-row', 'row-btn', t('ui.layRow'), hot);
-      const h = Math.max(52, Math.abs(b.y - a.y)); const cy = (a.y + b.y) / 2;
-      Object.assign(bt.style, { left: `${Math.min(a.x, b.x)}px`, top: `${cy - h / 2}px`, width: `${Math.max(120, Math.abs(b.x - a.x))}px`, height: `${h}px` });
+      const bt = button('lay-row', 'row-btn', t('ui.layRow'), hot); place(bt, d.W / 2, S.rows + 0.5, d);
       if (!S.served) bt.dataset.gaPrompt = S.rows === 0 ? 'lay-row' : 'lay';
     }
-    if (st.kind === 'cut') for (const c of st.cuts) {
+    if (st.kind === 'cut') for (const c of st.cuts) { // tutamaç kesim şeridinin parsel kenarındaki ucunda
       const id = `cut-${c.id}`; if (!ids.has(id)) continue;
-      const far = side[c.id] === 1; const p = c.dir === 'v' ? project(d, c.at, far ? -1.8 : d.H + 1.4) : project(d, far ? d.W + 1.9 : -1.5, c.at);
       const bt = button(id, `cut-btn${S.badCut === c.id ? ' bad' : ''}`, '✂', hot);
       bt.setAttribute('aria-label', t('ui.cutHere'));
-      Object.assign(bt.style, { left: `${p.x - 28}px`, top: `${p.y - 28}px` });
+      const alt = (side[c.id] || 0) === 1; // aynı yöndeki 2. şeridin tutamacı karşı kenarda (çakışmaz)
+      if (c.dir === 'v') place(bt, c.at, alt ? -0.5 : d.H + 0.5, d); else place(bt, alt ? d.W + 0.5 : -0.5, c.at, d);
     }
+    declutter();
   }
   // ------------------------------------------------------------ defter
   function button(action, cls, label, parent) {
@@ -228,6 +239,7 @@
     if (ids.has('hint')) button('hint', 'ga-button tool', t('ui.hint', { n: S.taskHint }), tools);
     button('listen', 'ga-button tool', t('ui.listen'), tools);
     button(null, 'ga-button tool', t('ui.map'), tools).addEventListener('click', openMap);
+    if (on3d()) button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
   }
   const mapDlg = $('map');
   function openMap() {

@@ -1,7 +1,7 @@
 /* Şehir Mimarı — GAME_CONTRACT v1 iskelesi. Defter, tuş takımı, HUD, geri bildirim düzeni (yatay/dikey tablet). */
 @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("assets/style-flat-vector/display-latin-ext.woff2") format("woff2"); font-weight: 600; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-:root { --nb-w: 36vw; }
+:root { --nb-w: min(27vw, 400px); }
 body { margin: 0; height: 100dvh; overflow: hidden; font-family: var(--ga-font); color: var(--ga-ink); background: #eccfa1; touch-action: manipulation; }
 #world, #stage, #hotspots { position: fixed; inset: 0; }
 #hotspots { pointer-events: none; }
@@ -57,17 +57,19 @@ button:focus-visible { outline: 3px solid #1d6fa5; outline-offset: 2px; }
 .sign:disabled { opacity: .45; }
 .world-q { position: absolute; margin: 0; padding: 8px 14px; border-radius: 14px; background: #1d4e6f; color: #fff; font: 700 clamp(16px, 1.6vw, 22px) var(--ga-font); box-shadow: 0 4px 0 #0e2f45; }
 
-/* Şehir Mimarı: 3D tuval, parsel eylemleri ve ölçü etiketleri */
-#stage3d { position: fixed; inset: 0; }
+/* Şehir Mimarı: 3D tuval, parsel eylemleri ve ölçü etiketleri (hepsi ızgara noktasına bağlı, ortalanmış) */
+#stage3d { position: fixed; inset: 0; touch-action: none; }
 html[data-view="3d"] #stage { pointer-events: none; }
-body { background: #bfe4f2; }
-.row-btn { position: absolute; pointer-events: auto; border: 3px dashed #fff; border-radius: 10px; background: #ffffff38; color: #13324a;
-  font: 700 clamp(16px, 1.5vw, 20px) var(--ga-font); cursor: pointer; text-shadow: 0 1px 0 #fff; animation: glow 1.4s ease-in-out infinite; }
-.row-btn:active { background: #5cae4c88; }
-@keyframes glow { 50% { background: #fff6; border-color: #ffe066; } }
-.cut-btn { position: absolute; pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #13324a; background: #fff;
-  font: 700 26px var(--ga-font); color: #13324a; cursor: pointer; box-shadow: 0 4px 0 #13324a88; }
+body { background: #bde3f4; }
+@media (orientation: landscape) { #notebook { bottom: auto; max-height: calc(100dvh - 84px); } }
+.keypad .key { min-height: 52px; }
+.row-btn { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; min-height: 54px; padding: 0 22px; border: 3px solid #fff; border-radius: 27px;
+  background: #2f7d32; color: #fff; font: 700 clamp(17px, 1.5vw, 20px) var(--ga-font); cursor: pointer; box-shadow: 0 5px 0 #1e5a22, 0 8px 18px #0004; animation: glow 1.4s ease-in-out infinite; }
+.row-btn:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 2px 0 #1e5a22; }
+@keyframes glow { 50% { box-shadow: 0 5px 0 #1e5a22, 0 0 0 8px #ffe06688; } }
+.cut-btn { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; border: 3px solid #13324a; background: #ffcf1f;
+  font: 700 24px var(--ga-font); color: #13324a; cursor: pointer; box-shadow: 0 4px 0 #13324a88; }
 .cut-btn.bad { background: #f6c3bc; border-color: #b3261e; }
 .dim { position: absolute; transform: translate(-50%, -50%); padding: 2px 8px; border-radius: 10px; background: #13324a; color: #fff;
-  font: 700 clamp(18px, 1.4vw, 20px) var(--ga-font); white-space: nowrap; pointer-events: none; }
+  font: 700 clamp(18px, 1.4vw, 20px) var(--ga-font); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 6px #0003; }
 .dim.in { background: #7a2e12; }

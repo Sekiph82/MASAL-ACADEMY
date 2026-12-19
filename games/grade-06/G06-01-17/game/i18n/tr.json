@@ -44,8 +44,8 @@
   "ui.orderTitle": "Sipariş defteri",
   "ui.layRow": "Sırayı döşe",
   "ui.cutHere": "Kes",
-  "ui.tileInWorld": "Parseldeki parlayan sıraya dokun: bir sıra çim döşenir.",
-  "ui.cutInWorld": "Parseli iki dikdörtgene ayıracak kesik çizgiye dokun.",
+  "ui.tileInWorld": "Parseldeki yeşil düğmeye ya da sıradaki kareye dokun: bir sıra çim iner. Sahneyi parmağınla döndürebilirsin.",
+  "ui.cutInWorld": "Parseli iki dikdörtgene ayıracak sarı şeride (ya da kenardaki ✂ düğmesine) dokun.",
   "ui.view3dOff": "2D görünüm",
   "ui.sideLabel": "{n} m",
   "goal.unit2": "L biçimli parseli iki dikdörtgene ayır, alanları topla.",
@@ -99,5 +99,6 @@
   "hint.pool.3": "{pw} × {ph} = {pa}.",
   "hint.grass.1": "Havuzun üstüne çim gelmez.",
   "hint.grass.2": "Çim = bütün parsel − havuz.",
-  "hint.grass.3": "{big} − {pa} = ?"
+  "hint.grass.3": "{big} − {pa} = ?",
+  "ui.resetCam": "🎥 Kamerayı ortala"
 }

@@ -107,9 +107,9 @@
       "ga validate",
       "modes/guided/starters/3d/renderer-min three.js r187",
       "modes/guided/starters/3d/game/vendor/three/addons GLTFLoader + BufferGeometryUtils (r187)",
-      "modes/guided/starters/3d/game/vendor/kaykit/Traveler.glb (CC0)"
+      "(karakter: Kenney Mini Characters 2.0, CC0 — upstream değil, OGA kenney yüklemesi)"
     ],
-    "customCodeRationale": "MASAL öğrenme motoru (templates/masal-plain) + konuya özgü adım türleri (sıra döşe, parsel kes). 3D görünüm (view3d.js) upstream starter'da parsel/ızgara sahnesi olmadığı için yazıldı; Three.js r187 ve GLTFLoader upstream paketinden, CC0 modeller Kenney City Kit (Kenney'in OpenGameArt yüklemesi) + upstream KayKit Traveler."
+    "customCodeRationale": "MASAL öğrenme motoru (templates/masal-plain) + konuya özgü adım türleri (sıra döşe, parsel kes). 3D görünüm (view3d.js) upstream starter'da parsel/ızgara sahnesi olmadığı için yazıldı; Three.js r187 ve GLTFLoader upstream paketinden, CC0 modeller Kenney City Kit (Kenney'in OpenGameArt yüklemesi) + Kenney Mini Characters (CC0). Tur 2: eğik yörünge kamerası, çukur havuz suyu, şerit kesim, ev inşa animasyonu."
   },
   "assetLicenses": [
     "OFL-1.1",

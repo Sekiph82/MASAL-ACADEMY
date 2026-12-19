@@ -305,12 +305,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15195,
+                  "duration": 12905,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:13:47.051Z",
+                  "startTime": "2026-12-19T15:50:31.130Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -328,12 +328,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8363,
+                  "duration": 7674,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:14:36.855Z",
+                  "startTime": "2026-12-19T15:51:21.627Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -362,12 +362,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6090,
+                  "duration": 6364,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:14:02.421Z",
+                  "startTime": "2026-12-19T15:50:44.433Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -385,12 +385,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3698,
+                  "duration": 3581,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:14:45.399Z",
+                  "startTime": "2026-12-19T15:51:29.466Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -405,7 +405,7 @@
         },
         {
           "title": "3D görünüm yüklenir, witness ile biter; performans ve sahne görüntüleri kaydedilir",
-          "ok": true,
+          "ok": false,
           "tags": [],
           "tests": [
             {
@@ -418,18 +418,40 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 27428,
-                  "errors": [],
+                  "status": "timedOut",
+                  "duration": 30053,
+                  "error": {
+                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts",
+                        "column": 38,
+                        "line": 66
+                      },
+                      "message": "Error: page.evaluate: Test timeout of 30000ms exceeded.\n\n  64 |   const shot = async (name: string) => { await page.waitForTimeout(900); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png` }); };\n  65 |   const play = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; for (let k = 0; k < n && G.status() === 'playing'; k++) { const id = R.solve(G.state(), 1)[0]; G.step(G.legalActions().find((a: any) => a.id === id)); } }, n);\n> 66 |   const until = (li: number) => page.evaluate((li) => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (G.state().li < li && k++ < 300) { const id = R.solve(G.state(), 1)[0]; G.step(G.legalActions().find((a: any) => a.id === id)); } }, li);\n     |                                      ^\n  67 |   await page.locator('[data-ga-action=\"lay-row\"]').tap(); await page.locator('[data-ga-action=\"lay-row\"]').tap();\n  68 |   await shot('1-tile');\n  69 |   const s1 = await page.evaluate(() => (window as any).__G17__.stats());\n    at until (C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:66:38)\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:78:9"
+                    }
+                  ],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:14:08.539Z",
+                  "startTime": "2026-12-19T15:50:50.851Z",
                   "annotations": [],
-                  "attachments": []
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\games-G06-01-17-3D-görünüm-2a66b-ahne-görüntüleri-kaydedilir-sm-x810-landscape\\error-context.md"
+                    }
+                  ]
                 }
               ],
-              "status": "expected"
+              "status": "unexpected"
             },
             {
               "timeout": 30000,
@@ -442,12 +464,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 16445,
+                  "duration": 22829,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T15:14:49.118Z",
+                  "startTime": "2026-12-19T15:51:33.078Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -465,11 +487,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T15:13:44.461Z",
-    "duration": 81746.999,
-    "expected": 6,
+    "startTime": "2026-12-19T15:50:28.570Z",
+    "duration": 87971.403,
+    "expected": 5,
     "skipped": 0,
-    "unexpected": 0,
+    "unexpected": 1,
     "flaky": 0
   }
 }

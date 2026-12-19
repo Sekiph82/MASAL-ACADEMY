@@ -21,7 +21,7 @@ Parseli gör (kenar uzunlukları dünyada yazılı) → yöntem kararı (sıra d
 gösterir (çit dizilir, çim yola taşar, çim havuzu örter) → düzelt.
 
 ## 3. Orta / uzun döngü
-6 görev, 5–8 dk. Her biten parsel arka sokağa gerçek bir Kenney evi olarak eklenir; vatandaş (KayKit Traveler) sevinir.
+6 görev, 5–8 dk. Her biten parsel arka sokağa gerçek bir Kenney evi olarak eklenir; kız mimar ve işçi (Kenney Mini Characters) sevinir.
 Ödül yalnız doğru çözümle; seri, süre, puan tablosu, satın alma yok.
 
 ## 4. Seviyeler (dilim)
@@ -56,7 +56,7 @@ Sıra inince karelerin zıplayarak yerleşmesi, doğru siparişte çimin bölgey
 vatandaşın "Cheer" animasyonu. `prefers-reduced-motion` → anlık yerleşim. Ses: WebAudio sentez (dosya yok), `#mute`.
 
 ## 8. Sanat
-3D: Kenney City Kit Suburban + Roads (CC0) ve upstream Game-Anything'in KayKit Traveler'ı (CC0). Ölçü ızgarası (kareler,
+3D: Kenney City Kit Suburban + Roads (CC0) ve Kenney Mini Characters 2.0 (CC0). Ölçü ızgarası (kareler,
 kenar etiketleri) kodla ve bakıştan bağımsız çizilir (doğruluk öğesi); modeller yalnız dekor/ödül. Görsellerde metin yok.
 
 ## 9. Yasaklar

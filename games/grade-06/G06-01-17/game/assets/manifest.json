@@ -179,17 +179,33 @@
       }
     },
     {
-      "path": "models/citizen.glb",
+      "path": "models/character-female-c.glb",
       "kind": "model",
       "source": {
-        "kind": "reuse",
-        "url": "https://kaylousberg.com (KayKit Adventurers 1.0)",
-        "author": "Kay Lousberg",
+        "kind": "download",
+        "url": "https://opengameart.org/content/mini-characters (Kenney Mini Characters 2.0, uploader: kenney)",
+        "author": "Kenney (kenney.nl)",
         "license": "CC0-1.0",
-        "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/kaykit/Traveler.glb",
-        "sha256": "e3422d2df395f006e4dfc9b12adfac64a3fe9e3e74a4cb69a6c1cf75429ae9e2",
-        "at": "2026-12-19T15:00:00.000Z",
-        "derivation": "gltf-transform 4.5.1: dedup → prune → webp → resize ≤1024 (7 animasyon korunur)"
+        "file": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+        "sha256": "c59bb1e52f47a4cb36ef5007a0d90d3c346ff08ad15b6c293ce15f908dea4e8c",
+        "at": "2026-12-19T18:45:00.000Z",
+        "derivation": "Models/GLB format/character-female-c.glb + Textures/colormap.png: gltf-transform 4.5.1 copy → dedup → prune → webp → resize ≤512 (18 animasyon korunur: idle, walk, emote-yes …)"
+      }
+    },
+    {
+      "path": "models/character-worker.glb",
+      "kind": "model",
+      "source": {
+        "kind": "download",
+        "url": "https://opengameart.org/content/mini-characters (Kenney Mini Characters 2.0, uploader: kenney)",
+        "author": "Kenney (kenney.nl)",
+        "license": "CC0-1.0",
+        "file": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+        "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+        "sha256": "efb17301c4b40b77affe08fae9181ce8dab03f1aa1a4e7430c74b3aec6c0ede1",
+        "at": "2026-12-19T18:45:00.000Z",
+        "derivation": "Models/GLB format/character-worker.glb + Textures/colormap.png: gltf-transform 4.5.1 copy → dedup → prune → webp → resize ≤512 (18 animasyon korunur: idle, walk, emote-yes …)"
       }
     },
     {
