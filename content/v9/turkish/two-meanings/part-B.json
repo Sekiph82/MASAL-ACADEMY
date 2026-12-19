@@ -1869,7 +1869,7 @@
        },
        {
         "id": "c",
-        "text": "Okura sözlükte kaç kelime olduğunu öğretir.",
+        "text": "Okura sözlükte kaç kelime olduğunu ve en değerli kelimenin hangisi olduğunu bilgi olarak öğretir.",
         "error": "E_EFFECT",
         "why": "Cümlede sayı bilgisi yok; sanat bilgi eklemez, anlatımı canlandırır ve somutlaştırır."
        }
@@ -2058,12 +2058,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Hüzünlü ve neşeli ezgiyi art arda koyarak ezgideki değişimi belirginleştirir; telleri duyguları olan biri gibi canlandırır.",
+        "text": "Hüzünlü ve neşeli ezgiyi art arda koyup değişimi belirginleştirir; telleri duyguları olan biri gibi canlandırır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Ezginin daha uzun sürdüğünü gösterir.",
+        "text": "Ezginin her bölümünün daha uzun sürdüğünü, hüzünlü kısmın neşeli kısımdan çok daha uzun olduğunu gösterir.",
         "error": "E_EFFECT",
         "why": "Cümle ezginin süresinden söz etmiyor; katkı, anlatımın nasıl değiştiğidir."
        },
@@ -2256,7 +2256,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Kıvılcım bir anda parlayan küçük bir ateştir; bilmece de akılda bir anda küçük bir düşünce parlatır.",
+        "text": "Kıvılcım bir anda parlayan küçük bir ateştir; bilmece de akılda bir anda düşünce parlatır.",
         "correct": true
        },
        {
@@ -2267,7 +2267,7 @@
        },
        {
         "id": "c",
-        "text": "Kıvılcım ile bilmece ikisi de kışın olur.",
+        "text": "Kıvılcım da bilmece de kış akşamlarında, sobanın başında toplanan ailelerin arasında hep birlikte ortaya çıkar.",
         "error": "E_BRIDGE",
         "why": "Mevsim ortak özellik değil; köprü 'kıvılcım'ın gerçek anlamındaki 'bir anda parlama' özelliğinden kurulur."
        }
@@ -2284,7 +2284,7 @@
        },
        {
         "id": "b",
-        "text": "Dedenin bilmecelerini daha süslü gösterir.",
+        "text": "Dedenin bilmecelerini daha süslü ve daha güzel gösterir; anlatıma hoş bir parlaklık katar.",
         "error": "E_EFFECT",
         "why": "'Süslü' genel bir yargı. Neyin değiştiğini söyle: Sade Perde'deki 'çok' sözü dağ görüntüsüyle büyüyor."
        },
@@ -2490,7 +2490,7 @@
        },
        {
         "id": "c",
-        "text": "Gülüş ile bahar ikisi de güzeldir.",
+        "text": "Gülüş de bahar sabahı da güzeldir; ikisi de insanın hoşuna giden, herkesin sevdiği şeylerdir.",
         "error": "E_BRIDGE",
         "why": "'Güzel' çok genel; köprü 'ılık' sözcüğünün gerçek anlamındaki özellikten (hoş, yumuşak ısı) kurulur."
        }
@@ -4087,7 +4087,7 @@
        },
        {
         "id": "c",
-        "text": "1. cümle Dev, 3. cümle Dil Veren",
+        "text": "1. cümle Dev (sözlük çok eski), 3. cümle Dil Veren (sayfalar sevinir)",
         "error": "E_FIGURE",
         "why": "Sözlüğün eskiliği abartılmıyor; sayfalar da konuşmuyor, sevinmek gibi insana özgü bir duygu taşıyor."
        },
@@ -4461,12 +4461,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Saha Adası (spor): bayrak yarışında koşucuların elden ele verdiği kısa çubuk",
+        "text": "Saha Adası (spor): bayrak yarışında koşucuların elden ele verdiği çubuk",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Gerçek Yaka: göndere çekilen kumaş bayrak",
+        "text": "Gerçek Yaka: göndere çekilen, rüzgârda dalgalanan renkli bir kumaş bayrak",
         "error": "E_TERM",
         "why": "İpler 'koşucumuz' ve 'yarışı' bir spor yarışını gösteriyor; koşucunun elindeki bayrak kumaş değil, yarışın çubuğudur."
        },
@@ -5023,13 +5023,13 @@
        },
        {
         "id": "b",
-        "text": "Kağnı yolda hiç sallanmadı.",
+        "text": "Taşlı ve çamurlu yolda giden kağnı hiç sallanmadı; tekerlekleri çok sağlam olduğu için yerinden oynamadı.",
         "error": "E_LITERAL",
         "why": "Sarsılmayan şey kağnı değil, 'kararlılığı'dır; kararlılık gerçek anlamda sallanmaz."
        },
        {
         "id": "c",
-        "text": "Zehra Kadın hiç yorulmadı.",
+        "text": "Zehra Kadın zor yolda hiç yorulmadı; uzun yolculuğun sonunda bile gücü yerindeydi.",
         "error": "E_ASSUME",
         "why": "Son cümle onun yorgun olduğunu söylüyor; sarsılmayan şey yorgunluk değil, kararlılıktır."
        }
@@ -5374,7 +5374,7 @@
        },
        {
         "id": "b",
-        "text": "3. cümle Dev: su bile dondu",
+        "text": "3. cümle Dev: matarada su bile dondu",
         "error": "E_HYPER",
         "why": "Soğuk bir gecede matarada suyun donması gerçekte olabilir; abartma değildir."
        },
@@ -6034,7 +6034,7 @@
        },
        {
         "id": "b",
-        "text": "3. cümle: yalnız Can Veren",
+        "text": "3. cümle: yalnız Can Veren (yıldızlar fısıldıyor ama bir söz söylemiyor)",
         "error": "E_ONLYONE",
         "why": "Yıldızlar yalnız fısıldamıyor, tırnak içinde bir söz de söylüyor; Dil Veren de sahneye çıkmalı."
        },
@@ -6253,7 +6253,7 @@
        },
        {
         "id": "b",
-        "text": "Ayna: 'kuş' benzetilen, 'Gönlüm' benzeyen",
+        "text": "Ayna: 'kuş' benzetilen, 'Gönlüm' benzeyen, edat 'gibi', yön hafiflik",
         "error": "E_SIMILE",
         "why": "Anlatılan şey askerin gönlüdür; o benzetilendir. Hafifliği daha güçlü olan kuş benzeyendir."
        },
@@ -6626,7 +6626,7 @@
        },
        {
         "id": "b",
-        "text": "Gerçek Yaka: iplerden örülmüş balık tutma aracı",
+        "text": "Gerçek Yaka: balıkçıların denize attığı, iplerden örülmüş balık tutma aracı",
         "error": "E_WORDONLY",
         "why": "Birinci yolculukta öyleydi; ama burada ağa bağlanan şey bilgisayarlar. İp 'bilgisayarlar' bilişim alanını gösterir."
        },
@@ -7159,7 +7159,7 @@
        },
        {
         "id": "b",
-        "text": "Gerçek Yaka: kalın duvarlı eski savunma yapısı",
+        "text": "Gerçek Yaka: kalın taş duvarlı, kuleleri olan eski savunma yapısı",
         "error": "E_WORDONLY",
         "why": "Birinci yolculukta öyleydi; ama burada top, gol ve maç var. İpler spor alanını gösterir."
        },
@@ -7647,7 +7647,7 @@
        },
        {
         "id": "b",
-        "text": "Gerçek Yaka: evlerde görülen küçük kemirgen hayvan",
+        "text": "Gerçek Yaka: evlerde ve tarlalarda görülen, uzun kuyruklu küçük kemirgen hayvan",
         "error": "E_TERM",
         "why": "Bu, dedenin anladığı anlamdır. Mert 'bilgisayarın' ve 'ekrandaki ok' diyerek bilişim alanından söz ediyor."
        },
@@ -7825,7 +7825,7 @@
        },
        {
         "id": "c",
-        "text": "Burak provada çok yüksek sesle bağırdı.",
+        "text": "Burak provada rolünü okurken salonun arka sırasındaki herkesin duyacağı kadar çok yüksek sesle bağırdı.",
         "error": "E_ASSUME",
         "why": "Metinde bağırdığı yazmıyor; Zeynep onun 'kırıcı bir tonla' konuştuğunu söylüyor. Yüksek ses ile kırıcı ton aynı şey değil."
        }
@@ -8170,12 +8170,12 @@
       "options": [
        {
         "id": "a",
-        "text": "İnce bir iş özen ister; başkasını düşünüp ona yardım etmek de özenli, nazik bir davranıştır.",
+        "text": "İnce bir iş özen ister; başkasını düşünüp yardım etmek de nazik, özenli bir davranıştır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Melis'in verdiği kalem inceydi.",
+        "text": "Melis'in verdiği kalem inceydi; ucu sivri, gövdesi de parmak kadar ince bir kalemdi.",
         "error": "E_LITERAL",
         "why": "Kaan da böyle anladı. Ama öğretmen 'davranıştı' diyor; davranışın kalınlığı ölçülmez."
        },
@@ -8521,7 +8521,7 @@
        },
        {
         "id": "d",
-        "text": "Can Veren: 'sokaklarını özlüyorum'",
+        "text": "Can Veren: Elif 'sokaklarını özlüyorum' diyor",
         "error": "E_PERSON",
         "why": "Özleyen Elif'in kendisi, yani bir insan; insan dışı bir varlığa insana özgü bir özellik verilmiyor."
        }
@@ -8719,7 +8719,7 @@
        },
        {
         "id": "b",
-        "text": "3. cümle Dil Veren: gül ağacı konuşuyor",
+        "text": "3. cümle Dil Veren: gül ağacı sevinçle konuşuyor",
         "error": "E_SPEAK",
         "why": "Gül ağacı bir söz söylemiyor; sevinç duyuyor. Bu kişileştirmedir."
        },

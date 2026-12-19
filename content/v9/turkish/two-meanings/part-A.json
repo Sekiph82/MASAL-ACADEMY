@@ -2373,7 +2373,7 @@
        },
        {
         "id": "c",
-        "text": "Öğretmenin sesinin çok alçak olması",
+        "text": "Öğretmenin sesinin çok alçak olması; sınıfta onu ancak öndekiler duyar",
         "error": "E_ASSUME",
         "why": "Metin sesin alçaklığından söz etmiyor; 'hiç kızmıyor' ve 'sabırlı' sözleri incitmemeyi anlatıyor."
        }
@@ -2770,7 +2770,7 @@
        },
        {
         "id": "d",
-        "text": "Can bu fikri gece bulduğu için parlak denmiştir.",
+        "text": "Can bu fikri gece, yıldızlar gökyüzünde parlarken bulduğu için ona parlak denmiştir; parlaklık o geceden gelir.",
         "error": "E_ASSUME",
         "why": "Metinde fikrin ne zaman bulunduğu yazmıyor; bu, metne dayanmayan bir çağrışım."
        }
@@ -3053,7 +3053,7 @@
        },
        {
         "id": "c",
-        "text": "Tüccarın gözlerinin mavi olması",
+        "text": "Tüccarın gözlerinin kış göğü gibi buz mavisi, açık bir renkte olması",
         "error": "E_ASSUME",
         "why": "Metinde gözlerin rengi yok; bu, metne dayanmayan bir çağrışım."
        }
@@ -3173,7 +3173,7 @@
        },
        {
         "id": "b",
-        "text": "Sözlerin yüksek sesle söylenmesi",
+        "text": "Sözlerin bütün sınıfın duyacağı kadar yüksek bir sesle, bağırarak söylenmiş olması",
         "error": "E_ASSUME",
         "why": "Kartta sesin yüksekliği yazmıyor; özür dilenmesi sözlerin incittiğini gösteriyor."
        },
@@ -3418,7 +3418,7 @@
        },
        {
         "id": "b",
-        "text": "Türkünün de tomurcukların da baharda olması",
+        "text": "Türkünün de tomurcukların da aynı baharda olması",
         "error": "E_BRIDGE",
         "why": "Aynı mevsimde olmak köprü değildir; köprü, yeşermenin 'canlanıp büyüme' özelliğinin umutlara taşınmasıdır."
        },
@@ -3796,12 +3796,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Çok renkli bir şeyin göze canlı ve çeşitli görünmesi; kişiliğin de canlı, ilgi çekici ve tekdüzelikten uzak olması",
+        "text": "Çok renkli bir şeyin canlı ve çeşitli görünmesi; kişiliğin de canlı ve ilgi çekici olması",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Fikret Bey'in renkli giysiler giymesi",
+        "text": "Fikret Bey'in çadırda her gün kırmızı, sarı ve mavi renkli giysilerle dolaşması; kişiliği giysisinden gelir",
         "error": "E_ASSUME",
         "why": "Haberde giysilerden söz edilmiyor; ip 'kişiliğiyle' sözcüğüdür, giysiler değil."
        },
@@ -6208,7 +6208,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Canlılık katar: Eşyalar üzülüp konuşunca kütüphanedeki unutulmuşluk gözümüzde canlanır; sözlüğün derdi bir arkadaşın derdi kadar yakın gelir.",
+        "text": "Canlılık katar: Eşyalar üzülüp konuşunca kütüphanedeki unutulmuşluk gözümüzde canlanır; sözlüğün derdi yakın gelir.",
         "correct": true
        },
        {
@@ -6219,7 +6219,7 @@
        },
        {
         "id": "c",
-        "text": "İki durumu karşılaştırarak farkı gösterir.",
+        "text": "Karşılaştırarak belirginleştirir: Metindeki iki karşıt durumu yan yana koyup aralarındaki farkı öne çıkarır.",
         "error": "E_EFFECT",
         "why": "Metinde karşı karşıya konan iki durum yok; eşyalara insan gibi davranışlar veriliyor."
        }
@@ -6418,7 +6418,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Canlılık katar: Rüzgâr kapı çalıp çınar selam verince bahçe, çocuğu karşılayan bir dost topluluğuna dönüşür.",
+        "text": "Canlılık katar: Rüzgâr kapı çalıp çınar selam verince bahçe, çocuğu karşılayan dostlara dönüşür.",
         "correct": true
        },
        {
@@ -6429,7 +6429,7 @@
        },
        {
         "id": "c",
-        "text": "Abartarak bir özelliği büyütür.",
+        "text": "Vurgular: Rüzgârın kapıyı çalacak kadar güçlü estiğini gerçek dışı bir büyüklükle öne çıkarır.",
         "error": "E_EFFECT",
         "why": "Dizelerde bir şey gerçek dışı büyütülmüyor; doğadaki varlıklara insan davranışları veriliyor."
        }
@@ -6576,7 +6576,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Canlılık katar: Çeşme hem hatırlayan hem konuşan hem gülen bir dosta dönüşür; masaldaki yardım sahnesi gözümüzde canlanır.",
+      "text": "Canlılık katar: Çeşme hatırlayan, konuşan, gülen bir dosta dönüşür; yardım sahnesi gözümüzde canlanır.",
       "correct": true
      },
      {
@@ -6587,7 +6587,7 @@
      },
      {
       "id": "c",
-      "text": "Konuyu iki karşıt durumla karşılaştırır.",
+      "text": "Karşılaştırarak belirginleştirir: Masaldaki iki karşıt durumu yan yana koyup aralarındaki farkı gösterir.",
       "error": "E_EFFECT",
       "why": "Masalda karşı karşıya konan iki kavram yok; çeşmeye insan davranışları veriliyor."
      }
@@ -6787,7 +6787,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Canlılık katar: Yağmur kapıdaki bir misafir, menekşe onu karşılayan bir ev sahibi gibi görünür; sıradan bir yağmurlu akşam bir karşılama sahnesine dönüşür.",
+        "text": "Canlılık katar: Yağmur kapıdaki bir misafir, menekşe onu karşılayan ev sahibi olur; akşam bir karşılama sahnesine dönüşür.",
         "correct": true
        },
        {
@@ -6798,7 +6798,7 @@
        },
        {
         "id": "c",
-        "text": "Yağmuru gerçekte olduğundan çok büyük gösterir.",
+        "text": "Vurgular: Yağmurun ne kadar şiddetli ve uzun yağdığını, gerçekte olamayacak bir büyüklükle öne çıkarır; akşamı ürkütücü gösterir.",
         "error": "E_EFFECT",
         "why": "Yağmur büyütülmüyor; ona konuşma, menekşeye gülümseme veriliyor."
        }
@@ -7271,7 +7271,7 @@
        },
        {
         "id": "c",
-        "text": "Masalları canlı bir varlık gibi konuşturur.",
+        "text": "Canlılık katar: Masalları dili olan canlı bir varlık gibi konuşturup bize yaklaştırır.",
         "error": "E_EFFECT",
         "why": "Masallar konuşmuyor; benzetmenin katkısını anlat, başka bir sanatın değil."
        }
@@ -7483,7 +7483,7 @@
        },
        {
         "id": "c",
-        "text": "Kütüphaneyi gerçekte olduğundan büyük gösterir.",
+        "text": "Vurgular: Kütüphanenin ne kadar büyük olduğunu gerçek dışı bir genişlikle öne çıkarır.",
         "error": "E_EFFECT",
         "why": "Cümle kütüphanenin büyüklüğünden değil sessizliğinden söz ediyor; bir şey büyütülmüyor, benzetiliyor."
        }
@@ -7656,7 +7656,7 @@
      },
      {
       "id": "c",
-      "text": "Defteri insan gibi davrandırır.",
+      "text": "Canlılık katar: Defteri, türkü söyleyen bir insan gibi davrandırarak canlandırır.",
       "error": "E_EFFECT",
       "why": "Defter insan gibi davranmıyor; bir bahçeye benzetiliyor."
      }
@@ -7867,7 +7867,7 @@
        },
        {
         "id": "c",
-        "text": "Kardeşin sevincini gerçekte olduğundan çok büyük gösterir.",
+        "text": "Vurgular: Kardeşin sevincini gerçekte olduğundan çok daha büyük göstererek öne çıkarır.",
         "error": "E_EFFECT",
         "why": "Sevinç büyütülmüyor; temizliği bakımından kara benzetiliyor."
        }
@@ -8365,7 +8365,7 @@
        },
        {
         "id": "c",
-        "text": "Babayı bir şeye benzeterek anlatır.",
+        "text": "Somutlaştırır: Babayı başka bir şeye benzeterek onun gülüşünü gözümüzde canlanan somut bir görüntüye dönüştürür.",
         "error": "E_EFFECT",
         "why": "Baba bir şeye benzetilmiyor; gülmesi gerçek dışı büyütülüyor."
        }
@@ -8559,7 +8559,7 @@
        },
        {
         "id": "c",
-        "text": "Sözlüğü konuşan bir varlık gibi gösterir.",
+        "text": "Canlılık katar: Sözlüğü konuşan bir varlık gibi gösterip okura bir arkadaş kadar yakınlaştırır.",
         "error": "E_EFFECT",
         "why": "Sözlük konuşmuyor; ağırlığı büyütülüyor."
        }
@@ -8712,7 +8712,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Vurgular: Yürüyüşün ne kadar uzun ve yorucu olduğunu gerçek dışı bir uzaklıkla öne çıkarır.",
+      "text": "Vurgular: Yürüyüşün uzunluğunu ve yorgunluğunu gerçek dışı bir uzaklıkla öne çıkarır.",
       "correct": true
      },
      {
@@ -8723,7 +8723,7 @@
      },
      {
       "id": "c",
-      "text": "Yürüyüşü bir şeye benzeterek anlatır.",
+      "text": "Somutlaştırır: Yürüyüşü herkesin bildiği başka bir şeye benzeterek uzunluğunu gözümüzde canlandırır.",
       "error": "E_EFFECT",
       "why": "Yürüyüş bir şeye benzetilmiyor; uzunluğu gerçek dışı büyütülüyor."
      }
@@ -8920,7 +8920,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Vurgular: Dedenin sözü karın ne kadar çok yağdığını gerçek dışı bir güçle öne çıkarır.",
+        "text": "Vurgular: Dedenin sözü karın çokluğunu gerçek dışı bir güçle öne çıkarır.",
         "correct": true
        },
        {
@@ -8931,7 +8931,7 @@
        },
        {
         "id": "c",
-        "text": "Karı insan gibi davrandırır.",
+        "text": "Canlılık katar: Karı, istediğini yapan inatçı bir insan gibi davrandırarak anıyı canlandırır.",
         "error": "E_EFFECT",
         "why": "Kar insan gibi davranmıyor; gücü gerçek dışı büyütülüyor."
        }
@@ -9410,7 +9410,7 @@
        },
        {
         "id": "c",
-        "text": "Türküyü gerçekte olduğundan büyük gösterir.",
+        "text": "Vurgular: Türkünün ne kadar uzun ve yüksek sesle söylendiğini gerçek dışı bir büyüklükle öne çıkarır.",
         "error": "E_EFFECT",
         "why": "Türkü büyütülmüyor; iki karşıt etkisi bir arada gösteriliyor."
        }
@@ -9611,7 +9611,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırarak belirginleştirir: Küçücük bir özür ile koca bir küslük karşı karşıya konunca özrün ne kadar güçlü olduğu öne çıkar.",
+        "text": "Karşılaştırarak belirginleştirir: Küçücük bir özürle koca bir küslük karşı karşıya konunca özrün gücü öne çıkar.",
         "correct": true
        },
        {
@@ -9622,7 +9622,7 @@
        },
        {
         "id": "c",
-        "text": "Özrü insan gibi konuşturur.",
+        "text": "Canlılık katar: Özrü, küs arkadaşına seslenen bir insan gibi konuşturup cümleye canlı bir sahne ekler.",
         "error": "E_EFFECT",
         "why": "Özür konuşmuyor; küçüklüğü ile küslüğün büyüklüğü karşı karşıya konuyor."
        }
@@ -9773,7 +9773,7 @@
     "options": [
      {
       "id": "a",
-      "text": "Karşılaştırarak belirginleştirir: Korkuyla başlayıp sevinçle biten gösteri, Melis'in o gün yaşadığı büyük değişimi öne çıkarır.",
+      "text": "Karşılaştırarak belirginleştirir: Korkuyla başlayıp sevinçle biten gösteri, Melis'in yaşadığı değişimi öne çıkarır.",
       "correct": true
      },
      {
@@ -9784,7 +9784,7 @@
      },
      {
       "id": "c",
-      "text": "Gösteriyi gerçekte olduğundan uzun gösterir.",
+      "text": "Vurgular: Gösterinin ne kadar uzun sürdüğünü, gerçekte olamayacak bir süreyle büyüterek öne çıkarır.",
       "error": "E_EFFECT",
       "why": "Gösterinin süresi büyütülmüyor; başı ile sonu karşı karşıya konuyor."
      }
@@ -9985,7 +9985,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırarak belirginleştirir: En sessiz öğrencinin en gürültülü alkışı alması, Deniz'in mânisinin ne kadar etkili olduğunu öne çıkarır.",
+        "text": "Karşılaştırarak belirginleştirir: En sessiz öğrencinin en gürültülü alkışı alması, mâninin etkisini öne çıkarır.",
         "correct": true
        },
        {
@@ -9996,7 +9996,7 @@
        },
        {
         "id": "c",
-        "text": "Alkışı gerçekte olduğundan büyük gösterir.",
+        "text": "Vurgular: Salondaki alkışın ne kadar gürültülü olduğunu, gerçekte olamayacak bir büyüklükle öne çıkarır.",
         "error": "E_EFFECT",
         "why": "Alkış büyütülmüyor; sessiz öğrenci ile gürültülü alkış karşı karşıya konuyor."
        }

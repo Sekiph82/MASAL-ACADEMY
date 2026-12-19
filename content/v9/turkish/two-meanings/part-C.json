@@ -2842,7 +2842,7 @@
        },
        {
         "id": "c",
-        "text": "Seyircilerin tansiyonunun gerçekten ölçülmesi",
+        "text": "Seyircilerin tansiyonunun salonda bir doktor tarafından gerçekten ölçülmesi",
         "error": "E_LITERAL",
         "why": "Salonda kimsenin tansiyonu ölçülmüyor; robot virajı dönemeyince herkes geriliyor. 'Salonda' ve 'dönemeyince' ipleri gerçek anlamı dışarıda bırakır."
        }
@@ -3285,7 +3285,7 @@
        },
        {
         "id": "c",
-        "text": "Mecaz Yaka: yeni bir fırsat",
+        "text": "Mecaz Yaka: önümüze açılan yeni bir fırsat ya da umut",
         "error": "E_ASSUME",
         "why": "Metinde fırsattan söz edilmiyor; bu kişisel bir çağrışım. Pencerede rüzgârın hızı ve havanın sıcaklığı yazıyor."
        }
@@ -3528,7 +3528,7 @@
        },
        {
         "id": "b",
-        "text": "Defne'nin çok uzun boylu olması",
+        "text": "Defne'nin ekibin en uzun boylusu olması ve herkesin başının üstünde görünmesi",
         "error": "E_ASSUME",
         "why": "Metinde Defne'nin boyundan söz edilmiyor; köprü, beynin gerçek görevinden gelen bir özellikle kurulur."
        },
@@ -4196,13 +4196,13 @@
        },
        {
         "id": "b",
-        "text": "Panellerin kalp biçiminde kesilmiş olması",
+        "text": "Panellerin kalp biçiminde kesilip modelin tam ortasına, kırmızıya boyanarak yerleştirilmiş olması",
         "error": "E_ASSUME",
         "why": "Metinde panellerin biçiminden söz edilmiyor; bu bir tahmin. Köprü, kalbin vücuttaki görevinden gelir."
        },
        {
         "id": "c",
-        "text": "Tolga'nın modeli çok sevmesi",
+        "text": "Tolga'nın modeli kalbinden gelen bir sevgiyle, gece gündüz çalışarak hazırlamış olması",
         "error": "E_CLUE",
         "why": "Tolga'nın sevgisi 5. cümlede; 3. cümledeki 'kalbi' sözcüğünün ipi 'Modelin' ve 'panellerdi' sözcüklerine gerilir."
        }
@@ -4839,7 +4839,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Benzetilen: Bir damla gölet suyu — Benzeyen: kalabalık bir şehir — Yön: içindeki canlıların çokluğu ve durmadan hareket etmesi",
+        "text": "Benzetilen: Bir damla gölet suyu — Benzeyen: kalabalık bir şehir — Yön: canlıların çokluğu ve hareketliliği",
         "correct": true
        },
        {
@@ -4850,7 +4850,7 @@
        },
        {
         "id": "c",
-        "text": "Benzetilen: mikroskop — Benzeyen: şehir",
+        "text": "Benzetilen: mikroskop — Benzeyen: kalabalık bir şehir — Yön: içinde çok şey görülmesi ve durmadan çalışması",
         "error": "E_SIMILE",
         "why": "Şehre benzetilen mikroskop değil, mikroskobun altındaki damladır."
        }
@@ -5068,18 +5068,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Işık vererek karanlık bir yeri görünür kılmak → anlaşılmayan bir soruyu açık ve anlaşılır kılmak",
+        "text": "Karanlık bir yeri ışıkla görünür kılmak → anlaşılmayan bir soruyu anlaşılır kılmak",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Deneyin pencerenin önünde yapılması",
+        "text": "Deneyin, gün ışığının bol girdiği pencerenin hemen önünde yapılması",
         "error": "E_BRIDGE",
         "why": "Yer bilgisi köprü kurmaz; köprü, 'aydınlatmak'ın gerçek anlamındaki 'görünür kılma' özelliğinin soruya taşınmasıdır."
        },
        {
         "id": "c",
-        "text": "Deneyden sonra odaya lamba yakılması",
+        "text": "Deney bitince karanlıkta kalan odayı görmek için tavandaki lambanın hemen yakılması",
         "error": "E_LITERAL",
         "why": "Metinde lamba yakılmıyor; aydınlanan bir oda değil, bir sorudur. İp 'sorusunu' sözcüğüne gerilir."
        }
@@ -5262,12 +5262,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Harita Adası: Dünya'nın en kuzeyinde ve en güneyinde, dönme ekseninin yeryüzüyle kesiştiği iki uç bölgeden her biri",
+        "text": "Harita Adası: Dünya'nın en kuzeyindeki ve en güneyindeki iki uç bölgeden her biri",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Bilim Adası: Mıknatısın, çekme etkisinin en güçlü olduğu ucu",
+        "text": "Bilim Adası: Bir mıknatısın, demiri çekme etkisinin en güçlü olduğu iki ucundan her biri",
         "error": "E_FIELD",
         "why": "Bu, 2. cümledeki 'kutbum'un anlamı. 4. cümlede ip 'dünya küresi' ve 'buzlarla' sözcüklerine gerilir; coğrafya alanındayız."
        },
@@ -5692,12 +5692,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Tohumun, içinden büyüyüp gelişecek bir bitkinin başlangıcı olması → ilk kırk kitabın, köyde büyüyüp gelişecek okuma sevgisinin başlangıcı olması",
+        "text": "Tohumun büyüyecek bir bitkinin başlangıcı olması → ilk kırk kitabın köyde büyüyecek okuma sevgisinin başlangıcı olması",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Kitapların da tohum gibi küçük olması",
+        "text": "Kitapların da tohum gibi küçük olması; kırk kitabın bir avuca bile sığacak kadar ufak olması",
         "error": "E_BRIDGE",
         "why": "Kitaplar küçük değil; köprü, görünüşten değil tohumun 'büyüyecek bir şeyin başlangıcı olma' özelliğinden kurulur."
        },
@@ -6012,7 +6012,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Anahtarın kilidi açıp içeri girmeyi sağlaması → birbirini duymanın başarıya ulaşmayı sağlaması",
+        "text": "Anahtarın kilidi açıp içeri girmeyi sağlaması → birbirini duymanın başarıyı sağlaması",
         "correct": true
        },
        {
@@ -6023,7 +6023,7 @@
        },
        {
         "id": "c",
-        "text": "Koronun konserden önce kapıyı kilitlemesi",
+        "text": "Koronun konserden önce prova salonunun kapısını anahtarla iki kez sıkıca kilitlemesi",
         "error": "E_LITERAL",
         "why": "Kapıyı kilitlemek 4. cümlede; 5. cümlede ip 'Başarımızın' sözcüğüne gerilir. Başarının metal bir anahtarı olmaz."
        }
@@ -6226,7 +6226,7 @@
        },
        {
         "id": "b",
-        "text": "Koro üyelerinin yeni kıyafetler giymesi",
+        "text": "Koro üyelerinin konser için aldıkları yeni ve bir beden büyük kıyafetleri sahnede giymesi",
         "error": "E_ASSUME",
         "why": "Metinde kıyafetten söz edilmiyor; bu kişisel bir tahmin. Köprü, büyümenin gerçek anlamındaki 'gelişme' özelliğiyle kurulur."
        },
@@ -6416,7 +6416,7 @@
        },
        {
         "id": "b",
-        "text": "Maçın yaz günü oynanması",
+        "text": "Maçın sıcak bir yaz gününde, öğle güneşinin altında açık sahada oynanmış olması",
         "error": "E_ASSUME",
         "why": "Metinde mevsimden söz edilmiyor; bu kişisel bir tahmin. Köprü, sıcağın insana verdiği rahatlık özelliğiyle kurulur."
        },
@@ -7077,7 +7077,7 @@
        },
        {
         "id": "c",
-        "text": "5. cümlede abartma yok; tekne gerçekten bin kez devrilmiş",
+        "text": "4. cümle kişileştirme var ama 5. cümlede abartma yok; tekne gerçekten bin kez devrilmiş",
         "error": "E_HYPER",
         "why": "Bir teknenin tek yarışta bin kez devrilmesi olanaksızdır; kaptan, kendi zorluğunu büyüterek Ece'yi güldürüyor."
        }
@@ -7290,7 +7290,7 @@
        },
        {
         "id": "b",
-        "text": "İki kutup: yalnız 'korkak' ve 'cesur'",
+        "text": "İki kutup: yalnız 'korkak' ve 'cesur' diye iki sözcük",
         "error": "E_ANTONYM",
         "why": "Karşıtlık, zıt anlamlı iki sözcüğü bulmak değildir; iki karşıt görüntünün bir arada kullanılmasıdır: sezonun başındaki ürkek adımlar ve sonundaki güçlü kulaçlar."
        },
@@ -7308,12 +7308,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Pusulanın ibresiyle doğru yönü göstermesi → çocukların içindeki değerlerin onlara doğru davranışı göstermesi",
+        "text": "Pusulanın doğru yönü göstermesi → çocukların içindeki değerlerin onlara doğru davranışı göstermesi",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Pusulanın küçük ve yuvarlak olması",
+        "text": "Pusulanın küçük, yuvarlak ve cebe sığacak kadar hafif bir araç olması",
         "error": "E_BRIDGE",
         "why": "Biçim köprü kurmaz; taşınan özellik, pusulanın yön gösterme işidir."
        },
@@ -7543,7 +7543,7 @@
        },
        {
         "id": "c",
-        "text": "Pusula Adası (denizcilik): teknenin sol yanı",
+        "text": "Pusula Adası (denizcilik): teknenin, limana yanaşırken kullanılan sol yanı",
         "error": "E_FIELD",
         "why": "Ada doğru ama anlam kartı yanlış: Teknenin sol yanı 'iskele'dir; 'sancak' sağ yandır."
        }
@@ -7566,7 +7566,7 @@
        },
        {
         "id": "c",
-        "text": "Benzetme: 'kahkaha bir okyanus gibi'",
+        "text": "Benzetme: kahkaha bir okyanus gibi geniş ve dalgalı olarak anlatılıyor",
         "error": "E_GIBI",
         "why": "Cümlede 'gibi' yok ve kahkaha bir şeye benzetilmiyor; miktarı olağanüstü büyütülüyor: abartma."
        }
@@ -8010,12 +8010,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Soğuk bir şeyin insanı üşütüp uzak tutması → ilgisiz, mesafeli bir selamın insanı uzak tutması",
+        "text": "Soğuk bir şeyin insanı üşütüp uzak tutması → mesafeli bir selamın insanı uzak tutması",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Komşunun kışın taşınması",
+        "text": "Komşunun soğuk bir kış gününde, karlı bir sabah erkenden bütün eşyalarıyla eve taşınması",
         "error": "E_ASSUME",
         "why": "Metinde mevsimden söz edilmiyor; bu kişisel bir tahmin. Köprü, soğuğun 'insanı uzak tutma' özelliğiyle kurulur."
        },
@@ -8227,7 +8227,7 @@
        },
        {
         "id": "c",
-        "text": "Selin'in sahnede bir şey kırması",
+        "text": "Selin'in sahnede elindeki cam bir şeyi düşürüp kırması",
         "error": "E_LITERAL",
         "why": "Metinde kırılan bir eşya yok; ip 'sesi' sözcüğüne gerilir."
        }
@@ -8695,7 +8695,7 @@
        },
        {
         "id": "b",
-        "text": "Benzetilen: yeşil bir merdiven — Benzeyen: çınar",
+        "text": "Benzetilen: yeşil bir merdiven — Benzeyen: çınar — Yön: gökyüzüne doğru yükselmesi",
         "error": "E_SIMILE",
         "why": "Anlatılan çınardır; merdiven, 'yukarı doğru yükselme' özelliğinde örnek alınan benzeyendir."
        },
@@ -8842,7 +8842,7 @@
        },
        {
         "id": "b",
-        "text": "İki kutup: 'İçeride' ve 'dışarıda'",
+        "text": "İki kutup: yalnızca 'İçeride' ve 'dışarıda' diye geçen iki yer sözcüğü",
         "error": "E_ANTONYM",
         "why": "Karşıtlık, zıt iki sözcüğü avlamak değildir. Bu cümlede karşı karşıya konan, iki görüntüdür: içerideki sıcak, çıtırdayan ateş ile dışarıdaki soğuk, sessiz kar."
        },
@@ -8887,7 +8887,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırır: İçerideki sıcak ve sesli ateşle dışarıdaki soğuk ve sessiz karı yan yana koyarak evin içinin ne kadar sıcak ve korunaklı olduğunu belirginleştirir.",
+        "text": "Karşılaştırır: Sıcak, sesli ateşle soğuk, sessiz karı yan yana koyarak evin içinin ne kadar korunaklı olduğunu belirginleştirir.",
         "correct": true
        },
        {
@@ -8898,7 +8898,7 @@
        },
        {
         "id": "c",
-        "text": "Mizah katar: Ateşle kar okuru güldürür.",
+        "text": "Mizah katar: Çıtırdayan ateşle sessizce yağan kar, okuru gülümseten, komik ve şaşırtıcı bir kış görüntüsü oluşturup güldürür.",
         "error": "E_EFFECT",
         "why": "Cümlede güldüren bir şey yok; iki karşıt görüntü yan yana konarak içerinin sıcaklığı belirginleşiyor."
        }
@@ -9112,12 +9112,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Acı bir tadın insanın dilini yakıp hoşuna gitmemesi → bir haberin insanı üzmesi",
+        "text": "Acı bir tadın dili yakıp hoşa gitmemesi → bir haberin insanı üzmesi",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Haberin biber gibi bir yemekle gelmesi",
+        "text": "Haberin, acı biberli bir yemeğin yanında, sofrada herkes yemek yerken gelmesi",
         "error": "E_LITERAL",
         "why": "Haberin tadı olmaz; ip 'haber' sözcüğüne gerilir."
        },
@@ -9318,7 +9318,7 @@
        },
        {
         "id": "c",
-        "text": "2. cümlede gerçek, 4. cümlede mecaz",
+        "text": "2. cümlede gündelik gerçek anlam, 4. cümlede mecaz",
         "error": "E_TERM",
         "why": "2. cümlede ışığın dönüştürüldüğü 'elektrik enerjisi' fen bilimlerine özgü bir kavramdır; bu kullanım terimdir."
        },
@@ -9484,7 +9484,7 @@
        },
        {
         "id": "b",
-        "text": "Tarih: surlarla çevrili, korunaklı yapı",
+        "text": "Tarih: eski çağlarda surlarla çevrili, düşman saldırılarına karşı korunaklı büyük savunma yapısı",
         "error": "E_FIELD",
         "why": "Surlu yapı anlamı 4. cümleye uymuyor; cümlede bir futbol maçı var ve Deniz topu tutuyor."
        },
@@ -9929,18 +9929,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Benzetilen: kayalar — Benzeyen: başlarına şapka geçirmiş dev mantarlar — Yön: biçimleri (gövdenin üstünde şapka gibi bir baş)",
+        "text": "Benzetilen: kayalar — Benzeyen: şapkalı dev mantarlar — Yön: biçimleri (gövde üstünde bir baş)",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Benzetilen: dev mantarlar — Benzeyen: kayalar",
+        "text": "Benzetilen: dev mantarlar — Benzeyen: kayalar — Yön: biçimleri (mantar gibi gövde ve baş)",
         "error": "E_SIMILE",
         "why": "Anlatılan kayalardır; mantarlar, biçim bakımından örnek alınan benzeyendir."
        },
        {
         "id": "c",
-        "text": "Benzetilen: kayalar — Benzeyen: şapka — Yön: renkleri",
+        "text": "Benzetilen: kayalar — Benzeyen: başlarındaki şapka — Yön: renkleri (şapkanın kayalarla aynı renkte olması)",
         "error": "E_SIMILE",
         "why": "Kayaların benzetildiği şey şapka değil, şapkalı dev mantarlardır; metinde renkten de söz edilmiyor."
        }
@@ -10232,7 +10232,7 @@
        },
        {
         "id": "c",
-        "text": "Benzetme: yeni mahalle bir dosta benzetiliyor",
+        "text": "Benzetme: yeni mahalle, ilk gün yabancı gelen ama sonra dost olan birine benzetiliyor",
         "error": "E_FIGURE",
         "why": "Cümlede bir şey başka bir şeye benzetilmiyor; iki farklı zamandaki iki durum yan yana konuyor."
        },
@@ -10356,7 +10356,7 @@
        },
        {
         "id": "b",
-        "text": "Terim (spor): maçın bir bölümü",
+        "text": "Terim (spor): bir maçın, belli bir sayıya ulaşınca biten bölümü",
         "error": "E_TERM",
         "why": "5. cümlede maç bitmiş; Ayten Teyze çay ikram etmek için bir eşya takımı çıkarıyor. İki 'set' aynı yazılsa da bağlamları farklı."
        },
@@ -10379,13 +10379,13 @@
        },
        {
         "id": "b",
-        "text": "2. cümle: 'rahatça aldı' abartmadır.",
+        "text": "2. cümle: 'rahatça aldı' abartmadır; gerçekte set çok zorlu ve uzun geçmişti.",
         "error": "E_HYPER",
         "why": "Bir seti rahat kazanmak olağandır; bu, gerçekte olanı anlatan bir ifadedir."
        },
        {
         "id": "c",
-        "text": "4. cümlede abartma yok; tribünlerde gerçekten bir milyon kişi vardı.",
+        "text": "4. cümlede abartma yok; o gün okulun tribünlerinde gerçekten bir milyon kişi vardı.",
         "error": "E_HYPER",
         "why": "Bir okul spor salonuna bir milyon kişi sığmaz; kalabalık olanaksız biçimde büyütülmüştür."
        }

@@ -106,7 +106,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.20
   - Adım 2 (Köprü) · secim
     - ✔ Yumuşak bir şeyin insanı incitmemesi; sözlerin de kırmadan, sakin söylenmesi
     - ✘ İkisinin de okulda olması — `E_BRIDGE`: Aynı yerde bulunmak köprü değildir; köprü, yumuşaklığın bir özelliğinin sözlere taşınmasıdır.
-    - ✘ Öğretmenin sesinin çok alçak olması — `E_ASSUME`: Metin sesin alçaklığından söz etmiyor; 'hiç kızmıyor' ve 'sabırlı' sözleri incitmemeyi anlatıyor.
+    - ✘ Öğretmenin sesinin çok alçak olması; sınıfta onu ancak öndekiler duyar — `E_ASSUME`: Metin sesin alçaklığından söz etmiyor; 'hiç kızmıyor' ve 'sabırlı' sözleri incitmemeyi anlatıyor.
   - 🎭 **Çift Perde**:
     - cümle 4: “yumuşak” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “dokununca kolayca çöken, sert olmayan” → ortak özellik “insanı incitmemesi, sakin ve nazik olması” · ip: “sözleri” (cümle 4), “sabırlı” (cümle 4)
     - cümle 5: “yumuşak” → Gerçek Yaka (gerçek) · ip: “çimlerin” (cümle 5), “oturup” (cümle 5)
@@ -170,7 +170,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.20
     - ✔ Fikir ışık yansıtmaz; parlak bir şeyin dikkat çekme özelliği, beğenilen ve zekice bulunan fikre taşınmıştır.
     - ✘ Cümlede 'parlak' sözcüğü geçtiği için mecazdır. — `E_WORDONLY`: Aynı sözcük 4. cümlede gerçek anlamda; karar sözcükten değil bağlamdan gelir.
     - ✘ Nermin Hanım konuştuğu için mecazdır. — `E_CLUE`: Konuşan kişinin kim olduğu anlamı belirlemez; ipi 'fikir' sözcüğüne germelisin.
-    - ✘ Can bu fikri gece bulduğu için parlak denmiştir. — `E_ASSUME`: Metinde fikrin ne zaman bulunduğu yazmıyor; bu, metne dayanmayan bir çağrışım.
+    - ✘ Can bu fikri gece, yıldızlar gökyüzünde parlarken bulduğu için ona parlak denmiştir; parlaklık o geceden gelir. — `E_ASSUME`: Metinde fikrin ne zaman bulunduğu yazmıyor; bu, metne dayanmayan bir çağrışım.
 - **Yanlışta:** E_THEME → L1: Tema sepetine yalnız temanın kavram alanına giren sözcükler girer. 'Dilimizin Zenginliği' temasında bunlar dilimizle, sözlerimizle ve sözlü-yazılı ürünlerimizle (türkü, mâni, masal, sözlük, kelime…) ilgili sözcüklerdir. Bir sözcüğün metinde geçmesi onu tema sözü yapmaz.; E_LITERAL → L1: Tam gibi okudun: sözcüğü akla ilk gelen, somut anlamıyla aldın. Sahneyi Gerçek Yaka'da oynat ve sor: Bu şey gerçekten ölçülebilir, tadılabilir, tartılabilir mi? Sahne bağlama uymuyorsa sözcük ya gerçek anlamındaki bir özelliği taşıyarak yeni bir anlam kazanmıştır (mecaz) ya da bir alanın özel anlamıyla kullanılmıştır (terim).; E_OVERFIG → L1: Hayal gibi okudun: burada her şey olduğu gibi. Sözcük akla ilk gelen, somut anlamıyla kullanılmış; Gerçek Yaka'daki sahne cümleye tam uyuyor. Mecazı çok bilinen bir sözcük her cümlede mecaz olmaz; önce ipi yanındaki sözcüğe ger, sonra karar ver.; E_BRIDGE → L1: Köprü taşımadı: seçtiğin özellik, sözcüğün gerçek anlamından mecaz anlamına geçmiyor. Köprünün kalası, gerçek anlamdaki bir özelliğin (ısının verdiği rahatlık, ağırlığın verdiği zorluk gibi) yeni anlama taşınmasıdır. Aynı yerde ya da aynı zamanda bulunmak köprü olmaz.; E_CLUE → L1: İpi anlamı belirlemeyen bir sözcüğe gerdin. Doğru ip, hedef sözcüğün neyi anlattığını gösteren sözcüktür: 'Ne sıcak? Ne ağır? Hangi işte kullanılıyor?' sorusunun cevabı. Kimin konuştuğunu, yeri ya da zamanı bildiren sözcükler çoğu zaman anlamı belirlemez.; E_WORDONLY → L1: Sözcüğün kendisine bakıp karar verdin, yanındaki sözcüklere bakmadın. Aynı sözcük bir cümlede gerçek, başka bir cümlede mecaz ya da terim olabilir. Kararı sözcük değil, ipin bağlandığı bağlam verir.; E_ASSUME → L1: Bu anlam metinde ya da herkesin bildiği ortak bilgide dayanağı olmayan kişisel bir çağrışım. Anlamı ipin bağlandığı sözcük ve gerçek anlamla kurulan köprü belirler; aklına gelen her çağrışım sözcüğün anlamı değildir.
 - **Kazanım:** T.O.6.20.a, T.O.6.20.b · yardım: none
 
@@ -229,7 +229,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.20
   - Adım 2 (Köprü) · secim
     - ✔ Soğuğun insanı üşütüp uzaklaştırması; bakışın da sevgi ve yakınlık taşımaması
     - ✘ İkisinin de kış günü olması — `E_BRIDGE`: Aynı günde olmak köprü değildir; köprü, soğuğun bir özelliğinin bakışa taşınmasıdır.
-    - ✘ Tüccarın gözlerinin mavi olması — `E_ASSUME`: Metinde gözlerin rengi yok; bu, metne dayanmayan bir çağrışım.
+    - ✘ Tüccarın gözlerinin kış göğü gibi buz mavisi, açık bir renkte olması — `E_ASSUME`: Metinde gözlerin rengi yok; bu, metne dayanmayan bir çağrışım.
   - 🎭 **Çift Perde**:
     - cümle 3: “soğuk” → Gerçek Yaka (gerçek) · ip: “rüzgâr” (cümle 3), “buz tuttu” (cümle 3)
     - cümle 4: “soğuk” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “ısısı düşük olan, üşüten” → ortak özellik “sevgi ve yakınlık taşımaması, karşısındakini uzaklaştırması” · ip: “bakış” (cümle 4)
@@ -250,7 +250,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Köprü) · secim
     - ✔ Ağır bir yükün insanı yorup zorlaması; sözlerin de insanı üzüp incitmesi
-    - ✘ Sözlerin yüksek sesle söylenmesi — `E_ASSUME`: Kartta sesin yüksekliği yazmıyor; özür dilenmesi sözlerin incittiğini gösteriyor.
+    - ✘ Sözlerin bütün sınıfın duyacağı kadar yüksek bir sesle, bağırarak söylenmiş olması — `E_ASSUME`: Kartta sesin yüksekliği yazmıyor; özür dilenmesi sözlerin incittiğini gösteriyor.
     - ✘ Kolinin de sözlerin de sınıfta olması — `E_BRIDGE`: Aynı yerde olmak köprü değildir; ağırlığın insana verdiği zorluk sözlere taşınmıştır.
   - Adım 2 (Köprü) · secim
     - ✔ Boş bir kabın içinde bir şey olmaması; sözlerin de içinde işe yarar bir düşünce taşımaması
@@ -286,7 +286,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.20
     - ✘ bahar → Tema sepeti — `E_THEME`: Bahar bir mevsim; şiirde geçmesi onu tema sözü yapmaz.
   - Adım 2 (Köprü) · secim
     - ✔ Bitkinin yeşillenip büyümesi; umutların da canlanıp güçlenmesi
-    - ✘ Türkünün de tomurcukların da baharda olması — `E_BRIDGE`: Aynı mevsimde olmak köprü değildir; köprü, yeşermenin 'canlanıp büyüme' özelliğinin umutlara taşınmasıdır.
+    - ✘ Türkünün de tomurcukların da aynı baharda olması — `E_BRIDGE`: Aynı mevsimde olmak köprü değildir; köprü, yeşermenin 'canlanıp büyüme' özelliğinin umutlara taşınmasıdır.
     - ✘ Gönlün yeşil renkte olması — `E_LITERAL`: Gönül bir renge boyanmaz; 'umutlar' ipi yeşermenin burada canlanma anlamına geldiğini gösterir.
   - 🎭 **Çift Perde**:
     - cümle 2: “yeşerdi” → Gerçek Yaka (gerçek) · ip: “tomurcuklar” (cümle 2), “Dallarda” (cümle 2)
@@ -347,8 +347,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.20
       - ✘ “renkli”: Mecaz Yaka seçilir — `E_OVERFIG`: Kartlar gerçekten renklidir; panoda görülür.
       - ✘ “renkli”: ip “konuk”e gerilir — `E_CLUE`: 'Konuk' Fikret Bey'in etkinlikteki yerini söyler; renkli olan şeyi 'kişiliğiyle' gösterir.
   - Adım 3 (Köprü) · secim
-    - ✔ Çok renkli bir şeyin göze canlı ve çeşitli görünmesi; kişiliğin de canlı, ilgi çekici ve tekdüzelikten uzak olması
-    - ✘ Fikret Bey'in renkli giysiler giymesi — `E_ASSUME`: Haberde giysilerden söz edilmiyor; ip 'kişiliğiyle' sözcüğüdür, giysiler değil.
+    - ✔ Çok renkli bir şeyin canlı ve çeşitli görünmesi; kişiliğin de canlı ve ilgi çekici olması
+    - ✘ Fikret Bey'in çadırda her gün kırmızı, sarı ve mavi renkli giysilerle dolaşması; kişiliği giysisinden gelir — `E_ASSUME`: Haberde giysilerden söz edilmiyor; ip 'kişiliğiyle' sözcüğüdür, giysiler değil.
     - ✘ Kartların da Fikret Bey'in de çadırda olması — `E_BRIDGE`: Aynı yerde olmak köprü değildir; renkliliğin canlılık ve çeşitlilik özelliği kişiliğe taşınmıştır.
 - **Yanlışta:** E_THEME → L1: Tema sepetine yalnız temanın kavram alanına giren sözcükler girer. 'Dilimizin Zenginliği' temasında bunlar dilimizle, sözlerimizle ve sözlü-yazılı ürünlerimizle (türkü, mâni, masal, sözlük, kelime…) ilgili sözcüklerdir. Bir sözcüğün metinde geçmesi onu tema sözü yapmaz.; E_LITERAL → L1: Tam gibi okudun: sözcüğü akla ilk gelen, somut anlamıyla aldın. Sahneyi Gerçek Yaka'da oynat ve sor: Bu şey gerçekten ölçülebilir, tadılabilir, tartılabilir mi? Sahne bağlama uymuyorsa sözcük ya gerçek anlamındaki bir özelliği taşıyarak yeni bir anlam kazanmıştır (mecaz) ya da bir alanın özel anlamıyla kullanılmıştır (terim).; E_OVERFIG → L1: Hayal gibi okudun: burada her şey olduğu gibi. Sözcük akla ilk gelen, somut anlamıyla kullanılmış; Gerçek Yaka'daki sahne cümleye tam uyuyor. Mecazı çok bilinen bir sözcük her cümlede mecaz olmaz; önce ipi yanındaki sözcüğe ger, sonra karar ver.; E_CLUE → L1: İpi anlamı belirlemeyen bir sözcüğe gerdin. Doğru ip, hedef sözcüğün neyi anlattığını gösteren sözcüktür: 'Ne sıcak? Ne ağır? Hangi işte kullanılıyor?' sorusunun cevabı. Kimin konuştuğunu, yeri ya da zamanı bildiren sözcükler çoğu zaman anlamı belirlemez.; E_ASSUME → L2: Bu anlam metinde ya da herkesin bildiği ortak bilgide dayanağı olmayan kişisel bir çağrışım. Anlamı ipin bağlandığı sözcük ve gerçek anlamla kurulan köprü belirler; aklına gelen her çağrışım sözcüğün anlamı değildir.; E_BRIDGE → L2: Köprü taşımadı: seçtiğin özellik, sözcüğün gerçek anlamından mecaz anlamına geçmiyor. Köprünün kalası, gerçek anlamdaki bir özelliğin (ısının verdiği rahatlık, ağırlığın verdiği zorluk gibi) yeni anlama taşınmasıdır. Aynı yerde ya da aynı zamanda bulunmak köprü olmaz.
 - **Kazanım:** T.O.6.20.a, T.O.6.20.b · yardım: none
@@ -758,9 +758,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
     - ✘ Varlık: Çocuklar · Konuşması: 'beni açmıyor' — `E_SPEAK`: Çocuklar konuşmuyor; sözün sahibi sözlüktür. Ayrıca çocuklar insandır, insanın konuşması konuşturma olmaz.
     - ✘ Varlık: Sözlük · Konuşması yok; yalnız üzülüyor — `E_SPEAK`: Cümlede 'dedi' sözcüğü ve tırnak içindeki söz, sözlüğün konuştuğunu gösteriyor.
   - Adım 2 (Katkı) · secim
-    - ✔ Canlılık katar: Eşyalar üzülüp konuşunca kütüphanedeki unutulmuşluk gözümüzde canlanır; sözlüğün derdi bir arkadaşın derdi kadar yakın gelir.
+    - ✔ Canlılık katar: Eşyalar üzülüp konuşunca kütüphanedeki unutulmuşluk gözümüzde canlanır; sözlüğün derdi yakın gelir.
     - ✘ Güzel ve süslü bir anlatım olmuş. — `E_EFFECT`: Bu genel bir beğeni; sanatın anlatıma ne eklediğini söylemiyor.
-    - ✘ İki durumu karşılaştırarak farkı gösterir. — `E_EFFECT`: Metinde karşı karşıya konan iki durum yok; eşyalara insan gibi davranışlar veriliyor.
+    - ✘ Karşılaştırarak belirginleştirir: Metindeki iki karşıt durumu yan yana koyup aralarındaki farkı öne çıkarır. — `E_EFFECT`: Metinde karşı karşıya konan iki durum yok; eşyalara insan gibi davranışlar veriliyor.
     - _Gösterilen:_ Sade Perde: Kütüphanenin üst rafında eski bir sözlük vardı. Çocuklar onu artık pek kullanmıyordu.
     - _Gösterilen:_ Metin: Yaşlı bir sözlük iç çekti; kalem 'Neden üzgünsün dostum?' diye sordu.
   - 🎭 **Çift Perde**:
@@ -790,9 +790,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
     - ✘ Sabah rüzgâr çaldı kapımı → Dil Veren (konuşturma + kişileştirme) — `E_SPEAK`: Rüzgâr kapıyı çalıyor ama konuşmuyor; Can Veren yeter.
     - ✘ 'Günaydın küçük ozan!' dedi çınar → Can Veren (kişileştirme) — `E_SPEAK`: Çınar 'Günaydın küçük ozan!' diye konuşuyor; konuşan varlığa Dil Veren konur.
   - Adım 2 (Katkı) · secim
-    - ✔ Canlılık katar: Rüzgâr kapı çalıp çınar selam verince bahçe, çocuğu karşılayan bir dost topluluğuna dönüşür.
+    - ✔ Canlılık katar: Rüzgâr kapı çalıp çınar selam verince bahçe, çocuğu karşılayan dostlara dönüşür.
     - ✘ Şiir çok güzel olmuş. — `E_EFFECT`: Genel bir beğeni katkı değildir; bahçenin nasıl canlandığını anlat.
-    - ✘ Abartarak bir özelliği büyütür. — `E_EFFECT`: Dizelerde bir şey gerçek dışı büyütülmüyor; doğadaki varlıklara insan davranışları veriliyor.
+    - ✘ Vurgular: Rüzgârın kapıyı çalacak kadar güçlü estiğini gerçek dışı bir büyüklükle öne çıkarır. — `E_EFFECT`: Dizelerde bir şey gerçek dışı büyütülmüyor; doğadaki varlıklara insan davranışları veriliyor.
     - _Gösterilen:_ Sade Perde: Sabah rüzgâr esti, kapı sallandı. Bahçedeki çınarın dalları kıpırdadı.
     - _Gösterilen:_ Şiir: Sabah rüzgâr çaldı kapımı... 'Günaydın küçük ozan!' dedi çınar.
   - 🎭 **Çift Perde**:
@@ -815,9 +815,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
 - **Söz sanatı:** kişileştirme, konuşturma
 - **Kanıt:** cümle [1, 3, 4, 5] (0 = başlık) — “kahkaha attı”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Canlılık katar: Çeşme hem hatırlayan hem konuşan hem gülen bir dosta dönüşür; masaldaki yardım sahnesi gözümüzde canlanır.
+  - ✔ Canlılık katar: Çeşme hatırlayan, konuşan, gülen bir dosta dönüşür; yardım sahnesi gözümüzde canlanır.
   - ✘ Masal süslü olmuş. — `E_EFFECT`: Süs genel bir yargıdır; sanatın anlatıma ne eklediğini söyle.
-  - ✘ Konuyu iki karşıt durumla karşılaştırır. — `E_EFFECT`: Masalda karşı karşıya konan iki kavram yok; çeşmeye insan davranışları veriliyor.
+  - ✘ Karşılaştırarak belirginleştirir: Masaldaki iki karşıt durumu yan yana koyup aralarındaki farkı gösterir. — `E_EFFECT`: Masalda karşı karşıya konan iki kavram yok; çeşmeye insan davranışları veriliyor.
   - 🎭 **Çift Perde**:
     - cümle 1: “taş çeşme, yıllardır gelip geçenlerin sözlerini hatırlardı” kukla: kişileştirme · varlık “taş çeşme”; insana özgü özellik “sözlerini hatırlardı” · katkı: somutlaştırır — Köyde yıllar boyunca söylenmiş sözler, onları hatırlayan bir çeşme olarak gözümüzde somutlaşır.
     - cümle 3: “Çeşme şırıl şırıl akarak 'Ağlama, sana yolu anlatan bir mâni öğreteyim.' dedi” kukla: kişileştirme + konuşturma · varlık “Çeşme”; insana özgü özellik “dedi”; konuşması “'Ağlama, sana yolu anlatan bir mâni öğreteyim.'” · katkı: canlılık katar — Çeşmenin Elif'i teselli etmesi masala sıcak bir yardım sahnesi katar.
@@ -849,9 +849,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
     - _Gösterilen — Tam:_ 1. 2. cümle: Dil Veren — varlık 'yağmur', konuşması 'Aç pencereni, ben geldim!' 2. 3. cümle: Can Veren — varlık 'menekşe', insana özgü davranış 'yağmura gülümsedi'
     - _Gösterilen — Hayal:_ 1. 1. cümle: Can Veren — varlık 'gökyüzü', insana özgü davranış 'karardı' 2. 2. cümle: Dil Veren — varlık 'yağmur', konuşması 'Aç pencereni, ben geldim!'
   - Adım 2 (Katkı) · secim
-    - ✔ Canlılık katar: Yağmur kapıdaki bir misafir, menekşe onu karşılayan bir ev sahibi gibi görünür; sıradan bir yağmurlu akşam bir karşılama sahnesine dönüşür.
+    - ✔ Canlılık katar: Yağmur kapıdaki bir misafir, menekşe onu karşılayan ev sahibi olur; akşam bir karşılama sahnesine dönüşür.
     - ✘ Hikâye güzel olmuş. — `E_EFFECT`: Genel beğeni katkı değildir; anlatıma ne eklendiğini betimle.
-    - ✘ Yağmuru gerçekte olduğundan çok büyük gösterir. — `E_EFFECT`: Yağmur büyütülmüyor; ona konuşma, menekşeye gülümseme veriliyor.
+    - ✘ Vurgular: Yağmurun ne kadar şiddetli ve uzun yağdığını, gerçekte olamayacak bir büyüklükle öne çıkarır; akşamı ürkütücü gösterir. — `E_EFFECT`: Yağmur büyütülmüyor; ona konuşma, menekşeye gülümseme veriliyor.
     - _Gösterilen:_ Sade Perde: Akşam yağmur yağdı, damlalar cama vurdu. Saksıdaki menekşe ıslandı.
     - _Gösterilen:_ Metin: Yağmur 'Aç pencereni, ben geldim!' diye seslendi; menekşe yağmura gülümsedi.
   - 🎭 **Çift Perde**:
@@ -940,7 +940,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
   - Adım 2 (Katkı) · secim
     - ✔ Somutlaştırır: Masalların insana verdiği hoşluğu, herkesin tadını bildiği balla tattırır gibi anlatır.
     - ✘ Cümle süslü olmuş. — `E_EFFECT`: Süs genel bir yargıdır; benzetmenin anlatıma ne eklediğini söyle.
-    - ✘ Masalları canlı bir varlık gibi konuşturur. — `E_EFFECT`: Masallar konuşmuyor; benzetmenin katkısını anlat, başka bir sanatın değil.
+    - ✘ Canlılık katar: Masalları dili olan canlı bir varlık gibi konuşturup bize yaklaştırır. — `E_EFFECT`: Masallar konuşmuyor; benzetmenin katkısını anlat, başka bir sanatın değil.
     - _Gösterilen:_ Sade Perde: Ninemin her akşam anlattığı masallar çok hoşumuza giderdi.
     - _Gösterilen:_ Metin: Her akşam anlattığı masallar bal kadar tatlıydı.
   - 🎭 **Çift Perde**:
@@ -971,7 +971,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
   - Adım 2 (Katkı) · secim
     - ✔ Somutlaştırır: Gözle görülmeyen sessizliği, herkesin gözünde canlanan karlı bir ormanla görünür kılar.
     - ✘ Cümleyi daha güzel yapar. — `E_EFFECT`: Genel beğeni katkı değildir; benzetmenin okura neyi gösterdiğini anlat.
-    - ✘ Kütüphaneyi gerçekte olduğundan büyük gösterir. — `E_EFFECT`: Cümle kütüphanenin büyüklüğünden değil sessizliğinden söz ediyor; bir şey büyütülmüyor, benzetiliyor.
+    - ✘ Vurgular: Kütüphanenin ne kadar büyük olduğunu gerçek dışı bir genişlikle öne çıkarır. — `E_EFFECT`: Cümle kütüphanenin büyüklüğünden değil sessizliğinden söz ediyor; bir şey büyütülmüyor, benzetiliyor.
     - _Gösterilen:_ Sade Perde: Kütüphane çok sessizdi.
     - _Gösterilen:_ Metin: Kütüphanedeki sessizlik, karla örtülü bir orman kadar derindi.
   - 🎭 **Çift Perde**:
@@ -997,7 +997,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ Somutlaştırır: Türkülerin çeşitliliğini, rengârenk bir bahar bahçesinin görüntüsüyle gözümüzde canlandırır.
   - ✘ Mektup çok güzel yazılmış. — `E_EFFECT`: Genel beğeni katkı değildir; benzetmenin okura neyi gösterdiğini söyle.
-  - ✘ Defteri insan gibi davrandırır. — `E_EFFECT`: Defter insan gibi davranmıyor; bir bahçeye benzetiliyor.
+  - ✘ Canlılık katar: Defteri, türkü söyleyen bir insan gibi davrandırarak canlandırır. — `E_EFFECT`: Defter insan gibi davranmıyor; bir bahçeye benzetiliyor.
   - 🎭 **Çift Perde**:
     - cümle 2: “Yazdığın satırlar, bahar dalında açan ilk çiçekler kadar taze ve canlıydı” ip: “taze ve canlıydı” (cümle 2) · kukla: benzetme · benzetilen “Yazdığın satırlar”; benzeyen “bahar dalında açan ilk çiçekler”; edat “kadar”; benzetme yönü “tazelik ve canlılık” · katkı: duyguyu güçlendirir — Dedenin torununun mektubundan duyduğu sevinç, baharın ilk çiçeklerinin verdiği sevinçle güçlenir.
     - cümle 4: “Defterin sayfaları şimdiden bir bahar bahçesi gibi rengârenk oldu” ip: “rengârenk” (cümle 4) · kukla: benzetme · benzetilen “Defterin sayfaları”; benzeyen “bir bahar bahçesi”; edat “gibi”; benzetme yönü “rengârenk olması, çeşitlilik” · katkı: somutlaştırır — Türkülerin çeşitliliği, rengârenk bir bahçenin görüntüsüyle somutlaşır.
@@ -1030,7 +1030,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
   - Adım 2 (Katkı) · secim
     - ✔ Somutlaştırır: Kardeşin sevincinin saflığını, herkesin gözünde canlanan bembeyaz karla görünür kılar.
     - ✘ Dize kulağa hoş geliyor. — `E_EFFECT`: Kulağa hoş gelmek genel bir yargıdır; benzetmenin anlatıma ne eklediğini söyle.
-    - ✘ Kardeşin sevincini gerçekte olduğundan çok büyük gösterir. — `E_EFFECT`: Sevinç büyütülmüyor; temizliği bakımından kara benzetiliyor.
+    - ✘ Vurgular: Kardeşin sevincini gerçekte olduğundan çok daha büyük göstererek öne çıkarır. — `E_EFFECT`: Sevinç büyütülmüyor; temizliği bakımından kara benzetiliyor.
     - _Gösterilen:_ Sade Perde: Sabah kardeşim pencereye koştu ve içten bir sevinçle güldü.
     - _Gösterilen:_ Şiir: Kar kadar temiz bir sevinçle güldü.
   - 🎭 **Çift Perde**:
@@ -1120,7 +1120,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
   - Adım 2 (Katkı) · secim
     - ✔ Mizah katar: Bir kova gözyaşı görüntüsü, babanın kahkahasını komik ve akılda kalır kılar.
     - ✘ Anlatım çok güzel olmuş. — `E_EFFECT`: Genel beğeni katkı değildir; abartmanın okurda ne uyandırdığını söyle.
-    - ✘ Babayı bir şeye benzeterek anlatır. — `E_EFFECT`: Baba bir şeye benzetilmiyor; gülmesi gerçek dışı büyütülüyor.
+    - ✘ Somutlaştırır: Babayı başka bir şeye benzeterek onun gülüşünü gözümüzde canlanan somut bir görüntüye dönüştürür. — `E_EFFECT`: Baba bir şeye benzetilmiyor; gülmesi gerçek dışı büyütülüyor.
     - _Gösterilen:_ Sade Perde: Babam çok güldü, gözleri yaşardı.
     - _Gösterilen:_ Metin: Babam o kadar güldü ki gözlerinden bir kova yaş aktı.
   - 🎭 **Çift Perde**:
@@ -1151,7 +1151,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
   - Adım 2 (Katkı) · secim
     - ✔ Vurgular: Sözlüğün ne kadar ağır geldiğini, gerçek dışı bir ağırlıkla öne çıkarır.
     - ✘ Cümle süslü olmuş. — `E_EFFECT`: Süs genel bir yargıdır; abartmanın neyi öne çıkardığını söyle.
-    - ✘ Sözlüğü konuşan bir varlık gibi gösterir. — `E_EFFECT`: Sözlük konuşmuyor; ağırlığı büyütülüyor.
+    - ✘ Canlılık katar: Sözlüğü konuşan bir varlık gibi gösterip okura bir arkadaş kadar yakınlaştırır. — `E_EFFECT`: Sözlük konuşmuyor; ağırlığı büyütülüyor.
     - _Gösterilen:_ Sade Perde: Kütüphaneden aldığım sözlük çok ağırdı.
     - _Gösterilen:_ Metin: Kütüphaneden aldığım sözlük bir ton ağırlığındaydı.
   - 🎭 **Çift Perde**:
@@ -1175,9 +1175,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
 - **Söz sanatı:** kişileştirme, abartma
 - **Kanıt:** cümle [2, 3, 4, 5, 6] (0 = başlık) — “dünyanın öbür ucuna vardı”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Vurgular: Yürüyüşün ne kadar uzun ve yorucu olduğunu gerçek dışı bir uzaklıkla öne çıkarır.
+  - ✔ Vurgular: Yürüyüşün uzunluğunu ve yorgunluğunu gerçek dışı bir uzaklıkla öne çıkarır.
   - ✘ Mektup çok güzel yazılmış. — `E_EFFECT`: Genel beğeni katkı değildir; abartmanın neyi öne çıkardığını söyle.
-  - ✘ Yürüyüşü bir şeye benzeterek anlatır. — `E_EFFECT`: Yürüyüş bir şeye benzetilmiyor; uzunluğu gerçek dışı büyütülüyor.
+  - ✘ Somutlaştırır: Yürüyüşü herkesin bildiği başka bir şeye benzeterek uzunluğunu gözümüzde canlandırır. — `E_EFFECT`: Yürüyüş bir şeye benzetilmiyor; uzunluğu gerçek dışı büyütülüyor.
   - 🎭 **Çift Perde**:
     - cümle 2: “Atölyede öğrendiğim kelimeleri yazmaya kalksam bir ömür yetmez” kukla: abartma · abartılı söz “bir ömür yetmez”; gerçekte “Atölyede çok sayıda kelime öğrendim.” · katkı: vurgular — Öğrenilen kelimelerin çokluğunu öne çıkarır.
     - cümle 4: “o kadar çok yürüdük ki ayaklarımız dünyanın öbür ucuna vardı” kukla: abartma · abartılı söz “ayaklarımız dünyanın öbür ucuna vardı”; gerçekte “Çok uzun bir yol yürüdük.” · katkı: vurgular — Yürüyüşün uzunluğunu ve yorgunluğu öne çıkarır.
@@ -1209,9 +1209,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
     - _Gösterilen — Tam:_ 1. 2. cümle: Dev — abartılı söz 'Bu kar dağları bile yerinden oynatır!'; gerçekte: çok kar yağdı. 2. 4. cümle: Kukla yok — toplar gerçekten gökyüzünü kapatmıştır.
     - _Gösterilen — Hayal:_ 1. 2. cümle: Dev — abartılı söz 'Bu kar dağları bile yerinden oynatır!'; gerçekte: çok kar yağdı. 2. 4. cümle: Dev — abartılı söz 'gökyüzü görünmez oldu'; gerçekte: çok sayıda kar topu atıldı.
   - Adım 2 (Katkı) · secim
-    - ✔ Vurgular: Dedenin sözü karın ne kadar çok yağdığını gerçek dışı bir güçle öne çıkarır.
+    - ✔ Vurgular: Dedenin sözü karın çokluğunu gerçek dışı bir güçle öne çıkarır.
     - ✘ Anı hoş olmuş. — `E_EFFECT`: Genel beğeni katkı değildir; abartmanın neyi öne çıkardığını söyle.
-    - ✘ Karı insan gibi davrandırır. — `E_EFFECT`: Kar insan gibi davranmıyor; gücü gerçek dışı büyütülüyor.
+    - ✘ Canlılık katar: Karı, istediğini yapan inatçı bir insan gibi davrandırarak anıyı canlandırır. — `E_EFFECT`: Kar insan gibi davranmıyor; gücü gerçek dışı büyütülüyor.
     - _Gösterilen:_ Sade Perde: Dedem pencereden bakıp 'Çok kar yağdı.' dedi.
     - _Gösterilen:_ Metin: Dedem pencereden bakıp 'Bu kar dağları bile yerinden oynatır!' dedi.
   - 🎭 **Çift Perde**:
@@ -1301,7 +1301,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
   - Adım 2 (Katkı) · secim
     - ✔ Duyguyu güçlendirir: Aynı türkünün hem ağlatıp hem güldürmesi, türkünün insanı ne kadar derinden etkilediğini hissettirir.
     - ✘ Dize çok güzel olmuş. — `E_EFFECT`: Genel beğeni katkı değildir; karşıtlığın anlatıma ne eklediğini söyle.
-    - ✘ Türküyü gerçekte olduğundan büyük gösterir. — `E_EFFECT`: Türkü büyütülmüyor; iki karşıt etkisi bir arada gösteriliyor.
+    - ✘ Vurgular: Türkünün ne kadar uzun ve yüksek sesle söylendiğini gerçek dışı bir büyüklükle öne çıkarır. — `E_EFFECT`: Türkü büyütülmüyor; iki karşıt etkisi bir arada gösteriliyor.
     - _Gösterilen:_ Sade Perde: Ninemin türküsü insanı çok etkiler.
     - _Gösterilen:_ Şiir: Türküsü hem ağlatır hem güldürür.
   - 🎭 **Çift Perde**:
@@ -1331,9 +1331,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
     - ✘ Ay, karanlık gökyüzünde bize yol gösterdi. → İkizler (karşıtlık) — `E_FIGURE`: Ay'a insana özgü bir davranış (yol göstermek) veriliyor; karşıt iki kavram yok.
     - ✘ Ninem gülerek ağladı; torununun ilk mânisini okuyordu. → Kukla yok — `E_ANTONYM`: Gülmek ile ağlamak aynı anda, aynı ninede bir araya gelmiş; bu bir karşıtlıktır.
   - Adım 2 (Katkı) · secim
-    - ✔ Karşılaştırarak belirginleştirir: Küçücük bir özür ile koca bir küslük karşı karşıya konunca özrün ne kadar güçlü olduğu öne çıkar.
+    - ✔ Karşılaştırarak belirginleştirir: Küçücük bir özürle koca bir küslük karşı karşıya konunca özrün gücü öne çıkar.
     - ✘ Cümle kısa ve güzel. — `E_EFFECT`: Genel beğeni katkı değildir; karşıtlığın neyi belirginleştirdiğini söyle.
-    - ✘ Özrü insan gibi konuşturur. — `E_EFFECT`: Özür konuşmuyor; küçüklüğü ile küslüğün büyüklüğü karşı karşıya konuyor.
+    - ✘ Canlılık katar: Özrü, küs arkadaşına seslenen bir insan gibi konuşturup cümleye canlı bir sahne ekler. — `E_EFFECT`: Özür konuşmuyor; küçüklüğü ile küslüğün büyüklüğü karşı karşıya konuyor.
     - _Gösterilen:_ Sade Perde: Bir özür, küslüğü bitirdi.
     - _Gösterilen:_ Metin: Küçücük bir özür, koca bir küslüğü bitirdi.
   - 🎭 **Çift Perde**:
@@ -1357,9 +1357,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
 - **Söz sanatı:** benzetme, karşıtlık
 - **Kanıt:** cümle [1, 2, 3, 4] (0 = başlık) — “korkuyla başlayan gösteri, kocaman bir sevinçle bitti”
 - **Etkileşim (secim) — cevap anahtarı:**
-  - ✔ Karşılaştırarak belirginleştirir: Korkuyla başlayıp sevinçle biten gösteri, Melis'in o gün yaşadığı büyük değişimi öne çıkarır.
+  - ✔ Karşılaştırarak belirginleştirir: Korkuyla başlayıp sevinçle biten gösteri, Melis'in yaşadığı değişimi öne çıkarır.
   - ✘ Anı çok güzel anlatılmış. — `E_EFFECT`: Genel beğeni katkı değildir; karşıtlığın neyi belirginleştirdiğini söyle.
-  - ✘ Gösteriyi gerçekte olduğundan uzun gösterir. — `E_EFFECT`: Gösterinin süresi büyütülmüyor; başı ile sonu karşı karşıya konuyor.
+  - ✘ Vurgular: Gösterinin ne kadar uzun sürdüğünü, gerçekte olamayacak bir süreyle büyüterek öne çıkarır. — `E_EFFECT`: Gösterinin süresi büyütülmüyor; başı ile sonu karşı karşıya konuyor.
   - 🎭 **Çift Perde**:
     - cümle 2: “Salon kalabalıktı ama ben kendimi bomboş bir odada yalnız hissettim” kukla: karşıtlık · 1. kutup “kalabalıktı”; 2. kutup “bomboş” · katkı: duyguyu güçlendirir — Kalabalığın ortasında bomboş bir odada hissetmek, Melis'in yalnızlık ve heyecan duygusunu güçlendirir.
     - cümle 3: “sesim bir davul kadar gür çıktı” kukla: benzetme · benzetilen “sesim”; benzeyen “bir davul”; edat “kadar”; benzetme yönü “gürlük” · katkı: vurgular — Sesin ne kadar güçlü çıktığını öne çıkarır.
@@ -1391,9 +1391,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19
     - _Gösterilen — Tam:_ 1. 2. cümle: İkizler — 1. kutup 'Az konuşan', 2. kutup 'çok düşünen'. 2. 3. cümle: Kukla yok — 'aşağı yukarı' yaklaşık demektir.
     - _Gösterilen — Hayal:_ 1. 2. cümle: İkizler — 1. kutup 'Az konuşan', 2. kutup 'çok düşünen'. 2. 3. cümle: İkizler — 1. kutup 'aşağı', 2. kutup 'yukarı'.
   - Adım 2 (Katkı) · secim
-    - ✔ Karşılaştırarak belirginleştirir: En sessiz öğrencinin en gürültülü alkışı alması, Deniz'in mânisinin ne kadar etkili olduğunu öne çıkarır.
+    - ✔ Karşılaştırarak belirginleştirir: En sessiz öğrencinin en gürültülü alkışı alması, mâninin etkisini öne çıkarır.
     - ✘ Cümle ilginç olmuş. — `E_EFFECT`: 'İlginç' genel bir yargıdır; karşıtlığın neyi belirginleştirdiğini söyle.
-    - ✘ Alkışı gerçekte olduğundan büyük gösterir. — `E_EFFECT`: Alkış büyütülmüyor; sessiz öğrenci ile gürültülü alkış karşı karşıya konuyor.
+    - ✘ Vurgular: Salondaki alkışın ne kadar gürültülü olduğunu, gerçekte olamayacak bir büyüklükle öne çıkarır. — `E_EFFECT`: Alkış büyütülmüyor; sessiz öğrenci ile gürültülü alkış karşı karşıya konuyor.
     - _Gösterilen:_ Sade Perde: Deniz mâni yarışmasında çok alkış aldı.
     - _Gösterilen:_ Metin: Sınıfın en sessiz öğrencisi Deniz, mâni yarışmasında en gürültülü alkışı aldı.
   - 🎭 **Çift Perde**:
@@ -1490,7 +1490,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19, T.O.6.20
   - Adım 3 (Katkı) · secim
     - ✔ Sözlüğü konuşturup kelimeyi inciye benzetmek, kelimenin değerini gözde canlandırır; raf canlı bir sahneye döner.
     - ✘ Cümle daha güzel olmuş. — `E_EFFECT`: 'Güzel' bir yargıdır; neyin değiştiğini söylemez. Sade Perde'de konuşan bir sözlük ve inci görüntüsü yok; katkı budur.
-    - ✘ Okura sözlükte kaç kelime olduğunu öğretir. — `E_EFFECT`: Cümlede sayı bilgisi yok; sanat bilgi eklemez, anlatımı canlandırır ve somutlaştırır.
+    - ✘ Okura sözlükte kaç kelime olduğunu ve en değerli kelimenin hangisi olduğunu bilgi olarak öğretir. — `E_EFFECT`: Cümlede sayı bilgisi yok; sanat bilgi eklemez, anlatımı canlandırır ve somutlaştırır.
   - 🎭 **Çift Perde**:
     - cümle 3: “Kalın sözlük, "Her kelimem bir inci kadar parlak!" diye övündü” kukla: kişileştirme + konuşturma · varlık “Kalın sözlük”; konuşması “"Her kelimem bir inci kadar parlak!"”; insana özgü özellik “övündü” · katkı: canlılık katar — Cansız bir sözlüğü konuşan ve övünen biri olarak sahneye çıkarır; okur rafın başında bir sohbete tanık olur.
     - cümle 3: “Her kelimem bir inci kadar parlak” kukla: benzetme · benzetilen “kelimem”; benzeyen “inci”; edat “kadar”; benzetme yönü “değerli ve göz alıcı olma” · katkı: somutlaştırır — Kelimenin soyut değerini elle tutulan, gözle görülen bir inciyle somutlaştırır.
@@ -1521,8 +1521,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19, T.O.6.20
     - ✘ Saz telleri ıslanmıştı. — `E_LITERAL`: Teller gözyaşı dökmez. 'ağladı' burada sesin hüznünü anlatıyor.
     - ✘ Âşık Yusuf ağlıyordu. — `E_ASSUME`: Metinde âşığın ağladığı yazmıyor; 'ağladı' tellere söyleniyor.
   - Adım 3 (Katkı) · secim
-    - ✔ Hüzünlü ve neşeli ezgiyi art arda koyarak ezgideki değişimi belirginleştirir; telleri duyguları olan biri gibi canlandırır.
-    - ✘ Ezginin daha uzun sürdüğünü gösterir. — `E_EFFECT`: Cümle ezginin süresinden söz etmiyor; katkı, anlatımın nasıl değiştiğidir.
+    - ✔ Hüzünlü ve neşeli ezgiyi art arda koyup değişimi belirginleştirir; telleri duyguları olan biri gibi canlandırır.
+    - ✘ Ezginin her bölümünün daha uzun sürdüğünü, hüzünlü kısmın neşeli kısımdan çok daha uzun olduğunu gösterir. — `E_EFFECT`: Cümle ezginin süresinden söz etmiyor; katkı, anlatımın nasıl değiştiğidir.
     - ✘ Okura âşığın neden üzüldüğünü anlatır. — `E_EFFECT`: Metin bir neden söylemiyor. Katkı, Sade Perde'de olmayan canlılık ve karşılaştırmadır.
   - 🎭 **Çift Perde**:
     - cümle 3: “Saz telleri önce ağladı, sonra güldü” kukla: kişileştirme · varlık “Saz telleri”; insana özgü özellik “ağladı, sonra güldü” · katkı: canlılık katar — Telleri duyguları olan biri gibi canlandırır; ezgi bir yüz ifadesine dönüşür.
@@ -1553,12 +1553,12 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19, T.O.6.20
     - ✘ Yalnız Dev — `E_ONLYONE`: Bilmeceler 'kadar' edatıyla dağa benzetiliyor; abartmanın yanında Ayna da oynuyor.
     - ✘ Ayna + Can Veren — `E_PERSON`: Dağ ya da bilmece insana özgü bir şey yapmıyor; kişileştirme yok.
   - Adım 2 (Köprü) · secim
-    - ✔ Kıvılcım bir anda parlayan küçük bir ateştir; bilmece de akılda bir anda küçük bir düşünce parlatır.
+    - ✔ Kıvılcım bir anda parlayan küçük bir ateştir; bilmece de akılda bir anda düşünce parlatır.
     - ✘ Soba yandığı için odada kıvılcımlar uçuşuyordu. — `E_LITERAL`: İp 'aklımızda' sözcüğüne gerili; akılda gerçek ateş yanmaz.
-    - ✘ Kıvılcım ile bilmece ikisi de kışın olur. — `E_BRIDGE`: Mevsim ortak özellik değil; köprü 'kıvılcım'ın gerçek anlamındaki 'bir anda parlama' özelliğinden kurulur.
+    - ✘ Kıvılcım da bilmece de kış akşamlarında, sobanın başında toplanan ailelerin arasında hep birlikte ortaya çıkar. — `E_BRIDGE`: Mevsim ortak özellik değil; köprü 'kıvılcım'ın gerçek anlamındaki 'bir anda parlama' özelliğinden kurulur.
   - Adım 3 (Katkı) · secim
     - ✔ Bilmecelerin çokluğunu gözümüzün önünde yükselen bir dağla somutlaştırır ve bu çokluğu öne çıkarır.
-    - ✘ Dedenin bilmecelerini daha süslü gösterir. — `E_EFFECT`: 'Süslü' genel bir yargı. Neyin değiştiğini söyle: Sade Perde'deki 'çok' sözü dağ görüntüsüyle büyüyor.
+    - ✘ Dedenin bilmecelerini daha süslü ve daha güzel gösterir; anlatıma hoş bir parlaklık katar. — `E_EFFECT`: 'Süslü' genel bir yargı. Neyin değiştiğini söyle: Sade Perde'deki 'çok' sözü dağ görüntüsüyle büyüyor.
     - ✘ Dedenin kaç bilmece bildiğini tam olarak söyler. — `E_HYPER`: Abartma bir sayı vermez; tersine, çokluğu gerçeği aşan bir büyüklükle anlatır.
   - 🎭 **Çift Perde**:
     - cümle 2: “Dedemin bilmeceleri dağ kadar çoktu” kukla: benzetme · benzetilen “bilmeceleri”; benzeyen “dağ”; edat “kadar”; benzetme yönü “çokluk ve büyüklük” · katkı: somutlaştırır — Sayılamayan çokluğu gözümüzün önünde yükselen bir dağla somutlaştırır.
@@ -1590,7 +1590,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19, T.O.6.20
   - Adım 2 (Köprü) · secim
     - ✔ Ilık bir hava insanı üşütmez ve rahatlatır; Saadet Hanım'ın gülüşü de insanı rahatlatıyor.
     - ✘ Saadet Hanım sabahları dükkânı ısıtırdı. — `E_ASSUME`: Metinde dükkânın ısıtıldığı yazmıyor; bu bir çağrışım.
-    - ✘ Gülüş ile bahar ikisi de güzeldir. — `E_BRIDGE`: 'Güzel' çok genel; köprü 'ılık' sözcüğünün gerçek anlamındaki özellikten (hoş, yumuşak ısı) kurulur.
+    - ✘ Gülüş de bahar sabahı da güzeldir; ikisi de insanın hoşuna giden, herkesin sevdiği şeylerdir. — `E_BRIDGE`: 'Güzel' çok genel; köprü 'ılık' sözcüğünün gerçek anlamındaki özellikten (hoş, yumuşak ısı) kurulur.
   - 🎭 **Çift Perde**:
     - cümle 2: “raflar bana kollarını açar, "Hoş geldin!" derdi” kukla: kişileştirme + konuşturma · varlık “raflar”; insana özgü özellik “kollarını açar”; konuşması “"Hoş geldin!"” · katkı: canlılık katar — Dükkânı misafir karşılayan bir ev sahibi gibi canlandırır; okur karşılanmanın sevincini görür.
     - cümle 4: “Onun gülüşü bir bahar sabahı gibi ılıktı” kukla: benzetme · benzetilen “gülüşü”; benzeyen “bir bahar sabahı”; edat “gibi”; benzetme yönü “insanı rahatlatan yumuşak sıcaklık” · katkı: somutlaştırır — Gülüşün verdiği rahatlığı herkesin bildiği bir bahar sabahıyla somutlaştırır.
@@ -1849,7 +1849,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.19, T.O.6.20
   - Adım 2 (Kuklalar) · secim
     - ✔ 1. cümle İkizler (eski ↔ taze), 3. cümle Can Veren (sayfalar sevinir)
     - ✘ 1. cümle İkizler (ama), 3. cümle Can Veren — `E_ANTONYM`: 'ama' iki cümleyi bağlayan sözcüktür; kutup olamaz. Karşıt olan görüntüler 'Bu sözlük çok eski' ile 'kelimeler hâlâ taze'dir.
-    - ✘ 1. cümle Dev, 3. cümle Dil Veren — `E_FIGURE`: Sözlüğün eskiliği abartılmıyor; sayfalar da konuşmuyor, sevinmek gibi insana özgü bir duygu taşıyor.
+    - ✘ 1. cümle Dev (sözlük çok eski), 3. cümle Dil Veren (sayfalar sevinir) — `E_FIGURE`: Sözlüğün eskiliği abartılmıyor; sayfalar da konuşmuyor, sevinmek gibi insana özgü bir duygu taşıyor.
     - ✘ Yalnız 3. cümle Can Veren — `E_ONLYONE`: 1. cümlede de bir kukla oynuyor: eski sözlükle taze kelimeler karşı karşıya konmuş.
   - Adım 3 (Defter) · yazma
     - **Alanlar:** Sözcük | Cümledeki anlamı | Anlam türü | Gerçek anlamı ve köprü | Bağlam ipi | Görsel karşılık (işaret ya da emoji)
@@ -1918,8 +1918,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.20
     - ✘ bahçe — `E_THEME`: Bahçe yarışın yapıldığı yer; temanın kavram alanına girmez.
     - ✘ koşucu — `E_THEME`: Koşucu bir spor yarışının sözcüğü; bağımsızlık yolunun kavram alanından değil.
   - Adım 2 (Ada) · secim
-    - ✔ Saha Adası (spor): bayrak yarışında koşucuların elden ele verdiği kısa çubuk
-    - ✘ Gerçek Yaka: göndere çekilen kumaş bayrak — `E_TERM`: İpler 'koşucumuz' ve 'yarışı' bir spor yarışını gösteriyor; koşucunun elindeki bayrak kumaş değil, yarışın çubuğudur.
+    - ✔ Saha Adası (spor): bayrak yarışında koşucuların elden ele verdiği çubuk
+    - ✘ Gerçek Yaka: göndere çekilen, rüzgârda dalgalanan renkli bir kumaş bayrak — `E_TERM`: İpler 'koşucumuz' ve 'yarışı' bir spor yarışını gösteriyor; koşucunun elindeki bayrak kumaş değil, yarışın çubuğudur.
     - ✘ Mecaz Yaka: sınıfın onuru — `E_ASSUME`: Metinde onurdan söz edilmiyor; koşucu bayrağı arkadaşından elle alıyor.
   - 🎭 **Çift Perde**:
     - cümle 3: “bayrağımız” → Gerçek Yaka (gerçek) · ip: “göndere” (cümle 3)
@@ -2012,8 +2012,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.20
     - ✘ akşam — `E_THEME`: Akşam bir zaman sözcüğü; bağımsızlık yolunun kavram alanından değil.
   - Adım 2 (Köprü) · secim
     - ✔ Sağlam bir şey sarsılınca yerinden oynamaz; Zehra Kadın'ın kararlılığı da zor yola rağmen zayıflamadı.
-    - ✘ Kağnı yolda hiç sallanmadı. — `E_LITERAL`: Sarsılmayan şey kağnı değil, 'kararlılığı'dır; kararlılık gerçek anlamda sallanmaz.
-    - ✘ Zehra Kadın hiç yorulmadı. — `E_ASSUME`: Son cümle onun yorgun olduğunu söylüyor; sarsılmayan şey yorgunluk değil, kararlılıktır.
+    - ✘ Taşlı ve çamurlu yolda giden kağnı hiç sallanmadı; tekerlekleri çok sağlam olduğu için yerinden oynamadı. — `E_LITERAL`: Sarsılmayan şey kağnı değil, 'kararlılığı'dır; kararlılık gerçek anlamda sallanmaz.
+    - ✘ Zehra Kadın zor yolda hiç yorulmadı; uzun yolculuğun sonunda bile gücü yerindeydi. — `E_ASSUME`: Son cümle onun yorgun olduğunu söylüyor; sarsılmayan şey yorgunluk değil, kararlılıktır.
   - 🎭 **Çift Perde**:
     - cümle 3: “ağırdı” → Gerçek Yaka (gerçek) · ip: “Sandıklar” (cümle 3)
     - cümle 4: “sarsılmadı” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “şiddetle sallanmak, yerinden oynamak” → ortak özellik “gücünü, kararlılığını yitirmemek” · ip: “kararlılığı” (cümle 4)
@@ -2077,7 +2077,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.19, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kuklalar) · secim
     - ✔ 2. cümle Can Veren: rüzgâr ıslık çalıyor
-    - ✘ 3. cümle Dev: su bile dondu — `E_HYPER`: Soğuk bir gecede matarada suyun donması gerçekte olabilir; abartma değildir.
+    - ✘ 3. cümle Dev: matarada su bile dondu — `E_HYPER`: Soğuk bir gecede matarada suyun donması gerçekte olabilir; abartma değildir.
     - ✘ 2. cümle Dil Veren: rüzgâr konuşuyor — `E_SPEAK`: Rüzgâr ıslık çalıyor ama bir söz söylemiyor; konuşma yoksa Dil Veren çıkmaz.
   - Adım 2 (Katkı) · yazma
     - **Alanlar:** Sade Perde ile 2. cümle arasındaki fark | Katkı kartı ve gerekçe
@@ -2183,7 +2183,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.19, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kuklalar) · secim
     - ✔ 3. cümle: Dil Veren + Can Veren (yıldızlar fısıldıyor ve konuşuyor)
-    - ✘ 3. cümle: yalnız Can Veren — `E_ONLYONE`: Yıldızlar yalnız fısıldamıyor, tırnak içinde bir söz de söylüyor; Dil Veren de sahneye çıkmalı.
+    - ✘ 3. cümle: yalnız Can Veren (yıldızlar fısıldıyor ama bir söz söylemiyor) — `E_ONLYONE`: Yıldızlar yalnız fısıldamıyor, tırnak içinde bir söz de söylüyor; Dil Veren de sahneye çıkmalı.
     - ✘ 1. cümle: Dil Veren (nöbet tutan asker) — `E_SPEAK`: Nöbet tutan bir insan; insan dışı bir varlık konuşmuyor.
   - Adım 2 (Defter) · yazma
     - **Alanlar:** Sözcük | Cümledeki anlamı | Anlam türü | Gerçek anlamı ve köprü | Bağlam ipi | Görsel karşılık (işaret ya da emoji)
@@ -2218,7 +2218,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.19, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kuklalar) · secim
     - ✔ Ayna: 'Gönlüm' benzetilen, 'kuş' benzeyen, edat 'gibi', yön hafiflik
-    - ✘ Ayna: 'kuş' benzetilen, 'Gönlüm' benzeyen — `E_SIMILE`: Anlatılan şey askerin gönlüdür; o benzetilendir. Hafifliği daha güçlü olan kuş benzeyendir.
+    - ✘ Ayna: 'kuş' benzetilen, 'Gönlüm' benzeyen, edat 'gibi', yön hafiflik — `E_SIMILE`: Anlatılan şey askerin gönlüdür; o benzetilendir. Hafifliği daha güçlü olan kuş benzeyendir.
     - ✘ Can Veren: gönül uçuyor — `E_PERSON`: Cümlede gönle insana özgü bir davranış verilmiyor; gönül kuşa benzetiliyor.
     - ✘ Dev: gönül kuş kadar hafif — `E_HYPER`: Gönül tartılabilen bir şey değil; burada bir büyüklük abartılmıyor, gönül kuşa benzetiliyor.
   - Adım 2 (Katkı) · yazma
@@ -2289,7 +2289,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.20
     - ✘ sınıf — `E_THEME`: Sınıf okulun bir bölümü; 'Farklı Dünyalar' temasının kavram alanından bir sözcük değil.
   - Adım 2 (Ada) · secim
     - ✔ Ekran Adası (bilişim): bilgi alışverişi için birbirine bağlanmış bilgisayarlar bütünü
-    - ✘ Gerçek Yaka: iplerden örülmüş balık tutma aracı — `E_WORDONLY`: Birinci yolculukta öyleydi; ama burada ağa bağlanan şey bilgisayarlar. İp 'bilgisayarlar' bilişim alanını gösterir.
+    - ✘ Gerçek Yaka: balıkçıların denize attığı, iplerden örülmüş balık tutma aracı — `E_WORDONLY`: Birinci yolculukta öyleydi; ama burada ağa bağlanan şey bilgisayarlar. İp 'bilgisayarlar' bilişim alanını gösterir.
     - ✘ Mecaz Yaka: arkadaşlık bağı — `E_TERM`: Bilgisayarların birbirine bağlandığı ağ bir duygu değil, bilişim alanının özel anlamıdır.
   - 🎭 **Çift Perde**:
     - cümle 2: “ağlarını” → Gerçek Yaka (gerçek) · ip: “Balıkçılar” (cümle 2), “denize” (cümle 2)
@@ -2378,7 +2378,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.20
     - ✘ top — `E_THEME`: Top oyunun aracı; 'Farklı Dünyalar' temasının kavram alanından bir sözcük değil.
   - Adım 2 (Ada) · secim
     - ✔ Saha Adası (spor): topun girmesiyle gol sayılan, direklerle çevrili yer
-    - ✘ Gerçek Yaka: kalın duvarlı eski savunma yapısı — `E_WORDONLY`: Birinci yolculukta öyleydi; ama burada top, gol ve maç var. İpler spor alanını gösterir.
+    - ✘ Gerçek Yaka: kalın taş duvarlı, kuleleri olan eski savunma yapısı — `E_WORDONLY`: Birinci yolculukta öyleydi; ama burada top, gol ve maç var. İpler spor alanını gösterir.
     - ✘ Kalkan Adası (askerlik): korunma yeri — `E_FIELD`: Kale eskiden askerlikle ilgiliydi ama burada bir futbol maçından söz ediliyor.
   - 🎭 **Çift Perde**:
     - cümle 1: “kaleyi” → Gerçek Yaka (gerçek) · ip: “tepenin” (cümle 1), “taş duvarları” (cümle 2)
@@ -2469,7 +2469,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.20
     - ✘ ekran — `E_THEME`: Ekran bilgisayarın bir parçası; 'İletişim ve Sosyal İlişkiler' temasının kavram alanından bir sözcük değil.
   - Adım 2 (Ada) · secim
     - ✔ Ekran Adası (bilişim): ekrandaki oku elle yönetmeye yarayan küçük araç
-    - ✘ Gerçek Yaka: evlerde görülen küçük kemirgen hayvan — `E_TERM`: Bu, dedenin anladığı anlamdır. Mert 'bilgisayarın' ve 'ekrandaki ok' diyerek bilişim alanından söz ediyor.
+    - ✘ Gerçek Yaka: evlerde ve tarlalarda görülen, uzun kuyruklu küçük kemirgen hayvan — `E_TERM`: Bu, dedenin anladığı anlamdır. Mert 'bilgisayarın' ve 'ekrandaki ok' diyerek bilişim alanından söz ediyor.
     - ✘ Mecaz Yaka: çok küçük ve sessiz biri — `E_ASSUME`: Konuşmada küçük ya da sessiz bir kişiden söz edilmiyor; söz konusu olan bilgisayarın parçası.
   - 🎭 **Çift Perde**:
     - cümle 1: “faresi” → Terim Adası (terim, bilişim: bilgisayarda ekrandaki oku elle yönetmeye yarayan küçük araç) · ip: “bilgisayarın” (cümle 1), “ekrandaki” (cümle 1)
@@ -2500,7 +2500,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.20
   - Adım 2 (Köprü) · secim
     - ✔ Sert bir şeye dokunmak insanı acıtır; sert bir ses tonu da karşısındakini incitir.
     - ✘ Burak'ın sesi gerçekten taş gibiydi. — `E_LITERAL`: Burak'ın kendisi de önce böyle anladı. Ses taştan yapılmaz; Zeynep 3. cümlede ne demek istediğini açıklıyor.
-    - ✘ Burak provada çok yüksek sesle bağırdı. — `E_ASSUME`: Metinde bağırdığı yazmıyor; Zeynep onun 'kırıcı bir tonla' konuştuğunu söylüyor. Yüksek ses ile kırıcı ton aynı şey değil.
+    - ✘ Burak provada rolünü okurken salonun arka sırasındaki herkesin duyacağı kadar çok yüksek sesle bağırdı. — `E_ASSUME`: Metinde bağırdığı yazmıyor; Zeynep onun 'kırıcı bir tonla' konuştuğunu söylüyor. Yüksek ses ile kırıcı ton aynı şey değil.
   - 🎭 **Çift Perde**:
     - cümle 1: “sertti” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “katı, kolayca bükülmeyen ya da ezilmeyen” → ortak özellik “kaba, kırıcı, yumuşaklıktan uzak” · ip: “sesin” (cümle 1), “arkadaşlarına” (cümle 1)
     - cümle 5: “sertmiş” → Gerçek Yaka (gerçek) · ip: “tahta sandalye” (cümle 5)
@@ -2558,8 +2558,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.20
     - ✘ kalem — `E_THEME`: Kalem bir okul eşyası; 'İletişim ve Sosyal İlişkiler' temasının kavram alanından bir sözcük değil.
     - ✘ ders — `E_THEME`: Ders konuşmanın geçtiği zaman; 'İletişim ve Sosyal İlişkiler' temasının kavram alanından bir sözcük değil.
   - Adım 2 (Köprü) · secim
-    - ✔ İnce bir iş özen ister; başkasını düşünüp ona yardım etmek de özenli, nazik bir davranıştır.
-    - ✘ Melis'in verdiği kalem inceydi. — `E_LITERAL`: Kaan da böyle anladı. Ama öğretmen 'davranıştı' diyor; davranışın kalınlığı ölçülmez.
+    - ✔ İnce bir iş özen ister; başkasını düşünüp yardım etmek de nazik, özenli bir davranıştır.
+    - ✘ Melis'in verdiği kalem inceydi; ucu sivri, gövdesi de parmak kadar ince bir kalemdi. — `E_LITERAL`: Kaan da böyle anladı. Ama öğretmen 'davranıştı' diyor; davranışın kalınlığı ölçülmez.
     - ✘ Melis zayıf bir çocuktur. — `E_ASSUME`: Metinde Melis'in görünüşünden söz edilmiyor; 'ince' onun davranışına söyleniyor.
   - 🎭 **Çift Perde**:
     - cümle 1: “kırılınca” → Gerçek Yaka (gerçek) · ip: “kalemi” (cümle 1)
@@ -2625,7 +2625,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+3) · Kodlar: T.O.6.19, T.O.6.20
     - ✔ İkizler: 'sokakları çok geniş' ↔ 'dar sokaklarını'
     - ✘ İkizler: 'geniş' ↔ 'ama' — `E_ANTONYM`: 'ama' iki cümleyi bağlayan sözcüktür; kutup olamaz. Karşı karşıya konan iki görüntü yeni kentin geniş sokakları ile mahallenin dar sokaklarıdır.
     - ✘ Dev: 'sokakları çok geniş' — `E_HYPER`: Büyük bir kentin sokaklarının geniş olması gerçekte olabilir; bir büyüklük abartılmıyor.
-    - ✘ Can Veren: 'sokaklarını özlüyorum' — `E_PERSON`: Özleyen Elif'in kendisi, yani bir insan; insan dışı bir varlığa insana özgü bir özellik verilmiyor.
+    - ✘ Can Veren: Elif 'sokaklarını özlüyorum' diyor — `E_PERSON`: Özleyen Elif'in kendisi, yani bir insan; insan dışı bir varlığa insana özgü bir özellik verilmiyor.
   - Adım 2 (Katkı) · yazma
     - **Alanlar:** Sade Perde ile 2. cümle arasındaki fark | Katkı kartı ve gerekçe
     - **Beklenen:** Sade Perde yalnız Elif'in eski mahallesini özlediğini söylüyor. Mektupta yeni kentin geniş sokakları ile mahallenin dar sokakları karşı karşıya konuyor (karşıtlık). Geniş ve rahat sokaklara rağmen dar sokakların özlenmesi, Elif'in mahallesine olan bağlılığını belirginleştiriyor (karşılaştırır).
@@ -2658,7 +2658,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+3) · Kodlar: T.O.6.19, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kuklalar) · secim
     - ✔ 3. cümle Can Veren: 'gül ağacı' + 'sevinçle salladı'
-    - ✘ 3. cümle Dil Veren: gül ağacı konuşuyor — `E_SPEAK`: Gül ağacı bir söz söylemiyor; sevinç duyuyor. Bu kişileştirmedir.
+    - ✘ 3. cümle Dil Veren: gül ağacı sevinçle konuşuyor — `E_SPEAK`: Gül ağacı bir söz söylemiyor; sevinç duyuyor. Bu kişileştirmedir.
     - ✘ 2. cümle Can Veren: komşular mektubu okudu — `E_PERSON`: Mektubu okuyan komşular insandır; insan dışı bir varlığa insana özgü özellik verilmiyor.
     - ✘ 3. cümle Can Veren: 'dallarını salladı' — `E_PERSON`: Dallarını sallamak bir ağaç için rüzgârda olabilecek bir harekettir; insana özgü olan 'sevinçle' sallamasıdır.
   - Adım 2 (Defter) · yazma
@@ -2933,7 +2933,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.20
   - Adım 1 (Köprü) · secim
     - ✔ Kanın damarlara yaptığı basıncın yükselmesi → salondaki gerginliğin artması
     - ✘ İkisinin de salonda olması — `E_BRIDGE`: Köprü bir yer benzerliği değildir; gerçek anlamdaki 'yükselen basınç' özelliği, salondaki artan gerginliğe taşınır.
-    - ✘ Seyircilerin tansiyonunun gerçekten ölçülmesi — `E_LITERAL`: Salonda kimsenin tansiyonu ölçülmüyor; robot virajı dönemeyince herkes geriliyor. 'Salonda' ve 'dönemeyince' ipleri gerçek anlamı dışarıda bırakır.
+    - ✘ Seyircilerin tansiyonunun salonda bir doktor tarafından gerçekten ölçülmesi — `E_LITERAL`: Salonda kimsenin tansiyonu ölçülmüyor; robot virajı dönemeyince herkes geriliyor. 'Salonda' ve 'dönemeyince' ipleri gerçek anlamı dışarıda bırakır.
   - Adım 2 (Adadaki anlam) · secim
     - ✔ Robota ne yapacağını adım adım söyleyen komutların tamamı
     - ✘ Bir günün hangi saatte ne yapılacağını gösteren plan — `E_TERM`: Bu, 2. cümledeki gündelik 'program'ın anlamı. 4. cümlede ip 'robotun' ve 'komutu' sözcüklerine gerilir; bilişim alanındayız.
@@ -3007,7 +3007,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5, T.O.6.20
   - Adım 2 (Ada) · secim
     - ✔ Ekran Adası (bilişim): ekranda bilginin gösterildiği çerçeveli bölüm
     - ✘ Gerçek Yaka: duvardaki camlı pencere — `E_LITERAL`: Ekranda camlı bir pencere açılmaz. İp 'ekranda' ve 'bilgisayara' sözcüklerine gerilir; sözcük bilişimdeki anlamıyla kullanılmış.
-    - ✘ Mecaz Yaka: yeni bir fırsat — `E_ASSUME`: Metinde fırsattan söz edilmiyor; bu kişisel bir çağrışım. Pencerede rüzgârın hızı ve havanın sıcaklığı yazıyor.
+    - ✘ Mecaz Yaka: önümüze açılan yeni bir fırsat ya da umut — `E_ASSUME`: Metinde fırsattan söz edilmiyor; bu kişisel bir çağrışım. Pencerede rüzgârın hızı ve havanın sıcaklığı yazıyor.
   - 🎭 **Çift Perde**:
     - cümle 3: “pencere” → Terim Adası (terim, bilişim: Bilgisayar ekranında bir programın ya da bilginin gösterildiği çerçeveli bölüm) · ip: “ekranda” (cümle 3), “bilgisayara” (cümle 3)
     - cümle 5: “penceresinden” → Gerçek Yaka (gerçek) · ip: “sınıfın” (cümle 5), “bakınca” (cümle 5)
@@ -3045,7 +3045,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5, T.O.6.20
     - ✘ Bilim Adası (fen bilimleri): su damlacıklarından oluşan bulut — `E_FIELD`: Su damlacıkları 3. cümledeki kara bulutların konusu. 1. cümlede fotoğraflar bilgisayarlar arasında saklanıyor; bilişim alanındayız.
   - Adım 4 (Köprü) · secim
     - ✔ Beynin bütün vücudu yönetmesi → Defne'nin ekibin planını düşünüp herkesi yönlendirmesi
-    - ✘ Defne'nin çok uzun boylu olması — `E_ASSUME`: Metinde Defne'nin boyundan söz edilmiyor; köprü, beynin gerçek görevinden gelen bir özellikle kurulur.
+    - ✘ Defne'nin ekibin en uzun boylusu olması ve herkesin başının üstünde görünmesi — `E_ASSUME`: Metinde Defne'nin boyundan söz edilmiyor; köprü, beynin gerçek görevinden gelen bir özellikle kurulur.
     - ✘ İkisinin de başta bulunması — `E_BRIDGE`: Yer benzerliği köprü kurmaz. Taşınan özellik, beynin yönetme ve düşünme görevidir.
   - 🎭 **Çift Perde**:
     - cümle 1: “buluta” → Terim Adası (terim, bilişim: Bilgilerin, internet üzerinden ulaşılan uzak bilgisayarlarda saklandığı yer) · ip: “yükledi” (cümle 1), “fotoğrafları” (cümle 1)
@@ -3138,8 +3138,8 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5, T.O.6.20
     - ✘ kalbi (5. cümle) → Tanıdık sözcük, yeni anlamda (terim ya da mecaz) — `E_OVERFIG`: Tolga'nın kalbi gerçekten hızla çarpıyor; burada bildiğin anlamda.
   - Adım 2 (Köprü) · secim
     - ✔ Kalbin kanı pompalayıp bütün vücudu çalıştırması → panellerin elektrik üretip bütün modeli çalıştırması
-    - ✘ Panellerin kalp biçiminde kesilmiş olması — `E_ASSUME`: Metinde panellerin biçiminden söz edilmiyor; bu bir tahmin. Köprü, kalbin vücuttaki görevinden gelir.
-    - ✘ Tolga'nın modeli çok sevmesi — `E_CLUE`: Tolga'nın sevgisi 5. cümlede; 3. cümledeki 'kalbi' sözcüğünün ipi 'Modelin' ve 'panellerdi' sözcüklerine gerilir.
+    - ✘ Panellerin kalp biçiminde kesilip modelin tam ortasına, kırmızıya boyanarak yerleştirilmiş olması — `E_ASSUME`: Metinde panellerin biçiminden söz edilmiyor; bu bir tahmin. Köprü, kalbin vücuttaki görevinden gelir.
+    - ✘ Tolga'nın modeli kalbinden gelen bir sevgiyle, gece gündüz çalışarak hazırlamış olması — `E_CLUE`: Tolga'nın sevgisi 5. cümlede; 3. cümledeki 'kalbi' sözcüğünün ipi 'Modelin' ve 'panellerdi' sözcüklerine gerilir.
   - 🎭 **Çift Perde**:
     - cümle 2: “yörüngesini” → Terim Adası (terim, fen bilimleri: Bir gök cisminin ya da uydunun başka bir gök cisminin çevresinde dolanırken izlediği yol) · ip: “Dünya çevresindeki” (cümle 2), “döndürerek” (cümle 2)
     - cümle 3: “kalbi” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “kanı bütün vücuda pompalayan organ” → ortak özellik “bir şeyin en önemli, bütün parçaları çalıştıran bölümü olması” · ip: “Modelin” (cümle 3), “panellerdi” (cümle 3)
@@ -3241,9 +3241,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.19, T.O.6.20
     - ✘ Abartma — `E_HYPER`: Burada bir şeyi olduğundan çok büyük gösteren bir söz yok; damla bir şehre benzetiliyor. Abartmada abartılı sözün gerçekte nasıl olduğu ayrıca bellidir.
     - ✘ Kişileştirme — `E_PERSON`: Damlaya insana özgü bir davranış verilmiyor; damla, içi kalabalık bir şehre benzetiliyor.
   - Adım 2 (Öğeler) · secim
-    - ✔ Benzetilen: Bir damla gölet suyu — Benzeyen: kalabalık bir şehir — Yön: içindeki canlıların çokluğu ve durmadan hareket etmesi
+    - ✔ Benzetilen: Bir damla gölet suyu — Benzeyen: kalabalık bir şehir — Yön: canlıların çokluğu ve hareketliliği
     - ✘ Benzetilen: kalabalık bir şehir — Benzeyen: Bir damla gölet suyu — `E_SIMILE`: Anlatılan, mikroskoptaki damladır; şehir onu gözümüzde canlandırmak için örnek alınan, bu özellikte daha güçlü olandır.
-    - ✘ Benzetilen: mikroskop — Benzeyen: şehir — `E_SIMILE`: Şehre benzetilen mikroskop değil, mikroskobun altındaki damladır.
+    - ✘ Benzetilen: mikroskop — Benzeyen: kalabalık bir şehir — Yön: içinde çok şey görülmesi ve durmadan çalışması — `E_SIMILE`: Şehre benzetilen mikroskop değil, mikroskobun altındaki damladır.
   - Adım 3 (Katkı) · yazma
     - **Alanlar:** Benzetme bu konuşmaya ne katıyor? | Bunu metindeki hangi ifade gösteriyor?
     - **Beklenen:** Benzetme, gözle göremediğimiz bir su damlasının içindeki çok sayıda canlıyı, herkesin bildiği kalabalık bir şehrin hareketiyle gözümüzde canlandırıyor. 'Kalabalık bir şehir gibi kaynaşıyordu' ifadesi, damlanın içinde ne kadar çok canlının durmadan hareket ettiğini somutlaştırıyor.
@@ -3279,9 +3279,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.19, T.O.6.20
     - ✘ kardeşim — `E_THEME`: 'Kardeşim' bir aile sözü; Bilim ve Teknoloji temasının kavram alanına girmiyor.
     - ✘ tavana — `E_THEME`: 'Tavan' evin bir parçası; temanın kavram alanına girmiyor.
   - Adım 2 (Köprü) · secim
-    - ✔ Işık vererek karanlık bir yeri görünür kılmak → anlaşılmayan bir soruyu açık ve anlaşılır kılmak
-    - ✘ Deneyin pencerenin önünde yapılması — `E_BRIDGE`: Yer bilgisi köprü kurmaz; köprü, 'aydınlatmak'ın gerçek anlamındaki 'görünür kılma' özelliğinin soruya taşınmasıdır.
-    - ✘ Deneyden sonra odaya lamba yakılması — `E_LITERAL`: Metinde lamba yakılmıyor; aydınlanan bir oda değil, bir sorudur. İp 'sorusunu' sözcüğüne gerilir.
+    - ✔ Karanlık bir yeri ışıkla görünür kılmak → anlaşılmayan bir soruyu anlaşılır kılmak
+    - ✘ Deneyin, gün ışığının bol girdiği pencerenin hemen önünde yapılması — `E_BRIDGE`: Yer bilgisi köprü kurmaz; köprü, 'aydınlatmak'ın gerçek anlamındaki 'görünür kılma' özelliğinin soruya taşınmasıdır.
+    - ✘ Deney bitince karanlıkta kalan odayı görmek için tavandaki lambanın hemen yakılması — `E_LITERAL`: Metinde lamba yakılmıyor; aydınlanan bir oda değil, bir sorudur. İp 'sorusunu' sözcüğüne gerilir.
   - Adım 3 (Sanat) · secim
     - ✔ Abartma: “Bunlar bir gecede tavana kadar uzamış!”
     - ✘ Abartma: “boyları uzamış ama gövdeleri incecik kalmıştı” — `E_HYPER`: 3. cümle gerçekte olanı anlatıyor: Dolaptaki fideler gerçekten uzamış ve incecik kalmış. Gerçekçi ifade abartma değildir.
@@ -3310,8 +3310,8 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.19, T.O.6.20
 - **Kanıt:** cümle [2, 4] (0 = başlık) — “Benim iki kutbum var, biri kuzey biri güney!”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Adadaki anlam) · secim
-    - ✔ Harita Adası: Dünya'nın en kuzeyinde ve en güneyinde, dönme ekseninin yeryüzüyle kesiştiği iki uç bölgeden her biri
-    - ✘ Bilim Adası: Mıknatısın, çekme etkisinin en güçlü olduğu ucu — `E_FIELD`: Bu, 2. cümledeki 'kutbum'un anlamı. 4. cümlede ip 'dünya küresi' ve 'buzlarla' sözcüklerine gerilir; coğrafya alanındayız.
+    - ✔ Harita Adası: Dünya'nın en kuzeyindeki ve en güneyindeki iki uç bölgeden her biri
+    - ✘ Bilim Adası: Bir mıknatısın, demiri çekme etkisinin en güçlü olduğu iki ucundan her biri — `E_FIELD`: Bu, 2. cümledeki 'kutbum'un anlamı. 4. cümlede ip 'dünya küresi' ve 'buzlarla' sözcüklerine gerilir; coğrafya alanındayız.
     - ✘ Mecaz Yaka: Bir tartışmadaki iki karşı taraf — `E_TERM`: Dünya küresi buzlarla kaplı gerçek bölgelerden söz ediyor; bu bir alan terimi, mecaz değil.
   - Adım 2 (Sanat) · coklu_secim
     - ✔ Konuşturma
@@ -3385,8 +3385,8 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.20
     - ✘ Metindeki anlamı: bitkinin içinden çıktığı, toprağa ekilen tane — `E_LITERAL`: Bu, 'tohum'un gerçek anlamı; deftere 4. cümledeki anlam yazılır. Gerçek anlam, köprü satırına gider.
     - ✘ Metindeki anlamı: küçük ve önemsiz bir şey — `E_ASSUME`: Metinde kitapların önemsiz olduğuna dair bir ipucu yok; tam tersine köyde okuma sevgisini başlatmışlar.
   - Adım 2 (Köprü) · secim
-    - ✔ Tohumun, içinden büyüyüp gelişecek bir bitkinin başlangıcı olması → ilk kırk kitabın, köyde büyüyüp gelişecek okuma sevgisinin başlangıcı olması
-    - ✘ Kitapların da tohum gibi küçük olması — `E_BRIDGE`: Kitaplar küçük değil; köprü, görünüşten değil tohumun 'büyüyecek bir şeyin başlangıcı olma' özelliğinden kurulur.
+    - ✔ Tohumun büyüyecek bir bitkinin başlangıcı olması → ilk kırk kitabın köyde büyüyecek okuma sevgisinin başlangıcı olması
+    - ✘ Kitapların da tohum gibi küçük olması; kırk kitabın bir avuca bile sığacak kadar ufak olması — `E_BRIDGE`: Kitaplar küçük değil; köprü, görünüşten değil tohumun 'büyüyecek bir şeyin başlangıcı olma' özelliğinden kurulur.
     - ✘ Kitapların bahçeye gömülmesi — `E_LITERAL`: Metinde kitaplar toprağa ekilmiyor; bu kelimesi kelimesine okumadır. İp 'okuma sevgisinin' sözcüğüne gerilir.
   - 🎭 **Çift Perde**:
     - cümle 4: “tohumu” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “bitkinin içinden çıktığı, toprağa ekilen tane” → ortak özellik “büyüyüp gelişecek bir şeyin başlangıcı olması” · ip: “okuma sevgisinin” (cümle 4), “kitap” (cümle 4)
@@ -3440,9 +3440,9 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.20
 - **Kanıt:** cümle [3, 4, 5] (0 = başlık) — “Başarımızın anahtarı ise birbirimizi duymak”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Köprü) · secim
-    - ✔ Anahtarın kilidi açıp içeri girmeyi sağlaması → birbirini duymanın başarıya ulaşmayı sağlaması
+    - ✔ Anahtarın kilidi açıp içeri girmeyi sağlaması → birbirini duymanın başarıyı sağlaması
     - ✘ Anahtarın metalden yapılması — `E_BRIDGE`: Anahtarın neyden yapıldığı başarıya taşınmaz; taşınan özellik 'kapıyı açıp ulaşmayı sağlamak'tır.
-    - ✘ Koronun konserden önce kapıyı kilitlemesi — `E_LITERAL`: Kapıyı kilitlemek 4. cümlede; 5. cümlede ip 'Başarımızın' sözcüğüne gerilir. Başarının metal bir anahtarı olmaz.
+    - ✘ Koronun konserden önce prova salonunun kapısını anahtarla iki kez sıkıca kilitlemesi — `E_LITERAL`: Kapıyı kilitlemek 4. cümlede; 5. cümlede ip 'Başarımızın' sözcüğüne gerilir. Başarının metal bir anahtarı olmaz.
   - Adım 2 (Görsel) · secim
     - ✔ 🎼
     - ✘ 🔑 — `E_TERM`: Bu, 4. cümledeki kapı anahtarının resmi. 3. cümledeki 'anahtar' notaların başındaki müzik işaretidir; müzik teriminin görseli seçilmeli.
@@ -3474,7 +3474,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.20
     - ✘ Hayal hatalı: Köprüyü 'sahnenin yüksek olması' üzerine kurmalıydı. — `E_BRIDGE`: Sahnenin yüksekliği büyümeyle ilgili bir özellik değil; köprü, 'büyümek'in gerçek anlamındaki gelişme özelliğinden kurulur.
   - Adım 2 (Köprü) · secim
     - ✔ Boyun ve gövdenin zamanla gelişip artması → yaşanan deneyimle düşüncede ve davranışta gelişip olgunlaşma
-    - ✘ Koro üyelerinin yeni kıyafetler giymesi — `E_ASSUME`: Metinde kıyafetten söz edilmiyor; bu kişisel bir tahmin. Köprü, büyümenin gerçek anlamındaki 'gelişme' özelliğiyle kurulur.
+    - ✘ Koro üyelerinin konser için aldıkları yeni ve bir beden büyük kıyafetleri sahnede giymesi — `E_ASSUME`: Metinde kıyafetten söz edilmiyor; bu kişisel bir tahmin. Köprü, büyümenin gerçek anlamındaki 'gelişme' özelliğiyle kurulur.
     - ✘ Konserin uzun sürmesi — `E_BRIDGE`: Sürenin uzunluğu büyümeye taşınmaz. Taşınan özellik, gelişmek ve artmaktır.
   - 🎭 **Çift Perde**:
     - cümle 6: “Ritme” → Terim Adası (terim, müzik: Seslerin belli bir düzen içinde, düzenli aralıklarla yinelenmesi) · ip: “ölçüden” (cümle 6), “nefes” (cümle 6)
@@ -3505,7 +3505,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.20
     - ✘ termostan — `E_THEME`: 'Termos' bir eşya adı; liderlikle ilgili bir kavram değil.
   - Adım 2 (Köprü) · secim
     - ✔ Sıcaklığın insanı ısıtıp rahatlatması → içten bir gülümsemenin insana yakınlık ve rahatlık vermesi
-    - ✘ Maçın yaz günü oynanması — `E_ASSUME`: Metinde mevsimden söz edilmiyor; bu kişisel bir tahmin. Köprü, sıcağın insana verdiği rahatlık özelliğiyle kurulur.
+    - ✘ Maçın sıcak bir yaz gününde, öğle güneşinin altında açık sahada oynanmış olması — `E_ASSUME`: Metinde mevsimden söz edilmiyor; bu kişisel bir tahmin. Köprü, sıcağın insana verdiği rahatlık özelliğiyle kurulur.
     - ✘ Gülümsemenin ıhlamurdan sonra gelmesi — `E_BRIDGE`: Olayların sırası köprü kurmaz; taşınan özellik, sıcaklığın insanı rahatlatmasıdır.
   - Adım 3 (Görsel) · secim
     - ✔ 😊🤝
@@ -3614,7 +3614,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.19, T.O.6.20
   - Adım 2 (Sanat) · secim
     - ✔ 4. cümle kişileştirme (deniz sever), 5. cümle abartma (bin kez devrilmek)
     - ✘ 4. cümle konuşturma: deniz konuşuyor — `E_SPEAK`: 4. cümlede konuşan Kaptan Nevin'dir; deniz konuşmuyor. Denize yalnız insana özgü bir duygu (sevmek) verilmiş: kişileştirme.
-    - ✘ 5. cümlede abartma yok; tekne gerçekten bin kez devrilmiş — `E_HYPER`: Bir teknenin tek yarışta bin kez devrilmesi olanaksızdır; kaptan, kendi zorluğunu büyüterek Ece'yi güldürüyor.
+    - ✘ 4. cümle kişileştirme var ama 5. cümlede abartma yok; tekne gerçekten bin kez devrilmiş — `E_HYPER`: Bir teknenin tek yarışta bin kez devrilmesi olanaksızdır; kaptan, kendi zorluğunu büyüterek Ece'yi güldürüyor.
   - Adım 3 (Defter) · yazma
     - **Alanlar:** Sözcük: | Günlükteki anlamı: | Anlam türü: | Gerçek anlamı ve köprü (ortak özellik): | Karar verdiren bağlam sözcüğü: | Görsel karşılığı (emoji ya da işaret):
     - **Beklenen:** Sözcük: fırtına. Günlükteki anlamı: İçte yaşanan büyük bir duygu karışıklığı, üzüntü. Anlam türü: mecaz. Gerçek anlamı ve köprü: Şiddetli rüzgâr ve dalgalarla gelen bozuk hava; ortak özellik her şeyi altüst eden güçlü bir karışıklık olması. Karar verdiren bağlam sözcüğü: 'içimde', 'üzgündüm'. Görsel karşılığı: 😣🌀
@@ -3647,11 +3647,11 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.19, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Öğeler) · secim
     - ✔ İki kutup: 'korkak adımlarla başladınız' ve 'cesur kulaçlarla bitirdiniz'
-    - ✘ İki kutup: yalnız 'korkak' ve 'cesur' — `E_ANTONYM`: Karşıtlık, zıt anlamlı iki sözcüğü bulmak değildir; iki karşıt görüntünün bir arada kullanılmasıdır: sezonun başındaki ürkek adımlar ve sonundaki güçlü kulaçlar.
+    - ✘ İki kutup: yalnız 'korkak' ve 'cesur' diye iki sözcük — `E_ANTONYM`: Karşıtlık, zıt anlamlı iki sözcüğü bulmak değildir; iki karşıt görüntünün bir arada kullanılmasıdır: sezonun başındaki ürkek adımlar ve sonundaki güçlü kulaçlar.
     - ✘ İki kutup: 'Sevgili çocuklar' ve 'büyük bir mutluluktu' — `E_ANTONYM`: Bu iki ifade birbirine karşıt değil; 1. cümlede karşı karşıya konan iki görüntü yok.
   - Adım 2 (Köprü) · secim
-    - ✔ Pusulanın ibresiyle doğru yönü göstermesi → çocukların içindeki değerlerin onlara doğru davranışı göstermesi
-    - ✘ Pusulanın küçük ve yuvarlak olması — `E_BRIDGE`: Biçim köprü kurmaz; taşınan özellik, pusulanın yön gösterme işidir.
+    - ✔ Pusulanın doğru yönü göstermesi → çocukların içindeki değerlerin onlara doğru davranışı göstermesi
+    - ✘ Pusulanın küçük, yuvarlak ve cebe sığacak kadar hafif bir araç olması — `E_BRIDGE`: Biçim köprü kurmaz; taşınan özellik, pusulanın yön gösterme işidir.
     - ✘ Kaptanın çocuklara pusula hediye etmesi — `E_LITERAL`: Mektupta hediye yok; pusula çocukların 'yüreğinde'. İp gerçek anlamı dışarıda bırakır.
   - Adım 3 (Katkı) · yazma
     - **Alanlar:** 2. cümledeki karşıtlık mektuba ne katıyor? | Bunu metindeki hangi ifade gösteriyor?
@@ -3690,11 +3690,11 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.19, T.O.6.20
   - Adım 2 (Adadaki anlam) · secim
     - ✔ Pusula Adası (denizcilik): teknenin, ön ucuna bakıldığında sağ yanı
     - ✘ Gerçek Yaka: bayrak — `E_TERM`: 2. cümlede Nevin bir bayrağın üstünde değil, teknenin bir yanındaki bankta oturuyor; ip 'teknesinde' ve 'tarafındaki' sözcüklerine gerilir.
-    - ✘ Pusula Adası (denizcilik): teknenin sol yanı — `E_FIELD`: Ada doğru ama anlam kartı yanlış: Teknenin sol yanı 'iskele'dir; 'sancak' sağ yandır.
+    - ✘ Pusula Adası (denizcilik): teknenin, limana yanaşırken kullanılan sol yanı — `E_FIELD`: Ada doğru ama anlam kartı yanlış: Teknenin sol yanı 'iskele'dir; 'sancak' sağ yandır.
   - Adım 3 (Sanat) · secim
     - ✔ Abartma: 'bir okyanus dolusu kahkaha' — gerçekte çocuklar sevinçle çok güldü
     - ✘ Abartma: 'çocuklar onu bir gecede yeniden diktiler' — `E_HYPER`: Bir bayrağı bir gecede dikmek olanaklıdır; bu, gerçekte olanı anlatan bir ifadedir.
-    - ✘ Benzetme: 'kahkaha bir okyanus gibi' — `E_GIBI`: Cümlede 'gibi' yok ve kahkaha bir şeye benzetilmiyor; miktarı olağanüstü büyütülüyor: abartma.
+    - ✘ Benzetme: kahkaha bir okyanus gibi geniş ve dalgalı olarak anlatılıyor — `E_GIBI`: Cümlede 'gibi' yok ve kahkaha bir şeye benzetilmiyor; miktarı olağanüstü büyütülüyor: abartma.
   - 🎭 **Çift Perde**:
     - cümle 2: “sancak” → Terim Adası (terim, denizcilik: Bir teknenin, ön ucuna doğru bakıldığında sağ yanı) · ip: “teknesinde” (cümle 2), “tarafındaki” (cümle 2)
     - cümle 5: “sancağı” → Gerçek Yaka (gerçek) · ip: “yırtılmıştı” (cümle 5), “diktiler” (cümle 5)
@@ -3766,8 +3766,8 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.19, T.O.6.20
     - ✘ 3. kart: soğuk su… / Mecaz Yaka = ✔ — `E_OVERFIG`: Hayal her yerde mecaz görür; ama çeşme suyu gerçekten soğuk ve elleri üşütüyor.
     - ✘ 4. kart: soğuk bir selamla… / Gerçek Yaka = ✔ — `E_LITERAL`: Bir selamın sıcaklığı ölçülmez; ip 'selamla' sözcüğüne gerilir.
   - Adım 2 (Köprü) · secim
-    - ✔ Soğuk bir şeyin insanı üşütüp uzak tutması → ilgisiz, mesafeli bir selamın insanı uzak tutması
-    - ✘ Komşunun kışın taşınması — `E_ASSUME`: Metinde mevsimden söz edilmiyor; bu kişisel bir tahmin. Köprü, soğuğun 'insanı uzak tutma' özelliğiyle kurulur.
+    - ✔ Soğuk bir şeyin insanı üşütüp uzak tutması → mesafeli bir selamın insanı uzak tutması
+    - ✘ Komşunun soğuk bir kış gününde, karlı bir sabah erkenden bütün eşyalarıyla eve taşınması — `E_ASSUME`: Metinde mevsimden söz edilmiyor; bu kişisel bir tahmin. Köprü, soğuğun 'insanı uzak tutma' özelliğiyle kurulur.
     - ✘ Selamın sabah verilmesi — `E_BRIDGE`: Zaman köprü kurmaz; taşınan özellik, soğuğun insanı üşütüp uzaklaştırmasıdır.
   - 🎭 **Çift Perde**:
     - cümle 1: “keskin” → Gerçek Yaka (gerçek) · ip: “bıçakla” (cümle 1), “dilimledi” (cümle 1)
@@ -3798,7 +3798,7 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.19, T.O.6.20
   - Adım 2 (Köprü) · secim
     - ✔ Bir şeyin kırılıp bütünlüğünü yitirmesi → sesin titreyip düzgün çıkmaması
     - ✘ Sesin çok yüksek çıkması — `E_BRIDGE`: Yükseklik 'kırık' sözcüğünün gerçek anlamında yok; köprü, kırılan şeyin bütünlüğünü yitirmesi özelliğinden kurulur.
-    - ✘ Selin'in sahnede bir şey kırması — `E_LITERAL`: Metinde kırılan bir eşya yok; ip 'sesi' sözcüğüne gerilir.
+    - ✘ Selin'in sahnede elindeki cam bir şeyi düşürüp kırması — `E_LITERAL`: Metinde kırılan bir eşya yok; ip 'sesi' sözcüğüne gerilir.
   - 🎭 **Çift Perde**:
     - cümle 2: “kırık” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “kırılıp parçalanmış, bütünlüğünü yitirmiş” → ortak özellik “sesin titreyip düzgün ve güçlü çıkmaması” · ip: “sesi” (cümle 2), “güçlendi” (cümle 2)
     - cümle 3: “yıldızı” → Mecaz Yaka (mecaz) · köprü: gerçek anlam “gökyüzünde parlayan gök cismi” → ortak özellik “en çok beğenilen, herkesin dikkatini çeken kişi olması” · ip: “Selin'i” (cümle 3), “ilan etti” (cümle 3)
@@ -3864,7 +3864,7 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.19, T.O.6.20
     - ✘ 4. cümle: “Bu ağaçta milyonlarca elma var!” → Sanat yok — `E_HYPER`: Bir ağaçta milyonlarca elma olamaz; kardeş şaşkınlığını olduğundan çok büyük bir sayıyla anlatıyor.
   - Adım 2 (Öğeler) · secim
     - ✔ Benzetilen: çınar — Benzeyen: yeşil bir merdiven — Yön: gökyüzüne doğru yükselmesi
-    - ✘ Benzetilen: yeşil bir merdiven — Benzeyen: çınar — `E_SIMILE`: Anlatılan çınardır; merdiven, 'yukarı doğru yükselme' özelliğinde örnek alınan benzeyendir.
+    - ✘ Benzetilen: yeşil bir merdiven — Benzeyen: çınar — Yön: gökyüzüne doğru yükselmesi — `E_SIMILE`: Anlatılan çınardır; merdiven, 'yukarı doğru yükselme' özelliğinde örnek alınan benzeyendir.
     - ✘ Benzetilen: gökyüzü — Benzeyen: merdiven — `E_SIMILE`: Merdivene benzetilen gökyüzü değil, gökyüzüne uzanan çınardır.
   - 🎭 **Çift Perde**:
     - cümle 2: “çınar, gökyüzüne uzanan yeşil bir merdiven gibiydi” kukla: benzetme · benzetilen “çınar”; benzeyen “yeşil bir merdiven”; edat “gibi”; benzetme yönü “gökyüzüne doğru basamak basamak yükselmesi” · katkı: somutlaştırır — Çınarın ne kadar yükseldiğini, gökyüzüne uzanan bir merdivenle gözümüzde canlandırır.
@@ -3888,7 +3888,7 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.19, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Öğeler) · secim
     - ✔ İki kutup: 'İçeride çıtırdayan bir ateş' ve 'dışarıda sessizce yağan kar'
-    - ✘ İki kutup: 'İçeride' ve 'dışarıda' — `E_ANTONYM`: Karşıtlık, zıt iki sözcüğü avlamak değildir. Bu cümlede karşı karşıya konan, iki görüntüdür: içerideki sıcak, çıtırdayan ateş ile dışarıdaki soğuk, sessiz kar.
+    - ✘ İki kutup: yalnızca 'İçeride' ve 'dışarıda' diye geçen iki yer sözcüğü — `E_ANTONYM`: Karşıtlık, zıt iki sözcüğü avlamak değildir. Bu cümlede karşı karşıya konan, iki görüntüdür: içerideki sıcak, çıtırdayan ateş ile dışarıdaki soğuk, sessiz kar.
     - ✘ İki kutup: 'ateş' ve 'vardı' — `E_ANTONYM`: 'Vardı' bir kavram ya da görüntü değil; cümlenin yüklemidir. Kutuplar karşıt iki görüntüdür.
   - Adım 2 (Sanat) · coklu_secim
     - ✔ 2. cümle: konuşturma
@@ -3896,9 +3896,9 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.19, T.O.6.20
     - ✔ 5. cümle: kişileştirme
     - ✘ 5. cümle: konuşturma — `E_SPEAK`: Rüzgâr hiçbir söz söylemiyor; ona yalnız insana özgü bir davranış (nöbet tutmak) veriliyor. Konuşturma için varlığın sözü metinde olmalı.
   - Adım 3 (Katkı) · secim
-    - ✔ Karşılaştırır: İçerideki sıcak ve sesli ateşle dışarıdaki soğuk ve sessiz karı yan yana koyarak evin içinin ne kadar sıcak ve korunaklı olduğunu belirginleştirir.
+    - ✔ Karşılaştırır: Sıcak, sesli ateşle soğuk, sessiz karı yan yana koyarak evin içinin ne kadar korunaklı olduğunu belirginleştirir.
     - ✘ Güzel olmuş, cümle çok süslü. — `E_EFFECT`: Bu bir değer yargısıdır; karşıtlığın anlatıma ne kattığını söylemiyor. Katkı, iki görüntüyü yan yana koymanın okurda yarattığı etkiyi anlatır.
-    - ✘ Mizah katar: Ateşle kar okuru güldürür. — `E_EFFECT`: Cümlede güldüren bir şey yok; iki karşıt görüntü yan yana konarak içerinin sıcaklığı belirginleşiyor.
+    - ✘ Mizah katar: Çıtırdayan ateşle sessizce yağan kar, okuru gülümseten, komik ve şaşırtıcı bir kış görüntüsü oluşturup güldürür. — `E_EFFECT`: Cümlede güldüren bir şey yok; iki karşıt görüntü yan yana konarak içerinin sıcaklığı belirginleşiyor.
   - 🎭 **Çift Perde**:
     - cümle 2: “Soba, “İçerisi benim sayemde sıcacık.” dedi” kukla: konuşturma + kişileştirme · varlık “Soba”; konuşması ““İçerisi benim sayemde sıcacık.””; insana özgü özellik “dedi” · katkı: canlılık katar — Sobanın kendini övmesi, evin eşyalarını canlı karakterlere çevirir.
     - cümle 4: “İçeride çıtırdayan bir ateş, dışarıda sessizce yağan kar vardı” kukla: karşıtlık · 1. kutup “İçeride çıtırdayan bir ateş”; 2. kutup “dışarıda sessizce yağan kar” · katkı: karşılaştırarak belirginleştirir — İçerideki sıcak, sesli ateşle dışarıdaki soğuk, sessiz karı yan yana koyarak evin korunaklılığını belirginleştirir.
@@ -3928,8 +3928,8 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.19, T.O.6.20
     - ✘ acı (3. cümle) → Hiç bilmediğim sözcük: Kelime Dedektifi'ne gönder — `E_NEWWORD`: 'Acı' sözcüğünü tanıyorsun; yeni olan, bir haber için kullanıldığındaki anlamı.
     - ✘ kriptografi (5. cümle) → Tanıdık sözcük, yeni anlamda (terim ya da mecaz) — `E_NEWWORD`: Hayal'in hatası: 'Kriptografi'nin bildiğin hiçbir anlamı yok; tanıdık sözcüğün yeni anlamı değil. Kelime Dedektifi'ne gider.
   - Adım 2 (Köprü) · secim
-    - ✔ Acı bir tadın insanın dilini yakıp hoşuna gitmemesi → bir haberin insanı üzmesi
-    - ✘ Haberin biber gibi bir yemekle gelmesi — `E_LITERAL`: Haberin tadı olmaz; ip 'haber' sözcüğüne gerilir.
+    - ✔ Acı bir tadın dili yakıp hoşa gitmemesi → bir haberin insanı üzmesi
+    - ✘ Haberin, acı biberli bir yemeğin yanında, sofrada herkes yemek yerken gelmesi — `E_LITERAL`: Haberin tadı olmaz; ip 'haber' sözcüğüne gerilir.
     - ✘ Haberin geçen hafta gelmesi — `E_BRIDGE`: Zaman köprü kurmaz; taşınan özellik, acı tadın hoşa gitmemesidir.
   - 🎭 **Çift Perde**:
     - cümle 1: “sunucusunda” → Terim Adası (terim, bilişim: Ağdaki öteki bilgisayarlara bilgi saklayıp gönderen, onlara hizmet veren bilgisayar) · ip: “web sayfasını” (cümle 1), “çalıştırıyor” (cümle 1)
@@ -3966,7 +3966,7 @@ Tema: sınav · Kodlar: T.O.6.19, T.O.6.20
   - Adım 2 (Anlam) · secim
     - ✔ 2. cümlede terim (fen bilimleri), 4. cümlede mecaz
     - ✘ İkisi de terim (fen bilimleri) — `E_TERM`: 4. cümlede ölçülen ya da dönüştürülen bir enerji yok; projenin okula verdiği heves ve canlılık anlatılıyor ('bütün okula').
-    - ✘ 2. cümlede gerçek, 4. cümlede mecaz — `E_TERM`: 2. cümlede ışığın dönüştürüldüğü 'elektrik enerjisi' fen bilimlerine özgü bir kavramdır; bu kullanım terimdir.
+    - ✘ 2. cümlede gündelik gerçek anlam, 4. cümlede mecaz — `E_TERM`: 2. cümlede ışığın dönüştürüldüğü 'elektrik enerjisi' fen bilimlerine özgü bir kavramdır; bu kullanım terimdir.
     - ✘ İkisi de mecaz — `E_OVERFIG`: 2. cümle panellerin ne yaptığını bilimsel olarak anlatıyor; mecaz değil, fen bilimleri terimidir.
 - **Yanlışta:** E_THEME → L1: 'Teneffüs' okul hayatına ait bir sözcük; Bilim ve Teknoloji temasının kavram alanına girmiyor.; E_TERM → L3: 4. cümlede ölçülen ya da dönüştürülen bir enerji yok; projenin okula verdiği heves ve canlılık anlatılıyor ('bütün okula').; E_OVERFIG → L1: 2. cümle panellerin ne yaptığını bilimsel olarak anlatıyor; mecaz değil, fen bilimleri terimidir.
 - **Kazanım:** T.O.6.20.a, T.O.6.20.b · yardım: none
@@ -3992,7 +3992,7 @@ Tema: sınav · Kodlar: T.O.6.19, T.O.6.20
     - ✘ sessizdi (1. cümle)… / Mecaz = ✔ — `E_OVERFIG`: Deniz gerçekten konuşmuyor, ses çıkarmıyor; 'sessizdi' gerçek anlamdadır.
   - Adım 2 (Alan) · secim
     - ✔ Spor: futbolda topun sokulmaya çalışıldığı, iki direk ve üst direkle sınırlanan yer
-    - ✘ Tarih: surlarla çevrili, korunaklı yapı — `E_FIELD`: Surlu yapı anlamı 4. cümleye uymuyor; cümlede bir futbol maçı var ve Deniz topu tutuyor.
+    - ✘ Tarih: eski çağlarda surlarla çevrili, düşman saldırılarına karşı korunaklı büyük savunma yapısı — `E_FIELD`: Surlu yapı anlamı 4. cümleye uymuyor; cümlede bir futbol maçı var ve Deniz topu tutuyor.
     - ✘ Coğrafya: yüksek bir tepe — `E_FIELD`: Cümlede bir yer şekli anlatılmıyor; 'futbol maçında' ve 'Topu' sözcükleri spor alanını gösteriyor.
 - **Yanlışta:** E_LITERAL → L1: Bir davranışın kalınlığı ölçülmez; 'ince' burada kibar, düşünceli demektir. Bağlam 'davranışla' sözcüğü mecazı gösterir.; E_WORDONLY → L1: 'İnce' çok bilinen bir mecaz sözcük ama 3. cümlede kalemin ucu gerçekten ince; bağlam 'uçlu kalemle'.; E_TERM → L3: 4. cümlede bir futbol maçı var; 'kale' burada surlu yapı değil, futbolda topun sokulmaya çalışıldığı iki direk arasıdır: spor terimi.; E_OVERFIG → L1: Deniz gerçekten konuşmuyor, ses çıkarmıyor; 'sessizdi' gerçek anlamdadır.; E_FIELD → L3: Surlu yapı anlamı 4. cümleye uymuyor; cümlede bir futbol maçı var ve Deniz topu tutuyor.
 - **Kazanım:** T.O.6.20.b · yardım: none
@@ -4084,9 +4084,9 @@ Tema: sınav · Kodlar: T.O.6.19, T.O.6.20
     - ✘ Kişileştirme — `E_PERSON`: Kayalara insana özgü bir davranış verilmiyor; kayaların görünüşü mantarlara benzetiliyor.
     - ✘ Abartma — `E_HYPER`: 'Dev' sözcüğü bir şeyi olanaksız biçimde büyütmüyor; kayaların biçimi 'gibi' ile mantarlara benzetiliyor.
   - Adım 2 (Öğeler) · secim
-    - ✔ Benzetilen: kayalar — Benzeyen: başlarına şapka geçirmiş dev mantarlar — Yön: biçimleri (gövdenin üstünde şapka gibi bir baş)
-    - ✘ Benzetilen: dev mantarlar — Benzeyen: kayalar — `E_SIMILE`: Anlatılan kayalardır; mantarlar, biçim bakımından örnek alınan benzeyendir.
-    - ✘ Benzetilen: kayalar — Benzeyen: şapka — Yön: renkleri — `E_SIMILE`: Kayaların benzetildiği şey şapka değil, şapkalı dev mantarlardır; metinde renkten de söz edilmiyor.
+    - ✔ Benzetilen: kayalar — Benzeyen: şapkalı dev mantarlar — Yön: biçimleri (gövde üstünde bir baş)
+    - ✘ Benzetilen: dev mantarlar — Benzeyen: kayalar — Yön: biçimleri (mantar gibi gövde ve baş) — `E_SIMILE`: Anlatılan kayalardır; mantarlar, biçim bakımından örnek alınan benzeyendir.
+    - ✘ Benzetilen: kayalar — Benzeyen: başlarındaki şapka — Yön: renkleri (şapkanın kayalarla aynı renkte olması) — `E_SIMILE`: Kayaların benzetildiği şey şapka değil, şapkalı dev mantarlardır; metinde renkten de söz edilmiyor.
 - **Yanlışta:** E_PERSON → L5: Kayalara insana özgü bir davranış verilmiyor; kayaların görünüşü mantarlara benzetiliyor.; E_HYPER → L7: 'Dev' sözcüğü bir şeyi olanaksız biçimde büyütmüyor; kayaların biçimi 'gibi' ile mantarlara benzetiliyor.; E_SIMILE → L6: Anlatılan kayalardır; mantarlar, biçim bakımından örnek alınan benzeyendir.
 - **Kazanım:** T.O.6.19.a · yardım: none
 
@@ -4147,7 +4147,7 @@ Tema: sınav · Kodlar: T.O.6.19, T.O.6.20
   - Adım 1 (Sanat) · secim
     - ✔ Karşıtlık: 'ilk gün herkes bana yabancıydı' ile 'bir ay sonra herkes dostumdu'
     - ✘ Karşıtlık: yalnız 'yabancı' ile 'dost' sözcükleri — `E_ANTONYM`: Karşıtlık iki sözcüğü avlamak değildir; karşı karşıya konan, iki durumdur: ilk günkü yalnızlık ile bir ay sonraki dostluk.
-    - ✘ Benzetme: yeni mahalle bir dosta benzetiliyor — `E_FIGURE`: Cümlede bir şey başka bir şeye benzetilmiyor; iki farklı zamandaki iki durum yan yana konuyor.
+    - ✘ Benzetme: yeni mahalle, ilk gün yabancı gelen ama sonra dost olan birine benzetiliyor — `E_FIGURE`: Cümlede bir şey başka bir şeye benzetilmiyor; iki farklı zamandaki iki durum yan yana konuyor.
     - ✘ Abartma: 'herkes' sözcüğü — `E_HYPER`: 'Herkes' bir genelleme sözüdür; cümlede olanaksız biçimde büyütülen bir şey yok.
   - Adım 2 (Katkı) · yazma
     - **Alanlar:** Bu söz sanatı anıya ne katıyor? | Bunu gösteren ifade:
@@ -4174,12 +4174,12 @@ Tema: sınav · Kodlar: T.O.6.19, T.O.6.20
     - ✘ Müzik: bir şarkının bölümü — `E_FIELD`: Metinde şarkı ya da çalgı yok; 'voleybol', 'takımımız' ve 'kazandı' sözcükleri spor alanını gösteriyor.
   - Adım 2 (Anlam) · secim
     - ✔ Gerçek: aynı türden eşyaların takımı (çay bardakları ve tabakları)
-    - ✘ Terim (spor): maçın bir bölümü — `E_TERM`: 5. cümlede maç bitmiş; Ayten Teyze çay ikram etmek için bir eşya takımı çıkarıyor. İki 'set' aynı yazılsa da bağlamları farklı.
+    - ✘ Terim (spor): bir maçın, belli bir sayıya ulaşınca biten bölümü — `E_TERM`: 5. cümlede maç bitmiş; Ayten Teyze çay ikram etmek için bir eşya takımı çıkarıyor. İki 'set' aynı yazılsa da bağlamları farklı.
     - ✘ Mecaz: takımın birbirine bağlılığı — `E_OVERFIG`: 5. cümlede çay ikram ediliyor; 'set' gerçekten bir eşya takımıdır, mecaz değil.
   - Adım 3 (Sanat) · secim
     - ✔ 4. cümle: 'bir milyon kişi' abartmadır; gerçekte tribünler kalabalıktı ve seyirciler çok bağırıyordu.
-    - ✘ 2. cümle: 'rahatça aldı' abartmadır. — `E_HYPER`: Bir seti rahat kazanmak olağandır; bu, gerçekte olanı anlatan bir ifadedir.
-    - ✘ 4. cümlede abartma yok; tribünlerde gerçekten bir milyon kişi vardı. — `E_HYPER`: Bir okul spor salonuna bir milyon kişi sığmaz; kalabalık olanaksız biçimde büyütülmüştür.
+    - ✘ 2. cümle: 'rahatça aldı' abartmadır; gerçekte set çok zorlu ve uzun geçmişti. — `E_HYPER`: Bir seti rahat kazanmak olağandır; bu, gerçekte olanı anlatan bir ifadedir.
+    - ✘ 4. cümlede abartma yok; o gün okulun tribünlerinde gerçekten bir milyon kişi vardı. — `E_HYPER`: Bir okul spor salonuna bir milyon kişi sığmaz; kalabalık olanaksız biçimde büyütülmüştür.
 - **Yanlışta:** E_TERM → L3: 2. cümlede bir maç anlatılıyor ve set 'kazanılıyor'; bir eşya takımı kazanılmaz. Bu kullanım spor terimidir.; E_FIELD → L3: Metinde şarkı ya da çalgı yok; 'voleybol', 'takımımız' ve 'kazandı' sözcükleri spor alanını gösteriyor.; E_OVERFIG → L1: 5. cümlede çay ikram ediliyor; 'set' gerçekten bir eşya takımıdır, mecaz değil.; E_HYPER → L7: Bir seti rahat kazanmak olağandır; bu, gerçekte olanı anlatan bir ifadedir.
 - **Kazanım:** T.O.6.20.b, T.O.6.19.a · yardım: none
 
