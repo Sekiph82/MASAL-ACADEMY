@@ -173,3 +173,10 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - Kaynak: `tools/skills/masal-sfx` (core.json 22 ses / 51 varyant, ~372 KB .ogg; yerel build 2026-12-19 OK).
 - İş: oyunlardaki `tone()/noise()` bip'lerini `masal-audio.js` + core set ile değiştir (önce 3D pilotlar G06-02-04, G06-01-07), altyazı + `#mute` + `set_muted` testleri.
 - Kapı: sahip önizlemeyi dinleyip onaylar (insan dinleme incelemesi); onaysız oyuna alınmaz.
+
+### M05-QA — Türkçe uzunluk ipucu düzeltme turu (todo)
+- Kaynak: `masal-content-qa` `exam-scan` (2026-12-19). Tek doğrulu seçimde "doğru = tek başına en uzun şık" oranı; eşik ≤ %45 (şans ≈ %30).
+- Ölçüm: event-chain %66 (n=119) · evidence-hunter %80 (137) · hidden-message %60 (73) · message-detective %74 (107) · radio-detective %90 (94) · story-detective %92 (238) · two-meanings %78 (129) · word-detective %75 (118) · writers-club %56 (145). 189 şüpheli görev (LENGTH_CUE 203, WRONG_QUOTES_EVIDENCE 13, ALL_NONE 9, HEDGED_WHY 1).
+- İş: önce exam, sonra case/transfer/independent; çeldiricileri doğru kadar ayrıntılı yaz, anlam ve error kodları değişmez. Her düzeltmeden sonra oyunun validate.py + `exam-scan`; build.py yeniden.
+- Ayrıca: oyunlar arası aynı başlıklar (Kamptan Mektup, Güneş Fırını, Meddah, Ninemin Anlattıkları, Arıların Dansı) — birini yeniden adlandır.
+- Kapı: oyun başına ≤ %45, validate 0/0. Öğretmen incelemesi ayrı.

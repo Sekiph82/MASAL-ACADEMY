@@ -212,7 +212,12 @@ def check_interaction(i, t, segnums, errs, it=None, where='interaction', depth=0
             check_interaction(i, t, segnums, errs, st, f'{where}.steps[{k}]', depth + 1)
 
 
+MEB_LEVEL, MEB_IDS = 25, (144, 158)  # L25 MEB yuvaları (build.py ile aynı): içerik yok, kaynak/hak bekliyor
+
+
 def main(paths):
+    partial = '--partial' in paths  # yazım sırasında: kimlik/şema denetimleri; seviye toplamları yalnız mevcut bölümler için
+    paths = [p for p in paths if p != '--partial']
     errs, warns = [], []
     B, T = {}, []
     for p in paths:
@@ -221,7 +226,13 @@ def main(paths):
             if b['id'] in B:
                 errs.append(f'{b["id"]}: yayın kimliği tekrar')
             B[b['id']] = b
-        T += d.get('tasks', [])
+        for t in d.get('tasks', []):
+            if t.get('phase') == 'meb_slot':
+                if t.get('level') != MEB_LEVEL or t.get('source') != 'meb_pending' or t.get('question') or t.get('outcomes') \
+                        or not (MEB_IDS[0] <= int(t.get('id', 0)) <= MEB_IDS[1]):
+                    errs.append(f'{t.get("id")}: MEB yuvası boş olmalı (level {MEB_LEVEL}, id {MEB_IDS[0]}–{MEB_IDS[1]}, source meb_pending, soru/kod yok)')
+                continue
+            T.append(t)
     for b in B.values():
         segs = b.get('segments') or []
         if not 3 <= len(segs) <= 8:
@@ -357,9 +368,12 @@ def main(paths):
         print('UYARI', w)
     for e in errs:
         print('HATA ', e)
+    if partial:
+        print('UYARI --partial: yalnız verilen bölümler denetlendi; bölüm kabulü için --partial olmadan çalıştır')
     print(f'{len(B)} yayın, {len(T)} görev, {len(errs)} hata, {len(warns)} uyarı')
     return 1 if errs else 0
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
     sys.exit(main(sys.argv[1:]))

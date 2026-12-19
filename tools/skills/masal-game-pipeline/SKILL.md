@@ -14,13 +14,13 @@ Bu oturum orkestratördür: işi alt skill'lere ve taze ajanlara dağıtır, kan
 | # | Adım | Skill / ajan | Kapı |
 |---|---|---|---|
 | 0 | Hazırlık: sahiplik, git durumu (dal değiştirme yok, değişiklikleri koru), belgeler | — | `GAME_OWNERSHIP.json` sahibi bu ajan |
-| 1 | İçerik hattı: kazanım defteri → SPEC + validate.py + build.py (şartname ajanı) → 3 paralel parça ajanı (A/B/C) → tüm parçalar birlikte validate → elle örnek/olgu/tekrar konu kontrolü → build (tasks.json, LEVELS.md, LEVEL_LISTESI.md, 15 meb_slot) → commit/push → LEVEL_LISTESI sahibe | `docs/LEVEL_PLAN_STANDARD.md`; örnekler `content/v9/turkish/*` | validate 0 hata/0 uyarı; sınavda tek savunulabilir cevap; parçalar arası konu tekrarı yok |
+| 1 | İçerik hattı: kazanım defteri → SPEC + validate.py + build.py (şartname ajanı) → 3 paralel parça ajanı (A/B/C) → tüm parçalar birlikte validate → elle örnek/olgu/tekrar konu kontrolü → build (tasks.json, LEVELS.md, LEVEL_LISTESI.md, 15 meb_slot) → commit/push → LEVEL_LISTESI sahibe | `docs/LEVEL_PLAN_STANDARD.md`; örnekler `content/v9/turkish/*` | validate 0 hata/0 uyarı; sınavda tek savunulabilir cevap; parçalar arası konu tekrarı yok; **content-qa kapısı** (masal-content-qa): `validate-all` + `ledger` + `exam-scan` (uzunluk ipucu ≤ %45) + yeni parçalar için `check-new` = 0 engel; `teacher` listesi sahibe |
 | 2 | GDD + FUN_CHECKLIST | masal-fun-design | gerekçesiz "hayır" yok |
 | 3 | ART_BRIEF + görsel üretim | masal-art-bible → codex-imagegen (yalnız sahibin bilgisayarında) | QC + sha256 + PROVENANCE + ekran görüntüsü/zoom |
 | 4 | Yapım: rules → 2D oynanabilir → 3D | masal-game-builder + masal-3d-kit (Three.js, upstream starter) | vitest + ga validate |
 | 5 | Otomatik test ve kanıt | masal-playtest | E2E tablet profilleri yeşil, kanıt dosyası |
 | 6 | Bağımsız inceleme | masal-fun-review (taze ajan) | G6 ≥90 ve her ölçüt ≥4 → yoksa 4'e dön (en fazla 3 tur) |
-| 7 | Kapanış | — | `status: testing`; tasks.md + reports/status.md; küçük commit + push (`kuvvet-arenasi` veya yetkili dal); dağıtım `npm run sync:games; npm run build && node scripts/deploy-cloudflare.mjs` yalnız doğrulanmış aşamada |
+| 7 | Kapanış | — | `status: testing`; tasks.md + reports/status.md; küçük commit + push (`kuvvet-arenasi` veya yetkili dal); dağıtım `npm run sync:games; npm run build && node scripts/deploy-cloudflare.mjs` yalnız doğrulanmış aşamada; ardından canlı öğrenci oyun sayfası (giris/ogrenci-oyunlar.html, catalog.json) kontrol edilir — yeni kart görünür, bitmemiş oyun oynanabilir listelenmez (sahip isteği 2026-12-19) |
 
 1. adım içerik hattını değiştirmez, çağırır. İçerik bitmeden 2. adımın kapısı geçilmez; GDD taslağı içerikle paralel başlayabilir.
 

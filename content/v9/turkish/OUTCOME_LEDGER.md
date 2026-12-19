@@ -100,7 +100,7 @@ Programda dil bilgisi ayrı öğrenme çıktısı **değildir**; "işlev temelli
 | T.O.6.8 | Basit çıkarımlar yoluyla metnin derin anlamını belirleyebilme | a, b | — | 07 Olay Zinciri | 02, 06, 08 | 39 |
 | T.O.6.9 | Üst düzey çıkarımlar yoluyla metnin derin anlamını belirleyebilme | a, b | — | 10 Hikâye Dedektifi | 07, 09, 14 | 39 |
 | T.O.6.10 | Okuduklarını karşılaştırabilme | a, b, c | Metinler arası karşılaştırmada, okunan metinler ile diğer metinler kullanılan dil (kelime seçimleri, cümle uzunlukları vb.) açısından … | 14 Karakter Tasarımcısı | — | 40 |
-| T.O.6.11 | Metindeki unsurları sınıflandırabilme | a, b, c, ç | — | 15 Kim Kimdir? | — | 40 |
+| T.O.6.11 | Metindeki unsurları sınıflandırabilme | a, b, c, ç | — | 15 Kim Kimdir? | 06 | 40 |
 | T.O.6.12 | Metni yorumlayabilme | a, b, c | — | 14 Karakter Tasarımcısı | — | 40 |
 | T.O.6.13 | Öyküleyici metinde hikâye unsurlarını belirlemeye yönelik çözümleme yapabilme | a, b | — | 07 Olay Zinciri | 12, 14, 20 | 40 |
 | T.O.6.14 | Bilgilendirici metinde metin yapılarından hareketle önemli bilgileri belirlemeye yönelik çözümleme yapabilme | a, b | Tanıtıcı, karşılaştırma-zıtlık metin yapıları. (5. sınıf: sıralı-kronolojik; 7. sınıf: sebep-sonuç ve problem-çözüm). Çalışmalar paragraf … | 12 Yazarlar Kulübü | — | 41 |

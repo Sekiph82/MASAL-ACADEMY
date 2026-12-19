@@ -19,3 +19,5 @@ data/local/
 apps/academy/public/games/
 apps/academy/public/catalog.json
 reports/evidence/e2e-last.json
+
+qa-reports/

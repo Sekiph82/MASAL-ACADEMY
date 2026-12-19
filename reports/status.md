@@ -78,3 +78,4 @@
 - 3D motoru Three.js (MIT); upstream 3D starter/şablonları ve Three.js r187 yeniden kullanılacak (`reports/upstream-reuse.md`).
 - Skill taslakları (yerel, commit edilmez): `.claude/skills/masal-art-bible/`, `.claude/skills/masal-3d-kit/` (ScrubBots oturumundan, düzeltildi).
 - 2026-12-19: 7 MASAL skill'i (v0.2) kanonik olarak `tools/skills/` altında commit edildi; yerel `.claude/skills/` `node tools/skills/sync.mjs` ile eşitlenir. Kuvvet Arenası 3D pilotu sahip onaylı; mevcut 2D görünüm eski hâl, sahip onaylı DEĞİL — yalnız teknik yedek — plan tasks.md'de.
+- 2026-12-19: masal-content-qa kuruldu (`tools/content-qa`, 20 birim testi OK); pipeline 1. adıma content-qa kapısı eklendi; radio-detective validate.py meb_slot/--partial/utf-8 düzeltildi; OUTCOME_LEDGER.md T.O.6.11 İkincil=06 (JSON ile eşit). Uzunluk ipucu turu tasks.md M05-QA'da (9 oyun %56–92).
