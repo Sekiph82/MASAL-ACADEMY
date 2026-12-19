@@ -60,7 +60,7 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 - Çözüm: Alan 7 × 12 = 84 m². Döndürünce 12 × 7 olur; kareler aynı kareler olduğu için alan yine 84 m².
 - İpuçları: Döndürmek kare eklemez, kare silmez. / Sıra ve sıradaki kare sayıları yer değiştirir. / 7 × 12 = 12 × 7 = 84.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
-- `E_CALC` → L1: Yöntem doğru, çarpım yanlış. Sıra × sıradaki kare çarpımını yeniden yap; istersen sıraları tek tek döşeyip say.
+- `E_CALC` → L1: Döndürmek parseli büyütmez: aynı kareler yalnız başka yöne dizilir. 12 sıra × 7 kare = 7 sıra × 12 kare = 84 m². 12 × 12 olsaydı yeni kareler eklenmesi gerekirdi.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - Yardım: on_request
 
