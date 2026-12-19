@@ -54,7 +54,7 @@ for (const L of LEVELS) {
   for (const id of L.taskIds) for (const c of codesOf(byId[id].interaction)) freq[c] = (freq[c] || 0) + 1;
   const sorted = Object.keys(freq).sort((a, b) => freq[b] - freq[a] || a.localeCompare(b));
   L.fallback = sorted[0] || 'E_CALC';
-  L.errorCodes = [...new Set([...sorted, L.fallback])].sort();
+  L.errorCodes = [...new Set([...sorted, L.fallback, 'E_CALC'] /* tuzak dışı yanlış sayı = işlem hatası, her seviyede olası */)].sort();
   L.section = L.content <= 6 ? 'A' : L.content <= 12 ? 'B' : 'C';
   L.outcomes = [...new Set(L.taskIds.flatMap((id) => byId[id].outcomes))].sort().map((o) => OUT[o]);
 }

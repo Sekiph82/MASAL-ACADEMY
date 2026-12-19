@@ -132,7 +132,7 @@
     for (let i = 0; i + 1 < bx.length; i++) for (let j = 0; j + 1 < by.length; j++) {
       const r = [bx[i], by[j], bx[i + 1], by[j + 1]];
       const cells = []; // parçayı şeklin içinde kalan dikdörtgen hücre şeridine indir
-      if (inside(sh.poly, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2) || clipRect(sh, r)) out.push(clipRect(sh, r) || r);
+      const cr = clipRect(sh, r); if (cr || inside(sh.poly, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2)) out.push(cr || r);
       void cells;
     }
     return out;
@@ -142,6 +142,9 @@
     const [a, b, c, d] = sh.notch; const [x0, y0, x1, y1] = r;
     if (x0 >= a && x1 <= c && y0 >= b && y1 <= d) return null; // tamamen çentikte
     if (x0 >= a && x1 <= c && y0 < d && y1 > d) return [x0, d, x1, y1];
+    // yatay kesim: parça çentiğin yüksekliği içindeyse çentik yanından kırpılır (yol parçaya katılmaz)
+    if (y0 >= b && y1 <= d && x0 < a && x1 > a && x1 <= c) return [x0, y0, a, y1];
+    if (y0 >= b && y1 <= d && x1 > c && x0 < c && x0 >= a) return [c, y0, x1, y1];
     return null;
   }
 
@@ -271,8 +274,8 @@
       M.drag = { less: 'cut-less', more: 'cut-more', cur: c.at, track };
       btn('cut-go', '✂', [hp[0], 0.3, hp[1]], `cut-btn drag-handle${bad ? ' bad' : ''}`, { aria: t('ui.cutGo'), tag: c.dir === 'v' ? t('ui.cutFromLeft', { n: c.at }) : t('ui.cutFromBottom', { n: p.h - c.at }) });
       const st2 = c.dir === 'v' ? [W(it0, c.at - 1.5, p.h + 1.9), W(it0, c.at + 1.5, p.h + 1.9)] : [W(it0, p.w + 2.4, c.at + 1.3), W(it0, p.w + 2.4, c.at - 1.3)]; // oklar tutamacın hemen yanında
-      btn('cut-less', c.dir === 'v' ? '◀' : '▼', [st2[0][0], 0.3, st2[0][1]], 'nudge', { aria: t('ui.cutLess') });
-      btn('cut-more', c.dir === 'v' ? '▶' : '▲', [st2[1][0], 0.3, st2[1][1]], 'nudge', { aria: t('ui.cutMore') });
+      btn('cut-less', c.dir === 'v' ? '◀' : '▲', [st2[0][0], 0.3, st2[0][1]], 'nudge', { aria: t('ui.cutLess') });
+      btn('cut-more', c.dir === 'v' ? '▶' : '▼', [st2[1][0], 0.3, st2[1][1]], 'nudge', { aria: t('ui.cutMore') });
       const tp = W(it0, -1.6, -0.6); btn('cut-turn', t('ui.cutTurn'), [tp[0], 0.3, tp[1]], 'sign small', { aria: t('ui.cutTurn') });
     } else if (st.kind === 'choice' && st.rotate && !S.w.rot && it0) {
       const q = W(it0, it0.p.w + 1.2, it0.p.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.3, q[1]], 'sign small', { aria: t('ui.rotate') });
@@ -370,12 +373,12 @@
   }
   // Kasaba haritası: biten seviyenin binası boş arsaya yerleştirilir; kasaba her seviyede büyür ve kayıtta kalır
   const TOWN_HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
-  const lotPos = (k) => [-18 + (k % 9) * 4.5, -9 + Math.floor(k / 9) * 6];
+  const lotPos = (k) => [-18 + (k % 9) * 4.5, -10.5 + Math.floor(k / 9) * 7];
   function townModel(S, M) {
     M.key = `town:${S.town.length}`; M.layout = 'town'; M.transfer = true; M.town = true;
     const ids = new Set(K.api.legalActions().map((a) => a.id));
     const sq = (x, z, w, h) => [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2]];
-    for (let r = 0; r < 4; r++) M.regions.push({ poly: sq(0, -9 + r * 6 + 3, 42, 1.3), holes: [], state: 'road', lift: 0, key: `town:road${r}`, drop: false });
+    for (let r = 0; r < 4; r++) M.regions.push({ poly: sq(0, -10.5 + r * 7 + 3.5, 42, 1.3), holes: [], state: 'road', lift: 0, key: `town:road${r}`, drop: false });
     for (let k = 0; k < 36; k++) {
       const [x, z] = lotPos(k); const b = S.town.find((q) => q.lot === k);
       M.regions.push({ poly: sq(x, z, 3.2, 3.2), holes: [], state: b ? 'grass' : 'soil', lift: 0, key: `town:lot${k}`, drop: false });
@@ -482,6 +485,13 @@
   }
   function declutter() {
     fitCards();
+    // nesne üstü küçük seçim kartları (ör. dik/eğik kenar) birbirine binerse alttaki kart aşağı kayar
+    const sm = [...hot.querySelectorAll('.sign.small, .lot-btn')].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+    for (let i = 0; i < sm.length; i++) for (let j = 0; j < i; j++) { const A = sm[j].getBoundingClientRect(), B = sm[i].getBoundingClientRect(); const ox = Math.min(A.right, B.right) - Math.max(A.left, B.left), oy = A.bottom + 6 - B.top; if (ox > 0 && oy > 0 && B.top >= A.top) sm[i].style.top = `${parseFloat(sm[i].style.top) + oy}px`; }
+    // Kesim Bandı okları tutamacın hemen solunda/sağında (ekran uzayı): karakter ya da etikete binmez
+    const hd = hot.querySelector('.drag-handle');
+    const vert = K.S.w && K.S.w.cut ? K.S.w.cut.dir === 'v' : true;
+    if (hd) for (const [id, d] of [['cut-less', -66], ['cut-more', 66]]) { const el = hot.querySelector(`[data-ga-action="${id}"]`); if (el) { el.style.left = `${parseFloat(hd.style.left) + (vert ? d : 0)}px`; el.style.top = `${parseFloat(hd.style.top) + (vert ? 0 : d)}px`; } }
     const nu = hot.querySelector('.nudge[data-ga-action="nudge-up"]'), nd = hot.querySelector('.nudge[data-ga-action="nudge-down"]');
     if (nu && nd) { const a = parseFloat(nu.style.left), b = parseFloat(nd.style.left); if (a - b < 66) { const m = (a + b) / 2; nu.style.left = `${m + 33}px`; nd.style.left = `${m - 33}px`; nd.style.top = nu.style.top; } }
     const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim')];

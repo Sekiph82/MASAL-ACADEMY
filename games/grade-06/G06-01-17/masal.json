@@ -50,6 +50,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_EXTRA_DATA",
         "E_PERIMETER",
         "E_UNIT_NAME"
@@ -64,6 +65,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_EXTRA_DATA",
         "E_PERIMETER"
       ]
@@ -78,6 +80,7 @@
       ],
       "errorCodes": [
         "E_ADD_SIDES",
+        "E_CALC",
         "E_INVERSE",
         "E_PERIMETER"
       ]
@@ -91,6 +94,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_INVERSE"
       ]
     },
@@ -104,6 +108,7 @@
       "errorCodes": [
         "E_BAD_CUT",
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_ESTIMATE",
         "E_OVERLAP",
         "E_PIECE_ONLY"
@@ -119,6 +124,7 @@
       "errorCodes": [
         "E_BAD_CUT",
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_ESTIMATE",
         "E_OVERLAP",
         "E_PIECE_ONLY"
@@ -132,6 +138,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_HOLE_ADDED",
         "E_HOLE_IGNORED",
         "E_PERIMETER"
@@ -145,6 +152,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_ESTIMATE",
         "E_HOLE_ADDED",
         "E_HOLE_IGNORED"
@@ -162,6 +170,7 @@
         "E_ADD_SIDES",
         "E_BAD_CUT",
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_ESTIMATE",
         "E_EXTRA_DATA",
         "E_HOLE_ADDED",
@@ -180,6 +189,7 @@
         "G6-MAT-16"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_UNIT_LENGTH"
       ]
     },
@@ -191,6 +201,7 @@
         "G6-MAT-16"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_UNIT_LENGTH"
       ]
     },
@@ -203,6 +214,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_UNIT_DIRECTION",
         "E_UNIT_LENGTH",
         "E_UNIT_MIX"
@@ -217,6 +229,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_UNIT_DIRECTION",
         "E_UNIT_LENGTH",
         "E_UNIT_MIX"
@@ -232,6 +245,7 @@
       ],
       "errorCodes": [
         "E_ADD_SIDES",
+        "E_CALC",
         "E_SLANT_SIDE"
       ]
     },
@@ -244,6 +258,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_PERIMETER",
         "E_SLANT_SIDE"
       ]
@@ -257,6 +272,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_NO_HALF",
         "E_SLANT_SIDE"
       ]
@@ -270,6 +286,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_NO_HALF",
         "E_SLANT_SIDE"
       ]
@@ -283,6 +300,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_HEIGHT_PAIR",
         "E_NO_HALF",
         "E_SLANT_SIDE"
@@ -297,6 +315,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_NO_HALF",
         "E_SLANT_SIDE"
       ]
@@ -311,6 +330,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_NO_HALF",
         "E_SLANT_SIDE",
         "E_UNIT_LENGTH",
@@ -326,6 +346,7 @@
       ],
       "errorCodes": [
         "E_BAD_CUT",
+        "E_CALC",
         "E_HOLE_ADDED",
         "E_HOLE_IGNORED",
         "E_ONE_WAY",
@@ -343,6 +364,7 @@
       "errorCodes": [
         "E_BAD_CUT",
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_HOLE_ADDED",
         "E_ONE_WAY",
         "E_OVERLAP",
@@ -359,6 +381,7 @@
       ],
       "errorCodes": [
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_ESTIMATE",
         "E_ROUND_DOWN",
         "E_UNIT_LENGTH",
@@ -373,6 +396,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_ESTIMATE",
         "E_HOLE_IGNORED",
         "E_PERIMETER",
@@ -388,6 +412,7 @@
       ],
       "errorCodes": [
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_HOLE_ADDED",
         "E_INVERSE",
         "E_STRATEGY_SCOPE"
@@ -401,6 +426,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_INVERSE",
         "E_STRATEGY_SCOPE"
       ]
@@ -427,6 +453,7 @@
         "G6-MAT-18"
       ],
       "errorCodes": [
+        "E_CALC",
         "E_NO_HALF",
         "E_ONE_EXAMPLE"
       ]
@@ -443,6 +470,7 @@
       "errorCodes": [
         "E_BAD_CUT",
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_ESTIMATE",
         "E_EXTRA_DATA",
         "E_HOLE_ADDED",
@@ -503,6 +531,7 @@
       "errorCodes": [
         "E_ADD_SIDES",
         "E_BOUNDING_BOX",
+        "E_CALC",
         "E_HOLE_ADDED",
         "E_HOLE_IGNORED",
         "E_INVERSE",

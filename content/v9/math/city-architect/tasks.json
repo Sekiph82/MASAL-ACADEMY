@@ -1065,7 +1065,7 @@
    ],
    "feedback": {
     "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
-    "E_CALC": "Yöntem doğru, çarpım yanlış. Sıra × sıradaki kare çarpımını yeniden yap; istersen sıraları tek tek döşeyip say.",
+    "E_CALC": "Döndürmek parseli büyütmez: aynı kareler yalnız başka yöne dizilir. 12 sıra × 7 kare = 7 sıra × 12 kare = 84 m². 12 × 12 olsaydı yeni kareler eklenmesi gerekirdi.",
     "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
    },
    "repair": {

@@ -300,7 +300,8 @@
   }
   function fail(S, st, code, extra = {}) {
     const T = task(S); const L = level(S);
-    const c = code && T.codes.includes(code) ? code : pickCode(T, L, extra.pref || PREF[st.kind]);
+    // tuzak dışı yanlış sayı bir kavram yanılgısına atanmaz: işlem hatası (E_CALC) sayılır, dünya yalnız gerçek hatayı gösterir
+    const c = code && T.codes.includes(code) ? code : extra.generic && !code ? 'E_CALC' : pickCode(T, L, extra.pref || PREF[st.kind]);
     attempt(S, st.id, false, c, extra.response ?? '');
     const own = extra.generic ? null : content(S).feedback?.[c];
     S.feedback = extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${c}`, tone: 'warn', code: c };
@@ -335,7 +336,7 @@
       S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
       // Onarım zorunlu: sonraki seviye açılmaz. Önce hatanın öğretici seviyesi, sonra aynı seviye yeni ölçülerle.
       const ri = S.repair ? LEVELS.findIndex((l) => l.id === S.repair.levelId) : -1;
-      if (ri >= 0 && ri !== S.li && !S.after) { S.after = { retake: S.li }; startLevel(S, ri); S.feedback = { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title } }; return; }
+      if (ri >= 0 && ri !== S.li && !S.after) { S.after = { retake: S.li }; S.retake[LEVELS[ri].id] = (S.retake[LEVELS[ri].id] || 0) + 1; startLevel(S, ri); /* onarım da yeni ölçülerle */ S.feedback = { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title } }; return; }
       startLevel(S, S.li); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return;
     }
     if (S.after && S.after.retake != null && S.after.retake !== S.li) { const r = S.after.retake; S.after = null; startLevel(S, r); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return; }
@@ -421,7 +422,7 @@
         }
         if (S.taskHint < maxHint(S)) acts.push({ id: 'hint', type: 'hint' });
         const L = level(S);
-        if (L.part === 'learn' && S.ti === 0 && S.si === 0 && LEVELS[S.li + 1]?.part === 'master') acts.push({ id: 'skip', type: 'skip' });
+        if (L.part === 'learn' && !S.after && !(S.retake && S.retake[L.id]) && S.ti === 0 && S.si === 0 && LEVELS[S.li + 1]?.part === 'master') acts.push({ id: 'skip', type: 'skip' });
         if (S.repair && S.repair.levelId && LEVELS.findIndex((l) => l.id === S.repair.levelId) <= S.unlocked) acts.push({ id: 'repair', type: 'repair' });
       }
       acts.push({ id: 'listen', idle: true });
