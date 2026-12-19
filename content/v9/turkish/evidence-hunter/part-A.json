@@ -1605,7 +1605,7 @@
        },
        {
         "id": "o2",
-        "text": "Ece'nin davranışı bana hoş gelmeli.",
+        "text": "Ece'nin dekor için yaptığı davranış bana hoş gelmeli.",
         "error": "E_TASTE",
         "why": "Hoşa gitmek bir beğenidir; başka biri aynı davranışı hoş bulmayabilir. Cetvel herkes için aynı ölçmeli."
        },
@@ -1897,7 +1897,7 @@
        },
        {
         "id": "o2",
-        "text": "Seçimi bence en sevimli aday kazanmalıdır.",
+        "text": "Seçimi bence sınıftaki en sevimli ve en güler yüzlü aday kazanmalıdır.",
         "error": "E_TASTE",
         "why": "Kimi sevimli bulduğun bir beğenidir; Kerem'in sayımı doğru yapıp yapmadığını ölçmez."
        },
@@ -2527,7 +2527,7 @@
        },
        {
         "id": "o2",
-        "text": "Afiş renkli ve dikkat çekici olmalıdır.",
+        "text": "Afiş renkli, dikkat çekici ve uzaktan okunabilir olmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu ölçüt afişin görünüşünü ölçer; Berk'in davranışının dürüst olup olmadığını ölçmez."
        },
@@ -2735,7 +2735,7 @@
        },
        {
         "id": "o2",
-        "text": "Yarışma kuralına göre her öğrenci afişini kendisi çizmelidir.",
+        "text": "Yarışma kuralına göre her öğrenci afişini kimseden yardım almadan kendisi çizmelidir.",
         "error": "E_CRITERION",
         "why": "Bu kural Berk'in afişini ölçer; işaretli unsur Nil'in davranışı."
        },
@@ -2955,7 +2955,7 @@
        },
        {
         "id": "o3",
-        "text": "En hızlı koşan, en çok alkışı hak eder.",
+        "text": "En hızlı koşan ve birinci gelen, en çok alkışı hak eder.",
         "error": "E_CRITERION",
         "why": "Bu ölçüt hızla ilgilidir; Selim'in durup yardım etmesini ölçmez."
        }
@@ -3597,7 +3597,7 @@
        },
        {
         "id": "o2",
-        "text": "Bayram harçlığı biriktirilip okul eşyasına harcanmalıdır.",
+        "text": "Bayram harçlığı harcanmadan biriktirilmeli, sonra okul eşyası almak için kullanılmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu ölçüt harçlığın nasıl harcanacağını ölçer; dedenin Rıza'ya davranışını ölçmez."
        },
@@ -3810,7 +3810,7 @@
        },
        {
         "id": "o3",
-        "text": "Gezi yeri her zaman müze olmalıdır.",
+        "text": "Okul gezilerinde gidilecek yer her zaman bir müze olmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu ölçüt gezi yerini ölçer; görüşü değil."
        }
@@ -4013,7 +4013,7 @@
        },
        {
         "id": "o2",
-        "text": "Yarışlar seyirciler için heyecanlı olmalıdır.",
+        "text": "Şenlikteki yarışlar, izleyen seyirciler için heyecanlı ve eğlenceli olmalıdır.",
         "error": "E_CRITERION",
         "why": "Heyecan, yazarın kendi gerekçesidir; öneriyi dışarıdan ölçen bir ilke değil. Çocukların katılma hakkını ölçmez."
        },
@@ -4110,13 +4110,13 @@
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Yalnız aynı parkurdaki seçmeyi görmüşsün; 5. ve 7. cümlelerdeki uymayan buluntular dışarıda kaldı."
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Tepside 'uyar' gözünde de bir buluntu var: Seçmeler herkes için aynı parkurda yapılacak."
        }
@@ -4255,7 +4255,7 @@
        },
        {
         "id": "o2",
-        "text": "Bir örnek ne kadar uzunsa o kadar iyidir.",
+        "text": "Bir örnek ne kadar uzunsa, ne kadar çok satır tutuyorsa o kadar iyidir.",
         "error": "E_CRITERION",
         "why": "Uzunluk örneğin görüşle ilgisini ölçmez."
        },
@@ -4817,13 +4817,13 @@
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "5. ve 6. cümlelerdeki uymayan buluntular dışarıda kalmış."
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "3. ve 4. cümlelerdeki buluntular ölçüte uyuyor."
        }
@@ -4972,7 +4972,7 @@
        },
        {
         "id": "o3",
-        "text": "Batu ile Simge bana çok başarılı göründü.",
+        "text": "Batu ile Simge, yazıda anlatılan öğrenciler arasında bana en başarılıları gibi göründü.",
         "error": "E_TASTE",
         "why": "Bu bir izlenim; ölçüt değildir."
        },
@@ -5201,7 +5201,7 @@
        },
        {
         "id": "o2",
-        "text": "Şiiri sesi en gür olan okumalıdır.",
+        "text": "Şiiri herkesin önünde, sesi en gür ve en güçlü olan kampçı okumalıdır.",
         "error": "E_CRITERION",
         "why": "Bu, Efe'nin kendi gerekçesi; kurulun koyduğu kuralı değil, bir kişinin tercihini anlatıyor."
        },
@@ -5292,13 +5292,13 @@
        },
        {
         "id": "v2",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "6. karttaki düzeltme de tepsiye girmeli; o buluntu 'uyar' gözünde."
        },
        {
         "id": "v3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "3. ve 4. karttaki buluntular 'uymaz' gözünde."
        }
@@ -5418,12 +5418,12 @@
       "options": [
        {
         "id": "o1",
-        "text": "Büyükleri ziyaret ederken onlara zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.",
+        "text": "Ziyarette büyüklere zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.",
         "correct": true
        },
        {
         "id": "o2",
-        "text": "Gezilerde mutlaka hatıra fotoğrafı çekilmelidir.",
+        "text": "Gezilerde ve ziyaretlerde mutlaka herkesin bulunduğu bir hatıra fotoğrafı çekilmelidir.",
         "error": "E_CRITERION",
         "why": "Bu ölçüt fotoğraf çekmeyi bir kural yapıyor; ziyaretin büyüklere saygıyla yapılıp yapılmadığını ölçmez."
        },
@@ -5534,7 +5534,7 @@
      },
      "criterion": {
       "source": "toplumsal",
-      "text": "Büyükleri ziyaret ederken onlara zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.",
+      "text": "Ziyarette büyüklere zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.",
       "basis": "toplumsal kural; s. 43 ölçüt örnekleri"
      },
      "finds": [
@@ -6659,13 +6659,13 @@
        },
        {
         "id": "v2",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "3. cümledeki uyan buluntu dışarıda kalmış."
        },
        {
         "id": "v3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "5. ve 6. cümlelerdeki uymayan buluntular dışarıda kalmış."
        }
@@ -6797,13 +6797,13 @@
        },
        {
         "id": "o3",
-        "text": "Pano renkli olursa daha çok okunur.",
+        "text": "Pano renkli kâğıtlarla süslenirse yazılar daha çok okunur.",
         "error": "E_CRITERION",
         "why": "Panonun görünüşü görüşün içeriğini ölçmez."
        },
        {
         "id": "o4",
-        "text": "Bu yazıyı okumak bana keyif verdi.",
+        "text": "Bu yazıyı okumak bana keyif verdi, yazarın düşüncelerini çok sevdim.",
         "error": "E_TASTE",
         "why": "Keyif almak bir beğenidir."
        }
@@ -6889,7 +6889,7 @@
       "options": [
        {
         "id": "v1",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "correct": true
        },
        {
@@ -6900,7 +6900,7 @@
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Bütün buluntular 'uyar' gözünde."
        }
@@ -7058,7 +7058,7 @@
        },
        {
         "id": "o4",
-        "text": "Mert'in notları bana samimi geldi.",
+        "text": "Mert'in yazdığı notlar bana çok samimi ve içten geldi.",
         "error": "E_TASTE",
         "why": "Bir izlenim ölçüt değildir."
        }
@@ -7489,12 +7489,12 @@
       "options": [
        {
         "id": "o1",
-        "text": "Şenlik kuruluna göre gönüllüler masalarından ayrılmamalı ve her çocuğa sırayla oynama fırsatı vermelidir.",
+        "text": "Şenlik kuruluna göre gönüllüler masadan ayrılmamalı, her çocuğa sırayla oynama fırsatı vermelidir.",
         "correct": true
        },
        {
         "id": "o2",
-        "text": "Gönüllüler yorulunca istedikleri zaman mola verebilir.",
+        "text": "Gönüllüler yorulunca, masada başka kimse olmasa bile istedikleri zaman mola verebilir.",
         "error": "E_CRITERION",
         "why": "Bu kurulun kuralı değil; dosyadaki kural masadan ayrılmamayı istiyor."
        },
@@ -7591,13 +7591,13 @@
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "5. cümledeki uymayan buluntu dışarıda kalmış."
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Tek bir buluntudan bütün güne yargı çıkarılmış; 3. ve 4. cümleler uyuyor."
        }
@@ -7634,7 +7634,7 @@
      },
      "criterion": {
       "source": "kural",
-      "text": "Şenlik kuruluna göre gönüllüler masalarından ayrılmamalı ve her çocuğa sırayla oynama fırsatı vermelidir.",
+      "text": "Şenlik kuruluna göre gönüllüler masadan ayrılmamalı, her çocuğa sırayla oynama fırsatı vermelidir.",
       "basis": "kurmaca şenlik kurulu notu (2. cümle)"
      },
      "finds": [
@@ -7952,7 +7952,7 @@
        },
        {
         "id": "q3",
-        "text": "Ece hangi kitabı okuyordu?",
+        "text": "Ece o sırada hangi kitabı okuyordu, kitap kimindi?",
         "error": "E_QUERY",
         "why": "Yüzeysel bir ayrıntı; davranışın etkisini sorgulamıyor."
        }
@@ -8161,7 +8161,7 @@
        },
        {
         "id": "q2",
-        "text": "Forumda kaç öğrenci yazı yazıyor?",
+        "text": "Okul forumunda her gün kaç öğrenci yazı yazıyor?",
         "error": "E_QUERY",
         "why": "Cevabı ne metinde ne kartta var; kuralın gerekçesini de yoklamıyor."
        },
@@ -8242,13 +8242,13 @@
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "5. cümledeki uygulama dışarıda kalmış."
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "3. ve 4. cümlelerdeki uygulamalar dışarıda kalmış."
        }
@@ -8672,13 +8672,13 @@
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "5. cümle dışarıda kalmış."
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "3. ve 4. cümleler dışarıda kalmış."
        }
@@ -9384,12 +9384,12 @@
       "options": [
        {
         "id": "v1",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "correct": true
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "Tepside 'uyar' gözünde buluntu yok."
        },
@@ -9787,7 +9787,7 @@
        },
        {
         "id": "q2",
-        "text": "Yazar kaç tane kart yazdı?",
+        "text": "Yazar bu yıl büyüklerine kaç tane kart yazdı?",
         "error": "E_QUERY",
         "why": "Cevabı metinde yok ve görüşü yoklamıyor."
        },
@@ -9851,13 +9851,13 @@
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "6. cümledeki genelleme dışarıda kalmış."
        },
        {
         "id": "v3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "3. ve 4. cümlelerdeki uyan buluntular dışarıda kalmış."
        }
@@ -10039,7 +10039,7 @@
        },
        {
         "id": "q3",
-        "text": "Nehir hangi boyaları kullanıyor?",
+        "text": "Nehir çizimlerinde hangi boyaları kullanıyor?",
         "error": "E_QUERY",
         "why": "Davranışla ilgisiz, yüzeysel bir soru."
        }
@@ -10087,12 +10087,12 @@
       "options": [
        {
         "id": "v1",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "correct": true
        },
        {
         "id": "v2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "Tepside 'uyar' gözünde buluntu yok; grubu hızlandırmak istemek davranışı ölçüte uygun yapmaz."
        },

@@ -2885,13 +2885,13 @@
        },
        {
         "id": "b",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "Tepside “adını hiç anmadı” buluntusu uymaz gözünde; tümüyle olumlu levha devrilir."
        },
        {
         "id": "c",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Tepside iki buluntu uyar gözünde; tümüyle olumsuz levha da devrilir."
        }
@@ -3805,7 +3805,7 @@
       "options": [
        {
         "id": "a",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "correct": true
        },
        {
@@ -3816,7 +3816,7 @@
        },
        {
         "id": "c",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "Üç buluntu da uymaz gözünde; olumlu levha devrilir."
        }
@@ -4081,7 +4081,7 @@
       "options": [
        {
         "id": "a",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "correct": true
        },
        {
@@ -4092,7 +4092,7 @@
        },
        {
         "id": "c",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Üç örnek de görüşe uyuyor; olumsuz levha devrilir."
        }
@@ -4699,7 +4699,7 @@
        },
        {
         "id": "b",
-        "text": "Bağış yapmak bence çok güzel bir duygu.",
+        "text": "Bağış yapmak bence çok güzel bir duygu; insanın içini sevinçle ısıtıyor.",
         "error": "E_GROUND",
         "why": "Duygu herkes için aynı değildir; dosyadaki ihtiyacı gösteren kart dayanak olur."
        },
@@ -5251,7 +5251,7 @@
        },
        {
         "id": "c",
-        "text": "Kütüphane hafta içi akşam altıda kapanmalıdır.",
+        "text": "Kütüphane hafta içi akşam altıda, hafta sonu ise öğlen kapanmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu kural kütüphanenin saatini ölçer, Berk’in işi paylaştırma biçimini değil."
        },
@@ -5588,13 +5588,13 @@
        },
        {
         "id": "b",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Nazik düzeltme ve özür uyar gözünde; tümüyle olumsuz levha devrilir."
        },
        {
         "id": "c",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "Fotoğraf buluntusu uymaz gözünde; tümüyle olumlu levha devrilir."
        }
@@ -5731,7 +5731,7 @@
        },
        {
         "id": "b",
-        "text": "Kuzey blogunu kaç yaşında yazmaya başladı?",
+        "text": "Kuzey blogunu kaç yaşında, hangi şehirde yazmaya başladı?",
         "error": "E_QUERY",
         "why": "Başlıkla ilgisi yok; cevabı da yazıda bulunmuyor."
        },
@@ -5749,18 +5749,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Başlık içeriğe uymuyor: yazı, telefonun uzaktaki bir arkadaşla bağı sürdürdüğünü anlatıyor.",
+        "text": "Başlık içeriğe uymuyor: yazı, telefonun uzaktaki arkadaşla bağı sürdürdüğünü anlatıyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Başlık uygun, çünkü dikkat çekici.",
+        "text": "Başlık uygun, çünkü dikkat çekici; okurda yazıyı okuma merakı uyandırıyor.",
         "error": "E_TITLE",
         "why": "Dikkat çekmek içeriği yansıtmak demek değildir."
        },
        {
         "id": "c",
-        "text": "Başlık uygun, çünkü yazıda telefon geçiyor.",
+        "text": "Başlık uygun, çünkü yazıda telefon geçiyor ve Ada telefonla görüşüyor.",
         "error": "E_LEAP",
         "why": "Telefon geçiyor ama yazı yalnızlaştırdığını değil, yakınlaştırdığını söylüyor."
        }
@@ -5907,7 +5907,7 @@
        },
        {
         "id": "b",
-        "text": "Yazar hangi şehirden taşınmış?",
+        "text": "Yazar daha önce hangi şehirden taşınmış?",
         "error": "E_QUERY",
         "why": "Görüşle ilgisi yok; cevabı mektupta yok."
        },
@@ -5925,12 +5925,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Hem olumlu hem olumsuz: rehberlik yeni öğrenciyi yalnız bırakmıyor, ama seçim koşulu bazı öğrencileri dışlıyor.",
+        "text": "Hem olumlu hem olumsuz: rehberlik yeni öğrenciyi yalnız bırakmıyor, ama seçim koşulu bazılarını dışlıyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Olumlu: yazar iyi niyetli.",
+        "text": "Olumlu: yazar iyi niyetli, yeni gelenlerin yalnız kalmasını hiç istemiyor ve onları düşünüyor.",
         "error": "E_ONESIDED",
         "why": "Seçim koşulu ölçüte uymuyor; onu görmezden gelen yargı tek yanlı olur."
        },
@@ -6428,7 +6428,7 @@
       "options": [
        {
         "id": "a",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "correct": true
        },
        {
@@ -6439,7 +6439,7 @@
        },
        {
         "id": "c",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "İki buluntu da uyar gözünde."
        }
@@ -6870,13 +6870,13 @@
        },
        {
         "id": "b",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "4. cümle eksiği hiç söylememeyi öneriyor; bu ölçüte uymuyor."
        },
        {
         "id": "c",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Mina ve sınıf başkanı örnekleri ölçüte uyuyor."
        }
@@ -7741,18 +7741,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Dürüst bir insan, kimse görmese de haksız bir üstünlük elde etmeye çalışmaz ve doğruyu söyler.",
+        "text": "Dürüst kişi, kimse görmese de haksız üstünlük aramaz ve doğruyu söyler.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Kaan bana çok akıllı biri gibi geldi.",
+        "text": "Kaan bana sınıftaki herkesten daha akıllı ve çalışkan biri gibi geldi.",
         "error": "E_TASTE",
         "why": "Bir izlenim ölçüt değildir."
        },
        {
         "id": "c",
-        "text": "Sınav kâğıtları kalın zarflarda saklanmalıdır.",
+        "text": "Sınav kâğıtları, kimse göremesin diye kalın zarflarda ve kilitli dolaplarda saklanmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu kural kâğıtların saklanmasını ölçer, Kaan’ın davranışını değil."
        },
@@ -7866,13 +7866,13 @@
        },
        {
         "id": "b",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "Övünme davranışı ölçüte uymuyor."
        },
        {
         "id": "c",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Üç davranış ölçüte uyuyor."
        }
@@ -8031,13 +8031,13 @@
        },
        {
         "id": "b",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Ceren Taş örneği görüşü desteklemiyor; onu görmezden gelen yargı tek yanlı."
        },
        {
         "id": "c",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "İki örnek görüşü gösteriyor."
        }
@@ -8128,7 +8128,7 @@
        },
        {
         "id": "d",
-        "text": "Öğrenciler kitapları daha hızlı okumalıdır.",
+        "text": "Öğrenciler kitaplıktan aldıkları kitapları daha hızlı okuyup zamanında geri getirmelidir.",
         "error": "E_ELEMENT",
         "why": "Bu ölçüt okurları değerlendirir; değerlendirilen görevlinin kuralı uygulama biçimi."
        }
@@ -8467,7 +8467,7 @@
        },
        {
         "id": "c",
-        "text": "Yazar neden yazdı?",
+        "text": "Yazar bu mektubu en başta neden yazmak istedi?",
         "error": "E_QUERY",
         "why": "Yüzeysel bir soru; sorgulanacak yönü belirtmiyor."
        }
@@ -8574,18 +8574,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Metinde balın kendisinden mi, yoksa başka bir şeyden mi söz ediliyor?",
+        "text": "Metin balı mı, yoksa başka bir şeyi mi anlatıyor?",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Başlık kaç sözcükten oluşuyor?",
+        "text": "Başlık kaç sözcükten oluşuyor ve hangi sözcükle başlıyor?",
         "error": "E_TITLE",
         "why": "Başlığın uzunluğu değil, içeriğe uyup uymadığı sorgulanır."
        },
        {
         "id": "c",
-        "text": "Arılar hangi çiçeği sever?",
+        "text": "Arılar bal yapmak için en çok hangi çiçeği sever?",
         "error": "E_QUERY",
         "why": "Bu soru başlıkla ilgili değil; cevabı da metinde yok."
        }
@@ -8602,7 +8602,7 @@
        },
        {
         "id": "b",
-        "text": "Başlık uygun, çünkü “tatlı” sözcüğü ilgi çekiyor.",
+        "text": "Başlık uygun, çünkü “tatlı” sözcüğü okurun ilgisini çekiyor ve merak uyandırıyor.",
         "error": "E_TITLE",
         "why": "İlgi çekmek içeriği yansıtmak demek değildir."
        },
@@ -8698,7 +8698,7 @@
        },
        {
         "id": "b",
-        "text": "Pano hangi duvarda asılı?",
+        "text": "Pano okulun hangi duvarında ve hangi katta asılı?",
         "error": "E_QUERY",
         "why": "Görüşle ilgisi yok."
        },
@@ -8716,7 +8716,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Hem olumlu hem olumsuz: pano paylaşımı artırmış ama bir not bir arkadaşı üzmüş.",
+        "text": "Hem olumlu hem olumsuz: pano paylaşımı artırmış, ama bir not arkadaşı üzmüş.",
         "correct": true
        },
        {
@@ -8727,7 +8727,7 @@
        },
        {
         "id": "c",
-        "text": "Olumsuz: bu yazıyı yazan çok düşüncesiz.",
+        "text": "Olumsuz: bu yazıyı yazan çok düşüncesiz biri, arkadaşlarının ne hissettiğini hiç umursamıyor.",
         "error": "E_HARSH",
         "why": "Eleştiri kişiye değil görüşe yönelir."
        }
@@ -8827,7 +8827,7 @@
        },
        {
         "id": "b",
-        "text": "Şenlik alanı geçen yıldan ne kadar büyük?",
+        "text": "Şenlik alanı geçen yılkinden ne kadar daha büyük?",
         "error": "E_QUERY",
         "why": "Alanın büyüklüğü tarihin uygun olup olmadığını sınamaz."
        },
@@ -8850,7 +8850,7 @@
        },
        {
         "id": "b",
-        "text": "Olumlu: şenliğe daha geniş bir alan ayrılmış.",
+        "text": "Olumlu: şenliğe geçen yıla göre daha geniş bir alan ayrılmış, herkes rahat edecek.",
         "error": "E_IRRELEVANT",
         "why": "Alanın genişliği tarihin uygunluğuyla ilgili değil."
        },

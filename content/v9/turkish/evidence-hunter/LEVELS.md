@@ -41,7 +41,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Ortak bir iş için kendi rahatından vazgeçmek fedakârlıktır.
-    - ✘ Ece'nin davranışı bana hoş gelmeli. — `E_TASTE`: Hoşa gitmek bir beğenidir; başka biri aynı davranışı hoş bulmayabilir. Cetvel herkes için aynı ölçmeli.
+    - ✘ Ece'nin dekor için yaptığı davranış bana hoş gelmeli. — `E_TASTE`: Hoşa gitmek bir beğenidir; başka biri aynı davranışı hoş bulmayabilir. Cetvel herkes için aynı ölçmeli.
     - ✘ Gösteri tam saatinde başlamalıdır. — `E_CRITERION`: Saat kuralı gösterinin düzenini ölçer; Ece'nin dekor işine gönüllü olmasını ölçmez.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ satranç kulübü saatini bırakıp
@@ -99,7 +99,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Seçim yönergesine göre oylar herkesin önünde, açıkça sayılmalıdır.
-    - ✘ Seçimi bence en sevimli aday kazanmalıdır. — `E_TASTE`: Kimi sevimli bulduğun bir beğenidir; Kerem'in sayımı doğru yapıp yapmadığını ölçmez.
+    - ✘ Seçimi bence sınıftaki en sevimli ve en güler yüzlü aday kazanmalıdır. — `E_TASTE`: Kimi sevimli bulduğun bir beğenidir; Kerem'in sayımı doğru yapıp yapmadığını ölçmez.
     - ✘ Küsen arkadaşlar hemen barışmalıdır. — `E_CRITERION`: Bu ölçüt 7. cümledeki küslükle ilgilidir; işaretli unsur oy sayımı.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ herkesin duyacağı şekilde okudu
@@ -231,7 +231,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Başkasının emeğini kendi emeğiymiş gibi göstermemek dürüstlüktür.
-    - ✘ Afiş renkli ve dikkat çekici olmalıdır. — `E_CRITERION`: Bu ölçüt afişin görünüşünü ölçer; Berk'in davranışının dürüst olup olmadığını ölçmez.
+    - ✘ Afiş renkli, dikkat çekici ve uzaktan okunabilir olmalıdır. — `E_CRITERION`: Bu ölçüt afişin görünüşünü ölçer; Berk'in davranışının dürüst olup olmadığını ölçmez.
     - ✘ Berk'in afişi bence çok hoş. — `E_TASTE`: Hoş bulmak bir beğenidir, ölçüt değildir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ dergideki afişi ince kâğıda geçirip üzerinden çizdi
@@ -268,7 +268,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Bir arkadaşın hatasını onu başkalarının önünde küçük düşürmeden söylemek saygıdır.
-    - ✘ Yarışma kuralına göre her öğrenci afişini kendisi çizmelidir. — `E_CRITERION`: Bu kural Berk'in afişini ölçer; işaretli unsur Nil'in davranışı.
+    - ✘ Yarışma kuralına göre her öğrenci afişini kimseden yardım almadan kendisi çizmelidir. — `E_CRITERION`: Bu kural Berk'in afişini ölçer; işaretli unsur Nil'in davranışı.
     - ✘ Nil bana çok cesur göründü. — `E_TASTE`: Bir izlenim ya da beğeni ölçüt değildir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ onunla baş başa konuştu
@@ -307,7 +307,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
   - Adım 1 (Ölçüt) · secim
     - ✔ Zor durumdaki birine, kendi kazancından vazgeçerek yardım etmek fedakârlıktır.
     - ✘ Koşucular çizgili parkurun dışına çıkmamalıdır. — `E_CRITERION`: Parkur kuralı Tuna'nın kestirmesini ölçer; Selim'in yardımını ölçmez.
-    - ✘ En hızlı koşan, en çok alkışı hak eder. — `E_CRITERION`: Bu ölçüt hızla ilgilidir; Selim'in durup yardım etmesini ölçmez.
+    - ✘ En hızlı koşan ve birinci gelen, en çok alkışı hak eder. — `E_CRITERION`: Bu ölçüt hızla ilgilidir; Selim'in durup yardım etmesini ölçmez.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ yere düşen Ayşe'yi görünce durdu
     - ✔ Ayşe'nin kalkmasına yardım etti
@@ -422,7 +422,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Dışarıda kalan birini aramıza katmak ve elimizdekini onunla paylaşmak yardımlaşmadır.
-    - ✘ Bayram harçlığı biriktirilip okul eşyasına harcanmalıdır. — `E_CRITERION`: Bu ölçüt harçlığın nasıl harcanacağını ölçer; dedenin Rıza'ya davranışını ölçmez.
+    - ✘ Bayram harçlığı harcanmadan biriktirilmeli, sonra okul eşyası almak için kullanılmalıdır. — `E_CRITERION`: Bu ölçüt harçlığın nasıl harcanacağını ölçer; dedenin Rıza'ya davranışını ölçmez.
     - ✘ Anılar komik olduğu için hoşuma gider. — `E_TASTE`: Komik bulmak bir beğenidir, ölçüt değildir.
     - ✘ Mahalleliler yeni komşularını tanımalıdır. — `E_ELEMENT`: Bu ölçüt mahallelinin davranışını ölçer; işaretli unsur dedenin davranışı.
   - Adım 2 (İnceleme) · yazma
@@ -467,7 +467,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
   - Adım 1 (Ölçüt) · secim
     - ✔ Ortak bir karar, ondan etkilenen herkesin görüşü alınarak verilir.
     - ✘ Yazı uzun ve ilginç olmalıdır. — `E_TASTE`: İlginç bulmak bir beğenidir; görüşün içeriğini ölçmez.
-    - ✘ Gezi yeri her zaman müze olmalıdır. — `E_CRITERION`: Bu ölçüt gezi yerini ölçer; görüşü değil.
+    - ✘ Okul gezilerinde gidilecek yer her zaman bir müze olmalıdır. — `E_CRITERION`: Bu ölçüt gezi yerini ölçer; görüşü değil.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ derslerde hiç söz almayan arkadaşlarımız da oy verdi
     - ✔ isteyen herkes önerisini anlattı
@@ -503,7 +503,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Bir çocuk şenliğinde her çocuğa katılma fırsatı eşit biçimde tanınmalıdır.
-    - ✘ Yarışlar seyirciler için heyecanlı olmalıdır. — `E_CRITERION`: Heyecan, yazarın kendi gerekçesidir; öneriyi dışarıdan ölçen bir ilke değil. Çocukların katılma hakkını ölçmez.
+    - ✘ Şenlikteki yarışlar, izleyen seyirciler için heyecanlı ve eğlenceli olmalıdır. — `E_CRITERION`: Heyecan, yazarın kendi gerekçesidir; öneriyi dışarıdan ölçen bir ilke değil. Çocukların katılma hakkını ölçmez.
     - ✘ Çuval yarışı bence sıkıcı bir oyun. — `E_TASTE`: Sıkıcı bulmak bir beğenidir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ herkesin önünde, aynı parkurda yapsın
@@ -517,8 +517,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
     - ✘ geçemeyenler kenardan alkışlasın → ölçüte uyar — `E_COMPARE`: Kenardan alkışlamak katılmak değildir; çoğu çocuk yarışmadan kalır.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: Yalnız aynı parkurdaki seçmeyi görmüşsün; 5. ve 7. cümlelerdeki uymayan buluntular dışarıda kaldı.
-    - ✘ olumsuz — `E_LEAP`: Tepside 'uyar' gözünde de bir buluntu var: Seçmeler herkes için aynı parkurda yapılacak.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Yalnız aynı parkurdaki seçmeyi görmüşsün; 5. ve 7. cümlelerdeki uymayan buluntular dışarıda kaldı.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Tepside 'uyar' gözünde de bir buluntu var: Seçmeler herkes için aynı parkurda yapılacak.
   - ⛏ **Kazı:**
     - unsur (görüş): “Yarışmaya yalnız seçmeleri geçen en hızlı on öğrenci katılsın” (cümle 2)
     - ölçüt (toplumsal kural): “Bir çocuk şenliğinde her çocuğa katılma fırsatı eşit biçimde tanınmalıdır.” _(toplumsal kural; s. 43 ölçüt örnekleri; adalet değeri (2. tema))_
@@ -545,7 +545,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Bir görüşü desteklemek için seçilen örnek, görüşte söz edilen durumu göstermelidir.
-    - ✘ Bir örnek ne kadar uzunsa o kadar iyidir. — `E_CRITERION`: Uzunluk örneğin görüşle ilgisini ölçmez.
+    - ✘ Bir örnek ne kadar uzunsa, ne kadar çok satır tutuyorsa o kadar iyidir. — `E_CRITERION`: Uzunluk örneğin görüşle ilgisini ölçmez.
     - ✘ Müze gezisi en eğlenceli gezidir. — `E_TASTE`: Eğlenceli bulmak bir beğenidir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ derslerde hiç söz almayan arkadaşlarımız da oy verdi
@@ -640,8 +640,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
     - ✘ büyükler anlatırken nazikçe kalkılsın → ölçüte uyar — `E_COMPARE`: 'Nazikçe' sözü kibar görünse de, büyükler anlatırken kalkmak onlara zaman ayırmamak ve saygıyı zayıflatmaktır.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: 5. ve 6. cümlelerdeki uymayan buluntular dışarıda kalmış.
-    - ✘ olumsuz — `E_LEAP`: 3. ve 4. cümlelerdeki buluntular ölçüte uyuyor.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: 5. ve 6. cümlelerdeki uymayan buluntular dışarıda kalmış.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: 3. ve 4. cümlelerdeki buluntular ölçüte uyuyor.
   - ⛏ **Kazı:**
     - unsur (görüş): “bayram sabahı sokağımızda bütün komşuların katılacağı ortak bir kahvaltı yapılmalı” (cümle 2)
     - ölçüt (toplumsal kural): “Bayramda komşularla bir araya gelip paylaşmak ve büyüklere zaman ayırıp saygı göstermek toplumsal bir gelenektir.” _(toplumsal kural; s. 43 ölçüt örnekleri)_
@@ -670,7 +670,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22
   - Adım 1 (Ölçüt) · secim
     - ✔ Bir görüşü desteklemek için seçilen örnek, görüşte söz edilen durumu göstermelidir.
     - ✘ Bir köşeye en ünlü öğrenciler konmalıdır. — `E_CRITERION`: Ünlü olmak, örneğin görüşle ilgisini ölçmez.
-    - ✘ Batu ile Simge bana çok başarılı göründü. — `E_TASTE`: Bu bir izlenim; ölçüt değildir.
+    - ✘ Batu ile Simge, yazıda anlatılan öğrenciler arasında bana en başarılıları gibi göründü. — `E_TASTE`: Bu bir izlenim; ölçüt değildir.
     - ✘ Koşu ve matematik dersleri önemlidir. — `E_CRITERION`: Bu ölçüt derslerin önemini ölçer; örnekleri değil.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ üç yıldır birinci olan Batu
@@ -718,7 +718,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.Y.6.11
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Kamp kuruluna göre isteyen herkes seçmeye katılabilmeli, seçmeyi öğretmenler yapmalıdır.
-    - ✘ Şiiri sesi en gür olan okumalıdır. — `E_CRITERION`: Bu, Efe'nin kendi gerekçesi; kurulun koyduğu kuralı değil, bir kişinin tercihini anlatıyor.
+    - ✘ Şiiri herkesin önünde, sesi en gür ve en güçlü olan kampçı okumalıdır. — `E_CRITERION`: Bu, Efe'nin kendi gerekçesi; kurulun koyduğu kuralı değil, bir kişinin tercihini anlatıyor.
     - ✘ Doruk'u sevimli buldum. — `E_TASTE`: Sevimli bulmak bir beğenidir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ listeye yalnız onun adını yazdım
@@ -731,8 +731,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.Y.6.11
     - ✘ listeyi panoya astı, isteyenleri ekledi → ölçüte uymaz — `E_COMPARE`: Uyarıdan sonra listeyi herkese açmak kurala uyar.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumsuz — `E_ONESIDED`: 6. karttaki düzeltme de tepsiye girmeli; o buluntu 'uyar' gözünde.
-    - ✘ olumlu — `E_LEAP`: 3. ve 4. karttaki buluntular 'uymaz' gözünde.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: 6. karttaki düzeltme de tepsiye girmeli; o buluntu 'uyar' gözünde.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: 3. ve 4. karttaki buluntular 'uymaz' gözünde.
     - _Gösterilen:_ Toprak'ın raporu: Efe'nin şiir okuyucusu listesini hazırlama biçimini, kamp kurulunun 'isteyen herkes seçmeye katılabilir' kararına göre değerlendirdim. Efe önce 'listeye yalnız onun adını yazdım' ve 'seçmeye gerek görmedim' demiş; bu iki davranış karara uymuyor. Uyarıdan sonra ise 'listeyi panoya astı ve isteyenlerin adını ekledi'; bu davranış karara uyuyor. Bu yüzden Efe'nin davranışı hem olumlu hem olumsuz: Başta kurala uymadı, uyarılınca hatasını düzeltti.
   - ⛏ **Kazı:**
     - unsur (davranış): “listeye yalnız onun adını yazdım” (cümle 3)
@@ -756,8 +756,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.Y.6.11
 - **Kanıt:** cümle [1, 4, 5, 6] (0 = başlık; 100+ = ikinci metin) — “Sınıf, bayramın ikinci günü Çınaraltı Huzurevi'ni ziyaret edecek”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
-    - ✔ Büyükleri ziyaret ederken onlara zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.
-    - ✘ Gezilerde mutlaka hatıra fotoğrafı çekilmelidir. — `E_CRITERION`: Bu ölçüt fotoğraf çekmeyi bir kural yapıyor; ziyaretin büyüklere saygıyla yapılıp yapılmadığını ölçmez.
+    - ✔ Ziyarette büyüklere zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.
+    - ✘ Gezilerde ve ziyaretlerde mutlaka herkesin bulunduğu bir hatıra fotoğrafı çekilmelidir. — `E_CRITERION`: Bu ölçüt fotoğraf çekmeyi bir kural yapıyor; ziyaretin büyüklere saygıyla yapılıp yapılmadığını ölçmez.
     - ✘ Huzurevi gezisi bence çok eğlenceliydi. — `E_TASTE`: Eğlenceli bulmak bir beğenidir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ her karta ayrı ayrı yazdım
@@ -775,7 +775,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.Y.6.11
     - ✘ her şey güzeldi — `E_REPORT`: Bu cümlede ölçüt de kanıt da yok; okur neden böyle düşündüğünü anlayamaz.
   - ⛏ **Kazı:**
     - unsur (olay): “Sınıf, bayramın ikinci günü Çınaraltı Huzurevi'ni ziyaret edecek” (cümle 1)
-    - ölçüt (toplumsal kural): “Büyükleri ziyaret ederken onlara zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.” _(toplumsal kural; s. 43 ölçüt örnekleri)_
+    - ölçüt (toplumsal kural): “Ziyarette büyüklere zaman ayırmak ve saygıyla davranmak toplumsal bir kuraldır.” _(toplumsal kural; s. 43 ölçüt örnekleri)_
     - buluntu “her karta ayrı ayrı yazdım” (cümle 4) → uyar
     - buluntu “kapıda büyüklerimizin ellerini öptü” (cümle 5) → uyar
     - buluntu “sohbet etmek yerine fotoğraf çekmekle uğraştı” (cümle 6) → uymaz
@@ -984,8 +984,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
     - ✘ ilk tabağı yalnız yaşayan komşuya götürdü → ölçüte uymaz — `E_COMPARE`: Önce yalnız yaşayan komşuyu düşünmek kimseyi geride bırakmamaktır; ölçüte uyar.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumsuz — `E_ONESIDED`: 3. cümledeki uyan buluntu dışarıda kalmış.
-    - ✘ olumlu — `E_ONESIDED`: 5. ve 6. cümlelerdeki uymayan buluntular dışarıda kalmış.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: 3. cümledeki uyan buluntu dışarıda kalmış.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: 5. ve 6. cümlelerdeki uymayan buluntular dışarıda kalmış.
   - ⛏ **Kazı:**
     - unsur (davranış): “arkadaşı Bora'nın evine en büyük dilimleri, üst kattaki yeni komşuya ise en küçük dilimleri koydu” (cümle 5)
     - ölçüt (ahlak ilkesi): “Paylaştırırken herkese eşit davranmak ve kimseyi geride bırakmamak adalettir.” _(evrensel ahlak ilkesi; s. 43 ölçüt örnekleri)_
@@ -1012,8 +1012,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
   - Adım 1 (Ölçüt) · secim
     - ✔ Düşünceleri özgürce ifade ederken başkalarına saygıyı korumak toplumsal bir kuraldır.
     - ✘ Panoda yalnız en güzel yazılar durmalıdır. — `E_CRITERION`: Bu bir seçme ölçütü; görüşün özgürlük ve saygı dengesini ölçmez.
-    - ✘ Pano renkli olursa daha çok okunur. — `E_CRITERION`: Panonun görünüşü görüşün içeriğini ölçmez.
-    - ✘ Bu yazıyı okumak bana keyif verdi. — `E_TASTE`: Keyif almak bir beğenidir.
+    - ✘ Pano renkli kâğıtlarla süslenirse yazılar daha çok okunur. — `E_CRITERION`: Panonun görünüşü görüşün içeriğini ölçmez.
+    - ✘ Bu yazıyı okumak bana keyif verdi, yazarın düşüncelerini çok sevdim. — `E_TASTE`: Keyif almak bir beğenidir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ yazısının altına adını yazıyor
     - ✔ Başkasının yazısının üzerine yazmak ya da onu kaldırmak yasak
@@ -1025,9 +1025,9 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
     - **ölçüte uymaz** ← _(boş kalır)_
     - ✘ başkasının yazısı kaldırılamıyor → ölçüte uymaz — `E_COMPARE`: Yazıyı kaldırmayı yasaklamak herkesin ifade özgürlüğünü korur; ölçüte uyar.
   - Adım 4 (Yargı) · secim
-    - ✔ olumlu
+    - ✔ tümüyle olumlu bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside 'uymaz' gözünde buluntu yok.
-    - ✘ olumsuz — `E_LEAP`: Bütün buluntular 'uyar' gözünde.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Bütün buluntular 'uyar' gözünde.
   - Adım 5 (Açıklama) · yazma
     - **Alanlar:** Yargını iki cümleyle, metinden en az bir kanıtla açıkla.
     - **Örnek cevap:** Görüş, düşünceyi özgürce yazmayı saygıyla birlikte istiyor. Metinde başkasının yazısının üzerine yazmanın ya da onu kaldırmanın yasak olduğu ve katılmayanın kendi kâğıdını yanına ekleyebildiği söyleniyor; bu yüzden görüş ölçüte uyuyor.
@@ -1059,7 +1059,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
     - ✔ Okul müdürlüğünün notuna göre bayramlaşmada herkes sınıf sırasıyla gelmelidir.
     - ✘ Nöbetçi öğrenci arkadaşlarına öncelik tanıyabilir. — `E_CRITERION`: Bu bir ölçüt değil, Mert'in yaptığını haklı gösteren bir varsayım.
     - ✘ Bayramlaşma hızlı bitmelidir. — `E_CRITERION`: Hız, sıranın kurala göre olup olmadığını ölçmez.
-    - ✘ Mert'in notları bana samimi geldi. — `E_TASTE`: Bir izlenim ölçüt değildir.
+    - ✘ Mert'in yazdığı notlar bana çok samimi ve içten geldi. — `E_TASTE`: Bir izlenim ölçüt değildir.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ önce kendi arkadaşlarımı öne aldım
     - ✔ "Onlar nasılsa bekler." diyerek en sona bıraktım
@@ -1139,8 +1139,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
 - **Kanıt:** cümle [3, 4, 5] (0 = başlık; 100+ = ikinci metin) — “Boyama masasında her çocuğa beşer dakika verdim”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
-    - ✔ Şenlik kuruluna göre gönüllüler masalarından ayrılmamalı ve her çocuğa sırayla oynama fırsatı vermelidir.
-    - ✘ Gönüllüler yorulunca istedikleri zaman mola verebilir. — `E_CRITERION`: Bu kurulun kuralı değil; dosyadaki kural masadan ayrılmamayı istiyor.
+    - ✔ Şenlik kuruluna göre gönüllüler masadan ayrılmamalı, her çocuğa sırayla oynama fırsatı vermelidir.
+    - ✘ Gönüllüler yorulunca, masada başka kimse olmasa bile istedikleri zaman mola verebilir. — `E_CRITERION`: Bu kurulun kuralı değil; dosyadaki kural masadan ayrılmamayı istiyor.
     - ✘ Boyama, şenliğin en güzel oyunudur. — `E_TASTE`: Bu bir beğeni.
     - ✘ Çocuklar boyamayı beş dakikada bitirmelidir. — `E_CRITERION`: Bu ölçüt çocukları ölçer; işaretli unsur Duru'nun davranışı.
   - Adım 2 (İnceleme) · coklu_secim
@@ -1154,8 +1154,8 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
     - ✘ masayı söylemeden yarım saat kapattı → ölçüte uyar — `E_COMPARE`: Yorgunluk anlaşılır, ama kimseye söylemeden masayı kapatmak kurala uymaz.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: 5. cümledeki uymayan buluntu dışarıda kalmış.
-    - ✘ olumsuz — `E_LEAP`: Tek bir buluntudan bütün güne yargı çıkarılmış; 3. ve 4. cümleler uyuyor.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: 5. cümledeki uymayan buluntu dışarıda kalmış.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Tek bir buluntudan bütün güne yargı çıkarılmış; 3. ve 4. cümleler uyuyor.
   - Adım 5 (Rapor) · yazma
     - **Alanlar:** Ölçütün | Kanıtların (uyan ve uymayan) | Yargın
     - **Örnek cevap:** Duru'nun boyama masasındaki davranışını, şenlik kurulunun gönüllülerin masadan ayrılmaması ve her çocuğa sırayla fırsat vermesi kuralına göre değerlendirdim. Duru 'her çocuğa beşer dakika' verip bekleyenlere kâğıt dağıtmış ve masayı boş bırakmamak için 'yemeğimi sonraya bıraktım' demiş; bunlar kurala uyuyor. Ancak akşama doğru 'masayı kimseye söylemeden yarım saat kapattım' diyor; bu kurala uymuyor. Bu yüzden Duru'nun davranışı hem olumlu hem olumsuzdur.
@@ -1163,7 +1163,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.22, T.Y.6.11
     - ✘ her şey güzeldi — `E_REPORT`: Bu cümlede ölçüt de kanıt da yok; okur neden böyle düşündüğünü anlayamaz.
   - ⛏ **Kazı:**
     - unsur (davranış): “Boyama masasında her çocuğa beşer dakika verdim” (cümle 3)
-    - ölçüt (kural): “Şenlik kuruluna göre gönüllüler masalarından ayrılmamalı ve her çocuğa sırayla oynama fırsatı vermelidir.” _(kurmaca şenlik kurulu notu (2. cümle))_
+    - ölçüt (kural): “Şenlik kuruluna göre gönüllüler masadan ayrılmamalı, her çocuğa sırayla oynama fırsatı vermelidir.” _(kurmaca şenlik kurulu notu (2. cümle))_
     - buluntu “her çocuğa beşer dakika verdim, bekleyenlere de kâğıt dağıttım” (cümle 3) → uyar
     - buluntu “yemeğimi sonraya bıraktım” (cümle 4) → uyar
     - buluntu “masayı kimseye söylemeden yarım saat kapattım” (cümle 5) → uymaz
@@ -1228,7 +1228,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
   - Adım 1 (Sorgu) · secim
     - ✔ Ece taklidi görünce nasıl bir tepki gösterdi?
     - ✘ Ece kaç yaşında? — `E_QUERY`: Cevabı metinde yok ve taklidin Ece'yi nasıl etkilediğini yoklamıyor.
-    - ✘ Ece hangi kitabı okuyordu? — `E_QUERY`: Yüzeysel bir ayrıntı; davranışın etkisini sorgulamıyor.
+    - ✘ Ece o sırada hangi kitabı okuyordu, kitap kimindi? — `E_QUERY`: Yüzeysel bir ayrıntı; davranışın etkisini sorgulamıyor.
   - Adım 2 (Cevap) · secim
     - ✔ teneffüsün kalanında sırasından kalkmadı ve kimseyle konuşmadı
     - ✘ Çevredekiler gülünce — `E_QUERY`: Bu, çevredekilerin tepkisi; sorunun cevabı Ece'nin tepkisi.
@@ -1265,7 +1265,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Büyük harfle yazmak okurlara nasıl gelir?
-    - ✘ Forumda kaç öğrenci yazı yazıyor? — `E_QUERY`: Cevabı ne metinde ne kartta var; kuralın gerekçesini de yoklamıyor.
+    - ✘ Okul forumunda her gün kaç öğrenci yazı yazıyor? — `E_QUERY`: Cevabı ne metinde ne kartta var; kuralın gerekçesini de yoklamıyor.
     - ✘ Forum ekibinde kimler var? — `E_QUERY`: Kuralın kendisini sorgulamayan, cevapsız bir soru.
   - Adım 2 (Cevap) · secim
     - ✔ Kart: çoğu okura bağırmak gibi gelir
@@ -1276,8 +1276,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
     - ✘ kuralı çiğneyenlerin adları ana sayfada duyurulacak → ölçüte uyar — `E_COMPARE`: Adları herkese duyurmak kişileri küçük düşürür; ölçüte uymaz.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: 5. cümledeki uygulama dışarıda kalmış.
-    - ✘ olumsuz — `E_ONESIDED`: 3. ve 4. cümlelerdeki uygulamalar dışarıda kalmış.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: 5. cümledeki uygulama dışarıda kalmış.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: 3. ve 4. cümlelerdeki uygulamalar dışarıda kalmış.
   - ⛏ **Kazı:**
     - unsur (görüş): “büyük harfle yazılan yorumları kaldırmaya karar verdik” (cümle 2)
     - ölçüt (toplumsal kural): “Bir topluluk kuralı, üyelerini küçük düşürmeden ve önceden haber verilerek uygulanmalıdır.” _(toplumsal kural; s. 43 ölçüt örnekleri; çevrim içi iletişim (4. tema))_
@@ -1352,8 +1352,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
     - ✘ heyecanlanan ikili sesini yükseltebilmeli → ölçüte uyar — `E_COMPARE`: Okuma saatinde sesi yükseltmek başkalarının okumasını böler.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: 5. cümle dışarıda kalmış.
-    - ✘ olumsuz — `E_ONESIDED`: 3. ve 4. cümleler dışarıda kalmış.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: 5. cümle dışarıda kalmış.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: 3. ve 4. cümleler dışarıda kalmış.
   - ⛏ **Kazı:**
     - unsur (görüş): “serbest okuma saatinde isteyenler bir arkadaşıyla ikili okuma yapabilmeli” (cümle 2)
     - ölçüt (toplumsal kural): “Ortak bir çalışma ortamında başkalarının okumasını bölmemek nezakettir.” _(toplumsal kural; s. 43 ölçüt örnekleri; nezaket (4. tema))_
@@ -1494,8 +1494,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
     - **ölçüte uymaz** ← hamle geri isteyen bir hafta maçlara alınmayacak; hamle geri isteyenlerin adları panoya yazılacak
     - ✘ hamle geri isteyenlerin adları panoya yazılacak → ölçüte uyar — `E_COMPARE`: Adları panoya yazmak herkesin önünde küçük düşürmektir; ölçüte uymaz.
   - Adım 2 (Yargı) · secim
-    - ✔ olumsuz
-    - ✘ olumlu — `E_LEAP`: Tepside 'uyar' gözünde buluntu yok.
+    - ✔ tümüyle olumsuz bir yargı
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: Tepside 'uyar' gözünde buluntu yok.
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: 'Daha çekişmeli maç' bir amaç; kuralın ölçüte uyduğunu göstermez.
   - Adım 3 (Alternatif) · yazma
     - **Alanlar:** Kaptanlara hangi kuralı önerirsin? | Bu kural neden daha uygun?
@@ -1571,7 +1571,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Kart veremeyeceğimiz uzaktaki büyükler için yazar ne öneriyor?
-    - ✘ Yazar kaç tane kart yazdı? — `E_QUERY`: Cevabı metinde yok ve görüşü yoklamıyor.
+    - ✘ Yazar bu yıl büyüklerine kaç tane kart yazdı? — `E_QUERY`: Cevabı metinde yok ve görüşü yoklamıyor.
     - ✘ Kartlar hangi renk olmalı? — `E_QUERY`: Yüzeysel bir soru; görüşün içeriğini sorgulamıyor.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← kendi sözlerimizle kart, karşımızdakini düşündüğümüzü gösterir; kartı elden vermek yüz yüze bayramlaşma sağlar
@@ -1579,8 +1579,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
     - ✘ hazır mesaj gönderenler büyüklerine hiç değer vermiyor → ölçüte uyar — `E_COMPARE`: Hazır mesaj gönderen herkesi değer vermemekle suçlamak, başkasının tercihini küçümsemektir.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: 6. cümledeki genelleme dışarıda kalmış.
-    - ✘ olumsuz — `E_ONESIDED`: 3. ve 4. cümlelerdeki uyan buluntular dışarıda kalmış.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: 6. cümledeki genelleme dışarıda kalmış.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: 3. ve 4. cümlelerdeki uyan buluntular dışarıda kalmış.
   - Adım 4 (Gerekçe) · yazma
     - **Alanlar:** Görüşün olumlu yanının gerekçesi (metinden)
     - **Örnek cevap:** Görüşün olumlu yanı, kendi sözlerimizle yazılmış bir kartın 'karşımızdakini gerçekten düşündüğümüzü' göstermesi ve kartı elden vermenin 'yüz yüze bayramlaşmamızı' sağlamasıdır.
@@ -1620,14 +1620,14 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
   - Adım 1 (Sorgu) · secim
     - ✔ Nehir gruptan çıkarıldığını nasıl öğrendi?
     - ✘ Grupta kaç çizim paylaşıldı? — `E_QUERY`: Cevabı metinde yok; Batuhan'ın davranışını yoklamıyor.
-    - ✘ Nehir hangi boyaları kullanıyor? — `E_QUERY`: Davranışla ilgisiz, yüzeysel bir soru.
+    - ✘ Nehir çizimlerinde hangi boyaları kullanıyor? — `E_QUERY`: Davranışla ilgisiz, yüzeysel bir soru.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← _(boş kalır)_
     - **ölçüte uymaz** ← Nehir'e hiçbir şey söylemeden onu gruptan çıkardı; sınıfta 'Grubu yavaşlatıyordu.' dedi
     - ✘ sınıfta 'Grubu yavaşlatıyordu.' dedi → ölçüte uyar — `E_COMPARE`: Nedeni sınıfta herkesin önünde söylemek, Nehir'i nazikçe bilgilendirmek değildir.
   - Adım 3 (Yargı) · secim
-    - ✔ olumsuz
-    - ✘ olumlu — `E_LEAP`: Tepside 'uyar' gözünde buluntu yok; grubu hızlandırmak istemek davranışı ölçüte uygun yapmaz.
+    - ✔ tümüyle olumsuz bir yargı
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: Tepside 'uyar' gözünde buluntu yok; grubu hızlandırmak istemek davranışı ölçüte uygun yapmaz.
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside 'uyar' gözünde buluntu yok.
   - Adım 4 (Alternatif) · yazma
     - **Alanlar:** Batuhan bunun yerine ne yapabilirdi? | Bu neden daha uygun?
@@ -1703,7 +1703,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Başlıktaki “biz” sözcüğü yazıda kimleri anlatıyor?
-    - ✘ Duru kampa kaç yıldır geliyor? — `E_QUERY`: Metin bunu söylemiyor; bu soru başlığın içeriğe uyup uymadığını sınamaz.
+    - ✘ Duru bu kampa kaç yıldır her yaz geliyor? — `E_QUERY`: Metin bunu söylemiyor; bu soru başlığın içeriğe uyup uymadığını sınamaz.
     - ✘ Başlık kaç sözcükten oluşuyor? — `E_QUERY`: Sözcük saymak yüzeysel bir sorudur; başlığın ne söylediğini metinle karşılaştırmaz.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← çadırların, yemekhanenin ve kitaplığın yerini tek tek gösterdik; nedenleriyle birlikte anlattık; kampı artık bir rehber kadar iyi bildiğini söyledi
@@ -1833,17 +1833,17 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
 - **Kanıt:** cümle [0, 3, 4, 5, 6] (0 = başlık; 100+ = ikinci metin) — “dört kampçı ise öfkelendiklerinde eski alışkanlıklarına döndüklerini”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
-    - ✔ Başlıktaki “herkesi” sözü ankete katılan bütün kampçılar için doğru mu?
+    - ✔ “Herkesi” sözü, ankete katılan bütün kampçılar için doğru mu?
     - ✘ Atölye kaç gün sürdü? — `E_QUERY`: Cevabı metinde var ama başlıktaki “herkesi” sözünü sınamaz.
-    - ✘ Levent Bey kaç yaşında? — `E_QUERY`: Metin bunu söylemiyor ve soru başlıkla ilgisiz.
+    - ✘ Atölyeyi yöneten Levent Bey kaç yaşında ve nerede doğmuş? — `E_QUERY`: Metin bunu söylemiyor ve soru başlıkla ilgisiz.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← on dört kampçı, arkadaşlarıyla daha az tartıştığını yazdı; anlaşmazlıkların sakin konuşmayla çözüldüğünü
     - **ölçüte uymaz** ← dört kampçı ise öfkelendiklerinde eski alışkanlıklarına döndüklerini; bir haftada değil, sürekli çalışarak kazanıldığını
     - ✘ bir haftada değil, sürekli çalışarak kazanıldığını → ölçüte uyar — `E_COMPARE`: Levent Bey değişimin bir haftada olmadığını söylüyor; bu, “değiştirdi” sözünü desteklemez.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: Dört kampçının eski alışkanlıklarına döndüğü buluntuyu yok saydın.
-    - ✘ olumsuz — `E_LEAP`: On dört kampçının daha az tartıştığı buluntu başlığın bir yanını doğruluyor.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Dört kampçının eski alışkanlıklarına döndüğü buluntuyu yok saydın.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: On dört kampçının daha az tartıştığı buluntu başlığın bir yanını doğruluyor.
   - Adım 4 (Gerekçe) · yazma
     - **Alanlar:** Başlığın doğru yanını metinden bir buluntuyla gerekçelendir.
     - **Örnek cevap:** Başlık kısmen doğru, çünkü ankette on dört kampçı arkadaşlarıyla daha az tartıştığını yazmış.
@@ -1861,7 +1861,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
     - buluntu “dört kampçı ise öfkelendiklerinde eski alışkanlıklarına döndüklerini” (cümle 5) → uymaz
     - buluntu “bir haftada değil, sürekli çalışarak kazanıldığını” (cümle 6) → uymaz
     - yargı: hem olumlu hem olumsuz
-    - sorgu (başlık): “Başlıktaki “herkesi” sözü ankete katılan bütün kampçılar için doğru mu?” → “dört kampçı ise öfkelendiklerinde eski alışkanlıklarına döndüklerini” (cümle 5)
+    - sorgu (başlık): ““Herkesi” sözü, ankete katılan bütün kampçılar için doğru mu?” → “dört kampçı ise öfkelendiklerinde eski alışkanlıklarına döndüklerini” (cümle 5)
     - gerekçe: Başlık kısmen doğru, çünkü ankette on dört kampçı arkadaşlarıyla daha az tartıştığını yazmış.
     - alternatif: Sakin Konuşma Atölyesi Çoğu Kampçıya Yardım Etti
     - Kazıda: İki buluntu yeşil, iki buluntu kırmızı göze düşer; levha iki renkli dikilir, abartılı tabela yeniden yazılır.
@@ -1881,18 +1881,18 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
 - **Kanıt:** cümle [0, 2, 3, 4] (0 = başlık; 100+ = ikinci metin) — “Masada her akşam iki gönüllü kampçı bulunacak”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
-    - ✔ Başlıktaki “her akşam” sözü duyurudaki bilgilere uyuyor mu?
+    - ✔ “Her akşam” sözü duyurudaki bilgilere uyuyor mu?
     - ✘ Masanın kaç sandalyesi var? — `E_QUERY`: Duyuru bunu söylemiyor; soru cevapsız ve başlıkla ilgisiz.
-    - ✘ Gönüllüler adlarını nereye yazacak? — `E_QUERY`: Cevabı metinde var ama başlıktaki sözleri sınamaz.
+    - ✘ Gönüllü olmak isteyenler adlarını tam olarak nereye yazacak? — `E_QUERY`: Cevabı metinde var ama başlıktaki sözleri sınamaz.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← kampa yeni gelenler ve henüz arkadaş bulamayanlar bu masaya oturabilir; Masada her akşam iki gönüllü kampçı bulunacak; dileyen istediği akşam gelebilir
     - **ölçüte uymaz** ← _(boş kalır)_
     - _hiçbir yuvaya girmez:_ adlarını kurul çadırındaki listeye yazabilir
     - ✘ adlarını kurul çadırındaki listeye yazabilir → ölçüte uyar — `E_IRRELEVANT`: Gönüllü listesi, masanın her akşam yeni arkadaşlara açık olup olmadığını göstermez.
   - Adım 3 (Yargı) · secim
-    - ✔ olumlu
+    - ✔ tümüyle olumlu bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside “uymaz” gözünde buluntu yok; karma levha tepsiyle çelişir.
-    - ✘ olumsuz — `E_LEAP`: Üç buluntu da başlığa uyuyor; olumsuz levha tepsiyle çelişir.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Üç buluntu da başlığa uyuyor; olumsuz levha tepsiyle çelişir.
   - Adım 4 (Gerekçe) · yazma
     - **Alanlar:** Yargını duyurudan en az bir buluntuyla gerekçelendir.
     - **Örnek cevap:** Başlık uygun, çünkü duyuruda masada her akşam iki gönüllü bulunacağı ve yeni gelenlerin bu masaya oturabileceği yazıyor.
@@ -1905,7 +1905,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23
     - buluntu “Masada her akşam iki gönüllü kampçı bulunacak” (cümle 3) → uyar
     - buluntu “dileyen istediği akşam gelebilir” (cümle 4) → uyar
     - yargı: olumlu
-    - sorgu (başlık): “Başlıktaki “her akşam” sözü duyurudaki bilgilere uyuyor mu?” → “Masada her akşam iki gönüllü kampçı bulunacak” (cümle 3)
+    - sorgu (başlık): ““Her akşam” sözü duyurudaki bilgilere uyuyor mu?” → “Masada her akşam iki gönüllü kampçı bulunacak” (cümle 3)
     - gerekçe: Başlık uygun, çünkü masada her akşam iki gönüllü bulunacak ve yeni gelenler bu masaya oturabilecek.
     - Kazıda: Üç buluntu yeşil göze düşer; levha “olumlu” dikilir, tabela cilalanır.
     - ✘ buluntu “adlarını kurul çadırındaki listeye yazabilir” (cümle 5) çıkarılır — `E_IRRELEVANT`: Gönüllü listesi başlığın söylediği şeyle ilgili değil.
@@ -2006,8 +2006,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.13
 - **Kanıt:** cümle [1, 5, 6, 7] (0 = başlık; 100+ = ikinci metin) — “iki gün daha aynı sözü tekrarladı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
-    - ✔ Bora lakabı kaç gün tekrarladı ve ne zaman özür diledi?
-    - ✘ Mira'nın gözlükleri ne renkti? — `E_QUERY`: Metin bunu söylemiyor ve soru Bora'nın davranışını sınamaz.
+    - ✔ Bora lakabı kaç gün tekrarladı, ne zaman özür diledi?
+    - ✘ Mira'nın gözlükleri ne renkti ve onları nereden almıştı? — `E_QUERY`: Metin bunu söylemiyor ve soru Bora'nın davranışını sınamaz.
     - ✘ Kuş kitabını kim yazmış? — `E_QUERY`: Bu soru davranışla ilgisiz ve metinde cevabı yok.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← yanına gidip özür diledi; “Onun bir adı var: Mira.” dedi
@@ -2031,7 +2031,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.13
     - buluntu “yanına gidip özür diledi” (cümle 6) → uyar
     - buluntu ““Onun bir adı var: Mira.” dedi” (cümle 7) → uyar
     - yargı: hem olumlu hem olumsuz
-    - sorgu (davranış): “Bora lakabı kaç gün tekrarladı ve ne zaman özür diledi?” → “iki gün daha aynı sözü tekrarladı” (cümle 5)
+    - sorgu (davranış): “Bora lakabı kaç gün tekrarladı, ne zaman özür diledi?” → “iki gün daha aynı sözü tekrarladı” (cümle 5)
     - gerekçe: Bora üçüncü gün özür dilemiş ve ertesi sabah başkalarına da Mira'nın adını hatırlatmış; bu bölüm nezakete uyuyor.
     - alternatif: Bora ilk gün Mira'nın sustuğunu görünce lakabı bırakıp ona adıyla seslenmeliydi; böylece Mira iki gün daha üzülmezdi.
     - başlangıçlar: Bora'nın davranışı her ne kadar … ise de … | Akran nezaketi açısından …
@@ -2095,16 +2095,16 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Yazarın örneğinde konuşan arkadaşın cümlesini kim tamamlıyor?
-    - ✘ Yazar kaç makale yazmış? — `E_QUERY`: Metin bunu söylemiyor; soru örneği sınamaz.
+    - ✘ Yazar bugüne kadar kaç makale ve kitap yazmış? — `E_QUERY`: Metin bunu söylemiyor; soru örneği sınamaz.
     - ✘ Yazara göre iletişimin önemli parçası nedir? — `E_QUERY`: Cevabı metinde var ama eleştirilen örnekle değil yazının girişiyle ilgili.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← _(boş kalır)_
     - **ölçüte uymaz** ← onun cümlesini sizin tamamlamanız; konuşma daha hızlı biter ve sıra size daha çabuk gelir
     - ✘ konuşma daha hızlı biter ve sıra size daha çabuk gelir → ölçüte uyar — `E_COMPARE`: Konuşmanın hızlı bitmesi ve sıranın çabuk gelmesi, konuşanı sonuna kadar anlamak değildir.
   - Adım 3 (Yargı) · secim
-    - ✔ olumsuz
+    - ✔ tümüyle olumsuz bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside “uyar” gözünde buluntu yok; karma levha devrilir.
-    - ✘ olumlu — `E_LEAP`: İki buluntu da kırmızı gözde; olumlu levha tepsiyle çelişir.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: İki buluntu da kırmızı gözde; olumlu levha tepsiyle çelişir.
   - Adım 4 (Eleştiri) · yazma
     - **Alanlar:** Örneği sorgulayan, yargını ölçüte göre söyleyen ve neden tercih ettiğini açıklayan daha uygun bir öneri getiren 3–5 cümlelik bir paragraf yaz.
     - **Örnek cevap:** Yazarın 5. cümledeki örneğini sorguladım: konuşan arkadaşın cümlesini kim tamamlıyor? Örnekte karşıdaki kişi arkadaşının cümlesini kendisi tamamlıyor ve amacı konuşmanın hızlı bitip sıranın kendisine gelmesi. Bu örnek, sözü kesmeden ve sonuna kadar anlamaya çalışma ölçütüne uymuyor. Bunun yerine arkadaşı sonuna kadar izlemeyi ve anlaşılmayan yeri sonra sormayı öneriyorum, çünkü yazarın kendi 2. ve 4. cümleleri de bunu söylüyor ve böylece arkadaşımızın ne demek istediğini gerçekten öğreniriz.
@@ -2136,7 +2136,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Kutunun kaldırıldığı kampçılara ne zaman ve nasıl bildirildi?
-    - ✘ Kırıcı notları kimler yazdı? — `E_QUERY`: Dosya bunu söylemiyor; kurul da bunu aramadı. Soru cevapsız kalır.
+    - ✘ Kutuya o kırıcı notları kimler yazdı ve neden yazdılar? — `E_QUERY`: Dosya bunu söylemiyor; kurul da bunu aramadı. Soru cevapsız kalır.
     - ✘ Öneri defterinin kapağı ne renk? — `E_QUERY`: Soru olayla ilgisiz ve cevabı dosyada yok.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← her çadırdan bir temsilcinin görüşünü aldı; kimin yazdığını aramak yerine
@@ -2146,8 +2146,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.13
     - ✘ kimin yazdığını aramak yerine → ölçüte uymaz — `E_COMPARE`: Kurul notları yazanı aramadı; kimseyi suçlamadı. Bu buluntu ölçüte uyar.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumsuz — `E_ONESIDED`: Görüş alınması ve kimsenin suçlanmaması da tepside; onları yok sayamazsın.
-    - ✘ olumlu — `E_ONESIDED`: Duyurusuz kaldırma buluntusu kırmızı gözde; olumlu levha onu yok sayar.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: Görüş alınması ve kimsenin suçlanmaması da tepside; onları yok sayamazsın.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Duyurusuz kaldırma buluntusu kırmızı gözde; olumlu levha onu yok sayar.
   - Adım 4 (Eleştiri) · yazma
     - **Alanlar:** Olayı sorgulayan, karma yargını söyleyen, iyi yanına gerekçe ve eksik yanına neden tercih ettiğini açıkladığın bir öneri getiren 3–5 cümlelik paragraf yaz.
     - **Örnek cevap:** Yorum kutusunun kaldırılma olayını sorguladım: karar kampçılara ne zaman ve nasıl bildirildi? Kurul karar vermeden önce her çadırın görüşünü almış ve notları yazanları aramadan kırıcı sözleri konuşmuş; bu yanı yapıcı iletişime uyuyor. Ama kutu perşembe gecesi hiçbir duyuru yapılmadan kaldırılmış ve kampçılar kutunun çalındığını sanmış. Kurul kararını ve öneri defterini önce yemekhane panosunda duyurmalıydı, çünkü böylece kimse şaşırmaz ve yeni düzenin nedenini herkes bilirdi.
@@ -2188,7 +2188,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+2) · Kodlar: T.O.6.22, T.O.6.23, T.Y
   - Adım 1 (Ölçüt) · secim
     - ✔ Takım arkadaşlarına cesaret veren ve onları kırmayan sözler söylemek olumlu dilin gereğidir.
     - ✘ Kerem bana çok sevimli gelmeli. — `E_TASTE`: Sevimli bulmak kişiden kişiye değişir; sözleri herkesin kullanabileceği bir ilkeyle ölçeriz.
-    - ✘ Hazine avında en hızlı takım kazanmalıdır. — `E_CRITERION`: Bu kural yarışmayı ölçer; Kerem'in arkadaşlarına nasıl konuştuğunu değil.
+    - ✘ Hazine avında, ipuçlarını en hızlı çözüp sandığı ilk bulan takım kazanmalıdır. — `E_CRITERION`: Bu kural yarışmayı ölçer; Kerem'in arkadaşlarına nasıl konuştuğunu değil.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ “Sen ipuçlarını en iyi okuyansın, birlikte bir daha bakalım mı?”
     - ✔ “Bu ağacı elemiş olduk, aradığımız yer artık daha yakın.”
@@ -2230,7 +2230,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+2) · Kodlar: T.O.6.22, T.O.6.23, T.Y
   - Adım 1 (Sorgu) · secim
     - ✔ Arda ve Su hata yapınca Kerem onlara ne dedi?
     - ✘ Hazine sandığında ne vardı? — `E_QUERY`: Metin bunu söylemiyor; soru Kerem'in davranışını sınamaz.
-    - ✘ Takımda kaç kişi vardı? — `E_QUERY`: Bu soru davranışın yapıcı olup olmadığını göstermez.
+    - ✘ Kerem'in takımında kaç kişi vardı ve takımın adı neydi? — `E_QUERY`: Bu soru davranışın yapıcı olup olmadığını göstermez.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← “Bu ağacı elemiş olduk, aradığımız yer artık daha yakın.”; “Olur böyle şeyler, haritaya birlikte bakalım.”
     - **ölçüte uymaz** ← _(boş kalır)_
@@ -2274,7 +2274,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+2) · Kodlar: T.O.6.22, T.O.6.23, T.Y
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Karşımızdakinin duygusunu önemseyerek açık ve zamanında konuşmak saygılı iletişimin gereğidir.
-    - ✘ Özür yazısı en az beş cümle olmalıdır. — `E_CRITERION`: Bu kural yazının uzunluğunu ölçer; görüşün saygılı iletişime uyup uymadığını değil.
+    - ✘ Özür yazısı en az beş cümle olmalı ve güzel bir el yazısıyla yazılmalıdır. — `E_CRITERION`: Bu kural yazının uzunluğunu ölçer; görüşün saygılı iletişime uyup uymadığını değil.
     - ✘ Bu görüş bana mantıklı gelmeli. — `E_TASTE`: “Bana mantıklı gelmeli” bir beğenidir; herkesin kullanabileceği bir ölçüt seç.
   - Adım 2 (Sorgu) · secim
     - ✔ Yazar yüz yüze özrü neden daha iyi buluyor?
@@ -2359,9 +2359,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+2) · Kodlar: T.O.6.22, T.O.6.23, T.Y
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
     - ✔ Bir kuralı hatırlatırken karşımızdakini küçük düşürmeden, nazik sözlerle konuşmak saygılı iletişimin gereğidir.
-    - ✘ Kitaplıkta sessizlik kuralına uymayan herkes cezalandırılmalıdır. — `E_CRITERION`: Bu cetvel çocukların davranışını ölçer; işaretli unsur Zehra'nın uyarma biçimi.
+    - ✘ Kitaplıkta sessizlik kuralına uymayan herkes, kim olursa olsun hemen cezalandırılmalıdır. — `E_CRITERION`: Bu cetvel çocukların davranışını ölçer; işaretli unsur Zehra'nın uyarma biçimi.
     - ✘ Zehra'yı sevimli bulmalıyım. — `E_TASTE`: Sevimli bulmak beğenidir; değerlendirme herkesin kullanabileceği bir ölçütle yapılır.
-    - ✘ Kitaplıkta maç konuşmak yasak olmalıdır. — `E_CRITERION`: Bu cetvel konuşulan konuyu ölçer; Zehra'nın nasıl uyardığını değil.
+    - ✘ Kitaplıkta maç ya da başka bir oyun hakkında konuşmak kesinlikle yasak olmalıdır. — `E_CRITERION`: Bu cetvel konuşulan konuyu ölçer; Zehra'nın nasıl uyardığını değil.
   - Adım 2 (Sorgu) · secim
     - ✔ Zehra çocukları ikinci kez uyarırken nasıl konuştu?
     - ✘ Tuna ile Efe hangi maçı konuşuyordu? — `E_QUERY`: Metin bunu söylemiyor ve soru Zehra'nın uyarma biçimini sınamaz.
@@ -2376,8 +2376,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+2) · Kodlar: T.O.6.22, T.O.6.23, T.Y
     - ✘ diye herkesin önünde alay etti → ölçüte uyar — `E_COMPARE`: Herkesin önünde alay etmek, karşıdakini küçük düşürmektir; ölçüte uymaz.
   - Adım 5 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumsuz — `E_ONESIDED`: İlk uyarıdaki kibar soru ve bank önerisi de tepside; onları yok sayamazsın.
-    - ✘ olumlu — `E_ONESIDED`: Herkesin önünde alay etmek kırmızı gözde; olumlu levha onu yok sayar.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: İlk uyarıdaki kibar soru ve bank önerisi de tepside; onları yok sayamazsın.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Herkesin önünde alay etmek kırmızı gözde; olumlu levha onu yok sayar.
   - Adım 6 (Eleştiri) · yazma
     - **Alanlar:** Zehra'nın uyarma biçimini sorgulayan, karma yargını ölçüte göre söyleyen, iyi yanına gerekçe ve eksik yanına neden tercih ettiğini açıkladığın bir öneri getiren 3–5 cümlelik paragraf yaz.
     - **Örnek cevap:** Zehra'nın çocukları nasıl uyardığını sorguladım. Zehra ilk kez gülümseyerek “biraz alçak sesle konuşabilir miyiz?” diye sormuş ve sonra çocuklara bahçedeki bankları göstermiş; bu yanı saygılı iletişime uyuyor. Ama ikinci uyarıda herkesin önünde alay etmiş; bu, karşısındakini küçük düşürmemek ölçütüne uymuyor. Bence Zehra ikinci kez de yanlarına gidip sakin bir sesle konuşmalıydı, çünkü böylece çocuklar utanmadan kuralı hatırlardı.
@@ -2412,15 +2412,15 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+2) · Kodlar: T.O.6.22, T.O.6.23, T.Y
   - Adım 1 (Sorgu) · secim
     - ✔ Gül Hanım kampçıların hepsinin bu akşamları sevdiğini nereden biliyor?
     - ✘ Ekransız akşamlar haftanın hangi günleri? — `E_QUERY`: Röportaj günleri söylemiyor; soru cevapsız kalır.
-    - ✘ Gül Hanım kampta kaç yıldır çalışıyor? — `E_QUERY`: Soru görüşü değil kişiyi soruyor ve cevabı metinde yok.
+    - ✘ Gül Hanım bu kampta kaç yıldır çalışıyor, daha önce nerede çalıştı? — `E_QUERY`: Soru görüşü değil kişiyi soruyor ve cevabı metinde yok.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← masa oyunları için yeni grupların kurulduğunu; farklı çadırlardan sekiz kampçının birlikte bulmaca çözdüğünü
     - **ölçüte uymaz** ← Kampçıların hepsi bu akşamları çok seviyor, bundan eminim; kampçılara bir şey sorulmadığını, henüz anket de yapılmadığını
     - ✘ Kampçıların hepsi bu akşamları çok seviyor, bundan eminim → ölçüte uyar — `E_COMPARE`: “Bundan eminim” demek dayanak değildir; kimseye sorulmadığı için genelleme desteklenmiyor.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: Kampçılara sorulmadığı buluntusunu yok saydın.
-    - ✘ olumsuz — `E_LEAP`: Yeni gruplar ve birlikte bulmaca çözen sekiz kampçı, görüşün bir yanını destekliyor.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Kampçılara sorulmadığı buluntusunu yok saydın.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Yeni gruplar ve birlikte bulmaca çözen sekiz kampçı, görüşün bir yanını destekliyor.
   - Adım 4 (Gerekçe) · yazma
     - **Alanlar:** Görüşün desteklenen yanını metinden bir buluntuyla gerekçelendir.
     - **Örnek cevap:** Görüşün yakınlaşma yanı destekleniyor, çünkü Gül Hanım farklı çadırlardan sekiz kampçının birlikte bulmaca çözdüğünü görmüş.
@@ -2463,8 +2463,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
 - **Kanıt:** cümle [0, 4, 5] (0 = başlık; 100+ = ikinci metin) — “otuz biri en az bir afişi okuduğunu”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
-    - ✔ Başlıktaki “kimse okumadı” sözü, gazete ekibinin sorduğu kampçıların cevaplarına uyuyor mu?
-    - ✘ Afişleri hangi renk kâğıda yazmışlar? — `E_QUERY`: Haber bunu söylemiyor; soru başlığı sınamaz.
+    - ✔ “Kimse okumadı” sözü, ekibin sorduğu kampçıların cevaplarına uyuyor mu?
+    - ✘ Afişleri hazırlayanlar hangi renk kâğıda ve hangi kalemle yazmışlar? — `E_QUERY`: Haber bunu söylemiyor; soru başlığı sınamaz.
     - ✘ Aras gelecek yıl için ne önerdi? — `E_QUERY`: Cevabı metinde var ama başlıktaki “kimse okumadı” sözünü sınamaz.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← _(boş kalır)_
@@ -2473,9 +2473,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
     - ✘ afişlerin daha büyük harflerle yazılmasını önerdi → ölçüte uyar — `E_IRRELEVANT`: Daha büyük harf önerisi, afişlerin okunup okunmadığını göstermez.
     - ✘ otuz biri en az bir afişi okuduğunu → ölçüte uyar — `E_COMPARE`: Kırk kampçıdan otuz birinin okuması, kimsenin okumadığı sözüyle çelişir.
   - Adım 3 (Yargı) · secim
-    - ✔ olumsuz
+    - ✔ tümüyle olumsuz bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside “uyar” gözünde buluntu yok; dokuz kampçının okumamış olması başlığı doğru yapmaz.
-    - ✘ olumlu — `E_LEAP`: İki buluntu da kırmızı gözde; olumlu levha tepsiyle çelişir.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: İki buluntu da kırmızı gözde; olumlu levha tepsiyle çelişir.
   - Adım 4 (Alternatif) · yazma
     - **Alanlar:** Haberi doğru anlatan yeni bir başlık yaz (2–8 sözcük) ve neden daha uygun olduğunu metinden bir bilgiyle açıkla.
     - **Örnek cevap:** Yeni başlık: “Nezaket Afişlerini Kampçıların Çoğu Okudu”. Bu başlık daha uygun, çünkü haberde kırk kampçıdan otuz birinin en az bir afiş okuduğu yazıyor.
@@ -2487,7 +2487,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
     - buluntu “otuz biri en az bir afişi okuduğunu” (cümle 4) → uymaz
     - buluntu ““Sıranı bekle” sözünü birbirlerine hatırlattığını” (cümle 5) → uymaz
     - yargı: olumsuz
-    - sorgu (başlık): “Başlıktaki “kimse okumadı” sözü, gazete ekibinin sorduğu kampçıların cevaplarına uyuyor mu?” → “otuz biri en az bir afişi okuduğunu” (cümle 4)
+    - sorgu (başlık): ““Kimse okumadı” sözü, ekibin sorduğu kampçıların cevaplarına uyuyor mu?” → “otuz biri en az bir afişi okuduğunu” (cümle 4)
     - alternatif: Nezaket Afişlerini Kampçıların Çoğu Okudu
     - Kazıda: İki buluntu kırmızı göze düşer; levha “olumsuz” dikilir, öğrencinin yazdığı yeni tabela çakılır.
     - ✘ buluntu “afişlerin daha büyük harflerle yazılmasını önerdi” (cümle 6) çıkarılır — `E_IRRELEVANT`: Öneri, afişlerin okunup okunmadığını göstermez.
@@ -2508,7 +2508,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
   - Adım 1 (Sorgu) · secim
     - ✔ Kaan el sıkışmanın yerine maç sonunda ne yapılmasını öneriyor?
     - ✘ Kaan hangi takımda oynuyor? — `E_QUERY`: Mektup bunu söylemiyor ve soru görüşü sınamaz.
-    - ✘ Turnuvada kaç maç oynandı? — `E_QUERY`: Metinde cevabı yok; görüşle de ilgisiz.
+    - ✘ Turnuvada toplam kaç maç oynandı ve kupayı kim kazandı? — `E_QUERY`: Metinde cevabı yok; görüşle de ilgisiz.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← kazanan takım, maçtan sonra kaybeden takımı alkışlayabilir
     - **ölçüte uymaz** ← herkes yorgun olur ve bir an önce gölgeye geçmek ister; bu alışkanlığın bir anlamı kalmadı
@@ -2517,8 +2517,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
     - ✘ kazanan takım, maçtan sonra kaybeden takımı alkışlayabilir → ölçüte uymaz — `E_COMPARE`: Kaybeden takımı alkışlamak rakibi kutlamaktır; bu öneri ölçüte uyar.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumsuz — `E_ONESIDED`: Alkış önerisi de tepside ve ölçüte uyuyor; onu yok sayamazsın.
-    - ✘ olumlu — `E_ONESIDED`: Yorgunluk ve “anlamı kalmadı” buluntuları kırmızı gözde.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: Alkış önerisi de tepside ve ölçüte uyuyor; onu yok sayamazsın.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Yorgunluk ve “anlamı kalmadı” buluntuları kırmızı gözde.
   - Adım 4 (Eleştiri) · yazma
     - **Alanlar:** Görüşü sorgulayan, karma yargını söyleyen, iyi yanına gerekçe ve eksik yanına neden tercih ettiğini açıkladığın bir öneri getiren 3–5 cümlelik paragraf yaz.
     - **Örnek cevap:** Kaan'ın “maç sonunda el sıkışmak gereksiz” görüşünü sorguladım: el sıkışmanın yerine ne öneriyor? Kaan, kazananın kaybedeni alkışlamasını öneriyor; bu yanı rakibe saygı ölçütüne uyuyor. Ama yorgunluğu ve kimsenin rakibin yüzüne bakmamasını el sıkışmayı bırakmaya gerekçe yapması ölçüte uymuyor, çünkü saygı gösterme yolunu kaldırıyor. Bence iki takım kısa bir soluklanmadan sonra el sıkışıp birbirini kutlayabilir, çünkü böylece hem yorgunluk dikkate alınır hem de iki takım birbirine saygı gösterir.
@@ -2552,7 +2552,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Kamp grubunda bir fotoğraf paylaşmadan önce ne yapılması gerekir?
-    - ✘ Çuval yarışını kim kazandı? — `E_QUERY`: Hikâye bunu söylemiyor ve soru Defne'nin davranışını sınamaz.
+    - ✘ Kamptaki çuval yarışını kim kazandı, ikinci sırada kim vardı? — `E_QUERY`: Hikâye bunu söylemiyor ve soru Defne'nin davranışını sınamaz.
     - ✘ Fotoğrafın altına kaç şaka yazıldı? — `E_QUERY`: Cevabı metinde yok; soru kuralla da ilgisiz.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← fotoğrafı gruptan hemen kaldırdı; kimsenin fotoğrafını sormadan paylaşmayacağını söyledi
@@ -2562,8 +2562,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
     - ✘ fotoğrafı gruptan hemen kaldırdı → ölçüte uymaz — `E_COMPARE`: Kart, izinsiz paylaşılan fotoğrafın kişi isteyince kaldırılmasını söylüyor; Defne bunu yapmış.
   - Adım 3 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: İzin almadan paylaştığı buluntu kırmızı gözde; olumlu levha onu yok sayar.
-    - ✘ olumsuz — `E_ONESIDED`: Fotoğrafı kaldırması ve sözü de tepside; onları yok sayamazsın.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: İzin almadan paylaştığı buluntu kırmızı gözde; olumlu levha onu yok sayar.
+    - ✘ tümüyle olumsuz bir yargı — `E_ONESIDED`: Fotoğrafı kaldırması ve sözü de tepside; onları yok sayamazsın.
   - Adım 4 (Gerekçe) · yazma
     - **Alanlar:** Davranışın kurala uyan yanını metinden bir buluntuyla gerekçelendir.
     - **Örnek cevap:** Defne, Okan'ın üzüldüğünü öğrenince fotoğrafı gruptan hemen kaldırmış; kart da izinsiz fotoğrafın kişi isteyince kaldırılmasını söylüyor.
@@ -2601,7 +2601,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Berk'in arkadaşı mesajında ne yazmıştı, Berk ona ne gönderdi?
-    - ✘ Berk'in arkadaşı hangi dersin sınavına girdi? — `E_QUERY`: Metin dersi söylemiyor; soru örneğin uygunluğunu sınamaz.
+    - ✘ Berk'in arkadaşı hangi dersin sınavına girdi, kaç puan aldı? — `E_QUERY`: Metin dersi söylemiyor; soru örneğin uygunluğunu sınamaz.
     - ✘ Berk blogunu ne zamandır yazıyor? — `E_QUERY`: Soru örnekle ilgisiz ve cevabı metinde yok.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← _(boş kalır)_
@@ -2642,7 +2642,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.23, T.Y.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Sahneye çıkmak istemeyen kampçılar etkinlikte ne yaptı?
-    - ✘ Gecede hangi oyunlar oynandı? — `E_QUERY`: Dosya oyunların adını vermiyor; soru katılımı da sınamaz.
+    - ✘ Gece boyunca hangi oyunlar oynandı, kim kazandı? — `E_QUERY`: Dosya oyunların adını vermiyor; soru katılımı da sınamaz.
     - ✘ Keki kim yaptı? — `E_QUERY`: Soru etkinliğin herkese açık olup olmadığıyla ilgisiz ve cevabı yok.
   - Adım 2 (Kıyas) · siniflama
     - **ölçüte uyar** ← kura çekilmeden sıra listesine yazıldı; sahneye bir rampa kondu; Sahneye çıkmak istemeyen kampçılar tahmin ekibine katıldı
@@ -3502,8 +3502,8 @@ Tema: 6 Lider Ruhlar (+2) · Kodlar: T.O.6.22, T.K.6.16, T.Y.6.12
     - **ölçüte uymaz** ← ekip arkadaşlarının adını hiç anmadı
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_LEAP`: Tepside “adını hiç anmadı” buluntusu uymaz gözünde; tümüyle olumlu levha devrilir.
-    - ✘ olumsuz — `E_LEAP`: Tepside iki buluntu uyar gözünde; tümüyle olumsuz levha da devrilir.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: Tepside “adını hiç anmadı” buluntusu uymaz gözünde; tümüyle olumlu levha devrilir.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Tepside iki buluntu uyar gözünde; tümüyle olumsuz levha da devrilir.
   - Adım 5 (Tespit) · secim
     - ✔ Bora: Ilgın bütün hafta kimseye iş vermedi, her şeyi tek başına yaptı.
     - ✘ Melis: Ilgın ağır işleri de üstlendi, işi yalnız başkalarına bırakmadı. — `E_FALSEFLAW`: Bu söz 3. cümledeki buluntuyla destekleniyor; doğrudur.
@@ -3647,9 +3647,9 @@ Tema: 6 Lider Ruhlar (+2) · Kodlar: T.O.6.22, T.K.6.16, T.Y.6.12
     - **ölçüte uymaz** ← arkadaşlarına sormadan; onu duymazdan geldi ve kendi cevabını söyledi; kimseye danışmadan kendisi belirledi
     - ✘ kimseye danışmadan kendisi belirledi → ölçüte uyar — `E_COMPARE`: Konuyu kimseye danışmadan seçmek, görüş almak değildir.
   - Adım 4 (Yargı) · secim
-    - ✔ olumsuz
+    - ✔ tümüyle olumsuz bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside ölçüte uyan buluntu yok; karma levha devrilir.
-    - ✘ olumlu — `E_LEAP`: Üç buluntu da uymaz gözünde; olumlu levha devrilir.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: Üç buluntu da uymaz gözünde; olumlu levha devrilir.
   - Adım 5 (Savunma) · kayit
     - _Sözlü ürün: yerel kayıt (isteğe bağlı) ya da yetişkin dinler; cihazda kalır._
     - **Alanlar:** Önermen | Dayanağın | Öyküden kanıtın
@@ -3695,9 +3695,9 @@ Tema: 6 Lider Ruhlar (+2) · Kodlar: T.O.6.22, T.K.6.16, T.Y.6.12
     - **ölçüte uymaz** ← _(boş kalır)_
     - ✘ çöpe gidecek yoğurt kaplarında yetiştirdi → ölçüte uymaz — `E_COMPARE`: Kulüp de elindeki kaplarla başladı; örnek görüşü gösteriyor.
   - Adım 4 (Yargı) · secim
-    - ✔ olumlu
+    - ✔ tümüyle olumlu bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Uymaz gözünde buluntu yok.
-    - ✘ olumsuz — `E_LEAP`: Üç örnek de görüşe uyuyor; olumsuz levha devrilir.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Üç örnek de görüşe uyuyor; olumsuz levha devrilir.
   - Adım 5 (Savunma) · yazma
     - **Alanlar:** Önermen | Dayanağın | Makaleden kanıtın
     - **Örnek cevap:** Bence kampta onarım köşesi açmak için önce para toplamamız gerekmez. Çünkü elimizdeki aletlerle başlayıp zamanla büyüyebiliriz. Makalede Deniz’in bisiklet tamir işine babasından kalan eski alet çantasıyla başladığı ve üç örneğin de ellerindekiyle işe başlayıp büyüdüğü yazıyor.
@@ -3803,7 +3803,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.K.6.16, T.Y.6.12
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 · secim
     - ✔ Köy okulunun kitaplığında yeterli kitap yok; eşyalar orada hemen işe yarar.
-    - ✘ Bağış yapmak bence çok güzel bir duygu. — `E_GROUND`: Duygu herkes için aynı değildir; dosyadaki ihtiyacı gösteren kart dayanak olur.
+    - ✘ Bağış yapmak bence çok güzel bir duygu; insanın içini sevinçle ısıtıyor. — `E_GROUND`: Duygu herkes için aynı değildir; dosyadaki ihtiyacı gösteren kart dayanak olur.
     - ✘ Artan eşyaları bağışlamalıyız, çünkü bağışlamamız gerekir. — `E_GROUND`: Önermeyi tekrar etmek dayanak değildir.
   - Adım 2 (Savunma) · yazma
     - **Alanlar:** Pazardan artan eşyalarla ilgili önerim şu: … | Dayanağım: … | Dosyadaki kanıtım: …
@@ -3903,7 +3903,7 @@ Tema: tekrar (2, 4, 6) · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.
   - Adım 1 (Ölçüt) · secim
     - ✔ Ortak bir işi paylaştırırken herkese eşit yük vermek adalettir.
     - ✘ Berk’in çizelgesi bana çok düzenli göründü. — `E_TASTE`: Düzenli görünmek bir izlenimdir; yükün eşit olup olmadığını ölçmez.
-    - ✘ Kütüphane hafta içi akşam altıda kapanmalıdır. — `E_CRITERION`: Bu kural kütüphanenin saatini ölçer, Berk’in işi paylaştırma biçimini değil.
+    - ✘ Kütüphane hafta içi akşam altıda, hafta sonu ise öğlen kapanmalıdır. — `E_CRITERION`: Bu kural kütüphanenin saatini ölçer, Berk’in işi paylaştırma biçimini değil.
     - ✘ Aylin şikâyetini daha kibar yazmalıydı. — `E_ELEMENT`: Bu ölçüt Aylin’i değerlendirir; işaretli unsur Berk’in hazırladığı çizelge.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ Her gönüllüye haftada iki nöbet verildi
@@ -3960,8 +3960,8 @@ Tema: tekrar (2, 4, 6) · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.
     - ✘ ona sormadan gruba gönderdi → ölçüte uyar — `E_COMPARE`: Birinin fotoğrafını ona sormadan paylaşmak saygılı bir davranış değildir; komik olması bunu değiştirmez.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumsuz — `E_LEAP`: Nazik düzeltme ve özür uyar gözünde; tümüyle olumsuz levha devrilir.
-    - ✘ olumlu — `E_LEAP`: Fotoğraf buluntusu uymaz gözünde; tümüyle olumlu levha devrilir.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Nazik düzeltme ve özür uyar gözünde; tümüyle olumsuz levha devrilir.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: Fotoğraf buluntusu uymaz gözünde; tümüyle olumlu levha devrilir.
   - ⛏ **Kazı:**
     - unsur (karakter özelliği): “Selin” (cümle 2)
     - ölçüt (toplumsal kural): “Çevrim içi yazışmada da yüz yüze konuşurken olduğu gibi saygılı ve nazik olunur.” _(toplumsal kural (iletişimde nezaket); s. 43 ölçüt örnekleri)_
@@ -3989,12 +3989,12 @@ Tema: tekrar (2, 4, 6) · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Görüntülü görüşmeler Ada’yı sınıftan uzaklaştırmış mı?
-    - ✘ Kuzey blogunu kaç yaşında yazmaya başladı? — `E_QUERY`: Başlıkla ilgisi yok; cevabı da yazıda bulunmuyor.
+    - ✘ Kuzey blogunu kaç yaşında, hangi şehirde yazmaya başladı? — `E_QUERY`: Başlıkla ilgisi yok; cevabı da yazıda bulunmuyor.
     - ✘ Başlık neden bu kadar kısa? — `E_TITLE`: Başlığın uzunluğu değil, içeriği yansıtıp yansıtmadığı sorgulanır.
   - Adım 2 (Yargı) · secim
-    - ✔ Başlık içeriğe uymuyor: yazı, telefonun uzaktaki bir arkadaşla bağı sürdürdüğünü anlatıyor.
-    - ✘ Başlık uygun, çünkü dikkat çekici. — `E_TITLE`: Dikkat çekmek içeriği yansıtmak demek değildir.
-    - ✘ Başlık uygun, çünkü yazıda telefon geçiyor. — `E_LEAP`: Telefon geçiyor ama yazı yalnızlaştırdığını değil, yakınlaştırdığını söylüyor.
+    - ✔ Başlık içeriğe uymuyor: yazı, telefonun uzaktaki arkadaşla bağı sürdürdüğünü anlatıyor.
+    - ✘ Başlık uygun, çünkü dikkat çekici; okurda yazıyı okuma merakı uyandırıyor. — `E_TITLE`: Dikkat çekmek içeriği yansıtmak demek değildir.
+    - ✘ Başlık uygun, çünkü yazıda telefon geçiyor ve Ada telefonla görüşüyor. — `E_LEAP`: Telefon geçiyor ama yazı yalnızlaştırdığını değil, yakınlaştırdığını söylüyor.
   - Adım 3 (Alternatif) · yazma
     - **Alanlar:** Yeni başlığın | Bu başlığı neden tercih ettin?
     - **Örnek cevap:** Uzaktaki Arkadaşa Haftalık Bir Merhaba. Bu başlığı seçtim, çünkü yazıda Ada ile her cuma görüntülü konuşulduğu ve Ada’nın kendini sınıftan kopmuş hissetmediği anlatılıyor; yeni başlık bu içeriği yansıtıyor.
@@ -4027,11 +4027,11 @@ Tema: tekrar (2, 4, 6) · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Yazar rehberlerin nasıl seçilmesini öneriyor?
-    - ✘ Yazar hangi şehirden taşınmış? — `E_QUERY`: Görüşle ilgisi yok; cevabı mektupta yok.
+    - ✘ Yazar daha önce hangi şehirden taşınmış? — `E_QUERY`: Görüşle ilgisi yok; cevabı mektupta yok.
     - ✘ Mektup neden? — `E_QUERY`: Yüzeysel bir soru; sorgulanacak yönü belirtmiyor.
   - Adım 2 (Yargı) · secim
-    - ✔ Hem olumlu hem olumsuz: rehberlik yeni öğrenciyi yalnız bırakmıyor, ama seçim koşulu bazı öğrencileri dışlıyor.
-    - ✘ Olumlu: yazar iyi niyetli. — `E_ONESIDED`: Seçim koşulu ölçüte uymuyor; onu görmezden gelen yargı tek yanlı olur.
+    - ✔ Hem olumlu hem olumsuz: rehberlik yeni öğrenciyi yalnız bırakmıyor, ama seçim koşulu bazılarını dışlıyor.
+    - ✘ Olumlu: yazar iyi niyetli, yeni gelenlerin yalnız kalmasını hiç istemiyor ve onları düşünüyor. — `E_ONESIDED`: Seçim koşulu ölçüte uymuyor; onu görmezden gelen yargı tek yanlı olur.
     - ✘ Olumsuz: Nazlı başkalarını hiç düşünmüyor. — `E_HARSH`: Eleştiri kişiye değil öneriye yönelir; ayrıca önerinin iyi yanları da var.
   - Adım 3 (Eleştiri) · yazma
     - **Alanlar:** Neyi sorguladım? | Yargım | Olumlu yan ve gerekçem | Daha uygun önerim ve neden tercih ettiğim
@@ -4122,9 +4122,9 @@ Tema: tekrar · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
     - **ölçüte uymaz** ← _(boş kalır)_
     - ✘ son fidanları sulamak için yarım saat daha kaldı → ölçüte uymaz — `E_COMPARE`: Herkes giderken kalmak, kendi rahatından vazgeçmektir; ölçüte uyar.
   - Adım 4 (Yargı) · secim
-    - ✔ olumlu
+    - ✔ tümüyle olumlu bir yargı
     - ✘ hem olumlu hem olumsuz — `E_LEAP`: Tepside uymaz gözünde buluntu yok.
-    - ✘ olumsuz — `E_LEAP`: İki buluntu da uyar gözünde.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: İki buluntu da uyar gözünde.
   - ⛏ **Kazı:**
     - unsur (davranış): “kendi eldivenlerini elleri çizilen Emre’ye verdi” (cümle 2)
     - ölçüt (ahlak ilkesi): “Başkası ya da ortak iş için kendi rahatından vazgeçmek fedakârlıktır.” _(evrensel ahlak ilkesi (fedakârlık); s. 43 ölçüt örnekleri)_
@@ -4200,8 +4200,8 @@ Tema: tekrar · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
     - ✘ Neden? — `E_QUERY`: Yön belirtmeyen, yüzeysel bir soru.
   - Adım 2 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_LEAP`: 4. cümle eksiği hiç söylememeyi öneriyor; bu ölçüte uymuyor.
-    - ✘ olumsuz — `E_LEAP`: Mina ve sınıf başkanı örnekleri ölçüte uyuyor.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: 4. cümle eksiği hiç söylememeyi öneriyor; bu ölçüte uymuyor.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Mina ve sınıf başkanı örnekleri ölçüte uyuyor.
   - Adım 3 (Gerekçe) · yazma
     - **Alanlar:** Olumlu bulduğum yan ve metinden gerekçem
     - **Örnek cevap:** Önce iyi yanı söylemek işe yarıyor, çünkü Mina övgüyü duyduktan sonra gölgeyi hemen düzeltti.
@@ -4362,9 +4362,9 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
 - **Kanıt:** cümle [2, 3, 5, 6] (0 = başlık; 100+ = ikinci metin) — “söyleyip övündü”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ölçüt) · secim
-    - ✔ Dürüst bir insan, kimse görmese de haksız bir üstünlük elde etmeye çalışmaz ve doğruyu söyler.
-    - ✘ Kaan bana çok akıllı biri gibi geldi. — `E_TASTE`: Bir izlenim ölçüt değildir.
-    - ✘ Sınav kâğıtları kalın zarflarda saklanmalıdır. — `E_CRITERION`: Bu kural kâğıtların saklanmasını ölçer, Kaan’ın davranışını değil.
+    - ✔ Dürüst kişi, kimse görmese de haksız üstünlük aramaz ve doğruyu söyler.
+    - ✘ Kaan bana sınıftaki herkesten daha akıllı ve çalışkan biri gibi geldi. — `E_TASTE`: Bir izlenim ölçüt değildir.
+    - ✘ Sınav kâğıtları, kimse göremesin diye kalın zarflarda ve kilitli dolaplarda saklanmalıdır. — `E_CRITERION`: Bu kural kâğıtların saklanmasını ölçer, Kaan’ın davranışını değil.
     - ✘ Öğretmen kâğıdı masada bırakmamalıydı. — `E_ELEMENT`: Bu ölçüt öğretmeni değerlendirir; değerlendirilen Kaan’ın davranışları.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ Kâğıdı okumadan hemen ters çevirdi
@@ -4380,8 +4380,8 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
     - ✘ Kâğıdı gördüğünü söyleyip sınavın kolay … / ölçüte uyar = ✔ — `E_COMPARE`: Okumadığı kâğıdı biliyormuş gibi övünmek, arkadaşlarını yanıltmaktır; dürüstlüğe uymaz.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_LEAP`: Övünme davranışı ölçüte uymuyor.
-    - ✘ olumsuz — `E_LEAP`: Üç davranış ölçüte uyuyor.
+    - ✘ tümüyle olumlu bir yargı — `E_LEAP`: Övünme davranışı ölçüte uymuyor.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: Üç davranış ölçüte uyuyor.
 - **Yanlışta:** E_TASTE → L1: “Hoşuma gitti” ya da “ilginç” bir ölçüt değildir; başka biri aynı şeyi beğenmeyebilir. Herkesin kullanabileceği bir ilke ya da kural seç.; E_CRITERION → L1: Seçtiğin ölçüt değerlendirdiğin unsuru ölçmüyor. Önce neyi değerlendirdiğine bak, sonra ona uyan ilkeyi ya da kuralı seç.; E_ELEMENT → L1: Görev kartında işaretli unsur yerine başka bir şeyi değerlendirdin. Kartta hangi kişinin hangi davranışı ya da hangi görüş işaretliyse ona dön.; E_IRRELEVANT → L1: Bu cümle metinde var ama ölçütle ilgisi yok. Cetvelin sorduğu şeyi gösteren cümleleri topla.; E_COMPARE → L2: Buluntuyu yanlış göze koydun. Ölçüt cümlesini yeniden oku ve “Bu buluntu ölçütün istediğini yapıyor mu?” diye sor.; E_LEAP → L2: Levhan tepsiyle çelişiyor. Yargıyı tahminle değil, tepsideki “uyar” ve “uymaz” buluntulara bakarak ver.
 - **Kazanım:** T.O.6.22.a, T.O.6.22.b, T.O.6.22.c, T.O.6.22.ç · yardım: none
 
@@ -4409,8 +4409,8 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
     - ✘ Ceren Taş: antrenmansız ilk yarışta birincilik → ölçüte uyar — `E_COMPARE`: Antrenmansız birincilik, düzenli çalışmanın gerektiğini göstermez; görüşe ters düşer.
   - Adım 4 (Yargı) · secim
     - ✔ hem olumlu hem olumsuz
-    - ✘ olumlu — `E_ONESIDED`: Ceren Taş örneği görüşü desteklemiyor; onu görmezden gelen yargı tek yanlı.
-    - ✘ olumsuz — `E_LEAP`: İki örnek görüşü gösteriyor.
+    - ✘ tümüyle olumlu bir yargı — `E_ONESIDED`: Ceren Taş örneği görüşü desteklemiyor; onu görmezden gelen yargı tek yanlı.
+    - ✘ tümüyle olumsuz bir yargı — `E_LEAP`: İki örnek görüşü gösteriyor.
 - **Rubrik (otomatik puan yok; öğretmen/ebeveyn onayı):** Ölçütü örneklerin görüşü gösterip göstermediğini soracak biçimde, metinden yola çıkarak yazdı; Ölçüt herkesin kullanabileceği bir kural; Ölçüt beğeniye dayanmıyor
 - **Yanlışta:** E_TASTE → L1: “Hoşuma gitti” ya da “ilginç” bir ölçüt değildir; başka biri aynı şeyi beğenmeyebilir. Herkesin kullanabileceği bir ilke ya da kural seç.; E_IRRELEVANT → L1: Bu cümle metinde var ama ölçütle ilgisi yok. Cetvelin sorduğu şeyi gösteren cümleleri topla.; E_COMPARE → L2: Buluntuyu yanlış göze koydun. Ölçüt cümlesini yeniden oku ve “Bu buluntu ölçütün istediğini yapıyor mu?” diye sor.; E_ONESIDED → L2: Yalnız işine gelen buluntuları topladın. Ölçüte uymayan buluntular da tepsiye girmeli; yoksa yargı tek yanlı olur ve tepsi yan yatar.; E_LEAP → L2: Levhan tepsiyle çelişiyor. Yargıyı tahminle değil, tepsideki “uyar” ve “uymaz” buluntulara bakarak ver.
 - **Kazanım:** T.O.6.22.a, T.O.6.22.b, T.O.6.22.c, T.O.6.22.ç · yardım: none
@@ -4428,7 +4428,7 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
     - ✔ Bir kural, onu uygulayan kişi de dâhil herkese aynı biçimde uygulanmalıdır.
     - ✘ Kitaplık rafları renkli olmalıdır. — `E_CRITERION`: Bu ölçüt rafları ölçer, kuralın uygulanışını değil.
     - ✘ Görevli bana çok çalışkan göründü. — `E_TASTE`: Bir izlenim ölçüt değildir.
-    - ✘ Öğrenciler kitapları daha hızlı okumalıdır. — `E_ELEMENT`: Bu ölçüt okurları değerlendirir; değerlendirilen görevlinin kuralı uygulama biçimi.
+    - ✘ Öğrenciler kitaplıktan aldıkları kitapları daha hızlı okuyup zamanında geri getirmelidir. — `E_ELEMENT`: Bu ölçüt okurları değerlendirir; değerlendirilen görevlinin kuralı uygulama biçimi.
   - Adım 2 (İnceleme) · coklu_secim
     - ✔ dört kitabın hepsi için sahiplerine hatırlatma yapıldı
     - ✔ beş haftadır geri gelmedi ve deftere hiç yazılmadı
@@ -4489,7 +4489,7 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
   - Adım 1 (Sorgu) · secim
     - ✔ Kartlar kullanılmaya başlanınca kaç öğrenci söz alabildi?
     - ✘ Kartlar hangi renkteydi? — `E_QUERY`: Bu soru görüşü sınamaz; cevabı da mektupta yok.
-    - ✘ Yazar neden yazdı? — `E_QUERY`: Yüzeysel bir soru; sorgulanacak yönü belirtmiyor.
+    - ✘ Yazar bu mektubu en başta neden yazmak istedi? — `E_QUERY`: Yüzeysel bir soru; sorgulanacak yönü belirtmiyor.
   - Adım 2 (Yargı) · secim
     - ✔ Olumlu: görüş, mektuptaki sonuçla destekleniyor.
     - ✘ Olumsuz: kart dağıtmak bana gereksiz geliyor. — `E_TASTE`: Kişisel izlenim yargının dayanağı olmaz.
@@ -4512,12 +4512,12 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
 - **Kanıt:** cümle [0, 1, 5] (0 = başlık; 100+ = ikinci metin) — “konuşmadan da birbirleriyle haberleşebilir”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
-    - ✔ Metinde balın kendisinden mi, yoksa başka bir şeyden mi söz ediliyor?
-    - ✘ Başlık kaç sözcükten oluşuyor? — `E_TITLE`: Başlığın uzunluğu değil, içeriğe uyup uymadığı sorgulanır.
-    - ✘ Arılar hangi çiçeği sever? — `E_QUERY`: Bu soru başlıkla ilgili değil; cevabı da metinde yok.
+    - ✔ Metin balı mı, yoksa başka bir şeyi mi anlatıyor?
+    - ✘ Başlık kaç sözcükten oluşuyor ve hangi sözcükle başlıyor? — `E_TITLE`: Başlığın uzunluğu değil, içeriğe uyup uymadığı sorgulanır.
+    - ✘ Arılar bal yapmak için en çok hangi çiçeği sever? — `E_QUERY`: Bu soru başlıkla ilgili değil; cevabı da metinde yok.
   - Adım 2 (Yargı) · secim
     - ✔ Başlık içeriğe uymuyor: metin baldan değil, arıların dansla haberleşmesinden söz ediyor.
-    - ✘ Başlık uygun, çünkü “tatlı” sözcüğü ilgi çekiyor. — `E_TITLE`: İlgi çekmek içeriği yansıtmak demek değildir.
+    - ✘ Başlık uygun, çünkü “tatlı” sözcüğü okurun ilgisini çekiyor ve merak uyandırıyor. — `E_TITLE`: İlgi çekmek içeriği yansıtmak demek değildir.
     - ✘ Başlık uygun, çünkü metinde “Bal arıları” geçiyor. — `E_LEAP`: Bir sözcüğün geçmesi yetmez; metin balı değil haberleşmeyi anlatıyor.
   - Adım 3 (Alternatif) · yazma
     - **Alanlar:** Yeni başlığın | Neden bu başlığı tercih ettin?
@@ -4538,12 +4538,12 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Herkesin istediği notu asabilmesi kimseyi kırmadan işliyor mu?
-    - ✘ Pano hangi duvarda asılı? — `E_QUERY`: Görüşle ilgisi yok.
+    - ✘ Pano okulun hangi duvarında ve hangi katta asılı? — `E_QUERY`: Görüşle ilgisi yok.
     - ✘ Yazar yazısını sevdi mi? — `E_QUERY`: Bu soru görüşü sınamaz.
   - Adım 2 (Yargı) · secim
-    - ✔ Hem olumlu hem olumsuz: pano paylaşımı artırmış ama bir not bir arkadaşı üzmüş.
+    - ✔ Hem olumlu hem olumsuz: pano paylaşımı artırmış, ama bir not arkadaşı üzmüş.
     - ✘ Olumlu: pano herkese açık. — `E_ONESIDED`: Alay eden not ölçüte uymuyor; görmezden gelinemez.
-    - ✘ Olumsuz: bu yazıyı yazan çok düşüncesiz. — `E_HARSH`: Eleştiri kişiye değil görüşe yönelir.
+    - ✘ Olumsuz: bu yazıyı yazan çok düşüncesiz biri, arkadaşlarının ne hissettiğini hiç umursamıyor. — `E_HARSH`: Eleştiri kişiye değil görüşe yönelir.
   - Adım 3 (Eleştiri) · yazma
     - **Alanlar:** Neyi sorguladım? | Yargım | Olumlu yan ve gerekçem | Daha uygun önerim ve neden tercih ettiğim
     - **Örnek cevap:** Herkesin istediği notu asabilmesinin kimseyi kırmadan işleyip işlemediğini sorguladım. Görüş hem olumlu hem olumsuz. Olumlu, çünkü kitap önerileri okuma yarışı başlatmış, Arda da bir notla arkadaşlarıyla tanışmış. Ama bir arkadaşın çizimiyle alay eden not onu çok üzmüş. Bence panoya herkes not asabilmeli ama sınıfça “kırıcı not asılmaz” diye tek bir kural konmalı. Bu öneriyi tercih ediyorum, çünkü hem paylaşma özgürlüğü sürer hem de kimse üzülmez.
@@ -4564,11 +4564,11 @@ Tema: sınav · Kodlar: T.O.6.22, T.O.6.23, T.K.6.16, T.Y.6.11, T.Y.6.12, T.Y.6.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Sorgu) · secim
     - ✔ Şenliğe katılacak öğrenciler o gün okulda olabilecek mi?
-    - ✘ Şenlik alanı geçen yıldan ne kadar büyük? — `E_QUERY`: Alanın büyüklüğü tarihin uygun olup olmadığını sınamaz.
+    - ✘ Şenlik alanı geçen yılkinden ne kadar daha büyük? — `E_QUERY`: Alanın büyüklüğü tarihin uygun olup olmadığını sınamaz.
     - ✘ Müze hangi şehirde? — `E_QUERY`: Bu soru kararla ilgili değil; cevabı da haberde yok.
   - Adım 2 (Yargı) · secim
     - ✔ Olumsuz: proje getirecek öğrencilerin çoğu o gün gezide olacak ve öğretmenlere danışılmamış.
-    - ✘ Olumlu: şenliğe daha geniş bir alan ayrılmış. — `E_IRRELEVANT`: Alanın genişliği tarihin uygunluğuyla ilgili değil.
+    - ✘ Olumlu: şenliğe geçen yıla göre daha geniş bir alan ayrılmış, herkes rahat edecek. — `E_IRRELEVANT`: Alanın genişliği tarihin uygunluğuyla ilgili değil.
     - ✘ Olumsuz: okul yöneticileri hiç düşünmeden karar veriyor. — `E_HARSH`: Eleştiri kişilere değil karara yönelir.
   - Adım 3 (Eleştiri) · yazma
     - **Alanlar:** Kararın sorunu | Daha uygun önerim ve neden tercih ettiğim

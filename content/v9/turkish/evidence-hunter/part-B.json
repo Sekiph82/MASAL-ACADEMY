@@ -1800,7 +1800,7 @@
        },
        {
         "id": "o2",
-        "text": "Duru kampa kaç yıldır geliyor?",
+        "text": "Duru bu kampa kaç yıldır her yaz geliyor?",
         "error": "E_QUERY",
         "why": "Metin bunu söylemiyor; bu soru başlığın içeriğe uyup uymadığını sınamaz."
        },
@@ -2539,7 +2539,7 @@
       "options": [
        {
         "id": "o1",
-        "text": "Başlıktaki “herkesi” sözü ankete katılan bütün kampçılar için doğru mu?",
+        "text": "“Herkesi” sözü, ankete katılan bütün kampçılar için doğru mu?",
         "correct": true
        },
        {
@@ -2550,7 +2550,7 @@
        },
        {
         "id": "o3",
-        "text": "Levent Bey kaç yaşında?",
+        "text": "Atölyeyi yöneten Levent Bey kaç yaşında ve nerede doğmuş?",
         "error": "E_QUERY",
         "why": "Metin bunu söylemiyor ve soru başlıkla ilgisiz."
        }
@@ -2613,13 +2613,13 @@
        },
        {
         "id": "o2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Dört kampçının eski alışkanlıklarına döndüğü buluntuyu yok saydın."
        },
        {
         "id": "o3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "On dört kampçının daha az tartıştığı buluntu başlığın bir yanını doğruluyor."
        }
@@ -2698,7 +2698,7 @@
      "verdict": "karma",
      "query": {
       "aspect": "başlık",
-      "question": "Başlıktaki “herkesi” sözü ankete katılan bütün kampçılar için doğru mu?",
+      "question": "“Herkesi” sözü, ankete katılan bütün kampçılar için doğru mu?",
       "answer": {
        "sentence": 5,
        "text": "dört kampçı ise öfkelendiklerinde eski alışkanlıklarına döndüklerini"
@@ -2789,7 +2789,7 @@
       "options": [
        {
         "id": "o1",
-        "text": "Başlıktaki “her akşam” sözü duyurudaki bilgilere uyuyor mu?",
+        "text": "“Her akşam” sözü duyurudaki bilgilere uyuyor mu?",
         "correct": true
        },
        {
@@ -2800,7 +2800,7 @@
        },
        {
         "id": "o3",
-        "text": "Gönüllüler adlarını nereye yazacak?",
+        "text": "Gönüllü olmak isteyenler adlarını tam olarak nereye yazacak?",
         "error": "E_QUERY",
         "why": "Cevabı metinde var ama başlıktaki sözleri sınamaz."
        }
@@ -2858,7 +2858,7 @@
       "options": [
        {
         "id": "o1",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "correct": true
        },
        {
@@ -2869,7 +2869,7 @@
        },
        {
         "id": "o3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Üç buluntu da başlığa uyuyor; olumsuz levha tepsiyle çelişir."
        }
@@ -2928,7 +2928,7 @@
      "verdict": "olumlu",
      "query": {
       "aspect": "başlık",
-      "question": "Başlıktaki “her akşam” sözü duyurudaki bilgilere uyuyor mu?",
+      "question": "“Her akşam” sözü duyurudaki bilgilere uyuyor mu?",
       "answer": {
        "sentence": 3,
        "text": "Masada her akşam iki gönüllü kampçı bulunacak"
@@ -3421,12 +3421,12 @@
       "options": [
        {
         "id": "o1",
-        "text": "Bora lakabı kaç gün tekrarladı ve ne zaman özür diledi?",
+        "text": "Bora lakabı kaç gün tekrarladı, ne zaman özür diledi?",
         "correct": true
        },
        {
         "id": "o2",
-        "text": "Mira'nın gözlükleri ne renkti?",
+        "text": "Mira'nın gözlükleri ne renkti ve onları nereden almıştı?",
         "error": "E_QUERY",
         "why": "Metin bunu söylemiyor ve soru Bora'nın davranışını sınamaz."
        },
@@ -3571,7 +3571,7 @@
      "verdict": "karma",
      "query": {
       "aspect": "davranış",
-      "question": "Bora lakabı kaç gün tekrarladı ve ne zaman özür diledi?",
+      "question": "Bora lakabı kaç gün tekrarladı, ne zaman özür diledi?",
       "answer": {
        "sentence": 5,
        "text": "iki gün daha aynı sözü tekrarladı"
@@ -3898,7 +3898,7 @@
        },
        {
         "id": "o2",
-        "text": "Yazar kaç makale yazmış?",
+        "text": "Yazar bugüne kadar kaç makale ve kitap yazmış?",
         "error": "E_QUERY",
         "why": "Metin bunu söylemiyor; soru örneği sınamaz."
        },
@@ -3952,7 +3952,7 @@
       "options": [
        {
         "id": "o1",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "correct": true
        },
        {
@@ -3963,7 +3963,7 @@
        },
        {
         "id": "o3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "İki buluntu da kırmızı gözde; olumlu levha tepsiyle çelişir."
        }
@@ -4111,7 +4111,7 @@
        },
        {
         "id": "o2",
-        "text": "Kırıcı notları kimler yazdı?",
+        "text": "Kutuya o kırıcı notları kimler yazdı ve neden yazdılar?",
         "error": "E_QUERY",
         "why": "Dosya bunu söylemiyor; kurul da bunu aramadı. Soru cevapsız kalır."
        },
@@ -4191,13 +4191,13 @@
        },
        {
         "id": "o2",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "Görüş alınması ve kimsenin suçlanmaması da tepside; onları yok sayamazsın."
        },
        {
         "id": "o3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Duyurusuz kaldırma buluntusu kırmızı gözde; olumlu levha onu yok sayar."
        }
@@ -4364,7 +4364,7 @@
        },
        {
         "id": "o3",
-        "text": "Hazine avında en hızlı takım kazanmalıdır.",
+        "text": "Hazine avında, ipuçlarını en hızlı çözüp sandığı ilk bulan takım kazanmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu kural yarışmayı ölçer; Kerem'in arkadaşlarına nasıl konuştuğunu değil."
        }
@@ -4615,7 +4615,7 @@
        },
        {
         "id": "o3",
-        "text": "Takımda kaç kişi vardı?",
+        "text": "Kerem'in takımında kaç kişi vardı ve takımın adı neydi?",
         "error": "E_QUERY",
         "why": "Bu soru davranışın yapıcı olup olmadığını göstermez."
        }
@@ -4856,7 +4856,7 @@
        },
        {
         "id": "o2",
-        "text": "Özür yazısı en az beş cümle olmalıdır.",
+        "text": "Özür yazısı en az beş cümle olmalı ve güzel bir el yazısıyla yazılmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu kural yazının uzunluğunu ölçer; görüşün saygılı iletişime uyup uymadığını değil."
        },
@@ -5335,7 +5335,7 @@
        },
        {
         "id": "o2",
-        "text": "Kitaplıkta sessizlik kuralına uymayan herkes cezalandırılmalıdır.",
+        "text": "Kitaplıkta sessizlik kuralına uymayan herkes, kim olursa olsun hemen cezalandırılmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu cetvel çocukların davranışını ölçer; işaretli unsur Zehra'nın uyarma biçimi."
        },
@@ -5347,7 +5347,7 @@
        },
        {
         "id": "o4",
-        "text": "Kitaplıkta maç konuşmak yasak olmalıdır.",
+        "text": "Kitaplıkta maç ya da başka bir oyun hakkında konuşmak kesinlikle yasak olmalıdır.",
         "error": "E_CRITERION",
         "why": "Bu cetvel konuşulan konuyu ölçer; Zehra'nın nasıl uyardığını değil."
        }
@@ -5449,13 +5449,13 @@
        },
        {
         "id": "o2",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "İlk uyarıdaki kibar soru ve bank önerisi de tepside; onları yok sayamazsın."
        },
        {
         "id": "o3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Herkesin önünde alay etmek kırmızı gözde; olumlu levha onu yok sayar."
        }
@@ -5621,7 +5621,7 @@
        },
        {
         "id": "o3",
-        "text": "Gül Hanım kampta kaç yıldır çalışıyor?",
+        "text": "Gül Hanım bu kampta kaç yıldır çalışıyor, daha önce nerede çalıştı?",
         "error": "E_QUERY",
         "why": "Soru görüşü değil kişiyi soruyor ve cevabı metinde yok."
        }
@@ -5684,13 +5684,13 @@
        },
        {
         "id": "o2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Kampçılara sorulmadığı buluntusunu yok saydın."
        },
        {
         "id": "o3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_LEAP",
         "why": "Yeni gruplar ve birlikte bulmaca çözen sekiz kampçı, görüşün bir yanını destekliyor."
        }
@@ -5866,12 +5866,12 @@
       "options": [
        {
         "id": "o1",
-        "text": "Başlıktaki “kimse okumadı” sözü, gazete ekibinin sorduğu kampçıların cevaplarına uyuyor mu?",
+        "text": "“Kimse okumadı” sözü, ekibin sorduğu kampçıların cevaplarına uyuyor mu?",
         "correct": true
        },
        {
         "id": "o2",
-        "text": "Afişleri hangi renk kâğıda yazmışlar?",
+        "text": "Afişleri hazırlayanlar hangi renk kâğıda ve hangi kalemle yazmışlar?",
         "error": "E_QUERY",
         "why": "Haber bunu söylemiyor; soru başlığı sınamaz."
        },
@@ -5936,7 +5936,7 @@
       "options": [
        {
         "id": "o1",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "correct": true
        },
        {
@@ -5947,7 +5947,7 @@
        },
        {
         "id": "o3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_LEAP",
         "why": "İki buluntu da kırmızı gözde; olumlu levha tepsiyle çelişir."
        }
@@ -6001,7 +6001,7 @@
      "verdict": "olumsuz",
      "query": {
       "aspect": "başlık",
-      "question": "Başlıktaki “kimse okumadı” sözü, gazete ekibinin sorduğu kampçıların cevaplarına uyuyor mu?",
+      "question": "“Kimse okumadı” sözü, ekibin sorduğu kampçıların cevaplarına uyuyor mu?",
       "answer": {
        "sentence": 4,
        "text": "otuz biri en az bir afişi okuduğunu"
@@ -6102,7 +6102,7 @@
        },
        {
         "id": "o3",
-        "text": "Turnuvada kaç maç oynandı?",
+        "text": "Turnuvada toplam kaç maç oynandı ve kupayı kim kazandı?",
         "error": "E_QUERY",
         "why": "Metinde cevabı yok; görüşle de ilgisiz."
        }
@@ -6171,13 +6171,13 @@
        },
        {
         "id": "o2",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "Alkış önerisi de tepside ve ölçüte uyuyor; onu yok sayamazsın."
        },
        {
         "id": "o3",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "Yorgunluk ve “anlamı kalmadı” buluntuları kırmızı gözde."
        }
@@ -6337,7 +6337,7 @@
        },
        {
         "id": "o2",
-        "text": "Çuval yarışını kim kazandı?",
+        "text": "Kamptaki çuval yarışını kim kazandı, ikinci sırada kim vardı?",
         "error": "E_QUERY",
         "why": "Hikâye bunu söylemiyor ve soru Defne'nin davranışını sınamaz."
        },
@@ -6412,13 +6412,13 @@
        },
        {
         "id": "o2",
-        "text": "olumlu",
+        "text": "tümüyle olumlu bir yargı",
         "error": "E_ONESIDED",
         "why": "İzin almadan paylaştığı buluntu kırmızı gözde; olumlu levha onu yok sayar."
        },
        {
         "id": "o3",
-        "text": "olumsuz",
+        "text": "tümüyle olumsuz bir yargı",
         "error": "E_ONESIDED",
         "why": "Fotoğrafı kaldırması ve sözü de tepside; onları yok sayamazsın."
        }
@@ -6590,7 +6590,7 @@
        },
        {
         "id": "o2",
-        "text": "Berk'in arkadaşı hangi dersin sınavına girdi?",
+        "text": "Berk'in arkadaşı hangi dersin sınavına girdi, kaç puan aldı?",
         "error": "E_QUERY",
         "why": "Metin dersi söylemiyor; soru örneğin uygunluğunu sınamaz."
        },
@@ -6808,7 +6808,7 @@
        },
        {
         "id": "o2",
-        "text": "Gecede hangi oyunlar oynandı?",
+        "text": "Gece boyunca hangi oyunlar oynandı, kim kazandı?",
         "error": "E_QUERY",
         "why": "Dosya oyunların adını vermiyor; soru katılımı da sınamaz."
        },
