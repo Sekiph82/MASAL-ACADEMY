@@ -9,6 +9,9 @@ const C = JSON.parse(readFileSync(join(root, 'content', 'v9', 'science', 'force-
 const LEVEL = 11;
 const lv = C.levels.find((l) => l.level === LEVEL);
 const tasks = Object.fromEntries(C.tasks.filter((t) => lv.taskIds.includes(t.id)).map((t) => [t.id, { question: t.question, solution: t.solution, skill: t.skill, source: t.source }]));
-const out = { gameId: C.gameId, version: C.version, curriculumSource: C.curriculumSource, scope: C.scope, level: { n: LEVEL, title: lv.title, taskIds: lv.taskIds }, tasks };
+// sınav kökü: seviye 30'daki tek sayısal cevaplı özgün ölçme görevleri (rules.js EXAM ile aynı kimlikler)
+const EXAM_IDS = ['184', '185', '187', '188', '190'];
+const exam = Object.fromEntries(C.tasks.filter((t) => EXAM_IDS.includes(t.id)).map((t) => [t.id, { question: t.question, solution: t.solution, skill: t.skill, source: t.source, mode: t.mode }]));
+const out = { gameId: C.gameId, version: C.version, curriculumSource: C.curriculumSource, scope: C.scope, level: { n: LEVEL, title: lv.title, taskIds: lv.taskIds }, tasks, exam };
 writeFileSync(join(here, '..', 'game-v2', 'content-v2.js'), `// ÜRETİLDİ: tools/sync-v2.mjs ← content/v9/science/force-arena/tasks.json (elle düzenleme yok)\nwindow.KA_V2_CONTENT = ${JSON.stringify(out, null, 1)};\n`);
 console.log('content-v2.js', Object.keys(tasks).join(','));

@@ -56,20 +56,23 @@ test('dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değ
   expect(await page.evaluate(() => (window as any).__GA__.state().vals[0])).toBeGreaterThan(0);
   await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=3'); G.step('f1=7'); });
   // eşleme kararı: mavi blok çipini turuncu blok çipinin üstüne sürükle
-  const src = page.locator('.chip.blk.pos'), dst = page.locator('.chip.blk.neg'); await expect(src).toBeVisible(); await expect(dst).toBeVisible();
+  const vis = (c: string) => page.locator(`.chip.blk.${c}:not([hidden])`); // renk başına birden çok blok tutamacı (her blok tutulabilir)
+  await expect.poll(async () => Math.min(await vis('pos').count(), await vis('neg').count())).toBeGreaterThanOrEqual(2);
+  const src = vis('pos').nth(1), dst = vis('neg').last(); await expect(src).toBeVisible(); await expect(dst).toBeVisible();
   const a = (await src.boundingBox())!, c = (await dst.boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
   for (let k = 1; k <= 10; k++) await page.mouse.move(a.x + a.width / 2 + (c.x - a.x) * k / 10, a.y + a.height / 2 + (c.y - a.y) * k / 10);
   await page.mouse.up();
   expect(await page.evaluate(() => (window as any).__GA__.state().pairs)).toBe(1);
   // dokunma yolu: önce mavi, sonra turuncu
-  await page.waitForTimeout(150); await page.locator('.chip.blk.pos').click(); await page.locator('.chip.blk.neg').click();
+  await page.waitForTimeout(150); await page.locator('.chip.blk.pos').first().click(); await page.locator('.chip.blk.neg').first().click();
   expect(await page.evaluate(() => (window as any).__GA__.state().pairs)).toBe(2);
   await page.locator('[data-ga-action="pair-rest"]').click();
   expect(await page.evaluate(() => (window as any).__GA__.state().paired)).toBe(true);
 });
 
 test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, info) => {
+  test.setTimeout(300_000); // 8 sahne + sınav + bitiş: tam akış
   const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true });
   const t0 = Date.now(); await page.goto(`${URL}?seed=1`); await ready(page); const loadMs = Date.now() - t0;
   const settle = () => page.waitForTimeout(4500);
@@ -77,13 +80,23 @@ test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, i
   const go = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.state().ti < n && g++ < 400) G.step([...R.goodActions(G.state())][0]); }, n);
   await settle(); await page.screenshot({ path: `${dir}/${P}-1-model.png` });
   const stats = await page.evaluate(() => (window as any).__KA2__.stats());
+  await go(1); await settle(); await page.screenshot({ path: `${dir}/${P}-5-dial.png` });
   await go(2); await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=9'); G.step('f1=11'); G.step('link'); G.step('link'); G.step('pair-rest'); }); await settle();
   await page.screenshot({ path: `${dir}/${P}-2-tug-paired.png` });
-  await page.evaluate(() => { const G = (window as any).__GA__; G.step('net=19'); G.step('release'); }); await page.waitForTimeout(7000);
+  await page.evaluate(() => { const G = (window as any).__GA__; G.step('net=19'); G.step('run'); }); await page.waitForTimeout(7000);
   await page.screenshot({ path: `${dir}/${P}-3-wrong-ghost.png` });
-  await go(3); await page.evaluate(() => { const G = (window as any).__GA__; for (const id of ['f0=9', 'f1=4', 'tile-9', 'tile-4', 'tile-5', 'dir-pos', 'eq-check', 'net=5', 'release']) G.step(id); }); await page.waitForTimeout(9500);
+  await go(3); await page.evaluate(() => { const G = (window as any).__GA__; for (const id of ['f0=9', 'f1=4', 'tile-9', 'tile-4', 'tile-5', 'dir-pos', 'eq-check', 'net=5', 'run']) G.step(id); }); await page.waitForTimeout(9500);
   await page.screenshot({ path: `${dir}/${P}-4-crane-up.png` });
   const stats2 = await page.evaluate(() => (window as any).__KA2__.stats());
+  const until = (stage: string) => page.evaluate((st) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.state().stage !== st && !G.state().done && g++ < 400) G.step([...R.goodActions(G.state())][0]); }, stage);
+  await until('explain'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('why-a-big'); G.step('why-op-minus'); }); await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${dir}/${P}-6-method.png` });
+  await until('exam'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('key-1'); }); await page.waitForTimeout(800);
+  await page.screenshot({ path: `${dir}/${P}-8-exam.png` });
+  expect(await page.evaluate(() => { let h = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 8; j++) { const e = document.elementFromPoint((i + 0.5) * innerWidth / 12, (j + 0.5) * innerHeight / 8); if (e && e.tagName === 'CANVAS') h++; } return h; })).toBe(0);
+  await page.evaluate(() => (window as any).__GA__.step('key-del'));
+  await until('__done__'); await page.waitForTimeout(4000);
+  await page.screenshot({ path: `${dir}/${P}-7-trophies.png` });
   let bytes = 0; for (const f of fs.readdirSync('games/grade-06/G06-02-04/game-v2/assets/models')) bytes += fs.statSync(`games/grade-06/G06-02-04/game-v2/assets/models/${f}`).size;
   const rec = { project: P, loadMs, stats, stats2, modelBytes: bytes };
   fs.writeFileSync(`reports/evidence/perf-G06-02-04-v2-${P}.json`, JSON.stringify(rec, null, 2));

@@ -123,3 +123,16 @@ Süre baskısı, kayıp durumu (`ux.loss: none`), can/kalp/jeton, sohbet, satın
 - **Eşleme kararı:** öğrenci bir mavi blok çipini bir turuncu blok çipinin üstüne sürükler (ya da sırayla dokunur) → çift puf ile kaybolur. Aynı yön bloğuna bırakmak reddedilir: bloklar kırmızı titrer, Ece "hayır" der, gerekçe yazılır. İki çiftten sonra "Kalanları eşle". Çipler okların yanında, kısa oku örtmez.
 - **Ece gösterimi (065):** "▶ Ece'yi izle" → Ece yürür, halatı tutar, her çift sırayla patlar, geri döner; bileşke düğmeleri gösterim bitince çıkar.
 - **Kısmi görev (067):** hakem defterinde "□ − □ = □ N + yön" sürüklenebilir kartlarla kurulur (4, 5, 9, 13); yanlış kart E_OPP_ADD / E_OPP_CALC / E_OPP_DIR / E_OPP_IGNORE kaydeder; yeniden denemede eşleme kendiliğinden açılmaz.
+
+## Aşama 2 — adım 1 (tur 3 açıkları + seviye kökleri, 2026-12-20)
+- **Vinç avlusu:** Kenney merdiven kulesi yerine sarı-siyah çelik portal (iki direk, çapraz kuşaklar, üst kiriş), kırmızı makara tekerleği; avludaki çamlar temizlendi (|x|<11 m), yerine sandık/varil/kar yığını. Dikey kuvvet etiketleri halatın sandığa bağlandığı noktada; mavi ok makaranın altında biter.
+- **Ağırlık:** yükün ağırlığı (gri, aşağı) ve kanca desteği (gri, yukarı) eşit ve zıt çizilir, etiket "ağırlık 4 N ⇅ destek 4 N" — dengede oldukları için bileşkeye katılmaz (L11 kapsamı korunur).
+- **Blok başına sürükleme:** her renkte eşlenmemiş en çok 3 blok kendi tutamacıyla; herhangi biri karşı rengin herhangi bir bloğuna bırakılır. "Kalanları eşle" yalnız rehberli görevlerde; bağımsızda yok.
+- **Dinamometre okuma:** kurulumlu görevlerde (066, 069) sayı metinde verilmez; her takımın halatında 0–20 N kadranlı dinamometre ibresi okunur, ok ibreye eşitlenir.
+- **Kupa rafı:** dünyada ahşap raf; her temiz bağımsız görev rafa altın kupa koyar. Bitişte takım rafın yanında, kamera rafı ve takımı birlikte çerçeveler.
+- **Hayalet ayrı kulvarda** (çeken çocuğa çarpmaz); koşu izi tüm koşu boyunca (24 iz).
+- **G7 yöntem kurma (üretim):** "Bileşke = [büyük|küçük] kuvvet [+|−] [büyük|küçük] kuvvet · Yönü: [büyük|küçük] kuvvetin yönü" kutuları + Denetle; yanlış kurulum hata koduna (E_OPP_ADD/DIR/IGNORE/CALC) ayrılır. Yöntem adımı bitmeden "✓" yok.
+- UI: bağımsızda ipucu düğmesi "ustalığa sayılmaz" der; "Tahminin 4 N sola" yön sözcüğüyle; açıklama satırında sarı = bileşke.
+- **Seviye kökleri:** L11 öğrenme (065, 066, 069, 067) → L11-B bağımsız (tohuma göre 068/070, v2/v1 ya da v4/v3; yanlışta aynı köke farklı varyant) → L30 sınav (tasks.json seviye 30'dan 184, 185, 187, 188, 190; düz sayfa, rakam tuşları + yön, ipucu yok, anında doğru/yanlış yok; sonda soru bazında rapor ve hata → seviye yönlendirmesi; yanlışta aynı türden özgün sınav varyantı x1–x4).
+- **İçerik dünya eylemleri:** `content/v9/science/force-arena/world.py` 180 öğrenme görevine act/obj/does ve aşama yazar; `validate.py` OBJ3D kuralı (kâğıt kart yasak, nesne–eylem uyumu, sınavda dünya eylemi yok, her seviyede bağımsız görev, destek aşamalı azalır) — 0 hata.
+- Açık: 31 seviyenin oyun içi yapımı (L09–L17 bileşke çekirdeği önce; L24–L27 deney/hipotez mekaniği ayrı tasarım ister).

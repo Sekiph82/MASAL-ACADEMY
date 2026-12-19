@@ -60,5 +60,42 @@ window.KA_V2_CONTENT = {
    "skill": "Zıt yönlü kuvvet farkı",
    "source": "original"
   }
+ },
+ "exam": {
+  "184": {
+   "question": "Sandığa doğu 18 N ve batı 11 N kuvvet uygulanıyor. Bileşke büyüklüğü ve yönü?",
+   "solution": "7 N doğu.",
+   "skill": "Zıt kuvvet bileşkesi",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "185": {
+   "question": "Sağa 7 ve 9 N, sola 4 ve 6 N uygulanıyor. Bileşke?",
+   "solution": "16−10=6 N sağ.",
+   "skill": "Yönlere göre gruplama",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "187": {
+   "question": "14 N sağ ve bilinmeyen sol kuvvetin bileşkesi 5 N sola. Bilinmeyen kaç N?",
+   "solution": "19 N sola.",
+   "skill": "Bilinmeyen kuvvet",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "188": {
+   "question": "Duran cisme 10 N sağ ve 10 N sol uygulanıyor. Hareketi gerekçelendir.",
+   "solution": "0 N; durmaya devam eder.",
+   "skill": "Duran cisim dengesi",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "190": {
+   "question": "Sağa hareketli arabaya 6 N sağ,14 N sol uygulanıyor. Bileşke ve ilk hareket değişimi?",
+   "solution": "8 N sol; başlangıçta yavaşlar.",
+   "skill": "Net kuvvet ve hareket",
+   "source": "original",
+   "mode": "independent_assessment"
+  }
  }
 };

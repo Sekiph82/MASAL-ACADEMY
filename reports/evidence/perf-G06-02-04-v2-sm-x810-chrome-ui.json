@@ -1,29 +1,29 @@
 {
   "project": "sm-x810-chrome-ui",
-  "loadMs": 1797,
+  "loadMs": 1342,
   "stats": {
-    "calls": 50,
-    "shadowCalls": 37,
-    "triangles": 21566,
+    "calls": 73,
+    "shadowCalls": 34,
+    "triangles": 17922,
     "info": {
-      "calls": 83,
-      "triangles": 39530
+      "calls": 94,
+      "triangles": 30838
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 39
+    "geometries": 56
   },
   "stats2": {
-    "calls": 52,
-    "shadowCalls": 38,
-    "triangles": 22062,
+    "calls": 75,
+    "shadowCalls": 35,
+    "triangles": 18610,
     "info": {
-      "calls": 87,
-      "triangles": 40054
+      "calls": 109,
+      "triangles": 32262
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 40
+    "geometries": 67
   },
   "modelBytes": 886936
 }

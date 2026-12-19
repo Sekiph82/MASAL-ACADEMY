@@ -94,3 +94,28 @@ button:focus-visible { outline: 3px solid #1d6fa5; outline-offset: 2px; }
 .tile.go:disabled { opacity: .45; }
 .tile.ghostb { background: #eef1f6; }
 .big.rest { background: #8b3fd9; box-shadow: 0 6px 0 #5b2296, 0 10px 18px #0004; }
+
+.hs.dial{pointer-events:none;background:none;border:0;filter:drop-shadow(0 3px 4px #0005)}
+.why{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-weight:700}
+.whyslot{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:#0001}
+.whyslot .tile{min-width:56px;min-height:48px}
+.whyslot .tile.on{background:#ffc93c;color:#222;outline:3px solid #8a5a00}
+.big.wait:disabled{opacity:.45}
+.tag.gauge.wt{background:#5b6472;color:#fff;font-size:15px}
+.whyslot .tile{min-width:48px;padding:0 8px;font-size:18px}.why{gap:4px}
+
+html.exam canvas{visibility:hidden}
+html.exam body{background:#f6f1e4}
+html.exam #notebook{left:50%;right:auto;top:76px;transform:translateX(-50%);width:min(680px,92vw);max-height:calc(100vh - 150px)}
+html.exam .examans{font-size:28px;margin:4px 0}
+html.exam #notebook .prompt{margin:4px 0}
+.examans{font:800 34px var(--ga-font);margin:8px 0}
+.examans .mag{display:inline-block;min-width:80px;border-bottom:3px solid #17233a;text-align:center}
+.keypad{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0}
+.keypad .dir{grid-column:span 1}
+html.exam #feedback{display:none}
+.examdirs{display:flex;gap:10px;margin:8px 0}
+.key{min-height:52px;min-width:52px;border-radius:12px;border:2px solid #b9c7dd;background:#fff;font:800 22px var(--ga-font);color:#17233a}
+.key.dir{flex:1}
+.key.on{background:#ffc93c;outline:3px solid #8a5a00}
+.examrep{margin:6px 0;padding-left:18px}.examrep li{margin:4px 0}.examrep li.ok{color:#1f6b2a}.examrep li.no{color:#8a3a00}
