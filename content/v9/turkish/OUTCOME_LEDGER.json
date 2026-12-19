@@ -1521,7 +1521,6 @@
    ],
    "primary": "G06-03-09",
    "secondary": [
-    "G06-03-07",
     "G06-03-12"
    ]
   },
@@ -4160,8 +4159,7 @@
    "primaryLanguageStructures": [],
    "secondary": [
     "T.O.6.6",
-    "T.O.6.9",
-    "T.Y.6.3"
+    "T.O.6.9"
    ],
    "outOfScope": [
     {
@@ -4189,7 +4187,11 @@
     "olay zinciri nedenselliği (G06-03-07)",
     "dinleyerek özet (G06-03-19)"
    ],
-   "ownerApprovalNeeded": ""
+   "ownerApprovalNeeded": "",
+   "notes": [
+    "T.Y.6.3 ikincil çıkarıldı (kendi yasak mekaniğiyle çelişiyordu). O6.b L16/L18, O9.b L14/L18 yalnız 'öz cümlesi' satırı; özet yalnız yazılı (sözlü özet T.K.6.14 → G06-03-19).",
+    "T.Y.6.10 kaynakları kurgusal dosyalar; öğrencinin kendi anıları kullanılmaz (gizlilik)."
+   ]
   },
   {
    "id": "G06-03-10",
