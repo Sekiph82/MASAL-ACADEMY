@@ -77,3 +77,4 @@
 - codex-imagegen `profiles.json` `repositories` listesine MASAL-ACADEMY eklendi (yerel eklenti kopyası; `run.py doctor`: AUTH OK, canlı üretim denenmedi). **Eklenti güncellemesi bu satırı silebilir; üretimden önce kontrol et.**
 - 3D motoru Three.js (MIT); upstream 3D starter/şablonları ve Three.js r187 yeniden kullanılacak (`reports/upstream-reuse.md`).
 - Skill taslakları (yerel, commit edilmez): `.claude/skills/masal-art-bible/`, `.claude/skills/masal-3d-kit/` (ScrubBots oturumundan, düzeltildi).
+- 2026-12-19: 7 MASAL skill'i (v0.2) kanonik olarak `tools/skills/` altında commit edildi; yerel `.claude/skills/` `node tools/skills/sync.mjs` ile eşitlenir. Kuvvet Arenası 3D pilotu sahip onaylı (2D korunur) — plan tasks.md'de.
