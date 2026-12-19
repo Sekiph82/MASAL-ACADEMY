@@ -1,0 +1,29 @@
+{
+  "project": "sm-x810-landscape",
+  "loadMs": 1610,
+  "stats": {
+    "calls": 46,
+    "shadowCalls": 34,
+    "triangles": 21366,
+    "info": {
+      "calls": 74,
+      "triangles": 38950
+    },
+    "loaded": true,
+    "textures": 17,
+    "geometries": 37
+  },
+  "stats2": {
+    "calls": 48,
+    "shadowCalls": 35,
+    "triangles": 22006,
+    "info": {
+      "calls": 79,
+      "triangles": 39838
+    },
+    "loaded": true,
+    "textures": 17,
+    "geometries": 38
+  },
+  "modelBytes": 886936
+}

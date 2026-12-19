@@ -80,13 +80,13 @@ describe('G06-02-04 v2 kurallar', () => {
     act(S, 'net=8'); act(S, 'release'); expect(S.result.code).toBe('E_OPP_DIR');
     expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(false); // bağımsız: tekrar yok, çözüm gösterilmez
     const before = S.queue.length; act(S, 'next'); expect(S.queue.length).toBe(before + 1);
-    expect(S.queue[S.queue.length - 1].variant).toBe(true); expect(S.mastery).toEqual([]);
+    expect(S.queue[S.queue.length - 1].variant).toBe(true); expect(S.masteredTasks).toEqual([]);
   });
   it('rastgele dokunuş ustalık vermez', () => {
     for (const seed of [1, 2, 3, 4, 5]) {
       const S = fresh(seed); const t = tools(seed * 7); let g = 0;
       while (!S.done && g++ < 3000) { const acts = R.actions(S).filter((a: any) => !a.idle && a.id !== 'hint'); R.apply(S, t.pick(acts)); }
-      expect(S.mastered && S.mastery.length >= 2 ? S.mastery.every((id: string) => typeof id === 'string') : true).toBe(true);
+      expect(S.mastered && S.masteredTasks.length >= 2 ? S.masteredTasks.every((id: string) => typeof id === 'string') : true).toBe(true);
       if (S.done) expect(S.queue.length).toBeLessThanOrEqual(R.TASKS.length + 3);
     }
   });

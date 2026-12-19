@@ -85,14 +85,14 @@
     const clean = !S.taskWrong && S.taskHint === 0;
     if (!S.taskWrong) run.correct += 1;
     if (INDEPENDENT.has(T.phase)) {
-      if (clean) { run.independent += 1; S.mastery.push(T.id); }
+      if (clean) { run.independent += 1; S.masteredTasks.push(T.id); }
       else if (S.variantsUsed < MAX_VARIANTS) { const v = VARIANTS.find((x) => !S.queue.some((q) => q.id === x.id)); if (v) { S.queue.push(v); S.variantsUsed += 1; } }
     }
     S.served += 1;
     emit(S, { type: 'served', payload: null });
     if (S.ti + 1 < S.queue.length) { S.ti += 1; resetTask(S); return; }
-    const lv = level(S); const mastered = S.mastery.length >= 2;
-    S.completed[lv.id] = true; S.mastered = mastered;
+    const lv = level(S); const mastered = S.masteredTasks.length >= 2; // ustalık = farklı iki bağımsız görev, yardımsız ve hatasız
+    S.completed[lv.id] = true; S.mastered = mastered; S.mastery[lv.id] = mastered;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: run.total, tasksCorrect: run.correct, tasksIndependentCorrect: run.independent, mastered } });
     emit(S, { type: 'tutorial_completed', payload: { levelId: lv.id } });
     S.done = true; S.feedback = { key: mastered ? 'ending.mastered' : 'ending.practice', tone: mastered ? 'ok' : 'info' };
@@ -113,7 +113,7 @@
   const RULES = {
     LEVELS, TASKS, VARIANTS, ERROR_TO_LEVEL, PHYS, MAXF, MAXN,
     init(seed) {
-      const S = { queue: TASKS.map((t) => ({ ...t })), ti: 0, li: 0, unlocked: 0, served: 0, errors: {}, completed: {}, mastery: [], variantsUsed: 0,
+      const S = { queue: TASKS.map((t) => ({ ...t })), ti: 0, li: 0, unlocked: 0, served: 0, errors: {}, completed: {}, masteredTasks: [], mastery: {}, variantsUsed: 0,
         run: { total: 0, correct: 0, independent: 0 }, done: false, mastered: false, events: [], hintsUsed: 0 };
       resetTask(S);
       return S;

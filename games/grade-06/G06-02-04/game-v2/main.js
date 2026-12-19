@@ -119,17 +119,19 @@
   }
   // Sürükleme: imleç ekranında en yakın değer (0..MAXF ya da −MAXN..MAXN) seçilir; değer değişince kural eylemi gider.
   function dragValue(e, h, kind, i, lo, hi, prefix) {
-    e.preventDefault(); h.setPointerCapture?.(e.pointerId); h.classList.add('dragging');
+    e.preventDefault(); h.setPointerCapture?.(e.pointerId); h.classList.add('dragging'); dragging = true;
+    const now0 = prefix === 'net' ? K.S.net : K.S.vals[+prefix.slice(1)]; const p0 = point(kind, i, now0); const off = { x: e.clientX - p0.x, y: e.clientY - p0.y }; // tutma payı
     const move = (ev) => {
-      let best = null, bd = 1e9;
-      for (let k = lo; k <= hi; k++) { const p = point(kind, i, k); const dd = Math.hypot(p.x - ev.clientX, p.y - ev.clientY); if (dd < bd) { bd = dd; best = k; } }
+      let best = null, bd = 1e9; const px = ev.clientX - off.x, py = ev.clientY - off.y;
+      for (let k = lo; k <= hi; k++) { const p = point(kind, i, k); const dd = Math.hypot(p.x - px, p.y - py); if (dd < bd) { bd = dd; best = k; } }
       h.style.left = `${ev.clientX}px`; h.style.top = `${ev.clientY}px`;
       const id = `${prefix}=${best}`;
       if (K.api.legalActions().some((a) => a.id === id) && !isCurrent(prefix, best)) { K.api.step(id); }
     };
-    const upH = () => { h.classList.remove('dragging'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', upH); h.removeEventListener('pointercancel', upH); render(); };
+    const upH = () => { dragging = false; h.classList.remove('dragging'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', upH); h.removeEventListener('pointercancel', upH); render(); };
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', upH); h.addEventListener('pointercancel', upH);
   }
+  let dragging = false; // sürüklerken hedefler yeniden kurulmaz (işaretçi yakalama kopmasın)
   const isCurrent = (prefix, v) => (prefix === 'net' ? K.S.net === v : K.S.vals[+prefix.slice(1)] === v);
   function layoutHotspots(S, legal) {
     hot.replaceChildren();
@@ -142,7 +144,8 @@
       anchor(el('span', `tag gauge ${f.sign > 0 ? 'pos' : 'neg'}${ok ? ' ok' : ''}`, t('ui.forceLabel', { n: f.val })), 'gauge', i, null, 0, x ? -58 : 0);
     });
     if (S.stage === 'setup') M.forces.forEach((f, i) => {
-      const h = anchor(el('div', `hs handle ${f.sign > 0 ? 'pos' : 'neg'}${f.val === f.target ? ' ok' : ''}`, x ? '⟷' : '↕'), 'tip', i);
+      const s = Math.sign(f.sign); // tutamaç ok ucunun hemen ötesinde: iki tutamaç 0 N'da bile çakışmaz
+      const h = anchor(el('div', `hs handle ${f.sign > 0 ? 'pos' : 'neg'}${f.val === f.target ? ' ok' : ''}`, x ? '⟷' : '↕'), 'tip', i, null, x ? s * 34 : 0, x ? 0 : -s * 34);
       h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragForce')); h.setAttribute('aria-valuenow', f.val); h.setAttribute('aria-valuemin', 0); h.setAttribute('aria-valuemax', R.MAXF);
       h.addEventListener('pointerdown', (e) => dragValue(e, h, 'tip', i, 0, R.MAXF, `f${i}`));
       const pm = anchor(el('div', 'hs pm'), 'gauge', i, null, 0, x ? 6 : 64);
@@ -175,11 +178,11 @@
       const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : 110, x ? -100 : 0);
       const a = button('net-down', '', x ? '◀' : '▼', pm); a.setAttribute('aria-label', t('ui.netLess'));
       const b = button('net-up', '', x ? '▶' : '▲', pm); b.setAttribute('aria-label', t('ui.netMore'));
-      anchor(button('release', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -150, x ? 96 : 40);
+      anchor(button('release', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -240, x ? 96 : 0);
     }
     if (S.stage === 'result') {
       const id = ids.has('next') ? 'next' : 'retry';
-      anchor(button(id, `hs big ${id === 'next' ? 'go' : 'again'}`, t(`ui.${id}`), hot), 'crate', 0, null, x ? 0 : -170, x ? 96 : 40);
+      anchor(button(id, `hs big ${id === 'next' ? 'go' : 'again'}`, t(`ui.${id}`), hot), 'crate', 0, null, x ? 0 : -240, x ? 96 : 0);
     }
     keepIn();
   }
@@ -209,7 +212,7 @@
   function renderHud(S) {
     $('level').textContent = t('hud.level', { n: C.level.n, title: C.level.title });
     $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti + 1, n: S.queue.length });
-    $('mastery').textContent = t('hud.mastery', { k: Math.min(2, S.mastery.length) });
+    $('mastery').textContent = t('hud.mastery', { k: Math.min(2, S.masteredTasks.length) });
     const f = S.feedback || { key: 'intro.065', tone: 'info' };
     let text = f.key.startsWith('q.') ? (C.tasks[f.key.slice(2)]?.question || t(`vq.${f.key.slice(2)}`)) : t(f.key, f.vars || {});
     if (f.more) text += ` ${t(f.more)}`;
@@ -258,7 +261,7 @@
     const S = K.S; const legal = K.api.legalActions();
     renderNotebook(S); renderTools(S, legal); renderHud(S); resize();
     if (on3d() && !S.done) V3.api.update(worldModel(S));
-    layoutHotspots(S, legal); dirty = true;
+    if (!dragging) layoutHotspots(S, legal); else for (const e of hot.querySelectorAll('.tag')) e.remove(); dirty = true;
   }
   let queued = false;
   const scheduleRender = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
@@ -269,6 +272,7 @@
   addEventListener('resize', () => { resize(); render(); });
   resize(); render(); setViewAttr();
   window.__KA2__ = { view: () => (on3d() ? '3d' : '2d'), stats: () => (V3.api ? V3.api.stats() : null), ready: () => (V3.api ? V3.api.ready : Promise.resolve()), reason: () => V3.reason, running: () => !!(V3.api && V3.api.running()) };
+  window.__VIEW3D__ = { camera: () => (V3.api ? V3.api.camera() : null) };
   start3d();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   (function loop() { if (dirty || !on3d()) { dirty = false; drawWorld(); } requestAnimationFrame(loop); })();

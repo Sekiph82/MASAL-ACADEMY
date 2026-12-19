@@ -381,6 +381,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     resetCamera() { Object.assign(user, { yaw: 0, pitch: 0, zoom: 1 }); setGoal(); },
     /** dünya noktası → ekran (o anki yer değiştirme dahil) */
     point(kind, i = 0, v = null) { if (!cur) return { x: -999, y: -999 }; let d = 0; if (run) { const t = still() ? T : Math.max(0, Math.min(T, (performance.now() - run.t0 - 450) / 1000)); d = sim(run.net, cur.axis, t); } return toScreen(new THREE.Vector3(...worldPoint(cur, kind, i, v, d))); },
+    camera() { const d = new THREE.Vector3(); camera.getWorldDirection(d); return { perspective: !!camera.isPerspectiveCamera, pitch: Math.asin(-d.y) * 180 / Math.PI, fov: camera.fov, position: camera.position.toArray() }; },
     running() { return !!run && (performance.now() - run.t0 < 450 + T * 1000) && !still(); },
     stats() {
       let calls = 0, shadowCalls = 0, triangles = 0;

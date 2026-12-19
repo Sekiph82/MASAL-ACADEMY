@@ -1,0 +1,29 @@
+{
+  "project": "sm-x810-chrome-ui",
+  "loadMs": 1449,
+  "stats": {
+    "calls": 46,
+    "shadowCalls": 34,
+    "triangles": 21366,
+    "info": {
+      "calls": 75,
+      "triangles": 39054
+    },
+    "loaded": true,
+    "textures": 17,
+    "geometries": 37
+  },
+  "stats2": {
+    "calls": 48,
+    "shadowCalls": 35,
+    "triangles": 22006,
+    "info": {
+      "calls": 80,
+      "triangles": 39942
+    },
+    "loaded": true,
+    "textures": 17,
+    "geometries": 38
+  },
+  "modelBytes": 886936
+}
