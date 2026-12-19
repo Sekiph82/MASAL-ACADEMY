@@ -421,3 +421,5 @@ Plan = şartname. Görev metinleri, oyun kodu, görsel/ses (kapı ve anahtar ani
 8. **Klasör adı** `wisdom-treasure` (defterde slug yok). Varsayılan: kabul; defterin `games[]` kaydına `folder` alanı eklenmesi önerilir (bütün oyunlar için).
 9. **Taze aşamada "Anahtar".** Varsayılan: bağımsız/transfer/vaka/sınavda ≥4 karttan seçilir ya da sözlü söylenir; aynı anlam grubundan eşdeğer bir atasözünü yetişkin kabul eder.
 10. **2. tema (Bağımsızlık Yolu) içeriği.** Varsayılan: L5–L6 konuşmaları kurmaca sınıf/kasaba hazırlıkları (29 Ekim panosu, bayrak dikme atölyesi, törene davet) üzerinedir; tarihî kişiler konuşmanın dinleyeni ya da konusu olmaz; İstiklâl Marşı ve türkü dizeleri alıntılanmaz; tarihî olgular yalnız doğrulanmış `facts` ile.
+
+**Sahip kararı 2026-12-19 ("Evet, başlat"):** 40 Sandık atasözü, anlamları, grupları ve #21/#24/#33 notlarıyla onaylandı; §8 varsayılanları uygulanır; görev yazımı başladı. Sözcüğün konuşmada yanlış anlamda kullanılması boşluğu: G06-03-03 Kelime Eşleştirme planına sözlü görevler olarak eklenecek. Öğretmen incelemesi ayrıca kaydedilir.

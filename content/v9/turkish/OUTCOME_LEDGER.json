@@ -3909,7 +3909,10 @@
     "deyim/atasözü (G06-03-04/05)",
     "gerçek/mecaz (G06-03-02)"
    ],
-   "ownerApprovalNeeded": "Konu adı 'Yazıda söz varlığı seçimi' olarak daraltılmalı (sahip onayı)."
+   "ownerApprovalNeeded": "Konu adı 'Yazıda söz varlığı seçimi' olarak daraltılmalı (sahip onayı).",
+   "notes": [
+    "Sahip kararı 2026-12-19: T.K.6.20 notundaki 'sözcüğün konuşmada yanlış anlamda kullanılmaması' boşluğu bu oyunda sözlü görevlerle kapsanacak (05 yalnız atasözü, 04 yalnız deyim)."
+   ]
   },
   {
    "id": "G06-03-04",
