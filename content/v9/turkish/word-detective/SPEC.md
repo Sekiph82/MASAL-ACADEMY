@@ -198,7 +198,7 @@ Her bölüm dosyası (`part-A.json` vb.):
   "fiction": true,
   "facts": [ { "claim": "'anemometre' Türkçede kullanılan bir sözcüktür; rüzgârın hızını ölçen alettir.", "basis": "Güncel Türkçe Sözlük'te madde başı ve anlam denetimi (tanım kopyalanmadı); 6. sınıf fen düzeyi" } ],
   "sentences": [ { "n": 1, "p": 1, "text": "…" } ],
-  "entry": { "word": "anemometre", "counterpart": "rüzgârölçer" } }
+  "entry": { "word": "anemometre", "counterpart": "yelölçer" } }
 ```
 - 2–16 cümle, 10–240 kelime (15–220 hedef; dışı uyarı). `p` paragraf (1'den, artan). `cümle kartları`: birbirinden bağımsız kısa bağlamlar, her kart ayrı paragraf.
 - **Kaynak metinleri** (`sözlük maddesi`, `başvuru kartı`, `güvenli sayfa`, `danışma notu`): `mode: "kaynak"`, `fiction: false`, `entry.word` (madde başı) zorunlu, `author` "özgün" sözcüğünü içerir. `sözlük maddesi`nde her numaralı anlam bir cümledir (n = anlam numarası). Anlam türü etiketi (mec., terim, gerçek) **konmaz**. `entry.counterpart` yalnız Türkçe karşılığı olan yabancı kökenli sözcükte (L10+). Danışma notu Hacer Hanım'ın kısa, özgün yazılı cevabıdır.
@@ -260,7 +260,7 @@ Radyo Dedektifi §6 kanonik biçiminin aynısıdır; ortak blok farklıdır: Rad
         "certainty": "guclu|gecici",
         "check": { "source": "sozluk|basvuru|ag|yetiskin", "material": "K002", "sense": 1, "verdict": "dogrulandi|kismen|yanlis" },
         "final": "Rüzgârın hızını ölçmeye yarayan alet",
-        "counterpart": "rüzgârölçer" },
+        "counterpart": "yelölçer" },
       { "target": { "sentence": 5, "text": "fare" }, "unknown": false, "send": "İki Anlamlı Dünya" } ],
     "play": "Kararlar bitince silüet ne olur (geri bildirim)",
     "traps": [ { "word": 0, "witness": { "sentence": 1, "text": "sabah erkenden" }, "error": "E_CLUE", "why": "…" },
