@@ -62,6 +62,8 @@
     const box = portrait
       ? { x: 0, y: 112, w: cam.W, h: Math.max(200, cam.H - 70 - 0.4 * cam.H - 84 - 112) }
       : { x: 0, y: 0, w: cam.W * 0.64 - 8, h: cam.H - 70 - 84 };
+    // 3D kısa yatayda (≤700 px) sahne üst bandın altından başlar (müşteri ve sipariş balonu bandın altında kalmasın)
+    if (view && !portrait && cam.H <= 700) { const hb = document.getElementById('hud').getBoundingClientRect().bottom; box.y = hb + 2; box.h = Math.max(200, cam.H - 70 - 84 - hb - 2); }
     cam.box = box;
     cam.s = Math.min(box.w / region.w, box.h / region.h);
     cam.ox = box.x + (box.w - region.w * cam.s) / 2 - region.x * cam.s;
@@ -271,8 +273,9 @@
     const T = R.task(S);
     const head = view.customerHead();
     const o = T.data.order;
-    // balon başlık/hedef bandının altında kalır (üst bant ≈ 130 px)
-    label('order', o.map((f) => `${f.a}/${f.b}`).join(' + '), head.x - 64, Math.max(head.y + 40, 215));
+    // balon başlık/hedef bandının altında kalır (bant yüksekliği ölçülür; kısa yatayda iki satır)
+    const hudB = document.getElementById('hud').getBoundingClientRect().bottom;
+    label('order', o.map((f) => `${f.a}/${f.b}`).join(' + '), head.x - 56, Math.max(head.y + 34, hudB + 66));
     for (const slot of pizzaSlots(S)) {
       const n = S.cut[slot.p] || 0;
       if (!n) continue;
@@ -287,6 +290,8 @@
       if (below) { const side = slot.x < 500 ? -1 : 1; c = toScreen(slot.x + side * (slot.r + (rim ? 60 : 20) / scl()), slot.y); c.x += side * 40; c.y -= 20; }
       else if (tray) { c = toScreen(slot.x, slot.y + slot.r * 0.75 + (n * 0 + 70) / scl()); }
       else { c = toScreen(slot.x, slot.y + (rim ? Math.max((gap * n) / (2 * Math.PI), slot.r + 30 / scl()) + 34 / scl() : slot.r * 1.1)); }
+      // kutunun altına (geri bildirim satırının altına) taşarsa pizzanın sağına alınır
+      if (c.y + 50 > cam.box.y + cam.box.h) { const rr = rim ? Math.max((gap * n) / (2 * Math.PI), slot.r + 30 / scl()) + 40 / scl() : slot.r * 1.1; c = toScreen(slot.x + rr, slot.y); c.x += 44; c.y -= 22; }
       label('count', `${S.sel[slot.p].length}/${n}`, c.x, c.y + 6);
     }
   }
@@ -310,7 +315,17 @@
         const gap = 52 / scl(); // dünya biriminde komşu hedef merkezleri arası en az mesafe
         if (tray) {
           const w = (slot.r * 2.1) / n; cx = slot.x - slot.r * 1.05 + (i + 0.5) * w; cy = slot.y;
-          if (w < gap) { rim = true; cy = slot.y + (i % 2 ? 1 : -1) * (slot.r * 0.55 + 30 / scl()); }
+          if (w < gap) {
+            // kenar sekmeleri şerit sırasıyla soldan sağa numaralı bir satırda (sığmazsa üstte ve altta iki satır);
+            // komşu sekme merkezleri arası ≥ gap (kısa yatay ekran dahil)
+            rim = true;
+            const maxW = (cam.box.w - 24) / scl();
+            const two = n * gap > maxW;
+            const top = two ? Math.ceil(n / 2) : 0;
+            const inTop = i < top, cnt = two ? (inTop ? top : n - top) : n, j = inTop || !two ? i : i - top;
+            cx = slot.x + (j - (cnt - 1) / 2) * gap;
+            cy = slot.y + (inTop ? -1 : 1) * (slot.r * 0.75 + 34 / scl());
+          }
         } else {
           const [a0, a1] = sliceAngle(n, i, unequal); const m = (a0 + a1) / 2;
           let rho = slot.r * 0.6;

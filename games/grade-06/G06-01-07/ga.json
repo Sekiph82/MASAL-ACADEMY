@@ -62,9 +62,9 @@
     "pack": "flat-vector"
   },
   "look": {
-    "dimension": "2d",
+    "dimension": "3d",
     "style": "motion-graphics",
-    "stylisation": "Sıcak, düz vektör bir pizzacı tezgâhı: yuvarlak pizzalar ve tepsiler, ahşap raflar, taş fırın.",
+    "stylisation": "Sıcak low-poly 3D pizzacı dioraması (Three.js): codex-imagegen ile üretilmiş pizza/ahşap dokuları, mutfak panosu ve 2.5D müşteri kartları; dilimler kodla kama geometrisi.",
     "palette": [
       "#fff7e6",
       "#f6d7a7",
@@ -75,7 +75,7 @@
       "#163346",
       "#fbf4da"
     ],
-    "camera": "Tezgâhın önden, hafif yukarıdan görünümü; müşteri solda, defter sağda.",
+    "camera": "Tezgâhın önden, yukarıdan ortografik eğik görünümü (paralel izdüşüm: dilim alan oranları korunur); müşteri sağda, defter sağ panelde.",
     "conceit": "Pizzacı tezgâhı"
   },
   "domain": "kesirler: eş parça, denk kesir, sadeleştirme, eş ve farklı paydalı toplama (EKOK)",

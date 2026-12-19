@@ -15,7 +15,8 @@ export const DEPTH = 1 / Math.sin(ELEVATION);
 export const toWorld = (x, y, h = 0) => new THREE.Vector3((x - 500) / UNIT, h, ((y - 330) / UNIT) * DEPTH);
 export const YAW = (-7 * Math.PI) / 180; // hafif yan bakış (afin kalır)
 // Görünmesi gereken bölge (tezgâh ön kenarı … duvar üstü). Kutunun içine sığdırılır.
-const FIT = [[-5.2, 0, 6.9], [5.2, 0, 6.9], [-5.2, 3.3, -2.3], [5.2, 3.3, -2.3], [-5.2, 0, -0.6], [5.2, 0, -0.6]];
+// ön kenar ≈ 2D y 830 (bıçak sırası/sayaç payı), üst ≈ müşteri başı; duvar panosu kutuya göre ayrıca yerleşir
+const FIT = [[-5.2, 0, 6.4], [5.2, 0, 6.4], [-5.2, 2.9, -1.45], [5.2, 2.9, -1.45]];
 
 /** Ortografik eğik kamera (birim testte de kullanılır). */
 export function makeCamera() {
@@ -137,16 +138,16 @@ export async function createView3D(opts) {
 
   // --- dokular: önce üretilmiş görseller (codex-imagegen, manifestte), yoksa kodla çizilmiş
   const [gPizza, gTray, gWood, gTile, gBack, gCards] = await Promise.all(
-    ['pizza-round.webp', 'pizza-tray.webp', 'tex-wood.webp', 'tex-tile.webp', 'backdrop-kitchen.webp', 'card-customers.webp'].map((f) => loadTex(assetBase + f)));
+    ['pizza-round.webp', 'pizza-tray.webp', 'tex-wood.webp', null, 'backdrop-kitchen.webp', 'card-customers.webp'].map((f) => (f ? loadTex(assetBase + f) : null)));
   const pizzaTex = gPizza || canvasTex(512, 512, (g, w, h) => drawPizzaTop(g, w, h, false));
   const trayTex = gTray || canvasTex(512, 512, (g, w, h) => drawPizzaTop(g, w, h, true));
   for (const [t, sx, sy] of [[pizzaTex, 0.5, 0.5], [trayTex, 1 / 2.1, 1 / 2.1]]) { t.repeat.set(sx, -sy); t.offset.set(0.5, 0.5); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; }
-  const woodTex = gWood || canvasTex(512, 512, drawWood); woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(3, 2);
+  const woodTex = gWood || canvasTex(512, 512, drawWood); woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(3.2, 2.2);
   const tileTex = gTile || canvasTex(512, 512, drawTiles); tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(4, 1.4);
 
   const lam = (o) => new THREE.MeshLambertMaterial(o);
   const M = {
-    counter: lam({ map: woodTex }), counterEdge: lam({ color: '#8c5a3a' }), wall: lam({ map: tileTex }),
+    counter: lam({ map: woodTex, color: '#d8c6b2' }), counterEdge: lam({ color: '#8c5a3a' }), wall: lam({ map: tileTex }),
     board: lam({ map: woodTex, color: '#e0b07c' }), boardEdge: lam({ color: '#7a4a2a' }),
     crust: lam({ color: '#c98a45' }), plate: new THREE.MeshBasicMaterial({ color: '#4a2410' }), shadow: new THREE.MeshBasicMaterial({ color: '#3b2212', transparent: true, opacity: 0.22, depthWrite: false }),
   };
@@ -157,17 +158,19 @@ export async function createView3D(opts) {
 
   // --- set: tezgâh, arka tezgâh, duvar, fırın/raf (üretilmiş arka plan varsa onda; kodla ikilenmez)
   const set = new THREE.Group(); scene.add(set);
+  let backdrop = null;
   const counter = new THREE.Mesh(new THREE.BoxGeometry(16, 0.5, 8.6), [M.counterEdge, M.counterEdge, M.counter, M.counterEdge, M.counterEdge, M.counterEdge]);
   counter.position.set(0, -0.25, 3.5); set.add(counter);
   const ledge = new THREE.Mesh(new THREE.BoxGeometry(16, 0.55, 0.5), [M.counterEdge, M.counterEdge, M.counter, M.counterEdge, M.counter, M.counterEdge]);
   ledge.position.set(0, 0.0, -1.0); set.add(ledge);
   if (gBack) {
     // arka plan görseli: duvarın tamamı (fırın, raflar resimde) — kodla fırın/raf çizilmez
-    const asp = gBack.image.width / gBack.image.height;
-    const hh = 6.2, ww = hh * asp;
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), new THREE.MeshBasicMaterial({ map: gBack, toneMapped: false }));
-    back.position.set(0, hh / 2 - 1.6, -3.2); set.add(back);
-    fire.position.set(-3.6, 0.9, -2.4);
+    // kameraya bağlı düz pano (ortografik → bozulmasız): genişliği oyun kutusunu kaplar, resmin zemin çizgisi
+    // (alttan %25) arka tezgâhın üst kenarına oturur. Resmin alt şeridi tezgâhın arkasında kalır.
+    backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: gBack, toneMapped: false, depthWrite: false }));
+    backdrop.renderOrder = -1; backdrop.userData.asp = gBack.image.width / gBack.image.height;
+    cam.add(backdrop); scene.add(cam);
+    fire.position.set(-3.6, 0.9, -1.6);
   } else {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), M.wall); wall.position.set(0, 2, -2.6); set.add(wall);
     // fırın (low-poly kubbe + ağız)
@@ -195,8 +198,8 @@ export async function createView3D(opts) {
       cardMats.push(new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.5, toneMapped: false }));
     }
     const asp = (gCards.image.width / 4) / (gCards.image.height / 2);
-    card = new THREE.Mesh(new THREE.PlaneGeometry(2.4 * asp, 2.4), cardMats[0]);
-    card.position.y = 1.0; card.rotation.order = 'YXZ'; card.rotation.set(-ELEVATION * 0.6, YAW, 0); customer.add(card);
+    card = new THREE.Mesh(new THREE.PlaneGeometry(3.0 * asp, 3.0), cardMats[0]);
+    card.position.y = 1.25; card.rotation.order = 'YXZ'; card.rotation.set(-ELEVATION * 0.6, YAW, 0); customer.add(card);
   } else {
     const skin = lam({ color: '#f1c27d', flatShading: true });
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 1.3, 8), lam({ color: '#3a6357', flatShading: true })); body.position.y = 0.55; customer.add(body);
@@ -284,6 +287,12 @@ export async function createView3D(opts) {
     renderer.setSize(W, H, false);
     canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
     s = fitCamera(cam, box, W, H);
+    if (backdrop) {
+      const ledgeV = new THREE.Vector3(0, 0.28, -1.25).applyMatrix4(cam.matrixWorldInverse).y;
+      const w = (box.w / s) * 1.04, h = w / backdrop.userData.asp;
+      backdrop.scale.set(w, h, 1);
+      backdrop.position.set(cam.left + (box.x + box.w / 2) / s, ledgeV + 0.25 * h - 0.17 * h, -60); // fırın ağzı görünsün
+    }
     dirty = true;
   }
   function update(state, extra) {
@@ -383,7 +392,7 @@ export async function createView3D(opts) {
     resize, update, frame,
     project: (x, y, h = 0) => projectTo(cam, toWorld(x, y, h), W, H),
     projectWorld: (v) => projectTo(cam, v, W, H),
-    customerHead: () => projectTo(cam, new THREE.Vector3(cpos.x, cpos.y + (card ? 2.1 : 2.0), cpos.z), W, H),
+    customerHead: () => projectTo(cam, new THREE.Vector3(cpos.x, cpos.y + (card ? 2.4 : 2.0), cpos.z), W, H),
     /** dünya px → ekran px ölçeği (2D cam.s karşılığı); eğik bakışta derinlik sıkışması için en küçük eksen */
     scale: () => (s / UNIT) * 0.97, // DEPTH telafisiyle iki eksen ≈ eşit; yan bakış payı %3
     pick,

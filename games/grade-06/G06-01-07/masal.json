@@ -245,12 +245,16 @@
       "game/ga-kernel.js",
       "game/i18n.js (tr uyarlaması)",
       "modes/guided/style-packs/flat-vector",
-      "harness/cli ga validate"
+      "harness/cli ga validate",
+      "modes/guided/starters/3d/game/assets/three (Three.js r187 three.module.js + three.core.js, MIT)",
+      "modes/guided/starters/3d life/three.js orthographicDiorama/lightDiorama düzeni (game/view3d.js uyarlaması)"
     ],
-    "customCodeRationale": "rules.js ve main.js konuya özgü: kesir temsili, adım doğrulama, hata kodları ve MASAL köprüsü upstream'de yok. Ses WebAudio sentezi."
+    "customCodeRationale": "rules.js ve main.js konuya özgü: kesir temsili, adım doğrulama, hata kodları ve MASAL köprüsü upstream'de yok. Ses WebAudio sentezi. 3D görünüm (view3d.js): upstream starters/3d ortografik diorama düzeni ve r187 üzerine; kesir doğruluğu için kama geometrisi, DOM eylem yolu, 2D teknik yedek ve tablet kalite kademeleri MASAL'a özgü."
   },
   "assetLicenses": [
     "style-flat-vector display.woff2 + display-latin-ext.woff2: Atkinson Hyperlegible Next, OFL-1.1",
-    "Pizza/müşteri/mutfak: kodla çizilmiş özgün vektör (canvas), MASAL"
+    "2D teknik yedek ve 3D kesim/etiket öğeleri: kodla çizilmiş özgün (canvas/Three.js geometri), MASAL",
+    "Three.js r187 (game/assets/three): MIT",
+    "pizza3d/*.webp: codex-imagegen üretimi (yerel Codex, ChatGPT oturumu), LicenseRef-OpenAI-Output — art/source/PROVENANCE.md"
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+  "project": "MASAL-ACADEMY",
+  "output": "games/grade-06/G06-01-07/art/drafts/imagegen-3d-20261219",
+  "max_jobs": 6,
+  "jobs": [
+    {
+      "name": "pizza-round.png",
+      "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Single whole uncut round pizza seen exactly from directly above (orthographic top-down, no perspective), perfectly circular, centered, the pizza fills the image almost edge to edge with a thin even margin, plain flat light grey #d9d9d9 background. Golden puffy crust ring of even width all around, tomato sauce, melted mozzarella, pepperoni rounds, a few basil leaves and black olive rings EVENLY distributed over the whole surface with no empty or crowded area. Absolutely no cut lines, no slices, no knife marks, no plate, no board, no hands, no shadow on background. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+      "references": []
+    },
+    {
+      "name": "pizza-tray.png",
+      "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Single whole uncut rectangular tray pizza (Roman pizza al taglio style) seen exactly from directly above (orthographic top-down, no perspective), a clean rectangle with aspect ratio 7:5 centered in a square image, plain flat light grey #d9d9d9 background around it. Thin golden crust border of even width, tomato sauce, melted cheese, pepperoni rounds, basil leaves and green pepper strips EVENLY distributed over the whole surface with no empty or crowded area. Absolutely no cut lines, no slices, no knife marks, no tray metal, no hands. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+      "references": []
+    },
+    {
+      "name": "tex-wood.png",
+      "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Seamless tileable square texture of a warm honey-colored butcher-block wooden countertop made of long parallel planks running left to right, top-down, evenly lit, no perspective, no objects, no cast shadows, subtle grain, edges wrap perfectly. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+      "references": []
+    },
+    {
+      "name": "tex-tile.png",
+      "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Seamless tileable square texture of a cream and pale terracotta ceramic kitchen wall tile pattern, glossy hand-made subway tiles in a running bond, 4 by 8 tiles, light grout, front view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+      "references": []
+    },
+    {
+      "name": "backdrop-kitchen.png",
+      "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Wide landscape background, 3:2, front eye-level view of the back wall of a cozy neighborhood pizzeria kitchen. Left third: a dome-shaped brick wood-fired pizza oven with a warm glowing fire inside its arched mouth and a small wood stack below. Center and right: cream tiled wall with two wooden shelves holding glass jars of tomatoes, flour, olives, herbs and a few copper pans; a hanging green plant at the far right. The bottom 25 percent is a plain flat dark wooden strip with no objects (a real 3D counter will cover it). No people, no characters, no pizzas on the counter, nothing in the foreground, no menu boards, no signs. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+      "references": []
+    },
+    {
+      "name": "card-customers.png",
+      "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Character card sheet: a grid of 4 columns by 2 rows of equal cells on a pure flat chroma green #00ff00 background. Each column is one different friendly pizzeria customer shown from the waist up, front three-quarter view, consistent scale and lighting: column 1 a schoolgirl with a backpack and curly hair, column 2 a teenage boy with a cap and hoodie, column 3 an adult woman in a teal jacket with headscarf, column 4 an older man with grey moustache and a cardigan. Top row: calm, neutral waiting expression. Bottom row: the same four characters, happy smiling with eyes closed in joy. Generous spacing, nothing crosses cell borders, no green on the characters, no shadows on the background. Fictional characters only. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+      "references": []
+    }
+  ]
+}

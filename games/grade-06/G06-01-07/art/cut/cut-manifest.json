@@ -1,0 +1,57 @@
+[
+  {
+    "out": "game/assets/pizza3d/pizza-round.webp",
+    "src": "art/drafts/imagegen-3d-20261219/pizza-round.png",
+    "srcSha256": "37e969fe5ce747ab3907e203291cf092de7c148fb80f7e5eab0d6579a65d88f9",
+    "sha256": "514926d5ced303eb86225c82ae974c19f54202043b268da291a474d77347f43d",
+    "size": [
+      1024,
+      1024
+    ],
+    "op": "bbox 9,6,1242,1245 → kare kırp → 1024²; daire dışı kabuk rengi"
+  },
+  {
+    "out": "game/assets/pizza3d/pizza-tray.webp",
+    "src": "art/drafts/imagegen-3d-20261219/pizza-tray.png",
+    "srcSha256": "491a211d45fefeea318fc9bed80a3df6b8c14221503052c84cfab4f9ea86c9a7",
+    "sha256": "f5e111bbe18ce805e68115d3806c867cd2b79a6a349d6d6dcb5bab786bd6152e",
+    "size": [
+      1024,
+      1024
+    ],
+    "op": "bbox 94,132,1387,924 (oran 1.633) → 1024×731 (1.4) → 1024² ortalı"
+  },
+  {
+    "out": "game/assets/pizza3d/tex-wood.webp",
+    "src": "art/drafts/imagegen-3d-20261219/tex-wood.png",
+    "srcSha256": "6569e95ba6f1dea59d388e7cee114bebd4691a992309185b4bb5b49d01da6d9a",
+    "sha256": "ba6c3ae2e59c2b5a94a21b5d851182b29c77cd4f43aad4f4ebe749093dfcdfad",
+    "size": [
+      1024,
+      1024
+    ],
+    "op": "merkez kare kırp → 1024²"
+  },
+  {
+    "out": "game/assets/pizza3d/backdrop-kitchen.webp",
+    "src": "art/drafts/imagegen-3d-20261219/backdrop-kitchen.png",
+    "srcSha256": "c34c404e7c378774473900344b92008cdea76731249e3f07cfbbf005553334f5",
+    "sha256": "b91fed971296a672beaea0112c4240980486180c1a8dd6653bc2ff43109292cf",
+    "size": [
+      1536,
+      1024
+    ],
+    "op": "→ 1536×1024"
+  },
+  {
+    "out": "game/assets/pizza3d/card-customers.webp",
+    "src": "art/drafts/imagegen-3d-20261219/card-customers.png",
+    "srcSha256": "cc757694c6d1862d17b4900c51f208fb4a2615bb39ece8e7d2716e7ef61eeb88",
+    "sha256": "ecfacdaaf5cb1eaa5776bdb60fd35efbc01dbf34390f83d9496ac18fe40c73ca",
+    "size": [
+      1600,
+      800
+    ],
+    "op": "krom anahtar + yeşil saçılma bastırma → 1600×800 (4×2 hücre)"
+  }
+]

@@ -163,6 +163,145 @@
         "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
         "at": "2026-12-14T18:29:38.724Z"
       }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "upstream": "vendor/game-anything@6f511d44e692e95e66f89361a54db726387dbc5b modes/guided/starters/3d/game/assets/three/three.module.js",
+        "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+        "at": "2026-12-19T13:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "upstream": "vendor/game-anything@6f511d44e692e95e66f89361a54db726387dbc5b modes/guided/starters/3d/game/assets/three/three.core.js",
+        "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+        "at": "2026-12-19T13:00:00.000Z"
+      }
+    },
+    {
+      "path": "three/LICENSE",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "author": "three.js authors",
+        "license": "MIT",
+        "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+        "upstream": "vendor/game-anything@6f511d44e692e95e66f89361a54db726387dbc5b modes/guided/starters/3d/game/assets/three/../THIRD-PARTY-NOTICES.md (three.js r187 bölümü)",
+        "sha256": "97de7ac302052bcea7f20e5ae89635c10e049614f56409288d554d63fceb614f",
+        "at": "2026-12-19T13:00:00.000Z"
+      }
+    },
+    {
+      "path": "pizza3d/pizza-round.webp",
+      "kind": "texture",
+      "size": {
+        "w": 1024,
+        "h": 1024
+      },
+      "source": {
+        "kind": "generated",
+        "provider": "codex-imagegen (yerel Codex CLI, ChatGPT oturumu; built-in $imagegen)",
+        "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Single whole uncut round pizza seen exactly from directly above (orthographic top-down, no perspective), perfectly circular, centered, the pizza fills the image almost edge to edge with a thin even margin, plain flat light grey #d9d9d9 background. Golden puffy crust ring of even width all around, tomato sauce, melted mozzarella, pepperoni rounds, a few basil leaves and black olive rings EVENLY distributed over the whole surface with no empty or crowded area. Absolutely no cut lines, no slices, no knife marks, no plate, no board, no hands, no shadow on background. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+        "license": "LicenseRef-OpenAI-Output (çıktı hakları kullanıcıda; OpenAI Kullanım Koşulları)",
+        "termsUrl": "https://openai.com/policies/terms-of-use/",
+        "at": "2026-12-19T11:05:14.000Z",
+        "draft": "art/drafts/imagegen-3d-20261219/pizza-round.png",
+        "draftSha256": "37e969fe5ce747ab3907e203291cf092de7c148fb80f7e5eab0d6579a65d88f9",
+        "derivation": "bbox 9,6,1242,1245 → kare kırp → 1024²; daire dışı kabuk rengi",
+        "sha256": "514926d5ced303eb86225c82ae974c19f54202043b268da291a474d77347f43d"
+      }
+    },
+    {
+      "path": "pizza3d/pizza-tray.webp",
+      "kind": "texture",
+      "size": {
+        "w": 1024,
+        "h": 1024
+      },
+      "source": {
+        "kind": "generated",
+        "provider": "codex-imagegen (yerel Codex CLI, ChatGPT oturumu; built-in $imagegen)",
+        "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Single whole uncut rectangular tray pizza (Roman pizza al taglio style) seen exactly from directly above (orthographic top-down, no perspective), a clean rectangle with aspect ratio 7:5 centered in a square image, plain flat light grey #d9d9d9 background around it. Thin golden crust border of even width, tomato sauce, melted cheese, pepperoni rounds, basil leaves and green pepper strips EVENLY distributed over the whole surface with no empty or crowded area. Absolutely no cut lines, no slices, no knife marks, no tray metal, no hands. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+        "license": "LicenseRef-OpenAI-Output (çıktı hakları kullanıcıda; OpenAI Kullanım Koşulları)",
+        "termsUrl": "https://openai.com/policies/terms-of-use/",
+        "at": "2026-12-19T11:10:48.000Z",
+        "draft": "art/drafts/imagegen-3d-20261219/pizza-tray.png",
+        "draftSha256": "491a211d45fefeea318fc9bed80a3df6b8c14221503052c84cfab4f9ea86c9a7",
+        "derivation": "bbox 94,132,1387,924 (oran 1.633) → 1024×731 (1.4) → 1024² ortalı",
+        "sha256": "f5e111bbe18ce805e68115d3806c867cd2b79a6a349d6d6dcb5bab786bd6152e"
+      }
+    },
+    {
+      "path": "pizza3d/tex-wood.webp",
+      "kind": "texture",
+      "size": {
+        "w": 1024,
+        "h": 1024
+      },
+      "source": {
+        "kind": "generated",
+        "provider": "codex-imagegen (yerel Codex CLI, ChatGPT oturumu; built-in $imagegen)",
+        "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Seamless tileable square texture of a warm honey-colored butcher-block wooden countertop made of long parallel planks running left to right, top-down, evenly lit, no perspective, no objects, no cast shadows, subtle grain, edges wrap perfectly. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+        "license": "LicenseRef-OpenAI-Output (çıktı hakları kullanıcıda; OpenAI Kullanım Koşulları)",
+        "termsUrl": "https://openai.com/policies/terms-of-use/",
+        "at": "2026-12-19T11:14:08.000Z",
+        "draft": "art/drafts/imagegen-3d-20261219/tex-wood.png",
+        "draftSha256": "6569e95ba6f1dea59d388e7cee114bebd4691a992309185b4bb5b49d01da6d9a",
+        "derivation": "merkez kare kırp → 1024²",
+        "sha256": "ba6c3ae2e59c2b5a94a21b5d851182b29c77cd4f43aad4f4ebe749093dfcdfad"
+      }
+    },
+    {
+      "path": "pizza3d/backdrop-kitchen.webp",
+      "kind": "texture",
+      "size": {
+        "w": 1536,
+        "h": 1024
+      },
+      "source": {
+        "kind": "generated",
+        "provider": "codex-imagegen (yerel Codex CLI, ChatGPT oturumu; built-in $imagegen)",
+        "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Wide landscape background, 3:2, front eye-level view of the back wall of a cozy neighborhood pizzeria kitchen. Left third: a dome-shaped brick wood-fired pizza oven with a warm glowing fire inside its arched mouth and a small wood stack below. Center and right: cream tiled wall with two wooden shelves holding glass jars of tomatoes, flour, olives, herbs and a few copper pans; a hanging green plant at the far right. The bottom 25 percent is a plain flat dark wooden strip with no objects (a real 3D counter will cover it). No people, no characters, no pizzas on the counter, nothing in the foreground, no menu boards, no signs. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+        "license": "LicenseRef-OpenAI-Output (çıktı hakları kullanıcıda; OpenAI Kullanım Koşulları)",
+        "termsUrl": "https://openai.com/policies/terms-of-use/",
+        "at": "2026-12-19T11:19:30.000Z",
+        "draft": "art/drafts/imagegen-3d-20261219/backdrop-kitchen.png",
+        "draftSha256": "c34c404e7c378774473900344b92008cdea76731249e3f07cfbbf005553334f5",
+        "derivation": "→ 1536×1024",
+        "sha256": "b91fed971296a672beaea0112c4240980486180c1a8dd6653bc2ff43109292cf"
+      }
+    },
+    {
+      "path": "pizza3d/card-customers.webp",
+      "kind": "sprite",
+      "size": {
+        "w": 1600,
+        "h": 800
+      },
+      "source": {
+        "kind": "generated",
+        "provider": "codex-imagegen (yerel Codex CLI, ChatGPT oturumu; built-in $imagegen)",
+        "prompt": "Stylized low-poly 3D game art for a premium educational tablet game for 11-12 year olds. Clean faceted shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows, gentle ambient occlusion. Friendly but not babyish. Cohesive warm pizzeria palette: cream #fff7e6, dough #f6d7a7, dark brown #7a2e12, tomato red #c8462b, golden #e9b44c, basil green #3a6357, deep navy #163346. Character card sheet: a grid of 4 columns by 2 rows of equal cells on a pure flat chroma green #00ff00 background. Each column is one different friendly pizzeria customer shown from the waist up, front three-quarter view, consistent scale and lighting: column 1 a schoolgirl with a backpack and curly hair, column 2 a teenage boy with a cap and hoodie, column 3 an adult woman in a teal jacket with headscarf, column 4 an older man with grey moustache and a cardigan. Top row: calm, neutral waiting expression. Bottom row: the same four characters, happy smiling with eyes closed in joy. Generous spacing, nothing crosses cell borders, no green on the characters, no shadows on the background. Fictional characters only. No text, no letters, no numbers, no logos, no flags, no watermarks, no real people or celebrities, no brand products, no UI elements, no measurement scales or arrows.",
+        "license": "LicenseRef-OpenAI-Output (çıktı hakları kullanıcıda; OpenAI Kullanım Koşulları)",
+        "termsUrl": "https://openai.com/policies/terms-of-use/",
+        "at": "2026-12-19T11:20:45.000Z",
+        "draft": "art/drafts/imagegen-3d-20261219/card-customers.png",
+        "draftSha256": "cc757694c6d1862d17b4900c51f208fb4a2615bb39ece8e7d2716e7ef61eeb88",
+        "derivation": "krom anahtar + yeşil saçılma bastırma → 1600×800 (4×2 hücre)",
+        "sha256": "ecfacdaaf5cb1eaa5776bdb60fd35efbc01dbf34390f83d9496ac18fe40c73ca"
+      }
     }
   ]
 }
