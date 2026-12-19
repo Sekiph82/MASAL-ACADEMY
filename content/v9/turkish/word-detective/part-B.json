@@ -2395,7 +2395,7 @@
        },
        {
         "id": "b",
-        "text": "Kum fırtınasından korunmak için kurulan çadır",
+        "text": "Kum fırtınasından korunmak için kumların arasına kurulan büyük çadır",
         "error": "E_ILLOGICAL",
         "why": "'serin bir kaynak şırıl şırıl akıyordu' tanığına uymuyor; çadırda kaynak akmaz."
        },
@@ -2642,12 +2642,12 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: tahminim yağmuru yakaladı ama sözlük 'muson'un o yağmuru getiren, mevsime göre yön değiştiren rüzgâr olduğunu söylüyor",
+        "text": "KISMEN: tahminim yağmuru yakaladı ama sözlüğe göre muson o yağmuru getiren, yön değiştiren rüzgâr",
         "correct": true
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI: sözlükte de yağmur geçiyor",
+        "text": "DOĞRULANDI: sözlükte de musonun yazın bol yağmur getirdiği yazıyor; benim tahminim sözlükle tamamen aynı",
         "error": "E_VERDICT",
         "why": "Sözlük bir rüzgârı tanımlıyor; yağmur onun getirdiği şey. Tahminin bir parçası tuttu, bütünü değil: KISMEN."
        },
@@ -2842,7 +2842,7 @@
        },
        {
         "id": "b",
-        "text": "Balık beslenen süs havuzu",
+        "text": "İçinde balıkların beslendiği büyük ve süslü bir havuz",
         "error": "E_OVERCLAIM",
         "why": "'yağmur sularının ... buraya toplandığını, kurak aylarda kentin bu suyla yaşadığını' tanığı yapının suyu saklamak için yapıldığını söylüyor; balıklar sonradan konmuş olabilir."
        },
@@ -3380,7 +3380,7 @@
        },
        {
         "id": "b",
-        "text": "İki yanı dik kayalıklı, karanın içine sokulmuş dar deniz kolu — GÜÇLÜ: fotoğraf her şeyi gösteriyor",
+        "text": "İki yanı dik kayalıklı, karanın içine sokulmuş dar deniz kolu — GÜÇLÜ: fotoğraf bu yerin nasıl göründüğünü tam olarak gösteriyor",
         "error": "E_OVERCLAIM",
         "why": "Fotoğraf yalnız görüntüyü gösterir; bu yerin nasıl oluştuğunu, her dar deniz kolunun fiyort olup olmadığını söylemez. İki tanıkla kesin konuşmak erken."
        },
@@ -3403,7 +3403,7 @@
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI: tahminim sözlükle aynı",
+        "text": "DOĞRULANDI: sözlük de iki yanı dik kayalıklı, karaya sokulmuş dar deniz kolu diyor; tahminim aynı",
         "error": "E_VERDICT",
         "why": "Sözlükte tahmininde olmayan önemli bir bilgi var: fiyortu buzullar oyar, deniz o vadiyi doldurur. Tahmin bir parçasıyla tuttu: KISMEN."
        },
@@ -4155,7 +4155,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: sözlük 'çayırlık' diyor, ben 'düzlük' dedim",
+        "text": "YANLIŞ: sözlük 'çayırlık' diyor, ben 'düzlük' dedim; bu ikisi aynı yer değil, tahminim tutmadı",
         "error": "E_VERDICT",
         "why": "Otlarla kaplı geniş bir düzlük, çayırlıkla aynı yeri anlatır. Tahmin tutuyor ama eksik: KISMEN."
        }
@@ -4419,7 +4419,7 @@
        },
        {
         "id": "b",
-        "text": "Okyanusun ortasındaki yüksek, kayalık dağ adası",
+        "text": "Okyanusun ortasında yükselen, kayalık ve sarp bir dağ adası",
         "error": "E_ILLOGICAL",
         "why": "'yeşil bir halka' ve 'içinde ... durgun bir göl' tanıklarına uymuyor."
        },
@@ -4672,12 +4672,12 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: tahminim çok dar; sözlüğe göre heybe yalnız eşeğe değil, omuza ve başka binek hayvanlarına da atılır",
+        "text": "KISMEN: tahminim çok dar; heybe yalnız eşeğe değil, omuza ve başka binek hayvanlarına da atılır",
         "correct": true
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI: sözlükte de iki gözlü torba yazıyor",
+        "text": "DOĞRULANDI: sözlükte de eşek gibi hayvanların sırtına atılan iki gözlü torba yazıyor; tahminim sözlükle aynı",
         "error": "E_VERDICT",
         "why": "Sözlük tahmininden geniş: heybe omuza da atılır. Yalnız eşeğe bağlı tahmin çok dar kaldı: KISMEN."
        },
@@ -5351,7 +5351,7 @@
        },
        {
         "id": "c",
-        "text": "Hiçbir yerde madde yok; kontrolden vazgeçmek",
+        "text": "Ne sözlükte ne masada bir madde var; kontrolden vazgeçmek",
         "error": "E_SOURCE",
         "why": "Sözlükte ve başvuru masasında yoksa bir yetişkine danışılır; denetimden vazgeçilmez."
        }
@@ -5368,7 +5368,7 @@
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI: tahminim notla aynı",
+        "text": "DOĞRULANDI: not da müzakerenin anlaşmazlığı çözmek için iki tarafın görüşmesi olduğunu söylüyor; tahminim notla aynı",
         "error": "E_VERDICT",
         "why": "Notun 2. ve 3. cümlesi her müzakerede anlaşmazlık bulunması gerekmediğini söylüyor; tahmin yalnız anlaşmazlığı çözmeye bağlıydı: KISMEN."
        },
@@ -6097,7 +6097,7 @@
        },
        {
         "id": "b",
-        "text": "2. anlam — DOĞRULANDI: alım satımda aracılık eden kimse",
+        "text": "2. anlam — DOĞRULANDI: alım satımda iki taraf arasında aracılık eden kimse",
         "error": "E_VERDICT",
         "why": "Masaldaki tellal bir alım satıma aracılık etmiyor, kayıp keçiyi duyuruyor. Masaldaki duruma uyan 1. anlamdır."
        },
@@ -6791,7 +6791,7 @@
        },
        {
         "id": "c",
-        "text": "Doktorun boynuna taktığı kolye",
+        "text": "Doktorun boynuna taktığı, ucunda parlak, yuvarlak bir taş olan kolye",
         "error": "E_ILLOGICAL",
         "why": "'öbür uçlarını da kulaklarına taktı' tanığı süs değil, kulakla kullanılan bir alet olduğunu gösteriyor."
        }
@@ -6999,7 +6999,7 @@
        },
        {
         "id": "b",
-        "text": "Dağcıları düşmeye karşı uyaran alet",
+        "text": "Dağcıları tırmanırken düşmeye ve tehlikeye karşı sesle uyaran alet",
         "error": "E_NOEVIDENCE",
         "why": "Bu tahmini destekleyen bir tanık yok; 3. ve 4. cümle aletin ne kadar yükseğe çıkıldığını gösterdiğini söylüyor, uyarı vermiyor."
        },
@@ -7270,7 +7270,7 @@
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI: tahminim sözlükle aynı",
+        "text": "DOĞRULANDI: sözlük de bu aletin adımları sayan bir alet olduğunu söylüyor; tahminim sözlükle aynı",
         "error": "E_VERDICT",
         "why": "Sözlük tahmine yeni bir şey ekliyor: alet adımlardan yürünen yolu da hesaplar. Tahmin bir parçasıyla tuttu: KISMEN."
        },
@@ -8836,12 +8836,12 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: kart, rötarın yalnız uçak için değil tren, otobüs gibi bütün taşıtlar için ve geç varma için de kullanıldığını söylüyor",
+        "text": "KISMEN: kart, rötarı yalnız uçak için değil bütün taşıtlar için, geç varma için de kullanıyor",
         "correct": true
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI: tahminim kartla aynı",
+        "text": "DOĞRULANDI: kart da rötarın bir uçağın kalkış saatinden geç kalkması olduğunu söylüyor; tahminim kartla aynı",
         "error": "E_VERDICT",
         "why": "Kart tahminden geniş: yalnız uçak değil bütün taşıtlar, yalnız geç kalkma değil geç varma da. Tahmin bu metne bağlı, dar kaldı: KISMEN."
        },

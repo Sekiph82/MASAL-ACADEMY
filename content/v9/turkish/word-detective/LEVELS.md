@@ -36,7 +36,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
 - **Kanıt:** cümle [2] (0 = başlık; 100+ = kaynak) — “harfleri kamış kalemle kurallarına göre süsleyerek”
 - **Etkileşim (secim) — cevap anahtarı:**
   - ✔ DOĞRULANDI: Madde de harfleri kurallarına göre süsleyerek güzel yazan sanatçıdan söz ediyor; tahminle aynı.
-  - ✘ KISMEN: Tahmin doğru yönde ama çok genel kaldı. — `E_VERDICT`: Tahmin 'bir sanatçı' deyip bırakmıyor; ne yaptığını da söylüyor: harfleri süsleyerek yazmak. Madde de tam bunu söylüyor; eksik bir parça yok.
+  - ✘ KISMEN: Tahmin doğru yönde ama çok genel kaldı; madde sanatçının ne yaptığını da anlatıyor. — `E_VERDICT`: Tahmin 'bir sanatçı' deyip bırakmıyor; ne yaptığını da söylüyor: harfleri süsleyerek yazmak. Madde de tam bunu söylüyor; eksik bir parça yok.
   - ✘ YANLIŞ: Madde bambaşka bir meslekten söz ediyor. — `E_VERDICT`: Maddede de harfler, kamış kalem ve süsleyerek yazmak var; tahminle aynı mesleği anlatıyor.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “hattattı” · pencere [2] · tanıklar: [0] Açıklama “harfleri kamış kalemle kurallarına göre süsleyerek yazan bir sanatçıydı” (cümle 2) · ön bilgi: “Ressam resim yapan sanatçıdır; bu da harflerle uğraşan bir sanatçı olmalı.” ↔ tanık [0] · eşkâl: Ne? kisi ← [0]; Ne işe yarar / ne yapar? harfleri süsleyerek güzel yazmak ← [0] · tahmin: “Harfleri kamış kalemle süsleyerek güzel yazan sanatçı” · kontrol: Sözlük Arşivi K002 anlam 1 → DOĞRULANDI · yargı: “Harfleri kurallarına göre, kamış kalemle süsleyerek güzel yazan sanatçı”
@@ -62,11 +62,11 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
     - ✘ Açıklama: Sözcüğün yanına aynı cümlede araya eklenmiş kısa bir bilgi. — `E_CLUEKIND`: Burada sözcük yeniden söylenip ardından ne olduğu ayrı bir söyleyişle anlatılıyor: 'müsvedde, ... ilk yazıdır'. Bu, tanımdır; açıklama tanığı ise sözcüğün yanına araya eklenen kısa bilgidir.
   - Adım 3 (Tahmin) · secim
     - ✔ Temize çekilmeden önce yazılan, üzerinde düzeltmeler olan ilk yazı
-    - ✘ Temize çekilmiş, son hâli verilmiş yazı — `E_ILLOGICAL`: Tanık 'temize çekilmeden önce' diyor; temize çekilmiş son yazı bunun tam sonrasıdır.
+    - ✘ Temize çekilmiş, bütün düzeltmeleri yapılmış, son hâli verilmiş yazı — `E_ILLOGICAL`: Tanık 'temize çekilmeden önce' diyor; temize çekilmiş son yazı bunun tam sonrasıdır.
     - ✘ Yazı yazmak için kullanılan kalın kâğıt — `E_ILLOGICAL`: Tanık bir kâğıt türünden değil, bir 'yazı'dan söz ediyor: üzerinde düzeltme yapılan ilk yazı.
   - Adım 4 (Kontrol) · secim
     - ✔ DOĞRULANDI: Maddenin 1. anlamı da temize çekilmemiş, düzeltmeli ilk yazıyı anlatıyor.
-    - ✘ YANLIŞ: Madde 'karalama' diyor, tahminde bu sözcük yok. — `E_VERDICT`: Aynı anlam başka sözcüklerle de söylenebilir. Madde de temize çekilmemiş, düzeltmeli ilk yazıyı anlatıyor; 'karalama' bunun bir başka adı.
+    - ✘ YANLIŞ: Madde 'karalama' diyor, tahminde bu sözcük yok; demek ki tahminim tutmadı. — `E_VERDICT`: Aynı anlam başka sözcüklerle de söylenebilir. Madde de temize çekilmemiş, düzeltmeli ilk yazıyı anlatıyor; 'karalama' bunun bir başka adı.
     - ✘ KISMEN: Madde tahminden daha çok bilgi veriyor. — `E_VERDICT`: Madde 'silinti ve düzeltmeler bulunan ilk yazı' diyor; tahmin de 'üzerinde düzeltmeler olan ilk yazı' diyor. Eksik bir bilgi yok.
   - 🕵 **Eşkâl Panosu**:
     - cümle 5: “müsvedde” · pencere [5] · tanıklar: [0] Tanım “temize çekilmeden önce üzerinde düzeltme yaptığım ilk yazıdır” (cümle 5) · ön bilgi: “Ben de ödevimi önce karalama kâğıdına yazıp sonra temize çekerim.” ↔ tanık [0] · eşkâl: Ne? nesne ← [0]; Nasıl bir şey? temize çekilmemiş, üzerinde düzeltmeler var ← [0] · tahmin: “Temize çekilmeden önce yazılan, üzerinde düzeltmeler olan ilk yazı” · kontrol: Sözlük Arşivi K003 anlam 1 → DOĞRULANDI · yargı: “Temize çekilmemiş, üzerinde silinti ve düzeltmeler bulunan ilk yazı; karalama”
@@ -102,7 +102,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
   - Adım 4 (Kontrol) · secim
     - ✔ KISMEN: Tahminim doğru yönde ama eksik; madde, suyun yüzeyindeki desenin kâğıda geçirildiğini de söylüyor.
     - ✘ DOĞRULANDI: Madde tahminimle aynı. — `E_VERDICT`: Maddede tahminde olmayan bir bilgi var: desen kâğıda geçirilir ve bu bir süsleme sanatıdır. Eksik bir tahmin 'doğrulandı' sayılmaz.
-    - ✘ YANLIŞ: Madde bambaşka bir şeyden söz ediyor. — `E_VERDICT`: Madde de suyun yüzeyinde boyalarla desen oluşturmaktan söz ediyor; tahminin yönü doğru, yalnız eksik.
+    - ✘ YANLIŞ: Madde bambaşka bir şeyden, suya renkli boya katarak kumaş boyama işinden söz ediyor. — `E_VERDICT`: Madde de suyun yüzeyinde boyalarla desen oluşturmaktan söz ediyor; tahminin yönü doğru, yalnız eksik.
   - Adım 5 (Yargı) · secim
     - ✔ Suyun yüzeyinde boyalarla oluşturulan desenin kâğıda geçirilmesiyle yapılan süsleme sanatı
     - ✘ Su yüzeyinde boyalarla oluşturulan renkli desen — `E_NOCORRECT`: Bu, ilk tahminin aynısı; kaynağın eklediği 'kâğıda geçirme' bilgisini kartına katmadın.
@@ -190,7 +190,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
   - Adım 1 (İpucu) · secim
     - ✔ ince gümüş tellerden yapılmış süs eşyaları
     - ✘ salonun ortasında — `E_CLUE`: Bu ifade eşyaların nerede sergileneceğini söylüyor; telkârinin ne olduğunu söylemiyor.
-    - ✘ ebru ve çini atölyeleri — `E_CLUE`: Bu ifade başka sanatlardan söz ediyor ve başka bir cümlede; 'telkâri'yi anlatmıyor.
+    - ✘ Ustalar ayrıca ebru ve çini atölyeleri de açacak — `E_CLUE`: Bu ifade başka sanatlardan söz ediyor ve başka bir cümlede; 'telkâri'yi anlatmıyor.
   - Adım 2 (Tahmin) · yazma
     - **Alanlar:** Ne? | Nasıl bir şey? | Tahminim
     - **Beklenen:** Nesne; ince gümüş tellerden yapılır, süs eşyasıdır. Tahminim: ince gümüş tellerden yapılmış süs eşyası.
@@ -198,7 +198,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
   - Adım 3 (Kontrol) · secim
     - ✔ Madde tellerin altın da olabileceğini ve telkârinin bir süsleme işinin adı olduğunu da söylüyor.
     - ✘ Madde tellerin yalnız gümüş olduğunu söylüyor. — `E_SCOPE`: Madde 'altın ya da gümüş' diyor. Afişteki gümüş, bu sergideki eşyalar; tek örneğe bağlamak anlamı daraltır.
-    - ✘ Madde telkârinin bir çeşit kumaş olduğunu söylüyor. — `E_ILLOGICAL`: Ne tanıkta ne maddede kumaş var; ikisi de tellerden söz ediyor.
+    - ✘ Madde telkârinin, ince gümüş tellerle işlenip süslenmiş bir çeşit parlak kumaşın adı olduğunu söylüyor. — `E_ILLOGICAL`: Ne tanıkta ne maddede kumaş var; ikisi de tellerden söz ediyor.
   - Adım 4 (Yargı) · yazma
     - **Alanlar:** Sözcük | Geçtiği cümle | Tanık ve türü | Kilitli tahmin | Kaynak ve karar | Kesin anlam
     - **Beklenen:** Sözcük: telkâri. Cümle: 2. Tanık: 'ince gümüş tellerden yapılmış süs eşyaları' (açıklama). Tahmin: ince gümüş tellerden yapılmış süs eşyası. Kaynak: Sözlük Arşivi, 1. anlam — KISMEN (madde altın telleri ve süsleme işini de söylüyor). Kesin anlam: İnce altın ya da gümüş tellerin örülmesiyle yapılan süsleme işi ve bu işle yapılan takı, süs eşyası.
@@ -249,7 +249,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Pencere) · secim
     - ✔ 5, 6 ve 7. cümleleri açmak
-    - ✘ Yalnız 6. cümleyi okumak — `E_WINDOW`: 6. cümle yalnız 'Öteki kalfaydı.' diyor; kalfanın ne yaptığı bir sonraki cümlede anlatılıyor.
+    - ✘ Yalnız hedef cümle olan 6. cümleyi yeniden okumak — `E_WINDOW`: 6. cümle yalnız 'Öteki kalfaydı.' diyor; kalfanın ne yaptığı bir sonraki cümlede anlatılıyor.
     - ✘ Metnin ilk cümlesine dönmek — `E_WINDOW`: 1. cümle hedeften beş cümle uzakta ve gezinin başlangıcını anlatıyor; tanık hedefe yakın cümlelerde aranır.
   - Adım 2 (İpucu) · coklu_secim
     - ✔ Çıraklığını yıllar önce bitirmişti
@@ -257,12 +257,12 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
     - ✘ çay getiriyor, yerleri süpürüyordu — `E_CLUE`: Bu, çırağın yaptığı işler; 'Biri ... çıraktı' diye başlayan cümle kalfayı değil, öteki genci anlatıyor.
   - Adım 3 (Tahmin) · secim
     - ✔ Çıraklığı bitirmiş, işi tek başına yapabilen deneyimli çalışan
-    - ✘ İşe yeni başlamış çırak — `E_ILLOGICAL`: Tanık 'çıraklığını yıllar önce bitirmişti' diyor; işe yeni başlayan, öteki genç.
+    - ✘ İşe yeni başlamış, çay getirip yerleri süpüren çırak — `E_ILLOGICAL`: Tanık 'çıraklığını yıllar önce bitirmişti' diyor; işe yeni başlayan, öteki genç.
     - ✘ Bakır kap satan esnaf — `E_ILLOGICAL`: Tanık 'tencereleri ... yapabiliyordu' diyor; kalfa tencere satmıyor, yapıyor.
   - Adım 4 (Kontrol) · secim
-    - ✔ KISMEN: Madde, kalfanın henüz usta olmadığını, aşamasının çırak ile usta arasında olduğunu da söylüyor; tahminimde bu yok.
+    - ✔ KISMEN: Madde, kalfanın henüz usta olmadığını da söylüyor; tahminimde bu bilgi yok.
     - ✘ DOĞRULANDI: Madde tahminimle tamamen aynı. — `E_VERDICT`: Maddede tahminde olmayan önemli bir bilgi var: kalfa henüz usta değildir. 'Deneyimli çalışan' bir usta da olabilirdi; tahmin eksik.
-    - ✘ YANLIŞ: Madde başka bir meslekten söz ediyor. — `E_VERDICT`: Madde de çıraklığı bitirmiş bir zanaatçıdan söz ediyor; tahminin yönü doğru, yalnız eksik.
+    - ✘ YANLIŞ: Madde başka bir meslekten, dükkânda bakır kap satan esnaftan söz ediyor. — `E_VERDICT`: Madde de çıraklığı bitirmiş bir zanaatçıdan söz ediyor; tahminin yönü doğru, yalnız eksik.
   - Adım 5 (Yargı) · secim
     - ✔ Çıraklığı bitirmiş ama henüz usta olmamış; aşaması çırak ile usta arasında olan zanaatçı
     - ✘ Çıraklığı bitirmiş, işi tek başına yapabilen deneyimli çalışan — `E_NOCORRECT`: Bu, ilk tahminin aynısı; kaynağın eklediği 'henüz usta değil' bilgisini kartına katmadın.
@@ -301,7 +301,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
   - Adım 4 (Kontrol) · secim
     - ✔ KISMEN: Madde yalnız yazıdan değil, resimden de söz ediyor; tahminim çok dar kalmış.
     - ✘ DOĞRULANDI: Madde tahminimle aynı. — `E_VERDICT`: Madde 'yazı veya resim' diyor; tahmin yalnız yazıyı söylüyor. Tahmin maddeden dar kaldığı için KISMEN damgası basılır.
-    - ✘ YANLIŞ: Madde bambaşka bir şeyden söz ediyor. — `E_VERDICT`: Tahmin de madde de minareler arasındaki ışıklardan söz ediyor; yön doğru, yalnız tahmin dar.
+    - ✘ YANLIŞ: Madde bambaşka bir şeyden, bayramda balkonlara asılan renkli süs ampullerinden söz ediyor. — `E_VERDICT`: Tahmin de madde de minareler arasındaki ışıklardan söz ediyor; yön doğru, yalnız tahmin dar.
   - Adım 5 (Yargı) · secim
     - ✔ Ramazan gecelerinde iki minare arasına gerilen iplerdeki ışıklarla oluşturulan yazı ya da resim
     - ✘ Minareler arasındaki ışıklı yazı — `E_NOCORRECT`: Bu, ilk tahminin aynısı; kaynağın eklediği 'resim' bilgisini kartına katmadın.
@@ -456,10 +456,10 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
   - Adım 2 (Tahmin) · secim
     - ✔ Çok eski ve kolay yıpranan
     - ✘ Yeni basılmış, sağlam — `E_ILLOGICAL`: Yeni ve sağlam bir kitap için eldiven ve loş camekân gerekmez; iki tanığa da uymuyor.
-    - ✘ Herkesin evinde bulunan, sıradan — `E_ILLOGICAL`: Sıradan bir kitabı müze bu kadar özenle korumaz; tanıklar özel bir koruma anlatıyor.
+    - ✘ Herkesin evinde kolayca bulunan, sıradan — `E_ILLOGICAL`: Sıradan bir kitabı müze bu kadar özenle korumaz; tanıklar özel bir koruma anlatıyor.
   - Adım 3 (Kontrol) · secim
     - ✔ YANLIŞ: Madde 'eski, yıpranan' demiyor; 'az görülen, seyrek rastlanan' diyor.
-    - ✘ KISMEN: Tahminim doğru yönde, yalnız eksik. — `E_VERDICT`: KISMEN, tahmin maddeyle aynı yöndeyken ama eksik kaldığında basılır. Burada tahmin sözcüğü eskiliğe bağlamış; madde ise azlığı, enderliği anlatıyor. Yönler farklı.
+    - ✘ KISMEN: Tahminim doğru yönde, yalnız eksik; madde eskiliğe azlığı da ekliyor. — `E_VERDICT`: KISMEN, tahmin maddeyle aynı yöndeyken ama eksik kaldığında basılır. Burada tahmin sözcüğü eskiliğe bağlamış; madde ise azlığı, enderliği anlatıyor. Yönler farklı.
     - ✘ DOĞRULANDI: Tahminim maddeyle aynı. — `E_VERDICT`: Madde eskilikten ya da yıpranmaktan hiç söz etmiyor; tahmin ile madde farklı özellikleri anlatıyor.
   - Adım 4 (Yargı) · secim
     - ✔ Az görülen, seyrek rastlanan; ender
@@ -502,13 +502,13 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.5
     - ✘ Kadife kumaştan dikilmiş elbise — `E_ASSUME`: Kadife kutunun içindeki kumaş; tanık bir kapaktan ve kapalı tutulan bir şeyden söz ediyor.
     - ✘ Takı yapan usta — `E_ILLOGICAL`: Tanıklarda bir kişi yok; açılıp kapanan ve kapalı tutulan bir şey var.
   - Adım 5 (Kontrol) · secim
-    - ✔ KISMEN: Madde yalnız küpeden değil, yüzük ve bilezik gibi bütün değerli takılardan söz ediyor; tahminim çok dar.
+    - ✔ KISMEN: Madde yalnız küpeden değil, yüzük ve bilezik gibi bütün değerli takılardan söz ediyor.
     - ✘ DOĞRULANDI: Madde tahminimle aynı. — `E_VERDICT`: Madde 'küpe, yüzük, bilezik gibi değerli takılar' diyor; tahmin yalnız küpeyi söylüyor. Dar tahmin KISMEN damgası alır.
-    - ✘ YANLIŞ: Madde başka bir şeyden söz ediyor. — `E_VERDICT`: Madde de takıların saklandığı küçük, kapalı bir kutudan söz ediyor; yön doğru, yalnız tahmin dar.
+    - ✘ YANLIŞ: Madde başka bir şeyden, gümüş takı işleyen ustaların çalıştığı küçük dükkândan söz ediyor. — `E_VERDICT`: Madde de takıların saklandığı küçük, kapalı bir kutudan söz ediyor; yön doğru, yalnız tahmin dar.
   - Adım 6 (Yargı) · secim
     - ✔ İçinde küpe, yüzük, bilezik gibi değerli takıların saklandığı küçük, kapalı kutu
     - ✘ Gümüş küpelerin saklandığı kapaklı kutu — `E_NOCORRECT`: Bu, ilk tahminin aynısı; kaynağın eklediği yüzük, bilezik gibi öteki takıları kartına katmadın.
-    - ✘ Her türlü eşyanın konduğu büyük sandık — `E_SCOPE`: Bu kez çok genişlettin: madde küçük bir kutudan ve yalnız değerli takılardan söz ediyor.
+    - ✘ Evde her türlü eşyanın, giysinin ve takının konduğu büyük tahta sandık — `E_SCOPE`: Bu kez çok genişlettin: madde küçük bir kutudan ve yalnız değerli takılardan söz ediyor.
   - 🕵 **Eşkâl Panosu**:
     - cümle 1: “mahfazada” · pencere [1, 2, 3] · tanıklar: [0] Durum “Kapağını açınca” (cümle 2); [1] Durum “küpeler çizilmesin diye” (cümle 3) · ön bilgi: “Gözlüğümü kılıfında taşırım; böylece camları çizilmez.” ↔ tanık [1] · eşkâl: Ne? nesne ← [0]; Ne işe yarar / ne yapar? küpeleri çizilmekten korumak, saklamak ← [1]; Nasıl bir şey? kapaklı, kapalı tutulur ← [0] · tahmin: “Gümüş küpelerin saklandığı kapaklı kutu” · kontrol: Sözlük Arşivi K028 anlam 1 → KISMEN · yargı: “İçinde küpe, yüzük, bilezik gibi değerli takıların saklandığı küçük, kapalı kutu”
     - Kararlar bitince: Kutunun içine küpenin yanında yüzük ve bilezik belirir; KISMEN damgası basılır, yargıyla silüet renklenir.
@@ -895,9 +895,9 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.5
     - ✘ Hemen ve kararlı davranmak — `E_COUNTER`: Hemen karar veren ağabey; babam onun gibi davranmıyor. Ters tanığı benzerlik gibi okudun.
     - ✘ Korkup kaçmak — `E_ILLOGICAL`: Babam kaçmıyor; kalemi elinde tutup düşünüyor ve sonunda adını yazıyor.
   - Adım 5 (Kontrol) · secim
-    - ✔ KISMEN: Madde yalnız 'düşünmek' demiyor; 'karar vermekte zorlanıp duraksamak, kararsız kalmak' diyor. Tahminim çok genel.
+    - ✔ KISMEN: Madde 'karar vermekte zorlanıp duraksamak, kararsız kalmak' diyor; tahminim çok genel.
     - ✘ DOĞRULANDI: Madde tahminimle aynı. — `E_VERDICT`: İnsan uzun uzun düşünüp kolayca da karar verebilir. Maddedeki asıl bilgi karar vermekte zorlanmak, duraksamak; tahmin bunu söylemiyor.
-    - ✘ YANLIŞ: Madde başka bir şeyden söz ediyor. — `E_VERDICT`: Tahmin de madde de hemen yazmamaktan, durup düşünmekten söz ediyor. Yön doğru, ama tahmin çok genel.
+    - ✘ YANLIŞ: Madde bambaşka bir şeyden, korkup bir işten kaçıp saklanmaktan söz ediyor. — `E_VERDICT`: Tahmin de madde de hemen yazmamaktan, durup düşünmekten söz ediyor. Yön doğru, ama tahmin çok genel.
   - Adım 6 (Yargı) · secim
     - ✔ Bir karar vermekte zorlanıp duraksama, kararsız kalma
     - ✘ Uzun uzun düşünmek — `E_NOCORRECT`: Bu, ilk tahminin aynısı; kaynağın gösterdiği 'kararsızlık, duraksama' bilgisini kartına katmadın.
@@ -1065,7 +1065,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.5
     - ✘ Kum fırtınasından korunmak için kurulan … / serin bir kaynak = ✔ — `E_ILLOGICAL`: Çadırın içinde şırıl şırıl akan bir kaynak olmaz; 'serin bir kaynak' tanığı çadıra uymaz.
   - Adım 3 (Tahmin) · secim
     - ✔ Çölde, suyu olduğu için ağaçların yetiştiği yeşil yer
-    - ✘ Kum fırtınasından korunmak için kurulan çadır — `E_ILLOGICAL`: 'serin bir kaynak şırıl şırıl akıyordu' tanığına uymuyor; çadırda kaynak akmaz.
+    - ✘ Kum fırtınasından korunmak için kumların arasına kurulan büyük çadır — `E_ILLOGICAL`: 'serin bir kaynak şırıl şırıl akıyordu' tanığına uymuyor; çadırda kaynak akmaz.
     - ✘ Gölge yapan tek bir hurma ağacı — `E_SCOPE`: 'hurma ağaçları' çoğul ve yanında kaynak var; tek ağaç çok dar bir tahmin.
   - Adım 4 (Kontrol) · secim
     - ✔ 1. anlam — DOĞRULANDI: çölde suyu sayesinde ağaç ve bitki yetişen yer
@@ -1101,8 +1101,8 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.5
     - ✘ Sokakları basan sel — `E_ILLOGICAL`: Sel tek bir olaydır. 'rüzgâr yön değiştirdi' ve 'neredeyse her gün' tanıkları rüzgârla gelen, haftalarca süren bir şeyi gösteriyor.
     - ✘ Kuru ve güneşli yaz — `E_COUNTER`: 1. cümle burada yazların 'sizinki gibi kuru ve güneşli' geçmediğini söylüyor. Bunu benzerlik gibi okumak anlamı tersine çevirir.
   - Adım 4 (Kontrol) · secim
-    - ✔ KISMEN: tahminim yağmuru yakaladı ama sözlük 'muson'un o yağmuru getiren, mevsime göre yön değiştiren rüzgâr olduğunu söylüyor
-    - ✘ DOĞRULANDI: sözlükte de yağmur geçiyor — `E_VERDICT`: Sözlük bir rüzgârı tanımlıyor; yağmur onun getirdiği şey. Tahminin bir parçası tuttu, bütünü değil: KISMEN.
+    - ✔ KISMEN: tahminim yağmuru yakaladı ama sözlüğe göre muson o yağmuru getiren, yön değiştiren rüzgâr
+    - ✘ DOĞRULANDI: sözlükte de musonun yazın bol yağmur getirdiği yazıyor; benim tahminim sözlükle tamamen aynı — `E_VERDICT`: Sözlük bir rüzgârı tanımlıyor; yağmur onun getirdiği şey. Tahminin bir parçası tuttu, bütünü değil: KISMEN.
     - ✘ YANLIŞ: sözlükte 'yağmur mevsimi' yazmıyor — `E_VERDICT`: Sözlük yazın bol yağmur getirdiğini söylüyor; tahminin bir parçası tutuyor. Hepsi çöpe gitmez, düzeltilir: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “muson” · pencere [1, 2, 3, 4] · tanıklar: [0] Durum “rüzgâr yön değiştirdi” (cümle 3); [1] Açıklama “Bu nemli rüzgâr peşinden kara bulutlar sürüklüyor” (cümle 4); [2] Durum “neredeyse her gün sağanak yağıyor” (cümle 4) · ön bilgi: “Bizim kentte de kuzeyden rüzgâr esince hava serinler; rüzgârın yönü havayı değiştirir.” ↔ tanık [0] · eşkâl: Ne? olay ← [2]; Nasıl bir şey? nemli rüzgârla birlikte gelir, bol yağmur getirir ← [1] · tahmin: “Yazın gelen, neredeyse her gün sağanak yağdıran yağmur mevsimi” (geçici) · kontrol: Sözlük Arşivi K084 anlam 1 → KISMEN · yargı: “Mevsime göre yön değiştiren, yazın okyanustan karaya esip bol yağmur getiren rüzgâr”
@@ -1129,7 +1129,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.5
     - ✘ Ezber, 2. adım: 'içi suyla dolu' tanık olamaz — `E_CLUE`: Bu ifade sarnıcın içinde ne olduğunu söylüyor; eşkâlin 'Nasıl bir şey?' yuvasını doldurur, geçerli bir tanıktır.
   - Adım 2 (Tahmin) · secim
     - ✔ Kentin suyunu toplayıp saklayan büyük yer altı deposu
-    - ✘ Balık beslenen süs havuzu — `E_OVERCLAIM`: 'yağmur sularının ... buraya toplandığını, kurak aylarda kentin bu suyla yaşadığını' tanığı yapının suyu saklamak için yapıldığını söylüyor; balıklar sonradan konmuş olabilir.
+    - ✘ İçinde balıkların beslendiği büyük ve süslü bir havuz — `E_OVERCLAIM`: 'yağmur sularının ... buraya toplandığını, kurak aylarda kentin bu suyla yaşadığını' tanığı yapının suyu saklamak için yapıldığını söylüyor; balıklar sonradan konmuş olabilir.
     - ✘ Sütunlu bir yer altı sarayı — `E_ILLOGICAL`: 'içi suyla dolu' ve 'suyun buraya toplandığını' tanıkları bir su yapısını gösteriyor; sütunlar yalnız tavanı taşıyor.
   - Adım 3 (Kontrol) · secim
     - ✔ 1. anlam — DOĞRULANDI: üstü kapalı, yer altında büyük su deposu
@@ -1204,11 +1204,11 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.5
     - ✘ “Fotoğrafların altındaki kısa notları” (6) — `E_WINDOW`: 6. cümle hedeften dört cümle uzakta ve fiyorttan söz etmiyor.
   - Adım 2 (Tahmin) · secim
     - ✔ İki yanı dik kayalıklı, karanın içine sokulmuş dar deniz kolu — GEÇİCİ: afiş bu yerin nasıl oluştuğunu söylemiyor
-    - ✘ İki yanı dik kayalıklı, karanın içine sokulmuş dar deniz kolu — GÜÇLÜ: fotoğraf her şeyi gösteriyor — `E_OVERCLAIM`: Fotoğraf yalnız görüntüyü gösterir; bu yerin nasıl oluştuğunu, her dar deniz kolunun fiyort olup olmadığını söylemez. İki tanıkla kesin konuşmak erken.
+    - ✘ İki yanı dik kayalıklı, karanın içine sokulmuş dar deniz kolu — GÜÇLÜ: fotoğraf bu yerin nasıl göründüğünü tam olarak gösteriyor — `E_OVERCLAIM`: Fotoğraf yalnız görüntüyü gösterir; bu yerin nasıl oluştuğunu, her dar deniz kolunun fiyort olup olmadığını söylemez. İki tanıkla kesin konuşmak erken.
     - ✘ Kayalıkların tepesindeki seyir yeri — `E_ILLOGICAL`: 'Masmavi deniz ... karanın içine doğru ... sokuluyor' tanığı suyu gösteriyor; tepedeki bir yer bu tanığa uymaz.
   - Adım 3 (Kontrol) · secim
     - ✔ KISMEN: sözlük tahminimi doğruluyor ama buzulların oyduğunu ve derin olduğunu da ekliyor
-    - ✘ DOĞRULANDI: tahminim sözlükle aynı — `E_VERDICT`: Sözlükte tahmininde olmayan önemli bir bilgi var: fiyortu buzullar oyar, deniz o vadiyi doldurur. Tahmin bir parçasıyla tuttu: KISMEN.
+    - ✘ DOĞRULANDI: sözlük de iki yanı dik kayalıklı, karaya sokulmuş dar deniz kolu diyor; tahminim aynı — `E_VERDICT`: Sözlükte tahmininde olmayan önemli bir bilgi var: fiyortu buzullar oyar, deniz o vadiyi doldurur. Tahmin bir parçasıyla tuttu: KISMEN.
     - ✘ YANLIŞ: tahminimde buzul yoktu — `E_VERDICT`: Tahminin dik kayalıklar ve karaya sokulan dar deniz kolu kısmı tutuyor; yalnız eksik. Eksik tahmin YANLIŞ değil, KISMEN'dir.
   - Adım 4 (Yargı) · yazma
     - **Alanlar:** Sözcük ve geçtiği cümle | Tanıkların | Tahminin ve kesinliği | Kaynak ve karar | Kesin anlam (kendi sözlerinle)
@@ -1326,7 +1326,7 @@ Tema: 3 Farklı Dünyalar (+2) · Kodlar: T.O.6.5
   - Adım 4 (Kontrol) · secim
     - ✔ KISMEN: tahminim doğru ama eksik; sözlük yağışlı ve kurak mevsimlerin sırayla geldiğini de söylüyor
     - ✘ DOĞRULANDI: sözlükle tahminim aynı — `E_VERDICT`: Sözlükte tahmininde olmayan, bu yeri ötekilerden ayıran bir bilgi var: yağışlı ve kurak mevsimler sırayla gelir. Tahmin bir parçasıyla tuttu: KISMEN.
-    - ✘ YANLIŞ: sözlük 'çayırlık' diyor, ben 'düzlük' dedim — `E_VERDICT`: Otlarla kaplı geniş bir düzlük, çayırlıkla aynı yeri anlatır. Tahmin tutuyor ama eksik: KISMEN.
+    - ✘ YANLIŞ: sözlük 'çayırlık' diyor, ben 'düzlük' dedim; bu ikisi aynı yer değil, tahminim tutmadı — `E_VERDICT`: Otlarla kaplı geniş bir düzlük, çayırlıkla aynı yeri anlatır. Tahmin tutuyor ama eksik: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “savana” · pencere [1, 2, 3, 4] · tanıklar: [0] Açıklama “boyumuza yetişen sarı otlarla kaplı” (cümle 2); [1] Ters “Ormandaki gibi sık ağaçlar yoktu” (cümle 3); [2] Durum “tepesi şemsiye gibi açılmış tek tük ağaçlar” (cümle 3); [3] Durum “sıcak öyle arttı ki” (cümle 4) · eşkâl: Ne? yer ← [0]; Nasıl bir şey? uzun otlu, ağaçları seyrek ← [1]; Nerede / kimde? sıcak bir bölge ← [3] · tahmin: “Sıcak bir bölgede uzun otlarla kaplı, ağaçları seyrek geniş düzlük” (geçici) · kontrol: Sözlük Arşivi K096 anlam 1 → KISMEN · yargı: “Sıcak bölgelerde, yağışlı ve kurak mevsimlerin birbirini izlediği yerlerde görülen, uzun otlu, ağaçları seyrek geniş çayırlık”
     - Kararlar bitince: Kesik çizgili silüet sarı otlu bir düzlüktür; KISMEN damgasından sonra üstünde bir yağmur bulutu ile bir güneş sırayla belirir, otlar sararıp yeşerir ve silüet bütünleşir.
@@ -1360,7 +1360,7 @@ Tema: 3 Farklı Dünyalar (+2) · Kodlar: T.O.6.5
     - ✘ Uçakların indiği pist… / mercan parçalarından = ✔ — `E_ASSUME`: 'birazdan iniyoruz' sözü akla pist getirebilir; ama pist mercan parçalarından oluşmuş bir halka değildir.
   - Adım 3 (Tahmin) · secim
     - ✔ Ortasında göl olan, mercandan halka biçimli ada
-    - ✘ Okyanusun ortasındaki yüksek, kayalık dağ adası — `E_ILLOGICAL`: 'yeşil bir halka' ve 'içinde ... durgun bir göl' tanıklarına uymuyor.
+    - ✘ Okyanusun ortasında yükselen, kayalık ve sarp bir dağ adası — `E_ILLOGICAL`: 'yeşil bir halka' ve 'içinde ... durgun bir göl' tanıklarına uymuyor.
     - ✘ Uçakların indiği pist — `E_ASSUME`: 'mercan parçalarından' ve 'içinde ... göl' tanıklarına uymuyor; inmek sözü akla pisti getirse de tanıklar bir adayı anlatıyor.
   - Adım 4 (Kontrol) · secim
     - ✔ DOĞRULANDI: sözlük de ortasında göl olan, mercanlardan oluşmuş halka biçiminde ada diyor
@@ -1399,8 +1399,8 @@ Tema: 3 Farklı Dünyalar (+2) · Kodlar: T.O.6.5
     - ✘ çuval — `E_ILLOGICAL`: Çuvalın tek gözü olur; 'bir gözüne ... öbür gözüne' tanığı iki gözü gösteriyor.
     - ✘ sepet — `E_ILLOGICAL`: 'rengârenk' ve 'İki göz eşeğin iki yanına sarkar' tanıkları dokunmuş, sarkan bir torbayı gösteriyor; sepet sarkmaz.
   - Adım 3 (Kontrol) · secim
-    - ✔ KISMEN: tahminim çok dar; sözlüğe göre heybe yalnız eşeğe değil, omuza ve başka binek hayvanlarına da atılır
-    - ✘ DOĞRULANDI: sözlükte de iki gözlü torba yazıyor — `E_VERDICT`: Sözlük tahmininden geniş: heybe omuza da atılır. Yalnız eşeğe bağlı tahmin çok dar kaldı: KISMEN.
+    - ✔ KISMEN: tahminim çok dar; heybe yalnız eşeğe değil, omuza ve başka binek hayvanlarına da atılır
+    - ✘ DOĞRULANDI: sözlükte de eşek gibi hayvanların sırtına atılan iki gözlü torba yazıyor; tahminim sözlükle aynı — `E_VERDICT`: Sözlük tahmininden geniş: heybe omuza da atılır. Yalnız eşeğe bağlı tahmin çok dar kaldı: KISMEN.
     - ✘ YANLIŞ: sözlükte 'eşek' yazmıyor — `E_VERDICT`: Sözlük 'at, eşek gibi binek hayvanları' diyor; eşek de içinde. Tahmin büyük ölçüde tuttu, yalnız dar kaldı: KISMEN.
   - Adım 4 (Yargı) · yazma
     - **Alanlar:** Sözcük ve geçtiği cümle | Tanıkların | Tahminin | Kaynak ve karar | Kesin anlam (kendi sözlerinle)
@@ -1505,10 +1505,10 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.5
   - Adım 3 (Kaynak) · secim
     - ✔ Danışma Kartı'na soru yazıp Hacer Hanım'a sormak
     - ✘ Sınıf panosundaki imzasız not: “müzakere = sınav” — `E_SOURCE`: Kimin yazdığı belli olmayan bir not denetim kaynağı olamaz; 'sınav' tanıklara da uymuyor.
-    - ✘ Hiçbir yerde madde yok; kontrolden vazgeçmek — `E_SOURCE`: Sözlükte ve başvuru masasında yoksa bir yetişkine danışılır; denetimden vazgeçilmez.
+    - ✘ Ne sözlükte ne masada bir madde var; kontrolden vazgeçmek — `E_SOURCE`: Sözlükte ve başvuru masasında yoksa bir yetişkine danışılır; denetimden vazgeçilmez.
   - Adım 4 (Kontrol) · secim
     - ✔ KISMEN: not, müzakerenin anlaşmazlık olmadan da yapılabilen bir fikir alışverişi olduğunu söylüyor; tahminim dar kaldı
-    - ✘ DOĞRULANDI: tahminim notla aynı — `E_VERDICT`: Notun 2. ve 3. cümlesi her müzakerede anlaşmazlık bulunması gerekmediğini söylüyor; tahmin yalnız anlaşmazlığı çözmeye bağlıydı: KISMEN.
+    - ✘ DOĞRULANDI: not da müzakerenin anlaşmazlığı çözmek için iki tarafın görüşmesi olduğunu söylüyor; tahminim notla aynı — `E_VERDICT`: Notun 2. ve 3. cümlesi her müzakerede anlaşmazlık bulunması gerekmediğini söylüyor; tahmin yalnız anlaşmazlığı çözmeye bağlıydı: KISMEN.
     - ✘ YANLIŞ: notta 'futbol sahası' geçmiyor — `E_VERDICT`: Not sözcüğün anlamını anlatıyor, bu olayı değil. Tahminin 'görüşüp ortak karar arama' kısmı tutuyor: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “müzakereye” · pencere [1, 2, 3, 4] · tanıklar: [0] Durum “haftalardır anlaşmazlık vardı” (cümle 1); [1] Durum “iki taraf da isteğini sırayla anlattı” (cümle 3); [2] Durum “bazı günlerden vazgeçerek ortak bir karara vardı” (cümle 4) · ön bilgi: “Kardeşimle kumanda için tartışmak yerine oturup konuşmuş, sırayla seçmeye karar vermiştik.” ↔ tanık [2] · eşkâl: Ne? olay ← [1]; Ne işe yarar / ne yapar? görüşüp ortak bir karara varmak ← [2] · tahmin: “Anlaşmazlığı çözmek için tarafların görüşüp ortak karar araması” · kontrol: Hacer Hanım’a danışma K106 anlam 1 → KISMEN · yargı: “Birkaç kişinin bir konuyu karşılıklı görüş bildirerek konuşması, fikir alışverişi; çoğu zaman bir anlaşmaya varmak için yapılır”
@@ -1616,7 +1616,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.5
     - ✘ satıcı — `E_ASSUME`: Çarşıda bağıran herkes satıcı değildir; masaldaki tellal bir şey satmıyor, kayıp keçiyi duyuruyor.
   - Adım 3 (Kontrol) · secim
     - ✔ 1. anlam — DOĞRULANDI: yüksek sesle bağırarak halka haber duyuran kimse
-    - ✘ 2. anlam — DOĞRULANDI: alım satımda aracılık eden kimse — `E_VERDICT`: Masaldaki tellal bir alım satıma aracılık etmiyor, kayıp keçiyi duyuruyor. Masaldaki duruma uyan 1. anlamdır.
+    - ✘ 2. anlam — DOĞRULANDI: alım satımda iki taraf arasında aracılık eden kimse — `E_VERDICT`: Masaldaki tellal bir alım satıma aracılık etmiyor, kayıp keçiyi duyuruyor. Masaldaki duruma uyan 1. anlamdır.
     - ✘ 1. anlam — KISMEN: sözlükte 'pazar' da geçiyor — `E_VERDICT`: Sözlüğün saydığı yerler aynı işi anlatıyor: kalabalığa bağırarak duyurmak. Tahminle aynı: DOĞRULANDI.
   - Adım 4 (Yargı) · yazma
     - **Alanlar:** Sözcük ve geçtiği cümle | Tanıkların ve türleri | Tahminin | Kaynak, seçtiğin anlam ve karar | Kesin anlam (kendi sözlerinle)
@@ -1722,7 +1722,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5
   - Adım 2 (Tahmin) · secim
     - ✔ Doktorun kalpten ve ciğerlerden gelen sesleri duymak için kullandığı alet
     - ✘ Doktorun ateş ölçtüğü alet — `E_ASSUME`: Doktor deyince akla ateş ölçer gelebilir; ama tanık 'Ciğerlerinden gelen sesler' diyor, alet sesle ilgili.
-    - ✘ Doktorun boynuna taktığı kolye — `E_ILLOGICAL`: 'öbür uçlarını da kulaklarına taktı' tanığı süs değil, kulakla kullanılan bir alet olduğunu gösteriyor.
+    - ✘ Doktorun boynuna taktığı, ucunda parlak, yuvarlak bir taş olan kolye — `E_ILLOGICAL`: 'öbür uçlarını da kulaklarına taktı' tanığı süs değil, kulakla kullanılan bir alet olduğunu gösteriyor.
   - Adım 3 (Kontrol) · secim
     - ✔ DOĞRULANDI: sözlük de kalp ve akciğerden gelen sesler için kullanılan, uçları kulağa takılan alet diyor
     - ✘ YANLIŞ: sözlükte 'göğüs' yazmıyor — `E_VERDICT`: Göğse dayanması aletin nasıl kullanıldığını gösterir; sözlük aletin ne işe yaradığını söylüyor ve tahminle aynı: DOĞRULANDI.
@@ -1751,7 +1751,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5
     - ✘ Ezber, 4. adım: KISMEN yerine DOĞRULANDI basmalıydı — `E_VERDICT`: Sözlük yüksekliğin deniz seviyesine göre ölçüldüğünü ve aletin uçaklarda da kullanıldığını ekliyor; Ezber'in tahmini dağ yürüyüşüyle sınırlıydı. KISMEN doğru karar.
   - Adım 2 (Tahmin) · secim
     - ✔ Dağa tırmanırken ne kadar yükseğe çıkıldığını gösteren alet (geçici)
-    - ✘ Dağcıları düşmeye karşı uyaran alet — `E_NOEVIDENCE`: Bu tahmini destekleyen bir tanık yok; 3. ve 4. cümle aletin ne kadar yükseğe çıkıldığını gösterdiğini söylüyor, uyarı vermiyor.
+    - ✘ Dağcıları tırmanırken düşmeye ve tehlikeye karşı sesle uyaran alet — `E_NOEVIDENCE`: Bu tahmini destekleyen bir tanık yok; 3. ve 4. cümle aletin ne kadar yükseğe çıkıldığını gösterdiğini söylüyor, uyarı vermiyor.
     - ✘ Bileğe takılan saat — `E_SCOPE`: Bilekte durması aletin nerede taşındığını gösterir; 'ne kadar yükseğe çıktığımızı metre olarak gösteriyordu' tanığı asıl işini söylüyor. Yalnız bilekte durmasına bakmak çok dar.
   - Adım 3 (Kontrol) · secim
     - ✔ KISMEN: sözlük yüksekliğin deniz seviyesine göre ölçüldüğünü ve aletin uçaklarda da kullanıldığını söylüyor
@@ -1791,7 +1791,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5
     - ✘ hız — `E_COUNTER`: Araba ninemden çok daha hızlı gitti ama sayı değişmedi; ters tanık aletin hızı ölçmediğini gösteriyor.
   - Adım 3 (Kontrol) · secim
     - ✔ KISMEN: sözlük aletin adımları saymakla kalmayıp yürünen yolun uzunluğunu da hesapladığını söylüyor
-    - ✘ DOĞRULANDI: tahminim sözlükle aynı — `E_VERDICT`: Sözlük tahmine yeni bir şey ekliyor: alet adımlardan yürünen yolu da hesaplar. Tahmin bir parçasıyla tuttu: KISMEN.
+    - ✘ DOĞRULANDI: sözlük de bu aletin adımları sayan bir alet olduğunu söylüyor; tahminim sözlükle aynı — `E_VERDICT`: Sözlük tahmine yeni bir şey ekliyor: alet adımlardan yürünen yolu da hesaplar. Tahmin bir parçasıyla tuttu: KISMEN.
     - ✘ YANLIŞ: sözlükte 'bilek' yazmıyor — `E_VERDICT`: Bilekte durması aletin nerede taşındığını gösterir; tahminin 'adımları sayan' kısmı sözlükle aynı: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “pedometre” · pencere [1, 2, 3, 4] · tanıklar: [0] Durum “yürüdükçe ekrandaki sayı birer birer artıyor” (cümle 3); [1] Ters “arabayla teyzemlere gidip döndüğümüzde ise ekrandaki sayı hiç değişmedi” (cümle 4); [2] Açıklama “onun bileğine” (cümle 2) · eşkâl: Ne? nesne ← [2]; Ne işe yarar / ne yapar? yürürken atılan adımları saymak ← [0] · tahmin: “Yürürken atılan adımları sayan alet” (geçici) · kontrol: Sözlük Arşivi K122 anlam 1 → KISMEN · yargı: “Yürürken atılan adımları sayan ve bunlardan yürünen yolun uzunluğunu da hesaplayan alet”
@@ -2029,8 +2029,8 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.5, T.O.6.20
     - ✘ Uçağın sis yüzünden hiç kalkmaması — `E_ILLOGICAL`: 'Kalkış saati sabah dokuzdan on bire kaydığı için' tanığı uçağın kalkacağını, yalnız geç kalkacağını söylüyor.
     - ✘ Uçağın daha erken kalkması — `E_ILLOGICAL`: 'dokuzdan on bire kaydı' saatin ileri gittiğini gösteriyor; erken değil, geç.
   - Adım 3 (Kontrol) · secim
-    - ✔ KISMEN: kart, rötarın yalnız uçak için değil tren, otobüs gibi bütün taşıtlar için ve geç varma için de kullanıldığını söylüyor
-    - ✘ DOĞRULANDI: tahminim kartla aynı — `E_VERDICT`: Kart tahminden geniş: yalnız uçak değil bütün taşıtlar, yalnız geç kalkma değil geç varma da. Tahmin bu metne bağlı, dar kaldı: KISMEN.
+    - ✔ KISMEN: kart, rötarı yalnız uçak için değil bütün taşıtlar için, geç varma için de kullanıyor
+    - ✘ DOĞRULANDI: kart da rötarın bir uçağın kalkış saatinden geç kalkması olduğunu söylüyor; tahminim kartla aynı — `E_VERDICT`: Kart tahminden geniş: yalnız uçak değil bütün taşıtlar, yalnız geç kalkma değil geç varma da. Tahmin bu metne bağlı, dar kaldı: KISMEN.
     - ✘ YANLIŞ: kartta 'sis' yazmıyor — `E_VERDICT`: Sis bu metindeki rötarın nedeni; kart sözcüğün anlamını veriyor. Tahminin 'geç kalkma' kısmı tutuyor: KISMEN.
   - Adım 4 (Türkçesi) · secim
     - ✔ gecikme
@@ -2076,9 +2076,9 @@ Tema: 5 Bilim ve Teknoloji (+4) · Kodlar: T.O.6.5, T.O.6.20
     - **Beklenen:** Zıplamaların yarattığı sarsıntıyı kâğıda dalgalı çizgilerle çizen alet
     - ✘ önceden|haber ver — `E_ASSUME`: Metinde hiçbir şey önceden haber verilmiyor; kalem sarsıntı olurken titriyor (3. cümle). 'Deprem' deyince akla gelen bir düşünce burada bağlamla çelişiyor.
   - Adım 3 (Kontrol) · secim
-    - ✔ KISMEN: Tahminim doğru yönde ama dar; kart yalnız zıplamadan değil, yerdeki her sarsıntıdan, özellikle depremden söz ediyor.
+    - ✔ KISMEN: Tahminim doğru yönde ama dar; kart yerdeki her sarsıntıdan, özellikle depremden söz ediyor.
     - ✘ DOĞRULANDI: Kart tahminimle tıpatıp aynı. — `E_VERDICT`: Kart sismografın yerdeki her sarsıntıyı, özellikle depremleri kaydettiğini söylüyor; tahminin yalnız zıplamaya bağlı kalmış. Tahmin doğru yönde ama dar: KISMEN.
-    - ✘ YANLIŞ: Kart zıplamadan hiç söz etmediği için tahminim tümüyle yanlış. — `E_VERDICT`: Tahminin sarsıntıyı çizgiyle kaydetme fikrini doğru yakalamış; yalnız kapsamı dar. Tümüyle yanlış değil, kısmen doğru.
+    - ✘ YANLIŞ: Kart zıplamadan hiç söz etmiyor, depremden söz ediyor; bu yüzden tahminim tümüyle yanlış. — `E_VERDICT`: Tahminin sarsıntıyı çizgiyle kaydetme fikrini doğru yakalamış; yalnız kapsamı dar. Tümüyle yanlış değil, kısmen doğru.
   - Adım 4 (Yargı) · yazma
     - **Alanlar:** Kesin anlam (kendi sözlerinle) | Kaynak
     - **Beklenen:** Yerdeki sarsıntıları, özellikle depremleri algılayıp dalgalı çizgilerle kaydeden alet. Kaynak: Bilim Kartı.
@@ -2210,7 +2210,7 @@ Tema: 5 Bilim ve Teknoloji (+4) · Kodlar: T.O.6.5, T.O.6.20
   - Adım 1 (Tahmin) · secim
     - ✔ İçinde büyük teleskop bulunan, gök cisimlerinin gözlendiği kubbeli yapı
     - ✘ Büyük bir teleskop — `E_FEATURE`: 'Ne?' yuvası bir yer ister: 1. cümle 'şehrimizin tepesindeki rasathaneye' gidileceğini, 2. cümle teleskobun onun 'içerisinde' olduğunu söylüyor. Teleskop rasathanenin içindeki alettir, kendisi değil.
-    - ✘ Çocuklar için kurulmuş bir oyun parkı — `E_ILLOGICAL`: 3. cümlede yıldızların ve gezegenlerin nasıl gözlendiği gösterilecek; oyun parkı bu tanığa uymuyor.
+    - ✘ Şehrin tepesinde çocuklar için kurulmuş, kaydıraklı bir oyun parkı — `E_ILLOGICAL`: 3. cümlede yıldızların ve gezegenlerin nasıl gözlendiği gösterilecek; oyun parkı bu tanığa uymuyor.
   - Adım 2 (Danışma kartı) · yazma
     - **Alanlar:** Hacer Hanım’a sorum
     - **Beklenen:** 'Rasathane' gök cisimlerinin teleskopla gözlendiği bir yer mi? Duyuruda kubbesi açılan, teleskoplu bir yapıdan söz ediliyor.
@@ -2249,8 +2249,8 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
     - **Sıra:** 1) istişare (2. cümle) → 2) mutabakata (4. cümle)
     - ✘ sıra 2 → 1 — `E_CHAIN`: 'Mutabakata'nın en güçlü tanığı 'Dünkü istişarenin sonunda'; içinde çözülmemiş 'istişare' var. Önce 'istişare'yi çözmezsen bu tanık sana bir şey söylemez.
   - Adım 2 (Kontrol) · secim
-    - ✔ KISMEN: 'Toplantıda alınan karar' doğru yönde ama genel; arşiv bunun herkesin aynı düşüncede buluşması, anlaşma olduğunu söylüyor.
-    - ✘ DOĞRULANDI — `E_VERDICT`: Bir toplantıda alınan her karar mutabakat değildir; arşiv 'tarafların aynı düşüncede buluşması' diyor. 4. cümledeki 'kimse itiraz etmeden' de bunu gösteriyordu. Tahmin genel kaldı: KISMEN.
+    - ✔ KISMEN: 'Toplantıda alınan karar' genel kalıyor; arşiv herkesin aynı düşüncede buluşmasından, anlaşmadan söz ediyor.
+    - ✘ DOĞRULANDI: Arşiv de mutabakatın bir toplantıda alınan karar olduğunu söylüyor; tahminim arşivle tamamen aynı. — `E_VERDICT`: Bir toplantıda alınan her karar mutabakat değildir; arşiv 'tarafların aynı düşüncede buluşması' diyor. 4. cümledeki 'kimse itiraz etmeden' de bunu gösteriyordu. Tahmin genel kaldı: KISMEN.
     - ✘ YANLIŞ — `E_VERDICT`: Tahmin bir karardan söz ediyordu ve bu doğru yöndeydi; yalnız herkesin anlaşması bilgisini kaçırdı. Tümüyle yanlış değil: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “istişare” · pencere [2, 3] · tanıklar: [0] Durum “herkes rüzgâr ve yön hakkındaki fikrini söylüyor” (cümle 3); [1] Durum “en iyi planı birlikte seçiyoruz” (cümle 3) · ön bilgi: “Sınıfta gezi yerini seçerken öğretmenimiz de önce herkesin fikrini sorar.” ↔ tanık [0] · eşkâl: Ne? eylem ← [0]; Ne işe yarar / ne yapar? herkesin fikrini alıp birlikte karar vermek ← [1] · tahmin: “Bir konuda herkesin fikrini alarak birlikte konuşma” · kontrol: Sözlük Arşivi K171 anlam 1 → DOĞRULANDI · yargı: “Bir konuda karar vermeden önce başkalarının fikrini alma, danışma”
@@ -2280,7 +2280,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
     - ✘ en yakın arkadaşım bile fazladan bir gün izin almayacak → Tanım tanığı — `E_CLUEKIND`: Bu ifade iltimasın ne demek olduğunu söylemiyor; iltimas yapılsaydı olacak bir şeyi örnekle gösteriyor.
   - Adım 3 (Tahmin) · secim
     - ✔ Birini haksız yere kayırma, ona ayrıcalık tanıma
-    - ✘ Herkese eşit davranma — `E_COUNTER`: Bu, ters tanıktaki 'hakkaniyet'in anlamı. Ece 'hiç kimseye iltimas geçmeyeceğim' diyor; iltimas onun tersi.
+    - ✘ Herkese eşit ve adil davranıp hakkını verme — `E_COUNTER`: Bu, ters tanıktaki 'hakkaniyet'in anlamı. Ece 'hiç kimseye iltimas geçmeyeceğim' diyor; iltimas onun tersi.
     - ✘ Nöbet listesini hazırlama — `E_ILLOGICAL`: Listeyi hazırlamak 'bu hakkaniyetle hazırlayacağım' bölümünde; iltimas listenin nasıl hazırlanmayacağını anlatıyor. Örnek tanık: 'en yakın arkadaşım bile fazladan bir gün izin almayacak'.
   - Adım 4 (Kontrol) · secim
     - ✔ DOĞRULANDI: Arşivdeki anlam tahminimle aynı.
@@ -2312,7 +2312,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
   - Adım 2 (Tahmin) · secim
     - ✔ Kızdırılsa bile sakin ve ölçülü kalma
     - ✘ Yarıştan korkup kaçma — `E_ASSUME`: 'Pes mi ettiniz?' diye bağıranların düşüncesi bu; 5. cümle takımın verdiği söze uyduğunu, 7. cümle herkesin sakin sakin ipleri topladığını gösteriyor.
-    - ✘ Yüksek sesle karşılık verme — `E_ILLOGICAL`: 7. cümle 'Kimse sesini yükseltmedi' diyor; bu tahmin tanıkla çelişiyor.
+    - ✘ Kızınca bağırıp yüksek sesle karşılık verme — `E_ILLOGICAL`: 7. cümle 'Kimse sesini yükseltmedi' diyor; bu tahmin tanıkla çelişiyor.
   - Adım 3 (Kontrol) · secim
     - ✔ 2. anlam — DOĞRULANDI
     - ✘ 1. anlam — DOĞRULANDI — `E_FIRSTSENSE`: 1. anlam yemede, harcamada ölçüyü kaçırmamaktan söz ediyor; metinde alay edilen bir takımın sakin kalması anlatılıyor. Metne uyan 2. anlam.
@@ -2338,7 +2338,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
   - Adım 1 (Hatalı dosya) · secim
     - ✔ Ezber'in dosyası: Tahmin kilitlemeden arşive koşmuş ve maddeyi kopyalamış.
     - ✘ Atak'ın dosyası: 'Övünmeme' tahmini tanıksız. — `E_NOEVIDENCE`: Atak bu kez tanıklarını göstermiş: 'kendimi sizden üstün görmeyeceğim', 'başkanlığımla övünüp durmayacağım', 'başarıyı ... hepimize mal edeceğim'. Tahmini tanığa dayalı.
-    - ✘ İkisi de doğru: İkisinin kesin anlamı aynı. — `E_SKIPGUESS`: Kesin anlamın aynı olması yetmez. Ezber'in dosyasında 'Tahmin' satırı boş; tahminsiz kaynağa gitmek kontrol değil, kopyalamadır.
+    - ✘ İkisi de doğru: İkisinin kartında da kesin anlam aynı, ikisi de geçer. — `E_SKIPGUESS`: Kesin anlamın aynı olması yetmez. Ezber'in dosyasında 'Tahmin' satırı boş; tahminsiz kaynağa gitmek kontrol değil, kopyalamadır.
   - Adım 2 (Kontrol) · secim
     - ✔ Atak'ın KISMEN kararı doğru: Övünmemek tevazunun yalnız bir parçası; arşiv kendini başkalarından üstün görmemekten söz ediyor.
     - ✘ DOĞRULANDI olmalıydı. — `E_VERDICT`: Arşiv 'kendini başkalarından üstün görmeme' diyor; 'övünmeme' bunun yalnız bir görünüşü. Tahmin dar kaldı: KISMEN.
@@ -2410,7 +2410,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
     - ✘ tembel|eğlen — `E_COUNTER`: Oynayıp şarkı söyleyenler genç sincaplar; ters tanık onların Pamuk'a benzemediğini gösteriyor.
   - Adım 4 (Kontrol) · secim
     - ✔ KISMEN: Tahminim tek bir olaya (kışa hazırlık) bağlı; arşiv olacakları önceden görebilme yeteneğinden söz ediyor.
-    - ✘ DOĞRULANDI — `E_VERDICT`: Arşiv yalnız kışa hazırlanmaktan değil, gerçekleri yanılmadan görebilme ve olacakları önceden sezme yeteneğinden söz ediyor. Tahmin tek örneğe bağlı kaldı: KISMEN.
+    - ✘ DOĞRULANDI: Arşiv de ileriyi düşünüp kışa önceden hazırlanmaktan söz ediyor; benim tahminim arşivle tıpatıp aynı. — `E_VERDICT`: Arşiv yalnız kışa hazırlanmaktan değil, gerçekleri yanılmadan görebilme ve olacakları önceden sezme yeteneğinden söz ediyor. Tahmin tek örneğe bağlı kaldı: KISMEN.
     - ✘ YANLIŞ — `E_VERDICT`: Tahmin ileriyi düşünme fikrini doğru yakalamış; yalnız tek bir olaya bağlı kalmış. Tümüyle yanlış değil: KISMEN.
   - Adım 5 (Yargı) · yazma
     - **Alanlar:** Kesin anlam (kendi sözlerinle) | Kaynak
@@ -2517,7 +2517,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Tahmin) · secim
     - ✔ Bir işi dikkatle, özenerek yapma
-    - ✘ Bir işi çabucak bitirme — `E_ILLOGICAL`: 3. cümle fidanların 'yavaşça' yerleştirildiğini ve 'ayrı ayrı' sulandığını söylüyor; acele etmek bu tanıklara uymuyor.
+    - ✘ Bir işi aceleyle, çabucak bitirme — `E_ILLOGICAL`: 3. cümle fidanların 'yavaşça' yerleştirildiğini ve 'ayrı ayrı' sulandığını söylüyor; acele etmek bu tanıklara uymuyor.
     - ✘ Fidan dikme — `E_SCOPE`: Fidan dikmek yapılan iş; 'ihtimamla' bu işin nasıl yapıldığını anlatıyor: yavaşça, usulca, tek tek.
     - ✘ Güzel bir şarkı söyleme — `E_ILLOGICAL`: Şarkı 6. cümlede akşam yemeğinde söyleniyor; 2. cümledeki fidan dikme işiyle ve 3. cümledeki tanıklarla ilgisi yok.
   - Adım 2 (Tahmin) · yazma
@@ -2558,11 +2558,11 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
     - ✘ hastalık|ateş — `E_ASSUME`: Metinde hasta olan biri yok; kimse kalkmak istemiyor ve işler yığılıyor. Tahmin bağlamla çelişiyor.
   - Adım 3 (Kontrol) · secim
     - ✔ KISMEN: Tahminim yalnız uykululuğu söylüyor; arşiv buna iş yapmaya isteksizliği, tembelliği de ekliyor.
-    - ✘ DOĞRULANDI — `E_VERDICT`: Arşiv 'gevşeklik ve iş yapmaya isteksizlik, tembellik hâli' diyor; 3. cümledeki yığılan bulaşıklar da bunu gösteriyordu. 'Uykululuk' yalnız bir parçası: KISMEN.
+    - ✘ DOĞRULANDI: Arşiv de bedende ağırlık ve uykululuk hâlinden söz ediyor; tahminim arşivle aynı. — `E_VERDICT`: Arşiv 'gevşeklik ve iş yapmaya isteksizlik, tembellik hâli' diyor; 3. cümledeki yığılan bulaşıklar da bunu gösteriyordu. 'Uykululuk' yalnız bir parçası: KISMEN.
     - ✘ YANLIŞ — `E_VERDICT`: Bedendeki ağırlık ve uykululuk rehavetin bir parçası; tahmin doğru yönde ama eksik. Tümüyle yanlış değil: KISMEN.
   - Adım 4 (Tahmin) · secim
     - ✔ Bir işi yapmaya karşı duyulan büyük istek, heves
-    - ✘ Gevşeklik, iş yapmaya isteksizlik — `E_COUNTER`: Bu, 'rehavet'in anlamı. 5. cümle o rehavetin 'dağıldığını' söylüyor; şevk onun yerine gelen, tam tersi bir hâl.
+    - ✘ Gevşeklik, tembellik ve iş yapmaya hiç isteksiz olma hâli — `E_COUNTER`: Bu, 'rehavet'in anlamı. 5. cümle o rehavetin 'dağıldığını' söylüyor; şevk onun yerine gelen, tam tersi bir hâl.
     - ✘ Bayrak tasarlama yarışması — `E_SCOPE`: Yarışma şevki doğuran olay; şevkin kendisi, insanların koşturarak iş yapmasındaki istek ve heves.
   - 🕵 **Eşkâl Panosu**:
     - cümle 1: “rehavet” · pencere [1, 2, 3] · tanıklar: [0] Durum “Kimse uyku tulumundan çıkmak istemiyor” (cümle 2); [1] Durum “Dünden kalan bulaşıklar yığılmış” (cümle 3); [2] Durum “fidan sulama işi öğlene kalmıştı” (cümle 3) · eşkâl: Ne? duygu ← [0]; Nasıl bir şey? iş yapmak istememe ← [2] · tahmin: “Uykululuk, yorgunluk” · kontrol: Sözlük Arşivi K193 anlam 1 → KISMEN · yargı: “Bedende ağırlık ve gevşeklikle gelen, iş yapmaya isteksizlik; tembellik hâli”
@@ -2593,7 +2593,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.5
   - Adım 2 (Tahmin) · secim
     - ✔ Uzaklara gitse de arkadaşlarını unutmayıp dostluğunu sürdürme
     - ✘ Yeni bir şehre taşınma — `E_SCOPE`: Taşınmak 2. cümlede Deniz'in başına gelen olay; vefa, taşındığı hâlde arkadaşlarını unutmamasıdır. Olayla niteliği karıştırma.
-    - ✘ Mektup yazmayı çok sevme — `E_SCOPE`: Mektup yazmak vefanın bir örneği; 3. cümle asıl olarak Deniz'in arkadaşlarını ve ormanı unutmadığını söylüyor. Tahmin tek örneğe bağlı kalmış.
+    - ✘ Arkadaşlarına sık sık uzun mektuplar yazmayı çok sevme — `E_SCOPE`: Mektup yazmak vefanın bir örneği; 3. cümle asıl olarak Deniz'in arkadaşlarını ve ormanı unutmadığını söylüyor. Tahmin tek örneğe bağlı kalmış.
   - Adım 3 (Tahmin) · yazma
     - **Alanlar:** liyakat: Ne? | liyakat: Nasıl bir şey?
     - **Beklenen:** Bir görevi en iyi yapabilecek, ona en uygun olma
@@ -2630,7 +2630,7 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.20
   - Adım 1 (Atak'ın hatası) · secim
     - ✔ Tanık göstermeden tahmin kilitlemiş; üstelik tahmini 5. cümledeki ters tanıkla çelişiyor.
     - ✘ Tahmini çok genel kalmış. — `E_SCOPE`: 'Kırmızı tuğla' genel değil, yanlış: 5. cümle kerpicin fırında pişirilen kırmızı tuğlalardan farklı olduğunu söylüyor. Asıl sorun tahminin tanığa dayanmaması.
-    - ✘ Hiç hatası yok; duvarlar tuğladan yapılır. — `E_NOEVIDENCE`: Bu bir ön bilgi, metinden tanık değil. Tahmin metindeki tanıklara dayanmalı; 5. cümle de kırmızı tuğla olmadığını açıkça söylüyor.
+    - ✘ Hiç hatası yok; köydeki evlerin duvarları her zaman kırmızı tuğladan yapılır. — `E_NOEVIDENCE`: Bu bir ön bilgi, metinden tanık değil. Tahmin metindeki tanıklara dayanmalı; 5. cümle de kırmızı tuğla olmadığını açıkça söylüyor.
   - Adım 2 (Tanık) · coklu_secim
     - ✔ toprakla samanı suyla karıştırır, bu çamuru tahta kalıplara dökerdi
     - ✔ birkaç gün güneşte kurur
@@ -2696,7 +2696,7 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.20
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Pencere) · secim
     - ✔ 1–4. cümleler: 2. cümlenin öncesi ve sonrası
-    - ✘ Yalnız 2. cümle — `E_WINDOW`: Hedef cümle yalnız 'üşürsün' diyor; ayazın nasıl bir soğuk olduğunu 3. ve 4. cümleler gösteriyor. Komşu cümleleri yeniden oku.
+    - ✘ Yalnız 2. cümle, çünkü hedef sözcük o cümlede — `E_WINDOW`: Hedef cümle yalnız 'üşürsün' diyor; ayazın nasıl bir soğuk olduğunu 3. ve 4. cümleler gösteriyor. Komşu cümleleri yeniden oku.
     - ✘ Yalnız 4. cümle — `E_WINDOW`: Hedef cümleyi ve hemen sonrasındaki 3. cümleyi atlıyorsun; pencere hedef cümleyle birlikte öncesini ve sonrasını kapsamalı.
   - Adım 2 (Tanık) · coklu_secim
     - ✔ Gökyüzünde tek bir bulut yoktu, güneş parlıyordu
@@ -2742,7 +2742,7 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.20
     - ✘ Kesin: Bu bir kitaplık. — `E_OVERCLAIM`: Metin yalnız 'onun üstüne' kitap konduğunu söylüyor; dolabın, sehpanın, masanın da üstüne kitap konur. Bu kadar az tanıkla kesin konuşamazsın.
   - Adım 4 (Kontrol) · secim
     - ✔ KISMEN: Tahminimdeki 'dolap olabilir' doğru çıktı ama çekmeceli, çamaşır konan bir dolap olduğunu bağlam söylemiyordu.
-    - ✘ YANLIŞ — `E_VERDICT`: Tahminin 'odada duran, üstüne eşya konan bir mobilya, belki bir dolap' diyordu; arşiv de bir dolaptan söz ediyor. Tümüyle yanlış değil: KISMEN.
+    - ✘ YANLIŞ: Tahminim yalnız odada duran bir mobilya diyordu; arşiv ise çekmeceli bir dolaptan söz ediyor. — `E_VERDICT`: Tahminin 'odada duran, üstüne eşya konan bir mobilya, belki bir dolap' diyordu; arşiv de bir dolaptan söz ediyor. Tümüyle yanlış değil: KISMEN.
     - ✘ DOĞRULANDI — `E_VERDICT`: Tahminin hangi mobilya olduğunu bilmiyordu; arşiv çekmecelerine çamaşır konan bir dolap olduğunu söylüyor. Tahmin eksik kaldı: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 2: “kanaatkâr” · pencere [1, 2, 3] · tanıklar: [0] Ters “aldığı üç hediyeye rağmen hâlâ yenilerini istiyordu” (cümle 1); [1] Durum “tek bir kitap alınsa bile sevinir” (cümle 3); [2] Durum “'Bu bana yeter.' derdi” (cümle 3) · eşkâl: Ne? nitelik ← [2]; Nasıl bir şey? azla yetinmek ← [1] · tahmin: “Elindekiyle yetinen, az şeyle mutlu olan” · kontrol: Sözlük Arşivi K205 anlam 1 → DOĞRULANDI · yargı: “Elindekiyle yetinen, azla mutlu olabilen”
@@ -2774,11 +2774,11 @@ Tema: tekrar · Kodlar: T.O.6.5, T.O.6.20
   - Adım 2 (Tahmin) · secim
     - ✔ Sıcak ve soğuk yerleri farklı renklerle gösteren kamera
     - ✘ Sınıfı ısıtan cihaz — `E_ILLOGICAL`: 1. cümle kameranın ısı kaybını bulmak için kullanıldığını, 2. cümle ekranda renkler göründüğünü söylüyor; ısıtmıyor, gösteriyor.
-    - ✘ Her şeyi kırmızı gösteren bozuk kamera — `E_ILLOGICAL`: 2. cümlede soğuk yerler mavi ve mor görünüyor; kamera her yeri kırmızı göstermiyor.
+    - ✘ Ekranda her şeyi kırmızıya boyayan, bozulmuş eski bir kamera — `E_ILLOGICAL`: 2. cümlede soğuk yerler mavi ve mor görünüyor; kamera her yeri kırmızı göstermiyor.
   - Adım 3 (Kontrol) · secim
     - ✔ KISMEN: Kart, kameranın bu renkleri yaydığı ısıyı algılayarak gösterdiğini de söylüyor.
     - ✘ YANLIŞ — `E_VERDICT`: Kartın 2. cümlesi sıcak ve soğuk bölgeleri farklı renklerle gösterdiğini söylüyor; tahminin bununla uyuşuyor. Eksik olan yalnız ısıyı algılama bilgisi: KISMEN.
-    - ✘ DOĞRULANDI — `E_VERDICT`: Kartın 1. cümlesi kameranın asıl işini söylüyor: Cisimlerin yaydığı ısıyı algılar. Tahminin bunu söylemiyor: KISMEN.
+    - ✘ DOĞRULANDI: Kart da sıcak ve soğuk yerlerin farklı renklerle gösterildiğini söylüyor. — `E_VERDICT`: Kartın 1. cümlesi kameranın asıl işini söylüyor: Cisimlerin yaydığı ısıyı algılar. Tahminin bunu söylemiyor: KISMEN.
   - 🕵 **Eşkâl Panosu**:
     - cümle 1: “termal kamera” · pencere [1, 2, 3] · tanıklar: [0] Durum “nereden ısı kaybettiğini bulmak için” (cümle 1); [1] Durum “sıcak yerler kırmızı ve sarı, soğuk yerler mavi ve mor görünüyordu” (cümle 2); [2] Durum “Sınıfın sıcak havası oradan dışarı kaçıyordu” (cümle 3) · eşkâl: Ne? nesne ← [1]; Ne işe yarar / ne yapar? sıcak ve soğuk yerleri renklerle göstermek ← [1] · tahmin: “Sıcak ve soğuk yerleri farklı renklerle gösteren kamera” · kontrol: başvuru kartı K208 anlam 1 → KISMEN · yargı: “Cisimlerin ve canlıların yaydığı ısıyı algılayıp sıcak ve soğuk yerleri farklı renklerle gösteren kamera”
     - cümle 4: “bulutuna” → tanıdık sözcük, İki Anlamlı Dünya’ya iade (anlam türü burada sorulmaz)
@@ -2895,7 +2895,7 @@ Tema: sınav · Kodlar: T.O.6.5
     - ✘ resimlerimizi alıp içeri koştuk — `E_CLUE`: Bu, yağmur kuvvetlenince yapılan şey; çisentinin kendisi hakkında bilgi vermiyor.
   - Adım 2 (Tahmin) · secim
     - ✔ İnce ince, yavaş yağan yağmur
-    - ✘ Kuvvetli, ani yağmur — `E_ILLOGICAL`: 3. cümle damlaların tek tek görünmeyecek kadar küçük olduğunu söylüyor; 4. cümlede de çisenti sonradan kuvvetli yağmura dönüşüyor, yani kendisi kuvvetli değil.
+    - ✘ Birden bastıran kuvvetli, iri damlalı yağmur — `E_ILLOGICAL`: 3. cümle damlaların tek tek görünmeyecek kadar küçük olduğunu söylüyor; 4. cümlede de çisenti sonradan kuvvetli yağmura dönüşüyor, yani kendisi kuvvetli değil.
     - ✘ Gökyüzünü kaplayan gri bulut — `E_ILLOGICAL`: 2. cümle çisentiyi 'düşen şey' diye anlatıyor; bulut düşmez.
     - ✘ Dolu — `E_ASSUME`: Dolu buz taneleridir ve vurur; 3. cümlede çisenti yüzde yalnız hafif bir serinlik bırakıyor.
   - Adım 3 (Kontrol) · secim
@@ -2921,8 +2921,8 @@ Tema: sınav · Kodlar: T.O.6.5
     - ✘ ölçü|metre|cetvel — `E_ILLOGICAL`: Metinde uzunluk ölçülmüyor; usta ipin duvara her yerde aynı uzaklıkta olup olmadığına bakarak duvarın eğri olup olmadığını anlıyor.
     - ✘ tuğla|harç — `E_FEATURE`: Tuğla ve harç duvarın malzemesidir; 2. cümleye göre çekül ucunda ağırlık bağlı bir ip.
   - Adım 2 (Kontrol) · secim
-    - ✔ KISMEN: Tahmin doğru yönde ama çok genel; ipin ucundaki ağırlığı ve duvarın dik olup olmadığını göstermeye yaradığını söylemiyor.
-    - ✘ DOĞRULANDI — `E_SCOPE`: 'Duvar örerken kullanılan bir ip' çok genel; duvarcı başka ipler de kullanır. Sözlük ipin ucundaki ağırlığı ve dik doğrultuyu göstermesini anlatıyor: KISMEN.
+    - ✔ KISMEN: Tahmin doğru yönde ama genel; ipin ucundaki ağırlığı ve duvarın dik olup olmadığını göstermeyi söylemiyor.
+    - ✘ DOĞRULANDI: Sözlük de çekülü duvarcıların duvar örerken kullandığı bir ip olarak anlatıyor; tahminim onunla tamamen aynı. — `E_SCOPE`: 'Duvar örerken kullanılan bir ip' çok genel; duvarcı başka ipler de kullanır. Sözlük ipin ucundaki ağırlığı ve dik doğrultuyu göstermesini anlatıyor: KISMEN.
     - ✘ YANLIŞ — `E_VERDICT`: Çekül gerçekten bir ip ve duvar örerken kullanılıyor; tahmin yanlış değil, eksik: KISMEN.
 - **Rubrik (otomatik puan yok; öğretmen/ebeveyn onayı):** Tahmin metindeki ipuçlarına (tanık: ucunda ağırlık, sarkıtma, eğriliği gösterme) dayanıyor.; Tahmin 'bir ip' diyecek kadar genel değil; çekülün işini söylüyor.; Cevap öğrencinin kendi sözleriyle; metinden uzun bir cümle kopyalanmamış.
 - **Yanlışta:** E_ILLOGICAL → L1: Metinde uzunluk ölçülmüyor; usta ipin duvara her yerde aynı uzaklıkta olup olmadığına bakarak duvarın eğri olup olmadığını anlıyor.; E_FEATURE → L1: Tuğla ve harç duvarın malzemesidir; 2. cümleye göre çekül ucunda ağırlık bağlı bir ip.; E_SCOPE → L3: 'Duvar örerken kullanılan bir ip' çok genel; duvarcı başka ipler de kullanır. Sözlük ipin ucundaki ağırlığı ve dik doğrultuyu göstermesini anlatıyor: KISMEN.; E_VERDICT → L3: Çekül gerçekten bir ip ve duvar örerken kullanılıyor; tahmin yanlış değil, eksik: KISMEN.
@@ -2966,7 +2966,7 @@ Tema: sınav · Kodlar: T.O.6.5
   - Adım 2 (Kontrol) · secim
     - ✔ KISMEN, 1. anlam: Ot değil, biçilen ekinin tarlada kalan sap parçaları.
     - ✘ DOĞRULANDI, 1. anlam — `E_VERDICT`: Sözlük ottan değil, ekin biçildikten sonra kalan sap parçalarından söz ediyor; 3. cümle de bunların buğday sapları olduğunu söylüyor. Tahmin yanlış yerden eksik: KISMEN.
-    - ✘ YANLIŞ, 2. anlam: Anız tarlanın kendisidir. — `E_FIRSTSENSE`: 2. cümle 'Tarlada yalnız anız kalmıştı' diyor; tarlanın içinde kalan bir şeyden söz ediyor, tarlanın kendisinden değil. 4. cümlede anızlar ayağa batıyor: Metne uyan 1. anlam.
+    - ✘ YANLIŞ, 2. anlam: Metindeki anız, ekin biçildikten sonra henüz sürülmemiş tarladır. — `E_FIRSTSENSE`: 2. cümle 'Tarlada yalnız anız kalmıştı' diyor; tarlanın içinde kalan bir şeyden söz ediyor, tarlanın kendisinden değil. 4. cümlede anızlar ayağa batıyor: Metne uyan 1. anlam.
 - **Rubrik (otomatik puan yok; öğretmen/ebeveyn onayı):** Tahmin metindeki bir ipucuna dayanıyor ve ipucu (tanık) yazılmış.; Tahmin ile ipucu birbirine uyuyor.; Tahmin öğrencinin kendi sözleriyle yazılmış.
 - **Yanlışta:** E_ASSUME → L1: Anızlar ayağa 'iğne gibi' batıyor ama 3. cümle bunların biçilen buğday saplarının alt kısımları olduğunu söylüyor; diken değil.; E_TARGET → L1: Biçerdöver buğdayı biçen makine; bilinmeyen sözcük 2. cümledeki 'anız'.; E_VERDICT → L3: Sözlük ottan değil, ekin biçildikten sonra kalan sap parçalarından söz ediyor; 3. cümle de bunların buğday sapları olduğunu söylüyor. Tahmin yanlış yerden eksik: KISMEN.; E_FIRSTSENSE → L3: 2. cümle 'Tarlada yalnız anız kalmıştı' diyor; tarlanın içinde kalan bir şeyden söz ediyor, tarlanın kendisinden değil. 4. cümlede anızlar ayağa batıyor: Metne uyan 1. anlam.
 - **Kazanım:** T.O.6.5.b, T.O.6.5.c · yardım: none
@@ -3035,7 +3035,7 @@ Tema: sınav · Kodlar: T.O.6.5
     - ✘ kâğıt türü|kalın kâğıt — `E_COUNTER`: 2. cümle sayfanın 'kâğıttan değil' parşömenden yapıldığını söylüyor; bu ters ipucu parşömenin kâğıt olmadığını gösteriyor.
   - Adım 3 (Kontrol) · secim
     - ✔ Üzerine yazı yazmak için hazırlanmış hayvan derisi
-    - ✘ Sarı renkli, kalın bir kâğıt türü — `E_VERDICT`: Sözlük maddesi hayvan derisi diyor; 2. cümle de 'kâğıttan değil' diyordu. Bu tahmin sözlükle doğrulanmaz.
+    - ✘ Sarı renkli, kalın ve dayanıklı bir kâğıt türü — `E_VERDICT`: Sözlük maddesi hayvan derisi diyor; 2. cümle de 'kâğıttan değil' diyordu. Bu tahmin sözlükle doğrulanmaz.
     - ✘ Eski kitapların deri kapağı — `E_ILLOGICAL`: 2. cümlede sayfanın kendisi parşömenden yapılmış; kapaktan değil, üzerine yazı yazılan sayfadan söz ediliyor.
   - Adım 4 (Yargı) · yazma
     - **Alanlar:** Kesin anlam (kendi sözlerimle): | Kaynak:

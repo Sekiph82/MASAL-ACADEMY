@@ -1773,7 +1773,7 @@
      },
      {
       "id": "b",
-      "text": "KISMEN: Tahmin doğru yönde ama çok genel kaldı.",
+      "text": "KISMEN: Tahmin doğru yönde ama çok genel kaldı; madde sanatçının ne yaptığını da anlatıyor.",
       "error": "E_VERDICT",
       "why": "Tahmin 'bir sanatçı' deyip bırakmıyor; ne yaptığını da söylüyor: harfleri süsleyerek yazmak. Madde de tam bunu söylüyor; eksik bir parça yok."
      },
@@ -1928,7 +1928,7 @@
        },
        {
         "id": "b",
-        "text": "Temize çekilmiş, son hâli verilmiş yazı",
+        "text": "Temize çekilmiş, bütün düzeltmeleri yapılmış, son hâli verilmiş yazı",
         "error": "E_ILLOGICAL",
         "why": "Tanık 'temize çekilmeden önce' diyor; temize çekilmiş son yazı bunun tam sonrasıdır."
        },
@@ -1951,7 +1951,7 @@
        },
        {
         "id": "b",
-        "text": "YANLIŞ: Madde 'karalama' diyor, tahminde bu sözcük yok.",
+        "text": "YANLIŞ: Madde 'karalama' diyor, tahminde bu sözcük yok; demek ki tahminim tutmadı.",
         "error": "E_VERDICT",
         "why": "Aynı anlam başka sözcüklerle de söylenebilir. Madde de temize çekilmemiş, düzeltmeli ilk yazıyı anlatıyor; 'karalama' bunun bir başka adı."
        },
@@ -2186,7 +2186,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: Madde bambaşka bir şeyden söz ediyor.",
+        "text": "YANLIŞ: Madde bambaşka bir şeyden, suya renkli boya katarak kumaş boyama işinden söz ediyor.",
         "error": "E_VERDICT",
         "why": "Madde de suyun yüzeyinde boyalarla desen oluşturmaktan söz ediyor; tahminin yönü doğru, yalnız eksik."
        }
@@ -2739,7 +2739,7 @@
        },
        {
         "id": "c",
-        "text": "ebru ve çini atölyeleri",
+        "text": "Ustalar ayrıca ebru ve çini atölyeleri de açacak",
         "error": "E_CLUE",
         "why": "Bu ifade başka sanatlardan söz ediyor ve başka bir cümlede; 'telkâri'yi anlatmıyor."
        }
@@ -2779,7 +2779,7 @@
        },
        {
         "id": "c",
-        "text": "Madde telkârinin bir çeşit kumaş olduğunu söylüyor.",
+        "text": "Madde telkârinin, ince gümüş tellerle işlenip süslenmiş bir çeşit parlak kumaşın adı olduğunu söylüyor.",
         "error": "E_ILLOGICAL",
         "why": "Ne tanıkta ne maddede kumaş var; ikisi de tellerden söz ediyor."
        }
@@ -3070,7 +3070,7 @@
        },
        {
         "id": "b",
-        "text": "Yalnız 6. cümleyi okumak",
+        "text": "Yalnız hedef cümle olan 6. cümleyi yeniden okumak",
         "error": "E_WINDOW",
         "why": "6. cümle yalnız 'Öteki kalfaydı.' diyor; kalfanın ne yaptığı bir sonraki cümlede anlatılıyor."
        },
@@ -3115,7 +3115,7 @@
        },
        {
         "id": "b",
-        "text": "İşe yeni başlamış çırak",
+        "text": "İşe yeni başlamış, çay getirip yerleri süpüren çırak",
         "error": "E_ILLOGICAL",
         "why": "Tanık 'çıraklığını yıllar önce bitirmişti' diyor; işe yeni başlayan, öteki genç."
        },
@@ -3133,7 +3133,7 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: Madde, kalfanın henüz usta olmadığını, aşamasının çırak ile usta arasında olduğunu da söylüyor; tahminimde bu yok.",
+        "text": "KISMEN: Madde, kalfanın henüz usta olmadığını da söylüyor; tahminimde bu bilgi yok.",
         "correct": true
        },
        {
@@ -3144,7 +3144,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: Madde başka bir meslekten söz ediyor.",
+        "text": "YANLIŞ: Madde başka bir meslekten, dükkânda bakır kap satan esnaftan söz ediyor.",
         "error": "E_VERDICT",
         "why": "Madde de çıraklığı bitirmiş bir zanaatçıdan söz ediyor; tahminin yönü doğru, yalnız eksik."
        }
@@ -3400,7 +3400,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: Madde bambaşka bir şeyden söz ediyor.",
+        "text": "YANLIŞ: Madde bambaşka bir şeyden, bayramda balkonlara asılan renkli süs ampullerinden söz ediyor.",
         "error": "E_VERDICT",
         "why": "Tahmin de madde de minareler arasındaki ışıklardan söz ediyor; yön doğru, yalnız tahmin dar."
        }
@@ -4384,7 +4384,7 @@
        },
        {
         "id": "c",
-        "text": "Herkesin evinde bulunan, sıradan",
+        "text": "Herkesin evinde kolayca bulunan, sıradan",
         "error": "E_ILLOGICAL",
         "why": "Sıradan bir kitabı müze bu kadar özenle korumaz; tanıklar özel bir koruma anlatıyor."
        }
@@ -4401,7 +4401,7 @@
        },
        {
         "id": "b",
-        "text": "KISMEN: Tahminim doğru yönde, yalnız eksik.",
+        "text": "KISMEN: Tahminim doğru yönde, yalnız eksik; madde eskiliğe azlığı da ekliyor.",
         "error": "E_VERDICT",
         "why": "KISMEN, tahmin maddeyle aynı yöndeyken ama eksik kaldığında basılır. Burada tahmin sözcüğü eskiliğe bağlamış; madde ise azlığı, enderliği anlatıyor. Yönler farklı."
        },
@@ -4700,7 +4700,7 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: Madde yalnız küpeden değil, yüzük ve bilezik gibi bütün değerli takılardan söz ediyor; tahminim çok dar.",
+        "text": "KISMEN: Madde yalnız küpeden değil, yüzük ve bilezik gibi bütün değerli takılardan söz ediyor.",
         "correct": true
        },
        {
@@ -4711,7 +4711,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: Madde başka bir şeyden söz ediyor.",
+        "text": "YANLIŞ: Madde başka bir şeyden, gümüş takı işleyen ustaların çalıştığı küçük dükkândan söz ediyor.",
         "error": "E_VERDICT",
         "why": "Madde de takıların saklandığı küçük, kapalı bir kutudan söz ediyor; yön doğru, yalnız tahmin dar."
        }
@@ -4734,7 +4734,7 @@
        },
        {
         "id": "c",
-        "text": "Her türlü eşyanın konduğu büyük sandık",
+        "text": "Evde her türlü eşyanın, giysinin ve takının konduğu büyük tahta sandık",
         "error": "E_SCOPE",
         "why": "Bu kez çok genişlettin: madde küçük bir kutudan ve yalnız değerli takılardan söz ediyor."
        }
@@ -7119,7 +7119,7 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: Madde yalnız 'düşünmek' demiyor; 'karar vermekte zorlanıp duraksamak, kararsız kalmak' diyor. Tahminim çok genel.",
+        "text": "KISMEN: Madde 'karar vermekte zorlanıp duraksamak, kararsız kalmak' diyor; tahminim çok genel.",
         "correct": true
        },
        {
@@ -7130,7 +7130,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: Madde başka bir şeyden söz ediyor.",
+        "text": "YANLIŞ: Madde bambaşka bir şeyden, korkup bir işten kaçıp saklanmaktan söz ediyor.",
         "error": "E_VERDICT",
         "why": "Tahmin de madde de hemen yazmamaktan, durup düşünmekten söz ediyor. Yön doğru, ama tahmin çok genel."
        }

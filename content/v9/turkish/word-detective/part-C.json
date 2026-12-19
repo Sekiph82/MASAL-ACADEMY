@@ -2285,7 +2285,7 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: Tahminim doğru yönde ama dar; kart yalnız zıplamadan değil, yerdeki her sarsıntıdan, özellikle depremden söz ediyor.",
+        "text": "KISMEN: Tahminim doğru yönde ama dar; kart yerdeki her sarsıntıdan, özellikle depremden söz ediyor.",
         "correct": true
        },
        {
@@ -2296,7 +2296,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ: Kart zıplamadan hiç söz etmediği için tahminim tümüyle yanlış.",
+        "text": "YANLIŞ: Kart zıplamadan hiç söz etmiyor, depremden söz ediyor; bu yüzden tahminim tümüyle yanlış.",
         "error": "E_VERDICT",
         "why": "Tahminin sarsıntıyı çizgiyle kaydetme fikrini doğru yakalamış; yalnız kapsamı dar. Tümüyle yanlış değil, kısmen doğru."
        }
@@ -3201,7 +3201,7 @@
        },
        {
         "id": "c",
-        "text": "Çocuklar için kurulmuş bir oyun parkı",
+        "text": "Şehrin tepesinde çocuklar için kurulmuş, kaydıraklı bir oyun parkı",
         "error": "E_ILLOGICAL",
         "why": "3. cümlede yıldızların ve gezegenlerin nasıl gözlendiği gösterilecek; oyun parkı bu tanığa uymuyor."
        }
@@ -3438,12 +3438,12 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: 'Toplantıda alınan karar' doğru yönde ama genel; arşiv bunun herkesin aynı düşüncede buluşması, anlaşma olduğunu söylüyor.",
+        "text": "KISMEN: 'Toplantıda alınan karar' genel kalıyor; arşiv herkesin aynı düşüncede buluşmasından, anlaşmadan söz ediyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI",
+        "text": "DOĞRULANDI: Arşiv de mutabakatın bir toplantıda alınan karar olduğunu söylüyor; tahminim arşivle tamamen aynı.",
         "error": "E_VERDICT",
         "why": "Bir toplantıda alınan her karar mutabakat değildir; arşiv 'tarafların aynı düşüncede buluşması' diyor. 4. cümledeki 'kimse itiraz etmeden' de bunu gösteriyordu. Tahmin genel kaldı: KISMEN."
        },
@@ -3712,7 +3712,7 @@
        },
        {
         "id": "b",
-        "text": "Herkese eşit davranma",
+        "text": "Herkese eşit ve adil davranıp hakkını verme",
         "error": "E_COUNTER",
         "why": "Bu, ters tanıktaki 'hakkaniyet'in anlamı. Ece 'hiç kimseye iltimas geçmeyeceğim' diyor; iltimas onun tersi."
        },
@@ -3962,7 +3962,7 @@
        },
        {
         "id": "c",
-        "text": "Yüksek sesle karşılık verme",
+        "text": "Kızınca bağırıp yüksek sesle karşılık verme",
         "error": "E_ILLOGICAL",
         "why": "7. cümle 'Kimse sesini yükseltmedi' diyor; bu tahmin tanıkla çelişiyor."
        }
@@ -4146,7 +4146,7 @@
        },
        {
         "id": "c",
-        "text": "İkisi de doğru: İkisinin kesin anlamı aynı.",
+        "text": "İkisi de doğru: İkisinin kartında da kesin anlam aynı, ikisi de geçer.",
         "error": "E_SKIPGUESS",
         "why": "Kesin anlamın aynı olması yetmez. Ezber'in dosyasında 'Tahmin' satırı boş; tahminsiz kaynağa gitmek kontrol değil, kopyalamadır."
        }
@@ -4706,7 +4706,7 @@
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI",
+        "text": "DOĞRULANDI: Arşiv de ileriyi düşünüp kışa önceden hazırlanmaktan söz ediyor; benim tahminim arşivle tıpatıp aynı.",
         "error": "E_VERDICT",
         "why": "Arşiv yalnız kışa hazırlanmaktan değil, gerçekleri yanılmadan görebilme ve olacakları önceden sezme yeteneğinden söz ediyor. Tahmin tek örneğe bağlı kaldı: KISMEN."
        },
@@ -5467,7 +5467,7 @@
        },
        {
         "id": "b",
-        "text": "Bir işi çabucak bitirme",
+        "text": "Bir işi aceleyle, çabucak bitirme",
         "error": "E_ILLOGICAL",
         "why": "3. cümle fidanların 'yavaşça' yerleştirildiğini ve 'ayrı ayrı' sulandığını söylüyor; acele etmek bu tanıklara uymuyor."
        },
@@ -5776,7 +5776,7 @@
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI",
+        "text": "DOĞRULANDI: Arşiv de bedende ağırlık ve uykululuk hâlinden söz ediyor; tahminim arşivle aynı.",
         "error": "E_VERDICT",
         "why": "Arşiv 'gevşeklik ve iş yapmaya isteksizlik, tembellik hâli' diyor; 3. cümledeki yığılan bulaşıklar da bunu gösteriyordu. 'Uykululuk' yalnız bir parçası: KISMEN."
        },
@@ -5799,7 +5799,7 @@
        },
        {
         "id": "b",
-        "text": "Gevşeklik, iş yapmaya isteksizlik",
+        "text": "Gevşeklik, tembellik ve iş yapmaya hiç isteksiz olma hâli",
         "error": "E_COUNTER",
         "why": "Bu, 'rehavet'in anlamı. 5. cümle o rehavetin 'dağıldığını' söylüyor; şevk onun yerine gelen, tam tersi bir hâl."
        },
@@ -6053,7 +6053,7 @@
        },
        {
         "id": "c",
-        "text": "Mektup yazmayı çok sevme",
+        "text": "Arkadaşlarına sık sık uzun mektuplar yazmayı çok sevme",
         "error": "E_SCOPE",
         "why": "Mektup yazmak vefanın bir örneği; 3. cümle asıl olarak Deniz'in arkadaşlarını ve ormanı unutmadığını söylüyor. Tahmin tek örneğe bağlı kalmış."
        }
@@ -6297,7 +6297,7 @@
        },
        {
         "id": "c",
-        "text": "Hiç hatası yok; duvarlar tuğladan yapılır.",
+        "text": "Hiç hatası yok; köydeki evlerin duvarları her zaman kırmızı tuğladan yapılır.",
         "error": "E_NOEVIDENCE",
         "why": "Bu bir ön bilgi, metinden tanık değil. Tahmin metindeki tanıklara dayanmalı; 5. cümle de kırmızı tuğla olmadığını açıkça söylüyor."
        }
@@ -6763,7 +6763,7 @@
        },
        {
         "id": "b",
-        "text": "Yalnız 2. cümle",
+        "text": "Yalnız 2. cümle, çünkü hedef sözcük o cümlede",
         "error": "E_WINDOW",
         "why": "Hedef cümle yalnız 'üşürsün' diyor; ayazın nasıl bir soğuk olduğunu 3. ve 4. cümleler gösteriyor. Komşu cümleleri yeniden oku."
        },
@@ -7088,7 +7088,7 @@
        },
        {
         "id": "b",
-        "text": "YANLIŞ",
+        "text": "YANLIŞ: Tahminim yalnız odada duran bir mobilya diyordu; arşiv ise çekmeceli bir dolaptan söz ediyor.",
         "error": "E_VERDICT",
         "why": "Tahminin 'odada duran, üstüne eşya konan bir mobilya, belki bir dolap' diyordu; arşiv de bir dolaptan söz ediyor. Tümüyle yanlış değil: KISMEN."
        },
@@ -7363,7 +7363,7 @@
        },
        {
         "id": "c",
-        "text": "Her şeyi kırmızı gösteren bozuk kamera",
+        "text": "Ekranda her şeyi kırmızıya boyayan, bozulmuş eski bir kamera",
         "error": "E_ILLOGICAL",
         "why": "2. cümlede soğuk yerler mavi ve mor görünüyor; kamera her yeri kırmızı göstermiyor."
        }
@@ -7386,7 +7386,7 @@
        },
        {
         "id": "c",
-        "text": "DOĞRULANDI",
+        "text": "DOĞRULANDI: Kart da sıcak ve soğuk yerlerin farklı renklerle gösterildiğini söylüyor.",
         "error": "E_VERDICT",
         "why": "Kartın 1. cümlesi kameranın asıl işini söylüyor: Cisimlerin yaydığı ısıyı algılar. Tahminin bunu söylemiyor: KISMEN."
        }
@@ -8033,7 +8033,7 @@
        },
        {
         "id": "b",
-        "text": "Kuvvetli, ani yağmur",
+        "text": "Birden bastıran kuvvetli, iri damlalı yağmur",
         "error": "E_ILLOGICAL",
         "why": "3. cümle damlaların tek tek görünmeyecek kadar küçük olduğunu söylüyor; 4. cümlede de çisenti sonradan kuvvetli yağmura dönüşüyor, yani kendisi kuvvetli değil."
        },
@@ -8157,12 +8157,12 @@
       "options": [
        {
         "id": "a",
-        "text": "KISMEN: Tahmin doğru yönde ama çok genel; ipin ucundaki ağırlığı ve duvarın dik olup olmadığını göstermeye yaradığını söylemiyor.",
+        "text": "KISMEN: Tahmin doğru yönde ama genel; ipin ucundaki ağırlığı ve duvarın dik olup olmadığını göstermeyi söylemiyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "DOĞRULANDI",
+        "text": "DOĞRULANDI: Sözlük de çekülü duvarcıların duvar örerken kullandığı bir ip olarak anlatıyor; tahminim onunla tamamen aynı.",
         "error": "E_SCOPE",
         "why": "'Duvar örerken kullanılan bir ip' çok genel; duvarcı başka ipler de kullanır. Sözlük ipin ucundaki ağırlığı ve dik doğrultuyu göstermesini anlatıyor: KISMEN."
        },
@@ -8376,7 +8376,7 @@
        },
        {
         "id": "c",
-        "text": "YANLIŞ, 2. anlam: Anız tarlanın kendisidir.",
+        "text": "YANLIŞ, 2. anlam: Metindeki anız, ekin biçildikten sonra henüz sürülmemiş tarladır.",
         "error": "E_FIRSTSENSE",
         "why": "2. cümle 'Tarlada yalnız anız kalmıştı' diyor; tarlanın içinde kalan bir şeyden söz ediyor, tarlanın kendisinden değil. 4. cümlede anızlar ayağa batıyor: Metne uyan 1. anlam."
        }
@@ -8701,7 +8701,7 @@
        },
        {
         "id": "b",
-        "text": "Sarı renkli, kalın bir kâğıt türü",
+        "text": "Sarı renkli, kalın ve dayanıklı bir kâğıt türü",
         "error": "E_VERDICT",
         "why": "Sözlük maddesi hayvan derisi diyor; 2. cümle de 'kâğıttan değil' diyordu. Bu tahmin sözlükle doğrulanmaz."
        },
