@@ -534,7 +534,11 @@
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);
   });
 
+  // Görünüm kararı (3D/2D) verilene dek DOM eylem düğmeleri çizilmez: açılışta düğmeler yeniden kurulurken
+  // dokunuş kaybolmaz (yavaş cihazda 3D yükleme sürerken yarış yok).
+  let booting = true;
   function render() {
+    if (booting) return;
     const S = K.S;
     const legal = K.api.legalActions();
     layoutHotspots(S, legal);
@@ -568,7 +572,6 @@
   K.api.reset(seed);
   addEventListener('resize', () => { resize(); render(); });
   resize();
-  render();
 
   // ------------------------------------------------------------ 3D ana görünüm / 2D teknik yedek
   const root = document.documentElement;
@@ -578,6 +581,7 @@
     const c3 = $('stage3d'); if (c3) c3.remove();
     canvas.hidden = false;
     root.dataset.view = '2d'; root.dataset.viewReason = reason;
+    booting = false;
     resize(); render();
   }
   async function boot3D() {
@@ -592,12 +596,14 @@
         onLost: () => to2D('context-lost'),
       });
       if (!v) { c3.remove(); return to2D('no-webgl'); }
-      view = v; canvas.hidden = true; root.dataset.view = '3d';
+      if (!booting) { v.dispose(); c3.remove(); return; } // zaman aşımıyla 2D'ye geçildiyse geç gelen 3D kullanılmaz
+      view = v; canvas.hidden = true; root.dataset.view = '3d'; booting = false;
       window.__VIEW3D__ = { pointFor: (id) => v.pointFor(id), pick: (x, y) => v.pick(x, y), stats: () => v.stats(), tier: () => v.tier() };
       resize(); render();
     } catch (e) { to2D('error'); }
   }
-  await boot3D();
+  // 3D en geç 25 sn içinde hazır olmazsa 2D teknik yedekle başlanır (önbellekli PWA'da yükleme < 1 sn; sınır yalnız takılmaya karşı)
+  await Promise.race([boot3D(), new Promise((r) => setTimeout(() => { if (booting) to2D('timeout'); r(); }, 25000))]);
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   (function loop(now) {
     if (view) view.frame(now);

@@ -279,6 +279,9 @@ export async function createView3D(opts) {
   // --- durum
   let W = innerWidth, H = innerHeight, s = 1;
   let S = null, won = false, pulse = null, dirty = true, alive = true, paused = false;
+  let lastActive = performance.now(); // ortam animasyonu son etkileşimden 8 sn sonra uyur (pil/ısı); dokunuşla uyanır
+  const IDLE_MS = 8000;
+  let wasStill = false;
   const sel = (p, i) => !!S && (S.sel[p] || []).includes(i);
 
   function resize(box, w, h) {
@@ -296,7 +299,7 @@ export async function createView3D(opts) {
     dirty = true;
   }
   function update(state, extra) {
-    S = state; won = !!extra?.won; pulse = extra?.pulse || null;
+    S = state; won = !!extra?.won; pulse = extra?.pulse || null; lastActive = performance.now();
     rebuild(S);
     // seçilen dilim parlak; görevde seçim adımı değilken diğerleri sönük değil (yalnız seçili vurgulanır)
     for (const sl of slices) {
@@ -324,7 +327,7 @@ export async function createView3D(opts) {
     return null;
   }
   let down = null;
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, id: e.pointerId }; lastActive = performance.now(); });
   canvas.addEventListener('pointercancel', () => { down = null; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) { down = null; return; }
@@ -340,7 +343,8 @@ export async function createView3D(opts) {
   let acc = 0, frames = 0, last = performance.now(), lastDraw = 0;
   function frame(now) {
     if (!alive || paused || !S) return;
-    const still = reduced.matches || fast;
+    const still = reduced.matches || fast || now - lastActive > IDLE_MS;
+    if (still !== wasStill) { wasStill = still; dirty = true; } // uykuya geçişte son kare durağan konumla çizilir
     const minDt = tier === 'low' ? 1000 / 31 : 0;
     if (now - lastDraw < minDt) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -368,7 +372,7 @@ export async function createView3D(opts) {
         c.rotation.set(still ? 0 : t * 3 + i, still ? 0 : t * 2 + i, 0);
       });
     }
-    const animating = !still || moving || won || pk;
+    const animating = !still || moving || (won && now - lastActive < IDLE_MS) || pk;
     if (!dirty && !animating) return;
     // yalnız ortam animasyonu (müşteri, fırın ışığı) varsa 30 FPS yeter: pil/ısı tasarrufu; dokunma tepkisi 60 FPS
     if (!dirty && !moving && !pk && now - lastDraw < 1000 / 31) return;

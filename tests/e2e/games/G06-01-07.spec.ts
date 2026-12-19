@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 // 3D görünüm (WebGL) başsız Chromium'da yazılım işleyicisiyle (SwiftShader) çalışır. FPS kabulü DEĞİLDİR (gerçek SM-X810 ayrı).
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+// Yazılım WebGL'i yüklü makinede yavaştır: bu dosyadaki testlere 90 sn (varsayılan 30 sn). Kabul kriterleri gevşetilmez.
+test.describe.configure({ timeout: 90_000 });
 
 /** Kabuk → Matematik → Pizza İmparatorluğu; oyun iframe'i hazır olana dek bekler. */
 async function openPizza(page: Page) {
@@ -82,8 +84,8 @@ declare global {
 }
 
 for (const mode of ['3d', '2d'] as const) test(`[${mode}] her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtülmemiş`, async ({ page }) => {
-  await page.goto(`/games/G06-01-07/game/index.html${mode === '2d' ? '?view=2d' : ''}`);
-  await expect(page.locator(`html[data-view="${mode}"]`)).toHaveCount(1, { timeout: 15_000 });
+  await page.goto(`/games/G06-01-07/game/index.html${mode === '2d' ? '?view=2d' : ''}`, { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => `${document.documentElement.dataset.view}:${document.documentElement.dataset.viewReason ?? ''}`), { timeout: 45_000, message: 'görünüm:neden' }).toBe(mode === '3d' ? '3d:' : '2d:param');
   const problems = await page.evaluate(async () => {
     const G = (window as unknown as { __GA__: any }).__GA__;
     const route: string[] = G.structureWitness().routes[0].actions;
@@ -133,8 +135,8 @@ async function advanceUntil(page: Page, actionId: string) {
 }
 
 test('3D ana görünüm açılır; 3D dilime/müşteriye dokunmak aynı DOM eylemini çalıştırır', async ({ page }) => {
-  await page.goto('/games/G06-01-07/game/index.html');
-  await expect(page.locator('html[data-view="3d"]')).toHaveCount(1, { timeout: 15_000 });
+  await page.goto('/games/G06-01-07/game/index.html', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => `${document.documentElement.dataset.view}:${document.documentElement.dataset.viewReason ?? ''}`), { timeout: 45_000, message: 'görünüm:neden' }).toBe('3d:');
   await expect(page.locator('#stage3d')).toBeVisible();
   await expect(page.locator('#stage')).toBeHidden();
   await advanceUntil(page, 'slice-0-1');
@@ -174,8 +176,8 @@ test('WebGL yok → 2D teknik yedek; oyun DOM eylemleriyle sonuna kadar biter', 
     // @ts-expect-error — test: WebGL bağlamı yok
     HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) { return /webgl/i.test(type) ? null : orig.call(this, type as '2d', ...(rest as [])); };
   });
-  await page.goto('/games/G06-01-07/game/index.html');
-  await expect(page.locator('html[data-view="2d"]')).toHaveCount(1, { timeout: 15_000 });
+  await page.goto('/games/G06-01-07/game/index.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html[data-view="2d"]')).toHaveCount(1, { timeout: 45_000 });
   await expect(page.locator('#stage')).toBeVisible();
   const status = await page.evaluate(async () => {
     const G = (window as unknown as W3).__GA__;
@@ -194,8 +196,8 @@ test('WebGL yok → 2D teknik yedek; oyun DOM eylemleriyle sonuna kadar biter', 
 });
 
 test('3D bağlam kaybı → oyun 2D yedekte sürer', async ({ page }) => {
-  await page.goto('/games/G06-01-07/game/index.html');
-  await expect(page.locator('html[data-view="3d"]')).toHaveCount(1, { timeout: 15_000 });
+  await page.goto('/games/G06-01-07/game/index.html', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => `${document.documentElement.dataset.view}:${document.documentElement.dataset.viewReason ?? ''}`), { timeout: 45_000, message: 'görünüm:neden' }).toBe('3d:');
   await page.evaluate(() => (document.getElementById('stage3d') as HTMLCanvasElement).getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext());
   await expect(page.locator('html[data-view="2d"]')).toHaveCount(1);
   await page.locator('[data-ga-action="pick-big"]').tap();
