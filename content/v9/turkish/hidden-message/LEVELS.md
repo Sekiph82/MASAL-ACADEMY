@@ -139,7 +139,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.15
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Biriktir'in şişesi hatalı: 'Bağlama' yalnız 6. cümlede, gecenin içeriği olmayan bir ayrıntıda geçiyor.
-    - ✘ Kırp'ın şişesi hatalı: 'Kasabalı' her habere uyan genel bir sözcük. — `E_KEY_VAGUE`: Kasabalılar 2. ve 7. cümlede gecenin kalabalığını ve türküleri birlikte söylemeyi taşıyor; bu habere özgü bir içerik.
+    - ✘ Kırp'ın şişesi hatalı: 'Kasabalı' her habere uyan, bu türkü gecesini ayırmayan genel bir sözcük. — `E_KEY_VAGUE`: Kasabalılar 2. ve 7. cümlede gecenin kalabalığını ve türküleri birlikte söylemeyi taşıyor; bu habere özgü bir içerik.
     - ✘ İki şişe de doğru: Bağlama da türkü gecesinin bir parçası. — `E_KEY_DETAIL`: Bağlama sahnede bulunuyor ama haber çalgıyı anlatmıyor; 6. cümle akort edilen tellerden söz eden bir ayrıntı.
     - _Gösterilen — Biriktir:_ Bayraklar: türkü, yöre, bağlama. Biriktir: 'Bağlamacı tellerini birkaç kez akort etmiş; bu da önemli olmalı!'
     - _Gösterilen — Kırp:_ Bayraklar: türkü, yöre, kasabalı. Kırp: 'Bu gecede türküleri kasabalılar söylüyor, türküler de yörelerden geliyor.'
@@ -453,8 +453,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.15
     - ✘ insan — `E_KEY_VAGUE`: 'İnsan' hemen her metne uyar; koroyu başka konulardan ayırmaz.
     - ✘ yarış — `E_KEY_LITERAL`: Yarış metinde geçmiyor ve içeriğe de ters: Koroda kimse ötekinden yüksek çıkmaya çalışmıyor.
   - Adım 2 (Boş bayrak) · secim
-    - ✔ Kırp yanılıyor: Anahtar kelime metinde geçmeyebilir; 3, 4 ve 6. cümleler seslerin birbirine göre ayarlanıp tek ezgide buluşmasını anlatıyor, bu da uyum.
-    - ✘ Kırp haklı: Anahtar kelime metinde yazılı olmak zorunda. — `E_KEY_LITERAL`: Anahtar kelime metinde yer almayabilir; yeter ki içeriği yansıtsın. 'Uyum' yazmıyor ama 4. ve 6. cümleler tam onu anlatıyor.
+    - ✔ Kırp yanılıyor: Anahtar kelime metinde geçmeyebilir; 3, 4 ve 6. cümleler seslerin tek ezgide buluşmasını anlatıyor.
+    - ✘ Kırp haklı: Anahtar kelime metinde yazılı olmak zorunda; 'uyum' sözcüğü ise metnin hiçbir cümlesinde açıkça geçmiyor. — `E_KEY_LITERAL`: Anahtar kelime metinde yer almayabilir; yeter ki içeriği yansıtsın. 'Uyum' yazmıyor ama 4. ve 6. cümleler tam onu anlatıyor.
     - ✘ Kırp haklı; 'uyum' yerine metinde geçen 'el' bayrak olmalı. — `E_KEY_DETAIL`: 'El' yalnız şefin elleriyle işaret vermesinde geçen bir ayrıntı; metnin içeriğini taşımaz.
     - _Gösterilen:_ Kırp: 'Uyum diye bir sözcük metinde yok ki! Metinde olmayan sözcük bayrak olamaz.'
   - Adım 3 (Bağ) · coklu_secim
@@ -517,8 +517,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.15
 - **Kanıt:** cümle [3, 4, 7] (0 = başlık; 100+ = ikinci metin) — “cevabı tek başlarına bulamayacaklarını söyledi”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
-    - ✔ Kırp'ın şişesi hatalı: 'Dayanışma' metinde yazmasa da üç arkadaşın ipuçlarını birleştirmesini yansıtıyor; 'okul' ise her metne uyar.
-    - ✘ Biriktir'in şişesi hatalı: Metinde geçmeyen sözcük bayrak olamaz. — `E_KEY_LITERAL`: Anahtar kelime metinde yazılı olmak zorunda değil; 3, 4 ve 7. cümleler takımın birlikte çalışmasını anlatıyor.
+    - ✔ Kırp'ın şişesi hatalı: 'Dayanışma' metinde yazmasa da ipuçlarını birleştirmeyi yansıtıyor; 'okul' her metne uyar.
+    - ✘ Biriktir'in şişesi hatalı: Metinde geçmeyen bir sözcük, ne kadar uygun olsa da bayrak olamaz. — `E_KEY_LITERAL`: Anahtar kelime metinde yazılı olmak zorunda değil; 3, 4 ve 7. cümleler takımın birlikte çalışmasını anlatıyor.
     - ✘ Biriktir'in şişesi hatalı: 'İpucu' yalnız bir ayrıntı. — `E_KEY_DETAIL`: İpucu 3. ve 4. cümlede takımın cevaba nasıl ulaştığını taşıyor; hikâyenin içeriği.
     - _Gösterilen — Biriktir:_ Bayraklar: bilmece, ipucu, takım, dayanışma (metinde geçmeyen).
     - _Gösterilen — Kırp:_ Bayraklar: bilmece, ipucu, takım, okul. Kırp: 'Dayanışma diye bir sözcük yok, kırptım. Yarışma okulda, okul olsun.'
@@ -618,7 +618,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.15
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ A seti: dil bayramı, oylama, Türkçe sözcük
-    - ✘ B seti: gökkuşağı, merhaba, sandık — `E_KEY_DETAIL`: Üçü de oylamanın ayrıntıları: iki sözcük oylamanın sonucu, sandık da oyların atıldığı yer.
+    - ✘ B seti: gökkuşağı, merhaba, oyların atıldığı sandık — `E_KEY_DETAIL`: Üçü de oylamanın ayrıntıları: iki sözcük oylamanın sonucu, sandık da oyların atıldığı yer.
     - ✘ C seti: okul, sınıf, gün — `E_KEY_VAGUE`: Bu sözcükler okuldan gelen hemen her mektuba uyar; bu mektubu öbürlerinden ayırmaz.
   - Adım 2 (Bağ) · yazma
     - **Alanlar:** Her bayrağın şeridi hangi cümlelere bağlanıyor? | Bir bağın gerekçesi (metinden bir ifadeyle)
@@ -737,8 +737,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.15
 - **Kanıt:** cümle [1, 3, 4] (0 = başlık; 100+ = ikinci metin) — “kitaplık köşesinden alabilir”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
-    - ✔ 'Salı' yanlış: Yalnız 1. cümlede, okuma saatinin hangi gün yapılacağını gösteren bir ayrıntı.
-    - ✘ 'Kitap' yanlış: Her duyuruya uyan genel bir sözcük. — `E_KEY_VAGUE`: Kitap bu duyurunun asıl içeriği: Herkes aynı anda kitap okuyacak, kitaplar köşeden alınacak, kitaplar önerilecek.
+    - ✔ 'Salı' yanlış: Yalnız 1. cümlede geçen, günü gösteren bir ayrıntı.
+    - ✘ 'Kitap' yanlış: Her duyuruya uyabilecek, bu duyuruyu ayırmayan genel bir sözcük. — `E_KEY_VAGUE`: Kitap bu duyurunun asıl içeriği: Herkes aynı anda kitap okuyacak, kitaplar köşeden alınacak, kitaplar önerilecek.
     - ✘ 'Okuma saati' yanlış: Yalnız başlıkta geçen bir ayrıntı. — `E_KEY_DETAIL`: Okuma saati 1, 2, 5 ve 7. cümlelerde geçiyor; duyurunun konusu.
   - Adım 2 (Anahtar) · yazma
     - **Alanlar:** 'Salı' yerine yazdığın bayrak
@@ -864,7 +864,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.16
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı şişe) · secim
     - ✔ Kırp'ın şişesi: 6. cümle dansların ortak yanını söyleyerek toparlıyor; Kırp onu gelişmede bırakmış.
-    - ✘ Biriktir'in şişesi: Gelişme yalnız 2. paragraf olmalı, 6. cümle de oraya eklenmeli. — `E_BOUNDARY`: 6. cümle yeni bir dansı anlatmıyor, üç dansın 'hepsinde ortak' olanı söylüyor; bu toparlamadır, sonucun başıdır.
+    - ✘ Biriktir'in şişesi: Gelişme yalnız 2. paragraf olmalı, 6. cümle de o paragrafın sonuna eklenmeli. — `E_BOUNDARY`: 6. cümle yeni bir dansı anlatmıyor, üç dansın 'hepsinde ortak' olanı söylüyor; bu toparlamadır, sonucun başıdır.
     - ✘ Biriktir'in şişesi: 1. cümle gelişmeye ait. — `E_SECTION`: 1. cümle her yörenin kendine özgü dansları olduğunu genel olarak söylüyor; konuya genel bakış, girişin işi.
     - _Gösterilen — Biriktir:_ Giriş: 1–2 Gelişme: 3–5 Sonuç: 6–7
     - _Gösterilen — Kırp:_ Giriş: 1–2 Gelişme: 3–6 Sonuç: 7 Kırp: 'Sonuç kısa olmalı; tek cümle yeter, gerisini kırptım.'
@@ -987,7 +987,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.16
   - Adım 1 (Takım) · secim
     - ✔ Serim, düğüm, çözüm: Metin iki kardeşin başından geçen bir olayı anlatıyor.
     - ✘ Giriş, gelişme, sonuç: 3. cümle Hıdrellez hakkında bilgi veriyor. — `E_SECTIONSET`: Tek bir bilgi cümlesi metnin türünü değiştirmez; metnin bütünü bir olayın başını, sorununu ve sonunu anlatıyor.
-    - ✘ Giriş, düğüm, sonuç: İki takımdan da birer parça alınır. — `E_SECTIONSET`: Takımlar karıştırılmaz; metnin türüne uyan tek takım seçilir.
+    - ✘ Giriş, düğüm, sonuç: İki takımdan da birer parça alınarak karışık bir takım kurulur. — `E_SECTIONSET`: Takımlar karıştırılmaz; metnin türüne uyan tek takım seçilir.
   - Adım 2 (Bölüm) · siniflama
     - **serim** ← 1. cümle; 2. cümle; 3. cümle
     - **düğüm** ← 4. cümle; 5. cümle; 6. cümle
@@ -1046,7 +1046,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.16
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı şişe) · secim
     - ✔ Biriktir'in şişesi: Masal bir olay anlatıyor; giriş, gelişme, sonuç takımı bilgi veren metinlerin takımı.
-    - ✘ Kırp'ın şişesi: Masallar bilgi verir, takımı giriş, gelişme, sonuç olmalı. — `E_SECTIONSET`: Bu masal Gülsüm'ün başından geçen bir olayı anlatıyor: Desenler siliniyor (sorun), yaşlı kadınlar yardım ediyor (çözüm).
+    - ✘ Kırp'ın şişesi: Masallar da bilgi verir, bu yüzden takımı da giriş, gelişme, sonuç olmalı. — `E_SECTIONSET`: Bu masal Gülsüm'ün başından geçen bir olayı anlatıyor: Desenler siliniyor (sorun), yaşlı kadınlar yardım ediyor (çözüm).
     - ✘ İki şişe de doğru: Sınırlar aynıysa takımın adı fark etmez. — `E_SECTIONSET`: Takım metnin türüne uymalı; olay anlatan metinde sorunun başladığı yer 'gelişme' değil 'düğüm'dür.
     - _Gösterilen — Biriktir:_ Giriş: 1–2 Gelişme: 3–5 Sonuç: 6–8
     - _Gösterilen — Kırp:_ Serim: 1–2 Düğüm: 3–5 Çözüm: 6–8
@@ -1234,7 +1234,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.16
   - Adım 1 (Hatalı şişe) · secim
     - ✔ Biriktir'in şişesi: 'Köyün yaşlı kadınları' masalda ilk kez geçiyor; önceki bölüme uzanmıyor.
     - ✘ Kırp'ın şişesi: 'Sonunda' tek bir söz, tahta olamaz. — `E_SEAM`: 'Sonunda' sözü Gülsüm'ün günlerce uğraştığı düğüme uzanıyor: O uğraşın ardından ne olduğunu söylüyor.
-    - ✘ İki şişe de doğru: Çözümün ilk cümlesindeki her söz ipucu olur. — `E_SEAM`: İpucu önceki bölüme uzanan sözdür; yeni bir ad ya da bilgi tek başına tahta olmaz.
+    - ✘ İki şişe de doğru: Çözümün ilk cümlesindeki her söz, hangisi olursa olsun ipucu olur. — `E_SEAM`: İpucu önceki bölüme uzanan sözdür; yeni bir ad ya da bilgi tek başına tahta olmaz.
     - _Gösterilen — Biriktir:_ 2. tahta: 'köyün yaşlı kadınlarına' (6. cümle) — sağlam
     - _Gösterilen — Kırp:_ 2. tahta: 'Sonunda' (6. cümle) — sağlam
   - Adım 2 (Geçiş) · secim
@@ -1498,11 +1498,11 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.16
     - ✘ “bir avuç yumuşak çamur” → gelişme — `E_SECTION`: 9. cümle yeni bir adım anlatmıyor; çamurun kaba dönüşmesiyle anlatılanların hepsini topluyor.
   - Adım 2 (Sınır) · secim
     - ✔ 9. cümle: “Böylece bir avuç yumuşak çamur…”
-    - ✘ 6. cümle: üçüncü paragrafın ilk cümlesi — `E_BOUNDARY`: 6. cümle fırından çıkan kabı anlatan yeni bir adım; toparlama ancak 9. cümlede başlıyor. Paragraf başı bölüm başı değildir.
+    - ✘ 6. cümle: üçüncü paragrafı açan ilk cümle — `E_BOUNDARY`: 6. cümle fırından çıkan kabı anlatan yeni bir adım; toparlama ancak 9. cümlede başlıyor. Paragraf başı bölüm başı değildir.
     - ✘ 8. cümle: “Çatlak olmayan bir çömlek…” — `E_BOUNDARY`: 8. cümle hâlâ kabın sağlamlığının nasıl anlaşıldığını anlatıyor; sonuç değil.
   - Adım 3 (Geçiş) · secim
     - ✔ İkinci gelişmenin başı (5. ile 6. cümle arası): kap biçimlenir biçimlenmez “fırından çıkıyor”.
-    - ✘ Girişten gelişmeye (2. ile 3. cümle arası) — `E_SEAM`: “Çömlekçi önce” sözü girişte tanıtılan çömleğin nasıl yapıldığına geçiyor; tahta sağlam.
+    - ✘ Girişten gelişmeye (2. ile 3. cümle arası): “Çömlekçi önce” sözü yeni bir konu açıyor. — `E_SEAM`: “Çömlekçi önce” sözü girişte tanıtılan çömleğin nasıl yapıldığına geçiyor; tahta sağlam.
     - ✘ Gelişmeden sonuca (8. ile 9. cümle arası) — `E_SEAM`: “Böylece bir avuç yumuşak çamur” anlatılan işlerin sonucunu söylüyor; düşünce sürüyor.
   - Adım 4 (Onarım) · yazma
     - **Alanlar:** 5. ile 6. cümle arasına girecek bir onarım cümlesi yaz. Sonra bu cümlenin iki bölümü nasıl bağladığını metinden bir söz göstererek tek cümleyle açıkla.
@@ -1649,12 +1649,12 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.16
 - **Kanıt:** cümle [1, 3, 5, 6] (0 = başlık; 100+ = ikinci metin) — “kazanlar kaynarken”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bölüm) · secim
-    - ✔ 3. cümle: “Öğleden sonra üzümle dolu sepetleri taşıyan eşek arabasının tekerleği yolda kırıldı.”
+    - ✔ 3. cümle: “Öğleden sonra üzümle dolu sepetleri taşıyan…”
     - ✘ 4. cümle: “Sepetler, meydana birkaç yüz adım kala…” — `E_BOUNDARY`: Sorun tekerleğin kırılmasıyla, 3. cümlede başlıyor; 4. cümle sorunun devamı.
     - ✘ 2. cümle: “Köyün geleneğine göre…” — `E_STORYPART`: 2. cümle geleneği tanıtıyor; henüz bir sorun yok, bu serim.
   - Adım 2 (Geçiş) · secim
     - ✔ Düğümden çözüme: sepetler yolda kalmışken birden kazanlar meydanda kaynıyor.
-    - ✘ Serimden düğüme — `E_SEAM`: “Öğleden sonra üzümle dolu sepetleri” sözü, sabah bağda toplanan ve meydana taşınacak üzümlere uzanıyor; tahta sağlam.
+    - ✘ Serimden düğüme: sabahki bağ işinden sonra yola geçiş kopuk. — `E_SEAM`: “Öğleden sonra üzümle dolu sepetleri” sözü, sabah bağda toplanan ve meydana taşınacak üzümlere uzanıyor; tahta sağlam.
     - ✘ Hiçbiri; bütün tahtalar sağlam. — `E_SEAM`: Yolda kalan sepetlerin meydana nasıl ulaştığı anlatılmamış; okur bir olayı kaçırıyor.
   - Adım 3 (Onarım) · yazma
     - **Alanlar:** 5. ile 6. cümle arasına girecek, olayı sürdüren bir onarım cümlesi yaz.
@@ -1846,9 +1846,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.21
 - **Kanıt:** cümle [1, 2, 4, 5] (0 = başlık; 100+ = ikinci metin) — “Son adım ise aynı hatayı tekrarlamamak”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı şişe) · secim
-    - ✔ Kırp'ınki: 5. cümle üçüncü adımı veriyor; dökülünce yazının söz verdiği üç adımdan biri kayboluyor.
-    - ✘ Biriktir'inki: 3. cümleyi de şişeye koymalıydı. — `E_DETAIL`: 3. cümle “Örneğin” diye ilk adımı somutlaştırıyor; yeni bir adım vermiyor.
-    - ✘ Biriktir'inki: 6. cümle de bir adım. — `E_ANALYZE`: 6. cümle “Çünkü” ile son adımın nedenini açıklıyor; kendisi bir adım değil.
+    - ✔ Kırp'ınki: 5. cümle üçüncü adımı veriyor; dökülünce üç adımdan biri kayboluyor.
+    - ✘ Biriktir'inki: 3. cümleyi de, ilk adımı anlattığı için, şişeye koymalıydı. — `E_DETAIL`: 3. cümle “Örneğin” diye ilk adımı somutlaştırıyor; yeni bir adım vermiyor.
+    - ✘ Biriktir'inki: 6. cümle de ayrı bir adım veriyor, onu da şişeye koymalıydı. — `E_ANALYZE`: 6. cümle “Çünkü” ile son adımın nedenini açıklıyor; kendisi bir adım değil.
   - Adım 2 (Ayıklama) · siniflama
     - **şişeye girer** ← 1. İçten bir özür, bozulan bir arkadaşlığı onarmanın en kısa yoludur.; 2. Özür dilerken önce ne yaptığımızı açıkça söylemeliyiz.; 4. Sonra hatamızın karşımızdakini nasıl etkilediğini anladığımızı göstermeliyiz.; 5. Son adım ise aynı hatayı tekrarlamamak için ne yapacağımızı söylemektir.
     - **kuma dökülür** ← 3. Örneğin “Sözünü kestim, özür dilerim.” demek, yalnızca “Pardon.” demekten daha çok şey anlatır.; 6. Çünkü karşımızdaki kişi, sözlerimizden çok değişen davranışımıza bakar.; 7. Okulumuzun rehberlik servisinin kapısında da bu üç adımı anlatan küçük bir kart asılıdır.
@@ -2239,9 +2239,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.10
 - **Kanıt:** cümle [3, 5, 6, 7] (0 = başlık; 100+ = ikinci metin) — “duvarımızı yıktığını biz de gördük”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı şişe) · secim
-    - ✔ Biriktir'inki: 6. cümle, 3. cümlenin anlattığı duvar yıkılmasını Yengeç takımının kartından ikinci kez taşıyor.
+    - ✔ Biriktir'inki: 6. cümle, 3. cümledeki duvar yıkılmasını Yengeç kartından ikinci kez taşıyor.
     - ✘ Kırp'ınki: 6. cümleyi dökmemeliydi, çünkü Yengeç takımının kartından. — `E_MISSING`: Yengeç takımının asıl yeni haberi 5. cümlede (kızıp çekilmek istemeleri); 6. cümle yeni bir şey söylemiyor.
-    - ✘ Kırp'ınki: 1. cümle sonda olan bir olay, şişeye girmemeli. — `E_MISSING`: Ödülün birlikte alınması dosyanın sonucu; zamanı en son olsa da önemli.
+    - ✘ Kırp'ınki: 1. cümle zamanca en sonda olan bir olay, bu yüzden şişeye girmemeli. — `E_MISSING`: Ödülün birlikte alınması dosyanın sonucu; zamanı en son olsa da önemli.
   - Adım 2 (Ayıklama) · siniflama
     - **şişeye girer** ← 1. Hakem kartı: Yarışmanın sonunda iki takım, ödülü birlikte almaya karar verdi.; 3. Martı takımının notu: Kalemizin kulesini dalga yıkınca kule Yengeç takımının kalesine devrildi ve onların duvarını da çökertti.; 5. Yengeç takımının notu: Duvarımız çökünce önce kızdık ve yarışmadan çekilmek istedik.; 7. Kıyı gözlemcisinin notu: İki takım oturup konuştu ve kalan sürede tek, büyük bir kale yapmaya karar verdi.
     - **kuma dökülür** ← 2. Ödül, kocaman bir deniz kabuğundan yapılmış bir kupaydı.; 4. Kulemiz o sırada neredeyse bir metre yüksekliğindeydi.; 6. Martı takımının kulesinin duvarımızı yıktığını biz de gördük.; 8. Konuşurken herkes sırayla söz aldı.
@@ -2446,9 +2446,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.10
 - **Kanıt:** cümle [1, 2, 4, 6, 7] (0 = başlık; 100+ = ikinci metin) — “mesajı göndermeden önce bir kez daha okumaktır”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı kâğıt) · secim
-    - ✔ Kırp'ınki: metinde olmayan bir yargı eklemiş ve metindeki çözüm yollarını atmış.
-    - ✘ Biriktir'inki: mesajların neden yanlış anlaşıldığını atlamış. — `E_MISSING`: Biriktir'in ilk cümlesi nedeni söylüyor: yazılı mesajda yüz ve ses yardımcı olmuyor.
-    - ✘ Biriktir'inki: özette “Peki.” örneğini unutmuş. — `E_DETAIL`: “Peki.” bir örnek; özete girmemesi doğru.
+    - ✔ Kırp'ınki: metinde olmayan bir yargı eklemiş, çözüm yollarını atmış.
+    - ✘ Biriktir'inki: mesajların neden yanlış anlaşıldığını, yani sorunun nedenini atlamış. — `E_MISSING`: Biriktir'in ilk cümlesi nedeni söylüyor: yazılı mesajda yüz ve ses yardımcı olmuyor.
+    - ✘ Biriktir'inki: özette metindeki “Peki.” örneğini anlatmayı unutmuş. — `E_DETAIL`: “Peki.” bir örnek; özete girmemesi doğru.
   - Adım 2 (Kapsül) · yazma
     - **Alanlar:** Yazıyı 3–6 cümle, en çok 40 sözcükle, düşüncenin metindeki sırasıyla kendi cümlelerinle yaz.
     - **Örnek cevap:** Yazılı mesajlarda ses tonu ve yüz ifadesi olmadığı için sözler yanlış anlaşılabilir. Bunu önlemek için mesajı göndermeden önce yeniden okumalı, ne demek istediğimizi açıkça yazmalıyız. Bir mesaj bizi kırarsa da hemen cevap vermeden yazana ne kastettiğini sormalıyız.
@@ -2720,7 +2720,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+1) · Kodlar: T.O.6.9, T.O.6.15, T.O.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Biriktir'in şişesi hatalı: 'zil' yalnız 5. cümledeki bir ayrıntı ve 5. kabuk şişeye girmiş.
-    - ✘ Kırp'ın şişesi hatalı: 'ses' her metne uyan genel bir sözcük. — `E_KEY_VAGUE`: 'Ses' bu yazıda genel değil: 3. ve 7. cümlelerde tellalın haberi yüksek sesle duyurması ve kasabaların sesi olması anlatılıyor.
+    - ✘ Kırp'ın şişesi hatalı: 'ses' her metne uyan, bu yazıyı öbürlerinden ayırmayan genel bir sözcük. — `E_KEY_VAGUE`: 'Ses' bu yazıda genel değil: 3. ve 7. cümlelerde tellalın haberi yüksek sesle duyurması ve kasabaların sesi olması anlatılıyor.
     - ✘ İki şişe de doğru; zil de haberi duyurmayı anlatıyor. — `E_KEY_DETAIL`: Zil yalnız bir kez geçen bir ayrıntı; o bayrakla Okur Gemisi yazının tellallarla haber duyurmayı anlattığını anlamaz.
   - Adım 2 (Bağ) · secim
     - ✔ 3. ve 7. cümleler
@@ -3099,9 +3099,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+3) · Kodlar: T.O.6.6, T.O.6.16, T.Y.
     - ✘ 3. cümle → serim — `E_STORYPART`: 3. cümlede sorun başlıyor (Pamuk kayboluyor); sorunun başladığı yer düğümdür.
     - ✘ 6. cümle → düğüm — `E_BOUNDARY`: 6. cümlede Efe'nin kâğıdıyla sorunun çözümü başlıyor.
   - Adım 2 (Geçiş) · secim
-    - ✔ 6. cümledeki 'Ertesi sabah' sözü düğümdeki günün ardından olay akışını sürdürüyor; geçiş uygun.
-    - ✘ 9. cümledeki 'O günden sonra' sözü düğüme uzanıyor. — `E_SEAM`: 9. cümle çözümün sonunda; iki bölümün sınırında değil. 'O günden sonra' Pamuk'un bulunduğu güne uzanır.
-    - ✘ Çözüm düğümle ilgisiz başlıyor; geçiş kopuk. — `E_SEAM`: Çözüm, düğümdeki kayıp köpeği aramakla başlıyor; 'Ertesi sabah' olayları birbirine bağlıyor.
+    - ✔ 6. cümledeki 'Ertesi sabah' sözü düğümdeki günün ardından akışı sürdürüyor.
+    - ✘ 9. cümledeki 'O günden sonra' sözü düğüme uzanıyor; geçiş orada sağlanıyor. — `E_SEAM`: 9. cümle çözümün sonunda; iki bölümün sınırında değil. 'O günden sonra' Pamuk'un bulunduğu güne uzanır.
+    - ✘ Çözüm düğümle ilgisiz başlıyor; olaylar arasında geçiş kopuk kalıyor. — `E_SEAM`: Çözüm, düğümdeki kayıp köpeği aramakla başlıyor; 'Ertesi sabah' olayları birbirine bağlıyor.
   - Adım 3 (Çözümleme) · siniflama
     - **olay** ← _(boş kalır)_
     - **ayrıntı** ← 2. cümle; 5. cümle
@@ -3197,7 +3197,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler (+3) · Kodlar: T.O.6.6, T.O.6.16, T.Y.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Bölüm) · secim
     - ✔ Kırp'ın şişesi hatalı: 5. cümlede Bora hâlâ görmezden gelmeyi düşünüyor; sorun sürüyor, çözüm 6. cümlede başlıyor.
-    - ✘ Biriktir'in şişesi hatalı: 5. cümle çözümün başıdır, çünkü Bora bir şey düşünüyor. — `E_BOUNDARY`: Bora'nın düşündüğü şey sorunu çözmek değil, görmezden gelmek; sorun 6. cümlede ayağa kalkınca çözülüyor.
+    - ✘ Biriktir'in şişesi hatalı: 5. cümle çözümün başıdır, çünkü Bora orada artık sorunu nasıl çözeceğini düşünmeye başlıyor. — `E_BOUNDARY`: Bora'nın düşündüğü şey sorunu çözmek değil, görmezden gelmek; sorun 6. cümlede ayağa kalkınca çözülüyor.
     - ✘ İkisi de doğru; 5. cümle hem düğüme hem çözüme girebilir. — `E_BOUNDARY`: Şamandıralar her cümleyi tek bir bölüme koyar; 5. cümle sorunun sürdüğünü gösterdiği için düğümdedir.
   - Adım 2 (Ayıklama) · siniflama
     - **şişeye girer** ← 4. cümle
@@ -3585,7 +3585,7 @@ Tema: tekrar · Kodlar: T.O.6.6, T.O.6.9, T.O.6.15, T.O.6.16, T.O.6.21, T.Y.6.10
     - ✘ 5. cümle → çözüm — `E_BOUNDARY`: 5. cümlede Deniz daha da yalnız; sorun büyüyor. Çözüm Gülsüm Teyze'nin çağrısıyla başlar.
   - Adım 2 (Bölüm) · secim
     - ✔ Çözüm 6. cümlede başlar: Gülsüm Teyze Deniz'i çağırınca sorun çözülmeye başlıyor.
-    - ✘ Çözüm 4. cümlede başlar: Deniz patenleri giymeye niyetleniyor. — `E_BOUNDARY`: Deniz niyetleniyor ama utanıp geri çekiliyor; sorun sürüyor, hatta büyüyor.
+    - ✘ Çözüm 4. cümlede başlar: Deniz patenleri giymeye niyetlenince sorun hemen çözülmeye başlıyor. — `E_BOUNDARY`: Deniz niyetleniyor ama utanıp geri çekiliyor; sorun sürüyor, hatta büyüyor.
     - ✘ Çözüm 8. cümlede başlar: Deniz arkadaşlarıyla kayıyor. — `E_BOUNDARY`: 8. cümle çözümün sonucu; çözüm Gülsüm Teyze'nin çağrısıyla, 6. cümlede açılır.
   - 🍾 **Şişe** (öyküleyici):
     - şamandıra [0] serim: cümle [1, 2] · işaret “Pazar sabahı” (cümle 1)
@@ -3620,7 +3620,7 @@ Tema: tekrar · Kodlar: T.O.6.6, T.O.6.9, T.O.6.15, T.O.6.16, T.O.6.21, T.Y.6.10
   - Adım 3 (Geçiş) · secim
     - ✔ Gelişmeden sonuca geçiş kopuk. Köprü: 'Usta her kıvrımı büyük bir sabırla ve dikkatle yerleştirir.'
     - ✘ Girişten gelişmeye geçiş kopuk. Köprü: 'Telkari çok eski bir sanattır.' — `E_SEAM`: Giriş ustanın gümüşü işlediğini söyler, gelişme bunun nasıl yapıldığını anlatmaya başlar; bu geçiş sağlam.
-    - ✘ İki geçiş de sağlam; köprüye gerek yok. — `E_SEAM`: 7. cümledeki 'Bu sabır' önceki bölümde anılmamış; okur hangi sabrın kastedildiğini bilemez.
+    - ✘ İki geçiş de sağlam; bölümler birbirine düzgünce bağlandığı için araya köprü koymaya hiç gerek yok. — `E_SEAM`: 7. cümledeki 'Bu sabır' önceki bölümde anılmamış; okur hangi sabrın kastedildiğini bilemez.
   - 🍾 **Şişe** (bilgilendirici):
     - şamandıra [0] giriş: cümle [1, 2] · işaret “Telkari, ince gümüş” (cümle 1)
     - şamandıra [1] gelişme: cümle [3, 4, 5, 6] · işaret “eritip uzun, ince teller” (cümle 3)
@@ -3865,9 +3865,9 @@ Tema: sınav · Kodlar: T.O.6.15, T.O.6.16, T.O.6.21, T.Y.6.10
     - ✘ serim 1–3, düğüm 4–5, çözüm 6–8 — `E_STORYPART`: 3. cümlede Mert dedesine teknesini göstermek istiyor; olay burada başlıyor, düğümün ilk cümlesi.
     - ✘ serim 1–2, düğüm 3–6, çözüm 7–8 — `E_BOUNDARY`: 6. cümlede dede Mert’in yanına geliyor; sorun burada çözülmeye başlıyor.
   - Adım 2 (Geçiş) · secim
-    - ✔ 6. cümledeki 'O sırada' sözü, Mert'in tekneyi atmak üzere olduğu ana bağlanıyor; olay akışı sürüyor.
+    - ✔ 6. cümledeki 'O sırada', Mert'in tekneyi atmak üzere olduğu ana bağlanıyor; akış sürüyor.
     - ✘ 2. cümledeki 'Yıllar sonra' sözü düğümü çözüme bağlıyor. — `E_SEAM`: 'Yıllar sonra' serimde; düğümle çözümün sınırında değil.
-    - ✘ Çözüm düğümle ilgisiz başlıyor; olay akışı kopuyor. — `E_SEAM`: Çözüm, Mert'in zor durumda kaldığı anda dedenin yanına gelmesiyle başlıyor; akış sürüyor.
+    - ✘ Çözüm düğümle ilgisiz bir anda başlıyor; dede birden ortaya çıkıyor ve olay akışı kopuyor. — `E_SEAM`: Çözüm, Mert'in zor durumda kaldığı anda dedenin yanına gelmesiyle başlıyor; akış sürüyor.
 - **Yanlışta:** E_SECTIONSET → L6: Metin bir olay anlatıyor; bölümleri serim, düğüm, çözümdür.; E_STORYPART → L6: 3. cümlede Mert dedesine teknesini göstermek istiyor; olay burada başlıyor, düğümün ilk cümlesi.; E_BOUNDARY → L5: 6. cümlede dede Mert’in yanına geliyor; sorun burada çözülmeye başlıyor.; E_SEAM → L7: 'Yıllar sonra' serimde; düğümle çözümün sınırında değil.
 - **Kazanım:** T.O.6.16.a, T.O.6.16.b · yardım: none
 

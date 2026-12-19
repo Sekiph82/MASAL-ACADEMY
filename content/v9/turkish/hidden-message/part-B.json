@@ -2975,7 +2975,7 @@
        },
        {
         "id": "b",
-        "text": "6. cümle: üçüncü paragrafın ilk cümlesi",
+        "text": "6. cümle: üçüncü paragrafı açan ilk cümle",
         "error": "E_BOUNDARY",
         "why": "6. cümle fırından çıkan kabı anlatan yeni bir adım; toparlama ancak 9. cümlede başlıyor. Paragraf başı bölüm başı değildir."
        },
@@ -2998,7 +2998,7 @@
        },
        {
         "id": "b",
-        "text": "Girişten gelişmeye (2. ile 3. cümle arası)",
+        "text": "Girişten gelişmeye (2. ile 3. cümle arası): “Çömlekçi önce” sözü yeni bir konu açıyor.",
         "error": "E_SEAM",
         "why": "“Çömlekçi önce” sözü girişte tanıtılan çömleğin nasıl yapıldığına geçiyor; tahta sağlam."
        },
@@ -3929,7 +3929,7 @@
       "options": [
        {
         "id": "a",
-        "text": "3. cümle: “Öğleden sonra üzümle dolu sepetleri taşıyan eşek arabasının tekerleği yolda kırıldı.”",
+        "text": "3. cümle: “Öğleden sonra üzümle dolu sepetleri taşıyan…”",
         "correct": true
        },
        {
@@ -3957,7 +3957,7 @@
        },
        {
         "id": "b",
-        "text": "Serimden düğüme",
+        "text": "Serimden düğüme: sabahki bağ işinden sonra yola geçiş kopuk.",
         "error": "E_SEAM",
         "why": "“Öğleden sonra üzümle dolu sepetleri” sözü, sabah bağda toplanan ve meydana taşınacak üzümlere uzanıyor; tahta sağlam."
        },
@@ -5313,18 +5313,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp'ınki: 5. cümle üçüncü adımı veriyor; dökülünce yazının söz verdiği üç adımdan biri kayboluyor.",
+        "text": "Kırp'ınki: 5. cümle üçüncü adımı veriyor; dökülünce üç adımdan biri kayboluyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Biriktir'inki: 3. cümleyi de şişeye koymalıydı.",
+        "text": "Biriktir'inki: 3. cümleyi de, ilk adımı anlattığı için, şişeye koymalıydı.",
         "error": "E_DETAIL",
         "why": "3. cümle “Örneğin” diye ilk adımı somutlaştırıyor; yeni bir adım vermiyor."
        },
        {
         "id": "c",
-        "text": "Biriktir'inki: 6. cümle de bir adım.",
+        "text": "Biriktir'inki: 6. cümle de ayrı bir adım veriyor, onu da şişeye koymalıydı.",
         "error": "E_ANALYZE",
         "why": "6. cümle “Çünkü” ile son adımın nedenini açıklıyor; kendisi bir adım değil."
        }
@@ -8328,7 +8328,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Biriktir'inki: 6. cümle, 3. cümlenin anlattığı duvar yıkılmasını Yengeç takımının kartından ikinci kez taşıyor.",
+        "text": "Biriktir'inki: 6. cümle, 3. cümledeki duvar yıkılmasını Yengeç kartından ikinci kez taşıyor.",
         "correct": true
        },
        {
@@ -8339,7 +8339,7 @@
        },
        {
         "id": "c",
-        "text": "Kırp'ınki: 1. cümle sonda olan bir olay, şişeye girmemeli.",
+        "text": "Kırp'ınki: 1. cümle zamanca en sonda olan bir olay, bu yüzden şişeye girmemeli.",
         "error": "E_MISSING",
         "why": "Ödülün birlikte alınması dosyanın sonucu; zamanı en son olsa da önemli."
        }
@@ -9866,18 +9866,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp'ınki: metinde olmayan bir yargı eklemiş ve metindeki çözüm yollarını atmış.",
+        "text": "Kırp'ınki: metinde olmayan bir yargı eklemiş, çözüm yollarını atmış.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Biriktir'inki: mesajların neden yanlış anlaşıldığını atlamış.",
+        "text": "Biriktir'inki: mesajların neden yanlış anlaşıldığını, yani sorunun nedenini atlamış.",
         "error": "E_MISSING",
         "why": "Biriktir'in ilk cümlesi nedeni söylüyor: yazılı mesajda yüz ve ses yardımcı olmuyor."
        },
        {
         "id": "c",
-        "text": "Biriktir'inki: özette “Peki.” örneğini unutmuş.",
+        "text": "Biriktir'inki: özette metindeki “Peki.” örneğini anlatmayı unutmuş.",
         "error": "E_DETAIL",
         "why": "“Peki.” bir örnek; özete girmemesi doğru."
        }

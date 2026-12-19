@@ -7234,7 +7234,7 @@
        },
        {
         "id": "b",
-        "text": "Kırp'ın şişesi hatalı: 'Kasabalı' her habere uyan genel bir sözcük.",
+        "text": "Kırp'ın şişesi hatalı: 'Kasabalı' her habere uyan, bu türkü gecesini ayırmayan genel bir sözcük.",
         "error": "E_KEY_VAGUE",
         "why": "Kasabalılar 2. ve 7. cümlede gecenin kalabalığını ve türküleri birlikte söylemeyi taşıyor; bu habere özgü bir içerik."
        },
@@ -8916,12 +8916,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp yanılıyor: Anahtar kelime metinde geçmeyebilir; 3, 4 ve 6. cümleler seslerin birbirine göre ayarlanıp tek ezgide buluşmasını anlatıyor, bu da uyum.",
+        "text": "Kırp yanılıyor: Anahtar kelime metinde geçmeyebilir; 3, 4 ve 6. cümleler seslerin tek ezgide buluşmasını anlatıyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Kırp haklı: Anahtar kelime metinde yazılı olmak zorunda.",
+        "text": "Kırp haklı: Anahtar kelime metinde yazılı olmak zorunda; 'uyum' sözcüğü ise metnin hiçbir cümlesinde açıkça geçmiyor.",
         "error": "E_KEY_LITERAL",
         "why": "Anahtar kelime metinde yer almayabilir; yeter ki içeriği yansıtsın. 'Uyum' yazmıyor ama 4. ve 6. cümleler tam onu anlatıyor."
        },
@@ -9268,12 +9268,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp'ın şişesi hatalı: 'Dayanışma' metinde yazmasa da üç arkadaşın ipuçlarını birleştirmesini yansıtıyor; 'okul' ise her metne uyar.",
+        "text": "Kırp'ın şişesi hatalı: 'Dayanışma' metinde yazmasa da ipuçlarını birleştirmeyi yansıtıyor; 'okul' her metne uyar.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Biriktir'in şişesi hatalı: Metinde geçmeyen sözcük bayrak olamaz.",
+        "text": "Biriktir'in şişesi hatalı: Metinde geçmeyen bir sözcük, ne kadar uygun olsa da bayrak olamaz.",
         "error": "E_KEY_LITERAL",
         "why": "Anahtar kelime metinde yazılı olmak zorunda değil; 3, 4 ve 7. cümleler takımın birlikte çalışmasını anlatıyor."
        },
@@ -9785,7 +9785,7 @@
        },
        {
         "id": "b",
-        "text": "B seti: gökkuşağı, merhaba, sandık",
+        "text": "B seti: gökkuşağı, merhaba, oyların atıldığı sandık",
         "error": "E_KEY_DETAIL",
         "why": "Üçü de oylamanın ayrıntıları: iki sözcük oylamanın sonucu, sandık da oyların atıldığı yer."
        },
@@ -10393,12 +10393,12 @@
       "options": [
        {
         "id": "a",
-        "text": "'Salı' yanlış: Yalnız 1. cümlede, okuma saatinin hangi gün yapılacağını gösteren bir ayrıntı.",
+        "text": "'Salı' yanlış: Yalnız 1. cümlede geçen, günü gösteren bir ayrıntı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "'Kitap' yanlış: Her duyuruya uyan genel bir sözcük.",
+        "text": "'Kitap' yanlış: Her duyuruya uyabilecek, bu duyuruyu ayırmayan genel bir sözcük.",
         "error": "E_KEY_VAGUE",
         "why": "Kitap bu duyurunun asıl içeriği: Herkes aynı anda kitap okuyacak, kitaplar köşeden alınacak, kitaplar önerilecek."
        },
@@ -11172,7 +11172,7 @@
        },
        {
         "id": "b",
-        "text": "Biriktir'in şişesi: Gelişme yalnız 2. paragraf olmalı, 6. cümle de oraya eklenmeli.",
+        "text": "Biriktir'in şişesi: Gelişme yalnız 2. paragraf olmalı, 6. cümle de o paragrafın sonuna eklenmeli.",
         "error": "E_BOUNDARY",
         "why": "6. cümle yeni bir dansı anlatmıyor, üç dansın 'hepsinde ortak' olanı söylüyor; bu toparlamadır, sonucun başıdır."
        },
@@ -11933,7 +11933,7 @@
        },
        {
         "id": "c",
-        "text": "Giriş, düğüm, sonuç: İki takımdan da birer parça alınır.",
+        "text": "Giriş, düğüm, sonuç: İki takımdan da birer parça alınarak karışık bir takım kurulur.",
         "error": "E_SECTIONSET",
         "why": "Takımlar karıştırılmaz; metnin türüne uyan tek takım seçilir."
        }
@@ -12354,7 +12354,7 @@
        },
        {
         "id": "b",
-        "text": "Kırp'ın şişesi: Masallar bilgi verir, takımı giriş, gelişme, sonuç olmalı.",
+        "text": "Kırp'ın şişesi: Masallar da bilgi verir, bu yüzden takımı da giriş, gelişme, sonuç olmalı.",
         "error": "E_SECTIONSET",
         "why": "Bu masal Gülsüm'ün başından geçen bir olayı anlatıyor: Desenler siliniyor (sorun), yaşlı kadınlar yardım ediyor (çözüm)."
        },
@@ -13488,7 +13488,7 @@
        },
        {
         "id": "c",
-        "text": "İki şişe de doğru: Çözümün ilk cümlesindeki her söz ipucu olur.",
+        "text": "İki şişe de doğru: Çözümün ilk cümlesindeki her söz, hangisi olursa olsun ipucu olur.",
         "error": "E_SEAM",
         "why": "İpucu önceki bölüme uzanan sözdür; yeni bir ad ya da bilgi tek başına tahta olmaz."
        }
@@ -15284,7 +15284,7 @@
        },
        {
         "id": "b",
-        "text": "6. cümle: üçüncü paragrafın ilk cümlesi",
+        "text": "6. cümle: üçüncü paragrafı açan ilk cümle",
         "error": "E_BOUNDARY",
         "why": "6. cümle fırından çıkan kabı anlatan yeni bir adım; toparlama ancak 9. cümlede başlıyor. Paragraf başı bölüm başı değildir."
        },
@@ -15307,7 +15307,7 @@
        },
        {
         "id": "b",
-        "text": "Girişten gelişmeye (2. ile 3. cümle arası)",
+        "text": "Girişten gelişmeye (2. ile 3. cümle arası): “Çömlekçi önce” sözü yeni bir konu açıyor.",
         "error": "E_SEAM",
         "why": "“Çömlekçi önce” sözü girişte tanıtılan çömleğin nasıl yapıldığına geçiyor; tahta sağlam."
        },
@@ -16238,7 +16238,7 @@
       "options": [
        {
         "id": "a",
-        "text": "3. cümle: “Öğleden sonra üzümle dolu sepetleri taşıyan eşek arabasının tekerleği yolda kırıldı.”",
+        "text": "3. cümle: “Öğleden sonra üzümle dolu sepetleri taşıyan…”",
         "correct": true
        },
        {
@@ -16266,7 +16266,7 @@
        },
        {
         "id": "b",
-        "text": "Serimden düğüme",
+        "text": "Serimden düğüme: sabahki bağ işinden sonra yola geçiş kopuk.",
         "error": "E_SEAM",
         "why": "“Öğleden sonra üzümle dolu sepetleri” sözü, sabah bağda toplanan ve meydana taşınacak üzümlere uzanıyor; tahta sağlam."
        },
@@ -17622,18 +17622,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp'ınki: 5. cümle üçüncü adımı veriyor; dökülünce yazının söz verdiği üç adımdan biri kayboluyor.",
+        "text": "Kırp'ınki: 5. cümle üçüncü adımı veriyor; dökülünce üç adımdan biri kayboluyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Biriktir'inki: 3. cümleyi de şişeye koymalıydı.",
+        "text": "Biriktir'inki: 3. cümleyi de, ilk adımı anlattığı için, şişeye koymalıydı.",
         "error": "E_DETAIL",
         "why": "3. cümle “Örneğin” diye ilk adımı somutlaştırıyor; yeni bir adım vermiyor."
        },
        {
         "id": "c",
-        "text": "Biriktir'inki: 6. cümle de bir adım.",
+        "text": "Biriktir'inki: 6. cümle de ayrı bir adım veriyor, onu da şişeye koymalıydı.",
         "error": "E_ANALYZE",
         "why": "6. cümle “Çünkü” ile son adımın nedenini açıklıyor; kendisi bir adım değil."
        }
@@ -20637,7 +20637,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Biriktir'inki: 6. cümle, 3. cümlenin anlattığı duvar yıkılmasını Yengeç takımının kartından ikinci kez taşıyor.",
+        "text": "Biriktir'inki: 6. cümle, 3. cümledeki duvar yıkılmasını Yengeç kartından ikinci kez taşıyor.",
         "correct": true
        },
        {
@@ -20648,7 +20648,7 @@
        },
        {
         "id": "c",
-        "text": "Kırp'ınki: 1. cümle sonda olan bir olay, şişeye girmemeli.",
+        "text": "Kırp'ınki: 1. cümle zamanca en sonda olan bir olay, bu yüzden şişeye girmemeli.",
         "error": "E_MISSING",
         "why": "Ödülün birlikte alınması dosyanın sonucu; zamanı en son olsa da önemli."
        }
@@ -22175,18 +22175,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp'ınki: metinde olmayan bir yargı eklemiş ve metindeki çözüm yollarını atmış.",
+        "text": "Kırp'ınki: metinde olmayan bir yargı eklemiş, çözüm yollarını atmış.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Biriktir'inki: mesajların neden yanlış anlaşıldığını atlamış.",
+        "text": "Biriktir'inki: mesajların neden yanlış anlaşıldığını, yani sorunun nedenini atlamış.",
         "error": "E_MISSING",
         "why": "Biriktir'in ilk cümlesi nedeni söylüyor: yazılı mesajda yüz ve ses yardımcı olmuyor."
        },
        {
         "id": "c",
-        "text": "Biriktir'inki: özette “Peki.” örneğini unutmuş.",
+        "text": "Biriktir'inki: özette metindeki “Peki.” örneğini anlatmayı unutmuş.",
         "error": "E_DETAIL",
         "why": "“Peki.” bir örnek; özete girmemesi doğru."
        }
@@ -24198,7 +24198,7 @@
        },
        {
         "id": "b",
-        "text": "Kırp'ın şişesi hatalı: 'ses' her metne uyan genel bir sözcük.",
+        "text": "Kırp'ın şişesi hatalı: 'ses' her metne uyan, bu yazıyı öbürlerinden ayırmayan genel bir sözcük.",
         "error": "E_KEY_VAGUE",
         "why": "'Ses' bu yazıda genel değil: 3. ve 7. cümlelerde tellalın haberi yüksek sesle duyurması ve kasabaların sesi olması anlatılıyor."
        },
@@ -27007,18 +27007,18 @@
       "options": [
        {
         "id": "a",
-        "text": "6. cümledeki 'Ertesi sabah' sözü düğümdeki günün ardından olay akışını sürdürüyor; geçiş uygun.",
+        "text": "6. cümledeki 'Ertesi sabah' sözü düğümdeki günün ardından akışı sürdürüyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "9. cümledeki 'O günden sonra' sözü düğüme uzanıyor.",
+        "text": "9. cümledeki 'O günden sonra' sözü düğüme uzanıyor; geçiş orada sağlanıyor.",
         "error": "E_SEAM",
         "why": "9. cümle çözümün sonunda; iki bölümün sınırında değil. 'O günden sonra' Pamuk'un bulunduğu güne uzanır."
        },
        {
         "id": "c",
-        "text": "Çözüm düğümle ilgisiz başlıyor; geçiş kopuk.",
+        "text": "Çözüm düğümle ilgisiz başlıyor; olaylar arasında geçiş kopuk kalıyor.",
         "error": "E_SEAM",
         "why": "Çözüm, düğümdeki kayıp köpeği aramakla başlıyor; 'Ertesi sabah' olayları birbirine bağlıyor."
        }
@@ -27820,7 +27820,7 @@
        },
        {
         "id": "b",
-        "text": "Biriktir'in şişesi hatalı: 5. cümle çözümün başıdır, çünkü Bora bir şey düşünüyor.",
+        "text": "Biriktir'in şişesi hatalı: 5. cümle çözümün başıdır, çünkü Bora orada artık sorunu nasıl çözeceğini düşünmeye başlıyor.",
         "error": "E_BOUNDARY",
         "why": "Bora'nın düşündüğü şey sorunu çözmek değil, görmezden gelmek; sorun 6. cümlede ayağa kalkınca çözülüyor."
        },
@@ -30669,7 +30669,7 @@
        },
        {
         "id": "b",
-        "text": "Çözüm 4. cümlede başlar: Deniz patenleri giymeye niyetleniyor.",
+        "text": "Çözüm 4. cümlede başlar: Deniz patenleri giymeye niyetlenince sorun hemen çözülmeye başlıyor.",
         "error": "E_BOUNDARY",
         "why": "Deniz niyetleniyor ama utanıp geri çekiliyor; sorun sürüyor, hatta büyüyor."
        },
@@ -30938,7 +30938,7 @@
        },
        {
         "id": "c",
-        "text": "İki geçiş de sağlam; köprüye gerek yok.",
+        "text": "İki geçiş de sağlam; bölümler birbirine düzgünce bağlandığı için araya köprü koymaya hiç gerek yok.",
         "error": "E_SEAM",
         "why": "7. cümledeki 'Bu sabır' önceki bölümde anılmamış; okur hangi sabrın kastedildiğini bilemez."
        }
@@ -32557,7 +32557,7 @@
       "options": [
        {
         "id": "a",
-        "text": "6. cümledeki 'O sırada' sözü, Mert'in tekneyi atmak üzere olduğu ana bağlanıyor; olay akışı sürüyor.",
+        "text": "6. cümledeki 'O sırada', Mert'in tekneyi atmak üzere olduğu ana bağlanıyor; akış sürüyor.",
         "correct": true
        },
        {
@@ -32568,7 +32568,7 @@
        },
        {
         "id": "c",
-        "text": "Çözüm düğümle ilgisiz başlıyor; olay akışı kopuyor.",
+        "text": "Çözüm düğümle ilgisiz bir anda başlıyor; dede birden ortaya çıkıyor ve olay akışı kopuyor.",
         "error": "E_SEAM",
         "why": "Çözüm, Mert'in zor durumda kaldığı anda dedenin yanına gelmesiyle başlıyor; akış sürüyor."
        }

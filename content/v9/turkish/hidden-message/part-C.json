@@ -3450,7 +3450,7 @@
        },
        {
         "id": "b",
-        "text": "Kırp'ın şişesi hatalı: 'ses' her metne uyan genel bir sözcük.",
+        "text": "Kırp'ın şişesi hatalı: 'ses' her metne uyan, bu yazıyı öbürlerinden ayırmayan genel bir sözcük.",
         "error": "E_KEY_VAGUE",
         "why": "'Ses' bu yazıda genel değil: 3. ve 7. cümlelerde tellalın haberi yüksek sesle duyurması ve kasabaların sesi olması anlatılıyor."
        },
@@ -6259,18 +6259,18 @@
       "options": [
        {
         "id": "a",
-        "text": "6. cümledeki 'Ertesi sabah' sözü düğümdeki günün ardından olay akışını sürdürüyor; geçiş uygun.",
+        "text": "6. cümledeki 'Ertesi sabah' sözü düğümdeki günün ardından akışı sürdürüyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "9. cümledeki 'O günden sonra' sözü düğüme uzanıyor.",
+        "text": "9. cümledeki 'O günden sonra' sözü düğüme uzanıyor; geçiş orada sağlanıyor.",
         "error": "E_SEAM",
         "why": "9. cümle çözümün sonunda; iki bölümün sınırında değil. 'O günden sonra' Pamuk'un bulunduğu güne uzanır."
        },
        {
         "id": "c",
-        "text": "Çözüm düğümle ilgisiz başlıyor; geçiş kopuk.",
+        "text": "Çözüm düğümle ilgisiz başlıyor; olaylar arasında geçiş kopuk kalıyor.",
         "error": "E_SEAM",
         "why": "Çözüm, düğümdeki kayıp köpeği aramakla başlıyor; 'Ertesi sabah' olayları birbirine bağlıyor."
        }
@@ -7072,7 +7072,7 @@
        },
        {
         "id": "b",
-        "text": "Biriktir'in şişesi hatalı: 5. cümle çözümün başıdır, çünkü Bora bir şey düşünüyor.",
+        "text": "Biriktir'in şişesi hatalı: 5. cümle çözümün başıdır, çünkü Bora orada artık sorunu nasıl çözeceğini düşünmeye başlıyor.",
         "error": "E_BOUNDARY",
         "why": "Bora'nın düşündüğü şey sorunu çözmek değil, görmezden gelmek; sorun 6. cümlede ayağa kalkınca çözülüyor."
        },
@@ -9921,7 +9921,7 @@
        },
        {
         "id": "b",
-        "text": "Çözüm 4. cümlede başlar: Deniz patenleri giymeye niyetleniyor.",
+        "text": "Çözüm 4. cümlede başlar: Deniz patenleri giymeye niyetlenince sorun hemen çözülmeye başlıyor.",
         "error": "E_BOUNDARY",
         "why": "Deniz niyetleniyor ama utanıp geri çekiliyor; sorun sürüyor, hatta büyüyor."
        },
@@ -10190,7 +10190,7 @@
        },
        {
         "id": "c",
-        "text": "İki geçiş de sağlam; köprüye gerek yok.",
+        "text": "İki geçiş de sağlam; bölümler birbirine düzgünce bağlandığı için araya köprü koymaya hiç gerek yok.",
         "error": "E_SEAM",
         "why": "7. cümledeki 'Bu sabır' önceki bölümde anılmamış; okur hangi sabrın kastedildiğini bilemez."
        }
@@ -11809,7 +11809,7 @@
       "options": [
        {
         "id": "a",
-        "text": "6. cümledeki 'O sırada' sözü, Mert'in tekneyi atmak üzere olduğu ana bağlanıyor; olay akışı sürüyor.",
+        "text": "6. cümledeki 'O sırada', Mert'in tekneyi atmak üzere olduğu ana bağlanıyor; akış sürüyor.",
         "correct": true
        },
        {
@@ -11820,7 +11820,7 @@
        },
        {
         "id": "c",
-        "text": "Çözüm düğümle ilgisiz başlıyor; olay akışı kopuyor.",
+        "text": "Çözüm düğümle ilgisiz bir anda başlıyor; dede birden ortaya çıkıyor ve olay akışı kopuyor.",
         "error": "E_SEAM",
         "why": "Çözüm, Mert'in zor durumda kaldığı anda dedenin yanına gelmesiyle başlıyor; akış sürüyor."
        }

@@ -2804,7 +2804,7 @@
        },
        {
         "id": "b",
-        "text": "Kırp'ın şişesi hatalı: 'Kasabalı' her habere uyan genel bir sözcük.",
+        "text": "Kırp'ın şişesi hatalı: 'Kasabalı' her habere uyan, bu türkü gecesini ayırmayan genel bir sözcük.",
         "error": "E_KEY_VAGUE",
         "why": "Kasabalılar 2. ve 7. cümlede gecenin kalabalığını ve türküleri birlikte söylemeyi taşıyor; bu habere özgü bir içerik."
        },
@@ -4486,12 +4486,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp yanılıyor: Anahtar kelime metinde geçmeyebilir; 3, 4 ve 6. cümleler seslerin birbirine göre ayarlanıp tek ezgide buluşmasını anlatıyor, bu da uyum.",
+        "text": "Kırp yanılıyor: Anahtar kelime metinde geçmeyebilir; 3, 4 ve 6. cümleler seslerin tek ezgide buluşmasını anlatıyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Kırp haklı: Anahtar kelime metinde yazılı olmak zorunda.",
+        "text": "Kırp haklı: Anahtar kelime metinde yazılı olmak zorunda; 'uyum' sözcüğü ise metnin hiçbir cümlesinde açıkça geçmiyor.",
         "error": "E_KEY_LITERAL",
         "why": "Anahtar kelime metinde yer almayabilir; yeter ki içeriği yansıtsın. 'Uyum' yazmıyor ama 4. ve 6. cümleler tam onu anlatıyor."
        },
@@ -4838,12 +4838,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırp'ın şişesi hatalı: 'Dayanışma' metinde yazmasa da üç arkadaşın ipuçlarını birleştirmesini yansıtıyor; 'okul' ise her metne uyar.",
+        "text": "Kırp'ın şişesi hatalı: 'Dayanışma' metinde yazmasa da ipuçlarını birleştirmeyi yansıtıyor; 'okul' her metne uyar.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Biriktir'in şişesi hatalı: Metinde geçmeyen sözcük bayrak olamaz.",
+        "text": "Biriktir'in şişesi hatalı: Metinde geçmeyen bir sözcük, ne kadar uygun olsa da bayrak olamaz.",
         "error": "E_KEY_LITERAL",
         "why": "Anahtar kelime metinde yazılı olmak zorunda değil; 3, 4 ve 7. cümleler takımın birlikte çalışmasını anlatıyor."
        },
@@ -5355,7 +5355,7 @@
        },
        {
         "id": "b",
-        "text": "B seti: gökkuşağı, merhaba, sandık",
+        "text": "B seti: gökkuşağı, merhaba, oyların atıldığı sandık",
         "error": "E_KEY_DETAIL",
         "why": "Üçü de oylamanın ayrıntıları: iki sözcük oylamanın sonucu, sandık da oyların atıldığı yer."
        },
@@ -5963,12 +5963,12 @@
       "options": [
        {
         "id": "a",
-        "text": "'Salı' yanlış: Yalnız 1. cümlede, okuma saatinin hangi gün yapılacağını gösteren bir ayrıntı.",
+        "text": "'Salı' yanlış: Yalnız 1. cümlede geçen, günü gösteren bir ayrıntı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "'Kitap' yanlış: Her duyuruya uyan genel bir sözcük.",
+        "text": "'Kitap' yanlış: Her duyuruya uyabilecek, bu duyuruyu ayırmayan genel bir sözcük.",
         "error": "E_KEY_VAGUE",
         "why": "Kitap bu duyurunun asıl içeriği: Herkes aynı anda kitap okuyacak, kitaplar köşeden alınacak, kitaplar önerilecek."
        },
@@ -6742,7 +6742,7 @@
        },
        {
         "id": "b",
-        "text": "Biriktir'in şişesi: Gelişme yalnız 2. paragraf olmalı, 6. cümle de oraya eklenmeli.",
+        "text": "Biriktir'in şişesi: Gelişme yalnız 2. paragraf olmalı, 6. cümle de o paragrafın sonuna eklenmeli.",
         "error": "E_BOUNDARY",
         "why": "6. cümle yeni bir dansı anlatmıyor, üç dansın 'hepsinde ortak' olanı söylüyor; bu toparlamadır, sonucun başıdır."
        },
@@ -7503,7 +7503,7 @@
        },
        {
         "id": "c",
-        "text": "Giriş, düğüm, sonuç: İki takımdan da birer parça alınır.",
+        "text": "Giriş, düğüm, sonuç: İki takımdan da birer parça alınarak karışık bir takım kurulur.",
         "error": "E_SECTIONSET",
         "why": "Takımlar karıştırılmaz; metnin türüne uyan tek takım seçilir."
        }
@@ -7924,7 +7924,7 @@
        },
        {
         "id": "b",
-        "text": "Kırp'ın şişesi: Masallar bilgi verir, takımı giriş, gelişme, sonuç olmalı.",
+        "text": "Kırp'ın şişesi: Masallar da bilgi verir, bu yüzden takımı da giriş, gelişme, sonuç olmalı.",
         "error": "E_SECTIONSET",
         "why": "Bu masal Gülsüm'ün başından geçen bir olayı anlatıyor: Desenler siliniyor (sorun), yaşlı kadınlar yardım ediyor (çözüm)."
        },
@@ -9058,7 +9058,7 @@
        },
        {
         "id": "c",
-        "text": "İki şişe de doğru: Çözümün ilk cümlesindeki her söz ipucu olur.",
+        "text": "İki şişe de doğru: Çözümün ilk cümlesindeki her söz, hangisi olursa olsun ipucu olur.",
         "error": "E_SEAM",
         "why": "İpucu önceki bölüme uzanan sözdür; yeni bir ad ya da bilgi tek başına tahta olmaz."
        }
