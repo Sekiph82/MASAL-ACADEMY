@@ -1,6 +1,7 @@
 // Pizza İmparatorluğu — görünüm. Kurallar rules.js'te; görünüm durumu okur, eylemleri kernel'e iletir.
-// Dünya canvas'ta çizilir (pizzacı tezgâhı, pizzalar, müşteri); eylemler dünyadaki nesnelerin üstünde
-// erişilebilir DOM düğmeleridir (data-ga-action). Tarif defteri ve tuş takımı dokunmatik, ≥48 px.
+// Ana görünüm 3D'dir (view3d.js, Three.js r187; WebGL çalışınca). WebGL yok / bağlam kaybı / ?view=2d → aşağıdaki 2D canvas
+// çizimi teknik yedektir ve oyun onunla da biter. Her iki görünümde eylemler dünyadaki nesnelerin üstünde erişilebilir DOM
+// düğmeleridir (data-ga-action); 3D nesneye dokunmak aynı düğmeye tıklar. Tarif defteri ve tuş takımı dokunmatik, ≥48 px.
 (async function () {
   const t = await window.GAI18n;
   const R = window.GAME_RULES;
@@ -66,12 +67,16 @@
     cam.ox = box.x + (box.w - region.w * cam.s) / 2 - region.x * cam.s;
     cam.oy = box.y + (box.h - region.h * cam.s) / 2 - region.y * cam.s;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (view) view.resize(box, cam.W, cam.H);
     document.documentElement.style.setProperty('--world-s', cam.s);
     document.documentElement.style.setProperty('--world-ox', `${cam.ox}px`);
     document.documentElement.style.setProperty('--world-oy', `${cam.oy}px`);
     dirty = true;
   }
-  const toScreen = (x, y) => ({ x: cam.ox + x * cam.s, y: cam.oy + y * cam.s });
+  // 3D açıkken dünya noktaları 3D kameradan izdüşürülür; ölçek (px / dünya px) eğik bakışta en sıkışık eksendir.
+  let view = null;
+  const toScreen = (x, y) => (view ? view.project(x, y) : { x: cam.ox + x * cam.s, y: cam.oy + y * cam.s });
+  const scl = () => (view ? view.scale() : cam.s);
 
   // ------------------------------------------------------------ yerleşim: pizzalar
   // Görev türüne göre hangi pizzaların görüneceği ve konumları (dünya koordinatı).
@@ -256,8 +261,39 @@
     return b;
   }
 
+  // 3D'de kesir etiketleri DOM bindirmedir (kameradan bağımsız, her zaman okunur): sipariş balonu + seçilen/toplam sayacı.
+  // 2D yedekte aynı bilgiler canvas'a çizilir; iki yol aynı anda açık değildir (ikileme yok).
+  function label(cls, text, x, y) {
+    const d = document.createElement('div'); d.className = `lab3d ${cls}`; d.textContent = text; d.setAttribute('aria-hidden', 'true');
+    Object.assign(d.style, { left: `${x}px`, top: `${y}px` }); hot.append(d); return d;
+  }
+  function layoutLabels3D(S) {
+    const T = R.task(S);
+    const head = view.customerHead();
+    const o = T.data.order;
+    // balon başlık/hedef bandının altında kalır (üst bant ≈ 130 px)
+    label('order', o.map((f) => `${f.a}/${f.b}`).join(' + '), head.x - 64, Math.max(head.y + 40, 215));
+    for (const slot of pizzaSlots(S)) {
+      const n = S.cut[slot.p] || 0;
+      if (!n) continue;
+      const tray = T.rep === 'tray';
+      const slots = pizzaSlots(S);
+      const unequal = T.kind === 'judge' && T.data.unequal && slot.p === 0;
+      // sayaç: pizzanın altında; kenar sekmeleri varsa onların da altında; altında başka pizza varsa yanında
+      const gap = 52 / scl();
+      const rim = !tray && !unequal && slot.r * 0.6 < (gap * n) / (2 * Math.PI);
+      const below = slots.some((o) => o !== slot && o.y > slot.y && Math.abs(o.x - slot.x) < slot.r + o.r);
+      let c;
+      if (below) { const side = slot.x < 500 ? -1 : 1; c = toScreen(slot.x + side * (slot.r + (rim ? 60 : 20) / scl()), slot.y); c.x += side * 40; c.y -= 20; }
+      else if (tray) { c = toScreen(slot.x, slot.y + slot.r * 0.75 + (n * 0 + 70) / scl()); }
+      else { c = toScreen(slot.x, slot.y + (rim ? Math.max((gap * n) / (2 * Math.PI), slot.r + 30 / scl()) + 34 / scl() : slot.r * 1.1)); }
+      label('count', `${S.sel[slot.p].length}/${n}`, c.x, c.y + 6);
+    }
+  }
+
   function layoutHotspots(S, legal) {
     hot.replaceChildren();
+    if (view) layoutLabels3D(S);
     const st = R.step(S);
     const ids = new Set(legal.map((a) => a.id));
     for (const slot of pizzaSlots(S)) {
@@ -271,19 +307,19 @@
         // Hedefler ≥48 px ve birbirini örtmez: dilim içinde yer yoksa hedefler numaralı kenar sekmelerine taşınır
         // (yuvarlakta daha geniş halka, tepside iki sıra). Dokunulan sekme aynı dilimi seçer.
         let cx, cy, rim = false;
-        const gap = 52 / cam.s; // dünya biriminde komşu hedef merkezleri arası en az mesafe
+        const gap = 52 / scl(); // dünya biriminde komşu hedef merkezleri arası en az mesafe
         if (tray) {
           const w = (slot.r * 2.1) / n; cx = slot.x - slot.r * 1.05 + (i + 0.5) * w; cy = slot.y;
-          if (w < gap) { rim = true; cy = slot.y + (i % 2 ? 1 : -1) * (slot.r * 0.55 + 30 / cam.s); }
+          if (w < gap) { rim = true; cy = slot.y + (i % 2 ? 1 : -1) * (slot.r * 0.55 + 30 / scl()); }
         } else {
           const [a0, a1] = sliceAngle(n, i, unequal); const m = (a0 + a1) / 2;
           let rho = slot.r * 0.6;
           const need = (gap * n) / (2 * Math.PI);
-          if (rho < need && !unequal) { rim = true; rho = Math.max(need, slot.r + 30 / cam.s); }
+          if (rho < need && !unequal) { rim = true; rho = Math.max(need, slot.r + 30 / scl()); }
           cx = slot.x + Math.cos(m) * rho; cy = slot.y + Math.sin(m) * rho;
         }
         const c = toScreen(cx, cy);
-        const size = rim ? 48 : Math.max(48, Math.min(96, ((tray ? (slot.r * 2.1) / n : (slot.r * 2 * Math.PI * 0.6) / n) * cam.s)));
+        const size = rim ? 48 : Math.max(48, Math.min(96, ((tray ? (slot.r * 2.1) / n : (slot.r * 2 * Math.PI * 0.6) / n) * scl())));
         const b = button(id, rim ? 'slice-hot rim' : 'slice-hot', rim ? String(i + 1) : null, hot);
         b.setAttribute('aria-label', t('ui.slice', { i: i + 1, n }));
         b.setAttribute('aria-pressed', String(S.sel[slot.p].includes(i)));
@@ -487,6 +523,7 @@
     const S = K.S;
     const legal = K.api.legalActions();
     layoutHotspots(S, legal);
+    if (view) view.update(S, { won: K.api.status() === 'won', pulse });
     renderNotebook(S, legal);
     renderTools(S, legal);
     renderHud(S);
@@ -517,9 +554,39 @@
   addEventListener('resize', () => { resize(); render(); });
   resize();
   render();
+
+  // ------------------------------------------------------------ 3D ana görünüm / 2D teknik yedek
+  const root = document.documentElement;
+  function to2D(reason) {
+    if (view) { try { view.dispose(); } catch { /* yoksay */ } }
+    view = null;
+    const c3 = $('stage3d'); if (c3) c3.remove();
+    canvas.hidden = false;
+    root.dataset.view = '2d'; root.dataset.viewReason = reason;
+    resize(); render();
+  }
+  async function boot3D() {
+    if (params.get('view') === '2d') return to2D('param');
+    try {
+      const m = await import('./view3d.js');
+      const c3 = document.createElement('canvas'); c3.id = 'stage3d'; c3.setAttribute('aria-hidden', 'true');
+      hot.before(c3);
+      const v = await m.createView3D({
+        canvas: c3, R, sliceAngle, pizzaSlots, reduced, fast: FAST, quality: params.get('q'),
+        onTap: (id) => { const b = document.querySelector(`[data-ga-action="${id}"]`); if (b && !b.disabled) b.click(); },
+        onLost: () => to2D('context-lost'),
+      });
+      if (!v) { c3.remove(); return to2D('no-webgl'); }
+      view = v; canvas.hidden = true; root.dataset.view = '3d';
+      window.__VIEW3D__ = { pointFor: (id) => v.pointFor(id), pick: (x, y) => v.pick(x, y), stats: () => v.stats(), tier: () => v.tier() };
+      resize(); render();
+    } catch (e) { to2D('error'); }
+  }
+  await boot3D();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   (function loop(now) {
-    if (dirty || !reduced.matches) { dirty = false; drawWorld(now); }
+    if (view) view.frame(now);
+    else if (dirty || !reduced.matches) { dirty = false; drawWorld(now); }
     requestAnimationFrame(loop);
   })(performance.now());
 })();

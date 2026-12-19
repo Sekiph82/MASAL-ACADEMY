@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// 3D görünüm (WebGL) başsız Chromium'da yazılım işleyicisiyle (SwiftShader) çalışır. FPS kabulü DEĞİLDİR (gerçek SM-X810 ayrı).
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } });
+
 /** Kabuk → Matematik → Pizza İmparatorluğu; oyun iframe'i hazır olana dek bekler. */
 async function openPizza(page: Page) {
   await page.goto('/?kabuk');
@@ -78,9 +81,9 @@ declare global {
   }
 }
 
-test('her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtülmemiş', async ({ page }) => {
-  await page.goto('/games/G06-01-07/game/index.html');
-  await page.locator('[data-ga-action]').first().waitFor();
+for (const mode of ['3d', '2d'] as const) test(`[${mode}] her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtülmemiş`, async ({ page }) => {
+  await page.goto(`/games/G06-01-07/game/index.html${mode === '2d' ? '?view=2d' : ''}`);
+  await expect(page.locator(`html[data-view="${mode}"]`)).toHaveCount(1, { timeout: 15_000 });
   const problems = await page.evaluate(async () => {
     const G = (window as unknown as { __GA__: any }).__GA__;
     const route: string[] = G.structureWitness().routes[0].actions;
@@ -112,4 +115,89 @@ test('her birim ve adım türünde tüm yasal eylem hedefleri ekranda ve örtül
     return out;
   });
   expect(problems).toEqual([]);
+});
+
+// ------------------------------------------------------------ 3D görünüm pilotu (M04-T01-3D)
+type W3 = { __VIEW3D__: { pointFor: (id: string) => { x: number; y: number } | null; stats: () => Record<string, unknown> }; __GA__: any };
+
+/** structureWitness rotasında, verilen eylem yasal olana dek ilerler (doğrudan API; görünümden bağımsız). */
+async function advanceUntil(page: Page, actionId: string) {
+  await page.evaluate((target) => {
+    const G = (window as unknown as W3).__GA__;
+    const route: string[] = G.structureWitness().routes[0].actions;
+    for (const id of route) {
+      if (G.legalActions().some((a: any) => a.id === target)) return;
+      G.step(G.legalActions().find((a: any) => a.id === id));
+    }
+  }, actionId);
+}
+
+test('3D ana görünüm açılır; 3D dilime/müşteriye dokunmak aynı DOM eylemini çalıştırır', async ({ page }) => {
+  await page.goto('/games/G06-01-07/game/index.html');
+  await expect(page.locator('html[data-view="3d"]')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('#stage3d')).toBeVisible();
+  await expect(page.locator('#stage')).toBeHidden();
+  await advanceUntil(page, 'slice-0-1');
+  await page.waitForTimeout(300);
+  // dilimin DOM düğmesi dışında kalan bir 3D noktası: dokunma tuvale gider, raycast aynı düğmeye tıklar
+  const pt = await page.evaluate(() => (window as unknown as W3).__VIEW3D__.pointFor('slice-0-1'));
+  expect(pt).not.toBeNull();
+  const hitId = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, pt!);
+  expect(hitId).toBe('stage3d');
+  const before = await page.evaluate(() => (window as unknown as W3).__GA__.snapshot());
+  await page.touchscreen.tap(pt!.x, pt!.y);
+  await expect(page.locator('#feedback[data-ga-confirmed="slice-0-1"]')).toHaveCount(1);
+  const via3d = await page.evaluate(() => JSON.stringify((window as unknown as W3).__GA__.state()));
+  // aynı durumdan DOM düğmesiyle
+  await page.evaluate((snap) => (window as unknown as W3).__GA__.restore(snap), before);
+  await page.locator('[data-ga-action="slice-0-1"]').dispatchEvent('click');
+  const viaDom = await page.evaluate(() => JSON.stringify((window as unknown as W3).__GA__.state()));
+  expect(via3d).toBe(viaDom);
+  // müşteriye dokunmak = "Siparişi dinle"
+  const cp = await page.evaluate(() => (window as unknown as W3).__VIEW3D__.pointFor('listen'));
+  const listens = await page.evaluate(() => (window as unknown as W3).__GA__.state().listens as number);
+  if ((await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.id, cp!)) === 'stage3d') {
+    await page.touchscreen.tap(cp!.x, cp!.y);
+    await expect.poll(() => page.evaluate(() => (window as unknown as W3).__GA__.state().listens as number)).toBe(listens + 1);
+  }
+  // kesir etiketleri DOM'da (kameradan bağımsız) ve dokunmayı engellemez
+  await expect(page.locator('.lab3d.order')).toBeVisible();
+  await expect(page.locator('.lab3d.count').first()).toHaveText(/^\d+\/\d+$/);
+  const st = await page.evaluate(() => (window as unknown as W3).__VIEW3D__.stats());
+  expect(Number(st.calls)).toBeLessThanOrEqual(150);
+});
+
+test('WebGL yok → 2D teknik yedek; oyun DOM eylemleriyle sonuna kadar biter', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    // @ts-expect-error — test: WebGL bağlamı yok
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) { return /webgl/i.test(type) ? null : orig.call(this, type as '2d', ...(rest as [])); };
+  });
+  await page.goto('/games/G06-01-07/game/index.html');
+  await expect(page.locator('html[data-view="2d"]')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('#stage')).toBeVisible();
+  const status = await page.evaluate(async () => {
+    const G = (window as unknown as W3).__GA__;
+    const route: string[] = G.structureWitness().routes[0].actions;
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+    for (const id of route) {
+      await tick();
+      const b = document.querySelector(`[data-ga-action="${id}"]`) as HTMLButtonElement | null;
+      if (!b) return `düğme yok: ${id}`;
+      b.click();
+    }
+    await tick();
+    return G.status();
+  });
+  expect(status).toBe('won');
+});
+
+test('3D bağlam kaybı → oyun 2D yedekte sürer', async ({ page }) => {
+  await page.goto('/games/G06-01-07/game/index.html');
+  await expect(page.locator('html[data-view="3d"]')).toHaveCount(1, { timeout: 15_000 });
+  await page.evaluate(() => (document.getElementById('stage3d') as HTMLCanvasElement).getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext());
+  await expect(page.locator('html[data-view="2d"]')).toHaveCount(1);
+  await page.locator('[data-ga-action="pick-big"]').tap();
+  await expect(page.locator('#feedback[data-ga-confirmed="pick-big"]')).toHaveCount(1);
 });
