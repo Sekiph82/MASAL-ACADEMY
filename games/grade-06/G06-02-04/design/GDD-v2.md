@@ -1,0 +1,102 @@
+# Kuvvet Arenası v2 — GDD (gerçek 3D, baştan) · 2026-12-19
+
+Sahip kararı (2026-12-19): "komple baştan 3D yap bu kuvvet oyununu" — eski sürüm (kilitli ön kamera, düz sprite robot/kız/araba,
+resim arka plan, A/B şıkları, 5 can + jeton) **tamamen reddedildi**; bu belge onun yerine geçer. Eski `game/` sahip onaylı
+geçişe kadar yayında kalır; yeni oyun `game-v2/` altında kurulur. Süreç: `tools/skills/masal-game-pipeline` v0.3 (önce oyun,
+3D dilim + erken inceleme, sonra içerik). Yöntem referansı: G06-01-17 Şehir Mimarı (eğik yörünge kamera, CC0 glTF, dünya eylemi).
+
+## 0. Kapsam (değişmedi — tasks.json `scope` + masal.json `curriculumNote`)
+TYMM Fen 2026-2027 6. sınıf "Kuvvetin Etkisinde Hareket" (tymm.meb.gov.tr/fen-bilimleri-dersi/unite/410):
+çekirdek **FB.6.2.1** (aynı doğrultudaki kuvvetler, bileşke; büyüklük/yön/doğrultu çizimi) = G6-FEN-5 ve **FB.6.2.2**
+(dengelenmiş/dengelenmemiş kuvvet, dengeleyici kuvvet, harekete etkisi, deney) = G6-FEN-6. Görev 001–020 önkoşul tekrarı;
+FB.6.2.3 kapsam dışı. **Sürtünme modellenmez** (tasks.json: "sürtünme ihmal edilir; dönme/tork yok") — bu yüzden dünya bir
+**buz arenasıdır** ve rampa/yüzey-sürtünme mekaniği eklenmez (kapsam dışı; eklemek yanlış genelleme doğururdu). Tüm görevler
+özgündür, MEB sorusu değildir; öğretmen onayı yok. Nitel model: net kuvvet 0 → hız değişmez; net ≠ 0 → net yönünde hızlanır.
+
+## 1. Fantezi ve rol
+"Sen **Kar Kupası Halat Arenası**'nın genç hakemisin; buz pistinde takımların halatlarını ayarlayıp sandığın, kızağın, vinç
+yükünün nereye gideceğini **bırakmadan önce** okla tahmin ediyorsun, çünkü kupa yalnız hareketi doğru öngören hakeme verilir."
+Rehber: **Ece** (Kenney Mini Characters kız, hakem yeleği rengi). Takımlar: Mavi Fokları (sağ), Turuncu Penguenler (sol) —
+çocuk karakterler (Kenney Mini Characters). Mekân: karlı çam ormanında açık hava buz pisti; kenarda tahta bariyer, bayraklar,
+bitiş kapısı, vinç kulesi.
+
+## 2. Çekirdek döngü (≈30 sn)
+**gözle** (halatlardaki dinamometreleri oku) → **kur** (kuvvet okunun tutamacını sürükle: ok boyu = büyüklük, 1 blok = 1 N)
+→ **eşle** (rehberli: kısa zıt oku uzun okun üstüne sürükle; eşit bloklar çift çift patlar, kalan bloklar parlar = yöntem)
+→ **tahmin et** (sandığın üstündeki mor bileşke okunu sürükle: yön + büyüklük; 0 da seçilebilir) → **BIRAK!** (düdük;
+halatlar gerilir, sandık buzda **net kuvvet yönünde hızlanarak** kayar, buzda eşit zaman aralıklı iz noktaları
+aralanarak hızlanmayı gösterir) → **sonuç**: tahmin hayaleti (yarı saydam sandık) öğrencinin okuna göre, gerçek sandık
+gerçek bileşkeye göre gider; tutarsa iki sandık üst üste kayar, takım sevinir; tutmazsa ayrışırlar ve Ece nedenini söyler.
+
+## 3. Orta döngü (5–15 dk)
+Bir seviye = 6 görev (tasks.json seviyesi) + gerekirse farklı sayılı varyantlar. Akış model → rehberli → azalan yardım →
+bağımsız. Seviye ustalığı = **bağımsız aşamada yardımsız, hatasız, farklı iki görev**. Bağımsızda yanlış → görev yanlış sayılır,
+yeni sayılarla bir varyant eklenir (en çok 3). Ön test/ustalık ile atlama: seviye haritasından açılmış seviyeye geçiş
+(Aşama 2'de ön test eklenir). Kısa oturum: her görev 1–2 dk.
+
+## 4. Uzun döngü
+Arena büyür: her ustalaşılan seviye arenaya kalıcı bir parça ekler (bayrak dizisi, tribün, vinç, kupa rafı) — ödül yalnız
+öğrenmeyle; rastgele ödül, seri baskısı, jeton, can, satın alma **yok**. Kupa rafında hangi kazanımların ustalaşıldığı görünür.
+
+## 5. Etkileşim türleri → 3D eylem (bütün 31 seviye için eşleme; dilim L11'i uygular)
+| Görev türü (tasks.json) | 3D dünya eylemi | Doğruluk öğesi (kodla, ölçekli) |
+|---|---|---|
+| itme/çekme ayırt (L1) | karakter sandığa yürür, iter ya da halat çeker; öğrenci karakteri ve tutamacı seçer | temas noktası halkası |
+| kuvvetin etkileri (L2) | buzda kayan diske/arabaya halat/itme; dur-hızlan-yavaşla-yön değiştir; yay/sünger şekil değiştirir | iz noktaları |
+| dinamometre (L3) | dinamometreyi vinç kancasına as, yay uzar, ibre okunur; kapasite seçimi = farklı dinamometreyi kancaya takmak | bölmeli kadran |
+| uygulama noktası (L4) | oku halatın bağlandığı halkaya sürükle; yanlış noktadan başlayan ok kırmızı titrer | temas halkası |
+| büyüklük/yön/ölçek (L5–8) | ok tutamacını sürükle (blok = birim); ölçek değişince bloklar yeniden boyanır | blok ızgarası |
+| aynı yönlü bileşke (L9–10) | iki çocuk aynı halata asılır; bloklar uç uca eklenir | mor bileşke oku |
+| zıt yönlü bileşke (L11–12) | **dilim:** halat çekme; zıt bloklar çift çift patlar; bileşke oku + bırak | mor ok + iz |
+| çoklu kuvvet, modelleme (L13–15) | 3–4 halat; takım ekle/çıkar; strateji: hedef kapıya ulaştıracak kurulum | tüm oklar |
+| dengeleyici / bilinmeyen (L16–17) | üçüncü çocuğu halata ekle, tutamacını dengeleyene kadar sürükle; sandık kıpırdamaz | sıfır göstergesi |
+| denge: duran/hareketli (L18–19) | dengede sandık durur; kayan sandık dengede sabit süratle sürer (iz noktaları eşit aralıklı) | iz noktaları |
+| dengesizlik, hızlanma, fren (L20–22) | çocuk halatı bırakır → denge bozulur; ters halat frenler | iz + hız ibresi |
+| hareket tahmini (L23) | bırakmadan önce bitiş noktasına tahmin bayrağı dik | hayalet sandık |
+| deney tasarımı ve veri (L24–27) | laboratuvar köşesi: değişken düğmeleri (kuvvet, sandık sayısı), deney tekrar oynatılır, veri tablosu dünyada pano | pano/grafik |
+| günlük hayat, yanılgı onarımı (L28–29) | arena dışı sahneler (kapı, alışveriş arabası, kızak) aynı ok aracı | — |
+| bağımsız sınav (L30–31) | **düz sınav sayfası** (oyun alanı yok) | — |
+
+Her eylemin ≥48 px DOM karşılığı (± düğmeleri, "Eşle", "Bırak!") vardır; 3D sürükleme ek yoldur.
+
+## 6. Aşama eşlemesi (dilim)
+| Görev | İçerik | Aşama (GAME_CONTRACT §4) | Öğrenci yapar | Yardım |
+|---|---|---|---|---|
+| 065 | sağa 8 N, sola 3 N | model | Ece kurar ve eşler (izler); öğrenci bileşkeyi gösterilen kalan bloklara oturtur, bırakır | 3 |
+| 066 | sağa 4 N, sola 9 N | guided | kurar, eşler, bileşke, bırak | 3 |
+| 069 | halat takımları 12 N / 7 N | guided | kurar (takım), eşler, bileşke, bırak | 3 |
+| 067 | yukarı 15 N, aşağı 10 N (vinç) | partial (azalan) | kurar, **eşleme yok** (ipucu 2 açar), bileşke, bırak | 3 |
+| 068 | yukarı 6 N, aşağı 14 N | independent | dinamometreyi okur, bileşke, bırak | ≤1, çözüm yok |
+| 070 | zıt 10 N ve 4 N, eşle + kalan | independent | kendisi eşler (yöntem), bileşke, bırak | ≤1 |
+Varyant havuzu (özgün, belirsizlik denetimli): x 11/5, y 7/12, x 6/13, y 16/9.
+
+## 7. Hata → dünya geri bildirimi
+| Kod | Tetik (bileşke tahmini) | Dünyada | Açıklama | Onarım seviyesi |
+|---|---|---|---|---|
+| E_OPP_ADD | büyüklük = a+b | hayalet sandık çok hızlı aynı yöne fırlar, gerçek sandık yavaş gider; toplanan bloklar kırmızı | zıt yönlüde büyükten küçük çıkarılır | L11 |
+| E_OPP_DIR | büyüklük doğru, yön ters | hayalet ters yöne kayar, sandık öbür yöne | bileşke büyük kuvvetin yönündedir | L06 (E_DIRLINE) |
+| E_OPP_IGNORE | büyüklük = büyük kuvvet | hayalet fazla hızlanır; küçük ok yanıp söner | karşı halat da çekiyor; onu yok sayamazsın | L11 |
+| E_UNBAL_START | 0 tahmini, kuvvetler eşit değil | hayalet yerinde kalır, gerçek sandık kayar | kuvvetler eşit değil → dengelenmemiş → hareket başlar | L20 |
+| E_OPP_CALC | diğer | hayalet farklı hızda | blokları çift çift eşle, kalanı say | L11 |
+Ceza yok: can/puan düşmez; rehberli aşamada sandık geri gelir ve eşleme yardımı parlar.
+
+## 8. Sürpriz/keşif
+Vinçte bileşke aşağıysa yük yumuşak minderin içine gömülür; halat çekmede kaybeden takım buzda kayarak sürüklenir;
+kar yağışı; kamerayı döndürünce tribündeki penguen maskotu. Öğretimi bölmez (bırak sonrası ≤2,5 sn).
+
+## 9. Juice (reduced-motion'da sade: anında son konum, parçacık yok)
+Blok yerleşince "tık"; eşleşen blok çifti küçük kar patlaması + "pop"; Bırak'ta düdük, halat gerilmesi; kayışta buz
+kıvılcımı ve iz noktaları; doğruda takım `emote-yes`, Ece alkış, kupa çanı; yanlışta Ece `emote-no` + yumuşak "hımm" sesi.
+
+## 10. Ses ve sanat
+3D nesneler **CC0 glTF** (Kenney Platformer Kit: sandık, çit, bayrak, karlı çam, kar blokları; Conveyor Kit: vinç kulesi;
+Toy Car Kit: bitiş kapısı; Mini Characters: çocuklar + Ece). Kodla yalnız ölçekli öğretim çizimi: kuvvet blok-okları,
+halat, dinamometre, buz zemini gölgelendiricisi, iz noktaları. Gökyüzü: degrade + sis. Ses: WebAudio sentez (dosya yok),
+"Ses: Açık/Kapalı" düğmesi. ART_BRIEF Aşama 2'de codex-imagegen ile kapak + tribün pankartları.
+
+## 11. Transfer ve sınav
+Seviye sonu transfer: aynı yöntem yeni bağlamda (vinç ↔ yatay halat; dilimde 067/068 dikey transfer). L30–31 bağımsız sınav
+**düz sayfa** (oyun alanı yok), farklı sorularla tekrar ölçüm; MEB yuvaları izinli kaynak gelene kadar boş ve gizli.
+
+## 12. Yasaklar
+Süre baskısı, kayıp durumu (`ux.loss: none`), can/kalp/jeton, sohbet, satın alma, reklam, kişisel veri yok; kayıt cihazda.
