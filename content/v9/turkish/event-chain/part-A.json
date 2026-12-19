@@ -3835,7 +3835,7 @@
        },
        {
         "id": "b",
-        "text": "Kenar rafına: Anlatıcı yalnız anlatır, olaylarda yer almaz.",
+        "text": "Kenar rafına: Anlatıcı yalnız başkalarının başından geçenleri anlatır, olaylarda kendisi hiç yer almaz.",
         "error": "E_ELEMENT",
         "why": "Anıda anlatıcı olayları kendisi yaşıyor: 'fark ettim', 'izledim' diyor."
        },
@@ -6720,7 +6720,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Serçe uzak ülkeleri anlatamazsa karıncanın yavrularına aktaracağı bir şey kalmaz; ilk kopan kanca sonrakini de koparır.",
+        "text": "Serçe uzak ülkeleri anlatamaz; karıncanın yavrulara aktaracağı bilgi kalmaz, sonraki kanca da kopar.",
         "correct": true
        },
        {
@@ -6731,7 +6731,7 @@
        },
        {
         "id": "c",
-        "text": "Kışın karınca yuvada konuşmaz.",
+        "text": "Kışın karınca yuvada konuşmaz; uzun kış boyunca uyur, yavrularına hiçbir şey anlatmaz, hikâye orada kopar.",
         "error": "E_RELATION",
         "why": "Metinde karınca kışın yuvasında anlatıyor; kopmanın nedeni anlatacağı bilginin kalmaması."
        }
@@ -7462,7 +7462,7 @@
        },
        {
         "id": "c",
-        "text": "Şahıs: Makinist Selim Usta",
+        "text": "Şahıs: düdüğünü sık sık çalan Makinist Selim Usta",
         "error": "E_RELATION",
         "why": "Selim Usta düdüğü Bulutlu Tepe'ye yaklaşırken çalıyor; olayları biçimlendiren, onun kişiliği değil tepenin sisi."
        }
@@ -7598,7 +7598,7 @@
        },
        {
         "id": "d",
-        "text": "Elif ile Zeynep bir oyunda kavga etmiş.",
+        "text": "Elif ile Zeynep teneffüste oynadıkları bir oyunda kavga etmiş.",
         "error": "E_ASSUME",
         "why": "Kavgadan söz eden tek bir sözcük yok; Elif'in takvime bakınca alnına vurması bir şeyi unuttuğunu fark ettiğini gösteriyor."
        }
@@ -8377,7 +8377,7 @@
        },
        {
         "id": "d",
-        "text": "Veliler limonatayı çok az hazırlamış.",
+        "text": "Veliler sabah limonatayı herkese yetmeyecek kadar çok az hazırlamış.",
         "error": "E_OVERREACH",
         "why": "Hazırlanan miktar hakkında metinde bilgi yok; ipucu havanın 34 derece olması."
        }
@@ -8508,7 +8508,7 @@
        },
        {
         "id": "b",
-        "text": "Mete turnuvanın gününü unutmuş.",
+        "text": "Mete turnuvanın hangi gün ve saatte yapılacağını unutmuş.",
         "error": "E_CAUSE",
         "why": "Kâğıtta 'Sizi buradan izliyorum!' yazıyor; turnuvayı unutan biri onu izlemez."
        },
@@ -8795,7 +8795,7 @@
        },
        {
         "id": "b",
-        "text": "Nesrin Teyze hastalanıp yatağa düşmüş.",
+        "text": "Nesrin Teyze hastalanıp günlerce yatağa düşmüş, evden çıkamıyor.",
         "error": "E_OVERREACH",
         "why": "Hastalığa dair ipucu yok; görseldeki uçak resimli bagaj etiketi ve birikmiş gazeteler evden uzakta olduğunu gösteriyor."
        },
@@ -9112,7 +9112,7 @@
        },
        {
         "id": "c",
-        "text": "Melike sahneye çıkmaktan çekinmiş.",
+        "text": "Melike sahneye çıkıp herkesin önünde tek başına şarkı söylemekten çekinmiş.",
         "error": "E_OVERREACH",
         "why": "Melike soloyu 'haftalardır sabırsızlıkla' bekliyormuş; çekindiğini gösteren ipucu yok."
        },
@@ -9267,7 +9267,7 @@
        },
        {
         "id": "d",
-        "text": "Nurcan o gün önce başka köylere uğramış.",
+        "text": "Nurcan o sabah mektup dağıtmak için önce başka köylere de tek tek uğramış.",
         "error": "E_OVERREACH",
         "why": "Metinde başka köylerden söz eden bir ipucu yok."
        }

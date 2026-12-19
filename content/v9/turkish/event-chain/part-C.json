@@ -3258,7 +3258,7 @@
        },
        {
         "id": "d",
-        "text": "Nilüfer dalgalı denizlerde de yaşayabilir.",
+        "text": "Nilüfer dalgalı denizlerde ve hızlı akan nehirlerde de yaşayabilir.",
         "error": "E_OVERREACH",
         "why": "Metin nilüferin göllerde yetiştiğini söylüyor; denizle ilgili bir ipucu yok."
        }
@@ -3678,7 +3678,7 @@
        },
        {
         "id": "d",
-        "text": "Yarasaların gözleri hiç görmez.",
+        "text": "Yarasaların gözleri hiç görmez; bu küçük hayvanlar doğduklarından beri tamamen kördür.",
         "error": "E_OVERREACH",
         "why": "Metin yarasaların gözleri hakkında hiçbir şey söylemiyor. Ses kullanmaları, göremedikleri anlamına gelmez."
        }
@@ -3927,7 +3927,7 @@
        },
        {
         "id": "c",
-        "text": "Kutunun dibini delinmeye karşı sağlamlaştırmak.",
+        "text": "Kutunun karton dibini ağır şeylere ve delinmeye karşı sağlamlaştırmak.",
         "error": "E_OVERREACH",
         "why": "Kutunun delindiğinden söz edilmiyor; metin kartonun kalınlığını değil 'mat siyah' rengini öne çıkarıyor."
        },
@@ -4058,7 +4058,7 @@
        },
        {
         "id": "b",
-        "text": "Devreye yeni bir pil takılması.",
+        "text": "Devreye eskisinin yerine kutusundan yeni çıkmış dolu bir pil takılması.",
         "error": "E_CONDITION",
         "why": "3. cümlede yeni pil takıldığı hâlde ampul yanmıyor; koşul pil olamaz."
        },
@@ -4401,7 +4401,7 @@
        },
        {
         "id": "d",
-        "text": "Yağmurun bütün suyu denizlerden gelir.",
+        "text": "Yağmurun bütün suyu yalnızca güneşin ısıttığı denizlerden ve okyanuslardan gelir.",
         "error": "E_OVERREACH",
         "why": "Metin göllerden ve ıslak topraktan da söz ediyor; 'bütün' sözü ipucunun ötesine geçiyor."
        }
@@ -4971,7 +4971,7 @@
        },
        {
         "id": "d",
-        "text": "Köyden ayrılıp şehre taşınmak.",
+        "text": "Köydeki evlerinden ayrılıp ailesiyle birlikte büyük bir şehre taşınmak.",
         "error": "E_ASSUME",
         "why": "Metinde taşınmaya dair hiçbir ipucu yok; Emir köyde bir oda hazırlıyor."
        }
@@ -5505,7 +5505,7 @@
        },
        {
         "id": "c",
-        "text": "Cumartesileri babasıyla dere kenarında vakit geçirmek.",
+        "text": "Her cumartesi babasıyla Söğütlü Dere kenarında birlikte uzun uzun vakit geçirmek.",
         "error": "E_PARTIAL",
         "why": "Bu, 2. paragraftaki bir ayrıntı; 1. paragraftaki şişeleri ve 3. paragraftaki meclisi açıklamıyor."
        },
@@ -5899,7 +5899,7 @@
        },
        {
         "id": "c",
-        "text": "Biri tabelaları kızgınlıkla sökmüştü.",
+        "text": "Biri gece patikaya gelip tabelaları kızgınlıkla tek tek sökmüştü.",
         "error": "E_ASSUME",
         "why": "Metinde kızgın birinden söz eden bir ipucu yok; kopan dallar ve yuvarlanan şişe bir insanı göstermiyor."
        },
@@ -6060,7 +6060,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Dedesinden öğrendiği taş kuleleri, bugün patikanın yol ayrımlarına dizilen taş kuleleri biçimlendiriyor.",
+        "text": "Dedesinden öğrendiği taş kuleler, bugün yol ayrımlarına dizilen kuleleri biçimlendiriyor.",
         "correct": true
        },
        {
@@ -6071,7 +6071,7 @@
        },
        {
         "id": "c",
-        "text": "Geçmişteki olay bugünkü hiçbir olayı etkilemiyor; yalnız bir anı.",
+        "text": "Geçmişteki olay bugünkü hiçbir olayı etkilemiyor; o yalnızca güzel bir çocukluk anısı.",
         "error": "E_RELATION",
         "why": "Cemre bugün de dedesi gibi taşları üst üste diziyor ve Barış da ona katılıyor; geçmiş, bugünkü işi biçimlendiriyor."
        }
@@ -6194,7 +6194,7 @@
        },
        {
         "id": "c",
-        "text": "Cemre ilçeden gelecek öğrencilere kızdı.",
+        "text": "Cemre ilçeden gelecek kalabalık öğrenci grubuna içten içe çok kızdı.",
         "error": "E_FEELING",
         "why": "Kızgınlık ipucu yok; Cemre gelecek kalabalığa göre bir düzenleme yapıyor."
        },
@@ -7294,7 +7294,7 @@
        },
        {
         "id": "c",
-        "text": "Yağmurlar o yıl erken bitti.",
+        "text": "Yağmurlar o yıl her zamankinden çok daha erken bitti.",
         "error": "E_ASSUME",
         "why": "5. cümle yağmurların bütün hafta sürdüğünü söylüyor; bu tahmin metinle çelişiyor."
        },
@@ -7807,7 +7807,7 @@
        },
        {
         "id": "b",
-        "text": "Annesi bahçeyi hortumla sulamıştı.",
+        "text": "Annesi sabah erkenden bahçeyi hortumla uzun uzun sulamıştı.",
         "error": "E_CAUSE",
         "why": "Hortum sandalyelere yaprak yığmaz, pencerenin içindeki havluyu ıslatmaz ve kediyi saklanmaya itmez; bu neden ipuçlarının hepsini açıklamıyor."
        },
@@ -7927,7 +7927,7 @@
        },
        {
         "id": "c",
-        "text": "Ferit tarafından yeniden sulanmıştı",
+        "text": "Ferit tarafından pazartesi sabahı yeniden sulanmıştı",
         "error": "E_ASSUME",
         "why": "Pazartesi Ferit'in sulama yaptığına dair bir ipucu yok."
        },
@@ -8043,7 +8043,7 @@
        },
        {
         "id": "c",
-        "text": "Mina'nın yanında oturmak istemiyordu.",
+        "text": "Mina'nın yanında oturmak istemiyor, ondan uzak durmak istiyordu.",
         "error": "E_CHAR_AIM",
         "why": "Metinde Arda'nın Mina'dan uzak durmak istediğine dair bir ipucu yok; ipuçları Mina'nın rahatsızlığını gösteriyor."
        },
@@ -8334,7 +8334,7 @@
        },
        {
         "id": "b",
-        "text": "Kar yağar ve okul tatil edilir.",
+        "text": "Kar yağmaya başlar, okul tatil edilir ve herkes evine gönderilir.",
         "error": "E_POSSIBILITY",
         "why": "Kar ya da tatil için hiçbir ipucu yok; olası olanı aşıp kesin ve büyük bir sonuç kuruyor."
        },
@@ -8452,7 +8452,7 @@
        },
        {
         "id": "d",
-        "text": "Penguenler soğuğu hiç hissetmez.",
+        "text": "Penguenler kalın tüyleri olduğu için kışın soğuğu hiç hissetmez.",
         "error": "E_OVERREACH",
         "why": "Metin dıştakilerin üşüdüğünü söylüyor (4); bu çıkarım metinle çelişiyor."
        }

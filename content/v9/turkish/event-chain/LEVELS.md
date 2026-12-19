@@ -156,7 +156,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anlatıcı) · secim
     - ✔ Kadroya: Taş duvara dokunan, balonları izleyen kişi o; anlatıcı olaylarda rol alıyor.
-    - ✘ Kenar rafına: Anlatıcı yalnız anlatır, olaylarda yer almaz. — `E_ELEMENT`: Anıda anlatıcı olayları kendisi yaşıyor: 'fark ettim', 'izledim' diyor.
+    - ✘ Kenar rafına: Anlatıcı yalnız başkalarının başından geçenleri anlatır, olaylarda kendisi hiç yer almaz. — `E_ELEMENT`: Anıda anlatıcı olayları kendisi yaşıyor: 'fark ettim', 'izledim' diyor.
     - ✘ Mekân istasyonuna: Anlatıcı olayların geçtiği evde yaşıyor. — `E_ELEMENT`: Anlatıcı bir kişidir; mekân olayların geçtiği yerdir.
   - Adım 2 (Harita) · eslestirme
     - **Şahıs/varlık kadrosu** ← anlatıcı (ben); babam; Fatma Teyze
@@ -643,9 +643,9 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.13
     - ✘ Kuş kanatlarını açıp güneye doğru yüksel… / Kopar = ✘ — `E_RELATION`: Güneye yükselmek leyleğin göç yolculuğunun devamı; köyünde kalan serçe yola çıkmaz.
     - ✘ Karınca kuşa çiy suyu getirir.… / Kopar = ✔ — `E_RELATION`: Karınca yorgun bir kuşa çiy suyu serçe için de getirebilir; bu olay kuşun göçmen olmasına bağlı değil.
   - Adım 2 (Zincirleme kopma) · secim
-    - ✔ Serçe uzak ülkeleri anlatamazsa karıncanın yavrularına aktaracağı bir şey kalmaz; ilk kopan kanca sonrakini de koparır.
+    - ✔ Serçe uzak ülkeleri anlatamaz; karıncanın yavrulara aktaracağı bilgi kalmaz, sonraki kanca da kopar.
     - ✘ Karıncanın yavruları yoktur. — `E_RELATION`: Değişen unsur kuş; karıncanın ailesi değişmedi.
-    - ✘ Kışın karınca yuvada konuşmaz. — `E_RELATION`: Metinde karınca kışın yuvasında anlatıyor; kopmanın nedeni anlatacağı bilginin kalmaması.
+    - ✘ Kışın karınca yuvada konuşmaz; uzun kış boyunca uyur, yavrularına hiçbir şey anlatmaz, hikâye orada kopar. — `E_RELATION`: Metinde karınca kışın yuvasında anlatıyor; kopmanın nedeni anlatacağı bilginin kalmaması.
   - 🚂 **Bağ:** “Göç yolundaki leylek tarlaya konar.” —[şahıs]→ “Leylek denizlerin ötesini anlatır.” · Kalkış: Tren tarlaya konan göçmen leyleği taşır; leylek kanadını açar ve vagon duvarında denizlerin ötesindeki bataklıklar belirir.
     - ✘ “Göç yolundaki leylek tarlaya konar.” —[şahıs]→ “Karınca buğday taşırken uzak ülkeleri sorar.” — `E_RELATION`: Karıncanın buğday taşıması kuşun göçmen olmasına bağlı değil.
     - ✘ “Leylek denizlerin ötesini anlatır.” —[şahıs]→ “Göç yolundaki leylek tarlaya konar.” — `E_RELATION`: Uzak ülkeleri anlatmak kuşu göçmen yapmaz; kanca kişiden olaya bakar.
@@ -774,7 +774,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.13
   - Adım 1 (Unsur) · secim
     - ✔ Mekân: yoğun sisle kaplanan Bulutlu Tepe Durağı
     - ✘ Zaman: bir sabah — `E_RELATION`: 'Bir sabah' olayın zamanı; düdüğün her dakika çalınmasını ve Zehra'nın sese yürümesini sağlayan, tepenin sisi.
-    - ✘ Şahıs: Makinist Selim Usta — `E_RELATION`: Selim Usta düdüğü Bulutlu Tepe'ye yaklaşırken çalıyor; olayları biçimlendiren, onun kişiliği değil tepenin sisi.
+    - ✘ Şahıs: düdüğünü sık sık çalan Makinist Selim Usta — `E_RELATION`: Selim Usta düdüğü Bulutlu Tepe'ye yaklaşırken çalıyor; olayları biçimlendiren, onun kişiliği değil tepenin sisi.
   - Adım 2 (Makasçı Defteri) · yazma
     - **Alanlar:** Unsur ve kanıtı (metinden) | Bu unsura bağlı olay | Unsur değişseydi bu olay nasıl kopardı?
     - **Beklenen:** Unsur: Bulutlu Tepe'yi sonbaharda yoğun bir sis kaplar; 'peronun öbür ucu görünmezdi' (2. cümle). Olay: Selim Usta düdüğü her dakika çalar, Zehra da düdük sesini duyup sese doğru yürür ve kuzusunu peronda bulur. Kopma: Durak açık havalı bir ovada olsaydı Zehra peronu görür, düdük her dakika çalınmazdı; Zehra'yı perona götüren ses kancası kopardı.
@@ -807,7 +807,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
     - ✔ Elif, Zeynep'in pazartesi olan doğum gününü kutlamayı unutmuş.
     - ✘ Zeynep yol boyunca Elif'e tek söz etmemiş. — `E_LITERAL`: Bu 2. cümlede yazıyor; gri vagon. Hayalet vagon, Zeynep'in neden konuşmadığıdır.
     - ✘ Zeynep o sabah çok uykusuzmuş. — `E_OVERREACH`: Metinde Zeynep'in uykusuz olduğunu gösteren hiçbir ipucu yok; takvim başka bir şeyi gösteriyor.
-    - ✘ Elif ile Zeynep bir oyunda kavga etmiş. — `E_ASSUME`: Kavgadan söz eden tek bir sözcük yok; Elif'in takvime bakınca alnına vurması bir şeyi unuttuğunu fark ettiğini gösteriyor.
+    - ✘ Elif ile Zeynep teneffüste oynadıkları bir oyunda kavga etmiş. — `E_ASSUME`: Kavgadan söz eden tek bir sözcük yok; Elif'in takvime bakınca alnına vurması bir şeyi unuttuğunu fark ettiğini gösteriyor.
   - Adım 2 (Ön bilgi) · secim
     - ✔ Takvimde bir adın yanına çizilen pasta, o kişinin doğum gününü hatırlatır; yakın arkadaşı doğum gününü unutunca insan kırılabilir.
     - ✘ Servisle okula giden öğrenciler genellikle yan yana oturur. — `E_KNOWLEDGE`: Bu bilgi doğru olabilir ama takvimdeki pastayı Zeynep'in susmasına bağlamıyor.
@@ -946,7 +946,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
     - ✔ Sıcakta susayan pek çok kişi limonata içmeye gelmiş.
     - ✘ Limonata tezgâhı öğle olmadan boşalmış. — `E_LITERAL`: Bu 3. cümlede yazıyor; neden değil, açıklanması gereken olay.
     - ✘ Limonata kimsenin hoşuna gitmemiş, dökülmüş. — `E_ASSUME`: Limonatanın beğenilmediğine dair hiçbir ipucu yok; öğleden sonra soğuk su getirilmesi içecek ihtiyacının sürdüğünü gösteriyor.
-    - ✘ Veliler limonatayı çok az hazırlamış. — `E_OVERREACH`: Hazırlanan miktar hakkında metinde bilgi yok; ipucu havanın 34 derece olması.
+    - ✘ Veliler sabah limonatayı herkese yetmeyecek kadar çok az hazırlamış. — `E_OVERREACH`: Hazırlanan miktar hakkında metinde bilgi yok; ipucu havanın 34 derece olması.
   - Adım 2 (Makasçı Defteri) · yazma
     - **Alanlar:** Kanıt (metinden) | Ön bilgim | Çıkarımım
     - **Beklenen:** Kanıt: 'Termometreler dün gölgede 34 dereceyi gösterdi.' Ön bilgim: Çok sıcak havada insanlar daha çok susar ve serin bir içecek ister. Çıkarımım: Sıcakta susayan pek çok kişi limonata içmeye geldi ve tezgâh öğle olmadan boşaldı.
@@ -977,7 +977,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
     - ✔ Mete'nin bacağı incinmiş, turnuvaya gelemeyecek durumdaymış.
-    - ✘ Mete turnuvanın gününü unutmuş. — `E_CAUSE`: Kâğıtta 'Sizi buradan izliyorum!' yazıyor; turnuvayı unutan biri onu izlemez.
+    - ✘ Mete turnuvanın hangi gün ve saatte yapılacağını unutmuş. — `E_CAUSE`: Kâğıtta 'Sizi buradan izliyorum!' yazıyor; turnuvayı unutan biri onu izlemez.
     - ✘ Mete'nin bacağı alçılıymış. — `E_LITERAL`: Bu 4. cümlede yazıyor; ipucudur. Hayalet vagon, bu ipucunun ne anlama geldiğidir.
     - ✘ Mete satranç oynamayı bırakmış. — `E_CAUSE`: Fotoğrafta kucağında satranç tahtası var; oyunu bırakmamış.
   - Adım 2 (Ön bilgi) · secim
@@ -1030,7 +1030,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
     - ✔ Nesrin Teyze birkaç günlüğüne yolculuğa çıkmış, evde değil.
-    - ✘ Nesrin Teyze hastalanıp yatağa düşmüş. — `E_OVERREACH`: Hastalığa dair ipucu yok; görseldeki uçak resimli bagaj etiketi ve birikmiş gazeteler evden uzakta olduğunu gösteriyor.
+    - ✘ Nesrin Teyze hastalanıp günlerce yatağa düşmüş, evden çıkamıyor. — `E_OVERREACH`: Hastalığa dair ipucu yok; görseldeki uçak resimli bagaj etiketi ve birikmiş gazeteler evden uzakta olduğunu gösteriyor.
     - ✘ Nesrin Teyze sardunyalarını artık sevmiyor. — `E_ASSUME`: Metinde bunu gösteren hiçbir şey yok; her sabah suladığı çiçeklerini birden sevmemesi için bir ipucu bulunmuyor.
     - ✘ Sardunyaların yaprakları sararmış. — `E_LITERAL`: Bu 2. cümlede yazıyor; nedeni aranan olaylardan biri.
   - Adım 2 (Ön bilgi) · secim
@@ -1086,7 +1086,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
   - Adım 1 (Vagon) · secim
     - ✔ Melike'nin sesi, önceki gece fazla zorlandığı için yorulmuş.
     - ✘ Melike solosunun sözlerini unutmuş. — `E_CAUSE`: Prova başlamadan sözleri bir kez daha okumuş; üstelik sözleri unutan birinin sesi kısılmaz.
-    - ✘ Melike sahneye çıkmaktan çekinmiş. — `E_OVERREACH`: Melike soloyu 'haftalardır sabırsızlıkla' bekliyormuş; çekindiğini gösteren ipucu yok.
+    - ✘ Melike sahneye çıkıp herkesin önünde tek başına şarkı söylemekten çekinmiş. — `E_OVERREACH`: Melike soloyu 'haftalardır sabırsızlıkla' bekliyormuş; çekindiğini gösteren ipucu yok.
     - ✘ Melike'nin sesi kısık bir hışırtı gibi çıkmış. — `E_LITERAL`: Bu 3. cümlede yazıyor; açıklanması gereken olay, hayalet vagon değil.
   - Adım 2 (Ön bilgi) · secim
     - ✔ Saatlerce yüksek sesle şarkı söyleyip bağıran birinin sesi yorulur, ertesi gün kısılabilir.
@@ -1114,7 +1114,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
     - ✔ Nurcan yolda, dizine kadar gelen bir suyun içinden yürüyerek geçmek zorunda kalmış.
     - ✘ Nurcan'ın bisikleti bozulmuş. — `E_CAUSE`: Bisiklet yolda ilerliyor; bozulduğunu gösteren ipucu yok. Islak paçalar ve başta taşınan çanta sudan geçildiğini gösteriyor.
     - ✘ Nurcan'ın pantolonunun paçaları dizine kadar ıslakmış. — `E_LITERAL`: Bu 3. cümledeki sahne yönergesinde yazıyor; ipucudur, hayalet vagon değil.
-    - ✘ Nurcan o gün önce başka köylere uğramış. — `E_OVERREACH`: Metinde başka köylerden söz eden bir ipucu yok.
+    - ✘ Nurcan o sabah mektup dağıtmak için önce başka köylere de tek tek uğramış. — `E_OVERREACH`: Metinde başka köylerden söz eden bir ipucu yok.
   - Adım 2 (Makasçı Defteri) · yazma
     - **Alanlar:** Kanıt (metinden) | Ön bilgim | Çıkarımım
     - **Beklenen:** Kanıt: 'Nurcan'ın pantolonunun paçaları dizine kadar ıslaktır.' ve 'çantamı başımın üstünde taşıdım'. Ön bilgim: İnsan derin bir sudan yürüyerek geçerken eşyası ıslanmasın diye onu başının üstüne kaldırır; dizine kadar ıslanan biri o yükseklikte bir sudan geçmiştir. Çıkarımım: Nurcan yolda dizine kadar gelen bir suyun içinden yürüyerek geçmek zorunda kaldı ve bu onu geciktirdi.
@@ -1260,7 +1260,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
     - ✔ İnsanlar yokken kendilerine yardım edeni öğrenince ona teşekkür etmek ister.
   - Adım 2 (Vagon) · secim
     - ✘ Asansör onarılınca Saniye Hanım komşularını dolaşmaya başlamıştı. — `E_SEQUENCE`: Asansör yalnız kurabiyeden önce onarıldı; Saniye Hanım kurabiyeyi bütün komşulara değil, Kerem'e götürdü.
-    - ✘ Saniye Hanım'ın kızı ona kurabiye göndermişti. — `E_OVERREACH`: Kurabiyenin nereden geldiğine dair metinde hiçbir ipucu yok.
+    - ✘ Saniye Hanım'ın şehir dışındaki kızı ona bir kutu kurabiye göndermişti. — `E_OVERREACH`: Kurabiyenin nereden geldiğine dair metinde hiçbir ipucu yok.
     - ✔ Saniye Hanım, yokken çiçeklerini sulayanın Kerem olduğunu anlamıştı.
   - 🚂 **Bağ:** “Asansör onarılır.” —[sonra (yalnız sıra)]→ “Saniye Hanım Kerem'e kurabiye götürür.” · Kalkış: Tren asansör vagonundan kurabiye vagonuna yalnız sırayla geçer.
     - ✘ “Asansör onarılır.” —[neden]→ “Saniye Hanım Kerem'e kurabiye götürür.” — `E_SEQUENCE`: Asansör kurabiyeden önce onarıldı ama Saniye Hanım'ı Kerem'in kapısına götüren o değildi.
@@ -1445,7 +1445,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
 - **Kanıt:** cümle [2, 3, 4] — “uyku tulumumun ayak tarafı soğuk ve ağırdı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
-    - ✘ Çadır gece rüzgârda devrilmişti. — `E_RESULT`: Mektupta rüzgârdan söz edilmiyor; çocuklar çadırda sabaha kadar uyumuş ve akşam onu taşımışlar.
+    - ✘ Çadır gece esen sert rüzgârda devrilmiş, çocuklar sabaha kadar dışarıda kalmıştı. — `E_RESULT`: Mektupta rüzgârdan söz edilmiyor; çocuklar çadırda sabaha kadar uyumuş ve akşam onu taşımışlar.
     - ✔ Alçak yerde biriken yağmur suyu çadırın içine girmiş, tulumları ıslatmıştı.
     - ✘ Tulumlar iplere asıldı. — `E_LITERAL`: Bu, 5. cümlede zaten yazılı; çıkarım değil.
   - Adım 2 (Makasçı Defteri) · yazma
@@ -1509,7 +1509,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
     - ✔ Ayrı ayrı yazılmış büyük harfler, karışık bir el yazısından daha kolay okunur.
   - Adım 2 (Vagon) · secim
     - ✔ Zeynep, Nil'in onun el yazısını okumakta zorlandığını hatırlıyordu.
-    - ✘ Zeynep, Nil'le aradaki küslüğü bitirmek istiyordu. — `E_CHAR_AIM`: Bu, bütün zarfın amacı; ileriye bakıyor. Soru, bu tek davranışı, yani büyük harfleri seçmesini doğuran durumu soruyor.
+    - ✘ Zeynep, Nil'le aralarındaki küslüğü bir an önce bitirmek istiyordu. — `E_CHAR_AIM`: Bu, bütün zarfın amacı; ileriye bakıyor. Soru, bu tek davranışı, yani büyük harfleri seçmesini doğuran durumu soruyor.
     - ✘ Zeynep'in kalemi yalnız büyük harf yazabiliyordu. — `E_OVERREACH`: Metinde kalemle ilgili hiçbir ipucu yok; bu, dayanaksız bir çıkarım.
   - 🚂 **Bağ:** [hayalet vagon x] —[davranış sebebi]→ “Zeynep notu harfleri ayırarak büyük harflerle yazar.” · Kalkış: Tren geçen aya geri sarar: ters çevrilmiş bir kâğıt ve gülen Nil görünür; sonra büyük harfli not parlar.
     - ✘ [hayalet vagon x] —[kahramanın amacı]→ “Zeynep notu harfleri ayırarak büyük harflerle yazar.” — `E_CHAR_AIM`: Vagon geçmişteki bir durumu anlatıyor; Zeynep'in ulaşmak istediği şey değil. Bu, davranış sebebi rafının kartı.
@@ -1587,7 +1587,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
   - Adım 2 (Vagon) · secim
     - ✔ Bulut, Ada'yla onun anlayacağı dilde konuşup arkadaş olmak istiyordu.
     - ✘ Bulut, Ada'yı her sabah servis durağında görüyordu. — `E_CHAR_AIM`: Bu, Bulut'un ulaşmak istediği bir şey değil, zaten var olan bir durum; üstelik 2. cümlede yazılı.
-    - ✘ Bulut ileride işaret dili öğretmeni olmak istiyordu. — `E_OVERREACH`: Metinde Bulut'un meslek seçimine dair ipucu yok; çalıştığı sözler tek bir kişiye, Ada'ya yönelik.
+    - ✘ Bulut ileride işaret dili öğretmeni olup işitme engelli çocuklara ders vermek istiyordu. — `E_OVERREACH`: Metinde Bulut'un meslek seçimine dair ipucu yok; çalıştığı sözler tek bir kişiye, Ada'ya yönelik.
     - ✘ Bulut aynanın karşısında hareketleri tekrar etti. — `E_LITERAL`: Bu, 4. cümlede zaten yazılı; açıklanması gereken davranışın kendisi.
   - 🚂 **Bağ:** [hayalet vagon x] —[kahramanın amacı]→ “Bulut aynanın karşısında işaret dili çalışır.” · Kalkış: Tren servis durağına varır; iki çocuğun elleri aynı 'Günaydın' hareketini yapar.
     - ✘ [hayalet vagon x] —[davranış sebebi]→ “Bulut aynanın karşısında işaret dili çalışır.” — `E_CHAR_AIM`: Vagon Bulut'un ulaşmak istediği şeyi söylüyor; onu davranışa iten geçmişteki bir durumu değil.
@@ -1608,7 +1608,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
 - **Kanıt:** cümle [4, 5, 6] — “sokağın başına bakardı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
-    - ✘ Rıza Bey işini erkenden bitirip eve dönmek istiyordu. — `E_CHAR_AIM`: Bu bir amaç kartı ve söyleşide dayanağı yok; soru, Rıza Bey'i bu düzene yönelten durumu soruyor.
+    - ✘ Rıza Bey işini her sabah erkenden bitirip bir an önce evine dönmek istiyordu. — `E_CHAR_AIM`: Bu bir amaç kartı ve söyleşide dayanağı yok; soru, Rıza Bey'i bu düzene yönelten durumu soruyor.
     - ✘ O evde Hayriye Teyze otururdu. — `E_LITERAL`: Bu, 3. cümlede zaten yazılı; sebebi taşıyan çıkarım değil.
     - ✔ Rıza Bey, Hayriye Teyze'nin oğlundan gelecek mektubu her sabah sabırsızlıkla beklediğini biliyordu.
   - Adım 2 (Makasçı Defteri) · yazma
@@ -1645,7 +1645,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
     - ✔ Heyecanlanan ya da tedirgin olan birinin avuçları terler; derin nefes alarak sakinleşmeye çalışır.
     - ✘ Törenler genellikle sabah saatlerinde yapılır. — `E_KNOWLEDGE`: Törenin saati ipucuyla bağlantısız; ipucu Melis'in bedeninde görülen işaretler.
   - Adım 2 (Vagon) · secim
-    - ✘ Melis her zaman utangaç bir çocuktur. — `E_FEELING`: Tek bir anı anlatan ipucundan kalıcı bir özellik çıkmaz; Melis sonunda konuşmasını gülümseyerek bitiriyor.
+    - ✘ Melis her zaman utangaç ve çekingen bir çocuktur. — `E_FEELING`: Tek bir anı anlatan ipucundan kalıcı bir özellik çıkmaz; Melis sonunda konuşmasını gülümseyerek bitiriyor.
     - ✔ Melis o anda çok heyecanlı ve tedirgindi.
     - ✘ Melis konuşmasını yazmayı unutmuştu. — `E_OVERREACH`: Konuşma kâğıdı Melis'in elinde; unuttuğuna dair ipucu yok.
     - ✘ Melis kâğıdı üçüncü kez katlayıp açtı. — `E_LITERAL`: Bu, 1. cümlede zaten yazılı; duygu değil, duyguyu gösteren ipucu.
@@ -1700,7 +1700,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
     - ✔ kalıcı özellik
   - Adım 2 (Vagon) · secim
     - ✘ Barış o anda çok sevinçliydi. — `E_FEELING`: Hem yanlış raf hem dayanaksız: sayı rakibe yazıldı, kupa gitti; sevince dair ipucu yok.
-    - ✘ Barış takımın en iyi oyuncusudur. — `E_OVERREACH`: Tek bir dokunuştan oyunculuk düzeyi çıkmaz; metin Barış'ın ne kadar iyi oynadığını söylemiyor.
+    - ✘ Barış takımın en iyi ve en hızlı oyuncusudur. — `E_OVERREACH`: Tek bir dokunuştan oyunculuk düzeyi çıkmaz; metin Barış'ın ne kadar iyi oynadığını söylemiyor.
     - ✔ Barış, kaybedecek olsa da doğruyu söyleyen dürüst biridir.
     - ✘ Barış elini kaldırdı. — `E_LITERAL`: Bu, 4. cümlede zaten yazılı; özellik değil, özelliği gösteren davranış.
   - 🚂 **Bağ:** [hayalet vagon x] —[belirli özellik]→ “Barış elini kaldırıp topun ona değdiğini söyler.” · Kalkış: Tren sahaya varır; Barış'ın kaldırdığı elin üstünde bir terazi dengelenir.
@@ -1754,7 +1754,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8
     - ✘ Ozan o anda kadına kızgındı. — `E_FEELING`: Hem yanlış raf hem dayanaksız: Ozan kadına koltuğunu veriyor; kızgınlığa dair ipucu yok.
     - ✔ Ozan, oturmaya kendisinden çok bastonlu kadının ihtiyacı olduğunu düşündü.
     - ✘ Ozan her zaman yardımsever biridir. — `E_FEELING`: Soru o anki düşünceyi soruyor; ayrıca tek bir andan 'her zaman' diye kalıcı özellik çıkmaz.
-    - ✘ Ozan kadını tanıyordu ve ona ayıp olmasından çekindi. — `E_OVERREACH`: Metinde Ozan'ın kadını tanıdığına dair hiçbir ipucu yok.
+    - ✘ Ozan kadını eskiden mahalleden tanıyordu ve ona ayıp olmasından çekindi. — `E_OVERREACH`: Metinde Ozan'ın kadını tanıdığına dair hiçbir ipucu yok.
   - 🚂 **Bağ:** [hayalet vagon x] —[anlık düşünce]→ “Ozan bastona ve çantasına bakar.” · Kalkış: Tren sallanan otobüse biner; balonun içinde baston ile çanta terazide tartılır, terazi bastondan yana iner.
     - ✘ [hayalet vagon x] —[anlık duygu]→ “Ozan bastona ve çantasına bakar.” — `E_FEELING`: Bu balon bir duygu değil, düşünce: Ozan iki durumu karşılaştırıyor.
     - ✘ [hayalet vagon x] —[belirli özellik]→ “Ozan bastona ve çantasına bakar.” — `E_FEELING`: Soru o anki düşünceyi soruyor; kalıcı özellik rafı yanlış.
@@ -1816,7 +1816,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
   - Adım 2 (Kopma testi) · secim
     - ✔ Akasya Sokağı bugün de yerinde dursaydı, çocuklar ertesi sabah parka değil sokağa giderdi.
     - ✘ Haritayı Ela yerine başka bir kulüp üyesi incelese, çocuklar parka gitmezdi. — `E_RELATION`: İnceleyen kişi değişse de harita aynı yeri gösterirdi; çocukları parka götüren, sokağın yerinde parkın olmasıdır.
-    - ✘ Zarf dolabın arkasında değil masanın üstünde bulunsaydı, çocuklar parka gitmezdi. — `E_RELATION`: Zarfın bulunduğu yer, adresin bugün nerede olduğunu değiştirmez; parka gidiş sokağın yerinde parkın olmasına bağlı.
+    - ✘ Zarf dolabın arkasında değil de masanın üstünde bulunsaydı, çocuklar ertesi sabah parka gitmezdi. — `E_RELATION`: Zarfın bulunduğu yer, adresin bugün nerede olduğunu değiştirmez; parka gidiş sokağın yerinde parkın olmasına bağlı.
   - 🚂 **Bağ:** “Akasya Sokağı'nın yerinde artık bir park vardır.” —[mekân]→ “Yusuf ile Ela parkta Cemal Amca'yı bulur.” · Kalkış: Tren eski haritadan bugünkü parka geçer; çeşmenin başında Cemal Amca el sallar.
     - ✘ “Akasya Sokağı'nın yerinde artık bir park vardır.” —[sonra (yalnız sıra)]→ “Yusuf ile Ela parkta Cemal Amca'yı bulur.” — `E_RELATION`: Park yalnız önce gelen bir bilgi değil; çocuklar adresi parkta aradıkları için oraya gittiler. Bu bağ mekân bağı.
     - ✘ “Akasya Sokağı'nın yerinde artık bir park vardır.” —[zaman]→ “Yusuf ile Ela parkta Cemal Amca'yı bulur.” — `E_ELEMENT`: Park bir 'ne zaman?' cevabı değil, 'nerede?' cevabı.
@@ -1864,7 +1864,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
     - ✘ Fotoğraflar kâğıda basılınca daha uzun dayanır. — `E_KNOWLEDGE`: Bu bilgi ipucuyla bağlantısız; ipucu kartların sırayla yazılıp numaralanması.
     - ✔ Karışık bir olayı birine anlatacak kişi, olanları sırayla not alıp gösterebileceği şeyleri yanına alır.
   - Adım 2 (Vagon) · secim
-    - ✘ Muhtarlıktaki defterde Fikriye Hanım'ın yeni adresini bulmuşlardı. — `E_CHAR_AIM`: Bu, zaten olmuş bir şey; onları kapıya götüren bir durum olabilir ama ulaşmak istedikleri şey değil.
+    - ✘ Muhtarlıktaki eski defterde Fikriye Hanım'ın bugünkü yeni adresini bulmuşlardı. — `E_CHAR_AIM`: Bu, zaten olmuş bir şey; onları kapıya götüren bir durum olabilir ama ulaşmak istedikleri şey değil.
     - ✔ Fikriye Hanım'a mektubun kırk yıllık yolculuğunu sırasıyla anlatmak istiyorlardı.
     - ✘ Kulüp yarışmasında ödül kazanmak istiyorlardı. — `E_OVERREACH`: Metinde bir yarışmaya ya da ödüle dair hiçbir ipucu yok.
   - 🚂 **Bağ:** [hayalet vagon x] —[kahramanın amacı]→ “Kartlar ve fotoğraf şeffaf dosyaya konur.” · Kalkış: Tren kapının önüne varır; kartlar sırayla açılıp dolaptan kapıya uzanan küçük bir hat çizer.
@@ -1918,7 +1918,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.8, T.O.6.13
   - Adım 2 (Geriye dönen olay) · secim
     - ✔ Fotoğrafı çektirmeleri: 4. cümlede anlatılıyor ama 3. cümledeki taşınmadan önce oldu.
     - ✘ Taşınma: 3. cümlede anlatıldığına göre fotoğraftan önce oldu. — `E_ORDER`: Anlatım sırasını olay sırası sandın; 'taşınmadan önceki akşam' sözü fotoğrafın taşınmadan önce çekildiğini gösteriyor.
-    - ✘ Çay koyma: metin onunla başladığına göre en eski olay odur. — `E_ORDER`: Metin çay masasında başlıyor ama Fikriye Hanım oradan kırk yıl öncesine dönüyor; çay koyma bugünkü bir olay.
+    - ✘ Çay koyma: metin onunla başladığına göre bütün olaylar içinde en eski olay odur. — `E_ORDER`: Metin çay masasında başlıyor ama Fikriye Hanım oradan kırk yıl öncesine dönüyor; çay koyma bugünkü bir olay.
   - 🚂 **Bağ:** “İki kız akasyanın altında fotoğraf çektirip söz verir.” —[sonra (yalnız sıra)]→ “Saadet'in ailesi başka bir şehre taşınır.” · Kalkış: Tren alt raydan geçer: önce akasyanın altındaki fotoğraf, sonra taşınma kamyonu yanar.
     - ✘ “Saadet'in ailesi başka bir şehre taşınır.” —[sonra (yalnız sıra)]→ “İki kız akasyanın altında fotoğraf çektirip söz verir.” — `E_ORDER`: Anlatım sırasına uydun; fotoğraf taşınmadan önceki akşam çekildi. (sinyal: Sinyal: 'Taşınmadan önceki akşam… Makarayı geri sar!')
   - 🪝 **Kanca:** cümle 3, 4
@@ -1974,7 +1974,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
     - ✔ Bir deneyde karşılaştırılan gruplara su gibi öteki şeyler eşit verilir; farkın onlardan gelmemesi istenir.
   - Adım 2 (Vagon) · secim
     - ✔ Bardaklar arasındaki farkın sudan değil, ışıktan geldiğinden emin olmak.
-    - ✘ Kutudaki filizler ince ve uzun olsun diye. — `E_AIM`: Bu, on iki gün sonra görülen sonuç; su verilirken ulaşılmak istenen şey değil.
+    - ✘ Kutudaki filizler daha ince ve uzun boylu olsun diye. — `E_AIM`: Bu, on iki gün sonra görülen sonuç; su verilirken ulaşılmak istenen şey değil.
     - ✘ Öğretmen öyle istediği için. — `E_ASSUME`: Metinde öğretmenin bir isteğinden söz edilmiyor; bu dayanaksız bir varsayım ve amaç değil.
   - 🚂 **Bağ:** [hayalet vagon x] —[amaç]→ “Her bardağa her sabah aynı miktar su verilir.” · Kalkış: Tren altı bardağın önünden geçer; her bardağa eşit iki damla düşer, terazi yalnız ışık ağırlığıyla oynar.
     - ✘ [hayalet vagon x] —[neden]→ “Her bardağa her sabah aynı miktar su verilir.” — `E_AIM`: Vagon su vermeden önce olmuş bir şey değil; su verilirken ulaşılmak istenen şey.
@@ -1997,7 +1997,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
     - ✔ Uzayan bir parçanın önünde boşluk yoksa yanındaki parçayı iter, ikisi de zorlanır.
     - ✘ Metal parçalar ahşap parçalardan daha ağırdır. — `E_KNOWLEDGE`: Ağırlık ipucuyla bağlantısız; ipucu metallerin ısınınca uzaması.
   - Adım 2 (Vagon) · secim
-    - ✘ Arabalar köprüden geçerken ses çıkarsın diye. — `E_AIM`: Ses, dişlerin üzerinden geçerken kendiliğinden ortaya çıkan bir sonuç; mühendislerin ulaşmak istediği şey değil.
+    - ✘ Arabalar köprüden geçerken tıkırdayan hoş bir ses çıkarsın diye. — `E_AIM`: Ses, dişlerin üzerinden geçerken kendiliğinden ortaya çıkan bir sonuç; mühendislerin ulaşmak istediği şey değil.
     - ✔ Köprü parçaları sıcakta uzadığında birbirini sıkıştırıp zarar görmesin diye.
     - ✘ Köprü kışın daha kısa olsun diye. — `E_AIM`: Kışın kısalma metallerin doğal davranışı; dişler bunu sağlamak için değil, bu değişime yer bırakmak için var.
     - ✘ Metaller ısınınca bir miktar uzar. — `E_LITERAL`: Bu, 4. cümlede zaten yazılı; amaç değil, amacı anlamamızı sağlayan ipucu.
@@ -2074,7 +2074,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
     - ✘ Çocuklar suya dokununca şaşırsın diye. — `E_AIM`: Çocukların şaşırması, düzenek çalışınca ortaya çıkan bir sonuç; boyanın amacı değil.
-    - ✘ Boru damdan uzaktan güzel görünsün diye. — `E_OVERREACH`: Metinde görünüşe dair hiçbir ipucu yok; ipuçları suyun soğukluğuyla ilgili.
+    - ✘ Boru damda uzaktan bakanlara daha güzel ve göz alıcı görünsün diye. — `E_OVERREACH`: Metinde görünüşe dair hiçbir ipucu yok; ipuçları suyun soğukluğuyla ilgili.
     - ✔ Boru güneşin ısısını daha çok tutsun, içindeki su ısınsın diye.
   - Adım 2 (Makasçı Defteri) · yazma
     - **Alanlar:** Kanıt (biyografiden): | Ön bilgim: | Çıkarımım:
@@ -2214,7 +2214,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
     - ✔ Hamurdaki maya soğukta çok yavaş çalışır, ılık yerde hamuru kabartır.
   - Adım 2 (Vagon) · secim
     - ✔ Hamurun kabarması için ılık bir yerde beklemesi gerekir.
-    - ✘ Hamurun bir gece beklemesi gerekir. — `E_CONDITION`: Raftaki hamur iki saatte kabardı; bir gece beklemek gerekmedi.
+    - ✘ Hamurun kabarması için buzdolabında bütün bir gece beklemesi gerekir. — `E_CONDITION`: Raftaki hamur iki saatte kabardı; bir gece beklemek gerekmedi.
     - ✘ Hamuru ablasının yoğurması gerekir. — `E_CONDITION`: İki kase de aynı tariften, birlikte yoğruldu; fark yoğuranda değil, kaselerin konduğu yerde.
     - ✘ Balkondaki hamur küçük ve sıkı kaldı. — `E_LITERAL`: Bu, 4. cümlede zaten yazılı; koşul değil, gözlem.
   - 🚂 **Bağ:** [hayalet vagon x] —[koşul]→ “Raftaki hamur kabarır.” · Kalkış: Tren balkondan sobanın yanına taşınan kaseye uğrar; hamur yavaşça kubbe gibi yükselir.
@@ -2238,7 +2238,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
   - Adım 1 (Vagon) · secim
     - ✘ Havanın ısınması gerekir. — `E_CONDITION`: Mart boyunca seranın içi ılıktı (2. cümle) ve çiçekler açtı ama kabak oluşmadı; ılıklık tek başına yetmedi.
     - ✔ Arıların kabak çiçeklerini ziyaret etmesi gerekir.
-    - ✘ Fen öğretmeninin seraya gelmesi gerekir. — `E_ASSUME`: Haberde öğretmenin varlığının kabaklarla ilgisini gösteren bir ipucu yok; öğretmen yalnız arıları gösterdi.
+    - ✘ Fen öğretmeninin her gün seraya gelmesi gerekir. — `E_ASSUME`: Haberde öğretmenin varlığının kabaklarla ilgisini gösteren bir ipucu yok; öğretmen yalnız arıları gösterdi.
   - Adım 2 (Makasçı Defteri) · yazma
     - **Alanlar:** Kanıt (haberden): | Ön bilgim: | Çıkarımım:
     - **Beklenen:** Kanıt: martta sera ılıktı ama pencereler kapalıydı; çiçekler döküldü, kabak oluşmadı. Nisanda pencereler açıldı, çiçeklerin arasında arılar görüldü ve ay sonunda kabaklar belirdi. Ön bilgim: Arılar çiçekten çiçeğe çiçek tozu taşır; kabak gibi bitkilerde meyve oluşması için bu gerekir. Çıkarımım: Kabakların oluşması için arıların çiçekleri ziyaret etmesi gerekir.
@@ -2337,7 +2337,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
     - ✘ Dedem alçak dallara çarşaf örttü. → Metne göre olası — `E_LITERAL`: Bu, 4. cümlede zaten yazılı; ihtimal değil.
   - Adım 2 (Vagon) · secim
     - ✔ Tepedeki dallar o yaz daha az kayısı verebilir.
-    - ✘ Ağaç o yıl hiç kayısı vermeyecek. — `E_POSSIBILITY`: Alçak dallar çarşaflarla korundu; üstelik dondan sonra olacaklar kesin değil. Bu dal hem ipucunu aşıyor hem ihtimali kesinlik sanıyor.
+    - ✘ Ağaç o yıl dallarının hiçbirinde tek bir kayısı bile vermeyecek. — `E_POSSIBILITY`: Alçak dallar çarşaflarla korundu; üstelik dondan sonra olacaklar kesin değil. Bu dal hem ipucunu aşıyor hem ihtimali kesinlik sanıyor.
     - ✘ Sabah termometre eksi beşi gösterdi. — `E_LITERAL`: Bu, 6. cümlede zaten yazılı; ihtimal değil.
   - 🚂 **Bağ:** [hayalet vagon x] —[ihtimal]→ “Sabah termometre eksi beşi gösterir, çimenler kırağılıdır.” · Kalkış: Tren yaz ortasına ilerler; alçak dallarda turuncu kayısılar, tepede seyrek birkaç meyve görünür.
     - ✘ [hayalet vagon x] —[sonuç]→ “Sabah termometre eksi beşi gösterir, çimenler kırağılıdır.” — `E_POSSIBILITY`: Don zararı kesin bir sonuç gibi bağlanamaz; kaç çiçeğin zarar gördüğü bilinmiyor.
@@ -2416,7 +2416,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
 - **Kanıt:** cümle [2, 3, 4] — “üretim yarının altına düştü”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
-    - ✘ Paneller kış boyunca hiç elektrik üretmeyecek. — `E_POSSIBILITY`: Bulutlu günlerde bile üretim yarının altına düştü ama durmadı; bu dal hem ipucuna aykırı hem kesinlik sanıyor.
+    - ✘ Paneller kış boyunca, güneşli günlerde bile, hiç elektrik üretmeyecek. — `E_POSSIBILITY`: Bulutlu günlerde bile üretim yarının altına düştü ama durmadı; bu dal hem ipucuna aykırı hem kesinlik sanıyor.
     - ✔ Kış aylarında panellerin ürettiği elektrik okulun bütün ışıklarına yetmeyebilir.
     - ✘ Bulutlu günlerde üretim yarının altına düştü. — `E_LITERAL`: Bu, 3. cümlede zaten yazılı; ihtimal değil.
   - Adım 2 (Makasçı Defteri) · yazma
@@ -2484,7 +2484,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
     - ✔ Nilüferin yaprakları ve sapı, suda yaşamasına uygun bir yapıdadır.
     - ✘ Nilüferin yaprakları suyun üstünde yüzer. — `E_LITERAL`: Bu, 6. cümlede yazılı bir ayrıntı. Levhaya örneklerin ortak düşüncesi asılır, örneğin kendisi değil.
     - ✘ Kaktüs suyu gövdesinde saklar. — `E_SUPPORT`: Bu, 1. paragrafın örneği. Nilüfer paragrafının levhasına başka paragrafın kartı asılmaz.
-    - ✘ Nilüfer dalgalı denizlerde de yaşayabilir. — `E_OVERREACH`: Metin nilüferin göllerde yetiştiğini söylüyor; denizle ilgili bir ipucu yok.
+    - ✘ Nilüfer dalgalı denizlerde ve hızlı akan nehirlerde de yaşayabilir. — `E_OVERREACH`: Metin nilüferin göllerde yetiştiğini söylüyor; denizle ilgili bir ipucu yok.
   - 🚂 **Bağ:** [hayalet vagon x] —[yardımcı düşünce]→ “Nilüferin yaprakları suyun üstünde yüzer” · Kalkış: Tren gölün üstünden geçer; yapraklar güneşte parlar, dalga gelince sap eğilip yeniden doğrulur.
     - ✘ [hayalet vagon x] —[yardımcı düşünce]→ “Kaktüsün gövdesi suyu haftalarca tutar” — `E_SUPPORT`: Levhayı kaktüsün kartına astın; bu paragrafın örnekleri nilüferi anlatıyor. (sinyal: Sinyal: Yanlış iskele.)
 - **Yanlışta:** E_EVIDENCE → L6: 3. cümle kaktüsün kabuğunu anlatıyor; nilüferin ipuçları 6. ve 7. cümlelerde.; E_KNOWLEDGE → L6: Bu bilgi ipuçlarıyla ilgili değil; paragraf çiçeğin rengini değil yaprağın ve sapın yapısını anlatıyor.; E_LITERAL → L6: Bu, 6. cümlede yazılı bir ayrıntı. Levhaya örneklerin ortak düşüncesi asılır, örneğin kendisi değil.; E_SUPPORT → L16: Bu, 1. paragrafın örneği. Nilüfer paragrafının levhasına başka paragrafın kartı asılmaz.; E_OVERREACH → L6: Metin nilüferin göllerde yetiştiğini söylüyor; denizle ilgili bir ipucu yok.
@@ -2562,7 +2562,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8
     - ✔ Yarasalar karanlıkta yollarını ve avlarını gözleriyle değil, geri dönen sesle bulur.
     - ✘ Yarasalar geceleri uçar, gündüzleri dinlenir. — `E_LITERAL`: 1. cümlede yazılı; üstelik ses ve yankı ayrıntılarını taşımıyor.
     - ✘ Sonar, sesin dönüş süresinden derinliği bulur. — `E_SUPPORT`: Bu, 2. paragrafın ayrıntısı; 1. paragrafın levhası olamaz.
-    - ✘ Yarasaların gözleri hiç görmez. — `E_OVERREACH`: Metin yarasaların gözleri hakkında hiçbir şey söylemiyor. Ses kullanmaları, göremedikleri anlamına gelmez.
+    - ✘ Yarasaların gözleri hiç görmez; bu küçük hayvanlar doğduklarından beri tamamen kördür. — `E_OVERREACH`: Metin yarasaların gözleri hakkında hiçbir şey söylemiyor. Ses kullanmaları, göremedikleri anlamına gelmez.
   - 🚂 **Bağ:** [hayalet vagon x] —[yardımcı düşünce]→ “Yarasa dönen sesi kulaklarıyla yakalar” · Kalkış: Tren karanlık mağaraya girer; ses halkaları duvarlardan döner, tren duvara değmeden kıvrılır ve bir böceği yakalar.
     - ✘ [hayalet vagon x] —[neden]→ “Yarasa dönen sesi kulaklarıyla yakalar” — `E_SUPPORT`: Levha dönen sesin nedeni değil; sesin, yankının ve yakalamanın birlikte gösterdiği düşünce.
 - **Yanlışta:** E_EVIDENCE → L6: 6. cümle sonar cihazını anlatıyor ve 2. paragrafta.; E_LITERAL → L6: 1. cümlede yazılı; üstelik ses ve yankı ayrıntılarını taşımıyor.; E_SUPPORT → L16: Bu, 2. paragrafın ayrıntısı; 1. paragrafın levhası olamaz.; E_OVERREACH → L6: Metin yarasaların gözleri hakkında hiçbir şey söylemiyor. Ses kullanmaları, göremedikleri anlamına gelmez.
@@ -2618,7 +2618,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8, T.O.6.13
   - Adım 3 (Vagon) · secim
     - ✔ Kutunun dibinin güneş ışığını emip daha çok ısınmasını sağlamak.
     - ✘ Kutunun içini daha güzel göstermek. — `E_ASSUME`: Metinde süsle ilgili hiçbir ipucu yok; kutu bir güneş fırını ve ipucu siyah renk ile öğle güneşi.
-    - ✘ Kutunun dibini delinmeye karşı sağlamlaştırmak. — `E_OVERREACH`: Kutunun delindiğinden söz edilmiyor; metin kartonun kalınlığını değil 'mat siyah' rengini öne çıkarıyor.
+    - ✘ Kutunun karton dibini ağır şeylere ve delinmeye karşı sağlamlaştırmak. — `E_OVERREACH`: Kutunun delindiğinden söz edilmiyor; metin kartonun kalınlığını değil 'mat siyah' rengini öne çıkarıyor.
     - ✘ Peynirin ekmeğin üstünde erimesi. — `E_AIM`: Bu, sonunda gerçekleşen ve 6. cümlede yazılı olay. Soru siyah kartonun ne işe yaraması için konduğunu soruyor.
   - 🚂 **Bağ:** [hayalet vagon x] —[amaç]→ “Doruk kutunun dibine siyah karton yapıştırdı” · Kalkış: Tren kutunun içine girer; güneş siyah kartona düşer, kutunun dibi parlar, termometre yükselir.
     - ✘ [hayalet vagon x] —[neden]→ “Doruk kutunun dibine siyah karton yapıştırdı” — `E_AIM`: Kanca 'neden' oldu: Bu, ısınmanın kartonu yapıştırttığını söyler. Isınma kartondan sonra gelecek bir hedefti; kanca 'amaç' olmalı. (sinyal: Sinyal: Isınma kartondan önce değil, sonra geliyor.)
@@ -2644,7 +2644,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8, T.O.6.13
     - ✘ Piller zamanla biter. — `E_KNOWLEDGE`: Bilgi doğru ama 3. cümle yeni pilin de işe yaramadığını gösteriyor; ipucu kılıfta.
   - Adım 3 (Vagon) · secim
     - ✔ Pile ve duya plastik kılıfın değil, çıplak metal telin değmesi.
-    - ✘ Devreye yeni bir pil takılması. — `E_CONDITION`: 3. cümlede yeni pil takıldığı hâlde ampul yanmıyor; koşul pil olamaz.
+    - ✘ Devreye eskisinin yerine kutusundan yeni çıkmış dolu bir pil takılması. — `E_CONDITION`: 3. cümlede yeni pil takıldığı hâlde ampul yanmıyor; koşul pil olamaz.
     - ✘ Nermin Hanım'ın kabloya dokunması. — `E_SEQUENCE`: Öğretmenin dokunuşu ampulden önce oldu ama ampulü yakan o değil; dokunuş yalnız sorunun yerini gösterdi.
     - ✘ Ampulün sarı bir ışık vermesi. — `E_LITERAL`: Bu, 6. cümlede yazılı sonuç; bir olayın kendisi onun koşulu olamaz.
   - 🚂 **Bağ:** [hayalet vagon x] —[koşul]→ “Ampul yandı” · Kalkış: Tren bakır telden geçer; ışıklı halka pile ve duya ulaşır, ampul sarı sarı yanar.
@@ -2704,7 +2704,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.8, T.O.6.13
     - ✔ Su; buhar, bulut ve yağmur biçimine girerek doğada sürekli dolaşır.
     - ✘ Güneş denizleri, gölleri ve ıslak toprağı ısıtır. — `E_LITERAL`: 1. cümlede yazılı ve yolculuğun yalnız ilk adımı.
     - ✘ Cam fanusta suyun yolculuğu izlenebilir. — `E_SUPPORT`: Bu, 2. paragrafın söylediği; 1. paragrafın levhası değil.
-    - ✘ Yağmurun bütün suyu denizlerden gelir. — `E_OVERREACH`: Metin göllerden ve ıslak topraktan da söz ediyor; 'bütün' sözü ipucunun ötesine geçiyor.
+    - ✘ Yağmurun bütün suyu yalnızca güneşin ısıttığı denizlerden ve okyanuslardan gelir. — `E_OVERREACH`: Metin göllerden ve ıslak topraktan da söz ediyor; 'bütün' sözü ipucunun ötesine geçiyor.
   - 🚂 **Bağ:** [hayalet vagon x] —[yardımcı düşünce]→ “Su buhar olup yükselir” · Kalkış: Tren bir halka çizer: buhar yükselir, bulut olur, yağmur yağar ve tren başladığı yere döner.
     - ✘ “Su buhar olup yükselir” —[yardımcı düşünce]→ [hayalet vagon x] — `E_SUPPORT`: Ok ters: Buharın yükselmesi bir ayrıntıdır, levhayı taşır; levha olamaz.
 - **Yanlışta:** E_EVIDENCE → L6: 5. cümle fuardaki fanusu anlatıyor ve 2. paragrafta.; E_LITERAL → L6: 1. cümlede yazılı ve yolculuğun yalnız ilk adımı.; E_SUPPORT → L16: Bu, 2. paragrafın söylediği; 1. paragrafın levhası değil.; E_OVERREACH → L6: Metin göllerden ve ıslak topraktan da söz ediyor; 'bütün' sözü ipucunun ötesine geçiyor.
@@ -2810,7 +2810,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.8, T.O.6.9
     - ✔ Köydeki çocukların okuyacak yeterince kitap bulabileceği bir kitap odası kurmak.
     - ✘ İzmir'deki kuzeniyle mektuplaşmak. — `E_PARTIAL`: Yalnız 2. paragrafa bakınca böyle görünebilir; ama mektup bir araç. 1. paragraftaki kitap azlığı ve 3. paragraftaki raflar amacın başka olduğunu gösteriyor.
     - ✘ Babasıyla raf yapmayı öğrenmek. — `E_PARTIAL`: 3. paragraftaki raflar tek başına bunu düşündürebilir; ama rafların içine ne konduğunu ve kim için konduğunu 1. ve 2. paragraf söylüyor.
-    - ✘ Köyden ayrılıp şehre taşınmak. — `E_ASSUME`: Metinde taşınmaya dair hiçbir ipucu yok; Emir köyde bir oda hazırlıyor.
+    - ✘ Köydeki evlerinden ayrılıp ailesiyle birlikte büyük bir şehre taşınmak. — `E_ASSUME`: Metinde taşınmaya dair hiçbir ipucu yok; Emir köyde bir oda hazırlıyor.
   - 🚂 **Bağ:** [hayalet vagon x] —[kahramanın amacı]→ “Emir kuzeninin okuluna mektup yazdı” · Kalkış: Mektup vagonu yola çıkar; birkaç hafta sonra üç koli köye ulaşır.
     - ✘ [hayalet vagon x] —[sonuç]→ “Emir kuzeninin okuluna mektup yazdı” — `E_AIM`: Kanca 'sonuç' oldu: Kitap odası mektubun kendiliğinden doğurduğu bir şey değil; Emir'in baştan ulaşmak istediği hedef. Mektup bu hedefin araçlarından biri.
   - 🚂 **Bağ:** [hayalet vagon x] —[kahramanın amacı]→ “Emir raflar çakıp kitapları dizdi” · Kalkış: Raflar dolar, küçükler kitap seçer; tren odanın önünde durur.
@@ -2912,7 +2912,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.8, T.O.6.9
   - Adım 2 (Vagon) · secim
     - ✔ Yetkilileri harekete geçirip Söğütlü Dere kıyısının temizlenmesini ve korunmasını sağlamak.
     - ✘ Fotoğraf çekmeyi öğrenmek. — `E_PARTIAL`: Yalnız 2. paragrafa bakınca böyle sanılabilir; ama fotoğraflar sonunda meclise götürülen kanıtlar.
-    - ✘ Cumartesileri babasıyla dere kenarında vakit geçirmek. — `E_PARTIAL`: Bu, 2. paragraftaki bir ayrıntı; 1. paragraftaki şişeleri ve 3. paragraftaki meclisi açıklamıyor.
+    - ✘ Her cumartesi babasıyla Söğütlü Dere kenarında birlikte uzun uzun vakit geçirmek. — `E_PARTIAL`: Bu, 2. paragraftaki bir ayrıntı; 1. paragraftaki şişeleri ve 3. paragraftaki meclisi açıklamıyor.
     - ✘ Çocuk Meclisi başkanı seçilmek. — `E_ASSUME`: Metinde bir seçimden söz edilmiyor; Nehir meclise grafik ve fotoğraflarla gidiyor.
   - 🚂 **Bağ:** [hayalet vagon x] —[kahramanın amacı]→ “Nehir grafiği üyelere gösterdi” · Kalkış: Tren şişelerden defterin sayfalarına, oradan meclis masasına varır; parklar müdürü not alır.
     - ✘ [hayalet vagon x] —[sonuç]→ “Nehir grafiği üyelere gösterdi” — `E_AIM`: Kanca 'sonuç' oldu: Metin derenin sonunda temizlenip temizlenmediğini söylemiyor. Bayrak gerçekleşmiş bir sonucu değil, Nehir'in ulaşmak istediği şeyi gösterir.
@@ -2991,7 +2991,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
   - Adım 3 (Vagon) · secim
     - ✔ Gece patikada çok sert bir rüzgâr esmişti.
     - ✘ Yürüyüş grubu tabelaları devirmişti. — `E_SEQUENCE`: Grup tabelalardan önce geçti ama ziyaretçi defterine tabelaları öven bir not bıraktı. Önce olmak, neden olmak demek değil; dallar ve aynı yöne devrilme başka bir ipucu veriyor.
-    - ✘ Biri tabelaları kızgınlıkla sökmüştü. — `E_ASSUME`: Metinde kızgın birinden söz eden bir ipucu yok; kopan dallar ve yuvarlanan şişe bir insanı göstermiyor.
+    - ✘ Biri gece patikaya gelip tabelaları kızgınlıkla tek tek sökmüştü. — `E_ASSUME`: Metinde kızgın birinden söz eden bir ipucu yok; kopan dallar ve yuvarlanan şişe bir insanı göstermiyor.
     - ✘ İlk üç tabela yerde yatıyordu. — `E_LITERAL`: 3. cümlede yazılı; bu, nedeni aranan olayın kendisi.
   - 🚂 **Bağ:** [hayalet vagon x] —[neden]→ “İlk üç tabela devrildi” · Kalkış: Tren gece patikadan geçer: çamlar uğuldar, dallar kopar, tabelalar aynı yöne yatar, şişe çalılara yuvarlanır.
     - ✘ “Yürüyüş grubu patikadan geçti, tabelaları övdü” —[neden]→ “İlk üç tabela devrildi” — `E_SEQUENCE`: Yürüyüş grubu önce geçti ama tabelaları övdü; önce olmak, neden olmak demek değil. (sinyal: Sinyal: Önce olmak yetmez.)
@@ -3015,9 +3015,9 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
     - ✘ sıra 4 → 1 → 2 → 3 → 5 → 6 — `E_ORDER`: Kartları anlatıldıkları sıraya dizdin. Barış'ın sorusu bugün oluyor; dedeyle tepeye çıkış yıllar önceydi.
     - ✘ Cemre o zamanlar altı yaşındaydı. sıraya alınır — `E_PLOT`: 'Altı yaşındaydı' bir durum bilgisi; kimse bir şey yapmıyor. Olay rayına girmez.
   - Adım 2 (Zaman ve olay) · secim
-    - ✔ Dedesinden öğrendiği taş kuleleri, bugün patikanın yol ayrımlarına dizilen taş kuleleri biçimlendiriyor.
+    - ✔ Dedesinden öğrendiği taş kuleler, bugün yol ayrımlarına dizilen kuleleri biçimlendiriyor.
     - ✘ Dedesiyle yaptığı yürüyüş, tabelaların yeniden çakılmasını biçimlendiriyor. — `E_RELATION`: Kazıkları yeniden çakmanın dedeyle bir ilgisi yok; o, devrilen tabelaların onarımı.
-    - ✘ Geçmişteki olay bugünkü hiçbir olayı etkilemiyor; yalnız bir anı. — `E_RELATION`: Cemre bugün de dedesi gibi taşları üst üste diziyor ve Barış da ona katılıyor; geçmiş, bugünkü işi biçimlendiriyor.
+    - ✘ Geçmişteki olay bugünkü hiçbir olayı etkilemiyor; o yalnızca güzel bir çocukluk anısı. — `E_RELATION`: Cemre bugün de dedesi gibi taşları üst üste diziyor ve Barış da ona katılıyor; geçmiş, bugünkü işi biçimlendiriyor.
   - 🚂 **Bağ:** “Dede yol ayrımlarına taş kuleler koydu” —[sonra (yalnız sıra)]→ “Barış, Cemre'nin taş dizdiğini görüp sordu” · Kalkış: Makara bugüne döner: dedenin taş kuleleri, Barış'ın sorusuyla yeniden görünür.
     - ✘ “Barış, Cemre'nin taş dizdiğini görüp sordu” —[sonra (yalnız sıra)]→ “Dede yol ayrımlarına taş kuleler koydu” — `E_ORDER`: Ok ters: Barış'ın sorusu bugün; dedenin taş kuleleri yıllar önceydi.
 - **Yanlışta:** E_ORDER → L3: Kartları anlatıldıkları sıraya dizdin. Barış'ın sorusu bugün oluyor; dedeyle tepeye çıkış yıllar önceydi.; E_PLOT → L2: 'Altı yaşındaydı' bir durum bilgisi; kimse bir şey yapmıyor. Olay rayına girmez.; E_RELATION → L4: Kazıkları yeniden çakmanın dedeyle bir ilgisi yok; o, devrilen tabelaların onarımı.
@@ -3042,7 +3042,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
   - Adım 3 (Vagon) · secim
     - ✔ Beş okulun öğrencileri kurdelenin önünde toplanırsa dar köprüde birikip sıkışabilir.
     - ✘ Cemre her zaman tedbirli biridir. — `E_FEELING`: Bu, kalıcı bir özellik. Soru, Cemre'nin o anda aklından geçeni soruyor.
-    - ✘ Cemre ilçeden gelecek öğrencilere kızdı. — `E_FEELING`: Kızgınlık ipucu yok; Cemre gelecek kalabalığa göre bir düzenleme yapıyor.
+    - ✘ Cemre ilçeden gelecek kalabalık öğrenci grubuna içten içe çok kızdı. — `E_FEELING`: Kızgınlık ipucu yok; Cemre gelecek kalabalığa göre bir düzenleme yapıyor.
     - ✘ Cemre parmaklarıyla bir şeyler saydı. — `E_LITERAL`: 4. cümlede yazılı; düşünce balonu bu ipucundan çıkardığın şey.
   - 🚂 **Bağ:** [hayalet vagon x] —[anlık düşünce]→ “Cemre köprüye bakıp parmaklarıyla saydı” · Kalkış: Tren dar köprüye yaklaşır, kalabalık köprü başında birikir; kurdele öbür uca taşınınca kalabalık düzlüğe yayılır.
     - ✘ [hayalet vagon x] —[belirli özellik]→ “Cemre köprüye bakıp parmaklarıyla saydı” — `E_FEELING`: Balon 'özellik' rafından seçildi: Bu, Cemre'nin her zaman böyle olduğunu söyler; soru o anı soruyor.
@@ -3240,7 +3240,7 @@ Tema: tekrar · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
   - Adım 2 (Vagon) · secim
     - ✔ Çocuklar artık yağmurlu günlerde de ilk derse yetişebiliyor.
     - ✘ 6-A'ya yeni öğrenciler geldi. — `E_PARTIAL`: Yalnız 7. cümleye bakınca böyle sanılır. 1. paragraf, eskiden yağmurda sıraların boş kaldığını gösteriyor; değişen öğrenci sayısı değil, yetişebilmek.
-    - ✘ Yağmurlar o yıl erken bitti. — `E_ASSUME`: 5. cümle yağmurların bütün hafta sürdüğünü söylüyor; bu tahmin metinle çelişiyor.
+    - ✘ Yağmurlar o yıl her zamankinden çok daha erken bitti. — `E_ASSUME`: 5. cümle yağmurların bütün hafta sürdüğünü söylüyor; bu tahmin metinle çelişiyor.
     - ✘ Yolu okul kendi bütçesiyle yaptırdı. — `E_OVERREACH`: Yolun yapıldığı 6. cümleden çıkarılabilir; ama yolu kimin yaptırdığına dair bir ipucu yok.
   - Adım 3 (Kanıt Kancası) · kanca
     - 🪝 **Kanca:** cümle 2, 5, 7
@@ -3335,7 +3335,7 @@ Tema: sınav · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Vagon) · secim
     - ✔ Gece gök gürültülü, sert bir yağmur yağmıştı.
-    - ✘ Annesi bahçeyi hortumla sulamıştı. — `E_CAUSE`: Hortum sandalyelere yaprak yığmaz, pencerenin içindeki havluyu ıslatmaz ve kediyi saklanmaya itmez; bu neden ipuçlarının hepsini açıklamıyor.
+    - ✘ Annesi sabah erkenden bahçeyi hortumla uzun uzun sulamıştı. — `E_CAUSE`: Hortum sandalyelere yaprak yığmaz, pencerenin içindeki havluyu ıslatmaz ve kediyi saklanmaya itmez; bu neden ipuçlarının hepsini açıklamıyor.
     - ✘ Pamuk hastalanmıştı. — `E_OVERREACH`: Kedinin saklanması tek başına hastalığı göstermez; öbür ipuçlarıyla birlikte başka bir şeyi gösteriyor.
     - ✘ Selim çizmelerini giyip yaprakları süpürdü. — `E_DIRECTION`: Bu, değişikliklerden sonra olan ve onların doğurduğu bir olay; neden olamaz.
   - Adım 2 (Kanıt Kancası) · kanca
@@ -3359,7 +3359,7 @@ Tema: sınav · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
   - Adım 1 (Vagon) · secim
     - ✔ soğuktan donmuş, yaprakları pörsüyüp kararmıştı
     - ✘ her zamankinden çok büyümüştü — `E_RESULT`: Gece sıfırın altındaki hava ve açık pencere fideye iyi gelmez; bu sonuç ipuçlarına aykırı.
-    - ✘ Ferit tarafından yeniden sulanmıştı — `E_ASSUME`: Pazartesi Ferit'in sulama yaptığına dair bir ipucu yok.
+    - ✘ Ferit tarafından pazartesi sabahı yeniden sulanmıştı — `E_ASSUME`: Pazartesi Ferit'in sulama yaptığına dair bir ipucu yok.
     - ✘ açık kalan pencereden kaçmıştı — `E_OVERREACH`: Fideler bir yere gidemez; ipucunun izin vermediği, metne uymayan bir sonuç.
   - Adım 2 (Kanıt Kancası) · kanca
     - 🪝 **Kanca:** cümle 2, 3, 4
@@ -3382,7 +3382,7 @@ Tema: sınav · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
   - Adım 1 (Vagon) · secim
     - ✔ Mina'nın otobüste araç tuttuğunu fark etmişti.
     - ✘ Cam kenarında oturmayı sevmiyordu. — `E_ASSUME`: 1. cümle cam kenarının Arda'nın en sevdiği koltuk olduğunu söylüyor; bu seçenek metinle çelişiyor.
-    - ✘ Mina'nın yanında oturmak istemiyordu. — `E_CHAR_AIM`: Metinde Arda'nın Mina'dan uzak durmak istediğine dair bir ipucu yok; ipuçları Mina'nın rahatsızlığını gösteriyor.
+    - ✘ Mina'nın yanında oturmak istemiyor, ondan uzak durmak istiyordu. — `E_CHAR_AIM`: Metinde Arda'nın Mina'dan uzak durmak istediğine dair bir ipucu yok; ipuçları Mina'nın rahatsızlığını gösteriyor.
     - ✘ Mina'nın yüzü bembeyazdı. — `E_LITERAL`: 2. cümlede yazılı bir ipucu; davranışın sebebi bu ipucundan çıkarılan şey.
   - Adım 2 (İlişki etiketi) · secim
     - ✔ davranış sebebi
@@ -3436,7 +3436,7 @@ Tema: sınav · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
     - ✘ Birazdan yağmur başlar, öğrenciler içeri girer. → Metinde zaten yazılı — `E_POSSIBILITY`: Yağmurun başladığı metinde yazmıyor; ipuçlarından çıkarılan olası bir devam.
   - Adım 2 (Vagon) · secim
     - ✔ Birazdan yağmur başlar, nöbetçi öğretmen öğrencileri içeri çağırır.
-    - ✘ Kar yağar ve okul tatil edilir. — `E_POSSIBILITY`: Kar ya da tatil için hiçbir ipucu yok; olası olanı aşıp kesin ve büyük bir sonuç kuruyor.
+    - ✘ Kar yağmaya başlar, okul tatil edilir ve herkes evine gönderilir. — `E_POSSIBILITY`: Kar ya da tatil için hiçbir ipucu yok; olası olanı aşıp kesin ve büyük bir sonuç kuruyor.
     - ✘ Karıncalar kırıntıları bırakıp dağılır. — `E_OVERREACH`: Karıncalar hakkında havaya bağlı bir ipucu verilmiyor; bu devam metne dayanmıyor.
   - Adım 3 (Kanıt Kancası) · kanca
     - 🪝 **Kanca:** cümle 3, 4
@@ -3460,7 +3460,7 @@ Tema: sınav · Kodlar: T.O.6.8, T.O.6.9, T.O.6.13
     - ✔ İmparator penguenler kışın soğuğa karşı yardımlaşarak birlikte dayanır.
     - ✘ Kümenin ortasındakiler sıcak kalır. — `E_LITERAL`: 3. cümlede yazılı bir ayrıntı.
     - ✘ Erkek penguenler yumurtayı ayaklarının üstünde taşır. — `E_SUPPORT`: Bu, 2. paragrafın ayrıntısı; 1. paragrafın yardımcı düşüncesi olamaz.
-    - ✘ Penguenler soğuğu hiç hissetmez. — `E_OVERREACH`: Metin dıştakilerin üşüdüğünü söylüyor (4); bu çıkarım metinle çelişiyor.
+    - ✘ Penguenler kalın tüyleri olduğu için kışın soğuğu hiç hissetmez. — `E_OVERREACH`: Metin dıştakilerin üşüdüğünü söylüyor (4); bu çıkarım metinle çelişiyor.
   - Adım 2 (Kanıt Kancası) · kanca
     - 🪝 **Kanca:** cümle 2, 3, 4
     - ✘ 🪝 cümle 5 — `E_EVIDENCE`: 5. cümle 2. paragrafta ve yumurtayı anlatıyor.

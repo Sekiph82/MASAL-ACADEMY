@@ -4001,7 +4001,7 @@
        },
        {
         "id": "b",
-        "text": "Saniye Hanım'ın kızı ona kurabiye göndermişti.",
+        "text": "Saniye Hanım'ın şehir dışındaki kızı ona bir kutu kurabiye göndermişti.",
         "error": "E_OVERREACH",
         "why": "Kurabiyenin nereden geldiğine dair metinde hiçbir ipucu yok."
        },
@@ -4976,7 +4976,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Çadır gece rüzgârda devrilmişti.",
+        "text": "Çadır gece esen sert rüzgârda devrilmiş, çocuklar sabaha kadar dışarıda kalmıştı.",
         "error": "E_RESULT",
         "why": "Mektupta rüzgârdan söz edilmiyor; çocuklar çadırda sabaha kadar uyumuş ve akşam onu taşımışlar."
        },
@@ -5299,7 +5299,7 @@
        },
        {
         "id": "b",
-        "text": "Zeynep, Nil'le aradaki küslüğü bitirmek istiyordu.",
+        "text": "Zeynep, Nil'le aralarındaki küslüğü bir an önce bitirmek istiyordu.",
         "error": "E_CHAR_AIM",
         "why": "Bu, bütün zarfın amacı; ileriye bakıyor. Soru, bu tek davranışı, yani büyük harfleri seçmesini doğuran durumu soruyor."
        },
@@ -5739,7 +5739,7 @@
        },
        {
         "id": "c",
-        "text": "Bulut ileride işaret dili öğretmeni olmak istiyordu.",
+        "text": "Bulut ileride işaret dili öğretmeni olup işitme engelli çocuklara ders vermek istiyordu.",
         "error": "E_OVERREACH",
         "why": "Metinde Bulut'un meslek seçimine dair ipucu yok; çalıştığı sözler tek bir kişiye, Ada'ya yönelik."
        },
@@ -5851,7 +5851,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Rıza Bey işini erkenden bitirip eve dönmek istiyordu.",
+        "text": "Rıza Bey işini her sabah erkenden bitirip bir an önce evine dönmek istiyordu.",
         "error": "E_CHAR_AIM",
         "why": "Bu bir amaç kartı ve söyleşide dayanağı yok; soru, Rıza Bey'i bu düzene yönelten durumu soruyor."
        },
@@ -6016,7 +6016,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Melis her zaman utangaç bir çocuktur.",
+        "text": "Melis her zaman utangaç ve çekingen bir çocuktur.",
         "error": "E_FEELING",
         "why": "Tek bir anı anlatan ipucundan kalıcı bir özellik çıkmaz; Melis sonunda konuşmasını gülümseyerek bitiriyor."
        },
@@ -6319,7 +6319,7 @@
        },
        {
         "id": "b",
-        "text": "Barış takımın en iyi oyuncusudur.",
+        "text": "Barış takımın en iyi ve en hızlı oyuncusudur.",
         "error": "E_OVERREACH",
         "why": "Tek bir dokunuştan oyunculuk düzeyi çıkmaz; metin Barış'ın ne kadar iyi oynadığını söylemiyor."
        },
@@ -6618,7 +6618,7 @@
        },
        {
         "id": "d",
-        "text": "Ozan kadını tanıyordu ve ona ayıp olmasından çekindi.",
+        "text": "Ozan kadını eskiden mahalleden tanıyordu ve ona ayıp olmasından çekindi.",
         "error": "E_OVERREACH",
         "why": "Metinde Ozan'ın kadını tanıdığına dair hiçbir ipucu yok."
        }
@@ -6960,7 +6960,7 @@
        },
        {
         "id": "c",
-        "text": "Zarf dolabın arkasında değil masanın üstünde bulunsaydı, çocuklar parka gitmezdi.",
+        "text": "Zarf dolabın arkasında değil de masanın üstünde bulunsaydı, çocuklar ertesi sabah parka gitmezdi.",
         "error": "E_RELATION",
         "why": "Zarfın bulunduğu yer, adresin bugün nerede olduğunu değiştirmez; parka gidiş sokağın yerinde parkın olmasına bağlı."
        }
@@ -7207,7 +7207,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Muhtarlıktaki defterde Fikriye Hanım'ın yeni adresini bulmuşlardı.",
+        "text": "Muhtarlıktaki eski defterde Fikriye Hanım'ın bugünkü yeni adresini bulmuşlardı.",
         "error": "E_CHAR_AIM",
         "why": "Bu, zaten olmuş bir şey; onları kapıya götüren bir durum olabilir ama ulaşmak istedikleri şey değil."
        },
@@ -7527,7 +7527,7 @@
        },
        {
         "id": "c",
-        "text": "Çay koyma: metin onunla başladığına göre en eski olay odur.",
+        "text": "Çay koyma: metin onunla başladığına göre bütün olaylar içinde en eski olay odur.",
         "error": "E_ORDER",
         "why": "Metin çay masasında başlıyor ama Fikriye Hanım oradan kırk yıl öncesine dönüyor; çay koyma bugünkü bir olay."
        }
@@ -7798,7 +7798,7 @@
        },
        {
         "id": "b",
-        "text": "Kutudaki filizler ince ve uzun olsun diye.",
+        "text": "Kutudaki filizler daha ince ve uzun boylu olsun diye.",
         "error": "E_AIM",
         "why": "Bu, on iki gün sonra görülen sonuç; su verilirken ulaşılmak istenen şey değil."
        },
@@ -7921,7 +7921,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Arabalar köprüden geçerken ses çıkarsın diye.",
+        "text": "Arabalar köprüden geçerken tıkırdayan hoş bir ses çıkarsın diye.",
         "error": "E_AIM",
         "why": "Ses, dişlerin üzerinden geçerken kendiliğinden ortaya çıkan bir sonuç; mühendislerin ulaşmak istediği şey değil."
        },
@@ -8339,7 +8339,7 @@
        },
        {
         "id": "b",
-        "text": "Boru damdan uzaktan güzel görünsün diye.",
+        "text": "Boru damda uzaktan bakanlara daha güzel ve göz alıcı görünsün diye.",
         "error": "E_OVERREACH",
         "why": "Metinde görünüşe dair hiçbir ipucu yok; ipuçları suyun soğukluğuyla ilgili."
        },
@@ -9067,7 +9067,7 @@
        },
        {
         "id": "b",
-        "text": "Hamurun bir gece beklemesi gerekir.",
+        "text": "Hamurun kabarması için buzdolabında bütün bir gece beklemesi gerekir.",
         "error": "E_CONDITION",
         "why": "Raftaki hamur iki saatte kabardı; bir gece beklemek gerekmedi."
        },
@@ -9195,7 +9195,7 @@
        },
        {
         "id": "c",
-        "text": "Fen öğretmeninin seraya gelmesi gerekir.",
+        "text": "Fen öğretmeninin her gün seraya gelmesi gerekir.",
         "error": "E_ASSUME",
         "why": "Haberde öğretmenin varlığının kabaklarla ilgisini gösteren bir ipucu yok; öğretmen yalnız arıları gösterdi."
        }
@@ -9765,7 +9765,7 @@
        },
        {
         "id": "b",
-        "text": "Ağaç o yıl hiç kayısı vermeyecek.",
+        "text": "Ağaç o yıl dallarının hiçbirinde tek bir kayısı bile vermeyecek.",
         "error": "E_POSSIBILITY",
         "why": "Alçak dallar çarşaflarla korundu; üstelik dondan sonra olacaklar kesin değil. Bu dal hem ipucunu aşıyor hem ihtimali kesinlik sanıyor."
        },
@@ -10220,7 +10220,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Paneller kış boyunca hiç elektrik üretmeyecek.",
+        "text": "Paneller kış boyunca, güneşli günlerde bile, hiç elektrik üretmeyecek.",
         "error": "E_POSSIBILITY",
         "why": "Bulutlu günlerde bile üretim yarının altına düştü ama durmadı; bu dal hem ipucuna aykırı hem kesinlik sanıyor."
        },
