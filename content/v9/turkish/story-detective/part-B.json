@@ -2606,7 +2606,7 @@
        },
        {
         "id": "c",
-        "text": "Süre yetmiyor: daha da hızlı göz atmalıyım.",
+        "text": "Süre yetmiyor: on dakika az, mektuba daha da hızlı göz atmalıyım.",
         "error": "E_FIXUP",
         "why": "Mektup dokuz cümle ve on dakika var. Daha hızlı göz atmak, 'dilerim' sözcüğü geçmeyen istekleri yine kaçırır."
        }
@@ -2618,7 +2618,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Yalnız ilk ve son odayı okumak",
+        "text": "Mektubun yalnız ilk ve son odasını okuyup istekleri oradan listelemek",
         "error": "E_METHOD",
         "why": "Okul ve ceviz fidanıyla ilgili istekler orta odada; ilk ve son oda okunursa liste yine eksik kalır."
        },
@@ -2779,7 +2779,7 @@
        },
        {
         "id": "c",
-        "text": "Zarfların üstüne her zaman pul yapıştırılır.",
+        "text": "Zarfların üstüne her zaman pul yapıştırılır, alıcının ve gönderenin adresi yazılır.",
         "error": "E_SPOKEN",
         "why": "Zarfta pulla ilgili bir ipucu yok; bu bilgi mektubun içeriğine dair bir tahmine götürmez."
        }
@@ -3023,12 +3023,12 @@
        },
        {
         "id": "b",
-        "text": "Kitabın tamamı 30 dakikaya sığmaz; amacım okuma yazma öğrenmekle ilgili, bu da 3. ve 4. bölümde.",
+        "text": "Kitap 30 dakikaya sığmaz ama amacım okuma yazma öğrenmek; o da 3. ve 4. bölümde.",
         "correct": true
        },
        {
         "id": "c",
-        "text": "Kitap kalın olduğu için başka bir materyal seçmeliyim.",
+        "text": "Kitap çok kalın olduğu için işe yaramaz; başka, daha ince ve kısa bir materyal seçmeliyim.",
         "error": "E_CRITERION",
         "why": "Yalnız uzunluğa bakıyor. Aradığı bilgi bu kitapta ve içindekiler onu doğrudan doğru sayfalara götürüyor."
        }
@@ -3051,7 +3051,7 @@
        },
        {
         "id": "c",
-        "text": "Kitabın sonundaki harita",
+        "text": "Kitabın sonundaki büyük harita ve üzerine not alınacak bir kâğıt",
         "error": "E_TOOL",
         "why": "Harita yerleri gösterir; askerlerin okuma yazmayı nasıl öğrendiğini anlatmaz."
        }
@@ -3074,7 +3074,7 @@
        },
        {
         "id": "c",
-        "text": "Yalnız bölüm adlarına bakıp notları tahminle yazmak",
+        "text": "Yalnız içindekilerdeki bölüm adlarına bakıp iki örnek notu tahminle yazmak",
         "error": "E_STRATEGY",
         "why": "Bölüm adları yalnız nereye bakacağını gösterir; iki örnek not için bölümün kendisini okuman gerekir."
        }
@@ -3480,12 +3480,12 @@
        },
        {
         "id": "b",
-        "text": "Şehir kütüphanesindeki kopya, sırada üç okur olduğu için en erken altı hafta sonra gelir; kulübe iki hafta var.",
+        "text": "Şehir kütüphanesindeki kopya, sırada üç okur olduğu için en erken altı haftada gelir; kulübe iki hafta var.",
         "correct": true
        },
        {
         "id": "c",
-        "text": "Şehir kütüphanesi daha büyük olduğu için oradaki kopya beklenmeli.",
+        "text": "Şehir kütüphanesi daha büyük ve kitapları daha yeni olduğu için oradaki kopya beklenmeli; sınıftakine hiç gerek yok.",
         "error": "E_ACCESS",
         "why": "Kütüphanenin büyüklüğü değil, kitaba ne zaman ulaşılabileceği önemli: üç okur, her biri iki hafta; kitap altı hafta sonra gelir."
        }
@@ -3509,12 +3509,12 @@
        },
        {
         "id": "c",
-        "text": "Sınıf kitaplığındaki tam roman + kişileri ve adaları birbirine bağlayan bir grafik organize edici",
+        "text": "Sınıftaki tam roman + kişileri ve adaları birbirine bağlayan bir grafik organize edici",
         "correct": true
        },
        {
         "id": "d",
-        "text": "Kısaltılmış resimli baskı + grafik organize edici",
+        "text": "Kısaltılmış resimli baskı + kişileri ve adaları birbirine bağlayan bir grafik organize edici",
         "error": "E_MATERIAL",
         "why": "Bu baskı yedi adanın yalnız üçünü anlatıyor; kulüp romanın tamamını konuşacak."
        }
@@ -3704,7 +3704,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Okul kitaplığındaki basılı kitap daha güvenilir; kitaplık açılana kadar beklemeli.",
+        "text": "Okul kitaplığındaki basılı kitap daha güvenilir; Selim kitaplık açılana kadar beklemeli, kitabı sonra adaya götürmeli.",
         "error": "E_ACCESS",
         "why": "Selim yarın adaya gidiyor ve bir hafta orada; kitaplık hafta sonuna kadar kapalı, kitaba bu hafta ulaşamaz."
        },
@@ -3727,13 +3727,13 @@
       "options": [
        {
         "id": "a",
-        "text": "'Uzak Ülkelerden Masallar' kitabı + çalışma kâğıdı",
+        "text": "Basılı 'Uzak Ülkelerden Masallar' kitabı + masalı not alacağı bir çalışma kâğıdı",
         "error": "E_ACCESS",
         "why": "Okul kitaplığı kapalı; bu kitaba bu hafta ulaşılamaz."
        },
        {
         "id": "b",
-        "text": "Bu akşam indirilen 'Dünya Masalları' e-kitabı + not alacağı bir çalışma kâğıdı",
+        "text": "Bu akşam indirilen 'Dünya Masalları' e-kitabı + bir çalışma kâğıdı",
         "correct": true
        },
        {
@@ -4479,7 +4479,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Ayraç hatalı: anahtarı levhadan ve ilk cümleden döktü; tahtanın kendisini konu sandı, odalarda tahtaya ne yazıldığına bakmadı.",
+        "text": "Ayraç hatalı: anahtarı levhadan ve ilk cümleden döktü; tahtayı konu sandı, tahtaya yazılanlara bakmadı.",
         "correct": true
        },
        {
@@ -4490,7 +4490,7 @@
        },
        {
         "id": "c",
-        "text": "İkisi de doğru; tahta ile teşekkür notları aynı şey.",
+        "text": "İkisi de doğru; tahta ile tahtaya yazılan teşekkür notları aynı şeyi anlatır, hangisi seçilse olur.",
         "error": "E_TITLE",
         "why": "Tahta yalnız bir araç; haber, tahtaya ne yazıldığını ve bunun okulda neyi değiştirdiğini anlatıyor."
        }
@@ -4513,7 +4513,7 @@
        },
        {
         "id": "c",
-        "text": "Okul müdürünün notları bir defterde toplaması",
+        "text": "Okul müdürünün tahtadaki teşekkür notlarını tek tek bir deftere toplaması",
         "error": "E_TOPIC",
         "why": "Bu yalnız 3. odadaki bir ayrıntı; haberin bütünü değil."
        }
@@ -4698,7 +4698,7 @@
        },
        {
         "id": "d",
-        "text": "Erzurum ile İzmir arasındaki farklar",
+        "text": "Erzurum ile İzmir'in havası, yemekleri ve insanları arasındaki büyük farklar",
         "error": "E_OVERREACH",
         "why": "Metin iki şehri karşılaştırmıyor; şehirler yalnız Zehra'nın nereden nereye geldiğini gösteriyor."
        }
@@ -4844,7 +4844,7 @@
        },
        {
         "id": "b",
-        "text": "Şehirde okuyan bir gencin sınavı kazanması",
+        "text": "Şehirde okuyan bir gencin zor bir sınavı kazanması ve bu haberin köye ulaşması",
         "error": "E_TOPIC",
         "why": "Bu 2. odadaki tek bir örnek; konuyu bir olaya daraltıyor."
        },
@@ -5519,7 +5519,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Ayraç hatalı: 6. cümle bir olayı anlatan ayrıntı; metnin bütününün söylediğini söylemiyor, ana fikir yazılı değil.",
+        "text": "Ayraç hatalı: 6. cümle bir olayı anlatan ayrıntı, metnin bütününü söylemiyor; ana fikir yazılı değil.",
         "correct": true
        },
        {
@@ -5530,7 +5530,7 @@
        },
        {
         "id": "c",
-        "text": "Cilt hatalı: yalnız 2. odadan taş almalıydı, en önemli olay orada.",
+        "text": "Cilt hatalı: yalnız 2. odadan taş almalıydı, çünkü metnin en önemli olayı yalnızca orada anlatılıyor.",
         "error": "E_PARTIAL",
         "why": "Ana fikir metnin bütününe yayılır; 1. odadaki çekingenlik ve 3. odadaki gösteri olmadan değişim görünmez."
        }
@@ -5542,7 +5542,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Evet, 6. cümlede: Herkes Ayşe'den bir işaret daha öğrendi.",
+        "text": "Evet, 6. cümlede yazılı: Herkes Ayşe'den bir işaret daha öğrendi; ana fikir bu.",
         "error": "E_DETAIL",
         "why": "Bu bir olay; ana fikri söyleyen genel bir yargı değil."
        },
@@ -5565,7 +5565,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Her gün bir işaret öğrenmek gerekir.",
+        "text": "Her gün yeni bir işaret öğrenmek ve onu arkadaşlarla tekrar etmek gerekir.",
         "error": "E_DETAIL",
         "why": "Bu Ayraç'ın tek taşından dökülmüş; bir alışkanlığı söylüyor, metnin bütününü değil."
        },
@@ -5717,13 +5717,13 @@
       "options": [
        {
         "id": "a",
-        "text": "'Topun Gittiği Yer'de, 7. cümlede yazılı: Nazmi Amca'nın sözü.",
+        "text": "'Topun Gittiği Yer'de, 7. cümlede yazılı: Nazmi Amca'nın maçlara yine izin verdiğini söylediği söz.",
         "error": "E_STATED",
         "why": "Nazmi Amca'nın sözü bir olaydır; yalnız Umut'un maçlarına izin vereceğini söylüyor, metnin bütününün söylemek istediği genel yargıyı değil."
        },
        {
         "id": "b",
-        "text": "'Sınıfımızın Özür Kutusu'nda, 3. cümlede öğretmenin sözü olarak yazılı; 'Topun Gittiği Yer'de yazılı değil, bütünden çıkarılır.",
+        "text": "'Sınıfımızın Özür Kutusu'nda, 3. cümlede yazılı; 'Topun Gittiği Yer'de yazılı değil, bütünden çıkarılır.",
         "correct": true
        },
        {
@@ -5751,7 +5751,7 @@
        },
        {
         "id": "c",
-        "text": "Arkadaşlar bir şey olunca hemen sınıfa dönmelidir.",
+        "text": "Arkadaşlar bahçede bir şey olunca hiç oyalanmadan hemen sınıfa dönmelidir.",
         "error": "E_PARTIAL",
         "why": "Yalnız 1. odadaki öneriden dökülmüş ve metin bu önerinin tersini, Umut'un yaptığını öne çıkarıyor."
        },
@@ -5889,7 +5889,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Evet, 5. cümlede: Mektup yazmak sabır işidir.",
+        "text": "Evet, 5. cümlede yazılı: Mektup yazmak sabır işidir; bu cümle bütün mektubu özetliyor.",
         "error": "E_STATED",
         "why": "Bu annenin mektupların yavaş ulaşmasıyla ilgili sözü; mektubun bütünü iki arkadaşın dil engeline rağmen nasıl yakınlaştığını anlatıyor."
        },
@@ -5912,7 +5912,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Mektuplar uzak ülkelere üç haftada ulaşır.",
+        "text": "Mektuplar uzak ülkelere ancak üç haftada ulaşır; bu yüzden iki arkadaş da sabırlı olmalıdır.",
         "error": "E_DETAIL",
         "why": "Bu 2. odadaki bir ayrıntı; mektubun söylemek istediği bu değil."
        },
@@ -6551,7 +6551,7 @@
        },
        {
         "id": "c",
-        "text": "İkisi de doğru; mesajın kolay olması ile kartların değeri aynı şeyi söyler.",
+        "text": "İkisi de doğru; mesajın kolay olması ile kartların değerli olması aynı şeyi söyler, ikisi de kabul edilir.",
         "error": "E_DETAIL",
         "why": "İki anahtar birbirine ters: biri kartı gereksiz, öteki değerli sayıyor. Metin kartların sürdüğünü ve toruna geçtiğini anlatıyor."
        }
@@ -6563,7 +6563,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Mesaj göndermek kart yazmaktan daha kolaydır.",
+        "text": "Mesaj göndermek kart yazmaktan daha kolaydır; bu yüzden bayramlarda artık kart yazmaya gerek yoktur.",
         "error": "E_DETAIL",
         "why": "Bu anlatıcının başta söylediği düşünce; metnin geri kalanı onu sürdürmüyor, tersine anlatıcı da kart yazmaya başlıyor."
        },
@@ -6741,7 +6741,7 @@
        },
        {
         "id": "b",
-        "text": "Doğum günü partileri zamanında başlamalıdır.",
+        "text": "Doğum günü partileri, davetiyede yazan saatte ve hiç gecikmeden mutlaka zamanında başlamalıdır.",
         "error": "E_OVERREACH",
         "why": "Metinde böyle bir yargı yok; tersine Nehir partiyi bir saat geç başlatıyor."
        },
@@ -6904,7 +6904,7 @@
        },
        {
         "id": "c",
-        "text": "Arabulucular kimin haklı olduğuna karar verir.",
+        "text": "Arabulucular iki tarafın anlattıklarına bakıp kimin haklı olduğuna kendileri karar verir ve sonucu duyurur.",
         "error": "E_OVERREACH",
         "why": "Metin tam tersini söylüyor: arabulucu karar vermez, tarafların çözüm bulmasına yardım eder."
        },
@@ -7538,18 +7538,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Cilt hatalı: 9. cümle yalnız bir yazı başlığı, duygu taşımaz.",
+        "text": "Cilt hatalı: 9. cümle yalnız bir yazı başlığı; başlıklar duygu taşımaz, taş olamaz.",
         "error": "E_EVIDENCE",
         "why": "Yazar, öğretmeninin yıllar önce söylediği cümleyi gazetenin ilk yazısına başlık yapıyor; bu, 3. ve 6. cümleyle birlikte aynı duyguyu gösteren güçlü bir taş."
        },
        {
         "id": "b",
-        "text": "Ayraç hatalı: geçmişte bir anda yaşanan üzüntüyü ana duygu sanmış; mektubun bütünü öğretmene duyulan minneti gösteriyor.",
+        "text": "Ayraç hatalı: geçmişteki bir anın üzüntüsünü ana duygu sanmış; mektubun bütünü öğretmene minneti gösteriyor.",
         "correct": true
        },
        {
         "id": "c",
-        "text": "İkisi de doğru; mektupta hem üzüntü hem minnet eşit ağırlıkta.",
+        "text": "İkisi de doğru; mektupta hem üzüntü hem minnet eşit ağırlıkta, ikisinden biri rahatça seçilebilir.",
         "error": "E_MOOD",
         "why": "Üzüntü yalnız 2. cümlede, geçmişteki bir anda var; diğer bütün odalar öğretmenin yaptığına ve onun izine dönüyor."
        }
@@ -7897,7 +7897,7 @@
        },
        {
         "id": "b",
-        "text": "Akşam sokak boşalınca duyulan hüzün",
+        "text": "Akşam olup sokak yavaş yavaş boşalınca duyulan hüzün",
         "error": "E_MOOD",
         "why": "Bir dize sokağın sessizleştiğini söylüyor ama ardından el sallama ve yarın için plan geliyor; bu bütünün duygusu değil."
        },
@@ -8293,12 +8293,12 @@
        },
        {
         "id": "b",
-        "text": "Her odada duyguyu gösteren davranışları işaretleyip 'Bu davranış ne hissettiğini gösteriyor?' diye sormak",
+        "text": "Her odada duyguyu gösteren davranışları işaretleyip 'Bu ne hissettiğini gösteriyor?' diye sormak",
         "correct": true
        },
        {
         "id": "c",
-        "text": "Yalnız son odayı okumak; duygu sonda söylenir.",
+        "text": "Yalnız son odayı okumak; çünkü duygu her zaman metnin sonunda açıkça söylenir.",
         "error": "E_STRATEGY",
         "why": "Duygu sonda da söylenmiyor; ana duygu bütün odalardaki davranışlarda tekrar ediyor."
        }
@@ -8502,7 +8502,7 @@
        },
        {
         "id": "c",
-        "text": "Fabla göz atıp iki görüşten kısa olanı seçmek",
+        "text": "Fabla hızla göz atıp iki görüşten daha kısa ve açık olanı seçmek",
         "error": "E_METHOD",
         "why": "Görüşün kısa olması onu doğru yapmaz; taşlara bakılmadan seçim yapılmış olur."
        }
@@ -8514,7 +8514,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Zor günde komşular birbirine yardım etmelidir.",
+        "text": "Zor günde komşular, aralarında küslük olsa bile birbirine hemen koşup yardım etmelidir.",
         "error": "E_PARTIAL",
         "why": "Bu Ayraç'ın görüşü ve yalnız 3. odadaki fırtına gecesine dayanıyor; aylarca süren küslüğün nedenini kapsamıyor."
        },
@@ -8727,7 +8727,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Çarşamba günleri hazırlanan zarflar",
+        "text": "Her hafta çarşamba günleri özenle hazırlanan zarflar",
         "error": "E_TITLE",
         "why": "Bu levhanın ve ilk cümlenin sözleri; zarfların kimler arasında gidip geldiğini ve ne oluşturduğunu söylemiyor."
        },
@@ -8910,7 +8910,7 @@
        },
        {
         "id": "b",
-        "text": "Metne göz atıp duygu sözcüklerini aramak",
+        "text": "Metne baştan sona hızla göz atıp 'mutlu', 'heyecanlı', 'korkmuş' gibi duygu sözcüklerini aramak",
         "error": "E_METHOD",
         "why": "Metinde duygunun adı geçmiyor; göz atınca hiçbir taş bulunmaz."
        },
@@ -8928,7 +8928,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Trenin geciktiğini öğrenince duyulan kaygı",
+        "text": "Trenin geciktiğini öğrenince istasyonda duyulan kaygı ve sıkıntı",
         "error": "E_MOOD",
         "why": "Gecikme 2. odada bir an Mira'yı durduruyor ama hemen kartonu boyamaya dönüyor; bu anlık bir duygu."
        },
@@ -9128,7 +9128,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Karadeniz yaylalarında kahvaltıda bal ve mısır ekmeği yenir.",
+        "text": "Karadeniz yaylalarında misafirlere her sabah kahvaltıda bal ve sıcak mısır ekmeği ikram edilir.",
         "error": "E_DETAIL",
         "why": "Bu 2. odadaki bir ayrıntı; yazının söylemek istediği yiyecekler değil."
        },
@@ -9318,7 +9318,7 @@
        },
        {
         "id": "d",
-        "text": "Bodrum katlarının nasıl kullanılması gerektiği",
+        "text": "Bütün apartmanlardaki bodrum katlarının boş kalmayıp nasıl ve hangi amaçlarla kullanılması gerektiği",
         "error": "E_OVERREACH",
         "why": "İlan bütün bodrum katları hakkında bir şey söylemiyor; tek bir atölyeyi anlatıyor."
        }
@@ -9465,7 +9465,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Mektubun yalnız ilk ve son satırına göz atmak",
+        "text": "Mektubun yalnız ilk ve son satırına göz atıp Eda'nın ne demek istediğini oradan çıkarmak",
         "error": "E_METHOD",
         "why": "Komşuların ne yaptığı ortadaki odada; ilk ve son satır ana fikri taşımaz."
        },
@@ -9488,7 +9488,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Kırık bir bacak altı hafta alçıda kalır.",
+        "text": "Kırık bir bacak iyileşmek için en az altı hafta alçıda kalır.",
         "error": "E_DETAIL",
         "why": "Mektup alçının süresinden söz etmiyor; bu metnin söylemek istediği bir şey değil."
        },
@@ -9659,7 +9659,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Eski bir anıyı hatırlayıp gülmenin neşesi",
+        "text": "Eski bir anıyı hatırlayıp kahkahalarla gülmenin verdiği neşe",
         "error": "E_MOOD",
         "why": "Gülme 2. odada bir an; hemen sonraki odada fırıncı boş rafların önünde uzun süre oturuyor."
        },
@@ -9813,7 +9813,7 @@
        },
        {
         "id": "c",
-        "text": "Broşür kalabalık; bir kez daha, daha hızlı göz atmalıyım.",
+        "text": "Broşür çok kalabalık; bir kez daha, bu sefer baştan sona çok daha hızlı göz atmalıyım.",
         "error": "E_FIXUP",
         "why": "Yeniden ve daha hızlı göz atmak aynı kuralları yine kaçırır; sorun hız değil, yöntem."
        }
@@ -9825,13 +9825,13 @@
       "options": [
        {
         "id": "a",
-        "text": "Yine göz atarak 'kabul edilmeyecektir' sözcüğünü aramak",
+        "text": "Yine broşüre göz atarak 'kabul edilmeyecektir' sözcüğünü aramak ve bulduğum kuralları kitaplarımla karşılaştırmak",
         "error": "E_FIXUP",
         "why": "Aynı yöntemi sürdürmek sisi kaldırmaz; 4. ve 5. cümledeki kurallar bu sözcükle yazılmamış."
        },
        {
         "id": "b",
-        "text": "Kurallar odasını cümle cümle okuyup her kuralı işaretlemek ve kendi kitaplarımı tek tek not alarak karşılaştırmak",
+        "text": "Kurallar odasını cümle cümle okuyup her kuralı işaretlemek, kitaplarımı tek tek bunlarla karşılaştırmak",
         "correct": true
        },
        {

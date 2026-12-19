@@ -47,12 +47,12 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Belirli bir soruya (Sözlük maddesinde neler bulunur?) kısa sürede cevap bulmak
-    - ✘ Sözlüğün nasıl hazırlandığını baştan sona öğrenmek — `E_STRATEGY`: Vaka dosyasında Ece'den tek bir sorunun cevabı isteniyor; sözlük hazırlama süreci bu sorunun cevabı değil.
+    - ✘ Sözlüğün nasıl hazırlandığını, kimlerin yazdığını ve hangi sırayla basıldığını baştan sona öğrenmek — `E_STRATEGY`: Vaka dosyasında Ece'den tek bir sorunun cevabı isteniyor; sözlük hazırlama süreci bu sorunun cevabı değil.
     - ✘ Metni yüksek sesle ve hatasız okuyabilmek — `E_METHOD`: Ece toplantıya bir cevap götürecek; sesli okuma becerisi bu vakada istenmiyor.
   - Adım 2 (Strateji) · secim
     - ✔ Soru sorma + göz atarak, sonra işaretleyerek: Soruyu aklında tut, odalara göz atıp cevabın olduğu odayı bul, oradaki parçaları işaretle.
     - ✘ Ezberleyerek ve tekrarlı: Her odayı üç kez okuyup ezberle. — `E_METHOD`: Ece'nin metni ezberlemesi gerekmiyor; 10 dakikada üç tur okumak cevabı bulmayı geciktirir.
-    - ✘ Tahmin etme: Levhaya bakıp maddede neler olabileceğini tahmin et, odalara girme. — `E_STRATEGY`: Tahmin okumaya başlarken işe yarar ama Ece'nin cevabı metinden alması gerekiyor; tahmin cevabın yerine geçmez.
+    - ✘ Tahmin etme: Levhaya bakıp bir sözlük maddesinde neler olabileceğini tahmin et, odalara hiç girmeden toplantıda bu tahminini cevap olarak söyle. — `E_STRATEGY`: Tahmin okumaya başlarken işe yarar ama Ece'nin cevabı metinden alması gerekiyor; tahmin cevabın yerine geçmez.
     - ✘ Hızlı: Bütün metni bir kez hızla geç, hiçbir yeri işaretleme. — `E_METHOD`: Hızlı geçmek cevap odasını bulmaya yardım eder ama işaretlemezsen toplantıda maddenin parçalarını sayamazsın.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → 1. oda: göz at → 2. oda: göz at → 2. oda: işaretle (cümle 5, 6, 7) → 3. oda: göz at
     - Yürü!: Fener levhadan geçip 1. odaya hızla göz atar; 2. odada 'madde' sözcüğünü görünce durur. Üç cümle sarı işaretle parlar ve çantaya üç iz taşı düşer: kalın yazılan sözcük, anlamlar, örnek cümleler. 3. odaya kısa bir bakış yeter; orada sözcüklerin nasıl toplandığı anlatılıyor.
@@ -73,7 +73,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Hikâyede hiç yazmayan bir şeyi (anlatıcının ne olduğunu) izlerden bulmak ve izleri gösterebilmek
-    - ✘ Anlatıcının adının geçtiği cümleyi bulup kulübe okumak — `E_STRATEGY`: Vaka dosyası anlatıcının ne olduğunun hikâyede hiç yazmadığını söylüyor; okunacak hazır bir cümle yok.
+    - ✘ Anlatıcının adının ve ne olduğunun açıkça yazdığı cümleyi bulup kulüpte arkadaşlarına yüksek sesle okumak — `E_STRATEGY`: Vaka dosyası anlatıcının ne olduğunun hikâyede hiç yazmadığını söylüyor; okunacak hazır bir cümle yok.
     - ✘ Hikâyeyi ezberleyip kulüpte aynen anlatmak — `E_METHOD`: Kulüp hikâyeyi tekrar etmeyi değil, anlatıcının ne olduğunu izlerle savunmayı istiyor.
   - Adım 2 (Strateji) · secim
     - ✔ Çıkarım yapma + işaretleyerek: Anlatıcının ne olduğunu ele veren izleri her odada işaretle, sonra izleri birleştir.
@@ -99,7 +99,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Adımları eksiksiz ve doğru sırayla uygulayabilmek için okuyor; acelesi yok.
-    - ✘ Defterin ne işe yaradığını arkadaşlarına anlatmak için okuyor. — `E_STRATEGY`: Vaka dosyasında Can'ın defteri yarın kendi eliyle yapacağı yazıyor; anlatmak için değil, uygulamak için okuyor.
+    - ✘ Defterin ne işe yaradığını ve nasıl kullanıldığını sınıftaki arkadaşlarına anlatmak için okuyor. — `E_STRATEGY`: Vaka dosyasında Can'ın defteri yarın kendi eliyle yapacağı yazıyor; anlatmak için değil, uygulamak için okuyor.
     - ✘ Teneffüste hızlıca bir fikir edinmek için okuyor. — `E_METHOD`: Can'ın süresi kısıtlı değil, akşam rahatça okuyabilir; hızlı bir fikir, adım atlamasına yol açar.
   - Adım 2 (Strateji) · secim
     - ✔ Soru sorma + not alarak: 'Neye ihtiyacım var? Hangi adım önce?' diye sorup her adımı numaralı not olarak yazmak
@@ -124,16 +124,16 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3
 - **Kanıt:** cümle [3, 5, 7] (0 = levha) — “ÇOCUK: Bana en uzun sözcüğünüzü verir misiniz?”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
-    - ✔ Ayraç'ın planı: Mert'in ihtiyacı genel bir fikir değil, replikleri ezbere söylemek. Bir kez hızla göz atmak ezber sağlamaz.
+    - ✔ Ayraç'ın planı: Mert'in ihtiyacı genel bir fikir değil, replikleri ezbere söylemek; bir kez göz atmak ezber sağlamaz.
     - ✘ Cilt'in planı: Sahne açıklamaları da ezberlenmeliydi. — `E_METHOD`: Sahne açıklamaları ayraç içindeki yönergelerdir; oyuncu onları söylemez, ezberlemesi gerekmez.
-    - ✘ İkisi de doğru; okuma yöntemi kişiye göre seçilir, amaç önemli değildir. — `E_STRATEGY`: Yöntem kişiye göre değil, amaca göre seçilir. Mert'in amacı ezberlemek; hızlı bir göz atma bu amaca ulaştırmaz.
+    - ✘ İkisi de doğru; okuma yöntemi kişiye göre seçilir, herkes kendine en kolay gelen yöntemle çalışır, amacın ne olduğu önemli değildir. — `E_STRATEGY`: Yöntem kişiye göre değil, amaca göre seçilir. Mert'in amacı ezberlemek; hızlı bir göz atma bu amaca ulaştırmaz.
   - Adım 2 (Analiz) · coklu_secim
     - ✔ 'Repliklerini ezbere söylemesi ve sırası gelince konuşması gerekiyor.'
     - ✔ 'Provaya üç gün var.'
     - ✘ 'Oyun bir pazar yerinde geçiyor.' — `E_STRATEGY`: Oyunun nerede geçtiği okuma yöntemini belirlemez; yöntemi Mert'in amacı ve süresi belirler.
   - Adım 3 (Strateji) · secim
     - ✔ İşaretleyerek + tekrarlı + ezberleyerek: Kendi repliklerini işaretle, her birinden önceki repliği de oku, üç gün boyunca tekrarla.
-    - ✘ Sesli: Oyunu bir kez yüksek sesle oku. — `E_METHOD`: Sesli okumak replikleri tanıdık kılar ama bir kez okumak ezber için yetmez; tekrar gerekir.
+    - ✘ Sesli: Oyunu baştan sona bir kez yüksek sesle oku, kendi repliklerini de vurgulayarak ve rol yaparak söyle. — `E_METHOD`: Sesli okumak replikleri tanıdık kılar ama bir kez okumak ezber için yetmez; tekrar gerekir.
     - ✘ Not alarak: Oyunun ne anlattığını deftere yaz. — `E_METHOD`: Oyunun ne anlattığını bilmek sahnede yetmez; Mert'in replikleri sözcüğü sözcüğüne bilmesi gerekiyor.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: oku → 2. oda: oku → 2. oda: işaretle (cümle 3, 5) → 3. oda: oku → 3. oda: işaretle (cümle 7) → 2. oda: geri dön → 3. oda: geri dön
     - Yürü!: Cilt'in feneri ÇOCUK'un üç repliğini sarıya boyar, sonra 2. ve 3. odaya geri dönüp onları yeniden dolaşır. Sahne ışıkları yanar; her replik, kendinden önceki replikten sonra sırasıyla canlanır.
@@ -156,13 +156,13 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Metnin söylemediklerini fark edip merak ettiği soruları bulmak için okuyor.
-    - ✘ Mektupların nerede bulunduğunu öğrenip kulübe söylemek için okuyor. — `E_STRATEGY`: Kutunun nerede bulunduğu 1. odada yazıyor; Defne'nin götüreceği şey metnin cevaplamadığı sorular.
+    - ✘ Mektupların nerede bulunduğunu öğrenip bunu kulüpteki arkadaşlarına ayrıntılarıyla anlatabilmek için okuyor. — `E_STRATEGY`: Kutunun nerede bulunduğu 1. odada yazıyor; Defne'nin götüreceği şey metnin cevaplamadığı sorular.
     - ✘ Kulüpte metni ezbere okuyabilmek için okuyor. — `E_METHOD`: Vaka dosyasında ezberden söz edilmiyor; kulüp soruları konuşacak.
   - Adım 2 (Strateji) · secim
     - ✔ Soru sorma + not alarak: Her odada 'Bu neden, nasıl oldu?' diye sorup metnin cevaplamadığı soruları not etmek
     - ✘ Göz atarak: Metni hızla tarayıp 'mektep' sözcüğünü bulmak — `E_METHOD`: 'Mektep' tek bir ayrıntı ve anlamı metinde zaten verilmiş; Defne'nin ihtiyacı her odada soru üretmek.
     - ✘ Özetleme: Metnin anlattıklarını kısaca toplamak — `E_STRATEGY`: Özetleme metnin söylediklerini toparlar; Defne'nin aradığı, metnin söylemedikleri.
-    - ✘ Çıkarım yapma: Ninenin mektupları neden göndermediğini ipuçlarından kesin olarak bulmak — `E_STRATEGY`: Metinde bu sorunun cevabına götüren iz yok; Defne'nin işi cevap uydurmak değil, soruyu fark edip kulübe taşımak.
+    - ✘ Çıkarım yapma: Ninenin mektupları neden göndermediğini odalardaki ipuçlarını birleştirip kesin olarak bulmak ve hazır cevabı kulübe götürmek — `E_STRATEGY`: Metinde bu sorunun cevabına götüren iz yok; Defne'nin işi cevap uydurmak değil, soruyu fark edip kulübe taşımak.
   - Adım 3 (Soru kartları) · coklu_secim
     - ✔ Ninem bazı mektupları neden hiç göndermedi?
     - ✔ Ninem gençken kardeşinden uzakta mı yaşıyordu?
@@ -187,16 +187,16 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Mektupta açıkça yazmayan geliş zamanını, yazılan bilgileri birleştirerek bulmak
-    - ✘ Elif'in ne getireceğini öğrenmek — `E_STRATEGY`: Annesinin sorusu hediye değil, Elif'in geliş günü ve saati.
+    - ✘ Elif'in gelirken yanında ne getireceğini ve kimlerle geleceğini öğrenmek — `E_STRATEGY`: Annesinin sorusu hediye değil, Elif'in geliş günü ve saati.
     - ✘ Mektubu annesine yüksek sesle okuyabilmek — `E_METHOD`: Annesi mektubu okumasını değil, bir soruya cevap vermesini istiyor.
   - Adım 2 (Strateji) · secim
     - ✔ Çıkarım yapma + işaretleyerek: Zamanla ilgili ipuçlarını işaretleyip birleştirmek
     - ✘ Göz atarak: Tarihin yazdığı satırı bulmak — `E_STRATEGY`: Mektupta tarih yazan bir satır yok; göz atan fener boş döner. Cevap, birkaç izin birleşmesinden çıkar.
-    - ✘ Ezberleyerek: Mektubu ezberleyip annesine aynen söylemek — `E_METHOD`: Ezberlenen mektup annesinin sorusunu cevaplamaz; ipuçlarını birleştirmek gerekiyor.
+    - ✘ Ezberleyerek: Mektubu baştan sona ezberleyip akşam annesine aynen söylemek — `E_METHOD`: Ezberlenen mektup annesinin sorusunu cevaplamaz; ipuçlarını birleştirmek gerekiyor.
   - Adım 3 (Cevap) · secim
     - ✔ Haziranın son cumasından sonraki cumartesi, akşam yemeği saatinde
     - ✘ Haziranın son cuması, sabah — `E_EVIDENCE`: Cuma karne günü. Elif karneyi aldıktan sonraki ilk sabah yola çıkıyor ve yolculuk bütün gün sürüyor; 2. odadaki izler eksik kaldı.
-    - ✘ Bilinmiyor; mektupta tarih yazmıyor. — `E_STRATEGY`: Tarih yazmıyor ama izler yeterli: karne günü (cuma) + ertesi sabah yola çıkış + bütün gün süren yolculuk.
+    - ✘ Bilinmiyor; mektupta ne gün ne de saat yazıyor, o hâlde bulmak imkânsız. — `E_STRATEGY`: Tarih yazmıyor ama izler yeterli: karne günü (cuma) + ertesi sabah yola çıkış + bütün gün süren yolculuk.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: oku → 1. oda: işaretle (cümle 2) → 2. oda: oku → 2. oda: işaretle (cümle 3, 4) → 3. oda: göz at
     - Yürü!: Üç iz sarı yanar: haziranın son cuması karne günü, ertesi sabah yola çıkış, bütün gün süren yolculuk ve akşam yemeği. İzler bir takvim yaprağında birleşir; cumartesi akşamı yanar.
     - ✘ rota 1. oda: oku → 1. oda: işaretle (cümle 2) — `E_EVIDENCE`: Yalnız karne gününü işaretleyen fener 'cuma' der; yola çıkış ve yolculuğun süresi 2. odada.
@@ -300,7 +300,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.4
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç'ınki: Yalnız levhadaki 'Dedemin' sözcüğüne dayanıyor; vitraydaki yarım bulmacayı, sözlüğü ve iki farklı el yazısını kullanmamış.
-    - ✘ Cilt'inki: Gerekçesine vitraydaki sözlüğü yazmış ama sözlüğün tahminle ilgisi yok. — `E_JUSTIFY`: Sözlük, bulmacada bilinmeyen sözcüklerin arandığını düşündürür; Cilt bu ipucunu tahminine bağlamış, bu bir hata değil.
+    - ✘ Cilt'inki: Gerekçesine vitraydaki sözlüğü yazmış ama sözlüğün tahminle hiçbir ilgisi yok; sözlük yalnız odayı süslemek için çizilmiş. — `E_JUSTIFY`: Sözlük, bulmacada bilinmeyen sözcüklerin arandığını düşündürür; Cilt bu ipucunu tahminine bağlamış, bu bir hata değil.
     - ✘ İkisi de doğru; tahmin kişiden kişiye değişir. — `E_CUE`: Tahminler farklı olabilir ama her biri ipuçlarına dayanmalı. Ayraç'ınki vitrayı hiç kullanmıyor.
   - Adım 2 (Gerekçe) · coklu_secim
     - ✔ Vitrayda yarısı doldurulmuş bir bulmaca var.
@@ -310,7 +310,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.4
   - Adım 3 (Tahmin) · secim
     - ✔ Bir çocuk, dedesinin defterindeki yarım kalmış bulmacayı tamamlamaya uğraşacak.
     - ✘ Dede bir bulmaca yarışmasında birinci olacak. — `E_PREDICT`: Levhada ya da vitrayda yarışma izi yok; bu tahmin ipucundan doğmuyor.
-    - ✘ Hikâye dedenin gençliğinde gittiği okulu anlatacak. — `E_CUE`: Bu Ayraç'ın tahmini; yalnız 'Dedemin' sözcüğüne dayanıyor, bulmaca ipuçlarını kullanmıyor.
+    - ✘ Hikâye, dedenin gençliğinde gittiği köy okulunu ve oradaki öğretmenini anlatacak. — `E_CUE`: Bu Ayraç'ın tahmini; yalnız 'Dedemin' sözcüğüne dayanıyor, bulmaca ipuçlarını kullanmıyor.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → vitray v1: bak → vitray v1: TAHMİN → 1. oda: kontrol → 2. oda: kontrol → 3. oda: kontrol
     - Yürü!: Cilt'in rotası: Mühürler açılır. 2. odada 'bulmacanın yarısı boştu' cümlesinde kart yeşil yanar; 3. odada dede boş karelere yazınca iki el yazısı ipucu da yerine oturur.
     - ✘ rota levha: bak → levha: TAHMİN → 1. oda: kontrol → 2. oda: kontrol → 3. oda: kontrol — `E_CUE`: Ayraç'ın rotası: Vitraya uğramadan levhanın önünde bırakılan tahmin, yarım bulmacayı ve iki el yazısını kaçırır.
@@ -334,11 +334,11 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.4
     - ✘ Mektupları her zaman postacı kapıda elden verir. — `E_KNOWLEDGE`: Vitraydaki zarf mektup kutusundan çıkmış; bu bilgi ipucuyla çelişiyor ve tahmine bir şey katmıyor.
   - Adım 2 (Tahmin) · secim
     - ✔ Çocuk başka bir ülkeden, başka bir dilde yazılmış bir mektup almış; mektubun kimden geldiğini ve ne yazdığını anlamaya çalışacak.
-    - ✘ Zarfın içinden bir hazine haritası çıkacak ve çocuk hazineyi bulacak. — `E_PREDICT`: Levhada da vitrayda da harita ya da hazine izi yok; bu tahmin ipucundan değil, istekten doğuyor.
+    - ✘ Zarfın içinden eski bir hazine haritası çıkacak; çocuk arkadaşlarıyla haritadaki işaretleri izleyerek gömülü hazineyi bulacak ve sonunda zengin olacak. — `E_PREDICT`: Levhada da vitrayda da harita ya da hazine izi yok; bu tahmin ipucundan değil, istekten doğuyor.
     - ✘ Çocuk pul biriktirmeye başlayacak. — `E_CUE`: Yalnız pula baktın; levhadaki 'yabancı harfler' ve zarftaki adres, hikâyenin mektubun kendisiyle ilgili olduğunu gösteriyor.
   - Adım 3 (Gerekçe) · secim
-    - ✔ Levhada 'Yabancı Harfler' yazıyor; vitraydaki zarfta Türkçede kullanılmayan harfler ve uzak bir ülkenin pulu var. Başka dillerin başka harfler kullandığını ve başka ülkelerden mektup gelebildiğini biliyorum.
-    - ✘ Çünkü mektup almak çok güzel. — `E_JUSTIFY`: Mektup almanın güzel olması tahmini neyin düşündürdüğünü göstermiyor; ipucu ve bilgi yok.
+    - ✔ Levhada 'Yabancı Harfler' yazıyor; vitraydaki zarfta Türkçede kullanılmayan harfler ve uzak bir ülkenin pulu var. Başka dillerin başka harfler kullandığını biliyorum.
+    - ✘ Çünkü uzaktan mektup almak çok güzel ve heyecan verici bir şeydir; ben de bir mektup alsam sevinçten ne yapacağımı bilemezdim, çocuk da öyle olacak. — `E_JUSTIFY`: Mektup almanın güzel olması tahmini neyin düşündürdüğünü göstermiyor; ipucu ve bilgi yok.
     - ✘ Çünkü çocuk şaşkın görünüyor. — `E_CUE`: Şaşkınlık tek başına neyin olacağını söylemez; zarftaki harfleri ve pulu da bağlamalısın.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → vitray v1: bak → vitray v1: TAHMİN → 1. oda: kontrol → 2. oda: kontrol → 3. oda: kontrol
     - Yürü!: Mühürler açılır. 2. odada 'ben Aiko. Türkçe öğreniyorum' cümlesinde tahmin kartı yeşil yanar; 3. odada Barış cevap yazmaya başlarken kart onaylanır.
@@ -360,12 +360,12 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.4
     - ✘ Haberler hep kötü olayları anlatır. — `E_KNOWLEDGE`: Bu genelleme doğru değil; fotoğraftaki gülümseyen insanlar da başka bir şey gösteriyor.
   - Adım 2 (Tahmin) · secim
     - ✔ Haber, öğrencilerin büyüklerinden derledikleri masalları nasıl kitaba dönüştürdüğünü ve kitabın tanıtıldığı etkinliği anlatacak.
-    - ✘ Haber, ünlü bir yazarın yeni masal kitabını tanıtacak. — `E_CUE`: Başlıkta kitabı 'çocuklar' yaptığı yazıyor; fotoğrafta da el yapımı kitaplar tutan öğrenciler var. Bir yazar izi yok.
+    - ✘ Haber, ünlü bir çocuk kitabı yazarının okulda imza günü düzenleyerek yeni masal kitabını tanıtmasını anlatacak. — `E_CUE`: Başlıkta kitabı 'çocuklar' yaptığı yazıyor; fotoğrafta da el yapımı kitaplar tutan öğrenciler var. Bir yazar izi yok.
     - ✘ Kitap çok ünlü olacak ve filmi çekilecek. — `E_PREDICT`: Başlıkta ya da fotoğrafta film izi yok; bu tahmin ipucundan değil, istekten doğuyor.
   - Adım 3 (Gerekçe) · secim
     - ✔ Başlıkta çocukların büyüklerinin masallarını kitap yaptığı yazıyor; fotoğrafta el yapımı kitaplar tutan öğrenciler ve yaşlılar var. Haberlerin kim, ne, nerede sorularını cevapladığını biliyorum.
     - ✘ Masalları çok severim. — `E_JUSTIFY`: Masal sevmek tahmini neyin düşündürdüğünü göstermiyor; başlıktan, fotoğraftan ve bilginden söz etmelisin.
-    - ✘ Fotoğrafta bir kütüphane var. — `E_CUE`: Kütüphane bir ipucu ama tek başına haberin ne anlatacağını söylemiyor; başlığı ve el yapımı kitapları da bağla.
+    - ✘ Fotoğrafın arka planında bir kütüphane ve kitap rafları var; haber de bu kütüphanenin açılış törenini, raflarını ve okuma salonunu adım adım anlatacak demektir. — `E_CUE`: Kütüphane bir ipucu ama tek başına haberin ne anlatacağını söylemiyor; başlığı ve el yapımı kitapları da bağla.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → vitray v1: bak → vitray v1: TAHMİN → 1. oda: kontrol → 2. oda: kontrol → 3. oda: kontrol
     - Yürü!: Haber odaları sırayla açılır. 1. odada 'büyüklerinin anlattığı masalları yazıya geçirerek' cümlesinde kart yeşil yanar; 2. odada kitabın nasıl hazırlandığı, 3. odada törende olanlar kartı onaylar.
     - ✘ rota levha: bak → 1. oda: oku → 1. oda: TAHMİN — `E_PEEK`: 1. odayı okuyup sonra 'tahmin' bırakmak tahmin değildir; mühür erken kırıldı.
@@ -399,7 +399,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
     - ✘ Çünkü hikâyelerin sonu hep mutlu biter. — `E_JUSTIFY`: Bu, açık odalardaki ipuçlarına dayanmayan bir genelleme; gerekçe odada gördüğün ize bağlanmalı.
   - Adım 4 (Strateji) · secim
     - ✔ Tahmin durağı 2. odadan sonra, 3. odanın mührü açılmadan önce.
-    - ✘ Tahmin durağı 3. odayı okuduktan sonra. — `E_PEEK`: 3. odayı okuduktan sonra yapılan 'tahmin', okunanı söylemektir; mühür erken kırılır.
+    - ✘ Tahmin durağı 3. odayı da okuyup bitirdikten sonra, metnin en sonunda. — `E_PEEK`: 3. odayı okuduktan sonra yapılan 'tahmin', okunanı söylemektir; mühür erken kırılır.
     - ✘ Tahmin durağı koymadan bütün odaları okurum. — `E_METHOD`: Tahmin ederek okuma kartı takılıyken fener tahmin durağı ister; durak yoksa kart çalışmaz.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → 1. oda: oku → 2. oda: oku → 2. oda: TAHMİN → 3. oda: kontrol
     - Yürü!: Fener 1. ve 2. odadan geçip tahmin durağında bekler. Kart yerleşince 3. odanın mührü açılır; 'kulüp üyeleri Selma Hanım'ın evinde toplandı' cümlesinde tahmin kartı yeşil yanar.
@@ -420,10 +420,10 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
   - Adım 1 (Analiz) · secim
     - ✔ Kulüp, okurken sonrasını merak edip tahminini kontrol etmeyi amaçlıyor.
     - ✘ Kulüp, anıyı en kısa sürede bitirmeyi amaçlıyor. — `E_METHOD`: Vaka dosyası hızdan değil, okurken durup tahmin etmekten söz ediyor.
-    - ✘ Kulüp, anıdaki bilmediği sözcüklerin anlamını bulmayı amaçlıyor. — `E_STRATEGY`: Vaka dosyasında sözcük anlamından söz edilmiyor; amaç tahmin edip kontrol etmek.
+    - ✘ Kulüp, anıdaki bilmediği sözcüklerin anlamını sözlükten bulup not etmeyi amaçlıyor. — `E_STRATEGY`: Vaka dosyasında sözcük anlamından söz edilmiyor; amaç tahmin edip kontrol etmek.
   - Adım 2 (Strateji) · secim
     - ✔ Tahmin ederek okuma: Açık odalardan sonra mühürlü odanın önüne tahmin durağı koy, mühür açılınca kontrol et.
-    - ✘ Hızlı: Bütün odaları bir solukta geç, tahmin durağı koyma. — `E_METHOD`: Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur.
+    - ✘ Hızlı: Bütün odaları bir solukta, hiç durmadan geç; tahmin durağı koyma, sonunda metnin tamamını bir kez daha gözden geçir. — `E_METHOD`: Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur.
     - ✘ Sondan başlayarak: Önce son odayı oku, sonra baştakileri. — `E_PEEK`: Son odayı önce okursan sonrasını tahmin edemezsin; tahmin ederek okuma mühür açılmadan tahmin ister.
   - Adım 3 (Ön bilgi) · secim
     - ✔ Harfleri tanıyan bir çocuk, onları heceleyerek birleştirmeye başlayınca okumayı söker.
@@ -461,7 +461,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
     - ✘ Emre'nin ayağının çabuk iyileşeceği — `E_ASSUME`: Bu metinde yazmıyor; açık odalarda olmayan bir şeyi gerekçe yapamazsın.
   - Adım 3 (Kontrol) · secim
     - ✔ Kart ipuçlarına dayandığı için mantıklıydı; metin kısmen başka yöne gitti. Kartı güncellerim: Takım bilmeceleri birlikte okuyup ikinci oldu.
-    - ✘ Kart yanlıştı; mantıklı bir tahmin her zaman tutar. — `E_RIGID`: Mantıklı tahmin her zaman tutmaz; ipucuna dayanması yeter. Tutmayan kısmı kanıtla güncellersin.
+    - ✘ Kart yanlıştı; mantıklı bir tahmin her zaman tutar, tutmadıysa ipuçları yanlış okunmuştur ve kartı çöpe atıp baştan yazmak gerekir. — `E_RIGID`: Mantıklı tahmin her zaman tutmaz; ipucuna dayanması yeter. Tutmayan kısmı kanıtla güncellersin.
     - ✘ Kartı değiştirmem; ikinci olmak da geride kalmaktır. — `E_RIGID`: Ayraç'ın kartı takımın yeni bir yol bulacağını hiç düşünmüyordu; 3. odadaki kanıt (bilmeceleri birlikte okuma) karta eklenmeli.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → 1. oda: oku → 2. oda: oku → 2. oda: TAHMİN → 3. oda: kontrol
     - Yürü!: Mühür açılır. 'bilmeceleri koşmadan önce birlikte okumayı önerdi' cümlesinde 'yol arayacak' kartı yeşil, 'geride kalabilir' kartı sarı yanar. Kart 'ikinci bitirdik' kanıtıyla güncellenince ikisi de yeşile döner.
@@ -481,14 +481,14 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç'ınki: 2. odayı okuyup defterleri gördükten sonra 'defterler çıkacak' diye tahmin bırakmış; bu tahmin değil, okuduğunu söylemek.
-    - ✘ Cilt'inki: 1. odadan sonra tahmin bırakmak için çok erken; önce bütün odaları okumalıydı. — `E_PEEK`: Tahmin, sonraki bölüm okunmadan yapılır; Cilt'in durağı tam olması gereken yerde.
+    - ✘ Cilt'inki: 1. odadan sonra tahmin bırakmak için çok erken; tahmin yapmadan önce bütün odaları okuyup metnin sonunu görmeliydi. — `E_PEEK`: Tahmin, sonraki bölüm okunmadan yapılır; Cilt'in durağı tam olması gereken yerde.
     - ✘ Cilt'inki: Tahmini metinde aynen çıkmadığı için yanlış. — `E_RIGID`: Tahminin metinle birebir aynı olması gerekmez; Cilt'in kartı ipuçlarına dayanıyor ve mühür açılınca güncellenebilir.
   - Adım 2 (Strateji) · secim
     - ✔ Tahmin ederek okurken tahmin durağı, tahmin edilen oda açılmadan önce konur.
     - ✘ Tahmin durağı istenilen yere konabilir; önemli olan tahminin tutmasıdır. — `E_PEEK`: Okunan odadan sonra konan durak tahmini değil, hatırlamayı ölçer; tahminin tutması değil ipucuna dayanması önemlidir.
   - Adım 3 (Tahmin) · secim
     - ✔ Sandıktan, babaannenin torunu için yıllardır sakladığı, ailesine ait değerli bir şey çıkacak.
-    - ✘ Sandıktan yalnız eski giysiler çıkacak ve çocuk sıkılacak. — `E_CUE`: Babaannenin 'Bunu yıllardır sana saklıyordum' sözünü kullanmadın; saklanan şey torun için özel bir şey.
+    - ✘ Sandıktan yalnız eski, naftalin kokan giysiler çıkacak ve çocuk onlara bakarken çok sıkılacak. — `E_CUE`: Babaannenin 'Bunu yıllardır sana saklıyordum' sözünü kullanmadın; saklanan şey torun için özel bir şey.
     - ✘ Sandığın anahtarı kaybolacak ve sandık hiç açılmayacak. — `E_CUE`: 1. odanın son cümlesinde anahtar babaannenin elinde; ipucu bunun tersini gösteriyor.
   - Adım 4 (Gerekçe) · secim
     - ✔ Babaanne sandığın anahtarını çıkarıp 'Bunu yıllardır sana saklıyordum' diyor; insanların sevdiklerine değerli eşyalarını saklayıp sonra verdiğini biliyorum.
@@ -513,7 +513,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Strateji) · secim
     - ✔ Tahmin ederek okuma: Açık odalardan sonra mühürlü odanın önüne tahmin durağı koy, mühür açılınca kontrol et.
-    - ✘ Hızlı: Bütün odaları bir solukta geç, tahmin durağı koyma. — `E_METHOD`: Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur.
+    - ✘ Hızlı: Bütün odaları bir solukta, hiç durmadan geç; tahmin durağı koyma, sonunda metnin tamamını bir kez daha gözden geçir. — `E_METHOD`: Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur.
     - ✘ Sondan başlayarak: Önce son odayı oku, sonra baştakileri. — `E_PEEK`: Son odayı önce okursan sonrasını tahmin edemezsin; tahmin ederek okuma mühür açılmadan tahmin ister.
   - Adım 2 (Ön bilgi) · secim
     - ✔ Papağanlar duydukları sözleri tekrar ederek konuşmayı öğrenir; konuşan biri olmazsa susabilirler.
@@ -523,8 +523,8 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
     - ✘ Veteriner Pırpır'a ilaç verecek ve Pırpır iyileşecek. — `E_CUE`: 2. odada veterinerin Pırpır'ı sağlıklı bulduğu yazıyor; ipucu hastalığı değil, konuşan birinin eksikliğini gösteriyor.
     - ✘ Rıza Amca dükkânı kapatıp Pırpır'la birlikte başka bir şehre gidecek. — `E_PREDICT`: Açık odalarda dükkânın kapanacağına dair hiçbir iz yok.
   - Adım 4 (Gerekçe) · secim
-    - ✔ Pırpır sağlıklı ama onunla her sabah konuşan çocuk taşınmış; Defne elinde alfabe kitabıyla geliyor. Papağanların duyduklarını tekrar ederek konuştuğunu biliyorum.
-    - ✘ Çünkü Defne yeni taşınmış. — `E_CUE`: Taşınmak tek başına neden Pırpır'ı konuşturacağını açıklamıyor; alfabe kitabını ve susan papağanı da bağla.
+    - ✔ Pırpır sağlıklı ama onunla her sabah konuşan çocuk taşınmış; Defne alfabe kitabıyla geliyor. Papağanların duyduklarını tekrar ettiğini biliyorum.
+    - ✘ Çünkü Defne yeni taşınmış; yeni taşınan çocuklar mahallede hemen arkadaş edinmek ister, Defne de ilk olarak Pırpır'la arkadaş olmak isteyecek. — `E_CUE`: Taşınmak tek başına neden Pırpır'ı konuşturacağını açıklamıyor; alfabe kitabını ve susan papağanı da bağla.
     - ✘ Çünkü papağanları çok severim. — `E_JUSTIFY`: Sevgi bir gerekçe değil; açık odalardaki ipucunu ve bilgini göstermelisin.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → 1. oda: oku → 2. oda: oku → 2. oda: TAHMİN → 3. oda: kontrol
     - Yürü!: Fener tahmin durağında bekler. 3. odanın mührü açılınca 'Pırpır kafesinde kıpırdandı' cümlesinde kart yeşil yanar; 'Hoş geldin!' diye bağırınca kart parlar.
@@ -545,17 +545,17 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4
   - Adım 1 (Analiz) · secim
     - ✔ Selin, dört bölümlü bir yazıda dikkati dağılmadan her bölümü takip etmek istiyor; acele etmesi gerekmiyor.
     - ✘ Selin yazıyı ezberleyip sunumda aynen söyleyecek. — `E_METHOD`: Vaka dosyasında ezberden söz edilmiyor; amaç bölümleri takip etmek.
-    - ✘ Selin yalnız yazıda geçen bir tarihi bulmak istiyor. — `E_STRATEGY`: Vaka dosyası tek bir bilgi değil, her bölümü takip etmeyi istiyor.
+    - ✘ Selin yalnız yazıda geçen bir tarihi bulup sunumunda o tarihi söylemek istiyor; diğer bölümler onu ilgilendirmiyor. — `E_STRATEGY`: Vaka dosyası tek bir bilgi değil, her bölümü takip etmeyi istiyor.
   - Adım 2 (Strateji) · secim
     - ✔ Tahmin ederek okuma: Açık odalardan sonra mühürlü odanın önüne tahmin durağı koy, mühür açılınca kontrol et.
-    - ✘ Hızlı: Bütün odaları bir solukta geç, tahmin durağı koyma. — `E_METHOD`: Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur.
+    - ✘ Hızlı: Bütün odaları bir solukta, hiç durmadan geç; tahmin durağı koyma, sonunda metnin tamamını bir kez daha gözden geçir. — `E_METHOD`: Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur.
     - ✘ Sondan başlayarak: Önce son odayı oku, sonra baştakileri. — `E_PEEK`: Son odayı önce okursan sonrasını tahmin edemezsin; tahmin ederek okuma mühür açılmadan tahmin ister.
   - Adım 3 (Ön bilgi) · secim
     - ✔ Eski çağlarda insanlar taşa, kile, deriye ve bitkilerden yapılan yapraklara yazı yazmıştır.
     - ✘ Bugün kâğıt çoğunlukla ağaçtan yapılır. — `E_KNOWLEDGE`: Bu bilgi bugünün kâğıdıyla ilgili; yazı kâğıttan önceki yüzeyleri soruyor.
   - Adım 4 (Tahmin) · secim
-    - ✔ Sonraki iki oda, kâğıttan önce kullanılan diğer iki yazı yüzeyini birer birer anlatacak; bunlar deri ya da bir bitkiden yapılan yapraklar olabilir.
-    - ✘ Sonraki odalar bugünkü kâğıdın fabrikada nasıl yapıldığını anlatacak. — `E_CUE`: 1. oda 'kâğıttan önce kullanılan üç yazı yüzeyi' diyor; yazı kâğıttan önceki zamanı anlatıyor.
+    - ✔ Sonraki iki oda, kâğıttan önce kullanılan diğer iki yazı yüzeyini anlatacak; bunlar deri ya da bitkiden yapılan yapraklar olabilir.
+    - ✘ Sonraki odalar bugünkü kâğıdın fabrikalarda ağaçlardan nasıl yapıldığını, sonra kesilip paketlenerek okullara ve dükkânlara nasıl ulaştırıldığını adım adım anlatacak. — `E_CUE`: 1. oda 'kâğıttan önce kullanılan üç yazı yüzeyi' diyor; yazı kâğıttan önceki zamanı anlatıyor.
     - ✘ Yazı burada bitecek; başka yüzey anlatılmayacak. — `E_CUE`: 1. odada 'üç yazı yüzeyi' sözü var, 2. oda yalnız birincisini anlattı; iki yüzey daha gelmeli.
   - Adım 5 (Gerekçe) · secim
     - ✔ 1. odada 'üç yazı yüzeyi' tanıtılacağı yazıyor, 2. oda 'Birinci yüzey kildi' diye başlıyor; eski çağlarda deri ve bitki yapraklarına da yazıldığını biliyorum.
@@ -665,11 +665,11 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.Y.6.6
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç'ınki: Bir beğeni ve istek yazmış; hiçbir bilgiye dayanmıyor ve Efe'nin 'nelere hazırlıklı olmalıyız' sorusuna cevap vermiyor.
-    - ✘ Cilt'inki: Kardeşinden söz etmesi konu dışı; panoya kişisel bilgi yazılmaz. — `E_WPREDICT`: Kardeşinin deneyimi Cilt'in ön bilgisi; tahmini ona dayandırıyor. Bu, yazıda tahminden yararlanmanın tam kendisi.
+    - ✘ Cilt'inki: Kardeşinden söz etmesi konu dışı; panoya kişisel bilgi yazılmaz, cevap yalnız masal saatinin kendisiyle ilgili olmalı, aile üyeleri anlatılmamalıydı. — `E_WPREDICT`: Kardeşinin deneyimi Cilt'in ön bilgisi; tahmini ona dayandırıyor. Bu, yazıda tahminden yararlanmanın tam kendisi.
     - ✘ İkisi de doğru; tahmin kişiden kişiye değişir. — `E_WPREDICT`: Tahminler farklı olabilir ama her biri bir bilgiye dayanmalı. Ayraç'ın cevabında ön bilgi yok.
   - Adım 2 (Taslak) · secim
-    - ✔ Birinci sınıflar çok hareketli olduğu için uzun bir masalda yerlerinde duramayabilirler diye tahmin ediyorum; ben de kuzenimi masal okurken hep böyle görüyorum.
-    - ✘ İlk masal saati kesinlikle okulun en güzel etkinliği olacak. — `E_WPREDICT`: Bu yine bir beğeni; neye dayandığını göstermiyor. Onarım cümlesi bir bilgi ve ona dayanan bir tahmin içermeli.
+    - ✔ Birinci sınıflar çok hareketli olduğu için uzun bir masalda yerlerinde duramayabilir diye tahmin ediyorum; kuzenimi masal okurken hep böyle görüyorum.
+    - ✘ İlk masal saati kesinlikle okulun en güzel etkinliği olacak; birinci sınıflar da biz de her cuma o saati sabırsızlıkla bekleyeceğiz, hepimiz çok eğleneceğiz. — `E_WPREDICT`: Bu yine bir beğeni; neye dayandığını göstermiyor. Onarım cümlesi bir bilgi ve ona dayanan bir tahmin içermeli.
     - ✘ Masal saati gelecek cuma, son derste olacak. — `E_WPREDICT`: Bu cümle mesajdaki bilgiyi tekrar ediyor; tahmin içermiyor.
   - Adım 3 (Onarılmış cevap) · yazma
     - **Alanlar:** Bildiğim şey: … | Bu yüzden tahminim: …
@@ -736,16 +736,16 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4, T.Y.6.6
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Tek bir bilgiyi (sözlüğün en son görüldüğü yeri) kısa sürede bulmak; günlüğün her satırı gerekmiyor.
-    - ✘ Bekçinin üç gün boyunca yaptığı bütün işleri öğrenmek — `E_STRATEGY`: Bekir Bey bekçinin işlerini değil, sözlüğün en son nerede görüldüğünü soruyor.
+    - ✘ Bekçinin üç gün boyunca konakta yaptığı bütün işleri, gittiği her odayı ve gördüğü herkesi tek tek öğrenmek — `E_STRATEGY`: Bekir Bey bekçinin işlerini değil, sözlüğün en son nerede görüldüğünü soruyor.
     - ✘ Günlüğü Bekir Bey'e yüksek sesle okumak — `E_METHOD`: Vaka dosyası bir cevap istiyor; sesli okuma istenmiyor.
   - Adım 2 (Strateji) · secim
     - ✔ Göz atarak + işaretleyerek: Günleri hızla tara, sözlükten söz eden cümlelerde dur ve onları işaretle; en son günü karşılaştır.
     - ✘ Tekrarlı: Günlüğü baştan sona üç kez dikkatle oku. — `E_METHOD`: On dakika içinde üç tam okuma gerekmiyor; aranan bilgi yalnız birkaç cümlede.
-    - ✘ Tahmin etme: Günlüğü açmadan, sözlüğün kütüphanede olduğunu tahmin et. — `E_STRATEGY`: Bekir Bey'in sorusunun cevabı günlükte yazıyor; tahmin, okunması gereken metnin yerine geçmez.
+    - ✘ Tahmin etme: Günlüğü hiç açmadan, sözlüğün yerini tahmin et; değerli kitaplar genellikle konağın kütüphanesinde saklandığı için oraya bak. — `E_STRATEGY`: Bekir Bey'in sorusunun cevabı günlükte yazıyor; tahmin, okunması gereken metnin yerine geçmez.
   - Adım 3 (Cevap) · secim
     - ✔ Lale onu 5 Mart'ta çantasına koyup okula götürmüş.
     - ✘ Konağın kütüphanesinde — `E_EVIDENCE`: 3 Mart'ta sözlük kütüphanedeydi ama 5 Mart'ta Lale onu okula götürdü; en son kayıt 3. odada.
-    - ✘ Tavan arasında, kovanın yanında — `E_ASSUME`: Günlükte tavan arasına yalnız kova konduğu yazıyor; sözlüğün oraya götürüldüğüne dair bir iz yok.
+    - ✘ Tavan arasında; bekçi oraya kova götürdüğüne göre sözlüğü de oraya bırakmış olmalı — `E_ASSUME`: Günlükte tavan arasına yalnız kova konduğu yazıyor; sözlüğün oraya götürüldüğüne dair bir iz yok.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: göz at → 1. oda: işaretle (cümle 2) → 2. oda: göz at → 3. oda: göz at → 3. oda: işaretle (cümle 7)
     - Yürü!: Fener günleri hızla tarar; 3 Mart'ta ve 5 Mart'ta sözlükten söz eden iki cümle sarı yanar. Son iz bir okul çantası çizer: Sözlük okula gitmiş.
     - ✘ rota 1. oda: oku → 2. oda: oku → 3. oda: oku — `E_METHOD`: Her odayı satır satır okuyan ama hiçbir yeri işaretlemeyen fener on dakikayı aşıyor ve cevabı çantaya koymuyor.
@@ -767,11 +767,11 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4, T.Y.6.6
     - ✘ Eski kitapların sayfaları sararır. — `E_KNOWLEDGE`: Bu bilgi doğru olabilir ama sözlüğün neden okulda, camlı bir vitrinde durduğunu düşündürmüyor.
   - Adım 2 (Tahmin) · secim
     - ✔ Lale mektupta, sözlüğü okulda herkesin görebileceği bir sergiye koyduğunu anlatacak.
-    - ✘ Lale sözlüğü okulda kaybettiğini ve bir daha bulunamayacağını yazacak. — `E_CUE`: Vitrayda sözlük camlı bir vitrinde, güvende duruyor; levha da 'Yeni Evi' diyor. İpuçları kaybolmayı değil, bir yere konmayı gösteriyor.
+    - ✘ Lale sözlüğü okulda kaybettiğini ve onun bir daha hiç bulunamayacağını yazacak. — `E_CUE`: Vitrayda sözlük camlı bir vitrinde, güvende duruyor; levha da 'Yeni Evi' diyor. İpuçları kaybolmayı değil, bir yere konmayı gösteriyor.
     - ✘ Lale okulda sözlük yazma yarışmasını kazanacak. — `E_PREDICT`: Levhada da vitrayda da yarışma izi yok; bu tahmin ipucundan doğmuyor.
   - Adım 3 (Gerekçe) · secim
-    - ✔ Levhada 'Sözlüğün Yeni Evi' yazıyor; vitrayda deri kaplı sözlük okul kütüphanesinde camlı bir vitrinde duruyor ve çocuklar ona bakıyor. Değerli eşyaların sergilerde camlı vitrinlerde gösterildiğini biliyorum.
-    - ✘ Lale iyi bir çocuk olduğu için. — `E_JUSTIFY`: Lale hakkında bir yargı tahmini açıklamaz; levhadaki ve vitraydaki ipuçlarını göstermelisin.
+    - ✔ Levhada 'Sözlüğün Yeni Evi' yazıyor; vitrayda sözlük okul kütüphanesinde camlı bir vitrinde duruyor ve çocuklar ona bakıyor. Değerli eşyaların sergilerde camlı vitrinlerde gösterildiğini biliyorum.
+    - ✘ Lale iyi kalpli, sorumluluk sahibi bir çocuk olduğu için; böyle çocuklar aile eşyalarını herkesle paylaşmayı sever, Lale de ailesinin sözlüğünü okuldaki arkadaşlarıyla paylaşmak isteyecektir. — `E_JUSTIFY`: Lale hakkında bir yargı tahmini açıklamaz; levhadaki ve vitraydaki ipuçlarını göstermelisin.
     - ✘ Vitrayda çocuklar var. — `E_CUE`: Çocuklar bir ipucu ama tek başına yetmez; camlı vitrini, sözlüğü ve levhadaki 'Yeni Evi' sözlerini de bağla.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → vitray v1: bak → vitray v1: TAHMİN → 1. oda: kontrol → 2. oda: kontrol → 3. oda: kontrol
     - Yürü!: Mühürler açılır. 1. odada 'Eski Sözcükler Sergisi' cümlesinde kart sarıdan yeşile döner; 2. odada 'camlı vitrine koydum' cümlesinde parlar.
@@ -791,7 +791,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4, T.Y.6.6
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Strateji) · secim
     - ✔ Tahmin ederek okuma: 2. odadan sonra tahmin durağı koy, mühür açılınca kontrol et.
-    - ✘ Önce 3. odayı oku, sonra baştan başla. — `E_PEEK`: Son odayı önce okursan sonrasını tahmin edemezsin; tahmin durağı mühür açılmadan konur.
+    - ✘ Önce 3. odayı oku, sonra baştan başla; böylece metnin sonunu bilerek daha rahat ilerle. — `E_PEEK`: Son odayı önce okursan sonrasını tahmin edemezsin; tahmin durağı mühür açılmadan konur.
     - ✘ Hızlı: Üç odayı bir solukta geç. — `E_METHOD`: Durmadan geçen fener tahmin durağı bırakmaz; tahmin ederek okuma kartı çalışmaz.
   - Adım 2 (Ön bilgi) · secim
     - ✔ Ailelerde değerli eşyalar çoğu zaman büyüklerden küçüklere, kuşaktan kuşağa geçer.
@@ -799,7 +799,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4, T.Y.6.6
   - Adım 3 (Tahmin) · secim
     - ✔ Defter dolmaya devam edecek, ailede kuşaktan kuşağa geçecek ve bugünkü deri kaplı sözlüğe dönüşecek.
     - ✘ Saniye Hanım defteri köyde unutacak ve defter kaybolacak. — `E_CUE`: Açık odalarda defterin özenle büyütüldüğü yazıyor (yeni sayfalar ekletti); ayrıca bu yazı konaktaki sözlüğün yanında duruyor. İpuçları kaybolmayı göstermiyor.
-    - ✘ Saniye Hanım şehre taşınıp ünlü bir yazar olacak. — `E_PREDICT`: Açık odalarda taşınma ya da ün izi yok; bu tahmin ipucundan doğmuyor.
+    - ✘ Saniye Hanım defteri yanına alıp şehre taşınacak, orada yazdığı kitaplarla ünlü bir yazar olacak. — `E_PREDICT`: Açık odalarda taşınma ya da ün izi yok; bu tahmin ipucundan doğmuyor.
   - Adım 4 (Gerekçe) · secim
     - ✔ 2. odada defterin deri kaplı olduğu ve doldukça yeni sayfalar eklendiği yazıyor; konaktaki sözlük de deri kaplı. Değerli eşyaların ailede kuşaktan kuşağa geçtiğini biliyorum.
     - ✘ Çünkü 3. odada defterin torununa geçtiği yazıyor. — `E_PEEK`: Bu gerekçe mühürlü odadan geliyor; tahminin dayanağı yalnız açık odalar olabilir.
@@ -842,7 +842,7 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.O.6.3, T.O.6.4, T.Y.6.6
     - ✘ Sözlüklerin son sayfaları genellikle z harfidir. — `E_KNOWLEDGE`: Bu bilgi, boş sayfanın üstündeki 'Bu sayfa senin' yazısını açıklamıyor.
   - Adım 2 (Tahmin) · secim
     - ✔ Lale mektupta, sözlüğün son sayfasına bir şey yazmamı isteyecek.
-    - ✘ Lale sözlüğün son sayfasının yırtıldığını yazacak. — `E_CUE`: Vitrayda son sayfa yerinde ve boş; üstünde 'Bu sayfa senin' yazıyor. Yırtılma izi yok.
+    - ✘ Lale sözlüğün son sayfasının yırtıldığını ve o sayfayı kimin kopardığını bilmediğini yazacak. — `E_CUE`: Vitrayda son sayfa yerinde ve boş; üstünde 'Bu sayfa senin' yazıyor. Yırtılma izi yok.
     - ✘ Lale bana sözlüğü hediye edecek. — `E_PREDICT`: Vitraydaki yazı bütün sözlüğü değil, yalnız son sayfayı gösteriyor; sözlük ailenin, yüz yıldır onlarda.
   - Adım 3 (Gerekçe) · secim
     - ✔ Levhada 'Sözlüğün Son Sayfası' yazıyor; vitrayda boş bir son sayfa, 'Bu sayfa senin' yazısı ve bir kalem var. Bir sayfanın birine ayrıldığında oraya yazı yazılacağını biliyorum.
@@ -969,12 +969,12 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.1
 - **Kanıt:** cümle [2, 8] (0 = levha) — “kütüphane dışına çıkarılamıyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
-    - ✔ Ayraç'ınki: Yalnız 'en çok bilgi' ölçütüne bakmış; bir ders saatinde 600 sayfalık bir ciltten aradığını bulup üç bilgi çıkarmak süreye uymuyor.
-    - ✘ Cilt'inki: E-kitap seçmiş ama e-kitaplar hiçbir zaman açılamaz. — `E_ACCESS`: Okan okul kütüphanesinde ve orada internet var; e-kitap bu vakada açılabilir.
+    - ✔ Ayraç'ınki: Yalnız 'en çok bilgi' ölçütüne bakmış; bir ders saatinde 600 sayfalık bir ciltten üç bilgi çıkarmak süreye uymuyor.
+    - ✘ Cilt'inki: E-kitap seçmiş ama e-kitaplar hiçbir zaman açılamaz; okul kütüphanesinde ekranla okumak da kurallara aykırıdır, kâğıt kaynak seçmeliydi. — `E_ACCESS`: Okan okul kütüphanesinde ve orada internet var; e-kitap bu vakada açılabilir.
     - ✘ İkisi de doğru; kaynakların hepsi aynı konuyu anlatıyor. — `E_CRITERION`: Aynı konuyu anlatmak yetmez; süre ve erişim ölçütleri de karşılanmalı. Ayraç süreyi atlamış.
   - Adım 2 (Analiz) · secim
     - ✔ Süre ve materyalin özellikleri: Bir ders saati, 600 sayfalık bir ansiklopedi cildi için yetmez.
-    - ✘ İlgi: Okan tarih kitaplarını sevmiyor. — `E_CRITERION`: Vaka dosyasında Okan'ın ilgisinden söz edilmiyor; Ayraç'ın atladığı ölçüt süre.
+    - ✘ İlgi: Okan tarih kitaplarını sevmiyor; kalın bir ansiklopediyi okumak onu sıkar ve dikkatini dağıtır. — `E_CRITERION`: Vaka dosyasında Okan'ın ilgisinden söz edilmiyor; Ayraç'ın atladığı ölçüt süre.
     - ✘ Erişim: Okul kütüphanesi kapalı. — `E_ACCESS`: Bu vakada okul açık; kütüphane kapalılığı Zehra'nın yaz tatili vakasıyla ilgiliydi.
   - Adım 3 (Materyal) · coklu_secim
     - ✔ A: Kağnılarla Ankara Yolu (e-kitap; kütüphanede internet var)
@@ -1010,7 +1010,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.1
     - ✘ C: Roman; Cumhuriyet'in ilk yıllarında geçtiği için. — `E_MATERIAL`: Konu yakın ama roman müzenin salonlarını anlatmıyor; amaca uymuyor.
   - Adım 3 (Yardımcı materyal) · secim
     - ✔ Grafik organize edici: 'Mutlaka bakacağım' ve 'Vakit kalırsa' diye iki sütunlu bir salon çizelgesi
-    - ✘ Sözlük — `E_TOOL`: Selim'in ihtiyacı bir sözcüğün anlamı değil; salonları önceliğe göre düzenlemek.
+    - ✘ Sözlük: Müze rehberinde geçen ve anlamını bilmediği salon adlarının ne demek olduğunu öğrenmek için — `E_TOOL`: Selim'in ihtiyacı bir sözcüğün anlamı değil; salonları önceliğe göre düzenlemek.
     - ✘ Çalışma kâğıdı — `E_TOOL`: Gezi öncesi alıştırma gerekmiyor; salonları düzenli bir yerde toplamak gerekiyor.
 - **Yanlışta:** E_ACCESS → L6: Bilgiye ulaşma imkânını hesaba katmadın: İnternet yoksa genel ağ, kütüphane kapalıysa raftaki kitap işe yaramaz. Materyali, okuyacağın yerde ve zamanda gerçekten ulaşabileceğin seçeneklerden seç.; E_CRITERION → L6: Yalnız bir ölçüte baktın (yalnız en ilginç, yalnız en kısa ya da yalnız en ayrıntılı olana). Kontrol listesindeki amaç, ilgi, ihtiyaç, materyalin özellikleri, süre ve erişim ölçütlerini birlikte düşün.; E_MATERIAL → L6: Bu metin vaka dosyasındaki amaca, ihtiyaca ya da süreye uymuyor. Rafı seçmeden önce kontrol listesindeki bütün ölçütleri işaretle; ölçütlerin çoğunu karşılamayan metin çantaya girmez.; E_TOOL → L6: Bu yardımcı materyal ihtiyaca uymuyor. Sözlük bilmediğin sözcük için, genel ağ ek ya da güncel bilgi için, çalışma kâğıdı adım adım alıştırma için, grafik organize edici bilgileri düzenli bir yerde toplamak için seçilir.
 - **Kazanım:** T.O.6.1.a, T.O.6.1.b · yardım: none
@@ -1040,7 +1040,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.1
   - Adım 3 (Yardımcı materyal) · secim
     - ✔ Sözlük: 'matara' sözcüğünün anlamı için
     - ✘ Genel ağ — `E_ACCESS`: Evde internet yok; sözcüğün anlamını genel ağdan bulamaz.
-    - ✘ Grafik organize edici — `E_TOOL`: El kitabında zaten kutucuklu bir liste var; Ilgaz'ın eksik olan şeyi bir sözcüğün anlamı.
+    - ✘ Grafik organize edici: Götürülecek eşyaları sıralamak için — `E_TOOL`: El kitabında zaten kutucuklu bir liste var; Ilgaz'ın eksik olan şeyi bir sözcüğün anlamı.
 - **Yanlışta:** E_ACCESS → L6: Bilgiye ulaşma imkânını hesaba katmadın: İnternet yoksa genel ağ, kütüphane kapalıysa raftaki kitap işe yaramaz. Materyali, okuyacağın yerde ve zamanda gerçekten ulaşabileceğin seçeneklerden seç.; E_MATERIAL → L6: Bu metin vaka dosyasındaki amaca, ihtiyaca ya da süreye uymuyor. Rafı seçmeden önce kontrol listesindeki bütün ölçütleri işaretle; ölçütlerin çoğunu karşılamayan metin çantaya girmez.; E_CRITERION → L6: Yalnız bir ölçüte baktın (yalnız en ilginç, yalnız en kısa ya da yalnız en ayrıntılı olana). Kontrol listesindeki amaç, ilgi, ihtiyaç, materyalin özellikleri, süre ve erişim ölçütlerini birlikte düşün.; E_TOOL → L6: Bu yardımcı materyal ihtiyaca uymuyor. Sözlük bilmediğin sözcük için, genel ağ ek ya da güncel bilgi için, çalışma kâğıdı adım adım alıştırma için, grafik organize edici bilgileri düzenli bir yerde toplamak için seçilir.
 - **Kazanım:** T.O.6.1.a, T.O.6.1.b · yardım: none
 
@@ -1062,7 +1062,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.3
   - Adım 1 (Analiz) · secim
     - ✔ Anlamıyorum: Hızlı okurken kimin neyi, nereden nereye, nasıl taşıdığı karıştı.
     - ✘ Zamanım yetmiyor. — `E_FIXUP`: Ayşe'nin yarım saati var ve metin kısa; sis süre yüzünden değil, karışıklık yüzünden çöktü.
-    - ✘ Aradığım bilgi bu metinde yok. — `E_FIXUP`: Bilgi 2. odada var; Ayşe onu hızla geçtiği için kaçırdı.
+    - ✘ Aradığım bilgi bu metinde yok; cephanenin nasıl taşındığı hiçbir odada anlatılmıyor. — `E_FIXUP`: Bilgi 2. odada var; Ayşe onu hızla geçtiği için kaçırdı.
   - Adım 2 (Strateji) · secim
     - ✔ Geri dön, yavaşla ve not alarak oku: kim, ne, nereden, nereye, nasıl?
     - ✘ Daha da hızlan ve metnin sonuna kadar git. — `E_FIXUP`: Sorun hız yüzünden çıktı; daha hızlı okumak sisi koyulaştırır.
@@ -1088,7 +1088,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.3
   - Adım 1 (Analiz) · secim
     - ✔ Aradığımı bulamıyorum: İki odayı dikkatle okudum ama okulla ilgili tek bir cümle yok.
     - ✘ Anlamıyorum: Köydeki gaz lambası beni şaşırttı. — `E_FIXUP`: Okuduklarını anlıyorsun; sorun anlamamak değil, aranan bilginin bu odalarda olmaması.
-    - ✘ Bu mektup Ege'nin amacına hiç uymuyor. — `E_FIXUP`: Mektubu bırakmak için erken; üçüncü oda henüz açılmadı ve ninenin okulu anlatması bekleniyor.
+    - ✘ Bu mektup Ege'nin amacına hiç uymuyor; onu bırakıp okulla ilgili başka bir kaynak aramalıyım. — `E_FIXUP`: Mektubu bırakmak için erken; üçüncü oda henüz açılmadı ve ninenin okulu anlatması bekleniyor.
   - Adım 2 (Strateji) · secim
     - ✔ Göz atarak + işaretleyerek: Kalan odaya göz at, 'okul' sözcüğünü bulunca dur ve o cümleleri işaretle.
     - ✘ 1. ve 2. odayı bir kez daha dikkatle oku. — `E_FIXUP`: Okul bilgisi bu odalarda yok; aynı odaları yeniden okumak aradığını getirmez ve zamanı tüketir.
@@ -1112,7 +1112,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Zamanım yetmiyor: Her odayı iki kez okuyunca 10 dakika bitecek; oysa sorunun cevabı 1. odada.
-    - ✘ Anlamıyorum: 'Kuvâ-yi Milliye' sözü zor. — `E_FIXUP`: Anlamı 1. odanın ilk cümlesinde verilmiş; sis zor bir sözcükten değil, zil yaklaşırken her odayı iki kez okumaktan çıktı.
+    - ✘ Anlamıyorum: 'Kuvâ-yi Milliye' sözü çok zor; ne demek olduğunu bilmeden metnin hiçbir yerini anlayamıyorum. — `E_FIXUP`: Anlamı 1. odanın ilk cümlesinde verilmiş; sis zor bir sözcükten değil, zil yaklaşırken her odayı iki kez okumaktan çıktı.
     - ✘ Aradığım bilgi bu metinde yok. — `E_FIXUP`: Bilgi var: 1. oda Kuvâ-yi Milliye'nin ne demek olduğunu ve ne zaman kurulduğunu anlatıyor.
   - Adım 2 (Strateji) · secim
     - ✔ Göz atarak + işaretleyerek: Cevabın olduğu 1. odaya dön, iki cümleyi işaretle; kalan odaların yalnız ilk cümlesine göz at.
@@ -1137,14 +1137,14 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç'ınki: Sorun anlamamak, ama o hızlanmayı seçmiş; hızlanmak karışan kişileri ve görevleri daha da karıştırır.
-    - ✘ Cilt'inki: Geri dönmek zaman kaybıdır; okuma her zaman ileri gitmelidir. — `E_FIXUP`: Anlamadığın yere geri dönmek zaman kaybı değil, sisi dağıtmanın yoludur. Nil'in bir ders saati var.
+    - ✘ Cilt'inki: Geri dönmek zaman kaybıdır; okuma her zaman ileri gitmelidir, anlaşılmayan yerler sonraki odalarda kendiliğinden açılır. — `E_FIXUP`: Anlamadığın yere geri dönmek zaman kaybı değil, sisi dağıtmanın yoludur. Nil'in bir ders saati var.
     - ✘ İkisi de doğru; sis çökünce herhangi bir kartı değiştirmek yeter. — `E_FIXUP`: Kart değiştirmek yetmez; yeni kart sorunun türüne uymalı. Anlamama sorununa hızlanmak uymaz.
   - Adım 2 (Analiz) · secim
     - ✔ Anlamıyorum: Üç kişi ve üç görev aynı uzun cümlede; kim neyi yaptı karıştı.
     - ✘ Zamanım yetmiyor. — `E_FIXUP`: Nil'in bir ders saati var ve metin kısa; sorun süre değil.
   - Adım 3 (Strateji) · secim
     - ✔ Geri dön ve not alarak oku: kişileri ve görevlerini ayrı ayrı yaz.
-    - ✘ Hızlı: 3. odaya geç, sonra bakarsın. — `E_FIXUP`: Bu Ayraç'ın kartı; karışıklık 2. odada kaldıkça 3. oda da anlaşılmaz.
+    - ✘ Hızlı: 2. odayı geride bırakıp 3. odaya geç, karışan yerlere ders bittikten sonra bakarsın. — `E_FIXUP`: Bu Ayraç'ın kartı; karışıklık 2. odada kaldıkça 3. oda da anlaşılmaz.
     - ✘ Ezberleyerek: Uzun cümleyi ezberle. — `E_METHOD`: Ezberlemek cümleyi tekrar ettirir ama kimin neyi yaptığını ayırmaz.
   - Adım 4 (Not) · eslestirme
     - **Okul için boş odayı gösterdi.** ← Muhtar Hüseyin Efendi
@@ -1172,12 +1172,12 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Aradığım bilgi bu metinde yok: Haber töreni anlatıyor; şairin adını da kabul yılını da vermiyor.
-    - ✘ Anlamıyorum: Haberin cümleleri çok karışık. — `E_FIXUP`: Haberin cümleleri açık; Ece okuduğunu anlıyor. Sorun, aradığı bilginin haberde olmaması.
+    - ✘ Anlamıyorum: Haberin cümleleri çok uzun ve karışık; töreni kimlerin, nerede ve nasıl düzenlediğini bir türlü çıkaramıyorum. — `E_FIXUP`: Haberin cümleleri açık; Ece okuduğunu anlıyor. Sorun, aradığı bilginin haberde olmaması.
     - ✘ Zamanım yetmiyor. — `E_FIXUP`: Ece'nin bir saati var ve haberi zaten bitirdi; sorun süre değil.
   - Adım 2 (Strateji) · secim
     - ✔ Soru sorma + başka kaynağa başvurma: Soruları not et ve çocuk ansiklopedisinde ya da genel ağda ara.
     - ✘ Haberi bu kez daha yavaş ve sesli oku. — `E_FIXUP`: Bilgi haberde yok; ne kadar yavaş okursan oku, olmayan bilgi çıkmaz.
-    - ✘ Tahmin etme: Haberdeki ipuçlarından şairin adını tahmin et. — `E_STRATEGY`: Haberde şaire dair hiçbir ipucu yok; yarışma için tahmin değil, doğrulanmış bilgi gerekiyor.
+    - ✘ Tahmin etme: Haberdeki ipuçlarından şairin adını ve marşın kabul yılını tahmin et, yarışmada tahminlerini cevap olarak söyle. — `E_STRATEGY`: Haberde şaire dair hiçbir ipucu yok; yarışma için tahmin değil, doğrulanmış bilgi gerekiyor.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: oku → 2. oda: oku → 3. oda: oku → 3. oda: stratejiyi değiştir → 3. oda: ara (yardımcı materyal)
     - Yürü!: Üç oda okunur; aranan bilgi hiçbir odada yanmaz. Sis Pusulası 'bilgi bu metinde yok' der; fener 'ara' ile ansiklopedi rafına uzanır ve sis dağılır.
     - ✘ rota 1. oda: oku → 2. oda: oku → 3. oda: oku → 3. oda: stratejiyi değiştir → 1. oda: geri dön → 2. oda: geri dön → 3. oda: geri dön — `E_FIXUP`: Fener aynı üç odayı yeniden dolaşıyor; bilgi bu metinde olmadığı için sis kalkmıyor.
@@ -1196,12 +1196,12 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Anlamıyorum: İşaretlerin hangi yerleri gösterdiğini bilmeden kurallar bir şey ifade etmiyor.
-    - ✘ Bu broşür yarış için yanlış broşür. — `E_FIXUP`: Broşür tam bu yarış için hazırlanmış; açıklama henüz okunmamış bir odada.
+    - ✘ Bu broşür yarış için yanlış broşür; başka bir yarışın kurallarını ve noktalarını anlatıyor. — `E_FIXUP`: Broşür tam bu yarış için hazırlanmış; açıklama henüz okunmamış bir odada.
     - ✘ Zamanım yetmiyor. — `E_FIXUP`: On dakika bu kısa broşür için yeterli; sis süre yüzünden değil, işaretlerin anlamı bilinmediği için çöktü.
   - Adım 2 (Strateji) · secim
     - ✔ Göz atarak ileri bak: 'İşaretlerin anlamı' bölümünü bul, sonra 2. odaya geri dönüp işaretleri yerleriyle not al.
     - ✘ Sırayla okumayı sürdür; anlamadığın yeri atla. — `E_FIXUP`: Atlanan işaretler yarışın kendisi; anlamı bilinmezse nokta bulunamaz.
-    - ✘ Tahmin etme: Yıldızın kütüphane bahçesi olduğunu tahmin et ve yola çık. — `E_STRATEGY`: Broşür işaretlerin anlamını açıkça veriyor; yarışta tahmine değil, okunan bilgiye dayanmak gerekir.
+    - ✘ Tahmin etme: Broşürdeki yıldızın kütüphane bahçesi olduğunu tahmin et, diğer işaretleri de tahminle doldurup hemen takımınla yola çık. — `E_STRATEGY`: Broşür işaretlerin anlamını açıkça veriyor; yarışta tahmine değil, okunan bilgiye dayanmak gerekir.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: oku → 2. oda: oku → 2. oda: stratejiyi değiştir → 3. oda: göz at → 3. oda: işaretle (cümle 6) → 2. oda: geri dön → 2. oda: not al
     - Yürü!: Kart değişince fener 3. odaya göz atar ve 'İşaretlerin anlamı' cümlesini sarıya boyar. 2. odaya geri döner; her işaretin yanına yerini not eder. Haritadaki beş nokta sırayla yeşil yanar: başlangıç masası, su çeşmesi, kütüphane bahçesi, spor salonu girişi, bitiş direği.
     - ✘ rota 1. oda: oku → 2. oda: oku → 2. oda: stratejiyi değiştir → 3. oda: oku — `E_FIXUP`: İşaretlerin anlamı bulundu ama fener 2. odaya geri dönmüyor; kurallardaki işaretler hâlâ yerleriyle eşleşmedi.
@@ -1225,7 +1225,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.K.6.10
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ön bilgi) · secim
     - ✔ Geçen yıl sınıfa getirilen eski daktilonun tuşlarına basmak için herkesin sıraya girmesi
-    - ✘ Müzelerin genellikle pazartesi günleri kapalı olması — `E_KNOWLEDGE`: Bu bilgi, çocukların salonda neyle ilgileneceğine dair bir tahmine yol açmıyor.
+    - ✘ Müzelerin genellikle pazartesi günleri kapalı olması ve hafta sonları ziyaretçilerle çok kalabalık olması — `E_KNOWLEDGE`: Bu bilgi, çocukların salonda neyle ilgileneceğine dair bir tahmine yol açmıyor.
     - ✘ Harf devriminin 1928'de yapılması — `E_KNOWLEDGE`: Bu bilgi kartta zaten yazıyor; çocukların salonda neyle ilgileneceğini düşündüren kendi yaşadığın bir şey değil.
   - Adım 2 (Konuşma planı) · siralama
     - **Sıra:** 1) Kartta sorulan soruyu kısaca söyle. → 2) Konuyla ilgili bildiğin ya da yaşadığın bir şeyi söyle. → 3) Bu bilgiye dayanan tahminini 'Bu yüzden … diye tahmin ediyorum.' diye söyle.
@@ -1255,7 +1255,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.K.6.10
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ön bilgi) · secim
     - ✔ Sınıfımızdaki ortak boya kalemleri de kimseye yazılmadan alınıyordu; birkaç hafta sonra bazı renkler geri gelmemişti.
-    - ✘ Okul kütüphanesinde binden fazla kitap var. — `E_KNOWLEDGE`: Bu bilgi, görevlisiz ve deftersiz bir rafın nasıl kullanılacağına dair bir şey düşündürmüyor.
+    - ✘ Okul kütüphanesinde binden fazla kitap var; bunların çoğu resimli masal ve hikâye kitabı, bir kısmı da ansiklopedi. — `E_KNOWLEDGE`: Bu bilgi, görevlisiz ve deftersiz bir rafın nasıl kullanılacağına dair bir şey düşündürmüyor.
     - ✘ Koridor Kitaplığı'na evden kitap getirilecek. — `E_KNOWLEDGE`: Bu bilgi kartta zaten yazıyor; tahmine dayanak olacak, senin bildiğin ya da yaşadığın bir şey değil.
   - Adım 2 (Konuşma planı) · siralama
     - **Sıra:** 1) Kartta sorulan soruyu kısaca söyle. → 2) Konuyla ilgili bildiğin ya da yaşadığın bir şeyi söyle. → 3) Bu bilgiye dayanan tahminini 'Bu yüzden … diye tahmin ediyorum.' diye söyle.
@@ -1310,7 +1310,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.K.6.10
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç'ınki: Salonun güzel olacağını söylüyor ama ne bildiği bir şeyi anlatıyor ne de çocukların neyle ilgileneceğine dair bir tahmin söylüyor.
-    - ✘ Cilt'inki: Kendi yaşadığı bir şeyi anlatmış; müzeye sesli not bırakırken kendinden söz edilmez. — `E_SPOKEN`: Kendi yaşadığın bir şeyi söylemek, tahminin neye dayandığını gösterir; konuşmada tahmine giden yolun ilk adımı tam olarak budur.
+    - ✘ Cilt'inki: Kendi yaşadığı bir şeyi anlatmış; müzeye sesli not bırakırken kendinden söz edilmez, yalnız salondaki eşyalar ve onların tarihleri söylenmelidir. — `E_SPOKEN`: Kendi yaşadığın bir şeyi söylemek, tahminin neye dayandığını gösterir; konuşmada tahmine giden yolun ilk adımı tam olarak budur.
     - ✘ İkisi de doğru; ikisi de salon hakkında konuşuyor. — `E_SPOKEN`: Salon hakkında konuşmak yetmez; Nermin Hanım'ın sorusuna ön bilgiye dayanan bir tahminle cevap verilmeli. Ayraç bunu yapmamış.
   - Adım 2 (Konuşma planı) · siralama
     - **Sıra:** 1) Kartta sorulan soruyu kısaca söyle. → 2) Konuyla ilgili bildiğin ya da yaşadığın bir şeyi söyle. → 3) Bu bilgiye dayanan tahminini 'Bu yüzden … diye tahmin ediyorum.' diye söyle.
@@ -1457,7 +1457,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.25
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç'ınki: Gelişmeye açık yönü metne yüklüyor ve tedbiri bir dilek; ne zaman, ne yapacağını söylemiyor.
-    - ✘ Cilt'inki: Güçlü yönü de yazmış; değerlendirmede yalnız hatalar yazılır. — `E_REFLECT`: Okuma sürecini değerlendirmek güçlü yönü de belirlemeyi ister; güçlü yön sonraki çalışmalara taşınır.
+    - ✘ Cilt'inki: Güçlü yönü de yazmış; oysa değerlendirmede yalnız hatalar yazılır, güçlü yönler zaten bilindiği için tekrar edilmez. — `E_REFLECT`: Okuma sürecini değerlendirmek güçlü yönü de belirlemeyi ister; güçlü yön sonraki çalışmalara taşınır.
     - ✘ İkisi de doğru; ikisi de bir tedbir yazmış. — `E_REFLECT`: Bir şey yazmak yetmez; tedbir somut olmalı ve yön dayanağa bağlanmalı. Ayraç'ınki ikisini de yapmıyor.
   - Adım 2 (Yön) · secim
     - ✔ Ayraç'ın gelişmeye açık yönü kendi davranışı olmalıydı: Sis çökünce kartını değiştirmedi; dayanağı rotada geri dönüş ve not kartı olmaması.
@@ -1482,9 +1482,9 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.25
 - **Kanıt:** cümle [7, 9] (0 = levha) — “'Zamanını amaca göre kullandın mı?' Hayır”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Yön) · secim
-    - ✔ Güçlü: Amaca uygun bilgiyi buldu ve doğru not aldı (2. odadaki notlar, kartta 'evet'). Gelişmeye açık: Zamanını amaca göre kullanmadı; soruyla ilgisiz cümleleri de not aldı (1. odadaki notlar, kartta 'hayır').
+    - ✔ Güçlü: Amaca uygun bilgiyi bulup doğru not aldı (2. oda, kartta 'evet'). Gelişmeye açık: Zamanını amaca göre kullanmadı; soruyla ilgisiz cümleleri de not aldı (1. oda, kartta 'hayır').
     - ✘ Güçlü: Bir sayfa dolusu not aldı. Gelişmeye açık: 3. oda okunmadı. — `E_REFLECT`: Çok not almak tek başına güçlü yön değil; kart, 1. odadaki notların soruyla ilgisiz olduğunu söylüyor. 3. odanın okunmaması da asıl sorunun sonucu.
-    - ✘ Güçlü: Not alarak okumayı seçti. Gelişmeye açık: Yok; soruya doğru cevap verdi. — `E_REFLECT`: Değerlendirme kartındaki 'hayır' bir gelişmeye açık yönü gösteriyor; doğru cevap vermek bunu silmez.
+    - ✘ Güçlü: Not alarak okumayı seçti; 1. ve 2. odada defterine pek çok şey yazdı. Gelişmeye açık: Yok; soruya doğru cevap verdi, kartta bir 'hayır' olması bence önemli değil. — `E_REFLECT`: Değerlendirme kartındaki 'hayır' bir gelişmeye açık yönü gösteriyor; doğru cevap vermek bunu silmez.
   - Adım 2 (Tedbir) · yazma
     - **Alanlar:** Bir sonraki konakta … yapacağım. | Güçlü yönümü şöyle kullanacağım: …
     - **Beklenen:** Bir sonraki konakta not almadan önce soruyu kartıma yazacağım ve yalnız soruyla ilgili cümleleri not alacağım. Güçlü yönümü şöyle kullanacağım: Soruyla ilgili bilgiyi bulduğum odada yine kısa ve doğru notlar alacağım.
@@ -1566,9 +1566,9 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.1, T.O.6.3, T.O.6.25, T.K.6.10
   - Adım 1 (Analiz) · secim
     - ✘ Metni anlamıyorum: eski sözcükler var, sözlüğe bakmalıyım. — `E_FIXUP`: Mektup bugünkü harflerle ve anlaşılır sözcüklerle yazılmış; Ece cümleleri anlıyor. Sorun sözcükte değil, isteklerin farklı biçimlerde yazılmış olmasında.
     - ✔ Amacıma ulaşamıyorum: dileklerin hepsi 'dilerim' sözcüğüyle yazılmamış, göz atarken kaçıyor.
-    - ✘ Süre yetmiyor: daha da hızlı göz atmalıyım. — `E_FIXUP`: Mektup dokuz cümle ve on dakika var. Daha hızlı göz atmak, 'dilerim' sözcüğü geçmeyen istekleri yine kaçırır.
+    - ✘ Süre yetmiyor: on dakika az, mektuba daha da hızlı göz atmalıyım. — `E_FIXUP`: Mektup dokuz cümle ve on dakika var. Daha hızlı göz atmak, 'dilerim' sözcüğü geçmeyen istekleri yine kaçırır.
   - Adım 2 (Strateji) · secim
-    - ✘ Yalnız ilk ve son odayı okumak — `E_METHOD`: Okul ve ceviz fidanıyla ilgili istekler orta odada; ilk ve son oda okunursa liste yine eksik kalır.
+    - ✘ Mektubun yalnız ilk ve son odasını okuyup istekleri oradan listelemek — `E_METHOD`: Okul ve ceviz fidanıyla ilgili istekler orta odada; ilk ve son oda okunursa liste yine eksik kalır.
     - ✘ Mektubu ezberleyerek okumak — `E_METHOD`: Ezber, mektubu hatırlamaya yarar; istekleri bulup listelemek için gerekmez ve on dakikaya sığmaz.
     - ✔ Mektubu cümle cümle okuyup bir şey isteyen her cümleyi işaretleyerek okumak
   - 🏮 **Fener Rotası** (sıra önemli): 3. oda: stratejiyi değiştir → 1. oda: geri dön → 1. oda: oku → 2. oda: işaretle (cümle 5, 6) → 3. oda: işaretle (cümle 8)
@@ -1594,7 +1594,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.1, T.O.6.3, T.O.6.25, T.K.6.10
   - Adım 1 (Ön bilgi) · secim
     - ✔ Hasan mektubunda Emine'den okulunu bırakmamasını ve ceviz fidanını dikmesini istemişti.
     - ✘ Eski mektuplar genellikle mürekkeple yazılırdı. — `E_SPOKEN`: Bu bilgi zarftaki ipuçlarını (okul mühür izi, ceviz yaprağı) hiçbir tahmine bağlamıyor; notunda tahmin kurmana yardım etmez.
-    - ✘ Zarfların üstüne her zaman pul yapıştırılır. — `E_SPOKEN`: Zarfta pulla ilgili bir ipucu yok; bu bilgi mektubun içeriğine dair bir tahmine götürmez.
+    - ✘ Zarfların üstüne her zaman pul yapıştırılır, alıcının ve gönderenin adresi yazılır. — `E_SPOKEN`: Zarfta pulla ilgili bir ipucu yok; bu bilgi mektubun içeriğine dair bir tahmine götürmez.
   - Adım 2 (Sesli vaka notu) · kayit
     - 🎙️ _Sesli kayıt (yalnız cihazda)_
     - **Alanlar:** Bildiğim: … | Zarftaki ipucu: … | Tahminim: … | Neden böyle düşünüyorum: …
@@ -1644,16 +1644,16 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.1, T.O.6.3, T.O.6.25, T.K.6.10
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✘ Kitap salondan dışarı çıkmadığı için hiç okunamaz. — `E_ACCESS`: Kitap yalnız salonda okunabilir, Ece de salonda; erişim engeli yok, yalnız eve götüremez.
-    - ✔ Kitabın tamamı 30 dakikaya sığmaz; amacım okuma yazma öğrenmekle ilgili, bu da 3. ve 4. bölümde.
-    - ✘ Kitap kalın olduğu için başka bir materyal seçmeliyim. — `E_CRITERION`: Yalnız uzunluğa bakıyor. Aradığı bilgi bu kitapta ve içindekiler onu doğrudan doğru sayfalara götürüyor.
+    - ✔ Kitap 30 dakikaya sığmaz ama amacım okuma yazma öğrenmek; o da 3. ve 4. bölümde.
+    - ✘ Kitap çok kalın olduğu için işe yaramaz; başka, daha ince ve kısa bir materyal seçmeliyim. — `E_CRITERION`: Yalnız uzunluğa bakıyor. Aradığı bilgi bu kitapta ve içindekiler onu doğrudan doğru sayfalara götürüyor.
   - Adım 2 (Materyal) · secim
     - ✘ Kitabın tamamı — `E_MATERIAL`: 236 sayfa 30 dakikaya sığmaz; amaç yalnız iki bölümde.
     - ✔ Kitabın 112–200. sayfaları ve bir çalışma kâğıdı
-    - ✘ Kitabın sonundaki harita — `E_TOOL`: Harita yerleri gösterir; askerlerin okuma yazmayı nasıl öğrendiğini anlatmaz.
+    - ✘ Kitabın sonundaki büyük harita ve üzerine not alınacak bir kâğıt — `E_TOOL`: Harita yerleri gösterir; askerlerin okuma yazmayı nasıl öğrendiğini anlatmaz.
   - Adım 3 (Strateji) · secim
     - ✘ Kitabı ilk sayfadan başlayarak sesli okumak — `E_METHOD`: İlk iki bölüm köyden ayrılışı ve yürüyüşü anlatıyor; baştan okumak süreyi amaçla ilgisiz sayfalara harcar.
     - ✔ İçindekilere göz atarak bölümü bulmak, sonra o bölümleri not alarak okumak
-    - ✘ Yalnız bölüm adlarına bakıp notları tahminle yazmak — `E_STRATEGY`: Bölüm adları yalnız nereye bakacağını gösterir; iki örnek not için bölümün kendisini okuman gerekir.
+    - ✘ Yalnız içindekilerdeki bölüm adlarına bakıp iki örnek notu tahminle yazmak — `E_STRATEGY`: Bölüm adları yalnız nereye bakacağını gösterir; iki örnek not için bölümün kendisini okuman gerekir.
   - 🏮 **Fener Rotası** (sıra önemli): levha: bak → 1. oda: oku → 2. oda: göz at → 2. oda: işaretle (cümle 5, 6) → 2. oda: not al
     - Yürü!: 3. ve 4. bölüm kapılarının ışığı yanar; çalışma kâğıdında 'Örnek 1' ve 'Örnek 2' satırları açılır.
     - ✘ rota levha: bak → 2. oda: oku → 3. oda: oku → 3. oda: işaretle (cümle 8) — `E_TOOL`: Harita kapısı yer adlarını gösterir; okuma yazma öğrenmeyle ilgili örnek orada bulunmaz. (Yürü!: Duvarda yalnız yer adları belirir; çalışma kâğıdı boş kalır.)
@@ -1726,13 +1726,13 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.1
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✘ Kısaltılmış baskı daha kısa; iki haftada kolayca biter. — `E_CRITERION`: Yalnız kısalığa bakıyor; kulüp romanın tamamını konuşacak, kısaltılmış baskıda yalnız üç ada var.
-    - ✔ Şehir kütüphanesindeki kopya, sırada üç okur olduğu için en erken altı hafta sonra gelir; kulübe iki hafta var.
-    - ✘ Şehir kütüphanesi daha büyük olduğu için oradaki kopya beklenmeli. — `E_ACCESS`: Kütüphanenin büyüklüğü değil, kitaba ne zaman ulaşılabileceği önemli: üç okur, her biri iki hafta; kitap altı hafta sonra gelir.
+    - ✔ Şehir kütüphanesindeki kopya, sırada üç okur olduğu için en erken altı haftada gelir; kulübe iki hafta var.
+    - ✘ Şehir kütüphanesi daha büyük ve kitapları daha yeni olduğu için oradaki kopya beklenmeli; sınıftakine hiç gerek yok. — `E_ACCESS`: Kütüphanenin büyüklüğü değil, kitaba ne zaman ulaşılabileceği önemli: üç okur, her biri iki hafta; kitap altı hafta sonra gelir.
   - Adım 2 (Materyal) · secim
     - ✘ Şehir kütüphanesindeki kopya + sözlük — `E_ACCESS`: Bu kopya kulüp gününden önce Ela'nın eline geçmez.
     - ✘ Sınıf kitaplığındaki tam roman + sözlük — `E_TOOL`: Ela'nın sorunu bilinmeyen sözcük değil, kişileri ve adaları karıştırmak; uydurma yer adları sözlükte bulunmaz.
-    - ✔ Sınıf kitaplığındaki tam roman + kişileri ve adaları birbirine bağlayan bir grafik organize edici
-    - ✘ Kısaltılmış resimli baskı + grafik organize edici — `E_MATERIAL`: Bu baskı yedi adanın yalnız üçünü anlatıyor; kulüp romanın tamamını konuşacak.
+    - ✔ Sınıftaki tam roman + kişileri ve adaları birbirine bağlayan bir grafik organize edici
+    - ✘ Kısaltılmış resimli baskı + kişileri ve adaları birbirine bağlayan bir grafik organize edici — `E_MATERIAL`: Bu baskı yedi adanın yalnız üçünü anlatıyor; kulüp romanın tamamını konuşacak.
 - **Yanlışta:** E_CRITERION → L6: Yalnız bir ölçüte bakarak seçtin (yalnız ilgi, yalnız kısalık ya da yalnız görünüş). Kontrol listesindeki bütün ölçütler birlikte karşılanmalı.; E_ACCESS → L11: Bilgiye erişim olanağını hesaba katmadın. Okuyacağın yerde genel ağ var mı, kütüphane açık mı, kitap ödünç verilir mi, metnin dilini biliyor musun? Ulaşamayacağın materyal, ne kadar iyi olursa olsun çantaya giremez.; E_TOOL → L6: Bu yardımcı materyal okurun ihtiyacına cevap vermiyor. Sözlük bilinmeyen sözcük için, çalışma kâğıdı not almak için, grafik organize edici bilgileri birbirine bağlamak için, genel ağ bağlantı varsa ek bilgi için seçilir.; E_MATERIAL → L6: Seçtiğin metin amaca, ihtiyaca ya da süreye uymuyor. Vaka kartını yeniden oku: aradığın bilgi bu metinde var mı, verilen sürede okunabilir mi?
 - **Kazanım:** T.O.6.1.a, T.O.6.1.b · yardım: on_request
 
@@ -1768,12 +1768,12 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.1
 - **Kanıt:** cümle [2, 4, 5, 7] (0 = levha) — “bir kez indirildikten sonra bağlantı olmadan da açılabiliyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
-    - ✘ Okul kitaplığındaki basılı kitap daha güvenilir; kitaplık açılana kadar beklemeli. — `E_ACCESS`: Selim yarın adaya gidiyor ve bir hafta orada; kitaplık hafta sonuna kadar kapalı, kitaba bu hafta ulaşamaz.
+    - ✘ Okul kitaplığındaki basılı kitap daha güvenilir; Selim kitaplık açılana kadar beklemeli, kitabı sonra adaya götürmeli. — `E_ACCESS`: Selim yarın adaya gidiyor ve bir hafta orada; kitaplık hafta sonuna kadar kapalı, kitaba bu hafta ulaşamaz.
     - ✘ E-kitap genel ağda olduğu için adada hiç okunamaz. — `E_ACCESS`: Kart, e-kitabın bir kez indirildikten sonra bağlantısız açılabildiğini söylüyor; bu akşam indirilirse adada okunur.
     - ✔ Adada genel ağ olmayacak; e-kitap bu akşam evde indirilirse yolda ve adada açılabilir.
   - Adım 2 (Materyal) · secim
-    - ✘ 'Uzak Ülkelerden Masallar' kitabı + çalışma kâğıdı — `E_ACCESS`: Okul kitaplığı kapalı; bu kitaba bu hafta ulaşılamaz.
-    - ✔ Bu akşam indirilen 'Dünya Masalları' e-kitabı + not alacağı bir çalışma kâğıdı
+    - ✘ Basılı 'Uzak Ülkelerden Masallar' kitabı + masalı not alacağı bir çalışma kâğıdı — `E_ACCESS`: Okul kitaplığı kapalı; bu kitaba bu hafta ulaşılamaz.
+    - ✔ Bu akşam indirilen 'Dünya Masalları' e-kitabı + bir çalışma kâğıdı
     - ✘ 'Dünya Masalları' e-kitabı + sözlük — `E_TOOL`: Selim'in sorunu bilinmeyen sözcük değil, masalı anlatırken bölümleri unutmak; bunun için not alacağı bir kâğıt gerekir.
 - **Yanlışta:** E_ACCESS → L11: Bilgiye erişim olanağını hesaba katmadın. Okuyacağın yerde genel ağ var mı, kütüphane açık mı, kitap ödünç verilir mi, metnin dilini biliyor musun? Ulaşamayacağın materyal, ne kadar iyi olursa olsun çantaya giremez.; E_TOOL → L6: Bu yardımcı materyal okurun ihtiyacına cevap vermiyor. Sözlük bilinmeyen sözcük için, çalışma kâğıdı not almak için, grafik organize edici bilgileri birbirine bağlamak için, genel ağ bağlantı varsa ek bilgi için seçilir.
 - **Kazanım:** T.O.6.1.a, T.O.6.1.b · yardım: none
@@ -1898,13 +1898,13 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
 - **Kanıt:** cümle [2, 4, 7] (0 = levha) — “Bugün kime teşekkür etmek istersin?”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
-    - ✔ Ayraç hatalı: anahtarı levhadan ve ilk cümleden döktü; tahtanın kendisini konu sandı, odalarda tahtaya ne yazıldığına bakmadı.
+    - ✔ Ayraç hatalı: anahtarı levhadan ve ilk cümleden döktü; tahtayı konu sandı, tahtaya yazılanlara bakmadı.
     - ✘ Cilt hatalı: 7. cümle Mert'in düşüncesi, taş olamaz. — `E_EVIDENCE`: Mert'in sözü, 2. ve 4. cümledeki notlarla aynı izi taşıyor: tahtaya teşekkürler yazılıyor. Cilt'in taşları üç odaya yayılıyor ve aynı yeri gösteriyor.
-    - ✘ İkisi de doğru; tahta ile teşekkür notları aynı şey. — `E_TITLE`: Tahta yalnız bir araç; haber, tahtaya ne yazıldığını ve bunun okulda neyi değiştirdiğini anlatıyor.
+    - ✘ İkisi de doğru; tahta ile tahtaya yazılan teşekkür notları aynı şeyi anlatır, hangisi seçilse olur. — `E_TITLE`: Tahta yalnız bir araç; haber, tahtaya ne yazıldığını ve bunun okulda neyi değiştirdiğini anlatıyor.
   - Adım 2 (Anahtar) · secim
     - ✘ Kantinin önüne konan kara tahta — `E_TITLE`: Bu levhanın sözleri; haberin bütünü tahtanın kendisini değil, tahtaya yazılanları anlatıyor.
     - ✔ Okuldaki öğrencilerin ve çalışanların birbirine teşekkürlerini ortak bir tahtada paylaşması
-    - ✘ Okul müdürünün notları bir defterde toplaması — `E_TOPIC`: Bu yalnız 3. odadaki bir ayrıntı; haberin bütünü değil.
+    - ✘ Okul müdürünün tahtadaki teşekkür notlarını tek tek bir deftere toplaması — `E_TOPIC`: Bu yalnız 3. odadaki bir ayrıntı; haberin bütünü değil.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2) → 2. oda: iz taşı al (cümle 4) → 3. oda: iz taşı al (cümle 7)
     - Yürü!: Anahtar kilide oturur; Öz Odası'nın duvarında kara tahta renkli teşekkür notlarıyla dolar.
     - ✘ taş levha cümle 0 — `E_TITLE`: Levha tahtanın yerini söylüyor; konuyu vermiyor.
@@ -1931,7 +1931,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
     - ✘ Kadayıf dolmasının tarifi — `E_TOPIC`: Tarif yalnız 2. odadaki bir ayrıntı; konuyu tek bir olaya daraltıyor.
     - ✘ Okul kitaplığında kitap okumak — `E_PARTIAL`: Yalnız 1. odadan dökülmüş; Zehra'nın son odada bahçeye koşmasını kapsamıyor.
     - ✔ Başka bir şehirden gelen bir öğrencinin yeni sınıfına zamanla alışması
-    - ✘ Erzurum ile İzmir arasındaki farklar — `E_OVERREACH`: Metin iki şehri karşılaştırmıyor; şehirler yalnız Zehra'nın nereden nereye geldiğini gösteriyor.
+    - ✘ Erzurum ile İzmir'in havası, yemekleri ve insanları arasındaki büyük farklar — `E_OVERREACH`: Metin iki şehri karşılaştırmıyor; şehirler yalnız Zehra'nın nereden nereye geldiğini gösteriyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 6) → 3. oda: iz taşı al (cümle 9)
     - Yürü!: Anahtar Öz Odası'nı açar; duvarda kitaplık köşesinden bahçedeki ip atlayanlara uzanan bir yol belirir.
     - ✘ rota 2. oda: iz taşı al (cümle 5) — `E_TOPIC`: Tarif taşı tek bir olayı gösterir; konunun bütününü taşımaz. (Yürü!: Anahtar yalnız 2. odayı aydınlatır; 1. ve 3. oda karanlık kalır.)
@@ -1954,7 +1954,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
     - ✘ Katırlar dağ yollarında yük taşıyabilir. — `E_KNOWLEDGE`: Doğru olabilir ama taşlar katırı değil, mektuplarla gelen haberleri ve köylülerle kurulan ilişkiyi gösteriyor.
   - Adım 2 (Anahtar) · secim
     - ✘ Köye yol yapılması — `E_TOPIC`: Yol yalnız 3. odadaki bir değişiklik; söyleşinin bütünü yolu değil, postacının köylülerle haberleşmedeki yerini anlatıyor.
-    - ✘ Şehirde okuyan bir gencin sınavı kazanması — `E_TOPIC`: Bu 2. odadaki tek bir örnek; konuyu bir olaya daraltıyor.
+    - ✘ Şehirde okuyan bir gencin zor bir sınavı kazanması ve bu haberin köye ulaşması — `E_TOPIC`: Bu 2. odadaki tek bir örnek; konuyu bir olaya daraltıyor.
     - ✔ Bir köy postacısının yıllar boyunca köylülerin uzaktaki yakınlarıyla haberleşmesine aracılık etmesi
     - ✘ Türkiye'de postacılığın tarihi — `E_OVERREACH`: Söyleşi tek bir postacıyı ve tek bir köyü anlatıyor; ülkenin postacılık tarihinden söz etmiyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 1) → 2. oda: iz taşı al (cümle 4) → 3. oda: iz taşı al (cümle 7)
@@ -2061,15 +2061,15 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.9
 - **Kanıt:** cümle [3, 4, 6, 8] (0 = levha) — “ne diyeceklerini bilemedikleri için yanına oturmaya çekiniyordu”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
-    - ✔ Ayraç hatalı: 6. cümle bir olayı anlatan ayrıntı; metnin bütününün söylediğini söylemiyor, ana fikir yazılı değil.
+    - ✔ Ayraç hatalı: 6. cümle bir olayı anlatan ayrıntı, metnin bütününü söylemiyor; ana fikir yazılı değil.
     - ✘ Cilt hatalı: 6. cümle ana fikri açıkça yazıyor; çıkarım gerekmez. — `E_DETAIL`: 6. cümle o haftadan sonra ne olduğunu anlatıyor; genel bir yargı değil, bir olay.
-    - ✘ Cilt hatalı: yalnız 2. odadan taş almalıydı, en önemli olay orada. — `E_PARTIAL`: Ana fikir metnin bütününe yayılır; 1. odadaki çekingenlik ve 3. odadaki gösteri olmadan değişim görünmez.
+    - ✘ Cilt hatalı: yalnız 2. odadan taş almalıydı, çünkü metnin en önemli olayı yalnızca orada anlatılıyor. — `E_PARTIAL`: Ana fikir metnin bütününe yayılır; 1. odadaki çekingenlik ve 3. odadaki gösteri olmadan değişim görünmez.
   - Adım 2 (Yazılı mı) · secim
-    - ✘ Evet, 6. cümlede: Herkes Ayşe'den bir işaret daha öğrendi. — `E_DETAIL`: Bu bir olay; ana fikri söyleyen genel bir yargı değil.
+    - ✘ Evet, 6. cümlede yazılı: Herkes Ayşe'den bir işaret daha öğrendi; ana fikir bu. — `E_DETAIL`: Bu bir olay; ana fikri söyleyen genel bir yargı değil.
     - ✘ Evet, 2. cümlede: Ayşe arkadaşlarıyla yazarak anlaşıyordu. — `E_STATED`: 2. cümle Ayşe'yi tanıtan bir bilgi; metnin bize söylemek istediğini söylemiyor.
     - ✔ Hayır; hiçbir cümle metnin bütününün söylemek istediğini söylemiyor, ana fikir bütünden çıkarılır.
   - Adım 3 (Anahtar) · secim
-    - ✘ Her gün bir işaret öğrenmek gerekir. — `E_DETAIL`: Bu Ayraç'ın tek taşından dökülmüş; bir alışkanlığı söylüyor, metnin bütününü değil.
+    - ✘ Her gün yeni bir işaret öğrenmek ve onu arkadaşlarla tekrar etmek gerekir. — `E_DETAIL`: Bu Ayraç'ın tek taşından dökülmüş; bir alışkanlığı söylüyor, metnin bütününü değil.
     - ✔ Birinin iletişim kurduğu yolu öğrenmeye istekli olmak, insanları birbirine yaklaştırır.
     - ✘ İşitme engelli insanlar yazarak anlaşır. — `E_OVERREACH`: Metin tek bir kişiyi anlatıyor; herkes hakkında genelleme yapmıyor. Üstelik bu 2. cümlenin tekrarı, bir çıkarım değil.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 4, 6) → 3. oda: iz taşı al (cümle 8)
@@ -2091,13 +2091,13 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.9
 - **Kanıt:** cümle [1, 3, 7, 103] (0 = levha) — “camı çatlatanın kendisi olduğunu Nazmi Amca'ya söyledi”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Yazılı mı) · secim
-    - ✘ 'Topun Gittiği Yer'de, 7. cümlede yazılı: Nazmi Amca'nın sözü. — `E_STATED`: Nazmi Amca'nın sözü bir olaydır; yalnız Umut'un maçlarına izin vereceğini söylüyor, metnin bütününün söylemek istediği genel yargıyı değil.
-    - ✔ 'Sınıfımızın Özür Kutusu'nda, 3. cümlede öğretmenin sözü olarak yazılı; 'Topun Gittiği Yer'de yazılı değil, bütünden çıkarılır.
+    - ✘ 'Topun Gittiği Yer'de, 7. cümlede yazılı: Nazmi Amca'nın maçlara yine izin verdiğini söylediği söz. — `E_STATED`: Nazmi Amca'nın sözü bir olaydır; yalnız Umut'un maçlarına izin vereceğini söylüyor, metnin bütününün söylemek istediği genel yargıyı değil.
+    - ✔ 'Sınıfımızın Özür Kutusu'nda, 3. cümlede yazılı; 'Topun Gittiği Yer'de yazılı değil, bütünden çıkarılır.
     - ✘ İkisinde de yazılı değil. — `E_STATED`: Özür kutusu haberinin 3. cümlesi o metnin anlatmak istediğini açıkça söylüyor; orada çıkarım gerekmez.
   - Adım 2 (Anahtar) · secim
     - ✔ Hatasını saklamadan üstlenen kişiye karşısındakiler de anlayışla yaklaşır.
     - ✘ Kantin camları kolayca çatlar. — `E_DETAIL`: Çatlak yalnız ilk odadaki olay; metnin söylemek istediği bu değil.
-    - ✘ Arkadaşlar bir şey olunca hemen sınıfa dönmelidir. — `E_PARTIAL`: Yalnız 1. odadaki öneriden dökülmüş ve metin bu önerinin tersini, Umut'un yaptığını öne çıkarıyor.
+    - ✘ Arkadaşlar bahçede bir şey olunca hiç oyalanmadan hemen sınıfa dönmelidir. — `E_PARTIAL`: Yalnız 1. odadaki öneriden dökülmüş ve metin bu önerinin tersini, Umut'un yaptığını öne çıkarıyor.
     - ✘ Bahçede top oynamak yasaklanmalıdır. — `E_OVERREACH`: Metinde böyle bir yargı yok; tersine Nazmi Amca izin veriyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 1) → 2. oda: iz taşı al (cümle 3) → 3. oda: iz taşı al (cümle 7) → Metin 2 / 2. oda: iz taşı al (cümle 103)
     - Yürü!: 'Topun Gittiği Yer'in taşları erir; Öz Odası'nda çatlak camı birlikte bantlayan iki el belirir. Yan konakta öğretmenin cümlesi mühürlenir.
@@ -2117,11 +2117,11 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.6, T.O.6.9
 - **Kanıt:** cümle [2, 3, 4, 6, 7] (0 = levha) — “cümlelerin yarısını resim çizerek anlatıyorduk”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Yazılı mı) · secim
-    - ✘ Evet, 5. cümlede: Mektup yazmak sabır işidir. — `E_STATED`: Bu annenin mektupların yavaş ulaşmasıyla ilgili sözü; mektubun bütünü iki arkadaşın dil engeline rağmen nasıl yakınlaştığını anlatıyor.
+    - ✘ Evet, 5. cümlede yazılı: Mektup yazmak sabır işidir; bu cümle bütün mektubu özetliyor. — `E_STATED`: Bu annenin mektupların yavaş ulaşmasıyla ilgili sözü; mektubun bütünü iki arkadaşın dil engeline rağmen nasıl yakınlaştığını anlatıyor.
     - ✔ Hayır; hiçbir cümle mektubun bütününün söylemek istediğini söylemiyor, ana fikri bütünden çıkarıyorum.
     - ✘ Evet, 8. cümlede: Görüntülü konuşmayı deneyelim. — `E_DETAIL`: Bu bir öneri; mektubun söylemek istediği genel yargı değil.
   - Adım 2 (Anahtar) · secim
-    - ✘ Mektuplar uzak ülkelere üç haftada ulaşır. — `E_DETAIL`: Bu 2. odadaki bir ayrıntı; mektubun söylemek istediği bu değil.
+    - ✘ Mektuplar uzak ülkelere ancak üç haftada ulaşır; bu yüzden iki arkadaş da sabırlı olmalıdır. — `E_DETAIL`: Bu 2. odadaki bir ayrıntı; mektubun söylemek istediği bu değil.
     - ✘ Kediler yemeklerini her zaman sevmez. — `E_DETAIL`: Yanlış anlama örneğindeki bir ayrıntı; ana fikir bu örnekten çıkan yargıdır.
     - ✔ Aynı dili konuşmayan iki kişi de birbirini anlamak için çaba gösterirse dost olabilir.
     - ✘ Yabancı dil öğrenmek çok zordur. — `E_OVERREACH`: Mektupta dil öğrenmenin zor olduğuna dair bir yargı yok; tersine iki arkadaş birbirinin dilinden sözcük öğreniyor.
@@ -2225,9 +2225,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Ayraç hatalı: anlatıcının 1. odadaki ilk düşüncesini ana fikir sanmış; metnin geri kalanı bu düşünceyi doğrulamıyor.
     - ✘ Cilt hatalı: 9. cümle yalnız zarfın üstündeki bir ayrıntı. — `E_DETAIL`: 9. cümle tek başına küçük bir ayrıntı gibi dursa da 5. ve 6. cümlelerle birlikte geleneğin toruna geçtiğini gösteriyor; Cilt'in taşları üç odaya yayılıyor.
-    - ✘ İkisi de doğru; mesajın kolay olması ile kartların değeri aynı şeyi söyler. — `E_DETAIL`: İki anahtar birbirine ters: biri kartı gereksiz, öteki değerli sayıyor. Metin kartların sürdüğünü ve toruna geçtiğini anlatıyor.
+    - ✘ İkisi de doğru; mesajın kolay olması ile kartların değerli olması aynı şeyi söyler, ikisi de kabul edilir. — `E_DETAIL`: İki anahtar birbirine ters: biri kartı gereksiz, öteki değerli sayıyor. Metin kartların sürdüğünü ve toruna geçtiğini anlatıyor.
   - Adım 2 (Anahtar) · secim
-    - ✘ Mesaj göndermek kart yazmaktan daha kolaydır. — `E_DETAIL`: Bu anlatıcının başta söylediği düşünce; metnin geri kalanı onu sürdürmüyor, tersine anlatıcı da kart yazmaya başlıyor.
+    - ✘ Mesaj göndermek kart yazmaktan daha kolaydır; bu yüzden bayramlarda artık kart yazmaya gerek yoktur. — `E_DETAIL`: Bu anlatıcının başta söylediği düşünce; metnin geri kalanı onu sürdürmüyor, tersine anlatıcı da kart yazmaya başlıyor.
     - ✔ Sevgiyle sürdürülen küçük bir gelenek, yakınlar arasındaki ilişkiyi canlı tutar ve yeni kuşaklara geçer.
     - ✘ Yaşlanınca eller titrer. — `E_DETAIL`: 7. cümledeki bir ayrıntı; metnin söylemek istediği bu değil.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 5, 6) → 3. oda: iz taşı al (cümle 8, 9)
@@ -2254,7 +2254,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
     - ✘ Doğum günü pastalarına yaş kadar mum dikilir. — `E_KNOWLEDGE`: Taşlar pastayı değil, bir mesajın nasıl yanlış anlaşıldığını ve nasıl düzeldiğini gösteriyor.
   - Adım 2 (Anahtar) · secim
     - ✘ Mesajlarda üç nokta kullanılmamalıdır. — `E_TITLE`: Levha üç noktayı gösteriyor; ama metin üç noktayı yasaklamıyor, yanlış anlamanın nasıl düzeldiğini anlatıyor.
-    - ✘ Doğum günü partileri zamanında başlamalıdır. — `E_OVERREACH`: Metinde böyle bir yargı yok; tersine Nehir partiyi bir saat geç başlatıyor.
+    - ✘ Doğum günü partileri, davetiyede yazan saatte ve hiç gecikmeden mutlaka zamanında başlamalıdır. — `E_OVERREACH`: Metinde böyle bir yargı yok; tersine Nehir partiyi bir saat geç başlatıyor.
     - ✔ Kısa bir mesajdan hüküm çıkarmak yerine karşımızdakiyle konuşmak, yanlış anlamaları önler.
     - ✘ Mesajlara gülen yüz koymak gerekir. — `E_DETAIL`: Gülen yüzler yalnız 1. odadaki bir ayrıntı.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 6) → 3. oda: iz taşı al (cümle 9)
@@ -2280,7 +2280,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
   - Adım 2 (Anahtar) · secim
     - ✘ Okullarda top oynama sırası bir çizelgeyle belirlenmelidir. — `E_DETAIL`: Çizelge 3. odadaki bir örnek; metin bütün anlaşmazlıklar için bir yol anlatıyor.
     - ✔ Anlaşmazlıklar, taraflar birbirine söz hakkı tanıyıp çözümü birlikte aradığında daha kolay çözülür.
-    - ✘ Arabulucular kimin haklı olduğuna karar verir. — `E_OVERREACH`: Metin tam tersini söylüyor: arabulucu karar vermez, tarafların çözüm bulmasına yardım eder.
+    - ✘ Arabulucular iki tarafın anlattıklarına bakıp kimin haklı olduğuna kendileri karar verir ve sonucu duyurur. — `E_OVERREACH`: Metin tam tersini söylüyor: arabulucu karar vermez, tarafların çözüm bulmasına yardım eder.
     - ✘ Akran arabuluculuğunun nasıl yapıldığı — `E_MEANING`: Bu metnin konusu. Ana fikir bu yöntemden çıkan yargıdır.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 1) → 2. oda: iz taşı al (cümle 5, 6) → 3. oda: iz taşı al (cümle 9)
     - Yürü!: Öz Odası'nda karşılıklı oturan iki öğrencinin ortasında birlikte çizdikleri bir çizelge belirir.
@@ -2383,9 +2383,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
 - **Kanıt:** cümle [3, 6, 8, 9] (0 = levha) — “ilk sayfadaki yazıyı sizin için yazdım”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı çözüm) · secim
-    - ✘ Cilt hatalı: 9. cümle yalnız bir yazı başlığı, duygu taşımaz. — `E_EVIDENCE`: Yazar, öğretmeninin yıllar önce söylediği cümleyi gazetenin ilk yazısına başlık yapıyor; bu, 3. ve 6. cümleyle birlikte aynı duyguyu gösteren güçlü bir taş.
-    - ✔ Ayraç hatalı: geçmişte bir anda yaşanan üzüntüyü ana duygu sanmış; mektubun bütünü öğretmene duyulan minneti gösteriyor.
-    - ✘ İkisi de doğru; mektupta hem üzüntü hem minnet eşit ağırlıkta. — `E_MOOD`: Üzüntü yalnız 2. cümlede, geçmişteki bir anda var; diğer bütün odalar öğretmenin yaptığına ve onun izine dönüyor.
+    - ✘ Cilt hatalı: 9. cümle yalnız bir yazı başlığı; başlıklar duygu taşımaz, taş olamaz. — `E_EVIDENCE`: Yazar, öğretmeninin yıllar önce söylediği cümleyi gazetenin ilk yazısına başlık yapıyor; bu, 3. ve 6. cümleyle birlikte aynı duyguyu gösteren güçlü bir taş.
+    - ✔ Ayraç hatalı: geçmişteki bir anın üzüntüsünü ana duygu sanmış; mektubun bütünü öğretmene minneti gösteriyor.
+    - ✘ İkisi de doğru; mektupta hem üzüntü hem minnet eşit ağırlıkta, ikisinden biri rahatça seçilebilir. — `E_MOOD`: Üzüntü yalnız 2. cümlede, geçmişteki bir anda var; diğer bütün odalar öğretmenin yaptığına ve onun izine dönüyor.
   - Adım 2 (Anahtar) · secim
     - ✘ Yarışmada elenmenin üzüntüsü — `E_MOOD`: Bu yalnız 2. cümledeki geçmiş bir anın duygusu; mektup o andan sonra olanları anlatıyor.
     - ✘ Kitaplık kulübü kurmanın heyecanı — `E_PARTIAL`: Yalnız 3. odadan dökülmüş; 1. ve 2. odadaki öğretmen anısını kapsamıyor.
@@ -2439,7 +2439,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.9
     - ✔ Beklenmedik güzel bir olay, insanları birlikte bir şey yapmaya çağırır ve sevinçlerini paylaşmalarını sağlar.
   - Adım 2 (Anahtar) · secim
     - ✘ Ellerin üşümesinin verdiği sıkıntı — `E_MOOD`: Üşüme 3. dörtlükte bir an sürüyor; hemen ardından şair kardan adama koşuyor.
-    - ✘ Akşam sokak boşalınca duyulan hüzün — `E_MOOD`: Bir dize sokağın sessizleştiğini söylüyor ama ardından el sallama ve yarın için plan geliyor; bu bütünün duygusu değil.
+    - ✘ Akşam olup sokak yavaş yavaş boşalınca duyulan hüzün — `E_MOOD`: Bir dize sokağın sessizleştiğini söylüyor ama ardından el sallama ve yarın için plan geliyor; bu bütünün duygusu değil.
     - ✔ Karla birlikte bütün sokağın paylaştığı sevinç
     - ✘ Kar yağışı — `E_MEANING`: Bu şiirin anlattığı olay; ana duygu, bu olay karşısında şiirin bütününe yayılan duygudur.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2, 4) → 2. oda: iz taşı al (cümle 7, 8) → 4. oda: iz taşı al (cümle 15, 16)
@@ -2502,8 +2502,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9
     - ✔ Metinde duygu sözcüğü yok; duygu Batu'nun davranışlarında saklı.
   - Adım 2 (Strateji) · secim
     - ✘ 'Üzgün', 'mutsuz' gibi duygu sözcüklerine göz atmak — `E_METHOD`: Metinde böyle sözcükler yok; göz atınca fener boş döner.
-    - ✔ Her odada duyguyu gösteren davranışları işaretleyip 'Bu davranış ne hissettiğini gösteriyor?' diye sormak
-    - ✘ Yalnız son odayı okumak; duygu sonda söylenir. — `E_STRATEGY`: Duygu sonda da söylenmiyor; ana duygu bütün odalardaki davranışlarda tekrar ediyor.
+    - ✔ Her odada duyguyu gösteren davranışları işaretleyip 'Bu ne hissettiğini gösteriyor?' diye sormak
+    - ✘ Yalnız son odayı okumak; çünkü duygu her zaman metnin sonunda açıkça söylenir. — `E_STRATEGY`: Duygu sonda da söylenmiyor; ana duygu bütün odalardaki davranışlarda tekrar ediyor.
   - Adım 3 (Anahtar) · secim
     - ✘ Adının doğru okunmasının sevinci — `E_MOOD`: Gülümseme 'bir an' sürüyor; diğer bütün davranışlar başka bir duyguyu gösteriyor.
     - ✔ Yeni okulunda arkadaşı olmayan bir çocuğun duyduğu yalnızlık
@@ -2532,9 +2532,9 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9
   - Adım 2 (Strateji) · secim
     - ✘ Fablı yüksek sesle bir kez daha okumak — `E_METHOD`: Sesli okumak metni yeniden okumaya yarar ama iki görüşü karşılaştırmaz.
     - ✔ Tartışarak okumak: her görüşü taşlarla karşılaştırıp hangi odaların onu desteklediğine bakmak
-    - ✘ Fabla göz atıp iki görüşten kısa olanı seçmek — `E_METHOD`: Görüşün kısa olması onu doğru yapmaz; taşlara bakılmadan seçim yapılmış olur.
+    - ✘ Fabla hızla göz atıp iki görüşten daha kısa ve açık olanı seçmek — `E_METHOD`: Görüşün kısa olması onu doğru yapmaz; taşlara bakılmadan seçim yapılmış olur.
   - Adım 3 (Anahtar) · secim
-    - ✘ Zor günde komşular birbirine yardım etmelidir. — `E_PARTIAL`: Bu Ayraç'ın görüşü ve yalnız 3. odadaki fırtına gecesine dayanıyor; aylarca süren küslüğün nedenini kapsamıyor.
+    - ✘ Zor günde komşular, aralarında küslük olsa bile birbirine hemen koşup yardım etmelidir. — `E_PARTIAL`: Bu Ayraç'ın görüşü ve yalnız 3. odadaki fırtına gecesine dayanıyor; aylarca süren küslüğün nedenini kapsamıyor.
     - ✘ Baykuşların gündüz uykusu bölünmemelidir. — `E_DETAIL`: Bu Cilt'in görüşü ve 2. cümledeki bir ayrıntıya dayanıyor; fabl uyku hakkında bir ders vermiyor.
     - ✔ Bir rahatsızlığı açıkça söylemek yerine sessizce tepki göstermek, gereksiz küskünlüklere yol açar.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 4, 6) → 3. oda: iz taşı al (cümle 8, 9) → 3. oda: kontrol
@@ -2565,7 +2565,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9
     - ✘ Göz atarak okumak — `E_METHOD`: Göz atmak levhada ve ilk cümlede takılı kalır; konu bütün odalara yayılmış.
     - ✔ Soru sorarak okumak: her odada 'Zarflar kime, neden gidiyor; ne değişiyor?' diye sormak
   - Adım 3 (Anahtar) · secim
-    - ✘ Çarşamba günleri hazırlanan zarflar — `E_TITLE`: Bu levhanın ve ilk cümlenin sözleri; zarfların kimler arasında gidip geldiğini ve ne oluşturduğunu söylemiyor.
+    - ✘ Her hafta çarşamba günleri özenle hazırlanan zarflar — `E_TITLE`: Bu levhanın ve ilk cümlenin sözleri; zarfların kimler arasında gidip geldiğini ve ne oluşturduğunu söylemiyor.
     - ✔ Ortaokul öğrencileriyle huzurevindeki yaşlıların mektuplaşarak dostluk kurması
     - ✘ Eski tren istasyonlarının fotoğrafları — `E_TOPIC`: Bu yalnız 2. odadaki bir ayrıntı; konuyu daraltıyor.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: soru sor → 1. oda: iz taşı al (cümle 2) → 2. oda: soru sor → 2. oda: iz taşı al (cümle 4) → 3. oda: soru sor → 3. oda: iz taşı al (cümle 7)
@@ -2590,10 +2590,10 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Strateji) · secim
     - ✔ Her odada Mira'nın davranışlarını işaretleyip 'Bu ne hissettiğini gösteriyor?' diye sormak
-    - ✘ Metne göz atıp duygu sözcüklerini aramak — `E_METHOD`: Metinde duygunun adı geçmiyor; göz atınca hiçbir taş bulunmaz.
+    - ✘ Metne baştan sona hızla göz atıp 'mutlu', 'heyecanlı', 'korkmuş' gibi duygu sözcüklerini aramak — `E_METHOD`: Metinde duygunun adı geçmiyor; göz atınca hiçbir taş bulunmaz.
     - ✘ Yalnız son odayı okumak — `E_STRATEGY`: Son oda yalnız buluşma anını gösterir; ana duygu bütün odalardaki davranışlarda tekrar ediyor.
   - Adım 2 (Anahtar) · secim
-    - ✘ Trenin geciktiğini öğrenince duyulan kaygı — `E_MOOD`: Gecikme 2. odada bir an Mira'yı durduruyor ama hemen kartonu boyamaya dönüyor; bu anlık bir duygu.
+    - ✘ Trenin geciktiğini öğrenince istasyonda duyulan kaygı ve sıkıntı — `E_MOOD`: Gecikme 2. odada bir an Mira'yı durduruyor ama hemen kartonu boyamaya dönüyor; bu anlık bir duygu.
     - ✔ Mektup arkadaşıyla ilk kez buluşacak olmanın heyecanı
     - ✘ İstasyonda tren beklemek — `E_MEANING`: Bu bir olay; ana duygu Mira'nın bu bekleyiş boyunca ne hissettiğidir.
     - ✘ Arkadaşını tanıyamama korkusu — `E_OVERREACH`: Hiçbir taş Mira'nın Lale'yi tanıyamamaktan korktuğunu göstermiyor; o, fotoğraftaki gülüşü arıyor.
@@ -2622,7 +2622,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9
     - ✔ Soru sorarak okumak: her odada 'Bu gelenek misafire ne yapıyor?' diye sormak
     - ✘ Göz atarak yiyecek adlarını bulmak — `E_METHOD`: Göz atmak yiyecek adlarını toplar; geleneğin misafire ne yaptığını göstermez.
   - Adım 3 (Anahtar) · secim
-    - ✘ Karadeniz yaylalarında kahvaltıda bal ve mısır ekmeği yenir. — `E_DETAIL`: Bu 2. odadaki bir ayrıntı; yazının söylemek istediği yiyecekler değil.
+    - ✘ Karadeniz yaylalarında misafirlere her sabah kahvaltıda bal ve sıcak mısır ekmeği ikram edilir. — `E_DETAIL`: Bu 2. odadaki bir ayrıntı; yazının söylemek istediği yiyecekler değil.
     - ✔ Paylaşmaya dayanan bir gelenek, dışarıdan gelen birini bile kısa sürede topluluğa katar.
     - ✘ Köylerde pansiyonlar misafirlere bal hediye eder. — `E_OVERREACH`: Yazı tek bir köyü anlatıyor; bütün köyler ve pansiyonlar hakkında genelleme yapmıyor.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: soru sor → 1. oda: iz taşı al (cümle 3) → 2. oda: soru sor → 2. oda: iz taşı al (cümle 5, 6) → 3. oda: soru sor → 3. oda: iz taşı al (cümle 8, 9)
@@ -2654,7 +2654,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9, T.O.6.25
     - ✘ Ütü ve lambaların onarılması — `E_TOPIC`: Bu yalnız 2. odadaki bir ayrıntı; montlar, oyuncaklar ve sohbet dışarıda kalıyor.
     - ✘ Cumartesi günleri — `E_TITLE`: Levha atölyenin ne zaman açıldığını söylüyor; konuyu vermiyor.
     - ✔ Komşuların bozulan eşyaları birlikte onarmak için her hafta bir araya gelmesi
-    - ✘ Bodrum katlarının nasıl kullanılması gerektiği — `E_OVERREACH`: İlan bütün bodrum katları hakkında bir şey söylemiyor; tek bir atölyeyi anlatıyor.
+    - ✘ Bütün apartmanlardaki bodrum katlarının boş kalmayıp nasıl ve hangi amaçlarla kullanılması gerektiği — `E_OVERREACH`: İlan bütün bodrum katları hakkında bir şey söylemiyor; tek bir atölyeyi anlatıyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 1) → 2. oda: iz taşı al (cümle 5) → 3. oda: iz taşı al (cümle 7)
     - Yürü!: Öz Odası'nda bodrum katındaki uzun bir tezgâhın çevresinde onaran, öğrenen ve sohbet eden komşular belirir.
     - ✘ rota 2. oda: iz taşı al (cümle 3) — `E_TOPIC`: Ütü taşı tek bir ayrıntı; konuyu daraltır. (Yürü!: Anahtar yalnız 2. odayı aydınlatır.)
@@ -2677,11 +2677,11 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9, T.O.6.25
     - ✔ Amacım mektubun açıkça söylemediği ana fikri bulmak; Eda yaşadıklarını anlatıyor ama bunlardan ne çıktığını yazmıyor.
     - ✘ Amacım cumartesi buluşmasının saatini bulmak. — `E_STRATEGY`: Saat aranan bir bilgi olsaydı göz atmak yeterdi; ama vaka ana fikri soruyor.
   - Adım 2 (Strateji) · secim
-    - ✘ Mektubun yalnız ilk ve son satırına göz atmak — `E_METHOD`: Komşuların ne yaptığı ortadaki odada; ilk ve son satır ana fikri taşımaz.
+    - ✘ Mektubun yalnız ilk ve son satırına göz atıp Eda'nın ne demek istediğini oradan çıkarmak — `E_METHOD`: Komşuların ne yaptığı ortadaki odada; ilk ve son satır ana fikri taşımaz.
     - ✔ Soru sorarak okumak: her odada 'Kim kime ne yaptı, bu neyi gösteriyor?' diye sormak
     - ✘ Mektubu ezberleyerek okumak — `E_METHOD`: Ezber, mektubu hatırlamaya yarar; olayların ne anlama geldiğini göstermez.
   - Adım 3 (Anahtar) · secim
-    - ✘ Kırık bir bacak altı hafta alçıda kalır. — `E_DETAIL`: Mektup alçının süresinden söz etmiyor; bu metnin söylemek istediği bir şey değil.
+    - ✘ Kırık bir bacak iyileşmek için en az altı hafta alçıda kalır. — `E_DETAIL`: Mektup alçının süresinden söz etmiyor; bu metnin söylemek istediği bir şey değil.
     - ✔ Komşular birbirine destek olduğunda zor günler herkes için kolaylaşır.
     - ✘ Bahar gelince bahçeye çiçek dikilmelidir. — `E_PARTIAL`: Yalnız son cümleden dökülmüş; komşuların Eda'ya ve Eda'nın komşulara yaptıklarını kapsamıyor.
   - 🏮 **Fener Rotası** (sıra önemli): 1. oda: soru sor → 1. oda: iz taşı al (cümle 2) → 2. oda: soru sor → 2. oda: iz taşı al (cümle 4, 5) → 3. oda: soru sor → 3. oda: iz taşı al (cümle 8)
@@ -2705,7 +2705,7 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9, T.O.6.25
     - ✔ İnsan uzun yıllar emek verdiği bir yerden ve tanıdığı insanlardan ayrılırken içi buruk olur.
     - ✘ Fırınlarda ekmek hamuru gece yoğrulur. — `E_KNOWLEDGE`: Hamurun saati bir ayrıntı; taşlar fırıncının ayrılırken ne hissettiğini gösteriyor.
   - Adım 2 (Anahtar) · secim
-    - ✘ Eski bir anıyı hatırlayıp gülmenin neşesi — `E_MOOD`: Gülme 2. odada bir an; hemen sonraki odada fırıncı boş rafların önünde uzun süre oturuyor.
+    - ✘ Eski bir anıyı hatırlayıp kahkahalarla gülmenin verdiği neşe — `E_MOOD`: Gülme 2. odada bir an; hemen sonraki odada fırıncı boş rafların önünde uzun süre oturuyor.
     - ✔ Uzun yıllar çalıştığı mahalleden ve işinden ayrılmanın hüznü
     - ✘ Yeni bir şehre gitmenin heyecanı — `E_OVERREACH`: Hiçbir taş fırıncının yeni şehre gitmeyi heyecanla beklediğini göstermiyor.
     - ✘ Fırının kapanması — `E_MEANING`: Bu bir olay; ana duygu fırıncının bu olay karşısında notun bütününde ne hissettiğidir.
@@ -2729,10 +2729,10 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.O.6.3, T.O.6.9, T.O.6.25
   - Adım 1 (Analiz) · secim
     - ✔ Amacıma ulaşamıyorum: kuralların hepsi 'kabul edilmeyecektir' sözcüğüyle yazılmamış; göz atarken iki kural kaçtı.
     - ✘ Broşürü anlamıyorum; sözlüğe bakmalıyım. — `E_FIXUP`: Broşürde anlaşılmayan bir sözcük yok; sorun kuralların farklı sözcüklerle yazılmış olması.
-    - ✘ Broşür kalabalık; bir kez daha, daha hızlı göz atmalıyım. — `E_FIXUP`: Yeniden ve daha hızlı göz atmak aynı kuralları yine kaçırır; sorun hız değil, yöntem.
+    - ✘ Broşür çok kalabalık; bir kez daha, bu sefer baştan sona çok daha hızlı göz atmalıyım. — `E_FIXUP`: Yeniden ve daha hızlı göz atmak aynı kuralları yine kaçırır; sorun hız değil, yöntem.
   - Adım 2 (Strateji) · secim
-    - ✘ Yine göz atarak 'kabul edilmeyecektir' sözcüğünü aramak — `E_FIXUP`: Aynı yöntemi sürdürmek sisi kaldırmaz; 4. ve 5. cümledeki kurallar bu sözcükle yazılmamış.
-    - ✔ Kurallar odasını cümle cümle okuyup her kuralı işaretlemek ve kendi kitaplarımı tek tek not alarak karşılaştırmak
+    - ✘ Yine broşüre göz atarak 'kabul edilmeyecektir' sözcüğünü aramak ve bulduğum kuralları kitaplarımla karşılaştırmak — `E_FIXUP`: Aynı yöntemi sürdürmek sisi kaldırmaz; 4. ve 5. cümledeki kurallar bu sözcükle yazılmamış.
+    - ✔ Kurallar odasını cümle cümle okuyup her kuralı işaretlemek, kitaplarımı tek tek bunlarla karşılaştırmak
     - ✘ Yalnız 3. odayı okumak — `E_METHOD`: 3. oda bağış, yağmur ve gönüllülerden söz ediyor; hangi kitapların kabul edilmeyeceği 2. odada.
   - Adım 3 (Karar) · secim
     - ✔ Yalnız üç hikâye kitabını götürmek
@@ -2795,7 +2795,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.9
     - ✘ Bir kişinin özelliğini en iyi, ağladığı ya da güldüğü an gösterir. — `E_TRAIT`: Ağlamak ya da gülmek o anki duygudur ve geçer. Özellik, farklı durumlarda yinelenen davranışlarda görünür.
   - Adım 2 (Anahtar) · secim
     - ✔ Kararlıdır; bir şey ters gidince vazgeçmez, yeniden dener.
-    - ✘ Kolay üzülen, hassas biridir. — `E_TRAIT`: Bu anahtarı yalnız 2. odadaki 'gözleri doldu' sözünden döktün. Bu o anki bir duygu; Nehir hemen ardından yeniden işe koyuluyor.
+    - ✘ Kolay üzülen, hassas biridir; küçük bir aksilikte gözleri dolar. — `E_TRAIT`: Bu anahtarı yalnız 2. odadaki 'gözleri doldu' sözünden döktün. Bu o anki bir duygu; Nehir hemen ardından yeniden işe koyuluyor.
     - ✘ Arkadaşlarıyla oynamayı sevmez. — `E_OVERREACH`: 3. odada Nehir 'sonra gelirim' diyor; oyunu sevmediğini gösteren hiçbir taş yok. Taşların izin verdiğinden fazlasını söylüyorsun.
     - ✘ Güneşin ısısıyla yemek ısıtılabilir. — `E_MEANING`: Bu, metindeki deneyin bilgisi. İstenen Nehir'in karakter özelliği; anlam türünü karıştırdın.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 6) → 3. oda: iz taşı al (cümle 7)
@@ -2894,7 +2894,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.9
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Alçakgönüllüdür; başarısını kendine mal etmez, emeği olanlarla paylaşır.
-    - ✘ Beceriklidir; eline aldığı her işi başarır. — `E_TRAIT`: Süzgeci yapması tek bir davranış (1. cümle) ve Mert iki denemesinin başarısız olduğunu kendisi anlatıyor. Diğer odaların hepsi başarıyı paylaşmasını gösteriyor.
+    - ✘ Beceriklidir; eline aldığı her işi kimseden yardım almadan başarır. — `E_TRAIT`: Süzgeci yapması tek bir davranış (1. cümle) ve Mert iki denemesinin başarısız olduğunu kendisi anlatıyor. Diğer odaların hepsi başarıyı paylaşmasını gösteriyor.
     - ✘ Çekingendir; kalabalıkta konuşmaktan kaçınır. — `E_OVERREACH`: 1. odada Mert mikrofona kendisi yaklaşıp konuşuyor. Çekingen olduğunu gösteren bir taş yok, tersini gösteren taş var.
     - ✘ Ödüllere hiç önem vermez. — `E_OVERREACH`: Mert madalyayı atmıyor; herkesin görebileceği sınıf dolabına koyuyor. Taşlar ödülü önemsemediğini değil, paylaştığını gösteriyor.
   - Adım 2 (Gerekçe) · secim
@@ -2923,7 +2923,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.9
   - Adım 2 (Anahtar) · secim
     - ✔ Yardımseverdir; bildiğini ve sahip olduğunu karşılık beklemeden paylaşır.
     - ✘ Tamircidir. — `E_TITLE`: Levhada yazan onun mesleği; meslek bir karakter özelliği değildir. Özellik, odalardaki davranışlardan dökülür.
-    - ✘ Bisiklet tamirini çok sever. — `E_TRAIT`: Bu yalnız 1. odadaki çocukluk davranışından dökülmüş. Diğer odalar paylaşmayı ve yardım etmeyi gösteriyor.
+    - ✘ Bisiklet tamirini çok sever; boş zamanlarında hep bisiklet onarır. — `E_TRAIT`: Bu yalnız 1. odadaki çocukluk davranışından dökülmüş. Diğer odalar paylaşmayı ve yardım etmeyi gösteriyor.
     - ✘ Para kazanmaktan hoşlanmaz. — `E_OVERREACH`: Ücret almadığı bir dönem var ama dükkân açtığı da anlatılıyor. Paradan hoşlanmadığını söyleyen taş yok.
   - 🏮 **Fener Rotası** (taş kümesi): 2. oda: iz taşı al (cümle 3, 4) → 3. oda: iz taşı al (cümle 6, 7) → 4. oda: iz taşı al (cümle 9)
     - Yürü!: Taşlar erir; Öz Odası'nda duvar resmi, rafından bir alet uzatan yaşlı bir kadının çevresinde toplanmış çocukları gösterir.
@@ -3049,13 +3049,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.9
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Okurları, beklendiği gibi gitmeyen deneylerin de bir şey öğrettiği üzerine düşündürmek
-    - ✘ Okurlara fasulye tohumlarının nasıl sulanacağını öğretmek — `E_SOURCE_AIM`: Sulama yalnız 2. odadaki anının bir ayrıntısı; mektup sulamayı öğretmek için yazılmamış. Konudaki bir ayrıntıyı amaç sandın.
+    - ✘ Okurlara deney için ekilen fasulye tohumlarının nasıl ve ne sıklıkla sulanacağını öğretmek — `E_SOURCE_AIM`: Sulama yalnız 2. odadaki anının bir ayrıntısı; mektup sulamayı öğretmek için yazılmamış. Konudaki bir ayrıntıyı amaç sandın.
     - ✘ Yazarın üniversite yıllarını anlatıp okuru eğlendirmek — `E_PARTIAL`: Yalnız 2. odadan dökülmüş. 3. odada yazar okura bir şey öneriyor ve bir soru soruyor; bu eğlendirmekten öte bir amaç.
     - ✘ Okurlardan kendisine mektup yazmalarını istemek — `E_OVERREACH`: Hiçbir cümle cevap istemiyor; 6. ve 7. cümleler okurdan kendi defterine bir sayfa açmasını öneriyor.
   - Adım 2 (Gerekçe) · secim
-    - ✔ Yazar kendi başarısız deneyinden öğrendiğini anlatıyor ve okura 'Bu sonuç bana ne anlatıyor?' diye sormasını öneriyor. Bir yazar okura soru sorduruyorsa onu düşündürmek istiyordur.
+    - ✔ Yazar başarısız deneyinden öğrendiğini anlatıp okura 'Bu sonuç bana ne anlatıyor?' diye sormasını öneriyor; soru sorduran yazar düşündürmek ister.
     - ✘ Mektuplar her zaman okuru düşündürmek için yazılır. — `E_KNOWLEDGE`: Bu ön bilgi doğru değil: Mektuplar bilgi vermek, davet etmek, teşekkür etmek için de yazılır. Gerekçe bu mektubun taşlarına dayanmalı.
-    - ✘ Yazar bir bilim insanı olduğu için amacı bilgi vermektir. — `E_ASSUME`: Yazarın mesleği tek başına amacı göstermez; bu bir varsayım. Taşlara bak: Yazar okura soru sorduruyor.
+    - ✘ Yazar bir bilim insanı olduğu için bu mektubun amacı da okura bilimsel bilgi vermek ve deneyin nasıl yapılacağını adım adım öğretmektir. — `E_ASSUME`: Yazarın mesleği tek başına amacı göstermez; bu bir varsayım. Taşlara bak: Yazar okura soru sorduruyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2) → 2. oda: iz taşı al (cümle 5) → 3. oda: iz taşı al (cümle 6, 7)
     - Yürü!: Taşlar erir, pusula 'düşündürmek' yönüne döner; Öz Odası'nda 'tutmayan deneyler' sayfasının üstünde yanan küçük bir ampul görünür.
     - ✘ rota 2. oda: iz taşı al (cümle 3, 4) — `E_PARTIAL`: Yalnız anının anlatıldığı odadan dökülen anahtar dar kalır. (Yürü!: Pusula titrer, dönmez; 1. ve 3. oda yanıp söner.)
@@ -3079,7 +3079,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.9
     - ✔ Okuru ilçede yapılan gözlem gecesi ve sonrası hakkında bilgilendirmek
     - ✘ Okurları sokak lambalarını söndürmeye özendirmek — `E_OVERREACH`: Lambaları belediye söndürmüş; hiçbir cümle okura 'lambanı söndür' demiyor.
     - ✘ Gökyüzü gözlemi — `E_SOURCE_AIM`: Bu, haberin konusu. Amaç, bülten bu konuyu okura neden yazdı sorusunun cevabıdır.
-    - ✘ Ay'ın kraterlerini anlatıp okura gökbilim öğretmek — `E_PARTIAL`: Kraterler yalnız 2. odadaki bir ayrıntı; haber gökbilim dersi vermiyor, olanları bildiriyor.
+    - ✘ Ay'ın yüzeyindeki kraterleri anlatıp okura gökbilim konusunda bilgi öğretmek — `E_PARTIAL`: Kraterler yalnız 2. odadaki bir ayrıntı; haber gökbilim dersi vermiyor, olanları bildiriyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 1) → 2. oda: iz taşı al (cümle 3, 4) → 3. oda: iz taşı al (cümle 6)
     - Yürü!: Taşlar erir, pusula 'bilgilendirmek' yönüne döner; Öz Odası'nda bir gazete sayfası ilçe meydanını gösterir.
     - ✘ taş vitray v1 cümle 0 — `E_OVERREACH`: Vitraydaki yıldızlı gökyüzü ilgi çeker ama tek başına amacı göstermez; okura seslenen bir cümle yok.
@@ -3104,7 +3104,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3
   - Adım 1 (Analiz) · secim
     - ✔ Amaç, bilgileri notlardan kolayca bulacak biçimde düzenlemek; metin tek bir canlıyı birkaç yönüyle tanıtıyor.
     - ✘ Amaç, metindeki her cümleyi ezberlemek. — `E_METHOD`: Aslı notlarına bakarak konuşacak; ezber gerekmiyor. Gereken, bilgileri bulunabilir biçimde düzenlemek.
-    - ✘ Metin iki canlıyı benzer ve farklı yönleriyle yan yana anlatıyor. — `E_ORGANIZE`: Metinde ikinci bir canlı yok; bütün odalar bal arısının başka bir yönünü anlatıyor.
+    - ✘ Metin iki canlıyı benzer ve farklı yönleriyle yan yana anlatıyor; bu yüzden iki sütun gerekir. — `E_ORGANIZE`: Metinde ikinci bir canlı yok; bütün odalar bal arısının başka bir yönünü anlatıyor.
   - Adım 2 (Strateji) · secim
     - ✔ Bilgileri organize ederek okumak: Her odada konunun hangi yönünün anlatıldığını işaretlemek
     - ✘ Göz atarak okuyup geçmek — `E_METHOD`: Göz atmak metnin ne anlattığını görmeye yeter; ayrıntıları dallara yerleştirmeye yetmez.
@@ -3138,16 +3138,16 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3
 - **Kanıt:** cümle [2, 3, 5, 6] (0 = levha) — “İkisi de yolları, şehirleri ve önemli yerleri gösterir.”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
-    - ✔ Amaç iki seçenekten birine karar vermek; metin iki haritanın ortak ve farklı yönlerini yan yana anlatıyor.
+    - ✔ Amaç iki seçenekten birine karar vermek; metin iki haritanın ortak ve farklı yönlerini anlatıyor.
     - ✘ Amaç haritaların tarihini öğrenmek. — `E_STRATEGY`: Vaka dosyasında Ali'nin ihtiyacı karar vermek; metinde haritaların tarihi de yok.
-    - ✘ Metin yalnız telefon haritasını tanıtıyor. — `E_ORGANIZE`: 2. oda kâğıt haritayı, 3. oda telefon haritasını anlatıyor; metin iki şeyi yan yana koyuyor.
+    - ✘ Metin yalnız telefon haritasını tanıtıyor; kâğıt haritadan hiç söz etmediği için seçilecek tek harita odur. — `E_ORGANIZE`: 2. oda kâğıt haritayı, 3. oda telefon haritasını anlatıyor; metin iki şeyi yan yana koyuyor.
   - Adım 2 (Strateji) · secim
     - ✔ Okurken her bilgiyi hangi haritaya ait olduğuna göre not almak
     - ✘ Tahmin ederek okumak — `E_STRATEGY`: Tahmin etmek metnin devamını kestirmeye yarar; Ali'nin ihtiyacı bilgileri iki seçeneğe göre ayırmak.
     - ✘ Sesli okumak — `E_METHOD`: Sesli okumak bilgileri ayırmaya yardım etmez; not almak eder.
   - Adım 3 (Materyal) · secim
     - ✔ İki sütunlu tablo (bir yanda biri, öbür yanda diğeri; ortak yönler iki sütunda)
-    - ✘ Konu → özellik ağı (ortada konu, çevresinde dallar) — `E_ORGANIZE`: Ağ tek bir konunun yönlerini toplar; burada iki haritanın aynı yönlerini (pil, güncellik, konum) yan yana görmek gerekiyor.
+    - ✘ Konu → özellik ağı (ortada harita konusu, çevresinde iki haritanın bütün özellikleri dallar hâlinde) — `E_ORGANIZE`: Ağ tek bir konunun yönlerini toplar; burada iki haritanın aynı yönlerini (pil, güncellik, konum) yan yana görmek gerekiyor.
     - ✘ Genel ağdan harita uygulaması indirmek — `E_TOOL`: Ali'nin ihtiyacı karar vermek için bilgileri düzenlemek; yeni bir uygulama bu ihtiyacı karşılamaz.
   - Adım 4 (Harita) · tablo
     - Yolları ve şehirleri gösterir.: Kâğıt harita ✔, Telefon haritası ✔
@@ -3207,9 +3207,9 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3
 - **Kanıt:** cümle [1, 3, 5] (0 = levha) — “Yarasa ise bir memelidir”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
-    - ✔ Ayraç hatalı: Metin iki canlıyı yan yana anlatıyor; tek bir ağ, iki canlının bilgilerini aynı dallara karıştırır.
+    - ✔ Ayraç hatalı: Metin iki canlıyı yan yana anlatıyor; tek ağ, iki canlının bilgilerini aynı dallara karıştırır.
     - ✘ Cilt hatalı: Ortak yönler için ayrı bölme gerekmez. — `E_ORGANIZE`: 1. oda iki canlının ortak yönlerini anlatıyor; ortadaki bölme Efe'nin 'ikisi de' diyebilmesini sağlar.
-    - ✘ İki plan da doğru; organize edici seçmek önemli değil. — `E_ORGANIZE`: Ayraç'ın ağında 'tüylü' ve 'kıllı' aynı dala düşüyor; Efe hangisinin hangi canlıya ait olduğunu karıştırır.
+    - ✘ İki plan da doğru; organize edici seçmek önemli değil, önemli olan bilgileri bir kâğıda düzgünce yazmak. — `E_ORGANIZE`: Ayraç'ın ağında 'tüylü' ve 'kıllı' aynı dala düşüyor; Efe hangisinin hangi canlıya ait olduğunu karıştırır.
   - Adım 2 (Strateji) · secim
     - ✔ Okurken her bilginin serçeye mi, yarasaya mı, ikisine birden mi ait olduğunu not almak
     - ✘ Göz atarak okumak — `E_METHOD`: Göz atınca 'kıllı mı, tüylü mü' gibi ayrıntılar kaçar; Efe'nin bu ayrıntılara ihtiyacı var.
@@ -3237,12 +3237,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ 20 dakika basılı metne yeter; amaç türbini birkaç yönüyle anlatmak, metin de onu birkaç yönüyle tanıtıyor.
-    - ✘ Metin yalnız türbinin artılarını ve eksilerini tartışıyor. — `E_ORGANIZE`: Artı ve eksi yalnız 4. odada; diğer odalar türbinin ne olduğunu, nasıl çalıştığını ve nereye kurulduğunu anlatıyor.
+    - ✘ Metin yalnız türbinin artılarını ve eksilerini tartışıyor; amaç da bunları karşılaştırıp hangisinin ağır bastığına karar vermek. — `E_ORGANIZE`: Artı ve eksi yalnız 4. odada; diğer odalar türbinin ne olduğunu, nasıl çalıştığını ve nereye kurulduğunu anlatıyor.
     - ✘ Süre kısa olduğu için yalnız görsele bakmam yeter. — `E_CRITERION`: Görsel türbinin neye benzediğini gösterir ama nasıl çalıştığını anlatmaz; 20 dakika metni okumaya yeter.
   - Adım 2 (Strateji) · secim
     - ✔ Bilgileri organize ederek, her odada türbinin hangi yönünün anlatıldığını işaretleyerek okumak
     - ✘ Okuma tiyatrosu yapmak — `E_METHOD`: Bu metinde rol yok; amaç bilgileri düzenlemek.
-    - ✘ Hızlı okuyup hiçbir şey işaretlememek — `E_METHOD`: Kaan yarın anlatacak; işaretlemeden hızlı okursa hangi bilgiyi nerede bulacağını unutur.
+    - ✘ Metni baştan sona hızlı okuyup hiçbir şey işaretlemeden, yalnız aklında kalanlarla anlatmak — `E_METHOD`: Kaan yarın anlatacak; işaretlemeden hızlı okursa hangi bilgiyi nerede bulacağını unutur.
   - Adım 3 (Materyal) · secim
     - ✔ Konu → özellik ağı (ortada konu, çevresinde dallar)
     - ✘ İki sütunlu tablo (bir yanda biri, öbür yanda diğeri; ortak yönler iki sütunda) — `E_ORGANIZE`: Metinde türbinle yan yana konacak ikinci bir makine yok.
@@ -3271,15 +3271,15 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Amaç eskiyi ve bugünü yan yana göstermek; anı da mektupla görüntülü konuşmayı aynı yönlerden yan yana anlatıyor.
-    - ✘ Anı bir hikâye olduğu için içinden bilgi çıkarılamaz. — `E_ORGANIZE`: Anılarda da bilgi vardır: Bu anı mektubun ne kadar sürede ulaştığını ve görüntülü konuşmanın nasıl olduğunu anlatıyor.
+    - ✘ Anı bir hikâye olduğu için içinden bilgi çıkarılamaz; bu yüzden pano için başka bir kaynak bulunup okunmalı. — `E_ORGANIZE`: Anılarda da bilgi vardır: Bu anı mektubun ne kadar sürede ulaştığını ve görüntülü konuşmanın nasıl olduğunu anlatıyor.
     - ✘ Amaç ninemin hayatını baştan sona sıralamak. — `E_STRATEGY`: Panonun konusu iletişim; ninenin hayatının sırası değil, iki iletişim yolunun yönleri gerekiyor.
   - Adım 2 (Strateji) · secim
-    - ✔ Okurken her bilgiyi mektuba mı, görüntülü konuşmaya mı ait olduğuna göre not almak
-    - ✘ Okuyup geçmek; anıdan not alınmaz — `E_METHOD`: Pano için bilgilerin iki iletişim yoluna göre ayrılması gerekiyor; not almadan bu yapılamaz.
+    - ✔ Her bilgiyi mektuba mı, görüntülü konuşmaya mı ait olduğuna göre not almak
+    - ✘ Anıyı bir kez baştan sona okuyup geçmek; anılar hikâye gibidir, onlardan hiç not alınmaz — `E_METHOD`: Pano için bilgilerin iki iletişim yoluna göre ayrılması gerekiyor; not almadan bu yapılamaz.
     - ✘ Ezberleyerek okumak — `E_METHOD`: Pano için ezber değil, düzenlenmiş notlar gerekiyor.
   - Adım 3 (Materyal) · secim
     - ✔ İki sütunlu tablo (bir yanda biri, öbür yanda diğeri; ortak yönler iki sütunda)
-    - ✘ Konu → özellik ağı (ortada konu, çevresinde dallar) — `E_ORGANIZE`: Ağ tek konunun yönlerini toplar; burada iki iletişim yolunu yan yana görmek gerekiyor.
+    - ✘ Konu → özellik ağı (ortada iletişim konusu, çevresinde iki yolun bütün özellikleri karışık dallar hâlinde) — `E_ORGANIZE`: Ağ tek konunun yönlerini toplar; burada iki iletişim yolunu yan yana görmek gerekiyor.
     - ✘ Sözlük — `E_TOOL`: Anıda bilinmeyen sözcük sorunu yok; ihtiyaç bilgileri ayırmak.
   - Adım 4 (Harita) · tablo
     - Haber günler sonra ulaşır.: Mektup ✔, Görüntülü konuşma ✘
@@ -3318,13 +3318,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3, T.O.6.9
     - ✘ Raf 3: Çatıdaki Paneller… / Panelin nasıl çalıştığını anlatır = ✔ — `E_MATERIAL`: Roman bir ailenin hikâyesini anlatıyor; panelin nasıl elektrik ürettiğini anlatmıyor.
   - Adım 2 (Materyal) · secim
     - ✔ Raf 1 kitapçığı ve konu → özellik ağı kâğıdı
-    - ✘ Raf 3 romanı ve çalışma kâğıdı — `E_MATERIAL`: Roman Selin'in amacına uymuyor: Panelin nasıl çalıştığını anlatmıyor ve 20 dakikada bitmez.
+    - ✘ Raf 3 romanı ve bölümleri not alacağı bir çalışma kâğıdı — `E_MATERIAL`: Roman Selin'in amacına uymuyor: Panelin nasıl çalıştığını anlatmıyor ve 20 dakikada bitmez.
     - ✘ Raf 4 internet sitesi — `E_ACCESS`: Masada internet yok.
     - ✘ Raf 1 kitapçığı ve cep sözlüğü — `E_TOOL`: Kitapçık sade ve şemalı. Selin'in ihtiyacı ziyaretçilere anlatacağı parçaları ve görevlerini düzenlemek; bunun için ağ kâğıdı işe yarar.
   - Adım 3 (Strateji) · secim
     - ✔ Önce şemalara göz atmak, sonra her parçanın görevini işaretleyerek okumak
     - ✘ Kitapçığı ezberleyerek okumak — `E_METHOD`: Selin ziyaretçilerin sorularına göre anlatacak; ezber değil, düzenlenmiş bilgi gerekiyor.
-    - ✘ Hızlı okuyup hiç not almamak — `E_METHOD`: Panel hakkında hiçbir şey bilmeyen Selin, işaretlemeden okursa parçaların görevlerini karıştırır.
+    - ✘ Kitapçığı baştan sona hızlı okuyup hiç not almadan anlatmaya geçmek — `E_METHOD`: Panel hakkında hiçbir şey bilmeyen Selin, işaretlemeden okursa parçaların görevlerini karıştırır.
 - **Yanlışta:** E_ACCESS → L11: Raf kartı okuma masasında internet bağlantısı olmadığını söylüyor; site açılamaz.; E_CRITERION → L6: Ansiklopedi panelden söz ediyor ama küçük yazılı ve uzman terimleriyle dolu; panel hakkında hiçbir şey okumamış Selin'e uygun değil. Yalnız konuyu içermesine bakıp ihtiyacı ve süreyi atladın.; E_MATERIAL → L6: Roman bir ailenin hikâyesini anlatıyor; panelin nasıl elektrik ürettiğini anlatmıyor.; E_TOOL → L6: Kitapçık sade ve şemalı. Selin'in ihtiyacı ziyaretçilere anlatacağı parçaları ve görevlerini düzenlemek; bunun için ağ kâğıdı işe yarar.; E_METHOD → L1: Selin ziyaretçilerin sorularına göre anlatacak; ezber değil, düzenlenmiş bilgi gerekiyor.
 - **Kazanım:** T.O.6.1.a, T.O.6.1.b, T.O.6.3.a, T.O.6.3.b · yardım: none
 
@@ -3340,12 +3340,12 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3, T.O.6.9
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Ön bilgi) · secim
     - ✔ Kimse görmese ya da kendi zararına olsa bile doğruyu söyleyen kişiye dürüst denir.
-    - ✘ Bilim fuarlarında her öğrenci ödül alır. — `E_KNOWLEDGE`: Bu doğru değil ve taşlarla ilgisi yok; 8. cümlede Doruk ödül almıyor.
+    - ✘ Bilim fuarlarında emek veren her öğrenci mutlaka bir ödül alır, kimse eli boş dönmez. — `E_KNOWLEDGE`: Bu doğru değil ve taşlarla ilgisi yok; 8. cümlede Doruk ödül almıyor.
     - ✘ Hata yapan kişi dikkatsizdir. — `E_TRAIT`: Tek bir hata bir özelliği kanıtlamaz; Doruk'un odalardaki davranışlarının hepsine bakmalısın.
   - Adım 2 (Anahtar) · secim
     - ✔ Dürüsttür; kendi aleyhine olsa bile doğru olanı yapar ve söyler.
     - ✘ Dikkatsizdir; ölçümlerini karıştırır. — `E_TRAIT`: Bu yalnız 2. cümledeki tek bir hatadan dökülmüş; Doruk o hatayı kendisi fark edip düzeltiyor.
-    - ✘ Ödül alamadığı için hayal kırıklığına uğramıştır. — `E_MOOD`: Bu, 4. odadaki o anki bir duygu olabilir; karakter özelliği değil. Üstelik metin Doruk'un ne hissettiğini söylemiyor.
+    - ✘ Fuarda ödül alamadığı için derin bir hayal kırıklığına uğramış ve üzülmüştür. — `E_MOOD`: Bu, 4. odadaki o anki bir duygu olabilir; karakter özelliği değil. Üstelik metin Doruk'un ne hissettiğini söylemiyor.
     - ✘ Arkadaşının sözünü hiç önemsemez. — `E_OVERREACH`: Doruk yalnız bu konuda Pelin'e katılmıyor; onu hiç önemsemediğini gösteren taş yok.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 3) → 2. oda: iz taşı al (cümle 5) → 3. oda: iz taşı al (cümle 7)
     - Yürü!: Taşlar erir; Öz Odası'nda duvar resmi, terazinin iki kefesini dengede tutan bir çocuğu gösterir.
@@ -3366,13 +3366,13 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3, T.O.6.9
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Beşinci sınıfları gelecek yılki bilim fuarında stand açmaya özendirmek
-    - ✘ Limonla ışığın nasıl yandığını öğretmek — `E_PARTIAL`: Limon deneyi yalnız 1. odada anılıyor ve nasıl yapıldığı anlatılmıyor bile; 3. oda okura doğrudan sesleniyor.
+    - ✘ Okurlara limonla ışığın nasıl yandığını adım adım öğretip deneyin yapılışını anlatmak — `E_PARTIAL`: Limon deneyi yalnız 1. odada anılıyor ve nasıl yapıldığı anlatılmıyor bile; 3. oda okura doğrudan sesleniyor.
     - ✘ Bilim fuarı — `E_SOURCE_AIM`: Bu, mektubun konusu. Amaç, Ilgın'ın bu konuyu okurlarına neden yazdığıdır.
     - ✘ Okurlara fuarın kurallarını bildirmek — `E_OVERREACH`: Mektupta hiçbir kural yok; yalnız kayıt listesinin nereye asıldığı söyleniyor.
   - Adım 2 (Gerekçe) · secim
-    - ✔ Ilgın kendi deneyimini anlatıyor, 'zor değil' diyerek okurun çekincesini gideriyor ve 'adınızı görmek isterim' diye çağırıyor. Okuru bir şeye çağıran yazı onu özendirmek ister.
+    - ✔ Ilgın deneyimini anlatıyor, 'zor değil' diyerek çekinceyi gideriyor ve 'adınızı görmek isterim' diye çağırıyor; okuru çağıran yazı özendirmek ister.
     - ✘ Mektubu bir öğrenci yazdığı için amacı bilgi vermektir. — `E_ASSUME`: Yazarın kim olduğu tek başına amacı göstermez; bu bir varsayım. Taşlara bak: Ilgın okurlara sesleniyor ve onları çağırıyor.
-    - ✘ Ilgın 5. cümlede küçük bir çocuğun şaşkınlığını anlatıyor; bu yeter. — `E_PARTIAL`: Tek bir taş amacı göstermez; 1. ve 3. odadaki cümleler de aynı yöne bakıyor.
+    - ✘ Ilgın 5. cümlede küçük bir çocuğun deney karşısındaki şaşkınlığını anlatıyor; bence bu tek cümle, mektubun amacını göstermeye tek başına yeter. — `E_PARTIAL`: Tek bir taş amacı göstermez; 1. ve 3. odadaki cümleler de aynı yöne bakıyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 1) → 2. oda: iz taşı al (cümle 5) → 3. oda: iz taşı al (cümle 6, 8)
     - Yürü!: Taşlar erir, pusula 'özendirmek' yönüne döner; Öz Odası'nda yeni bir standın başında heyecanla ışık yakan bir çocuk görünür.
     - ✘ rota 1. oda: iz taşı al (cümle 2) — `E_PARTIAL`: Yalnız deneyin anıldığı cümleden dökülen anahtar dar kalır. (Yürü!: Pusula titrer, dönmez; 2. ve 3. oda yanıp söner.)
@@ -3393,7 +3393,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3, T.O.6.9
   - Adım 1 (Analiz) · secim
     - ✔ Kaya amacına ulaşamadı: Tarihleri okuyup geçti, mucidin her sayfada ne yaptığına dikkat etmedi.
     - ✘ Metin çok zor, okumayı bırakmalı. — `E_FIXUP`: Okurken sorun çıkınca bırakmak değil, stratejiyi değiştirmek gerekir; metin kısa ve sade.
-    - ✘ Kaya'nın sorunu bilmediği sözcükler. — `E_FIXUP`: Defterde bilinmeyen sözcük yok; sorun, mucidin davranışlarına bakmadan okumak.
+    - ✘ Kaya'nın sorunu, defterde geçen ve anlamını bilmediği eski sözcükler; önce sözlüğe bakmalı. — `E_FIXUP`: Defterde bilinmeyen sözcük yok; sorun, mucidin davranışlarına bakmadan okumak.
   - Adım 2 (Strateji) · secim
     - ✔ Soru sorarak okumak: Her sayfada 'Mucit burada ne yapıyor, ne kadar bekliyor?' diye sorup cevabı işaretlemek
     - ✘ Daha hızlı okumak — `E_FIXUP`: Sorun hızlı okuyup davranışları kaçırmaktı; daha hızlı okumak sorunu büyütür.
@@ -3401,7 +3401,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3, T.O.6.9
   - Adım 3 (Anahtar) · secim
     - ✔ Sabırlıdır; sonucu görmek için acele etmeden bekler ve gözlemini sürdürür.
     - ✘ Kuşları çok seven biridir. — `E_MEANING`: Kuş sevgisi yazarın ilgisi olabilir ama taşların hepsi aynı şeyi gösteriyor: acele etmeden beklemek. Ayrıca 'sevmek' bir duygudur, davranıştan dökülen özellik değil.
-    - ✘ Unutkan biridir; deftere hep tarih yazar. — `E_OVERREACH`: Tarih yazmak unutkanlık değil, düzenli kayıt tutmaktır; unutkan olduğunu gösteren taş yok.
+    - ✘ Unutkan biridir; unutmamak için deftere her şeyden önce hep tarih yazar. — `E_OVERREACH`: Tarih yazmak unutkanlık değil, düzenli kayıt tutmaktır; unutkan olduğunu gösteren taş yok.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: soru sor → 1. oda: işaretle (cümle 2) → 2. oda: işaretle (cümle 4) → 3. oda: işaretle (cümle 6)
     - Yürü!: Sis kalkar; taşlar erir ve Öz Odası'nda bir serçenin yavaş yavaş uzatılan avuca konduğu sahne görünür.
     - ✘ rota 1. oda: göz at → 4. oda: işaretle (cümle 8) — `E_FIXUP`: Kaya'nın ilk rotası: Göz atıp yalnız son sayfayı işaretlemek sorunu çözmez. (Yürü!: Sis dağılmaz; anahtar dar kalır, 1–3. odalar yanıp söner.)
@@ -3425,7 +3425,7 @@ Tema: 5 Bilim ve Teknoloji · Kodlar: T.O.6.1, T.O.6.3, T.O.6.9
     - ✔ Bilimde gösterişli bir sonuçtan çok, kendi sorusunun peşine düşüp her adımı kaydetmek değerlidir.
     - ✘ Buz tuzlu suda daha yavaş erir. — `E_DETAIL`: Metin deneyin sonucunu söylemiyor bile; buz yalnız 2. odadaki deneyin ayrıntısı, ana fikir değil.
     - ✘ Buz küpleri fuarın en ilginç deneyidir. — `E_TITLE`: Levha yalnız bir standın malzemesini söylüyor; ana fikir odalardaki taşların birlikte gösterdiğidir.
-    - ✘ Kalabalık standlar her zaman en iyi standlardır. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş ve 3. odanın gösterdiğinin tersini söylüyor: ödül kalabalık standa gitmiyor.
+    - ✘ Kalabalık standlar her zaman en iyi standlardır; ödülü de en çok ziyaretçi toplayan stand alır. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş ve 3. odanın gösterdiğinin tersini söylüyor: ödül kalabalık standa gitmiyor.
     - ✘ Sude meraklı ve düzenli biridir. — `E_MEANING`: Bu bir karakter özelliği. İstenen, hikâyenin bütününün söylediği ana fikir.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2) → 2. oda: iz taşı al (cümle 4, 5) → 3. oda: iz taşı al (cümle 8)
     - Yürü!: Taşlar erir; Öz Odası'nda kalabalık bir yanardağ maketinin yanında küçük ama ışıl ışıl yanan bir defter görünür.
@@ -3453,7 +3453,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.9, T.O.6.25
     - ✘ Futbolda penaltıyı her zaman kaptan atar. — `E_KNOWLEDGE`: Bu bilgi doğru değil ve metin de bunun tersini gösteriyor; ön bilgi taşlarla uyumlu olmalı.
   - Adım 2 (Anahtar) · secim
     - ✔ İyi bir önder, takım arkadaşlarına güvenir ve onların güçlenmesine yardım eder.
-    - ✘ Penaltıyı en iyi atan oyuncu takım kaptanıdır. — `E_TITLE`: Levhadaki 'Penaltı' sözüne takıldın; metinde penaltıyı kaptan değil, Barış atıyor.
+    - ✘ Penaltıyı en iyi atan oyuncu, takımın kaptanı olmalı ve her penaltıyı o atmalıdır. — `E_TITLE`: Levhadaki 'Penaltı' sözüne takıldın; metinde penaltıyı kaptan değil, Barış atıyor.
     - ✘ İlk maçı kaybeden takım üzülür. — `E_PARTIAL`: Yalnız 1. odanın başından dökülmüş; 2. ve 3. odalardaki güven ve destek dışarıda kalıyor.
   - Adım 3 (Yön) · secim
     - ✔ Güçlü yön: Taşları üç odadan topladı. Gelişmeye açık yön: İlk turda 2. odayı atlayıp sonra geri dönmek zorunda kaldı.
@@ -3508,8 +3508,8 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.9, T.O.6.25
     - ✔ Bir işin sorumluluğunu alan kişi, işi üstlenir, zor kısmını kendisi yapar ve iş kendisinden sonra da sürsün diye çabalar.
     - ✘ Köy okullarında kütüphane bulunmaz. — `E_KNOWLEDGE`: Bu bilgi doğru değil ve metin de tersini söylüyor; ön bilgi taşlarla uyumlu olmalı.
   - Adım 2 (Anahtar) · secim
-    - ✔ Sorumluluk sahibidir; bir işi üstlenir, başkalarını da işe katar ve sürmesini sağlar.
-    - ✘ Tek başına çalışmayı sever. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş; 2. odada Ozan herkesi işe katan bir çizelge hazırlıyor.
+    - ✔ Sorumluluk sahibidir; bir işi üstlenir, başkalarını da katar ve sürmesini sağlar.
+    - ✘ Tek başına çalışmayı sever; işleri kimseye danışmadan ve kimseyi katmadan kendi başına yapar. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş; 2. odada Ozan herkesi işe katan bir çizelge hazırlıyor.
     - ✘ Kitap okumayı çok sever. — `E_OVERREACH`: Metinde Ozan'ın kitap okuduğu yazmıyor; o, kütüphanenin açık kalmasıyla uğraşıyor. Taşların izin verdiğinden fazlasını söylüyorsun.
     - ✘ Arkadaşlarına kızan biridir. — `E_TRAIT`: 3. oda tam tersini söylüyor: Ozan kızmak yerine birlikte çalışmayı öneriyor.
   - Adım 3 (Yön) · yazma
@@ -3564,7 +3564,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.9, T.O.6.25
     - ✔ Okurları, önderliğin yükü tek başına taşımak değil paylaşmak olduğu üzerine düşündürmek
     - ✘ Turnaların güneye yolculuğu — `E_SOURCE_AIM`: Bu, fablın konusu. Amaç, yazarın bu konuyla okurda ne olmasını istediğidir.
     - ✘ Ak'ın sürünün en önünde uçmak istemesi — `E_SOURCE_AIM`: Bu, kahramanın isteği. Soru, fablı yazan kaynağın okurdan ne istediğini soruyor.
-    - ✘ Okurlara turnaların nasıl uçtuğunu bilimsel olarak öğretmek — `E_OVERREACH`: Taşların hiçbiri bilimsel bilgi vermiyor: Turnalar konuşuyor, birbirine öğüt veriyor; bu bir fabl.
+    - ✘ Okurlara turnaların sürü hâlinde nasıl uçtuğunu ve neden V biçimi oluşturduğunu bilimsel olarak öğretmek — `E_OVERREACH`: Taşların hiçbiri bilimsel bilgi vermiyor: Turnalar konuşuyor, birbirine öğüt veriyor; bu bir fabl.
   - Adım 2 (Yön) · yazma
     - **Alanlar:** Bu okumada güçlü yönüm (kaydımın hangi anı?): | Gelişmeye açık yönüm (kaydımın hangi anı?):
     - **Beklenen:** Güçlü yönüm: Her odada önce 'Ak burada ne yapıyor?' diye sordum, taşları üç odadan aldım. Gelişmeye açık yönüm: İlk anahtarımı konuya göre döktüm; pusula dönmeyince yeniden düşünmem gerekti.
@@ -3593,7 +3593,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.9, T.O.6.25
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Saadet Teyze'ye duyulan minnet ve sevgi
-    - ✘ Uykulu ve isteksiz olmak — `E_MOOD`: Bu yalnız 1. dörtlükteki o sabahın anlık hâli; şiirin geri kalanı Saadet Teyze'ye duyulan sevgiyi ve borçluluğu anlatıyor.
+    - ✘ O sabah uykulu ve isteksiz olmak, yataktan çıkmak istememek — `E_MOOD`: Bu yalnız 1. dörtlükteki o sabahın anlık hâli; şiirin geri kalanı Saadet Teyze'ye duyulan sevgiyi ve borçluluğu anlatıyor.
     - ✘ Ağaç dikmek — `E_MEANING`: Bu şiirin konusuna yakın; istenen ana duygu, yani şiirin bütününe yayılan duygu.
     - ✘ Yaşlılara acımak — `E_OVERREACH`: Nasır tutmuş eller ve bükülmüş sırt acıma için değil, emeği göstermek için anılıyor; acıma taşı yok.
   - Adım 2 (Yön) · yazma
@@ -3629,7 +3629,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.Y.6.6
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Strateji) · secim
     - ✔ Tahmin ederek okumak: Her mühürden önce tahmin edip mühür açılınca kontrol etmek
-    - ✘ Önce son odayı okuyup sonra baştan başlamak — `E_PEEK`: Son odayı önce okumak mührü erken kırar; o zaman yaptığın şey tahmin değil, okuduğunu tekrar etmek olur.
+    - ✘ Önce son odayı okuyup sonucu öğrenmek, sonra baştan başlayıp tahminleri ona göre yazmak — `E_PEEK`: Son odayı önce okumak mührü erken kırar; o zaman yaptığın şey tahmin değil, okuduğunu tekrar etmek olur.
     - ✘ Göz atarak okumak — `E_METHOD`: Göz atmak metnin ne anlattığını hızla görmeye yarar; burada her bölümden önce durup tahmin etmen gerekiyor.
   - Adım 2 (Ön bilgi) · secim
     - ✔ İnsanlar, kendi isteklerini soran ve önemseyen bir adaya daha çok güvenir.
@@ -3638,7 +3638,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.Y.6.6
     - ✔ Lale kutudaki cevaplara bakıp sınıfın gerçekten istediği bir şeyi önerecek ve seçimde güçlü bir aday olacak.
     - ✘ Tuna kazanacak, çünkü ben de sınıfta bir oyun köşesi isterim. — `E_PREDICT`: Bu tahmin ipucuna değil, senin isteğine dayanıyor. Tahmin, levha, vitray ve 1. odadaki ipuçlarından çıkmalı.
     - ✘ Sandıktan boş kâğıt çıkacağı için seçim iptal edilecek. — `E_CUE`: Yalnız levhadaki 'son kâğıt' sözcüğüne takıldın; afişler ve Lale'nin topladığı cevaplar gibi diğer ipuçlarını kullanmadın.
-    - ✘ Lale'nin tahtaya yazdığı en çok istenen şey kantin kuyruğu olacak. — `E_PEEK`: Bu bilgi mühürlü 2. odada; onu bilmen için mührü erken açman gerekirdi.
+    - ✘ Lale'nin tahtaya yazdığı en çok istenen şey kantin kuyruğunun kısalması olacak ve Lale bunu çözmeye söz verecek. — `E_PEEK`: Bu bilgi mühürlü 2. odada; onu bilmen için mührü erken açman gerekirdi.
   - Adım 4 (Gerekçe) · secim
     - ✔ Lale afişine sınıfın isteğini soran bir soru yazdı ve cevapları topladı (1. oda); vitraydaki sade afiş de onun gösterişten çok sorulara önem verdiğini düşündürüyor. İsteklerini soran adaya insanlar güvenir.
     - ✘ Çünkü hikâyelerde iyi adaylar hep kazanır. — `E_JUSTIFY`: Bu gerekçe metindeki ipuçlarına bağlanmıyor; hangi ipucunu kullandığını söylemelisin.
@@ -3666,11 +3666,11 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.Y.6.6
     - ✔ Önderlik bir giysi ya da unvanla değil, başkalarını gözeten davranışlarla ortaya çıkar.
     - ✘ Kırmızı yelek, grup başkanının işaretidir. — `E_TITLE`: Levhadaki yelek yalnız bir işaret; ana fikir, odaların birlikte gösterdiğidir.
     - ✘ Gezilerde yanına su matarası almak gerekir. — `E_DETAIL`: Bu yalnız 3. odadaki bir ayrıntı; hikâyenin bütününün söylediği şey değil.
-    - ✘ Grup başkanı her zaman en önde yürümelidir. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş ve diğer odaların gösterdiğinin tersini söylüyor.
+    - ✘ Grup başkanı her zaman en önde yürümeli, herkes de onun arkasından sırayla gelmelidir. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş ve diğer odaların gösterdiğinin tersini söylüyor.
     - ✘ Ada yardımsever biridir. — `E_MEANING`: Bu bir karakter özelliği; birinci kilit hikâyenin ana fikrini istiyor.
   - Adım 2 (Anahtar) · secim
     - ✔ Ada çevresindekileri gözeten, sorumluluk alan biridir.
-    - ✘ Ada utangaçtır; yeleği almak istemez. — `E_TRAIT`: Bu yalnız 4. odadaki tek davranıştan dökülmüş; üstelik Ada yeleği utandığı için değil, birlikte çalışmak istediği için geri çeviriyor.
+    - ✘ Ada utangaçtır; herkesin önünde yeleği giymek istemez. — `E_TRAIT`: Bu yalnız 4. odadaki tek davranıştan dökülmüş; üstelik Ada yeleği utandığı için değil, birlikte çalışmak istediği için geri çeviriyor.
     - ✘ Ada Emre'yi kıskanır. — `E_OVERREACH`: Kıskançlığı gösteren hiçbir taş yok; Ada 'birlikte sayarız' diyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2) → 2. oda: iz taşı al (cümle 3, 4) → 3. oda: iz taşı al (cümle 5, 6) → 4. oda: iz taşı al (cümle 8)
     - Yürü!: İki kilit de açılır; Öz Odası'nda kırmızı yelek bir askıda boş durur, çocuklar el ele yürür.
@@ -3694,8 +3694,8 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.Y.6.6
     - ✘ Muhtarlar köyün işlerini yürütür. — `E_KNOWLEDGE`: Bu bilgi doğru ama duyguya dair değil; taşlardaki duyguyu anlamaya yardım etmiyor.
   - Adım 2 (Anahtar) · secim
     - ✔ Babaanneyle geçen eski günlere duyulan özlem
-    - ✘ Sevinç — `E_MOOD`: Sevinç yalnız 1. odadaki çocukluk anının o anki duygusu; anının bütünü o günleri geride bırakmış birinin duygusunu taşıyor.
-    - ✘ Şaşkınlık — `E_MOOD`: Masanın yerinin değişmesi 3. odada o anki bir şaşkınlık uyandırabilir; ama bütün odalar o günlere dönme isteğini gösteriyor.
+    - ✘ Çocukken oyun oynarken duyulan sevinç — `E_MOOD`: Sevinç yalnız 1. odadaki çocukluk anının o anki duygusu; anının bütünü o günleri geride bırakmış birinin duygusunu taşıyor.
+    - ✘ Masanın yerinin değiştiğini görünce duyulan şaşkınlık — `E_MOOD`: Masanın yerinin değişmesi 3. odada o anki bir şaşkınlık uyandırabilir; ama bütün odalar o günlere dönme isteğini gösteriyor.
     - ✘ Muhtarlık — `E_MEANING`: Bu, anının konusuna yakın; istenen ana duygu.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2) → 2. oda: iz taşı al (cümle 4, 5) → 3. oda: iz taşı al (cümle 8)
     - Yürü!: Taşlar erir; Öz Odası'nın duvarı eski bir fotoğraf gibi sararır, pencere önünde boş bir masa görünür.
@@ -3718,7 +3718,7 @@ Tema: 6 Lider Ruhlar · Kodlar: T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.Y.6.6
     - ✔ Fil sürüsüne yaşlı dişi filin yol göstermesi
     - ✘ Fillerin su içmesi — `E_TOPIC`: Su yalnız 2. odanın bir ayrıntısı; konu bütün odaları kapsamalı.
     - ✘ Afrika'daki bütün hayvanlar — `E_TOPIC`: Bu, metnin dışına taşan çok geniş bir konu; metin yalnız fil sürülerini anlatıyor.
-    - ✘ Kuraklıkta uzun bir yolculuk — `E_TITLE`: Levhayı tekrar ettin; levha yalnız 2. odadaki yolculuğa işaret ediyor, 1. ve 3. odaları kapsamıyor.
+    - ✘ Kuraklıkta suya ulaşmak için yapılan uzun ve zorlu bir yolculuk — `E_TITLE`: Levhayı tekrar ettin; levha yalnız 2. odadaki yolculuğa işaret ediyor, 1. ve 3. odaları kapsamıyor.
   - Adım 2 (Yön) · yazma
     - **Alanlar:** Bu okumada güçlü yönüm (kaydımın hangi anı?): | Gelişmeye açık yönüm (kaydımın hangi anı?):
     - **Beklenen:** Güçlü yönüm: Vitraydaki yaşlı fili görüp her odada onun ne yaptığına baktım. Gelişmeye açık yönüm: İlk anahtarımı levhadan döktüm, kapı açılmadı.
@@ -3769,11 +3769,11 @@ Tema: tekrar · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.6, T.O.6.9, T.O.6.25
   - Adım 1 (Yazılı mı) · secim
     - ✔ Hayır: Hiçbir cümle dört odayı birden kapsamıyor; ana fikri taşlardan çıkaracağım.
     - ✘ Evet: 9. cümle ana fikirdir. — `E_DETAIL`: 9. cümle Ela'nın bir ayrıntıya dair sözü; telefonsuz kahvaltının getirdiği sohbeti ve yakınlığı kapsamıyor. Yazılı bir ana fikir bütün odaları kapsar.
-    - ✘ Evet: Levha ana fikri söylüyor. — `E_TITLE`: Levha merak uyandıran bir görüntü veriyor; metnin ne demek istediğini söylemiyor.
+    - ✘ Evet: Levha ana fikri söylüyor; sepetteki telefonlar metnin söylemek istediğini gösteriyor. — `E_TITLE`: Levha merak uyandıran bir görüntü veriyor; metnin ne demek istediğini söylemiyor.
   - Adım 2 (Anahtar) · secim
     - ✔ Birbirimize gerçekten zaman ayırdığımızda aile içindeki bağ güçlenir.
     - ✘ Telefonlar kahvaltıda sepette durmalıdır. — `E_TITLE`: Cilt'in ilk anahtarı: Levhadaki görüntüyü kurala çevirmiş. Sepet bir araç; metin, sepetten sonra ailede neyin değiştiğini anlatıyor.
-    - ✘ Çayın soğumadan tazelenmesi kahvaltının en güzel yanıdır. — `E_DETAIL`: Cilt'in ikinci anahtarı: Son cümledeki bir ayrıntı. Ana fikir, odaların hepsinin birlikte gösterdiğidir.
+    - ✘ Çayın soğumadan tazelenmesi, pazar kahvaltısının en güzel ve en önemli yanıdır. — `E_DETAIL`: Cilt'in ikinci anahtarı: Son cümledeki bir ayrıntı. Ana fikir, odaların hepsinin birlikte gösterdiğidir.
     - ✘ Pazar kahvaltıları eskiden sessizdi. — `E_PARTIAL`: Yalnız 1. odadan dökülmüş; sonraki odalarda ne değiştiği dışarıda kalıyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2) → 2. oda: iz taşı al (cümle 4) → 3. oda: iz taşı al (cümle 5, 7) → 4. oda: iz taşı al (cümle 8)
     - Yürü!: Yazılı mı ışığı söner, taşlar erir; Öz Odası'nda masanın etrafında el ele gülen bir aile görünür.
@@ -3793,14 +3793,14 @@ Tema: tekrar · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.6, T.O.6.9, T.O.6.25
 - **Kanıt:** cümle [3, 5, 6] (0 = levha) — “bitkilerin büyümesine yardım eden besinlerle doludur”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Eksik odalar) · secim
-    - ✔ 2. ve 3. oda: Solucanların bitki artıklarını besine çevirmesi ve bitkilerin daha gürbüz büyümesi anahtarın dışında kaldı.
-    - ✘ Hiçbir oda eksik değil; kapı bozuk. — `E_PARTIAL`: Kapı yanıp sönen odaları gösteriyor: Anahtar yalnız 1. odayı kapsıyor.
+    - ✔ 2. ve 3. oda: Solucanların artıkları besine çevirmesi ve bitkilerin gürbüz büyümesi anahtarın dışında kaldı.
+    - ✘ Hiçbir oda eksik değil; anahtar doğru ama kapı bozuk, bu yüzden hemen bir kez daha denemeliyim. — `E_PARTIAL`: Kapı yanıp sönen odaları gösteriyor: Anahtar yalnız 1. odayı kapsıyor.
     - ✘ Yalnız levha eksik. — `E_TITLE`: Levhayı taşa çevirmek anahtarı genişletmez; eksik olan odalardaki bilgiler.
   - Adım 2 (Anahtar) · secim
     - ✔ Solucanların toprağa ve bitkilere yararları
     - ✘ Solucanların tünel kazması — `E_PARTIAL`: Ayraç'ın dar anahtarı: Yalnız 1. odayı kapsıyor.
     - ✘ Bahçıvanların işleri — `E_TOPIC`: Bahçıvanlar yalnız son iki cümlede, solucanlarla ilgili olarak anılıyor; metin bahçıvanları anlatmıyor.
-    - ✘ Toprakta yaşayan bütün canlılar — `E_TOPIC`: Bu, metnin dışına taşan çok geniş bir konu; metin yalnız solucanları anlatıyor.
+    - ✘ Toprakta ve toprağın altında yaşayan bütün canlılar — `E_TOPIC`: Bu, metnin dışına taşan çok geniş bir konu; metin yalnız solucanları anlatıyor.
   - 🏮 **Fener Rotası** (taş kümesi): 1. oda: iz taşı al (cümle 2, 3) → 2. oda: iz taşı al (cümle 5) → 3. oda: iz taşı al (cümle 6)
     - Yürü!: Taşlar erir; Öz Odası'nda yer altında tünel kazan, yaprak taşıyan solucanların üstünde yeşeren bir bahçe görünür.
     - ✘ rota 1. oda: iz taşı al (cümle 2, 3) — `E_PARTIAL`: Ayraç'ın rotası: Tek odadan dökülen anahtar dar kalır. (Yürü!: Kilit döner, kapı açılmaz; 2. ve 3. oda yanıp söner.)
@@ -3818,15 +3818,15 @@ Tema: tekrar · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.6, T.O.6.9, T.O.6.25
 - **Kanıt:** cümle [2] (0 = levha) — “Akçay Güvercin Derneği” + görsel v1
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı tahmin) · secim
-    - ✔ Ayraç'ın tahmini ipucuna değil, kendi isteğine dayanıyor; halkadaki dernek adı gibi ipuçlarını kullanmamış.
+    - ✔ Ayraç'ın tahmini ipucuna değil isteğine dayanıyor; halkadaki dernek adı gibi ipuçlarını kullanmamış.
     - ✘ Ayraç'ın tahmini tutmayacağı için yanlış. — `E_RIGID`: Bir tahmin tutmadığı için yanlış olmaz; ipucuna dayanmadığı için yanlıştır. Henüz mühürler açılmadı bile.
-    - ✘ Ayraç tahmin yapmadan önce son odayı okumalıydı. — `E_PEEK`: Son odayı önce okumak mührü erken kırar; o zaman tahmin değil, okuduğunu tekrar etmek olur.
+    - ✘ Ayraç tahmin yapmadan önce son odayı okumalı, sonra hemen kartına ne olacağını yazmalıydı. — `E_PEEK`: Son odayı önce okumak mührü erken kırar; o zaman tahmin değil, okuduğunu tekrar etmek olur.
   - Adım 2 (Ön bilgi) · secim
     - ✔ Bacağında halka olan güvercinlerin bir sahibi ya da derneği vardır; halkadaki bilgiler onları bulmaya yarar.
     - ✘ Bütün güvercinler şehirlerde sahipsiz yaşar. — `E_KNOWLEDGE`: Bu genelleme ipucuyla çelişiyor: Halkalı bir güvercin bir derneğe ya da bir sahibe aittir.
   - Adım 3 (Tahmin) · secim
     - ✔ Aile halkadaki dernek adından güvercinin sahibine ulaşacak; güvercin dinlendikten sonra evine dönecek.
-    - ✘ Güvercin bizde kalacak, çünkü ben bir kuşum olsun isterim. — `E_PREDICT`: Ayraç'ın kartı: İpucuna değil, kişisel isteğe dayanıyor.
+    - ✘ Güvercin bizde kalacak, çünkü ben bir kuşum olsun isterim ve ona iyi bakarım. — `E_PREDICT`: Ayraç'ın kartı: İpucuna değil, kişisel isteğe dayanıyor.
     - ✘ Güvercin bir mektup taşıyordur. — `E_CUE`: Halkayı yanlış okudun: Halkada bir numara ve dernek adı var, mektup yok.
   - Adım 4 (Gerekçe) · secim
     - ✔ Halkada numara ve dernek adı yazıyor (2. cümle) ve vitrayda bacağındaki halka görülüyor; halkalı güvercinlerin bir sahibi ya da derneği vardır.
@@ -3850,17 +3850,17 @@ Tema: tekrar · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.6, T.O.6.9, T.O.6.25
   - Adım 1 (Hatalı çözüm) · secim
     - ✔ Cilt tahmin etmeden önce 4. odayı okudu; okuduğunu tahmin diye yazdı.
     - ✘ Cilt levhaya bakmamalıydı. — `E_CUE`: Levha önemli bir ipucudur; sorun levhaya bakmak değil, mühürlü odayı tahminden önce okumak.
-    - ✘ Cilt'in tahmini doğru çıktığı için rota da doğru. — `E_PEEK`: Okuduğunu yazan bir kart elbette 'doğru' çıkar; ama bu tahmin değildir.
+    - ✘ Cilt'in tahmini sonunda doğru çıktığı için rotası da doğru; düzeltmeye gerek yok. — `E_PEEK`: Okuduğunu yazan bir kart elbette 'doğru' çıkar; ama bu tahmin değildir.
   - Adım 2 (Strateji) · secim
     - ✔ Tahmin ederek okumak: Her mühürden önce tahmin edip mühür açılınca kontrol etmek
-    - ✘ Göz atarak okumak: Bütün odalara hızla bakıp geçmek — `E_METHOD`: Bütün odalara önce göz atmak mühürleri erken açar; tahmin ederek okumada her bölümden önce durulur.
+    - ✘ Göz atarak okumak: Bütün odalara önce hızla bakıp geçmek, sonra tahmin kartını doldurmak — `E_METHOD`: Bütün odalara önce göz atmak mühürleri erken açar; tahmin ederek okumada her bölümden önce durulur.
     - ✘ Ezberleyerek okumak — `E_METHOD`: Ezber, tahmin edip kontrol etmeye yaramaz.
   - Adım 3 (Ön bilgi) · secim
     - ✔ Kar, soğukta donan sudur; havalar ısınınca erir.
     - ✘ Kar yalnız dağlarda yağar. — `E_KNOWLEDGE`: Bu doğru değil; şehirlere ve ovalara da kar yağar. Ön bilgin ipucuyla ilgili ve doğru olmalı.
   - Adım 4 (Tahmin) · secim
-    - ✔ Sonraki bölümler kar tanesinin bulutta nasıl oluştuğunu, yere nasıl düştüğünü ve sonra ne olduğunu sırayla anlatacak.
-    - ✘ Metin kar tatilinde yapılacak oyunları anlatacak. — `E_PREDICT`: Levhadaki 'yolculuk' ve 1. odadaki 'bulutta başlar' ipuçları oyunlara değil, kar tanesinin başından geçenlere işaret ediyor.
+    - ✔ Sonraki bölümler kar tanesinin bulutta oluşmasını, yere düşmesini ve sonra ne olduğunu sırayla anlatacak.
+    - ✘ Metin kar tatilinde çocukların yapacağı oyunları, kardan adamı ve kızakla kaymayı tek tek anlatacak. — `E_PREDICT`: Levhadaki 'yolculuk' ve 1. odadaki 'bulutta başlar' ipuçları oyunlara değil, kar tanesinin başından geçenlere işaret ediyor.
     - ✘ Eriyen su derelere karışacak. — `E_PEEK`: Bu bilgi mühürlü 4. odada; onu yazman için mührü erken açman gerekirdi.
   - Adım 5 (Gerekçe) · secim
     - ✔ Levha bir 'yolculuk'tan söz ediyor ve 1. oda yolculuğun bulutta başladığını söylüyor; bir yolculuk başlangıçtan sona doğru anlatılır, kar da soğukta donan su olduğuna göre önce oluşumu anlatılacak.
@@ -3893,11 +3893,11 @@ Tema: tekrar · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.6, T.O.6.9, T.O.6.25
     - ✔ Raf 2 kitapçığı ve konu → özellik ağı kâğıdı
     - ✘ Raf 1 ansiklopedisi — `E_CRITERION`: Ayraç'ın seçimi: Ansiklopedi kuşları anlatıyor ama her kuşa yarım sayfa ayırıyor; iki dakikalık tanıtım için kitapçık daha zengin ve 25 dakikaya sığar.
     - ✘ Raf 4 atlası — `E_ACCESS`: Kütüphane yarın öğlene kadar kapalı.
-    - ✘ Raf 2 kitapçığı ve sözlük — `E_TOOL`: Kitapçık resimli ve sade; Berk'in ihtiyacı tanıtacağı bilgileri (göç, yuva, beslenme) düzenlemek, bunun için ağ kâğıdı işe yarar.
+    - ✘ Raf 2 kitapçığı ve bilmediği kuş adları için bir sözlük — `E_TOOL`: Kitapçık resimli ve sade; Berk'in ihtiyacı tanıtacağı bilgileri (göç, yuva, beslenme) düzenlemek, bunun için ağ kâğıdı işe yarar.
   - Adım 3 (Strateji) · secim
-    - ✔ Bilgileri organize ederek, her bölümde göç, yuva ve beslenme bilgisini işaretleyerek okumak
+    - ✔ Bilgileri organize ederek, her bölümde göç, yuva ve beslenme bilgisini işaretlemek
     - ✘ Ezberleyerek okumak — `E_METHOD`: Ayraç'ın kartı: Berk iki dakika anlatacak; ezber değil, düzenlenmiş notlar gerekiyor.
-    - ✘ Sesli ve hızlı okuyup bitirmek — `E_METHOD`: Hızlı okuyunca hangi bilginin nerede olduğu aklında kalmaz; işaretlemek gerekiyor.
+    - ✘ Kitapçığı sesli ve hızlı okuyup bitirmek, sonra hemen aklında kalanları anlatmak — `E_METHOD`: Hızlı okuyunca hangi bilginin nerede olduğu aklında kalmaz; işaretlemek gerekiyor.
 - **Yanlışta:** E_ACCESS → L11: Kütüphane yarın öğlene kadar kapalı; sunum ise yarın sabah. Atlas bu akşam erişilemez.; E_MATERIAL → L6: Masalda leylek bir kahraman; kitap leyleğin göçü ya da yuvası hakkında bilgi vermiyor.; E_CRITERION → L6: Ansiklopedi leyleğe yalnız yarım sayfa ayırıyor ve resimsiz; iki dakikalık tanıtım için yeterli ayrıntı yok. Yalnız 'leylekten söz ediyor' ölçütüne bakıp ihtiyacı atladın.; E_TOOL → L6: Kitapçık resimli ve sade; Berk'in ihtiyacı tanıtacağı bilgileri (göç, yuva, beslenme) düzenlemek, bunun için ağ kâğıdı işe yarar.; E_METHOD → L1: Ayraç'ın kartı: Berk iki dakika anlatacak; ezber değil, düzenlenmiş notlar gerekiyor.
 - **Kazanım:** T.O.6.1.a, T.O.6.1.b, T.O.6.3.a, T.O.6.3.b · yardım: on_request
 
@@ -3946,7 +3946,7 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
     - ✘ B: Toprak Bilimine Giriş… / 30 dakikaya sığar = ✔ — `E_CRITERION`: 600 sayfalık bir ders kitabı 30 dakikaya sığmaz.
   - Adım 2 (Materyal) · secim
     - ✔ A kılavuzu ve adımları sırayla yazmak için boş çalışma kâğıdı
-    - ✘ D söyleşisi, çünkü en kısa olan o — `E_CRITERION`: Yalnız kısalığa baktın; söyleşi Melis'in ihtiyacı olan yapım adımlarını vermiyor.
+    - ✘ D söyleşisi, çünkü en kısa olan o ve otuz dakikada rahatça biter — `E_CRITERION`: Yalnız kısalığa baktın; söyleşi Melis'in ihtiyacı olan yapım adımlarını vermiyor.
     - ✘ C videosu — `E_ACCESS`: Köy evinde internet yok.
     - ✘ A kılavuzu ve B ders kitabı — `E_CRITERION`: Ders kitabı 600 sayfa ve yapım adımı vermiyor; 30 dakikada işe yaramaz. Melis'in ihtiyacı adımları sırayla not edip anlatmak, bunun için çalışma kâğıdı işe yarar.
 - **Yanlışta:** E_ACCESS → L11: Köy evinde internet yok; video izlenemez.; E_MATERIAL → L6: Söyleşide yapım adımları yok; bahçıvan yalnız kompostu neden sevdiğini anlatıyor.; E_CRITERION → L6: 600 sayfalık bir ders kitabı 30 dakikaya sığmaz.
@@ -3964,7 +3964,7 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Analiz) · secim
     - ✔ Okuma amacına, metnin özelliklerine ve ne kadar zaman olduğuna
-    - ✘ Yalnız metnin uzunluğuna — `E_CRITERION`: Uzunluk tek başına yetmez; aynı metin farklı amaçlarla farklı stratejilerle okunur.
+    - ✘ Yalnız metnin uzunluğuna; kısa metin hızlı, uzun metin yavaş okunur — `E_CRITERION`: Uzunluk tek başına yetmez; aynı metin farklı amaçlarla farklı stratejilerle okunur.
     - ✘ Arkadaşların hangi stratejiyi seçtiğine — `E_STRATEGY`: Strateji senin amacına göre seçilir; arkadaşının amacı başka olabilir.
   - Adım 2 (Strateji) · eslestirme
     - **Göz atarak okuma** ← Ece, kütüphanede bu metnin ödevine uygun olup olmadığına bir dakikada karar verecek.
@@ -3989,10 +3989,10 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
     - ✔ Bir şeyi kapı kapı dolaştırıp herkesin bir parça eklemesiyle ortak bir şey oluşturulabilir.
     - ✘ Kapıya bırakılan sepetlerde her zaman yiyecek olur. — `E_KNOWLEDGE`: Bu genelleme ipucuyla çelişiyor: Örtünün altından kitap sırtları görünüyor.
   - Adım 2 (Tahmin) · secim
-    - ✔ Efe sepete bir kitap ekleyip 5 numaraya bırakacak; sepet mahallede dolaştıkça dolacak ve bir mahalle kitaplığı kurulacak.
+    - ✔ Efe sepete bir kitap ekleyip 5 numaraya bırakacak; böylece bir mahalle kitaplığı kurulacak.
     - ✘ Sepetten bir yavru kedi çıkacak, çünkü ben kedileri çok severim. — `E_PREDICT`: Bu tahmin ipucuna değil isteğe dayanıyor; notta ve görselde kitaptan söz ediliyor.
     - ✘ Sepet oraya yanlışlıkla bırakılmış; Efe onu sahibine geri götürecek. — `E_CUE`: Nottaki ipucunu kullanmadın: Not, sepetin bilerek bırakıldığını ve ne yapılacağını söylüyor.
-    - ✘ Kitaplığın adı “Sepet Kitaplık” olacak ve parktaki bekçi kulübesine kurulacak. — `E_PEEK`: Kulübe ve tabela yalnız 3. paragrafta var; 1. paragraftaki ipuçlarından bu ayrıntılar çıkarılamaz.
+    - ✘ Kitaplığın adı “Sepet Kitaplık” olacak ve kitaplık, parktaki eski bekçi kulübesine taşınıp orada kurulacak. — `E_PEEK`: Kulübe ve tabela yalnız 3. paragrafta var; 1. paragraftaki ipuçlarından bu ayrıntılar çıkarılamaz.
   - Adım 3 (Gerekçe) · secim
     - ✔ Nottaki 'yeni kitaplık için ilk katkı' ve 'bir kitap ekleyip 5 numaraya bırakın' ifadeleri ile örtünün altındaki kitaplar; herkes bir parça eklerse ortak bir kitaplık oluşur.
     - ✘ Çünkü hikâyelerin sonu hep mutlu biter. — `E_JUSTIFY`: Bu gerekçe metindeki ipuçlarına bağlanmıyor.
@@ -4013,11 +4013,11 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
   - Adım 1 (Anahtar) · secim
     - ✔ Sınıfa yeni gelen işitme cihazlı bir arkadaşla anlaşmanın yolunu bulmak
     - ✘ İp atlamak — `E_TOPIC`: Bu yalnız 3. paragraftaki bir ayrıntı; konu bütün paragrafları kapsamalı.
-    - ✘ Okullarda yapılan bütün etkinlikler — `E_TOPIC`: Bu, metnin dışına taşan çok geniş bir konu.
+    - ✘ Okullarda yıl boyunca yapılan bütün etkinlikler ve öğrencilerin teneffüste oynadığı oyunlar — `E_TOPIC`: Bu, metnin dışına taşan çok geniş bir konu.
     - ✘ Cuma günleri — `E_TITLE`: Başlıktaki sözcüğü konu sandın; cuma yalnız 4. paragrafta geçiyor.
   - Adım 2 (Anahtar) · secim
     - ✔ Bir arkadaşı anlamak için çaba gösterdiğimizde aramızdaki engeller ortadan kalkar.
-    - ✘ İşaret öğrenmek için ayna karşısında çalışmak gerekir. — `E_DETAIL`: Bu, 2. paragraftaki bir ayrıntı; metnin bütününün söylediği değil.
+    - ✘ İşaretleri doğru öğrenmek için her akşam ayna karşısında uzun uzun çalışmak gerekir. — `E_DETAIL`: Bu, 2. paragraftaki bir ayrıntı; metnin bütününün söylediği değil.
     - ✘ Yeni gelen öğrenciler teneffüslerde yalnız kalır. — `E_PARTIAL`: Yalnız 1. paragraftan çıkarılmış ve sonraki paragrafların gösterdiği değişimi kapsamıyor.
     - ✘ İpek yardımsever bir öğrencidir. — `E_MEANING`: Bu bir karakter özelliği; soru ana fikri soruyor.
 - **Yanlışta:** E_TOPIC → L12: Bu yalnız 3. paragraftaki bir ayrıntı; konu bütün paragrafları kapsamalı.; E_TITLE → L14: Başlıktaki sözcüğü konu sandın; cuma yalnız 4. paragrafta geçiyor.; E_DETAIL → L14: Bu, 2. paragraftaki bir ayrıntı; metnin bütününün söylediği değil.; E_PARTIAL → L12: Yalnız 1. paragraftan çıkarılmış ve sonraki paragrafların gösterdiği değişimi kapsamıyor.; E_MEANING → L13: Bu bir karakter özelliği; soru ana fikri soruyor.
@@ -4037,10 +4037,10 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
     - ✔ Kardeşinin başarısıyla duyulan gurur
     - ✘ Heyecan — `E_MOOD`: Avuçların terlemesi yalnız kürsü anının o anki duygusu; anının bütünü değil.
     - ✘ Üzüntü — `E_MOOD`: Nil'in ağlaması yalnız 1. paragraftaki bir anın duygusu; anı orada bitmiyor.
-    - ✘ Okumayı öğrenmek — `E_MEANING`: Bu anının konusuna yakın; soru ana duyguyu soruyor.
+    - ✘ Küçük kardeşin okumayı yeni öğrenmesi — `E_MEANING`: Bu anının konusuna yakın; soru ana duyguyu soruyor.
   - Adım 2 (Kanıt) · secim
     - ✔ 2, 4, 7 ve 8. cümleler
-    - ✘ Yalnız 6. cümle — `E_PARTIAL`: 6. cümle o anki heyecanı gösteriyor; ana duygu birden çok paragrafa yayılır.
+    - ✘ Yalnız kürsüdeki o anı anlatan 6. cümle — `E_PARTIAL`: 6. cümle o anki heyecanı gösteriyor; ana duygu birden çok paragrafa yayılır.
     - ✘ Yalnız başlık — `E_TITLE`: Başlık duyguyu söylemiyor; duygu paragraflardaki davranışlardan çıkar.
 - **Yanlışta:** E_MOOD → L15: Avuçların terlemesi yalnız kürsü anının o anki duygusu; anının bütünü değil.; E_MEANING → L13: Bu anının konusuna yakın; soru ana duyguyu soruyor.; E_PARTIAL → L12: 6. cümle o anki heyecanı gösteriyor; ana duygu birden çok paragrafa yayılır.; E_TITLE → L14: Başlık duyguyu söylemiyor; duygu paragraflardaki davranışlardan çıkar.
 - **Kazanım:** T.O.6.9.a, T.O.6.9.b · yardım: none
@@ -4057,7 +4057,7 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Anahtar) · secim
     - ✔ Adildir; kimseyi kayırmadan herkese aynı kuralı uygular.
-    - ✘ Serttir; en yakın arkadaşına bile acımaz. — `E_TRAIT`: Bu yalnız penaltı davranışından çıkarılmış; diğer paragraflarda Baran kimseyi kırmadan davranıyor.
+    - ✘ Serttir; kurala uymayan en yakın arkadaşına bile hiç acımaz. — `E_TRAIT`: Bu yalnız penaltı davranışından çıkarılmış; diğer paragraflarda Baran kimseyi kırmadan davranıyor.
     - ✘ Cam kenarında oturmayı sevmez. — `E_OVERREACH`: Baran koridor tarafına itiraz etmiyor ama cam kenarını sevmediğine dair bir bilgi yok.
     - ✘ Kurada kaybettiği için kırgındır. — `E_MOOD`: Metin Baran'ın kırgın olduğunu göstermiyor; üstelik bu bir anlık duygu olurdu, karakter özelliği değil.
   - Adım 2 (Kanıt) · secim
@@ -4081,7 +4081,7 @@ Tema: sınav · Kodlar: T.O.6.1, T.O.6.3, T.O.6.4, T.O.6.9, T.O.6.25, T.K.6.10, 
     - ✔ Okurları, hayvanlarla karşılaşınca hem kendilerini hem hayvanları korumaları için uyarmak
     - ✘ Sokak hayvanları — `E_SOURCE_AIM`: Bu broşürün konusu; amaç, kaynağın bu konuyla okurdan ne istediğidir.
     - ✘ Parkta yaşanan bir olayı anlatarak eğlendirmek — `E_PARTIAL`: Olay yalnız 1. paragrafta; 2. ve 3. paragraf okura 'yaklaşmayın, vermeyin, haber verin' diyor.
-    - ✘ Okurları hayvanlardan korkmaya ve hep uzak durmaya yönlendirmek — `E_OVERREACH`: 2. cümle köpeğin kötü niyetli olmadığını söylüyor; broşür korkutmak değil, güvenle davranmayı öğütlemek istiyor.
+    - ✘ Okurları sokaktaki bütün hayvanlardan korkmaya ve onlardan hep uzak durmaya yönlendirmek — `E_OVERREACH`: 2. cümle köpeğin kötü niyetli olmadığını söylüyor; broşür korkutmak değil, güvenle davranmayı öğütlemek istiyor.
   - Adım 2 (Kanıt) · secim
     - ✔ 1. paragraftaki olay, 2. paragraftaki 'yaklaşmayın, vermeyin' cümleleri ve 3. paragraftaki 'dokunmayın, haber verin' cümlesi
     - ✘ Yalnız broşürün başlığı — `E_TITLE`: Başlık konuyu söyler; amacı okura seslenen cümleler gösterir.

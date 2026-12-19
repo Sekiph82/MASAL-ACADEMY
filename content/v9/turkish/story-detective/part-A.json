@@ -2471,7 +2471,7 @@
        },
        {
         "id": "b",
-        "text": "Sözlüğün nasıl hazırlandığını baştan sona öğrenmek",
+        "text": "Sözlüğün nasıl hazırlandığını, kimlerin yazdığını ve hangi sırayla basıldığını baştan sona öğrenmek",
         "error": "E_STRATEGY",
         "why": "Vaka dosyasında Ece'den tek bir sorunun cevabı isteniyor; sözlük hazırlama süreci bu sorunun cevabı değil."
        },
@@ -2500,7 +2500,7 @@
        },
        {
         "id": "c",
-        "text": "Tahmin etme: Levhaya bakıp maddede neler olabileceğini tahmin et, odalara girme.",
+        "text": "Tahmin etme: Levhaya bakıp bir sözlük maddesinde neler olabileceğini tahmin et, odalara hiç girmeden toplantıda bu tahminini cevap olarak söyle.",
         "error": "E_STRATEGY",
         "why": "Tahmin okumaya başlarken işe yarar ama Ece'nin cevabı metinden alması gerekiyor; tahmin cevabın yerine geçmez."
        },
@@ -2647,7 +2647,7 @@
        },
        {
         "id": "b",
-        "text": "Anlatıcının adının geçtiği cümleyi bulup kulübe okumak",
+        "text": "Anlatıcının adının ve ne olduğunun açıkça yazdığı cümleyi bulup kulüpte arkadaşlarına yüksek sesle okumak",
         "error": "E_STRATEGY",
         "why": "Vaka dosyası anlatıcının ne olduğunun hikâyede hiç yazmadığını söylüyor; okunacak hazır bir cümle yok."
        },
@@ -2824,7 +2824,7 @@
        },
        {
         "id": "b",
-        "text": "Defterin ne işe yaradığını arkadaşlarına anlatmak için okuyor.",
+        "text": "Defterin ne işe yaradığını ve nasıl kullanıldığını sınıftaki arkadaşlarına anlatmak için okuyor.",
         "error": "E_STRATEGY",
         "why": "Vaka dosyasında Can'ın defteri yarın kendi eliyle yapacağı yazıyor; anlatmak için değil, uygulamak için okuyor."
        },
@@ -3013,7 +3013,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Ayraç'ın planı: Mert'in ihtiyacı genel bir fikir değil, replikleri ezbere söylemek. Bir kez hızla göz atmak ezber sağlamaz.",
+        "text": "Ayraç'ın planı: Mert'in ihtiyacı genel bir fikir değil, replikleri ezbere söylemek; bir kez göz atmak ezber sağlamaz.",
         "correct": true
        },
        {
@@ -3024,7 +3024,7 @@
        },
        {
         "id": "c",
-        "text": "İkisi de doğru; okuma yöntemi kişiye göre seçilir, amaç önemli değildir.",
+        "text": "İkisi de doğru; okuma yöntemi kişiye göre seçilir, herkes kendine en kolay gelen yöntemle çalışır, amacın ne olduğu önemli değildir.",
         "error": "E_STRATEGY",
         "why": "Yöntem kişiye göre değil, amaca göre seçilir. Mert'in amacı ezberlemek; hızlı bir göz atma bu amaca ulaştırmaz."
        }
@@ -3063,7 +3063,7 @@
        },
        {
         "id": "b",
-        "text": "Sesli: Oyunu bir kez yüksek sesle oku.",
+        "text": "Sesli: Oyunu baştan sona bir kez yüksek sesle oku, kendi repliklerini de vurgulayarak ve rol yaparak söyle.",
         "error": "E_METHOD",
         "why": "Sesli okumak replikleri tanıdık kılar ama bir kez okumak ezber için yetmez; tekrar gerekir."
        },
@@ -3216,7 +3216,7 @@
        },
        {
         "id": "b",
-        "text": "Mektupların nerede bulunduğunu öğrenip kulübe söylemek için okuyor.",
+        "text": "Mektupların nerede bulunduğunu öğrenip bunu kulüpteki arkadaşlarına ayrıntılarıyla anlatabilmek için okuyor.",
         "error": "E_STRATEGY",
         "why": "Kutunun nerede bulunduğu 1. odada yazıyor; Defne'nin götüreceği şey metnin cevaplamadığı sorular."
        },
@@ -3251,7 +3251,7 @@
        },
        {
         "id": "d",
-        "text": "Çıkarım yapma: Ninenin mektupları neden göndermediğini ipuçlarından kesin olarak bulmak",
+        "text": "Çıkarım yapma: Ninenin mektupları neden göndermediğini odalardaki ipuçlarını birleştirip kesin olarak bulmak ve hazır cevabı kulübe götürmek",
         "error": "E_STRATEGY",
         "why": "Metinde bu sorunun cevabına götüren iz yok; Defne'nin işi cevap uydurmak değil, soruyu fark edip kulübe taşımak."
        }
@@ -3410,7 +3410,7 @@
        },
        {
         "id": "b",
-        "text": "Elif'in ne getireceğini öğrenmek",
+        "text": "Elif'in gelirken yanında ne getireceğini ve kimlerle geleceğini öğrenmek",
         "error": "E_STRATEGY",
         "why": "Annesinin sorusu hediye değil, Elif'in geliş günü ve saati."
        },
@@ -3439,7 +3439,7 @@
        },
        {
         "id": "c",
-        "text": "Ezberleyerek: Mektubu ezberleyip annesine aynen söylemek",
+        "text": "Ezberleyerek: Mektubu baştan sona ezberleyip akşam annesine aynen söylemek",
         "error": "E_METHOD",
         "why": "Ezberlenen mektup annesinin sorusunu cevaplamaz; ipuçlarını birleştirmek gerekiyor."
        }
@@ -3462,7 +3462,7 @@
        },
        {
         "id": "c",
-        "text": "Bilinmiyor; mektupta tarih yazmıyor.",
+        "text": "Bilinmiyor; mektupta ne gün ne de saat yazıyor, o hâlde bulmak imkânsız.",
         "error": "E_STRATEGY",
         "why": "Tarih yazmıyor ama izler yeterli: karne günü (cuma) + ertesi sabah yola çıkış + bütün gün süren yolculuk."
        }
@@ -4162,7 +4162,7 @@
        },
        {
         "id": "b",
-        "text": "Cilt'inki: Gerekçesine vitraydaki sözlüğü yazmış ama sözlüğün tahminle ilgisi yok.",
+        "text": "Cilt'inki: Gerekçesine vitraydaki sözlüğü yazmış ama sözlüğün tahminle hiçbir ilgisi yok; sözlük yalnız odayı süslemek için çizilmiş.",
         "error": "E_JUSTIFY",
         "why": "Sözlük, bulmacada bilinmeyen sözcüklerin arandığını düşündürür; Cilt bu ipucunu tahminine bağlamış, bu bir hata değil."
        },
@@ -4218,7 +4218,7 @@
        },
        {
         "id": "c",
-        "text": "Hikâye dedenin gençliğinde gittiği okulu anlatacak.",
+        "text": "Hikâye, dedenin gençliğinde gittiği köy okulunu ve oradaki öğretmenini anlatacak.",
         "error": "E_CUE",
         "why": "Bu Ayraç'ın tahmini; yalnız 'Dedemin' sözcüğüne dayanıyor, bulmaca ipuçlarını kullanmıyor."
        }
@@ -4385,7 +4385,7 @@
        },
        {
         "id": "b",
-        "text": "Zarfın içinden bir hazine haritası çıkacak ve çocuk hazineyi bulacak.",
+        "text": "Zarfın içinden eski bir hazine haritası çıkacak; çocuk arkadaşlarıyla haritadaki işaretleri izleyerek gömülü hazineyi bulacak ve sonunda zengin olacak.",
         "error": "E_PREDICT",
         "why": "Levhada da vitrayda da harita ya da hazine izi yok; bu tahmin ipucundan değil, istekten doğuyor."
        },
@@ -4403,12 +4403,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Levhada 'Yabancı Harfler' yazıyor; vitraydaki zarfta Türkçede kullanılmayan harfler ve uzak bir ülkenin pulu var. Başka dillerin başka harfler kullandığını ve başka ülkelerden mektup gelebildiğini biliyorum.",
+        "text": "Levhada 'Yabancı Harfler' yazıyor; vitraydaki zarfta Türkçede kullanılmayan harfler ve uzak bir ülkenin pulu var. Başka dillerin başka harfler kullandığını biliyorum.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Çünkü mektup almak çok güzel.",
+        "text": "Çünkü uzaktan mektup almak çok güzel ve heyecan verici bir şeydir; ben de bir mektup alsam sevinçten ne yapacağımı bilemezdim, çocuk da öyle olacak.",
         "error": "E_JUSTIFY",
         "why": "Mektup almanın güzel olması tahmini neyin düşündürdüğünü göstermiyor; ipucu ve bilgi yok."
        },
@@ -4552,7 +4552,7 @@
        },
        {
         "id": "b",
-        "text": "Haber, ünlü bir yazarın yeni masal kitabını tanıtacak.",
+        "text": "Haber, ünlü bir çocuk kitabı yazarının okulda imza günü düzenleyerek yeni masal kitabını tanıtmasını anlatacak.",
         "error": "E_CUE",
         "why": "Başlıkta kitabı 'çocuklar' yaptığı yazıyor; fotoğrafta da el yapımı kitaplar tutan öğrenciler var. Bir yazar izi yok."
        },
@@ -4581,7 +4581,7 @@
        },
        {
         "id": "c",
-        "text": "Fotoğrafta bir kütüphane var.",
+        "text": "Fotoğrafın arka planında bir kütüphane ve kitap rafları var; haber de bu kütüphanenin açılış törenini, raflarını ve okuma salonunu adım adım anlatacak demektir.",
         "error": "E_CUE",
         "why": "Kütüphane bir ipucu ama tek başına haberin ne anlatacağını söylemiyor; başlığı ve el yapımı kitapları da bağla."
        }
@@ -4765,7 +4765,7 @@
        },
        {
         "id": "b",
-        "text": "Tahmin durağı 3. odayı okuduktan sonra.",
+        "text": "Tahmin durağı 3. odayı da okuyup bitirdikten sonra, metnin en sonunda.",
         "error": "E_PEEK",
         "why": "3. odayı okuduktan sonra yapılan 'tahmin', okunanı söylemektir; mühür erken kırılır."
        },
@@ -4917,7 +4917,7 @@
        },
        {
         "id": "c",
-        "text": "Kulüp, anıdaki bilmediği sözcüklerin anlamını bulmayı amaçlıyor.",
+        "text": "Kulüp, anıdaki bilmediği sözcüklerin anlamını sözlükten bulup not etmeyi amaçlıyor.",
         "error": "E_STRATEGY",
         "why": "Vaka dosyasında sözcük anlamından söz edilmiyor; amaç tahmin edip kontrol etmek."
        }
@@ -4934,7 +4934,7 @@
        },
        {
         "id": "b",
-        "text": "Hızlı: Bütün odaları bir solukta geç, tahmin durağı koyma.",
+        "text": "Hızlı: Bütün odaları bir solukta, hiç durmadan geç; tahmin durağı koyma, sonunda metnin tamamını bir kez daha gözden geçir.",
         "error": "E_METHOD",
         "why": "Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur."
        },
@@ -5177,7 +5177,7 @@
        },
        {
         "id": "b",
-        "text": "Kart yanlıştı; mantıklı bir tahmin her zaman tutar.",
+        "text": "Kart yanlıştı; mantıklı bir tahmin her zaman tutar, tutmadıysa ipuçları yanlış okunmuştur ve kartı çöpe atıp baştan yazmak gerekir.",
         "error": "E_RIGID",
         "why": "Mantıklı tahmin her zaman tutmaz; ipucuna dayanması yeter. Tutmayan kısmı kanıtla güncellersin."
        },
@@ -5335,7 +5335,7 @@
        },
        {
         "id": "b",
-        "text": "Cilt'inki: 1. odadan sonra tahmin bırakmak için çok erken; önce bütün odaları okumalıydı.",
+        "text": "Cilt'inki: 1. odadan sonra tahmin bırakmak için çok erken; tahmin yapmadan önce bütün odaları okuyup metnin sonunu görmeliydi.",
         "error": "E_PEEK",
         "why": "Tahmin, sonraki bölüm okunmadan yapılır; Cilt'in durağı tam olması gereken yerde."
        },
@@ -5375,7 +5375,7 @@
        },
        {
         "id": "b",
-        "text": "Sandıktan yalnız eski giysiler çıkacak ve çocuk sıkılacak.",
+        "text": "Sandıktan yalnız eski, naftalin kokan giysiler çıkacak ve çocuk onlara bakarken çok sıkılacak.",
         "error": "E_CUE",
         "why": "Babaannenin 'Bunu yıllardır sana saklıyordum' sözünü kullanmadın; saklanan şey torun için özel bir şey."
        },
@@ -5525,7 +5525,7 @@
        },
        {
         "id": "b",
-        "text": "Hızlı: Bütün odaları bir solukta geç, tahmin durağı koyma.",
+        "text": "Hızlı: Bütün odaları bir solukta, hiç durmadan geç; tahmin durağı koyma, sonunda metnin tamamını bir kez daha gözden geçir.",
         "error": "E_METHOD",
         "why": "Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur."
        },
@@ -5583,12 +5583,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Pırpır sağlıklı ama onunla her sabah konuşan çocuk taşınmış; Defne elinde alfabe kitabıyla geliyor. Papağanların duyduklarını tekrar ederek konuştuğunu biliyorum.",
+        "text": "Pırpır sağlıklı ama onunla her sabah konuşan çocuk taşınmış; Defne alfabe kitabıyla geliyor. Papağanların duyduklarını tekrar ettiğini biliyorum.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Çünkü Defne yeni taşınmış.",
+        "text": "Çünkü Defne yeni taşınmış; yeni taşınan çocuklar mahallede hemen arkadaş edinmek ister, Defne de ilk olarak Pırpır'la arkadaş olmak isteyecek.",
         "error": "E_CUE",
         "why": "Taşınmak tek başına neden Pırpır'ı konuşturacağını açıklamıyor; alfabe kitabını ve susan papağanı da bağla."
        },
@@ -5734,7 +5734,7 @@
        },
        {
         "id": "c",
-        "text": "Selin yalnız yazıda geçen bir tarihi bulmak istiyor.",
+        "text": "Selin yalnız yazıda geçen bir tarihi bulup sunumunda o tarihi söylemek istiyor; diğer bölümler onu ilgilendirmiyor.",
         "error": "E_STRATEGY",
         "why": "Vaka dosyası tek bir bilgi değil, her bölümü takip etmeyi istiyor."
        }
@@ -5751,7 +5751,7 @@
        },
        {
         "id": "b",
-        "text": "Hızlı: Bütün odaları bir solukta geç, tahmin durağı koyma.",
+        "text": "Hızlı: Bütün odaları bir solukta, hiç durmadan geç; tahmin durağı koyma, sonunda metnin tamamını bir kez daha gözden geçir.",
         "error": "E_METHOD",
         "why": "Tahmin durağı olmadan fener mühürlü odanın önünde durmaz; sonrasını merak edip kontrol etme fırsatı kaybolur."
        },
@@ -5786,12 +5786,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Sonraki iki oda, kâğıttan önce kullanılan diğer iki yazı yüzeyini birer birer anlatacak; bunlar deri ya da bir bitkiden yapılan yapraklar olabilir.",
+        "text": "Sonraki iki oda, kâğıttan önce kullanılan diğer iki yazı yüzeyini anlatacak; bunlar deri ya da bitkiden yapılan yapraklar olabilir.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Sonraki odalar bugünkü kâğıdın fabrikada nasıl yapıldığını anlatacak.",
+        "text": "Sonraki odalar bugünkü kâğıdın fabrikalarda ağaçlardan nasıl yapıldığını, sonra kesilip paketlenerek okullara ve dükkânlara nasıl ulaştırıldığını adım adım anlatacak.",
         "error": "E_CUE",
         "why": "1. oda 'kâğıttan önce kullanılan üç yazı yüzeyi' diyor; yazı kâğıttan önceki zamanı anlatıyor."
        },
@@ -6484,7 +6484,7 @@
        },
        {
         "id": "b",
-        "text": "Cilt'inki: Kardeşinden söz etmesi konu dışı; panoya kişisel bilgi yazılmaz.",
+        "text": "Cilt'inki: Kardeşinden söz etmesi konu dışı; panoya kişisel bilgi yazılmaz, cevap yalnız masal saatinin kendisiyle ilgili olmalı, aile üyeleri anlatılmamalıydı.",
         "error": "E_WPREDICT",
         "why": "Kardeşinin deneyimi Cilt'in ön bilgisi; tahmini ona dayandırıyor. Bu, yazıda tahminden yararlanmanın tam kendisi."
        },
@@ -6502,12 +6502,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Birinci sınıflar çok hareketli olduğu için uzun bir masalda yerlerinde duramayabilirler diye tahmin ediyorum; ben de kuzenimi masal okurken hep böyle görüyorum.",
+        "text": "Birinci sınıflar çok hareketli olduğu için uzun bir masalda yerlerinde duramayabilir diye tahmin ediyorum; kuzenimi masal okurken hep böyle görüyorum.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "İlk masal saati kesinlikle okulun en güzel etkinliği olacak.",
+        "text": "İlk masal saati kesinlikle okulun en güzel etkinliği olacak; birinci sınıflar da biz de her cuma o saati sabırsızlıkla bekleyeceğiz, hepimiz çok eğleneceğiz.",
         "error": "E_WPREDICT",
         "why": "Bu yine bir beğeni; neye dayandığını göstermiyor. Onarım cümlesi bir bilgi ve ona dayanan bir tahmin içermeli."
        },
@@ -6819,7 +6819,7 @@
        },
        {
         "id": "b",
-        "text": "Bekçinin üç gün boyunca yaptığı bütün işleri öğrenmek",
+        "text": "Bekçinin üç gün boyunca konakta yaptığı bütün işleri, gittiği her odayı ve gördüğü herkesi tek tek öğrenmek",
         "error": "E_STRATEGY",
         "why": "Bekir Bey bekçinin işlerini değil, sözlüğün en son nerede görüldüğünü soruyor."
        },
@@ -6848,7 +6848,7 @@
        },
        {
         "id": "c",
-        "text": "Tahmin etme: Günlüğü açmadan, sözlüğün kütüphanede olduğunu tahmin et.",
+        "text": "Tahmin etme: Günlüğü hiç açmadan, sözlüğün yerini tahmin et; değerli kitaplar genellikle konağın kütüphanesinde saklandığı için oraya bak.",
         "error": "E_STRATEGY",
         "why": "Bekir Bey'in sorusunun cevabı günlükte yazıyor; tahmin, okunması gereken metnin yerine geçmez."
        }
@@ -6871,7 +6871,7 @@
        },
        {
         "id": "c",
-        "text": "Tavan arasında, kovanın yanında",
+        "text": "Tavan arasında; bekçi oraya kova götürdüğüne göre sözlüğü de oraya bırakmış olmalı",
         "error": "E_ASSUME",
         "why": "Günlükte tavan arasına yalnız kova konduğu yazıyor; sözlüğün oraya götürüldüğüne dair bir iz yok."
        }
@@ -7025,7 +7025,7 @@
        },
        {
         "id": "b",
-        "text": "Lale sözlüğü okulda kaybettiğini ve bir daha bulunamayacağını yazacak.",
+        "text": "Lale sözlüğü okulda kaybettiğini ve onun bir daha hiç bulunamayacağını yazacak.",
         "error": "E_CUE",
         "why": "Vitrayda sözlük camlı bir vitrinde, güvende duruyor; levha da 'Yeni Evi' diyor. İpuçları kaybolmayı değil, bir yere konmayı gösteriyor."
        },
@@ -7043,12 +7043,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Levhada 'Sözlüğün Yeni Evi' yazıyor; vitrayda deri kaplı sözlük okul kütüphanesinde camlı bir vitrinde duruyor ve çocuklar ona bakıyor. Değerli eşyaların sergilerde camlı vitrinlerde gösterildiğini biliyorum.",
+        "text": "Levhada 'Sözlüğün Yeni Evi' yazıyor; vitrayda sözlük okul kütüphanesinde camlı bir vitrinde duruyor ve çocuklar ona bakıyor. Değerli eşyaların sergilerde camlı vitrinlerde gösterildiğini biliyorum.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Lale iyi bir çocuk olduğu için.",
+        "text": "Lale iyi kalpli, sorumluluk sahibi bir çocuk olduğu için; böyle çocuklar aile eşyalarını herkesle paylaşmayı sever, Lale de ailesinin sözlüğünü okuldaki arkadaşlarıyla paylaşmak isteyecektir.",
         "error": "E_JUSTIFY",
         "why": "Lale hakkında bir yargı tahmini açıklamaz; levhadaki ve vitraydaki ipuçlarını göstermelisin."
        },
@@ -7180,7 +7180,7 @@
        },
        {
         "id": "b",
-        "text": "Önce 3. odayı oku, sonra baştan başla.",
+        "text": "Önce 3. odayı oku, sonra baştan başla; böylece metnin sonunu bilerek daha rahat ilerle.",
         "error": "E_PEEK",
         "why": "Son odayı önce okursan sonrasını tahmin edemezsin; tahmin durağı mühür açılmadan konur."
        },
@@ -7226,7 +7226,7 @@
        },
        {
         "id": "c",
-        "text": "Saniye Hanım şehre taşınıp ünlü bir yazar olacak.",
+        "text": "Saniye Hanım defteri yanına alıp şehre taşınacak, orada yazdığı kitaplarla ünlü bir yazar olacak.",
         "error": "E_PREDICT",
         "why": "Açık odalarda taşınma ya da ün izi yok; bu tahmin ipucundan doğmuyor."
        }
@@ -7494,7 +7494,7 @@
        },
        {
         "id": "b",
-        "text": "Lale sözlüğün son sayfasının yırtıldığını yazacak.",
+        "text": "Lale sözlüğün son sayfasının yırtıldığını ve o sayfayı kimin kopardığını bilmediğini yazacak.",
         "error": "E_CUE",
         "why": "Vitrayda son sayfa yerinde ve boş; üstünde 'Bu sayfa senin' yazıyor. Yırtılma izi yok."
        },
@@ -8381,12 +8381,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Ayraç'ınki: Yalnız 'en çok bilgi' ölçütüne bakmış; bir ders saatinde 600 sayfalık bir ciltten aradığını bulup üç bilgi çıkarmak süreye uymuyor.",
+        "text": "Ayraç'ınki: Yalnız 'en çok bilgi' ölçütüne bakmış; bir ders saatinde 600 sayfalık bir ciltten üç bilgi çıkarmak süreye uymuyor.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Cilt'inki: E-kitap seçmiş ama e-kitaplar hiçbir zaman açılamaz.",
+        "text": "Cilt'inki: E-kitap seçmiş ama e-kitaplar hiçbir zaman açılamaz; okul kütüphanesinde ekranla okumak da kurallara aykırıdır, kâğıt kaynak seçmeliydi.",
         "error": "E_ACCESS",
         "why": "Okan okul kütüphanesinde ve orada internet var; e-kitap bu vakada açılabilir."
        },
@@ -8409,7 +8409,7 @@
        },
        {
         "id": "b",
-        "text": "İlgi: Okan tarih kitaplarını sevmiyor.",
+        "text": "İlgi: Okan tarih kitaplarını sevmiyor; kalın bir ansiklopediyi okumak onu sıkar ve dikkatini dağıtır.",
         "error": "E_CRITERION",
         "why": "Vaka dosyasında Okan'ın ilgisinden söz edilmiyor; Ayraç'ın atladığı ölçüt süre."
        },
@@ -8622,7 +8622,7 @@
        },
        {
         "id": "b",
-        "text": "Sözlük",
+        "text": "Sözlük: Müze rehberinde geçen ve anlamını bilmediği salon adlarının ne demek olduğunu öğrenmek için",
         "error": "E_TOOL",
         "why": "Selim'in ihtiyacı bir sözcüğün anlamı değil; salonları önceliğe göre düzenlemek."
        },
@@ -8812,7 +8812,7 @@
        },
        {
         "id": "c",
-        "text": "Grafik organize edici",
+        "text": "Grafik organize edici: Götürülecek eşyaları sıralamak için",
         "error": "E_TOOL",
         "why": "El kitabında zaten kutucuklu bir liste var; Ilgaz'ın eksik olan şeyi bir sözcüğün anlamı."
        }
@@ -8891,7 +8891,7 @@
        },
        {
         "id": "c",
-        "text": "Aradığım bilgi bu metinde yok.",
+        "text": "Aradığım bilgi bu metinde yok; cephanenin nasıl taşındığı hiçbir odada anlatılmıyor.",
         "error": "E_FIXUP",
         "why": "Bilgi 2. odada var; Ayşe onu hızla geçtiği için kaçırdı."
        }
@@ -9072,7 +9072,7 @@
        },
        {
         "id": "c",
-        "text": "Bu mektup Ege'nin amacına hiç uymuyor.",
+        "text": "Bu mektup Ege'nin amacına hiç uymuyor; onu bırakıp okulla ilgili başka bir kaynak aramalıyım.",
         "error": "E_FIXUP",
         "why": "Mektubu bırakmak için erken; üçüncü oda henüz açılmadı ve ninenin okulu anlatması bekleniyor."
        }
@@ -9239,7 +9239,7 @@
        },
        {
         "id": "b",
-        "text": "Anlamıyorum: 'Kuvâ-yi Milliye' sözü zor.",
+        "text": "Anlamıyorum: 'Kuvâ-yi Milliye' sözü çok zor; ne demek olduğunu bilmeden metnin hiçbir yerini anlayamıyorum.",
         "error": "E_FIXUP",
         "why": "Anlamı 1. odanın ilk cümlesinde verilmiş; sis zor bir sözcükten değil, zil yaklaşırken her odayı iki kez okumaktan çıktı."
        },
@@ -9439,7 +9439,7 @@
        },
        {
         "id": "b",
-        "text": "Cilt'inki: Geri dönmek zaman kaybıdır; okuma her zaman ileri gitmelidir.",
+        "text": "Cilt'inki: Geri dönmek zaman kaybıdır; okuma her zaman ileri gitmelidir, anlaşılmayan yerler sonraki odalarda kendiliğinden açılır.",
         "error": "E_FIXUP",
         "why": "Anlamadığın yere geri dönmek zaman kaybı değil, sisi dağıtmanın yoludur. Nil'in bir ders saati var."
        },
@@ -9479,7 +9479,7 @@
        },
        {
         "id": "b",
-        "text": "Hızlı: 3. odaya geç, sonra bakarsın.",
+        "text": "Hızlı: 2. odayı geride bırakıp 3. odaya geç, karışan yerlere ders bittikten sonra bakarsın.",
         "error": "E_FIXUP",
         "why": "Bu Ayraç'ın kartı; karışıklık 2. odada kaldıkça 3. oda da anlaşılmaz."
        },
@@ -9661,7 +9661,7 @@
        },
        {
         "id": "b",
-        "text": "Anlamıyorum: Haberin cümleleri çok karışık.",
+        "text": "Anlamıyorum: Haberin cümleleri çok uzun ve karışık; töreni kimlerin, nerede ve nasıl düzenlediğini bir türlü çıkaramıyorum.",
         "error": "E_FIXUP",
         "why": "Haberin cümleleri açık; Ece okuduğunu anlıyor. Sorun, aradığı bilginin haberde olmaması."
        },
@@ -9690,7 +9690,7 @@
        },
        {
         "id": "c",
-        "text": "Tahmin etme: Haberdeki ipuçlarından şairin adını tahmin et.",
+        "text": "Tahmin etme: Haberdeki ipuçlarından şairin adını ve marşın kabul yılını tahmin et, yarışmada tahminlerini cevap olarak söyle.",
         "error": "E_STRATEGY",
         "why": "Haberde şaire dair hiçbir ipucu yok; yarışma için tahmin değil, doğrulanmış bilgi gerekiyor."
        }
@@ -9818,7 +9818,7 @@
        },
        {
         "id": "b",
-        "text": "Bu broşür yarış için yanlış broşür.",
+        "text": "Bu broşür yarış için yanlış broşür; başka bir yarışın kurallarını ve noktalarını anlatıyor.",
         "error": "E_FIXUP",
         "why": "Broşür tam bu yarış için hazırlanmış; açıklama henüz okunmamış bir odada."
        },
@@ -9847,7 +9847,7 @@
        },
        {
         "id": "c",
-        "text": "Tahmin etme: Yıldızın kütüphane bahçesi olduğunu tahmin et ve yola çık.",
+        "text": "Tahmin etme: Broşürdeki yıldızın kütüphane bahçesi olduğunu tahmin et, diğer işaretleri de tahminle doldurup hemen takımınla yola çık.",
         "error": "E_STRATEGY",
         "why": "Broşür işaretlerin anlamını açıkça veriyor; yarışta tahmine değil, okunan bilgiye dayanmak gerekir."
        }
@@ -9992,7 +9992,7 @@
        },
        {
         "id": "b",
-        "text": "Müzelerin genellikle pazartesi günleri kapalı olması",
+        "text": "Müzelerin genellikle pazartesi günleri kapalı olması ve hafta sonları ziyaretçilerle çok kalabalık olması",
         "error": "E_KNOWLEDGE",
         "why": "Bu bilgi, çocukların salonda neyle ilgileneceğine dair bir tahmine yol açmıyor."
        },
@@ -10183,7 +10183,7 @@
        },
        {
         "id": "b",
-        "text": "Okul kütüphanesinde binden fazla kitap var.",
+        "text": "Okul kütüphanesinde binden fazla kitap var; bunların çoğu resimli masal ve hikâye kitabı, bir kısmı da ansiklopedi.",
         "error": "E_KNOWLEDGE",
         "why": "Bu bilgi, görevlisiz ve deftersiz bir rafın nasıl kullanılacağına dair bir şey düşündürmüyor."
        },
@@ -10519,7 +10519,7 @@
        },
        {
         "id": "b",
-        "text": "Cilt'inki: Kendi yaşadığı bir şeyi anlatmış; müzeye sesli not bırakırken kendinden söz edilmez.",
+        "text": "Cilt'inki: Kendi yaşadığı bir şeyi anlatmış; müzeye sesli not bırakırken kendinden söz edilmez, yalnız salondaki eşyalar ve onların tarihleri söylenmelidir.",
         "error": "E_SPOKEN",
         "why": "Kendi yaşadığın bir şeyi söylemek, tahminin neye dayandığını gösterir; konuşmada tahmine giden yolun ilk adımı tam olarak budur."
        },
@@ -11277,7 +11277,7 @@
        },
        {
         "id": "b",
-        "text": "Cilt'inki: Güçlü yönü de yazmış; değerlendirmede yalnız hatalar yazılır.",
+        "text": "Cilt'inki: Güçlü yönü de yazmış; oysa değerlendirmede yalnız hatalar yazılır, güçlü yönler zaten bilindiği için tekrar edilmez.",
         "error": "E_REFLECT",
         "why": "Okuma sürecini değerlendirmek güçlü yönü de belirlemeyi ister; güçlü yön sonraki çalışmalara taşınır."
        },
@@ -11413,7 +11413,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Güçlü: Amaca uygun bilgiyi buldu ve doğru not aldı (2. odadaki notlar, kartta 'evet'). Gelişmeye açık: Zamanını amaca göre kullanmadı; soruyla ilgisiz cümleleri de not aldı (1. odadaki notlar, kartta 'hayır').",
+        "text": "Güçlü: Amaca uygun bilgiyi bulup doğru not aldı (2. oda, kartta 'evet'). Gelişmeye açık: Zamanını amaca göre kullanmadı; soruyla ilgisiz cümleleri de not aldı (1. oda, kartta 'hayır').",
         "correct": true
        },
        {
@@ -11424,7 +11424,7 @@
        },
        {
         "id": "c",
-        "text": "Güçlü: Not alarak okumayı seçti. Gelişmeye açık: Yok; soruya doğru cevap verdi.",
+        "text": "Güçlü: Not alarak okumayı seçti; 1. ve 2. odada defterine pek çok şey yazdı. Gelişmeye açık: Yok; soruya doğru cevap verdi, kartta bir 'hayır' olması bence önemli değil.",
         "error": "E_REFLECT",
         "why": "Değerlendirme kartındaki 'hayır' bir gelişmeye açık yönü gösteriyor; doğru cevap vermek bunu silmez."
        }
