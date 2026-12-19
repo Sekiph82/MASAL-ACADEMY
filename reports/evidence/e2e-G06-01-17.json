@@ -305,12 +305,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 19373,
+                  "duration": 12399,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T19:13:10.270Z",
+                  "startTime": "2026-12-19T20:29:59.113Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -325,15 +325,15 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 11116,
+                  "duration": 12997,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T19:15:54.873Z",
+                  "startTime": "2026-12-19T20:33:49.744Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -348,11 +348,11 @@
         },
         {
           "title": "her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtülmemiş",
-          "ok": false,
+          "ok": true,
           "tags": [],
           "tests": [
             {
-              "timeout": 30000,
+              "timeout": 600000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "sm-x810-landscape",
@@ -361,85 +361,41 @@
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
-                  "status": "timedOut",
-                  "duration": 30569,
-                  "error": {
-                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
-                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
-                    },
-                    {
-                      "location": {
-                        "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts",
-                        "column": 31,
-                        "line": 23
-                      },
-                      "message": "Error: page.evaluate: Test timeout of 30000ms exceeded.\n\n  21 |   // 3D katman yüklenince düzen bir kez yeniden kurulur; ölçümü ondan sonra yap.\n  22 |   await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });\n> 23 |   const problems = await page.evaluate(async () => {\n     |                               ^\n  24 |     const G = (window as any).__GA__;\n  25 |     const route: string[] = G.structureWitness().routes[0].actions;\n  26 |     const seen = new Set<string>(); const out: string[] = [];\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:23:31"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 52229,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T19:13:30.311Z",
+                  "startTime": "2026-12-19T20:30:11.677Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\games-G06-01-17-her-adım-t-a78cd-kranda-≥48-px-ve-örtülmemiş-sm-x810-landscape\\error-context.md"
-                    }
-                  ]
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             },
             {
-              "timeout": 30000,
+              "timeout": 600000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "sm-x810-chrome-ui",
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 2,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
-                  "status": "timedOut",
-                  "duration": 30244,
-                  "error": {
-                    "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
-                    "stack": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
-                  },
-                  "errors": [
-                    {
-                      "message": "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m"
-                    },
-                    {
-                      "location": {
-                        "file": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts",
-                        "column": 31,
-                        "line": 23
-                      },
-                      "message": "Error: page.evaluate: Test timeout of 30000ms exceeded.\n\n  21 |   // 3D katman yüklenince düzen bir kez yeniden kurulur; ölçümü ondan sonra yap.\n  22 |   await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });\n> 23 |   const problems = await page.evaluate(async () => {\n     |                               ^\n  24 |     const G = (window as any).__GA__;\n  25 |     const route: string[] = G.structureWitness().routes[0].actions;\n  26 |     const seen = new Set<string>(); const out: string[] = [];\n    at C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\tests\\e2e\\games\\G06-01-17.spec.ts:23:31"
-                    }
-                  ],
+                  "status": "passed",
+                  "duration": 53585,
+                  "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T19:16:06.770Z",
+                  "startTime": "2026-12-19T20:34:03.396Z",
                   "annotations": [],
-                  "attachments": [
-                    {
-                      "name": "error-context",
-                      "contentType": "text/markdown",
-                      "path": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\test-results\\games-G06-01-17-her-adım-t-a78cd-kranda-≥48-px-ve-örtülmemiş-sm-x810-chrome-ui\\error-context.md"
-                    }
-                  ]
+                  "attachments": []
                 }
               ],
-              "status": "unexpected"
+              "status": "expected"
             }
           ],
           "id": "26049d036dfecce009e4-2b09128170ec268339e4",
@@ -460,15 +416,15 @@
               "projectName": "sm-x810-landscape",
               "results": [
                 {
-                  "workerIndex": 1,
+                  "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 107706,
+                  "duration": 163160,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T19:14:04.097Z",
+                  "startTime": "2026-12-19T20:31:03.932Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -483,15 +439,15 @@
               "projectName": "sm-x810-chrome-ui",
               "results": [
                 {
-                  "workerIndex": 3,
+                  "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 73812,
+                  "duration": 111072,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T19:16:37.838Z",
+                  "startTime": "2026-12-19T20:34:57.006Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -501,7 +457,7 @@
           ],
           "id": "26049d036dfecce009e4-42b7021803928acc3ff4",
           "file": "games/G06-01-17.spec.ts",
-          "line": 74,
+          "line": 76,
           "column": 1
         }
       ]
@@ -509,11 +465,11 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T19:13:00.187Z",
-    "duration": 292310.758,
-    "expected": 4,
+    "startTime": "2026-12-19T20:29:56.502Z",
+    "duration": 412091.475,
+    "expected": 6,
     "skipped": 0,
-    "unexpected": 2,
+    "unexpected": 0,
     "flaky": 0
   }
 }

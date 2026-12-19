@@ -250,7 +250,7 @@
     if (st.kind === 'tile') {
       M.tapRow = S.w.rows; M.counting = true;
       for (const it of L.items) for (let r = 0; r < S.w.rows; r++) reg(it, [[0, r], [it.sh.bw, r], [it.sh.bw, r + 1], [0, r + 1]], 'grass', { lift: 0.05, key: `${it.id}:row${r}`, drop: true });
-      if (it0) { const pos = W(it0, it0.sh.bw / 2, S.w.rows + 0.5); btn('lay-row', t(st.karo ? 'ui.layTiles' : 'ui.layRow'), [pos[0], 0.3, pos[1]], 'row-btn', { prompt: S.served ? '' : (S.w.rows === 0 ? 'lay-row' : 'lay') }); }
+      if (it0) { const pos = W(it0, it0.sh.bw / 2, S.w.rows + 0.5); btn('lay-row', t(st.karo ? 'ui.layTiles' : 'ui.layRow'), [pos[0], 0.3, pos[1]], 'row-btn', { prompt: S.served ? '' : (S.w.rows === (st.pre || 0) ? 'lay-row' : 'lay') }); }
       if (it0 && S.w.rows) label(t('ui.counter', { r: S.w.rows, c: st.perRow, a: S.w.rows * st.perRow }), [...W(it0, it0.sh.bw / 2, -0.9), 0.4], 'order');
     } else if (st.kind === 'number') {
       M.counting = !!it0 && st.act !== 'ladder';
@@ -370,12 +370,12 @@
   }
   // Kasaba haritası: biten seviyenin binası boş arsaya yerleştirilir; kasaba her seviyede büyür ve kayıtta kalır
   const TOWN_HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
-  const lotPos = (k) => [-16 + (k % 9) * 4, -7.5 + Math.floor(k / 9) * 5];
+  const lotPos = (k) => [-18 + (k % 9) * 4.5, -9 + Math.floor(k / 9) * 6];
   function townModel(S, M) {
     M.key = `town:${S.town.length}`; M.layout = 'town'; M.transfer = true; M.town = true;
     const ids = new Set(K.api.legalActions().map((a) => a.id));
     const sq = (x, z, w, h) => [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2]];
-    for (let r = 0; r < 4; r++) M.regions.push({ poly: sq(0, -7.5 + r * 5 + 2.5, 38, 1.2), holes: [], state: 'road', lift: 0, key: `town:road${r}`, drop: false });
+    for (let r = 0; r < 4; r++) M.regions.push({ poly: sq(0, -9 + r * 6 + 3, 42, 1.3), holes: [], state: 'road', lift: 0, key: `town:road${r}`, drop: false });
     for (let k = 0; k < 36; k++) {
       const [x, z] = lotPos(k); const b = S.town.find((q) => q.lot === k);
       M.regions.push({ poly: sq(x, z, 3.2, 3.2), holes: [], state: b ? 'grass' : 'soil', lift: 0, key: `town:lot${k}`, drop: false });
@@ -385,7 +385,11 @@
     const lv = R.LEVELS.find((l) => l.id === S.placing.levelId);
     void lv;
     M.chars = { ayla: [-19.5, 8.5] };
-    M.bounds = [-20.5, -11.5, 19, 9.5]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
+    // kamera yalnız etkin bölgeyi (binalar + açık arsalar) çerçeveler: arsalar ekranda büyük ve ayrık kalır; kasaba büyüdükçe görüş genişler
+    const act = []; for (let k = 0; k < 36; k++) if (ids.has(`lot-${k}`) || S.town.some((q) => q.lot === k)) act.push(lotPos(k));
+    const xs = act.map((q) => q[0]), zs = act.map((q) => q[1]);
+    M.bounds = [Math.min(...xs) - 4.5, Math.min(...zs) - 4, Math.max(...xs) + 4.5, Math.max(...zs) + 3.5]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
+    M.chars = { ayla: [Math.min(...xs) - 3, Math.max(...zs) + 1.5] };
     return M;
   }
   function crateModel(M, L, st, v, e, it0) {
