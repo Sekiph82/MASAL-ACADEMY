@@ -546,7 +546,7 @@
     },
     jumpTo(S, li) {
       if (!(li >= 0 && li < LEVELS.length) || li > S.unlocked) return false;
-      S.events = []; S.done = false; startLevel(S, li); return true;
+      S.events = []; S.done = false; S.placing = null; startLevel(S, li); return true;
     },
     level, task, step, content, independent, maxHint,
   };

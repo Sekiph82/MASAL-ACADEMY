@@ -58,7 +58,7 @@ const SHOTS: [string, string, number, string[]][] = [
   ['02-kalip', '001', 1, []],
   ['03-denetim', '004', 0, []],
   ['04-ters-parsel', '013', 0, ['key-5']],
-  ['05-kesim-L', '019', 0, []],
+  ['05-kesim-L', '019', 0, ['cut-more', 'cut-more']],
   ['06-bayrak-U', '021', 0, []],
   ['07-havuz-dron', '025', 1, []],
   ['08-karo', '036', 0, ['lay-row']],
@@ -71,6 +71,7 @@ const SHOTS: [string, string, number, string[]][] = [
   ['15-atlas', '083', 0, []],
   ['16-etiket', '007', 0, []],
   ['17-yazma', '008', 2, []],
+  ['22-dondur', '003', 1, ['rotate']],
 ];
 test('3D görünüm yüklenir, witness ile biter; performans ve etkileşim türü görüntüleri kaydedilir', async ({ page }, info) => {
   test.setTimeout(300_000); // yazılım WebGL (SwiftShader) çok sahnede yavaş
@@ -94,8 +95,8 @@ test('3D görünüm yüklenir, witness ile biter; performans ve etkileşim tür�
   }
   // Yanlış cevap dünyada görünür: L parselde yanlış kesim (E_BAD_CUT) ve havuzu yok sayma (E_HOLE_IGNORED)
   await page.evaluate(() => (window as any).__G17__.goTask('019', 0));
-  const badCut = await page.evaluate(() => { const R = (window as any).GAME_RULES; const st = R.step((window as any).__GA__.state()); return st.options.find((o: any) => !o.correct).id; });
-  await page.locator(`[data-ga-action="pick-${badCut}"]`).first().tap();
+  await page.waitForTimeout(500);
+  await page.locator('[data-ga-action="cut-go"]').first().tap(); // şerit soldan 1 m'de: parça hâlâ L → E_BAD_CUT
   await shot('18-kesim-hata');
   await page.evaluate(() => (window as any).__G17__.goTask('025', 0));
   await page.evaluate(() => { const G = (window as any).__GA__; for (const ch of '108') G.step(`key-${ch}`); G.step('check'); });
@@ -104,7 +105,9 @@ test('3D görünüm yüklenir, witness ile biter; performans ve etkileşim tür�
   // kasaba: birkaç görev bitince sokakta evler
   await page.goto(`/games/${ID}/game/index.html?seed=1`);
   await page.waitForFunction(() => { const g = (window as any).__G17__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 20_000 });
-  await page.evaluate(() => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (G.state().built.length < 6 && k++ < 400) G.step(R.solve(G.state(), 1)[0]); });
+  // kasaba haritası: dört seviye bitince binalar haritada; beşinci bina yerleştirilmeyi bekler
+  await page.evaluate(() => { const G = (window as any).__GA__; const R = (window as any).GAME_RULES; let k = 0; while (!(G.state().placing && G.state().town.length >= 4) && k++ < 3000) G.step(R.solve(G.state(), 1)[0]); });
+  expect(await page.locator('.lot-btn').count()).toBeGreaterThan(0);
   await page.waitForTimeout(1600);
   await shot('20-kasaba');
   scenes.town = await page.evaluate(() => (window as any).__G17__.stats());
@@ -119,4 +122,6 @@ test('3D görünüm yüklenir, witness ile biter; performans ve etkileşim tür�
   const perf = { project: info.project.name, viewport: page.viewportSize(), view, firstActionMs: firstAction, ready3dMs: ready3d, scenes, transferredBytes: bytes };
   fs.writeFileSync(`reports/evidence/perf-G06-01-17-${info.project.name}.json`, JSON.stringify(perf, null, 2));
   if (view === '3d') for (const [k, v] of Object.entries(scenes)) { expect(v.calls, k).toBeLessThanOrEqual(150); expect(v.triangles, k).toBeLessThanOrEqual(150_000); }
+  // bellek: 21 sahne gezildikten sonra geometri sayısı birikmez (dispose); ilk sahnelerin en çok 3 katı ve ≤ 140
+  if (view === '3d') { const g = Object.values(scenes).map((v: any) => v.geometries).filter((x) => x != null); if (g.length > 3) { expect(Math.max(...g.slice(-5))).toBeLessThanOrEqual(Math.max(140, 3 * Math.max(...g.slice(0, 3)))); } }
 });

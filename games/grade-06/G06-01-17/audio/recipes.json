@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "note": "G06-01-17 Şehir Mimarı oyuna özel sesler (masal-sfx tarif biçimi). Ortak set: presets/core.json.",
+  "sounds": [
+    {"name": "cut-snip", "category": "world", "dur": 0.28, "variations": 3, "vary": {"pitch": 0.05, "gain": 1.0}, "caption": "Makas kesti", "note": "Kesim Bandı ✂",
+     "layers": [
+       {"type": "noise", "color": "white", "start": 0.0, "dur": 0.05, "gain": 0.5, "filter": {"type": "bandpass", "f0": 5200, "q": 1.4}, "env": {"a": 0.001, "d": 0.04, "r": 0.01}},
+       {"type": "noise", "color": "white", "start": 0.1, "dur": 0.06, "gain": 0.55, "filter": {"type": "bandpass", "f0": 4300, "q": 1.4}, "env": {"a": 0.001, "d": 0.05, "r": 0.01}},
+       {"type": "tone", "wave": "triangle", "freq": 1900, "freq_end": 1500, "start": 0.1, "dur": 0.08, "gain": 0.15, "env": {"a": 0.001, "d": 0.07, "r": 0.01}}]},
+    {"name": "tape-tick", "category": "ui", "dur": 0.06, "variations": 3, "vary": {"pitch": 0.03, "gain": 1.0}, "note": "şerit 1 m kaydı",
+     "layers": [{"type": "tone", "wave": "sine", "freq": 1250, "freq_end": 1100, "gain": 0.5, "env": {"a": 0.001, "d": 0.04, "r": 0.01}}]},
+    {"name": "build-rise", "category": "reward", "dur": 1.1, "steps": [0, 3, 7], "variations": 1, "caption": "Bina yükseliyor", "note": "kasabaya bina konunca",
+     "layers": [
+       {"type": "noise", "color": "brown", "start": 0.0, "dur": 0.35, "gain": 0.35, "filter": {"type": "lowpass", "f0": 500}, "env": {"a": 0.01, "d": 0.3, "r": 0.04}},
+       {"type": "tone", "wave": "sine", "freq": 523, "start": 0.25, "dur": 0.25, "gain": 0.3, "env": {"a": 0.005, "d": 0.2, "r": 0.04}},
+       {"type": "tone", "wave": "sine", "freq": 659, "start": 0.45, "dur": 0.25, "gain": 0.3, "env": {"a": 0.005, "d": 0.2, "r": 0.04}},
+       {"type": "tone", "wave": "sine", "freq": 784, "start": 0.65, "dur": 0.4, "gain": 0.32, "harmonics": [[2, 0.15]], "env": {"a": 0.005, "d": 0.35, "r": 0.05}}],
+     "fx": {"reverb": {"mix": 0.18, "size": 0.5, "damp": 0.5}}},
+    {"name": "place-thud", "category": "world", "dur": 0.35, "variations": 2, "vary": {"pitch": 0.04, "gain": 1.0}, "caption": "Yerine kondu", "note": "bina arsaya iner",
+     "layers": [
+       {"type": "tone", "wave": "sine", "freq": 140, "freq_end": 70, "dur": 0.3, "gain": 0.7, "env": {"a": 0.002, "d": 0.25, "r": 0.04}},
+       {"type": "noise", "color": "pink", "dur": 0.12, "gain": 0.25, "filter": {"type": "lowpass", "f0": 1200}, "env": {"a": 0.001, "d": 0.1, "r": 0.02}}]},
+    {"name": "lay-row", "category": "world", "dur": 0.22, "variations": 3, "vary": {"pitch": 0.06, "gain": 1.0}, "note": "bir sıra çim/karo serildi",
+     "layers": [
+       {"type": "noise", "color": "pink", "dur": 0.18, "gain": 0.35, "filter": {"type": "bandpass", "f0": 1800, "f1": 900, "q": 0.8}, "env": {"a": 0.01, "d": 0.15, "r": 0.03}},
+       {"type": "tone", "wave": "sine", "freq": 880, "start": 0.05, "dur": 0.1, "gain": 0.12, "env": {"a": 0.002, "d": 0.08, "r": 0.02}}]},
+    {"name": "ambience-town", "category": "ambience", "dur": 8.0, "loop": true, "note": "hafif kasaba ortamı: rüzgâr + uzak kuş",
+     "layers": [
+       {"type": "noise", "color": "brown", "dur": 8.0, "gain": 0.25, "filter": {"type": "lowpass", "f0": 380}, "env": {"a": 0.8, "d": 0.0, "s": 1.0, "r": 0.8}},
+       {"type": "tone", "wave": "sine", "freq": 3100, "freq_end": 3600, "start": 1.4, "dur": 0.12, "gain": 0.05, "vib_rate": 30, "vib_depth": 0.02, "env": {"a": 0.01, "d": 0.1, "r": 0.02}},
+       {"type": "tone", "wave": "sine", "freq": 3300, "freq_end": 3900, "start": 1.62, "dur": 0.1, "gain": 0.045, "vib_rate": 30, "vib_depth": 0.02, "env": {"a": 0.01, "d": 0.08, "r": 0.02}},
+       {"type": "tone", "wave": "sine", "freq": 2900, "freq_end": 3400, "start": 5.3, "dur": 0.14, "gain": 0.04, "vib_rate": 28, "vib_depth": 0.02, "env": {"a": 0.01, "d": 0.12, "r": 0.02}}]}
+  ]
+}

@@ -67,7 +67,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   const proto = {}; const chars = {}; let loaded = false;
   const loader = new GLTFLoader();
   const ready = Promise.all(['city', 'kit', 'character-female-c', 'character-worker', 'character-male-c'].map((n) => loader.loadAsync(`assets/models/${n}.glb`))).then(([city, kit, girl, worker, male]) => {
-    for (const s of [...city.scenes, ...kit.scenes]) proto[s.name] = s;
+    for (const s of [...city.scenes, ...kit.scenes]) { proto[s.name] = s; s.traverse((o) => { if (o.geometry) o.geometry.userData.shared = true; }); } // klonlar geometriyi paylaşır: serbest bırakılmaz
     for (const [key, g] of [['ayla', girl], ['sari', worker], ['mavi', male]]) {
       const o = g.scene; o.traverse((m) => { if (m.isMesh) m.castShadow = true; });
       const bb = new THREE.Box3().setFromObject(o); o.scale.setScalar(2.1 / ((bb.max.y - bb.min.y) || 1));
@@ -186,6 +186,12 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   // ------------------------------------------------------------ model → sahne
   let sig = ''; let cur = null; const regionCache = new Map(); const dropAt = new Map(); const propCache = new Map(); let fenceT = 0; let cheerTok = -1; let builtShown = 0; let keyPrev = '';
   const ghosts = [];
+  // Bellek: sahne değişince bu katmanın ürettiği geometriler serbest bırakılır (paylaşılan model geometrisi ve önbellekteki bölgeler hariç)
+  function freeGroup(g) {
+    const keep = new Set(regionCache.values());
+    g.traverse((o) => { if (o.geometry && !o.geometry.userData.shared && !keep.has(o)) o.geometry.dispose(); });
+    g.clear();
+  }
   function regionMesh(r) {
     const k = `${r.state}|${r.lift}|${JSON.stringify(r.poly)}|${JSON.stringify(r.holes)}`;
     let m = regionCache.get(k);
@@ -199,7 +205,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
         m = new THREE.Mesh(g, mat(r.state)); m.receiveShadow = true; m.castShadow = r.state !== 'soil';
         m.userData.base = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? 0 : 0.14 + r.lift;
       }
-      if (regionCache.size > 300) regionCache.clear();
+      if (regionCache.size > 160) { const live = new Set(G.regions.children); for (const [kk, mm] of regionCache) if (!live.has(mm)) { mm.geometry.dispose(); regionCache.delete(kk); } }
       regionCache.set(k, m);
     }
     return m;
@@ -218,7 +224,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     for (const k of [...dropAt.keys()]) if (!M.regions.some((r) => r.key === k)) dropAt.delete(k);
   }
   function placeLines(M) {
-    G.lines.clear();
+    freeGroup(G.lines);
     if (M.grid?.length) {
       const pos = []; for (const [a, b, c, d] of M.grid) pos.push(a, 0.3, b, c, 0.3, d);
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -234,7 +240,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     }
   }
   function placeTapes(M) {
-    G.tapes.clear();
+    freeGroup(G.tapes);
     for (const tp of M.tapes) {
       const [x0, z0] = tp.a, [x1, z1] = tp.b; const len = Math.hypot(x1 - x0, z1 - z0); const rot = -Math.atan2(z1 - z0, x1 - x0);
       const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.07, 0.14), tapeMats[tp.state] || tapeMats.idle); m.position.set((x0 + x1) / 2, 0.32, (z0 + z1) / 2); m.rotation.y = rot; G.tapes.add(m);
@@ -243,7 +249,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   }
   function placeFences(M) {
     const k = JSON.stringify(M.fences);
-    if (!loaded || G.fences.userData.k === k) return; G.fences.userData.k = k; G.fences.clear();
+    if (!loaded || G.fences.userData.k === k) return; G.fences.userData.k = k; freeGroup(G.fences);
     for (const poly of M.fences) {
       const pl = [];
       for (let i = 0; i < poly.length; i++) {
@@ -255,7 +261,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     fenceT = still() ? 0 : performance.now();
   }
   function placeStakes(M) {
-    G.stakes.clear();
+    freeGroup(G.stakes);
     for (const s of M.stakes) {
       const [x0, z0] = s.from, [x1, z1] = s.to; const len = Math.hypot(x1 - x0, z1 - z0);
       const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.08), stakeMats[s.state] || stakeMats.height); m.position.set((x0 + x1) / 2, 0.36, (z0 + z1) / 2); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); G.stakes.add(m);
@@ -284,7 +290,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       e.state = p.state; e.p = p;
     }
     for (const [k, e] of propCache) if (!keep.has(k)) {
-      G.props.remove(e.holder);
+      e.holder.traverse((o) => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }); G.props.remove(e.holder);
       // doğru seçilen nesne kısa bir dünya eylemi yapar (sürüş, uçuş, basma, dikme, ışık)
       if (e.p && e.p.action && M.lastPick === e.p.action && !still()) { ghosts.push({ o: e.holder, anim: e.p.anim, t0: now, from: e.holder.position.clone(), to: new THREE.Vector3(...(M.focus3 || [0, 0, 0])) }); G.fx.add(e.holder); }
       propCache.delete(k);
@@ -293,7 +299,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   function placeStreet(M) {
     const n = Math.min(M.built, 8); const g = G.street;
     const k = `${n}:${M.section}:${M.transfer}:${(M.streetZ ?? 0).toFixed(1)}`;
-    if (!loaded || g.userData.k === k) return; g.userData.k = k; g.clear();
+    if (!loaded || g.userData.k === k) return; g.userData.k = k; freeGroup(g);
     if (M.transfer) return; // transfer görevi: Proje Masası maketi (kasaba arkada görünmez)
     const z = M.streetZ ?? bounds[1]; const x0 = -8;
     const pl = []; for (let x = -16; x < 18; x++) pl.push([x + 0.5, z + 1.35, Math.PI / 2]);

@@ -34,15 +34,28 @@
       o.connect(gn).connect(ac.destination); o.start(t0); o.stop(t0 + d + 0.02);
     } catch { /* ses yoksa sessiz devam */ }
   };
+  // Tasarlanmış sesler (masal-sfx: assets/audio, kaynak manifestte); dosya yoksa osilatör yedeği
+  const audio = window.MasalAudio && window.AUDIO_MANIFEST && !FAST ? window.MasalAudio.create({ base: 'assets/audio/', manifest: window.AUDIO_MANIFEST, muted }) : null;
+  const snd = (name, fb) => { if (muted || FAST) return; if (audio) audio.play(name); else if (fb) fb(); };
   const sfx = {
-    ok: () => { tone(784, 0.12); tone(1046, 0.18, 'sine', 0.14, 0.09); },
-    warn: () => tone(196, 0.22, 'triangle', 0.12),
-    key: () => tone(520, 0.04, 'sine', 0.05),
-    bell: () => { tone(1318, 0.5, 'sine', 0.1); tone(1760, 0.6, 'sine', 0.05, 0.02); },
+    ok: () => snd('correct', () => { tone(784, 0.12); tone(1046, 0.18, 'sine', 0.14, 0.09); }),
+    warn: () => snd('try-again', () => tone(196, 0.22, 'triangle', 0.12)),
+    key: () => snd('ui-tap', () => tone(520, 0.04, 'sine', 0.05)),
+    bell: () => snd('level-complete', () => { tone(1318, 0.5, 'sine', 0.1); tone(1760, 0.6, 'sine', 0.05, 0.02); }),
+    tick: () => snd('tape-tick', () => tone(1200, 0.03, 'sine', 0.04)),
+    snip: () => snd('cut-snip', () => tone(1900, 0.06, 'triangle', 0.08)),
+    lay: () => snd('lay-row', () => tone(880, 0.08, 'sine', 0.06)),
+    place: () => { snd('place-thud'); setTimeout(() => snd('build-rise'), 180); },
+    stamp: () => snd('stamp'),
   };
+  let ambOn = false;
+  const ambience = () => { if (!audio) return; const want = !muted && !reduced.matches; if (want !== ambOn) { audio.loop('ambience-town', want); ambOn = want; } };
+  window.addEventListener('pointerdown', () => ambience(), { once: true, passive: true });
+  // Sesli okuma (Türkçe TTS): görev metni ve adım istemi; ses kapalıyken okumaz
+  const speak = (text) => { try { if (muted || !('speechSynthesis' in window) || !text) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.95; const v = speechSynthesis.getVoices().find((x) => /^tr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch { /* TTS yoksa sessiz */ } };
   const muteBtn = $('mute');
   const syncMute = () => { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.textContent = muted ? t('ui.soundOff') : t('ui.soundOn'); };
-  muteBtn.addEventListener('click', () => { muted = !muted; syncMute(); });
+  muteBtn.addEventListener('click', () => { muted = !muted; syncMute(); if (audio) audio.setMuted(muted); if (muted && 'speechSynthesis' in window) speechSynthesis.cancel(); ambience(); });
   syncMute();
 
   // ------------------------------------------------------------ 3D ana görünüm (view3d.js), WebGL yoksa / ?view=2d → 2D yedek
@@ -467,14 +480,22 @@
     fitCards();
     const nu = hot.querySelector('.nudge[data-ga-action="nudge-up"]'), nd = hot.querySelector('.nudge[data-ga-action="nudge-down"]');
     if (nu && nd) { const a = parseFloat(nu.style.left), b = parseFloat(nd.style.left); if (a - b < 66) { const m = (a + b) / 2; nu.style.left = `${m + 33}px`; nd.style.left = `${m - 33}px`; nd.style.top = nu.style.top; } }
-    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .dim')];
+    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim')];
     const movable = [...hot.querySelectorAll('.dim')];
+    // karakter gövdeleri de engel: ölçü/isim etiketi bir karakterin üstüne binmez (ekran uzayı çarpışması)
+    const hr = hot.getBoundingClientRect(); const bodies = [];
+    for (const [who, pos] of Object.entries(curModel?.chars || {})) {
+      const c = on3d() && V3.api.charPos ? V3.api.charPos(who) || pos : pos;
+      const f = project(c[0], 0, c[1]), hd = project(c[0], 2.2, c[1]); const hgt = Math.abs(f.y - hd.y); const w = hgt * 0.55;
+      bodies.push({ who, left: hr.left + f.x - w / 2, right: hr.left + f.x + w / 2, top: hr.top + Math.min(f.y, hd.y), bottom: hr.top + Math.max(f.y, hd.y), self: true });
+    }
+    const rectOf = (o) => (o.self ? o : o.getBoundingClientRect());
     for (let pass = 0; pass < 3; pass++) for (const el of movable) {
       const r = el.getBoundingClientRect();
-      const hit = solid.find((o) => o !== el && (() => { const b = o.getBoundingClientRect(); return r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4; })());
+      const hit = [...solid, ...bodies.filter((bd) => bd.who !== el.dataset.who)].find((o) => o !== el && (() => { const b = rectOf(o); return r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4; })());
       if (!hit) continue;
-      const b = hit.getBoundingClientRect(); const dy = (r.top + r.bottom) / 2 - (b.top + b.bottom) / 2;
-      el.style.top = `${parseFloat(el.style.top) + Math.sign(dy || (el.compareDocumentPosition(hit) & 2 ? 1 : -1)) * ((r.height + b.height) / 2 + 6 - Math.abs(dy))}px`;
+      const b = rectOf(hit); const dy = (r.top + r.bottom) / 2 - (b.top + b.bottom) / 2;
+      el.style.top = `${parseFloat(el.style.top) + Math.sign(dy || (hit.self || el.compareDocumentPosition(hit) & 2 ? 1 : -1)) * ((r.height + b.height) / 2 + 6 - Math.abs(dy))}px`;
     }
     // ekran içinde kal (3D kutusu)
     for (const el of hot.children) {
@@ -589,6 +610,10 @@
     if (ids.has('repair')) button('repair', 'ga-button tool', t('ui.repair'), tools);
     if (ids.has('skip')) button('skip', 'ga-button tool', t('ui.skip'), tools);
     button('listen', 'ga-button tool', t('ui.listen'), tools);
+    button(null, 'ga-button tool', t('ui.readAloud'), tools).addEventListener('click', () => {
+      const c = S.placing ? null : CT(R.task(S).id); const st = S.placing ? null : R.step(S);
+      speak(S.placing ? `${t('ui.townText', { n: S.town.length })} ${t('do.lot')}` : `${c.question} ${st.label || ''}`);
+    });
     button(null, 'ga-button tool', t('ui.map'), tools).addEventListener('click', openMap);
     if (on3d() && R.level(S).part !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
   }
@@ -623,6 +648,10 @@
   function onStep(action) {
     const S = K.S; const id = action.id; lastAction = id;
     if (id.startsWith('key-') || id.startsWith('nudge')) sfx.key();
+    if (id === 'cut-more' || id === 'cut-less' || id === 'cut-turn') sfx.tick();
+    if (id === 'cut-go' && !S.lastError) sfx.snip();
+    if (id === 'lay-row') sfx.lay();
+    if (id.startsWith('lot-')) sfx.place();
     if ((S.events || []).some((e) => e.type === 'served')) sfx.bell();
     else if (S.feedback?.tone === 'ok') sfx.ok();
     if (S.feedback?.tone === 'warn') sfx.warn();

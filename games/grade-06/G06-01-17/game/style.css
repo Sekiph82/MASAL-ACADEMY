@@ -107,7 +107,7 @@ html[data-exam="1"] #feedback { right: 14px; }
 /* Kısa yatay ekran (ör. 1280×560, tarayıcı çubuğu açık): başlık ve bantlar sıkışır, 3D alan büyür */
 @media (orientation: landscape) and (max-height: 620px) {
   .band.top { padding: 4px 10px; gap: 2px 12px; }
-  .band.top h1 { display: none; }
+  .band.top h1 { font-size: 20px; line-height: 1.1; }
   #feedback { bottom: 64px; padding: 6px 12px; }
   .band.bottom { padding: 6px 10px; }
   .tool { min-height: 48px; }
@@ -120,7 +120,8 @@ html[data-exam="1"] #feedback { right: 14px; }
 #end-actions .ga-button { min-height: 52px; padding: 0 18px; }
 .pair .opt, .pair .key { min-height: 52px; font-size: 18px; }
 @media (orientation: landscape) and (max-height: 620px) {
-  #notebook .question { max-height: 24dvh; overflow: auto; }
+  #notebook .question { max-height: 30dvh; overflow: auto; font-size: 18px; line-height: 1.3; }
+  :root { --nb-w: min(32vw, 420px); }
   textarea.note { min-height: 72px; }
   #notebook .keypad .key { min-height: 48px; }
 }

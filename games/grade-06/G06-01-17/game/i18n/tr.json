@@ -183,5 +183,6 @@
   "ui.townGoal": "“{title}” binası hazır — boş arsaya yerleştir",
   "ui.townTitle": "Kasaba Haritası",
   "ui.townText": "Bu seviyede çözdüğün parseller bir binaya dönüştü. Kasabada şimdiye kadar {n} bina var; her seviye kasabayı büyütür.",
-  "do.lot": "Haritada kesikli çizgili boş bir arsaya (＋) dokun."
+  "do.lot": "Haritada kesikli çizgili boş bir arsaya (＋) dokun.",
+  "ui.readAloud": "🔊 Sesli oku"
 }

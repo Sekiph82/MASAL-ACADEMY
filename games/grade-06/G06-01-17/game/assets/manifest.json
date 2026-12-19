@@ -307,6 +307,351 @@
         "at": "2026-12-19T19:30:00.000Z",
         "derivation": "Models/GLB format/character-male-c.glb (Mavi Kask) + Textures/colormap.png: gltf-transform 4.5.1 copy → dedup → prune → webp → resize ≤512"
       }
+    },
+    {
+      "path": "audio/ambience-town.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "c8be7be414ca5bc00d973c7ff8c97a0b47bd8746ebdddfca3b6c75e139a5f83f",
+        "bytes": 54622,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/build-rise.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "88b3a287fe9ea8c7e960086ec7cd213733ddaf481eb35eceac00510ede769d9c",
+        "bytes": 14947,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/correct_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "71874acc5779b88dcd672d1efeef2b33205fd79c7f14b0341f77349ba5bd4f3e",
+        "bytes": 8744,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/correct_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "9088f89d815a957328625a850cd3ab91e3b734842000fc5a840275bf4738934d",
+        "bytes": 8831,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/cut-snip_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "71c1d29aa62ff841e262f2207ca80fca08adeb7565e19d8b6b6d8ed0bcf78289",
+        "bytes": 2154,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/cut-snip_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "c3457a1974207a4af8fa8a68e8bd85d1742e589f338f2b8bb8e909c2ac59d918",
+        "bytes": 2205,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/cut-snip_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "be2d83ad67213a9cf6e2698f1fe0a92e220d108cf827dfc0bcfbb91e23e9cb2a",
+        "bytes": 2168,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/hint.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "24d8e86842984be03b3240f4b0a0448ba08e9c95f498120ffe613601383562ab",
+        "bytes": 12596,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/lay-row_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "d8d9fb8dd6fb05ed87b702516a857824f1adc223a410d32826943cc828aad1b8",
+        "bytes": 1948,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/lay-row_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "039abc1bb68d81185c59f5d1f502bd8f94b0b5b8f697d5d4f36109c4f89a3ab1",
+        "bytes": 1685,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/lay-row_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "6c6f09b7f3dde03b48fa69e8edbf2bdc2c5fc631d8b41ab135a15975794e38a9",
+        "bytes": 1946,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/level-complete.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "cb886ed2e80127bfb15f78f8d6aa19d2fdbf32be3938daa6621cce037472f3cc",
+        "bytes": 20235,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/place-thud_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "470821cd00e0ae61b28cbd16b3c88c6b20b6c624c7dea00f0b01f2704dd5fac1",
+        "bytes": 2446,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/place-thud_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "add9c1c59670370dd84be17b685025cbaa168bf3220c65a79eeeaf89e44f9738",
+        "bytes": 2699,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/stamp_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "bb90378644688478b5a34baa221aa69bc57143747c6008d6c5b6b1d7179810f1",
+        "bytes": 3568,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/stamp_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "e581ba02b6123576d2161e202d28535c5276346cbade46d115190ae7dee4565a",
+        "bytes": 3391,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/tape-tick_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "6cd60f3c8a11fbfbb5031e8fb0843ee604f3a102a67b1fb62b5da8656ee78257",
+        "bytes": 1071,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/tape-tick_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "b2aa0ef4e169985b1193d12c8613335ab574fccc998ce54ca3c55d5b946814c5",
+        "bytes": 1081,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/tape-tick_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "43ba2fc3582dccd00a22e959cfe01632d811e4394b359731401ea7a067b4ee3b",
+        "bytes": 1068,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/try-again.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "94e28a51910ad6bbebeb0ba07bc82d7258656270fb96b497e6436188164cab30",
+        "bytes": 7814,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/ui-tap_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "fa8100fa22c5ae860d3b96c6fd386ddb45d9cdb984be0b0e4f0d49802ba24a39",
+        "bytes": 1089,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/ui-tap_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "a0ae71d3f7af0e1658f0e2bb47b008f27739113dfaf7e82461363a873d521e77",
+        "bytes": 1103,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/ui-tap_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": ".claude/skills/masal-sfx/presets/core.json",
+        "recipesSha256": "a43d738efd3022a1733b7836559b660ac618acce013779c0979ec529989b6196",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "eb526de5cca5b26c621f8b1dd19fffe0781cfbdf32e155731cba00f4d9af9e0e",
+        "bytes": 1088,
+        "at": "2026-12-19T23:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
     }
   ]
 }
