@@ -32,3 +32,13 @@ Yerel kopya: `vendor/game-anything` (gitignore; `scripts/fetch-upstream.sh` ile 
 | `ga publish`, GameHub, `.github/workflows` | 6f511d4 | MIT | — | not-applicable | Public katalog yayını ve GitHub Actions proje kuralı gereği kullanılmaz | — |
 | `ga assets gen`/görsel üretim sağlayıcıları | 6f511d4 | MIT | — | pending review | Ücretli sağlayıcı riski; yalnız ücretsiz/yerel yollar | Asset üretimi ayrı görev (M02-T07) |
 | `harness/agent-api` (RL baselines) | 6f511d4 | MIT | — | adapt (QA) | Oyun dengesini ve rastgele denemeyle ustalık verilmediğini ölçmek için | "rastgele oyuncu ustalık alamaz" testi |
+
+## 3D motoru — sahip kararı 2026-12-19
+- **3D motoru: Three.js (MIT) — sahip kararı 2026-12-19.** DEVICE_PROFILE'daki "gerekçeli boşluk analizi" şartı bu kayıtla karşılanır.
+- Upstream `6f511d4` 3D desteği (yerel `vendor/game-anything` incelendi):
+  - `ga.schema.json` `look.dimension`: `2d | 2.5d | 3d`.
+  - Three.js starter'ları: `modes/guided/starters/3d`, `diorama`, `scene`, `realtime` (CHANGELOG: prosedürel prop, ışık, fizik yardımcıları); Three.js **r187** paket içinde (`vendor/`, NOTICES).
+  - 3D şablonlar: `modes/guided/templates/balance-3d` (tork/denge — Fen kaldıraç/kuvvet için aday), `traffic-3d`.
+  - `ga assets blender` (GLB + inceleme görselleri), `ga build` (Godot/Unity dışa aktarma — kapsam dışı: yalnız Android PWA).
+- Karar: MASAL 3D katmanı önce upstream 3D starter + r187'yi yeniden kullanır (`reuse/adapt`); yalnız eksikler (tablet kalite kademeleri, dokunma vekilleri, 2D yedek, MASAL köprüsü) eklenir. Sürüm sabit, paket içinde (CDN yok), manifestte lisans + sha256.
+- Bekleyen: `ga validate` render denetiminin WebGL tuvaliyle çalıştığının pilotta doğrulanması; SM-X810 FPS ölçümü (gerçek cihaz).

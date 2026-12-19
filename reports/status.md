@@ -72,3 +72,8 @@
 - Açık: öğretmen/uzman olgu ve "kısmen" karar incelemesi (her LEVEL_LISTESI raporunda listelendi); `curriculum/grade-06/outcomes/TR.json` 10 hatalı açıklama; verify-games "world" kapısı (önceden de başarısız).
 - Gerçek öğrenci, öğretmen ve SM-X810 doğrulaması YAPILMADI; planlar içerik tasarımıdır, oyun koduna bağlanmadı.
 - Sıradaki: G06-03-11 Kanıt Avcısı (şartname yazılıyor), sonra 04, 05, 03, 17, 18, 20, 16, 15, 14, 13, 08.
+
+## 2026-12-19 — Sahip kararları (görsel/3D)
+- codex-imagegen `profiles.json` `repositories` listesine MASAL-ACADEMY eklendi (yerel eklenti kopyası; `run.py doctor`: AUTH OK, canlı üretim denenmedi). **Eklenti güncellemesi bu satırı silebilir; üretimden önce kontrol et.**
+- 3D motoru Three.js (MIT); upstream 3D starter/şablonları ve Three.js r187 yeniden kullanılacak (`reports/upstream-reuse.md`).
+- Skill taslakları (yerel, commit edilmez): `.claude/skills/masal-art-bible/`, `.claude/skills/masal-3d-kit/` (ScrubBots oturumundan, düzeltildi).
