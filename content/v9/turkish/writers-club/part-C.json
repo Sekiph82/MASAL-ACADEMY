@@ -7467,13 +7467,13 @@
        },
        {
         "id": "b",
-        "text": "Tanıtıcı",
+        "text": "Tanıtıcı yapı",
         "error": "E_PURPOSE",
         "why": "İki meslek aynı ölçütlerle istenmiş; tanıtıcı kalıp tek birim içindir."
        },
        {
         "id": "c",
-        "text": "Öyküleyici",
+        "text": "Öyküleyici yapı",
         "error": "E_PURPOSE",
         "why": "Kartta başa gelen bir olay yok; iki mesleğin özellikleri var."
        }
@@ -10465,7 +10465,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Mısralar aynı uzunlukta okunur; şiir sürünün ağır ağır yürüyüşü gibi düzenli bir ritimle ilerler.",
+        "text": "Mısralar aynı uzunlukta okunur; şiir sürünün yürüyüşü gibi düzenli bir ritimle ilerler.",
         "correct": true
        },
        {
@@ -10476,7 +10476,7 @@
        },
        {
         "id": "c",
-        "text": "Mısraların anlamını daha kolay anlaşılır yapar, çünkü ölçü anlamdan doğar.",
+        "text": "Mısraların anlamını herkes için daha kolay anlaşılır yapar, çünkü ölçü mısraların anlamından doğar.",
         "error": "E_METER",
         "why": "Ölçü yalnız hece sayısından doğar; anlam ölçüyü belirlemez."
        }
@@ -10488,7 +10488,7 @@
       "options": [
        {
         "id": "a",
-        "text": "İlk dörtlük sabahı, ikinci dörtlük akşamı anlatır; her dörtlük ayrı bir an gibi okunur ve aralarında soluk alınır.",
+        "text": "İlk dörtlük sabahı, ikincisi akşamı anlatır; ikisi ayrı anlar gibi, arada soluk alınarak okunur.",
         "correct": true
        },
        {
@@ -10499,7 +10499,7 @@
        },
        {
         "id": "c",
-        "text": "Şiir tek dörtlükten oluştuğu için bir solukta okunur.",
+        "text": "Şiir aslında tek dörtlükten oluştuğu için baştan sona hiç ara vermeden, bir solukta okunur.",
         "error": "E_STANZA",
         "why": "Şiirde boşlukla ayrılmış dört mısralık iki küme vardır."
        }
@@ -10620,7 +10620,7 @@
        },
        {
         "id": "b",
-        "text": "Metni süslemek ve güzelleştirmek için kullanılmış.",
+        "text": "Metni süslemek ve okura daha güzel göstermek için kullanılmış; bilgi vermiyor.",
         "error": "E_EFFECT",
         "why": "Benzetme burada süs değil; okurun dansın işlevini kavramasını sağlıyor."
        },
@@ -10994,7 +10994,7 @@
       "options": [
        {
         "id": "a",
-        "text": "6-B'de 30 öğrenciden 24'ü bir dönemde bakım çizelgesinde en az bir kez görev aldı.",
+        "text": "6-B'de 30 öğrenciden 24'ü bakım çizelgesinde en az bir kez görev aldı.",
         "correct": true
        },
        {
@@ -11005,7 +11005,7 @@
        },
        {
         "id": "c",
-        "text": "6-B'de 30 öğrencinin 30'u bakımda görev aldı.",
+        "text": "6-B'de 30 öğrencinin 30'u da bir dönem boyunca bakım çizelgesinde görev aldı.",
         "error": "E_NUMBER",
         "why": "Karta göre 30 öğrenciden 24'ü görev aldı; sayı çarpıtılmış."
        },
@@ -11102,13 +11102,13 @@
        },
        {
         "id": "b",
-        "text": "Komşumuz yürümenin çok güzel olduğunu söyledi.",
+        "text": "Komşumuz, çocukların okula her sabah birlikte yürüyerek gitmesinin çok güzel ve sağlıklı olduğunu söyledi.",
         "error": "E_TESTIMONY",
         "why": "Sözün sahibi konunun uzmanı değil, adı ve görevi de belli değil."
        },
        {
         "id": "c",
-        "text": "Yürüyen grup, raylarda giden bir tren gibidir.",
+        "text": "Yürüyen grup, raylarda sırayla ilerleyen uzun bir tren gibidir; herkes arka arkaya gider.",
         "error": "E_FIT",
         "why": "Bu benzetme fikrin işe yarayıp yaramadığını göstermiyor; soruya cevap değil."
        }
@@ -11257,13 +11257,13 @@
        },
        {
         "id": "b",
-        "text": "Araştırma teknesine",
+        "text": "Araştırma teknesine, 'çalışma yeri' yönüyle",
         "error": "E_RELATION",
         "why": "Laboratuvarda örnek inceleyen biyologdur; bilgi tekneyi değil, biyoloğun çalışmasını anlatır."
        },
        {
         "id": "c",
-        "text": "Konuya, 'yararı' yönüyle",
+        "text": "Konuya (deniz biyoloğu), 'sağladığı yarar' yönüyle",
         "error": "E_ASPECT",
         "why": "4. cümle bir yarar değil, biyoloğun nasıl çalıştığını anlatır."
        }
@@ -11327,18 +11327,18 @@
       "options": [
        {
         "id": "a",
-        "text": "8 mısra, 2 dörtlük; mısraların hece sayıları farklı (10, 7, 15, 6 …), bu yüzden hece ölçüsü yok.",
+        "text": "8 mısra, 2 dörtlük; hece sayıları farklı (10, 7, 15, 6 …), bu yüzden ölçü yok.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "8 mısra, 2 dörtlük; her dörtlükte dört mısra olduğu için ölçü var.",
+        "text": "8 mısra, 2 dörtlük; her dörtlükte dört mısra olduğu için şiirde hece ölçüsü var.",
         "error": "E_METER",
         "why": "Ölçü dörtlükteki mısra sayısından değil, mısraların hece sayılarının eşitliğinden doğar."
        },
        {
         "id": "c",
-        "text": "6 mısra, çünkü 'Bekliyor' ve 'Biri gülümsüyor' tek sözcüklük ya da kısa satırlardır.",
+        "text": "6 mısra var, çünkü 'Bekliyor' ve 'Biri gülümsüyor' tek sözcüklük ya da çok kısa satırlardır, sayılmaz.",
         "error": "E_LINE",
         "why": "Kısa da olsa her satır bir mısradır; şiirde sekiz mısra var."
        }
@@ -11350,18 +11350,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Uzun ve kısa mısralar art arda gelir; okuyuş düzenli bir vuruşla değil, konuşur gibi ilerler ve 'Bekliyor' gibi kısa mısralarda durulur.",
+        "text": "Uzun ve kısa mısralar art arda gelir; okuyuş konuşur gibi ilerler, 'Bekliyor' gibi kısa mısralarda durulur.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Uzun mısralar şiirin daha önemli olduğunu gösterir.",
+        "text": "Uzun mısralar şiirin daha önemli yerlerini, kısa mısralar ise önemsiz yerlerini gösterir.",
         "error": "E_FORMLINK",
         "why": "Mısra uzunluğu önem göstermez; okuyuşun ritmini etkiler."
        },
        {
         "id": "c",
-        "text": "Hece sayıları farklı olduğu için şiir okunamaz.",
+        "text": "Hece sayıları farklı olduğu için şiir düzgün okunamaz; okur her mısrada takılıp şiiri akıcı biçimde okuyamaz.",
         "error": "E_FORMLINK",
         "why": "Ölçüsüz şiir de okunur; yalnız eşit hecenin verdiği düzenli vuruş yoktur."
        }

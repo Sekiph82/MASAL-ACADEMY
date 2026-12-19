@@ -3255,7 +3255,7 @@
        },
        {
         "id": "b",
-        "text": "Yazıyı süslüyor; içerikle bir ilgisi yok.",
+        "text": "Yazıyı yalnızca süslüyor ve güzelleştiriyor; anlatılan içerikle bir ilgisi yok.",
         "error": "E_EFFECT",
         "why": "Sünger benzetmesi serinliğin nasıl oluştuğunu açıklıyor; içerikle doğrudan ilgili."
        },
@@ -5013,7 +5013,7 @@
        },
        {
         "id": "b",
-        "text": "Usta Hatice Ateş’in sözüne ikinci bir tanık ekliyor.",
+        "text": "Usta Hatice Ateş’in sözüne, aynı şeyi söyleyen ikinci bir tanık ekliyor.",
         "error": "E_EFFECT",
         "why": "3. cümlede tanık yok; katkı, sayının gösterdiği sıklıktır."
        },
@@ -6584,13 +6584,13 @@
        },
        {
         "id": "b",
-        "text": "Aileler 34 farklı ülkeden eşya getirecek.",
+        "text": "Aileler 34 farklı ülkeden getirdikleri birer el yapımı eşyayı sergi için ödünç vermeye söz verdi.",
         "error": "E_NUMBER",
         "why": "Kartta 34 eşya sayısı, 12 ise ülke ya da yöre sayısı; satırları karıştırmak veriyi çarpıtır."
        },
        {
         "id": "c",
-        "text": "Üç vitrin dolusu yüzlerce eşya hazır.",
+        "text": "Üç vitrin dolusu, yüzlerce el yapımı eşya şimdiden hazır ve bekliyor.",
         "error": "E_NUMBER",
         "why": "Kartta “yüzlerce” yok; 34 eşya var. Uydurma sayı kullanılamaz."
        }
@@ -6757,12 +6757,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Şehirdeki 5 müzenin 5’i de hafta sonu açık; 3’ü evimize otobüsle yarım saatten yakın.",
+        "text": "5 müzenin 5’i de hafta sonu açık; 3’ü evimize otobüsle yarım saatten yakın.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Şehirde 5 etnografya müzesi var ve hepsi evimizin yanında.",
+        "text": "Şehirde 5 etnografya müzesi var; hepsi hafta sonu açık ve hepsi evimizin hemen yanı başında.",
         "error": "E_NUMBER",
         "why": "Kartta 5 “etnografya ve kent müzesi” var; yakın olan yalnız 3’ü."
        },
@@ -8481,13 +8481,13 @@
        },
        {
         "id": "b",
-        "text": "Atölyeye 57 ziyaretçi uğradı.",
+        "text": "Atölyeye gün boyunca 57 ziyaretçi uğradı.",
         "error": "E_FIT",
         "why": "Ziyaretçi sayısı emeği göstermiyor; soru “ne kadar emek?”."
        },
        {
         "id": "c",
-        "text": "12 öğrenci saatlerce, kilolarca irmik ovaladı.",
+        "text": "12 öğrenci saatlerce durmadan, kilolarca irmiği elleriyle ovaladı.",
         "error": "E_NUMBER",
         "why": "Kartta 40 dakika ve 2 kilogram yazıyor; “saatlerce, kilolarca” sayıyı büyütür."
        }
@@ -8638,7 +8638,7 @@
        },
        {
         "id": "c",
-        "text": "Betimleme paragrafı: tortillanın görüntüsü ve kokusu canlandırılır.",
+        "text": "Betimleme paragrafı: tortillanın görüntüsü ve kokusu, okur oradaymış gibi canlandırılır.",
         "error": "E_PURPOSE",
         "why": "Yalnız görüntü ve koku tortillanın kökenini, malzemesini, nasıl yenildiğini anlatmaz; sipariş iki-üç paragraf ve düzenli bilgi istiyor."
        }
@@ -9116,12 +9116,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Açıklama paragrafı: bir şeyin neden ve nasıl olduğu bilgi verilerek anlatılır.",
+        "text": "Açıklama paragrafı: bir şeyin neden ve nasıl olduğu bilgiyle anlatılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Öyküleme paragrafı: fuarda ekmek pişirirken yaşanan bir olay anlatılır.",
+        "text": "Öyküleme paragrafı: fuarda ekmek pişirirken başımızdan geçen bir olay anlatılır.",
         "error": "E_PURPOSE",
         "why": "Ziyaretçiler bir olay değil, kabarmanın nedenini ve nasıl olduğunu soruyor."
        },
@@ -9133,7 +9133,7 @@
        },
        {
         "id": "d",
-        "text": "Betimleme paragrafı: fırından çıkan ekmeğin kokusu ve görüntüsü canlandırılır.",
+        "text": "Betimleme paragrafı: fırından yeni çıkan ekmeğin kokusu ve görüntüsü canlandırılır.",
         "error": "E_PURPOSE",
         "why": "Koku ve görüntü kabarmanın nedenini açıklamaz."
        }
@@ -10058,12 +10058,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Denemeye katılan 22 öğrenciden 20’si yeni bir arkadaş edindiğini söyledi; 18’i dönem boyunca en az üç mektup yazdı.",
+        "text": "22 öğrenciden 20’si yeni arkadaş edindiğini söyledi; 18’i dönemde en az üç mektup yazdı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "22 öğrencinin hepsi yeni arkadaş edindi.",
+        "text": "Denemeye katılan 22 öğrencinin hepsi yeni arkadaş edindi ve her biri dönem boyunca üç mektup yazdı.",
         "error": "E_NUMBER",
         "why": "Kartta 22 öğrenciden 20’si yazıyor; “hepsi” çarpıtmadır."
        },
@@ -10229,12 +10229,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Deneyen 15 aileden 12’si unutulan işlerin azaldığını söyledi; 14’ünde panoya en az bir teşekkür notu yazıldı.",
+        "text": "15 aileden 12’si unutulan işlerin azaldığını söyledi; 14’ünde panoya en az bir teşekkür notu yazıldı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "15 ailenin hepsinde unutulan işler bitti.",
+        "text": "Panoyu deneyen 15 ailenin hepsinde unutulan işler tamamen bitti ve her aile panoya mutlaka teşekkür notu yazdı.",
         "error": "E_NUMBER",
         "why": "Kartta 15 aileden 12’si “azaldı” diyor; “hepsi” ve “bitti” veriyi çarpıtır."
        },
@@ -10416,12 +10416,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş iki haberleşme aracını yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -10674,12 +10674,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş kalemi ve daktiloyu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -10931,12 +10931,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş ulak ile posta güvercinini yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -11184,12 +11184,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş kâğıt harita ile ekrandaki haritayı yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -11436,12 +11436,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş afiş ile broşürü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -11677,12 +11677,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş iki davetiye türünü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -11881,12 +11881,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Denemeden önceki gün 30 öğrenciden 14’ü, beşinci sabah ise 25’i birine selam verdi (sınıf denemesi).",
+        "text": "Denemeden önce 30 öğrenciden 14’ü, beşinci sabah 25’i selam verdi (sınıf denemesi).",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Beş sabah sonunda sınıftaki herkes selam veriyordu.",
+        "text": "Denemenin beşinci sabahında 30 kişilik sınıfta herkes, en sessizler bile, selam veriyordu (sınıf denemesi).",
         "error": "E_NUMBER",
         "why": "Kartta beşinci sabah 30 öğrenciden 25’i yazıyor; “herkes” sayıyı çarpıtır."
        },
@@ -11915,7 +11915,7 @@
        },
        {
         "id": "c",
-        "text": "Sıra arkadaşının “Bence de güzel.” sözü",
+        "text": "Sıra arkadaşının “Bence de çok güzel.” sözü",
         "error": "E_TESTIMONY",
         "why": "Sıra arkadaşı bu konunun uzmanı değil; sözü de bir bilgi vermiyor."
        }
@@ -12049,12 +12049,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş tellal ile gazeteyi yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -12249,12 +12249,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Öyküleyici yapı: olay serim, düğüm ve çözüm gözleriyle, kişi, yer ve zaman belirtilerek anlatılır.",
+        "text": "Öyküleyici yapı: olay kişi, yer ve zamanıyla serim, düğüm ve çözüm gözlerinde anlatılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Karşılaştırma-zıtlık yapısı: iki sınıfın mektupları yan yana konur.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki sınıfın yazdığı mektuplar aynı ölçütlerde yan yana konur, farklar gösterilir.",
         "error": "E_PURPOSE",
         "why": "Bülten o gün yaşananları istiyor; karşılaştırma olayları anlatmaz."
        },
@@ -12417,12 +12417,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Geçen dönem mektup yazan 42 öğrenciden 35’i cevap mektubu aldı (kulüp kaydı).",
+        "text": "Geçen dönem 42 öğrenciden 35’i cevap mektubu aldı (kulüp kaydı).",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Mektup yazan 42 öğrencinin hepsine cevap geldi.",
+        "text": "Geçen dönem mektup yazan 42 öğrencinin hepsine birer cevap mektubu geldi.",
         "error": "E_NUMBER",
         "why": "Kayıtta 42 öğrenciden 35’i cevap aldı; “hepsi” çarpıtmadır."
        },
@@ -12567,12 +12567,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş iki duyuru yolunu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -12601,7 +12601,7 @@
        },
        {
         "id": "b",
-        "text": "40 öğrencinin 53’ü duyuruları okuyor.",
+        "text": "Meclis anketine göre 40 öğrencinin 53’ü hem bülteni hem de ekrandaki duyuruları her gün düzenli olarak okuyor.",
         "error": "E_NUMBER",
         "why": "31 ve 22 aynı öğrencilerden gelen iki ayrı cevap; toplanamaz, 40’ı da aşamaz."
        },

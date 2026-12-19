@@ -2320,7 +2320,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Telaş'ın sayfası hatalı: Sipariş 'nasıl' ve 'neden' soruyor; Telaş bir olay anlatmaya başladığı için öyküleme kalıbını seçmiş.",
+        "text": "Telaş'ın sayfası hatalı: Sipariş 'nasıl' ve 'neden' soruyor; Telaş ise öyküleme kalıbını seçmiş.",
         "correct": true
        },
        {
@@ -2331,7 +2331,7 @@
        },
        {
         "id": "c",
-        "text": "İki sayfa da doğru: Bilmece çözmek de bir olaydır, öyküleme olur.",
+        "text": "İki sayfa da doğru: Bilmece çözmek de başımızdan geçen bir olaydır, bu yüzden öyküleme olur.",
         "error": "E_PURPOSE",
         "why": "Sipariş bir bilmece akşamında olanları değil, bir bilmecenin nasıl çözüldüğünü ve ipuçlarının neden tek tek okunduğunu soruyor. Bu, açıklama kalıbının 'nasıl' ve 'neden' gözleridir."
        }
@@ -3447,7 +3447,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Telaş'ın sayfası: 'Konu' gözüne bir günün başlangıcını anlatan cümle girmiş, 'neden' gözü ise boş.",
+        "text": "Telaş'ın sayfası: 'Konu' gözüne günün başlangıcını anlatan cümle girmiş, 'neden' gözü boş.",
         "correct": true
        },
        {
@@ -3458,7 +3458,7 @@
        },
        {
         "id": "c",
-        "text": "Süs'ün sayfası: Açıklama paragrafında 'çünkü' ile kurulan cümle olmaz.",
+        "text": "Süs'ün sayfası: Açıklama paragrafında 'çünkü' ile kurulan bir cümleye hiç yer olmaz.",
         "error": "E_PTYPE",
         "why": "'Neden' gözü tam da 'çünkü' ile gelen sebeple dolar; Süs'ün sayfası açıklama kalıbına uygun."
        }
@@ -5608,18 +5608,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı olduğu için şiirde hece ölçüsü yok.",
+        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı, bu yüzden hece ölçüsü yok.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Sekiz mısra, iki dörtlük; şiir dörtlüklerden oluştuğu için ölçülüdür.",
+        "text": "Sekiz mısra, iki dörtlük; şiir düzenli dörtlüklerden oluştuğu için hece ölçüsüyle yazılmıştır.",
         "error": "E_METER",
         "why": "Dörtlük düzeni ölçü değildir. Ölçü için bütün mısraların hece sayısı eşit olmalı; burada 7, 9, 7, 11… diye değişiyor."
        },
        {
         "id": "c",
-        "text": "Yedi mısra var; 'Sessizce.' tek sözcük olduğu için mısra sayılmaz.",
+        "text": "Yedi mısra var; 'Sessizce.' tek sözcük olduğu için ayrı bir mısra sayılmaz.",
         "error": "E_LINE",
         "why": "Tek sözcükten oluşan satır da bir mısradır; şiirde sekiz satır, sekiz mısra var."
        }
@@ -5796,7 +5796,7 @@
        },
        {
         "id": "c",
-        "text": "İki mısra var, çünkü mâni iki cümleden oluşuyor.",
+        "text": "İki mısra var, çünkü mâni iki cümleden oluşuyor ve her cümle bir mısradır.",
         "error": "E_LINE",
         "why": "Cümleler ikişer satıra yayılmış; her satır bir mısradır, mânide dört mısra var."
        }
@@ -8549,12 +8549,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı (8, 8, 8, 8, 9, 11, 7, 7) olduğu için şiirde hece ölçüsü yok.",
+        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı (8, 8, 8, 8, 9, 11, 7, 7), ölçü yok.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Sekiz mısra, iki dörtlük; ilk dörtlük sekiz hece olduğu için sekizli hece ölçüsü var.",
+        "text": "Sekiz mısra, iki dörtlük; ilk dörtlükteki dört mısra da sekiz hece olduğu için sekizli hece ölçüsü var.",
         "error": "E_METER",
         "why": "Ölçü bütün mısralara bakılarak verilir; ikinci dörtlükte 9, 11, 7, 7 hece var."
        },

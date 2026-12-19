@@ -160,9 +160,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.Y.6.3
 - **Kanıt:** cümle [1, 2, 3, 5] (0 = başlık; 100+ = ikinci metin) — “eskiden okuma yazma bilenlerin az olması”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı sayfa) · secim
-    - ✔ Telaş'ın sayfası hatalı: Sipariş 'nasıl' ve 'neden' soruyor; Telaş bir olay anlatmaya başladığı için öyküleme kalıbını seçmiş.
+    - ✔ Telaş'ın sayfası hatalı: Sipariş 'nasıl' ve 'neden' soruyor; Telaş ise öyküleme kalıbını seçmiş.
     - ✘ Süs'ün sayfası hatalı: Betimleme kalıbında bilmece kutusunun rengi ve sesi anlatılmaz. — `E_PTYPE`: Bilmece kutusunun rengi, dokusu, açılırken çıkardığı ses tam da betimlemenin duyu gözleridir; Süs'ün siparişi kutuyu canlandırmak istiyor. Süs'ün sayfası doğru.
-    - ✘ İki sayfa da doğru: Bilmece çözmek de bir olaydır, öyküleme olur. — `E_PURPOSE`: Sipariş bir bilmece akşamında olanları değil, bir bilmecenin nasıl çözüldüğünü ve ipuçlarının neden tek tek okunduğunu soruyor. Bu, açıklama kalıbının 'nasıl' ve 'neden' gözleridir.
+    - ✘ İki sayfa da doğru: Bilmece çözmek de başımızdan geçen bir olaydır, bu yüzden öyküleme olur. — `E_PURPOSE`: Sipariş bir bilmece akşamında olanları değil, bir bilmecenin nasıl çözüldüğünü ve ipuçlarının neden tek tek okunduğunu soruyor. Bu, açıklama kalıbının 'nasıl' ve 'neden' gözleridir.
     - _Gösterilen — Telaş:_ Kalıp: öyküleme paragrafı. İlk cümleler: 'Geçen akşam Defne bize bir bilmece sordu. Önce hepimiz sustuk, sonra Orhan bir cevap söyledi.'
     - _Gösterilen — Süs:_ Kalıp: betimleme paragrafı. İlk cümleler: 'Bilmece kutumuz kırmızı kadifeyle kaplı, küçük bir sandıktır. Kapağı açılırken hafifçe gıcırdar; içinden mürekkep kokan kâğıtlar çıkar.'
   - Adım 2 (Kalıp seçimi) · secim
@@ -386,9 +386,9 @@ Tema: 1 Dilimizin Zenginliği · Kodlar: T.Y.6.3
 - **Kanıt:** cümle [1, 2, 3] (0 = başlık; 100+ = ikinci metin) — “aynı hızla sallar”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Hatalı göz) · secim
-    - ✔ Telaş'ın sayfası: 'Konu' gözüne bir günün başlangıcını anlatan cümle girmiş, 'neden' gözü ise boş.
+    - ✔ Telaş'ın sayfası: 'Konu' gözüne günün başlangıcını anlatan cümle girmiş, 'neden' gözü boş.
     - ✘ Telaş'ın sayfası: 'Nasıl' gözündeki adımlar fazla uzun. — `E_SLOT`: 'Nasıl' gözündeki adımlar doğru ve sırayla dizilmiş; uzunluk hata değildir. Hata konu gözünde ve boş kalan 'neden' gözünde.
-    - ✘ Süs'ün sayfası: Açıklama paragrafında 'çünkü' ile kurulan cümle olmaz. — `E_PTYPE`: 'Neden' gözü tam da 'çünkü' ile gelen sebeple dolar; Süs'ün sayfası açıklama kalıbına uygun.
+    - ✘ Süs'ün sayfası: Açıklama paragrafında 'çünkü' ile kurulan bir cümleye hiç yer olmaz. — `E_PTYPE`: 'Neden' gözü tam da 'çünkü' ile gelen sebeple dolar; Süs'ün sayfası açıklama kalıbına uygun.
     - _Gösterilen — Telaş:_ Konu gözü: 'Teneffüste bahçeye çıktık.' Nasıl gözü: 'Önce hepimiz yuvarlak olduk. Biri tekerleme söyleyip her hecede bir arkadaşını gösterdi. Tekerleme kimde biterse o ebe oldu.' Neden gözü: (boş)
     - _Gösterilen — Süs:_ Konu gözü: 'Tekerlemeyle ebe seçmek, oyunlarda ebenin kim olacağına karar vermenin eski bir yoludur.' Nasıl gözü: 'Oyuncular yuvarlak olur; biri tekerlemeyi söylerken her hecede bir arkadaşını gösterir. Son hece kime denk gelirse o ebe olur.' Neden gözü: 'Bu yol kullanılır, çünkü seçim şansa bırakılır ve kimse haksızlık yapıldığını düşünmez.'
   - Adım 2 (Dizgi) · yazma
@@ -771,9 +771,9 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.17
       - ✘ mısra 8 2 hece sayılır — `E_SYLLABLE`: Ses-siz-ce: üç hece; içinde üç ünlü var (e, i, e).
       - ✘ dörtlükler [[1, 2, 3, 4, 5, 6, 7, 8]] — `E_STANZA`: Dördüncü mısradan sonra boşluk var; şiir iki dörtlüktür.
   - Adım 2 (Biçim) · secim
-    - ✔ Sekiz mısra, iki dörtlük; hece sayıları farklı olduğu için şiirde hece ölçüsü yok.
-    - ✘ Sekiz mısra, iki dörtlük; şiir dörtlüklerden oluştuğu için ölçülüdür. — `E_METER`: Dörtlük düzeni ölçü değildir. Ölçü için bütün mısraların hece sayısı eşit olmalı; burada 7, 9, 7, 11… diye değişiyor.
-    - ✘ Yedi mısra var; 'Sessizce.' tek sözcük olduğu için mısra sayılmaz. — `E_LINE`: Tek sözcükten oluşan satır da bir mısradır; şiirde sekiz satır, sekiz mısra var.
+    - ✔ Sekiz mısra, iki dörtlük; hece sayıları farklı, bu yüzden hece ölçüsü yok.
+    - ✘ Sekiz mısra, iki dörtlük; şiir düzenli dörtlüklerden oluştuğu için hece ölçüsüyle yazılmıştır. — `E_METER`: Dörtlük düzeni ölçü değildir. Ölçü için bütün mısraların hece sayısı eşit olmalı; burada 7, 9, 7, 11… diye değişiyor.
+    - ✘ Yedi mısra var; 'Sessizce.' tek sözcük olduğu için ayrı bir mısra sayılmaz. — `E_LINE`: Tek sözcükten oluşan satır da bir mısradır; şiirde sekiz satır, sekiz mısra var.
   - Adım 3 (Gerekçe) · yazma
     - **Alanlar:** Şiirde ölçü var mı? Kararını cetveldeki sayılarla açıkla.
     - **Örnek cevap:** Şiirde hece ölçüsü yok. Mısraların hece sayıları birbirinden farklı: ilk mısra 7, ikinci mısra 9, dördüncü mısra 11, son mısra ise yalnız 3 hece. Ölçü için bütün mısraların hece sayısı eşit olmalıydı.
@@ -804,7 +804,7 @@ Tema: 2 Bağımsızlık Yolu · Kodlar: T.O.6.17
   - Adım 2 (Biçim) · secim
     - ✔ Dört mısra, bir dörtlük; her mısra yedi hece: yedili hece ölçüsü.
     - ✘ Dört mısra, iki dörtlük; her mısra yedi hece. — `E_STANZA`: Dörtlük dört mısralık kümedir; dört mısralık mâni tek dörtlüktür.
-    - ✘ İki mısra var, çünkü mâni iki cümleden oluşuyor. — `E_LINE`: Cümleler ikişer satıra yayılmış; her satır bir mısradır, mânide dört mısra var.
+    - ✘ İki mısra var, çünkü mâni iki cümleden oluşuyor ve her cümle bir mısradır. — `E_LINE`: Cümleler ikişer satıra yayılmış; her satır bir mısradır, mânide dört mısra var.
   - Adım 3 (Söyleyiş) · yazma
     - **Alanlar:** Velilere not: Mâninin biçimi (hece sayısı, dörtlük) okunuşunu nasıl etkiliyor?
     - **Örnek cevap:** Mâninin dört mısrası da yedi hecedir. Hece sayıları eşit ve kısa olduğu için mâni düzenli, kısa vuruşlarla okunur; herkes aynı anda başlayıp aynı anda bitirebilir. Mâni tek bir dörtlük olduğu için de kısa sürer, kolay ezberlenir ve bir solukta söylenir.
@@ -1312,8 +1312,8 @@ Okulumuzda bayramdan önce sınıflar ve koridorlar bayraklarla süslenir. Bayra
       - ✘ mısra 6 10 hece sayılır — `E_SYLLABLE`: Ar-dı-na (3) ka-dar (2) a-çıl-dı (3) her-ke-se (3) = 11.
       - ✘ dörtlükler [[1, 2, 3, 4, 5, 6, 7, 8]] — `E_STANZA`: Dördüncü mısradan sonra boşluk var; şiir iki dörtlüktür.
   - Adım 2 (Biçim) · secim
-    - ✔ Sekiz mısra, iki dörtlük; hece sayıları farklı (8, 8, 8, 8, 9, 11, 7, 7) olduğu için şiirde hece ölçüsü yok.
-    - ✘ Sekiz mısra, iki dörtlük; ilk dörtlük sekiz hece olduğu için sekizli hece ölçüsü var. — `E_METER`: Ölçü bütün mısralara bakılarak verilir; ikinci dörtlükte 9, 11, 7, 7 hece var.
+    - ✔ Sekiz mısra, iki dörtlük; hece sayıları farklı (8, 8, 8, 8, 9, 11, 7, 7), ölçü yok.
+    - ✘ Sekiz mısra, iki dörtlük; ilk dörtlükteki dört mısra da sekiz hece olduğu için sekizli hece ölçüsü var. — `E_METER`: Ölçü bütün mısralara bakılarak verilir; ikinci dörtlükte 9, 11, 7, 7 hece var.
     - ✘ Sekiz mısra, iki dörtlük; Cumhuriyeti anlattığı için ölçülüdür. — `E_METER`: Konu ölçüyü belirlemez; yalnız hece sayılarının eşitliği belirler.
   - Adım 3 (Biçim) · yazma
     - **Alanlar:** Editöre not: Şiirde ölçü var mı? Kararını sayılarla açıkla; en uzun mısranın okunuşa katkısını yaz.
@@ -1419,7 +1419,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.18
     - ✘ Tanımlama — `E_WAY`: Cümle “Kerpiç nedir?” sorusunu cevaplamıyor; duvarın nasıl çalıştığını bir benzerlikle anlatıyor.
   - Adım 2 (Katkı) · secim
     - ✔ Duvarın sıcağı nasıl tuttuğunu tanıdık bir eşyayla göz önüne getiriyor.
-    - ✘ Yazıyı süslüyor; içerikle bir ilgisi yok. — `E_EFFECT`: Sünger benzetmesi serinliğin nasıl oluştuğunu açıklıyor; içerikle doğrudan ilgili.
+    - ✘ Yazıyı yalnızca süslüyor ve güzelleştiriyor; anlatılan içerikle bir ilgisi yok. — `E_EFFECT`: Sünger benzetmesi serinliğin nasıl oluştuğunu açıklıyor; içerikle doğrudan ilgili.
     - ✘ Kerpicin hangi maddelerden yapıldığını öğretiyor. — `E_EFFECT`: Bu, 2. cümlenin (tanımlamanın) katkısı; 3. cümle malzemeyi değil duvarın çalışmasını anlatıyor.
   - 🖨 **Kalıp** (düşünceyi geliştirme):
     - [0] düşünce: “Kerpiç, sıcak ve kuru bölgelerde serin bir ev kurmanın akıllıca bir yoludur” (cümle 1)
@@ -1745,7 +1745,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.18
     - ✘ 3. cümle: 20 kilimden 14’ü — `E_WAY`: Bu bir sayım; sözü aktarılan bir kişi yok. Sayısal veri çekmecesine girer.
   - Adım 2 (Katkı) · secim
     - ✔ Bereket dileğinin kilimlerde ne kadar sık işlendiğini sayıyla gösterip düşünceyi güçlendiriyor.
-    - ✘ Usta Hatice Ateş’in sözüne ikinci bir tanık ekliyor. — `E_EFFECT`: 3. cümlede tanık yok; katkı, sayının gösterdiği sıklıktır.
+    - ✘ Usta Hatice Ateş’in sözüne, aynı şeyi söyleyen ikinci bir tanık ekliyor. — `E_EFFECT`: 3. cümlede tanık yok; katkı, sayının gösterdiği sıklıktır.
     - ✘ Kilimlerin renklerini göz önüne getiriyor. — `E_EFFECT`: Sayı renkten değil, desenin kaç kilimde bulunduğundan söz ediyor.
   - 🖨 **Kalıp** (düşünceyi geliştirme):
     - [0] düşünce: “Kilim, dokuyan kişinin dileklerini desenlerle anlatan bir el sanatıdır” (cümle 1)
@@ -2044,8 +2044,8 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.K.6.19
     - ✘ Bir meclis üyesinin “Koridor çok kalabalık olur.” sözü — `E_FIT`: Bu söz önerini desteklemiyor; ayrıca konuşan kişi el sanatlarının uzmanı değil.
   - Adım 2 (Sayı) · secim
     - ✔ Aileler 12 farklı ülke ya da yöreden 34 el yapımı eşya ödünç vermeye söz verdi.
-    - ✘ Aileler 34 farklı ülkeden eşya getirecek. — `E_NUMBER`: Kartta 34 eşya sayısı, 12 ise ülke ya da yöre sayısı; satırları karıştırmak veriyi çarpıtır.
-    - ✘ Üç vitrin dolusu yüzlerce eşya hazır. — `E_NUMBER`: Kartta “yüzlerce” yok; 34 eşya var. Uydurma sayı kullanılamaz.
+    - ✘ Aileler 34 farklı ülkeden getirdikleri birer el yapımı eşyayı sergi için ödünç vermeye söz verdi. — `E_NUMBER`: Kartta 34 eşya sayısı, 12 ise ülke ya da yöre sayısı; satırları karıştırmak veriyi çarpıtır.
+    - ✘ Üç vitrin dolusu, yüzlerce el yapımı eşya şimdiden hazır ve bekliyor. — `E_NUMBER`: Kartta “yüzlerce” yok; 34 eşya var. Uydurma sayı kullanılamaz.
   - Adım 3 (Prova) · kayit
     - 🎙 yerel kayıt (cihazda kalır)
     - **Alanlar:** Konuşmanı kaydet: önerini söyle, Deniz’in iki sorusuna tanık ve sayıyla, kaynaklarını belirterek cevap ver.
@@ -2079,8 +2079,8 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.K.6.19
     - ✘ Komşunun “Müzeler sıkıcıdır.” sözü — `E_FIT`: Bu söz önerini desteklemiyor; komşu müze konusunun uzmanı da değil.
     - ✘ “Bilim insanları müzelerin faydalı olduğunu kanıtlamış.” — `E_TESTIMONY`: Hangi bilim insanı, hangi görevle? Adı ve görevi olmayan söz tanık olamaz.
   - Adım 2 (Sayı) · secim
-    - ✔ Şehirdeki 5 müzenin 5’i de hafta sonu açık; 3’ü evimize otobüsle yarım saatten yakın.
-    - ✘ Şehirde 5 etnografya müzesi var ve hepsi evimizin yanında. — `E_NUMBER`: Kartta 5 “etnografya ve kent müzesi” var; yakın olan yalnız 3’ü.
+    - ✔ 5 müzenin 5’i de hafta sonu açık; 3’ü evimize otobüsle yarım saatten yakın.
+    - ✘ Şehirde 5 etnografya müzesi var; hepsi hafta sonu açık ve hepsi evimizin hemen yanı başında. — `E_NUMBER`: Kartta 5 “etnografya ve kent müzesi” var; yakın olan yalnız 3’ü.
     - ✘ Şehirde sayısız müze var. — `E_NUMBER`: Kartta müze sayısı 5; “sayısız” uydurma bir sayıdır.
   - Adım 3 (Prova) · kayit
     - 🎙 yerel kayıt (cihazda kalır)
@@ -2401,8 +2401,8 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.18, T.K.6.19, T.Y.6.3
     - ✘ Bir ziyaretçinin “Kokusu çok güzel.” sözü — `E_FIT`: Koku emeği kanıtlamıyor; konuşan kişi de mutfak uzmanı değil.
   - Adım 2 (Sayı) · secim
     - ✔ 12 öğrenci 2 kilogram irmiği 40 dakika ovaladı.
-    - ✘ Atölyeye 57 ziyaretçi uğradı. — `E_FIT`: Ziyaretçi sayısı emeği göstermiyor; soru “ne kadar emek?”.
-    - ✘ 12 öğrenci saatlerce, kilolarca irmik ovaladı. — `E_NUMBER`: Kartta 40 dakika ve 2 kilogram yazıyor; “saatlerce, kilolarca” sayıyı büyütür.
+    - ✘ Atölyeye gün boyunca 57 ziyaretçi uğradı. — `E_FIT`: Ziyaretçi sayısı emeği göstermiyor; soru “ne kadar emek?”.
+    - ✘ 12 öğrenci saatlerce durmadan, kilolarca irmiği elleriyle ovaladı. — `E_NUMBER`: Kartta 40 dakika ve 2 kilogram yazıyor; “saatlerce, kilolarca” sayıyı büyütür.
   - Adım 3 (Prova) · kayit
     - 🎙 yerel kayıt (cihazda kalır)
     - **Alanlar:** Konuşmanı kaydet: düşünceni söyle, ziyaretçinin iki sorusuna tanık ve sayıyla, kaynaklarını belirterek cevap ver.
@@ -2435,7 +2435,7 @@ Tema: 3 Farklı Dünyalar · Kodlar: T.O.6.18, T.K.6.19, T.Y.6.3
   - Adım 1 (Kalıp seçimi) · secim
     - ✔ Tanıtıcı metin: bir varlığın özellikleri yön yön, düzenli olarak sunulur.
     - ✘ Öyküleyici metin: fuarda yaşanan bir olay anlatılır. — `E_PURPOSE`: Sipariş okurun tortillayı tanımasını istiyor; fuarda yaşanan bir olay bunu sağlamaz.
-    - ✘ Betimleme paragrafı: tortillanın görüntüsü ve kokusu canlandırılır. — `E_PURPOSE`: Yalnız görüntü ve koku tortillanın kökenini, malzemesini, nasıl yenildiğini anlatmaz; sipariş iki-üç paragraf ve düzenli bilgi istiyor.
+    - ✘ Betimleme paragrafı: tortillanın görüntüsü ve kokusu, okur oradaymış gibi canlandırılır. — `E_PURPOSE`: Yalnız görüntü ve koku tortillanın kökenini, malzemesini, nasıl yenildiğini anlatmaz; sipariş iki-üç paragraf ve düzenli bilgi istiyor.
   - Adım 2 (Yön gözleri) · siniflama
     - **Köken** ← Meksika mutfağına ait
     - **Malzeme** ← mısır unundan, bugün buğday unundan da
@@ -2524,10 +2524,10 @@ Tortillanın içine fasulye, sebze ya da et konur ve ekmek dürülerek yenir.
 - **Kanıt:** cümle [1, 4, 5] (0 = başlık; 100+ = ikinci metin) — “neden ve nasıl kabarır”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kalıp seçimi) · secim
-    - ✔ Açıklama paragrafı: bir şeyin neden ve nasıl olduğu bilgi verilerek anlatılır.
-    - ✘ Öyküleme paragrafı: fuarda ekmek pişirirken yaşanan bir olay anlatılır. — `E_PURPOSE`: Ziyaretçiler bir olay değil, kabarmanın nedenini ve nasıl olduğunu soruyor.
+    - ✔ Açıklama paragrafı: bir şeyin neden ve nasıl olduğu bilgiyle anlatılır.
+    - ✘ Öyküleme paragrafı: fuarda ekmek pişirirken başımızdan geçen bir olay anlatılır. — `E_PURPOSE`: Ziyaretçiler bir olay değil, kabarmanın nedenini ve nasıl olduğunu soruyor.
     - ✘ Tanıtma paragrafı: ekmeğin rengi, biçimi, boyu sıralanır. — `E_PURPOSE`: Özellik sıralamak “neden kabarır?” sorusunu cevaplamaz.
-    - ✘ Betimleme paragrafı: fırından çıkan ekmeğin kokusu ve görüntüsü canlandırılır. — `E_PURPOSE`: Koku ve görüntü kabarmanın nedenini açıklamaz.
+    - ✘ Betimleme paragrafı: fırından yeni çıkan ekmeğin kokusu ve görüntüsü canlandırılır. — `E_PURPOSE`: Koku ve görüntü kabarmanın nedenini açıklamaz.
   - Adım 2 (Dizgi) · yazma
     - **Alanlar:** Soru panosu için “Ekmek hamuru neden ve nasıl kabarır?” sorusunu tek paragrafta cevapla.
     - **Örnek cevap:** Ekmek hamurunun kabarmasının nedeni mayadır. Maya, hamurdaki şekerle beslenen çok küçük canlılardan oluşur ve beslenirken gaz çıkarır. Bu gaz hamurun içinde küçük kabarcıklar oluşturur; kabarcıklar çoğaldıkça hamur şişer. Fırında ısınan hamur bu kabarcıklar sayesinde süngerimsi bir iç kazanır. Lavaş ve yufka gibi ekmeklerin ince kalması da mayasız ya da çok az mayayla yapılmalarındandır.
@@ -2724,8 +2724,8 @@ Bu akşam masaya oturduğumuzda ekranları bir kenara bırakalım ve birbirimize
     - ✘ Mahalledeki bir esnafın “Eskiden herkes mektup yazardı.” sözü — `E_TESTIMONY`: Esnaf bu konunun uzmanı değil; sözü de mektup arkadaşlığının öğrenciye ne kazandırdığını kanıtlamıyor.
     - ✘ “Öğretmenler mektubun faydalı olduğunu düşünüyor.” — `E_TESTIMONY`: Hangi öğretmen? Adı ve görevi olmayan söz tanık olamaz.
   - Adım 2 (Sayı) · secim
-    - ✔ Denemeye katılan 22 öğrenciden 20’si yeni bir arkadaş edindiğini söyledi; 18’i dönem boyunca en az üç mektup yazdı.
-    - ✘ 22 öğrencinin hepsi yeni arkadaş edindi. — `E_NUMBER`: Kartta 22 öğrenciden 20’si yazıyor; “hepsi” çarpıtmadır.
+    - ✔ 22 öğrenciden 20’si yeni arkadaş edindiğini söyledi; 18’i dönemde en az üç mektup yazdı.
+    - ✘ Denemeye katılan 22 öğrencinin hepsi yeni arkadaş edindi ve her biri dönem boyunca üç mektup yazdı. — `E_NUMBER`: Kartta 22 öğrenciden 20’si yazıyor; “hepsi” çarpıtmadır.
     - ✘ Öğrenciler 18 arkadaş edindi. — `E_NUMBER`: 18 en az üç mektup yazanların sayısı; arkadaş edindiğini söyleyen 20 kişi. Satırları karıştırma.
   - Adım 3 (Dizgi) · yazma
     - **Alanlar:** İki-üç paragraflık yazını diz: düşüncen, tanık sözü (adı ve göreviyle), sayı (kaynağıyla).
@@ -2762,8 +2762,8 @@ Mektup arkadaşlığı hem kendimizi anlatmayı öğretir hem de bizi başka bir
     - ✘ Bir mobilya ustasının “Pano duvara iki vidayla asılır.” sözü — `E_FIT`: Söz panonun nasıl asılacağını anlatıyor; ailelere ne kazandıracağını kanıtlamıyor.
     - ✘ “Bilim insanları panoların harika olduğunu söylüyor.” — `E_TESTIMONY`: Hangi bilim insanı? Adı ve görevi olmayan söz tanık olamaz.
   - Adım 2 (Sayı) · secim
-    - ✔ Deneyen 15 aileden 12’si unutulan işlerin azaldığını söyledi; 14’ünde panoya en az bir teşekkür notu yazıldı.
-    - ✘ 15 ailenin hepsinde unutulan işler bitti. — `E_NUMBER`: Kartta 15 aileden 12’si “azaldı” diyor; “hepsi” ve “bitti” veriyi çarpıtır.
+    - ✔ 15 aileden 12’si unutulan işlerin azaldığını söyledi; 14’ünde panoya en az bir teşekkür notu yazıldı.
+    - ✘ Panoyu deneyen 15 ailenin hepsinde unutulan işler tamamen bitti ve her aile panoya mutlaka teşekkür notu yazdı. — `E_NUMBER`: Kartta 15 aileden 12’si “azaldı” diyor; “hepsi” ve “bitti” veriyi çarpıtır.
     - ✘ 15 aile denedi. — `E_FIT`: Yalnız deneyen sayısı panonun işe yaradığını göstermiyor.
   - Adım 3 (Dizgi) · yazma
     - **Alanlar:** Aile bülteni için iki-üç paragraflık yazını diz: önerin, tanık sözü (adı ve göreviyle), sayı (kaynağıyla).
@@ -2805,8 +2805,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.3
     - ✘ Farklı: biri postacı, öbürü dağıtıcı olduğu için teslim biçimleri ayrılıyor. — `E_RELATION`: Görevlilerin adı ayrı ama ikisi de haberi alıcının eline teslim ediyor; teslim biçimi aynı, bağ benzer.
     - ✘ Teslim ölçütü mektubun hızıyla karşılaştırılmalı. — `E_CRITERION`: Ölçütler karışmaz: teslim ölçütünde mektubun teslimi telgrafın teslimiyle yan yana konur.
   - Adım 2 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş iki haberleşme aracını yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş iki haberleşme aracını yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - 🖨 **Kalıp** (karşılaştırma-zıtlık yapısı):
@@ -2850,8 +2850,8 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.3
     - ✘ Kartpostaldaki notu herkes okuyabilir. → Uzunluk – A (kartpostal) — `E_CRITERION`: Notu kimin okuyabileceği uzunluk değil, gizlilik ölçütüdür.
     - ✘ Mektupta sayfalarca yazılabilir. → Uzunluk – A (kartpostal) — `E_CRITERION`: Bu bilgi mektuba ait; A gözü kartpostalın.
   - Adım 2 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş kalemi ve daktiloyu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş kalemi ve daktiloyu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - Adım 3 (Dizgi) · yazma
@@ -2899,8 +2899,8 @@ Hız bakımından daktilo öne geçer: alışkın biri daktiloyla elle yazdığ�
     - **Semafor karanlıkta görülmez.** ← Mors gece de ışıkla kullanılabilir.
     - ✘ Mors ışıkla ya da tellerle çok uzaklara gönderilebilir. → Semafor karanlıkta görülmez. — `E_CRITERION`: Mors’un uzaklık bilgisi semaforun gece bilgisiyle eşlenmiş; ölçütler karışmış.
   - Adım 2 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş ulak ile posta güvercinini yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş ulak ile posta güvercinini yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - Adım 3 (Dizgi) · yazma
@@ -2944,8 +2944,8 @@ Yine de ikisi de haberi uzaktaki birine ulaştırmak için kullanılmıştır.
     - ✘ Süs’ün rafı hatalı: iki satırda da bağ “farklı”; en az biri “benzer” olmalı. — `E_RELATION`: Bağ, iki bilgiye bakılarak kurulur; bu iki ölçütte bilgiler gerçekten ayrılıyor. Benzerlik (numara bilmek) ayrı bir ölçüttür.
     - ✘ İki raf da doğru: satırların sırası önemli değil. — `E_CRITERION`: Sıra değil eş önemli: Telaş’ın satırlarında farklı ölçütlerin bilgileri yan yana duruyor.
   - Adım 2 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş kâğıt harita ile ekrandaki haritayı yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş kâğıt harita ile ekrandaki haritayı yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - 🖨 **Kalıp** (karşılaştırma-zıtlık yapısı):
@@ -2986,8 +2986,8 @@ Yine de ikisi de haberi uzaktaki birine ulaştırmak için kullanılmıştır.
     - ✘ Braille dokunarak algılanır. → Kullanım – A — `E_CRITERION`: Dokunarak algılamak nasıl kullanıldığı değil, nasıl algılandığıdır.
     - ✘ Okulumuzun kütüphanesinde iki Braille kitabı var. → Algılama – A — `E_OFFTOPIC`: Kütüphanedeki kitap sayısı iki iletişim yolunu karşılaştırmıyor.
   - Adım 2 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş afiş ile broşürü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş afiş ile broşürü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - Adım 3 (Dizgi) · yazma
@@ -3031,8 +3031,8 @@ Bu farklara karşın ikisi de bir etkinliği ya da bilgiyi insanlara duyurmak i�
     - **Akıllı tahta elektrik olmadan açılmaz.** ← Kara tahta elektriksiz çalışır.
     - ✘ Kara tahtaya yalnız yazı ve çizim yapılır. → Akıllı tahta elektrik olmadan açılmaz. — `E_CRITERION`: Kara tahtanın gösterim bilgisi akıllı tahtanın elektrik bilgisiyle eşlenmiş; ölçütler karışmış.
   - Adım 2 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş iki davetiye türünü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş iki davetiye türünü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - Adım 3 (Dizgi) · yazma
@@ -3077,13 +3077,13 @@ Tema: 4 İletişim ve Sosyal İlişkiler · Kodlar: T.Y.6.3, T.Y.6.14
 - **Kanıt:** cümle [1] (0 = başlık; 100+ = ikinci metin) — “Günaydın”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Destek seçimi) · secim
-    - ✔ Denemeden önceki gün 30 öğrenciden 14’ü, beşinci sabah ise 25’i birine selam verdi (sınıf denemesi).
-    - ✘ Beş sabah sonunda sınıftaki herkes selam veriyordu. — `E_NUMBER`: Kartta beşinci sabah 30 öğrenciden 25’i yazıyor; “herkes” sayıyı çarpıtır.
+    - ✔ Denemeden önce 30 öğrenciden 14’ü, beşinci sabah 25’i selam verdi (sınıf denemesi).
+    - ✘ Denemenin beşinci sabahında 30 kişilik sınıfta herkes, en sessizler bile, selam veriyordu (sınıf denemesi). — `E_NUMBER`: Kartta beşinci sabah 30 öğrenciden 25’i yazıyor; “herkes” sayıyı çarpıtır.
     - ✘ Sınıfta 30 öğrenci var. — `E_FIT`: Sınıf mevcudu tek başına selamın işe yaradığını göstermez.
   - Adım 2 (Tanık) · secim
     - ✔ Okul rehber öğretmeni Tülin Şahin’in sözü
     - ✘ “Herkes selamın önemli olduğunu bilir.” — `E_TESTIMONY`: “Herkes bilir” bir kaynak değildir; tanığın adı ve görevi olmalı.
-    - ✘ Sıra arkadaşının “Bence de güzel.” sözü — `E_TESTIMONY`: Sıra arkadaşı bu konunun uzmanı değil; sözü de bir bilgi vermiyor.
+    - ✘ Sıra arkadaşının “Bence de çok güzel.” sözü — `E_TESTIMONY`: Sıra arkadaşı bu konunun uzmanı değil; sözü de bir bilgi vermiyor.
   - Adım 3 (Dizgi) · yazma
     - **Alanlar:** Okul panosu için iki-üç paragraflık yazını yaz: düşünce, tanık sözü (adı ve göreviyle), sayılar (kaynağıyla).
     - **Örnek cevap:** Her sabah sınıfa girerken arkadaşlarımıza “Günaydın!” diyelim.
@@ -3115,8 +3115,8 @@ Demek ki selamlaşmak kolayca alışkanlık olabiliyor. Yarın sabah sen de ilk 
 - **Kanıt:** cümle [2, 3, 4, 5] (0 = başlık; 100+ = ikinci metin) — “Tellal, haberleri sokak sokak”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş tellal ile gazeteyi yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş tellal ile gazeteyi yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - Adım 2 (Dizgi) · yazma
@@ -3156,8 +3156,8 @@ Aradaki bu farklara karşın ikisi de haberleri halka ulaştırmak için vardı.
 - **Kanıt:** cümle [2, 3, 5] (0 = başlık; 100+ = ikinci metin) — “Salı sabahı”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kalıp seçimi) · secim
-    - ✔ Öyküleyici yapı: olay serim, düğüm ve çözüm gözleriyle, kişi, yer ve zaman belirtilerek anlatılır.
-    - ✘ Karşılaştırma-zıtlık yapısı: iki sınıfın mektupları yan yana konur. — `E_PURPOSE`: Bülten o gün yaşananları istiyor; karşılaştırma olayları anlatmaz.
+    - ✔ Öyküleyici yapı: olay kişi, yer ve zamanıyla serim, düğüm ve çözüm gözlerinde anlatılır.
+    - ✘ Karşılaştırma-zıtlık yapısı: iki sınıfın yazdığı mektuplar aynı ölçütlerde yan yana konur, farklar gösterilir. — `E_PURPOSE`: Bülten o gün yaşananları istiyor; karşılaştırma olayları anlatmaz.
     - ✘ Tanıtıcı yapı: mektubun özellikleri yön yön sıralanır. — `E_PURPOSE`: Mektubu tanıtmak, o gün ortaya çıkan sorunu ve çözümünü anlatmaz.
     - ✘ Açıklama paragrafı: mektubun nasıl ulaştığı açıklanır. — `E_PURPOSE`: Sipariş bir açıklama değil, bir olayın anlatılmasını istiyor; ayrıca iki-üç paragraf isteniyor.
   - Adım 2 (Dizgi) · yazma
@@ -3194,8 +3194,8 @@ Kutuyu dolaptan aldık ve mektupları öğleden önce müdürümüze teslim etti
 - **Kanıt:** cümle [1] (0 = başlık; 100+ = ikinci metin) — “huzurevine mektup yazmasını”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Destek seçimi) · secim
-    - ✔ Geçen dönem mektup yazan 42 öğrenciden 35’i cevap mektubu aldı (kulüp kaydı).
-    - ✘ Mektup yazan 42 öğrencinin hepsine cevap geldi. — `E_NUMBER`: Kayıtta 42 öğrenciden 35’i cevap aldı; “hepsi” çarpıtmadır.
+    - ✔ Geçen dönem 42 öğrenciden 35’i cevap mektubu aldı (kulüp kaydı).
+    - ✘ Geçen dönem mektup yazan 42 öğrencinin hepsine birer cevap mektubu geldi. — `E_NUMBER`: Kayıtta 42 öğrenciden 35’i cevap aldı; “hepsi” çarpıtmadır.
     - ✘ “Yaşlılar mektuba bayılır, bunu herkes bilir.” — `E_TESTIMONY`: Sözün sahibi yok; “herkes bilir” kaynak değildir.
   - Adım 2 (Dizgi) · yazma
     - **Alanlar:** İki-üç paragraflık yazını yaz: düşünce, tanık sözü (adı ve göreviyle), sayı (kaynağıyla).
@@ -3228,13 +3228,13 @@ Bir mektup bizim için birkaç dakika, onlar için günlerce süren bir sevinç 
 - **Kanıt:** cümle [1, 3, 4] (0 = başlık; 100+ = ikinci metin) — “koridordaki okul ekranıyla”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Kalıp seçimi) · secim
-    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.
-    - ✘ Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş iki duyuru yolunu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
+    - ✔ Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.
+    - ✘ Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır. — `E_PURPOSE`: Sipariş iki duyuru yolunu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz.
     - ✘ Öyküleyici yapı: bir olay serim, düğüm, çözümle anlatılır. — `E_PURPOSE`: Sipariş bir olayın anlatılmasını değil, iki aracın karşılaştırılmasını istiyor.
     - ✘ Öyküleme paragrafı: o gün yaşananlar sırayla anlatılır. — `E_PURPOSE`: Yaşananları anlatmak iki aracın hangi yönden benzeyip ayrıldığını göstermez.
   - Adım 2 (Destek seçimi) · secim
     - ✔ Meclis anketine katılan 40 öğrenciden 31’i son bülteni okuduğunu, 22’si dünkü ekran duyurusunu gördüğünü söyledi.
-    - ✘ 40 öğrencinin 53’ü duyuruları okuyor. — `E_NUMBER`: 31 ve 22 aynı öğrencilerden gelen iki ayrı cevap; toplanamaz, 40’ı da aşamaz.
+    - ✘ Meclis anketine göre 40 öğrencinin 53’ü hem bülteni hem de ekrandaki duyuruları her gün düzenli olarak okuyor. — `E_NUMBER`: 31 ve 22 aynı öğrencilerden gelen iki ayrı cevap; toplanamaz, 40’ı da aşamaz.
     - ✘ Ekranı kimse görmüyor. — `E_NUMBER`: Ankette 40 öğrenciden 22’si dünkü ekran duyurusunu gördüğünü söylüyor.
   - Adım 3 (Dizgi) · yazma
     - **Alanlar:** Meclis için iki yolu ölçüt ölçüt karşılaştıran, tanık sözü ve sayıyla desteklenmiş iki-üç paragraflık yazını yaz.
@@ -4114,8 +4114,8 @@ Otel, güneş alan ama rüzgârdan korunan bir duvara asılır. Burada barınan 
       - ✘ kalıp rafından tanıtıcı yapı seçilir — `E_PURPOSE`: Sipariş iki mesleği aynı ölçütlere göre istiyor; tanıtıcı kalıpta ikinci birimin gözü yok.
   - Adım 2 (Kalıp seçimi) · secim
     - ✔ Karşılaştırma-zıtlık
-    - ✘ Tanıtıcı — `E_PURPOSE`: İki meslek aynı ölçütlerle istenmiş; tanıtıcı kalıp tek birim içindir.
-    - ✘ Öyküleyici — `E_PURPOSE`: Kartta başa gelen bir olay yok; iki mesleğin özellikleri var.
+    - ✘ Tanıtıcı yapı — `E_PURPOSE`: İki meslek aynı ölçütlerle istenmiş; tanıtıcı kalıp tek birim içindir.
+    - ✘ Öyküleyici yapı — `E_PURPOSE`: Kartta başa gelen bir olay yok; iki mesleğin özellikleri var.
   - Adım 3 (Dizgi) · yazma
     - **Alanlar:** Yazını iki üç paragraf olarak diz.
     - **Örnek cevap:** Kütüphaneci ile arşivci, kitapları ve belgeleri koruyan iki meslektir.
@@ -4689,13 +4689,13 @@ Tema: sınav · Kodlar: T.O.6.14, T.O.6.17, T.O.6.18, T.K.6.19, T.Y.6.3, T.Y.6.1
 - **Kanıt:** cümle [1, 5] (0 = başlık; 100+ = ikinci metin) — “Akşam olunca bulutlar kızarır,”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Söyleyiş) · secim
-    - ✔ Mısralar aynı uzunlukta okunur; şiir sürünün ağır ağır yürüyüşü gibi düzenli bir ritimle ilerler.
+    - ✔ Mısralar aynı uzunlukta okunur; şiir sürünün yürüyüşü gibi düzenli bir ritimle ilerler.
     - ✘ Şiirin bir çobanı anlattığını gösterir. — `E_FORMLINK`: Konu sözcüklerden anlaşılır; hece sayısı okuyuşun ritmini etkiler.
-    - ✘ Mısraların anlamını daha kolay anlaşılır yapar, çünkü ölçü anlamdan doğar. — `E_METER`: Ölçü yalnız hece sayısından doğar; anlam ölçüyü belirlemez.
+    - ✘ Mısraların anlamını herkes için daha kolay anlaşılır yapar, çünkü ölçü mısraların anlamından doğar. — `E_METER`: Ölçü yalnız hece sayısından doğar; anlam ölçüyü belirlemez.
   - Adım 2 (Söyleyiş) · secim
-    - ✔ İlk dörtlük sabahı, ikinci dörtlük akşamı anlatır; her dörtlük ayrı bir an gibi okunur ve aralarında soluk alınır.
+    - ✔ İlk dörtlük sabahı, ikincisi akşamı anlatır; ikisi ayrı anlar gibi, arada soluk alınarak okunur.
     - ✘ Dörtlükler şiiri daha uzun gösterir. — `E_FORMLINK`: Dörtlüklerin katkısı uzunluk değil, söyleyişi iki ayrı ana bölmesidir.
-    - ✘ Şiir tek dörtlükten oluştuğu için bir solukta okunur. — `E_STANZA`: Şiirde boşlukla ayrılmış dört mısralık iki küme vardır.
+    - ✘ Şiir aslında tek dörtlükten oluştuğu için baştan sona hiç ara vermeden, bir solukta okunur. — `E_STANZA`: Şiirde boşlukla ayrılmış dört mısralık iki küme vardır.
 - **Yanlışta:** E_FORMLINK → L5: Konu sözcüklerden anlaşılır; hece sayısı okuyuşun ritmini etkiler.; E_METER → L5: Ölçü yalnız hece sayısından doğar; anlam ölçüyü belirlemez.; E_STANZA → L4: Şiirde boşlukla ayrılmış dört mısralık iki küme vardır.
 - **Kazanım:** T.O.6.17.b · yardım: none
 
@@ -4718,7 +4718,7 @@ Tema: sınav · Kodlar: T.O.6.14, T.O.6.17, T.O.6.18, T.K.6.19, T.Y.6.3, T.Y.6.1
     - ✘ 2. cümle → Örneklendirme — `E_WAY`: 2. cümle dansın ne olduğunu söylüyor (tanımlama); belirli bir arının yaptığı bir örnek anlatılmıyor.
   - Adım 2 (Katkı) · secim
     - ✔ Arıların bilinmeyen bir davranışını herkesin bildiği bir harekete benzeterek anlaşılır kılıyor.
-    - ✘ Metni süslemek ve güzelleştirmek için kullanılmış. — `E_EFFECT`: Benzetme burada süs değil; okurun dansın işlevini kavramasını sağlıyor.
+    - ✘ Metni süslemek ve okura daha güzel göstermek için kullanılmış; bilgi vermiyor. — `E_EFFECT`: Benzetme burada süs değil; okurun dansın işlevini kavramasını sağlıyor.
     - ✘ Arıların sayısını göstererek metni inandırıcı yapıyor. — `E_EFFECT`: 3. cümlede sayı yok; bu katkı sayısal verilere aittir.
 - **Yanlışta:** E_WAY → L8: Dans, kolla yön göstermeye benzetiliyor; iki şeyin benzerlik ve farkları ölçüt ölçüt sıralanmıyor.; E_EFFECT → L8: Benzetme burada süs değil; okurun dansın işlevini kavramasını sağlıyor.
 - **Kazanım:** T.O.6.18.a, T.O.6.18.b · yardım: none
@@ -4801,9 +4801,9 @@ Bu yol sayesinde öğrenciler okula araç trafiğine karışmadan gidebiliyor.
 - **Kanıt:** cümle [1, 101] (0 = başlık; 100+ = ikinci metin) — “Her sınıfta bir saksı bitkisi olmalı.”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Destek seçimi) · secim
-    - ✔ 6-B'de 30 öğrenciden 24'ü bir dönemde bakım çizelgesinde en az bir kez görev aldı.
+    - ✔ 6-B'de 30 öğrenciden 24'ü bakım çizelgesinde en az bir kez görev aldı.
     - ✘ Okul bahçesinde 14 ağaç var. — `E_FIT`: Ağaç sayısı sınıfta saksı bitkisi olması düşüncesiyle ilgili değil.
-    - ✘ 6-B'de 30 öğrencinin 30'u bakımda görev aldı. — `E_NUMBER`: Karta göre 30 öğrenciden 24'ü görev aldı; sayı çarpıtılmış.
+    - ✘ 6-B'de 30 öğrencinin 30'u da bir dönem boyunca bakım çizelgesinde görev aldı. — `E_NUMBER`: Karta göre 30 öğrenciden 24'ü görev aldı; sayı çarpıtılmış.
     - ✘ Bir veli, bitkilerin çok faydalı olduğunu söyledi. — `E_TESTIMONY`: Velinin adı yok ve konunun uzmanı değil; tanık kartında bu söz yok.
   - Adım 2 (Dizgi) · yazma
     - **Alanlar:** Paragrafını yaz.
@@ -4825,8 +4825,8 @@ Bu yol sayesinde öğrenciler okula araç trafiğine karışmadan gidebiliyor.
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Destek seçimi) · secim
     - ✔ Trafik polisi Ayten Koç: “Bir yetişkinle birlikte yürüyen kalabalık bir çocuk grubunu sürücüler daha kolay fark eder.”
-    - ✘ Komşumuz yürümenin çok güzel olduğunu söyledi. — `E_TESTIMONY`: Sözün sahibi konunun uzmanı değil, adı ve görevi de belli değil.
-    - ✘ Yürüyen grup, raylarda giden bir tren gibidir. — `E_FIT`: Bu benzetme fikrin işe yarayıp yaramadığını göstermiyor; soruya cevap değil.
+    - ✘ Komşumuz, çocukların okula her sabah birlikte yürüyerek gitmesinin çok güzel ve sağlıklı olduğunu söyledi. — `E_TESTIMONY`: Sözün sahibi konunun uzmanı değil, adı ve görevi de belli değil.
+    - ✘ Yürüyen grup, raylarda sırayla ilerleyen uzun bir tren gibidir; herkes arka arkaya gider. — `E_FIT`: Bu benzetme fikrin işe yarayıp yaramadığını göstermiyor; soruya cevap değil.
   - Adım 2 (Prova) · kayit
     - 🎙 yerel kayıt (cihazda kalır)
     - **Alanlar:** Arkadaşının sorusu: 'Bu fikir işe yarar mı, nereden biliyorsun?'
@@ -4855,8 +4855,8 @@ Bu yol sayesinde öğrenciler okula araç trafiğine karışmadan gidebiliyor.
     - ✘ kıyıların korunmasına yardım eder (6) → Çalışma biçimi — `E_ASPECT`: 6. cümle nasıl çalıştığını değil, çalışmaların neye yaradığını söyler.
   - Adım 2 (İlişki) · secim
     - ✔ Konuya (deniz biyoloğu), 'çalışma biçimi' yönüyle
-    - ✘ Araştırma teknesine — `E_RELATION`: Laboratuvarda örnek inceleyen biyologdur; bilgi tekneyi değil, biyoloğun çalışmasını anlatır.
-    - ✘ Konuya, 'yararı' yönüyle — `E_ASPECT`: 4. cümle bir yarar değil, biyoloğun nasıl çalıştığını anlatır.
+    - ✘ Araştırma teknesine, 'çalışma yeri' yönüyle — `E_RELATION`: Laboratuvarda örnek inceleyen biyologdur; bilgi tekneyi değil, biyoloğun çalışmasını anlatır.
+    - ✘ Konuya (deniz biyoloğu), 'sağladığı yarar' yönüyle — `E_ASPECT`: 4. cümle bir yarar değil, biyoloğun nasıl çalıştığını anlatır.
 - **Yanlışta:** E_DETAIL → L17: Güvertenin yıkanması teknenin ayrıntısıdır; biyoloğun çalışmasını anlatmaz.; E_ASPECT → L17: 6. cümle nasıl çalıştığını değil, çalışmaların neye yaradığını söyler.; E_RELATION → L17: Laboratuvarda örnek inceleyen biyologdur; bilgi tekneyi değil, biyoloğun çalışmasını anlatır.
 - **Kazanım:** T.O.6.14.a, T.O.6.14.b · yardım: none
 
@@ -4871,13 +4871,13 @@ Bu yol sayesinde öğrenciler okula araç trafiğine karışmadan gidebiliyor.
 - **Kanıt:** cümle [1, 3, 6] (0 = başlık; 100+ = ikinci metin) — “Bekliyor”
 - **Etkileşim (adimli) — cevap anahtarı:**
   - Adım 1 (Biçim) · secim
-    - ✔ 8 mısra, 2 dörtlük; mısraların hece sayıları farklı (10, 7, 15, 6 …), bu yüzden hece ölçüsü yok.
-    - ✘ 8 mısra, 2 dörtlük; her dörtlükte dört mısra olduğu için ölçü var. — `E_METER`: Ölçü dörtlükteki mısra sayısından değil, mısraların hece sayılarının eşitliğinden doğar.
-    - ✘ 6 mısra, çünkü 'Bekliyor' ve 'Biri gülümsüyor' tek sözcüklük ya da kısa satırlardır. — `E_LINE`: Kısa da olsa her satır bir mısradır; şiirde sekiz mısra var.
+    - ✔ 8 mısra, 2 dörtlük; hece sayıları farklı (10, 7, 15, 6 …), bu yüzden ölçü yok.
+    - ✘ 8 mısra, 2 dörtlük; her dörtlükte dört mısra olduğu için şiirde hece ölçüsü var. — `E_METER`: Ölçü dörtlükteki mısra sayısından değil, mısraların hece sayılarının eşitliğinden doğar.
+    - ✘ 6 mısra var, çünkü 'Bekliyor' ve 'Biri gülümsüyor' tek sözcüklük ya da çok kısa satırlardır, sayılmaz. — `E_LINE`: Kısa da olsa her satır bir mısradır; şiirde sekiz mısra var.
   - Adım 2 (Söyleyiş) · secim
-    - ✔ Uzun ve kısa mısralar art arda gelir; okuyuş düzenli bir vuruşla değil, konuşur gibi ilerler ve 'Bekliyor' gibi kısa mısralarda durulur.
-    - ✘ Uzun mısralar şiirin daha önemli olduğunu gösterir. — `E_FORMLINK`: Mısra uzunluğu önem göstermez; okuyuşun ritmini etkiler.
-    - ✘ Hece sayıları farklı olduğu için şiir okunamaz. — `E_FORMLINK`: Ölçüsüz şiir de okunur; yalnız eşit hecenin verdiği düzenli vuruş yoktur.
+    - ✔ Uzun ve kısa mısralar art arda gelir; okuyuş konuşur gibi ilerler, 'Bekliyor' gibi kısa mısralarda durulur.
+    - ✘ Uzun mısralar şiirin daha önemli yerlerini, kısa mısralar ise önemsiz yerlerini gösterir. — `E_FORMLINK`: Mısra uzunluğu önem göstermez; okuyuşun ritmini etkiler.
+    - ✘ Hece sayıları farklı olduğu için şiir düzgün okunamaz; okur her mısrada takılıp şiiri akıcı biçimde okuyamaz. — `E_FORMLINK`: Ölçüsüz şiir de okunur; yalnız eşit hecenin verdiği düzenli vuruş yoktur.
 - **Yanlışta:** E_METER → L5: Ölçü dörtlükteki mısra sayısından değil, mısraların hece sayılarının eşitliğinden doğar.; E_LINE → L4: Kısa da olsa her satır bir mısradır; şiirde sekiz mısra var.; E_FORMLINK → L5: Mısra uzunluğu önem göstermez; okuyuşun ritmini etkiler.
 - **Kazanım:** T.O.6.17.a, T.O.6.17.b · yardım: none
 

@@ -8951,7 +8951,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Telaş'ın sayfası hatalı: Sipariş 'nasıl' ve 'neden' soruyor; Telaş bir olay anlatmaya başladığı için öyküleme kalıbını seçmiş.",
+        "text": "Telaş'ın sayfası hatalı: Sipariş 'nasıl' ve 'neden' soruyor; Telaş ise öyküleme kalıbını seçmiş.",
         "correct": true
        },
        {
@@ -8962,7 +8962,7 @@
        },
        {
         "id": "c",
-        "text": "İki sayfa da doğru: Bilmece çözmek de bir olaydır, öyküleme olur.",
+        "text": "İki sayfa da doğru: Bilmece çözmek de başımızdan geçen bir olaydır, bu yüzden öyküleme olur.",
         "error": "E_PURPOSE",
         "why": "Sipariş bir bilmece akşamında olanları değil, bir bilmecenin nasıl çözüldüğünü ve ipuçlarının neden tek tek okunduğunu soruyor. Bu, açıklama kalıbının 'nasıl' ve 'neden' gözleridir."
        }
@@ -10078,7 +10078,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Telaş'ın sayfası: 'Konu' gözüne bir günün başlangıcını anlatan cümle girmiş, 'neden' gözü ise boş.",
+        "text": "Telaş'ın sayfası: 'Konu' gözüne günün başlangıcını anlatan cümle girmiş, 'neden' gözü boş.",
         "correct": true
        },
        {
@@ -10089,7 +10089,7 @@
        },
        {
         "id": "c",
-        "text": "Süs'ün sayfası: Açıklama paragrafında 'çünkü' ile kurulan cümle olmaz.",
+        "text": "Süs'ün sayfası: Açıklama paragrafında 'çünkü' ile kurulan bir cümleye hiç yer olmaz.",
         "error": "E_PTYPE",
         "why": "'Neden' gözü tam da 'çünkü' ile gelen sebeple dolar; Süs'ün sayfası açıklama kalıbına uygun."
        }
@@ -12239,18 +12239,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı olduğu için şiirde hece ölçüsü yok.",
+        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı, bu yüzden hece ölçüsü yok.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Sekiz mısra, iki dörtlük; şiir dörtlüklerden oluştuğu için ölçülüdür.",
+        "text": "Sekiz mısra, iki dörtlük; şiir düzenli dörtlüklerden oluştuğu için hece ölçüsüyle yazılmıştır.",
         "error": "E_METER",
         "why": "Dörtlük düzeni ölçü değildir. Ölçü için bütün mısraların hece sayısı eşit olmalı; burada 7, 9, 7, 11… diye değişiyor."
        },
        {
         "id": "c",
-        "text": "Yedi mısra var; 'Sessizce.' tek sözcük olduğu için mısra sayılmaz.",
+        "text": "Yedi mısra var; 'Sessizce.' tek sözcük olduğu için ayrı bir mısra sayılmaz.",
         "error": "E_LINE",
         "why": "Tek sözcükten oluşan satır da bir mısradır; şiirde sekiz satır, sekiz mısra var."
        }
@@ -12427,7 +12427,7 @@
        },
        {
         "id": "c",
-        "text": "İki mısra var, çünkü mâni iki cümleden oluşuyor.",
+        "text": "İki mısra var, çünkü mâni iki cümleden oluşuyor ve her cümle bir mısradır.",
         "error": "E_LINE",
         "why": "Cümleler ikişer satıra yayılmış; her satır bir mısradır, mânide dört mısra var."
        }
@@ -15180,12 +15180,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı (8, 8, 8, 8, 9, 11, 7, 7) olduğu için şiirde hece ölçüsü yok.",
+        "text": "Sekiz mısra, iki dörtlük; hece sayıları farklı (8, 8, 8, 8, 9, 11, 7, 7), ölçü yok.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Sekiz mısra, iki dörtlük; ilk dörtlük sekiz hece olduğu için sekizli hece ölçüsü var.",
+        "text": "Sekiz mısra, iki dörtlük; ilk dörtlükteki dört mısra da sekiz hece olduğu için sekizli hece ölçüsü var.",
         "error": "E_METER",
         "why": "Ölçü bütün mısralara bakılarak verilir; ikinci dörtlükte 9, 11, 7, 7 hece var."
        },
@@ -15713,7 +15713,7 @@
        },
        {
         "id": "b",
-        "text": "Yazıyı süslüyor; içerikle bir ilgisi yok.",
+        "text": "Yazıyı yalnızca süslüyor ve güzelleştiriyor; anlatılan içerikle bir ilgisi yok.",
         "error": "E_EFFECT",
         "why": "Sünger benzetmesi serinliğin nasıl oluştuğunu açıklıyor; içerikle doğrudan ilgili."
        },
@@ -17471,7 +17471,7 @@
        },
        {
         "id": "b",
-        "text": "Usta Hatice Ateş’in sözüne ikinci bir tanık ekliyor.",
+        "text": "Usta Hatice Ateş’in sözüne, aynı şeyi söyleyen ikinci bir tanık ekliyor.",
         "error": "E_EFFECT",
         "why": "3. cümlede tanık yok; katkı, sayının gösterdiği sıklıktır."
        },
@@ -19042,13 +19042,13 @@
        },
        {
         "id": "b",
-        "text": "Aileler 34 farklı ülkeden eşya getirecek.",
+        "text": "Aileler 34 farklı ülkeden getirdikleri birer el yapımı eşyayı sergi için ödünç vermeye söz verdi.",
         "error": "E_NUMBER",
         "why": "Kartta 34 eşya sayısı, 12 ise ülke ya da yöre sayısı; satırları karıştırmak veriyi çarpıtır."
        },
        {
         "id": "c",
-        "text": "Üç vitrin dolusu yüzlerce eşya hazır.",
+        "text": "Üç vitrin dolusu, yüzlerce el yapımı eşya şimdiden hazır ve bekliyor.",
         "error": "E_NUMBER",
         "why": "Kartta “yüzlerce” yok; 34 eşya var. Uydurma sayı kullanılamaz."
        }
@@ -19215,12 +19215,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Şehirdeki 5 müzenin 5’i de hafta sonu açık; 3’ü evimize otobüsle yarım saatten yakın.",
+        "text": "5 müzenin 5’i de hafta sonu açık; 3’ü evimize otobüsle yarım saatten yakın.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Şehirde 5 etnografya müzesi var ve hepsi evimizin yanında.",
+        "text": "Şehirde 5 etnografya müzesi var; hepsi hafta sonu açık ve hepsi evimizin hemen yanı başında.",
         "error": "E_NUMBER",
         "why": "Kartta 5 “etnografya ve kent müzesi” var; yakın olan yalnız 3’ü."
        },
@@ -20939,13 +20939,13 @@
        },
        {
         "id": "b",
-        "text": "Atölyeye 57 ziyaretçi uğradı.",
+        "text": "Atölyeye gün boyunca 57 ziyaretçi uğradı.",
         "error": "E_FIT",
         "why": "Ziyaretçi sayısı emeği göstermiyor; soru “ne kadar emek?”."
        },
        {
         "id": "c",
-        "text": "12 öğrenci saatlerce, kilolarca irmik ovaladı.",
+        "text": "12 öğrenci saatlerce durmadan, kilolarca irmiği elleriyle ovaladı.",
         "error": "E_NUMBER",
         "why": "Kartta 40 dakika ve 2 kilogram yazıyor; “saatlerce, kilolarca” sayıyı büyütür."
        }
@@ -21096,7 +21096,7 @@
        },
        {
         "id": "c",
-        "text": "Betimleme paragrafı: tortillanın görüntüsü ve kokusu canlandırılır.",
+        "text": "Betimleme paragrafı: tortillanın görüntüsü ve kokusu, okur oradaymış gibi canlandırılır.",
         "error": "E_PURPOSE",
         "why": "Yalnız görüntü ve koku tortillanın kökenini, malzemesini, nasıl yenildiğini anlatmaz; sipariş iki-üç paragraf ve düzenli bilgi istiyor."
        }
@@ -21574,12 +21574,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Açıklama paragrafı: bir şeyin neden ve nasıl olduğu bilgi verilerek anlatılır.",
+        "text": "Açıklama paragrafı: bir şeyin neden ve nasıl olduğu bilgiyle anlatılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Öyküleme paragrafı: fuarda ekmek pişirirken yaşanan bir olay anlatılır.",
+        "text": "Öyküleme paragrafı: fuarda ekmek pişirirken başımızdan geçen bir olay anlatılır.",
         "error": "E_PURPOSE",
         "why": "Ziyaretçiler bir olay değil, kabarmanın nedenini ve nasıl olduğunu soruyor."
        },
@@ -21591,7 +21591,7 @@
        },
        {
         "id": "d",
-        "text": "Betimleme paragrafı: fırından çıkan ekmeğin kokusu ve görüntüsü canlandırılır.",
+        "text": "Betimleme paragrafı: fırından yeni çıkan ekmeğin kokusu ve görüntüsü canlandırılır.",
         "error": "E_PURPOSE",
         "why": "Koku ve görüntü kabarmanın nedenini açıklamaz."
        }
@@ -22516,12 +22516,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Denemeye katılan 22 öğrenciden 20’si yeni bir arkadaş edindiğini söyledi; 18’i dönem boyunca en az üç mektup yazdı.",
+        "text": "22 öğrenciden 20’si yeni arkadaş edindiğini söyledi; 18’i dönemde en az üç mektup yazdı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "22 öğrencinin hepsi yeni arkadaş edindi.",
+        "text": "Denemeye katılan 22 öğrencinin hepsi yeni arkadaş edindi ve her biri dönem boyunca üç mektup yazdı.",
         "error": "E_NUMBER",
         "why": "Kartta 22 öğrenciden 20’si yazıyor; “hepsi” çarpıtmadır."
        },
@@ -22687,12 +22687,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Deneyen 15 aileden 12’si unutulan işlerin azaldığını söyledi; 14’ünde panoya en az bir teşekkür notu yazıldı.",
+        "text": "15 aileden 12’si unutulan işlerin azaldığını söyledi; 14’ünde panoya en az bir teşekkür notu yazıldı.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "15 ailenin hepsinde unutulan işler bitti.",
+        "text": "Panoyu deneyen 15 ailenin hepsinde unutulan işler tamamen bitti ve her aile panoya mutlaka teşekkür notu yazdı.",
         "error": "E_NUMBER",
         "why": "Kartta 15 aileden 12’si “azaldı” diyor; “hepsi” ve “bitti” veriyi çarpıtır."
        },
@@ -22874,12 +22874,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş iki haberleşme aracını yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -23132,12 +23132,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş kalemi ve daktiloyu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -23389,12 +23389,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş ulak ile posta güvercinini yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -23642,12 +23642,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş kâğıt harita ile ekrandaki haritayı yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -23894,12 +23894,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş afiş ile broşürü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -24135,12 +24135,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş iki davetiye türünü yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -24339,12 +24339,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Denemeden önceki gün 30 öğrenciden 14’ü, beşinci sabah ise 25’i birine selam verdi (sınıf denemesi).",
+        "text": "Denemeden önce 30 öğrenciden 14’ü, beşinci sabah 25’i selam verdi (sınıf denemesi).",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Beş sabah sonunda sınıftaki herkes selam veriyordu.",
+        "text": "Denemenin beşinci sabahında 30 kişilik sınıfta herkes, en sessizler bile, selam veriyordu (sınıf denemesi).",
         "error": "E_NUMBER",
         "why": "Kartta beşinci sabah 30 öğrenciden 25’i yazıyor; “herkes” sayıyı çarpıtır."
        },
@@ -24373,7 +24373,7 @@
        },
        {
         "id": "c",
-        "text": "Sıra arkadaşının “Bence de güzel.” sözü",
+        "text": "Sıra arkadaşının “Bence de çok güzel.” sözü",
         "error": "E_TESTIMONY",
         "why": "Sıra arkadaşı bu konunun uzmanı değil; sözü de bir bilgi vermiyor."
        }
@@ -24507,12 +24507,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş tellal ile gazeteyi yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -24707,12 +24707,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Öyküleyici yapı: olay serim, düğüm ve çözüm gözleriyle, kişi, yer ve zaman belirtilerek anlatılır.",
+        "text": "Öyküleyici yapı: olay kişi, yer ve zamanıyla serim, düğüm ve çözüm gözlerinde anlatılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Karşılaştırma-zıtlık yapısı: iki sınıfın mektupları yan yana konur.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki sınıfın yazdığı mektuplar aynı ölçütlerde yan yana konur, farklar gösterilir.",
         "error": "E_PURPOSE",
         "why": "Bülten o gün yaşananları istiyor; karşılaştırma olayları anlatmaz."
        },
@@ -24875,12 +24875,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Geçen dönem mektup yazan 42 öğrenciden 35’i cevap mektubu aldı (kulüp kaydı).",
+        "text": "Geçen dönem 42 öğrenciden 35’i cevap mektubu aldı (kulüp kaydı).",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Mektup yazan 42 öğrencinin hepsine cevap geldi.",
+        "text": "Geçen dönem mektup yazan 42 öğrencinin hepsine birer cevap mektubu geldi.",
         "error": "E_NUMBER",
         "why": "Kayıtta 42 öğrenciden 35’i cevap aldı; “hepsi” çarpıtmadır."
        },
@@ -25025,12 +25025,12 @@
       "options": [
        {
         "id": "a",
-        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konur, benzerlik ve farklar gösterilir.",
+        "text": "Karşılaştırma-zıtlık yapısı: iki birim aynı ölçütlerde yan yana konup karşılaştırılır.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Tanıtıcı yapı: tek bir varlığın özellikleri yön yön sıralanır.",
+        "text": "Tanıtıcı yapı: tek bir varlığın görünüşü, işlevi gibi özellikleri yön yön sıralanır.",
         "error": "E_PURPOSE",
         "why": "Sipariş iki duyuru yolunu yan yana koymayı istiyor; tek bir varlığı tanıtmak iki aracı yan yana koymaz."
        },
@@ -25059,7 +25059,7 @@
        },
        {
         "id": "b",
-        "text": "40 öğrencinin 53’ü duyuruları okuyor.",
+        "text": "Meclis anketine göre 40 öğrencinin 53’ü hem bülteni hem de ekrandaki duyuruları her gün düzenli olarak okuyor.",
         "error": "E_NUMBER",
         "why": "31 ve 22 aynı öğrencilerden gelen iki ayrı cevap; toplanamaz, 40’ı da aşamaz."
        },
@@ -29773,13 +29773,13 @@
        },
        {
         "id": "b",
-        "text": "Tanıtıcı",
+        "text": "Tanıtıcı yapı",
         "error": "E_PURPOSE",
         "why": "İki meslek aynı ölçütlerle istenmiş; tanıtıcı kalıp tek birim içindir."
        },
        {
         "id": "c",
-        "text": "Öyküleyici",
+        "text": "Öyküleyici yapı",
         "error": "E_PURPOSE",
         "why": "Kartta başa gelen bir olay yok; iki mesleğin özellikleri var."
        }
@@ -32771,7 +32771,7 @@
       "options": [
        {
         "id": "a",
-        "text": "Mısralar aynı uzunlukta okunur; şiir sürünün ağır ağır yürüyüşü gibi düzenli bir ritimle ilerler.",
+        "text": "Mısralar aynı uzunlukta okunur; şiir sürünün yürüyüşü gibi düzenli bir ritimle ilerler.",
         "correct": true
        },
        {
@@ -32782,7 +32782,7 @@
        },
        {
         "id": "c",
-        "text": "Mısraların anlamını daha kolay anlaşılır yapar, çünkü ölçü anlamdan doğar.",
+        "text": "Mısraların anlamını herkes için daha kolay anlaşılır yapar, çünkü ölçü mısraların anlamından doğar.",
         "error": "E_METER",
         "why": "Ölçü yalnız hece sayısından doğar; anlam ölçüyü belirlemez."
        }
@@ -32794,7 +32794,7 @@
       "options": [
        {
         "id": "a",
-        "text": "İlk dörtlük sabahı, ikinci dörtlük akşamı anlatır; her dörtlük ayrı bir an gibi okunur ve aralarında soluk alınır.",
+        "text": "İlk dörtlük sabahı, ikincisi akşamı anlatır; ikisi ayrı anlar gibi, arada soluk alınarak okunur.",
         "correct": true
        },
        {
@@ -32805,7 +32805,7 @@
        },
        {
         "id": "c",
-        "text": "Şiir tek dörtlükten oluştuğu için bir solukta okunur.",
+        "text": "Şiir aslında tek dörtlükten oluştuğu için baştan sona hiç ara vermeden, bir solukta okunur.",
         "error": "E_STANZA",
         "why": "Şiirde boşlukla ayrılmış dört mısralık iki küme vardır."
        }
@@ -32926,7 +32926,7 @@
        },
        {
         "id": "b",
-        "text": "Metni süslemek ve güzelleştirmek için kullanılmış.",
+        "text": "Metni süslemek ve okura daha güzel göstermek için kullanılmış; bilgi vermiyor.",
         "error": "E_EFFECT",
         "why": "Benzetme burada süs değil; okurun dansın işlevini kavramasını sağlıyor."
        },
@@ -33300,7 +33300,7 @@
       "options": [
        {
         "id": "a",
-        "text": "6-B'de 30 öğrenciden 24'ü bir dönemde bakım çizelgesinde en az bir kez görev aldı.",
+        "text": "6-B'de 30 öğrenciden 24'ü bakım çizelgesinde en az bir kez görev aldı.",
         "correct": true
        },
        {
@@ -33311,7 +33311,7 @@
        },
        {
         "id": "c",
-        "text": "6-B'de 30 öğrencinin 30'u bakımda görev aldı.",
+        "text": "6-B'de 30 öğrencinin 30'u da bir dönem boyunca bakım çizelgesinde görev aldı.",
         "error": "E_NUMBER",
         "why": "Karta göre 30 öğrenciden 24'ü görev aldı; sayı çarpıtılmış."
        },
@@ -33408,13 +33408,13 @@
        },
        {
         "id": "b",
-        "text": "Komşumuz yürümenin çok güzel olduğunu söyledi.",
+        "text": "Komşumuz, çocukların okula her sabah birlikte yürüyerek gitmesinin çok güzel ve sağlıklı olduğunu söyledi.",
         "error": "E_TESTIMONY",
         "why": "Sözün sahibi konunun uzmanı değil, adı ve görevi de belli değil."
        },
        {
         "id": "c",
-        "text": "Yürüyen grup, raylarda giden bir tren gibidir.",
+        "text": "Yürüyen grup, raylarda sırayla ilerleyen uzun bir tren gibidir; herkes arka arkaya gider.",
         "error": "E_FIT",
         "why": "Bu benzetme fikrin işe yarayıp yaramadığını göstermiyor; soruya cevap değil."
        }
@@ -33563,13 +33563,13 @@
        },
        {
         "id": "b",
-        "text": "Araştırma teknesine",
+        "text": "Araştırma teknesine, 'çalışma yeri' yönüyle",
         "error": "E_RELATION",
         "why": "Laboratuvarda örnek inceleyen biyologdur; bilgi tekneyi değil, biyoloğun çalışmasını anlatır."
        },
        {
         "id": "c",
-        "text": "Konuya, 'yararı' yönüyle",
+        "text": "Konuya (deniz biyoloğu), 'sağladığı yarar' yönüyle",
         "error": "E_ASPECT",
         "why": "4. cümle bir yarar değil, biyoloğun nasıl çalıştığını anlatır."
        }
@@ -33633,18 +33633,18 @@
       "options": [
        {
         "id": "a",
-        "text": "8 mısra, 2 dörtlük; mısraların hece sayıları farklı (10, 7, 15, 6 …), bu yüzden hece ölçüsü yok.",
+        "text": "8 mısra, 2 dörtlük; hece sayıları farklı (10, 7, 15, 6 …), bu yüzden ölçü yok.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "8 mısra, 2 dörtlük; her dörtlükte dört mısra olduğu için ölçü var.",
+        "text": "8 mısra, 2 dörtlük; her dörtlükte dört mısra olduğu için şiirde hece ölçüsü var.",
         "error": "E_METER",
         "why": "Ölçü dörtlükteki mısra sayısından değil, mısraların hece sayılarının eşitliğinden doğar."
        },
        {
         "id": "c",
-        "text": "6 mısra, çünkü 'Bekliyor' ve 'Biri gülümsüyor' tek sözcüklük ya da kısa satırlardır.",
+        "text": "6 mısra var, çünkü 'Bekliyor' ve 'Biri gülümsüyor' tek sözcüklük ya da çok kısa satırlardır, sayılmaz.",
         "error": "E_LINE",
         "why": "Kısa da olsa her satır bir mısradır; şiirde sekiz mısra var."
        }
@@ -33656,18 +33656,18 @@
       "options": [
        {
         "id": "a",
-        "text": "Uzun ve kısa mısralar art arda gelir; okuyuş düzenli bir vuruşla değil, konuşur gibi ilerler ve 'Bekliyor' gibi kısa mısralarda durulur.",
+        "text": "Uzun ve kısa mısralar art arda gelir; okuyuş konuşur gibi ilerler, 'Bekliyor' gibi kısa mısralarda durulur.",
         "correct": true
        },
        {
         "id": "b",
-        "text": "Uzun mısralar şiirin daha önemli olduğunu gösterir.",
+        "text": "Uzun mısralar şiirin daha önemli yerlerini, kısa mısralar ise önemsiz yerlerini gösterir.",
         "error": "E_FORMLINK",
         "why": "Mısra uzunluğu önem göstermez; okuyuşun ritmini etkiler."
        },
        {
         "id": "c",
-        "text": "Hece sayıları farklı olduğu için şiir okunamaz.",
+        "text": "Hece sayıları farklı olduğu için şiir düzgün okunamaz; okur her mısrada takılıp şiiri akıcı biçimde okuyamaz.",
         "error": "E_FORMLINK",
         "why": "Ölçüsüz şiir de okunur; yalnız eşit hecenin verdiği düzenli vuruş yoktur."
        }
