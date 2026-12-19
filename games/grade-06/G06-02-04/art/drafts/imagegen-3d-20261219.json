@@ -1,0 +1,71 @@
+{
+  "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+  "project": "MASAL-ACADEMY",
+  "output": "games/grade-06/G06-02-04/art/drafts/imagegen-3d-20261219",
+  "max_jobs": 9,
+  "jobs": [
+    {
+      "name": "backdrop-arena.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Wide 2:1 background panorama for a 3D stage, eye-level front view, horizon slightly below the middle. The bottom 15 percent is a plain flat dark floor strip with no markings (a real 3D floor will cover it). Nothing in the foreground; all scenery stays in the back half. Landscape, 2048x1024 framing. Subject: indoor robot sports arena seen from the competition floor: curved grandstands with a cheering crowd of tiny abstract silhouette shapes (no faces), rows of warm stage lights along the roof ring, glowing cyan light strips, purple fabric banners with abstract round emblems only, large blank glowing wall screens showing only soft abstract gradients. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/01-arena/bg-arena.webp"
+      ]
+    },
+    {
+      "name": "backdrop-lab.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Wide 2:1 background panorama for a 3D stage, eye-level front view, horizon slightly below the middle. The bottom 15 percent is a plain flat dark floor strip with no markings (a real 3D floor will cover it). Nothing in the foreground; all scenery stays in the back half. Landscape, 2048x1024 framing. Subject: bright modern school science laboratory back wall: shelves with colorful glass flasks and beakers, lab counters with purple cabinets at the sides, a large dark glowing blank smart board in the center showing only a faint grid, ceiling light panels, a window with green plants on the right. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/02-lab/bg-lab.webp"
+      ]
+    },
+    {
+      "name": "backdrop-depot.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Wide 2:1 background panorama for a 3D stage, eye-level front view, horizon slightly below the middle. The bottom 15 percent is a plain flat dark floor strip with no markings (a real 3D floor will cover it). Nothing in the foreground; all scenery stays in the back half. Landscape, 2048x1024 framing. Subject: clean warehouse interior back wall: blue steel shelving racks with stacked wooden crates and cardboard boxes at both sides, a yellow overhead gantry crane beam with a hook, a large closed roller door with a glowing cyan frame in the center. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/03-depot/bg-depot.webp"
+      ]
+    },
+    {
+      "name": "floor-arena.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. Material: glossy dark indigo arena floor tiles with thin glowing cyan seams forming a square grid of 2 by 2 tiles, subtle soft reflections. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/01-arena/bg-arena.webp"
+      ]
+    },
+    {
+      "name": "floor-lab.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. Material: clean blue-grey laboratory floor tiles, square grid of 2 by 2 tiles with light grout lines, subtle polish. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/02-lab/bg-lab.webp"
+      ]
+    },
+    {
+      "name": "floor-depot.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. Material: smooth blue-grey polished warehouse concrete floor with subtle speckles and faint panel seams, no painted lines. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/03-depot/bg-depot.webp"
+      ]
+    },
+    {
+      "name": "track-plate.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. Material: purple-violet brushed metal competition track plating, two rectangular plates per tile with recessed seams and small rivets at the plate corners, subtle anti-slip texture. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/01-arena/bg-arena.webp"
+      ]
+    },
+    {
+      "name": "crate-wood-face.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. Material: front face of a stylized orange wooden crate: vertical planks with soft wood grain, flat-on view filling the whole square, no frame, no nails pattern. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/11-crates/crate-wood.webp"
+      ]
+    },
+    {
+      "name": "crate-hazard-face.png",
+      "prompt": "Stylized 3D game art for a premium educational tablet game for 11-12 year olds, matching the bright purple-blue neon ERA arena style of the reference image. Clean shapes, hand-painted soft textures, soft global illumination, single key light from upper left at 45 degrees, warm light and cool shadows. Palette: deep purple #3b1fa0, night blue #1b0d55, neon cyan #46b4ff, gold #ffd43b, orange #e8890c. Seamless tileable square texture, top-down orthographic view, evenly lit, no perspective, no objects, no cast shadows, edges wrap perfectly. Material: brushed grey steel panel of a cargo crate with a faint embossed X reinforcement, flat-on view filling the whole square, no stripes. No text, no letters, no numbers, no logos, no flags, no watermarks, no people, no robots, no characters, no real brands, no UI elements, no measurement scales, no arrows, no chevrons, no dials or gauges.",
+      "references": [
+        "games/grade-06/G06-02-04/game/assets/era/11-crates/crate-hazard.webp"
+      ]
+    }
+  ]
+}

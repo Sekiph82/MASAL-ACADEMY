@@ -1575,6 +1575,69 @@
         "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
         "at": "2026-12-19T10:49:55.595Z"
       }
+    },
+    {
+      "path": "era3d/backdrop-arena.webp",
+      "kind": "background",
+      "bytes": 157158,
+      "size": {
+        "w": 1774,
+        "h": 887
+      },
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen V4.1 (local Codex CLI, ChatGPT session)",
+        "status": "draft",
+        "manifest": "art/drafts/imagegen-3d-20261219.json",
+        "draft": "art/drafts/imagegen-3d-20261219/backdrop-arena.png",
+        "draftSha256": "fae648d8844e949ba3adf5ff977c55758454ab52ad77379094f9c5bec7d0e092",
+        "evidence": "art/source/PROVENANCE.md",
+        "license": "LicenseRef-Owner-Authorized",
+        "sha256": "bf0106f7dd1433f84f706e68b4e9ffd44475030cd335da85f8a3386c879e4c1d",
+        "at": "2026-12-19T11:11:02.305Z"
+      }
+    },
+    {
+      "path": "era3d/backdrop-lab.webp",
+      "kind": "background",
+      "bytes": 135470,
+      "size": {
+        "w": 1774,
+        "h": 887
+      },
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen V4.1 (local Codex CLI, ChatGPT session)",
+        "status": "draft",
+        "manifest": "art/drafts/imagegen-3d-20261219.json",
+        "draft": "art/drafts/imagegen-3d-20261219/backdrop-lab.png",
+        "draftSha256": "369654fb45e4a277a61aa3f97ae79ed2d9466339f1b7a8cbe01af8e4eca3d597",
+        "evidence": "art/source/PROVENANCE.md",
+        "license": "LicenseRef-Owner-Authorized",
+        "sha256": "6b3f6a4f02b20dbbf5aeab63b98f4cb0f0bd9ae81dc482eca933791e86f7bb7a",
+        "at": "2026-12-19T11:11:02.305Z"
+      }
+    },
+    {
+      "path": "era3d/backdrop-depot.webp",
+      "kind": "background",
+      "bytes": 150980,
+      "size": {
+        "w": 1774,
+        "h": 887
+      },
+      "source": {
+        "kind": "generated",
+        "tool": "codex-imagegen V4.1 (local Codex CLI, ChatGPT session)",
+        "status": "draft",
+        "manifest": "art/drafts/imagegen-3d-20261219.json",
+        "draft": "art/drafts/imagegen-3d-20261219/backdrop-depot.png",
+        "draftSha256": "0d4a7b7dbed6ea8d977e6d761a64a66b8ba03f9546f26a51033765a055f6cafb",
+        "evidence": "art/source/PROVENANCE.md",
+        "license": "LicenseRef-Owner-Authorized",
+        "sha256": "efdfe7e738abc291e01da8fcaa614d1228243e96b1003c3fcdf9e30368e3c2d6",
+        "at": "2026-12-19T11:11:02.305Z"
+      }
     }
   ],
   "imports": [

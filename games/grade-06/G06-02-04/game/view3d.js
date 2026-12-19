@@ -15,10 +15,12 @@ const ZB = 900;            // uzak fon (onaylı arka plan görseli) derinliği
 const STAGE = -14;         // pist çevresindeki sahne zemini (pist üstü = 0 = robot ayakları)
 const TAU = Math.PI * 2;
 
+// Uzak fonlar: codex-imagegen ile 3D sahne için üretildi (2026-12-19, art/drafts/imagegen-3d-20261219, PROVENANCE.md);
+// zemin çizgisi (floorV) görselde arka duvarın/eşyaların zemine oturduğu oran — altı 3D zeminle örtülür.
 const BG = {
-  arena: { key: 'arena/bg-arena', floorV: 0.84, floor: ['#1a1150', '#46b4ff'], fog: '#241063', props: 'arena' },
-  lab: { key: 'lab/bg-lab', floorV: 0.8, floor: ['#262a66', '#9ab8ff'], fog: '#221a5a', props: 'lab' },
-  depot: { key: 'depot/bg-depot', floorV: 0.74, floor: ['#24305f', '#ffd43b'], fog: '#1d1b52', props: 'depot' },
+  arena: { src: 'assets/era3d/backdrop-arena.webp', aspect: 2, floorV: 0.77, floor: ['#1a1150', '#46b4ff'], fog: '#241063' },
+  lab: { src: 'assets/era3d/backdrop-lab.webp', aspect: 2, floorV: 0.73, floor: ['#262a66', '#9ab8ff'], fog: '#221a5a' },
+  depot: { src: 'assets/era3d/backdrop-depot.webp', aspect: 2, floorV: 0.77, floor: ['#24305f', '#ffd43b'], fog: '#1d1b52' },
 };
 
 function canvasTex(w, h, paint, { repeat = false, srgb = true } = {}) {
@@ -78,12 +80,6 @@ const TEX = {
     const grd = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
     grd.addColorStop(0, 'rgba(8,4,30,0.62)'); grd.addColorStop(0.55, 'rgba(8,4,30,0.32)'); grd.addColorStop(1, 'rgba(8,4,30,0)');
     g.fillStyle = grd; g.fillRect(0, 0, w, h);
-  }),
-  chevron: () => canvasTex(256, 160, (g, w, h) => {
-    g.fillStyle = '#1b0d55e6'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 34); g.fill();
-    g.lineWidth = 8; g.strokeStyle = '#ffd43b'; g.stroke();
-    g.fillStyle = '#ffd43b';
-    for (const x of [58, 128]) { g.beginPath(); g.moveTo(x, 34); g.lineTo(x + 52, h / 2); g.lineTo(x, h - 34); g.lineTo(x + 22, h / 2); g.closePath(); g.fill(); }
   }),
   runway: () => canvasTex(360, 280, (g, w, h) => {
     // 1 doku = 180 dünya birimi × 140 derinlik; şerit çizgileri 2D pistle aynı aralıkta (90 birimde 40 birim)
@@ -146,10 +142,9 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
   const loader = new THREE.TextureLoader();
   const backdrops = {};
   for (const [kind, b] of Object.entries(BG)) {
-    const a = assets[b.key]; if (!a) continue;
-    const t = loader.load(a.src, () => { dirty = true; requestDraw(); }); t.colorSpace = THREE.SRGBColorSpace;
+    const t = loader.load(b.src, () => { dirty = true; requestDraw(); }); t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false }));
-    m.position.z = -ZB; m.visible = false; m.userData = { aspect: a.w / a.h, floorV: b.floorV };
+    m.position.z = -ZB; m.visible = false; m.userData = { aspect: b.aspect, floorV: b.floorV };
     scene.add(m); backdrops[kind] = m;
   }
   // --- sahne zemini (fon görselinin zeminini örter; uzakta sise karışır)
@@ -169,10 +164,6 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
   // --- sahne aksesuarları (low-poly, kodla): her arka plan için ayrı küme, dünyaya sabit, P aralıkla tekrar
   const P = 2400;
   const propSets = {};
-  function lightTower(parent, x, z) {
-    box(10, 260, 10, lam('#1f1650'), x, STAGE + 130, z, parent);
-    box(46, 22, 22, lam('#2a2060', { emissive: '#ffe08a', emissiveIntensity: 1.1 }), x, STAGE + 266, z + 4, parent);
-  }
   function smallCrate(parent, x, y, z, s, kind = 'wood') {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = (x * 0.013) % 0.5; parent.add(g);
     const body = box(s, s, s, new THREE.MeshLambertMaterial({ map: T(kind === 'wood' ? 'wood' : 'cart') }), 0, s / 2, 0, g);
@@ -193,9 +184,7 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
       const set = propSets[kind] || (propSets[kind] = new THREE.Group());
       const g = new THREE.Group(); g.position.x = ox; set.add(g);
       if (kind === 'arena') {
-        for (const [x, z] of [[-420, -380], [1420, -380], [-180, -620], [1180, -620]]) lightTower(g, x, z);
         for (const [x, z, n] of [[-300, -260, 2], [1300, -260, 2], [-520, -520, 1], [1530, -520, 1]]) for (let k = 0; k < n; k++) smallCrate(g, x + k * 12, STAGE + k * 70, z, 70);
-        for (const x of [-120, 1120]) box(160, 34, 30, lam('#3b5bdb', { emissive: '#1c7ed6', emissiveIntensity: 0.35 }), x, STAGE + 17, -200, g);
       } else if (kind === 'lab') {
         for (const x of [-360, 1360]) {
           box(260, 80, 90, lam('#8f7ae6'), x, STAGE + 40, -320, g); box(276, 10, 100, lam('#e9e4ff'), x, STAGE + 85, -320, g);
@@ -316,16 +305,13 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
     return models.get(k);
   }
 
-  // --- etkileşim ipuçları: "Deneyi Başlat" halkası, hedef pedi, yön pedleri, nokta vekilleri
+  // --- etkileşim ipuçları: "Deneyi Başlat" halkası, hedef pedi, nokta vekilleri
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48), new THREE.MeshBasicMaterial({ color: '#ffd43b', transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
   ring.rotation.x = -Math.PI / 2; ring.renderOrder = 3; scene.add(ring);
   const targetPad = new THREE.Group(); scene.add(targetPad);
   const tpFill = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#e8590c', transparent: true, opacity: 0.4, depthWrite: false, fog: false }));
   const tpRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
   for (const m of [tpFill, tpRing]) { m.rotation.x = -Math.PI / 2; m.renderOrder = 2; targetPad.add(m); }
-  const padMat = new THREE.MeshBasicMaterial({ map: T('chevron'), transparent: true, depthWrite: false, fog: false });
-  const pads = { left: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), padMat), right: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), padMat) };
-  for (const [side, m] of Object.entries(pads)) { m.rotation.x = -Math.PI / 2; if (side === 'left') m.rotation.z = Math.PI; m.renderOrder = 3; scene.add(m); }
   // --- ödül konfetisi (juice; azaltılmış harekette yok)
   const CONF = 70;
   const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(9, 14), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), CONF);
@@ -427,31 +413,23 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
       targetPad.position.set(info.target.x + scroll, 0.8, -20); targetPad.scale.set(110, 1, 46);
       tpFill.material.color.set(info.target.there ? '#40c057' : '#e8590c'); tpFill.material.opacity = info.target.there ? 0.6 : 0.38;
     }
-    // yön pedleri (yalnız tek yönü değiştirilebilen kuvvet varken): pede dokunmak = ilgili flip düğmesi
-    for (const side of ['left', 'right']) {
-      const id = info.pads && info.pads[side]; const m = pads[side]; m.visible = !!(id && o);
-      if (!m.visible) continue;
-      const x = o.cx + scroll + (side === 'left' ? -1 : 1) * (o.ow / 2 + 190); m.position.set(x, STAGE + 0.6, 105); m.scale.set(120, 74, 1);
-      const p = still() ? 1 : 0.8 + 0.2 * Math.sin(now / 300); m.material.opacity = p;
-      proxyList.push({ action: id, kind: 'pad', ...rectOf([project(x - 60, STAGE, 105 - 37), project(x + 60, STAGE, 105 + 37)]) });
-    }
     // uygulama noktası vekilleri (A/B/C işaretleri 2D'de çizilir; burada yalnız dokunma hacmi)
     for (const p of info.pts || []) { const c = project(p.x + scroll, Y(p.y), 0); proxyList.push({ action: p.id, kind: 'point', ...rectOf([c], Math.max(48, 44 * k)) }); }
     // konfeti
     if (info.win && confT < 0 && !still() && o) {
       confT = now; conf.visible = true;
-      confState.forEach((c) => Object.assign(c, { x: o.cx + scroll + (Math.random() - 0.5) * 80, y: o.oh + 60, z: (Math.random() - 0.5) * 80, vx: (Math.random() - 0.5) * 420, vy: 260 + Math.random() * 380, vz: (Math.random() - 0.5) * 300, r: Math.random() * 6, s: 2 + Math.random() * 6 }));
+      confState.forEach((c) => Object.assign(c, { x: o.cx + scroll + (Math.random() - 0.5) * 220, y: o.oh + 40 + Math.random() * 120, z: (Math.random() - 0.5) * 160, vx: (Math.random() - 0.5) * 420, vy: 260 + Math.random() * 380, vz: (Math.random() - 0.5) * 300, r: Math.random() * 6, s: 2 + Math.random() * 6 }));
     }
     if (!info.win) confT = -1;
     if (conf.visible) {
       const age = (now - confT) / 1000; const m4 = new THREE.Object3D();
-      if (confT < 0 || age > 2) conf.visible = false;
+      if (confT < 0 || age > 2) { conf.visible = false; dirty = true; }
       else confState.forEach((c, i) => { m4.position.set(c.x + c.vx * age, c.y + c.vy * age - 520 * age * age, c.z + c.vz * age); m4.rotation.set(c.r + age * c.s, c.r * 2 + age * c.s, 0); m4.updateMatrix(); conf.setMatrixAt(i, m4.matrix); });
       conf.instanceMatrix.needsUpdate = true;
     }
     // çiz: yalnız değişince ya da animasyon sürerken (pil/ısı)
-    const animating = (!still() && (beams.visible || ring.visible || pads.left.visible || pads.right.visible || conf.visible)) || squashUntil > now;
-    const key = `${kind}|${cam.W}|${cam.H}|${k.toFixed(4)}|${cam.ox.toFixed(1)}|${cam.oy.toFixed(1)}|${scroll.toFixed(2)}|${JSON.stringify(o)}|${JSON.stringify(info.shadows)}|${JSON.stringify(info.target)}|${info.canRun}|${JSON.stringify(info.pads)}|${(info.cones || []).join()}`;
+    const animating = (!still() && (beams.visible || ring.visible || conf.visible)) || squashUntil > now;
+    const key = `${kind}|${cam.W}|${cam.H}|${k.toFixed(4)}|${cam.ox.toFixed(1)}|${cam.oy.toFixed(1)}|${scroll.toFixed(2)}|${JSON.stringify(o)}|${JSON.stringify(info.shadows)}|${JSON.stringify(info.target)}|${info.canRun}|${(info.cones || []).join()}`;
     if (!dirty && !animating && key === lastKey) return;
     dirty = false; lastKey = key;
     const t0 = performance.now();
@@ -480,7 +458,7 @@ export function create({ world, assets, reduced, fast, quality: qParam, floorY, 
     if (hit.kind === 'object') squashUntil = performance.now() + 180;
     onTap(hit.action);
   };
-  const order = { point: 0, pad: 1, object: 2 };
+  const order = { point: 0, object: 1 };
   function pick(x, y) {
     return proxyList.filter((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h).sort((a, b) => order[a.kind] - order[b.kind])[0] || null;
   }

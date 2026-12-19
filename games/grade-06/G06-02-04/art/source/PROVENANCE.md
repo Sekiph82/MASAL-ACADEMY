@@ -6,3 +6,13 @@
 - Görsellerin yapay zekâ ile üretildiği kabul edilir; üretici araç ve kullanım şartları sahip tarafından ayrıca kayda geçirilmelidir (açık konu).
 - `../drafts/` içindeki `boat` ve `sled` görselleri codex-imagegen (yerel Codex CLI, ChatGPT oturumu) ile üretildi; taslaktır.
 - Sheet'ten kesilen 38 parça: `game/assets/imported/<ad>-<hash>/sprite.png`, `ga assets import --source-kind owner-authorized` ile kaynak manifestine (sha256, pivot) işlendi. Arka plan `game/assets/backgrounds/arena.webp` (sheet kırpımı) ve `cover.webp` (master küçültmesi) manifestte elle kayıtlı. Kesme: elle kutular + kenardan taşma doldurma ile arka plan silme.
+
+## 3D görünüm pilotu — codex-imagegen (2026-12-19)
+- Araç: codex-imagegen skill V4.1 (`scripts/run.py`, yerel Codex CLI, ChatGPT oturumu; doctor: AUTH OK). Ücretli API / başka sağlayıcı yok.
+  Sahip talimatı (2026-12-19, ana oturum üzerinden): 3D Kuvvet Arenası için gerekli görseller codex-imagegen ile üretilsin.
+- Manifest: `art/drafts/imagegen-3d-20261219.json` (9 iş: 3 fon panoraması, 3 zemin, 1 pist, 2 sandık yüzü). Referanslar: onaylı ERA arka planları/sandık görselleri.
+- Sonuç (1. çalıştırma): 3 DRAFT — `backdrop-arena.png` (sha256 fae648d8…), `backdrop-lab.png` (369654fb…), `backdrop-depot.png` (0d4a7b7d…), 1774×887 RGB.
+  4. işte `BLOCKED: [Errno 13] Permission denied: ...\Temp\tmp…\result.png`; kalan 6 iş üretilmedi. 2. çalıştırma: `BLOCKED: Another generation active; rerun later`
+  (o anda başka bir codex süreci çalışıyordu; kilit bayat değil, elle silinmedi).
+- İçe alma: 3 fon WebP'ye çevrildi → `game/assets/era3d/backdrop-{arena,lab,depot}.webp` (manifestte sha256). Görselde metin/rakam/logo/kişi yok (temas sayfası ve oyun içi ekran görüntüsü ile denetlendi).
+  Taslak statüsü: sahip görsel onayı bekleniyor. Üretici aracın kullanım şartları kaydı açık konu (yukarıdaki gibi).

@@ -23,7 +23,7 @@
 
   // ------------------------------------------------------------ görünüm: 3D ana görünüm (Three.js r187, view3d.js; WebGL çalışınca varsayılan).
   // 2D eski görünümdür ve yalnız teknik yedektir (WebGL yok / hata / bağlam kaybı / çok yavaş cihaz): oyun 2D'de de biter.
-  // 3D yalnız görünüm: kural, içerik, __GA__ ve data-ga-action düğmeleri aynıdır; 3D vekile dokunmak aynı DOM düğmesine tıklar.
+  // 3D yalnız görünüm: kural, içerik, __GA__ ve data-ga-action düğmeleri aynıdır; 3D vekile dokunmak (sandık → Deneyi Başlat, A/B/C → nokta seçeneği) aynı DOM düğmesine tıklar.
   const V3 = { want: true, api: null, reason: '', loading: null };
   { let v = params.get('view'); try { v = v || localStorage.getItem('ka.view'); } catch { /* depolama yok */ } if (v === '2d') V3.want = false; }
   const on3d = () => !!(V3.api && V3.api.ok);
@@ -235,7 +235,7 @@
   }
   /** Pist: hareket varsa zemin şeritleri akar (kamera cismi izler). */
   function drawTrack(scroll) {
-    if (on3d()) return; // 3D pist
+    if (on3d()) { if (fr) fr.track = true; return; } // 3D pist (yalnız 2D'nin pist çizdiği sahnelerde)
     g.save();
     g.fillStyle = '#ffffff1a'; rr(-40, FLOOR - 6, REG.w + 80, 22, 10); g.fill();
     g.strokeStyle = '#ffffff66'; g.lineWidth = 4;
@@ -659,12 +659,12 @@
 
   let lastNow = performance.now();
   function drawWorld(now) {
-    fr = on3d() ? { bg: 'arena', obj: null, shadows: [], cones: [], target: null, pts: [] } : null;
+    fr = on3d() ? { bg: 'arena', track: false, obj: null, shadows: [], cones: [], target: null, pts: [] } : null;
     drawWorld2d(now);
     if (!fr || !on3d()) return;
     const play = view.screen === 'play' && !K.S.done;
     V3.api.frame({ ...fr, cam: { W: cam.W, H: cam.H, s: cam.s, ox: cam.ox, oy: cam.oy }, scroll: play ? view.scroll || 0 : 0,
-      canRun: play && $('b-run').dataset.gaAction === 'run', pads: play ? view.pads : null, win: anim.win > now, screen: view.screen }, now);
+      canRun: play && $('b-run').dataset.gaAction === 'run', win: anim.win > now, screen: view.screen }, now);
   }
   function drawWorld2d(now) {
     const S = K.S; const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
@@ -1075,15 +1075,6 @@
     const id = /^[0-9]$/.test(e.key) ? `key-${e.key}` : map[e.key];
     if (id && legal.has(id)) { e.preventDefault(); K.api.step(id); }
   });
-  /** 3D yön pedleri: yalnız tek yatay kuvvetin yönü değiştirilebiliyorsa; ped = o kuvvetin flip düğmesi. */
-  function padsFor(S, legal) {
-    if (S.done) return null; const st = R.step(S); const T = R.task(S);
-    if (!['set', 'combo', 'dirs'].includes(st.k) || T.scene === 'lift' || FLAT.has(T.scene) || T.scene === 'twin' || T.scene === 'trio') return null;
-    const ids = new Set(legal.map((a) => a.id));
-    const fl = S.f.map((f, i) => [f, i]).filter(([f]) => f.flip && f.axis !== 'y');
-    if (fl.length !== 1 || !ids.has(`flip-${fl[0][1]}`)) return null;
-    const [f, i] = fl[0]; return f.dir > 0 ? { left: `flip-${i}` } : { right: `flip-${i}` };
-  }
   let prevTask = null; let ready = false;
   function render() {
     const S = K.S; const legal = K.api.legalActions();
@@ -1096,7 +1087,6 @@
     if (view.screen === 'home') renderHome(S);
     else { renderHud(S); renderQ(S, legal); }
     if (view.screen === 'play') renderBar(S, legal);
-    view.pads = view.screen === 'play' ? padsFor(S, legal) : null;
     fitCamera();
     dirty = true;
   }
