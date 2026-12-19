@@ -818,7 +818,8 @@
       "plot": "p1",
       "rows": 5,
       "perRow": 8,
-      "answer": 40
+      "answer": 40,
+      "pre": 2
      },
      {
       "type": "secim",

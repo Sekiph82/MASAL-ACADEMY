@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 
-const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0' };
+const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0', road: '#5d6270', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', mat: '#4f79c4', sand: '#e9d39a' };
 const HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
 const SHADOW = /building|tree|planter|light|cone|fence|character|truck|van|delivery|race|door|flag|crate|sign|block|platform|tractor|barrel/;
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -194,10 +194,10 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       for (const h of r.holes) sh.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))));
       if (r.water) { const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); m = new THREE.Mesh(g, waterMat); m.position.y = 0.05; }
       else {
-        const depth = r.state === 'soil' || r.state === 'frame' ? 0.14 : 0.08;
+        const depth = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? 0.14 : 0.08;
         const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
         m = new THREE.Mesh(g, mat(r.state)); m.receiveShadow = true; m.castShadow = r.state !== 'soil';
-        m.userData.base = r.state === 'soil' || r.state === 'frame' ? 0 : 0.14 + r.lift;
+        m.userData.base = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? 0 : 0.14 + r.lift;
       }
       if (regionCache.size > 300) regionCache.clear();
       regionCache.set(k, m);

@@ -77,16 +77,7 @@
   }
 
   // ------------------------------------------------------------ geometri (metre; y aşağı = dünyada +z, kameraya doğru)
-  function shapeOf(p) {
-    const s = p.shape;
-    if (s === 'rect') return { poly: [[0, 0], [p.w, 0], [p.w, p.h], [0, p.h]], bw: p.w, bh: p.h };
-    if (s === 'L') return { poly: [[0, 0], [p.w - p.nw, 0], [p.w - p.nw, p.nh], [p.w, p.nh], [p.w, p.h], [0, p.h]], bw: p.w, bh: p.h, notch: [p.w - p.nw, 0, p.w, p.nh] };
-    if (s === 'U') { const a = p.nx, b = p.nx + p.nw; return { poly: [[0, 0], [a, 0], [a, p.nh], [b, p.nh], [b, 0], [p.w, 0], [p.w, p.h], [0, p.h]], bw: p.w, bh: p.h, notch: [a, 0, b, p.nh] }; }
-    if (s === 'pool') { const px = Math.floor((p.w - p.nw) / 2), py = Math.floor((p.h - p.nh) / 2); return { poly: [[0, 0], [p.w, 0], [p.w, p.h], [0, p.h]], hole: [[px, py], [px + p.nw, py], [px + p.nw, py + p.nh], [px, py + p.nh]], bw: p.w, bh: p.h }; }
-    if (s === 'para') { const o = Math.sqrt(Math.max(0, p.s * p.s - p.h * p.h)); return { poly: [[o, 0], [o + p.b, 0], [p.b, p.h], [0, p.h]], bw: p.b + o, bh: p.h, o, heightAt: o }; }
-    if (s === 'tri') { const s1 = Array.isArray(p.s) ? p.s[0] : null; const ax = s1 != null ? Math.sqrt(Math.max(0, s1 * s1 - p.h * p.h)) : p.b / 2; return { poly: [[0, p.h], [p.b, p.h], [ax, 0]], bw: p.b, bh: p.h, apex: ax }; }
-    return { poly: [[0, 0], [1, 0], [1, 1], [0, 1]], bw: 1, bh: 1 };
-  }
+  const shapeOf = R.shapeOf; // geometri kuralla ortak: metin↔dünya denetimi testte aynı şekli kullanır
   function inside(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; }
   // Doğru parçasının şeklin İÇİNDE kalan kısımları (kesim şeridi çentikteki yola taşmaz)
   function clip(sh, a, b) {
@@ -150,10 +141,12 @@
   };
   const SECTION = (lv) => (lv.content <= 6 ? 'A' : lv.content <= 12 ? 'B' : 'C');
   const layoutCache = new Map();
-  function layoutFor(T) {
-    if (layoutCache.has(T.id)) return layoutCache.get(T.id);
+  function layoutFor(T, rot = false) {
+    const ck = rot ? `${T.id}:rot` : T.id;
+    if (layoutCache.has(ck)) return layoutCache.get(ck);
     const c = C.tasks[T.id];
-    const ent = Object.entries(c.plots || {});
+    // döndürülmüş parsel: kenarlar yer değiştirir (öğrencinin ⟳ eylemi dünyada gerçekten çevirir)
+    const ent = Object.entries(c.plots || {}).map(([id, p]) => [id, rot && p.shape === 'rect' ? { ...p, w: p.h, h: p.w } : p]);
     const karo = T.steps.find((s) => s.karo);
     const ladder = T.steps.find((s) => s.from && s.to) || (T.steps.some((s) => s.act === 'ladder') ? { from: 'm²', to: 'dm²' } : null);
     let items = ent.map(([id, p]) => ({ id, p, sh: shapeOf(p) }));
@@ -167,7 +160,7 @@
     for (const it of items) { it.oy = (maxH - it.sh.bh) / 2; it.toW = (mx, my) => [(it.ox + mx - totalW / 2) * scale, (it.oy + my - maxH / 2) * scale]; }
     const half = items.length ? { x: (totalW / 2) * scale, z: (maxH / 2) * scale } : kind === 'ladder' ? { x: 5.6, z: 1.6 } : { x: 3, z: 2.2 };
     const L = { id: T.id, kind, items, scale, half, ladder, karo, context: c.context, transfer: c.context !== 'kasaba' };
-    layoutCache.set(T.id, L);
+    layoutCache.set(ck, L);
     return L;
   }
 
@@ -177,7 +170,7 @@
     const lv = R.level(S);
     const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
     if (S.done || M.exam) return M;
-    const T = R.task(S); const st = R.step(S); const L = layoutFor(T); const c = C.tasks[T.id];
+    const T = R.task(S); const st = R.step(S); const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate)); const c = C.tasks[T.id];
     M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer;
     const before = T.steps.slice(0, S.si);
     const e = S.lastError?.code || null;
@@ -213,6 +206,8 @@
       }
       reg(it, sh.poly, p.frame ? 'frame' : 'soil', { ...base, key: `${it.id}:base` });
       if (sh.hole) reg(it, sh.hole, 'water', { key: `${it.id}:water` });
+      // çentik = parselden alınmış yol parçası: asfalt olarak görünür (metindeki "yol olmuş" dünyada da var)
+      if (sh.notch && !p.frame) { const [a, b2, c2, d] = sh.notch; reg(it, [[a, b2], [c2, b2], [c2, d], [a, d]], 'road', { key: `${it.id}:notch` }); }
       M.grid = (M.grid || []).concat(gridLines(sh).map(([a, b]) => [...W(it, ...a), ...W(it, ...b)]));
       // ölçü etiketleri
       const u = p.frame ? (p.unit === 'dm' ? '1 dm' : `1 ${p.unit}`) : null;
@@ -228,7 +223,7 @@
       // tamamlanmış adımların kalıcı etkisi
       if (twinned && p.shape === 'tri') reg(it, [[sh.apex, 0], [p.b + sh.apex, 0], [p.b, p.h]], 'b', { lift: 0.02, key: `${it.id}:twin`, drop: true });
       if (sheared && p.shape === 'para') { reg(it, [[sh.o, 0], [sh.o + p.b, 0], [sh.o + p.b, p.h], [sh.o, p.h]], 'a', { lift: 0.03, key: `${it.id}:rect`, drop: true }); }
-      if (cutDone && !filled) { const opt = cutDone.options.find((o) => o.correct); const ln = cutLines(opt.text, p); if (ln) piecesOf(ln, sh).forEach((r, k) => reg(it, [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], k % 2 ? 'b' : 'a', { lift: 0.02, key: `${it.id}:piece${k}` })); }
+      if (cutDone && !filled) { const opt = cutDone.options.find((o) => o.correct); const cm = S.cutMade && S.cutMade.tid === T.id ? S.cutMade : null; const ln = cm ? [cm.dir === 'v' ? [[cm.at, 0], [cm.at, p.h]] : [[0, cm.at], [p.w, cm.at]]] : cutLines(opt.text, p); if (ln) piecesOf(ln, sh).forEach((r, k) => reg(it, [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], k % 2 ? 'b' : 'a', { lift: 0.02, key: `${it.id}:piece${k}` })); }
       if (filled && !p.frame) reg(it, sh.poly, 'grass', { holes: sh.hole ? [sh.hole] : [], lift: 0.05, key: `${it.id}:grass`, drop: true });
     }
     const it0 = L.items[0];
@@ -250,6 +245,22 @@
       if (L.ladder && (st.act === 'ladder' || st.from)) ladderModel(M, L, st, v, e);
       else if (st.act === 'crate' && it0) crateModel(M, L, st, v, e, it0);
       else if (it0 && !st.karo && st.act !== 'resize') label(v ? t('ui.orderVal', { v, u: st.to || '' }) : t('ui.orderEmpty'), [...W(it0, it0.sh.bw / 2, -1.2), 0.6], 'order big');
+    } else if (st.kind === 'choice' && st.drag && it0) {
+      // Kesim Bandı: tek şerit; tutamaç kenar boyunca 1 m ızgaraya oturarak sürüklenir, uzunluk okunur; ✂ ile kesilir
+      const sh = it0.sh; const p = it0.p; const c = S.w.cut; const bad = e === 'E_BAD_CUT' || !!e;
+      const line = (dir, at) => (dir === 'v' ? [[at, 0], [at, p.h]] : [[0, at], [p.w, at]]);
+      for (const [a2, b2] of clip(sh, ...line(c.dir, c.at))) M.tapes.push({ a: W(it0, ...a2), b: W(it0, ...b2), state: bad ? 'bad' : 'hot', action: null });
+      const hp = c.dir === 'v' ? W(it0, c.at, p.h + 0.9) : W(it0, p.w + 1.0, c.at);
+      const max = (c.dir === 'v' ? p.w : p.h) - 1;
+      const track = []; for (let k = 1; k <= max; k++) { const q = c.dir === 'v' ? W(it0, k, p.h + 0.9) : W(it0, p.w + 1.0, k); track.push({ k, pos: [q[0], 0.3, q[1]] }); }
+      M.drag = { less: 'cut-less', more: 'cut-more', cur: c.at, track };
+      btn('cut-go', '✂', [hp[0], 0.3, hp[1]], `cut-btn drag-handle${bad ? ' bad' : ''}`, { aria: t('ui.cutGo'), tag: c.dir === 'v' ? t('ui.cutFromLeft', { n: c.at }) : t('ui.cutFromBottom', { n: p.h - c.at }) });
+      const st2 = c.dir === 'v' ? [W(it0, c.at - 1.5, p.h + 1.9), W(it0, c.at + 1.5, p.h + 1.9)] : [W(it0, p.w + 2.4, c.at + 1.3), W(it0, p.w + 2.4, c.at - 1.3)]; // oklar tutamacın hemen yanında
+      btn('cut-less', c.dir === 'v' ? '◀' : '▼', [st2[0][0], 0.3, st2[0][1]], 'nudge', { aria: t('ui.cutLess') });
+      btn('cut-more', c.dir === 'v' ? '▶' : '▲', [st2[1][0], 0.3, st2[1][1]], 'nudge', { aria: t('ui.cutMore') });
+      const tp = W(it0, -1.6, -0.6); btn('cut-turn', t('ui.cutTurn'), [tp[0], 0.3, tp[1]], 'sign small', { aria: t('ui.cutTurn') });
+    } else if (st.kind === 'choice' && st.rotate && !S.w.rot && it0) {
+      const q = W(it0, it0.p.w + 1.2, it0.p.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.3, q[1]], 'sign small', { aria: t('ui.rotate') });
     } else if (st.kind === 'choice' && st.cut && it0) {
       const sh = it0.sh; const opts = st.options; let k = 0; const usedH = [];
       for (const o of opts) {
@@ -317,6 +328,12 @@
     M.streetZ = -L.half.z - 2.7; if (!L.transfer && !hasRow) zs.push(M.streetZ + 0.2); // sokak (yapılan evler) görünsün
     M.bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     M.focus = [0, 0];
+    // metin↔dünya: kaplama ve boşluk malzemesi görevin anlattığı şeydir (halı, parke, minder…), hep çim değil
+    const q = `${c.question || ''} ${c.title || ''}`;
+    const surf = /halı/i.test(q) ? 'carpet' : /parke/i.test(q) ? 'parquet' : /fayans|seramik|karo/i.test(q) && !/çim/i.test(q) ? 'tiles' : null;
+    const holeS = /minder/i.test(q) ? 'mat' : /kum/i.test(q) ? 'sand' : /beton|kulübe|bina/i.test(q) && !/gölet|havuz/i.test(q) ? 'frame' : null;
+    for (const r of M.regions) { if (surf && (r.state === 'grass' || r.state === 'ghost')) r.state = r.state === 'ghost' ? 'ghost' : surf; if (holeS && r.water) { r.state = holeS; r.water = false; } }
+    M.surface = surf || 'grass';
     return M;
   }
   function ladderModel(M, L, st, v, e, quiet) {
@@ -340,7 +357,8 @@
     const n = Number(v) || 0;
     M.props.push({ key: 'truck', model: 'truck', pos: [L.half.x + 3.2, 0.6], s: 1.1, state: 'idle', text: null, anim: 'drive' });
     for (let k = 0; k < Math.min(n, 10); k++) M.props.push({ key: `crate${k}`, model: 'crate', pos: [L.half.x + 2.2 + (k % 3) * 0.9, 1.6 + Math.floor(k / 3) * 0.9], s: 0.42, state: 'idle', text: null });
-    M.labels.push({ text: n ? t('ui.crates', { n }) : t('ui.cratesEmpty'), pos: [L.half.x + 3.2, 2.2, -1.8], cls: 'order big' });
+    const q = (C.tasks[R.task(K.S).id]?.question || ''); const u = /rulo/i.test(q) ? 'rulo' : /paket/i.test(q) ? 'paket' : /kutu/i.test(q) ? 'kutu' : /torba|çuval/i.test(q) ? 'torba' : 'kasa';
+    M.labels.push({ text: n ? t('ui.crates', { n, u }) : t('ui.cratesEmpty', { u }), pos: [L.half.x + 3.2, 2.2, -1.8], cls: 'order big' });
     const unit = it0.toW(0, 0);
     void unit;
   }
@@ -517,7 +535,7 @@
       const pr = document.createElement('div'); pr.className = 'pair'; book.append(pr);
       if (ids.has('example-note')) button('example-note', 'opt', t('ui.example'), pr);
       button('save-note', 'key check wide', t('ui.saveNote'), pr);
-    } else help.textContent = t(`do.${st.kind === 'choice' ? (st.cut ? 'cut' : st.shear ? 'shear' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
+    } else help.textContent = t(`do.${st.kind === 'choice' ? (st.drag ? 'cutDrag' : st.rotate && !S.w.rot ? 'rotate' : st.cut ? 'cut' : st.shear ? 'shear' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
   }
 
   // ------------------------------------------------------------ HUD, araçlar, harita
@@ -583,7 +601,26 @@
     if (S.feedback?.tone === 'warn') sfx.warn();
     relay(S.events); save();
   }
+  // Sürükleme: tutamaç parmağı izler; en yakın 1 m ızgara noktasına oturur (her adım bir oyun eylemi → kayıt/tekrar oynatma aynı)
+  let dragging = null; let dragMoved = false;
+  window.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest?.('.drag-handle'); if (!h || !curModel || !curModel.drag) return;
+    e.stopPropagation(); // kamera yörüngesi tutamaç sürüklemesini almaz
+    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }; dragMoved = false;
+  }, true);
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging || e.pointerId !== dragging.id || !curModel?.drag) return;
+    e.stopPropagation();
+    if (!dragMoved && Math.hypot(e.clientX - dragging.x, e.clientY - dragging.y) < 8) return;
+    dragMoved = true; const D = curModel.drag; const r = hot.getBoundingClientRect();
+    let best = null; for (const tp of D.track) { const q = project(...tp.pos); const d = Math.hypot(q.x + r.left - e.clientX, q.y + r.top - e.clientY); if (!best || d < best.d) best = { k: tp.k, d }; }
+    if (!best) return; let guard = 20;
+    while (guard-- > 0 && curModel.drag && curModel.drag.cur !== best.k) { const id = best.k > curModel.drag.cur ? curModel.drag.more : curModel.drag.less; if (!K.api.legalActions().some((a) => a.id === id)) break; K.api.step(id); render(); }
+  });
+  const endDrag = (e) => { if (dragging && e.pointerId === dragging.id) dragging = null; };
+  window.addEventListener('pointerup', endDrag, true); window.addEventListener('pointercancel', endDrag, true);
   document.addEventListener('click', (e) => {
+    if (dragMoved && e.target.closest('.drag-handle')) { dragMoved = false; return; } // sürükleme bırakılınca kesmez; kesmek için ✂'e dokun
     if (e.target.closest('[data-ga-restart]')) { K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);

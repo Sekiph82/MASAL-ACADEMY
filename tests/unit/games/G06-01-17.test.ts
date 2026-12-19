@@ -20,6 +20,27 @@ const INDEP = new Set(['independent', 'exam', 'advanced']);
 const real = src.tasks.filter((t: any) => t.phase !== 'meb_slot');
 
 describe(`${ID} içerik eşitliği`, { timeout: 60000 }, () => {
+  it('metin ↔ dünya: parsel geometrisi görev metnindeki ölçü ve biçimle aynı (alan, ölçüler, biçim sözcüğü)', () => {
+    const area = (poly: number[][]) => Math.abs(poly.reduce((a, [x, y], i) => { const [x2, y2] = poly[(i + 1) % poly.length]; return a + x * y2 - x2 * y; }, 0)) / 2;
+    const KW: Record<string, RegExp> = { L: /\bL\b|köşe/i, U: /\bU\b/, tri: /üçgen/i, para: /paralelkenar/i, pool: /havuz|gölet|minder|çukur|boşluk/i, rect: /./ };
+    const bad: string[] = [];
+    for (const t of real) {
+      const answers = new Set(flat(t.interaction).map((x: any) => x.answer).filter((v: any) => v != null).map(String));
+      const q = `${t.question} ${t.title}`;
+      for (const [pid, p] of Object.entries<any>(t.plots || {})) {
+        const sh = R.shapeOf(p);
+        const a = area(sh.poly) - (sh.hole ? area(sh.hole) : 0) - (p.shape === 'U' || p.shape === 'L' ? 0 : 0);
+        if (Math.abs(a - R.plotArea(p)) > 1e-6) bad.push(`${t.id}/${pid}: çizilen alan ${a} ≠ ${R.plotArea(p)}`);
+        if (!KW[p.shape].test(q)) bad.push(`${t.id}/${pid}: metinde ${p.shape} biçimi yok`);
+        const miss = [p.w, p.h, p.nw, p.nh, p.b, ...(Array.isArray(p.s) ? p.s : [p.s])].filter((v) => v != null)
+          .filter((v) => !answers.has(String(v))) // bilinmeyen kenar (ters problem) metinde yazılmaz
+          .filter((v) => !new RegExp(`(^|[^0-9,])${v}([^0-9]|$)`).test(q));
+        const inverse = /diğer kenar|öbür kenar|eksik kenar|derinliğ|yüksekliğ|kaç m(etre)?\b/i.test(q);
+        if (miss.length > (inverse ? 1 : 0)) bad.push(`${t.id}/${pid}: ölçü ${miss.join(',')} metinde yok`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
   it('content-v9.js içerik hattının güncel çıktısı (elle kopya yok)', () => {
     const before = readFileSync(join(gamesDir, ID, 'game', 'content-v9.js'), 'utf8');
     execFileSync(process.execPath, [join(gamesDir, ID, 'tools', 'sync-content.mjs')]);
@@ -111,9 +132,12 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
         const st = R.step(S);
         const probes: { ids: string[]; want: string | null }[] = [];
         if (st.kind === 'number') for (const tp of st.traps) probes.push({ ids: Array(9).fill('key-del').concat([...tp.value].map((c: string) => `key-${c}`), 'check'), want: tp.error });
-        if (st.kind === 'choice') for (const o of st.options) if (!o.correct) probes.push({ ids: [`pick-${o.id}`], want: o.error });
-        for (const p of probes) {
+        if (st.kind === 'choice' && !st.drag) for (const o of st.options) if (!o.correct) probes.push({ ids: [...(st.rotate ? ['rotate'] : []), `pick-${o.id}`], want: o.error });
+        // Kesim Bandı (sürükleme): konumsal yanlış seçenekler şerit o konuma sürüklenip kesilince aynı kodu verir; geçersiz başka konum E_BAD_CUT
+        if (st.drag) for (const o of st.drag.cuts) if (!R.cutValid(st.drag, o.at)) probes.push({ ids: ['cut-go'], want: o.error, cut: o.at } as any);
+        for (const p of probes as any[]) {
           const snap = JSON.parse(JSON.stringify(S));
+          if (p.cut) snap.w.cut = { ...p.cut };
           for (const id of p.ids) act(snap, id);
           const e = snap.events.find((x: any) => x.type === 'attempt');
           const code = e?.payload.errorCode;
@@ -165,6 +189,36 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       if (INDEP.has(R.LEVELS[li].phase)) expect(R.actions(S).some((a: any) => a.id === 'hint'), R.LEVELS[li].id).toBe(false);
     }
     expect(R.actions(fresh(2)).some((a: any) => a.id === 'hint')).toBe(true);
+  });
+
+  it('Kesim Bandı: sürüklenen şerit cevabın kendisi; eşdeğer geçerli kesim (yatay/dikey) kabul, geçersiz konum E_BAD_CUT', () => {
+    let n = 0;
+    for (let li = 0; li < R.LEVELS.length; li++) for (const T of fresh(1).tasks[R.LEVELS[li].id]) T.steps.forEach((st: any, si: number) => {
+      if (!st.drag) return; n++;
+      const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
+      S.ti = fresh(1).tasks[R.LEVELS[li].id].findIndex((x: any) => x.id === T.id); S.si = si; S.w.cut = { dir: 'v', at: 1 };
+      const [a, , , d] = st.drag.notch;
+      for (const c of [{ dir: 'v', at: a }, { dir: 'h', at: d }]) { const s2 = JSON.parse(JSON.stringify(S)); s2.w.cut = c; act(s2, 'cut-go'); expect(s2.lastError).toBeNull(); expect(s2.si).toBe(si + 1); }
+      const s3 = JSON.parse(JSON.stringify(S)); s3.w.cut = { dir: 'v', at: a === 1 ? 2 : 1 }; act(s3, 'cut-go'); expect(s3.lastError?.code).toBeTruthy();
+      // tanık yolu yalnız sürükleme adımlarıyla (cut-more/less/turn) cevaba gider
+      let g = 0; while (S.si === si && g++ < 40) { const id = R.solve(S, 1)[0]; expect(['cut-more', 'cut-less', 'cut-turn', 'cut-go']).toContain(id); act(S, id); }
+      expect(S.si).toBe(si + 1);
+    });
+    expect(n).toBeGreaterThanOrEqual(8);
+  });
+
+  it('döndürme adımı önce dünyada döndürmeyi ister; döşeme sonucu oyun tarafından söylenmez', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.taskIds.includes('003'));
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
+    let g = 0; while (R.task(S).id !== '003' && g++ < 100) act(S, R.solve(S, 1)[0]);
+    while (!R.step(S).rotate && g++ < 200) act(S, R.solve(S, 1)[0]);
+    expect(R.actions(S).some((a: any) => a.id.startsWith('pick-'))).toBe(false);
+    expect(act(S, 'rotate')).toBe(true);
+    expect(R.actions(S).some((a: any) => a.id.startsWith('pick-'))).toBe(true);
+    expect(tr['fb.tileDone']).not.toMatch(/\{a\}/);
+    // döşemeden sonra sayı adımı olmayan görevlerde alan girişi zorunlu (006)
+    const T6 = Object.values<any>(fresh(1).tasks).flat().find((x: any) => x.id === '006');
+    const k = T6.steps.findIndex((x: any) => x.kind === 'tile'); expect(T6.steps[k + 1].kind).toBe('number');
   });
 
   it('yardımlı doğru çözüm bağımsız başarı sayılmaz', () => {

@@ -22,6 +22,26 @@
     if ((v * f) % t) throw new Error(`conv(${v},${frm},${to}) tam sayı değil`);
     return (v * f) / t;
   }
+  // Parsel geometrisi (dünya bunu çizer; birim testi alan/boyut tutarlılığını bununla denetler)
+  function shapeOf(p) {
+    const s = p.shape;
+    if (s === 'rect') return { poly: [[0, 0], [p.w, 0], [p.w, p.h], [0, p.h]], bw: p.w, bh: p.h };
+    if (s === 'L') return { poly: [[0, 0], [p.w - p.nw, 0], [p.w - p.nw, p.nh], [p.w, p.nh], [p.w, p.h], [0, p.h]], bw: p.w, bh: p.h, notch: [p.w - p.nw, 0, p.w, p.nh] };
+    if (s === 'U') { const a = p.nx, b = p.nx + p.nw; return { poly: [[0, 0], [a, 0], [a, p.nh], [b, p.nh], [b, 0], [p.w, 0], [p.w, p.h], [0, p.h]], bw: p.w, bh: p.h, notch: [a, 0, b, p.nh] }; }
+    if (s === 'pool') { const px = Math.floor((p.w - p.nw) / 2), py = Math.floor((p.h - p.nh) / 2); return { poly: [[0, 0], [p.w, 0], [p.w, p.h], [0, p.h]], hole: [[px, py], [px + p.nw, py], [px + p.nw, py + p.nh], [px, py + p.nh]], bw: p.w, bh: p.h }; }
+    if (s === 'para') { const o = Math.sqrt(Math.max(0, p.s * p.s - p.h * p.h)); return { poly: [[o, 0], [o + p.b, 0], [p.b, p.h], [0, p.h]], bw: p.b + o, bh: p.h, o, heightAt: o }; }
+    if (s === 'tri') { const s1 = Array.isArray(p.s) ? p.s[0] : null; const ax = s1 != null ? Math.sqrt(Math.max(0, s1 * s1 - p.h * p.h)) : p.b / 2; return { poly: [[0, p.h], [p.b, p.h], [ax, 0]], bw: p.b, bh: p.h, apex: ax }; }
+    return { poly: [[0, 0], [1, 0], [1, 1], [0, 1]], bw: 1, bh: 1 };
+  }
+  // "Dikey kesim (soldan 5 m)" → {dir:'v', at:5}; "Yatay kesim (alttan 3 m)" → {dir:'h', at: h-3} (şekil koordinatı, üst = 0)
+  function parseCut(text, p) {
+    let m;
+    if ((m = String(text).match(/^(?:Tek )?dikey kesim \((?:soldan )?(\d+) m\)$/i))) return { dir: 'v', at: Number(m[1]) };
+    if ((m = String(text).match(/^(?:Tek )?yatay kesim \(alttan (\d+) m\)$/i))) return { dir: 'h', at: p.h - Number(m[1]) };
+    return null;
+  }
+  // Kesim her parçayı dikdörtgen yapar mı? (L çentiği sağ üstte: [a,0,c,d])
+  function cutValid(d, cut) { const [a, , , nd] = d.notch; return cut.dir === 'v' ? cut.at === a : cut.at === nd; }
   function plotArea(p) {
     switch (p.shape) {
       case 'rect': return rect(p.w, p.h);
@@ -96,8 +116,13 @@
       const traps = (x.traps || []).map((t) => ({ value: String(t.value), error: t.error }));
       switch (x.type) {
         case 'doseme': // sıra döşe (Döşeme Arabası): her dokunuş bir sıra; son sırada parsel tamamlanır
-          steps.push({ ...base, kind: 'tile', rows: x.rows, perRow: x.perRow, expect: String(plotArea(P[x.plot])) });
+        { // Ayla'nın önceden döşediği sıralar (model) dünyada dolu başlar; sayaç toplamı yalnız model/rehberli aşamada gösterir
+          const nx = flat(c.interaction)[i + 1];
+          steps.push({ ...base, kind: 'tile', rows: x.rows, perRow: x.perRow, pre: x.pre || 0, count: c.phase === 'model', expect: String(plotArea(P[x.plot])) });
+          // döşemenin ardından sayı adımı yoksa alan girişi zorunlu: sonucu oyun söylemez, öğrenci hesaplar
+          if (!nx || !['alan', 'sayi'].includes(nx.type)) steps.push({ ...base, id: `s${i}n`, kind: 'number', label: x.label || '', act: 'order', expect: String(plotArea(P[x.plot])), traps });
           break;
+        }
         case 'karo': { // Karo Atölyesi: 1 büyük birim çerçeveyi küçük karo sıralarıyla doldur, sonra say
           const k = LEN_MM[x.big] / LEN_MM[x.small];
           steps.push({ ...base, kind: 'tile', rows: k, perRow: k, big: x.big, small: x.small, count: x.count || 1, karo: true });
@@ -107,7 +132,15 @@
         case 'alan': steps.push({ ...base, kind: 'number', expect: String(conv(plotArea(P[x.plot]), unitArea(P[x.plot]), x.unit || unitArea(P[x.plot]))), traps }); break;
         case 'sayi': steps.push({ ...base, kind: 'number', expr: x.expr, expect: String(evalExpr(x.expr, { plots: P })), traps }); break;
         case 'donusum': steps.push({ ...base, kind: 'number', value: x.value, from: x.from, to: x.to, expect: String(conv(x.value, x.from, x.to)), traps }); break;
-        case 'secim': case 'kesim': steps.push({ ...base, kind: 'choice', cut: x.type === 'kesim', options: x.options.map(opt) }); break;
+        case 'secim': case 'kesim': {
+          const st = { ...base, kind: 'choice', cut: x.type === 'kesim', options: x.options.map(opt) };
+          const pl = P[x.plot]; const right = x.options.find((o) => o.correct);
+          // Kesim Bandı (sürükleme): L parselde doğru kesim konumsalsa öğrenci şeridi kenar boyunca 1 m adımlarla sürükler; sonuç = cevap
+          if (st.cut && pl && pl.shape === 'L' && right && parseCut(right.text, pl)) st.drag = { w: pl.w, h: pl.h, notch: shapeOf(pl).notch, unit: pl.unit, cuts: x.options.map((o) => ({ id: o.id, error: o.error || null, at: parseCut(o.text, pl) })).filter((o) => o.at) };
+          // Parseli döndür: önce dünyada gerçekten döndürülür, sonra etkisi seçilir
+          if (x.act === 'rotate') st.rotate = true;
+          steps.push(st); break;
+        }
         case 'coklu_secim': steps.push({ ...base, kind: 'multi', options: x.options.map(opt) }); break;
         case 'tanilama': // Denetim Masası: iki fiş; hatalı olanı seç (doğru fişi hatalı sanmak = aynı yanılgı → içerik kodu)
           steps.push({ ...base, kind: 'choice', inspect: true, expr: x.expr, slips: x.solutions.map((s) => ({ by: s.by, value: s.value, work: s.work })),
@@ -178,7 +211,12 @@
   const emit = (S, ev) => S.events.push(ev);
   const NUDGE = new Set(['resize', 'crate']); // sürüklenen kazık / kutu yığını: ± ile değer değişir (tuş takımıyla aynı alan)
 
-  function resetStep(S) { S.w = { value: '', sel: [], idx: 0, off: [], rows: 0, done: false }; S.lastError = null; }
+  function resetStep(S) {
+    const st = S.tasks && S.tasks[LEVELS[S.li].id] && step(S);
+    S.w = { value: '', sel: [], idx: 0, off: [], rows: (st && st.kind === 'tile' && st.pre) || 0, done: false }; S.lastError = null;
+    if (st && st.drag) S.w.cut = { dir: 'v', at: 1 };
+    if (st && st.rotate) S.w.rot = false;
+  }
   function resetTask(S) { S.si = 0; S.taskHint = 0; S.taskWrong = false; resetStep(S); }
   function startLevel(S, li) {
     if (S.retake && S.retake[LEVELS[li].id]) retakeTasks(S, li);
@@ -241,7 +279,14 @@
     switch (st.kind) {
       case 'tile': good.add('lay-row'); break;
       case 'twin': good.add('twin'); break;
-      case 'choice': good.add(`pick-${st.options.find((o) => o.correct).id}`); break;
+      case 'choice': {
+        if (st.rotate && !w.rot) { good.add('rotate'); break; }
+        if (st.drag) {
+          const tg = parseCut(st.options.find((o) => o.correct).text, { h: st.drag.h }); const c = w.cut;
+          good.add(c.dir !== tg.dir ? 'cut-turn' : c.at < tg.at ? 'cut-more' : c.at > tg.at ? 'cut-less' : 'cut-go'); break;
+        }
+        good.add(`pick-${st.options.find((o) => o.correct).id}`); break;
+      }
       case 'multi': {
         const want = st.options.filter((o) => o.correct).map((o) => o.id);
         const wrongSel = w.sel.find((id) => !want.includes(id));
@@ -264,7 +309,7 @@
 
   const DECISIVE = new Set(['pick', 'tog', 'key', 'check', 'bin', 'ver', 'lay', 'twin']);
   const RULES = {
-    LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, evalExpr,
+    LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, evalExpr,
     init(seed, t) {
       const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0 };
       startLevel(S, 0);
@@ -279,7 +324,10 @@
         switch (st.kind) {
           case 'tile': acts.push({ id: 'lay-row', type: 'lay' }); break;
           case 'twin': acts.push({ id: 'twin', type: 'twin' }); break;
-          case 'choice': for (const o of st.options) if (!w.off.includes(o.id)) acts.push({ id: `pick-${o.id}`, type: 'pick' }); break;
+          case 'choice':
+            if (st.rotate && !w.rot) { acts.push({ id: 'rotate', type: 'rotate' }); break; }
+            if (st.drag) { for (const id of ['cut-less', 'cut-more', 'cut-turn', 'cut-go']) acts.push({ id, type: 'cut' }); break; }
+            for (const o of st.options) if (!w.off.includes(o.id)) acts.push({ id: `pick-${o.id}`, type: 'pick' }); break;
           case 'multi': for (const o of st.options) acts.push({ id: `tog-${o.id}`, type: 'tog' }); acts.push({ id: 'check', type: 'check' }); break;
           case 'number': keypad(); if (NUDGE.has(st.act)) { acts.push({ id: 'nudge-up', type: 'nudge' }); acts.push({ id: 'nudge-down', type: 'nudge' }); } acts.push({ id: 'check', type: 'check' }); break;
           case 'sort': for (const b of st.bins) acts.push({ id: `bin-${b.id}`, type: 'bin' }); break;
@@ -317,13 +365,24 @@
           w.rows += 1;
           if (w.rows >= st.rows) {
             if (st.karo) { S.feedback = { key: 'fb.karoFull', tone: 'ok', vars: { k: st.rows, big: st.big, small: st.small } }; attempt(S, st.id, true, null, `rows:${w.rows}`); advanceStep(S); return; }
-            return ok(S, st, `rows:${w.rows}`, { key: 'fb.tileDone', tone: 'ok', vars: { r: st.rows, c: st.perRow, a: st.expect } });
+            return ok(S, st, `rows:${w.rows}`, { key: st.count ? 'fb.tileDoneModel' : 'fb.tileDone', tone: 'ok', vars: { r: st.rows, c: st.perRow, a: st.expect } });
           }
-          S.feedback = { key: st.karo ? 'fb.karoRow' : 'fb.tileRow', tone: 'info', vars: { r: w.rows, c: st.perRow, a: w.rows * st.perRow } };
+          S.feedback = { key: st.karo ? 'fb.karoRow' : st.count ? 'fb.tileRow' : 'fb.tileRowPlain', tone: 'info', vars: { r: w.rows, n: st.rows, c: st.perRow, a: w.rows * st.perRow } };
           return;
         }
         case 'twin': if (id === 'twin') return ok(S, st, 'twin', { key: 'fb.twinOk', tone: 'ok', vars: { b: st.answer[0], h: st.answer[1] } }); return;
         case 'choice': {
+          if (st.rotate && !w.rot) { if (id !== 'rotate') return; w.rot = true; S.lastError = null; S.feedback = { key: 'fb.rotated', tone: 'info' }; return; }
+          if (st.drag) {
+            const d = st.drag; const c = w.cut; const max = (c.dir === 'v' ? d.w : d.h) - 1;
+            if (id === 'cut-less' || id === 'cut-more') { c.at = Math.max(1, Math.min(max, c.at + (id === 'cut-more' ? 1 : -1))); S.lastError = null; return; }
+            if (id === 'cut-turn') { c.dir = c.dir === 'v' ? 'h' : 'v'; c.at = Math.max(1, Math.min((c.dir === 'v' ? d.w : d.h) - 1, c.at)); S.lastError = null; return; }
+            if (id !== 'cut-go') return;
+            const resp = `${c.dir}${c.at}`;
+            if (cutValid(d, c)) { S.cutMade = { tid: task(S).id, dir: c.dir, at: c.at }; return ok(S, st, resp); }
+            const same = d.cuts.find((o) => o.at.dir === c.dir && o.at.at === c.at);
+            return fail(S, st, (same && same.error) || 'E_BAD_CUT', { response: resp });
+          }
           const o = st.options.find((x) => `pick-${x.id}` === id); if (!o) return;
           if (o.correct) return ok(S, st, o.id);
           w.off.push(o.id);
