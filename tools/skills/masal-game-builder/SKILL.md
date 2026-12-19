@@ -48,3 +48,6 @@ Kuvvet Arenası: 2D görünüm eski hâldir (sahip onaylı değil); 3D pilot sah
 
 ## Yapmaz
 Ortak dosyaları değiştirmez (`reports/requests/` ile ister). Uydurma kazanım kodu, ağ isteği, kişisel veri, süre baskısı, placeholder yok. Görev içeriğini (`content/v9`) oyun kodunda değiştirmez; içerik düzeltmesi içerik hattında yapılır ve validate.py yeniden çalışır.
+
+## 6. 3D varlık (2026-12-19)
+3D sahnedeki nesneler CC0 glTF modelden gelir (masal-3d-kit §8); ilkel geometri yalnız yedek ve öğretim çizimi içindir. Varlık listesi GDD'de, kaynak/lisans PROVENANCE'ta.

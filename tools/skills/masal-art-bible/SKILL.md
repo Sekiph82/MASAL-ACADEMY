@@ -60,3 +60,6 @@ Boyut garantisi yok: içe almadan önce boyut/saydamlık doğrulanır. Oyun içi
 
 ## 6. Yapmaz
 Oyun kuralı, seviye, görev, hitbox, zamanlama değiştirmez. Onaylı görselin üzerine yazmaz. Ücretli servis çağırmaz. Çocuk verisini prompt'a, loga, harici servise koymaz.
+
+## 7. 3D model sınırı (2026-12-19)
+codex-imagegen yalnız düz görsel üretir; 3D nesne modeli üretmez. 3D karakter/bina/makine için masal-3d-kit §8 (CC0 glTF). Bu skill: arka plan, doku, kapak, 2.5D karakter kartı, ikon.

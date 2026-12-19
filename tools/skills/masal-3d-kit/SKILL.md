@@ -65,3 +65,12 @@ Draw call ≤150, görünür üçgen ≤150k, GPU doku ≤96 MB, ışık ≤2 + 
 
 ## 7. Yapmaz
 `rules.js`, görev içeriği, hata kodları, aşamalar, köprü protokolü değiştirmez. CDN/ağ isteği eklemez. Ücretli motor/servis kullanmaz. Emülasyonu cihaz kabulü diye sunmaz.
+
+## 8. Gerçek 3D modeller (CC0) — sahip onayı 2026-12-19, pilot G06-01-17 Şehir Mimarı (9af5ffb)
+- **İş bölümü:** 3D nesne (karakter, bina, makine, araç, doğa) = CC0 glTF/GLB model; arka plan/doku/kapak/karakter kartı = codex-imagegen (masal-art-bible); kodla yalnız öğretim için gereken ölçülü çizim (ızgara, kesir dilimi, kuvvet oku, grafik, etiket). Kutu/silindirden "model" yapılmaz (G6 incelemeleri: Faktör 54, Kuvvet 58, Pizza 51 — ilkel şekiller ana eleştiri).
+- **Kaynaklar (yalnız resmî, doğrudan indirme):** Kenney (CC0; kenney.nl indirme ucu otomasyonu reddedebilir → Kenney'in kendi OpenGameArt yüklemeleri), upstream `vendor/game-anything` içindeki CC0 kitler (KayKit vb., THIRD_PARTY_NOTICES). Quaternius Google Drive/itch.io tıklama/giriş ister → engelli; atlatma yok. Tıklama/giriş/ödeme isteyen kaynak = engel olarak raporla.
+- **Güvenlik:** her arşiv scratchpad'de kendi boş klasörüne; içinden hiçbir şey çalıştırılmaz; yalnız .glb/.gltf + doku + lisans tutulur. URL, tarih, sha256, lisans metni → `art/source/PROVENANCE.md` + `game/assets/manifest.json` (`CC0-1.0`); lisans dosyası kopyalanır.
+- **Optimizasyon:** `npx @gltf-transform/cli` (merge, dedup, prune, weld, quantize, webp, doku ≤1024). Oyun başına model bütçesi ≤3 MB (pilot: 553 KB).
+- **Yükleme:** upstream 3D starter'daki three r187 + aynı sürüm GLTFLoader, import map, CDN yok. Model yüklenemezse ilkel yedek; WebGL yoksa 2D yedek.
+- **Sahne kuralları (pilottan):** eğik perspektif kamera (~35–45°), sınırlı dokunmatik döndür/yakınlaştır + "Kamerayı ortala"; sayma adımında geçici dik açı; etiketler billboard, tutamaçla çakışınca kayar; eylemler fiziksel ve animasyonlu (düşen döşeme, yükselen ev, su shader'ı); yanlış cevap 3D'de görünür (çit, taşan çim); karakter etkin alana yürür, doğru kritik adımda sevinir (reduced-motion'da sade); 3D görünüm genişliğin ≥%70'i, yan panel çekmece.
+- **Bilinen açık (pilot):** karakterler küçük görünür (ölçek/kamera yakınlığı ayarlanmalı); 1280×560'ta sahne küçük kalır.
