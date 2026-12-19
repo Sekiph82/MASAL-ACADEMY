@@ -156,7 +156,7 @@ Radyo'daki `audioCue`, Mesaj'daki `swapCue`, Olay Zinciri'ndeki `chainCue`, Hik�
 
 **Birleşik seviye (L10, L16; 6 görev):** bu oyunun kendi kodlarını birleştirir (başka oyunun kodu yok); her kod için ≥1 `model`/`guided` ve ≥1 `independent`/`transfer`.
 
-**Oyunlar arası atıf (yalnız defterde o becerinin sahibi olan oyuna, genel cümleyle; seviyenin ilk görevinde):** L3 → Olay Zinciri ("Metinde yardımcı düşünceyi bulmayı Olay Zinciri'nde çalışırsın; burada işaretli düşünceyi bir ölçüte göre değerlendirirsin."); L8 → Hikâye Dedektifi ("Bir metnin söylemeden anlattığını bulmayı Hikâye Dedektifi'nde çalışırsın; burada başlığın içeriğe uyup uymadığını eleştirirsin."); L12 → Yazarlar Kulübü ("Yazını tanık ve sayıyla kurmayı Yazarlar Kulübü'nde çalışırsın; burada önermeni dayanak ve kanıtla savunursun."). Başka oyun adı öğrenci metninde geçemez (betik reddeder).
+**Oyunlar arası atıf (yalnız defterde o becerinin sahibi olan oyuna, genel cümleyle; seviyenin ilk görevinde):** L3 → Olay Zinciri ("Metinde yardımcı düşünceleri kendin seçip çıkarmayı Olay Zinciri'nde çalışırsın; burada işaretli düşünceyi bir ölçüte göre değerlendirirsin."); L8 → Hikâye Dedektifi ("Bir metnin söylemeden anlattığını bulmayı Hikâye Dedektifi'nde çalışırsın; burada başlığın içeriğe uyup uymadığını eleştirirsin."); L12 → Yazarlar Kulübü ("Yazını tanık ve sayıyla kurmayı Yazarlar Kulübü'nde çalışırsın; burada önermeni dayanak ve kanıtla savunursun."). Başka oyun adı öğrenci metninde geçemez (betik reddeder).
 
 **VAKA seviyeleri (5 görev):** hepsi `case`, hepsi yeni metin ve yeni konu, yardım yok; seviyenin vaka kodlarını karıştırır (her kod ≥1 görev); ≥1 açık uçlu ürün (L5, L11 `yazma`; L17 `yazma` ve `kayit`; L18 `yazma`).
 
