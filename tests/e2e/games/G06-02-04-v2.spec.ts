@@ -37,6 +37,7 @@ test('3D yüklenir; her aşamada tüm düğme hedefleri ≥48 px, ekranda ve ör
 
 test('dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değiştirir; eşle çipi sürüklenir', async ({ page }) => {
   await page.goto(`${URL}?seed=1&fast`); await ready(page);
+  await page.evaluate(() => { const G = (window as any).__GA__; for (let k = 0; k < 3; k++) G.step('pair'); }); await page.waitForTimeout(300);
   const h = page.locator('.handle.net'); await expect(h).toBeVisible();
   const b = (await h.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
@@ -52,6 +53,8 @@ test('dokunmatik sürükleme: bileşke tutamacı ve kuvvet tutamacı durumu değ
   expect(await page.evaluate(() => (window as any).__GA__.state().vals[0])).toBeGreaterThan(0);
   await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=4'); G.step('f1=9'); });
   const chip = page.locator('.chip'); await expect(chip).toBeVisible(); await chip.click();
+  expect(await page.evaluate(() => (window as any).__GA__.state().pairs)).toBe(1);
+  for (let k = 1; k < 4; k++) { await page.waitForTimeout(150); await page.locator('.chip').click(); }
   expect(await page.evaluate(() => (window as any).__GA__.state().paired)).toBe(true);
 });
 
@@ -63,7 +66,7 @@ test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, i
   const go = (n: number) => page.evaluate((n) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.state().ti < n && g++ < 400) G.step([...R.goodActions(G.state())][0]); }, n);
   await settle(); await page.screenshot({ path: `${dir}/${P}-1-model.png` });
   const stats = await page.evaluate(() => (window as any).__KA2__.stats());
-  await go(2); await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=7'); G.step('f1=12'); G.step('pair'); }); await settle();
+  await go(2); await page.evaluate(() => { const G = (window as any).__GA__; G.step('f0=7'); G.step('f1=12'); for (let k = 0; k < 7; k++) G.step('pair'); }); await settle();
   await page.screenshot({ path: `${dir}/${P}-2-tug-paired.png` });
   await page.evaluate(() => { const G = (window as any).__GA__; G.step('net=19'); G.step('release'); }); await page.waitForTimeout(6000);
   await page.screenshot({ path: `${dir}/${P}-3-wrong-ghost.png` });
@@ -81,7 +84,7 @@ test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, i
 test('2D yedek (WebGL yok) oyunu bitirir; ses düğmesi ve reduced-motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${URL}?seed=2&view=2d`);
-  await page.locator('[data-ga-action="release"]').waitFor();
+  await page.locator('[data-ga-action="pair"]').waitFor();
   expect(await page.evaluate(() => (window as any).__KA2__.view())).toBe('2d');
   const r = await page.evaluate(() => { const G = (window as any).__GA__; for (const id of G.structureWitness().routes[0].actions) G.step(G.legalActions().find((a: any) => a.id === id)); return G.status(); });
   expect(r).toBe('won');

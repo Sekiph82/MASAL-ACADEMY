@@ -12,7 +12,7 @@
   // ============================================================ FİZİK (nitel 6. sınıf modeli, sürtünmesiz öteleme)
   // Net kuvvet 0 → hız değişmez (duran durur). Net ≠ 0 → net yönünde düzgün hızlanır: x = ½·K·F·t².
   // Pist/vinç sınırında tampon durdurur (görsel sınır, kuralın parçası değil).
-  const PHYS = { K: 0.21, T: 2.4, DT: 0.3, LIM: { x: [-4.2, 4.2], y: [-1.6, 0.9] } };
+  const PHYS = { K: 0.12, T: 2.6, DT: 0.3, LIM: { x: [-6.5, 6.5], y: [-1.6, 0.9] } };
   function simulate(net, axis = 'x', T = PHYS.T) {
     const [lo, hi] = PHYS.LIM[axis];
     const pos = (t) => Math.max(lo, Math.min(hi, 0.5 * PHYS.K * net * t * t));
@@ -25,7 +25,7 @@
   // forces: işaretli N (+x sağa / +y yukarı). setup: student|auto|preset · pair: student|auto|hint|none.
   // Fazlar GAME_CONTRACT §4 PHASES: model, guided, partial, independent (GDD-v2 §6 eşleme tablosu).
   const TASKS = [
-    { id: '065', phase: 'model', axis: 'x', forces: [8, -3], setup: 'auto', pair: 'auto' },
+    { id: '065', phase: 'model', axis: 'x', forces: [8, -3], setup: 'auto', pair: 'student', narrate: true },
     { id: '066', phase: 'guided', axis: 'x', forces: [4, -9], setup: 'student', pair: 'student' },
     { id: '069', phase: 'guided', axis: 'x', forces: [7, -12], setup: 'student', pair: 'student', teams: true },
     { id: '067', phase: 'partial', axis: 'y', forces: [15, -10], setup: 'student', pair: 'hint' },
@@ -34,9 +34,9 @@
   ];
   // Bağımsız aşamada yanlış → farklı sayılı özgün varyant (en çok 3). Belirsizlik denetimi birim testinde: a+b, a, |a−b| farklı.
   const VARIANTS = [
-    { id: 'v1', base: '070', axis: 'x', forces: [11, -5] },
-    { id: 'v2', base: '068', axis: 'y', forces: [5, -12] },
-    { id: 'v3', base: '070', axis: 'x', forces: [6, -13], teams: true },
+    { id: 'v1', base: '070', axis: 'x', forces: [11, -4] },
+    { id: 'v2', base: '068', axis: 'y', forces: [5, -15] },
+    { id: 'v3', base: '070', axis: 'x', forces: [6, -11], teams: true },
     { id: 'v4', base: '068', axis: 'y', forces: [13, -4] },
   ].map((v) => ({ ...v, phase: 'independent', setup: 'preset', pair: 'none', variant: true }));
   const LEVELS = [{ n: 11, id: LV(11), phase: 'model', title: 'Zıt yönlü kuvvet farkı', count: TASKS.length }];
@@ -56,6 +56,11 @@
     return 'E_OPP_CALC';
   }
 
+  const small = (T) => Math.min(...T.forces.map(Math.abs));
+  // G7 yöntem açıklaması (bağımsız doğru sonrası): sıra göreve göre döner (konum ipucu yok); doğru = sub
+  const WHY = ['sub', 'add', 'big'];
+  const whyOrder = (S) => WHY.map((_, k) => WHY[(k + S.ti) % 3]);
+  const WHY_ERR = { add: 'E_OPP_ADD', big: 'E_OPP_IGNORE' };
   const level = (S) => LEVELS[0];
   const task = (S) => S.queue[S.ti];
   const independent = (S) => INDEPENDENT.has(task(S).phase);
@@ -66,7 +71,7 @@
   function resetTask(S) {
     const T = task(S);
     S.vals = T.forces.map((f) => (T.setup === 'student' ? 0 : Math.abs(f)));
-    S.paired = T.pair === 'auto';
+    S.paired = T.pair === 'auto'; S.pairs = S.paired ? small(T) : 0; S.explained = false;
     S.net = 0; S.result = null; S.taskHint = 0; S.taskWrong = false; S.lastError = null; S.tries = 0;
     S.stage = T.setup === 'student' ? 'setup' : T.pair === 'student' ? 'pair' : 'net';
     S.feedback = { key: `intro.${T.id}`, tone: 'info' };
@@ -90,7 +95,8 @@
     }
     S.served += 1;
     emit(S, { type: 'served', payload: null });
-    if (S.ti + 1 < S.queue.length) { S.ti += 1; resetTask(S); return; }
+    const prev = S.feedback;
+    if (S.ti + 1 < S.queue.length) { S.ti += 1; resetTask(S); if (prev && prev.key.startsWith('fb.why')) S.feedback = { ...prev, more: `intro.${task(S).id}` }; return; }
     const lv = level(S); const mastered = S.masteredTasks.length >= 2; // ustalık = farklı iki bağımsız görev, yardımsız ve hatasız
     S.completed[lv.id] = true; S.mastered = mastered; S.mastery[lv.id] = mastered;
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: run.total, tasksCorrect: run.correct, tasksIndependentCorrect: run.independent, mastered } });
@@ -98,7 +104,7 @@
     S.done = true; S.feedback = { key: mastered ? 'ending.mastered' : 'ending.practice', tone: mastered ? 'ok' : 'info' };
   }
 
-  const DECISIVE = new Set(['set', 'pair', 'net', 'release']);
+  const DECISIVE = new Set(['set', 'pair', 'net', 'release', 'why']);
   /** Doğru çözüme götüren eylemler (tanık, etiketler, testler). */
   function goodActions(S) {
     const good = new Set(); if (S.done) return good;
@@ -107,6 +113,7 @@
     else if (S.stage === 'pair') good.add('pair');
     else if (S.stage === 'net') good.add(S.net === answer(T) ? 'release' : `net=${answer(T)}`);
     else if (S.stage === 'result') good.add(S.result.ok || independent(S) ? 'next' : 'retry');
+    else if (S.stage === 'explain') good.add('why-sub');
     return good;
   }
 
@@ -132,8 +139,9 @@
           for (let k = -MAXN; k <= MAXN; k++) acts.push({ id: `net=${k}`, type: 'net', drag: true });
           acts.push({ id: 'release', type: 'release' });
         }
+        if (S.stage === 'explain') for (const w of whyOrder(S)) acts.push({ id: `why-${w}`, type: 'why' });
         if (S.stage === 'result') acts.push({ id: S.result.ok || independent(S) ? 'next' : 'retry', type: 'flow' });
-        if (S.stage !== 'result' && S.taskHint < maxHint(S)) acts.push({ id: 'hint', type: 'hint' });
+        if (S.stage !== 'result' && S.stage !== 'explain' && S.taskHint < maxHint(S)) acts.push({ id: 'hint', type: 'hint' });
       }
       acts.push({ id: 'listen', idle: true });
       return acts;
@@ -155,12 +163,15 @@
         const i = +m[1]; const v = m[2] != null ? +m[2] : S.vals[i] + (m[3] === 'up' ? 1 : -1);
         S.vals[i] = Math.max(0, Math.min(MAXF, v));
         if (S.vals.every((x, k) => x === Math.abs(T.forces[k]))) return afterSetup(S);
-        S.feedback = { key: S.vals[i] === Math.abs(T.forces[i]) ? 'fb.forceOk' : 'fb.forceSet', tone: 'info', vars: { n: S.vals[i] } };
+        const other = Math.abs(T.forces[1 - i]); const wrongTeam = S.vals[i] === other && other !== Math.abs(T.forces[i]);
+        S.feedback = { key: wrongTeam ? `fb.wrongTeam.${Math.sign(T.forces[i]) > 0 ? 'pos' : 'neg'}` : S.vals[i] === Math.abs(T.forces[i]) ? 'fb.forceOk' : 'fb.forceSet', tone: wrongTeam ? 'hint' : 'info', vars: { n: S.vals[i], m: Math.abs(T.forces[i]) } };
         return;
       }
       if (id === 'pair') {
+        S.pairs = Math.min(small(T), S.pairs + 1); // her dokunuş bir blok çiftini siler (öğrenci yöntemi kendisi uygular)
+        if (S.pairs < small(T)) { S.feedback = { key: T.narrate ? 'fb.pairStepModel' : 'fb.pairStep', tone: 'info', vars: { k: S.pairs, b: small(T) } }; return; }
         S.paired = true; if (S.stage === 'pair') S.stage = 'net';
-        S.feedback = { key: 'fb.paired', tone: 'ok', vars: { b: Math.min(...T.forces.map(Math.abs)), r: Math.abs(answer(T)) } };
+        S.feedback = { key: T.phase === 'model' || T.phase === 'guided' ? 'fb.paired' : 'fb.pairedQuiet', tone: 'ok', vars: { b: small(T), r: Math.abs(answer(T)) } };
         return;
       }
       const n = /^net(?:=(-?\d+)|-(up|down))$/.exec(id);
@@ -180,8 +191,19 @@
           : { key: `err.${code}`, tone: 'warn', vars: { p: Math.abs(S.net) }, more: independent(S) ? 'fb.indepWrong' : 'fb.retry' };
         return;
       }
-      if (id === 'retry' && S.stage === 'result') { S.stage = 'net'; S.result = null; S.feedback = { key: S.paired ? 'fb.retryPaired' : 'fb.retryPair', tone: 'hint' }; if (!S.paired && T.pair !== 'none') S.paired = true; return; }
-      if (id === 'next' && S.stage === 'result') return finishTask(S);
+      if (id === 'retry' && S.stage === 'result') { S.stage = 'net'; S.result = null; S.feedback = { key: S.paired ? 'fb.retryPaired' : 'fb.retryPair', tone: 'hint' }; if (!S.paired && T.pair !== 'none') { S.paired = true; S.pairs = small(T); } return; }
+      if (id === 'next' && S.stage === 'result') {
+        if (S.result.ok && independent(S) && !S.explained) { S.stage = 'explain'; S.feedback = { key: 'fb.explain', tone: 'info' }; return; }
+        return finishTask(S);
+      }
+      if (id.startsWith('why-') && S.stage === 'explain') {
+        const w = id.slice(4); const ok = w === 'sub';
+        S.taskWrong = S.taskWrong || !ok; if (!ok) S.errors[WHY_ERR[w]] = (S.errors[WHY_ERR[w]] || 0) + 1;
+        emit(S, { type: 'attempt', payload: { levelId: level(S).id, taskId: T.id, stepId: 'explain', correct: ok, errorCode: ok ? null : WHY_ERR[w], hintLevel: Math.min(3, S.taskHint), response: w } });
+        S.explained = true;
+        S.feedback = { key: ok ? 'fb.whyOk' : `fb.why.${w}`, tone: ok ? 'ok' : 'warn' };
+        return finishTask(S);
+      }
     },
     status(S) { return S.done ? 'won' : 'playing'; },
     phase(S) { return S.done ? 'done' : task(S).phase; },
@@ -201,7 +223,7 @@
       return out;
     },
     jumpTo(S, li) { if (li !== 0) return false; const fresh = this.init(S.seed); Object.assign(S, fresh, { events: [] }); return true; },
-    level, task, independent, pairOpen, maxHint,
+    level, task, independent, pairOpen, maxHint, whyOrder, small,
   };
   window.GAME_RULES = RULES;
 })();

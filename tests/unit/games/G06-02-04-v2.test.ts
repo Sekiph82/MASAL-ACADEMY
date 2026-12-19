@@ -71,7 +71,7 @@ describe('G06-02-04 v2 kurallar', () => {
   });
   it('rehberli yanlış → yeniden dene (aynı görev); bağımsız yanlış → görev yanlış, farklı varyant eklenir; yardım ≤1, çözüm gösterilmez', () => {
     const S = fresh(1); toTask(S, 1);
-    expect(S.stage).toBe('setup'); act(S, 'f0=4'); act(S, 'f1=9'); expect(S.stage).toBe('pair'); act(S, 'pair'); act(S, 'net=13'); act(S, 'release');
+    expect(S.stage).toBe('setup'); act(S, 'f0=4'); act(S, 'f1=9'); expect(S.stage).toBe('pair'); act(S, 'pair'); expect(S.stage).toBe('pair'); expect(S.pairs).toBe(1); for (let k = 1; k < 4; k++) act(S, 'pair'); expect(S.stage).toBe('net'); act(S, 'net=13'); act(S, 'release');
     expect(S.result.ok).toBe(false); expect(S.result.code).toBe('E_OPP_ADD'); expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(true); expect(R.actions(S).some((a: any) => a.id === 'next')).toBe(false);
     act(S, 'retry'); expect(S.stage).toBe('net'); expect(S.ti).toBe(1);
     toTask(S, 4); expect(R.independent(S)).toBe(true); expect(S.stage).toBe('net'); // önceden kurulu, eşleme yok
@@ -81,6 +81,19 @@ describe('G06-02-04 v2 kurallar', () => {
     expect(R.actions(S).some((a: any) => a.id === 'retry')).toBe(false); // bağımsız: tekrar yok, çözüm gösterilmez
     const before = S.queue.length; act(S, 'next'); expect(S.queue.length).toBe(before + 1);
     expect(S.queue[S.queue.length - 1].variant).toBe(true); expect(S.masteredTasks).toEqual([]);
+  });
+  it('G7: bağımsız doğru sonrası yöntem açıklaması; yanlış yöntem ustalığa sayılmaz, seçenek sırası döner', () => {
+    const S = fresh(2); toTask(S, 4); act(S, `net=${R.answer(R.task(S))}`); act(S, 'release'); expect(S.result.ok).toBe(true);
+    act(S, 'next'); expect(S.stage).toBe('explain'); const o1 = R.whyOrder(S).join();
+    expect(R.actions(S).filter((a: any) => a.type === 'why').length).toBe(3); act(S, 'why-add');
+    expect(S.masteredTasks).toEqual([]); expect(S.errors.E_OPP_ADD).toBe(1); expect(S.queue.some((q: any) => q.variant)).toBe(true);
+    expect(R.whyOrder(S).join()).not.toBe(o1);
+    let g = 0; while (S.stage !== 'explain' && g++ < 80) act(S, [...R.goodActions(S)][0]); expect(R.task(S).id).toBe('070'); act(S, 'why-sub'); expect(S.masteredTasks).toEqual(['070']);
+  });
+  it('bağımsız görevde eşleme mesajı kalan blok sayısını söylemez; ustalık çifti farklı cevaplı', () => {
+    expect(tr['fb.pairedQuiet']).not.toMatch(/\{r\}/);
+    const ind = [...R.TASKS, ...R.VARIANTS].filter((t: any) => t.phase === 'independent' || t.variant).map((t: any) => R.answer(t));
+    expect(new Set(ind.map(Math.abs)).size).toBe(ind.length);
   });
   it('rastgele dokunuş ustalık vermez', () => {
     for (const seed of [1, 2, 3, 4, 5]) {

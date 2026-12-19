@@ -70,3 +70,9 @@ button:focus-visible { outline: 3px solid #1d6fa5; outline-offset: 2px; }
   .band.bottom { padding: 6px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* v2 tur 2: takım satırı, yöntem seçenekleri, koşu bitene dek sonuç düğmesi beklemede */
+.team { margin: 6px 0 0; font: 700 clamp(14px, 1.3vw, 18px) var(--ga-font); color: #1d3f73; background: #e8f0fc; border-radius: 10px; padding: 6px 10px; }
+.opt { display: block; width: 100%; min-height: 56px; margin: 8px 0 0; padding: 8px 14px; text-align: left; border-radius: 14px; border: 2px solid #b9c7dd; background: #fff; color: #17233a; font: 700 clamp(15px, 1.35vw, 19px) var(--ga-font); cursor: pointer; }
+.opt:active { transform: translateY(2px); }
+.big.wait { opacity: 0; pointer-events: none; }
+[data-ga-run-history] { display: none !important; }

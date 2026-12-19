@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-04",
-  "date": "2026-12-19T18:36:45.898Z",
+  "date": "2026-12-19T19:16:25.038Z",
   "seed": 1,
-  "runtimeMs": 30403,
+  "runtimeMs": 49556,
   "declares3D": true,
   "viewports": [
     {
@@ -19,13 +19,13 @@
     }
   ],
   "solver": {
-    "steps": 27,
+    "steps": 44,
     "finished": "won",
     "notes": []
   },
   "summary": {
-    "PASS": 5,
-    "WARN": 6,
+    "PASS": 6,
+    "WARN": 5,
     "FAIL": 0
   },
   "checks": [
@@ -89,21 +89,17 @@
     {
       "id": 5,
       "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
-      "status": "WARN",
-      "reasons": [
-        {
-          "msg": "≥3 seçenekli tek doğrulu seçim adımı ölçülemedi"
-        }
-      ],
+      "status": "PASS",
+      "reasons": [],
       "data": {
-        "groups": 3,
+        "groups": 5,
         "skipped": 3,
         "skippedSample": [
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1"
         ],
-        "measured": 0,
+        "measured": 2,
         "longestRate": 0,
         "shortestRate": 0,
         "contentQa": null
@@ -116,8 +112,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 6,
-          "sm-x810-chrome-ui": 6
+          "sm-x810-landscape": 7,
+          "sm-x810-chrome-ui": 7
         }
       }
     },
@@ -147,7 +143,7 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 32.085636527326095,
+          "pitch": 32.085636527326116,
           "fov": 38
         },
         "gltf": [
@@ -155,10 +151,10 @@
           "assets/models/character-female-d.glb",
           "assets/models/character-male-b.glb",
           "assets/models/character-female-a.glb",
-          "assets/models/character-male-e.glb",
-          "assets/models/character-male-f.glb"
+          "assets/models/character-male-f.glb",
+          "assets/models/character-male-e.glb"
         ],
-        "meshCount": 47,
+        "meshCount": 48,
         "top": [
           "BufferGeometry r=21.65",
           "BufferGeometry r=18.86",

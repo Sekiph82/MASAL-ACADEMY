@@ -2,7 +2,7 @@
 export const GEOM = {
   LANE_Z: 0.9, CRANE_Z: -7.4, SX: 0.2, SY: 0.11, KID: 16,
   crate: { x: { c: [0, 0.5, 0.9], h: 0.5 }, y: { c: [0, 2.9, -7.4], h: 0.45 } },
-  PHYS_K: 0.21,
+  PHYS_K: 0.12, PHYS_T: 2.6, LIM_X: 6.5,
 };
 export const COL = { pos: '#2f7fe0', neg: '#f0801c', net: '#8b3fd9', gone: '#dfe5ec', glow: '#ffd23f', bad: '#e23b2e' };
 /** Dünya noktası (bağımsız fonksiyon: 2D yedek de aynı geometriyi kullanır). kind: app|tip|net|netbase|crate|gauge|kid */

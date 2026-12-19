@@ -33,6 +33,9 @@
     whistle: () => { tone(2100, 0.35, 'sine', 0.08, 0, 2300); tone(2350, 0.3, 'sine', 0.05, 0.05); },
     slide: () => tone(220, 1.6, 'triangle', 0.05, 0.4, 520),
     ok: () => { tone(784, 0.14, 'sine', 0.14, 2.6); tone(1046, 0.18, 'sine', 0.13, 2.72); tone(1318, 0.4, 'sine', 0.1, 2.86); },
+    ok0: () => { tone(784, 0.14, 'sine', 0.14); tone(1046, 0.18, 'sine', 0.13, 0.12); },
+    hmm0: () => tone(300, 0.3, 'triangle', 0.1),
+    crowd: () => { if (muted || FAST) return; try { ac = ac || new AudioContext(); const n = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate); const d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) * 0.25; const src = ac.createBufferSource(); const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; const gn = ac.createGain(); gn.gain.value = 0.35; src.buffer = n; src.connect(f).connect(gn).connect(ac.destination); src.start(ac.currentTime + 2.7); } catch { /* yok */ } },
     hmm: () => { tone(330, 0.22, 'triangle', 0.1, 2.6); tone(262, 0.3, 'triangle', 0.1, 2.85); },
   };
   const muteBtn = $('mute');
@@ -74,7 +77,7 @@
   function worldModel(S) {
     const T = R.task(S);
     return { taskId: `${T.id}:${S.ti}`, axis: T.axis, teams: !!T.teams, forces: T.forces.map((f, i) => ({ sign: f, val: S.vals[i], target: Math.abs(f) })),
-      paired: S.paired, net: S.net, showNet: S.stage === 'net' || S.stage === 'result', result: S.result, stage: S.stage };
+      paired: S.paired, pairs: S.pairs, glow: !R.independent(S) && T.phase !== 'partial', net: S.net, showNet: S.stage === 'net' || S.stage === 'result', result: S.result, stage: S.stage };
   }
   // 2D yedek: yandan bakış (x → yatay, y → dikey; z yok). Aynı worldPoint geometrisi.
   function p2(w) {
@@ -132,6 +135,10 @@
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', upH); h.addEventListener('pointercancel', upH);
   }
   let dragging = false; // sürüklerken hedefler yeniden kurulmaz (işaretçi yakalama kopmasın)
+  const running = () => !!(V3.api && V3.api.running());
+  // sonuç, sandık koşusu bitene dek gizli kalır (önce izle, sonra oku)
+  let shownTok = null; let waitT = 0;
+  const waiting = () => { const S = K.S; if (!on3d() || FAST || S.stage !== 'result' || !S.result || S.result.tok === shownTok) return false; if (!waitT) waitT = performance.now(); return true; };
   const isCurrent = (prefix, v) => (prefix === 'net' ? K.S.net === v : K.S.vals[+prefix.slice(1)] === v);
   function layoutHotspots(S, legal) {
     hot.replaceChildren();
@@ -174,27 +181,34 @@
       const h = anchor(el('div', 'hs handle net', x ? '⟷' : '↕'), 'net', 0);
       h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragNet')); h.setAttribute('aria-valuenow', S.net);
       h.addEventListener('pointerdown', (e) => dragValue(e, h, 'net', 0, -R.MAXN, R.MAXN, 'net'));
-      anchor(el('span', 'tag net', t('ui.netLabel', { n: Math.abs(S.net) })), 'net', 0, null, 0, x ? -50 : 0).style.marginLeft = x ? '0' : '-120px';
+      anchor(el('span', 'tag net', t('ui.netLabel', { n: Math.abs(S.net) })), 'net', 0, null, 0, x ? -50 : 0).style.marginLeft = x ? '0' : '-130px';
       const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : 110, x ? -100 : 0);
       const a = button('net-down', '', x ? '◀' : '▼', pm); a.setAttribute('aria-label', t('ui.netLess'));
       const b = button('net-up', '', x ? '▶' : '▲', pm); b.setAttribute('aria-label', t('ui.netMore'));
-      anchor(button('release', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -240, x ? 96 : 0);
+      anchor(button('release', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -330, x ? 96 : 0);
     }
+    if (S.stage === 'explain') { /* yöntem seçenekleri defterde */ }
     if (S.stage === 'result') {
       const id = ids.has('next') ? 'next' : 'retry';
-      anchor(button(id, `hs big ${id === 'next' ? 'go' : 'again'}`, t(`ui.${id}`), hot), 'crate', 0, null, x ? 0 : -240, x ? 96 : 0);
+      anchor(button(id, `hs big ${id === 'next' ? 'go' : 'again'}${waiting() ? ' wait' : ''}`, t(`ui.${id}`), hot), 'crate', 0, null, x ? 0 : -240, x ? 96 : 0);
     }
     keepIn();
   }
   // ------------------------------------------------------------ defter (çekmece)
   function renderNotebook(S) {
     book.replaceChildren();
-    if (S.done) { book.append(el('p', 'prompt', t(S.mastered ? 'ending.mastered' : 'ending.practice'))); return; }
+    if (S.done) { if (S.mastered) book.append(el('h2', null, t('ending.cheer'))); book.append(el('p', 'prompt', t(S.mastered ? 'ending.mastered' : 'ending.practice'))); return; }
     const T = R.task(S);
     book.append(el('h2', null, t(`phase.${T.phase}`)));
     const q = C.tasks[T.id] ? C.tasks[T.id].question : t(`vq.${T.id}`);
     book.append(el('p', 'prompt', q));
-    const steps = el('ol', 'steps'); const order = ['setup', 'pair', 'net', 'release'];
+    if (T.setup === 'student') book.append(el('p', 'team', t(`team.${T.axis}`, { a: Math.abs(T.forces[0]), b: Math.abs(T.forces[1]) })));
+    if (S.stage === 'explain') {
+      book.append(el('h2', null, t('ui.why')));
+      for (const w of R.whyOrder(S)) button(`why-${w}`, 'opt', t(`why.${w}`), book);
+      return;
+    }
+    const steps = el('ol', 'steps'); const order = R.independent(S) ? ['setup', 'pair', 'net', 'release', 'explain'] : ['setup', 'pair', 'net', 'release'];
     const cur = S.stage === 'result' ? 'release' : S.stage;
     for (const st of order) {
       const li = el('li', null, t(`step.${st}`));
@@ -211,12 +225,12 @@
   }
   function renderHud(S) {
     $('level').textContent = t('hud.level', { n: C.level.n, title: C.level.title });
-    $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti + 1, n: S.queue.length });
+    $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti + 1, n: S.queue.length }); $('progress').hidden = S.done;
     $('mastery').textContent = t('hud.mastery', { k: Math.min(2, S.masteredTasks.length) });
     const f = S.feedback || { key: 'intro.065', tone: 'info' };
     let text = f.key.startsWith('q.') ? (C.tasks[f.key.slice(2)]?.question || t(`vq.${f.key.slice(2)}`)) : t(f.key, f.vars || {});
     if (f.more) text += ` ${t(f.more)}`;
-    fb.textContent = text; fb.dataset.tone = f.tone;
+    if (S.stage === 'result' && waiting()) { text = t('ui.watch'); fb.dataset.tone = 'info'; fb.textContent = text; } else { fb.textContent = text; fb.dataset.tone = f.tone; }
     const won = K.api.status() === 'won';
     $('result').hidden = !won; $('result').textContent = won ? '🏆' : '';
     const end = $('end-actions'); end.replaceChildren();
@@ -239,11 +253,15 @@
   bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
 
   // ------------------------------------------------------------ eylem
+  function speak(text) { if (muted || FAST || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; speechSynthesis.speak(u); } catch { /* sesli okuma yok */ } }
   function onStep(action) {
     const S = K.S; const id = action.id;
+    if (id === 'listen') { const T = R.task(S); speak(C.tasks[T.id] ? C.tasks[T.id].question : t(`vq.${T.id}`)); }
+    if (id.startsWith('why-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
+    if (S.done && V3.api && V3.api.celebrate) V3.api.celebrate();
     if (/^f\d|^net/.test(id)) sfx.tick();
-    if (id === 'pair') { const n = Math.min(...S.vals); for (let k = 0; k < n; k++) sfx.pop(k); }
-    if (id === 'release') { sfx.whistle(); sfx.slide(); if (S.result.ok) sfx.ok(); else sfx.hmm(); }
+    if (id === 'pair') sfx.pop(0);
+    if (id === 'release') { sfx.whistle(); sfx.slide(); if (S.result.ok) { sfx.ok(); sfx.crowd(); } else sfx.hmm(); }
     relay(S.events); save();
   }
   document.addEventListener('click', (e) => {
@@ -275,5 +293,6 @@
   window.__VIEW3D__ = { camera: () => (V3.api ? V3.api.camera() : null) };
   start3d();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
-  (function loop() { if (dirty || !on3d()) { dirty = false; drawWorld(); } requestAnimationFrame(loop); })();
+  let wasRunning = false;
+  (function loop() { const r = running(); if (!r && waitT && (wasRunning || performance.now() - waitT > 1500)) { shownTok = K.S.result ? K.S.result.tok : null; waitT = 0; render(); } wasRunning = r; if (dirty || !on3d()) { dirty = false; drawWorld(); } requestAnimationFrame(loop); })();
 })();

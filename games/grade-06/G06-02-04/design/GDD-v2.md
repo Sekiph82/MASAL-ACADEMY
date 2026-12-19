@@ -100,3 +100,14 @@ Seviye sonu transfer: aynı yöntem yeni bağlamda (vinç ↔ yatay halat; dilim
 
 ## 12. Yasaklar
 Süre baskısı, kayıp durumu (`ux.loss: none`), can/kalp/jeton, sohbet, satın alma, reklam, kişisel veri yok; kayıt cihazda.
+
+## Tur 2 değişiklikleri (erken inceleme 62/100 REVISE sonrası, 2026-12-19)
+- Sonuç metni ve Devam/Tekrar düğmesi sandık koşusu bitince görünür ("İzle…"); önce izle, sonra oku.
+- Daha uzun buz şeridi (±6,5 m, K=0,12, T=2,6 s) ve hatalı tahminde kamera geri çekilir: gerçek ve hayalet sandık birlikte görünür.
+- Eşleme öğrencinin: ⇄ Eşle'ye her dokunuş bir zıt blok çiftini siler; 065'te Ece her çifti anlatır (model gerçekten gösterir). Kısmi/bağımsız görevlerde "geriye N blok" söylenmez, kalan bloklar parlatılmaz.
+- G7 yöntem adımı: bağımsız görevde doğru tahminden sonra "Yöntemin hangisi?" (3 seçenek, sırası göreve göre döner). Yanlış yöntem görevi ustalığa saydırmaz, hatayı (E_OPP_ADD / E_OPP_IGNORE) kaydeder ve farklı varyant ekler.
+- 069 vb. kurulum görevlerinde defterde takım-kuvvet satırı; değer öbür takıma girilirse açıklayıcı geri bildirim.
+- Vinç: aşağı halat makaradan geçip turuncu takımdan bir çocuğa bağlanır (kar bloğuna değil). Çocuklar kuvvetle orantılı geriye yaslanır.
+- Ustalık çiftleri farklı cevaplı (bağımsız + varyant cevapları: 8, 6, 7, 10, 5, 9).
+- Bitiş kutlaması (karakterler sevinir, renkli konfeti, kalabalık sesi), "Görevi dinle" Türkçe sesli okuma (speechSynthesis, ses kapalıysa sessiz), çekirdeğin İngilizce geçmiş paneli gizli, boş HUD hapı gizli.
+- Kapsam notu: vinç görevlerinde yükün ağırlığı 6. sınıf L11 kapsamında modellenmez (içerik iki halat kuvvetini verir); ağırlık L20+ düzeyine bırakıldı — açık konu.
