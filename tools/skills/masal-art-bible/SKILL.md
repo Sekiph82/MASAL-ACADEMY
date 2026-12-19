@@ -20,7 +20,7 @@ Sahip kuralı: her değişen sahne ekran görüntüsü + yakınlaştırma ile te
 Tek dosya, bütün oyunlar için. `docs/**` ortak dosyadır (GAME_CONTRACT §2): yalnız platform sahibi Claude değiştirir.
 İlk kurulumda `references/ART_BIBLE_TEMPLATE.md` şablonundan doldurulur ve sahip onayına sunulur. İçerik:
 1. **Yaş tonu:** 11–12 yaş; "aşırı çocuksu olmayan" (GAME_QUALITY). Sevimli ama abartısız.
-2. **Ana stil:** stilize low-poly 3D dünya + boyalı dokular + 2.5D karakter kartları (upstream `look.dimension`: `2d | 2.5d | 3d`). Tek ana ışık yönü (sol üst, 45°), sıcak ışık / soğuk gölge. Mevcut onaylı 2D oyunların (Kuvvet Arenası) görünümü sahip onayı olmadan değiştirilmez.
+2. **Ana stil:** stilize low-poly 3D dünya + boyalı dokular + 2.5D karakter kartları (upstream `look.dimension`: `2d | 2.5d | 3d`). Tek ana ışık yönü (sol üst, 45°), sıcak ışık / soğuk gölge.
 3. **Palet:** 1 ortak çekirdek palet + ders başına 1 aksan paleti. Doğru/yanlış geri bildirimi yalnız renkle verilmez (şekil + ikon + ses).
 4. **Ortak karakterler:** maskot(lar) ve öğrenci karakterleri; 4×3 poz sayfası (`games/grade-06/G06-02-04/art/sheet_guide_4x3.png` düzeni). Gerçek kişi, ünlü, marka benzerliği yok.
 5. **Yazı yok:** üretilen görsellerde okunur metin, rakam, harf, bayrak, logo yok. Türkçe metin oyunda yerel UI'dır.

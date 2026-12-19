@@ -36,6 +36,6 @@ Bağımsız oyunlar ayrı ajanlarla paralel; her ajan yalnız kendi `games/grade
 - Ücretli servis, GitHub Actions, kişisel veri, ağ isteği yapan oyun yok. Destructive git, force push yok.
 
 ## Pilot sırası
-1. Kuvvet Arenası (G06-02-04) — mevcut içerik ve rules üzerinde 3D görünüm; onaylı 2D görünüm korunur, 3D ayrı onayla.
+1. Kuvvet Arenası (G06-02-04) — mevcut içerik ve rules üzerinde 3D görünüm; sahip onaylı 3D pilot (2026-12-19); 2D eski görünüm, yalnız teknik yedek.
 2. Kanıt Avcısı (G06-03-11) — seviye planı hazır (`content/v9/turkish/evidence-hunter/`), `dig-evidence` şablonu.
 İki pilot G6'yı geçmeden seri üretim yok (GAME_QUALITY).

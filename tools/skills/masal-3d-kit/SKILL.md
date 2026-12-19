@@ -61,7 +61,7 @@ Draw call ≤150, görünür üçgen ≤150k, GPU doku ≤96 MB, ışık ≤2 + 
 5. G6 kanıtı: ekran görüntüsü + kısa video `reports/evidence/shots/<ID>/`; insan oynanışı ayrı kayıt.
 
 ## 6. Pilot
-Öneri: Kuvvet Arenası (G06-02-04) — rules.js ve 200 görev hazır; upstream `balance-3d` kuvvet/denge konusuyla örtüşüyor. Ancak mevcut 2D görünüm sahip onaylı: 3D pilot ayrı dal/bayrakla, 2D korunarak yapılır ve sahip onayı ister. Pilot G6'yı geçmeden seri üretim yok (iki pilot kuralı).
+Öneri: Kuvvet Arenası (G06-02-04) — rules.js ve 200 görev hazır; upstream `balance-3d` kuvvet/denge konusuyla örtüşüyor. Mevcut 2D görünüm oyunun eski hâlidir, sahip onaylı DEĞİL (2026-12-19): 3D hedef ana görünümdür (sahip onaylı pilot); 2D yalnız teknik yedek (WebGL yok/bağlam kaybı) olarak oyunu bitirebilir kalır. Pilot G6'yı geçmeden seri üretim yok (iki pilot kuralı).
 
 ## 7. Yapmaz
 `rules.js`, görev içeriği, hata kodları, aşamalar, köprü protokolü değiştirmez. CDN/ağ isteği eklemez. Ücretli motor/servis kullanmaz. Emülasyonu cihaz kabulü diye sunmaz.

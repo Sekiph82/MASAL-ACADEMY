@@ -44,7 +44,7 @@ Her oyun bir-iki tür şablonundan kurulur; motor aynı, içerik/dünya değişi
 
 ## 5. Kabul (GAME_CONTRACT §8)
 `npx vitest run` · `node scripts/verify-games.mjs <ID>` (`ga validate`: launch, render, input, restart, readability, onboarding, world — "world" kapısı onaylı panel düzeniyle çelişebilir; Kuvvet Arenası'nda kayıtlı istisna) · `npm run build && npx playwright test tests/e2e/games/<ID>.spec.ts` (tablet profilleri, 1280×560 dahil) · kanıt `reports/evidence/<ID>.md`.
-Kuvvet Arenası'nın onaylı 2D görünümü korunur; 3D pilot ayrı onayla, 2D'yi bozmadan (bayrak/ayrı görünüm). `status` en fazla `testing`; `released` yalnız G6+G7 ve gerçek cihaz/öğrenci kayıtlarından sonra platform Claude.
+Kuvvet Arenası: 2D görünüm eski hâldir (sahip onaylı değil); 3D pilot sahip onaylı (2026-12-19), 2D yalnız teknik yedek. `status` en fazla `testing`; `released` yalnız G6+G7 ve gerçek cihaz/öğrenci kayıtlarından sonra platform Claude.
 
 ## Yapmaz
 Ortak dosyaları değiştirmez (`reports/requests/` ile ister). Uydurma kazanım kodu, ağ isteği, kişisel veri, süre baskısı, placeholder yok. Görev içeriğini (`content/v9`) oyun kodunda değiştirmez; içerik düzeltmesi içerik hattında yapılır ve validate.py yeniden çalışır.
