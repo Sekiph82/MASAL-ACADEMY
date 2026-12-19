@@ -1,0 +1,4469 @@
+{
+ "materials": [
+  {
+   "id": "D200",
+   "kind": "diyalog",
+   "title": "Boya Kalemlerini Dizen Robot Filiz",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "boya kalemlerini renklerine göre dizen robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Defne: Robotumuz Filiz, sınıftaki bütün boya kalemlerini renklerine göre tek tek diziyor ve hiçbirini atlamıyor."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Kerem: Dün sabah kalem kutularını öyle bir çırpıda dolaştı ki ben daha önlüğümü giyemedim."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Defne: Dizme bitince ekranına her kutudaki kalemlerin sayısını yazıyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Kerem: Fuar afişimizde Filiz'in hiç yorulmadan çalıştığını anlatmak istiyoruz."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Defne: Stantta Harfi'ye de anlatacağız; ama ona her şeyi açık söylemeliyiz."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Kerem: Haklısın, geçen gün bir sözümü duyunca ekranına çırpılan bir halı çizmişti!"
+    }
+   ]
+  },
+  {
+   "id": "D201",
+   "kind": "buluş defteri",
+   "title": "Kazı Havuzunda Tarayıcı Robot Pusula",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "kazı havuzundan çıkan buluntuları tarayan robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Bu hafta tarayıcı robotumuz Pusula'yı okul bahçesindeki kazı havuzunda denedik."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Arkeoloji kulübü kumdan çıkardığı her taş aleti Pusula'nın önüne koyuyor; Pusula da taş aleti ışıkla tarıyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Sonra aletin üç boyutlu görüntüsünü büyük ekranda yavaşça döndürüyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Sınıf arkadaşım Nil, ekranda ilk görüntü belirince havuzun başındaki herkesin dönüp ekrana baktığını not etmiş."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Fuarda Pusula'yı hem stant konuşmasıyla tanıtacağız hem de deneme raporunu jüriye sunacağız."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Raporda robotun kaç aleti taradığını ve kaç görüntüyü ekrana getirdiğini tek tek yazacağız."
+    }
+   ]
+  },
+  {
+   "id": "D202",
+   "kind": "haber",
+   "title": "Her Sabah Gökyüzüne Yükselen Balon Uçuşçu",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "her sabah gökyüzüne yükselen hava gözlem balonu",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Okulumuzun bilim kulübü, hava gözlemi için ipe bağlı küçük bir balon robotu tasarladı."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Uçuşçu adı verilen balon, her sabah okul bahçesinden yükselip bulutların arasından fotoğraf gönderiyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Kulüp üyeleri, balonun rüzgârlı sabahlarda da hiç aksatmadan yükseldiğini gördü."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Gönderilen fotoğraflar sınıf ekranında gün boyu gösteriliyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Kulüp, Uçuşçu'yu bilim fuarında bir tanıtım kartıyla sergileyecek."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Kartta balonun, ziyaretçilerin aklında kalacak tek bir cümleyle anlatılması isteniyor."
+    }
+   ]
+  },
+  {
+   "id": "D203",
+   "kind": "günlük",
+   "title": "Mercan'ın Deniz Dibindeki İlk Yolculuğu",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "deniz dibini inceleyen su altı keşif aracı",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Bugün kulübümüzün su altı keşif aracı Mercan'ı limandaki deneme havuzuna indirdik."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Mercan, deniz dibinde bir kaplumbağa gibi ağır ağır ilerledi."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Ama yolundaki hiçbir taşın altını incelemeden geçmedi."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Kamerası, taşların arasına saklanan küçük yengeçleri bile görüntüledi."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Fuarda jüriye Mercan'ı sözlü olarak tanıtacağım."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Jüri, aracın deniz dibinde nasıl hareket ettiğini doğru öğrenmek istiyor."
+    }
+   ]
+  },
+  {
+   "id": "D210",
+   "kind": "röportaj",
+   "title": "Mırıldanılan Ezgiyi Notaya Çeviren Robot",
+   "theme": 5,
+   "author": "Yapay Zekâ Günü Ekibi (kurmaca)",
+   "topic": "mırıldanılan ezgiyi notaya çeviren robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Muhabir: Notacık adlı robotunuz okulda ne iş yapıyor?"
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Elif: Öğrencilerin mırıldandığı ezgileri dinleyip notaya çeviriyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Muhabir: Notaları nerede gösteriyor?"
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Elif: Müzik sınıfındaki büyük ekranda; isteyen notaları flütle de çalabiliyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Elif: Geçen hafta bir öğrenci, kendi uydurduğu ezgiyi ekranda nota olarak görünce ağzı kulaklarına vardı."
+    },
+    {
+     "n": 6,
+     "p": 3,
+     "text": "Muhabir: Yapay Zekâ Günü sunumunda bu robotu nasıl tanıtacaksınız?"
+    },
+    {
+     "n": 7,
+     "p": 3,
+     "text": "Elif: Slaytları hazırlayan arkadaşımıza her adımı tek tek anlatacağız."
+    }
+   ]
+  },
+  {
+   "id": "D211",
+   "kind": "tanıtım yazısı",
+   "title": "Deniz Kabuklarını Tanıyan Program",
+   "theme": 5,
+   "author": "Yapay Zekâ Günü Ekibi (kurmaca)",
+   "topic": "deniz kabuklarını fotoğraftan tanıyan program",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Altıncı sınıflar, deniz kabuğu fotoğraflarına bakıp kabuğun hangi canlıya ait olduğunu söyleyen bir bilgisayar programı hazırladı."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Program, kabuğun üstündeki en küçük çizgiye ve rengindeki açık koyu farka tek tek bakıyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Emin olamadığı fotoğraflarda \"Bu kabuğu tanıyamadım.\" yazıyor ve tahmin uydurmuyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Ekip, programı yaz tatilinde sahilde çekilmiş fotoğraflarla denedi."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Sunum günü konuklar, kendi getirdikleri kabuk resimlerini programa gösterebilecek."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Sunumu açacak olan Arda, konuşmasının ilk cümlesinin akılda kalmasını istiyor."
+    }
+   ]
+  },
+  {
+   "id": "D212",
+   "kind": "diyalog",
+   "title": "Kodlama Öğretmeni Robot Kodcu",
+   "theme": 5,
+   "author": "Yapay Zekâ Günü Ekibi (kurmaca)",
+   "topic": "kodlama öğreten sabırlı robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Sena: Robot Kodcu'yla yazdığım kodlarda hep hata yapıyorum ama hiç üzülmüyorum."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Oğuz: Neden? Ben hata yapınca hemen hevesim kırılıyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Sena: Çünkü Kodcu, kod çalışmayınca hatanın yerini ekranda gösteriyor."
+    },
+    {
+     "n": 4,
+     "p": 1,
+     "text": "Sena: Sonra o hatayı düzelten yeni bir komut öğretiyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Oğuz: O zaman Yapay Zekâ Günü için Kodcu'ya bir afiş hazırlayalım."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Sena: Afişte hata yapmakla doğruyu bulmayı yan yana koyan tek bir güçlü cümle olsun."
+    }
+   ]
+  },
+  {
+   "id": "D213",
+   "kind": "duyuru",
+   "title": "Kendi Kendine Dönen Çömlek Çarkı Çarkçı",
+   "theme": 5,
+   "author": "Yapay Zekâ Günü Ekibi (kurmaca)",
+   "topic": "çömlek biçimlendiren robot çark",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Sanat atölyesinde artık Çarkçı adlı küçük bir robot çömlek çarkı çalışıyor."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Çarkçı, çamuru bir rüzgâr gülü gibi döndürüp ince kollarıyla küçük bir çömleğe dönüştürüyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Çömlek biçimlenince çark kendiliğinden durup kısa bir uyarı sesi çıkarıyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Sunum günü konuklar Çarkçı'yı kendileri çalıştırabilecek."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Bunun için önce çarkın yanındaki yeşil düğmeye basmaları, sonra çark durana kadar beklemeleri gerekiyor."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Çömlek ancak çark durduktan sonra alınabilir."
+    },
+    {
+     "n": 7,
+     "p": 2,
+     "text": "Standdaki görevli öğrenci, bu adımları gelen her gruba sözlü olarak anlatacak."
+    }
+   ]
+  },
+  {
+   "id": "D214",
+   "kind": "bilgi metni",
+   "title": "Huzurevinde Kitap Okuyan Robot Sayfa",
+   "theme": 5,
+   "author": "Yapay Zekâ Günü Ekibi (kurmaca)",
+   "topic": "huzurevinde yüksek sesle kitap okuyan robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Mahallemizdeki huzurevinde artık Sayfa adlı bir robot, kitap dinlemeyi seven büyüklere eşlik ediyor."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Robot, seçilen kitabı yüksek sesle ve tane tane okuyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Büyükler isterse bir düğmeyle okumayı durdurup aynı sayfayı yeniden açtırabiliyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Sayfa, her okumanın sonunda kitabın hangi bölümünde kalındığını ekranına yazıyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Akşamları büyükler robotun çevresinde toplanıp okunan hikâyeleri konuşuyor."
+    },
+    {
+     "n": 6,
+     "p": 3,
+     "text": "Projeyi hazırlayan öğrenciler, sunum günü dağıtılacak broşüre robotu anlatan kısa bir paragraf yazacak."
+    }
+   ]
+  },
+  {
+   "id": "D220",
+   "kind": "diyalog",
+   "title": "Mısır Tarlasının Nöbetçisi Tıkır",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "tarladan kargaları uzaklaştıran robot korkuluk",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Bahar: Rıza Amca, yeni robot korkuluğunuz Tıkır işe yarıyor mu?"
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Rıza Amca: Kargalar tarlaya inince Tıkır kollarını sallıyor, renkli ışıklarını yakıyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Rıza Amca: Kargalar da kanat çırpıp hemen uzaklaşıyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Bahar: Peki Tıkır hiç yoruluyor mu?"
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Rıza Amca: Hiç yorulmuyor; sabahtan akşama kadar tarlaya göz kulak oluyor."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Bahar: Bunu fuardaki robot köşemize yazıp Harfi'ye de anlatacağım."
+    }
+   ]
+  },
+  {
+   "id": "D221",
+   "kind": "buluş defteri",
+   "title": "Yün Atkı Ören Robot Kol Kıvrım",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "yün atkı ören robot kol",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Robot kolumuz Kıvrım'a iki örgü çubuğuyla yün atkı örmeyi öğrettik."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "İlk denemelerde kol ilmekleri kaçırıyordu ve atkılar yamuk kalıyordu."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Biz de günlerce uğraşıp her ilmek adımını ayrı ayrı yazdık ve koda ekledik."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Ölçümlerimize göre Kıvrım artık bir atkıyı dört saatte örüyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Ekipten Umut, kusursuz atkıları görünce \"Bu kol sabrımızı iyi sınadı!\" diye güldü."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Fuarda örme süresini ölçüm kaydına, ziyaretçilere seslenen cümleyi de afişe yazacağız."
+    }
+   ]
+  },
+  {
+   "id": "D222",
+   "kind": "günlük",
+   "title": "Yağmurda Yol Arkadaşı Robot Şemsiyeci",
+   "theme": 5,
+   "author": "Bilim Fuarı Ekibi (kurmaca)",
+   "topic": "yağmurda şemsiye tutan yürüyen robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Bugün komşumuz Nermin Teyze ile yağmurda pazara giderken robotumuz Şemsiyeci'yi de yanımıza aldık."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Şemsiyeci, kocaman şemsiyesini Nermin Teyze'nin başının üstünde tutup bizi adım adım takip etti."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Rüzgâr çıktığında bile şemsiyeyi bırakmadı ve Nermin Teyze'yi hiç ıslatmadı."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Nermin Teyze eve varınca \"Bu robot benim can yoldaşım oldu!\" diye güldü."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basmak yetiyor."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Akşam ekiple, fuar için Şemsiyeci'yi anlatan bir yönerge ve kısa bir tanıtım yazmaya karar verdik."
+    }
+   ]
+  },
+  {
+   "id": "D230",
+   "kind": "günlük",
+   "title": "Göletteki Güneşli Tekne Yarışı",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "güneş enerjili oyuncak tekne yarışı",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Bugün okulun gölet kıyısında güneş enerjili oyuncak teknelerin yarışı vardı."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Bizim teknemiz Martı, bulutlar dağılır dağılmaz öne geçti."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Arkadaşım Kaan bitiş çizgisinde \"Martı suyun üstünde uçtu!\" diye bağırdı."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Hakem öğretmen, teknemizin yarışı ikinci sırada bitirdiğini açıkladı."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Akşam yarışın raporunu yazdım; rapora teknenin hangi sırada bitirdiğini ve neden hızlandığını ekledim."
+    }
+   ]
+  },
+  {
+   "id": "D231",
+   "kind": "mektup",
+   "title": "Bahçedeki Güneş Saatinin Açılışına Çağrı",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "okul bahçesine kurulan güneş saati",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Sevgili altıncı sınıflar, okul bahçesine kurduğumuz güneş saati için çalışmalarımız sürüyor."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Saatin taş tablası ve gölge çubuğu yerine takıldı."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Yalnız saat çizgilerini boyama işi kaldı; açılış töreninin eli kulağında."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Tören günü güneş saatinin gölgesini hep birlikte okuyacağız."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Siz de o gün bahçedeki saatin başında bizimle olun."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Fen kulübü adına sevgiler, Zeynep."
+    }
+   ]
+  },
+  {
+   "id": "D232",
+   "kind": "afiş taslağı",
+   "title": "Dağınıklığı Haber Veren Oyuncak Sandığı",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "dağınıklığı haber veren akıllı oyuncak sandığı",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Anaokulu sınıfı için yapılan akıllı oyuncak sandığı, oyuncaklar dışarıda kalınca kapağını tıkır tıkır açıp kapıyor."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Tıkırtıyı duyan çocuklar oyuncakları toplayıp sandığa koyuyor."
+    },
+    {
+     "n": 3,
+     "p": 2,
+     "text": "Afişte sandığın kendi ağzından, tırnak içinde söylediği bir söz yer alacak."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Söz, oyuncakları toplama zamanının geldiğini bildirmeli."
+    }
+   ]
+  },
+  {
+   "id": "D233",
+   "kind": "fuar kartı",
+   "title": "Tahtayı Pırıl Pırıl Eden Robot Silici",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "sınıf tahtasını silen robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Silici, ders bitince tahtadaki yazıları siliyor."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Önce süngeriyle tozu alıyor, sonra tahtayı nemli bezle parlatıyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Robot çalışmaya başladığından beri tahta her derse tertemiz başlıyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Kulüp, fuar afişine robotu anlatan örtük bir cümle yazacak."
+    }
+   ]
+  },
+  {
+   "id": "D234",
+   "kind": "haber",
+   "title": "Mikroskop Altında Yaprakların Gizli Yolları",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "yaprak damarlarını büyüten okul mikroskobu",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Fen kulübü, yeni mikroskobunu ilk kez bahçeden toplanan yapraklarla denedi."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Öğrenciler her yaprağı ince bir cam parçasının üstüne koyup büyüterek inceledi."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Ekranda yaprağın üstündeki ince damarlar, birbirine bağlanan yollar gibi görünüyordu."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Kulüp, inceleme adımlarını ve gördüklerini okul panosunda paylaşacak."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Pano yazısının bir bölümü adımları anlatacak, bir bölümü de okuru meraklandıracak."
+    }
+   ]
+  },
+  {
+   "id": "D235",
+   "kind": "duyuru",
+   "title": "Bisiklet Parkının Bekçisi Kilitçik",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "bisiklet parkındaki kilit robotu",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Fuar günü okula bisikletle gelen konuklar artık bisikletlerini merak etmeyecek."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Teknoloji kulübünün yaptığı Kilitçik, bisiklet parkının girişinde konukları bekliyor."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Konuk, bisikletini parktaki boş rafa yerleştiriyor."
+    },
+    {
+     "n": 4,
+     "p": 1,
+     "text": "Ekrandaki kilit düğmesine basınca Kilitçik bisikleti rafa sabitliyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Kulüp, fuar kitapçığı için Kilitçik'i anlatan kısa bir paragraf hazırlıyor."
+    },
+    {
+     "n": 6,
+     "p": 2,
+     "text": "Paragrafta kullanım adımları açık kalacak, robotun bisikletlere gösterdiği özen de örtük bir cümleyle anlatılacak."
+    }
+   ]
+  },
+  {
+   "id": "D236",
+   "kind": "röportaj",
+   "title": "Kavanozda Büyüyen Tuz Kristalleri",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "kavanozda tuz kristali büyütme deneyi",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Muhabir: Fen kulübünüzün kristal deneyi nasıl yapıldı?"
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Melis: Ilık suda tuz eritip kavanoza koyduk, içine de bir ip sarkıttık."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Muhabir: Kristalleri ilk gördüğünüzde neler hissettiniz?"
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Melis: Birkaç gün sonra ipin üstünde parlayan kristalleri görünce hepimizin ağzı açık kaldı."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Melis: Bu anıyı, Türkçeyi yeni öğrenen konuk öğrencilere de sesli olarak anlatacağım."
+    }
+   ]
+  },
+  {
+   "id": "D237",
+   "kind": "tanıtım yazısı",
+   "title": "Atölyeye Gelen Üç Boyutlu Yazıcı",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "okul atölyesine gelen üç boyutlu yazıcı",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Okulumuzun teknoloji atölyesine bu yıl üç boyutlu bir yazıcı geldi."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Yazıcı gelmeden önce kulüp, robot parçalarını yalnız kartondan kesip yapıştırarak hazırlıyordu."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Şimdi öğrenciler parçayı bilgisayarda çiziyor, yazıcı da onu katman katman üretiyor."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Bu yazıcıyla kulüpte bambaşka bir çalışma dönemi başladı."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Fuarda atölyeyi tanıtacak olan Can, konuşmasında yazıcının kulübe getirdiği değişikliği bir deyimle anlatacak."
+    }
+   ]
+  },
+  {
+   "id": "D238",
+   "kind": "duyuru",
+   "title": "Yemekhanenin Gürültü Bekçisi Robot Ayıcık",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "yemekhanede gürültüyü ölçen robot ayıcık",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Okul yemekhanesine, ses yükselince patisini havaya kaldıran bir robot ayıcık yerleştirildi."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "Robotun ölçtüğü ses düzeyi her öğlen yemekhane defterine yazılıyor."
+    },
+    {
+     "n": 3,
+     "p": 2,
+     "text": "Görevlinin ilk yönerge denemesinde şu cümle vardı: \"Ayıcık patisini kaldırınca hemen dut yemiş bülbüle dönün.\""
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Ekip bu cümleyi yönerge panosuna açık biçimde yazmaya karar verdi."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Robotu tanıtan afiş ve yemekhane şenliğinin davetiyesi ise daha renkli olacak."
+    }
+   ]
+  },
+  {
+   "id": "D239",
+   "kind": "fuar kartı",
+   "title": "Devrilmeden Duran Robot Dengeci",
+   "theme": 5,
+   "author": "Sınav metni (kurmaca)",
+   "topic": "devrilmeden duran iki tekerlekli robot",
+   "fiction": true,
+   "facts": [],
+   "sentences": [
+    {
+     "n": 1,
+     "p": 1,
+     "text": "Dengeci, iki tekerleği üstünde devrilmeden durabilen küçük bir robot."
+    },
+    {
+     "n": 2,
+     "p": 1,
+     "text": "İlk denemelerde robot birkaç adım gidip hep yana devriliyordu."
+    },
+    {
+     "n": 3,
+     "p": 1,
+     "text": "Ekip, sorunun robotun eğim algılayıcısında olduğunu buldu ve onu yeniden ayarladı."
+    },
+    {
+     "n": 4,
+     "p": 2,
+     "text": "Artık Dengeci sınıfın kapısından tahtaya kadar hiç devrilmeden gidiyor."
+    },
+    {
+     "n": 5,
+     "p": 2,
+     "text": "Ekip, fuar kartına bu zor işi nasıl çözdüklerini bir deyimle yazacak."
+    }
+   ]
+  }
+ ],
+ "tasks": [
+  {
+   "id": "060",
+   "level": 11,
+   "phase": "model",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Aynı iletiyi yazılı afiş için benzetmeyle örtük ifadeye çevirme (Ilgın Hanım gösterir; aynı ileti sonra Harfi'ye sözlü açıklanacak)",
+   "material": "D200",
+   "material2": [],
+   "circuitCue": "Benzetme modülü tezgâha konunca üç yuva açılır: benzetilen, benzeyen, ortak yön. Benzeyen yuvası boş kalırsa devre kıvılcım çıkarmaz; düz cümle takılırsa afiş soluk kalır; sayıyı abartan modül takılınca lamba kırmızı yanar. Doğru cümlede lamba yeşil yanar ve afişte Filiz'in çevresinde arı çizgileri belirir.",
+   "question": "Ilgın Hanım, Filiz'in fuar afişi için devreyi kuruyor ve sesli düşünüyor: \"Afiş ziyaretçinin dikkatini çekmeli; iletimiz Filiz'in kalemleri hiç yorulmadan dizmesi. Bunu bir benzetmeyle söyleyebilirim.\" Sen modül rafından uygun unsuru seç, sonra afişe yazılacak cümleyi seç.",
+   "mechanic": "devre_tezgahi",
+   "steps": [
+    "Fuar kartını oku.",
+    "Modül rafından unsuru seç.",
+    "Devre tezgâhında afiş cümlesini seç.",
+    "Lambanın yanmasını izle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "afiş",
+      "purpose": "Filiz'in yorulmadan çalıştığını akılda kalıcı anlatmak",
+      "need": "ortuk",
+      "why": "Afiş ziyaretçinin dikkatini çekmeli; kalem sayıları stantta ayrıca açık yazılır."
+     },
+     "kernel": "Filiz hiç yorulmadan sınıftaki bütün kalemleri renklerine göre diziyor.",
+     "keep": [
+      "Filiz",
+      "kalem"
+     ],
+     "devices": [
+      {
+       "kind": "benzetme",
+       "benzetilen": "Filiz",
+       "benzeyen": "çalışkan bir arı",
+       "yon": "hiç durmadan çalışması",
+       "edat": "gibi"
+      }
+     ],
+     "output": {
+      "text": "Filiz, çalışkan bir arı gibi sınıftaki her kalemi kendi rengine yerleştiriyor.",
+      "mode": "ortuk"
+     },
+     "starters": [
+      "Filiz, … gibi …"
+     ],
+     "play": "Üç yuva dolunca lamba yanar; afişte Filiz'in çevresinde vızıldayan arı çizgileri belirir.",
+     "traps": [
+      {
+       "drop": {
+        "kind": "benzetme",
+        "field": "benzeyen"
+       },
+       "error": "E_PARTS",
+       "why": "Benzeyen yuvası boş kalırsa Filiz neye benzetildiği belli olmaz."
+      },
+      {
+       "output": "Filiz sınıftaki bütün kalemleri diziyor.",
+       "error": "E_FLAT",
+       "why": "Bu cümle düz; afiş örtük bir ifade istiyor."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "Benzetme: Filiz'i hiç durmadan çalışan bir arıya benzetmek",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Düz cümle: 'Filiz kalemleri diziyor.' cümlesini afişe olduğu gibi yazmak",
+        "error": "E_FLAT",
+        "why": "Bu cümle düz; afiş ziyaretçinin dikkatini çekecek örtük bir ifade istiyor."
+       },
+       {
+        "id": "c",
+        "text": "Abartma: 'Filiz bir saniyede bin kalem dizer.' diyerek sayıyı büyütmek",
+        "error": "E_FACTBEND",
+        "why": "Kalem sayısı bir ölçümdür; sayıyı abartmak bilgiyi bozar."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Örtük İfade",
+      "options": [
+       {
+        "id": "a",
+        "text": "Filiz, çalışkan bir arı gibi sınıftaki her kalemi kendi rengine yerleştiriyor.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Çalışkan bir arı gibi vızıldayan Filiz, sınıftaki çiçeklerden bal topluyor.",
+        "error": "E_DRIFT",
+        "why": "Filiz bal toplamıyor; kalemleri dizme iletisi kaybolmuş."
+       },
+       {
+        "id": "c",
+        "text": "Filiz sınıftaki bütün kalemleri diziyor.",
+        "error": "E_FLAT",
+        "why": "Bu cümlede hiçbir örtük unsur yok; afişte dikkat çekmez."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Unsur: benzetme (benzetilen Filiz, benzeyen çalışkan bir arı, ortak yön hiç durmadan çalışması). Afiş cümlesi: \"Filiz, çalışkan bir arı gibi sınıftaki her kalemi kendi rengine yerleştiriyor.\" İleti (Filiz, kalemler) korunur; sayı abartılmaz.",
+   "evidence": {
+    "sentences": [
+     1,
+     4
+    ],
+    "quote": "hiç yorulmadan çalıştığını"
+   },
+   "hints": [
+    "Afiş dikkat çekmeli; ileti ise aynı kalmalı.",
+    "Önce iletinin öğelerini (Filiz, kalemler) ayır, sonra benzeyeni seç.",
+    "Filiz, … gibi sınıftaki her kalemi …"
+   ],
+   "feedback": {
+    "E_DRIFT": "Örtük ifaden iletiyi kaydırdı; okur başka bir şey anlıyor. Korunacak öğeler örtük cümlede de kalmalı.",
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_PARTS": "Unsurun bir yuvası boş kaldı. Bütün parçalar (ör. benzetilen, benzeyen, ortak yön; varlık ve söz) birlikte olmalı."
+   },
+   "repair": {
+    "E_DRIFT": 2,
+    "E_FACTBEND": 4,
+    "E_FLAT": 2,
+    "E_PARTS": 2
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "061",
+   "level": 11,
+   "phase": "guided",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.b"
+   ],
+   "skill": "Aynı iletiyi Harfi'ye sözlü ve açık anlatma: deyimli sözü açık söyleme",
+   "material": "D200",
+   "material2": [],
+   "circuitCue": "Kerem'in sözü Harfi'nin ekranına harfiyen düşer: çırpılan bir halı belirir. Kadran örtük konumdaysa Harfi'nin ekranı ısınır. Sözünde deyim kalırsa halı silinmez; iletinin bir öğesi (Filiz, kutular, çabukluk) eksikse ekran yarım kalır. Açık ve tam söz söylenince halı silinir, yerine kutuları hızla dolaşan Filiz belirir.",
+   "question": "Aynı iletiyi bu kez Harfi'ye sesli anlatacaksın. Harfi, Kerem'in 2. cümlesindeki sözü duyunca ekranına çırpılan bir halı çizdi. Önce Bağlam Kadranı'nı çevir, sonra Kerem'in sözünü Harfi'ye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "fuar_standi",
+   "steps": [
+    "2. cümleyi oku.",
+    "Bağlam Kadranı'nı çevir ve gerekçeyi seç.",
+    "İletiyi Harfi'ye sesli ve açık söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "Harfi",
+      "medium": "fuar konuşması",
+      "purpose": "Harfi'ye Kerem'in sözündeki iletiyi doğru anlatmak",
+      "need": "acik",
+      "why": "Harfi her sözü harfiyen anlar; ona ileti doğrudan söylenmeli."
+     },
+     "kernel": "Filiz sabah kalem kutularını hiç duraksamadan, çabucak dolaştı.",
+     "keep": [
+      "Filiz",
+      "kutu",
+      "çabucak"
+     ],
+     "source": {
+      "sentence": 2,
+      "text": "öyle bir çırpıda dolaştı",
+      "device": {
+       "kind": "deyim",
+       "idiom": "bir çırpıda",
+       "meaning": "hiç duraksamadan, çabucak"
+      }
+     },
+     "output": {
+      "text": "Harfi, Filiz dün sabah sınıftaki kalem kutularını hiç duraksamadan, çabucak dolaştı.",
+      "mode": "acik"
+     },
+     "starters": [
+      "Harfi, Filiz dün sabah …"
+     ],
+     "play": "Sözün kadrana uyarsa Harfi'nin ekranındaki halı silinir; yerine kutuları hızla dolaşan Filiz belirir.",
+     "traps": [
+      {
+       "output": "Filiz kutuları öyle bir çırpıda dolaştı.",
+       "error": "E_STILLFIG",
+       "why": "Deyim sözde kaldı; Harfi yine halı çizer."
+      },
+      {
+       "output": "Filiz dün sabah bir halıyı çırptı.",
+       "error": "E_LITERAL",
+       "why": "Halı çırpmak Kerem'in iletisi değil; söz harfiyen okunmuş."
+      },
+      {
+       "need": "ortuk",
+       "error": "E_CONTEXT",
+       "why": "Dinleyen Harfi; ona örtük söz söylenmez."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Harfi her sözü harfiyen anlar; iletiyi ona doğrudan söylemeliyim.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Harfi'yi güldürmek için sözüme başka bir deyim daha eklemeliyim.",
+        "error": "E_CONTEXT",
+        "why": "Harfi deyimleri harfiyen anlar; yeni bir deyim onu yine şaşırtır."
+       },
+       {
+        "id": "c",
+        "text": "Açık: Çünkü fuar standında hiçbir dinleyiciye deyim söylenmez, bu kural herkes için geçerlidir.",
+        "error": "E_CONTEXT",
+        "why": "Karar doğru ama gerekçe yanlış; stantta ziyaretçilere örtük söz söylenebilir."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Açık İfade",
+      "slots": [
+       "Harfi'ye söyleyeceğin açık cümle"
+      ],
+      "answer": "Harfi, Filiz dün sabah sınıftaki kalem kutularını hiç duraksamadan, çabucak dolaştı.",
+      "traps": [
+       {
+        "pattern": "çırpıda",
+        "error": "E_STILLFIG",
+        "why": "Deyim sözünde kaldı; Harfi yine halı çizer."
+       },
+       {
+        "pattern": "halı",
+        "error": "E_LITERAL",
+        "why": "Halı çırpmak iletinin parçası değil; harfiyen okuma."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran açık (dinleyen Harfi). Örnek söz: \"Harfi, Filiz dün sabah sınıftaki kalem kutularını hiç duraksamadan, çabucak dolaştı.\" Filiz, kalem kutuları ve çabukluk korunur; \"bir çırpıda\" tekrar edilmez.",
+   "evidence": {
+    "sentences": [
+     2
+    ],
+    "quote": "öyle bir çırpıda dolaştı"
+   },
+   "rubric": [
+    "İletinin öğeleri (Filiz, kalem kutuları, çabucak dolaşma) sözünde var.",
+    "Sözün açık; deyim ya da örtük parça kalmadı.",
+    "Bağlama uygun: dinleyen Harfi olduğu için doğrudan söyledin."
+   ],
+   "hints": [
+    "Harfi'ye söylenen her şey açıktır.",
+    "Kese kartının arkasındaki anlamı iletinin içine yerleştir.",
+    "Harfi, Filiz dün sabah kalem kutularını … dolaştı."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_LITERAL": 1,
+    "E_STILLFIG": 1
+   },
+   "help": "full",
+   "source": "original"
+  },
+  {
+   "id": "062",
+   "level": 11,
+   "phase": "guided_faded",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.a",
+    "T.K.6.21.b"
+   ],
+   "skill": "Stant konuşmasında iletiyi konuşturmayla örtük söyleme",
+   "material": "D201",
+   "material2": [],
+   "circuitCue": "Konuşturma modülü tezgâha konunca iki yuva açılır: varlık ve söz. Söz yuvası boş kalırsa taş kabın üstündeki konuşma balonu boş kalır ve devre kıvılcım çıkarmaz. Anlamı iletiye uymayan Kese kartı takılınca ziyaretçi kartında yanlış resim belirir. Kadran açık konumdaysa stant ışığı söner. Doğru sözde balon dolar, lamba yanar.",
+   "question": "Pusula'yı fuar standında ziyaretçilere tanıtacaksın. Konuşmanı kazı havuzundan çıkan eski bir taş kabın ağzından açmak istiyorsun. Bağlamı seç, modül rafından unsuru seç ve stant sözünü sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "fuar_standi",
+   "steps": [
+    "Buluş defterini oku.",
+    "Bağlamı seç.",
+    "Unsuru seç.",
+    "Stant sözünü sesli söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "fuar konuşması",
+      "purpose": "Pusula'nın taş aletleri ilgi çekici gösterdiğini tanıtmak",
+      "need": "ortuk",
+      "why": "Stant konuşmasının ilk cümlesi dinleyenin ilgisini çekmeli; sayılar raporda açık yazılacak."
+     },
+     "kernel": "Pusula taş aletleri ziyaretçilere ilgi çekici biçimde gösteriyor.",
+     "keep": [
+      "Pusula",
+      "taş alet",
+      "ziyaretçi"
+     ],
+     "devices": [
+      {
+       "kind": "konusturma",
+       "varlik": "eski taş kap",
+       "soz": "Pusula sayesinde ziyaretçiler taş aletleri artık dikkatle izliyor"
+      }
+     ],
+     "output": {
+      "text": "Kazı havuzundaki eski taş kap seslendi: “Pusula sayesinde ziyaretçiler taş aletleri artık dikkatle izliyor!”",
+      "mode": "ortuk"
+     },
+     "starters": [
+      "Kazı havuzundaki … seslendi: “…”"
+     ],
+     "play": "Varlık ve söz yuvaları dolunca taş kabın üstünde bir konuşma balonu açılır; söz tırnak içinde değilse balon boş kalır.",
+     "traps": [
+      {
+       "drop": {
+        "kind": "konusturma",
+        "field": "soz"
+       },
+       "error": "E_SPEAK",
+       "why": "Söz yuvası boşsa taş kap konuşmuyor; konuşturma kurulmaz."
+      },
+      {
+       "output": "Pusula taş aletleri ziyaretçilere tanıtıyor.",
+       "error": "E_FLAT",
+       "why": "Bu söz düz; stant açılışı örtük bir ifade istiyordu."
+      },
+      {
+       "need": "acik",
+       "error": "E_CONTEXT",
+       "why": "Stant açılışı ziyaretçiyi karşılar; örtük söz uygundur."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Örtük: Stant konuşmasının ilk cümlesi ziyaretçinin ilgisini çekmeli; ileti korunarak örtük söylenebilir.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Açık: Stantta yalnız ölçüm sonuçları okunur.",
+        "error": "E_CONTEXT",
+        "why": "Ölçümler raporda; stant sözü ziyaretçiyi karşılar ve örtük olabilir."
+       },
+       {
+        "id": "c",
+        "text": "Örtük: Pusula'nın taradığı alet sayısını olduğundan çok daha büyük söyleyerek ziyaretçileri şaşırtmalıyım.",
+        "error": "E_FACTBEND",
+        "why": "Sayılar abartılmaz; örtüklük sayıyı bükerek değil bir unsurla kurulur."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "Konuşturma: eski taş kaba tırnak içinde bir söz söylet.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Deyim: 'kulak asmamak' kartı (söyleneni önemsememek, dikkate almamak)",
+        "error": "E_MISUSE",
+        "why": "Ziyaretçiler Pusula'yı önemsiyor; bu kartın anlamı tam tersini söyler."
+       },
+       {
+        "id": "c",
+        "text": "Düz cümle: 'Pusula taş aletleri tanıtıyor.' sözünü olduğu gibi söyle.",
+        "error": "E_FLAT",
+        "why": "Düz cümle taş kabı konuşturmaz; istenen örtük açılış yok."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Örtük İfade",
+      "slots": [
+       "Stant sözün (taş kabın ağzından)"
+      ],
+      "answer": "Kazı havuzundaki eski taş kap seslendi: “Pusula sayesinde ziyaretçiler taş aletleri artık dikkatle izliyor!”",
+      "traps": [
+       {
+        "pattern": "Pusula taş aletleri tanıtıyor",
+        "error": "E_FLAT",
+        "why": "Söz düz kalmış; taş kap konuşmuyor."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran örtük (stant açılışı). Unsur: konuşturma (varlık eski taş kap, söz tırnak içinde). Örnek söz: \"Kazı havuzundaki eski taş kap seslendi: “Pusula sayesinde ziyaretçiler taş aletleri artık dikkatle izliyor!”\" Pusula, taş aletler ve ziyaretçiler korunur; sayı abartılmaz.",
+   "evidence": {
+    "sentences": [
+     1,
+     2
+    ],
+    "quote": "taş aleti ışıkla tarıyor"
+   },
+   "rubric": [
+    "Unsur: taş kap tırnak içinde bir söz söylüyor (konuşturmanın iki parçası tam).",
+    "İleti korunmuş: Pusula, taş aletler ve ziyaretçiler sözünde var.",
+    "Bağlama uygun: stant açılışı için örtük; sayı ya da ölçü abartısı yok."
+   ],
+   "hints": [
+    "Konuşturmada konuşan, insan dışı bir varlıktır.",
+    "Varlığı seç, sonra onun söyleyeceği sözü tırnak içinde kur.",
+    "Kazı havuzundaki … seslendi: “Pusula sayesinde …”"
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_MISUSE": "Bu Kese kartının anlamı iletine uymuyor. Kartın arkasındaki anlamı oku ve iletinle karşılaştır.",
+    "E_SPEAK": "Varlık yalnız bir şey yapıyor, konuşmuyor. Konuşturmada varlığın sözü tırnak içinde verilir."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_FACTBEND": 4,
+    "E_FLAT": 2,
+    "E_MISUSE": 5,
+    "E_SPEAK": 3
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "063",
+   "level": 11,
+   "phase": "diagnostic",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Aynı iletinin yazılı raporda açık yazılması gerektiğini fark edip hatalı devreyi düzeltme",
+   "material": "D201",
+   "material2": [],
+   "circuitCue": "Harfi ile Kıvılcım aynı rapor için iki devre getirir. Kadran örtük konumdayken rapor cümlesi takılırsa kadran ısınır ve jüri kartında soru işaretleri belirir. Rapor cümlesinde bir öğe eksikse lamba yarım yanar. Açık ve tam rapor cümlesinde lamba yeşil yanar.",
+   "question": "Harfi ve Kıvılcım, Pusula'nın deneme raporu için iki devre kurdu. Hangisinin hatalı olduğunu ve nedenini bul. Sonra kadranı doğru konuma çevir ve rapor cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "baglam_kadrani",
+   "steps": [
+    "İki devreyi karşılaştır.",
+    "Hatalı devreyi ve nedenini seç.",
+    "Kadranı çevir.",
+    "Rapor cümlesini açık yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar jürisi",
+      "medium": "rapor",
+      "purpose": "Pusula'nın denemede neler yaptığını doğru bildirmek",
+      "need": "acik",
+      "why": "Rapor jüriye bilgi verir; olan her şey doğrudan ve doğru yazılmalı."
+     },
+     "kernel": "Pusula kazı havuzundan çıkan bütün aletleri taradı ve görüntülerini ekranda döndürdü.",
+     "keep": [
+      "Pusula",
+      "alet",
+      "ekran"
+     ],
+     "output": {
+      "text": "Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü.",
+      "mode": "acik"
+     },
+     "starters": [
+      "Pusula, … taradı ve …"
+     ],
+     "play": "Kadran açık konumdayken rapor cümlesi takılınca lamba yeşil yanar; örtük konumda kadran ısınır.",
+     "traps": [
+      {
+       "need": "ortuk",
+       "error": "E_CONTEXT",
+       "why": "Rapor bilgi verir; örtük konum jüriyi yanıltır."
+      },
+      {
+       "output": "Pusula kazı havuzunda rüzgâr gibi esti, hiçbir alette dili tutulmadı.",
+       "error": "E_CONTEXT",
+       "why": "Bu cümle bir afişe uyar; raporda ne olduğu açık yazılmalı."
+      },
+      {
+       "output": "Pusula kazı havuzundaki aletleri taradı.",
+       "error": "E_KERNEL",
+       "why": "Görüntülerin ekranda döndürüldüğü bilgisi kaybolmuş."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "shown": {
+       "solutions": [
+        {
+         "by": "Harfi",
+         "steps": [
+          "Kadran: açık — rapor jüriye bilgi verir.",
+          "Ürün: 'Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü.'"
+         ]
+        },
+        {
+         "by": "Kıvılcım",
+         "steps": [
+          "Kadran: örtük — rapor da parıldasın.",
+          "Ürün: 'Pusula kazı havuzunda rüzgâr gibi esti, hiçbir alette dili tutulmadı.'"
+         ]
+        }
+       ]
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Kıvılcım'ın devresi hatalı: rapor jüriye bilgi verir, kadran açık olmalıydı.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Harfi'nin devresi hatalı: raporda bir benzetme olmazsa jüri okurken sıkılır ve sonucu unutur.",
+        "error": "E_CONTEXT",
+        "why": "Raporun amacı bilgi vermek; benzetme jüriye yanlış resim verebilir."
+       },
+       {
+        "id": "c",
+        "text": "Kıvılcım'ın devresi hatalı, çünkü cümlesinde Pusula'nın adı hiç geçmiyor.",
+        "error": "E_KERNEL",
+        "why": "Kıvılcım'ın cümlesinde Pusula geçiyor; asıl sorun bağlama uymayan örtük söz."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Rapor jüriye denemede olanı doğrudan bildirir.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Rapor fuarın en dikkat çekici yazısı olmalı ki jüri onu hatırlasın.",
+        "error": "E_CONTEXT",
+        "why": "Dikkat çekmek afişin işidir; raporun işi doğru bilgi vermek."
+       },
+       {
+        "id": "c",
+        "text": "Açık: Çünkü Kıvılcım'ın cümlesi rapor sayfasına sığmayacak kadar uzun.",
+        "error": "E_CONTEXT",
+        "why": "Karar doğru ama gerekçe yanlış; sorun uzunluk değil, raporun bilgi vermesi."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Açık İfade",
+      "slots": [
+       "Rapor cümlen"
+      ],
+      "answer": "Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü.",
+      "traps": [
+       {
+        "pattern": "rüzgâr|dili tutul",
+        "error": "E_STILLFIG",
+        "why": "Örtük parça rapora taşınmış; açık yazılmalı."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalı devre Kıvılcım'ınki: rapor jüriye bilgi verir, kadran açık olmalı. Rapor cümlesi: \"Pusula, kazı havuzundan çıkan bütün taş aletleri taradı ve görüntülerini ekranda döndürdü.\" (Pusula, aletler, ekran korunur.)",
+   "evidence": {
+    "sentences": [
+     6
+    ],
+    "quote": "kaç aleti taradığını"
+   },
+   "rubric": [
+    "İletinin öğeleri (Pusula, aletler, ekran) cümlende var.",
+    "Cümlen açık; benzetme ya da deyim yok.",
+    "Bağlama uygun: rapor jüriye bilgi verdiği için doğrudan yazdın."
+   ],
+   "hints": [
+    "Önce kimin okuyacağını düşün: jüri.",
+    "Raporda her öğe (kim, ne yaptı) açık yazılır.",
+    "Pusula, … bütün aletleri taradı ve …"
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_KERNEL": "Cümlende iletinin bir öğesi eksik ya da değişmiş. Korunacak öğeleri (kim, ne, nasıl) tek tek denetle.",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_KERNEL": 1,
+    "E_STILLFIG": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "064",
+   "level": 11,
+   "phase": "independent",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Yeni bir buluşun iletisini tanıtım kartı için seçtiği unsurla yazılı örtük ifadeye çevirme (yardımsız)",
+   "material": "D202",
+   "material2": [],
+   "circuitCue": "Kadran açık konumdaysa tanıtım kartı soluk kalır. Seçilen modülün bir yuvası boşsa (ör. konuşturmada söz) devre kıvılcım çıkarmaz. Ölçüyü abartan cümle takılınca lamba kırmızı yanar. İleti korunmuş ve unsur tamsa lamba yeşil yanar; kartta Uçuşçu ipinin ucunda süzülür.",
+   "question": "Kulüp, Uçuşçu için fuarda bir tanıtım kartı hazırlıyor. Kartta balonun her sabah aksatmadan bulutların arasına yükseldiği, ziyaretçinin aklında kalacak bir cümleyle anlatılacak. Bağlamı seç, kullanacağın unsuru ve parçalarını yaz, sonra kart cümleni yaz. Sayı ya da ölçü kullanma. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "devre_tezgahi",
+   "steps": [
+    "Haberi oku.",
+    "Bağlamı seç.",
+    "Unsuru ve parçalarını yaz.",
+    "Kart cümleni yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "tanıtım yazısı",
+      "purpose": "Uçuşçu'nun her sabah aksatmadan bulutlara yükseldiğini akılda kalıcı anlatmak",
+      "need": "ortuk",
+      "why": "Tanıtım kartı ziyaretçinin ilgisini çekmeli; balonun teknik bilgisi ayrıca açık yazılabilir."
+     },
+     "kernel": "Uçuşçu her sabah aksatmadan bulutların arasına yükseliyor.",
+     "keep": [
+      "Uçuşçu",
+      "bulut"
+     ],
+     "devices": [
+      {
+       "kind": "konusturma",
+       "varlik": "bulutlar",
+       "soz": "Uçuşçu gelince bir sabah bile gizlenemiyoruz"
+      }
+     ],
+     "output": {
+      "text": "Bulutlar yakındı: “Uçuşçu gelince bir sabah bile gizlenemiyoruz, her gün fotoğrafımız çekiliyor!”",
+      "mode": "ortuk"
+     },
+     "play": "Varlık ve söz yuvaları dolunca bulutların üstünde bir konuşma balonu açılır; kartta Uçuşçu ipinin ucunda süzülür.",
+     "traps": [
+      {
+       "output": "Uçuşçu her sabah bulutların arasına yükseliyor.",
+       "error": "E_FLAT",
+       "why": "Kart cümlesi düz kalmış; örtük bir ifade yok."
+      },
+      {
+       "drop": {
+        "kind": "konusturma",
+        "field": "soz"
+       },
+       "error": "E_SPEAK",
+       "why": "Bulutlar konuşmuyorsa konuşturma kurulmaz."
+      },
+      {
+       "output": "Uçuşçu bir saniyede bin metre yükseliyor.",
+       "error": "E_FACTBEND",
+       "why": "Balonun hızı bir ölçümdür; sayıyla abartılmaz."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Örtük: Tanıtım kartı ziyaretçinin dikkatini çekmeli; ileti korunarak örtük söylenebilir.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Açık: Tanıtım kartında örtük söze hiç yer yoktur.",
+        "error": "E_CONTEXT",
+        "why": "Tanıtım kartı bir yönerge değil; ilgiyi çekmek için örtük ifade uygundur."
+       },
+       {
+        "id": "c",
+        "text": "Örtük: Balonun yüksekliğini gerçek olmayan büyük sayılarla anlatırsam kart ziyaretçinin daha çok ilgisini çeker.",
+        "error": "E_FACTBEND",
+        "why": "Sayıyı abartmak bilgiyi bozar; örtüklük bir unsurla kurulur."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Unsur",
+      "slots": [
+       "Unsur:",
+       "Parçaları:"
+      ],
+      "answer": "Konuşturma — varlık: bulutlar; söz: “Uçuşçu gelince bir sabah bile gizlenemiyoruz!”"
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Kart cümlen"
+      ],
+      "answer": "Bulutlar yakındı: “Uçuşçu gelince bir sabah bile gizlenemiyoruz, her gün fotoğrafımız çekiliyor!”",
+      "traps": [
+       {
+        "pattern": "\\d|saniye|dakika",
+        "error": "E_FACTBEND",
+        "why": "Kart cümlesine sayı ya da ölçü girmiş."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran örtük (tanıtım kartı). Örnek: konuşturma — \"Bulutlar yakındı: “Uçuşçu gelince bir sabah bile gizlenemiyoruz, her gün fotoğrafımız çekiliyor!”\" Eşdeğer unsurlar (benzetme, kişileştirme, abartma…) parçaları tam ve ileti korunmuşsa yetişkin onaylar.",
+   "evidence": {
+    "sentences": [
+     2,
+     6
+    ],
+    "quote": "her sabah okul bahçesinden yükselip"
+   },
+   "rubric": [
+    "Unsur: seçtiğin unsurun bütün parçaları cümlende var.",
+    "İleti korunmuş: Uçuşçu'nun her sabah bulutların arasına yükseldiği anlaşılıyor.",
+    "Bağlama uygun: tanıtım kartı için örtük; sayı ya da ölçü abartısı yok."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_SPEAK": "Varlık yalnız bir şey yapıyor, konuşmuyor. Konuşturmada varlığın sözü tırnak içinde verilir."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_FACTBEND": 4,
+    "E_FLAT": 2,
+    "E_SPEAK": 3
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "065",
+   "level": 11,
+   "phase": "transfer",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.b"
+   ],
+   "skill": "Yeni bir metindeki benzetmeyi jüriye sözlü ve açık anlatma (yardımsız transfer)",
+   "material": "D203",
+   "material2": [],
+   "circuitCue": "Benzetme jüri kartına harfiyen düşer: deniz dibinde bir kaplumbağa belirir. Kadran örtük konumdaysa jüri kartı ısınır. Sözünde benzeyen kalırsa kaplumbağa silinmez; 'yavaş' bilgisi kaybolursa kart boş kalır. Açık ve tam söz söylenince yerine yavaşça ilerleyen Mercan ve incelediği taşlar belirir.",
+   "question": "Fuarda jüriye Mercan'ı sözlü tanıtacaksın. 2. cümledeki benzetme, aracın gerçekte nasıl hareket ettiğini jüriye doğrudan anlatmıyor. Bağlamı seç ve Mercan'ın nasıl ilerlediğini jüriye açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "fuar_standi",
+   "steps": [
+    "Günlüğü oku.",
+    "Bağlamı seç.",
+    "Jüriye açık sözünü söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar jürisi",
+      "medium": "fuar konuşması",
+      "purpose": "Mercan'ın nasıl hareket ettiğini jüriye doğru anlatmak",
+      "need": "acik",
+      "why": "Jüri aracın gerçekte nasıl ilerlediğini öğrenmek istiyor; benzetme yanlış resim verebilir."
+     },
+     "kernel": "Mercan deniz dibinde çok yavaş ilerledi.",
+     "keep": [
+      "Mercan",
+      "yavaş"
+     ],
+     "source": {
+      "sentence": 2,
+      "text": "Mercan, deniz dibinde bir kaplumbağa gibi ağır ağır ilerledi",
+      "device": {
+       "kind": "benzetme",
+       "benzetilen": "Mercan",
+       "benzeyen": "bir kaplumbağa",
+       "yon": "çok yavaş hareket etmesi",
+       "edat": "gibi"
+      }
+     },
+     "output": {
+      "text": "Mercan deniz dibinde çok yavaş ilerledi; ama yolundaki taşların altını tek tek inceledi.",
+      "mode": "acik"
+     },
+     "play": "Sözün açık olunca jüri kartındaki kaplumbağa silinir; yerine yavaşça ilerleyen Mercan ve incelediği taşlar belirir.",
+     "traps": [
+      {
+       "output": "Mercan deniz dibinde bir kaplumbağa gibi yavaş ilerledi.",
+       "error": "E_STILLFIG",
+       "why": "Benzeyen sözde kaldı; jüri yine kaplumbağa resmi görür."
+      },
+      {
+       "output": "Mercan deniz dibinde bir kaplumbağanın peşinden gitti.",
+       "error": "E_LITERAL",
+       "why": "Benzetme harfiyen okunmuş; aracın yavaşlığı kaybolmuş."
+      },
+      {
+       "need": "ortuk",
+       "error": "E_CONTEXT",
+       "why": "Jüri bilgi istiyor; örtük söz ona uymaz."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Jüri aracın gerçek hareketini öğrenmek istiyor; doğrudan söylemeliyim.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Jüri de bir ziyaretçidir; benzetmeyi olduğu gibi söylersem aracı daha iyi hayal eder.",
+        "error": "E_CONTEXT",
+        "why": "Jüri bilgi istiyor; benzetme aracın gerçek hızını göstermez."
+       },
+       {
+        "id": "c",
+        "text": "Hem açık hem örtük: Her cümleye yeni bir benzetme eklemeliyim.",
+        "error": "E_OVERLOAD",
+        "why": "Jürinin istediği bilgi benzetmelerin arasında kaybolur; burada açık söz yeter."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Açık İfade",
+      "slots": [
+       "Jüriye söyleyeceğin açık söz"
+      ],
+      "answer": "Mercan deniz dibinde çok yavaş ilerledi; ama yolundaki taşların altını tek tek inceledi.",
+      "traps": [
+       {
+        "pattern": "kaplumbağa",
+        "error": "E_STILLFIG",
+        "why": "Benzeyen sözünde kaldı; jüri yine kaplumbağa resmi görür."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran açık (jüri bilgi istiyor). Örnek söz: \"Mercan deniz dibinde çok yavaş ilerledi; ama yolundaki taşların altını tek tek inceledi.\" Mercan ve yavaşlık korunur; kaplumbağa tekrar edilmez.",
+   "evidence": {
+    "sentences": [
+     2
+    ],
+    "quote": "bir kaplumbağa gibi ağır ağır ilerledi"
+   },
+   "rubric": [
+    "İletinin öğeleri (Mercan, çok yavaş ilerlemesi) sözünde var.",
+    "Sözün açık; benzetmenin parçası kalmadı.",
+    "Bağlama uygun: jüri bilgi istediği için doğrudan söyledin."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz.",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_LITERAL": 1,
+    "E_OVERLOAD": 8,
+    "E_STILLFIG": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "066",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Sunum slaydı için deyimli bir sözün iletisini Harfi'ye açık yazma (vaka)",
+   "material": "D210",
+   "material2": [],
+   "circuitCue": "Elif'in sözü Harfi'nin ekranına harfiyen düşer: kulaklarına kadar uzanan bir ağız belirir. Kadran örtük konumdaysa ekran ısınır. Deyim cümlede kalırsa resim silinmez; sevinç ya da gülümseme kaybolursa ekran boş kalır. Açık ve tam cümlede yerine gülümseyen bir öğrenci belirir.",
+   "question": "Yapay Zekâ Günü sunumunun slaytlarını Harfi hazırlıyor. Harfi, Elif'in 5. cümlesindeki sözü okuyunca slayda kulaklarına kadar uzanan bir ağız çizdi. Bağlamı seç ve sözün iletisini Harfi'ye açık bir cümleyle yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "harfi_ekrani",
+   "steps": [
+    "Röportajı oku.",
+    "Bağlamı seç.",
+    "İletiyi Harfi'ye açık yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "Harfi",
+      "medium": "sunum notu",
+      "purpose": "Elif'in anlattığı anı slayt için Harfi'ye doğru aktarmak",
+      "need": "acik",
+      "why": "Harfi slaytları hazırlıyor ve her sözü harfiyen anlar; ona ileti açık yazılmalı."
+     },
+     "kernel": "Öğrenci ezgisini nota olarak görünce çok sevinip geniş geniş gülümsedi.",
+     "keep": [
+      "öğrenci",
+      "nota",
+      "gülümse"
+     ],
+     "source": {
+      "sentence": 5,
+      "text": "ağzı kulaklarına vardı",
+      "device": {
+       "kind": "deyim",
+       "idiom": "ağzı kulaklarına varmak",
+       "meaning": "çok sevinip geniş geniş gülümsemek"
+      }
+     },
+     "output": {
+      "text": "Bir öğrenci, kendi uydurduğu ezgiyi ekranda nota olarak görünce çok sevindi ve geniş geniş gülümsedi.",
+      "mode": "acik"
+     },
+     "play": "Açık cümle takılınca Harfi'nin ekranındaki kulaklara uzanan ağız silinir; yerine gülümseyen bir öğrenci belirir.",
+     "traps": [
+      {
+       "output": "Öğrencinin ağzı kulaklarına vardı ve gülümsedi.",
+       "error": "E_STILLFIG",
+       "why": "Deyim cümlede kaldı; Harfi yine kulaklara uzanan ağzı çizer."
+      },
+      {
+       "output": "Öğrencinin ağzı kulaklarına kadar uzadı.",
+       "error": "E_LITERAL",
+       "why": "Deyim harfiyen okunmuş; sevinip gülümseme kaybolmuş."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Harfi her sözü harfiyen anlar; slayda anının iletisi doğrudan yazılmalı.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Slayt eğlenceli olsun diye deyimi aynen bırakmalıyım.",
+        "error": "E_CONTEXT",
+        "why": "Slaydı hazırlayan Harfi; deyimi harfiyen çizer ve konuklar yanlış resim görür."
+       },
+       {
+        "id": "c",
+        "text": "Hem açık hem örtük: Deyimi yazıp yanına sevinci anlatan uzun bir benzetme de eklemeliyim ki slayt renklensin.",
+        "error": "E_STILLFIG",
+        "why": "Harfi'ye yazılan her şey açıktır; örtük parçalar onu yine şaşırtır."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Açık İfade",
+      "slots": [
+       "Harfi'ye yazacağın açık cümle"
+      ],
+      "answer": "Bir öğrenci, kendi uydurduğu ezgiyi ekranda nota olarak görünce çok sevindi ve geniş geniş gülümsedi.",
+      "traps": [
+       {
+        "pattern": "kulaklarına var",
+        "error": "E_STILLFIG",
+        "why": "Deyim cümlende kaldı; Harfi yine yanlış resim çizer."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran açık (okuyan Harfi). Örnek: \"Bir öğrenci, kendi uydurduğu ezgiyi ekranda nota olarak görünce çok sevindi ve geniş geniş gülümsedi.\" Öğrenci, notalar, sevinip gülümseme korunur.",
+   "evidence": {
+    "sentences": [
+     5
+    ],
+    "quote": "ağzı kulaklarına vardı"
+   },
+   "rubric": [
+    "İletinin öğeleri (öğrenci, ezgisini nota olarak görmesi, sevinip gülümsemesi) cümlende var.",
+    "Cümlen açık; deyim kalmadı.",
+    "Bağlama uygun: slaydı Harfi hazırladığı için doğrudan yazdın."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_LITERAL": 1,
+    "E_STILLFIG": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "067",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.a",
+    "T.K.6.21.b"
+   ],
+   "skill": "Sunum açılışında iletiye uyan Kese deyimini seçip sözlü örtük ifadede kullanma (vaka)",
+   "material": "D211",
+   "material2": [],
+   "circuitCue": "Seçilen Kese kartı deyim yuvasına takılır. Anlamı iletiye uymayan kart takılınca konuk kartında yanlış resim belirir; kalıbı bozulan kart yuvaya oturmaz. Düz söz söylenirse sahne ışığı yanmaz. Doğru kart kalıbıyla kullanılınca lamba yanar ve ekranda tek tek incelenen kabuk çizgileri belirir.",
+   "question": "Yapay Zekâ Günü sunumunu Arda açacak. Arda, ilk cümlesinde programın deniz kabuğu fotoğraflarını ne kadar titiz incelediğini bir Kese deyimiyle söylemek istiyor. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı seç ve açılış cümlesini sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "deyim_kesesi",
+   "steps": [
+    "Tanıtım yazısını oku.",
+    "Kese kartlarının anlamlarını oku ve kartı seç.",
+    "Açılış cümlesini sesli söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "Yapay Zekâ Günü konukları",
+      "medium": "fuar konuşması",
+      "purpose": "programın titiz çalışmasını akılda kalıcı anlatmak",
+      "need": "ortuk",
+      "why": "Açılış cümlesi dinleyicinin ilgisini çekmeli; programın nasıl çalıştığı sonra açıkça anlatılacak."
+     },
+     "kernel": "Program deniz kabuğu fotoğraflarındaki en küçük çizgiyi bile dikkatle inceliyor.",
+     "keep": [
+      "Program",
+      "kabuğu"
+     ],
+     "devices": [
+      {
+       "kind": "deyim",
+       "idiom": "kılı kırk yarmak",
+       "meaning": "en küçük ayrıntıya kadar titiz davranmak"
+      }
+     ],
+     "output": {
+      "text": "Bu program deniz kabuğu fotoğraflarına bakarken kılı kırk yarıyor; tek bir çizgiyi bile atlamıyor.",
+      "mode": "ortuk"
+     },
+     "play": "Doğru kart oturunca ekranda kabuğun çizgileri tek tek parlar.",
+     "traps": [
+      {
+       "device": {
+        "kind": "deyim",
+        "idiom": "kulak asmamak",
+        "meaning": "söyleneni önemsememek, dikkate almamak"
+       },
+       "error": "E_MISUSE",
+       "why": "Program ayrıntıyı önemsiyor; bu kartın anlamı iletiyle çelişir."
+      },
+      {
+       "output": "Program deniz kabuğu fotoğraflarını dikkatle inceliyor.",
+       "error": "E_FLAT",
+       "why": "Söz düz kalmış; açılış örtük bir ifade istiyordu."
+      },
+      {
+       "output": "Bu program deniz kabuğu fotoğraflarında kılı kırk bölüyor.",
+       "error": "E_FORM",
+       "why": "Deyimin kalıbı bozulmuş; 'yarmak' yerine 'bölmek' olmaz."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "kılı kırk yarmak — en küçük ayrıntıya kadar titiz davranmak",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "kulak asmamak — söyleneni önemsememek, dikkate almamak",
+        "error": "E_MISUSE",
+        "why": "Program ayrıntıları önemsiyor; bu kart tam tersini anlatır."
+       },
+       {
+        "id": "c",
+        "text": "havadan sudan konuşmak — önemsiz, gelişigüzel konulardan söz etmek",
+        "error": "E_MISUSE",
+        "why": "İleti programın titizliği; gelişigüzel konuşmakla ilgisi yok."
+       },
+       {
+        "id": "d",
+        "text": "ipe un sermek — istemediği bir işi yapmamak için bahaneler bulmak",
+        "error": "E_MISUSE",
+        "why": "Program işinden kaçmıyor; bahane bulma anlamı iletiye uymaz."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Örtük İfade",
+      "slots": [
+       "Açılış cümlen"
+      ],
+      "answer": "Bu program deniz kabuğu fotoğraflarına bakarken kılı kırk yarıyor; tek bir çizgiyi bile atlamıyor.",
+      "traps": [
+       {
+        "pattern": "kılı kırk (böl|kes)",
+        "error": "E_FORM",
+        "why": "Kalıp bozulmuş; deyim 'kılı kırk yarmak' biçiminde kullanılır."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kart: kılı kırk yarmak (en küçük ayrıntıya kadar titiz davranmak). Örnek söz: \"Bu program deniz kabuğu fotoğraflarına bakarken kılı kırk yarıyor; tek bir çizgiyi bile atlamıyor.\" Program ve deniz kabuğu fotoğrafları korunur; kalıp bozulmaz.",
+   "evidence": {
+    "sentences": [
+     2
+    ],
+    "quote": "en küçük çizgiye"
+   },
+   "rubric": [
+    "Unsur: iletiye uyan Kese deyimi kalıbı bozulmadan kullanıldı.",
+    "İleti korunmuş: programın deniz kabuğu fotoğraflarını titizce incelediği anlaşılıyor.",
+    "Bağlama uygun: sunum açılışı için örtük ve kısa."
+   ],
+   "feedback": {
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_FORM": "Deyimin kalıbı bozuldu. Kese kartındaki sözcükleri değiştirmeden, yalnız ekleri cümleye uydurarak kullan.",
+    "E_MISUSE": "Bu Kese kartının anlamı iletine uymuyor. Kartın arkasındaki anlamı oku ve iletinle karşılaştır."
+   },
+   "repair": {
+    "E_FLAT": 2,
+    "E_FORM": 5,
+    "E_MISUSE": 5
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "068",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Sunum afişi için iki karşıt kavramla örtük cümle yazma (vaka)",
+   "material": "D212",
+   "material2": [],
+   "circuitCue": "Karşıtlık modülü iki kutup yuvası açar. Kutuplardan birine 'ama' gibi bağlayan bir sözcük takılırsa devre kıvılcım çıkarmaz. Düz cümle takılırsa afiş soluk kalır; kadran açık konumdaysa afiş ışığı söner. İki karşıt kavram yerine oturunca afişte bir yanda kırmızı bir çarpı, öbür yanda yeşil bir onay işareti belirir.",
+   "question": "Sena ile Oğuz, Yapay Zekâ Günü için Kodcu'nun afişini hazırlıyor. Afiş, hata ile doğruyu aynı cümlede karşı karşıya koymalı. Kullanacağın unsuru ve parçalarını yaz, sonra afiş cümleni yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "devre_tezgahi",
+   "steps": [
+    "Diyaloğu oku.",
+    "Unsuru ve parçalarını yaz.",
+    "Afiş cümleni yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "Yapay Zekâ Günü konukları",
+      "medium": "afiş",
+      "purpose": "Kodcu'nun hata yapan öğrenciye yeni şeyler öğrettiğini akılda kalıcı anlatmak",
+      "need": "ortuk",
+      "why": "Afiş konukların dikkatini çekmeli; Kodcu'nun nasıl çalıştığı sunumda açık anlatılacak."
+     },
+     "kernel": "Kodcu kodunda hata yapan öğrenciye hatasını gösterip yeni bir komut öğretiyor.",
+     "keep": [
+      "Kodcu",
+      "komut"
+     ],
+     "devices": [
+      {
+       "kind": "karsitlik",
+       "kutup1": "her hata",
+       "kutup2": "doğruya"
+      }
+     ],
+     "output": {
+      "text": "Kodcu'nun ekranında yapılan her hata, öğrenilen yeni bir komutla doğruya döner.",
+      "mode": "ortuk"
+     },
+     "play": "İki kutup yuvası dolunca afişte bir yanda kırmızı bir çarpı, öbür yanda yeşil bir onay işareti belirir.",
+     "traps": [
+      {
+       "part": {
+        "kind": "karsitlik",
+        "field": "kutup2",
+        "text": "ama"
+       },
+       "error": "E_OPPOSE",
+       "why": "'ama' bir kavram değil; karşıt kutup olamaz."
+      },
+      {
+       "output": "Kodcu hata yapan öğrenciye yeni bir komut öğretiyor.",
+       "error": "E_FLAT",
+       "why": "Afiş cümlesi düz; karşıt iki kavram yok."
+      },
+      {
+       "need": "acik",
+       "error": "E_CONTEXT",
+       "why": "Afiş konukların ilgisini çekmeli; örtük ifade uygundur."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "yazma",
+      "label": "Unsur",
+      "slots": [
+       "Unsur:",
+       "Kutup 1:",
+       "Kutup 2:"
+      ],
+      "answer": "Karşıtlık — kutup 1: hata; kutup 2: doğru"
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Afiş cümlen"
+      ],
+      "answer": "Kodcu'nun ekranında yapılan her hata, öğrenilen yeni bir komutla doğruya döner.",
+      "traps": [
+       {
+        "pattern": "\\bama\\b",
+        "error": "E_OPPOSE",
+        "why": "'ama' iki sözü bağlar ama karşıt iki kavram kurmaz."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Unsur: karşıtlık (hata ↔ doğru). Örnek: \"Kodcu'nun ekranında yapılan her hata, öğrenilen yeni bir komutla doğruya döner.\" Kodcu ve yeni komut korunur.",
+   "evidence": {
+    "sentences": [
+     3,
+     4
+    ],
+    "quote": "yeni bir komut öğretiyor"
+   },
+   "rubric": [
+    "Unsur: iki karşıt kavram (hata ve doğru) cümlede birlikte var.",
+    "İleti korunmuş: Kodcu'nun yeni bir komut öğrettiği anlaşılıyor.",
+    "Bağlama uygun: afiş için kısa ve örtük."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_OPPOSE": "Karşıtlık iki karşıt kavram ya da görüntü ister; 'ama' gibi bağlayan bir sözcük kutup olamaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_FLAT": 2,
+    "E_OPPOSE": 4
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "069",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.b"
+   ],
+   "skill": "Stant yönergesini sözlü ve açık söyleme; süslü yönergeden kaçınma (vaka)",
+   "material": "D213",
+   "material2": [],
+   "circuitCue": "Kadran örtük konumdayken yönerge söylenirse standın ekranında karışık oklar belirir ve ziyaretçi kartı ısınır. Bir adım (yeşil düğme, çarkın durması, çömleği alma) eksikse lamba yarım yanar. Bütün adımlar açık ve sırayla söylenince lamba yeşil yanar ve Çarkçı çalışır.",
+   "question": "Yapay Zekâ Günü'nde Çarkçı'nın standında görevlisin. Standa gelen her gruba çarkın nasıl çalıştırılacağını sözlü anlatacaksın. Bağlamı seç ve adımları sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "fuar_standi",
+   "steps": [
+    "Duyuruyu oku.",
+    "Bağlamı seç.",
+    "Adımları sesli ve açık söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "standa gelen ziyaretçi grupları",
+      "medium": "yönerge",
+      "purpose": "Çarkçı'nın nasıl çalıştırılacağını adım adım söylemek",
+      "need": "acik",
+      "why": "Yönerge yanlış anlaşılırsa ziyaretçi robotu yanlış kullanır; adımlar doğrudan söylenmeli."
+     },
+     "kernel": "Önce yeşil düğmeye basın, çark durana kadar bekleyin, sonra çömleği alın.",
+     "keep": [
+      "yeşil düğme",
+      "dur",
+      "çömle"
+     ],
+     "output": {
+      "text": "Önce Çarkçı'nın yanındaki yeşil düğmeye basın; çark durana kadar bekleyin, sonra çömleğinizi alın.",
+      "mode": "acik"
+     },
+     "play": "Adımlar açık ve sırayla söylenince lamba yeşil yanar; Çarkçı çömleği biçimlendirip durur.",
+     "traps": [
+      {
+       "output": "Yeşil düğmeye dokunun; Çarkçı bir rüzgâr gülü gibi dönüp işi halletsin.",
+       "error": "E_CONTEXT",
+       "why": "Yönergeye benzetme girmiş; beklemek ve çömleği almak adımları kaybolmuş."
+      },
+      {
+       "output": "Yeşil düğmeye basın ve çömleğinizi hemen alın.",
+       "error": "E_KERNEL",
+       "why": "Çarkın durmasını bekleme adımı düşmüş."
+      },
+      {
+       "need": "ortuk",
+       "error": "E_CONTEXT",
+       "why": "Bu bir yönerge; her zaman açık söylenir."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Bu bir yönerge; ziyaretçi adımları yanlış anlamamalı.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Çarkı bir rüzgâr gülüne benzetirsem ziyaretçiler standımızla çok daha fazla ilgilenir.",
+        "error": "E_CONTEXT",
+        "why": "Yönergede benzetme adımları gizler; ziyaretçi ne yapacağını bilemez."
+       },
+       {
+        "id": "c",
+        "text": "Hem açık hem örtük: Adımların her birini bir deyimle süslemeliyim.",
+        "error": "E_OVERLOAD",
+        "why": "Adımlar süsün içinde kaybolur; yönergenin hepsi açık olmalı."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Açık İfade",
+      "slots": [
+       "Ziyaretçilere söyleyeceğin yönerge"
+      ],
+      "answer": "Önce Çarkçı'nın yanındaki yeşil düğmeye basın; çark durana kadar bekleyin, sonra çömleğinizi alın.",
+      "traps": [
+       {
+        "pattern": "rüzgâr gülü",
+        "error": "E_CONTEXT",
+        "why": "Yönergeye benzetme girmiş; adımlar açık söylenmeli."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran açık (yönerge). Örnek söz: \"Önce Çarkçı'nın yanındaki yeşil düğmeye basın; çark durana kadar bekleyin, sonra çömleğinizi alın.\" Üç adım sırasıyla ve açık.",
+   "evidence": {
+    "sentences": [
+     5
+    ],
+    "quote": "yeşil düğmeye basmaları"
+   },
+   "rubric": [
+    "İletinin bütün adımları (yeşil düğme, çarkın durmasını bekleme, çömleği alma) sözünde var.",
+    "Sözün açık; benzetme ya da deyim yok.",
+    "Bağlama uygun: bu bir yönerge olduğu için doğrudan söyledin."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_KERNEL": "Cümlende iletinin bir öğesi eksik ya da değişmiş. Korunacak öğeleri (kim, ne, nasıl) tek tek denetle.",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_KERNEL": 1,
+    "E_OVERLOAD": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "070",
+   "level": 12,
+   "phase": "case",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Broşür için açık bilgi ve örtük duygu taşıyan kısa paragraf yazma (vaka)",
+   "material": "D214",
+   "material2": [],
+   "circuitCue": "Kadran 'hem açık hem örtük' konumuna çevrilir. Robotun ne yaptığı (okuma, kalınan bölümü yazma) örtük sözün içine gömülürse Buluş Defteri'nin bilgi satırı boş kalır. Kişileştirmenin insana özgü davranış yuvası boşsa devre kıvılcım çıkarmaz. Bilgi açık, duygu örtük olunca lamba yanar.",
+   "question": "Projeyi hazırlayan öğrenciler, Yapay Zekâ Günü broşürüne Sayfa'yı anlatan kısa bir paragraf yazacak. Paragraf, robotun ne yaptığını doğru bildirmeli ve okura sıcak bir duygu da vermeli. Bağlamı seç, kullanacağın unsuru yaz, sonra paragrafını yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "bulus_defteri",
+   "steps": [
+    "Bilgi metnini oku.",
+    "Bağlamı seç.",
+    "Unsuru yaz.",
+    "Paragrafını yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "Yapay Zekâ Günü konukları",
+      "medium": "tanıtım yazısı",
+      "purpose": "Sayfa'nın ne yaptığını hem doğru hem sıcak bir dille anlatmak",
+      "need": "ikisi",
+      "why": "Konuklar robotun nasıl çalıştığını doğru öğrenmeli; bir cümle de duyguyu örtük verebilir."
+     },
+     "kernel": "Sayfa huzurevinde kitapları yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor.",
+     "keep": [
+      "Sayfa",
+      "oku",
+      "bölüm"
+     ],
+     "devices": [
+      {
+       "kind": "kisilestirme",
+       "varlik": "robot",
+       "insani": "hikâyenin devamını heyecanla bekliyor"
+      }
+     ],
+     "plain": [
+      "Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor."
+     ],
+     "output": {
+      "text": "Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor. Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor.",
+      "mode": "karma"
+     },
+     "play": "Bilgi satırı açık, duygu satırı örtük olunca Buluş Defteri'nde iki lamba birden yanar.",
+     "traps": [
+      {
+       "output": "Sayfa, büyüklerin yanında hikâyenin devamını heyecanla bekleyen sevimli bir dost oldu.",
+       "error": "E_OVERLOAD",
+       "why": "Robotun kitabı okuduğu ve bölümü yazdığı bilgisi kaybolmuş."
+      },
+      {
+       "drop": {
+        "kind": "kisilestirme",
+        "field": "insani"
+       },
+       "error": "E_PARTS",
+       "why": "İnsana özgü davranış yoksa kişileştirme kurulmaz."
+      },
+      {
+       "need": "acik",
+       "error": "E_CONTEXT",
+       "why": "Broşür sıcak bir duygu da vermek istiyor; yalnız açık yetmez."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Hem açık hem örtük: Robotun ne yaptığı açık yazılmalı; bir cümle duyguyu örtük verebilir.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Broşürde her şey, robotun kitabı nasıl okuduğu da dahil, duygulu sözlerle anlatılmalı.",
+        "error": "E_OVERLOAD",
+        "why": "Konuklar robotun ne yaptığını öğrenemez; bilgi duygunun içinde kaybolur."
+       },
+       {
+        "id": "c",
+        "text": "Açık: Broşürde duyguya yer yoktur.",
+        "error": "E_CONTEXT",
+        "why": "Broşür okura sıcak bir duygu da vermek istiyor; tek bir örtük cümle bağlama uygundur."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Unsur",
+      "slots": [
+       "Unsur ve parçaları:"
+      ],
+      "answer": "Kişileştirme — varlık: robot; insana özgü davranış: hikâyenin devamını heyecanla beklemek"
+     },
+     {
+      "type": "yazma",
+      "label": "Paragraf",
+      "slots": [
+       "Broşür paragrafın"
+      ],
+      "answer": "Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor. Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor."
+     }
+    ]
+   },
+   "solution": "Kadran hem açık hem örtük. Açık: \"Sayfa, seçilen kitabı yüksek sesle okuyor ve kalınan bölümü ekranına yazıyor.\" Örtük (kişileştirme): \"Akşamları bu sevimli robot da büyüklerle birlikte hikâyenin devamını heyecanla bekliyor.\"",
+   "evidence": {
+    "sentences": [
+     2,
+     4
+    ],
+    "quote": "hangi bölümünde kalındığını"
+   },
+   "rubric": [
+    "Açık: robotun ne yaptığı (kitabı okuması, kalınan bölümü yazması) açık bir cümlede.",
+    "Örtük: bir cümlede robot insana özgü bir davranışla anlatılıyor; unsurun parçaları tam.",
+    "İleti korunmuş: Sayfa, kitap ve bölüm bilgisi paragrafta var.",
+    "Bağlama uygun: broşür için bilgi açık, duygu örtük."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz.",
+    "E_PARTS": "Unsurun bir yuvası boş kaldı. Bütün parçalar (ör. benzetilen, benzeyen, ortak yön; varlık ve söz) birlikte olmalı."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_OVERLOAD": 8,
+    "E_PARTS": 2
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "071",
+   "level": 13,
+   "phase": "repair",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Harfiyen okunan deyimi onarma: iletiyi açık yazma (E_LITERAL, E_STILLFIG, E_KERNEL)",
+   "material": "D220",
+   "material2": [],
+   "circuitCue": "Harfi'nin ekranında tarlanın ortasında dev bir göz ile kulak durur. Deyim cümlede kalırsa resim silinmez; 'koruma' bilgisi düşerse Tıkır ekranda boş boş durur. İleti açık ve tam yazılınca tarlanın kıyısında nöbet tutan Tıkır belirir.",
+   "question": "Onarım Atölyesi: Harfi, Rıza Amca'nın 5. cümlesindeki sözü okuyup ekranına tarlanın ortasında duran kocaman bir göz ile bir kulak çizdi ve şunu yazdı: 'Tıkır'ın gözü ve kulağı tarlada duruyor.' Önce Harfi'nin neden yanıldığını seç, sonra sözün iletisini açık yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "harfi_ekrani",
+   "steps": [
+    "Harfi'nin ekranına ve cümlesine bak.",
+    "Yanlışın nedenini seç.",
+    "İletiyi açık yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "Harfi",
+      "medium": "konuşma balonu",
+      "purpose": "Rıza Amca'nın sözünü Harfi'ye doğru açıklamak",
+      "need": "acik",
+      "why": "Harfi her sözü harfiyen anlar; ona yazılan her şey açık olmalı."
+     },
+     "kernel": "Tıkır sabahtan akşama kadar tarlayı gözetip koruyor.",
+     "keep": [
+      "Tıkır",
+      "tarla",
+      "koru"
+     ],
+     "source": {
+      "sentence": 5,
+      "text": "tarlaya göz kulak oluyor",
+      "device": {
+       "kind": "deyim",
+       "idiom": "göz kulak olmak",
+       "meaning": "birini ya da bir şeyi gözetip korumak"
+      }
+     },
+     "output": {
+      "text": "Tıkır sabahtan akşama kadar tarlayı gözetiyor ve kuşlardan koruyor.",
+      "mode": "acik"
+     },
+     "starters": [
+      "Tıkır sabahtan akşama kadar tarlayı …"
+     ],
+     "play": "Açık cümle takılınca ekrandaki dev göz ile kulak silinir; tarlanın kıyısında nöbet tutan Tıkır belirir.",
+     "traps": [
+      {
+       "output": "Tıkır'ın gözü ve kulağı tarlada duruyor.",
+       "error": "E_LITERAL",
+       "why": "Deyim harfiyen okunmuş; koruma iletisi kaybolmuş."
+      },
+      {
+       "output": "Tıkır tarlaya göz kulak olup onu koruyor.",
+       "error": "E_STILLFIG",
+       "why": "Deyim açıklamada tekrar edilmiş."
+      },
+      {
+       "output": "Tıkır sabahtan akşama kadar tarlada duruyor.",
+       "error": "E_KERNEL",
+       "why": "Tıkır'ın tarlayı koruduğu bilgisi düşmüş."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "shown": {
+       "cards": [
+        "Harfi'nin ekranı: tarlanın ortasında kocaman bir göz ile bir kulak",
+        "Harfi'nin cümlesi: 'Tıkır'ın gözü ve kulağı tarlada duruyor.'"
+       ]
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Harfi deyimi harfiyen okudu; asıl ileti Tıkır'ın tarlayı gözetip koruması.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Harfi'nin cümlesine 'göz kulak' sözünü geri eklemek yeterli olur, başka bir şey değiştirmeye gerek yok.",
+        "error": "E_STILLFIG",
+        "why": "Deyimi geri eklemek Harfi'yi yine şaşırtır; iletinin kendisi yazılmalı."
+       },
+       {
+        "id": "c",
+        "text": "Harfi'nin cümlesi yanlış, çünkü Tıkır'ın kollarını salladığını yazmamış.",
+        "error": "E_KERNEL",
+        "why": "Kol sallamak bu sözün iletisi değil; 5. cümle tarlayı korumayı anlatıyor."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Açık İfade",
+      "slots": [
+       "Harfi'ye açık cümlen"
+      ],
+      "answer": "Tıkır sabahtan akşama kadar tarlayı gözetiyor ve kuşlardan koruyor.",
+      "traps": [
+       {
+        "pattern": "göz kulak",
+        "error": "E_STILLFIG",
+        "why": "Deyim cümlende kaldı; ekrandaki göz silinmez."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Harfi deyimi harfiyen okudu (E_LITERAL). Açık cümle: \"Tıkır sabahtan akşama kadar tarlayı gözetiyor ve kuşlardan koruyor.\" Deyim tekrar edilmez; 'koruma' öğesi korunur.",
+   "evidence": {
+    "sentences": [
+     5
+    ],
+    "quote": "tarlaya göz kulak oluyor"
+   },
+   "rubric": [
+    "İletinin öğeleri (Tıkır, tarla, koruma) cümlende var.",
+    "Cümlen açık; 'göz kulak' deyimi kalmadı.",
+    "Bağlama uygun: okuyan Harfi olduğu için doğrudan yazdın."
+   ],
+   "hints": [
+    "Kese kartının arkasındaki anlamı oku.",
+    "Anlamı (gözetip korumak) cümlenin içine yerleştir.",
+    "Tıkır sabahtan akşama kadar tarlayı … ve …"
+   ],
+   "feedback": {
+    "E_KERNEL": "Cümlende iletinin bir öğesi eksik ya da değişmiş. Korunacak öğeleri (kim, ne, nasıl) tek tek denetle.",
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_KERNEL": 1,
+    "E_LITERAL": 1,
+    "E_STILLFIG": 1
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "072",
+   "level": 13,
+   "phase": "repair",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Eksik yuvalı benzetmeyi ve düz afiş cümlesini onarma (E_PARTS, E_FLAT)",
+   "material": "D220",
+   "material2": [],
+   "circuitCue": "Benzetme modülünün üç yuvası vardır. Benzeyen yuvası boş kalırsa devre kıvılcım çıkarmaz (Kıvılcım'ın afişi). Düz cümle takılırsa afiş soluk kalır (Harfi'nin afişi). Yuvaya yanlış kart konursa ileti kayar. Üç yuva dolunca lamba yanar.",
+   "question": "Onarım Atölyesi: Kıvılcım, fuarın robot köşesi için 'Tıkır, … gibi kargaları kovalıyor.' diye bir afiş cümlesi yazdı; benzeyen yuvası boş kaldı. Harfi ise 'Tıkır kargaları tarladan uzaklaştırıyor.' diye düz bir cümle yazdı. Kartları benzetme yuvalarına yerleştir, sonra afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "devre_tezgahi",
+   "steps": [
+    "İki afiş cümlesine bak.",
+    "Kartları benzetme yuvalarına yerleştir.",
+    "Afiş cümlesini yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "afiş",
+      "purpose": "Tıkır'ın kargaları yorulmadan uzak tuttuğunu akılda kalıcı anlatmak",
+      "need": "ortuk",
+      "why": "Afiş ziyaretçinin dikkatini çekmeli; Tıkır'ın nasıl çalıştığı stantta açık anlatılır."
+     },
+     "kernel": "Tıkır kargaları hiç yorulmadan tarladan uzaklaştırıyor.",
+     "keep": [
+      "Tıkır",
+      "karga"
+     ],
+     "devices": [
+      {
+       "kind": "benzetme",
+       "benzetilen": "Tıkır",
+       "benzeyen": "hiç uyumayan bir bekçi",
+       "yon": "hiç yorulmadan nöbet tutması",
+       "edat": "gibi"
+      }
+     ],
+     "output": {
+      "text": "Tıkır, hiç uyumayan bir bekçi gibi kargaları tarladan uzak tutuyor.",
+      "mode": "ortuk"
+     },
+     "starters": [
+      "Tıkır, … gibi kargaları …"
+     ],
+     "play": "Üç yuva dolunca afişte tarlanın kıyısında bir nöbet kulübesi ve Tıkır belirir.",
+     "traps": [
+      {
+       "drop": {
+        "kind": "benzetme",
+        "field": "benzeyen"
+       },
+       "error": "E_PARTS",
+       "why": "Benzeyen yoksa Tıkır'ın neye benzetildiği belli değil."
+      },
+      {
+       "output": "Tıkır kargaları tarladan uzaklaştırıyor.",
+       "error": "E_FLAT",
+       "why": "Afiş cümlesi düz; benzetme yok."
+      },
+      {
+       "output": "Tıkır, hiç uyumayan bir bekçi gibi tarlada şarkı söylüyor.",
+       "error": "E_DRIFT",
+       "why": "Kargalar cümleden düşmüş; ileti kaymış."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "eslestirme",
+      "label": "Unsur",
+      "items": [
+       {
+        "id": "i1",
+        "text": "Tıkır"
+       },
+       {
+        "id": "i2",
+        "text": "hiç uyumayan bir bekçi"
+       },
+       {
+        "id": "i3",
+        "text": "hiç yorulmadan nöbet tutması"
+       },
+       {
+        "id": "i4",
+        "text": "renkli ışıklar"
+       }
+      ],
+      "slots": [
+       {
+        "id": "s1",
+        "text": "benzetilen"
+       },
+       {
+        "id": "s2",
+        "text": "benzeyen"
+       },
+       {
+        "id": "s3",
+        "text": "ortak yön"
+       }
+      ],
+      "key": {
+       "i1": "s1",
+       "i2": "s2",
+       "i3": "s3",
+       "i4": null
+      },
+      "traps": [
+       {
+        "item": "i4",
+        "slot": "s2",
+        "error": "E_DRIFT",
+        "why": "Renkli ışıklar Tıkır'ın bir parçası; ona benzetilen başka bir şey değil."
+       },
+       {
+        "item": "i1",
+        "slot": "s2",
+        "error": "E_PARTS",
+        "why": "Tıkır benzetilendir; benzeyen yuvasına başka bir varlık gelmeli."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Afiş cümlen"
+      ],
+      "answer": "Tıkır, hiç uyumayan bir bekçi gibi kargaları tarladan uzak tutuyor.",
+      "traps": [
+       {
+        "pattern": "^Tıkır kargaları",
+        "error": "E_FLAT",
+        "why": "Cümle düz başlamış ve benzetme yok."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Yuvalar: benzetilen Tıkır, benzeyen hiç uyumayan bir bekçi, ortak yön hiç yorulmadan nöbet tutması ('renkli ışıklar' dışarıda kalır). Afiş: \"Tıkır, hiç uyumayan bir bekçi gibi kargaları tarladan uzak tutuyor.\"",
+   "evidence": {
+    "sentences": [
+     2,
+     5
+    ],
+    "quote": "kollarını sallıyor"
+   },
+   "rubric": [
+    "Unsur: benzetilen, benzeyen ve ortak yön cümlede birlikte kullanıldı.",
+    "İleti korunmuş: Tıkır'ın kargaları tarladan uzak tuttuğu anlaşılıyor.",
+    "Bağlama uygun: afiş için örtük ve kısa."
+   ],
+   "hints": [
+    "Benzetmenin üç yuvası vardır.",
+    "Benzeyen, Tıkır'ın kendisi değil; ona benzeyen başka bir varlıktır.",
+    "Tıkır, … gibi kargaları tarladan …"
+   ],
+   "feedback": {
+    "E_DRIFT": "Örtük ifaden iletiyi kaydırdı; okur başka bir şey anlıyor. Korunacak öğeler örtük cümlede de kalmalı.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_PARTS": "Unsurun bir yuvası boş kaldı. Bütün parçalar (ör. benzetilen, benzeyen, ortak yön; varlık ve söz) birlikte olmalı."
+   },
+   "repair": {
+    "E_DRIFT": 2,
+    "E_FLAT": 2,
+    "E_PARTS": 2
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "073",
+   "level": 13,
+   "phase": "repair",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Ölçümü abartan ve 'ama' ile karşıtlık sanan cümleleri onarma (E_FACTBEND, E_OPPOSE)",
+   "material": "D221",
+   "material2": [],
+   "circuitCue": "Ölçümü bükerek abartan cümle takılınca lamba kırmızı yanar ve ölçüm kaydı kilitlenir. Karşıtlık modülünün kutup yuvasına 'ama' takılırsa yuva boş sayılır. İki karşıt görüntü (dünkü yamuk, bugünkü kusursuz atkılar) oturunca afişte iki atkı yan yana belirir.",
+   "question": "Onarım Atölyesi: Kıvılcım, Kıvrım'ın afişi için iki cümle getirdi: 'Kıvrım artık bir atkıyı bir saniyede örüyor!' ve 'Kıvrım yavaş ama dikkatli.' Kıvılcım ikincisine karşıtlık diyor. İki cümlenin hatalarını seç, uygun unsuru seç ve afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "devre_tezgahi",
+   "steps": [
+    "Kıvılcım'ın iki cümlesini incele.",
+    "Hataları seç.",
+    "Unsuru seç.",
+    "Afiş cümlesini yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "afiş",
+      "purpose": "Kıvrım'ın ilk denemelerden bugüne nasıl geliştiğini göstermek",
+      "need": "ortuk",
+      "why": "Afiş ziyaretçinin ilgisini çekmeli; örme süresi ölçüm kaydında açık yazılacak."
+     },
+     "kernel": "Kıvrım ilk denemelerde atkıyı düzgün öremiyordu ama şimdi kusursuz örüyor.",
+     "keep": [
+      "Kıvrım",
+      "atkı"
+     ],
+     "devices": [
+      {
+       "kind": "karsitlik",
+       "kutup1": "dün yamuk kalan",
+       "kutup2": "bugün kusursuz"
+      }
+     ],
+     "output": {
+      "text": "Kıvrım'ın dün yamuk kalan atkıları, bugün kusursuz ilmeklerle masada duruyor.",
+      "mode": "ortuk"
+     },
+     "starters": [
+      "Kıvrım'ın dün … atkıları, bugün …"
+     ],
+     "play": "İki kutup dolunca afişte yamuk ve kusursuz iki atkı yan yana belirir.",
+     "traps": [
+      {
+       "output": "Kıvrım artık bir atkıyı bir saniyede örüyor.",
+       "error": "E_FACTBEND",
+       "why": "Dört saatlik ölçüm bir saniyeye bükülmüş."
+      },
+      {
+       "part": {
+        "kind": "karsitlik",
+        "field": "kutup2",
+        "text": "ama dikkatli"
+       },
+       "error": "E_OPPOSE",
+       "why": "'ama dikkatli' karşıt bir görüntü değil; bağlayan söz kutup olamaz."
+      },
+      {
+       "output": "Kıvrım atkıyı artık düzgün örüyor.",
+       "error": "E_FLAT",
+       "why": "Cümle düz; karşıt iki görüntü yok."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "coklu_secim",
+      "options": [
+       {
+        "id": "a",
+        "text": "Birinci cümle ölçümü bükmüş: Kıvrım bir atkıyı dört saatte örüyor.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "İkinci cümlede karşıt iki görüntü yok; 'ama' yalnız iki sözü birbirine bağlıyor.",
+        "correct": true
+       },
+       {
+        "id": "c",
+        "text": "Birinci cümle doğru; afişte sayılar dikkat çeksin diye her zaman büyütülebilir.",
+        "error": "E_FACTBEND",
+        "why": "Ölçüm afişte de değişmez; sayıyı büyütmek bilgiyi bozar."
+       },
+       {
+        "id": "d",
+        "text": "İkinci cümle doğru bir karşıtlık; 'yavaş' ile 'dikkatli' karşıt kavramlardır.",
+        "error": "E_OPPOSE",
+        "why": "Yavaş ile dikkatli karşıt değildir; bir robot hem yavaş hem dikkatli olabilir."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "Karşıtlık: dünkü yamuk atkılar ile bugünkü kusursuz atkıları karşı karşıya koy.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Abartma: 'Kıvrım bir göz kırpımında yüz atkı örer, kimse ona yetişemez.' de.",
+        "error": "E_FACTBEND",
+        "why": "Örme süresi bir ölçümdür; sayıyla abartılmaz."
+       },
+       {
+        "id": "c",
+        "text": "Yalnız 'ama' sözüyle iki düz cümleyi yan yana koy.",
+        "error": "E_OPPOSE",
+        "why": "Tek başına 'ama' iki kutup kurmaz; karşıt iki görüntü gerekir."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Afiş cümlen"
+      ],
+      "answer": "Kıvrım'ın dün yamuk kalan atkıları, bugün kusursuz ilmeklerle masada duruyor.",
+      "traps": [
+       {
+        "pattern": "\\d|saniye|dakika",
+        "error": "E_FACTBEND",
+        "why": "Afiş cümlesine ölçüm girmiş ya da bükülmüş."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Hatalar: ölçüm bükülmüş (dört saat → bir saniye) ve 'ama' karşıtlık kurmaz. Unsur: karşıtlık (dün yamuk kalan ↔ bugün kusursuz). Afiş: \"Kıvrım'ın dün yamuk kalan atkıları, bugün kusursuz ilmeklerle masada duruyor.\"",
+   "evidence": {
+    "sentences": [
+     2,
+     4
+    ],
+    "quote": "dört saatte örüyor"
+   },
+   "rubric": [
+    "Unsur: iki karşıt görüntü (yamuk ve kusursuz atkılar) cümlede var.",
+    "İleti korunmuş: Kıvrım'ın atkı örmede geliştiği anlaşılıyor.",
+    "Bağlama uygun: afişte ölçüm abartılmadı, sayı kullanılmadı."
+   ],
+   "hints": [
+    "Ölçüm her zaman olduğu gibi kalır.",
+    "Karşıtlık için iki karşıt görüntü bul: dün ve bugün.",
+    "Kıvrım'ın dün … atkıları, bugün …"
+   ],
+   "feedback": {
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_OPPOSE": "Karşıtlık iki karşıt kavram ya da görüntü ister; 'ama' gibi bağlayan bir sözcük kutup olamaz."
+   },
+   "repair": {
+    "E_FACTBEND": 4,
+    "E_FLAT": 2,
+    "E_OPPOSE": 4
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "074",
+   "level": 13,
+   "phase": "repair",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Anlamı uymayan Kese kartını ve bozulan kalıbı onarma (E_MISUSE, E_FORM)",
+   "material": "D221",
+   "material2": [],
+   "circuitCue": "Kıvılcım'ın taktığı 'ipe un sermek' kartı devreye girince afişte işten kaçan bir ekip belirir; ileti ters döner. Kalıbı bozulan 'ter akıtmak' yuvaya oturmaz. Anlamı uyan kart kalıbı bozulmadan kullanılınca lamba yanar ve afişte emekle örülen atkılar belirir.",
+   "question": "Onarım Atölyesi: Kıvılcım, ekibin Kıvrım için harcadığı emeği anlatmak üzere önce 'ipe un sermek' kartını taktı, sonra kalıbı değiştirip 'ter akıtmak' diye yazdı. Kese kartlarının arkasındaki anlamlara bak, iletiye uyan kartı seç ve kalıbını bozmadan afiş cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "deyim_kesesi",
+   "steps": [
+    "Kıvılcım'ın iki denemesine bak.",
+    "Kese kartlarının anlamlarını oku ve kartı seç.",
+    "Afiş cümlesini yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "afiş",
+      "purpose": "ekibin Kıvrım için harcadığı emeği akılda kalıcı anlatmak",
+      "need": "ortuk",
+      "why": "Afiş emeği duygusuyla vermeli; kaç gün çalışıldığı ölçüm kaydında açık yazılır."
+     },
+     "kernel": "Ekip Kıvrım'a atkı örmeyi öğretmek için çok emek harcadı.",
+     "keep": [
+      "Ekip",
+      "Kıvrım",
+      "atkı"
+     ],
+     "devices": [
+      {
+       "kind": "deyim",
+       "idiom": "ter dökmek",
+       "meaning": "bir iş için çok emek harcamak"
+      }
+     ],
+     "output": {
+      "text": "Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce ter döktü.",
+      "mode": "ortuk"
+     },
+     "starters": [
+      "Ekip, Kıvrım'a atkı örmeyi öğretirken …"
+     ],
+     "play": "Doğru kart oturunca afişte çalışkan ekip ve dizi dizi atkılar belirir.",
+     "traps": [
+      {
+       "device": {
+        "kind": "deyim",
+        "idiom": "ipe un sermek",
+        "meaning": "istemediği bir işi yapmamak için bahaneler bulmak"
+       },
+       "error": "E_MISUSE",
+       "why": "Ekip işten kaçmadı; bu kart bahane bulmayı anlatır."
+      },
+      {
+       "output": "Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce ter akıttı.",
+       "error": "E_FORM",
+       "why": "Kalıp 'ter dökmek'tir; 'akıtmak' kalıbı bozar."
+      },
+      {
+       "device": {
+        "kind": "deyim",
+        "idiom": "havadan sudan konuşmak",
+        "meaning": "önemsiz, gelişigüzel konulardan söz etmek"
+       },
+       "error": "E_MISUSE",
+       "why": "İleti emek harcamak; boş konuşmakla ilgisi yok."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "ter dökmek — bir iş için çok emek harcamak",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "ipe un sermek — istemediği bir işi yapmamak için bahaneler bulmak",
+        "error": "E_MISUSE",
+        "why": "Ekip işten kaçmadı; bu kart bahane bulmayı anlatır."
+       },
+       {
+        "id": "c",
+        "text": "havadan sudan konuşmak — önemsiz, gelişigüzel konulardan söz etmek",
+        "error": "E_MISUSE",
+        "why": "İleti emek harcamak; boş konuşmakla ilgisi yok."
+       },
+       {
+        "id": "d",
+        "text": "ter akıtmak — Kıvılcım'ın kendi yazdığı kart",
+        "error": "E_FORM",
+        "why": "Bu kart Kesede yok; kalıp 'ter dökmek' biçimindedir."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Afiş cümlen"
+      ],
+      "answer": "Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce ter döktü.",
+      "traps": [
+       {
+        "pattern": "ter akıt|ipe un",
+        "error": "E_FORM",
+        "why": "Kalıp bozulmuş ya da yanlış kart kullanılmış."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kart: ter dökmek (bir iş için çok emek harcamak). Afiş: \"Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce ter döktü.\" 'ipe un sermek' anlamca uymaz; 'ter akıtmak' kalıbı bozar.",
+   "evidence": {
+    "sentences": [
+     3
+    ],
+    "quote": "her ilmek adımını ayrı ayrı yazdık"
+   },
+   "rubric": [
+    "Unsur: iletiye uyan Kese deyimi (ter dökmek) kalıbı bozulmadan kullanıldı.",
+    "İleti korunmuş: ekibin Kıvrım'a atkı örmeyi öğretmek için emek harcadığı anlaşılıyor.",
+    "Bağlama uygun: afiş için örtük; gün sayısı yazılmadı."
+   ],
+   "hints": [
+    "Önce iletiyi söyle: ekip çok emek harcadı.",
+    "Kartların arkasındaki anlamlardan iletine uyanı bul.",
+    "Ekip, Kıvrım'a atkı örmeyi öğretirken günlerce …"
+   ],
+   "feedback": {
+    "E_FORM": "Deyimin kalıbı bozuldu. Kese kartındaki sözcükleri değiştirmeden, yalnız ekleri cümleye uydurarak kullan.",
+    "E_MISUSE": "Bu Kese kartının anlamı iletine uymuyor. Kartın arkasındaki anlamı oku ve iletinle karşılaştır."
+   },
+   "repair": {
+    "E_FORM": 5,
+    "E_MISUSE": 5
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "075",
+   "level": 13,
+   "phase": "repair",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.a",
+    "T.K.6.21.b"
+   ],
+   "skill": "İnsana söz veren ve sözsüz kalan konuşturmayı onarıp stantta söyleme (E_HUMAN, E_SPEAK)",
+   "material": "D222",
+   "material2": [],
+   "circuitCue": "Konuşturma modülü insan dışı bir varlık ister: varlık yuvasına insan konunca yuva kırmızı yanar. Söz yuvası boş kalırsa konuşma balonu açılmaz. Yağmur damlaları tırnak içinde konuşunca balon dolar ve lamba yanar.",
+   "question": "Onarım Atölyesi: Fuarda Şemsiyeci'yi ziyaretçilere yağmur damlalarının ağzından tanıtacaksın. Kıvılcım 'Nermin Teyze konuştu: “Şemsiyeci harika!”' dedi; Harfi ise 'Yağmur damlaları şemsiyenin üstünde sessizce durdu.' dedi. Cümleleri doğru gözlere yerleştir, sonra stant sözünü sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "fuar_standi",
+   "steps": [
+    "Üç cümleyi oku.",
+    "Her cümleyi doğru göze koy.",
+    "Stant sözünü sesli söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "fuar konuşması",
+      "purpose": "Şemsiyeci'nin Nermin Teyze'yi ıslatmadan eve götürdüğünü eğlenceli anlatmak",
+      "need": "ortuk",
+      "why": "Stant sözü ziyaretçiyi karşılar ve ilgisini çekmeli; kullanım adımları yönergede açık yazılır."
+     },
+     "kernel": "Şemsiyeci yağmurda Nermin Teyze'yi eve kadar hiç ıslatmadan götürdü.",
+     "keep": [
+      "Şemsiyeci",
+      "Nermin Teyze"
+     ],
+     "devices": [
+      {
+       "kind": "konusturma",
+       "varlik": "yağmur damlaları",
+       "soz": "Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik"
+      }
+     ],
+     "output": {
+      "text": "Yağmur damlaları söylendi: “Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik, eve kadar şemsiyede kaldık!”",
+      "mode": "ortuk"
+     },
+     "starters": [
+      "Yağmur damlaları …: “Şemsiyeci yüzünden …”"
+     ],
+     "play": "Varlık ve söz yuvaları dolunca damlaların üstünde bir konuşma balonu açılır.",
+     "traps": [
+      {
+       "device": {
+        "kind": "konusturma",
+        "varlik": "Nermin Teyze",
+        "soz": "Şemsiyeci harika"
+       },
+       "error": "E_HUMAN",
+       "why": "Nermin Teyze bir insan; insanın konuşması konuşturma sayılmaz."
+      },
+      {
+       "drop": {
+        "kind": "konusturma",
+        "field": "soz"
+       },
+       "error": "E_SPEAK",
+       "why": "Damlalar yalnız duruyorsa konuşturma kurulmaz."
+      },
+      {
+       "output": "Şemsiyeci Nermin Teyze'yi eve kadar ıslatmadan götürdü.",
+       "error": "E_FLAT",
+       "why": "Söz düz kaldı; damlalar konuşmuyor."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "siniflama",
+      "label": "Unsur",
+      "items": [
+       {
+        "id": "k1",
+        "text": "Nermin Teyze konuştu: “Şemsiyeci harika!”"
+       },
+       {
+        "id": "k2",
+        "text": "Yağmur damlaları şemsiyenin üstünde sessizce durdu."
+       },
+       {
+        "id": "k3",
+        "text": "Yağmur damlaları söylendi: “Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik!”"
+       }
+      ],
+      "slots": [
+       {
+        "id": "g1",
+        "text": "Konuşan bir insan; konuşturma değil"
+       },
+       {
+        "id": "g2",
+        "text": "Varlık konuşmuyor; söz eksik"
+       },
+       {
+        "id": "g3",
+        "text": "Doğru konuşturma"
+       }
+      ],
+      "key": {
+       "k1": "g1",
+       "k2": "g2",
+       "k3": "g3"
+      },
+      "traps": [
+       {
+        "item": "k1",
+        "slot": "g3",
+        "error": "E_HUMAN",
+        "why": "Nermin Teyze bir insan; insanın konuşması konuşturma sayılmaz."
+       },
+       {
+        "item": "k2",
+        "slot": "g3",
+        "error": "E_SPEAK",
+        "why": "Damlalar yalnız duruyor; tırnak içinde bir sözleri yok."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Örtük İfade",
+      "slots": [
+       "Stant sözün (yağmur damlalarının ağzından)"
+      ],
+      "answer": "Yağmur damlaları söylendi: “Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik, eve kadar şemsiyede kaldık!”",
+      "traps": [
+       {
+        "pattern": "Teyze konuştu",
+        "error": "E_HUMAN",
+        "why": "Konuşan yine bir insan olmuş."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Gözler: Kıvılcım'ınki insan konuşuyor (E_HUMAN), Harfi'ninki söz yok (E_SPEAK), damlaların tırnaklı sözü doğru. Örnek söz: \"Yağmur damlaları söylendi: “Şemsiyeci yüzünden Nermin Teyze'ye bir kez bile değemedik, eve kadar şemsiyede kaldık!”\"",
+   "evidence": {
+    "sentences": [
+     2,
+     3
+    ],
+    "quote": "hiç ıslatmadı"
+   },
+   "rubric": [
+    "Unsur: insan dışı bir varlık (yağmur damlaları) tırnak içinde konuşuyor.",
+    "İleti korunmuş: Şemsiyeci'nin Nermin Teyze'yi ıslatmadan götürdüğü anlaşılıyor.",
+    "Bağlama uygun: stant açılışı için örtük ve kısa."
+   ],
+   "hints": [
+    "Konuşturmada konuşan, insan dışı bir varlıktır.",
+    "Varlığın sözünü tırnak içinde söyle.",
+    "Yağmur damlaları …: “Şemsiyeci yüzünden …”"
+   ],
+   "feedback": {
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_HUMAN": "İnsan zaten konuşur ve duygulanır; kişileştirme ve konuşturma insan dışı bir varlıkla yapılır.",
+    "E_SPEAK": "Varlık yalnız bir şey yapıyor, konuşmuyor. Konuşturmada varlığın sözü tırnak içinde verilir."
+   },
+   "repair": {
+    "E_FLAT": 2,
+    "E_HUMAN": 3,
+    "E_SPEAK": 3
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "076",
+   "level": 13,
+   "phase": "repair",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Kullanım adımını örtük söze gömen tanıtım paragrafını onarma (E_OVERLOAD, E_CONTEXT)",
+   "material": "D222",
+   "material2": [],
+   "circuitCue": "Kadran 'hem açık hem örtük' konumunda olmalı. Kullanım adımı (mavi düğme) benzetmenin içine gömülürse Buluş Defteri'nin adım satırı boş kalır ve ziyaretçi robotu çalıştıramaz. Kadran örtüğe çevrilirse kadran ısınır. Adım açık, yardımseverlik örtük olunca iki lamba birden yanar.",
+   "question": "Onarım Atölyesi: Kıvılcım, Şemsiyeci'nin fuar tanıtımına şu paragrafı yazdı: 'Şemsiyeci'nin kalbine dokunun; o da sadık bir yol arkadaşı gibi sizi takip etsin.' Okuyan, robotu nasıl çalıştıracağını anlayamadı. Bağlamı yeniden seç, unsuru seç ve kullanım adımı açık kalan bir paragraf yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "bulus_defteri",
+   "steps": [
+    "Kıvılcım'ın paragrafını incele.",
+    "Bağlamı seç.",
+    "Unsuru seç.",
+    "Paragrafı yeniden yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "circuit": {
+     "context": {
+      "audience": "fuar ziyaretçileri",
+      "medium": "tanıtım yazısı",
+      "purpose": "Şemsiyeci'nin nasıl çalıştırıldığını ve nasıl yardım ettiğini anlatmak",
+      "need": "ikisi",
+      "why": "Kullanım adımı açık kalmalı ki ziyaretçi robotu çalıştırabilsin; robotun yardımseverliği örtük verilebilir."
+     },
+     "kernel": "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın; robot sizi adım adım takip eder.",
+     "keep": [
+      "Şemsiyeci",
+      "düğme",
+      "takip"
+     ],
+     "devices": [
+      {
+       "kind": "benzetme",
+       "benzetilen": "Şemsiyeci",
+       "benzeyen": "sadık bir yol arkadaşı",
+       "yon": "hiç ayrılmadan yanınızda yürümesi",
+       "edat": "gibi"
+      }
+     ],
+     "plain": [
+      "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın."
+     ],
+     "output": {
+      "text": "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın. Şemsiyeci, sadık bir yol arkadaşı gibi sizi adım adım takip eder.",
+      "mode": "karma"
+     },
+     "starters": [
+      "Şemsiyeci'yi çalıştırmak için … basın. Şemsiyeci, … gibi …"
+     ],
+     "play": "Adım satırı açık, duygu satırı örtük olunca Buluş Defteri'nde iki lamba birden yanar.",
+     "traps": [
+      {
+       "output": "Şemsiyeci'nin kalbine dokunun; o da sadık bir yol arkadaşı gibi sizi takip etsin.",
+       "error": "E_OVERLOAD",
+       "why": "Mavi düğmeye basma adımı örtük sözün içinde kaybolmuş."
+      },
+      {
+       "need": "ortuk",
+       "error": "E_CONTEXT",
+       "why": "Kullanım adımı açık kalmalı; yalnız örtük olmaz."
+      },
+      {
+       "output": "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın. Robot sizi takip eder.",
+       "error": "E_FLAT",
+       "why": "İkinci cümle de düz; robotun yardımseverliği örtük verilmemiş."
+      }
+     ]
+    },
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "options": [
+       {
+        "id": "a",
+        "text": "Hem açık hem örtük: Kullanım adımı açık yazılmalı; robotun yardımseverliği bir benzetmeyle verilebilir.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Tanıtım yazısının her cümlesi, mavi düğmeye basma adımı da dahil, renkli sözlerle yazılmalı ki ziyaretçi sıkılmasın.",
+        "error": "E_OVERLOAD",
+        "why": "Adım örtük söze gömülünce ziyaretçi robotu çalıştıramaz."
+       },
+       {
+        "id": "c",
+        "text": "Örtük: Yönerge bile süslü olursa ziyaretçi daha çok okur.",
+        "error": "E_CONTEXT",
+        "why": "Kullanım adımı bir yönergedir; yönerge her zaman açık yazılır."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "Benzetme: Şemsiyeci'yi sadık bir yol arkadaşına benzet.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Abartma: 'Şemsiyeci bin bulutu bir anda durdurur, yağmur ondan korkar.' de.",
+        "error": "E_FACTBEND",
+        "why": "Robotun ne kadar yağmuru durdurduğu bir bilgidir; sayıyla abartılmaz."
+       },
+       {
+        "id": "c",
+        "text": "Deyim: 'burnu havada olmak' kartı (kendini başkalarından üstün görmek)",
+        "error": "E_MISUSE",
+        "why": "Şemsiyeci yardımsever; kendini üstün gören biri değil."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Paragraf",
+      "slots": [
+       "Tanıtım paragrafın"
+      ],
+      "answer": "Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın. Şemsiyeci, sadık bir yol arkadaşı gibi sizi adım adım takip eder.",
+      "traps": [
+       {
+        "pattern": "kalbine dokun",
+        "error": "E_OVERLOAD",
+        "why": "Mavi düğme adımı yine örtük söze gömülmüş."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kadran hem açık hem örtük. Açık: \"Şemsiyeci'yi çalıştırmak için sapındaki mavi düğmeye basın, sonra yürümeye başlayın.\" Örtük (benzetme): \"Şemsiyeci, sadık bir yol arkadaşı gibi sizi adım adım takip eder.\"",
+   "evidence": {
+    "sentences": [
+     5
+    ],
+    "quote": "mavi düğmeye basmak yetiyor"
+   },
+   "rubric": [
+    "Açık: kullanım adımı (mavi düğmeye basmak) açık bir cümlede.",
+    "Örtük: robotun yardımseverliği bir unsurla, parçaları tam olarak verildi.",
+    "İleti korunmuş: Şemsiyeci, düğme ve takip etme bilgisi paragrafta var.",
+    "Bağlama uygun: tanıtım için adım açık, duygu örtük."
+   ],
+   "hints": [
+    "Önce okuyanın ne yapması gerektiğini açık yaz.",
+    "Sonra robotun yardımseverliğini bir benzetmeyle ver.",
+    "Şemsiyeci'yi çalıştırmak için … basın. Şemsiyeci, … gibi …"
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_MISUSE": "Bu Kese kartının anlamı iletine uymuyor. Kartın arkasındaki anlamı oku ve iletinle karşılaştır.",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_FACTBEND": 4,
+    "E_FLAT": 2,
+    "E_MISUSE": 5,
+    "E_OVERLOAD": 8
+   },
+   "help": "on_request",
+   "source": "original"
+  },
+  {
+   "id": "077",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Yarış raporu için bağlam kararı verip örtük sözün açık biçimini seçme (sınav)",
+   "material": "D230",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru: rapor açık yazılır; tekne gerçekte uçmadı, çok hızlı ilerledi.",
+   "question": "Metni oku. Kaan'ın 3. cümledeki sözü yarış raporuna eklenecek. Önce bu sözün rapora nasıl yazılacağına karar ver. Sonra sözün rapora uygun açık biçimini seç.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Raporun nasıl yazılacağına karar ver.",
+    "Açık biçimi seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "answerCheck": {
+       "need": "acik"
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Rapor okuyana olanı doğrudan bildirir; tekne gerçekte uçmadı.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Rapor okuyanın heyecanını artırmalı, bu yüzden Kaan'ın sözü rapora aynen geçmeli.",
+        "error": "E_CONTEXT",
+        "why": "Rapor bilgi verir; harfiyen okunursa tekne uçmuş sanılır."
+       },
+       {
+        "id": "c",
+        "text": "Hem açık hem örtük: Raporun her cümlesinde, sıralama bilgisinde de, bir benzetme bulunmalı.",
+        "error": "E_OVERLOAD",
+        "why": "Sıralama gibi bilgiler benzetmenin içinde kaybolur; rapor açık yazılır."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Açık İfade",
+      "answerCheck": {
+       "keep": [
+        "Martı",
+        "hızlı"
+       ],
+       "figurative": [
+        "uçtu",
+        "kuş gibi"
+       ]
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Martı, bitiş çizgisine doğru suyun üstünde çok hızlı ilerledi.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Martı, bitiş çizgisine doğru suyun üstünde kuş gibi uçarak hızlı ilerledi.",
+        "error": "E_STILLFIG",
+        "why": "Örtük parça ('kuş gibi uçarak') rapor cümlesinde kalmış."
+       },
+       {
+        "id": "c",
+        "text": "Martı yarışı ikinci sırada bitirdi.",
+        "error": "E_KERNEL",
+        "why": "Bu doğru bir bilgi ama Kaan'ın sözünün iletisi (çok hızlı gitmesi) değil."
+       },
+       {
+        "id": "d",
+        "text": "Martı bitişe yaklaşırken kanatlarını açıp suyun üstünden havalandı.",
+        "error": "E_LITERAL",
+        "why": "Söz harfiyen okunmuş; tekne gerçekte havalanmadı."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Bağlam: açık (rapor). Açık biçim: a — \"Martı, bitiş çizgisine doğru suyun üstünde çok hızlı ilerledi.\" b örtük parça taşır; c başka bilgi verir; d sözü harfiyen okur.",
+   "evidence": {
+    "sentences": [
+     3,
+     5
+    ],
+    "quote": "Martı suyun üstünde uçtu!"
+   },
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_KERNEL": "Cümlende iletinin bir öğesi eksik ya da değişmiş. Korunacak öğeleri (kim, ne, nasıl) tek tek denetle.",
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz.",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_KERNEL": 1,
+    "E_LITERAL": 1,
+    "E_OVERLOAD": 8,
+    "E_STILLFIG": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "078",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Mektuptaki deyimli sözün iletisini etkinlik takvimi için açık yazma (sınav)",
+   "material": "D231",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru: deyim tekrar edilmeden 'açılışa çok az kaldı' iletisi açık yazılır.",
+   "question": "Metni oku. 3. cümledeki deyimi kullanmadan, açılış töreniyle ilgili iletinin kendisini açık bir cümleyle yaz. Bu cümle okulun haftalık etkinlik takvimine eklenecek. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "3. cümledeki iletiyi bul.",
+    "İletiyi açık bir cümleyle yaz."
+   ],
+   "interaction": {
+    "type": "yazma",
+    "label": "Açık İfade",
+    "slots": [
+     "Takvim cümlen"
+    ],
+    "answer": "Güneş saatinin açılış töreninin yapılmasına çok az zaman kaldı.",
+    "traps": [
+     {
+      "pattern": "eli kulağında",
+      "error": "E_STILLFIG",
+      "why": "Deyim takvim cümlesinde tekrar edilmiş."
+     },
+     {
+      "pattern": "kula[kğ]",
+      "error": "E_LITERAL",
+      "why": "Deyimdeki el ve kulak harfiyen okunmuş."
+     }
+    ]
+   },
+   "solution": "Örnek: \"Güneş saatinin açılış töreninin yapılmasına çok az zaman kaldı.\" Açılış töreni ve 'çok az kaldı' iletisi korunur; deyim tekrar edilmez.",
+   "evidence": {
+    "sentences": [
+     3
+    ],
+    "quote": "açılış töreninin eli kulağında"
+   },
+   "rubric": [
+    "İletinin öğeleri (açılış töreni, olmasına çok az kalması) cümlende var.",
+    "Cümlen açık; deyim kalmadı.",
+    "Bağlama uygun: etkinlik takvimi bilgi verdiği için doğrudan yazdın."
+   ],
+   "feedback": {
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_LITERAL": 1,
+    "E_STILLFIG": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "079",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Afiş için iletiye uygun unsuru belirleyip örtük ifadeyi seçme (sınav)",
+   "material": "D232",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru: unsur konuşturma; sandık tırnak içinde 'Oyuncaklar dışarıda kaldı' der.",
+   "question": "Metni oku. Afiş için önce kullanılacak unsuru seç, sonra afişe yazılacak cümleyi seç.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Unsuru seç.",
+    "Afiş cümlesini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "Konuşturma: sandığa tırnak içinde bir söz söyletmek",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Benzetme: sandığı ortak bir yönü olan başka bir şeye benzetmek",
+        "error": "E_DEVICE",
+        "why": "Benzetme sandığa söz söyletmez; afiş sandığın kendi sözünü istiyor."
+       },
+       {
+        "id": "c",
+        "text": "Abartma: sandığın dağınıklığını olduğundan çok daha büyük göstermek",
+        "error": "E_DEVICE",
+        "why": "Abartma bir durumu büyütür; sandığın tırnak içindeki sözünü kurmaz."
+       },
+       {
+        "id": "d",
+        "text": "Karşıtlık: iki karşıt görüntüyü aynı cümlede yan yana koymak",
+        "error": "E_DEVICE",
+        "why": "Karşıtlık iki kutup ister; afişte istenen sandığın konuşması."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Örtük İfade",
+      "answerCheck": {
+       "device": {
+        "kind": "konusturma",
+        "varlik": "sandık",
+        "soz": "Oyuncaklar dışarıda kaldı"
+       }
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Akıllı sandık kapağını tıkırdatıp seslendi: “Oyuncaklar dışarıda kaldı, beni doldurma zamanı geldi!”",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Akıllı sandık, oyuncaklar dışarıda kalınca kapağını tıkırdatır ve çocuklar onları hemen toplar.",
+        "error": "E_FLAT",
+        "why": "Bu cümle düz; sandık konuşmuyor."
+       },
+       {
+        "id": "c",
+        "text": "Akıllı sandık, kapağı açık bir hazine sandığı gibi ışıl ışıl parlıyor.",
+        "error": "E_DEVICE",
+        "why": "Benzetme kurulmuş; afiş sandığın tırnak içindeki sözünü istiyor."
+       },
+       {
+        "id": "d",
+        "text": "Tıkırtıyı duyan çocuk seslendi: “Oyuncaklar dışarıda kalmış, hemen toplayalım!”",
+        "error": "E_HUMAN",
+        "why": "Konuşan bir insan; insanın konuşması konuşturma sayılmaz."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Unsur: konuşturma (a). Afiş: a — sandık tırnak içinde konuşur. b düz; c benzetme; d konuşan insan.",
+   "evidence": {
+    "sentences": [
+     3
+    ],
+    "quote": "sandığın kendi ağzından"
+   },
+   "feedback": {
+    "E_DEVICE": "Seçtiğin unsur bu iletiye ya da amaca uymuyor. Amacın ne istediğine yeniden bak.",
+    "E_FLAT": "Cümlen hâlâ düz. Burada bağlam örtük bir ifade istiyor; bir unsur seç ve bütün parçalarını kullan.",
+    "E_HUMAN": "İnsan zaten konuşur ve duygulanır; kişileştirme ve konuşturma insan dışı bir varlıkla yapılır."
+   },
+   "repair": {
+    "E_DEVICE": 2,
+    "E_FLAT": 2,
+    "E_HUMAN": 3
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "080",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Bir iletiyi kendi seçtiği unsurla afiş için örtük yazma (sınav)",
+   "material": "D233",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Eşdeğer unsurlar kabul edilir; parçalar tam, ileti korunmuş, sayı/ölçü yok olmalı.",
+   "question": "Metni oku. 'Silici ders bitince tahtayı siliyor ve tahta her derse tertemiz başlıyor.' iletisini fuar afişi için örtük ifadeye çevir. Önce kullanacağın unsuru ve parçalarını yaz; sonra afiş cümleni yaz. Sayı ya da ölçü kullanma. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Unsuru ve parçalarını yaz.",
+    "Afiş cümleni yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "yazma",
+      "label": "Unsur",
+      "slots": [
+       "Unsur ve parçaları:"
+      ],
+      "answer": "Kişileştirme — varlık: Silici; insana özgü davranış: tahtayı yeni güne hazırlayan özenli bir ev sahibi gibi davranması"
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Afiş cümlen"
+      ],
+      "answer": "Silici her teneffüste tahtayı sabırla siliyor; tahtamız her derse gülümseyerek başlıyor.",
+      "traps": [
+       {
+        "pattern": "\\d|saniye|dakika|kilogram",
+        "error": "E_FACTBEND",
+        "why": "Afiş cümlesine ölçü ya da sayı girmiş."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Örnek: kişileştirme — \"Silici her teneffüste tahtayı sabırla siliyor; tahtamız her derse gülümseyerek başlıyor.\" Benzetme, konuşturma, abartma gibi eşdeğer unsurlar da parçaları tamsa kabul edilir.",
+   "evidence": {
+    "sentences": [
+     1,
+     3
+    ],
+    "quote": "tahtadaki yazıları siliyor"
+   },
+   "rubric": [
+    "Unsur: seçtiğin unsurun bütün parçaları cümlende var.",
+    "İleti korunmuş: robotun tahtayı sildiği ve tahtanın derse temiz başladığı anlaşılıyor.",
+    "Bağlama uygun: afiş için örtük; sayı ya da ölçü yok."
+   ],
+   "feedback": {
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır."
+   },
+   "repair": {
+    "E_FACTBEND": 4
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "081",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Pano yazısı için karma bağlamı belirleyip açık adımlar ve örtük cümle içeren paragraf yazma (sınav)",
+   "material": "D234",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru karar: hem açık hem örtük; paragrafta adımlar açık, bir cümle örtük.",
+   "question": "Metni oku. Fen kulübünün pano yazısını sen yazacaksın. Önce yazının nasıl olması gerektiğine karar ver. Sonra iki ile dört cümle arasında bir paragraf yaz: inceleme adımları açık kalsın, okuru meraklandıracak bir cümle örtük olsun. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Pano yazısının nasıl olacağına karar ver.",
+    "Paragrafını yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "answerCheck": {
+       "need": "ikisi"
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Hem açık hem örtük: inceleme adımları açık yazılmalı, bir cümle okuru örtük bir ifadeyle meraklandırabilir.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Açık: Panodaki yazıda örtük ifadeye hiç yer olmaz.",
+        "error": "E_CONTEXT",
+        "why": "Yazının bir bölümü okuru meraklandırmak istiyor; tek bir örtük cümle bağlama uygundur."
+       },
+       {
+        "id": "c",
+        "text": "Örtük: İnceleme adımları da benzetmelerle anlatılırsa okur daha çok merak eder ve yazıyı sonuna kadar okur.",
+        "error": "E_OVERLOAD",
+        "why": "Adımlar benzetmelerin içinde kaybolur; okur incelemenin nasıl yapıldığını öğrenemez."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Paragraf",
+      "slots": [
+       "Pano paragrafın"
+      ],
+      "answer": "Kulübümüz bahçeden topladığı yaprakları mikroskopla inceledi. Her yaprağı ince bir cam parçasının üstüne koyup büyüttük ve ekranda baktık. Gördüğümüz ince damarlar, yaprağın içinde dolaşan minik yollar gibiydi."
+     }
+    ]
+   },
+   "solution": "Karar: hem açık hem örtük (a). Örnek paragraf: iki açık adım cümlesi + bir benzetmeli cümle. Adımlar örtüğe gömülmez.",
+   "evidence": {
+    "sentences": [
+     5
+    ],
+    "quote": "bir bölümü de okuru meraklandıracak"
+   },
+   "rubric": [
+    "Açık: inceleme adımları (yaprağı cam parçasına koymak, büyütüp bakmak) açık cümlelerle yazıldı.",
+    "Örtük: en az bir cümle bir unsurla (benzetme, kişileştirme…) okuru meraklandırıyor; parçaları tam.",
+    "İleti korunmuş: kulübün yaprakları mikroskopla incelediği anlaşılıyor.",
+    "Bağlama uygun: pano yazısında bilgi açık, merak cümlesi örtük."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_OVERLOAD": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "082",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Kitapçık paragrafının parçalarını dizip açık bilgiyi gömen ve ölçümü büken parçaları dışarıda bırakma (sınav)",
+   "material": "D235",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru: p1 → p2 → p3; p4 ve p5 dışarıda kalır.",
+   "question": "Metni oku. Kulübün kitapçık paragrafı için yazdığı parçalar karıştı. Paragrafta kullanım adımları açık kalmalı, robotun bisikletlere gösterdiği özen örtük bir cümleyle anlatılmalı. Uygun parçaları doğru sıraya diz; paragrafa girmemesi gereken parçaları dışarıda bırak.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Parçaları incele.",
+    "Uygun parçaları sırala, uygun olmayanları dışarıda bırak."
+   ],
+   "interaction": {
+    "type": "siralama",
+    "label": "Paragraf",
+    "items": [
+     {
+      "id": "p1",
+      "text": "Önce bisikletinizi parktaki boş rafa yerleştirin."
+     },
+     {
+      "id": "p2",
+      "text": "Sonra ekrandaki kilit düğmesine basın."
+     },
+     {
+      "id": "p3",
+      "text": "Böylece Kilitçik, bisikletinizi en sevdiği oyuncağı saklayan bir çocuk gibi özenle korur."
+     },
+     {
+      "id": "p4",
+      "text": "Kilitçik, bisikletinize bir kale gibi sarılıp onu sizin yerinize sihirli bir rafa saklar."
+     },
+     {
+      "id": "p5",
+      "text": "Kilitçik, bisikleti rafa koyduğunuz anda bir saniyede bin kez denetler."
+     }
+    ],
+    "key": {
+     "order": [
+      "p1",
+      "p2",
+      "p3"
+     ],
+     "discard": [
+      "p4",
+      "p5"
+     ]
+    },
+    "traps": [
+     {
+      "item": "p4",
+      "slot": "order",
+      "error": "E_OVERLOAD",
+      "why": "Bu parça rafa koyma ve düğmeye basma adımlarını benzetmenin içine gömüyor."
+     },
+     {
+      "item": "p5",
+      "slot": "order",
+      "error": "E_FACTBEND",
+      "why": "Denetleme süresi ve sayısı bir ölçümdür; 'bir saniyede bin kez' diye bükülmüş."
+     },
+     {
+      "order": [
+       "p3",
+       "p1",
+       "p2"
+      ],
+      "error": "E_KERNEL",
+      "why": "'Böylece' ile başlayan parça sonucu verir; adımlardan önce gelirse ileti bozulur."
+     }
+    ]
+   },
+   "solution": "Sıra: p1 (Önce…) → p2 (Sonra…) → p3 (Böylece… örtük benzetme). p4 adımı örtüğe gömer (E_OVERLOAD); p5 ölçümü büker (E_FACTBEND).",
+   "evidence": {
+    "sentences": [
+     6
+    ],
+    "quote": "kullanım adımları açık kalacak"
+   },
+   "feedback": {
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_KERNEL": "Cümlende iletinin bir öğesi eksik ya da değişmiş. Korunacak öğeleri (kim, ne, nasıl) tek tek denetle.",
+    "E_OVERLOAD": "Paragrafta açık kalması gereken bilgi (adım, ölçüm, kural) örtük sözün içinde kayboldu. O bilgiyi ayrı, açık bir cümleyle yaz."
+   },
+   "repair": {
+    "E_FACTBEND": 4,
+    "E_KERNEL": 1,
+    "E_OVERLOAD": 8
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "083",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.b"
+   ],
+   "skill": "Deyimi harfiyen anlayabilecek dinleyicilere anıyı sözlü ve açık anlatma (sınav)",
+   "material": "D236",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru karar: açık; söz 'çok şaşırıp hayran kaldık' iletisini taşır.",
+   "question": "Metni oku. Melis, 4. cümledeki anıyı Türkçeyi yeni öğrenen konuk öğrencilere anlatacak. Önce nasıl söylenmesi gerektiğine karar ver. Sonra 4. cümledeki sözü, dinleyenlerin yanlış anlamayacağı biçimde açık söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Nasıl söyleneceğine karar ver.",
+    "Sözü açık ve sesli söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Bağlam",
+      "answerCheck": {
+       "need": "acik"
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Açık: Dinleyenler Türkçeyi yeni öğreniyor; deyimi harfiyen anlayabilirler.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Örtük: Deyim anıyı daha eğlenceli yapar; dinleyenler sözün ne demek olduğunu nasılsa sonradan kendileri anlar.",
+        "error": "E_CONTEXT",
+        "why": "Dinleyenler deyimi bilmeyebilir; ağızlarının gerçekten açık kaldığını sanabilirler."
+       },
+       {
+        "id": "c",
+        "text": "Hem açık hem örtük: Deyimi söyleyip yanına bir benzetme de eklemeliyim.",
+        "error": "E_STILLFIG",
+        "why": "Yeni örtük parçalar dinleyeni daha çok şaşırtır; ileti açık söylenmeli."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Açık İfade",
+      "slots": [
+       "Konuk öğrencilere söyleyeceğin açık söz"
+      ],
+      "answer": "Birkaç gün sonra ipin üstünde parlayan kristalleri görünce hepimiz çok şaşırdık ve hayran kaldık.",
+      "traps": [
+       {
+        "pattern": "ağzı açık",
+        "error": "E_STILLFIG",
+        "why": "Deyim sözde tekrar edilmiş."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Karar: açık (a). Örnek söz: \"Birkaç gün sonra ipin üstünde parlayan kristalleri görünce hepimiz çok şaşırdık ve hayran kaldık.\"",
+   "evidence": {
+    "sentences": [
+     4,
+     5
+    ],
+    "quote": "hepimizin ağzı açık kaldı"
+   },
+   "rubric": [
+    "İletinin öğeleri (kristalleri görmek, çok şaşırıp hayran kalmak) sözünde var.",
+    "Sözün açık; deyim kalmadı.",
+    "Bağlama uygun: dinleyenler Türkçeyi yeni öğrendiği için doğrudan söyledin."
+   ],
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_STILLFIG": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "084",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.K.6.21"
+   ],
+   "components": [
+    "T.K.6.21.a",
+    "T.K.6.21.b"
+   ],
+   "skill": "Konuşma için iletiye uyan Kese deyimini seçip sözlü örtük ifadede kullanma (sınav)",
+   "material": "D237",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru kart: çığır açmak.",
+   "question": "Metni oku. Can, konuşmasında yazıcının kulübe getirdiği değişikliği bir deyimle anlatacak. Önce aşağıdaki kartlardan, anlamı bu iletiye uyanı seç. Sonra bu deyimi kalıbını bozmadan kullanarak Can'ın konuşmasındaki cümleyi sesli söyle. Kaydın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "İletiye uyan kartı seç.",
+    "Cümleni sesli söyle."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "çığır açmak — bir alanda yeni bir yol, yeni bir dönem başlatmak",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "gözden düşmek — eskiden gördüğü ilgiyi ve değeri yitirmek",
+        "error": "E_MISUSE",
+        "why": "Yazıcı değer yitirmedi; tam tersine kulübe yeni bir dönem getirdi."
+       },
+       {
+        "id": "c",
+        "text": "yerinde saymak — hiç ilerleme gösterememek",
+        "error": "E_MISUSE",
+        "why": "Kulüp yerinde saymadı; yazıcıyla yeni bir yola girdi."
+       },
+       {
+        "id": "d",
+        "text": "kulak asmamak — söyleneni önemsememek, dikkate almamak",
+        "error": "E_MISUSE",
+        "why": "İleti bir şeyi önemsememek değil; yeni bir dönem başlatmak."
+       }
+      ]
+     },
+     {
+      "type": "kayit",
+      "label": "Örtük İfade",
+      "slots": [
+       "Can'ın konuşmasındaki cümle"
+      ],
+      "answer": "Üç boyutlu yazıcı, kulübümüzde robot parçası yapmada çığır açtı; artık parçalarımızı kendimiz üretiyoruz.",
+      "traps": [
+       {
+        "pattern": "çığır (kapa|başlat)",
+        "error": "E_FORM",
+        "why": "Deyimin kalıbı bozulmuş; Kese kartındaki biçim kullanılmalı."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kart: çığır açmak (a). Örnek söz: \"Üç boyutlu yazıcı, kulübümüzde robot parçası yapmada çığır açtı; artık parçalarımızı kendimiz üretiyoruz.\"",
+   "evidence": {
+    "sentences": [
+     4
+    ],
+    "quote": "bambaşka bir çalışma dönemi başladı"
+   },
+   "rubric": [
+    "Unsur: iletiye uyan Kese deyimi (çığır açmak) kalıbı bozulmadan kullanıldı.",
+    "İleti korunmuş: yazıcının kulüpte yeni bir dönem başlattığı anlaşılıyor.",
+    "Bağlama uygun: fuar konuşması için kısa ve örtük."
+   ],
+   "feedback": {
+    "E_FORM": "Deyimin kalıbı bozuldu. Kese kartındaki sözcükleri değiştirmeden, yalnız ekleri cümleye uydurarak kullan.",
+    "E_MISUSE": "Bu Kese kartının anlamı iletine uymuyor. Kartın arkasındaki anlamı oku ve iletinle karşılaştır."
+   },
+   "repair": {
+    "E_FORM": 5,
+    "E_MISUSE": 5
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "085",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.b"
+   ],
+   "skill": "Yemekhane yazılarını açık/örtük bağlama göre ayırma ve yönergedeki deyimin açık biçimini seçme (sınav)",
+   "material": "D238",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru: y1, y2 açık; y3, y4 örtük olabilir. Açık biçim: a.",
+   "question": "Metni oku. Önce yemekhane için yazılacak dört yazıyı, açık mı yazılmalı yoksa örtük de yazılabilir mi diye ayır. Sonra 3. cümledeki yönergenin, yönerge panosuna uygun açık biçimini seç.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "Dört yazıyı iki gruba ayır.",
+    "Yönergenin açık biçimini seç."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "siniflama",
+      "label": "Bağlam",
+      "items": [
+       {
+        "id": "y1",
+        "text": "Yönerge panosu: ayıcık patisini kaldırınca ne yapılacağı"
+       },
+       {
+        "id": "y2",
+        "text": "Yemekhane defteri: robotun ölçtüğü öğle ses düzeyi"
+       },
+       {
+        "id": "y3",
+        "text": "Tanıtım afişi: ayıcık robotun sakin yemekleri ne kadar sevdiği"
+       },
+       {
+        "id": "y4",
+        "text": "Şenlik davetiyesi: ayıcık robotun konukları sevinçle beklediği"
+       }
+      ],
+      "slots": [
+       {
+        "id": "acik",
+        "text": "Açık yazılmalı"
+       },
+       {
+        "id": "ortuk",
+        "text": "Örtük de yazılabilir"
+       }
+      ],
+      "key": {
+       "y1": "acik",
+       "y2": "acik",
+       "y3": "ortuk",
+       "y4": "ortuk"
+      },
+      "traps": [
+       {
+        "item": "y1",
+        "slot": "ortuk",
+        "error": "E_CONTEXT",
+        "why": "Yönerge her zaman açık yazılır; okuyan ne yapacağını doğrudan bilmeli."
+       },
+       {
+        "item": "y2",
+        "slot": "ortuk",
+        "error": "E_FACTBEND",
+        "why": "Ölçüm kaydı örtük yazılmaz; ses düzeyi olduğu gibi kaydedilir."
+       }
+      ]
+     },
+     {
+      "type": "secim",
+      "label": "Açık İfade",
+      "answerCheck": {
+       "keep": [
+        "patisini kaldır",
+        "sus"
+       ],
+       "figurative": [
+        "dut yemiş bülbüle dönmek",
+        "dut",
+        "bülbül"
+       ]
+      },
+      "options": [
+       {
+        "id": "a",
+        "text": "Ayıcık patisini kaldırınca hemen susun ve konuşmayı bırakın.",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "Ayıcık patisini kaldırınca bir bülbül gibi sessizce ve yavaşça ötmeye başlayın.",
+        "error": "E_STILLFIG",
+        "why": "Örtük parça ('bülbül gibi') yönergede kalmış."
+       },
+       {
+        "id": "c",
+        "text": "Ayıcık patisini kaldırınca dut yiyip hemen susun.",
+        "error": "E_LITERAL",
+        "why": "Deyim harfiyen okunmuş; yönergede dut yemek yok."
+       },
+       {
+        "id": "d",
+        "text": "Ayıcık patisini kaldırınca yemekhaneden sessizce ve hemen dışarı çıkın.",
+        "error": "E_KERNEL",
+        "why": "İleti susmak; yemekhaneden çıkmak başka bir yönerge olur."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Ayırma: y1 (yönerge) ve y2 (ölçüm kaydı) açık; y3 (afiş) ve y4 (davetiye) örtük de yazılabilir. Açık biçim: a — \"Ayıcık patisini kaldırınca hemen susun ve konuşmayı bırakın.\"",
+   "evidence": {
+    "sentences": [
+     3
+    ],
+    "quote": "hemen dut yemiş bülbüle dönün"
+   },
+   "feedback": {
+    "E_CONTEXT": "Bağlama uymayan bir karar verdin. Kim okuyacak ya da dinleyecek, nerede, ne amaçla? Yönerge, rapor ve ölçüm açık; afiş ve tanıtım örtük olabilir.",
+    "E_FACTBEND": "Ölçüm, sayı ve bilimsel bilgi abartılmaz; onlar her zaman açık ve doğru yazılır.",
+    "E_KERNEL": "Cümlende iletinin bir öğesi eksik ya da değişmiş. Korunacak öğeleri (kim, ne, nasıl) tek tek denetle.",
+    "E_LITERAL": "Sözü harfiyen okudun; sözcüklerin resmine baktın. Asıl iletiyi bul: kim, ne yaptı, nasıl?",
+    "E_STILLFIG": "Açıklarken örtük parçayı tekrar ettin. Deyimin ya da benzetmenin yerine iletinin kendisini yaz."
+   },
+   "repair": {
+    "E_CONTEXT": 6,
+    "E_FACTBEND": 4,
+    "E_KERNEL": 1,
+    "E_LITERAL": 1,
+    "E_STILLFIG": 1
+   },
+   "help": "none",
+   "source": "original"
+  },
+  {
+   "id": "086",
+   "level": 14,
+   "phase": "exam",
+   "outcomes": [
+    "T.Y.6.16"
+   ],
+   "components": [
+    "T.Y.6.16.a",
+    "T.Y.6.16.b"
+   ],
+   "skill": "Fuar kartı için iletiye uyan Kese deyimini seçip kalıbıyla yazılı örtük cümle kurma (sınav)",
+   "material": "D239",
+   "material2": [],
+   "circuitCue": "Sade sınav ekranı: başlık ve numaralı cümleler; devre, robot ve çırak yok. Cevap sırasında geri bildirim verilmez; sınav bitince soru bazında bileşen analizi gösterilir ve eksik bileşen ilgili öğretim seviyesine yönlendirilir. Doğru kart: işin içinden çıkmak.",
+   "question": "Metni oku. Ekip, robotun devrilme sorununu nasıl çözdüklerini fuar kartına bir deyimle yazacak. Önce aşağıdaki kartlardan, anlamı bu iletiye uyanı seç. Sonra bu deyimi kalıbını bozmadan kullanarak fuar kartı cümlesini yaz. Yazın yalnız bu cihazda kalır; istersen silebilirsin.",
+   "mechanic": "sinav_sayfasi",
+   "steps": [
+    "Metni oku.",
+    "İletiye uyan kartı seç.",
+    "Fuar kartı cümleni yaz."
+   ],
+   "interaction": {
+    "type": "adimli",
+    "steps": [
+     {
+      "type": "secim",
+      "label": "Unsur",
+      "options": [
+       {
+        "id": "a",
+        "text": "işin içinden çıkmak — zor bir işi sonuçlandırmak, sorunu çözmek",
+        "correct": true
+       },
+       {
+        "id": "b",
+        "text": "yerinde saymak — hiç ilerleme gösterememek",
+        "error": "E_MISUSE",
+        "why": "Ekip ilerledi ve sorunu çözdü; bu kart tam tersini söyler."
+       },
+       {
+        "id": "c",
+        "text": "havadan sudan konuşmak — önemsiz, gelişigüzel konulardan söz etmek",
+        "error": "E_MISUSE",
+        "why": "İleti sorunun çözülmesi; boş konuşmakla ilgisi yok."
+       },
+       {
+        "id": "d",
+        "text": "burnu havada olmak — kendini başkalarından üstün görmek",
+        "error": "E_MISUSE",
+        "why": "Kartta ekibin kendini üstün gördüğü değil, sorunu çözdüğü anlatılacak."
+       }
+      ]
+     },
+     {
+      "type": "yazma",
+      "label": "Örtük İfade",
+      "slots": [
+       "Fuar kartı cümlen"
+      ],
+      "answer": "Ekibimiz, eğim algılayıcısını yeniden ayarlayarak işin içinden çıktı; Dengeci artık hiç devrilmeden yürüyor.",
+      "traps": [
+       {
+        "pattern": "işin (dışından|içinden kaç)",
+        "error": "E_FORM",
+        "why": "Deyimin kalıbı bozulmuş; kartta 'işin içinden çıkmak' yazar."
+       }
+      ]
+     }
+    ]
+   },
+   "solution": "Kart: işin içinden çıkmak (a). Örnek: \"Ekibimiz, eğim algılayıcısını yeniden ayarlayarak işin içinden çıktı; Dengeci artık hiç devrilmeden yürüyor.\"",
+   "evidence": {
+    "sentences": [
+     3
+    ],
+    "quote": "yeniden ayarladı"
+   },
+   "rubric": [
+    "Unsur: iletiye uyan Kese deyimi (işin içinden çıkmak) kalıbı bozulmadan kullanıldı.",
+    "İleti korunmuş: ekibin robotun devrilme sorununu çözdüğü anlaşılıyor.",
+    "Bağlama uygun: fuar kartı için kısa ve örtük."
+   ],
+   "feedback": {
+    "E_FORM": "Deyimin kalıbı bozuldu. Kese kartındaki sözcükleri değiştirmeden, yalnız ekleri cümleye uydurarak kullan.",
+    "E_MISUSE": "Bu Kese kartının anlamı iletine uymuyor. Kartın arkasındaki anlamı oku ve iletinle karşılaştır."
+   },
+   "repair": {
+    "E_FORM": 5,
+    "E_MISUSE": 5
+   },
+   "help": "none",
+   "source": "original"
+  }
+ ]
+}
