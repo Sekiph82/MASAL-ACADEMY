@@ -1151,7 +1151,8 @@ def main(paths):
             for c in codes:
                 if c in SECONDARY:
                     continue
-                miss = [f'{c}.{x}' for x in COMPONENTS[c] if f'{c}.{x}' not in comps]
+                # Açılış sırası: T.O.6.21.c (notlar) L11'de, T.O.6.16.b (köprüler) L7'de açılır
+                miss = [f'{c}.{x}' for x in COMPONENTS[c] if f'{c}.{x}' not in comps and not (L == 10 and f'{c}.{x}' == 'T.O.6.21.c') and not (L in (5, 6) and f'{c}.{x}' == 'T.O.6.16.b')]
                 if miss:
                     errs.append(f'L{L}: seviye {c} bileşenlerini kapsamıyor: {miss}')
         # açılış seviyesinde özellik görünmeli
