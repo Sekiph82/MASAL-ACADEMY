@@ -1,0 +1,121 @@
+{
+  "id": "g06-01-17",
+  "title": "Şehir Mimarı",
+  "tagline": "Parselleri kare metrelerle döşe, kasabayı büyüt",
+  "knowledgeGoal": "Alanla modellenen gerçek yaşam problemlerini (dikdörtgen, L parsel, havuzlu park) birim kare, parçalama ve çıkarmayla çözmek",
+  "genre": "öğretici bulmaca",
+  "minutes": 12,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.0.1",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "lay-row"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "parsel"
+      ],
+      "goal": [
+        "çim"
+      ],
+      "firstAction": [
+        "sırayı döşe"
+      ],
+      "confirmed": [
+        "sıra döşendi"
+      ],
+      "nextAction": [
+        "siparişi yaz"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "opening-row",
+        "seed": 1,
+        "prefix": [],
+        "action": "lay-row"
+      }
+    ]
+  },
+  "art": {
+    "line": "open",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-row",
+          "actor": "keeper",
+          "seed": 1,
+          "prefix": [],
+          "action": "lay-row"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "low-poly",
+    "stylisation": "Low-poly suburban town (Kenney City Kit, CC0) around a measured plot grid.",
+    "palette": [
+      "#fbf4da",
+      "#fff8e2",
+      "#163346",
+      "#3a6357",
+      "#fff7dc",
+      "#ad402c",
+      "#387664",
+      "#5699ac",
+      "#173449",
+      "#d0dfb3"
+    ],
+    "camera": "Tilted perspective over one plot; grid and labels screen-aligned.",
+    "conceit": "Low-poly town"
+  },
+  "domain": "Alan",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

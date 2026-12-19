@@ -106,3 +106,4 @@
 - codex-imagegen: 6 gerçek taslak, 5 kesilmiş doku (4 iş runner Errno 13 sonrası Codex çıktısından elle uzlaştırıldı; PROVENANCE).
 - Testler (yerel): vitest 146/146; build OK; verify-games world FAIL 53% (önceden), diğerleri PASS; Playwright SM-X810 landscape + 1280×560 seri geçti. Kanıt: reports/evidence/G06-01-07-3d.md.
 - CLAUDE_PEER_REVIEW 51/100 REVISE; doğrudan ret: L16 bağımlı alan ✓ kilidi (kural/defter mantığı, ayrı görev). Gerçek SM-X810, öğrenci, öğretmen testi YAPILMADI.
+- 2026-12-19 G06-01-17 Şehir Mimarı: CC0 gerçek 3D model dilimi (Kenney City Kit + KayKit Traveler, 650 KB), 5 seviye/6 görev, MAT.6.4.3+6.4.2(a); vitest 33/33, ga validate PASS, E2E 6/6 (sm-x810-landscape, 1280×560); in_development, G6/G7/cihaz incelemesi yok; Quaternius indirmesi engelli.

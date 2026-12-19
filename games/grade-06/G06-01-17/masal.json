@@ -1,0 +1,119 @@
+{
+  "id": "G06-01-17",
+  "subjectId": "MAT",
+  "title": "Şehir Mimarı",
+  "topic": "Alan",
+  "entry": "games/G06-01-17/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734): MAT.6.4.3 s.96 (alanla modellenen gerçek yaşam problemi: bileşen belirleme, temsil, strateji, kontrol) ana çıktı; MAT.6.4.2(a) s.96 dikdörtgen alan bağıntısını gözden geçirme (s.98 Temel Kabuller: ön bilgi). Paralelkenar/üçgen (6.4.2 b-c) ve birim dönüşümü (6.4.1) bu dilimde yok. Dikey dilim: seviye planı/görev envanteri ve öğretmen incelemesi yok.",
+  "outcomeIds": [
+    "G6-MAT-18",
+    "G6-MAT-17"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-17-L01",
+      "title": "Çim döşe (örnek parsel)",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-17"
+      ],
+      "errorCodes": [
+        "E_PERIMETER",
+        "E_ADD_SIDES",
+        "E_CALC"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L02",
+      "title": "Bahçe parseli",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_PERIMETER",
+        "E_ADD_SIDES",
+        "E_CALC"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L03",
+      "title": "L biçimli parsel",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BAD_CUT",
+        "E_PERIMETER",
+        "E_ADD_SIDES",
+        "E_CALC",
+        "E_BOUNDING_BOX",
+        "E_PIECE_ONLY"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L04",
+      "title": "Havuzlu park",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_PERIMETER",
+        "E_ADD_SIDES",
+        "E_CALC",
+        "E_HOLE_IGNORED",
+        "E_HOLE_ADDED"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L05",
+      "title": "Şantiye (tek başına)",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_BAD_CUT",
+        "E_PERIMETER",
+        "E_CALC",
+        "E_BOUNDING_BOX",
+        "E_PIECE_ONLY",
+        "E_HOLE_IGNORED",
+        "E_HOLE_ADDED"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_PERIMETER": "G06-01-17-L01",
+    "E_ADD_SIDES": "G06-01-17-L01",
+    "E_CALC": "G06-01-17-L02",
+    "E_BAD_CUT": "G06-01-17-L03",
+    "E_BOUNDING_BOX": "G06-01-17-L03",
+    "E_PIECE_ONLY": "G06-01-17-L03",
+    "E_HOLE_IGNORED": "G06-01-17-L04",
+    "E_HOLE_ADDED": "G06-01-17-L04"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "ga validate",
+      "modes/guided/starters/3d/renderer-min three.js r187",
+      "modes/guided/starters/3d/game/vendor/three/addons GLTFLoader + BufferGeometryUtils (r187)",
+      "modes/guided/starters/3d/game/vendor/kaykit/Traveler.glb (CC0)"
+    ],
+    "customCodeRationale": "MASAL öğrenme motoru (templates/masal-plain) + konuya özgü adım türleri (sıra döşe, parsel kes). 3D görünüm (view3d.js) upstream starter'da parsel/ızgara sahnesi olmadığı için yazıldı; Three.js r187 ve GLTFLoader upstream paketinden, CC0 modeller Kenney City Kit (Kenney'in OpenGameArt yüklemesi) + upstream KayKit Traveler."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "CC0-1.0",
+    "MIT"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "unit-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "birim kare",
+        "dikdörtgen alanı = sıra × sıradaki kare"
+      ],
+      "goal": "Dikdörtgen parselin alanını sıra döşeyerek bul",
+      "minutes": 2
+    },
+    {
+      "id": "unit-2",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "birleşik alan",
+        "parçalara ayırma"
+      ],
+      "goal": "L parseli iki dikdörtgene kes ve topla",
+      "minutes": 2
+    },
+    {
+      "id": "unit-3",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K4"
+      ],
+      "newConcepts": [
+        "kalan alan"
+      ],
+      "goal": "Havuzlu parkta çim alanı = bütün − havuz",
+      "minutes": 2
+    },
+    {
+      "id": "unit-4",
+      "kind": "test",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [],
+      "goal": "Görülmemiş parsellerde yardımsız çözüm",
+      "minutes": 2
+    }
+  ]
+}

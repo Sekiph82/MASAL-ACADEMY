@@ -1,0 +1,31 @@
+{
+  "project": "sm-x810-landscape",
+  "view": "3d",
+  "firstActionMs": 271,
+  "ready3dMs": 2650,
+  "sceneTile": {
+    "calls": 41,
+    "shadowCalls": 38,
+    "triangles": 7348,
+    "info": {
+      "calls": 79,
+      "triangles": 14202
+    },
+    "loaded": true,
+    "textures": 7,
+    "geometries": 19
+  },
+  "scenePool": {
+    "calls": 45,
+    "shadowCalls": 42,
+    "triangles": 11805,
+    "info": {
+      "calls": 87,
+      "triangles": 22732
+    },
+    "loaded": true,
+    "textures": 7,
+    "geometries": 41
+  },
+  "transferredBytes": 959311
+}
