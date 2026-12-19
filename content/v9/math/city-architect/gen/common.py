@@ -86,6 +86,8 @@ def N(type_, label, act=None, **kw):
     if act:
         d['act'] = act
     d.update(kw)
+    if type_ in ('secim', 'coklu_secim') and d.get('obj') in V.OBJ3D and 'does' not in d:
+        d['does'] = V.OBJ3D[d['obj']][1]
     return d
 
 

@@ -81,6 +81,8 @@ def node_md(node, depth=0):
     tps = f' · tuzak: {tp}' if tp else ''
     if t in ('secim', 'coklu_secim'):
         out.append(head + (f' · nesne `{node["obj"]}`' if node.get('obj') else ''))
+        if node.get('does'):
+            out.append(f'{pad}  - _dünyada: {node["does"]}_')
         for o in node['options']:
             mark = '✔' if o.get('correct') else f'✘ `{o.get("error")}`'
             out.append(f'{pad}  - {o["id"]}) {o["text"]} — {mark}')

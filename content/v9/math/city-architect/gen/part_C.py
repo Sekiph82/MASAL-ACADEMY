@@ -11,10 +11,10 @@ T('071', 13, 'model', '3cdefg', 'Kütüphane Avlusunda İki Yol', 'kütüphane a
   'L parselin alanını iki farklı yolla (parçala-topla, bütünden çıkar) bulup yolları karşılaştırma',
   {'p1': Lp(10, 8, 4, 5)}, [10, 8, 4, 5, 6, 3, 48, 12], 'iki_yol_masasi',
   ('order', "İki Yol Masası'nda parselin iki kopyası yan yana durur; Ayla soldakini keser (48 + 12), öğrenci sağdakine bütün parseli döşeyip eksik köşeyi geri kaldırır. İki sayaç aynı sayıda durunca masa zili çalar."),
-  "Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra iki yolu karşılaştıran notu seç.",
+  "Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra Ayla'yı iki yolu doğru karşılaştıran atölyenin kapısına yürüt.",
   ["Bütün dikdörtgenin alanını bul.", "Eksik köşeyi çıkar.", "İki yolu karşılaştır."],
   A(N('sayi', 'İkinci yol (m²)', 'order', expr='rect(10,8) - rect(4,5)', answer=60, traps=[tr(100, HA, 'rect(10,8) + rect(4,5)')]),
-    N('secim', 'Karşılaştırma', 'sort', obj='plan_karti', options=[
+    N('secim', 'Karşılaştırma', 'walk', obj='atolye_kapisi', options=[
         W("Kesme yolu tek doğru yoldur; bütünden çıkarma yalnız ortasında havuz olan parklarda işe yarar.", OW, "rect(6,8) + rect(4,3) != rect(10,8) - rect(4,5)"),
         C("İki yol da 60 verdi; doğru iki yol aynı alanı verir ve birbirini doğrular.", "rect(6,8) + rect(4,3) == rect(10,8) - rect(4,5)"),
         W("Çıkarma yolunda eksik köşe eklenir: 80 + 20 = 100.", HA, "rect(10,8) + rect(4,5) == 60")])),
@@ -33,7 +33,7 @@ T('072', 13, 'guided', '3cdefg', 'Belediye Önündeki U Meydan', 'belediye önü
         {'text': "Kollar 4 × 7, taban 13 × 3", 'pieces': [[4, 7], [13, 3], [4, 7]], 'error': OV}]),
     N('sayi', 'Parçala-topla (m²)', 'order', expr='rect(4,7) + rect(5,3) + rect(4,7)', answer=71, traps=[tr(95, OV, 'rect(4,7) + rect(13,3) + rect(4,7)')]),
     N('sayi', 'Bütünden çıkar (m²)', 'order', expr='rect(13,7) - rect(5,4)', answer=71, traps=[tr(91, HI, 'rect(13,7)')]),
-    N('secim', 'Kısa yol', 'sort', obj='plan_karti', options=[
+    N('secim', 'Kısa yol', 'walk', obj='atolye_kapisi', options=[
         W("İki yol farklı sonuç verebilir; kısa olan değil, kesme yolu seçilir.", OW, "rect(4,7) + rect(5,3) + rect(4,7) != rect(13,7) - rect(5,4)"),
         C("Çıkarma kısa: iki çarpma bir çıkarma; kesmede üç çarpma iki toplama var.", "rect(13,7) - rect(5,4) == 71"),
         W("Kesme yolu kısadır; çünkü çıkarma yolunda girinti hem soldan hem sağdan, iki kez çıkarılmalı.", HI, "rect(13,7) - rect(5,4) - rect(5,4) == 71")])),
@@ -49,7 +49,7 @@ T('073', 13, 'guided_faded', '3cdefg', 'Çeşmeli Meydan Parkı', 'çeşmeli par
   A(N('sayi', 'Bütünden çıkar (m²)', 'order', expr='rect(18,10) - rect(6,4)', answer=156, traps=[tr(204, HA, 'rect(18,10) + rect(6,4)')]),
     N('sayi', 'Dört şerit (m²)', 'cut', expr='rect(18,3) + rect(18,3) + rect(6,4) + rect(6,4)', answer=156,
       traps=[tr(108, PO, 'rect(18,3) + rect(18,3)')]),
-    N('secim', 'Yol seçimi', 'sort', obj='plan_karti', options=[
+    N('secim', 'Yol seçimi', 'walk', obj='atolye_kapisi', options=[
         C("İkisi de 156; çıkarma tek adımlık, şerit yolu kontrol için iyi.", "rect(18,10) - rect(6,4) == 156"),
         W("Şerit yolunda yalnız üst ve alt şerit sayılır; 108 doğru, çıkarma yanlıştır.", PO, "rect(18,3) + rect(18,3) == 156"),
         W("Sonuçlar aynı çıktıysa ikisi de şans eseri doğrudur; yeni bir üçüncü yol gerekir.", OW, "rect(18,10) - rect(6,4) != 156")])),
@@ -65,7 +65,7 @@ T('074', 13, 'diagnostic', '3cdefg', 'İki Yolun Çeliştiği Fiş', 'sahne arka
   A(N('tanilama', 'Hatalı fiş', 'inspect', expr="A('p1')", wrong='Mavi Kask', error=HA, solutions=[
         {'by': 'Sarı Kask', 'value': 80, 'work': "Soldan 5 m'de kestim: 5 × 9 = 45 ve 7 × 5 = 35; 80 m²."},
         {'by': 'Mavi Kask', 'value': 136, 'work': "Bütün 12 × 9 = 108, köşe 7 × 4 = 28; 108 + 28 = 136 m²."}]),
-    N('secim', 'Ne yapılmalı?', 'inspect', obj='plan_karti', options=[
+    N('secim', 'Ne yapılmalı?', 'walk', obj='atolye_kapisi', options=[
         W("Kesme yolu her zaman güvenilir; öbür fişe bakmadan 80 kabul edilir.", OW, "A('p1') != 80"),
         C("İkisini kontrol et: 108 − 28 = 80; Mavi Kask çıkaracağı yerde eklemiş.", "rect(12,9) - rect(7,4) == 80"),
         W("İki fiş çelişince iki sonucun ortası alınır: (80 + 136) ÷ 2 = 108 m² yazılır.", OW, "A('p1') == 108")])),
@@ -84,7 +84,7 @@ T('075', 13, 'independent', '3cdefg', 'Konser Alanının İki Hesabı', 'konser 
         {'text': "Dikey kesim (soldan 6 m)", 'pieces': None, 'error': BC}]),
     N('sayi', 'Parçala-topla (m²)', 'order', role='sonuc', expr='rect(8,11) + rect(6,6)', answer=124, traps=[tr(88, PO, 'rect(8,11)')]),
     N('sayi', 'Bütünden çıkar (m²)', 'order', expr='rect(14,11) - rect(6,5)', answer=124, traps=[tr(184, HA, 'rect(14,11) + rect(6,5)')]),
-    N('secim', 'Gerekçe', 'sort', role='gerekce', obj='plan_karti', options=[
+    N('secim', 'Gerekçe', 'walk', role='gerekce', obj='atolye_kapisi', options=[
         W("İki yol farklı soruların cevabıdır, aynı çıkması tesadüftür.", OW, "rect(8,11) + rect(6,6) != rect(14,11) - rect(6,5)"),
         W("Kesme yolu 88 verir, çıkarma 124; büyük olan doğrudur.", PO, "rect(8,11) == 124"),
         C("88 + 36 = 154 − 30 = 124; aynı parseli iki yoldan ölçtüm.", "rect(8,11) + rect(6,6) == rect(14,11) - rect(6,5)")])),
@@ -102,7 +102,7 @@ T('076', 13, 'transfer', '3cdefg', 'Hastane Bahçesinin U Biçimi', 'hastane bah
         {'text': "Kesmeden 16 × 10", 'pieces': [[16, 10]], 'error': BB}]),
     N('sayi', 'Parçala-topla (m²)', 'order', role='sonuc', expr='rect(16,3) + rect(5,7) + rect(5,7)', answer=118, traps=[tr(160, BB, 'rect(16,10)')]),
     N('sayi', 'Bütünden çıkar (m²)', 'order', expr='rect(16,10) - rect(6,7)', answer=118, traps=[tr(202, HA, 'rect(16,10) + rect(6,7)')]),
-    N('secim', 'Gerekçe', 'sort', role='gerekce', obj='plan_karti', options=[
+    N('secim', 'Gerekçe', 'walk', role='gerekce', obj='atolye_kapisi', options=[
         C("48 + 35 + 35 = 118 ve 160 − 42 = 118; iki yol tutuyor.", "rect(16,3) + rect(5,7) + rect(5,7) == rect(16,10) - rect(6,7)"),
         W("Yalnız kesme yolu yeterli; ikinci yolla uğraşmak yanlışı gizler.", OW, "rect(16,3) + rect(5,7) + rect(5,7) != 118"),
         W("Avlu da bahçedir; 160 m² çim alınır, iki yola gerek kalmaz.", BB, "rect(16,10) == 118")])),
@@ -127,7 +127,7 @@ T('078', 14, 'guided', '3acdef', 'Kitap Fuarı Avlusunun Taşları', 'kitap fuar
   ('flag', "Öğrenci tahmin bayrağını kutu şeridine diker; kutular kamyondan inip avluya serilir, son kutuda bayrağın aralığı yeşil ya da kırmızı yanar."),
   "Kitap fuarı avlusu 11 m × 7 m. Taş kutularının her biri 2 m² kaplıyor. Adım 1: kutu sayısını tahmin et. Adım 2: alanı yaz. Adım 3: kutu sayısını yaz.",
   ["Tahmin et.", "Alanı yaz.", "Kutu sayısını yaz."],
-  A(N('secim', 'Tahmin', 'flag', obj='tahmin_bayragi', options=[
+  A(N('secim', 'Tahmin', 'flag', obj='olcum_seridi', options=[
         W("30–35 kutu", ES, "30 <= cdiv(A('p1'), 2) <= 35"), C("35–40 kutu", "35 <= cdiv(A('p1'), 2) <= 40"),
         W("40–45 kutu", ES, "40 <= cdiv(A('p1'), 2) <= 45")]),
     N('alan', 'Alan (m²)', 'order', plot='p1', answer=77),
@@ -159,7 +159,7 @@ T('080', 14, 'diagnostic', '3acdef', 'Sahne Zemininde Eksik Boya', 'sahne zemini
   A(N('tanilama', 'Hatalı fiş', 'inspect', expr="cdiv(A('p1'), 5)", wrong='Sarı Kask', error=RD, solutions=[
         {'by': 'Sarı Kask', 'value': 10, 'work': "60 − 8 = 52 m²; 52 ÷ 5 = 10 kalan 2; 10 kutu."},
         {'by': 'Mavi Kask', 'value': 11, 'work': "52 m²; 52 ÷ 5 = 10 kalan 2; kalan için bir kutu daha, 11 kutu."}]),
-    N('secim', 'Neden?', 'crate', obj='siparis_fisi', options=[
+    N('secim', 'Neden?', 'load', obj='kamyon', options=[
         W("Sarı Kask doğru; kalan 2 m² küçük olduğu için boyanmasa da olur.", RD, "cdiv(A('p1'), 5) == 10"),
         W("İkisi de yanlış; eksik köşe dahil 60 ÷ 5 = 12 kutu alınır.", BB, "cdiv(A('p1'), 5) == 12"),
         C("10 kutu 50 m² boyar; 2 m² kalır, 11. kutu gerekir.", "cdiv(A('p1'), 5) == 11")])),
@@ -172,12 +172,12 @@ T('081', 14, 'independent', '3acdef', 'Çeşme Meydanının Taş Plakaları', '�
   ('crate', "Öğrenci tahmin bayrağını diker, paketleri meydana taşır; doğru sayıda paket açılınca meydan taşla dolar, çeşme fışkırır."),
   "Çeşme meydanı 15 m × 12 m; ortasında 5 m × 4 m çeşme havuzu var, havuzun üstü taş olmayacak. Taş plaka paketleri 6 m² kaplıyor. Tahmin et, alanı ve paket sayısını yaz, gerekçeni seç.",
   ["Tahmin et.", "Alanı yaz.", "Paket sayısını yaz.", "Gerekçeni seç."],
-  A(N('secim', 'Tahmin', 'flag', obj='tahmin_bayragi', options=[
+  A(N('secim', 'Tahmin', 'flag', obj='olcum_seridi', options=[
         C("25–30 paket", "25 <= cdiv(A('p1'), 6) <= 30"), W("30–35 paket", HI, "30 < cdiv(A('p1'), 6) <= 35"),
         W("20–25 paket", ES, "20 <= cdiv(A('p1'), 6) < 25")]),
     N('alan', 'Alan (m²)', 'order', plot='p1', answer=160, traps=[tr(180, HI, 'rect(15,12)')]),
     N('sayi', 'Paket', 'crate', role='sonuc', expr="cdiv(A('p1'), 6)", answer=27, traps=[tr(26, RD, "A('p1') // 6"), tr(30, HI, 'cdiv(rect(15,12), 6)')]),
-    N('secim', 'Gerekçe', 'crate', role='gerekce', obj='siparis_fisi', options=[
+    N('secim', 'Gerekçe', 'load', role='gerekce', obj='kamyon', options=[
         W("26 paket yeter; 160 ÷ 6 = 26 ve kalanı saymayız.", RD, "cdiv(A('p1'), 6) == 26"),
         C("26 paket 156 m² kaplar; kalan 4 m² için 27. paket gerekir.", "cdiv(A('p1'), 6) == 27"),
         W("Havuz da taşlanmalı; 180 ÷ 6 = 30 paket.", HI, "cdiv(A('p1'), 6) == 30")])),
@@ -191,7 +191,7 @@ T('082', 14, 'transfer', '3acdef', 'Stadyumun Çim Ruloları', 'stadyum çimi',
   ["Alanı yaz.", "Rulo sayısını yaz.", "Gerekçeni seç."],
   A(N('alan', 'Alan (m²)', 'order', plot='p1', answer=7140, traps=[tr(346, PE, 'per(105,68)')]),
     N('sayi', 'Rulo', 'crate', role='sonuc', expr="cdiv(A('p1'), 9)", answer=794, traps=[tr(793, RD, "A('p1') // 9")]),
-    N('secim', 'Gerekçe', 'crate', role='gerekce', obj='siparis_fisi', options=[
+    N('secim', 'Gerekçe', 'load', role='gerekce', obj='kamyon', options=[
         W("793 yeter; 7140 ÷ 9 = 793 ve kalan 3 m² sayılmaz.", RD, "cdiv(A('p1'), 9) == 793"),
         W("346 rulo; sahanın çevresi kadar rulo serilir.", PE, "cdiv(A('p1'), 9) == 346"),
         C("793 rulo 7137 m² örter; 3 m² kalır, 794 rulo gerekir.", "cdiv(A('p1'), 9) == 794")])),
@@ -221,7 +221,7 @@ T('084', 15, 'guided', '3egğ', 'Üçgende Ters Problem', 'üçgen çiçeklik',
    "Öğrenci üçgenin tepe kazığını yukarı sürükler; ikiz üçgen hayaleti de onunla büyür ve sayaç 36'ya ulaşınca kazık kilitlenir."),
   "Üçgen çiçekliğin alanı 36 m², tabanı 9 m. Yüksekliği kaç m? Dikdörtgende \"alanı kenara böl\" stratejisini kullanmıştın. Adım 1: stratejinin üçgene nasıl taşınacağını seç. Adım 2: yüksekliği bul. Adım 3: alanı kontrol et.",
   ["Stratejiyi uyarla.", "Yüksekliği bul.", "Kontrol et."],
-  A(N('secim', 'Uyarlama', 'sort', obj='plan_karti', options=[
+  A(N('secim', 'Uyarlama', 'walk', obj='atolye_kapisi', options=[
         W("Dikdörtgendeki gibi: 36 ÷ 9 = 4.", SS, "36 // 9 == 8"),
         C("Önce ikizle paralelkenar: 2 × 36 = 72, sonra 72 ÷ 9 = 8.", "2 * 36 // 9 == 8"),
         W("Alanın yarısını al: 36 ÷ 2 = 18 m.", IV, "36 // 2 == 8")]),
@@ -254,7 +254,7 @@ T('086', 15, 'diagnostic', '3egğ', 'Dikdörtgen Kuralını Taşıyan Fiş', 'me
   A(N('tanilama', 'Hatalı fiş', 'inspect', expr="A('p1')", wrong='Sarı Kask', error=SS, solutions=[
         {'by': 'Sarı Kask', 'value': 210, 'work': "Dikdörtgende kenar × kenar yapıyorduk: 14 × 15 = 210 m²."},
         {'by': 'Mavi Kask', 'value': 126, 'work': "Kaydır sayfasını kullandım: 14 × 9 = 126 m²."}]),
-    N('secim', 'Neden?', 'sort', obj='plan_karti', options=[
+    N('secim', 'Neden?', 'walk', obj='atolye_kapisi', options=[
         C("Kenar × kenar yalnız dikdörtgende; eğik kenarda kaydırıp yüksekliği kullan.", "A('p1') == rect(14,9)"),
         W("Sarı Kask doğru; dikdörtgende işleyen her strateji paralelkenarda da aynen işler.", SS, "A('p1') == 210"),
         W("İkisi de yanlış; paralelkenar üçgen gibi yarıya bölünür, 63 m².", SS, "A('p1') == 63")])),
@@ -269,7 +269,7 @@ T('087', 15, 'independent', '3egğ', 'Eksik Köşenin Derinliği', 'pastane kö�
   ["Derinliği bul.", "Kontrol et.", "Gerekçeni seç."],
   A(N('sayi', 'Derinlik (m)', 'resize', role='sonuc', expr='(rect(10,9) - 70) // 4', answer=5, traps=[tr(7, SS, '70 // 10'), tr(17, IV, '70 // 4')]),
     N('alan', 'Kontrol (m²)', 'order', plot='p1', answer=70),
-    N('secim', 'Gerekçe', 'sort', role='gerekce', obj='plan_karti', options=[
+    N('secim', 'Gerekçe', 'walk', role='gerekce', obj='atolye_kapisi', options=[
         W("Dikdörtgen ters problemi: 70 ÷ 10 = 7 m; köşe parselin kenarıdır.", SS, "(rect(10,9) - 70) // 4 == 7"),
         C("Bütünden çıkar ile eksik köşe 90 − 70 = 20 m²; ters problemle 20 ÷ 4 = 5 m.", "(rect(10,9) - 70) // 4 == 5"),
         W("Alanı köşe genişliğine böldüm: 70 ÷ 4.", IV, "70 // 4 == 5")])),
@@ -281,7 +281,7 @@ T('088', 15, 'transfer', '3çegğ', 'Kamp Alanının Çadır Zemini', 'kamp çad
   ('record', "Proje Masası'nda kamp alanı maketi açılır; öğrenci atlastan bir sayfa seçip maketin üstüne koyar, sonra sesli notunu kaydeder."),
   "Bir kamp alanının çadır zemini L biçiminde: 20 m × 15 m'lik dikdörtgenin bir köşesinden 8 m × 6 m'lik bölüm göl kıyısı olduğu için boş kalacak. Uygun stratejiyi seç, alanı yaz ve stratejinin bu zemine neden uyduğunu yaz. Yazın yalnız bu cihazda kalır.",
   ["Stratejiyi seç.", "Alanı yaz.", "Gerekçeni yaz."],
-  A(N('secim', 'Strateji', 'sort', obj='plan_karti', options=[
+  A(N('secim', 'Strateji', 'walk', obj='atolye_kapisi', options=[
         W("İkizini ekleyip yarısını al: 20 × 15 ÷ 2.", SS, "rect(20,15) // 2 == A('p1')"),
         C("Bütünden eksik köşeyi çıkar: 20 × 15 − 8 × 6.", "rect(20,15) - rect(8,6) == A('p1')"),
         W("Kaydırıp dikdörtgen yap: 20 × 15.", SS, "rect(20,15) == A('p1')")]),
@@ -382,7 +382,7 @@ T('095', 17, 'case', '3cdefg', 'Festival Sahnesinin Zemini', 'festival sahnesi',
   ('cut', "Festival sabahı: öğrenci bayrağını diker, sahneyi keser, ikinci kopyadan köşeyi kaldırır; iki sayaç aynı sayıda durunca sahne ışıkları yanar."),
   "Festival günü, sabah: sahne L biçiminde; 16 m × 12 m'lik dikdörtgenin sağ üst köşesinden 6 m × 7 m eksik. Tahmin et, kes, iki yolla alanı bul ve gerekçeni seç.",
   ["Tahmin et.", "Kes.", "İki yolla hesapla.", "Gerekçeni seç."],
-  A(N('secim', 'Tahmin', 'flag', obj='tahmin_bayragi', options=[
+  A(N('secim', 'Tahmin', 'flag', obj='olcum_seridi', options=[
         W("160–180 m²", ES, "160 <= A('p1') <= 180"), C("140–160 m²", "140 <= A('p1') <= 160"), W("180–200 m²", BB, "180 <= A('p1') <= 200")]),
     N('kesim', 'Kesim', 'cut', obj='kesim_cizgisi', plot='p1', options=[
         {'text': "Dikey kesim (soldan 10 m)", 'correct': True, 'pieces': [[10, 12], [6, 5]]},
@@ -390,7 +390,7 @@ T('095', 17, 'case', '3cdefg', 'Festival Sahnesinin Zemini', 'festival sahnesi',
         {'text': "Dikey kesim (soldan 6 m)", 'pieces': None, 'error': BC}]),
     N('sayi', 'Parçala-topla (m²)', 'order', role='sonuc', expr='rect(10,12) + rect(6,5)', answer=150, traps=[tr(120, PO, 'rect(10,12)')]),
     N('sayi', 'Bütünden çıkar (m²)', 'order', expr='rect(16,12) - rect(6,7)', answer=150, traps=[tr(234, HA, 'rect(16,12) + rect(6,7)')]),
-    N('secim', 'Gerekçe', 'sort', role='gerekce', obj='plan_karti', options=[
+    N('secim', 'Gerekçe', 'walk', role='gerekce', obj='atolye_kapisi', options=[
         C("120 + 30 = 150 = 192 − 42; tahmin aralığında.", "rect(10,12) + rect(6,5) == rect(16,12) - rect(6,7) == 150"),
         W("Kesme yolu yeterli; ikinci yolla aynı çıkması şanstır.", OW, "rect(10,12) + rect(6,5) != 150"),
         W("Sahne 192 m²; eksik köşe de sahneye dahildir.", BB, "rect(16,12) == 150")])),
@@ -520,10 +520,10 @@ T('105', 18, 'repair', '2a 3abceğh', 'Onarım: Ters Problem ve Strateji', 'onar
   'Eksik kenar, gereksiz veri, birim yazımı, strateji kapsamı, tek örnekten genelleme ve tek yol hatalarını onarma',
   {'p1': R(11, 9)}, [99, 11, 3], 'ters_parsel',
   ('resize', "Onarım kazığı sürüklenir; her sırada 11 kare eklenir, 99'da kilitlenir. Mimar notları panoda tek tek yanar."),
-  "Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, sipariş satırını seç ve bir arkadaşının notunu değerlendir: \"9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de.\"",
-  ["Eksik kenarı bul.", "Sipariş satırını seç.", "Notu değerlendir."],
+  "Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, kamyona doğru yükü yükle ve bir arkadaşının notunu değerlendir: \"9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de.\"",
+  ["Eksik kenarı bul.", "Kamyona doğru yükü yükle.", "Notu değerlendir."],
   A(N('sayi', 'Eksik kenar (m)', 'resize', expr='99 // 11', answer=9, traps=[tr(88, IV, '99 - 11'), tr(33, ED, '99 // 3')]),
-    N('secim', 'Sipariş satırı', 'order', obj='siparis_fisi', options=[
+    N('secim', 'Sipariş satırı', 'load', obj='kamyon', options=[
         W("Çim: 99 m", UN, "False"), C("Çim: 99 m²", "rect(11,9) == 99"), W("Çim: 297 m²", ED, "rect(11,9) * 3 == 99")]),
     N('secim', 'Notu değerlendir', 'lamp', obj='kule_lambasi', options=[
         W("Not doğru; bir örnekte tutan kural her şekilde tutar.", OE, "99 // 11 != 9"),

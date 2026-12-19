@@ -15,7 +15,8 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 - Adımlar: Döşeme Arabası'yla kalan sıralara dokun. → Sayaçtaki sıra ve kare sayısını oku. → Ayla'nın alan kuralını seç.
 - Etkileşim (cevap anahtarı):
   - **Sıraları döşe** · `doseme` [lay_rows]: 5 sıra × 8 → **40**
-  - **Ayla'nın kuralı** · `secim` [order] · nesne `mimar_notu`
+  - **Ayla'nın kuralı** · `secim` [stamp] · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Alan dört kenarın toplamıdır: 8 + 5 + 8 + 5 = 26 m². — ✘ `E_PERIMETER`
     - b) Alan = sıra sayısı × sıradaki kare: 5 × 8 = 40 m². — ✔
     - c) Alan bir uzun ve bir kısa kenarın toplamı: 8 + 5 = 13 m². — ✘ `E_ADD_SIDES`
@@ -52,6 +53,7 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 - Etkileşim (cevap anahtarı):
   - **Çim siparişi (m²)** · `alan` [order]: p1 → **84** · tuzak: 38 `E_PERIMETER`; 19 `E_ADD_SIDES`
   - **Döndürünce** · `secim` [rotate] · nesne `parsel`
+    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
     - a) Sıra sayısı 7'den 12'ye çıktığı için alan büyür; artık 12 × 12 = 144 m² olur. — ✘ `E_CALC`
     - b) Alan aynı kalır: 12 sıra × 7 kare = 7 sıra × 12 kare = 84 m². — ✔
     - c) Döndürünce çit uzar, alan da çite göre 38 m²'ye iner. — ✘ `E_PERIMETER`
@@ -73,7 +75,8 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_PERIMETER` (doğru `rect(11,4)`)
     - Sarı Kask (44): 4 sıra, her sırada 11 kare: 4 × 11 = 44 m².
     - Mavi Kask (30): Kenarları dolaştım: 11 + 4 + 11 + 4 = 30 m².
-  - **Neden hatalı?** · `secim` [inspect] · nesne `siparis_fisi`
+  - **Neden hatalı?** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Mavi Kask sadece iki kenarı toplamalıydı: 11 + 4 = 15 m². — ✘ `E_ADD_SIDES`
     - b) Mavi Kask çevreyi buldu; alan parselin içini kaplayan 44 karedir. — ✔
     - c) Mavi Kask doğru; dört kenarı da saymak alanı eksiksiz verir, 30 m². — ✘ `E_PERIMETER`
@@ -92,7 +95,8 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 - Adımlar: Alanı sipariş et. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
   - **Karo siparişi (m²)** · `alan` [order]: p1 → **120** · tuzak: 46 `E_PERIMETER`; 23 `E_ADD_SIDES`; 105 `E_CALC`
-  - **Gerekçe** · `secim` [order] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Sahanın dört kenarı toplanır; çizgiler sahayı çevreler. — ✘ `E_PERIMETER`
     - b) Uzun kenar ile kısa kenar toplanır: bir sıra ve bir sütun yeter, 23 m². — ✘ `E_ADD_SIDES`
     - c) 8 sıra var, her sırada 15 karo: 8 × 15 = 120. — ✔
@@ -111,7 +115,8 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 - Adımlar: Sıraları yerleştir. → Kaç karo gerektiğini bul. → Öneriyi gerekçeyle değerlendir.
 - Etkileşim (cevap anahtarı):
   - **Karo sıraları** · `doseme` [lay_rows]: 8 sıra × 9 → **72**
-  - **Öneri** · `secim` [order] _(gerekçe)_ · nesne `mimar_notu`
+  - **Öneri** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Öneri doğru; 34 karo kenarlara dizilince zemin örtülür. — ✘ `E_PERIMETER`
     - b) Öneri yanlış: 34 karo yalnız kenarları dolaşır, zemin 8 × 9 = 72 karo ister. — ✔
     - c) Öneri eksik; bir kenara 9, diğerine 8 karo koyunca 17 karo yeter. — ✘ `E_ADD_SIDES`
@@ -128,17 +133,19 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_EXTRA_DATA, 
 ### 007 · Fırın Bahçesinin Ölçü Etiketleri · Model (Ayla gösterir) · Sipariş Defteri · kasaba
 
 - Beceri: Gerçek yaşam probleminde alanla ilgili bileşenleri (kenarlar, birim) gereksiz verilerden ayırma (bileşen 2a, 3a, 3b, 3c)
-- Soru: Fırın bahçesine çim serilecek. Ayla parselde dört etiket gösteriyor: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: "Çim zemini kaplar; bana yalnız tabanı kaplayan ölçüler lazım." Gerekli etiketleri seç, sonra sipariş fişini seç.
+- Soru: Fırın bahçesine çim serilecek. Ayla parselde dört etiket gösteriyor: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: "Çim zemini kaplar; bana yalnız tabanı kaplayan ölçüler lazım." Gerekli etiketleri seç, sonra kamyona doğru yükü yükle.
 - Kasabada (`tag`): Parselin üstünde dört ölçü etiketi asılıdır; Ayla gerekli etiketlere dokununca etiketler yeşil yanar, gereksizler (ağaç boyu, eski çit) soluklaşır.
 - Parseller: p1: 10 × 6 dikdörtgen
-- Adımlar: Gerekli ölçü etiketlerine dokun. → Doğru sipariş fişini seç.
+- Adımlar: Gerekli ölçü etiketlerine dokun. → Kamyona doğru yükü yükle.
 - Etkileşim (cevap anahtarı):
   - **Gerekli etiketler** · `coklu_secim` [tag] · nesne `olcu_etiketi`
+    - _dünyada: Dokunulan ölçü etiketi parsel kenarında yanar ve Döşeme Arabası'na yüklenir._
     - a) Uzun kenar 10 m — ✔
     - b) Kısa kenar 6 m — ✔
     - c) Eski çit 32 m — ✘ `E_EXTRA_DATA`
     - ç) Ağaç boyu 4 m — ✘ `E_EXTRA_DATA`
-  - **Sipariş fişi** · `secim` [order] · nesne `siparis_fisi`
+  - **Sipariş fişi** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Çim: 60 m — ✘ `E_UNIT_NAME`
     - b) Çim: 60 m² — ✔
     - c) Çim: 32 m² — ✘ `E_PERIMETER`
@@ -159,6 +166,7 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_EXTRA_DATA, 
 - Adımlar: Gerekli etiketleri seç. → Alanı sipariş et. → Problemi kendi sözlerinle anlat.
 - Etkileşim (cevap anahtarı):
   - **Gerekli etiketler** · `coklu_secim` [tag] · nesne `olcu_etiketi`
+    - _dünyada: Dokunulan ölçü etiketi parsel kenarında yanar ve Döşeme Arabası'na yüklenir._
     - a) Zemin uzunluğu 14 m — ✔
     - b) Tente yüksekliği 3 m — ✘ `E_EXTRA_DATA`
     - c) Zemin genişliği 5 m — ✔
@@ -174,13 +182,14 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_EXTRA_DATA, 
 
 ### 009 · Kreş Bahçesinin Sipariş Fişi · Azalan yardım · Sipariş Defteri · kasaba
 
-- Beceri: Bileşenler arasındaki ilişkiyi (alan = uzun kenar × kısa kenar) doğru kuran sipariş fişini seçip hesaplama (bileşen 2a, 3a, 3b, 3c)
-- Soru: Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce ilişkiyi doğru kuran fişi seç, sonra alanı yaz.
-- Kasabada (`order`): Sipariş Defteri'nde üç hazır fiş vardır; öğrenci birini parsele sürükler, fiş doğruysa kauçuk zemin parsele yayılır, yanlışsa duvarın yüzüne tırmanır.
+- Beceri: Bileşenler arasındaki ilişkiyi (alan = uzun kenar × kısa kenar) doğru kuran yükü kamyona yükleyerek seçip hesaplama (bileşen 2a, 3a, 3b, 3c)
+- Soru: Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce ilişkiyi doğru kuran yükü kamyona yükle, sonra alanı yaz.
+- Kasabada (`order`): Depoda üç kamyon farklı yüklerle bekler; öğrenci birini parsele yollar, yük doğruysa kauçuk zemin parsele yayılır, yanlışsa duvarın yüzüne tırmanır.
 - Parseller: p1: 13 × 6 dikdörtgen
-- Adımlar: İlişkiyi doğru kuran fişi seç. → Alanı yaz.
+- Adımlar: İlişkiyi doğru kuran yükü kamyona yükle. → Alanı yaz.
 - Etkileşim (cevap anahtarı):
-  - **İlişki fişi** · `secim` [place] · nesne `siparis_fisi`
+  - **İlişki fişi** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Alan = uzun kenar × duvar yüksekliği — ✘ `E_EXTRA_DATA`
     - b) Alan = uzun kenar × kısa kenar — ✔
     - c) Alan = 2 × (uzun kenar + kısa kenar) — ✘ `E_PERIMETER`
@@ -194,15 +203,16 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_EXTRA_DATA, 
 ### 010 · Çiçek Tarhında Yol Payı · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Gereksiz veriyi çarpıma katan hatalı çözümü bulma ve birim yazımını denetleme (bileşen 2a, 3a, 3b, 3c)
-- Soru: Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra doğru sipariş satırını seç.
+- Soru: Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra kamyona doğru yükü yükle.
 - Kasabada (`inspect`): İki fiş masaya konur; hatalı fiş seçilince tarhın kenarındaki 2 m'lik yol da toprağa gömülür ve fazladan toprak yığını belirir.
 - Parseller: p1: 16 × 3 dikdörtgen
-- Adımlar: İki fişi karşılaştır. → Hatalı fişi seç. → Doğru sipariş satırını seç.
+- Adımlar: İki fişi karşılaştır. → Hatalı fişi seç. → Kamyona doğru yükü yükle.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_EXTRA_DATA` (doğru `rect(16,3)`)
     - Sarı Kask (48): 3 sıra × 16 kare = 48 m².
     - Mavi Kask (96): 16 × 3 = 48, yol 2 m olduğu için 48 × 2 = 96 m².
-  - **Sipariş satırı** · `secim` [order] · nesne `siparis_fisi`
+  - **Sipariş satırı** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Toprak: 48 m — ✘ `E_UNIT_NAME`
     - b) Toprak: 96 m² — ✘ `E_EXTRA_DATA`
     - c) Toprak: 48 m² — ✔
@@ -221,12 +231,14 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_EXTRA_DATA, 
 - Adımlar: Gerekli etiketleri seç. → Alanı sipariş et. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
   - **Gerekli etiketler** · `coklu_secim` [tag] · nesne `olcu_etiketi`
+    - _dünyada: Dokunulan ölçü etiketi parsel kenarında yanar ve Döşeme Arabası'na yüklenir._
     - a) Eski çit 46 m — ✘ `E_EXTRA_DATA`
     - b) 17 m — ✔
     - c) Kaydırak 3 m — ✘ `E_EXTRA_DATA`
     - ç) 6 m — ✔
   - **Zemin siparişi (m²)** · `alan` [order]: p1 → **102** · tuzak: 46 `E_PERIMETER`; 306 `E_EXTRA_DATA`
-  - **Gerekçe** · `secim` [tag] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Çit kenarı dolaşır, kaydırak dik durur; zemini yalnız 17 m ile 6 m kaplar. — ✔
     - b) Çit gerekli: 46 m'lik çit zemini sardığı için alan 46 m² olur. — ✘ `E_PERIMETER`
     - c) Kaydırak gerekli; zemin 3 kat yüksek düşünülüp 306 m² sipariş edilir. — ✘ `E_EXTRA_DATA`
@@ -244,6 +256,7 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_EXTRA_DATA, 
 - Adımlar: Gerekli ölçüleri seç. → Parke alanını yaz. → Çözümünü kendi sözlerinle anlat.
 - Etkileşim (cevap anahtarı):
   - **Gerekli ölçüler** · `coklu_secim` [tag] · nesne `olcu_etiketi`
+    - _dünyada: Dokunulan ölçü etiketi parsel kenarında yanar ve Döşeme Arabası'na yüklenir._
     - a) Zemin 5 m — ✔
     - b) Tavan 3 m — ✘ `E_EXTRA_DATA`
     - c) Pencere 2 m — ✘ `E_EXTRA_DATA`
@@ -285,7 +298,8 @@ _tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_ADD_SIDES, E_INVE
 - Adımlar: Eksik kenarı bul. → Neden bölme? → Alanı kontrol et.
 - Etkileşim (cevap anahtarı):
   - **Eksik kenar (m)** · `sayi` [resize]: **7** (`63 // 9`) · tuzak: 54 `E_INVERSE`
-  - **Neden bölme?** · `secim` [resize] · nesne `mimar_notu`
+  - **Neden bölme?** · `secim` [stamp] · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Alandan bilinen kenar çıkarılır; geriye kalan diğer kenardır, 54 m. — ✘ `E_INVERSE`
     - b) 9 × ? = 63 sorusunu bölme çözer: 63 ÷ 9 = 7. — ✔
     - c) Parselin çevresi 63 olsun diye kenarlar 63'ü dörde bölerek bulunur. — ✘ `E_PERIMETER`
@@ -323,7 +337,8 @@ _tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_ADD_SIDES, E_INVE
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_INVERSE` (doğru `72 // 6`)
     - Sarı Kask (66): Alan 72, kenar 6; 72 − 6 = 66 m.
     - Mavi Kask (12): 6 × ? = 72; 72 ÷ 6 = 12 m.
-  - **Neden?** · `secim` [inspect] · nesne `siparis_fisi`
+  - **Neden?** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Sarı Kask çıkarma yaptı; 6 × 66 = 396 eder, 72 değil. Bölme gerekir. — ✔
     - b) Mavi Kask yanlış: 12 m çok kısa, ek 66 m olmalı. — ✘ `E_INVERSE`
     - c) İkisi de yanlış; alan iki kenarın toplamı olduğundan 72 − 6 doğru yol olsa da 66 eksik. — ✘ `E_ADD_SIDES`
@@ -344,7 +359,8 @@ _tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_ADD_SIDES, E_INVE
 - Etkileşim (cevap anahtarı):
   - **Derinlik (m)** · `sayi` [resize]: **13** (`91 // 7`) · tuzak: 84 `E_INVERSE`
   - **Kontrol (m²)** · `alan` [order]: p1 → **91**
-  - **Gerekçe** · `secim` [resize] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) 91'den cepheyi çıkarınca derinlik kalır: 84 m. — ✘ `E_INVERSE`
     - b) 7 × ? = 91 olduğundan 91 ÷ 7 = 13; kontrol: 7 × 13 = 91. — ✔
     - c) Derinlik cephenin yarısıdır çünkü pazarlar dar olur. — ✘ `E_INVERSE`
@@ -362,7 +378,8 @@ _tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_ADD_SIDES, E_INVE
 - Etkileşim (cevap anahtarı):
   - **Eksik kenar (m)** · `sayi` [resize]: **8** (`96 // 12`) · tuzak: 84 `E_INVERSE`; 48 `E_INVERSE`
   - **Kontrol (m²)** · `alan` [order]: p1 → **96**
-  - **Gerekçe** · `secim` [order] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Zeminin alanı yarıya bölünür, çünkü iki kenar vardır: 48 m. — ✘ `E_INVERSE`
     - b) Kenarlar 96'yı paylaşır: 96 − 12 = 84 m. — ✘ `E_INVERSE`
     - c) 12 × 8 = 96 olduğu için eksik kenar 96 ÷ 12 = 8 m. — ✔
@@ -424,7 +441,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
 - Parseller: p1: U: 12 × 8, girinti 4 × 5 (soldan 4)
 - Adımlar: Tahmin aralığını seç. → Kesimi seç. → Alanı yaz.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 60–80 m² — ✔
     - b) 80–100 m² — ✘ `E_ESTIMATE`
     - c) 10–30 m² — ✘ `E_ESTIMATE`
@@ -452,7 +470,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_OVERLAP` (doğru `A('p1')`)
     - Sarı Kask (57): Yatay kesim: 9 × 5 = 45 ve 4 × 3 = 12; 45 + 12 = 57 m².
     - Mavi Kask (77): Alttaki 9 × 5 = 45 ve soldaki 4 × 8 = 32; 45 + 32 = 77 m².
-  - **Tahmin kontrolü** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin kontrolü** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 77 iyi bir sonuç; L parsel büyük olduğu için 9 × 8'den de büyük olabilir. — ✘ `E_ESTIMATE`
     - b) Parsel 9 × 8 = 72'lik dikdörtgenin içinde; 77 ondan büyük olamaz. — ✔
     - c) Tahmine gerek yok; iki fiş farklıysa büyük olan doğrudur. — ✘ `E_ESTIMATE`
@@ -470,7 +489,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
 - Parseller: p1: L: 11 × 9, eksik köşe 6 × 4
 - Adımlar: Tahmin et. → Kes. → Alanı yaz. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 40–60 m² — ✘ `E_ESTIMATE`
     - b) 60–80 m² — ✔
     - c) 80–100 m² — ✘ `E_ESTIMATE`
@@ -479,7 +499,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
     - Dikey kesim (soldan 6 m) — ✘ `E_BAD_CUT`
     - 11 × 5 ile 5 × 9 birlikte — ✘ `E_OVERLAP`
   - **Alan (m²)** · `sayi` [order]: **75** (`rect(11,5) + rect(5,4)`) · tuzak: 99 `E_BOUNDING_BOX`; 55 `E_PIECE_ONLY`; 100 `E_OVERLAP`
-  - **Gerekçe** · `secim` [order] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) 75, 11 × 9 = 99'dan eksik köşe (24) kadar küçük ve tahmin aralığında. — ✔
     - b) 75 makul çünkü iki parçadan büyüğü 55'tir ve sonuç ona yakın olmalı. — ✘ `E_PIECE_ONLY`
     - c) Sonuç 100 olmalı; parçalar ne kadar çoksa alan o kadar büyük olur. — ✘ `E_OVERLAP`
@@ -504,7 +525,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
     - Dikey kesim (soldan 4 m) — ✔ parçalar [[4, 6], [3, 4]]
     - Kesmeden 7 × 6 — ✘ `E_BOUNDING_BOX`
   - **Halı (m²)** · `sayi` [order]: **36** (`rect(4,6) + rect(3,4)`) · tuzak: 42 `E_BOUNDING_BOX`; 24 `E_PIECE_ONLY`
-  - **Gerekçe** · `secim` [order] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Mutfak bölümü de salonun içinde sayılır; 7 × 6 = 42 m² halı alınır. — ✘ `E_BOUNDING_BOX`
     - b) İki parça 24 + 12 = 36; mutfak payı 6 m² dışarıda kalır. — ✔
     - c) Büyük parça yeter; küçük parçaya halı gerekmez, 24 m² alınır. — ✘ `E_PIECE_ONLY`
@@ -523,12 +545,13 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
 
 - Beceri: İçinde havuz olan parkta çim alanını bütün − havuz ile bulma ve sonucu kontrol etme (bileşen 3a, 3c, 3d, 3e, 3f)
 - Soru: Ayla 12 m × 9 m'lik parkın ortasına 4 m × 3 m'lik havuz koyuyor: "Havuzun üstü çim olmaz. Önce bütün parkı, sonra havuzu hesaplar, çıkarırım." Çim siparişini yaz, sonra Ayla'nın kontrolünü seç.
-- Kasabada (`place`): Ayla Havuz Vinci'yle 4 × 3'lük havuzu parkın ortasına indirir; havuzun altındaki 12 kare çimden silinir ve sayaç 108'den 96'ya düşer.
+- Kasabada (`fly`): Ayla Havuz Vinci'yle 4 × 3'lük havuzu parkın ortasına indirir; havuzun altındaki 12 kare çimden silinir ve sayaç 108'den 96'ya düşer. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar.
 - Parseller: p1: 12 × 9, havuz 4 × 3
 - Adımlar: Çim alanını yaz. → Kontrolü seç.
 - Etkileşim (cevap anahtarı):
   - **Çim (m²)** · `alan` [order]: p1 → **96** · tuzak: 108 `E_HOLE_IGNORED`; 120 `E_HOLE_ADDED`
-  - **Kontrol** · `secim` [place] · nesne `mimar_notu`
+  - **Kontrol** · `secim` [fly] · nesne `kontrol_dronu`
+    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
     - a) Çim ile havuzun farkı bütün parkı verir: 96 − 12 = 84. — ✘ `E_HOLE_ADDED`
     - b) Çim + havuz = bütün park: 96 + 12 = 108 = 12 × 9. — ✔
     - c) Kontrol gerekmez; havuz küçük olduğu için 108 m² sipariş edilir. — ✘ `E_HOLE_IGNORED`
@@ -559,12 +582,13 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
 
 - Beceri: Çim olmayan iki bölümü (havuz ve büfe) bütün alandan çıkarma (bileşen 3a, 3c, 3d, 3e, 3f)
 - Soru: Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul ve kontrolünü seç.
-- Kasabada (`place`): Öğrenci havuzu ve 3 × 3'lük büfeyi parka yerleştirir; ikisinin altındaki çim kareleri tek tek silinir.
+- Kasabada (`fly`): Öğrenci havuzu ve 3 × 3'lük büfeyi parka yerleştirir; ikisinin altındaki çim kareleri tek tek silinir. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar.
 - Parseller: p1: 15 × 8, havuz 5 × 2
 - Adımlar: Çim alanını hesapla. → Kontrolü seç.
 - Etkileşim (cevap anahtarı):
   - **Çim (m²)** · `sayi` [order]: **101** (`rect(15,8) - rect(5,2) - rect(3,3)`) · tuzak: 110 `E_HOLE_IGNORED`; 139 `E_HOLE_ADDED`
-  - **Kontrol** · `secim` [place] · nesne `mimar_notu`
+  - **Kontrol** · `secim` [fly] · nesne `kontrol_dronu`
+    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
     - a) 101 + 10 + 9 = 120 = 15 × 8; çim, havuz ve büfe bütünü verir. — ✔
     - b) 101 + 10 = 111 = bütün; büfe zaten çimin üstünde durur. — ✘ `E_HOLE_IGNORED`
     - c) 101 − 19 = 82 bütünü verir; çıkarma ile kontrol edilir. — ✘ `E_HOLE_ADDED`
@@ -585,7 +609,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_HOLE_ADDED` (doğru `A('p1')`)
     - Sarı Kask (178): 13 × 11 = 143, gölet 7 × 5 = 35; 143 + 35 = 178 m².
     - Mavi Kask (108): 13 × 11 = 143, gölet 35; 143 − 35 = 108 m².
-  - **Kontrol yolu** · `secim` [inspect] · nesne `mimar_notu`
+  - **Kontrol yolu** · `secim` [fly] · nesne `kontrol_dronu`
+    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
     - a) Göletin çevresine çim döşenir, o yüzden göleti eklemek doğrudur. — ✘ `E_HOLE_ADDED`
     - b) İki fiş de aynı yolu izlediği için ikisi de kabul edilir. — ✘ `E_HOLE_IGNORED`
     - c) Çim, parkın bir parçasıdır; 178, parkın 143'lük alanını aşamaz. — ✔
@@ -599,16 +624,18 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
 
 - Beceri: Havuzlu parkta tahmin, hesap ve kontrolü yardımsız yapma (bileşen 3a, 3c, 3d, 3e, 3f)
 - Soru: Spor parkı 16 m × 12 m; ortasında 8 m × 6 m yüzme havuzu var. Tahmin aralığını seç, çim alanını yaz ve sonucunu nasıl kontrol ettiğini seç.
-- Kasabada (`place`): Öğrenci havuzu parkın ortasına indirir; doğru siparişte çim havuzun çevresine yayılır, havuza su dolar.
+- Kasabada (`fly`): Öğrenci havuzu parkın ortasına indirir; doğru siparişte çim havuzun çevresine yayılır, havuza su dolar. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar.
 - Parseller: p1: 16 × 12, havuz 8 × 6
 - Adımlar: Tahmin et. → Çim alanını yaz. → Kontrolünü seç.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 160–200 m² — ✘ `E_ESTIMATE`
     - b) 120–160 m² — ✔
     - c) 200–240 m² — ✘ `E_HOLE_ADDED`
   - **Çim (m²)** · `alan` [order]: p1 → **144** · tuzak: 192 `E_HOLE_IGNORED`; 240 `E_HOLE_ADDED`
-  - **Kontrol** · `secim` [place] _(gerekçe)_ · nesne `mimar_notu`
+  - **Kontrol** · `secim` [fly] _(gerekçe)_ · nesne `kontrol_dronu`
+    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
     - a) 144 + 192 = 336; çim ile park toplanınca kontrol edilir. — ✘ `E_HOLE_ADDED`
     - b) 144 + 48 = 192 = 16 × 12; çim ile havuz bütün parkı verir. — ✔
     - c) 144, 192'den küçük olduğu için kesin doğrudur, başka kontrol gerekmez. — ✘ `E_HOLE_IGNORED`
@@ -622,12 +649,13 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
 
 - Beceri: Spor salonu bağlamında ortadaki minder alanını çıkararak parke alanını bulma (bileşen 3a, 3c, 3d, 3e, 3f)
 - Soru: Bir spor salonunun zemini 20 m × 12 m. Ortadaki 6 m × 4 m'lik bölüm minderle kaplı kalacak, geri kalanına parke döşenecek. Parke alanını bul ve kontrolünü seç.
-- Kasabada (`place`): Proje Masası'nda salon maketi açılır; öğrenci minder parçasını maketin ortasına koyar, altındaki parke çıtaları kalkar.
+- Kasabada (`fly`): Proje Masası'nda salon maketi açılır; öğrenci minder parçasını maketin ortasına koyar, altındaki parke çıtaları kalkar. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar.
 - Parseller: p1: 20 × 12, havuz 6 × 4
 - Adımlar: Parke alanını yaz. → Kontrolünü seç.
 - Etkileşim (cevap anahtarı):
   - **Parke (m²)** · `alan` [order]: p1 → **216** · tuzak: 240 `E_HOLE_IGNORED`; 264 `E_HOLE_ADDED`
-  - **Kontrol** · `secim` [place] _(gerekçe)_ · nesne `mimar_notu`
+  - **Kontrol** · `secim` [fly] _(gerekçe)_ · nesne `kontrol_dronu`
+    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
     - a) 216 + 24 = 240 = 20 × 12; parke ile minder bütün zemini verir. — ✔
     - b) 216 + 240 = 456; iki alan toplanarak kontrol edilir. — ✘ `E_HOLE_ADDED`
     - c) Minder de zemindir; 240 m² parke alınırsa kontrol gerekmez. — ✘ `E_HOLE_IGNORED`
@@ -650,12 +678,14 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
 - Adımlar: Etiketleri seç. → Alanı yaz. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
   - **Gerekli etiketler** · `coklu_secim` [tag] · nesne `olcu_etiketi`
+    - _dünyada: Dokunulan ölçü etiketi parsel kenarında yanar ve Döşeme Arabası'na yüklenir._
     - a) 18 m — ✔
     - b) Fıskiye 2 m — ✘ `E_EXTRA_DATA`
     - c) 7 m — ✔
     - ç) Eski çit 50 m — ✘ `E_EXTRA_DATA`
   - **Çim (m²)** · `alan` [order]: p1 → **126** · tuzak: 50 `E_PERIMETER`; 25 `E_ADD_SIDES`
-  - **Gerekçe** · `secim` [tag] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Çit bahçeyi sardığı için alan çit kadardır: 50 m². — ✘ `E_PERIMETER`
     - b) Çim zemini kaplar: 7 sıra × 18 = 126; çit ve fıskiye zemin değil. — ✔
     - c) Bir kenara 18, ötekine 7 kare dizilir; 25 m² yeter. — ✘ `E_ADD_SIDES`
@@ -675,7 +705,8 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
 - Etkileşim (cevap anahtarı):
   - **Eksik kenar (m)** · `sayi` [resize]: **6** (`84 // 14`) · tuzak: 70 `E_INVERSE`; 42 `E_INVERSE`
   - **Kontrol (m²)** · `alan` [order]: p1 → **84**
-  - **Gerekçe** · `secim` [resize] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) Alan yarıya bölünür; iki kenar alanı paylaşır, 42 m. — ✘ `E_INVERSE`
     - b) 14 × 6 = 84 olduğu için eksik kenar 84 ÷ 14 = 6. — ✔
     - c) 84 − 14 = 70; kalan sayı diğer kenardır. — ✘ `E_INVERSE`
@@ -691,7 +722,8 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
 - Parseller: p1: L: 12 × 10, eksik köşe 5 × 6
 - Adımlar: Tahmin et. → Kes. → Alanı yaz. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 80–100 m² — ✔
     - b) 100–120 m² — ✘ `E_ESTIMATE`
     - c) 120–130 m² — ✘ `E_BOUNDING_BOX`
@@ -700,7 +732,8 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
     - Dikey kesim (soldan 5 m) — ✘ `E_BAD_CUT`
     - 12 × 4 ile 7 × 10 birlikte — ✘ `E_OVERLAP`
   - **Alan (m²)** · `sayi` [order]: **90** (`rect(7,10) + rect(5,4)`) · tuzak: 120 `E_BOUNDING_BOX`; 70 `E_PIECE_ONLY`
-  - **Gerekçe** · `secim` [order] _(gerekçe)_ · nesne `mimar_notu`
+  - **Gerekçe** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
+    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
     - a) 90, en büyük parça 70'e eşit olmalı; 20 fazla yazılmış. — ✘ `E_PIECE_ONLY`
     - b) Sonuç 120 olmalı; eksik köşe yine arsanın sahibine aittir. — ✘ `E_BOUNDING_BOX`
     - c) 90 = 120 − 30; bütünden eksik köşeyi çıkarınca da aynı sonuç. — ✔
@@ -716,12 +749,13 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
 
 - Beceri: Havuzlu parkta çim alanını bulup kontrol etme (bileşen 3a, 3c, 3d, 3e, 3f)
 - Soru: Açılış günü, akşam: kuğulu park 17 m × 9 m; ortasında 5 m × 3 m gölet var. Çim alanını yaz ve kontrolünü seç.
-- Kasabada (`place`): Akşam üstü gölet parka indirilir; doğru siparişte kuğu maketleri göletin üstünde süzülür, çim kenara kadar yayılır.
+- Kasabada (`fly`): Akşam üstü gölet parka indirilir; doğru siparişte kuğu maketleri göletin üstünde süzülür, çim kenara kadar yayılır. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar.
 - Parseller: p1: 17 × 9, havuz 5 × 3
 - Adımlar: Çim alanını yaz. → Kontrolünü seç.
 - Etkileşim (cevap anahtarı):
   - **Çim (m²)** · `alan` [order]: p1 → **138** · tuzak: 153 `E_HOLE_IGNORED`; 168 `E_HOLE_ADDED`
-  - **Kontrol** · `secim` [place] _(gerekçe)_ · nesne `mimar_notu`
+  - **Kontrol** · `secim` [fly] _(gerekçe)_ · nesne `kontrol_dronu`
+    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
     - a) 138 − 15 = 123 parkı verir; kontrol için gölet çıkarılır. — ✘ `E_HOLE_ADDED`
     - b) 138, 153'ten küçük olduğundan kontrol tamamdır. — ✘ `E_HOLE_IGNORED`
     - c) 138 + 15 = 153 = 17 × 9; çim ve gölet parkın tamamı. — ✔
@@ -765,6 +799,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 - Etkileşim (cevap anahtarı):
   - **Çerçeveyi kapla** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 1 çerçeve → **100** · tuzak: 10 `E_UNIT_LENGTH`
   - **Ayla'nın ilişkisi** · `secim` [lay_tiles] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 1 m = 10 dm olduğu için 1 m² = 10 dm². — ✘ `E_UNIT_LENGTH`
     - b) 1 m² = 10 × 10 = 100 dm². — ✔
     - c) 1 m² = 1000 dm²; her yönde 10 kat, bir de derinlik var. — ✘ `E_UNIT_LENGTH`
@@ -782,6 +817,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 - Etkileşim (cevap anahtarı):
   - **Mozaik** · `karo` [lay_tiles]: 1 dm kenara 10 × 1 cm, 1 çerçeve → **100** · tuzak: 10 `E_UNIT_LENGTH`
   - **İlişki** · `secim` [lay_tiles] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 1 dm = 10 cm, ama 1 dm² = 100 cm². — ✔
     - b) 1 dm = 10 cm olduğundan 1 dm² = 10 cm²; birimler hep 10'ar değişir. — ✘ `E_UNIT_LENGTH`
     - c) Alanda birimler 20 kat değişir: iki kenar 10 + 10. — ✘ `E_UNIT_LENGTH`
@@ -800,6 +836,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Bir çerçeve (karo)** · `sayi` [lay_tiles]: **100** (`10 * 10`) · tuzak: 10 `E_UNIT_LENGTH`
   - **Üç çerçeve** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 3 çerçeve → **300** · tuzak: 30 `E_UNIT_LENGTH`; 3000 `E_UNIT_LENGTH`
   - **Neden?** · `secim` [lay_tiles] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 3 m = 30 dm olduğu için her bölüme 10, toplam 30 karo yeter. — ✘ `E_UNIT_LENGTH`
     - b) Her m² 1000 dm²; 3 m² için 3000 karo. — ✘ `E_UNIT_LENGTH`
     - c) Her m² 100 dm²; 3 m² = 300 dm², yani 300 karo. — ✔
@@ -833,6 +870,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 - Etkileşim (cevap anahtarı):
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 5 çerçeve → **500** · tuzak: 50 `E_UNIT_LENGTH`
   - **Gerekçe** · `secim` [lay_tiles] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 5 m = 50 dm eder; o hâlde her kenara bir karo, toplam 50 karo gerekir. — ✘ `E_UNIT_LENGTH`
     - b) 1 m² 10 sıra × 10 karodur; 5 bölüm 5 × 100 = 500. — ✔
     - c) Karo küçüldükçe sayı azalır; 5 karo yeter. — ✘ `E_UNIT_LENGTH`
@@ -849,6 +887,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 - Etkileşim (cevap anahtarı):
   - **Fotoğraflar** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 2 çerçeve → **200** · tuzak: 20 `E_UNIT_LENGTH`
   - **Gerekçe** · `secim` [lay_tiles] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) İki pano, her biri 10 dm uzun; toplam 20 fotoğraf. — ✘ `E_UNIT_LENGTH`
     - b) İki pano 2 m² eder; 2 m² = 2000 dm² olduğundan 2000 fotoğraf. — ✘ `E_UNIT_LENGTH`
     - c) Her pano 10 × 10 = 100 dm²; iki pano 200 dm², yani 200 fotoğraf. — ✔
@@ -870,6 +909,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 - Etkileşim (cevap anahtarı):
   - **Tabela (cm²)** · `donusum` [ladder]: 4 m² → **40000** cm² · tuzak: 400 `E_UNIT_LENGTH`
   - **Kural** · `secim` [ladder] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) Her basamakta × 10: 4 → 40 → 400 cm². — ✘ `E_UNIT_LENGTH`
     - b) Her basamakta × 100: 4 → 400 → 40000 cm². — ✔
     - c) Küçük birime inerken bölünür: 4 m² küçük bir sayıya döner. — ✘ `E_UNIT_DIRECTION`
@@ -887,6 +927,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 - Adımlar: 1 km² kaç m²? → 3 km²'yi çevir.
 - Etkileşim (cevap anahtarı):
   - **1 km²** · `secim` [ladder] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 1000 m²; çünkü 1 km = 1000 m. — ✘ `E_UNIT_LENGTH`
     - b) 1000 × 1000 = 1000000 m²; kenar iki yönde 1000 m. — ✔
     - c) 100 m²; çünkü alan birimleri her basamakta hep 100 kat değişir. — ✘ `E_UNIT_LENGTH`
@@ -904,6 +945,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 - Adımlar: Yönü seç. → Sonucu yaz.
 - Etkileşim (cevap anahtarı):
   - **Yön** · `secim` [ladder] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) Yukarı: dm² büyük birim, sayı 100'e bölünür. — ✔
     - b) Aşağı: dm²'ye geçerken sayı 100 ile çarpılır. — ✘ `E_UNIT_DIRECTION`
     - c) Yukarı: sayı 10'a bölünür. — ✘ `E_UNIT_LENGTH`
@@ -940,6 +982,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 - Etkileşim (cevap anahtarı):
   - **70000 mm² (cm²)** · `donusum` [ladder]: 70000 mm² → **700** cm² · tuzak: 7000 `E_UNIT_LENGTH`; 7000000 `E_UNIT_DIRECTION`
   - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 70000 mm² = 700 cm², 6 dm² = 600 cm²; birinci bez büyük. — ✔
     - b) 6 dm² büyük; dm² büyük birim olduğu için her zaman kazanır. — ✘ `E_UNIT_MIX`
     - c) 70000, 6'dan büyük sayı olduğu için birinci bez çok daha büyüktür; birim önemsiz. — ✘ `E_UNIT_MIX`
@@ -958,6 +1001,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 - Etkileşim (cevap anahtarı):
   - **Fark (m²)** · `sayi` [ladder]: **500000** (`conv(2,'km2','m2') - 1500000`) · tuzak: 1499998 `E_UNIT_MIX`
   - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) Buğday tarlası büyük; 1500000 sayısı 2'den çok büyük. — ✘ `E_UNIT_MIX`
     - b) 2 km² = 2000000 m²; mısır tarlası 500000 m² büyük. — ✔
     - c) 2 km² = 2000 m²; buğday tarlası 1498000 m² büyük. — ✘ `E_UNIT_LENGTH`
@@ -995,6 +1039,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
 - Adımlar: Kazığı seç. → Kaydır. → Alanı yaz.
 - Etkileşim (cevap anahtarı):
   - **Yükseklik kazığı** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) 10 m'lik eğik kenar — ✘ `E_SLANT_SIDE`
     - b) Tabana dik 6 m'lik kazık — ✔
     - c) Taban ile eğik kenarın toplamı 20 m — ✘ `E_ADD_SIDES`
@@ -1017,6 +1062,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
   - **Kaydır** · `kaydir` [shear]: p1 → taban 12, yükseklik 3
   - **Alan (m²)** · `alan` [order]: p1 → **36** · tuzak: 60 `E_SLANT_SIDE`
   - **Kaydırmanın etkisi** · `secim` [shear] · nesne `parsel`
+    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
     - a) Kesilen üçgen atıldığı için alan biraz küçülür. — ✘ `E_SLANT_SIDE`
     - b) Dikdörtgen olunca alan 12 × 5 = 60 m²'ye çıkar. — ✘ `E_SLANT_SIDE`
     - c) Hiçbir parça eklenmez ya da atılmaz; alan 12 × 3 = 36 m² kalır. — ✔
@@ -1037,6 +1083,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
     - Sarı Kask (90): Taban 9, kenar 10: 9 × 10 = 90 m².
     - Mavi Kask (72): Kaydırdım: 9 × 8 = 72 m².
   - **Neden?** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Sarı Kask doğru; paralelkenarda iki komşu kenar çarpılır. — ✘ `E_SLANT_SIDE`
     - b) Sarı Kask eğik kenarı kullandı; kaydırınca dikdörtgenin yüksekliği 8 m olur. — ✔
     - c) İkisi de yanlış; taban ile iki kenarın toplamı 27 alınmalı. — ✘ `E_ADD_SIDES`
@@ -1057,6 +1104,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
   - **Kaydır** · `kaydir` [shear]: p1 → taban 13, yükseklik 12
   - **Alan (m²)** · `alan` [order]: p1 → **156** · tuzak: 169 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Yükseklik dik uzaklık 12 m; kaydırınca 13 × 12 = 156. — ✔
     - b) Bütün kenarlar 13 olduğu için alan 13 × 13 = 169 olur; avlu bir karedir. — ✘ `E_SLANT_SIDE`
     - c) Kenarlar eşitse alan kenarların toplamıdır: 52. — ✘ `E_PERIMETER`
@@ -1076,6 +1124,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
   - **Kaydır** · `kaydir` [shear]: p1 → taban 15, yükseklik 9
   - **Alan (m²)** · `alan` [order]: p1 → **135** · tuzak: 225 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Tarla eğik olduğu için alan 15 × 15'ten biraz fazladır. — ✘ `E_SLANT_SIDE`
     - b) Eğik kenar da 15 m olduğundan 15 × 15 = 225 m² ekilir. — ✘ `E_SLANT_SIDE`
     - c) Kaydırınca 15 × 9 dikdörtgen olur; 135 m². — ✔
@@ -1113,6 +1162,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SLANT_
 - Adımlar: Kazığı seç. → İkizi ekle. → Alanı yaz.
 - Etkileşim (cevap anahtarı):
   - **Yükseklik** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) 15 m'lik eğik kenar (sağda) — ✘ `E_SLANT_SIDE`
     - b) 13 m'lik kenar — ✘ `E_SLANT_SIDE`
     - c) Tepeden tabana dik 12 m — ✔
@@ -1135,6 +1185,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SLANT_
   - **İkiz** · `ikiz` [twin]: p1 → taban 12, yükseklik 5
   - **Alan (m²)** · `alan` [order]: p1 → **30** · tuzak: 60 `E_NO_HALF`; 78 `E_SLANT_SIDE`
   - **Çıkarım** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Dik üçgende 12 m'lik tabana ait yükseklik 5 m'lik dik kenarın kendisidir. — ✔
     - b) Yükseklik her zaman en uzun kenardır; burada 13 m. — ✘ `E_SLANT_SIDE`
     - c) Dik üçgen ikizle dikdörtgen olduğu için alan 12 × 5 = 60 m² kalır. — ✘ `E_NO_HALF`
@@ -1156,6 +1207,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SLANT_
     - Sarı Kask (96): Taban × yükseklik: 16 × 6 = 96 m².
     - Mavi Kask (48): İkizle paralelkenar 16 × 6 = 96; üçgen yarısı, 48 m².
   - **Neden?** · `secim` [twin] · nesne `parsel`
+    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
     - a) Sarı Kask doğru; üçgenin alanı taban × yüksekliktir. — ✘ `E_NO_HALF`
     - b) İkisi de yanlış; eğik kenar 10 ile 16 × 10 ÷ 2 = 80 alınmalı. — ✘ `E_SLANT_SIDE`
     - c) Sarı Kask paralelkenarı buldu; üçgen onun yarısı, 48 m². — ✔
@@ -1176,6 +1228,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SLANT_
   - **İkiz** · `ikiz` [twin]: p1 → taban 21, yükseklik 12
   - **Alan (m²)** · `alan` [order]: p1 → **126** · tuzak: 252 `E_NO_HALF`; 210 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) En uzun kenar 20 m yükseklik sayılır; 21 × 20 ÷ 2 = 210 m² eder. — ✘ `E_SLANT_SIDE`
     - b) İkizle 21 × 12 = 252'lik paralelkenar; üçgen yarısı, 126. — ✔
     - c) İkizle oluşan paralelkenarın tamamı alınır: 252. — ✘ `E_NO_HALF`
@@ -1195,6 +1248,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SLANT_
   - **İkiz panel** · `ikiz` [twin]: p1 → taban 10, yükseklik 12
   - **Cam (m²)** · `alan` [order]: p1 → **60** · tuzak: 120 `E_NO_HALF`; 65 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [twin] _(gerekçe)_ · nesne `parsel`
+    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
     - a) İki eş panel 10 × 12 = 120 m²'lik paralelkenar yapar; bir panel 60 m². — ✔
     - b) Panelin eğik kenarı 13 m olduğu için 10 × 13 ÷ 2 = 65 m². — ✘ `E_SLANT_SIDE`
     - c) Üçgen, paralelkenarın tamamıdır: 120 m². — ✘ `E_NO_HALF`
@@ -1217,6 +1271,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
 - Adımlar: Kazığı kaydır. → Yükseklikleri seç. → Toplam alanı yaz.
 - Etkileşim (cevap anahtarı):
   - **Yükseklikler** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Üçünün de yüksekliği 8 m: iki yol arasındaki dik uzaklık. — ✔
     - b) Her parselin yüksekliği kendi en uzun kenarıdır: 8, 10, 12. — ✘ `E_HEIGHT_PAIR`
     - c) Paralelkenarın yüksekliği 10, ötekiler 8 m. — ✘ `E_SLANT_SIDE`
@@ -1237,6 +1292,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
 - Adımlar: Kazığı seç. → Alanı yaz. → Öbür tabanla kontrol et.
 - Etkileşim (cevap anahtarı):
   - **15 m için kazık** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) 12 m'lik kazık — ✘ `E_HEIGHT_PAIR`
     - b) 4 m'lik kazık — ✔
     - c) 5 m'lik eğik kenar — ✘ `E_SLANT_SIDE`
@@ -1259,6 +1315,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
   - **Alan (m²)** · `alan` [order]: p1 → **35** · tuzak: 70 `E_NO_HALF`
   - **Kule lambası** · `genelleme` [lamp]: “Tabanları eşit ve aynı iki paralel yol arasında kalan üçgenlerin alanları eşittir.” → **her zaman**
   - **Neden?** · `secim` [lamp] · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) Tepe kayınca eğik kenarlar uzar, alan büyür. — ✘ `E_HEIGHT_PAIR`
     - b) Taban 10 m ve yükseklik hep 7 m kalır; alan 10 × 7 ÷ 2 = 35. — ✔
     - c) Tepe ortadayken alan en büyüktür, kenara kayınca küçülür. — ✘ `E_HEIGHT_PAIR`
@@ -1280,6 +1337,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
     - Sarı Kask (240): Uzun kenar ile uzun kazık: 20 × 12 = 240 m².
     - Mavi Kask (60): 5 m'lik kenarı taban aldım, ona ait kazık 12: 5 × 12 = 60 m².
   - **Neden?** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Sarı Kask doğru; en uzun kenar en uzun kazıkla çarpılır. — ✘ `E_HEIGHT_PAIR`
     - b) 12 m'lik kazık 5 m'lik kenara aittir; 20 m'lik taban 3 m ile çarpılır. — ✔
     - c) İkisi de yanlış; 20 × 5 = 100, kenarlar çarpılır. — ✘ `E_SLANT_SIDE`
@@ -1300,6 +1358,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
   - **Paralelkenar (m²)** · `alan` [order]: p1 → **90** · tuzak: 150 `E_SLANT_SIDE`
   - **Üçgen (m²)** · `alan` [order]: p2 → **90** · tuzak: 180 `E_NO_HALF`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) Üçgenin tabanı iki kat olduğu için alanı da iki kat, 180 m². — ✘ `E_NO_HALF`
     - b) Yükseklikler aynı 9 m; üçgenin tabanı 2 kat ama yarısı alındığı için alanlar eşit. — ✔
     - c) Paralelkenar büyük; eğik kenarı 15 m olduğu için 150 m². — ✘ `E_SLANT_SIDE`
@@ -1319,6 +1378,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
   - **Üçgen pano (m²)** · `alan` [order]: p1 → **30** · tuzak: 60 `E_NO_HALF`
   - **Paralelkenar pano (m²)** · `alan` [order]: p2 → **30** · tuzak: 78 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) İkisinin de yüksekliği 5 m; 12 × 5 ÷ 2 = 6 × 5 = 30. — ✔
     - b) Paralelkenar pano büyük; eğik kenarı 13 m olduğu için 78 m². — ✘ `E_SLANT_SIDE`
     - c) Üçgen pano büyük; tabanı daha uzun olduğu için 60 m². — ✘ `E_NO_HALF`
@@ -1341,6 +1401,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
 - Etkileşim (cevap anahtarı):
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 4 çerçeve → **400** · tuzak: 40 `E_UNIT_LENGTH`
   - **Gerekçe** · `secim` [lay_tiles] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 4 m = 40 dm; 40 karo. — ✘ `E_UNIT_LENGTH`
     - b) Her m² 1000 dm² olduğundan 4000 karo gerekir. — ✘ `E_UNIT_LENGTH`
     - c) Her m² 100 dm²; 4 m² = 400 dm². — ✔
@@ -1357,6 +1418,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
 - Etkileşim (cevap anahtarı):
   - **Toplam (cm²)** · `sayi` [ladder]: **32500** (`conv(3,'m2','cm2') + 2500`) · tuzak: 2503 `E_UNIT_MIX`; 2800 `E_UNIT_LENGTH`
   - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 3 m² = 300 cm²; toplam 2800 cm². — ✘ `E_UNIT_LENGTH`
     - b) 3 m² = 30000 cm²; 30000 + 2500 = 32500 cm². — ✔
     - c) Birimler farklı ama sayılar toplanabilir: 2503. — ✘ `E_UNIT_MIX`
@@ -1376,6 +1438,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
   - **Kaydır** · `kaydir` [shear]: p1 → taban 16, yükseklik 5
   - **Alan (m²)** · `alan` [order]: p1 → **80** · tuzak: 208 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) 13 m'lik eğik kenar yüksekliktir; 16 × 13 = 208. — ✘ `E_SLANT_SIDE`
     - b) Kaydırınca 16 × 5 dikdörtgen: 80 m². — ✔
     - c) Kaydırınca parça atılır; alan 80'den az olur. — ✘ `E_SLANT_SIDE`
@@ -1394,6 +1457,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
   - **İkiz** · `ikiz` [twin]: p1 → taban 18, yükseklik 12
   - **Alan (m²)** · `alan` [order]: p1 → **108** · tuzak: 216 `E_NO_HALF`; 135 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [twin] _(gerekçe)_ · nesne `parsel`
+    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
     - a) İkizle oluşan paralelkenarın tamamı 216 m² eder; bahçe parseli odur. — ✘ `E_NO_HALF`
     - b) Eğik kenar 15 ile 18 × 15 ÷ 2 = 135. — ✘ `E_SLANT_SIDE`
     - c) İki eş üçgen 18 × 12 = 216 yapar; parsel yarısı, 108 m². — ✔
@@ -1412,6 +1476,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
 - Etkileşim (cevap anahtarı):
   - **Toplam (m²)** · `sayi` [order]: **80** (`A('p1') + A('p2')`) · tuzak: 120 `E_NO_HALF`; 90 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) İkisi de 40 m²: yükseklik ortak 4 m, üçgenin tabanı iki kat ama alanı yarıya bölünür. — ✔
     - b) Üçgen büyük; tabanı iki kat olduğu için 80 m², toplam 120 m². — ✘ `E_NO_HALF`
     - c) Paralelkenar büyük; eğik kenar 5 olduğu için 50 m². — ✘ `E_SLANT_SIDE`
@@ -1428,13 +1493,14 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 071 · Kütüphane Avlusunda İki Yol · Model (Ayla gösterir) · İki Yol Masası · kasaba
 
 - Beceri: L parselin alanını iki farklı yolla (parçala-topla, bütünden çıkar) bulup yolları karşılaştırma (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra iki yolu karşılaştıran notu seç.
+- Soru: Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra Ayla'yı iki yolu doğru karşılaştıran atölyenin kapısına yürüt.
 - Kasabada (`order`): İki Yol Masası'nda parselin iki kopyası yan yana durur; Ayla soldakini keser (48 + 12), öğrenci sağdakine bütün parseli döşeyip eksik köşeyi geri kaldırır. İki sayaç aynı sayıda durunca masa zili çalar.
 - Parseller: p1: L: 10 × 8, eksik köşe 4 × 5
 - Adımlar: Bütün dikdörtgenin alanını bul. → Eksik köşeyi çıkar. → İki yolu karşılaştır.
 - Etkileşim (cevap anahtarı):
   - **İkinci yol (m²)** · `sayi` [order]: **60** (`rect(10,8) - rect(4,5)`) · tuzak: 100 `E_HOLE_ADDED`
-  - **Karşılaştırma** · `secim` [sort] · nesne `plan_karti`
+  - **Karşılaştırma** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) Kesme yolu tek doğru yoldur; bütünden çıkarma yalnız ortasında havuz olan parklarda işe yarar. — ✘ `E_ONE_WAY`
     - b) İki yol da 60 verdi; doğru iki yol aynı alanı verir ve birbirini doğrular. — ✔
     - c) Çıkarma yolunda eksik köşe eklenir: 80 + 20 = 100. — ✘ `E_HOLE_ADDED`
@@ -1458,7 +1524,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
     - Kollar 4 × 7, taban 13 × 3 — ✘ `E_OVERLAP`
   - **Parçala-topla (m²)** · `sayi` [order]: **71** (`rect(4,7) + rect(5,3) + rect(4,7)`) · tuzak: 95 `E_OVERLAP`
   - **Bütünden çıkar (m²)** · `sayi` [order]: **71** (`rect(13,7) - rect(5,4)`) · tuzak: 91 `E_HOLE_IGNORED`
-  - **Kısa yol** · `secim` [sort] · nesne `plan_karti`
+  - **Kısa yol** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) İki yol farklı sonuç verebilir; kısa olan değil, kesme yolu seçilir. — ✘ `E_ONE_WAY`
     - b) Çıkarma kısa: iki çarpma bir çıkarma; kesmede üç çarpma iki toplama var. — ✔
     - c) Kesme yolu kısadır; çünkü çıkarma yolunda girinti hem soldan hem sağdan, iki kez çıkarılmalı. — ✘ `E_HOLE_IGNORED`
@@ -1480,7 +1547,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 - Etkileşim (cevap anahtarı):
   - **Bütünden çıkar (m²)** · `sayi` [order]: **156** (`rect(18,10) - rect(6,4)`) · tuzak: 204 `E_HOLE_ADDED`
   - **Dört şerit (m²)** · `sayi` [cut]: **156** (`rect(18,3) + rect(18,3) + rect(6,4) + rect(6,4)`) · tuzak: 108 `E_PIECE_ONLY`
-  - **Yol seçimi** · `secim` [sort] · nesne `plan_karti`
+  - **Yol seçimi** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) İkisi de 156; çıkarma tek adımlık, şerit yolu kontrol için iyi. — ✔
     - b) Şerit yolunda yalnız üst ve alt şerit sayılır; 108 doğru, çıkarma yanlıştır. — ✘ `E_PIECE_ONLY`
     - c) Sonuçlar aynı çıktıysa ikisi de şans eseri doğrudur; yeni bir üçüncü yol gerekir. — ✘ `E_ONE_WAY`
@@ -1502,7 +1570,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_HOLE_ADDED` (doğru `A('p1')`)
     - Sarı Kask (80): Soldan 5 m'de kestim: 5 × 9 = 45 ve 7 × 5 = 35; 80 m².
     - Mavi Kask (136): Bütün 12 × 9 = 108, köşe 7 × 4 = 28; 108 + 28 = 136 m².
-  - **Ne yapılmalı?** · `secim` [inspect] · nesne `plan_karti`
+  - **Ne yapılmalı?** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) Kesme yolu her zaman güvenilir; öbür fişe bakmadan 80 kabul edilir. — ✘ `E_ONE_WAY`
     - b) İkisini kontrol et: 108 − 28 = 80; Mavi Kask çıkaracağı yerde eklemiş. — ✔
     - c) İki fiş çelişince iki sonucun ortası alınır: (80 + 136) ÷ 2 = 108 m² yazılır. — ✘ `E_ONE_WAY`
@@ -1526,7 +1595,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
     - Dikey kesim (soldan 6 m) — ✘ `E_BAD_CUT`
   - **Parçala-topla (m²)** · `sayi` [order]: **124** (`rect(8,11) + rect(6,6)`) · tuzak: 88 `E_PIECE_ONLY`
   - **Bütünden çıkar (m²)** · `sayi` [order]: **124** (`rect(14,11) - rect(6,5)`) · tuzak: 184 `E_HOLE_ADDED`
-  - **Gerekçe** · `secim` [sort] _(gerekçe)_ · nesne `plan_karti`
+  - **Gerekçe** · `secim` [walk] _(gerekçe)_ · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) İki yol farklı soruların cevabıdır, aynı çıkması tesadüftür. — ✘ `E_ONE_WAY`
     - b) Kesme yolu 88 verir, çıkarma 124; büyük olan doğrudur. — ✘ `E_PIECE_ONLY`
     - c) 88 + 36 = 154 − 30 = 124; aynı parseli iki yoldan ölçtüm. — ✔
@@ -1552,7 +1622,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
     - Kesmeden 16 × 10 — ✘ `E_BOUNDING_BOX`
   - **Parçala-topla (m²)** · `sayi` [order]: **118** (`rect(16,3) + rect(5,7) + rect(5,7)`) · tuzak: 160 `E_BOUNDING_BOX`
   - **Bütünden çıkar (m²)** · `sayi` [order]: **118** (`rect(16,10) - rect(6,7)`) · tuzak: 202 `E_HOLE_ADDED`
-  - **Gerekçe** · `secim` [sort] _(gerekçe)_ · nesne `plan_karti`
+  - **Gerekçe** · `secim` [walk] _(gerekçe)_ · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) 48 + 35 + 35 = 118 ve 160 − 42 = 118; iki yol tutuyor. — ✔
     - b) Yalnız kesme yolu yeterli; ikinci yolla uğraşmak yanlışı gizler. — ✘ `E_ONE_WAY`
     - c) Avlu da bahçedir; 160 m² çim alınır, iki yola gerek kalmaz. — ✘ `E_BOUNDING_BOX`
@@ -1591,7 +1662,8 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 - Parseller: p1: 11 × 7 dikdörtgen
 - Adımlar: Tahmin et. → Alanı yaz. → Kutu sayısını yaz.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 30–35 kutu — ✘ `E_ESTIMATE`
     - b) 35–40 kutu — ✔
     - c) 40–45 kutu — ✘ `E_ESTIMATE`
@@ -1612,6 +1684,7 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 - Adımlar: Birimi seç. → Kutu sayısını yaz.
 - Etkileşim (cevap anahtarı):
   - **Birim** · `secim` [ladder] · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) Alanı dm²'ye çevir: 120 m² = 12000 dm². — ✔
     - b) Çevirmeden böl: 120 ÷ 50. — ✘ `E_UNIT_MIX`
     - c) 1 m² = 10 dm²: 120 m² = 1200 dm². — ✘ `E_UNIT_LENGTH`
@@ -1633,7 +1706,8 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_ROUND_DOWN` (doğru `cdiv(A('p1'), 5)`)
     - Sarı Kask (10): 60 − 8 = 52 m²; 52 ÷ 5 = 10 kalan 2; 10 kutu.
     - Mavi Kask (11): 52 m²; 52 ÷ 5 = 10 kalan 2; kalan için bir kutu daha, 11 kutu.
-  - **Neden?** · `secim` [crate] · nesne `siparis_fisi`
+  - **Neden?** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Sarı Kask doğru; kalan 2 m² küçük olduğu için boyanmasa da olur. — ✘ `E_ROUND_DOWN`
     - b) İkisi de yanlış; eksik köşe dahil 60 ÷ 5 = 12 kutu alınır. — ✘ `E_BOUNDING_BOX`
     - c) 10 kutu 50 m² boyar; 2 m² kalır, 11. kutu gerekir. — ✔
@@ -1651,13 +1725,15 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 - Parseller: p1: 15 × 12, havuz 5 × 4
 - Adımlar: Tahmin et. → Alanı yaz. → Paket sayısını yaz. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 25–30 paket — ✔
     - b) 30–35 paket — ✘ `E_HOLE_IGNORED`
     - c) 20–25 paket — ✘ `E_ESTIMATE`
   - **Alan (m²)** · `alan` [order]: p1 → **160** · tuzak: 180 `E_HOLE_IGNORED`
   - **Paket** · `sayi` [crate]: **27** (`cdiv(A('p1'), 6)`) · tuzak: 26 `E_ROUND_DOWN`; 30 `E_HOLE_IGNORED`
-  - **Gerekçe** · `secim` [crate] _(gerekçe)_ · nesne `siparis_fisi`
+  - **Gerekçe** · `secim` [load] _(gerekçe)_ · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) 26 paket yeter; 160 ÷ 6 = 26 ve kalanı saymayız. — ✘ `E_ROUND_DOWN`
     - b) 26 paket 156 m² kaplar; kalan 4 m² için 27. paket gerekir. — ✔
     - c) Havuz da taşlanmalı; 180 ÷ 6 = 30 paket. — ✘ `E_HOLE_IGNORED`
@@ -1677,7 +1753,8 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `alan` [order]: p1 → **7140** · tuzak: 346 `E_PERIMETER`
   - **Rulo** · `sayi` [crate]: **794** (`cdiv(A('p1'), 9)`) · tuzak: 793 `E_ROUND_DOWN`
-  - **Gerekçe** · `secim` [crate] _(gerekçe)_ · nesne `siparis_fisi`
+  - **Gerekçe** · `secim` [load] _(gerekçe)_ · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) 793 yeter; 7140 ÷ 9 = 793 ve kalan 3 m² sayılmaz. — ✘ `E_ROUND_DOWN`
     - b) 346 rulo; sahanın çevresi kadar rulo serilir. — ✘ `E_PERIMETER`
     - c) 793 rulo 7137 m² örter; 3 m² kalır, 794 rulo gerekir. — ✔
@@ -1714,7 +1791,8 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 - Parseller: p1: üçgen taban 9, yükseklik 8
 - Adımlar: Stratejiyi uyarla. → Yüksekliği bul. → Kontrol et.
 - Etkileşim (cevap anahtarı):
-  - **Uyarlama** · `secim` [sort] · nesne `plan_karti`
+  - **Uyarlama** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) Dikdörtgendeki gibi: 36 ÷ 9 = 4. — ✘ `E_STRATEGY_SCOPE`
     - b) Önce ikizle paralelkenar: 2 × 36 = 72, sonra 72 ÷ 9 = 8. — ✔
     - c) Alanın yarısını al: 36 ÷ 2 = 18 m. — ✘ `E_INVERSE`
@@ -1754,7 +1832,8 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_STRATEGY_SCOPE` (doğru `A('p1')`)
     - Sarı Kask (210): Dikdörtgende kenar × kenar yapıyorduk: 14 × 15 = 210 m².
     - Mavi Kask (126): Kaydır sayfasını kullandım: 14 × 9 = 126 m².
-  - **Neden?** · `secim` [sort] · nesne `plan_karti`
+  - **Neden?** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) Kenar × kenar yalnız dikdörtgende; eğik kenarda kaydırıp yüksekliği kullan. — ✔
     - b) Sarı Kask doğru; dikdörtgende işleyen her strateji paralelkenarda da aynen işler. — ✘ `E_STRATEGY_SCOPE`
     - c) İkisi de yanlış; paralelkenar üçgen gibi yarıya bölünür, 63 m². — ✘ `E_STRATEGY_SCOPE`
@@ -1773,7 +1852,8 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 - Etkileşim (cevap anahtarı):
   - **Derinlik (m)** · `sayi` [resize]: **5** (`(rect(10,9) - 70) // 4`) · tuzak: 7 `E_STRATEGY_SCOPE`; 17 `E_INVERSE`
   - **Kontrol (m²)** · `alan` [order]: p1 → **70**
-  - **Gerekçe** · `secim` [sort] _(gerekçe)_ · nesne `plan_karti`
+  - **Gerekçe** · `secim` [walk] _(gerekçe)_ · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) Dikdörtgen ters problemi: 70 ÷ 10 = 7 m; köşe parselin kenarıdır. — ✘ `E_STRATEGY_SCOPE`
     - b) Bütünden çıkar ile eksik köşe 90 − 70 = 20 m²; ters problemle 20 ÷ 4 = 5 m. — ✔
     - c) Alanı köşe genişliğine böldüm: 70 ÷ 4. — ✘ `E_INVERSE`
@@ -1790,7 +1870,8 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 - Parseller: p1: L: 20 × 15, eksik köşe 8 × 6
 - Adımlar: Stratejiyi seç. → Alanı yaz. → Gerekçeni yaz.
 - Etkileşim (cevap anahtarı):
-  - **Strateji** · `secim` [sort] · nesne `plan_karti`
+  - **Strateji** · `secim` [walk] · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) İkizini ekleyip yarısını al: 20 × 15 ÷ 2. — ✘ `E_STRATEGY_SCOPE`
     - b) Bütünden eksik köşeyi çıkar: 20 × 15 − 8 × 6. — ✔
     - c) Kaydırıp dikdörtgen yap: 20 × 15. — ✘ `E_STRATEGY_SCOPE`
@@ -1832,6 +1913,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_CALC, E_NO_HALF, E_O
   - **Yeni alan (m²)** · `sayi` [resize]: **24** (`rect(4,6)`) · tuzak: 12 `E_ONE_EXAMPLE`
   - **Kule rafı** · `genelleme` [lamp]: “Dikdörtgenin iki kenarı da 2 katına çıkarsa alanı da 2 katına çıkar.” → **hicbir zaman**
   - **Neden?** · `secim` [lamp] · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) İki kenar 2 kat olunca eski parselin 4 kopyası sığar; alan 4 katına çıkar. — ✔
     - b) İlk kartta 2 kat oluyordu; bu da kenar büyütme, o yüzden yine 2 kat. — ✘ `E_ONE_EXAMPLE`
     - c) Bazen 2 kat, bazen 4 kat olur; hangisi olacağı parselin başlangıçtaki boyutuna bağlıdır. — ✘ `E_ONE_EXAMPLE`
@@ -1849,6 +1931,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_CALC, E_NO_HALF, E_O
 - Etkileşim (cevap anahtarı):
   - **Karşı örnekler ve raf** · `genelleme` [lamp]: “Dikdörtgenin bir kenarı 1 m uzatılırsa alanı 1 m² artar.” → **bazen** · karşı örnek [[4, 1], [3, 4], [6, 1], [2, 5]] → [[3, 4], [2, 5]]
   - **Gerekçe** · `secim` [lamp] · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) 4 × 1 ve 6 × 1'de doğru çıktı; demek ki her zaman doğru. — ✘ `E_ONE_EXAMPLE`
     - b) Eklenen şerit öbür kenar kadar kare taşır; öbür kenar 1 değilse artış 1 m² olmaz. — ✔
     - c) Hiçbir zaman doğru değil; uzatınca alan hep 2 katına çıkar. — ✘ `E_ONE_EXAMPLE`
@@ -1883,6 +1966,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_CALC, E_NO_HALF, E_O
 - Etkileşim (cevap anahtarı):
   - **Tutan örnekler ve raf** · `genelleme` [lamp]: “Bir üçgenin alanı, iki kenarının uzunluklarının çarpımının yarısıdır.” → **bazen** · destek [[12, 5, 5], [6, 4, 5], [8, 6, 6], [8, 3, 5]] → [[12, 5, 5], [8, 6, 6]]
   - **Gerekçe** · `secim` [lamp] _(gerekçe)_ · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) İlk örnekte tuttuğu için kart her üçgende doğrudur. — ✘ `E_ONE_EXAMPLE`
     - b) Yalnız dik üçgenlerde öbür kenar yüksekliktir; 6, 4, 5'te 12 ≠ 15. — ✔
     - c) Kart hiçbir üçgende tutmaz; üçgenin alanı hep taban × yüksekliktir. — ✘ `E_NO_HALF`
@@ -1900,6 +1984,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_CALC, E_NO_HALF, E_O
 - Etkileşim (cevap anahtarı):
   - **Karşı örnekler** · `genelleme` [lamp]: “Bir dikdörtgenin alanının sayı değeri, iki kenar uzunluğunun sayı değerlerinin toplamından büyüktür.” → **bazen** · karşı örnek [[1, 7], [3, 3], [2, 2], [5, 4]] → [[1, 7], [2, 2]]
   - **Gerekçe** · `secim` [lamp] _(gerekçe)_ · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) 5 × 4'te 20 > 9 çıktı; büyük bir örnek genellemeyi kanıtlar. — ✘ `E_ONE_EXAMPLE`
     - b) Hiçbir dikdörtgende doğru değil; alan hep kenar toplamından küçüktür. — ✘ `E_ONE_EXAMPLE`
     - c) 1 × 7'de 7 < 8, 2 × 2'de 4 = 4; tek karşı örnek 'her zaman'ı çürütür. — ✔
@@ -1920,7 +2005,8 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
 - Parseller: p1: L: 16 × 12, eksik köşe 6 × 7
 - Adımlar: Tahmin et. → Kes. → İki yolla hesapla. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
-  - **Tahmin** · `secim` [flag] · nesne `tahmin_bayragi`
+  - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
+    - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
     - a) 160–180 m² — ✘ `E_ESTIMATE`
     - b) 140–160 m² — ✔
     - c) 180–200 m² — ✘ `E_BOUNDING_BOX`
@@ -1930,7 +2016,8 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
     - Dikey kesim (soldan 6 m) — ✘ `E_BAD_CUT`
   - **Parçala-topla (m²)** · `sayi` [order]: **150** (`rect(10,12) + rect(6,5)`) · tuzak: 120 `E_PIECE_ONLY`
   - **Bütünden çıkar (m²)** · `sayi` [order]: **150** (`rect(16,12) - rect(6,7)`) · tuzak: 234 `E_HOLE_ADDED`
-  - **Gerekçe** · `secim` [sort] _(gerekçe)_ · nesne `plan_karti`
+  - **Gerekçe** · `secim` [walk] _(gerekçe)_ · nesne `atolye_kapisi`
+    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
     - a) 120 + 30 = 150 = 192 − 42; tahmin aralığında. — ✔
     - b) Kesme yolu yeterli; ikinci yolla aynı çıkması şanstır. — ✘ `E_ONE_WAY`
     - c) Sahne 192 m²; eksik köşe de sahneye dahildir. — ✘ `E_BOUNDING_BOX`
@@ -1955,6 +2042,7 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
   - **Çim (m²)** · `alan` [order]: p1 → **232** · tuzak: 280 `E_HOLE_IGNORED`
   - **Rulo** · `sayi` [crate]: **10** (`cdiv(conv(A('p1'),'m2','dm2'), 2500)`) · tuzak: 9 `E_ROUND_DOWN`; 1 `E_UNIT_MIX`
   - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
+    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
     - a) 232 ÷ 2500 birden küçük; 1 rulo yeter. — ✘ `E_UNIT_MIX`
     - b) 232 m² = 23200 dm²; 23200 ÷ 2500 = 9 kalan 700, 10 rulo. — ✔
     - c) 23200 ÷ 2500 = 9; kalan küçük, 9 rulo. — ✘ `E_ROUND_DOWN`
@@ -1975,6 +2063,7 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
   - **İkiz** · `ikiz` [twin]: p1 → taban 24, yükseklik 5
   - **Alan (m²)** · `alan` [order]: p1 → **60** · tuzak: 120 `E_NO_HALF`; 156 `E_SLANT_SIDE`
   - **Gerekçe** · `secim` [twin] _(gerekçe)_ · nesne `parsel`
+    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
     - a) Eğik kenar 13 ile 24 × 13 ÷ 2 = 156 m². — ✘ `E_SLANT_SIDE`
     - b) İkizle 24 × 5 = 120; üçgen yarısı, 60 m². — ✔
     - c) İkizle oluşan şeklin tamamı alınır: 120 m². — ✘ `E_NO_HALF`
@@ -1994,6 +2083,7 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
   - **Yeni alan (m²)** · `sayi` [resize]: **20** (`tri(10,4)`) · tuzak: 40 `E_ONE_EXAMPLE`
   - **Kule rafı** · `genelleme` [lamp]: “Tabanı aynı kalan bir üçgenin yüksekliği yarıya inerse alanı da yarıya iner.” → **her zaman**
   - **Gerekçe** · `secim` [lamp] _(gerekçe)_ · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) Bu örnekte tuttu; başka üçgende tutmayabilir, kart bazen doğrudur. — ✘ `E_ONE_EXAMPLE`
     - b) Taban × yükseklik ÷ 2'de yükseklik yarıya inince çarpım da yarıya iner; her üçgende. — ✔
     - c) Yükseklik yarıya inince taban da kısalır; alan dörtte birine iner. — ✘ `E_ONE_EXAMPLE`
@@ -2084,6 +2174,7 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 - Adımlar: Kazığı seç. → İkizi ekle. → Alanı yaz.
 - Etkileşim (cevap anahtarı):
   - **Kazık** · `secim` [stake] · nesne `yukseklik_kazigi`
+    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
     - a) 17 m'lik eğik kenar — ✘ `E_SLANT_SIDE`
     - b) Tabana dik 8 m — ✔
     - c) Eğik kenara dik kazık, 30 m'lik tabanla — ✘ `E_HEIGHT_PAIR`
@@ -2116,17 +2207,19 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 ### 105 · Onarım: Ters Problem ve Strateji · Onarım · Ters Parsel · kasaba
 
 - Beceri: Eksik kenar, gereksiz veri, birim yazımı, strateji kapsamı, tek örnekten genelleme ve tek yol hatalarını onarma (bileşen 2a, 3a, 3b, 3c, 3e, 3h, 3ğ)
-- Soru: Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, sipariş satırını seç ve bir arkadaşının notunu değerlendir: "9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de."
+- Soru: Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, kamyona doğru yükü yükle ve bir arkadaşının notunu değerlendir: "9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de."
 - Kasabada (`resize`): Onarım kazığı sürüklenir; her sırada 11 kare eklenir, 99'da kilitlenir. Mimar notları panoda tek tek yanar.
 - Parseller: p1: 11 × 9 dikdörtgen
-- Adımlar: Eksik kenarı bul. → Sipariş satırını seç. → Notu değerlendir.
+- Adımlar: Eksik kenarı bul. → Kamyona doğru yükü yükle. → Notu değerlendir.
 - Etkileşim (cevap anahtarı):
   - **Eksik kenar (m)** · `sayi` [resize]: **9** (`99 // 11`) · tuzak: 88 `E_INVERSE`; 33 `E_EXTRA_DATA`
-  - **Sipariş satırı** · `secim` [order] · nesne `siparis_fisi`
+  - **Sipariş satırı** · `secim` [load] · nesne `kamyon`
+    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
     - a) Çim: 99 m — ✘ `E_UNIT_NAME`
     - b) Çim: 99 m² — ✔
     - c) Çim: 297 m² — ✘ `E_EXTRA_DATA`
   - **Notu değerlendir** · `secim` [lamp] · nesne `kule_lambasi`
+    - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) Not doğru; bir örnekte tutan kural her şekilde tutar. — ✘ `E_ONE_EXAMPLE`
     - b) Dikdörtgende doğru; üçgende önce alanı 2 ile çarpmak gerekir, kural taşınırken uyarlanır. — ✔
     - c) Not doğru ama kontrol için başka yol denemek gereksiz; tek yol yeter. — ✘ `E_ONE_WAY`

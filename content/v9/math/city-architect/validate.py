@@ -229,9 +229,25 @@ MECHANICS = {'doseme_arabasi', 'siparis_defteri', 'ters_parsel', 'kesme_bandi', 
              'genelleme_kulesi', 'denetim_masasi', 'sinav_sayfasi'}
 # dünya eylemleri (öğrencinin 3D kasabada yaptığı) ve seçeneklerin dünyadaki nesneleri
 WORLD_ACTIONS = {'lay_rows', 'lay_tiles', 'cut', 'shear', 'twin', 'stake', 'place', 'resize', 'rotate', 'tag', 'order', 'ladder', 'crate',
-                 'inspect', 'record', 'sort', 'lamp', 'flag'}
-WORLD_OBJECTS = {'kesim_cizgisi', 'yukseklik_kazigi', 'olcu_etiketi', 'tahmin_bayragi', 'plan_karti', 'mimar_notu', 'birim_karosu',
-                 'bina', 'kule_lambasi', 'siparis_fisi', 'parsel'}
+                 'inspect', 'record', 'sort', 'lamp', 'flag', 'stamp', 'fly', 'load', 'walk'}
+# Sınav dışı seçim düğümleri yalnız 3D dünya nesnesine yapılan bir eylemdir: nesne → izinli eylemler ve seçimin dünyadaki etkisi.
+OBJ3D = {
+    'kesim_cizgisi': ({'cut'}, 'Seçilen çizgi boyunca Kesme Bandı parseli keser; parçalar aralanır.'),
+    'yukseklik_kazigi': ({'stake'}, 'Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar.'),
+    'olcu_etiketi': ({'tag'}, 'Dokunulan ölçü etiketi parsel kenarında yanar ve Döşeme Arabası\'na yüklenir.'),
+    'birim_karosu': ({'lay_tiles', 'ladder'}, 'Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür.'),
+    'kule_lambasi': ({'lamp'}, 'Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar.'),
+    'parsel': ({'rotate', 'shear', 'twin'}, 'Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar.'),
+    'gosteri_kalibi': ({'stamp'}, 'Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. '
+                                  'Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır.'),
+    'kontrol_dronu': ({'fly'}, 'Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; '
+                               'tutmayan rotada sayaç kırmızı yanar.'),
+    'kamyon': ({'load'}, 'Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar.'),
+    'atolye_kapisi': ({'walk'}, 'Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular.'),
+    'olcum_seridi': ({'flag'}, 'Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar.'),
+}
+PAPER_OBJECTS = {'mimar_notu', 'siparis_fisi', 'plan_karti', 'tahmin_bayragi'}
+WORLD_OBJECTS = set(OBJ3D)
 MANIP_TYPES = {'doseme', 'karo', 'kesim', 'alan', 'sayi', 'donusum', 'kaydir', 'ikiz', 'tanilama', 'siralama', 'eslestirme',
                'siniflama', 'genelleme'}
 CONTEXTS = {'kasaba', 'sınıf', 'ev', 'okul', 'spor salonu', 'tarla', 'sera', 'kütüphane', 'müze', 'kamp alanı', 'pazar yeri',
@@ -377,8 +393,16 @@ def check_node(r, tid, node, ctx):
             if node.get('act') not in WORLD_ACTIONS:
                 r.e(tid, f'{t}: act (dünya eylemi) {node.get("act")!r} geçersiz')
             ctx['acts'].add(node.get('act'))
-            if t in ('secim', 'coklu_secim') and node.get('obj') not in WORLD_OBJECTS:
-                r.e(tid, f'{t}: dünyadaki nesne (obj) yok ya da geçersiz: {node.get("obj")!r}; düz seçenek listesi yalnız sınavda')
+            if t in ('secim', 'coklu_secim'):
+                ob = node.get('obj')
+                if ob in PAPER_OBJECTS:
+                    r.e(tid, f'{t}: kâğıt kart nesnesi {ob!r} yasak; seçim 3D dünya nesnesine eylem olmalı')
+                elif ob not in OBJ3D:
+                    r.e(tid, f'{t}: dünyadaki 3D nesne (obj) yok ya da geçersiz: {ob!r}; düz seçenek listesi yalnız sınavda')
+                elif node.get('act') not in OBJ3D[ob][0]:
+                    r.e(tid, f'{t}: {ob!r} nesnesiyle eylem {node.get("act")!r} olmaz (izinli: {sorted(OBJ3D[ob][0])})')
+                elif not node.get('does'):
+                    r.e(tid, f'{t}: seçimin dünyadaki etkisi (does) yok')
         if t in MANIP_TYPES:
             ctx['manip'] += 1
     env, P = ctx['env'], ctx['plots']

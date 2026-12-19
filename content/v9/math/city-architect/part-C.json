@@ -43,7 +43,7 @@
     "action": "order",
     "cue": "İki Yol Masası'nda parselin iki kopyası yan yana durur; Ayla soldakini keser (48 + 12), öğrenci sağdakine bütün parseli döşeyip eksik köşeyi geri kaldırır. İki sayaç aynı sayıda durunca masa zili çalar."
    },
-   "question": "Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra iki yolu karşılaştıran notu seç.",
+   "question": "Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra Ayla'yı iki yolu doğru karşılaştıran atölyenin kapısına yürüt.",
    "steps": [
     "Bütün dikdörtgenin alanını bul.",
     "Eksik köşeyi çıkar.",
@@ -69,8 +69,8 @@
      {
       "type": "secim",
       "label": "Karşılaştırma",
-      "act": "sort",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "Kesme yolu tek doğru yoldur; bütünden çıkarma yalnız ortasında havuz olan parklarda işe yarar.",
@@ -90,7 +90,8 @@
         "expr": "rect(10,8) + rect(4,5) == 60",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -247,8 +248,8 @@
      {
       "type": "secim",
       "label": "Kısa yol",
-      "act": "sort",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "İki yol farklı sonuç verebilir; kısa olan değil, kesme yolu seçilir.",
@@ -268,7 +269,8 @@
         "expr": "rect(13,7) - rect(5,4) - rect(5,4) == 71",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -374,8 +376,8 @@
      {
       "type": "secim",
       "label": "Yol seçimi",
-      "act": "sort",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "İkisi de 156; çıkarma tek adımlık, şerit yolu kontrol için iyi.",
@@ -395,7 +397,8 @@
         "expr": "rect(18,10) - rect(6,4) != 156",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -494,8 +497,8 @@
      {
       "type": "secim",
       "label": "Ne yapılmalı?",
-      "act": "inspect",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "Kesme yolu her zaman güvenilir; öbür fişe bakmadan 80 kabul edilir.",
@@ -515,7 +518,8 @@
         "expr": "A('p1') == 108",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -664,9 +668,9 @@
      {
       "type": "secim",
       "label": "Gerekçe",
-      "act": "sort",
+      "act": "walk",
       "role": "gerekce",
-      "obj": "plan_karti",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "İki yol farklı soruların cevabıdır, aynı çıkması tesadüftür.",
@@ -686,7 +690,8 @@
         "expr": "rect(8,11) + rect(6,6) == rect(14,11) - rect(6,5)",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -839,9 +844,9 @@
      {
       "type": "secim",
       "label": "Gerekçe",
-      "act": "sort",
+      "act": "walk",
       "role": "gerekce",
-      "obj": "plan_karti",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "48 + 35 + 35 = 118 ve 160 − 42 = 118; iki yol tutuyor.",
@@ -861,7 +866,8 @@
         "expr": "rect(16,10) == 118",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -1022,7 +1028,7 @@
       "type": "secim",
       "label": "Tahmin",
       "act": "flag",
-      "obj": "tahmin_bayragi",
+      "obj": "olcum_seridi",
       "options": [
        {
         "text": "30–35 kutu",
@@ -1042,7 +1048,8 @@
         "expr": "40 <= cdiv(A('p1'), 2) <= 45",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar."
      },
      {
       "type": "alan",
@@ -1157,7 +1164,8 @@
         "expr": "conv(A('p1'),'m2','dm2') == 1200",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür."
      },
      {
       "type": "sayi",
@@ -1272,8 +1280,8 @@
      {
       "type": "secim",
       "label": "Neden?",
-      "act": "crate",
-      "obj": "siparis_fisi",
+      "act": "load",
+      "obj": "kamyon",
       "options": [
        {
         "text": "Sarı Kask doğru; kalan 2 m² küçük olduğu için boyanmasa da olur.",
@@ -1293,7 +1301,8 @@
         "expr": "cdiv(A('p1'), 5) == 11",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
      }
     ]
    },
@@ -1373,7 +1382,7 @@
       "type": "secim",
       "label": "Tahmin",
       "act": "flag",
-      "obj": "tahmin_bayragi",
+      "obj": "olcum_seridi",
       "options": [
        {
         "text": "25–30 paket",
@@ -1393,7 +1402,8 @@
         "expr": "20 <= cdiv(A('p1'), 6) < 25",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar."
      },
      {
       "type": "alan",
@@ -1432,9 +1442,9 @@
      {
       "type": "secim",
       "label": "Gerekçe",
-      "act": "crate",
+      "act": "load",
       "role": "gerekce",
-      "obj": "siparis_fisi",
+      "obj": "kamyon",
       "options": [
        {
         "text": "26 paket yeter; 160 ÷ 6 = 26 ve kalanı saymayız.",
@@ -1454,7 +1464,8 @@
         "expr": "cdiv(A('p1'), 6) == 30",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
      }
     ]
    },
@@ -1553,9 +1564,9 @@
      {
       "type": "secim",
       "label": "Gerekçe",
-      "act": "crate",
+      "act": "load",
       "role": "gerekce",
-      "obj": "siparis_fisi",
+      "obj": "kamyon",
       "options": [
        {
         "text": "793 yeter; 7140 ÷ 9 = 793 ve kalan 3 m² sayılmaz.",
@@ -1575,7 +1586,8 @@
         "expr": "cdiv(A('p1'), 9) == 794",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
      }
     ]
    },
@@ -1762,8 +1774,8 @@
      {
       "type": "secim",
       "label": "Uyarlama",
-      "act": "sort",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "Dikdörtgendeki gibi: 36 ÷ 9 = 4.",
@@ -1783,7 +1795,8 @@
         "expr": "36 // 2 == 8",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      },
      {
       "type": "sayi",
@@ -1999,8 +2012,8 @@
      {
       "type": "secim",
       "label": "Neden?",
-      "act": "sort",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "Kenar × kenar yalnız dikdörtgende; eğik kenarda kaydırıp yüksekliği kullan.",
@@ -2020,7 +2033,8 @@
         "expr": "A('p1') == 63",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -2116,9 +2130,9 @@
      {
       "type": "secim",
       "label": "Gerekçe",
-      "act": "sort",
+      "act": "walk",
       "role": "gerekce",
-      "obj": "plan_karti",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "Dikdörtgen ters problemi: 70 ÷ 10 = 7 m; köşe parselin kenarıdır.",
@@ -2138,7 +2152,8 @@
         "expr": "70 // 4 == 5",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -2206,8 +2221,8 @@
      {
       "type": "secim",
       "label": "Strateji",
-      "act": "sort",
-      "obj": "plan_karti",
+      "act": "walk",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "İkizini ekleyip yarısını al: 20 × 15 ÷ 2.",
@@ -2227,7 +2242,8 @@
         "expr": "rect(20,15) == A('p1')",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      },
      {
       "type": "sayi",
@@ -2442,7 +2458,8 @@
         "expr": "rect(4,6) != 4 * rect(2,3)",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
      }
     ]
    },
@@ -2562,7 +2579,8 @@
         "expr": "rect(5,1) - rect(4,1) != 1",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
      }
     ]
    },
@@ -2784,7 +2802,8 @@
         "expr": "tri(12,5) != 12 * 5 // 2",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
      }
     ]
    },
@@ -2904,7 +2923,8 @@
         "expr": "rect(1,7) < 1 + 7 and rect(2,2) == 2 + 2",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
      }
     ]
    },
@@ -2978,7 +2998,7 @@
       "type": "secim",
       "label": "Tahmin",
       "act": "flag",
-      "obj": "tahmin_bayragi",
+      "obj": "olcum_seridi",
       "options": [
        {
         "text": "160–180 m²",
@@ -2998,7 +3018,8 @@
         "expr": "180 <= A('p1') <= 200",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar."
      },
      {
       "type": "kesim",
@@ -3077,9 +3098,9 @@
      {
       "type": "secim",
       "label": "Gerekçe",
-      "act": "sort",
+      "act": "walk",
       "role": "gerekce",
-      "obj": "plan_karti",
+      "obj": "atolye_kapisi",
       "options": [
        {
         "text": "120 + 30 = 150 = 192 − 42; tahmin aralığında.",
@@ -3099,7 +3120,8 @@
         "expr": "rect(16,12) == 150",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -3234,7 +3256,8 @@
         "expr": "conv(A('p1'),'m2','dm2') // 2500 == 10",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür."
      }
     ]
    },
@@ -3356,7 +3379,8 @@
         "expr": "A('p1') == para(24,5)",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar."
      }
     ]
    },
@@ -3465,7 +3489,8 @@
         "expr": "tri(10,4) * 4 == tri(10,8)",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
      }
     ]
    },
@@ -3961,7 +3986,8 @@
         "expr": "False",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
      },
      {
       "type": "ikiz",
@@ -4157,10 +4183,10 @@
     "action": "resize",
     "cue": "Onarım kazığı sürüklenir; her sırada 11 kare eklenir, 99'da kilitlenir. Mimar notları panoda tek tek yanar."
    },
-   "question": "Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, sipariş satırını seç ve bir arkadaşının notunu değerlendir: \"9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de.\"",
+   "question": "Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, kamyona doğru yükü yükle ve bir arkadaşının notunu değerlendir: \"9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de.\"",
    "steps": [
     "Eksik kenarı bul.",
-    "Sipariş satırını seç.",
+    "Kamyona doğru yükü yükle.",
     "Notu değerlendir."
    ],
    "interaction": {
@@ -4188,8 +4214,8 @@
      {
       "type": "secim",
       "label": "Sipariş satırı",
-      "act": "order",
-      "obj": "siparis_fisi",
+      "act": "load",
+      "obj": "kamyon",
       "options": [
        {
         "text": "Çim: 99 m",
@@ -4209,7 +4235,8 @@
         "expr": "rect(11,9) * 3 == 99",
         "id": "c"
        }
-      ]
+      ],
+      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
      },
      {
       "type": "secim",
@@ -4241,7 +4268,8 @@
         "expr": "rect(11,9) == 100",
         "id": "ç"
        }
-      ]
+      ],
+      "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
      }
     ]
    },
