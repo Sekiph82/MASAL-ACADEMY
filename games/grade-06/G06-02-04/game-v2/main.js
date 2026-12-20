@@ -156,7 +156,7 @@
   function anchor(e, kind, i = 0, v = null, dx = 0, dy = 0) { e.dataset.k = kind; e.dataset.i = i; if (v != null) e.dataset.v = v; e.dataset.dx = dx; e.dataset.dy = dy; place(e); hot.append(e); return e; }
   function place(e) { const v0 = e.dataset.v; const v = v0 == null ? null : /^-?[\d.]+$/.test(v0) ? +v0 : v0; const p = point(e.dataset.k, +e.dataset.i, v); e.style.left = `${p.x + +e.dataset.dx}px`; e.style.top = `${p.y + +e.dataset.dy}px`; if (e.dataset.fit === 'board') fitBoard(e); }
   /** tahta panosu: kamera hareket etse de tahtanın ekrandaki boyutunda kalır */
-  function fitBoard(e) { const a = point('b.grid', 0, 6), b = point('b.grid', 20, 6), c2 = point('b.grid', 10, 12), d2 = point('b.grid', 10, 0); const bw = Math.hypot(b.x - a.x, b.y - a.y); e.style.width = `${bw * 0.9}px`; e.style.maxHeight = `${Math.hypot(c2.x - d2.x, c2.y - d2.y) * 0.9}px`; e.style.fontSize = `${Math.max(9, Math.min(19, bw / 30))}px`; }
+  function fitBoard(e) { const a = point('b.grid', 0, 6), b = point('b.grid', 20, 6), c2 = point('b.grid', 10, 12), d2 = point('b.grid', 10, 0); const bw = Math.hypot(b.x - a.x, b.y - a.y); e.style.width = `${bw * 0.9}px`; e.style.maxHeight = `${Math.hypot(c2.x - d2.x, c2.y - d2.y) * 0.9}px`; e.style.fontSize = `${Math.max(10, Math.min(22, bw / 24))}px`; }
   function reposition() { for (const e of hot.children) if (e.dataset.k && !e.classList.contains('dragging')) place(e); keepIn(); }
   /** Ekran kenarına taşan/çekmeceye giren hedefleri görünür sahneye it. */
   function keepIn() {
@@ -461,7 +461,7 @@
         [0, 1].forEach((j) => { const adj = (s.adj || []).includes(j); const F = j ? Ll : Rr; if (!F && !adj) return; const parts = [...fx[j], ...(adj ? [st.v[j]] : [])].filter((x, q, a) => x || a.length === 1);
           anchor(el('span', `tag gauge ${j ? 'neg' : 'pos'}`, `${parts.join(' + ')}${parts.length > 1 ? ` = ${F}` : ''} N`), 'b.mvtip', j, null, (j ? -1 : 1) * 30, -44);
           if (adj && act) { const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}${st.v[j] ? '' : ' nudge'}`, '⟷'), 'b.mvtip', j, null, (j ? -1 : 1) * 30, 0); h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t(j ? 'ui.mvDragL' : 'ui.mvDragR')); h.setAttribute('aria-valuenow', st.v[j]); h.addEventListener('pointerdown', (e) => dragValue(e, h, 'b.mvtip', j, 0, 20, `m${j}`)); } });
-        if (s.pred) anchor(el('span', `tag num flag${st.f ? '' : ' wait'}`, st.f ? `🚩 ${t(`fl.${st.f}`)}` : t('ui.flagAsk')), 'b.mvobj', 0, null, 0, -118);
+        if (s.pred) anchor(el('span', `tag num flag${st.f ? '' : ' wait'}`, st.f ? `🚩 ${t(st.f === 'rest' && s.v0 ? 'fl.restM' : `fl.${st.f}`)}` : t('ui.flagAsk')), 'b.mvobj', 0, null, 0, -118);
         anchor(el('span', 'tag num', t(s.v0 ? (s.v0 > 0 ? 'mv.v0R' : 'mv.v0L') : 'mv.v00')), 'b.mvobj', 0, null, 0, 70); break; }
       case 'cut': { for (let k = 1; k <= KB.MAXK; k++) { const b = B(`k=${k}`, `pt ord ${st.k === k ? 'on' : ''}`, String(k), 'b.tick', 0, k, 0, 40); b.setAttribute('aria-label', t('ui.tickAt', { k })); }
         anchor(el('span', 'tag num', t(s.v0 > 0 ? 'mv.v0R' : 'mv.v0L')), 'b.mvobj', 0, null, 0, 70);
@@ -509,7 +509,7 @@
       case 'pp': st.r.forEach((r, j) => { if (st.r.length > 1) row(t('pp.robot', { n: j + 1 }), [['L', t('pp.side.L')], ['R', t('pp.side.R')]], r.side, (v) => `r${j}-side-${v}`); row(st.r.length > 1 ? '' : t('pp.robot1'), [['push', t('pp.mode.push')], ['pull', t('pp.mode.pull')]], r.mode, (v) => `r${j}-mode-${v}`); }); if (st.r.length > 1) { const tb = el('div', 'tiles'); st.r.forEach((_, j) => { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, t('pp.robot', { n: j + 1 }), tb); b.addEventListener('click', () => { ui.rob = j; render(); }); }); book.append(tb); } break;
       case 'mv': { (s.adj || []).forEach((j) => { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', j ? '◀' : '▶'), el('span', null, t(j ? 'ui.mvLeft' : 'ui.mvRight', { n: st.v[j] }))); button(act ? `m${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `m${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); });
         book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest')));
-        if (s.pred) row(t('ui.flagRow'), KB.FLAGS.filter((f) => (s.v0 ? !f.startsWith('start') && f !== 'rest' : !['faster', 'slower', 'const'].includes(f))).map((f) => [f, t(`fl.${f}`)]), st.f, (v) => `fl-${v}`);
+        if (s.pred) row(t('ui.flagRow'), KB.flagsFor(s).map((f) => [f, t(f === 'rest' && s.v0 ? 'fl.restM' : `fl.${f}`)]), st.f, (v) => `fl-${v}`);
         if (s.combos) book.append(el('p', 'legend', t('ui.comboOf', { k: (st.combos || []).length + 1, n: s.combos }))); break; }
       case 'cut': { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', '⏱'), el('span', null, st.k ? t('ui.cutAt', { k: st.k }) : t('ui.cutAsk'))); button(act ? 'k-down' : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? 'k-up' : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); book.append(el('p', 'legend', t(s.goal === 'slow' ? 'ui.cutSlow' : 'ui.cutStop'))); break; }
       case 'eff': row(t('eff.force'), [['R', t('eff.f.R')], ['L', t('eff.f.L')], ['Z', t('eff.f.Z')]], st.f, (v) => `ef-${v}`); book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest'))); break;
@@ -559,7 +559,8 @@
   const demoMs = (T) => (1.6 + (T.mode === 'find' ? 0 : R.small(T)) * 0.55 + 0.4) * 1000;
   const MAP_GROUPS = [[1, 2], [3, 8], [9, 17], [18, 23], [24, 29], [30, 30]];
   function renderMap(S) {
-    const ov = $('mapov'); ov.hidden = !S.mapOpen; document.documentElement.classList.toggle('mapopen', !!S.mapOpen); if (!S.mapOpen) { ov.replaceChildren(); return; }
+    const ov = $('mapov'); ov.hidden = !S.mapOpen; document.documentElement.classList.toggle('mapopen', !!S.mapOpen); if (!S.mapOpen) { ov.replaceChildren(); ov.dataset.sig = ''; return; }
+    const sig = JSON.stringify([S.li, S.unlocked, S.mastery, R.canPre(S)]); if (ov.dataset.sig === sig && ov.firstChild) return; ov.dataset.sig = sig; // her karede yeniden kurma: dokunuş kaymasın
     ov.replaceChildren(); const card = el('div', 'mapcard'); const hd = el('div', 'maphd'); hd.append(el('h2', null, t('ui.mapTitle'))); button('map', 'big', t('ui.mapClose'), hd); card.append(hd, el('p', 'legend', t('ui.mapNote')));
     if (R.canPre(S)) { const pb = button('pretest', 'big go', t('ui.preBtn', { n: R.level(S).n }), hd); hd.insertBefore(pb, hd.lastChild); pb.setAttribute('aria-describedby', 'prenote'); const pn = el('p', 'legend', t('ui.preNote')); pn.id = 'prenote'; card.append(pn); }
     MAP_GROUPS.forEach(([a, b], g) => { const box = el('section', 'mapgrp'); box.append(el('h3', null, t(`map.g${g + 1}`))); const row = el('div', 'maprow');

@@ -1,6 +1,6 @@
 {
   "project": "sm-x810-chrome-ui",
-  "loadMs": 843,
+  "loadMs": 1006,
   "stats": {
     "calls": 72,
     "shadowCalls": 33,
@@ -14,16 +14,23 @@
     "geometries": 64
   },
   "stats2": {
-    "calls": 79,
+    "calls": 75,
     "shadowCalls": 35,
-    "triangles": 18618,
+    "triangles": 18514,
     "info": {
-      "calls": 113,
-      "triangles": 32174
+      "calls": 107,
+      "triangles": 31890
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 79
+    "geometries": 75
   },
-  "modelBytes": 886936
+  "modelBytes": 886936,
+  "perf": {
+    "fpsMotionIdle": 3.5,
+    "fpsMotionRun": 3.4,
+    "fpsCrane": 3.6,
+    "heapMB": 12.8,
+    "renderer": "swiftshader (yazılım) — cihaz ölçümü değil"
+  }
 }

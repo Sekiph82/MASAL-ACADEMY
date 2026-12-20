@@ -1257,5 +1257,6 @@
   "ui.musicOff": "Müzik kapalı (açmak için dokun)",
   "phase.repair": "Yanılgı onarımı",
   "ui.sfxOn": "Efekt sesleri açık (kapatmak için dokun)",
-  "ui.sfxOff": "Efekt sesleri kapalı (açmak için dokun)"
+  "ui.sfxOff": "Efekt sesleri kapalı (açmak için dokun)",
+  "fl.restM": "durur"
 }

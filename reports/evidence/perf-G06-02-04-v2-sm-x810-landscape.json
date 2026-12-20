@@ -1,6 +1,6 @@
 {
   "project": "sm-x810-landscape",
-  "loadMs": 1636,
+  "loadMs": 1555,
   "stats": {
     "calls": 72,
     "shadowCalls": 33,
@@ -14,16 +14,23 @@
     "geometries": 64
   },
   "stats2": {
-    "calls": 79,
+    "calls": 75,
     "shadowCalls": 35,
-    "triangles": 18618,
+    "triangles": 18514,
     "info": {
-      "calls": 111,
-      "triangles": 31994
+      "calls": 105,
+      "triangles": 31263
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 79
+    "geometries": 75
   },
-  "modelBytes": 886936
+  "modelBytes": 886936,
+  "perf": {
+    "fpsMotionIdle": 2.5,
+    "fpsMotionRun": 2.2,
+    "fpsCrane": 2.6,
+    "heapMB": 12.8,
+    "renderer": "swiftshader (yazılım) — cihaz ölçümü değil"
+  }
 }

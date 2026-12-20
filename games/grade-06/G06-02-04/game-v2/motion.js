@@ -15,6 +15,8 @@
   const TT = 2.7;           // koşu süresi (sn) = 9 çentik
   const TICK = 0.3;
   const FLAGS = ['rest', 'const', 'faster', 'slower', 'startR', 'startL'];
+    // Yanılgı seçenekleri bilerek kalır (durur sanmak E_ZERO_STOP, başlamaz sanmak E_UNBAL_START): altı bayrak hep sunulur, sıra duruma göre.
+  const flagsFor = (s) => (s.v0 ? ['const', 'faster', 'slower', 'rest', 'startR', 'startL'] : ['rest', 'startR', 'startL', 'const', 'faster', 'slower']);
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   /** adımdaki sağ/sol kuvvet toplamları (sabit + öğrencinin kurduğu) */
   function sides(s, st) { const R = sum(s.fixR || []) + (s.adj && s.adj.includes(0) ? st.v[0] : 0); const L = sum(s.fixL || []) + (s.adj && s.adj.includes(1) ? st.v[1] : 0); return [R, L]; }
@@ -212,7 +214,7 @@
     if (s.t === 'mv') {
       const a = []; const push = (id, type = 'set', drag = false) => a.push({ id, type, ...(drag ? { drag: true } : {}) });
       for (const j of s.adj || []) { push(`m${j}-up`); push(`m${j}-down`); for (let k = 0; k <= 20; k++) push(`m${j}=${k}`, 'set', true); }
-      if (s.pred) for (const f of FLAGS) push(`fl-${f}`);
+      if (s.pred) for (const f of flagsFor(s)) push(`fl-${f}`); // dokunmatikte gösterilen bayraklarla aynı
       if (ready(s, st)) push('run', 'release'); return a;
     }
     if (s.t === 'cut') { const a = []; for (let k = 1; k <= MAXK; k++) a.push({ id: `k=${k}`, type: 'set', drag: true }); a.push({ id: 'k-up', type: 'set' }, { id: 'k-down', type: 'set' }); if (ready(s, st)) a.push({ id: 'run', type: 'release' }); return a; }
@@ -241,6 +243,6 @@
   Object.assign(KB, {
     TASKS: [...base.TASKS, ...T], ALTS: [...base.ALTS, ...ALTS], ERR: { ...base.ERR, ...ERR }, WHY: { ...base.WHY, ...WHY },
     stepInit, solution, ready, evaluate, actions, good, select, demoFill, runs, comboKey,
-    FLAGS, outcome, sides, mvPath, cutPath, mvTarget, V0, VC, TT, TICK, MAXK, tickX: (k) => -4.4 + (k - 1) * 1.1,
+    FLAGS, flagsFor, outcome, sides, mvPath, cutPath, mvTarget, V0, VC, TT, TICK, MAXK, tickX: (k) => -4.4 + (k - 1) * 1.1,
   });
 })();

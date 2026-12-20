@@ -91,7 +91,7 @@ test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, i
   await go(3); await page.evaluate(() => { const G = (window as any).__GA__; for (const id of ['f0=9', 'f1=4', 'tile-9', 'tile-4', 'tile-5', 'dir-pos', 'eq-check', 'net=5', 'run']) G.step(id); }); await page.waitForTimeout(9500);
   await page.screenshot({ path: `${dir}/${P}-4-crane-up.png` });
   const stats2 = await page.evaluate(() => (window as any).__KA2__.stats());
-  const until = (stage: string) => page.evaluate((st) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.state().stage !== st && !G.state().done && g++ < 400) G.step([...R.goodActions(G.state())][0]); }, stage);
+  const until = (stage: string) => page.evaluate((st) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.state().stage !== st && !G.state().done && g++ < 30000) G.step([...R.goodActions(G.state())][0]); }, stage);
   await until('explain'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('why-a-big'); G.step('why-op-minus'); }); await page.waitForTimeout(1500);
   await page.screenshot({ path: `${dir}/${P}-6-method.png` });
   await until('exam'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('key-1'); }); await page.waitForTimeout(800);
@@ -187,7 +187,8 @@ test('hareket ve bilimsel süreç L18–L29: tutamaç sürükleme, tahmin bayra�
   await to('144'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('w-pred-slower'); }); await page.waitForTimeout(2500); await expect(page.locator('.hs.chalk')).toBeVisible();
   await page.screenshot({ path: `${dir}/${P}-m4-hypothesis-board.png` });
   // harita + ön test
-  await to('155'); await page.locator('[data-ga-action="map"]').first().click(); await expect(page.locator('#mapov')).toBeVisible();
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; G.jumpTo(R.LEVELS.findIndex((L: any) => L.n === 21)); }); await page.waitForTimeout(1500);
+  await page.locator('[data-ga-action="map"]').first().click(); await expect(page.locator('#mapov')).toBeVisible();
   await page.screenshot({ path: `${dir}/${P}-m5-level-map.png` });
   await page.locator('[data-ga-action="pretest"]').click(); expect(await page.evaluate(() => (window as any).__GA__.state().pre)).toBeTruthy();
   await page.waitForTimeout(2500); await page.screenshot({ path: `${dir}/${P}-m6-pretest.png` });

@@ -194,3 +194,5 @@ html.mapopen #hotspots{visibility:hidden}
 #mapov .maphd{position:sticky;top:-14px;z-index:1;background:#fffdf7;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
 #mapov .maphd h2{flex:1}#mapov .maphd .big:not(.go){background:#0f3d66;border-color:#0f3d66;box-shadow:0 4px 0 #082640}
 .sndgrp{display:flex;gap:6px;pointer-events:auto}.tool.icon{padding:0;width:52px;font-size:20px}.tool.icon.dim{opacity:.45}
+.pm.nbpm>button{flex:0 0 auto;min-width:52px}.pm.nbpm>span:not(.pmn){flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#mapov .big{position:relative;left:auto;top:auto;transform:none;pointer-events:auto}#mapov .big:active{transform:translateY(3px)}

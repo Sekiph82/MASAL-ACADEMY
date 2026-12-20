@@ -207,3 +207,29 @@ Kararlar: ölçüm/okuma görevleri sayı yazdırır ama değer **dünyadaki öl
 ayrıca büyütülmüş, yalnız okuma aracı, cevap göstermez). Bağımsız görevde ipucu ustalığa sayılmaz; çözüm gösterilmez.
 Kamera: `p` (uygulama noktası yakın plan), `c` (vinç dinamometresi), `b` (tahta). Görev metinleri tasks.json ile birebir
 (`content-v2.js` senkron); dünya talimatı `intro.{id}`; alternatifler `vq.{id}a{k}` özgün metin.
+
+## Aşama 2 — adım 2c (G6 tur 1 onarımları + L18–L29 kuruldu, 2026-12-20)
+Tur 1 (68/100 REVISE) onarımları: hata yönlendirmesi yalnız kurulu seviyelere (birim testi: her `E_*` oynanabilir seviyeye); vinçte yalnız yüke etki eden ip kuvvetleri (ağırlık ayrı not, yanıltıcı serbest cisim resmi yok); lejant renkleri = ok renkleri; BIRAK alt çubukta; kupa rafı geride; 1280×560'ta vinç büyük; "robot" yerine çocuk adları (Ece, Arda; "Can" adı can/kalp sözcüğüyle karışmasın diye Arda oldu); L03'te kadran bölmeleri dünyada sürüklenen işaretle sayılır; L07'de ok ucu tahtada sürüklenir (düğmeler yedek).
+
+### L18–L29 mekanikleri (motion.js, tasks.json 107–180)
+| Seviye | Dünya eylemi | Ölçülen | Hata → onarım |
+|---|---|---|---|
+| L18 Duran cisimde denge | İki takım okunu SÜRÜKLE, tahmin bayrağını dik, BIRAK | dengeli kuvvet + "kıpırdamaz" | E_BAL_ZERO, E_BAL_MAG → L18 |
+| L19 Hareketli cisimde denge | Kayan arabaya eşit kuvvet kur; bayrak "sabit hızla sürer" | eşit aralıklı iz | E_ZERO_STOP → L19 |
+| L20 Duranda dengesizlik | Net kuvvet yönünü tahmin et | başlama yönü | E_UNBAL_START → L20 |
+| L21 Hızlanma/yavaşlama | Hareket yönüne göre net kuvvet → aralıklar büyür/küçülür | iz aralığı | E_DIR_MOTION → L21 |
+| L22 Fren ve yön değiştirme | Zaman şeridinde frenin kesileceği çentiğe DOKUN | durma bölgesi | E_REVERSE_NOW / E_BRAKE → L22 |
+| L23 Hareket tahminleri | Karışık durumlar, bayrak + gerekçe | tahmin | ilgili kod |
+| L24 Araştırma sorusu/hipotez | Tahtada tebeşir panosu: "…uygulanırsa araba ___ çünkü ___" | hipotez yapısı | E_HYP → L24 |
+| L25 Değişkenler | Bağımsız/bağımlı/sabit rozetleri tahtada | kontrol | E_CONTROL → L25 |
+| L26–L27 Veri kaydı/düzeltme | Koşu sonrası tabloya değer gir, hatalı kaydı bul | tablo | E_DATA / E_DATA_FIX |
+| L28 Mühendislik | Hedefe durduran kuvvet tasarımı; aynı tasarımı tekrar = E_DESIGN_SAME | kombinasyon | — |
+| L29 Yanılgı onarımı | Karşı örnek dünyada kurulur; iddia ancak deneyden sonra düzeltilir | iddia kapısı | ERR → ilgili seviye |
+
+Fizik: v0=1,2; net kuvvet 0,16·F ivme; 0,3 sn işaretler (en çok 9); fren kesme hızı 3,0. Araba modelinin önü −z (yön formülleri düzeltildi).
+
+### Harita, ön test, ses, ölçüm
+- **Seviye haritası** (üst çubukta 🗺): ulaşılan seviyelere dön, rozetler (★ ustalık, ✓ onarımla, 🔒 kilitli).
+- **Ön test** (DEEP_LEARNING ustalıkla atlama): seviye başında yalnız bağımsız görevler; hepsi ipucusuz doğruysa seviye ustalıkla geçilir, bir yanlışta seviyeye baştan öğretimle başlanır (yanlışın nedeni yine gösterilir). Zorlayıcı değil; isteğe bağlı.
+- **Ses**: ana "Ses" düğmesi her şeyi keser; 🎵 müzik (WebAudio sentezli sakin pentatonik döngü, dosya/lisans yok) ve 🔔 efekt ayrı.
+- **Ölçüm**: e2e performans testinde yazılım WebGL FPS (hareket/vinç) + JS bellek; gerçek SM-X810 ölçümü DEĞİL.

@@ -202,7 +202,7 @@
   const levelSpan = (S, li = task(S).li) => { const a = S.queue.findIndex((q) => q.li === li); let b = a; while (b + 1 < S.queue.length && S.queue[b + 1].li === li) b++; return [a, b]; };
   const task = (S) => S.queue[S.ti];
   const independent = (S) => INDEPENDENT.has(task(S).phase);
-  const maxHint = (S) => (independent(S) ? 1 : 3);
+  const maxHint = (S) => (S.pre ? 0 : independent(S) ? 1 : 3); // ön testte ipucu yok (yardımlı çözüm ustalık sayılmaz)
   const pairOpen = (S) => { const T = task(S); return small(T) > 0 && (T.pair === 'student' || (T.pair === 'hint' && S.taskHint >= 2)); };
   const isFind = (T) => T.mode === 'find';
   const sv = (S, i) => S.sg[i] * S.vals[i];
