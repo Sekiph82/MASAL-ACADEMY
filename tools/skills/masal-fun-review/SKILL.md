@@ -13,7 +13,7 @@ Bağlayıcı: `docs/GAME_QUALITY.md` (G6), `docs/ACADEMIC_TRANSFER.md` (G7), oyu
 ## Yöntem
 1. Playwright ile tablet görünümünde oynar (önce cevap anahtarına bakmadan, 12 yaşında öğrenci gibi); takıldığı/sıkıldığı anları not eder.
 2. masal-playtest kanıtlarını inceler.
-3. G6 ölçütleri 0–5, her puana kanıt: Öğretim %25 · Akademik doğruluk ve transfer %15 · Eğlence %20 · Anlamlı etkileşim %15 · Sanat/animasyon %10 · Ses/UI/erişilebilirlik %10 · Teknik akıcılık %5. Ağırlıklı puan = Σ ağırlık × puan/5. Eşik: Toplam ≥80/100 ve her ölçüt ≥3/5 (sahip kararı 2026-12-20: "80-90 arası puan benim için OK"); 90 hedef, 80 geçer; kritik hata doğrudan ret; G0–G5 ayrıca geçerli.
+3. G6 ölçütleri 0–5, her puana kanıt: Öğretim %25 · Akademik doğruluk ve transfer %15 · Eğlence %20 · Anlamlı etkileşim %15 · Sanat/animasyon %10 · Ses/UI/erişilebilirlik %10 · Teknik akıcılık %5. Ağırlıklı puan = Σ ağırlık × puan/5. Eşik: Toplam ≥80/100 ve her ölçüt ≥3/5 (sahip kararı 2026-12-20: "80-90 arası puan benim için OK"); hedef bant 80–90: 80 geçilince ek cilalama turu açılmaz, kalan maddeler kayda geçer; kritik hata doğrudan ret; G0–G5 ayrıca geçerli.
 4. Doğrudan ret: kritik hata, yanlış bilgi, placeholder, ilerlemeyi engelleyen kusur, test dekoru.
 5. G7 ön kontrolü: model → rehberli → azalan yardım → bağımsız → transfer → sınav gerçekten var mı; yöntem açıklaması isteniyor mu; hata→onarım seviyesi çalışıyor mu.
 6. İçerik doğruluğu: SPEC ve LEVEL_LISTESI'ndeki "öğretmen kontrolü" maddeleri oyunda nasıl göründü; MEB yuvaları boş/gizli mi; özgün soru MEB diye etiketlenmemiş mi.
