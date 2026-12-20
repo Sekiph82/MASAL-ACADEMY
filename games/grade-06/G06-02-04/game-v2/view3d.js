@@ -485,7 +485,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       // temel istasyon: çekirdek düzen gizli, istasyon kendisi çizer (koşu süresi aynı saatle)
       if (crate) crate.visible = false; if (ghost) ghost.visible = false; blocks.count = 0; speed.count = 0; marks.count = 0; gmarks.count = 0;
       for (const o of [...ropes, ...cones, ...gauges, ...wArrows]) o.visible = false;
-      VB.frame(cur, now, run, run ? runT(run) : 0); if (run && !run.cheered && runT(run) >= run.tEnd) { run.cheered = true; if (chars.ece) { play(chars.ece, run.ok ? 'emote-yes' : 'emote-no', true); chars.ece.until = now + (still() ? 0 : 1600); } }
+      { const fx = VB.frame(cur, now, run, run ? runT(run) : 0); const fw = axis === 'x' ? Math.max(-3, Math.min(3, fx * 0.7)) : 0; if (Math.abs(fw - follow) > 0.01) { follow = fw; setGoal(); } } if (run && !run.cheered && runT(run) >= run.tEnd) { run.cheered = true; if (chars.ece) { play(chars.ece, run.ok ? 'emote-yes' : 'emote-no', true); chars.ece.until = now + (still() ? 0 : 1600); } }
     } else if (cur && loaded && !celebrating) { if (VB) VB.hide(); if (crate) crate.visible = true; if (cur.axis === 'x') placeChars(cur, d); drawRig(cur, d); drawArrows(cur, d, now); setPose(cur); demoPose(cur, now); }
     stepFx(dt); riseTrophies(now);
     if (craneDrum && cur) craneDrum.rotation.x = -d * 4;

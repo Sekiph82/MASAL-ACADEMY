@@ -501,7 +501,8 @@
   function basicHotspots(S, T, M, ids) {
     const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act'; const B = (a, cls, label, k, i, v, dx, dy) => { const b = anchor(button(a, `hs ${cls}`, label, hot), k, i, v, dx, dy); if (!ids.has(a)) { b.disabled = true; delete b.dataset.gaAction; } return b; };
     const runBtn = () => { if (ids.has('run')) anchor(button('run', 'hs big', t('ui.release'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : T.st === 'crane' ? 60 : 110); };
-    if (S.stage === 'demo') { anchor(button('demo', 'hs big go', t('ui.demo'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : 110); }
+    if (S.stage === 'demo' && T.motion && T.st !== 'board') anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'b.lane', 0, 3.0, 0, 0); // pistin önünde: oyuncuları örtmesin
+    else if (S.stage === 'demo') { anchor(button('demo', 'hs big go', t('ui.demo'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : 110); }
     if (T.st === 'board' && T.motion && (s.t === 'words' || s.t === 'sort')) { // hipotez / rapor panosu: seçilen kartlar tahtada tebeşirle (dünyada görünür)
       const pane = el('div', 'hs chalk'); pane.dataset.fit = 'board';
       if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) { const v = st.w[k]; const line = el('p', 'cl'); const bl = el('b', `${v != null ? 'on' : 'gap'}${act ? ' drop' : ''}`, v != null ? (typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)) : '______'); bl.dataset.slot = k; line.append(el('span', null, t(`w.${k}`)), bl); pane.append(line); }
@@ -589,7 +590,8 @@
     switch (s.t) {
       case 'pp': st.r.forEach((r, j) => { if (st.r.length > 1) row(t('pp.robot', { n: j + 1 }), [['L', t('pp.side.L')], ['R', t('pp.side.R')]], r.side, (v) => `r${j}-side-${v}`); row(st.r.length > 1 ? '' : t('pp.robot1'), [['push', t('pp.mode.push')], ['pull', t('pp.mode.pull')]], r.mode, (v) => `r${j}-mode-${v}`); }); if (st.r.length > 1) { const tb = el('div', 'tiles'); st.r.forEach((_, j) => { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, t('pp.robot', { n: j + 1 }), tb); b.addEventListener('click', () => { ui.rob = j; render(); }); }); book.append(tb); } break;
       case 'mv': { (s.adj || []).forEach((j) => { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', j ? '◀' : '▶'), el('span', null, t(j ? 'ui.mvLeft' : 'ui.mvRight', { n: st.v[j] }))); button(act ? `m${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `m${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); });
-        book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest')));
+        if (S.stage === 'result' && S.result) { const [R0, L0] = KB.sides(s, st); book.append(el('p', 'legend after', t(`mv.after.${KB.outcome(s.v0, R0 - L0)}`, { n: Math.abs(R0 - L0) }))); } // koşu sonrası durum: dünyada olan
+        else book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'mv.before0')));
         if (s.pred) row(t('ui.flagRow'), KB.flagsFor(s).map((f) => [f, t(f === 'rest' && s.v0 ? 'fl.restM' : `fl.${f}`)]), st.f, (v) => `fl-${v}`);
         if (s.combos) book.append(el('p', 'legend', t('ui.comboOf', { k: (st.combos || []).length + 1, n: s.combos }))); break; }
       case 'cut': { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', '⏱'), el('span', null, st.k ? t('ui.cutAt', { k: st.k }) : t('ui.cutAsk'))); button(act ? 'k-down' : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? 'k-up' : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); book.append(el('p', 'legend', t(s.goal === 'slow' ? 'ui.cutSlow' : 'ui.cutStop'))); break; }

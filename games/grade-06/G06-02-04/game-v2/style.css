@@ -239,3 +239,4 @@ html.mapopen #hotspots{visibility:hidden}
 .hs.ctray .whint{margin:0;color:#f4f7f2;font:700 13px var(--ga-font)}
 .hs.ctray.side{transform:translate(0,-50%);max-width:300px;padding:6px 8px}.hs.ctray.side .cgrp{justify-content:flex-start}.hs.ctray.side .ccard{min-height:48px;font-size:14px;padding:0 10px}
 .hs.ctray.side{transform:translate(0,0);max-width:340px;gap:4px}.hs.ctray.side .cgrp{flex-wrap:wrap;gap:4px}.hs.ctray.side .cgl{font-size:12px;flex:0 0 auto}
+.legend.after{color:#0f3d66;font-weight:800;background:#e8f0fc;border-radius:8px;padding:4px 8px}

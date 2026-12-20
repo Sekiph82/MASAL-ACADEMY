@@ -32,6 +32,29 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
   const wall = make('block-snow-large') || new THREE.Mesh(box, L('#eef4f8')); wall.scale.set(0.9, 1.3, 1.6); root.add(wall);
   const post = make('poles') || new THREE.Mesh(box, L('#555')); post.scale.setScalar(1.6); root.add(post);
   const car = make('vehicle-truck') || new THREE.Mesh(box, L('#d33')); { const bb = new THREE.Box3().setFromObject(car); const s = 1.1 / ((bb.max.x - bb.min.x) || 1); car.scale.setScalar(s); car.rotation.y = Math.PI / 2; } root.add(car);
+  // L28 günlük hayat araçları: düşük poligonlu, kodla kurulur (lisans gerektirmez); önü −z (araba ile aynı yön kuralı)
+  const cyl = (r, h, c) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), L(c));
+  const bike = (() => { const g = new THREE.Group(); const tire = new THREE.TorusGeometry(0.3, 0.05, 8, 20);
+    for (const z of [-0.48, 0.48]) { const w = new THREE.Mesh(tire, L('#222831')); w.rotation.y = Math.PI / 2; w.position.set(0, 0.32, z); g.add(w); const hub = cyl(0.04, 0.12, '#c8ccd2'); hub.rotation.z = Math.PI / 2; hub.position.set(0, 0.32, z); g.add(hub); }
+    const bar = (a, b, c = '#e8453c') => { const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b); const m = cyl(0.035, va.distanceTo(vb), c); m.position.copy(va).add(vb).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); g.add(m); };
+    bar([0, 0.32, 0.48], [0, 0.7, 0.05]); bar([0, 0.7, 0.05], [0, 0.72, -0.36]); bar([0, 0.72, -0.36], [0, 0.32, -0.48]); bar([0, 0.32, 0.48], [0, 0.36, 0]); bar([0, 0.36, 0], [0, 0.7, 0.05]); bar([0, 0.36, 0], [0, 0.72, -0.36]);
+    bar([0, 0.72, -0.36], [0, 0.9, -0.4], '#555'); bar([-0.22, 0.92, -0.4], [0.22, 0.92, -0.4], '#333');
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.26), L('#333')); seat.position.set(0, 0.78, 0.08); g.add(seat);
+    g.traverse((o) => { o.castShadow = true; }); root.add(g); return g; })();
+  const cart = (() => { const g = new THREE.Group(); const M = L('#9fb3c8'); const rod = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M); m.position.set(x, y, z); g.add(m); };
+    const W = 0.62, D = 0.9, H = 0.45, y0 = 0.42; for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) rod(0.04, H, 0.04, x, y0 + H / 2, z);
+    for (const y of [y0, y0 + H / 2, y0 + H]) { rod(W, 0.03, 0.03, 0, y, -D / 2); rod(W, 0.03, 0.03, 0, y, D / 2); rod(0.03, 0.03, D, -W / 2, y, 0); rod(0.03, 0.03, D, W / 2, y, 0); }
+    for (let k = 1; k < 5; k++) { rod(0.02, H, 0.02, -W / 2, y0 + H / 2, -D / 2 + k * D / 5); rod(0.02, H, 0.02, W / 2, y0 + H / 2, -D / 2 + k * D / 5); }
+    const base = new THREE.Mesh(new THREE.BoxGeometry(W, 0.03, D), L('#7d8fa3')); base.position.set(0, y0, 0); g.add(base);
+    const handle = cyl(0.03, W + 0.1, '#2f7fe0'); handle.rotation.z = Math.PI / 2; handle.position.set(0, y0 + H + 0.12, D / 2 + 0.12); g.add(handle); rod(0.03, 0.16, 0.03, -W / 2, y0 + H + 0.05, D / 2 + 0.06); rod(0.03, 0.16, 0.03, W / 2, y0 + H + 0.05, D / 2 + 0.06);
+    for (const x of [-W / 2 + 0.05, W / 2 - 0.05]) for (const z of [-D / 2 + 0.05, D / 2 - 0.05]) { const wh = cyl(0.08, 0.05, '#222831'); wh.rotation.z = Math.PI / 2; wh.position.set(x, 0.09, z); g.add(wh); rod(0.03, 0.26, 0.03, x, 0.25, z); }
+    g.traverse((o) => { o.castShadow = true; }); root.add(g); return g; })();
+  const lift = (() => { const g = new THREE.Group(); const cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.7, 1.1), L('#c8ccd2')); cab.position.y = 0.85; g.add(cab);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.4, 0.04), L('#7d8fa3')); door.position.set(0, 0.8, 0.56); g.add(door); const seam = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.4, 0.05), L('#2a3440')); seam.position.set(0, 0.8, 0.58); g.add(seam);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.2), L('#e7b400')); top.position.y = 1.76; g.add(top); const cable = cyl(0.03, 3.2, '#333'); cable.position.y = 3.4; g.add(cable);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.03), L('#13324a')); sign.position.set(0, 1.58, 0.58); g.add(sign);
+    g.traverse((o) => { o.castShadow = true; }); root.add(g); return g; })();
+  const VEH = { car, cart, bike };
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const g = c.getContext('2d'); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#e8453c'; g.fillRect(i * 16, 0, 16, 32); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); })()); ball.castShadow = true; root.add(ball);
   const crate = make('crate-strong'); if (crate) { crate.scale.setScalar(1 / 0.6); root.add(crate); }
   const ropeGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 8); ropeGeo.translate(0, 0.5, 0);
@@ -101,7 +124,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
   const pressT = {}; // eşya → basılma zamanı
 
   // ------------------------------------------------ yardımcılar
-  const hideAll = () => { for (const o of [zone, zone2, wall, post, car, ball, crate, tools, board, bench, craneRope, ring, ring2, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; ring.rotation.set(0, 0, 0); ring2.rotation.set(0, 0, 0); };
+  const hideAll = () => { for (const o of [zone, zone2, wall, post, car, cart, bike, lift, ball, crate, tools, board, bench, craneRope, ring, ring2, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; ring.rotation.set(0, 0, 0); ring2.rotation.set(0, 0, 0); };
   hideAll();
   const KIDS = ['b1', 'b2', 'o1', 'o2'];
   function idleKids(except, spot) { let k2 = 0; for (const k of [...KIDS, 'b3', 'o3']) { if (except.includes(k)) continue; const c = chars[k]; if (!c) continue; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.rotation.set(0, 0.15, 0); c.o.position.set(spot[0] + (k2 % 2) * 0.9 + (k2 > 1 ? 1.9 : 0), 0, spot[2] + (k2 % 2) * 0.3); play(c, 'idle'); k2++; } }
@@ -176,19 +199,20 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         return;
       }
       if (s.t === 'mv' || s.t === 'cut' || B.motion) { // L18–L29: hareket deneyi / fren / kayıt adımları (aynı pist)
-        const isCar = B.obj === 'car'; const obj = isCar ? car : crate; if (obj) obj.visible = true;
+        const isCar = !!VEH[B.obj]; const veh = VEH[B.obj]; const obj = isCar ? veh : crate; if (obj) obj.visible = true;
         const sc = mvScale(s); const mvx = s.t === 'mv'; const cut = s.t === 'cut';
         const [R, L] = mvx ? KB.sides(s, sh) : cut ? (s.v0 > 0 ? [0, s.f] : [s.f, 0]) : [0, 0];
         const p = mvx ? (run ? KB.mvPath(s, R - L, t) : { x: mvX0(s), v: (s.v0 || 0) * KB.V0 }) : cut ? (run ? KB.cutPath(s, sh.k, t) : { x: mvX0(s), v: s.v0 * KB.VC }) : { x: 0, v: 0 };
         const on = cut ? !run || t < sh.k * KB.TICK : true; // fren kuvveti kesilene dek
-        if (obj) { obj.position.set(p.x, 0, c0[2]); if (isCar) car.rotation.y = ((p.v || s.v0 || 1) < 0 ? 1 : -1) * Math.PI / 2; } // modelin önü −z: sağa giderken −90°
+        focusX = run && (mvx || cut) ? p.x : 0; // kamera koşudaki cismi izler
+        if (obj) { obj.position.set(p.x, 0, c0[2]); if (isCar) veh.rotation.y = ((p.v || s.v0 || 1) < 0 ? 1 : -1) * Math.PI / 2; } // modelin önü −z: sağa giderken −90°
         // takımlar: sağ (mavi) çocuk sağdan, sol (turuncu) çocuk soldan halatla çeker; kuvvet yoksa kenarda bekler
         const used = [];
         [[R, 'b1', 1], [L, 'o1', -1]].forEach(([F, k, sx], j) => { const c = chars[k]; if (!c) return; used.push(k); c.o.visible = true;
           if (!F || !on) { c.o.position.set(p.x + sx * 2.6, 0, c0[2] - 1.7); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); return; }
           const rx = p.x + sx * 2.3; c.o.position.set(rx, 0, c0[2]); c.o.rotation.set(0, -sx * Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.2);
           const rp = ropes[j]; segment(rp, [p.x + sx * C.h, 0.55, c0[2]], [rx - sx * 0.25, 0.72, c0[2]]); rp.visible = true; });
-        if (on && (mvx || cut)) { if (R) ovArrow([p.x + 0.62, 1.1, c0[2]], 'R', Math.round(R * sc / 0.12), COL.pos, 0.12); if (L) ovArrow([p.x - 0.62, 1.1, c0[2]], 'L', Math.round(L * sc / 0.12), COL.neg, 0.12); }
+        if (on && (mvx || cut)) { const ox = isCar ? 1.0 : 0.62, oy = isCar ? 1.35 : 1.1, S2 = cut ? 0.2 : 0.12; const nb = (F) => Math.max(1, Math.round(F * (cut ? 0.2 : sc) / S2)); if (R) ovArrow([p.x + ox, oy, c0[2]], 'R', nb(R), COL.pos, S2); if (L) ovArrow([p.x - ox, oy, c0[2]], 'L', nb(L), COL.neg, S2); } // fren oku arabanın dışında ve üstünde: görünür
         // başlangıç hareketi: eşit aralıklı iz (sabit hız) + yeşil hız oku; koşuda 0,3 sn iz noktaları
         if (!run && s.v0 && (mvx || cut)) { let n = 0; for (let k = 1; k <= 4; k++) { tv.set(p.x - Math.sign(s.v0) * k * (cut ? KB.VC : KB.V0) * KB.TICK, 0.03, c0[2] + 0.95); tq.identity(); tm.compose(tv, tq, ts.set(1, 1, 1)); marks.setMatrixAt(n++, tm); } marks.count = n; marks.instanceMatrix.needsUpdate = true; ovArrow([p.x, 1.75, c0[2]], s.v0 > 0 ? 'R' : 'L', 4, '#2bb673', 0.16); }
         if (cut) { // zaman çentikleri (kesme anı): koşu yolu üzerinde, seçili çentik kırmızı halka
@@ -249,7 +273,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
       return;
     }
     if (B.station === 'board') {
-      board.visible = true; const layout = boardArrows(s);
+      board.visible = true; if (B.obj === 'elevator') { lift.visible = true; lift.position.set(BOARD.c[0] + (BOARD.cols * BOARD.cell) / 2 + 1.2, 0, BOARD.c[2] - 0.2); } /* asansör görevi: kabin tahtanın yanında */ const layout = boardArrows(s);
       if (s.t === 'arrow') sh.a.forEach((a, j) => {
         const Lj = layout[j]; const A = s.arrows[j]; const start = Lj.start || (a.pt ? Lj.pts[a.pt] : null);
         if (s.pts) for (const k of ['L', 'R']) { const q = gridPoint(...Lj.pts[k]); bBlock(q, 0.1, 0.1, a.pt === k ? '#ffd23f' : '#cfd8cf'); }
@@ -272,7 +296,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
       for (let k = bci; k < bCones.length; k++) bCones[k].visible = false;
       // L08: düzeltilen şemaya göre pistteki sandık yeniden koşar
       if (s.t === 'arrow' && s.run && crate) { crate.visible = true; const F = sh.a.reduce((acc, a, j) => acc + (a.d === 'R' ? 1 : a.d === 'L' ? -1 : 0) * a.len * (KB.pers(s, j) || 1), 0); const x = run ? Math.max(-6, Math.min(6, 0.5 * 0.12 * F * t * t)) : 0; crate.position.set(x, 0, c0[2] + 0.4); }
-      idleKids([], [-6.6, 0, -4.2]); placeEce([4.3, 0, BOARD.c[2] + 0.8], -0.5);
+      idleKids([], [-6.6, 0, -4.2]); placeEce(B.obj === 'elevator' ? [-4.3, 0, BOARD.c[2] + 0.8] : [4.3, 0, BOARD.c[2] + 0.8], B.obj === 'elevator' ? 0.5 : -0.5);
     }
     finish();
   }
@@ -293,5 +317,6 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
     for (let k = ci; k < ovCones.length; k++) ovCones[k].visible = false;
   }
   function frameEnd() { finish(); bb.count = bi; bb.instanceMatrix.needsUpdate = true; if (bb.instanceColor) bb.instanceColor.needsUpdate = true; for (let k = bci; k < bCones.length; k++) bCones[k].visible = false; }
-  return { frame: (m, now, run, t) => { frame(m, now, run, t); frameEnd(); }, hide: hideAll, effStart, room };
+  let focusX = 0;
+  return { frame: (m, now, run, t) => { focusX = 0; frame(m, now, run, t); frameEnd(); return focusX; }, hide: hideAll, effStart, room };
 }

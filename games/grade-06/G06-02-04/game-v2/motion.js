@@ -127,9 +127,9 @@
     { id: '166', lv: 27, phase: 'transfer', st: 'board', why: 'sci', steps: [W({ strong: ['ra', 'rb'], because: ['brep', 'bonce'] }, { strong: 'ra', because: 'brep' }, 'E_CONTROL')] },
     // L28 Günlük hayat ve mühendislik
     { id: '167', lv: 28, phase: 'model', demo: true, why: 'eng', steps: [mv({ v0: 0, fixR: [28], fixL: [35] }), { t: 'num', ans: 7, code: 'E_OPP_CALC' }] },
-    { id: '168', lv: 28, phase: 'guided', obj: 'car', why: 'eng', steps: [mv({ v0: 1, fixR: [18], fixL: [6] }), { t: 'num', ans: 12, code: 'E_OPP_CALC' }] },
-    { id: '169', lv: 28, phase: 'guided', obj: 'car', why: 'eng', steps: [mv({ v0: 1, adj: [1], fixR: [15], init: [0, 0], ok: [null, 15], pred: false })] },
-    { id: '170', lv: 28, phase: 'partial', st: 'board', why: 'eng', steps: [{ t: 'arrow', per: 1000, arrows: [{ n: 6000, fixed: true, ok: { d: 'U', len: 6 } }, { n: 6000, ok: { d: 'D', len: 6 } }] }, W({ net: ['e0', 'e6', 'e12'], mov: ['econst', 'efaster'] }, { net: 'e0', mov: 'econst' }, 'E_ZERO_STOP')] },
+    { id: '168', lv: 28, phase: 'guided', obj: 'cart', why: 'eng', steps: [mv({ v0: 1, fixR: [18], fixL: [6] }), { t: 'num', ans: 12, code: 'E_OPP_CALC' }] },
+    { id: '169', lv: 28, phase: 'guided', obj: 'bike', why: 'eng', steps: [mv({ v0: 1, adj: [1], fixR: [15], init: [0, 0], ok: [null, 15], pred: false })] },
+    { id: '170', lv: 28, phase: 'partial', st: 'board', obj: 'elevator', why: 'eng', steps: [{ t: 'arrow', per: 1000, arrows: [{ n: 6000, fixed: true, ok: { d: 'U', len: 6 } }, { n: 6000, ok: { d: 'D', len: 6 } }] }, W({ net: ['e0', 'e6', 'e12'], mov: ['econst', 'efaster'] }, { net: 'e0', mov: 'econst' }, 'E_ZERO_STOP')] },
     { id: '171', lv: 28, phase: 'independent', st: 'board', why: 'eng', steps: [W({ m: ['m80', 'm100', 'm120'] }, { m: 'm120' }, 'E_UNBAL_START')],
       alts: [{ steps: [W({ m: ['m50', 'm60', 'm75'] }, { m: 'm75' }, 'E_UNBAL_START')] }] },
     { id: '172', lv: 28, phase: 'independent', obj: 'car', why: 'eng', steps: [mv({ v0: 1, fixR: [40], fixL: [55] }), { t: 'num', ans: 15, code: 'E_OPP_CALC' }],

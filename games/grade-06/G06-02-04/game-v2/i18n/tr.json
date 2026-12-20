@@ -1353,5 +1353,12 @@
   "ui.tblWay": "2,7 sn’de gidilen yol",
   "ui.tblWayV": "{d} m",
   "ui.wdragCol": "Kartı tahtadaki doğru sütuna sürükle (ya da karta, sonra sütuna dokun)",
-  "ui.wdropCol": "Şimdi tahtadaki sütuna dokun"
+  "ui.wdropCol": "Şimdi tahtadaki sütuna dokun",
+  "mv.before0": "Başta cisim duruyor.",
+  "mv.after.rest": "Koşu bitti: bileşke 0 N, cisim yerinden kıpırdamadı.",
+  "mv.after.const": "Koşu bitti: bileşke 0 N, araba aynı hızla sürdü (iz aralıkları eşit).",
+  "mv.after.faster": "Koşu bitti: bileşke {n} N hareket yönünde, araba hızlandı (iz aralıkları büyüdü).",
+  "mv.after.slower": "Koşu bitti: bileşke {n} N hareketin tersine, araba yavaşladı (iz aralıkları küçüldü).",
+  "mv.after.startR": "Koşu bitti: bileşke {n} N sağa, duran cisim sağa harekete başladı.",
+  "mv.after.startL": "Koşu bitti: bileşke {n} N sola, duran cisim sola harekete başladı."
 }
