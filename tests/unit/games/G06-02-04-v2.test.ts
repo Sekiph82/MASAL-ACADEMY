@@ -294,6 +294,23 @@ describe('G06-02-04 v2 hareket ve bilimsel süreç (L18–L29)', () => {
   });
 });
 
+describe('G06-02-04 v2 bağımsız/ön test kartlarında cevap sızıntısı yok', () => {
+  // ön test = seviyenin bağımsız/aktarım görevleri: kart, giriş ve adım metinleri çözümü (araç, yön, kural) söylememeli
+  const LEAK: Record<string, RegExp[]> = {
+    '005': [/halat/i], '025': [/kendi temas noktas/i], '130': [/sol takım/i, /yalnız sol/i], '179': [/sol ok/i, /sola/i],
+    '012': [/eski şekline dönen/i, /dönmeyen/i], '018': [/30 N.?l[ıu]k?\s*dinamometreyi seç/i],
+  };
+  const GENERIC = [/doğru cevap/i, /cevap(ı|ın)?\s*:/i, /çözüm:/i];
+  it('bağımsız/aktarım metinleri çözümü söylemez', () => {
+    const KB = win.KA_BASICS; let n = 0;
+    for (const T of KB.TASKS.filter((t: any) => ['independent', 'transfer'].includes(t.phase))) {
+      const texts = [C.tasks[T.id]?.question || '', tr[`intro.${T.id}`] || '', ...Object.keys(tr).filter((k) => k.startsWith(`step.b.${T.id}.`)).map((k) => tr[k])];
+      for (const x of texts) { n++; for (const re of [...(LEAK[T.id] || []), ...GENERIC]) expect(x, `${T.id}: ${x}`).not.toMatch(re); }
+    }
+    expect(n).toBeGreaterThan(60);
+  });
+});
+
 describe('G06-02-04 v2 seviye haritası ve ön test (DEEP_LEARNING)', () => {
   const li = (n: number) => R.LEVELS.findIndex((L: any) => L.n === n);
   const go = (n: number) => { const S = fresh(1); R.jumpTo(S, li(n)); return S; };

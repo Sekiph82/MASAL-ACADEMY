@@ -862,7 +862,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "005": {
-   "question": "Oyuncunun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
+   "question": "Oyuncunun ulaşamadığı sandığı uygun aracı seçerek hareket ettir.",
    "solution": "Amaca uygun çekme kuvveti oluştur.",
    "skill": "İtme ve çekme",
    "source": "original"

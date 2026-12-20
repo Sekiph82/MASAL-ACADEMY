@@ -490,7 +490,7 @@
       "id": "005",
       "level": 1,
       "phase": "independent",
-      "question": "Oyuncunun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
+      "question": "Oyuncunun ulaşamadığı sandığı uygun aracı seçerek hareket ettir.",
       "solution": "Amaca uygun çekme kuvveti oluştur.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
