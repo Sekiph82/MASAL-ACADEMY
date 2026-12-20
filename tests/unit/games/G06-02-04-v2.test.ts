@@ -137,6 +137,21 @@ describe('G06-02-04 v2 kurallar', () => {
     const log = S.examLog[S.examLog.length - 1]; expect(log.ok).toBe(false); expect(log.code).toBe(T.codes[wrongK]); expect(S.feedback.tone).toBe('info');
     expect(S.queue.some((q: any) => q.exam && q.topic === T.topic && q.id !== T.id)).toBe(true);
   });
+  it('uzunluk ipucu yok: sınav iddia-kanıt seçenekleri ve bağımsız/transfer cümle seçeneklerinde doğru cevap çeldiricilerden en çok %45 uzun ya da kısa; sınavda doğru seçenek yuvaların yarısından fazlasında en uzun değil', () => {
+    const KB = win.KA_BASICS; const bad: string[] = []; let longest = 0, n = 0;
+    const len = (x: string) => [...(x || '')].length;
+    const chk = (id: string, k: string, vs: string[], ok: string, lab: (v: string) => string, all: boolean) => {
+      const L = vs.map((v) => len(lab(v))); const c = L[vs.indexOf(ok)]; const o = L.filter((_, i) => vs[i] !== ok);
+      if (!all && Math.max(c, ...o) < 12) return; // yön/birim gibi sabit kısa sözcükler (sağ/sol, N/kg) cümle değil
+      for (const x of o) if (c > x * 1.45 || x > c * 1.45) { bad.push(`${id}.${k}: ${vs.map(lab).join(' / ')}`); break; }
+      return c > Math.max(...o);
+    };
+    for (const T of R.EXAM_CQ) for (const [k, vs] of Object.entries(T.slots) as any) { n++; if (chk(T.id, k, vs, T.ok[k], (v) => tr[`xo.${T.id}.${k}.${v}`], true)) longest++; }
+    expect(longest, 'sınavda doğru seçenek en uzun').toBeLessThanOrEqual(Math.floor(n / 2));
+    for (const T of [...KB.TASKS, ...Object.values(KB.ALTS || {}).flat()] as any[]) if (T.phase === 'independent' || T.phase === 'transfer')
+      for (const s of T.steps || []) if (s.t === 'words' && s.ok) for (const [k, vs] of Object.entries(s.slots) as any) if (typeof vs[0] !== 'number') chk(T.id, k, vs, s.ok[k], (v) => tr[`wv.${k}.${v}`], false);
+    expect(bad).toEqual([]);
+  });
   it('bağımsız görevde "Kalanları eşle" kısayolu yok', () => {
     const S = l11(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');
     expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false);
