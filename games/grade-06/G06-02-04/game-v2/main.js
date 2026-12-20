@@ -17,9 +17,9 @@
   const bridge = window.MasalBridge || { embedded: false, emit() {}, on() {} };
 
   // ------------------------------------------------------------ ses (WebAudio sentez; dosya/lisans yok)
-  let muted = params.has('mute'); let ac = null;
+  let muted = params.has('mute'); let sfxOff = false; let ac = null; // muted = ana ses (tümü); sfxOff/musicOff ayrı
   const tone = (f, d = 0.12, type = 'sine', v = 0.16, delay = 0, f2 = null) => {
-    if (muted || FAST) return;
+    if (muted || sfxOff || FAST) return;
     try {
       ac = ac || new AudioContext();
       const o = ac.createOscillator(), gn = ac.createGain(); const t0 = ac.currentTime + delay;
@@ -36,32 +36,35 @@
     ok: () => { tone(784, 0.14, 'sine', 0.14, 2.6); tone(1046, 0.18, 'sine', 0.13, 2.72); tone(1318, 0.4, 'sine', 0.1, 2.86); },
     ok0: () => { tone(784, 0.14, 'sine', 0.14); tone(1046, 0.18, 'sine', 0.13, 0.12); },
     hmm0: () => tone(300, 0.3, 'triangle', 0.1),
-    crowd: () => { if (muted || FAST) return; try { ac = ac || new AudioContext(); const n = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate); const d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) * 0.25; const src = ac.createBufferSource(); const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; const gn = ac.createGain(); gn.gain.value = 0.35; src.buffer = n; src.connect(f).connect(gn).connect(ac.destination); src.start(ac.currentTime + 2.7); } catch { /* yok */ } },
+    crowd: () => { if (muted || sfxOff || FAST) return; try { ac = ac || new AudioContext(); const n = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate); const d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) * 0.25; const src = ac.createBufferSource(); const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; const gn = ac.createGain(); gn.gain.value = 0.35; src.buffer = n; src.connect(f).connect(gn).connect(ac.destination); src.start(ac.currentTime + 2.7); } catch { /* yok */ } },
     hmm: () => { tone(330, 0.22, 'triangle', 0.1, 2.6); tone(262, 0.3, 'triangle', 0.1, 2.85); },
   };
   // Müzik: sakin pentatonik döngü (WebAudio sentezi; dosya/lisans yok). Efekt sesinden AYRI açılıp kapanır; ?mute ikisini de kapatır.
-  let musicOff = params.has('mute'); let mus = null;
+  let musicOff = false; let mus = null;
   const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99]; const BASS = [196, 220, 261.63, 220];
   function musicTick() {
-    if (musicOff || FAST || document.hidden || !ac) return;
+    if (muted || musicOff || FAST || document.hidden || !ac) return;
     const t0 = ac.currentTime + 0.05; const bar = mus.bar++;
     const note = (f, at, d, v, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, at + d); o.connect(g).connect(mus.out); o.start(at); o.stop(at + d + 0.05); };
     note(BASS[bar % 4], t0, 1.9, 0.05, 'triangle');
     for (let k = 0; k < 4; k++) if ((bar * 7 + k * 3) % 5 !== 0) note(NOTES[(bar * 3 + k * 2) % NOTES.length], t0 + k * 0.5, 0.45, 0.035);
   }
   function startMusic() {
-    if (musicOff || FAST || mus) return;
+    if (muted || musicOff || FAST || mus) return;
     try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); mus = { bar: 0, out: ac.createGain(), id: 0 }; mus.out.gain.value = 0.6; mus.out.connect(ac.destination); musicTick(); mus.id = setInterval(musicTick, 2000); } catch { mus = null; }
   }
   function stopMusic() { if (!mus) return; clearInterval(mus.id); try { mus.out.disconnect(); } catch { /* yok */ } mus = null; }
   addEventListener('pointerdown', () => startMusic(), { once: false, passive: true }); // tarayıcı: ses ancak dokunuştan sonra başlar
   const musicBtn = $('music');
-  const syncMusic = () => { musicBtn.setAttribute('aria-pressed', String(musicOff)); musicBtn.textContent = musicOff ? t('ui.musicOff') : t('ui.musicOn'); };
+  const syncMusic = () => { musicBtn.setAttribute('aria-pressed', String(musicOff)); musicBtn.textContent = musicOff ? '🎵✕' : '🎵'; musicBtn.setAttribute('aria-label', musicOff ? t('ui.musicOff') : t('ui.musicOn')); musicBtn.classList.toggle('dim', muted); };
+  const sfxBtn = $('sfx');
+  const syncSfx = () => { sfxBtn.setAttribute('aria-pressed', String(sfxOff)); sfxBtn.textContent = sfxOff ? '🔔✕' : '🔔'; sfxBtn.setAttribute('aria-label', sfxOff ? t('ui.sfxOff') : t('ui.sfxOn')); sfxBtn.classList.toggle('dim', muted); };
+  sfxBtn.addEventListener('click', () => { sfxOff = !sfxOff; syncSfx(); });
   musicBtn.addEventListener('click', () => { musicOff = !musicOff; syncMusic(); if (musicOff) stopMusic(); else startMusic(); });
   syncMusic();
   const muteBtn = $('mute');
-  const syncMute = () => { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.textContent = muted ? t('ui.soundOff') : t('ui.soundOn'); };
-  muteBtn.addEventListener('click', () => { muted = !muted; syncMute(); });
+  const syncMute = () => { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.textContent = muted ? t('ui.soundOff') : t('ui.soundOn'); syncMusic(); syncSfx(); };
+  muteBtn.addEventListener('click', () => { muted = !muted; syncMute(); if (muted) { stopMusic(); try { speechSynthesis.cancel(); } catch { /* yok */ } } else startMusic(); });
   syncMute();
 
   // ------------------------------------------------------------ görünüm: 3D ana görünüm, WebGL yoksa / ?view=2d ile 2D yedek (yandan bakış)
@@ -599,8 +602,8 @@
   function relay(events) { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); }
   let saveTimer = null;
   function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
-  bridge.on('init', (p) => { muted = !!p.muted; musicOff = musicOff || !!p.muted; syncMute(); syncMusic(); if (musicOff) stopMusic(); if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } } render(); });
-  bridge.on('set_muted', (p) => { muted = !!p.muted; musicOff = !!p.muted; syncMute(); syncMusic(); if (musicOff) stopMusic(); });
+  bridge.on('init', (p) => { muted = !!p.muted; syncMute(); if (muted) stopMusic(); if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } } render(); });
+  bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); if (muted) stopMusic(); else startMusic(); });
   bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
 
   // ------------------------------------------------------------ eylem
