@@ -5,7 +5,8 @@
       "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "-c",
-      "games/grade-06/G06-02-04/qa/playwright-v2.config.ts"
+      "games/grade-06/G06-02-04/qa/playwright-v2.config.ts",
+      "--workers=1"
     ],
     "configFile": "C:\\Users\\sekip\\Desktop\\MASAL-ACADEMY\\games\\grade-06\\G06-02-04\\qa\\playwright-v2.config.ts",
     "rootDir": "C:/Users/sekip/Desktop/MASAL-ACADEMY/tests/e2e/games",
@@ -186,7 +187,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 120000,
+              "timeout": 900000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "sm-x810-landscape",
@@ -196,12 +197,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 37455,
+                  "duration": 662019,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:08:23.670Z",
+                  "startTime": "2026-12-20T00:59:34.401Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -209,7 +210,7 @@
               "status": "expected"
             },
             {
-              "timeout": 120000,
+              "timeout": 900000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "sm-x810-chrome-ui",
@@ -219,12 +220,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 16321,
+                  "duration": 411939,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:11:36.870Z",
+                  "startTime": "2026-12-20T01:15:29.594Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -253,12 +254,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 31755,
+                  "duration": 66082,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:09:01.772Z",
+                  "startTime": "2026-12-20T01:10:36.567Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -276,12 +277,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 19287,
+                  "duration": 41868,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:11:53.361Z",
+                  "startTime": "2026-12-20T01:22:21.740Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -291,7 +292,7 @@
           ],
           "id": "01481fce36961d151dcc-c98f1979088612317aa8",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 38,
+          "line": 40,
           "column": 1
         },
         {
@@ -310,12 +311,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 121525,
+                  "duration": 89715,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:09:33.753Z",
+                  "startTime": "2026-12-20T01:11:42.703Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -333,12 +334,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 67894,
+                  "duration": 75530,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:12:12.693Z",
+                  "startTime": "2026-12-20T01:23:03.678Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -348,7 +349,7 @@
           ],
           "id": "01481fce36961d151dcc-9ee7507caf1d61b924ca",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 74,
+          "line": 76,
           "column": 1
         },
         {
@@ -367,12 +368,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 869,
+                  "duration": 1330,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:11:35.307Z",
+                  "startTime": "2026-12-20T01:13:12.520Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -390,12 +391,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 688,
+                  "duration": 2456,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-19T22:13:20.669Z",
+                  "startTime": "2026-12-20T01:24:19.231Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -405,7 +406,121 @@
           ],
           "id": "01481fce36961d151dcc-0ed3b0327bdeb01430c0",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 108,
+          "line": 111,
+          "column": 1
+        },
+        {
+          "title": "çekirdek bileşke seviyeleri: uç uca, hedef çerçeve, çoklu kuvvet, dengeleyici, iddia (kanıt görüntüleri)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 360000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-landscape",
+              "projectName": "sm-x810-landscape",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 59329,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-20T01:13:13.893Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 360000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-chrome-ui",
+              "projectName": "sm-x810-chrome-ui",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 51898,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-20T01:24:21.699Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "01481fce36961d151dcc-8975600fe6db240a8387",
+          "file": "G06-02-04-v2.spec.ts",
+          "line": 121,
+          "column": 1
+        },
+        {
+          "title": "temel seviyeler L01–L08: itme/çekme, etkiler, dinamometre, uygulama noktası, büyüklük, yön, ölçekli ok, şema (kanıt görüntüleri)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 420000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-landscape",
+              "projectName": "sm-x810-landscape",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 75100,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-20T01:14:13.275Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 420000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-chrome-ui",
+              "projectName": "sm-x810-chrome-ui",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 60918,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-20T01:25:13.624Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "01481fce36961d151dcc-43d38c2a3fb531fb9b52",
+          "file": "G06-02-04-v2.spec.ts",
+          "line": 135,
           "column": 1
         }
       ]
@@ -413,9 +528,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-19T22:08:17.397Z",
-    "duration": 304167.626,
-    "expected": 8,
+    "startTime": "2026-12-20T00:59:33.494Z",
+    "duration": 1602831.282,
+    "expected": 12,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

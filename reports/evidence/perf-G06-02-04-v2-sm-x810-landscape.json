@@ -1,6 +1,6 @@
 {
   "project": "sm-x810-landscape",
-  "loadMs": 1830,
+  "loadMs": 1636,
   "stats": {
     "calls": 72,
     "shadowCalls": 33,
@@ -11,7 +11,7 @@
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 60
+    "geometries": 64
   },
   "stats2": {
     "calls": 79,
@@ -23,7 +23,7 @@
     },
     "loaded": true,
     "textures": 17,
-    "geometries": 75
+    "geometries": 79
   },
   "modelBytes": 886936
 }
