@@ -89,6 +89,7 @@ export function basicPoint(m, kind, i = 0, v = null) {
       const vv = st && st.v ? st.v.slice() : [0, 0]; if (v != null && v !== '') vv[i] = +v; const F = KBm.sides(sb, { v: vv })[i];
       return [x0 + sx * (0.62 + F * mvScale(sb)), 1.1, c[2]];
     }
+    case 'b.lane': return [+i, 0.6, c[2] + (+v || 0)]; // pist üstü serbest nokta (x, z kayması): deney tezgâhı kartları
     case 'b.tick': return [window.KA_BASICS.tickX(+(v || i)), 0.05, c[2] + 2.0]; // zaman şeridi: eşit aralıklı çentikler (her biri 0,3 sn)
     case 'b.bench': return [BENCH_X[i], 1.25, c[2]];
     case 'b.dyn': { const X = DYN_X(m); return [X[i] ?? 0, 6.2, GEOM.CRANE_Z + 0.35]; }

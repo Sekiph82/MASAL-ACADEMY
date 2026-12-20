@@ -414,6 +414,78 @@
     d.innerHTML = `<svg viewBox="0 -6 96 ${H + 14}" width="96" height="${H + 20}"><rect x="22" y="${top - 3 * step - 6}" width="40" height="${H + 3 * step}" rx="8" fill="#fffdf6" stroke="#2f7fe0" stroke-width="3"/>${ticks}<text x="54" y="${top + 4}" font-size="11" fill="#223">0</text>${n ? `<text x="54" y="${top + 10 * step + 4}" font-size="11" fill="#223">${n}</text>` : ''}<path d="M10 ${py - 7} L26 ${py} L10 ${py + 7} Z" fill="${red ? '#e23b2e' : '#c0182b'}"/><line x1="26" y1="${py}" x2="52" y2="${py}" stroke="#c0182b" stroke-width="2.4"/><text x="42" y="${H + 6}" font-size="13" font-weight="800" text-anchor="middle" fill="#223">${unit}</text></svg>${label ? `<span>${label}</span>` : ''}`;
     return d;
   }
+  /** L25 deney tezgâhı / rozet: parça kartları pistte; kartı rozet kutusuna sürükle ya da kartı sonra kutuyu dokun. Yanlış kutu dünyada Denetle'de gösterilir. */
+  function worldSort(s, st, act) {
+    const chip = (it) => {
+      const b = el('div', `hs wchip${ui.item === it ? ' sel' : ''}${st.s[it] ? ' placed' : ''}`, t(`item.${it}`)); b.setAttribute('role', 'button'); b.tabIndex = 0; b.setAttribute('aria-label', t('ui.wchip', { x: t(`item.${it}`) }));
+      if (!act) return b;
+      b.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); const x0 = e.clientX, y0 = e.clientY; let far = false; b.setPointerCapture?.(e.pointerId);
+        const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { far = true; dragging = true; b.classList.add('dragging'); b.style.translate = `${ev.clientX - x0}px ${ev.clientY - y0}px`; } };
+        const up = (ev) => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); dragging = false;
+          if (!far) { ui.item = ui.item === it ? null : it; render(); return; }
+          const tgt = document.elementsFromPoint(ev.clientX, ev.clientY).find((q) => q.dataset && q.dataset.bin); ui.item = null;
+          if (tgt) K.api.step(`sort-${it}-${tgt.dataset.bin}`); else render(); };
+        b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+      });
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { ui.item = ui.item === it ? null : it; render(); e.preventDefault(); } });
+      return b;
+    };
+    const bench = el('div', 'hs wbench'); const binsRow = el('div', 'wrow');
+    s.bins.forEach((bn) => {
+      const z = el('div', `wbin${ui.item && act ? ' ready' : ''}`); z.dataset.bin = bn; z.append(el('h3', null, t(`bin.${bn}`)));
+      const list = el('div', 'wlist'); for (const it of s.items) if (st.s[it] === bn) list.append(chip(it)); z.append(list);
+      if (act) { z.setAttribute('role', 'button'); z.tabIndex = 0; z.setAttribute('aria-label', t('ui.wbin', { x: t(`bin.${bn}`) })); const drop = () => { if (ui.item) { const id = `sort-${ui.item}-${bn}`; ui.item = null; K.api.step(id); } }; z.addEventListener('click', drop); z.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { drop(); e.preventDefault(); } }); }
+      binsRow.append(z);
+    });
+    bench.append(binsRow);
+    const free = s.items.filter((it) => !st.s[it]);
+    if (free.length) { const tray = el('div', 'wrow tray'); free.forEach((it) => tray.append(chip(it))); bench.append(tray); if (act) bench.append(el('p', 'whint', t(ui.item ? 'ui.wdrop' : 'ui.wdrag'))); }
+    anchor(bench, 'b.lane', 0, 0.6, 0, 0);
+  }
+  /** sürükle-bırak ya da dokun: bırakılan yerde data-* hedefi aranır */
+  function dragTap(b, attr, onDrop, onTap) {
+    b.addEventListener('pointerdown', (e) => {
+      const x0 = e.clientX, y0 = e.clientY; let far = false; b.setPointerCapture?.(e.pointerId);
+      const mv = (ev) => { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { far = true; dragging = true; b.classList.add('dragging'); b.style.translate = `${ev.clientX - x0}px ${ev.clientY - y0}px`; } };
+      const up = (ev) => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); dragging = false;
+        if (!far) return; b.dataset.dragged = '1'; const tgt = document.elementsFromPoint(ev.clientX, ev.clientY).find((q) => q.dataset && q.dataset[attr] != null);
+        if (!tgt || !onDrop(tgt.dataset[attr])) render(); };
+      b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+    });
+    b.addEventListener('click', (e) => { if (b.dataset.dragged) { e.stopImmediatePropagation(); e.preventDefault(); delete b.dataset.dragged; return; } if (onTap) { e.stopImmediatePropagation(); e.preventDefault(); onTap(); } }, true);
+  }
+  /** L24/L27 hipotez ve rapor panosu: kart tepsisi tahtanın önünde; kart boşluğa (ya da sütuna) sürüklenir veya dokunulur */
+  function chalkTray(s, st) {
+    const tray = el('div', 'hs ctray');
+    if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) {
+      const grp = el('div', 'cgrp'); grp.append(el('span', 'cgl', t(`w.${k}`)));
+      for (const v of vs) { const b = button(`w-${k}-${v}`, `ccard${st.w[k] === v ? ' on' : ''}`, t(`wv.${k}.${v}`), grp); dragTap(b, 'slot', (slot) => { if (slot !== k) return false; K.api.step(`w-${k}-${v}`); return true; }); }
+      tray.append(grp);
+    } else {
+      const free = s.items.filter((it) => !st.s[it]); if (!free.length) return;
+      const grp = el('div', 'cgrp'); for (const it of free) { const b = el('div', `ccard${ui.item === it ? ' on' : ''}`, t(`item.${it}`)); b.setAttribute('role', 'button'); b.tabIndex = 0; dragTap(b, 'bin', (bn) => { ui.item = null; K.api.step(`sort-${it}-${bn}`); return true; }, () => { ui.item = ui.item === it ? null : it; render(); }); grp.append(b); }
+      tray.append(grp, el('p', 'whint', t(ui.item ? 'ui.wdropCol' : 'ui.wdragCol')));
+    }
+    if (innerHeight < 700) { tray.classList.add('side'); anchor(tray, 'b.grid', 20, 12, 14, 0); } else anchor(tray, 'b.board', 0, null, 0, 14); // kısa ekranda tahtanın yanında (tahtayı örtmesin)
+  }
+  /** L26 veri tablosu kartı (dünyada, pistin yanında): her deneme satırı; bileşke ve gözlemi öğrenci yazar. */
+  function dataTable(T, s, st, act) {
+    const log = [...((K.S.b && K.S.b.log) || []), { t: s.t, st, rl: s.t === 'mv' ? KB.sides(s, st) : null, now: true }];
+    const way = !T.steps.some((q) => q.t === 'num'); // tekrar deneyi: ölçülen = sabit sürede gidilen yol (dünyadaki koşudan)
+    const rows = []; for (const e of log) { if (e.t === 'mv') { const sm = T.steps.filter((q) => q.t === 'mv')[rows.length] || s; const net = e.rl[0] - e.rl[1]; const d = Math.abs(KB.mvPath(sm, net, KB.TT).x - KB.mvPath(sm, net, 0).x); rows.push({ R: e.rl[0], L: e.rl[1], now: e.now && s.t === 'mv', way: !e.now ? d.toFixed(1).replace('.', ',') : null }); } else if (rows.length) { const r = rows[rows.length - 1]; if (e.t === 'num') { r.net = e.st.v; r.netNow = !!e.now; } if (e.t === 'words') { const k = Object.keys(e.st.w || {})[0]; const v = k && e.st.w[k]; if (v != null) r.obs = t(`wv.${k}.${v}`); r.obsNow = !!e.now; } } }
+    const card = el('div', 'hs wtable'); card.append(el('h3', null, `📋 ${t('ui.tbl')}`));
+    const tb = el('table'); const hd = el('tr'); for (const k of way ? ['ui.tblTry', 'ui.tblR', 'ui.tblL', 'ui.tblWay'] : ['ui.tblTry', 'ui.tblR', 'ui.tblL', 'ui.tblNet', 'ui.tblObs']) hd.append(el('th', null, t(k))); tb.append(hd);
+    rows.forEach((r, i) => {
+      const tr2 = el('tr', r.now || r.netNow || r.obsNow ? 'now' : ''); tr2.append(el('td', null, String(i + 1)), el('td', null, `${r.R} N`), el('td', null, `${r.L} N`));
+      if (way) { tr2.append(el('td', 'net', r.way != null ? t('ui.tblWayV', { d: r.way }) : '…')); tb.append(tr2); return; }
+      const nc = el('td', 'net');
+      if (r.netNow && act) { const m = button('v-down', 'tk', '−', nc); m.setAttribute('aria-label', t('ui.less')); nc.append(el('b', null, `${st.v} N`)); const p = button('v-up', 'tk', '+', nc); p.setAttribute('aria-label', t('ui.more')); }
+      else nc.append(el('b', null, r.net != null ? `${r.net} N` : r.now ? '…' : s.t === 'num' && i === rows.length - 1 ? '?' : '—'));
+      tr2.append(nc, el('td', 'obs', r.obs || (r.obsNow ? '…' : '—'))); tb.append(tr2);
+    });
+    card.append(tb); anchor(card, 'b.lane', -3.6, 2.6, 0, 0);
+  }
   /** L03: öğrenci ibreye kadar bölmeleri sayan işareti kadranda sürükler (dünyada okuma); işaret bölme sayısını gösterir, değeri öğrenci hesaplar. */
   function countMarker(d, s) {
     const svg = d.querySelector('svg'); const top = 22, step = 12; d.classList.add('mk');
@@ -432,10 +504,13 @@
     if (S.stage === 'demo') { anchor(button('demo', 'hs big go', t('ui.demo'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : 110); }
     if (T.st === 'board' && T.motion && (s.t === 'words' || s.t === 'sort')) { // hipotez / rapor panosu: seçilen kartlar tahtada tebeşirle (dünyada görünür)
       const pane = el('div', 'hs chalk'); pane.dataset.fit = 'board';
-      if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) { const v = st.w[k]; const line = el('p', 'cl'); line.append(el('span', null, t(`w.${k}`)), el('b', v != null ? 'on' : 'gap', v != null ? (typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)) : '______')); pane.append(line); }
-      else { const cols = el('div', 'cols'); for (const bn of s.bins) { const col = el('div', 'col'); col.append(el('h3', null, t(`bin.${bn}`))); for (const it of s.items) if (st.s[it] === bn) col.append(el('p', 'cl on', t(`item.${it}`))); cols.append(col); } pane.append(cols); }
+      if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) { const v = st.w[k]; const line = el('p', 'cl'); const bl = el('b', `${v != null ? 'on' : 'gap'}${act ? ' drop' : ''}`, v != null ? (typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)) : '______'); bl.dataset.slot = k; line.append(el('span', null, t(`w.${k}`)), bl); pane.append(line); }
+      else { const cols = el('div', 'cols'); for (const bn of s.bins) { const col = el('div', `col${act ? ' drop' : ''}${ui.item && act ? ' ready' : ''}`); col.dataset.bin = bn; if (act) col.addEventListener('click', () => { if (ui.item) { const id = `sort-${ui.item}-${bn}`; ui.item = null; K.api.step(id); } }); col.append(el('h3', null, t(`bin.${bn}`))); for (const it of s.items) if (st.s[it] === bn) col.append(el('p', 'cl on', t(`item.${it}`))); cols.append(col); } pane.append(cols); }
       anchor(pane, 'b.grid', 10, 6);
+      if (act && !s.arrows && typeof Object.values(s.slots || {})[0]?.[0] !== 'number') chalkTray(s, st); // kart tepsisi tahtanın altında: kartı boşluğa/sütuna sürükle ya da dokun
     }
+    if (T.motion && s.t === 'sort' && T.st !== 'board') worldSort(s, st, act);
+    if (T.table) dataTable(T, s, st, act); // L26: deney sonrası öğrenci tablo kartına yazar // deney tezgâhı: kartlar pistte, sürükle ya da dokun-bırak
     if (T.st === 'board') { // ölçek etiketi + ok değerleri (tahta altında / ok başında)
       const per = s.per || (s.pers ? null : null); if (per) anchor(el('span', 'tag scale', t('ui.scale', { n: per })), 'b.board', 0, null, 0, 0);
       boardArrows(s).forEach((Lb, j) => {

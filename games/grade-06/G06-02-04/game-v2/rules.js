@@ -233,6 +233,7 @@
   /** Temel görevde adım bitti: sonraki adım → iddia → yöntem (bağımsız) → görev sonu. */
   function basicAdvance(S, T) {
     S.result = null;
+    { const s0 = bstep(S, T); S.b.log = [...(S.b.log || []), { t: s0.t, st: JSON.parse(JSON.stringify(S.b.st)), rl: s0.t === 'mv' ? KB.sides(s0, S.b.st) : null }]; } // veri tablosu: önceki adımların kaydı
     if (S.b.si + 1 < T.steps.length) { S.b.si += 1; S.b.st = KB.stepInit(bstep(S, T)); S.stage = 'act'; S.feedback = { key: `step.b.${T.base || T.id}.${S.b.si}`, tone: 'info' }; return; }
     if (T.claim && !S.claimed) { S.stage = 'claim'; S.feedback = { key: `claim.${T.base || T.id}.q`, tone: 'info' }; return; }
     if (independent(S) && !S.explained) { S.stage = 'explain'; S.feedback = { key: S.taskWrong ? 'fb.explainW' : 'fb.explain', tone: 'info' }; return; }

@@ -197,3 +197,45 @@ html.mapopen #hotspots{visibility:hidden}
 .pm.nbpm>button{flex:0 0 auto;min-width:52px}.pm.nbpm>span:not(.pmn){flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 #mapov .big{position:relative;left:auto;top:auto;transform:none;pointer-events:auto}#mapov .big:active{transform:translateY(3px)}
 .opt.on{border-color:#e7b400;background:#fff6cc}.cqrow{margin:6px 0}.cqrow .opt{display:inline-block;width:auto;margin:4px 6px 0 0}.examans.cqs .mag.empty{color:#7a8aa3}.examans.cqs{font-size:clamp(16px,1.5vw,20px);line-height:1.6}
+/* L25 deney tezgâhı: pistte kart + rozet kutuları */
+.hs.wbin{min-width:170px;min-height:96px;padding:6px 10px 10px;border-radius:16px;border:3px dashed #2f7fe0;background:#f4fbffe6;box-shadow:0 4px 12px #13324a33;cursor:pointer}
+.hs.wbin.ready{border-style:solid;border-color:#e7b400;background:#fff6cce6}
+.hs.wbin h3{margin:0 0 6px;font:800 16px var(--ga-font);color:#0f3d66;text-align:center}
+.hs.wbin .wlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.hs.wbin .wlist .hs.wchip{position:static;transform:none}
+.hs.wchip{min-height:48px;min-width:64px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:12px;border:2px solid #13324a;background:#fff;color:#13324a;font:800 16px var(--ga-font);box-shadow:0 4px 0 #13324a44;cursor:grab;touch-action:none;white-space:nowrap}
+.hs.wchip.sel{background:#ffd23f;border-color:#a77d00}
+.hs.wchip.placed{background:#e8f0fc}
+.hs.wchip.dragging{z-index:30;cursor:grabbing;box-shadow:0 10px 20px #0005}
+.hs.wbench{display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;max-width:min(760px,62vw)}
+.hs.wbench .wrow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+.hs.wbench .wrow.tray{padding:8px 10px;border-radius:14px;background:#13324a55}
+.hs.wbench .wbin{min-width:180px;min-height:92px;padding:6px 10px 10px;border-radius:16px;border:3px dashed #2f7fe0;background:#f4fbffeb;box-shadow:0 4px 12px #13324a33;cursor:pointer}
+.hs.wbench .wbin.ready{border-style:solid;border-color:#e7b400;background:#fff6ccee}
+.hs.wbench .wbin h3{margin:0 0 6px;font:800 16px var(--ga-font);color:#0f3d66;text-align:center}
+.hs.wbench .wlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.hs.wbench .hs.wchip{position:relative;transform:none;left:auto;top:auto}
+.hs.wbench .whint{margin:0;padding:3px 10px;border-radius:12px;background:#13324a;color:#fff;font:700 14px var(--ga-font)}
+.band.top{flex-wrap:nowrap}.band.top>*{flex-shrink:1;min-width:0}.band.top #hudbtns{flex-shrink:0}@media (max-width:1300px){.band.top{gap:4px 8px}.band.top p{font-size:15px}}
+/* L26 veri tablosu kartı */
+.hs.wtable{background:#fffdf6;border:3px solid #13324a;border-radius:14px;padding:6px 10px 8px;box-shadow:0 6px 14px #13324a44;font-family:var(--ga-font);color:#13324a}
+.hs.wtable h3{margin:0 0 4px;font:800 15px var(--ga-font)}
+.hs.wtable table{border-collapse:collapse;font:700 14px var(--ga-font)}
+.hs.wtable th,.hs.wtable td{border:1px solid #b9c7dd;padding:3px 8px;text-align:center;white-space:nowrap}
+.hs.wtable th{background:#e8f0fc}
+.hs.wtable tr.now{background:#fff6cc}
+.hs.wtable td.net{display:flex;align-items:center;gap:6px;justify-content:center}
+.hs.wtable td.obs{max-width:180px;white-space:normal}
+.hs.wtable .tk{min-width:48px;min-height:48px;border-radius:12px;border:2px solid #13324a;background:#fff;font:900 22px var(--ga-font);color:#13324a}
+/* L24/L27 tahta kart tepsisi */
+.hs.chalk .cl b.drop,.hs.chalk .col.drop{pointer-events:auto}
+.hs.chalk .col.ready{background:#ffd23f22;outline:2px dashed #ffd23f;cursor:pointer}
+.hs.ctray{transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:6px;max-width:min(900px,66vw);padding:8px 10px;border-radius:16px;background:#3b2a1aee;box-shadow:0 6px 16px #0006}
+.hs.ctray .cgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.hs.ctray .cgl{font:800 14px var(--ga-font);color:#f4f7f2;margin-right:2px}
+.hs.ctray .ccard{min-height:48px;padding:0 12px;border-radius:10px;border:2px solid #f4f7f2;background:#24553f;color:#f4f7f2;font:800 15px var(--ga-font);display:inline-flex;align-items:center;cursor:grab;touch-action:none}
+.hs.ctray .ccard.on{background:#ffd23f;color:#3b2a1a;border-color:#ffd23f}
+.hs.ctray .ccard.dragging{z-index:30;box-shadow:0 10px 20px #0007}
+.hs.ctray .whint{margin:0;color:#f4f7f2;font:700 13px var(--ga-font)}
+.hs.ctray.side{transform:translate(0,-50%);max-width:300px;padding:6px 8px}.hs.ctray.side .cgrp{justify-content:flex-start}.hs.ctray.side .ccard{min-height:48px;font-size:14px;padding:0 10px}
+.hs.ctray.side{transform:translate(0,0);max-width:340px;gap:4px}.hs.ctray.side .cgrp{flex-wrap:wrap;gap:4px}.hs.ctray.side .cgl{font-size:12px;flex:0 0 auto}
