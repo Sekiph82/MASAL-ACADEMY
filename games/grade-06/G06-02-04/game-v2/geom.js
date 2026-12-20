@@ -68,6 +68,10 @@ export function boardArrows(s) {
   if (s.t === 'sort' && s.arrows) { const P = [[3, 8], [12, 8], [3, 3], [12, 3]]; return s.items.map((d, j) => ({ start: d === 'L' ? [P[j][0] + 5, P[j][1]] : d === 'D' ? [P[j][0] + 2, P[j][1] + 3] : P[j], d, len: 4 })); }
   return [];
 }
+/** L18–L29 hareket adımları: ok ölçeği (birim/N) ve nesnenin başlangıç x'i (görünüm ve DOM aynı değerleri kullanır) */
+const sumA = (a) => (a || []).reduce((x, y) => x + y, 0);
+export const mvScale = (s) => Math.min(0.12, 2.4 / Math.max(20, sumA(s.fixR), sumA(s.fixL)));
+export const mvX0 = (s) => (s.t === 'cut' ? -(Math.sign(s.v0) || 1) * 4.6 : s.v0 ? -Math.sign(s.v0) * 3.2 : 0);
 const BENCH_X = [-1.5, 0, 1.5];
 const DYN_X = (m) => (m.basic && m.basic.s && m.basic.s.caps ? [-0.75, 0, 0.75] : [0]);
 /** Temel istasyon noktaları (DOM hedefleri ve 3D aynı noktayı kullanır). */
@@ -79,6 +83,13 @@ export function basicPoint(m, kind, i = 0, v = null) {
     case 'b.face': return { L: [c[0] - h, c[1], c[2]], R: [c[0] + h, c[1], c[2]], T: [c[0], c[1] + h, c[2]], C: c }[v || 'C'];
     case 'b.rob': return [c[0] + (v === 'L' ? -1 : 1) * (1.6 + i * 0.25), 0.9, c[2] + (i ? 0.5 : 0)];
     case 'b.zone': return [c[0] + (v || 1) * 4.6, 0.05, c[2]];
+    case 'b.mvobj': { const sb = m.basic.s; return [sb && (sb.t === 'mv' || sb.t === 'cut') ? mvX0(sb) : 0, 1.0, c[2]]; }
+    case 'b.mvtip': { // i: 0 sağ, 1 sol; v: kurulacak değer (öğrencinin kısmı) — ok sabit + ayarlı toplamı kadar uzar
+      const sb = m.basic.s; const st = m.basic.state; const KBm = window.KA_BASICS; const x0 = mvX0(sb); const sx = i ? -1 : 1;
+      const vv = st && st.v ? st.v.slice() : [0, 0]; if (v != null && v !== '') vv[i] = +v; const F = KBm.sides(sb, { v: vv })[i];
+      return [x0 + sx * (0.62 + F * mvScale(sb)), 1.1, c[2]];
+    }
+    case 'b.tick': return [window.KA_BASICS.tickX(+(v || i)), 0.05, c[2] + 2.0]; // zaman şeridi: eşit aralıklı çentikler (her biri 0,3 sn)
     case 'b.bench': return [BENCH_X[i], 1.25, c[2]];
     case 'b.dyn': { const X = DYN_X(m); return [X[i] ?? 0, 6.2, GEOM.CRANE_Z + 0.35]; }
     case 'b.tool': return [-1.8 + i * 1.2, 2.95, GEOM.CRANE_Z + 1.6];

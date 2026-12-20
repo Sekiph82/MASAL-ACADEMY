@@ -214,6 +214,140 @@ window.KA_V2_CONTENT = {
     "105",
     "106"
    ]
+  },
+  "18": {
+   "title": "Duran cisimlerin dengesi",
+   "taskIds": [
+    "107",
+    "108",
+    "109",
+    "110",
+    "111",
+    "112"
+   ]
+  },
+  "19": {
+   "title": "Hareketli cisimlerin dengesi",
+   "taskIds": [
+    "113",
+    "114",
+    "115",
+    "116",
+    "117",
+    "118"
+   ]
+  },
+  "20": {
+   "title": "Duran cisimde dengesizlik",
+   "taskIds": [
+    "119",
+    "120",
+    "121",
+    "122",
+    "123",
+    "124"
+   ]
+  },
+  "21": {
+   "title": "Hızlanma ve yavaşlama",
+   "taskIds": [
+    "125",
+    "126",
+    "127",
+    "128",
+    "129",
+    "130"
+   ]
+  },
+  "22": {
+   "title": "Frenleme ve yön değiştirme",
+   "taskIds": [
+    "131",
+    "132",
+    "133",
+    "134",
+    "135",
+    "136"
+   ]
+  },
+  "23": {
+   "title": "Hareket tahminleri",
+   "taskIds": [
+    "137",
+    "138",
+    "139",
+    "140",
+    "141",
+    "142"
+   ]
+  },
+  "24": {
+   "title": "Araştırma sorusu ve hipotez",
+   "taskIds": [
+    "143",
+    "144",
+    "145",
+    "146",
+    "147",
+    "148"
+   ]
+  },
+  "25": {
+   "title": "Deney değişkenleri ve düzenek",
+   "taskIds": [
+    "149",
+    "150",
+    "151",
+    "152",
+    "153",
+    "154"
+   ]
+  },
+  "26": {
+   "title": "Deney ve veri kaydı",
+   "taskIds": [
+    "155",
+    "156",
+    "157",
+    "158",
+    "159",
+    "160"
+   ]
+  },
+  "27": {
+   "title": "Bilimsel çıkarım ve rapor",
+   "taskIds": [
+    "161",
+    "162",
+    "163",
+    "164",
+    "165",
+    "166"
+   ]
+  },
+  "28": {
+   "title": "Günlük hayat ve mühendislik",
+   "taskIds": [
+    "167",
+    "168",
+    "169",
+    "170",
+    "171",
+    "172",
+    "173",
+    "174"
+   ]
+  },
+  "29": {
+   "title": "Kavram yanılgısı onarımı",
+   "taskIds": [
+    "175",
+    "176",
+    "177",
+    "178",
+    "179",
+    "180"
+   ]
   }
  },
  "tasks": {
@@ -257,6 +391,450 @@ window.KA_V2_CONTENT = {
    "question": "6 N sağ bileşkeyi 4 N sola dönüştürmek için ek kuvveti bul.",
    "solution": "10 N sola.",
    "skill": "Bilinmeyen kuvvet",
+   "source": "original"
+  },
+  "107": {
+   "question": "Duran sandığa sağa ve sola 5 N uygula.",
+   "solution": "0 N; durur.",
+   "skill": "Duran cisimlerin dengesi",
+   "source": "original"
+  },
+  "108": {
+   "question": "Halat çekmede iki takımı 12 N ve 12 N ayarla.",
+   "solution": "Denge oluşur.",
+   "skill": "Duran cisimlerin dengesi",
+   "source": "original"
+  },
+  "109": {
+   "question": "Duran sandığa sağa 4 ve 6 N, sola 10 N uygula.",
+   "solution": "0 N; çoklu kuvvetler dengelenebilir.",
+   "skill": "Duran cisimlerin dengesi",
+   "source": "original"
+  },
+  "110": {
+   "question": "Yükte yukarı 20 N destek ve aşağı 20 N ağırlığı göster.",
+   "solution": "Düşey bileşke 0 N.",
+   "skill": "Duran cisimlerin dengesi",
+   "source": "original"
+  },
+  "111": {
+   "question": "Duran sandıkta yatay kuvvet olmayan ve eşit zıt kuvvet bulunan durumu karşılaştır.",
+   "solution": "Her ikisinde yatay bileşke 0 N.",
+   "skill": "Duran cisimlerin dengesi",
+   "source": "original"
+  },
+  "112": {
+   "question": "Duran cisme kuvvet uygulanmaz iddiasını deneyle düzelt.",
+   "solution": "Dengelenmiş kuvvetler uygulanabilir.",
+   "skill": "Duran cisimlerin dengesi",
+   "source": "original"
+  },
+  "113": {
+   "question": "Sürtünmesiz pistte sağa ilerleyen arabaya 4 N sağ ve 4 N sol uygula.",
+   "solution": "0 N; sabit hızla ilerler.",
+   "skill": "Hareketli cisimlerin dengesi",
+   "source": "original"
+  },
+  "114": {
+   "question": "Sürtünmesiz pistte hareketli arabanın yatay kuvvetlerini kaldır.",
+   "solution": "Hareket devam eder.",
+   "skill": "Hareketli cisimlerin dengesi",
+   "source": "original"
+  },
+  "115": {
+   "question": "Sola ilerleyen arabaya sağa ve sola 7 N uygula.",
+   "solution": "Aynı hız ve yönde ilerler.",
+   "skill": "Hareketli cisimlerin dengesi",
+   "source": "original"
+  },
+  "116": {
+   "question": "Sabit hızlı araçta ileri çekiş 8 N, geri direnç 8 N; bileşkeyi bul.",
+   "solution": "0 N.",
+   "skill": "Hareketli cisimlerin dengesi",
+   "source": "original"
+  },
+  "117": {
+   "question": "Net kuvveti sıfır olan duran ve hareketli arabaları karşılaştır.",
+   "solution": "Biri durur, diğeri sabit hızla gider.",
+   "skill": "Hareketli cisimlerin dengesi",
+   "source": "original"
+  },
+  "118": {
+   "question": "Sıfır net kuvvette tüm cisimler durur iddiasını deneyle çürüt.",
+   "solution": "Mevcut hareket durumu korunur.",
+   "skill": "Hareketli cisimlerin dengesi",
+   "source": "original"
+  },
+  "119": {
+   "question": "Sürtünmesiz pistte duran sandığa 5 N sağ, 2 N sol uygula.",
+   "solution": "3 N sağ; hareket sağa başlar.",
+   "skill": "Duran cisimde dengesizlik",
+   "source": "original"
+  },
+  "120": {
+   "question": "Duran arabaya 4 N sağ, 9 N sol uygula.",
+   "solution": "5 N sol; hareket sola başlar.",
+   "skill": "Duran cisimde dengesizlik",
+   "source": "original"
+  },
+  "121": {
+   "question": "Dengede duran sandığa ek 3 N sağ uygula.",
+   "solution": "Denge bozulur; sağa hareket başlar.",
+   "skill": "Duran cisimde dengesizlik",
+   "source": "original"
+  },
+  "122": {
+   "question": "10 N sağ ve 10 N sol sistemden sol oyuncuyu kaldır.",
+   "solution": "10 N sağ.",
+   "skill": "Duran cisimde dengesizlik",
+   "source": "original"
+  },
+  "123": {
+   "question": "Duran arabayı sola başlatacak üç kombinasyon oluştur.",
+   "solution": "Her kombinasyonun net kuvveti sola olmalı.",
+   "skill": "Duran cisimde dengesizlik",
+   "source": "original"
+  },
+  "124": {
+   "question": "Hareket başlatmak için mutlaka tek kuvvet gerekir iddiasını düzelt.",
+   "solution": "Birden çok kuvvetin sıfırdan farklı bileşkesi de hareket başlatabilir.",
+   "skill": "Duran cisimde dengesizlik",
+   "source": "original"
+  },
+  "125": {
+   "question": "Sağa ilerleyen arabaya 5 N sağ net kuvvet uygula.",
+   "solution": "Hızlanır.",
+   "skill": "Hızlanma ve yavaşlama",
+   "source": "original"
+  },
+  "126": {
+   "question": "Sağa ilerleyen arabaya 5 N sol net kuvvet uygula; ilk değişimi gözle.",
+   "solution": "Başlangıçta yavaşlar.",
+   "skill": "Hızlanma ve yavaşlama",
+   "source": "original"
+  },
+  "127": {
+   "question": "Sola ilerleyen arabaya 6 N sol net kuvvet uygula.",
+   "solution": "Sola hızlanır.",
+   "skill": "Hızlanma ve yavaşlama",
+   "source": "original"
+  },
+  "128": {
+   "question": "Sola ilerleyen arabaya 6 N sağ net kuvvet uygula.",
+   "solution": "Başlangıçta yavaşlar.",
+   "skill": "Hızlanma ve yavaşlama",
+   "source": "original"
+  },
+  "129": {
+   "question": "Eşit kütleli, aynı başlangıç hareketli arabalara 2 N ve 6 N ileri net kuvveti eşit süre uygula.",
+   "solution": "Diğer koşullar eşitse 6 N daha fazla hareket değişimi oluşturur.",
+   "skill": "Hızlanma ve yavaşlama",
+   "source": "original"
+  },
+  "130": {
+   "question": "Yavaşlamak için mutlaka önden itilmesi gerekir iddiasını düzelt.",
+   "solution": "Net kuvvetin hareket yönüne zıt olması önemlidir.",
+   "skill": "Hızlanma ve yavaşlama",
+   "source": "original"
+  },
+  "131": {
+   "question": "Sağa ilerleyen arabayı sola net kuvvetle durdur.",
+   "solution": "Yavaşlar ve yeterli süre sonunda durur.",
+   "skill": "Frenleme ve yön değiştirme",
+   "source": "original"
+  },
+  "132": {
+   "question": "Sağa ilerleyen arabaya sola net kuvvet uygulamayı sürdür; aşamaları sırala.",
+   "solution": "Yavaşlama, durma, sola hareket.",
+   "skill": "Frenleme ve yön değiştirme",
+   "source": "original"
+  },
+  "133": {
+   "question": "Sola ilerleyen arabayı sağ net kuvvetle durdur; durduğu anda dengele.",
+   "solution": "Durmaya devam eder.",
+   "skill": "Frenleme ve yön değiştirme",
+   "source": "original"
+  },
+  "134": {
+   "question": "Sağa giden arabayı geri dönmeden yavaşlat.",
+   "solution": "Ters net kuvveti durmadan önce kaldır.",
+   "skill": "Frenleme ve yön değiştirme",
+   "source": "original"
+  },
+  "135": {
+   "question": "Arabayı önce hızlandır, sonra yavaşlat, hedefte durdur.",
+   "solution": "Net kuvveti zamanında değiştir.",
+   "skill": "Frenleme ve yön değiştirme",
+   "source": "original"
+  },
+  "136": {
+   "question": "Ters net kuvvet arabayı anında geri döndürür iddiasını deneyle sına.",
+   "solution": "Önce yavaşlar; sürdürülürse yön değiştirebilir.",
+   "skill": "Frenleme ve yön değiştirme",
+   "source": "original"
+  },
+  "137": {
+   "question": "Sağa hareketli arabaya 9 N sağ, 4 N sol uygula.",
+   "solution": "5 N sağ; hızlanır.",
+   "skill": "Hareket tahminleri",
+   "source": "original"
+  },
+  "138": {
+   "question": "Sağa hareketli arabaya 4 N sağ, 9 N sol uygula.",
+   "solution": "5 N sol; başlangıçta yavaşlar.",
+   "skill": "Hareket tahminleri",
+   "source": "original"
+  },
+  "139": {
+   "question": "Sola hareketli arabaya 8 N sağ, 3 N sol uygula.",
+   "solution": "5 N sağ; başlangıçta yavaşlar.",
+   "skill": "Hareket tahminleri",
+   "source": "original"
+  },
+  "140": {
+   "question": "Sağa hareketli arabaya 6 N sağ, 6 N sol uygula.",
+   "solution": "0 N; sabit hız.",
+   "skill": "Hareket tahminleri",
+   "source": "original"
+  },
+  "141": {
+   "question": "Net kuvveti sola olan araba hangi yönlerde hareket ediyor olabilir?",
+   "solution": "Sağa, sola veya o anda duruyor olabilir.",
+   "skill": "Hareket tahminleri",
+   "source": "original"
+  },
+  "142": {
+   "question": "Aynı kuvvetler ama farklı başlangıç hareketleri olan arabaların farklı değişimlerini açıkla.",
+   "solution": "Net kuvvet ile başlangıç hareketinin ilişkisi belirleyicidir.",
+   "skill": "Hareket tahminleri",
+   "source": "original"
+  },
+  "143": {
+   "question": "Dengelenmiş kuvvetlerin hareketli arabaya etkisini araştıran soru oluştur.",
+   "solution": "Örnek: Net kuvvet sıfırken hareket durumu değişir mi?",
+   "skill": "Araştırma sorusu ve hipotez",
+   "source": "original"
+  },
+  "144": {
+   "question": "Sağa hareketli arabaya sola net kuvvet uygulanması için sınanabilir hipotez yaz.",
+   "solution": "Örnek: Başlangıçta yavaşlar.",
+   "skill": "Araştırma sorusu ve hipotez",
+   "source": "original"
+  },
+  "145": {
+   "question": "Bu araba daha güzel hareket eder hipotezini sınanabilir yap.",
+   "solution": "Ölçülebilir ve gözlenebilir değişim belirt.",
+   "skill": "Araştırma sorusu ve hipotez",
+   "source": "original"
+  },
+  "146": {
+   "question": "Eşit kütleli arabalarda net kuvvet büyüklüğünün etkisi için hipotez oluştur.",
+   "solution": "Diğer koşullar eşitse daha büyük net kuvvet daha fazla hareket değişimi oluşturur.",
+   "skill": "Araştırma sorusu ve hipotez",
+   "source": "original"
+  },
+  "147": {
+   "question": "Bileşkenin sıfır olup olmaması ile hareket durumunu ilişkilendiren iki hipotez oluştur.",
+   "solution": "Her ikisi deneyle sınanabilir olmalı.",
+   "skill": "Araştırma sorusu ve hipotez",
+   "source": "original"
+  },
+  "148": {
+   "question": "Araştırma sorusu, hipotez, gözlem ve sonuç ifadelerini sınıflandır.",
+   "solution": "Bilimsel aşamaları ayırt et.",
+   "skill": "Araştırma sorusu ve hipotez",
+   "source": "original"
+  },
+  "149": {
+   "question": "Net kuvvet büyüklüğünün hareket değişimine etkisi deneyinde bağımsız değişkeni belirle.",
+   "solution": "Net kuvvet büyüklüğü.",
+   "skill": "Deney değişkenleri ve düzenek",
+   "source": "original"
+  },
+  "150": {
+   "question": "Aynı deneyde bağımlı değişkeni belirle.",
+   "solution": "Arabanın hareketindeki değişim.",
+   "skill": "Deney değişkenleri ve düzenek",
+   "source": "original"
+  },
+  "151": {
+   "question": "Aynı deneyde sabit koşulları seç.",
+   "solution": "Kütle, başlangıç hareketi, yüzey, uygulama süresi ve yön.",
+   "skill": "Deney değişkenleri ve düzenek",
+   "source": "original"
+  },
+  "152": {
+   "question": "Farklı kütleli arabalara farklı kuvvetler uygulanan deneyi düzelt.",
+   "solution": "Eşit kütleli arabalar kullan.",
+   "skill": "Deney değişkenleri ve düzenek",
+   "source": "original"
+  },
+  "153": {
+   "question": "Kuvvet yönünün etkisi için araba, dinamometre, ip ve pist ile düzenek kur.",
+   "solution": "Aynı başlangıç koşullarında eşit büyüklükte farklı yönlü net kuvvetler.",
+   "skill": "Deney değişkenleri ve düzenek",
+   "source": "original"
+  },
+  "154": {
+   "question": "Dengelenmiş ve dengelenmemiş kuvvetleri karşılaştıran kontrollü deney tasarla.",
+   "solution": "Yalnız araştırılan net kuvvet durumu değişsin.",
+   "skill": "Deney değişkenleri ve düzenek",
+   "source": "original"
+  },
+  "155": {
+   "question": "Duran arabaya 5 N sağ, 5 N sol uygula; kuvvetleri ve gözlemi tabloya yaz.",
+   "solution": "0 N; durur.",
+   "skill": "Deney ve veri kaydı",
+   "source": "original"
+  },
+  "156": {
+   "question": "Duran arabaya 8 N sağ, 3 N sol uygula; tahmin ve gözlemi kaydet.",
+   "solution": "5 N sağ; sağa hareket başlar.",
+   "skill": "Deney ve veri kaydı",
+   "source": "original"
+  },
+  "157": {
+   "question": "Sağa hareketli arabaya 4 N sağ, 4 N sol uygula; kaydet.",
+   "solution": "0 N; hareket değişmez.",
+   "skill": "Deney ve veri kaydı",
+   "source": "original"
+  },
+  "158": {
+   "question": "Sağa hareketli arabaya 3 N sağ, 7 N sol uygula; kaydet.",
+   "solution": "4 N sol; başlangıçta yavaşlar.",
+   "skill": "Deney ve veri kaydı",
+   "source": "original"
+  },
+  "159": {
+   "question": "Aynı düzeneği üç kez çalıştır; tutarlılığı değerlendir.",
+   "solution": "Tekrarlı gözlemler güvenilirliği destekler.",
+   "skill": "Deney ve veri kaydı",
+   "source": "original"
+  },
+  "160": {
+   "question": "Tabloda 9 N sağ, 4 N sol, 13 N bileşke yazıyor; düzelt.",
+   "solution": "5 N sağ.",
+   "skill": "Deney ve veri kaydı",
+   "source": "original"
+  },
+  "161": {
+   "question": "Net kuvveti sıfır olan duran ve hareketli arabaların sonuçlarını karşılaştır.",
+   "solution": "Başlangıç hareket durumu korunur.",
+   "skill": "Bilimsel çıkarım ve rapor",
+   "source": "original"
+  },
+  "162": {
+   "question": "Aynı başlangıç hareketindeki arabalara eşit büyüklükte zıt net kuvvetlerin etkisini yorumla.",
+   "solution": "Hareket yönündeki hızlandırır; ters yönlü başlangıçta yavaşlatır.",
+   "skill": "Bilimsel çıkarım ve rapor",
+   "source": "original"
+  },
+  "163": {
+   "question": "Sonuç hipotezle uyuşmazsa ne yapılmalı?",
+   "solution": "Verileri değiştirme; hipotezi ve koşulları yeniden değerlendir.",
+   "skill": "Bilimsel çıkarım ve rapor",
+   "source": "original"
+  },
+  "164": {
+   "question": "Araştırma sorusu, hipotez, malzemeler, değişkenler, işlem, gözlem ve sonuç içeren rapor oluştur.",
+   "solution": "Bütün bilimsel aşamalar bulunmalı.",
+   "skill": "Bilimsel çıkarım ve rapor",
+   "source": "original"
+  },
+  "165": {
+   "question": "Kuvvet deneyinin V diyagramını kavram, soru, gözlem ve sonuçla tamamla.",
+   "solution": "Kavramları kanıtlarla ilişkilendir.",
+   "skill": "Bilimsel çıkarım ve rapor",
+   "source": "original"
+  },
+  "166": {
+   "question": "İki deney raporundan hangisi daha güçlü kanıt sunuyor? Gerekçelendir.",
+   "solution": "İddia gözlem ve güvenilir veriyle desteklenmeli.",
+   "skill": "Bilimsel çıkarım ve rapor",
+   "source": "original"
+  },
+  "167": {
+   "question": "Halat çekmede sola 35 N, sağa 28 N; bileşke?",
+   "solution": "7 N sola.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "168": {
+   "question": "Alışveriş arabasında ileri 18 N itme, geri 6 N direnç; bileşke?",
+   "solution": "12 N ileri.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "169": {
+   "question": "Sabit hızlı bisiklette ileri 15 N, geri direnç bilinmiyor.",
+   "solution": "15 N geri.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "170": {
+   "question": "Sabit hızla yukarı çıkan asansörde yukarı 6000 N, aşağı 6000 N.",
+   "solution": "0 N; hareket sürer.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "171": {
+   "question": "Duran 100 N ağırlıklı yükü yukarı hareket ettirmek için 80 N, 100 N ve 120 N seçeneklerinden seç.",
+   "solution": "120 N; 20 N yukarı net.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "172": {
+   "question": "İleri hareketli araçta ileri 40 N, geri direnç 55 N.",
+   "solution": "15 N geri; başlangıçta yavaşlar.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "173": {
+   "question": "Depodaki sandığı başlatan, yavaşlatan ve hedefte durduran oyuncu sistemi tasarla.",
+   "solution": "Aşamaya uygun net kuvvet ve yön.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "174": {
+   "question": "Günlük hayattan dengelenmiş ve dengelenmemiş kuvvetlere üçer örnekli poster hazırla.",
+   "solution": "Doğru sınıflandırma ve açıklama.",
+   "skill": "Günlük hayat ve mühendislik",
+   "source": "original"
+  },
+  "175": {
+   "question": "Bileşke sıfırsa cisim kesinlikle durur iddiasını deneyle çürüt.",
+   "solution": "Hareketli arabaya dengelenmiş kuvvetler uygula; sabit hareket.",
+   "skill": "Kavram yanılgısı onarımı",
+   "source": "original"
+  },
+  "176": {
+   "question": "Kuvvet yönü her zaman hareket yönüdür iddiasını frenlemeyle düzelt.",
+   "solution": "Sağa hareketli cisim sola net kuvvetle yavaşlayabilir.",
+   "skill": "Kavram yanılgısı onarımı",
+   "source": "original"
+  },
+  "177": {
+   "question": "Zıt kuvvetler her zaman birbirini yok eder iddiasına karşı örnek oluştur.",
+   "solution": "9 N sağ ve 4 N sol =5 N sağ.",
+   "skill": "Kavram yanılgısı onarımı",
+   "source": "original"
+  },
+  "178": {
+   "question": "Sağ ve sol farklı doğrultudur iddiasını oklarla düzelt.",
+   "solution": "Aynı yatay doğrultu.",
+   "skill": "Kavram yanılgısı onarımı",
+   "source": "original"
+  },
+  "179": {
+   "question": "Dengeleyici bileşkeyle aynı yöndedir iddiasını deneyle düzelt.",
+   "solution": "Eşit büyüklük ve zıt yön.",
+   "skill": "Kavram yanılgısı onarımı",
+   "source": "original"
+  },
+  "180": {
+   "question": "Farklı kütle, kuvvet ve pistlerle yalnız kuvvet büyüklüğünü araştıran deneyi yeniden tasarla.",
+   "solution": "Diğer koşullar sabit tutulmalı.",
+   "skill": "Kavram yanılgısı onarımı",
    "source": "original"
   },
   "001": {

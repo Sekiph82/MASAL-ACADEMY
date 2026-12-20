@@ -76,7 +76,7 @@
 
   // Görünüm modeli (doğruluk öğeleri hep kurallar durumundan)
   function basicModel(S, T) {
-    const s = R.bstep(S); const station = T.st; const own = station !== 'lane' || ['pp', 'eff', 'pt'].includes(s.t);
+    const s = R.bstep(S); const station = T.st; const own = station !== 'lane' || ['pp', 'eff', 'pt', 'mv', 'cut'].includes(s.t) || !!T.motion;
     const res = S.result && S.result.basic ? S.result : null; const st = res && res.snap ? res.snap : S.b.st;
     let forces = [];
     if (s.t === 'set') forces = st.v.map((v, j) => ({ sign: j ? -1 : 1, val: v, target: s.pair ? s.ok[j] : s.ok }));
@@ -84,7 +84,7 @@
     if (s.t === 'order') forces = s.vals.map((v) => ({ sign: 1, val: v, target: v }));
     const net = s.t === 'pick' && s.forces ? s.forces.reduce((a, b) => a + b, 0) : 0;
     return { taskId: `${T.id}:${S.ti}:${S.b.si}`, axis: station === 'crane' ? 'y' : 'x', cam: station === 'board' ? 'b' : station === 'crane' ? 'c' : s.t === 'pt' ? 'p' : 'x', teams: false, find: false, target: null,
-      basic: { station, obj: T.obj, s, state: S.b.st, si: S.b.si, result: res, own, runs: KB.runs(s), id: T.id }, forces, paired: true, pairs: 0, sameTries: 0, sameI: 0, demoT: 0, trophies: cups(S), glow: false,
+      basic: { station, obj: T.obj, motion: !!T.motion, s, state: S.b.st, si: S.b.si, result: res, own, runs: KB.runs(s), id: T.id }, forces, paired: true, pairs: 0, sameTries: 0, sameI: 0, demoT: 0, trophies: cups(S), glow: false,
       net, showNet: false, result: res ? { ...res, actual: net, predicted: net } : null, stage: S.stage };
   }
   function worldModel(S) {
@@ -131,7 +131,9 @@
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function button(action, cls, label, parent) { const b = el('button', cls, label); b.type = 'button'; if (action) b.dataset.gaAction = action; parent.append(b); return b; }
   function anchor(e, kind, i = 0, v = null, dx = 0, dy = 0) { e.dataset.k = kind; e.dataset.i = i; if (v != null) e.dataset.v = v; e.dataset.dx = dx; e.dataset.dy = dy; place(e); hot.append(e); return e; }
-  function place(e) { const v0 = e.dataset.v; const v = v0 == null ? null : /^-?[\d.]+$/.test(v0) ? +v0 : v0; const p = point(e.dataset.k, +e.dataset.i, v); e.style.left = `${p.x + +e.dataset.dx}px`; e.style.top = `${p.y + +e.dataset.dy}px`; }
+  function place(e) { const v0 = e.dataset.v; const v = v0 == null ? null : /^-?[\d.]+$/.test(v0) ? +v0 : v0; const p = point(e.dataset.k, +e.dataset.i, v); e.style.left = `${p.x + +e.dataset.dx}px`; e.style.top = `${p.y + +e.dataset.dy}px`; if (e.dataset.fit === 'board') fitBoard(e); }
+  /** tahta panosu: kamera hareket etse de tahtanın ekrandaki boyutunda kalır */
+  function fitBoard(e) { const a = point('b.grid', 0, 6), b = point('b.grid', 20, 6), c2 = point('b.grid', 10, 12), d2 = point('b.grid', 10, 0); const bw = Math.hypot(b.x - a.x, b.y - a.y); e.style.width = `${bw * 0.9}px`; e.style.maxHeight = `${Math.hypot(c2.x - d2.x, c2.y - d2.y) * 0.9}px`; e.style.fontSize = `${Math.max(9, Math.min(19, bw / 30))}px`; }
   function reposition() { for (const e of hot.children) if (e.dataset.k && !e.classList.contains('dragging')) place(e); keepIn(); }
   /** Ekran kenarına taşan/çekmeceye giren hedefleri görünür sahneye it. */
   function keepIn() {
@@ -168,7 +170,7 @@
   // sonuç, sandık koşusu bitene dek gizli kalır (önce izle, sonra oku)
   let shownTok = null; let waitT = 0;
   const waiting = () => { const S = K.S; if (!on3d() || FAST || S.stage !== 'result' || !S.result || S.result.tok === shownTok) return false; if (!waitT) waitT = performance.now(); return true; };
-  const curVal = (prefix) => { if (prefix === 'net') return K.S.net; if (K.S.b && /^s\d$/.test(prefix)) return K.S.b.st.v[+prefix.slice(1)]; const i = +prefix.slice(1); const T = R.task(K.S); return T.mode === 'find' && T.free ? K.S.sg[i] * K.S.vals[i] : K.S.vals[i]; };
+  const curVal = (prefix) => { if (prefix === 'net') return K.S.net; if (K.S.b && /^[sm]\d$/.test(prefix)) return K.S.b.st.v[+prefix.slice(1)]; if (prefix === 'k' && K.S.b) return K.S.b.st.k; const i = +prefix.slice(1); const T = R.task(K.S); return T.mode === 'find' && T.free ? K.S.sg[i] * K.S.vals[i] : K.S.vals[i]; };
   const isCurrent = (prefix, v) => curVal(prefix) === v;
   function layoutHotspots(S, legal) {
     if (!S.done && S.stage === 'exam') { hot.replaceChildren(); return; } // sınav düz sayfa: dünyada hedef yok
@@ -399,6 +401,12 @@
     const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act'; const B = (a, cls, label, k, i, v, dx, dy) => { const b = anchor(button(a, `hs ${cls}`, label, hot), k, i, v, dx, dy); if (!ids.has(a)) { b.disabled = true; delete b.dataset.gaAction; } return b; };
     const runBtn = () => { if (ids.has('run')) anchor(button('run', 'hs big', t('ui.release'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : T.st === 'crane' ? 60 : 110); };
     if (S.stage === 'demo') { anchor(button('demo', 'hs big go', t('ui.demo'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : 110); }
+    if (T.st === 'board' && T.motion && (s.t === 'words' || s.t === 'sort')) { // hipotez / rapor panosu: seçilen kartlar tahtada tebeşirle (dünyada görünür)
+      const pane = el('div', 'hs chalk'); pane.dataset.fit = 'board';
+      if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) { const v = st.w[k]; const line = el('p', 'cl'); line.append(el('span', null, t(`w.${k}`)), el('b', v != null ? 'on' : 'gap', v != null ? (typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)) : '______')); pane.append(line); }
+      else { const cols = el('div', 'cols'); for (const bn of s.bins) { const col = el('div', 'col'); col.append(el('h3', null, t(`bin.${bn}`))); for (const it of s.items) if (st.s[it] === bn) col.append(el('p', 'cl on', t(`item.${it}`))); cols.append(col); } pane.append(cols); }
+      anchor(pane, 'b.grid', 10, 6);
+    }
     if (T.st === 'board') { // ölçek etiketi + ok değerleri (tahta altında / ok başında)
       const per = s.per || (s.pers ? null : null); if (per) anchor(el('span', 'tag scale', t('ui.scale', { n: per })), 'b.board', 0, null, 0, 0);
       boardArrows(s).forEach((Lb, j) => {
@@ -426,6 +434,15 @@
         if (ui.rob === j || st.r.length === 1) for (const sd of ['L', 'R']) { if (r.side === sd && !ids.has(`r${j}-side-${sd}`)) continue; B(`r${j}-side-${sd}`, `big ${r.side === sd ? 'again' : 'rest'} tog`, `${lbl}${t(`pp.side.${sd}`)}`, 'b.rob', j, sd, 0, -64 - j * 62); }
         if (r.side) { const rp = worldPoint(M, 'b.rob', j, r.side); for (const [k, md] of ['push', 'pull'].entries()) { const b = B(`r${j}-mode-${md}`, `big tog ${r.mode === md ? 'again' : 'go'}`, `${lbl}${t(`pp.mode.${md}`)}`, 'b.rob', j, r.side, (k ? 1 : -1) * 70, 70 + j * 76); b.setAttribute('aria-pressed', r.mode === md); } void rp; }
       }); runBtn(); break;
+      case 'mv': { const [Rr, Ll] = KB.sides(s, st); const fx = [s.fixR || [], s.fixL || []];
+        [0, 1].forEach((j) => { const adj = (s.adj || []).includes(j); const F = j ? Ll : Rr; if (!F && !adj) return; const parts = [...fx[j], ...(adj ? [st.v[j]] : [])].filter((x, q, a) => x || a.length === 1);
+          anchor(el('span', `tag gauge ${j ? 'neg' : 'pos'}`, `${parts.join(' + ')}${parts.length > 1 ? ` = ${F}` : ''} N`), 'b.mvtip', j, null, (j ? -1 : 1) * 30, -44);
+          if (adj && act) { const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}${st.v[j] ? '' : ' nudge'}`, '⟷'), 'b.mvtip', j, null, (j ? -1 : 1) * 30, 0); h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t(j ? 'ui.mvDragL' : 'ui.mvDragR')); h.setAttribute('aria-valuenow', st.v[j]); h.addEventListener('pointerdown', (e) => dragValue(e, h, 'b.mvtip', j, 0, 20, `m${j}`)); } });
+        if (s.pred) anchor(el('span', `tag num flag${st.f ? '' : ' wait'}`, st.f ? `🚩 ${t(`fl.${st.f}`)}` : t('ui.flagAsk')), 'b.mvobj', 0, null, 0, -118);
+        anchor(el('span', 'tag num', t(s.v0 ? (s.v0 > 0 ? 'mv.v0R' : 'mv.v0L') : 'mv.v00')), 'b.mvobj', 0, null, 0, 70); break; }
+      case 'cut': { for (let k = 1; k <= KB.MAXK; k++) { const b = B(`k=${k}`, `pt ord ${st.k === k ? 'on' : ''}`, String(k), 'b.tick', 0, k, 0, 40); b.setAttribute('aria-label', t('ui.tickAt', { k })); }
+        anchor(el('span', 'tag num', t(s.v0 > 0 ? 'mv.v0R' : 'mv.v0L')), 'b.mvobj', 0, null, 0, 70);
+        anchor(el('span', `tag gauge ${s.v0 > 0 ? 'neg' : 'pos'}`, t('ui.brakeF', { n: s.f })), 'b.mvobj', 0, null, (s.v0 > 0 ? -1 : 1) * 110, -40); break; }
       case 'eff': for (const [f, dx, dy] of [['L', -150, 0], ['R', 150, 0], ['Z', 0, -120]]) B(`ef-${f}`, `big tog ${st.f === f ? 'again' : 'go'}`, t(`eff.f.${f}`), 'b.obj', 0, null, dx, dy); runBtn(); break;
       case 'press': ['sponge', 'clay', 'spring'].forEach((it, i) => { if (!s.items.includes(it)) return; B(`press-${it}`, `big press ${st.p.includes(it) ? 'again' : 'go'}`, `👇 ${t(`item.${it}`)}`, 'b.bench', 1, null, (i - 1) * 250, 96); }); break;
       case 'pick': if (s.scene === 'tools') s.opts.forEach((o, i) => anchor(el('span', 'tag num', t(`pick.${o}`)), 'b.tool', i, null, 0, i % 2 ? -44 : 40));
@@ -467,6 +484,11 @@
     const row = (label, opts2, cur, idf, cls = '') => { const r = el('div', `brow ${cls}`); if (label) r.append(el('span', 'blab', label)); const g = el('span', 'whyslot'); for (const [v, txt] of opts2) { const b = button(act ? idf(v) : null, `tile${cur === v ? ' on' : ''}`, txt, g); b.setAttribute('aria-pressed', cur === v); if (!act) b.disabled = true; } r.append(g); book.append(r); };
     switch (s.t) {
       case 'pp': st.r.forEach((r, j) => { if (st.r.length > 1) row(t('pp.robot', { n: j + 1 }), [['L', t('pp.side.L')], ['R', t('pp.side.R')]], r.side, (v) => `r${j}-side-${v}`); row(st.r.length > 1 ? '' : t('pp.robot1'), [['push', t('pp.mode.push')], ['pull', t('pp.mode.pull')]], r.mode, (v) => `r${j}-mode-${v}`); }); if (st.r.length > 1) { const tb = el('div', 'tiles'); st.r.forEach((_, j) => { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, t('pp.robot', { n: j + 1 }), tb); b.addEventListener('click', () => { ui.rob = j; render(); }); }); book.append(tb); } break;
+      case 'mv': { (s.adj || []).forEach((j) => { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', j ? '◀' : '▶'), el('span', null, t(j ? 'ui.mvLeft' : 'ui.mvRight', { n: st.v[j] }))); button(act ? `m${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `m${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); });
+        book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest')));
+        if (s.pred) row(t('ui.flagRow'), KB.FLAGS.filter((f) => (s.v0 ? !f.startsWith('start') && f !== 'rest' : !['faster', 'slower', 'const'].includes(f))).map((f) => [f, t(`fl.${f}`)]), st.f, (v) => `fl-${v}`);
+        if (s.combos) book.append(el('p', 'legend', t('ui.comboOf', { k: (st.combos || []).length + 1, n: s.combos }))); break; }
+      case 'cut': { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', '⏱'), el('span', null, st.k ? t('ui.cutAt', { k: st.k }) : t('ui.cutAsk'))); button(act ? 'k-down' : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? 'k-up' : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); book.append(el('p', 'legend', t(s.goal === 'slow' ? 'ui.cutSlow' : 'ui.cutStop'))); break; }
       case 'eff': row(t('eff.force'), [['R', t('eff.f.R')], ['L', t('eff.f.L')], ['Z', t('eff.f.Z')]], st.f, (v) => `ef-${v}`); book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest'))); break;
       case 'press': book.append(el('p', 'legend', t('ui.pressAll'))); break;
       case 'sort': s.items.forEach((it, j) => row(s.arrows ? t('ui.arrowN', { n: j + 1 }) : t(`item.${it}`), s.bins.map((b) => [b, t(`bin.${b}`)]), st.s[it], (v) => `sort-${it}-${v}`)); if (act) { const ck = button('check', `big go${KB.ready(s, st) ? '' : ' wait'}`, t('ui.check'), book); if (!KB.ready(s, st)) ck.disabled = true; } break;
@@ -493,6 +515,9 @@
   const WHY_ROWS = { opp: [['why.lead', ['a'], 'why.kuvvet'], [null, ['op', 'b'], 'why.kuvvet'], ['why.dirLead', ['dir'], 'why.dirTail']],
     same: [['why.same.lead', ['op'], null], ['why.dirLead', ['dir'], null]], multi: [['why.multi.l1', ['s1'], null], ['why.multi.l2', ['s2'], 'why.multi.t2'], ['why.dirLead', ['dir'], 'why.multi.t3']],
     find: [['why.find.l1', ['a'], null], [null, ['op', 'b'], null]], bal: [['why.bal.l1', ['mag'], null], ['why.bal.l2', ['dir'], null]],
+    bal0: [['why.bal0.l1', ['rest'], null], ['why.bal0.l2', ['mov'], null]], unb: [['why.unb.l1', ['need'], null], ['why.unb.l2', ['dir'], null]],
+    acc: [['why.acc.l1', ['same'], null], ['why.acc.l2', ['opp'], null]], brake: [['why.brake.l1', ['first'], null], ['why.brake.l2', ['then'], null]],
+    sci: [['why.sci.l1', ['hyp'], null], ['why.sci.l2', ['ctrl'], null]], eng: [['why.eng.l1', ['cv'], null], ['why.eng.l2', ['lift'], null]], mis: [['why.mis.l1', ['zero'], null], ['why.mis.l2', ['dir'], null]],
     pp: [['why.pp.l1', ['push'], null], ['why.pp.l2', ['pull'], null]], eff: [['why.eff.l1', ['same'], null], ['why.eff.l2', ['opp'], null], ['why.eff.l3', ['side'], null]],
     dyn: [['why.dyn.l1', ['val'], null], ['why.dyn.l2', ['unit'], null]], pt: [['why.pt.l1', ['start'], null], ['why.pt.l2', ['shows'], null]], mag: [['why.mag.l1', ['len'], 'why.mag.t1'], ['why.mag.l2', ['cnt'], null]],
     dir: [['why.dir.l1', ['line'], null], ['why.dir.l2', ['yon'], null]], grid: [['why.grid.l1', ['op'], 'why.grid.t1'], ['why.grid.l2', ['tip'], null]], fix: [['why.fix.l1', ['len'], null], ['why.fix.l2', ['same'], null]] };

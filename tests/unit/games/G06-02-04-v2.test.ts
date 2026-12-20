@@ -8,6 +8,7 @@ const dir = join(gamesDir, 'G06-02-04', 'game-v2');
 const win: Record<string, any> = {};
 new Function('window', readFileSync(join(dir, 'content-v2.js'), 'utf8'))(win);
 new Function('window', readFileSync(join(dir, 'basics.js'), 'utf8'))(win);
+new Function('window', readFileSync(join(dir, 'motion.js'), 'utf8'))(win);
 new Function('window', readFileSync(join(dir, 'rules.js'), 'utf8'))(win);
 const R = win.GAME_RULES; const C = win.KA_V2_CONTENT;
 const tr = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
@@ -108,7 +109,7 @@ describe('G06-02-04 v2 kurallar', () => {
     act(S, 'why-dir-big'); act(S, 'why-check'); expect(S.masteredTasks).toEqual(['070']);
   });
   it('seviye kökleri ayrı: öğrenme / bağımsız / sınav; bağımsız çift tohuma göre değişir; sınavda ipucu ve dünya eylemi yok', () => {
-    expect(R.LEVELS.map((l: any) => l.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 12, 13, 14, 15, 16, 17, 30]);
+    expect(R.LEVELS.map((l: any) => l.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
     expect(R.LEVELS[R.L11 + 1].phase).toBe('independent'); expect(R.LEVELS[R.LEVELS.length - 1].phase).toBe('exam');
     const ids = (seed: number) => fresh(seed).queue.filter((q: any) => q.li === R.L11 + 1).map((q: any) => q.id).join();
     expect(ids(1)).toBe('068,070'); expect(ids(8)).not.toBe(ids(1));
@@ -223,6 +224,41 @@ describe('G06-02-04 v2 çekirdek bileşke seviyeleri (L09–L17)', () => {
   });
 });
 
+describe('G06-02-04 v2 hareket ve bilimsel süreç (L18–L29)', () => {
+  const KB = win.KA_BASICS;
+  const at = (id: string, si = 0) => { const S = fresh(1); toId(S, id); if (S.stage === 'demo') act(S, 'demo'); let g = 0; while (S.b.si < si && g++ < 200) act(S, [...R.goodActions(S)][0]); return S; };
+  const tryCode = (id: string, acts: string[], si = 0) => { const S = at(id, si); for (const a of acts) expect(act(S, a), `${id}:${a}`).toBe(true); return S.result && S.result.code; };
+  it('fizik: bileşke 0 → duran kıpırdamaz, giden aynı hızla; aynı yön hızlanır, zıt yavaşlar; fren durma çentiği', () => {
+    expect(KB.outcome(0, 0)).toBe('rest'); expect(KB.outcome(1, 0)).toBe('const'); expect(KB.outcome(0, -3)).toBe('startL'); expect(KB.outcome(-1, -6)).toBe('faster'); expect(KB.outcome(1, -5)).toBe('slower');
+    const s = { t: 'mv', v0: 1 }; const a = KB.mvPath(s, 0, 0.3).x - KB.mvPath(s, 0, 0).x, b = KB.mvPath(s, 0, 0.9).x - KB.mvPath(s, 0, 0.6).x; expect(Math.abs(a - b)).toBeLessThan(1e-9);
+    const c = { t: 'cut', v0: 1, stopAt: 4 }; expect(Math.abs(KB.cutPath(c, 4, 4 * KB.TICK).v)).toBeLessThan(1e-9); expect(KB.cutPath(c, 6, 6 * KB.TICK).v).toBeLessThan(0); expect(KB.cutPath(c, 2, 2.5).v).toBeGreaterThan(0);
+  });
+  it('yanılgılar dünyada: durur sanmak E_ZERO_STOP, kuvvet yönü=hareket E_DIR_MOTION, başlamaz sanmak E_UNBAL_START, geç fren E_REVERSE_NOW', () => {
+    expect(tryCode('114', ['m0=0', 'm1=0', 'fl-rest', 'run'])).toBe('E_ZERO_STOP');
+    expect(tryCode('126', ['fl-faster', 'run'])).toBe('E_DIR_MOTION');
+    expect(tryCode('120', ['m0=4', 'm1=9', 'fl-rest', 'run'])).toBe('E_UNBAL_START'); expect(tryCode('120', ['m0=4', 'm1=9', 'fl-startR', 'run'])).toBe('E_OPP_DIR');
+    expect(tryCode('133', ['k=7', 'run'])).toBe('E_REVERSE_NOW'); expect(tryCode('133', ['k=2', 'run'])).toBe('E_BRAKE'); expect(tryCode('134', ['k=3', 'run'])).toBe(null);
+    expect(tryCode('108', ['m0=12', 'm1=11', 'fl-rest', 'run'])).toBe('E_BAL_MAG');
+    expect(tryCode('145', ['w-h-hbeauty', 'check'])).toBe('E_HYP'); expect(tryCode('152', ['w-fix-fboth', 'check'])).toBe('E_CONTROL'); expect(tryCode('163', ['w-act-achange', 'check'])).toBe('E_DATA_FIX');
+    expect(tryCode('116', ['v=16', 'check'], 1)).toBe('E_OPP_ADD');
+  });
+  it('tasarım: aynı kuvvet ikilisi ikinci kez E_DESIGN_SAME; kapı iddiası onarımda yeniden seçtirir', () => {
+    const S = at('123'); for (const a of ['m0=1', 'm1=4', 'fl-startL', 'run']) act(S, a); expect(S.result.ok).toBe(true); act(S, 'next'); expect(S.stage).toBe('act');
+    for (const a of ['m0=1', 'm1=4', 'fl-startL', 'run']) act(S, a); expect(S.result.code).toBe('E_DESIGN_SAME');
+    const G = at('175'); for (const a of ['m0=6', 'm1=6', 'fl-const', 'run']) act(G, a); act(G, 'next'); expect(G.stage).toBe('claim'); act(G, 'claim-agree'); expect(G.errors.E_ZERO_STOP).toBe(1); expect(G.stage).toBe('claim');
+  });
+  it('tanık L18–L29 ustalığını verir; her görevin giriş metni, her yuvanın etiketi var', () => {
+    const H = fresh(3); let g = 0; const keys = new Set<string>(); while (!H.done && g++ < 20000) { act(H, [...R.goodActions(H)][0]); for (const k of [H.feedback.key, H.feedback.more]) if (k) keys.add(k); }
+    for (let n = 18; n <= 29; n++) expect(H.mastery[`G06-02-04-L${n}`], `L${n}`).toBe(true);
+    for (const k of keys) if (!k.startsWith('q.')) expect(tr[k], k).toBeTruthy();
+    for (const T of [...KB.TASKS, ...KB.ALTS].filter((x: any) => x.motion)) { expect(tr[T.alt ? `vq.${T.id}` : `intro.${T.id}`], T.id).toBeTruthy(); if (T.demo) expect(tr[`demo.b.${T.id}`], T.id).toBeTruthy();
+      T.steps.forEach((s: any, i: number) => { if (i && !T.alt) expect(tr[`step.b.${T.id}.${i}`], `${T.id}.${i}`).toBeTruthy(); if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots) as any) { expect(tr[`w.${k}`], k).toBeTruthy(); for (const v of vs) if (typeof v !== 'number') expect(tr[`wv.${k}.${v}`], `${k}.${v}`).toBeTruthy(); }
+        if (s.t === 'sort') { for (const it of s.items) expect(tr[`item.${it}`], it).toBeTruthy(); for (const b of s.bins) expect(tr[`bin.${b}`], b).toBeTruthy(); } });
+      if (T.claim && !T.alt) for (const k of ['q', 'ok', 'no', 'opt.agree', 'opt.fix']) expect(tr[`claim.${T.id}.${k}`], `${T.id}.${k}`).toBeTruthy(); }
+    for (const w of ['bal0', 'unb', 'acc', 'brake', 'sci', 'eng', 'mis']) for (const n of [1, 2, 3]) expect(tr[`hint.b.${w}.${n}`]).toBeTruthy();
+  });
+});
+
 describe('G06-02-04 v2 onarım yönlendirmesi', () => {
   it('her hata kodu oyunda kurulu (görevi olan, sınav olmayan) bir seviyeye yönlenir', () => {
     const playable = new Set(R.LEVELS.filter((L: any) => L.phase !== 'exam').map((L: any) => L.id));
@@ -237,7 +273,8 @@ describe('G06-02-04 v2 temel seviyeler (L01–L08): dünya adımları', () => {
   const tryCode = (id: string, acts: string[], si = 0) => { const S = at(id, si); for (const a of acts) expect(act(S, a), `${id}:${a}`).toBe(true); return S.result && S.result.code; };
   it('içerik: 001–052 görev metinleri tasks.json ile birebir; her görevin dünya adımı var', () => {
     for (const T of KB.TASKS) { const t = src.tasks.find((x: any) => x.id === T.id); expect(C.tasks[T.id].question).toBe(t.question); expect(t.level).toBe(T.lv); expect(T.steps.length).toBeGreaterThan(0); }
-    expect(KB.TASKS.map((t: any) => t.id)).toEqual(Array.from({ length: 52 }, (_, i) => String(i + 1).padStart(3, '0')));
+    expect(KB.TASKS.filter((t: any) => !t.motion).map((t: any) => t.id)).toEqual(Array.from({ length: 52 }, (_, i) => String(i + 1).padStart(3, '0')));
+    expect(KB.TASKS.filter((t: any) => t.motion).map((t: any) => t.id)).toEqual(Array.from({ length: 74 }, (_, i) => String(i + 107).padStart(3, '0')));
   });
   it('itme/çekme: ters yan → E_PP_DIR, duvar → E_PP_REACH, aynı yol → E_PP_COMBO, aynı yan → E_PP_POS', () => {
     expect(tryCode('002', ['r0-side-R', 'r0-mode-pull', 'run'])).toBe('E_PP_DIR');

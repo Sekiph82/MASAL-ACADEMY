@@ -126,6 +126,7 @@
     { n: 11, id: LV(11), phase: 'guided', title: 'Zıt yönlü kuvvet farkı', titleKey: 'lv.learn' },
     { n: 11, id: `${LV(11)}-B`, phase: 'independent', title: 'Zıt yönlü kuvvet farkı · Tek başına', titleKey: 'lv.indep' },
     lvT(12), lvT(13), lvT(14), lvT(15), lvT(16), lvT(17),
+    lvT(18), lvT(19), lvT(20), lvT(21), lvT(22), lvT(23), lvT(24), lvT(25), lvT(26), lvT(27), lvT(28), lvT(29), // hareket ve bilimsel süreç (motion.js)
     { n: 30, id: LV(30), phase: 'exam', title: 'Bağımsız sınav (özgün sorular)', titleKey: 'lv.exam' },
   ];
   const L11 = LEVELS.findIndex((l) => l.id === LV(11));
@@ -291,7 +292,7 @@
   }
 
   const DECISIVE = new Set(['set', 'pair', 'net', 'release', 'why', 'eq', 'exam', 'claim', 'check']);
-  const okVars = (s, st) => ({ n: st.v != null && !Array.isArray(st.v) ? st.v : '', ans: s.div != null ? s.div * s.per : s.n != null && s.unit ? s.n / s.unit : '', div: s.div ?? '', per: s.per ?? '', mode: st.r ? st.r[0].mode : '' });
+  const okVars = (s, st) => ({ n: st.v != null && !Array.isArray(st.v) ? st.v : '', ans: s.ans != null ? s.ans : s.div != null ? s.div * s.per : s.n != null && s.unit ? s.n / s.unit : '', div: s.div ?? '', per: s.per ?? '', mode: st.r ? st.r[0].mode : '' });
   /** Doğru çözüme götüren eylemler (tanık, etiketler, testler). */
   function goodActions(S) {
     const good = new Set(); if (S.done) return good;
@@ -400,10 +401,10 @@
           if (s.t !== 'show') attempt(S, r.ok, r.code, r.resp, `${s.t}${S.b.si}`);
           if (s.t === 'show') { basicAdvance(S, T); return; }
           S.result = { ok: r.ok, code: r.code, basic: true, si: S.b.si, step: s.t, tok: S.served * 10 + S.tries, snap: JSON.parse(JSON.stringify(st)) };
-          if (r.ok && s.combos) st.combos.push(st.r[0].mode);
+          if (r.ok && s.combos) st.combos.push(KB.comboKey ? KB.comboKey(s, st) : st.r[0].mode);
           S.stage = 'result';
           const more = s.combos && r.ok && st.combos.length < s.combos;
-          S.feedback = r.ok ? { key: more ? 'fb.b.comboMore' : `ok.b.${s.t}`, tone: 'ok', vars: okVars(s, st) } : { key: `err.${r.code}`, tone: 'warn', vars: okVars(s, st), more: independent(S) ? 'fb.indepWrong' : 'fb.b.retry' };
+          S.feedback = r.ok ? { key: more ? 'fb.b.comboMore' : `ok.b.${s.t}${s.ans != null ? 'a' : ''}`, tone: 'ok', vars: okVars(s, st) } : { key: `err.${r.code}`, tone: 'warn', vars: okVars(s, st), more: independent(S) ? 'fb.indepWrong' : 'fb.b.retry' };
           return;
         }
         return;

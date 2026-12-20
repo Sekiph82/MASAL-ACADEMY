@@ -3,7 +3,7 @@
 // şema tahtası (ızgaralı yeşil tahta, blok oklar, ölçek çubukları), şekil tezgâhı (sünger, hamur, yay).
 // Modeller: Kenney CC0 (arena.glb: crate-strong, vehicle-truck, block-snow-large, poles, flag); diğerleri kodla.
 import * as THREE from 'three';
-import { GEOM, COL, basicPoint, boardArrows, gridPoint, BOARD, DV } from './geom.js';
+import { GEOM, COL, basicPoint, boardArrows, gridPoint, BOARD, DV, mvScale, mvX0 } from './geom.js';
 
 export function createBasics({ scene, make, chars, play, emit, segment, still }) {
   const root = new THREE.Group(); scene.add(root);
@@ -101,7 +101,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
   const pressT = {}; // eşya → basılma zamanı
 
   // ------------------------------------------------ yardımcılar
-  const hideAll = () => { for (const o of [zone, zone2, wall, post, car, ball, crate, tools, board, bench, craneRope, ring, ring2, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; };
+  const hideAll = () => { for (const o of [zone, zone2, wall, post, car, ball, crate, tools, board, bench, craneRope, ring, ring2, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; ring.rotation.set(0, 0, 0); ring2.rotation.set(0, 0, 0); };
   hideAll();
   const KIDS = ['b1', 'b2', 'o1', 'o2'];
   function idleKids(except, spot) { let k2 = 0; for (const k of [...KIDS, 'b3', 'o3']) { if (except.includes(k)) continue; const c = chars[k]; if (!c) continue; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.rotation.set(0, 0.15, 0); c.o.position.set(spot[0] + (k2 % 2) * 0.9 + (k2 > 1 ? 1.9 : 0), 0, spot[2] + (k2 % 2) * 0.3); play(c, 'idle'); k2++; } }
@@ -164,8 +164,8 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         const obj = B.obj === 'ball' ? ball : car; obj.visible = true; const f = sh.f;
         const p = run ? effPath(s, f, t) : { x: effStart(s), z: 0, vx: s.v0, vz: 0 };
         const y = B.obj === 'ball' ? 0.42 : 0; obj.position.set(p.x, y, c0[2] + p.z);
-        if (B.obj === 'ball') { ball.rotation.z = -p.x / 0.42; } else if (Math.hypot(p.vx, p.vz) > 0.05) car.rotation.y = Math.atan2(p.vx, p.vz);
-        else car.rotation.y = Math.PI / 2 * (s.v0 < 0 ? -1 : 1);
+        if (B.obj === 'ball') { ball.rotation.z = -p.x / 0.42; } else if (Math.hypot(p.vx, p.vz) > 0.05) car.rotation.y = Math.atan2(-p.vx, -p.vz); // modelin önü −z
+        else car.rotation.y = Math.PI / 2 * (s.v0 < 0 ? 1 : -1);
         if (s.goal === 'start') { zone.visible = true; zone.position.set(...basicPoint(m, 'b.zone', 0, s.zone)); }
         if (s.goal === 'turn') { zone2.visible = true; zone2.position.set(effStart(s) + Math.sign(s.v0) * 4.6, 0.05, c0[2] - 2.3); }
         // hareket izi (kuvvetten önce): eşit aralıklı noktalar = sabit hız; hız oku yeşil
@@ -173,6 +173,33 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         if (f && !run) ovArrow([p.x + (f === 'R' ? 0.55 : f === 'L' ? -0.55 : 0), 0.55, c0[2] - (f === 'Z' ? 0.5 : 0)], f, 5, COL.pos);
         if (run) trail(run, (tt) => { const q = effPath(s, f, tt); return [q.x, 0.02, c0[2] + q.z - 0.65]; }, t);
         idleKids([], [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
+        return;
+      }
+      if (s.t === 'mv' || s.t === 'cut' || B.motion) { // L18–L29: hareket deneyi / fren / kayıt adımları (aynı pist)
+        const isCar = B.obj === 'car'; const obj = isCar ? car : crate; if (obj) obj.visible = true;
+        const sc = mvScale(s); const mvx = s.t === 'mv'; const cut = s.t === 'cut';
+        const [R, L] = mvx ? KB.sides(s, sh) : cut ? (s.v0 > 0 ? [0, s.f] : [s.f, 0]) : [0, 0];
+        const p = mvx ? (run ? KB.mvPath(s, R - L, t) : { x: mvX0(s), v: (s.v0 || 0) * KB.V0 }) : cut ? (run ? KB.cutPath(s, sh.k, t) : { x: mvX0(s), v: s.v0 * KB.VC }) : { x: 0, v: 0 };
+        const on = cut ? !run || t < sh.k * KB.TICK : true; // fren kuvveti kesilene dek
+        if (obj) { obj.position.set(p.x, 0, c0[2]); if (isCar) car.rotation.y = ((p.v || s.v0 || 1) < 0 ? 1 : -1) * Math.PI / 2; } // modelin önü −z: sağa giderken −90°
+        // takımlar: sağ (mavi) çocuk sağdan, sol (turuncu) çocuk soldan halatla çeker; kuvvet yoksa kenarda bekler
+        const used = [];
+        [[R, 'b1', 1], [L, 'o1', -1]].forEach(([F, k, sx], j) => { const c = chars[k]; if (!c) return; used.push(k); c.o.visible = true;
+          if (!F || !on) { c.o.position.set(p.x + sx * 2.6, 0, c0[2] - 1.7); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); return; }
+          const rx = p.x + sx * 2.3; c.o.position.set(rx, 0, c0[2]); c.o.rotation.set(0, -sx * Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.2);
+          const rp = ropes[j]; segment(rp, [p.x + sx * C.h, 0.55, c0[2]], [rx - sx * 0.25, 0.72, c0[2]]); rp.visible = true; });
+        if (on && (mvx || cut)) { if (R) ovArrow([p.x + 0.62, 1.1, c0[2]], 'R', Math.round(R * sc / 0.12), COL.pos, 0.12); if (L) ovArrow([p.x - 0.62, 1.1, c0[2]], 'L', Math.round(L * sc / 0.12), COL.neg, 0.12); }
+        // başlangıç hareketi: eşit aralıklı iz (sabit hız) + yeşil hız oku; koşuda 0,3 sn iz noktaları
+        if (!run && s.v0 && (mvx || cut)) { let n = 0; for (let k = 1; k <= 4; k++) { tv.set(p.x - Math.sign(s.v0) * k * (cut ? KB.VC : KB.V0) * KB.TICK, 0.03, c0[2] + 0.95); tq.identity(); tm.compose(tv, tq, ts.set(1, 1, 1)); marks.setMatrixAt(n++, tm); } marks.count = n; marks.instanceMatrix.needsUpdate = true; ovArrow([p.x, 1.75, c0[2]], s.v0 > 0 ? 'R' : 'L', 4, '#2bb673', 0.16); }
+        if (cut) { // zaman çentikleri (kesme anı): koşu yolu üzerinde, seçili çentik kırmızı halka
+          for (let k = 1; k <= KB.MAXK; k++) ovBlock([KB.tickX(k), 0.06, c0[2] + 2.0], 0.08, 0.05, 0.5, '#13324a'); // zaman şeridi (çentik = 0,3 sn)
+          ovBlock([0, 0.04, c0[2] + 2.0], 9.4, 0.02, 0.06, '#13324a');
+          if (sh.k) { ring.visible = true; ring.position.set(KB.tickX(sh.k), 0.08, c0[2] + 2.0); ring.rotation.x = Math.PI / 2; }
+          if (run) { const k = Math.min(KB.MAXK, t / KB.TICK); ring2.visible = true; ring2.position.set(KB.tickX(Math.max(1, k)), 0.1, c0[2] + 2.0); ring2.rotation.x = Math.PI / 2; } // geçen zaman
+          if (s.goal === 'stop') { zone.visible = true; zone.position.set(KB.cutPath(s, s.stopAt, 9).x, 0.02, c0[2]); }
+        }
+        if (run && (mvx || cut)) trail(run, (tt) => [(mvx ? KB.mvPath(s, R - L, tt) : KB.cutPath(s, sh.k, tt)).x, 0.03, c0[2] + 0.95], t); // iz önde: kamera görür
+        idleKids(used, [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
         return;
       }
       if (s.t === 'pt') {
