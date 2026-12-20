@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Gezegenleri ortak özellikleriyle grupla ve modelini sonda verileriyle yenile.",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Gezegenleri ortak niteliklerine göre gruplarız.",
+      "misconception": "Her gezegenin katı yüzeyi vardır.",
+      "mechanic": "İniş rotası ve karşıt ölçüm",
+      "boundary": "exact",
+      "source": "TYMM Fen 2026–27 s.112–113 FB.6.1.1–2",
+      "misconceptionSource": "SPEC §2",
+      "verification": "tests/unit/games/G06-02-01.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Hacim sırası ile uzaklık sırası farklıdır.",
+      "misconception": "En büyük gezegen en uzaktır.",
+      "mechanic": "Yörüngeleri takas et",
+      "boundary": "exact",
+      "source": "TYMM Fen 2026–27 s.112–113 FB.6.1.1–2",
+      "misconceptionSource": "SPEC §2",
+      "verification": "tests/unit/games/G06-02-01.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Gerekçe ölçülen özelliği kullanır.",
+      "misconception": "Halka doğal uyduyla aynı şeydir.",
+      "mechanic": "Tarayıcı ve kanıt bağı",
+      "boundary": "exact",
+      "source": "TYMM Fen 2026–27 s.112–113 FB.6.1.1–2",
+      "misconceptionSource": "SPEC §2",
+      "verification": "tests/unit/games/G06-02-01.test.ts"
+    }
+  ]
+}

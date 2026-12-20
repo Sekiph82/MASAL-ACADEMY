@@ -1,0 +1,137 @@
+[
+  {
+    "path": "models/character-female-c.glb",
+    "kind": "model",
+    "source": {
+      "kind": "reuse",
+      "url": "https://opengameart.org/content/mini-characters",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "licenseText": "Mini Characters (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 07-11-2026 11:14\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:\t twitter.com/KenneyNL\r\n\t• BlueSky:\t kenney.bsky.social\r\n\t• Instagram: instagram.com/kenney_nl",
+      "at": "2026-12-19T00:00:00Z",
+      "sha256": "c59bb1e52f47a4cb36ef5007a0d90d3c346ff08ad15b6c293ce15f908dea4e8c",
+      "kit": "mini-characters",
+      "file": "https://opengameart.org/sites/default/files/kenney_mini-characters_2.0.zip",
+      "packSha256": "add348e98ab9e23d9973c4740ef2c5cceb229c742106aca2d56b30a8f1241bb7",
+      "derivation": "9af5ffb / Mini Characters 2.0, gltf-transform 4.5.1 copy, dedup, prune, webp, resize"
+    }
+  },
+  {
+    "path": "style-flat-vector/display-latin-ext.woff2",
+    "kind": "font",
+    "source": {
+      "kind": "reuse",
+      "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+      "author": "Braille Institute of America",
+      "license": "OFL-1.1",
+      "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+      "at": "2026-12-14T19:10:00.000Z"
+    }
+  },
+  {
+    "path": "style-flat-vector/display.woff2",
+    "kind": "font",
+    "source": {
+      "kind": "reuse",
+      "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+      "author": "Braille Institute of America",
+      "license": "OFL-1.1",
+      "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+      "at": "2026-12-19T14:46:07.662Z"
+    }
+  },
+  {
+    "path": "style-flat-vector/OFL.txt",
+    "kind": "reference",
+    "source": {
+      "kind": "reuse",
+      "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+      "author": "Braille Institute of America",
+      "license": "OFL-1.1",
+      "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+      "at": "2026-12-19T14:46:07.675Z"
+    }
+  },
+  {
+    "path": "three/LICENSE",
+    "kind": "reference",
+    "source": {
+      "kind": "reuse",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "author": "three.js authors",
+      "license": "MIT",
+      "at": "2026-12-19T00:00:00Z",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    }
+  },
+  {
+    "path": "three/three.core.js",
+    "kind": "code",
+    "source": {
+      "kind": "reuse",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "author": "three.js authors",
+      "license": "MIT",
+      "licenseFile": "three/LICENSE",
+      "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.core.js",
+      "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+      "at": "2026-12-19T15:00:00.000Z"
+    }
+  },
+  {
+    "path": "three/three.module.js",
+    "kind": "code",
+    "source": {
+      "kind": "reuse",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "author": "three.js authors",
+      "license": "MIT",
+      "licenseFile": "three/LICENSE",
+      "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.module.js",
+      "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+      "at": "2026-12-19T15:00:00.000Z"
+    }
+  },
+  {
+    "path": "three/addons/loaders/GLTFLoader.js",
+    "kind": "code",
+    "source": {
+      "kind": "reuse",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "author": "three.js authors",
+      "license": "MIT",
+      "licenseFile": "three/LICENSE",
+      "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/three/addons/loaders/GLTFLoader.js",
+      "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+      "at": "2026-12-19T15:00:00.000Z"
+    }
+  },
+  {
+    "path": "three/addons/utils/BufferGeometryUtils.js",
+    "kind": "code",
+    "source": {
+      "kind": "reuse",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "author": "three.js authors",
+      "license": "MIT",
+      "licenseFile": "three/LICENSE",
+      "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/three/addons/utils/BufferGeometryUtils.js",
+      "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+      "at": "2026-12-19T15:00:00.000Z"
+    }
+  },
+  {
+    "path": "three/addons/utils/SkeletonUtils.js",
+    "kind": "code",
+    "source": {
+      "kind": "reuse",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "author": "three.js authors",
+      "license": "MIT",
+      "licenseFile": "three/LICENSE",
+      "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/game/vendor/three/addons/utils/SkeletonUtils.js",
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "at": "2026-12-19T15:00:00.000Z"
+    }
+  }
+]

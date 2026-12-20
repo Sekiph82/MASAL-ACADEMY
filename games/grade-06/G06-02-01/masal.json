@@ -1,0 +1,168 @@
+{
+  "id": "G06-02-01",
+  "title": "Uzay Kaptanı",
+  "topic": "Güneş sistemi",
+  "subjectId": "FEN",
+  "entry": "games/G06-02-01/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026–2027 s.112–114. İki çıktının ilk dilimi. Öğretmen ve kullanım hakkı incelemesi açık.",
+  "outcomeIds": [
+    "G6-FEN-1",
+    "G6-FEN-2"
+  ],
+  "rulesDeps": [
+    "content-v9.js"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-01-L01",
+      "title": "İlk uçuş",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L02",
+      "title": "Sessiz duraklar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L03",
+      "title": "İnce halkalar",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L04",
+      "title": "Bozuk harita",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-FEN-1",
+        "G6-FEN-2"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L05",
+      "title": "Dönüş hattı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-1",
+        "G6-FEN-2"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L06",
+      "title": "Bilim müzesi",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-1",
+        "G6-FEN-2"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L07",
+      "title": "Bağımsız ölçüm",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-FEN-1",
+        "G6-FEN-2"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_PAIR"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_SURFACE": "G06-02-01-L01",
+    "E_MOON": "G06-02-01-L02",
+    "E_RING": "G06-02-01-L03",
+    "E_DISTANCE": "G06-02-01-L04",
+    "E_SIZE": "G06-02-01-L04",
+    "E_METHOD": "G06-02-01-L01",
+    "E_PAIR": "G06-02-01-L02"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "modes/guided/starters/3d/renderer-min r187",
+      "3d/game/vendor/three/addons/GLTFLoader",
+      "flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "balance-3d ve traffic-3d, sonda kanıtı ile bilimsel model yenileme ve gezegenleri gruplama işlemlerini kapsamıyor."
+  },
+  "assetLicenses": [
+    "CC0-1.0",
+    "MIT",
+    "OFL-1.1",
+    "MASAL-original"
+  ]
+}

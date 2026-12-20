@@ -1,0 +1,33 @@
+
+> masal-academy@0.1.0 precheck
+> node scripts/precheck-game.mjs G06-02-01
+
+
+Ön kontrol G06-02-01 — 81.6 sn
+┌─────────┬────┬──────────────────────────────────────────────────────────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ #  │ denetim                                                      │ durum  │ neden                                                                                        │
+├─────────┼────┼──────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 1  │ 'Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farkl' │ 'PASS' │ ''                                                                                           │
+│ 1       │ 2  │ 'Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle'     │ 'PASS' │ ''                                                                                           │
+│ 2       │ 3  │ 'Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağ' │ 'WARN' │ 'Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (18 ç' │
+│ 3       │ 4  │ 'Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)'            │ 'WARN' │ 'İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı'                │
+│ 4       │ 5  │ 'Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)'          │ 'PASS' │ ''                                                                                           │
+│ 5       │ 6  │ 'Dokunma hedefleri ≥48 CSS px (her adım türü)'               │ 'PASS' │ ''                                                                                           │
+│ 6       │ 7  │ 'Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)'          │ 'PASS' │ ''                                                                                           │
+│ 7       │ 8  │ 'Can/kalp/kayıp durumu veya zorlayıcı ödül yok'              │ 'PASS' │ ''                                                                                           │
+│ 8       │ 9  │ 'Ses kapatma düğmesi var ve çalışıyor'                       │ 'WARN' │ 'Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğruland' │
+│ 9       │ 10 │ '3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF ' │ 'PASS' │ ''                                                                                           │
+│ 10      │ 11 │ 'Sınav seviyesi: ipucu, dünya dekoru, çözüm yok'             │ 'PASS' │ ''                                                                                           │
+└─────────┴────┴──────────────────────────────────────────────────────────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+
+[WARN] 3. Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)
+  - Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (18 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı
+
+[WARN] 4. Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)
+  - İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı
+  - İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)  @ content\v9\science\solar-captain
+
+[WARN] 9. Ses kapatma düğmesi var ve çalışıyor
+  - Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğrulandı  @ #mute
+
+Rapor: reports\evidence\precheck-G06-02-01.json  (PASS 8 · WARN 3 · FAIL 0)

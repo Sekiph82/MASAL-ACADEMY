@@ -1,0 +1,74 @@
+{
+  "report": [
+    {
+      "id": "compact",
+      "width": 1280,
+      "height": 560,
+      "dpr": 2,
+      "loadMs": 2982,
+      "soundStarts": 3,
+      "mutedStarts": 0,
+      "maxCalls": 64,
+      "maxTriangles": 95478,
+      "decoded": 12,
+      "steps": 89,
+      "visits": [
+        "UK-11A",
+        "UK-21A",
+        "UK-21B",
+        "UK-31A",
+        "UK-41A",
+        "UK-51A",
+        "UK-52A",
+        "UK-61A",
+        "UK-62A",
+        "UK-71A",
+        "UK-72A"
+      ],
+      "mastery": {
+        "G06-02-01-L05": true
+      },
+      "offlineReload": true,
+      "restore": true,
+      "rotate": true,
+      "pinch": true,
+      "mute": true
+    },
+    {
+      "id": "sm-x810-landscape",
+      "width": 1400,
+      "height": 876,
+      "dpr": 2,
+      "loadMs": 1233,
+      "soundStarts": 3,
+      "mutedStarts": 0,
+      "maxCalls": 64,
+      "maxTriangles": 95478,
+      "decoded": 12,
+      "steps": 89,
+      "visits": [
+        "UK-11A",
+        "UK-21A",
+        "UK-21B",
+        "UK-31A",
+        "UK-41A",
+        "UK-51A",
+        "UK-52A",
+        "UK-61A",
+        "UK-62A",
+        "UK-71A",
+        "UK-72A"
+      ],
+      "mastery": {
+        "G06-02-01-L05": true
+      },
+      "offlineReload": true,
+      "restore": true,
+      "rotate": true,
+      "pinch": true,
+      "mute": true
+    }
+  ],
+  "errors": [],
+  "fallback": true
+}

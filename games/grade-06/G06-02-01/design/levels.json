@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-02-01-L01",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "İlk uçuş"
+      ],
+      "goal": "Ada, Mars’ta kayalık bir yüzey bekliyor. İniş için karasal gezegenleri arıyoruz.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-01-L02",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Sessiz duraklar"
+      ],
+      "goal": "Doğal uydusu olmayan her gezegene bir haberleşme durağı kur.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-01-L03",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "İnce halkalar"
+      ],
+      "goal": "Halka gözlem ekibini halkası olan tüm gezegenlere götür.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-01-L04",
+      "kind": "practice",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Bozuk harita"
+      ],
+      "goal": "Bilgisayar maketleri küçükten büyüğe dizmiş. Güneş’e en yakından en uzağa sırala.",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-01-L05",
+      "kind": "practice",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Dönüş hattı"
+      ],
+      "goal": "Katı yüzeyli bütün gezegenlere iniş rotası çiz.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-01-L06",
+      "kind": "practice",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Bilim müzesi"
+      ],
+      "goal": "Müze için maketleri soldan sağa gerçek hacmi en küçük olandan en büyüğe diz.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-01-L07",
+      "kind": "practice",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Bağımsız ölçüm"
+      ],
+      "goal": "Halkası olmayanların tümünü işaretle. Hangi ölçümü kullandığını belirt.",
+      "minutes": 2
+    }
+  ]
+}

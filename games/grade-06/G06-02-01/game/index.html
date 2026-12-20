@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-02-01" data-ga-flow="off">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./assets/three/three.module.js"}}</script>
+</head>
+<body>
+<header data-ga-hud>
+<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="19" fill="#ffb454"/><path d="M10 29C-13 59 58 31 55 15Q54 11 46 14" stroke="#64f7e0" fill="none" stroke-width="4" stroke-linecap="round"/><path fill="white" d="M45 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>
+<h1 data-ga-copy="title" data-i18n="title"></h1>
+<div id="network"></div>
+<button id="center" data-i18n="center"></button>
+<span id="listen"></span><button id="mute" aria-pressed="false"></button>
+<button id="settings" data-i18n-label="settings">☷</button>
+</header>
+<main>
+<section id="world" data-ga-world data-ga-art-stage>
+<canvas id="flat" aria-hidden="true"></canvas><div id="hot"></div>
+<div id="sector"></div><div id="scale" data-i18n="scale"></div>
+<div id="radio"></div><div id="helm"></div><div id="paper" hidden></div>
+</section>
+<aside>
+<div id="progress"></div><h2 id="task"></h2>
+<p id="goal" data-ga-goal></p>
+<div id="console"></div>
+<p id="feedback" data-ga-feedback role="status" aria-live="polite"></p>
+<div id="work"></div>
+<div data-masal-caption id="caption"></div>
+</aside>
+</main>
+<dialog id="sound"><form method="dialog"><h2 data-i18n="settings"></h2>
+<label><span data-i18n="sfx"></span><input type="range" value="85" id="sfx"></label>
+<label><span data-i18n="music"></span><input type="range" value="38" id="music"></label>
+<label><span data-i18n="ambience"></span><input type="range" value="25" id="ambience"></label>
+<button data-i18n="close"></button></form></dialog>
+<script src="ga-kernel.js"></script><script src="masal-bridge.js"></script><script src="masal-audio.js"></script>
+<script src="content-v9.js"></script><script src="rules.js"></script><script src="i18n.js"></script><script src="main.js"></script>
+</body></html>

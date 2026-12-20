@@ -1,0 +1,117 @@
+{
+  "id": "g06-02-01",
+  "title": "Uzay Kaptanı",
+  "tagline": "Yankı istasyonuna dönüş yolunu aç",
+  "knowledgeGoal": "Gezegenleri ortak özellikleriyle grupla ve modelini sonda verileriyle yenile.",
+  "genre": "keşif",
+  "minutes": 10,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "launch"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "mars"
+      ],
+      "goal": [
+        "karasal"
+      ],
+      "firstAction": [
+        "uç"
+      ],
+      "confirmed": [
+        "sonda"
+      ],
+      "nextAction": [
+        "bağla"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "flight",
+        "seed": 1,
+        "prefix": [],
+        "action": "launch"
+      }
+    ]
+  },
+  "art": {
+    "line": "open",
+    "staging": {
+      "cases": [
+        {
+          "id": "flight",
+          "actor": "captain",
+          "seed": 1,
+          "prefix": [],
+          "action": "launch"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "low-poly",
+    "stylisation": "Faceted planetary observatory",
+    "palette": [
+      "#071128",
+      "#213564",
+      "#71f5e3",
+      "#ffb74d",
+      "#fb8960",
+      "#e9f7ff"
+    ],
+    "camera": "Tilted perspective orbit",
+    "conceit": "Orbital relay station"
+  },
+  "domain": "Güneş sistemi",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}
