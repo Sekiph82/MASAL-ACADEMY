@@ -22,7 +22,7 @@ Sıra değişti: **önce oyun, sonra içerik; erken inceleme; ortak 3D şablon; 
 | 4 | İçerik hattı, **dünya eylemi biçiminde**: SPEC + validate.py (act/obj/does zorunlu, kâğıt kart yasak) + build; parçalar sırayla ya da tek ajan; content-qa kapısı (validate-all, ledger, exam-scan ≤%45 iki yön, check-new = 0) → LEVEL_LISTESI sahibe | `docs/LEVEL_PLAN_STANDARD.md`, masal-content-qa | validate 0/0 |
 | 5 | Tam yapım: bütün etkileşimler 3D; aşamalı commit (kota kesintisine karşı) | masal-game-builder + masal-3d-kit | vitest + verify-games + **ön kontrol temiz** |
 | 6 | Test: geliştirmede yalnız 2 profil (sm-x810-landscape, 1280×560); 9 profil yalnız sonda, tek iş parçacığı | masal-playtest | E2E yeşil, kanıt dosyası, ekran görüntüsü + zoom elle bakıldı |
-| 7 | Son inceleme | masal-fun-review | G6 ≥90 ve her ölçüt ≥4 → yoksa 5'e dön |
+| 7 | Son inceleme | masal-fun-review | G6 ≥80 ve her ölçüt ≥3, kritik hata (yanlış bilgi, cevap sızıntısı) yok → yoksa 5'e dön (sahip 2026-12-20) |
 | 8 | Kapanış | — | `status: testing`; tasks.md + status.md; commit + push; dağıtım (`npm run sync:games; npm run build && node scripts/deploy-cloudflare.mjs`; yarım kod varsa son çalışan commit dağıtılır) → canlı öğrenci sayfası kontrolü |
 
 **Ön kontrol** (`scripts/precheck-game.mjs <ID>`), incelemelerde tekrar eden ret nedenlerini incelemeden önce yakalar: hatalı çözülen seviye ✓ sayılmaz; ustalık = hatasız bağımsız + farklı ikinci görev; tekrar ölçüm farklı görevle; kilitlenen yanlış ara cevap yok; eşdeğer cevaplar kabul (8/8 = 1/1); uzunluk ipucu; dokunma hedefi ≥48 px; 1280×560 ve SM-X810'da taşma/örtüşme yok; can/kayıp/zorlayıcı ödül yok; ses kapatma; 3D gerçekten eğik kamera + glTF model (ilkel şekil sahnenin ana nesnesi olamaz).
