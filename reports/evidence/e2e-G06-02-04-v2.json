@@ -187,7 +187,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 900000,
+              "timeout": 2400000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "sm-x810-landscape",
@@ -197,12 +197,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 662019,
+                  "duration": 1488611,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T00:59:34.401Z",
+                  "startTime": "2026-12-20T05:35:13.179Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -210,7 +210,7 @@
               "status": "expected"
             },
             {
-              "timeout": 900000,
+              "timeout": 2400000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "sm-x810-chrome-ui",
@@ -220,12 +220,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 411939,
+                  "duration": 860524,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:15:29.594Z",
+                  "startTime": "2026-12-20T06:06:33.271Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -254,12 +254,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 66082,
+                  "duration": 66315,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:10:36.567Z",
+                  "startTime": "2026-12-20T06:00:01.979Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -277,12 +277,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 41868,
+                  "duration": 41902,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:22:21.740Z",
+                  "startTime": "2026-12-20T06:20:53.985Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -311,12 +311,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 89715,
+                  "duration": 110320,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:11:42.703Z",
+                  "startTime": "2026-12-20T06:01:08.337Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -334,12 +334,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 75530,
+                  "duration": 85910,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:23:03.678Z",
+                  "startTime": "2026-12-20T06:21:35.911Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -368,12 +368,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1330,
+                  "duration": 1386,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:13:12.520Z",
+                  "startTime": "2026-12-20T06:02:58.681Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -391,12 +391,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2456,
+                  "duration": 1098,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:24:19.231Z",
+                  "startTime": "2026-12-20T06:23:01.839Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -406,7 +406,7 @@
           ],
           "id": "01481fce36961d151dcc-0ed3b0327bdeb01430c0",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 111,
+          "line": 119,
           "column": 1
         },
         {
@@ -425,12 +425,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 59329,
+                  "duration": 60046,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:13:13.893Z",
+                  "startTime": "2026-12-20T06:03:00.165Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -448,12 +448,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 51898,
+                  "duration": 51090,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:24:21.699Z",
+                  "startTime": "2026-12-20T06:23:02.957Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -463,7 +463,7 @@
           ],
           "id": "01481fce36961d151dcc-8975600fe6db240a8387",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 121,
+          "line": 129,
           "column": 1
         },
         {
@@ -482,12 +482,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 75100,
+                  "duration": 74509,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:14:13.275Z",
+                  "startTime": "2026-12-20T06:04:00.237Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -505,12 +505,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 60918,
+                  "duration": 62768,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-20T01:25:13.624Z",
+                  "startTime": "2026-12-20T06:23:54.067Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -520,7 +520,64 @@
           ],
           "id": "01481fce36961d151dcc-43d38c2a3fb531fb9b52",
           "file": "G06-02-04-v2.spec.ts",
-          "line": 135,
+          "line": 143,
+          "column": 1
+        },
+        {
+          "title": "hareket ve bilimsel süreç L18–L29: tutamaç sürükleme, tahmin bayrağı, fren şeridi, hipotez panosu, harita ve ön test (kanıt görüntüleri)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-landscape",
+              "projectName": "sm-x810-landscape",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 76787,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-20T06:05:14.774Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "sm-x810-chrome-ui",
+              "projectName": "sm-x810-chrome-ui",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 51312,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-20T06:24:56.928Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "01481fce36961d151dcc-704b9d11a079af00d251",
+          "file": "G06-02-04-v2.spec.ts",
+          "line": 168,
           "column": 1
         }
       ]
@@ -528,9 +585,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-20T00:59:33.494Z",
-    "duration": 1602831.282,
-    "expected": 12,
+    "startTime": "2026-12-20T05:35:12.184Z",
+    "duration": 3038244.2860000003,
+    "expected": 14,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

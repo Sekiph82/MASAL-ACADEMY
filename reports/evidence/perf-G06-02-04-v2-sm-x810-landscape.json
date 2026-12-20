@@ -1,6 +1,6 @@
 {
   "project": "sm-x810-landscape",
-  "loadMs": 1555,
+  "loadMs": 1356,
   "stats": {
     "calls": 72,
     "shadowCalls": 33,
@@ -27,9 +27,9 @@
   },
   "modelBytes": 886936,
   "perf": {
-    "fpsMotionIdle": 2.5,
+    "fpsMotionIdle": 2.4,
     "fpsMotionRun": 2.2,
-    "fpsCrane": 2.6,
+    "fpsCrane": 2.5,
     "heapMB": 12.8,
     "renderer": "swiftshader (yazılım) — cihaz ölçümü değil"
   }

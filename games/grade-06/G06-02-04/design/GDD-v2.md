@@ -233,3 +233,10 @@ Fizik: v0=1,2; net kuvvet 0,16·F ivme; 0,3 sn işaretler (en çok 9); fren kesm
 - **Ön test** (DEEP_LEARNING ustalıkla atlama): seviye başında yalnız bağımsız görevler; hepsi ipucusuz doğruysa seviye ustalıkla geçilir, bir yanlışta seviyeye baştan öğretimle başlanır (yanlışın nedeni yine gösterilir). Zorlayıcı değil; isteğe bağlı.
 - **Ses**: ana "Ses" düğmesi her şeyi keser; 🎵 müzik (WebAudio sentezli sakin pentatonik döngü, dosya/lisans yok) ve 🔔 efekt ayrı.
 - **Ölçüm**: e2e performans testinde yazılım WebGL FPS (hareket/vinç) + JS bellek; gerçek SM-X810 ölçümü DEĞİL.
+
+## Aşama 2 — adım 2d (G6 tur 2 onarımları, 2026-12-20)
+- **Sınav üniteyi kapsar:** 3 sayısal madde (bileşke, dengeleyici 186) + konu başına bir iddia–kanıt cümlesi (denge 188/189, hareket 190/191, bilimsel süreç 195/196). 188 artık rakam değil, cümle kurma. Yanlış yuva kendi hata koduyla onarım seviyesine bağlanır; aynı konuda diğer maddeyle tekrar ölçülür. Sınavda harita kapalı.
+- **Cevap sızıntısı:** bağımsız/ön test/transfer metinlerinde cevap kelimesi geçmez (005, 012, 025, 130, 179 düzeltildi); birim test tüm bu metinleri tarar.
+- **L24–L27 dünya mekaniği:** L25 deney tezgâhı (pistte kart → rozet kutusu, sürükle ya da dokun); L24/L27 tahta kart tepsisi (kart boşluğa/sütuna sürüklenir; 1280×560'ta tahtanın yanında); L26 veri tablosu kartı (öğrenci bileşke hücresini −/+ ile yazar, gözlem sütunu). 159: 1. koşu sabit, 2. koşuda öğrenci düzeneği yeniden kurar, 3. koşuda koşul değişir; tablo 2,7 sn'deki yolu gösterir, öğrenci tutarlılık ve nedeni seçer.
+- **Hareket görselleri:** fren/itme okları aracın dışında ve üstünde; kamera koşudaki aracı izler; koşu sonrası panel sonucu yazar ("Koşu bitti: bileşke 5 N hareketin tersine, araba yavaşladı"); L28 alışveriş arabası, bisiklet ve asansör kodla kurulan düşük poligon modeller (lisans gerekmez; yerel Kenney setinde karşılığı yok); "Ece'yi izle" pistin önünde.
+- Bitiş metni üniteyi kapsar (ölçme, bileşke, denge, hareket, deney).

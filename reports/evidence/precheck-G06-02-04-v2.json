@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-04",
-  "date": "2026-12-20T05:17:35.096Z",
+  "date": "2026-12-20T05:41:15.086Z",
   "seed": 1,
-  "runtimeMs": 131875,
+  "runtimeMs": 359319,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 1118,
+    "steps": 1128,
     "finished": "won",
     "notes": []
   },
@@ -83,7 +83,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 132,
+        "groups": 139,
         "skipped": 7,
         "skippedSample": [
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
@@ -92,9 +92,9 @@
           "G06-02-04-L14:f1=-20/f1=-19/f1=-18/f1=-17/f1=-16/f1=-15/f1=-14/f1=-13/f1=-12/f1=-11/f1=-10/f1=-9/f1=-8/f1=-7/f1=-6/f1=-5/f1=-4/f1=-3/f1=-2/f1=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
           "G06-02-04-L15:f1=-20/f1=-19/f1=-18/f1=-17/f1=-16/f1=-15/f1=-14/f1=-13/f1=-12/f1=-11/f1=-10/f1=-9/f1=-8/f1=-7/f1=-6/f1=-5/f1=-4/f1=-3/f1=-2/f1=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1"
         ],
-        "measured": 59,
-        "longestRate": 0.119,
-        "shortestRate": 0.068,
+        "measured": 63,
+        "longestRate": 0.175,
+        "shortestRate": 0.063,
         "contentQa": null
       }
     },
@@ -136,18 +136,18 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 32.085636527326095,
+          "pitch": 28.64788975654116,
           "fov": 38
         },
         "gltf": [
-          "assets/models/arena.glb",
           "assets/models/character-female-d.glb",
+          "assets/models/arena.glb",
           "assets/models/character-male-b.glb",
           "assets/models/character-female-a.glb",
           "assets/models/character-male-e.glb",
           "assets/models/character-male-f.glb"
         ],
-        "meshCount": 70,
+        "meshCount": 99,
         "top": [
           "BufferGeometry r=21.92",
           "BufferGeometry r=18.77",

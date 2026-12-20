@@ -1,6 +1,6 @@
 {
   "project": "sm-x810-chrome-ui",
-  "loadMs": 1006,
+  "loadMs": 854,
   "stats": {
     "calls": 72,
     "shadowCalls": 33,
@@ -27,9 +27,9 @@
   },
   "modelBytes": 886936,
   "perf": {
-    "fpsMotionIdle": 3.5,
-    "fpsMotionRun": 3.4,
-    "fpsCrane": 3.6,
+    "fpsMotionIdle": 3.6,
+    "fpsMotionRun": 3.5,
+    "fpsCrane": 3.7,
     "heapMB": 12.8,
     "renderer": "swiftshader (yazılım) — cihaz ölçümü değil"
   }
