@@ -152,6 +152,21 @@ describe('G06-02-04 v2 kurallar', () => {
       for (const s of T.steps || []) if (s.t === 'words' && s.ok) for (const [k, vs] of Object.entries(s.slots) as any) if (typeof vs[0] !== 'number') chk(T.id, k, vs, s.ok[k], (v) => tr[`wv.${k}.${v}`], false);
     expect(bad).toEqual([]);
   });
+  it('meydan okuma: isteğe bağlı (geç), sayıma/ustalığa girmez; hedef bileşke yanlışsa metin dünyada olanı söyler; ilk denemede kendi başına → harita yıldızı', () => {
+    const KB = win.KA_BASICS; const CHs = KB.TASKS.filter((t: any) => t.bonus); expect(CHs.length).toBeGreaterThanOrEqual(5);
+    for (const T of CHs) { expect(tr[`intro.${T.id}`]).toBeTruthy(); const s = T.steps[0]; expect(s.ok[0]).toBeGreaterThanOrEqual(0); expect(s.ok[0]).toBeLessThanOrEqual(20); expect(s.ok[0] - s.fixL.reduce((a: number, b: number) => a + b, 0)).toBe(s.goal); }
+    for (const k of ['mv.goalShort', 'mv.goalLong', 'mv.goalDir', 'mv.goal0', 'ok.b.mvg', 'hint.b.ch.1', 'hint.b.ch.2', 'hint.b.ch.3', 'ui.skip']) expect(tr[k], k).toBeTruthy();
+    const to = (S: any) => { let g = 0; while (!R.task(S).bonus && g++ < 400) act(S, [...R.goodActions(S)][0]); };
+    // geç: rozet yok, seviye sayımı değişmez
+    let S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 18)); to(S); const tot = S.run.total; expect(R.actions(S).some((a: any) => a.id === 'skip')).toBe(true);
+    act(S, 'skip'); expect(S.badges[R.LEVELS.find((L: any) => L.n === 18).id]).toBeFalsy(); expect(S.mastery[R.LEVELS.find((L: any) => L.n === 18).id]).toBe(true); expect(tot).toBeGreaterThan(0);
+    // yanlış: kısa kaldı → goalShort, dünyadaki sayılarla; sonra doğru (yıldız yok: ilk deneme değil)
+    S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 18)); to(S); act(S, 'm0=8'); act(S, 'run'); expect(S.feedback.key).toBe('mv.goalShort'); expect(S.feedback.vars.n).toBe(1); expect(S.feedback.vars.l).toBe(7);
+    act(S, 'retry'); act(S, 'm0=10'); act(S, 'run'); expect(S.feedback.key).toBe('ok.b.mvg'); act(S, 'next'); expect(S.badges[R.LEVELS.find((L: any) => L.n === 18).id]).toBeFalsy();
+    // ilk denemede doğru → yıldız
+    S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 20)); to(S); act(S, 'm0=4'); act(S, 'run'); expect(S.feedback.key).toBe('ok.b.mvg'); act(S, 'next'); expect(S.badges[R.LEVELS.find((L: any) => L.n === 20).id]).toBe(true);
+    S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 20)); to(S); act(S, 'm0=12'); act(S, 'run'); expect(S.feedback.key).toBe('mv.goalDir');
+  });
   it('bağımsız görevde "Kalanları eşle" kısayolu yok', () => {
     const S = l11(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');
     expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false);
@@ -270,7 +285,7 @@ describe('G06-02-04 v2 hareket ve bilimsel süreç (L18–L29)', () => {
         act(S, `fl-${f}`); act(S, 'run'); if (!S.result || S.result.ok) continue;
         const fb = S.feedback; const txt = `${fb.pre ? fill(fb.pre, fb.vars) : ''} ${fill(fb.key, fb.vars)}`; n++;
         expect(txt, `${T.id}:${f}`).not.toMatch(/[{}]|<</);
-        expect(fb.key, `${T.id}:${f}`).toBe(`mv.saw.${sol.f}`);
+        expect(fb.key, `${T.id}:${f}`).toMatch(new RegExp(`^mv\\.saw\\.${sol.f}(Back)?$`));
         if (sol.f === 'faster') expect(txt).toMatch(/hızlandı/); if (sol.f === 'slower') expect(txt).toMatch(/yavaşladı/);
         expect(txt).not.toMatch(sol.f === 'faster' ? /hızlanmadı/ : /yavaşlamadı/);
       }
@@ -362,9 +377,10 @@ describe('G06-02-04 v2 temel seviyeler (L01–L08): dünya adımları', () => {
   const at = (id: string, si = 0) => { const S = fresh(1); toId(S, id); if (S.stage === 'demo') act(S, 'demo'); let g = 0; while (S.b.si < si && g++ < 200) act(S, [...R.goodActions(S)][0]); return S; };
   const tryCode = (id: string, acts: string[], si = 0) => { const S = at(id, si); for (const a of acts) expect(act(S, a), `${id}:${a}`).toBe(true); return S.result && S.result.code; };
   it('içerik: 001–052 görev metinleri tasks.json ile birebir; her görevin dünya adımı var', () => {
-    for (const T of KB.TASKS) { const t = src.tasks.find((x: any) => x.id === T.id); expect(C.tasks[T.id].question).toBe(t.question); expect(t.level).toBe(T.lv); expect(T.steps.length).toBeGreaterThan(0); }
+    for (const T of KB.TASKS.filter((x: any) => !x.bonus)) { // meydan okuma (bonus) görevleri içerik görevi değil: isteğe bağlı oyun anı, ayrı test
+      const t = src.tasks.find((x: any) => x.id === T.id); expect(C.tasks[T.id].question).toBe(t.question); expect(t.level).toBe(T.lv); expect(T.steps.length).toBeGreaterThan(0); }
     expect(KB.TASKS.filter((t: any) => !t.motion).map((t: any) => t.id)).toEqual(Array.from({ length: 52 }, (_, i) => String(i + 1).padStart(3, '0')));
-    expect(KB.TASKS.filter((t: any) => t.motion).map((t: any) => t.id)).toEqual(Array.from({ length: 74 }, (_, i) => String(i + 107).padStart(3, '0')));
+    expect(KB.TASKS.filter((t: any) => t.motion && !t.bonus).map((t: any) => t.id)).toEqual(Array.from({ length: 74 }, (_, i) => String(i + 107).padStart(3, '0')));
   });
   it('itme/çekme: ters yan → E_PP_DIR, duvar → E_PP_REACH, aynı yol → E_PP_COMBO, aynı yan → E_PP_POS', () => {
     expect(tryCode('002', ['r0-side-R', 'r0-mode-pull', 'run'])).toBe('E_PP_DIR');

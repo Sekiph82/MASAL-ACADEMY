@@ -35,6 +35,8 @@
     if (t > on) x += v1 * (t - on);
     return { x: Math.max(-5.4, Math.min(5.4, x)), v: t > on ? v1 : v0 + a * t };
   }
+  /** koşu içinde (2,7 sn) ters kuvvet hızı sıfırlayıp yönü çevirir mi? (kuvvet sürdükçe: yavaşlar, durur, geri döner) */
+  const reverses = (s, net) => !!s.v0 && Math.sign(net) === -Math.sign(s.v0) && KF * Math.abs(net) * TT > V0;
   /** fren: durma çentiği k* (v0 + a·t = 0) → a = V0 / (k*·TICK) */
   const VC = 3.0; // fren görevlerinde başlangıç hızı (durma yolu görünür olsun)
   const cutAcc = (s) => VC / (s.stopAt * TICK);
@@ -109,7 +111,7 @@
       alts: [{ steps: [{ t: 'sort', items: ['car', 'dyn', 'rope', 'track', 'ruler2'], bins: ['use', 'nouse'], ok: { car: 'use', dyn: 'use', rope: 'use', track: 'use', ruler2: 'nouse' }, code: 'E_CONTROL' }, mv({ v0: 0, adj: [0, 1], init: [0, 0], want: 'R' })] }] },
     { id: '154', lv: 25, phase: 'transfer', why: 'sci', steps: [W({ pair: ['p55_83', 'p55_55'], keep: ['samecar', 'diffcar'] }, { pair: 'p55_83', keep: 'samecar' }, 'E_CONTROL'), mv({ v0: 0, fixR: [5], fixL: [5] }), mv({ v0: 0, fixR: [8], fixL: [3] })] },
     // L26 Deney ve veri kaydı: koşudan sonra bileşke ve gözlem tabloya (öğrenci yazar)
-    { id: '155', lv: 26, table: true, phase: 'model', demo: true, why: 'sci', steps: [mv({ v0: 0, adj: [0, 1], init: [0, 0], ok: [5, 5] }), { t: 'num', ans: 0, code: 'E_DATA' }, W({ obs: ['orest', 'ostartR', 'ostartL'] }, { obs: 'orest' }, 'E_DATA')] },
+    { id: '155', lv: 26, obj: 'car', table: true, phase: 'model', demo: true, why: 'sci', steps: [mv({ v0: 0, adj: [0, 1], init: [0, 0], ok: [5, 5] }), { t: 'num', ans: 0, code: 'E_DATA' }, W({ obs: ['orest', 'ostartR', 'ostartL'] }, { obs: 'orest' }, 'E_DATA')] },
     { id: '156', lv: 26, table: true, phase: 'guided', obj: 'car', why: 'sci', steps: [mv({ v0: 0, adj: [0, 1], init: [0, 0], ok: [8, 3] }), { t: 'num', ans: 5, code: 'E_DATA' }, W({ obs: ['ostartR', 'orest', 'ostartL'] }, { obs: 'ostartR' }, 'E_DATA')] },
     { id: '157', lv: 26, table: true, phase: 'guided', obj: 'car', why: 'sci', steps: [mv({ v0: 1, adj: [0, 1], init: [0, 0], ok: [4, 4] }), { t: 'num', ans: 0, code: 'E_DATA' }, W({ obs: ['oconst', 'ostop', 'ofaster'] }, { obs: 'oconst' }, 'E_DATA')] },
     { id: '158', lv: 26, table: true, phase: 'partial', obj: 'car', why: 'sci', steps: [mv({ v0: 1, adj: [0, 1], init: [0, 0], ok: [3, 7] }), { t: 'num', ans: 4, code: 'E_DATA' }, W({ obs: ['oslower', 'ofaster', 'oconst'] }, { obs: 'oslower' }, 'E_DATA')] },
@@ -147,6 +149,12 @@
     { id: '180', lv: 29, phase: 'independent', why: 'sci', steps: [W({ mass: ['msame', 'mdiff'], track: ['tsame', 'tdiff'], force: ['fchange', 'fsame'] }, { mass: 'msame', track: 'tsame', force: 'fchange' }, 'E_CONTROL')],
       alts: [{ steps: [W({ mass: ['mdiff', 'msame'], track: ['tdiff', 'tsame'], force: ['fsame', 'fchange'] }, { mass: 'msame', track: 'tsame', force: 'fchange' }, 'E_CONTROL')] }] },
   ].map((t) => ({ st: 'lane', obj: 'crate', axis: 'x', forces: [], ...t, basic: true, motion: true }));
+  // Seviye sonu MEYDAN OKUMA (isteğe bağlı, ustalığa sayılmaz, süre yok): pistte lila hedef bölge ve "bileşke cetveli" (her 2 N'de bir işaret).
+  // Sol takım sabit; öğrenci sağ kuvveti kurar → bileşke = sağ − sol; cisim 2,7 sn'de bileşkeye göre bir yere gider. Hedef bileşke tek sayı:
+  // cetvelden okunur (iki işaretin ortası), sağ kuvvet hesapla bulunur (sağ = bileşke + sol ya da sol − |bileşke|). Geçilebilir; başarı = harita yıldızı.
+  const CH = (id, lv, o) => ({ id, lv, phase: 'bonus', bonus: true, why: 'ch', st: 'lane', obj: o.obj || 'crate', axis: 'x', forces: [], basic: true, motion: true, steps: [mv({ v0: o.v0 || 0, adj: [0], init: [0, 0], fixL: o.fixL, goal: o.goal, ok: [sum(o.fixL) + o.goal, null], pred: false })] });
+  T.push(CH('ch18', 18, { fixL: [7], goal: 3 }), CH('ch19', 19, { obj: 'car', v0: 1, fixL: [5], goal: 3 }), CH('ch20', 20, { fixL: [9], goal: -5 }),
+    CH('ch21', 21, { obj: 'car', v0: 1, fixL: [6], goal: -1 }), CH('ch23', 23, { fixL: [4, 3], goal: 5 }));
   const ALTS = T.flatMap((t) => (t.alts || []).map((a, k) => ({ ...t, ...a, id: `${t.id}a${k + 1}`, base: t.id, alt: true, variant: true, alts: undefined, claim: a.steps.some((s) => s.t === 'mv') ? t.claim : undefined })));
   const ERR = { E_BAL_ZERO: 18, E_ZERO_STOP: 19, E_UNBAL_START: 20, E_DIR_MOTION: 21, E_REVERSE_NOW: 22, E_BRAKE: 22, E_HYP: 24, E_CONTROL: 25, E_DATA: 26, E_DATA_FIX: 27, E_MV_SET: 20 };
   // G7 yöntem cümleleri
@@ -157,6 +165,7 @@
     brake: { slots: { first: ['back', 'slower'], then: ['tstay', 'back'] }, ok: { first: 'slower', then: 'back' }, code: () => 'E_REVERSE_NOW' },
     sci: { slots: { hyp: ['vague', 'testable'], ctrl: ['allvar', 'onevar'] }, ok: { hyp: 'testable', ctrl: 'onevar' }, code: (w) => (w.hyp !== 'testable' ? 'E_HYP' : 'E_CONTROL') },
     eng: { slots: { cv: ['big', 'zero'], lift: ['equal', 'bigger'] }, ok: { cv: 'zero', lift: 'bigger' }, code: (w) => (w.cv !== 'zero' ? 'E_ZERO_STOP' : 'E_UNBAL_START') },
+    ch: { slots: { need: ['nzero', 'nonly'], dir: ['dnet', 'dany'] }, ok: { need: 'nzero', dir: 'dnet' }, code: () => 'E_OPP_CALC' },
     mis: { slots: { zero: ['stops', 'keeps'], dir: ['dmotion', 'dchange'] }, ok: { zero: 'keeps', dir: 'dchange' }, code: (w) => (w.zero !== 'keeps' ? 'E_ZERO_STOP' : 'E_DIR_MOTION') },
   };
   // ---------------------------------------------------------------- adım motoru genişlemesi
@@ -202,9 +211,10 @@
     if (s.t === 'mv') {
       const [R, L] = sides(s, st); const net = R - L; const resp = `${R}/${L}:${st.f || ''}`;
       const n = Math.abs(net); const mk = (code, key, x = {}) => ({ ...no(code, resp), key, n, ...x }); // key: dünyada olanı anlatan metin (yanlış fizik anlatmasın)
+      if (s.goal != null && net !== s.goal) { const g = s.goal; return mk('E_OPP_CALC', Math.sign(net) !== Math.sign(g) ? (net === 0 ? 'mv.goal0' : 'mv.goalDir') : Math.abs(net) < Math.abs(g) ? 'mv.goalShort' : 'mv.goalLong', { vars: { l: L, r: R } }); }
       if (s.ok) { const want = mvTarget(s, st); if (st.v[0] !== want[0] || st.v[1] !== want[1]) { const wn = (s.ok[0] ?? st.v[0]) - (s.ok[1] ?? st.v[1]); return wn === 0 ? mk('E_BAL_MAG', net === 0 ? 'mv.balWrongPair' : 'mv.balNot') : mk('E_MV_SET', 'mv.setOff'); } }
       if (s.want) { if (s.want === 'R' ? net <= 0 : net >= 0) return net === 0 ? mk('E_BAL_ZERO', 'mv.want0') : mk('E_OPP_DIR', 'mv.wantOpp'); if (s.both && !(st.v[0] > 0 && st.v[1] > 0)) return no('E_MV_SET', resp); if (s.combos && (st.combos || []).includes(`${R},${L}`)) return no('E_DESIGN_SAME', resp); }
-      if (s.pred) { const o = outcome(s.v0, net); if (st.f !== o) return mk(predCode(o, st.f, s.v0), `mv.saw.${o}`, { pre: `mv.got.${st.f === 'rest' && s.v0 ? 'restM' : st.f}` }); }
+      if (s.pred) { const o = outcome(s.v0, net); if (st.f !== o) return mk(predCode(o, st.f, s.v0), `mv.saw.${o}${reverses(s, net) ? 'Back' : ''}`, { pre: `mv.got.${st.f === 'rest' && s.v0 ? 'restM' : st.f}` }); }
       return yes(resp);
     }
     if (s.t === 'cut') { const ok = s.goal === 'slow' ? st.k >= 1 && st.k <= s.stopAt : st.k === s.stopAt; if (ok) return yes(st.k); return no(st.k > s.stopAt ? 'E_REVERSE_NOW' : 'E_BRAKE', st.k); }
@@ -217,7 +227,7 @@
       const a = []; const push = (id, type = 'set', drag = false) => a.push({ id, type, ...(drag ? { drag: true } : {}) });
       for (const j of s.adj || []) { push(`m${j}-up`); push(`m${j}-down`); for (let k = 0; k <= 20; k++) push(`m${j}=${k}`, 'set', true); }
       if (s.pred) for (const f of flagsFor(s)) push(`fl-${f}`); // dokunmatikte gösterilen bayraklarla aynı
-      if (ready(s, st)) push('run', 'release'); return a;
+      if (ready(s, st)) push('run', 'release'); if (s.goal != null) push('skip', 'nav'); return a;
     }
     if (s.t === 'cut') { const a = []; for (let k = 1; k <= MAXK; k++) a.push({ id: `k=${k}`, type: 'set', drag: true }); a.push({ id: 'k-up', type: 'set' }, { id: 'k-down', type: 'set' }); if (ready(s, st)) a.push({ id: 'run', type: 'release' }); return a; }
     if (s.t === 'num' && s.ans != null) { const a = [{ id: 'v-up', type: 'set' }, { id: 'v-down', type: 'set' }]; for (let k = 0; k <= MAXF; k++) a.push({ id: `v=${k}`, type: 'set', drag: true }); a.push({ id: 'check', type: 'check' }); return a; }
@@ -245,6 +255,6 @@
   Object.assign(KB, {
     TASKS: [...base.TASKS, ...T], ALTS: [...base.ALTS, ...ALTS], ERR: { ...base.ERR, ...ERR }, WHY: { ...base.WHY, ...WHY },
     stepInit, solution, ready, evaluate, actions, good, select, demoFill, runs, comboKey,
-    FLAGS, flagsFor, outcome, sides, mvPath, cutPath, mvTarget, V0, VC, TT, TICK, MAXK, tickX: (k) => -4.4 + (k - 1) * 1.1,
+    FLAGS, flagsFor, outcome, reverses, sides, mvPath, cutPath, mvTarget, V0, VC, TT, TICK, MAXK, tickX: (k) => -4.4 + (k - 1) * 1.1,
   });
 })();

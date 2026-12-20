@@ -208,7 +208,9 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         if (obj) { obj.position.set(p.x, 0, c0[2]); if (isCar) veh.rotation.y = ((p.v || s.v0 || 1) < 0 ? 1 : -1) * Math.PI / 2; } // modelin önü −z: sağa giderken −90°
         // takımlar: sağ (mavi) çocuk sağdan, sol (turuncu) çocuk soldan halatla çeker; kuvvet yoksa kenarda bekler
         const used = [];
-        [[R, 'b1', 1], [L, 'o1', -1]].forEach(([F, k, sx], j) => { const c = chars[k]; if (!c) return; used.push(k); c.o.visible = true;
+        const pushMode = B.obj === 'cart' || B.obj === 'bike'; // günlük hayat: ileri kuvvet = arkadan itme, geri kuvvet = direnç (çocuk çekmez, yalnız ok)
+        [[R, 'b1', 1], [L, 'o1', -1]].forEach(([F, k, sx], j) => { const c = chars[k]; if (!c) return; if (pushMode && j === 1) return; used.push(k); c.o.visible = true;
+          if (pushMode && F && on) { const bx = p.x - (B.obj === 'cart' ? 0.95 : 0.85); c.o.position.set(bx, 0, c0[2]); c.o.rotation.set(0, Math.PI / 2, 0); play(c, 'holding-both'); lean(c, 0.25); return; }
           if (!F || !on) { c.o.position.set(p.x + sx * 2.6, 0, c0[2] - 1.7); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); return; }
           const rx = p.x + sx * 2.3; c.o.position.set(rx, 0, c0[2]); c.o.rotation.set(0, -sx * Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.2);
           const rp = ropes[j]; segment(rp, [p.x + sx * C.h, 0.55, c0[2]], [rx - sx * 0.25, 0.72, c0[2]]); rp.visible = true; });
@@ -222,6 +224,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
           if (run) { const k = Math.min(KB.MAXK, t / KB.TICK); ring2.visible = true; ring2.position.set(KB.tickX(Math.max(1, k)), 0.1, c0[2] + 2.0); ring2.rotation.x = Math.PI / 2; } // geçen zaman
           if (s.goal === 'stop') { zone.visible = true; zone.position.set(KB.cutPath(s, s.stopAt, 9).x, 0.02, c0[2]); }
         }
+        if (mvx && s.goal != null) { zone.visible = true; zone.position.set(KB.mvPath(s, s.goal, KB.TT).x, 0.02, c0[2]); } // meydan okuma: lila hedef bölge (bileşke cetveli DOM'da)
         if (run && (mvx || cut)) trail(run, (tt) => [(mvx ? KB.mvPath(s, R - L, tt) : KB.cutPath(s, sh.k, tt)).x, 0.03, c0[2] + 0.95], t); // iz önde: kamera görür
         idleKids(used, [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
         return;
