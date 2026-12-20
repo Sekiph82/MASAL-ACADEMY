@@ -365,8 +365,8 @@
   "intro.012": "Sünger, oyun hamuru ve yaya tek tek bas; kuvvet kalkınca ne oluyor izle.",
   "intro.013": "Ece gösterecek: yükü çeken kuvveti hangi araçla ölçeriz?",
   "intro.014": "Dinamometrenin ölçeğinde birim eksik. Kuvvetin birimini yerleştir.",
-  "intro.015": "Yük asıldı. İbrenin durduğu bölmeyi say; bir bölmenin değerine bak ve kuvveti yaz.",
-  "intro.016": "Bu dinamometrede bir bölme 1 N değil! İbreyi oku, kuvveti hesapla ve yaz.",
+  "intro.015": "Yük asıldı. Kadrandaki mavi işareti ibreye kadar sürükle: bölmeleri say. Bir bölmenin değerine bak ve kuvveti yaz.",
+  "intro.016": "Bu dinamometrede bir bölme 1 N değil! Mavi işaretle ibreye kadar bölmeleri say, sonra kuvveti hesapla ve yaz.",
   "intro.017": "Yükün kuvvetini dinamometreden oku ve yaz.",
   "intro.018": "18 N’luk yükü ölçmek için doğru dinamometreyi seç ve BIRAK.",
   "intro.019": "Dinamometrede yük yok ama ibre sıfırda değil. Önce ayarla, sonra Denetle.",
@@ -747,5 +747,8 @@
   "ui.lgKeep": "sarı: eşlenmeyen (kalan) bloklar",
   "ui.lgNet": "mor ok: bileşke",
   "ui.lgUnit": "· 1 blok = 1 N",
-  "ui.ropeOnly": "Not: Vinçte yalnız yüke bağlı iplerin kuvvetlerini karşılaştırıyoruz; yükün ağırlığı bu görevlerde hesaba katılmıyor."
+  "ui.ropeOnly": "Not: Vinçte yalnız yüke bağlı iplerin kuvvetlerini karşılaştırıyoruz; yükün ağırlığı bu görevlerde hesaba katılmıyor.",
+  "ui.mkCount": "{k} bölme",
+  "ui.mkDrag": "Mavi işareti ibreye kadar sürükle: bölmeleri say",
+  "ui.dragArrowTip": "Tahtadaki ✥ tutamacı sürükle: okun ucu kareden kareye ilerler. (İstersen aşağıdaki düğmeler de olur.)"
 }

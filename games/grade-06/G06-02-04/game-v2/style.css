@@ -158,3 +158,11 @@ html.kb .brow .whyslot{flex-wrap:wrap}
 .hs.big.press{white-space:nowrap}
 .hs.big.press{padding:0 16px;font-size:20px}
 .lgi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.hs.dyndial.mk{pointer-events:auto;cursor:ns-resize;touch-action:none;border-color:#2f7fe0}
+.hs.dyndial .mkcount{background:#2f7fe0;color:#fff;border-radius:8px;padding:2px 8px}
+.hs.dyndial.mk svg{width:134px;height:auto}
+.dragtip{font-weight:800;color:#13324a}
+.arow.small button{min-width:48px;min-height:48px;opacity:.85}
+.hs.handle.nudge{animation:kaNudge 1.4s ease-in-out infinite}
+@keyframes kaNudge{0%,100%{box-shadow:0 0 0 0 #ffd23f99}50%{box-shadow:0 0 0 14px #ffd23f00}}
+@media (prefers-reduced-motion:reduce){.hs.handle.nudge{animation:none}}

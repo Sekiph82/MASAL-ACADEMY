@@ -372,7 +372,7 @@
     box2.append(act); book.append(box2);
   }
   // ------------------------------------------------------------ temel seviyeler L01–L08: dünya hedefleri + defter
-  const ui = { rob: 0, item: null }; // etkin robot (itme/çekme, uygulama noktası); seçili sıralama öğesi
+  const ui = { rob: 0, item: null, mk: 0, mkKey: '' }; // etkin robot (itme/çekme, uygulama noktası); seçili sıralama öğesi
   const nm = (k, o) => t(k, o);
   function dynDial(pos, n, label, unit, red) { // dikey yay ölçeği: 10 bölme, ibre pos (bölme; eksi = sıfırın üstü)
     const H = 150, top = 22, step = (H - 30) / 10; let ticks = '';
@@ -382,6 +382,18 @@
     const d = el('div', 'hs dyndial'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', t('ui.dynDial'));
     d.innerHTML = `<svg viewBox="0 -6 96 ${H + 14}" width="96" height="${H + 20}"><rect x="22" y="${top - 3 * step - 6}" width="40" height="${H + 3 * step}" rx="8" fill="#fffdf6" stroke="#2f7fe0" stroke-width="3"/>${ticks}<text x="54" y="${top + 4}" font-size="11" fill="#223">0</text>${n ? `<text x="54" y="${top + 10 * step + 4}" font-size="11" fill="#223">${n}</text>` : ''}<path d="M10 ${py - 7} L26 ${py} L10 ${py + 7} Z" fill="${red ? '#e23b2e' : '#c0182b'}"/><line x1="26" y1="${py}" x2="52" y2="${py}" stroke="#c0182b" stroke-width="2.4"/><text x="42" y="${H + 6}" font-size="13" font-weight="800" text-anchor="middle" fill="#223">${unit}</text></svg>${label ? `<span>${label}</span>` : ''}`;
     return d;
+  }
+  /** L03: öğrenci ibreye kadar bölmeleri sayan işareti kadranda sürükler (dünyada okuma); işaret bölme sayısını gösterir, değeri öğrenci hesaplar. */
+  function countMarker(d, s) {
+    const svg = d.querySelector('svg'); const top = 22, step = 12; d.classList.add('mk');
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svg.append(g);
+    const lab = el('span', 'mkcount'); d.append(lab);
+    const draw = () => { const y = top + ui.mk * step; g.innerHTML = `<rect x="44" y="${top}" width="5" height="${ui.mk * step}" fill="#ffd23f" opacity=".85"/><path d="M84 ${y - 9} L62 ${y} L84 ${y + 9} Z" fill="#2f7fe0" stroke="#fff" stroke-width="1.5"/>`; lab.textContent = t('ui.mkCount', { k: ui.mk }); d.setAttribute('aria-valuenow', ui.mk); };
+    d.setAttribute('role', 'slider'); d.setAttribute('aria-label', t('ui.mkDrag')); d.setAttribute('aria-valuemin', 0); d.setAttribute('aria-valuemax', 10); d.tabIndex = 0;
+    const at = (ev) => { const r = svg.getBoundingClientRect(); const vb = svg.viewBox.baseVal; const y = vb.y + (ev.clientY - r.top) * (vb.height / r.height); ui.mk = Math.max(0, Math.min(10, Math.round((y - top) / step))); draw(); };
+    d.addEventListener('pointerdown', (e) => { e.preventDefault(); d.setPointerCapture?.(e.pointerId); dragging = true; at(e); const mv = (ev) => at(ev); const up = () => { dragging = false; d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); }; d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up); });
+    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { ui.mk = Math.max(0, Math.min(10, ui.mk + (e.key === 'ArrowDown' ? 1 : -1))); draw(); e.preventDefault(); } });
+    draw();
   }
   function basicHotspots(S, T, M, ids) {
     const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act'; const B = (a, cls, label, k, i, v, dx, dy) => { const b = anchor(button(a, `hs ${cls}`, label, hot), k, i, v, dx, dy); if (!ids.has(a)) { b.disabled = true; delete b.dataset.gaAction; } return b; };
@@ -400,7 +412,7 @@
     }
     if (!M.basic.own) M.forces.forEach((f, i) => anchor(el('span', `tag gauge ${f.sign > 0 ? 'pos' : 'neg'}`, t('ui.forceLabel', { n: f.val })), 'gauge', i, null, 0, -58 - slot(M, i, f.sign).j * 36));
     if (T.st === 'crane') { // dinamometre ölçeği (her aşamada görünür; bağımsızda tek bilgi kaynağı)
-      if (s.t === 'num') anchor(dynDial(s.div, 0, t('ui.perDiv', { n: s.per }), 'N'), 'b.dyn', 0, null, 110, 0);
+      if (s.t === 'num') { const key = `${S.ti}:${S.b.si}`; if (ui.mkKey !== key) { ui.mkKey = key; ui.mk = 0; } const d = anchor(dynDial(s.div, 0, t('ui.perDiv', { n: s.per }), 'N'), 'b.dyn', 0, null, 110, 0); if (S.stage === 'act') countMarker(d, s); }
       if (s.t === 'zero') anchor(dynDial(st.z, 0, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
       if (s.t === 'hang') anchor(dynDial(st.w || 0, 10, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
       if (s.scene === 'unit') anchor(dynDial(5, 0, '', st.o ? t(`unit.${st.o}`) : '?'), 'b.dyn', 0, null, 110, 0);
@@ -429,7 +441,7 @@
         if (s.arrows[j].fixed) return; const Lb = boardArrows(s)[j];
         if (s.pts) for (const p of ['L', 'R']) B(`a${j}-pt-${p}`, `pt ${a.pt === p ? 'on' : ''} pos`, '●', 'b.grid', Lb.pts[p][0], Lb.pts[p][1], 0, 0).setAttribute('aria-label', t(`pt.${p}`));
         if (!Lb.start && !a.pt) return;
-        const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}`, `${st.a.length > 1 ? j + 1 : ''}✥`), 'b.btip', j, null, 0, 0);
+        const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}${a.len ? '' : ' nudge'}`, `${st.a.length > 1 ? j + 1 : ''}✥`), 'b.btip', j, null, 0, 0);
         h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragArrow')); h.setAttribute('aria-valuenow', a.len);
         h.addEventListener('pointerdown', (e) => dragArrow(e, h, j, Lb.start || Lb.pts[a.pt]));
       }); if (ids.has('run')) runBtn(); else if (ids.has('check')) anchor(button('check', 'hs big', t('ui.check'), hot), 'b.board', 0, null, 0, 46); break;
@@ -468,7 +480,7 @@
       case 'pt': st.pt.forEach((p, j) => { const lead = st.pt.length > 1 ? t('pp.robot', { n: j + 1 }) : ''; if (st.pt.length > 1) { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, `${lead} · ${t('pt.pick')}`, book); b.addEventListener('click', () => { ui.rob = j; render(); }); if (ui.rob !== j) row('', ['L', 'R', 'T', 'C'].map((q) => [q, t(`pt.${q}`)]), p, (v) => `pt${j}-${v}`); } book.append(el('p', 'legend', `${lead}${lead ? ': ' : ''}${t('pt.chosen', { p: p ? t(`pt.${p}`) : '…' })}`)); if (s.dir) row(t('ui.dirLabel'), ['R', 'L', 'U', 'D'].map((d) => [d, t(`arr.${d}`)]), st.dir[j], (v) => `dir${j}-${v}`); }); break;
       case 'order': book.append(el('p', 'legend', t('ui.orderNow', { o: st.o.length ? st.o.map((v) => `${v} N`).join(' < ') : '…' }))); if (act && st.o.length) button('ord-clear', 'tile ghostb', t('ui.eqClear'), book); break;
       case 'set': break;
-      case 'arrow': st.a.forEach((a, j) => { if (s.arrows[j].fixed) return; const r = el('div', 'pm nbpm arow'); r.append(el('span', 'pmn', String(j + 1)), el('span', 'astate', t('ui.arrowState', { d: a.d ? t(`arr.${a.d}`) : '…', n: a.len })));
+      case 'arrow': if (act) book.append(el('p', 'legend dragtip', t('ui.dragArrowTip'))); st.a.forEach((a, j) => { if (s.arrows[j].fixed) return; const r = el('div', 'pm nbpm arow small'); r.append(el('span', 'pmn', String(j + 1)), el('span', 'astate', t('ui.arrowState', { d: a.d ? t(`arr.${a.d}`) : '…', n: a.len })));
         for (const d of ['R', 'L', 'U', 'D']) { const b = button(act ? `a${j}-d-${d}` : null, a.d === d ? 'on' : '', t(`arr.${d}`), r); b.setAttribute('aria-label', t(`dir.word.${d}`)); }
         button(act ? `a${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `a${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); }); break;
       case 'words': for (const [k, vs] of Object.entries(s.slots)) row(t(`w.${k}`), vs.map((v) => [v, typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)]), st.w[k], (v) => `w-${k}-${v}`); if (act) { const ck = button('check', `big go${KB.ready(s, st) ? '' : ' wait'}`, t('ui.check'), book); if (!KB.ready(s, st)) ck.disabled = true; } break;
