@@ -223,7 +223,7 @@
     S.result = null;
     if (S.b.si + 1 < T.steps.length) { S.b.si += 1; S.b.st = KB.stepInit(bstep(S, T)); S.stage = 'act'; S.feedback = { key: `step.b.${T.base || T.id}.${S.b.si}`, tone: 'info' }; return; }
     if (T.claim && !S.claimed) { S.stage = 'claim'; S.feedback = { key: `claim.${T.base || T.id}.q`, tone: 'info' }; return; }
-    if (independent(S) && !S.explained) { S.stage = 'explain'; S.feedback = { key: 'fb.explain', tone: 'info' }; return; }
+    if (independent(S) && !S.explained) { S.stage = 'explain'; S.feedback = { key: S.taskWrong ? 'fb.explainW' : 'fb.explain', tone: 'info' }; return; }
     finishTask(S);
   }
   function resetTask(S) {
@@ -434,7 +434,7 @@
           if (r.ok && s.combos) st.combos.push(KB.comboKey ? KB.comboKey(s, st) : st.r[0].mode);
           S.stage = 'result';
           const more = s.combos && r.ok && st.combos.length < s.combos;
-          S.feedback = r.ok ? { key: more ? 'fb.b.comboMore' : `ok.b.${s.t}${s.ans != null ? 'a' : ''}`, tone: 'ok', vars: okVars(s, st) } : { key: `err.${r.code}`, tone: 'warn', vars: okVars(s, st), more: independent(S) ? 'fb.indepWrong' : 'fb.b.retry' };
+          S.feedback = r.ok ? { key: more ? 'fb.b.comboMore' : `ok.b.${s.t}${s.ans != null ? 'a' : ''}`, tone: 'ok', vars: okVars(s, st) } : { key: r.key || `err.${r.code}`, pre: r.pre, tone: 'warn', vars: { ...okVars(s, st), p: r.n ?? '', n: r.n ?? '' }, more: independent(S) ? 'fb.indepWrong' : 'fb.b.retry' };
           return;
         }
         return;

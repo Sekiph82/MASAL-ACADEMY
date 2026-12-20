@@ -200,9 +200,10 @@
     const yes = (resp) => ({ ok: true, code: null, resp: String(resp) });
     if (s.t === 'mv') {
       const [R, L] = sides(s, st); const net = R - L; const resp = `${R}/${L}:${st.f || ''}`;
-      if (s.ok) { const want = mvTarget(s, st); if (st.v[0] !== want[0] || st.v[1] !== want[1]) { const wn = (s.ok[0] ?? st.v[0]) - (s.ok[1] ?? st.v[1]); return no(wn === 0 ? (net === 0 ? 'E_BAL_MAG' : 'E_BAL_MAG') : 'E_MV_SET', resp); } }
-      if (s.want) { if (s.want === 'R' ? net <= 0 : net >= 0) return no(net === 0 ? 'E_BAL_ZERO' : 'E_OPP_DIR', resp); if (s.both && !(st.v[0] > 0 && st.v[1] > 0)) return no('E_MV_SET', resp); if (s.combos && (st.combos || []).includes(`${R},${L}`)) return no('E_DESIGN_SAME', resp); }
-      if (s.pred) { const o = outcome(s.v0, net); if (st.f !== o) return no(predCode(o, st.f, s.v0), resp); }
+      const n = Math.abs(net); const mk = (code, key, x = {}) => ({ ...no(code, resp), key, n, ...x }); // key: dünyada olanı anlatan metin (yanlış fizik anlatmasın)
+      if (s.ok) { const want = mvTarget(s, st); if (st.v[0] !== want[0] || st.v[1] !== want[1]) { const wn = (s.ok[0] ?? st.v[0]) - (s.ok[1] ?? st.v[1]); return wn === 0 ? mk('E_BAL_MAG', net === 0 ? 'mv.balWrongPair' : 'mv.balNot') : mk('E_MV_SET', 'mv.setOff'); } }
+      if (s.want) { if (s.want === 'R' ? net <= 0 : net >= 0) return net === 0 ? mk('E_BAL_ZERO', 'mv.want0') : mk('E_OPP_DIR', 'mv.wantOpp'); if (s.both && !(st.v[0] > 0 && st.v[1] > 0)) return no('E_MV_SET', resp); if (s.combos && (st.combos || []).includes(`${R},${L}`)) return no('E_DESIGN_SAME', resp); }
+      if (s.pred) { const o = outcome(s.v0, net); if (st.f !== o) return mk(predCode(o, st.f, s.v0), `mv.saw.${o}`, { pre: `mv.got.${st.f === 'rest' && s.v0 ? 'restM' : st.f}` }); }
       return yes(resp);
     }
     if (s.t === 'cut') { const ok = s.goal === 'slow' ? st.k >= 1 && st.k <= s.stopAt : st.k === s.stopAt; if (ok) return yes(st.k); return no(st.k > s.stopAt ? 'E_REVERSE_NOW' : 'E_BRAKE', st.k); }

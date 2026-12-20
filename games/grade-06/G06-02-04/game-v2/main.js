@@ -580,6 +580,7 @@
     $('mastery').hidden = S.done || !need; if (need) $('mastery').textContent = t('hud.mastery', { k: Math.min(need, span.filter((q) => S.masteredTasks.includes(q.id)).length), n: need });
     const f = S.feedback || { key: 'intro.065', tone: 'info' };
     let text = f.key.startsWith('q.') ? (qText(f.key.slice(2))) : t(f.key, dirVars(f.vars || {}));
+    if (f.pre) text = `${t(f.pre)} ${text}`;
     if (f.more) text += ` ${t(f.more)}`;
     if (S.stage === 'result' && waiting()) { text = t('ui.watch'); fb.dataset.tone = 'info'; fb.textContent = text; } else { fb.textContent = text; fb.dataset.tone = f.tone; }
     const won = K.api.status() === 'won';

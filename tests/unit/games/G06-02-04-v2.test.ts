@@ -228,6 +228,26 @@ describe('G06-02-04 v2 hareket ve bilimsel süreç (L18–L29)', () => {
   const KB = win.KA_BASICS;
   const at = (id: string, si = 0) => { const S = fresh(1); toId(S, id); if (S.stage === 'demo') act(S, 'demo'); let g = 0; while (S.b.si < si && g++ < 200) act(S, [...R.goodActions(S)][0]); return S; };
   const tryCode = (id: string, acts: string[], si = 0) => { const S = at(id, si); for (const a of acts) expect(act(S, a), `${id}:${a}`).toBe(true); return S.result && S.result.code; };
+  it('her yanlış tahmin: metin dünyada olanı söyler (yer tutucu yok), seçilen bayrağı adlandırır; bağımsız yanlıştan sonra "Doğru" yazmaz', () => {
+    const fill = (k: string, v: any) => String(tr[k] ?? `<<${k}>>`).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] !== undefined && v[x] !== '' ? String(v[x]) : m));
+    let n = 0;
+    for (const T of KB.TASKS.filter((t: any) => t.motion)) T.steps.forEach((s: any, si: number) => {
+      if (s.t !== 'mv' || !s.pred) return;
+      for (const f of KB.flagsFor(s)) {
+        const S = at(T.id, si); if (R.task(S).id !== T.id || R.bstep(S) !== R.task(S).steps[si]) return;
+        let g = 0; while (g++ < 40) { const ga = [...R.goodActions(S)][0]; if (!ga || ga.startsWith('fl-') || ga === 'run' || ga === 'check') break; act(S, ga); }
+        const sol = KB.solution(s, S.b.st); if (sol.f === f) continue;
+        act(S, `fl-${f}`); act(S, 'run'); if (!S.result || S.result.ok) continue;
+        const fb = S.feedback; const txt = `${fb.pre ? fill(fb.pre, fb.vars) : ''} ${fill(fb.key, fb.vars)}`; n++;
+        expect(txt, `${T.id}:${f}`).not.toMatch(/[{}]|<</);
+        expect(fb.key, `${T.id}:${f}`).toBe(`mv.saw.${sol.f}`);
+        if (sol.f === 'faster') expect(txt).toMatch(/hızlandı/); if (sol.f === 'slower') expect(txt).toMatch(/yavaşladı/);
+        expect(txt).not.toMatch(sol.f === 'faster' ? /hızlanmadı/ : /yavaşlamadı/);
+      }
+    });
+    expect(n).toBeGreaterThan(40);
+    expect(tr['fb.explainW']).not.toMatch(/Doğru/);
+  });
   it('fizik: bileşke 0 → duran kıpırdamaz, giden aynı hızla; aynı yön hızlanır, zıt yavaşlar; fren durma çentiği', () => {
     expect(KB.outcome(0, 0)).toBe('rest'); expect(KB.outcome(1, 0)).toBe('const'); expect(KB.outcome(0, -3)).toBe('startL'); expect(KB.outcome(-1, -6)).toBe('faster'); expect(KB.outcome(1, -5)).toBe('slower');
     const s = { t: 'mv', v0: 1 }; const a = KB.mvPath(s, 0, 0.3).x - KB.mvPath(s, 0, 0).x, b = KB.mvPath(s, 0, 0.9).x - KB.mvPath(s, 0, 0.6).x; expect(Math.abs(a - b)).toBeLessThan(1e-9);
