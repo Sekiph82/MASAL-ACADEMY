@@ -52,7 +52,9 @@ export function boardArrows(s) {
   if (!s) return [];
   if (s.t === 'arrow') {
     const n = s.arrows.length;
+    const vert = n === 2 && s.arrows.some((A) => A.fixed) && s.arrows.every((A) => A.ok && 'UD'.includes(A.ok.d)) && s.arrows[0].ok.d !== s.arrows[1].ok.d; // yukarı + aşağı: iki ok aynı cisim noktasından çıkar, tahtada kalır
     return s.arrows.map((A, j) => {
+      if (vert && !s.pts) return { start: [10, 6] };
       const row = n === 1 ? 6 : j ? 3 : 9;
       if (s.pts) return { start: null, pts: { L: [8, 6], R: [12, 6] } };
       if (A.init || s.eqopp || A.fixed) return { start: [A.fixed || A.init ? 4 : 10, row] };

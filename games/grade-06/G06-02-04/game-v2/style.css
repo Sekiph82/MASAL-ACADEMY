@@ -244,7 +244,7 @@ html.mapopen #hotspots{visibility:hidden}
 .tag.rul{transform:translate(-50%,-50%);background:#f4ecff;color:#4b2a7a;border:2px solid #8c6bc8;font:800 13px var(--ga-font);padding:2px 7px;border-radius:8px;pointer-events:none}
 .tag.rul.zero{background:#fff;color:#13324a;border-color:#13324a}
 .tag.rul.cap{background:#4b2a7a;color:#fff;border-color:#4b2a7a}
-#hudbtns .prebtn{background:#fff3c4;border-color:#e7b400}
+.prebtn{background:#fff3c4;border-color:#e7b400}
 .hs.ctray.lane{transform:translate(-50%,-100%);max-width:min(820px,62vw)}
 /* V diyagramı (L27): kollar V biçiminde, soru üst ortada */
 .hs.chalk .cols.vdia{position:relative;display:block;width:100%;aspect-ratio:2/1.05}
@@ -255,3 +255,12 @@ html.mapopen #hotspots{visibility:hidden}
 .hs.chalk .cols.vdia .col[data-bin=bq]{left:35%;top:0}
 .hs.chalk .cols.vdia .col[data-bin=br]{right:2%;top:6%}
 .hs.chalk .cols.vdia .col[data-bin=bo]{left:35%;top:62%}
+/* sınav 1280×560: Cevabı kaydet her zaman görünür (kartın altına yapışık), seçenekler sıkı */
+@media (max-height:700px){
+  html.exam #notebook{top:60px;max-height:calc(100vh - 128px);padding-top:8px;padding-bottom:8px}
+  html.exam .examans.cqs{font-size:22px;margin:2px 0}
+  html.exam .cqrow{margin:2px 0}html.exam .cqrow .legend{margin:0}
+  html.exam .cqrow .opt{min-height:48px;padding:4px 10px;font-size:14px;margin:3px 4px 0 0}
+  html.exam #notebook .prompt{font-size:15px}
+}
+@media (max-height:700px){html.exam .cqgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}html.exam .cqgrid .cqrow .opt{display:block;width:100%;text-align:left}html.exam #notebook>button.big{min-height:48px;padding:6px 12px;font-size:20px;margin-top:6px}}

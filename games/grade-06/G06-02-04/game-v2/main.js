@@ -242,7 +242,7 @@
       });
     }
     if (M.find && S.stage !== 'demo') anchor(el('span', 'tag net tgt', t('ui.target', { n: Math.abs(M.target) })), 'targetbase', 0, null, x ? -120 : -150, x ? -8 : 0); // okların başında, sol yanda
-    if (ids.has('demo')) anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'crate', 0, null, 0, x ? 96 : -150);
+    // 'Ece'yi izle' alt çubukta (renderTools): dünyada oyuncuları örtmez
     if (ids.has('link')) {
       // Öğrenci eşler: bir mavi bloğu bir turuncu bloğun üstüne sürükler (ya da önce birine sonra öbürüne dokunur).
       // Çipler okların yanında (üstünde değil) durur: kısa ok asla örtülmez.
@@ -305,7 +305,8 @@
     if (T.cq) { // iddia + kanıt cümlesi kurma
       book.append(el('p', 'prompt', t(`xq.${T.id}`)));
       const sent = el('p', 'examans cqs'); Object.keys(T.slots).forEach((k, j) => { sent.append(el('span', null, `${j ? ' ' : ''}${t(`xq.${T.id}.${k}`)} `), el('span', `mag${S.exam.sel[k] ? '' : ' empty'}`, S.exam.sel[k] ? t(`xo.${T.id}.${k}.${S.exam.sel[k]}`) : '……')); }); sent.append(el('span', null, t(`xq.${T.id}.end`))); book.append(sent);
-      for (const [k, vs] of Object.entries(T.slots)) { const row = el('div', 'cqrow'); row.append(el('p', 'legend', t(`xq.${T.id}.${k}`))); for (const v of vs) { const bt = button(`xs-${k}-${v}`, `opt${S.exam.sel[k] === v ? ' on' : ''}`, t(`xo.${T.id}.${k}.${v}`), row); bt.setAttribute('aria-pressed', String(S.exam.sel[k] === v)); } book.append(row); }
+      const grid = el('div', 'cqgrid'); book.append(grid);
+      for (const [k, vs] of Object.entries(T.slots)) { const row = el('div', 'cqrow'); row.append(el('p', 'legend', t(`xq.${T.id}.${k}`))); for (const v of vs) { const bt = button(`xs-${k}-${v}`, `opt${S.exam.sel[k] === v ? ' on' : ''}`, t(`xo.${T.id}.${k}.${v}`), row); bt.setAttribute('aria-pressed', String(S.exam.sel[k] === v)); } grid.append(row); }
       const ok = Object.keys(T.slots).every((k) => S.exam.sel[k]); const ck = button('check', `big go${ok ? '' : ' wait'}`, t('exam.check'), book); if (!ok) ck.disabled = true; return;
     }
     book.append(el('p', 'prompt', qText(T.id)));
@@ -505,8 +506,6 @@
   function basicHotspots(S, T, M, ids) {
     const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act'; const B = (a, cls, label, k, i, v, dx, dy) => { const b = anchor(button(a, `hs ${cls}`, label, hot), k, i, v, dx, dy); if (!ids.has(a)) { b.disabled = true; delete b.dataset.gaAction; } return b; };
     const runBtn = () => { if (ids.has('run')) anchor(button('run', 'hs big', t('ui.release'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : T.st === 'crane' ? 60 : 110); };
-    if (S.stage === 'demo' && T.motion && T.st !== 'board') anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'b.lane', 0, 3.0, 0, 0); // pistin önünde: oyuncuları örtmesin
-    else if (S.stage === 'demo') { anchor(button('demo', 'hs big go', t('ui.demo'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : 110); }
     if (T.st === 'board' && T.motion && (s.t === 'words' || s.t === 'sort')) { // hipotez / rapor panosu: seçilen kartlar tahtada tebeşirle (dünyada görünür)
       const pane = el('div', 'hs chalk'); pane.dataset.fit = 'board';
       if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) { const v = st.w[k]; const line = el('p', 'cl'); const bl = el('b', `${v != null ? 'on' : 'gap'}${act ? ' drop' : ''}`, v != null ? (typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)) : '______'); bl.dataset.slot = k; line.append(el('span', null, t(`w.${k}`)), bl); pane.append(line); }
@@ -664,7 +663,7 @@
     ov.append(card); requestAnimationFrame(() => { const c = card.querySelector('.lv.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); });
   }
   function renderHud(S) {
-    { const hb = $('hudbtns'); hb.replaceChildren(); if (!S.done && !S.mapOpen && S.stage !== 'exam') button('map', 'tool mapbtn', t('ui.map'), hb); if (!S.mapOpen && R.canPre(S)) button('pretest', 'tool mapbtn prebtn', t('ui.preQuick'), hb); }
+    { const hb = $('hudbtns'); hb.replaceChildren(); if (!S.done && !S.mapOpen && S.stage !== 'exam') button('map', 'tool mapbtn', t('ui.map'), hb); }
     renderMap(S);
     const lv = R.level(S); $('level').textContent = t('hud.level', { n: lv.n, title: t(lv.titleKey) });
     const [a, b] = S.done ? [0, 0] : R.levelSpan(S); $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti - a + 1, n: b - a + 1 }); $('progress').hidden = S.done;
@@ -685,7 +684,9 @@
     tools.replaceChildren();
     const ids = new Set(legal.map((a) => a.id));
     if (S.stage === 'result') { const id = ids.has('next') ? 'next' : 'retry'; button(id, `big dock ${id === 'next' ? 'go' : 'again'}${waiting() ? ' wait' : ''}`, t(`ui.${id}`), tools); }
-    if (ids.has('skip')) button('skip', 'ga-button tool', t('ui.skip'), tools); // meydan okuma isteğe bağlı // sonuç düğmesi alt çubukta (gökyüzünde yüzmez)
+    if (ids.has('demo')) button('demo', 'big dock go', t('ui.demo'), tools); // Ece'yi izle: alt çubukta, sahnede kimseyi örtmez
+    if (ids.has('skip')) button('skip', 'ga-button tool', t('ui.skip'), tools); // meydan okuma isteğe bağlı
+    if (ids.has('pretest') && !S.mapOpen) button('pretest', 'ga-button tool prebtn', t('ui.preQuick'), tools); // seviye başı: biliyorum → bağımsız görevlere atla // sonuç düğmesi alt çubukta (gökyüzünde yüzmez)
     const TB = R.task(S); if (TB && !TB.basic && ids.has('run') && S.stage !== 'result') button('run', 'big dock go', t('ui.release'), tools); // BIRAK alt çubukta (etiketleri örtmez)
     if (TB && TB.basic && S.stage === 'act') { const bs = R.bstep(S); const id = ids.has('run') ? 'run' : ids.has('check') ? 'check' : null; const lbl = (id || (bs.run || KB.runs(bs) ? 'run' : 'check')) === 'run' ? t('ui.release') : bs.t === 'show' ? t('ui.seen') : t('ui.check'); const b = button(id, `big dock ${id ? 'go' : 'go wait'}`, lbl, tools); if (!id) { b.disabled = true; delete b.dataset.gaAction; } }
     if (ids.has('hint')) button('hint', 'ga-button tool', t(R.independent(S) ? 'ui.hintIndep' : 'ui.hint', { n: R.maxHint(S) - S.taskHint }), tools);
