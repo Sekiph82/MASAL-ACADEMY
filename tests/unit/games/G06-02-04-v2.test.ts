@@ -259,6 +259,29 @@ describe('G06-02-04 v2 hareket ve bilimsel süreç (L18–L29)', () => {
   });
 });
 
+describe('G06-02-04 v2 seviye haritası ve ön test (DEEP_LEARNING)', () => {
+  const li = (n: number) => R.LEVELS.findIndex((L: any) => L.n === n);
+  const go = (n: number) => { const S = fresh(1); R.jumpTo(S, li(n)); return S; };
+  it('ön test: seviye başında bağımsız görevlere atlar; hepsi yardımsız doğruysa seviye ustalıkla geçilir', () => {
+    const S = go(18); act(S, 'map'); expect(S.mapOpen).toBe(true); expect(R.actions(S).every((a: any) => a.id === 'map' || a.id === 'listen' || a.id === 'pretest' || a.id.startsWith('map-'))).toBe(true);
+    expect(act(S, 'pretest')).toBe(true); expect(R.task(S).id).toBe('111'); expect(S.pre).toBeTruthy();
+    let g = 0; while (S.li === li(18) && g++ < 400) act(S, [...R.goodActions(S)][0]);
+    expect(S.mastery['G06-02-04-L18']).toBe(true); expect(S.li).toBe(li(19)); expect(S.pre).toBe(null);
+  });
+  it('ön test yanlışı: seviyeye baştan (öğretim), yanlış kaydı kalır; ortada ön test yok', () => {
+    const S = go(19); act(S, 'map'); act(S, 'pretest'); expect(R.task(S).id).toBe('117');
+    for (const a of ['fl-faster', 'run']) act(S, a); expect(S.result.ok).toBe(false); expect(S.errors.E_BAL_ZERO).toBe(1);
+    let g = 0; while (S.pre && g++ < 50) act(S, [...R.actions(S)].find((a: any) => ['next', 'why-check'].includes(a.id))?.id || [...R.goodActions(S)][0]);
+    expect(R.task(S).id).toBe('113'); expect(S.pre).toBe(null); act(S, 'map'); expect(R.canPre(S)).toBe(true); act(S, 'map');
+    const t0 = S.ti; let h = 0; while (S.ti === t0 && h++ < 60) act(S, [...R.goodActions(S)][0]); act(S, 'map'); expect(R.canPre(S)).toBe(false);
+  });
+  it('harita: yalnız ulaşılan seviyelere dönülür; kilitli seviyeye eylem yok', () => {
+    const S = fresh(1); let g = 0; while (S.li < 3 && g++ < 2000) act(S, [...R.goodActions(S)][0]);
+    act(S, 'map'); const ids = R.actions(S).map((a: any) => a.id); expect(ids).toContain('map-0'); expect(ids).not.toContain('map-5');
+    act(S, 'map-0'); expect(S.li).toBe(0); expect(S.mapOpen).toBe(false); expect(R.task(S).id).toBe('001');
+  });
+});
+
 describe('G06-02-04 v2 onarım yönlendirmesi', () => {
   it('her hata kodu oyunda kurulu (görevi olan, sınav olmayan) bir seviyeye yönlenir', () => {
     const playable = new Set(R.LEVELS.filter((L: any) => L.phase !== 'exam').map((L: any) => L.id));

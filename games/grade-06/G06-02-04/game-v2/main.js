@@ -39,6 +39,26 @@
     crowd: () => { if (muted || FAST) return; try { ac = ac || new AudioContext(); const n = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate); const d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length) * 0.25; const src = ac.createBufferSource(); const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; const gn = ac.createGain(); gn.gain.value = 0.35; src.buffer = n; src.connect(f).connect(gn).connect(ac.destination); src.start(ac.currentTime + 2.7); } catch { /* yok */ } },
     hmm: () => { tone(330, 0.22, 'triangle', 0.1, 2.6); tone(262, 0.3, 'triangle', 0.1, 2.85); },
   };
+  // Müzik: sakin pentatonik döngü (WebAudio sentezi; dosya/lisans yok). Efekt sesinden AYRI açılıp kapanır; ?mute ikisini de kapatır.
+  let musicOff = params.has('mute'); let mus = null;
+  const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99]; const BASS = [196, 220, 261.63, 220];
+  function musicTick() {
+    if (musicOff || FAST || document.hidden || !ac) return;
+    const t0 = ac.currentTime + 0.05; const bar = mus.bar++;
+    const note = (f, at, d, v, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, at + d); o.connect(g).connect(mus.out); o.start(at); o.stop(at + d + 0.05); };
+    note(BASS[bar % 4], t0, 1.9, 0.05, 'triangle');
+    for (let k = 0; k < 4; k++) if ((bar * 7 + k * 3) % 5 !== 0) note(NOTES[(bar * 3 + k * 2) % NOTES.length], t0 + k * 0.5, 0.45, 0.035);
+  }
+  function startMusic() {
+    if (musicOff || FAST || mus) return;
+    try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); mus = { bar: 0, out: ac.createGain(), id: 0 }; mus.out.gain.value = 0.6; mus.out.connect(ac.destination); musicTick(); mus.id = setInterval(musicTick, 2000); } catch { mus = null; }
+  }
+  function stopMusic() { if (!mus) return; clearInterval(mus.id); try { mus.out.disconnect(); } catch { /* yok */ } mus = null; }
+  addEventListener('pointerdown', () => startMusic(), { once: false, passive: true }); // tarayıcı: ses ancak dokunuştan sonra başlar
+  const musicBtn = $('music');
+  const syncMusic = () => { musicBtn.setAttribute('aria-pressed', String(musicOff)); musicBtn.textContent = musicOff ? t('ui.musicOff') : t('ui.musicOn'); };
+  musicBtn.addEventListener('click', () => { musicOff = !musicOff; syncMusic(); if (musicOff) stopMusic(); else startMusic(); });
+  syncMusic();
   const muteBtn = $('mute');
   const syncMute = () => { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.textContent = muted ? t('ui.soundOff') : t('ui.soundOn'); };
   muteBtn.addEventListener('click', () => { muted = !muted; syncMute(); });
@@ -534,7 +554,22 @@
   // "Tahminin 4 N sola": yön sözcüğü ekle
   const dirVars = (v) => { const o = { ...v }; for (const k of ['p', 'g', 'k', 'u']) if (v[`${k}d`] !== undefined) o[k] = v[`${k}d`] ? `${v[k]} N ${t(`dir.${v.ax}.${v[`${k}d`] > 0 ? 'pos' : 'neg'}`)}` : '0 N'; return o; };
   const demoMs = (T) => (1.6 + (T.mode === 'find' ? 0 : R.small(T)) * 0.55 + 0.4) * 1000;
+  const MAP_GROUPS = [[1, 2], [3, 8], [9, 17], [18, 23], [24, 29], [30, 30]];
+  function renderMap(S) {
+    const ov = $('mapov'); ov.hidden = !S.mapOpen; document.documentElement.classList.toggle('mapopen', !!S.mapOpen); if (!S.mapOpen) { ov.replaceChildren(); return; }
+    ov.replaceChildren(); const card = el('div', 'mapcard'); const hd = el('div', 'maphd'); hd.append(el('h2', null, t('ui.mapTitle'))); button('map', 'big', t('ui.mapClose'), hd); card.append(hd, el('p', 'legend', t('ui.mapNote')));
+    if (R.canPre(S)) { const pb = button('pretest', 'big go', t('ui.preBtn', { n: R.level(S).n }), hd); hd.insertBefore(pb, hd.lastChild); pb.setAttribute('aria-describedby', 'prenote'); const pn = el('p', 'legend', t('ui.preNote')); pn.id = 'prenote'; card.append(pn); }
+    MAP_GROUPS.forEach(([a, b], g) => { const box = el('section', 'mapgrp'); box.append(el('h3', null, t(`map.g${g + 1}`))); const row = el('div', 'maprow');
+      R.LEVELS.forEach((L, li) => { if (L.n < a || L.n > b) return; const m = S.mastery[L.id]; const st = li === S.li ? 'cur' : m === true ? 'done' : m === 'repaired' ? 'rep' : li <= S.unlocked ? 'open' : 'lock';
+        const lab = `${L.phase === 'independent' ? `${L.n}B` : L.n} · ${t(L.titleKey)}`; const ico = { cur: '▶', done: '★', rep: '✓', open: '○', lock: '🔒' }[st];
+        if (st === 'lock' || st === 'cur') { const sp = el('span', `lv ${st}`, `${ico} ${lab}`); sp.setAttribute('aria-label', `${lab} · ${t(`map.st.${st}`)}`); row.append(sp); }
+        else { const bt = button(`map-${li}`, `lv ${st}`, `${ico} ${lab}`, row); bt.setAttribute('aria-label', `${lab} · ${t(`map.st.${st}`)}`); } });
+      box.append(row); card.append(box); });
+    ov.append(card); requestAnimationFrame(() => { const c = card.querySelector('.lv.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); });
+  }
   function renderHud(S) {
+    { const hb = $('hudbtns'); hb.replaceChildren(); if (!S.done && !S.mapOpen) button('map', 'tool mapbtn', t('ui.map'), hb); }
+    renderMap(S);
     const lv = R.level(S); $('level').textContent = t('hud.level', { n: lv.n, title: t(lv.titleKey) });
     const [a, b] = S.done ? [0, 0] : R.levelSpan(S); $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti - a + 1, n: b - a + 1 }); $('progress').hidden = S.done;
     const span = S.done ? [] : S.queue.slice(a, b + 1); const need = lv.phase === 'independent' ? 2 : span.filter((q) => ['independent', 'transfer'].includes(q.phase) && !q.variant).length;
@@ -564,8 +599,8 @@
   function relay(events) { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); }
   let saveTimer = null;
   function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
-  bridge.on('init', (p) => { muted = !!p.muted; syncMute(); if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } } render(); });
-  bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
+  bridge.on('init', (p) => { muted = !!p.muted; musicOff = musicOff || !!p.muted; syncMute(); syncMusic(); if (musicOff) stopMusic(); if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } } render(); });
+  bridge.on('set_muted', (p) => { muted = !!p.muted; musicOff = !!p.muted; syncMute(); syncMusic(); if (musicOff) stopMusic(); });
   bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
 
   // ------------------------------------------------------------ eylem

@@ -256,10 +256,30 @@
     if (T.unk.length === 1 && T.goal && Math.abs(sv(S, T.unk[0])) === Math.abs(T.goal)) return 'E_FIND_SUM';
     return T.unk.length > 1 ? 'E_MULTI_CALC' : 'E_UNKNOWN';
   }
+  /** Ön test (DEEP_LEARNING: ustalıkla atlama): seviyenin başında, bağımsız/aktarım görevleri doğrudan; hepsi yardımsız doğruysa seviye geçilir. */
+  function canPre(S) {
+    if (S.done) return false; const L = LEVELS[S.li]; const T = task(S); if (!L || L.phase !== 'guided' || L.n === 11 || T.exam) return false;
+    const [a, b] = levelSpan(S); if (S.ti !== a || S.tries || S.pre || ['result', 'claim', 'explain'].includes(S.stage)) return false;
+    return S.queue.slice(a, b + 1).some((q) => INDEPENDENT.has(q.phase));
+  }
+  function startPre(S) {
+    const [a, b] = levelSpan(S); const k = S.queue.slice(a, b + 1).findIndex((q) => INDEPENDENT.has(q.phase));
+    S.mapOpen = false; S.pre = { li: S.li, start: a }; S.ti = a + k; resetTask(S);
+    S.feedback = { key: 'fb.preStart', tone: 'info', more: task(S).alt ? 'intro.alt' : `intro.${task(S).id}` };
+  }
+  /** Harita: daha önce ulaşılan seviyeye dön (tekrar ya da onarım) */
+  function goLevel(S, li) {
+    S.mapOpen = false; S.pre = null; S.li = li; S.ti = S.queue.findIndex((q) => q.li === li); S.run = { total: 0, correct: 0, independent: 0 }; S.levelWrong = false; S.variantsUsed = 0;
+    resetTask(S); emit(S, { type: 'level_started', payload: { levelId: level(S).id, phase: level(S).phase } }); S.feedback = { key: `lvstart.${level(S).phase}`, tone: 'ok', more: S.feedback.key };
+  }
   function finishTask(S) {
     const T = task(S); const run = S.run;
     run.total += 1;
     const clean = !S.taskWrong && S.taskHint === 0;
+    if (S.pre && S.pre.li === T.li && !clean) { // ön test geçilmedi: seviyeye baştan, öğretimle (yanlışın nedeni zaten gösterildi)
+      S.ti = S.pre.start; S.pre = null; S.run = { total: 0, correct: 0, independent: 0 }; S.levelWrong = false; resetTask(S);
+      S.feedback = { key: 'fb.preFail', tone: 'warn', more: `intro.${task(S).id}` }; return;
+    }
     if (!S.taskWrong) run.correct += 1;
     if (INDEPENDENT.has(T.phase)) {
       if (!clean) S.levelWrong = true;
@@ -284,7 +304,7 @@
     emit(S, { type: 'level_completed', payload: { levelId: lv.id, phase: lv.phase, tasksTotal: run.total, tasksCorrect: run.correct, tasksIndependentCorrect: run.independent, mastered } });
     if (lv.phase !== 'exam') emit(S, { type: 'tutorial_completed', payload: { levelId: lv.id } });
     if (nextLi != null) {
-      S.ti += 1; S.li = nextLi; S.unlocked = Math.max(S.unlocked, nextLi); S.run = { total: 0, correct: 0, independent: 0 }; S.levelWrong = false; S.variantsUsed = 0;
+      S.ti += 1; S.li = nextLi; S.unlocked = Math.max(S.unlocked, nextLi); S.run = { total: 0, correct: 0, independent: 0 }; S.levelWrong = false; S.variantsUsed = 0; S.pre = null;
       resetTask(S); emit(S, { type: 'level_started', payload: { levelId: level(S).id, phase: level(S).phase } });
       S.feedback = { key: `lvstart.${level(S).phase}`, tone: 'ok', more: S.feedback.key }; return;
     }
@@ -295,7 +315,7 @@
   const okVars = (s, st) => ({ n: st.v != null && !Array.isArray(st.v) ? st.v : '', ans: s.ans != null ? s.ans : s.div != null ? s.div * s.per : s.n != null && s.unit ? s.n / s.unit : '', div: s.div ?? '', per: s.per ?? '', mode: st.r ? st.r[0].mode : '' });
   /** Doğru çözüme götüren eylemler (tanık, etiketler, testler). */
   function goodActions(S) {
-    const good = new Set(); if (S.done) return good;
+    const good = new Set(); if (S.mapOpen) { good.add('map'); return good; } if (S.done) return good;
     const T = task(S);
     if (S.stage === 'setup') { const i = S.vals.findIndex((v, k) => v !== Math.abs(T.forces[k])); good.add(`f${i}=${Math.abs(T.forces[i])}`); }
     else if (S.stage === 'pair') good.add('link');
@@ -325,13 +345,18 @@
   const RULES = {
     LEVELS, TASKS, VARIANTS, CORE, ALTS, ERROR_TO_LEVEL, PHYS, MAXF, MAXN, MAXN_Y, maxNet, L11,
     init(seed) {
-      const S = { queue: buildQueue(seed), ti: 0, li: 0, seed, examLog: [], examVariants: 0, unlocked: 0, served: 0, errors: {}, completed: {}, masteredTasks: [], mastery: {}, variantsUsed: 0,
+      const S = { queue: buildQueue(seed), ti: 0, li: 0, seed, examLog: [], examVariants: 0, unlocked: 0, served: 0, mapOpen: false, pre: null, errors: {}, completed: {}, masteredTasks: [], mastery: {}, variantsUsed: 0,
         run: { total: 0, correct: 0, independent: 0 }, done: false, mastered: false, events: [], hintsUsed: 0 };
       resetTask(S);
       return S;
     },
     actions(S) {
       const acts = [];
+      if (S.mapOpen) { // seviye haritası açık: yalnız harita eylemleri (sahne örtülü)
+        acts.push({ id: 'map', type: 'nav' }); LEVELS.forEach((_, li) => { if (li <= S.unlocked && li !== S.li) acts.push({ id: `map-${li}`, type: 'nav' }); });
+        if (canPre(S)) acts.push({ id: 'pretest', type: 'nav' }); acts.push({ id: 'listen', idle: true }); return acts;
+      }
+      if (!S.done) acts.push({ id: 'map', type: 'nav' });
       if (!S.done) {
         const T = task(S);
         if (S.stage === 'setup') T.forces.forEach((f, i) => {
@@ -379,6 +404,11 @@
       S.events = [];
       const id = a.id;
       if (id === 'listen') { S.feedback = { key: `q.${task(S).id}`, tone: 'info', listen: true }; return; }
+      if (id === 'map') { S.mapOpen = !S.mapOpen; return; }
+      let mm;
+      if (S.mapOpen && (mm = /^map-(\d+)$/.exec(id))) { const li = +mm[1]; if (li <= S.unlocked && li < LEVELS.length) goLevel(S, li); return; }
+      if (S.mapOpen && id === 'pretest' && canPre(S)) { startPre(S); return; }
+      if (S.mapOpen) return;
       if (S.done) return;
       const T = task(S);
       if (id === 'hint') {
@@ -571,7 +601,7 @@
       const fresh = this.init(S.seed); Object.assign(S, fresh, { events: [] });
       S.ti = S.queue.findIndex((q) => q.li === li); S.li = li; S.unlocked = Math.max(S.unlocked, li); resetTask(S); return true;
     },
-    level, task, independent, pairOpen, maxHint, small, eqTiles, WHY_SLOTS, EXAM, EXAM_VARIANTS, levelSpan, buildQueue,
+    canPre, level, task, independent, pairOpen, maxHint, small, eqTiles, WHY_SLOTS, EXAM, EXAM_VARIANTS, levelSpan, buildQueue,
   };
   window.GAME_RULES = RULES;
 })();

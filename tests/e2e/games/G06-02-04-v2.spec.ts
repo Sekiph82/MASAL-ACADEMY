@@ -6,7 +6,7 @@ const URL = '/games/grade-06/G06-02-04/game-v2/index.html';
 const ready = (page: any) => page.waitForFunction(() => { const g = (window as any).__KA2__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 60_000 });
 
 test('3D yüklenir; her aşamada tüm düğme hedefleri ≥48 px, ekranda ve örtülmemiş; tanık oyunu bitirir', async ({ page }) => {
-  test.setTimeout(900_000); // 18 seviye + sınav: tam tanık yolu (temel seviyeler L01–L08 dahil)
+  test.setTimeout(2_400_000); // 30 seviye + sınav: tam tanık yolu (L01–L29)
   await page.goto(`${URL}?seed=1&fast`); await ready(page);
   expect(await page.evaluate(() => (window as any).__KA2__.view())).toBe('3d');
   const problems = await page.evaluate(async () => {
@@ -101,7 +101,15 @@ test('performans bütçesi + 4 sahne görüntüsü (kanıt)', async ({ page }, i
   await until('__done__'); await page.waitForTimeout(4000);
   await page.screenshot({ path: `${dir}/${P}-7-trophies.png` });
   let bytes = 0; for (const f of fs.readdirSync('games/grade-06/G06-02-04/game-v2/assets/models')) bytes += fs.statSync(`games/grade-06/G06-02-04/game-v2/assets/models/${f}`).size;
-  const rec = { project: P, loadMs, stats, stats2, modelBytes: bytes };
+  // FPS ve bellek (yazılım WebGL — swiftshader; gerçek SM-X810 ölçümü DEĞİL, yalnız göreli izleme)
+  const fps = () => page.evaluate(() => new Promise<number>((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(Math.round(n * 10000 / (performance.now() - t0)) / 10); }; requestAnimationFrame(f); }));
+  const heap = () => page.evaluate(() => { const m = (performance as any).memory; return m ? Math.round(m.usedJSHeapSize / 1048576 * 10) / 10 : null; });
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; G.jumpTo(R.LEVELS.findIndex((L: any) => L.n === 21)); }); await page.waitForTimeout(2500);
+  const fpsMotionIdle = await fps(); await page.evaluate(() => { const G = (window as any).__GA__; G.step('demo'); G.step('run'); }); const fpsMotionRun = await fps();
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; G.jumpTo(R.LEVELS.findIndex((L: any) => L.n === 16)); }); await page.waitForTimeout(2500); const fpsCrane = await fps();
+  const perf = { fpsMotionIdle, fpsMotionRun, fpsCrane, heapMB: await heap(), renderer: 'swiftshader (yazılım) — cihaz ölçümü değil' };
+  expect(fpsMotionIdle).toBeGreaterThan(0);
+  const rec = { project: P, loadMs, stats, stats2, modelBytes: bytes, perf };
   fs.writeFileSync(`reports/evidence/perf-G06-02-04-v2-${P}.json`, JSON.stringify(rec, null, 2));
   expect(stats.calls).toBeLessThanOrEqual(150); expect(stats2.calls).toBeLessThanOrEqual(150);
   expect(stats.info.calls).toBeLessThanOrEqual(150);
@@ -155,4 +163,32 @@ test('temel seviyeler L01–L08: itme/çekme, etkiler, dinamometre, uygulama nok
     await page.waitForTimeout(extra.includes('run') ? 5000 : 2500);
     await page.screenshot({ path: `${dir}/${P}-${name}.png` });
   }
+});
+
+test('hareket ve bilimsel süreç L18–L29: tutamaç sürükleme, tahmin bayrağı, fren şeridi, hipotez panosu, harita ve ön test (kanıt görüntüleri)', async ({ page }, info) => {
+  test.setTimeout(600_000);
+  const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true }); const P = info.project.name;
+  await page.goto(`${URL}?seed=1`); await ready(page);
+  const to = (id: string) => page.evaluate((id) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (!(G.state().queue[G.state().ti].id === id && ['act'].includes(G.state().stage)) && !G.state().done && g++ < 20000) G.step([...R.goodActions(G.state())][0]); }, id);
+  const still = async (sel: string) => { const f = page.locator(sel).first(); let prev = ''; for (let k = 0; k < 40; k++) { await page.waitForTimeout(250); const bb = await f.boundingBox(); const cur = bb ? `${Math.round(bb.x)},${Math.round(bb.y)}` : ''; if (cur && cur === prev) break; prev = cur; } return (await f.boundingBox())!; };
+  // L18: sağ takımın okunu GERÇEK sürükleyerek kur (dokunmatik)
+  await to('108'); const hb = await still('.hs.handle.pos');
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down(); for (let k = 1; k <= 12; k++) await page.mouse.move(hb.x + hb.width / 2 + k * 9, hb.y + hb.height / 2); await page.mouse.up();
+  expect(await page.evaluate(() => (window as any).__GA__.state().b.st.v[0])).toBeGreaterThan(6);
+  await page.screenshot({ path: `${dir}/${P}-m1-balance-drag.png` });
+  // L21: yanlış tahmin (hızlanır) → dünyada yavaşlama + neden
+  await to('126'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('fl-faster'); G.step('run'); }); await page.waitForTimeout(4500);
+  expect(await page.evaluate(() => (window as any).__GA__.state().result.code)).toBe('E_DIR_MOTION'); await page.screenshot({ path: `${dir}/${P}-m2-wrong-dir-motion.png` });
+  // L22: fren zaman şeridi — çentiğe DOKUN, BIRAK
+  await page.evaluate(() => { const G = (window as any).__GA__; G.step('retry'); }); await to('133'); await still('[data-ga-action="k=5"]'); await page.locator('[data-ga-action="k=5"]').click();
+  await page.evaluate(() => (window as any).__GA__.step('run')); await page.waitForTimeout(4500); expect(await page.evaluate(() => (window as any).__GA__.state().result.ok)).toBe(true);
+  await page.screenshot({ path: `${dir}/${P}-m3-brake-strip.png` });
+  // L24: hipotez panosu (tahtada tebeşir)
+  await to('144'); await page.evaluate(() => { const G = (window as any).__GA__; G.step('w-pred-slower'); }); await page.waitForTimeout(2500); await expect(page.locator('.hs.chalk')).toBeVisible();
+  await page.screenshot({ path: `${dir}/${P}-m4-hypothesis-board.png` });
+  // harita + ön test
+  await to('155'); await page.locator('[data-ga-action="map"]').first().click(); await expect(page.locator('#mapov')).toBeVisible();
+  await page.screenshot({ path: `${dir}/${P}-m5-level-map.png` });
+  await page.locator('[data-ga-action="pretest"]').click(); expect(await page.evaluate(() => (window as any).__GA__.state().pre)).toBeTruthy();
+  await page.waitForTimeout(2500); await page.screenshot({ path: `${dir}/${P}-m6-pretest.png` });
 });

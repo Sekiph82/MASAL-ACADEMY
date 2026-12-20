@@ -175,3 +175,21 @@ html.kb .brow .whyslot{flex-wrap:wrap}
 .hs.chalk .col{flex:1;min-width:0;border-left:2px solid #f4f7f255;padding-left:6px}
 .hs.chalk .col h3{margin:0 0 4px;font-size:1em;color:#bfe3ff}
 .hs.chalk .col .cl{font-size:.85em;color:#ffd23f}
+/* seviye haritası + ön test (DEEP_LEARNING: ustalıkla atlama, kısa oturum) */
+#hudbtns{pointer-events:auto;display:flex;gap:8px}
+.tool.mapbtn{min-height:48px}
+#mapov{position:fixed;inset:0;z-index:60;background:#0f2a4466;display:flex;align-items:center;justify-content:center;padding:12px}
+#mapov[hidden]{display:none}
+#mapov .mapcard{background:#fffdf7;border-radius:18px;box-shadow:0 10px 30px #0005;padding:14px 18px;max-width:min(980px,96vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#mapov h2{margin:0;color:#0f3d66;font:800 22px var(--ga-font)}
+#mapov h3{margin:4px 0;color:#13324a;font:800 15px var(--ga-font)}
+#mapov .maprow{display:flex;flex-wrap:wrap;gap:6px}
+#mapov .lv{min-height:48px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;border:2px solid #b9c7dd;background:#fff;font:700 14px var(--ga-font);color:#13324a}
+#mapov .lv.cur{border-color:#2f7fe0;background:#e6f0fd}
+#mapov .lv.done{border-color:#e7b400;background:#fff6cc}
+#mapov .lv.rep{border-color:#2bb673;background:#e8f8ef}
+#mapov .lv.lock{opacity:.55}
+#mapov .big{align-self:flex-start}
+html.mapopen #hotspots{visibility:hidden}
+#mapov .maphd{position:sticky;top:-14px;z-index:1;background:#fffdf7;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+#mapov .maphd h2{flex:1}#mapov .maphd .big:not(.go){background:#0f3d66;border-color:#0f3d66;box-shadow:0 4px 0 #082640}
