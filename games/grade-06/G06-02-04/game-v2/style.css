@@ -157,3 +157,4 @@ html.kb .key{min-height:48px}
 html.kb .brow .whyslot{flex-wrap:wrap}
 .hs.big.press{white-space:nowrap}
 .hs.big.press{padding:0 16px;font-size:20px}
+.lgi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}

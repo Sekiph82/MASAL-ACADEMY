@@ -233,10 +233,10 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     camera.setViewOffset(VW, VH, VW / 2 - (box.x + box.w / 2), VH / 2 - (box.y + box.h / 2), VW, VH);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
-  const TGT = { x: { tx: 0, ty: 0.9, tz: GEOM.LANE_Z - 0.4 }, y: { tx: 0, ty: 4.5, tz: GEOM.CRANE_Z + 0.4 }, b: { tx: 0, ty: 2.7, tz: -0.9 }, c: { tx: 0, ty: 4.7, tz: GEOM.CRANE_Z + 0.9 }, p: { tx: 0, ty: 0.6, tz: GEOM.LANE_Z } };
+  const TGT = { x: { tx: 0, ty: 0.9, tz: GEOM.LANE_Z - 0.4 }, y: { tx: 0, ty: 5.5, tz: GEOM.CRANE_Z + 0.4 }, b: { tx: 0, ty: 2.7, tz: -0.9 }, c: { tx: 0, ty: 4.7, tz: GEOM.CRANE_Z + 0.9 }, p: { tx: 0, ty: 0.6, tz: GEOM.LANE_Z } };
   const FRAME = {
     x: [[-6.4, 0, GEOM.LANE_Z - 0.8], [6.4, 0, GEOM.LANE_Z - 0.8], [-6.4, 0, GEOM.LANE_Z + 1.4], [6.4, 0, GEOM.LANE_Z + 1.4], [0, 2.3, GEOM.LANE_Z], [-6, 1.8, GEOM.LANE_Z], [6, 1.8, GEOM.LANE_Z]],
-    y: [[-1.6, 1.1, GEOM.CRANE_Z + 0.6], [1.6, 1.1, GEOM.CRANE_Z + 0.6], [-1.5, GEOM.CRANE_TOP + 0.4, GEOM.CRANE_Z], [1.5, GEOM.CRANE_TOP + 0.4, GEOM.CRANE_Z]],
+    y: [[-1.6, 2.0, GEOM.CRANE_Z + 0.6], [1.6, 2.0, GEOM.CRANE_Z + 0.6], [-1.5, GEOM.CRANE_TOP + 0.4, GEOM.CRANE_Z], [1.5, GEOM.CRANE_TOP + 0.4, GEOM.CRANE_Z]],
     b: (() => { const W = (BOARD.cols * BOARD.cell) / 2 + 0.3, H = (BOARD.rows * BOARD.cell) / 2 + 0.3; return [[-W, BOARD.c[1] - H, BOARD.c[2]], [W, BOARD.c[1] - H, BOARD.c[2]], [-W, BOARD.c[1] + H, BOARD.c[2]], [W, BOARD.c[1] + H, BOARD.c[2]], [-3, 0, GEOM.LANE_Z + 0.9], [3, 0, GEOM.LANE_Z + 0.9]]; })(),
     p: [[-2.6, 0, GEOM.LANE_Z - 0.6], [2.6, 0, GEOM.LANE_Z - 0.6], [-2.6, 0, GEOM.LANE_Z + 1.0], [2.6, 0, GEOM.LANE_Z + 1.0], [0, 1.6, GEOM.LANE_Z]],
     c: [[-2.4, 1.5, GEOM.CRANE_Z + 1.6], [2.4, 1.5, GEOM.CRANE_Z + 1.6], [-1.4, 7.6, GEOM.CRANE_Z + 0.35], [1.4, 7.6, GEOM.CRANE_Z + 0.35]],
@@ -403,7 +403,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   const sideSmall = (m) => { if (m.find) return 0; const sd = [0, 0]; m.forces.forEach((f) => { sd[f.sign > 0 ? 0 : 1] += f.val; }); return Math.min(...sd); };
   const demoGone = (m, now) => { if (!demoT || still()) return null; const small = sideSmall(m); const t = (now - demoT) / 1000; return Math.max(0, Math.min(small, Math.floor((t - 1.6) / 0.55) + 1)); };
   // Kupa rafı (dünyada kalıcı): ahşap raf + her temiz bağımsız görev için altın kupa (puan/jeton yok)
-  const RACK = [-4.6, 0, GEOM.LANE_Z - 3.5]; let rack = null;
+  const RACK = [-7.4, 0, GEOM.LANE_Z - 5.2]; let rack = null;
   const cupGeo = new THREE.LatheGeometry([[0, 0], [0.16, 0], [0.16, 0.05], [0.05, 0.08], [0.05, 0.22], [0.2, 0.3], [0.24, 0.55], [0.2, 0.56], [0.03, 0.34]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
   const cupMat = new THREE.MeshLambertMaterial({ color: '#ffcf3a', emissive: '#7a5200' });
   function buildRack() {

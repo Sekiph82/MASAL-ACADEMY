@@ -28,7 +28,7 @@ export function worldPoint(m, kind, i = 0, v = null, d = 0) {
     const f = m.forces[i]; let s = sgn(f.sign); let val = v ?? f.val;
     if (f.free && v != null) { s = Math.sign(v) || s; val = Math.abs(v); }
     const { j, off } = slot(m, i, s);
-    if (kind === 'gauge') return ax === 'x' ? [c[0] + s * (C.h + GEOM.KID * S + 0.35 + j * GEOM.MEMBER), 1.55, c[2]] : [c[0] + 0.62 + j * 1.05, c[1] + s * (C.h + 0.28), c[2] + 0.2];
+    if (kind === 'gauge') return ax === 'x' ? [c[0] + s * Math.min(C.h + GEOM.KID * S + 0.35 + j * GEOM.MEMBER, 3.9 + j * 0.95), 1.0, c[2] + 0.3] : [c[0] + 0.62 + j * 1.05, c[1] + s * (C.h + 0.28), c[2] + 0.2];
     const app = along(face(s), s, off);
     return kind === 'app' ? app : along(app, s, val);
   }

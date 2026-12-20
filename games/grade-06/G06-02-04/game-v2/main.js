@@ -215,7 +215,6 @@
         const mi = button(`f${i}-down`, '', T.free ? (x ? '◀' : '▼') : '−', pm); mi.setAttribute('aria-label', t(T.free ? 'ui.freeLess' : 'ui.less'));
         const pl = button(`f${i}-up`, '', T.free ? (x ? '▶' : '▲') : '+', pm); pl.setAttribute('aria-label', t(T.free ? 'ui.freeMore' : 'ui.more'));
       });
-      anchor(button('run', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -330, x ? 96 : 0);
     }
     if (M.find && S.stage !== 'demo') anchor(el('span', 'tag net tgt', t('ui.target', { n: Math.abs(M.target) })), 'targetbase', 0, null, x ? -120 : -150, x ? -8 : 0); // okların başında, sol yanda
     if (ids.has('demo')) anchor(button('demo', 'hs big go', t('ui.demo'), hot), 'crate', 0, null, 0, x ? 96 : -150);
@@ -267,7 +266,6 @@
       const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : 110, x ? -100 : 0);
       const a = button('net-down', '', x ? '◀' : '▼', pm); a.setAttribute('aria-label', t('ui.netLess'));
       const b = button('net-up', '', x ? '▶' : '▲', pm); b.setAttribute('aria-label', t('ui.netMore'));
-      anchor(button('run', 'hs big', t('ui.release'), hot), 'crate', 0, null, x ? 0 : -330, x ? 96 : 0);
     }
     if (S.stage === 'explain') { /* yöntem seçenekleri defterde */ }
     if (S.stage === 'result' && M.find) anchor(el('span', 'tag net', t('ui.netLabel', { n: Math.abs(M.net) })), 'netbase', 0, null, x ? -120 : -150, x ? 22 : 44);
@@ -338,7 +336,7 @@
     }
     book.append(steps);
     const lg = el('p', 'legend'); const sw = (c) => { const s = el('span', 'sw'); s.style.background = c; return s; };
-    for (const [c, k] of [[COL.pos, 'ui.lgPos'], [COL.neg, 'ui.lgNeg'], [COL.glow, 'ui.lgKeep'], [COL.net, 'ui.lgNet']]) lg.append(sw(c), el('span', null, t(k))); lg.append(el('span', null, t('ui.lgUnit'))); if (T.mode === 'find') lg.append(sw(COL.target), el('span', null, t('ui.legendTarget')));
+    for (const [c, k] of [[COL.pos, 'ui.lgPos'], [COL.neg, 'ui.lgNeg'], [COL.glow, 'ui.lgKeep'], [COL.net, 'ui.lgNet']]) { const g = el('span', 'lgi'); g.append(sw(c), el('span', null, t(k))); lg.append(g); } lg.append(el('span', null, t('ui.lgUnit'))); if (T.mode === 'find') { const g = el('span', 'lgi'); g.append(sw(COL.target), el('span', null, t('ui.legendTarget'))); lg.append(g); }
     book.append(lg);
     if (T.axis === 'y') book.append(el('p', 'legend', t('ui.ropeOnly'))); // vinç: yalnız yüke etki eden ip kuvvetleri; ağırlık bu görevlerde ayrı tutulur
     if (S.stage === 'result' && !S.result.ok) book.append(el('p', 'legend', t('ui.ghost')));
@@ -518,7 +516,8 @@
     tools.replaceChildren();
     const ids = new Set(legal.map((a) => a.id));
     if (S.stage === 'result') { const id = ids.has('next') ? 'next' : 'retry'; button(id, `big dock ${id === 'next' ? 'go' : 'again'}${waiting() ? ' wait' : ''}`, t(`ui.${id}`), tools); } // sonuç düğmesi alt çubukta (gökyüzünde yüzmez)
-    const TB = R.task(S); if (TB && TB.basic && S.stage === 'act') { const bs = R.bstep(S); const id = ids.has('run') ? 'run' : ids.has('check') ? 'check' : null; const lbl = (id || (bs.run || KB.runs(bs) ? 'run' : 'check')) === 'run' ? t('ui.release') : bs.t === 'show' ? t('ui.seen') : t('ui.check'); const b = button(id, `big dock ${id ? 'go' : 'go wait'}`, lbl, tools); if (!id) { b.disabled = true; delete b.dataset.gaAction; } }
+    const TB = R.task(S); if (TB && !TB.basic && ids.has('run') && S.stage !== 'result') button('run', 'big dock go', t('ui.release'), tools); // BIRAK alt çubukta (etiketleri örtmez)
+    if (TB && TB.basic && S.stage === 'act') { const bs = R.bstep(S); const id = ids.has('run') ? 'run' : ids.has('check') ? 'check' : null; const lbl = (id || (bs.run || KB.runs(bs) ? 'run' : 'check')) === 'run' ? t('ui.release') : bs.t === 'show' ? t('ui.seen') : t('ui.check'); const b = button(id, `big dock ${id ? 'go' : 'go wait'}`, lbl, tools); if (!id) { b.disabled = true; delete b.dataset.gaAction; } }
     if (ids.has('hint')) button('hint', 'ga-button tool', t(R.independent(S) ? 'ui.hintIndep' : 'ui.hint', { n: R.maxHint(S) - S.taskHint }), tools);
     button('listen', 'ga-button tool', t('ui.listen'), tools);
     if (on3d() && S.stage !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
