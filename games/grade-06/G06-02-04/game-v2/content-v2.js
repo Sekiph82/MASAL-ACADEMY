@@ -218,7 +218,7 @@ window.KA_V2_CONTENT = {
  },
  "tasks": {
   "100": {
-   "question": "5 N sağ bileşkeyi iki robotla dengele.",
+   "question": "5 N sağ bileşkeyi iki oyuncuyla dengele.",
    "solution": "Örnek 2 N ve 3 N sola.",
    "skill": "Dengeleyici kuvvet",
    "source": "original"
@@ -284,13 +284,13 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "005": {
-   "question": "Robotun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
+   "question": "Oyuncunun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
    "solution": "Amaca uygun çekme kuvveti oluştur.",
    "skill": "İtme ve çekme",
    "source": "original"
   },
   "006": {
-   "question": "İki robotun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.",
+   "question": "İki oyuncunun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.",
    "solution": "İtme ve çekme aynı yönde hareket oluşturabilir.",
    "skill": "İtme ve çekme",
    "source": "original"
@@ -380,7 +380,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "021": {
-   "question": "Robotun sandığa temas ettiği noktayı işaretle.",
+   "question": "Oyuncunun sandığa temas ettiği noktayı işaretle.",
    "solution": "Uygulama noktası.",
    "skill": "Uygulama noktası",
    "source": "original"
@@ -404,7 +404,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "025": {
-   "question": "İki robotun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.",
+   "question": "İki oyuncunun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.",
    "solution": "Farklı noktalardan kuvvet uygulanabilir.",
    "skill": "Uygulama noktası",
    "source": "original"
@@ -416,13 +416,13 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "027": {
-   "question": "Robot kuvvetini 3 N'dan 6 N'a yükselt; dinamometreyi gözlemle.",
+   "question": "Oyuncu kuvvetini 3 N'dan 6 N'a yükselt; dinamometreyi gözlemle.",
    "solution": "Kuvvet büyüklüğü ölçülebilir.",
    "skill": "Kuvvet büyüklüğü",
    "source": "original"
   },
   "028": {
-   "question": "4 N ve 9 N uygulayan robotları karşılaştır.",
+   "question": "4 N ve 9 N uygulayan oyuncuları karşılaştır.",
    "solution": "9 N > 4 N.",
    "skill": "Kuvvet büyüklüğü",
    "source": "original"
@@ -464,7 +464,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "035": {
-   "question": "Yük kaldırma robotuna yukarı 8 N uygulat.",
+   "question": "Yük kaldırma oyuncusuna yukarı 8 N uygulat.",
    "solution": "Düşey, yukarı.",
    "skill": "Yön ve doğrultu",
    "source": "original"
@@ -488,7 +488,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "039": {
-   "question": "Sağ ve sol kuvvetlerin farklı doğrultuda olduğunu söyleyen robotu düzelt.",
+   "question": "Sağ ve sol kuvvetlerin farklı doğrultuda olduğunu söyleyen oyuncuyu düzelt.",
    "solution": "Yön ve doğrultu farklı kavramlardır.",
    "skill": "Yön ve doğrultu",
    "source": "original"
@@ -566,7 +566,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "052": {
-   "question": "Uzun okun daha uzun yol anlamına geldiğini söyleyen robotu düzelt.",
+   "question": "Uzun okun daha uzun yol anlamına geldiğini söyleyen oyuncuyu düzelt.",
    "solution": "Ok uzunluğu kuvvet büyüklüğünü gösterir.",
    "skill": "Şema okuma ve düzeltme",
    "source": "original"
@@ -596,7 +596,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "057": {
-   "question": "Sağa 6 N ve 6 N uygulayan iki robotu tek robotla eşdeğer yap.",
+   "question": "Sağa 6 N ve 6 N uygulayan iki oyuncuyu tek oyuncuyla eşdeğer yap.",
    "solution": "12 N sağa.",
    "skill": "Aynı yönlü iki kuvvet",
    "source": "original"
@@ -608,13 +608,13 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "059": {
-   "question": "Sağa toplam 15 N gerekiyor; ilk robot 9 N, ikinciyi ayarla.",
+   "question": "Sağa toplam 15 N gerekiyor; ilk oyuncu 9 N, ikinciyi ayarla.",
    "solution": "6 N sağa.",
    "skill": "Aynı yönlü problem çözme",
    "source": "original"
   },
   "060": {
-   "question": "Kaldırma robotları toplam 24 N; ilki 10 N, ikinciyi bul.",
+   "question": "Kaldırma oyuncuları toplam 24 N; ilki 10 N, ikinciyi bul.",
    "solution": "14 N yukarı.",
    "skill": "Aynı yönlü problem çözme",
    "source": "original"
@@ -626,13 +626,13 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "062": {
-   "question": "Üç robot arasından 4 N ve 7 N olanları seçip 11 N sağ oluştur.",
+   "question": "Üç oyuncu arasından 4 N ve 7 N olanları seçip 11 N sağ oluştur.",
    "solution": "4+7=11 N sağa.",
    "skill": "Aynı yönlü problem çözme",
    "source": "original"
   },
   "063": {
-   "question": "Aynı yönlü 8 N ve 3 N bileşkesini 5 N bulan robotu düzelt.",
+   "question": "Aynı yönlü 8 N ve 3 N bileşkesini 5 N bulan oyuncuyu düzelt.",
    "solution": "11 N.",
    "skill": "Aynı yönlü problem çözme",
    "source": "original"
@@ -698,7 +698,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "074": {
-   "question": "Zıt 14 N ve 6 N kuvveti 20 N bulan robotu düzelt.",
+   "question": "Zıt 14 N ve 6 N kuvveti 20 N bulan oyuncuyu düzelt.",
    "solution": "8 N büyük kuvvet yönünde.",
    "skill": "Zıt yönlü çıkarımlar",
    "source": "original"
@@ -752,7 +752,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "083": {
-   "question": "Üç robotun 15 N sağ bileşkesini tek robotla oluştur.",
+   "question": "Üç oyuncunun 15 N sağ bileşkesini tek oyuncuyla oluştur.",
    "solution": "15 N sağa; bileşke toplam etkiyi temsil eder.",
    "skill": "Bileşke modelleme",
    "source": "original"
@@ -788,7 +788,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "089": {
-   "question": "6 N sağ ve 2 N sol kuvvetli sandığa robot ekleyerek 10 N sağ net kuvvet oluştur.",
+   "question": "6 N sağ ve 2 N sol kuvvetli sandığa oyuncu ekleyerek 10 N sağ net kuvvet oluştur.",
    "solution": "6 N sağa ekle.",
    "skill": "Stratejik bileşke görevleri",
    "source": "original"
@@ -800,13 +800,13 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "091": {
-   "question": "Sağa 3, 5, 7 N; sola 4, 6 N uygulayan beş robotun bileşkesini bul.",
+   "question": "Sağa 3, 5, 7 N; sola 4, 6 N uygulayan beş oyuncunun bileşkesini bul.",
    "solution": "5 N sağa.",
    "skill": "Stratejik bileşke görevleri",
    "source": "original"
   },
   "092": {
-   "question": "Bileşkeyi değiştirmeden iki robot ekle.",
+   "question": "Bileşkeyi değiştirmeden iki oyuncu ekle.",
    "solution": "Örnek 4 N sağ ve 4 N sol.",
    "skill": "Stratejik bileşke görevleri",
    "source": "original"
@@ -818,7 +818,7 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "094": {
-   "question": "4, 6 ve 10 N robotlarının yönlerini seçerek bileşkeyi sıfır yap.",
+   "question": "4, 6 ve 10 N oyuncularının yönlerini seçerek bileşkeyi sıfır yap.",
    "solution": "4 ve 6 aynı yönde, 10 zıt.",
    "skill": "Stratejik bileşke görevleri",
    "source": "original"
@@ -842,13 +842,13 @@ window.KA_V2_CONTENT = {
    "source": "original"
   },
   "098": {
-   "question": "12 N sağ, 5 N sol sisteme üçüncü robotla denge kur.",
+   "question": "12 N sağ, 5 N sol sisteme üçüncü oyuncuyla denge kur.",
    "solution": "7 N sola.",
    "skill": "Dengeleyici kuvvet",
    "source": "original"
   },
   "099": {
-   "question": "Dengeleyiciyi bileşkeyle aynı yönde uygulayan robotu düzelt.",
+   "question": "Dengeleyiciyi bileşkeyle aynı yönde uygulayan oyuncuyu düzelt.",
    "solution": "Eşit büyüklük, zıt yön.",
    "skill": "Dengeleyici kuvvet",
    "source": "original"

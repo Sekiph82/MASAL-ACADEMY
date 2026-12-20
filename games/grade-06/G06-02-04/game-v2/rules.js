@@ -143,8 +143,12 @@
     return q;
   }
   // Hata kodları ve onarım seviyeleri (sınav raporu ve tekrar yönlendirmesi)
-  const ERROR_TO_LEVEL = { E_OPP_ADD: LV(11), E_OPP_IGNORE: LV(11), E_OPP_CALC: LV(11), E_OPP_DIR: LV(6), E_UNBAL_START: LV(20),
-    E_MULTI_CALC: LV(13), E_UNKNOWN: LV(17), E_BAL_ZERO: LV(18), E_SAME_SUB: LV(9), E_SAME_CALC: LV(9), E_FIND_SUM: LV(10), E_PICK: LV(10),
+  // Planlanan onarım seviyesi henüz oyunda yoksa en yakın kurulu seviyeye yönlendir (kurulunca kendiliğinden asıl hedefe döner).
+  const BUILT = new Set(LEVELS.map((L) => L.n).filter((n) => n != null));
+  const FALLBACK = { 18: 16, 20: 16 }; // denge (L18) / başlangıçta dengesiz (L20) → dengeleyici kuvvet L16
+  const route = (n) => LV(BUILT.has(n) ? n : FALLBACK[n]);
+  const ERROR_TO_LEVEL = { E_OPP_ADD: LV(11), E_OPP_IGNORE: LV(11), E_OPP_CALC: LV(11), E_OPP_DIR: LV(6), E_UNBAL_START: route(20),
+    E_MULTI_CALC: LV(13), E_UNKNOWN: LV(17), E_BAL_ZERO: route(18), E_SAME_SUB: LV(9), E_SAME_CALC: LV(9), E_FIND_SUM: LV(10), E_PICK: LV(10),
     E_DESIGN_SAME: LV(15), E_DESIGN_ZERO: LV(15), E_ONLY_ONE: LV(15), E_BAL_SAME: LV(16), E_BAL_MAG: LV(16),
     ...Object.fromEntries(Object.entries(KB.ERR).map(([k, n]) => [k, LV(n)])) };
   const INDEPENDENT_IDS = new Set(['068', '070']);

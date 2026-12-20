@@ -353,7 +353,8 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     for (; ci < 5; ci++) cones[ci].visible = false;
     // Dikey: yükün ağırlığı (aşağı) ve kanca desteği (yukarı) — ince gri oklar, sandığın ön sağında (bileşkeyi değiştirmez)
     const w = worldPoint(m, 'weight', 0, null, d); const C = GEOM.crate[m.axis];
-    wArrows.forEach((g, k) => { g.visible = m.axis === 'y'; if (g.visible) g.position.set(w[0], w[1] + (k ? C.h : -C.h), w[2]); });
+    wArrows.forEach((g, k) => { g.visible = false; // ağırlık/destek çizilmez: yanıltıcı serbest cisim resmi olmasın
+      if (g.visible) if (g.visible) g.position.set(w[0], w[1] + (k ? C.h : -C.h), w[2]); });
     // Hedef bileşke (bilinmeyen kuvvet görevleri): lila çerçeve blokları; bileşke (mor) onun önünde
     const tb = m.find ? worldPoint(m, 'targetbase', 0, null, d) : null; const ts0 = Math.sign(m.target || 0);
     if (tb) for (let k = 0; k < Math.abs(m.target); k++) put(m.axis === 'x' ? [tb[0] + ts0 * k * S, tb[1], tb[2]] : [tb[0], tb[1] + ts0 * k * S, tb[2]], ts0, 1, COL.target, 0.8);

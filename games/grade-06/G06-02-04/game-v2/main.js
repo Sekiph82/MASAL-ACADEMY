@@ -178,7 +178,6 @@
     if (T.basic) { basicHotspots(S, T, M, ids); for (const e of hot.querySelectorAll('[data-ga-action="run"],[data-ga-action="check"]')) e.remove(); keepIn(); return; } // BIRAK/Denetle alt çubukta (tek yer)
     const x = T.axis === 'x';
     // Dinamometre okumaları (her zaman; bağımsızda tek bilgi kaynağı)
-    if (!x && S.stage !== 'setup' && S.stage !== 'eq') anchor(el('span', 'tag gauge wt lead', t('ui.weightTag', { w: 4 })), 'weight', 0, null, 200, 0); // ağırlık ⇅ kanca desteği: yanda, kılavuz çizgiyle
     M.forces.forEach((f, i) => {
       const ok = S.stage === 'setup' && f.val === f.target; const sgn = f.val || !f.free ? f.sign : 1;
       if (f.unk && !f.val && !f.off) return; // kurulmamış bilinmeyen (0 N): etiket yok, tutamaç var
@@ -339,8 +338,9 @@
     }
     book.append(steps);
     const lg = el('p', 'legend'); const sw = (c) => { const s = el('span', 'sw'); s.style.background = c; return s; };
-    lg.append(sw(COL.pos), sw(COL.neg), sw(COL.net), el('span', null, t('ui.legend'))); if (T.mode === 'find') lg.append(sw(COL.target), el('span', null, t('ui.legendTarget')));
+    for (const [c, k] of [[COL.pos, 'ui.lgPos'], [COL.neg, 'ui.lgNeg'], [COL.glow, 'ui.lgKeep'], [COL.net, 'ui.lgNet']]) lg.append(sw(c), el('span', null, t(k))); lg.append(el('span', null, t('ui.lgUnit'))); if (T.mode === 'find') lg.append(sw(COL.target), el('span', null, t('ui.legendTarget')));
     book.append(lg);
+    if (T.axis === 'y') book.append(el('p', 'legend', t('ui.ropeOnly'))); // vinç: yalnız yüke etki eden ip kuvvetleri; ağırlık bu görevlerde ayrı tutulur
     if (S.stage === 'result' && !S.result.ok) book.append(el('p', 'legend', t('ui.ghost')));
   }
   /** Kısmi görev: □ − □ = □ + yön (kartlar sürüklenir ya da dokunulur). */

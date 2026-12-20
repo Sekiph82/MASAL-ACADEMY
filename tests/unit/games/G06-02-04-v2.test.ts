@@ -223,6 +223,14 @@ describe('G06-02-04 v2 çekirdek bileşke seviyeleri (L09–L17)', () => {
   });
 });
 
+describe('G06-02-04 v2 onarım yönlendirmesi', () => {
+  it('her hata kodu oyunda kurulu (görevi olan, sınav olmayan) bir seviyeye yönlenir', () => {
+    const playable = new Set(R.LEVELS.filter((L: any) => L.phase !== 'exam').map((L: any) => L.id));
+    const withTasks = new Set(R.buildQueue ? R.buildQueue(1).map((q: any) => R.LEVELS[q.li].id) : [...playable]);
+    for (const [code, lv] of Object.entries(R.ERROR_TO_LEVEL)) { expect(playable.has(lv), `${code}→${lv}`).toBe(true); expect(withTasks.has(lv), `${code}→${lv} görevsiz`).toBe(true); }
+  });
+});
+
 describe('G06-02-04 v2 temel seviyeler (L01–L08): dünya adımları', () => {
   const KB = win.KA_BASICS;
   const at = (id: string, si = 0) => { const S = fresh(1); toId(S, id); if (S.stage === 'demo') act(S, 'demo'); let g = 0; while (S.b.si < si && g++ < 200) act(S, [...R.goodActions(S)][0]); return S; };

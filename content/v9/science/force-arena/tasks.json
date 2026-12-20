@@ -490,7 +490,7 @@
       "id": "005",
       "level": 1,
       "phase": "independent",
-      "question": "Robotun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
+      "question": "Oyuncunun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
       "solution": "Amaca uygun çekme kuvveti oluştur.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
@@ -503,7 +503,7 @@
       "id": "006",
       "level": 1,
       "phase": "transfer",
-      "question": "İki robotun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.",
+      "question": "İki oyuncunun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.",
       "solution": "İtme ve çekme aynı yönde hareket oluşturabilir.",
       "skill": "İtme ve çekme",
       "mode": "interactive_learning",
@@ -698,7 +698,7 @@
       "id": "021",
       "level": 4,
       "phase": "model",
-      "question": "Robotun sandığa temas ettiği noktayı işaretle.",
+      "question": "Oyuncunun sandığa temas ettiği noktayı işaretle.",
       "solution": "Uygulama noktası.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
@@ -750,7 +750,7 @@
       "id": "025",
       "level": 4,
       "phase": "independent",
-      "question": "İki robotun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.",
+      "question": "İki oyuncunun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.",
       "solution": "Farklı noktalardan kuvvet uygulanabilir.",
       "skill": "Uygulama noktası",
       "mode": "interactive_learning",
@@ -776,27 +776,27 @@
       "id": "027",
       "level": 5,
       "phase": "model",
-      "question": "Robot kuvvetini 3 N'dan 6 N'a yükselt; dinamometreyi gözlemle.",
+      "question": "Oyuncu kuvvetini 3 N'dan 6 N'a yükselt; dinamometreyi gözlemle.",
       "solution": "Kuvvet büyüklüğü ölçülebilir.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "028",
       "level": 5,
       "phase": "guided",
-      "question": "4 N ve 9 N uygulayan robotları karşılaştır.",
+      "question": "4 N ve 9 N uygulayan oyuncuları karşılaştır.",
       "solution": "9 N > 4 N.",
       "skill": "Kuvvet büyüklüğü",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "029",
@@ -809,7 +809,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "030",
@@ -822,7 +822,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "031",
@@ -835,7 +835,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "032",
@@ -848,7 +848,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "033",
@@ -880,7 +880,7 @@
       "id": "035",
       "level": 6,
       "phase": "guided",
-      "question": "Yük kaldırma robotuna yukarı 8 N uygulat.",
+      "question": "Yük kaldırma oyuncusuna yukarı 8 N uygulat.",
       "solution": "Düşey, yukarı.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
@@ -932,7 +932,7 @@
       "id": "039",
       "level": 6,
       "phase": "independent",
-      "question": "Sağ ve sol kuvvetlerin farklı doğrultuda olduğunu söyleyen robotu düzelt.",
+      "question": "Sağ ve sol kuvvetlerin farklı doğrultuda olduğunu söyleyen oyuncuyu düzelt.",
       "solution": "Yön ve doğrultu farklı kavramlardır.",
       "skill": "Yön ve doğrultu",
       "mode": "interactive_learning",
@@ -1101,7 +1101,7 @@
       "id": "052",
       "level": 8,
       "phase": "transfer",
-      "question": "Uzun okun daha uzun yol anlamına geldiğini söyleyen robotu düzelt.",
+      "question": "Uzun okun daha uzun yol anlamına geldiğini söyleyen oyuncuyu düzelt.",
       "solution": "Ok uzunluğu kuvvet büyüklüğünü gösterir.",
       "skill": "Şema okuma ve düzeltme",
       "mode": "interactive_learning",
@@ -1166,7 +1166,7 @@
       "id": "057",
       "level": 9,
       "phase": "independent",
-      "question": "Sağa 6 N ve 6 N uygulayan iki robotu tek robotla eşdeğer yap.",
+      "question": "Sağa 6 N ve 6 N uygulayan iki oyuncuyu tek oyuncuyla eşdeğer yap.",
       "solution": "12 N sağa.",
       "skill": "Aynı yönlü iki kuvvet",
       "mode": "interactive_learning",
@@ -1192,27 +1192,27 @@
       "id": "059",
       "level": 10,
       "phase": "model",
-      "question": "Sağa toplam 15 N gerekiyor; ilk robot 9 N, ikinciyi ayarla.",
+      "question": "Sağa toplam 15 N gerekiyor; ilk oyuncu 9 N, ikinciyi ayarla.",
       "solution": "6 N sağa.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "060",
       "level": 10,
       "phase": "guided",
-      "question": "Kaldırma robotları toplam 24 N; ilki 10 N, ikinciyi bul.",
+      "question": "Kaldırma oyuncuları toplam 24 N; ilki 10 N, ikinciyi bul.",
       "solution": "14 N yukarı.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
       "source": "original",
       "act": "remove",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "061",
@@ -1225,33 +1225,33 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "062",
       "level": 10,
       "phase": "partial",
-      "question": "Üç robot arasından 4 N ve 7 N olanları seçip 11 N sağ oluştur.",
+      "question": "Üç oyuncu arasından 4 N ve 7 N olanları seçip 11 N sağ oluştur.",
       "solution": "4+7=11 N sağa.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "063",
       "level": 10,
       "phase": "independent",
-      "question": "Aynı yönlü 8 N ve 3 N bileşkesini 5 N bulan robotu düzelt.",
+      "question": "Aynı yönlü 8 N ve 3 N bileşkesini 5 N bulan oyuncuyu düzelt.",
       "solution": "11 N.",
       "skill": "Aynı yönlü problem çözme",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "064",
@@ -1264,7 +1264,7 @@
       "source": "original",
       "act": "remove",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "065",
@@ -1387,7 +1387,7 @@
       "id": "074",
       "level": 12,
       "phase": "partial",
-      "question": "Zıt 14 N ve 6 N kuvveti 20 N bulan robotu düzelt.",
+      "question": "Zıt 14 N ve 6 N kuvveti 20 N bulan oyuncuyu düzelt.",
       "solution": "8 N büyük kuvvet yönünde.",
       "skill": "Zıt yönlü çıkarımlar",
       "mode": "interactive_learning",
@@ -1433,7 +1433,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "078",
@@ -1446,7 +1446,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "079",
@@ -1459,7 +1459,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "080",
@@ -1472,7 +1472,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "081",
@@ -1485,7 +1485,7 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "082",
@@ -1498,13 +1498,13 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "083",
       "level": 14,
       "phase": "model",
-      "question": "Üç robotun 15 N sağ bileşkesini tek robotla oluştur.",
+      "question": "Üç oyuncunun 15 N sağ bileşkesini tek oyuncuyla oluştur.",
       "solution": "15 N sağa; bileşke toplam etkiyi temsil eder.",
       "skill": "Bileşke modelleme",
       "mode": "interactive_learning",
@@ -1582,14 +1582,14 @@
       "id": "089",
       "level": 15,
       "phase": "model",
-      "question": "6 N sağ ve 2 N sol kuvvetli sandığa robot ekleyerek 10 N sağ net kuvvet oluştur.",
+      "question": "6 N sağ ve 2 N sol kuvvetli sandığa oyuncu ekleyerek 10 N sağ net kuvvet oluştur.",
       "solution": "6 N sağa ekle.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "090",
@@ -1602,33 +1602,33 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "091",
       "level": 15,
       "phase": "guided",
-      "question": "Sağa 3, 5, 7 N; sola 4, 6 N uygulayan beş robotun bileşkesini bul.",
+      "question": "Sağa 3, 5, 7 N; sola 4, 6 N uygulayan beş oyuncunun bileşkesini bul.",
       "solution": "5 N sağa.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "092",
       "level": 15,
       "phase": "partial",
-      "question": "Bileşkeyi değiştirmeden iki robot ekle.",
+      "question": "Bileşkeyi değiştirmeden iki oyuncu ekle.",
       "solution": "Örnek 4 N sağ ve 4 N sol.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "093",
@@ -1641,20 +1641,20 @@
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "094",
       "level": 15,
       "phase": "transfer",
-      "question": "4, 6 ve 10 N robotlarının yönlerini seçerek bileşkeyi sıfır yap.",
+      "question": "4, 6 ve 10 N oyuncularının yönlerini seçerek bileşkeyi sıfır yap.",
       "solution": "4 ve 6 aynı yönde, 10 zıt.",
       "skill": "Stratejik bileşke görevleri",
       "mode": "interactive_learning",
       "source": "original",
       "act": "assign",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "095",
@@ -1699,7 +1699,7 @@
       "id": "098",
       "level": 16,
       "phase": "partial",
-      "question": "12 N sağ, 5 N sol sisteme üçüncü robotla denge kur.",
+      "question": "12 N sağ, 5 N sol sisteme üçüncü oyuncuyla denge kur.",
       "solution": "7 N sola.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
@@ -1712,7 +1712,7 @@
       "id": "099",
       "level": 16,
       "phase": "independent",
-      "question": "Dengeleyiciyi bileşkeyle aynı yönde uygulayan robotu düzelt.",
+      "question": "Dengeleyiciyi bileşkeyle aynı yönde uygulayan oyuncuyu düzelt.",
       "solution": "Eşit büyüklük, zıt yön.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
@@ -1725,7 +1725,7 @@
       "id": "100",
       "level": 16,
       "phase": "transfer",
-      "question": "5 N sağ bileşkeyi iki robotla dengele.",
+      "question": "5 N sağ bileşkeyi iki oyuncuyla dengele.",
       "solution": "Örnek 2 N ve 3 N sola.",
       "skill": "Dengeleyici kuvvet",
       "mode": "interactive_learning",
@@ -2011,14 +2011,14 @@
       "id": "122",
       "level": 20,
       "phase": "partial",
-      "question": "10 N sağ ve 10 N sol sistemden sol robotu kaldır.",
+      "question": "10 N sağ ve 10 N sol sistemden sol oyuncuyu kaldır.",
       "solution": "10 N sağ.",
       "skill": "Duran cisimde dengesizlik",
       "mode": "interactive_learning",
       "source": "original",
       "act": "remove",
       "obj": "robot_cekici",
-      "does": "Çekici robot halata bağlanır ya da çıkarılır; her robotun bloğu (1 blok = 1 N) okta görünür."
+      "does": "Çekici oyuncu halata bağlanır ya da çıkarılır; her oyuncunun bloğu (1 blok = 1 N) okta görünür."
     },
     {
       "id": "123",
@@ -2674,7 +2674,7 @@
       "id": "173",
       "level": 28,
       "phase": "independent",
-      "question": "Depodaki sandığı başlatan, yavaşlatan ve hedefte durduran robot sistemi tasarla.",
+      "question": "Depodaki sandığı başlatan, yavaşlatan ve hedefte durduran oyuncu sistemi tasarla.",
       "solution": "Aşamaya uygun net kuvvet ve yön.",
       "skill": "Günlük hayat ve mühendislik",
       "mode": "interactive_learning",
@@ -2858,7 +2858,7 @@
       ],
       "reviewTasks": "077–094",
       "misconception": "Yönlerine göre gruplandırmama",
-      "repair": "Robotları yönlerine ayırma ve kuvvet panosu"
+      "repair": "Oyuncuları yönlerine ayırma ve kuvvet panosu"
     },
     {
       "id": "186",
@@ -2890,7 +2890,7 @@
       ],
       "reviewTasks": "101–106",
       "misconception": "Eksik kuvvetin yön veya büyüklüğünü yanlış bulma",
-      "repair": "Eksik robotu sürgüyle ayarlama"
+      "repair": "Eksik oyuncuyu sürgüyle ayarlama"
     },
     {
       "id": "188",
