@@ -196,3 +196,4 @@ html.mapopen #hotspots{visibility:hidden}
 .sndgrp{display:flex;gap:6px;pointer-events:auto}.tool.icon{padding:0;width:52px;font-size:20px}.tool.icon.dim{opacity:.45}
 .pm.nbpm>button{flex:0 0 auto;min-width:52px}.pm.nbpm>span:not(.pmn){flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 #mapov .big{position:relative;left:auto;top:auto;transform:none;pointer-events:auto}#mapov .big:active{transform:translateY(3px)}
+.opt.on{border-color:#e7b400;background:#fff6cc}.cqrow{margin:6px 0}.cqrow .opt{display:inline-block;width:auto;margin:4px 6px 0 0}.examans.cqs .mag.empty{color:#7a8aa3}.examans.cqs{font-size:clamp(16px,1.5vw,20px);line-height:1.6}

@@ -13,7 +13,7 @@ const levels = Object.fromEntries(LEVELS.map((n) => { const l = C.levels.find((x
 const ids = new Set(LEVELS.flatMap((n) => levels[n].taskIds));
 const tasks = Object.fromEntries(C.tasks.filter((t) => ids.has(t.id)).map((t) => [t.id, { question: t.question, solution: t.solution, skill: t.skill, source: t.source }]));
 // sınav kökü: seviye 30'daki tek sayısal cevaplı özgün ölçme görevleri (rules.js EXAM ile aynı kimlikler)
-const EXAM_IDS = ['184', '185', '187', '188', '190'];
+const EXAM_IDS = ['184', '185', '186', '187', '188', '189', '190', '191', '195', '196'];
 const exam = Object.fromEntries(C.tasks.filter((t) => EXAM_IDS.includes(t.id)).map((t) => [t.id, { question: t.question, solution: t.solution, skill: t.skill, source: t.source, mode: t.mode }]));
 const out = { gameId: C.gameId, version: C.version, curriculumSource: C.curriculumSource, scope: C.scope, level: { n: LEVEL, title: lv.title, taskIds: lv.taskIds }, levels, tasks, exam };
 writeFileSync(join(here, '..', 'game-v2', 'content-v2.js'), `// ÜRETİLDİ: tools/sync-v2.mjs ← content/v9/science/force-arena/tasks.json (elle düzenleme yok)\nwindow.KA_V2_CONTENT = ${JSON.stringify(out, null, 1)};\n`);

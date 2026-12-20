@@ -301,7 +301,13 @@
   function renderExam(S, T) {
     const [a, b] = R.levelSpan(S);
     book.append(el('h2', null, t('exam.title', { i: S.ti - a + 1, n: b - a + 1 })));
-    if (S.ti === a && S.exam.mag === '') book.append(el('p', 'legend', t('lvstart.exam'))); // sınav sayfasında geri bildirim şeridi yok: giriş notu defterde
+    if (S.ti === a && S.exam.mag === '' && !Object.keys(S.exam.sel || {}).length) book.append(el('p', 'legend', t('lvstart.exam'))); // sınav sayfasında geri bildirim şeridi yok: giriş notu defterde
+    if (T.cq) { // iddia + kanıt cümlesi kurma
+      book.append(el('p', 'prompt', t(`xq.${T.id}`)));
+      const sent = el('p', 'examans cqs'); Object.keys(T.slots).forEach((k, j) => { sent.append(el('span', null, `${j ? ' ' : ''}${t(`xq.${T.id}.${k}`)} `), el('span', `mag${S.exam.sel[k] ? '' : ' empty'}`, S.exam.sel[k] ? t(`xo.${T.id}.${k}.${S.exam.sel[k]}`) : '……')); }); sent.append(el('span', null, t(`xq.${T.id}.end`))); book.append(sent);
+      for (const [k, vs] of Object.entries(T.slots)) { const row = el('div', 'cqrow'); row.append(el('p', 'legend', t(`xq.${T.id}.${k}`))); for (const v of vs) { const bt = button(`xs-${k}-${v}`, `opt${S.exam.sel[k] === v ? ' on' : ''}`, t(`xo.${T.id}.${k}.${v}`), row); bt.setAttribute('aria-pressed', String(S.exam.sel[k] === v)); } book.append(row); }
+      const ok = Object.keys(T.slots).every((k) => S.exam.sel[k]); const ck = button('check', `big go${ok ? '' : ' wait'}`, t('exam.check'), book); if (!ok) ck.disabled = true; return;
+    }
     book.append(el('p', 'prompt', qText(T.id)));
     const ax = T.axis === 'ew' ? 'ew' : 'x';
     const ans = el('p', 'examans'); ans.append(el('span', 'mag', S.exam.mag === '' ? '…' : S.exam.mag), el('span', null, ' N '), el('span', 'dirv', S.exam.dir ? t(`exam.dir.${ax}.${S.exam.dir > 0 ? 'pos' : 'neg'}`) : '')); book.append(ans);
@@ -572,7 +578,7 @@
     ov.append(card); requestAnimationFrame(() => { const c = card.querySelector('.lv.cur'); if (c) c.scrollIntoView({ block: 'nearest' }); });
   }
   function renderHud(S) {
-    { const hb = $('hudbtns'); hb.replaceChildren(); if (!S.done && !S.mapOpen) button('map', 'tool mapbtn', t('ui.map'), hb); }
+    { const hb = $('hudbtns'); hb.replaceChildren(); if (!S.done && !S.mapOpen && S.stage !== 'exam') button('map', 'tool mapbtn', t('ui.map'), hb); }
     renderMap(S);
     const lv = R.level(S); $('level').textContent = t('hud.level', { n: lv.n, title: t(lv.titleKey) });
     const [a, b] = S.done ? [0, 0] : R.levelSpan(S); $('progress').textContent = S.done ? '' : t('hud.task', { i: S.ti - a + 1, n: b - a + 1 }); $('progress').hidden = S.done;

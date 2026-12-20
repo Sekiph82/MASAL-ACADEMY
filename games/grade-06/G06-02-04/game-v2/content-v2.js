@@ -1447,6 +1447,13 @@ window.KA_V2_CONTENT = {
    "source": "original",
    "mode": "independent_assessment"
   },
+  "186": {
+   "question": "Bileşke 15 N sola. Dengeleyicinin büyüklüğü, yönü ve doğrultusu?",
+   "solution": "15 N sağ, yatay.",
+   "skill": "Dengeleyici kuvvet",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
   "187": {
    "question": "14 N sağ ve bilinmeyen sol kuvvetin bileşkesi 5 N sola. Bilinmeyen kaç N?",
    "solution": "19 N sola.",
@@ -1461,10 +1468,38 @@ window.KA_V2_CONTENT = {
    "source": "original",
    "mode": "independent_assessment"
   },
+  "189": {
+   "question": "Sürtünmesiz pistte sağa hareketli arabaya 8 N sağ ve 8 N sol uygulanıyor. Hareketi açıkla.",
+   "solution": "0 N; aynı hız ve yönde devam.",
+   "skill": "Hareketli cisim dengesi",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
   "190": {
    "question": "Sağa hareketli arabaya 6 N sağ,14 N sol uygulanıyor. Bileşke ve ilk hareket değişimi?",
    "solution": "8 N sol; başlangıçta yavaşlar.",
    "skill": "Net kuvvet ve hareket",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "191": {
+   "question": "Sola hareketli arabaya sağ net kuvvet uygulanıp sürdürülüyor. Değişimleri sırala.",
+   "solution": "Yavaşlar, durur, sağa hareket eder.",
+   "skill": "Zaman içinde hareket değişimi",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "195": {
+   "question": "Özdeş duran arabalara eşit süre aynı yönde 2 N, 5 N ve 8 N net kuvvet uygulanıyor. Hangisinin hareketi daha fazla değişir? Bağımsız, bağımlı ve kontrol değişkenlerini yaz.",
+   "solution": "8 N; bağımsız net kuvvet büyüklüğü; bağımlı hareket değişimi; kontrol kütle,yüzey,başlangıç,süre,yön.",
+   "skill": "Kontrollü deney değişkenleri",
+   "source": "original",
+   "mode": "independent_assessment"
+  },
+  "196": {
+   "question": "A deneyinde hafif arabaya pürüzsüz pistte 4 N, B deneyinde ağır arabaya pürüzlü pistte 8 N uygulanıyor. B'nin daha fazla hareket değişimini yalnız kuvvetle açıklamak doğru mu? Deneyi düzelt.",
+   "solution": "Hayır; kütle ve yüzey de değişmiş. Eşit kütle,yüzey,başlangıç,süre; yalnız kuvvet büyüklüğünü değiştir.",
+   "skill": "Deney tasarımını düzeltme",
    "source": "original",
    "mode": "independent_assessment"
   }

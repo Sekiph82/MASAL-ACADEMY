@@ -63,7 +63,7 @@ describe('G06-02-04 v2 kurallar', () => {
   it('tanık oyunu hatasız bitirir; her karar kurala uyar; ustalık 2 bağımsız görev', () => {
     const S = fresh(1); const route = R.solve(S); const events: any[] = [];
     for (const id of route) { const a = R.actions(S).find((x: any) => x.id === id); expect(R.tags(S, a).every((t: string) => t.endsWith(':follow'))).toBe(true); R.apply(S, a); events.push(...S.events); }
-    expect(R.status(S)).toBe('won'); expect(S.mastered).toBe(true); expect(S.examLog).toHaveLength(R.EXAM.length - 1);
+    expect(R.status(S)).toBe('won'); expect(S.mastered).toBe(true); expect(S.examLog).toHaveLength(6); expect(S.examLog.every((e: any) => e.ok)).toBe(true);
     const done = events.filter((e) => e.type === 'level_completed'); expect(done.map((e) => e.payload.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
     expect(done.find((e) => e.payload.levelId === 'G06-02-04-L11-B').payload.tasksIndependentCorrect).toBe(2);
     expect(Object.values(S.mastery).every((m) => m === true)).toBe(true);
@@ -122,6 +122,21 @@ describe('G06-02-04 v2 kurallar', () => {
     for (const k of Object.keys(R.ERROR_TO_LEVEL)) expect(tr[`exam.why.${k}`]).toBeTruthy();
     for (const e of R.EXAM) expect(C.exam[e.id].mode).toBe('independent_assessment');
   });
+  it('sınav üniteyi kapsar: bileşke sayıları + denge/hareket/bilimsel süreç iddia-kanıt cümleleri; yanlış yuva kendi onarım seviyesine, aynı konuda farklı soruyla tekrar ölçüm', () => {
+    for (const seed of [1, 2, 7]) {
+      const S = fresh(seed); R.jumpTo(S, R.LEVELS.length - 1); const ex = S.queue.filter((q: any) => q.exam);
+      expect(ex.filter((q: any) => q.cq).map((q: any) => q.topic).sort()).toEqual(['bal', 'mot', 'sci']); expect(ex.filter((q: any) => !q.cq).length).toBe(3);
+    }
+    for (const T of R.EXAM_CQ) {
+      expect(C.exam[T.id].mode).toBe('independent_assessment'); expect(tr[`xq.${T.id}`]).toBeTruthy();
+      for (const [k, vs] of Object.entries(T.slots) as any) { expect(tr[`xq.${T.id}.${k}`]).toBeDefined(); expect(vs).toContain(T.ok[k]); for (const v of vs) expect(tr[`xo.${T.id}.${k}.${v}`], `${T.id}.${k}.${v}`).toBeTruthy(); expect(R.ERROR_TO_LEVEL[T.codes[k]]).toBeTruthy(); }
+    }
+    const S = fresh(1); R.jumpTo(S, R.LEVELS.length - 1); let g = 0; while (!R.task(S).cq && g++ < 50) { const T = R.task(S); for (const a of R.solve ? [] : []) act(S, a); const k = [...R.goodActions(S)][0]; act(S, k); }
+    const T = R.task(S); expect(T.cq).toBe(true); const wrongK = Object.keys(T.slots)[0]; const wrongV = T.slots[wrongK].find((v: string) => v !== T.ok[wrongK]);
+    for (const k of Object.keys(T.slots)) act(S, `xs-${k}-${k === wrongK ? wrongV : T.ok[k]}`); act(S, 'check');
+    const log = S.examLog[S.examLog.length - 1]; expect(log.ok).toBe(false); expect(log.code).toBe(T.codes[wrongK]); expect(S.feedback.tone).toBe('info');
+    expect(S.queue.some((q: any) => q.exam && q.topic === T.topic && q.id !== T.id)).toBe(true);
+  });
   it('bağımsız görevde "Kalanları eşle" kısayolu yok', () => {
     const S = l11(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');
     expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false);
@@ -149,7 +164,7 @@ describe('G06-02-04 v2 kurallar', () => {
       const S = fresh(seed); const t = tools(seed * 7); let g = 0;
       while (!S.done && g++ < 3000) { const acts = R.actions(S).filter((a: any) => !a.idle && a.id !== 'hint'); R.apply(S, t.pick(acts)); }
       expect(S.mastered && S.masteredTasks.length >= 2 ? S.masteredTasks.every((id: string) => typeof id === 'string') : true).toBe(true);
-      if (S.done) expect(S.queue.length).toBeLessThanOrEqual(R.CORE.length + R.TASKS.length + 3 * R.LEVELS.length + R.EXAM.length);
+      if (S.done) expect(S.queue.length).toBeLessThanOrEqual(R.CORE.length + R.TASKS.length + 3 * R.LEVELS.length + R.EXAM.length + R.EXAM_CQ.length);
     }
   });
   it('can/kalp/jeton/süre yok; tüm i18n anahtarları var', () => {
