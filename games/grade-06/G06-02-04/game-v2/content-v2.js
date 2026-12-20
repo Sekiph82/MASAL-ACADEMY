@@ -24,6 +24,98 @@ window.KA_V2_CONTENT = {
   ]
  },
  "levels": {
+  "1": {
+   "title": "İtme ve çekme",
+   "taskIds": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005",
+    "006"
+   ]
+  },
+  "2": {
+   "title": "Kuvvetin etkileri",
+   "taskIds": [
+    "007",
+    "008",
+    "009",
+    "010",
+    "011",
+    "012"
+   ]
+  },
+  "3": {
+   "title": "Dinamometre ve Newton",
+   "taskIds": [
+    "013",
+    "014",
+    "015",
+    "016",
+    "017",
+    "018",
+    "019",
+    "020"
+   ]
+  },
+  "4": {
+   "title": "Uygulama noktası",
+   "taskIds": [
+    "021",
+    "022",
+    "023",
+    "024",
+    "025",
+    "026"
+   ]
+  },
+  "5": {
+   "title": "Kuvvet büyüklüğü",
+   "taskIds": [
+    "027",
+    "028",
+    "029",
+    "030",
+    "031",
+    "032"
+   ]
+  },
+  "6": {
+   "title": "Yön ve doğrultu",
+   "taskIds": [
+    "033",
+    "034",
+    "035",
+    "036",
+    "037",
+    "038",
+    "039",
+    "040"
+   ]
+  },
+  "7": {
+   "title": "Ölçekli kuvvet okları",
+   "taskIds": [
+    "041",
+    "042",
+    "043",
+    "044",
+    "045",
+    "046"
+   ]
+  },
+  "8": {
+   "title": "Şema okuma ve düzeltme",
+   "taskIds": [
+    "047",
+    "048",
+    "049",
+    "050",
+    "051",
+    "052"
+   ]
+  },
   "9": {
    "title": "Aynı yönlü iki kuvvet",
    "taskIds": [
@@ -165,6 +257,318 @@ window.KA_V2_CONTENT = {
    "question": "6 N sağ bileşkeyi 4 N sola dönüştürmek için ek kuvveti bul.",
    "solution": "10 N sola.",
    "skill": "Bilinmeyen kuvvet",
+   "source": "original"
+  },
+  "001": {
+   "question": "Arena girişindeki sandığı ileri iterek işaretli alana götür.",
+   "solution": "İtme kuvveti cismin itilme yönünde hareket etmesini sağlayabilir.",
+   "skill": "İtme ve çekme",
+   "source": "original"
+  },
+  "002": {
+   "question": "Halat bağlı sandığı kendine çekerek güvenli bölgeye getir.",
+   "solution": "Çekme kuvvetinin etkisini keşfet.",
+   "skill": "İtme ve çekme",
+   "source": "original"
+  },
+  "003": {
+   "question": "Alışveriş arabası, kapı, çekmece ve halatı çalıştır; kuvvetleri itme ve çekme olarak sınıflandır.",
+   "solution": "Günlük hayatta itme ve çekmeyi ayırt et.",
+   "skill": "İtme ve çekme",
+   "source": "original"
+  },
+  "004": {
+   "question": "Kapıyı önce iterek sonra çekerek aç; yönleri karşılaştır.",
+   "solution": "Aynı cisme farklı yönlerde kuvvet uygulanabilir.",
+   "skill": "İtme ve çekme",
+   "source": "original"
+  },
+  "005": {
+   "question": "Robotun ulaşamadığı sandığı uygun araçlar arasından halat seçerek hareket ettir.",
+   "solution": "Amaca uygun çekme kuvveti oluştur.",
+   "skill": "İtme ve çekme",
+   "source": "original"
+  },
+  "006": {
+   "question": "İki robotun sandığı aynı hedefe ulaştırmak için farklı konumlardan itmesini veya çekmesini sağla.",
+   "solution": "İtme ve çekme aynı yönde hareket oluşturabilir.",
+   "skill": "İtme ve çekme",
+   "source": "original"
+  },
+  "007": {
+   "question": "Duran oyuncak arabayı kuvvet uygulayarak hareket ettir.",
+   "solution": "Kuvvet duran cismi hareket ettirebilir.",
+   "skill": "Kuvvetin etkileri",
+   "source": "original"
+  },
+  "008": {
+   "question": "Hareket eden topu ters yönlü kuvvetle durdur.",
+   "solution": "Kuvvet hareket eden cismi durdurabilir.",
+   "skill": "Kuvvetin etkileri",
+   "source": "original"
+  },
+  "009": {
+   "question": "İlerleyen yarış arabasına hareket yönünde net kuvvet uygula.",
+   "solution": "Araba hızlanabilir.",
+   "skill": "Kuvvetin etkileri",
+   "source": "original"
+  },
+  "010": {
+   "question": "Hedefe hızlı yaklaşan arabayı ters yönlü net kuvvetle yavaşlat.",
+   "solution": "Araba başlangıçta yavaşlar.",
+   "skill": "Kuvvetin etkileri",
+   "source": "original"
+  },
+  "011": {
+   "question": "İlerleyen topa uygun yönde kuvvet uygulayarak farklı hedefe yönlendir.",
+   "solution": "Kuvvet hareket yönünü değiştirebilir.",
+   "skill": "Kuvvetin etkileri",
+   "source": "original"
+  },
+  "012": {
+   "question": "Sünger, oyun hamuru ve yaya kuvvet uygula; kaldırınca değişimleri karşılaştır.",
+   "solution": "Şekil değişimi geçici veya kalıcı olabilir.",
+   "skill": "Kuvvetin etkileri",
+   "source": "original"
+  },
+  "013": {
+   "question": "Cetvel, termometre, terazi ve dinamometreden kuvvet ölçme aracını seç.",
+   "solution": "Dinamometre.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "014": {
+   "question": "Dinamometreye doğru ölçü birimini yerleştir.",
+   "solution": "Newton (N).",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "015": {
+   "question": "Her bölmesi 1 N olan dinamometrenin dördüncü bölmesini oku.",
+   "solution": "4 N.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "016": {
+   "question": "Her bölmesi 2 N olan dinamometrenin beşinci bölmesini oku.",
+   "solution": "10 N.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "017": {
+   "question": "0–10 N aralığı on eşit bölmeli dinamometrenin yedinci bölmesini oku.",
+   "solution": "7 N.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "018": {
+   "question": "18 N ölçmek için 5, 10 ve 30 N kapasiteli dinamometrelerden seç.",
+   "solution": "30 N kapasiteli araç.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "019": {
+   "question": "Kuvvet yokken 2 N gösteren dinamometreyi ayarla.",
+   "solution": "Sıfır ayarını kontrol et.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "020": {
+   "question": "Aynı dinamometreye 3, 6 ve 9 N uygula; esneklik sınırı içinde uzamayı karşılaştır.",
+   "solution": "Kuvvet arttıkça uzama artar.",
+   "skill": "Dinamometre ve Newton",
+   "source": "original"
+  },
+  "021": {
+   "question": "Robotun sandığa temas ettiği noktayı işaretle.",
+   "solution": "Uygulama noktası.",
+   "skill": "Uygulama noktası",
+   "source": "original"
+  },
+  "022": {
+   "question": "Sandığın sol yüzeyinin ortasına sağa yönelen kuvvet oku yerleştir.",
+   "solution": "Ok uygulama noktasından başlar.",
+   "skill": "Uygulama noktası",
+   "source": "original"
+  },
+  "023": {
+   "question": "Halatın arabaya bağlandığı noktayı ve çekme yönünü ayrı göster.",
+   "solution": "Nokta ve yön ayrı özelliklerdir.",
+   "skill": "Uygulama noktası",
+   "source": "original"
+  },
+  "024": {
+   "question": "Sandığa uygulanan kuvvetin yanlış çizilmiş başlangıç noktasını düzelt.",
+   "solution": "Ok uygulama noktasından başlamalı.",
+   "skill": "Uygulama noktası",
+   "source": "original"
+  },
+  "025": {
+   "question": "İki robotun kuvvetlerini kendi temas noktalarından başlayan oklarla göster.",
+   "solution": "Farklı noktalardan kuvvet uygulanabilir.",
+   "skill": "Uygulama noktası",
+   "source": "original"
+  },
+  "026": {
+   "question": "Üç şemadan gerçek uygulama noktalarıyla uyumlu olanı seç ve gerekçelendir.",
+   "solution": "Uygulama noktalarını doğru yorumla.",
+   "skill": "Uygulama noktası",
+   "source": "original"
+  },
+  "027": {
+   "question": "Robot kuvvetini 3 N'dan 6 N'a yükselt; dinamometreyi gözlemle.",
+   "solution": "Kuvvet büyüklüğü ölçülebilir.",
+   "skill": "Kuvvet büyüklüğü",
+   "source": "original"
+  },
+  "028": {
+   "question": "4 N ve 9 N uygulayan robotları karşılaştır.",
+   "solution": "9 N > 4 N.",
+   "skill": "Kuvvet büyüklüğü",
+   "source": "original"
+  },
+  "029": {
+   "question": "2, 7 ve 5 N kuvvetlerini küçükten büyüğe sırala.",
+   "solution": "2 < 5 < 7 N.",
+   "skill": "Kuvvet büyüklüğü",
+   "source": "original"
+  },
+  "030": {
+   "question": "Her birimi 2 N olan çizimde 8 N oku oluştur.",
+   "solution": "Dört birim.",
+   "skill": "Kuvvet büyüklüğü",
+   "source": "original"
+  },
+  "031": {
+   "question": "Sağa ve sola 6 N kuvvet oluştur; büyüklüklerini karşılaştır.",
+   "solution": "Büyüklükler eşit.",
+   "skill": "Kuvvet büyüklüğü",
+   "source": "original"
+  },
+  "032": {
+   "question": "12 N kuvvet 4 N kuvvetin kaç katıdır?",
+   "solution": "3 kat.",
+   "skill": "Kuvvet büyüklüğü",
+   "source": "original"
+  },
+  "033": {
+   "question": "Sandığa sağa 5 N kuvvet uygula; yönünü belirt.",
+   "solution": "Sağ.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "034": {
+   "question": "Sandığa sola 5 N uygula; doğrultusunu belirt.",
+   "solution": "Yatay, sol.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "035": {
+   "question": "Yük kaldırma robotuna yukarı 8 N uygulat.",
+   "solution": "Düşey, yukarı.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "036": {
+   "question": "Aşağı ve yukarı kuvvetleri aynı doğrultu grubuna koy.",
+   "solution": "Düşey.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "037": {
+   "question": "Sağ, sol, yukarı, aşağı kuvvetleri doğrultularına göre sınıflandır.",
+   "solution": "Yatay: sağ ve sol; düşey: yukarı ve aşağı.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "038": {
+   "question": "Doğu ve batı yönlü kuvvetlerin yön ve doğrultularını karşılaştır.",
+   "solution": "Zıt yön, aynı doğrultu.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "039": {
+   "question": "Sağ ve sol kuvvetlerin farklı doğrultuda olduğunu söyleyen robotu düzelt.",
+   "solution": "Yön ve doğrultu farklı kavramlardır.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "040": {
+   "question": "Verilen dört kuvvetin uygulama noktası, büyüklüğü, yönü ve doğrultusunu tanımla.",
+   "solution": "Dört özelliği eksiksiz yorumla.",
+   "skill": "Yön ve doğrultu",
+   "source": "original"
+  },
+  "041": {
+   "question": "Her kare 1 N iken sağa 5 N ok çiz.",
+   "solution": "Beş kare sağa.",
+   "skill": "Ölçekli kuvvet okları",
+   "source": "original"
+  },
+  "042": {
+   "question": "Her kare 2 N iken sola 10 N ok çiz.",
+   "solution": "Beş kare sola.",
+   "skill": "Ölçekli kuvvet okları",
+   "source": "original"
+  },
+  "043": {
+   "question": "Her kare 3 N iken yukarı 12 N ok çiz.",
+   "solution": "Dört kare yukarı.",
+   "skill": "Ölçekli kuvvet okları",
+   "source": "original"
+  },
+  "044": {
+   "question": "Her kare 2 N iken 4 N ve 8 N okları göster.",
+   "solution": "İki ve dört kare.",
+   "skill": "Ölçekli kuvvet okları",
+   "source": "original"
+  },
+  "045": {
+   "question": "Eşit büyüklükte zıt yönlü iki ok oluştur.",
+   "solution": "Eşit uzunluk, zıt yön.",
+   "skill": "Ölçekli kuvvet okları",
+   "source": "original"
+  },
+  "046": {
+   "question": "Her kare 2 N iken altı karelik okun büyüklüğünü hesapla.",
+   "solution": "12 N.",
+   "skill": "Ölçekli kuvvet okları",
+   "source": "original"
+  },
+  "047": {
+   "question": "Her kare 2 N, ok üç kare sağa; büyüklük, yön ve doğrultuyu belirle.",
+   "solution": "6 N, sağ, yatay.",
+   "skill": "Şema okuma ve düzeltme",
+   "source": "original"
+  },
+  "048": {
+   "question": "4 N ve 8 N okları eşit çizilmiş; düzelt.",
+   "solution": "8 N oku iki kat uzun olmalı.",
+   "skill": "Şema okuma ve düzeltme",
+   "source": "original"
+  },
+  "049": {
+   "question": "Sandık sola çekilirken sağa çizilmiş oku düzelt.",
+   "solution": "Sola yönelt.",
+   "skill": "Şema okuma ve düzeltme",
+   "source": "original"
+  },
+  "050": {
+   "question": "Uygulama noktası, ölçek ve yönü eksik şemayı tamamla.",
+   "solution": "Eksiksiz kuvvet gösterimi.",
+   "skill": "Şema okuma ve düzeltme",
+   "source": "original"
+  },
+  "051": {
+   "question": "8 N kuvveti 1 kare=1 N ve 1 kare=2 N ölçeklerinde karşılaştır.",
+   "solution": "Sekiz ve dört kare; kuvvetler eşit.",
+   "skill": "Şema okuma ve düzeltme",
+   "source": "original"
+  },
+  "052": {
+   "question": "Uzun okun daha uzun yol anlamına geldiğini söyleyen robotu düzelt.",
+   "solution": "Ok uzunluğu kuvvet büyüklüğünü gösterir.",
+   "skill": "Şema okuma ve düzeltme",
    "source": "original"
   },
   "053": {

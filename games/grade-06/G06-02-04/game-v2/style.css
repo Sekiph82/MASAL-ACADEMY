@@ -130,3 +130,30 @@ html.exam #feedback{display:none}
 .tiles.claim .tile { text-align: left; min-height: 52px; }
 .pm .pmn { order: -1; min-width: 34px; height: 34px; border-radius: 50%; background: #13324a; color: #fff; font: 800 18px var(--ga-font); display: grid; place-items: center; }
 .pm.nbpm { margin: 6px 0; gap: 10px; }
+/* temel seviyeler (L01–L08) */
+.keypad{grid-template-columns:repeat(6,minmax(48px,1fr))}
+.keypad .key{min-width:0}
+.pm.nbpm.arow{flex-wrap:wrap;gap:4px}
+.pm.nbpm.arow .astate{flex:1 0 calc(100% - 44px);font:800 17px var(--ga-font)}
+.pm.nbpm.arow button{width:48px;height:48px;font-size:22px}
+.hs.dyndial{pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffffffe6;border:2px solid #b9c7dd;border-radius:14px;padding:4px 6px;box-shadow:0 4px 10px #13324a33}
+.hs.dyndial span{font:800 14px var(--ga-font);color:#13324a;white-space:nowrap}
+.hs.pt{width:52px;height:52px;min-width:52px;padding:0;border-radius:50%;border:3px solid #fff;background:#13324acc;color:#ffd23f;font:900 22px var(--ga-font);box-shadow:0 0 0 3px #13324a55}
+.hs.pt.on{background:#e23b2e;color:#fff;box-shadow:0 0 0 5px #e23b2e66}
+.tag.scale{background:#13324a;color:#fff}
+.tag.num{background:#fff8d6;color:#13324a;border-color:#d7b44a}
+.tag.gauge.ref{background:#eef2ee;color:#4a5a4a}
+.brow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.blab{font:800 16px var(--ga-font);color:#13324a;min-width:84px}
+.hs.pt.ord{width:48px;height:48px;min-width:48px;font-size:20px;color:#fff;background:#2b8a3e}
+.hs.pt.ord.on{background:#13324a}
+/* temel seviyeler: kısa ekranda sığan defter */
+html.kb .brow{margin:2px 0;gap:4px}
+html.kb .blab{min-width:0;font-size:14px}
+html.kb #notebook .tile{min-height:48px;min-width:48px;padding:0 8px;font-size:16px}
+html.kb .keypad{grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px}
+html.kb .key{min-height:48px}
+@media (max-height:600px) and (orientation:landscape){html.kb .prompt{font-size:15px;line-height:1.25}html.kb #notebook h2{font-size:15px}html.kb .legend{font-size:12px}html.kb .pm.nbpm.arow .astate{font-size:14px}}
+html.kb .brow .whyslot{flex-wrap:wrap}
+.hs.big.press{white-space:nowrap}
+.hs.big.press{padding:0 16px;font-size:20px}

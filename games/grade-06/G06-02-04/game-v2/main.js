@@ -6,7 +6,8 @@
   const R = window.GAME_RULES;
   const K = window.GAKernel(R);
   const C = window.KA_V2_CONTENT;
-  const { worldPoint, GEOM, COL, slot } = await import('./geom.js');
+  const { worldPoint, GEOM, COL, slot, boardArrows, BOARD, DV } = await import('./geom.js');
+  const KB = window.KA_BASICS;
   const params = new URLSearchParams(location.search);
   const FAST = params.has('fast');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -74,8 +75,20 @@
   }
 
   // Görünüm modeli (doğruluk öğeleri hep kurallar durumundan)
+  function basicModel(S, T) {
+    const s = R.bstep(S); const station = T.st; const own = station !== 'lane' || ['pp', 'eff', 'pt'].includes(s.t);
+    const res = S.result && S.result.basic ? S.result : null; const st = res && res.snap ? res.snap : S.b.st;
+    let forces = [];
+    if (s.t === 'set') forces = st.v.map((v, j) => ({ sign: j ? -1 : 1, val: v, target: s.pair ? s.ok[j] : s.ok }));
+    if (s.t === 'pick' && s.forces) forces = s.forces.map((f) => ({ sign: Math.sign(f), val: Math.abs(f), target: Math.abs(f) }));
+    if (s.t === 'order') forces = s.vals.map((v) => ({ sign: 1, val: v, target: v }));
+    const net = s.t === 'pick' && s.forces ? s.forces.reduce((a, b) => a + b, 0) : 0;
+    return { taskId: `${T.id}:${S.ti}:${S.b.si}`, axis: station === 'crane' ? 'y' : 'x', cam: station === 'board' ? 'b' : station === 'crane' ? 'c' : s.t === 'pt' ? 'p' : 'x', teams: false, find: false, target: null,
+      basic: { station, obj: T.obj, s, state: S.b.st, si: S.b.si, result: res, own, runs: KB.runs(s), id: T.id }, forces, paired: true, pairs: 0, sameTries: 0, sameI: 0, demoT: 0, trophies: cups(S), glow: false,
+      net, showNet: false, result: res ? { ...res, actual: net, predicted: net } : null, stage: S.stage };
+  }
   function worldModel(S) {
-    const T = R.task(S); const find = T.mode === 'find'; const live = find && !R.independent(S) && T.phase !== 'partial';
+    const T = R.task(S); if (T.basic) return basicModel(S, T); const find = T.mode === 'find'; const live = find && !R.independent(S) && T.phase !== 'partial';
     return { taskId: `${T.id}:${S.ti}`, axis: T.axis, teams: !!T.teams, find, target: find ? T.goal : null,
       forces: T.forces.map((f, i) => { const u = find && T.unk.includes(i); return { sign: S.sg ? S.sg[i] : Math.sign(f), val: S.vals[i], target: Math.abs(f), free: !!(u && T.free), unk: u, off: !!(u && T.pick && !S.vals[i]) }; }),
       paired: S.paired, pairs: S.pairs, sameTries: S.sameTries, sameI, demoT: demo.task === `${T.id}:${S.ti}` ? demo.t : 0, trophies: cups(S), glow: !R.independent(S) && T.phase !== 'partial',
@@ -97,6 +110,7 @@
     if (on3d()) { g.clearRect(0, 0, innerWidth, innerHeight); return; }
     const S = K.S; if (S.done) { g.fillStyle = '#cfe8f6'; g.fillRect(0, 0, innerWidth, innerHeight); return; }
     const M = worldModel(S); const d = S.result && !reduced.matches ? 0 : 0;
+    if (M.basic && M.basic.own) { g.fillStyle = '#cfe8f6'; g.fillRect(0, 0, innerWidth, innerHeight); drawBasic2D(M); return; }
     g.fillStyle = '#cfe8f6'; g.fillRect(0, 0, innerWidth, innerHeight);
     const gnd = p2([0, M.axis === 'y' ? 0 : 0, 0]); g.fillStyle = '#eaf5fc'; g.fillRect(0, gnd.y, innerWidth, innerHeight - gnd.y);
     const end = S.result ? R.simulate(S.result.actual, M.axis).end : d;
@@ -107,11 +121,17 @@
     if (M.showNet) blocksAt(worldPoint(M, 'netbase', 0, null, end), Math.sign(M.net), Math.abs(M.net), COL.net, M.axis);
   }
 
+  function drawBasic2D(M) { // WebGL yoksa: istasyonun yandan sade çizimi (aynı geometri)
+    const B = M.basic; const s = B.s; g.lineWidth = 3;
+    if (B.station === 'board') { const a = p2(worldPoint(M, 'b.grid', 0, 0)), b = p2(worldPoint(M, 'b.grid', BOARD.cols, BOARD.rows)); g.fillStyle = '#25543f'; g.fillRect(a.x, b.y, b.x - a.x, a.y - b.y);
+      boardArrows(s).forEach((L2, j) => { const st0 = L2.start || [10, 6]; const A = B.state.a ? B.state.a[j] : null; const d = A ? A.d : L2.d; const n = A ? A.len : L2.len; if (!d || !n) return; const p = p2(worldPoint(M, 'b.grid', st0[0], st0[1])); const q = p2(worldPoint(M, 'b.grid', st0[0] + DV[d][0] * n, st0[1] + DV[d][1] * n)); g.strokeStyle = j ? COL.neg : '#ffd23f'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); }); return; }
+    const c = p2(worldPoint(M, B.station === 'crane' ? 'b.dyn' : 'b.crate')); g.fillStyle = B.station === 'crane' ? '#f3f6f9' : '#b5773b'; g.fillRect(c.x - 22, c.y - 22, 44, 44); g.strokeStyle = '#6d4520'; g.strokeRect(c.x - 22, c.y - 22, 44, 44);
+  }
   // ------------------------------------------------------------ dünyaya bağlı DOM hedefleri (izdüşümle yerleşir)
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function button(action, cls, label, parent) { const b = el('button', cls, label); b.type = 'button'; if (action) b.dataset.gaAction = action; parent.append(b); return b; }
   function anchor(e, kind, i = 0, v = null, dx = 0, dy = 0) { e.dataset.k = kind; e.dataset.i = i; if (v != null) e.dataset.v = v; e.dataset.dx = dx; e.dataset.dy = dy; place(e); hot.append(e); return e; }
-  function place(e) { const v = e.dataset.v != null ? +e.dataset.v : null; const p = point(e.dataset.k, +e.dataset.i, v); e.style.left = `${p.x + +e.dataset.dx}px`; e.style.top = `${p.y + +e.dataset.dy}px`; }
+  function place(e) { const v0 = e.dataset.v; const v = v0 == null ? null : /^-?[\d.]+$/.test(v0) ? +v0 : v0; const p = point(e.dataset.k, +e.dataset.i, v); e.style.left = `${p.x + +e.dataset.dx}px`; e.style.top = `${p.y + +e.dataset.dy}px`; }
   function reposition() { for (const e of hot.children) if (e.dataset.k && !e.classList.contains('dragging')) place(e); keepIn(); }
   /** Ekran kenarına taşan/çekmeceye giren hedefleri görünür sahneye it. */
   function keepIn() {
@@ -148,13 +168,14 @@
   // sonuç, sandık koşusu bitene dek gizli kalır (önce izle, sonra oku)
   let shownTok = null; let waitT = 0;
   const waiting = () => { const S = K.S; if (!on3d() || FAST || S.stage !== 'result' || !S.result || S.result.tok === shownTok) return false; if (!waitT) waitT = performance.now(); return true; };
-  const curVal = (prefix) => { if (prefix === 'net') return K.S.net; const i = +prefix.slice(1); const T = R.task(K.S); return T.mode === 'find' && T.free ? K.S.sg[i] * K.S.vals[i] : K.S.vals[i]; };
+  const curVal = (prefix) => { if (prefix === 'net') return K.S.net; if (K.S.b && /^s\d$/.test(prefix)) return K.S.b.st.v[+prefix.slice(1)]; const i = +prefix.slice(1); const T = R.task(K.S); return T.mode === 'find' && T.free ? K.S.sg[i] * K.S.vals[i] : K.S.vals[i]; };
   const isCurrent = (prefix, v) => curVal(prefix) === v;
   function layoutHotspots(S, legal) {
     if (!S.done && S.stage === 'exam') { hot.replaceChildren(); return; } // sınav düz sayfa: dünyada hedef yok
     hot.replaceChildren();
     if (S.done) return;
     const ids = new Set(legal.map((a) => a.id)); const T = R.task(S); const M = worldModel(S);
+    if (T.basic) { basicHotspots(S, T, M, ids); for (const e of hot.querySelectorAll('[data-ga-action="run"],[data-ga-action="check"]')) e.remove(); keepIn(); return; } // BIRAK/Denetle alt çubukta (tek yer)
     const x = T.axis === 'x';
     // Dinamometre okumaları (her zaman; bağımsızda tek bilgi kaynağı)
     if (!x && S.stage !== 'setup' && S.stage !== 'eq') anchor(el('span', 'tag gauge wt lead', t('ui.weightTag', { w: 4 })), 'weight', 0, null, 200, 0); // ağırlık ⇅ kanca desteği: yanda, kılavuz çizgiyle
@@ -280,6 +301,7 @@
     const T = R.task(S);
     if (S.stage === 'exam') { renderExam(S, T); return; }
     book.append(el('h2', null, t(`phase.${T.phase}`)));
+    if (T.basic && !['claim', 'explain'].includes(S.stage)) { book.append(el('p', 'prompt', qText(T.id))); renderBasicBook(S, T); for (const e of book.querySelectorAll('[data-ga-action="run"],[data-ga-action="check"]')) e.remove(); return; }
     // kadranlı görevde sayılar metinde verilmez (kurulum bitene dek): öğrenci kuvveti kadrandan okur
     const q = T.setup === 'student' && S.stage === 'setup' && !T.from ? t('q.read') : qText(T.id);
     book.append(el('p', 'prompt', q));
@@ -351,10 +373,119 @@
     const ck = button('eq-check', 'tile go', t('ui.eqCheck'), act); if (!(S.eq.s.every((v) => v != null) && S.eq.dir)) { ck.disabled = true; delete ck.dataset.gaAction; }
     box2.append(act); book.append(box2);
   }
+  // ------------------------------------------------------------ temel seviyeler L01–L08: dünya hedefleri + defter
+  const ui = { rob: 0, item: null }; // etkin robot (itme/çekme, uygulama noktası); seçili sıralama öğesi
+  const nm = (k, o) => t(k, o);
+  function dynDial(pos, n, label, unit, red) { // dikey yay ölçeği: 10 bölme, ibre pos (bölme; eksi = sıfırın üstü)
+    const H = 150, top = 22, step = (H - 30) / 10; let ticks = '';
+    for (let k = 0; k <= 10; k++) { const y = top + k * step; ticks += `<line x1="30" y1="${y}" x2="${k % 5 ? 44 : 50}" y2="${y}" stroke="#223" stroke-width="${k % 5 ? 1.4 : 2.6}"/>`; }
+    for (let k = 1; k <= 3; k++) { const y = top - k * step; ticks += `<line x1="30" y1="${y}" x2="40" y2="${y}" stroke="#9aa" stroke-width="1"/>`; }
+    const py = top + Math.max(-3, Math.min(10.4, pos)) * step;
+    const d = el('div', 'hs dyndial'); d.setAttribute('role', 'img'); d.setAttribute('aria-label', t('ui.dynDial'));
+    d.innerHTML = `<svg viewBox="0 -6 96 ${H + 14}" width="96" height="${H + 20}"><rect x="22" y="${top - 3 * step - 6}" width="40" height="${H + 3 * step}" rx="8" fill="#fffdf6" stroke="#2f7fe0" stroke-width="3"/>${ticks}<text x="54" y="${top + 4}" font-size="11" fill="#223">0</text>${n ? `<text x="54" y="${top + 10 * step + 4}" font-size="11" fill="#223">${n}</text>` : ''}<path d="M10 ${py - 7} L26 ${py} L10 ${py + 7} Z" fill="${red ? '#e23b2e' : '#c0182b'}"/><line x1="26" y1="${py}" x2="52" y2="${py}" stroke="#c0182b" stroke-width="2.4"/><text x="42" y="${H + 6}" font-size="13" font-weight="800" text-anchor="middle" fill="#223">${unit}</text></svg>${label ? `<span>${label}</span>` : ''}`;
+    return d;
+  }
+  function basicHotspots(S, T, M, ids) {
+    const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act'; const B = (a, cls, label, k, i, v, dx, dy) => { const b = anchor(button(a, `hs ${cls}`, label, hot), k, i, v, dx, dy); if (!ids.has(a)) { b.disabled = true; delete b.dataset.gaAction; } return b; };
+    const runBtn = () => { if (ids.has('run')) anchor(button('run', 'hs big', t('ui.release'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : T.st === 'crane' ? 60 : 110); };
+    if (S.stage === 'demo') { anchor(button('demo', 'hs big go', t('ui.demo'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : 110); }
+    if (T.st === 'board') { // ölçek etiketi + ok değerleri (tahta altında / ok başında)
+      const per = s.per || (s.pers ? null : null); if (per) anchor(el('span', 'tag scale', t('ui.scale', { n: per })), 'b.board', 0, null, 0, 0);
+      boardArrows(s).forEach((Lb, j) => {
+        const A = s.arrows && s.arrows[j]; const pj = s.pers ? s.pers[j] : null;
+        if (A && A.n) anchor(el('span', `tag gauge ${A.fixed ? 'ref' : j ? 'neg' : 'pos'}`, `${A.n} N${pj ? ` · ${t('ui.scale', { n: pj })}` : ''}`), 'b.bstart', j, null, -40, -54);
+        if (s.t === 'sort' && s.arrows) anchor(el('span', 'tag num', String(j + 1)), 'b.bstart', j, null, -26, -26);
+        if (s.show && s.show.length > 1) anchor(el('span', 'tag num', String(j + 1)), 'b.bstart', j, null, -26, -26);
+        if (s.compass) anchor(el('span', 'tag num', t(`ui.compass.${Lb.d}`)), 'b.btip', j, null, Lb.d === 'L' ? -30 : 30, -26);
+      });
+      if (s.scene === 'diagrams') ['d1', 'd2', 'd3'].forEach((o, i) => B(`pick-${o}`, `big tog ${st.o === o ? 'again' : 'go'}`, t(`pick.${o}`), 'b.grid', 3.5 + i * 6.5, 2.2, 0, 0));
+    }
+    if (!M.basic.own) M.forces.forEach((f, i) => anchor(el('span', `tag gauge ${f.sign > 0 ? 'pos' : 'neg'}`, t('ui.forceLabel', { n: f.val })), 'gauge', i, null, 0, -58 - slot(M, i, f.sign).j * 36));
+    if (T.st === 'crane') { // dinamometre ölçeği (her aşamada görünür; bağımsızda tek bilgi kaynağı)
+      if (s.t === 'num') anchor(dynDial(s.div, 0, t('ui.perDiv', { n: s.per }), 'N'), 'b.dyn', 0, null, 110, 0);
+      if (s.t === 'zero') anchor(dynDial(st.z, 0, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
+      if (s.t === 'hang') anchor(dynDial(st.w || 0, 10, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
+      if (s.scene === 'unit') anchor(dynDial(5, 0, '', st.o ? t(`unit.${st.o}`) : '?'), 'b.dyn', 0, null, 110, 0);
+      if (s.scene === 'tools' && S.result && S.result.ok) anchor(dynDial(6, 0, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
+      if (s.caps) s.caps.forEach((cp, i) => { const sel = (S.result ? S.result.snap.o : st.o) === `c${cp}`; if (S.stage !== 'result' || !sel) return; const val = S.stage === 'result' && sel ? Math.min(s.load, cp * 1.06) : 0; anchor(dynDial(val / cp * 10, cp, t('pick.cap', { n: cp }), 'N', val >= cp), 'b.dyn', s.caps.length - 1, null, 150, 0); });
+    }
+    if (!act) return;
+    switch (s.t) {
+      case 'pp': st.r.forEach((r, j) => {
+        const lbl = st.r.length > 1 ? `${j + 1}. ` : '';
+        if (ui.rob === j || st.r.length === 1) for (const sd of ['L', 'R']) { if (r.side === sd && !ids.has(`r${j}-side-${sd}`)) continue; B(`r${j}-side-${sd}`, `big ${r.side === sd ? 'again' : 'rest'} tog`, `${lbl}${t(`pp.side.${sd}`)}`, 'b.rob', j, sd, 0, -64 - j * 62); }
+        if (r.side) { const rp = worldPoint(M, 'b.rob', j, r.side); for (const [k, md] of ['push', 'pull'].entries()) { const b = B(`r${j}-mode-${md}`, `big tog ${r.mode === md ? 'again' : 'go'}`, `${lbl}${t(`pp.mode.${md}`)}`, 'b.rob', j, r.side, (k ? 1 : -1) * 70, 70 + j * 76); b.setAttribute('aria-pressed', r.mode === md); } void rp; }
+      }); runBtn(); break;
+      case 'eff': for (const [f, dx, dy] of [['L', -150, 0], ['R', 150, 0], ['Z', 0, -120]]) B(`ef-${f}`, `big tog ${st.f === f ? 'again' : 'go'}`, t(`eff.f.${f}`), 'b.obj', 0, null, dx, dy); runBtn(); break;
+      case 'press': ['sponge', 'clay', 'spring'].forEach((it, i) => { if (!s.items.includes(it)) return; B(`press-${it}`, `big press ${st.p.includes(it) ? 'again' : 'go'}`, `👇 ${t(`item.${it}`)}`, 'b.bench', 1, null, (i - 1) * 250, 96); }); break;
+      case 'pick': if (s.scene === 'tools') s.opts.forEach((o, i) => anchor(el('span', 'tag num', t(`pick.${o}`)), 'b.tool', i, null, 0, i % 2 ? -44 : 40));
+        else if (s.caps) KB.opts(s).forEach((o, i) => { anchor(el('span', 'tag num', `${s.caps[i]} N`), 'b.dyn', i, null, 0, -92); B(`pick-${o}`, `big tog ${st.o === o ? 'again' : 'go'}`, t('pick.cap', { n: s.caps[i] }), 'b.dyn', s.caps.length - 1, null, 190, i * 66); });
+        else if (s.forces) s.forces.forEach((f, i) => B(`pick-r${i}`, `big tog ${st.o === `r${i}` ? 'again' : 'go'}`, t('pick.robot', { n: i + 1 }), 'gauge', i, null, 0, 60));
+        runBtn(); break;
+      case 'zero': { const pm = anchor(el('div', 'hs pm'), 'b.dyn', 0, null, 110, 150); const a = button('z-down', '', '▲', pm); a.setAttribute('aria-label', t('ui.zUp')); const b2 = button('z-up', '', '▼', pm); b2.setAttribute('aria-label', t('ui.zDown')); } break;
+      case 'hang': s.ws.forEach((w, i) => B(`hang-${w}`, `big ${st.h.includes(w) ? 'again' : 'go'}`, t('ui.hang', { n: w }), 'b.dyn', 0, null, -230, -60 + i * 66)); break;
+      case 'pt': { const j = Math.min(ui.rob, st.pt.length - 1); for (const p of ['L', 'R', 'T', 'C']) { const b = B(`pt${j}-${p}`, `pt ${st.pt[j] === p ? 'on' : ''} ${j ? 'neg' : 'pos'}`, '●', 'b.face', 0, 'C', { L: -66, R: 66, T: 0, C: 0 }[p], { L: 0, R: 0, T: -66, C: 0 }[p]); b.setAttribute('aria-label', t(`pt.${p}`)); } if (ids.has('check')) anchor(button('check', 'hs big', t('ui.check'), hot), 'b.crate', 0, null, 0, 120); break; }
+      case 'order': s.vals.forEach((v, i) => { const k = st.o.indexOf(v); const b = B(`ord-${v}`, `pt ord ${k >= 0 ? 'on' : ''}`, k >= 0 ? `${k + 1}.` : '＋', 'gauge', i, null, -92, -58 - slot(M, i, 1).j * 36); b.setAttribute('aria-label', `${v} N · ${t('ui.orderTap')}`); }); if (ids.has('check')) anchor(button('check', 'hs big', t('ui.check'), hot), 'b.crate', 0, null, 0, 120); break;
+      case 'set': st.v.forEach((v, j) => { const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}`, '⟷'), 'tip', j, null, (j ? -1 : 1) * 34, 0); h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragForce')); h.setAttribute('aria-valuenow', v); h.addEventListener('pointerdown', (e) => dragValue(e, h, 'tip', j, 0, 20, `s${j}`)); const pm = anchor(el('div', 'hs pm'), 'gauge', j, null, 0, 6); button(`s${j}-down`, '', '−', pm).setAttribute('aria-label', t('ui.less')); button(`s${j}-up`, '', '+', pm).setAttribute('aria-label', t('ui.more')); }); if (ids.has('check')) anchor(button('check', 'hs big', t('ui.check'), hot), 'b.crate', 0, null, 0, 120); break;
+      case 'arrow': st.a.forEach((a, j) => {
+        if (s.arrows[j].fixed) return; const Lb = boardArrows(s)[j];
+        if (s.pts) for (const p of ['L', 'R']) B(`a${j}-pt-${p}`, `pt ${a.pt === p ? 'on' : ''} pos`, '●', 'b.grid', Lb.pts[p][0], Lb.pts[p][1], 0, 0).setAttribute('aria-label', t(`pt.${p}`));
+        if (!Lb.start && !a.pt) return;
+        const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}`, `${st.a.length > 1 ? j + 1 : ''}✥`), 'b.btip', j, null, 0, 0);
+        h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragArrow')); h.setAttribute('aria-valuenow', a.len);
+        h.addEventListener('pointerdown', (e) => dragArrow(e, h, j, Lb.start || Lb.pts[a.pt]));
+      }); if (ids.has('run')) runBtn(); else if (ids.has('check')) anchor(button('check', 'hs big', t('ui.check'), hot), 'b.board', 0, null, 0, 46); break;
+      default: break;
+    }
+  }
+  /** Şema tahtasında ok ucu sürükleme: başlangıçtan dört yönde en yakın ızgara noktası (tahtanın içinde). */
+  function dragArrow(e, h, j, start) {
+    e.preventDefault(); h.setPointerCapture?.(e.pointerId); h.classList.add('dragging'); dragging = true;
+    const move = (ev) => {
+      let best = null, bd = 1e9;
+      for (const d of ['R', 'L', 'U', 'D']) { const [dx, dy] = DV[d]; for (let k = 0; k <= 12; k++) { const gx = start[0] + dx * k, gy = start[1] + dy * k; if (gx < 0 || gx > BOARD.cols || gy < 0 || gy > BOARD.rows) break; const p = point('b.grid', gx, gy); const dd = Math.hypot(p.x - ev.clientX, p.y - ev.clientY); if (dd < bd) { bd = dd; best = `${d}${k}`; } } }
+      h.style.left = `${ev.clientX}px`; h.style.top = `${ev.clientY}px`;
+      const a = K.S.b && K.S.b.st.a && K.S.b.st.a[j]; const id = `a${j}=${best}`;
+      if (best && a && `${a.d}${a.len}` !== best && K.api.legalActions().some((x) => x.id === id)) K.api.step(id);
+    };
+    const upH = () => { dragging = false; h.classList.remove('dragging'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', upH); h.removeEventListener('pointercancel', upH); render(); };
+    h.addEventListener('pointermove', move); h.addEventListener('pointerup', upH); h.addEventListener('pointercancel', upH);
+  }
+  function renderBasicBook(S, T) {
+    const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act';
+    if (T.steps.length > 1) book.append(el('p', 'legend', t('ui.stepOf', { i: S.b.si + 1, n: T.steps.length })));
+    const row = (label, opts2, cur, idf, cls = '') => { const r = el('div', `brow ${cls}`); if (label) r.append(el('span', 'blab', label)); const g = el('span', 'whyslot'); for (const [v, txt] of opts2) { const b = button(act ? idf(v) : null, `tile${cur === v ? ' on' : ''}`, txt, g); b.setAttribute('aria-pressed', cur === v); if (!act) b.disabled = true; } r.append(g); book.append(r); };
+    switch (s.t) {
+      case 'pp': st.r.forEach((r, j) => { if (st.r.length > 1) row(t('pp.robot', { n: j + 1 }), [['L', t('pp.side.L')], ['R', t('pp.side.R')]], r.side, (v) => `r${j}-side-${v}`); row(st.r.length > 1 ? '' : t('pp.robot1'), [['push', t('pp.mode.push')], ['pull', t('pp.mode.pull')]], r.mode, (v) => `r${j}-mode-${v}`); }); if (st.r.length > 1) { const tb = el('div', 'tiles'); st.r.forEach((_, j) => { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, t('pp.robot', { n: j + 1 }), tb); b.addEventListener('click', () => { ui.rob = j; render(); }); }); book.append(tb); } break;
+      case 'eff': row(t('eff.force'), [['R', t('eff.f.R')], ['L', t('eff.f.L')], ['Z', t('eff.f.Z')]], st.f, (v) => `ef-${v}`); book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest'))); break;
+      case 'press': book.append(el('p', 'legend', t('ui.pressAll'))); break;
+      case 'sort': s.items.forEach((it, j) => row(s.arrows ? t('ui.arrowN', { n: j + 1 }) : t(`item.${it}`), s.bins.map((b) => [b, t(`bin.${b}`)]), st.s[it], (v) => `sort-${it}-${v}`)); if (act) { const ck = button('check', `big go${KB.ready(s, st) ? '' : ' wait'}`, t('ui.check'), book); if (!KB.ready(s, st)) ck.disabled = true; } break;
+      case 'pick': if (s.scene === 'tools') row('', s.opts.map((o) => [o, t(`pick.${o}`)]), st.o, (v) => `pick-${v}`); if (s.scene === 'unit') row(t('ui.unit'), s.opts.map((o) => [o, t(`unit.${o}`)]), st.o, (v) => `pick-${v}`); if (s.scene === 'tools' && st.o) book.append(el('p', 'legend', t(`tool.${st.o}`))); break;
+      case 'num': case 'count': { const box = el('p', 'examans'); box.append(el('span', 'mag', String(st.v)), el('span', null, s.t === 'count' ? ` ${t('ui.rods', { n: s.unit })}` : ' N')); book.append(box);
+        const pad = el('div', 'keypad'); if (s.t === 'num') { for (const k of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) { const b = button(act ? `v=${Math.min(60, st.v * 10 + k > 60 ? k : st.v * 10 + k)}` : null, 'key', String(k), pad); if (!act) b.disabled = true; } const del = button(act ? `v=${Math.floor(st.v / 10)}` : null, 'key del', '⌫', pad); if (!act) del.disabled = true; for (const [a, l] of [['v-down', '−'], ['v-up', '+']]) { const b = button(act ? a : null, 'key', l, pad); if (!act) b.disabled = true; } }
+        else { button(act ? 'v-down' : null, 'key', '−', pad); button(act ? 'v-up' : null, 'key', '+', pad); }
+        book.append(pad); if (act) button('check', 'big go', t('ui.check'), book); break; }
+      case 'zero': book.append(el('p', 'legend', t('ui.zeroHelp'))); if (act) button('check', 'big go', t('ui.check'), book); break;
+      case 'hang': { const ul = el('ul', 'examrep'); for (const w of st.h) ul.append(el('li', 'ok', t('ui.hangRow', { n: w, d: w }))); book.append(ul); break; }
+      case 'pt': st.pt.forEach((p, j) => { const lead = st.pt.length > 1 ? t('pp.robot', { n: j + 1 }) : ''; if (st.pt.length > 1) { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, `${lead} · ${t('pt.pick')}`, book); b.addEventListener('click', () => { ui.rob = j; render(); }); if (ui.rob !== j) row('', ['L', 'R', 'T', 'C'].map((q) => [q, t(`pt.${q}`)]), p, (v) => `pt${j}-${v}`); } book.append(el('p', 'legend', `${lead}${lead ? ': ' : ''}${t('pt.chosen', { p: p ? t(`pt.${p}`) : '…' })}`)); if (s.dir) row(t('ui.dirLabel'), ['R', 'L', 'U', 'D'].map((d) => [d, t(`arr.${d}`)]), st.dir[j], (v) => `dir${j}-${v}`); }); break;
+      case 'order': book.append(el('p', 'legend', t('ui.orderNow', { o: st.o.length ? st.o.map((v) => `${v} N`).join(' < ') : '…' }))); if (act && st.o.length) button('ord-clear', 'tile ghostb', t('ui.eqClear'), book); break;
+      case 'set': break;
+      case 'arrow': st.a.forEach((a, j) => { if (s.arrows[j].fixed) return; const r = el('div', 'pm nbpm arow'); r.append(el('span', 'pmn', String(j + 1)), el('span', 'astate', t('ui.arrowState', { d: a.d ? t(`arr.${a.d}`) : '…', n: a.len })));
+        for (const d of ['R', 'L', 'U', 'D']) { const b = button(act ? `a${j}-d-${d}` : null, a.d === d ? 'on' : '', t(`arr.${d}`), r); b.setAttribute('aria-label', t(`dir.word.${d}`)); }
+        button(act ? `a${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `a${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); }); break;
+      case 'words': for (const [k, vs] of Object.entries(s.slots)) row(t(`w.${k}`), vs.map((v) => [v, typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)]), st.w[k], (v) => `w-${k}-${v}`); if (act) { const ck = button('check', `big go${KB.ready(s, st) ? '' : ' wait'}`, t('ui.check'), book); if (!KB.ready(s, st)) ck.disabled = true; } break;
+      case 'show': if (act) button('check', 'big go', t('ui.seen'), book); break;
+      default: break;
+    }
+    if (S.stage === 'result' && !S.result.ok) book.append(el('p', 'legend', t('ui.ghostB')));
+  }
   let trophySeen = 0;
   const WHY_ROWS = { opp: [['why.lead', ['a'], 'why.kuvvet'], [null, ['op', 'b'], 'why.kuvvet'], ['why.dirLead', ['dir'], 'why.dirTail']],
     same: [['why.same.lead', ['op'], null], ['why.dirLead', ['dir'], null]], multi: [['why.multi.l1', ['s1'], null], ['why.multi.l2', ['s2'], 'why.multi.t2'], ['why.dirLead', ['dir'], 'why.multi.t3']],
-    find: [['why.find.l1', ['a'], null], [null, ['op', 'b'], null]], bal: [['why.bal.l1', ['mag'], null], ['why.bal.l2', ['dir'], null]] };
+    find: [['why.find.l1', ['a'], null], [null, ['op', 'b'], null]], bal: [['why.bal.l1', ['mag'], null], ['why.bal.l2', ['dir'], null]],
+    pp: [['why.pp.l1', ['push'], null], ['why.pp.l2', ['pull'], null]], eff: [['why.eff.l1', ['same'], null], ['why.eff.l2', ['opp'], null], ['why.eff.l3', ['side'], null]],
+    dyn: [['why.dyn.l1', ['val'], null], ['why.dyn.l2', ['unit'], null]], pt: [['why.pt.l1', ['start'], null], ['why.pt.l2', ['shows'], null]], mag: [['why.mag.l1', ['len'], 'why.mag.t1'], ['why.mag.l2', ['cnt'], null]],
+    dir: [['why.dir.l1', ['line'], null], ['why.dir.l2', ['yon'], null]], grid: [['why.grid.l1', ['op'], 'why.grid.t1'], ['why.grid.l2', ['tip'], null]], fix: [['why.fix.l1', ['len'], null], ['why.fix.l2', ['same'], null]] };
   const fmtF = (v, ax) => (v ? t('gen.f', { n: Math.abs(v), d: t(`dir.${ax}.${v > 0 ? 'pos' : 'neg'}`) }) : '0 N');
   /** Varyant görev metni (tasks.json'da yok: farklı sayılı özgün varyant) — sayılar kurallardan. */
   function genQ(T) {
@@ -363,7 +494,7 @@
     if (T.mode === 'find') return T.combos ? t('gen.design', { g: fmtF(T.goal, T.axis), n: T.combos }) : T.bal ? t('gen.bal', { list }) : t('gen.find', { list, g: fmtF(T.goal, T.axis) });
     return T.net0 != null ? t('gen.fix', { list, p: fmtF(T.net0, T.axis) }) : t('gen.net', { list });
   }
-  const qText = (id) => { if (C.tasks[id]) return C.tasks[id].question; if (C.exam?.[id]) return C.exam[id].question; const T = R.task(K.S); if (T && T.id === id && T.alt) return genQ(T); return t(`vq.${id}`); };
+  const qText = (id) => { if (C.tasks[id]) return C.tasks[id].question; if (C.exam?.[id]) return C.exam[id].question; const T = R.task(K.S); if (T && T.id === id && T.alt) return T.basic ? t(`vq.${id}`) : genQ(T); return t(`vq.${id}`); };
   const cups = (S) => S.masteredTasks.filter((id) => !(C.exam && C.exam[id])).length; // kupa = bağımsız kökteki temiz görev (sınav ayrı)
   // "Tahminin 4 N sola": yön sözcüğü ekle
   const dirVars = (v) => { const o = { ...v }; for (const k of ['p', 'g', 'k', 'u']) if (v[`${k}d`] !== undefined) o[k] = v[`${k}d`] ? `${v[k]} N ${t(`dir.${v.ax}.${v[`${k}d`] > 0 ? 'pos' : 'neg'}`)}` : '0 N'; return o; };
@@ -383,9 +514,11 @@
     if (won) { const retry = button(null, 'ga-button tool', t('ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
   }
   function renderTools(S, legal) {
+    { const TK = R.task(S); document.documentElement.classList.toggle('kb', !!(TK && TK.basic)); }
     tools.replaceChildren();
     const ids = new Set(legal.map((a) => a.id));
     if (S.stage === 'result') { const id = ids.has('next') ? 'next' : 'retry'; button(id, `big dock ${id === 'next' ? 'go' : 'again'}${waiting() ? ' wait' : ''}`, t(`ui.${id}`), tools); } // sonuç düğmesi alt çubukta (gökyüzünde yüzmez)
+    const TB = R.task(S); if (TB && TB.basic && S.stage === 'act') { const bs = R.bstep(S); const id = ids.has('run') ? 'run' : ids.has('check') ? 'check' : null; const lbl = (id || (bs.run || KB.runs(bs) ? 'run' : 'check')) === 'run' ? t('ui.release') : bs.t === 'show' ? t('ui.seen') : t('ui.check'); const b = button(id, `big dock ${id ? 'go' : 'go wait'}`, lbl, tools); if (!id) { b.disabled = true; delete b.dataset.gaAction; } }
     if (ids.has('hint')) button('hint', 'ga-button tool', t(R.independent(S) ? 'ui.hintIndep' : 'ui.hint', { n: R.maxHint(S) - S.taskHint }), tools);
     button('listen', 'ga-button tool', t('ui.listen'), tools);
     if (on3d() && S.stage !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
@@ -403,7 +536,7 @@
   function speak(text) { if (muted || FAST || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; speechSynthesis.speak(u); } catch { /* sesli okuma yok */ } }
   function onStep(action) {
     const S = K.S; const id = action.id;
-    if (id === 'listen') { const T = R.task(S); speak(T.setup === 'student' && S.stage === 'setup' ? t('q.read') : qText(T.id)); }
+    if (id === 'listen') { const T = R.task(S); if (T.basic) { speak(qText(T.id)); relay(S.events); return; } speak(T.setup === 'student' && S.stage === 'setup' ? t('q.read') : qText(T.id)); }
     if (id.startsWith('why-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
     if (S.done && V3.api && V3.api.celebrate) V3.api.celebrate();
     if (/^f\d|^net|^tog-|^flip-/.test(id)) sfx.tick();
@@ -414,7 +547,11 @@
     if (id === 'eq-check') { if (S.stage === 'net') sfx.ok0(); else sfx.hmm0(); }
     if (/^(tile|eq-s|dir-)/.test(id)) sfx.tick();
     if (id === 'next' && S.masteredTasks.length > trophySeen) { trophySeen = S.masteredTasks.length; sfx.crowd(); }
-    if (id === 'run') { sfx.whistle(); sfx.slide(); if (S.result.ok) { sfx.ok(); sfx.crowd(); } else sfx.hmm(); }
+    if (id === 'run' && S.result) { sfx.whistle(); sfx.slide(); if (S.result.ok) { sfx.ok(); sfx.crowd(); } else sfx.hmm(); }
+    if (id === 'check' && S.result && S.result.basic) { if (S.result.ok) sfx.ok0(); else sfx.hmm0(); }
+    if (/^(r\d-|ef-|sort-|pick-|v=|v-|z-|pt\d|dir\d|ord-|s\d|a\d|w-)/.test(id)) sfx.tick();
+    if (id.startsWith('press-')) { tone(180, 0.25, 'triangle', 0.12, 0, 90); tone(520, 0.2, 'sine', 0.06, 0.55, 700); }
+    if (id.startsWith('hang-')) tone(420, 0.5, 'sine', 0.09, 0, 260);
     relay(S.events); save();
   }
   document.addEventListener('click', (e) => {
@@ -425,7 +562,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const S = K.S; if (!S || S.done) return;
-    const map = { ArrowRight: 'net-up', ArrowUp: 'net-up', ArrowLeft: 'net-down', ArrowDown: 'net-down', Enter: S.stage === 'net' || S.stage === 'find' ? 'run' : S.stage === 'result' ? (S.result.ok || R.independent(S) ? 'next' : 'retry') : null };
+    const map = { ArrowRight: 'net-up', ArrowUp: 'net-up', ArrowLeft: 'net-down', ArrowDown: 'net-down', Enter: S.stage === 'act' ? (K.api.legalActions().some((a) => a.id === 'run') ? 'run' : 'check') : S.stage === 'net' || S.stage === 'find' ? 'run' : S.stage === 'result' ? (S.result.ok || R.independent(S) ? 'next' : 'retry') : null };
     const id = map[e.key]; if (id && S.stage !== 'setup' && K.api.legalActions().some((a) => a.id === id)) { e.preventDefault(); K.api.step(id); }
   });
   function render() {

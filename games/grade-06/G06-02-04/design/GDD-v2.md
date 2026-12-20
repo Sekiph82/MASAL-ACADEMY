@@ -182,6 +182,28 @@ Ortak ilke: cevap yine dünyada eylem; hareket seviyelerinde **zaman şeridi** (
 - **L29 Kavram yanılgısı kapısı (onarım):** her kapı bir yanılgı iddiası taşır (net 0 → durur; kuvvet yönü = hareket yönü; zıt kuvvetler her zaman yok eder; sağ/sol farklı doğrultu; dengeleyici aynı yönde; kontrolsüz deney). Öğrenci karşı örneği **dünyada kurar**; kapı yalnız deney karşı örneği gösterince açılır. Yalnız ilgili hata kodu kaydı olan öğrenciye açılır (ERROR_TO_LEVEL), diğerleri atlar.
 
 ### Sıradaki adımlar
-1. L01–L08 (itme/çekme, etkiler, dinamometre, uygulama noktası, büyüklük, yön/doğrultu, ölçekli ok, şema) — her biri kendi dünya eylemiyle.
+1. ✓ L01–L08 kuruldu (adım 2b, aşağıda).
 2. Kapı: precheck + 2 profil Playwright + taze G6 incelemesi.
 3. L18–L29 kurulumu (başlangıç hızlı fizik genişlemesi önce birim testiyle).
+
+## Aşama 2 — adım 2b (temel seviyeler L01–L08, tasks.json 001–052, 2026-12-20)
+Ayrı bir "temel adım motoru" (`basics.js` → `KA_BASICS`) çekirdek döngüyü korur: görev = 1–3 **dünya adımı**; her adımda
+öğrenci dünyada bir şey kurar → BIRAK/Denetle → sonucu dünyada görür → yanlışsa hata kodu + neden; rehberli görevde
+yeniden dene, bağımsız görevde görev yanlış sayılır ve aynı türden özgün varyant (`{id}a{k}`) kuyruğa eklenir. Model görevlerde
+Ece adımı gösterir (`demo`), iddia görevlerinde dünya gözleminden sonra karar (claim), bağımsız görevlerde yöntem cümlesi (explain).
+
+| Seviye | İstasyon | Dünya eylemi | Dünyada görünen hata |
+|---|---|---|---|
+| L01 itme/çekme (001–006) | Buz pisti, robot + halat | Robotu sandığın bir yanına koy, İT ya da ÇEK; sandık kayar | Sandık lila bölgeden uzaklaşır (E_PP_DIR); duvar yüzünden robot değemez (E_PP_REACH); aynı yan (E_PP_POS) |
+| L02 etkiler (007–012) | Pist: top/araba + iz noktaları; tezgâh | Sağa/sola/yandan kuvvet seç, BIRAK; iz aralıkları açılır/sıklaşır/sapar. Sünger–hamur–yaya bas | Top hızlanır yerine yavaşlar vb. (E_EFF_*); hamur yassı kalır (E_SHAPE) |
+| L03 dinamometre (013–020) | Vinç: yaylı dinamometre, ölçek | Araç/birim seç, bölme oku (bölme × değer), ölçüm sınırı seç, sıfır ayarla, 3/6/9 N as | Yay kırmızı sınıra dayanır (E_CAPACITY); ibre 0'da değil (E_ZERO); bölme ≠ N (E_READ_DIV) |
+| L04 uygulama noktası (021–026) | Pist yakın plan kamera | Sandık yüzündeki noktaya dokun (kırmızı halka), ok yönünü seç | Ok yanlış yüzden başlar (E_POINT) / ters uç (E_DIR) |
+| L05 büyüklük (027–032) | Pist + tahta | Kuvvet kur (dinamometre + ok boyu), sırala, ölçekli ok çiz, 4 N çubuk say | Sandık seçilen robotun tersine kayar (E_MAG_CMP); çubuk oku örtmez (E_SCALE) |
+| L06 yön/doğrultu (033–040) | Kareli tahta | Ok ucunu sürükle; yön/doğrultu tanımla, sınıflandır; robot iddiası | Ok dik çizgide (E_DIR_LINE) / ters uç (E_DIR_WORD) |
+| L07 ölçekli ok (041–046) | Kareli tahta, `1 kare = s N` | Kare sayısı = kuvvet ÷ ölçek; iki ok; oku oku | Kare = N sanılır (E_SCALE_LEN), boy yanlış (E_LEN) |
+| L08 şema (047–052) | Tahta + pist | Yanlış oku düzelt → sandık düzeltilen şemaya göre koşar; eksik oku ekle; iki ölçek iddiası | Sandık yanlış şemaya göre yanlış yöne/hızda kayar (E_DIAG) |
+
+Kararlar: ölçüm/okuma görevleri sayı yazdırır ama değer **dünyadaki ölçekten** okunur (dinamometre ölçeği DOM'da
+ayrıca büyütülmüş, yalnız okuma aracı, cevap göstermez). Bağımsız görevde ipucu ustalığa sayılmaz; çözüm gösterilmez.
+Kamera: `p` (uygulama noktası yakın plan), `c` (vinç dinamometresi), `b` (tahta). Görev metinleri tasks.json ile birebir
+(`content-v2.js` senkron); dünya talimatı `intro.{id}`; alternatifler `vq.{id}a{k}` özgün metin.

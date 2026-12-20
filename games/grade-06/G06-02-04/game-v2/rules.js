@@ -6,6 +6,7 @@
 // tutamacını kur → zıt blokları eşle → bileşke okunu sürükle (ya da bilinmeyen kuvveti kur) → BIRAK.
 (() => {
   const GAME = 'G06-02-04';
+  const KB = window.KA_BASICS; // temel seviyeler L01–L08 (basics.js)
   const LV = (n) => `${GAME}-L${String(n).padStart(2, '0')}`;
   const MAXF = 20; const MAXN = 25; const MAXN_Y = 20; // tek kuvvet ≤ 20 N (kadran 0–20); bileşke tahmini ±25 / ±20
   const maxNet = (T) => (T.axis === 'y' ? MAXN_Y : MAXN);
@@ -103,7 +104,8 @@
     { id: '106', lv: 17, phase: 'transfer', mode: 'find', forces: [6, -10], unk: [1], goal: -4 },
   ].map((t) => ({ axis: 'x', setup: 'preset', pair: 'none', mode: 'net', ...t }));
   // varyantlar: bağımsız/aktarım görevinde yanlış → aynı türden farklı sayılı özgün görev (metin oyun içinde üretilir)
-  const ALTS = CORE.flatMap((t) => (t.alts || []).map((a, k) => ({ ...t, sols: undefined, init: undefined, ...a, id: `${t.id}a${k + 1}`, base: t.id, alt: true, variant: true, alts: undefined })));
+  const ALTS0 = CORE.flatMap((t) => (t.alts || []).map((a, k) => ({ ...t, sols: undefined, init: undefined, ...a, id: `${t.id}a${k + 1}`, base: t.id, alt: true, variant: true, alts: undefined })));
+  const ALTS = [...ALTS0, ...KB.ALTS];
   // Sınav: tasks.json seviye 30'daki özgün bağımsız ölçme görevlerinden tek sayısal cevaplı olanlar (MEB sorusu değil). Dünya sahnesi yok, ipucu yok.
   const EXAM = [
     { id: '184', axis: 'ew', forces: [18, -11], kind: 'pair' },
@@ -120,7 +122,7 @@
   ].map((e) => ({ ...e, phase: 'exam', exam: true, variant: true }));
   const lvT = (n) => ({ n, id: LV(n), phase: 'guided', titleKey: `lv.t${String(n).padStart(2, '0')}` });
   const LEVELS = [
-    lvT(9), lvT(10),
+    lvT(1), lvT(2), lvT(3), lvT(4), lvT(5), lvT(6), lvT(7), lvT(8), lvT(9), lvT(10),
     { n: 11, id: LV(11), phase: 'guided', title: 'Zıt yönlü kuvvet farkı', titleKey: 'lv.learn' },
     { n: 11, id: `${LV(11)}-B`, phase: 'independent', title: 'Zıt yönlü kuvvet farkı · Tek başına', titleKey: 'lv.indep' },
     lvT(12), lvT(13), lvT(14), lvT(15), lvT(16), lvT(17),
@@ -136,14 +138,15 @@
         EXAM.map((_, k) => EXAM[(k + off) % EXAM.length]).slice(0, EXAM.length - 1).forEach((e) => q.push({ ...e, li }));
       } else if (L.id === LV(11)) TASKS.filter((t) => !INDEPENDENT_IDS.has(t.id)).forEach((t) => q.push({ ...t, li }));
       else if (L.id === `${LV(11)}-B`) { const all = [...TASKS, ...VARIANTS]; pickPool(seed).forEach((id) => q.push({ ...all.find((t) => t.id === id), li })); }
-      else CORE.filter((t) => t.lv === L.n).forEach((t) => q.push({ ...t, li }));
+      else [...KB.TASKS, ...CORE].filter((t) => t.lv === L.n).forEach((t) => q.push({ ...t, li }));
     });
     return q;
   }
   // Hata kodları ve onarım seviyeleri (sınav raporu ve tekrar yönlendirmesi)
   const ERROR_TO_LEVEL = { E_OPP_ADD: LV(11), E_OPP_IGNORE: LV(11), E_OPP_CALC: LV(11), E_OPP_DIR: LV(6), E_UNBAL_START: LV(20),
     E_MULTI_CALC: LV(13), E_UNKNOWN: LV(17), E_BAL_ZERO: LV(18), E_SAME_SUB: LV(9), E_SAME_CALC: LV(9), E_FIND_SUM: LV(10), E_PICK: LV(10),
-    E_DESIGN_SAME: LV(15), E_DESIGN_ZERO: LV(15), E_ONLY_ONE: LV(15), E_BAL_SAME: LV(16), E_BAL_MAG: LV(16) };
+    E_DESIGN_SAME: LV(15), E_DESIGN_ZERO: LV(15), E_ONLY_ONE: LV(15), E_BAL_SAME: LV(16), E_BAL_MAG: LV(16),
+    ...Object.fromEntries(Object.entries(KB.ERR).map(([k, n]) => [k, LV(n)])) };
   const INDEPENDENT_IDS = new Set(['068', '070']);
   const INDEPENDENT = new Set(['independent', 'transfer', 'exam', 'assessment']);
   const MAX_VARIANTS = 3;
@@ -167,7 +170,7 @@
     return 'E_OPP_CALC';
   }
 
-  const small = (T) => Math.min(...sideSums(T.forces));
+  const small = (T) => (T.basic ? 0 : Math.min(...sideSums(T.forces)));
   const big = (T) => Math.max(...sideSums(T.forces));
   const eqOp = (T) => (small(T) === 0 ? '+' : '-');
   // kısmi görev denklem kartları: aynı yönlü □ + □ = □; zıt/çoklu □ − □ = □ (yön toplamları) — artan sıra, konum ipucu yok
@@ -181,6 +184,7 @@
     multi: { slots: { s1: ['sub', 'add'], s2: ['sum', 'diff'], dir: ['small', 'big'] }, ok: { s1: 'add', s2: 'diff', dir: 'big' }, code: (w) => (w.s1 !== 'add' ? 'E_MULTI_CALC' : w.s2 !== 'diff' ? 'E_OPP_ADD' : 'E_OPP_DIR') },
     find: { slots: { a: ['known', 'goal'], op: ['plus', 'minus'], b: ['goal', 'known'] }, ok: { a: 'goal', op: 'minus', b: 'known' }, code: (w) => (w.op === 'plus' ? 'E_FIND_SUM' : 'E_UNKNOWN') },
     bal: { slots: { mag: ['neq', 'eq'], dir: ['same', 'opp'] }, ok: { mag: 'eq', dir: 'opp' }, code: (w) => (w.dir !== 'opp' ? 'E_BAL_SAME' : 'E_BAL_MAG') },
+    ...KB.WHY,
   };
   function whyKind(T) {
     if (T.why) return T.why;
@@ -202,8 +206,24 @@
   const comboKey = (S, T) => T.unk.map((i) => sv(S, i)).filter((v) => v).sort((a, b) => a - b).join(',');
   function emit(S, ev) { S.events.push(ev); }
 
+  const bstep = (S, T = task(S)) => T.steps[S.b.si];
+  function basicReset(S, T) {
+    S.sg = []; S.vals = []; S.paired = true; S.pairs = 0; S.explained = false; S.claimed = false; S.combos = []; S.net = 0; S.result = null; S.taskHint = 0; S.taskWrong = false; S.lastError = null; S.tries = 0; S.sameTries = 0;
+    S.why = Object.fromEntries(Object.keys(WHY[whyKind(T)].slots).map((k) => [k, null])); S.eq = { s: [null, null, null], dir: 0 }; S.exam = { mag: '', dir: 0 };
+    S.b = { si: 0, st: KB.stepInit(T.steps[0]) }; S.stage = T.demo ? 'demo' : 'act';
+    S.feedback = { key: T.alt ? 'intro.alt' : `intro.${T.id}`, tone: 'info' };
+  }
+  /** Temel görevde adım bitti: sonraki adım → iddia → yöntem (bağımsız) → görev sonu. */
+  function basicAdvance(S, T) {
+    S.result = null;
+    if (S.b.si + 1 < T.steps.length) { S.b.si += 1; S.b.st = KB.stepInit(bstep(S, T)); S.stage = 'act'; S.feedback = { key: `step.b.${T.base || T.id}.${S.b.si}`, tone: 'info' }; return; }
+    if (T.claim && !S.claimed) { S.stage = 'claim'; S.feedback = { key: `claim.${T.base || T.id}.q`, tone: 'info' }; return; }
+    if (independent(S) && !S.explained) { S.stage = 'explain'; S.feedback = { key: 'fb.explain', tone: 'info' }; return; }
+    finishTask(S);
+  }
   function resetTask(S) {
-    const T = task(S);
+    const T = task(S); S.b = null;
+    if (T.basic) return basicReset(S, T);
     S.sg = T.forces.map((f, i) => (T.init ? Math.sign(T.init[i]) || 1 : T.flip ? 1 : Math.sign(f) || 1));
     if (isFind(T)) S.vals = T.forces.map((f, i) => (!T.unk.includes(i) ? Math.abs(f) : T.init ? Math.abs(T.init[i]) : T.flip ? Math.abs(f) : 0));
     else S.vals = T.forces.map((f, i) => (T.from ? Math.abs(T.from[i]) : T.setup === 'student' ? 0 : Math.abs(f)));
@@ -266,7 +286,8 @@
     S.done = true; S.feedback = { key: S.mastered ? 'ending.mastered' : 'ending.practice', tone: S.mastered ? 'ok' : 'info' };
   }
 
-  const DECISIVE = new Set(['set', 'pair', 'net', 'release', 'why', 'eq', 'exam', 'claim']);
+  const DECISIVE = new Set(['set', 'pair', 'net', 'release', 'why', 'eq', 'exam', 'claim', 'check']);
+  const okVars = (s, st) => ({ n: st.v != null && !Array.isArray(st.v) ? st.v : '', ans: s.div != null ? s.div * s.per : s.n != null && s.unit ? s.n / s.unit : '', div: s.div ?? '', per: s.per ?? '', mode: st.r ? st.r[0].mode : '' });
   /** Doğru çözüme götüren eylemler (tanık, etiketler, testler). */
   function goodActions(S) {
     const good = new Set(); if (S.done) return good;
@@ -274,6 +295,7 @@
     if (S.stage === 'setup') { const i = S.vals.findIndex((v, k) => v !== Math.abs(T.forces[k])); good.add(`f${i}=${Math.abs(T.forces[i])}`); }
     else if (S.stage === 'pair') good.add('link');
     else if (S.stage === 'demo') good.add('demo');
+    else if (S.stage === 'act') good.add(KB.good(bstep(S, T), S.b.st));
     else if (S.stage === 'find') {
       const sol = sols(T).find((x) => !S.combos.includes(T.unk.map((i) => x[i]).filter((v) => v).sort((a, b) => a - b).join(','))) || sols(T)[0];
       const i = T.unk.find((k) => sv(S, k) !== sol[k] && !(T.flip && sv(S, k) === sol[k]));
@@ -320,6 +342,7 @@
           acts.push({ id: 'run', type: 'release' });
         }
         if (S.stage === 'demo') acts.push({ id: 'demo', type: 'pair' });
+        if (S.stage === 'act') acts.push(...KB.actions(bstep(S, T), S.b.st));
         if (S.stage === 'pair' || (S.stage === 'net' && !S.paired && pairOpen(S))) {
           acts.push({ id: 'link', type: 'pair' }, { id: 'link-same-0', type: 'pair', drag: true }, { id: 'link-same-1', type: 'pair', drag: true });
           if (S.pairs >= 2 && !independent(S)) acts.push({ id: 'pair-rest', type: 'pair' });
@@ -356,8 +379,38 @@
       if (id === 'hint') {
         S.taskHint += 1; S.hintsUsed += 1;
         emit(S, { type: 'hint_used', payload: { levelId: level(S).id, taskId: T.id, hintLevel: Math.min(3, S.taskHint) } });
+        if (T.basic) { S.feedback = { key: `hint.b.${T.why}.${Math.min(S.taskHint, 3)}`, tone: 'hint' }; return; }
         const hk = whyKind(T); const sub = (S.stage === 'net' || S.stage === 'find') && !['opp', 'find'].includes(hk) ? `.${hk}` : '';
         S.feedback = { key: `hint.${S.stage}${sub}.${Math.min(S.taskHint, 3)}`, tone: 'hint' };
+        return;
+      }
+      if (T.basic && S.stage === 'demo' && id === 'demo') { KB.demoFill(bstep(S, T), S.b.st); S.stage = 'act'; S.feedback = { key: `demo.b.${T.id}`, tone: 'info' }; return; }
+      if (T.basic && S.stage === 'act') {
+        const s = bstep(S, T); const st = S.b.st;
+        if (KB.select(s, st, id)) {
+          if (KB.auto(s) && KB.autoDone(s, st)) { basicAdvance(S, T); return; }
+          S.feedback = { key: KB.auto(s) ? `fb.b.${s.t}.${id}` : `fb.b.${s.t}.set`, tone: 'info', vars: { n: st.v != null && !Array.isArray(st.v) ? st.v : '' } }; return;
+        }
+        if ((id === 'run' || id === 'check') && KB.ready(s, st)) {
+          const r = KB.evaluate(s, st); S.tries += 1;
+          if (s.t !== 'show') attempt(S, r.ok, r.code, r.resp, `${s.t}${S.b.si}`);
+          if (s.t === 'show') { basicAdvance(S, T); return; }
+          S.result = { ok: r.ok, code: r.code, basic: true, si: S.b.si, step: s.t, tok: S.served * 10 + S.tries, snap: JSON.parse(JSON.stringify(st)) };
+          if (r.ok && s.combos) st.combos.push(st.r[0].mode);
+          S.stage = 'result';
+          const more = s.combos && r.ok && st.combos.length < s.combos;
+          S.feedback = r.ok ? { key: more ? 'fb.b.comboMore' : `ok.b.${s.t}`, tone: 'ok', vars: okVars(s, st) } : { key: `err.${r.code}`, tone: 'warn', vars: okVars(s, st), more: independent(S) ? 'fb.indepWrong' : 'fb.b.retry' };
+          return;
+        }
+        return;
+      }
+      if (T.basic && S.stage === 'result') {
+        const s = bstep(S, T); const st = S.b.st;
+        if (id === 'retry' && !S.result.ok) { S.result = null; S.stage = 'act'; S.feedback = { key: 'fb.b.retry', tone: 'hint' }; return; }
+        if (id === 'next' && (S.result.ok || independent(S))) {
+          if (S.result.ok && s.combos && st.combos.length < s.combos) { S.b.st = { ...KB.stepInit(s), combos: st.combos }; S.result = null; S.stage = 'act'; S.feedback = { key: 'fb.b.comboNext', tone: 'info' }; return; }
+          return basicAdvance(S, T);
+        }
         return;
       }
       if (S.stage === 'find') {
@@ -461,7 +514,7 @@
         const o = id.slice(6); const ok = o === T.claim.ok; const code = ok ? null : T.claim.code;
         attempt(S, ok, code, o, 'claim');
         S.feedback = { key: `claim.${T.base || T.id}.${ok ? 'ok' : 'no'}`, tone: ok ? 'ok' : 'warn' };
-        if (ok || independent(S)) { S.claimed = true; return finishTask(S); }
+        if (ok || independent(S)) { S.claimed = true; if (T.basic && independent(S) && !S.explained) { S.stage = 'explain'; S.feedback = { key: ok ? `claim.${T.base || T.id}.ok` : `claim.${T.base || T.id}.no`, tone: ok ? 'ok' : 'warn', more: 'fb.explain' }; return; } return finishTask(S); }
         return; // rehberli: açıklamayı oku, yeniden seç
       }
       if (S.stage === 'exam') {
@@ -499,7 +552,7 @@
       if (!DECISIVE.has(kind)) return [];
       return [`K1:${goodActions(S).has(a.id) ? 'follow' : 'violate'}`];
     },
-    goodActions, classify, answer, simulate, netOf, sideSums, whyKind, WHY, eqOp,
+    goodActions, classify, answer, KB, bstep, simulate, netOf, sideSums, whyKind, WHY, eqOp,
     solve(S0, limit = 8000) {
       const S = JSON.parse(JSON.stringify(S0)); const out = [];
       while (!S.done && out.length < limit) {

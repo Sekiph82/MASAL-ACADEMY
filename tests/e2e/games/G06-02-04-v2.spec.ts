@@ -6,7 +6,7 @@ const URL = '/games/grade-06/G06-02-04/game-v2/index.html';
 const ready = (page: any) => page.waitForFunction(() => { const g = (window as any).__KA2__; return g && (g.reason() || g.stats()?.loaded); }, null, { timeout: 60_000 });
 
 test('3D yüklenir; her aşamada tüm düğme hedefleri ≥48 px, ekranda ve örtülmemiş; tanık oyunu bitirir', async ({ page }) => {
-  test.setTimeout(300_000); // 10 seviye + sınav: tam tanık yolu
+  test.setTimeout(900_000); // 18 seviye + sınav: tam tanık yolu (temel seviyeler L01–L08 dahil)
   await page.goto(`${URL}?seed=1&fast`); await ready(page);
   expect(await page.evaluate(() => (window as any).__KA2__.view())).toBe('3d');
   const problems = await page.evaluate(async () => {
@@ -18,8 +18,9 @@ test('3D yüklenir; her aşamada tüm düğme hedefleri ≥48 px, ekranda ve ör
         seen.add(key); await tick();
         for (const a of G.legalActions()) {
           if (a.idle || a.drag) continue;
-          const el = document.querySelector(`[data-ga-action="${a.id}"]`) as HTMLElement | null;
+          let el = document.querySelector(`[data-ga-action="${a.id}"]`) as HTMLElement | null;
           if (!el) { out.push(`${key} ${a.id}: düğme yok`); continue; }
+          if (el.closest('#notebook')) { el.scrollIntoView({ block: 'nearest' }); await tick(); el = document.querySelector(`[data-ga-action="${a.id}"]`) as HTMLElement; } // defter kaydırılabilir (dokunmatikte kaydırma gerçek eylem)
           const r = el.getBoundingClientRect();
           if (r.width < 47.5 || r.height < 47.5) out.push(`${key} ${a.id}: küçük ${Math.round(r.width)}×${Math.round(r.height)}`);
           const x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -118,15 +119,40 @@ test('2D yedek (WebGL yok) oyunu bitirir; ses düğmesi ve reduced-motion', asyn
 });
 
 test('çekirdek bileşke seviyeleri: uç uca, hedef çerçeve, çoklu kuvvet, dengeleyici, iddia (kanıt görüntüleri)', async ({ page }, info) => {
-  test.setTimeout(240_000);
+  test.setTimeout(360_000);
   const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true });
   await page.goto(`${URL}?seed=1`); await ready(page); const P = info.project.name;
   const to = (id: string, stage: string, extra: string[] = []) => page.evaluate(({ id, stage, extra }) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0;
-    while (!(G.state().queue[G.state().ti].id === id && G.state().stage === stage) && !G.state().done && g++ < 2000) G.step([...R.goodActions(G.state())][0]); for (const a of extra) G.step(a); return G.state().stage; }, { id, stage, extra });
+    while (!(G.state().queue[G.state().ti].id === id && G.state().stage === stage) && !G.state().done && g++ < 5000) G.step([...R.goodActions(G.state())][0]); for (const a of extra) G.step(a); return G.state().stage; }, { id, stage, extra });
   for (const [name, id, stage, extra] of [['9-same-dir', '053', 'net', ['net=7']], ['10-find-wrong', '060', 'find', ['f1=20', 'run']], ['12-claim', '075', 'claim', []], ['13-multi-pair', '079', 'pair', []], ['14-equiv-model', '083', 'demo', []], ['16-balance', '097', 'find', ['f1=-6']]] as [string, string, string, string[]][]) {
     expect(await to(id, stage, extra)).not.toBe('');
     await page.waitForTimeout(stage === 'find' && extra.includes('run') ? 8000 : 4500);
     await page.screenshot({ path: `${dir}/${P}-${name}.png` });
   }
   const fb = await page.evaluate(() => (window as any).__GA__.state().stage); expect(fb).toBe('find');
+});
+
+test('temel seviyeler L01–L08: itme/çekme, etkiler, dinamometre, uygulama noktası, büyüklük, yön, ölçekli ok, şema (kanıt görüntüleri)', async ({ page }, info) => {
+  test.setTimeout(420_000);
+  const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true });
+  await page.goto(`${URL}?seed=1`); await ready(page); const P = info.project.name;
+  const to = (id: string, stage: string, extra: string[] = []) => page.evaluate(({ id, stage, extra }) => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0;
+    while (!(G.state().queue[G.state().ti].id === id && G.state().stage === stage) && !G.state().done && g++ < 3000) G.step([...R.goodActions(G.state())][0]); for (const a of extra) G.step(a); return G.state(); }, { id, stage, extra });
+  const shots: [string, string, string, string[], string | null][] = [
+    ['b01-pull-wrong', '002', 'act', ['r0-side-R', 'r0-mode-pull', 'run'], 'E_PP_DIR'],
+    ['b02-side-force', '011', 'act', ['ef-Z', 'run'], null],
+    ['b03-read-div', '016', 'act', ['v=5', 'check'], 'E_READ_DIV'],
+    ['b03-capacity', '018', 'act', ['pick-c10', 'run'], 'E_CAPACITY'],
+    ['b04-point', '022', 'act', ['pt0-L'], null],
+    ['b05-order', '029', 'act', ['ord-2'], null],
+    ['b06-describe', '040', 'act', [], null],
+    ['b07-scale-arrow', '042', 'act', ['a0=L10', 'check'], 'E_SCALE_LEN'],
+    ['b08-fix-diagram', '048', 'act', ['a1=R8', 'run'], null],
+  ];
+  for (const [name, id, stage, extra, code] of shots) {
+    const S = await to(id, stage, extra); expect(S.queue[S.ti].id).toBe(id);
+    if (code) expect(S.result && S.result.code).toBe(code);
+    await page.waitForTimeout(extra.includes('run') ? 5000 : 2500);
+    await page.screenshot({ path: `${dir}/${P}-${name}.png` });
+  }
 });

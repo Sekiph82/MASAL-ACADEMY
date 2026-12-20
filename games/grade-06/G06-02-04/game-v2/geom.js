@@ -16,7 +16,8 @@ export function slot(m, i, s = sgn(m.forces[i].sign)) {
 /** Dünya noktası (bağımsız fonksiyon: 2D yedek de aynı geometriyi kullanır).
  *  kind: app|tip|gauge|side|net|netbase|target|targetbase|crate|weight. v: tip/net/target için değer (serbest yönlü kuvvette işaretli). */
 export function worldPoint(m, kind, i = 0, v = null, d = 0) {
-  const ax = m.axis; const C = GEOM.crate[ax]; const S = ax === 'x' ? GEOM.SX : GEOM.SY;
+  if (kind.startsWith('b.')) return basicPoint(m, kind, i, v);
+  const ax = m.axis === 'b' ? 'x' : m.axis; const C = GEOM.crate[ax]; const S = ax === 'x' ? GEOM.SX : GEOM.SY;
   const c = [C.c[0] + (ax === 'x' ? d : 0), C.c[1] + (ax === 'y' ? d : 0), C.c[2]];
   const along = (p, s, n) => (ax === 'x' ? [p[0] + s * n * S, p[1], p[2]] : [p[0], p[1] + s * n * S, p[2]]);
   const face = (s) => (ax === 'x' ? [c[0] + s * C.h, c[1] + 0.12, c[2]] : [c[0], c[1] + s * C.h, c[2]]);
@@ -39,4 +40,57 @@ export function worldPoint(m, kind, i = 0, v = null, d = 0) {
     return along(base, 1, n);
   }
   return c;
+}
+
+// ---------------------------------------------------------------- temel seviyeler L01–L08: istasyon geometrisi
+// Şema tahtası: pistin arkasında dikey yeşil tahta; ızgara noktası (gx, gy) → dünya. Kare = 1 ölçek birimi.
+export const BOARD = { c: [0, 3.3, -1.75], cell: 0.34, cols: 20, rows: 12 };
+export const gridPoint = (gx, gy) => [BOARD.c[0] - (BOARD.cols * BOARD.cell) / 2 + gx * BOARD.cell, BOARD.c[1] - (BOARD.rows * BOARD.cell) / 2 + gy * BOARD.cell, BOARD.c[2] + 0.09];
+export const DV = { R: [1, 0], L: [-1, 0], U: [0, 1], D: [0, -1] };
+/** Tahtada gösterilen okların yerleşimi: kurulacak oklar (arrow adımı) ve gösterim okları (show/sort/words). */
+export function boardArrows(s) {
+  if (!s) return [];
+  if (s.t === 'arrow') {
+    const n = s.arrows.length;
+    return s.arrows.map((A, j) => {
+      const row = n === 1 ? 6 : j ? 3 : 9;
+      if (s.pts) return { start: null, pts: { L: [8, 6], R: [12, 6] } };
+      if (A.init || s.eqopp || A.fixed) return { start: [A.fixed || A.init ? 4 : 10, row] };
+      const d = A.ok.d; return { start: d === 'R' ? [3, row] : d === 'L' ? [17, row] : d === 'U' ? [10, 0] : [10, 12] };
+    });
+  }
+  if (s.t === 'count') return [{ start: [2, 7], d: 'R', len: s.n }];
+  if (s.t === 'num' && s.board) return [{ start: s.board.d === 'U' ? [10, 1] : [4, 6], d: s.board.d, len: s.board.len }];
+  if (s.show) {
+    const P = s.show.length === 1 ? [[6, 6]] : s.show.length === 2 ? [[4, 8], [4, 4]] : [[3, 9], [13, 7], [8, 3], [17, 2]];
+    return s.show.map((d, j) => ({ start: s.show.length === 2 && !s.lens?.[1] ? P[j] : d === 'L' ? [P[j][0] + 6, P[j][1]] : d === 'D' ? [P[j][0], P[j][1] + 5] : P[j], d, len: (s.lens && s.lens[j]) || 4 }));
+  }
+  if (s.t === 'sort' && s.arrows) { const P = [[3, 8], [12, 8], [3, 3], [12, 3]]; return s.items.map((d, j) => ({ start: d === 'L' ? [P[j][0] + 5, P[j][1]] : d === 'D' ? [P[j][0] + 2, P[j][1] + 3] : P[j], d, len: 4 })); }
+  return [];
+}
+const BENCH_X = [-1.5, 0, 1.5];
+const DYN_X = (m) => (m.basic && m.basic.s && m.basic.s.caps ? [-0.75, 0, 0.75] : [0]);
+/** Temel istasyon noktaları (DOM hedefleri ve 3D aynı noktayı kullanır). */
+export function basicPoint(m, kind, i = 0, v = null) {
+  const C = GEOM.crate.x; const c = C.c; const h = C.h;
+  switch (kind) {
+    case 'b.crate': return c;
+    case 'b.obj': { const sb = m.basic && m.basic.s; const x = sb && sb.goal === 'start' ? -2 : -(Math.sign(sb && sb.v0) || 1) * 3.2; return [x, 0.6, c[2]]; }
+    case 'b.face': return { L: [c[0] - h, c[1], c[2]], R: [c[0] + h, c[1], c[2]], T: [c[0], c[1] + h, c[2]], C: c }[v || 'C'];
+    case 'b.rob': return [c[0] + (v === 'L' ? -1 : 1) * (1.6 + i * 0.25), 0.9, c[2] + (i ? 0.5 : 0)];
+    case 'b.zone': return [c[0] + (v || 1) * 4.6, 0.05, c[2]];
+    case 'b.bench': return [BENCH_X[i], 1.25, c[2]];
+    case 'b.dyn': { const X = DYN_X(m); return [X[i] ?? 0, 6.2, GEOM.CRANE_Z + 0.35]; }
+    case 'b.tool': return [-1.8 + i * 1.2, 2.95, GEOM.CRANE_Z + 1.6];
+    case 'b.grid': return gridPoint(i, v);
+    case 'b.board': return [BOARD.c[0], BOARD.c[1] - (BOARD.rows * BOARD.cell) / 2 - 0.25, BOARD.c[2] + 0.1];
+    case 'b.btip': case 'b.bstart': {
+      const L = boardArrows(m.basic && m.basic.s)[i]; if (!L) return gridPoint(10, 6);
+      const B0 = m.basic.state; const st = B0 && B0.a ? B0.a[i] : null; const start = L.start || (st && st.pt ? L.pts[st.pt] : [10, 6]);
+      if (kind === 'b.bstart') return gridPoint(...start);
+      const d = v ? v[0] : (st && st.d) || L.d || 'R'; const len = v ? +v.slice(1) : st ? st.len : L.len || 0; const [dx, dy] = DV[d];
+      return gridPoint(start[0] + dx * len, start[1] + dy * len);
+    }
+    default: return c;
+  }
 }

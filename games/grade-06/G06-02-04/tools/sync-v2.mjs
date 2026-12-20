@@ -1,4 +1,4 @@
-// content/v9/science/force-arena/tasks.json → game-v2/content-v2.js (çekirdek bileşke seviyeleri 9–17 + sınav). Elle kopya yok; birim testi eşitliği denetler.
+// content/v9/science/force-arena/tasks.json → game-v2/content-v2.js (temel 1–8 + çekirdek bileşke 9–17 + sınav). Elle kopya yok; birim testi eşitliği denetler.
 // Kullanım: node games/grade-06/G06-02-04/tools/sync-v2.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,7 @@ const root = join(here, '..', '..', '..', '..');
 const C = JSON.parse(readFileSync(join(root, 'content', 'v9', 'science', 'force-arena', 'tasks.json'), 'utf8'));
 const LEVEL = 11;
 const lv = C.levels.find((l) => l.level === LEVEL);
-const LEVELS = [9, 10, 11, 12, 13, 14, 15, 16, 17];
+const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 const levels = Object.fromEntries(LEVELS.map((n) => { const l = C.levels.find((x) => x.level === n); return [n, { title: l.title, taskIds: l.taskIds }]; }));
 const ids = new Set(LEVELS.flatMap((n) => levels[n].taskIds));
 const tasks = Object.fromEntries(C.tasks.filter((t) => ids.has(t.id)).map((t) => [t.id, { question: t.question, solution: t.solution, skill: t.skill, source: t.source }]));
