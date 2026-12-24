@@ -74,8 +74,16 @@
       if (!ready || !dur(ms)) { n.x = x; n.y = y; return; }
       n.tween = sc.tweens.add({ targets: n, x, y, duration: ms, ease });
     }
-    function add(id, { sp, r, x, y, physical, pop = false, fall = false }) {
-      const n = { id, sp, r, x, y, physical, grow: 1, squash: 0, sel: false, ph: Math.random() * 6 };
+    // Manav meyveyi kenardan atar: yay çizip kasaya iner, sonra fizik devralır.
+    function toss(id, x, y, ms = 420) {
+      const n = nodes.get(id); if (!n) return; setPhysical(id, false); n.tween?.stop(); n.tween = null;
+      if (!ready || !dur(ms)) { n.x = x; n.y = y; setPhysical(id, true); return; }
+      const x0 = n.x, y0 = n.y, k = { t: 0 }; n.flying = true;
+      n.tween = sc.tweens.add({ targets: k, t: 1, duration: ms, onUpdate: () => { n.x = x0 + (x - x0) * k.t; n.y = y0 + (y - y0) * k.t - Math.sin(Math.PI * k.t) * 90; }, onComplete: () => { n.flying = false; if (nodes.get(id) === n) setPhysical(id, true); } });
+    }
+    const touching = (a, b) => { const p = nodes.get(a), q = nodes.get(b); return !!p && !!q && Math.hypot(p.x - q.x, p.y - q.y) <= p.r + q.r + 10; };
+    function add(id, { sp, r, x, y, physical, pop = false, fall = false, gold = false }) {
+      const n = { id, sp, r, x, y, physical, grow: 1, squash: 0, sel: false, gold, spark: 0, ph: Math.random() * 6 };
       nodes.set(id, n); build(n);
       if (ready && !reduced && pop) { n.grow = 0.35; sc.tweens.add({ targets: n, grow: 1, duration: 420, ease: 'Back.easeOut' }); }
       if (ready && !reduced && fall && !physical) { n.y = y - 70; n.tween = sc.tweens.add({ targets: n, y, duration: 380, ease: 'Bounce.easeOut' }); }
@@ -109,7 +117,8 @@
         const k = n.base * n.grow * (n.sel ? 1.07 : 1), tilt = n.body ? Math.max(-10, Math.min(10, n.body.velocity.x * 4)) : 0;
         n.img.setPosition(n.x, n.y + lift).setScale(k * (1 + sq + breathe), k * (1 - sq - breathe)).setAngle(n.img.angle + (tilt - n.img.angle) * 0.15);
         n.shadow.setPosition(n.x, n.y + n.r * 0.92).setDisplaySize(n.r * 1.7 * n.grow, n.r * 0.42 * n.grow);
-        n.glow.setVisible(n.sel).setPosition(n.x, n.y + lift).setScale((n.r * 3.4) / 256);
+        n.glow.setVisible(n.sel || n.gold).setTint(n.sel ? 0xfff1a0 : 0xffc21f).setPosition(n.x, n.y + lift).setScale((n.r * (n.sel ? 3.4 : 3)) / 256);
+        if (n.gold && !reduced && !low() && (n.spark += delta) > 420) { n.spark = 0; stars.explode(2, n.x + (Math.random() - 0.5) * n.r * 1.6, n.y - n.r * 0.7); }
       }
       onFrame();
       if (auto && !low() && document.visibilityState === 'visible') {
@@ -118,9 +127,9 @@
       }
     }
     function set(q, byAuto) { if (q === quality) return; quality = q; if (ready) { if (low() || reduced) air.stop(); else air.start(); draw(); } onQuality(q, byAuto); }
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent, width: innerWidth, height: innerHeight, backgroundColor: '#8fc6cf', banner: false, audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, scale: { mode: Phaser.Scale.NONE }, physics: { default: 'matter', matter: { gravity: { y: 1.35 }, enableSleeping: true, debug: false } }, render: { antialias: true }, scene: { preload, create, update } });
+    const game = new Phaser.Game({ type: Phaser.AUTO, parent, width: innerWidth, height: innerHeight, backgroundColor: '#8fc6cf', banner: false, audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, scale: { mode: Phaser.Scale.NONE }, physics: { default: 'matter', matter: { gravity: { y: 1.5 }, enableSleeping: true, debug: false } }, render: { antialias: true }, scene: { preload, create, update } });
     return {
-      nodes, add, remove, moveTo, setPhysical, burst, nudge,
+      nodes, add, remove, moveTo, setPhysical, burst, nudge, toss, touching,
       has: (id) => nodes.has(id), get: (id) => nodes.get(id),
       select(id) { for (const n of nodes.values()) n.sel = n.id === id; },
       resize(rect) { crate = rect; draw(); },

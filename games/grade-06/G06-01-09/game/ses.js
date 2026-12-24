@@ -37,6 +37,8 @@
       while (next < ctx.currentTime + 0.5) { const at = next - ctx.currentTime, d = TUNE[beat % 32]; if (d !== null) pluck(deg(d), at, 0.045); if (beat % 8 === 0) tone(hz(deg([0, 3, -2, 1][(beat / 8) % 4]) - 12), at, 1.8, 0.045); beat++; next += 0.26; }
     }
     return {
+      // Zincirde her halka bir basamak daha yükselir.
+      chain(k) { if (captions.chain && captionEl) captionEl.textContent = captions.chain; if (!open() || ctx.state === 'closed') return; S.merge(); [0, 2, 4].forEach((d, i) => pluck(12 + deg(d + k * 3), 0.18 + i * 0.06, 0.22)); },
       play(n) { if (captions[n] && captionEl) captionEl.textContent = captions[n]; if (open() && ctx.state !== 'closed') S[n]?.(); },
       mute(v) { muted = !!v; if (ctx) { if (muted) ctx.suspend(); else ctx.resume(); } }, music(v) { music = !!v; },
       run(v) { live = v; if (v && open() && !timer) timer = setInterval(tick, 150); if (!v && timer) { clearInterval(timer); timer = null; } },

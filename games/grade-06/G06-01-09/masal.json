@@ -6,10 +6,9 @@
   "entry": "games/G06-01-09/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM 2026-2027 Matematik s.74: MAT.6.1.5 (ondalık basamak değerlerini onluk, yüzlük, binlik kesirlerle ilişkilendirme) ana hedeftir. MAT.6.1.7'nin yalnız ondalık toplama kullanan gerçek yaşam parçası (eş ağırlıkları ikiye katlama, sepet toplamı) işlenir; yüzde ve çıkarma, çarpma, bölme bu oyunda yoktur. Öğretmen onayı bekliyor.",
+  "curriculumNote": "TYMM 2026-2027 Matematik s.74: hedef yalnız MAT.6.1.5 (ondalık basamak değerlerini onluk, yüzlük, binlik kesirlerle ilişkilendirme). MAT.6.1.7'ye yalnız değinilir (eş ağırlıkları ikiye katlama ve sepet toplamı; yüzde, çıkarma, çarpma, bölme ve dört işlem problemi yok); bu oyun onu karşıladığını iddia etmez. Öğretmen onayı bekliyor.",
   "outcomeIds": [
-    "G6-MAT-5",
-    "G6-MAT-7"
+    "G6-MAT-5"
   ],
   "levels": [
     {
@@ -17,8 +16,7 @@
       "title": "Tezgâh açılıyor",
       "phase": "model",
       "outcomeIds": [
-        "G6-MAT-5",
-        "G6-MAT-7"
+        "G6-MAT-5"
       ],
       "errorCodes": [
         "E_PLACE",
@@ -31,8 +29,7 @@
       "title": "Başka yazılışlar",
       "phase": "guided",
       "outcomeIds": [
-        "G6-MAT-5",
-        "G6-MAT-7"
+        "G6-MAT-5"
       ],
       "errorCodes": [
         "E_PLACE",
@@ -45,8 +42,7 @@
       "title": "Tezgâh sende",
       "phase": "independent",
       "outcomeIds": [
-        "G6-MAT-5",
-        "G6-MAT-7"
+        "G6-MAT-5"
       ],
       "errorCodes": [
         "E_PLACE",
@@ -56,11 +52,10 @@
     },
     {
       "levelId": "G06-01-09-L04",
-      "title": "Sepet siparişi",
+      "title": "Akşam pazarı",
       "phase": "transfer",
       "outcomeIds": [
-        "G6-MAT-5",
-        "G6-MAT-7"
+        "G6-MAT-5"
       ],
       "errorCodes": [
         "E_PLACE",

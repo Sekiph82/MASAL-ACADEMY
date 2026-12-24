@@ -1,31 +1,33 @@
 # Süpermarket (G06-01-09): kısa tasarım
 
 ## Hayal
-Mahalle pazarında bir meyve tezgâhı. Meyvelerin yüzü ve ağırlık etiketi var. Müşteri bir ağırlık ister; oyuncu manavın yanında, aynı ağırlıktaki meyveleri birleştirip o ağırlığı yapar ve teraziye koyar. Manav ve dört müşteri özgün karakterdir.
+Mahalle pazarında dolu bir meyve kasası. Manav sıradaki meyveyi kenardan atar; dört müşteri (Rıza Amca, Elif Abla, Can, Nermin Teyze) kendi nedeniyle bir ağırlık ister. Son bölüm süresiz bir akşam pazarı kuyruğu.
 
 ## 30 saniyelik döngü
-Siparişi oku → kasada eş ağırlıklı iki meyve bul (yazılışları farklı) → birine, sonra eşine dokun (ya da sürükle) → şap diye birleşir, ağırlık iki katı → istenen oldu mu teraziye koy → müşteri sevinir, yenisi gelir. Arada havadaki meyveyi eşinin üstüne bırakmak ya da kasaya saklamak.
+Siparişi oku → kasada (12-18 meyve) eşit iki ağırlık bul → ikisini göster, birleşsin → yeni meyve eşit birine değiyorsa zincirle o da erir → istenen ağırlık doğunca teraziye koy. Sıradaki meyve görünür; nereye atılacağı zinciri belirler. Altın meyve eriyince manav kasada yer açar.
 
 ## Bilgi ana eylemi nasıl yönetir
-Birleşme temasla olmaz; iki meyveyi oyuncu gösterir ve yalnız ağırlıklar eşitse birleşir. Eşitliği görmek için basamak değerini bilmek gerekir (0,3 = 0,30 = 3/10; 0,03 değil). Rastgele bırakmak hiçbir şey birleştirmez.
+- Birleşmeyi yalnız oyuncu başlatır ve yalnız eşit ağırlıkta olur. Zincir yalnız doğru birleşmeden sonra, yalnız değen eşit meyvede olur; ödüldür, kanıt sayılmaz.
+- Cins ve boy her bölümde ağırlıktan bağımsız rastgeledir.
+- Sipariş geldiğinde o ağırlıkta hazır meyve yoktur; yanlış tartıda ya da sepette müşteri başka ağırlık ister. Meyveleri tek tek denemek satış yaptırmaz (testle doğrulanır).
 
 ## Öğretim sırası
-1. L1 model: kart (basamak tablosu), seçilen meyvenin tablosu tahtada, boy ağırlığa göre.
-2. L2 yardımlı: kesir, söz, yüzlük kart; tablo yalnız “İpucu” ile.
-3. L3 bağımsız: boylar eşit, meyve cinsi rastgele, ipucu yok, binde birlikler.
-4. L4 aktarım: tek meyve yetmez; birkaç meyve teraziye konur, zile basılana kadar toplam görünmez (“3 onda + 5 binde” = 0,305).
+1. L1 model: basamak tablosu kartı; seçilen meyvenin tablosu tahtada.
+2. L2 yardımlı: kesir, söz, 150 px yüzlük kart; tablo yalnız “İpucu” ile.
+3. L3 bağımsız: ipucu yok, binde birlikler; geçmek için 4 müşterinin 3'ü ilk denemede ve en çok 3 yanlış.
+4. L4 aktarım: tek meyve yetmez; birkaç meyve teraziye konur, zile basılana kadar toplam görünmez.
 
 ## Yanlışta dünya ne gösterir
 | Hata | Ne olur |
 |---|---|
-| E_PLACE (0,3 ile 0,03) | Meyveler seker, etiketler sallanır, tahtada iki sayının basamakları alt alta; yardımlı bölümlerde başka bir örnek |
-| E_OTHER | Seker, tablo ve sözle okunuş |
-| E_PART (yarım parçayı tartıya koymak) | Terazi kabul etmez; “bu daha bir parça” |
-| E_SUM (sepet) | Meyveler kasaya döner, tahtada alt alta toplama |
-Bağımsız bölümlerde hatalı müşteriden sonra başka ağırlıklı yeni müşteri eklenir.
+| E_PLACE (0,3 ile 0,03) | Meyveler seker ya da terazi reddeder; iki sayının basamakları alt alta |
+| E_OTHER | Aynı tablo ve sözle okunuş |
+| E_PART (parçayı tartıya koymak) | “Bu daha bir parça” |
+| E_SUM (sepet) | Meyveler tezgâha döner, alt alta toplama |
+Yanlış tartıdan sonra müşteri başka bir ağırlık ister.
 
 ## Kaynaktan (Phaser "Fruit Merge", MIT kod) korunan ve değişen
-Korunan: kasaya düşen yuvarlak meyveler, Matter fiziği, yuvarlanma ve sıkışma, birleşme patlaması, büyüyen meyve. Değişen: temasla birleşme yok (bilgi şart), taşınca oyun bitmez (manav üsttekileri alır), puan yerine müşteri, kendi görselleri, sesleri, adları. Danger çizgisi ve rastgele skor kaldırıldı.
+Korunan: kasaya düşen yuvarlak meyveler, Matter fiziği, yuvarlanma ve sıkışma, birleşme patlaması, zincir. Değişen: temasla birleşme yok (bilgi şart), taşınca oyun bitmez (manav üsttekileri alır), puan yerine müşteri, kendi görselleri, sesleri, adları. Tehlike çizgisi, meyve merdiveni ve skor yok; meyve yukarıdan değil manavın elinden yandan atılır, boy ağırlık göstermez.
 
 ## Kapsam sınırı
-MAT.6.1.5 ana hedef. MAT.6.1.7’den yalnız ondalık toplama. Karşılaştırma (Sayı Gezgini), kesir işlemleri (Pizza), ölçme problemleri (Pastane), yüzde (İndirim Avcısı) burada yok.
+Hedef yalnız MAT.6.1.5. MAT.6.1.7'ye yalnız değinilir (ikiye katlama ve sepet toplamı); karşılandığı iddia edilmez. Karşılaştırma (Sayı Gezgini), kesir işlemleri (Pizza), ölçme problemleri (Pastane), yüzde (İndirim Avcısı) burada yok.

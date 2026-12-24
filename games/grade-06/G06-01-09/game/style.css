@@ -21,18 +21,23 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 #customer { flex: 1 1 0; width: 88%; margin-top: 12px; } #grocer { flex: 1.15 1 0; width: 100%; margin-top: 4px; }
 .hop { animation: hop .7s; } .nod { animation: nod .8s; }
 /* Kasa */
-#field { grid-area: field; position: relative; min-height: 0; display: grid; grid-template-rows: 162px minmax(0,1fr); }
-#hand { position: relative; } #park { position: absolute; right: 6px; top: 36px; min-height: 58px; padding: 0 16px; border-radius: 16px; color: #fff; background: linear-gradient(#2aa090, #11695e); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 5px 0 #0b463f, 0 8px 14px rgba(0,0,0,.3); }
+#field { grid-area: field; position: relative; min-height: 0; display: grid; grid-template-rows: 134px minmax(0,1fr); }
+#hand { position: relative; } #park { position: absolute; right: 6px; top: 30px; min-height: 58px; padding: 0 16px; border-radius: 16px; color: #fff; background: linear-gradient(#2aa090, #11695e); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 5px 0 #0b463f, 0 8px 14px rgba(0,0,0,.3); }
 #park:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b463f; }
 #crate { margin: 0 14px 12px; min-height: 0; }
 /* Meyve etiketi: fizikteki meyvenin üstünde durur */
 #tags { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-.tag { position: absolute; left: 0; top: 0; pointer-events: auto; min-width: 68px; min-height: 48px; max-width: 108px; padding: 3px 5px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: 21px; line-height: 1.02; border-radius: 12px; background: #fffdf6; box-shadow: inset 0 0 0 2px #7b4a1f, 0 4px 8px rgba(40,20,5,.4); will-change: transform; white-space: pre; }
-.tag.long { font-size: 18px; }
+.tag { position: absolute; left: 0; top: 0; pointer-events: auto; min-width: 68px; min-height: 48px; max-width: 108px; padding: 3px 5px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: 20px; line-height: 1.02; border-radius: 12px; background: #fffdf6; box-shadow: inset 0 0 0 2px #7b4a1f, 0 4px 8px rgba(40,20,5,.4); will-change: transform; white-space: pre; }
+.tag.long { font-size: 18px; max-width: 112px; }
+.tag.gold { box-shadow: inset 0 0 0 3px #c58a00, 0 0 14px 4px rgba(255,205,60,.85); }
+#next { position: fixed; left: 0; top: 0; z-index: 4; display: grid; padding: 4px 10px; border-radius: 12px; background: rgba(255,246,226,.92); box-shadow: inset 0 0 0 2px #d69c52; white-space: pre; line-height: 1.05; font-size: 20px; pointer-events: none; }
+#next small { font-size: 18px; color: #8a5522; }
+#app.carded #next { visibility: hidden; }
+#slate p.link { font-size: 21px; margin: 3px 4px; padding: 2px 6px; border-radius: 8px; background: rgba(255,255,255,.1); white-space: nowrap; }
 .tag.sel { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 5px rgba(255,255,255,.85), 0 8px 16px rgba(0,0,0,.4); }
 .tag.bad { animation: shake .5s; box-shadow: inset 0 0 0 4px #c4351c, 0 4px 8px rgba(0,0,0,.4); }
-svg.grid { width: 42px; height: 42px; stroke: none; fill: #fff; }
-#want svg.grid { width: 74px; height: 74px; display: inline-block; } .demo svg.grid { width: 84px; height: 84px; }
+svg.grid { width: 150px; height: 150px; stroke: none; fill: #fff; stroke-linejoin: miter; }
+#want svg.grid { display: block; margin: 0 auto; } .demo svg.grid { width: 160px; height: 160px; }
 /* Sağ: araçlar, terazi, kara tahta */
 #side { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 #tools { display: flex; justify-content: space-between; } #tools button { width: 76px; height: 52px; display: grid; place-items: center; border-radius: 15px; color: var(--cream); background: rgba(62,38,16,.86); box-shadow: inset 0 0 0 2px rgba(255,214,130,.55); }
@@ -73,7 +78,7 @@ table.place td.lbl { font-size: 18px; } table.place td.dim { opacity: .4; } tabl
 .sheet button { min-height: 52px; padding: 6px 12px; border-radius: 12px; background: #f3dcae; text-align: left; } .sheet button[aria-pressed=true], .sheet button[aria-current=true] { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink); } .sheet button[aria-disabled=true] { opacity: .45; } .sheet div { display: flex; gap: 8px; }
 @media (max-height: 640px) {
   #app { grid-template-columns: 232px minmax(0,1fr) 322px; grid-template-rows: minmax(0,1fr) 68px; }
-  #field { grid-template-rows: 132px minmax(0,1fr); } #crate { margin: 0 8px 4px; } #park { top: 28px; }
+  #field { grid-template-rows: 120px minmax(0,1fr); } #crate { margin: 0 8px 4px; } #park { top: 30px; }
   #scale { flex-basis: 176px; } #tools button { height: 48px; } #want { font-size: 28px; }
   #slate { font-size: 18px; padding: 6px 8px; line-height: 1.15; } table.place { font-size: 19px; } #slate h3 { margin: 0 4px 2px; }
   #card { padding: 14px 28px; } #card img.cover { height: 130px; } #card h2 { font-size: 26px; } #card p { font-size: 19px; margin: 4px auto; }

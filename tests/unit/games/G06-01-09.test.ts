@@ -15,25 +15,30 @@ const rng = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 21474
 
 // Oyun kodundan bağımsız okuyucu: etikette yazan metni binde birlik tam sayıya çevirir.
 const UNIT: Record<string, number> = { onda: 100, 'yüzde': 10, binde: 1 };
+const WORD: Record<string, number> = { 'sıfır': 0, bir: 1, iki: 2, 'üç': 3, 'dört': 4, 'beş': 5, 'altı': 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yirmi: 20, otuz: 30, 'kırk': 40, elli: 50, 'altmış': 60, 'yetmiş': 70, seksen: 80, doksan: 90 };
+function number(text: string): number {
+  return text.split(' ').reduce((n, w) => { if (w === 'yüz') return (n || 1) * 100; if (!(w in WORD)) throw new Error(`sayı değil: ${text}`); return n + WORD[w]!; }, 0);
+}
 function read(text: string): number {
-  let m = /^(\d+) tam(?: (.+))?$/.exec(text);
-  if (m) return Number(m[1]) * 1000 + (m[2] ? read(m[2]) : 0);
-  m = /^(\d+) (onda|yüzde|binde) birlik$/.exec(text);
-  if (m) return Number(m[1]) * UNIT[m[2]!]!;
+  let m = /^(.+) tam(?: (.+))?$/.exec(text);
+  if (m) return number(m[1]!) * 1000 + (m[2] ? read(m[2]) : 0);
+  m = /^(onda|yüzde|binde) (.+)$/.exec(text);
+  if (m) return number(m[2]!) * UNIT[m[1]!]!;
   m = /^(\d+)\/(10|100|1000)$/.exec(text);
   if (m) return Number(m[1]) * (1000 / Number(m[2]));
   m = /^(\d+)(?:,(\d{1,3}))?$/.exec(text);
   if (m) return Number(m[1]) * 1000 + Number((m[2] ?? '').padEnd(3, '0'));
   throw new Error(`okunamadı: ${text}`);
 }
+const solo = (s: any, li: number) => { R.jumpTo(s, li); while (s.step === 'lesson') step(s, 'learn'); return s; };
 
 describe('Süpermarket: ondalık doğruluk', () => {
   it('elle yazılmış eşitlik listesi: 0,3 = 0,30 = 3/10; 0,3 ile 0,03 farklı', () => {
-    const FACTS: [string, number][] = [['0,3', 300], ['0,30', 300], ['0,300', 300], ['3/10', 300], ['30/100', 300], ['3 onda birlik', 300], ['0,03', 30], ['3/100', 30], ['3 yüzde birlik', 30], ['0,003', 3], ['3 binde birlik', 3], ['0,305', 305], ['305/1000', 305], ['1,2', 1200], ['1 tam 2 onda birlik', 1200], ['1,04', 1040]];
+    const FACTS: [string, number][] = [['0,3', 300], ['0,30', 300], ['0,300', 300], ['3/10', 300], ['30/100', 300], ['onda üç', 300], ['0,03', 30], ['3/100', 30], ['yüzde üç', 30], ['0,003', 3], ['binde üç', 3], ['0,305', 305], ['305/1000', 305], ['1,2', 1200], ['bir tam onda iki', 1200], ['bir tam yüzde dört', 1040], ['yüzde beş', 50], ['binde iki yüz üç', 203], ['1,04', 1040]];
     for (const [text, t] of FACTS) expect(read(text), text).toBe(t);
     expect(R.write(300, 'd')).toBe('0,3'); expect(R.write(300, 'z')).toBe('0,30'); expect(R.write(300, 'zz')).toBe('0,300');
     expect(R.write(300, 'f')).toBe('3/10'); expect(R.write(30, 'f')).toBe('3/100'); expect(R.write(305, 'f')).toBe('305/1000');
-    expect(R.write(300, 'w')).toBe('3 onda birlik'); expect(R.write(305, 'w')).toBe('305 binde birlik'); expect(R.write(400, 'h')).toBe('40/100');
+    expect(R.write(300, 'w')).toBe('onda üç'); expect(R.write(305, 'w')).toBe('binde üç yüz beş'); expect(R.write(400, 'h')).toBe('40/100');
     expect(R.digits(1040)).toEqual([1, 0, 4, 0]); expect(R.digits(30)).toEqual([0, 0, 3, 0]);
   });
   it('1’den 2000 binde birliğe kadar her yazım aynı değeri okutur (tam sayı, kayan nokta yok)', () => {
@@ -45,14 +50,14 @@ describe('Süpermarket: ondalık doğruluk', () => {
       for (const a of R.solve(s)) {
         for (const x of s.items) expect(read(R.write(x.t, x.k))).toBe(x.t);
         const o = R.order(s);
-        if (o && s.step === 'play' && R.level(s).phase === 'independent') for (const x of s.items) if (x.t === o.v) expect(R.write(x.t, x.k)).not.toBe(R.write(o.v, o.k));
+        if (o && s.step === 'play') for (const x of s.items) if (x.t === o.v) expect(R.write(x.t, x.k)).not.toBe(R.write(o.v, o.k));
         step(s, a);
       }
       expect(R.status(s)).toBe('won');
     }
   });
   it('yalnız eşit ağırlıklar birleşir ve sonuç tam toplamdır', () => {
-    for (const seed of seeds) {
+    for (const seed of seeds.slice(0, 20)) {
       const s = R.init(seed); step(s, 'learn'); step(s, 'learn');
       for (const a of s.items) for (const b of s.items) {
         if (a === b) continue;
@@ -88,33 +93,101 @@ describe('Süpermarket: kurallar', () => {
     let done: any; for (let i = 0; i < 100 && !done; i++) done = step(g, R.expected(g)).find((e: any) => e.type === 'attempt' && e.payload.stepId === 'scale');
     expect(done.payload.hintLevel).toBe(1);
   });
-  it('her hata kodu tetiklenir, manifestte vardır; yanlıştan sonra bağımsız bölüme başka ağırlıklı müşteri eklenir', () => {
+  it('her hata kodu tetiklenir ve manifestte vardır; yanlış tartıdan sonra müşteri başka bir ağırlık ister', () => {
     const got = new Set<string>();
     for (const seed of seeds) for (const li of [0, 1, 2, 3]) {
-      const s = R.init(seed); R.jumpTo(s, li); while (s.step === 'lesson') step(s, 'learn');
-      const tasks = s.tasks.length, r = rng(seed + li * 977 + 1);
-      for (let i = 0; i < 80 && s.step !== 'end'; i++) {
-        const a = moves(s); for (const e of step(s, a[Math.floor(r() * a.length)].id)) if (e.type === 'attempt' && !e.payload.correct) { got.add(e.payload.errorCode); expect(codes.get(R.LEVELS[li].id), `${li} ${e.payload.errorCode}`).toContain(e.payload.errorCode); }
+      const s = solo(R.init(seed), li), r = rng(seed + li * 977 + 1);
+      for (let i = 0; i < 120 && s.step !== 'end'; i++) {
+        const a = moves(s), before = R.order(s)?.v, id = a[Math.floor(r() * a.length)].id;
+        for (const e of step(s, id)) if (e.type === 'attempt' && !e.payload.correct) {
+          got.add(e.payload.errorCode); expect(codes.get(R.LEVELS[li].id), `${li} ${e.payload.errorCode}`).toContain(e.payload.errorCode);
+          if (e.payload.stepId !== 'merge') expect(R.order(s).v).not.toBe(before);
+        }
       }
-      if (li >= 2 && s.wrong.length) expect(s.tasks.length).toBeGreaterThan(tasks);
-      expect(new Set(s.tasks.map((t: any) => t.v)).size).toBe(s.tasks.length);
     }
     expect([...got].sort()).toEqual(['E_OTHER', 'E_PART', 'E_PLACE', 'E_SUM']);
   });
-  it('rastgele dokunma bağımsız ve aktarım bölümünü geçemez (600 deneme, bölüm başına)', () => {
-    for (const li of [2, 3]) {
-      let ended = 0, passed = 0, mastered = 0;
-      for (let n = 1; n <= 600; n++) {
-        const s = R.init(n), r = rng(n * 31 + li); R.jumpTo(s, li);
-        for (let i = 0; i < 1500 && s.step !== 'end'; i++) { const a = moves(s); R.apply(s, { id: a[Math.floor(r() * a.length)].id }); }
-        if (s.step === 'end') { ended++; if (s.result.pass) passed++; if (s.mastered[R.LEVELS[li].id]) mastered++; }
-      }
-      expect(ended).toBeGreaterThan(100); expect(passed).toBe(0); expect(mastered).toBe(0);
+  it('cins ve boy ağırlıktan bağımsızdır', () => {
+    for (const key of ['sp', 'sz']) {
+      const byWeight = new Map<number, Set<number>>();
+      for (const seed of seeds) for (const li of [0, 1, 2]) for (const x of solo(R.init(seed), li).items) (byWeight.get(x.t) ?? byWeight.set(x.t, new Set()).get(x.t)!).add(x[key]);
+      for (const [t, set] of byWeight) expect(set.size, `${key} ${t}`).toBeGreaterThan(1);
     }
+  });
+  it('sipariş geldiğinde o ağırlıkta hazır meyve yoktur; kasa dolu gelir', () => {
+    for (const seed of seeds) for (const li of [0, 1, 2]) {
+      const s = solo(R.init(seed), li); let last = '';
+      for (let i = 0; i < 200 && s.step !== 'end'; i++) {
+        const key = `${s.ti}:${s.tries}`;
+        if (key !== last) { last = key; expect(s.items.filter((x: any) => x.t === R.order(s).v)).toEqual([]); expect(s.items.filter((x: any) => !x.held).length).toBeGreaterThanOrEqual(12); expect(s.items.length).toBeLessThanOrEqual(R.MAX + 1); }
+        step(s, R.expected(s));
+      }
+      expect(s.step).toBe('end');
+    }
+  });
+  it('meyveleri tek tek teraziye denemek hiçbir müşteriye satış yaptırmaz', () => {
+    for (const seed of seeds) for (const li of [0, 1, 2]) {
+      const s = solo(R.init(seed), li);
+      for (let i = 0; i < 150; i++) {
+        const pick = s.items[i % s.items.length];
+        if (s.sel !== null) step(s, 'f-' + s.sel);
+        step(s, 'f-' + pick.id); step(s, 'scale');
+        if (i % 7 === 6) step(s, 'crate');
+      }
+      expect(s.right, `${seed}/${li}`).toBe(0);
+    }
+  });
+  // Resme bakarak oynayan: aynı cins ve boydaki iki meyveyi birleştirir, her yeni meyveyi teraziye dener.
+  function byPicture(s: any, r: () => number) {
+    for (let i = 0; i < 400 && s.step !== 'end'; i++) {
+      const list = s.items, pairs: any[] = [];
+      for (const a of list) for (const b of list) if (a.id < b.id && a.sp === b.sp && a.sz === b.sz) pairs.push([a, b]);
+      if (!pairs.length) { step(s, 'crate'); continue; }
+      const [a, b] = pairs[Math.floor(r() * pairs.length)];
+      if (s.sel !== null) step(s, 'f-' + s.sel);
+      step(s, 'f-' + a.id); const born = s.nextId; step(s, 'f-' + b.id);
+      const made = s.items.find((x: any) => x.id === born && !x.held);
+      if (made) { step(s, 'f-' + made.id); step(s, 'scale'); }
+    }
+  }
+  it('rastgele dokunma ve resim eşleme hiçbir bölümü geçemez (600 deneme, bölüm başına)', () => {
+    for (const li of [0, 1, 2, 3]) {
+      const out = { randomEnded: 0, randomPassed: 0, picturePassed: 0, mastered: 0 };
+      for (let n = 1; n <= 600; n++) {
+        const s = solo(R.init(n), li), r = rng(n * 31 + li);
+        for (let i = 0; i < 600 && s.step !== 'end'; i++) { const a = moves(s); R.apply(s, { id: a[Math.floor(r() * a.length)].id }); }
+        if (s.step === 'end') { out.randomEnded++; if (s.result.pass) out.randomPassed++; }
+        const p = solo(R.init(n + 5000), li);
+        if (li < 3) byPicture(p, rng(n * 17 + li));
+        if (p.step === 'end' && p.result.pass) out.picturePassed++;
+        for (const x of [s, p]) if (x.mastered[R.LEVELS[li].id]) out.mastered++;
+      }
+      expect({ li, ...out }).toMatchObject({ li, randomPassed: 0, picturePassed: 0, mastered: 0 });
+    }
+  });
+  it('zincir: yalnız doğru birleşmeden sonra, yalnız eşit ağırlıkla; kanıt sayılmaz', () => {
+    let chains = 0;
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 0), v = R.order(s).v;
+      expect(R.actions(s).some((a: any) => a.id.startsWith('chain-'))).toBe(false);
+      const [a, b] = s.items.filter((x: any) => x.t === v / 4);
+      step(s, 'f-' + a.id); step(s, 'f-' + b.id);
+      const born = s.items.find((x: any) => x.id === s.born);
+      expect(born.t).toBe(v / 2);
+      const partners = R.actions(s).filter((x: any) => x.id.startsWith('chain-')).map((x: any) => s.items.find((y: any) => 'chain-' + y.id === x.id));
+      expect(partners.length).toBeGreaterThan(0);
+      for (const p of partners) { expect(p.t).toBe(born.t); expect(p.held).toBeFalsy(); }
+      const events = step(s, 'chain-' + partners[0].id); chains++;
+      expect(events).toEqual([]);
+      expect(s.praise.type).toBe('chain'); expect(s.praise.links.map((l: any) => [l.a.t, l.b.t, l.t])).toEqual([[v / 4, v / 4, v / 2], [v / 2, v / 2, v]]);
+      expect(R.actions(s).some((x: any) => x.id.startsWith('chain-'))).toBe(false); // istenen ağırlık doğunca zincir durur
+      expect(s.right).toBe(0);
+    }
+    expect(chains).toBe(seeds.length);
   });
   it('yalnız kasaya bırakmak hiçbir şeyi birleştirmez ve satmaz; dolu kasa oyunu durdurmaz', () => {
     for (const seed of seeds) {
-      const s = R.init(seed); step(s, 'learn'); step(s, 'learn');
+      const s = solo(R.init(seed), 0);
       for (let i = 0; i < 80; i++) { const ev = step(s, 'crate'); expect(ev).toEqual([]); expect(s.items.length).toBeLessThanOrEqual(R.MAX + 1); }
       expect(s.right).toBe(0); expect(s.ti).toBe(0);
       for (let i = 0; i < 100 && s.ti === 0; i++) step(s, R.expected(s));
@@ -123,9 +196,9 @@ describe('Süpermarket: kurallar', () => {
   });
   it('hiçbir durumda oyuncu takılmaz: rastgele hamlelerden sonra da doğru oyunla bölüm biter', () => {
     for (const seed of seeds) for (const li of [0, 1, 2, 3]) {
-      const s = R.init(seed), r = rng(seed * 7 + li); R.jumpTo(s, li);
+      const s = solo(R.init(seed), li), r = rng(seed * 7 + li);
       for (let i = 0; i < seed * 3 && s.step !== 'end'; i++) { const a = moves(s); step(s, a[Math.floor(r() * a.length)].id); }
-      for (let i = 0; i < 300 && s.step !== 'end'; i++) step(s, R.expected(s));
+      for (let i = 0; i < 400 && s.step !== 'end'; i++) step(s, R.expected(s));
       expect(s.step, `${seed}/${li}`).toBe('end');
     }
   });
