@@ -1,5 +1,6 @@
 {
  "title": "Coğrafya Kâşifi",
+ "ui.listen": "Dinle",
  "ui.mute": "Sesi kapat",
  "ui.unmute": "Sesi aç",
  "ui.settings": "Ayarlar",
@@ -193,6 +194,7 @@
  "fb.look": "Parlayan çizgi arazinin kesitidir. Aşağıda aynı yeri yandan görüyorsun.",
  "fb.at": "Şu an {n}. ışığın üstündesin. Yer isteğe uyuyorsa kon.",
  "fb.free": "Haritadan bir numara seç ya da gökyüzünü sürükleyerek uç.",
+ "fb.start": "Alaz havalandı! Haritadan bir numara seç ya da gökyüzünü sürükleyerek uç.",
  "ending.title": "Harita canlandı!",
  "ending.text": "Yollar vadileri izledi, şehir ovaya yayıldı, liman koya sığındı. İnsanlar yaşam yerlerini yükseltiye, eğime ve suya göre seçti.",
  "ending.alone": "Tek başına başardın",

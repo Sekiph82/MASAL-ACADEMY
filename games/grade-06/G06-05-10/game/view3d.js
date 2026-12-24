@@ -8,17 +8,18 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), { sin, cos, min, max, a
 const cl = (x, a = 0, b = 1) => max(a, min(b, x)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t), wrap = (a) => atan2(sin(a), cos(a));
 const L = window.GAME_LAND, R = window.GAME_RULES;
 
+const mark = (n) => performance.mark('kasif-' + n), rest = () => new Promise((r) => setTimeout(r, 0));
 export async function createView(canvas, { onReach = () => {}, onFeather = () => {}, onFrame = () => {}, onTier = () => {}, reduced = false, fast = false, tier: wanted = 'auto' }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = NoToneMapping; renderer.autoClear = true;
   const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''), soft = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
   let tier = wanted === 'auto' ? (soft ? 0 : 2) : wanted === 'light' ? 0 : 2, scale = 1, auto = wanted === 'auto';
-  const scene = new Scene(), cam = new PerspectiveCamera(56, 1.6, 0.5, 2200), lib = await materials(scene), post = postProcess(scene, lib, renderer), makeTrees = foliage(lib), builds = createBuilds(lib);
+  const scene = new Scene(), cam = new PerspectiveCamera(56, 1.6, 0.5, 2200), lib = await materials(scene), post = postProcess(scene, lib, renderer), makeTrees = (await rest(), mark('mat'), foliage(lib)), builds = createBuilds(lib);
   await builds.ready;
-  const bird = createBird(lib.M), hero = bird.root; scene.add(hero); hero.traverse((o) => { if (o.isMesh) o.layers.enable(3); });
-  const air = wingAir(scene, hero, lib), audio = windAudio();
+  mark('agac'); await rest(); const bird = createBird(lib.M), hero = bird.root; scene.add(hero); hero.traverse((o) => { if (o.isMesh) o.layers.enable(3); });
+  mark('kus'); await rest(); const air = wingAir(scene, hero, lib), audio = windAudio();
   const f = { time: 0, phase: 0, amp: 0, bank: 0, land: 0, rush: 0, stroke: 0, sweep: 0, tilt: 0, heave: 0, bob: 0, cooldown: 0, pending: 0, wing: 0, force: 0.8, frequency: 1.1, surge: 0, held: false };
   let W = -1, land = null, ground = null, trees = null, stage = null, live = [], mode = 'tour', site = null, stick = null, flap = 0, t0 = 0, from = null, perch = null, ok = true, high = false, cutTo = 0, busy = null, disposed = false, camSnap = true, camMode = '', tourA = 0, muted = false;
-  let cw = 1, ch = 1, side = 0;
+  let cw = 1, ch = 1, side = 0, casted = false;
   const pos = V(), vel = { yaw: 0, turn: 0, climb: 0, speed: 34 }, look = V(), camPos = V(), lands = [null, null];
   const getLand = (w) => (lands[w] ??= loadLand(w));
 
@@ -35,9 +36,9 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   function free(o) { o.traverse((q) => q.geometry?.dispose()); }
   async function setWorld(w, sites, start = true) {
     const l = await getLand(w); if (disposed) return; W = w; land = l;
-    if (stage) { scene.remove(stage); ground.dispose(); trees.dispose(); live.forEach((b) => b.dispose()); live = []; }
-    lib.u.season.value = L.WORLDS[w].season; stage = new Group(); scene.add(stage); ground = createGround(l, lib, tier); stage.add(ground.group);
-    const S = L.WORLDS[w].sites; trees = createTrees(l, makeTrees, tier, Object.entries(S).map(([k, [x, z]]) => [x, z, { ova: 60, delta: 56, plato: 52, yamac: 58, dag: 40, koy: 34, vadi: 34 }[k]])); stage.add(trees.group);
+    if (stage) { scene.remove(stage); ground.dispose(); trees.dispose(); live.forEach((b) => b.dispose()); live = []; trees = null; }
+    lib.u.season.value = L.WORLDS[w].season; stage = new Group(); scene.add(stage); ground = createGround(l, lib, tier); stage.add(ground.group); mark('zemin'); await rest(); if (W !== w) return;
+    const S = L.WORLDS[w].sites; trees = createTrees(l, makeTrees, tier, Object.entries(S).map(([k, [x, z]]) => [x, z, { ova: 60, delta: 56, plato: 52, yamac: 58, dag: 40, koy: 34, vadi: 34 }[k]])); stage.add(trees.group); mark('orman');
     marks = sites.map((s, i) => { const [x, z] = S[s], g = new Group(), y = max(0, l.y(x, z)); g.position.set(x, y, z); const b = new Mesh(beamGeo, beamMat), d = new Mesh(discGeo, discs[i]); d.position.y = 58; d.renderOrder = 90; d.frustumCulled = false; b.renderOrder = 80; g.add(b, d); stage.add(g); return { s, g, d, x, y, z }; });
     gold = []; const st = L.WORLDS[w].start; let q = 11 + w * 5; const rnd = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
     for (const m of marks) for (let k = 0; k < 3; k++) { const t = 0.42 + k * 0.13, x = mix(20, m.x, t) + 26 * sin(k * 2 + m.x), z = mix(0, m.z, t) + 26 * cos(k * 2 + m.z), o = new Mesh(fGeo, lib.M.glow); o.position.set(x, max(4, l.y(x, z)) + 30 + rnd() * 10, z); o.userData.p = rnd() * 6; stage.add(o); gold.push(o); }
@@ -117,14 +118,15 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   }
 
   
-  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; cw = w; ch = h; let dpr = min(window.devicePixelRatio || 1, tier === 2 ? 2 : tier === 1 ? 1.25 : soft ? 0.5 : 0.85); const cap = [0.7e6, 1.5e6, 2.46e6][tier]; dpr = min(dpr, Math.sqrt(cap / (w * h))) * scale; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); post.resize(max(2, Math.round(w * dpr)), max(2, Math.round(h * dpr))); }
+  function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; cw = w; ch = h; let dpr = min(window.devicePixelRatio || 1, tier === 2 ? 2 : tier === 1 ? 1.25 : soft ? 0.32 : 0.85); const cap = [0.7e6, 1.5e6, 2.46e6][tier]; dpr = min(dpr, Math.sqrt(cap / (w * h))) * scale; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); post.resize(max(2, Math.round(w * dpr)), max(2, Math.round(h * dpr))); }
   addEventListener('resize', resize);
   // Kare süresi uzarsa önce çözünürlük, sonra kalite düşer; kendiliğinden geri yükselmez.
   let acc = [], bad = 0, warm = 0; const stats = { ms: 0, tier: () => tier };
   function govern(ms) { if (warm++ < 90 || ms > 400) return; acc.push(ms); if (acc.length < 60) return; const avg = acc.sort((a, b) => a - b)[36]; acc = []; stats.ms = avg; if (!auto || avg < 27) { bad = 0; return; } if (++bad < 2) return; bad = 0; if (scale > 0.72) scale -= 0.14; else if (tier > 0) { tier--; scale = 1; onTier(tier); } else return; warm = 10; resize(); }
   let prev = 0, raf = 0, paused = false;
+  let gap = 260; const px = new Uint8Array(4);
   function frame(now) {
-    raf = requestAnimationFrame(frame); if (paused || !stage || W < 0) { prev = now; return; } const ms = now - prev; if (soft && ms < 90) return; prev = now; govern(ms); const dt = min(0.05, ms / 1000) || 0.016; f.time += dt;
+    raf = requestAnimationFrame(frame); if (paused || !trees) { prev = now; return; } const ms = now - prev; if (soft && ms < gap) return; prev = now; govern(ms); const dt = min(0.05, ms / 1000) || 0.016; f.time += dt;
     lib.u.clock.value = f.time; if (mode === 'land' || mode === 'perch') settle(dt); else fly(dt);
     bird.pose(f, f.time); lib.u.beatState.value.set(f.phase, f.amp, f.bank, 0); lib.u.wind.value = f.rush;
     const u = ground.u, lift = pos.y - max(0, land.y(pos.x, pos.z)), sh = u.heroShade.value; sh.x = pos.x + lift * 0.8 / 0.5 * 0.55; sh.y = pos.z - lift * 0.34 / 0.5 * 0.55; sh.z = 0.5 * (1 - smooth01(14, 60, lift)) + (mode === 'perch' ? 0.12 : 0);
@@ -133,9 +135,12 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
     for (const g of gold) { g.rotation.y = f.time * 1.6 + g.userData.p; g.position.y += sin(f.time * 1.7 + g.userData.p) * 0.006; }
     const m = site && marks.find((q) => q.s === site); if (m && mode !== 'land' && mode !== 'perch') u.aim.value.set(m.x, m.z, 9, 0.9); else u.aim.value.w = 0;
     camera(dt); trees.move(cam.position, tier); cam.updateMatrixWorld();
-    if (tier > 0) lib.cast(renderer, scene, V(pos.x, pos.y + 0.2, pos.z));
+    // Hafif düzeyde de bir kez çizilir: gölge dokusu bağlanmazsa kuş hiç görünmez.
+    if (tier > 0 || !casted) { casted = true; lib.cast(renderer, scene, V(pos.x, pos.y + 0.2, pos.z)); }
     if (tier > 1 && mode !== 'perch') air.move(f.time, f.rush, f.amp, f.phase, f.bank, mode !== 'land'); else air.move(f.time, 0, 0, 0, 0, false);
     if (tier > 1) post.render(cam, reduced ? 0 : f.rush * 0.35, 0, 0.8); else { renderer.setRenderTarget(null); renderer.render(scene, cam); }
+    // Ekran kartı yoksa çizim işlemciyi tüketir: her kare süresinin iki katı kadar ara verilir ki düğmeler hep yanıt versin.
+    if (soft) { const a = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gap = min(900, max(260, (performance.now() - a) * 3)); }
     audio.step({ time: f.time, rush: f.rush, phase: f.phase, amp: f.amp, stroke: f.wing ? f.stroke : 0 }); onFrame(state());
   }
   const state = () => ({ x: pos.x, z: pos.z, yaw: vel.yaw, alt: pos.y, mode, site });

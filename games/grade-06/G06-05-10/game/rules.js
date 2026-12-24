@@ -62,14 +62,15 @@
   }
   function jumpTo(S, li) { if (li < 0 || li >= LEVELS.length || li > S.unlocked) return false; openLevel(S, li); return true; }
 
+  const IDLE = { id: 'listen', idle: true };
   function actions(S) {
-    if (S.done) return [{ id: 'again' }];
-    if (S.step === 'intro') return [{ id: 'start' }];
-    if (S.step === 'landed') return [{ id: 'next' }];
+    if (S.done) return [{ id: 'again' }, IDLE];
+    if (S.step === 'intro') return [{ id: 'start' }, IDLE];
+    if (S.step === 'landed') return [{ id: 'next' }, IDLE];
     const a = S.sites.map((s, i) => ({ id: 'fly-' + (i + 1), site: s })).filter((x) => x.site !== S.at);
     if (S.at) a.unshift({ id: 'confirm-land' });
     if (S.hint < level(S).maxHint) a.push({ id: 'hint' });
-    a.push({ id: 'wait', idle: true });
+    a.push(IDLE);
     return a;
   }
   const siteOf = (S, id) => S.sites[Number(id.slice(4)) - 1];
@@ -77,7 +78,7 @@
     const id = a.id, L = level(S), t = cur(S); S.events = [];
     if (id === 'again') { openLevel(S, 0); S.built = []; return; }
     if (id === 'start') { S.step = 'fly'; return; }
-    if (id === 'wait') return;
+    if (id === 'listen') return;
     if (id === 'hint') { S.hint++; S.helped = true; emit(S, 'hint_used', { levelId: L.id, taskId: ID + '-' + t.id, hintLevel: S.hint }); return; }
     if (id.startsWith('fly-')) { S.at = siteOf(S, id); S.err = null; return; }
     if (id === 'confirm-land') {

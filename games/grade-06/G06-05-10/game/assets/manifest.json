@@ -242,7 +242,7 @@
     {
       "path": "../aerie/aerie-core.js",
       "kind": "code",
-      "sha256": "0c7183b3ac4ab5d92be444eefdd7b2e6283a58d7ba2887947886410648519ecd",
+      "sha256": "8bb7a5878c83982408dc8faaac25477d472dc5c1b6ca953826afded677ba9877",
       "source": {
         "kind": "adapted",
         "author": "Gokay Aydogan (Gokayfem)",
@@ -252,6 +252,16 @@
         "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
         "note": "tools/extract-aerie.mjs ile çıkarılan motor parçaları.",
         "thirdParty": "three.js (MIT) ayrı dosyadan yüklenir."
+      }
+    },
+    {
+      "path": "poster.webp",
+      "kind": "image",
+      "sha256": "511e70ee621e790377b7af10ba4921fd3eddcea5256cdd89562fc194a25c8143",
+      "source": {
+        "kind": "project-original",
+        "license": "project-original",
+        "note": "Oyunun kendi ekran görüntüsü; 3B hazır olana kadar görünür."
       }
     },
     {

@@ -35,30 +35,37 @@ function drawPaper() {
 
 // ---- ekran
 function sound() { if (usedSound || prefs.muted || !view) return; usedSound = true; view.sound.start(); }
-function setMute(m, keep = true) { prefs.muted = !!m; $('mute').setAttribute('aria-pressed', String(prefs.muted)); $('mute').setAttribute('aria-label', t(prefs.muted ? 'ui.unmute' : 'ui.mute')); view?.sound.set(prefs.muted); if (!prefs.muted && !usedSound && keep && view) { usedSound = true; view.sound.start(); } if (keep) store.set('-ayar', prefs); }
+function setMute(m, keep = true) { prefs.muted = !!m; if (m) window.speechSynthesis?.cancel(); $('mute').setAttribute('aria-pressed', String(prefs.muted)); $('mute').setAttribute('aria-label', t(prefs.muted ? 'ui.unmute' : 'ui.mute')); view?.sound.set(prefs.muted); if (!prefs.muted && !usedSound && keep && view) { usedSound = true; view.sound.start(); } if (keep) store.set('-ayar', prefs); }
 function render() {
   const S = K.S, lv = R.level(S), q = R.cur(S), fly = S.step === 'fly', land = S.step === 'landed', legal = new Set(api.legalActions().map((a) => a.id));
   document.body.dataset.step = S.step; $('level').textContent = t('ui.level', { n: S.li + 1, name: t('level.' + (S.li + 1)) });
+  const intro = S.step === 'intro'; $('goal').toggleAttribute('data-ga-goal', !intro);
   $('request').hidden = S.step === 'intro' || S.step === 'end'; $('count').textContent = t('ui.request', { n: S.qi + 1, total: S.q.length }); $('goal').textContent = t('task.' + q.id);
-  const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = S.hint ? t(`hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : t('fb.free');
+  const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = S.hint ? t(`hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : t(S.qi ? 'fb.free' : 'fb.start');
+  tip.dataset.gaConfirmed = !fly ? '' : S.hint ? 'hint' : S.at ? 'fly-' + num(S.at) : S.qi ? 'next' : 'start';
   $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; me.hidden = !fly; $('pilot').hidden = !fly;
   const pins = $('pins'); pins.replaceChildren(); if (!$('chart').hidden) { drawPaper(); S.sites.forEach((s, i) => { const [x, z] = L.WORLDS[S.w].sites[s], [u, v] = onMap(S.w, x, z), id = 'fly-' + (i + 1); let b; if (legal.has(id)) { b = action(pins, id, String(i + 1)); b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); } else { b = el(pins, 'button', '', String(i + 1)); b.disabled = true; b.style.pointerEvents = 'none'; if (s === (S.landed || S.at)) b.className = 'here'; } b.style.left = u * 100 + '%'; b.style.top = v * 100 + '%'; if (S.hint >= 3 && s === q.site) b.classList.add('glow'); }); }
   const pilot = $('pilot'); pilot.replaceChildren();
   if (fly) { const extra = (key, fn) => { const b = el(pilot, 'button', '', t(key)); b.type = 'button'; b.onclick = fn; return b; };
     if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); extra('ui.flap', () => { sound(); view?.flap(); }).id = 'flap'; if (S.at) action(pilot, 'confirm-land', t('act.landN', { n: num(S.at) }), 'land'); }
   const card = $('card'); card.hidden = fly; card.replaceChildren();
-  if (land) { const good = !S.err, m = metre(L.height(S.w, ...L.WORLDS[S.w].sites[S.landed])); card.className = 'land ' + (good ? 'good' : 'bad'); el(card, 'h2', '', good ? t('fb.good', { name: t('name.' + S.landed) }) : t('fb.bad')).dataset.gaConfirmed = '';
+  if (land) { const good = !S.err, m = metre(L.height(S.w, ...L.WORLDS[S.w].sites[S.landed])); card.className = 'land ' + (good ? 'good' : 'bad'); el(card, 'h2', '', good ? t('fb.good', { name: t('name.' + S.landed) }) : t('fb.bad')).dataset.gaConfirmed = 'confirm-land';
     el(card, 'p', '', good ? t('ok.' + q.build) : `${t(`site.${S.landed}.${S.err}`, { m })} ${t(`need.${q.build}.${S.err}`)}`); const c = el(card, 'canvas'); drawSection(c, S.w, S.landed, { cut: true }); action(card, 'next', t(good ? 'act.next' : 'act.retry')); }
-  if (S.step === 'intro') { const n = S.li + 1; card.className = 'intro'; el(card, 'h2', '', t(`intro.${n}.title`)); el(card, 'p', '', t(`intro.${n}.text`)); const show = [['vadi'], ['ova', 'plato'], ['delta', 'koy', 'yamac', 'dag'], []][S.li];
+  if (S.step === 'intro') { const n = S.li + 1; card.className = 'intro'; card.dataset.n = n; el(card, 'h2', '', t(`intro.${n}.title`)); el(card, 'p', '', t(`intro.${n}.text`)).dataset.gaGoal = ''; const show = [['vadi'], ['ova', 'plato'], ['delta', 'koy', 'yamac', 'dag'], []][S.li];
     if (show.length) { const f = el(card, 'div', 'forms'); for (const s of show) { const g = el(f, 'figure'), c = el(g, 'canvas'), k = el(g, 'figcaption'); el(k, 'b', '', t('name.' + s)); k.append(t('def.' + s)); drawSection(c, 0, s); } if (n === 1) { const m = el(f, 'div', 'measure'); el(m, 'p', '', t('intro.1.a')); el(m, 'p', '', t('intro.1.b')); } }
-    action(card, 'start', t('act.start')).dataset.gaPrompt = ''; }
+    action(card, 'start', t('act.start')).dataset.gaPrompt = 'start'; }
   if (S.step === 'end') { card.className = 'end'; el(card, 'h2', '', t('ending.title')); el(card, 'p', '', t('ending.text')); const g = el(card, 'div', 'levels'); R.LEVELS.forEach((l, i) => { const b = el(g, 'button'), ind = l.phase === 'independent' || l.phase === 'transfer', y = S.mastered[l.id]; b.type = 'button'; el(b, 'b', '', t('level.' + (i + 1))); el(b, 'span', ind ? (y ? 'yes' : 'no') : '', t(ind ? (y ? 'ending.alone' : 'ending.retry') : 'ending.done')); b.onclick = () => { if (S.done) { S.done = false; R.jumpTo(S, i); S.built = S.built.filter((q2) => q2.w !== R.LEVELS[i].w); save(); update(); } }; }); action(card, 'again', t('act.again')); }
 }
+// Dinle: cihazın Türkçe sesi varsa ekrandaki metni okur; dış servis kullanılmaz.
+function speak() { const y = window.speechSynthesis; if (!y || prefs.muted) return; y.cancel(); const card = $('card'), text = card.hidden ? $('goal').textContent + ' ' + $('tip').textContent : [...card.querySelectorAll('h2,p,figcaption')].map((e) => e.textContent).join('. '), u = new SpeechSynthesisUtterance(text), v = y.getVoices().find((q) => /^tr/i.test(q.lang)); u.lang = 'tr-TR'; if (v) u.voice = v; u.rate = 0.95; y.speak(u); }
+$('listen').onclick = () => { api.step('listen'); };
 let chain = Promise.resolve();
 function update(instant = false) { render(); if (!view) return; const c = $('curtain'), swap = view.land?.w !== K.S.w; if (swap && !fast) c.classList.remove('off'); chain = chain.then(async () => { if (swap) await new Promise((r) => setTimeout(r, fast ? 0 : 60)); await view.sync(K.S, instant); if (swap) { render(); } c.classList.add('off'); }).catch((e) => { console.error(e); c.classList.add('off'); }); }
 function save() { const s = api.snapshot(); bridge.emit('save', { snapshot: s }); if (!bridge.embedded && !params.has('seed')) store.set('', s); }
 const relay = () => { for (const e of K.S.events) bridge.emit(e.type, e.payload); };
 K.on((type, a) => {
+  if (type === 'step' && a.id === 'listen') { speak(); return; }
+  window.speechSynthesis?.cancel();
   if (type === 'step') { relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 250);
     if (a.id === 'confirm-land' && !prefs.muted && view) setTimeout(() => { if (K.S.step === 'landed') view.sound.event(K.S.err ? 'bridge' : 'finish', { count: 1, goal: 1 }); }, fast ? 0 : 1700); }
   update(type !== 'step');
@@ -90,12 +97,14 @@ addEventListener('resize', () => render());
 function restore(s) { if (s && s.v === 1 && Array.isArray(s.q) && Array.isArray(s.sites) && R.LEVELS[s.li] && s.q.every((id) => R.TASKS.some((x) => x.id === id)) && ['intro', 'fly', 'landed', 'end'].includes(s.step)) { s.events = []; api.restore(s); return true; } return false; }
 const goLevel = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && R.jumpTo(K.S, i)) { relay(); update(); } };
 bridge.on('init', (p) => { setMute(!!p.muted, false); if (p.savedSnapshot) restore(p.savedSnapshot); goLevel(p.startLevelId); });
-bridge.on('start', (p) => goLevel(p.levelId)); bridge.on('set_muted', (p) => setMute(p.muted, false)); bridge.on('pause', () => { view?.pause(true); save(); }); bridge.on('resume', () => view?.pause(false)); addEventListener('pagehide', save);
+bridge.on('start', (p) => goLevel(p.levelId)); bridge.on('set_muted', (p) => setMute(p.muted, false)); bridge.on('pause', () => { window.speechSynthesis?.cancel(); view?.pause(true); save(); }); bridge.on('resume', () => view?.pause(false)); addEventListener('pagehide', save);
 api.structureWitness = R.structureWitness; window.__GA__ = api;
 api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
 if (!bridge.embedded && !params.has('seed')) restore(store.get(''));
 setMute(prefs.muted, false); await document.fonts.load('600 20px "Atkinson Hyperlegible Next"', 'ağşı'); render(); bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) }); relay();
 try {
+  // Önce arayüz hazır olur; 3B parçalar sayfa yüklendikten sonra gelir.
+  if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   const { createView } = await import('./view3d.js');
   view = await createView(stage, { reduced: prefs.motion || fast, fast, tier: params.get('q') || prefs.quality, onFrame, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; } });
   view.sound.set(prefs.muted); await view.sync(K.S, true); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
