@@ -1,0 +1,119 @@
+{
+  "id": "G06-02-09",
+  "subjectId": "FEN",
+  "title": "Yaşam Bahçesi",
+  "topic": "Bitkilerde üreme, büyüme ve gelişme; tohumun çimlenmesi",
+  "entry": "games/G06-02-09/game/index.html",
+  "view": "3d",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM Fen 2026-27 s.120: FB.6.3.2 ve FB.6.3.3. Program ışığı sınanacak değişkenler arasında sayar, çimlenme şartı olarak vermez; oksijeni öğretmen açıklar. İlk oynanabilir dilim (5 bölüm). Öğretmen denetimi bekleniyor.",
+  "outcomeIds": [
+    "G6-FEN-9",
+    "G6-FEN-10"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-09-L01",
+      "title": "Uyuyan çiçek",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-FEN-9"
+      ],
+      "errorCodes": [
+        "E_PART",
+        "E_TUBE"
+      ]
+    },
+    {
+      "levelId": "G06-02-09-L02",
+      "title": "Doğru çiçek, doğru yolculuk",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-9"
+      ],
+      "errorCodes": [
+        "E_PART",
+        "E_SPECIES",
+        "E_TUBE",
+        "E_CARRIER"
+      ]
+    },
+    {
+      "levelId": "G06-02-09-L03",
+      "title": "İki yataklı deney",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-10"
+      ],
+      "errorCodes": [
+        "E_CONTROL",
+        "E_VARIABLE",
+        "E_CONCLUDE"
+      ]
+    },
+    {
+      "levelId": "G06-02-09-L04",
+      "title": "Bahçe sana emanet",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-9",
+        "G6-FEN-10"
+      ],
+      "errorCodes": [
+        "E_PART",
+        "E_SPECIES",
+        "E_TUBE",
+        "E_CONTROL",
+        "E_VARIABLE",
+        "E_CONCLUDE"
+      ]
+    },
+    {
+      "levelId": "G06-02-09-L05",
+      "title": "Bahçenin dışında",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-9",
+        "G6-FEN-10"
+      ],
+      "errorCodes": [
+        "E_REPAIR",
+        "E_POLLEN"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_PART": "G06-02-09-L01",
+    "E_SPECIES": "G06-02-09-L02",
+    "E_TUBE": "G06-02-09-L01",
+    "E_CARRIER": "G06-02-09-L02",
+    "E_CONTROL": "G06-02-09-L03",
+    "E_VARIABLE": "G06-02-09-L03",
+    "E_CONCLUDE": "G06-02-09-L03",
+    "E_REPAIR": "G06-02-09-L03",
+    "E_POLLEN": "G06-02-09-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "style-pack flat-vector (font)",
+      "ga validate",
+      "Liquid Bloom, Linus (LinusKon), MIT. Yazarın gönderdiği zip: liquid-bloom-main.zip, sha256 661cb245cfc531643ff21b2869bbebfc70191359ed74743e869cd9c74943733e. Alınan: src altındaki dünya üretimi, zemin, bitki örtüsü, hayvan, ışık, yansıma, yürüyüş, kamera, dokunma ve sentez ses kodu (dosya listesi: engine/kullanilan.json, src/yasam dışındakiler)",
+      "Three.js 0.187.0, MIT (game/assets/three; Pass.js ve BufferGeometryUtils.js: engine/vendor)"
+    ],
+    "excluded": [
+      "ad, logo, kapak, simge",
+      "kahraman (Marbler) ve portre",
+      "mp3 kayıtları ve müzik",
+      "menü, defter, su kanalı ve bahçe kaydı ekranları"
+    ],
+    "customCodeRationale": "Kurallar, görevler, arayüz, arı Mırıl, kesiti görülen çiçek, deney yatakları ve uzak yerler MASAL için yazıldı (game/rules.js, game/main.js, engine/src/yasam). Kaynak motor yalnız dünyayı, hareketi ve görüntüyü taşır; kural bilmez."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

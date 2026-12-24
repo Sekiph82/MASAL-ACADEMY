@@ -1,0 +1,128 @@
+{
+  "id": "g06-02-09",
+  "title": "Yaşam Bahçesi",
+  "tagline": "Polen taşı, çiçeği uyandır, tohumu yola çıkar, deneyle çimlendir",
+  "knowledgeGoal": "Çiçekli bitkilerde tozlaşma, döllenme, tohumun yayılması ve çimlenme koşullarını kontrollü deneyle bulma",
+  "genre": "keşif ve deney oyunu",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "start"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "Bahçenin döngüsü durdu"
+      ],
+      "goal": [
+        "Bir çiçeği uyandır"
+      ],
+      "firstAction": [
+        "Başla"
+      ],
+      "confirmed": [
+        "Polen Mırıl’ın tüylerine yapıştı"
+      ],
+      "nextAction": [
+        "Poleni uyuyan çiçekte doğru yere kondur"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-start",
+        "seed": 1,
+        "prefix": [],
+        "action": "start"
+      },
+      {
+        "id": "first-pollen",
+        "seed": 1,
+        "prefix": [
+          "start"
+        ],
+        "action": "al-1-bascik"
+      }
+    ]
+  },
+  "art": {
+    "line": "painted",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-pollination",
+          "actor": "miril",
+          "seed": 1,
+          "prefix": [
+            "start",
+            "al-1-bascik"
+          ],
+          "action": "kon-tepecik"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "stylized",
+    "stylisation": "Cilalı, akışkan parlak orman; boyu insanı aşan çiçekler; tüylü arı.",
+    "palette": [
+      "#1d1136",
+      "#fff9ec",
+      "#ffc24a",
+      "#2fae9c",
+      "#e8697c",
+      "#3f8fd6"
+    ],
+    "camera": "Perspektif sahne kamerası; gezerken arının arkasından",
+    "conceit": "Çiçek ancak gerçek biyolojik koşul oluşunca uyanır"
+  },
+  "domain": "Bitkilerde üreme ve çimlenme",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

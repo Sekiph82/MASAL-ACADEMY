@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-02-09" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-step="intro">
+<div id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" tabindex="-1" aria-label="Büyük çiçeklerin bulunduğu parlak bir orman açıklığı ve tüylü arı Mırıl"></canvas>
+</div>
+<svg id="lines" aria-hidden="true"></svg>
+<header id="bar" data-ga-hud>
+  <div class="brand"><h1 data-ga-copy="title" data-i18n="title"></h1><p id="level" data-ga-copy="subtitle"></p></div>
+  <p id="goal" data-ga-goal hidden></p>
+  <div class="tools">
+    <button class="tool" id="listen" type="button" data-ga-action="dinle" data-i18n-label="ui.listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg></button>
+    <button class="tool" id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 9c1.6 1.7 1.6 4.3 0 6M18.6 6.4c3 3.2 3 8 0 11.2"/><path class="off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+    <button class="tool" id="set" type="button" data-i18n-label="ui.settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+  </div>
+</header>
+<div id="tags" aria-hidden="true"></div>
+<div id="marks"></div>
+<main id="ui"></main>
+<p id="feedback" role="status" aria-live="polite" data-ga-feedback hidden></p>
+<dialog id="menu" aria-labelledby="menu-title"></dialog>
+<div id="loading" role="status"><i></i><span data-i18n="ui.loading"></span></div>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script src="main.js"></script>
+<script type="module" src="assets/motor/yasam.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "goal": "Bitkilerde üreme, gelişme ve çimlenme",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Polenin başçıktan aynı türün çiçeğindeki tepeciğe taşınmasına tozlaşma denir.",
+      "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-9",
+      "boundary": "Oyundaki üç tür arasında melezleşme yok; gerçekte yakın türler arasında görülebilir.",
+      "misconception": "Arının herhangi bir çiçeğin herhangi bir yerine konması meyve için yeter.",
+      "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
+      "mechanic": "Arı poleni başçıktan alır; yanlış organda ya da başka türün poleninde çiçek uyumaya devam eder.",
+      "verification": "rules.js judge(al, kon) ve birim test"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Polen tüpü yumurtalığa ulaşınca sperm ve yumurta hücresi birleşir (döllenme); tohum taslağı tohuma, yumurtalık meyveye dönüşür.",
+      "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-9",
+      "boundary": "Çift döllenme ve endosperm anlatılmaz.",
+      "misconception": "Tozlaşma ile döllenme aynı olaydır.",
+      "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
+      "mechanic": "Oyuncu tüpü organa yönlendirir; yanlış organda tüp geri çekilir. Tozlaşma ve döllenme ayrı adımdır.",
+      "verification": "rules.js judge(tup) ve birim test"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Tohumun ya da meyvenin yapısı nasıl yayılacağını belirler: tüy rüzgârla, etli meyve yiyen hayvanla, çengel kürkle.",
+      "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-9",
+      "boundary": "Suyla ve patlayarak yayılma bu dilimde yok.",
+      "misconception": "Bütün tohumlar rüzgârla yayılır.",
+      "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
+      "mechanic": "Oyuncu tohumu taşıyıcıya bırakır; uymazsa ana bitkinin dibine düşer.",
+      "verification": "rules.js SEEDS ve birim test"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Bir değişkenin etkisini görmek için iki düzenekte yalnız o değişken farklı olur, diğerleri sabit tutulur.",
+      "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-10",
+      "boundary": "Tekrar sayısı ve örneklem bu dilimde yok.",
+      "misconception": "Ne kadar çok koşul değişirse o kadar çok şey öğrenilir.",
+      "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
+      "mechanic": "Oyuncu B yatağının koşullarını kurar; birden çok fark varsa sonuç nedeni göstermez.",
+      "verification": "rules.js judge(baslat) ve birim test"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Çimlenme için su, uygun sıcaklık ve oksijen gerekir. Fasulye karanlıkta da çimlenir; ışık filizin büyümesi için gerekir.",
+      "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-10",
+      "boundary": "Bazı türlerin tohumları ışığa duyarlıdır; sonuç fasulye için kurulur. Oksijen deneyini rehber gösterir.",
+      "misconception": "Tohumun çimlenmesi için ışık şarttır.",
+      "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
+      "mechanic": "Oyuncu tahmin eder, iki yatağı gözler ve sonucu seçer.",
+      "verification": "rules.js sprouts/needed ve birim test"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "statement": "Yeni bir yerde aksayan adımın eksik koşulu gözlemden bulunur.",
+      "source": "curriculum/grade-06/outcomes/FEN.json G6-FEN-9, G6-FEN-10",
+      "boundary": "Her yerde tek eksik vardır.",
+      "misconception": "Her bitki sorununu su çözer.",
+      "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
+      "mechanic": "Oyuncu gözlemi okuyup tek hamleyle onarır.",
+      "verification": "rules.js PLACES ve birim test"
+    }
+  ]
+}
