@@ -15,3 +15,5 @@
 - codex worktree kaldırıldı; farklı dosyalar `origin/codex/games` dalında (Pizza V9, ana daldaki 3B sürümle elle birleştirilecek).
 - GAMES klasörü: `docs/research/GAMES_KLASORU_2026-12-24.md`.
 - Denenmedi: gerçek SM-X810, sesin kulakla kontrolü, öğrenci ve öğretmen denemesi.
+- G06-01-17 r5 kritikleri K1 ve K2 düzeltildi (9d3742a), yayında (sürüm b1899d02). Kalan r5 maddeleri 3-9 (final, tekrar eden hata, 001 tuzakları, etiketler, boş yazma, kule/atlas, 077/100 metinleri), sonra yeni bağımsız inceleme.
+- G06-02-17 tur 2 ana dalda, incelemesi sürüyor; yayında 60615e3 sabit (`yayin.mjs` SABIT). İnceleme geçerse satır silinir.
