@@ -494,7 +494,7 @@ export async function create(box, reduce, fail, act, relayout) {
     }
     if (s.err && (!old || old !== s || errAt !== s.turn)) { errAt = s.turn; if (s.events.some(e => e.type === 'attempt')) gesture('emote-no'); }
     // görünür parçalar
-    shown = s.parts.length; const idx = i => s.done || s.parts.includes(R.LEVELS[i].id);
+    shown = s.parts.length; const idx = i => s.done || i < Math.max(s.li, s.mend ?? 0) || s.parts.includes(R.LEVELS[i].id);
     parts.forEach((p, i) => p.visible = i === 6 ? s.done || idx(6) : idx(i));
     wreck.visible = !idx(0);
     const inClaim = ['claim', 'verdict'].includes(s.step) && !s.port && !s.done;

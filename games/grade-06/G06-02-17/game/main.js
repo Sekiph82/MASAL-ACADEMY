@@ -23,7 +23,7 @@
       clearTimeout(captionTimer); captionTimer = setTimeout(() => $('caption').classList.remove('on'), 1700);
     }, delay);
   }
-  function setMute(value) { muted = value; $('mute').textContent = t(muted ? 'muted' : 'mute'); $('mute').setAttribute('aria-pressed', String(muted)); audio.setMuted(muted); if (!muted && navigator.userActivation?.hasBeenActive) startLoops(); }
+  function setMute(value) { muted = value; $('mute').textContent = t(muted ? 'muted' : 'mute'); $('mute').setAttribute('aria-pressed', String(muted)); audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); if (!muted && navigator.userActivation?.hasBeenActive) startLoops(); }
   $('mute').onclick = () => setMute(!muted); setMute(muted);
   $('music').onclick = () => { music = !music; audio.setVolume('music', music ? .42 : 0); $('music').setAttribute('aria-pressed', String(music)); };
 
@@ -35,6 +35,12 @@
     if (id) { e.dataset.gaAction = id; if (!legal(id)) { delete e.dataset.gaAction; e.disabled = true; } }
     if (label) e.setAttribute('aria-label', label);
     return e;
+  }
+  // Sesli oku: tabletin kendi Türkçe sesi; ses kapalıysa yalnız Ada'nın cümlesi vurgulanır.
+  function read() {
+    const box = $('guide'); box.classList.remove('again'); void box.offsetWidth; box.classList.add('again');
+    const voice = window.speechSynthesis; if (!voice || muted || paused) return;
+    voice.cancel(); const u = new SpeechSynthesisUtterance([R.exam(K.S) && !K.S.port ? R.task(K.S).cue : '', $('feedback').textContent].join(' ')); u.lang = 'tr-TR'; u.rate = .95; voice.speak(u);
   }
   const legal = id => api.legalActions().some(a => a.id === id);
   function act(id) { if (!paused) return api.step(id); }
@@ -79,7 +85,10 @@
     }
     if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s) });
     if (s.err === 'E_SHAPE') return t('E_SHAPE.' + s.trial, { m: R.boatMass(s), v: R.HULLS[s.hull] });
+    if (s.err && s.step === 'method') return t('m.e' + s.gap);
+    if (s.err === 'E_READ' && q.kind === 'sheet') return t(q.obj === 'oil' ? 'E_READ.oil' : q.initial ? 'E_READ.two' : 'E_READ.one', v);
     if (s.err) return t(s.err, v);
+    if (s.mend != null && last === 'mend') return t('a.mend');
     if (R.exam(s)) return t('a.exam');
     if (s.help && last === 'hint') return t('h.' + s.step);
     const plain = q.kind === 'sheet';
@@ -94,7 +103,7 @@
       case 'release': return t(q.kind === 'taka' ? 'a.releaseClay' : 'a.release', v);
       case 'winter': return t(s.sunk ? 'a.sunk' : 'a.winter');
       case 'shape': return s.lamp && last === 'launch' ? t('a.shapeOk') : s.hull ? t('a.shapeMore', { v: R.HULLS[s.hull] }) : t('a.shape');
-      case 'observe': return t(plain ? 'a.observePlain' : q.kind === 'ice' ? 'a.observeIce' : q.kind === 'tune' ? 'a.observeTune' : q.kind === 'taka' ? 'a.observeTaka'
+      case 'observe': return t(plain || !s.claim && q.kind === 'full' ? 'a.observePlain' : q.kind === 'ice' ? 'a.observeIce' : q.kind === 'tune' ? 'a.observeTune' : q.kind === 'taka' ? 'a.observeTaka'
         : s.claim?.flag === q.result ? 'a.observeOk' : 'a.observeNo', v);
       default: return t('a.' + s.step, v);
     }
@@ -124,8 +133,9 @@
 
   const steps = {
     pick(s, q) { const b = pin(btn(hot, 'pick', t('pick', { name: q.name })), ...(view ? view.slot(q.obj) : loading && s.li + s.ti === 0 ? FIRST : [-3, .4, 2]), 0, -2); b.point.first = loading && s.li + s.ti === 0; b.dataset.gaPrompt = 'pick'; },
-    claim() {
+    claim(s, q) {
       flags();
+      if (q.kind === 'ice' && last === 'freeze' && view && !reduced && !params.has('fast')) for (const b of hot.children) b.classList.add('late'); // kamera tanka varınca belirir
       el(work, 'h3', t('whyAsk')).dataset.gaPrompt = 'why';
       for (const w of ['mass', 'size', 'stuff']) btn(work, 'why-' + w, t('why-' + w), 'card' + (K.S.why === w ? ' picked' : '')).setAttribute('aria-pressed', String(K.S.why === w));
     },
@@ -172,6 +182,17 @@
       const order = ['less', 'mass', 'more', 'size', 'same'], turn = q.id.charCodeAt(3) + q.m;
       for (let i = 0; i < 5; i++) { const c = order[(i + turn) % 5]; btn(box, 'card-' + c, t('card-' + c, { m: q.m, v: R.exam(s) ? fmt(s.vIn) : q.v }), 'card'); }
     },
+    method(s, q) {
+      const line = el(work, 'p', '', 'saying');
+      for (let g = 0; g < 3; g++) { line.append(t('m.lead' + g) + ' '); el(line, 'b', g < s.say.length ? t(`m.${g}.${s.say[g]}`) : '…', g < s.say.length ? '' : 'gap'); line.append(g < 2 ? ' ' : '.'); }
+      if (s.say.length < 3) {
+        el(work, 'h3', t('m.ask' + s.say.length));
+        const box = el(work, 'div', '', 'cards'), turn = (q.m + s.say.length) % 3;
+        for (let i = 0; i < 3; i++) { const o = (i + turn) % 3; btn(box, 'say-' + o, t(`m.${s.say.length}.${o}`), 'card'); }
+      }
+      if (s.say.length) btn(work, 'back', t('m.back'));
+      if (s.say.length === 3) btn(work, 'check', t('check'), 'primary');
+    },
     release(s, q) { if (q.kind !== 'taka') facts(s, q, { m: 1, v: 1, d: 1 }); pin(btn(hot, 'release', t('release')), 3.32, 3.1, .02); },
     freeze() { pin(btn(hot, 'freeze', '❄ ' + t('freeze')), -.9, 2.75, .5); },
     winter(s) { pin(btn(hot, s.sunk ? 'thaw' : 'whatif', t(s.sunk ? 'thaw' : 'whatif')), 3.32, 3.95, .02); },
@@ -203,9 +224,10 @@
         if (s.claim) { const p = el(box, 'div', '', 'pan thin'); el(p, 'span', t('myClaim')); el(p, 'b', t(s.claim.flag) + ' · ' + t(s.claim.flag === q.result ? 'claimOk' : 'claimNo')); }
         const p = el(box, 'div', '', 'pan thin'); el(p, 'span', t('proof')); el(p, 'b', fmt(q.d) + ({ float: ' < 1', stay: ' = 1', sink: ' > 1' })[q.result]);
         const g = el(box, 'div', '', 'pan thin sum'); el(g, 'span', t('result')); el(g, 'b', t(q.result));
+        if (s.claim) el(work, 'p', t('w.' + s.claim.why, { m: q.m, v: q.v, d: fmt(q.d) }), 'reason'); // ilk gerekçeye geri dönülür
         if (!['sheet', 'exam'].includes(q.kind)) cubes(q);
       }
-      btn(work, 'next', t(s.ti < s.queue.length - 1 || (R.level(s).measured && (s.dirty || s.hint) && s.spare.length) ? 'next' : 'finishLevel'), 'primary');
+      btn(work, 'next', t(s.mend != null ? 'mendBack' : s.ti < s.queue.length - 1 || (R.level(s).measured && (s.dirty || s.hint) && s.spare.length) ? 'next' : 'finishLevel'), 'primary');
     }
   };
 
@@ -231,9 +253,11 @@
     el(box, 'p', t('dots'));
   }
   function port(s) {
-    const list = el(work, 'ol', '', 'plan');
-    R.LEVELS.forEach((l, i) => { const li = el(list, 'li', '', s.parts.includes(l.id) ? 'on' : ''); el(li, 'i', s.parts.includes(l.id) ? '✓' : i + 1); el(li, 'span', t('part' + (i + 1))); });
-    const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length;
+    const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length, paper = R.exam(s);
+    if (!paper) {
+      const list = el(work, 'ol', '', 'plan');
+      R.LEVELS.forEach((x, i) => { const on = s.parts.includes(x.id), li = el(list, 'li', '', on ? 'on' : ''); el(li, 'i', on ? '✓' : i + 1); el(li, 'span', t('part' + (i + 1))); });
+    }
     if (l.measured) {
       el(work, 'p', t('cleanCount', { n, of: s.levelRecords.length }), 'state');
       const ids = new Set(s.levelRecords.map(r => r.id));
@@ -241,8 +265,25 @@
       if (n < 2 && codes.length) el(work, 'p', t('revisit', { list: codes.map(c => t('s.' + c)).join(', ') }), 'state');
       if (s.mastery[l.id]) el(work, 'p', t('mastered'), 'won');
     }
-    if (legal('again')) btn(work, 'again', t('again'));
-    btn(work, 'sail', t(s.li === 6 ? 'sailLast' : 'sail'), 'primary');
+    if (legal('mend')) btn(work, 'mend', t('mend', { step: t('mend.' + R.mendStep(s)) }), 'primary');
+    if (legal('again')) { const seen = new Set(s.records.map(r => r.id)); btn(work, 'again', t(l.pool.every(id => seen.has(id)) ? 'againSeen' : 'again')); }
+    btn(work, 'sail', t(s.li === 6 ? 'sailLast' : 'sail'), legal('mend') ? '' : 'primary');
+    if (paper) review(s);
+  }
+  // Sınav bitince her sorunun yanıtı, doğru işlemi ve nedeni açılır.
+  function review(s) {
+    el(work, 'h3', t('review'));
+    for (const id of [...new Set((s.answers || []).map(a => a.id))]) {
+      const q = R.task({ queue: [id], ti: 0 }), box = el(work, 'div', '', 'review'); el(box, 'b', q.name);
+      for (const a of s.answers.filter(x => x.id === id)) {
+        const [card, flag] = a.response.split('+'), own = R.fmt(q.d);
+        const said = a.step === 'read' ? a.response + ' cm³' : a.step === 'density' ? a.response.split(' ').slice(1).join(' ') : t(flag) + ', ' + t('card-' + card, { m: q.m, v: q.v });
+        const right = a.step === 'read' ? (q.initial ? `${q.initial + q.v} − ${q.initial} = ` : '') + q.v + ' cm³' : a.step === 'density' ? `${q.m} ÷ ${q.v} = ${own} g/cm³` : t(q.result) + ', ' + t('card-' + R.rightCard(q));
+        const row = el(box, 'div', '', a.code ? 'no' : 'yes'); el(row, 'span', (a.code ? '✗ ' : '✓ ') + t('rev.' + a.step)); el(row, 'span', said);
+        if (a.code || a.step === 'density') el(box, 'div', t(a.code ? 'rev.right' : 'rev.work', { x: right }), 'right');
+      }
+      el(box, 'p', q.why);
+    }
   }
   function openLevel(i) {
     const s = api.snapshot(); R.jumpTo(s, i); api.restore(s); K.S.events = s.events; relay(); saveSoon();
@@ -327,7 +368,9 @@
   K.on((ev, a) => {
     last = ev === 'step' ? a.id : '';
     if (ev === 'step' || (ev === 'reset' && window.__SINK__)) { relay(); saveSoon(); if (last) feel(last); }
+    if (last !== 'listen') window.speechSynthesis?.cancel();
     refresh();
+    if (last === 'listen') queueMicrotask(read);
   });
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-17', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   function restore(s) { if (s?.v === 2 && Array.isArray(s.queue) && R.LEVELS[s.li] && R.task(s) && typeof s.step === 'string') { api.restore(s); K.S.events = []; } }

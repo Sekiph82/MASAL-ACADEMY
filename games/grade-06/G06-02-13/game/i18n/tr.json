@@ -52,7 +52,7 @@
   "E_SCATTER": "Işınların yönüne bak. Buruşuk yüzeyde parçalar ayrı yönlere bakar, ışınlar da ayrı yönlere gider.",
   "E_NO_REFLECTION": "Buruşuk folyo da yansıtır! Işık sönmedi, dağıldı.",
   "E_IMAGE": "Net görüntü için komşu ışınlar düzenli kalmalı. Bu yalnız pürüzsüz yüzeyde olur.",
-  "E_BEND": "Bu ayna işi görmüyor. Geniş alan için dışa bombeli, yakındaki ayrıntı için içe kavisli ayna gerekir. Boy değişmesin istersen düz ayna.",
+  "E_BEND": "Bu ayna işi görmüyor. Önce işi düşün: Geniş bir yer mi görülecek, küçük bir ayrıntı mı seçilecek, boya mı bakılacak? Sonra atölyede üç aynanın ne gösterdiğini hatırla.",
   "E_SIZE": "Görüntünün boyunu kesikli çizgilerle karşılaştır. Çizgiler Lâl’in gerçek boyu.",
   "E_FLIP": "Lâl’in başı nerede? Yukarıdaysa görüntü düz, aşağıdaysa ters.",
   "E_VIEW": "Arkadaki kemerleri say. Daha çok kemer sığıyorsa görülen alan daha geniştir.",

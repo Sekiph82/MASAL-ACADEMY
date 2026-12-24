@@ -176,6 +176,26 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     }
     expect(won / 200).toBeLessThan(0.1);
   }, 60_000); // 200 oyunluk benzetim, yüklü makinede 5 saniyeyi aşar
+  it('takılınan adım onarım turuna, onarım aynı bölümün yeni ölçümüne götürür', () => {
+    const s = open(5);
+    while (!s.port) doSteps(s, s.step === 'read' ? ['key-1', 'key-0', 'check'] : [[...R.goodActions(s)][0] as string]);
+    expect(R.mendStep(s)).toBe('read');
+    expect(s.answers.filter((a: any) => a.code).length).toBe(2);
+    const before = s.records.length;
+    doSteps(s, ['mend']); expect(R.task(s).id).toBe('SF-02'); expect(s.step).toBe('read');
+    while (s.mend != null) doSteps(s, [[...R.goodActions(s)][0] as string]);
+    expect(s.li).toBe(5); expect(s.step).toBe('read'); expect(s.records.length).toBe(before);
+    expect(s.mastery[L(6)]).toBeUndefined();
+    finishLevel(s); expect(s.mastery[L(6)]).toBeTruthy(); expect(R.mendStep(s)).toBeUndefined();
+  });
+  it('yöntem cümlesinde yanlış parça nedenini söyler, doğru parçalar kalır', () => {
+    const s = open(4);
+    while (s.step !== 'method') doSteps(s, [[...R.goodActions(s)][0] as string]);
+    doSteps(s, ['say-0', 'say-1', 'say-0', 'check']);
+    expect(s.err).toBe('E_MASS_ONLY'); expect(s.gap).toBe(1); expect(s.say).toEqual([0]);
+    doSteps(s, ['say-0', 'say-0', 'check']); expect(s.step).toBe('observe');
+    for (let g = 0; g < 3; g++) { expect(tr['m.e' + g]).toBeTruthy(); expect(tr['m.ask' + g]).toBeTruthy(); }
+  });
   it('taka: yük artınca gövde de büyümeli, eşitlikte su alır', () => {
     const s = reach('SF-06', 'shape');
     doSteps(s, ['press', 'launch']); expect(s.trial).toBe('stay'); expect(s.err).toBe('E_SHAPE');

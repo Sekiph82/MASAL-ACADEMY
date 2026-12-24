@@ -139,9 +139,9 @@
       "goal": "",
       "hint": "Atölye defterini hatırla. Geniş alan mı, büyük ayrıntı mı, değişmeyen boy mu gerekiyor?",
       "items": [
-        { "form": 1, "far": true, "pool": [["Kavşak aynası", "Sürücü köşenin iki yanındaki sokakları tek aynada görmeli."], ["Mağaza aynası", "Görevli tek aynada bütün reyonları görmeli."], ["Otopark aynası", "Rampadan çıkan sürücü iki yönü birden görmeli."]] },
-        { "form": -1, "far": false, "pool": [["Diş hekimi aynası", "Hekim, aynayı dişe yaklaştırınca küçük çürüğü büyük ve düz görmeli."], ["Tıraş aynası", "Dedesi yüzünü yakından büyük ve düz görmek istiyor."], ["Saatçi aynası", "Saatçi yakındaki minik çarkı büyük ve düz görmeli."]] },
-        { "form": 0, "far": false, "pool": [["Boy aynası", "Dansçı duruşunu, boyu hiç değişmeden görmeli."], ["Terzi aynası", "Terzi, elbisenin boyunu olduğu gibi görmeli."], ["Kuaför aynası", "Müşteri saçının uzunluğunu olduğu gibi görmeli."]] }
+        { "form": 1, "far": true, "pool": [["Kavşak aynası", "Köşede binalar var. Sürücü yan sokaklardan gelen araçları göremiyor."], ["Mağaza aynası", "Kasadaki görevli, yerinden kalkmadan rafların arasını izlemek istiyor."], ["Otopark aynası", "Rampanın iki yanı duvar. Çıkan sürücü yaya gelip gelmediğini bilmek istiyor."]] },
+        { "form": -1, "far": false, "pool": [["Diş hekimi aynası", "Hekim arka dişte iğne ucu kadar bir çürük arıyor. Aynayı dişe yaklaştıracak."], ["Tıraş aynası", "Dedesi çenesinde kalan tek tük kılları seçemiyor. Aynaya iyice yaklaşıyor."], ["Saatçi aynası", "Saatçi minik bir çarkın kırık dişini arıyor. Aynayı çarka yaklaştıracak."]] },
+        { "form": 0, "far": false, "pool": [["Boy aynası", "Dansçı ileri geri yürürken kolunun ve bacağının duruşunu denetliyor."], ["Terzi aynası", "Terzi, eteğin dize inip inmediğine aynadan bakıp karar verecek."], ["Kuaför aynası", "Müşteri, saçının omzuna değip değmediğine aynadan bakacak."]] }
       ],
       "explain": {
         "title": "Seçimini savun",

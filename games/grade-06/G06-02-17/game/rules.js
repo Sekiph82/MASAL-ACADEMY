@@ -18,7 +18,7 @@
     same: ['pick', 'claim', 'density', 'verdict', 'release', 'observe'],
     tune: ['pick', 'immerse', 'read', 'tune', 'observe'],
     ice: ['pick', 'freeze', 'claim', 'density', 'verdict', 'release', 'winter', 'observe'],
-    sheet: ['read', 'density', 'verdict', 'observe'],
+    sheet: ['read', 'density', 'verdict', 'method', 'observe'],
     exam: ['read', 'density', 'verdict'],
     taka: ['pick', 'claim', 'release', 'shape', 'observe']
   };
@@ -26,6 +26,9 @@
   // Hata → tekrar kurulacak adım. Seviye eşlemesi ERROR_TO_LEVEL içindedir.
   const repairs = { E_READ: 'read', E_FINAL_READ: 'read', E_DIVIDE_ORDER: 'density', E_UNIT: 'density', E_CALC: 'density',
     E_MASS_ONLY: 'verdict', E_SIZE_ONLY: 'verdict', E_COMPARE: 'verdict', E_PREDICT: 'verdict', E_TUNE: 'tune', E_SHAPE: 'shape' };
+  // Yöntem cümlesi: her boşlukta ilk seçenek doğrudur, ekranda sıra görevden göreve döner.
+  const SAY = [[null, 'E_DIVIDE_ORDER', 'E_CALC'], [null, 'E_MASS_ONLY', 'E_SIZE_ONLY'], [null, 'E_COMPARE', 'E_MASS_ONLY']];
+  const MEND = 'SF-02', ORDER = ['read', 'density', 'verdict']; // onarım: ilk bölümün örneği, takılınan adımdan başlar
   const ERROR_TO_LEVEL = Object.fromEntries(Object.keys(repairs).map(k =>
     [k, G + ({ E_TUNE: 'L02', E_SHAPE: 'L07' }[k] || 'L01')]));
 
@@ -51,12 +54,12 @@
   function begin(s) {
     const q = task(s);
     Object.assign(s, { step: SEQ[q.kind][0], input: '', top: null, unit: null, flag: null, why: null, claim: null, card: null,
-      blocks: [], hull: 0, lamp: false, trial: null, sunk: false, err: null, dirty: false, help: false, misses: 0, vIn: null, dIn: null,
+      blocks: [], hull: 0, lamp: false, trial: null, sunk: false, err: null, dirty: false, help: false, misses: 0, vIn: null, dIn: null, say: [], gap: null,
       hint: q.phase === 'model' ? 3 : q.phase === 'guided' ? 1 : 0, port: false });
   }
   function start(s, li) {
     const l = LEVELS[li];
-    s.li = li; s.ti = 0; s.levelRecords = [];
+    s.li = li; s.ti = 0; s.levelRecords = []; s.slips = []; s.answers = []; s.mend = null;
     const round = s.round[l.id] || 0;
     if (l.measured) {
       // Dört görevlik havuz iki çifte ayrılır. Her yeniden ölçüm ve her komşu tohum öbür çifti getirir.
@@ -68,6 +71,14 @@
     s.unlocked = Math.max(s.unlocked, li);
     begin(s);
     event(s, 'level_started', { phase: l.phase });
+  }
+  // Hatadan onarıma: takılınan en erken adım birlikte yeniden yapılır, sonra aynı bölüm öbür örneklerle ölçülür.
+  const mendStep = s => s.port && measured(s) && !s.mastery[level(s).id] ? ORDER.find(k => (s.slips || []).includes(k)) : undefined;
+  function mend(s) {
+    const back = s.li, step = mendStep(s);
+    s.li = LEVELS.findIndex(l => l.id === byId[MEND].levelId); s.ti = 0; s.queue = [MEND]; s.spare = []; s.levelRecords = [];
+    begin(s); s.step = step; s.blocks = [byId[MEND].m]; s.mend = back;
+    event(s, 'level_started', { phase: level(s).phase });
   }
   function init(seed) {
     const s = { v: 2, seed, li: 0, ti: 0, queue: [], spare: [], events: [], done: false, records: [], levelRecords: [], round: {}, mastery: {}, parts: [], unlocked: 0 };
@@ -81,7 +92,7 @@
     if (s.done) return [];
     const add = list => s.blocks.length < 8 ? list.map(b => 'add-' + b) : [];
     let ids;
-    if (s.port) ids = ['sail', ...(level(s).measured && !s.mastery[level(s).id] ? ['again'] : [])];
+    if (s.port) ids = ['sail', ...(mendStep(s) ? ['mend'] : []), ...(level(s).measured && !s.mastery[level(s).id] ? ['again'] : [])];
     else ids = {
       pick: () => ['pick'], weigh: () => ['weigh'], immerse: () => ['immerse'], freeze: () => ['freeze'],
       claim: () => [...FLAGS, 'why-mass', 'why-size', 'why-stuff'],
@@ -90,19 +101,22 @@
       density: () => ['top-m', 'top-v', ...(s.top ? pad : []), ...(s.top && asksUnit(s) ? ['unit-gcm', 'unit-cmg', 'unit-mul'] : []),
         ...(s.top && s.input && (s.unit || !asksUnit(s)) ? ['check'] : [])],
       verdict: () => [...FLAGS, ...(s.flag ? CARDS : [])],
+      method: () => [...(s.say.length < 3 ? ['say-0', 'say-1', 'say-2'] : ['check']), ...(s.say.length ? ['back'] : [])],
       release: () => ['release'],
       tune: () => [...add(SAND), ...(s.blocks.length ? ['back'] : []), 'dunk'],
       shape: () => [...(s.hull < HULLS.length - 1 ? ['press'] : []), ...(s.hull ? ['pinch'] : []), 'launch'],
       winter: () => [s.sunk ? 'thaw' : 'whatif'],
       observe: () => ['next']
     }[s.step]();
-    if (!s.port && !s.help && !exam(s) && ['read', 'density', 'verdict', 'tune', 'shape', 'balance'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
+    if (!s.port && !s.help && !exam(s) && ['read', 'density', 'verdict', 'method', 'tune', 'shape', 'balance'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
     return [...ids.map(id => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
   function check(s, stepId, response, code) {
     event(s, 'attempt', { taskId: task(s).id, stepId, response: String(response), correct: !code, errorCode: code || null, hintLevel: s.hint });
+    if (exam(s)) (s.answers = s.answers || []).push({ id: task(s).id, step: stepId, response: String(response), code: code || null });
     if (!code) return true;
     s.dirty = true;
+    if (measured(s)) (s.slips = s.slips || []).push(repairs[code]);
     s.errors = (s.errors || []).concat({ task: task(s).id, code }).slice(-40);
     if (exam(s)) return true; // sınav: kaydet, sonucu açıklamadan ilerle
     s.err = code; s.misses++;
@@ -118,6 +132,7 @@
   }
   function finishTask(s) {
     const q = task(s), l = level(s);
+    if (s.mend != null) { start(s, s.mend); return; }
     const independent = l.measured && !s.dirty && !s.hint;
     const record = { id: q.id, level: l.id, clean: !s.dirty, independent, claim: s.claim && s.claim.flag === q.result };
     s.records.push(record); s.levelRecords.push(record);
@@ -141,6 +156,7 @@
       start(s, s.li + 1); return;
     }
     if (k === 'again') { start(s, s.li); return; }
+    if (k === 'mend') { mend(s); return; }
     const q = task(s);
     if (k === 'hint') {
       s.help = true; s.hint = measured(s) ? 1 : Math.min(3, s.hint + 1);
@@ -157,6 +173,14 @@
       if (s.trial) s.trial = null;
       s.blocks.push(Number(k.slice(4)));
       if (s.step === 'balance' && sum(s.blocks) === q.m) advance(s);
+      return;
+    }
+    if (s.step === 'method') {
+      if (k === 'back') { s.say.pop(); return; }
+      if (k !== 'check') { s.say.push(Number(k.slice(4))); return; }
+      const at = s.say.findIndex((x, i) => SAY[i][x]);
+      s.gap = at < 0 ? null : at;
+      if (check(s, 'method', s.say.join('-'), at < 0 ? null : SAY[at][s.say[at]])) advance(s); else s.say = s.say.slice(0, at);
       return;
     }
     if (k === 'back') { s.trial = null; s.blocks.pop(); return; }
@@ -225,6 +249,7 @@
       case 'read': return [num(s.input) === q.v ? 'check' : typed(fmt(q.v))];
       case 'density': return [s.top !== 'm' ? 'top-m' : asksUnit(s) && s.unit !== 'gcm' ? 'unit-gcm' : num(s.input) === q.d ? 'check' : typed(fmt(q.d))];
       case 'verdict': return [s.flag !== q.result ? 'flag-' + q.result : 'card-' + rightCard(q)];
+      case 'method': { const bad = s.say.findIndex(x => x); return [bad >= 0 ? 'back' : s.say.length < 3 ? 'say-0' : 'check']; }
       case 'tune': { const left = q.v - sandMass(s); return [left ? fill(left, SAND) : 'dunk']; }
       case 'shape': return [HULLS[s.hull] > boatMass(s) ? 'launch' : 'press'];
       case 'winter': return [s.sunk ? 'thaw' : 'whatif'];
@@ -244,10 +269,10 @@
   function progress(s) {
     if (s.done) return 1;
     const seq = SEQ[task(s).kind], inTask = s.port ? 1 : seq.indexOf(s.step) / seq.length;
-    return Math.min(.99, (s.li + Math.min(1, (s.ti + inTask) / s.queue.length)) / LEVELS.length);
+    return Math.min(.99, ((s.mend ?? s.li) + Math.min(s.mend == null ? 1 : 0, (s.ti + inTask) / s.queue.length)) / LEVELS.length);
   }
   window.GAME_RULES = { LEVELS, ERROR_TO_LEVEL, SEQ, HULLS, BLOCKS, SAND, repairs, task, fmt, density, position, rightCard, asksUnit, sandMass, boatMass, sum,
-    init, actions, apply, level, solve, progress, measured, exam,
+    mendStep, init, actions, apply, level, solve, progress, measured, exam,
     step: s => ({ kind: s.port ? 'port' : s.step }),
     phase: s => level(s).id,
     stage: s => level(s).phase,

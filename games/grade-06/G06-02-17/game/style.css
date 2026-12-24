@@ -114,10 +114,20 @@ small,#trail span,#tools button,header button,#fold,#hot .tag,#hot .flag,.pool .
  body[data-step=verdict] .pan.thin{display:none}
  body.calc #work{grid-template-columns:1fr 1fr 1fr 1.15fr;gap:5px}body.calc #work>*{grid-column:1/-1}body.calc #pad{grid-column:1/4}body.calc #work>.primary{grid-column:4;padding:5px}
  body:is([data-step=claim],[data-step=observe]) .logbook{display:none}.logbook{margin-top:0;padding-top:6px}.logbook td,.logbook th{padding:2px 5px}
- .plan{gap:3px;font-size:17px}.plan i{width:23px;height:23px}.cubes svg{width:48px}.cubes p{display:none}
+ .plan{gap:3px;font-size:17px}.plan i{width:23px;height:23px}.cubes svg{width:48px}.cubes p{display:none} body[data-step=method] #goal,body[data-step=method] #sample{display:none}
  #sheet{padding:10px 20px 74px;gap:6px}.story p{font-size:18px}.pool{margin:0 0 6px}
  .pool .flag,#hot .flag{padding:3px 12px}
 }
 @media(max-width:1050px){#trail{gap:3px}#trail span{width:1.5rem;height:1.5rem}aside{width:33vw;padding:10px}button{padding:5px 8px}}
 @media(orientation:portrait){main{flex-direction:column}aside{width:100%;height:42%;box-sizing:border-box}#trail{display:none}#center{margin-left:auto}#guide{font-size:15px}}
+/* Onarım, yöntem cümlesi ve sınav çözümü */
+body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[data-step=port] #tools{flex:none}
+.saying{padding:10px 14px;border-radius:13px;background:#e5f1ef;line-height:1.5}.saying b{color:#075f69}.saying .gap{padding:0 14px;background:#fff;border-radius:8px}
+#work .reason{padding:9px 13px;border-radius:13px;background:#fdf0cf}
+.review{display:grid;gap:5px;padding:10px 13px;border-radius:13px;background:#eef4f0;font-size:max(17px,.86rem)}
+.review div{display:flex;justify-content:space-between;gap:10px}.review div span:last-child{text-align:right}.review .no{color:#a53a17}.review .yes{color:#075f4c}.review .right{justify-content:flex-end;font-weight:700}
+#guide.again{animation:nudge .5s}@keyframes nudge{40%{transform:scale(1.03)}}
+#hot .late{animation:late .3s 1.8s both}@keyframes late{from{visibility:hidden;opacity:0}to{visibility:visible;opacity:1}}
+@media(max-height:900px){body[data-step=observe] #goal,body[data-step=observe] .logbook{display:none}}
+@media(max-height:685px){body[data-step=port] #sample{display:none}.review{font-size:17px;padding:7px 11px}#work .reason{padding:6px 11px;font-size:17px}.saying{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

@@ -872,15 +872,15 @@ window.PALACE_TASKS = [
         "pool": [
           [
             "Kavşak aynası",
-            "Sürücü köşenin iki yanındaki sokakları tek aynada görmeli."
+            "Köşede binalar var. Sürücü yan sokaklardan gelen araçları göremiyor."
           ],
           [
             "Mağaza aynası",
-            "Görevli tek aynada bütün reyonları görmeli."
+            "Kasadaki görevli, yerinden kalkmadan rafların arasını izlemek istiyor."
           ],
           [
             "Otopark aynası",
-            "Rampadan çıkan sürücü iki yönü birden görmeli."
+            "Rampanın iki yanı duvar. Çıkan sürücü yaya gelip gelmediğini bilmek istiyor."
           ]
         ]
       },
@@ -890,15 +890,15 @@ window.PALACE_TASKS = [
         "pool": [
           [
             "Diş hekimi aynası",
-            "Hekim, aynayı dişe yaklaştırınca küçük çürüğü büyük ve düz görmeli."
+            "Hekim arka dişte iğne ucu kadar bir çürük arıyor. Aynayı dişe yaklaştıracak."
           ],
           [
             "Tıraş aynası",
-            "Dedesi yüzünü yakından büyük ve düz görmek istiyor."
+            "Dedesi çenesinde kalan tek tük kılları seçemiyor. Aynaya iyice yaklaşıyor."
           ],
           [
             "Saatçi aynası",
-            "Saatçi yakındaki minik çarkı büyük ve düz görmeli."
+            "Saatçi minik bir çarkın kırık dişini arıyor. Aynayı çarka yaklaştıracak."
           ]
         ]
       },
@@ -908,15 +908,15 @@ window.PALACE_TASKS = [
         "pool": [
           [
             "Boy aynası",
-            "Dansçı duruşunu, boyu hiç değişmeden görmeli."
+            "Dansçı ileri geri yürürken kolunun ve bacağının duruşunu denetliyor."
           ],
           [
             "Terzi aynası",
-            "Terzi, elbisenin boyunu olduğu gibi görmeli."
+            "Terzi, eteğin dize inip inmediğine aynadan bakıp karar verecek."
           ],
           [
             "Kuaför aynası",
-            "Müşteri saçının uzunluğunu olduğu gibi görmeli."
+            "Müşteri, saçının omzuna değip değmediğine aynadan bakacak."
           ]
         ]
       }
