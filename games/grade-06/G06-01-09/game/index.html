@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-01-09" data-ga-flow="off">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-i18n="title"></title>
+<link rel="preload" href="assets/img/market.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<main id="app" data-ga-world data-ga-art-stage>
+ <aside id="stall">
+  <div id="bubble"><p id="who"></p><p id="want" aria-live="polite"></p><p id="count"></p></div>
+  <img id="customer" alt=""><img id="grocer" alt="">
+ </aside>
+ <section id="field">
+  <div id="hand"><button id="park" type="button" data-i18n="park"></button></div>
+  <div id="crate"></div>
+ </section>
+ <aside id="side">
+  <div id="tools"><button id="listen" type="button" data-ga-action="listen" data-i18n-label="listen"></button><button id="mute" type="button" aria-pressed="false"></button><button id="map" type="button" aria-expanded="false" data-i18n-label="map"></button><button id="gear" type="button" aria-expanded="false" data-i18n-label="gear"></button></div>
+  <div id="scale"><button id="pan" type="button"></button><div id="load" aria-hidden="true"></div><p id="reading" aria-live="polite"></p><button id="bell" type="button" data-i18n="bell"></button></div>
+  <section id="slate" aria-live="polite" hidden></section>
+ </aside>
+ <div id="tags"></div>
+ <section id="band"><p id="goal" data-ga-goal data-ga-feedback role="status" aria-live="polite"></p><button id="hint" type="button"></button></section>
+</main>
+<section id="card" role="dialog" aria-modal="false" hidden></section>
+<nav id="levels" class="sheet" hidden></nav>
+<aside id="settings" class="sheet" hidden></aside>
+<div id="caption" aria-live="polite" class="sr"></div>
+<script src="ga-kernel.js"></script><script src="masal-bridge.js"></script><script src="i18n.js"></script>
+<script src="rules.js"></script><script src="ses.js"></script>
+<script src="assets/engine/phaser.min.js"></script><script src="sahne.js"></script><script src="main.js"></script>
+</body></html>

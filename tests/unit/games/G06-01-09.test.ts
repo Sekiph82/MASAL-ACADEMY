@@ -1,0 +1,144 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gamesDir, loadRules } from '../helpers/game-rules';
+
+const id = 'G06-01-09', dir = join(gamesDir, id), R = loadRules(id);
+const manifest = JSON.parse(readFileSync(join(dir, 'masal.json'), 'utf8'));
+const codes = new Map<string, string[]>(manifest.levels.map((l: any) => [l.levelId, l.errorCodes]));
+vi.setConfig({ testTimeout: 120000 });
+const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
+const moves = (s: any) => R.actions(s).filter((a: any) => !a.idle && !a.id.startsWith('level-'));
+const step = (s: any, a: string) => { expect(R.actions(s).map((x: any) => x.id), a).toContain(a); R.apply(s, { id: a }); return s.events; };
+const rng = (seed: number) => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+
+// Oyun kodundan bağımsız okuyucu: etikette yazan metni binde birlik tam sayıya çevirir.
+const UNIT: Record<string, number> = { onda: 100, 'yüzde': 10, binde: 1 };
+function read(text: string): number {
+  let m = /^(\d+) tam(?: (.+))?$/.exec(text);
+  if (m) return Number(m[1]) * 1000 + (m[2] ? read(m[2]) : 0);
+  m = /^(\d+) (onda|yüzde|binde) birlik$/.exec(text);
+  if (m) return Number(m[1]) * UNIT[m[2]!]!;
+  m = /^(\d+)\/(10|100|1000)$/.exec(text);
+  if (m) return Number(m[1]) * (1000 / Number(m[2]));
+  m = /^(\d+)(?:,(\d{1,3}))?$/.exec(text);
+  if (m) return Number(m[1]) * 1000 + Number((m[2] ?? '').padEnd(3, '0'));
+  throw new Error(`okunamadı: ${text}`);
+}
+
+describe('Süpermarket: ondalık doğruluk', () => {
+  it('elle yazılmış eşitlik listesi: 0,3 = 0,30 = 3/10; 0,3 ile 0,03 farklı', () => {
+    const FACTS: [string, number][] = [['0,3', 300], ['0,30', 300], ['0,300', 300], ['3/10', 300], ['30/100', 300], ['3 onda birlik', 300], ['0,03', 30], ['3/100', 30], ['3 yüzde birlik', 30], ['0,003', 3], ['3 binde birlik', 3], ['0,305', 305], ['305/1000', 305], ['1,2', 1200], ['1 tam 2 onda birlik', 1200], ['1,04', 1040]];
+    for (const [text, t] of FACTS) expect(read(text), text).toBe(t);
+    expect(R.write(300, 'd')).toBe('0,3'); expect(R.write(300, 'z')).toBe('0,30'); expect(R.write(300, 'zz')).toBe('0,300');
+    expect(R.write(300, 'f')).toBe('3/10'); expect(R.write(30, 'f')).toBe('3/100'); expect(R.write(305, 'f')).toBe('305/1000');
+    expect(R.write(300, 'w')).toBe('3 onda birlik'); expect(R.write(305, 'w')).toBe('305 binde birlik'); expect(R.write(400, 'h')).toBe('40/100');
+    expect(R.digits(1040)).toEqual([1, 0, 4, 0]); expect(R.digits(30)).toEqual([0, 0, 3, 0]);
+  });
+  it('1’den 2000 binde birliğe kadar her yazım aynı değeri okutur (tam sayı, kayan nokta yok)', () => {
+    for (let t = 1; t <= 2000; t++) for (const k of ['d', 'z', 'zz', 'f', 'w', 'h']) if (R.fits(t, k)) expect(read(R.write(t, k)), `${t} ${k}`).toBe(t);
+  });
+  it('oynanış boyunca her meyve ve sipariş etiketi kendi değerini yazar; sipariş yazımı ile cevap meyvesi aynı görünmez', () => {
+    for (const seed of seeds) {
+      const s = R.init(seed);
+      for (const a of R.solve(s)) {
+        for (const x of s.items) expect(read(R.write(x.t, x.k))).toBe(x.t);
+        const o = R.order(s);
+        if (o && s.step === 'play' && R.level(s).phase === 'independent') for (const x of s.items) if (x.t === o.v) expect(R.write(x.t, x.k)).not.toBe(R.write(o.v, o.k));
+        step(s, a);
+      }
+      expect(R.status(s)).toBe('won');
+    }
+  });
+  it('yalnız eşit ağırlıklar birleşir ve sonuç tam toplamdır', () => {
+    for (const seed of seeds) {
+      const s = R.init(seed); step(s, 'learn'); step(s, 'learn');
+      for (const a of s.items) for (const b of s.items) {
+        if (a === b) continue;
+        const c = JSON.parse(JSON.stringify(s)); step(c, 'f-' + a.id); const ev = step(c, 'f-' + b.id), at = ev.find((e: any) => e.type === 'attempt').payload;
+        expect(at.correct).toBe(a.t === b.t);
+        if (a.t === b.t) expect(c.items.some((x: any) => x.t === a.t + b.t && x.id >= s.nextId)).toBe(true);
+        else expect(c.items.filter((x: any) => x.id === a.id || x.id === b.id)).toHaveLength(2);
+      }
+    }
+  });
+  it('her aktarım sepetinde istenen toplama giden tek yol vardır', () => {
+    for (const b of R.BASKETS) {
+      const all = [...b.sol, ...b.extra], hits: number[][] = [];
+      for (let m = 1; m < 1 << all.length; m++) { const sub = all.filter((_: number, i: number) => m & (1 << i)); if (sub.reduce((x: number, y: number) => x + y, 0) === b.v) hits.push(sub.sort((x: number, y: number) => x - y)); }
+      expect(hits, String(b.v)).toEqual([[...b.sol].sort((x: number, y: number) => x - y)]);
+    }
+  });
+});
+
+describe('Süpermarket: kurallar', () => {
+  it('aynı tohum aynı oyunu verir, hiçbir tekrar aynı görev kimliğini iki kez üretmez', () => {
+    for (const seed of seeds) {
+      expect(R.init(seed)).toEqual(R.init(seed));
+      const s = R.init(seed), seen: string[] = [];
+      for (const a of R.solve(s)) for (const e of step(s, a)) if (e.type === 'attempt' && e.payload.stepId !== 'merge') seen.push(e.payload.taskId);
+      expect(new Set(seen).size).toBe(seen.length);
+    }
+  });
+  it('doğru oyun bağımsız bölümlerde yıldız verir; ipucuyla çözülen görev bağımsız sayılmaz', () => {
+    const s = R.init(3); for (const a of R.solve(s)) step(s, a);
+    expect(s.mastered).toEqual({ 'G06-01-09-L03': true, 'G06-01-09-L04': true });
+    const g = R.init(3); R.jumpTo(g, 1); step(g, 'learn'); step(g, 'hint');
+    let done: any; for (let i = 0; i < 100 && !done; i++) done = step(g, R.expected(g)).find((e: any) => e.type === 'attempt' && e.payload.stepId === 'scale');
+    expect(done.payload.hintLevel).toBe(1);
+  });
+  it('her hata kodu tetiklenir, manifestte vardır; yanlıştan sonra bağımsız bölüme başka ağırlıklı müşteri eklenir', () => {
+    const got = new Set<string>();
+    for (const seed of seeds) for (const li of [0, 1, 2, 3]) {
+      const s = R.init(seed); R.jumpTo(s, li); while (s.step === 'lesson') step(s, 'learn');
+      const tasks = s.tasks.length, r = rng(seed + li * 977 + 1);
+      for (let i = 0; i < 80 && s.step !== 'end'; i++) {
+        const a = moves(s); for (const e of step(s, a[Math.floor(r() * a.length)].id)) if (e.type === 'attempt' && !e.payload.correct) { got.add(e.payload.errorCode); expect(codes.get(R.LEVELS[li].id), `${li} ${e.payload.errorCode}`).toContain(e.payload.errorCode); }
+      }
+      if (li >= 2 && s.wrong.length) expect(s.tasks.length).toBeGreaterThan(tasks);
+      expect(new Set(s.tasks.map((t: any) => t.v)).size).toBe(s.tasks.length);
+    }
+    expect([...got].sort()).toEqual(['E_OTHER', 'E_PART', 'E_PLACE', 'E_SUM']);
+  });
+  it('rastgele dokunma bağımsız ve aktarım bölümünü geçemez (600 deneme, bölüm başına)', () => {
+    for (const li of [2, 3]) {
+      let ended = 0, passed = 0, mastered = 0;
+      for (let n = 1; n <= 600; n++) {
+        const s = R.init(n), r = rng(n * 31 + li); R.jumpTo(s, li);
+        for (let i = 0; i < 1500 && s.step !== 'end'; i++) { const a = moves(s); R.apply(s, { id: a[Math.floor(r() * a.length)].id }); }
+        if (s.step === 'end') { ended++; if (s.result.pass) passed++; if (s.mastered[R.LEVELS[li].id]) mastered++; }
+      }
+      expect(ended).toBeGreaterThan(100); expect(passed).toBe(0); expect(mastered).toBe(0);
+    }
+  });
+  it('yalnız kasaya bırakmak hiçbir şeyi birleştirmez ve satmaz; dolu kasa oyunu durdurmaz', () => {
+    for (const seed of seeds) {
+      const s = R.init(seed); step(s, 'learn'); step(s, 'learn');
+      for (let i = 0; i < 80; i++) { const ev = step(s, 'crate'); expect(ev).toEqual([]); expect(s.items.length).toBeLessThanOrEqual(R.MAX + 1); }
+      expect(s.right).toBe(0); expect(s.ti).toBe(0);
+      for (let i = 0; i < 100 && s.ti === 0; i++) step(s, R.expected(s));
+      expect(s.ti).toBe(1);
+    }
+  });
+  it('hiçbir durumda oyuncu takılmaz: rastgele hamlelerden sonra da doğru oyunla bölüm biter', () => {
+    for (const seed of seeds) for (const li of [0, 1, 2, 3]) {
+      const s = R.init(seed), r = rng(seed * 7 + li); R.jumpTo(s, li);
+      for (let i = 0; i < seed * 3 && s.step !== 'end'; i++) { const a = moves(s); step(s, a[Math.floor(r() * a.length)].id); }
+      for (let i = 0; i < 300 && s.step !== 'end'; i++) step(s, R.expected(s));
+      expect(s.step, `${seed}/${li}`).toBe('end');
+    }
+  });
+});
+
+describe('Süpermarket: paket', () => {
+  it('varlık manifestindeki sha256 değerleri dosyalarla aynı; Phaser dışarıdan yüklenmez', () => {
+    const m = JSON.parse(readFileSync(join(dir, 'game', 'assets', 'manifest.json'), 'utf8'));
+    for (const a of m.assets) {
+      let buf: Buffer = readFileSync(join(dir, 'game', 'assets', a.path));
+      if (a.path.endsWith('.js') && a.kind === 'code') buf = Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'));
+      expect(createHash('sha256').update(buf).digest('hex'), a.path).toBe(a.source.sha256);
+    }
+    expect(readFileSync(join(dir, 'game', 'index.html'), 'utf8')).not.toMatch(/https?:\/\//);
+  });
+});

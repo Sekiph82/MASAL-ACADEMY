@@ -1,0 +1,40 @@
+{
+ "version": 1,
+ "goal": "Ondalık gösterimde basamak değeri",
+ "learner": "6. sınıf",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "skill",
+   "statement": "0,3 = 0,30 = 3/10 = 30/100; aynı ağırlık farklı yazılır. 0,3 ile 0,03 farklıdır.",
+   "misconception": "Sondaki sıfır değeri değiştirir ya da baştaki sıfır fark etmez sanılır.",
+   "mechanic": "İki meyve yalnız ağırlıkları eşitse birleşir.",
+   "boundary": "exact",
+   "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-5 (program s.74); öğretmen onayı bekliyor",
+   "misconceptionSource": "design/GDD.md",
+   "verification": "tests/unit/games/G06-01-09.test.ts"
+  },
+  {
+   "id": "K2",
+   "kind": "skill",
+   "statement": "Sözle ya da kesirle verilen ağırlık ondalık gösterimle eşleştirilir.",
+   "misconception": "Yalnız rakamlara bakılır, basamak atlanır.",
+   "mechanic": "İstenen ağırlıktaki meyve teraziye konur.",
+   "boundary": "exact",
+   "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-5 (program s.74); öğretmen onayı bekliyor",
+   "misconceptionSource": "design/GDD.md",
+   "verification": "tests/unit/games/G06-01-09.test.ts"
+  },
+  {
+   "id": "K3",
+   "kind": "skill",
+   "statement": "Farklı basamaklardaki parçalar toplanarak bir ondalık sayı oluşur.",
+   "misconception": "Rakamlar basamağına bakılmadan yan yana dizilir.",
+   "mechanic": "Sepete birkaç meyve konur, zil çalınca toplam tartılır.",
+   "boundary": "exact",
+   "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-5 (program s.74); öğretmen onayı bekliyor",
+   "misconceptionSource": "design/GDD.md",
+   "verification": "tests/unit/games/G06-01-09.test.ts"
+  }
+ ]
+}
