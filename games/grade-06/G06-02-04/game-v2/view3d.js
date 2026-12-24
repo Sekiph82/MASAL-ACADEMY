@@ -420,9 +420,18 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     trophyN = n;
   }
   function riseTrophies(now) { for (const tr of trophies) { const k = still() ? 1 : Math.min(1, (now - tr.t0) / 1200); const b = tr.o.userData.base; tr.o.position.y = b - (1 - Math.pow(k, 0.5)) * 1.2; tr.o.visible = k > 0.05; tr.o.rotation.y = now / 900; } }
+  /** Bitiş sahnesinden oyuna dönüş (Baştan oyna, seviyeye dön, kayıttan devam): kutlama kamerası, konfeti ve fazla kupalar kalkar. */
+  function endCelebration(n) {
+    celebrating = false; key = ''; axis = ''; resTok = null; run = null;
+    for (const c of Object.values(chars)) { c.until = 0; c.o.visible = true; play(c, 'idle'); }
+    snow.material.vertexColors = false; snow.material.size = 0.09; snow.material.needsUpdate = true;
+    trimTrophies(n);
+  }
+  function trimTrophies(n) { while (trophies.length > Math.min(9, n)) scene.remove(trophies.pop().o); }
   function update(model) {
     if (lost) return;
     const now = performance.now();
+    if (celebrating) endCelebration(model.trophies || 0); else if ((model.trophies || 0) < trophyN) trimTrophies(model.trophies || 0);
     const camK = model.cam || model.axis; const k = `${model.taskId}:${camK}:${loaded}`;
     if (k !== key) {
       key = k; let cut = false; if (axis !== camK) { axis = camK; BASE = BASES[axis]; user.zoom = 1; cut = true; }
@@ -441,7 +450,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     if (tok !== resTok) {
       resTok = tok;
       if (model.result) {
-        run = { t0: now, net: model.result.actual || 0, pred: model.result.predicted || 0, ok: model.result.ok, cheered: false, basic: !!model.basic }; run.tEnd = model.basic ? (model.basic.runs ? 3.2 : 0.01) : runEnd(run, model.axis); wide = 0;
+        run = { t0: now, net: model.result.actual || 0, pred: model.result.predicted || 0, ok: model.result.ok, cheered: false, basic: !!model.basic }; run.tEnd = model.basic ? (model.basic.runs ? model.basic.dur || 3.2 : 0.01) : runEnd(run, model.axis); wide = 0;
         if (chars.ece) { play(chars.ece, 'interact-right', true); chars.ece.until = now + 700; }
       } else { run = null; follow = 0; marks.count = 0; gmarks.count = 0; if (ghost) ghost.visible = false; placeChars(model, 0); setGoal(); }
     }
@@ -506,7 +515,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     ok: true, ready,
     update,
     resize(b) { if (b.x !== box.x || b.y !== box.y || b.w !== box.w || b.h !== box.h || innerWidth !== VW || innerHeight !== VH) { Object.assign(box, b); needFit = true; if (cur) { fit(); needFit = false; } } },
-    celebrate() { celebrating = true; if (VB) VB.hide(); axis = 'x'; BASE = BASES.x; follow = 0; wide = 0; run = null; if (ghost) ghost.visible = false; buildRack(); blocks.count = 0; speed.count = 0; marks.count = 0; gmarks.count = 0; for (const o of [...ropes, ...cones, ...gauges, ...wArrows]) o.visible = false; for (const k of ['b3', 'o3']) if (chars[k]) chars[k].o.visible = false;
+    celebrate() { if (celebrating || !loaded) return; celebrating = true; key = ''; if (VB) VB.hide(); axis = 'x'; BASE = BASES.x; follow = 0; wide = 0; run = null; if (ghost) ghost.visible = false; buildRack(); blocks.count = 0; speed.count = 0; marks.count = 0; gmarks.count = 0; for (const o of [...ropes, ...cones, ...gauges, ...wArrows]) o.visible = false; for (const k of ['b3', 'o3']) if (chars[k]) chars[k].o.visible = false;
       // kazanan takım + Ece kupa rafının önünde; kamera rafı ve takımı birlikte çerçeveler
       ['ece', 'b1', 'b2', 'o1', 'o2'].forEach((k, i) => { const c = chars[k]; if (!c) return; c.o.visible = true; c.o.rotation.set(0, 0, 0); c.o.position.set(RACK[0] + 2.0 + i * 0.85, 0, RACK[2] + 0.9 + (i % 2) * 0.35); c.o.rotation.y = -0.35; });
       Object.assign(goal, { tx: RACK[0] + 2.2, ty: 1.0, tz: RACK[2] + 0.6, dist: fitD.x * 0.62 }); camMoved = true; const all = Object.values(chars); for (const c of all) { play(c, 'emote-yes'); c.until = performance.now() + 1e9; } const cols = new Float32Array(SN * 3); const pal = [[1, 0.82, 0.25], [0.18, 0.5, 0.88], [0.94, 0.5, 0.11], [0.55, 0.25, 0.85], [1, 1, 1]]; for (let i = 0; i < SN; i++) cols.set(pal[i % pal.length], i * 3); snowGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); snow.material.vertexColors = true; snow.material.size = 0.16; snow.material.needsUpdate = true; },

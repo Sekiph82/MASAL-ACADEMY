@@ -99,7 +99,7 @@
 
   // Görünüm modeli (doğruluk öğeleri hep kurallar durumundan)
   function basicModel(S, T) {
-    const s = R.bstep(S); const station = T.st; const own = station !== 'lane' || ['pp', 'eff', 'pt', 'mv', 'cut'].includes(s.t) || !!T.motion;
+    const s = R.bstep(S); const station = T.st; const own = station !== 'lane' || ['pp', 'eff', 'pt', 'mv', 'cut', 'plan', 'crew'].includes(s.t) || !!T.motion;
     const res = S.result && S.result.basic ? S.result : null; const st = res && res.snap ? res.snap : S.b.st;
     let forces = [];
     if (s.t === 'set') forces = st.v.map((v, j) => ({ sign: j ? -1 : 1, val: v, target: s.pair ? s.ok[j] : s.ok }));
@@ -107,7 +107,7 @@
     if (s.t === 'order') forces = s.vals.map((v) => ({ sign: 1, val: v, target: v }));
     const net = s.t === 'pick' && s.forces ? s.forces.reduce((a, b) => a + b, 0) : 0;
     return { taskId: `${T.id}:${S.ti}:${S.b.si}`, axis: station === 'crane' ? 'y' : 'x', cam: station === 'board' ? 'b' : station === 'crane' ? 'c' : s.t === 'pt' ? 'p' : 'x', teams: false, find: false, target: null,
-      basic: { station, obj: T.obj, motion: !!T.motion, s, state: S.b.st, si: S.b.si, result: res, own, runs: KB.runs(s), id: T.id }, forces, paired: true, pairs: 0, sameTries: 0, sameI: 0, demoT: 0, trophies: cups(S), glow: false,
+      basic: { station, obj: T.obj, motion: !!T.motion, s, state: S.b.st, si: S.b.si, result: res, own, runs: KB.runs(s), dur: s.t === 'plan' ? s.n * KB.SEG + 0.8 : 3.2, id: T.id }, forces, paired: true, pairs: 0, sameTries: 0, sameI: 0, demoT: 0, trophies: cups(S), glow: false,
       net, showNet: false, result: res ? { ...res, actual: net, predicted: net } : null, stage: S.stage };
   }
   function worldModel(S) {
@@ -306,7 +306,7 @@
       book.append(el('p', 'prompt', t(`xq.${T.id}`)));
       const sent = el('p', 'examans cqs'); Object.keys(T.slots).forEach((k, j) => { sent.append(el('span', null, `${j ? ' ' : ''}${t(`xq.${T.id}.${k}`)} `), el('span', `mag${S.exam.sel[k] ? '' : ' empty'}`, S.exam.sel[k] ? t(`xo.${T.id}.${k}.${S.exam.sel[k]}`) : '……')); }); sent.append(el('span', null, t(`xq.${T.id}.end`))); book.append(sent);
       const grid = el('div', 'cqgrid'); book.append(grid);
-      for (const [k, vs] of Object.entries(T.slots)) { const row = el('div', 'cqrow'); row.append(el('p', 'legend', t(`xq.${T.id}.${k}`))); for (const v of vs) { const bt = button(`xs-${k}-${v}`, `opt${S.exam.sel[k] === v ? ' on' : ''}`, t(`xo.${T.id}.${k}.${v}`), row); bt.setAttribute('aria-pressed', String(S.exam.sel[k] === v)); } grid.append(row); }
+      for (const [k, vs] of Object.entries(T.slots)) { const row = el('div', 'cqrow'); row.append(el('p', 'legend', t(`xq.${T.id}.${k}`))); for (const v of R.order(S, k, vs)) { const bt = button(`xs-${k}-${v}`, `opt${S.exam.sel[k] === v ? ' on' : ''}`, t(`xo.${T.id}.${k}.${v}`), row); bt.setAttribute('aria-pressed', String(S.exam.sel[k] === v)); } grid.append(row); }
       const ok = Object.keys(T.slots).every((k) => S.exam.sel[k]); const ck = button('check', `big go${ok ? '' : ' wait'}`, t('exam.check'), book); if (!ok) ck.disabled = true; return;
     }
     book.append(el('p', 'prompt', qText(T.id)));
@@ -321,12 +321,12 @@
     if (!S.examLog || !S.examLog.length) return;
     book.append(el('h2', null, t('exam.report', { k: S.examLog.filter((e) => e.ok).length, n: S.examLog.length })));
     const ul = el('ul', 'examrep');
-    for (const e of S.examLog) ul.append(el('li', e.ok ? 'ok' : 'no', e.ok ? t('exam.rowOk', { id: e.id }) : t('exam.rowNo', { id: e.id, why: t(`exam.why.${e.code}`), lv: Number(String(e.repair).slice(-2)) })));
+    for (const [i, e] of S.examLog.entries()) ul.append(el('li', e.ok ? 'ok' : 'no', e.ok ? t('exam.rowOk', { i: i + 1 }) : t('exam.rowNo', { i: i + 1, why: t(`exam.why.${e.code}`), lv: Number(String(e.repair).slice(-2)) })));
     book.append(ul);
   }
   function renderNotebook(S) {
     book.replaceChildren();
-    if (S.done) { if (S.mastered) book.append(el('h2', null, t('ending.cheer'))); book.append(el('p', 'prompt', t(S.mastered ? 'ending.mastered' : 'ending.practice'))); renderExamReport(S); return; }
+    if (S.done) { if (S.mastered) book.append(el('h2', null, t('ending.cheer'))); book.append(el('p', 'prompt', t(S.feedback.key, S.feedback.vars || {}))); renderExamReport(S); return; }
     const T = R.task(S);
     if (S.stage === 'exam') { renderExam(S, T); return; }
     book.append(el('h2', null, t(`phase.${T.phase}`)));
@@ -337,14 +337,14 @@
     if (T.setup === 'student' && S.stage === 'setup' && !T.from) book.append(el('p', 'team', t('setup.read')));
     if (S.stage === 'claim') { // iddia sınama: deneyin sonucuna göre seç (rehberli yanlışta açıklama okunur, yeniden seçilir)
       const cid = T.base || T.id; book.append(el('h2', null, t('step.claim'))); book.append(el('p', 'prompt', t(`claim.${cid}.q`)));
-      const g = el('div', 'tiles claim'); for (const o of T.claim.opts) button(`claim-${o}`, 'tile', t(`claim.${cid}.opt.${o}`), g); book.append(g); return;
+      const g = el('div', 'tiles claim'); for (const o of R.order(S, 'claim', T.claim.opts)) button(`claim-${o}`, 'tile', t(`claim.${cid}.opt.${o}`), g); book.append(g); return;
     } // sayılar metinde değil: dinamometre kadranından okunur
     if (S.stage === 'explain') {
       // Yöntemi üret: iki boşluklu cümle + yön; her kutu iki seçenek arasında dokunarak değişir, sonra Denetle
       book.append(el('h2', null, t('ui.why')));
       const kind = R.whyKind(T); const slots = R.WHY[kind].slots;
       const row = (lead, keys, tail) => { const r = el('p', 'why'); if (lead) r.append(el('span', null, t(lead)));
-        for (const k of keys) { const g = el('span', 'whyslot'); for (const v of slots[k]) { const b2 = button(`why-${k}-${v}`, `tile${S.why[k] === v ? ' on' : ''}`, t(`why.v.${v}`), g); b2.setAttribute('aria-pressed', S.why[k] === v); } r.append(g); }
+        for (const k of keys) { const g = el('span', 'whyslot'); for (const v of R.order(S, `why-${k}`, slots[k])) { const b2 = button(`why-${k}-${v}`, `tile${S.why[k] === v ? ' on' : ''}`, t(`why.v.${v}`), g); b2.setAttribute('aria-pressed', S.why[k] === v); } r.append(g); }
         if (tail) r.append(el('span', null, t(tail))); book.append(r); };
       for (const [lead, keys, tail] of WHY_ROWS[kind]) row(lead, keys, tail);
       const ready = Object.values(S.why).every((v) => v); const ck = button('why-check', `big go${ready ? '' : ' wait'}`, t('ui.whyCheck'), book); if (!ready) ck.disabled = true;
@@ -406,7 +406,8 @@
   // ------------------------------------------------------------ temel seviyeler L01–L08: dünya hedefleri + defter
   /** L24–L29 kart adımları dünyada (tahta, tezgâh, pist tepsisi): yan panel yalnız erişilebilirlik yedeği (kapalı) */
   const textSlots = (s) => s.t === 'words' && typeof Object.values(s.slots || {})[0]?.[0] !== 'number';
-  const worldCards = (T, s) => !!T.motion && ((s.t === 'sort' && !s.arrows) || (textSlots(s) && (T.st === 'board' || !T.table)));
+  const mixed = (T, k, vs) => (typeof vs[0] === 'number' ? vs : R.order(K.S, k, vs)); // seçenek sırası karışık; sayılar artan sırada
+  const worldCards = (T, s) => (s.t === 'sort' && !s.arrows && (T.motion || T.st === 'lane')) || (!!T.motion && (textSlots(s) && (T.st === 'board' || !T.table)));
   const ui = { rob: 0, item: null, mk: 0, mkKey: '', alt: '' }; // etkin robot (itme/çekme, uygulama noktası); seçili sıralama öğesi
   const nm = (k, o) => t(k, o);
   function dynDial(pos, n, label, unit, red) { // dikey yay ölçeği: 10 bölme, ibre pos (bölme; eksi = sıfırın üstü)
@@ -445,7 +446,8 @@
     bench.append(binsRow);
     const free = s.items.filter((it) => !st.s[it]);
     if (free.length) { const tray = el('div', 'wrow tray'); free.forEach((it) => tray.append(chip(it))); bench.append(tray); if (act) bench.append(el('p', 'whint', t(ui.item ? 'ui.wdrop' : 'ui.wdrag'))); }
-    anchor(bench, 'b.lane', 0, 0.6, 0, 0);
+    if (R.task(K.S).phase && s.bins.some((b) => ['use', 'keep', 'push'].includes(b))) { bench.classList.add('up'); anchor(bench, 'b.lane', 0, -1.6, 0, -40); } // L25: kutular pistin arkasında, düzenek önde görünür
+    else anchor(bench, 'b.lane', 0, 0.6, 0, 0);
   }
   /** sürükle-bırak ya da dokun: bırakılan yerde data-* hedefi aranır */
   function dragTap(b, attr, onDrop, onTap) {
@@ -464,7 +466,7 @@
     const tray = el('div', `hs ctray${lane ? ' lane' : ''}`);
     if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) {
       const grp = el('div', 'cgrp'); grp.append(el('span', 'cgl', t(`w.${k}`)));
-      for (const v of vs) { const b = button(`w-${k}-${v}`, `ccard${st.w[k] === v ? ' on' : ''}`, typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`), grp); dragTap(b, 'slot', (slot) => { if (slot !== k) return false; K.api.step(`w-${k}-${v}`); return true; }); }
+      for (const v of mixed(R.task(K.S), k, vs)) { const b = button(`w-${k}-${v}`, `ccard${st.w[k] === v ? ' on' : ''}`, typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`), grp); dragTap(b, 'slot', (slot) => { if (slot !== k) return false; K.api.step(`w-${k}-${v}`); return true; }); }
       tray.append(grp);
     } else {
       const free = s.items.filter((it) => !st.s[it]); if (!free.length) return;
@@ -513,7 +515,9 @@
       anchor(pane, 'b.grid', 10, 6);
       if (act && !s.arrows && typeof Object.values(s.slots || {})[0]?.[0] !== 'number') chalkTray(s, st); // kart tepsisi tahtanın altında: kartı boşluğa/sütuna sürükle ya da dokun
     }
-    if (T.motion && s.t === 'sort' && T.st !== 'board') worldSort(s, st, act);
+    if (s.t === 'sort' && !s.arrows && T.st !== 'board' && worldCards(T, s)) worldSort(s, st, act);
+    if (s.t === 'sort' && s.bins.includes('keep')) for (const [it, x, z, dy] of [['mass', -1.2, 0, 62], ['force', 3.4, 0, 60], ['track', -3.4, 0.9, 0], ['time', 4.6, 0.9, 0]]) if (st.s[it]) anchor(el('span', `tag num lockt ${st.s[it]}`, t(st.s[it] === 'keep' ? 'ui.lockKeep' : 'ui.lockChange', { x: t(`item.${it}`) })), 'b.lane', x, z, 0, dy); // rozet düzenekteki yerine takılır
+    if (s.t === 'lift' && !(S.result && S.result.ok)) anchor(el('span', 'tag gauge neg', t('ui.liftW', { n: s.weight })), 'b.load', 0, null, -170, 30);
     if (act && T.st !== 'board' && worldCards(T, s) && s.t === 'words') chalkTray(s, st, true);
     if (T.table) dataTable(T, s, st, act); // L26: deney sonrası öğrenci tablo kartına yazar // deney tezgâhı: kartlar pistte, sürükle ya da dokun-bırak
     if (T.st === 'board') { // ölçek etiketi + ok değerleri (tahta altında / ok başında)
@@ -541,20 +545,25 @@
       case 'pp': st.r.forEach((r, j) => {
         const lbl = st.r.length > 1 ? `${j + 1}. ` : '';
         if (ui.rob === j || st.r.length === 1) for (const sd of ['L', 'R']) { if (r.side === sd && !ids.has(`r${j}-side-${sd}`)) continue; B(`r${j}-side-${sd}`, `big ${r.side === sd ? 'again' : 'rest'} tog`, `${lbl}${t(`pp.side.${sd}`)}`, 'b.rob', j, sd, 0, -64 - j * 62); }
-        if (r.side) { const rp = worldPoint(M, 'b.rob', j, r.side); for (const [k, md] of ['push', 'pull'].entries()) { const b = B(`r${j}-mode-${md}`, `big tog ${r.mode === md ? 'again' : 'go'}`, `${lbl}${t(`pp.mode.${md}`)}`, 'b.rob', j, r.side, (k ? 1 : -1) * 70, 70 + j * 76); b.setAttribute('aria-pressed', r.mode === md); } void rp; }
+        if (r.side) { const rp = worldPoint(M, 'b.rob', j, r.side); for (const [k, md] of ['push', 'pull'].entries()) { const b = B(`r${j}-mode-${md}`, `big tog ${r.mode === md ? 'again' : 'go'}`, `${lbl}${t(`pp.mode.${md}`)}`, 'b.rob', j, r.side, (k ? 1 : -1) * 70, (innerHeight > 700 ? 112 : 84) + j * 76); b.setAttribute('aria-pressed', r.mode === md); } void rp; }
       }); runBtn(); break;
       case 'mv': { const [Rr, Ll] = KB.sides(s, st); const fx = [s.fixR || [], s.fixL || []];
         [0, 1].forEach((j) => { const adj = (s.adj || []).includes(j); const F = j ? Ll : Rr; if (!F && !adj) return; const parts = [...fx[j], ...(adj ? [st.v[j]] : [])].filter((x, q, a) => x || a.length === 1);
           anchor(el('span', `tag gauge ${j ? 'neg' : 'pos'}`, `${j && ['cart', 'bike'].includes(T.obj) ? `${t('ui.resist')} ` : !j && ['cart', 'bike'].includes(T.obj) ? `${t('ui.pushF')} ` : ''}${parts.join(' + ')}${parts.length > 1 ? ` = ${F}` : ''} N`), 'b.mvtip', j, null, (j ? -1 : 1) * 30, -44);
           if (adj && act) { const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}${st.v[j] ? '' : ' nudge'}`, '⟷'), 'b.mvtip', j, null, (j ? -1 : 1) * 30, 0); h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t(j ? 'ui.mvDragL' : 'ui.mvDragR')); h.setAttribute('aria-valuenow', st.v[j]); h.addEventListener('pointerdown', (e) => dragValue(e, h, 'b.mvtip', j, 0, 20, `m${j}`)); } });
-        if (s.pred) anchor(el('span', `tag num flag${st.f ? '' : ' wait'}`, st.f ? `🚩 ${t(st.f === 'rest' && s.v0 ? 'fl.restM' : `fl.${st.f}`)}` : t('ui.flagAsk')), 'b.mvobj', 0, null, 0, -118);
+        if (s.pred) anchor(el('span', `tag num flag${st.f ? '' : ' wait'}`, st.f ? s.trail ? `👣 ${t(`tr.${st.f}`)}` : `🚩 ${t(st.f === 'rest' && s.v0 ? 'fl.restM' : `fl.${st.f}`)}` : t(s.trail ? 'ui.trailAsk' : 'ui.flagAsk')), 'b.mvobj', 0, null, 0, -118);
         anchor(el('span', 'tag num', t(s.v0 ? (s.v0 > 0 ? 'mv.v0R' : 'mv.v0L') : 'mv.v00')), 'b.mvobj', 0, null, 0, 70);
-        if (s.goal != null) { for (let n = -8; n <= 8; n += 2) { const x = KB.mvPath(s, n, KB.TT).x; if (Math.abs(x) > 5.3) continue; anchor(el('span', `tag rul${n ? '' : ' zero'}`, `${n > 0 ? '→ ' : n < 0 ? '← ' : ''}${Math.abs(n)} N`), 'b.lane', x, 1.7, 0, 0); } // bileşke cetveli: cisim 2,7 sn'de bu bileşkeyle buraya gider
-          anchor(el('span', 'tag rul cap', t('ui.ruler')), 'b.lane', -5.2, 2.5, 0, 0); }
+        if (s.chal === 'beat') anchor(el('span', 'tag num', t('ui.lantern')), 'b.lane', -1.4, -1.9, 0, -84);
+        if (s.chal === 'race') anchor(el('span', 'tag net', t('ui.rival')), 'b.lane', 0, -1.7, 0, -52);
         break; }
       case 'cut': { for (let k = 1; k <= KB.MAXK; k++) { const b = B(`k=${k}`, `pt ord ${st.k === k ? 'on' : ''}`, String(k), 'b.tick', 0, k, 0, 40); b.setAttribute('aria-label', t('ui.tickAt', { k })); }
         anchor(el('span', 'tag num', t(s.v0 > 0 ? 'mv.v0R' : 'mv.v0L')), 'b.mvobj', 0, null, 0, 70);
         anchor(el('span', `tag gauge ${s.v0 > 0 ? 'neg' : 'pos'}`, t('ui.brakeF', { n: s.f })), 'b.mvobj', 0, null, (s.v0 > 0 ? -1 : 1) * 110, -40); break; }
+      case 'plan': st.p.forEach((q, i) => { const box3 = el('div', 'hs pseg'); box3.append(el('b', null, t('ui.planSeg', { k: i + 1 }))); const g = el('div', 'pbtns'); for (const d of ['L', '0', 'R']) { const b = button(`p${i}-${d}`, `key${q === d ? ' on' : ''}`, PLAN[d], g); b.setAttribute('aria-label', t(`ui.plan${d}`, { k: i + 1 })); b.setAttribute('aria-pressed', q === d); } box3.append(g); anchor(box3, 'b.lane', (i - (st.p.length - 1) / 2) * 2.9, 2.5, 0, innerHeight > 700 ? 76 : 44); });
+        anchor(el('span', 'tag num', t(s.v0 > 0 ? 'mv.v0R' : 'mv.v0L')), 'b.mvobj', 0, null, 0, -96); break;
+      case 'crew': s.pool.forEach((n, i) => { const b = B(`crew-${i}`, `big tog crew ${st.c[i] ? 'again' : 'go'}`, t(st.c[i] ? 'ui.crewOn' : 'ui.crewOff', { n }), 'b.crew', i, null, 0, -26 - i * 6); b.setAttribute('aria-pressed', st.c[i]); });
+        s.fixL.forEach((n, i) => anchor(el('span', 'tag gauge neg', `${n} N`), 'b.lane', -2.3 - i * 0.95, 0, 0, -96)); break;
+      case 'lift': s.opts.forEach((o, i) => { const b = B(`lift-${o}`, `big tog crew ${st.m === o ? 'again' : 'go'}`, t('ui.liftM', { n: o }), 'b.motor', i, null, 0, 50); b.setAttribute('aria-pressed', st.m === o); }); break;
       case 'eff': for (const [f, dx, dy] of [['L', -150, 0], ['R', 150, 0], ['Z', 0, -120]]) B(`ef-${f}`, `big tog ${st.f === f ? 'again' : 'go'}`, t(`eff.f.${f}`), 'b.obj', 0, null, dx, dy); runBtn(); break;
       case 'press': ['sponge', 'clay', 'spring'].forEach((it, i) => { if (!s.items.includes(it)) return; B(`press-${it}`, `big press ${st.p.includes(it) ? 'again' : 'go'}`, `👇 ${t(`item.${it}`)}`, 'b.bench', 1, null, (i - 1) * 250, 96); }); break;
       case 'pick': if (s.scene === 'tools') s.opts.forEach((o, i) => anchor(el('span', 'tag num', t(`pick.${o}`)), 'b.tool', i, null, 0, i % 2 ? -44 : 40));
@@ -593,15 +602,19 @@
   function renderBasicBook(S, T) {
     const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act';
     if (T.steps.length > 1) book.append(el('p', 'legend', t('ui.stepOf', { i: S.b.si + 1, n: T.steps.length })));
-    const row = (label, opts2, cur, idf, cls = '') => { const r = el('div', `brow ${cls}`); if (label) r.append(el('span', 'blab', label)); const g = el('span', 'whyslot'); for (const [v, txt] of opts2) { const b = button(act ? idf(v) : null, `tile${cur === v ? ' on' : ''}`, txt, g); b.setAttribute('aria-pressed', cur === v); if (!act) b.disabled = true; } r.append(g); book.append(r); };
+    const row = (label, opts2, cur, idf, cls = '') => { const r = el('div', `brow ${cls}`); if (label) r.append(el('span', 'blab', label)); const g = el('span', 'whyslot'); for (const [v, txt] of opts2) { const b = button(act ? idf(v) : null, `tile${cur === v ? ' on' : ''}`, txt, g); b.setAttribute('aria-pressed', cur === v); if (!act) b.disabled = true; } r.append(g); book.append(r); return r; };
     const cardsNote = () => { book.append(el('p', 'legend', t(s.t === 'sort' ? 'ui.cardsWorldSort' : 'ui.cardsWorld'))); const b = el('button', 'ga-button tool alt', t('ui.cardsAlt')); b.type = 'button'; b.dataset.gaUi = 'cards-alt'; b.addEventListener('click', () => { ui.alt = T.id; render(); }); book.append(b); };
     switch (s.t) {
       case 'pp': st.r.forEach((r, j) => { if (st.r.length > 1) row(t('pp.robot', { n: j + 1 }), [['L', t('pp.side.L')], ['R', t('pp.side.R')]], r.side, (v) => `r${j}-side-${v}`); row(st.r.length > 1 ? '' : t('pp.robot1'), [['push', t('pp.mode.push')], ['pull', t('pp.mode.pull')]], r.mode, (v) => `r${j}-mode-${v}`); }); if (st.r.length > 1) { const tb = el('div', 'tiles'); st.r.forEach((_, j) => { const b = button(null, `tile${ui.rob === j ? ' on' : ''}`, t('pp.robot', { n: j + 1 }), tb); b.addEventListener('click', () => { ui.rob = j; render(); }); }); book.append(tb); } break;
       case 'mv': { (s.adj || []).forEach((j) => { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', j ? '◀' : '▶'), el('span', null, t(j ? 'ui.mvLeft' : 'ui.mvRight', { n: st.v[j] }))); button(act ? `m${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `m${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); });
         if (S.stage === 'result' && S.result && !waiting()) { const [R0, L0] = KB.sides(s, st); book.append(el('p', 'legend after', t(`mv.after.${KB.outcome(s.v0, R0 - L0)}${KB.reverses(s, R0 - L0) ? 'Back' : ''}`, { n: Math.abs(R0 - L0), obj: R.objName(T) }))); } // koşu sonrası durum: dünyada olan
         else book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'mv.before0')));
-        if (s.pred) row(t('ui.flagRow'), KB.flagsFor(s).map((f) => [f, t(f === 'rest' && s.v0 ? 'fl.restM' : `fl.${f}`)]), st.f, (v) => `fl-${v}`);
+        if (s.trail) { const r = row(t('ui.trailRow'), KB.flagsFor(s).map((f) => [f, t(`tr.${f}`)]), st.f, (v) => `fl-${v}`, 'trails'); KB.flagsFor(s).forEach((f, i) => r.querySelectorAll('.tile')[i].insertAdjacentHTML('afterbegin', trailSvg(f, s.v0))); }
+        else if (s.pred) row(t('ui.flagRow'), KB.flagsFor(s).map((f) => [f, t(f === 'rest' && s.v0 ? 'fl.restM' : `fl.${f}`)]), st.f, (v) => `fl-${v}`);
         if (s.combos) book.append(el('p', 'legend', t('ui.comboOf', { k: (st.combos || []).length + 1, n: s.combos }))); break; }
+      case 'plan': book.append(el('p', 'legend', t('ui.planTip'))); { const pr = el('div', 'planrow'); st.p.forEach((q) => pr.append(el('span', `pcell${q ? '' : ' empty'}`, q ? PLAN[q] : '?'))); pr.append(el('span', 'legend', t('ui.planEnd'))); book.append(pr); } break;
+      case 'crew': book.append(el('p', 'legend', t('ui.crewSum', { n: st.c.filter((x) => x).length }))); break;
+      case 'lift': book.append(el('p', 'legend', t('ui.liftPick'))); break;
       case 'cut': { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', '⏱'), el('span', null, st.k ? t('ui.cutAt', { k: st.k }) : t('ui.cutAsk'))); button(act ? 'k-down' : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? 'k-up' : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); book.append(el('p', 'legend', t(s.goal === 'slow' ? 'ui.cutSlow' : 'ui.cutStop'))); break; }
       case 'eff': row(t('eff.force'), [['R', t('eff.f.R')], ['L', t('eff.f.L')], ['Z', t('eff.f.Z')]], st.f, (v) => `ef-${v}`); book.append(el('p', 'legend', t(s.v0 ? 'eff.moving' : 'eff.rest'))); break;
       case 'press': book.append(el('p', 'legend', t('ui.pressAll'))); break;
@@ -619,13 +632,16 @@
       case 'arrow': if (act) book.append(el('p', 'legend dragtip', t('ui.dragArrowTip'))); st.a.forEach((a, j) => { if (s.arrows[j].fixed) return; const r = el('div', 'pm nbpm arow small'); r.append(el('span', 'pmn', String(j + 1)), el('span', 'astate', t('ui.arrowState', { d: a.d ? t(`arr.${a.d}`) : '…', n: a.len })));
         for (const d of ['R', 'L', 'U', 'D']) { const b = button(act ? `a${j}-d-${d}` : null, a.d === d ? 'on' : '', t(`arr.${d}`), r); b.setAttribute('aria-label', t(`dir.word.${d}`)); }
         button(act ? `a${j}-down` : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? `a${j}-up` : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); }); break;
-      case 'words': if (act && worldCards(T, s) && ui.alt !== T.id) { cardsNote(); } else for (const [k, vs] of Object.entries(s.slots)) row(t(`w.${k}`), vs.map((v) => [v, typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)]), st.w[k], (v) => `w-${k}-${v}`); if (act) { const ck = button('check', `big go${KB.ready(s, st) ? '' : ' wait'}`, t('ui.check'), book); if (!KB.ready(s, st)) ck.disabled = true; } break;
+      case 'words': if (act && worldCards(T, s) && ui.alt !== T.id) { cardsNote(); } else for (const [k, vs] of Object.entries(s.slots)) row(t(`w.${k}`), mixed(T, k, vs).map((v) => [v, typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)]), st.w[k], (v) => `w-${k}-${v}`); if (act) { const ck = button('check', `big go${KB.ready(s, st) ? '' : ' wait'}`, t('ui.check'), book); if (!KB.ready(s, st)) ck.disabled = true; } break;
       case 'show': if (act) button('check', 'big go', t('ui.seen'), book); break;
       default: break;
     }
-    if (S.stage === 'result' && !S.result.ok) book.append(el('p', 'legend', t('ui.ghostB')));
+    if (S.stage === 'result' && !S.result.ok && !['plan', 'crew', 'lift'].includes(s.t)) book.append(el('p', 'legend', t('ui.ghostB')));
   }
   let trophySeen = 0;
+  const PLAN = { L: '←', 0: '0', R: '→' };
+  /** iz kartı çizimi: nokta aralıkları hareket yönünde açılır / eşit / kısalır / hemen biter */
+  const trailSvg = (f, dir) => { const X = { faster: [4, 9, 19, 34, 54], const: [4, 16.5, 29, 41.5, 54], slower: [4, 24, 39, 49, 54], rest: [4, 10] }[f]; return `<svg class="trsvg" viewBox="0 0 74 16" aria-hidden="true">${X.map((x) => `<circle cx="${dir < 0 ? 74 - x : x}" cy="8" r="3.4"/>`).join('')}<path d="${dir < 0 ? 'M12 3 L4 8 L12 13' : 'M62 3 L70 8 L62 13'}"/></svg>`; };
   const WHY_ROWS = { opp: [['why.lead', ['a'], 'why.kuvvet'], [null, ['op', 'b'], 'why.kuvvet'], ['why.dirLead', ['dir'], 'why.dirTail']],
     same: [['why.same.lead', ['op'], null], ['why.dirLead', ['dir'], null]], multi: [['why.multi.l1', ['s1'], null], ['why.multi.l2', ['s2'], 'why.multi.t2'], ['why.dirLead', ['dir'], 'why.multi.t3']],
     find: [['why.find.l1', ['a'], null], [null, ['op', 'b'], null]], bal: [['why.bal.l1', ['mag'], null], ['why.bal.l2', ['dir'], null]],
@@ -649,13 +665,15 @@
   const dirVars = (v) => { const o = { ...v }; for (const k of ['p', 'g', 'k', 'u']) if (v[`${k}d`] !== undefined) o[k] = v[`${k}d`] ? `${v[k]} N ${t(`dir.${v.ax}.${v[`${k}d`] > 0 ? 'pos' : 'neg'}`)}` : '0 N'; return o; };
   const demoMs = (T) => (1.6 + (T.mode === 'find' ? 0 : R.small(T)) * 0.55 + 0.4) * 1000;
   const MAP_GROUPS = [[1, 2], [3, 8], [9, 17], [18, 23], [24, 29], [30, 30]];
+  const endEl = $('end-actions'); let endMap = false; // bitiş ekranında harita: oyun bitti, eylem yerine görünüm durumu
   function renderMap(S) {
-    const ov = $('mapov'); ov.hidden = !S.mapOpen; document.documentElement.classList.toggle('mapopen', !!S.mapOpen); if (!S.mapOpen) { ov.replaceChildren(); ov.dataset.sig = ''; return; }
-    const sig = JSON.stringify([S.li, S.unlocked, S.mastery, S.badges, R.canPre(S)]); if (ov.dataset.sig === sig && ov.firstChild) return; ov.dataset.sig = sig; // her karede yeniden kurma: dokunuş kaymasın
+    const open = S.done ? endMap : S.mapOpen; if (!S.done) endMap = false;
+    const ov = $('mapov'); ov.hidden = !open; document.documentElement.classList.toggle('mapopen', !!open); if (!open) { ov.replaceChildren(); ov.dataset.sig = ''; return; }
+    const sig = JSON.stringify([S.done, S.li, S.unlocked, S.mastery, S.badges, R.canPre(S)]); if (ov.dataset.sig === sig && ov.firstChild) return; ov.dataset.sig = sig; // her karede yeniden kurma: dokunuş kaymasın
     ov.replaceChildren(); const card = el('div', 'mapcard'); const hd = el('div', 'maphd'); hd.append(el('h2', null, t('ui.mapTitle'))); button('map', 'big', t('ui.mapClose'), hd); card.append(hd, el('p', 'legend', t('ui.mapNote')));
     if (R.canPre(S)) { const pb = button('pretest', 'big go', t('ui.preBtn', { n: R.level(S).n }), hd); hd.insertBefore(pb, hd.lastChild); pb.setAttribute('aria-describedby', 'prenote'); const pn = el('p', 'legend', t('ui.preNote')); pn.id = 'prenote'; card.append(pn); }
     MAP_GROUPS.forEach(([a, b], g) => { const box = el('section', 'mapgrp'); box.append(el('h3', null, t(`map.g${g + 1}`))); const row = el('div', 'maprow');
-      R.LEVELS.forEach((L, li) => { if (L.n < a || L.n > b) return; const m = S.mastery[L.id]; const st = li === S.li ? 'cur' : m === true ? 'done' : m === 'repaired' ? 'rep' : li <= S.unlocked ? 'open' : 'lock';
+      R.LEVELS.forEach((L, li) => { if (L.n < a || L.n > b) return; const m = S.mastery[L.id]; const st = li === S.li && !S.done ? 'cur' : m === true ? 'done' : m === 'repaired' ? 'rep' : li <= S.unlocked ? 'open' : 'lock';
         const lab = `${L.phase === 'independent' ? `${L.n}B` : L.n} · ${t(L.titleKey)}${S.badges && S.badges[L.id] ? ' 🌟' : ''}`; const ico = { cur: '▶', done: '★', rep: '✓', open: '○', lock: '🔒' }[st];
         if (st === 'lock' || st === 'cur') { const sp = el('span', `lv ${st}`, `${ico} ${lab}`); sp.setAttribute('aria-label', `${lab} · ${t(`map.st.${st}`)}`); row.append(sp); }
         else { const bt = button(`map-${li}`, `lv ${st}`, `${ico} ${lab}`, row); bt.setAttribute('aria-label', `${lab} · ${t(`map.st.${st}`)}`); } });
@@ -673,11 +691,14 @@
     let text = f.key.startsWith('q.') ? (qText(f.key.slice(2))) : t(f.key, dirVars(f.vars || {}));
     if (f.pre) text = `${t(f.pre)} ${text}`;
     if (f.more) text += ` ${t(f.more)}`;
+    if (S.done) text = t('ui.endPick'); // bitiş metni defterde; burada yalnız sonraki adım
     if (S.stage === 'result' && waiting()) { text = t('ui.watch'); fb.dataset.tone = 'info'; fb.textContent = text; } else { fb.textContent = text; fb.dataset.tone = f.tone; }
     const won = K.api.status() === 'won';
     $('result').hidden = !won; $('result').textContent = won ? '🏆' : '';
-    const end = $('end-actions'); end.replaceChildren();
-    if (won) { const retry = button(null, 'ga-button tool', t('ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
+    const end = endEl; end.replaceChildren(); if (won) tools.append(end);
+    if (won) { const rec = S.end && S.end.rec && S.end.rec.length ? S.end.rec[0] : null; if (rec != null) { const L = R.LEVELS[rec]; const b = button(null, 'big dock go', t('ui.endGo', { n: `${L.n}${L.phase === 'independent' ? 'B' : ''}`, title: t(L.titleKey) }), end); b.dataset.gaUi = 'end-go'; b.dataset.li = rec; }
+      const mb = button(null, 'ga-button tool', t('ui.endMap'), end); mb.dataset.gaUi = 'end-map';
+      const retry = button(null, 'ga-button tool', t('ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
   }
   function renderTools(S, legal) {
     { const TK = R.task(S); document.documentElement.classList.toggle('kb', !!(TK && TK.basic)); }
@@ -690,8 +711,8 @@
     const TB = R.task(S); if (TB && !TB.basic && ids.has('run') && S.stage !== 'result') button('run', 'big dock go', t('ui.release'), tools); // BIRAK alt çubukta (etiketleri örtmez)
     if (TB && TB.basic && S.stage === 'act') { const bs = R.bstep(S); const id = ids.has('run') ? 'run' : ids.has('check') ? 'check' : null; const lbl = (id || (bs.run || KB.runs(bs) ? 'run' : 'check')) === 'run' ? t('ui.release') : bs.t === 'show' ? t('ui.seen') : t('ui.check'); const b = button(id, `big dock ${id ? 'go' : 'go wait'}`, lbl, tools); if (!id) { b.disabled = true; delete b.dataset.gaAction; } }
     if (ids.has('hint')) button('hint', 'ga-button tool', t(R.independent(S) ? 'ui.hintIndep' : 'ui.hint', { n: R.maxHint(S) - S.taskHint }), tools);
-    button('listen', 'ga-button tool', t('ui.listen'), tools);
-    if (on3d() && S.stage !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
+    if (!S.done) button('listen', 'ga-button tool', t('ui.listen'), tools);
+    if (on3d() && !S.done && S.stage !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
   }
 
   // ------------------------------------------------------------ köprü (MASAL kabuğu) ve kayıt
@@ -708,7 +729,6 @@
     const S = K.S; const id = action.id;
     if (id === 'listen') { const T = R.task(S); if (T.basic) { speak(qText(T.id)); relay(S.events); return; } speak(T.setup === 'student' && S.stage === 'setup' ? t('q.read') : qText(T.id)); }
     if (id.startsWith('why-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
-    if (S.done && V3.api && V3.api.celebrate) V3.api.celebrate();
     if (/^f\d|^net|^tog-|^flip-/.test(id)) sfx.tick();
     if (id.startsWith('claim-')) { if (S.feedback.tone === 'ok') sfx.ok0(); else sfx.hmm0(); }
     if (id === 'link' || id === 'pair-rest') sfx.pop(0);
@@ -717,14 +737,22 @@
     if (id === 'eq-check') { if (S.stage === 'net') sfx.ok0(); else sfx.hmm0(); }
     if (/^(tile|eq-s|dir-)/.test(id)) sfx.tick();
     if (id === 'next' && S.masteredTasks.length > trophySeen) { trophySeen = S.masteredTasks.length; sfx.crowd(); }
+    if (id === 'run' && S.result && S.result.basic && R.task(S).id === 'ch19' && !FAST) for (let k = 1; k <= 4; k++) setTimeout(() => sfx.pop(k), 450 + k * 600); // fener vuruşları
     if (id === 'run' && S.result) { sfx.whistle(); sfx.slide(); if (S.result.ok) { sfx.ok(); sfx.crowd(); } else sfx.hmm(); }
     if (id === 'check' && S.result && S.result.basic) { if (S.result.ok) sfx.ok0(); else sfx.hmm0(); }
-    if (/^(r\d-|ef-|sort-|pick-|v=|v-|z-|pt\d|dir\d|ord-|s\d|a\d|w-)/.test(id)) sfx.tick();
+    if (/^(r\d-|ef-|sort-|pick-|v=|v-|z-|p\d-|crew-|lift-|pt\d|dir\d|ord-|s\d|a\d|w-)/.test(id)) sfx.tick();
     if (id.startsWith('press-')) { tone(180, 0.25, 'triangle', 0.12, 0, 90); tone(520, 0.2, 'sine', 0.06, 0.55, 700); }
     if (id.startsWith('hang-')) tone(420, 0.5, 'sine', 0.09, 0, 260);
     relay(S.events); save();
   }
+  const resume = (li) => { if (!R.resumeAt(K.S, li)) return false; endMap = false; render(); save(); return true; };
+  K.api.resumeAt = resume;
   document.addEventListener('click', (e) => {
+    if (K.S.done) { // bitiş ekranı: önerilen seviyeye ya da haritadan seçilen seviyeye dön (kazanılan ustalık durur)
+      const go = e.target.closest('[data-ga-ui="end-go"]'); if (go) { resume(+go.dataset.li); return; }
+      if (e.target.closest('[data-ga-ui="end-map"]')) { endMap = true; render(); return; }
+      const mb = e.target.closest('#mapov [data-ga-action]'); if (mb) { const q = /^map-(\d+)$/.exec(mb.dataset.gaAction); if (q) resume(+q[1]); else { endMap = false; render(); } return; }
+    }
     if (e.target.closest('[data-ga-restart]')) { K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled && b.dataset.gaAction !== 'link') K.api.step(b.dataset.gaAction);
@@ -739,12 +767,12 @@
     const S = K.S; const legal = K.api.legalActions(); const ex = !S.done && S.stage === 'exam';
     document.documentElement.classList.toggle('exam', ex);
     renderNotebook(S); renderTools(S, legal); renderHud(S); resize();
-    if (on3d() && !S.done && !ex) V3.api.update(worldModel(S)); else if (on3d() && S.done && V3.api.trophies) V3.api.trophies(cups(S));
+    if (on3d() && !S.done && !ex) V3.api.update(worldModel(S)); else if (on3d() && S.done) { V3.api.trophies(cups(S)); V3.api.celebrate(); }
     if (!dragging) layoutHotspots(S, legal); else for (const e of hot.querySelectorAll('.tag')) e.remove(); dirty = true;
   }
   let queued = false;
   const scheduleRender = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
-  K.on((ev, action) => { if (ev === 'step') onStep(action); scheduleRender(); });
+  K.on((ev, action) => { if (ev === 'step') onStep(action); else { trophySeen = K.S.masteredTasks.length; demo.task = ''; demo.t = 0; sel = null; ui.item = null; endMap = false; shownTok = null; waitT = 0; } scheduleRender(); });
   K.api.structureWitness = () => { const seed = K.S.seed; const H = window.GAKernel(R); H.api.reset(seed); return { version: 1, fill: 'G06-02-04-v2', routes: [{ seed, actions: R.solve(H.S) }] }; };
   K.api.jumpTo = (li) => { const ok = R.jumpTo(K.S, li); render(); return ok; }; // seviye seçimi (öğretmen/test): ?level=<sıra>
   window.__GA__ = K.api;

@@ -3,7 +3,7 @@
 // şema tahtası (ızgaralı yeşil tahta, blok oklar, ölçek çubukları), şekil tezgâhı (sünger, hamur, yay).
 // Modeller: Kenney CC0 (arena.glb: crate-strong, vehicle-truck, block-snow-large, poles, flag); diğerleri kodla.
 import * as THREE from 'three';
-import { GEOM, COL, basicPoint, boardArrows, gridPoint, BOARD, DV, mvScale, mvX0 } from './geom.js';
+import { GEOM, COL, basicPoint, boardArrows, gridPoint, BOARD, DV, mvScale, mvX0, motorX, CREW_X } from './geom.js';
 
 export function createBasics({ scene, make, chars, play, emit, segment, still }) {
   const root = new THREE.Group(); scene.add(root);
@@ -58,9 +58,23 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
   const ball = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 16), (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 32; const g = c.getContext('2d'); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#e8453c'; g.fillRect(i * 16, 0, 16, 32); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshLambertMaterial({ map: t }); })()); ball.castShadow = true; root.add(ball);
   const crate = make('crate-strong'); if (crate) { crate.scale.setScalar(1 / 0.6); root.add(crate); }
   const ropeGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 8); ropeGeo.translate(0, 0.5, 0);
-  const ropes = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(ropeGeo, L('#c96b1a')); m.castShadow = true; root.add(m); return m; });
+  const ropes = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(ropeGeo, L('#c96b1a')); m.castShadow = true; root.add(m); return m; });
   const markGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.03, 12);
   const marks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: '#56606e' }), 30); marks.count = 0; marks.frustumCulled = false; root.add(marks);
+  // tahmin/hedef izi (iz kartı, iz dedektifi): gerçek izin yanında ayrı renkte
+  const pmarks = new THREE.InstancedMesh(markGeo, new THREE.MeshBasicMaterial({ color: '#ffb703' }), 30); pmarks.count = 0; pmarks.frustumCulled = false; root.add(pmarks);
+  const dots = (im, pts) => { pts.forEach((p, n) => { tv.set(...p); tq.identity(); tm.compose(tv, tq, ts.set(1, 1, 1)); im.setMatrixAt(n, tm); }); im.count = pts.length; im.instanceMatrix.needsUpdate = true; };
+  const rival = make('crate') || new THREE.Mesh(box, L('#b5773b')); rival.scale.setScalar(1 / 0.6); root.add(rival);
+  const lanterns = Array.from({ length: 4 }, () => { const g = new THREE.Group(); const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.1, 10), L('#3a4652')); p.position.y = 0.55; g.add(p); const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12), new THREE.MeshBasicMaterial({ color: '#6b7785' })); b.position.y = 1.25; g.add(b); const h = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.16, 14), L('#13324a')); h.position.y = 1.48; g.add(h); g.userData.b = b; root.add(g); return g; });
+  // L25 düzenek parçaları: dinamometre (halatın üstünde), termometre, cetvel, kütle bloğu
+  const partGauge = (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.6, 16), L('#f3f6f9')); b.rotation.z = Math.PI / 2; g.add(b); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.1, 16), L('#d63c3c')); r.rotation.z = Math.PI / 2; r.position.x = 0.22; g.add(r); root.add(g); return g; })();
+  const partThermo = (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.0, 12), L('#e9f3fb')); b.position.y = 0.75; g.add(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 10), L('#d42a2a')); c.position.set(0, 0.6, 0.05); g.add(c); const u = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), L('#d42a2a')); u.position.y = 0.2; g.add(u); root.add(g); return g; })();
+  const partRuler = (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.28), L('#f5d76e')); b.position.y = 0.05; g.add(b); for (let k = 0; k <= 10; k++) { const q = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.06, k % 5 ? 0.1 : 0.18), L('#333')); q.position.set(-0.75 + k * 0.15, 0.055, -0.04); g.add(q); } root.add(g); return g; })();
+  // 171 vinç motorları + yük + platform
+  const motors = Array.from({ length: 3 }, () => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.5), L('#e7b400')); b.castShadow = true; g.add(b); const d = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.34, 18), L('#3a4652')); d.rotation.x = Math.PI / 2; d.position.set(0, -0.32, 0.1); g.add(d); const k = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.36), L('#ffd23f')); k.position.copy(d.position); g.add(k); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshBasicMaterial({ color: '#2bb673' })); lamp.position.set(0.28, 0.3, 0.15); g.add(lamp); g.userData = { d, k, lamp }; root.add(g); return g; });
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.14, 0.3), L('#5b6b7a')); root.add(rail);
+  const cargo = make('crate-strong') || new THREE.Mesh(box, L('#b5773b')); cargo.scale.setScalar(1.5); root.add(cargo);
+  const plat = (() => { const g = new THREE.Group(); const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.14, 1.1), L('#9b5d2e')); top.position.y = 2.05; top.castShadow = true; g.add(top); for (const x of [-0.8, 0.8]) for (const z of [-0.45, 0.45]) { const l2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.0, 0.12), L('#7a4522')); l2.position.set(x, 1, z); g.add(l2); } root.add(g); return g; })();
   // ------------------------------------------------ vinç: dinamometreler (gövde, yay, kanca, yük) + araç masası
   const springGeo = (() => { const pts = []; for (let k = 0; k <= 160; k++) { const a = k / 160 * Math.PI * 2 * 9; pts.push(new THREE.Vector3(Math.cos(a) * 0.09, -k / 160, Math.sin(a) * 0.09)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, 0.014, 6); })();
   function dynamo(sc = 1) {
@@ -124,7 +138,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
   const pressT = {}; // eşya → basılma zamanı
 
   // ------------------------------------------------ yardımcılar
-  const hideAll = () => { for (const o of [zone, zone2, wall, post, car, cart, bike, lift, ball, crate, tools, board, bench, craneRope, ring, ring2, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; ring.rotation.set(0, 0, 0); ring2.rotation.set(0, 0, 0); };
+  const hideAll = () => { for (const o of [zone, zone2, wall, post, car, cart, bike, lift, ball, crate, tools, board, bench, craneRope, ring, ring2, rival, ...lanterns, partGauge, partThermo, partRuler, ...motors, rail, cargo, plat, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; pmarks.count = 0; ring.rotation.set(0, 0, 0); ring2.rotation.set(0, 0, 0); };
   hideAll();
   const KIDS = ['b1', 'b2', 'o1', 'o2'];
   function idleKids(except, spot) { let k2 = 0; for (const k of [...KIDS, 'b3', 'o3']) { if (except.includes(k)) continue; const c = chars[k]; if (!c) continue; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.rotation.set(0, 0.15, 0); c.o.position.set(spot[0] + (k2 % 2) * 0.9 + (k2 > 1 ? 1.9 : 0), 0, spot[2] + (k2 % 2) * 0.3); play(c, 'idle'); k2++; } }
@@ -177,7 +191,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
           c.o.position.set(rx, 0, c0[2] + (j && sh.r[0].side === r.side ? 0.45 : 0)); c.o.rotation.set(0, -sx * Math.PI / 2, 0);
           const active = r.mode && !blockedBy; play(c, active ? 'holding-both' : 'idle'); lean(c, active ? (r.mode === 'push' ? 0.28 : -0.2) : 0);
           if (r.mode === 'pull' && !blockedBy) { const rp = ropes[j]; segment(rp, [cx + sx * C.h, 0.55, c0[2]], [rx - sx * 0.25, 0.72, c0[2]]); rp.visible = true; }
-          if (active) { const app = [cx + sx * C.h, 0.62, c0[2] - 0.55]; const dir = KB.ppDir(r) > 0 ? 'R' : 'L'; ovArrow(app, dir, 5, j ? COL.neg : COL.pos); const rg = j ? ring2 : ring; rg.visible = true; rg.position.set(app[0], app[1], app[2]); }
+          if (active) { const app = [cx + sx * C.h, 0.3, c0[2] + 0.58]; /* sandığın ön yüzünde, bacak hizasında: oyuncunun başını örtmez */ const dir = KB.ppDir(r) > 0 ? 'R' : 'L'; ovArrow(app, dir, 5, j ? COL.neg : COL.pos); const rg = j ? ring2 : ring; rg.visible = true; rg.position.set(app[0], app[1], app[2]); }
         });
         idleKids(used, [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
         if (run) trail(run, (tt) => [c0[0] + ppPath(s, sh, tt), 0.02, c0[2] - 0.7], t);
@@ -198,6 +212,45 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         idleKids([], [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
         return;
       }
+      if (s.t === 'sort' && B.motion) { // L25: rozet kutusuna konan parça düzenekte gerçekten yerine takılır
+        const inn = (it) => sh.s[it] === 'use'; const used = []; const isCar = s.items.includes('car');
+        if (isCar) {
+          if (inn('car')) { car.visible = true; car.position.set(0, 0, c0[2]); car.rotation.y = -Math.PI / 2; }
+          if (inn('track')) for (let k = 0; k <= 10; k++) ovBlock([-5 + k, 0.03, c0[2] + 0.8], 0.06, 0.02, k % 5 ? 0.25 : 0.45, '#13324a');
+          if (inn('rope')) { const c = chars.b1; if (c) { used.push('b1'); c.o.visible = true; c.o.position.set(2.7, 0, c0[2]); c.o.rotation.set(0, -Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.1); } segment(ropes[0], [0.55, 0.55, c0[2]], [2.45, 0.72, c0[2]]); ropes[0].visible = true; }
+          if (inn('dyn')) { partGauge.visible = true; partGauge.position.set(1.5, inn('rope') ? 0.63 : 0.15, c0[2]); }
+          if (inn('thermo')) { partThermo.visible = true; partThermo.position.set(-2.2, 0, c0[2]); }
+          if (inn('ruler2')) { partRuler.visible = true; partRuler.position.set(-2.4, 0, c0[2]); }
+        } else { car.visible = true; car.position.set(0, 0, c0[2]); car.rotation.y = -Math.PI / 2; const c = chars.b1; if (c) { used.push('b1'); c.o.visible = true; c.o.position.set(2.3, 0, c0[2]); c.o.rotation.set(0, -Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.1); } segment(ropes[0], [C.h, 0.55, c0[2]], [2.05, 0.72, c0[2]]); ropes[0].visible = true; ovArrow([0.9, 1.35, c0[2]], 'R', sh.s.force === 'change' ? 4 + Math.round(2 * Math.sin(now / 500)) : 4, COL.pos, 0.2); }
+        idleKids(used, [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
+        return;
+      }
+      if (s.t === 'plan') { // kuvvet planı: her an bir net kuvvet; sonra bileşke 0
+        car.visible = true; const p = run ? KB.planPath(s, sh.p, t) : { x: s.x0, v: s.v0 }; focusX = run ? p.x * 0.6 : 0;
+        car.position.set(p.x, 0, c0[2]); let face = p.v; for (let q = t; q > 0 && Math.abs(face) < 0.05; q -= 0.1) face = KB.planPath(s, sh.p, q).v; if (Math.abs(face) < 0.05) face = s.v0; // duran araba son gittiği yöne bakar
+         car.rotation.y = (face < 0 ? 1 : -1) * Math.PI / 2;
+        const k = Math.floor(t / KB.SEG); const now1 = run && k < s.n ? sh.p[k] : null;
+        if (now1 === 'R' || now1 === 'L') ovArrow([p.x + (now1 === 'R' ? 0.6 : -0.6), 1.35, c0[2]], now1, 6, COL.net, 0.17);
+        if (!run) ovArrow([p.x, 1.75, c0[2]], s.v0 > 0 ? 'R' : 'L', 4, '#2bb673', 0.16);
+        const at = (P) => (tt) => [KB.planPath(s, P, tt).x, 0.03, c0[2] + 0.95];
+        if (s.goal === 'match') { const q = []; for (let i = 0; i <= 9; i++) { const w = at(s.sol)(i * 0.3); q.push([w[0], 0.03, c0[2] + 1.3]); } dots(pmarks, q); }
+        else { zone.visible = true; zone.position.set(KB.planPath(s, s.sol, s.n * KB.SEG).x, 0.02, c0[2]); }
+        if (run) trail(run, at(sh.p), t);
+        idleKids([], [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
+        return;
+      }
+      if (s.t === 'crew') { // kadro: bağlanan oyuncu ipi çeker, bağlanmayan kenarda bekler
+        const sumC = KB.crewSum(s, sh); const Lf = s.fixL.reduce((a, b) => a + b, 0); const x = run ? KB.mvPath(s, sumC - Lf, t).x : 0; focusX = x;
+        if (crate) { crate.visible = true; crate.position.set(x, 0, c0[2]); }
+        const used = []; let ri = 0;
+        const pull = (k, wx, sx, dz) => { const c = chars[k]; if (!c) return; c.o.position.set(wx, 0, c0[2] + dz); c.o.rotation.set(0, -sx * Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.2); const rp = ropes[ri++]; if (rp) { segment(rp, [x + sx * C.h, 0.55, c0[2] + dz], [wx - sx * 0.25, 0.72, c0[2] + dz]); rp.visible = true; } };
+        s.pool.forEach((_, i) => { const k = ['b1', 'b2', 'b3'][i]; const c = chars[k]; if (!c) return; used.push(k); c.o.visible = true; if (sh.c[i]) pull(k, x + CREW_X[i], 1, [0, 0.28, -0.28][i]); else { c.o.position.set(CREW_X[i], 0, c0[2] - 1.5); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); } });
+        s.fixL.forEach((_, i) => { const k = ['o1', 'o2'][i]; used.push(k); if (chars[k]) chars[k].o.visible = true; pull(k, x - 2.3 - i * 0.95, -1, i ? 0.28 : 0); });
+        const sc2 = 0.18; let ox = 0.62; s.pool.forEach((n, i) => { if (!sh.c[i]) return; ovArrow([x + ox, 1.25, c0[2]], 'R', n, i % 2 ? COL.pos2 : COL.pos, sc2); ox += n * sc2; }); ox = 0.62; s.fixL.forEach((n, i) => { ovArrow([x - ox, 1.25, c0[2]], 'L', n, i ? COL.neg2 : COL.neg, sc2); ox += n * sc2; });
+        if (run) trail(run, (tt) => [KB.mvPath(s, sumC - Lf, tt).x, 0.03, c0[2] + 0.95], t);
+        idleKids(used, [-2.4, 0, -4.9]); placeEce([-3.4, 0, GEOM.LANE_Z - 3.2], 0.25);
+        return;
+      }
       if (s.t === 'mv' || s.t === 'cut' || B.motion) { // L18–L29: hareket deneyi / fren / kayıt adımları (aynı pist)
         const isCar = !!VEH[B.obj]; const veh = VEH[B.obj]; const obj = isCar ? veh : crate; if (obj) obj.visible = true;
         const sc = mvScale(s); const mvx = s.t === 'mv'; const cut = s.t === 'cut';
@@ -209,12 +262,22 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         // takımlar: sağ (mavi) çocuk sağdan, sol (turuncu) çocuk soldan halatla çeker; kuvvet yoksa kenarda bekler
         const used = [];
         const pushMode = B.obj === 'cart' || B.obj === 'bike'; // günlük hayat: ileri kuvvet = arkadan itme, geri kuvvet = direnç (çocuk çekmez, yalnız ok)
-        [[R, 'b1', 1], [L, 'o1', -1]].forEach(([F, k, sx], j) => { const c = chars[k]; if (!c) return; if (pushMode && j === 1) return; used.push(k); c.o.visible = true;
-          if (pushMode && F && on) { const bx = p.x - (B.obj === 'cart' ? 0.95 : 0.85); c.o.position.set(bx, 0, c0[2]); c.o.rotation.set(0, Math.PI / 2, 0); play(c, 'holding-both'); lean(c, 0.25); return; }
-          if (!F || !on) { c.o.position.set(p.x + sx * 2.6, 0, c0[2] - 1.7); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); return; }
-          const rx = p.x + sx * 2.3; c.o.position.set(rx, 0, c0[2]); c.o.rotation.set(0, -sx * Math.PI / 2, 0); play(c, 'holding-both'); lean(c, -0.2);
-          const rp = ropes[j]; segment(rp, [p.x + sx * C.h, 0.55, c0[2]], [rx - sx * 0.25, 0.72, c0[2]]); rp.visible = true; });
-        if (on && (mvx || cut)) { const ox = isCar ? 1.0 : 0.62, oy = isCar ? 1.35 : 1.1, S2 = cut ? 0.2 : 0.12; const nb = (F) => Math.max(1, Math.round(F * (cut ? 0.2 : sc) / S2)); if (R) ovArrow([p.x + ox, oy, c0[2]], 'R', nb(R), COL.pos, S2); if (L) ovArrow([p.x - ox, oy, c0[2]], 'L', nb(L), COL.neg, S2); } // fren oku arabanın dışında ve üstünde: görünür
+        const parts = (j) => { if (cut) return [j ? L : R].filter((n) => n); const fx = (j ? s.fixL : s.fixR) || []; const own = (s.adj || []).includes(j) ? sh.v[j] : 0; return [...fx, own].filter((n) => n > 0); }; // her kuvvetin bir oyuncusu var (4 N + 6 N = iki oyuncu)
+        let ri = 0;
+        [[R, ['b1', 'b2', 'b3'], 1], [L, ['o1', 'o2', 'o3'], -1]].forEach(([F, ks, sx], j) => {
+          if (pushMode && j === 1) return; const ps = parts(j); const k0 = ks[0]; const c = chars[k0]; if (!c) return;
+          if (pushMode && F && on) { used.push(k0); c.o.visible = true; const bx = p.x - (B.obj === 'cart' ? 0.95 : 0.85); c.o.position.set(bx, 0, c0[2]); c.o.rotation.set(0, Math.PI / 2, 0); play(c, 'holding-both'); lean(c, 0.25); return; }
+          if (!F || !on) { used.push(k0); c.o.visible = true; c.o.position.set(p.x + sx * 2.6, 0, c0[2] - 1.7); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); return; }
+          ps.forEach((_, q) => { const q0 = chars[ks[q]]; if (!q0) return; used.push(ks[q]); q0.o.visible = true; const dz = [0, 0.28, -0.28][q]; const rx = p.x + sx * (2.3 + q * 0.95); q0.o.position.set(rx, 0, c0[2] + dz); q0.o.rotation.set(0, -sx * Math.PI / 2, 0); play(q0, 'holding-both'); lean(q0, -0.2);
+            const rp = ropes[ri++]; if (rp) { segment(rp, [p.x + sx * C.h, 0.55, c0[2] + dz], [rx - sx * 0.25, 0.72, c0[2] + dz]); rp.visible = true; } });
+        });
+        if (on && (mvx || cut)) { const ox = isCar ? 1.0 : 0.62, oy = isCar ? 1.35 : 1.1, S2 = cut ? 0.2 : 0.12; // fren oku arabanın dışında ve üstünde: görünür
+          [[R, 'R', 1, COL.pos, COL.pos2], [L, 'L', -1, COL.neg, COL.neg2]].forEach(([F, dr, sx, ca, cb], j) => { if (!F) return; let off = 0; parts(j).forEach((n, q) => { const nb = Math.max(1, Math.round(n * (cut ? 0.2 : sc) / S2)); ovArrow([p.x + sx * (ox + off), oy, c0[2]], dr, nb, q % 2 ? cb : ca, S2); off += nb * S2; }); }); }
+        // meydan okumalar: fener ritmi (sabit hız) ve sandık yarışı (rakibin bileşkesi 4 N)
+        if (s.chal === 'beat') lanterns.forEach((g, k) => { const tk = (k + 1) * 0.6; g.visible = true; g.position.set(KB.mvPath(s, 0, tk).x, 0, c0[2] - 1.0); const lit = run && t >= tk; g.userData.b.material.color.set(lit ? '#ffd23f' : '#8795a3'); g.userData.b.scale.setScalar(lit ? 1.35 + 0.25 * Math.max(0, 1 - (t - tk) * 3) : 1); });
+        if (s.chal === 'race') { const rx = run ? KB.mvPath(s, s.rival, t).x : 0; rival.visible = true; rival.position.set(rx, 0, c0[2] - 1.7); ovArrow([rx + 0.62, 0.75, c0[2] - 1.7], 'R', 4, COL.net, 0.18); if (run) dots(pmarks, Array.from({ length: Math.floor(t / 0.3) }, (_, i) => [KB.mvPath(s, s.rival, (i + 1) * 0.3).x, 0.03, c0[2] - 0.9])); }
+        // iz tahmini (L23): seçilen iz kartı pistte sarı noktalarla; koşunca gerçek iz yanında belirir
+        if (s.trail && sh.f) { const v = { faster: 5, const: 0, slower: -2.4 }[sh.f]; dots(pmarks, Array.from({ length: sh.f === 'rest' ? 2 : 9 }, (_, i) => { const w = sh.f === 'rest' ? mvX0(s) + s.v0 * 0.18 * (i + 1) : KB.mvPath(s, v * s.v0, (i + 1) * 0.3).x; return [w, 0.03, c0[2] + 1.3]; })); }
         // başlangıç hareketi: eşit aralıklı iz (sabit hız) + yeşil hız oku; koşuda 0,3 sn iz noktaları
         if (!run && s.v0 && (mvx || cut)) { let n = 0; for (let k = 1; k <= 4; k++) { tv.set(p.x - Math.sign(s.v0) * k * (cut ? KB.VC : KB.V0) * KB.TICK, 0.03, c0[2] + 0.95); tq.identity(); tm.compose(tv, tq, ts.set(1, 1, 1)); marks.setMatrixAt(n++, tm); } marks.count = n; marks.instanceMatrix.needsUpdate = true; ovArrow([p.x, 1.75, c0[2]], s.v0 > 0 ? 'R' : 'L', 4, '#2bb673', 0.16); }
         if (cut) { // zaman çentikleri (kesme anı): koşu yolu üzerinde, seçili çentik kırmızı halka
@@ -224,7 +287,6 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
           if (run) { const k = Math.min(KB.MAXK, t / KB.TICK); ring2.visible = true; ring2.position.set(KB.tickX(Math.max(1, k)), 0.1, c0[2] + 2.0); ring2.rotation.x = Math.PI / 2; } // geçen zaman
           if (s.goal === 'stop') { zone.visible = true; zone.position.set(KB.cutPath(s, s.stopAt, 9).x, 0.02, c0[2]); }
         }
-        if (mvx && s.goal != null) { zone.visible = true; zone.position.set(KB.mvPath(s, s.goal, KB.TT).x, 0.02, c0[2]); } // meydan okuma: lila hedef bölge (bileşke cetveli DOM'da)
         if (run && (mvx || cut)) trail(run, (tt) => [(mvx ? KB.mvPath(s, R - L, tt) : KB.cutPath(s, sh.k, tt)).x, 0.03, c0[2] + 0.95], t); // iz önde: kamera görür
         idleKids(used, [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
         return;
@@ -258,6 +320,15 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         plates[i].visible = true; plates[i].position.set(p[0], baseY + H * (1 - 0.55 * down) + 0.06 + (1 - down) * 0.5, p[2]);
       });
       idleKids([], [-2.4, 0, -4.9]); placeEce([3.2, 0, GEOM.LANE_Z - 0.6], -0.6);
+      return;
+    }
+    if (B.station === 'crane' && s.t === 'lift') { // 171: seçilen motor ipi çeker; yük yalnız motor > ağırlık ise platformdan kalkar
+      const z = GEOM.CRANE_Z + 0.35; const h = run ? KB.liftPath(s, sh.m || 0, t) : 0; const y = 2.12 + h; const sel = s.opts.indexOf(sh.m);
+      rail.visible = true; rail.position.set(0, 7.05, z); plat.visible = true; plat.position.set(0, 0, z); cargo.visible = true; cargo.position.set(0, y, z);
+      motors.forEach((g, i) => { g.visible = true; const strain = run && i === sel && !h ? Math.sin(now / 30) * 0.02 : 0; g.position.set(motorX(s, sh, i) + strain, 6.7, z); g.scale.setScalar(i === sel ? 1.15 : 0.9); g.userData.k.rotation.z = i === sel ? -h * 4 : 0; g.userData.lamp.material.color.set(run && i === sel ? (h ? '#2bb673' : '#e23b2e') : '#8795a3'); });
+      if (sel >= 0) { craneRope.visible = true; segment(craneRope, [0, 6.3, z], [0, y + 0.9, z]); ovArrow([0.62, y + 0.5, z + 0.5], 'U', Math.round(sh.m / 10), COL.pos, 0.13); }
+      ovArrow([-0.62, y + 0.4, z + 0.5], 'D', Math.round(s.weight / 10), COL.neg, 0.13);
+      idleKids([], [1.6, 0, GEOM.CRANE_Z + 1.2]); placeEce([-2.1, 0, GEOM.CRANE_Z + 1.9], 0.4);
       return;
     }
     if (B.station === 'crane') {

@@ -264,3 +264,20 @@ html.mapopen #hotspots{visibility:hidden}
   html.exam #notebook .prompt{font-size:15px}
 }
 @media (max-height:700px){html.exam .cqgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}html.exam .cqgrid .cqrow .opt{display:block;width:100%;text-align:left}html.exam #notebook>button.big{min-height:48px;padding:6px 12px;font-size:20px;margin-top:6px}}
+
+/* tur 4 düzeltmeleri: kuvvet planı, kadro, iz kartları, bitiş düğmeleri, kısa ekranda sayısal sınav kartı */
+.hs.pseg{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px 8px;border-radius:16px;background:#fffdf6;border:3px solid #8b3fd9;box-shadow:0 5px 0 #5b2296,0 10px 16px #0003;color:#3b1a66;font:800 15px var(--ga-font)}
+.hs.pseg .pbtns{display:flex;gap:5px}.hs.pseg .key{min-width:50px;min-height:50px;font-size:24px;cursor:pointer}
+.hs.pseg .key.on{background:#8b3fd9;color:#fff;outline-color:#d9c6f4;border-color:#8b3fd9}
+.planrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.pcell{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#8b3fd9;color:#fff;font:800 22px var(--ga-font)}.pcell.empty{background:#efe6fb;color:#8b3fd9;border:2px dashed #8b3fd9}
+.hs.big.crew{min-height:50px;padding:0 12px;font-size:16px;white-space:nowrap}
+.brow.trails .whyslot{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+.brow.trails .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
+.trsvg{width:84px;height:18px}.trsvg circle{fill:#c98a00}.trsvg path{fill:none;stroke:#13324a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hs.wbench.up{transform:translate(-50%,-100%)}
+.tag.lockt.keep{background:#e8f8ef;color:#14532d;border:2px solid #2bb673}.tag.lockt.change{background:#efe6fb;color:#4b1d85;border:2px solid #8b3fd9}
+#end-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-height:700px){html.exam .keypad{grid-template-columns:repeat(7,minmax(48px,1fr));gap:4px;margin:4px 0}html.exam .keypad .key{min-height:48px}html.exam #notebook h2{margin:0}html.exam #notebook .legend{margin:2px 0;font-size:14px;line-height:1.25}html.exam .examans:not(.cqs){font-size:22px;margin:2px 0}}
+html.exam .keypad{grid-template-columns:repeat(7,minmax(48px,1fr))}
+.hs.big.crew{min-width:74px}
+.hs.wbench .wrow.tray{max-width:600px}

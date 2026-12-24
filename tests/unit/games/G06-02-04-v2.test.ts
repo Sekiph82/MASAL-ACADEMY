@@ -152,20 +152,73 @@ describe('G06-02-04 v2 kurallar', () => {
       for (const s of T.steps || []) if (s.t === 'words' && s.ok) for (const [k, vs] of Object.entries(s.slots) as any) if (typeof vs[0] !== 'number') chk(T.id, k, vs, s.ok[k], (v) => tr[`wv.${k}.${v}`], false);
     expect(bad).toEqual([]);
   });
-  it('meydan okuma: isteğe bağlı (geç), sayıma/ustalığa girmez; hedef bileşke yanlışsa metin dünyada olanı söyler; ilk denemede kendi başına → harita yıldızı', () => {
-    const KB = win.KA_BASICS; const CHs = KB.TASKS.filter((t: any) => t.bonus); expect(CHs.length).toBeGreaterThanOrEqual(5);
-    for (const T of CHs) { expect(tr[`intro.${T.id}`]).toBeTruthy(); const s = T.steps[0]; expect(s.ok[0]).toBeGreaterThanOrEqual(0); expect(s.ok[0]).toBeLessThanOrEqual(20); expect(s.ok[0] - s.fixL.reduce((a: number, b: number) => a + b, 0)).toBe(s.goal); }
-    for (const k of ['mv.goalShort', 'mv.goalLong', 'mv.goalDir', 'mv.goal0', 'ok.b.mvg', 'hint.b.ch.1', 'hint.b.ch.2', 'hint.b.ch.3', 'ui.skip']) expect(tr[k], k).toBeTruthy();
-    const to = (S: any) => { let g = 0; while (!R.task(S).bonus && g++ < 400) act(S, [...R.goodActions(S)][0]); };
-    // geç: rozet yok, seviye sayımı değişmez
-    let S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 18)); to(S); const tot = S.run.total; expect(R.actions(S).some((a: any) => a.id === 'skip')).toBe(true);
-    act(S, 'skip'); expect(S.badges[R.LEVELS.find((L: any) => L.n === 18).id]).toBeFalsy(); expect(S.mastery[R.LEVELS.find((L: any) => L.n === 18).id]).toBe(true); expect(tot).toBeGreaterThan(0);
-    // yanlış: kısa kaldı → goalShort, dünyadaki sayılarla; sonra doğru (yıldız yok: ilk deneme değil)
-    S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 18)); to(S); act(S, 'm0=8'); act(S, 'run'); expect(S.feedback.key).toBe('mv.goalShort'); expect(S.feedback.vars.n).toBe(1); expect(S.feedback.vars.l).toBe(7);
-    act(S, 'retry'); act(S, 'm0=10'); act(S, 'run'); expect(S.feedback.key).toBe('ok.b.mvg'); act(S, 'next'); expect(S.badges[R.LEVELS.find((L: any) => L.n === 18).id]).toBeFalsy();
-    // ilk denemede doğru → yıldız
-    S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 20)); to(S); act(S, 'm0=4'); act(S, 'run'); expect(S.feedback.key).toBe('ok.b.mvg'); act(S, 'next'); expect(S.badges[R.LEVELS.find((L: any) => L.n === 20).id]).toBe(true);
-    S = fresh(1); R.jumpTo(S, R.LEVELS.findIndex((L: any) => L.n === 20)); to(S); act(S, 'm0=12'); act(S, 'run'); expect(S.feedback.key).toBe('mv.goalDir');
+  it('meydan okuma: altı farklı hedef, isteğe bağlı, sayıma/ustalığa girmez; yanlışta dünyada olan anlatılır; ilk denemede kendi başına → harita yıldızı', () => {
+    const KB = win.KA_BASICS; const CHs = KB.TASKS.filter((t: any) => t.bonus); expect(CHs).toHaveLength(6);
+    expect(new Set(CHs.map((T: any) => `${T.steps[0].t}/${T.steps[0].chal || T.steps[0].goal || ''}/${Math.sign(T.steps[0].v0)}`)).size).toBe(6);
+    for (const T of CHs) for (const k of [`intro.${T.id}`, `vq.${T.id}`, 1, 2, 3].map((x) => (typeof x === 'number' ? `hint.b.${T.id}.${x}` : x))) expect(tr[k], k).toBeTruthy();
+    const lv = (n: number) => R.LEVELS.findIndex((L: any) => L.n === n); const lid = (n: number) => R.LEVELS[lv(n)].id;
+    const to = (n: number) => { const S = fresh(1); R.jumpTo(S, lv(n)); let g = 0; while (!R.task(S).bonus && g++ < 400) act(S, [...R.goodActions(S)][0]); return S; };
+    let S = to(18); expect(R.actions(S).some((a: any) => a.id === 'skip')).toBe(true); act(S, 'skip'); expect(S.badges[lid(18)]).toBeFalsy(); expect(S.mastery[lid(18)]).toBe(true);
+    const run = (n: number, ids: string[]) => { const Q = to(n); ids.forEach((id) => expect(act(Q, id), id).toBe(true)); act(Q, 'run'); return Q; };
+    const key = (n: number, ids: string[]) => run(n, ids).feedback.key;
+    S = run(18, ['crew-0', 'crew-2']); expect(S.feedback).toMatchObject({ key: 'crew.left', vars: { r: 6, l: 7, n: 1 } });
+    act(S, 'retry'); act(S, 'crew-2'); act(S, 'crew-1'); act(S, 'run'); expect(S.feedback.key).toBe('ok.b.crew'); act(S, 'next'); expect(S.badges[lid(18)]).toBeFalsy(); // ilk deneme değil
+    expect(key(18, ['crew-1', 'crew-2'])).toBe('crew.right');
+    expect([key(19, ['m0=5']), key(19, ['m0=8']), key(19, ['m0=2'])]).toEqual(['ok.b.beat', 'mv.beat.fast', 'mv.beat.slow']);
+    expect([11, 10, 8, 6, 3, 20].map((v) => key(20, [`m0=${v}`]))).toEqual(['ok.b.race', 'mv.race.tie', 'mv.race.lose', 'mv.race.rest', 'mv.race.back', 'mv.race.much']);
+    const plan = (n: number, p: string) => key(n, [...p].map((d, i) => `p${i}-${d}`));
+    expect([plan(21, 'R0L'), plan(21, 'RRL')]).toEqual(['ok.b.match', 'plan.match']);
+    expect([plan(22, 'RLL'), plan(22, 'L00'), plan(22, '000'), plan(22, 'LLL')]).toEqual(['ok.b.park', 'plan.before', 'plan.movR', 'plan.movL']);
+    expect([plan(23, 'RR0L'), plan(23, 'R000'), plan(23, 'RRRR')]).toEqual(['ok.b.uturn', 'plan.before', 'plan.movR']);
+    S = run(20, ['m0=11']); act(S, 'next'); expect(S.badges[lid(20)]).toBe(true);
+  });
+  it('"dur" denen her meydan okumada cisim gerçekten durur: hız 0, sonraki bileşke 0 ve konum değişmez', () => {
+    const KB = win.KA_BASICS; const st = KB.TASKS.filter((t: any) => t.bonus && t.steps[0].goal === 'stop'); expect(st.length).toBeGreaterThanOrEqual(2);
+    for (const T of st) { const s = T.steps[0]; const end = KB.planPath(s, s.sol, s.n * KB.SEG); expect(Math.abs(end.v)).toBeLessThan(1e-9); expect(KB.planPath(s, s.sol, s.n * KB.SEG + 3).x).toBeCloseTo(end.x, 6);
+      const D = ['L', '0', 'R']; let same = 0; for (let c = 0; c < 3 ** s.n; c++) { const p = Array.from({ length: s.n }, (_, i) => D[Math.floor(c / 3 ** i) % 3]); const e = KB.evaluate(s, { p }); if (e.ok) { same++; expect(p).toEqual(s.sol); } } expect(same).toBe(1); }
+    for (const T of KB.TASKS.filter((t: any) => t.bonus && t.steps[0].goal !== 'stop')) expect(`${tr[`intro.${T.id}`]} ${tr[`vq.${T.id}`]}`).not.toMatch(/dursun|durdur/i);
+  });
+  it('171: yalnız ağırlıktan büyük motor yükü kaldırır; eşit motorda yük yerinde kalır', () => {
+    const KB = win.KA_BASICS; const T = KB.TASKS.find((t: any) => t.id === '171'); for (const q of [T, KB.ALTS.find((t: any) => t.id === '171a1')]) { const s = q.steps[0];
+      for (const m of s.opts) { const r = KB.evaluate(s, { m }); expect(r.ok).toBe(m > s.weight); expect(KB.liftPath(s, m, 3) > 0).toBe(m > s.weight); if (!r.ok) expect(r.key).toBe(m === s.weight ? 'lift.eq' : 'lift.less'); } }
+  });
+  it('134: metin kesme çentiğine uyar (durmadan önce → yavaş sürer, tam durduğunda → durur)', () => {
+    const KB = win.KA_BASICS; const s = KB.TASKS.find((t: any) => t.id === '134').steps[0]; expect(KB.evaluate(s, { k: 3 }).okKey).toBe('ok.b.cutSlow'); expect(KB.evaluate(s, { k: 6 }).okKey).toBe('ok.b.cut'); expect(tr['ok.b.cutSlow']).not.toMatch(/durdu/);
+  });
+  it('seçenek sırası ve boyu cevabı ele vermez: iddia, yöntem ve cümle yuvalarında doğru seçenek sabit yerde değil', () => {
+    const pos: Record<string, number[]> = { claim: [], why: [], word: [] }; let longest = 0, n = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) for (const T of [...R.TASKS, ...R.VARIANTS, ...R.ALTS, ...R.CORE, ...R.KB.TASKS, ...R.KB.ALTS]) { const S = { seed };
+      if (T.claim) { const o = R.order(S, 'claim', T.claim.opts, T); expect([...o].sort()).toEqual([...T.claim.opts].sort()); if (o.length === 2) pos.claim.push(o.indexOf(T.claim.ok)); }
+      const W = T.forces || T.why ? R.WHY[R.whyKind(T)] : null; if (W) for (const k of Object.keys(W.slots)) if (W.slots[k].length === 2) pos.why.push(R.order(S, `why-${k}`, W.slots[k], T).indexOf(W.ok[k]));
+      for (const s of T.steps || []) if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots) as any) if (vs.length === 2 && typeof vs[0] !== 'number') pos.word.push(R.order(S, k, vs, T).indexOf(s.ok[k])); }
+    for (const [k, a] of Object.entries(pos)) { const second = a.reduce((x, y) => x + y, 0) / a.length; expect(a.length, k).toBeGreaterThan(50); expect(second, k).toBeGreaterThan(0.35); expect(second, k).toBeLessThan(0.65); }
+    const seen = new Set<string>(); for (const T of [...R.TASKS, ...R.CORE, ...R.KB.TASKS]) if (T.claim && !seen.has(T.id)) { seen.add(T.id); const L = (o: string) => tr[`claim.${T.id}.opt.${o}`].length; const ok = L(T.claim.ok), rest = T.claim.opts.filter((o: string) => o !== T.claim.ok).map(L); n++; if (ok > Math.max(...rest)) longest++; expect(ok, T.id).toBeLessThanOrEqual(Math.max(...rest) * 1.35); }
+    expect(n).toBeGreaterThan(12); expect(longest / n).toBeLessThanOrEqual(0.5);
+  });
+  it('bütün akışta (doğru ve yanlış yol) hiçbir geri bildirimde doldurulmamış {yer tutucu} kalmaz', () => {
+    const DERIVED = new Set(['p', 'g', 'k', 'u']); const bad = new Set<string>();
+    const look = (S: any) => { const f = S.feedback; if (!f || f.key.startsWith('q.')) return; for (const [i, k] of [f.key, f.pre, f.more].entries()) { if (!k) continue; const v = i ? {} : f.vars || {}; if (tr[k] === undefined) { bad.add(`${k}: metin yok`); continue; } for (const m of tr[k].match(/\{(\w+)\}/g) || []) { const q = m.slice(1, -1); if (v[q] === undefined && !(DERIVED.has(q) && v[`${q}d`] !== undefined)) bad.add(`${k} ${m} @${R.task(S).id}`); } } };
+    for (const [seed, wrong] of [[1, false], [2, true], [3, true]] as any) { const S = fresh(seed); let g = 0; const rnd = tools(seed);
+      while (!S.done && g++ < 12000) { const good = R.goodActions(S); const acts = R.actions(S).filter((a: any) => !a.idle && !['map', 'pretest', 'skip', 'hint'].includes(a.id) && !a.id.startsWith('map-')); const other = acts.filter((a: any) => !good.has(a.id) && a.id !== 'run' && a.id !== 'check');
+        const id = wrong && S.tries === 0 && ['act', 'net', 'find', 'claim', 'explain'].includes(S.stage) && other.length && rnd.chance(0.3) ? rnd.pick(other).id : wrong && S.tries === 0 && acts.some((a: any) => a.id === 'run') && rnd.chance(0.5) ? 'run' : [...good][0]; act(S, id); look(S); }
+      expect(S.done).toBe(true); }
+    expect([...bad]).toEqual([]);
+  }, 60000);
+  it('bitiş: ustalık bütün seviyelere bakar; sınavı iyi olan ama ustalaşmayan öğrenciye doğru metin ve önerilen seviye çıkar; dönüş ustalığı silmez', () => {
+    // L30'a atla, sınavı kusursuz çöz: diğer seviyeler oynanmadı → ustalık YOK
+    let S = fresh(1); R.jumpTo(S, R.LEVELS.length - 1); let g = 0; while (!S.done && g++ < 400) act(S, [...R.goodActions(S)][0]);
+    expect(S.done).toBe(true); expect(S.mastered).toBe(false); expect(S.feedback.key).toBe('ending.practice'); expect(S.end.wrong).toBe(0); expect(S.end.rec[0]).toBe(0);
+    // önerilen seviyeye dön → bitir → yine bitiş ekranı, o seviye ustalık
+    expect(R.resumeAt(S, S.end.rec[0])).toBe(true); expect(S.done).toBe(false); g = 0; while (!S.done && g++ < 800) act(S, [...R.goodActions(S)][0]);
+    expect(S.done).toBe(true); expect(S.mastery[R.LEVELS[0].id]).toBe(true); expect(S.end.rec).not.toContain(0);
+    // sınavı yeniden çözmek farklı sorular getirir ve eski raporu siler
+    const old = S.queue.filter((q: any) => q.li === R.LEVELS.length - 1).map((q: any) => q.id).join(); R.resumeAt(S, R.LEVELS.length - 1); expect(S.examLog).toEqual([]); expect(S.queue.filter((q: any) => q.li === R.LEVELS.length - 1).map((q: any) => q.id).join()).not.toBe(old);
+    for (const k of ['ending.mastered', 'ending.repaired', 'ending.masteredExam', 'ending.practice', 'ending.practiceBoth']) expect(tr[k], k).toBeTruthy();
+  });
+  it('öğrenci metninde iç kod (L22, görev numarası) yok; kuvvet yönü "sağa/sola doğru" diye yazılır', () => {
+    for (const [k, v] of Object.entries(tr) as any) expect(v, k).not.toMatch(/\bL\d\d\b/);
+    expect(tr['exam.rowOk']).not.toMatch(/\{id\}/); expect(tr['exam.rowNo']).not.toMatch(/\{id\}/);
+    for (const [k, v] of Object.entries(tr) as any) if (/^(intro|vq)\./.test(k)) expect(v, k).not.toMatch(/(sağdan|soldan) \d/);
   });
   it('bağımsız görevde "Kalanları eşle" kısayolu yok', () => {
     const S = l11(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');

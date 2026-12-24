@@ -14,7 +14,7 @@
     // L01 İtme ve çekme: itme kuvveti cismi iten robottan UZAĞA, çekme kuvveti çeken robota DOĞRU götürür
     { id: '001', lv: 1, phase: 'model', demo: true, steps: [{ t: 'pp', target: 1, need: 'push' }] },
     { id: '002', lv: 1, phase: 'guided', steps: [{ t: 'pp', target: -1, need: 'pull' }] },
-    { id: '003', lv: 1, phase: 'guided', steps: [{ t: 'sort', items: ['cart', 'drawer', 'rope', 'door'], bins: ['push', 'pull'], ok: { cart: 'push', drawer: 'pull', rope: 'pull', door: 'push' }, code: 'E_PP_SORT' }] },
+    { id: '003', lv: 1, phase: 'guided', steps: [{ t: 'sort', items: ['cart', 'drawer', 'haul', 'door'], bins: ['push', 'pull'], ok: { cart: 'push', drawer: 'pull', haul: 'pull', door: 'push' }, code: 'E_PP_SORT' }] },
     { id: '004', lv: 1, phase: 'partial', steps: [{ t: 'pp', target: 1, combos: 2 }] },
     { id: '005', lv: 1, phase: 'independent', steps: [{ t: 'pp', target: 1, wall: 'L' }], alts: [{ steps: [{ t: 'pp', target: -1, wall: 'R' }] }] },
     { id: '006', lv: 1, phase: 'transfer', steps: [{ t: 'pp', n: 2, target: -1, distinct: true }], alts: [{ steps: [{ t: 'pp', n: 2, target: 1, distinct: true }] }] },
