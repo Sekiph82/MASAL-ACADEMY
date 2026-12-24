@@ -121,5 +121,90 @@
   "notext": {
     "textDriven": true,
     "endings": "single"
+  },
+  "inputWitness": {
+    "version": 2,
+    "cases": [
+      {
+        "id": "first-input",
+        "seed": 1,
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"start\"]"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "step"
+          ],
+          "equals": "fight"
+        }
+      },
+      {
+        "id": "repair-lantern",
+        "seed": 1,
+        "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"start\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"bench\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"item-0\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"probe-0\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"probe-1\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"shelf-il\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"gap-0\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"item-1\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"probe-0\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"probe-1\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"shelf-ya\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"switch\"]"
+          }
+        ],
+        "expect": {
+          "source": "state",
+          "path": [
+            "paths",
+            "0",
+            "lit"
+          ],
+          "equals": true
+        }
+      }
+    ]
   }
 }

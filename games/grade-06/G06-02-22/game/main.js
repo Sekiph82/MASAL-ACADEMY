@@ -143,7 +143,7 @@
       const used = it.in !== null, b = h('button', { type: 'button', class: `chipitem ${S.sel === i ? 'sel' : ''} ${used ? 'used' : ''}`, 'data-ga-action': used ? null : `item-${i}`, disabled: used, 'aria-pressed': String(S.sel === i) }, h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }), h('span', {}, itemName(S, i)));
       if (it.shelf) b.append(h('em', { class: it.shelf }, t(`ui.${it.shelf}`))); tray.append(b);
     });
-    return h('section', { class: `bench n${S.items.length}`, 'data-ga-world-surface': '' },
+    return h('section', { class: `bench n${S.items.length} ${shown === 'work' ? '' : 'fresh'}`, 'data-ga-world-surface': '' },
       h('header', {}, h('h2', {}, t(p.pad === 'isil' ? 'ui.isil' : 'ui.tower')), hints > 0 ? act('hint', 'minor', t('ui.hint', { n: hints })) : null, act('leave', 'minor', t(S.fight ? 'ui.backFight' : 'ui.back'))),
       h('div', { class: 'left' }, pathView(S), full ? act('switch', 'go', t('ui.switch')) : h('button', { type: 'button', class: 'go', disabled: true }, t('ui.switch'))),
       h('div', { class: 'right' }, testerView(S), tray));
