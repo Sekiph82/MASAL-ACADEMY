@@ -7,7 +7,7 @@ SF-01/density → E_DIVIDE_ORDER
 SF-01/verdict → E_MASS_ONLY
 SF-03/tune → E_TUNE
 SF-06/shape → E_SHAPE
-sm-x810-landscape dokunuş 198 ustalık G06-02-17-L04 G06-02-17-L05 G06-02-17-L06 {"calls":129,"peak":129,"triangles":59660,"firstFrameMs":1006,"bakeMs":25,"yaw":0,"zoom":1,"pitch":0.3,"models":14,"y":null}
+sm-x810-landscape dokunuş 198 ustalık G06-02-17-L04 G06-02-17-L05 G06-02-17-L06 {"calls":129,"peak":129,"triangles":59660,"firstFrameMs":1033,"bakeMs":26,"yaw":0,"zoom":1,"pitch":0.3,"models":14,"y":null}
 ilk düğme 123 326 yükleniyor → 119 326 3d
 compact { masalGame: 'G06-02-17', gaFlow: 'off', view: '3d' }
 çalan ses kaynağı 2
@@ -17,7 +17,7 @@ SF-01/density → E_DIVIDE_ORDER
 SF-01/verdict → E_MASS_ONLY
 SF-03/tune → E_TUNE
 SF-06/shape → E_SHAPE
-compact dokunuş 198 ustalık G06-02-17-L04 G06-02-17-L05 G06-02-17-L06 {"calls":130,"peak":130,"triangles":59980,"firstFrameMs":407,"bakeMs":29,"yaw":0,"zoom":1,"pitch":0.3,"models":14,"y":null}
+compact dokunuş 198 ustalık G06-02-17-L04 G06-02-17-L05 G06-02-17-L06 {"calls":130,"peak":130,"triangles":59980,"firstFrameMs":350,"bakeMs":24,"yaw":0,"zoom":1,"pitch":0.3,"models":14,"y":null}
 THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
 fallback {
   masalGame: 'G06-02-17',
