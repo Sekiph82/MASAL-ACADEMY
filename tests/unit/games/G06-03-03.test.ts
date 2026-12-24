@@ -22,6 +22,8 @@ const FACTS: [string, string, string, string][] = [
   ['Göldeki kuşlar bu yıl arttı.', 'arttı', 'çoğaldı', 'azaldı'], ['Toplantıyı öğleyin bitirdi.', 'bitirdi', 'tamamladı', 'başlattı'], ['Dedem eski radyoyu onardı.', 'onardı', 'tamir etti', 'bozdu'],
   ['Kaplumbağa ağır adımlarla ilerledi.', 'ağır', 'yavaş', 'hızlı'], ['Ağır sandığı iki kişi kaldırdı.', 'ağır', '-', 'hafif'], ['İnce kitabı bir günde okudu.', 'ince', '-', 'kalın'], ['İnce bir davranışla yerini verdi.', 'ince', 'nazik', 'kaba'],
   ['Duvarı açık maviye boyadılar.', 'açık', '-', 'koyu'], ['Açık pencereden serçe girdi.', 'açık', '-', 'kapalı'], ['Sert rüzgâr şapkasını uçurdu.', 'sert', 'şiddetli', 'hafif'],
+  ['Mutlu çocuk bahçede koşuyor.', 'mutlu', 'sevinçli', 'üzgün'], ['Fakir aile yeni evine taşındı.', 'fakir', 'yoksul', 'zengin'], ['Akşam eve misafir geldi.', 'misafir', 'konuk', 'ev sahibi'],
+  ['Sade bir elbise giydi.', 'sade', 'gösterişsiz', 'süslü'], ['Sakin deniz güneşte parlıyor.', 'sakin', 'durgun', 'dalgalı'],
 ];
 // Cümlede ikinci bir doğru gibi savunulabilecek sözcükler (elle yazıldı): koridora hiç düşmemeli.
 const ALSO: Record<string, string[]> = { 'Sert rüzgâr şapkasını uçurdu.': ['hızlı', 'yavaş', 'yumuşak'], 'Duvarı açık maviye boyadılar.': ['kapalı'] };
@@ -128,29 +130,32 @@ describe('Kelime Eşleştirme: labirent', () => {
   it('kitap kurdu durunca zaman durur: lekeler kıpırdamaz, yavaş okuma cezalanmaz', () => {
     const sim = mk(); sim.press('up'); run(sim, 400); sim.halt(); const before = JSON.stringify(sim.ghosts); for (let i = 0; i < 5000; i++) sim.update(16); expect(JSON.stringify(sim.ghosts)).toBe(before);
   });
-  it('sözcüğün önünde durur; aynı yön ısırır, başka yön geçer', () => {
+  it('sözcüğün önüne gelmek ısırmaz: okunur, ikinci basışla ısırılır ya da hükümsüz kenara itilir', () => {
     const sim = mk({ words: [{ i: 0, w: 's', slot: 7 }], blots: 0 }); sim.press('right'); let ev = run(sim); expect(ev.some((e) => e.type === 'face')).toBe(true); expect(ev.some((e) => e.type === 'bite')).toBe(false);
-    const f = sim.facing; sim.press('left'); expect(sim.facing).toBeNull(); expect(sim.moving).toBe(true); expect(sim.drain()).toEqual([]);
-    sim.travel(sim.words.find((w: any) => w.i === f.i)); ev = run(sim); expect(ev.filter((e) => e.type === 'bite')).toEqual([{ type: 'bite', kind: 'word', i: f.i }]);
+    const dir = sim.facing.dir; expect(sim.shove()).toBe(true); expect(sim.drain()).toEqual([]); expect(sim.words[0].aside).toBe(true);
+    sim.press(dir); ev = run(sim); expect(ev.some((e) => e.type === 'face' || e.type === 'bite')).toBe(false); expect(sim.words[0]).toMatchObject({ on: true, aside: false });
+    expect(sim.travel(sim.words[0])).toBe(true); ev = run(sim); expect(ev.map((e) => e.type)).toContain('face'); expect(ev.map((e) => e.type)).not.toContain('bite');
+    sim.press(sim.facing.dir); expect(sim.drain()).toEqual([{ type: 'bite', kind: 'word', i: 0 }]);
+    expect(sim.travel(sim.words[0])).toBe(true); expect(sim.drain()).toEqual([{ type: 'bite', kind: 'word', i: 0 }]); // önündeki sözcüğe ikinci dokunuş
   });
   it('yeni sözcükler kitap kurdunun üstüne düşmez; sözcük karosunda dururken de yola çıkılır', () => {
     for (let map = 0; map < 3; map++) for (const at of Z.MAPS[map].slots) {
       const sim = mk({ map, words: [], blots: 0 }); sim.hero.x = at.x * 16 + 8; sim.hero.y = at.y * 16 + 8; const near = Z.MAPS[map].slots.indexOf(at);
       sim.setWords([0, 1, 2, 3, 4, 5].map((i) => ({ i, w: 's' + i, slot: (near + i) % Z.MAPS[map].slots.length }))); expect(new Set(sim.words.map((w: any) => w.slot)).size).toBe(6);
       for (const w of sim.words) expect(Math.abs(w.x - at.x) + Math.abs(w.y - at.y)).toBeGreaterThan(1);
-      expect(sim.travel(sim.words[0])).toBe(true); expect(run(sim).at(-1)).toMatchObject({ type: 'bite', i: 0 });
+      expect(sim.travel(sim.words[0])).toBe(true); run(sim); expect(sim.facing).toMatchObject({ kind: 'word', i: 0 });
     }
   });
   it('dokunarak her sözcüğe, fenere ve sözcük taşıyan her lekeye ulaşılır', () => {
     for (let map = 0; map < 3; map++) for (let i = 0; i < 6; i++) {
-      const sim = mk({ map, blots: 0 }); expect(sim.travel(sim.words[i])).toBe(true); expect(run(sim).at(-1)).toMatchObject({ type: 'bite', i });
+      const sim = mk({ map, blots: 0 }); expect(sim.travel(sim.words[i])).toBe(true); expect(run(sim).map((e) => e.type)).not.toContain('bite'); expect(sim.facing).toMatchObject({ kind: 'word', i });
       const b = mk({ map }); b.setWords([]); b.placeLens(); expect(b.lens).toBeTruthy(); b.awake = 0; expect(b.travel(b.lens)).toBe(true); expect(run(b).at(-1)?.type).toBe('lens');
-      b.startFlip(); const k = i % 4; let hit = false; for (let n = 0; n < 60 && !hit; n++) { if (!b.moving) { if (b.facing && b.facing.i !== k) b.reject('blot', b.facing.i); b.chase(k); } hit = b.drain().concat(run(b, 300)).some((e: any) => e.type === 'bite' && e.i === k); } expect(hit, `harita ${map}, leke ${k}`).toBe(true);
+      b.startFlip(); const k = i % 4; let hit = false; for (let n = 0; n < 60 && !hit; n++) { if (!b.moving) { if (b.facing && b.facing.i !== k) b.shove(); b.chase(k); } expect(b.drain().concat(run(b, 300)).map((e: any) => e.type)).not.toContain('bite'); hit = b.facing?.i === k; } expect(hit, `harita ${map}, leke ${k}`).toBe(true);
     }
   });
   it('yakalanmak yalnız masaya döndürür: kırıntılar ve sözcükler kalır, lekeler yavaşlar', () => {
     const sim = mk(); let seen = 0; const D = ['up', 'left', 'down', 'right'];
-    for (let i = 0; i < 60000 && !seen; i++) { if (!sim.moving) sim.press(D[(i * 7 + (i >> 3)) % 4]); const n = sim.eaten; sim.update(16); for (const e of sim.drain()) if (e.type === 'caught') { seen++; expect(sim.eaten).toBeGreaterThanOrEqual(n); expect(sim.heroTile()).toEqual(sim.map.desk); expect(sim.words.every((w: any) => w.on)).toBe(true); expect(sim.caught).toBe(1); } }
+    for (let i = 0; i < 60000 && !seen; i++) { if (!sim.moving) sim.press(D[(i * 7 + (i >> 3)) % 4]); const n = sim.eaten; sim.update(16); for (const e of sim.drain()) if (e.type === 'caught') { seen++; expect(sim.eaten).toBeGreaterThanOrEqual(n); expect(sim.heroTile()).toEqual(sim.map.desk); expect(sim.words.every((w: any) => w.on)).toBe(true); expect(sim.caught).toBe(1); } if (!seen && sim.facing) sim.shove(); }
     expect(seen).toBe(1);
   });
   it('rastgele yürüyüşte takılı durum oluşmaz: hiçbir zaman hareketsiz kalınmaz, lekeler yol dışına çıkmaz', () => {
@@ -203,5 +208,53 @@ describe('Kelime Eşleştirme: rastgele yürüyüş', () => {
     }
     console.log(`rastgele yürüyüş: ${runs} oyun, geçen ${pass}, yıldız ${stars}, yanlış ısırık ${wrong}`);
     expect(pass / runs).toBeLessThan(0.05); expect(stars).toBeLessThanOrEqual(2); // dört sözcüğü üst üste şansla bulma: yaklaşık 1/600
+  });
+});
+
+describe('Kelime Eşleştirme: inceleme düzeltmeleri', () => {
+  // Yalnız dokunarak oynayan: doğru sözcüğe (fenere, lekeye) dokunur; durunca yeniden dokunur.
+  function tapOnly(li: number, seed: number) {
+    const s = R.init(seed); s.unlocked = 4; if (li) R.jumpTo(s, li); while (s.step === 'lesson') R.apply(s, { id: 'learn' });
+    const sim = Z.create({ map: s.map, blots: R.level(s).blots, seed: s.seed + s.li }); let dealt = '', taps = 0, caught = 0, repeat = 0, last = '';
+    while (s.step !== 'end' && taps < 80) {
+      const key = `${s.deal}:${s.step}`;
+      if (key !== dealt) { dealt = key; sim.halt(); sim.facing = null; if (s.step === 'ant') { sim.setWords([]); if (!sim.flip) sim.startFlip(); } else { if (sim.flip) sim.endFlip(); sim.lens = null; sim.setWords(s.step === 'syn' ? s.board.map((b: any, i: number) => ({ i, w: b.w, slot: b.slot })) : []); if (s.step === 'lens') sim.placeLens(); } }
+      const good = R.expected(s), n = Number(good.split('-')[1]); taps++; repeat = key === last ? repeat + 1 : 1; last = key; expect(repeat, `aynı sözcük için dokunuş (salon ${li + 1}, tohum ${seed})`).toBeLessThanOrEqual(6);
+      if (good === 'lens') sim.travel(sim.lens); else if (s.step === 'syn') sim.travel(sim.words.find((w: any) => w.i === n)); else { if (sim.facing && sim.facing.i !== n) sim.shove(); sim.chase(n); }
+      for (let i = 0; i < 3000; i++) {
+        let done = false;
+        for (const e of sim.drain()) {
+          if (e.type === 'caught') { caught++; done = true; }
+          if (e.type === 'lens') { R.apply(s, { id: 'lens' }); done = true; }
+          if (e.type === 'bite') { R.apply(s, { id: `${e.kind}-${e.i}` }); expect(s.note).toBeNull(); sim.reward(); done = true; }
+        }
+        if (done || (!sim.moving && !sim.waiting)) break; sim.update(40);
+      }
+    }
+    return { end: s.step === 'end', taps, caught };
+  }
+  it('dokunarak oynayan hiçbir tohumda sonsuz yakalanmaya düşmez (tohum 5 ve 11 dahil)', () => {
+    let worst = 0, catches = 0;
+    for (const li of [1, 2, 3, 4]) for (const seed of [...seeds, 101, 202, 303]) { const r = tapOnly(li, seed); expect(r.end, `salon ${li + 1}, tohum ${seed}: ${r.taps} dokunuş, ${r.caught} yakalanma`).toBe(true); worst = Math.max(worst, r.caught); catches += r.caught; }
+    console.log(`dokunarak: en çok yakalanma ${worst}, toplam ${catches}`); expect(worst).toBeLessThanOrEqual(8);
+  });
+  it('aynı sözcükte iki yakalanmadan sonra lekeler uzakta ve geç uyanır', () => {
+    const sim = Z.create({ map: 0, words: [], blots: 4, seed: 3 }); const start = sim.ghosts.map((g: any) => [g.x, g.y, g.hold]);
+    sim.tries = 2; sim.reset(); for (const [i, g] of sim.ghosts.entries()) { expect(g.hold).toBeGreaterThan(start[i]![2]); expect(Math.abs(g.x - sim.hero.x)).toBeGreaterThan(Math.abs(start[i]![0] - sim.hero.x) - 40); }
+    sim.tries = 4; sim.reset(); expect(sim.ghosts.every((g: any) => g.hold === Infinity)).toBe(true); sim.reward(); expect(sim.ghosts.every((g: any) => g.hold === 0)).toBe(true);
+  });
+  it('yıldız lambası dolunca mürekkep kurur, cevaba dokunmaz; gizli raf yalnız yol ekler', () => {
+    const sim = Z.create({ map: 0, words: [], blots: 0, seed: 1 }); sim.charge = Z.LAMP - 1; sim.press('right'); for (let i = 0; i < 300 && !sim.lamps; i++) sim.update(16); expect(sim.lamps).toBe(1); expect(sim.stun).toBeGreaterThan(0); expect(sim.words).toEqual([]);
+    for (let m = 0; m < 3; m++) { const a = Z.create({ map: m }), before = a.total, q = a.openShelf(); expect(q).toBeTruthy(); expect(a.walk(q.x, q.y)).toBe(true); expect(a.total).toBe(before + 1); expect(a.openShelf()).toBeNull(); expect(Z.create({ map: m }).walk(q.x, q.y)).toBe(false); const p = a.perch(); expect(a.walk(p.x, p.y)).toBe(false); }
+  });
+  it('"Yeni sözcüklerle oyna" doğru: 1.-4. salonda art arda iki gelişin sözcükleri ortak değildir', () => {
+    for (const seed of seeds.slice(0, 10)) for (const li of [0, 1, 2, 3]) {
+      const s = R.init(seed); s.unlocked = 4; if (li) R.jumpTo(s, li); const words = () => s.tasks.map((t: any) => t.item); const a = words(); step(s, 'learn'); while (s.step === 'lesson') step(s, 'learn'); step(s, 'restart'); expect(words().filter((w: string) => a.includes(w)), `salon ${li + 1}`).toEqual([]);
+    }
+  });
+  it('salon ortasında baştan başlatılır; baştan başlatmak kapıyı bedavaya açmaz', () => {
+    const s = R.init(9); s.unlocked = 3; R.jumpTo(s, 3); while (s.step === 'lesson') step(s, 'learn');
+    for (let i = 0; i < 4; i++) { step(s, 'restart'); expect(s.step).toBe('lesson'); expect(s.ti).toBe(0); while (s.step === 'lesson') step(s, 'learn'); }
+    expect(s.unlocked).toBe(3);
   });
 });

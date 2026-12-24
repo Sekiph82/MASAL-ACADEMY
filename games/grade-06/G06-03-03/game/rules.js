@@ -47,6 +47,7 @@
     if (s.step === 'lens') ids.push('lens');
     if (s.step === 'ant') s.labels.forEach((w, i) => { if (!s.tried.includes(w)) ids.push('blot-' + i); });
     if ((s.step === 'syn' || s.step === 'ant') && !s.hint) ids.push('hint');
+    if (s.step !== 'end' && !(s.step === 'lesson' && !s.li0)) ids.push('restart');
     if (s.step === 'end') { if (s.unlocked > s.li && s.li + 1 < LEVELS.length) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
     for (let i = 0; i <= s.unlocked; i++) if (i !== s.li) ids.push('level-' + i);
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
@@ -80,8 +81,9 @@
     s.result = { first: s.firstRight, base: lv.n, pass, repair: Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null };
     s.completed[lv.id] = { first: s.firstRight, base: lv.n };
     if (indep && !s.wrong.length && s.indep === n) s.mastered[lv.id] = true;
-    // Üçüncü gelişte yol açılır: kimse kilitli kalmaz; ustalık yıldızı yine hatasız bağımsız çözüm ister.
-    if ((pass || s.visits[lv.id] >= 3) && s.li + 1 < LEVELS.length) s.unlocked = Math.max(s.unlocked, s.li + 1);
+    // Üçüncü başarısız bitirişte yol açılır (yarıda baştan başlatmak sayılmaz): kimse kilitli kalmaz; yıldız yine hatasız bağımsız çözüm ister.
+    s.fails = s.fails || {}; if (!pass) s.fails[lv.id] = (s.fails[lv.id] || 0) + 1;
+    if ((pass || s.fails[lv.id] >= 3) && s.li + 1 < LEVELS.length) s.unlocked = Math.max(s.unlocked, s.li + 1);
     if (!indep) ev(s, 'tutorial_completed', {});
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: n, tasksCorrect: s.right, tasksIndependentCorrect: indep ? s.indep : 0 });
     if (lv.phase === 'transfer' && pass) s.done = true;
@@ -98,7 +100,7 @@
     if (k.startsWith('blot-')) return pick(s, s.labels[n]);
     if (k.startsWith('level-')) return start(s, n);
     if (k === 'onward') return start(s, s.li + 1);
-    if (k === 'again') return start(s, s.li);
+    if (k === 'again' || k === 'restart') return start(s, s.li);
     if (k === 'repair') return start(s, LEVELS.findIndex((l) => l.id === s.result.repair));
   }
   function expected(s) {

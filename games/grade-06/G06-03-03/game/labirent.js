@@ -1,7 +1,8 @@
 // Raf labirenti: saf hareket ve kovalama motoru (DOM ve Phaser yok; yalnız window.KE_MAZE).
 // Kaynak: phaserjs/examples "Pacman" örneği (Pacman.js, Ghost.js, Game.js, Maze.js, directions.js), kod: Phaser Studio Inc., MIT.
-// Alınan: karo merkezinde dönüş, dönüşü önceden saklama, anında geri dönüş, 4 birimlik alt adım, kovalama/dağılma dalgaları,
-// dört takipçinin hedef seçimi, eve dönüş. Değişen: harita, sözcükte durma, dokunarak gitme, durunca zamanın durması, yakalanınca kayıp olmaması.
+// Alınan: karo merkezinde dönüş, dönüşü önceden saklama, anında geri dönüş, 4 birimlik alt adım.
+// Değişen: harita, sözcükte durma ve ağızda tutma, dokunarak lekeden sakınarak gitme, durunca zamanın durması, yakalanınca kayıp olmaması,
+// dört lekenin kendi huyu (damlatan, pusu kuran, iz süren, sözcük bekçisi), yıldızlarla dolan lamba, açılan gizli raf.
 (() => {
   'use strict';
   const T = 16, W = 21, H = 11;
@@ -48,21 +49,22 @@
     rows.forEach((l, y) => [...l].forEach((c, x) => { if (c === 'w') slots.push({ x, y }); if (c === '@') desk = { x, y }; if (c === 'h') ink = { x, y }; }));
     return { rows, slots, desk, ink };
   });
-  const WAVES = [{ mode: 'scatter', ms: 7000 }, { mode: 'chase', ms: 16000 }, { mode: 'scatter', ms: 6000 }, { mode: 'chase', ms: Infinity }];
-  // Dört leke, dört huy: Damla peşten gelir, Leke önünü keser, Kıvrık yandan dolanır, Pıtır yaklaşınca utanıp kaçar.
-  const BLOTS = [{ name: 'damla', wait: 1200, corner: { x: 19, y: 1 } }, { name: 'leke', wait: 4200, corner: { x: 1, y: 1 } }, { name: 'kivrik', wait: 8000, corner: { x: 19, y: 9 } }, { name: 'pitir', wait: 12000, corner: { x: 1, y: 9 } }];
+  // Dört leke, dört mürekkep huyu: Damla damlatır (birikinti yavaşlatır), Leke pusu kurup düz koridorda sıçrar,
+  // Kıvrık ayak izini sürer, Pıtır sözcükten sözcüğe dolaşıp nöbet tutar.
+  const BLOTS = [{ name: 'damla', wait: 1200 }, { name: 'leke', wait: 4200 }, { name: 'kivrik', wait: 8000 }, { name: 'pitir', wait: 12000 }];
+  const LAMP = 24; // bu kadar yıldız lambayı doldurur
   const mid = (t) => t * T + T / 2, tile = (v) => Math.floor(v / T), k = (x, y) => x + ',' + y;
 
   function create({ map = 0, words = [], blots = 4, tempo = 1, seed = 1 }) {
-    const M = MAPS[map]; let rs = seed >>> 0;
+    const M = { ...MAPS[map], rows: MAPS[map].rows.slice() }; let rs = seed >>> 0;
     const rnd = () => { rs = (rs + 0x6d2b79f5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const events = [], emit = (type, data) => events.push({ type, ...data });
     const walk = (x, y) => y >= 0 && y < H && x >= 0 && x < W && M.rows[y][x] !== '#';
-    const sim = { T, W, H, map: M, tempo, words: [], crumbs: new Set(), eaten: 0, lens: null, flip: false, labels: [], facing: null, moving: false, stun: 0, boost: 0, grace: 0, elapsed: 0, wave: 0, waveT: 0, mode: 'scatter', caught: 0, awake: blots, route: null };
+    const sim = { T, W, H, map: M, tempo, words: [], crumbs: new Set(), eaten: 0, lens: null, flip: false, labels: [], facing: null, moving: false, stun: 0, boost: 0, grace: 0, elapsed: 0, caught: 0, tries: 0, awake: blots, route: null, puddles: [], trail: [], opened: null, lamps: 0, charge: 0 };
     const hero = sim.hero = { x: mid(M.desk.x), y: mid(M.desk.y), dir: 'right', next: 'right' };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (walk(x, y) && !'w@'.includes(M.rows[y][x])) sim.crumbs.add(k(x, y));
     sim.total = sim.crumbs.size;
-    const wordAt = (x, y) => (sim.flip ? undefined : sim.words.find((w) => w.on && w.x === x && w.y === y));
+    const wordAt = (x, y) => (sim.flip ? undefined : sim.words.find((w) => w.on && !w.aside && w.x === x && w.y === y));
     // Kitap kurdunun üstüne ya da burnunun dibine sözcük düşmez: öyle bir yer boş bir yerle değişir.
     const setWords = (list) => {
       const p = { x: tile(hero.x), y: tile(hero.y) }, far = (s) => Math.abs(s.x - p.x) + Math.abs(s.y - p.y) * 2, taken = new Set(list.map((w) => w.slot));
@@ -74,27 +76,56 @@
     setWords(words);
 
     const ghosts = sim.ghosts = BLOTS.map((b, i) => ({ ...b, i }));
-    function home(g) { g.x = mid(M.ink.x); g.y = mid(M.ink.y); g.state = 'house'; g.dir = 'left'; g.last = ''; g.since = sim.elapsed; g.pass = 0; g.tried = false; }
+    // Aynı sözcükte iki kez yakalanan için lekeler masadan uzak köşede ve geç uyanır; dördüncüde sözcük bitene kadar uyurlar.
+    const FAR = [{ x: 19, y: 1 }, { x: 19, y: 9 }, { x: 9, y: 1 }, { x: 13, y: 1 }];
+    function home(g) {
+      const at = sim.tries >= 2 ? FAR[g.i] : M.ink;
+      Object.assign(g, { x: mid(at.x), y: mid(at.y), state: 'house', dir: 'left', last: '', since: sim.elapsed, hold: sim.tries >= 4 ? Infinity : sim.tries >= 2 ? 5000 : 0, pass: 0, tried: false, dash: false, rest: 0, goal: null });
+    }
     ghosts.forEach(home);
 
-    // Dokunulan yere en kısa yol; duran sözcüklerin üstünden geçmez.
-    function path(from, to, through) {
+    // Dokunulan yere en kısa yol; duran sözcüklerin ve (verilirse) tehlikeli karoların üstünden geçmez.
+    function path(from, to, through, bad) {
       if (from.x === to.x && from.y === to.y) return null;
       const prev = { [k(from.x, from.y)]: 1 }, q = [from];
       for (let i = 0; i < q.length; i++) for (const d of PRIORITY) {
         const n = { x: q[i].x + VEC[d].x, y: q[i].y + VEC[d].y, d, p: q[i] }, key = k(n.x, n.y), hit = n.x === to.x && n.y === to.y;
-        if (prev[key] || !walk(n.x, n.y) || (!through && !hit && wordAt(n.x, n.y))) continue;
+        if (prev[key] || !walk(n.x, n.y) || (!through && !hit && wordAt(n.x, n.y)) || (bad && bad.has(key))) continue;
         if (hit) { let c = n; while (c.p !== from) c = c.p; return c.d; }
         prev[key] = 1; q.push(n);
       }
       return undefined;
     }
     const heroTile = () => ({ x: tile(hero.x), y: tile(hero.y) });
+    const awakeBlots = () => (sim.flip || sim.stun > 0 ? [] : ghosts.filter((g) => g.state === 'out'));
+    function danger(r) {
+      const bad = new Set();
+      for (const g of awakeBlots()) { const x = tile(g.x), y = tile(g.y); for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (Math.abs(dx) + Math.abs(dy) <= r) bad.add(k(x + dx, y + dy)); }
+      return bad;
+    }
+    // Dokunarak gidişin sıradaki adımı. Güvenli yol yoksa lekelerden en uzak yakın köşe seçilir (hide); Kıtır orada bekler, yol açılınca gider.
+    function plan(from, to) {
+      for (const r of [2, 1]) { const d = path(from, to, false, danger(r)); if (d) return { d, to }; }
+      if (path(from, to) === undefined) return null;
+      const bad = danger(1), far = (c) => Math.min(99, ...awakeBlots().map((g) => Math.abs(c.x - tile(g.x)) + Math.abs(c.y - tile(g.y))));
+      const q = [{ ...from, n: 0 }], seen = new Set([k(from.x, from.y)]); let best = null;
+      for (let i = 0; i < q.length; i++) for (const d of PRIORITY) {
+        const c = { x: q[i].x + VEC[d].x, y: q[i].y + VEC[d].y, n: q[i].n + 1, first: q[i].first || d }, key = k(c.x, c.y);
+        if (c.n > 6 || seen.has(key) || !walk(c.x, c.y) || wordAt(c.x, c.y) || (bad.has(key) && q[i].n > 0)) continue;
+        seen.add(key); q.push(c); c.score = far(c) * 10 - c.n; if (!best || c.score > best.score) best = c;
+      }
+      return best ? { d: best.first, to: { x: best.x, y: best.y }, hide: true } : { to: from, hide: true, stay: true };
+    }
     function travel(to) {
       if (!walk(to.x, to.y)) return false;
       if (sim.facing?.kind === 'word' && sim.facing.x === to.x && sim.facing.y === to.y) return bite();
-      const here = heroTile(), d = path(here, to); if (!d) return false;
-      letPass(); sim.facing = null; sim.route = to; hero.next = d; sim.moving = true;
+      const aside = sim.words.find((w) => w.x === to.x && w.y === to.y); if (aside) aside.aside = false;
+      const here = heroTile(), pl = plan(here, to); if (!pl) return false;
+      const waited = sim.waiting && sim.want && sim.want.x === to.x && sim.want.y === to.y ? sim.waiting.ms : 0; // yeniden dokunmak bekleyişi sıfırlamaz
+      letPass(); sim.facing = null; sim.want = to; sim.waiting = null; if (pl.hide) emit('hide', {});
+      if (pl.stay) { hide(); sim.waiting.ms = waited; return true; }
+      sim.route = pl.to; sim.hiding = !!pl.hide; hero.next = pl.d; sim.moving = true;
+      const d = pl.d;
       if (d !== hero.dir && d !== OPP[hero.dir] && Math.hypot(hero.x - mid(here.x), hero.y - mid(here.y)) > .5) { // merkez geçildiyse geri dönüp sap
         const dx = mid(here.x) - hero.x, dy = mid(here.y) - hero.y; if (dx * VEC[hero.dir].x + dy * VEC[hero.dir].y < 0) hero.dir = OPP[hero.dir];
       }
@@ -102,6 +133,8 @@
     }
     const letPass = () => { if (sim.facing?.kind === 'blot') ghosts[sim.facing.i].pass = sim.elapsed + 1500; };
     function bite() { const f = sim.facing; if (!f) return false; sim.route = null; emit('bite', { kind: f.kind, i: f.i }); return true; }
+    // Bedava ve hükümsüz: sözcük kenara itilir, Kıtır yanından geçebilir; uzaklaşınca yerine döner.
+    function shove() { const f = sim.facing; if (!f) return false; if (f.kind === 'word') { const w = sim.words.find((x) => x.i === f.i); if (w) w.aside = true; } else letPass(); sim.facing = null; sim.prey = null; halt(); return true; }
     function press(d) {
       const f = sim.facing; sim.route = null;
       if (f && d === f.dir) return bite();
@@ -109,7 +142,9 @@
       if (!sim.moving && !off && !walk(here.x + VEC[d].x, here.y + VEC[d].y)) return false; // duvara dönülmez, zaman akmaz
       letPass(); sim.facing = null; hero.next = d; sim.moving = true; return true;
     }
-    const halt = () => { sim.moving = false; sim.route = null; };
+    const halt = () => { sim.moving = false; sim.route = null; sim.waiting = null; };
+    // Güvenli köşede bekleyiş: zaman akar (lekeler yürür), bekleyen Kıtır yakalanmaz.
+    const hide = () => { halt(); sim.hiding = false; sim.waiting = { ms: 0 }; };
     const face = (f) => { sim.facing = f; halt(); emit('face', f); };
 
     function moveHero(dt, speed) {
@@ -122,9 +157,10 @@
         if (crossX || crossY || (Math.abs(px - cx) < 0.5 && Math.abs(py - cy) < 0.5)) {
           const rest = Math.max(0, step - Math.abs(cx - px) - Math.abs(cy - py));
           if (sim.route) {
-            if (sim.route.x === tx && sim.route.y === ty) { hero.x = cx; hero.y = cy; return halt(); }
-            const d = path({ x: tx, y: ty }, sim.route); if (!d) { hero.x = cx; hero.y = cy; return halt(); }
-            hero.next = d;
+            if (sim.route.x === tx && sim.route.y === ty) { hero.x = cx; hero.y = cy; return sim.hiding ? hide() : halt(); }
+            const pl = plan({ x: tx, y: ty }, sim.route); if (!pl) { hero.x = cx; hero.y = cy; return halt(); }
+            if (pl.hide && !sim.hiding) { sim.prey = null; emit('hide', {}); if (pl.stay) { hero.x = cx; hero.y = cy; return hide(); } sim.hiding = true; sim.route = pl.to; }
+            hero.next = pl.d;
           }
           if (hero.next !== hero.dir) {
             const n = VEC[hero.next];
@@ -141,70 +177,104 @@
         hero.x = nx; hero.y = ny;
       }
     }
-    // Sözcüğün bir karo önünde dünya durur. Özellikle o sözcüğe dokunulduysa ısırılır.
-    function meet(w) { const go = sim.route && sim.route.x === w.x && sim.route.y === w.y; face({ kind: 'word', i: w.i, dir: hero.dir, x: w.x, y: w.y }); if (go) bite(); }
+    // Sözcüğün bir karo önünde dünya durur. Dokunarak gelinse bile ısırılmaz: önce cümlede okunur.
+    function meet(w) { face({ kind: 'word', i: w.i, dir: hero.dir, x: w.x, y: w.y }); }
 
-    function target(g) {
-        if (sim.mode === 'scatter') return g.corner;
-      const p = heroTile(), v = VEC[hero.dir];
-      if (g.name === 'damla') return p;
-      if (g.name === 'leke') return { x: p.x + v.x * 4, y: p.y + v.y * 4 };
-      if (g.name === 'kivrik') return { x: (p.x + v.x * 2) * 2 - tile(ghosts[0].x), y: (p.y + v.y * 2) * 2 - tile(ghosts[0].y) };
-      return (tile(g.x) - p.x) ** 2 + (tile(g.y) - p.y) ** 2 > 36 ? p : g.corner;
+    const exits = (x, y) => PRIORITY.filter((d) => walk(x + VEC[d].x, y + VEC[d].y));
+    // Düz koridorda g'den kitap kurduna kadar açık görüş varsa yönü.
+    function sight(g, tx, ty) {
+      const p = heroTile(); if (p.x !== tx && p.y !== ty) return null;
+      const d = p.x === tx ? (p.y > ty ? 'down' : 'up') : p.x > tx ? 'right' : 'left', n = Math.abs(p.x - tx) + Math.abs(p.y - ty); if (!n || n > 7) return null;
+      for (let i = 1; i <= n; i++) if (!walk(tx + VEC[d].x * i, ty + VEC[d].y * i)) return null;
+      return d;
     }
+    const toward = (tx, ty, ok, t) => ok.slice().sort((a, b) => Math.abs(tx + VEC[a].x - t.x) + Math.abs(ty + VEC[a].y - t.y) - Math.abs(tx + VEC[b].x - t.x) - Math.abs(ty + VEC[b].y - t.y))[0];
     function choose(g, tx, ty) {
-      if (g.state === 'eaten') return path({ x: tx, y: ty }, M.ink, true) || g.dir;
-      const back = OPP[g.dir], ok = PRIORITY.filter((d) => d !== back && walk(tx + VEC[d].x, ty + VEC[d].y));
-      if (!ok.length) return back;
-      if (sim.flip && g.state === 'out') { // şaşkın leke: öğrenciden ve öbür lekelerden uzağa, arada rastgele
-        const p = heroTile(), far = (d) => { const x = tx + VEC[d].x, y = ty + VEC[d].y; return Math.min(Math.abs(x - p.x) + Math.abs(y - p.y), ...ghosts.filter((o) => o !== g && o.state === 'out').map((o) => (Math.abs(x - tile(o.x)) + Math.abs(y - tile(o.y))) * 1.2)); };
-        return rnd() < 0.25 ? ok[Math.floor(rnd() * ok.length)] : ok.slice().sort((a, b) => far(b) - far(a))[0];
+      const all = exits(tx, ty), ok = all.filter((d) => d !== OPP[g.dir]), any = () => (ok.length ? ok[Math.floor(rnd() * ok.length)] : OPP[g.dir]);
+      if (sim.flip) return any(); // fenerde lekeler yalnız raf raf süzülür: kaçmaz, kovalamaz
+      if (g.name === 'leke') {
+        const s = sight(g, tx, ty);
+        if (s) { if (!g.dash) { g.dash = true; emit('dash', { i: g.i }); } return s; }
+        if (g.dash) { g.dash = false; g.rest = sim.elapsed + 1400; }
+        return any();
       }
-      const t = target(g); let best = ok[0], bd = Infinity;
-      for (const d of ok) { const q = (tx + VEC[d].x - t.x) ** 2 + (ty + VEC[d].y - t.y) ** 2; if (q < bd) { bd = q; best = d; } }
-      return best;
+      if (!ok.length) return OPP[g.dir];
+      if (g.name === 'damla') return rnd() < 0.5 ? toward(tx, ty, ok, heroTile()) : any();
+      if (g.name === 'kivrik') { const t = sim.trail[0]; return t && rnd() < 0.85 ? (path({ x: tx, y: ty }, t, true) || any()) : any(); }
+      const posts = sim.words.filter((w) => w.on);
+      if (!g.goal || (g.goal.x === tx && g.goal.y === ty)) g.goal = posts.length ? posts[Math.floor(rnd() * posts.length)] : null;
+      return (g.goal && path({ x: tx, y: ty }, g.goal, true)) || any();
     }
     function moveGhost(g, dt, base) {
-      if (g.state === 'house') { if (sim.flip || (g.i < sim.awake && sim.elapsed - g.since >= g.wait)) { g.state = 'out'; g.last = ''; } else return; }
-      let left = base * dt * (g.state === 'eaten' ? 2.4 : sim.flip ? 0.42 : Math.max(0.5, 0.8 - sim.caught * 0.08));
+      if (g.state === 'house') { if (sim.flip || (g.i < sim.awake && sim.elapsed - g.since >= g.wait + g.hold)) { g.state = 'out'; g.last = ''; } else return; }
+      if (!sim.flip && g.rest > sim.elapsed) { // Leke birikinti olup bekler; koridorda görürse erken fırlamaz, dinlenmesi biter
+        return;
+      }
+      const speed = sim.flip ? 0.34 : g.name === 'leke' ? (g.dash ? 1.15 : 0.55) : g.name === 'damla' ? 0.62 : g.name === 'kivrik' ? 0.72 : 0.6;
+      let left = base * dt * speed * Math.max(0.7, 1 - sim.caught * 0.06);
       while (left > 0) {
         const step = Math.min(left, 4); left -= step;
         const v = VEC[g.dir], px = g.x, py = g.y, nx = px + v.x * step, ny = py + v.y * step, tx = tile(px), ty = tile(py), cx = mid(tx), cy = mid(ty);
         const cross = v.x !== 0 ? (px <= cx && nx >= cx) || (px >= cx && nx <= cx) : (py <= cy && ny >= cy) || (py >= cy && ny <= cy);
         if (cross && g.last !== k(tx, ty)) {
           g.last = k(tx, ty);
-          if (g.state === 'eaten' && tx === M.ink.x && ty === M.ink.y) { home(g); return; }
+          if (g.name === 'damla' && !sim.flip && rnd() < 0.3) { sim.puddles.push({ x: tx, y: ty, until: sim.elapsed + 9000 }); if (sim.puddles.length > 6) sim.puddles.shift(); }
           const rest = Math.max(0, step - Math.abs(cx - px) - Math.abs(cy - py)); g.dir = choose(g, tx, ty);
           g.x = cx + VEC[g.dir].x * rest; g.y = cy + VEC[g.dir].y * rest;
+          if (g.rest > sim.elapsed) { g.x = cx; g.y = cy; return; }
         } else { g.x = nx; g.y = ny; }
       }
     }
     // Zaman yalnız kitap kurdu yürürken akar: okurken hiçbir şey kaçmaz.
+    function wait(ms) {
+      const dt = Math.min(ms, 40) / 1000; sim.elapsed += dt * 1000; sim.waiting.ms += dt * 1000; sim.stun = Math.max(0, sim.stun - dt * 1000);
+      if (sim.stun <= 0) for (const g of ghosts) moveGhost(g, dt, 56 * sim.tempo);
+      const here = heroTile(), to = sim.want, clear = () => path(here, to, false, danger(2)) !== undefined;
+      if (sim.waiting.ms > 6000) { sim.stun = 4000; sim.puddles = []; emit('clear', {}); }
+      if (sim.stun > 0 || clear()) travel(to);
+    }
     function update(ms) {
+      if (sim.waiting) return wait(ms);
       if (!sim.moving || sim.facing) return;
-      const dt = Math.min(ms, 40) / 1000, base = 56 * sim.tempo, bx = hero.x, by = hero.y;
-      moveHero(dt, base * (sim.boost > 0 ? 1.3 : 1));
+      const dt = Math.min(ms, 40) / 1000, base = 56 * sim.tempo, bx = hero.x, by = hero.y, wet = sim.puddles.some((q) => q.x === tile(bx) && q.y === tile(by));
+      moveHero(dt, base * (sim.boost > 0 ? 1.3 : wet ? 0.6 : 1));
       if (sim.facing || (hero.x === bx && hero.y === by)) return;
       sim.elapsed += dt * 1000; for (const n of ['stun', 'boost', 'grace']) sim[n] = Math.max(0, sim[n] - dt * 1000);
-      const p = heroTile(), key = k(p.x, p.y);
-      if (sim.crumbs.delete(key)) { sim.eaten++; emit('crumb', { x: p.x, y: p.y, n: sim.eaten }); }
+      sim.puddles = sim.puddles.filter((q) => q.until > sim.elapsed);
+      const p = heroTile(), key = k(p.x, p.y), t = sim.trail[sim.trail.length - 1];
+      if (!t || t.x !== p.x || t.y !== p.y) { sim.trail.push(p); if (sim.trail.length > 8) sim.trail.shift(); }
+      for (const w of sim.words) if (w.aside && Math.abs(w.x - p.x) + Math.abs(w.y - p.y) >= 3) w.aside = false;
+      if (sim.crumbs.delete(key)) {
+        sim.eaten++; emit('crumb', { x: p.x, y: p.y, n: sim.eaten });
+        if (++sim.charge >= LAMP) { sim.charge = 0; sim.lamps++; sim.stun = 4500; sim.puddles = []; emit('lamp', {}); } // lamba dolunca mürekkep kurur; cevaba dokunmaz
+      }
       if (sim.lens && sim.lens.x === p.x && sim.lens.y === p.y) { hero.x = mid(p.x); hero.y = mid(p.y); halt(); emit('lens', {}); return; }
-      if (!sim.flip) { sim.waveT += dt * 1000; if (sim.waveT >= WAVES[sim.wave].ms) { sim.waveT = 0; sim.wave = Math.min(sim.wave + 1, WAVES.length - 1); sim.mode = WAVES[sim.wave].mode; for (const g of ghosts) if (g.state === 'out') { g.dir = OPP[g.dir]; g.last = ''; } } }
-      for (const g of ghosts) if (sim.stun <= 0 || sim.flip || g.state === 'eaten') moveGhost(g, dt, base);
+      for (const g of ghosts) if (sim.stun <= 0 || sim.flip) moveGhost(g, dt, base);
       for (const g of ghosts) {
         if (g.state !== 'out' || g.pass > sim.elapsed || Math.hypot(g.x - hero.x, g.y - hero.y) >= (sim.flip ? 15 : 11)) continue;
         if (sim.flip) {
           if (g.tried) continue;
-          const dx = g.x - hero.x, dy = g.y - hero.y, go = sim.prey === g.i; sim.prey = null;
+          const dx = g.x - hero.x, dy = g.y - hero.y; sim.prey = null;
           face({ kind: 'blot', i: g.i, dir: Math.abs(dx) + Math.abs(dy) < 3 ? hero.dir : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up' });
-          if (go) bite();
-        } else if (sim.stun <= 0 && sim.grace <= 0) { sim.caught++; emit('caught', { i: g.i, x: hero.x, y: hero.y }); reset(); }
+        } else if (sim.stun <= 0 && sim.grace <= 0) { sim.caught++; sim.tries++; emit('caught', { i: g.i, x: hero.x, y: hero.y }); reset(); }
         return;
       }
       // Kovalanan leke seçildiyse yol her adımda ona göre yenilenir.
       if (sim.flip && sim.prey != null) { const g = ghosts[sim.prey]; sim.route = { x: tile(g.x), y: tile(g.y) }; }
     }
-    function reset() { hero.x = mid(M.desk.x); hero.y = mid(M.desk.y); hero.dir = hero.next = 'right'; halt(); sim.facing = null; sim.grace = 1500; sim.wave = 0; sim.waveT = 0; sim.mode = 'scatter'; ghosts.forEach(home); }
+    // Üst üste doğru yanıtta açılan kestirme: iki koridoru ayıran bir raf gözü yol olur (yalnız yol ekler).
+    function openShelf() {
+      if (sim.opened) return null;
+      const c = []; for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) if (!walk(x, y) && ((walk(x - 1, y) && walk(x + 1, y) && !walk(x, y - 1) && !walk(x, y + 1)) || (walk(x, y - 1) && walk(x, y + 1) && !walk(x - 1, y) && !walk(x + 1, y)))) c.push({ x, y });
+      if (!c.length) return null;
+      const p = heroTile(), q = c.sort((a, b) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(b.x - p.x) - Math.abs(b.y - p.y))[0];
+      M.rows[q.y] = M.rows[q.y].slice(0, q.x) + '.' + M.rows[q.y].slice(q.x + 1); sim.crumbs.add(k(q.x, q.y)); sim.total++; sim.opened = q; return q;
+    }
+    // Baykuşun yeri: sözcük yerlerinden uzak bir raf üstü.
+    function perch() {
+      let best, score = -1; for (let y = 2; y <= 4; y += 2) for (let x = 3; x < W - 3; x++) { if (walk(x, y) || walk(x - 1, y) || walk(x + 1, y)) continue; const s = Math.min(...M.slots.map((a) => Math.abs(a.x - x) + Math.abs(a.y - y) * 2)) * 10 - Math.abs(x - 10); if (s > score) { score = s; best = { x, y }; } } return best;
+    }
+    function reset() { hero.x = mid(M.desk.x); hero.y = mid(M.desk.y); hero.dir = hero.next = 'right'; halt(); sim.facing = null; sim.grace = 1500; sim.trail = []; sim.puddles = []; ghosts.forEach(home); }
     // Fener: dört leke birbirinden ve öğrenciden uzak dört köşeye dağılır, her biri bir sözcük taşır.
     function startFlip() {
       const p = heroTile(), spots = [];
@@ -212,15 +282,15 @@
       const D = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) * 1.6;
       while (spots.length < 4) spots.push(cells.filter((c) => D(c, p) >= 5).sort((a, b) => Math.min(...spots.map((s) => D(b, s)), D(b, p) + 1) - Math.min(...spots.map((s) => D(a, s)), D(a, p) + 1))[0]);
       sim.flip = true; sim.lens = null; sim.facing = null; sim.stun = 0; halt();
-      ghosts.forEach((g, i) => { Object.assign(g, { x: mid(spots[i].x), y: mid(spots[i].y), state: 'out', last: '', tried: false, pass: 0 }); g.dir = PRIORITY.find((d) => walk(spots[i].x + VEC[d].x, spots[i].y + VEC[d].y)); });
+      ghosts.forEach((g, i) => { Object.assign(g, { x: mid(spots[i].x), y: mid(spots[i].y), state: 'out', last: '', tried: false, pass: 0, rest: 0, dash: false }); g.dir = PRIORITY.find((d) => walk(spots[i].x + VEC[d].x, spots[i].y + VEC[d].y)); });
     }
-    function endFlip() { sim.flip = false; sim.facing = null; sim.prey = null; sim.route = null; for (const g of ghosts) { g.state = 'eaten'; g.last = ''; g.tried = false; } }
+    function endFlip() { sim.flip = false; sim.facing = null; sim.prey = null; sim.route = null; sim.puddles = []; ghosts.forEach(home); }
     function chase(i) { if (sim.facing?.kind === 'blot' && sim.facing.i === i) return bite(); const g = ghosts[i], ok = travel({ x: tile(g.x), y: tile(g.y) }); if (ok) sim.prey = i; return ok; }
     // Fenerin yeri: öğrenciye uzak, sözcük olmayan düğüm.
     function placeLens() { const p = heroTile(), c = []; for (let y = 1; y < H; y += 2) for (let x = 1; x < W; x += 2) if (walk(x, y) && !(x === M.ink.x && y === M.ink.y) && !(x === M.desk.x && y === M.desk.y)) c.push({ x, y }); c.sort((a, b) => Math.abs(Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - 9) - Math.abs(Math.abs(b.x - p.x) + Math.abs(b.y - p.y) - 9)); sim.lens = c[0]; }
-    Object.assign(sim, { update, press: (d) => { sim.prey = null; return press(d); }, travel: (t) => { sim.prey = null; return travel(t); }, chase, bite, halt, reset, startFlip, endFlip, placeLens, setWords, walk, heroTile, wordAt, path, drain: () => events.splice(0),
-      reward() { sim.facing = null; sim.stun = 3500; sim.boost = 3500; }, reject(kind, i) { halt(); sim.facing = null; if (kind === 'word') { const w = sim.words.find((x) => x.i === i); if (w) w.on = false; } else ghosts[i].tried = true; } });
+    Object.assign(sim, { update, press: (d) => { sim.prey = null; return press(d); }, travel: (t) => { sim.prey = null; return travel(t); }, chase, bite, shove, openShelf, perch, danger, halt, reset, startFlip, endFlip, placeLens, setWords, walk, heroTile, wordAt, path, drain: () => events.splice(0),
+      reward() { sim.facing = null; sim.stun = 3500; sim.boost = 3500; sim.tries = 0; sim.puddles = []; for (const g of ghosts) if (g.hold === Infinity) g.hold = 0; }, reject(kind, i) { halt(); sim.facing = null; if (kind === 'word') { const w = sim.words.find((x) => x.i === i); if (w) w.on = false; } else ghosts[i].tried = true; } });
     return sim;
   }
-  window.KE_MAZE = { T, W, H, VEC, OPP, MAPS, BLOTS, create };
+  window.KE_MAZE = { T, W, H, LAMP, VEC, OPP, MAPS, BLOTS, create };
 })();

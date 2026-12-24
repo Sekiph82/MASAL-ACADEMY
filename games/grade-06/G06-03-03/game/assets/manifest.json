@@ -158,58 +158,6 @@
    }
   },
   {
-   "path": "img/damla-s.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "733867c90e3b4444efbb0c15708c78ed0ab1a06d86902e6c0cbdec1665e87204",
-    "draft": "art/drafts/blots.png",
-    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
-   }
-  },
-  {
-   "path": "img/leke-s.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "5b94581606fe73bdc90f1caaa5473b7332e5e942af62200da290abc21bbae427",
-    "draft": "art/drafts/blots.png",
-    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
-   }
-  },
-  {
-   "path": "img/kivrik-s.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "f41993a9be99ceea2c66fce99426f6cd788fe8403689c07220c14c25da47d962",
-    "draft": "art/drafts/blots.png",
-    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
-   }
-  },
-  {
-   "path": "img/pitir-s.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "d617254eef0b1154d52ffd1afd80b8fd1e2e3eb11fd71c9b0a876209a6d1e41b",
-    "draft": "art/drafts/blots.png",
-    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
-   }
-  },
-  {
    "path": "img/lantern.webp",
    "kind": "sprite",
    "source": {
@@ -285,6 +233,19 @@
     "sha256": "e798c303c283bb3e973227e39558c126305cb65c02674226cf179aa9a3faa08c",
     "draft": "art/drafts/props.png",
     "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/baykus.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "67d9aec79329c5b604000ba5cf214c98a2d8699fd4b263d1d250884e1546525b",
+    "draft": "art/drafts/friend.png",
+    "draftSha256": "261dcc56fdde704729c4788d6f376941d2d41183a952ffb7751b10f4117a0caa"
    }
   },
   {
@@ -398,8 +359,8 @@
      "Game.js",
      "Maze.js"
     ],
-    "note": "Yalnız kod. Örneğin görsel, ses, yazı tipi, atlas ve haritası alınmadı.",
-    "sha256": "1b871358495107061c68a0a6890b45a0a8755c81e6ee7bdfda2b069034022f7c"
+    "note": "Yalnız kod (yürüyüş ve karo merkezinde dönüş). Takipçi huyları bu oyuna özgü.  Örneğin görsel, ses, yazı tipi, atlas ve haritası alınmadı.",
+    "sha256": "ec270f2e7a230ccaa07a421fbcc49560ac39c773f6ca4b9d3a4e5136afa2480e"
    }
   }
  ]

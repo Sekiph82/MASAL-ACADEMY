@@ -1,11 +1,11 @@
 // Görünüm: Phaser 4.3.0 yalnız çizer ve canlandırır. Kural yok; konumlar labirent.js'ten okunur.
 (() => {
   'use strict';
-  const IMG = ['hall', 'floor', 'books', 'head-calm', 'head-bite', 'head-chew', 'head-dizzy', 'head-back', 'head-joy', 'seg', 'tail', 'damla', 'leke', 'kivrik', 'pitir', 'damla-s', 'leke-s', 'kivrik-s', 'pitir-s', 'lantern', 'inkwell', 'desk', 'candle', 'star', 'fern'];
+  const IMG = ['hall', 'floor', 'books', 'head-calm', 'head-bite', 'head-chew', 'head-dizzy', 'head-back', 'head-joy', 'seg', 'tail', 'damla', 'leke', 'kivrik', 'pitir', 'lantern', 'inkwell', 'desk', 'candle', 'star', 'fern', 'baykus'];
   const INK = { damla: 0x24407e, leke: 0x1f5a45, kivrik: 0x8a5420, pitir: 0x5a5470 };
   window.KE_SAHNE = function ({ parent, reduced, tick, onQuality, onReady }) {
     let sc, sim = null, ox = 0, oy = 0, P = 40, W = 0, H = 0, dpr = 1, quality = 'high', auto = true, ready = false, light = 0, mood = '', moodT = 0, bite = 0, frames = 0, slow = 0, last = 0, stats = [], dead = false;
-    const o = {}; let trail = [], segs = [], crumbs = new Map(), glows = [], flames = [], segN = 4;
+    const o = {}; let puddles = [], trail = [], segs = [], crumbs = new Map(), glows = [], flames = [], segN = 4;
     const X = (v) => ox + (v / 16) * P, Y = (v) => oy + (v / 16) * P, cell = (n) => (n + 0.5) * 16, low = () => quality === 'low';
 
     function soft(key, size, stops) { const t = sc.textures.createCanvas(key, size, size), c = t.getContext(), g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [a, b] of stops) g.addColorStop(a, b); c.fillStyle = g; c.fillRect(0, 0, size, size); t.refresh(); }
@@ -101,11 +101,16 @@
       if (!sim) return; body(now);
       o.dark.setAlpha(0.5 * (1 - light * 0.92)); const want = sim.eaten / sim.total; light += (want - light) * 0.03;
       sim.ghosts.forEach((g, i) => {
-        const b = o.blots[i], out = g.state === 'out', home = g.state === 'house', fr = sim.flip && out, seen = !(home && (i >= sim.awake || sim.flip)), t = now / 260 + i * 1.7, w = reduced ? 0 : Math.sin(t) * 0.06, sq = home ? 0.5 : g.state === 'eaten' ? 0.42 : 1.12;
-        const name = g.name + (fr || (sim.stun > 0 && out) ? '-s' : ''), im = b.g.setVisible(seen).setTexture(name), k = (P * sq) / Math.max(im.width, im.height), dx = home ? (i - 1.5) * 4.5 : 0, bob = reduced ? 0 : Math.sin(t * 1.3) * P * 0.05;
-        im.setPosition(X(g.x + dx), Y(g.y) - P * 0.12 + bob).setScale(k * (1 + w), k * (1 - w)).setAlpha(g.tried ? 0.4 : sim.stun > 0 && !fr ? 0.75 : 1).setAngle(reduced ? 0 : (window.KE_MAZE.VEC[g.dir].x || 0) * 7);
+        const b = o.blots[i], out = g.state === 'out', home = g.state === 'house', fr = sim.flip && out, seen = !(home && (i >= sim.awake || sim.flip)), dry = sim.stun > 0 && out && !fr, flat = out && !fr && g.rest > sim.elapsed, t = now / 260 + i * 1.7, w = reduced ? 0 : Math.sin(t) * 0.06, sq = home ? 0.5 : 1.12;
+        const name = g.name, im = b.g.setVisible(seen).setTexture(name), k = (P * sq) / Math.max(im.width, im.height), dx = home ? (i - 1.5) * 4.5 : 0, bob = reduced ? 0 : Math.sin(t * 1.3) * P * 0.05;
+        if (dry) im.setTint(0x8c8c99); else im.clearTint();
+        const sx = flat ? 1.25 : g.dash ? 1.15 : 1, sy = flat ? 0.55 : g.dash ? 0.9 : 1;
+        im.setPosition(X(g.x + dx), Y(g.y) - P * (flat ? 0 : 0.12) + (dry ? 0 : bob)).setScale(k * sx * (1 + w), k * sy * (1 - w)).setAlpha(g.tried ? 0.4 : dry ? 0.7 : 1).setAngle(reduced ? 0 : (window.KE_MAZE.VEC[g.dir].x || 0) * 7);
         b.s.setVisible(seen).setPosition(X(g.x + dx), Y(g.y) + P * 0.38).setDisplaySize(P * 0.85 * sq, P * 0.28 * sq); b.glow.setVisible(fr && !g.tried && !low()).setPosition(X(g.x), Y(g.y)).setScale((P * 3) / 256);
       });
+      // Damla'nın birikintileri
+      while (puddles.length < sim.puddles.length) puddles.push(sc.add.image(0, 0, 'dot').setTint(0x1c2f6b).setDepth(6));
+      puddles.forEach((im, i) => { const q = sim.puddles[i]; im.setVisible(!!q); if (q) im.setPosition(X(cell(q.x)), Y(cell(q.y)) + P * 0.18).setDisplaySize(P * 0.9, P * 0.42).setAlpha(Math.min(0.85, (q.until - sim.elapsed) / 2000)); });
       const L = sim.lens; o.lens.setVisible(!!L); o.lensGlow.setVisible(!!L); if (L) { const b = reduced ? 0 : Math.sin(now / 300) * P * 0.07; o.lens.setPosition(X(cell(L.x)), Y(cell(L.y)) - P * 0.2 + b).setScale(o.k.lens); o.lensGlow.setPosition(X(cell(L.x)), Y(cell(L.y))).setScale((P * (3.6 + Math.sin(now / 240) * 0.3)) / 256).setAlpha(0.6); }
       if (!reduced) { for (const f of flames) f.setAlpha(0.3 + Math.sin(now / 130 + f.ph) * 0.035 + Math.sin(now / 57 + f.ph * 3) * 0.02); if (!low()) for (const s of crumbs.values()) s.setScale(s.base * (1 + Math.sin(now / 420 + s.ph) * 0.12)); }
     }
@@ -125,11 +130,20 @@
       blot(i, x, y) { feel('joy', 900); o.ink.setParticleTint?.(0x9fe0ff); burst(o.ink, 34, x, y); burst(o.sparks, 30, x, y); segN += 1; wave(x, y, 0x5ff0e0); if (!reduced) sc.cameras.main.shake(160, 0.004); },
       wrong() { feel('dizzy', 900); },
       caught(e) { o.ink.setParticleTint?.(INK[window.KE_MAZE.BLOTS[e.i].name]); burst(o.ink, 40, e.x, e.y); feel('dizzy', 1100); snap(); if (!reduced) sc.cameras.main.shake(200, 0.005); burst(o.sparks, 16, sim.hero.x, sim.hero.y); },
+      lamp() { wave(sim.hero.x, sim.hero.y, 0xffe08a, 16); for (const g of sim.ghosts) if (g.state === 'out') burst(o.sparks, 14, g.x, g.y); },
+      dash(e) { const g = sim.ghosts[e.i]; o.ink.setParticleTint?.(INK[window.KE_MAZE.BLOTS[e.i].name]); burst(o.ink, 14, g.x, g.y); },
+      // Art arda doğru: kitaplar havalanır, rafların üstü ışır.
+      shine(n) { for (let i = 0; i < Math.min(10, 3 * n); i++) { const x = 16 + ((i * 97) % (sim.W * 16 - 32)), y = 16 + ((i * 53) % (sim.H * 16 - 32)); if (!low()) lit(Math.floor(x / 16), Math.floor(y / 16)); sc.time.delayedCall(reduced ? 0 : i * 90, () => burst(o.bits, 9, x, y)); } },
+      friend() {
+        for (const g of sim.ghosts) if (g.state === 'out') { burst(o.ink, 18, g.x, g.y); g.state = 'house'; g.x = cell(sim.map.ink.x); g.y = cell(sim.map.ink.y); g.since = sim.elapsed; }
+        if (reduced) return; const im = sc.add.image(ox - P, oy + P * 4, 'baykus').setDepth(40); im.setScale((P * 3) / im.width);
+        sc.tweens.add({ targets: im, x: ox + P * (sim.W + 1), duration: 1900, ease: 'Sine.InOut', onUpdate: (tw) => { im.y = oy + P * (4 - Math.sin(tw.progress * Math.PI) * 2 + Math.sin(tw.progress * 25) * 0.15); }, onComplete: () => im.destroy() });
+      },
       lens() { wave(sim.hero.x, sim.hero.y, 0x5ff0e0, 14); feel('joy', 900); for (const g of sim.ghosts) burst(o.sparks, 10, g.x, g.y); },
       win() { feel('joy', 4000); light = Math.max(light, 0.9); if (!reduced) for (let i = 0; i < 6; i++) sc.time.delayedCall(i * 180, () => burst(o.bits, 12, 30 + Math.random() * 270, 20 + Math.random() * 90)); },
     };
     function wave(x, y, tint, size = 8) { if (reduced) return; const r = o.ring.setVisible(true).setTint(tint).setPosition(X(x), Y(y)).setAlpha(0.9).setScale(0.1); sc.tweens.killTweensOf(r); sc.tweens.add({ targets: r, scale: (P * size) / 256, alpha: 0, duration: 700, ease: 'Cubic.Out', onComplete: () => r.setVisible(false) }); }
     const game = new Phaser.Game({ type: Phaser.AUTO, parent, width: innerWidth, height: innerHeight, backgroundColor: '#0a1128', banner: false, audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, scale: { mode: Phaser.Scale.NONE }, render: { antialias: true, powerPreference: 'high-performance' }, scene: { preload, create, update } });
-    return { resize, bind, fx: (n, ...a) => { if (ready && sim && o.k) fx[n]?.(...a); }, quality: (q) => { auto = q === 'auto'; frames = slow = 0; setQuality(q === 'low' ? 'low' : 'high'); }, get ready() { return ready; }, info: () => ({ quality, dpr, stats, renderer: game.renderer?.type }), snap };
+    return { resize, bind, rebake: () => { bake(); dress(); }, fx: (n, ...a) => { if (ready && sim && o.k) fx[n]?.(...a); }, quality: (q) => { auto = q === 'auto'; frames = slow = 0; setQuality(q === 'low' ? 'low' : 'high'); }, get ready() { return ready; }, info: () => ({ quality, dpr, stats, renderer: game.renderer?.type }), snap };
   };
 })();
