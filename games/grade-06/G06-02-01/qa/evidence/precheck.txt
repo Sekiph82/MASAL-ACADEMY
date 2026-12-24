@@ -3,7 +3,7 @@
 > node scripts/precheck-game.mjs G06-02-01
 
 
-Ön kontrol G06-02-01 — 81.6 sn
+Ön kontrol G06-02-01 — 47.7 sn
 ┌─────────┬────┬──────────────────────────────────────────────────────────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
 │ (index) │ #  │ denetim                                                      │ durum  │ neden                                                                                        │
 ├─────────┼────┼──────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
@@ -16,7 +16,7 @@
 │ 6       │ 7  │ 'Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)'          │ 'PASS' │ ''                                                                                           │
 │ 7       │ 8  │ 'Can/kalp/kayıp durumu veya zorlayıcı ödül yok'              │ 'PASS' │ ''                                                                                           │
 │ 8       │ 9  │ 'Ses kapatma düğmesi var ve çalışıyor'                       │ 'WARN' │ 'Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğruland' │
-│ 9       │ 10 │ '3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF ' │ 'PASS' │ ''                                                                                           │
+│ 9       │ 10 │ '3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF ' │ 'WARN' │ "Sahnenin en büyük 8 nesnesinin 7'i ilkel geometri: RingGeometry r=13.44, RingGeometry r=8." │
 │ 10      │ 11 │ 'Sınav seviyesi: ipucu, dünya dekoru, çözüm yok'             │ 'PASS' │ ''                                                                                           │
 └─────────┴────┴──────────────────────────────────────────────────────────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
 
@@ -30,4 +30,7 @@
 [WARN] 9. Ses kapatma düğmesi var ve çalışıyor
   - Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğrulandı  @ #mute
 
-Rapor: reports\evidence\precheck-G06-02-01.json  (PASS 8 · WARN 3 · FAIL 0)
+[WARN] 10. 3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF model, ilkel şekil ana nesne değil
+  - Sahnenin en büyük 8 nesnesinin 7'i ilkel geometri: RingGeometry r=13.44, RingGeometry r=8.97, RingGeometry r=4.97, SphereGeometry r=1.44, SphereGeometry r=1.42  @ view3d.js
+
+Rapor: reports\evidence\precheck-G06-02-01.json  (PASS 7 · WARN 4 · FAIL 0)

@@ -131,7 +131,7 @@ export async function create(box,reduced,layout,fail){
  const isMuseum=()=>!!s&&!s.done&&R.task(s).metric==='size';
  function spread(){
    // Closing map: 0 is the readable order model, 1 uses true distance ratios.
-   const m=smooth(wide);arcs=P.map((_,i)=>V(lerp(orbits[i],orbits[7]*au[i]/au[7],m)*Math.min(1.06,scale*1.06),0,0).applyAxisAngle(up,i*2.32+.4));
+   const m=smooth(wide);arcs=P.map((_,i)=>V(lerp(orbits[i],orbits[7]*au[i]/au[7],m)*(w/h>1.5?.97:1.06),0,0).applyAxisAngle(up,i*2.32+.4));
    sun.scale.setScalar(lerp(.62,.05,m));
  }
  function rails(){
@@ -152,12 +152,12 @@ export async function create(box,reduced,layout,fail){
  }
  function position(){
    base=s?.done?(w/h>1.5?43:50):38;pose(true);scale=Math.min(1.23,w/h/1.49);
-   station=place(.115,.8);home=place(.29,.66);
+   station=place(.115,.8);home=isMuseum()?place(.29,.75):place(.29,.66);
    dock.scale.setScalar(.46*scale);ada.scale.setScalar(1.45*scale/actorHeight);
    dock.position.copy(station);ada.position.copy(station);ada.position.y+=.17;ada.rotation.set(-.3,.35,0);
    const museum=isMuseum(),end=!!s?.done;
    sun.visible=corona.visible=flare.visible=!museum;
-   if(end){sun.position.copy(place(.575,.48));home=place(.22,.9);spread();}
+   if(end){sun.position.copy(place(.575,w/h>1.5?.46:.48));home=place(.22,.9);spread();}
    else {
      sun.position.copy(place(.045,.33));sun.scale.setScalar(1.7*scale);
      const slots=museum?[[.31,.44],[.555,.44],[.81,.44]]:[[.32,.25],[.555,.44],[.81,.27]];

@@ -48,7 +48,9 @@ async function test(width,height,id,fallback=false){
  const button=a=>page.locator('[data-ga-action="'+a+'"]');
  async function tap(a){
    const b=await button(a).boundingBox();assert(b&&Math.min(b.width,b.height)>=47.5,a);
-   await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await settle(60);
+   await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await settle(30);
+   // Labels follow the 3D scene, so wait for two drawn frames before the next touch.
+   await page.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>requestAnimationFrame(k))));
  }
  const cdp=await context.newCDPSession(page);
  async function drag(from,to){

@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-01",
-  "date": "2026-12-20T07:47:46.220Z",
+  "date": "2026-12-24T07:58:31.193Z",
   "seed": 1,
-  "runtimeMs": 81627,
+  "runtimeMs": 47723,
   "declares3D": true,
   "viewports": [
     {
@@ -19,13 +19,13 @@
     }
   ],
   "solver": {
-    "steps": 86,
+    "steps": 77,
     "finished": "won",
     "notes": []
   },
   "summary": {
-    "PASS": 8,
-    "WARN": 3,
+    "PASS": 7,
+    "WARN": 4,
     "FAIL": 0
   },
   "checks": [
@@ -83,15 +83,13 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 33,
+        "groups": 42,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 33,
-        "longestRate": 0.273,
-        "shortestRate": 0.394,
-        "contentQa": {
-          "error": ""
-        }
+        "measured": 42,
+        "longestRate": 0.262,
+        "shortestRate": 0.333,
+        "contentQa": null
       }
     },
     {
@@ -132,8 +130,13 @@
     {
       "id": 10,
       "name": "3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF model, ilkel şekil ana nesne değil",
-      "status": "PASS",
-      "reasons": [],
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Sahnenin en büyük 8 nesnesinin 7'i ilkel geometri: RingGeometry r=13.44, RingGeometry r=8.97, RingGeometry r=4.97, SphereGeometry r=1.44, SphereGeometry r=1.42",
+          "loc": "view3d.js"
+        }
+      ],
       "data": {
         "camera": {
           "perspective": true,
@@ -141,30 +144,21 @@
           "fov": 36
         },
         "gltf": [
-          "assets/models/sun.glb",
-          "assets/models/dock.glb",
           "assets/models/kivilcim.glb",
+          "assets/models/dock.glb",
           "assets/models/probe.glb",
-          "assets/models/character-female-c.glb",
-          "assets/models/mercury.glb",
-          "assets/models/venus.glb",
-          "assets/models/earth.glb",
-          "assets/models/mars.glb",
-          "assets/models/jupiter.glb",
-          "assets/models/saturn.glb",
-          "assets/models/uranus.glb",
-          "assets/models/neptune.glb"
+          "assets/models/character-female-c.glb"
         ],
-        "meshCount": 9,
+        "meshCount": 19,
         "top": [
-          "BufferGeometry(jupiter) r=2.33",
-          "BufferGeometry(sun) r=2.25",
-          "BufferGeometry r=1.76",
-          "BufferGeometry(dock) r=1.47",
-          "BufferGeometry(earth) r=1.36",
-          "BufferGeometry(kivilcim) r=1.29",
-          "BufferGeometry(mars) r=1.12",
-          "BufferGeometry(body-mesh) r=0.76"
+          "RingGeometry r=13.44",
+          "RingGeometry r=8.97",
+          "RingGeometry r=4.97",
+          "SphereGeometry r=1.44",
+          "SphereGeometry r=1.42",
+          "IcosahedronGeometry r=1.34",
+          "BufferGeometry(dock) r=1.30",
+          "SphereGeometry r=1.13"
         ]
       }
     },

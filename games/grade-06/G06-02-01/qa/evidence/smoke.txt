@@ -1,48 +1,46 @@
-compact 2982 [
+compact 965 [
   '3d',
   undefined,
   {
-    calls: 23,
-    triangles: 80988,
-    models: 13,
-    textures: 4,
+    calls: 33,
+    triangles: 46254,
+    models: 4,
+    textures: 8,
     pitch: 38,
     zoom: 1,
     yaw: 0
   }
 ]
-10 1 plan body-0
-20 2 plan body-4
-30 3 plan body-3
-40 4 plan launch
-50 4 plan launch
-60 5 scan wire
-70 5 scan wire
-80 6 linked next
-{"id":"compact","width":1280,"height":560,"dpr":2,"loadMs":2982,"soundStarts":3,"mutedStarts":0,"maxCalls":64,"maxTriangles":95478,"decoded":12,"steps":89,"visits":["UK-11A","UK-21A","UK-21B","UK-31A","UK-41A","UK-51A","UK-52A","UK-61A","UK-62A","UK-71A","UK-72A"],"mastery":{"G06-02-01-L05":true},"offlineReload":true,"restore":true,"rotate":true,"pinch":true,"mute":true}
-sm-x810-landscape 1233 [
+10 1 plan launch
+20 2 scan wire
+30 3 wire body-4
+40 4 wire confirm
+50 4 linked next
+60 5 plan tool-moon
+70 6 paper body-1
+{"id":"compact","width":1280,"height":560,"dpr":2,"loadMs":965,"soundStarts":6,"mutedStarts":0,"maxCalls":97,"maxTriangles":93560,"decoded":12,"steps":80,"visits":["UK-11A","UK-21A","UK-21B","UK-31A","UK-41A","UK-51A","UK-52A","UK-61A","UK-62A","UK-71A","UK-72A"],"mastery":{"G06-02-01-L05":true},"offlineReload":true,"restore":true,"rotate":true,"pinch":true,"mute":true}
+sm-x810-landscape 879 [
   '3d',
   undefined,
   {
-    calls: 23,
-    triangles: 80988,
-    models: 13,
-    textures: 4,
+    calls: 33,
+    triangles: 46254,
+    models: 4,
+    textures: 8,
     pitch: 38,
     zoom: 1,
     yaw: 0
   }
 ]
-10 1 plan body-0
-20 2 plan body-4
-30 3 plan body-3
-40 4 plan launch
-50 4 plan launch
-60 5 scan wire
-70 5 scan wire
-80 6 linked next
-{"id":"sm-x810-landscape","width":1400,"height":876,"dpr":2,"loadMs":1233,"soundStarts":3,"mutedStarts":0,"maxCalls":64,"maxTriangles":95478,"decoded":12,"steps":89,"visits":["UK-11A","UK-21A","UK-21B","UK-31A","UK-41A","UK-51A","UK-52A","UK-61A","UK-62A","UK-71A","UK-72A"],"mastery":{"G06-02-01-L05":true},"offlineReload":true,"restore":true,"rotate":true,"pinch":true,"mute":true}
-fallback 518 [
+10 1 plan launch
+20 2 scan wire
+30 3 wire body-4
+40 4 wire confirm
+50 4 linked next
+60 5 plan tool-moon
+70 6 paper body-1
+{"id":"sm-x810-landscape","width":1400,"height":876,"dpr":2,"loadMs":879,"soundStarts":6,"mutedStarts":0,"maxCalls":97,"maxTriangles":93560,"decoded":12,"steps":80,"visits":["UK-11A","UK-21A","UK-21B","UK-31A","UK-41A","UK-51A","UK-52A","UK-61A","UK-62A","UK-71A","UK-72A"],"mastery":{"G06-02-01-L05":true},"offlineReload":true,"restore":true,"rotate":true,"pinch":true,"mute":true}
+fallback 6517 [
   '2d',
   'Error: THREE.WebGLRenderer: Error creating WebGL context.',
   undefined

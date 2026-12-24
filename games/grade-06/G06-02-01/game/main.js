@@ -191,7 +191,7 @@
      if(s.log.includes(i))e.style.backgroundImage='url(assets/textures/'+p.model+'.webp)';
    });
    const museum=!s.done&&q.metric==='size';
-   document.body.classList.toggle('museum',museum);
+   document.body.classList.toggle('museum',museum);document.body.classList.toggle('ended',s.done);
    $('scale').textContent=t(s.done?far?'scaleFar':'scaleFinal':museum?s.prediction&&s.sensor==='size'?'scaleTrue':'scaleExhibit':'scale');
    rack(s);
    $('sector').textContent=s.done?t('opens'):museum?t('exhibit'):t('sector')+String(s.li+1).padStart(2,'0');

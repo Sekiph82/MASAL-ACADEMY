@@ -4,6 +4,6 @@ PASS G06-02-01
   ✓ input        PASS    live touch changed state on tablet-landscape
   · determinism  NOT_APPLICABLE opted out in ga.json claims
   ✓ restart      PASS    reset and snapshot/restore are exact
-  ✓ readability  PASS    41 text elements readable (canvas text not checked)
+  ✓ readability  PASS    51 text elements readable (canvas text not checked)
   ✓ onboarding   PASS    shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
-  ✓ world        PASS    world 62% of screen, actions in the world, median 47 words
+  ✓ world        PASS    world 56% of screen, actions in the world, median 52 words

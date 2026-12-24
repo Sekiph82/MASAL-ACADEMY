@@ -50,4 +50,21 @@ Tek macerada altı ana görev var. L01 örnek, L02 rehberli, L03 azalan destek, 
 - Yerel masal-sfx üretimi, 6101 tohumu, sekiz tarif, 12 OGG, 143.871 bayt. Ses düğmesi #mute. Sesli okuma cihazdaki yerel Türkçe sese bağlı. İnsan dinleme testi ve Android ses motoru kontrolü yapılmadı.
 - Yerel vendor/game-anything kopyasında https://github.com/HKUDS/Game-Anything kaydı, MIT, v0.1.3, 6f511d44e692e95e66f89361a54db726387dbc5b sabitlemesi incelendi. Ağ sınırı nedeniyle GitHub'a bağlanılmadı. Mevcut Node v24.22.3 ve harness/cli/ga.mjs kullanıldı. Tarayıcı, 3D, diorama, gerçek zamanlı sahne, Godot ve Unity seçeneklerinden yerel Three r187 ve GLTFLoader yolu seçildi. Trafik ve denge örneklerinin kuralları bu göreve uymuyor. Referans uygulamalardaki çekirdek, köprü, yerelleştirme ve arayüz kalıbı oyun içinde paketli. Başka oyuna çalışma zamanı bağımlılığı yok.
 
-@@CHECKS@@
+## Yerel doğrulama (24 Aralık 2026)
+
+[Birim](qa/evidence/unit.txt) · [verify-games](qa/evidence/verify.txt) · [ön kontrol](qa/evidence/precheck.txt) · [dokunma senaryosu](qa/evidence/smoke.txt)
+
+- Oyunun birim testleri 11/11 geçti. verify-games PASS. Ön kontrol 7 PASS, 4 WARN, 0 FAIL.
+- Dokunma senaryosu 1280×560 ve 1400×876 görünümlerinde baştan sona oynadı. Yanlış tahmin, onarım, çevrimdışı yeniden yükleme, sürükleme, yakınlaştırma ve ses kapatma sınandı. WebGL kapalıyken 2D yedek sona ulaştı.
+- En yüksek ölçüm 97 çizim çağrısı ve 93.560 üçgen. Yükleme yerel Chrome'da 0,9–1,0 sn. Gerçek SM-X810 ölçülmedi.
+- **WARN 3 ve 4** Sayı girişi ve kesir olmadığı için uygulanamıyor. **WARN 9** Ön kontrol ses başlangıcını göremiyor, dokunma senaryosu altı ses kaynağı saydı. **WARN 10** Gezegenler, halkalar ve yörüngeler küre ve halka geometrisidir. Gök cisimleri için bu bilinçli bir seçim, gemi, sonda, platform ve Ada GLB modelidir.
+- Önceki tam birim koşusunda bildirilen iki hata yeniden üretilemedi. 24 Aralık tam koşusunda bu oyuna ait hata çıkmadı.
+
+## Açık kalanlar
+
+- Bilimsel veriler ve günlük bilgileri öğretmen kontrolü bekliyor. İzinli MEB soruları, ön testle atlama ve gecikmeli ölçüm yok.
+- Gerekçe cümlesini oyun kuruyor. Öğrenci aracı ve iki kanıtı seçiyor ama cümleyi kendisi yazmıyor, gruba kendi adını vermiyor.
+- Uçuşların sırası aynı: tahmin, araç, uçuş, kanıt. Çeşitlilik beş deneyden ve müzeden geliyor.
+- Gök taşı, meteor ve krater konuları bu dilimde yok.
+- Sesler insan tarafından dinlenmedi. Öğrenci gözlemi yapılmadı.
+- Görüntüler qa/shots klasöründe.
