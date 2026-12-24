@@ -189,3 +189,12 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - M08-T02 (in_progress): `scripts/precheck-game.mjs` — inceleme öncesi otomatik ön kontrol (masal-game-pipeline v0.3 listesi).
 - M08-T03 (done): masal-game-pipeline v0.3 akışı — GDD → 3D dilim → erken inceleme ≥70 → dünya eylemli içerik → tam yapım → 2 profil test → son inceleme ≥90.
 - M08-T04 (kural): tek seferde bir oyun; sonraki bütün oyunlar gerçek 3D; Kuvvet Arenası olduğu gibi kalır.
+
+### M09 — Hazır oyunlardan yararlanma (araştırma: docs/research/READY_GAMES_2026-12-24.md)
+- M09-T01 (done): 18 depo lisans/uygunluk araştırması; reference-to-game'in 4 örneği derlendi ve açıldı (commit 6a00e49).
+- M09-T02 (todo): G06-01-03 Korkuluk Takımı — GDD v0.1 var; ilk dilim + erken inceleme ≥70.
+- M09-T03 (todo): Jellyworks (MIT kod) → G06-01-08 Pastane Ustası; varlıklar yeniden.
+- M09-T04 (todo): Petal Pals (MIT kod) → G06-04-16 Wildlife Explorer; varlıklar yeniden.
+- M09-T05 (todo): Jungle Jetboat Jump (MIT kod) → G06-02-06 Yarış Mühendisi; dokunmatik kontrol + varlıklar.
+- M09-T06 (todo): Sunshine Train Battle (MIT kod) → G06-01-02 Tren İstasyonu; silahsız, dokunmatik + varlıklar.
+- M09-T07 (todo, isteğe bağlı): circuit-craftsman → G06-02-20, toy-lanes → G06-02-07 (Apache-2.0).

@@ -117,3 +117,4 @@
 - 2026-12-20 G06-02-04 Kuvvet Arenası v2 adım 2d: G6 tur 2 bulguları onarıldı (sınav kapsamı + iddia–kanıt, cevap sızıntısı testi, L24–L27 dünya mekaniği, hareket görselleri, L28 araç modelleri). Birim 42/42, precheck 9/2/0, tam e2e 14/14 (iki profil). Ajan testleri öğrenci öğrenmesi değildir; cihaz FPS ölçülmedi.
 - 2026-12-20 G06-02-04 v2 G6 tur 3: 73/100 REVISE (tur 2: 59). Kritik K1 sınav seçeneklerinde uzunluk ipucu; düzeltme listesi incelemede.
 - 2026-12-20 G06-02-04 v2 adım 2e: G6 tur 3 düzeltmeleri 1–6 tamam (K1 kapandı). Birim 44/44, precheck 9/2/0, tam e2e 14/14. Sahip kararıyla DURAKLATILDI; G6 tur 4 bekliyor (GDD-v2 kontrol noktası).
+- 2026-12-24 Hazır oyun araştırması: 18 depo incelendi, reference-to-game 4 örneği derlenip açıldı; eşleşme ve sıra docs/research/READY_GAMES_2026-12-24.md; G06-01-03 Korkuluk Takımı GDD v0.1. Oyun kodu yazılmadı, dağıtım yok.
