@@ -31,7 +31,8 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 .tag.long { font-size: 18px; }
 .tag.sel { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 5px rgba(255,255,255,.85), 0 8px 16px rgba(0,0,0,.4); }
 .tag.bad { animation: shake .5s; box-shadow: inset 0 0 0 4px #c4351c, 0 4px 8px rgba(0,0,0,.4); }
-.tag svg.grid { width: 42px; height: 42px; stroke: none; fill: #fff; }
+svg.grid { width: 42px; height: 42px; stroke: none; fill: #fff; }
+#want svg.grid { width: 74px; height: 74px; display: inline-block; } .demo svg.grid { width: 84px; height: 84px; }
 /* Sağ: araçlar, terazi, kara tahta */
 #side { grid-area: side; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 #tools { display: flex; justify-content: space-between; } #tools button { width: 76px; height: 52px; display: grid; place-items: center; border-radius: 15px; color: var(--cream); background: rgba(62,38,16,.86); box-shadow: inset 0 0 0 2px rgba(255,214,130,.55); }

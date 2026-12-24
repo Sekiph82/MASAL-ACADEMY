@@ -49,7 +49,7 @@
       const n = sahne.get(id); if (!n) continue; const w = e.offsetWidth, h = e.offsetHeight;
       const x = Math.round(Math.max(0, Math.min(innerWidth - w, n.x - w / 2))), y = Math.round(Math.max(0, Math.min(innerHeight - h, n.y + n.r * 0.42 - h / 2)));
       // Fizikteki küçük titreşim etiketi oynatmasın: parmak durağan hedef ister.
-      if (e._at && Math.abs(e._at.x - x) < 3 && Math.abs(e._at.y - y) < 3) continue;
+      if (e._at && Math.abs(e._at.x - x) < 7 && Math.abs(e._at.y - y) < 7) continue;
       e._at = { x, y }; e.style.transform = `translate(${x}px, ${y}px)`;
     }
   }
@@ -146,7 +146,7 @@
     const want = $('want'), wk = o ? `${S.li}:${S.ti}:${o.v}${o.k}` : 'x';
     if (want.dataset.k !== wk) {
       want.dataset.k = wk; want.replaceChildren();
-      if (o) { if (o.k === 'h') want.innerHTML = grid(o.v / 10).replace('class="grid"', 'class="grid" style="width:74px;height:74px;display:inline-block;stroke:none"'); else want.append((o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k)) + ' kg'); el(want, 'small', '', t(lv.basket ? 'want.basket' : o.k === 'h' ? 'want.h' : 'want.fruit')); want.classList.remove('pop'); void want.offsetWidth; want.classList.add('pop'); }
+      if (o) { if (o.k === 'h') want.innerHTML = grid(o.v / 10); else want.append((o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k)) + ' kg'); el(want, 'small', '', t(lv.basket ? 'want.basket' : o.k === 'h' ? 'want.h' : 'want.fruit')); want.classList.remove('pop'); void want.offsetWidth; want.classList.add('pop'); }
       $('customer').src = `assets/img/customer-${(S.seed + S.li * 2 + S.ti) % 4}.webp`;
     }
     $('who').textContent = t(o ? 'who' : 'who.done');
@@ -176,7 +176,7 @@
       if (S.li === 0 && S.li0 === 0) { const i = el(p, 'img', 'cover'); i.src = 'assets/img/cover.webp'; i.alt = ''; }
       el(p, 'h2', '', t(k + 't')); el(p, 'p', '', t(k + 'a'));
       if (S.li === 0 && S.li0 === 0) table(p, [{ t: 300, label: '0,3' }, { t: 300, label: '0,30' }, { t: 30, label: '0,03' }]);
-      if (S.li === 1) { const d = el(p, 'div', 'demo'); el(d, 'span', '', '0,4  =  4/10  =  40/100  ='); d.insertAdjacentHTML('beforeend', grid(40).replace('class="grid"', 'width="76" height="76"')); }
+      if (S.li === 1) { const d = el(p, 'div', 'demo'); el(d, 'span', '', '0,4  =  4/10  =  40/100  ='); d.insertAdjacentHTML('beforeend', grid(40)); }
       el(p, 'p', '', t(k + 'b'));
       const b = btn(p, 'learn', t(S.li0 + 1 < R.level(S).cards ? 'learn' : 'learn.go'), 'go'); if (S.li === 0 && S.li0 === 0) b.dataset.gaPrompt = 'learn';
       return;

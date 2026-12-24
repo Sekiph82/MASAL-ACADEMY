@@ -64,6 +64,7 @@
     function body(n) {
       n.body = sc.matter.add.circle(n.x, n.y, n.r, { restitution: 0.2, friction: 0.6, frictionStatic: 1, frictionAir: 0.03, slop: 0.4, density: 0.002 });
       n.body.smNode = n;
+      sc.matter.body.setInertia(n.body, Infinity); // meyve yüzü dik durur ve yuvarlanıp kaymaz: etiketi dokunmadan önce yerine oturur
     }
     function unbody(n) { if (n.body) { sc.matter.world.remove(n.body); n.body = null; for (const m of nodes.values()) if (m.body) wake(m.body); } }
     function kill(n) { unbody(n); n.img?.destroy(); n.glow?.destroy(); n.shadow?.destroy(); }
