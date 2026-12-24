@@ -18,3 +18,6 @@
 - G06-01-17 r5 kritikleri K1 ve K2 düzeltildi (9d3742a), yayında (sürüm b1899d02). Kalan r5 maddeleri 3-9 (final, tekrar eden hata, 001 tuzakları, etiketler, boş yazma, kule/atlas, 077/100 metinleri), sonra yeni bağımsız inceleme.
 - G06-02-17 tur 2 incelemesi 77 (erken geçti, kritik yok); düzeltmelerle yayında (b9e2968, sürüm c9c1a701): onarım adımı, yöntem cümlesi, sınav çözümü, sesli oku, düz kâğıt ipuçları. Kalan: L04 ritmi, daha geniş yeniden ölçüm havuzu, Ada'nın yüzü; sonra yeni inceleme (hedef 80).
 - G06-02-13 L08 metinleri artık doğru aynayı söylemiyor, yayında. Kalan: L06 5° adımı, tahmin edilebilir açıklama kartları, havuzlar, final kapısı, 30 fps sınırı, küçük açıda etiketler.
+- G06-02-22 Elektrik Dedektifi yayına hazır ama yayında DEĞİL: erken inceleme 73,5; iki kritik hata düzeltildi ve ekran görüntüsünde kontrol edildi; yerel derlemede uygulama sayfasından açılıyor. Dağıtım sahip onayı bekliyor. `yayin.mjs` listesinde ekli.
+- G06-05-10 Coğrafya Kâşifi (64, düzeltildi 97beca3) ve G06-02-09 Yaşam Bahçesi (67,5, düzeltildi d79f500): yayında değil, yeni bağımsız inceleme gerekiyor.
+- Çalışan iki ajan: G06-03-03 (`kelime-eslestirme`), G06-01-13 (`kristal-madeni`). Sonra G06-01-09 (`supermarket`), sonra incelemeler ve Renk Laboratuvarı.
