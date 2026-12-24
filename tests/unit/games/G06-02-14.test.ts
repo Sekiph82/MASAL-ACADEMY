@@ -61,7 +61,7 @@ describe(`${ID} görevleri`, () => {
     for (let seed = 1; seed <= 25; seed++) for (let li = 0; li < 4; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
       const s = play(at(li, seed), (x) => x.ti === k && x.step === 'gate'); let g = 0;
       while (!R.ready(R.task(s)) && g++ < 30) { const bad = R.actions(s).filter((a: any) => R.tags(s, a).some((x: string) => x.endsWith('violate'))); act(s, bad.length ? bad[(seed + g) % bad.length].id : R.expected(s)); }
-      act(s, 'light'); const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
+      act(s, 'submit'); const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
       expect(s.step).toBe('missed'); act(s, 'retry'); expect(s.step).toBe('gate');
     }
@@ -69,7 +69,7 @@ describe(`${ID} görevleri`, () => {
   });
   it('bağımsız bölümde yanlış, farklı verili yeni bir geçitle yeniden ölçülür ve ustalık vermez', () => {
     const s = gate(at(2, 5), 'path'), t = R.task(s); t.rows.forEach((row: string[], r: number) => act(s, `stone-${r}-${row.findIndex((c) => !R.seen(c, t.lamp))}`));
-    act(s, 'light'); expect(s.tasks).toHaveLength(5); expect(s.tasks[4].kind).toBe('path'); expect(s.tasks[4].rows).not.toEqual(t.rows);
+    act(s, 'submit'); expect(s.tasks).toHaveLength(5); expect(s.tasks[4].kind).toBe('path'); expect(s.tasks[4].rows).not.toEqual(t.rows);
     play(s, (x) => x.step === 'report'); expect(s.mastered).toEqual({}); expect(s.report).toMatchObject({ total: 5, first: 4, repair: 'G06-02-14-L01' });
     expect(s.events.find((e: any) => e.type === 'level_completed').payload.tasksIndependentCorrect).toBe(4);
   });
@@ -78,7 +78,7 @@ describe(`${ID} görevleri`, () => {
   });
   it('rastgele seçimle ustalık çok seyrek', () => {
     let won = 0; const rnd = (n: number, k: number) => Math.floor((Math.sin(n * 12.9898 + k * 78.233) * 43758.5453 % 1 + 1) % 1 * 1e6);
-    for (let seed = 1; seed <= 80; seed++) { const s = at(2, seed); let g = 0; while (s.step !== 'report' && g++ < 900) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'hint'].includes(x.type)); act(s, a.some((x: any) => x.type === 'light') && g % 3 === 0 ? 'light' : a[rnd(seed, g) % a.length].id); } if (Object.keys(s.mastered).length) won++; }
+    for (let seed = 1; seed <= 80; seed++) { const s = at(2, seed); let g = 0; while (s.step !== 'report' && g++ < 900) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'hint'].includes(x.type)); act(s, a.some((x: any) => x.type === 'submit') && g % 3 === 0 ? 'submit' : a[rnd(seed, g) % a.length].id); } if (Object.keys(s.mastered).length) won++; }
     expect(won).toBeLessThanOrEqual(1);
   }, 60_000);
 });

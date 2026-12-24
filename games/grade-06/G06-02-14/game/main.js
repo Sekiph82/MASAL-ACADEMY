@@ -4,7 +4,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v1', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let world = null, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
+  let world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
   try { lite = localStorage.getItem(LITE) === '1'; } catch { /* depolama kapalı olabilir */ }
   if (params.get('q')) lite = params.get('q') === 'lite';
   const el = (p, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; p.append(e); return e; };
@@ -68,12 +68,12 @@
       const ty = R.optType(k), box = el(row, 'div', 'choices'); for (const c of k.options) { const id = `${ty}-${c}`, b = btn(box, id, undefined, k.choice === c ? 'on' : ''); b.innerHTML = ty === 'lamp' ? lampIcon(c) : clothIcon(c); b.setAttribute('aria-pressed', String(k.choice === c)); el(b, 'span', '', uc(c)); }
     }
     const go = el(row, 'div', 'go'); if (L.has('hint')) btn(go, 'hint', t('ui.hint'), 'soft');
-    const b = btn(go, L.has('light') ? 'light' : null, t(k.kind === 'rays' ? 'ui.place' : 'ui.light'), 'main'); if (!L.has('light')) b.classList.add('wait');
+    const b = btn(go, L.has('submit') ? 'submit' : null, t(k.kind === 'rays' ? 'ui.place' : 'ui.light'), 'main'); if (!L.has('submit')) b.classList.add('wait');
   }
   function drawPanel(S) {
     const p = $('panel'), k = S.tasks[S.ti]; p.replaceChildren(); p.hidden = S.step === 'gate'; p.className = S.step; if (p.hidden) return;
     const pic = (html) => { if (html) { const f = el(p, 'figure'); f.innerHTML = html; } }, body = () => el(p, 'div', 'body');
-    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c && card(...c)); const b = body(); el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)); btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); }
+    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c && card(...c)); const b = body(); el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)); btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main').dataset.gaPrompt = 'next'; }
     if (S.step === 'missed' || S.step === 'crossed') {
       const r = S.result, lamp = k.kind === 'rays' ? 'beyaz' : r.lamp, surf = r.ok ? { path: r.lamp === 'beyaz' ? k.rows?.[0][k.picks[0]] : 'beyaz', lamp: 'beyaz', rays: k.target, ice: k.choice, cape: k.choice, sign: k.good }[k.kind] : k.kind === 'rays' ? r.got : k.kind === 'sign' ? k.bad : r.surface;
       pic(surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : 'why.title')); el(b, 'p', '', why(S));
@@ -83,6 +83,7 @@
       const r = S.report, b = body(), L = legal(), strict = R.level(S).strict; el(b, 'h2', '', t(S.done ? 'report.end' : 'report.title'));
       el(b, 'p', '', strict ? t(S.mastered[R.level(S).id] ? 'report.master' : 'report.some', { first: r.first, total: r.total }) : t('report.taught.' + S.li));
       if (r.repair) el(b, 'p', 'note', t('report.repair.' + r.code)); const f = el(b, 'div', 'foot');
+      if (S.done) { const x = el(f, 'button', 'main', t('ui.restart')); x.type = 'button'; x.id = 'restart'; }
       for (const [id, x] of [['repair', L.has('repair') && t('ui.repair', { name: t('level.' + R.LEVELS.findIndex((l) => l.id === r.repair)) })], ['again', t('ui.again')], ['onward', t('ui.onward')]]) if (L.has(id)) btn(f, id, x, id === 'onward' || (id === 'again' && !L.has('onward')) ? 'main' : 'soft');
     }
   }
@@ -90,6 +91,8 @@
     queued = false; const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
     $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run') : goal(S);
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds }));
+    // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
+    $('load').hidden = !loading || S.step !== 'intro';
     $('dock').hidden = $('panel').hidden = true; $('hot').replaceChildren();
     $('plain').hidden = !!world; if (!busy) { drawHot(S, L); drawDock(S, L); drawPanel(S); }
     $('feedback').textContent = S.result ? why(S) : S.step === 'gate' ? hint(S.tasks[S.ti]) : '';
@@ -116,16 +119,17 @@
     if (a.id === 'listen') return; // ses yalnız Dinle düğmesine dokununca çıkar
     if (/^(level|onward|again|repair)/.test(a.id)) mapOpen = false;
     const settled = S.step === 'missed' || S.step === 'crossed';
-    if (!world || busy) { if (busy) { gen++; busy = false; world.settle(S); } if (a.id === 'light') chime[S.result.ok ? 'ok' : 'no'](); else chime.tap(); refresh(); return; }
-    if (a.id === 'light' && settled) act('light', () => world.reveal(S).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
+    if (!world || busy) { if (busy) { gen++; busy = false; world.settle(S); } if (a.id === 'submit') chime[S.result.ok ? 'ok' : 'no'](); else chime.tap(); refresh(); return; }
+    if (a.id === 'submit' && settled) act('submit', () => world.reveal(S).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
     else if ((a.id === 'run' && S.step !== 'report') || /^(level|onward|again|repair)/.test(a.id)) act('run', () => world.travel(S));
-    else { chime.tap(); world.picks(S); refresh(); }
+    else { chime.tap(); world.show(S); refresh(); }
   });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'mute') { setMute(!muted); return; }
     if (b.id === 'map') { mapOpen = !mapOpen; refresh(); return; }
+    if (b.id === 'restart') { api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
     if (b.id === 'quality') { lite = !lite; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);
     if (b.id === 'listen') speak();
@@ -144,15 +148,14 @@
     const x = c.getExtension('WEBGL_debug_renderer_info'), name = x ? c.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; c.getExtension('WEBGL_lose_context')?.loseContext(); return !/swiftshader|llvmpipe|software|basic render/i.test(name);
   }
   async function open3d() {
-    $('load').hidden = false; gen++; busy = false; const old = world; world = null; if (old) { old.dispose(); const c = $('stage').cloneNode(); $('stage').replaceWith(c); }
+    loading = true; gen++; busy = false; const old = world; world = null; render(); if (old) { old.dispose(); const c = $('stage').cloneNode(); $('stage').replaceWith(c); }
     await new Promise((r) => setTimeout(r, 60));
     try {
       const [{ createWorld }, { createSound }, { createMusic }] = await Promise.all([import('./world.js'), import('./assets/pip/sound.js'), import('./assets/pip/music.js')]);
       if (!sound) { sound = createSound(createMusic); if (muted) sound.toggle(false); }
       world = await createWorld({ canvas: $('stage'), lite, reduced, onGem: () => { seeds += 1; $('seeds').textContent = `✦ ${seeds}`; sound.gem(seeds); }, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(); if (moving && last) { slow.n++; slow.t += n - last; if (!lite && slow.n === 150 && slow.t / 150 > 34) { say(t('ui.slow')); } } last = moving ? n : 0; } });
-      document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; $('load').hidden = true; world.settle(K.S); refresh();
-      if (K.S.li === 0 && K.S.ti === 0 && K.S.step === 'intro' && !K.S.turn) { act('run', () => { world.place(4); return world.travel(K.S); }); }
-    } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; $('load').hidden = true; refresh(); }
+      document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; loading = false; world.settle(K.S); refresh();
+    } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; loading = false; refresh(); }
   }
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   const restore = (s) => { if (s && R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); };
@@ -167,7 +170,7 @@
   window.__GA__ = api; setMute(false);
   api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
   if (!bridge.embedded && !params.has('seed')) try { restore(JSON.parse(localStorage.getItem(KEY))); } catch { /* kayıt yok */ }
-  const canDraw = hardware(); $('load').hidden = !canDraw; render(); document.documentElement.dataset.view = '2d';
+  const canDraw = hardware(); loading = canDraw; render(); document.documentElement.dataset.view = '2d';
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   for (const e of K.S.events) bridge.emit(e.type, e.payload);
   if (canDraw) open3d();

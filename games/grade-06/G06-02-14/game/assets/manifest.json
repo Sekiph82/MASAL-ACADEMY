@@ -464,7 +464,7 @@
   {
    "path": "pip/paint.js",
    "kind": "code",
-   "sha256": "ec9b8d8b2a08f33b467068a439627f42ee83915ceddbf8742ad1fdc8d2b0f844",
+   "sha256": "e639d00fc9cb62ce7a32e034e4068b602fa8153ff2c5c2c43b1e8f21199fe827",
    "source": {
     "kind": "reuse",
     "url": "https://github.com/LinusKon/pip-and-pigment",
@@ -476,7 +476,7 @@
     "modified": true,
     "at": "2026-12-24T00:00:00Z",
     "change": "geçit boşluğu, fener ışığı, hafif görüntü",
-    "sha256": "ec9b8d8b2a08f33b467068a439627f42ee83915ceddbf8742ad1fdc8d2b0f844"
+    "sha256": "e639d00fc9cb62ce7a32e034e4068b602fa8153ff2c5c2c43b1e8f21199fe827"
    }
   },
   {

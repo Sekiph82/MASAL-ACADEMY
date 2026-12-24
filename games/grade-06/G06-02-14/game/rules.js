@@ -146,7 +146,7 @@
       else if (t.kind === 'rays') [0, 1, 2].forEach((i) => ids.push(`ray-${i}-1`, `ray-${i}-0`));
       else if (t.kind === 'planks') BAND.forEach((_, i) => ids.push('plank-' + i));
       else t.options.forEach((x) => ids.push(`${optType(t)}-${x}`));
-      if (ready(t)) ids.push('light');
+      if (ready(t)) ids.push('submit');
       if (t.hinted < level(s).hints) ids.push('hint');
     }
     if (s.step === 'missed') ids.push('retry');
@@ -163,7 +163,7 @@
     else if (k === 'ray') t.rays[+x] = +y;
     else if (k === 'plank') t.on = t.on.includes(+x) ? t.on.filter((i) => i !== +x) : [...t.on, +x];
     else if (k === 'lamp' || k === 'cloth') t.choice = x;
-    else if (k === 'light') light(s);
+    else if (k === 'submit') light(s);
     else if (k === 'hint') { t.hinted += 1; ev(s, 'hint_used', { taskId: t.id, hintLevel: t.hinted }); }
     else if (k === 'retry') back(s);
     else if (k === 'run') { s.result = null; if (s.ti + 1 >= s.tasks.length) finish(s); else { s.ti += 1; s.step = task(s).intro ? 'intro' : 'gate'; s.intro = 0; } }
@@ -172,10 +172,10 @@
   function expected(s) {
     const t = task(s);
     if (s.step !== 'gate') return { intro: 'next', missed: 'retry', crossed: 'run', report: s.li + 1 < LEVELS.length ? 'onward' : 'again' }[s.step];
-    if (t.kind === 'path') { const r = t.rows.findIndex((row, i) => t.picks[i] === null || !seen(row[t.picks[i]], t.lamp)); return r < 0 ? 'light' : `stone-${r}-${t.rows[r].findIndex((c) => seen(c, t.lamp))}`; }
-    if (t.kind === 'rays') { const i = t.rays.findIndex((v, j) => v !== COLORS[t.target][j]); return i < 0 ? 'light' : `ray-${i}-${COLORS[t.target][i]}`; }
-    if (t.kind === 'planks') { const want = lit(t.lamp), i = want.findIndex((w, j) => w !== t.on.includes(j)); return i < 0 ? 'light' : 'plank-' + i; }
-    if (t.choice !== null && correctOption(t, t.choice)) return 'light';
+    if (t.kind === 'path') { const r = t.rows.findIndex((row, i) => t.picks[i] === null || !seen(row[t.picks[i]], t.lamp)); return r < 0 ? 'submit' : `stone-${r}-${t.rows[r].findIndex((c) => seen(c, t.lamp))}`; }
+    if (t.kind === 'rays') { const i = t.rays.findIndex((v, j) => v !== COLORS[t.target][j]); return i < 0 ? 'submit' : `ray-${i}-${COLORS[t.target][i]}`; }
+    if (t.kind === 'planks') { const want = lit(t.lamp), i = want.findIndex((w, j) => w !== t.on.includes(j)); return i < 0 ? 'submit' : 'plank-' + i; }
+    if (t.choice !== null && correctOption(t, t.choice)) return 'submit';
     return `${optType(t)}-${t.options.find((x) => correctOption(t, x))}`;
   }
   function solve(state) { const s = JSON.parse(JSON.stringify(state)), route = []; while (!s.done && route.length < 400) { const id = expected(s); if (!actions(s).some((a) => a.id === id)) throw new Error(`${level(s).id}: ${id}`); route.push(id); apply(s, { id }); } return route; }

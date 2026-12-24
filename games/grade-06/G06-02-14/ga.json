@@ -33,20 +33,20 @@
   "firstlook": {
     "tr": {
       "about": [
-        "renk",
+        "taş",
         "ışık"
       ],
       "goal": [
-        "ışıkta görünecek taşa dokun"
+        "görünecek taşa dokun"
       ],
       "firstAction": [
         "devam"
       ],
       "confirmed": [
-        "geçtin"
+        "siyah taş"
       ],
       "nextAction": [
-        "koşmaya devam"
+        "ben deneyeyim"
       ]
     }
   },

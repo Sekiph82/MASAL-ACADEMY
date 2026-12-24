@@ -100,7 +100,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   jewels.instanceMatrix.setUsage(DynamicDrawUsage); jewels.frustumCulled = false; jewels.count = 0; scene.add(jewels);
 
   const run = { s: START[0], x: 0, target: 0, height: 0, seconds: 0, jumpTime: 0, idle: 1, land: 0, flash: 0, pace: 0, charge: 1, shot: null, items: [], course: { hand: Infinity, safeSide: 1 }, impact: null };
-  let gate = null, old = null, next = null, leg = null, tween = null, seeds = [], clock = 0, prev = 0, view = 0, viewTo = 0, alive = true, odd = false;
+  let gate = null, old = null, next = null, leg = null, tween = null, seeds = [], clock = 0, prev = 0, view = 0, viewTo = 0, alive = true, odd = false, lift = 0, liftTo = 0;
   const resolution = new Resolution();
   const actor = U.feet.value, a = V(), b = V(), c = V(), d = V(), m = new Matrix4(), q1 = new Quaternion(), camPos = V(), look = V(), gatePos = V(), gateQ = new Quaternion(), focus = V();
 
@@ -112,6 +112,9 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     if (canvas.width !== pw || canvas.height !== ph) renderer.setSize(pw, ph, false);
     lens.resize(pw, ph); if (gate) aim(gate);
   }
+  // Alt panel açıkken görüntü yukarı kayar; ön taşlar panelin arkasında kalmaz.
+  const raiseView = () => { if (lift) camera.setViewOffset(canvas.width, canvas.height, 0, lift * canvas.height, canvas.width, canvas.height); else camera.clearViewOffset(); };
+  const lifted = (step) => (step === 'gate' || step === 'report' ? 0 : gate?.len ? (gate.len > 11 ? .17 : .13) : gate?.task.kind === 'ice' ? .05 : 0);
   // ---- geçitler
   const stationOf = (S, i) => STATIONS[S.li][i];
   const drop = (g) => { if (g) scene.remove(g.group); };
@@ -133,7 +136,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     const after = S.tasks[S.ti + 1];
     if (next && next.id !== after?.id) { drop(next); next = null; }
     if (!next && after) next = raise(S, S.ti + 1);
-    cuts(); picks(S);
+    cuts(); picks(S); liftTo = lifted(S.step);
   }
   function picks(S) {
     const t = S.tasks[S.ti]; if (!gate) return;
@@ -219,7 +222,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     const yaw = lerp(Math.atan2(d.x - a.x, a.z - d.z), turn, .5), pitch = .2 - .39 * grade, backing = 6.3 - .7 * moving, side = Math.min(1.7, camera.aspect * .95) * (1 - .18 * moving);
     camPos.set(a.x + run.x * .66 + Math.cos(yaw) * side - Math.sin(yaw) * backing, actor.y + backing * Math.tan(pitch + .27) + run.height * .27, a.z + Math.cos(yaw) * backing + Math.sin(yaw) * side);
     camera.rotation.set(-pitch, -yaw, 0, 'YXZ'); view += (viewTo - view) * -Math.expm1(-(viewTo ? 5 : 3.2) * dt); if (Math.abs(viewTo - view) < .002) view = viewTo;
-    const k = ease(clamp(view, 0, 1)); q1.copy(camera.quaternion).slerp(gateQ, k); camera.position.copy(camPos).lerp(gatePos, k); camera.quaternion.copy(q1); camera.fov = 51 + 6 * moving * (1 - k); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const k = ease(clamp(view, 0, 1)); q1.copy(camera.quaternion).slerp(gateQ, k); camera.position.copy(camPos).lerp(gatePos, k); camera.quaternion.copy(q1); camera.fov = 51 + 6 * moving * (1 - k); lift += (liftTo * (leg ? 0 : 1) - lift) * -Math.expm1(-14 * dt); if (Math.abs(lift - liftTo) < .001) lift = liftTo; raiseView(); camera.updateMatrixWorld();
     U.clock.value = clock; U.canopy.value = woods(s) * (1 - U.night.value); U.shelter.value = shade(s); U.meter.value = s; U.air.value = run.height; U.pace.value = run.pace;
     updateFlow(U, run, run, run.seconds, moving);
     jewels.count = 0; for (const e of seeds) if (!e.taken && e.s > s - 3 && e.s < s + 60) { surface(e.s, e.x, a); m.makeRotationY(clock * 2.4 + e.s).setPosition(a.x, a.y + e.y, a.z); jewels.setMatrixAt(jewels.count++, m); }
@@ -230,10 +233,10 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   const project = (p) => { a.copy(p).project(camera); return { x: (a.x * .5 + .5) * canvas.clientWidth, y: (.5 - a.y * .5) * canvas.clientHeight }; };
   // Düğmelerin oturacağı ekran dikdörtgenleri (geçit kamerasına göre).
   function rects() {
-    const out = {}; if (!gate) return out; const p0 = camera.position.clone(), q0 = camera.quaternion.clone(); camera.position.copy(gatePos); camera.quaternion.copy(gateQ); camera.fov = 51; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const out = {}; if (!gate) return out; const p0 = camera.position.clone(), q0 = camera.quaternion.clone(); camera.position.copy(gatePos); camera.quaternion.copy(gateQ); camera.fov = 51; const l0 = lift; lift = liftTo; raiseView(); camera.updateMatrixWorld();
     const right = V(1, 0, 0).applyQuaternion(gateQ);
     for (const [id, o] of Object.entries(gate.spots)) { if (o.tall) { const top = project(b.copy(o.p).add(d.set(0, o.tall / 2, 0))), low = project(b.copy(o.p).add(d.set(0, -o.tall / 2, 0))), side = project(b.copy(o.p).addScaledVector(right, o.w / 2)); out[id] = { x: top.x, y: (top.y + low.y) / 2, w: 2 * (side.x - top.x), h: low.y - top.y, c: o.c }; continue; } const l = project(b.copy(o.p).addScaledVector(right, -o.w / 2)), r = project(b.copy(o.p).addScaledVector(right, o.w / 2)), n = project(b.copy(o.p).add(d.set(0, 0, o.d / 2))), f = project(b.copy(o.p).add(d.set(0, 0, -o.d / 2))), w = Math.max(56, r.x - l.x), h = Math.max(id.startsWith('plank') ? 20 : 50, n.y - f.y); out[id] = { x: (l.x + r.x) / 2, y: (n.y + f.y) / 2, w, h, c: o.c }; }
-    camera.position.copy(p0); camera.quaternion.copy(q0); camera.updateMatrixWorld(); return out;
+    camera.position.copy(p0); camera.quaternion.copy(q0); lift = l0; raiseView(); camera.updateMatrixWorld(); return out;
   }
   const api = {
     lite, paused: false, travel, reveal, back, settle, show, picks, rects, resize, place,

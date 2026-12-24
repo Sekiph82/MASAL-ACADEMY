@@ -141,5 +141,6 @@
  "report.repair.E_ABSORB": "Zorlandığın yer: Çok ışık soğuran yüzey çok ısınır.",
  "report.repair.E_SAME_COLOR": "Zorlandığın yer: Aynı ışığı yansıtan iki yüzey aynı görünür.",
  "ui.novoice": "Bu cihazda sesli okuma yok.",
- "ui.muted": "Ses kapalı. Dinlemek için sesi aç."
+ "ui.muted": "Ses kapalı. Dinlemek için sesi aç.",
+ "ui.restart": "Baştan oyna"
 }

@@ -29,7 +29,7 @@ const flat = `
 export function makeGates(paint) {
   const M = {
     matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
-    glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true }),
+    glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
     glow: paint(`float c=1.-abs(2.*st.x-1.); col=ink*(.78+.3*c)+.12*c; `, { fog: false, raw: true }),
     beam: paint(`float c=1.-abs(2.*st.x-1.); col=ink; opacity=.42*c*c;`, { fog: false, raw: true, translucent: true }),
     ice: paint(`float g=wash(objectP.xy*2.+objectP.z); vec3 r=reflect(-V,n); col=mix(vec3(.42,.72,.92),vec3(.93,.99,1.),.35*g+.4*smoothstep(.1,.9,r.y)+.25*n.y); col+=.25*pow(1.-clamp(dot(n,V),0.,1.),2.);`, { fog: false }),

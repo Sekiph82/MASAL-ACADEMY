@@ -273,7 +273,7 @@ export function paints(renderer,{lite=false}={}) {
     night:{value:0}, cloak:{value:0}, lampColor:{value:new Vector3(1,1,1)}, lampPos:{value:new Vector3()},
     capeColor:{value:new Vector3(.1,.62,.3)}, gaps:{value:[new Vector2(-1e4,-1e4),new Vector2(-1e4,-1e4),new Vector2(-1e4,-1e4)]},
   }
-  function paint(fragment,{move='',translucent=false,fog=true,cut=false,raw=false}={}) {
+  function paint(fragment,{move='',translucent=false,fog=true,cut=false,raw=false,dim=fog ? '.4' : '1.12'}={}) {
     return new ShaderMaterial({
       uniforms,side:DoubleSide,transparent:translucent,depthWrite:!translucent,forceSinglePass:true,
       vertexShader:shared+pressureUniforms+wind+`
@@ -308,7 +308,7 @@ export function paints(renderer,{lite=false}={}) {
           // Karanlık geçit: göze dönen ışık = yüzeyin yansıttığı × fenerin ışığı.
           ${raw ? '' : `if (night>0.) {
             float reach=1.-smoothstep(7.,27.,length(P-lampPos));
-            col=mix(col,max(vec3(0.),col)*lampColor*reach*${fog ? '.4' : '1.12'},night);
+            col=mix(col,max(vec3(0.),col)*lampColor*reach*${dim},night);
           }`}
           gl_FragColor=vec4(col,opacity);
         }
@@ -323,10 +323,13 @@ export function paints(renderer,{lite=false}={}) {
     renderer.setRenderTarget(null)
     scene.overrideMaterial=null
   }
+  let cleared=false
   function shadows(scene) {
-    if (lite) return
+    // Hafif görüntü: boş gölge haritası bir kez çizilir; çizilmezse örnekleyici geçersiz kalır.
+    if (lite && cleared) return
+    cleared=true
     const {x,y,z}=uniforms.feet.value
-    target.set(x,y+1+uniforms.air.value*.5,z)
+    target.set(x,lite ? 900 : y+1+uniforms.air.value*.5,z)
     sun.position.copy(target).addScaledVector(lightDirection,7.3)
     sun.lookAt(target)
     sun.updateMatrixWorld()
