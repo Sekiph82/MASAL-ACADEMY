@@ -5,7 +5,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || fast, KEY = 'kelime-eslestirme-v1';
   const ICON = { up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11', mute: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5', map: 'M4 20V8l8-5 8 5v12M4 20h16M9 20v-6h6v6', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', listen: 'M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4' };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  let opts = { tempo: 'calm', music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, sim = null, simKey = '', dealKey = '', tile = 40, msg = null, keepNote = false;
+  let opts = { tempo: 'calm', music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, sim = null, simKey = '', dealKey = '', tile = 40, msg = null, noteOff = null; // yürümeye başlayınca açıklama kapanır: alçak ekranda İpucu yeniden görünür
   const pairs = [];
   try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-ayar')) || {}); } catch { /* depolama kapalı olabilir */ }
   const ses = window.KE_SES($('caption'), { right: t('cap.right'), wrong: t('cap.wrong'), splash: t('cap.splash'), lens: t('cap.lens'), win: t('cap.win') });
@@ -72,19 +72,19 @@
   function say(kind, text) { msg = { kind, text }; refresh(); }
 
   // --- yön: kaydırma, düğme, dokunma, klavye
-  function steer(d) { if (!playing() || paused || !sim) return; if (msg) { msg = null; refresh(); } sim.press(d); ses.run(true); }
+  function steer(d) { if (!playing() || paused || !sim) return; sim.press(d); ses.run(true); if (msg || (sim.moving && K.S.note !== noteOff)) { msg = null; if (sim.moving) noteOff = K.S.note; refresh(); } }
   const pad = $('pad'), padB = {};
   for (const d of ['up', 'left', 'right', 'down']) { const b = padB[d] = btn(pad, null, undefined, d, t('dir.' + d)); b.innerHTML = icon(d); b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); steer(d); }); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(n, () => b.classList.remove('on')); b.addEventListener('click', (e) => { if (e.detail === 0) steer(d); }); }
   const mid = btn(pad, null, t('mid.stop'), 'mid'); mid.addEventListener('click', () => { if (!playing() || !sim) return; if (sim.facing) sim.bite(); else sim.halt(); });
   let drag = null, swiped = 0;
   $('world').addEventListener('pointerdown', (e) => { ses.run(true); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; });
   addEventListener('pointermove', (e) => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return; const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; if (drag.dir !== d) steer(d); drag.dir = d; drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; });
-  const drop = (e) => { if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (d.moved) { swiped = performance.now(); return; } if (e.type === 'pointerup' && playing() && !e.target.closest?.('button')) { const r = $('words').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / tile), y = Math.floor((e.clientY - r.top) / tile); const c = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]].map(([a, b]) => ({ x: x + a, y: y + b })).find((q) => sim.walk(q.x, q.y)); if (c) { msg = null; sim.travel(c); refresh(); } } };
+  const drop = (e) => { if (!drag || drag.id !== e.pointerId) return; const d = drag; drag = null; if (d.moved) { swiped = performance.now(); return; } if (e.type === 'pointerup' && playing() && !e.target.closest?.('button')) { const r = $('words').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / tile), y = Math.floor((e.clientY - r.top) / tile); const c = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0]].map(([a, b]) => ({ x: x + a, y: y + b })).find((q) => sim.walk(q.x, q.y)); if (c) { msg = null; if (sim.travel(c)) noteOff = K.S.note; refresh(); } } };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ga-action]'); if (!b || performance.now() - swiped < 80) return; const id = b.dataset.gaAction, n = Number(id.split('-')[1]); ses.run(true);
     if (!fast && playing() && sim) {
-      msg = null;
+      msg = null; if (/^(word|blot|lens)/.test(id)) noteOff = K.S.note;
       if (id.startsWith('word-')) { const w = sim.words.find((x) => x.i === n); if (w && sim.travel(w)) return refresh(); }
       if (id === 'lens' && sim.lens && sim.travel(sim.lens)) return refresh();
       if (id.startsWith('blot-') && sim.chase(n)) return refresh();
@@ -107,7 +107,7 @@
     rich($('sentence'), c ? sentence(c.item, w && help ? w : c.t) : ''); $('sentence').classList.toggle('try', !!(w && help));
     for (const e of $('words').querySelectorAll('.word')) { const n = e.textContent, on = !!w && n === w; e.classList.toggle('near', on); e.classList.toggle('low', on && f.dir === 'down'); if (S.tried.includes(n)) { e.classList.add('off'); delete e.dataset.gaAction; } }
     const band = $('band'), goal = $('goal'); let text, cls = '';
-    if (S.note) { text = noteText(S.note); cls = 'bad note'; } else if (w) { text = t(f.kind === 'blot' ? 'face.blot' : help ? 'face.try' : 'face.word', { w }); cls = 'facing'; } else if (msg) { text = msg.text; cls = msg.kind; } else if (S.hint && c) { text = t('hint.text', { h: R.HINT[c.item] }); }
+    if (S.note && S.note !== noteOff && !w) { text = noteText(S.note); cls = 'bad note'; } else if (w) { text = t(f.kind === 'blot' ? 'face.blot' : help ? 'face.try' : 'face.word', { w }); cls = 'facing'; } else if (msg) { text = msg.text; cls = msg.kind; } else if (S.hint && c) { text = t('hint.text', { h: R.HINT[c.item] }); }
     else text = c ? t(S.step === 'syn' ? (S.li === 0 ? 'goal.first' : lv.blots && S.ti === 0 ? 'goal.blots' : 'goal.syn') : 'goal.' + S.step, { t: c.t }) : t(S.step === 'end' ? 'goal.end' : S.li0 + 1 < lv.intro ? 'goal.lesson' : 'goal.enter');
     fill(goal, text); band.className = cls;
     const h = $('hint'); h.hidden = !L.has('hint') || S.step === 'lens'; h.textContent = t('hint'); if (h.hidden) delete h.dataset.gaAction; else h.dataset.gaAction = 'hint';

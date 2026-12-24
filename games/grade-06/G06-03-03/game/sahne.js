@@ -59,7 +59,7 @@
         c.strokeStyle = 'rgba(224,160,96,.75)'; c.lineWidth = Math.max(1.5, p * 0.04); const l = !wall(x - 1, y) ? R : 0, r = !wall(x + 1, y) ? R : 0;
         if (!wall(x, y - 1)) { c.beginPath(); c.moveTo(x * p + l, y * p + 1.5); c.lineTo((x + 1) * p - r, y * p + 1.5); c.stroke(); }
       }
-      c.strokeStyle = 'rgba(236,184,108,.55)'; c.lineWidth = Math.max(1.5, p * 0.045); c.beginPath(); c.roundRect(p * 0.14, p * 0.14, w - p * 0.28, h - p * 0.28, p * 0.3); c.stroke(); c.globalCompositeOperation = 'destination-in'; c.beginPath(); c.roundRect(0, 0, w, h, p * 0.4); c.fill(); c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = 'rgba(236,184,108,.55)'; c.lineWidth = Math.max(1.5, p * 0.045); c.beginPath(); c.roundRect(p * 0.14, p * 0.14, w - p * 0.28, h - p * 0.28, p * 0.3); c.stroke(); c.globalCompositeOperation = 'destination-in'; c.fillStyle = '#000'; c.beginPath(); c.roundRect(0, 0, w, h, p * 0.4); c.fill(); c.globalCompositeOperation = 'source-over';
       // Raf üstü süsler: yol üstünde durmaz, yalnız raf hücrelerinde.
       for (const f of flames) f.destroy(); flames = []; const spot = (x, y, n, s, dy = 0) => { const im = src(n), iw = p * s, ih = (im.height / im.width) * iw; c.drawImage(im, (x + 0.5) * p - iw / 2, (y + 0.52 + dy) * p - ih, iw, ih); };
       const deco = walls.filter(([x, y]) => x > 0 && x < sim.W - 1 && y > 1 && y < sim.H - 1 && wall(x - 1, y) && wall(x + 1, y) && !wall(x, y + 1)); let seed = sim.map.slots.length * 7 + 3;
