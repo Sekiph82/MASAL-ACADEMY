@@ -192,7 +192,7 @@
   addEventListener('pagehide', save);
   // Kartlar ilk kez göründüğünde boş kalmasın: bütün görseller baştan yüklenir.
   const warm = [...Object.keys(CARDS), ...Object.keys(T).map((x) => 't-' + x), ...Object.keys(R.HAB), 'buyutec'].map((n) => { const i = new Image(); i.src = `assets/img/${n}.webp`; return i; });
-  await Promise.race([Promise.allSettled(warm.map((i) => i.decode())), new Promise((r) => setTimeout(r, 4000))]);
+  await Promise.race([Promise.allSettled(warm.map((i) => i.decode())), new Promise((r) => setTimeout(r, 1000))]);
   window.__GA__ = api;
   api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
   if (!bridge.embedded && !params.has('seed')) try { restore(JSON.parse(localStorage.getItem(KEY))); } catch { /* kayıt yok */ }
