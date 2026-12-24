@@ -122,12 +122,83 @@
     const d = shuffle(s, decoys(v));
     while (inCrate(s).length + fresh.length < FILL) fresh.push(d[fresh.length % d.length]);
     for (const t of shuffle(s, fresh)) make(s, t);
+    plan(s);
     if (level(s).help !== 2 && roll(s, 2)) { const g = inCrate(s).filter((x) => x.t === v / 4); if (g.length) g[roll(s, g.length)].gold = true; }
     trim(s);
     s.next = null;
     if (!held(s)) deal(s);
     else { if (held(s).t === v) { s.items = s.items.filter((x) => !x.held); deal(s); } else s.next = nextFruit(s); }
   }
+  // Her yeni ya da yeniden dizilen kasada kurulabilir iki halkalı zincir vardır: a ve b eşit çeyrek, c yarım;
+  // görünüm b ile c'yi yan yana koyar. Önce a, sonra b: yeni meyve b'nin yerinde doğar ve c'ye değer.
+  function plan(s) {
+    const v = order(s).v, q = inCrate(s).filter((x) => x.t === v / 4), c = inCrate(s).find((x) => x.t === v / 2);
+    s.deck += 1;
+    if (q.length < 2 || !c) { s.plan = null; return; }
+    const [a, b] = shuffle(s, q).slice(0, 2);
+    s.plan = { a: a.id, b: b.id, c: c.id };
+  }
+  // Model bölümün ilk kasasında zincir gösterilir: [birinci, ikinci] meyve.
+  function guide(s) {
+    const p = s.plan;
+    return s.li === 0 && s.ti === 0 && !s.tries && s.step === 'play' && p && item(s, p.a) && item(s, p.b) && item(s, p.c) ? [p.a, p.b] : null;
+  }
+  // Alt şeritteki cümle. Yanlışın açıklaması her şeyden önce gelir ve ekranda kalır.
+  function message(s) {
+    if (s.note) return { key: 'goal.wrong.' + s.note.type, cls: 'bad' };
+    if (s.praise) return { key: s.last?.gold ? 'goal.gold' : s.praise.type === 'serve' ? 'thanks' : 'goal.good.' + s.praise.type, cls: 'good' };
+    if (s.step === 'basket') return { key: s.scale.length ? 'goal.bell' : 'goal.basket' };
+    if (s.step === 'play') {
+      if (s.cleared?.length) return { key: 'goal.cleared' };
+      if (guide(s)) return { key: s.sel === null ? 'goal.chain1' : 'goal.chain2' };
+      if (s.sel !== null) return { key: s.hint || level(s).help === 2 ? 'goal.partner.help' : 'goal.partner' };
+      return { key: s.li === 0 && !s.right ? 'goal.first' : 'goal.play' };
+    }
+    return { key: s.step === 'end' ? 'goal.end' : s.li0 ? 'goal.lesson2' : 'goal.lesson' };
+  }
+
+  // --- kasa geometrisi (piksel; kural değil, ama tek yerde ve sınanabilir). Koordinatlar kasanın sol üst köşesine göre.
+  const SIZES = [0.9, 1, 1.1];
+  const radius = (x, base) => Math.round(base * SIZES[x.sz]);
+  // Dolu kasada bile yığının üstünde bir meyvelik boşluk kalacak en büyük taban yarıçap.
+  function fit(w, h) {
+    for (let r = 66; r > 40; r--) if (Math.ceil((MAX + 1) / Math.floor(w / (2.15 * r))) * 1.95 * r + 2.2 * r <= h) return r;
+    return 40;
+  }
+  // Alttan yukarı dizilim: planın b ve c meyvesi sol duvarda, yerde, birbirine değerek durur.
+  function layout(list, p, w, h, base) {
+    const first = p ? [p.b, p.c].map((id) => list.find((x) => x.id === id)).filter(Boolean) : [];
+    const rest = list.filter((x) => !first.includes(x) && x.id !== p?.a), last = list.find((x) => x.id === p?.a);
+    const out = {}; let x = 0, row = 0;
+    for (const it of [...first, ...rest, ...(last ? [last] : [])]) {
+      const r = radius(it, base);
+      if (x + 2 * r > w + 0.5) { row += 1; x = row % 2 ? base * 0.5 : 0; }
+      // Plan çiftinin ikincisi, boyları farklı olsa da birinciye tam değer.
+      if (it === first[1]) { const q = out[first[0].id]; x = q.x + 2 * Math.sqrt(q.r * r) - r; }
+      out[it.id] = { x: x + r, y: row ? h - row * 2.05 * base - r : h - r, r };
+      x += 2 * r;
+    }
+    return out;
+  }
+  // x'ten bırakılan r yarıçaplı meyve nerede durur: düşer, değdiklerinden kayar.
+  function land(x, r, others, w, h) {
+    let px = Math.max(r, Math.min(w - r, x)), py = r;
+    for (let i = 0; i < 600; i++) {
+      const ox = px, oy = py; py = Math.min(h - r, py + 3);
+      for (let k = 0; k < 6; k++) {
+        for (const o of others) {
+          let dx = px - o.x, dy = py - o.y; const min = r + o.r; let d = Math.hypot(dx, dy);
+          if (d >= min) continue;
+          if (Math.abs(dx) < 0.5) { dx = o.x > w / 2 ? -0.5 : 0.5; d = Math.hypot(dx, dy); }
+          px = o.x + (dx / d) * min; py = o.y + (dy / d) * min;
+        }
+        px = Math.max(r, Math.min(w - r, px)); py = Math.min(h - r, py);
+      }
+      if (i > 3 && Math.abs(px - ox) < 0.15 && Math.abs(py - oy) < 0.15) break;
+    }
+    return { x: px, y: py };
+  }
+
   // Dolu kasa: manav en son konan, işe yaramayan meyveleri ayırır.
   function trim(s) {
     const crate = inCrate(s);
@@ -161,7 +232,7 @@
   function begin(s, li) {
     const lv = LEVELS[li];
     s.li = li; s.visits[lv.id] = (s.visits[lv.id] || 0) + 1; s.rolls = 0;
-    Object.assign(s, { tasks: [], asked: [], ti: 0, tries: 0, li0: 0, step: 'lesson', items: [], next: null, scale: [], sel: null, born: null, links: [], note: null, praise: null, last: null, cleared: null, hint: 0, hinted: false, missed: false, clean: 0, right: 0, indep: 0, wrong: [], result: null });
+    Object.assign(s, { tasks: [], asked: [], ti: 0, tries: 0, li0: 0, step: 'lesson', items: [], next: null, scale: [], sel: null, born: null, links: [], plan: null, deck: 0, note: null, praise: null, last: null, cleared: null, hint: 0, hinted: false, missed: false, clean: 0, right: 0, indep: 0, wrong: [], result: null });
     open(s); s.step = 'lesson';
     ev(s, 'level_started', { phase: lv.phase });
   }
@@ -252,7 +323,7 @@
   // İki eşit meyve tek meyve olur; yeni meyve `at` olanın yerinde doğar.
   function melt(s, a, b, at) {
     s.items = s.items.filter((x) => x !== a && x !== b);
-    const x = make(s, a.t + b.t);
+    const x = make(s, a.t + b.t, { sz: at.sz });
     s.born = x.id;
     s.links.push({ a: { t: a.t, k: a.k }, b: { t: b.t, k: b.k }, t: x.t });
     s.last = { type: 'merge', ids: [a.id, b.id], at: at.id, born: x.id, chain: s.links.length - 1, gold: !!(a.gold || b.gold) };
@@ -357,7 +428,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, BASKETS, ERROR_TO_LEVEL, FILL, MAX, chainable, say, dec, write, words, fraction, digits, den, fits, twin,
+    LEVELS, BASKETS, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, land, say, dec, write, words, fraction, digits, den, fits, twin,
     init, actions, apply, level, order, item, held, expected, solve, judgeMerge, judgeScale, judgeBasket, taskId,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.ti / level(s).n)) / LEVELS.length)),

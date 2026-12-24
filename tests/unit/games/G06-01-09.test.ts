@@ -185,6 +185,72 @@ describe('Süpermarket: kurallar', () => {
     }
     expect(chains).toBe(seeds.length);
   });
+  it('yanlış tartının açıklaması ekranda kalır: kasa yeniden dizilse de “Kasa doldu” onu ezmez', () => {
+    let overflowed = 0;
+    for (const seed of seeds) for (const li of [0, 1, 2]) {
+      const s = solo(R.init(seed), li);
+      for (let i = 0; i < 40 && s.step !== 'end'; i++) {
+        if (i % 4 === 3) { step(s, 'crate'); continue; }
+        if (s.sel !== null) step(s, 'f-' + s.sel);
+        step(s, 'f-' + s.items[i % s.items.length].id); step(s, 'scale');
+        if (s.cleared?.length) overflowed++;
+        expect(R.message(s)).toEqual({ key: 'goal.wrong.scale', cls: 'bad' });
+      }
+    }
+    expect(overflowed).toBeGreaterThan(50);
+  });
+  // Ekran boyları: 1400×876 ve 1280×560’ta ölçülen kasa.
+  const CRATES = [[566, 768], [542, 454]] as const;
+  const inside = (spots: Record<number, any>) => Object.values(spots);
+  it('dolu kasada yığının üstünde bir meyvelik boşluk kalır; halka bir meyvenin içine düşmez', () => {
+    for (const [w, h] of CRATES) {
+      const base = R.fit(w, h);
+      expect(base).toBeGreaterThanOrEqual(40);
+      for (const seed of seeds) {
+        const s = solo(R.init(seed), 0); for (let i = 0; i < 12; i++) step(s, 'crate');
+        const crate = s.items.filter((x: any) => !x.held), spots = R.layout(crate, s.plan, w, h, base), others = inside(spots), r = R.radius(R.held(s), base);
+        expect(others).toHaveLength(crate.length);
+        for (const o of others) { expect(o.y - o.r).toBeGreaterThanOrEqual(base); expect(o.x + o.r).toBeLessThanOrEqual(w + 0.5); }
+        for (const x of [0, w * 0.25, w * 0.5, w * 0.75, w]) {
+          const at = R.land(x, r, others, w, h);
+          expect(at.x).toBeGreaterThanOrEqual(r); expect(at.x).toBeLessThanOrEqual(w - r); expect(at.y).toBeLessThanOrEqual(h - r);
+          for (const o of others) expect(Math.hypot(at.x - o.x, at.y - o.y)).toBeGreaterThan((r + o.r) * 0.9);
+        }
+      }
+    }
+  });
+  it('her yeni ve yeniden dizilen kasada kurulabilir iki halkalı zincir vardır (200 tohum)', () => {
+    let decks = 0;
+    for (let seed = 1; seed <= 200; seed++) for (const li of [0, 1, 2]) {
+      const s = solo(R.init(seed), li);
+      const check = () => {
+        const [a, b, c] = ['a', 'b', 'c'].map((k) => s.items.find((x: any) => x.id === s.plan?.[k]));
+        expect([a?.t, b?.t, c?.t], `${seed}/${li}`).toEqual([R.order(s).v / 4, R.order(s).v / 4, R.order(s).v / 2]);
+        for (const [w, h] of CRATES) {
+          const base = R.fit(w, h), at = R.layout(s.items.filter((x: any) => !x.held), s.plan, w, h, base);
+          expect(Math.hypot(at[b.id].x - at[c.id].x, at[b.id].y - at[c.id].y)).toBeLessThanOrEqual(at[b.id].r + at[c.id].r + 0.5);
+          expect([at[b.id].y + at[b.id].r, at[c.id].y + at[c.id].r]).toEqual([h, h]);
+        }
+        const trial = JSON.parse(JSON.stringify(s)); step(trial, 'f-' + a.id); step(trial, 'f-' + b.id);
+        const born = trial.items.find((x: any) => x.id === trial.born);
+        expect(born.sz).toBe(b.sz); // yeni meyve ikincinin yerini aynen doldurur, c’ye değmeyi sürdürür
+        expect(R.actions(trial).map((x: any) => x.id)).toContain('chain-' + c.id);
+        decks++;
+      };
+      check();
+      if (s.sel !== null) step(s, 'f-' + s.sel);
+      step(s, 'f-' + s.plan.c); step(s, 'scale'); check(); // yanlış tartı: yeniden dizilen kasa
+      for (let i = 0; i < 40 && s.step === 'play' && s.ti === 0; i++) step(s, R.expected(s));
+      if (s.step === 'play') check(); // sıradaki müşteri
+    }
+    expect(decks).toBeGreaterThan(1500);
+  });
+  it('model bölümün ilk kasasında zincir gösterilir', () => {
+    const s = solo(R.init(5), 0), g = R.guide(s);
+    expect(R.message(s).key).toBe('goal.chain1'); step(s, 'f-' + g[0]); expect(R.message(s).key).toBe('goal.chain2'); step(s, 'f-' + g[1]);
+    expect(R.actions(s).some((a: any) => a.id.startsWith('chain-'))).toBe(true);
+    expect(R.guide(solo(R.init(5), 2))).toBeNull();
+  });
   it('yalnız kasaya bırakmak hiçbir şeyi birleştirmez ve satmaz; dolu kasa oyunu durdurmaz', () => {
     for (const seed of seeds) {
       const s = solo(R.init(seed), 0);

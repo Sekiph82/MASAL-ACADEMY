@@ -62,12 +62,14 @@
       if (n.physical) body(n);
     }
     function body(n) {
-      n.body = sc.matter.add.circle(n.x, n.y, n.r, { restitution: 0.2, friction: 0.6, frictionStatic: 1, frictionAir: 0.03, slop: 0.4, density: 0.002 });
+      n.body = sc.matter.add.circle(n.x, n.y, n.r, { isStatic: !!n.pinned, restitution: 0.2, friction: 0.6, frictionStatic: 1, frictionAir: 0.03, slop: 0.4, density: 0.002 });
       n.body.smNode = n;
       sc.matter.body.setInertia(n.body, Infinity); // meyve yüzü dik durur ve yuvarlanıp kaymaz: etiketi dokunmadan önce yerine oturur
     }
     function unbody(n) { if (n.body) { sc.matter.world.remove(n.body); n.body = null; for (const m of nodes.values()) if (m.body) wake(m.body); } }
     function kill(n) { unbody(n); n.img?.destroy(); n.glow?.destroy(); n.shadow?.destroy(); }
+    // Zincir çifti yerinden oynamaz: üstlerine düşen meyveler onları ayıramaz.
+    function pin(id, on) { const n = nodes.get(id); if (!n || !!n.pinned === on) return; n.pinned = on; if (n.body) { sc.matter.world.remove(n.body); n.body = null; body(n); } }
     function setPhysical(id, on) { const n = nodes.get(id); if (!n || n.physical === on) return; n.physical = on; if (!ready) return; if (on) body(n); else unbody(n); }
     function moveTo(id, x, y, ms = 0, ease = 'Back.easeOut') {
       const n = nodes.get(id); if (!n) return; setPhysical(id, false); n.tween?.stop(); n.tween = null;
@@ -129,7 +131,7 @@
     function set(q, byAuto) { if (q === quality) return; quality = q; if (ready) { if (low() || reduced) air.stop(); else air.start(); draw(); } onQuality(q, byAuto); }
     const game = new Phaser.Game({ type: Phaser.AUTO, parent, width: innerWidth, height: innerHeight, backgroundColor: '#8fc6cf', banner: false, audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, scale: { mode: Phaser.Scale.NONE }, physics: { default: 'matter', matter: { gravity: { y: 1.5 }, enableSleeping: true, debug: false } }, render: { antialias: true }, scene: { preload, create, update } });
     return {
-      nodes, add, remove, moveTo, setPhysical, burst, nudge, toss, touching,
+      nodes, add, remove, moveTo, setPhysical, pin, burst, nudge, toss, touching,
       has: (id) => nodes.has(id), get: (id) => nodes.get(id),
       select(id) { for (const n of nodes.values()) n.sel = n.id === id; },
       resize(rect) { crate = rect; draw(); },

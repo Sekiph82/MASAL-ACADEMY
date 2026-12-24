@@ -5,7 +5,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || fast, KEY = 'supermarket-v1';
   const ICON = { sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11', mute: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5', map: 'M4 6h16M4 12h16M4 18h16', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', listen: 'M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4' };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  let busy = false, chainTimer, opts = { music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, aim = 0.5, aimY = null, drag = null, swallow = -1e4, wipe = true, mood = '', moodTimer, spoken = '';
+  let busy = false, chainTimer, opts = { music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, aim = 0.5, drag = null, swallow = -1e4, wipe = true, mood = '', moodTimer, spoken = '';
   try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-ayar')) || {}); } catch { /* depolama kapalı olabilir */ }
   const ses = window.SM_SES($('caption'), { merge: t('cap.merge'), bounce: t('cap.bounce'), serve: t('cap.serve'), bell: t('cap.bell'), win: t('cap.win'), chain: t('cap.chain') });
   function setMute(v) { muted = !!v; ses.mute(muted); if (muted) window.speechSynthesis?.cancel(); $('mute').innerHTML = icon(muted ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); }
@@ -27,6 +27,7 @@
     const look = (last) => () => {
       if (K.S.born !== born || born === null) { busy = false; return; }
       const next = paused ? null : R.chainable(K.S).find((x) => sahne.touching(born, x.id));
+      if (!next && last) { sahne.pin(born, false); }
       if (next) { busy = false; api.step('chain-' + next.id); if (K.S.born !== null) chain(); }
       else if (last) busy = false; else chainTimer = setTimeout(look(true), 320);
     };
@@ -39,25 +40,34 @@
   const rect = (id) => $(id).getBoundingClientRect();
   const crateRect = () => { const r = rect('crate'); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
   const playing = () => K.S.step === 'play' || K.S.step === 'basket';
-  const rbase = () => { const c = crateRect(); return Math.round(Math.min(72, Math.max(42, Math.sqrt((c.w * c.h) / (18 * 4.3))))); };
+  const rbase = () => { const c = crateRect(); return R.fit(c.w, c.h); };
   // Boy üç çeşittir ve ağırlıktan bağımsızdır.
-  const radius = (x) => Math.round(rbase() * [0.9, 1, 1.1][x.sz]);
-  // Manavın elindeki meyve kasanın manav tarafında bekler; sıradaki onun yanında küçük durur.
-  const handY = () => { const h = rect('hand'); return h.top + h.height / 2 + 12; };
-  const handPos = () => ({ x: crateRect().x + rbase() + 6, y: handY() });
-  const nextPos = () => ({ x: crateRect().x + rbase() * 3 + 66, y: handY() + 8 });
-  // Sabit, üst üste binmeyen dizilim (yeni sipariş, kayıttan dönüş).
-  function slot(i, r) { const c = crateRect(), d = 2 * rbase() + 6, cols = Math.max(1, Math.floor(c.w / d)), row = Math.floor(i / cols), col = i % cols, gap = c.w / cols; return { x: c.x + gap * (col + 0.5) + (row % 2 ? 9 : -9), y: c.y + c.h - 6 - r - row * d * 0.97 }; }
-  function panPos(i, n) { const p = rect('load'), per = 3, row = Math.floor(i / per), inRow = Math.min(per, n - row * per); return { x: p.left + p.width / 2 + ((i % per) - (inRow - 1) / 2) * 104, y: p.bottom - 58 - row * 66 }; }
-  function relayout() { sahne.resize(crateRect()); wipe = true; refresh(); }
+  const radius = (x) => R.radius(x, rbase());
+  // Manavın elindeki ve sıradaki meyve kasanın YANINDA durur; yığınla hiç üst üste binmez.
+  const handPos = () => { const h = rect('hand'); return { x: h.left + h.width / 2, y: h.top + rbase() * 1.25 + 4 }; };
+  const nextPos = () => { const h = rect('hand'); return { x: h.left + h.width / 2, y: h.top + rbase() * 3.3 + 6 }; };
+  const others = (skip) => { const c = crateRect(), out = []; for (const [id, n] of sahne.nodes) if (id !== skip && id !== 'next' && !n.pan && K.S.items.some((x) => x.id === id && !x.held)) out.push({ x: n.x - c.x, y: n.y - c.y, r: n.r }); return out; };
+  // Atılacak meyvenin duracağı yer: ekrandaki halka ve gerçek atış aynı hesabı kullanır.
+  function landing(id, x) { const c = crateRect(), n = sahne.get(id), r = n ? n.r : rbase(), p = R.land(x - c.x, r, others(id), c.w, c.h); return { x: c.x + p.x, y: c.y + p.y, r }; }
+  function ghost() {
+    const g = $('ghost'), h = K.S.step === 'play' && R.held(K.S);
+    g.hidden = !h; if (!h) return;
+    const c = crateRect(), at = landing(h.id, drag && drag.id === h.id && drag.moved ? drag.cx : c.x + aim * c.w);
+    Object.assign(g.style, { width: `${2 * at.r}px`, height: `${2 * at.r}px`, transform: `translate(${Math.round(at.x - at.r)}px, ${Math.round(at.y - at.r)}px)` });
+  }
+  let crateKey = '';
+  function relayout() { const c = crateRect(); crateKey = `${c.x}|${c.y}|${c.w}|${c.h}`; sahne.resize(c); wipe = true; refresh(); }
   addEventListener('resize', () => requestAnimationFrame(relayout));
 
   // --- etiketler
   const tags = new Map();
   const grid = (n) => `<svg class="grid" viewBox="0 0 100 100" role="img" aria-label="${t('h.say', { n })}">${Array.from({ length: 100 }, (_, i) => `<rect x="${Math.floor(i / 10) * 10 + 0.6}" y="${(i % 10) * 10 + 0.6}" width="8.8" height="8.8" fill="${i < n ? '#d9532a' : '#fff'}" stroke="#7b4a1f" stroke-width=".7"/>`).join('')}</svg>`;
   const written = (x) => R.write(x.t, x.k);
-  function label(x) { const s = written(x); return x.k === 'w' ? s.replace(' ', '\n') : s + ' kg'; }
+  // Dar kasada (ya da uzun kesirde) birim alt satıra iner: etiketler komşusunun altında kesilmez.
+  function label(x) { const s = written(x); return x.k === 'w' ? s.replace(' ', '\n') : s + (rbase() < 54 || s.length > 6 ? '\nkg' : ' kg'); }
+  let tick = 0;
   function place() {
+    if (++tick % 8 === 0) ghost();
     for (const [id, e] of tags) {
       const n = sahne.get(id); if (!n) continue; const w = e.offsetWidth, h = e.offsetHeight;
       const x = Math.round(Math.max(0, Math.min(innerWidth - w, n.x - w / 2))), y = Math.round(Math.max(0, Math.min(innerHeight - h, n.y + n.r * 0.36 - h / 2)));
@@ -66,16 +76,30 @@
     }
   }
   function tag(x) {
-    let e = tags.get(x.id); const key = x.t + x.k;
+    let e = tags.get(x.id); const key = x.t + x.k + label(x);
     if (e && e.dataset.key !== key) { e.remove(); e = null; }
     if (!e) {
       e = el($('tags'), 'button', 'tag'); e.type = 'button'; e.dataset.key = key; tags.set(x.id, e);
-      e.textContent = label(x); if (x.k === 'w' || label(x).length > 9) e.classList.add('long');
+      e.textContent = label(x); if (x.k === 'w' || written(x).length > 7) e.classList.add('long');
       e.setAttribute('aria-label', t('fruit', { w: `${written(x)} kg` }));
     }
     return e;
   }
   function dropTag(id) { tags.get(id)?.remove(); tags.delete(id); }
+  // Birleşince önce soru görünür (“0,1 + 0,1 = ?”), cevabı yazan etiket biraz sonra gelir. Birleşmeden önce hiçbir toplam gösterilmez.
+  function ask(link, at, id, n) {
+    if (reduced) return;
+    const chip = el($('fx'), 'div', 'chip', `${n > 1 ? t('chain.combo', { n }) + '\n' : ''}${R.write(link.a.t, link.a.k)} + ${R.write(link.b.t, link.b.k)} = ?`);
+    chip.style.left = `${at.x}px`; chip.style.top = `${at.y - rbase()}px`; setTimeout(() => chip.remove(), 1100);
+    const e = tags.get(id); if (e) { e.classList.add('wait'); setTimeout(() => e.classList.remove('wait'), 700); }
+  }
+  // Tartılan meyve kefenin ÜSTÜNDE, tam görünür.
+  const fruitImg = (p, sp) => { const i = el(p, 'img'); i.src = `assets/img/fruit-${sp}.webp`; i.alt = ''; return i; };
+  function weighed(x) { const box = el($('fx'), 'div', 'weighed'), p = rect('pan'); fruitImg(box, x.sp); el(box, 'b', '', label(x).replace('\n', ' ')); box.style.left = `${p.left + p.width / 2}px`; box.style.top = `${p.top + p.height / 2}px`; setTimeout(() => box.remove(), 1100); }
+  function pan(S) {
+    const box = $('load'), key = S.scale.join(); if (box.dataset.k === key) return; box.dataset.k = key; box.replaceChildren();
+    for (const id of S.scale) { const x = R.item(S, id), b = el(box, 'button', 'part'); b.type = 'button'; b.dataset.gaAction = 'f-' + id; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', t('fruit', { w: `${written(x)} kg` })); fruitImg(b, x.sp); el(b, 'span', '', label(x)); }
+  }
   // Sıradaki meyve: planlamak için görünür, dokunulmaz.
   function nextFruit(S) {
     const n = S.step === 'play' && S.next, key = n ? `${n.t}${n.k}${n.sp}${n.sz}` : '', box = $('next');
@@ -85,46 +109,64 @@
     const p = nextPos();
     if (!node) { node = sahne.add('next', { sp: n.sp, r: Math.round(radius(n) * 0.68), x: p.x, y: p.y, physical: false }); node.key = key; }
     box.replaceChildren(); el(box, 'small', '', t('next')); el(box, 'b', '', label(n));
-    box.style.transform = `translate(${Math.round(p.x + node.r + 6)}px, ${Math.round(p.y - 30)}px)`;
+    box.style.transform = `translate(${Math.round(p.x - box.offsetWidth / 2)}px, ${Math.round(p.y + node.r + 4)}px)`;
   }
 
   // --- kurallar → sahne
+  let shown = new Map(), deck = -1, handled = null;
   function sync() {
     const S = K.S;
-    if (wipe) { sahne.clear(); for (const id of [...tags.keys()]) dropTag(id); wipe = false; }
-    const last = S.last, handId = R.held(S)?.id, born = last?.type === 'merge' ? last : null;
-    const where = born && sahne.get(born.at) ? { x: sahne.get(born.at).x, y: sahne.get(born.at).y } : null;
+    $('app').classList.toggle('basket', !!R.level(S).basket);
+    const c0 = crateRect(); if (`${c0.x}|${c0.y}|${c0.w}|${c0.h}` !== crateKey) { crateKey = `${c0.x}|${c0.y}|${c0.w}|${c0.h}`; sahne.resize(c0); wipe = true; }
+    // Aynı hamle yalnız bir kez canlandırılır (sonraki çizimler onu yinelemez).
+    const last = S.last === handled ? null : S.last; handled = S.last; const handId = R.held(S)?.id, born = last?.type === 'merge' ? last : null;
+    // Yeni sipariş: manav kasayı yeniden dizer.
+    const fresh = wipe || S.deck !== deck; deck = S.deck;
+    if (last?.type === 'serve' || last?.type === 'refuse') for (const id of last.ids) if (shown.has(id) && !R.level(S).basket) weighed(shown.get(id));
+    if (fresh) { sahne.clear(); for (const id of [...tags.keys()]) dropTag(id); wipe = false; }
+    const where = born && sahne.get(born.at) ? { x: sahne.get(born.at).x, y: sahne.get(born.at).y, pinned: sahne.get(born.at).pinned } : null;
     for (const id of [...sahne.nodes.keys()]) {
-      if (id === 'next' || S.items.some((x) => x.id === id)) continue;
+      if (id === 'next' || S.items.some((x) => x.id === id && !S.scale.includes(id))) continue;
       let to = null, ms = 0;
-      if (born?.ids.includes(id) && where) { to = { ...where, grow: 0.6 }; ms = 180; }
+      if (born?.ids.includes(id) && where) { to = { x: where.x, y: where.y, grow: 0.6 }; ms = 180; }
       else if (S.cleared?.includes(id)) { const g = rect('grocer'); to = { x: g.left + g.width / 2, y: g.top + g.height / 2 }; ms = 560; }
-      else if (last?.type === 'serve') { const p = rect('pan'); to = { x: p.left + p.width / 2, y: p.top + p.height / 2 }; ms = 520; }
       sahne.remove(id, to, ms); dropTag(id);
     }
-    let packed = 0;
+    const c = crateRect(), spots = R.layout(S.items.filter((x) => !x.held && !S.scale.includes(x.id)), R.level(S).basket ? null : S.plan, c.w, c.h, rbase());
     for (const x of S.items) {
-      const onPan = S.scale.includes(x.id), r = radius(x), inHand = x.id === handId;
+      if (S.scale.includes(x.id)) continue;
+      const r = radius(x), inHand = x.id === handId;
       let n = sahne.get(x.id);
       if (n && (n.sp !== x.sp || n.r !== r)) { sahne.remove(x.id); n = null; }
       if (!n) {
         if (inHand) sahne.add(x.id, { sp: x.sp, r, ...handPos(), physical: false, fall: true, gold: x.gold });
-        else if (born?.born === x.id && where) { sahne.add(x.id, { sp: x.sp, r, x: where.x, y: where.y - 6, physical: true, pop: true }); sahne.burst(where.x, where.y, x.sp, born.chain > 0 || born.gold); }
-        else sahne.add(x.id, { sp: x.sp, r, ...slot(packed, r), physical: true, gold: x.gold });
+        else if (born?.born === x.id && where) {
+          sahne.add(x.id, { sp: x.sp, r, x: where.x, y: where.y, physical: true, pop: true }); if (where.pinned) sahne.pin(x.id, true);
+          sahne.burst(where.x, where.y, x.sp, born.chain > 0 || born.gold);
+        } else {
+          const p = !fresh && x.at ? x.at : spots[x.id];
+          sahne.add(x.id, { sp: x.sp, r, x: c.x + p.x, y: c.y + p.y, physical: true, gold: x.gold });
+        }
       }
-      if (!inHand) packed++;
       n = sahne.get(x.id);
-      if (onPan) { const p = panPos(S.scale.indexOf(x.id), S.scale.length); n.grow = 0.66; sahne.moveTo(x.id, p.x, p.y, 320); n.pan = true; }
-      else if (inHand) { const h = handPos(); if (!drag || drag.id !== x.id) sahne.moveTo(x.id, h.x, h.y, 0); }
-      else if (n.pan) { n.pan = false; n.grow = 1; const c = crateRect(); sahne.moveTo(x.id, c.x + 70 + ((x.id * 97) % Math.max(1, c.w - 140)), c.y + 20, 0); sahne.setPhysical(x.id, true); }
-      else if (last?.type === 'park' && last.ids.includes(x.id) && !n.physical) { const c = crateRect(), px = c.x + Math.max(n.r, Math.min(c.w - n.r, aim * c.w)); sahne.toss(x.id, px, Math.max(c.y + n.r, Math.min(aimY ?? c.y + 40, c.y + c.h - n.r))); }
-      else if (!n.physical && !n.flying && !(drag && drag.id === x.id)) sahne.setPhysical(x.id, true);
-      const e = tag(x); e.dataset.gaAction = 'f-' + x.id; e.classList.toggle('sel', S.sel === x.id || onPan); e.classList.toggle('gold', !!x.gold); e.setAttribute('aria-pressed', String(S.sel === x.id || onPan));
+      if (inHand) { const h = handPos(); if (!drag || drag.id !== x.id) sahne.moveTo(x.id, h.x, h.y, 0); }
+      else if (last?.type === 'park' && last.ids.includes(x.id) && !n.physical) { const p = landing(x.id, c.x + aim * c.w); sahne.toss(x.id, p.x, p.y); }
+      else if (!n.physical && !n.flying && !(drag && drag.id === x.id)) { const p = spots[x.id]; if (p && (n.x < c.x || n.x > c.x + c.w)) sahne.moveTo(x.id, c.x + p.x, c.y + r, 0); sahne.setPhysical(x.id, true); }
+      const e = tag(x); e.dataset.gaAction = 'f-' + x.id; e.classList.toggle('sel', S.sel === x.id); e.classList.toggle('gold', !!x.gold); e.setAttribute('aria-pressed', String(S.sel === x.id));
     }
+    // Zincir çifti yalnız ikisi de duruyorken sabitlenir.
+    if (fresh && S.plan && !R.level(S).basket) { sahne.pin(S.plan.b, true); sahne.pin(S.plan.c, true); }
+    else if (S.plan && !(R.item(S, S.plan.b) && R.item(S, S.plan.c)) && !born) { sahne.pin(S.plan.b, false); sahne.pin(S.plan.c, false); }
+    if (born && !born.ids.includes(S.plan?.b) && S.plan) sahne.pin(S.plan.c, !!R.item(S, S.plan.b));
+    const g = R.guide(S);
+    for (const [id, e] of tags) { e.classList.toggle('g1', !!g && id === g[0] && S.sel === null); e.classList.toggle('g2', !!g && id === g[1]); }
+    if (born) ask(S.links[S.links.length - 1], where || handPos(), born.born, S.links.length);
+    pan(S);
+    shown = new Map(S.items.map((x) => [x.id, { t: x.t, k: x.k, sp: x.sp }]));
     sahne.select(S.sel);
     nextFruit(S);
     if (last?.type === 'bounce') { sahne.nudge(...last.ids); for (const id of last.ids) { const e = tags.get(id); if (e) { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); setTimeout(() => e.classList.remove('bad'), 700); } } }
-    place();
+    place(); ghost();
   }
 
   // --- yazı tahtası: basamak tablosu
@@ -184,13 +226,7 @@
     // Terazi yalnız tartıldıktan sonra rakam gösterir (önizleme yok).
     const rd = $('reading'); rd.style.right = lv.basket ? '126px' : '8px'; rd.textContent = S.note?.type === 'sum' ? `${R.dec(S.note.total)} kg` : S.note?.type === 'scale' ? `${R.dec(S.note.a.t)} kg` : S.praise?.b ? `${R.dec(S.praise.b.t)} kg ✓` : t('reading.wait');
     const h = $('hint'); h.hidden = !L.has('hint'); h.textContent = t('hint'); if (h.hidden) delete h.dataset.gaAction; else h.dataset.gaAction = 'hint';
-    let text, cls = '';
-    if (S.note) { text = t('goal.wrong.' + S.note.type); cls = 'bad'; }
-    else if (S.praise) { text = S.praise.type === 'serve' ? t(`cust.${(who + 3) % 4}.thanks`) : t('goal.good.' + S.praise.type); cls = 'good'; }
-    else if (S.step === 'basket') text = t(S.scale.length ? 'goal.bell' : 'goal.basket');
-    else if (S.step === 'play') text = S.sel !== null ? t(S.hint || lv.help === 2 ? 'goal.partner.help' : 'goal.partner') : t(S.li === 0 && !S.right ? 'goal.first' : 'goal.play');
-    else text = t(S.step === 'end' ? 'goal.end' : S.li0 ? 'goal.lesson2' : 'goal.lesson');
-    if (S.last?.gold) text = t('goal.gold'); else if (S.cleared?.length && !S.praise) text = t('goal.cleared');
+    const m = R.message(S), cls = m.cls || '', text = m.key === 'thanks' ? t(`cust.${(who + 3) % 4}.thanks`) : t(m.key);
     $('goal').textContent = text; $('band').className = 'paper ' + cls;
     // Dinle: o anki yönerge, tahtadaki açıklama ve sipariş.
     spoken = [text, ...($('slate').hidden ? [] : [...$('slate').querySelectorAll('h3,p')].map((e) => e.textContent)), o ? t('say.want', { w: o.k === 'h' ? t('h.say', { n: o.v / 10 }) : (o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k) + ' kg') }) : ''].join(' ').trim();
@@ -237,27 +273,31 @@
     if (paused || !playing() || drag) return;
     const tagEl = e.target.closest('.tag'), other = e.target.closest('button') && !tagEl; if (other) return;
     const id = tagEl ? Number(tagEl.dataset.gaAction?.slice(2)) : sahne.hit(e.clientX, e.clientY);
-    drag = { pid: e.pointerId, id: id ?? null, x: e.clientX, y: e.clientY, moved: false };
+    drag = { pid: e.pointerId, id: id ?? null, x: e.clientX, y: e.clientY, cx: e.clientX, moved: false };
   });
   addEventListener('pointermove', (e) => {
     if (!drag || drag.pid !== e.pointerId || drag.id === null || K.S.step !== 'play') return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 24) return;
-    drag.moved = true; sahne.moveTo(drag.id, e.clientX, e.clientY, 0); place();
+    drag.moved = true; drag.cx = e.clientX; sahne.moveTo(drag.id, e.clientX, e.clientY, 0); place(); ghost();
   });
   addEventListener('pointerup', (e) => {
     if (!drag || drag.pid !== e.pointerId) return; const d = drag; drag = null; const x = e.clientX, y = e.clientY;
     if (d.moved) {
       swallow = performance.now(); const target = actionAt(x, y, d.id), hand = R.held(K.S)?.id === d.id;
       if (target) { if (K.S.sel !== d.id) { if (K.S.sel !== null) act('f-' + K.S.sel); act('f-' + d.id); } act(target); }
-      else if (hand && inCrate(x, y)) { const c = crateRect(); aim = (x - c.x) / c.w; aimY = y; act('crate'); }
+      else if (hand && inCrate(x, y)) { const c = crateRect(); aim = (x - c.x) / c.w; act('crate'); }
       refresh(); return;
     }
     if (d.id !== null) { swallow = performance.now(); act('f-' + d.id); }
-    else if ((inCrate(x, y) || (y > rect('hand').top && y < crateRect().y + 4 && x > crateRect().x && x < crateRect().x + crateRect().w)) && legal().has('crate')) { const c = crateRect(); aim = (x - c.x) / c.w; aimY = Math.max(y, c.y + 30); act('crate'); }
+    // Boş yere (yığının üstü her zaman boştur) ilk dokunuş halkayı oraya götürür; halkaya yine dokununca atılır.
+    else if (inCrate(x, y) && legal().has('crate')) {
+      const c = crateRect(), at = landing(R.held(K.S).id, c.x + aim * c.w), to = landing(R.held(K.S).id, x);
+      if (Math.abs(to.x - at.x) < at.r * 0.8) act('crate'); else { aim = (x - c.x) / c.w; ghost(); ses.play('pick'); }
+    }
   });
   addEventListener('pointercancel', () => { drag = null; refresh(); });
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ga-action]'); if (!b || (b.classList.contains('tag') && performance.now() - swallow < 400)) return; if (b.id === 'park') { aim = 0.5; aimY = null; } act(b.dataset.gaAction);
+    const b = e.target.closest('[data-ga-action]'); if (!b || (b.classList.contains('tag') && performance.now() - swallow < 400)) return; act(b.dataset.gaAction);
   });
 
   // --- çekirdek olayları
