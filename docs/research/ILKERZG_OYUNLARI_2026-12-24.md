@@ -21,18 +21,18 @@ Sahibin kararı: Latent Legends uyarlanacak. Yapımı bu incelemeden sonra başl
 | | Latent Legends | Cabsolutely |
 |---|---|---|
 | Kurulum | Gerekmiyor, düz JavaScript | Bağımlılıklar betikler kapalı kuruldu, derlendi, 22 testin 22'si geçti* |
-| İndirme | Açılış 24–25 MB, bir maç sonunda 38 MB (tablet için küçültülmüş çizimlerle); depo 136 MB | **186,5 MB**, tek şehir modeli 92,6 MB |
+| İndirme | Açılış 24–25 MB, bir maç sonunda 38–42 MB (tablet için küçültülmüş çizimlerle); depo 136 MB | **186,5 MB**, tek şehir modeli 92,6 MB |
 | Açılış | Birkaç saniye | 74 ve 161 saniye |
-| Hız | Maçta saniyede 8–55 kare | Saniyede 2–6 kare; en düşük kalitede de 4–6 |
+| Hız | Maçta saniyede 8–61 kare | Saniyede 2–6 kare; en düşük kalitede de 4–6 |
 | Bellek (yalnız JavaScript) | Düşük | Yaklaşık 1,2 GB |
-| Dokunma | Düğmeler dokunuşla çalıştı. Kart **sürükleme** dokunuşla 12 denemenin 12'sinde başarısız oldu | Sürüş için dokunmatik düğme yok, klavye şart |
-| Ne oynadım | 1400×876'da bir maç sonuna kadar; kart süremediğim için kaybettim. 1280×560'ta 4 tur | İki boyutta yolcu aldım, haritayı açtım; hız düşük olduğu için yolcuyu varış yerine ulaştıramadım |
+| Dokunma | Düğmeler dokunuşla çalıştı. Kart **sürükleme** dokunuşla 13 denemenin 13'ünde başarısız oldu; dokun-dokun çalıştı | Sürüş için dokunmatik düğme yok, klavye şart |
+| Ne oynadım | 1400×876'da bir maç sonuna kadar; kart süremediğim için kaybettim. 1280×560'ta dokun-dokun ile bir maç kazandım | İki boyutta yolcu aldım, haritayı açtım; hız düşük olduğu için yolcuyu varış yerine ulaştıramadım |
 
 \* Önce iki hata çıktı. Nedeni Windows'un satır sonlarını değiştirmesiydi; düzeltince geçti.
 
 Geliştirici de belgesinde klavye gerektiğini, yalnız dokunmayla oynamanın doğrulanmadığını yazıyor. Kendi ölçümünde bir karede ortalama 8,5 milyon üçgen çiziliyor; bu, tablet için çok ağır.
 
-Latent Legends'ta sürüklemenin olası nedeni: sayfa, dokunma hareketini tarayıcıya bırakıyor (`touch-action` ayarı hiç yok). Karta dokunup sonra yere dokunma yolu kodda var; bunu ayrıca denemeyi sıraya aldım.
+Latent Legends'ta sürüklemenin nedenini ölçtüm: tarayıcı dokunma hareketini kendine alıp sürüklemeyi iptal ediyor (`pointercancel`); sayfada `touch-action` ayarı yok. Önce karta, sonra yere **dokunma** yolu ise çalıştı: 10 denemenin 9'unda kart oynandı ve maçı kazandım.
 
 ---
 
