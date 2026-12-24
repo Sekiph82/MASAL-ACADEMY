@@ -53,7 +53,10 @@
       "size": 1,
       "surface": "Karasal",
       "moon": "Uydusuz",
-      "ring": "Halkasız"
+      "ring": "Halkasız",
+      "light": 3,
+      "diameter": 4900,
+      "fact": "Güneş gören yüzü 430 °C’a ısınır, gecesi −180 °C’a düşer. Isıyı tutacak kalın bir atmosferi yok."
     },
     {
       "name": "Venüs",
@@ -62,7 +65,10 @@
       "size": 3,
       "surface": "Karasal",
       "moon": "Uydusuz",
-      "ring": "Halkasız"
+      "ring": "Halkasız",
+      "light": 6,
+      "diameter": 12100,
+      "fact": "Güneş’e Merkür’den uzak olduğu hâlde ondan sıcaktır. Kalın atmosferi ısıyı tutar."
     },
     {
       "name": "Dünya",
@@ -71,7 +77,10 @@
       "size": 4,
       "surface": "Karasal",
       "moon": "Uydulu",
-      "ring": "Halkasız"
+      "ring": "Halkasız",
+      "light": 8,
+      "diameter": 12800,
+      "fact": "Yüzeyinde sıvı su denizleri olduğunu bildiğimiz tek gezegen."
     },
     {
       "name": "Mars",
@@ -80,7 +89,10 @@
       "size": 2,
       "surface": "Karasal",
       "moon": "Uydulu",
-      "ring": "Halkasız"
+      "ring": "Halkasız",
+      "light": 13,
+      "diameter": 6800,
+      "fact": "Kırmızı rengi toprağındaki demir pasından gelir."
     },
     {
       "name": "Jüpiter",
@@ -89,7 +101,10 @@
       "size": 8,
       "surface": "Gazsal",
       "moon": "Uydulu",
-      "ring": "Halkalı"
+      "ring": "Halkalı",
+      "light": 43,
+      "diameter": 143000,
+      "fact": "Büyük Kırmızı Leke, Dünya’dan daha geniş bir fırtınadır."
     },
     {
       "name": "Satürn",
@@ -98,7 +113,10 @@
       "size": 7,
       "surface": "Gazsal",
       "moon": "Uydulu",
-      "ring": "Halkalı"
+      "ring": "Halkalı",
+      "light": 80,
+      "diameter": 120500,
+      "fact": "Halkaları tek parça değildir. Sayısız buz ve kaya parçasından oluşur."
     },
     {
       "name": "Uranüs",
@@ -107,7 +125,10 @@
       "size": 6,
       "surface": "Gazsal",
       "moon": "Uydulu",
-      "ring": "Halkalı"
+      "ring": "Halkalı",
+      "light": 160,
+      "diameter": 51100,
+      "fact": "Neredeyse yan yatmış durumda döner. Bu yüzden ince halkaları da dik görünür."
     },
     {
       "name": "Neptün",
@@ -116,7 +137,10 @@
       "size": 5,
       "surface": "Gazsal",
       "moon": "Uydulu",
-      "ring": "Halkalı"
+      "ring": "Halkalı",
+      "light": 250,
+      "diameter": 49500,
+      "fact": "Güneş ışığı buraya yaklaşık dört saatte ulaşır. Gezegenlerdeki en hızlı rüzgârlardan bazıları buradadır."
     }
   ],
   "repairs": {

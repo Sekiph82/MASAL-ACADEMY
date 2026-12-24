@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,existsSync,readdirSync} from 'node:fs';
 import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
 const base=resolve(import.meta.dirname,'..','game'),url='http://127.0.0.1:46531/index.html';
-const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.ogg':'audio/ogg'};
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.ogg':'audio/ogg','.webp':'image/webp'};
 const server=createServer((req,res)=>{
  // Local fixture mirrors the Academy Workbox extension list, deliberately excluding GLB.
  if(req.url==='/offline-worker.js'){
@@ -62,7 +62,7 @@ async function test(width,height,id,fallback=false){
    await page.evaluate(()=>{for(const a of window.__GA__.structureWitness().routes[0].actions)window.__GA__.step(a);});
    assert((await read()).done);await browser.close();console.log('WebGL disabled • won');return;
  }
- await tap('launch');await settle(2850);await shot('02-probe');
+ await tap('launch');await settle(6000);await shot('02-probe');
  const soundStarts=await page.evaluate(()=>window.soundStarts);
  assert(soundStarts>0,'Expected local audio after touch');
  await page.locator('#mute').tap();await settle(160);
@@ -71,7 +71,7 @@ async function test(width,height,id,fallback=false){
  assert.equal(await page.evaluate(()=>window.soundStarts),atMute,'Mute should prevent new audio sources');
  await page.locator('#mute').tap();
  await drag('ship',3);assert.deepEqual((await read()).route,[3]);
- await tap('dial-right');await tap('dial-right');await tap('launch');await settle(1850);
+ await tap('tool-moon');await tap('launch');await settle(6500);
  assert.equal((await read()).err,'E_MOON');await shot('03-mismatch');
  if(quick){await browser.close();return;}
  await settle(300);const prev=await read();

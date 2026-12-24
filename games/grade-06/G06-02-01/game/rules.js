@@ -13,7 +13,7 @@
    const q=task(s),demo=s.li===0;
    Object.assign(s,{step:exam(s)?'paper':'plan',order:q.planets.slice(),route:demo?q.answer.slice():[],
      sensor:demo?'surface':null,selected:null,pair:[],prediction:null,err:null,attempted:false,
-     dirty:false,help:false,hint:demo?3:s.li===1?2:0,repair:null,moved:false});
+     dirty:false,help:false,hint:demo?3:s.li===1?2:0,repair:null,moved:false,find:null});
  }
  function enter(s,i){
    s.li=i;s.ti=0;s.done=false;s.queue=[];s.unlocked=Math.max(s.unlocked,i);
@@ -25,7 +25,7 @@
    s.round=[]; begin(s);emit(s,'level_started',{phase:level(s).phase});
  }
  function init(seed=1){
-   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,events:[],records:[],network:[]};
+   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,events:[],records:[],network:[],log:[],find:null};
    enter(s,0);return s;
  }
  function jumpTo(s,i){
@@ -52,8 +52,9 @@
  function assess(s,predict){
    const q=task(s),prefix=predict?'claim-':'proof-';
    s.err=null;
-   check(s,prefix+'model',(q.group?s.route:s.order).join('.'),outcome(s)?null:'E_'+q.metric.toUpperCase());
+   // An unrelated tool cannot confirm or refute the claim, so it is reported first.
    check(s,prefix+'method',s.sensor,s.sensor===q.metric?null:'E_METHOD');
+   check(s,prefix+'model',(q.group?s.route:s.order).join('.'),outcome(s)?null:'E_'+q.metric.toUpperCase());
    if(!predict&&!exam(s))check(s,'proof-pair',s.pair.join('.'),pairValid(s)?null:'E_PAIR');
    if(s.err&&!exam(s))s.hint=Math.max(s.hint,1);
  }
@@ -64,7 +65,7 @@
    if(s.step==='linked')ids.push('next');
    else if(demo)ids.push(s.step==='plan'?'launch':'confirm');
    else {
-     ids.push('dial-left','dial-right');
+     for(const m of metrics)if(m!==s.sensor)ids.push('tool-'+m);
      for(const p of s.order)ids.push('body-'+p);
      if(s.step==='scan'||s.step==='wire')ids.push(s.step==='wire'?'edit':'wire');
      const ready=s.sensor&&(q.group?s.route.length:s.moved)&&s.selected===null;
@@ -101,9 +102,8 @@
    if(!actions(s).some(x=>x.id===k)||k==='listen')return;
    if(k==='next'){finish(s);return;}
    if(k==='hint'){s.help=true;s.hint=Math.max(1,s.hint);emit(s,'hint_used',{taskId:q.id,hintLevel:s.hint});return;}
-   if(k.startsWith('dial')){
-     const d=k==='dial-left'?-1:1;
-     s.sensor=metrics[(s.sensor?metrics.indexOf(s.sensor)+d+5:d===1?0:4)%5];
+   if(k.startsWith('tool-')){
+     s.sensor=k.slice(5);
      s.pair=[];s.err=null;return;
    }
    if(k==='edit'||k==='wire'){
@@ -132,19 +132,34 @@
    }
    if(k==='confirm'){
      assess(s,false);s.attempted=true;
-     if(!s.err)s.step='linked';
+     if(!s.err){
+       s.step='linked';
+       if(!exam(s)){
+         // Each repaired relay adds one planet to the captain's log.
+         s.find=q.planets.find(p=>!s.log.includes(p))??q.planets[0];
+         if(!s.log.includes(s.find))s.log.push(s.find);
+       }
+     }
      else if(!exam(s)){s.pair=[];s.step=s.err==='E_PAIR'?'wire':'scan';}
    }
+ }
+ // What the instruments showed about the first planet (or pair) that contradicts the model.
+ function clue(s){
+   const q=task(s);
+   if(q.group){
+     const wrong=q.planets.filter(i=>s.route.includes(i)!==q.answer.includes(i)),p=wrong.find(i=>s.route.includes(i))??wrong[0];
+     return p===undefined?null:{p,chosen:s.route.includes(p)};
+   }
+   const key=q.metric==='size'?'diameter':'light';
+   const i=s.order.findIndex((p,n)=>n&&planets[s.order[n-1]][key]>planets[p][key]);
+   return i<0?null:{a:s.order[i-1],b:s.order[i]};
  }
  function expected(s){
    if(s.done)return null;
    if(s.step==='linked')return 'next';
    if(s.li===0)return s.step==='plan'?'launch':'confirm';
    const q=task(s);
-   if(s.sensor!==q.metric){
-     const i=metrics.indexOf(s.sensor),j=metrics.indexOf(q.metric);
-     return (i<0?j<=2:(j-i+5)%5<=2)?'dial-right':'dial-left';
-   }
+   if(s.sensor!==q.metric)return 'tool-'+q.metric;
    if(s.step==='wire'){
      if(!outcome(s))return 'edit';
      if(pairValid(s))return 'confirm';
@@ -166,7 +181,7 @@
  function tags(s,a){
    if(a.idle||a.id==='hint')return [];
    const q=task(s),k=a.id;
-   const key=k.startsWith('dial')||s.step==='wire'?3:q.group?1:2;
+   const key=k.startsWith('tool-')||s.step==='wire'?3:q.group?1:2;
    let ok=k===expected(s);
    if(k==='launch'||k==='confirm')ok=outcome(s)&&s.sensor===q.metric&&(k==='launch'||exam(s)||pairValid(s));
    if(k.startsWith('body-')){
@@ -178,7 +193,7 @@
    }
    return ['K'+key+':'+(ok?'follow':'violate')];
  }
- window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,pairValid,
+ window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,pairValid,clue,
    goodActions:s=>new Set([expected(s)]),status:s=>s.done?'won':'playing',
    step:s=>({kind:s.step+(task(s).group?'-route':'-swap')}),
    progress:s=>s.done?1:(s.li+(s.ti+(s.step==='linked'?1:s.prediction?.5:0))/s.queue.length)/LEVELS.length};

@@ -4,11 +4,24 @@
 
 **İlk dakika.** Mars'a uç. Ada'nın kayaç yüzey iddiası ve gerekçesi önce görünür. Geminin yay çizerek sonda bırakışını, Mars ve Jüpiter ölçümlerini karşılaştır. Bir sonraki sektörde görev değişir. Bu kez görünür halka ya da büyüklük seni yanıltabilir.
 
-**30 saniyelik döngü.** Hedefleri işaretleyerek gerçek bir rota çiz veya hatalı maketleri birbirine sürükleyerek yer değiştir. Gerekçe kartını tarayıcıyı çevirerek oluştur. Uçuş ilk modeli kilitler. Turuncu tahmin izi, tarama dalgaları ve gerçek veriyi yan yana gör. Veriye göre düzeni ve ölçütü değiştirebilirsin. Karşılaştırma kablosunu iki farklı örnek arasına ger. Uyumlu ölçümde ağ yanar, uyumsuzlukta hatalı bağlantının nedeni görünür. İki hedefe art arda dokunmak sürükleme ile eşdeğer. Rota sırası grup üyeliğini etkilemez.
+**30 saniyelik döngü (sürüm 2, 24 Aralık 2026).** Gezegenleri rotaya al ya da maketleri birbirinin üstüne sürükleyerek sırala. Raftan bir ölçüm aracını gemiye yükle ve uçuşu başlat. Kıvılcım üç gezegenin yanından geçer, sonuçlar birer saniye arayla gezegenin üstünde görülür. Turuncu kesik iz ilk tahminini gösterir ve yalnız haritayı değiştirdiğinde belirir. Sonra kanıt kablosunu iki karşıt gezegen arasında gerip ağı bağla. Bağlanan her uçuş, keşif günlüğüne bir gezegen ve kısa bir bilgi ekler.
+
+**Beş araç, beş ayrı deney.**
+| Araç | Uzayda ne olur | Kanıt |
+|---|---|---|
+| İniş sondası | Karasal gezegende ayakları üstüne konar, toz kalkar. Gazsal gezegende bulutlara gömülür. | Karasal / Gazsal |
+| Uydu radarı | Halka dalgalar yayılır. Uydu varsa yörüngesiyle ortaya çıkar. | Uydulu / Uydusuz |
+| Halka tarayıcı | Taramadan önce Jüpiter, Uranüs ve Neptün'ün ince halkaları görünmez. Tarama onları açar. | Halkalı / Halkasız |
+| Işık saati | Güneş'ten çıkan dalga gezegenlere sırayla ulaşır. | Yaklaşık dakika |
+| Çap ölçer | Müzede eşit boyda duran maketler gerçek boy oranına geçer. | Yaklaşık km |
+
+Sıra numarası kanıt olarak verilmez. Öğrenci dakika ve çap değerlerini kendisi karşılaştırır. Yanlış araç da çalışır ve kendi sonucunu gösterir, oyun bunun neden yanıt olmadığını söyler.
+
+**Ölçek dürüstlüğü.** Sektör ekranında boyut ve uzaklıkların gerçek oranda olmadığı yazar. Müze ölçümden sonra gerçek boy oranını gösterir. Final haritasındaki "Gerçek uzaklıklar" düğmesi yörüngeleri gerçek orana geçirir ve gezegenlerle Güneş'in büyütüldüğünü belirtir.
 
 **Oturum ve ilerleme.** 5–15 dakika hedefi, süre sınırı yok. Yerel kayıt ve kabuktan faz girişi var. Otomatik ön test ve tam atlama sistemi sonraki aşamada. Uzun döngüde ağın parçaları görünür kalır. Finalde sekiz gezegenli harita çalışır. Yeni tohumla başka üçlüler gelir. Ustalık ile dünya ilerlemesi ayrı.
 
-**Araçlar.** İşaretleme / sınıflama = gezegenin yanına rota feneri, sıralama = üç yörünge arasında farklı maketleri takas, karşılaştırma = ölçüm kanalı + iki noktalı kablo. Eylem, tahmin ve kayıt olayları GAME_CONTRACT v1. Düz sınavda yapılandırılmış ürün. Güneş, Dünya ve Ay hizalama, gölge veya tutulma yok.
+**Araçlar.** İşaretleme / sınıflama = gezegenin yanına rota feneri, sıralama = üç yörünge arasında farklı maketleri takas, karşılaştırma = raftan araç seçimi + iki noktalı kablo. Eylem, tahmin ve kayıt olayları GAME_CONTRACT v1. Düz sınavda yapılandırılmış ürün. Güneş, Dünya ve Ay hizalama, gölge veya tutulma yok.
 
 **Fazlar.** SPEC L01–07 sırası. Modelde Ada örnek kurar (3), rehberlide adım açık (2), kısmi yardımda istenirse ipucu (1), tanıda bozuk düzen (0/1). Bağımsız, transfer ve sınavda yardım 0. Uygulamanın iki temiz bağımsız çözümü öğretmen ölçümünün yerine geçmez.
 

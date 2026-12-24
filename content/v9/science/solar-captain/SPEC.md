@@ -11,7 +11,7 @@ Yerel FEN.pdf (SHA-256 a56aab9c648f8293341be3f70c0b49e644ecb1d56be9fcaa200d6419b
 |113|Her ikisinin öğretim uygulaması|Güneş'e yakınlık, uydu ve halka varlığı, göreli hacim, karasal/gazsal. **Uydu sayısı verilmez.** Mars ile Jüpiter arasında asteroit kuşağı. Modeller karşılaştırılıp düzeltilir. Gök taşı, meteor, meteorit, çukur, Biruni ve grup araştırması tam kapsam için açık.|
 |114|Zenginleştirme|Ölçekli hacim tasarımı ayrıca ele alınır. Sıra modeli eşit aralık veya gerçek çap iddiası taşımaz. Aynı ölçek matematiksel olarak mümkün, tablet görünümünde küçük gezegenler seçilemeyecek kadar küçük kalır. Plüton bir cüce gezegen, sekiz gezegene eklenmez. Bu bilgi ölçülmez.|
 
-Güneş yıldızdır, gezegenler Güneş çevresinde, doğal uydular bir gezegen çevresinde dolanır. İnce halkalar şematik vurgulanır. Uranüs ve Neptün buz devidir, programdaki iki sınıflı gösterimde gazsal dış gezegenlerle yer alır. Göreli hacim sırası küçükten büyüğe Merkür, Mars, Venüs, Dünya, Neptün, Uranüs, Satürn, Jüpiter. Hacim sırası ile uzaklık sırasının aynı olmadığı iki ters çiftle sınanır. Sonda bir veri simülasyonu. Sayfadaki program ölçütlerini kullanır, tek tek gezegen verilerinin ayrıca öğretmen ve bilimsel kaynak kontrolü açık.
+Güneş yıldızdır, gezegenler Güneş çevresinde, doğal uydular bir gezegen çevresinde dolanır. İnce halkalar şematik vurgulanır. Uranüs ve Neptün buz devidir, programdaki iki sınıflı gösterimde gazsal dış gezegenlerle yer alır. Göreli hacim sırası küçükten büyüğe Merkür, Mars, Venüs, Dünya, Neptün, Uranüs, Satürn, Jüpiter. Hacim sırası ile uzaklık sırasının aynı olmadığı iki ters çiftle sınanır. Ekranda sıra numarası yerine yaklaşık ölçüm gösterilir: ışığın Güneş'ten ulaşma süresi 3, 6, 8, 13, 43, 80, 160, 250 dakika (ortalama uzaklık × 8,317 dk/AB, yuvarlanmış) ve çap 4.900, 12.100, 12.800, 6.800, 143.000, 120.500, 51.100, 49.500 km (ekvator çapı, yuvarlanmış). Sayılar ezber hedefi değildir, yalnız karşılaştırma kanıtıdır. Her gezegenin günlük bilgisi tasks.json içindeki fact alanındadır, ölçülmez ve öğretmen kontrolü bekler. Sonda bir veri simülasyonu. Sayfadaki program ölçütlerini kullanır, tek tek gezegen verilerinin ayrıca öğretmen ve bilimsel kaynak kontrolü açık.
 
 ## 2. Dilim ve onarım
 
@@ -32,9 +32,9 @@ Tek macera kökü L01. Sözleşme için fazların ayrı girişleri aşağıda. V
 |E_SURFACE|İniş izi kesilir. Gazsal devlerde ayak basılacak katı yüzey yok.|L01|
 |E_MOON|Kesik iletişim yayı. Uydu gezegen çevresinde dolanır, halka ile aynı değildir.|L02|
 |E_RING|Halka taraması açılır. İnce halkalar uzaktan zor görülür.|L03|
-|E_DISTANCE|Turuncu eski yörünge ile doğru iz ayrılır. Çap uzaklık göstermez.|L04|
-|E_SIZE|Hacim sırası ters uçları gösterir. Uzaklık arttıkça gezegen büyümez.|L04|
-|E_METHOD|Yanlış kanalda sinyal çatallanır. Ölçütle uyuşmayan veri gerekçe olamaz.|L01|
+|E_DISTANCE|Işık daha yakına konan gezegene daha geç ulaşır. Çap uzaklık göstermez.|L04|
+|E_SIZE|Maketler gerçek boy oranına geçer. Uzaklık arttıkça gezegen büyümez.|L04|
+|E_METHOD|Yanlış araç kendi sonucunu gösterir. Sorulan özelliği ölçmeyen veri gerekçe olamaz.|L01|
 |E_PAIR|Aynı gruba dönen bağlantı. Ayırıcı iki kayıt gerekir.|L02|
 
 Hata anında yerinde onarım, ardından farklı üçlü ile tekrar ölçüm. Her hatalı veya yardımlı ana görev için farklı bir üçlüyle bir ek görev verilir. Onarım varyantı sonsuz tekrar üretmez. Hatalı veya yardımlı turda ustalık yok. Ustalık yalnız L05'te iki temiz görevle. İleri ölçümler ve gecikmeli tekrar öğretmen incelemesine açık.

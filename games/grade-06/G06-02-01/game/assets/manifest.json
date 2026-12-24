@@ -12,7 +12,7 @@
         "seed": 6101,
         "recipeSha256": "63809b318649e03152f7caa8c454f42c6a6578bb013cfdbf4df9bc54a0db319b",
         "sha256": "adde99f87e6656cf337d22830a74d4e91a8c01978e7f94486af2db995d19bd55",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 7285
     },
@@ -29,7 +29,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "0d4cff5e945c1e58",
         "sha256": "6ee40c73373b1f66f47b9fa3c054d19c76aaaf2a4eb00b16368863e24c9b8d88",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 16509
     },
@@ -46,7 +46,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "fd785badf0477c5f",
         "sha256": "887478fbe33530cdc2f73d736bb5144619d592b483b7f135c89bba4a88d145be",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 6931
     },
@@ -63,7 +63,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "a41554fb06ef7224",
         "sha256": "48baa840bd3026a5acf06925be06f1e0f21d9577f9bfd85ca4ea6374b5e66a95",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 19993
     },
@@ -80,7 +80,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "cf0abc7f17e1120d",
         "sha256": "5a8840d34c716a2ae5adf226a8704f1e2d3b2dffb62717c116c1a36d2d34bd76",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 64892
     },
@@ -97,7 +97,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "3ef572a85809f0f0",
         "sha256": "d945483a8f0b729de212e488d398df97cbc3cf250cc704553e63518a76ed1aeb",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 13821
     },
@@ -114,7 +114,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "d6b7a69c2a9e3010",
         "sha256": "2cc2aee96e4b03c48d1a769b0afef9791d9f19b096df7891ab43401d2f923cdb",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 1542
     },
@@ -131,7 +131,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "d6b7a69c2a9e3010",
         "sha256": "6e292be62b4a6a3ba47c0c593eab020a46b18ea40982affed6c2cddbaff4d508",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 1531
     },
@@ -148,7 +148,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "d6b7a69c2a9e3010",
         "sha256": "4761a19b7ab97cb8700f4dd354de73d4849ebdc5de0bd0ef1f4aa2400d6eb343",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 1551
     },
@@ -165,7 +165,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "442906b21f044e35",
         "sha256": "5a1fa6261d3ede596bdac8efa62bd1767c8dc3a92d680bb7abb38da3e0f35e5c",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 7815
     },
@@ -182,7 +182,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "b96b92b8f7b34073",
         "sha256": "2bbc333eccde3d8f880127a921e6478f0d5d62bd6d2e696d55ef99d54eaba02c",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 3095
     },
@@ -199,7 +199,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "b96b92b8f7b34073",
         "sha256": "cedc3207b5f457cb6173f9d053e78bfc995f71bca14624734c8a5c93cb07e551",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 3109
     },
@@ -216,7 +216,7 @@
         "tool": "masal-sfx 0.1",
         "recipe": "b96b92b8f7b34073",
         "sha256": "4f63b9d8712ca4e64a7f9dc74de07f21cf8c9f41f10704c111391c980ce339f8",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 3082
     },
@@ -229,10 +229,10 @@
         "author": "Kenney + Solar Captain",
         "license": "CC0-1.0",
         "derivation": "Identical GLB bytes for Workbox. See model entries.",
-        "sha256": "c1d2ac6c8676237e910e94bdbe765dcbf1d87afd3b2f0a122f477bcdd60b99b2",
-        "at": "2026-12-20"
+        "sha256": "c670bc3cee39d0cb9eff8074dd8c492656d1ee2ada8a76883f33440121e6bf95",
+        "at": "2026-12-24"
       },
-      "bytes": 1662685
+      "bytes": 323525
     },
     {
       "path": "models/character-female-c.glb",
@@ -261,41 +261,11 @@
         "url": "../../tools/sculpt.py",
         "license": "CC0-1.0",
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
+        "generatorSha256": "8cbf910850b0e0e1f912daa0c54b6e0ddc7b7dbee5c0cae4b52768be03de72d4",
         "sha256": "fc6d28fdda2ee4833d430fba4ce656db80d4df7c203244a6cde59034bb76e8c3",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 40232
-    },
-    {
-      "path": "models/earth.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "a6e27c58a94dbb9106c9771a05e84e23687cad0e1a6b39ecada644219581c38c",
-        "at": "2026-12-20"
-      },
-      "bytes": 104676
-    },
-    {
-      "path": "models/jupiter.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "5bbb8afc8dc5f1ac2f8cd6962c48234ddcee08d8885957386263b4dd9524ad6a",
-        "at": "2026-12-20"
-      },
-      "bytes": 112456
     },
     {
       "path": "models/kivilcim.glb",
@@ -306,56 +276,11 @@
         "url": "../../tools/sculpt.py",
         "license": "CC0-1.0",
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
+        "generatorSha256": "8cbf910850b0e0e1f912daa0c54b6e0ddc7b7dbee5c0cae4b52768be03de72d4",
         "sha256": "c669fdee1feae6cdcecd16800eb0f7df19bd9de973d426276e6247a6ea4a221b",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 28884
-    },
-    {
-      "path": "models/mars.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "dbfeaa64dea9ab98d02015ef5454b1fb9badf25bc664e345950cd96527100f73",
-        "at": "2026-12-20"
-      },
-      "bytes": 104676
-    },
-    {
-      "path": "models/mercury.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "a7b5bea570c004968b2f8f2e097f4228ed6bb3ac4bcd93793a39e3bde2734e12",
-        "at": "2026-12-20"
-      },
-      "bytes": 104680
-    },
-    {
-      "path": "models/neptune.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "f660824df400b0240e6c7ccc64b16c62337a95764d59df6b3c34eff3f1be3e45",
-        "at": "2026-12-20"
-      },
-      "bytes": 112456
     },
     {
       "path": "models/probe.glb",
@@ -366,71 +291,11 @@
         "url": "../../tools/sculpt.py",
         "license": "CC0-1.0",
         "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
+        "generatorSha256": "8cbf910850b0e0e1f912daa0c54b6e0ddc7b7dbee5c0cae4b52768be03de72d4",
         "sha256": "663c1a376a5655dbef2e341a3297913e2458fed3abd80f69d8f303881a5623fd",
-        "at": "2026-12-20"
+        "at": "2026-12-24"
       },
       "bytes": 25772
-    },
-    {
-      "path": "models/saturn.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "b1524b54b331c2154d335ab3c2de8fcca0adcede39438b15a168f676aff6d6e4",
-        "at": "2026-12-20"
-      },
-      "bytes": 143532
-    },
-    {
-      "path": "models/sun.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "25ab7152571feb71cb37f21f6e347f26398b21cfcf4b0c22e930c5c436286d2e",
-        "at": "2026-12-20"
-      },
-      "bytes": 104676
-    },
-    {
-      "path": "models/uranus.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "503f28c764614dac06612c7b8732abeef295020401d028d9e1713f6a88ee4c10",
-        "at": "2026-12-20"
-      },
-      "bytes": 112456
-    },
-    {
-      "path": "models/venus.glb",
-      "kind": "model",
-      "source": {
-        "kind": "original",
-        "author": "Solar Captain",
-        "url": "../../tools/sculpt.py",
-        "license": "CC0-1.0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "generatorSha256": "8ad8705540fb7b3cef5ace852938a639023ed8ed0d8c097de48781a0ddc2c21a",
-        "sha256": "83a27af3334365eee35023697216dd4fc241f712793977ad072db9d435cd3320",
-        "at": "2026-12-20"
-      },
-      "bytes": 104676
     },
     {
       "path": "style-flat-vector/OFL.txt",
@@ -470,6 +335,171 @@
         "at": "2026-12-19T14:46:07.662Z"
       },
       "bytes": 12672
+    },
+    {
+      "path": "textures/earth.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "353b6d59d2c91474be29a0a39fccde529878694b779fdb8ec4ae3a9832f84d2c",
+        "at": "2026-12-24"
+      },
+      "bytes": 53506
+    },
+    {
+      "path": "textures/jupiter.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "b1d3b38fb4460f88fb9765c74c618b2a96a4045d8a1f66d5c205750d0eba1250",
+        "at": "2026-12-24"
+      },
+      "bytes": 31022
+    },
+    {
+      "path": "textures/mars.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "9f4ccf7ba93d298abe72f37f3fcf9fda3ac35d8a03bc0598b5240adc2d44daec",
+        "at": "2026-12-24"
+      },
+      "bytes": 43400
+    },
+    {
+      "path": "textures/mercury.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "666cbcd43ea59aeb755e4aa1607c7cac9d1d917286f494a0cab95314a1d1dfc5",
+        "at": "2026-12-24"
+      },
+      "bytes": 34730
+    },
+    {
+      "path": "textures/nebula.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "9368805f4d3f9ad1c9fb257f7802a1781d4b5b787a8fb2829d08e75be981d5ec",
+        "at": "2026-12-24"
+      },
+      "bytes": 19586
+    },
+    {
+      "path": "textures/neptune.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "22e5fd28a173ebe7bc335998cb2005a58aaa689c868ec2a73e55b78f8ceb826b",
+        "at": "2026-12-24"
+      },
+      "bytes": 15046
+    },
+    {
+      "path": "textures/saturn-ring.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "5f04051285a4398a141d8d5908767124a7d0ab34f79c9ea86022bd148da2acbd",
+        "at": "2026-12-24"
+      },
+      "bytes": 1018
+    },
+    {
+      "path": "textures/saturn.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "012a6df15105d84a5b2f630d86a30aa9c6088639e1b95c0ce63f49603eae3270",
+        "at": "2026-12-24"
+      },
+      "bytes": 14820
+    },
+    {
+      "path": "textures/sun.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "9e1fa3815850f11d78805413d5e8d4a323552ba24f153a2703e73ff9e90dcc8f",
+        "at": "2026-12-24"
+      },
+      "bytes": 83728
+    },
+    {
+      "path": "textures/uranus.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "e7478cd9e673579828f46ea899daa35a5ebe587964240159fd06b00df640efe1",
+        "at": "2026-12-24"
+      },
+      "bytes": 5162
+    },
+    {
+      "path": "textures/venus.webp",
+      "kind": "texture",
+      "source": {
+        "kind": "original",
+        "author": "Solar Captain",
+        "url": "../../tools/textures.py",
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "generatorSha256": "227ab79487ec1050d004b271ff8ef9d227a08a21963626e0671be367dc62eac4",
+        "sha256": "8fc9c10686352062b5635030f812c8c56b80e3d7fa4f5ac568b26b3d2172e412",
+        "at": "2026-12-24"
+      },
+      "bytes": 26374
     },
     {
       "path": "three/LICENSE",

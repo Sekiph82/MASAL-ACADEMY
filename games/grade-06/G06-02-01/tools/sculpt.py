@@ -33,38 +33,6 @@ def ring(r,w,y,col,tilt=.0,n=72):
     for j in range(n):
         a,b=2*pi*j/n,2*pi*(j+1)/n
         facet([p(a,r),p(a,w),p(b,w),p(b,r)],col)
-def globe(name,palette):
-    # Uneven latitude bands, drifting storms, polar caps, terrain and impact basins.
-    pal=palette.split()
-    craters=[(rng.uniform(-pi,pi),rng.uniform(-1.3,1.3),rng.uniform(.09,.33)) for i in range(29)]
-    def relief(a,b):
-        w=sin(a*3+sin(5*b))+cos(7*b+2*sin(2*a))+.52*sin(9*a+4*b)+.32*cos(16*b-7*a)
-        d=min(sqrt(((a-x)*cos(b))**2+(b-y)**2)/r for x,y,r in craters)
-        return w,d
-    def vertex(i,j):
-        a=i*2*pi/40-pi; b=j*pi/24-pi/2
-        w,d=relief(a,b)
-        if name in ('jupiter','venus','saturn','neptune','uranus'):b+=.033*sin(4*a+3*b)*cos(b)
-        r=1+(.012*w-.035*(d<.8) if name in ('mars','mercury') else .004*w)
-        return r*cos(a)*cos(b),r*sin(b),r*sin(a)*cos(b)
-    for i in range(40):
-        for j in range(24):
-            a=(i+.5)*pi/20-pi;b=(j+.5)*pi/24-pi/2; w,d=relief(a,b)
-            k=int((w+3)*.77)
-            if name=='earth':k=4 if abs(b)>1.2 or w>2.52 else 3 if w>1.24 else 2 if w>.3 else 1 if w>-.62 else 0
-            if name in ('mercury','mars'):k=4 if abs(b)>1.3 else 0 if d<.8 else 3 if d<1 else 1+int(w>0)
-            if name in ('jupiter','saturn','venus','uranus','neptune'):
-                k=[1,2,1,2,3,2,1,3,3,1,0,2,3,3,2,0,1,3,2,3,1,2,1,1][j]
-                if name=='jupiter' and ((a-1.16)/.42)**2+((b+.32)/.16)**2<1:k=4
-            poly=[vertex(i,j),vertex(i,j+1),vertex(i+1,j+1),vertex(i+1,j)]
-            facet(poly,pal[max(0,min(4,k))],rng.uniform(.90,1.09))
-    if name=='saturn':
-        for a,b,c in [(1.21,1.32,'b08267'),(1.34,1.65,'ffdb96'),(1.67,1.72,'fff5d8'),(1.8,1.93,'c89167'),(1.95,2,'ffe6c1')]:ring(a,b,0,c,.36)
-    if name in ('uranus','neptune','jupiter'):ring(1.31,1.325,0,'9bbad6',1.34 if name=='uranus' else .22)
-    save(name)
-for name,col in dict(sun='ff8223 ffa023 ffc23c ffdb54 fff8ac',mercury='685974 8f8193 bfb1b1 dcd2ca a39291',
- venus='bb6232 e69048 ffb563 ffde96 fff0bc',earth='1151b5 1587ed 36b78e 98da75 ffffff',mars='8f3322 d5502e ef7240 f69656 ffe7dc',
- jupiter='ae5537 dd8656 f6b574 ffe0aa c54727',saturn='b87849 e4a756 fad187 ffe9b8 fff0c3',uranus='3dc3cd 5fd4d8 7adee4 94eafa b3f6f9',neptune='2237ab 2753cb 3171ee 569bfd 96c6ff').items():globe(name,col)
 def loft(sections,palette,axis=2,n=8):
     prev=None
     for k,(z,x,y,a,b) in enumerate(sections):
