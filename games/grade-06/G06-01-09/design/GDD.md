@@ -38,3 +38,12 @@ Korunan: kasaya düşen yuvarlak meyveler, Matter fiziği, yuvarlanma ve sıkı�
 
 ## Kapsam sınırı
 Hedef yalnız MAT.6.1.5. MAT.6.1.7'ye yalnız değinilir (ikiye katlama ve sepet toplamı); karşılandığı iddia edilmez. Karşılaştırma (Sayı Gezgini), kesir işlemleri (Pizza), ölçme problemleri (Pastane), yüzde (İndirim Avcısı) burada yok.
+
+## Tur 5 tasarım notu (beşinci incelemeden sonra)
+
+- **Basamak devri.** On sepet eklendi; çözüm iki meyvedir ve en az bir basamak 10’u geçer (0,06 + 0,04 = 0,10). Akşam pazarının 2. ve 4. sepeti bunlardan seçilir; her kasada tek çözüm vardır.
+  Kapsam notu: MAT.6.1.5 “Ondalık gösterimdeki basamak değerlerini onluk, yüzlük, binlik kesirlerle ilişkilendirerek açıklar.” On yüzde birliğin bir onda birlik etmesi bu ilişkinin içindedir; devirli toplama ise araçtır ve MAT.6.1.7’ye yaklaşır. Kazanım kanıtı sayılıp sayılmayacağı öğretmen incelemesine bırakıldı.
+- **Sondan başa düşünme.** İlk müşteriden sonra manav “X lazım, hangi iki eş meyve X yapar?” diye sesli düşünür; 2. bölümde yalnız ilk müşteride ve ipucundan sonra, kısa biçimde.
+- **İki bölüm farklı.** 2. bölümde aileler u, u, 2u, 4u basamaklıdır: üç birleşmelik zincir kurulabilir ve pazara fener asılır. Zincir ağırlıkla yürür; atış yeri zinciri değiştirmez.
+- **Toplam sorusu.** İki birleşmede bir, üç etiketli seçmeli soru çıkar (en çok 8 sn; başka yere dokununca kapanır, puanı etkilemez). Sipariş ağırlığı doğunca sorulmaz, balon boşalmaz.
+- **Tepsi** beş meyve alır. **1. bölümde** aynı yazılışlı iki meyve bulunmaz.
