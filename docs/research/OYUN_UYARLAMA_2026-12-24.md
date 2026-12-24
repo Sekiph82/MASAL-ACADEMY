@@ -7,6 +7,8 @@ Yalnız başlanmamış oyunlarımıza eşlendi. Konu kodları `docs/GAME_CURRICU
 **Ne kadar bakıldı**
 - Tarayıcıda açılıp ekranı görüldü: GameZone'dan 25, TomMalbran'dan 4 oyun. Çoğunda yalnız ilk ekran ya da birkaç saniyelik oynanış; baştan sona oynanmadı.
 - Kodu okundu: Super Mario Run (ana sınıflar).
+- İkinci turda açılıp görüldü: gokayfem'in Waldo, Aerie, Hanamori ve Gardens oyunları, REA'nın 10 örneği. Canyon City ekran görüntüsü vermedi, matematik haritası yükleme ekranında kaldı.
+- OpenGame'in 6 örneği: afiş, açıklama ve oyunu üreten istek metni. Dosyaları toplam 676 MB olduğu için indirilmedi.
 - OhMyGame'in 18 oyunu: kapak, açıklama ve lisans kaydı; derlenmedi. (Önceki raporda 9 yazıyordu, doğrusu 18.)
 - Çevrimdışı oyun paketi: yalnız oyun listesi. Dosyalar indirilmedi, çünkü lisans yok.
 
@@ -81,21 +83,102 @@ Yalnız başlanmamış oyunlarımıza eşlendi. Konu kodları `docs/GAME_CURRICU
 
 reference-to-game'in 4 oyunu da listededir: Jellyworks → Renk Sihirbazı (08-01), Petal Pals → Wildlife Explorer (04-16), Jungle Jetboat → Harita Kaptanı (05-08), Sunshine Train → Siber Dedektif (07-05, silahsız).
 
-## 4. Almadıklarımız
+## 4. Depo depo kalan oyunlar
+
+### gokayfem (6 depo)
+
+| Oyun | Ne gördüm | Bizde | Bilgi hareketi nasıl değiştirir | İzin |
+|---|---|---|---|---|
+| **Aerie** | Kuş sırtında 7 bölgede uçuş, dokunmatik düğmeli, çok güzel | **Coğrafya Kâşifi** (05-10, yeryüzü şekilleri) | "Rüzgârı arkana al, vadiyi izle, platonun kenarına kon." Doğru şekli tanımadan rota bulunmaz | Lisans yok: izin alınmalı ya da sıfırdan |
+| **Hanamori** | Kahraman + kule savunma, dokunmatik, 6 bölüm | **Elektrik Dedektifi** (02-22, iletken/yalıtkan) | Fener kuleleri yalnız iletken yolla beslenir; yalıtkan kahramanı korur. Savaş yerine karanlığı dağıtma | Lisans yok |
+| **Free Will Gardens** | 70 küçük insan; her biri neden öyle davrandığını söylüyor | **Olay Zinciri** (03-07, neden-sonuç) | Birini izle, davranışının nedenini bul, bir nedeni değiştirip sonucu tahmin et | Lisans yok, yalnız derlenmiş hâli var |
+| **Waldo Stripes** | 10.700 kişilik sahil kasabası | **Kim Kimdir?** (03-15) | Aranan kişi resimle değil, metindeki betimlemeyle verilir | **MIT**; kişi sayısı azaltılmalı, karakter değişmeli |
+| Chained Canyon City | Sonsuz şehir görüntüsü, oyun değil | 3D Sokak (08-03) için derinlik fikri | — | Lisans yok |
+| OpenAI Math Explained | Üniversite düzeyi matematik haritası | Yok | Yalnız "15 saniyelik anlatım" biçimi işe yarar | Lisans yok |
+
+Aerie, Hanamori ve Gardens görsel olarak listedeki en iyiler. Sahibi aynı kişi; tek bir izin mesajı üçünü de açabilir.
+
+### REA Games (10 örnek, MIT, tek HTML dosyası, "own art")
+
+| Oyun | Bizde | Bilgi hareketi nasıl değiştirir |
+|---|---|---|
+| **2048** | **Hazine Paylaşımı** (01-05, ortak bölenler) | Aynı sayılar değil, **ortak böleni olanlar** birleşir: 12 ile 18 → 6 |
+| **Snake** | **Sözcük Şehri** (03-13, isim çekim ekleri) | Baş bir isim; yalnız cümleye uyan eki yerse uzar |
+| **Bricks** | **Işık Dedektifi** (02-12, yansıma) | Top ışın, raket düz ayna: gelme açısı = yansıma açısı |
+| **Blocks** | **Şekil Atölyesi** (01-16, dörtgenler) | Boşluğun açısı ve köşegen bilgisine uyan parça oturur |
+| **Mines / Cruel Mines** | **Şans Laboratuvarı** (01-23, deneysel olasılık) | Kaz, kaydet, sıklığa bakıp nereyi kazacağını seç |
+| Canvas Bird | Ses Laboratuvarı (09-05, nefes) | Uzun ve kısa nefesle yükselip alçalma; mikrofon kullanılmaz |
+| Dino, Rocks, Paddles | Zayıf | Refleks oyunu; öğretecek hareket yok |
+
+### OpenGame (6 örnek)
+
+| Örnek | Bizde | Not |
+|---|---|---|
+| Harry Potter: Arithmancy Academy | **Bilgi Hazinesi** (06-10, genel tekrar) | Doğru cevap kartı oynatıyor; senin ekran görüntündeki fikre en yakın örnek. Dünya ve ad değişir |
+| K.O.F. Celestial Showdown | **Matematik Adası** (01-24, genel tekrar) | Bilgi düellosu; hız yarışı çıkar, sırayla oynanır |
+| Hajimi Defense | — | Kule savunmayı Monster Challenge zaten karşılıyor |
+| Marvel, Star Wars, Squid Game | — | Dövüş ve silah ağırlıklı |
+
+Asıl değer: Apache-2.0 platform, üstten bakış, ızgara bulmaca ve kule savunma **şablonları**. Asal Gezegen'in platform motoru için denenebilir; henüz çalıştırılmadı.
+
+### OhMyGame (18 oyunun yukarıda geçmeyenleri)
+
+| Oyun | Bizde | Not |
+|---|---|---|
+| BrowserQuest | Bozkır Macerası (05-05) | Keşif ve görev yapısı uygun; MPL kodda değişiklikler açık kalmalı |
+| Life Restart | Zaman Makinesi (05-04) | Seçim ve dönem yapısı; metinler baştan |
+| Last Bus | Karar Yolculuğu (06-08) | Dallanan hikâye; yetişkin teması çıkar |
+| Chess 3D | — | Ders bağı zayıf |
+| Ember Route, Kuzushi, Operation Ironhold, Voxel Vanguard | — | Savaş ağırlıklı |
+
+### TomMalbran (7 oyun, MIT)
+
+Pac-Man → Kelime Eşleştirme; Puzzle (yapboz) → **Sanat Müzesi** (08-07, eseri birleştir, müze türüne yerleştir). Snake ve Tetris REA satırlarıyla aynı. Defender, Bounce ve Spider için gerek görmedim.
+
+### GameZone (737 kayıt) ve çevrimdışı paket (352 oyun)
+
+Tek tek oynanmadı; adları oynanış ailelerine ayrıldı. GameZone'dan 25 oyun açıldı ve çoğu basit öğrenci projesi çıktı. Fikirleri değerli, kod ve çizimleri genelde değil.
+
+| Aile | Örnekler | Bizde |
+|---|---|---|
+| Koşu ve platform | Mario, Sonic, Vex, OvO, Fancy Pants, Dadish | Asal Gezegen, Time Traveller |
+| Yukarı tırmanma | Doodle Jump, Icy Tower | Sayı Gezgini |
+| İki kahraman | Fireboy & Watergirl 1–4 | Buz Krallığı |
+| İp ve fizik | Cut the Rope, Snail Bob, Red Ball | Kelime Fabrikası |
+| Yemek hazırlama | Papa's serisi, Cooking Challenge | Restaurant Manager |
+| Araç geliştirme | Learn to Fly, Hill Climb, Earn to Die | Roket Mühendisi, Yarış Mühendisi |
+| Birleştirme | Little Alchemy 2, Candy Crush | Atom Atölyesi (02-15): tanecikleri ısıtıp aralığını değiştir; Kristal Madeni |
+| Blok yuvarlama | Bloxorz | Robot Labirenti |
+| Kazı | Motherload, Noob Miner | Kaynak Yöneticisi |
+| Hayvan eğitme | Duck Life 1–5 | Hareket Hazırlığı |
+| Ritim | Geometry Dash, Friday Night Funkin' | Ritim Ustası |
+| Kelime | Wordle, Hangman, Word Search | Word Factory (04-17): harf değil, ipucundan sözcük |
+| Kaçış odası | Escape Room, Riddle School | Mesaj Dedektifi (03-06): her kilit bir örtük anlam |
+| Kule savunma | Bloons TD, Plants vs. Zombies | Monster Challenge (yapıldı) |
+
+### Realtime Multiplayer in HTML5 (MIT, 2020)
+
+Bir oyun değil, iki karenin sunucu üzerinden birlikte hareket ettiği ders örneği. Çalıştırmadım, kodunu ve açıklamasını okudum. Sürekli sunucu ve çocuklar arası bağlantı ister; şimdi almıyoruz. Aynı heyecan **tek tablette iki çocuk** ile kurulabilir: Matematik Adası düellosu ve Buz Krallığı'nın iki kahramanı.
+
+### Awesome REA Games
+
+İçinde oyun yok, yalnız bağlantı listesi (Zelda, Pokémon, GTA vb.). Oyun dosyaları telifli. Fikir olarak: Pokémon Snap → Wildlife Explorer; Animal Crossing → İyilik Şehri (06-07); Theme Hospital → Vücut Kontrolü (02-11).
+
+## 5. Almadıklarımız
 
 - **12 yaşa uygun değil:** FNAF, Granny, Happy Wheels, Murder, Bank Robbery, Operation Ironhold ve benzeri korku, kan, silah oyunları.
 - **Kumar:** Black Jack, Roulette, Slot, Poker.
-- **Öğretecek hareketi zayıf:** tıklama oyunları, 2048, yılan, taş-kâğıt-makas, XOX, satranç (iyi oyun ama derslerimizle bağı zayıf).
+- **Öğretecek hareketi zayıf:** tıklama oyunları, taş-kâğıt-makas, XOX, satranç (iyi oyun ama derslerimizle bağı zayıf).
 - **Teknik olarak uymaz:** GTA, Zelda, Mario 64 yeniden derlemeleri; OpenTTD; terminal ya da sunucu isteyenler.
 
-## 5. Çizim değiştirmek neyi çözer, neyi çözmez
+## 6. Çizim değiştirmek neyi çözer, neyi çözmez
 
 - Oynanış fikri kullanılabilir. Karakter, düşman, arka plan yanında **ses, müzik, yazı tipi, oyun adı ve bölüm haritaları** da değişmelidir.
 - Kod ayrı konudur: lisanssız oyunun kodu alınmaz, oyun sıfırdan yazılır. Cut the Rope, Fireboy ve çevrimdışı paketin tamamı böyledir.
 - GameZone'un Apache-2.0 lisansı, içindeki Mario, Sonic, Pac-Man gibi başkasına ait çizimleri serbest yapmaz.
 - Bu, teknik lisans okumasıdır; hukuki görüş değildir.
 
-## 6. Önerilen sıra
+## 7. Önerilen sıra
 
 1. **Asal Gezegen** (Mario): en tanıdık oynanış, en temiz öğretim.
 2. **Karanlık Şehir** (Circuit Craftsman): kod ve çizim hazır, en az iş.
@@ -104,3 +187,7 @@ reference-to-game'in 4 oyunu da listededir: Jellyworks → Renk Sihirbazı (08-0
 5. **Buz Krallığı** (Ateş ve Su)
 
 Ardından reference-to-game'in dört oyunu. Her biri v0.3 hattından tek tek geçer: ilk dilim, erken inceleme (≥70), sonra içerik.
+
+## 8. Kendi çizim denemem
+
+`games/grade-06/G06-01-11/art`: Sayı Gezgini için 15 çizim ve 3 arka plan, Codex olmadan, elle yazılmış SVG. Toplam 95 KB, her boyutta net. Oyun henüz yok. Yapraklar değerlerinin gerçek yüksekliğinde durur; bağımsız bölümlerde saptaki sayılar gizlenmelidir, yoksa yükseklik cevabı ele verir.

@@ -51,4 +51,4 @@ Aynı düzen ve oynanış, özgün çizim ve adlarla yapıldı: `games/grade-06/
 
 ## 5. Önerilen sıra
 
-`docs/research/OYUN_UYARLAMA_2026-12-24.md` §6.
+`docs/research/OYUN_UYARLAMA_2026-12-24.md` §7.

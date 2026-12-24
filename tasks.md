@@ -198,4 +198,5 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 - M09-T05 (todo): Jungle Jetboat Jump (MIT kod) → G06-05-08 Harita Kaptanı; dokunmatik kontrol + varlıklar.
 - M09-T06 (todo): Sunshine Train Battle (MIT kod) → G06-07-05 Siber Dedektif; silahsız, dokunmatik + varlıklar.
 - M09-T07 (done): Mario ve diğer depo oyunlarının uyarlama incelemesi: docs/research/OYUN_UYARLAMA_2026-12-24.md.
+- M09-T09 (done): Sayı Gezgini (G06-01-11) görsel denemesi: Codex'siz, elle yazılmış 18 SVG; oyun değil.
 - M09-T08 (owner approval): Mario → G06-01-04 Asal Gezegen ilk dilimi; ardından Karanlık Şehir, Kelime Eşleştirme, Kelime Fabrikası, Buz Krallığı.
