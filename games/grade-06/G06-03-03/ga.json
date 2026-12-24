@@ -1,0 +1,111 @@
+{
+  "id": "g06-03-03",
+  "title": "Kelime Eşleştirme",
+  "tagline": "Gece kütüphanesinde sözcük avı",
+  "knowledgeGoal": "Eş ve zıt anlamlı sözcüğü cümlede yerine koyarak bul.",
+  "genre": "labirent",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "learn"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "kütüphane"
+      ],
+      "goal": [
+        "kartı oku"
+      ],
+      "firstAction": [
+        "devam"
+      ],
+      "confirmed": [
+        "cümlede dene"
+      ],
+      "nextAction": [
+        "devam"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-word",
+        "seed": 1,
+        "prefix": [
+          "learn",
+          "learn",
+          "learn",
+          "learn"
+        ],
+        "action": "word-1"
+      }
+    ]
+  },
+  "art": {
+    "line": "closed"
+  },
+  "life": {
+    "cast": "ensemble"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "cartoon",
+    "stylisation": "Elle boyanmış gece kütüphanesi; ceviz raflar, sıcak lambalar, canlı mürekkep lekeleri.",
+    "palette": [
+      "#0a1128",
+      "#fff3d6",
+      "#ffcf6b",
+      "#7d4c2d",
+      "#9bc53d",
+      "#3ea99c"
+    ],
+    "camera": "Üstten, raf önleri görünen labirent",
+    "conceit": "Kitap kurdu ile mürekkep lekeleri"
+  },
+  "domain": "Türkçe söz varlığı",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

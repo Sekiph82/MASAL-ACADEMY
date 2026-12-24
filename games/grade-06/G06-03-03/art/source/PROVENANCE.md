@@ -1,0 +1,8 @@
+# Görsel kaynakları (2026-12-24)
+
+Bütün resimler bu oyun için Codex ImageGen (ChatGPT oturumu, ücretli API yok) ile üretildi. İstemler: `art/imagegen-1.json`, `art/imagegen-2.json`. Ham çıktılar: `art/drafts/`. Kesim: `art/cut.py` → `game/assets/img/*.webp`; sha256 değerleri `game/assets/manifest.json` içinde.
+
+- worm.png: Kıtır (6 yüz, gövde, kuyruk) · blots.png: Damla, Leke, Kıvrık, Pıtır (uyanık ve şaşkın) · props.png: fener, hokka, masa, mum, yıldız, eğrelti
+- books.png, floor.png, hall.png: raf kitapları, halı, salon · cover.png: kapak (worm.png ve blots.png başvuru verildi)
+
+Phaser "Pacman" örneğinden hiçbir resim, ses, yazı tipi, atlas veya harita alınmadı. Sesler `game/ses.js` içinde WebAudio ile üretilir; ezgi özgündür.

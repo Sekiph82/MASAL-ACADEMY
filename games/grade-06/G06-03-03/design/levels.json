@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-03-03-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "cümlede yerine koyma"
+      ],
+      "goal": "Okuma masası: cümlede dene",
+      "minutes": 1.5
+    },
+    {
+      "id": "G06-03-03-L02",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "yakın anlam eş anlam değildir"
+      ],
+      "goal": "Uyanan lekeler: eş anlamlı",
+      "minutes": 1.5
+    },
+    {
+      "id": "G06-03-03-L03",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "zıt anlam"
+      ],
+      "goal": "Zıtlık feneri: zıt anlamlı",
+      "minutes": 1.5
+    },
+    {
+      "id": "G06-03-03-L04",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [],
+      "goal": "Gece nöbeti: kendi başına",
+      "minutes": 2
+    },
+    {
+      "id": "G06-03-03-L05",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "aynı sözcüğün cümleye göre değişen anlamı"
+      ],
+      "goal": "Aynı sözcük, başka cümle",
+      "minutes": 1.5
+    }
+  ]
+}

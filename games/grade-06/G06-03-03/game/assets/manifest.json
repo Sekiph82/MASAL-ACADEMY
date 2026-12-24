@@ -1,0 +1,406 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "img/head-calm.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "4e487d61a260f788ac8fb429d935683d0fe3bf2f67ad62893efe8388cd13daaf",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/head-bite.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "1f70b189744e90d9e14db1a03e7e124d7632a3de55fb26ad82e8eea58c87f923",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/head-chew.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "f4a7feedb240dc2d3d0a9219d970b9009b32521019a8d0374ecd162d38b857bb",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/head-dizzy.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "6a7f7edbb735db6e2a0defaa5df42a43d55fb2242f2af591f3b953ba164a9dc8",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/head-back.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "fee940ab9f231ea607375e25a19b3eb72e108400330b259e9604523bc9c71dd3",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/head-joy.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "8a899a7f92d72101deaeba0ae517dd8b6e34e3db990b1487918b81cea94f02c5",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/seg.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "ff450e1a57b599678d488f8e82d7d98e9e96983f443e8318d6b650cff5a34221",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/tail.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "f153b18f47c73b4e98a8a35c774f6072d09aeb3345346b722449346d267c15b9",
+    "draft": "art/drafts/worm.png",
+    "draftSha256": "3a1a121246795f87492800df68bf3781a5a9660a365195ff9275794a7f585856"
+   }
+  },
+  {
+   "path": "img/damla.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "77175f764c09bf877f7894f65959e534bdb58a2b8c5a1addeca23d9e4823775a",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/leke.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "da73dd302e007b03aaf060b8931d036fa0e209daf359e34ef0396e517d366525",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/kivrik.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c65174afad62a0006b85b7e15adb21e74790a959ec64088c03b8a4d2615c67eb",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/pitir.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "1424ef035607bdf4fbe0dc21b0c5ca5ab846b5deb7ef7ec112eab3efe728e501",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/damla-s.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "733867c90e3b4444efbb0c15708c78ed0ab1a06d86902e6c0cbdec1665e87204",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/leke-s.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "5b94581606fe73bdc90f1caaa5473b7332e5e942af62200da290abc21bbae427",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/kivrik-s.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "f41993a9be99ceea2c66fce99426f6cd788fe8403689c07220c14c25da47d962",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/pitir-s.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "d617254eef0b1154d52ffd1afd80b8fd1e2e3eb11fd71c9b0a876209a6d1e41b",
+    "draft": "art/drafts/blots.png",
+    "draftSha256": "6d2aade6f23f547a3d8159bf0bf4cefe66064e38fb0557e775e679d306b01c47"
+   }
+  },
+  {
+   "path": "img/lantern.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "08aacb4ee11673ba1c06269b4caca034488106c4e65a7c130c5a73f82ec55912",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/inkwell.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "66e476771695d951caf0e19890075ea81d52808fa6a4b770608e9f3f10a94f33",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/desk.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "f91034bb0bcb3f6bb93d0527424cb8dcdd65b1a2b192c5722c7792744113e24f",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/candle.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "f7083af287dc7bb0bae9dd6fddaf17bffc8a312d351ab40b2bee213b3626c6a5",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/star.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "7b3d7723b18cc8349a6347cf5afc951d8b291fb4dcddd7d9572a3294de223dfd",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/fern.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "e798c303c283bb3e973227e39558c126305cb65c02674226cf179aa9a3faa08c",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "0d7eb73482f2d23917fbe49c84c59c431a80ef4d248bd0da660c8d30a62754cc"
+   }
+  },
+  {
+   "path": "img/hall.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "fd46f81b5a4120d6219f515a096a0fea445fd7a4389e4a1b3ddbcb5bd8aa1c88",
+    "draft": "art/drafts/hall.png",
+    "draftSha256": "c9f840942ee9a8b843bc0d895770859fb15e0986206033c2b66cbd3d94a6cf4a"
+   }
+  },
+  {
+   "path": "img/floor.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "35f8d23b8bbbc99eaf7f8ae8654dab468f555df2af91b7a1168d60e552525ae6",
+    "draft": "art/drafts/floor.png",
+    "draftSha256": "c08ea3a0ee88685bff681b7cb90c35d458e10c4054987eafaf9751b576c372a7"
+   }
+  },
+  {
+   "path": "img/books.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "bf49cf70def6f120db1b3cca1edfc8558c509a84345a2a17277efa8dbda77f25",
+    "draft": "art/drafts/books.png",
+    "draftSha256": "b4e5f2c4b43cd9e55e58fd9fad59458a4305268389b228c496a763e6fb5f74ac"
+   }
+  },
+  {
+   "path": "img/cover.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "65931863911cc4c17625a217ed8e550973f5159246f1b3e3fcddc07623bbc3d0",
+    "draft": "art/drafts/cover.png",
+    "draftSha256": "e471a607114b97791697a346cb50f4ee070931c774b57bdb48bebce3956866c2"
+   }
+  },
+  {
+   "path": "font/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "licenseFile": "font/OFL.txt",
+    "at": "2026-12-14",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+   }
+  },
+  {
+   "path": "font/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "licenseFile": "font/OFL.txt",
+    "at": "2026-12-14",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+   }
+  },
+  {
+   "path": "engine/phaser.min.js",
+   "kind": "engine",
+   "source": {
+    "kind": "reuse",
+    "url": "https://registry.npmjs.org/phaser/-/phaser-4.3.0.tgz",
+    "author": "Richard Davey, Phaser Studio Inc.",
+    "license": "MIT",
+    "licenseFile": "engine/LICENSE.md",
+    "at": "2026-12-24",
+    "version": "4.3.0",
+    "npmIntegrity": "sha512-3/VFxWdV8JAS2CFrvYkvnzVb893g4fKEhFaSpcYCJZ58vxDFYrdVi8/q8dVrI0+bvYON4emLxDf2s0uirufBgQ==",
+    "sha256": "6b0258dbe3caae278134e43b08d69820a9723ab1ae82c4ac365d9b839ad3131c"
+   }
+  },
+  {
+   "path": "../labirent.js",
+   "kind": "code",
+   "source": {
+    "kind": "adapted",
+    "url": "https://github.com/phaserjs/examples",
+    "commit": "2053b039d78d13e71168b3be589287e5631adfe7",
+    "author": "Phaser Studio Inc.",
+    "license": "MIT",
+    "licenseFile": "engine/EXAMPLES-NOTICE.md",
+    "at": "2026-12-24",
+    "from": [
+     "directions.js",
+     "Pacman.js",
+     "Ghost.js",
+     "Game.js",
+     "Maze.js"
+    ],
+    "note": "Yalnız kod. Örneğin görsel, ses, yazı tipi, atlas ve haritası alınmadı.",
+    "sha256": "d4d29e326e86e6013d3ae71148d462d01d95accd680e2bca8d5aa1152f045c32"
+   }
+  }
+ ]
+}
