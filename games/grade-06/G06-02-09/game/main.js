@@ -101,7 +101,7 @@
   function introView(S) {
     const go = act('start', 'go', t('ui.start')); if (S.li === 0 && !S.turn) go.dataset.gaPrompt = 'start';
     return h('section', { class: `card ${S.li ? '' : 'poster'}` }, h('p', { class: 'over' }, `${t('ui.chapter', { n: S.li + 1 })} · ${t(`phase.${R.LEVELS[S.li].phase}`)}`),
-      h('h2', {}, S.li ? t(`story.${S.li}.t`) : t('title')), h('p', { class: 'body' }, t(`story.${S.li}.b`)), h('div', { class: 'row' }, go));
+      h('h2', {}, S.li ? t(`story.${S.li}.t`) : t('title')), h('p', { class: 'body' }, t(`story.${S.li}.b`)), S.li ? null : h('p', { class: 'body aim', 'data-ga-goal': true }, t('story.goal')), h('div', { class: 'row' }, go));
   }
   function endView(S) {
     const r = S.result, L = R.actions(S).map((a) => a.id), row = h('div', { class: 'row' });
@@ -161,7 +161,7 @@
     const card = S.step === 'intro' || S.step === 'end';
     document.body.dataset.step = S.step; document.body.dataset.kind = R.task(S).kind;
     $('level').textContent = `${t('ui.chapter', { n: S.li + 1 })} · ${t(`phase.${R.LEVELS[S.li].phase}`)}`;
-    const goal = $('goal'); goal.hidden = card; goal.textContent = card ? '' : goalText(S);
+    const goal = $('goal'); goal.hidden = card; goal.toggleAttribute('data-ga-goal', !card); goal.textContent = card ? '' : goalText(S);
     ui.replaceChildren(S.step === 'intro' ? introView(S) : S.step === 'end' ? endView(S) : dock(S));
     marks.replaceChildren(...(card ? [] : markViews(S))); tags.replaceChildren(...tagViews(S));
     lines.replaceChildren(...[...marks.children].map(() => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<line/><circle r="6"/>'; return g; }));

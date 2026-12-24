@@ -45,6 +45,7 @@ void main() {
     vec3 lush = folded(uBoya,1.3*band+.2*sin(1.7*q.y),.41*band+.12*u);
     lush = mix(lush,crest,sat(.55*sq(edge)+.2*silk+.25*smoothstep(.7,1.,u)*(o==3. ? 1. : .2)));
     lush = mix(lush,crest*1.15,vein*(.35+.3*fold));
+    if (uBoya.w>.5) { float l=dot(lush,vec3(.3,.55,.15)); lush=mix(lush,vec3(1.25,.9,.06)*(.3+1.15*l),.86); crest=mix(crest,vec3(1.3,1.12,.5),.8); }
     float glow = .24;
     vec3 leafy = mix(vec3(.02,.21,.12),vec3(.25,.62,.2),.4*fold+.45*vein+.2*u);
     if (o<2.5) { lush = leafy; crest = vec3(.5,1.05,.45); glow = .06; }

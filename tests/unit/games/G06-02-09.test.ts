@@ -36,6 +36,13 @@ describe(`${ID} konu bilgisi`, () => {
     }
   });
 
+  it('işaret sayısı doğru türü ele vermez', () => {
+    for (let seed = 1; seed <= 20; seed++) for (const li of [1, 3]) {
+      const S = at(li, seed), marks = R.task(S).flowers.slice(1).map((_: string, i: number) => ids(S).filter((x) => x.startsWith(`al-${i + 1}-`)).map((x) => x.split('-')[2]).join());
+      expect(new Set(marks).size).toBe(1);
+    }
+  });
+
   it('polen başçıktan alınır; tüp yalnız yumurtalıkta döllenmeyle biter', () => {
     const S = at(0); act(S, 'al-1-tepecik'); expect(S.fb.err).toBe('E_PART'); act(S, 'al-1-tac'); expect(S.pollen).toBeNull();
     act(S, 'al-1-bascik'); act(S, 'kon-tepecik');

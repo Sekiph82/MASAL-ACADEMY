@@ -25,7 +25,7 @@ export class Yatak {
     const yarim=new CylinderGeometry(R,R*.86,H,40,1,false,-PI/2,PI) // düz yüzü +z tarafında kesilecek
     yarim.rotateY(PI)
     const y=new Yapi().ekle(yarim,'#6b3f22',.12,[0,H/2,0])
-    const yuz=new BoxGeometry(2*R,H,.05,20,10,1); { const p=yuz.getAttribute('position'); for (let i=0;i<p.count;i++) p.setX(i,p.getX(i)*(1-.3*(.5-p.getY(i)/H)**2.2)) }
+    const yuz=new BoxGeometry(2*R,H,.05,20,10,1); { const p=yuz.getAttribute('position'); for (let i=0;i<p.count;i++) p.setX(i,p.getX(i)*(1-.3*max(0,.5-p.getY(i)/H)**2.2)) }
     y.ekle(yuz,(_x,yy)=>new Color('#7a4a28').lerp(new Color('#3f2417'),.5-yy/H),.12,[0,H/2,.02])
     for (let i=0;i<26;i++) { const a=(i*.618)%1, b=(i*.755)%1; y.top(.03+.035*((i*.37)%1),i%3 ? '#a98463' : '#cbb8a0',[(a-.5)*2.35,.12+b*.85,.045],[1,.8,.5],.4,7) }
     for (let i=0;i<34;i++) { const a=PI*((i*.618)%1), r=R*Math.sqrt((i*.755)%1)*.94; y.top(.05+.05*((i*.41)%1),'#5d3820',[r*cos(a),H,-r*sin(a)],[1,.55,1],.1,7) }
@@ -54,7 +54,7 @@ export class Yatak {
     this.buz=kit.esya(b,{parla:.25,golge:false}); this.buz.mesh.position.set(0,0,-.05)
     const g=new Yapi().top(.25,'#ffb23a',[0,0,0],1,1,20); for (let i=0;i<10;i++) { const a=2*PI*i/10; g.ekle(new ConeGeometry(.06,.2,6),'#ff8a2b',1,[.4*cos(a),.4*sin(a),0],[0,0,a-PI/2]) }
     this.gunes=kit.esya(g,{parla:1.1,golge:false}); this.gunes.mesh.position.set(0,2.95,-.35)
-    const d=new SphereGeometry(1.75,40,22,0,2*PI,0,PI*.62); this.kubbe=kit.esya(new Yapi().ekle(d,'#1c1236',.9,[0,.55,-.1]),{ort:.62}); this.kubbe.mesh.renderOrder=11
+    const d=new SphereGeometry(1.75,40,22,0,2*PI,0,PI*.62); this.kubbe=kit.esya(new Yapi().ekle(d,'#1c1236',.9,[0,.55,-.1]),{ort:.42}); this.kubbe.mesh.renderOrder=11
     const s=new CylinderGeometry(R*.99,R*.88,H+.12,40,1,false,-PI/2,PI); s.rotateY(PI); this.gol=kit.esya(new Yapi().ekle(new BoxGeometry(2*R,H+.16,.03),'#2f8fe0',1.5,[0,H/2+.08,.27]).ekle(s,'#3f9ff0',1.5,[0,H/2+.1,.2]),{ort:.5}); this.gol.mesh.renderOrder=12
     this.tepe.add(this.bulut.mesh,this.gunes.mesh)
     this.root.add(this.tepe,this.buz.mesh,this.kubbe.mesh,this.gol.mesh)
@@ -79,8 +79,8 @@ export class Yatak {
     this.bulut.mesh.scale.setScalar(max(.001,w.su)); this.yagmur.guc.value=w.su; this.yagmur.mesh.visible=w.su>.03
     this.buz.mesh.scale.setScalar(max(.001,1-w.isi)); this.kar.guc.value=1-w.isi; this.kar.mesh.visible=w.isi<.97
     this.gunes.mesh.scale.setScalar(max(.001,w.isik)); this.gunes.mesh.rotation.z=.25*this.zaman; this.isin.guc.value=w.isik; this.isin.mesh.visible=w.isik>.03
-    this.kubbe.mesh.visible=w.isik<.97; this.kubbe.u.uOrt.value=.6*(1-w.isik); this.kubbe.mesh.scale.setScalar(.6+.4*(1-w.isik))
-    this.gol.mesh.visible=batik>.03; this.gol.u.uOrt.value=.5*batik; this.hava.guc.value=w.hava; this.hava.mesh.visible=w.hava>.03
+    this.kubbe.mesh.visible=w.isik<.97; this.kubbe.u.uOrt.value=.4*(1-w.isik); this.kubbe.mesh.scale.setScalar(.6+.4*(1-w.isik))
+    this.gol.mesh.visible=batik>.03; this.gol.u.uOrt.value=.34*batik; this.hava.guc.value=w.hava; this.hava.mesh.visible=w.hava>.03
     const gap=this.hedef-this.buyume
     this.buyume=instant ? this.hedef : Math.abs(gap)<.002 ? this.hedef : this.buyume+Math.sign(gap)*min(Math.abs(gap),dt*(gap>0 ? .36 : 1.4))
     const g=this.buyume, soluk=1-w.isik, up=smooth(.3,.85,g), kok=smooth(.04,.5,g), yap=smooth(.62,1,g)
@@ -88,7 +88,7 @@ export class Yatak {
     // Karanlıkta filiz uzar, incelir, solar; yaprakları küçük kalır.
     const boy=(1.15+.45*soluk)*up
     this.sap.mesh.scale.set(1-.35*soluk,max(.001,boy),1-.35*soluk); this.sap.mesh.visible=up>.01
-    this.sap.u.uTon.value.setRGB(1+.35*soluk,1+.02*soluk,1+.9*soluk)
+    this.sap.u.uTon.value.setRGB(1+.8*soluk,1+.14*soluk,1+.8*soluk); this.sap.u.uParla.value=.35*soluk; this.yaprak.u.uParla.value=.3*soluk
     this.yaprak.mesh.position.set(.02*boy,.66+boy-.02,.1); this.yaprak.mesh.scale.setScalar(max(.001,(1.25-.75*soluk)*yap)); this.yaprak.mesh.visible=yap>.01
     this.yaprak.mesh.rotation.set(0,.1*sin(this.zaman),.04*sin(1.3*this.zaman)); this.yaprak.u.uTon.value.setRGB(1+2.6*soluk,1+.15*soluk,1+.6*soluk)
     const sis=kosul.hava ? 1 : .72, solgun=!kosul.su ? .82 : 1; this.tohum.u.uTon.value.setRGB(sis*solgun,sis*solgun,sis)

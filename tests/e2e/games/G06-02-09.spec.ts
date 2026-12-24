@@ -1,4 +1,4 @@
-// Yaşam Bahçesi (G06-02-09) — tablet E2E (GAME_CONTRACT.md §8 kapı 3). İskeleden üretildi.
+// Yaşam Bahçesi (G06-02-09) — tablet E2E (GAME_CONTRACT.md §8 kapı 3). Kurallar ve dokunma hedefleri ?view=2d ile sınanır; 3B dünya gerçek GPU ister, ayrı bakılır.
 import { expect, test } from '@playwright/test';
 
 const ID = 'G06-02-09';
@@ -16,7 +16,7 @@ test('kabukta açılır; ilk dokunuş oyun durumunu değiştirir', async ({ page
 });
 
 test('her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtülmemiş', async ({ page }) => {
-  await page.goto(`/games/${ID}/game/index.html`);
+  await page.goto(`/games/${ID}/game/index.html?view=2d&seed=3`);
   await page.locator('[data-ga-action]').first().waitFor();
   const problems = await page.evaluate(async () => {
     const G = (window as any).__GA__;
@@ -46,4 +46,21 @@ test('her adım türünde tüm yasal eylem hedefleri ekranda, ≥48 px ve örtü
     return out;
   });
   expect(problems).toEqual([]);
+});
+
+test('dokunarak birinci bölüm biter; yanlış yer açıklanır; yenileyince iş kaldığı yerden sürer; dış istek yok', async ({ page }) => {
+  const outside: string[] = []; const base = new URL(test.info().project.use.baseURL!).host;
+  page.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).host !== base) outside.push(r.url()); });
+  await page.goto(`/games/${ID}/game/index.html?view=2d`);
+  const tap = (id: string) => page.locator(`[data-ga-action="${id}"]`).tap();
+  await tap('start'); await tap('al-1-tac');
+  await expect(page.locator('[data-ga-feedback]')).toContainText('Taç yaprak rengiyle böcekleri çeker');
+  await tap('al-1-bascik'); await tap('kon-tepecik'); await tap('tup-yumurtalik');
+  await expect(page.locator('[data-ga-feedback]')).toContainText('döllenme');
+  await page.waitForTimeout(500); await page.reload();
+  await tap('ac'); await tap('sonraki');
+  await expect(page.locator('.card.end')).toBeVisible();
+  await page.locator('#mute').tap(); await expect(page.locator('#mute')).toHaveAttribute('aria-pressed', 'true');
+  await tap('ileri'); await expect.poll(() => page.evaluate(() => (window as any).__GA__.state().li)).toBe(1);
+  expect(outside).toEqual([]);
 });

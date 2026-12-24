@@ -16,7 +16,7 @@ type Gorev={ key: string; kind: 'cicek' | 'yay' | 'deney' | 'gosteri' | 'onar'; 
 export interface Durum { li: number; ti: number; step: string; pollen: number | null; set: Record<string,boolean> | null; run: { a: boolean; b: boolean; set: Record<string,boolean> } | null
   fb: Record<string,unknown> | null; tasks: Gorev[][]; visits: Record<string,number>; first: Record<string,unknown> }
 
-export const MERKEZ={x:-64,z:-188.4}
+export const MERKEZ={x:-64,z:-183.2}
 export const sezon=()=>({uPlot:{value:{x:0,y:0,z:0,w:0}}})
 
 // Springs'in yerini tutar: bu oyunda su kanalı yok, küçük kır çiçekleri olduğu gibi yaşar.
@@ -86,6 +86,8 @@ export class Bahce {
     const {yon}=this.kam, x=MERKEZ.x+sag*cos(yon)+ileri*sin(yon), z=MERKEZ.z-sag*sin(yon)+ileri*cos(yon)
     return new Vector3(x,this.zemin+yuk,z)
   }
+  // Kesit sahnesinde arı çiçeğin yanında durur, içini kapatmaz.
+  private yanda() { const {hedef,yon}=this.kam; this.ari.bak=this.nokta(-1,12); return new Vector3(hedef.x+2.05*cos(yon),hedef.y+.95,hedef.z-2.05*sin(yon)) }
   private koy(m: Mesh | Group,p: Vector3,guncelle?: (dt: number)=>void) {
     m.userData.dunya=p; this.grup.add(m); this.ekler.push({mesh:m,guncelle}); return m
   }
@@ -97,7 +99,7 @@ export class Bahce {
     this.ari.poleniYukle(null)
     const {kam}=this, n=S.li*4+S.ti
     // Her iş dünyanın başka bir yönüne bakar: aynı açıklık, başka manzara.
-    kam.yon=[0,.55,-.5,.25,-.3][n%5]
+    kam.yon=[0,.3,-.25,.15,-.12][n%5]
     this.zemin=this.y(MERKEZ.x,MERKEZ.z)
     if (t.kind==='cicek') this.cicekKur(t.flowers!)
     if (t.kind==='yay') this.yayKur(t.seed!)
@@ -181,7 +183,7 @@ export class Bahce {
   // Kural durumunu dünyaya uygular. Aynı durum yeniden verilirse yalnız hedefler tazelenir.
   goster(S: Durum) {
     const t=S.tasks[S.li][S.ti], key=`${S.li}|${Object.values(S.visits).join()}|${S.ti}|${t.key}`, yeni=key!==this.anahtar, fb=S.fb as {k?: string; err?: string; part?: string; flower?: number; carrier?: string; tool?: string} | null
-    if (yeni) { this.anahtar=key; this.kur(S,t) }
+    if (yeni) { this.anahtar=key; this.kur(S,t); this.ari.yaklas(this.nokta(0,.2,2.6)) }
     const {ari,kam,cicekler,yataklar}=this, sound=this.walk.sound
     this.serbest=false
     if (t.kind==='cicek') {
@@ -196,7 +198,7 @@ export class Bahce {
       if (kon) { kam.hedef.copy(c.yer('yumurtalik')).add(new Vector3(0,.42,0)); kam.uzak=mey ? 5.6 : 4.9; kam.egim=.2 }
       else { kam.hedef.copy(this.nokta(0,0,1.45)); kam.uzak=n>3 ? 11.2 : n>2 ? 9.9 : 7.7; kam.egim=.3 }
       const bak=(o: Organ,i: number)=>{ const p=cicekler[i].yer(o), to=kam.yon; return p.add(new Vector3(.32*cos(to)+.5*sin(to),o==='tac' ? .5 : .42,-.32*sin(to)+.5*cos(to))) }
-      if (yeni) { ari.uc(this.nokta(n>2 ? 1.95 : 0,2.75,-.5),1.6); ari.bak=this.nokta(1.2,0,12) }
+      if (yeni) { ari.uc(this.nokta(n>2 ? 1.95 : 0,-.5,2.9),1.6); ari.bak=this.nokta(1.2,12) }
       if (fb?.k==='al') {
         const i=fb.flower!, o=(fb.part ?? 'bascik') as Organ; ari.uc(bak(o,i),1,()=>{
           if (fb.err) { sound.cue('release',.6); return }
@@ -206,21 +208,21 @@ export class Bahce {
         const renk=TURLER[cicekler[fb.flower!].tur].polen.toArray() as [number,number,number]
         this.parilti(c.yer(fb.part as Organ),renk,fb.err ? .45 : 1)
         if (fb.err==='E_SPECIES') { ari.poleniYukle(null); sound.cue('release',.7) } else if (fb.err) sound.cue('release',.6)
-        else { ari.poleniYukle(null); sound.cue('gate',.9); sound.chime(4,.8,0); this.sonra(.9,()=>{ if (S.step==='tup') ari.uc(this.nokta(2.15,1.5,.9),1.2) }) } })
+        else { ari.poleniYukle(null); sound.cue('gate',.9); sound.chime(4,.8,0); this.sonra(.9,()=>{ if (S.step==='tup') ari.uc(this.yanda(),1.2) }) } })
       if (fb?.k==='tup' && fb.err) { c.hedef.tup=.16; this.sonra(1.4,()=>{ c.hedef.tup=0 }); sound.cue('release',.6) }
       if (fb?.k==='tup' && !fb.err) sound.cue('root',.9)
       if (fb?.k==='ac') { this.parilti(c.yer('yumurtalik'),[1.5,.7,.3],1.5); sound.cue('nectar',.9); ari.sevin() }
-      if (kon && fb?.k!=='kon' && !ari.ucuyor) ari.uc(this.nokta(2.15,1.5,.9),.8)
+      if (kon && fb?.k!=='kon' && !ari.ucuyor) ari.uc(this.yanda(),.8)
       if (S.step==='topla') ari.poleniYukle(null)
     }
     if (t.kind==='yay') {
       kam.hedef.copy(this.nokta(0,0,1.35)); kam.uzak=8.8; kam.egim=.16
-      if (yeni) { ari.uc(this.nokta(0,2.4,2.55),1.4); ari.bak=this.nokta(-1.5,0,12) }
+      if (yeni) { ari.uc(this.nokta(0,2.4,2.55),1.4); ari.bak=this.nokta(-1.5,12) }
       if (fb?.k==='yay' && this.tohum) this.tohumUcur(fb.carrier!,!!fb.err,t.seed!)
     }
     if (t.kind==='deney' || t.kind==='gosteri') {
       kam.hedef.copy(this.nokta(0,0,1.62)); kam.uzak=8.3; kam.egim=.09
-      if (yeni) { ari.uc(this.nokta(0,2.15,-1.4),1.4); ari.bak=this.nokta(-1.5,0,12) }
+      if (yeni) { ari.uc(this.nokta(0,-1.4,2.3),1.4); ari.bak=this.nokta(-1.5,12) }
       const [a,b]=yataklar
       if (t.kind==='deney') {
         Object.assign(b.kosul,S.set)
@@ -236,10 +238,10 @@ export class Bahce {
   private onarGoster(S: Durum,t: Gorev,yeni: boolean,fb: {k?: string; err?: string; tool?: string} | null) {
     const {ari,kam,cicekler,yataklar}=this, sound=this.walk.sound, sera=t.place==='sera', b=yataklar[0], c=cicekler[0]
     kam.hedef.copy(this.nokta(0,0,sera ? 1.95 : 1.62)); kam.uzak=sera ? 8.6 : 6.4; kam.egim=sera ? .2 : .1
-    if (yeni) ari.uc(this.nokta(sera ? 3.1 : 2.5,1.5,.4),1.5)
-    ari.bak=this.nokta(-3,.3,9)
+    if (yeni) ari.uc(this.nokta(sera ? 3.3 : 2.5,.4,sera ? 1.9 : 1.75),1.5)
+    ari.bak=this.nokta(-3,9)
     if (fb?.k!=='onar') return
-    ari.uc(sera ? this.nokta(.95,2.6,.9) : this.nokta(1.3,2.1,1.3),.9,()=>{
+    ari.uc(sera ? this.nokta(.95,.9,3.3) : this.nokta(1.9,.3,2.3),.9,()=>{
       if (fb.err) { this.parilti(this.nokta(0,.5,1.9),[.5,.65,.9],.6); sound.cue('release',.7); return }
       ari.sevin(); this.parilti(this.nokta(0,.5,2),[1.5,1.1,.4],1.7); sound.cue('gate',.9); sound.chime(4,.8,0)
       if (sera) { c.hedef.kesit=1; this.sonra(.3,()=>{ c.hedef.tup=1 }); this.sonra(2.9,()=>{ c.hedef.solma=c.hedef.dokul=c.hedef.meyve=1; sound.cue('bloom',.9) }) }
@@ -298,9 +300,9 @@ export class Bahce {
   // Sahne kamerası. Parmakla yön verilince kaynak oyunun yürüyüş kamerasına geçer, bir işaret seçilince geri döner.
   cek=(walk: Walk,dt: number)=>{
     const {kam,simdi,serbestlik}=this, {camera,controls}=walk, k=simdi.hazir && !walk.reduced ? 1-exp(-2.6*dt) : 1
-    const dar=max(1,1.62/camera.aspect), bakis=this.serbest ? 0 : 1
+    const dar=max(1,1.62/camera.aspect,camera.aspect>2 ? 1.16 : 1), kisa=camera.aspect>2 ? -.05*kam.uzak : 0, bakis=this.serbest ? 0 : 1
     simdi.hazir=true
-    simdi.hedef.lerp(kam.hedef,k); simdi.yon+=(kam.yon-simdi.yon)*k; simdi.egim+=(kam.egim-simdi.egim)*k; simdi.uzak+=(kam.uzak*dar-simdi.uzak)*k
+    simdi.hedef.x+=(kam.hedef.x-simdi.hedef.x)*k; simdi.hedef.y+=(kam.hedef.y+kisa-simdi.hedef.y)*k; simdi.hedef.z+=(kam.hedef.z-simdi.hedef.z)*k; simdi.yon+=(kam.yon-simdi.yon)*k; simdi.egim+=(kam.egim-simdi.egim)*k; simdi.uzak+=(kam.uzak*dar-simdi.uzak)*k
     if (serbestlik>.995) return
     const yaw=simdi.yon-max(-.6,min(.6,controls.yaw))*bakis, pitch=max(-.02,min(1,simdi.egim-max(-.25,min(.35,controls.pitch+.1))*bakis)), r=simdi.uzak
     const o=walk.world.origin, p=new Vector3(simdi.hedef.x-o.x+r*sin(yaw)*cos(pitch),simdi.hedef.y+r*sin(pitch),simdi.hedef.z-o.z+r*cos(yaw)*cos(pitch))

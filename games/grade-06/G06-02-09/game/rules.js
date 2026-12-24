@@ -87,7 +87,7 @@
     const ids = [], t = task(s);
     const sources = () => t.flowers.slice(1).map((_, i) => `al-${i + 1}-bascik`);
     if (s.step === 'intro') ids.push('start');
-    if (s.step === 'topla') t.flowers.forEach((k, i) => { if (i) { ids.push(`al-${i}-bascik`, `al-${i}-tepecik`); if (k === t.flowers[0]) ids.push(`al-${i}-tac`); } });
+    if (s.step === 'topla') t.flowers.forEach((_, i) => { if (i) { ids.push(`al-${i}-bascik`, `al-${i}-tepecik`); if (t.flowers.length === 2) ids.push(`al-${i}-tac`); } }); // her kaynakta aynı işaretler: sayı doğru türü ele vermez
     if (s.step === 'kondur') { ids.push('kon-tepecik', 'kon-bascik', 'kon-tac'); if (t.flowers.length > 2) ids.push(...sources().filter((x) => x !== `al-${s.pollen}-bascik`)); }
     if (s.step === 'tup') ids.push('tup-yumurtalik', 'tup-bascik', 'tup-tac');
     if (s.step === 'meyve') ids.push('ac');
