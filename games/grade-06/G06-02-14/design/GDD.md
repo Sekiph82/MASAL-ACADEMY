@@ -6,35 +6,35 @@ Kaynak oyun: Pip & Pigment (Linus, MIT, commit e1e594f). Koşu, boya dünyası, 
 Renk Vadisi'nde gündüz her yer boya gibi parlar. Yol, güneş almayan **Karanlık Geçitler**le kesilir. **Pırıl**, beyaz tüylü, yeşil pelerinli genç bir cırboğadır; fener taşır. Vadinin öbür ucundaki ışık şenliğine gidiyor. Silah, düşman, can ve ceza yok.
 
 ## Ana hareket
-Koş → geçitte dur → ışığı düşünerek yolu kur → feneri yak → sonucu gör.
+Koş → geçitte dur → ışığı düşün → **zıpla** ya da kur → feneri yak → sonucu gör.
 
-**Tek kural:** Bir yüzeyi, bize geri gönderdiği ışıkla görürüz. Gelen ışığı tümüyle soğuran yüzey siyah görünür. Karanlıkta görünmeyen taşa Pırıl basmaz.
+**Tek kural:** Bir yüzeyi, bize geri gönderdiği ışıkla görürüz. Gelen ışığı tümüyle soğuran yüzey siyah görünür.
 
-Taşlar önce gün ışığında görünür. Öğrenciye hangi ışığın kalacağı söylenir ve o ışıkta görünecek taşları önceden seçer. Fener yanınca bütün sahne aynı kuralla boyanır: ekrandaki renk = yüzeyin yansıttığı × gelen ışık.
+**Yol geçidi (her bölümde en az bir tane):** Cevap tablo doldurmak değil, geçişin kendisidir. Öğrenci Pırıl'ı sıra sıra zıplatır. Her dokunuşta fener yanar: taş isteneni yapıyorsa tutar, yapmıyorsa yumuşakça çöker, Pırıl geri süzülür ve neden açıklanır. Düşme, can, süre yoktur. Zıplama arasında fener söner, sıradaki taşların karanlıktaki görünüşü önceden görülmez. Ekrandaki renk = yüzeyin yansıttığı × gelen ışık.
 
 ## Geçit türleri
 | Tür | Öğrencinin yaptığı | Çıktı |
 |---|---|---|
-| Taş yolu | Verilen ışıkta görünecek taşı her sıradan seçer | FB.6.4.6 |
-| Fener seçimi | Yoldaki bütün taşları gösterecek ışığı bulur | FB.6.4.6 |
-| Taş ustası | Bir taşın hangi ışığı yansıtıp hangisini soğuracağını kurar; bağımsız bölümde yalnız "hangi fenerde siyah" bilgisi verilir | FB.6.4.4, 6.4.6 |
-| Prizma köprüsü ve kalaslar | Bütün kalasları yakan ışığı bulur; tek renkli fenerde hangisinin yanacağını bilir | FB.6.4.5 |
-| Buz | Hangi örtünün altındaki buzun en çok eriyeceğini bilir | FB.6.4.4 |
-| Kaybolacak taşlar (ters) | Fener belli; karanlıkta siyah görünecek bütün taşları işaretler | FB.6.4.6 |
-| Gece notu (ters) | İki taşın nasıl göründüğünden yanan feneri çıkarır | FB.6.4.6 |
-| Adı silinmiş taş (ters) | İki fenerde nasıl göründüğünden taşın gerçek rengini çıkarır | FB.6.4.6 |
-| Tabela (transfer) | İki ok da kapkara okunsun diye her tabelaya fener seçer | FB.6.4.6 |
-| Baykuş (transfer) | Pırıl'ı gizleyecek bütün pelerinleri işaretler | FB.6.4.6 |
+| Yol | Verilen fenerde her sırada ışığı geri gönderen taşa zıplar | FB.6.4.6 |
+| Notlu yol (bağımsız) | Fener rengini gece notundan bulur, sonra zıplayarak geçer | FB.6.4.6 |
+| Gizlen-görün yolu (transfer) | Fener her sırada değişir; kimi sırada Pırıl'ı gizleyen, kimi sırada gösteren taşa zıplar (Masalcı Baykuş bakar) | FB.6.4.6 |
+| Fener seçimi | Bütün taşları gösteren ya da yalnız bir rengi karanlıkta bırakan feneri bulur | FB.6.4.6 |
+| Taş ustası | Bir taşın hangi ışığı yansıtıp soğuracağını kurar; bağımsız bölümde iki fenerdeki görünüşünden çıkarır | FB.6.4.4, 6.4.6 |
+| Prizma köprüsü ve kalaslar | Bütün kalasları ya da yalnız bir rengi yakan feneri bulur | FB.6.4.5 |
+| Buz | Hangi örtünün altındaki buzun en çok, en az ya da orta derecede eriyeceğini bilir | FB.6.4.4 |
+| Gece notu (ters) | İki taşın görünüşünden yanan feneri çıkarır | FB.6.4.6 |
+| Adı silinmiş taş (ters) | İki fenerdeki görünüşünden taşın rengini çıkarır | FB.6.4.6 |
+| Tabela (transfer) | Her ok için yazılan isteğe (kapkara, kaybolsun, kendi rengi) uyan feneri seçer | FB.6.4.6 |
 
-Bağımsız ve transfer sorularında cevap, soruda adı geçen renk sözcüğünü seçerek bulunamaz. Doğru cevaplar kodda ışık modelinden (`look`) hesaplanır.
+**Ezber yol kalmasın:** ters sorularda kanıt üç kalıptan eşit olasılıkla gelir (ikisi de siyah, biri görünür biri siyah, ikisi de görünür). Böylece "adı geçmeyen rengi seç", "adı geçen rengi seç", "hep beyaz" ve sabit düğme yolları soru başına %35'i geçmez (dört seçenekte şans %25; test: 1000 tohum). Rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir. Doğru cevaplar kodda ışık modelinden hesaplanır.
 
 Baykuş korkutucu değildir: gördüğü herkese çok uzun masallar anlatır, Pırıl ise şenliğe geç kalmak istemez.
 
 ## Akış (yaklaşık 7–9 dakika, 15 geçit)
-1. **Işık geri dönerse görünür** (örnek): beyaz ve kırmızı ışıkta taş yolu, adım adım anlatım.
-2. **Fenerin sırları** (rehberli): yeşil ışık, taş ustası, fener, prizma, kalaslar, buz. Üç ipucu.
-3. **Işık yanmadan bil** (bağımsız): kaybolacak taşlar, gece notu, adı silinmiş taş, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
-4. **Yeni durumlar** (transfer): tabelalar, baykuş, renkli ışıkta buz. Üçü de ilk denemede.
+1. **Işık geri dönerse görünür** (örnek): beyaz ve kırmızı ışıkta iki yol, adım adım anlatım.
+2. **Fenerin sırları** (rehberli): yol, taş ustası, fener, prizma, kalaslar, buz. Üç ipucu.
+3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, adı silinmiş taş, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
+4. **Yeni durumlar** (transfer): tabelalar, gizlen-görün yolu, renkli ışıkta buz. Üçü de ilk denemede; bu kural bölümün açılış kartında söylenir.
 
 Tur tutmazsa açıklamadan sonra yeni verili geçitlerle yeni tur açılır ya da "Tekrar çalış" seçilir. Ceza, can ve süre yoktur.
 
@@ -42,12 +42,12 @@ Tur tutmazsa açıklamadan sonra yeni verili geçitlerle yeni tur açılır ya d
 Her geçilen geçit bir **şenlik feneri** yakar (sol üstte sayılır). Oyunun sonunda bu fenerler yolun üstünde asılı görünür ve Pırıl şenlikte zıplar.
 
 ## Yanlış karar
-Pırıl taşın önünde durur, düşmez. Işık yolu çizimle ve nedeniyle gösterilir: "Yeşil taş kırmızı ışığı soğurur, göze ışık dönmez." Örnek ve rehberli bölümlerde seçimler silinir, taşların yeri karışır. Bağımsız ve transfer bölümlerinde aynı konudan farklı verili yeni bir geçit gelir.
+Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür geçitlerde Pırıl geçidin önünde bekler. Neden, çizimle ve sözle yandaki kartta gösterilir; kart sahnedeki kanıtı örtmez. Örnek ve rehberli bölümlerde yalnız yanlış sıranın taşları karışır, geçilen sıralar korunur. Bağımsız ve transfer bölümlerinde aynı konudan farklı verili yeni bir geçit gelir.
 
 ## Bilimsel sınırlar
 - Taşların boyası tek rengi yansıtacak biçimde idealleştirildi. Oyun bunu söyler: gerçek boyalar biraz başka ışık da yansıtır.
 - Boya karıştırmak ile ışık karıştırmak ayrı şeylerdir; oyunda boya karıştırılmaz.
-- Sarı, camgöbeği ve eflatun yalnız taş ustasındaki yanlış sonucu göstermek için geçer, sorulmaz.
+- Sarı, camgöbeği ve eflatun yalnız taş ustasındaki yanlış sonucu göstermek için geçer, sorulmaz. Ters taş ustasında sorunun metni taşın tek renkli ya da beyaz olduğunu söyler.
 - Buz geçidinde örtüler aynı kumaş, aynı kalınlık ve aynı ışıktadır; yalnız renkleri farklıdır.
 
 ## Rahatlık

@@ -34,6 +34,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .opts{display:flex;gap:6px}.opts button{min-width:84px;padding:0 8px;border-radius:13px;background:#3a3268;color:#fff;font-size:18px;font-weight:700;border-bottom:6px solid var(--c)}.opts button.on{background:var(--gold);color:var(--ink)}
 #panel .gain{font-size:18px;color:#6a4a00;font-weight:700}#panel.done{width:min(1000px,calc(100% - 24px))}
 .spot.still{border:0;pointer-events:none}.spot.name{align-items:center}.spot.name .tag{margin:0}
+.spot.left .tag,.spot.right .tag,.spot.below .tag{position:absolute;margin:0}.spot.left .tag{right:100%;top:50%;translate:0 -50%}.spot.right .tag{left:100%;top:50%;translate:0 -50%}.spot.below .tag{top:calc(100% - 7px);left:50%;translate:-50% 0}
+.spot.still.stone.on{border:0;box-shadow:none}
+.cards{grid-auto-flow:column}.chip.card{flex-direction:column;gap:2px;padding:6px 10px;border:4px solid transparent}.chip.card.now{border-color:var(--gold)}.chip.card.past{opacity:.6}.chip .want{font-weight:800}
+#panel.missed,#panel.crossed{left:auto;right:10px;top:72px;bottom:10px;transform:none;width:clamp(340px,30vw,420px);flex-direction:column;justify-content:center;gap:10px;overflow:auto;animation:fade .28s ease-out}
+#panel.missed figure,#panel.crossed figure{width:min(100%,300px)}#panel.missed .body,#panel.crossed .body{flex:none}
+@keyframes fade{from{opacity:0}}
 .spot.after{border-color:transparent;box-shadow:none}
 #dock{position:fixed;z-index:3;left:12px;right:12px;bottom:12px;display:grid;justify-items:center;gap:8px;pointer-events:none}
 #dock>*{pointer-events:auto}
@@ -63,6 +69,6 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #load strong{font-size:40px}#load p{margin:0;font-size:21px}.moon{width:90px;height:90px;border-radius:50%;background:conic-gradient(#ff5a4d,#ffb13d,#ffe95a,#45d36f,#4d7bff,#b05cf5,#ff5a4d);animation:spin 5s linear infinite}
 #tip{z-index:8;position:fixed;z-index:8;left:50%;bottom:90px;transform:translateX(-50%);margin:0;padding:10px 20px;border-radius:14px;background:var(--paper);font-size:18px}
 @keyframes up{from{opacity:0;translate:0 24px}}@keyframes spin{to{rotate:1turn}}
-@media (max-height:640px){#goal{font-size:18px;padding:8px 16px}.main,.soft{height:52px;font-size:19px}.choices button{width:96px;font-size:18px}.choices svg{height:40px}#panel{padding:12px 16px;bottom:10px}#panel p{font-size:18px}#panel figure{width:220px}.ray button{min-height:48px}.hint{font-size:18px}.spot .tag{font-size:18px}.notes{padding:7px;gap:5px}.chip{padding:3px 7px}.opts button{min-width:76px}.evidence strong{min-width:58px}#panel h2{font-size:22px}#panel .body{gap:6px}#lanterns .dots{display:none}}
+@media (max-height:640px){#goal{font-size:18px;padding:8px 16px}.main,.soft{height:52px;font-size:19px}.choices button{width:96px;font-size:18px}.choices svg{height:40px}#panel{padding:12px 16px;bottom:10px}#panel p{font-size:18px}#panel figure{width:220px}#panel.missed,#panel.crossed{top:70px;bottom:8px;padding:10px 14px;gap:6px}#panel.missed figure,#panel.crossed figure{width:220px}#panel.missed .main,#panel.crossed .main{height:50px}.ray button{min-height:48px}.hint{font-size:18px}.spot .tag{font-size:18px}.notes{padding:7px;gap:5px}.chip{padding:3px 7px}.opts button{min-width:76px}.evidence strong{min-width:58px}#panel h2{font-size:22px}#panel .body{gap:6px}#lanterns .dots{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 [data-ga-run-history]{display:none!important}

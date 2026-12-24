@@ -9,7 +9,7 @@ const HEX = { kirmizi: 0xf20000, yesil: 0x00f200, mavi: 0x0000f2, beyaz: 0xf2f2f
 // Tabelada ok ile zemin aynı ışığı aynı miktarda yansıtmalı: her saf bileşen 0xf2.
 const SPECTRUM = [0xff1010, 0xff8000, 0xffe600, 0x10d010, 0x2040ff, 0x9020e0];
 const rowGap = (t) => t.rows.length * 2.7 + .7;
-export const GAP = { path: rowGap, shade: rowGap, clue: rowGap, which: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, planks: () => 8.6, ice: () => 0, cape: () => 0, sign: () => 0 };
+export const GAP = { path: rowGap, clue: rowGap, which: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, planks: () => 8.6, ice: () => 0, sign: () => 0 };
 
 const matte = `
   float g=wash(objectP.xz*7.+objectP.y*3.);
@@ -31,6 +31,8 @@ export function makeGates(paint) {
   const M = {
     matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
     glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true, dim: '.14' }),
+    // Köprü kalasları gündüz koyu mavi cam olarak belirgindir; karanlıkta saydamlaşır.
+    pane: paint(`float e=1.-abs(dot(n,V)); col=mix(mix(vec3(.16,.34,.62),vec3(.62,.72,.84),night),vec3(.95,.98,1.),e)*(.75+.25*n.y); opacity=mix(.86,.34+.4*e,night);`, { fog: false, translucent: true, dim: '.14' }),
     glow: paint(`float c=1.-abs(2.*st.x-1.); col=ink*(.78+.3*c)+.12*c; `, { fog: false, raw: true }),
     beam: paint(`float c=1.-abs(2.*st.x-1.); col=ink; opacity=.42*c*c;`, { fog: false, raw: true, translucent: true }),
     ice: paint(`float g=wash(objectP.xy*2.+objectP.z); vec3 r=reflect(-V,n); col=mix(vec3(.42,.72,.92),vec3(.93,.99,1.),.35*g+.4*smoothstep(.1,.9,r.y)+.25*n.y); col+=.25*pow(1.-clamp(dot(n,V),0.,1.),2.);`, { fog: false }),
@@ -62,7 +64,7 @@ export function makeGates(paint) {
       const bank = mesh('bank', 'wood', (f) => { for (let i = 0; i < 9; i++) slabAt(f, (i - 4) * .88, -.34 - .05 * (i % 2), .05 * ((i * 7) % 3), .5, .34, .42, [0x8d86a8, 0x7b7597, 0x9c93b4][i % 3]); });
       g.add(put(bank, s + (k ? .28 : -.28), 0, .02));
     }
-    if (task.kind === 'path' || task.kind === 'shade') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
+    if (task.kind === 'path') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
     // Gece notu taşları: her sırada iki not taşı ve bir beyaz basamak.
     if (task.kind === 'clue') task.rows.forEach((row, r) => { parts.stones.push(row.stones.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spots[`name-${r}-${i}`] = { p: m.position.clone(), w: 1.6, d: 1.8, c }; return m; })); });
     // Adı silinmiş taş: boyasız durur, doğru bilinince kendi rengini alır.
@@ -73,8 +75,10 @@ export function makeGates(paint) {
     }
     if (task.kind === 'prism' || task.kind === 'planks') {
       for (let i = 0; i < 6; i++) {
-        const s = st + .95 + i * 1.34, off = put(mesh('plank', 'glass', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
-        on.visible = false; g.add(off, on); parts.planks.push({ off, on }); spot('plank-' + i, off, 4.6, 1.1, .1);
+        const s = st + .95 + i * 1.34, off = put(mesh('plank', 'pane', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
+        // Beyaz kenar çıtaları gündüz kalasın yerini gösterir; yanan kalasla karışmasın diye ışıkta gizlenir.
+        const rim = put(mesh('rim', 'matte', (f) => { for (const e of [-1, 1]) box(f, 0, 0, e * .55, 2.5, .09, .05, 0xf2f2f2); for (const e of [-1, 1]) box(f, e * 2.47, 0, 0, .07, .09, .55, 0xf2f2f2); }), s, 0, -.06);
+        on.visible = false; g.add(off, on, rim); parts.planks.push({ off, on, rim }); spot('plank-' + i, off, 4.6, 1.1, .1);
         const beam = mesh(`beam-${st}-${i}`, 'beam', (f) => { const a = put(new Group(), st - .5, -3.1, 2.35).position.clone(), b = off.position; f.grid(6, 1, (u, v) => f.point(a.x + (b.x + (u * 2 - 1) * 2.4 - a.x) * v, a.y + (b.y + .12 - a.y) * v, a.z + (b.z - a.z) * v, u, v, SPECTRUM[i])); });
         beam.visible = false; g.add(beam); parts.beams.push(beam);
       }
@@ -90,7 +94,7 @@ export function makeGates(paint) {
       body.position.y = .74; cloth.position.y = .74; m.add(body, cloth); put(m, st + 1.6, LANES[i]); g.add(m); parts.ice.push(m); spots['cloth-' + c] = { p: m.position.clone().add(new Vector3(0, .8, 0)), w: 2, tall: 1.9 };
       const pool = mesh('pool', 'ice', (f) => slab(f, 1, .03, .95, 0xffffff, 2.4)); put(pool, st + 1.6, LANES[i], .06); pool.scale.set(.01, 1, .01); g.add(pool); m.userData.pool = pool;
     });
-    if (task.kind === 'cape') {
+    if (task.sneak) {
       const perch = mesh('perch', 'wood', (f) => { f.stroke([[0, -.6, 0, .4], [.05, .5, 0, .3], [-.04, 1.5, 0, .27], [0, 1.72, 0, .34]], 0x7d5a40, { sides: 12 }); f.stroke([[0, 1.1, 0, .1], [.5, 1.4, .1, .07], [.8, 1.75, .1, .02]], 0x7d5a40, { sides: 7 }); });
       const owl = mesh('owl', 'flat', (f) => {
         f.oval([0, .62, 0], [.52, .66, .46], 0xb98a62, 0, 22); f.oval([0, .5, .16], [.4, .5, .36], 0xf0dfc2, 0, 18); f.oval([0, 1.2, .02], [.5, .42, .44], 0xc79a70, 0, 22);
@@ -100,7 +104,7 @@ export function makeGates(paint) {
       });
       const open = mesh('eyes', 'flat', (f) => { for (const e of [-1, 1]) { f.oval([e * .2, 1.24, .42], [.13, .13, .07], 0x241a14, 0, 14); f.oval([e * .2 + .04, 1.29, .48], [.035, .035, .02], 0xffffff, 0, 8); } });
       const shut = mesh('lids', 'flat', (f) => { for (const e of [-1, 1]) f.stroke([[e * .2 - .15, 1.25, .45, .012], [e * .2, 1.17, .49, .022], [e * .2 + .15, 1.25, .45, .012]], 0x3a281c, { sides: 5 }); });
-      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; put(o, st + 6.4, 2.7, 1.7); o.rotation.y = -.35; g.add(put(perch, st + 6.4, 2.7, 0), o); Object.assign(parts, { owl: o, open, shut });
+      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; put(o, st + len + 1.2, 4.3, 1.7); o.rotation.y = -.45; g.add(put(perch, st + len + 1.2, 4.3, 0), o); Object.assign(parts, { owl: o, open, shut });
     }
     if (task.kind === 'sign') {
       const board = mesh('board', 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * 3.3, -.4, -.1, .15], [e * 3.3, 2, -.1, .12], [e * 3.3, 4.6, -.1, .1]], 0x8a6242, { sides: 9 }); });
@@ -110,9 +114,9 @@ export function makeGates(paint) {
       // İki tabela yan yana; her birinde iki ok.
       parts.boards = [];
       task.rows.forEach((row, r) => { const sign = r ? o.clone() : o, k = .56, x = r ? 1.95 : -1.95, day = new Group(); day.add(arrow(row.arrows[0], -1), arrow(row.arrows[1], 1)); sign.add(day); sign.scale.setScalar(k); put(sign, st + 4.2, x, 0); g.add(sign);
-        // Doğru bilinince her tabela kendi fenerinin ışığındaki gibi görünür: tabela o renkte, iki ok kapkara.
-        const lamp = ['kirmizi', 'yesil', 'mavi'].find((c) => !row.arrows.includes(c)), lit = new Group(), plate = mesh('face-' + lamp, 'flat', (f) => box(f, 0, 3.35, .03, 3.1, 1.05, .06, HEX[lamp]));
-        const dark = [-1, 1].map((dir) => { const a = arrow('siyah', dir); a.position.z = .06; return a; }); lit.add(plate, ...dark); lit.visible = false; sign.add(lit); parts.boards.push({ day, lit });
+        // Doğru bilinince her tabela kendi fenerinin ışığındaki gibi görünür.
+        const R = window.GAME_RULES, lamp = row.options.find((x) => R.rowOk('sign', row, x)), lit = new Group(), plate = mesh('face-' + lamp, 'flat', (f) => box(f, 0, 3.35, .03, 3.1, 1.05, .06, HEX[lamp]));
+        const shown = [-1, 1].map((dir, i) => { const a = arrow(row.want[i] === 'kara' ? 'siyah' : row.arrows[i], dir); a.position.z = .06; return a; }); lit.add(plate, ...shown); lit.visible = false; sign.add(lit); parts.boards.push({ day, lit });
         row.arrows.forEach((c, i) => { spots[`name-${r}-${i}`] = { p: sign.position.clone().add(new Vector3((i ? 1.9 : -1.9) * k, 4.9 * k, 0)), w: 1.2, d: .8, c }; }); spots[`name-${r}-t`] = { p: sign.position.clone().add(new Vector3(0, 1.75 * k, 0)), w: 1.6, d: .8, label: r + 1 }; });
     }
     return { group: g, spots, parts, st, len, task };

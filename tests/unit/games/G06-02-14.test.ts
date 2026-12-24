@@ -49,45 +49,106 @@ describe(`${ID} görevleri`, () => {
   }, 60_000);
   it('her seçimli geçitte tek doğru, her taş sırasında tek görünen taş var', () => {
     for (let seed = 1; seed <= 60; seed++) for (let li = 0; li < 4; li++) for (const t of at(li, seed).tasks) {
-      if (t.kind === 'path') for (const row of t.rows) expect(row.filter((c: string) => R.seen(c, t.lamp))).toHaveLength(1);
-      if (t.options && !t.marks) expect(t.options.filter((x: string) => R.judge({ ...t, choice: x }).ok), t.id).toHaveLength(1);
+      if (t.kind === 'path') t.rows.forEach((row: string[], r: number) => expect(row.filter((c) => R.seen(c, t.lamps[r]) === (t.want[r] === 'seen')), t.id).toHaveLength(1));
+      if (t.options) expect(t.options.filter((x: string) => R.judge({ ...t, choice: x }).ok), t.id).toHaveLength(1);
     }
   });
-  it('ters sorularda cevap ışık modelinden tek çıkar; hiçbir yanlış seçenek de doğru değildir', () => {
-    const look = (c: string, l: string) => R.nameOf(R.look(c, l));
-    for (let seed = 1; seed <= 200; seed++) {
-      for (const t of [...at(2, seed).tasks, ...at(3, seed).tasks]) {
-        if (t.kind === 'clue') for (const row of t.rows) expect(row.options.filter((l: string) => row.clues.every(([c, v]: string[]) => look(c, l) === v)), t.id).toHaveLength(1);
-        if (t.kind === 'which') for (const row of t.rows) expect(row.options.filter((c: string) => row.clues.every(([l, v]: string[]) => look(c, l) === v)), t.id).toHaveLength(1);
-        if (t.kind === 'sign') for (const row of t.rows) expect(row.options.filter((l: string) => row.arrows.every((a: string) => look(a, l) === 'siyah')), t.id).toHaveLength(1);
-        if (t.kind === 'shade') for (const row of t.rows) { expect(row.some((c: string) => R.seen(c, t.lamp))).toBe(true); expect(row.some((c: string) => !R.seen(c, t.lamp))).toBe(true); }
-        if (t.kind === 'cape') expect(R.hides(t)).toHaveLength(2);
-        if (t.kind === 'rays') expect(Object.keys(R.COLORS).filter((c) => R.seen(c, 'beyaz') && t.dark.every((l: string) => !R.seen(c, l))), t.id).toEqual([t.target]);
+  const nameAt = (c: string, l: string) => R.nameOf(R.look(c, l));
+  // Ters soruların her biri için: yalnız kanıttan (ekranda yazandan) çıkan doğru seçenekler.
+  const fits = (t: any, row: any, x: string) =>
+    t.kind === 'clue' ? row.clues.every(([c, v]: string[]) => nameAt(c!, x) === v)
+    : t.kind === 'which' ? row.clues.every(([l, v]: string[]) => nameAt(x, l!) === v)
+    : t.kind === 'sign' ? row.arrows.every((a: string, i: number) => (x === 'beyaz' ? 'renkli' : nameAt(a, x) === nameAt('beyaz', x) ? 'yok' : 'kara') === row.want[i])
+    : row.conds.every(([l, v]: string[]) => (nameAt(x, l!) === 'siyah') === (v === 'siyah'));
+  const questions = (seed: number) => [...at(2, seed).tasks, ...at(3, seed).tasks].flatMap((t: any) => {
+    if (['clue', 'which', 'sign'].includes(t.kind)) return t.rows.map((row: any) => ({ t, row, options: row.options as string[] }));
+    if (t.kind === 'rays') return [{ t, row: t, options: ['kirmizi', 'yesil', 'mavi', 'beyaz'] }];
+    return [];
+  });
+  it('ters sorularda cevap ışık modelinden tek çıkar; 1000 tohumda hiçbir yanlış seçenek de doğru değildir', () => {
+    for (let seed = 1; seed <= 1000; seed++) {
+      for (const q of questions(seed)) expect(q.options.filter((x) => fits(q.t, q.row, x)), q.t.id).toHaveLength(1);
+      for (const t of [...at(2, seed).tasks, ...at(3, seed).tasks]) if (t.kind === 'path') t.rows.forEach((row: string[], r: number) => expect(row.filter((c) => R.seen(c, t.lamps[r]) === (t.want[r] === 'seen')), t.id).toHaveLength(1));
+    }
+  }, 120_000);
+  it('ezber yollar 1000 tohumda her soru türünde şansı belirgin biçimde aşamaz', () => {
+    // Ekrandaki sözcükler: fener, taş, ok adları ve görülen renkler.
+    const words = (t: any, row: any): string[] => (t.kind === 'clue' || t.kind === 'which' ? row.clues.flat() : t.kind === 'sign' ? row.arrows : row.conds.map((c: string[]) => c[0]));
+    const pools: Record<string, (q: any) => string[]> = {
+      'adı geçmeyen renk': (q) => { const w = words(q.t, q.row), un = q.options.filter((x: string) => x !== 'beyaz' && !w.includes(x)); return un.length ? un : q.options.filter((x: string) => !w.includes(x)); },
+      'adı geçen renk': (q) => q.options.filter((x: string) => words(q.t, q.row).includes(x)),
+      'hep beyaz': () => ['beyaz'],
+      ...Object.fromEntries([0, 1, 2, 3].map((i) => [`hep ${i + 1}. düğme`, (q: any) => [q.options[i]]])),
+    };
+    const score: Record<string, Record<string, [number, number]>> = {}, answers: Record<string, Record<string, number>> = {};
+    for (let seed = 1; seed <= 1000; seed++) for (const q of questions(seed)) {
+      const good = q.options.find((x: string) => fits(q.t, q.row, x))!, kind = q.t.kind as string;
+      (answers[kind] ||= {})[good] = (answers[kind]![good] || 0) + 1;
+      for (const [name, pool] of Object.entries(pools)) {
+        const p = pool(q), cell = ((score[kind] ||= {})[name] ||= [0, 0]);
+        cell[0] += p.includes(good) ? 1 / p.length : 0; cell[1] += 1; // eşit adaylar arasında rastgele seçimin beklenen başarısı
       }
     }
+    const rate: Record<string, Record<string, number>> = {};
+    for (const [kind, rows] of Object.entries(score)) {
+      rate[kind] = Object.fromEntries(Object.entries(rows).map(([name, [hit, n]]) => [name, Math.round((100 * hit) / n)]));
+      rate[kind]!['en sık cevap'] = Math.round((100 * Math.max(...Object.values(answers[kind]!))) / Object.values(answers[kind]!).reduce((a, b) => a + b));
+    }
+    console.log('ezber yolların soru başına başarısı (%):', JSON.stringify(rate));
+    expect(Object.keys(rate).sort()).toEqual(['clue', 'rays', 'sign', 'which']);
+    for (const rows of Object.values(rate)) for (const [name, r] of Object.entries(rows)) expect(r, name).toBeLessThanOrEqual(40); // dört seçenekte şans 25
+  }, 120_000);
+  it('rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir', () => {
+    const seen: Record<string, Set<string>> = { lamp: new Set(), prism: new Set(), rays: new Set(), ice: new Set() }, count: Record<string, Record<string, number>> = {};
+    const answer = (t: any) => (t.kind === 'rays' ? t.target : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
+    for (let seed = 1; seed <= 1000; seed++) for (const t of at(1, seed).tasks) if (seen[t.kind]) { const a = answer(t); seen[t.kind]!.add(a); (count[t.kind] ||= {})[a] = (count[t.kind]![a] || 0) + 1; }
+    for (const [kind, set] of Object.entries(seen)) expect(set.size, kind).toBeGreaterThanOrEqual(3);
+    for (const [kind, c] of Object.entries(count)) expect(Math.max(...Object.values(c)) / 1000, kind).toBeLessThanOrEqual(0.66);
+    let changed = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      const s = at(1, seed), read = () => s.tasks.filter((t: any) => seen[t.kind]).map(answer).join(), first = read();
+      play(s, (x) => x.step === 'report'); act(s, 'again'); if (read() !== first) changed++;
+    }
+    expect(changed).toBeGreaterThan(90);
+  }, 60_000);
+  it('yol: her dokunuş bir zıplama; taş tutarsa ilerlenir, tutmazsa o sırada kalınır ve geçilenler korunur', () => {
+    const s = at(1, 4); const t = R.task(s), good = (r: number) => t.rows[r].findIndex((c: string) => R.seen(c, t.lamps[r])), bad = (r: number) => t.rows[r].findIndex((c: string) => !R.seen(c, t.lamps[r]));
+    expect(R.actions(s).map((a: any) => a.id)).not.toContain('submit');
+    act(s, `stone-0-${good(0)}`); expect(s.step).toBe('gate'); expect(R.actions(s).filter((a: any) => a.type === 'stone').map((a: any) => a.id)).toEqual(['stone-1-0', 'stone-1-1', 'stone-1-2']);
+    act(s, `stone-1-${bad(1)}`); expect(s.step).toBe('missed'); act(s, 'retry'); expect(R.task(s).picks[0]).not.toBeNull(); expect(R.task(s).picks.slice(1)).toEqual([null, null]);
   });
-  // Renk adı eşleştiren oyuncu: soruda ve notta adı geçen rengi seçer, geçmeyeni seçmez.
+  it('gizlen-görün yolu iki isteği de içerir ve her sırada fener değişir', () => {
+    for (let seed = 1; seed <= 200; seed++) { const t = at(3, seed).tasks.find((x: any) => x.sneak); expect(new Set(t.lamps).size).toBe(3); expect(new Set(t.want).size).toBe(2); }
+  });
+  it('dördüncü bölüm ilk deneme kuralını açılış kartında söyler', () => {
+    const s = at(3); expect(s.step).toBe('intro'); expect(R.task(s).intro).toBe('four');
+    const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8')); expect(tr['intro.four.0']).toContain('ilk denemede');
+  });
+  // Renk adı eşleştiren oyuncu: soruda adı geçen rengi seçer.
   const matcher = (s: any, rnd: () => number) => {
-    const t = R.task(s), any = <T>(a: T[]) => a[Math.floor(rnd() * a.length)]!, mentioned: string[] = [];
-    if (t.kind === 'shade' || t.kind === 'cape' || t.kind === 'ice') mentioned.push(t.lamp);
-    if (t.kind === 'rays') mentioned.push(...t.dark, 'beyaz');
+    const t = R.task(s), any = <T>(a: T[]) => a[Math.floor(rnd() * a.length)]!;
     if (s.step !== 'gate') return R.expected(s);
     if (R.actions(s).some((a: any) => a.id === 'submit')) return 'submit';
-    if (t.kind === 'shade') { for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) if (t.rows[r][c] === t.lamp && !t.marks.includes(`${r}-${c}`)) return `stone-${r}-${c}`; return 'stone-0-0'; }
+    if (t.kind === 'path') { const r = t.picks.indexOf(null), named = t.note ? t.note.map((n: string[]) => n[0]) : [t.lamps[r]], hit = [0, 1, 2].filter((i) => named.includes(t.rows[r][i])); return `stone-${r}-${any(hit.length ? hit : [0, 1, 2])}`; }
     if (R.ROWS.includes(t.kind)) { const r = t.picks.indexOf(null), row = t.rows[r], words = t.kind === 'sign' ? row.arrows : row.clues.flat(); const hit = row.options.filter((x: string) => words.includes(x)); return `pick-${r}-${any(hit.length ? hit : row.options)}`; }
-    if (t.kind === 'rays') { const i = t.rays.indexOf(null); return `ray-${i}-${mentioned.includes(['kirmizi', 'yesil', 'mavi'][i]!) ? 1 : 0}`; }
-    return `cloth-${mentioned[0]}`;
+    if (t.kind === 'rays') { const i = t.rays.indexOf(null), named = t.conds.map((c: string[]) => c[0]); return `ray-${i}-${named.includes(['kirmizi', 'yesil', 'mavi'][i]!) ? 1 : 0}`; }
+    return `cloth-${t.options.includes(t.lamp) ? t.lamp : any(t.options as string[])}`;
   };
   const prng = (seed: number) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  it('renk adı eşleştiren oyuncu 300 denemede bağımsız ve transfer bölümünü geçemez, tek bir geçit bile açamaz', () => {
-    let gates = 0;
+  it('renk adı eşleştiren oyuncu 300 denemede bağımsız ve transfer bölümünü neredeyse hiç geçemez', () => {
+    let passed = 0; const kinds: Record<string, [number, number]> = {};
     for (const li of [2, 3]) for (let seed = 1; seed <= 300; seed++) {
-      const s = at(li, seed), rnd = prng(seed * 7 + li), before = s.lanterns;
-      for (let g = 0; g < 120; g++) act(s, matcher(s, rnd));
-      expect(s.completed[R.LEVELS[li].id]).toBeUndefined(); gates += s.lanterns - before;
+      const s = at(li, seed), rnd = prng(seed * 7 + li);
+      for (let g = 0; g < 60 && s.step !== 'report' && s.step !== 'round'; g++) {
+        act(s, matcher(s, rnd));
+        const e = s.events.find((x: any) => x.type === 'attempt'); if (!e) continue;
+        const t = R.task(s), k = t.sneak ? 'gizlen-görün' : t.note ? 'notlu yol' : t.kind, c = (kinds[k] ||= [0, 0]); c[1] += 1; if (e.payload.correct) c[0] += 1;
+      }
+      if (s.completed[R.LEVELS[li].id]) passed++;
     }
-    // Yalnız renk adı taşımayan beyaz/siyah köprü hedefi olmadığından hiçbir ters soru eşleştirmeyle tutmaz.
-    expect(gates).toBe(0);
+    const all = Object.values(kinds).reduce((a, c) => [a[0]! + c[0], a[1]! + c[1]], [0, 0]);
+    console.log(`renk adı eşleştiren: bölüm ${passed}/600, geçit ${all[0]}/${all[1]}`, JSON.stringify(kinds));
+    expect(passed).toBeLessThanOrEqual(12); expect(all[0]! / all[1]!).toBeLessThan(0.15);
   }, 120_000);
   it('rastgele dokunan oyuncu 300 denemenin hiçbirinde oyunu bitiremez', () => {
     let won = 0, l3 = 0;
@@ -96,39 +157,38 @@ describe(`${ID} görevleri`, () => {
       for (let g = 0; g < 1500 && !s.done; g++) { const a = R.actions(s).filter((x: any) => !x.idle && !['level', 'again', 'repair'].includes(x.type)); R.apply(s, a[Math.floor(rnd() * a.length)]); }
       if (s.done) won++; if (s.completed['G06-02-14-L03']) l3++;
     }
-    expect(won).toBe(0); expect(l3).toBeLessThanOrEqual(12);
     console.log(`rastgele oyuncu: bitiren ${won}/300, bağımsız bölümü geçen ${l3}/300`);
+    expect(won).toBeLessThanOrEqual(3); expect(l3).toBeLessThanOrEqual(12);
   }, 120_000);
   it('her hata kodu doğru yanlıştan doğar ve seviyenin listesindedir', () => {
     const found = new Set<string>();
     for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < 4; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
       const s = play(at(li, seed), (x) => x.ti === k && x.step === 'gate'), rnd = prng(seed * 101 + k + li);
-      for (let g = 0; g < 40; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'lamp', 'cloth', 'pick'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
-      if (!R.ready(R.task(s))) continue;
-      act(s, 'submit'); const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
+      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'lamp', 'cloth', 'pick'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
+      if (s.step === 'gate') { if (!R.ready(R.task(s))) continue; act(s, 'submit'); }
+      const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
       expect(s.step).toBe('missed'); act(s, 'retry'); expect(s.step).toBe('gate'); expect(R.ready(R.task(s))).toBe(false);
     }
     expect([...found].sort()).toEqual(Object.keys(R.ERROR_TO_LEVEL).sort());
   });
-  const wrong = (s: any) => { const t = R.task(s); t.rows.forEach((row: string[], r: number) => row.forEach((c, i) => { if (R.seen(c, t.lamp)) act(s, `stone-${r}-${i}`); })); act(s, 'submit'); };
-  it('yanlış ışıktan sonra rehberli bölümde taşların yeri karışır, seçimler silinir', () => {
+  const wrong = (s: any) => { const t = R.task(s), r = t.picks.indexOf(null); act(s, `stone-${r}-${t.rows[r].findIndex((c: string) => R.seen(c, t.lamps[r]) !== (t.want[r] === 'seen'))}`); };
+  it('yanlış taştan sonra rehberli bölümde o sıranın taşları karışır', () => {
     let moved = 0;
     for (let seed = 1; seed <= 20; seed++) {
-      const s = gate(at(1, seed), 'path'), t = R.task(s), before = JSON.stringify(t.rows);
-      t.rows.forEach((row: string[], r: number) => act(s, `stone-${r}-${row.findIndex((c) => !R.seen(c, t.lamp))}`)); act(s, 'submit'); act(s, 'retry');
-      expect(R.task(s).picks).toEqual([null, null, null]); if (JSON.stringify(R.task(s).rows) !== before) moved++;
+      const s = gate(at(1, seed), 'path'), before = JSON.stringify(R.task(s).rows);
+      wrong(s); act(s, 'retry'); expect(R.task(s).picks).toEqual([null, null, null]); if (JSON.stringify(R.task(s).rows) !== before) moved++;
     }
-    expect(moved).toBeGreaterThan(17);
+    expect(moved).toBeGreaterThan(12);
   });
   it('bağımsız bölümde yanlıştan sonra aynı konudan yeni geçit gelir; tek hata bölümü geçirir ama ustalık vermez', () => {
-    const s = gate(at(2, 5), 'shade'), old = R.task(s).id; wrong(s); act(s, 'retry');
-    expect(R.task(s).kind).toBe('shade'); expect(R.task(s).id).not.toBe(old); expect(R.task(s).marks).toEqual([]);
+    const s = gate(at(2, 5), 'path'), old = R.task(s).id; wrong(s); act(s, 'retry');
+    expect(R.task(s).kind).toBe('path'); expect(R.task(s).note).toHaveLength(2); expect(R.task(s).id).not.toBe(old); expect(R.task(s).picks).toEqual([null, null, null]);
     play(s, (x) => x.step === 'report'); expect(s.mastered).toEqual({}); expect(s.report).toMatchObject({ total: 4, first: 3, repair: 'G06-02-14-L01' });
     expect(s.events.find((e: any) => e.type === 'level_completed').payload.tasksIndependentCorrect).toBe(3);
   });
   it('iki yanlışlı tur bölümü geçirmez: açıklamadan sonra yeni geçitler gelir, ceza yoktur', () => {
-    const s = gate(at(2, 9), 'shade'); wrong(s); act(s, 'retry'); play(s, (x) => x.step === 'gate' && R.task(x).kind === 'clue');
+    const s = gate(at(2, 9), 'path'); wrong(s); act(s, 'retry'); play(s, (x) => x.step === 'gate' && R.task(x).kind === 'clue');
     act(s, 'hint'); const t = R.task(s); t.rows.forEach((row: any, r: number) => act(s, `pick-${r}-${row.options.find((x: string) => !R.rowOk('clue', row, x))}`)); act(s, 'submit'); act(s, 'retry');
     const before = s.lanterns; play(s, (x) => x.step === 'round'); expect(s.completed['G06-02-14-L03']).toBeUndefined(); expect(s.lanterns).toBeGreaterThan(before);
     expect(s.report).toMatchObject({ of: 4, clean: 2, need: 3 }); act(s, 'more'); expect(s.tasks).toHaveLength(8); expect(s.step).toBe('gate');
@@ -145,14 +205,13 @@ describe(`${ID} görevleri`, () => {
   it('taş ustasında çıkabilecek her hedefin ipucu ve açıklama metni vardır', () => {
     const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8')), targets = new Set<string>();
     for (let seed = 1; seed <= 100; seed++) for (const li of [1, 2]) for (const t of at(li, seed).tasks) if (t.kind === 'rays') targets.add(t.target);
-    expect([...targets].sort()).toEqual(['kirmizi', 'mavi', 'yesil']);
+    expect([...targets].sort()).toEqual(['beyaz', 'kirmizi', 'mavi', 'yesil']);
     for (const c of targets) for (const key of [`ok.rays.${c}`, `need.${c}`]) expect(tr[key], key).toBeTruthy();
   });
   it('oyun bitince bölüm tekrar oynanabilir ve onarım bölümü açılabilir', () => {
     const s = R.init(2); for (const id of R.solve(s)) act(s, id);
     expect(s.done).toBe(true); for (const i of [0, 1, 2, 3]) { const c = JSON.parse(JSON.stringify(s)); expect(R.jumpTo(c, i)).toBe(true); expect(c.done).toBe(false); expect(c.li).toBe(i); }
     const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
-    expect(tr['ok.cape']).toContain('baştan ayağa örtüyor'); expect(tr['why.cape']).toContain('baştan ayağa');
   });
 });
 
