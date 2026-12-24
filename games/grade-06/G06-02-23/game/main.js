@@ -83,13 +83,13 @@
       if (l.closed) { const m = el(o.ui, 'div', 'silent'); el(m, 'b', '', t('closed')); el(m, 'span', '', t('closed.why', { name: t('thr.' + l.closed) })); }
       if (!live) return;
       const L = live;
-      if (th && L.has('open-' + i)) { const b = btn(o.ui, 'open-' + i, th.proof ? '' : t('open.word'), 'open' + (th.proof ? ' quiet' : ''), t('open', { hab: t('hab.' + l.hab), sym: t('sym.' + T[th.id].down[0]) })); if (S.li === 0 && S.tn === 1 && !th.proof) b.dataset.gaPrompt = 'open'; }
+      if (th && L.has('open-' + i)) { const b = btn(o.ui, 'open-' + i, undefined, 'open' + (th.proof ? ' quiet' : ''), t('open', { hab: t('hab.' + l.hab), sym: t('sym.' + T[th.id].down[0]) })); img(b, 'buyutec'); if (S.li === 0 && S.tn === 1 && !th.proof) b.dataset.gaPrompt = 'open'; }
       if (L.has('shield-' + i)) btn(o.ui, 'shield-' + i, t('shield'), 'shield');
       if (L.has('lane-' + i)) btn(o.ui, 'lane-' + i, '', 'drop', t('put', { hab: t('hab.' + l.hab) }));
     });
   }
   const flash = (e, cls, ms = 600) => { if (!e || reduced) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), ms); };
-  function pop(i, txt, cls) { if (reduced || !txt) return; const p = el(laneEls[i].e, 'div', 'pop ' + cls, txt); p.addEventListener('animationend', () => p.remove()); setTimeout(() => p.remove(), 2600); }
+  function pop(i, txt, cls) { if (reduced || !txt) return; laneEls[i].e.querySelectorAll('.pop').forEach((x) => x.remove()); const p = el(laneEls[i].e, 'div', 'pop ' + cls, txt); p.addEventListener('animationend', () => p.remove()); setTimeout(() => p.remove(), 2600); }
   const SOUND = { reveal: 'reveal', solved: 'canlan', fizzle: 'yumusak', hit: 'zarar', gone: 'zarar', leave: 'kart', silent: 'sessiz', arrive: 'iz', summon: 'canli', heal: 'canli', guard: 'reveal', win: 'level-complete', cure: 'kart', shield: 'reveal' };
   function effect(S, x) {
     if (SOUND[x.k]) snd(SOUND[x.k]); if (x.lane === undefined) return;
@@ -190,6 +190,9 @@
   bridge.on('pause', () => { paused = true; window.speechSynthesis?.cancel(); save(); });
   bridge.on('resume', () => { paused = false; });
   addEventListener('pagehide', save);
+  // Kartlar ilk kez göründüğünde boş kalmasın: bütün görseller baştan yüklenir.
+  const warm = [...Object.keys(CARDS), ...Object.keys(T).map((x) => 't-' + x), ...Object.keys(R.HAB), 'buyutec'].map((n) => { const i = new Image(); i.src = `assets/img/${n}.webp`; return i; });
+  await Promise.race([Promise.allSettled(warm.map((i) => i.decode())), new Promise((r) => setTimeout(r, 4000))]);
   window.__GA__ = api;
   api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
   if (!bridge.embedded && !params.has('seed')) try { restore(JSON.parse(localStorage.getItem(KEY))); } catch { /* kayıt yok */ }
