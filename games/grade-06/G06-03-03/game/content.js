@@ -1,6 +1,7 @@
 // Kelime Eşleştirme içeriği (T.O.6.20). Özgün cümleler; MEB sorusu değildir.
 // Ölçüt: sözcük CÜMLEDE yerine konur. Anlam aynı kalırsa eş, tersine dönerse zıt anlamlıdır.
-// Her maddede: s = cümle ({} hedefin yeri), t = hedef, syn/ant = eş/zıt, near = ilgili ama eş olmayan sözcük, sense = başka cümledeki anlamın sözcüğü.
+// not = bu cümlede de savunulabileceği için koridora hiç düşmeyen sözcükler.
+  // Her maddede: s = cümle ({} hedefin yeri), t = hedef, syn/ant = eş/zıt, near = ilgili ama eş olmayan sözcük, sense = başka cümledeki anlamın sözcüğü.
 (() => {
   'use strict';
   const ITEMS = {
@@ -21,13 +22,13 @@
     bitirdi: { s: 'Toplantıyı öğleyin {}.', t: 'bitirdi', syn: 'tamamladı', ant: 'başlattı', near: 'anlattı' },
     onardi: { s: 'Dedem eski radyoyu {}.', t: 'onardı', syn: 'tamir etti', ant: 'bozdu', near: 'boyadı' },
     // Aktarım: aynı sözcük, başka cümle, başka anlam.
-    agirAdim: { s: 'Kaplumbağa {} adımlarla ilerledi.', t: 'ağır', syn: 'yavaş', ant: 'hızlı', near: 'küçük', sense: 'hafif', why: 'Bu cümlede “ağır” hareketi anlatıyor. “Hafif” ise tartıyı anlatır.' },
-    agirSandik: { s: '{} sandığı iki kişi kaldırdı.', t: 'ağır', ant: 'hafif', near: 'büyük', sense: 'hızlı', why: 'Bu cümlede “ağır” tartıyı anlatıyor. “Hızlı” ise hareketi anlatır.' },
-    inceKitap: { s: '{} kitabı bir günde okudu.', t: 'ince', ant: 'kalın', near: 'yeni', sense: 'kaba', why: 'Bu cümlede “ince” sayfaların az yer tuttuğunu anlatıyor. “Kaba” ise davranışı anlatır.' },
-    inceDavranis: { s: '{} bir davranışla yerini verdi.', t: 'ince', syn: 'nazik', ant: 'kaba', near: 'sessiz', sense: 'kalın', why: 'Bu cümlede “ince” davranışı anlatıyor. “Kalın” ise bir eşyanın ölçüsünü anlatır.' },
-    acikRenk: { s: 'Duvarı {} maviye boyadılar.', t: 'açık', ant: 'koyu', near: 'parlak', sense: 'kapalı', why: 'Bu cümlede “açık” rengi anlatıyor. “Kapalı” ise kapı, pencere gibi şeyler için söylenir.' },
-    acikPencere: { s: '{} pencereden serçe girdi.', t: 'açık', ant: 'kapalı', near: 'geniş', sense: 'koyu', why: 'Bu cümlede “açık” pencerenin durumunu anlatıyor. “Koyu” ise rengi anlatır.' },
-    sertRuzgar: { s: '{} rüzgâr şapkasını uçurdu.', t: 'sert', syn: 'şiddetli', ant: 'hafif', near: 'soğuk', sense: 'yumuşak', why: 'Bu cümlede “sert” rüzgârın kuvvetini anlatıyor. “Yumuşak” ise yastık gibi eşyalar için söylenir.' },
+    agirAdim: { s: 'Kaplumbağa {} adımlarla ilerledi.', t: 'ağır', syn: 'yavaş', ant: 'hızlı', near: 'küçük', sense: 'hafif', why: 'Bu cümlede “ağır”, yavaşlığı anlatıyor. “Hafif” ise “ağır sandık” sözündeki “ağır”ın zıddıdır.' },
+    agirSandik: { s: '{} sandığı iki kişi kaldırdı.', t: 'ağır', ant: 'hafif', near: 'büyük', sense: 'hızlı', why: 'Bu cümlede “ağır” tartıyı anlatıyor. “Hızlı” ise “ağır adım” sözündeki “ağır”ın zıddıdır.' },
+    inceKitap: { s: '{} kitabı bir günde okudu.', t: 'ince', ant: 'kalın', near: 'yeni', sense: 'kaba', why: 'Bu cümlede “ince” kitabın az yer tuttuğunu anlatıyor. “Kaba” ise “ince davranış” sözündeki “ince”nin zıddıdır.' },
+    inceDavranis: { s: '{} bir davranışla yerini verdi.', t: 'ince', syn: 'nazik', ant: 'kaba', near: 'sessiz', sense: 'kalın', why: 'Bu cümlede “ince” davranışı anlatıyor. “Kalın” ise “ince kitap” sözündeki “ince”nin zıddıdır.' },
+    acikRenk: { s: 'Duvarı {} maviye boyadılar.', t: 'açık', ant: 'koyu', near: 'parlak', sense: 'gizli', not: ['kapalı'], why: 'Bu cümlede “açık” rengi anlatıyor. “Gizli” ise “açık bir gerçek” sözündeki “açık”ın zıddıdır.' },
+    acikPencere: { s: '{} pencereden serçe girdi.', t: 'açık', ant: 'kapalı', near: 'geniş', sense: 'koyu', why: 'Bu cümlede “açık” pencerenin durumunu anlatıyor. “Koyu” ise “açık mavi” sözündeki “açık”ın zıddıdır.' },
+    sertRuzgar: { s: '{} rüzgâr şapkasını uçurdu.', t: 'sert', syn: 'şiddetli', ant: 'hafif', near: 'soğuk', sense: 'katı', not: ['hızlı', 'yavaş', 'yumuşak'], why: 'Bu cümlede “sert” rüzgârın kuvvetini anlatıyor. “Katı” ise bastırınca biçimi değişmeyen şeyler için söylenir.' },
   };
   // Kısa anlamlar. Bir sözcüğün anlamı, sonradan sorulacak eş anlamlısını söylemez.
   const GLOSS = {
@@ -41,7 +42,7 @@
     'tamamladı': 'sonuna kadar yaptı', 'başlattı': 'ilk adımını attı', 'anlattı': 'olanı sözle aktardı', 'tamir etti': 'çalışır duruma getirdi', bozdu: 'çalışmaz duruma getirdi', 'boyadı': 'rengini değiştirdi',
     'hızlı': 'kısa sürede çok yol alan', 'küçük': 'boyutu az olan', hafif: 'tartısı ya da etkisi az olan', 'büyük': 'boyutu çok olan', 'kalın': 'iki yüzü arası geniş', yeni: 'az önce yapılmış',
     kaba: 'başkasını kıran, saygısız', nazik: 'başkasını kırmayan, saygılı', sessiz: 'ses çıkarmayan', koyu: 'rengi karaya yakın', 'kapalı': 'geçmeye izin vermeyen', parlak: 'ışık saçan', 'geniş': 'eni çok olan',
-    'şiddetli': 'etkisi çok güçlü', 'yumuşak': 'bastırınca çöken',
+    'şiddetli': 'etkisi çok güçlü', 'katı': 'bastırınca biçimi değişmeyen', gizli: 'görünmeyen, saklı',
   };
   // Hedefin ipucu: anlamı eş anlamlısını söylemeden açıklar.
   const HINT = {

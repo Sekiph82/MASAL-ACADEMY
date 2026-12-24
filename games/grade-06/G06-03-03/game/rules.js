@@ -18,13 +18,13 @@
     if (set.mix) { const it = R.shuffle(set.items); tasks = it.map((x, i) => `${x}:${i % 2 ? 'ant' : 'syn'}`); spare = it.map((x, i) => `${x}:${i % 2 ? 'syn' : 'ant'}`); }
     else { tasks = set.shuffle ? R.shuffle(set.tasks) : set.tasks.slice(); spare = set.spare || []; }
     Object.assign(s, { li, map: lv.map, items: set.items, tasks: tasks.map(parse), spare, ti: 0, li0: 0, step: 'lesson', board: [], labels: [], tried: [], note: null, praise: null, hint: 0, hinted: false, missed: false, firstRight: 0, right: 0, indep: 0, wrong: [], eaten: [], result: null, deal: 0 });
-    deal(s); ev(s, 'level_started', { phase: lv.phase });
+    deal(s); s.step = 'lesson'; ev(s, 'level_started', { phase: lv.phase }); // her bölüm kendi kartıyla başlar
   }
   // Koridora sözcük dağıt: doğru + zıt + yakın + (aktarımda) öbür anlamın sözcüğü, kalanı bölümün öteki sözcükleri. Duran sözcük yerinde kalır.
   function deal(s) {
     const lv = level(s), t = cur(s), R = rng(s.seed, s.li + 31, s.visits[lv.id], ++s.deal), it = ITEMS[t.item];
     const all = [...new Set(s.items.flatMap((x) => ['syn', 'ant', 'near', 'sense'].map((k) => ITEMS[x][k])).filter(Boolean))];
-    const same = (w) => Object.values(ITEMS).some((x) => x.t === t.t && x !== it && (x.syn === w)); // aynı sözcüğün öbür anlamındaki eşi karışıklık yaratmasın
+    const same = (w) => !!it.not?.includes(w) || Object.values(ITEMS).some((x) => x.t === t.t && x !== it && (x.syn === w)); // aynı sözcüğün öbür anlamındaki eşi karışıklık yaratmasın
     s.tried = []; s.note = null;
     if (t.kind === 'ant') {
       const must = [it.ant, it.sense, it.syn, it.near].filter(Boolean), extra = R.shuffle(all.filter((w) => !must.includes(w) && w !== it.t && !same(w)));
@@ -38,7 +38,7 @@
     for (const w of R.shuffle(words.filter((x) => !out.some((b) => b.w === x)))) out.push({ w, slot: free.pop() });
     s.board = out.sort((a, b) => a.slot - b.slot); s.labels = []; s.step = 'syn';
   }
-  function init(seed) { const s = { seed: seed || 1, visits: {}, completed: {}, mastered: {}, unlocked: 0, events: [], done: false }; begin(s, 0); s.step = 'lesson'; return s; }
+  function init(seed) { const s = { seed: seed || 1, visits: {}, completed: {}, mastered: {}, unlocked: 0, events: [], done: false }; begin(s, 0); return s; }
   const options = (s) => (s.step === 'syn' ? s.board.map((b) => b.w) : s.step === 'ant' ? s.labels : []);
   function actions(s) {
     const ids = [];

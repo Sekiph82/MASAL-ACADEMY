@@ -23,6 +23,8 @@ const FACTS: [string, string, string, string][] = [
   ['Kaplumbağa ağır adımlarla ilerledi.', 'ağır', 'yavaş', 'hızlı'], ['Ağır sandığı iki kişi kaldırdı.', 'ağır', '-', 'hafif'], ['İnce kitabı bir günde okudu.', 'ince', '-', 'kalın'], ['İnce bir davranışla yerini verdi.', 'ince', 'nazik', 'kaba'],
   ['Duvarı açık maviye boyadılar.', 'açık', '-', 'koyu'], ['Açık pencereden serçe girdi.', 'açık', '-', 'kapalı'], ['Sert rüzgâr şapkasını uçurdu.', 'sert', 'şiddetli', 'hafif'],
 ];
+// Cümlede ikinci bir doğru gibi savunulabilecek sözcükler (elle yazıldı): koridora hiç düşmemeli.
+const ALSO: Record<string, string[]> = { 'Sert rüzgâr şapkasını uçurdu.': ['hızlı', 'yavaş', 'yumuşak'], 'Duvarı açık maviye boyadılar.': ['kapalı'] };
 const factOf = (item: string) => FACTS.find(([s]) => s === R.put(item, R.ITEMS[item].t))!;
 
 describe('Kelime Eşleştirme: konu doğruluğu', () => {
@@ -37,6 +39,7 @@ describe('Kelime Eşleştirme: konu doğruluğu', () => {
         if (s.step === 'syn' || s.step === 'ant') {
           const c = R.cur(s), f = factOf(c.item), want = s.step === 'syn' ? f[2] : f[3], o = R.options(s);
           expect(new Set(o).size).toBe(o.length); expect(o.filter((w: string) => !R.judge(s, w))).toEqual([want]); expect(o).not.toContain(c.t);
+          for (const w of ALSO[f[0]] ?? []) expect(o, `${f[0]} / ${w}`).not.toContain(w);
           expect(o).toContain(s.step === 'syn' ? f[3] : f[2] === '-' ? R.ITEMS[c.item].near : f[2]);
           expect(o.length).toBe(s.step === 'syn' ? R.level(s).words : 4);
           // Hedefle aynı sözcüğün başka cümledeki eşi, burada ikinci doğru gibi durmaz.
@@ -95,6 +98,12 @@ describe('Kelime Eşleştirme: öğrenme kuralları', () => {
       expect(s.tasks).toHaveLength(5); expect(plan).not.toContain(s.tasks[4].item + s.tasks[4].kind);
       R.jumpTo(s, li); expect(s.tasks.map((t: any) => t.item + t.kind).sort()).not.toEqual(plan.slice().sort());
     }
+  });
+  it('her bölüm, geçişte de, kendi öğretim kartlarıyla başlar', () => {
+    const s = R.init(4), shown = [0, 0, 0, 0, 0];
+    for (const a of R.solve(s)) { if (s.step === 'lesson') shown[s.li]!++; step(s, a); }
+    expect(shown).toEqual(C.LEVELS.map((l: any) => l.intro));
+    for (const li of [1, 2, 3, 4]) { R.jumpTo(s, li); expect(s.step).toBe('lesson'); }
   });
   it('üç başarısız gelişten sonra yol açılır, kimse kilitlenmez', () => {
     const s = R.init(9); s.unlocked = 3; R.jumpTo(s, 3);
@@ -170,5 +179,29 @@ describe('Kelime Eşleştirme: paket', () => {
     const tr = JSON.parse(readFileSync(join(dir, 'game/i18n/tr.json'), 'utf8'));
     C.LEVELS.forEach((l: any, li: number) => { for (let n = 0; n < l.intro; n++) for (const k of ['t', 'b']) expect(tr[`less.${li}.${n}.${k}`]).toBeTruthy(); }); for (const e of Object.keys(manifest.errorToLevel)) expect(tr['note.' + e]).toBeTruthy();
     for (const v of Object.values<string>(tr)) expect(v).not.toMatch(/Pac-?Man|MEB/i);
+  });
+});
+
+describe('Kelime Eşleştirme: rastgele yürüyüş', () => {
+  // main.js'teki akış: rastgele yön basışları labirentte yürür, ısırık kurala gider. Bilmeden basan bağımsız bölümü nadiren geçer.
+  const D = ['up', 'left', 'down', 'right'];
+  it('rastgele yön basışı bağımsız bölümleri geçirmez ve takılı bırakmaz', () => {
+    let pass = 0, runs = 0, stars = 0, wrong = 0;
+    for (const li of [3, 4]) for (let seed = 1; seed <= 60; seed++) {
+      const s = R.init(seed); s.unlocked = 4; R.jumpTo(s, li); while (s.step === 'lesson') R.apply(s, { id: 'learn' });
+      const sim = Z.create({ map: s.map, blots: R.level(s).blots, seed }); let dealt = '', r = seed * 7919 + li, n = 0;
+      for (; n < 400000 && s.step !== 'end'; n++) {
+        const key = `${s.deal}:${s.step}`;
+        if (key !== dealt) { dealt = key; sim.halt(); sim.facing = null; if (s.step === 'ant') { sim.setWords([]); if (!sim.flip) sim.startFlip(); } else { if (sim.flip) sim.endFlip(); sim.lens = null; sim.setWords(s.step === 'syn' ? s.board.map((b: any, i: number) => ({ i, w: b.w, slot: b.slot })) : []); for (const w of sim.words) if (s.tried.includes(w.w)) w.on = false; if (s.step === 'lens') sim.placeLens(); } }
+        r = (Math.imul(r, 1103515245) + 12345) >>> 0; if (!sim.moving || (r >>> 8) % 25 === 0) sim.press(D[(r >>> 16) % 4]); sim.update(40);
+        for (const e of sim.drain()) {
+          if (e.type === 'lens') R.apply(s, { id: 'lens' });
+          if (e.type !== 'bite') continue; R.apply(s, { id: `${e.kind}-${e.i}` }); if (s.note) { wrong++; sim.reject(e.kind, e.i); } else sim.reward();
+        }
+      }
+      expect(s.step, `bölüm ${li + 1}, tohum ${seed}`).toBe('end'); runs++; if (s.result.pass) pass++; if (s.mastered[R.level(s).id]) stars++;
+    }
+    console.log(`rastgele yürüyüş: ${runs} oyun, geçen ${pass}, yıldız ${stars}, yanlış ısırık ${wrong}`);
+    expect(pass / runs).toBeLessThan(0.05); expect(stars).toBeLessThanOrEqual(2); // dört sözcüğü üst üste şansla bulma: yaklaşık 1/600
   });
 });

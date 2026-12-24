@@ -5,7 +5,7 @@
  "rule.syn": "Eş anlamlısını ye", "rule.lens": "Kural değişiyor: feneri al", "rule.ant": "Zıt anlamlısını yakala", "rule.lesson": "Gece kütüphanesi",
  "count": "{n}. sözcük, toplam {total}", "count.retest": "Bir sözcük daha", "count.end": "Salon tamam",
  "hint": "İpucu", "learn": "Devam", "learn.go": "Koridora gir", "word": "{w} sözcüğüne git", "blot": "{w} sözcüğünü taşıyan lekeye git", "lens": "Fenere git",
- "goal.lesson": "Kartı oku, sonra Devam’a dokun.", "goal.enter": "Örneği incele, sonra Koridora gir’e dokun.",
+ "goal.lesson": "Kartı oku, sonra Devam’a dokun.", "goal.enter": "Kartı oku, sonra Koridora gir’e dokun.",
  "goal.first": "Parmağını kaydır ya da oklara dokun: Kıtır yürüsün. Koridordaki sözcüklerden “{t}” ile eş anlamlı olanı bul.",
  "goal.syn": "“{t}” ile eş anlamlı sözcüğü bul. Kıtır durunca zaman da durur; acele etme.",
  "goal.blots": "“{t}” ile eş anlamlı sözcüğü bul. Lekelere yakalanırsan yalnız masaya dönersin.",
