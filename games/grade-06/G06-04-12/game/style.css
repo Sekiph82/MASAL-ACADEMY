@@ -105,3 +105,4 @@ body.exam #world,body.exam #bar{display:none}body.exam #card{grid-row:1}
 @media (max-height:640px){.line{min-height:44px;padding:6px 10px;font-size:17px}#work .tiles button{min-height:48px;padding:4px 11px}.tiles{gap:6px}.tapcue{padding:8px;font-size:16px}}
 /* Çekirdeğin kazan/kaybet geçmişi bu oyunda kullanılmaz. */
 [data-ga-run-history]{display:none!important}
+.a.mob.faint{opacity:.38;filter:grayscale(.7)}

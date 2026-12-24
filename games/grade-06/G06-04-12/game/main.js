@@ -77,11 +77,12 @@
   function banner(key) { const b = $('banner'); b.textContent = t(key); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 1950); }
   function meters(f) { $('sun').textContent = f.sun; $('sun').setAttribute('aria-label', t('sun', { n: f.sun })); }
   function play(frames) {
-    let i = 0; playing = setInterval(() => {
+    let i = 0; const skip = btn($('work'), null, t('skip'), 'go'); skip.id = 'skip'; skip.onclick = () => { i = frames.length; };
+    playing = setInterval(() => {
       if (paused) return;
       const f = frames[i++]; if (f) { garden(f); effects(f.fx); meters(f); return; }
       clearInterval(playing); playing = null; render(); banner(K.S.result?.clear ? 'banner.win' : 'banner.left'); snd(K.S.result?.clear ? 'level-complete' : 'try-again');
-    }, 620);
+    }, 460);
   }
 
   // --- soru kartı
@@ -115,7 +116,7 @@
         if (!open) { b.type = 'button'; b.setAttribute('aria-disabled', 'true'); if (!exam) b.classList.add(!o.err ? 'good' : i === S.picked ? 'bad' : 'dim'); else if (i !== S.picked) b.classList.add('dim'); }
       });
       if (open) { if (S.hint) fb.textContent = t('fb.hint', { hint: q.hint }); }
-      else { const ok = S.ok; fb.textContent = exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: q.why }); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
+      else { const ok = S.ok; fb.textContent = exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: (S.note ? S.note + ' ' : '') + q.why }); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
       if (open) { const p = el(work, 'div', 'pair'); if (L.has('hint')) btn(p, 'hint', t('hint')); if (!p.children.length) p.remove(); else if (p.children.length === 1) p.style.gridTemplateColumns = '1fr'; }
     } else if (S.step === 'final') { el(body, 'h2', '', t('final.title')); el(body, 'p', 'sub', t('final.text')); btn(work, 'finale', t('finale'), 'go'); }
     else {
@@ -132,6 +133,8 @@
     const cells = $('cells'); cells.replaceChildren();
     if (S.sel) for (const id of L) if (id.startsWith('put-')) { const [, r, c] = id.split('-').map(Number), b = btn(cells, id, '+', '', t('put', { r: r + 1, c: c + 1 })); Object.assign(b.style, pos(r, c)); }
     if (asking && S.step === 'ask' && q.tap) for (const m of S.mobs) { const i = q.opts.findIndex((o) => o.t === m.k); if (i >= 0) { const b = btn(cells, 'ans-' + i, '', 'mobtap', m.k); Object.assign(b.style, pos(m.r, m.c)); } }
+    const trio = asking && S.step === 'ask' && q.tap ? q.fig.map((f) => f.name) : null;
+    for (const m of S.mobs) actors.get(m.id)?.classList.toggle('faint', !!trio && !trio.includes(m.k));
     const seeds = $('seeds'); seeds.replaceChildren();
     for (const k of ['nar', 'lale', 'kabak']) { const on = L.has('card-' + k), b = btn(seeds, on ? 'card-' + k : null, undefined, (S.sel === k ? 'sel' : '') + (on ? '' : ' off')); b.dataset.card = k; if (!on) b.setAttribute('aria-disabled', 'true'); img(b, k); el(b, 'span', '', t('card.' + k)); el(b, 'small', '', R.CARDS[k].cost); }
     const rich = L.has('card-lale');

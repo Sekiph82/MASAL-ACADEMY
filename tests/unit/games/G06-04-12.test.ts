@@ -95,6 +95,31 @@ describe('Monster Challenge', () => {
       expect(c).toHaveLength(1); expect(q.opts.find((o: any) => !o.err).t).toBe(c[0] + '’s');
     }
   });
+  it('cümle kurmada ters sıralı cümle her zaman karttaki veriye aykırıdır ve açıklama hataya özeldir', () => {
+    const up = new Set(['tall', 'heavy', 'old', 'fast']); let long = 0;
+    for (let i = 0; i < 300; i++) {
+      const s = R.init(1), q = R.make(i, 4, 1, i, [], 'build'), v = Object.fromEntries(q.fig.map((f: any) => [f.name, f.v])), a = q.answer[0], b = q.answer.at(-1);
+      const adj = q.sub.match(/[a-z]{3,}(?=[)”])/)![0]; if (q.rule === 'long') long++;
+      expect(q.rule === 'long' || up.has(adj) ? v[a] > v[b] : v[a] < v[b], q.id).toBe(true);
+      const say = (w: string[]) => { const x = JSON.parse(JSON.stringify(s)); x.q[0] = q; x.step = 'ask'; x.built = w.map((k) => q.tiles.indexOf(k)); R.apply(x, { id: 'check' }); return x; };
+      const mid = q.answer.slice(1, -1), rev = say([b, ...mid, a]), ask = say(['is', a, ...q.answer.slice(2)]);
+      expect(rev.err).toBe('E_READ'); expect(rev.note).toMatch(/tersini/); expect(ask.err).toBe('E_ORDER'); expect(ask.note).toMatch(/soru olur/);
+      expect(say(q.answer)).toMatchObject({ ok: true, note: null });
+      expect(say([...q.answer.slice(0, -1), q.extra[0]])).toMatchObject({ ok: false, err: q.extra[1] });
+    }
+    expect(long).toBeGreaterThan(50);
+  });
+  it('dokunma sorusu: 1. bölümde -est yok; aynı karede iki çamurcuk durmaz; son dalga kısa sürer', () => {
+    for (const seed of seeds) for (const bad of [false, true]) for (let li = 0; li < 6; li++) {
+      const s = R.init(seed); s.unlocked = 6; R.jumpTo(s, li); let g = 0;
+      while (s.step !== 'end' && g++ < 200) {
+        if (li === 0 && s.step === 'ask') expect(R.cur(s).text).not.toMatch(/est\b/);
+        if (s.step !== 'final') expect(new Set(s.mobs.map((m: any) => m.r + '-' + m.c)).size, `${seed} ${li} ${g}`).toBe(s.mobs.length);
+        step(s, s.step === 'ask' && bad ? wrongOf(s) : R.expected(s)); if (s.frames) expect(s.frames.length).toBeLessThan(20);
+      }
+      expect(s.step).toBe('end');
+    }
+  }, 20000);
   it('kapıya varan çamurcuk sıranın başına döner; nar dikilmeyen sıra temizlenmez', () => {
     const s = R.init(2); s.plants = []; let g = 0; while (s.step !== 'end' && g++ < 200) step(s, R.expected(s));
     expect(s.result.clear).toBe(false); expect(s.mobs.length).toBeGreaterThan(0);

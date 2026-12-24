@@ -188,9 +188,9 @@
         why: mid ? `${ABL[z.name]} ${TR[adj]} iki kişi var: ${x.name} ve ${y.name}. ${x.name} “the ${w[1]}” olduğu için elenir; ${good.name} kalır.` : `${ABL[y.name]} ${TR[adj]} olan tek kişi ${x.name}. ${z.name} öyle değil.` };
     },
     // Cevap bahçededir: öğrenci doğru canavara dokunur.
-    tap(R) {
-      const adj = R.pick(['tall', 'short', 'heavy', 'light']), sup = R.int(0, 1), fig = profiles(R, adj, 3), [x, y, z] = rank(fig, SHORT[adj][4]), w = SHORT[adj];
-      return { key: adj + sup + order(fig), fig, tap: true, text: sup ? `Look at the three monsters. Tap the ${w[1]} one!` : `Tap the monster that is ${w[0]} than ${y.name}!`, rule: sup ? 'sup' : 'comp',
+    tap(R, li) {
+      const adj = R.pick(['tall', 'short', 'heavy', 'light']), sup = li ? R.int(0, 1) : 0, fig = profiles(R, adj, 3), [x, y, z] = rank(fig, SHORT[adj][4]), w = SHORT[adj]; // 1. bölümde -est henüz öğretilmedi
+      return { key: adj + sup + order(fig), fig, tap: true, text: sup ? `Look at the three monsters. Tap the ${w[1]} one!` : `Which of the three is ${w[0]} than ${y.name}? Tap it!`, rule: sup ? 'sup' : 'comp',
         opts: [o(x.name), o(y.name, 'E_READ'), o(z.name, 'E_READ')],
         hint: sup ? `“the ${w[1]}”: üçünün içinde “en …” olan. Kartta sayılara bak, sonra bahçede ona dokun.` : `“${w[0]} than ${y.name}” = ${ABL[y.name]} ${TR[adj]}. Kartta bul, sonra bahçede dokun.`,
         why: `Sıralama: ${[x, y, z].map((m) => `${m.name} ${m.v} ${m.unit}`).join(' → ')}. ${sup ? `“the ${w[1]}”` : `“${w[0]} than ${y.name}”`}: ${x.name}.` };
@@ -200,13 +200,24 @@
       if (R.int(0, 2)) {
         const adj = R.pick(Object.keys(SHORT)), fig = profiles(R, adj, 2), [a, b] = rank(fig, SHORT[adj][4]), w = SHORT[adj], x = R.pick([['that', 'E_THAN'], ['more', 'E_MORE'], [w[1], 'E_COMP_SUP']]);
         return { key: adj + order(fig) + x[0], fig, text: 'Build the sentence!', sub: `(${adj})`, rule: 'comp', opts: [], answer: [a.name, 'is', w[0], 'than', b.name], tiles: R.shuffle([a.name, 'is', w[0], 'than', b.name, x[0]]), extra: x, swap: [0, 4],
-          hint: `Sıra: kim + is + sıfat + than + kim. Kartta ${TR[adj]} olanla başla.`, why: `${a.name} is ${w[0]} than ${b.name}. (${a.v} ve ${b.v} ${a.unit})` };
+          hint: `Sıra: kim + is + sıfat + than + kim. Kartta ${TR[adj]} olanla başla.`, why: `${a.name} is ${w[0]} than ${b.name}. ${a.name}: ${a.v} ${a.unit}, ${b.name}: ${b.v} ${b.unit}.` };
       }
-      const adj = R.pick(LONG), [a, b] = R.shuffle(NAMES), x = R.pick([['most', 'E_COMP_SUP'], [`${adj}er`, 'E_LONG_ER'], ['that', 'E_THAN']]);
-      return { key: adj + a + b + x[0], text: 'Build the sentence!', sub: `${a} → ${b}   (${adj})`, rule: 'long', opts: [], answer: [a, 'is', 'more', adj, 'than', b], tiles: R.shuffle([a, 'is', 'more', adj, 'than', b, x[0]]), extra: x, swap: [0, 5],
-        hint: `Cümle ${a} ile başlar. Uzun sıfatın önüne ne gelir?`, why: `${a} is more ${adj} than ${b}. Uzun sıfat değişmez, önüne more gelir.` };
+      const adj = R.pick(LONG), votes = R.shuffle(NAMES).slice(0, 2).map((name) => ({ name, v: 0, unit: 'votes' })), lo = R.int(2, 9); votes[0].v = lo + R.int(3, 9); votes[1].v = lo;
+      // Oy sayısı yönü belirler: ters cümle karttaki veriye aykırıdır.
+      const a = votes[0].name, b = votes[1].name, fig = R.shuffle(votes), x = R.pick([['most', 'E_COMP_SUP'], [`${adj}er`, 'E_LONG_ER'], ['that', 'E_THAN']]);
+      return { key: adj + a + b + x[0], fig, text: 'Build the sentence!', sub: `Votes for “${adj}”`, rule: 'long', opts: [], answer: [a, 'is', 'more', adj, 'than', b], tiles: R.shuffle([a, 'is', 'more', adj, 'than', b, x[0]]), extra: x, swap: [0, 5],
+        hint: `Kartta “${adj}” için kim daha çok oy almış? Onunla başla. Uzun sıfatın önüne ne gelir?`, why: `${a} is more ${adj} than ${b}. ${a}: ${votes[0].v} votes, ${b}: ${votes[1].v} votes. Uzun sıfat değişmez, önüne more gelir.` };
     },
   };
+
+  // Cümle kurmada hataya özel açıklama.
+  function buildNote(q, words, err) {
+    const x = q.extra[0], long = q.rule === 'long';
+    if (words.includes(x)) return x === 'that' ? '“that” burada olmaz; “-den / -dan” için “than” gerekir.' : x === 'more' ? 'Kısa sıfat -er aldıysa önüne “more” gelmez.' : x === 'most' ? '“most” hepsi içinde “en” demektir; iki kişide “more” kullanılır.' : long ? `“${x}” diye bir sözcük yok; uzun sıfat -er almaz.` : `“${x}” hepsi içinde “en” demektir; iki kişide -er kullanılır.`;
+    if (err === 'E_READ') return 'Cümlenin yapısı doğru, ama karttaki bilginin tersini söylüyor.';
+    if (words[0] === 'is') return '“is” başa gelince soru olur. Düz cümle kur: önce kim?';
+    return 'Sözcük sırası karışmış. Sıra: kim + is + sıfat + than + kim.';
+  }
 
   const LEVELS = [
     { id: 'G06-04-12-L01', phase: 'model', n: 8, t: ['tap', 'gapComp', 'whoComp', 'than'], lesson: 'comp' },
@@ -224,12 +235,12 @@
   function make(seed, li, visit, i, avoid, tpl) {
     const lv = LEVELS[li], name = tpl || lv.t[i % lv.t.length]; let best = null, age = Infinity;
     for (let k = 0; k < 400; k++) {
-      const R = rng(seed, li, visit, i * 401 + k), q = T[name](R), id = `${lv.id}-${name}-${q.key.replace(/[^A-Za-z0-9]+/g, '')}`;
+      const R = rng(seed, li, visit, i * 401 + k), q = T[name](R, li), id = `${lv.id}-${name}-${q.key.replace(/[^A-Za-z0-9]+/g, '')}`;
       const old = avoid.lastIndexOf(id), out = { id, tpl: name, text: q.text, sub: q.sub || null, fig: q.fig || null, rule: q.rule, hint: q.hint, why: q.why, opts: R.shuffle(q.opts), tap: !!q.tap, answer: q.answer || null, tiles: q.tiles || null, extra: q.extra || null, swap: q.swap || null };
       if (old < 0) return out;
       if (old < age) { best = out; age = old; }
     }
     return best; // havuz bittiyse en eski görülen soru yeniden gelir, oyun durmaz
   }
-  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng };
+  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng, buildNote };
 })();

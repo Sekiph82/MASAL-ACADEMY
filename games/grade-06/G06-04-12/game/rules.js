@@ -29,19 +29,22 @@
   function spawn(s, n) {
     const R = C.rng(s.seed || 1, s.li + 50, s.visits[level(s).id], s.turns);
     const rows = R.shuffle([0, 1, 2, 3, 4]), pool = s.turns < 2 ? ['Mimi', 'Bobo'] : s.turns < 5 ? ['Mimi', 'Bobo', 'Lulu'] : C.NAMES;
-    for (let i = 0; i < n; i++) { const k = R.pick(pool); s.mobs.push({ id: s.nid++, r: rows[i], c: COLS - 1, k, hp: MOBS[k], max: MOBS[k] }); }
+    const open = rows.filter((r) => freeCol(s, r) >= PLANT_COLS);
+    for (let i = 0; i < Math.min(n, open.length) && s.mobs.length < 10; i++) { const k = R.pick(pool); s.mobs.push({ id: s.nid++, r: open[i], c: freeCol(s, open[i]), k, hp: MOBS[k], max: MOBS[k] }); }
   }
+  // Sıranın en sağdaki boş karesi: iki çamurcuk aynı karede durmaz, hepsine dokunulabilir.
+  const freeCol = (s, r) => { let c = COLS - 1; while (c > 0 && (s.mobs.some((m) => m.r === r && m.c === c) || plantAt(s, r, c))) c -= 1; return c; };
   // “Tap” sorusu: karttaki üç canavarın her biri bahçede görünür.
   function enter(s) {
     if (s.step !== 'ask' || !cur(s).tap) return;
     for (const f of cur(s).fig) if (!s.mobs.some((m) => m.k === f.name)) {
-      const r = [2, 0, 4, 1, 3].find((x) => !s.mobs.some((m) => m.r === x && m.c === COLS - 1)) ?? 2;
-      s.mobs.push({ id: s.nid++, r, c: COLS - 1, k: f.name, hp: MOBS[f.name], max: MOBS[f.name] });
+      const r = [2, 0, 4, 1, 3].sort((a, b) => freeCol(s, b) - freeCol(s, a))[0];
+      s.mobs.push({ id: s.nid++, r, c: freeCol(s, r), k: f.name, hp: MOBS[f.name], max: MOBS[f.name] });
     }
   }
   const isFinal = (s) => s.qi >= s.q.length - 3;
   // Bahçenin bir adımı. Doğru cevapta bitkiler çalışır; yanlışta yalnız çamurcuklar yürür.
-  function tick(s, armed) {
+  function tick(s, armed, last) {
     s.fx = [];
     if (armed) {
       for (const p of s.plants) {
@@ -52,13 +55,14 @@
       }
       s.mobs = s.mobs.filter((m) => m.hp > 0);
     }
-    for (const m of s.mobs) {
+    for (const m of s.mobs.slice().sort((a, b) => a.c - b.c)) {
+      if (m.home || (m.c > 0 && s.mobs.some((x) => x !== m && !x.home && x.r === m.r && x.c === m.c - 1))) continue; // önü dolu: bekler
       const p = plantAt(s, m.r, m.c - 1);
       if (p) { p.hp -= 1; s.fx.push({ k: 'hit', id: p.id }); s.plants = s.plants.filter((x) => x.hp > 0); }
       else m.c -= 1;
     }
     // Kapıya varan çamurcuk sıranın başına döner; kayıp yok ama sıra temizlenmemiş kalır.
-    for (const m of s.mobs) if (m.c < 0) { s.fx.push({ k: 'home', r: m.r }); m.c = COLS - 1; }
+    for (const m of s.mobs) if (m.c < 0) { s.fx.push({ k: 'home', r: m.r }); m.c = freeCol(s, m.r); if (last) m.home = true; } // son dalgada bir kez geçen durur
   }
   function init(seed) {
     const s = { seed: seed || 1, visits: {}, seen: [], completed: {}, mastered: {}, unlocked: 0, events: [], done: false };
@@ -111,7 +115,7 @@
     if (k === 'repair') { start(s, LEVELS.findIndex((l) => l.id === s.result.repair)); return; }
     if (k.startsWith('ans-') || k === 'check') {
       const q = cur(s), pick = k === 'check' ? judge(q, s.built) : q.opts[Number(k.slice(4))], good = !pick.err, lv = level(s);
-      s.picked = k === 'check' ? null : Number(k.slice(4)); s.ok = good; s.err = pick.err; s.sel = null; s.step = 'feedback'; s.turns += 1;
+      s.picked = k === 'check' ? null : Number(k.slice(4)); s.ok = good; s.err = pick.err; s.note = pick.note || null; s.sel = null; s.step = 'feedback'; s.turns += 1;
       const hintLevel = lv.phase === 'model' ? Math.max(1, s.hint) : s.hint;
       ev(s, 'attempt', { taskId: q.id, stepId: 'answer', correct: good, errorCode: pick.err, hintLevel, response: pick.t });
       if (good) { s.right += 1; if (!hintLevel) s.indep += 1; if (!q.retest && !s.hint) s.firstRight += 1; }
@@ -130,11 +134,14 @@
     }
     if (k === 'finale') {
       const frames = [];
-      for (let i = 0; i < 24 && s.mobs.length; i++) { tick(s, true); frames.push(JSON.parse(JSON.stringify({ mobs: s.mobs, plants: s.plants, sun: s.sun, fx: s.fx }))); }
+      for (let i = 0; i < 24 && s.mobs.some((m) => !m.home); i++) { tick(s, true, true); frames.push(JSON.parse(JSON.stringify({ mobs: s.mobs, plants: s.plants, sun: s.sun, fx: s.fx }))); }
       s.fx = []; finish(s); s.step = 'end'; s.frames = frames;
     }
   }
   function judge(q, built) {
+    const j = verdict(q, built); return j.err ? { ...j, note: C.buildNote(q, j.t.split(' '), j.err) } : j;
+  }
+  function verdict(q, built) {
     const w = built.map((i) => q.tiles[i]), t = w.join(' ');
     if (t === q.answer.join(' ')) return { t, err: null };
     if (w.includes(q.extra[0])) return { t, err: q.extra[1] };
