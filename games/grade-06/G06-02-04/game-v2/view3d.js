@@ -387,6 +387,13 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     for (; ri < ropes.length; ri++) ropes[ri].visible = false;
     for (; gi < gauges.length; gi++) gauges[gi].visible = false;
   }
+  /** Takım halkaları: her oyuncunun altında takım rengi (mavi = sağa, turuncu = sola çeken) */
+  const teamDisc = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.46, 0.46, 0.02, 28), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false }), 6); teamDisc.count = 0; teamDisc.frustumCulled = false; scene.add(teamDisc);
+  const discC = new THREE.Color();
+  function drawTeams() {
+    let n = 0; if (cur && !celebrating) for (const k of ['b1', 'b2', 'b3', 'o1', 'o2', 'o3']) { const c = chars[k]; if (!c || !c.o.visible) continue; const p = c.o.position; tq.identity(); tmpM.compose(tv.set(p.x, p.y + 0.02, p.z), tq, ts.set(1, 1, 1)); teamDisc.setMatrixAt(n, tmpM); teamDisc.setColorAt(n++, discC.set(k[0] === 'b' ? COL.pos : COL.neg)); }
+    teamDisc.count = n; teamDisc.instanceMatrix.needsUpdate = true; if (teamDisc.instanceColor) teamDisc.instanceColor.needsUpdate = true;
+  }
   /** Model görevde Ece yürür, halatı tutar, bloklar çift çift patlar, geri döner (öğretim gösterimi). */
   function demoPose(m, now) {
     const e = chars.ece; if (!e || !demoT || m.axis !== 'x') return;
@@ -494,9 +501,10 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       // temel istasyon: çekirdek düzen gizli, istasyon kendisi çizer (koşu süresi aynı saatle)
       if (crate) crate.visible = false; if (ghost) ghost.visible = false; blocks.count = 0; speed.count = 0; marks.count = 0; gmarks.count = 0;
       for (const o of [...ropes, ...cones, ...gauges, ...wArrows]) o.visible = false;
-      { const fx = VB.frame(cur, now, run, run ? runT(run) : 0); const fw = axis === 'x' ? Math.max(-3, Math.min(3, fx * 0.7)) : 0; if (Math.abs(fw - follow) > 0.01) { follow = fw; setGoal(); } } if (run && !run.cheered && runT(run) >= run.tEnd) { run.cheered = true; if (chars.ece) { play(chars.ece, run.ok ? 'emote-yes' : 'emote-no', true); chars.ece.until = now + (still() ? 0 : 1600); } }
+      { const fx = VB.frame(cur, now, run, run ? runT(run) : 0); const fw = axis === 'x' ? Math.max(-3, Math.min(3, fx * 0.7)) : 0; if (Math.abs(fw - follow) > 0.01) { follow = fw; setGoal(); } } if (run && !run.cheered && runT(run) >= run.tEnd) { run.cheered = true; if (chars.ece) { play(chars.ece, run.ok ? 'emote-yes' : 'emote-no', true); chars.ece.until = now + (still() ? 0 : 1600); }
+        if (run.ok && !still()) { emit([fx, 1.1, GEOM.LANE_Z], 26, 3.2, 2.8); for (const k of KIDS) { const c = chars[k]; if (c && c.o.visible) { play(c, 'emote-yes', true); c.until = now + 1600; } } } }
     } else if (cur && loaded && !celebrating) { if (VB) VB.hide(); if (crate) crate.visible = true; if (cur.axis === 'x') placeChars(cur, d); drawRig(cur, d); drawArrows(cur, d, now); setPose(cur); demoPose(cur, now); }
-    stepFx(dt); riseTrophies(now);
+    drawTeams(); stepFx(dt); riseTrophies(now);
     if (craneDrum && cur) craneDrum.rotation.x = -d * 4;
     // kamera hedefe yumuşak geçer
     const kk = still() ? 1 : 1 - Math.pow(0.004, dt);

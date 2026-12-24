@@ -141,7 +141,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
   const hideAll = () => { for (const o of [zone, zone2, wall, post, car, cart, bike, lift, ball, crate, tools, board, bench, craneRope, ring, ring2, rival, ...lanterns, partGauge, partThermo, partRuler, ...motors, rail, cargo, plat, ...dyns, ...ropes, ...ovCones, ...bCones, ...miniBoxes]) if (o) o.visible = false; ov.count = 0; bb.count = 0; marks.count = 0; pmarks.count = 0; ring.rotation.set(0, 0, 0); ring2.rotation.set(0, 0, 0); };
   hideAll();
   const KIDS = ['b1', 'b2', 'o1', 'o2'];
-  function idleKids(except, spot) { let k2 = 0; for (const k of [...KIDS, 'b3', 'o3']) { if (except.includes(k)) continue; const c = chars[k]; if (!c) continue; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.rotation.set(0, 0.15, 0); c.o.position.set(spot[0] + (k2 % 2) * 0.9 + (k2 > 1 ? 1.9 : 0), 0, spot[2] + (k2 % 2) * 0.3); play(c, 'idle'); k2++; } }
+  function idleKids(except, spot) { let k2 = 0; for (const k of [...KIDS, 'b3', 'o3']) { if (except.includes(k)) continue; const c = chars[k]; if (!c) continue; if (k.endsWith('3')) { c.o.visible = false; continue; } c.o.visible = true; c.o.rotation.set(0, 0.15, 0); c.o.position.set(spot[0] + (k2 % 2) * 0.9 + (k2 > 1 ? 1.9 : 0), 0, spot[2] + (k2 % 2) * 0.3); if (!(c.until > performance.now())) play(c, 'idle'); k2++; } }
   function placeEce(p, rotY) { const e = chars.ece; if (!e) return; e.o.position.set(...p); e.o.rotation.set(0, rotY, 0); }
   const lean = (c, x) => { c.o.rotation.order = 'YXZ'; c.o.rotation.x = x; };
   const robKey = (j) => (j ? 'o1' : 'b1');
@@ -233,7 +233,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         if (now1 === 'R' || now1 === 'L') ovArrow([p.x + (now1 === 'R' ? 0.6 : -0.6), 1.35, c0[2]], now1, 6, COL.net, 0.17);
         if (!run) ovArrow([p.x, 1.75, c0[2]], s.v0 > 0 ? 'R' : 'L', 4, '#2bb673', 0.16);
         const at = (P) => (tt) => [KB.planPath(s, P, tt).x, 0.03, c0[2] + 0.95];
-        if (s.goal === 'match') { const q = []; for (let i = 0; i <= 9; i++) { const w = at(s.sol)(i * 0.3); q.push([w[0], 0.03, c0[2] + 1.3]); } dots(pmarks, q); }
+        if (s.goal === 'match') { const q = []; for (let i = 0; i <= 9; i++) { const w = at(s.sol)(i * 0.3); q.push([w[0], 0.03, c0[2] + 1.3]); if (i % 3 === 0) ovBlock([w[0], 0.02, c0[2] + 1.3], 0.05, 0.02, 0.7, COL.net); } dots(pmarks, q); } // mor çizgi: an sınırı
         else { zone.visible = true; zone.position.set(KB.planPath(s, s.sol, s.n * KB.SEG).x, 0.02, c0[2]); }
         if (run) trail(run, at(sh.p), t);
         idleKids([], [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
@@ -267,6 +267,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         [[R, ['b1', 'b2', 'b3'], 1], [L, ['o1', 'o2', 'o3'], -1]].forEach(([F, ks, sx], j) => {
           if (pushMode && j === 1) return; const ps = parts(j); const k0 = ks[0]; const c = chars[k0]; if (!c) return;
           if (pushMode && F && on) { used.push(k0); c.o.visible = true; const bx = p.x - (B.obj === 'cart' ? 0.95 : 0.85); c.o.position.set(bx, 0, c0[2]); c.o.rotation.set(0, Math.PI / 2, 0); play(c, 'holding-both'); lean(c, 0.25); return; }
+          if (s.rival != null && !F) return; // ikinci kulvarda sandık var: boş oyuncu tribünde bekler
           if (!F || !on) { used.push(k0); c.o.visible = true; c.o.position.set(p.x + sx * 2.6, 0, c0[2] - 1.7); c.o.rotation.set(0, 0, 0); play(c, 'idle'); lean(c, 0); return; }
           ps.forEach((_, q) => { const q0 = chars[ks[q]]; if (!q0) return; used.push(ks[q]); q0.o.visible = true; const dz = [0, 0.28, -0.28][q]; const rx = p.x + sx * (2.3 + q * 0.95); q0.o.position.set(rx, 0, c0[2] + dz); q0.o.rotation.set(0, -sx * Math.PI / 2, 0); play(q0, 'holding-both'); lean(q0, -0.2);
             const rp = ropes[ri++]; if (rp) { segment(rp, [p.x + sx * C.h, 0.55, c0[2] + dz], [rx - sx * 0.25, 0.72, c0[2] + dz]); rp.visible = true; } });
@@ -274,8 +275,8 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
         if (on && (mvx || cut)) { const ox = isCar ? 1.0 : 0.62, oy = isCar ? 1.35 : 1.1, S2 = cut ? 0.2 : 0.12; // fren oku arabanın dışında ve üstünde: görünür
           [[R, 'R', 1, COL.pos, COL.pos2], [L, 'L', -1, COL.neg, COL.neg2]].forEach(([F, dr, sx, ca, cb], j) => { if (!F) return; let off = 0; parts(j).forEach((n, q) => { const nb = Math.max(1, Math.round(n * (cut ? 0.2 : sc) / S2)); ovArrow([p.x + sx * (ox + off), oy, c0[2]], dr, nb, q % 2 ? cb : ca, S2); off += nb * S2; }); }); }
         // meydan okumalar: fener ritmi (sabit hız) ve sandık yarışı (rakibin bileşkesi 4 N)
-        if (s.chal === 'beat') lanterns.forEach((g, k) => { const tk = (k + 1) * 0.6; g.visible = true; g.position.set(KB.mvPath(s, 0, tk).x, 0, c0[2] - 1.0); const lit = run && t >= tk; g.userData.b.material.color.set(lit ? '#ffd23f' : '#8795a3'); g.userData.b.scale.setScalar(lit ? 1.35 + 0.25 * Math.max(0, 1 - (t - tk) * 3) : 1); });
-        if (s.chal === 'race') { const rx = run ? KB.mvPath(s, s.rival, t).x : 0; rival.visible = true; rival.position.set(rx, 0, c0[2] - 1.7); ovArrow([rx + 0.62, 0.75, c0[2] - 1.7], 'R', 4, COL.net, 0.18); if (run) dots(pmarks, Array.from({ length: Math.floor(t / 0.3) }, (_, i) => [KB.mvPath(s, s.rival, (i + 1) * 0.3).x, 0.03, c0[2] - 0.9])); }
+        if (s.chal === 'beat') lanterns.forEach((g, k) => { const tk = (k + 1) * 0.6; g.visible = true; g.position.set(KB.mvPath(s, 0, tk).x, 0, c0[2] - 1.7); const lit = run && t >= tk; g.userData.b.material.color.set(lit ? '#ffd23f' : '#8795a3'); g.userData.b.scale.setScalar(lit ? 1.35 + 0.25 * Math.max(0, 1 - (t - tk) * 3) : 1); });
+        if (s.rival != null) { const rx = run ? KB.mvPath(s, s.rival, t).x : 0; rival.visible = true; rival.position.set(rx, 0, c0[2] - 2.1); ovArrow([rx + 0.62, 0.75, c0[2] - 2.1], 'R', s.rival, COL.net, 0.18); if (run) dots(pmarks, Array.from({ length: Math.floor(t / 0.3) }, (_, i) => [KB.mvPath(s, s.rival, (i + 1) * 0.3).x, 0.03, c0[2] - 1.3])); }
         // iz tahmini (L23): seçilen iz kartı pistte sarı noktalarla; koşunca gerçek iz yanında belirir
         if (s.trail && sh.f) { const v = { faster: 5, const: 0, slower: -2.4 }[sh.f]; dots(pmarks, Array.from({ length: sh.f === 'rest' ? 2 : 9 }, (_, i) => { const w = sh.f === 'rest' ? mvX0(s) + s.v0 * 0.18 * (i + 1) : KB.mvPath(s, v * s.v0, (i + 1) * 0.3).x; return [w, 0.03, c0[2] + 1.3]; })); }
         // başlangıç hareketi: eşit aralıklı iz (sabit hız) + yeşil hız oku; koşuda 0,3 sn iz noktaları
@@ -288,7 +289,7 @@ export function createBasics({ scene, make, chars, play, emit, segment, still })
           if (s.goal === 'stop') { zone.visible = true; zone.position.set(KB.cutPath(s, s.stopAt, 9).x, 0.02, c0[2]); }
         }
         if (run && (mvx || cut)) trail(run, (tt) => [(mvx ? KB.mvPath(s, R - L, tt) : KB.cutPath(s, sh.k, tt)).x, 0.03, c0[2] + 0.95], t); // iz önde: kamera görür
-        idleKids(used, [-2.4, 0, -4.9]); placeEce([3.4, 0, GEOM.LANE_Z - 3.2], -0.25);
+        idleKids(used, [-2.4, 0, -4.9]); placeEce([s.rival != null ? -4.2 : 3.4, 0, GEOM.LANE_Z - 3.2], s.rival != null ? 0.25 : -0.25);
         return;
       }
       if (s.t === 'pt') {

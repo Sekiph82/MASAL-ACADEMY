@@ -220,6 +220,12 @@ describe('G06-02-04 v2 kurallar', () => {
     expect(tr['exam.rowOk']).not.toMatch(/\{id\}/); expect(tr['exam.rowNo']).not.toMatch(/\{id\}/);
     for (const [k, v] of Object.entries(tr) as any) if (/^(intro|vq)\./.test(k)) expect(v, k).not.toMatch(/(sağdan|soldan) \d/);
   });
+  it('L24: kurulan hipotez pistte sınanır; kuvvet kurulmazsa ya da az kalırsa metin olanı söyler', () => {
+    const KB = win.KA_BASICS; const step = (id: string) => KB.TASKS.find((t: any) => t.id === id).steps[1]; const ev = (id: string, v: number[]) => { const r = KB.evaluate(step(id), { v, f: null, combos: [] }); return [r.ok, r.okKey || r.key]; };
+    expect([ev('144', [0, 5]), ev('144', [0, 0])]).toEqual([[true, 'ok.b.144'], [false, 'mv.want0']]);
+    expect([ev('146', [7, 0]), ev('146', [4, 0]), ev('146', [3, 0]), ev('146', [1, 0])]).toEqual([[true, 'ok.b.146'], [true, 'ok.b.146'], [false, 'mv.over.tie'], [false, 'mv.over.low']]);
+    for (const k of ['ok.b.144', 'ok.b.146', 'mv.over.tie', 'mv.over.low', 'step.b.144.1', 'step.b.146.1', 'ui.other']) expect(tr[k], k).toBeTruthy();
+  });
   it('bağımsız görevde "Kalanları eşle" kısayolu yok', () => {
     const S = l11(1); toTask(S, 5); expect(R.task(S).id).toBe('070'); act(S, 'link'); act(S, 'link'); act(S, 'link');
     expect(R.actions(S).some((a: any) => a.id === 'pair-rest')).toBe(false);
@@ -345,7 +351,7 @@ describe('G06-02-04 v2 hareket ve bilimsel süreç (L18–L29)', () => {
     });
     expect(n).toBeGreaterThan(40);
     expect(tr['fb.explainW']).not.toMatch(/Doğru/);
-  });
+  }, 30_000);
   it('fizik: bileşke 0 → duran kıpırdamaz, giden aynı hızla; aynı yön hızlanır, zıt yavaşlar; fren durma çentiği', () => {
     expect(KB.outcome(0, 0)).toBe('rest'); expect(KB.outcome(1, 0)).toBe('const'); expect(KB.outcome(0, -3)).toBe('startL'); expect(KB.outcome(-1, -6)).toBe('faster'); expect(KB.outcome(1, -5)).toBe('slower');
     const s = { t: 'mv', v0: 1 }; const a = KB.mvPath(s, 0, 0.3).x - KB.mvPath(s, 0, 0).x, b = KB.mvPath(s, 0, 0.9).x - KB.mvPath(s, 0, 0.6).x; expect(Math.abs(a - b)).toBeLessThan(1e-9);

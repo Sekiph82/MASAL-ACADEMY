@@ -193,3 +193,27 @@ test('hareket ve bilimsel süreç L18–L29: tutamaç sürükleme, tahmin bayra�
   await page.locator('[data-ga-action="pretest"]').click(); expect(await page.evaluate(() => (window as any).__GA__.state().pre)).toBeTruthy();
   await page.waitForTimeout(2500); await page.screenshot({ path: `${dir}/${P}-m6-pretest.png` });
 });
+
+test('bitiş → harita, önerilen seviye, baştan oyna: sahne geri kurulur, tam değer sürüklenerek kurulur (tur 4 K1/K2)', async ({ page }, info) => {
+  test.setTimeout(400_000); const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
+  const fs = await import('node:fs'); const dir = 'reports/evidence/shots/G06-02-04-v2'; fs.mkdirSync(dir, { recursive: true }); const P = info.project.name;
+  await page.goto(`${URL}?seed=1`); await ready(page);
+  const finish = () => page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; while (G.status() === 'playing' && g++ < 900) G.step([...R.goodActions(G.state())][0]); return G.state(); });
+  /** Ekrandaki sahne pikselleri: verilen dünya noktası görünüyor mu (kamera pistte mi) */
+  const at = () => page.evaluate(() => { const b = document.querySelector('[data-ga-action="demo"]') as HTMLElement; return !!b && b.getBoundingClientRect().width > 0; });
+  await page.evaluate(() => (window as any).__GA__.jumpTo((window as any).GAME_RULES.LEVELS.length - 1)); const S = await finish();
+  expect(S.mastered).toBe(false); await page.waitForTimeout(1500); await expect(page.locator('#notebook')).not.toContainText('Arena ustalığı');
+  await page.locator('[data-ga-ui="end-map"]').click(); await expect(page.locator('#mapov')).toBeVisible(); await page.locator('#mapov [data-ga-action="map"]').click(); await expect(page.locator('#mapov')).toBeHidden();
+  await page.locator('[data-ga-ui="end-go"]').click(); await expect.poll(at).toBe(true); expect(await page.evaluate(() => (window as any).__GA__.status())).toBe('playing');
+  await finish(); await page.waitForTimeout(1500); await page.locator('[data-ga-restart]').click(); await expect.poll(at).toBe(true); await page.waitForTimeout(4000);
+  await page.screenshot({ path: `${dir}/${P}-r5-restart.png` });
+  // temiz açılıştaki kamerayla aynı kare: sandık, oyuncu ve hedef yerinde
+  const cam = () => page.evaluate(() => (window as any).__KA2__.probe()); const after = await cam(); await page.reload(); await ready(page); await page.waitForTimeout(4000); const clean = await cam();
+  for (const k of Object.keys(clean)) expect(Math.abs(after[k] - clean[k]), k).toBeLessThan(6);
+  // tam değerli sürükleme: L19'da sağ kuvveti hedef değere GERÇEK sürükleyerek kur
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let g = 0; G.jumpTo(R.LEVELS.findIndex((L: any) => L.n === 18)); while (!(G.state().queue[G.state().ti].id === '108' && G.state().stage === 'act') && g++ < 400) G.step([...R.goodActions(G.state())][0]); });
+  const h = page.locator('.hs.handle.pos').first(); let prev = ''; for (let k = 0; k < 40; k++) { await page.waitForTimeout(250); const b = await h.boundingBox(); const c = b ? `${Math.round(b.x)}` : ''; if (c && c === prev) break; prev = c; }
+  const b = (await h.boundingBox())!; const v = () => page.evaluate(() => (window as any).__GA__.state().b.st.v[0]);
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); for (let k = 1; k <= 160 && (await v()) !== 8; k++) await page.mouse.move(b.x + b.width / 2 + k * 2, b.y + b.height / 2); await page.mouse.up(); expect(await v()).toBe(8);
+  expect(errs).toEqual([]);
+});

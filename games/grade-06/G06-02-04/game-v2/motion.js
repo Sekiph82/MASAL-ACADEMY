@@ -111,9 +111,9 @@
     { id: '142', lv: 23, phase: 'transfer', obj: 'car', why: 'acc', steps: [mv({ v0: 1, fixR: [3], fixL: [7] }), mv({ v0: 0, fixR: [3], fixL: [7] }), mv({ v0: -1, fixR: [3], fixL: [7] })] },
     // L24 Araştırma sorusu ve hipotez (hipotez panosu: kartlardan sınanabilir cümle)
     { id: '143', lv: 24, phase: 'model', demo: true, st: 'board', why: 'sci', steps: [W({ var: ['balanced', 'color'], out: ['speed', 'beauty'] }, { var: 'balanced', out: 'speed' }, 'E_HYP')] },
-    { id: '144', lv: 24, phase: 'guided', st: 'board', why: 'sci', steps: [W({ pred: ['slower', 'faster', 'nochange'], cause: ['oppdir', 'samedir'] }, { pred: 'slower', cause: 'oppdir' }, 'E_DIR_MOTION')] },
+    { id: '144', lv: 24, phase: 'guided', st: 'board', obj: 'car', why: 'sci', steps: [W({ pred: ['slower', 'faster', 'nochange'], cause: ['oppdir', 'samedir'] }, { pred: 'slower', cause: 'oppdir' }, 'E_DIR_MOTION'), mv({ st: 'lane', v0: 1, adj: [1], init: [0, 0], want: 'L', pred: false, okKey: 'ok.b.144' })] }, // hipotez pistte sınanır
     { id: '145', lv: 24, phase: 'guided', st: 'board', why: 'sci', steps: [W({ h: ['hbeauty', 'hmeasure', 'hcolor'] }, { h: 'hmeasure' }, 'E_HYP')] },
-    { id: '146', lv: 24, phase: 'partial', st: 'board', why: 'sci', steps: [W({ iv: ['bigger', 'colorch'], dv: ['more', 'less'] }, { iv: 'bigger', dv: 'more' }, 'E_HYP')] },
+    { id: '146', lv: 24, phase: 'partial', st: 'board', why: 'sci', steps: [W({ iv: ['bigger', 'colorch'], dv: ['more', 'less'] }, { iv: 'bigger', dv: 'more' }, 'E_HYP'), mv({ st: 'lane', v0: 0, adj: [0], init: [0, 0], ok: [7, null], over: 3, rival: 3, pred: false, okKey: 'ok.b.146' })] }, // eşit sandıkla karşılaştırma
     { id: '147', lv: 24, phase: 'independent', st: 'board', why: 'sci', steps: [W({ h1: ['zkeeps', 'zstops'], h2: ['nzchg', 'nznone'] }, { h1: 'zkeeps', h2: 'nzchg' }, 'E_HYP')],
       alts: [{ steps: [W({ h1: ['zstops', 'zkeeps'], h2: ['nznone', 'nzchg'] }, { h1: 'zkeeps', h2: 'nzchg' }, 'E_HYP')] }] },
     { id: '148', lv: 24, phase: 'transfer', st: 'board', why: 'sci', steps: [{ t: 'sort', items: ['sq', 'sh', 'so', 'sc'], bins: ['bq', 'bh', 'bo', 'bc'], ok: { sq: 'bq', sh: 'bh', so: 'bo', sc: 'bc' }, code: 'E_HYP' }] },
@@ -241,10 +241,11 @@
       const n = Math.abs(net); const mk = (code, key, x = {}) => ({ ...no(code, resp), key, n, ...x }); // key: dünyada olanı anlatan metin (yanlış fizik anlatmasın)
       if (s.chal === 'beat') return net === 0 ? { ...yes(resp), okKey: 'ok.b.beat' } : mk('E_BAL_ZERO', net > 0 ? 'mv.beat.fast' : 'mv.beat.slow', { vars: { l: L, r: R } });
       if (s.chal === 'race') { const v = { l: L, r: R, q: s.rival }; return net === s.rival + 1 ? { ...yes(resp), okKey: 'ok.b.race', n, vars: v } : net > s.rival ? mk('E_MAG_CMP', 'mv.race.much', { vars: v }) : net === s.rival ? mk('E_MAG_CMP', 'mv.race.tie', { vars: v }) : net > 0 ? mk('E_MAG_CMP', 'mv.race.lose', { vars: v }) : mk('E_UNBAL_START', net ? 'mv.race.back' : 'mv.race.rest', { vars: v }); }
+      if (s.over != null) return net > s.over ? { ...yes(resp), okKey: s.okKey, n } : mk('E_MAG_CMP', net === s.over ? 'mv.over.tie' : 'mv.over.low', { vars: { q: s.over } });
       if (s.ok) { const want = mvTarget(s, st); if (st.v[0] !== want[0] || st.v[1] !== want[1]) { const wn = (s.ok[0] ?? st.v[0]) - (s.ok[1] ?? st.v[1]); return wn === 0 ? mk('E_BAL_MAG', net === 0 ? 'mv.balWrongPair' : 'mv.balNot') : mk('E_MV_SET', 'mv.setOff'); } }
       if (s.want) { if (s.want === 'R' ? net <= 0 : net >= 0) return net === 0 ? mk('E_BAL_ZERO', 'mv.want0') : mk('E_OPP_DIR', 'mv.wantOpp'); if (s.both && !(st.v[0] > 0 && st.v[1] > 0)) return no('E_MV_SET', resp); if (s.combos && (st.combos || []).includes(`${R},${L}`)) return no('E_DESIGN_SAME', resp); }
       if (s.pred) { const o = outcome(s.v0, net); if (st.f !== o) return mk(predCode(o, st.f, s.v0), `mv.saw.${o}${reverses(s, net) ? 'Back' : ''}`, { pre: `mv.got.${st.f === 'rest' && s.v0 ? 'restM' : st.f}` }); }
-      return yes(resp);
+      return s.okKey ? { ...yes(resp), okKey: s.okKey, n } : yes(resp);
     }
     if (s.t === 'cut') { const ok = s.goal === 'slow' ? st.k >= 1 && st.k <= s.stopAt : st.k === s.stopAt; if (ok) return { ...yes(st.k), okKey: st.k < s.stopAt ? 'ok.b.cutSlow' : 'ok.b.cut' }; return no(st.k > s.stopAt ? 'E_REVERSE_NOW' : 'E_BRAKE', st.k); }
     if (s.t === 'plan') {

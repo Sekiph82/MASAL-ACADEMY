@@ -98,8 +98,10 @@
   }
 
   // Görünüm modeli (doğruluk öğeleri hep kurallar durumundan)
+  /** adımın istasyonu: hipotez tahtada kurulur, sınanması pistte (adım kendi istasyonunu söyleyebilir) */
+  const stn = (T, S = K.S) => (T.basic && S && R.task(S) === T && (R.bstep(S) || {}).st) || T.st;
   function basicModel(S, T) {
-    const s = R.bstep(S); const station = T.st; const own = station !== 'lane' || ['pp', 'eff', 'pt', 'mv', 'cut', 'plan', 'crew'].includes(s.t) || !!T.motion;
+    const s = R.bstep(S); const station = stn(T, S); const own = station !== 'lane' || ['pp', 'eff', 'pt', 'mv', 'cut', 'plan', 'crew'].includes(s.t) || !!T.motion;
     const res = S.result && S.result.basic ? S.result : null; const st = res && res.snap ? res.snap : S.b.st;
     let forces = [];
     if (s.t === 'set') forces = st.v.map((v, j) => ({ sign: j ? -1 : 1, val: v, target: s.pair ? s.ok[j] : s.ok }));
@@ -207,7 +209,7 @@
       const ok = S.stage === 'setup' && f.val === f.target; const sgn = f.val || !f.free ? f.sign : 1;
       if (f.unk && !f.val && !f.off) return; // kurulmamış bilinmeyen (0 N): etiket yok, tutamaç var
       const j = slot(M, i, sgn > 0 ? 1 : -1).j; // aynı yöndeki etiketler basamaklı (üst üste binmez)
-      anchor(el('span', `tag gauge ${sgn > 0 ? 'pos' : 'neg'}${ok ? ' ok' : ''}${f.off ? ' off' : ''}`, t('ui.forceLabel', { n: f.off ? f.target : f.val })), 'gauge', i, null, 0, x ? -58 - j * 36 : j * 30);
+      anchor(el('span', `tag gauge ${sgn > 0 ? 'pos' : 'neg'}${ok ? ' ok' : ''}${f.off ? ' off' : ''}`, t('ui.forceLabel', { n: f.off ? f.target : f.val })), 'gauge', i, null, x ? 0 : 34, x ? -58 - j * 36 : (sgn > 0 ? -1 : 1) * (6 + j * 30));
     });
     // Dinamometre kadranı (takımın halatında): ibre takımın gerçek kuvvetini gösterir; öğrenci çentikleri sayar (0–20 N, 5'te bir rakam)
     if (S.stage === 'setup' && T.setup === 'student' && !T.from) M.forces.forEach((f, i) => {
@@ -288,7 +290,7 @@
       h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t('ui.dragNet')); h.setAttribute('aria-valuenow', S.net);
       h.addEventListener('pointerdown', (e) => dragValue(e, h, 'net', 0, -R.maxNet(T), R.maxNet(T), 'net'));
       anchor(el('span', 'tag net', t(T.equiv ? 'ui.equiv' : 'ui.netLabel', { n: Math.abs(S.net) })), 'net', 0, null, 0, x ? -50 : 0).style.marginLeft = x ? '0' : '-130px';
-      const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : 110, x ? -100 : 0);
+      const pm = anchor(el('div', 'hs pm'), 'netbase', 0, null, x ? 0 : -262, x ? -100 : 0); // vinçte tuşlar solda: sandığı ve dinamometre etiketlerini örtmez
       const a = button('net-down', '', x ? '◀' : '▼', pm); a.setAttribute('aria-label', t('ui.netLess'));
       const b = button('net-up', '', x ? '▶' : '▲', pm); b.setAttribute('aria-label', t('ui.netMore'));
     }
@@ -407,7 +409,7 @@
   /** L24–L29 kart adımları dünyada (tahta, tezgâh, pist tepsisi): yan panel yalnız erişilebilirlik yedeği (kapalı) */
   const textSlots = (s) => s.t === 'words' && typeof Object.values(s.slots || {})[0]?.[0] !== 'number';
   const mixed = (T, k, vs) => (typeof vs[0] === 'number' ? vs : R.order(K.S, k, vs)); // seçenek sırası karışık; sayılar artan sırada
-  const worldCards = (T, s) => (s.t === 'sort' && !s.arrows && (T.motion || T.st === 'lane')) || (!!T.motion && (textSlots(s) && (T.st === 'board' || !T.table)));
+  const worldCards = (T, s) => (s.t === 'sort' && !s.arrows && (T.motion || stn(T) === 'lane')) || (!!T.motion && (textSlots(s) && (stn(T) === 'board' || !T.table)));
   const ui = { rob: 0, item: null, mk: 0, mkKey: '', alt: '' }; // etkin robot (itme/çekme, uygulama noktası); seçili sıralama öğesi
   const nm = (k, o) => t(k, o);
   function dynDial(pos, n, label, unit, red) { // dikey yay ölçeği: 10 bölme, ibre pos (bölme; eksi = sıfırın üstü)
@@ -445,7 +447,7 @@
     });
     bench.append(binsRow);
     const free = s.items.filter((it) => !st.s[it]);
-    if (free.length) { const tray = el('div', 'wrow tray'); free.forEach((it) => tray.append(chip(it))); bench.append(tray); if (act) bench.append(el('p', 'whint', t(ui.item ? 'ui.wdrop' : 'ui.wdrag'))); }
+    if (free.length) { const tray = el('div', 'wrow tray'); free.forEach((it) => tray.append(chip(it))); bench.append(tray); if (act && ui.item) bench.append(el('p', 'whint', t('ui.wdrop'))); }
     if (R.task(K.S).phase && s.bins.some((b) => ['use', 'keep', 'push'].includes(b))) { bench.classList.add('up'); anchor(bench, 'b.lane', 0, -1.6, 0, -40); } // L25: kutular pistin arkasında, düzenek önde görünür
     else anchor(bench, 'b.lane', 0, 0.6, 0, 0);
   }
@@ -507,20 +509,20 @@
   }
   function basicHotspots(S, T, M, ids) {
     const s = R.bstep(S); const st = S.b.st; const act = S.stage === 'act'; const B = (a, cls, label, k, i, v, dx, dy) => { const b = anchor(button(a, `hs ${cls}`, label, hot), k, i, v, dx, dy); if (!ids.has(a)) { b.disabled = true; delete b.dataset.gaAction; } return b; };
-    const runBtn = () => { if (ids.has('run')) anchor(button('run', 'hs big', t('ui.release'), hot), T.st === 'board' ? 'b.board' : T.st === 'crane' ? 'b.dyn' : 'b.crate', 0, null, T.st === 'crane' ? -260 : 0, T.st === 'board' ? 46 : T.st === 'crane' ? 60 : 110); };
-    if (T.st === 'board' && T.motion && (s.t === 'words' || s.t === 'sort')) { // hipotez / rapor panosu: seçilen kartlar tahtada tebeşirle (dünyada görünür)
+    const runBtn = () => { if (ids.has('run')) anchor(button('run', 'hs big', t('ui.release'), hot), stn(T) === 'board' ? 'b.board' : stn(T) === 'crane' ? 'b.dyn' : 'b.crate', 0, null, stn(T) === 'crane' ? -260 : 0, stn(T) === 'board' ? 46 : stn(T) === 'crane' ? 60 : 110); };
+    if (stn(T) === 'board' && T.motion && (s.t === 'words' || s.t === 'sort')) { // hipotez / rapor panosu: seçilen kartlar tahtada tebeşirle (dünyada görünür)
       const pane = el('div', 'hs chalk'); pane.dataset.fit = 'board';
       if (s.t === 'words') for (const [k, vs] of Object.entries(s.slots)) { const v = st.w[k]; const line = el('p', 'cl'); const bl = el('b', `${v != null ? 'on' : 'gap'}${act ? ' drop' : ''}`, v != null ? (typeof v === 'number' ? `${v} N` : t(`wv.${k}.${v}`)) : '______'); bl.dataset.slot = k; line.append(el('span', null, t(`w.${k}`)), bl); pane.append(line); }
       else { const vd = s.bins.join() === 'bk,bq,bo,br'; const cols = el('div', `cols${vd ? ' vdia' : ''}`); if (vd) cols.insertAdjacentHTML('beforeend', '<svg class="vline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="3,4 50,96 97,4"/></svg>'); /* V diyagramı: sol kol kavram, üst orta soru, sağ kol sonuç, alt uç gözlem */ for (const bn of s.bins) { const col = el('div', `col${act ? ' drop' : ''}${ui.item && act ? ' ready' : ''}`); col.dataset.bin = bn; if (act) col.addEventListener('click', () => { if (ui.item) { const id = `sort-${ui.item}-${bn}`; ui.item = null; K.api.step(id); } }); col.append(el('h3', null, t(`bin.${bn}`))); for (const it of s.items) if (st.s[it] === bn) col.append(el('p', 'cl on', t(`item.${it}`))); cols.append(col); } pane.append(cols); }
       anchor(pane, 'b.grid', 10, 6);
       if (act && !s.arrows && typeof Object.values(s.slots || {})[0]?.[0] !== 'number') chalkTray(s, st); // kart tepsisi tahtanın altında: kartı boşluğa/sütuna sürükle ya da dokun
     }
-    if (s.t === 'sort' && !s.arrows && T.st !== 'board' && worldCards(T, s)) worldSort(s, st, act);
+    if (s.t === 'sort' && !s.arrows && stn(T) !== 'board' && worldCards(T, s)) worldSort(s, st, act);
     if (s.t === 'sort' && s.bins.includes('keep')) for (const [it, x, z, dy] of [['mass', -1.2, 0, 62], ['force', 3.4, 0, 60], ['track', -3.4, 0.9, 0], ['time', 4.6, 0.9, 0]]) if (st.s[it]) anchor(el('span', `tag num lockt ${st.s[it]}`, t(st.s[it] === 'keep' ? 'ui.lockKeep' : 'ui.lockChange', { x: t(`item.${it}`) })), 'b.lane', x, z, 0, dy); // rozet düzenekteki yerine takılır
     if (s.t === 'lift' && !(S.result && S.result.ok)) anchor(el('span', 'tag gauge neg', t('ui.liftW', { n: s.weight })), 'b.load', 0, null, -170, 30);
-    if (act && T.st !== 'board' && worldCards(T, s) && s.t === 'words') chalkTray(s, st, true);
+    if (act && stn(T) !== 'board' && worldCards(T, s) && s.t === 'words') chalkTray(s, st, true);
     if (T.table) dataTable(T, s, st, act); // L26: deney sonrası öğrenci tablo kartına yazar // deney tezgâhı: kartlar pistte, sürükle ya da dokun-bırak
-    if (T.st === 'board') { // ölçek etiketi + ok değerleri (tahta altında / ok başında)
+    if (stn(T) === 'board') { // ölçek etiketi + ok değerleri (tahta altında / ok başında)
       const per = s.per || (s.pers ? null : null); if (per) anchor(el('span', 'tag scale', t('ui.scale', { n: per })), 'b.board', 0, null, 0, 0);
       boardArrows(s).forEach((Lb, j) => {
         const A = s.arrows && s.arrows[j]; const pj = s.pers ? s.pers[j] : null;
@@ -532,7 +534,7 @@
       if (s.scene === 'diagrams') ['d1', 'd2', 'd3'].forEach((o, i) => B(`pick-${o}`, `big tog ${st.o === o ? 'again' : 'go'}`, t(`pick.${o}`), 'b.grid', 3.5 + i * 6.5, 2.2, 0, 0));
     }
     if (!M.basic.own) M.forces.forEach((f, i) => anchor(el('span', `tag gauge ${f.sign > 0 ? 'pos' : 'neg'}`, t('ui.forceLabel', { n: f.val })), 'gauge', i, null, 0, -58 - slot(M, i, f.sign).j * 36));
-    if (T.st === 'crane') { // dinamometre ölçeği (her aşamada görünür; bağımsızda tek bilgi kaynağı)
+    if (stn(T) === 'crane') { // dinamometre ölçeği (her aşamada görünür; bağımsızda tek bilgi kaynağı)
       if (s.t === 'num') { const key = `${S.ti}:${S.b.si}`; if (ui.mkKey !== key) { ui.mkKey = key; ui.mk = 0; } const d = anchor(dynDial(s.div, 0, t('ui.perDiv', { n: s.per }), 'N'), 'b.dyn', 0, null, 110, 0); if (S.stage === 'act') countMarker(d, s); }
       if (s.t === 'zero') anchor(dynDial(st.z, 0, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
       if (s.t === 'hang') anchor(dynDial(st.w || 0, 10, t('ui.perDiv', { n: 1 }), 'N'), 'b.dyn', 0, null, 110, 0);
@@ -553,17 +555,19 @@
           if (adj && act) { const h = anchor(el('div', `hs handle ${j ? 'neg' : 'pos'}${st.v[j] ? '' : ' nudge'}`, '⟷'), 'b.mvtip', j, null, (j ? -1 : 1) * 30, 0); h.setAttribute('role', 'slider'); h.setAttribute('aria-label', t(j ? 'ui.mvDragL' : 'ui.mvDragR')); h.setAttribute('aria-valuenow', st.v[j]); h.addEventListener('pointerdown', (e) => dragValue(e, h, 'b.mvtip', j, 0, 20, `m${j}`)); } });
         if (s.pred) anchor(el('span', `tag num flag${st.f ? '' : ' wait'}`, st.f ? s.trail ? `👣 ${t(`tr.${st.f}`)}` : `🚩 ${t(st.f === 'rest' && s.v0 ? 'fl.restM' : `fl.${st.f}`)}` : t(s.trail ? 'ui.trailAsk' : 'ui.flagAsk')), 'b.mvobj', 0, null, 0, -118);
         anchor(el('span', 'tag num', t(s.v0 ? (s.v0 > 0 ? 'mv.v0R' : 'mv.v0L') : 'mv.v00')), 'b.mvobj', 0, null, 0, 70);
-        if (s.chal === 'beat') anchor(el('span', 'tag num', t('ui.lantern')), 'b.lane', -1.4, -1.9, 0, -84);
-        if (s.chal === 'race') anchor(el('span', 'tag net', t('ui.rival')), 'b.lane', 0, -1.7, 0, -52);
+        if (s.rival != null) anchor(el('span', 'tag net', t(s.chal ? 'ui.rival' : 'ui.other', { n: s.rival })), 'b.lane', -1.9, -2.1, 0, -20);
         break; }
       case 'cut': { for (let k = 1; k <= KB.MAXK; k++) { const b = B(`k=${k}`, `pt ord ${st.k === k ? 'on' : ''}`, String(k), 'b.tick', 0, k, 0, 40); b.setAttribute('aria-label', t('ui.tickAt', { k })); }
         anchor(el('span', 'tag num', t(s.v0 > 0 ? 'mv.v0R' : 'mv.v0L')), 'b.mvobj', 0, null, 0, 70);
         anchor(el('span', `tag gauge ${s.v0 > 0 ? 'neg' : 'pos'}`, t('ui.brakeF', { n: s.f })), 'b.mvobj', 0, null, (s.v0 > 0 ? -1 : 1) * 110, -40); break; }
-      case 'plan': st.p.forEach((q, i) => { const box3 = el('div', 'hs pseg'); box3.append(el('b', null, t('ui.planSeg', { k: i + 1 }))); const g = el('div', 'pbtns'); for (const d of ['L', '0', 'R']) { const b = button(`p${i}-${d}`, `key${q === d ? ' on' : ''}`, PLAN[d], g); b.setAttribute('aria-label', t(`ui.plan${d}`, { k: i + 1 })); b.setAttribute('aria-pressed', q === d); } box3.append(g); anchor(box3, 'b.lane', (i - (st.p.length - 1) / 2) * 2.9, 2.5, 0, innerHeight > 700 ? 76 : 44); });
+      case 'plan': { const dock = el('div', 'pdock'); // kart sırası pistin önündeki boş karda: izleri ve lila alanı örtmez
+        st.p.forEach((q, i) => { const box3 = el('div', 'pseg'); box3.append(el('b', null, t('ui.planSeg', { k: i + 1 }))); const g = el('div', 'pbtns'); for (const d of ['L', '0', 'R']) { const b = button(`p${i}-${d}`, `key${q === d ? ' on' : ''}`, PLAN[d], g); b.setAttribute('aria-label', t(`ui.plan${d}`, { k: i + 1 })); b.setAttribute('aria-pressed', q === d); } box3.append(g); dock.append(box3); });
+        dock.append(el('span', 'pend', t('ui.planEnd'))); hot.append(dock); }
+        if (s.goal === 'match') for (let i = 0; i < s.n; i++) { const xm = (KB.planPath(s, s.sol, i * KB.SEG).x + KB.planPath(s, s.sol, (i + 1) * KB.SEG).x) / 2; anchor(el('span', 'tag segno', String(i + 1)), 'b.lane', xm, 1.3, 0, innerHeight > 700 ? 34 : 26); } // iz bölümü ↔ an kartı
         anchor(el('span', 'tag num', t(s.v0 > 0 ? 'mv.v0R' : 'mv.v0L')), 'b.mvobj', 0, null, 0, -96); break;
-      case 'crew': s.pool.forEach((n, i) => { const b = B(`crew-${i}`, `big tog crew ${st.c[i] ? 'again' : 'go'}`, t(st.c[i] ? 'ui.crewOn' : 'ui.crewOff', { n }), 'b.crew', i, null, 0, -26 - i * 6); b.setAttribute('aria-pressed', st.c[i]); });
-        s.fixL.forEach((n, i) => anchor(el('span', 'tag gauge neg', `${n} N`), 'b.lane', -2.3 - i * 0.95, 0, 0, -96)); break;
-      case 'lift': s.opts.forEach((o, i) => { const b = B(`lift-${o}`, `big tog crew ${st.m === o ? 'again' : 'go'}`, t('ui.liftM', { n: o }), 'b.motor', i, null, 0, 50); b.setAttribute('aria-pressed', st.m === o); }); break;
+      case 'crew': s.pool.forEach((n, i) => { const b = B(`crew-${i}`, `big tog crew ${st.c[i] ? 'again' : 'go'}`, t(st.c[i] ? 'ui.crewOn' : 'ui.crewOff', { n }), 'b.crew', i, null, 0, innerHeight > 700 ? -40 : -30); b.setAttribute('aria-pressed', st.c[i]); });
+        s.fixL.forEach((n, i) => anchor(el('span', 'tag gauge neg', `${n} N`), 'b.lane', -2.2 - i * 0.95, i ? 0.6 : -0.1, i ? 0 : 6, innerHeight > 700 ? (i ? 62 : -92) : (i ? 44 : -66))); break;
+      case 'lift': s.opts.forEach((o, i) => { const b = B(`lift-${o}`, `big tog crew ${st.m === o ? 'again' : 'go'}`, innerHeight > 700 ? t('ui.liftM', { n: o }) : `${o} N`, 'b.motor', i, null, 0, 50); b.setAttribute('aria-pressed', st.m === o); b.setAttribute('aria-label', t('ui.liftM', { n: o })); }); break;
       case 'eff': for (const [f, dx, dy] of [['L', -150, 0], ['R', 150, 0], ['Z', 0, -120]]) B(`ef-${f}`, `big tog ${st.f === f ? 'again' : 'go'}`, t(`eff.f.${f}`), 'b.obj', 0, null, dx, dy); runBtn(); break;
       case 'press': ['sponge', 'clay', 'spring'].forEach((it, i) => { if (!s.items.includes(it)) return; B(`press-${it}`, `big press ${st.p.includes(it) ? 'again' : 'go'}`, `👇 ${t(`item.${it}`)}`, 'b.bench', 1, null, (i - 1) * 250, 96); }); break;
       case 'pick': if (s.scene === 'tools') s.opts.forEach((o, i) => anchor(el('span', 'tag num', t(`pick.${o}`)), 'b.tool', i, null, 0, i % 2 ? -44 : 40));
@@ -612,7 +616,7 @@
         if (s.trail) { const r = row(t('ui.trailRow'), KB.flagsFor(s).map((f) => [f, t(`tr.${f}`)]), st.f, (v) => `fl-${v}`, 'trails'); KB.flagsFor(s).forEach((f, i) => r.querySelectorAll('.tile')[i].insertAdjacentHTML('afterbegin', trailSvg(f, s.v0))); }
         else if (s.pred) row(t('ui.flagRow'), KB.flagsFor(s).map((f) => [f, t(f === 'rest' && s.v0 ? 'fl.restM' : `fl.${f}`)]), st.f, (v) => `fl-${v}`);
         if (s.combos) book.append(el('p', 'legend', t('ui.comboOf', { k: (st.combos || []).length + 1, n: s.combos }))); break; }
-      case 'plan': book.append(el('p', 'legend', t('ui.planTip'))); { const pr = el('div', 'planrow'); st.p.forEach((q) => pr.append(el('span', `pcell${q ? '' : ' empty'}`, q ? PLAN[q] : '?'))); pr.append(el('span', 'legend', t('ui.planEnd'))); book.append(pr); } break;
+      case 'plan': book.append(el('p', 'legend', t('ui.planTip'))); break;
       case 'crew': book.append(el('p', 'legend', t('ui.crewSum', { n: st.c.filter((x) => x).length }))); break;
       case 'lift': book.append(el('p', 'legend', t('ui.liftPick'))); break;
       case 'cut': { const r = el('div', 'pm nbpm'); r.append(el('span', 'pmn', '⏱'), el('span', null, st.k ? t('ui.cutAt', { k: st.k }) : t('ui.cutAsk'))); button(act ? 'k-down' : null, '', '−', r).setAttribute('aria-label', t('ui.less')); button(act ? 'k-up' : null, '', '+', r).setAttribute('aria-label', t('ui.more')); book.append(r); book.append(el('p', 'legend', t(s.goal === 'slow' ? 'ui.cutSlow' : 'ui.cutStop'))); break; }
@@ -780,7 +784,8 @@
   if (params.has('level')) K.api.jumpTo(Number(params.get('level')));
   addEventListener('resize', () => { resize(); render(); });
   resize(); render(); setViewAttr();
-  window.__KA2__ = { view: () => (on3d() ? '3d' : '2d'), stats: () => (V3.api ? V3.api.stats() : null), ready: () => (V3.api ? V3.api.ready : Promise.resolve()), reason: () => V3.reason, running: () => !!(V3.api && V3.api.running()) };
+  window.__KA2__ = { view: () => (on3d() ? '3d' : '2d'), stats: () => (V3.api ? V3.api.stats() : null), ready: () => (V3.api ? V3.api.ready : Promise.resolve()), reason: () => V3.reason, running: () => !!(V3.api && V3.api.running()),
+    probe: () => { const f = V3.api.point('b.face', 0, 'C'), z = V3.api.point('b.zone', 0, 1); return { fx: f.x, fy: f.y, zx: z.x, zy: z.y }; } }; // test: pist noktalarının ekrandaki yeri (kamera doğru sahnede mi)
   window.__VIEW3D__ = { camera: () => (V3.api ? V3.api.camera() : null) };
   start3d();
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
