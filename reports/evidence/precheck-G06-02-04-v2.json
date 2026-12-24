@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-04",
-  "date": "2026-12-20T08:08:08.890Z",
+  "date": "2026-12-24T10:47:55.560Z",
   "seed": 1,
-  "runtimeMs": 202161,
+  "runtimeMs": 666394,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 1143,
+    "steps": 1160,
     "finished": "won",
     "notes": []
   },
@@ -83,7 +83,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 139,
+        "groups": 151,
         "skipped": 11,
         "skippedSample": [
           "G06-02-04-L11:net=-25/net=-24/net=-23/net=-22/net=-21/net=-20/net=-19/net=-18/net=-17/net=-16/net=-15/net=-14/net=-13/net=-12/net=-11/net=-10/net=-9/net=-8/net=-7/net=-6/net=-5/net=-4/net=-3/net=-2/net=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
@@ -92,9 +92,9 @@
           "G06-02-04-L14:f1=-20/f1=-19/f1=-18/f1=-17/f1=-16/f1=-15/f1=-14/f1=-13/f1=-12/f1=-11/f1=-10/f1=-9/f1=-8/f1=-7/f1=-6/f1=-5/f1=-4/f1=-3/f1=-2/f1=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1",
           "G06-02-04-L15:f1=-20/f1=-19/f1=-18/f1=-17/f1=-16/f1=-15/f1=-14/f1=-13/f1=-12/f1=-11/f1=-10/f1=-9/f1=-8/f1=-7/f1=-6/f1=-5/f1=-4/f1=-3/f1=-2/f1=-1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1"
         ],
-        "measured": 59,
-        "longestRate": 0.136,
-        "shortestRate": 0.051,
+        "measured": 65,
+        "longestRate": 0.123,
+        "shortestRate": 0.046,
         "contentQa": null
       }
     },
@@ -147,7 +147,7 @@
           "assets/models/character-male-e.glb",
           "assets/models/character-male-f.glb"
         ],
-        "meshCount": 99,
+        "meshCount": 101,
         "top": [
           "BufferGeometry r=21.92",
           "BufferGeometry r=18.77",
