@@ -50,12 +50,17 @@
       const stone = (i, j, pad, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(X + i * u + pad, Y - (j + 1) * u + pad, u - 2 * pad, u - 2 * pad, u * .24); x.fill(); };
       for (const [pad, col] of [[-5, 'rgba(16,14,44,.92)'], [2.5, '#fff']]) { for (let j = 0; j <= up; j++) stone(0, j, pad, col); for (let i = 1; i <= side; i++) stone(i, 0, pad, col); }  // koyu kenar + aralık: küçük ekranda da sayılır
     }
+    // Tahtadaki kristal: aynı taşlar üçerli sıralarda. L kollarının eşitliği doğru terimi sayılmadan ele veriyordu; hem de taşlar burada daha iri.
+    function heap(x, n, cx, cy, box) {
+      const rows = Math.ceil(n / 3), u = box * .25, Y = cy + rows * u / 2;
+      for (const [pad, col] of [[-5, 'rgba(16,14,44,.92)'], [3, '#fff']]) for (let i = 0; i < n; i++) { x.fillStyle = col; x.beginPath(); x.roundRect(cx - 1.5 * u + (i % 3) * u + pad, Y - (Math.floor(i / 3) + 1) * u + pad, u - 2 * pad, u - 2 * pad, u * .24); x.fill(); }
+    }
     function gemTex(v, kind, fig, dark) {
-      return canvasTex(`gem-${kind}-${fig ? 'f' : ''}${v}${dark ? 'd' : ''}`, TEX, TEX, (x) => {
+      return canvasTex(`gem-${kind}-${fig ? (fig === 'heap' ? 'h' : 'f') : ''}${v}${dark ? 'd' : ''}`, TEX, TEX, (x) => {
         const im = sc.textures.get('g' + kind).getSourceImage(), k = (TEX - 8) / Math.max(im.width, im.height), dy = [0, 0, 0, 0, -12, 8, 0][kind];
         if (dark) x.filter = 'brightness(.32) saturate(.35)';
         x.drawImage(im, TEX / 2 - im.width * k / 2, TEX / 2 - im.height * k / 2, im.width * k, im.height * k); x.filter = 'none';
-        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .74);
+        if (fig && v !== '?') return (fig === 'heap' ? heap : figure)(x, v, TEX / 2, TEX / 2 + dy, TEX * .74);
         const s = String(v); x.font = `600 ${s.length > 2 ? 72 : 96}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = 'rgba(16,14,44,.86)'; x.strokeText(s, TEX / 2, TEX / 2 + 6 + dy); x.fillStyle = dark ? '#aeb4d8' : '#fff'; x.fillText(s, TEX / 2, TEX / 2 + 6 + dy);
       });
     }
@@ -121,7 +126,7 @@
       for (let r = 0; r < R.ROWS; r++) for (let c = 0; c < R.COLS; c++) frame.fillStyle((r + c) % 2 ? 0x2b2a63 : 0x23224f, .62).fillRoundedRect(g.x + c * g.s + 2, g.y + r * g.s + 2, g.s - 4, g.s - 4, 12);
       return g;
     }
-    function spawn(id, v, x, y, size) { const t = S.tasks[S.ti], img = sc.add.image(x, y, gemTex(v, t.gem[v], t.fig)).setDepth(5), s = (size - 8) / TEX; img.setScale(s); const o = { img, v, s, kind: t.gem[v] }; gems.set(id, o); return o; }
+    function spawn(id, v, x, y, size) { const t = S.tasks[S.ti], img = sc.add.image(x, y, gemTex(v, t.gem[v], t.fig && 'heap')).setDepth(5), s = (size - 8) / TEX; img.setScale(s); const o = { img, v, s, kind: t.gem[v] }; gems.set(id, o); return o; }
     function vein() {
       const g = board(), live = new Set(); S.grid.forEach((row, r) => row.forEach((q, c) => {
         live.add(q.id); const p = cell(r, c, g); let o = gems.get(q.id); if (o && (o.v !== q.v || o.kind !== S.tasks[S.ti].gem[q.v])) { o.img.destroy(); o = null; } if (!o) o = spawn(q.id, q.v, p.x, p.y, g.s);
@@ -137,7 +142,7 @@
     function trace(bad, g) {
       const a = cell(...bad.cells[0], g), z = cell(...bad.cells[2], g), hor = bad.cells[0][0] === bad.cells[2][0], s = g.s, pad = s * .5;
       fxg.fillStyle(0x100d2b, .93).fillRoundedRect(a.x - pad, a.y - pad, z.x - a.x + 2 * pad, z.y - a.y + 2 * pad, 16).lineStyle(3, NO, 1).strokeRoundedRect(a.x - pad, a.y - pad, z.x - a.x + 2 * pad, z.y - a.y + 2 * pad, 16);
-      const t = S.tasks[S.ti]; bad.cells.forEach((q, i) => { const p = cell(...q, g), im = sc.add.image(p.x, p.y, gemTex(bad.vals[i], t.gem[bad.vals[i]], t.fig)).setDepth(10); im.setScale(s * .66 / TEX); over.push(im); });
+      const t = S.tasks[S.ti]; bad.cells.forEach((q, i) => { const p = cell(...q, g), im = sc.add.image(p.x, p.y, gemTex(bad.vals[i], t.gem[bad.vals[i]], t.fig && 'heap')).setDepth(10); im.setScale(s * .66 / TEX); over.push(im); });
       bad.links.forEach((l, i) => { const p = cell(...bad.cells[i], g), q = cell(...bad.cells[i + 1], g); pill((p.x + q.x) / 2, (p.y + q.y) / 2 - (hor ? s * .3 : 0), l.t, l.ok, over); });
     }
 

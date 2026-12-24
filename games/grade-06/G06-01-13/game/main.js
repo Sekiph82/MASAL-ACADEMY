@@ -55,7 +55,7 @@
   function goal(S, v) {
     if (S.step === 'intro') return t('goal.intro');
     if (S.step === 'tune') return t(v.fig ? 'goal.tune.fig' : S.li === 2 ? 'goal.tune.solo' : 'goal.tune');
-    if (S.step === 'mine') return t(S.point && S.hint !== 1 ? 'goal.point' : S.hint === 1 ? 'goal.near' : S.lit.every(Boolean) ? 'goal.load' : 'goal.mine');
+    if (S.step === 'mine') return t(S.point && S.hint !== 1 ? 'goal.point' : S.hint === 1 ? 'goal.near' : S.lit.every(Boolean) ? 'goal.load' : v.fig ? 'goal.mine.fig' : 'goal.mine');
     if (S.step === 'well') return t('goal.well', { list: list(v), k: v.k });
     if (S.step === 'tunnel') return t('goal.tunnel');
     if (S.step === 'cleared') return R.level(S).kind === 'vein' ? ruleText(v) : t(R.level(S).kind === 'well' ? 'sum.well' : 'sum.tunnel', { k: v.k, j: v.k - 1, a: v.a, n: v.n, x: v.ans });

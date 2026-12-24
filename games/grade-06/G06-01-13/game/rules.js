@@ -77,10 +77,12 @@
     shuffle(s, [...T, ...v.bad]).forEach((x, i) => { v.gem[x] = g[i % 7]; });
   }
   function prepWell(s, v) {
-    v.ans = v.a + v.n * (v.k - 1); const len = String(v.ans).length, o = [v.ans];
-    const put = (x) => { if (x > 0 && String(x).length === len && !o.includes(x) && o.length < 8) o.push(x); };
-    [v.ans + v.n, v.n * v.k, v.a * v.k, v.ans - v.n, v.ans + 1, v.ans - 1, v.ans + 2, v.ans - 2, v.ans + v.n + 1, v.ans + 3, v.ans - 3].forEach(put);
-    v.opts = shuffle(s, o); v.tried = [];
+    // Sık yapılan yanlışlar önce, kalanı yakın sayılar. Cevabın kaçıncı büyük sayı olduğu rastgele: "ortadakine dokun" işe yaramaz.
+    v.ans = v.a + v.n * (v.k - 1); const len = String(v.ans).length, low = [], high = [], far = shuffle(s, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    const put = (x) => { const o = x < v.ans ? low : high; if (x !== v.ans && x > v.a && String(x).length === len && !o.includes(x)) o.push(x); };
+    [v.ans + v.n, v.n * v.k, v.a * v.k, v.ans - v.n].forEach(put); far.forEach((d) => { put(v.ans + d); put(v.ans - d); });
+    const under = Math.max(7 - high.length, Math.min(low.length, Math.floor(rnd(s) * 7)));
+    v.opts = shuffle(s, [v.ans, ...low.slice(0, under), ...high.slice(0, 7 - under)]); v.tried = [];
   }
 
   // ---- tahta (MatchFinder.js uyarlaması: "aynı mı" yerine "bir sonraki terim mi")

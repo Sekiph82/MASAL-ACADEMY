@@ -104,6 +104,12 @@ describe('Kristal Madeni', () => {
     }
   });
 
+  it('derin sondaj: cevabın sıradaki yeri belli değil, orantı yanlışları çoğu görevde var', () => {
+    const rank = Array(8).fill(0); let n = 0, prop = 0;
+    for (let seed = 1; seed <= 400; seed++) for (const v of at(3, seed).tasks) { n++; rank[v.opts.filter((x: number) => x < v.ans).length]++; if ([v.n * v.k, v.a * v.k].some((x) => x !== v.ans && v.opts.includes(x))) prop++; }
+    expect(Math.max(...rank) / n).toBeLessThan(.3); expect(rank.filter((x) => x / n > .05).length).toBeGreaterThanOrEqual(6); expect(prop / n).toBeGreaterThan(.5);
+  });
+
   it('derin sondaj: aranan terim tek doğru; bir fazla atlama ve orantı yanlışları seçenekte', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = at(3, seed);
