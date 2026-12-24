@@ -19,10 +19,16 @@ out += [
  {'name': 'bonk', 'category': 'feedback', 'dur': .5, 'caption': 'Bu söz başka bir resmi canlandırdı.', 'note': 'yanlış kart: komik, cezasız',
   'layers': [tone(330, 0, .16, .4, 'triangle', freq_end=250), tone(196, .16, .28, .4, 'triangle', freq_end=180, vib_rate=7, vib_depth=.03)]},
 ]
-# 8 saniyelik özgün, sakin ezgi (re dorian); telli çalgı benzeri kısa notalar
-D = dict(d=293.66, e=329.63, f=349.23, g=392.0, a=440.0, b=493.88, c=523.25, D=587.33)
-mel = 'd..a.g.f..e..c..d.f.a..b.a.g..e.'; bass = {0: 146.83, 8: 130.81, 16: 146.83, 24: 110.0}
-L = [tone(D[c], i * .25, .9, .20, 'triangle', filter={'type': 'lowpass', 'f0': 2200}) for i, c in enumerate(mel) if c != '.']
-L += [tone(b, i * .25 + k, 1.8, .22) for i, b in bass.items() for k in (0, 1)]
-out.append({'name': 'music-market', 'category': 'music', 'dur': 8.0, 'loop': True, 'note': 'özgün fon ezgisi', 'layers': L, 'fx': {'reverb': {'mix': .3, 'size': .8, 'damp': .5}}})
+# 32 saniyelik özgün, sakin ezgi (re dorian, A-B-A-C); telli çalgı benzeri kısa notalar
+D = dict(d=293.66, e=329.63, f=349.23, g=392.0, a=440.0, b=493.88, c=523.25, D=587.33, E=659.26, F=698.46)
+A = 'd..a.g.f..e..c..d.f.a..b.a.g..e.'
+parts = [(A, (146.83, 130.81, 146.83, 110.0)), ('a..D.c.b..a..g..f.a.c..b.g.e....', (174.61, 196.0, 174.61, 130.81)),
+         (A, (146.83, 130.81, 146.83, 110.0)), ('D..E.D.c..b.a.g.a.g.f.e.f.e.d...', (146.83, 196.0, 174.61, 146.83))]
+music = []  # sfxgen bir sesi en çok 8 saniye üretir: dört cümle ayrı üretilir, make_music.py birleştirir
+for p, (mel, bass) in enumerate(parts):
+    L = [tone(D[c], i * .25, .9, .20, 'triangle', filter={'type': 'lowpass', 'f0': 2200}) for i, c in enumerate(mel) if c != '.']
+    L += [tone(b, i * 2 + k, 1.8, .22) for i, b in enumerate(bass) for k in (0, 1)]
+    if p % 2: L += [tone(b * 3, i * 2 + .5 + k * .5, .4, .06, 'triangle') for i, b in enumerate(bass) for k in range(3)]  # hafif arpej
+    music.append({'name': f'music-{p}', 'category': 'music', 'dur': 8.0, 'loop': True, 'note': 'özgün fon ezgisi, cümle', 'layers': L, 'fx': {'reverb': {'mix': .3, 'size': .8, 'damp': .5}}})
+(here / 'music.json').write_text(json.dumps({'version': 1, 'sounds': music}, ensure_ascii=False, indent=1), encoding='utf-8')
 (here / 'recipes.json').write_text(json.dumps({'version': 1, 'sounds': out}, ensure_ascii=False, indent=1), encoding='utf-8')

@@ -140,4 +140,6 @@ Harfi sözü harfiyen görür: gerçek resmin yerine alacakaranlıktaki **hayal 
 - 041, 067 ve 039 numaralı görevler planda “vaka” aşamasındadır. Burada yardımsız sahne olarak kullanıldılar; plan dosyası değiştirilmedi.
 - “Kafa yormak” resminde Kese tarifinden küçük bir sapma var: kafalar koşu bandında yorulur.
 - Hatadan sonra aynı beceri, görülmemiş başka bir sahneyle ölçülür. Ustalık iki yardımsız ve hatasız sahne ister.
+- Kanıt etiketleri anlamın sözcüğünü tekrarlamaz (“hayran izleyenler” yerine “elleri yanağında izleyenler”); birim testi denetler.
+- Açık sınır: Gözlem Tepesi’nde deyim mi, açık anlatım mı sorusu tam serbest değildir. Sahnenin kart içermesi yönü sezdirir; okuyana göre karar yalnız söz taşlarında verilir. Aynı iletiyi iki okura yazdıran bir sahne sonraki adımdır.
 - Karşılığı olmayan bölümler: 6 mahalle, 25 deyim, Kıvılcım, sınav sayfası, MEB yuvaları.

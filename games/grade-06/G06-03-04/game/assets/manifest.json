@@ -192,90 +192,6 @@
    }
   },
   {
-   "path": "img/un.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "db0db92c3151e2c73ff56a4812f642cc0bf9c3694aa81c46684c57fc5f3be28a",
-    "draft": "art/drafts/nesneler.png",
-    "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
-    "prompt": "art/manifests.py"
-   }
-  },
-  {
-   "path": "img/kapi.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "888efb8fcff985acf046100e43c92661ff388557faba96f6d9a254c3b1217ce8",
-    "draft": "art/drafts/nesneler.png",
-    "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
-    "prompt": "art/manifests.py"
-   }
-  },
-  {
-   "path": "img/iz.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "a4ed4ce587da912b0157fa8161a54d6506105a3f835659af17de37ec4c072462",
-    "draft": "art/drafts/nesneler.png",
-    "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
-    "prompt": "art/manifests.py"
-   }
-  },
-  {
-   "path": "img/heykel.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "27a8086e291f9d84b027e998b71289fdb047d8cac320f54c1dc731612fa70100",
-    "draft": "art/drafts/nesneler.png",
-    "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
-    "prompt": "art/manifests.py"
-   }
-  },
-  {
-   "path": "img/kulak.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "e6dbbc12d13e6b7e06b778e08770effa4428a7709137bb4c3175f03e432c8586",
-    "draft": "art/drafts/nesneler.png",
-    "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
-    "prompt": "art/manifests.py"
-   }
-  },
-  {
-   "path": "img/bulut.webp",
-   "kind": "sprite",
-   "source": {
-    "kind": "generated",
-    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
-    "license": "project-original",
-    "at": "2026-12-24",
-    "sha256": "7759b2b802819f7df6ccafd36c7db5445c0fbbcaa4be7b7f770cc9b7d0bad876",
-    "draft": "art/drafts/nesneler.png",
-    "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
-    "prompt": "art/manifests.py"
-   }
-  },
-  {
    "path": "img/zil.webp",
    "kind": "sprite",
    "source": {
@@ -356,6 +272,90 @@
     "sha256": "3fdb1792ab9ac382a061242e7ca571127ed8f876d6b3cbcd3ed8a0af1d1947ed",
     "draft": "art/drafts/nesneler.png",
     "draftSha256": "24c291bb40747d44d4b093259d3f6078faf65883a0a36d896659cc7b3b628d55",
+    "prompt": "art/manifests.py"
+   }
+  },
+  {
+   "path": "img/un.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "14e79622694088ea9fce0ef0e323ee85e1d494190a406a1404c3d0cda4d5fa6d",
+    "draft": "art/drafts/sahnelik.png",
+    "draftSha256": "4d8ee6d5c84a07e0d0b1d02b32bb9f6f47b7d1784c8769ec7c7184b0be094c67",
+    "prompt": "art/manifests.py"
+   }
+  },
+  {
+   "path": "img/kapi.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c95b1009bb818726e51375ed6bcd76f58009557ddb30751a95c61163029624d3",
+    "draft": "art/drafts/sahnelik.png",
+    "draftSha256": "4d8ee6d5c84a07e0d0b1d02b32bb9f6f47b7d1784c8769ec7c7184b0be094c67",
+    "prompt": "art/manifests.py"
+   }
+  },
+  {
+   "path": "img/iz.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "4ab408888fb6e1b2dae7f2a104cd52b627760bb886f630eec33f0ee54f15f229",
+    "draft": "art/drafts/sahnelik.png",
+    "draftSha256": "4d8ee6d5c84a07e0d0b1d02b32bb9f6f47b7d1784c8769ec7c7184b0be094c67",
+    "prompt": "art/manifests.py"
+   }
+  },
+  {
+   "path": "img/heykel.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "6eaa72eeb368df3379aa1409d72770bba9c74c7edb956fdb626757c470ff2472",
+    "draft": "art/drafts/sahnelik.png",
+    "draftSha256": "4d8ee6d5c84a07e0d0b1d02b32bb9f6f47b7d1784c8769ec7c7184b0be094c67",
+    "prompt": "art/manifests.py"
+   }
+  },
+  {
+   "path": "img/kulak.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "9589f637b72deea38cd8490a403422805845436fa63e35f3d1495972c8934d49",
+    "draft": "art/drafts/sahnelik.png",
+    "draftSha256": "4d8ee6d5c84a07e0d0b1d02b32bb9f6f47b7d1784c8769ec7c7184b0be094c67",
+    "prompt": "art/manifests.py"
+   }
+  },
+  {
+   "path": "img/bulut.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (yerel, ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "90e6299796385f3f5bc9a0ced1a0b99b796e4da9211f25ed2e150398d496a3b2",
+    "draft": "art/drafts/sahnelik.png",
+    "draftSha256": "4d8ee6d5c84a07e0d0b1d02b32bb9f6f47b7d1784c8769ec7c7184b0be094c67",
     "prompt": "art/manifests.py"
    }
   },
@@ -1116,7 +1116,7 @@
     "tool": "masal-sfx",
     "license": "project-original",
     "at": "2026-12-24",
-    "sha256": "07e037ff9fe718226ed698db2c944bb0ec189667caef5bb05724657b0a6a255d"
+    "sha256": "4731c86b3cbc3c1b84648c2c78a90ec07e050d3cdc65864db70f0dc4bbe42fe6"
    }
   }
  ]

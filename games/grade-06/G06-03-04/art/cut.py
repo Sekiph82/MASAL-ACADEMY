@@ -1,7 +1,7 @@
 """Codex taslaklarını oyun görsellerine çevirir (saydam zemin, WebP) ve kaynak manifestini yazar.
 Kullanım: python art/cut.py [ses klasörü]  (oyun klasöründe)"""
 from pathlib import Path
-import hashlib, json, shutil, sys
+import hashlib, json, shutil, sys, time
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -9,11 +9,18 @@ root = Path(__file__).resolve().parents[1]; src = root / 'art/drafts'; out = roo
 SHEETS = {  # dosya: (sütun, satır, adlar soldan sağa, en büyük kenar)
  'kisiler': (4, 2, [None, None, None, None, None, None, 'ilgin-anlat', 'ilgin-tamam'], 520),
  'harfi': (3, 2, ['harfi-selam', 'harfi-saskin', 'harfi-zipla', 'harfi-goster', 'harfi-dusun', 'harfi-gulus'], 520),
- 'nesneler': (4, 3, ['un', 'kapi', 'iz', 'heykel', 'kulak', 'bulut', 'zil', 'pabuc', 'damla', 'eller', 'kelebek', 'goz'], 420),
+ 'nesneler': (4, 3, [None, None, None, None, None, None, 'zil', 'pabuc', 'damla', 'eller', 'kelebek', 'goz'], 420),
+ 'sahnelik': (3, 2, ['un', 'kapi', 'iz', 'heykel', 'kulak', 'bulut'], 640),  # yanlış kartın sahneye düşen nesneleri
  'arayuz': (3, 2, ['mercek', 'kart', None, 'tas', None, 'rozet'], 640),
 }
 assets = []
 fresh = lambda name, draft: (out / f'{name}.webp').exists() and (out / f'{name}.webp').stat().st_size and (out / f'{name}.webp').stat().st_mtime > (src / draft).stat().st_mtime  # değişmeyen resim yeniden kesilmez
+def put(im, p):  # yarım dosya kalmasın: geçici dosyaya yaz, kilit varsa bekle
+    tmp = p.with_suffix('.tmp'); im.save(tmp, 'WEBP', quality=88, method=6)
+    for n in range(20):
+        try: tmp.replace(p); return
+        except OSError: time.sleep(1)
+    raise OSError(f'{p.name} yazılamadı')
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 def add(name, draft, kind):
     assets.append({'path': f'img/{name}.webp', 'kind': kind, 'source': {'kind': 'generated', 'tool': 'Codex ImageGen (yerel, ChatGPT oturumu)', 'license': 'project-original',
@@ -42,7 +49,7 @@ for sheet, (cols, rows, names, big) in SHEETS.items():
         if name == 'bulut': y0 = int((((k - 1) // cols) + .52) * H / rows); px[y0:] = glow[y0:]  # sandalye altındaki magenta gölge
         px[..., 3] = px[..., 3] * (cell[lab] == k)
         o = Image.fromarray(px, 'RGBA'); o = o.crop(o.getchannel('A').getbbox()); o.thumbnail((big, big), Image.LANCZOS)
-        o.save(out / f'{name}.webp', quality=88, method=6); add(name, f'{sheet}.png', 'sprite'); print(name, o.size)
+        put(o, out / f'{name}.webp'); add(name, f'{sheet}.png', 'sprite'); print(name, o.size)
 if (out / 'kart.webp').exists():  # yatay deyim kartı
     Image.open(out / 'kart.webp').transpose(Image.ROTATE_90).save(out / 'kart-yan.webp', quality=88); add('kart-yan', 'arayuz.png', 'sprite')
 for p in sorted([*src.glob('s0*.png'), src / 'harita.png']):

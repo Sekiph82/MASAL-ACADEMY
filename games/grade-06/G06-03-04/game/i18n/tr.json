@@ -1,6 +1,6 @@
 {
  "title": "Deyimler Ülkesi",
- "tool.hint": "İpucu", "tool.glass": "Harfi Gözlüğü", "tool.listen": "Dinle", "tool.music": "Müzik", "tool.music.off": "Müzik kapalı", "tool.mute": "Ses", "tool.muted": "Ses kapalı", "tool.book": "Söz Defteri", "tool.home": "Harita",
+ "tool.hint": "İpucu", "tool.glass": "Harfi Gözlüğü", "tool.listen": "Dinle", "tool.music": "Müzik", "tool.music.off": "Müzik", "tool.mute": "Ses", "tool.muted": "Ses", "state.on": "Açık", "state.off": "Kapalı", "tool.book": "Söz Defteri", "tool.home": "Harita",
  "name.harfi": "Harfi", "name.ilgin": "Ilgın Hanım",
  "level.0": "Fesleğen Bahçesi", "level.1": "Eski Eşya Tezgâhı", "level.2": "Kapak Değirmeni", "level.3": "Buluş Bahçesi", "level.4": "Gözlem Tepesi",
  "place.open": "{name}: gir", "place.locked": "{name}: önce önceki durağı bitir", "place.done": "tamam", "place.master": "ustalık",

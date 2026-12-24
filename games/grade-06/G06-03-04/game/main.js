@@ -16,9 +16,10 @@
   const at = (e, [x, y]) => { e.style.left = x + '%'; e.style.top = y + '%'; return e; };
   const pulse = (e, cls) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); };
 
+  $('top').dataset.title = t('title');
   // --- araç düğmeleri
   const tool = (id, key) => { const b = $(id); b.textContent = ''; el(b, 'i', 'ic ic-' + id); el(b, 'span', '', t(key)); };
-  function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); tool('mute', muted ? 'tool.muted' : 'tool.mute'); $('mute').setAttribute('aria-pressed', String(muted)); if (!muted && music) audio.loop('music-market'); }
+  function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); tool('mute', muted ? 'tool.muted' : 'tool.mute'); $('mute').setAttribute('aria-pressed', String(muted)); $('mute').title = t(muted ? 'state.off' : 'state.on'); if (!muted && music) audio.loop('music-market'); }
   function setMusic(v) { music = v; audio.loop('music-market', v && !muted); tool('music', v ? 'tool.music' : 'tool.music.off'); $('music').setAttribute('aria-pressed', String(!v)); }
   tool('listen', 'tool.listen'); tool('book', 'tool.book'); tool('home', 'tool.home'); tool('glass', 'tool.glass'); tool('hintslot', 'tool.hint'); $('hintslot').dataset.gaAction = 'hint';
   $('mute').onclick = () => setMute(!muted); $('music').onclick = () => setMusic(!music); setMute(muted); setMusic(false);
@@ -37,7 +38,7 @@
   // --- sahne düzeni: resim ekranı kaplar, tezgâh altta durur
   const box = { w: 0, h: 0, x: 0, y: 0 };
   function layout() {
-    const W = innerWidth, H = innerHeight, tall = H > W, bench = H <= 640 ? 206 : 244, V = H - bench;
+    const W = innerWidth, H = innerHeight, tall = H > W, bench = H <= 640 ? 206 : 254, V = H - bench;
     // Kısa ve geniş ekranda (Chrome çubukları açıkken) konuşma sola sütun olur; sahnenin insanlı kısmı hep görünür.
     let gap = tall ? 0 : W - V / .58 * 1.5; gap = gap > 110 ? Math.max(gap, 300) : 0;
     const k = tall ? H * .56 / 1024 : Math.max((W - gap) / 1536, gap ? 0 : H / 1024);
@@ -103,7 +104,7 @@
   }
   for (let i = 0; i < 22; i++) { const s = el($('twinkle'), 'i'); at(s, [(i * 37 + 9) % 97, (i * 23 + 5) % 62]); s.style.animationDelay = -(i * .37) + 's'; }
 
-  if (!reduced) for (let i = 0; i < 9; i++) { const p = el($('air'), 'i'); p.style.left = (i * 41 + 6) % 100 + '%'; p.style.animationDelay = -(i * 2.3) + 's'; p.style.animationDuration = 13 + (i * 5) % 9 + 's'; p.style.scale = .7 + (i % 4) * .2; }
+  if (!reduced) for (let i = 0; i < 7; i++) { const p = el($('air'), 'i'); p.style.left = (i * 41 + 6) % 100 + '%'; p.style.animationDelay = -(i * 2.3) + 's'; p.style.animationDuration = 13 + (i * 5) % 9 + 's'; p.style.scale = .7 + (i % 4) * .2; }
 
   // --- konuşma balonu
   function talk(S) {
