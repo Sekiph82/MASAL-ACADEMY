@@ -259,6 +259,11 @@ Kaynak: `reports/reviews/G06-02-04-v2-g6-full-r4-2026-12-24.md` (67/100, beş kr
 - **Metin/UI:** iç kodlar (L22, soru numarası) yok; "sağa/sola doğru N"; 1280×560 sınav kartı tam görünür; kart rıhtımı izleri örtmez; vinçte tuşlar solda, etiketler açık; oyuncuların altında takım rengi halkası.
 
 ## Kontrol noktası (2026-12-24)
-**Durum:** tur 4 bulguları işlendi; bağımsız tur 5 puanı YOK. Kanıt sayıları commit mesajlarında ve `reports/evidence/`.
+**Durum:** tur 4 bulguları işlendi; bağımsız tur 5 puanı YOK. Son kod 6eb6522 üzerinde:
+- Birim 52/52. Tam e2e 16/16 (iki görünüm). `reports/evidence/e2e-G06-02-04-v2.json` bu koşudan DEĞİL, 20 Aralık'tan kalmadır (`--reporter=list` JSON'u ezdi).
+- Precheck (v2 aynası): 9 PASS, 2 WARN (uygulanamayan denetim), 0 FAIL.
+- `ga validate` (v2 aynası): launch, render, world PASS; **input FAIL (iki koşuda da, 1180×820 dokunma 8 sn zaman aşımı)**; restart zaman aşımı; readability çalışmadı; onboarding `design/` eksikken FAIL. GPU'lu tarayıcıda 1180×820 açılış düğmelerinin hepsi 0,7 sn altında yanıt verdi; neden yük olabilir, kanıtlanmadı. Boş makinede yeniden koşulmalı.
+- `ga.json` hâlâ eski oyunu anlatıyor (`onboarding.firstAction: opt-0`); giriş değişiminde güncellenmeli.
+- FPS bu yazılım çiziminde 1,4–2,1 (önceki kanıt 2,3–3,4); tablet için bir şey söylemez.
 **Açık:** (1) bağımsız G6 tur 5; (2) SM-X810 gerçek cihaz; (3) gerçek öğrenci/öğretmen; (4) `game/` → `game-v2/` giriş değişimi sahip onayı; (5) ses kulakla değerlendirilmedi; (6) L27 rapor ve V diyagramı hâlâ tahtada kart yerleştirme.
 **Devam etmek için:** `node games/grade-06/G06-02-04/tools/serve-v2.mjs <port>`; birim `npx vitest run tests/unit/games/G06-02-04-v2.test.ts`; e2e `npx playwright test -c games/grade-06/G06-02-04/qa/playwright-v2.config.ts --workers=1` (~1 saat); precheck ayna (scratchpad pcroot, `game-v2` → `game` kopyası). Sonra masal-fun-review ile tur 5; ≥80 ise cilalamayı bırak, kalanları buraya yaz.
