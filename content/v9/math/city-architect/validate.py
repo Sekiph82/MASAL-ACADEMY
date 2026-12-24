@@ -547,6 +547,10 @@ def check_node(r, tid, node, ctx):
                     r.e(tid, f'islem: yanlış kalıp {f} de doğru değeri veriyor ({c})')
             if node['errors'].get('*') != 'E_SETUP':
                 r.e(tid, "islem: errors['*'] E_SETUP olmalı")
+            for f in node.get('accept', []):  # eşdeğer doğru yol (ör. öbür kenar × ona ait yükseklik)
+                vx = {**vs, **{f'x{i}': x['value'] for i, x in enumerate(node.get('extra', []))}}
+                if eval(f, {'__builtins__': {}}, vx) != want:  # noqa: S307
+                    r.e(tid, f'islem: accept {f} alanı vermiyor')
             for x in node.get('extra', []):
                 if x['value'] not in ctx['dims'] or not x.get('error') or not x.get('name'):
                     r.e(tid, f'islem: fazla ölçü {x} görevin numbers listesinde olmalı; ad ve error zorunlu')
@@ -645,6 +649,8 @@ def check_node(r, tid, node, ctx):
             ctx['in_steps'] = prev
         if t in MANIP_TYPES - {'siralama'}:
             ctx['computed'] += 1
+        if t in ('sayi', 'donusum') and node.get('role') == 'gerekce':  # yöntemi gösteren ara basamak (seçilmez, üretilir)
+            ctx['gerekce'] += 1
     except (KeyError, TypeError, ValueError, ZeroDivisionError, SyntaxError, NameError, StopIteration, IndexError) as ex:
         r.e(tid, f'{t}: alan/ifade hatası {type(ex).__name__}: {ex}')
 

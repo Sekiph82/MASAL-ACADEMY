@@ -61,23 +61,20 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 ### 004 · İki Kaskın Otopark Hesabı · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: İki çözümden çevreyi alan sanan hatalı olanı bulma (bileşen 2a, 3a, 3c)
-- Soru: Otopark 11 m × 4 m. Sarı Kask ile Mavi Kask asfalt siparişi için alan hesapladı; biri hatalı. Hatalı fişi bul, sonra nedenini seç.
+- Soru: Otopark 11 m × 4 m. Sarı Kask ile Mavi Kask asfalt siparişi için alan hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.
 - Kasabada (`inspect`): Sarı Kask ile Mavi Kask fişlerini Denetim Masası'na koyar; hatalı fiş seçilince otopark kenarına 30 m'lik çit dizilir, parsel içi boş kalır.
 - Parseller: p1: 11 × 4 dikdörtgen
-- Adımlar: İki fişi oku. → Hatalı fişi seç. → Hatanın nedenini seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_PERIMETER` (doğru `rect(11,4)`)
     - Sarı Kask (44): 4 sıra, her sırada 11 kare: 4 × 11 = 44 m².
     - Mavi Kask (30): Kenarları dolaştım: 11 + 4 + 11 + 4 = 30 m².
-  - **Neden hatalı?** · `secim` [load] · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) Mavi Kask sadece iki kenarı toplamalıydı: 11 + 4 = 15 m². — ✘ `E_ADD_SIDES`
-    - b) Mavi Kask çevreyi buldu; alan parselin içini kaplayan 44 karedir. — ✔
-    - c) Mavi Kask doğru; dört kenarı da saymak alanı eksiksiz verir, 30 m². — ✘ `E_PERIMETER`
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **44** · yanlış kalıplar: w+h `E_ADD_SIDES`; w+h+w+h `E_PERIMETER`; * `E_SETUP`
 - Çözüm: Hatalı Mavi Kask: 30, otoparkın çevresidir. Alan 4 × 11 = 44 m².
 - İpuçları: Fişlerden hangisi parselin içini sayıyor? / Kenarları dolaşmak çiti verir. / 4 sıra × 11 = 44; Mavi Kask'ınki çevre.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır.
 - Yardım: on_request
 
 ### 005 · Basketbol Sahası Zemini · Bağımsız · Sipariş Defteri · kasaba
@@ -100,19 +97,14 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 ### 006 · Sınıfın Halı Kareleri · Transfer (Proje Masası) · Döşeme Arabası · sınıf
 
 - Beceri: Okul bağlamında zemin karolarını sıra sıra yerleştirerek alanı bulma (bileşen 2a, 3a, 3c)
-- Soru: Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir ve kaç karo gerektiğini bul. Sonra arkadaşının "çevre kadar karo yeter" önerisini değerlendir.
+- Soru: Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir, işlemini zeminin ölçüleriyle kur ve kaç karo gerektiğini bul. Bir arkadaşın "çevre kadar, 34 karo yeter" diyor; önerisini sonucunla sına.
 - Kasabada (`lay_rows`): Proje Masası'nda sınıf maketi belirir; öğrenci halı karo şeritlerini sıralara yerleştirir, maket kapı tarafından pencereye doğru dolar.
 - Parseller: p1: 9 × 8 dikdörtgen
-- Adımlar: Sıraları yerleştir. → Yöntemini işlem olarak kur. → Kaç karo gerektiğini yaz. → Öneriyi değerlendir.
+- Adımlar: Karo sıraları. → Yöntemini kur. → Karo sayısı.
 - Etkileşim (cevap anahtarı):
   - **Karo sıraları** · `doseme` [lay_rows]: 8 sıra × 9 → **72**
-  - **Yöntemini kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **72** · yanlış kalıplar: w+h `E_ADD_SIDES`; w+h+w+h `E_PERIMETER`; * `E_SETUP`
+  - **Yöntemini kur** · `islem` [stamp] _(gerekçe)_: öğrenci işlemi parsel ölçüleri ile kurar → **72** · yanlış kalıplar: w+h `E_ADD_SIDES`; w+h+w+h `E_PERIMETER`; * `E_SETUP`
   - **Karo sayısı** · `alan` [order]: p1 → **72** · tuzak: 34 `E_PERIMETER`; 17 `E_ADD_SIDES`
-  - **Öneri** · `secim` [stamp] _(gerekçe)_ · nesne `gosteri_kalibi`
-    - _dünyada: Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır._
-    - a) Öneri doğru; 34 karo kenarlara dizilince zemin örtülür. — ✘ `E_PERIMETER`
-    - b) Öneri yanlış: 34 karo yalnız kenarları dolaşır, zemin 8 × 9 = 72 karo ister. — ✔
-    - c) Öneri eksik; bir kenara 9, diğerine 8 karo koyunca 17 karo yeter. — ✘ `E_ADD_SIDES`
 - Çözüm: 8 sıra × 9 karo = 72 karo (72 m²). Çevre 34 m'dir; kenara dizilen karolar içi örtmez.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
@@ -177,43 +169,39 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_ADD_SIDES, E
 ### 009 · Kreş Bahçesinin Sipariş Fişi · Azalan yardım · Sipariş Defteri · kasaba
 
 - Beceri: Bileşenler arasındaki ilişkiyi (alan = uzun kenar × kısa kenar) doğru kuran yükü kamyona yükleyerek seçip hesaplama (bileşen 2a, 3a, 3b, 3c)
-- Soru: Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce ilişkiyi doğru kuran yükü kamyona yükle, sonra alanı yaz.
+- Soru: Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce alanı veren işlemi kur, sonra alanı yaz.
 - Kasabada (`order`): Depoda üç kamyon farklı yüklerle bekler; öğrenci birini parsele yollar, yük doğruysa kauçuk zemin parsele yayılır, yanlışsa duvarın yüzüne tırmanır.
 - Parseller: p1: 13 × 6 dikdörtgen
-- Adımlar: İlişkiyi doğru kuran yükü kamyona yükle. → Alanı yaz.
+- Adımlar: Alanı veren işlem. → Kauçuk siparişi.
 - Etkileşim (cevap anahtarı):
-  - **İlişki fişi** · `secim` [load] · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) Alan = uzun kenar × duvar yüksekliği — ✘ `E_EXTRA_DATA`
-    - b) Alan = uzun kenar × kısa kenar — ✔
-    - c) Alan = 2 × (uzun kenar + kısa kenar) — ✘ `E_PERIMETER`
+  - **Alanı veren işlem** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **78** · fazla ölçü duvar 2 `E_EXTRA_DATA` · yanlış kalıplar: w+h `E_ADD_SIDES`; w+h+w+h `E_PERIMETER`; * `E_SETUP`
   - **Kauçuk siparişi (m²)** · `alan` [order]: p1 → **78** · tuzak: 26 `E_EXTRA_DATA`; 38 `E_PERIMETER`
 - Çözüm: Alan = 13 × 6 = 78 m². Duvar yüksekliği zemini kaplamaz.
 - İpuçları: Zemin hangi iki ölçüyle kaplanır? / Duvar dik durur, zeminde değildir. / 13 × 6 = 78 m².
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_EXTRA_DATA` → L2: Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır.
 - Yardım: on_request
 
 ### 010 · Çiçek Tarhında Yol Payı · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Gereksiz veriyi çarpıma katan hatalı çözümü bulma ve birim yazımını denetleme (bileşen 2a, 3a, 3b, 3c)
-- Soru: Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra kamyona doğru yükü yükle.
+- Soru: Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.
 - Kasabada (`inspect`): İki fiş masaya konur; hatalı fiş seçilince tarhın kenarındaki 2 m'lik yol da toprağa gömülür ve fazladan toprak yığını belirir.
 - Parseller: p1: 16 × 3 dikdörtgen
-- Adımlar: İki fişi karşılaştır. → Hatalı fişi seç. → Kamyona doğru yükü yükle.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_EXTRA_DATA` (doğru `rect(16,3)`)
     - Sarı Kask (48): 3 sıra × 16 kare = 48 m².
     - Mavi Kask (96): 16 × 3 = 48, yol 2 m olduğu için 48 × 2 = 96 m².
-  - **Sipariş satırı** · `secim` [load] · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) Toprak: 48 m — ✘ `E_UNIT_NAME`
-    - b) Toprak: 96 m² — ✘ `E_EXTRA_DATA`
-    - c) Toprak: 48 m² — ✔
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **48** · fazla ölçü yol 2 `E_EXTRA_DATA` · yanlış kalıplar: w+h `E_ADD_SIDES`; w+h+w+h `E_PERIMETER`; * `E_SETUP`
 - Çözüm: Hatalı Mavi Kask: yol tarhın parçası değildir, 2 ile çarpmak gereksiz veriyi kullanmaktır. Tarhın alanı 16 × 3 = 48 m²; birim m².
 - İpuçları: Toprak yalnız tarha serilir. / Yol genişliği tarhın alanına girmez. / 16 × 3 = 48 m²; Mavi Kask fazladan 2 ile çarptı.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_EXTRA_DATA` → L2: Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.
-- `E_UNIT_NAME` → L2: Alan kare birimle yazılır (m², dm², cm²). 'm' bir uzunluk birimidir; sipariş fişi kare birim ister.
+- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır.
 - Yardım: on_request
 
 ### 011 · Mahalle Oyun Bahçesinin Ölçüleri · Bağımsız · Sipariş Defteri · kasaba
@@ -264,7 +252,7 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_ADD_SIDES, E
 
 ## L3 · Ters Parsel: Eksik Kenarı Bul
 
-_tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_ADD_SIDES, E_INVERSE, E_PERIMETER, E_SETUP_
+_tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_INVERSE, E_PERIMETER, E_SETUP_
 
 ### 013 · Kırk Sekiz Metrekarelik Bahçe · Model (Ayla gösterir) · Ters Parsel · kasaba
 
@@ -317,24 +305,20 @@ _tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_ADD_SIDES, E_INVE
 ### 016 · Otopark Ekinin Genişliği · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Eksik kenarı çıkarmayla bulan hatalı çözümü tanıma (bileşen 2a, 3b, 3c, 3e)
-- Soru: Otoparka 72 m²'lik ek yapılacak; ekin bir kenarı 6 m. Sarı Kask ile Mavi Kask diğer kenarı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
+- Soru: Otoparka 72 m²'lik ek yapılacak; ekin bir kenarı 6 m. Sarı Kask ile Mavi Kask diğer kenarı hesapladı; biri hatalı. Hatalı fişi bul, düzelt ve ekin kenarını bulduğun uzunluğa sürükle.
 - Kasabada (`inspect`): Hatalı fiş seçilince otopark eki o kenarla kurulur: 66 m'lik şerit yola taşar ve trafik konisi devrilir.
 - Parseller: p1: 6 × 12 dikdörtgen
-- Adımlar: Fişleri oku. → Hatalı olanı seç. → Nedenini seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: eksik kenarı veren işlem. → Eksik kenar.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_INVERSE` (doğru `72 // 6`)
     - Sarı Kask (66): Alan 72, kenar 6; 72 − 6 = 66 m.
     - Mavi Kask (12): 6 × ? = 72; 72 ÷ 6 = 12 m.
-  - **Neden?** · `secim` [load] · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) Sarı Kask çıkarma yaptı; 6 × 66 = 396 eder, 72 değil. Bölme gerekir. — ✔
-    - b) Mavi Kask yanlış: 12 m çok kısa, ek 66 m olmalı. — ✘ `E_INVERSE`
-    - c) İkisi de yanlış; alan iki kenarın toplamı olduğundan 72 − 6 doğru yol olsa da 66 eksik. — ✘ `E_ADD_SIDES`
-  - **Kontrol (m²)** · `alan` [order]: p1 → **72**
+  - **Fişi düzelt: eksik kenarı veren işlem** · `islem` [stamp]: öğrenci işlemi alan ÷ bilinen kenar ile kurar → **12** · yanlış kalıplar: A-k `E_INVERSE`; A*k `E_INVERSE`; A+k `E_INVERSE`; * `E_SETUP`
+  - **Eksik kenar (m)** · `sayi` [resize]: **12** (`72 // 6`) · tuzak: 66 `E_INVERSE`
 - Çözüm: Hatalı Sarı Kask: 6 × 66 = 396 ≠ 72. Doğrusu 72 ÷ 6 = 12 m; 6 × 12 = 72 m².
 - İpuçları: Bulduğun kenarı çarparak kontrol et. / 6 × 66 kaç eder? / 6 × 12 = 72 tutar; Sarı Kask çıkarma yapmış.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_INVERSE` → L3: Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır.
 - Yardım: on_request
 
 ### 017 · Kapalı Pazarın Derinliği · Bağımsız · Ters Parsel · kasaba
@@ -554,17 +538,13 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
 ### 027 · Havuzlu ve Büfeli Park · Azalan yardım · Havuz Vinci · kasaba
 
 - Beceri: Çim olmayan iki bölümü (havuz ve büfe) bütün alandan çıkarma (bileşen 3a, 3c, 3d, 3e, 3f)
-- Soru: Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul ve kontrolünü seç.
+- Soru: Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul; sonra çim, havuz ve büfeyi toplayıp bütün parkla karşılaştır.
 - Kasabada (`fly`): Öğrenci havuzu ve 3 × 3'lük büfeyi parka yerleştirir; ikisinin altındaki çim kareleri tek tek silinir. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar.
 - Parseller: p1: 15 × 8, havuz 5 × 2
-- Adımlar: Çim alanını hesapla. → Kontrolü seç.
+- Adımlar: Çim. → Kontrol: çim + havuz + büfe.
 - Etkileşim (cevap anahtarı):
   - **Çim (m²)** · `sayi` [order]: **101** (`rect(15,8) - rect(5,2) - rect(3,3)`) · tuzak: 110 `E_HOLE_IGNORED`; 139 `E_HOLE_ADDED`
-  - **Kontrol** · `secim` [fly] · nesne `kontrol_dronu`
-    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
-    - a) 101 + 10 + 9 = 120 = 15 × 8; çim, havuz ve büfe bütünü verir. — ✔
-    - b) 101 + 10 = 111 = bütün; büfe zaten çimin üstünde durur. — ✘ `E_HOLE_IGNORED`
-    - c) 101 − 19 = 82 bütünü verir; çıkarma ile kontrol edilir. — ✘ `E_HOLE_ADDED`
+  - **Kontrol: çim + havuz + büfe (m²)** · `sayi` [fly]: **120** (`rect(15,8)`) · tuzak: 111 `E_HOLE_IGNORED`
 - Çözüm: 120 − 10 − 9 = 101 m². Kontrol: 101 + 10 + 9 = 120.
 - İpuçları: Çim olmayan her bölüm çıkar. / Havuz 10, büfe 9 m². / 120 − 19 = 101.
 - `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
@@ -574,23 +554,20 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
 ### 028 · Gölet Kenarındaki Çimenlik · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Havuz alanını ekleyen hatalı çözümü bulup kontrol yöntemini seçme (bileşen 3a, 3c, 3d, 3e, 3f)
-- Soru: Park 13 m × 11 m; ortasında 7 m × 5 m gölet var. Sarı Kask ile Mavi Kask çim alanını hesapladı; biri hatalı. Hatalı fişi bul, sonra hatayı nasıl yakalayacağını seç.
+- Soru: Park 13 m × 11 m; ortasında 7 m × 5 m gölet var. Sarı Kask ile Mavi Kask çim alanını hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.
 - Kasabada (`inspect`): Hatalı fiş seçilince çim parkın dışına, kaldırıma taşar; sayaç parkın kendi alanını aşınca kırmızı yanar.
 - Parseller: p1: 13 × 11, havuz 7 × 5
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Kontrol yolunu seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_HOLE_ADDED` (doğru `A('p1')`)
     - Sarı Kask (178): 13 × 11 = 143, gölet 7 × 5 = 35; 143 + 35 = 178 m².
     - Mavi Kask (108): 13 × 11 = 143, gölet 35; 143 − 35 = 108 m².
-  - **Kontrol yolu** · `secim` [fly] · nesne `kontrol_dronu`
-    - _dünyada: Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar._
-    - a) Göletin çevresine çim döşenir, o yüzden göleti eklemek doğrudur. — ✘ `E_HOLE_ADDED`
-    - b) İki fiş de aynı yolu izlediği için ikisi de kabul edilir. — ✘ `E_HOLE_IGNORED`
-    - c) Çim, parkın bir parçasıdır; 178, parkın 143'lük alanını aşamaz. — ✔
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **108** · yanlış kalıplar: w*h `E_HOLE_IGNORED`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: göleti eklemiş. Çim, bütünden küçük olmalı: 143 − 35 = 108 m².
 - İpuçları: Çim parkın içinde kalır. / Parça bütünden büyük olabilir mi? / 178 > 143 → hatalı; doğrusu 108.
 - `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
+- `E_SETUP` → L1: Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır.
 - Yardım: on_request
 
 ### 029 · Yüzme Havuzlu Spor Parkı · Bağımsız · Havuz Vinci · kasaba
@@ -786,15 +763,10 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 - Beceri: Birden fazla m²lik alanı dm² karolarla kaplarken karo sayısını ilişkiden çıkarma (bileşen 1a, 1b)
 - Soru: İskele ucunda üç tane 1 m × 1 m'lik bölüm var; hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? İstersen ipucu al.
 - Kasabada (`lay_tiles`): İskelenin ucunda üç ayrı 1 m²'lik çerçeve yan yana durur; ilk çerçeve dolunca öğrenci diğer ikisine 'aynısını kopyala' der ve sayaç üç kez 100 artar.
-- Adımlar: Bir bölümdeki karo sayısını bul. → Üç bölüm için toplamı bul.
+- Adımlar: Bir çerçeve. → Üç çerçeve.
 - Etkileşim (cevap anahtarı):
   - **Bir çerçeve (karo)** · `sayi` [lay_tiles]: **100** (`10 * 10`) · tuzak: 10 `E_UNIT_LENGTH`
   - **Üç çerçeve** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 3 çerçeve → **300** · tuzak: 30 `E_UNIT_LENGTH`; 3000 `E_UNIT_LENGTH`
-  - **Neden?** · `secim` [lay_tiles] · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 3 m = 30 dm olduğu için her bölüme 10, toplam 30 karo yeter. — ✘ `E_UNIT_LENGTH`
-    - b) Her m² 1000 dm²; 3 m² için 3000 karo. — ✘ `E_UNIT_LENGTH`
-    - c) Her m² 100 dm²; 3 m² = 300 dm², yani 300 karo. — ✔
 - Çözüm: 1 m² = 100 dm² → 3 m² = 300 dm² = 300 karo.
 - İpuçları: Bir çerçeve 100 karo. / Üç çerçeve var. / 3 × 100 = 300.
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
@@ -819,16 +791,12 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 ### 040 · Beş Metrekarelik Kayıkhane Zemini · Bağımsız · Karo Atölyesi · kasaba
 
 - Beceri: Birkaç m²lik alanın kaç dm² karo istediğini yardımsız bulma ve gerekçelendirme (bileşen 1a, 1b)
-- Soru: Kayıkhanenin zemininde beş tane 1 m × 1 m'lik bölüm var ve hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? Gerekçeni seç.
+- Soru: Kayıkhanenin zemininde beş tane 1 m × 1 m'lik bölüm var ve hepsi 1 dm × 1 dm karolarla kaplanacak. Önce her bölümden birer sıra al: bu sıralarda toplam kaç karo var? Sonra çerçeveyi doldur ve karo sayısını yaz.
 - Kasabada (`lay_tiles`): Kayıkhanede beş tane 1 m²'lik zemin çerçevesi yanar; öğrenci karo sayısını yazınca karolar çerçevelere yağar, eksik ya da fazla sayıda karo kenarda yığılır.
-- Adımlar: Karo sayısını bul. → Gerekçeni seç.
+- Adımlar: Her bölümden birer sıra: kaç karo? → Karo sayısı.
 - Etkileşim (cevap anahtarı):
+  - **Her bölümden birer sıra: kaç karo?** · `sayi` [order] _(gerekçe)_: **50** (`5 * 10`)
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 5 çerçeve → **500** · tuzak: 50 `E_UNIT_LENGTH`
-  - **Gerekçe** · `secim` [lay_tiles] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 5 m = 50 dm eder; o hâlde her kenara bir karo, toplam 50 karo gerekir. — ✘ `E_UNIT_LENGTH`
-    - b) 1 m² 10 sıra × 10 karodur; 5 bölüm 5 × 100 = 500. — ✔
-    - c) Karo küçüldükçe sayı azalır; 5 karo yeter. — ✘ `E_UNIT_LENGTH`
 - Çözüm: 5 m² = 500 dm² → 500 karo.
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
 - Yardım: none
@@ -836,16 +804,12 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 ### 041 · Sergi Panosundaki Fotoğraf Kareleri · Transfer (Proje Masası) · Karo Atölyesi · sergi
 
 - Beceri: Sergi panosunda m² ile dm² ilişkisini kullanarak kare fotoğraf sayısını bulma (bileşen 1a, 1b)
-- Soru: Bir okul sergisinde iki tane 1 m × 1 m'lik pano var. Panolar arada boşluk kalmayacak biçimde 1 dm × 1 dm'lik kare fotoğraflarla kaplanacak. Kaç fotoğraf gerekir? Gerekçeni seç.
+- Soru: Bir okul sergisinde iki tane 1 m × 1 m'lik pano var. Panolar arada boşluk kalmayacak biçimde 1 dm × 1 dm'lik kare fotoğraflarla kaplanacak. Önce her panodan birer sıra al: bu sıralarda toplam kaç fotoğraf var? Sonra çerçeveyi doldur ve fotoğraf sayısını yaz.
 - Kasabada (`lay_tiles`): Proje Masası'nda iki tane 1 m × 1 m'lik pano maketi belirir; öğrenci 1 dm'lik fotoğraf kartlarını sıra sıra dizer.
-- Adımlar: Fotoğraf sayısını bul. → Gerekçeni seç.
+- Adımlar: Her panodan birer sıra: kaç fotoğraf? → Fotoğraflar.
 - Etkileşim (cevap anahtarı):
+  - **Her panodan birer sıra: kaç fotoğraf?** · `sayi` [order] _(gerekçe)_: **20** (`2 * 10`)
   - **Fotoğraflar** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 2 çerçeve → **200** · tuzak: 20 `E_UNIT_LENGTH`
-  - **Gerekçe** · `secim` [lay_tiles] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) İki pano, her biri 10 dm uzun; toplam 20 fotoğraf. — ✘ `E_UNIT_LENGTH`
-    - b) İki pano 2 m² eder; 2 m² = 2000 dm² olduğundan 2000 fotoğraf. — ✘ `E_UNIT_LENGTH`
-    - c) Her pano 10 × 10 = 100 dm²; iki pano 200 dm², yani 200 fotoğraf. — ✔
 - Çözüm: 1 m² = 100 dm²; 2 m² = 200 dm² → 200 fotoğraf.
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
 - Yardım: none
@@ -858,34 +822,25 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 ### 042 · Merdivende İki Basamak İnmek · Model (Ayla gösterir) · Birim Merdiveni · kasaba
 
 - Beceri: m²den cm²ye geçerken her basamakta 100 ile çarpıldığını çıkarma (bileşen 1a, 1b, 1c, 3a)
-- Soru: Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: "Her basamakta birim 10 kat küçülür ama kare birim iki yönde ölçüldüğü için sayı 100 kat büyür." Sonucu yaz ve Ayla'nın kuralını seç.
+- Soru: Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: "Her basamakta birim 10 kat küçülür ama kare birim iki yönde ölçüldüğü için sayı 100 kat büyür." Kartı önce dm², sonra cm² basamağına indir.
 - Kasabada (`ladder`): Birim Merdiveni'nde m², dm², cm², mm² basamakları vardır; Ayla 4 m²'lik tabela kartını bir basamak indirince kart 400 dm²'ye, bir daha indirince 40000 cm²'ye dönüşür.
-- Adımlar: Kartı iki basamak indir. → Sonucu yaz. → Kuralı seç.
+- Adımlar: Kartı dm² basamağına indir. → Kartı cm² basamağına indir.
 - Etkileşim (cevap anahtarı):
+  - **Bir basamak: dm²** · `donusum` [ladder]: 4 m² → **400** dm² · tuzak: 40 `E_UNIT_LENGTH`
   - **Tabela (cm²)** · `donusum` [ladder]: 4 m² → **40000** cm² · tuzak: 400 `E_UNIT_LENGTH`
-  - **Kural** · `secim` [ladder] · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) Her basamakta × 10: 4 → 40 → 400 cm². — ✘ `E_UNIT_LENGTH`
-    - b) Her basamakta × 100: 4 → 400 → 40000 cm². — ✔
-    - c) Küçük birime inerken bölünür: 4 m² küçük bir sayıya döner. — ✘ `E_UNIT_DIRECTION`
 - Çözüm: 4 m² = 400 dm² = 40000 cm².
 - İpuçları: Basamaklar: m² → dm² → cm². / Her basamak × 100. / 4 × 100 × 100 = 40000.
-- `E_UNIT_DIRECTION` → L8: Küçük birime geçince ölçen kareler küçülür, daha çok kare gerekir; sayı büyümeli.
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
 - Yardım: full
 
 ### 043 · Kilometrekarelik Liman Sahası · Rehberli · Birim Merdiveni · kasaba
 
 - Beceri: Uzunlukta 1 km = 1000 m ilişkisinden 1 km² = 1000000 m² sonucuna analojiyle ulaşma (bileşen 1c, 3a)
-- Soru: Liman sahası 3 km². Adım 1: 1 km = 1000 m olduğunu kullanarak 1 km²'nin kaç m² olduğunu seç. Adım 2: 3 km²'yi m²'ye çevir.
+- Soru: Liman sahası 3 km². Adım 1: 1 km = 1000 m olduğunu kullanarak 1 km²'nin kaç m² olduğunu yaz. Adım 2: 3 km²'yi m²'ye çevir.
 - Kasabada (`ladder`): Merdivenin yanına km² basamağı eklenir; öğrenci 1 km'lik kenara 1000 tane 1 m'lik kazık çakar, sonra kazık sıralarını 1000 kez çoğaltır ve sayaç milyona ulaşır.
-- Adımlar: 1 km² kaç m²? → 3 km²'yi çevir.
+- Adımlar: 1 km² kaç m²? → Liman sahası.
 - Etkileşim (cevap anahtarı):
-  - **1 km²** · `secim` [ladder] · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 1000 m²; çünkü 1 km = 1000 m. — ✘ `E_UNIT_LENGTH`
-    - b) 1000 × 1000 = 1000000 m²; kenar iki yönde 1000 m. — ✔
-    - c) 100 m²; çünkü alan birimleri her basamakta hep 100 kat değişir. — ✘ `E_UNIT_LENGTH`
+  - **1 km² kaç m²?** · `donusum` [ladder]: 1 km² → **1000000** m² · tuzak: 1000 `E_UNIT_LENGTH`
   - **Liman sahası (m²)** · `donusum` [ladder]: 3 km² → **3000000** m² · tuzak: 3000 `E_UNIT_LENGTH`; 300 `E_UNIT_LENGTH`
 - Çözüm: 1 km² = 1000 m × 1000 m = 1000000 m²; 3 km² = 3000000 m².
 - İpuçları: 1 km'lik kenara 1000 tane 1 m sığar. / Kare iki yönde: 1000 sıra × 1000. / 3 × 1000000 = 3000000.
@@ -931,35 +886,27 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 ### 046 · İki Yelken Bezini Karşılaştırma · Bağımsız · Birim Merdiveni · kasaba
 
 - Beceri: Farklı birimlerdeki iki alanı aynı birime çevirip karşılaştırma (bileşen 1a, 1b, 1c, 3a)
-- Soru: Yelkenli kulübünde iki yelken bezi var: biri 70000 mm², öteki 6 dm². Hangisi daha büyük? Önce 70000 mm²'yi cm²'ye çevir, sonra karşılaştır ve gerekçeni seç.
+- Soru: Yelkenli kulübünde iki yelken bezi var: biri 70000 mm², öteki 6 dm². Hangisi daha büyük? İkisini de cm²'ye çevir, sonra büyük bezin kaç cm² fazla olduğunu yaz.
 - Kasabada (`ladder`): Öğrenci iki yelken kartını merdivende aynı basamağa taşır; aynı basamağa gelen kartlar yan yana tartılır ve büyük olan direğe çekilir.
-- Adımlar: 70000 mm²'yi cm²'ye çevir. → Karşılaştır. → Gerekçeni seç.
+- Adımlar: Birinci bezi cm²'ye çevir. → İkinci bezi cm²'ye çevir. → Farkı yaz.
 - Etkileşim (cevap anahtarı):
   - **70000 mm² (cm²)** · `donusum` [ladder]: 70000 mm² → **700** cm² · tuzak: 7000 `E_UNIT_LENGTH`; 7000000 `E_UNIT_DIRECTION`
-  - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 70000 mm² = 700 cm², 6 dm² = 600 cm²; birinci bez büyük. — ✔
-    - b) 6 dm² büyük; dm² büyük birim olduğu için her zaman kazanır. — ✘ `E_UNIT_MIX`
-    - c) 70000, 6'dan büyük sayı olduğu için birinci bez çok daha büyüktür; birim önemsiz. — ✘ `E_UNIT_MIX`
+  - **6 dm² (cm²)** · `donusum` [ladder]: 6 dm² → **600** cm² · tuzak: 60 `E_UNIT_LENGTH`
+  - **Fark (cm²)** · `sayi` [ladder] _(gerekçe)_: **100** (`conv(70000,'mm2','cm2') - conv(6,'dm2','cm2')`)
 - Çözüm: 70000 mm² = 700 cm²; 6 dm² = 600 cm². 700 > 600: birinci bez büyük (100 cm² fark).
 - `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
-- `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
 ### 047 · İki Tarlanın Farkı · Transfer (Proje Masası) · Birim Merdiveni · çiftlik
 
 - Beceri: km² ve m² ile verilen iki tarlayı aynı birimde karşılaştırıp farkı bulma (bileşen 1b, 1c, 3a)
-- Soru: Bir çiftlikte mısır tarlası 2 km², buğday tarlası 1500000 m². Hangi tarla büyük, fark kaç m²? Farkı yaz ve gerekçeni seç.
+- Soru: Bir çiftlikte mısır tarlası 2 km², buğday tarlası 1500000 m². Hangi tarla büyük, fark kaç m²? Önce mısır tarlasını m²'ye çevir, sonra farkı yaz.
 - Kasabada (`ladder`): Proje Masası'nda iki tarla maketi açılır; öğrenci km² kartını merdivende m² basamağına indirir ve iki kart yan yana dizilir.
-- Adımlar: 2 km²'yi m²'ye çevir. → Farkı bul. → Gerekçeni seç.
+- Adımlar: Mısır tarlası. → Fark.
 - Etkileşim (cevap anahtarı):
+  - **Mısır tarlası (m²)** · `donusum` [ladder] _(gerekçe)_: 2 km² → **2000000** m² · tuzak: 2000 `E_UNIT_LENGTH`
   - **Fark (m²)** · `sayi` [ladder]: **500000** (`conv(2,'km2','m2') - 1500000`) · tuzak: 1499998 `E_UNIT_MIX`
-  - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) Buğday tarlası büyük; 1500000 sayısı 2'den çok büyük. — ✘ `E_UNIT_MIX`
-    - b) 2 km² = 2000000 m²; mısır tarlası 500000 m² büyük. — ✔
-    - c) 2 km² = 2000 m²; buğday tarlası 1498000 m² büyük. — ✘ `E_UNIT_LENGTH`
 - Çözüm: 2 km² = 2000000 m². 2000000 − 1500000 = 500000 m²; mısır tarlası büyük.
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
@@ -1009,42 +956,37 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
 ### 050 · Tersane Önündeki Eğik Şerit · Azalan yardım · Kaydırma Kızağı · kasaba
 
 - Beceri: Kaydırmada alanın korunduğunu dikdörtgen alan bağıntısını gözden geçirerek gerekçelendirme (bileşen 2a, 2b, 3c)
-- Soru: Tersane önündeki şerit paralelkenar: taban 12 m, eğik kenar 5 m, yükseklik 3 m. Kaydırıp alanı yaz, sonra kaydırmanın alana etkisini seç.
+- Soru: Tersane önündeki şerit paralelkenar: taban 12 m, eğik kenar 5 m, yükseklik 3 m. Kes ve kaydır; oluşan dikdörtgenin işlemini kur ve alanı yaz.
 - Kasabada (`shear`): Öğrenci şeridin ucunu keser ve kaydırır; kesilen üçgen karşı uçtaki boşluğa tam oturur, sayaçtaki kare sayısı değişmez.
 - Parseller: p1: paralelkenar taban 12, yükseklik 3, eğik kenar 5
-- Adımlar: Kaydır. → Alanı yaz. → Etkisini seç.
+- Adımlar: Kaydır. → Oluşan dikdörtgenin işlemi. → Alan.
 - Etkileşim (cevap anahtarı):
   - **Kaydır** · `kaydir` [shear]: p1 → taban 12, yükseklik 3
+  - **Oluşan dikdörtgenin işlemi** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **36** · yanlış kalıplar: b*s `E_SLANT_SIDE`; b+s+b+s `E_PERIMETER`; * `E_SETUP`
   - **Alan (m²)** · `alan` [order]: p1 → **36** · tuzak: 60 `E_SLANT_SIDE`
-  - **Kaydırmanın etkisi** · `secim` [shear] · nesne `parsel`
-    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
-    - a) Kesilen üçgen atıldığı için alan biraz küçülür. — ✘ `E_SLANT_SIDE`
-    - b) Dikdörtgen olunca alan 12 × 5 = 60 m²'ye çıkar. — ✘ `E_SLANT_SIDE`
-    - c) Hiçbir parça eklenmez ya da atılmaz; alan 12 × 3 = 36 m² kalır. — ✔
 - Çözüm: Kaydırma alanı korur: 12 × 3 = 36 m².
 - İpuçları: Parçayı attık mı, ekledik mi? / Dikdörtgen: taban × yükseklik. / 12 × 3 = 36.
+- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
 
 ### 051 · Feneri Çevreleyen Eğik Arsa · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Eğik kenarı yükseklik sanan hatalı çözümü bulma (bileşen 2a, 2b, 3c)
-- Soru: Deniz feneri arsası paralelkenar: taban 9 m, eğik kenar 10 m, yükseklik 8 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
+- Soru: Deniz feneri arsası paralelkenar: taban 9 m, eğik kenar 10 m, yükseklik 8 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.
 - Kasabada (`inspect`): Hatalı fiş seçilince kızak parseli 9 × 10'luk dikdörtgene uzatır; dikdörtgen parselin üstünden taşar ve fazlası denize sarkar.
 - Parseller: p1: paralelkenar taban 9, yükseklik 8, eğik kenar 10
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Nedenini seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_SLANT_SIDE` (doğru `A('p1')`)
     - Sarı Kask (90): Taban 9, kenar 10: 9 × 10 = 90 m².
     - Mavi Kask (72): Kaydırdım: 9 × 8 = 72 m².
-  - **Neden?** · `secim` [stake] · nesne `yukseklik_kazigi`
-    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
-    - a) Sarı Kask doğru; paralelkenarda iki komşu kenar çarpılır. — ✘ `E_SLANT_SIDE`
-    - b) Sarı Kask eğik kenarı kullandı; kaydırınca dikdörtgenin yüksekliği 8 m olur. — ✔
-    - c) İkisi de yanlış; taban ile iki kenarın toplamı 27 alınmalı. — ✘ `E_ADD_SIDES`
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **72** · yanlış kalıplar: b*s `E_SLANT_SIDE`; b+s+b+s `E_PERIMETER`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: 10 m eğik kenardır. Alan 9 × 8 = 72 m².
 - İpuçları: Hangi uzunluk tabana dik? / Kaydırınca hangi dikdörtgen oluşur? / 9 × 8 = 72.
-- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
+- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
 
@@ -1085,7 +1027,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
 
 ## L10 · Üçgen Parsel: İkizini Ekle, Yarısını Al
 
-_tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SETUP, E_SLANT_SIDE_
+_tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_ADD_SIDES, E_NO_HALF, E_SETUP, E_SLANT_SIDE_
 
 ### 054 · İkiz Üçgenli Çay Bahçesi · Model (Ayla gösterir) · İkiz Üçgen Vinci · kasaba
 
@@ -1127,43 +1069,39 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SETUP,
 ### 056 · Dik Köşeli Balıkçı Barınağı · Azalan yardım · İkiz Üçgen Vinci · kasaba
 
 - Beceri: Dik üçgende dik kenarın yükseklik olduğunu başka bir örnekle değerlendirme (bileşen 2b, 2c, 3c, 3e)
-- Soru: Barınak parseli dik üçgen: dik kenarlar 12 m ve 5 m, uzun kenar 13 m. İkizi ekle, alanı yaz ve yükseklik hakkında doğru çıkarımı seç.
+- Soru: Barınak parseli dik üçgen: dik kenarlar 12 m ve 5 m, uzun kenar 13 m. İkizi ekle. Taban 12 m ise yükseklik hangi kenar? İşlemi kur ve alanı yaz.
 - Kasabada (`twin`): Öğrenci ikizi döndürünce iki dik üçgen 12 × 5'lik dikdörtgen olur; vinç dikdörtgenin köşelerini yeşil yakar.
 - Parseller: p1: üçgen taban 12, yükseklik 5, kenarlar [5, 13]
-- Adımlar: İkizi ekle. → Alanı yaz. → Çıkarımı seç.
+- Adımlar: İkiz. → Üçgenin işlemini kur. → Alan.
 - Etkileşim (cevap anahtarı):
   - **İkiz** · `ikiz` [twin]: p1 → taban 12, yükseklik 5
+  - **Üçgenin işlemini kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **30** · yanlış kalıplar: b*h `E_NO_HALF`; b+h `E_ADD_SIDES`; b*s1/2 `E_SLANT_SIDE`; * `E_SETUP`
   - **Alan (m²)** · `alan` [order]: p1 → **30** · tuzak: 60 `E_NO_HALF`; 78 `E_SLANT_SIDE`
-  - **Çıkarım** · `secim` [stake] · nesne `yukseklik_kazigi`
-    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
-    - a) Dik üçgende 12 m'lik tabana ait yükseklik 5 m'lik dik kenarın kendisidir. — ✔
-    - b) Yükseklik her zaman en uzun kenardır; burada 13 m. — ✘ `E_SLANT_SIDE`
-    - c) Dik üçgen ikizle dikdörtgen olduğu için alan 12 × 5 = 60 m² kalır. — ✘ `E_NO_HALF`
 - Çözüm: İki üçgen 12 × 5 = 60 m²'lik dikdörtgen; üçgen 30 m². Dik kenar, öteki dik kenara ait yüksekliktir.
 - İpuçları: Dik kenar tabana zaten diktir. / İkizle 12 × 5 dikdörtgen. / 60 ÷ 2 = 30.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
+- `E_SETUP` → L1: Bu işlem üçgenin alanını vermiyor. İkizle oluşan paralelkenarı düşün: taban ile dik yüksekliği çarp, sonra yarısını al.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
 
 ### 057 · Yarıya Bölmeyi Unutan Fiş · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Üçgen alanında ikiye bölmeyi unutan hatalı çözümü bulma (bileşen 2b, 2c, 3c, 3e)
-- Soru: Kıyı yürüyüş yolundaki üçgen çimlik: taban 16 m, yükseklik 6 m, eğik kenarlar 10'ar m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
+- Soru: Kıyı yürüyüş yolundaki üçgen çimlik: taban 16 m, yükseklik 6 m, eğik kenarlar 10'ar m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.
 - Kasabada (`inspect`): Hatalı fiş seçilince çim üçgenin dışına taşar ve ikiz üçgenin hayaleti de yeşerir; sayaç iki kat gösterir.
 - Parseller: p1: üçgen taban 16, yükseklik 6, kenarlar [10, 10]
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Nedenini seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_NO_HALF` (doğru `A('p1')`)
     - Sarı Kask (96): Taban × yükseklik: 16 × 6 = 96 m².
     - Mavi Kask (48): İkizle paralelkenar 16 × 6 = 96; üçgen yarısı, 48 m².
-  - **Neden?** · `secim` [twin] · nesne `parsel`
-    - _dünyada: Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar._
-    - a) Sarı Kask doğru; üçgenin alanı taban × yüksekliktir. — ✘ `E_NO_HALF`
-    - b) İkisi de yanlış; eğik kenar 10 ile 16 × 10 ÷ 2 = 80 alınmalı. — ✘ `E_SLANT_SIDE`
-    - c) Sarı Kask paralelkenarı buldu; üçgen onun yarısı, 48 m². — ✔
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **48** · yanlış kalıplar: b*h `E_NO_HALF`; b+h `E_ADD_SIDES`; b*s0/2 `E_SLANT_SIDE`; b*s1/2 `E_SLANT_SIDE`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: 96 ikiz üçgenle oluşan paralelkenarın alanıdır. Üçgen 48 m².
 - İpuçları: 16 × 6 hangi şeklin alanı? / Üçgen o şeklin kaçta kaçı? / 96 ÷ 2 = 48.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
+- `E_SETUP` → L1: Bu işlem üçgenin alanını vermiyor. İkizle oluşan paralelkenarı düşün: taban ile dik yüksekliği çarp, sonra yarısını al.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
 
@@ -1204,7 +1142,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_NO_HALF, E_SETUP,
 
 ## L11 · Paralel Yollar: Aynı Yükseklik
 
-_tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO_HALF, E_SLANT_SIDE_
+_tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIGHT_PAIR, E_NO_HALF, E_PERIMETER, E_SETUP, E_SLANT_SIDE_
 
 ### 060 · İki Paralel Yol Arasındaki Üç Parsel · Model (Ayla gösterir) · Paralel Yollar · kasaba
 
@@ -1272,83 +1210,73 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_HEIGHT_PAIR, E_NO
 ### 063 · Yanlış Kazıkla Yapılan Hesap · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Bir kenarı başka kenara ait yükseklikle çarpan hatalı çözümü bulma (bileşen 2b, 2c, 3b, 3e)
-- Soru: Tekne çekek yeri paralelkenar: kenarlar 20 m ve 5 m; 20 m'lik kenara ait yükseklik 3 m, 5 m'lik kenara ait yükseklik 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
+- Soru: Tekne çekek yeri paralelkenar: kenarlar 20 m ve 5 m; 20 m'lik kenara ait yükseklik 3 m, 5 m'lik kenara ait yükseklik 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: her kenarı kendi kazığıyla eşleştirip işlemi kur.
 - Kasabada (`inspect`): Hatalı fiş seçilince 12 m'lik kazık 20 m'lik tabana çakılır; kazığın ucu karşı yolu aşıp denize iner.
 - Parseller: p1: paralelkenar taban 20, yükseklik 3, eğik kenar 5
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Nedenini seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_HEIGHT_PAIR` (doğru `para(20,3)`)
     - Sarı Kask (240): Uzun kenar ile uzun kazık: 20 × 12 = 240 m².
     - Mavi Kask (60): 5 m'lik kenarı taban aldım, ona ait kazık 12: 5 × 12 = 60 m².
-  - **Neden?** · `secim` [stake] · nesne `yukseklik_kazigi`
-    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
-    - a) Sarı Kask doğru; en uzun kenar en uzun kazıkla çarpılır. — ✘ `E_HEIGHT_PAIR`
-    - b) 12 m'lik kazık 5 m'lik kenara aittir; 20 m'lik taban 3 m ile çarpılır. — ✔
-    - c) İkisi de yanlış; 20 × 5 = 100, kenarlar çarpılır. — ✘ `E_SLANT_SIDE`
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **60** · fazla ölçü öbür kazık 12 `E_HEIGHT_PAIR` · yanlış kalıplar: b*s `E_SLANT_SIDE`; b+s+b+s `E_PERIMETER`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: 20 × 3 = 5 × 12 = 60 m². 20 ile 12 eşleşmez.
 - İpuçları: Her kazık hangi kenara dik? / 20 m'lik tabana dik olan 3 m. / 20 × 3 = 60 = 5 × 12.
 - `E_HEIGHT_PAIR` → L11: Yükseklik, seçtiğin tabana ait olmalı: o tabana dik inen uzunluk. Başka kenara ait yüksekliği ya da eğik kenarı kullanma.
+- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
 
 ### 064 · Köprü Başındaki İki Parsel · Bağımsız · Paralel Yollar · kasaba
 
 - Beceri: Aynı paralel yollar arasında farklı şekilli iki parselin alanlarını karşılaştırma (bileşen 2b, 2c, 3b, 3e)
-- Soru: Köprü başındaki iki paralel yol arası 9 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 15 m) ve 20 m tabanlı üçgen parsel var. İki parselin alanını yaz, karşılaştır ve gerekçeni seç.
+- Soru: Köprü başındaki iki paralel yol arası 9 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 15 m) ve 20 m tabanlı üçgen parsel var. Paralelkenarın alanını yaz; üçgenin işlemini kur, alanını yaz ve iki parseli karşılaştır.
 - Kasabada (`stake`): Öğrenci tek kazığı iki parselin üstünden kaydırır; doğru siparişlerde iki parsele aynı sayıda bank yerleşir.
 - Parseller: p1: paralelkenar taban 10, yükseklik 9, eğik kenar 15; p2: üçgen taban 20, yükseklik 9
-- Adımlar: Paralelkenarın alanını yaz. → Üçgenin alanını yaz. → Gerekçeni seç.
+- Adımlar: Paralelkenar. → Üçgenin işlemini kur. → Üçgen.
 - Etkileşim (cevap anahtarı):
   - **Paralelkenar (m²)** · `alan` [order]: p1 → **90** · tuzak: 150 `E_SLANT_SIDE`
+  - **Üçgenin işlemini kur** · `islem` [stake] _(gerekçe)_: öğrenci işlemi parsel ölçüleri ile kurar → **90** · yanlış kalıplar: b*h `E_NO_HALF`; b+h `E_ADD_SIDES`; * `E_SETUP`
   - **Üçgen (m²)** · `alan` [order]: p2 → **90** · tuzak: 180 `E_NO_HALF`
-  - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
-    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
-    - a) Üçgenin tabanı iki kat olduğu için alanı da iki kat, 180 m². — ✘ `E_NO_HALF`
-    - b) Yükseklikler aynı 9 m; üçgenin tabanı 2 kat ama yarısı alındığı için alanlar eşit. — ✔
-    - c) Paralelkenar büyük; eğik kenarı 15 m olduğu için 150 m². — ✘ `E_SLANT_SIDE`
 - Çözüm: 10 × 9 = 90; 20 × 9 ÷ 2 = 90. Alanlar eşit.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: none
 
 ### 065 · Müze Duvarındaki Panolar · Transfer (Proje Masası) · Paralel Yollar · müze
 
 - Beceri: Müze bağlamında iki paralel şerit arasındaki üçgen ve paralelkenar panoların alanını karşılaştırma (bileşen 2b, 2c, 3b, 3e)
-- Soru: Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Panoların alanlarını yaz ve gerekçeni seç.
+- Soru: Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.
 - Kasabada (`stake`): Proje Masası'nda müze duvarı maketi açılır; öğrenci iki paralel şerit arasına dik kazık yerleştirir ve kazık iki panonun yanından kayar.
 - Parseller: p1: üçgen taban 12, yükseklik 5; p2: paralelkenar taban 6, yükseklik 5, eğik kenar 13
-- Adımlar: Üçgen panonun alanını yaz. → Paralelkenar panonun alanını yaz. → Gerekçeni seç.
+- Adımlar: Üçgen panonun işlemini kur. → Üçgen pano. → Paralelkenar pano.
 - Etkileşim (cevap anahtarı):
+  - **Üçgen panonun işlemini kur** · `islem` [stake] _(gerekçe)_: öğrenci işlemi parsel ölçüleri ile kurar → **30** · yanlış kalıplar: b*h `E_NO_HALF`; b+h `E_ADD_SIDES`; * `E_SETUP`
   - **Üçgen pano (m²)** · `alan` [order]: p1 → **30** · tuzak: 60 `E_NO_HALF`
   - **Paralelkenar pano (m²)** · `alan` [order]: p2 → **30** · tuzak: 78 `E_SLANT_SIDE`
-  - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
-    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
-    - a) İkisinin de yüksekliği 5 m; 12 × 5 ÷ 2 = 6 × 5 = 30. — ✔
-    - b) Paralelkenar pano büyük; eğik kenarı 13 m olduğu için 78 m². — ✘ `E_SLANT_SIDE`
-    - c) Üçgen pano büyük; tabanı daha uzun olduğu için 60 m². — ✘ `E_NO_HALF`
 - Çözüm: Üçgen 12 × 5 ÷ 2 = 30, paralelkenar 6 × 5 = 30; eşit.
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
+- `E_SETUP` → L1: Bu işlem üçgenin alanını vermiyor. İkizle oluşan paralelkenarı düşün: taban ile dik yüksekliği çarp, sonra yarısını al.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: none
 
 
 ## L12 · VAKA 2 — Rıhtım Günü
 
-_vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_HALF, E_PERIMETER, E_SETUP, E_SLANT_SIDE, E_UNIT_LENGTH, E_UNIT_MIX_
+_vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD_SIDES, E_NO_HALF, E_PERIMETER, E_SETUP, E_SLANT_SIDE, E_UNIT_LENGTH, E_UNIT_MIX_
 
 ### 066 · İskele Kahvesinin Karo Zemini · Vaka · Karo Atölyesi · kasaba
 
 - Beceri: m² ile dm² ilişkisini kullanarak karo sayısını bulma (bileşen 1a, 1b)
-- Soru: Rıhtım günü, sabah: iskele kahvesinin zemini dört tane 1 m × 1 m'lik bölüm. Hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? Gerekçeni seç.
+- Soru: Rıhtım günü, sabah: iskele kahvesinin zemini dört tane 1 m × 1 m'lik bölüm. Hepsi 1 dm × 1 dm karolarla kaplanacak. Önce her bölümden birer sıra al: bu sıralarda toplam kaç karo var? Sonra çerçeveyi doldur ve karo sayısını yaz.
 - Kasabada (`lay_tiles`): Vaka sabahı: iskele kahvesinin dört çerçevesi yanar; öğrenci karo sayısını yazınca karolar dökülür ve masalar dizilir.
-- Adımlar: Karo sayısını bul. → Gerekçeni seç.
+- Adımlar: Her bölümden birer sıra: kaç karo? → Karo sayısı.
 - Etkileşim (cevap anahtarı):
+  - **Her bölümden birer sıra: kaç karo?** · `sayi` [order] _(gerekçe)_: **40** (`4 * 10`)
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 4 çerçeve → **400** · tuzak: 40 `E_UNIT_LENGTH`
-  - **Gerekçe** · `secim` [lay_tiles] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 4 m = 40 dm; 40 karo. — ✘ `E_UNIT_LENGTH`
-    - b) Her m² 1000 dm² olduğundan 4000 karo gerekir. — ✘ `E_UNIT_LENGTH`
-    - c) Her m² 100 dm²; 4 m² = 400 dm². — ✔
 - Çözüm: 4 m² = 400 dm² → 400 karo.
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
 - Yardım: none
@@ -1356,16 +1284,12 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
 ### 067 · Balıkçı Teknesinin Güverte Boyası · Vaka · Birim Merdiveni · kasaba
 
 - Beceri: Farklı birimlerdeki iki yüzeyi cm²ye çevirip toplama (bileşen 1c, 3a)
-- Soru: Rıhtım günü, öğle: teknenin güvertesi 3 m², dümen kabininin tavanı 2500 cm². İkisi aynı boya ile boyanacak; boya cm² ile hesaplanıyor. Toplam alanı yaz ve gerekçeni seç.
+- Soru: Rıhtım günü, öğle: teknenin güvertesi 3 m², dümen kabininin tavanı 2500 cm². İkisi aynı boya ile boyanacak; boya cm² ile hesaplanıyor. Önce güverteyi cm²'ye çevir, sonra toplam alanı yaz.
 - Kasabada (`ladder`): Vaka öğlesi: güverte kartı merdivende cm² basamağına iner, iki kart aynı basamakta birleşir ve boya kutusu dolar.
-- Adımlar: 3 m²'yi cm²'ye çevir. → Topla. → Gerekçeni seç.
+- Adımlar: Güverte. → Toplam.
 - Etkileşim (cevap anahtarı):
+  - **Güverte (cm²)** · `donusum` [ladder] _(gerekçe)_: 3 m² → **30000** cm² · tuzak: 300 `E_UNIT_LENGTH`
   - **Toplam (cm²)** · `sayi` [ladder]: **32500** (`conv(3,'m2','cm2') + 2500`) · tuzak: 2503 `E_UNIT_MIX`; 2800 `E_UNIT_LENGTH`
-  - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 3 m² = 300 cm²; toplam 2800 cm². — ✘ `E_UNIT_LENGTH`
-    - b) 3 m² = 30000 cm²; 30000 + 2500 = 32500 cm². — ✔
-    - c) Birimler farklı ama sayılar toplanabilir: 2503. — ✘ `E_UNIT_MIX`
 - Çözüm: 3 m² = 300 dm² = 30000 cm²; 30000 + 2500 = 32500 cm².
 - `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
@@ -1409,19 +1333,17 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_NO_
 ### 070 · Kanal Yolundaki Eş Alanlı Parseller · Vaka · Paralel Yollar · kasaba
 
 - Beceri: Aynı paralel yollar arasında yarı tabanlı paralelkenar ile üçgenin alanlarının eşitliğini değerlendirme (bileşen 2c, 3e)
-- Soru: Rıhtım günü, gün sonu: kanal yolundaki iki paralel yol arası 4 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 5 m) ve 20 m tabanlı üçgen var. Toplam alanı yaz ve iki parseli karşılaştıran gerekçeni seç.
+- Soru: Rıhtım günü, gün sonu: kanal yolundaki iki paralel yol arası 4 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 5 m) ve 20 m tabanlı üçgen var. Üçgenin işlemini kur, sonra iki parselin toplam alanını yaz.
 - Kasabada (`stake`): Gün sonu: öğrenci tek kazığı iki parselin üstünden kaydırır; iki parsele aynı sayıda fener dikilir.
 - Parseller: p1: paralelkenar taban 10, yükseklik 4, eğik kenar 5; p2: üçgen taban 20, yükseklik 4
-- Adımlar: Toplam alanı yaz. → Gerekçeni seç.
+- Adımlar: Üçgenin işlemini kur. → Toplam.
 - Etkileşim (cevap anahtarı):
+  - **Üçgenin işlemini kur** · `islem` [stake] _(gerekçe)_: öğrenci işlemi parsel ölçüleri ile kurar → **40** · yanlış kalıplar: b*h `E_NO_HALF`; b+h `E_ADD_SIDES`; * `E_SETUP`
   - **Toplam (m²)** · `sayi` [order]: **80** (`A('p1') + A('p2')`) · tuzak: 120 `E_NO_HALF`; 90 `E_SLANT_SIDE`
-  - **Gerekçe** · `secim` [stake] _(gerekçe)_ · nesne `yukseklik_kazigi`
-    - _dünyada: Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar._
-    - a) İkisi de 40 m²: yükseklik ortak 4 m, üçgenin tabanı iki kat ama alanı yarıya bölünür. — ✔
-    - b) Üçgen büyük; tabanı iki kat olduğu için 80 m², toplam 120 m². — ✘ `E_NO_HALF`
-    - c) Paralelkenar büyük; eğik kenar 5 olduğu için 50 m². — ✘ `E_SLANT_SIDE`
 - Çözüm: 10 × 4 = 40 ve 20 × 4 ÷ 2 = 40; toplam 80 m².
+- `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: none
 
@@ -1433,48 +1355,43 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 071 · Kütüphane Avlusunda İki Yol · Model (Ayla gösterir) · İki Yol Masası · kasaba
 
 - Beceri: L parselin alanını iki farklı yolla (parçala-topla, bütünden çıkar) bulup yolları karşılaştırma (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra Ayla'yı iki yolu doğru karşılaştıran atölyenin kapısına yürüt.
+- Soru: Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. İşlemi kur, alanı yaz ve iki yolun sonucunu karşılaştır.
 - Kasabada (`order`): İki Yol Masası'nda parselin iki kopyası yan yana durur; Ayla soldakini keser (48 + 12), öğrenci sağdakine bütün parseli döşeyip eksik köşeyi geri kaldırır. İki sayaç aynı sayıda durunca masa zili çalar.
 - Parseller: p1: L: 10 × 8, eksik köşe 4 × 5
-- Adımlar: Bütün dikdörtgenin alanını bul. → Eksik köşeyi çıkar. → İki yolu karşılaştır.
+- Adımlar: İkinci yolun işlemi. → İkinci yol.
 - Etkileşim (cevap anahtarı):
+  - **İkinci yolun işlemi** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **60** · yanlış kalıplar: w*h `E_BOUNDING_BOX`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
   - **İkinci yol (m²)** · `sayi` [order]: **60** (`rect(10,8) - rect(4,5)`) · tuzak: 100 `E_HOLE_ADDED`
-  - **Karşılaştırma** · `secim` [walk] · nesne `atolye_kapisi`
-    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) Kesme yolu tek doğru yoldur; bütünden çıkarma yalnız ortasında havuz olan parklarda işe yarar. — ✘ `E_ONE_WAY`
-    - b) İki yol da 60 verdi; doğru iki yol aynı alanı verir ve birbirini doğrular. — ✔
-    - c) Çıkarma yolunda eksik köşe eklenir: 80 + 20 = 100. — ✘ `E_HOLE_ADDED`
 - Çözüm: Parçala-topla: 48 + 12 = 60. Bütünden çıkar: 80 − 20 = 60. İki doğru yol aynı sonucu verir; biri ötekinin kontrolüdür.
 - İpuçları: İkinci yol: önce bütün dikdörtgen. / Eksik köşe 4 × 5. / 80 − 20 = 60; iki yol aynı.
+- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
 - `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
-- `E_ONE_WAY` → L13: İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: full
 
 ### 072 · Belediye Önündeki U Meydan · Rehberli · İki Yol Masası · kasaba
 
 - Beceri: U parselde parçala-topla ve bütünden çıkar yollarını uygulayıp hangisinin daha kısa olduğunu değerlendirme (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Belediye önündeki meydan U biçiminde: 13 m × 7 m'lik dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Adım 1: kes. Adım 2: parçaları topla. Adım 3: bütünden girintiyi çıkar. Adım 4: hangi yolun daha kısa olduğunu seç.
+- Soru: Belediye önündeki meydan U biçiminde: 13 m × 7 m'lik dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Adım 1: kes. Adım 2: parçaları topla. Adım 3: bütünden girintiyi çıkaran işlemi kur. Adım 4: sonucu yaz; iki yol aynı alanı vermeli.
 - Kasabada (`cut`): Öğrenci soldaki kopyayı iki dikey çizgiden keser, sağdaki kopyaya girinti bloğunu oturtup kaldırır; masada iki yolun işlem sayıları taş taş dizilir.
 - Parseller: p1: U: 13 × 7, girinti 5 × 4 (soldan 4)
-- Adımlar: Kes. → Topla. → Çıkar. → Kısa yolu seç.
+- Adımlar: Kesim. → Parçala-topla. → Bütünden çıkarma işlemi. → Bütünden çıkar.
 - Etkileşim (cevap anahtarı):
   - **Kesim** · `kesim` [cut]
     - İki dikey kesim (4 m ve 9 m) — ✔ parçalar [[4, 7], [5, 3], [4, 7]]
     - Tek dikey kesim (6 m) — ✘ `E_BAD_CUT`
     - Kollar 4 × 7, taban 13 × 3 — ✘ `E_OVERLAP`
   - **Parçala-topla (m²)** · `sayi` [order]: **71** (`rect(4,7) + rect(5,3) + rect(4,7)`) · tuzak: 95 `E_OVERLAP`
+  - **Bütünden çıkarma işlemi** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **71** · yanlış kalıplar: w*h `E_BOUNDING_BOX`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
   - **Bütünden çıkar (m²)** · `sayi` [order]: **71** (`rect(13,7) - rect(5,4)`) · tuzak: 91 `E_HOLE_IGNORED`
-  - **Kısa yol** · `secim` [walk] · nesne `atolye_kapisi`
-    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) İki yol farklı sonuç verebilir; kısa olan değil, kesme yolu seçilir. — ✘ `E_ONE_WAY`
-    - b) Çıkarma kısa: iki çarpma bir çıkarma; kesmede üç çarpma iki toplama var. — ✔
-    - c) Kesme yolu kısadır; çünkü çıkarma yolunda girinti hem soldan hem sağdan, iki kez çıkarılmalı. — ✘ `E_HOLE_IGNORED`
 - Çözüm: Kesme: 28 + 15 + 28 = 71. Çıkarma: 91 − 20 = 71. Sonuçlar aynı; çıkarma daha az işlem ister.
 - İpuçları: Girintinin kenarlarından kes. / Bütün 13 × 7, girinti 5 × 4. / 71 = 71; çıkarma 3 işlem, kesme 5 işlem.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
+- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
-- `E_ONE_WAY` → L13: İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: full
 
 ### 073 · Çeşmeli Meydan Parkı · Azalan yardım · İki Yol Masası · kasaba
@@ -1502,23 +1419,20 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 074 · İki Yolun Çeliştiği Fiş · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: İki yol farklı sonuç verince hatalı adımı bulup doğru sonucu seçme (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Sahne arkasındaki arsa L biçiminde: 12 m × 9 m'lik dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesme yolunu, Mavi Kask çıkarma yolunu kullandı; sonuçlar farklı. Hatalı fişi bul, sonra ne yapılması gerektiğini seç.
+- Soru: Sahne arkasındaki arsa L biçiminde: 12 m × 9 m'lik dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesme yolunu, Mavi Kask çıkarma yolunu kullandı; sonuçlar farklı. Hatalı fişi bul, sonra çıkarma yolunun doğru işlemini kur: iki yol aynı alanı vermeli.
 - Kasabada (`inspect`): Masada iki sayaç farklı sayılarda durur ve kırmızı yanar; öğrenci hatalı fişe dokununca o kopyada eksik köşe geri kaldırılmak yerine üstüne bir blok daha eklenir.
 - Parseller: p1: L: 12 × 9, eksik köşe 7 × 4
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Ne yapılmalı?
+- Adımlar: Hatalı fiş. → Çıkarma yolunu düzelt.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Mavi Kask** `E_HOLE_ADDED` (doğru `A('p1')`)
     - Sarı Kask (80): Soldan 5 m'de kestim: 5 × 9 = 45 ve 7 × 5 = 35; 80 m².
     - Mavi Kask (136): Bütün 12 × 9 = 108, köşe 7 × 4 = 28; 108 + 28 = 136 m².
-  - **Ne yapılmalı?** · `secim` [walk] · nesne `atolye_kapisi`
-    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) Kesme yolu her zaman güvenilir; öbür fişe bakmadan 80 kabul edilir. — ✘ `E_ONE_WAY`
-    - b) İkisini kontrol et: 108 − 28 = 80; Mavi Kask çıkaracağı yerde eklemiş. — ✔
-    - c) İki fiş çelişince iki sonucun ortası alınır: (80 + 136) ÷ 2 = 108 m² yazılır. — ✘ `E_ONE_WAY`
+  - **Çıkarma yolunu düzelt** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **80** · yanlış kalıplar: w*h `E_BOUNDING_BOX`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
 - Çözüm: Hatalı Mavi Kask: eksik köşeyi eklemiş. 108 − 28 = 80, kesme yoluyla aynı. Farklı sonuçta iki yol da kontrol edilir.
 - İpuçları: İki doğru yol aynı sonucu vermeli. / Hangi fişte işlem işareti şüpheli? / 108 − 28 = 80 = 45 + 35.
+- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
 - `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
-- `E_ONE_WAY` → L13: İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: on_request
 
 ### 075 · Konser Alanının İki Hesabı · Bağımsız · İki Yol Masası · kasaba
@@ -1611,16 +1525,12 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 ### 079 · Müze Avlusunun Desimetrekarelik Kutuları · Azalan yardım · Kaplama Deposu · kasaba
 
 - Beceri: m² ile verilen alanı kutunun birimi olan dm²ye çevirip kutu sayısını bulma (bileşen 1c, 3a, 3c, 3d, 3e, 3f)
-- Soru: Müze avlusu 12 m × 10 m. Mozaik kutularının her biri 50 dm² kaplıyor. Kaç kutu gerekir? Önce birimi seç, sonra kutu sayısını yaz.
+- Soru: Müze avlusu 12 m × 10 m. Mozaik kutularının her biri 50 dm² kaplıyor. Kaç kutu gerekir? Önce avlunun alanını bulup dm²'ye çevir, sonra kutu sayısını yaz.
 - Kasabada (`crate`): Öğrenci m² kartını Birim Merdiveni'nden dm²'ye indirir, sonra kutuları avluya taşır; birim çevrilmezse avluya yalnız birkaç kutu iner.
 - Parseller: p1: 12 × 10 dikdörtgen
-- Adımlar: Birimi seç. → Kutu sayısını yaz.
+- Adımlar: Alanı dm² olarak bul. → Kutu sayısını yaz.
 - Etkileşim (cevap anahtarı):
-  - **Birim** · `secim` [ladder] · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) Alanı dm²'ye çevir: 120 m² = 12000 dm². — ✔
-    - b) Çevirmeden böl: 120 ÷ 50. — ✘ `E_UNIT_MIX`
-    - c) 1 m² = 10 dm²: 120 m² = 1200 dm². — ✘ `E_UNIT_LENGTH`
+  - **Avlunun alanı (dm²)** · `sayi` [ladder]: **12000** (`conv(rect(12,10),'m2','dm2')`) · tuzak: 1200 `E_UNIT_LENGTH`
   - **Kutu** · `sayi` [crate]: **240** (`cdiv(conv(A('p1'),'m2','dm2'), 50)`) · tuzak: 3 `E_UNIT_MIX`; 24 `E_UNIT_LENGTH`
 - Çözüm: 120 m² = 12000 dm²; 12000 ÷ 50 = 240 kutu.
 - İpuçları: Alan ile kutu aynı birimde olmalı. / 1 m² = 100 dm². / 12000 ÷ 50 = 240.
@@ -1631,19 +1541,15 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 ### 080 · Sahne Zemininde Eksik Boya · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Kutu sayısını aşağı yuvarlayan hatalı çözümü bulma (bileşen 3a, 3c, 3d, 3e, 3f)
-- Soru: Sahne zemini L biçiminde: 10 m × 6 m'lik dikdörtgenin bir köşesinden 4 m × 2 m eksik. Bir kutu boya 5 m² boyuyor. Sarı Kask ile Mavi Kask kutu sayısını hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
+- Soru: Sahne zemini L biçiminde: 10 m × 6 m'lik dikdörtgenin bir köşesinden 4 m × 2 m eksik. Bir kutu boya 5 m² boyuyor. Sarı Kask ile Mavi Kask kutu sayısını hesapladı; biri hatalı. Hatalı fişi bul, sonra kamyona yetecek kadar kutu yükle.
 - Kasabada (`inspect`): Hatalı fiş seçilince 10 kutu boya sahneye sürülür; sahnenin bir köşesinde 2 m² boyasız kalır ve kırmızı yanıp söner.
 - Parseller: p1: L: 10 × 6, eksik köşe 4 × 2
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Nedenini seç.
+- Adımlar: Hatalı fiş. → Yüklenecek kutu.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_ROUND_DOWN` (doğru `cdiv(A('p1'), 5)`)
     - Sarı Kask (10): 60 − 8 = 52 m²; 52 ÷ 5 = 10 kalan 2; 10 kutu.
     - Mavi Kask (11): 52 m²; 52 ÷ 5 = 10 kalan 2; kalan için bir kutu daha, 11 kutu.
-  - **Neden?** · `secim` [load] · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) Sarı Kask doğru; kalan 2 m² küçük olduğu için boyanmasa da olur. — ✘ `E_ROUND_DOWN`
-    - b) İkisi de yanlış; eksik köşe dahil 60 ÷ 5 = 12 kutu alınır. — ✘ `E_BOUNDING_BOX`
-    - c) 10 kutu 50 m² boyar; 2 m² kalır, 11. kutu gerekir. — ✔
+  - **Yüklenecek kutu** · `sayi` [crate]: **11** (`cdiv(A('p1'), 5)`) · tuzak: 10 `E_ROUND_DOWN`; 12 `E_BOUNDING_BOX`
 - Çözüm: Alan 60 − 8 = 52 m². 52 ÷ 5 = 10 kalan 2 → 11 kutu.
 - İpuçları: 10 kutu kaç m² boyar? / 52 − 50 = 2 m² kalır. / Kalan için 11. kutu.
 - `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
@@ -1653,10 +1559,10 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 ### 081 · Çeşme Meydanının Taş Plakaları · Bağımsız · Kaplama Deposu · kasaba
 
 - Beceri: Havuzlu meydanda kaplanacak alanı ve paket sayısını yardımsız bulma (bileşen 3a, 3c, 3d, 3e, 3f)
-- Soru: Çeşme meydanı 15 m × 12 m; ortasında 5 m × 4 m çeşme havuzu var, havuzun üstü taş olmayacak. Taş plaka paketleri 6 m² kaplıyor. Tahmin et, alanı ve paket sayısını yaz, gerekçeni seç.
+- Soru: Çeşme meydanı 15 m × 12 m; ortasında 5 m × 4 m çeşme havuzu var, havuzun üstü taş olmayacak. Taş plaka paketleri 6 m² kaplıyor. Tahmin et, alanı ve paket sayısını yaz. Son açılan paket kaç m²'yi kaplar?
 - Kasabada (`crate`): Öğrenci tahmin bayrağını diker, paketleri meydana taşır; doğru sayıda paket açılınca meydan taşla dolar, çeşme fışkırır.
 - Parseller: p1: 15 × 12, havuz 5 × 4
-- Adımlar: Tahmin et. → Alanı yaz. → Paket sayısını yaz. → Gerekçeni seç.
+- Adımlar: Tahmin. → Alan. → Paket. → Son paketin kapladığı alan.
 - Etkileşim (cevap anahtarı):
   - **Tahmin** · `secim` [flag] · nesne `olcum_seridi`
     - _dünyada: Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar._
@@ -1665,11 +1571,7 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
     - c) 20–25 paket — ✘ `E_ESTIMATE`
   - **Alan (m²)** · `alan` [order]: p1 → **160** · tuzak: 180 `E_HOLE_IGNORED`
   - **Paket** · `sayi` [crate]: **27** (`cdiv(A('p1'), 6)`) · tuzak: 26 `E_ROUND_DOWN`; 30 `E_HOLE_IGNORED`
-  - **Gerekçe** · `secim` [load] _(gerekçe)_ · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) 26 paket yeter; 160 ÷ 6 = 26 ve kalanı saymayız. — ✘ `E_ROUND_DOWN`
-    - b) 26 paket 156 m² kaplar; kalan 4 m² için 27. paket gerekir. — ✔
-    - c) Havuz da taşlanmalı; 180 ÷ 6 = 30 paket. — ✘ `E_HOLE_IGNORED`
+  - **Son paketin kapladığı alan (m²)** · `sayi` [load] _(gerekçe)_: **4** (`A('p1') - (cdiv(A('p1'), 6) - 1) * 6`)
 - Çözüm: 180 − 20 = 160 m²; 160 ÷ 6 = 26 kalan 4 → 27 paket.
 - `E_ESTIMATE` → L4: Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
@@ -1679,18 +1581,14 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 ### 082 · Stadyumun Çim Ruloları · Transfer (Proje Masası) · Kaplama Deposu · stadyum
 
 - Beceri: Stadyum bağlamında büyük bir alanın rulo sayısını hesaplayıp yukarı yuvarlamayı gerekçelendirme (bileşen 3a, 3c, 3d, 3e, 3f)
-- Soru: Bir stadyumun oyun alanı 105 m × 68 m. Çim 9 m²'lik rulolarla seriliyor. Alanı ve gereken rulo sayısını yaz, gerekçeni seç.
+- Soru: Bir stadyumun oyun alanı 105 m × 68 m. Çim 9 m²'lik rulolarla seriliyor. Alanı ve gereken rulo sayısını yaz. Son açılan rulo kaç m²'yi örter?
 - Kasabada (`crate`): Proje Masası'nda stadyum maketi açılır; öğrenci rulo sayısını yazınca rulolar sahaya serilir, eksik sayıda bir kale önü çıplak kalır.
 - Parseller: p1: 105 × 68 dikdörtgen
-- Adımlar: Alanı yaz. → Rulo sayısını yaz. → Gerekçeni seç.
+- Adımlar: Alan. → Rulo. → Son rulonun örttüğü alan.
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `alan` [order]: p1 → **7140** · tuzak: 346 `E_PERIMETER`
   - **Rulo** · `sayi` [crate]: **794** (`cdiv(A('p1'), 9)`) · tuzak: 793 `E_ROUND_DOWN`
-  - **Gerekçe** · `secim` [load] _(gerekçe)_ · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) 793 yeter; 7140 ÷ 9 = 793 ve kalan 3 m² sayılmaz. — ✘ `E_ROUND_DOWN`
-    - b) 346 rulo; sahanın çevresi kadar rulo serilir. — ✘ `E_PERIMETER`
-    - c) 793 rulo 7137 m² örter; 3 m² kalır, 794 rulo gerekir. — ✔
+  - **Son rulonun örttüğü alan (m²)** · `sayi` [load] _(gerekçe)_: **3** (`A('p1') - (cdiv(A('p1'), 9) - 1) * 9`)
 - Çözüm: 105 × 68 = 7140 m²; 7140 ÷ 9 = 793 kalan 3 → 794 rulo.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_ROUND_DOWN` → L14: Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.
@@ -1719,16 +1617,12 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 ### 084 · Üçgende Ters Problem · Rehberli · Yöntem Atlası · kasaba
 
 - Beceri: Dikdörtgende öğrenilen eksik kenar stratejisini üçgene uyarlayarak yüksekliği bulma (bileşen 3e, 3g, 3ğ)
-- Soru: Üçgen çiçekliğin alanı 36 m², tabanı 9 m. Yüksekliği kaç m? Dikdörtgende "alanı kenara böl" stratejisini kullanmıştın. Adım 1: stratejinin üçgene nasıl taşınacağını seç. Adım 2: yüksekliği bul. Adım 3: alanı kontrol et.
+- Soru: Üçgen çiçekliğin alanı 36 m², tabanı 9 m. Yüksekliği kaç m? Dikdörtgende "alanı kenara böl" stratejisini kullanmıştın. Üçgende önce ikizini ekle. Adım 1: üçgen ile ikizinin oluşturduğu paralelkenarın alanını yaz. Adım 2: yüksekliği bul. Adım 3: alanı kontrol et.
 - Kasabada (`resize`): Öğrenci üçgenin tepe kazığını yukarı sürükler; ikiz üçgen hayaleti de onunla büyür ve sayaç 36'ya ulaşınca kazık kilitlenir.
 - Parseller: p1: üçgen taban 9, yükseklik 8
-- Adımlar: Stratejiyi uyarla. → Yüksekliği bul. → Kontrol et.
+- Adımlar: Paralelkenarın alanını yaz. → Yüksekliği bul. → Kontrol et.
 - Etkileşim (cevap anahtarı):
-  - **Uyarlama** · `secim` [walk] · nesne `atolye_kapisi`
-    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) Dikdörtgendeki gibi: 36 ÷ 9 = 4. — ✘ `E_STRATEGY_SCOPE`
-    - b) Önce ikizle paralelkenar: 2 × 36 = 72, sonra 72 ÷ 9 = 8. — ✔
-    - c) Alanın yarısını al: 36 ÷ 2 = 18 m. — ✘ `E_INVERSE`
+  - **Paralelkenarın alanı (m²)** · `sayi` [order]: **72** (`2 * 36`) · tuzak: 18 `E_INVERSE`
   - **Yükseklik (m)** · `sayi` [resize]: **8** (`2 * 36 // 9`) · tuzak: 4 `E_STRATEGY_SCOPE`; 18 `E_INVERSE`
   - **Kontrol (m²)** · `alan` [order]: p1 → **36**
 - Çözüm: Üçgen, ikiziyle 72 m²'lik paralelkenar olur: 72 ÷ 9 = 8 m. Kontrol: 9 × 8 ÷ 2 = 36.
@@ -1757,39 +1651,32 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 ### 086 · Dikdörtgen Kuralını Taşıyan Fiş · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Dikdörtgen stratejisini koşulunu kontrol etmeden paralelkenara taşıyan hatalı çözümü bulma (bileşen 3e, 3g, 3ğ)
-- Soru: Eğik otopark paralelkenar: taban 14 m, eğik kenar 15 m, yükseklik 9 m. Sarı Kask ile Mavi Kask atlastan strateji taşıyıp alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
+- Soru: Eğik otopark paralelkenar: taban 14 m, eğik kenar 15 m, yükseklik 9 m. Sarı Kask ile Mavi Kask atlastan strateji taşıyıp alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.
 - Kasabada (`inspect`): Hatalı fiş seçilince atlastaki 'kenar × kenar' sayfası eğik otoparka yapıştırılır; sayfa parselin kenarından taşar ve kırmızı yanar.
 - Parseller: p1: paralelkenar taban 14, yükseklik 9, eğik kenar 15
-- Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Nedenini seç.
+- Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
 - Etkileşim (cevap anahtarı):
   - **Hatalı fiş** · `tanilama` [inspect]: hatalı **Sarı Kask** `E_STRATEGY_SCOPE` (doğru `A('p1')`)
     - Sarı Kask (210): Dikdörtgende kenar × kenar yapıyorduk: 14 × 15 = 210 m².
     - Mavi Kask (126): Kaydır sayfasını kullandım: 14 × 9 = 126 m².
-  - **Neden?** · `secim` [walk] · nesne `atolye_kapisi`
-    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) Kenar × kenar yalnız dikdörtgende; eğik kenarda kaydırıp yüksekliği kullan. — ✔
-    - b) Sarı Kask doğru; dikdörtgende işleyen her strateji paralelkenarda da aynen işler. — ✘ `E_STRATEGY_SCOPE`
-    - c) İkisi de yanlış; paralelkenar üçgen gibi yarıya bölünür, 63 m². — ✘ `E_STRATEGY_SCOPE`
+  - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **126** · yanlış kalıplar: b*s `E_STRATEGY_SCOPE`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: kenar × kenar kuralı dikdörtgenin koşuluna (dik köşe) bağlıdır. Paralelkenarda 14 × 9 = 126 m².
 - İpuçları: Kural hangi şekilde öğrenildi? / Paralelkenarın köşesi dik mi? / Kaydır: 14 × 9 = 126.
+- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
 - Yardım: on_request
 
 ### 087 · Eksik Köşenin Derinliği · Bağımsız · Yöntem Atlası · kasaba
 
 - Beceri: Ters problem ve bütünden çıkar stratejilerini birleştirerek L parselde eksik ölçüyü bulma (bileşen 3e, 3g, 3ğ)
-- Soru: Pastanenin köşe arsası L biçiminde ve alanı 70 m². Arsayı çevreleyen dikdörtgen 10 m × 9 m; eksik köşenin genişliği 4 m. Eksik köşenin derinliği kaç m? Bul, alanı kontrol et ve hangi stratejileri birleştirdiğini seç.
+- Soru: Pastanenin köşe arsası L biçiminde ve alanı 70 m². Arsayı çevreleyen dikdörtgen 10 m × 9 m; eksik köşenin genişliği 4 m. Eksik köşenin derinliği kaç m? Önce eksik köşenin alanını, sonra derinliğini bul; en son arsanın alanını kontrol et.
 - Kasabada (`resize`): Öğrenci eksik köşenin kazığını aşağı sürükler; her adımda köşe 4 kare büyür, sayaç 70'e inince kazık kilitlenir.
 - Parseller: p1: L: 10 × 9, eksik köşe 4 × 5
-- Adımlar: Derinliği bul. → Kontrol et. → Gerekçeni seç.
+- Adımlar: Eksik köşenin alanı. → Derinlik. → Kontrol.
 - Etkileşim (cevap anahtarı):
+  - **Eksik köşenin alanı (m²)** · `sayi` [fly] _(gerekçe)_: **20** (`rect(10,9) - 70`)
   - **Derinlik (m)** · `sayi` [resize]: **5** (`(rect(10,9) - 70) // 4`) · tuzak: 7 `E_STRATEGY_SCOPE`; 17 `E_INVERSE`
   - **Kontrol (m²)** · `alan` [order]: p1 → **70**
-  - **Gerekçe** · `secim` [walk] _(gerekçe)_ · nesne `atolye_kapisi`
-    - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) Dikdörtgen ters problemi: 70 ÷ 10 = 7 m; köşe parselin kenarıdır. — ✘ `E_STRATEGY_SCOPE`
-    - b) Bütünden çıkar ile eksik köşe 90 − 70 = 20 m²; ters problemle 20 ÷ 4 = 5 m. — ✔
-    - c) Alanı köşe genişliğine böldüm: 70 ÷ 4. — ✘ `E_INVERSE`
 - Çözüm: Eksik köşe 90 − 70 = 20 m²; 20 ÷ 4 = 5 m. Kontrol: 90 − 4 × 5 = 70.
 - `E_INVERSE` → L3: Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.
 - `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
@@ -1929,7 +1816,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
 
 ## L17 · VAKA 3 — Kasaba Festivali Meydanı
 
-_vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata kodları: E_BAD_CUT, E_BOUNDING_BOX, E_ESTIMATE, E_EXTRA_DATA, E_HOLE_ADDED, E_HOLE_IGNORED, E_NO_HALF, E_ONE_EXAMPLE, E_OVERLAP, E_PERIMETER, E_PIECE_ONLY, E_ROUND_DOWN, E_SETUP, E_SLANT_SIDE, E_UNIT_MIX_
+_vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata kodları: E_BAD_CUT, E_BOUNDING_BOX, E_ESTIMATE, E_EXTRA_DATA, E_HOLE_ADDED, E_HOLE_IGNORED, E_NO_HALF, E_ONE_EXAMPLE, E_OVERLAP, E_PERIMETER, E_PIECE_ONLY, E_ROUND_DOWN, E_SETUP, E_SLANT_SIDE, E_UNIT_LENGTH, E_UNIT_MIX_
 
 ### 095 · Festival Sahnesinin Zemini · Vaka · İki Yol Masası · kasaba
 
@@ -1964,21 +1851,18 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
 ### 096 · Festival Çayırının Rulo Siparişi · Vaka · Kaplama Deposu · kasaba
 
 - Beceri: Havuzlu çayırın alanını rulonun birimine çevirip rulo sayısını bulma (bileşen 1c, 3a)
-- Soru: Festival günü, öğle: çayır 20 m × 14 m; ortasında 8 m × 6 m gölet var. Çim ruloları 2500 dm² kaplıyor. Kaç rulo gerekir? Gerekçeni seç.
+- Soru: Festival günü, öğle: çayır 20 m × 14 m; ortasında 8 m × 6 m gölet var. Çim ruloları 2500 dm² kaplıyor. Çim alanını bul, dm²'ye çevir ve gereken rulo sayısını yaz.
 - Kasabada (`crate`): Festival öğlesi: öğrenci alan kartını dm² basamağına indirir, ruloları çayıra taşır; eksik sayıda gölet kenarında toprak görünür.
 - Parseller: p1: 20 × 14, havuz 8 × 6
-- Adımlar: Çim alanını bul. → Rulo sayısını bul. → Gerekçeni seç.
+- Adımlar: Çim alanını bul. → dm²'ye çevir. → Rulo sayısını yaz.
 - Etkileşim (cevap anahtarı):
-  - **Çim (m²)** · `alan` [order]: p1 → **232** · tuzak: 280 `E_HOLE_IGNORED`
+  - **Çim alanı (m²)** · `alan` [order]: p1 → **232** · tuzak: 280 `E_HOLE_IGNORED`
+  - **Aynı alan (dm²)** · `sayi` [order] _(gerekçe)_: **23200** (`conv(A('p1'),'m2','dm2')`) · tuzak: 2320 `E_UNIT_LENGTH`
   - **Rulo** · `sayi` [crate]: **10** (`cdiv(conv(A('p1'),'m2','dm2'), 2500)`) · tuzak: 9 `E_ROUND_DOWN`; 1 `E_UNIT_MIX`
-  - **Gerekçe** · `secim` [ladder] _(gerekçe)_ · nesne `birim_karosu`
-    - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 232 ÷ 2500 birden küçük; 1 rulo yeter. — ✘ `E_UNIT_MIX`
-    - b) 232 m² = 23200 dm²; 23200 ÷ 2500 = 9 kalan 700, 10 rulo. — ✔
-    - c) 23200 ÷ 2500 = 9; kalan küçük, 9 rulo. — ✘ `E_ROUND_DOWN`
 - Çözüm: 280 − 48 = 232 m² = 23200 dm²; 23200 ÷ 2500 = 9 kalan 700 → 10 rulo.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
 - `E_ROUND_DOWN` → L14: Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.
+- `E_UNIT_LENGTH` → L7: 10, yalnız bir sırayı doldurur. Çerçevede 10 sıra var: 10 × 10 = 100 karo.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -2038,7 +1922,7 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
 
 ## L18 · Onarım Atölyesi
 
-_onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_EXTRA_DATA, E_HEIGHT_PAIR, E_HOLE_ADDED, E_HOLE_IGNORED, E_INVERSE, E_NO_HALF, E_ONE_EXAMPLE, E_ONE_WAY, E_PERIMETER, E_PIECE_ONLY, E_ROUND_DOWN, E_SLANT_SIDE, E_STRATEGY_SCOPE, E_UNIT_DIRECTION, E_UNIT_LENGTH, E_UNIT_MIX, E_UNIT_NAME_
+_onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ · hata kodları: E_ADD_SIDES, E_BAD_CUT, E_BOUNDING_BOX, E_CALC, E_EXTRA_DATA, E_HEIGHT_PAIR, E_HOLE_ADDED, E_HOLE_IGNORED, E_INVERSE, E_NO_HALF, E_ONE_EXAMPLE, E_ONE_WAY, E_PERIMETER, E_PIECE_ONLY, E_ROUND_DOWN, E_SLANT_SIDE, E_STRATEGY_SCOPE, E_UNIT_DIRECTION, E_UNIT_LENGTH, E_UNIT_MIX_
 
 ### 100 · Onarım: Çevre mi Alan mı? · Onarım · Döşeme Arabası · kasaba
 
@@ -2135,17 +2019,13 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 ### 105 · Onarım: Ters Problem ve Strateji · Onarım · Ters Parsel · kasaba
 
 - Beceri: Eksik kenar, gereksiz veri, birim yazımı, strateji kapsamı, tek örnekten genelleme ve tek yol hatalarını onarma (bileşen 2a, 3a, 3b, 3c, 3e, 3h, 3ğ)
-- Soru: Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, kamyona doğru yükü yükle ve bir arkadaşının notunu değerlendir: "9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de."
+- Soru: Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, çim siparişini yaz ve bir arkadaşının notunu değerlendir: "9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de."
 - Kasabada (`resize`): Onarım kazığı sürüklenir; her sırada 11 kare eklenir, 99'da kilitlenir. Mimar notları panoda tek tek yanar.
 - Parseller: p1: 11 × 9 dikdörtgen
-- Adımlar: Eksik kenarı bul. → Kamyona doğru yükü yükle. → Notu değerlendir.
+- Adımlar: Eksik kenar. → Çim siparişi. → Notu değerlendir.
 - Etkileşim (cevap anahtarı):
   - **Eksik kenar (m)** · `sayi` [resize]: **9** (`99 // 11`) · tuzak: 88 `E_INVERSE`; 33 `E_EXTRA_DATA`
-  - **Sipariş satırı** · `secim` [load] · nesne `kamyon`
-    - _dünyada: Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar._
-    - a) Çim: 99 m — ✘ `E_UNIT_NAME`
-    - b) Çim: 99 m² — ✔
-    - c) Çim: 297 m² — ✘ `E_EXTRA_DATA`
+  - **Çim siparişi (m²)** · `alan` [order]: p1 → **99** · tuzak: 297 `E_EXTRA_DATA`
   - **Notu değerlendir** · `secim` [lamp] · nesne `kule_lambasi`
     - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) Not doğru; bir örnekte tutan kural her şekilde tutar. — ✘ `E_ONE_EXAMPLE`
@@ -2159,7 +2039,6 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 - `E_ONE_EXAMPLE` → L16: Bir-iki örnekte doğru çıkması genellemeyi kanıtlamaz. Farklı örnekler dene; tek bir karşı örnek 'her zaman' iddiasını çürütür.
 - `E_ONE_WAY` → L13: İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.
 - `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
-- `E_UNIT_NAME` → L2: Alan kare birimle yazılır (m², dm², cm²). 'm' bir uzunluk birimidir; sipariş fişi kare birim ister.
 - Yardım: on_request
 
 

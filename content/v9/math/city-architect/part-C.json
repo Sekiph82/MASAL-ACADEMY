@@ -43,15 +43,27 @@
     "action": "order",
     "cue": "İki Yol Masası'nda parselin iki kopyası yan yana durur; Ayla soldakini keser (48 + 12), öğrenci sağdakine bütün parseli döşeyip eksik köşeyi geri kaldırır. İki sayaç aynı sayıda durunca masa zili çalar."
    },
-   "question": "Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. Sonra Ayla'yı iki yolu doğru karşılaştıran atölyenin kapısına yürüt.",
+   "question": "Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. İşlemi kur, alanı yaz ve iki yolun sonucunu karşılaştır.",
    "steps": [
-    "Bütün dikdörtgenin alanını bul.",
-    "Eksik köşeyi çıkar.",
-    "İki yolu karşılaştır."
+    "İkinci yolun işlemi.",
+    "İkinci yol."
    ],
    "interaction": {
     "type": "adimli",
     "steps": [
+     {
+      "type": "islem",
+      "label": "İkinci yolun işlemi",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "w*h": "E_BOUNDING_BOX",
+       "w*h+nw*nh": "E_HOLE_ADDED",
+       "*": "E_SETUP"
+      },
+      "answer": 60
+     },
      {
       "type": "sayi",
       "label": "İkinci yol (m²)",
@@ -65,33 +77,6 @@
         "expr": "rect(10,8) + rect(4,5)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Karşılaştırma",
-      "act": "walk",
-      "obj": "atolye_kapisi",
-      "options": [
-       {
-        "text": "Kesme yolu tek doğru yoldur; bütünden çıkarma yalnız ortasında havuz olan parklarda işe yarar.",
-        "error": "E_ONE_WAY",
-        "expr": "rect(6,8) + rect(4,3) != rect(10,8) - rect(4,5)",
-        "id": "a"
-       },
-       {
-        "text": "İki yol da 60 verdi; doğru iki yol aynı alanı verir ve birbirini doğrular.",
-        "correct": true,
-        "expr": "rect(6,8) + rect(4,3) == rect(10,8) - rect(4,5)",
-        "id": "b"
-       },
-       {
-        "text": "Çıkarma yolunda eksik köşe eklenir: 80 + 20 = 100.",
-        "error": "E_HOLE_ADDED",
-        "expr": "rect(10,8) + rect(4,5) == 60",
-        "id": "c"
-       }
-      ],
-      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -103,12 +88,14 @@
     "80 − 20 = 60; iki yol aynı."
    ],
    "feedback": {
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
     "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
-    "E_ONE_WAY": "İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul."
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp."
    },
    "repair": {
+    "E_BOUNDING_BOX": 4,
     "E_HOLE_ADDED": 5,
-    "E_ONE_WAY": 13
+    "E_SETUP": 1
    },
    "help": "full",
    "source": "original"
@@ -154,12 +141,12 @@
     "action": "cut",
     "cue": "Öğrenci soldaki kopyayı iki dikey çizgiden keser, sağdaki kopyaya girinti bloğunu oturtup kaldırır; masada iki yolun işlem sayıları taş taş dizilir."
    },
-   "question": "Belediye önündeki meydan U biçiminde: 13 m × 7 m'lik dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Adım 1: kes. Adım 2: parçaları topla. Adım 3: bütünden girintiyi çıkar. Adım 4: hangi yolun daha kısa olduğunu seç.",
+   "question": "Belediye önündeki meydan U biçiminde: 13 m × 7 m'lik dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Adım 1: kes. Adım 2: parçaları topla. Adım 3: bütünden girintiyi çıkaran işlemi kur. Adım 4: sonucu yaz; iki yol aynı alanı vermeli.",
    "steps": [
-    "Kes.",
-    "Topla.",
-    "Çıkar.",
-    "Kısa yolu seç."
+    "Kesim.",
+    "Parçala-topla.",
+    "Bütünden çıkarma işlemi.",
+    "Bütünden çıkar."
    ],
    "interaction": {
     "type": "adimli",
@@ -232,6 +219,19 @@
       ]
      },
      {
+      "type": "islem",
+      "label": "Bütünden çıkarma işlemi",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "w*h": "E_BOUNDING_BOX",
+       "w*h+nw*nh": "E_HOLE_ADDED",
+       "*": "E_SETUP"
+      },
+      "answer": 71
+     },
+     {
       "type": "sayi",
       "label": "Bütünden çıkar (m²)",
       "act": "order",
@@ -244,33 +244,6 @@
         "expr": "rect(13,7)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Kısa yol",
-      "act": "walk",
-      "obj": "atolye_kapisi",
-      "options": [
-       {
-        "text": "İki yol farklı sonuç verebilir; kısa olan değil, kesme yolu seçilir.",
-        "error": "E_ONE_WAY",
-        "expr": "rect(4,7) + rect(5,3) + rect(4,7) != rect(13,7) - rect(5,4)",
-        "id": "a"
-       },
-       {
-        "text": "Çıkarma kısa: iki çarpma bir çıkarma; kesmede üç çarpma iki toplama var.",
-        "correct": true,
-        "expr": "rect(13,7) - rect(5,4) == 71",
-        "id": "b"
-       },
-       {
-        "text": "Kesme yolu kısadır; çünkü çıkarma yolunda girinti hem soldan hem sağdan, iki kez çıkarılmalı.",
-        "error": "E_HOLE_IGNORED",
-        "expr": "rect(13,7) - rect(5,4) - rect(5,4) == 71",
-        "id": "c"
-       }
-      ],
-      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -283,15 +256,19 @@
    ],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
-    "E_ONE_WAY": "İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.",
-    "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli."
+    "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp."
    },
    "repair": {
     "E_BAD_CUT": 4,
+    "E_BOUNDING_BOX": 4,
+    "E_HOLE_ADDED": 5,
     "E_HOLE_IGNORED": 5,
-    "E_ONE_WAY": 13,
-    "E_OVERLAP": 4
+    "E_OVERLAP": 4,
+    "E_SETUP": 1
    },
    "help": "full",
    "source": "original"
@@ -465,11 +442,10 @@
     "action": "inspect",
     "cue": "Masada iki sayaç farklı sayılarda durur ve kırmızı yanar; öğrenci hatalı fişe dokununca o kopyada eksik köşe geri kaldırılmak yerine üstüne bir blok daha eklenir."
    },
-   "question": "Sahne arkasındaki arsa L biçiminde: 12 m × 9 m'lik dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesme yolunu, Mavi Kask çıkarma yolunu kullandı; sonuçlar farklı. Hatalı fişi bul, sonra ne yapılması gerektiğini seç.",
+   "question": "Sahne arkasındaki arsa L biçiminde: 12 m × 9 m'lik dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesme yolunu, Mavi Kask çıkarma yolunu kullandı; sonuçlar farklı. Hatalı fişi bul, sonra çıkarma yolunun doğru işlemini kur: iki yol aynı alanı vermeli.",
    "steps": [
-    "Fişleri karşılaştır.",
-    "Hatalı fişi seç.",
-    "Ne yapılmalı?"
+    "Hatalı fiş.",
+    "Çıkarma yolunu düzelt."
    ],
    "interaction": {
     "type": "adimli",
@@ -495,31 +471,17 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Ne yapılmalı?",
-      "act": "walk",
-      "obj": "atolye_kapisi",
-      "options": [
-       {
-        "text": "Kesme yolu her zaman güvenilir; öbür fişe bakmadan 80 kabul edilir.",
-        "error": "E_ONE_WAY",
-        "expr": "A('p1') != 80",
-        "id": "a"
-       },
-       {
-        "text": "İkisini kontrol et: 108 − 28 = 80; Mavi Kask çıkaracağı yerde eklemiş.",
-        "correct": true,
-        "expr": "rect(12,9) - rect(7,4) == 80",
-        "id": "b"
-       },
-       {
-        "text": "İki fiş çelişince iki sonucun ortası alınır: (80 + 136) ÷ 2 = 108 m² yazılır.",
-        "error": "E_ONE_WAY",
-        "expr": "A('p1') == 108",
-        "id": "c"
-       }
-      ],
-      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
+      "type": "islem",
+      "label": "Çıkarma yolunu düzelt",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "w*h": "E_BOUNDING_BOX",
+       "w*h+nw*nh": "E_HOLE_ADDED",
+       "*": "E_SETUP"
+      },
+      "answer": 80
      }
     ]
    },
@@ -531,12 +493,14 @@
     "108 − 28 = 80 = 45 + 35."
    ],
    "feedback": {
+    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
     "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
-    "E_ONE_WAY": "İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul."
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp."
    },
    "repair": {
+    "E_BOUNDING_BOX": 4,
     "E_HOLE_ADDED": 5,
-    "E_ONE_WAY": 13
+    "E_SETUP": 1
    },
    "help": "on_request",
    "source": "original"
@@ -1106,40 +1070,27 @@
     "action": "crate",
     "cue": "Öğrenci m² kartını Birim Merdiveni'nden dm²'ye indirir, sonra kutuları avluya taşır; birim çevrilmezse avluya yalnız birkaç kutu iner."
    },
-   "question": "Müze avlusu 12 m × 10 m. Mozaik kutularının her biri 50 dm² kaplıyor. Kaç kutu gerekir? Önce birimi seç, sonra kutu sayısını yaz.",
+   "question": "Müze avlusu 12 m × 10 m. Mozaik kutularının her biri 50 dm² kaplıyor. Kaç kutu gerekir? Önce avlunun alanını bulup dm²'ye çevir, sonra kutu sayısını yaz.",
    "steps": [
-    "Birimi seç.",
+    "Alanı dm² olarak bul.",
     "Kutu sayısını yaz."
    ],
    "interaction": {
     "type": "adimli",
     "steps": [
      {
-      "type": "secim",
-      "label": "Birim",
+      "type": "sayi",
+      "label": "Avlunun alanı (dm²)",
       "act": "ladder",
-      "obj": "birim_karosu",
-      "options": [
+      "expr": "conv(rect(12,10),'m2','dm2')",
+      "answer": 12000,
+      "traps": [
        {
-        "text": "Alanı dm²'ye çevir: 120 m² = 12000 dm².",
-        "correct": true,
-        "expr": "conv(A('p1'),'m2','dm2') == 12000",
-        "id": "a"
-       },
-       {
-        "text": "Çevirmeden böl: 120 ÷ 50.",
-        "error": "E_UNIT_MIX",
-        "expr": "conv(A('p1'),'m2','dm2') == 120",
-        "id": "b"
-       },
-       {
-        "text": "1 m² = 10 dm²: 120 m² = 1200 dm².",
+        "value": 1200,
         "error": "E_UNIT_LENGTH",
-        "expr": "conv(A('p1'),'m2','dm2') == 1200",
-        "id": "c"
+        "expr": "rect(12,10) * 10"
        }
-      ],
-      "does": "Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür."
+      ]
      },
      {
       "type": "sayi",
@@ -1222,11 +1173,10 @@
     "action": "inspect",
     "cue": "Hatalı fiş seçilince 10 kutu boya sahneye sürülür; sahnenin bir köşesinde 2 m² boyasız kalır ve kırmızı yanıp söner."
    },
-   "question": "Sahne zemini L biçiminde: 10 m × 6 m'lik dikdörtgenin bir köşesinden 4 m × 2 m eksik. Bir kutu boya 5 m² boyuyor. Sarı Kask ile Mavi Kask kutu sayısını hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "question": "Sahne zemini L biçiminde: 10 m × 6 m'lik dikdörtgenin bir köşesinden 4 m × 2 m eksik. Bir kutu boya 5 m² boyuyor. Sarı Kask ile Mavi Kask kutu sayısını hesapladı; biri hatalı. Hatalı fişi bul, sonra kamyona yetecek kadar kutu yükle.",
    "steps": [
-    "Fişleri karşılaştır.",
-    "Hatalı fişi seç.",
-    "Nedenini seç."
+    "Hatalı fiş.",
+    "Yüklenecek kutu."
    ],
    "interaction": {
     "type": "adimli",
@@ -1252,31 +1202,23 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Neden?",
-      "act": "load",
-      "obj": "kamyon",
-      "options": [
+      "type": "sayi",
+      "label": "Yüklenecek kutu",
+      "act": "crate",
+      "expr": "cdiv(A('p1'), 5)",
+      "answer": 11,
+      "traps": [
        {
-        "text": "Sarı Kask doğru; kalan 2 m² küçük olduğu için boyanmasa da olur.",
+        "value": 10,
         "error": "E_ROUND_DOWN",
-        "expr": "cdiv(A('p1'), 5) == 10",
-        "id": "a"
+        "expr": "A('p1') // 5"
        },
        {
-        "text": "İkisi de yanlış; eksik köşe dahil 60 ÷ 5 = 12 kutu alınır.",
+        "value": 12,
         "error": "E_BOUNDING_BOX",
-        "expr": "cdiv(A('p1'), 5) == 12",
-        "id": "b"
-       },
-       {
-        "text": "10 kutu 50 m² boyar; 2 m² kalır, 11. kutu gerekir.",
-        "correct": true,
-        "expr": "cdiv(A('p1'), 5) == 11",
-        "id": "c"
+        "expr": "cdiv(rect(10,6), 5)"
        }
-      ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      ]
      }
     ]
    },
@@ -1342,12 +1284,12 @@
     "action": "crate",
     "cue": "Öğrenci tahmin bayrağını diker, paketleri meydana taşır; doğru sayıda paket açılınca meydan taşla dolar, çeşme fışkırır."
    },
-   "question": "Çeşme meydanı 15 m × 12 m; ortasında 5 m × 4 m çeşme havuzu var, havuzun üstü taş olmayacak. Taş plaka paketleri 6 m² kaplıyor. Tahmin et, alanı ve paket sayısını yaz, gerekçeni seç.",
+   "question": "Çeşme meydanı 15 m × 12 m; ortasında 5 m × 4 m çeşme havuzu var, havuzun üstü taş olmayacak. Taş plaka paketleri 6 m² kaplıyor. Tahmin et, alanı ve paket sayısını yaz. Son açılan paket kaç m²'yi kaplar?",
    "steps": [
-    "Tahmin et.",
-    "Alanı yaz.",
-    "Paket sayısını yaz.",
-    "Gerekçeni seç."
+    "Tahmin.",
+    "Alan.",
+    "Paket.",
+    "Son paketin kapladığı alan."
    ],
    "interaction": {
     "type": "adimli",
@@ -1414,32 +1356,13 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Gerekçe",
+      "type": "sayi",
+      "label": "Son paketin kapladığı alan (m²)",
       "act": "load",
+      "expr": "A('p1') - (cdiv(A('p1'), 6) - 1) * 6",
+      "answer": 4,
       "role": "gerekce",
-      "obj": "kamyon",
-      "options": [
-       {
-        "text": "26 paket yeter; 160 ÷ 6 = 26 ve kalanı saymayız.",
-        "error": "E_ROUND_DOWN",
-        "expr": "cdiv(A('p1'), 6) == 26",
-        "id": "a"
-       },
-       {
-        "text": "26 paket 156 m² kaplar; kalan 4 m² için 27. paket gerekir.",
-        "correct": true,
-        "expr": "cdiv(A('p1'), 6) == 27",
-        "id": "b"
-       },
-       {
-        "text": "Havuz da taşlanmalı; 180 ÷ 6 = 30 paket.",
-        "error": "E_HOLE_IGNORED",
-        "expr": "cdiv(A('p1'), 6) == 30",
-        "id": "c"
-       }
-      ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      "traps": []
      }
     ]
    },
@@ -1497,11 +1420,11 @@
     "action": "crate",
     "cue": "Proje Masası'nda stadyum maketi açılır; öğrenci rulo sayısını yazınca rulolar sahaya serilir, eksik sayıda bir kale önü çıplak kalır."
    },
-   "question": "Bir stadyumun oyun alanı 105 m × 68 m. Çim 9 m²'lik rulolarla seriliyor. Alanı ve gereken rulo sayısını yaz, gerekçeni seç.",
+   "question": "Bir stadyumun oyun alanı 105 m × 68 m. Çim 9 m²'lik rulolarla seriliyor. Alanı ve gereken rulo sayısını yaz. Son açılan rulo kaç m²'yi örter?",
    "steps": [
-    "Alanı yaz.",
-    "Rulo sayısını yaz.",
-    "Gerekçeni seç."
+    "Alan.",
+    "Rulo.",
+    "Son rulonun örttüğü alan."
    ],
    "interaction": {
     "type": "adimli",
@@ -1536,32 +1459,13 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Gerekçe",
+      "type": "sayi",
+      "label": "Son rulonun örttüğü alan (m²)",
       "act": "load",
+      "expr": "A('p1') - (cdiv(A('p1'), 9) - 1) * 9",
+      "answer": 3,
       "role": "gerekce",
-      "obj": "kamyon",
-      "options": [
-       {
-        "text": "793 yeter; 7140 ÷ 9 = 793 ve kalan 3 m² sayılmaz.",
-        "error": "E_ROUND_DOWN",
-        "expr": "cdiv(A('p1'), 9) == 793",
-        "id": "a"
-       },
-       {
-        "text": "346 rulo; sahanın çevresi kadar rulo serilir.",
-        "error": "E_PERIMETER",
-        "expr": "cdiv(A('p1'), 9) == 346",
-        "id": "b"
-       },
-       {
-        "text": "793 rulo 7137 m² örter; 3 m² kalır, 794 rulo gerekir.",
-        "correct": true,
-        "expr": "cdiv(A('p1'), 9) == 794",
-        "id": "c"
-       }
-      ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      "traps": []
      }
     ]
    },
@@ -1736,9 +1640,9 @@
     "action": "resize",
     "cue": "Öğrenci üçgenin tepe kazığını yukarı sürükler; ikiz üçgen hayaleti de onunla büyür ve sayaç 36'ya ulaşınca kazık kilitlenir."
    },
-   "question": "Üçgen çiçekliğin alanı 36 m², tabanı 9 m. Yüksekliği kaç m? Dikdörtgende \"alanı kenara böl\" stratejisini kullanmıştın. Adım 1: stratejinin üçgene nasıl taşınacağını seç. Adım 2: yüksekliği bul. Adım 3: alanı kontrol et.",
+   "question": "Üçgen çiçekliğin alanı 36 m², tabanı 9 m. Yüksekliği kaç m? Dikdörtgende \"alanı kenara böl\" stratejisini kullanmıştın. Üçgende önce ikizini ekle. Adım 1: üçgen ile ikizinin oluşturduğu paralelkenarın alanını yaz. Adım 2: yüksekliği bul. Adım 3: alanı kontrol et.",
    "steps": [
-    "Stratejiyi uyarla.",
+    "Paralelkenarın alanını yaz.",
     "Yüksekliği bul.",
     "Kontrol et."
    ],
@@ -1746,31 +1650,18 @@
     "type": "adimli",
     "steps": [
      {
-      "type": "secim",
-      "label": "Uyarlama",
-      "act": "walk",
-      "obj": "atolye_kapisi",
-      "options": [
+      "type": "sayi",
+      "label": "Paralelkenarın alanı (m²)",
+      "act": "order",
+      "expr": "2 * 36",
+      "answer": 72,
+      "traps": [
        {
-        "text": "Dikdörtgendeki gibi: 36 ÷ 9 = 4.",
-        "error": "E_STRATEGY_SCOPE",
-        "expr": "36 // 9 == 8",
-        "id": "a"
-       },
-       {
-        "text": "Önce ikizle paralelkenar: 2 × 36 = 72, sonra 72 ÷ 9 = 8.",
-        "correct": true,
-        "expr": "2 * 36 // 9 == 8",
-        "id": "b"
-       },
-       {
-        "text": "Alanın yarısını al: 36 ÷ 2 = 18 m.",
+        "value": 18,
         "error": "E_INVERSE",
-        "expr": "36 // 2 == 8",
-        "id": "c"
+        "expr": "36 // 2"
        }
-      ],
-      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
+      ]
      },
      {
       "type": "sayi",
@@ -1954,11 +1845,10 @@
     "action": "inspect",
     "cue": "Hatalı fiş seçilince atlastaki 'kenar × kenar' sayfası eğik otoparka yapıştırılır; sayfa parselin kenarından taşar ve kırmızı yanar."
    },
-   "question": "Eğik otopark paralelkenar: taban 14 m, eğik kenar 15 m, yükseklik 9 m. Sarı Kask ile Mavi Kask atlastan strateji taşıyıp alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "question": "Eğik otopark paralelkenar: taban 14 m, eğik kenar 15 m, yükseklik 9 m. Sarı Kask ile Mavi Kask atlastan strateji taşıyıp alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.",
    "steps": [
-    "Fişleri karşılaştır.",
-    "Hatalı fişi seç.",
-    "Nedenini seç."
+    "Hatalı fiş.",
+    "Fişi düzelt: doğru işlemi kur."
    ],
    "interaction": {
     "type": "adimli",
@@ -1984,31 +1874,16 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Neden?",
-      "act": "walk",
-      "obj": "atolye_kapisi",
-      "options": [
-       {
-        "text": "Kenar × kenar yalnız dikdörtgende; eğik kenarda kaydırıp yüksekliği kullan.",
-        "correct": true,
-        "expr": "A('p1') == rect(14,9)",
-        "id": "a"
-       },
-       {
-        "text": "Sarı Kask doğru; dikdörtgende işleyen her strateji paralelkenarda da aynen işler.",
-        "error": "E_STRATEGY_SCOPE",
-        "expr": "A('p1') == 210",
-        "id": "b"
-       },
-       {
-        "text": "İkisi de yanlış; paralelkenar üçgen gibi yarıya bölünür, 63 m².",
-        "error": "E_STRATEGY_SCOPE",
-        "expr": "A('p1') == 63",
-        "id": "c"
-       }
-      ],
-      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
+      "type": "islem",
+      "label": "Fişi düzelt: doğru işlemi kur",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*s": "E_STRATEGY_SCOPE",
+       "*": "E_SETUP"
+      },
+      "answer": 126
      }
     ]
    },
@@ -2020,9 +1895,11 @@
     "Kaydır: 14 × 9 = 126."
    ],
    "feedback": {
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.",
     "E_STRATEGY_SCOPE": "Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?"
    },
    "repair": {
+    "E_SETUP": 1,
     "E_STRATEGY_SCOPE": 15
    },
    "help": "on_request",
@@ -2065,15 +1942,24 @@
     "action": "resize",
     "cue": "Öğrenci eksik köşenin kazığını aşağı sürükler; her adımda köşe 4 kare büyür, sayaç 70'e inince kazık kilitlenir."
    },
-   "question": "Pastanenin köşe arsası L biçiminde ve alanı 70 m². Arsayı çevreleyen dikdörtgen 10 m × 9 m; eksik köşenin genişliği 4 m. Eksik köşenin derinliği kaç m? Bul, alanı kontrol et ve hangi stratejileri birleştirdiğini seç.",
+   "question": "Pastanenin köşe arsası L biçiminde ve alanı 70 m². Arsayı çevreleyen dikdörtgen 10 m × 9 m; eksik köşenin genişliği 4 m. Eksik köşenin derinliği kaç m? Önce eksik köşenin alanını, sonra derinliğini bul; en son arsanın alanını kontrol et.",
    "steps": [
-    "Derinliği bul.",
-    "Kontrol et.",
-    "Gerekçeni seç."
+    "Eksik köşenin alanı.",
+    "Derinlik.",
+    "Kontrol."
    ],
    "interaction": {
     "type": "adimli",
     "steps": [
+     {
+      "type": "sayi",
+      "label": "Eksik köşenin alanı (m²)",
+      "act": "fly",
+      "expr": "rect(10,9) - 70",
+      "answer": 20,
+      "role": "gerekce",
+      "traps": []
+     },
      {
       "type": "sayi",
       "label": "Derinlik (m)",
@@ -2100,34 +1986,6 @@
       "act": "order",
       "plot": "p1",
       "answer": 70
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "walk",
-      "role": "gerekce",
-      "obj": "atolye_kapisi",
-      "options": [
-       {
-        "text": "Dikdörtgen ters problemi: 70 ÷ 10 = 7 m; köşe parselin kenarıdır.",
-        "error": "E_STRATEGY_SCOPE",
-        "expr": "(rect(10,9) - 70) // 4 == 7",
-        "id": "a"
-       },
-       {
-        "text": "Bütünden çıkar ile eksik köşe 90 − 70 = 20 m²; ters problemle 20 ÷ 4 = 5 m.",
-        "correct": true,
-        "expr": "(rect(10,9) - 70) // 4 == 5",
-        "id": "b"
-       },
-       {
-        "text": "Alanı köşe genişliğine böldüm: 70 ÷ 4.",
-        "error": "E_INVERSE",
-        "expr": "70 // 4 == 5",
-        "id": "c"
-       }
-      ],
-      "does": "Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular."
      }
     ]
    },
@@ -3164,18 +3022,18 @@
     "action": "crate",
     "cue": "Festival öğlesi: öğrenci alan kartını dm² basamağına indirir, ruloları çayıra taşır; eksik sayıda gölet kenarında toprak görünür."
    },
-   "question": "Festival günü, öğle: çayır 20 m × 14 m; ortasında 8 m × 6 m gölet var. Çim ruloları 2500 dm² kaplıyor. Kaç rulo gerekir? Gerekçeni seç.",
+   "question": "Festival günü, öğle: çayır 20 m × 14 m; ortasında 8 m × 6 m gölet var. Çim ruloları 2500 dm² kaplıyor. Çim alanını bul, dm²'ye çevir ve gereken rulo sayısını yaz.",
    "steps": [
     "Çim alanını bul.",
-    "Rulo sayısını bul.",
-    "Gerekçeni seç."
+    "dm²'ye çevir.",
+    "Rulo sayısını yaz."
    ],
    "interaction": {
     "type": "adimli",
     "steps": [
      {
       "type": "alan",
-      "label": "Çim (m²)",
+      "label": "Çim alanı (m²)",
       "act": "order",
       "plot": "p1",
       "answer": 232,
@@ -3184,6 +3042,20 @@
         "value": 280,
         "error": "E_HOLE_IGNORED",
         "expr": "rect(20,14)"
+       }
+      ]
+     },
+     {
+      "type": "sayi",
+      "label": "Aynı alan (dm²)",
+      "act": "order",
+      "expr": "conv(A('p1'),'m2','dm2')",
+      "answer": 23200,
+      "role": "gerekce",
+      "traps": [
+       {
+        "value": 2320,
+        "error": "E_UNIT_LENGTH"
        }
       ]
      },
@@ -3206,34 +3078,6 @@
         "expr": "cdiv(A('p1'), 2500)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "ladder",
-      "role": "gerekce",
-      "obj": "birim_karosu",
-      "options": [
-       {
-        "text": "232 ÷ 2500 birden küçük; 1 rulo yeter.",
-        "error": "E_UNIT_MIX",
-        "expr": "cdiv(A('p1'), 2500) == 10",
-        "id": "a"
-       },
-       {
-        "text": "232 m² = 23200 dm²; 23200 ÷ 2500 = 9 kalan 700, 10 rulo.",
-        "correct": true,
-        "expr": "cdiv(conv(A('p1'),'m2','dm2'), 2500) == 10",
-        "id": "b"
-       },
-       {
-        "text": "23200 ÷ 2500 = 9; kalan küçük, 9 rulo.",
-        "error": "E_ROUND_DOWN",
-        "expr": "conv(A('p1'),'m2','dm2') // 2500 == 10",
-        "id": "c"
-       }
-      ],
-      "does": "Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür."
      }
     ]
    },
@@ -3243,11 +3087,13 @@
    "feedback": {
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_ROUND_DOWN": "Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.",
+    "E_UNIT_LENGTH": "10, yalnız bir sırayı doldurur. Çerçevede 10 sıra var: 10 × 10 = 100 karo.",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
     "E_HOLE_IGNORED": 5,
     "E_ROUND_DOWN": 14,
+    "E_UNIT_LENGTH": 7,
     "E_UNIT_MIX": 8
    },
    "help": "none",
@@ -4162,10 +4008,10 @@
     "action": "resize",
     "cue": "Onarım kazığı sürüklenir; her sırada 11 kare eklenir, 99'da kilitlenir. Mimar notları panoda tek tek yanar."
    },
-   "question": "Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, kamyona doğru yükü yükle ve bir arkadaşının notunu değerlendir: \"9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de.\"",
+   "question": "Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, çim siparişini yaz ve bir arkadaşının notunu değerlendir: \"9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de.\"",
    "steps": [
-    "Eksik kenarı bul.",
-    "Kamyona doğru yükü yükle.",
+    "Eksik kenar.",
+    "Çim siparişi.",
     "Notu değerlendir."
    ],
    "interaction": {
@@ -4191,31 +4037,18 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Sipariş satırı",
-      "act": "load",
-      "obj": "kamyon",
-      "options": [
+      "type": "alan",
+      "label": "Çim siparişi (m²)",
+      "act": "order",
+      "plot": "p1",
+      "answer": 99,
+      "traps": [
        {
-        "text": "Çim: 99 m",
-        "error": "E_UNIT_NAME",
-        "expr": "False",
-        "id": "a"
-       },
-       {
-        "text": "Çim: 99 m²",
-        "correct": true,
-        "expr": "rect(11,9) == 99",
-        "id": "b"
-       },
-       {
-        "text": "Çim: 297 m²",
+        "value": 297,
         "error": "E_EXTRA_DATA",
-        "expr": "rect(11,9) * 3 == 99",
-        "id": "c"
+        "expr": "rect(11,9) * 3"
        }
-      ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      ]
      },
      {
       "type": "secim",
@@ -4264,16 +4097,14 @@
     "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.",
     "E_ONE_EXAMPLE": "Bir-iki örnekte doğru çıkması genellemeyi kanıtlamaz. Farklı örnekler dene; tek bir karşı örnek 'her zaman' iddiasını çürütür.",
     "E_ONE_WAY": "İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.",
-    "E_STRATEGY_SCOPE": "Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?",
-    "E_UNIT_NAME": "Alan kare birimle yazılır (m², dm², cm²). 'm' bir uzunluk birimidir; sipariş fişi kare birim ister."
+    "E_STRATEGY_SCOPE": "Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?"
    },
    "repair": {
     "E_EXTRA_DATA": 2,
     "E_INVERSE": 3,
     "E_ONE_EXAMPLE": 16,
     "E_ONE_WAY": 13,
-    "E_STRATEGY_SCOPE": 15,
-    "E_UNIT_NAME": 2
+    "E_STRATEGY_SCOPE": 15
    },
    "help": "on_request",
    "source": "original"

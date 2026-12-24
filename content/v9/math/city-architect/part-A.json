@@ -341,11 +341,10 @@
     "action": "inspect",
     "cue": "Sarı Kask ile Mavi Kask fişlerini Denetim Masası'na koyar; hatalı fiş seçilince otopark kenarına 30 m'lik çit dizilir, parsel içi boş kalır."
    },
-   "question": "Otopark 11 m × 4 m. Sarı Kask ile Mavi Kask asfalt siparişi için alan hesapladı; biri hatalı. Hatalı fişi bul, sonra nedenini seç.",
+   "question": "Otopark 11 m × 4 m. Sarı Kask ile Mavi Kask asfalt siparişi için alan hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.",
    "steps": [
-    "İki fişi oku.",
-    "Hatalı fişi seç.",
-    "Hatanın nedenini seç."
+    "Hatalı fiş.",
+    "Fişi düzelt: doğru işlemi kur."
    ],
    "interaction": {
     "type": "adimli",
@@ -371,31 +370,17 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Neden hatalı?",
-      "act": "load",
-      "obj": "kamyon",
-      "options": [
-       {
-        "text": "Mavi Kask sadece iki kenarı toplamalıydı: 11 + 4 = 15 m².",
-        "error": "E_ADD_SIDES",
-        "expr": "11 + 4 == rect(11,4)",
-        "id": "a"
-       },
-       {
-        "text": "Mavi Kask çevreyi buldu; alan parselin içini kaplayan 44 karedir.",
-        "correct": true,
-        "expr": "per(11,4) != rect(11,4)",
-        "id": "b"
-       },
-       {
-        "text": "Mavi Kask doğru; dört kenarı da saymak alanı eksiksiz verir, 30 m².",
-        "error": "E_PERIMETER",
-        "expr": "per(11,4) == rect(11,4)",
-        "id": "c"
-       }
-      ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      "type": "islem",
+      "label": "Fişi düzelt: doğru işlemi kur",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "w+h": "E_ADD_SIDES",
+       "w+h+w+h": "E_PERIMETER",
+       "*": "E_SETUP"
+      },
+      "answer": 44
      }
     ]
    },
@@ -408,11 +393,13 @@
    ],
    "feedback": {
     "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
-    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
    },
    "repair": {
     "E_ADD_SIDES": 1,
-    "E_PERIMETER": 1
+    "E_PERIMETER": 1,
+    "E_SETUP": 1
    },
    "help": "on_request",
    "source": "original"
@@ -551,12 +538,11 @@
     "action": "lay_rows",
     "cue": "Proje Masası'nda sınıf maketi belirir; öğrenci halı karo şeritlerini sıralara yerleştirir, maket kapı tarafından pencereye doğru dolar."
    },
-   "question": "Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir ve kaç karo gerektiğini bul. Sonra arkadaşının \"çevre kadar karo yeter\" önerisini değerlendir.",
+   "question": "Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir, işlemini zeminin ölçüleriyle kur ve kaç karo gerektiğini bul. Bir arkadaşın \"çevre kadar, 34 karo yeter\" diyor; önerisini sonucunla sına.",
    "steps": [
-    "Sıraları yerleştir.",
-    "Yöntemini işlem olarak kur.",
-    "Kaç karo gerektiğini yaz.",
-    "Öneriyi değerlendir."
+    "Karo sıraları.",
+    "Yöntemini kur.",
+    "Karo sayısı."
    ],
    "interaction": {
     "type": "adimli",
@@ -582,7 +568,7 @@
       "type": "islem",
       "label": "Yöntemini kur",
       "act": "stamp",
-      "role": null,
+      "role": "gerekce",
       "plot": "p1",
       "goal": "area",
       "errors": {
@@ -610,34 +596,6 @@
         "expr": "9 + 8"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Öneri",
-      "act": "stamp",
-      "role": "gerekce",
-      "obj": "gosteri_kalibi",
-      "options": [
-       {
-        "text": "Öneri doğru; 34 karo kenarlara dizilince zemin örtülür.",
-        "error": "E_PERIMETER",
-        "expr": "per(9,8) == rect(9,8)",
-        "id": "a"
-       },
-       {
-        "text": "Öneri yanlış: 34 karo yalnız kenarları dolaşır, zemin 8 × 9 = 72 karo ister.",
-        "correct": true,
-        "expr": "rect(9,8) == 72",
-        "id": "b"
-       },
-       {
-        "text": "Öneri eksik; bir kenara 9, diğerine 8 karo koyunca 17 karo yeter.",
-        "error": "E_ADD_SIDES",
-        "expr": "9 + 8 == rect(9,8)",
-        "id": "c"
-       }
-      ],
-      "does": "Ayla seçilen gösteri kalıbını parsele basar; kalıp parseli o akıl yürütmeyle yeniden kurar. Yanlış kalıpta çit dizilir, çim taşar ya da boşluk kalır."
      }
     ]
    },
@@ -950,40 +908,33 @@
     "action": "order",
     "cue": "Depoda üç kamyon farklı yüklerle bekler; öğrenci birini parsele yollar, yük doğruysa kauçuk zemin parsele yayılır, yanlışsa duvarın yüzüne tırmanır."
    },
-   "question": "Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce ilişkiyi doğru kuran yükü kamyona yükle, sonra alanı yaz.",
+   "question": "Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce alanı veren işlemi kur, sonra alanı yaz.",
    "steps": [
-    "İlişkiyi doğru kuran yükü kamyona yükle.",
-    "Alanı yaz."
+    "Alanı veren işlem.",
+    "Kauçuk siparişi."
    ],
    "interaction": {
     "type": "adimli",
     "steps": [
      {
-      "type": "secim",
-      "label": "İlişki fişi",
-      "act": "load",
-      "obj": "kamyon",
-      "options": [
+      "type": "islem",
+      "label": "Alanı veren işlem",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "extra": [
        {
-        "text": "Alan = uzun kenar × duvar yüksekliği",
-        "error": "E_EXTRA_DATA",
-        "expr": "rect(13,2) == rect(13,6)",
-        "id": "a"
-       },
-       {
-        "text": "Alan = uzun kenar × kısa kenar",
-        "correct": true,
-        "expr": "rect(13,6) == 78",
-        "id": "b"
-       },
-       {
-        "text": "Alan = 2 × (uzun kenar + kısa kenar)",
-        "error": "E_PERIMETER",
-        "expr": "per(13,6) == rect(13,6)",
-        "id": "c"
+        "value": 2,
+        "name": "duvar",
+        "error": "E_EXTRA_DATA"
        }
       ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      "errors": {
+       "w+h": "E_ADD_SIDES",
+       "w+h+w+h": "E_PERIMETER",
+       "*": "E_SETUP"
+      },
+      "answer": 78
      },
      {
       "type": "alan",
@@ -1014,12 +965,16 @@
     "13 × 6 = 78 m²."
    ],
    "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
     "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
-    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır."
+    "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
    },
    "repair": {
+    "E_ADD_SIDES": 1,
     "E_EXTRA_DATA": 2,
-    "E_PERIMETER": 1
+    "E_PERIMETER": 1,
+    "E_SETUP": 1
    },
    "help": "on_request",
    "source": "original"
@@ -1062,11 +1017,10 @@
     "action": "inspect",
     "cue": "İki fiş masaya konur; hatalı fiş seçilince tarhın kenarındaki 2 m'lik yol da toprağa gömülür ve fazladan toprak yığını belirir."
    },
-   "question": "Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra kamyona doğru yükü yükle.",
+   "question": "Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.",
    "steps": [
-    "İki fişi karşılaştır.",
-    "Hatalı fişi seç.",
-    "Kamyona doğru yükü yükle."
+    "Hatalı fiş.",
+    "Fişi düzelt: doğru işlemi kur."
    ],
    "interaction": {
     "type": "adimli",
@@ -1092,31 +1046,24 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Sipariş satırı",
-      "act": "load",
-      "obj": "kamyon",
-      "options": [
+      "type": "islem",
+      "label": "Fişi düzelt: doğru işlemi kur",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "extra": [
        {
-        "text": "Toprak: 48 m",
-        "error": "E_UNIT_NAME",
-        "expr": "False",
-        "id": "a"
-       },
-       {
-        "text": "Toprak: 96 m²",
-        "error": "E_EXTRA_DATA",
-        "expr": "rect(16,3) * 2 == rect(16,3)",
-        "id": "b"
-       },
-       {
-        "text": "Toprak: 48 m²",
-        "correct": true,
-        "expr": "rect(16,3) == 48",
-        "id": "c"
+        "value": 2,
+        "name": "yol",
+        "error": "E_EXTRA_DATA"
        }
       ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      "errors": {
+       "w+h": "E_ADD_SIDES",
+       "w+h+w+h": "E_PERIMETER",
+       "*": "E_SETUP"
+      },
+      "answer": 48
      }
     ]
    },
@@ -1128,12 +1075,16 @@
     "16 × 3 = 48 m²; Mavi Kask fazladan 2 ile çarptı."
    ],
    "feedback": {
+    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
     "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
-    "E_UNIT_NAME": "Alan kare birimle yazılır (m², dm², cm²). 'm' bir uzunluk birimidir; sipariş fişi kare birim ister."
+    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
    },
    "repair": {
+    "E_ADD_SIDES": 1,
     "E_EXTRA_DATA": 2,
-    "E_UNIT_NAME": 2
+    "E_PERIMETER": 1,
+    "E_SETUP": 1
    },
    "help": "on_request",
    "source": "original"
@@ -1718,11 +1669,11 @@
     "action": "inspect",
     "cue": "Hatalı fiş seçilince otopark eki o kenarla kurulur: 66 m'lik şerit yola taşar ve trafik konisi devrilir."
    },
-   "question": "Otoparka 72 m²'lik ek yapılacak; ekin bir kenarı 6 m. Sarı Kask ile Mavi Kask diğer kenarı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.",
+   "question": "Otoparka 72 m²'lik ek yapılacak; ekin bir kenarı 6 m. Sarı Kask ile Mavi Kask diğer kenarı hesapladı; biri hatalı. Hatalı fişi bul, düzelt ve ekin kenarını bulduğun uzunluğa sürükle.",
    "steps": [
-    "Fişleri oku.",
-    "Hatalı olanı seç.",
-    "Nedenini seç."
+    "Hatalı fiş.",
+    "Fişi düzelt: eksik kenarı veren işlem.",
+    "Eksik kenar."
    ],
    "interaction": {
     "type": "adimli",
@@ -1748,38 +1699,34 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Neden?",
-      "act": "load",
-      "obj": "kamyon",
-      "options": [
-       {
-        "text": "Sarı Kask çıkarma yaptı; 6 × 66 = 396 eder, 72 değil. Bölme gerekir.",
-        "correct": true,
-        "expr": "rect(6,66) != 72",
-        "id": "a"
-       },
-       {
-        "text": "Mavi Kask yanlış: 12 m çok kısa, ek 66 m olmalı.",
-        "error": "E_INVERSE",
-        "expr": "rect(6,66) == 72",
-        "id": "b"
-       },
-       {
-        "text": "İkisi de yanlış; alan iki kenarın toplamı olduğundan 72 − 6 doğru yol olsa da 66 eksik.",
-        "error": "E_ADD_SIDES",
-        "expr": "72 - 6 == 12",
-        "id": "c"
-       }
-      ],
-      "does": "Kamyon seçilen yükle yüklenir, parsele gider ve boşaltır; eksik yükte köşe çıplak kalır, fazla yük taşar."
+      "type": "islem",
+      "label": "Fişi düzelt: eksik kenarı veren işlem",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "side",
+      "known": "w",
+      "errors": {
+       "A-k": "E_INVERSE",
+       "A*k": "E_INVERSE",
+       "A+k": "E_INVERSE",
+       "*": "E_SETUP"
+      },
+      "answer": 12
      },
      {
-      "type": "alan",
-      "label": "Kontrol (m²)",
-      "act": "order",
+      "type": "sayi",
+      "label": "Eksik kenar (m)",
+      "act": "resize",
+      "expr": "72 // 6",
+      "answer": 12,
       "plot": "p1",
-      "answer": 72
+      "traps": [
+       {
+        "value": 66,
+        "error": "E_INVERSE",
+        "expr": "72 - 6"
+       }
+      ]
      }
     ]
    },
@@ -1791,12 +1738,12 @@
     "6 × 12 = 72 tutar; Sarı Kask çıkarma yapmış."
    ],
    "feedback": {
-    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
-    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez."
+    "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
    },
    "repair": {
-    "E_ADD_SIDES": 1,
-    "E_INVERSE": 3
+    "E_INVERSE": 3,
+    "E_SETUP": 1
    },
    "help": "on_request",
    "source": "original"
@@ -3139,10 +3086,10 @@
     "action": "fly",
     "cue": "Öğrenci havuzu ve 3 × 3'lük büfeyi parka yerleştirir; ikisinin altındaki çim kareleri tek tek silinir. Ardından kontrol dronu seçilen rotada parselin üstünden uçup kareleri yeniden sayar."
    },
-   "question": "Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul ve kontrolünü seç.",
+   "question": "Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul; sonra çim, havuz ve büfeyi toplayıp bütün parkla karşılaştır.",
    "steps": [
-    "Çim alanını hesapla.",
-    "Kontrolü seç."
+    "Çim.",
+    "Kontrol: çim + havuz + büfe."
    ],
    "interaction": {
     "type": "adimli",
@@ -3167,31 +3114,18 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Kontrol",
+      "type": "sayi",
+      "label": "Kontrol: çim + havuz + büfe (m²)",
       "act": "fly",
-      "obj": "kontrol_dronu",
-      "options": [
+      "expr": "rect(15,8)",
+      "answer": 120,
+      "traps": [
        {
-        "text": "101 + 10 + 9 = 120 = 15 × 8; çim, havuz ve büfe bütünü verir.",
-        "correct": true,
-        "expr": "101 + rect(5,2) + rect(3,3) == rect(15,8)",
-        "id": "a"
-       },
-       {
-        "text": "101 + 10 = 111 = bütün; büfe zaten çimin üstünde durur.",
+        "value": 111,
         "error": "E_HOLE_IGNORED",
-        "expr": "101 + rect(5,2) == rect(15,8)",
-        "id": "b"
-       },
-       {
-        "text": "101 − 19 = 82 bütünü verir; çıkarma ile kontrol edilir.",
-        "error": "E_HOLE_ADDED",
-        "expr": "101 - 19 == rect(15,8)",
-        "id": "c"
+        "expr": "rect(15,8) - rect(3,3)"
        }
-      ],
-      "does": "Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar."
+      ]
      }
     ]
    },
@@ -3252,11 +3186,10 @@
     "action": "inspect",
     "cue": "Hatalı fiş seçilince çim parkın dışına, kaldırıma taşar; sayaç parkın kendi alanını aşınca kırmızı yanar."
    },
-   "question": "Park 13 m × 11 m; ortasında 7 m × 5 m gölet var. Sarı Kask ile Mavi Kask çim alanını hesapladı; biri hatalı. Hatalı fişi bul, sonra hatayı nasıl yakalayacağını seç.",
+   "question": "Park 13 m × 11 m; ortasında 7 m × 5 m gölet var. Sarı Kask ile Mavi Kask çim alanını hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: doğru işlemi parselin ölçüleriyle kur.",
    "steps": [
-    "Fişleri karşılaştır.",
-    "Hatalı fişi seç.",
-    "Kontrol yolunu seç."
+    "Hatalı fiş.",
+    "Fişi düzelt: doğru işlemi kur."
    ],
    "interaction": {
     "type": "adimli",
@@ -3282,31 +3215,17 @@
       ]
      },
      {
-      "type": "secim",
-      "label": "Kontrol yolu",
-      "act": "fly",
-      "obj": "kontrol_dronu",
-      "options": [
-       {
-        "text": "Göletin çevresine çim döşenir, o yüzden göleti eklemek doğrudur.",
-        "error": "E_HOLE_ADDED",
-        "expr": "A('p1') > rect(13,11)",
-        "id": "a"
-       },
-       {
-        "text": "İki fiş de aynı yolu izlediği için ikisi de kabul edilir.",
-        "error": "E_HOLE_IGNORED",
-        "expr": "A('p1') == rect(13,11)",
-        "id": "b"
-       },
-       {
-        "text": "Çim, parkın bir parçasıdır; 178, parkın 143'lük alanını aşamaz.",
-        "correct": true,
-        "expr": "A('p1') < rect(13,11)",
-        "id": "c"
-       }
-      ],
-      "does": "Kontrol dronu seçilen kontrol rotasında parselin üstünden uçar ve kareleri yeniden sayar; tutmayan rotada sayaç kırmızı yanar."
+      "type": "islem",
+      "label": "Fişi düzelt: doğru işlemi kur",
+      "act": "stamp",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "w*h": "E_HOLE_IGNORED",
+       "w*h+nw*nh": "E_HOLE_ADDED",
+       "*": "E_SETUP"
+      },
+      "answer": 108
      }
     ]
    },
@@ -3319,11 +3238,13 @@
    ],
    "feedback": {
     "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
-    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar."
+    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
+    "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
    "repair": {
     "E_HOLE_ADDED": 5,
-    "E_HOLE_IGNORED": 5
+    "E_HOLE_IGNORED": 5,
+    "E_SETUP": 1
    },
    "help": "on_request",
    "source": "original"
