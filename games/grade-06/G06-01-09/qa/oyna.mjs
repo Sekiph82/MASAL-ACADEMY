@@ -16,17 +16,17 @@ for (const [n, width, height] of [['tab', 1400, 876], ['ui', 1280, 560]].filter(
   // İnsan gibi: hedefin O ANKİ yerine parmak dokunur (kıpırdasa da beklemez).
   const at = (id) => p.evaluate((i) => { const e = document.querySelector(`[data-ga-action="${i}"]`); if (!e) return null; const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, top = document.elementFromPoint(x, y)?.closest('[data-ga-action]')?.dataset.gaAction; return { x, y, w: r.width, h: r.height, top, font: parseFloat(getComputedStyle(e).fontSize) }; }, id);
   let taps = 0, lost = 0, covered = 0, minW = 999, minH = 999, minFont = 99;
-  const changed = () => p.evaluate(() => JSON.stringify([__GA__.state().turn, __GA__.state().sel, __GA__.state().scale.length]));
+  const changed = () => p.evaluate(() => { const g = __GA__.state(); return JSON.stringify([g.turn, g.sel, g.scale.length, g.dial, g.armed]); });
   const tap = async (id) => {
     const q = await at(id); if (!q) { if (id === 'scale') return; errs.push('hedef yok ' + id); await p.evaluate((i) => __GA__.step(i), id); return; }
     minW = Math.min(minW, q.w); minH = Math.min(minH, q.h); if (id.startsWith('f-')) minFont = Math.min(minFont, q.font);
     if (q.top !== id) { covered++; await p.evaluate((i) => __GA__.step(i), id); return; }
     const before = await changed(); taps++; await p.touchscreen.tap(q.x, q.y); await p.waitForTimeout(60);
-    if (await changed() === before) { await p.waitForTimeout(900); if (await changed() === before) { lost++; errs.push('dokunuş boşa ' + id); await p.evaluate((i) => __GA__.step(i), id); } }
+    if (await changed() === before) { await p.waitForTimeout(900); if (await changed() === before) { lost++; errs.push('dokunuş boşa ' + id); console.log('boşa', id, JSON.stringify(await p.evaluate((i) => { const g = __GA__.state(), e = document.querySelector(`[data-ga-action="${i}"]`), r = e?.getBoundingClientRect(); return { li: g.li, step: g.step, born: g.born, dial: g.dial, scale: g.scale, legal: __GA__.legalActions().some((x) => x.id === i), asking: document.getElementById('app').className, r: r && [r.x | 0, r.y | 0, r.width | 0, r.height | 0] }; }, id))); await p.evaluate((i) => __GA__.step(i), id); } }
   };
   const cdp = await c.newCDPSession(p);
   const dragTo = async (a, b) => { const send = (type, pt) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pt ? [pt] : [] }); await send('touchStart', a); for (let i = 1; i <= 8; i++) await send('touchMove', { x: a.x + (b.x - a.x) * i / 8, y: a.y + (b.y - a.y) * i / 8 }); await send('touchEnd'); await p.waitForTimeout(300); };
-  const wrong = new Set(), begin = Date.now(); let drags = 0, dragOk = 0, chains = 0, maxCrate = 0, overlaps = 0, planTried = 0, planOk = 0, tossOk = 0, tossOff = 0, scaleText = '', cut = 0, askLeak = 0, asks = 0;
+  const wrong = new Set(), begin = Date.now(); let drags = 0, dragOk = 0, chains = 0, maxCrate = 0, overlaps = 0, planTried = 0, planOk = 0, tossOk = 0, tossOff = 0, scaleText = '', cut = 0, rafDrag = 0, rafOk = 0, askLeak = 0, asks = 0;
   const plan = () => p.evaluate(() => { const s = __GA__.state(), q = s.plan; return q && s.sel === null && [q.a, q.b, q.c].every((i) => s.items.some((x) => x.id === i && !x.held)) ? q : null; });
   // Eldeki/sıradaki meyve, “Sırada” kutusu ve atma düğmesi kasadaki hiçbir meyveyle kesişmemeli.
   const overlap = () => p.evaluate(() => {
@@ -81,7 +81,17 @@ for (const [n, width, height] of [['tab', 1400, 876], ['ui', 1280, 560]].filter(
     if (s.bad && !wrong.has(s.li)) { wrong.add(s.li); await tap(s.bad); await shot(`yanlis-${s.li}`, 800); if (s.li === 0) { await p.evaluate(() => { window.__spoken.length = 0; }); await p.tap('#listen'); await p.waitForTimeout(200); console.log(n, 'dinle:', JSON.stringify(await p.evaluate(() => window.__spoken.slice(-1)))); } continue; }
     // Her yeni kasada planlanan zinciri dene.
     if (s.step === 'play' && s.sel === null && deck !== `${s.li}:${s.ti}:${s.tries}`) { deck = `${s.li}:${s.ti}:${s.tries}`; const q = await plan(); if (q) { await p.waitForTimeout(1200); await playPlan(q, null, drags < 4); continue; } }
-    if (s.step === 'basket' && s.good === 'bell') await shot('kefe', 500);
+    if (s.step === 'basket' && s.good === 'bell') await shot(`raf-${s.li}`, 700);
+    // Rafa/tepsiye sürükleyerek koy, birini aşağı sürükleyip geri al.
+    if (s.step === 'basket' && s.good.startsWith('f-') && rafDrag < (s.li === 2 ? 3 : 6)) {
+      const q = await at(s.good), c2 = await p.evaluate(() => { const r = document.getElementById('crate').getBoundingClientRect(); return { x: r.x + r.width / 2, up: r.y + r.height * 0.25, down: r.y + r.height * 0.85 }; });
+      const size = () => p.evaluate(() => __GA__.state().scale.length), before = await size();
+      if (q && q.top === s.good) {
+        rafDrag++; await dragTo(q, { x: c2.x, y: c2.up }); if (await size() !== before) rafOk++; await p.waitForTimeout(500);
+        if (rafDrag === 1 || rafDrag === 4) { const u = await at(s.good), was = await size(); if (u && u.top === s.good) { rafDrag++; await dragTo(u, { x: u.x, y: c2.down }); if (await size() < was) rafOk++; await p.waitForTimeout(500); } }
+        continue;
+      }
+    }
     // Birleşmeyi bir kez de sürükleyerek yap.
     if (s.step === 'play' && s.sel === null && s.good.startsWith('f-') && drags < 3) {
       const a = await at(s.good);
@@ -92,14 +102,14 @@ for (const [n, width, height] of [['tab', 1400, 876], ['ui', 1280, 560]].filter(
     } else await tap(s.good);
     await p.waitForTimeout(150);
     const a = await st();
-    if (a.links) await shot(`birlesti-${s.li}`, 60);
+    if (a.links) { await shot(`birlesti-${s.li}`, 60); await p.waitForTimeout(900); }
     await p.waitForTimeout(900);
     const d = await st(); if (d.ti !== s.ti) await shot(`satildi-${s.li}`, 100);
   }
   const e = await st(); if (e.step !== 'end' || e.li !== 3) errs.push('bitmedi ' + JSON.stringify(e));
   const ft = await p.evaluate(() => new Promise((ok) => { const t = []; let l = performance.now(); const g = (x) => { t.push(x - l); l = x; if (t.length < 120) requestAnimationFrame(g); else { t.sort((a, b) => a - b); ok({ orta: +t[60].toFixed(1), p95: +t[113].toFixed(1), ...__SM__.info() }); } }; requestAnimationFrame(g); }));
   await p.tap('#gear'); await shot('ayar', 200); await p.tap('#map'); await shot('harita', 200);
-  console.log(n, 'dokunuş', taps, 'boşa', lost, 'üstü kapalı', covered, 'sürükleme', `${dragOk}/${drags}`, 'atış', tossOk, 'halkadan sapma px', tossOff, 'planlı zincir', `${planOk}/${planTried}`, 'yan alan örtüşmesi', overlaps, 'etiket binmesi px', tagHit, 'kasada en çok', maxCrate, 'tahta kesik px', cut, 'soru', asks, 'sızan', askLeak, 'en küçük hedef', Math.round(minW), 'x', Math.round(minH), 'yazı', minFont);
+  console.log(n, 'dokunuş', taps, 'boşa', lost, 'üstü kapalı', covered, 'sürükleme', `${dragOk}/${drags}`, 'atış', tossOk, 'halkadan sapma px', tossOff, 'raf sürükleme', `${rafOk}/${rafDrag}`, 'planlı zincir', `${planOk}/${planTried}`, 'yan alan örtüşmesi', overlaps, 'etiket binmesi px', tagHit, 'kasada en çok', maxCrate, 'tahta kesik px', cut, 'soru', asks, 'sızan', askLeak, 'en küçük hedef', Math.round(minW), 'x', Math.round(minH), 'yazı', minFont);
   console.log(n, 'süre', Math.round((Date.now() - begin) / 1000), 'sn; kare', JSON.stringify(ft), 'hata', errs.length, errs.slice(0, 4)); bad += errs.length; await c.close();
 }
 await b.close(); srv.close(); process.exit(bad ? 1 : 0);

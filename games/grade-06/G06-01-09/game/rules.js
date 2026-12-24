@@ -1,15 +1,15 @@
 // Saf kurallar (DOM ve Phaser yok). Bütün ağırlıklar binde birlik kg cinsinden TAM SAYIDIR: 0,3 kg = 300.
-// İki meyve yalnız oyuncu ikisini de gösterince ve ağırlıkları eşitse birleşir. Temas tek başına hiçbir şey başlatmaz:
-// yalnız DOĞRU bir birleşmeden hemen sonra, yeni meyveye değen EŞİT ağırlıktaki meyve de erir (zincir; ödül, kanıt değil).
+// Kural tek cümle: aynı ağırlıktaki iki meyve birleşir. Yeni meyve, aynı ağırlıkta bir meyve varsa ona
+// kendiliğinden yuvarlanıp onunla da birleşir (zincir; ödül, kanıt değil). Sipariş ağırlığı doğunca zincir durur.
 // Sipariş her zaman kasada hazır OLMAYAN bir ağırlıktır: meyveleri tek tek teraziye denemek satış yaptırmaz.
 (() => {
   'use strict';
-  const FILL = 14, MAX = 18; // kasa dolu başlar; taşarsa manav fazlasını ayırır (yenilgi yok)
+  const FILL = 14, MAX = 18; // kasa dolu başlar; dolunca yeni meyve atılamaz (yenilgi yok)
   const LEVELS = [
     { id: 'G06-01-09-L01', phase: 'model', cards: 2, help: 2, kinds: ['d', 'z', 'f'], n: 2, need: 0, slips: 5, fixed: true, pool: [[400, 'd'], [60, 'f'], [200, 'd'], [80, 'f'], [600, 'd'], [120, 'f']] },
     { id: 'G06-01-09-L02', phase: 'guided', cards: 1, help: 1, kinds: ['d', 'z', 'f', 'w'], n: 3, need: 0, slips: 5, dials: true, fixed: true, pool: [[800, 'w'], [500, 'h'], [120, 'f'], [240, 'w'], [40, 'f'], [360, 'h'], [1200, 'w'], [60, 'f']] },
     { id: 'G06-01-09-L03', phase: 'independent', cards: 1, help: 0, kinds: ['d', 'z', 'f', 'w'], basket: true, line: true, n: 4, need: 3, slips: 2 },
-    { id: 'G06-01-09-L04', phase: 'transfer', cards: 1, help: 0, kinds: ['d', 'z', 'f', 'w'], basket: true, n: 4, need: 3, slips: 2 },
+    { id: 'G06-01-09-L04', phase: 'transfer', cards: 1, help: 0, kinds: ['d', 'z', 'f', 'w'], basket: true, tally: true, n: 4, need: 3, slips: 2 },
   ];
   // Aktarım sepetleri: tek meyve yetmez, birkaç meyve tartıda toplanır. Her listede istenen toplama giden TEK yol vardır (test denetler).
   const BASKETS = [
@@ -100,77 +100,45 @@
   }
   // Tahterevalli ikizi: aynı rakam, başka basamak (0,3 ↔ 0,03).
   const twin = (w) => (w % 10 === 0 && w / 10 >= 5 ? w / 10 : w * 10);
-  const pieces = (v) => [v / 4, v / 2];
-  // İstenen ağırlığı yapmaya yarayan parçalar, çeyrek birimiyle (4 = bir sipariş).
-  const units = (list, v) => list.reduce((a, x) => a + (x.t === v / 4 ? 1 : x.t === v / 2 ? 2 : 0), 0);
-  // Çeldirici zincir aileleri (çeyrek ağırlık): istenenle aynı biçimde kurulur ama başka yere çıkar.
-  const others = (v) => [twin(v / 4), ...[15, 35, 45, 55, 5, 65].filter((u) => u !== v / 4)].filter((u, i, l) => 4 * u !== v && 2 * u !== v && u !== v && 2 * u !== v / 2 && l.indexOf(u) === i);
-  const decoys = (v) => [twin(v / 4), twin(v / 2), twin(v), 15, 30, 70, 70, 35, 350, 3].filter((w) => w !== v);
+  // Kasadaki üç aile (biri sipariş, ikisi çeldirici): her biri çeyrek, çeyrek, yarım. Üçü birbirine karışmaz.
+  function families(s, v) {
+    const out = [v / 4], taken = new Set([v / 4, v / 2, v]);
+    const list = shuffle(s, [twin(v / 4), 15, 35, 45, 55, 5, 65, 25, 85]);
+    for (const u of list) {
+      if (out.length === 3) break;
+      if (taken.has(u) || taken.has(2 * u)) continue;
+      out.push(u); taken.add(u); taken.add(2 * u);
+    }
+    return out;
+  }
+  // Aileleri tamamlayan karışık meyveler: hiçbiri bir ailenin ağırlığında değildir.
+  const fillers = (v, fam) => [twin(v / 4), twin(v / 2), twin(v), 30, 70, 7, 35, 350, 3, 9, 600].filter((w, i, l) => w !== v && l.indexOf(w) === i && !fam.some((u) => w === u || w === 2 * u));
+  const pool = (s) => [...s.families.flatMap((u) => [u, u, 2 * u]), ...fillers(order(s).v, s.families)];
 
-  // Manavın elindeki ve sıradaki meyve: parçalar yetmiyorsa eksik parça, yoksa karışık. Asla hazır cevap değil.
+  // Manavın elindeki ve sıradaki meyve: kasadaki ağırlıklardan rastgele biri; sipariş ailesi ötekilerden sık gelmez.
   function nextFruit(s) {
-    const v = order(s).v, have = units(s.items, v);
-    let t;
-    if (have < 4) t = s.items.filter((x) => x.t === v / 4).length % 2 ? v / 4 : pieces(v)[roll(s, 2)];
-    else { const d = decoys(v); t = roll(s, 2) ? pieces(v)[roll(s, 2)] : d[roll(s, d.length)]; }
-    return looks(s, t);
+    const list = pool(s);
+    return looks(s, list[roll(s, list.length)]);
   }
   function deal(s) {
     const v = order(s).v;
     let n = s.next;
-    if (!n || n.t === v || (units(s.items, v) < 4 && !pieces(v).includes(n.t))) n = nextFruit(s);
-    if (order(s) && write(n.t, n.k) === write(v, order(s).k)) n.k = kindFor(s, n.t);
+    if (!n || n.t === v) n = nextFruit(s);
+    if (write(n.t, n.k) === write(v, order(s).k)) n.k = kindFor(s, n.t);
     s.items.push({ id: s.nextId++, ...n, held: true });
     s.next = nextFruit(s);
   }
-  // Sipariş gelince kasa dolar: üç zincir ailesi (biri istenen, ikisi çeldirici) ve karışık meyveler.
-  // Meyvelerin kasadaki yeri, cinsi ve boyu her kasada rastgeledir: hiçbiri ağırlığı ele vermez.
+  // Her siparişte kasa baştan dizilir. Yer, cins ve boy rastgeledir: hiçbiri ağırlığı ele vermez.
   function stock(s) {
     const v = order(s).v;
-    s.items = s.items.filter((x) => x.t !== v); // hazır cevap kasada kalmaz (yalnız kayıttan/sıradan gelirse)
-    for (const x of s.items) if (write(x.t, x.k) === write(v, order(s).k)) x.k = kindFor(s, x.t);
-    for (const x of s.items) delete x.gold;
-    const families = [v / 4, ...shuffle(s, others(v)).slice(0, 2)], fresh = [];
-    const spare = inCrate(s).slice();
-    const take = (w) => { const i = spare.findIndex((x) => x.t === w); if (i >= 0) spare.splice(i, 1); else fresh.push(w); };
-    for (const u of families) { take(u); take(u); take(2 * u); }
-    const d = shuffle(s, decoys(v));
-    for (let i = 0; inCrate(s).length + fresh.length < FILL; i++) fresh.push(d[i % d.length]);
-    for (const t of shuffle(s, fresh)) make(s, t);
-    plan(s, families);
-    if (level(s).help !== 2 && roll(s, 2)) { const g = inCrate(s); g[roll(s, g.length)].gold = true; }
-    trim(s);
-    s.next = null;
-    if (!held(s)) deal(s);
-    else { if (held(s).t === v) { s.items = s.items.filter((x) => !x.held); deal(s); } else s.next = nextFruit(s); }
-  }
-  // Dolu kasa: manav en son konan, işe yaramayan meyveleri ayırır.
-  function trim(s) {
-    const crate = inCrate(s);
-    if (crate.length <= MAX) return;
-    const v = order(s).v, gone = new Set(), keep = (x) => pieces(v).includes(x.t) || x.t === v || x.id === s.born || x.mark !== undefined;
-    const newest = crate.slice().reverse();
-    for (const x of newest) if (crate.length - gone.size > MAX - 3 && !keep(x)) gone.add(x.id);
-    // Hâlâ taşıyorsa en eski işaretsiz meyveler gider: yeni kurulan zincirler bozulmaz.
-    for (const x of crate) if (crate.length - gone.size > MAX && x.id !== s.born && x.mark === undefined) gone.add(x.id);
-    s.items = s.items.filter((x) => !gone.has(x.id));
-    if (gone.has(s.sel)) s.sel = null;
-    s.cleared = [...gone];
-  }
-
-  // Her kasada üç işaretli çift vardır: bir çeyrek ile bir yarım aynı işareti taşır. İşaretli çeyrek İKİNCİ
-  // seçilirse yeni meyve işareti alır ve işaret arkadaşıyla eşit olur: zincir. Hangi işaretin istenen ağırlığa
-  // çıktığı ancak etiket okunarak bilinir.
-  function plan(s, families) {
-    s.deck = roll(s, 1000000000); s.plan = null;
-    for (const x of s.items) delete x.mark;
-    const marks = shuffle(s, [0, 1, 2]);
-    families.forEach((u, i) => {
-      const q = shuffle(s, inCrate(s).filter((x) => x.t === u && x.mark === undefined)), c = shuffle(s, inCrate(s).filter((x) => x.t === 2 * u && x.mark === undefined))[0];
-      if (q.length < 2 || !c) return;
-      q[1].mark = c.mark = marks[i];
-      if (i === 0) s.plan = { a: q[0].id, b: q[1].id, c: c.id };
-    });
+    s.items = []; s.next = null; s.families = families(s, v);
+    const list = s.families.flatMap((u) => [u, u, 2 * u]), rest = shuffle(s, fillers(v, s.families));
+    for (let i = 0; list.length < FILL; i++) list.push(rest[i % rest.length]);
+    for (const t of shuffle(s, list)) make(s, t);
+    s.deck = roll(s, 1000000000);
+    const q = shuffle(s, s.items.filter((x) => x.t === v / 4)), c = s.items.find((x) => x.t === v / 2);
+    s.plan = { a: q[0].id, b: q[1].id, c: c.id };
+    deal(s);
   }
   // Model bölümün ilk kasasında zincir gösterilir: [birinci, ikinci] meyve.
   function guide(s) {
@@ -180,10 +148,10 @@
   // Alt şeritteki cümle. Yanlışın açıklaması her şeyden önce gelir ve ekranda kalır.
   function message(s) {
     if (s.note) return { key: 'goal.wrong.' + (s.note.again ? 'again' : s.note.type), cls: 'bad' };
-    if (s.praise) return { key: s.last?.gold ? 'goal.gold' : s.praise.type === 'serve' ? 'thanks' : 'goal.good.' + s.praise.type, cls: 'good' };
-    if (s.step === 'basket') return { key: level(s).line ? (order(s).down ? 'goal.line.down' : 'goal.line.up') : s.scale.length ? 'goal.bell' : 'goal.basket' };
+    if (s.praise) return { key: s.praise.type === 'serve' ? 'thanks' : 'goal.good.' + s.praise.type, cls: 'good' };
+    if (s.step === 'basket') return { key: level(s).line ? (order(s).down ? 'goal.line.down' : 'goal.line.up') : !s.scale.length ? 'goal.basket' : s.armed ? 'goal.bell' : 'goal.tally' };
     if (s.step === 'play') {
-      if (s.cleared?.length) return { key: 'goal.cleared' };
+      if (s.full) return { key: 'goal.full' };
       if (guide(s)) return { key: s.sel === null ? 'goal.chain1' : 'goal.chain2' };
       if (level(s).dials && !s.armed) return { key: 'goal.dial' };
       if (s.sel !== null) return { key: s.hint || level(s).help === 2 ? 'goal.partner.help' : 'goal.partner' };
@@ -201,6 +169,12 @@
     return 40;
   }
   // Alttan yukarı dizilim; hangi meyvenin nereye geleceği yalnız kasa sayısı ve meyve numarasının karmasına bağlıdır.
+  // Kasanın üstündeki raf: vitrinde yükselen (ya da alçalan) beş basamak, akşam pazarında düz tartı tepsisi.
+  function shelf(i, count, w, h, down) {
+    const n = Math.max(5, count), x = (w * (i + 0.5)) / n;
+    if (down === undefined) return { x, y: h * 0.27 };
+    return { x, y: h * (0.46 - 0.075 * (down ? 4 - i : i)) };
+  }
   function layout(list, deck, w, h, base) {
     const out = {};
     // Az meyve (vitrin): genişliğe eşit aralıklarla, etiketler üst üste binmesin.
@@ -238,7 +212,7 @@
 
   function basket(s) {
     const o = order(s), lv = level(s);
-    s.items = []; s.scale = []; s.next = null; s.deck = roll(s, 1000000000);
+    s.items = []; s.scale = []; s.next = null; s.plan = null; s.deck = roll(s, 1000000000);
     if (lv.line) { for (const [t, k] of shuffle(s, LINES[o.v])) make(s, t, { k }); return; }
     const b = BASKETS.find((x) => x.v === o.v);
     for (const t of shuffle(s, [...b.sol, ...b.extra])) make(s, t);
@@ -247,11 +221,13 @@
   function pickOrder(s) {
     const lv = level(s);
     const list = lv.line ? LINES.map((_, v) => ({ v, k: 'line' })) : lv.basket ? BASKETS.map((b) => ({ v: b.v, k: b.k })) : lv.pool.map(([v, k]) => ({ v, k }));
-    const ready = (o) => !lv.basket && s.items.some((x) => x.t === o.v);
-    let c = list.filter((o) => !s.asked.includes(o.v) && !ready(o));
+    const ready = (o) => !lv.basket && o.v === order(s)?.v;
+    const past = s.history?.[lv.id] || []; // bir önceki oynayışta istenenler yeniden istenmez
+    let c = list.filter((o) => !s.asked.includes(o.v) && !past.includes(o.v) && !ready(o));
+    if (!c.length) c = list.filter((o) => !s.asked.includes(o.v) && !ready(o));
     if (!c.length) c = list.filter((o) => o.v !== order(s)?.v && !ready(o));
     if (!c.length) c = list.filter((o) => o.v !== order(s)?.v);
-    const o = { ...(lv.fixed ? c[0] : c[roll(s, c.length)]) };
+    const o = { ...(lv.fixed && s.visits[lv.id] === 1 ? c[0] : c[roll(s, c.length)]) };
     if (lv.line) o.down = roll(s, 2) === 1; // ağırdan hafife mi
     s.asked.push(o.v);
     return o;
@@ -260,7 +236,7 @@
   function begin(s, li) {
     const lv = LEVELS[li];
     s.li = li; s.visits[lv.id] = (s.visits[lv.id] || 0) + 1; s.rolls = 0;
-    Object.assign(s, { tasks: [], asked: [], ti: 0, tries: 0, li0: 0, step: 'lesson', items: [], next: null, scale: [], sel: null, born: null, links: [], plan: null, bounces: 0, dial: [0, 0, 0, 0], armed: false, deck: 0, note: null, praise: null, last: null, cleared: null, hint: 0, hinted: false, missed: false, clean: 0, right: 0, indep: 0, wrong: [], result: null });
+    Object.assign(s, { tasks: [], asked: [], ti: 0, tries: 0, li0: 0, step: 'lesson', items: [], next: null, scale: [], sel: null, born: null, links: [], plan: null, bounces: 0, dial: [0, 0, 0, 0], armed: false, full: false, families: [], deck: 0, note: null, praise: null, last: null, hint: 0, hinted: false, missed: false, clean: 0, right: 0, indep: 0, wrong: [], result: null });
     open(s); s.step = 'lesson';
     ev(s, 'level_started', { phase: lv.phase });
   }
@@ -276,14 +252,14 @@
     if (level(s).basket) basket(s); else stock(s);
   }
   function init(seed) {
-    const s = { seed: seed || 1, visits: {}, completed: {}, mastered: {}, unlocked: 0, events: [], done: false, nextId: 1 };
+    const s = { seed: seed || 1, visits: {}, history: {}, completed: {}, mastered: {}, unlocked: 0, events: [], done: false, nextId: 1 };
     begin(s, 0);
     return s;
   }
-  // Zincir: yeni doğan meyve, aynı işareti taşıyan eşit ağırlıktaki meyveyle de erir. Yer ve değme rol oynamaz.
+  // Zincir: yeni doğan meyve, aynı ağırlıktaki meyveye yuvarlanır. Sipariş ağırlığı doğunca durur.
   function chainable(s) {
     const b = s.born === null ? null : item(s, s.born);
-    return b && s.step === 'play' && b.t !== order(s).v ? inCrate(s).filter((x) => x.id !== b.id && x.t === b.t && b.mark !== undefined && x.mark === b.mark) : [];
+    return b && s.step === 'play' && b.t !== order(s).v ? inCrate(s).filter((x) => x.id !== b.id && x.t === b.t) : [];
   }
 
   function actions(s) {
@@ -296,7 +272,13 @@
       if (level(s).dials && !s.armed) { for (let i = 0; i < 4; i++) ids.push('up-' + i, 'down-' + i); ids.push('arm'); }
       for (const x of chainable(s)) ids.push('chain-' + x.id);
     }
-    if (s.step === 'basket') { for (const x of s.items) ids.push('f-' + x.id); if (level(s).line ? s.scale.length === s.items.length : s.scale.length) ids.push('bell'); }
+    if (s.step === 'basket') {
+      for (const x of s.items) ids.push('f-' + x.id);
+      // Akşam pazarında toplamı önce çocuk çarklara yazar; terazi ancak o zaman gösterir ve zil çalınabilir.
+      const tally = level(s).tally;
+      if (tally && s.scale.length && !s.armed) { for (let i = 0; i < 4; i++) ids.push('up-' + i, 'down-' + i); ids.push('arm'); }
+      if (level(s).line ? s.scale.length === s.items.length : s.scale.length && (!tally || s.armed)) ids.push('bell');
+    }
     if ((s.step === 'play') && level(s).help === 1 && !s.hint) ids.push('hint');
     if (s.step === 'end') { if (s.unlocked > s.li && s.li + 1 < LEVELS.length) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
     for (let i = 0; i <= s.unlocked; i++) if (i !== s.li) ids.push('level-' + i);
@@ -304,6 +286,7 @@
   }
 
   // Yanlışın türü: aynı rakamlar başka basamakta mı, yoksa başka bir ağırlık mı?
+  const total = (s) => s.scale.reduce((n, id) => n + item(s, id).t, 0);
   const shifted = (a, b) => a !== b && [10, 100, 1000].some((m) => a * m === b || b * m === a);
   const judgeMerge = (a, b) => (a === b ? null : shifted(a, b) ? 'E_PLACE' : 'E_OTHER');
   const judgeScale = (t, v) => (t === v ? null : shifted(t, v) ? 'E_PLACE' : t === v / 2 || t === v / 4 ? 'E_PART' : 'E_OTHER');
@@ -345,23 +328,16 @@
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: n, tasksCorrect: s.right, tasksIndependentCorrect: indep ? s.indep : 0 });
     if (lv.phase === 'transfer' && pass) s.done = true;
   }
-  function start(s, li) { const e = s.events; s.done = false; s.events = []; begin(s, li); s.events = e.concat(s.events); }
+  function start(s, li) { if (s.asked?.length) (s.history ||= {})[level(s).id] = s.asked.slice(); const e = s.events; s.done = false; s.events = []; begin(s, li); s.events = e.concat(s.events); }
 
-  // Sürpriz (altın) meyve eriyince manav kasadan üç fazlalığı ayırır: ödül, cevabı değiştirmez.
-  function surprise(s) {
-    const v = order(s).v, out = inCrate(s).filter((x) => !pieces(v).includes(x.t) && x.t !== v && x.id !== s.born).slice(0, 3).map((x) => x.id);
-    s.items = s.items.filter((x) => !out.includes(x.id));
-    s.cleared = out;
-  }
   // İki eşit meyve tek meyve olur; yeni meyve `at` olanın yerinde doğar.
   function melt(s, a, b, at) {
     s.items = s.items.filter((x) => x !== a && x !== b);
-    const x = make(s, a.t + b.t, { sz: at.sz, ...(at.mark !== undefined && { mark: at.mark }) });
+    const x = make(s, a.t + b.t, { sz: at.sz });
     s.born = x.id;
     s.links.push({ a: { t: a.t, k: a.k }, b: { t: b.t, k: b.k }, t: x.t });
-    s.last = { type: 'merge', ids: [a.id, b.id], at: at.id, born: x.id, chain: s.links.length - 1, gold: !!(a.gold || b.gold) };
+    s.last = { type: 'merge', ids: [a.id, b.id], at: at.id, born: x.id, chain: s.links.length - 1 };
     s.praise = { type: s.links.length > 1 ? 'chain' : 'merge', links: s.links.slice() };
-    if (a.gold || b.gold) surprise(s);
   }
   function merge(s, a, b) {
     const err = judgeMerge(a.t, b.t);
@@ -377,23 +353,29 @@
     s.links = [];
     melt(s, a, b, b.held ? a : b);
     if (usedHeld) deal(s);
-    trim(s);
   }
 
   function apply(s, act) {
     const id = act.id, n = Number(id.split('-')[1]);
-    s.events = []; s.last = null; s.cleared = null;
+    s.events = []; s.last = null; s.full = false;
     if (id === 'listen') return;
     if (id.startsWith('chain-')) {
       const x = chainable(s).find((y) => y.id === n); if (!x) return;
       const b = item(s, s.born);
-      melt(s, b, x, x); trim(s); return;
+      melt(s, b, x, x); return;
     }
     s.born = null; s.praise = null;
     if (id !== 'hint') s.note = null;
     if (id === 'learn') { s.li0 += 1; if (s.li0 >= level(s).cards) s.step = level(s).basket ? 'basket' : 'play'; return; }
     if (id === 'hint') { s.hint = 1; s.hinted = true; ev(s, 'hint_used', { taskId: taskId(s), hintLevel: 1 }); return; }
     if (id.startsWith('up-') || id.startsWith('down-')) { s.dial[n] = (s.dial[n] + (id[0] === 'u' ? 1 : 9)) % 10; return; }
+    if (id === 'arm' && s.step === 'basket') {
+      const sum = total(s), t = dialValue(s), err = t === sum ? null : shifted(t, sum) ? 'E_PLACE' : 'E_SUM';
+      attempt(s, 'tally', err, String(t));
+      if (err) s.note = { type: 'tally', err, a: { t, k: 'd' } };
+      else s.armed = true;
+      return;
+    }
     if (id === 'arm') {
       const o = order(s), t = dialValue(s), err = t === o.v ? null : shifted(t, o.v) ? 'E_PLACE' : 'E_OTHER';
       attempt(s, 'dial', err, String(t));
@@ -403,9 +385,11 @@
     }
     if (id === 'crate') {
       const h = held(s); if (!h) return;
+      // Dolu kasaya meyve atılmaz: manav elinde tutar, önce birleştirmeyi ister.
+      if (inCrate(s).length >= MAX) { s.full = true; return; }
       h.held = false; if (s.sel === h.id) s.sel = null;
       s.last = { type: 'park', ids: [h.id] };
-      deal(s); trim(s); return;
+      deal(s); return;
     }
     if (id === 'scale') {
       const x = item(s, s.sel); if (!x) return;
@@ -418,7 +402,6 @@
       s.items = s.items.filter((y) => y !== x);
       s.praise = { type: 'serve', a: { t: x.t, k: x.k }, b: { t: o.v, k: o.k } };
       s.last = { type: 'serve', ids: [x.id] };
-      if (x.held) deal(s);
       served(s); return;
     }
     if (id === 'bell' && level(s).line) {
@@ -439,7 +422,7 @@
     }
     if (id.startsWith('f-')) {
       const x = item(s, n); if (!x) return;
-      if (s.step === 'basket') { s.scale = s.scale.includes(n) ? s.scale.filter((i) => i !== n) : [...s.scale, n]; return; }
+      if (s.step === 'basket') { s.scale = s.scale.includes(n) ? s.scale.filter((i) => i !== n) : [...s.scale, n]; s.armed = false; return; }
       if (s.sel === null) s.sel = n;
       else if (s.sel === n) s.sel = null;
       else merge(s, item(s, s.sel), x);
@@ -451,6 +434,10 @@
     if (id === 'repair') return start(s, LEVELS.findIndex((l) => l.id === s.result.repair));
   }
 
+  const dialStep = (s, t) => {
+    const want = digits(t), i = want.findIndex((d, k) => d !== s.dial[k]);
+    return i < 0 ? 'arm' : ((want[i] - s.dial[i] + 10) % 10 <= 5 ? 'up-' : 'down-') + i;
+  };
   // Bilen oyuncunun sıradaki hamlesi (tanık, ön kontrol ve test için).
   function expected(s) {
     if (s.step === 'lesson') return 'learn';
@@ -466,12 +453,12 @@
       const extra = s.scale.find((i) => !want.includes(item(s, i).t));
       if (extra !== undefined) return 'f-' + extra;
       for (const t of want) if (!s.scale.some((i) => item(s, i).t === t)) return 'f-' + s.items.find((x) => x.t === t).id;
+      if (level(s).tally && !s.armed) return dialStep(s, total(s));
       return 'bell';
     }
     const v = order(s).v, sel = s.sel === null ? null : item(s, s.sel);
     if (level(s).dials && !s.armed) {
-      const want = digits(v), i = want.findIndex((d, k) => d !== s.dial[k]);
-      return i < 0 ? 'arm' : ((want[i] - s.dial[i] + 10) % 10 <= 5 ? 'up-' : 'down-') + i;
+      return dialStep(s, v);
     }
     const done = s.items.find((x) => x.t === v);
     if (done) return sel?.id === done.id ? 'scale' : 'f-' + (sel ? sel.id : done.id);
@@ -493,7 +480,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, BASKETS, LINES, dialValue, judgeLine, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, land, say, dec, write, words, fraction, digits, den, fits, twin,
+    LEVELS, BASKETS, LINES, total, dialValue, judgeLine, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, shelf, land, say, dec, write, words, fraction, digits, den, fits, twin,
     init, actions, apply, level, order, item, held, expected, solve, judgeMerge, judgeScale, judgeBasket, taskId,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.ti / level(s).n)) / LEVELS.length)),
@@ -502,7 +489,7 @@
     tags(s, a) {
       const lv = level(s), K = lv.basket ? 3 : null;
       if (a.id === 'bell') return [`K3:${(level(s).line ? judgeLine(s) : judgeBasket(s)) ? 'violate' : 'follow'}`];
-      if (a.id === 'arm') return [`K2:${dialValue(s) === order(s).v ? 'follow' : 'violate'}`];
+      if (a.id === 'arm') return [`K2:${dialValue(s) === (s.step === 'basket' ? total(s) : order(s).v) ? 'follow' : 'violate'}`];
       if (a.id === 'scale') { const x = item(s, s.sel); return x ? [`K2:${judgeScale(x.t, order(s).v) ? 'violate' : 'follow'}`] : []; }
       if (!K && s.step === 'play' && a.id.startsWith('f-') && s.sel !== null) {
         const b = item(s, Number(a.id.slice(2)));

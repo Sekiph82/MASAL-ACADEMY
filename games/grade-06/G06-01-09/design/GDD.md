@@ -4,20 +4,18 @@
 Mahalle pazarında dolu bir meyve kasası. Manav sıradaki meyveyi kenardan atar; dört müşteri (Rıza Amca, Elif Abla, Efe, Nermin Teyze) kendi nedeniyle bir ağırlık ister. Son bölüm süresiz bir akşam pazarı kuyruğu.
 
 ## 30 saniyelik döngü
-Siparişi oku → eşit iki ağırlığı göster, birleşsin → yeni meyve aynı işaretli eşiyle zincirlenir → istenen ağırlığı teraziye koy. Bu döngü L1 ve L2'dedir; L3 vitrin dizme, L4 sepet toplamadır.
+Siparişi oku → eşit iki ağırlığı göster, birleşsin → yeni meyve eş ağırlığına yuvarlanıp zincirlenir → istenen ağırlığı teraziye koy. Bu döngü L1 ve L2'dedir; L3 vitrin dizme, L4 sepet toplamadır.
 
 ## Bilgi ana eylemi nasıl yönetir
-- Birleşmeyi yalnız oyuncu başlatır ve yalnız eşit ağırlıkta olur. Zincir yalnız aynı işaretli eşle kurulur (yer ve değme rol oynamaz); ödüldür, kanıt sayılmaz. “a + b = ?” sorulurken toplam hiçbir yerde görünmez.
+- Birleşmeyi yalnız oyuncu başlatır ve yalnız eşit ağırlıkta olur. Zincir her eş ağırlıkla kurulur ve sipariş ağırlığı doğunca durur; ödüldür, kanıt sayılmaz. “a + b = ?” sorulurken toplam hiçbir yerde görünmez.
 - Cins ve boy her bölümde ağırlıktan bağımsız rastgeledir.
 - Sipariş geldiğinde o ağırlıkta hazır meyve yoktur; yanlış tartıda ya da sepette müşteri başka ağırlık ister. Meyveleri tek tek denemek satış yaptırmaz (testle doğrulanır).
 
-## Tur 3 tasarım notu (yerleşim cevabı vermesin, iş öğrencide olsun)
-Her bölümde oyuncunun yaptığı iş farklıdır; her biri tek cümleyle anlatılır.
-1. L1 Tezgâh: eşleri birleştir, zinciri kur, tart (model).
-2. L2 Terazi ayarı: sipariş kesir, sözle ya da yüzlük kartla gelir; teraziyi basamak çarklarıyla (tam, onda, yüzde, binde) sen kurarsın, sonra meyveyi yapıp tartarsın.
-3. L3 Vitrin: beş meyveyi istenen yönde ağırlığa göre dizersin (karşılaştırma).
-4. L4 Akşam pazarı: sepeti birkaç meyveyle tamamlarsın (toplama).
-Zincir yerleşimle değil işaretle kurulur: kasada üç işaretli çift vardır (yarım + çeyrek), yalnız biri istenen ağırlığa çıkar; meyveler her kasada rastgele yerdedir. Yanlış birleştirme üç olunca manav kasayı yeniden dizer, müşteri başka ağırlık ister. Süre yoktur.
+## Tur 4 tasarım notu (daha basit, daha oyun)
+- Tek kural: “Aynı ağırlıktaki iki meyve birleşir.” İşaret yok; yeni meyve eş ağırlığına kendiliğinden yuvarlanır (zincir).
+- Her siparişte kasa baştan dizilir: biri siparişi kuran üç aile (çeyrek, çeyrek, yarım) ve karışık meyveler. Atılan meyve aynı havuzdan gelir; dolu kasa (18) atışı geri çevirir.
+- L3: meyveler kasanın üstündeki beş basamağa çıkar. L4: meyveler tartı tepsisine çıkar; toplamı öğrenci çarklara yazmadan terazi göstermez ve zil çalınmaz.
+- Sipariş değişince eski sayı tablosu kalkar, neden geçmiş zamanla bir cümleyle söylenir.
 
 ## Öğretim sırası
 1. L1 model: basamak tablosu kartı; seçilen meyvenin tablosu tahtada.
