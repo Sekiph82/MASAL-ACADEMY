@@ -34,7 +34,7 @@ export default defineConfig({
         globIgnores: ['catalog.json', 'giris/**/*.{html,js,css,json}'],
         runtimeCaching: [{ urlPattern: /\/(catalog\.json|giris\/[^?]*\.(html|js|css|json)|giris\/)(\?.*)?$/, handler: 'NetworkFirst', options: { cacheName: 'era-guncel', networkTimeoutSeconds: 5, matchOptions: { ignoreSearch: true } } }],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/games\//],
+        navigateFallbackDenylist: [/^\/games\//, /^\/giris(\/|$)/],
         // ?oyun=… gibi parametreli giriş sayfaları önbellekte kendi dosyasıyla eşleşsin; yoksa index.html'e düşüp oyunu yeniden açıyordu (Geri döngüsü).
         ignoreURLParametersMatching: [/.*/],
       },
