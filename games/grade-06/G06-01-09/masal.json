@@ -26,7 +26,7 @@
     },
     {
       "levelId": "G06-01-09-L02",
-      "title": "Başka yazılışlar",
+      "title": "Terazi ayarı",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-5"
@@ -39,15 +39,14 @@
     },
     {
       "levelId": "G06-01-09-L03",
-      "title": "Tezgâh sende",
+      "title": "Vitrin",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-5"
       ],
       "errorCodes": [
         "E_PLACE",
-        "E_OTHER",
-        "E_PART"
+        "E_ORDER"
       ]
     },
     {
@@ -67,7 +66,8 @@
     "E_PLACE": "G06-01-09-L01",
     "E_OTHER": "G06-01-09-L01",
     "E_PART": "G06-01-09-L02",
-    "E_SUM": "G06-01-09-L04"
+    "E_SUM": "G06-01-09-L04",
+    "E_ORDER": "G06-01-09-L01"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

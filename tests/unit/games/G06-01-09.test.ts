@@ -32,6 +32,9 @@ function read(text: string): number {
 }
 const solo = (s: any, li: number) => { R.jumpTo(s, li); while (s.step === 'lesson') step(s, 'learn'); return s; };
 
+// Çarkları doğru kuran (yalnız siparişi okuyan) yardımcı.
+const setDials = (s: any) => { while (R.level(s).dials && s.step === 'play' && !s.armed) step(s, R.expected(s)); };
+
 describe('Süpermarket: ondalık doğruluk', () => {
   it('elle yazılmış eşitlik listesi: 0,3 = 0,30 = 3/10; 0,3 ile 0,03 farklı', () => {
     const FACTS: [string, number][] = [['0,3', 300], ['0,30', 300], ['0,300', 300], ['3/10', 300], ['30/100', 300], ['onda üç', 300], ['0,03', 30], ['3/100', 30], ['yüzde üç', 30], ['0,003', 3], ['binde üç', 3], ['0,305', 305], ['305/1000', 305], ['1,2', 1200], ['bir tam onda iki', 1200], ['bir tam yüzde dört', 1040], ['yüzde beş', 50], ['binde iki yüz üç', 203], ['1,04', 1040]];
@@ -82,7 +85,7 @@ describe('Süpermarket: kurallar', () => {
     for (const seed of seeds) {
       expect(R.init(seed)).toEqual(R.init(seed));
       const s = R.init(seed), seen: string[] = [];
-      for (const a of R.solve(s)) for (const e of step(s, a)) if (e.type === 'attempt' && e.payload.stepId !== 'merge') seen.push(e.payload.taskId);
+      for (const a of R.solve(s)) for (const e of step(s, a)) if (e.type === 'attempt' && e.payload.stepId !== 'merge') seen.push(e.payload.stepId + e.payload.taskId);
       expect(new Set(seen).size).toBe(seen.length);
     }
   });
@@ -101,11 +104,11 @@ describe('Süpermarket: kurallar', () => {
         const a = moves(s), before = R.order(s)?.v, id = a[Math.floor(r() * a.length)].id;
         for (const e of step(s, id)) if (e.type === 'attempt' && !e.payload.correct) {
           got.add(e.payload.errorCode); expect(codes.get(R.LEVELS[li].id), `${li} ${e.payload.errorCode}`).toContain(e.payload.errorCode);
-          if (e.payload.stepId !== 'merge') expect(R.order(s).v).not.toBe(before);
+          if (['scale', 'basket', 'order'].includes(e.payload.stepId) && s.step !== 'end') expect(R.order(s).v).not.toBe(before);
         }
       }
     }
-    expect([...got].sort()).toEqual(['E_OTHER', 'E_PART', 'E_PLACE', 'E_SUM']);
+    expect([...got].sort()).toEqual(['E_ORDER', 'E_OTHER', 'E_PART', 'E_PLACE', 'E_SUM']);
   });
   it('cins ve boy ağırlıktan bağımsızdır', () => {
     for (const key of ['sp', 'sz']) {
@@ -115,7 +118,7 @@ describe('Süpermarket: kurallar', () => {
     }
   });
   it('sipariş geldiğinde o ağırlıkta hazır meyve yoktur; kasa dolu gelir', () => {
-    for (const seed of seeds) for (const li of [0, 1, 2]) {
+    for (const seed of seeds) for (const li of [0, 1]) {
       const s = solo(R.init(seed), li); let last = '';
       for (let i = 0; i < 200 && s.step !== 'end'; i++) {
         const key = `${s.ti}:${s.tries}`;
@@ -126,9 +129,10 @@ describe('Süpermarket: kurallar', () => {
     }
   });
   it('meyveleri tek tek teraziye denemek hiçbir müşteriye satış yaptırmaz', () => {
-    for (const seed of seeds) for (const li of [0, 1, 2]) {
+    for (const seed of seeds) for (const li of [0, 1]) {
       const s = solo(R.init(seed), li);
       for (let i = 0; i < 150; i++) {
+        setDials(s);
         const pick = s.items[i % s.items.length];
         if (s.sel !== null) step(s, 'f-' + s.sel);
         step(s, 'f-' + pick.id); step(s, 'scale');
@@ -145,9 +149,9 @@ describe('Süpermarket: kurallar', () => {
       if (!pairs.length) { step(s, 'crate'); continue; }
       const [a, b] = pairs[Math.floor(r() * pairs.length)];
       if (s.sel !== null) step(s, 'f-' + s.sel);
-      step(s, 'f-' + a.id); const born = s.nextId; step(s, 'f-' + b.id);
+      setDials(s); step(s, 'f-' + a.id); const born = s.nextId; step(s, 'f-' + b.id);
       const made = s.items.find((x: any) => x.id === born && !x.held);
-      if (made) { step(s, 'f-' + made.id); step(s, 'scale'); }
+      if (made && s.step === 'play') { setDials(s); step(s, 'f-' + made.id); step(s, 'scale'); }
     }
   }
   it('rastgele dokunma ve resim eşleme hiçbir bölümü geçemez (600 deneme, bölüm başına)', () => {
@@ -158,7 +162,7 @@ describe('Süpermarket: kurallar', () => {
         for (let i = 0; i < 600 && s.step !== 'end'; i++) { const a = moves(s); R.apply(s, { id: a[Math.floor(r() * a.length)].id }); }
         if (s.step === 'end') { out.randomEnded++; if (s.result.pass) out.randomPassed++; }
         const p = solo(R.init(n + 5000), li);
-        if (li < 3) byPicture(p, rng(n * 17 + li));
+        if (li < 2) byPicture(p, rng(n * 17 + li));
         if (p.step === 'end' && p.result.pass) out.picturePassed++;
         for (const x of [s, p]) if (x.mastered[R.LEVELS[li].id]) out.mastered++;
       }
@@ -170,7 +174,7 @@ describe('Süpermarket: kurallar', () => {
     for (const seed of seeds) {
       const s = solo(R.init(seed), 0), v = R.order(s).v;
       expect(R.actions(s).some((a: any) => a.id.startsWith('chain-'))).toBe(false);
-      const [a, b] = s.items.filter((x: any) => x.t === v / 4);
+      const [a, b] = [s.plan.a, s.plan.b].map((id: number) => s.items.find((x: any) => x.id === id));
       step(s, 'f-' + a.id); step(s, 'f-' + b.id);
       const born = s.items.find((x: any) => x.id === s.born);
       expect(born.t).toBe(v / 2);
@@ -187,9 +191,10 @@ describe('Süpermarket: kurallar', () => {
   });
   it('yanlış tartının açıklaması ekranda kalır: kasa yeniden dizilse de “Kasa doldu” onu ezmez', () => {
     let overflowed = 0;
-    for (const seed of seeds) for (const li of [0, 1, 2]) {
+    for (const seed of seeds) for (const li of [0, 1]) {
       const s = solo(R.init(seed), li);
       for (let i = 0; i < 40 && s.step !== 'end'; i++) {
+        setDials(s);
         if (i % 4 === 3) { step(s, 'crate'); continue; }
         if (s.sel !== null) step(s, 'f-' + s.sel);
         step(s, 'f-' + s.items[i % s.items.length].id); step(s, 'scale');
@@ -208,7 +213,7 @@ describe('Süpermarket: kurallar', () => {
       expect(base).toBeGreaterThanOrEqual(40);
       for (const seed of seeds) {
         const s = solo(R.init(seed), 0); for (let i = 0; i < 12; i++) step(s, 'crate');
-        const crate = s.items.filter((x: any) => !x.held), spots = R.layout(crate, s.plan, w, h, base), others = inside(spots), r = R.radius(R.held(s), base);
+        const crate = s.items.filter((x: any) => !x.held), spots = R.layout(crate, s.deck, w, h, base), others = inside(spots), r = R.radius(R.held(s), base);
         expect(others).toHaveLength(crate.length);
         for (const o of others) { expect(o.y - o.r).toBeGreaterThanOrEqual(base); expect(o.x + o.r).toBeLessThanOrEqual(w + 0.5); }
         for (const x of [0, w * 0.25, w * 0.5, w * 0.75, w]) {
@@ -219,37 +224,126 @@ describe('Süpermarket: kurallar', () => {
       }
     }
   });
-  it('her yeni ve yeniden dizilen kasada kurulabilir iki halkalı zincir vardır (200 tohum)', () => {
-    let decks = 0;
-    for (let seed = 1; seed <= 200; seed++) for (const li of [0, 1, 2]) {
+  // Yeni dizilen her kasayı dolaş (ilk kasa, yanlış tartı sonrası, sıradaki müşteri).
+  function* decks(li: number, count: number) {
+    let n = 0;
+    for (let seed = 1; n < count; seed++) {
       const s = solo(R.init(seed), li);
-      const check = () => {
-        const [a, b, c] = ['a', 'b', 'c'].map((k) => s.items.find((x: any) => x.id === s.plan?.[k]));
-        expect([a?.t, b?.t, c?.t], `${seed}/${li}`).toEqual([R.order(s).v / 4, R.order(s).v / 4, R.order(s).v / 2]);
-        for (const [w, h] of CRATES) {
-          const base = R.fit(w, h), at = R.layout(s.items.filter((x: any) => !x.held), s.plan, w, h, base);
-          expect(Math.hypot(at[b.id].x - at[c.id].x, at[b.id].y - at[c.id].y)).toBeLessThanOrEqual(at[b.id].r + at[c.id].r + 0.5);
-          expect([at[b.id].y + at[b.id].r, at[c.id].y + at[c.id].r]).toEqual([h, h]);
-        }
-        const trial = JSON.parse(JSON.stringify(s)); step(trial, 'f-' + a.id); step(trial, 'f-' + b.id);
-        const born = trial.items.find((x: any) => x.id === trial.born);
-        expect(born.sz).toBe(b.sz); // yeni meyve ikincinin yerini aynen doldurur, c’ye değmeyi sürdürür
-        expect(R.actions(trial).map((x: any) => x.id)).toContain('chain-' + c.id);
-        decks++;
-      };
-      check();
-      if (s.sel !== null) step(s, 'f-' + s.sel);
-      step(s, 'f-' + s.plan.c); step(s, 'scale'); check(); // yanlış tartı: yeniden dizilen kasa
-      for (let i = 0; i < 40 && s.step === 'play' && s.ti === 0; i++) step(s, R.expected(s));
-      if (s.step === 'play') check(); // sıradaki müşteri
+      yield s; n++;
+      setDials(s); if (s.sel !== null) step(s, 'f-' + s.sel); step(s, 'f-' + s.plan.c); step(s, 'scale'); yield s; n++;
+      for (let i = 0; i < 60 && s.step === 'play' && s.ti === 0; i++) step(s, R.expected(s));
+      if (s.step === 'play') { yield s; n++; }
     }
-    expect(decks).toBeGreaterThan(1500);
+  }
+  it('her kasada kurulabilir iki halkalı zincir ve aynı görünen iki çeldirici zincir vardır (bölüm başına 300 kasa)', () => {
+    for (const li of [0, 1]) for (const s of decks(li, 300)) {
+      const v = R.order(s).v, [a, b, c] = ['a', 'b', 'c'].map((k) => s.items.find((x: any) => x.id === s.plan?.[k]));
+      expect([a?.t, b?.t, c?.t]).toEqual([v / 4, v / 4, v / 2]);
+      const pairs = [0, 1, 2].map((m) => s.items.filter((x: any) => x.mark === m).map((x: any) => x.t).sort((x: number, y: number) => x - y));
+      for (const p of pairs) { expect(p).toHaveLength(2); expect(p[1]).toBe(2 * p[0]!); }
+      const t = JSON.parse(JSON.stringify(s)); step(t, 'f-' + a.id); step(t, 'f-' + b.id);
+      expect(t.items.find((x: any) => x.id === t.born).mark).toBe(b.mark);
+      step(t, 'chain-' + c.id); expect(t.items.some((x: any) => x.t === v)).toBe(true);
+    }
+  });
+  it('yer, yükseklik, kenar, boy, cins, işaret ve altın meyve zincir parçasını ele vermez (bölüm başına 300 kasa)', () => {
+    for (const li of [0, 1]) for (const [w, h] of [[566, 768], [542, 454]] as const) {
+      const hit: Record<string, number> = {}, all: Record<string, number> = {}, order: number[] = [0, 0, 0]; let parts = 0, fruit = 0;
+      for (const s of decks(li, 300)) {
+        const base = R.fit(w, h), crate = s.items.filter((x: any) => !x.held), at = R.layout(crate, s.deck, w, h, base);
+        const low = Math.max(...crate.map((x: any) => at[x.id].y + at[x.id].r)), high = Math.min(...crate.map((x: any) => at[x.id].y - at[x.id].r));
+        const bottom = crate.filter((x: any) => at[x.id].y + at[x.id].r > low - 3).sort((x: any, y: any) => at[x.id].x - at[y.id].x);
+        const byHeight = crate.slice().sort((x: any, y: any) => at[x.id].y - at[y.id].y || at[x.id].x - at[y.id].x);
+        const traits = (x: any) => ({ 'sol alt': x === bottom[0], 'taban sırası': bottom.includes(x), 'en üst sıra': at[x.id].y - at[x.id].r < high + base, 'sol yarı': at[x.id].x < w / 2, 'duvar kenarı': at[x.id].x - at[x.id].r < 3 || at[x.id].x + at[x.id].r > w - 3, 'büyük': x.sz === 2, 'küçük': x.sz === 0, 'cins 0-3': x.sp < 4, 'altın': !!x.gold, ['sıra ' + byHeight.indexOf(x)]: true });
+        const chain = [s.plan.a, s.plan.b, s.plan.c];
+        for (const x of crate) { fruit++; const part = chain.includes(x.id); if (part) parts++; for (const [k, v] of Object.entries(traits(x))) if (v) { all[k] = (all[k] || 0) + 1; if (part) hit[k] = (hit[k] || 0) + 1; } }
+        // Çiftin yönü: a, b'nin solunda mı; b, c'nin solunda mı; a, c'den yukarıda mı.
+        if (at[s.plan.a].x < at[s.plan.b].x) order[0]!++; if (at[s.plan.b].x < at[s.plan.c].x) order[1]!++; if (at[s.plan.a].y < at[s.plan.c].y) order[2]!++;
+      }
+      const chance = parts / fruit;
+      for (const [k, n] of Object.entries(all)) if (n >= 100) expect(Math.abs((hit[k] || 0) / n - chance), `${li} ${w}x${h} ${k}: ${((hit[k] || 0) / n).toFixed(2)} / ${chance.toFixed(2)}`).toBeLessThan(n < 300 ? 0.11 : 0.08);
+      for (const n of order) expect(n / 300).toBeGreaterThan(0.25), expect(n / 300).toBeLessThan(0.75);
+    }
+  });
+  // Ağırlık hiç okumayan oyuncu: işareti, yeri ve sekmeleri kullanır, eleyerek eş arar, doğanı teraziye koyar.
+  // `readsOrder`: yalnız siparişi okuyup çarkları kurabilen daha güçlü kör oyuncu.
+  function blind(seed: number, li: number, readsOrder = false) {
+    const s = solo(R.init(seed), li), r = rng(seed * 13 + li + 1), pick = (l: any[]) => l[Math.floor(r() * l.length)];
+    let taps = 0, deck = -1, failed = new Set<string>();
+    const tap = (a: string) => { if (R.actions(s).some((x: any) => x.id === a)) { R.apply(s, { id: a }); taps++; } };
+    while (s.step !== 'end' && taps < 600) {
+      if (s.step === 'basket') {
+        if (R.level(s).line) { const rest = s.items.filter((x: any) => !s.scale.includes(x.id)); tap(rest.length ? 'f-' + pick(rest).id : 'bell'); }
+        else { if (r() < 0.6 || !s.scale.length) tap('f-' + pick(s.items).id); else tap('bell'); }
+        continue;
+      }
+      if (R.level(s).dials && !s.armed) {
+        if (readsOrder) tap(R.expected(s)); else { for (let i = 0; i < 4; i++) for (let k = Math.floor(r() * 4); k > 0; k--) tap('up-' + i); tap('arm'); }
+        continue;
+      }
+      if (s.deck !== deck) { deck = s.deck; failed = new Set(); }
+      const spots = R.layout(s.items.filter((x: any) => !x.held), s.deck, 542, 454, 44);
+      const marked = s.items.filter((x: any) => x.mark !== undefined && !x.held && s.items.some((y: any) => y !== x && y.mark === x.mark));
+      const seconds = marked.length ? marked : s.items.filter((x: any) => !x.held);
+      const pairs: [any, any][] = [];
+      for (const b of seconds) for (const a of s.items) if (a.id !== b.id && !failed.has(a.id + '-' + b.id)) pairs.push([a, b]);
+      if (!pairs.length) { tap('crate'); failed = new Set(); continue; }
+      const b = pick(seconds.filter((x: any) => pairs.some((p) => p[1] === x)));
+      const [a] = pairs.filter((p) => p[1] === b).sort((x, y) => (spots[x[0].id]?.y ?? 0) - (spots[y[0].id]?.y ?? 0))[0]!;
+      if (s.sel !== null) tap('f-' + s.sel);
+      const before = s.wrong.length, born = s.nextId;
+      tap('f-' + a.id); tap('f-' + b.id);
+      if (s.wrong.length > before) { failed.add(a.id + '-' + b.id); failed.add(b.id + '-' + a.id); continue; }
+      for (let c = R.chainable(s)[0]; c; c = R.chainable(s)[0]) R.apply(s, { id: 'chain-' + c.id });
+      const made = s.items.filter((x: any) => x.id >= born && !x.held).pop();
+      if (made) { tap('f-' + made.id); tap('scale'); }
+    }
+    return { taps, sold: s.right, pass: s.step === 'end' && s.result.pass, mastered: !!s.mastered[R.LEVELS[li].id] };
+  }
+  it('ağırlık okumayan kör oyuncu 3. ve 4. bölümü geçemez; 1. ve 2. bölümde okuyandan çok daha fazla dokunur', () => {
+    for (const li of [0, 1, 2, 3]) {
+      const N = 300; let pass = 0, mastered = 0, taps = 0, sold = 0, strong = 0;
+      for (let seed = 1; seed <= N; seed++) { const x = blind(seed, li); taps += x.taps; sold += x.sold; if (x.pass) pass++; if (x.mastered) mastered++; if (li === 1 && blind(seed, li, true).pass) strong++; }
+      let reader = 0, served = 0;
+      for (let seed = 1; seed <= N; seed++) { const s = solo(R.init(seed), li); while (s.step !== 'end') { step(s, R.expected(s)); reader++; } served += s.right; }
+      const perBlind = taps / Math.max(1, sold), perReader = reader / served;
+      console.log(`bölüm ${li + 1}: kör geçti ${pass}/${N}, yıldız ${mastered}, satış başına dokunuş ${perBlind.toFixed(1)} (okuyan ${perReader.toFixed(1)})${li === 1 ? `, siparişi okuyan kör geçti ${strong}/${N}` : ''}`);
+      expect(mastered).toBe(0);
+      if (li >= 2) expect(pass).toBeLessThanOrEqual(N * 0.01); else expect(perBlind).toBeGreaterThan(perReader * 3);
+    }
+  });
+  it('zincir yalnız aynı işaretli eşle kurulur: işaretsiz eşit ağırlık değse de erimez', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 0), a = s.items.find((x: any) => x.id === s.plan.a), b = s.items.find((x: any) => x.id === s.plan.b);
+      step(s, 'f-' + a.id); step(s, 'f-' + b.id);
+      const born = s.items.find((x: any) => x.id === s.born);
+      expect(R.chainable(s).map((x: any) => x.id)).toEqual([s.plan.c]);
+      for (const x of R.chainable(s)) expect(x.mark).toBe(born.mark);
+    }
   });
   it('model bölümün ilk kasasında zincir gösterilir', () => {
     const s = solo(R.init(5), 0), g = R.guide(s);
     expect(R.message(s).key).toBe('goal.chain1'); step(s, 'f-' + g[0]); expect(R.message(s).key).toBe('goal.chain2'); step(s, 'f-' + g[1]);
     expect(R.actions(s).some((a: any) => a.id.startsWith('chain-'))).toBe(true);
-    expect(R.guide(solo(R.init(5), 2))).toBeNull();
+    expect(R.guide(solo(R.init(5), 1))).toBeNull();
+  });
+  it('2. bölümde terazi, çarklar siparişe kurulmadan tartmaz; yanlış kurulum nedeniyle birlikte sayılır', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 1);
+      step(s, 'f-' + s.items[0].id);
+      expect(R.actions(s).map((a: any) => a.id)).not.toContain('scale');
+      step(s, 'arm'); expect(s.armed).toBe(false); expect(s.note.type).toBe('dial'); expect(s.wrong).toHaveLength(1);
+      setDials(s); expect(s.armed).toBe(true); expect(R.dialValue(s)).toBe(R.order(s).v);
+    }
+  });
+  it('vitrinde yalnız doğru sıra sayılır; yanlışta yeni dizi gelir', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 2), want = s.items.slice().sort((a: any, b: any) => (R.order(s).down ? b.t - a.t : a.t - b.t));
+      expect(new Set(s.items.map((x: any) => x.t)).size).toBe(5);
+      const t = JSON.parse(JSON.stringify(s)); for (const x of want.slice().reverse()) step(t, 'f-' + x.id); step(t, 'bell');
+      expect(t.note.type).toBe('order'); expect(R.order(t).v).not.toBe(R.order(s).v);
+      for (const x of want) step(s, 'f-' + x.id); step(s, 'bell'); expect(s.right).toBe(1);
+    }
   });
   it('yalnız kasaya bırakmak hiçbir şeyi birleştirmez ve satmaz; dolu kasa oyunu durdurmaz', () => {
     for (const seed of seeds) {

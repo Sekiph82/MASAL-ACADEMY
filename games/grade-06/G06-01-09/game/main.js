@@ -5,7 +5,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || fast, KEY = 'supermarket-v1';
   const ICON = { sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11', mute: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5', map: 'M4 6h16M4 12h16M4 18h16', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', listen: 'M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4' };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  let busy = false, chainTimer, opts = { music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, aim = 0.5, drag = null, swallow = -1e4, wipe = true, mood = '', moodTimer, spoken = '';
+  let busy = false, chainTimer, opts = { music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, aim = 0.5, drag = null, swallow = -1e4, wipe = true, mood = '', moodTimer, spoken = '', asking = null, askTimer;
   try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-ayar')) || {}); } catch { /* depolama kapalı olabilir */ }
   const ses = window.SM_SES($('caption'), { merge: t('cap.merge'), bounce: t('cap.bounce'), serve: t('cap.serve'), bell: t('cap.bell'), win: t('cap.win'), chain: t('cap.chain') });
   function setMute(v) { muted = !!v; ses.mute(muted); if (muted) window.speechSynthesis?.cancel(); $('mute').innerHTML = icon(muted ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); }
@@ -26,12 +26,12 @@
     const born = K.S.born;
     const look = (last) => () => {
       if (K.S.born !== born || born === null) { busy = false; return; }
-      const next = paused ? null : R.chainable(K.S).find((x) => sahne.touching(born, x.id));
-      if (!next && last) { sahne.pin(born, false); }
-      if (next) { busy = false; api.step('chain-' + next.id); if (K.S.born !== null) chain(); }
-      else if (last) busy = false; else chainTimer = setTimeout(look(true), 320);
+      const next = paused ? null : R.chainable(K.S)[0];
+      busy = false;
+      if (next) { api.step('chain-' + next.id); if (K.S.born !== null) chain(); }
+      else if (paused && last) chainTimer = setTimeout(look(true), 500);
     };
-    chainTimer = setTimeout(look(false), reduced ? 120 : 520);
+    chainTimer = setTimeout(look(true), reduced ? 120 : 1150);
   }
 
   // --- sahne ve yerleşim
@@ -83,15 +83,23 @@
       e.textContent = label(x); if (x.k === 'w' || written(x).length > 7) e.classList.add('long');
       e.setAttribute('aria-label', t('fruit', { w: `${written(x)} kg` }));
     }
+    e.title = x.mark === undefined ? '' : t('mark.' + x.mark);
     return e;
   }
   function dropTag(id) { tags.get(id)?.remove(); tags.delete(id); }
-  // Birleşince önce soru görünür (“0,1 + 0,1 = ?”), cevabı yazan etiket biraz sonra gelir. Birleşmeden önce hiçbir toplam gösterilmez.
-  function ask(link, at, id, n) {
+  // Birleşince alt şeritte önce soru durur (“0,1 + 0,1 = ?”). Cevap gelene kadar toplam hiçbir yerde görünmez:
+  // tahta gizlenir; aynı ağırlığı taşıyan etiket, sipariş ve sıradaki meyve de saklanır.
+  function ask(link, n, t0) {
     if (reduced) return;
-    const chip = el($('fx'), 'div', 'chip', `${n > 1 ? t('chain.combo', { n }) + '\n' : ''}${R.write(link.a.t, link.a.k)} + ${R.write(link.b.t, link.b.k)} = ?`);
-    const half = chip.offsetWidth / 2 + 4; chip.style.left = `${Math.min(innerWidth - half, Math.max(half, at.x))}px`; chip.style.top = `${Math.max(chip.offsetHeight + 40, at.y - rbase())}px`; setTimeout(() => chip.remove(), 1100);
-    const e = tags.get(id); if (e) { e.classList.add('wait'); setTimeout(() => e.classList.remove('wait'), 700); }
+    asking = { t: t0, text: `${n > 1 ? t('chain.combo', { n }) + '  ' : ''}${R.write(link.a.t, link.a.k)} + ${R.write(link.b.t, link.b.k)} = ?` };
+    clearTimeout(askTimer); askTimer = setTimeout(() => { asking = null; refresh(); }, 1000);
+  }
+  function veil() {
+    const S = K.S, v = asking?.t, o = R.order(S);
+    $('app').classList.toggle('asking', !!asking);
+    $('want').classList.toggle('veiled', !!asking && o?.v === v);
+    $('next').classList.toggle('veiled', !!asking && S.next?.t === v);
+    for (const [id, e] of tags) e.classList.toggle('wait', !!asking && R.item(S, id)?.t === v);
   }
   // Tartılan meyve kefenin ÜSTÜNDE, tam görünür.
   const fruitImg = (p, sp) => { const i = el(p, 'img'); i.src = `assets/img/fruit-${sp}.webp`; i.alt = ''; return i; };
@@ -124,7 +132,7 @@
     const fresh = wipe || S.deck !== deck; deck = S.deck;
     if (last?.type === 'serve' || last?.type === 'refuse') for (const id of last.ids) if (shown.has(id) && !R.level(S).basket) weighed(shown.get(id));
     if (fresh) { sahne.clear(); for (const id of [...tags.keys()]) dropTag(id); wipe = false; }
-    const where = born && sahne.get(born.at) ? { x: sahne.get(born.at).x, y: sahne.get(born.at).y, pinned: sahne.get(born.at).pinned } : null;
+    const where = born && sahne.get(born.at) ? { x: sahne.get(born.at).x, y: sahne.get(born.at).y } : null;
     for (const id of [...sahne.nodes.keys()]) {
       if (id === 'next' || S.items.some((x) => x.id === id && !S.scale.includes(id))) continue;
       let to = null, ms = 0;
@@ -132,7 +140,7 @@
       else if (S.cleared?.includes(id)) { const g = rect('grocer'); to = { x: g.left + g.width / 2, y: g.top + g.height / 2 }; ms = 560; }
       sahne.remove(id, to, ms); dropTag(id);
     }
-    const c = crateRect(), spots = R.layout(S.items.filter((x) => !x.held && !S.scale.includes(x.id)), R.level(S).basket ? null : S.plan, c.w, c.h, rbase());
+    const c = crateRect(), spots = R.layout(S.items.filter((x) => !x.held && !S.scale.includes(x.id)), S.deck, c.w, c.h, rbase());
     for (const x of S.items) {
       if (S.scale.includes(x.id)) continue;
       const r = radius(x), inHand = x.id === handId;
@@ -141,7 +149,7 @@
       if (!n) {
         if (inHand) sahne.add(x.id, { sp: x.sp, r, ...handPos(), physical: false, fall: true, gold: x.gold });
         else if (born?.born === x.id && where) {
-          sahne.add(x.id, { sp: x.sp, r, x: where.x, y: where.y, physical: true, pop: true }); if (where.pinned) sahne.pin(x.id, true);
+          sahne.add(x.id, { sp: x.sp, r, x: where.x, y: where.y, physical: true, pop: true });
           sahne.burst(where.x, where.y, x.sp, born.chain > 0 || born.gold);
         } else {
           const p = !fresh && x.at ? x.at : spots[x.id];
@@ -152,15 +160,11 @@
       if (inHand) { const h = handPos(); if (!drag || drag.id !== x.id) sahne.moveTo(x.id, h.x, h.y, 0); }
       else if (last?.type === 'park' && last.ids.includes(x.id) && !n.physical) { const p = landing(x.id, c.x + aim * c.w); sahne.toss(x.id, p.x, p.y); }
       else if (!n.physical && !n.flying && !(drag && drag.id === x.id)) { const p = spots[x.id]; if (p && (n.x < c.x || n.x > c.x + c.w)) sahne.moveTo(x.id, c.x + p.x, c.y + r, 0); sahne.setPhysical(x.id, true); }
-      const e = tag(x); e.dataset.gaAction = 'f-' + x.id; e.classList.toggle('sel', S.sel === x.id); e.classList.toggle('gold', !!x.gold); e.setAttribute('aria-pressed', String(S.sel === x.id));
+      const e = tag(x); e.dataset.gaAction = 'f-' + x.id; e.classList.toggle('sel', S.sel === x.id); e.classList.toggle('gold', !!x.gold); for (let m = 0; m < 3; m++) e.classList.toggle('m' + m, x.mark === m); e.setAttribute('aria-pressed', String(S.sel === x.id));
     }
-    // Zincir çifti yalnız ikisi de duruyorken sabitlenir.
-    if (fresh && S.plan && !R.level(S).basket) { sahne.pin(S.plan.b, true); sahne.pin(S.plan.c, true); }
-    else if (S.plan && !(R.item(S, S.plan.b) && R.item(S, S.plan.c)) && !born) { sahne.pin(S.plan.b, false); sahne.pin(S.plan.c, false); }
-    if (born && !born.ids.includes(S.plan?.b) && S.plan) sahne.pin(S.plan.c, !!R.item(S, S.plan.b));
     const g = R.guide(S);
     for (const [id, e] of tags) { e.classList.toggle('g1', !!g && id === g[0] && S.sel === null); e.classList.toggle('g2', !!g && id === g[1]); }
-    if (born && where) ask(S.links[S.links.length - 1], where, born.born, S.links.length);
+    if (born) ask(S.links[S.links.length - 1], S.links.length, S.links[S.links.length - 1].t);
     pan(S);
     shown = new Map(S.items.map((x) => [x.id, { t: x.t, k: x.k, sp: x.sp }]));
     sahne.select(S.sel);
@@ -180,25 +184,32 @@
     }
     return tb;
   }
-  const row = (x, extra) => ({ t: x.t, label: x.k === 'h' ? `${x.t / 10}/100` : x.k === 'w' ? R.dec(x.t) : R.write(x.t, x.k), ...extra });
+  const notation = (x) => x.k === 'h' ? `${x.t / 10}/100` : x.k === 'w' ? R.dec(x.t) : R.write(x.t, x.k);
+  const row = (x, extra) => ({ t: x.t, label: notation(x), ...extra });
+  const said = (v) => (v ? R.words(v) : t('zero'));
+  const named = (key, x, extra) => row(x, { label: `${t(key)}\n${notation(x)}`, ...extra });
   const same = (x) => t('eq', { d: R.write(x.t, x.k === 'h' || x.k === 'w' ? 'd' : x.k), w: R.words(x.t) });
   // Yanlıştan sonra başka bir örnek: yanlışta geçen sayılardan farklı bir rakamla.
   function example(used) { const n = [7, 9, 4, 3, 6].find((v) => !used.some((u) => [v, v * 10, v * 100].includes(u))) || 7; return t('example', { a: R.dec(n * 100), b: R.dec(n * 100, 2), c: R.dec(n * 10), n }); }
   function slate(S) {
     const box = $('slate'), n = S.note, p = S.praise, lv = R.level(S), sel = S.sel !== null && R.item(S, S.sel); box.replaceChildren(); box.classList.toggle('bad', !!n);
-    if (!playing()) { box.hidden = true; return; }
+    if (!playing() || asking) { box.hidden = true; return; }
     if (n) {
       el(box, 'h3', '', t('slate.' + n.type));
       if (n.type === 'sum') { table(box, [...n.parts.map((x) => row(x)), { t: n.total, label: t('pl.total'), sum: true }, { t: n.b.t, label: t('pl.want') }]); el(box, 'p', '', t('why.sum.' + n.err, { a: R.words(n.total), b: R.words(n.b.t) })); }
+      else if (n.type === 'dial') { table(box, [{ t: n.a.t, label: t('pl.dialled') }]); el(box, 'p', '', t('why.dial.' + n.err, { a: said(n.a.t) })); }
+      else if (n.type === 'order') { table(box, n.parts.map((x, i) => row(x, { hit: i === n.i || i === n.i - 1 }))); el(box, 'p', '', t(`why.order.${n.err}.${n.down ? 'down' : 'up'}`, { a: R.words(n.parts[n.i - 1].t), b: R.words(n.parts[n.i].t) })); }
       else {
         const hit = n.err === 'E_PLACE';
-        table(box, [row(n.a, { hit }), row(n.b, { hit })]);
+        table(box, n.type === 'scale' ? [named('pl.weighed', n.a, { hit }), named('pl.want', n.b, { hit })] : [row(n.a, { hit }), row(n.b, { hit })]);
         el(box, 'p', '', t(`why.${n.type}.${n.err}`, { a: R.words(n.a.t), b: R.words(n.b.t) }));
         if (hit && !lv.basket && lv.help && n.type === 'merge') el(box, 'p', '', example([n.a.t, n.b.t]));
+        if (n.type === 'merge') el(box, 'p', 'tries', n.again ? t('bounce.again') : t('bounce.count', { n: S.bounces }));
       }
     } else if (p) {
       if (p.type === 'merge') { const m = p.links[0]; el(box, 'h3', '', t('slate.ok')); table(box, [row(m.a), row(m.b), { t: m.t, label: t('pl.total'), sum: true }]); el(box, 'p', '', t('why.ok', { a: R.words(m.a.t), c: R.words(m.t) })); }
       else if (p.type === 'chain') { el(box, 'h3', 'chain', t('slate.chain', { n: p.links.length })); for (const m of p.links.slice(-4)) el(box, 'p', 'link', t('chain.link', { a: R.write(m.a.t, m.a.k), b: R.write(m.b.t, m.b.k), c: R.dec(m.t) })); }
+      else if (p.type === 'order') { el(box, 'h3', '', t('slate.lined')); table(box, p.parts.map((x) => row(x))); }
       else { el(box, 'h3', '', t('slate.sold')); if (p.type === 'serve') { table(box, [row(p.a), row(p.b)]); el(box, 'p', '', same(p.a)); } else table(box, [...p.parts.map((x) => row(x)), { t: p.b.t, label: t('pl.total'), sum: true }]); }
     } else if (sel && (lv.help === 2 || S.hint)) {
       el(box, 'h3', '', t('slate.look')); table(box, [row(sel)]); el(box, 'p', '', same(sel));
@@ -210,26 +221,31 @@
   function render() {
     queued = false; const S = K.S, lv = R.level(S), L = legal(), o = R.order(S);
     const card = !playing(); $('app').classList.toggle('carded', card);
-    sync(); slate(S);
-    const want = $('want'), wk = o ? `${S.li}:${S.ti}:${o.v}${o.k}` : 'x', who = (S.seed + S.li * 2 + S.ti) % 4;
+    sync(); slate(S); veil();
+    $('app').classList.toggle('long', !$('slate').hidden && $('slate').querySelectorAll('tr').length > 5);
+    const want = $('want'), line = !!lv.line, wk = o ? `${S.li}:${S.ti}:${o.v}${o.k}${!!o.down}` : 'x', who = (S.seed + S.li * 2 + S.ti) % 4;
     if (want.dataset.k !== wk) {
       want.dataset.k = wk; want.replaceChildren();
-      if (o) { if (o.k === 'h') want.innerHTML = grid(o.v / 10); else want.append((o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k)) + ' kg'); el(want, 'small', '', o.k === 'h' ? t('want.h') : t(lv.basket ? 'want.basket' : S.tries ? 'want.changed' : `cust.${who}.want`)); want.classList.remove('pop'); void want.offsetWidth; want.classList.add('pop'); }
+      if (o) { if (line) want.append(t(o.down ? 'want.down' : 'want.up')); else if (o.k === 'h') want.innerHTML = grid(o.v / 10); else want.append((o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k)) + ' kg'); el(want, 'small', '', line ? t('want.line') : o.k === 'h' ? t('want.h') : t(lv.basket ? 'want.basket' : S.tries ? 'want.changed' : `cust.${who}.want`)); want.classList.remove('pop'); void want.offsetWidth; want.classList.add('pop'); }
       $('customer').src = `assets/img/customer-${who}.webp`;
     }
     $('who').textContent = o ? t('who', { name: t(`cust.${who}.name`) }) : t('who.done');
-    $('count').textContent = !o ? '' : lv.basket ? t('count.rush', { n: S.ti + 1, total: lv.n }) : t('count', { n: S.ti + 1, total: lv.n });
+    $('count').textContent = !o ? '' : line ? t('count.line', { n: S.ti + 1, total: lv.n }) : lv.basket ? t('count.rush', { n: S.ti + 1, total: lv.n }) : t('count', { n: S.ti + 1, total: lv.n });
     $('grocer').src = `assets/img/grocer-${mood || 'idle'}.webp`;
+    const dialling = !!lv.dials && S.step === 'play' && !S.armed;
+    $('app').classList.toggle('dialling', dialling); $('app').classList.toggle('line', line); $('dials').hidden = !dialling;
+    if (dialling) S.dial.forEach((v, i) => { $('d' + i).textContent = (i === 1 ? ',' : '') + v; });
     const park = $('park'); park.hidden = !L.has('crate'); if (park.hidden) delete park.dataset.gaAction; else park.dataset.gaAction = 'crate';
     const pan = $('pan'), live = L.has('scale'); pan.classList.toggle('live', live); pan.dataset.label = t('pan.put'); if (live) { pan.dataset.gaAction = 'scale'; pan.disabled = false; pan.textContent = ''; pan.setAttribute('aria-label', t('pan.put')); } else { delete pan.dataset.gaAction; pan.disabled = true; pan.textContent = S.scale.length || S.note || S.praise ? '' : t('pan.idle'); pan.removeAttribute('aria-label'); }
     const bell = $('bell'); bell.hidden = !lv.basket; bell.disabled = !L.has('bell'); if (L.has('bell')) bell.dataset.gaAction = 'bell'; else delete bell.dataset.gaAction;
     // Terazi yalnız tartıldıktan sonra rakam gösterir (önizleme yok).
     const rd = $('reading'); rd.style.right = lv.basket ? '126px' : '8px'; rd.textContent = S.note?.type === 'sum' ? `${R.dec(S.note.total)} kg` : S.note?.type === 'scale' ? `${R.dec(S.note.a.t)} kg` : S.praise?.b ? `${R.dec(S.praise.b.t)} kg ✓` : t('reading.wait');
+    $('load').dataset.label = line ? t('line.pan') : '';
     const h = $('hint'); h.hidden = !L.has('hint'); h.textContent = t('hint'); if (h.hidden) delete h.dataset.gaAction; else h.dataset.gaAction = 'hint';
     const m = R.message(S), cls = m.cls || '', text = m.key === 'thanks' ? t(`cust.${(who + 3) % 4}.thanks`) : t(m.key);
-    $('goal').textContent = text; $('band').className = 'paper ' + cls;
+    $('goal').textContent = asking ? asking.text : text; $('band').className = 'paper ' + (asking ? 'ask' : cls);
     // Dinle: o anki yönerge, tahtadaki açıklama ve sipariş.
-    spoken = [text, ...($('slate').hidden ? [] : [...$('slate').querySelectorAll('h3,p')].map((e) => e.textContent)), o ? t('say.want', { w: o.k === 'h' ? t('h.say', { n: o.v / 10 }) : (o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k) + ' kg') }) : ''].join(' ').trim();
+    spoken = [text, ...($('slate').hidden ? [] : [...$('slate').querySelectorAll('h3,p')].map((e) => e.textContent)), o && !(asking && o.v === asking.t) ? line ? t(o.down ? 'want.down' : 'want.up') : t('say.want', { w: o.k === 'h' ? t('h.say', { n: o.v / 10 }) : (o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k) + ' kg') }) : ''].join(' ').trim();
     cards(S, L); sheets(S, L);
   }
   function cards(S, L) {
@@ -310,7 +326,7 @@
     if (id === 'listen') { speak(); return; }
     if (id.startsWith('chain-')) { ses.chain(S.links.length); feel('happy', 'customer'); return; }
     if (S.note) { ses.play('bounce'); feel('think', 'grocer'); }
-    else if (S.praise) { const sold = S.praise.type === 'serve' || S.praise.type === 'basket'; ses.play(sold ? 'serve' : 'merge'); feel('happy', sold ? 'customer' : 'grocer'); if (id === 'bell') ses.play('bell'); if (S.step === 'end') { ses.play('win'); ses.run(false); } }
+    else if (S.praise) { const sold = ['serve', 'basket', 'order'].includes(S.praise.type); ses.play(sold ? 'serve' : 'merge'); feel('happy', sold ? 'customer' : 'grocer'); if (id === 'bell') ses.play('bell'); if (S.step === 'end') { ses.play('win'); ses.run(false); } }
     else if (id === 'crate') ses.play('plop'); else ses.play(id === 'learn' ? 'page' : 'pick');
     if (/^(level-|onward|again|repair)/.test(id)) { open = null; wipe = true; }
   }
