@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "goal": "Maddelerin elektriği iletip iletmediğini deneyle gösterir.",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Karar vermeden önce madde devrede denenir.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Bakınca anlaşılır.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Parçanın iki noktasına dokunma",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Test lambası yanarsa madde iletir, yanmazsa bu deneyde iletmez.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Lamba yanmayınca pil bitmiştir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "İletir / iletmez kararı",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bir eşyanın parçaları farklı maddeden olabilir; devreye giren parça ölçülür.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Kalem tahtadır, hiç iletmez.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Kalem ve kablonun ucu ile dışını ölçme",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Fener, yol iletkenle kapanınca yanar.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Her parça boşluğu doldurursa olur.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Boşluğa parça takıp şalteri kapatma",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Yalıtkan, elektriğin geçmemesi gereken yeri kapalı tutar.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Yalıtkan işe yaramaz.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Ayırıcı yere yalıtkan takma",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    }
+  ]
+}

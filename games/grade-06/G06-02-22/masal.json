@@ -1,0 +1,94 @@
+{
+  "id": "G06-02-22",
+  "subjectId": "FEN",
+  "title": "Elektrik Dedektifi",
+  "topic": "İletken ve yalıtkan maddeleri deneyle ayır",
+  "entry": "games/G06-02-22/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "unverified",
+  "curriculumNote": "TYMM 2026-2027 Fen Bilimleri s.138: FB.6.6.1. Kazanım kaydı doğrulandı; oyunun bilim içeriği öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-FEN-30"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-22-L01",
+      "title": "Sönen fener",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-FEN-30"
+      ],
+      "errorCodes": [
+        "E_NOTEST",
+        "E_READ",
+        "E_OPEN"
+      ]
+    },
+    {
+      "levelId": "G06-02-22-L02",
+      "title": "Kabuklu gölgeler",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-30"
+      ],
+      "errorCodes": [
+        "E_NOTEST",
+        "E_READ",
+        "E_OPEN",
+        "E_PART"
+      ]
+    },
+    {
+      "levelId": "G06-02-22-L03",
+      "title": "Kaçak yol",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-30"
+      ],
+      "errorCodes": [
+        "E_NOTEST",
+        "E_READ",
+        "E_OPEN",
+        "E_LEAK"
+      ]
+    },
+    {
+      "levelId": "G06-02-22-L04",
+      "title": "Büyük Karasis",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-30"
+      ],
+      "errorCodes": [
+        "E_NOTEST",
+        "E_READ",
+        "E_OPEN",
+        "E_PART",
+        "E_LEAK"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_NOTEST": "G06-02-22-L01",
+    "E_READ": "G06-02-22-L01",
+    "E_OPEN": "G06-02-22-L01",
+    "E_PART": "G06-02-22-L02",
+    "E_LEAK": "G06-02-22-L03"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "flat-vector (Atkinson Hyperlegible, kit.css)",
+      "ga validate",
+      "Hanamori (Gokay Aydogan / gokayfem, MIT), hanamori-main.zip sha256 2029169d7e1b218dbfdaed304bfd8092071c4ae5d3b7eb05f560ec011dca8e05, index.html sha256 d96e32f5ea96ff3684842e589638f13e0b7e18f13e2e7f3590214e7ac0cfa7e3: gölgelendiriciler, örneklenmiş ağ çizici, arazi/su/ağaç üreteci, ışık-gölge-parıltı geçişleri, yol üzerinde hareket, dövüş kamerası, zincir vuruş, atılma, dönme, Güneş Vuruşu, dokuz kuyruk koşusu, yer işareti ve karşı vuruş, reis kalkanı, kule atışları, etki parçacıkları, sentezleyici ve davul düzeni",
+      "gokayfem/shader-skills 6b5b79a ve gokayfem/glsl-studies fbd8580 (MIT): Hanamori içindeki rüzgâr, gürültü ve malzeme gölgelendiricileri"
+    ],
+    "customCodeRationale": "Gerçek zamanlı 3B dövüş Game-Anything şablonlarında yok; sahip kararıyla Hanamori dövüşü uyarlandı (game/dunya.js, lisans: game/LICENSE-hanamori-MIT.txt). Kahraman, düşmanlar, köy, Anka, deney tezgâhı ve kurallar projeye özgü."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

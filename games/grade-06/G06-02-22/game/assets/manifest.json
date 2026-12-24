@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-24T08:39:26.562Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-24T08:39:26.580Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "title.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "2103bc067a808dc6eeeb169abe1f9a0d8aa7b16dd0c28343772ae80b46906ce6",
+        "draft": "art/drafts/title.png",
+        "draftSha256": "3bdbd57b37d5c7d405f5b0f95068290d20e0381178e635f715ca696e7e67f997"
+      }
+    },
+    {
+      "path": "items/anahtar.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "d5d3af03d66fc1c6ade9eaf1a015c8141eab3ee505d1e49aa659096782450970",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/bakir.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "38620595390ba7eb93d2ae6d915e9d4b0038573ec0e5a471be61489fbb118ced",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/cam.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "28f90e66f35c763f5bb92c4606218b02ea936bb8dc6e75b29df7159dc4ab7670",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/cetvel.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "e44ddf8d2b5ab35b126d022814cefb83eafb9d1e37dabdf283eaf4da757ad340",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/cubukX.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "c841f3ac632be7511db26e57a6cdc725aa856278de2f96385722140561ec6987",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/folyo.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "aca0477cd52f8eed8e824ec2d37b64b1121d2037328c01c0f15e232a736509fb",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/ip.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "f0e2e8e1ef40e1e13c75b3f7790e3ee2d38ad1ddefeeac530e5ca574d4c449a0",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/kablo.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "92fa7da0eb85a40ea58476e0693661a3aa4abd1ed944387ba33fdb92336dc596",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/kagit.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "535eac1e9586ab2f736765be16545306d34363e5a95e84dad8099c7987b241cc",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/kalem.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "361b3918f6a48ed1b3bbda8d40a78fc35bf462567137d651a6eea05e9f935ba6",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/kasik.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "49a187be3ec16b4eeea501b24e64b24fc1658bf00537c3393d0d200da35e6dbb",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/kasikX.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "d4a8aa7bc413a9c0b9968af4050e109eed578dc532041630a68d704eb3715829",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/saf.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "65e8594ccc1a162dfcb720a5e05768761c9c99c661fab5f30361f36be553f08c",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/seramik.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "945d73f1ab050ba333dc7cc7a014352ae088d6ded99144e1f07228f910d7f9d4",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    },
+    {
+      "path": "items/silgi.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "157147f4ca871af2bed3f1ddc4950493debade4e9fd1c8b6324ab3c893013660",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/tahta.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "683188242015b7f7fa0b83671d25af42980316f9fb4e12b6c843f3c2c10c57ff",
+        "draft": "art/drafts/items-a.png",
+        "draftSha256": "94d52f529bf633be187ae9d9f6af4e6a8f4f6326578fe1f4fe032559d9fa1b88"
+      }
+    },
+    {
+      "path": "items/tuzlu.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-24",
+        "sha256": "794bc5bfdee6a63788909b11f574de4def29c1f7c822077ca152bb7d0d0005f5",
+        "draft": "art/drafts/items-b.png",
+        "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
+      }
+    }
+  ],
+  "code": [
+    {
+      "path": "../dunya.js",
+      "kind": "adapted-code",
+      "source": {
+        "kind": "reuse",
+        "name": "Hanamori",
+        "author": "Gokay Aydogan (gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-hanamori-MIT.txt",
+        "archive": "hanamori-main.zip",
+        "archiveSha256": "2029169d7e1b218dbfdaed304bfd8092071c4ae5d3b7eb05f560ec011dca8e05",
+        "file": "index.html",
+        "fileSha256": "d96e32f5ea96ff3684842e589638f13e0b7e18f13e2e7f3590214e7ac0cfa7e3",
+        "parts": [
+          "gölgelendiriciler ve çizim geçişleri",
+          "arazi, su, yol, ağaç, köprü ve çiçek üreteçleri",
+          "kahraman hareketi, atılma, dönme, zincir vuruş",
+          "Güneş Vuruşu, dokuz kuyruk koşusu, yer işaretleri, karşı vuruş, reis kalkanı",
+          "kule atışı, parçacık ve ışık etkileri, dövüş kamerası",
+          "WebAudio sentezleyicisi ve davul düzeni"
+        ]
+      }
+    }
+  ]
+}

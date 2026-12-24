@@ -1,0 +1,125 @@
+{
+  "id": "g06-02-22",
+  "title": "Elektrik Dedektifi",
+  "tagline": "Yolu kapat, gölgeyi ışığa döndür",
+  "knowledgeGoal": "Maddenin elektriği iletip iletmediğini test lambasıyla ölç, kanıta göre kullan.",
+  "genre": "aksiyon",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "start"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "gölge"
+      ],
+      "goal": [
+        "Fenerköy"
+      ],
+      "firstAction": [
+        "Başla"
+      ],
+      "confirmed": [
+        "Işıl"
+      ],
+      "nextAction": [
+        "Çantayı aç"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-start",
+        "seed": 1,
+        "prefix": [],
+        "action": "start"
+      },
+      {
+        "id": "first-bag",
+        "seed": 1,
+        "prefix": [
+          "start"
+        ],
+        "action": "bench"
+      }
+    ]
+  },
+  "art": {
+    "line": "painted",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-fight",
+          "actor": "isil",
+          "seed": 1,
+          "prefix": [],
+          "action": "start"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "ensemble"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "stylized",
+    "stylisation": "Gece mavisi köy, bal rengi fener ışığı, kağıt kesme afiş girişi.",
+    "palette": [
+      "#06262c",
+      "#0a1030",
+      "#ffce73",
+      "#fdf3dc",
+      "#c89a55",
+      "#9fd9ee"
+    ],
+    "camera": "Yüksekten üç çeyrek, dövüşte kahramana kayan kamera",
+    "conceit": "Işığı yalnız kapalı yol taşır"
+  },
+  "domain": "İletken ve yalıtkan maddeler",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

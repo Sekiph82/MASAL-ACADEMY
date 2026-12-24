@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-22/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "items-b.png",
+   "prompt": "One image, 1536x1024, an exact grid of 3 equal columns and 3 equal rows with no gaps, no lines and no frames between cells. The whole background is one continuous plain dark teal-navy felt cloth, evenly lit, colour about #15303a. In the centre of every cell is exactly one object, fully inside its cell, with a small soft shadow. Painted, polished, slightly stylised realistic game icon art, warm key light from upper left, crisp readable silhouettes. Row 1: (1) a wide low clear glass tray of clear water seen slightly from above, a small wooden spoon heaped with white salt grains resting beside it; (2) the same wide low clear glass tray of perfectly clear water alone, nothing else; (3) a folded shiny strip of aluminium foil lying horizontally. Row 2: (4) a straight piece of beige cotton rope lying horizontally; (5) a long white glazed ceramic tile strip lying horizontally; (6) a straight matte black cylindrical rod lying horizontally. Row 3: (7) a shiny silver-coloured spoon lying horizontally, handle left, bowl right; (8) a strip of folded white paper lying horizontally; (9) a small screwdriver lying horizontally, amber plastic handle on the left, steel shaft on the right. No text, no letters, no numbers, no logos, no watermark, no hands.",
+   "references": []
+  }
+ ]
+}

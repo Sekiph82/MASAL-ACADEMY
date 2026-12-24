@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2",
+        "K4"
+      ],
+      "newConcepts": [
+        "kapalı yol",
+        "test lambası"
+      ],
+      "goal": "Sönük vuruşun nedenini bul, feneri yak.",
+      "minutes": 1.5
+    },
+    {
+      "id": "L02",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [
+        "bir eşyada iki madde"
+      ],
+      "goal": "Kuleyi yak, kopan feneri onar.",
+      "minutes": 2
+    },
+    {
+      "id": "L03",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [
+        "yalıtkanla ayırma"
+      ],
+      "goal": "Kaçak yolu ayır.",
+      "minutes": 2
+    },
+    {
+      "id": "L04",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [
+        "görünüşü aynı maddeler"
+      ],
+      "goal": "İkizleri deneyle ayır, son dalgayı karşıla.",
+      "minutes": 2.5
+    }
+  ]
+}
