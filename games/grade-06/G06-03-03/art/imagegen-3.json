@@ -1,0 +1,8 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-OYUNLAR/kelime-eslestirme",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-03/art/drafts",
+ "jobs": [
+  {"name": "friend.png", "references": ["games/grade-06/G06-03-03/art/drafts/worm.png"], "prompt": "Original design only: do not imitate any existing game, character or brand. Match the painting style of the reference sheet (premium hand-painted 2D storybook game art, soft warm rim light from upper left, thin dark outlines), but draw a NEW character: a small round friendly librarian owl with warm cinnamon-brown feathers, cream face, big amber eyes, a tiny teal waistcoat, holding one small glowing brass reading lamp in one wing. Full body, facing viewer, one single subject centred, large. No text, no letters, no numbers, no logo. Background must be one perfectly flat solid magenta #FF00FF: no shadow, no floor, no gradient. No magenta or pink inside the subject."}
+ ]
+}

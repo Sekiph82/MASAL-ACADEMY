@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Eş ve zıt anlamlı sözcüğü cümle içinde sınayarak bulma",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "İki sözcük bir cümlede yer değiştirince anlam aynı kalıyorsa o cümlede eş anlamlıdır.",
+      "misconception": "İlgili ya da birlikte kullanılan sözcük eş anlamlı sanılır (küçük-sevimli).",
+      "mechanic": "Kıtır yalnız eş anlamlı sözcüğü yutabilir; yanlış sözcük cümlede denenir.",
+      "boundary": "exact",
+      "source": "curriculum/grade-06/outcomes/TR.json G6-TR-67 (T.O.6.20, program s.91); sözcük ilişkileri yapımcı denetimi, öğretmen onayı bekliyor",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-03-03.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Sözcük yer değiştirince cümlenin anlamı tersine dönüyorsa zıt anlamlıdır.",
+      "misconception": "Farklı her sözcük zıt sanılır.",
+      "mechanic": "Fener kuralı çevirir: zıt sözcüğü taşıyan leke yakalanır.",
+      "boundary": "exact",
+      "source": "curriculum/grade-06/outcomes/TR.json G6-TR-67 (T.O.6.20, program s.91); sözcük ilişkileri yapımcı denetimi, öğretmen onayı bekliyor",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-03-03.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bir sözcüğün eşi ve zıddı cümledeki anlamına göre değişir (ağır sandık-hafif, ağır adım-hızlı).",
+      "misconception": "Her sözcüğün tek bir eşi ve zıddı var sanılır.",
+      "mechanic": "Aynı hedef iki ayrı cümleyle gelir; öbür anlamın sözcüğü de labirenttedir.",
+      "boundary": "exact",
+      "source": "curriculum/grade-06/outcomes/TR.json G6-TR-67 (T.O.6.20, program s.91); sözcük ilişkileri yapımcı denetimi, öğretmen onayı bekliyor",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-03-03.test.ts"
+    }
+  ]
+}

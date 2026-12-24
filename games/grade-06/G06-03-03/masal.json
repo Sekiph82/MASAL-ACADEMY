@@ -1,0 +1,110 @@
+{
+  "id": "G06-03-03",
+  "subjectId": "TUR",
+  "title": "Kelime Eşleştirme",
+  "topic": "Eş ve zıt anlamlı sözcükler",
+  "entry": "games/G06-03-03/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026-2027 Türkçe s.91, T.O.6.20: Okuduğundan yola çıkarak söz varlığını (deyim, atasözü, anlam ilişkileri) geliştirir. Oyun yalnız anlam ilişkileri bölümünü (eş ve zıt anlam) işler; deyim ve atasözü başka oyunlardadır. Öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-TR-67"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-03-03-L01",
+      "title": "Okuma masası: cümlede dene",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L02",
+      "title": "Uyanan lekeler: eş anlamlı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L03",
+      "title": "Zıtlık feneri: zıt anlamlı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_SAME",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L04",
+      "title": "Gece nöbeti: kendi başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_SAME",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L05",
+      "title": "Aynı sözcük, başka cümle",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_SAME",
+        "E_NEAR",
+        "E_OTHER",
+        "E_SENSE"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_OPPOSITE": "G06-03-03-L01",
+    "E_OTHER": "G06-03-03-L01",
+    "E_NEAR": "G06-03-03-L02",
+    "E_SAME": "G06-03-03-L03",
+    "E_SENSE": "G06-03-03-L05"
+  },
+  "rulesDeps": [
+    "content.js",
+    "labirent.js"
+  ],
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "ga validate",
+      "phaser 4.3.0 / phaser.min.js (MIT, sha256 6b0258dbe3caae278134e43b08d69820a9723ab1ae82c4ac365d9b839ad3131c)",
+      "phaserjs/examples Pacman 2053b039d78d13e71168b3be589287e5631adfe7 (kod, MIT): directions.js, Pacman.js hareket, Ghost.js kovalama, Game.js dalga ve kural çevirme, Maze.js kırıntı → game/labirent.js"
+    ],
+    "customCodeRationale": "Game-Anything içinde labirent kovalamacası şablonu yok. Hareket ve kovalama MIT lisanslı Phaser örneğinden uyarlandı; örneğin görsel, ses, yazı tipi, atlas ve haritası alınmadı. Kurallar (rules.js) motordan ayrı; Phaser yalnız çizer."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

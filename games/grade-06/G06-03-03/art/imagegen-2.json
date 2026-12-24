@@ -1,0 +1,8 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-OYUNLAR/kelime-eslestirme",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-03/art/drafts",
+ "jobs": [
+  {"name": "cover.png", "references": ["games/grade-06/G06-03-03/art/drafts/worm.png", "games/grade-06/G06-03-03/art/drafts/blots.png"], "prompt": "Keep exactly the character designs of the reference sheets: the lime-green bookworm with round brass glasses and burnt-orange scarf, and the four ink blot creatures (navy drop, bottle-green splat, brown swirl, slate-violet bubble). Premium hand-painted 2D storybook game cover, landscape 16:9, no text, no letters, no logo, no watermark. Night inside a huge old library, moonlight through a tall arched window, warm lamps, walnut bookshelves full of plain book spines. In the lower middle the happy bookworm with its long body of round segments glides through a corridor between low bookshelves, trailing small golden paper stars; the four cheeky ink blots chase playfully behind it. Warm gold light against deep blue night, lively diagonal composition, funny and cosy, not scary. Calm darker area in the upper third."}
+ ]
+}
