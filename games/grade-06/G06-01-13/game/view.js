@@ -47,15 +47,15 @@
     // Şekil terimi: köşeden iki kola büyüyen L. Sayı yazılmaz; taşlar sayılır.
     function figure(x, n, cx, cy, box) {
       const up = Math.floor(n / 2), side = n - 1 - up, m = Math.max(up, side) + 1, u = Math.min(box / m, box * .24), w = u * m, X = cx - w / 2, Y = cy + w / 2;
-      const stone = (i, j) => { x.fillStyle = '#fff'; x.strokeStyle = 'rgba(16,16,50,.9)'; x.lineWidth = Math.max(2, u * .12); x.beginPath(); x.roundRect(X + i * u + 1, Y - (j + 1) * u + 1, u - 2, u - 2, u * .25); x.fill(); x.stroke(); };
-      for (let j = 0; j <= up; j++) stone(0, j); for (let i = 1; i <= side; i++) stone(i, 0);
+      const stone = (i, j, pad, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(X + i * u + pad, Y - (j + 1) * u + pad, u - 2 * pad, u - 2 * pad, u * .24); x.fill(); };
+      for (const [pad, col] of [[-5, 'rgba(16,14,44,.92)'], [2.5, '#fff']]) { for (let j = 0; j <= up; j++) stone(0, j, pad, col); for (let i = 1; i <= side; i++) stone(i, 0, pad, col); }  // koyu kenar + aralık: küçük ekranda da sayılır
     }
     function gemTex(v, kind, fig, dark) {
       return canvasTex(`gem-${kind}-${fig ? 'f' : ''}${v}${dark ? 'd' : ''}`, TEX, TEX, (x) => {
         const im = sc.textures.get('g' + kind).getSourceImage(), k = (TEX - 8) / Math.max(im.width, im.height), dy = [0, 0, 0, 0, -12, 8, 0][kind];
         if (dark) x.filter = 'brightness(.32) saturate(.35)';
         x.drawImage(im, TEX / 2 - im.width * k / 2, TEX / 2 - im.height * k / 2, im.width * k, im.height * k); x.filter = 'none';
-        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .62);
+        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .74);
         const s = String(v); x.font = `600 ${s.length > 2 ? 72 : 96}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = 'rgba(16,14,44,.86)'; x.strokeText(s, TEX / 2, TEX / 2 + 6 + dy); x.fillStyle = dark ? '#aeb4d8' : '#fff'; x.fillText(s, TEX / 2, TEX / 2 + 6 + dy);
       });
     }
@@ -251,7 +251,8 @@
         const my = token, q = ruler(), stepMs = Math.max(90, 300 - f.path.length * 14); over.forEach((o) => { if (o === drill) o.y = q.top; }); const x = q.v.opts[f.i];
         for (let i = 0; i < f.path.length; i++) {
           const y = q.y(f.path[i]); if (i) { tween({ targets: drill, y, duration: stepMs, ease: 'Quad.easeIn' }); tween({ targets: drill, x: q.x + (i % 2 ? 9 : -9), duration: stepMs / 2, yoyo: true }); await wait(stepMs + 40); if (my !== token) return; }
-          snd('hop', { rate: 1 + i * .05 }); burst(q.x, y, 0, 5); frame.lineStyle(4, OK, 1).lineBetween(q.x - 14, y, q.x + 14, y); const t = hold(label(q.x - 26, y, `${i + 1}.`, 18, '#b9ffc6').setOrigin(1, .5)); t.hop = true; t.setAlpha(i === f.path.length - 1 || i % 2 === 0 ? 1 : .0);
+          snd('hop', { rate: 1 + i * .05 }); burst(q.x, y, 0, 5); frame.lineStyle(4, OK, 1).lineBetween(q.x - 14, y, q.x + 14, y); if (S.ti === 0 && i < 3) continue;                       // ilk üç çentik cetvelde zaten yazılı
+          const t = hold(label(q.x - 26, y, `${i + 1}.`, 18, '#b9ffc6').setOrigin(1, .5)); t.hop = true; t.setAlpha(i === f.path.length - 1 || i % 2 === 0 ? 1 : .0);
         }
         if (!f.on) { tween({ targets: drill, y: q.y(x), duration: 160 }); await wait(180); if (my !== token) return; }
         const im = wallImgs[f.i]; if (f.ok) { burst(im.x, im.y, 0, 26); snd('vein'); setPose('joy'); if (!reduced) sc.cameras.main.shake(160, .004); } else { snd('back'); setPose('think'); tween({ targets: im, angle: 7, duration: 60, yoyo: true, repeat: 3 }); }
