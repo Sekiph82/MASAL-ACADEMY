@@ -75,7 +75,7 @@ try{
   }
   // Sınavda bilerek bir hata: sonuç sonda açıklanır, eksik çalışılır, yeni sorularla dönülür.
   await play(s=>s.li===8&&s.step==='draw'&&s.touched&&s.input.length===2);if(!fb)await shot('19-sinav-cizim');
-  await page.evaluate(()=>{for(const id of ['key-del','key-del','key-1','key-1','check'])document.querySelector('[data-ga-action="'+id+'"]').click();});
+  for(const id of ['key-del','key-del','key-1','key-1','check'])await tap(id);
   await page.waitForFunction(()=>document.querySelector('#paper .slots'));if(!fb)await shot('20-sinav-secim');
   await play(s=>s.step==='report');if(!fb)await shot('21-sonuc');assert.equal(await page.locator('[data-ga-action="review"]').isVisible(),true);
   await tap('review');let s=await state();assert.equal(s.ret.exam,true);assert.equal(s.li,1);await play(s=>!s.ret&&s.li===8);await play(s=>s.done);

@@ -9,7 +9,7 @@
   E_BEND:L(7),E_SIZE:L(7),E_FLIP:L(7),E_VIEW:L(7)};
  const PIVOT=[0,-2.3],RAIL=5.4;
  // Küçük folyo parçalarının yerel normalleri. Her parçada gelme açısı = yansıma açısı.
- const FACETS=[6,-14,31,-3,20,-9,26,13,38],FOIL_LAMP=-45;
+ const FACETS=[6,-14,14,-38,16,-27,2,-49,-8],FOIL_LAMP=-45;
  const foilNormals=rough=>FACETS.map(v=>v*rough/2);
  const SIZES=['küçük','aynı','büyük'],FLIPS=['düz','ters'];
  // Nitel görüntü: size 0 küçük, 1 aynı, 2 büyük. Çukurda "uzak", odağın epey ötesindeki tek örnek konumdur.
@@ -210,7 +210,7 @@
   if(s.li===1)event(s,'tutorial_completed',{});
   event(s,'level_completed',{phase:lv.phase,tasksTotal:lv.count,tasksCorrect:s.records.filter(x=>x.clean).length,tasksIndependentCorrect:clean});
   s.tries=0;
-  if(s.li===LEVELS.length-1){s.done=true;s.recall=false;return;}
+  if(s.li===LEVELS.length-1){if(s.recall)s.recalled=s.results.filter(r=>!r.err).length;s.done=true;s.recall=false;return;}
   s.unlocked=Math.max(s.unlocked,s.li+1);enter(s,s.li+1);
  }
  // Hatanın öğretildiği seviyeden tek görev çalışılır, sonra kalınan yere yeni düzenle dönülür.
@@ -326,7 +326,7 @@
    const side=O.dir(FOIL_LAMP+90),nus=foilNormals(s.rough);
    f.foil=nus.map((nu,i)=>{
     const k=(i-4)*.36,x=k/Math.abs(side[0]),at=[x,-1.75],a=O.reflect(FOIL_LAMP,nu);
-    return {from:O.go(at,FOIL_LAMP,4.4),at,nu,to:O.go(at,a,s.rough?4.6-Math.abs(i-4)*.25:5.4),out:a,dim:s.rough?.5:1};
+    return {from:O.go(at,FOIL_LAMP,4.5-x*O.dir(FOIL_LAMP)[0]),at,nu,to:O.go(at,a,s.rough?4.6-Math.abs(i-4)*.25:5.4),out:a,dim:s.rough?.5:1};
    });
    f.lit=obs;return f;
   }

@@ -125,7 +125,7 @@
   const cols=el(paper,'div','','cols'),left=el(cols,'div','','plot');left.innerHTML=sheet(s,q);
   const aim=e=>{const b=$('plot').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*400-200,y=188-(e.clientY-b.top)/b.height*208;if(Math.hypot(x,y)>14)setValue(Math.atan2(x,Math.max(1,y))/rad);};
   left.onpointerdown=e=>{drag=e.pointerId;aim(e);};left.onpointermove=e=>{if(drag===e.pointerId)aim(e);};left.onpointerup=left.onpointercancel=()=>{drag=null;};
-  const right=el(cols,'div','','answer'),out=el(right,'output',(s.input||'…')+'°');out.setAttribute('aria-label','Yansıma açısı');
+  const right=el(cols,'div','','entry'),out=el(right,'output',(s.input||'…')+'°');out.setAttribute('aria-label','Yansıma açısı');
   const legal=new Set(api.legalActions().map(a=>a.id)),pad=el(right,'div','','pad');
   for(const n of [1,2,3,4,5,6,7,8,9,0]){const b=button(pad,'key-'+n,String(n));b.disabled=!legal.has('key-'+n);}
   const del=button(pad,'key-del','Sil','wide');del.disabled=!legal.has('key-del');
@@ -301,7 +301,6 @@
   if(ev==='step'){
    const s=K.S;emit();
    if(s.done&&last==='next'){if(!s.doneAt||due(s))s.doneAt=Date.now();}
-   if(last==='next'&&s.done&&s.results?.length)s.recalled=s.results.filter(r=>!r.err).length;
    clearTimeout(timer);timer=setTimeout(save,280);
    if(last==='listen')read();
    else{

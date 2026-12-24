@@ -58,6 +58,7 @@ describe(id,()=>{
  it('buruşuk folyoda her parça kanuna uyar ama ışınlar düzensiz dağılır; düz folyoda paralel kalır',()=>{
   const out=(k:number)=>R.foilNormals(k).map((nu:number)=>{const lamp=O.go([0,0],R.FOIL_LAMP,3),r=O.trace({lamp,aim:O.bearing(lamp,[0,0]),mirrors:[{i:0,at:[0,0],nu}]});lawful(r.hits[0]);return r.hits[0].to;});
   expect(new Set(out(0).map((x:number)=>x.toFixed(6))).size).toBe(1);
+  for(const k of [0,1,2])for(const to of out(k))expect(Math.abs(to),'ışın folyonun arkasına geçmez').toBeLessThanOrEqual(80);
   const wild=out(2);expect(new Set(wild).size).toBe(wild.length);expect(Math.max(...wild)-Math.min(...wild)).toBeGreaterThan(80);
   const steps=wild.slice(1).map((v:number,i:number)=>v-wild[i]);expect(steps.some((d:number)=>d>0)&&steps.some((d:number)=>d<0)).toBe(true);
  });
@@ -145,6 +146,10 @@ describe(id,()=>{
   go(s,'review');until(s,x=>!x.ret);expect(s.li).toBe(8);until(s,x=>x.step==='report');
   for(const r of s.results)expect(first).not.toContain(r.id);
   go(s,'next');expect(s.done).toBe(true);expect(s.mastery[R.LEVELS[8].id]).toBe(false);
+ });
+ it('hatırlama sonucu yalnız hatırlama turunda yazılır',()=>{
+  const s=at(8);until(s,x=>x.done);expect(s.recalled).toBeUndefined();
+  s.done=false;R.jumpTo(s,8);s.recall=true;until(s,x=>x.done);expect(s.recalled).toBe(4);
  });
  it('ipucu ve rastgele dokunuş ustalık vermez',()=>{
   for(const li of [5,7]){const h=at(li);go(h,'hint');until(h,x=>x.li!==li);expect(h.mastery[R.LEVELS[li].id]).toBe(false);}
