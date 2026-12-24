@@ -1,0 +1,106 @@
+{
+  "id": "g06-01-13",
+  "title": "Kristal Madeni",
+  "tagline": "Kuralı bul, damarı yak",
+  "knowledgeGoal": "Sayı ve şekil örüntüsünün kuralını bul, sürdür, uzaktaki terimi kuralla hesapla ve yeni durumda yorumla.",
+  "genre": "bulmaca",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "go"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "kristal"
+      ],
+      "goal": [
+        "damarın kuralı"
+      ],
+      "firstAction": [
+        "ışığı tut"
+      ],
+      "confirmed": [
+        "yerini değiştir"
+      ],
+      "nextAction": [
+        "parlayan iki kristal"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "lamp",
+        "seed": 1,
+        "prefix": [],
+        "action": "go"
+      }
+    ]
+  },
+  "art": {
+    "line": "closed"
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "painterly",
+    "stylisation": "Sıcak lamba ışığı, soğuk mavi gölge; boyalı kristal mağarası.",
+    "palette": [
+      "#14122c",
+      "#ffc766",
+      "#2fd6c3",
+      "#ff5d5d",
+      "#4fa8ff",
+      "#c07bff"
+    ],
+    "camera": "Sabit önden görünüm",
+    "conceit": "Yer altı şehrini örüntü damarlarıyla aydınlatan köstebek usta"
+  },
+  "domain": "Örüntüler",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

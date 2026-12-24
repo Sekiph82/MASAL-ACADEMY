@@ -1,0 +1,48 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-OYUNLAR/kristal-madeni",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-13/art/drafts",
+ "jobs": [
+  {
+   "name": "cave.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Wide landscape 3:2 game background, no characters. Inside a magical crystal mine: a grand underground cavern, wooden mine beams and hanging brass lanterns at the far left and far right edges, clusters of glowing teal, amber and violet crystals along the left edge, right edge and bottom corners, a tiny distant underground town with warm lit windows far in the depth near the top. The large central area (middle 70 percent) is calm, dark smooth indigo rock with very low contrast and no objects, because a game board will be placed there.",
+   "references": []
+  },
+  {
+   "name": "fener.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the objects, no shadow or glow on it, no gradient; no magenta or pink inside the objects. All objects fully visible, evenly spaced, wide gaps, none touching. One same character in four poses in one row, same scale, full body: a clever young mole mine engineer, velvety blue-grey fur, big pink-beige digging hands, round brass goggles pushed up, a leather miner cap with a bright round glowing headlamp, mustard yellow scarf, dark teal work overalls with tool pockets, friendly confident face. Pose 1: standing calmly facing right, holding a small brass spanner. Pose 2: pointing to the right with one arm stretched, curious. Pose 3: jumping with joy, both arms up. Pose 4: scratching head, thinking, one eyebrow raised, not sad.",
+   "references": []
+  },
+  {
+   "name": "gems.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the objects, no shadow or glow on it, no gradient; no magenta or pink inside the objects. All objects fully visible, evenly spaced, wide gaps, none touching. Seven big cut gemstones in two rows (four on top, three below), same size, front view, each with a different silhouette: 1 round brilliant, 2 hexagon, 3 cushion rounded square, 4 octagon, 5 shield shape, 6 wide pentagon, 7 rounded oval barrel. All of them completely colourless GREY: pure greyscale clear quartz, no colour at all. Each has a large flat smooth mid-grey front face covering the inner 65 percent (empty, a sign will be drawn there later), and thick bevelled facets around it with bright white highlights upper left and dark grey facets lower right, thin dark outline.",
+   "references": []
+  },
+  {
+   "name": "props.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the objects, no shadow or glow on it, no gradient; no magenta or pink inside the objects. All objects fully visible, evenly spaced, wide gaps, none touching. Four separate objects in one row: 1) an old wooden mine cart with iron bands and four small iron wheels, side view, wide and low, empty, open top; 2) a chunky brass and teal steam drill machine pointing straight DOWN with a spiral steel drill bit; 3) a round brass lantern lamp head seen from the front with thick riveted ring and warm yellow glass; 4) one single long straight horizontal wooden plank with iron nail at each end, side view.",
+   "references": []
+  },
+  {
+   "name": "bat.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the objects, no shadow or glow on it, no gradient; no magenta or pink inside the objects. All objects fully visible, evenly spaced, wide gaps, none touching. One same character in two poses side by side, same scale: a small mischievous round fluffy cave bat, dark plum-brown fur with orange belly, huge ears, big yellow eyes, tiny fang smile, wearing a too large old miner scarf in green. Pose 1: flying, wings spread wide, cheeky grin, carrying nothing. Pose 2: flying, wings folded in front of mouth, giggling, eyes closed. Cute rascal, not scary.",
+   "references": []
+  },
+  {
+   "name": "shaft.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Wide landscape 3:2 game background, no characters. Cross section view deep into the earth: layered painted rock strata going down from warm brown at the top to deep blue and violet at the bottom, embedded tiny crystal veins, small fossils, one thin wooden mine platform with brass lanterns across the very top edge. The middle and lower area is calm low contrast rock with free space, because game objects will be placed on it. No holes, no machine.",
+   "references": []
+  },
+  {
+   "name": "tunnel.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Wide landscape 3:2 game background, no characters. Side view of a very long horizontal mine tunnel carved in blue-violet rock, the tunnel opening is a wide dark calm horizontal band across the middle from left edge to right edge with a flat gravel floor and simple rail track, warm lantern light coming from the left end, glowing crystals in the rock above and below the band. No wooden supports in the tunnel: it is completely empty.",
+   "references": []
+  },
+  {
+   "name": "cover.png",
+   "prompt": "Original designs only: do not imitate any existing game, character or brand. Style: premium polished mobile game art, painterly 2D with crisp shapes, rich warm lamp light against cool teal and indigo shadows, light from upper left, appealing for 11-12 year old players, not babyish. No text, no letters, no numbers, no logos, no watermark. Wide landscape 16:10 key art, cheerful adventure. A clever young mole mine engineer with velvety blue-grey fur, round brass goggles, leather miner cap with a glowing headlamp, mustard scarf and teal overalls stands beside an old wooden mine cart overflowing with big glowing cut gems in amber, teal, red, green and violet, his lamp beam lights a row of growing crystal clusters (small, bigger, even bigger) in a grand dark crystal cavern; a small cheeky plum-brown bat with a green scarf peeks from above. Dramatic light, rich colours, calm darker area in the upper left.",
+   "references": []
+  }
+ ],
+ "max_jobs": 8
+}

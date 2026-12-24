@@ -1,0 +1,671 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "img/idle.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c77d8d4eac21b983a1abdfc3250d117141c16948212fa041415460f416ada83f",
+    "draft": "art/drafts/fener.png",
+    "draftSha256": "da9429b2f544c1cfc525001311b45fdcc51ae0684b0ecb8cd687c3b645d9854c"
+   }
+  },
+  {
+   "path": "img/point.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "ad3443d87d49c14f405433cb28619e312c6ba3f3d6f6994e8fbde983c2ff74a8",
+    "draft": "art/drafts/fener.png",
+    "draftSha256": "da9429b2f544c1cfc525001311b45fdcc51ae0684b0ecb8cd687c3b645d9854c"
+   }
+  },
+  {
+   "path": "img/joy.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "76ed3baaefa2604c59c841191ede3a0dfb4e3afb59d6990cc2fa7d81da839c0b",
+    "draft": "art/drafts/fener.png",
+    "draftSha256": "da9429b2f544c1cfc525001311b45fdcc51ae0684b0ecb8cd687c3b645d9854c"
+   }
+  },
+  {
+   "path": "img/think.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "6d56fb25acccaca69f5d6a7875a35605a46b6a3a1c53aa9682ff5752f299becb",
+    "draft": "art/drafts/fener.png",
+    "draftSha256": "da9429b2f544c1cfc525001311b45fdcc51ae0684b0ecb8cd687c3b645d9854c"
+   }
+  },
+  {
+   "path": "img/cart.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "4a09caa28170b852b128ae112f278c6f6d6b9fbfd4aca52c47a1780448f062e8",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "108bc25d4fbd8d2cdd106bec331bd9d496bc940b1e46cac1dc7600b0bcbee49c"
+   }
+  },
+  {
+   "path": "img/drill.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "ae162ed669715d230686f4a71df404bc0b1071803a2fa692c18f87863370df76",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "108bc25d4fbd8d2cdd106bec331bd9d496bc940b1e46cac1dc7600b0bcbee49c"
+   }
+  },
+  {
+   "path": "img/plank.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "458220429636846f635f38657dc18776adba63fed012220d3d610a5ea27da09d",
+    "draft": "art/drafts/props.png",
+    "draftSha256": "108bc25d4fbd8d2cdd106bec331bd9d496bc940b1e46cac1dc7600b0bcbee49c"
+   }
+  },
+  {
+   "path": "img/bat1.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "775ffd9cb93bbb887cd5673c2f0ef87263c9c526b5bd40ed9fbd7b6ed39caaeb",
+    "draft": "art/drafts/bat.png",
+    "draftSha256": "0f677eb0128a819a9cf172db0e058075dd262942651f6daebe3c361d299bc2d7"
+   }
+  },
+  {
+   "path": "img/bat2.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c651fffbc4620bf3f8de22e26faed2ca3400761d29dc6fd2ee68607dd1b0058e",
+    "draft": "art/drafts/bat.png",
+    "draftSha256": "0f677eb0128a819a9cf172db0e058075dd262942651f6daebe3c361d299bc2d7"
+   }
+  },
+  {
+   "path": "img/g0.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "6aaf61515d6a8070f616086125238642fb5525f954848d971a0deeb5829ac9a3",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/g1.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "2a3636494c6f40fed00c3bed8062f6c8000ee9bfb5d369fc28410901ba42eb22",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/g2.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "f871616b202879cc62bbef1ae165ad060fef8b7776f366601c5419c898246346",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/g3.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "7ce6011e5275cdc4e4469cdf2fcccb15cff8f6dda632bc2cfe924df4a7efc3ea",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/g4.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c7f6f47d2d441c7115d78d7c24c2640527e1a0b8d98c1a11adc6f4697e45e506",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/g5.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "e50a88510ef0a55d25d67d4b27a82b94c49a10c3e7a34a8b9d65241ed6f7bf92",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/g6.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "490fd7acf9b03c5efa5e500715df3c1f6d96a9544a1e48c789815eec4478c245",
+    "draft": "art/drafts/gems.png",
+    "draftSha256": "d5315ba3895432a8cb4d34273bf38a2ce876706334a92a8e8595baa2196cae6f"
+   }
+  },
+  {
+   "path": "img/cave.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "9c876ffb3c0f6cc5559c63be5f6a15d65f6892340014061955836d8dca1007f7",
+    "draft": "art/drafts/cave.png",
+    "draftSha256": "7e55d641fdcea9279d299e5c5e2ff058e3cf496ff5e2098a3e647b18b4fb233a"
+   }
+  },
+  {
+   "path": "img/shaft.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "df8be1bbc68235d3e4b662df113650ab1744b9e90003c6c66bd831876f1d24ac",
+    "draft": "art/drafts/shaft.png",
+    "draftSha256": "de5e7d35e51a45508de3bce08df4667a378fe31b3d5be492ea4d4083efc12088"
+   }
+  },
+  {
+   "path": "img/tunnel.webp",
+   "kind": "background",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "0581e6eb05d11407675c9a509dba52ad46515e164666b185e4d04e5fc57d50c5",
+    "draft": "art/drafts/tunnel.png",
+    "draftSha256": "557bedce95cb6be756cc0583c6904a14367c5e539358470196edd9b8e5354972"
+   }
+  },
+  {
+   "path": "img/cover.webp",
+   "kind": "cover",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "be07c6662a9c22d821d7a404ac2cb973a2dd0d7871a6332840498fde545d2b68",
+    "draft": "art/drafts/cover.png",
+    "draftSha256": "e9f8639b4aff8a27407f2c2388d7474ee0a823ced7b36aceddfb3bf7ef268134"
+   }
+  },
+  {
+   "path": "audio/tap_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "dfc26d28caa4f42e1fb9bbf1268bc65fb19e3b6e7998fee90f9fb9db32e0e3eb"
+   }
+  },
+  {
+   "path": "audio/tap_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "0d6b909a2c6dd25993015af016943d058e908dbf80c84c2970d8ccae9cb74cb2"
+   }
+  },
+  {
+   "path": "audio/slide_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "6e6abe9b3cb55855234df9de9fa96fc0bafb46be7f45ab5e7103c37321a13323"
+   }
+  },
+  {
+   "path": "audio/slide_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "d0dcc3569ab12720da5142d817eb7f79d4874803f2e8d34a978155a7e2e7f287"
+   }
+  },
+  {
+   "path": "audio/slide_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "fcd6b33ef029c5ada96f4ee4c702d0b4014cf89ec4cee12e55900cd5aed9cbd2"
+   }
+  },
+  {
+   "path": "audio/back.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "27fa479dbdcdee963494cd7bfecd268677ff907400b11fbead578be120c3acb5"
+   }
+  },
+  {
+   "path": "audio/shine_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "d9fc87920289b6f32f3e9a6f448d794439d5960fbc8cd4b91f35d7d4fb8be6a5"
+   }
+  },
+  {
+   "path": "audio/shine_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "5d043ab4e260af2bee88bc85699d7d183847f9d28f30449e3ede24cb1bf23a62"
+   }
+  },
+  {
+   "path": "audio/shine_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "586fb947f17ff01ba79f649973e999a5441828629bbed3c84fb1dea1b35683cb"
+   }
+  },
+  {
+   "path": "audio/shine_v4.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "776f187c7e9f72b1069ebe5f01d393ddb47345114f23dd994bd735a564e791e5"
+   }
+  },
+  {
+   "path": "audio/shine_v5.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "21e2058057a79adb6718b92c8e0ac18f364adbfbdb7f698a9a2570cdac07f09a"
+   }
+  },
+  {
+   "path": "audio/land_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "1390f73f612524d3ed8d98987a3a723dab6d27221abfbbc6ff98484af3879e32"
+   }
+  },
+  {
+   "path": "audio/land_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "0d50812dc8e8657e982db02ae45981466db68159a8c1882b5fc6dc17e7e80f95"
+   }
+  },
+  {
+   "path": "audio/land_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "76ef8c4e4f581a3dc4b2ab79722795047aa6f5037958dbdd90e95b5a72205f5c"
+   }
+  },
+  {
+   "path": "audio/lit_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "eafd649d3954bc0e5b14eb9ed47ee4b16246cbd2520693313e879462ee43aca2"
+   }
+  },
+  {
+   "path": "audio/lit_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "1665112e8dd3944dc48633b65480cec6cd58c997d79540f9fa000ce227857ae0"
+   }
+  },
+  {
+   "path": "audio/lit_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "96976eb982b9431f44d2195e4f8edfdea2b9c5bf09e37e76bac1316e186d60a3"
+   }
+  },
+  {
+   "path": "audio/beam.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "8a6919b7e25dbe5baba8798212285145fd8a7ab00c8638f61972f3c04d8ed703"
+   }
+  },
+  {
+   "path": "audio/rule.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "5c1a995a12384deab7c2fcfdf1bb68e58a96813201eb6169df61448cddfca123"
+   }
+  },
+  {
+   "path": "audio/rumble.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "2bf54ae009844ff484f1ec961298e6da707a2098f7a189bcf664d61fae834e93"
+   }
+  },
+  {
+   "path": "audio/hop_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "2bff5f74725d222c8378aa36cb4ad968d0d2bd21b51ff265efb23df16e7c6b39"
+   }
+  },
+  {
+   "path": "audio/hop_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "b8a1fc54714a421e83ebef37791645d35f03f01aaf75700d4348a9e88383ad34"
+   }
+  },
+  {
+   "path": "audio/hop_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "6c57a7914364868bbac2e2e37ae0f1ed5cacc8be5081f175cdff68d86afb2b91"
+   }
+  },
+  {
+   "path": "audio/wood_v1.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "e8a88b701f383a68d880bf8a3725a247cfe973012fae9e1e9b9e9b1656265c49"
+   }
+  },
+  {
+   "path": "audio/wood_v2.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "98e290360dafc1258c99b881281529bab24f96e811611a8af9f7e8ba9d6d770f"
+   }
+  },
+  {
+   "path": "audio/wood_v3.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "31615b12be31dd6fda06448b8967f91835eb36b01d7fc6d3cc991a49bac6e454"
+   }
+  },
+  {
+   "path": "audio/wood_v4.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c26de55b498690471251ba3ea67df435c970e0209c75bd666d99c4402555ecc3"
+   }
+  },
+  {
+   "path": "audio/cart.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "46de7c5dc91d656059529cf30b51e9982568a356ed387caa1952e355bbebf0f6"
+   }
+  },
+  {
+   "path": "audio/vein.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "92339fcae3ccbf448bbc1098808acc40468c8407c83511b64e22bb7d3686353e"
+   }
+  },
+  {
+   "path": "audio/finale.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "28cffa6074e25ed19c860f094d2022aedff6b7fbb27604dd01e0692b772744aa"
+   }
+  },
+  {
+   "path": "audio/music.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "5c25ba4849365c0a66cc20ee6d0fa72c270f2375e6f9e21485280dab775e9d36"
+   }
+  },
+  {
+   "path": "audio/cave.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "generated",
+    "tool": "masal-sfx (audio/recipes.json)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "be12ddb31b6f9ef8e8eeed274286f14c9e51f47447beae9ac97a74670e894f2d"
+   }
+  },
+  {
+   "path": "engine/phaser.min.js",
+   "kind": "engine",
+   "source": {
+    "kind": "library",
+    "name": "Phaser 4.3.0 (açık kaynak motor; Phaser AE değil)",
+    "url": "https://github.com/phaserjs/phaser",
+    "license": "MIT",
+    "licenseFile": "engine/LICENSE.md",
+    "copyright": "© 2026 Richard Davey, Phaser Studio Inc.",
+    "at": "2026-12-24",
+    "sha256": "6b0258dbe3caae278134e43b08d69820a9723ab1ae82c4ac365d9b839ad3131c"
+   }
+  },
+  {
+   "path": "style-flat-vector/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "library",
+    "name": "Atkinson Hyperlegible Next",
+    "license": "OFL-1.1",
+    "licenseFile": "style-flat-vector/OFL.txt",
+    "at": "2026-12-24",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+   }
+  },
+  {
+   "path": "style-flat-vector/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "library",
+    "name": "Atkinson Hyperlegible Next",
+    "license": "OFL-1.1",
+    "licenseFile": "style-flat-vector/OFL.txt",
+    "at": "2026-12-24",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+   }
+  }
+ ],
+ "code": [
+  {
+   "name": "Phaser \"Match 3\" örneği (kod uyarlaması)",
+   "url": "https://github.com/phaserjs/examples",
+   "commit": "2053b039d78d13e71168b3be589287e5631adfe7",
+   "files": "public/src/games/match 3/{Board,Gem,MatchFinder,Preloader}.js",
+   "usedIn": [
+    "game/rules.js",
+    "game/view.js",
+    "game/main.js"
+   ],
+   "license": "MIT",
+   "copyright": "© Phaser Studio Inc.",
+   "note": "Yalnız kod. Örneğin görsel, ses, yazı tipi ve atlas dosyaları kullanılmadı."
+  }
+ ]
+}
