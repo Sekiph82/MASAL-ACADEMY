@@ -248,7 +248,17 @@ Fizik: v0=1,2; net kuvvet 0,16·F ivme; 0,3 sn işaretler (en çok 9); fren kesm
 - **Metin doğruluğu:** geri bildirimde dünyadaki nesnenin adı (`{obj}`: sandık/araba/alışveriş arabası/bisiklet); ters kuvvet koşu içinde yönü çevirirse "yavaşladı, durdu, geri döndü" (`…Back`); "Koşu bitti" paneli koşu bitince; "Doğru tahmin!" yalnız tahminli görevde. 168/169: ileri kuvvet arkadan itme, geri kuvvet "direnç" oku (çocuk çekmiyor).
 - **UI:** 1280×560 sınav iki sütun (Cevabı kaydet görünür); "Ece'yi izle" alt çubukta (sahnede kimseyi örtmez); asansör okları aynı noktadan ve tahtada.
 
-## Kontrol noktası — DURAKLATILDI (2026-12-20, sahip kararı)
-**Durum:** G6 tur 3 = 73/100 REVISE (K1 kritik). Tur 3 düzeltme listesinin 1–6. maddeleri yapıldı (adım 2e). Birim 44/44, precheck PASS 9 · WARN 2 · FAIL 0, tam e2e iki profil 14/14 (58,6 dk). **G6 tur 4 incelemesi yapılmadı** (sahip duraklattı).
-**Açık:** (1) bağımsız G6 tur 4 (eşik ≥80, her ölçüt ≥3, kritik hata yok); (2) SM-X810 gerçek cihaz FPS/dokunma; (3) gerçek öğrenci/öğretmen oynanışı; (4) `game/` → `game-v2/` giriş değişimi sahip onayı; (5) meydan okumaların L22/L24–L29'a yayılması (isteğe bağlı); (6) L25 tezgâh kutuları sandığı kısmen örtüyor (küçük).
-**Devam etmek için:** `node games/grade-06/G06-02-04/tools/serve-v2.mjs <port>`; birim `npx vitest run tests/unit/games/G06-02-04-v2.test.ts`; e2e `npx playwright test -c games/grade-06/G06-02-04/qa/playwright-v2.config.ts --workers=1` (~1 saat); precheck ayna (scratchpad pcroot, `game-v2` → `game` kopyası). Sonra masal-fun-review ile tur 4; ≥80 ise cilalamayı bırak, kalanları buraya yaz.
+## Aşama 2 — adım 2f (G6 tur 4 düzeltmeleri, 2026-12-24)
+Kaynak: `reports/reviews/G06-02-04-v2-g6-full-r4-2026-12-24.md` (67/100, beş kritik).
+- **K1:** kutlama kamerası her oyuna dönüşte kapanır (Baştan oyna, önerilen seviye, harita, kayıttan devam); fazla kupalar kalkar. E2E: bitiş → Baştan oyna sonrası pist noktaları temiz açılıştakiyle aynı ekran yerinde.
+- **K2:** bitiş ustalığı sınav dışındaki BÜTÜN seviyelerden hesaplanır (`endRun`). Beş ayrı bitiş metni; önerilen seviyeye giden düğme, harita ve "Sınavı yeniden çöz" (farklı sorular).
+- **K3:** "bileşke cetveli" kaldırıldı (adım 2e'deki meydan okuma tarifi geçersiz). Altı farklı meydan okuma: L18 kadro kur (sandık kıpırdamasın), L19 fener ritmi (hız sabit), L20 sandık yarışı (en küçük büyük bileşke), L21 iz dedektifi (izden kuvvet planı), L22 park et (gerçekten dur), L23 dön ve park et. "Dur" diyen her görevde son hız 0 ve bileşke 0'dır (birim testi). 134 metni kesme çentiğine göre ayrılır.
+- **K4:** `{r}` dolduruldu; dengede "yerinden kıpırdamadı". Bütün akışı (doğru + rastgele yanlış) gezen yer tutucu testi var.
+- **K5:** iddia, yöntem ve kart seçenekleri tohum + görev + yuva ile karışır (`R.order`); iddia uzunlukları dengelendi; sıra ve uzunluk için birim testi var.
+- **Tekrar azaltma:** L23'te bayrak yerine iz kartı (tahmin izi pistte sarı, gerçek iz koyu); 171'de seçilen motor vinçte yükü gerçekten kaldırır ya da kaldıramaz; L24'te 144 ve 146 hipotezi kurulduktan sonra pistte sınanır; L25 parçaları ve rozetleri araçtaki yerine takılır.
+- **Metin/UI:** iç kodlar (L22, soru numarası) yok; "sağa/sola doğru N"; 1280×560 sınav kartı tam görünür; kart rıhtımı izleri örtmez; vinçte tuşlar solda, etiketler açık; oyuncuların altında takım rengi halkası.
+
+## Kontrol noktası (2026-12-24)
+**Durum:** tur 4 bulguları işlendi; bağımsız tur 5 puanı YOK. Kanıt sayıları commit mesajlarında ve `reports/evidence/`.
+**Açık:** (1) bağımsız G6 tur 5; (2) SM-X810 gerçek cihaz; (3) gerçek öğrenci/öğretmen; (4) `game/` → `game-v2/` giriş değişimi sahip onayı; (5) ses kulakla değerlendirilmedi; (6) L27 rapor ve V diyagramı hâlâ tahtada kart yerleştirme.
+**Devam etmek için:** `node games/grade-06/G06-02-04/tools/serve-v2.mjs <port>`; birim `npx vitest run tests/unit/games/G06-02-04-v2.test.ts`; e2e `npx playwright test -c games/grade-06/G06-02-04/qa/playwright-v2.config.ts --workers=1` (~1 saat); precheck ayna (scratchpad pcroot, `game-v2` → `game` kopyası). Sonra masal-fun-review ile tur 5; ≥80 ise cilalamayı bırak, kalanları buraya yaz.
