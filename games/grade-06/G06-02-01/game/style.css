@@ -84,3 +84,7 @@ body.ended #helm{bottom:14px}
 #paper .note{font-size:.86rem;color:#4b5d75}
 @media(max-height:700px){:root{--rack:78px}#rack .tool{min-height:64px;font-size:14px;gap:1px;padding:4px 2px}#rack svg{width:27px;height:27px}#rack{bottom:8px}.card i{width:46px;height:46px}.fact{margin-top:4px;font-size:.9rem}.row{padding:3px 0}
  #helm button{min-height:50px}}
+#steps{display:grid;gap:6px}#steps[hidden]{display:none}#steps div{padding:8px 12px;border-radius:12px;border:1px solid #36507c;color:#a9bfdf;font-size:max(16px,.9rem)}#steps .past{color:var(--cyan);border-color:#2c6f77}#steps .now{color:#092136;background:var(--gold);border-color:var(--gold)}
+#rack.call .tool{border-color:var(--gold);box-shadow:0 0 0 2px #ffc27088,0 5px 14px #03091577}
+#progress,#sector{letter-spacing:.02em;text-transform:none}#goal{font-size:1.16rem;line-height:1.32}
+@media(max-height:700px){#steps{gap:4px}#steps div{padding:4px 10px;font-size:15px}}

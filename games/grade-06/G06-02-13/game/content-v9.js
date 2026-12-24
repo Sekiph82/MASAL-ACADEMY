@@ -59,7 +59,7 @@ window.PALACE_TASKS = [
     "kind": "catch",
     "outcome": "G6-FEN-18",
     "name": "Kanıt defteri",
-    "goal": "Bu kez ayna dönük duruyor. Önce normali çiz, sonra kristali yerleştir. Pergelle ölçüp deftere yaz.",
+    "goal": "Bu kez ayna dönük duruyor. Önce normali çiz. Sonra gelen ışının açısını ölç ve kristali doğru yere götür.",
     "hint": "Aynanın altın çerçevesine bak. Normal o çerçeveye dik çıkar. Kristal, normalin öbür yanında aynı uzaklıkta durur.",
     "measure": true,
     "items": [

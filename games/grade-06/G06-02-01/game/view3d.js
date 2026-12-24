@@ -189,9 +189,9 @@ export async function create(box,reduced,layout,fail){
      const stops=s.order.map((_,n)=>arcs[n].clone().add(sun.position).add(V(-.6*scale,2.6*scale,-.5)));
      flight=new T.CatmullRomCurve3([shipStart,...stops,home.clone()]);start=time;
    }else if(k?.startsWith('tool-')&&s.prediction){measured=time;lead=0;gap=.25;}
-   if(k?.startsWith('body-')||k==='confirm'||k==='wire'||k==='edit'){
+   if(k?.startsWith('body-')||k==='confirm'){
      flight=null;start=time;shipStart=ship.position.clone();
-     destination=k.startsWith('body-')&&s.step!=='wire'&&!isMuseum()?+k.slice(5):null;
+     destination=k.startsWith('body-')&&!isMuseum()?+k.slice(5):null;
      if(!swap)from={};
    }
    if(k==='confirm'||k==='launch'||fresh){
@@ -233,8 +233,10 @@ export async function create(box,reduced,layout,fail){
    if(!still){time+=dt;mixer.update(dt);}
    const q=R.task(s),ids=s.done?P.map((_,i)=>i):s.order;
    const passed=s.step==='linked'||s.done,scanned=!!s.prediction,museum=isMuseum();
-   const live=s.step==='wire'?s.pair:passed&&!s.done?s.pair:q.group?s.route:s.step==='scan'||s.step==='plan'?[]:s.pair;
+   const live=passed&&!s.done?s.pair:q.group?s.route:s.step==='scan'||s.step==='plan'?[]:s.pair;
    if(s.done&&wide!==wideTo){wide=clamp(wide+Math.sign(wideTo-wide)*dt/1.8);spread();rails();}
+   // Işık saati gerçek süreye göre çalışır: ışık önce Güneş'e gerçekten yakın olana varır, öğrenci onu nereye koymuş olursa olsun.
+   const byLight=s.sensor==='distance'&&!s.done?ids.slice().sort((a,b)=>P[a].light-P[b].light):ids,true_=byLight.join()===ids.join();
    const reach=k=>still?1:clamp((time-measured-lead-k*gap)/.95);
    // Gentle push-in while the probes work.
    const run=flight?clamp((time-start)/4.4):1,near=flight&&!still?Math.sin(run*Math.PI):0;
@@ -247,7 +249,7 @@ export async function create(box,reduced,layout,fail){
    bodies.forEach((b,i)=>{
      const {o,ball,ring,halo}=b,slot=ids.indexOf(i);o.visible=halo.visible=slot>=0;marks[i].visible=false;
      if(slot<0)return;
-     const u=scanned&&!s.done?reach(slot):0;
+     const u=scanned&&!s.done?reach(byLight.indexOf(i)):0;
      let goal=sizes[i]*scale;
      if(s.done)goal=mini[i]*Math.min(1,scale)*lerp(1,i<4?.16:.42,wide);
      if(museum)goal=scale*(scanned&&s.sensor==='size'&&(u>0||still)?1.75*P[i].diameter/143000:.98);
@@ -268,7 +270,7 @@ export async function create(box,reduced,layout,fail){
      const mark=marks[i],paired=s.pair.includes(i),sel=s.selected===i||paired||!!q.group&&s.route.includes(i);
      if(!s.done&&sel){
        mark.visible=true;mark.position.copy(o.position);mark.position.y-=radius*(museum?.98:.78);mark.scale.setScalar(Math.max(radius,museum?.8*scale:0)*(1+.03*Math.sin(time*3)));
-       mark.material.color.set(paired&&s.step==='wire'?0xffc270:passed?0x58ffb9:0x5afcf4);
+       mark.material.color.set(passed?0x58ffb9:0x5afcf4);
      }
      if(!s.done)rig(slot,i,u,pos,radius,s.sensor);
      const [x,y]=project(o.position),r=Math.abs(project(o.position.clone().add(V(radius,0,0)))[0]-x);
@@ -277,7 +279,7 @@ export async function create(box,reduced,layout,fail){
    });
    if(s.done)rigs.forEach(r=>{[r.lander,r.orbit,r.scan,r.lamp,...r.radar,...r.dust].forEach(o=>o.visible=false);});
    // Light clock: one flash leaves the Sun and reaches the slots in turn.
-   wave.visible=scanned&&!s.done&&s.sensor==='distance'&&!still&&!museum;
+   wave.visible=scanned&&!s.done&&s.sensor==='distance'&&!still&&!museum&&true_;
    if(wave.visible){
      const v=time-measured-lead+.35,stop=[0,...arcs.slice(0,3).map(a=>a.length())],k=clamp(v/Math.max(gap,.25),0,3.6),n=Math.min(2,Math.floor(k));
      wave.visible=v>0&&k<3.6;wave.position.copy(sun.position);wave.scale.setScalar(Math.max(.1,lerp(stop[n],stop[n+1],k-n)));wave.material.opacity=.9*(1-clamp((k-3)/.6));
@@ -304,7 +306,7 @@ export async function create(box,reduced,layout,fail){
    const revise=scanned&&!passed&&(q.group?s.prediction.route.slice().sort().join()!==s.route.slice().sort().join():s.prediction.order.join()!==s.order.join());
    forecast.m.visible=revise;if(revise)forecast.draw(curve(q.group?s.prediction.route:s.prediction.order,.2));
    cable.m.visible=!s.done&&live.length>0;
-   if(cable.m.visible){cable.m.material.color.set(s.step==='wire'?0xffd27a:passed?0x7dffc4:0x7dffee);cable.draw(curve(live,.1),time*.7);}
+   if(cable.m.visible){cable.m.material.color.set(passed?0x7dffc4:0x7dffee);cable.draw(curve(live,.1),time*.7);}
    const u=still?1:clamp((time-flash)/1.9);
    pulse.visible=active&&u<1&&!s.err;
    if(pulse.visible){pulse.position.copy(s.done?sun.position:home);pulse.scale.setScalar(u*9+.1);pulse.material.opacity=.5*(1-u);}

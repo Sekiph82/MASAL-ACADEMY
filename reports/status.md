@@ -50,7 +50,7 @@
 - Gerçek telefon, SM-X810, öğrenci, öğretmen ve veli testi YAPILMADI.
 
 ### 2026-12-18 (devam) — MEB soruları, Geri döngüsü, Kuvvet denetimi
-- MEB ÖDSGM 6. sınıf beceri temelli testleri (2022-23, 43 test, 879 soru) sahip kararıyla eklendi. Görseller repo DIŞINDA (`../MEB-kaynak/sorular`), yalnız sınıf girişiyle `/meb/*` (Worker yetki kontrolü, noindex), kaynak ve hak sahibi her kartta yazılı. Oyun → ünite eşlemesi `giris/meb-eslesme.json`: G06-01-07 → MAT 2. ünite, G06-02-04 → FEN 3. ünite. Canlı: girişsiz `/meb/*` 401 doğrulandı; öğrenci hesabıyla canlı görüntüleme sahip tarafından denenmeli.
+- MEB ÖDSGM 6. sınıf beceri temelli testleri (2022-23, 43 test, 879 soru) sahip kararıyla eklendi. Görseller repo DIŞINDA (`yerel/MEB-kaynak/sorular`), yalnız sınıf girişiyle `/meb/*` (Worker yetki kontrolü, noindex), kaynak ve hak sahibi her kartta yazılı. Oyun → ünite eşlemesi `giris/meb-eslesme.json`: G06-01-07 → MAT 2. ünite, G06-02-04 → FEN 3. ünite. Canlı: girişsiz `/meb/*` 401 doğrulandı; öğrenci hesabıyla canlı görüntüleme sahip tarafından denenmeli.
 - Bilinen uyumsuzluk: MAT 2. ünite tam sayılar sorularını da içerir (Pizza yalnız kesirler); 2022-23 programı 2026-27 çıktılarıyla birebir değil.
 - Geri tuşu döngüsü: service worker `?oyun=` parametreli giriş sayfalarını index.html'e düşürüyordu; `ignoreURLParametersMatching` ile düzeltildi (yerel SW'li önizlemede doğrulandı).
 - Kuvvet Arenası "Bugünkü Görev" sayaçları kayda bağlandı (gün bazlı).

@@ -65,7 +65,6 @@ describe(id,()=>{
  it('çizilen ışın, yay ve etiket aynı hesaptan gelir',()=>{
   for(const li of [0,1,2,4,5]){
    const s=at(li);until(s,x=>x.li!==li||x.step==='observe');
-   if(s.measured===false&&s.step==='observe'&&R.task(s).measure){expect(R.figure(s).arcs.every((a:any)=>a.text===null)).toBe(true);until(s,x=>x.measured);}
    const f=R.figure(s);expect(f.beam.length).toBeGreaterThan(2);
    for(let i=0;i<f.arcs.length;i+=2){
     const [a,b]=[f.arcs[i],f.arcs[i+1]],p=f.beam.findIndex((x:any)=>x===a.at||Math.hypot(x[0]-a.at[0],x[1]-a.at[1])<1e-9);
@@ -96,7 +95,8 @@ describe(id,()=>{
  it('defter öğrencinin ölçümüdür, yanlış ölçüm yazılmaz',()=>{
   const s=at(1);until(s,x=>x.step==='gauge');go(s,'right','close');expect(s.step).toBe('gauge');expect(s.board).toEqual([]);
   expect(s.events[0].payload).toMatchObject({stepId:'measure',correct:false,errorCode:'E_ANGLE'});
-  until(s,x=>x.measured);expect(s.board).toHaveLength(1);
+  until(s,x=>x.measured);expect(s.step,'ölçüm cevaptan önce').toBe('trace');expect(s.board).toEqual([]);
+  until(s,x=>x.step==='observe');expect(s.err).toBeNull();expect(s.board).toHaveLength(1);expect(legal(s)).toContain('next');
  });
  it('yanılgılar ayrı ayrı tanınır',()=>{
   const check=(li:number,ti:number,setup:(s:any,q:any)=>void,code:string,submit='test')=>{

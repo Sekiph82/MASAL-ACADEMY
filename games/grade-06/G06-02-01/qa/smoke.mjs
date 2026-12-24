@@ -101,7 +101,7 @@ async function test(width,height,id,fallback=false){
  });
  await context.setOffline(true);
  const seen=new Set();let maxCalls=0,maxTriangles=0,steps=0;
- let swapped=false,wired=false;
+ let swapped=false;
  while(steps++<250){
    const [s,action,stats]=await page.evaluate(()=>{const s=__GA__.state();return [s,[...GAME_RULES.goodActions(s)][0],__VIEW3D__.stats()];});
    if(s.done)break;
@@ -112,20 +112,17 @@ async function test(width,height,id,fallback=false){
      seen.add(s.li+':'+s.step);
      if(s.li===1&&s.step==='linked')await shot('04-online');
      if(s.li===3&&s.step==='plan')await shot('05-swap');
-     if(s.li===5&&s.step==='wire'){await settle(1400);await shot('06-museum');}
+     if(s.li===5&&s.step==='scan'){await settle(1400);await shot('06-museum');}
      if(s.li===6&&s.step==='paper')await shot('07-exam');
    }
-   if(!wired&&s.step==='wire'&&action.startsWith('body-')){
-     const p=+action.slice(5),q=s.order.find(i=>!s.route.includes(i));await drag(p,q);
-     assert.equal((await read()).pair.length,2);wired=true;
-   }else if(!swapped&&s.li===3&&action.startsWith('body-')){
+   if(!swapped&&s.li===3&&action.startsWith('body-')){
      await drag(s.order[0],s.order[1]);assert((await read()).moved);swapped=true;
    }else await tap(action);
    const after=await read();if(s.order.join()!==after.order.join())await settle(720);assert(after.turn>s.turn,'touch '+action+' on '+s.queue[s.ti]);
  }
  const final=await read();
  assert(final.done);assert(final.mastery['G06-02-01-L05']);assert.equal(final.network.length,8);
- assert(maxCalls<=150);assert.equal(decoded,12);assert(wired&&swapped);
+ assert(maxCalls<=150);assert.equal(decoded,12);assert(swapped);
  await settle(850);await shot('08-final');assert(!await page.getByText('Last five games').isVisible());
  const finalStats=await page.evaluate(()=>__VIEW3D__.stats());maxCalls=Math.max(maxCalls,finalStats.calls);maxTriangles=Math.max(maxTriangles,finalStats.triangles);assert(maxCalls<=150&&maxTriangles<=150000);
  const result={id,width,height,dpr:2,loadMs,soundStarts,mutedStarts:0,maxCalls,maxTriangles,decoded,steps,visits:final.records.map(r=>r.id),mastery:final.mastery,offlineReload:true,restore:true,rotate:true,pinch:true,mute:true};

@@ -88,7 +88,7 @@ describe('Uzay Kaptanı',()=>{
    const s=start(1);R.apply(s,{id:'launch'});expect(s.prediction).toBeNull();
    move(s,'body-1');move(s,'body-0');move(s,'tool-moon');move(s,'launch');
    expect(s.err).toBeNull();move(s,'body-1');expect(s.prediction.route).toEqual([1,0]);move(s,'body-1');
-   move(s,'wire');move(s,'body-3');move(s,'body-1');move(s,'confirm');expect(s.step).toBe('linked');
+   expect(R.actions(s).map((a:any)=>a.id)).not.toContain('wire');move(s,'confirm');expect(s.step).toBe('linked');expect(s.pair).toEqual([0,3]);
  });
  it('detects each wrong product and schedules a fresh measurement',()=>{
    for(const [li,err] of [[1,'E_MOON'],[2,'E_RING'],[3,'E_DISTANCE'],[4,'E_SURFACE'],[5,'E_SIZE']] as const){
@@ -103,11 +103,10 @@ describe('Uzay Kaptanı',()=>{
      expect(data.tasks.find((v:any)=>v.id===replay.id).planets).not.toEqual(q.planets);
    }
  });
- it('rejects correct arrangement with irrelevant evidence or a same-group pair',()=>{
-   for(const code of ['E_METHOD','E_PAIR']){
+ it('rejects correct arrangement measured with an unrelated tool',()=>{
+   for(const code of ['E_METHOD']){
      const s=start(4);ready(s);
-     if(code==='E_METHOD'){move(s,'tool-ring');move(s,'launch');}
-     else {move(s,'launch');move(s,'wire');for(const i of s.route)move(s,'body-'+i);move(s,'confirm');}
+     move(s,'tool-ring');move(s,'launch');
      expect(s.err).toBe(code);expect(s.repair.levelId).toBe(manifest.errorToLevel[code]);
      until(s,x=>x.li===5);expect(s.mastery).toEqual({});
    }

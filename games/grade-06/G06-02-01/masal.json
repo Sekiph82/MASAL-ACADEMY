@@ -28,8 +28,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     },
     {
@@ -45,8 +44,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     },
     {
@@ -62,8 +60,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     },
     {
@@ -80,8 +77,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     },
     {
@@ -98,8 +94,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     },
     {
@@ -116,8 +111,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     },
     {
@@ -134,8 +128,7 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD",
-        "E_PAIR"
+        "E_METHOD"
       ]
     }
   ],
@@ -145,8 +138,7 @@
     "E_RING": "G06-02-01-L03",
     "E_DISTANCE": "G06-02-01-L04",
     "E_SIZE": "G06-02-01-L04",
-    "E_METHOD": "G06-02-01-L01",
-    "E_PAIR": "G06-02-01-L02"
+    "E_METHOD": "G06-02-01-L01"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

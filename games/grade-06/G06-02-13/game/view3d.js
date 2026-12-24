@@ -174,7 +174,7 @@ export async function create(host,reduced,lost){
  const times=pts=>{const t=[.15];for(let i=1;i<pts.length;i++)t.push(t[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])/SPEED);return t;};
  function update(s,f){
   cur=s;fig=f;dirty=true;const live=!!s.garden,q=kind(s),big=['lab','lens','foil'].includes(q.kind);
-  const shown=['observe','gauge'].includes(s.step),k=live?q.id+s.garden.lit:[q.id,shown?'o'+s.history.length:s.step,s.done].join();
+  const shown=s.step==='observe',k=live?q.id+s.garden.lit:[q.id,shown?'o'+s.history.length:s.step,s.done].join();
   if(k!==key){stamp=performance.now();key=k;}
   // Lâl, aynaların arkasında kalmayan boş köşede bekler.
   if(q.id!==spotKey){spotKey=q.id;const all=f.sockets.map(x=>x.at),gap=p=>Math.min(9,...all.map(a=>Math.abs(a[0]-p[0])+.4*Math.abs(a[1]-p[1])));spot=SPOTS.reduce((b,p)=>gap(p)>gap(b)+.3?p:b);}
@@ -218,7 +218,7 @@ export async function create(host,reduced,lost){
   if(!cur||paused||!w||!h||host.hidden||(!dirty&&(reduced.matches||now-prev<30)))return;
   const dt=Math.min(.08,(now-prev)/1000);prev=now;dirty=false;
   const s=cur,live=!!s.garden,done=s.done&&!live,still=reduced.matches,t=still?0:now*.001,age=still?9:(now-stamp)/1000,clamp=n=>Math.min(1,Math.max(0,n));
-  const shown=live||['observe','gauge'].includes(s.step)&&!s.done,ok=live?s.garden.lit:shown&&!s.err,arrive=live?0:route?route.t[route.t.length-1]:fig.foil?1.1:.5;
+  const shown=live||s.step==='observe'&&!s.done,ok=live?s.garden.lit:shown&&!s.err,arrive=live?0:route?route.t[route.t.length-1]:fig.foil?1.1:.5;
   const lift=done?1:ok?clamp((age-arrive-.15)/.8):0;
   leaf.position.y=lift*3.5;leaf.visible=lift<.98;doorGlow.visible=lift>.02;sunrise.visible=!lens.visible;sunrise.material.opacity=lift*(.6+.08*Math.cos(t*3));
   if(!still)stars.position.y=.22*Math.sin(t*.7);

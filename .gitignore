@@ -21,3 +21,6 @@ apps/academy/public/catalog.json
 reports/evidence/e2e-last.json
 
 qa-reports/
+
+# Yalnız bu bilgisayarda duran klasörler: MEB kaynakları (yayın hakkı MEB'de), yedekler, diğer git çalışma kopyaları
+/yerel/

@@ -97,3 +97,4 @@ body[data-step=foil] #card strong,body[data-step=lens] #card strong,body[data-st
 }
 @media(max-width:1000px){:root{font-size:15px}header{gap:6px}header button{padding:5px 9px}#trail{gap:6px}main{grid-template-columns:1fr 304px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
+#plot .tick{stroke:#5b6785;stroke-width:2}#plot .rim{fill:none;stroke:#9aa6c4;stroke-width:1.5}

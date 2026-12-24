@@ -6,7 +6,7 @@ Branch: `kuvvet-arenasi`. Lokal: `C:\Users\sekip\Desktop\MASAL-ACADEMY`. Platfor
 ## 1. Ana görev
 - Önceki (commit edilmemiş) v9 Kuvvet Arenası nihai tasarım değildir. Beş onaylı görsel esas alınarak baştan geliştirilir.
 - Eski koddan yalnız yeni tasarıma uygun, doğrulanmış, yeniden kullanılabilir bileşenler alınır.
-- Silmeden önce güvenli yerel yedek: `Desktop/MASAL-ACADEMY-backups/2026-12-15-kuvvet-v9-uncommitted/` + `git stash` (claude/development üzerinde).
+- Silmeden önce güvenli yerel yedek: `yerel/yedekler/2026-12-15-kuvvet-v9-uncommitted/` + `git stash` (claude/development üzerinde).
 
 ## 2–3. İçerik
 - `content/v9/science/force-arena/tasks.json`: 200 görev, 31 seviye, eksiksiz. Soru, cevap, öğrenme hedefi ve değerlendirme kriterleri korunur.

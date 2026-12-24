@@ -30,6 +30,9 @@ export default defineConfig({
       workbox: {
         // Oyun paketleri dahil tüm yerel dosyalar önbelleğe alınır; üçüncü taraf istek yok.
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json,ogg,mp3,woff2}'],
+        // Oyun listesi ve giriş sayfaları önce ağdan gelir, internet yoksa saklanan kopya açılır; yoksa öğrenci eski listeyi görüyordu.
+        globIgnores: ['catalog.json', 'giris/**/*.{html,js,css,json}'],
+        runtimeCaching: [{ urlPattern: /\/(catalog\.json|giris\/[^?]*\.(html|js|css|json)|giris\/)(\?.*)?$/, handler: 'NetworkFirst', options: { cacheName: 'era-guncel', networkTimeoutSeconds: 5, matchOptions: { ignoreSearch: true } } }],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/games\//],
         // ?oyun=… gibi parametreli giriş sayfaları önbellekte kendi dosyasıyla eşleşsin; yoksa index.html'e düşüp oyunu yeniden açıyordu (Geri döngüsü).

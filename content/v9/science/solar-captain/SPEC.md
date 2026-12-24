@@ -35,7 +35,6 @@ Tek macera kökü L01. Sözleşme için fazların ayrı girişleri aşağıda. V
 |E_DISTANCE|Işık daha yakına konan gezegene daha geç ulaşır. Çap uzaklık göstermez.|L04|
 |E_SIZE|Maketler gerçek boy oranına geçer. Uzaklık arttıkça gezegen büyümez.|L04|
 |E_METHOD|Yanlış araç kendi sonucunu gösterir. Sorulan özelliği ölçmeyen veri gerekçe olamaz.|L01|
-|E_PAIR|Aynı gruba dönen bağlantı. Ayırıcı iki kayıt gerekir.|L02|
 
 Hata anında yerinde onarım, ardından farklı üçlü ile tekrar ölçüm. Her hatalı veya yardımlı ana görev için farklı bir üçlüyle bir ek görev verilir. Onarım varyantı sonsuz tekrar üretmez. Hatalı veya yardımlı turda ustalık yok. Ustalık yalnız L05'te iki temiz görevle. İleri ölçümler ve gecikmeli tekrar öğretmen incelemesine açık.
 

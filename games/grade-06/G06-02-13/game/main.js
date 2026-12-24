@@ -54,7 +54,7 @@
   if(id){e.preventDefault();act(id);}
  });
  // --- metin
- const shown=s=>['observe','gauge'].includes(s.step);
+ const shown=s=>s.step==='observe';
  const travelling=()=>arriving&&performance.now()<arriving;
  function feedback(s,q){
   if(s.step==='gauge')return t(s.wrong.length?'gaugeMiss':'gauge');
@@ -63,7 +63,7 @@
   if(s.step==='observe'){
    if(travelling())return t('travel');
    if(s.err)return t(s.err);
-   if(q.kind==='catch'){const a=Math.round(Math.abs(O.wrap(q.src-q.nu)));return t(q.measure?(s.measured?'okNoted':'okMeasure'):q.claim?'okClaim':s.li===0&&s.ti===0?'okFirst':'okCatch',{a});}
+   if(q.kind==='catch'){const a=Math.round(Math.abs(O.wrap(q.src-q.nu)));return t(q.measure?'okNoted':q.claim?'okClaim':s.li===0&&s.ti===0?'okFirst':'okCatch',{a});}
    if(q.kind==='route')return t('okRoute',{a:R.result(s).hits.map(x=>Math.round(x.incoming)+'° = '+Math.round(x.outgoing)+'°').join(', ')});
    if(q.kind==='fix')return t('okFix');
    if(q.kind==='foil')return t(q.want?'okRough':'okSmooth');
@@ -103,9 +103,10 @@
   const v=q.angle,ln=(a,r,c,x='')=>{const [X,Y]=polar(a,r);return `<line x1="200" y1="188" x2="${X}" y2="${Y}" class="${c}" ${x}/>`;};
   const arc=(a,b,r)=>{const [x1,y1]=polar(a,r),[x2,y2]=polar(b,r);return `<path d="M${x1} ${y1}A${r} ${r} 0 0 ${b>a?1:0} ${x2} ${y2}" class="arc"/>`;};
   const hatch=Array.from({length:19},(_,i)=>`<line x1="${30+i*19}" y1="190" x2="${20+i*19}" y2="202" class="hatch"/>`).join('');
+  const ticks=Array.from({length:17},(_,i)=>{const a=-80+i*10,[x1,y1]=polar(a,150),[x2,y2]=polar(a,a%30?142:134);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="tick"/>`;}).join('')+`<path d="M50 188A150 150 0 0 1 350 188" class="rim"/>`;
   const [ax,ay]=polar(-v/2*(q.surface?0:1)-(q.surface?(90+v)/2:0),q.surface?74:88),[mx,my]=polar(-v,84);
   return `<svg id="plot" viewBox="0 0 400 208" role="img" aria-label="Düz ayna ve gelen ışın"><defs><marker id="tip" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#c2571b"/></marker><marker id="tip2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#6a3fb5"/></marker></defs>`+
-   `<line x1="24" y1="189" x2="376" y2="189" class="mirror"/>${hatch}`+(q.surface?'':ln(0,160,'norm')+`<text x="208" y="38">normal</text>`)+
+   `<line x1="24" y1="189" x2="376" y2="189" class="mirror"/>${hatch}${ticks}`+(q.surface?'':ln(0,160,'norm')+`<text x="208" y="38">normal</text>`)+
    ln(-v,172,'ray')+`<line x1="${polar(-v,96)[0]}" y1="${polar(-v,96)[1]}" x2="${mx}" y2="${my}" class="ray" marker-end="url(#tip)"/>`+(q.surface?arc(-90,-v,46):arc(-v,0,58))+`<text x="${ax}" y="${ay+6}" text-anchor="middle" class="deg">${q.surface?90-v:v}°</text>`+
    (s.touched?ln(s.trace,166,'mine','marker-end="url(#tip2)"'):`<text x="292" y="110" text-anchor="middle" class="ask">Buraya çiz</text>`)+'</svg>';
  }
@@ -148,13 +149,16 @@
    }
   }
   if(R.ranges[s.step]||s.step==='build'){
-   const g=el(dock,'div','','set'),pair={gauge:['Daralt','Aç'],bend:['İçe','Dışa'],crumple:['Düzleştir','Buruştur']}[s.step]||['◀ Sola','Sağa ▶'];
+   const g=el(dock,'div','','set'),pair={gauge:['Kapat','Aç'],bend:['İçe','Dışa'],crumple:['Düzleştir','Buruştur']}[s.step]||['◀ Sola','Sağa ▶'];
    ['left','right'].forEach((id,i)=>{const b=button(g,id,pair[i]);b.disabled=!legal.has(id);if(last==='wind'&&id==='right')b.dataset.gaPrompt=id;});
+  }
+  if(measurable(s,q)){
+   const b=el(dock,'button','📐 Açıölçer',tool?'picked':'nudge');b.id='protractor';b.setAttribute('aria-pressed',String(tool));
+   b.onclick=()=>{tool=!tool;try{localStorage.setItem('palace-tool',tool?'1':'0');}catch{}refresh();};
   }
   if(legal.has('walk'))button(dock,'walk',(s.step==='observe'?s.far!==q.far:s.far)?'Lâl yaklaşsın':'Lâl uzaklaşsın',s.step==='lab'&&!s.seen[1]?'nudge':'');
   const main={reason:['lock','Normali sabitle'],trace:['test','✦  Işığı yak'],build:['test','✦  Işığı yak'],crumple:['lock','Folyo hazır'],foil:['test','✦  Işığı yak'],bend:['lock','Biçimi seç'],lens:['test','Örtüyü kaldır'],lab:['test','Deftere yaz'],gauge:['close','Deftere yaz'],explain:['check','Lâl’e anlat'],draw:['check','Yanıtla'],quiz:['check','Yanıtla']}[s.step];
   if(main){const b=button(dock,main[0],main[1],'primary');b.disabled=!legal.has(main[0]);}
-  if(legal.has('measure'))button(dock,'measure','Açıları ölç','primary');
   const back=R.LEVELS.findIndex(l=>l.id===s.lastError?.levelId);
   if(legal.has('review'))button(dock,'review',s.step==='report'?'Eksiğimi çalış':'Şu salona dön: '+window.PALACE_TASKS[back].name,legal.has('repair')?'alt':'primary');
   if(legal.has('repair'))button(dock,'repair',['route','fix'].includes(q.kind)?'Aynaları düzelt':q.kind==='lab'?'Yeniden bak':'Yeni düzende dene','primary');
@@ -227,16 +231,44 @@
   w=host.clientWidth;h=host.clientHeight;if(!w||!h)return;
   const d=Math.min(devicePixelRatio,2);ink.width=w*d;ink.height=h*d;ctx.setTransform(d,0,0,d,0,0);view?.resize();placeHot();draw();
  }
+ // --- açıölçer: soru sorulurken açılır. Sıfırı normalde durur, iki yana 90 dereceye kadar sayar.
+ let tool=true;try{tool=localStorage.getItem('palace-tool')!=='0';}catch{}
+ const measurable=(s,q)=>!s.done&&(q.kind==='catch'&&['reason','gauge','trace'].includes(s.step)||s.step==='build'&&s.sel!=null&&s.set[s.sel]!=null);
+ function protractor(s,q){
+  const build=s.step==='build',at=build?q.sockets[s.sel]:R.PIVOT,zero=build?s.set[s.sel]:s.normal,r=build?2.1:2.7;
+  const P=(a,d)=>project(...(([x,z])=>[x,.12,z])(O.go(at,zero+a,d)));
+  const path=(d,a=-90,b=90)=>{for(let i=0;i<=36;i++)ctx.lineTo(...P(a+(b-a)*i/36,d));};
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();path(r);path(r*.62,90,-90);ctx.closePath();ctx.fillStyle='#f4f8ffd6';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#1b2550';ctx.stroke();
+  for(let a=-90;a<=90;a+=5){const big=a%30===0,mid=a%10===0;ctx.lineWidth=big?3:mid?2:1;ctx.beginPath();ctx.moveTo(...P(a,r));ctx.lineTo(...P(a,r*(big?.86:mid?.9:.94)));ctx.stroke();}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 15px Atkinson, sans-serif';ctx.fillStyle='#1b2550';
+  for(let a=-90;a<=90;a+=30)ctx.fillText(Math.abs(a)+'',...P(a*(Math.abs(a)===90?.93:.97),r*.74));
+  const chip=(a,text,c,d=r+.75)=>{const [x,y]=P(a,d);ctx.font='bold 18px Atkinson, sans-serif';const b=ctx.measureText(text).width+18,X=Math.max(b/2+6,Math.min(w-b/2-6,x)),Y=Math.max(22,Math.min(h-22,y));ctx.fillStyle='#131a3a';ctx.beginPath();ctx.roundRect(X-b/2,Y-16,b,32,10);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=c;ctx.fillText(text,X,Y+1);};
+  const off=a=>O.wrap(a-zero),deg=a=>Math.round(Math.abs(off(a)))+'°';
+  if(build){if(s.aim===s.sel&&Math.abs(off(O.bearing(at,q.lamp)))<=90)chip(off(O.bearing(at,q.lamp)),'Gelen '+deg(O.bearing(at,q.lamp)),C.gold);}
+  else if(s.step==='reason'){const side=Math.round(Math.abs(O.wrap(zero-(q.nu-90))));if(s.touched)chip(0,'Aynayla '+side+'° ve '+(180-side)+'°',C.mint,r+.9);}
+  else if(s.step==='gauge')chip(off(q.src)>0?s.probe:-s.probe,'Kol '+s.probe+'°','#ffffff');
+  else{chip(off(q.src),'Gelen '+deg(q.src),C.gold);if(s.touched)chip(off(s.trace),'Tahminin '+deg(s.trace),C.purple);}
+  ctx.restore();
+ }
+ let spin=0,seenAt='';
+ function follow(){
+  cancelAnimationFrame(spin);const s=K.S;if(garden||!s||!w||!tool||!measurable(s,R.task(s)))return;
+  const at=view?[project(0,0,0),project(3,0,0),project(0,0,3)].flat().map(v=>v.toFixed(1)).join():'';
+  if(view&&at!==seenAt){seenAt=at;ctx.clearRect(0,0,w,h);protractor(s,R.task(s));}
+  if(view)spin=requestAnimationFrame(follow);
+ }
  // --- 2D yedek: aynı çizim listesinin üstten görünüşü
  const flat=()=>Math.min(w/12.6,h/9);
  const project=(x,y,z)=>view?view.project(x,y,z):[w/2+x*flat(),h*.47+z*flat()-y*6];
  const floor=(x,y)=>view?view.pick(x,y):[(x-w/2)/flat(),(y-h*.47)/flat()];
  function draw(){
-  cancelAnimationFrame(anim);placeHot();if(view||!w||!K.S){ctx.clearRect(0,0,w||1,h||1);return;}
+  cancelAnimationFrame(anim);placeHot();if(view||!w||!K.S){ctx.clearRect(0,0,w||1,h||1);seenAt='';follow();return;}
   const s=garden?{step:'garden'}:K.S,q=garden?{kind:'garden'}:R.task(s),f=garden?R.gardenFigure(garden):R.figure(s),P=p=>project(p[0],0,p[1]),u=flat();ctx.clearRect(0,0,w,h);
   const line=(a,b,c,wd=3,dash=[])=>{ctx.strokeStyle=c;ctx.lineWidth=wd;ctx.setLineDash(dash);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...P(a));ctx.lineTo(...P(b));ctx.stroke();ctx.setLineDash([]);};
   const dot=(p,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(...P(p),r,0,7);ctx.fill();};
   const text=(p,x,c='#fff')=>{ctx.font='bold 18px Atkinson, sans-serif';ctx.textAlign='center';const [X,Y]=P(p),b=ctx.measureText(x).width+16;ctx.fillStyle='#131a3a';ctx.beginPath();ctx.roundRect(X-b/2,Y-15,b,30,9);ctx.fill();ctx.fillStyle=c;ctx.fillText(x,X,Y+6);};
+  if(!garden&&tool&&measurable(s,q))protractor(s,q);
   if(s.done){text([0,-1],'✦  Saray aydınlandı, kapı açık  ✦',C.gold);return;}
   if(['lab','lens'].includes(q.kind)){
    const form=q.kind==='lab'?q.form:s.bend,far=q.kind==='lab'?s.far:shown(s)?s.far!==q.far:q.far,m=R.image(form,far),on=q.kind==='lab'||shown(s);
@@ -294,7 +326,7 @@
    return;
   }
   const s=K.S,f=floor(...p);
-  if(g.what==='dial'){if(dist(f,R.PIVOT)<.5)return;const a=O.bearing(R.PIVOT,f);setValue(s.step==='gauge'?Math.abs(O.wrap(a-R.task(s).nu)):Math.abs(a)>120?0:a);}
+  if(g.what==='dial'){if(dist(f,R.PIVOT)<.5)return;const a=O.bearing(R.PIVOT,f);setValue(s.step==='gauge'?Math.abs(O.wrap(a-s.normal)):Math.abs(a)>120?0:a);}
   else if(g.what==='mirror'){
    if(s.sel!==g.i)act('pick-'+g.i);if(K.S.sel!==g.i)return;
    const at=R.task(K.S).sockets[g.i];if(g.moved&&dist(f,at)>.55){const a=O.bearing(at,f);if(Math.abs(a)<125)setValue(a);}
@@ -347,7 +379,7 @@
    else{
     $('sound').textContent='';
     if(last==='test')launch(s);
-    else{if(last!=='measure'&&s.step!=='observe')arriving=null;
+    else{if(s.step!=='observe')arriving=null;
      if(last==='close'||last==='check'&&s.li!==8)audio.play(s.wrong.length?'try-again':'unlock');else audio.play(s.done?'level-complete':['wind','walk'].includes(last)?'whoosh':'select');}
    }
   }else arriving=null;

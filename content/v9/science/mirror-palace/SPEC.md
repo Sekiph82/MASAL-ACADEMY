@@ -6,7 +6,7 @@
 | s. 127 | a | b | c | Sahnede toplanan kanıt |
 |---|---|---|---|---|
 | FB.6.4.1 · G6-FEN-17 | Farklı yüzeylerin yansıma özelliklerini tanımlar. | Gözlem verisi toplar ve kaydeder. | Düzgün ve dağınık yansımayı ayırt ederek yorumlar. | L04: folyoyu amaca göre hazırlama, görüntü ve ışın tahmini, folyoda kendi görüntüsünü gözleme, açıklama kartı. L09: yeni bağlamda iki seçim. |
-| FB.6.4.2 · G6-FEN-18 | Yansımaya ilişkin deney verisini kaydeder. | Veri setleri oluşturur. | Gelen ışın, yansıyan ışın ve normal ilişkisini kanıtla açıklar. | L01, L02 kristali yerleştirme, normali çizme, pergelle ölçüp deftere yazma, kuralı cümleyle kurma. L03, L05, L06 yol bulmacaları. L09 iki çizim ve sayı. |
+| FB.6.4.2 · G6-FEN-18 | Yansımaya ilişkin deney verisini kaydeder. | Veri setleri oluşturur. | Gelen ışın, yansıyan ışın ve normal ilişkisini kanıtla açıklar. | L01, L02 kristali yerleştirme, normali çizme, açıölçerle gelen açıyı ölçüp ışını tahmin etme, sonra lazerle sınayıp deftere yazma, kuralı cümleyle kurma. L03, L05, L06 yol bulmacaları. L09 iki çizim ve sayı. |
 | FB.6.4.3 · G6-FEN-19 | Ayna türlerini deneyerek tanımlar. | Özelliklere ilişkin verileri toplar ve kaydeder. | Günlük aynaları özelliklerine göre düz, çukur ve tümsek olarak yorumlar. | L07: Lâl zorunlu olarak yakına ve uzağa yürür, öğrenci boy ve duruşu deftere yazar. L08: kullanım amacına göre tür seçimi ve nitel tahmin. L09: yeni bağlam. |
 
 s. 128 düzgün ve buruşturulmuş folyo deneyini, tahmin–gözlem–açıklamayı destekler. s. 129 yön değiştirerek çizim ve açı tablosu oluşturmayı, üç aynayı yaklaştırıp uzaklaştırmayı önerir. Çukur aynada görüntünün boyu ve yönü uzaklığa bağlıdır. Tek uzak örnek bütün uzaklıklara genellenmez. Düz ayna görüntü boyunu korur, tümsek ayna düz ve küçük görüntü verir. Geniş alan, yakın inceleme ve boy aynası karşılaştırması nitel bir canlandırmadır. Ekran perspektifinden açı okunmaz. Pergel ve pano aynı yatay deney düzlemini kullanır.
@@ -20,7 +20,7 @@ Bütün ışınlar `game/optics.js` içinde vektörle hesaplanır: r = d − 2(d
 | Bölüm (SDK) | Eylem | Kabul |
 |---|---|---|
 | L01 Uyuyan kapı · model ×2 | Kristali rayda ışığın geleceği yere sürükle. İlkinde normal ve gelme açısı verilir, ikincide normali de öğrenci çizer. | Işın kristale çarpar. İz ve normal toleransı bir adım, 5°. |
-| L02 Kanıt defteri · guided ×2 | Dönük aynada normal, kristal, pergel ölçümü, deftere yazma, kural cümlesi. | Ölçüm tam olmalı. Yanlış ölçüm deftere yazılmaz. |
+| L02 Kanıt defteri · guided ×2 | Dönük aynada normal, gelen açıyı açıölçerle ölçme, yansıyan ışını çizme, lazerle sınama, kural cümlesi. | Ölçüm cevaptan önce yapılır, açıölçer cevap verirken açıktır. Yanlış ölçüm deftere yazılmaz. |
 | L03 Dönen kanat · partial ×2 | Aynayı çevir. Sonra sütunun kesmediği yuvayı ve fener yönünü de seç. | Hesaplanan ışın kristale ulaşır. Tek belirli yol istenmez. |
 | L04 Buruşan ayna · partial ×2 | Amaca göre folyoyu düz bırak ya da buruştur, görüntüyü ve ışınları önceden söyle. | Yüzey, görüntü ve ışın tahmini ayrı ayrı. |
 | L05 Lâl’in hatası · diagnostic ×2 | “Işık hep geri döner” iddiasını sına. İki aynalı düzende tek ayna çevirme hakkıyla yanlış aynayı bul. | İsabet. |

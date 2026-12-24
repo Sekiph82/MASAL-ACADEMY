@@ -105,7 +105,7 @@
  const shoot=(s,set,aim)=>O.trace(sceneOf(s,set,aim));
  const result=s=>O.trace(sceneOf(s));
 
- const ranges={trace:['trace',-85,85,5],reason:['normal',-85,85,5],crumple:['rough',0,2,1],bend:['bend',-1,1,1],gauge:['probe',0,85,5],draw:['trace',-85,85,5]};
+ const ranges={trace:['trace',-85,85,5],reason:['normal',-85,85,5],crumple:['rough',0,2,1],bend:['bend',-1,1,1],gauge:['probe',0,175,5],draw:['trace',-85,85,5]};
  const nextStep={reason:'trace',crumple:'foil',bend:'lens'};
  function actions(s){
   if(s.done)return [];
@@ -127,7 +127,7 @@
    if(Object.keys(s.set).length===q.budget)ids.push('test');
   }
   else if(s.step==='lab'){pads();ids.push('walk');if([0,1,2,3].every(k=>s.pick[k]!=null))ids.push('test');}
-  else if(s.step==='gauge')ids.push('close');
+  else if(s.step==='gauge')ids.push('back','close');
   else if(s.step==='explain'||s.step==='quiz'){pads();if(filled(s))ids.push('check');}
   else if(s.step==='draw'){
    if(s.input.length<2)for(let i=0;i<10;i++)ids.push('key-'+i);
@@ -138,11 +138,11 @@
    if(s.err){
     if(s.miss<3||!isIndep(s))ids.push('repair');
     if(isIndep(s))ids.push('review');
-   }else ids.push(q.measure&&!s.measured?'measure':'next');
+   }else ids.push('next');
    if(['lens','foil'].includes(q.kind)&&!s.err&&q.kind==='lens')ids.push('walk');
   }
   else if(s.step==='report'){if(s.results.some(r=>r.err)){ids.push('review');if(s.tries>0)ids.push('next');}else ids.push('next');}
-  if(['reason','trace','crumple','foil','build','lab','bend','lens'].includes(s.step)&&s.li>0&&!s.help)ids.push('hint');
+  if(['reason','gauge','trace','crumple','foil','build','lab','bend','lens'].includes(s.step)&&s.li>0&&!s.help)ids.push('hint');
   return [...ids.map(id=>({id,type:id.split('-')[0]})),{id:'listen',idle:true}];
  }
  const near=(a,b,t=5)=>Math.abs(O.wrap(a-b))<=t;
@@ -180,10 +180,13 @@
   s.history.push({id:q.id+(exp?'-Y':''),kind:q.kind,err:s.err,help:s.help,values:ev.map(e=>String(e[1]))});
   s.history=s.history.slice(-40);
  }
+ // Ölçüm cevaptan önce yapılır: gelen ışının, öğrencinin çizdiği normalle açısı.
+ const measured=s=>Math.round(Math.abs(O.wrap(task(s).src-s.normal)));
  function test(s){
   const q=task(s);judge(s);
   if(q.kind==='route'||q.kind==='fix')s.ghost=null;
   if(q.kind==='lab'){if(!s.err)s.lab[q.form]={...s.pick};}
+  if(q.measure&&!s.err){const a=measured(s);s.board.push({incoming:a,outgoing:a});s.board=s.board.slice(-4);}
   s.step='observe';
  }
  function check(s){
@@ -243,10 +246,10 @@
    else{const [key,min,max,inc]=ranges[s.step];s[key]=Math.max(min,Math.min(max,s[key]+inc*d));}
    s.touched=true;
   }
-  else if(id==='lock'){s.step=nextStep[s.step];s.touched=false;s.pick={};}
+  else if(id==='lock'){const m=s.step==='reason'&&q.measure;s.step=m?'gauge':nextStep[s.step];s.touched=false;s.pick={};if(m)s.probe=0;}
   else if(id==='back'){
    if(s.step==='build'){s.set={...q.start};s.moved=null;}
-   else s.step={trace:'reason',foil:'crumple',lens:'bend'}[s.step];
+   else{s.step={trace:'reason',gauge:'reason',foil:'crumple',lens:'bend'}[s.step];s.measured=false;s.wrong=[];}
    s.touched=true;
   }
   else if(id.startsWith('pick-')){
@@ -259,11 +262,10 @@
   else if(id.startsWith('aim-'))s.aim=n;
   else if(id==='test')test(s);
   else if(id==='check')check(s);
-  else if(id==='measure'){s.step='gauge';s.probe=0;}
   else if(id==='close'){
-   const real=Math.round(Math.abs(O.wrap(q.src-q.nu)));
+   const real=measured(s);
    event(s,'attempt',{taskId:q.id,stepId:'measure',response:s.probe+'°',correct:s.probe===real,errorCode:s.probe===real?null:'E_ANGLE',hintLevel:s.hint});
-   if(s.probe===real){s.board.push({incoming:s.probe,outgoing:s.probe});s.board=s.board.slice(-4);s.measured=true;s.step='observe';s.wrong=[];}
+   if(s.probe===real){s.measured=true;s.touched=false;s.step='trace';s.wrong=[];}
    else{s.wrong=[0];s.dirty=s.tainted=true;}
   }
   else if(id==='walk'){s.far=!s.far;s.seen[+s.far]=true;}
@@ -283,7 +285,7 @@
   const toward=(v,g)=>v<g?'right':'left',can=id=>actions(s).some(a=>a.id===id);
   const choose=()=>{const rows=slots(s);for(const [i,r] of rows.entries()){const k=slotKey(r,i);if(s.pick[k]!==r.good)return 'c'+k+'-'+r.good;}return null;};
   if(s.step==='intro')return 'wind';
-  if(s.step==='observe')return s.err?(can('repair')?'repair':'review'):q.measure&&!s.measured?'measure':'next';
+  if(s.step==='observe')return s.err?(can('repair')?'repair':'review'):'next';
   if(s.step==='report')return can('review')?'review':'next';
   if(s.step==='explain'||s.step==='quiz')return choose()||'check';
   if(s.step==='foil'||s.step==='lens'){if(s.step==='foil'&&s.rough!==q.want||s.step==='lens'&&s.bend!==q.form)return 'back';return choose()||'test';}
@@ -308,7 +310,7 @@
    const g=String(q.angle);if(s.input!==g)return g.startsWith(s.input)?'key-'+g[s.input.length]:'key-del';
    return 'check';
   }
-  const v=s[ranges[s.step][0]],goal={trace:O.reflect(q.src??0,q.nu??0),reason:q.nu,crumple:q.want,bend:q.form,gauge:Math.round(Math.abs(O.wrap(q.src-q.nu)))}[s.step];
+  const v=s[ranges[s.step][0]],goal={trace:O.reflect(q.src??0,q.nu??0),reason:q.nu,crumple:q.want,bend:q.form,gauge:measured(s)}[s.step];
   if(v!==goal)return toward(v,goal);
   const done={trace:'test',gauge:'close'}[s.step]||'lock';
   return can(done)?done:can('right')?'right':'left';
@@ -322,7 +324,7 @@
  function figure(s){
   const f={lamp:null,mirrors:[],sockets:[],pillars:[],gem:null,rail:null,beam:null,lines:[],arcs:[],labels:[],lit:false};
   if(s.done)return f;
-  const q=task(s),obs=['observe','gauge'].includes(s.step),gauge=s.step==='gauge';
+  const q=task(s),obs=s.step==='observe';
   if(q.kind==='foil'){
    f.lamp=O.go([0,-1.75],FOIL_LAMP,5);
    const side=O.dir(FOIL_LAMP+90),nus=foilNormals(s.rough);
@@ -341,10 +343,11 @@
    const v=(a,d)=>O.go(PIVOT,a,d);
    if(s.step!=='intro'&&!obs)f.lines.push({a:sc.lamp,b:PIVOT,c:'aim'});
    if(q.given||s.step!=='intro'&&(s.step!=='reason'||s.touched))f.lines.push({a:PIVOT,b:v(s.normal,3.3),c:q.given?'normal':'mine'});
+   if(s.step==='gauge')f.lines.push({a:PIVOT,b:v(s.normal+Math.sign(O.wrap(q.src-s.normal)||1)*s.probe,3.6),c:'arm'});
    if(q.claim)f.lines.push({a:PIVOT,b:v(q.src,RAIL),c:'claim'});
    if(!obs&&s.step==='trace'&&s.touched)f.lines.push({a:PIVOT,b:v(s.trace,RAIL-.5),c:'ghost'});
    if(obs&&!near(s.trace,O.reflect(q.src,q.nu)))f.lines.push({a:PIVOT,b:v(s.trace,RAIL-.5),c:'ghost'});
-   if(q.given&&!obs)f.arcs.push({at:PIVOT,from:q.nu,to:q.src,r:1.75,c:'gold',text:Math.round(Math.abs(O.wrap(q.src-q.nu)))+'°'});
+   if(q.given&&!obs)f.arcs.push({at:PIVOT,from:q.nu,to:q.src,r:1.75,c:'gold',text:null});
   }else{
    f.sockets=q.sockets.map((at,i)=>({at,i}));
    f.mirrors=Object.keys(s.set).map(i=>({at:q.sockets[i],nu:s.set[i],i:+i,sel:s.step==='build'&&s.sel===+i,knob:true}));
@@ -355,10 +358,9 @@
    f.beam=r.points;f.end=r.end;
    for(const h of r.hits){
     if(q.kind!=='catch'||!q.given)f.lines.push({a:h.at,b:O.go(h.at,h.nu,q.kind==='catch'?3.3:1.9),c:'normal'});
-    const text=q.measure&&!s.measured?null:Math.round(h.incoming)+'°',text2=text&&Math.round(h.outgoing)+'°',R0=q.kind==='catch'?1.75:1.15;
-    if(!gauge){f.arcs.push({at:h.at,from:h.nu,to:h.from,r:R0,c:'gold',text});f.arcs.push({at:h.at,from:h.nu,to:h.to,r:R0,c:'mint',text:text2});}
+    const text=Math.round(h.incoming)+'°',text2=Math.round(h.outgoing)+'°',R0=q.kind==='catch'?1.75:1.15;
+    f.arcs.push({at:h.at,from:h.nu,to:h.from,r:R0,c:'gold',text});f.arcs.push({at:h.at,from:h.nu,to:h.to,r:R0,c:'mint',text:text2});
    }
-   if(gauge)for(const k of [-1,1])f.lines.push({a:PIVOT,b:O.go(PIVOT,q.nu+k*s.probe,3.6),c:'arm'});
   }
   return f;
  }
@@ -403,7 +405,7 @@
  window.GAME_RULES={GARDEN,garden,gardenLit,gardenTrace,gardenFigure,VIEWER,LEVELS,ERROR_TO_LEVEL,PIVOT,RAIL,ranges,image,slots,slotKey,order,filled,task,item,variants,sceneOf,result,evidence,figure,foilNormals,FOIL_LAMP,init,actions,apply,phase,level,jumpTo,solve,expected,isIndep,
   step:s=>({kind:s.step}),stage:s=>level(s).phase,status:s=>s.done?'won':'playing',progress:s=>s.done?1:((s.ret?s.ret.li:s.li)+(s.ret?0:s.ti/level(s).count))/LEVELS.length,
   goodActions:s=>s.done?new Set():new Set([expected(s)]),tags(s,a){
-   if(s.done||a.idle||['hint','back','walk','repair','measure','review','next'].includes(a.id))return [];
+   if(s.done||a.idle||['hint','back','walk','repair','review','next'].includes(a.id))return [];
    const ok=['check','test'].includes(a.id)?evidence(s).every(e=>!e[2]):a.id===expected(s);
    return ['K'+(Number(task(s).outcome.slice(-2))-16)+':'+(ok?'follow':'violate')];
   }};

@@ -37,11 +37,8 @@
    if(q.group)return q.planets.every(p=>s.route.includes(p)===q.answer.includes(p));
    return s.order.every((p,i)=>p===q.answer[i]);
  }
- function pairValid(s){
-   const q=task(s),[a,b]=s.pair;
-   return s.pair.length===2&&(q.group?q.answer.includes(a)!==q.answer.includes(b):
-     [a,b].includes(q.answer[0])&&[a,b].includes(q.answer[2]));
- }
+ // Doğru cevaptan sonra yan yana gösterilen iki gezegen: gruptan biriyle dışından biri ya da sıranın iki ucu.
+ const contrast=q=>q.group?[q.answer[0],q.planets.find(p=>!q.answer.includes(p))]:[q.answer[0],q.answer[2]];
  function check(s,stepId,response,code){
    emit(s,'attempt',{taskId:task(s).id,stepId,response:String(response),correct:!code,errorCode:code||null,hintLevel:s.hint});
    if(code){
@@ -55,7 +52,6 @@
    // An unrelated tool cannot confirm or refute the claim, so it is reported first.
    check(s,prefix+'method',s.sensor,s.sensor===q.metric?null:'E_METHOD');
    check(s,prefix+'model',(q.group?s.route:s.order).join('.'),outcome(s)?null:'E_'+q.metric.toUpperCase());
-   if(!predict&&!exam(s))check(s,'proof-pair',s.pair.join('.'),pairValid(s)?null:'E_PAIR');
    if(s.err&&!exam(s))s.hint=Math.max(s.hint,1);
  }
  function actions(s){
@@ -67,10 +63,9 @@
    else {
      for(const m of metrics)if(m!==s.sensor)ids.push('tool-'+m);
      for(const p of s.order)ids.push('body-'+p);
-     if(s.step==='scan'||s.step==='wire')ids.push(s.step==='wire'?'edit':'wire');
      const ready=s.sensor&&(q.group?s.route.length:s.moved)&&s.selected===null;
      if(ready&&s.step==='plan')ids.push('launch');
-     if(ready&&(exam(s)||s.step==='wire'&&s.pair.length===2))ids.push('confirm');
+     if(ready&&(exam(s)||s.step==='scan'))ids.push('confirm');
      if(!s.help&&s.li<4)ids.push('hint');
    }
    return [...ids.map(id=>({id,type:id.split('-')[0]})),{id:'listen',idle:true}];
@@ -106,15 +101,9 @@
      s.sensor=k.slice(5);
      s.pair=[];s.err=null;return;
    }
-   if(k==='edit'||k==='wire'){
-     s.selected=null;s.pair=[];s.err=null;s.step=k==='edit'?'scan':'wire';return;
-   }
    if(k.startsWith('body-')){
      const p=Number(k.slice(5));s.err=null;
-     if(s.step==='wire'){
-       if(s.pair.includes(p))s.pair=s.pair.filter(x=>x!==p);
-       else s.pair=s.pair.length===2?[p]:[...s.pair,p];
-     }else if(q.group){
+     if(q.group){
        if(s.route.includes(p))s.route=s.route.filter(x=>x!==p);else s.route.push(p);
      }else if(s.selected===null)s.selected=p;
      else {
@@ -128,19 +117,18 @@
      assess(s,true);
      s.prediction={order:s.order.slice(),route:s.route.slice(),sensor:s.sensor,error:s.err};
      s.step='scan';
-     if(s.li===0)s.pair=[3,4];
    }
    if(k==='confirm'){
      assess(s,false);s.attempted=true;
      if(!s.err){
-       s.step='linked';
+       s.step='linked';s.pair=contrast(q);
        if(!exam(s)){
          // Each repaired relay adds one planet to the captain's log.
          s.find=q.planets.find(p=>!s.log.includes(p))??q.planets[0];
          if(!s.log.includes(s.find))s.log.push(s.find);
        }
      }
-     else if(!exam(s)){s.pair=[];s.step=s.err==='E_PAIR'?'wire':'scan';}
+     else if(!exam(s)){s.pair=[];s.step='scan';}
    }
  }
  // What the instruments showed about the first planet (or pair) that contradicts the model.
@@ -160,17 +148,11 @@
    if(s.li===0)return s.step==='plan'?'launch':'confirm';
    const q=task(s);
    if(s.sensor!==q.metric)return 'tool-'+q.metric;
-   if(s.step==='wire'){
-     if(!outcome(s))return 'edit';
-     if(pairValid(s))return 'confirm';
-     const want=q.group?[q.answer[0],s.order.find(p=>!q.answer.includes(p))]:[q.answer[0],q.answer[2]];
-     return 'body-'+(s.pair.find(p=>!want.includes(p))??want.find(p=>!s.pair.includes(p)));
-   }
    if(!q.group&&s.selected!==null){
      const p=s.selected; return 'body-'+s.order[q.answer.indexOf(p)];
    }
    if(!outcome(s))return 'body-'+(q.group?s.order.find(p=>q.answer.includes(p)!==s.route.includes(p)):s.order.find((p,i)=>p!==q.answer[i]));
-   return exam(s)?'confirm':s.step==='plan'?'launch':'wire';
+   return !exam(s)&&s.step==='plan'?'launch':'confirm';
  }
  function solve(state){
    const s=clone(state),route=[];
@@ -181,19 +163,18 @@
  function tags(s,a){
    if(a.idle||a.id==='hint')return [];
    const q=task(s),k=a.id;
-   const key=k.startsWith('tool-')||s.step==='wire'?3:q.group?1:2;
+   const key=k.startsWith('tool-')?3:q.group?1:2;
    let ok=k===expected(s);
-   if(k==='launch'||k==='confirm')ok=outcome(s)&&s.sensor===q.metric&&(k==='launch'||exam(s)||pairValid(s));
+   if(k==='launch'||k==='confirm')ok=outcome(s)&&s.sensor===q.metric;
    if(k.startsWith('body-')){
      const p=+k.slice(5);
-     if(s.step==='wire')ok=s.pair.length===0?(q.group||p!==q.answer[1]):pairValid({...s,pair:[s.pair[0],p]});
-     else if(q.group)ok=s.route.includes(p)!==q.answer.includes(p);
+     if(q.group)ok=s.route.includes(p)!==q.answer.includes(p);
      else if(s.selected===null)ok=q.answer.indexOf(p)!==s.order.indexOf(p);
      else ok=s.order.indexOf(p)===q.answer.indexOf(s.selected)||s.order.indexOf(s.selected)===q.answer.indexOf(p);
    }
    return ['K'+key+':'+(ok?'follow':'violate')];
  }
- window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,pairValid,clue,
+ window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
    goodActions:s=>new Set([expected(s)]),status:s=>s.done?'won':'playing',
    step:s=>({kind:s.step+(task(s).group?'-route':'-swap')}),
    progress:s=>s.done?1:(s.li+(s.ti+(s.step==='linked'?1:s.prediction?.5:0))/s.queue.length)/LEVELS.length};
