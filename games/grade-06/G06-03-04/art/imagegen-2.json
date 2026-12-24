@@ -1,0 +1,29 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-04/art/drafts",
+ "max_jobs": 20,
+ "jobs": [
+  {
+   "name": "harita.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Use the attached picture only as a style reference. High three-quarter bird view of one charming town quarter on a green island hill, 1536x1024, one winding cream-coloured path connects five clearly separate places from lower left to upper right: 1 lower left a small garden with a giant basil pot and a tiny watering robot arm; 2 left of centre a market stand with a kilim awning next to a low house with tiled roof; 3 centre a water wheel made of colourful bottle caps on a stream; 4 right of centre a tall wooden insect hotel in a green garden; 5 upper right a hill with a round observatory and a big telescope with lanterns. Lots of small delightful details, trees, tiny houses, sea around. No people. Each place is well separated from the others. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  },
+  {
+   "name": "kisiler.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Use the attached picture only as a style reference. Character sheet, 1536x1024, exactly eight full-body figures in two rows of four, equal size cells. Pure flat magenta background #FF00FF everywhere, no shadows on the background, generous empty magenta space between the figures, nothing touches or overlaps. Row one: the same cute guest robot four times: a rounded cream-and-turquoise robot with a big screen face showing simple eyes, a small saffron antenna and short legs; poses: 1 standing friendly and waving; 2 confused, scratching its head, tilted, eyes as spirals; 3 jumping with joy, arms up; 4 pointing to the right. Row two: 5 the same robot thinking with a hand on its chin; 6 a small cheeky plum-coloured propeller drone with a painter brush and glitter; 7 a kind woman engineer, about forty, with short dark hair, terracotta vest, tool belt and rolled sleeves, explaining with an open hand; 8 the same woman smiling with a thumbs up. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  },
+  {
+   "name": "nesneler.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Use the attached picture only as a style reference. Prop sheet, 1536x1024, exactly twelve separate funny objects in three rows of four, equal size cells, each object fully visible and centred in its cell. Pure flat magenta background #FF00FF everywhere, no shadows on the background, generous empty magenta space between the figures, nothing touches or overlaps. Row one: 1 a clothesline between two short posts with white flour spread on the rope and a flour sack with a spoon; 2 an open glowing door standing in a piece of brick wall with a bright path behind it; 3 a trail of three glowing golden footprints; 4 a boy-like little stone statue marching on the spot on a round stone with dust puffs. Row two: 5 one empty wooden coat hook board with a big soft pink cartoon ear hanging on it; 6 a small smiling cloud and a glass of water sitting face to face on two tiny chairs; 7 one golden bell; 8 one worn brown leather slipper. Row three: 9 one shiny blue drop with a tiny smile; 10 two hands of different children joined; 11 one colourful butterfly; 12 one big round friendly cartoon eye. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  }
+ ]
+}

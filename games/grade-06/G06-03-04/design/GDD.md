@@ -108,3 +108,36 @@ Süre baskısı, kayıp durumu (`ux.loss: none`), açık sohbet, satın alma, re
 
 ## 13. İçerik etkisi
 Mevcut 86 görevin metni, cevabı, hata kodu ve `circuit` alanı kullanılır. Değişen: her `secim` adımına dünya nesnesi bağlanır (`world.object`: kadran / modül / kese-kartı / tabela / köprü-ayağı / kalıp-taşı). Bu bir sunum alanıdır; `validate.py`'ye "sınav dışında `world.object` zorunlu" kuralı eklenir. Görevlerin yeniden yazımı gerekmez; yalnız 40 deyim için canlanma tarifi (`animate.literal`, `animate.real`) eklenir.
+
+---
+
+# Ek: İlk oynanabilir dilim (2026-12-24)
+
+Durum: çalışan dilim, erken inceleme bekliyor. Öğrenci, öğretmen veya gerçek tablet denemesi yapılmadı. Yukarıdaki v0.1 bütün oyunun taslağıdır; aşağıdaki kararlar bu dilimde onun yerine geçer.
+
+## Dilim
+Deyim Çarşısı adası: 5 durak, 9 sahne, 15 deyim, bir gezinti yaklaşık 6–8 dakika (tahmin; ölçülmedi).
+
+| Durak | Aşama | Sahne | Öğrencinin işi |
+|---|---|---|---|
+| Fesleğen Bahçesi | model | etekleri zil çalmak | Hayal resminde mercekle gerçeği arar; ilk iki taşı Ilgın Hanım koyar |
+| Eski Eşya Tezgâhı | rehberli | pabucu dama atılmak | Kartı sahneye verir, pabucu dama sektirir, kalıbı dizer |
+| Kapak Değirmeni | az yardım | ter dökmek | Aynı döngü, hazır taş yok |
+| Buluş Bahçesi | bağımsız | el ele vermek, ağzı açık kalmak, kılı kırk yarmak (üçünden ikisi) | Yardımsız; sonunda anlamın kanıtını sahnede gösterir |
+| Gözlem Tepesi | transfer | dört gözle beklemek + kafa yormak / eli kulağında olmak | Okuyana göre deyim (davetiye) ya da açık anlatım (rapor, Harfi) |
+
+## Döngü
+Harfi sözü harfiyen görür: gerçek resmin yerine alacakaranlıktaki **hayal ikizi** açılır. İki yön vardır.
+- **Çöz:** pirinç mercek hayalin içinden gerçeği gösterir. Bulunan her iz bir söz taşı olur; taşlardan açık cümle kurulur.
+- **Kur:** gerçek sahne okunur, iletiye uyan deyim kartı sahneye verilir. Yanlış kart kendi nesnesini sahneye düşürür ve sahnedekiler itiraz eder. Doğru kart canlanır, üç dokunuşta hayal açılır, deyim taşlarla kurulur.
+Şık listesi yok. Kartların arkası dokununca okunur; karar, iletiyi sahnede görülenle karşılaştırmaktır.
+
+## Neden 2D katmanlı resim?
+Şakanın yeri yüzler, eller ve iki resim arasındaki farktır. Aynı kadrajın gerçek ve hayal resmi üst üste durunca mercek öğretimin kendisi olur. Eldeki CC0 3D modeller bu yüz ifadelerini ve deyim resimlerini gösteremez; 3D burada anlam eklemeden yük getirirdi. Resimler tablet için de hafiftir. 3D ada (v0.1 §2) bu yüzden bırakıldı.
+
+## Taslaktan ve plandan ayrılan noktalar
+- Serbest yazma yerine söz taşı kullanıldı: bu dilimde cevabı yalnız oyun denetliyor, yetişkin rubriği yok. Serbest yazma sonraki adımdır; taşla kurmak yazmayı ölçmez.
+- 041, 067 ve 039 numaralı görevler planda “vaka” aşamasındadır. Burada yardımsız sahne olarak kullanıldılar; plan dosyası değiştirilmedi.
+- “Kafa yormak” resminde Kese tarifinden küçük bir sapma var: kafalar koşu bandında yorulur.
+- Hatadan sonra aynı beceri, görülmemiş başka bir sahneyle ölçülür. Ustalık iki yardımsız ve hatasız sahne ister.
+- Karşılığı olmayan bölümler: 6 mahalle, 25 deyim, Kıvılcım, sınav sayfası, MEB yuvaları.

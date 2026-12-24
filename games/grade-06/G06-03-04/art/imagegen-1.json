@@ -1,0 +1,13 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-04/art/drafts",
+ "max_jobs": 20,
+ "jobs": [
+  {
+   "name": "s001.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Wide landscape painting, 1536x1024. Composition rule: every character and important object stands between 14% and 58% of the image height, large and clear, spread over the middle 80% of the width; roofs and sky above; the lower 40% of the picture is open, calm, sunlit cobblestone or grass ground with nothing important on it. Scene: A school garden corner. In the centre on a wooden table a big terracotta pot of basil, and a small friendly brass-and-turquoise watering robot arm letting one shining water drop fall on the soil. To the right of it three children (a girl with curly hair, a boy with glasses, a girl with braids) jump and hug each other with joy, wearing trousers. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": []
+  }
+ ]
+}

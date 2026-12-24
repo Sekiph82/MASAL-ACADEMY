@@ -1,0 +1,93 @@
+{
+  "id": "g06-03-04",
+  "title": "Deyimler Ülkesi",
+  "tagline": "Her sözü harfiyen anlayan robota gerçeği göster.",
+  "knowledgeGoal": "Deyimin gerçek anlamıyla mecaz anlamını ayırmak; deyimi iletiye, kalıbına ve okuyana göre kullanmak.",
+  "genre": "öğretici macera",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.0.1",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "place-0"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "deyimleri harfiyen anlayan bir robot"
+      ],
+      "goal": [
+        "robota sözün gerçek anlamını göstermek"
+      ],
+      "firstAction": [
+        "ışıldayan bahçeye gitmek"
+      ],
+      "confirmed": [
+        "robot bahçeye yürüdü, sahne açıldı"
+      ],
+      "nextAction": [
+        "söze dokunmak"
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "storybook-illustration",
+    "stylisation": "Kâğıt dokulu, sıcak ışıklı resimli kitap sahneleri; her sahnenin alacakaranlıkta bir hayal ikizi.",
+    "palette": [
+      "#fff6e2",
+      "#33203f",
+      "#3b2350",
+      "#b4452a",
+      "#14706c",
+      "#f5b83d"
+    ],
+    "camera": "Haritada kuşbakışı ada; sahnelerde göz hizasından sabit kadraj.",
+    "conceit": "Mercek hayalin içinden gerçeği gösterir."
+  },
+  "domain": "Deyimler",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

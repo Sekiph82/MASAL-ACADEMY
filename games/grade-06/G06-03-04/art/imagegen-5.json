@@ -1,0 +1,29 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-04/art/drafts",
+ "max_jobs": 20,
+ "jobs": [
+  {
+   "name": "harfi.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Use the attached picture only as a style reference for painting technique. Character sheet, 1536x1024, exactly six full-body figures of the SAME robot in two rows of three, equal size cells. Pure flat magenta background #FF00FF everywhere, no shadows on the background, generous empty magenta space between the figures, nothing touches or overlaps. The robot is named Harfi and must look completely different from the watering robot in the picture: a tall egg-shaped cream-white body with a coral-red knitted scarf, a large round deep-blue screen face with two simple glowing white eyes and a small mouth, two short plum-coloured ear knobs, short bendy arms with mitten hands, two little feet in saffron boots, a tiny suitcase badge-free. No watering can, no hose, no extra arm. Poses: 1 standing friendly and waving; 2 confused, scratching its head, tilted, puzzled eyes; 3 jumping with joy, both arms up; 4 pointing to the upper right with a curious face; 5 thinking with a hand on its chin; 6 laughing with closed eyes holding its belly. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  },
+  {
+   "name": "arayuz.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Use the attached picture only as a style reference for painting technique. Game prop sheet, 1536x1024, exactly six separate blank objects seen exactly from the front, two rows of three, equal size cells. Pure flat magenta background #FF00FF everywhere, no shadows on the background, generous empty magenta space between the figures, nothing touches or overlaps. Row one: 1 an ornate round brass magnifying ring, perfectly circular thin ring without handle, its inside is pure flat magenta; 2 a blank portrait parchment card with a narrow woven kilim border, empty middle; 3 a blank wide wooden sign board with two short ropes on top, empty middle. Row two: 4 a blank wide light stone tablet with softly rounded corners, empty smooth middle; 5 a round turquoise ceramic button with a brass rim, empty middle; 6 a hanging red ribbon rosette with a small golden star. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  },
+  {
+   "name": "tezgah.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Use the attached picture only as a style reference for painting technique. A flat, straight front view of a long wooden market counter filling the whole 1536x1024 picture edge to edge: along the very top edge a narrow kilim runner with fringes, below it plain warm dark walnut planks, calm, evenly lit, low contrast, no objects on it. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "G06-03-04",
+  "subjectId": "TUR",
+  "title": "Deyimler Ülkesi",
+  "topic": "Deyimler",
+  "entry": "games/G06-03-04/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "İlk oynanabilir dilim (5 seviye, 9 sahne, 15 deyim). T.Y.6.16 kapsamı content/v9/turkish/idiom-land/SPEC.md planından. Öğretmen onayı ve gerçek cihaz denemesi yok.",
+  "outcomeIds": [
+    "G6-TR-88"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-03-04-L01",
+      "title": "Fesleğen Bahçesi",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-TR-88"
+      ],
+      "errorCodes": [
+        "E_KERNEL",
+        "E_LITERAL",
+        "E_ORDER",
+        "E_STILLFIG"
+      ]
+    },
+    {
+      "levelId": "G06-03-04-L02",
+      "title": "Eski Eşya Tezgâhı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-88"
+      ],
+      "errorCodes": [
+        "E_FLAT",
+        "E_FORM",
+        "E_KERNEL",
+        "E_MISUSE",
+        "E_ORDER"
+      ]
+    },
+    {
+      "levelId": "G06-03-04-L03",
+      "title": "Kapak Değirmeni",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-88"
+      ],
+      "errorCodes": [
+        "E_FLAT",
+        "E_FORM",
+        "E_KERNEL",
+        "E_MISUSE",
+        "E_ORDER"
+      ]
+    },
+    {
+      "levelId": "G06-03-04-L04",
+      "title": "Buluş Bahçesi",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-88"
+      ],
+      "errorCodes": [
+        "E_FLAT",
+        "E_FORM",
+        "E_KERNEL",
+        "E_MISUSE",
+        "E_ORDER"
+      ]
+    },
+    {
+      "levelId": "G06-03-04-L05",
+      "title": "Gözlem Tepesi",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-88"
+      ],
+      "errorCodes": [
+        "E_CONTEXT",
+        "E_FLAT",
+        "E_FORM",
+        "E_KERNEL",
+        "E_LITERAL",
+        "E_MISUSE",
+        "E_ORDER",
+        "E_STILLFIG"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_LITERAL": "G06-03-04-L01",
+    "E_STILLFIG": "G06-03-04-L01",
+    "E_KERNEL": "G06-03-04-L01",
+    "E_MISUSE": "G06-03-04-L02",
+    "E_FORM": "G06-03-04-L02",
+    "E_FLAT": "G06-03-04-L02",
+    "E_ORDER": "G06-03-04-L02",
+    "E_CONTEXT": "G06-03-04-L03"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "İki dünyayı üst üste gösteren mercek, söz taşları ve MASAL öğrenme aşamaları Game-Anything içinde yok; çekirdek, köprü ve doğrulama upstream akışından."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "project-original"
+  ],
+  "rulesDeps": [
+    "content-v9.js"
+  ]
+}

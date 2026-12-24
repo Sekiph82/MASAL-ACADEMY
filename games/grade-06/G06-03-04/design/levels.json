@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "unit-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "K1"
+      ],
+      "goal": "Harfi’nin gördüğü ile gerçekte olanı ayırmak",
+      "minutes": 1
+    },
+    {
+      "id": "unit-2",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "K2",
+        "K3"
+      ],
+      "goal": "İletiye uyan deyimi bulup kalıbıyla kurmak",
+      "minutes": 1
+    },
+    {
+      "id": "unit-3",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [],
+      "goal": "Daha az yardımla kurmak",
+      "minutes": 1
+    },
+    {
+      "id": "unit-4",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [],
+      "goal": "Yardımsız kurmak, kanıtı göstermek",
+      "minutes": 2
+    },
+    {
+      "id": "unit-5",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [
+        "K4"
+      ],
+      "goal": "Yeni durumda okuyana göre deyim ya da açık anlatım seçmek",
+      "minutes": 2
+    }
+  ]
+}

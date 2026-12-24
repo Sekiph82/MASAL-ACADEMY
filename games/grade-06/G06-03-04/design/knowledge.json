@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "goal": "Deyimin gerçek anlamıyla mecaz anlamını ayırmak; deyimi iletiye, kalıbına ve okuyana göre kullanmak.",
+  "learner": "Deyimleri hiç bilmeyen ya da sözcüklerin tek tek anlamına takılan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Deyim sözcüklerin tek tek anlamını değil, kalıbın tamamının mecaz anlamını taşır; anlam bağlamdaki kanıttan bulunur.",
+      "source": "content/v9/turkish/idiom-land/SPEC.md",
+      "boundary": "exact",
+      "misconception": "Sözcükleri gerçek anlamıyla okumak.",
+      "misconceptionSource": "content/v9/turkish/idiom-land/SPEC.md hata kodları",
+      "mechanic": "Mercek hayal resminin içinden gerçeği gösterir; cümle gerçekte görülenlerden kurulur, kanıt sahnede gösterilir.",
+      "verification": "tests/unit/games/G06-03-04.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Seçilen deyimin anlamı iletiye uymalıdır.",
+      "source": "content/v9/turkish/idiom-land/SPEC.md",
+      "boundary": "exact",
+      "misconception": "Tanıdık bir deyimi iletiye bakmadan seçmek.",
+      "misconceptionSource": "content/v9/turkish/idiom-land/SPEC.md hata kodları",
+      "mechanic": "Kart sahneye verilir; yanlış kart kendi hayal nesnesini düşürür ve sahnedekiler itiraz eder.",
+      "verification": "tests/unit/games/G06-03-04.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Deyimin sözcükleri kalıplaşmıştır; eş anlamlısıyla değiştirilmez.",
+      "source": "content/v9/turkish/idiom-land/SPEC.md",
+      "boundary": "exact",
+      "misconception": "“Dam” yerine “çatı” demek.",
+      "misconceptionSource": "content/v9/turkish/idiom-land/SPEC.md hata kodları",
+      "mechanic": "Deyim sözcük taşlarıyla kalıbı bozulmadan dizilir.",
+      "verification": "tests/unit/games/G06-03-04.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Deyim mi açık anlatım mı kullanılacağı okuyana ve amaca bağlıdır.",
+      "source": "content/v9/turkish/idiom-land/SPEC.md",
+      "boundary": "model",
+      "misconception": "Her yere deyim yazmak.",
+      "misconceptionSource": "content/v9/turkish/idiom-land/SPEC.md hata kodları",
+      "mechanic": "Panonun okuyanı değişir: afiş ve davetiye deyim, rapor ve Harfi açık anlatım ister.",
+      "verification": "tests/unit/games/G06-03-04.test.ts"
+    }
+  ]
+}
