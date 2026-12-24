@@ -1,7 +1,7 @@
 # Süpermarket (G06-01-09): kısa tasarım
 
 ## Hayal
-Mahalle pazarında dolu bir meyve kasası. Manav sıradaki meyveyi kenardan atar; dört müşteri (Rıza Amca, Elif Abla, Can, Nermin Teyze) kendi nedeniyle bir ağırlık ister. Son bölüm süresiz bir akşam pazarı kuyruğu.
+Mahalle pazarında dolu bir meyve kasası. Manav sıradaki meyveyi kenardan atar; dört müşteri (Rıza Amca, Elif Abla, Efe, Nermin Teyze) kendi nedeniyle bir ağırlık ister. Son bölüm süresiz bir akşam pazarı kuyruğu.
 
 ## 30 saniyelik döngü
 Siparişi oku → kasada (12-18 meyve) eşit iki ağırlık bul → ikisini göster, birleşsin → yeni meyve eşit birine değiyorsa zincirle o da erir → istenen ağırlık doğunca teraziye koy. Sıradaki meyve görünür; nereye atılacağı zinciri belirler. Altın meyve eriyince manav kasada yer açar.
