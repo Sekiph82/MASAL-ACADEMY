@@ -12,7 +12,7 @@ const metre = (h) => Math.max(0, Math.round(h * 2) * 10).toLocaleString('tr-TR')
 const ready = (c) => { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.max(60, r.width), h = Math.max(30, r.height); c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d); return [x, w, h]; };
 function drawSection(c, w, site, { cut = false } = {}) {
   const [x, W, H] = ready(c), [sx, sz] = L.WORLDS[w].sites[site], n = 90, half = site === 'plato' || site === 'ova' ? 190 : site === 'dag' ? 170 : 120; let ang = 0, best = -1;
-  if (cut && view) { const p = view.profile(site, n); return paint(p, 120); }
+  if (cut && view?.land?.w === w) { const p = view.profile(site, n); return paint(p, 120); }
   if (site !== 'vadi') for (let k = 0; k < 12; k++) { const a = k * Math.PI / 12; let lo = 1e9, hi = -1e9; for (let d = -half; d <= half; d += half / 6) { const h = L.height(w, sx + Math.cos(a) * d, sz + Math.sin(a) * d); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > best) { best = hi - lo; ang = a; } }
   return paint(Array.from({ length: n }, (_, i) => { const d = (i / (n - 1) * 2 - 1) * half; return L.height(w, sx + Math.cos(ang) * d, sz + Math.sin(ang) * d); }), half);
   function paint(p) {
@@ -107,6 +107,6 @@ try {
   if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   const { createView } = await import('./view3d.js');
   view = await createView(stage, { reduced: prefs.motion || fast, fast, tier: params.get('q') || prefs.quality, onFrame, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; } });
-  view.sound.set(prefs.muted); await view.sync(K.S, true); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
+  view.sound.set(prefs.muted); await (chain = chain.then(() => view.sync(K.S, true))); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
 } catch (e) { console.warn('3B açılamadı', e); document.documentElement.dataset.view = '2d'; document.documentElement.dataset.viewReason = 'webgl'; $('tip').textContent = t('ui.no3d'); }
 $('curtain').classList.add('off');

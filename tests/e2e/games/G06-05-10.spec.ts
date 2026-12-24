@@ -43,3 +43,13 @@ test('dokunarak uçar, yanlış inişin nedenini görür, yenileyince kaldığı
   await page.reload(); await ready(page); await expect(page.locator('#card.bad')).toBeVisible();
   await page.locator('[data-ga-action="next"]').tap(); await expect(page.locator('[data-ga-action="fly-1"]')).toBeVisible();
 });
+
+test('3B yüklenirken yapılan hızlı yanlış iniş oyunu bozmaz', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.route('**/assets/land/*.bin', async (r) => { await new Promise((k) => setTimeout(k, 4000)); await r.continue(); });
+  await page.goto(`${URL}?seed=1&q=light`);
+  await page.waitForFunction(() => performance.getEntriesByName('kasif-kus').length > 0, null, { timeout: 90_000 }); await page.waitForTimeout(700);
+  await page.evaluate(() => { const G = (window as any).__GA__; G.step('start'); G.step('fly-' + (G.state().sites.indexOf('dag') + 1)); G.step('confirm-land'); });
+  await expect(page.locator('#card.bad')).toBeVisible(); await ready(page); await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => (window as any).__VIEW3D__?.state().mode)).toMatch(/land|perch/); expect(errors).toEqual([]);
+});
