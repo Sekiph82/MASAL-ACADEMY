@@ -1323,7 +1323,8 @@
         "id": "c"
        }
       ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
+      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar.",
+      "drag": true
      },
      {
       "type": "kaydir",
@@ -1632,11 +1633,11 @@
     "action": "shear",
     "cue": "Öğrenci kazığı çakar ve kızağı çalıştırır; doğru dikdörtgende depo binası avluya oturur, yanlışta bina parsel kenarından taşar."
    },
-   "question": "Gümrük deposunun avlusu paralelkenar: dört kenarı da 13 m, karşılıklı kenarlar arası dik uzaklık 12 m. Kaydırarak alanı bul ve gerekçeni seç.",
+   "question": "Gümrük deposunun avlusu paralelkenar: dört kenarı da 13 m, karşılıklı kenarlar arası dik uzaklık 12 m. Kes, kaydır; oluşan dikdörtgenin işlemini kur ve alanı yaz.",
    "steps": [
-    "Kaydır.",
-    "Alanı yaz.",
-    "Gerekçeni seç."
+    "Kes ve kaydır.",
+    "Yöntemini kur.",
+    "Alanı yaz."
    ],
    "interaction": {
     "type": "adimli",
@@ -1652,6 +1653,20 @@
       ]
      },
      {
+      "type": "islem",
+      "label": "Yöntemini kur",
+      "act": "stake",
+      "role": "gerekce",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*s": "E_SLANT_SIDE",
+       "b+s+b+s": "E_PERIMETER",
+       "*": "E_SETUP"
+      },
+      "answer": 156
+     },
+     {
       "type": "alan",
       "label": "Alan (m²)",
       "act": "order",
@@ -1665,34 +1680,6 @@
         "expr": "rect(13,13)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "stake",
-      "role": "gerekce",
-      "obj": "yukseklik_kazigi",
-      "options": [
-       {
-        "text": "Yükseklik dik uzaklık 12 m; kaydırınca 13 × 12 = 156.",
-        "correct": true,
-        "expr": "A('p1') == rect(13,12)",
-        "id": "a"
-       },
-       {
-        "text": "Bütün kenarlar 13 olduğu için alan 13 × 13 = 169 olur; avlu bir karedir.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') == rect(13,13)",
-        "id": "b"
-       },
-       {
-        "text": "Kenarlar eşitse alan kenarların toplamıdır: 52.",
-        "error": "E_PERIMETER",
-        "expr": "A('p1') == 13 + 13 + 13 + 13",
-        "id": "c"
-       }
-      ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
      }
     ]
    },
@@ -1701,11 +1688,13 @@
    "hints": [],
    "feedback": {
     "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
-    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik."
    },
    "repair": {
     "E_PERIMETER": 1,
-    "E_SLANT_SIDE": 9
+    "E_SLANT_SIDE": 9,
+    "E_SETUP": 1
    },
    "help": "none",
    "source": "original"
@@ -1745,11 +1734,11 @@
     "action": "shear",
     "cue": "Proje Masası'nda tarla maketi açılır; öğrenci maketin ucundaki üçgeni kaydırır, ekin sıraları dikdörtgende yeniden hizalanır."
    },
-   "question": "Bir ayçiçeği tarlası paralelkenar biçiminde: taban 15 m, eğik kenar 15 m, yükseklik 9 m. Tohum ekim alanını bul ve gerekçeni seç.",
+   "question": "Bir ayçiçeği tarlası paralelkenar biçiminde: taban 15 m, eğik kenar 15 m, yükseklik 9 m. Kes, kaydır; işlemi kur ve ekim alanını yaz.",
    "steps": [
-    "Kaydır.",
-    "Alanı yaz.",
-    "Gerekçeni seç."
+    "Kes ve kaydır.",
+    "Yöntemini kur.",
+    "Alanı yaz."
    ],
    "interaction": {
     "type": "adimli",
@@ -1765,6 +1754,20 @@
       ]
      },
      {
+      "type": "islem",
+      "label": "Yöntemini kur",
+      "act": "stake",
+      "role": "gerekce",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*s": "E_SLANT_SIDE",
+       "b+s+b+s": "E_PERIMETER",
+       "*": "E_SETUP"
+      },
+      "answer": 135
+     },
+     {
       "type": "alan",
       "label": "Alan (m²)",
       "act": "order",
@@ -1778,34 +1781,6 @@
         "expr": "rect(15,15)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "stake",
-      "role": "gerekce",
-      "obj": "yukseklik_kazigi",
-      "options": [
-       {
-        "text": "Tarla eğik olduğu için alan 15 × 15'ten biraz fazladır.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') > rect(15,15)",
-        "id": "a"
-       },
-       {
-        "text": "Eğik kenar da 15 m olduğundan 15 × 15 = 225 m² ekilir.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') == rect(15,15)",
-        "id": "b"
-       },
-       {
-        "text": "Kaydırınca 15 × 9 dikdörtgen olur; 135 m².",
-        "correct": true,
-        "expr": "A('p1') == rect(15,9)",
-        "id": "c"
-       }
-      ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
      }
     ]
    },
@@ -1813,10 +1788,14 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
+    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik."
    },
    "repair": {
-    "E_SLANT_SIDE": 9
+    "E_SLANT_SIDE": 9,
+    "E_PERIMETER": 1,
+    "E_SETUP": 1
    },
    "help": "none",
    "source": "original"
@@ -1994,7 +1973,8 @@
         "id": "c"
        }
       ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
+      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar.",
+      "drag": true
      },
      {
       "type": "ikiz",
@@ -2329,11 +2309,11 @@
     "action": "twin",
     "cue": "Öğrenci kazığı tepeden indirir, ikizi ekler; doğru siparişte üçgene taş döşenir ve kanal ağzına küçük bir fener konur."
    },
-   "question": "Kanal ağzındaki üçgen parselin tabanı 21 m, kenarları 13 m ve 20 m, tepeden tabana dik uzaklık 12 m. İkizi ekle, alanı yaz ve gerekçeni seç.",
+   "question": "Kanal ağzındaki üçgen parselin tabanı 21 m, kenarları 13 m ve 20 m, tepeden tabana dik uzaklık 12 m. İkizini ekle, işlemi kur ve üçgenin alanını yaz.",
    "steps": [
-    "İkizi ekle.",
-    "Alanı yaz.",
-    "Gerekçeni seç."
+    "İkizi çevir ve ekle.",
+    "Yöntemini kur.",
+    "Alanı yaz."
    ],
    "interaction": {
     "type": "adimli",
@@ -2347,6 +2327,23 @@
        21,
        12
       ]
+     },
+     {
+      "type": "islem",
+      "label": "Yöntemini kur",
+      "act": "stake",
+      "role": "gerekce",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*h": "E_NO_HALF",
+       "b*s0/2": "E_SLANT_SIDE",
+       "b*s0": "E_SLANT_SIDE",
+       "b*s1/2": "E_SLANT_SIDE",
+       "b*s1": "E_SLANT_SIDE",
+       "*": "E_SETUP"
+      },
+      "answer": 126
      },
      {
       "type": "alan",
@@ -2367,34 +2364,6 @@
         "expr": "tri(21,20)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "stake",
-      "role": "gerekce",
-      "obj": "yukseklik_kazigi",
-      "options": [
-       {
-        "text": "En uzun kenar 20 m yükseklik sayılır; 21 × 20 ÷ 2 = 210 m² eder.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') == tri(21,20)",
-        "id": "a"
-       },
-       {
-        "text": "İkizle 21 × 12 = 252'lik paralelkenar; üçgen yarısı, 126.",
-        "correct": true,
-        "expr": "A('p1') == para(21,12) // 2",
-        "id": "b"
-       },
-       {
-        "text": "İkizle oluşan paralelkenarın tamamı alınır: 252.",
-        "error": "E_NO_HALF",
-        "expr": "A('p1') == para(21,12)",
-        "id": "c"
-       }
-      ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
      }
     ]
    },
@@ -2403,11 +2372,13 @@
    "hints": [],
    "feedback": {
     "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
-    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
+    "E_SETUP": "Bu işlem üçgenin alanını vermiyor. İkizle oluşan paralelkenarı düşün: taban ile dik yüksekliği çarp, sonra yarısını al."
    },
    "repair": {
     "E_NO_HALF": 10,
-    "E_SLANT_SIDE": 9
+    "E_SLANT_SIDE": 9,
+    "E_SETUP": 1
    },
    "help": "none",
    "source": "original"
@@ -2452,11 +2423,11 @@
     "action": "twin",
     "cue": "Proje Masası'nda sera maketi belirir; öğrenci üçgen cam panelin ikizini çevirip yanına koyar, iki panel paralelkenar olur."
    },
-   "question": "Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. Kaç m² cam gerekir? Gerekçeni seç.",
+   "question": "Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. İkiz paneli ekle, işlemi kur ve kaç m² cam gerektiğini yaz.",
    "steps": [
-    "İkiz paneli ekle.",
-    "Cam alanını yaz.",
-    "Gerekçeni seç."
+    "İkizi çevir ve ekle.",
+    "Yöntemini kur.",
+    "Alanı yaz."
    ],
    "interaction": {
     "type": "adimli",
@@ -2470,6 +2441,23 @@
        10,
        12
       ]
+     },
+     {
+      "type": "islem",
+      "label": "Yöntemini kur",
+      "act": "twin",
+      "role": "gerekce",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*h": "E_NO_HALF",
+       "b*s0/2": "E_SLANT_SIDE",
+       "b*s0": "E_SLANT_SIDE",
+       "b*s1/2": "E_SLANT_SIDE",
+       "b*s1": "E_SLANT_SIDE",
+       "*": "E_SETUP"
+      },
+      "answer": 60
      },
      {
       "type": "alan",
@@ -2490,34 +2478,6 @@
         "expr": "tri(10,13)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "twin",
-      "role": "gerekce",
-      "obj": "parsel",
-      "options": [
-       {
-        "text": "İki eş panel 10 × 12 = 120 m²'lik paralelkenar yapar; bir panel 60 m².",
-        "correct": true,
-        "expr": "A('p1') * 2 == para(10,12)",
-        "id": "a"
-       },
-       {
-        "text": "Panelin eğik kenarı 13 m olduğu için 10 × 13 ÷ 2 = 65 m².",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') == tri(10,13)",
-        "id": "b"
-       },
-       {
-        "text": "Üçgen, paralelkenarın tamamıdır: 120 m².",
-        "error": "E_NO_HALF",
-        "expr": "A('p1') == para(10,12)",
-        "id": "c"
-       }
-      ],
-      "does": "Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar."
      }
     ]
    },
@@ -2526,11 +2486,13 @@
    "hints": [],
    "feedback": {
     "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
-    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
+    "E_SETUP": "Bu işlem üçgenin alanını vermiyor. İkizle oluşan paralelkenarı düşün: taban ile dik yüksekliği çarp, sonra yarısını al."
    },
    "repair": {
     "E_NO_HALF": 10,
-    "E_SLANT_SIDE": 9
+    "E_SLANT_SIDE": 9,
+    "E_SETUP": 1
    },
    "help": "none",
    "source": "original"
@@ -2734,7 +2696,8 @@
         "id": "c"
        }
       ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
+      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar.",
+      "drag": true
      },
      {
       "type": "alan",
@@ -3499,11 +3462,11 @@
     "action": "shear",
     "cue": "Vaka ikindisi: öğrenci bahçenin ucunu kaydırır; doğru siparişte liman ofisinin önüne çim serilir."
    },
-   "question": "Rıhtım günü, ikindi: liman ofisinin bahçesi paralelkenar; taban 16 m, eğik kenar 13 m, yükseklik 5 m. Kaydır, alanı yaz ve gerekçeni seç.",
+   "question": "Rıhtım günü, ikindi: liman ofisinin bahçesi paralelkenar; taban 16 m, eğik kenar 13 m, yükseklik 5 m. Kes, kaydır, işlemi kur ve alanı yaz.",
    "steps": [
-    "Kaydır.",
-    "Alanı yaz.",
-    "Gerekçeni seç."
+    "Kes ve kaydır.",
+    "Yöntemini kur.",
+    "Alanı yaz."
    ],
    "interaction": {
     "type": "adimli",
@@ -3519,6 +3482,21 @@
       ]
      },
      {
+      "type": "islem",
+      "label": "Yöntemini kur",
+      "act": "stake",
+      "role": "gerekce",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*s": "E_SLANT_SIDE",
+       "b+s+b+s": "E_PERIMETER",
+       "b*h/2": "E_NO_HALF",
+       "*": "E_SETUP"
+      },
+      "answer": 80
+     },
+     {
       "type": "alan",
       "label": "Alan (m²)",
       "act": "order",
@@ -3532,34 +3510,6 @@
         "expr": "para(16,13)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "stake",
-      "role": "gerekce",
-      "obj": "yukseklik_kazigi",
-      "options": [
-       {
-        "text": "13 m'lik eğik kenar yüksekliktir; 16 × 13 = 208.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') == para(16,13)",
-        "id": "a"
-       },
-       {
-        "text": "Kaydırınca 16 × 5 dikdörtgen: 80 m².",
-        "correct": true,
-        "expr": "A('p1') == rect(16,5)",
-        "id": "b"
-       },
-       {
-        "text": "Kaydırınca parça atılır; alan 80'den az olur.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') < rect(16,5)",
-        "id": "c"
-       }
-      ],
-      "does": "Seçilen kazık parsele çakılır; tabana dikse yeşil, eğikse sarı yanar."
      }
     ]
    },
@@ -3567,10 +3517,16 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
+    "E_NO_HALF": "24, iki üçgenden oluşan paralelkenarın alanıdır. Bahçe tek üçgen: 24 ÷ 2 = 12 m².",
+    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik."
    },
    "repair": {
-    "E_SLANT_SIDE": 9
+    "E_SLANT_SIDE": 9,
+    "E_NO_HALF": 10,
+    "E_PERIMETER": 1,
+    "E_SETUP": 1
    },
    "help": "none",
    "source": "original"
@@ -3613,11 +3569,11 @@
     "action": "twin",
     "cue": "Vaka akşamı: öğrenci ikizi ekler; doğru siparişte üçgen parsele çiçek dikilir ve fenerin ışığı yanar."
    },
-   "question": "Rıhtım günü, akşam: fener önündeki üçgen parselin tabanı 18 m, eğik kenarları 15'er m, yüksekliği 12 m. İkizi ekle, alanı yaz ve gerekçeni seç.",
+   "question": "Rıhtım günü, akşam: fener önündeki üçgen parselin tabanı 18 m, eğik kenarları 15'er m, yüksekliği 12 m. İkizini ekle, işlemi kur ve üçgenin alanını yaz.",
    "steps": [
-    "İkizi ekle.",
-    "Alanı yaz.",
-    "Gerekçeni seç."
+    "İkizi çevir ve ekle.",
+    "Yöntemini kur.",
+    "Alanı yaz."
    ],
    "interaction": {
     "type": "adimli",
@@ -3631,6 +3587,23 @@
        18,
        12
       ]
+     },
+     {
+      "type": "islem",
+      "label": "Yöntemini kur",
+      "act": "twin",
+      "role": "gerekce",
+      "plot": "p1",
+      "goal": "area",
+      "errors": {
+       "b*h": "E_NO_HALF",
+       "b*s0/2": "E_SLANT_SIDE",
+       "b*s0": "E_SLANT_SIDE",
+       "b*s1/2": "E_SLANT_SIDE",
+       "b*s1": "E_SLANT_SIDE",
+       "*": "E_SETUP"
+      },
+      "answer": 108
      },
      {
       "type": "alan",
@@ -3651,34 +3624,6 @@
         "expr": "tri(18,15)"
        }
       ]
-     },
-     {
-      "type": "secim",
-      "label": "Gerekçe",
-      "act": "twin",
-      "role": "gerekce",
-      "obj": "parsel",
-      "options": [
-       {
-        "text": "İkizle oluşan paralelkenarın tamamı 216 m² eder; bahçe parseli odur.",
-        "error": "E_NO_HALF",
-        "expr": "A('p1') == para(18,12)",
-        "id": "a"
-       },
-       {
-        "text": "Eğik kenar 15 ile 18 × 15 ÷ 2 = 135.",
-        "error": "E_SLANT_SIDE",
-        "expr": "A('p1') == tri(18,15)",
-        "id": "b"
-       },
-       {
-        "text": "İki eş üçgen 18 × 12 = 216 yapar; parsel yarısı, 108 m².",
-        "correct": true,
-        "expr": "A('p1') == para(18,12) // 2",
-        "id": "c"
-       }
-      ],
-      "does": "Parsel seçilen biçimde döner, kayar ya da ikizlenir; sayaç kareleri yeniden sayar."
      }
     ]
    },
@@ -3687,11 +3632,13 @@
    "hints": [],
    "feedback": {
     "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
-    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
+    "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
+    "E_SETUP": "Bu işlem üçgenin alanını vermiyor. İkizle oluşan paralelkenarı düşün: taban ile dik yüksekliği çarp, sonra yarısını al."
    },
    "repair": {
     "E_NO_HALF": 10,
-    "E_SLANT_SIDE": 9
+    "E_SLANT_SIDE": 9,
+    "E_SETUP": 1
    },
    "help": "none",
    "source": "original"

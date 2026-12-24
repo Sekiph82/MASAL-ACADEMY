@@ -102,6 +102,13 @@ def node_md(node, depth=0):
         out.append(f'{head}: **{node["answer"]}** (`{node["expr"]}`){tps}')
     elif t == 'donusum':
         out.append(f'{head}: {node["value"]} {node["from"]} → **{node["answer"]}** {node["to"]}{tps}')
+    elif t == 'islem':
+        p = 'parça kenarları' if node.get('pieces') else 'alan ÷ bilinen kenar' if node['goal'] == 'side' else 'parsel ölçüleri'
+        ex = ''.join(f' · fazla ölçü {x["name"]} {x["value"]} `{x["error"]}`' for x in node.get('extra', []))
+        er = '; '.join(f'{f} `{c}`' for f, c in node['errors'].items())
+        out.append(f'{head}: öğrenci işlemi {p} ile kurar → **{node["answer"]}**{ex} · yanlış kalıplar: {er}')
+    elif t == 'uzat':
+        out.append(f'{head}: {node["plot"]} kenarı sürüklenir → ' + ', '.join(f'{k} = {v}' for k, v in node['to'].items()))
     elif t in ('kaydir', 'ikiz'):
         out.append(f'{head}: {node["plot"]} → taban {node["answer"][0]}, yükseklik {node["answer"][1]}')
     elif t == 'siniflama':

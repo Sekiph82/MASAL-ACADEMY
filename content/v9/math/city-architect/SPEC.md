@@ -73,6 +73,8 @@ Seçim düğümleri sınav dışında bir dünya nesnesine bağlıdır (`kesim_c
 | E_PERIMETER* | alan yerine çevre | kenara çit dizilir | L1 |
 | E_ADD_SIDES* | kenarları toplar | tek sıra + tek sütun yanar | L1 |
 | E_CALC* | çarpım/sıra hatası | parsel sarı yanar | L1 |
+| E_ROTATE | döndürünce kenarları toplar / alanı değişti sanır | parsel döner, ölçüler yerinde kalır | L1 |
+| E_SETUP | işlem alanı vermiyor (belirli bir yanılgıya uymuyor) | parsel sarı yanar | L1 (üretimde aynı konunun öğren seviyesi) |
 | E_EXTRA_DATA | gereksiz veriyi kullanır | fişte fazla satır kırmızı | L2 |
 | E_UNIT_NAME | m² yerine m yazar | etiket yanlış | L2 |
 | E_INVERSE | eksik kenarda çıkarır/ikiye böler | kazık yanlış yerde kilitlenir | L3 |

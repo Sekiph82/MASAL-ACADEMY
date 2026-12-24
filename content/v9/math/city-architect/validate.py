@@ -218,7 +218,7 @@ LEVELS = {  # level: (tür, ilk id, görev sayısı, izinli bileşenler, bölüm
 }
 MEB_LEVEL, MEB_IDS = 20, (118, 132)
 TEACHING = {l for l, v in LEVELS.items() if v[0] in ('tam', 'onarim')}
-ERRORS = {'E_PERIMETER': 1, 'E_ADD_SIDES': 1, 'E_CALC': 1, 'E_EXTRA_DATA': 2, 'E_UNIT_NAME': 2, 'E_INVERSE': 3,
+ERRORS = {'E_PERIMETER': 1, 'E_ADD_SIDES': 1, 'E_CALC': 1, 'E_ROTATE': 1, 'E_SETUP': 1, 'E_EXTRA_DATA': 2, 'E_UNIT_NAME': 2, 'E_INVERSE': 3,
           'E_BAD_CUT': 4, 'E_BOUNDING_BOX': 4, 'E_PIECE_ONLY': 4, 'E_OVERLAP': 4, 'E_ESTIMATE': 4,
           'E_HOLE_IGNORED': 5, 'E_HOLE_ADDED': 5, 'E_UNIT_LENGTH': 7, 'E_UNIT_DIRECTION': 8, 'E_UNIT_MIX': 8,
           'E_SLANT_SIDE': 9, 'E_NO_HALF': 10, 'E_HEIGHT_PAIR': 11, 'E_ONE_WAY': 13, 'E_ROUND_DOWN': 14,
@@ -249,7 +249,7 @@ OBJ3D = {
 PAPER_OBJECTS = {'mimar_notu', 'siparis_fisi', 'plan_karti', 'tahmin_bayragi'}
 WORLD_OBJECTS = set(OBJ3D)
 MANIP_TYPES = {'doseme', 'karo', 'kesim', 'alan', 'sayi', 'donusum', 'kaydir', 'ikiz', 'tanilama', 'siralama', 'eslestirme',
-               'siniflama', 'genelleme'}
+               'siniflama', 'genelleme', 'islem', 'uzat'}
 CONTEXTS = {'kasaba', 'sınıf', 'ev', 'okul', 'spor salonu', 'tarla', 'sera', 'kütüphane', 'müze', 'kamp alanı', 'pazar yeri',
             'tiyatro', 'harita', 'atölye', 'çiftlik', 'liman', 'hastane', 'otel', 'matematik', 'sergi', 'stadyum', 'havalimanı'}
 HELP = {'model': 'full', 'guided': 'full', 'guided_faded': 'on_request', 'diagnostic': 'on_request', 'repair': 'on_request',
@@ -357,6 +357,28 @@ def stems(s):
 def jacc(a, b):
     a, b = stems(a), stems(b)
     return len(a & b) / len(a | b) if a and b else 0.0
+
+
+def islem_vars(p, node):
+    """İşlem kurma adımının simgeleri: parselin ölçüleri; kesimden sonra parçaların kenarları; ters parselde alan A ve bilinen kenar k."""
+    if node.get('goal') == 'side':
+        return {'A': plot_area(p), 'k': p[node['known']]}
+    if node.get('pieces'):
+        w, h, nw, nh = p['w'], p['h'], p['nw'], p['nh']
+        pcs = [(w - nw, h), (nw, h - nh)] if p['shape'] == 'L' else [(p['nx'], h), (nw, h - nh), (w - p['nx'] - nw, h)]
+        return {f'p{i}{c}': v for i, pc in enumerate(pcs) for c, v in zip('wh', pc)}
+    v = {k: x for k, x in p.items() if isinstance(x, int) and k != 'nx'}
+    if isinstance(p.get('s'), list):
+        v.update({f's{i}': x for i, x in enumerate(p['s'])})
+    return v
+
+
+def islem_formula(p, node):
+    if node.get('goal') == 'side':
+        return 'A/k'
+    if node.get('pieces'):
+        return '+'.join(f'p{i}w*p{i}h' for i in range(3 if p['shape'] == 'U' else 2))
+    return {'rect': 'w*h', 'L': 'w*h-nw*nh', 'U': 'w*h-nw*nh', 'pool': 'w*h-nw*nh', 'para': 'b*h', 'tri': 'b*h/2'}[p['shape']]
 
 
 def check_numeric(r, tid, node, ctx, value, label):
@@ -513,6 +535,32 @@ def check_node(r, tid, node, ctx):
             if node.get('role') == 'gerekce':
                 ctx['gerekce'] += 1
             ctx['sig'].append((t, tuple(norm(o['text']) for o in opts)))
+        elif t == 'islem':
+            p = P[node['plot']]
+            vs = islem_vars(p, node)
+            val = eval(islem_formula(p, node), {'__builtins__': {}}, vs)  # noqa: S307
+            want = plot_area(p) if node['goal'] == 'area' else plot_area(p) // p[node['known']]
+            if val != want or node.get('answer') != want:
+                r.e(tid, f'islem: cevap {node.get("answer")} ≠ hesap {val}')
+            for f, c in node['errors'].items():
+                if f != '*' and eval(f, {'__builtins__': {}}, vs) == want:  # noqa: S307
+                    r.e(tid, f'islem: yanlış kalıp {f} de doğru değeri veriyor ({c})')
+            if node['errors'].get('*') != 'E_SETUP':
+                r.e(tid, "islem: errors['*'] E_SETUP olmalı")
+            for x in node.get('extra', []):
+                if x['value'] not in ctx['dims'] or not x.get('error') or not x.get('name'):
+                    r.e(tid, f'islem: fazla ölçü {x} görevin numbers listesinde olmalı; ad ve error zorunlu')
+            if node.get('role') == 'gerekce':
+                ctx['gerekce'] += 1
+            ctx['sig'].append(('islem', sig_of(p), node['goal'], bool(node.get('pieces'))))
+        elif t == 'uzat':
+            p = P[node['plot']]
+            keys = ('w', 'h') if p['shape'] == 'rect' else ('b', 'h')
+            if p['shape'] not in ('rect', 'tri') or set(node['to']) != set(keys) or any(node['to'][k] < 1 for k in keys):
+                r.e(tid, 'uzat: yalnız dikdörtgen {w,h} ya da üçgen {b,h}')
+            if all(node['to'][k] == p[k] for k in keys):
+                r.e(tid, 'uzat: hedef ölçü parselle aynı')
+            ctx['sig'].append(('uzat', sig_of(p), tuple(node['to'][k] for k in keys)))
         elif t == 'tanilama':
             sols = node['solutions']
             if {s['by'] for s in sols} != CREW or len(sols) != 2:

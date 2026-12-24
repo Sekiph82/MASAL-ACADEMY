@@ -9,9 +9,9 @@ _tam seviye · bileşen 2a, 3a, 3c_
 
 - **001** Sekize Beşlik İlk Park · Model (Ayla gösterir) · Döşeme Arabası · _kasaba_ — Baş Mimar Ayla Çınar Parkı'nın 8 m × 5 m parselinde çim döşemeyi gösteriyor: "Parsel 1 m × 1 m karelere bölünmüş. Bir sırada 8 kare var; ben iki sıra döşedim." Kalan sır…
 - **002** Dokuza Altılık Bostan · Rehberli · Döşeme Arabası · _kasaba_ — Mahalle bostanı 9 m × 6 m. Adım 1: ilk sırayı döşe ve bir sırada kaç kare olduğunu gör. Adım 2: kaç sıra olduğunu say. Adım 3: Sipariş Defteri'ne çim alanını yaz.
-- **003** Döndürülen Oyun Parseli · Azalan yardım · Döşeme Arabası · _kasaba_ — Oyun parseli 12 m × 7 m. Önce çim siparişini yaz. Sonra parseli döndür: artık 12 sıra ve her sırada 7 kare var. Döndürmenin alana etkisini seç.
+- **003** Döndürülen Oyun Parseli · Azalan yardım · Döşeme Arabası · _kasaba_ — Oyun parseli 12 m × 7 m. Önce çim siparişini yaz. Sonra parseli döndür: artık 12 sıra ve her sırada 7 kare var. Dönen parsel için kaç m² çim gerektiğini yaz.
 - **004** İki Kaskın Otopark Hesabı · Denetim Masası · Denetim Masası · _kasaba_ — Otopark 11 m × 4 m. Sarı Kask ile Mavi Kask asfalt siparişi için alan hesapladı; biri hatalı. Hatalı fişi bul, sonra nedenini seç.
-- **005** Basketbol Sahası Zemini · Bağımsız · Sipariş Defteri · _kasaba_ — Basketbol sahası 15 m × 8 m. Zemin 1 m² kauçuk karolarla kaplanacak. Kaç m² karo sipariş edersin? Sonra yönteminin gerekçesini seç.
+- **005** Basketbol Sahası Zemini · Bağımsız · Sipariş Defteri · _kasaba_ — Basketbol sahası 15 m × 8 m. Zemin 1 m² kauçuk karolarla kaplanacak. Önce yöntemini sahanın ölçüleriyle işlem olarak kur, sonra kaç m² karo gerektiğini yaz.
 - **006** Sınıfın Halı Kareleri · Transfer (Proje Masası) · Döşeme Arabası · _sınıf_ — Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir ve kaç karo gerektiğini bul. Sonra arkadaşının "çevre kadar karo yeter"…
 
 ## L2 · Sipariş Defteri: Gereken Bilgi, Doğru Birim
@@ -21,18 +21,18 @@ _tam seviye · bileşen 2a, 3a, 3b, 3c, 3ç_
 - **008** Pazar Tezgâhları Zemini · Rehberli · Sipariş Defteri · _kasaba_ — Pazar yerinin zemini taşla kaplanacak. Etiketler: zemin 14 m × 5 m, tente yüksekliği 3 m, tezgâh sayısı 20. Adım 1: gerekli etiketleri seç. Adım 2: alanı yaz. Adım 3: pr…
 - **009** Kreş Bahçesinin Sipariş Fişi · Azalan yardım · Sipariş Defteri · _kasaba_ — Kreş bahçesi 13 m × 6 m; bahçenin bir yanında 2 m yüksekliğinde duvar var. Zemin kauçukla kaplanacak. Önce ilişkiyi doğru kuran yükü kamyona yükle, sonra alanı yaz.
 - **010** Çiçek Tarhında Yol Payı · Denetim Masası · Denetim Masası · _kasaba_ — Çiçek tarhı 16 m × 3 m; yanından 2 m genişliğinde yol geçiyor, yol taş kalacak. Tarha toprak serilecek. Sarı Kask ile Mavi Kask hesap yaptı; biri hatalı. Hatalı fişi bul…
-- **011** Mahalle Oyun Bahçesinin Ölçüleri · Bağımsız · Sipariş Defteri · _kasaba_ — Oyun bahçesine yumuşak zemin döşenecek. Etiketler: 17 m, 6 m, eski çit 46 m, kaydırak yüksekliği 3 m. Gerekli etiketleri seç, alanı yaz ve hangi etiketleri neden kullanm…
+- **011** Mahalle Oyun Bahçesinin Ölçüleri · Bağımsız · Sipariş Defteri · _kasaba_ — Oyun bahçesine yumuşak zemin döşenecek. Etiketler: 17 m, 6 m, eski çit 46 m, kaydırak yüksekliği 3 m. Zemini kaplayan ölçüleri seç, yöntemini bu ölçülerle kur ve alanı y…
 - **012** Çalışma Odasının Parkesi · Transfer (Proje Masası) · Sipariş Defteri · _ev_ — Bir çalışma odasının zemini 5 m × 4 m. Tavan yüksekliği 3 m, pencere genişliği 2 m. Zemin parkeyle kaplanacak. Gerekli ölçüleri seç, parke alanını yaz ve bir arkadaşına…
 
 ## L3 · Ters Parsel: Eksik Kenarı Bul
 _tam seviye · bileşen 2a, 3b, 3c, 3e_
 
 - **013** Kırk Sekiz Metrekarelik Bahçe · Model (Ayla gösterir) · Ters Parsel · _kasaba_ — Ayla ters bir siparişi gösteriyor: "Kitapçının arka bahçesi 48 m² olacak, bir kenarı 8 m. Diğer kenar kaç metre? 8 × ? = 48 sorusunu bölmeyle çözerim." Köşe kazığını sür…
-- **014** Bisiklet Parkının Eksik Kenarı · Rehberli · Ters Parsel · _kasaba_ — Bisiklet parkı 63 m² olacak; bir kenarı 9 m. Adım 1: kazığı sürükleyerek eksik kenarı bul. Adım 2: neden bölme yaptığını seç. Adım 3: alanı kontrol et.
+- **014** Bisiklet Parkının Eksik Kenarı · Rehberli · Ters Parsel · _kasaba_ — Bisiklet parkı 63 m² olacak; bir kenarı 9 m. Adım 1: eksik kenarı veren işlemi kur. Adım 2: kazığı bulduğun uzunluğa sürükle. Adım 3: alanı kontrol et.
 - **015** Kare Biçimli Fidan Parseli · Azalan yardım · Ters Parsel · _kasaba_ — Fidan parseli kare biçiminde olacak ve alanı 64 m². Kazıkları birlikte sürükleyerek karenin kenarını bul. İpucu istersen Ayla yardım eder.
 - **016** Otopark Ekinin Genişliği · Denetim Masası · Denetim Masası · _kasaba_ — Otoparka 72 m²'lik ek yapılacak; ekin bir kenarı 6 m. Sarı Kask ile Mavi Kask diğer kenarı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
-- **017** Kapalı Pazarın Derinliği · Bağımsız · Ters Parsel · _kasaba_ — Kapalı pazarın zemini 91 m² olacak; ön cephesi 7 m. Pazarın derinliği kaç metre? Kazığı sürükleyerek bul, alanı kontrol et ve yönteminin gerekçesini seç.
-- **018** Okulun Spor Zemini · Transfer (Proje Masası) · Ters Parsel · _okul_ — Bir okul 96 m²'lik dikdörtgen spor zemini yaptıracak; zeminin bir kenarı 12 m olacak. Diğer kenar kaç metre olmalı? Bul, kontrol et ve gerekçeni seç.
+- **017** Kapalı Pazarın Derinliği · Bağımsız · Ters Parsel · _kasaba_ — Kapalı pazarın zemini 91 m² olacak; ön cephesi 7 m. Pazarın derinliği kaç metre? Derinliği veren işlemi kur, kazığı o uzunluğa sürükle ve alanı kontrol et.
+- **018** Okulun Spor Zemini · Transfer (Proje Masası) · Ters Parsel · _okul_ — Bir okul 96 m²'lik dikdörtgen spor zemini yaptıracak; zeminin bir kenarı 12 m olacak. Diğer kenar kaç metre olmalı? İşlemi kur, kenarı o uzunluğa getir ve alanı kontrol…
 
 ## L4 · Kesme Bandı: L ve U Parseller
 _tam seviye · bileşen 3a, 3c, 3d, 3e_
@@ -41,26 +41,26 @@ _tam seviye · bileşen 3a, 3c, 3d, 3e_
 - **020** Fırın Arkasındaki L Arsa · Rehberli · Kesme Bandı · _kasaba_ — Fırın arkasındaki arsa L biçiminde: 10 m × 7 m'lik dikdörtgenin sağ üst köşesinden 4 m × 3 m'lik parça eksik. Adım 1: iki dikdörtgene ayıran kesimi seç. Adım 2: parçalar…
 - **021** Okul Önündeki U Meydan · Azalan yardım · Kesme Bandı · _kasaba_ — Okul önündeki meydan U biçiminde: 12 m × 8 m'lik dikdörtgenin üst kenarının ortasından 4 m genişliğinde, 5 m derinliğinde bir parça bahçe olarak ayrılmış (soldan 4 m son…
 - **022** Taksi Durağı Parseli · Denetim Masası · Denetim Masası · _kasaba_ — Taksi durağı parseli L biçiminde: 9 m × 8 m'lik dikdörtgenin sağ üst köşesinden 5 m × 3 m eksik. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, s…
-- **023** Sağlık Ocağının L Bahçesi · Bağımsız · Kesme Bandı · _kasaba_ — Sağlık ocağının bahçesi L biçiminde: 11 m × 9 m'lik dikdörtgenin sağ üst köşesinden 6 m × 4 m eksik. Tahmin aralığını seç, kesimi seç, alanı yaz ve sonucunun neden makul…
-- **024** Salonun L Biçimli Zemini · Transfer (Proje Masası) · Kesme Bandı · _ev_ — Bir evin oturma salonu L biçiminde: 7 m × 6 m'lik dikdörtgenin bir köşesinden 3 m × 2 m'lik bölüm mutfağa ayrılmış. Salona halı serilecek. Kesimi seç, halı alanını yaz v…
+- **023** Sağlık Ocağının L Bahçesi · Bağımsız · Kesme Bandı · _kasaba_ — Sağlık ocağının bahçesi L biçiminde: 11 m × 9 m'lik dikdörtgenin sağ üst köşesinden 6 m × 4 m eksik. Tahmin bayrağını dik, bandı sürükleyip kes, parçaların işlemini kur…
+- **024** Salonun L Biçimli Zemini · Transfer (Proje Masası) · Kesme Bandı · _ev_ — Bir evin oturma salonu L biçiminde: 7 m × 6 m'lik dikdörtgenin bir köşesinden 3 m × 2 m'lik bölüm mutfağa ayrılmış. Salona halı serilecek. Zemini iki dikdörtgene kes, pa…
 
 ## L5 · Havuzlu Park: Bütünden Çıkar
 _tam seviye · bileşen 3a, 3c, 3d, 3e, 3f_
 
-- **025** Havuzlu Park Açılıyor · Model (Ayla gösterir) · Havuz Vinci · _kasaba_ — Ayla 12 m × 9 m'lik parkın ortasına 4 m × 3 m'lik havuz koyuyor: "Havuzun üstü çim olmaz. Önce bütün parkı, sonra havuzu hesaplar, çıkarırım." Çim siparişini yaz, sonra…
+- **025** Havuzlu Park Açılıyor · Model (Ayla gösterir) · Havuz Vinci · _kasaba_ — Ayla 12 m × 9 m'lik parkın ortasına 4 m × 3 m'lik havuz koyuyor: "Havuzun üstü çim olmaz. Önce bütün parkı, sonra havuzu hesaplar, çıkarırım." Ayla'nın yolunu parkın ve…
 - **026** Süs Havuzlu Meydan Parkı · Rehberli · Havuz Vinci · _kasaba_ — Park 14 m × 10 m; ortasına 6 m × 4 m'lik süs havuzu yapılacak. Adım 1: bütün parkın alanı. Adım 2: havuzun alanı. Adım 3: çim alanı.
 - **027** Havuzlu ve Büfeli Park · Azalan yardım · Havuz Vinci · _kasaba_ — Park 15 m × 8 m. İçinde 5 m × 2 m havuz ve 3 m × 3 m büfe olacak; ikisinin altı çim olmaz. Çim alanını bul ve kontrolünü seç.
 - **028** Gölet Kenarındaki Çimenlik · Denetim Masası · Denetim Masası · _kasaba_ — Park 13 m × 11 m; ortasında 7 m × 5 m gölet var. Sarı Kask ile Mavi Kask çim alanını hesapladı; biri hatalı. Hatalı fişi bul, sonra hatayı nasıl yakalayacağını seç.
-- **029** Yüzme Havuzlu Spor Parkı · Bağımsız · Havuz Vinci · _kasaba_ — Spor parkı 16 m × 12 m; ortasında 8 m × 6 m yüzme havuzu var. Tahmin aralığını seç, çim alanını yaz ve sonucunu nasıl kontrol ettiğini seç.
-- **030** Spor Salonunun Minder Alanı · Transfer (Proje Masası) · Havuz Vinci · _spor salonu_ — Bir spor salonunun zemini 20 m × 12 m. Ortadaki 6 m × 4 m'lik bölüm minderle kaplı kalacak, geri kalanına parke döşenecek. Parke alanını bul ve kontrolünü seç.
+- **029** Yüzme Havuzlu Spor Parkı · Bağımsız · Havuz Vinci · _kasaba_ — Spor parkı 16 m × 12 m; ortasında 8 m × 6 m yüzme havuzu var. Tahmin bayrağını dik, yöntemini kur ve çim alanını yaz.
+- **030** Spor Salonunun Minder Alanı · Transfer (Proje Masası) · Havuz Vinci · _spor salonu_ — Bir spor salonunun zemini 20 m × 12 m. Ortadaki 6 m × 4 m'lik bölüm minderle kaplı kalacak, geri kalanına parke döşenecek. Yöntemini işlem olarak kur ve parke alanını ya…
 
 ## L6 · VAKA 1 — Çınar Mahallesi Açılış Günü
 _vaka · bileşen 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç_
 
-- **031** Belediye Bahçesi Siparişi · Vaka · Sipariş Defteri · _kasaba_ — Açılış günü, sabah: belediye bahçesine çim serilecek. Etiketler: 18 m, 7 m, eski çit 50 m, fıskiye boyu 2 m. Gerekli etiketleri seç, çim alanını yaz ve gerekçeni seç.
-- **032** Fidanlığın Eksik Kenarı · Vaka · Ters Parsel · _kasaba_ — Açılış günü, öğle: 84 m²'lik dikdörtgen fidanlığın bir kenarı 14 m. Diğer kenarı bul, alanı kontrol et ve gerekçeni seç.
-- **033** Pazar Arkasındaki L Arsa · Vaka · Kesme Bandı · _kasaba_ — Açılış günü, ikindi: pazar arkasındaki arsa L biçiminde; 12 m × 10 m'lik dikdörtgenin sağ üst köşesinden 5 m × 6 m eksik. Tahmin et, kes, alanı yaz ve gerekçeni seç.
-- **034** Kuğulu Gölet Parkı · Vaka · Havuz Vinci · _kasaba_ — Açılış günü, akşam: kuğulu park 17 m × 9 m; ortasında 5 m × 3 m gölet var. Çim alanını yaz ve kontrolünü seç.
+- **031** Belediye Bahçesi Siparişi · Vaka · Sipariş Defteri · _kasaba_ — Açılış günü, sabah: belediye bahçesine çim serilecek. Etiketler: 18 m, 7 m, eski çit 50 m, fıskiye boyu 2 m. Gerekli etiketleri seç, yöntemini kur ve çim alanını yaz.
+- **032** Fidanlığın Eksik Kenarı · Vaka · Ters Parsel · _kasaba_ — Açılış günü, öğle: 84 m²'lik dikdörtgen fidanlığın bir kenarı 14 m. Diğer kenarı veren işlemi kur, kazığı sürükle ve alanı kontrol et.
+- **033** Pazar Arkasındaki L Arsa · Vaka · Kesme Bandı · _kasaba_ — Açılış günü, ikindi: pazar arkasındaki arsa L biçiminde; 12 m × 10 m'lik dikdörtgenin sağ üst köşesinden 5 m × 6 m eksik. Tahmin et, kes, parçaların işlemini kur ve alan…
+- **034** Kuğulu Gölet Parkı · Vaka · Havuz Vinci · _kasaba_ — Açılış günü, akşam: kuğulu park 17 m × 9 m; ortasında 5 m × 3 m gölet var. Yöntemini işlem olarak kur ve çim alanını yaz.
 - **035** U Biçimli Çocuk Bahçesi · Vaka · Kesme Bandı · _kasaba_ — Açılış günü, gün sonu: çocuk bahçesi U biçiminde; 14 m × 9 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde ve 4 m derinliğinde bir girinti v…
 
 ## L7 · Karo Atölyesi: 1 m² = 100 dm²
@@ -90,8 +90,8 @@ _tam seviye · bileşen 2a, 2b, 3c_
 - **049** Balık Halinin Eğik Avlusu · Rehberli · Kaydırma Kızağı · _kasaba_ — Balık halinin avlusu paralelkenar: taban 10 m, eğik kenar 10 m, tabana dik uzaklık 6 m. Adım 1: yükseklik kazığını seç. Adım 2: kaydır. Adım 3: alanı yaz.
 - **050** Tersane Önündeki Eğik Şerit · Azalan yardım · Kaydırma Kızağı · _kasaba_ — Tersane önündeki şerit paralelkenar: taban 12 m, eğik kenar 5 m, yükseklik 3 m. Kaydırıp alanı yaz, sonra kaydırmanın alana etkisini seç.
 - **051** Feneri Çevreleyen Eğik Arsa · Denetim Masası · Denetim Masası · _kasaba_ — Deniz feneri arsası paralelkenar: taban 9 m, eğik kenar 10 m, yükseklik 8 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini seç.
-- **052** Gümrük Deposunun Eşkenar Avlusu · Bağımsız · Kaydırma Kızağı · _kasaba_ — Gümrük deposunun avlusu paralelkenar: dört kenarı da 13 m, karşılıklı kenarlar arası dik uzaklık 12 m. Kaydırarak alanı bul ve gerekçeni seç.
-- **053** Paralelkenar Biçimli Tarla · Transfer (Proje Masası) · Kaydırma Kızağı · _tarla_ — Bir ayçiçeği tarlası paralelkenar biçiminde: taban 15 m, eğik kenar 15 m, yükseklik 9 m. Tohum ekim alanını bul ve gerekçeni seç.
+- **052** Gümrük Deposunun Eşkenar Avlusu · Bağımsız · Kaydırma Kızağı · _kasaba_ — Gümrük deposunun avlusu paralelkenar: dört kenarı da 13 m, karşılıklı kenarlar arası dik uzaklık 12 m. Kes, kaydır; oluşan dikdörtgenin işlemini kur ve alanı yaz.
+- **053** Paralelkenar Biçimli Tarla · Transfer (Proje Masası) · Kaydırma Kızağı · _tarla_ — Bir ayçiçeği tarlası paralelkenar biçiminde: taban 15 m, eğik kenar 15 m, yükseklik 9 m. Kes, kaydır; işlemi kur ve ekim alanını yaz.
 
 ## L10 · Üçgen Parsel: İkizini Ekle, Yarısını Al
 _tam seviye · bileşen 2b, 2c, 3c, 3e_
@@ -100,8 +100,8 @@ _tam seviye · bileşen 2b, 2c, 3c, 3e_
 - **055** Yelkenli Rıhtımındaki Üçgen · Rehberli · İkiz Üçgen Vinci · _kasaba_ — Rıhtımdaki üçgen parselin tabanı 14 m, kenarları 13 m ve 15 m, tepeden tabana dik uzaklık 12 m. Adım 1: yükseklik kazığını seç. Adım 2: ikizi ekle. Adım 3: alanı yaz.
 - **056** Dik Köşeli Balıkçı Barınağı · Azalan yardım · İkiz Üçgen Vinci · _kasaba_ — Barınak parseli dik üçgen: dik kenarlar 12 m ve 5 m, uzun kenar 13 m. İkizi ekle, alanı yaz ve yükseklik hakkında doğru çıkarımı seç.
 - **057** Yarıya Bölmeyi Unutan Fiş · Denetim Masası · Denetim Masası · _kasaba_ — Kıyı yürüyüş yolundaki üçgen çimlik: taban 16 m, yükseklik 6 m, eğik kenarlar 10'ar m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul ve nedenini…
-- **058** Kanal Ağzındaki Çeşitkenar Üçgen · Bağımsız · İkiz Üçgen Vinci · _kasaba_ — Kanal ağzındaki üçgen parselin tabanı 21 m, kenarları 13 m ve 20 m, tepeden tabana dik uzaklık 12 m. İkizi ekle, alanı yaz ve gerekçeni seç.
-- **059** Seranın Üçgen Cam Alnı · Transfer (Proje Masası) · İkiz Üçgen Vinci · _sera_ — Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. Kaç m² cam gerekir? Gerekçeni seç.
+- **058** Kanal Ağzındaki Çeşitkenar Üçgen · Bağımsız · İkiz Üçgen Vinci · _kasaba_ — Kanal ağzındaki üçgen parselin tabanı 21 m, kenarları 13 m ve 20 m, tepeden tabana dik uzaklık 12 m. İkizini ekle, işlemi kur ve üçgenin alanını yaz.
+- **059** Seranın Üçgen Cam Alnı · Transfer (Proje Masası) · İkiz Üçgen Vinci · _sera_ — Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. İkiz paneli ekle, işlemi kur ve kaç m² cam gerektiğini ya…
 
 ## L11 · Paralel Yollar: Aynı Yükseklik
 _tam seviye · bileşen 2b, 2c, 3b, 3e_
@@ -118,8 +118,8 @@ _vaka · bileşen 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e_
 
 - **066** İskele Kahvesinin Karo Zemini · Vaka · Karo Atölyesi · _kasaba_ — Rıhtım günü, sabah: iskele kahvesinin zemini dört tane 1 m × 1 m'lik bölüm. Hepsi 1 dm × 1 dm karolarla kaplanacak. Kaç karo gerekir? Gerekçeni seç.
 - **067** Balıkçı Teknesinin Güverte Boyası · Vaka · Birim Merdiveni · _kasaba_ — Rıhtım günü, öğle: teknenin güvertesi 3 m², dümen kabininin tavanı 2500 cm². İkisi aynı boya ile boyanacak; boya cm² ile hesaplanıyor. Toplam alanı yaz ve gerekçeni seç.
-- **068** Liman Ofisinin Eğik Bahçesi · Vaka · Kaydırma Kızağı · _kasaba_ — Rıhtım günü, ikindi: liman ofisinin bahçesi paralelkenar; taban 16 m, eğik kenar 13 m, yükseklik 5 m. Kaydır, alanı yaz ve gerekçeni seç.
-- **069** Fener Önündeki İkizkenar Üçgen · Vaka · İkiz Üçgen Vinci · _kasaba_ — Rıhtım günü, akşam: fener önündeki üçgen parselin tabanı 18 m, eğik kenarları 15'er m, yüksekliği 12 m. İkizi ekle, alanı yaz ve gerekçeni seç.
+- **068** Liman Ofisinin Eğik Bahçesi · Vaka · Kaydırma Kızağı · _kasaba_ — Rıhtım günü, ikindi: liman ofisinin bahçesi paralelkenar; taban 16 m, eğik kenar 13 m, yükseklik 5 m. Kes, kaydır, işlemi kur ve alanı yaz.
+- **069** Fener Önündeki İkizkenar Üçgen · Vaka · İkiz Üçgen Vinci · _kasaba_ — Rıhtım günü, akşam: fener önündeki üçgen parselin tabanı 18 m, eğik kenarları 15'er m, yüksekliği 12 m. İkizini ekle, işlemi kur ve üçgenin alanını yaz.
 - **070** Kanal Yolundaki Eş Alanlı Parseller · Vaka · Paralel Yollar · _kasaba_ — Rıhtım günü, gün sonu: kanal yolundaki iki paralel yol arası 4 m. Aralarında 10 m tabanlı paralelkenar (eğik kenar 5 m) ve 20 m tabanlı üçgen var. Toplam alanı yaz ve ik…
 
 ## L13 · İki Yol Masası: Topla mı, Çıkar mı?
@@ -129,7 +129,7 @@ _tam seviye · bileşen 3c, 3d, 3e, 3f, 3g_
 - **072** Belediye Önündeki U Meydan · Rehberli · İki Yol Masası · _kasaba_ — Belediye önündeki meydan U biçiminde: 13 m × 7 m'lik dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Adım 1: kes. A…
 - **073** Çeşmeli Meydan Parkı · Azalan yardım · İki Yol Masası · _kasaba_ — Meydan parkı 18 m × 10 m; tam ortasında 6 m × 4 m çeşme havuzu var (havuzun üstünde ve altında 3'er m, sağında ve solunda 6'şar m çim kalıyor). Çim alanını iki yolla bul…
 - **074** İki Yolun Çeliştiği Fiş · Denetim Masası · Denetim Masası · _kasaba_ — Sahne arkasındaki arsa L biçiminde: 12 m × 9 m'lik dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesme yolunu, Mavi Kask çıkarma yolunu kullandı; sonuçlar f…
-- **075** Konser Alanının İki Hesabı · Bağımsız · İki Yol Masası · _kasaba_ — Konser alanı L biçiminde: 14 m × 11 m'lik dikdörtgenin sağ üst köşesinden 6 m × 5 m eksik. Kesimi seç, iki yolla alanı bul ve gerekçeni seç.
+- **075** Konser Alanının İki Hesabı · Bağımsız · İki Yol Masası · _kasaba_ — Konser alanı L biçiminde: 14 m × 11 m'lik dikdörtgenin sağ üst köşesinden 6 m × 5 m eksik. Kes ve parçaları topla. Sonra ikinci yolu işlem olarak kur ve iki sonucu karşı…
 - **076** Hastane Bahçesinin U Biçimi · Transfer (Proje Masası) · İki Yol Masası · _hastane_ — Bir hastane bahçesi U biçiminde: 16 m × 10 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 6 m genişliğinde, 7 m derinliğinde bir avlu var; avlu taş kalacak.…
 
 ## L14 · Kaplama Siparişi: Kaç Kutu, Kaç Rulo?
@@ -150,12 +150,12 @@ _tam seviye · bileşen 3e, 3g, 3ç, 3ğ_
 - **085** Meydan Kahvesinin U Planı · Azalan yardım · Yöntem Atlası · _kasaba_ — Meydan kahvesinin planı U biçiminde: 12 m × 8 m'lik dikdörtgenin üst kenarında, soldan 3 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde bir girinti var. Alanı yaz v…
 - **086** Dikdörtgen Kuralını Taşıyan Fiş · Denetim Masası · Denetim Masası · _kasaba_ — Eğik otopark paralelkenar: taban 14 m, eğik kenar 15 m, yükseklik 9 m. Sarı Kask ile Mavi Kask atlastan strateji taşıyıp alanı hesapladı; biri hatalı. Hatalı fişi bul ve…
 - **087** Eksik Köşenin Derinliği · Bağımsız · Yöntem Atlası · _kasaba_ — Pastanenin köşe arsası L biçiminde ve alanı 70 m². Arsayı çevreleyen dikdörtgen 10 m × 9 m; eksik köşenin genişliği 4 m. Eksik köşenin derinliği kaç m? Bul, alanı kontro…
-- **088** Kamp Alanının Çadır Zemini · Transfer (Proje Masası) · Yöntem Atlası · _kamp alanı_ — Bir kamp alanının çadır zemini L biçiminde: 20 m × 15 m'lik dikdörtgenin bir köşesinden 8 m × 6 m'lik bölüm göl kıyısı olduğu için boş kalacak. Uygun stratejiyi seç, ala…
+- **088** Kamp Alanının Çadır Zemini · Transfer (Proje Masası) · Yöntem Atlası · _kamp alanı_ — Bir kamp alanının çadır zemini L biçiminde: 20 m × 15 m'lik dikdörtgenin bir köşesinden 8 m × 6 m'lik bölüm göl kıyısı olduğu için boş kalacak. Uygun stratejiyi zeminin…
 
 ## L16 · Genelleme Kulesi: Her Zaman mı, Bazen mi?
 _tam seviye · bileşen 2c, 3h, 3ğ_
 
-- **089** Bir Kenarı İkiye Katlamak · Model (Ayla gösterir) · Genelleme Kulesi · _kasaba_ — Genelleme Kulesi'nde ilk kart: "Dikdörtgenin yalnız bir kenarı 2 katına çıkarsa alanı da 2 katına çıkar." Ayla 3 m × 5 m'lik parselin 3 m'lik kenarını 6 m'ye sürüklüyor.…
+- **089** Bir Kenarı İkiye Katlamak · Model (Ayla gösterir) · Genelleme Kulesi · _kasaba_ — Genelleme Kulesi'nde ilk kart: "Dikdörtgenin yalnız bir kenarı 2 katına çıkarsa alanı da 2 katına çıkar." Ayla: "3 m × 5 m'lik parselin 3 m'lik kenarını 6 m'ye sürükle."…
 - **090** İki Kenarı Birden Katlamak · Rehberli · Genelleme Kulesi · _kasaba_ — Kulede ikinci kart: "Dikdörtgenin iki kenarı da 2 katına çıkarsa alanı da 2 katına çıkar." Adım 1: 2 m × 3 m'lik parselin iki kenarını da iki katına çıkar ve yeni alanı…
 - **091** Bir Metre Uzatma Kartı · Azalan yardım · Genelleme Kulesi · _kasaba_ — Kulede üçüncü kart: "Dikdörtgenin bir kenarı 1 m uzatılırsa alanı 1 m² artar." Örnek parseller (uzatılan kenar × öbür kenar): 4 × 1, 3 × 4, 6 × 1, 2 × 5. Kartı çürüten k…
 - **092** Paralelkenarda Kenar Çarpımı Kartı · Denetim Masası · Denetim Masası · _kasaba_ — Kart: "Bir paralelkenarın alanı, iki komşu kenarının çarpımıdır." Sarı Kask iki dikdörtgende denedi ve kartı doğru buldu; 8 m tabanlı, 10 m eğik kenarlı, 6 m yüksekliğin…
@@ -165,9 +165,9 @@ _tam seviye · bileşen 2c, 3h, 3ğ_
 ## L17 · VAKA 3 — Kasaba Festivali Meydanı
 _vaka · bileşen 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ_
 
-- **095** Festival Sahnesinin Zemini · Vaka · İki Yol Masası · _kasaba_ — Festival günü, sabah: sahne L biçiminde; 16 m × 12 m'lik dikdörtgenin sağ üst köşesinden 6 m × 7 m eksik. Tahmin et, kes, iki yolla alanı bul ve gerekçeni seç.
+- **095** Festival Sahnesinin Zemini · Vaka · İki Yol Masası · _kasaba_ — Festival günü, sabah: sahne L biçiminde; 16 m × 12 m'lik dikdörtgenin sağ üst köşesinden 6 m × 7 m eksik. Tahmin et, kes ve topla. Sonra ikinci yolu işlem olarak kur ve…
 - **096** Festival Çayırının Rulo Siparişi · Vaka · Kaplama Deposu · _kasaba_ — Festival günü, öğle: çayır 20 m × 14 m; ortasında 8 m × 6 m gölet var. Çim ruloları 2500 dm² kaplıyor. Kaç rulo gerekir? Gerekçeni seç.
-- **097** Festival Bayraklarının Üçgen Alanı · Vaka · İkiz Üçgen Vinci · _kasaba_ — Festival günü, ikindi: bayrak direklerinin önündeki üçgen alanın tabanı 24 m, eğik kenarları 13'er m, yüksekliği 5 m. İkizi ekle, alanı yaz ve gerekçeni seç.
+- **097** Festival Bayraklarının Üçgen Alanı · Vaka · İkiz Üçgen Vinci · _kasaba_ — Festival günü, ikindi: bayrak direklerinin önündeki üçgen alanın tabanı 24 m, eğik kenarları 13'er m, yüksekliği 5 m. İkizini ekle, işlemi kur ve üçgenin alanını yaz.
 - **098** Festival Kulesinde Yarım Yükseklik · Vaka · Genelleme Kulesi · _kasaba_ — Festival günü, akşam: kulede kart: "Tabanı aynı kalan bir üçgenin yüksekliği yarıya inerse alanı da yarıya iner." 10 m tabanlı, 8 m yüksekliğindeki bayrağın yüksekliğini…
 - **099** Festival Otoparkının Planı · Vaka · Sipariş Defteri · _kasaba_ — Festival günü, gün sonu: otopark 25 m × 16 m; araç başına 2 m'lik kaldırım boşluğu bilgisi de fişte yazıyor. Asfalt alanını yaz ve problemi kendi sözlerinle anlat: hangi…
 
