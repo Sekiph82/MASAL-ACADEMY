@@ -1,0 +1,150 @@
+{
+  "gameId": "G06-01-09",
+  "date": "2026-12-24T17:56:48.254Z",
+  "seed": 1,
+  "runtimeMs": 33729,
+  "declares3D": false,
+  "viewports": [
+    {
+      "name": "sm-x810-landscape",
+      "width": 1400,
+      "height": 876,
+      "dpr": 2
+    },
+    {
+      "name": "sm-x810-chrome-ui",
+      "width": 1280,
+      "height": 560,
+      "dpr": 2
+    }
+  ],
+  "solver": {
+    "steps": 70,
+    "finished": "won",
+    "notes": []
+  },
+  "summary": {
+    "PASS": 8,
+    "WARN": 3,
+    "FAIL": 0
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "levels": 2
+      }
+    },
+    {
+      "id": 2,
+      "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 3,
+      "name": "Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı"
+        }
+      ],
+      "data": {
+        "probes": 0,
+        "unsupported": 0,
+        "multiChecks": 0
+      }
+    },
+    {
+      "id": 4,
+      "name": "Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı"
+        },
+        {
+          "msg": "İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)",
+          "loc": "games/grade-06/G06-01-09/game"
+        }
+      ],
+      "data": {
+        "probed": 0,
+        "declared": false
+      }
+    },
+    {
+      "id": 5,
+      "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "groups": 38,
+        "skipped": 0,
+        "skippedSample": [],
+        "measured": 38,
+        "longestRate": 0.105,
+        "shortestRate": 0.158,
+        "contentQa": null
+      }
+    },
+    {
+      "id": 6,
+      "name": "Dokunma hedefleri ≥48 CSS px (her adım türü)",
+      "status": "PASS",
+      "reasons": [],
+      "data": {
+        "states": {
+          "sm-x810-landscape": 15,
+          "sm-x810-chrome-ui": 15
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 8,
+      "name": "Can/kalp/kayıp durumu veya zorlayıcı ödül yok",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 9,
+      "name": "Ses kapatma düğmesi var ve çalışıyor",
+      "status": "PASS",
+      "reasons": []
+    },
+    {
+      "id": 10,
+      "name": "3D gerçekliği",
+      "status": "PASS",
+      "reasons": [
+        {
+          "msg": "Oyun 3D bildirmiyor (game/view3d.js yok); uygulanmadı"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Sınav seviyesi: ipucu, dünya dekoru, çözüm yok",
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "phase='exam' seviye yok",
+          "loc": "rules.js LEVELS"
+        }
+      ],
+      "data": {
+        "examLevels": []
+      }
+    }
+  ]
+}
