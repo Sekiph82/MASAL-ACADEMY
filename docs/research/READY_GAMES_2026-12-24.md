@@ -9,7 +9,7 @@ Yöntem: GitHub API ile lisans, içerik ve README; `reference-to-game` klonland�
 | Depo | Lisans | Ne | Karar |
 |---|---|---|---|
 | gokayfem/reference-to-game | Kod MIT; **görsel, model ve ses MIT dışında** (CREDITS.md) | 4 Three.js oyunu + iş akışı | **AL (kod)**; varlıklar yeniden üretilir |
-| WhiteTowerAI/ohmygame-examples | Apache-2.0; varlık lisansı her oyunun CREDITS.md dosyasında | 9 web oyunu | **AL (seçerek)**: circuit-craftsman, toy-lanes; yedek: cloud-step-farm, wetland-birdwatching |
+| WhiteTowerAI/ohmygame-examples | Depo Apache-2.0; her oyunun kendi lisansı var (MIT, CC0, MPL vb.) | 18 web oyunu | **AL (seçerek)**: circuit-craftsman, toy-lanes; yedek: cloud-step-farm, wetland-birdwatching |
 | gokayfem/waldo-stripes-soft | MIT; bütün görseller koddan | 3D kalabalıkta kişi bulma | **UYARLANABİLİR**; Wally benzeri karakter değişmeli, ~10.700 kişi tablet için azaltılmalı |
 | erkamyaman/rea-games | MIT; `originals/` kendi lisanslarıyla | 2048, yılan, mayın vb. yeniden yapımlar | FİKİR/KÜÇÜK MOTOR; öğretim değeri düşük |
 | TomMalbran/games | MIT | 7 klasik; `defender` kule savunma | FİKİR (yol ve dalga mantığı) |
@@ -29,16 +29,7 @@ Yöntem: GitHub API ile lisans, içerik ve README; `reference-to-game` klonland�
 
 ## 2. Planımızla eşleşme
 
-Oyunlar olduğu gibi konmaz: bizde cevap dünyadaki eylemdir. Aşağıdaki "öğrenme eylemi" eklenmeden oyun yalnız eğlence olur.
-
-| Hazır oyun | Bizdeki yer | Öğrenme eylemi | Uyarlama yükü |
-|---|---|---|---|
-| Jellyworks | G06-01-08 Pastane Ustası (MAT.6.1.5–6.1.7) | Bant ayırıcısı şekeri kesirlere böler, birleştirici toplar; sipariş "3/4 kg" ister | **En düşük.** Zaten düzenle→çalıştır→gör; dokunmatik olay var |
-| Petal Pals | G06-04-16 Wildlife Explorer (ENG.6.7) | Çayırda gözle, İngilizce ipucuyla doğru hayvanı bul, fotoğrafla, günlüğe yaz | Orta: 3 karakter ve bütün çizimler yeniden |
-| Jungle Jetboat Jump | G06-02-06 Yarış Mühendisi (FB.6.2.3) | Yol ve süreden sürati hesapla, tekneyi ayarla; tur kendi verini üretir | Orta: dokunmatik kontrol yok, yazılacak |
-| Sunshine Train Battle | G06-01-02 Tren İstasyonu (MAT.6.1.1) | Vagon numaralarında katları bul, vagondan vagona atla, kaplini bağla | **En yüksek.** Silah ve robot savaşı çıkar; dokunmatik ve kontrol baştan |
-| circuit-craftsman | G06-02-20 Karanlık Şehir (FB.6.6.2) | Devreyi kur, ampul parlaklığını etkileyen değişkeni sına | Orta: şu an yalnız boru döndürme; elektrik modeli eklenecek |
-| toy-lanes | G06-02-07 Trafik Kontrolü (FB.6.2.3) | Yol çiz, araçların yön ve süratini karşılaştır | Orta; zaman baskısı çıkar |
+Güncel eşleştirme, bütün depolardaki oyunlarla birlikte: `docs/research/OYUN_UYARLAMA_2026-12-24.md`. Bu bölümdeki ilk eşleştirme, başlanmış ya da onlara çok yakın oyunları hedeflediği için sahibin isteğiyle bırakıldı.
 
 ## 3. Teknik ölçüm (4 örnek, commit 6a00e491f578bbfcbdba45f0c7bddf4693016e61)
 
@@ -56,14 +47,8 @@ Oyunlar olduğu gibi konmaz: bizde cevap dünyadaki eylemdir. Aşağıdaki "öğ
 
 ## 4. Ekran görüntüsündeki oyun
 
-Görüntü bir Plants vs. Zombies hayran oyunu: ad, bitkiler, zombiler ve kart görünümü başkasına ait; çoktan seçmeli soru da oyundan ayrı duruyor. Bu yüzden aynısı yapılmaz. Korunan: solda görev kartı, sağda sıralı bahçe, altta kart çubuğu, dalga heyecanı. Değişen: dünya, karakterler ve cevabın savunmanın kendisi olması. Tasarım: `games/grade-06/G06-01-03/design/GDD.md`.
+Aynı düzen ve oynanış, özgün çizim ve adlarla yapıldı: `games/grade-06/G06-04-12` (Monster Challenge).
 
 ## 5. Önerilen sıra
 
-1. G06-01-03 Korkuluk Takımı (özgün savunma oyunu)
-2. Jellyworks → Pastane Ustası
-3. Petal Pals → Wildlife Explorer
-4. Jetboat → Yarış Mühendisi
-5. Train Battle → Tren İstasyonu
-
-Her biri v0.3 hattından tek tek geçer. MIT/Apache bildirimi, kaynak commit ve değişiklikler oyunun kaynak manifestine yazılır.
+`docs/research/OYUN_UYARLAMA_2026-12-24.md` §6.

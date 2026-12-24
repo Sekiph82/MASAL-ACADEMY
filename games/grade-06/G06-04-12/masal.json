@@ -91,7 +91,8 @@
         "E_VOCAB",
         "E_LONG_ER",
         "E_THAN",
-        "E_WHOSE"
+        "E_WHOSE",
+        "E_ORDER"
       ]
     },
     {
@@ -110,7 +111,9 @@
         "E_MORE",
         "E_VOCAB",
         "E_SPELL",
-        "E_COMP_SUP"
+        "E_COMP_SUP",
+        "E_ORDER",
+        "E_THAN"
       ]
     },
     {
@@ -132,7 +135,9 @@
         "E_WHOSE",
         "E_LONG_ER",
         "E_HAVE_HAS",
-        "E_SPELL"
+        "E_SPELL",
+        "E_ORDER",
+        "E_THAN"
       ]
     }
   ],
@@ -146,7 +151,8 @@
     "E_IRREGULAR": "G06-04-12-L03",
     "E_HAVE_HAS": "G06-04-12-L04",
     "E_WHOSE": "G06-04-12-L04",
-    "E_VOCAB": "G06-04-12-L04"
+    "E_VOCAB": "G06-04-12-L04",
+    "E_ORDER": "G06-04-12-L01"
   },
   "rulesDeps": [
     "content-v9.js"

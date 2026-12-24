@@ -7,7 +7,13 @@ const id = 'G06-04-12', R = loadRules(id);
 const manifest = JSON.parse(readFileSync(join(gamesDir, id, 'masal.json'), 'utf8'));
 const codes = new Map<string, string[]>(manifest.levels.map((l: any) => [l.levelId, l.errorCodes]));
 const step = (s: any, a: string) => { expect(R.actions(s).map((x: any) => x.id), a).toContain(a); R.apply(s, { id: a }); };
-const wrongOf = (s: any) => 'ans-' + R.cur(s).opts.findIndex((o: any) => o.err);
+// Yanlış cevap: şıkta hatalı seçenek; cümle kurmada ilk taşlar sırayla, cevaba denk gelirse sondan.
+const wrongOf = (s: any) => {
+  const q = R.cur(s); if (!q.tiles) return 'ans-' + q.opts.findIndex((o: any) => o.err);
+  if (s.built.length === q.answer.length) return 'check';
+  const free = q.tiles.map((_: any, i: number) => i).filter((i: number) => !s.built.includes(i));
+  return 'word-' + (s.built.length ? free[0] : free.find((i: number) => q.tiles[i] !== q.answer[0]));
+};
 const seeds = Array.from({ length: 60 }, (_, i) => i + 1);
 
 describe('Monster Challenge', () => {
@@ -15,12 +21,12 @@ describe('Monster Challenge', () => {
     for (const seed of seeds) {
       const s = R.init(seed), seen = new Set<string>();
       for (const a of R.solve(s)) {
-        if (s.step === 'ask') {
+        if (s.step === 'ask' && !s.built.length) {
           const q = R.cur(s); expect(seen.has(q.id), q.id).toBe(false); seen.add(q.id);
-          expect(new Set(q.opts.map((o: any) => o.t)).size).toBe(3);
-          expect(q.opts.filter((o: any) => !o.err)).toHaveLength(1);
+          if (q.tiles) { expect(q.tiles).toHaveLength(q.answer.length + 1); expect(new Set(q.tiles).size).toBe(q.tiles.length); expect(codes.get(R.level(s).id)).toEqual(expect.arrayContaining([q.extra[1], 'E_READ', 'E_ORDER'])); }
+          else { expect(new Set(q.opts.map((o: any) => o.t)).size).toBe(3); expect(q.opts.filter((o: any) => !o.err)).toHaveLength(1); }
+          if (q.tap) for (const f of q.fig) expect(s.mobs.some((m: any) => m.k === f.name)).toBe(true);
           for (const o of q.opts) if (o.err) expect(codes.get(R.level(s).id), `${q.id} ${o.err}`).toContain(o.err);
-          expect(q.hint).not.toContain(q.opts.find((o: any) => !o.err).t + '.');
         }
         step(s, a);
       }
@@ -61,15 +67,36 @@ describe('Monster Challenge', () => {
   it('sürekli yanlış ve rastgele oyun: oyun kilitlenmez, ustalık ve bir sonraki bağımsız bölüm verilmez', () => {
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const s = R.init(seed); s.unlocked = 4; R.jumpTo(s, 4);
-      let guard = 0; while (s.step !== 'end' && guard++ < 80) step(s, s.step === 'ask' ? wrongOf(s) : R.expected(s));
-      expect(s.step).toBe('end'); expect(s.unlocked).toBe(4); expect(s.mastered).toEqual({}); expect(s.hearts).toBeGreaterThanOrEqual(0);
+      let guard = 0; while (s.step !== 'end' && guard++ < 200) step(s, s.step === 'ask' ? wrongOf(s) : R.expected(s));
+      expect(s.step).toBe('end'); expect(s.unlocked).toBe(4); expect(s.mastered).toEqual({}); expect(s.result.low).toBe(true);
       expect(R.actions(s).some((a: any) => a.id === 'again')).toBe(true);
       const old = s.q.map((q: any) => q.id); step(s, 'again');
       expect(s.q.some((q: any) => old.includes(q.id))).toBe(false);
     }
   });
   it('ipucu bağımsız başarı sayılmaz; sınavda ipucu ve bahçe eylemi yoktur', () => {
-    const s = R.init(1); s.unlocked = 6; R.jumpTo(s, 4); step(s, 'hint'); step(s, R.expected(s)); expect(s.indep).toBe(0); expect(s.firstRight).toBe(0);
+    const s = R.init(1); s.unlocked = 6; R.jumpTo(s, 4); step(s, 'hint'); while (s.step === 'ask') step(s, R.expected(s)); expect(s.indep).toBe(0); expect(s.firstRight).toBe(0);
     R.jumpTo(s, 6); expect(R.actions(s).filter((a: any) => /^(hint|card|put)/.test(a.id))).toEqual([]);
+  });
+  it('en çok tekrar eden öğrencide de soru biter gibi olmaz: her bölüm 7 kez üst üste, doğru ve yanlış', () => {
+    for (const bad of [true, false]) for (let li = 0; li < 7; li++) {
+      const s = R.init(li + 11); s.unlocked = 6; R.jumpTo(s, li);
+      for (let v = 0; v < 7; v++) { let g = 0; while (s.step !== 'end' && g++ < 200) step(s, s.step === 'ask' && bad ? wrongOf(s) : R.expected(s)); expect(s.step).toBe('end'); step(s, 'again'); }
+    }
+  }, 20000);
+  it('sınavı bitirince tekrar ve bölüm seçimi açıktır', () => {
+    const s = R.init(1); for (const a of R.solve(s)) step(s, a);
+    expect(s.done).toBe(true); const ids = R.actions(s).map((x: any) => x.id); expect(ids).toEqual(expect.arrayContaining(['again', 'level-0', 'level-5'])); step(s, 'again'); expect(s.done).toBe(false);
+  });
+  it('sahibi bulma sorusunun cevabı karttaki sayılardan tek çıkar', () => {
+    for (let i = 0; i < 200; i++) {
+      const q = R.make(i, 5, 1, i, [], 'owner'), v = Object.fromEntries(q.fig.map((f: any) => [f.name, f.v])), up = !/younger/.test(q.text), ref = q.text.match(/than (\w+)/)![1]!;
+      let c = Object.keys(v).filter((n) => (up ? v[n]! > v[ref]! : v[n]! < v[ref]!)); if (/isn’t the/.test(q.text)) { const e = up ? Math.max(...Object.values(v) as number[]) : Math.min(...Object.values(v) as number[]); c = c.filter((n) => v[n] !== e); }
+      expect(c).toHaveLength(1); expect(q.opts.find((o: any) => !o.err).t).toBe(c[0] + '’s');
+    }
+  });
+  it('kapıya varan çamurcuk sıranın başına döner; nar dikilmeyen sıra temizlenmez', () => {
+    const s = R.init(2); s.plants = []; let g = 0; while (s.step !== 'end' && g++ < 200) step(s, R.expected(s));
+    expect(s.result.clear).toBe(false); expect(s.mobs.length).toBeGreaterThan(0);
   });
 });

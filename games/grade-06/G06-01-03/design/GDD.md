@@ -1,5 +1,7 @@
 # G06-01-03 — Korkuluk Takımı (GDD v0.1, taslak)
 
+> **Rafta (2026-12-24):** savunma oyunu sahibin isteğiyle G06-04-12 Monster Challenge olarak yapıldı. Bu tasarım yalnız fikir olarak saklanıyor.
+
 "Sayı Kasası" adayının yerine önerilir. Konu aynı: MAT.6.1.2 — 2, 3, 4, 5, 6, 9 ve 10 ile tam bölünebilme kriterlerine ilişkin çıkarım.
 Görünüm: 2.5D. Durum: tasarım; içerik ve kod yok.
 

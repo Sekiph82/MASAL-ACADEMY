@@ -3,7 +3,7 @@
 **Durum:** oynanabilir sürüm, `in_development`. Öğretmen incelemesi, gerçek SM-X810 ve öğrenci denemesi yapılmadı.
 
 ## Kaynak fikir
-Oyun sahibinin verdiği ekran görüntüsünün düzeni ve oynanışı istendi: solda çoktan seçmeli soru kartı, sağda beş sıralı bahçe, altta bitki kartları, güneş, kalpler, son dalga. Düzen ve oynanış korundu. Ad, karakter, düşman, arka plan, ses ve metin bu proje için üretildi; Plants vs. Zombies'e ait hiçbir varlık yok.
+Oyun sahibinin verdiği ekran görüntüsünün düzeni ve oynanışı istendi: solda çoktan seçmeli soru kartı, sağda beş sıralı bahçe, altta bitki kartları, güneş, son dalga. Kalpler sahibin 2026-12-24 isteğiyle kaldırıldı. Düzen ve oynanış korundu. Ad, karakter, düşman, arka plan, ses ve metin bu proje için üretildi; Plants vs. Zombies'e ait hiçbir varlık yok.
 
 ## Rol
 Çamurcuklar kirli ayaklarıyla temiz eve girmek istiyor. Öğrenci İngilizcesiyle bahçeyi korur.
@@ -14,7 +14,9 @@ Oyun sahibinin verdiği ekran görüntüsünün düzeni ve oynanışı istendi: 
 ## Döngü
 Soruyu oku → A/B/C seç. Doğruysa +50 güneş ve bütün narlar ateş eder; yanlışsa narlar bekler, çamurcuklar bir adım atar ve neden açıklanır → istersen bitki dik → sonraki soru. Son üç soru son dalgadır; ardından sürü otomatik oynar.
 
-Süre baskısı yok: bahçe yalnız cevapla ilerler. Kalpler 0'da durur, oyun bitmez; bölüm geçişi yalnız cevaplara bağlıdır.
+Süre baskısı yok: bahçe yalnız cevapla ilerler. Kapıya varan çamurcuk sıranın başına döner; nar dikilmeyen sıra temizlenmez ve bölüm sonunda söylenir. Bölüm geçişi yalnız cevaplara bağlıdır.
+
+Üç cevap hareketi: A/B/C kartı; **bahçede doğru canavara dokunma** (Tap the heaviest one); **kelime taşlarıyla cümle kurma** (bir taş fazla).
 
 ## Öğretim
 | Bölüm | Aşama | Konu |
@@ -32,7 +34,6 @@ Süre baskısı yok: bahçe yalnız cevapla ilerler. Kalpler 0'da durur, oyun bi
 - Hata kodu → bölüm eşlemesi `masal.json` içinde.
 
 ## Bilinen açıklar
-- Ön kontrol 8 kalpleri FAIL sayar. Kalpler sahibinin istediği referans ekranda olduğu için kondu; kayıp durumu yoktur.
 - `ga validate` world: soru kartı ekranın üçte birini kaplar ve cevaplar karttadır. Referans düzenin gereği.
 - MEB sorusu yok; sorular özgündür.
 - Soru havuzu şablonludur; elle yazılmış 150+ görev hedefi karşılanmadı.

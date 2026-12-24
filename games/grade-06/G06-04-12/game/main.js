@@ -16,8 +16,11 @@
   function el(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; p.append(e); return e; }
   function btn(p, id, txt, cls, label) { const e = el(p, 'button', cls, txt); e.type = 'button'; if (id) e.dataset.gaAction = id; if (label) e.setAttribute('aria-label', label); return e; }
   const img = (p, n, alt) => { const e = el(p, 'img'); e.src = `assets/img/${n.toLowerCase()}.webp`; e.alt = alt || ''; e.draggable = false; return e; };
-  const legal = () => new Set(api.legalActions().map((a) => a.id));
-  function act(id) { if (paused || playing) return; touched = true; if (api.step(id)) $('goal').dataset.gaConfirmed = id; }
+  // Çekirdek bitmiş oyunda eylem vermez; sınavdan sonra tekrar ve bölüm seçimi buradan açılır.
+  const legal = () => new Set((K.S.done ? R.actions(K.S) : api.legalActions()).map((a) => a.id));
+  function act(id) { if (paused || playing) return; touched = true;
+    if (K.S.done && id !== 'listen') { if (!legal().has(id)) return; const s = JSON.parse(JSON.stringify(K.S)); R.apply(s, { id }); mapOpen = false; for (const e of actors.values()) e.remove(); actors.clear(); api.restore(s); relay(); save(); return; }
+    if (api.step(id)) $('goal').dataset.gaConfirmed = id; }
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-ga-action]'); if (b && !b.dataset.dragged) act(b.dataset.gaAction); });
   document.addEventListener('keydown', (e) => { if (e.altKey || e.metaKey || e.ctrlKey) return; const i = '123abc'.indexOf(e.key.toLowerCase()); if (e.key.length === 1 && i >= 0 && legal().has('ans-' + (i % 3))) act('ans-' + (i % 3)); });
   // Kartı bahçeye sürükleme (dokunarak iki adımda dikmek de geçerli).
@@ -72,19 +75,19 @@
     }
   }
   function banner(key) { const b = $('banner'); b.textContent = t(key); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 1950); }
-  function meters(f) { $('sun').textContent = f.sun; $('sun').setAttribute('aria-label', t('sun', { n: f.sun })); const h = $('hearts'); h.replaceChildren(); h.append('♥'.repeat(f.hearts)); el(h, 'b', '', '♥'.repeat(5 - f.hearts)); h.setAttribute('aria-label', t('fence', { n: f.hearts })); }
+  function meters(f) { $('sun').textContent = f.sun; $('sun').setAttribute('aria-label', t('sun', { n: f.sun })); }
   function play(frames) {
     let i = 0; playing = setInterval(() => {
       if (paused) return;
       const f = frames[i++]; if (f) { garden(f); effects(f.fx); meters(f); return; }
-      clearInterval(playing); playing = null; render(); banner('banner.win'); snd('level-complete');
+      clearInterval(playing); playing = null; render(); banner(K.S.result?.clear ? 'banner.win' : 'banner.left'); snd(K.S.result?.clear ? 'level-complete' : 'try-again');
     }, 620);
   }
 
   // --- soru kartı
   function figures(p, q) { if (!q.fig) return; const w = el(p, 'div', 'figs'); for (const f of q.fig) { const g = el(w, 'figure'); img(el(g, 'div', 'ph ' + f.name), f.name, f.name); el(g, 'b', '', f.name); if (f.v !== undefined) el(g, 'span', '', `${f.v} ${f.unit}`); } }
   function render() {
-    queued = false; const S = K.S, lv = R.level(S), exam = R.isExam(S), L = legal(), body = $('body'), work = $('work'), fb = $('feedback');
+    queued = false; const S = K.S, lv = R.level(S), exam = R.isExam(S) && S.step !== 'end', L = legal(), body = $('body'), work = $('work'), fb = $('feedback');
     document.body.classList.toggle('exam', exam);
     body.replaceChildren(); work.replaceChildren(); fb.textContent = ''; fb.className = '';
     $('kind').textContent = t('kind.' + lv.phase);
@@ -98,31 +101,41 @@
     } else if (asking) {
       figures(body, q); const h = el(body, 'h2', q.text.length > 62 ? 'long' : '', q.text); h.lang = 'en'; if (q.sub) el(body, 'p', 'sub', q.sub).lang = 'en';
       const open = S.step === 'ask';
-      q.opts.forEach((o, i) => {
+      if (q.tiles) {
+        const line = el(work, 'div', 'line'); line.lang = 'en'; line.textContent = S.built.map((i) => q.tiles[i]).join(' ') || t('build.empty');
+        if (open) {
+          const w = el(work, 'div', 'tiles'); w.lang = 'en'; q.tiles.forEach((x, i) => { const b = btn(w, L.has('word-' + i) ? 'word-' + i : null, x, S.built.includes(i) ? 'used' : ''); if (!L.has('word-' + i)) b.setAttribute('aria-disabled', 'true'); });
+          const p = el(work, 'div', 'pair'); for (const id of ['back', 'check']) { const b = btn(p, L.has(id) ? id : null, t(id), id === 'check' && L.has(id) ? 'yes' : ''); if (!L.has(id)) b.setAttribute('aria-disabled', 'true'); }
+        } else if (!exam) line.classList.add(S.ok ? 'good' : 'bad');
+      }
+      if (q.tap && open) el(work, 'p', 'tapcue', t('tap.cue'));
+      if (!q.tap || !open) q.opts.forEach((o, i) => {
         const b = open ? btn(work, 'ans-' + i, undefined, 'opt') : el(work, 'button', 'opt'); b.lang = 'en';
         el(b, 'i', '', LET[i]); el(b, 'span', '', o.t);
         if (!open) { b.type = 'button'; b.setAttribute('aria-disabled', 'true'); if (!exam) b.classList.add(!o.err ? 'good' : i === S.picked ? 'bad' : 'dim'); else if (i !== S.picked) b.classList.add('dim'); }
       });
       if (open) { if (S.hint) fb.textContent = t('fb.hint', { hint: q.hint }); }
-      else { const ok = !q.opts[S.picked].err; fb.textContent = exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: q.why }); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
+      else { const ok = S.ok; fb.textContent = exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: q.why }); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
       if (open) { const p = el(work, 'div', 'pair'); if (L.has('hint')) btn(p, 'hint', t('hint')); if (!p.children.length) p.remove(); else if (p.children.length === 1) p.style.gridTemplateColumns = '1fr'; }
     } else if (S.step === 'final') { el(body, 'h2', '', t('final.title')); el(body, 'p', 'sub', t('final.text')); btn(work, 'finale', t('finale'), 'go'); }
     else {
       const r = S.result; el(body, 'h2', '', S.done ? t('won') : t('end.title', { first: r.first, base: r.base })); if (S.done) el(body, 'p', 'sub', t('end.title', { first: r.first, base: r.base }));
-      el(body, 'p', 'sub', S.mastered[lv.id] ? t('end.master') : r.pass ? t('end.pass') : t('end.retry', { need: Math.ceil(r.base * 0.8) }));
+      el(body, 'p', 'sub', S.mastered[lv.id] ? t('end.master') : r.pass && !r.low ? t('end.pass') : t(r.pass ? 'end.low' : 'end.retry', { need: Math.ceil(r.base * 0.8) }));
+      if (!S.done) el(body, 'p', 'sub', t(r.clear ? 'end.clear' : 'end.mud'));
       if (r.repair) el(body, 'p', 'sub', t('end.weak', { what: t('level.' + R.LEVELS.findIndex((l) => l.id === r.repair)) }));
       const list = [['onward', t('onward')], ['repair', t('repair', { n: R.LEVELS.findIndex((l) => l.id === r.repair) + 1 })], ['again', t('again')]].filter(([id]) => L.has(id));
-      if (!r.pass) list.sort((a, b) => ['repair', 'again', 'onward'].indexOf(a[0]) - ['repair', 'again', 'onward'].indexOf(b[0]));
+      if (r.low) list.sort((a, b) => ['repair', 'again', 'onward'].indexOf(a[0]) - ['repair', 'again', 'onward'].indexOf(b[0]));
       list.forEach(([id, x], i) => btn(work, id, x, i ? '' : 'go'));
     }
     // bahçe
     if (!playing) { garden(S); meters(S); }
     const cells = $('cells'); cells.replaceChildren();
     if (S.sel) for (const id of L) if (id.startsWith('put-')) { const [, r, c] = id.split('-').map(Number), b = btn(cells, id, '+', '', t('put', { r: r + 1, c: c + 1 })); Object.assign(b.style, pos(r, c)); }
+    if (asking && S.step === 'ask' && q.tap) for (const m of S.mobs) { const i = q.opts.findIndex((o) => o.t === m.k); if (i >= 0) { const b = btn(cells, 'ans-' + i, '', 'mobtap', m.k); Object.assign(b.style, pos(m.r, m.c)); } }
     const seeds = $('seeds'); seeds.replaceChildren();
     for (const k of ['nar', 'lale', 'kabak']) { const on = L.has('card-' + k), b = btn(seeds, on ? 'card-' + k : null, undefined, (S.sel === k ? 'sel' : '') + (on ? '' : ' off')); b.dataset.card = k; if (!on) b.setAttribute('aria-disabled', 'true'); img(b, k); el(b, 'span', '', t('card.' + k)); el(b, 'small', '', R.CARDS[k].cost); }
     const rich = L.has('card-lale');
-    $('goal').textContent = t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (R.cur(S).opts[S.picked].err ? 'bad' : 'good') : S.step === 'final' ? 'final' : S.step === 'end' ? 'end' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
+    $('goal').textContent = t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) || S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
     const nav = $('levels'); nav.hidden = !mapOpen; $('map').setAttribute('aria-expanded', String(mapOpen)); nav.replaceChildren();
     if (mapOpen) R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(nav, on ? 'level-' + i : null, `${S.mastered[l.id] ? '⭐ ' : S.completed[l.id] ? '✓ ' : ''}${t('level.' + i)}`, on || i === S.li ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (!on) b.setAttribute('aria-disabled', 'true'); });
     const w = `${lv.id}:${S.visits[lv.id]}`;
@@ -136,7 +149,7 @@
     if (type === 'step') {
       last = a.id; relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260);
       if (last === 'listen') speak();
-      else if (last.startsWith('ans-')) { const S = K.S; if (R.isExam(S)) snd('select'); else { snd(S.q[S.qi].opts[S.picked].err ? 'try-again' : 'correct-big'); const fx = S.fx; queueMicrotask(() => effects(fx)); } }
+      else if (last.startsWith('ans-') || last === 'check') { const S = K.S; if (R.isExam(S)) snd('select'); else { snd(S.ok ? 'correct-big' : 'try-again'); const fx = S.fx; queueMicrotask(() => effects(fx)); } }
       else snd('select');
       if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = false; for (const e of actors.values()) e.remove(); actors.clear(); }
       if (last === 'finale' && K.S.frames?.length && !reduced) { const fr = K.S.frames; playing = 1; queueMicrotask(() => { $('body').replaceChildren(); $('work').replaceChildren(); el($('body'), 'h2', '', t('final.title')); $('cells').replaceChildren(); play(fr); }); return; }

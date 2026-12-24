@@ -192,9 +192,10 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 
 ### M09 — Hazır oyunlardan yararlanma (araştırma: docs/research/READY_GAMES_2026-12-24.md)
 - M09-T01 (done): 18 depo lisans/uygunluk araştırması; reference-to-game'in 4 örneği derlendi ve açıldı (commit 6a00e49).
-- M09-T02 (todo): G06-01-03 Korkuluk Takımı — GDD v0.1 var; ilk dilim + erken inceleme ≥70.
-- M09-T03 (todo): Jellyworks (MIT kod) → G06-01-08 Pastane Ustası; varlıklar yeniden.
+- M09-T02 (in_progress): Ekran görüntüsündeki savunma oyunu → G06-04-12 Monster Challenge. İlk erken inceleme 55 (REVISE); hatalar düzeltildi, kalpler sahibin isteğiyle kalktı, bahçede dokunma ve cümle kurma eklendi. İkinci inceleme ≥70 bekliyor. Soru kartı düzeni (ga validate world) istenen düzen gereği FAIL.
+- M09-T03 (todo): Jellyworks (MIT kod) → G06-08-01 Renk Sihirbazı; varlıklar yeniden.
 - M09-T04 (todo): Petal Pals (MIT kod) → G06-04-16 Wildlife Explorer; varlıklar yeniden.
-- M09-T05 (todo): Jungle Jetboat Jump (MIT kod) → G06-02-06 Yarış Mühendisi; dokunmatik kontrol + varlıklar.
-- M09-T06 (todo): Sunshine Train Battle (MIT kod) → G06-01-02 Tren İstasyonu; silahsız, dokunmatik + varlıklar.
-- M09-T07 (todo, isteğe bağlı): circuit-craftsman → G06-02-20, toy-lanes → G06-02-07 (Apache-2.0).
+- M09-T05 (todo): Jungle Jetboat Jump (MIT kod) → G06-05-08 Harita Kaptanı; dokunmatik kontrol + varlıklar.
+- M09-T06 (todo): Sunshine Train Battle (MIT kod) → G06-07-05 Siber Dedektif; silahsız, dokunmatik + varlıklar.
+- M09-T07 (done): Mario ve diğer depo oyunlarının uyarlama incelemesi: docs/research/OYUN_UYARLAMA_2026-12-24.md.
+- M09-T08 (owner approval): Mario → G06-01-04 Asal Gezegen ilk dilimi; ardından Karanlık Şehir, Kelime Eşleştirme, Kelime Fabrikası, Buz Krallığı.
