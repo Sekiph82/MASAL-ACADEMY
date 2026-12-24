@@ -1,0 +1,216 @@
+# 150 oyunun güncel durumu — 2026-12-24
+
+**Tam bitmiş oyun yok.** Bitti demek için bağımsız incelemede en az 80/100 almak ve kritik hatasız olmak gerekiyor; gerçek tablet ve öğrenci denemesi de yapılmadı.
+
+| Durum | Oyun sayısı |
+|---|---|
+| ✅ Bitti (80+) | 0 |
+| 🟢 Oynanıyor | 2 |
+| 🟢 Oynanıyor, geliştiriliyor | 6 |
+| 🟠 Yapılıyor | 6 |
+| 📝 Görevleri yazıldı | 9 |
+| 💡 Fikri seçildi | 54 |
+| ⚪ Başlanmadı | 73 |
+| **Toplam** | **150** |
+
+Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
+
+## Matematik (24)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| [Faktör Fabrikası](https://era-academy.eraacademy.workers.dev/games/G06-01-01/game/) | Çarpanlar | 🟢 Oynanıyor | Oynanıyor. İncelemede 54/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. |
+| Tren İstasyonu | Katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Sayı Kasası | Bölünebilme kuralları | 💡 Fikri seçildi | Oyun tasarımı (Korkuluk Takımı) yazıldı. Yapımına başlanmadı. |
+| Asal Gezegen | Asal sayılar ve asal çarpanlar | 💡 Fikri seçildi | Mario tarzı platform oyunu olarak tasarlandı. Yapımına başlanmadı. |
+| Hazine Paylaşımı | Ortak bölenler | 💡 Fikri seçildi | Örnek oyun seçildi: 2048. Tasarımı ve yapımı başlamadı. |
+| Festival Planlayıcısı | Ortak katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. |
+| Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Süpermarket | Ondalık gösterim ve basamak değerleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| İndirim Avcısı | Yüzde hesaplamaları | 💡 Fikri seçildi | Örnek oyun seçildi: Bubble Shooter. Tasarımı ve yapımı başlamadı. |
+| Sayı Gezgini | Ondalık sayıların modellenmesi ve karşılaştırılması | 💡 Fikri seçildi | Doodle Jump tarzı tırmanma oyunu seçildi, deneme çizimleri hazır. Oyun başlamadı. |
+| Robot Kodları | Cebirsel ifadeler ve algoritmalar | 💡 Fikri seçildi | Örnek oyun seçildi: Latent Legends motoru. Tasarımı ve yapımı başlamadı. |
+| Kristal Madeni | Sayı ve şekil örüntüleri | 💡 Fikri seçildi | Örnek oyun seçildi: Match-3. Tasarımı ve yapımı başlamadı. |
+| Denge Ustası | Bilinen ve bilinmeyen nicelikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Lazer Labirenti | Paralel doğrular, kesenler ve açı ilişkileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Şekil Atölyesi | Dörtgenler, köşegenler ve açı özellikleri | 💡 Fikri seçildi | Örnek oyun seçildi: Rage Room kesme kodu ya da blok yerleştirme. Tasarımı ve yapımı başlamadı. |
+| [Şehir Mimarı](https://era-academy.eraacademy.workers.dev/games/G06-01-17/game/) | Paralelkenar ve üçgen alanları, alan problemleri | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor, eski sürümü 60/100 almıştı. Yeni sürümde kasabayı öğrenci kuruyor; yapımı sürüyor. |
+| Bahçe Tasarımcısı | Dairesel bahçeler, çember uzunluğu, çap ve yay | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
+| Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
+
+## Fen Bilimleri (24)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| [Uzay Kaptanı](https://era-academy.eraacademy.workers.dev/games/G06-02-01/game/) | Gezegenler ve güneş sistemi modeli | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. Yeni sürümün yapımı bitti, ilk bağımsız incelemesi yapılıyor. |
+| Gölge Avcısı | Güneş tutulması ve modellenmesi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Ay Görevi | Ay tutulması ve modellenmesi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| [Kuvvet Arenası](https://era-academy.eraacademy.workers.dev/games/G06-02-04/game/) | Bileşke, dengelenmiş ve dengelenmemiş kuvvetler | 🟢 Oynanıyor, geliştiriliyor | Yayında eski 2D sürüm var. Baştan yapılan 3D sürüm 67/100 aldı; kritik hataları düzeltiliyor. |
+| Roket Mühendisi | Bileşke kuvvetin mühendislik uygulamaları | 💡 Fikri seçildi | Örnek oyun seçildi: Lunar Lander. Tasarımı ve yapımı başlamadı. |
+| Yarış Mühendisi | Sürat ve hız | 💡 Fikri seçildi | Örnek oyun seçildi: yarış oyunu. Tasarımı ve yapımı başlamadı. |
+| Trafik Kontrolü | Hareket yönü, sürat ve hız karşılaştırmaları | 💡 Fikri seçildi | Örnek oyun seçildi: Cabsolutely (şimdilik ertelendi). Tasarımı ve yapımı başlamadı. |
+| Mikro Yolculuk | Eşeyli ve eşeysiz üreme, canlıların gelişimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Yaşam Bahçesi | Bitkilerde üreme, büyüme ve çimlenme | 🟠 Yapılıyor | Liquid Bloom uyarlaması. Yapımı yeni başladı. |
+| Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
+| Işık Dedektifi | Yansıma ve yansıma kanunları | 💡 Fikri seçildi | Örnek oyun seçildi: tuğla kırma (Bricks). Tasarımı ve yapımı başlamadı. |
+| [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
+| Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. Kuralları yazıldı, 3D dünyası yapılıyor. |
+| Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
+| Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
+| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 62,5/100; ikinci tur düzeltmeleri sürüyor. |
+| Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Karanlık Şehir | Ampul parlaklığını etkileyen değişkenler | 💡 Fikri seçildi | Örnek oyun seçildi: Circuit Craftsman ve The Boy’un el feneri tezgâhı. Tasarımı ve yapımı başlamadı. |
+| Devre Mühendisi | Elektriksel direnç ve ayarlanabilir direnç | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Elektrik Dedektifi | İletken ve yalıtkan maddeler | 🟠 Yapılıyor | Hanamori uyarlaması, dövüş sahneleriyle. İlk bölümü yapılıyor. |
+| Yeşil Dünya | Biyoçeşitlilik, tehditler ve çevre sorunları | 🟠 Yapılıyor | Latent Legends uyarlaması, kart oyunu. İlk bölümü yapılıyor. |
+| Genç Bilim İnsanı | Hipotez, deney, modelleme ve bilimsel çıkarım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+## Türkçe (20)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Kelime Dedektifi | Bağlamdan sözcük anlamı çıkarma | 📝 Görevleri yazıldı | 105 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| İki Anlamlı Dünya | Gerçek, mecaz ve örtük anlam | 📝 Görevleri yazıldı | 146 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Kelime Eşleştirme | Eş ve zıt anlamlı sözcükler | 💡 Fikri seçildi | Örnek oyun seçildi: Pac-Man. Tasarımı ve yapımı başlamadı. |
+| Deyimler Ülkesi | Deyimleri bağlam içinde kullanma | 🟠 Yapılıyor | İlk oynanabilir bölümü var, 101 görevi yazıldı. Geliştiriliyor, henüz yayında değil. |
+| Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
+| Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Olay Zinciri | Neden-sonuç ilişkileri ve çıkarım | 📝 Görevleri yazıldı | 143 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Görev Planlayıcısı | Amaç-sonuç ilişkileri ve planlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Gizli Mesaj | Paragrafın yapısı ve örtük anlamı | 📝 Görevleri yazıldı | 131 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Hikâye Dedektifi | Ana fikir ve hikâye unsurları | 📝 Görevleri yazıldı | 164 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Kanıt Avcısı | Yardımcı düşünceler, kanıtlar ve eleştirel değerlendirme | 📝 Görevleri yazıldı | 137 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Yazarlar Kulübü | Metin türleri, metin oluşturma | 📝 Görevleri yazıldı | 148 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Sözcük Şehri | İsim çekim ekleri | 💡 Fikri seçildi | Örnek oyun seçildi: yılan oyunu. Tasarımı ve yapımı başlamadı. |
+| Karakter Tasarımcısı | Karakter betimleme, karşılaştırma, zengin söz varlığı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Kim Kimdir? | Metindeki kişileri belirleme ve kişileri karşılaştırma | 💡 Fikri seçildi | Örnek oyun seçildi: Waldo Stripes. Tasarımı ve yapımı başlamadı. |
+| Kelime Fabrikası | Kök, yapım eki ve çekim eki | 💡 Fikri seçildi | Örnek oyun seçildi: Cut the Rope. Tasarımı ve yapımı başlamadı. |
+| Editör Masal | Yazım kuralları, metin düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
+| Hikâye Stüdyosu | Yaratıcı hikâye oluşturma ve anlatma | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+## İngilizce (20)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
+| Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
+| City Explorer | Mahalle, şehir ve ulaşım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Find Your Way | Ulaşım ve şehir içinde yön bulma | 💡 Fikri seçildi | Örnek oyun seçildi: Toy Lanes. Tasarımı ve yapımı başlamadı. |
+| Weather Reporter | Doğa ve çevresel değişimleri anlatma | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Emotion Island | Kişilik, duygular ve kişisel özellikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Career Town | Aile bireyleri, meslekler ve iş yerleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Holiday Adventure | Ülkeler, milliyetler, diller ve kültürel etkinlikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Time Machine | Gelecekte yaşam ve gezegenler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| [Monster Challenge](https://era-academy.eraacademy.workers.dev/games/G06-04-12/game/) | Vücut, dış görünüş, kıyafet ve karakter betimleme | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. Son inceleme 70/100; kritik hata düzeltildi, yeni sürüm yeniden incelemeye girecek. |
+| Magic Library | İngilizce okuduğunu anlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Save the Planet | Çevre sorunları ve çözümleri | 💡 Fikri seçildi | Örnek oyun seçildi: Save The Forest. Tasarımı ve yapımı başlamadı. |
+| Shopping Challenge | Mahallede alışveriş ve iletişim senaryoları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 💡 Fikri seçildi | Örnek oyun seçildi: Petal Pals. Tasarımı ve yapımı başlamadı. |
+| Word Factory | Tema bazlı kelime bilgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Wordle ve kelime avı. Tasarımı ve yapımı başlamadı. |
+| Secret Agent | Dinleme ve dinlediğini anlama | 💡 Fikri seçildi | Örnek oyun seçildi: gizlilik oyunu. Tasarımı ve yapımı başlamadı. |
+| English Traveller | Konuşma ve iletişim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Sentence Builder | Cümle oluşturma, dil bilgisi ve yazma | 💡 Fikri seçildi | Örnek oyun seçildi: Mario motoru. Tasarımı ve yapımı başlamadı. |
+
+## Sosyal Bilgiler (16)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Toplum Mimarı | Gruplar, roller ve toplumsal sorunlar | 💡 Fikri seçildi | Örnek oyun seçildi: Evolution of Trust. Tasarımı ve yapımı başlamadı. |
+| Adalet Merkezi | Haklar, sorumluluklar ve dijital vatandaşlık | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Kültür Yolculuğu | Kültürel bağlar ve millî değerler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Zaman Makinesi | Türk tarihi ve Anadolu'nun Türkleşmesi | 💡 Fikri seçildi | Örnek oyun seçildi: Life Restart. Tasarımı ve yapımı başlamadı. |
+| Bozkır Macerası | İlk Türk devletleri ve Türkistan | 💡 Fikri seçildi | Örnek oyun seçildi: BrowserQuest. Tasarımı ve yapımı başlamadı. |
+| İpek Yolu | Ticaret yolları ve kültürel etkileşim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: Jungle Jetboat. Tasarımı ve yapımı başlamadı. |
+| İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
+| Coğrafya Kâşifi | Yeryüzü şekilleri ve insan yaşamı | 🟠 Yapılıyor | Aerie uyarlaması, kuşla uçuş. İlk bölümü yapılıyor. |
+| Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
+| Genç Girişimci | Yatırım, ürün geliştirme ve pazarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Ticaret Kasabası | Üretim, tüketim, ekonomik faaliyetler ve meslekler | 💡 Fikri seçildi | Örnek oyun seçildi: Tidal Workshop. Tasarımı ve yapımı başlamadı. |
+| Şehir Meclisi | Yönetim, karar alma ve toplumsal uzlaşma | 💡 Fikri seçildi | Örnek oyun seçildi: City Builder. Tasarımı ve yapımı başlamadı. |
+| Gelecek Laboratuvarı | Ulaşım, iletişim, patent ve telif hakları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Dünya Elçisi | Türk dünyası ve kültürel iş birlikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+## Din Kültürü (10)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Tarih Yolculuğu | Peygamberlerin rehberliği ve vahiy | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Bilgi Kütüphanesi | İlahi kitaplar ve Felak suresinin anlamı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Bilgi Haritası | Ramazan, Kur'an ve oruç ibadeti | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Zaman ve Bilgi | Sahur, iftar, orucun kazanımları ve iftar duası | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Kavram Adası | Doğduğu çevre, çocukluğu, gençliği ve Fil suresinin anlamı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Sağlıklı Seçimler | Günlük yaşamda ahlaki seçimler ve sorumluluk | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Animal Crossing. Tasarımı ve yapımı başlamadı. |
+| Karar Yolculuğu | Doğru sözlülük, adap ve nezaket | 💡 Fikri seçildi | Örnek oyun seçildi: Last Bus. Tasarımı ve yapımı başlamadı. |
+| Kültür Müzesi | Gelenek, edebiyat ve musikide dinî motifler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Bilgi Hazinesi | Bütün üniteler ve dua anlamlarının tekrarı | 💡 Fikri seçildi | Örnek oyun seçildi: Arithmancy Academy. Tasarımı ve yapımı başlamadı. |
+
+## Bilişim (12)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Bilgisayar Toplama | Yenilikçi bilişim cihazları ve teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Sistem Ustası | Geleceğin bilişim teknolojileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Dijital Arşiv | Tablolama, veri düzenleme ve analiz | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Ağ Mühendisi | İnternet, ileri arama ve iletişim teknolojileri | 💡 Fikri seçildi | Örnek oyun seçildi: Cable Maze. Tasarımı ve yapımı başlamadı. |
+| Siber Dedektif | Güvenlik riskleri ve önlemler | 💡 Fikri seçildi | Örnek oyun seçildi: Sunshine Train. Tasarımı ve yapımı başlamadı. |
+| Dijital Dünya | Dijital etik, telif ve yazılım lisansları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Şifre Kalesi | Şifre güvenliği ve hesap koruma | 💡 Fikri seçildi | Örnek oyun seçildi: Caesar Cipher. Tasarımı ve yapımı başlamadı. |
+| Robot Labirenti | Algoritmalar ve blok tabanlı programlama | 💡 Fikri seçildi | Örnek oyun seçildi: Bloxorz. Tasarımı ve yapımı başlamadı. |
+| Robot Fabrikası | Döngüler, fonksiyonlar ve otomasyon | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Karar Robotu | Yapay zekâda veri, karar modelleri ve koşullar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Bug Hunter | Hata ayıklama ve yazılım geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Mini Oyun Stüdyosu | Ses, video ve yapay zekâ destekli oyun geliştirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+## Görsel Sanatlar (8)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Renk Sihirbazı | Renk kullanımı ve merkezî portre kompozisyonu | 💡 Fikri seçildi | Örnek oyun seçildi: Jellyworks. Tasarımı ve yapımı başlamadı. |
+| Tasarım Stüdyosu | Kaligrafik eser ve kompozisyon tasarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| 3D Sokak | Nesnelerin konumu, derinlik ve natürmort kompozisyonuna hazırlık | 💡 Fikri seçildi | Örnek oyun seçildi: Chained Canyon City’nin derinlik fikri. Tasarımı ve yapımı başlamadı. |
+| Sanat Yönetmeni | Cumhuriyet değerlerini yansıtan sanat üretimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Gölge Atölyesi | Işık, gölge ve natürmort çalışmaları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Desen Fabrikası | Kültürel motifler ve ileri dönüşüm | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Sanat Müzesi | Müze türleri, koleksiyonlar ve geri dönüşüm müzesi | 💡 Fikri seçildi | Örnek oyun seçildi: yapboz. Tasarımı ve yapımı başlamadı. |
+| Genç Tasarımcı | Biyomimetik, doğadan ilham alan tasarımlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+## Müzik (8)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Nota Avcısı | Nota ve sus değerleri, müzik sembolleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Ritim Ustası | Ritim, ölçü ve bedensel eşlik | 💡 Fikri seçildi | Örnek oyun seçildi: Geometry Dash. Tasarımı ve yapımı başlamadı. |
+| Orkestra Şefi | Müzikal semboller, gürlük ve toplu müzik uygulaması | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Enstrüman Adası | Türk müziği çalgıları ve çalgı toplulukları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Ses Laboratuvarı | Ses kullanımı, nefes ve doğru söyleme | 💡 Fikri seçildi | Örnek oyun seçildi: Canvas Bird. Tasarımı ve yapımı başlamadı. |
+| Melodi Fabrikası | Nota değerlerinden melodiler oluşturma | 💡 Fikri seçildi | Örnek oyun seçildi: Musical Memory. Tasarımı ve yapımı başlamadı. |
+| Dünya Müziği | Türk müziği türleri ve Atatürk'ün müziğe verdiği önem | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Müzik Stüdyosu | Repertuvar, belirli günlerin şarkıları, söyleme ve eşlik | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+
+## Beden Eğitimi (8)
+
+| Oyun | Konu | Durum | Ayrıntı |
+|---|---|---|---|
+| Spor Hakemi | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Basketbol Koçu | Pas, top sürme, şut ve taktikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
+| Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
+| Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Spor Elçisi | Atatürk ve spor, halk oyunları ve geleneksel oyunlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
