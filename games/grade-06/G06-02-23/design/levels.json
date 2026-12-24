@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-02-23-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Göl nöbeti"
+      ],
+      "goal": "Göl nöbeti",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-23-L02",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2",
+        "K4"
+      ],
+      "newConcepts": [
+        "İki iz birden"
+      ],
+      "goal": "İki iz birden",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-23-L03",
+      "kind": "test",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [
+        "Üç alan, tek ekip"
+      ],
+      "goal": "Üç alan, tek ekip",
+      "minutes": 3
+    },
+    {
+      "id": "G06-02-23-L04",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Kıyıya çağrı"
+      ],
+      "goal": "Kıyıya çağrı",
+      "minutes": 2
+    }
+  ]
+}

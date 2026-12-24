@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "goal": "Veriden biyoçeşitliliği azaltan nedeni bul ve ona uyan önlemi seç.",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Neden, sonuçtan önce ya da onunla birlikte değişir; değişmeyen etken düşüşü açıklamaz.",
+      "misconception": "Azalan ya da sabit satırı neden sanmak",
+      "mechanic": "Defterde nedeni gösteren satır işaretlenir; bulut dağılır.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027 s.142",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-23.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Önlem, tehdidin nedenini durdurursa işe yarar; bazı sorunlar birden çok önlem ister.",
+      "misconception": "Her çevre sorununa aynı çözüm",
+      "mechanic": "Uymayan kart geri döner, tehdit sürer.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027 s.142",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-23.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bir türün kaybı onunla beslenen türü de etkiler; çeşitlilik alanı dirençli yapar.",
+      "misconception": "Türler birbirinden bağımsızdır",
+      "mechanic": "Besini olmayan tüketici gider; besin bağı direnç biriktirir.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027 s.142",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-23.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Onarım, neden durduktan sonra ve o alana uygun türle yapılır.",
+      "misconception": "Her yere ağaç dikmek iyidir",
+      "mechanic": "Fidan bozkırda ve kesim sürerken tutmaz.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027 s.142",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-23.test.ts"
+    }
+  ]
+}

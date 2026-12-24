@@ -1,0 +1,117 @@
+{
+  "id": "g06-02-23",
+  "title": "Yeşil Dünya",
+  "tagline": "Nedeni bul, doğayı koru",
+  "knowledgeGoal": "Veriden biyoçeşitliliği azaltan nedeni bul ve ona uyan önlemi seç.",
+  "genre": "kart",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "open-1"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "sazan"
+      ],
+      "goal": [
+        "nedenini bul"
+      ],
+      "firstAction": [
+        "soru işaretine dokun"
+      ],
+      "confirmed": [
+        "satıra dokun"
+      ],
+      "nextAction": [
+        "satıra dokun"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-open",
+        "seed": 1,
+        "prefix": [],
+        "action": "open-1"
+      }
+    ]
+  },
+  "art": {
+    "line": "painted",
+    "staging": {
+      "cases": [
+        {
+          "id": "card",
+          "actor": "sazan",
+          "seed": 1,
+          "prefix": [],
+          "action": "card-sazan"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "ensemble"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "painterly",
+    "stylisation": "Doğa rehberi gibi guaj ve kuru boya resimler.",
+    "palette": [
+      "#0f3b36",
+      "#fdf6e3",
+      "#f2b134",
+      "#2f8f5b",
+      "#b4492a",
+      "#25677a"
+    ],
+    "camera": "Sabit, yüksekten üç çeyrek görünüm",
+    "conceit": "Üç yaşam alanını koruyan kart tahtası"
+  },
+  "domain": "Biyoçeşitlilik",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}
