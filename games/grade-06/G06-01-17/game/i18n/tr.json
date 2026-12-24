@@ -76,6 +76,7 @@
   "fb.start": "Ayla seni bekliyor: parsele bak, sorunu oku.",
   "fb.listen": "Sorunu oku, parsele bak, cevabını dünyadaki nesneyle ver.",
   "fb.stepOk": "Doğru! Sıradaki adım.",
+  "fb.nextExam": "Cevabın kaydedildi. Sıradaki soru.",
   "fb.nextTask": "Parsel tamam! Sokakta yeni ev yükseliyor. Sıradaki görev.",
   "fb.levelUp": "Seviye tamam! Yeni seviye açıldı.",
   "fb.levelUpRepair": "Seviye bitti. Önce onarım: «{title}» seviyesine dönebilirsin.",

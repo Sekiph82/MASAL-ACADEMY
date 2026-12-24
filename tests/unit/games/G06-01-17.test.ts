@@ -258,8 +258,8 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       expect(ids.some((x: string) => L.taskIds.includes(x))).toBe(false);
       for (const id of ids) if (S.gen[id]) {
         gen++;
-        const c = S.gen[id]; const p = c.plots.p1; const want = R.plotArea(p);
-        for (const x of S.tasks[L.id].find((q: any) => q.id === id).steps) if (x.kind === 'number' && x.act === 'order') {
+        const c = S.gen[id]; const p = c.plots.p1; const want = p ? R.plotArea(p) : 0;
+        for (const x of S.tasks[L.id].find((q: any) => q.id === id).steps) if (x.kind === 'number' && x.act === 'order' && x.src === 'alan' && x.plot === 'p1') {
           expect(Number(x.expect)).toBe(want);
           for (const tp of x.traps) expect(tp.value).not.toBe(x.expect);
         }
@@ -270,6 +270,59 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       expect(S.unlocked).toBeGreaterThan(li);
     }
     expect(gen).toBeGreaterThan(10);
+  });
+
+  // Bağımsız inceleme r5: K1 (sınavda tek hata → bitirilemeyen tekrar) ve K2 (tekrar başka beceriyi ölçüyor)
+  const declared = () => new Map<string, Set<string>>(manifest.levels.map((l: any) => [l.levelId, new Set(l.errorCodes)]));
+  const retake = (seed: number, li: number, k: number) => { const S = fresh(seed); S.unlocked = li; S.retake[R.LEVELS[li].id] = k; R.jumpTo(S, li); return S; };
+  it('K1: hatalı sınavın tekrarı 12 yeni sorudur, hepsi soru sayfasında çözülür ve sınav biter', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.part === 'exam'); const L = R.LEVELS[li];
+    for (let seed = 1; seed <= 3; seed++) {
+      const S = fresh(seed); S.unlocked = li; R.jumpTo(S, li);
+      act(S, 'key-1'); act(S, 'check'); let g = 0;
+      while (!(S.li === li && S.retake[L.id]) && g++ < 4000) act(S, R.solve(S, 1)[0]);
+      expect(S.li).toBe(li); expect(S.tasks[L.id]).toHaveLength(12);
+      for (const T of S.tasks[L.id]) {
+        expect(S.gen[T.id]).toBeTruthy();
+        for (const st of T.steps) { expect(['number', 'choice', 'sort', 'verdict', 'write']).toContain(st.kind); expect(st.act).toBeNull(); }
+      }
+      while (!S.done && g++ < 8000) act(S, R.solve(S, 1)[0]);
+      expect(S.done).toBe(true); expect(S.mastery[L.id]).toBe('mastered');
+    }
+  });
+  it('K2: üretilen her tekrar seviyenin kendi adım türlerini ölçer; tuzaklar cevaptan farklı; kodlar listede; vakalarda beş ayrı tür', () => {
+    const dec = declared(); const bad: string[] = [];
+    // içerikteki seviyenin belirleyici adımı tekrar görevinde de bulunmalı
+    const must: Record<number, (st: any) => boolean> = {
+      4: (s) => s.kind === 'multi', 6: (s) => s.act === 'resize', 8: (s) => s.cut, 13: (s) => s.karo, 15: (s) => s.act === 'ladder', 17: (s) => s.kind === 'shear', 19: (s) => s.kind === 'twin',
+      21: (s) => s.plot === 'p2', 24: (s) => s.act === 'walk', 26: (s) => s.act === 'crate', 28: (s) => s.act === 'resize' || s.act === 'walk', 30: (s) => s.kind === 'verdict',
+    };
+    R.LEVELS.forEach((L: any, li: number) => {
+      if (L.part === 'repair') return;
+      for (let k = 1; k <= 6; k++) {
+        const S = retake(k * 17 + li, li, k); const T = S.tasks[L.id];
+        expect(T.map((x: any) => x.id).some((x: string) => L.taskIds.includes(x)), L.id).toBe(false);
+        expect(new Set(T.map((x: any) => S.gen[x.id].question)).size, L.id).toBe(T.length);
+        if (L.part === 'case') expect(new Set(T.map((x: any) => S.gen[x.id].kind)).size, L.id).toBe(5);
+        for (const t of T) {
+          const c = S.gen[t.id];
+          if (/undefined|NaN|MEB/.test(JSON.stringify(c))) bad.push(`${t.id}: bozuk metin`);
+          for (const code of t.codes) if (code !== 'PICK' && !dec.get(L.id)!.has(code)) bad.push(`${L.id} ${c.kind}: ${code}`);
+          if (must[L.n] && !t.steps.some(must[L.n])) bad.push(`${L.id} ${c.kind}: beceri adımı yok`);
+          flat(c.interaction).forEach((x: any, i: number) => {
+            const st = t.steps.filter((q: any) => q.id === `s${i}` || q.id === `s${i}n`).at(-1);
+            if (x.answer != null && st?.kind === 'number' && String(x.answer) !== st.expect) bad.push(`${t.id}/${i} ${c.kind}: ${x.answer} ≠ ${st.expect}`);
+            if (st?.kind === 'number') { if (!/^[1-9]\d*$/.test(st.expect)) bad.push(`${t.id}/${i} ${c.kind}: cevap ${st.expect}`); for (const tp of st.traps) if (tp.value === st.expect) bad.push(`${t.id}/${i}: tuzak cevap`); }
+            if (x.type === 'secim') { if (new Set(x.options.map((o: any) => o.text)).size !== 3 || x.options.filter((o: any) => o.correct).length !== 1) bad.push(`${t.id}/${i} ${c.kind}: seçenek`); }
+          });
+          if (c.kind === 'tersL' && new RegExp(`(^|[^0-9])${c.plots.p1.nh}([^0-9]|$)`).test(c.question)) bad.push(`${t.id}: cevap metinde`);
+        }
+        let g = 0; while (S.li === li && !S.done && g++ < 3000) act(S, R.solve(S, 1)[0]);
+        if (S.li === li && !S.done) bad.push(`${L.id}: bitmiyor`);
+        if (INDEP.has(L.phase) && S.mastery[L.id] !== 'mastered') bad.push(`${L.id}: ustalık yok`);
+      }
+    });
+    expect([...new Set(bad)].slice(0, 20)).toEqual([]);
   });
 
   it('kasaba hedefi: seviye bitince bina öğrencinin seçtiği arsaya konur; kasaba merkezden büyür ve durumda kalır', () => {
