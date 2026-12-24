@@ -36,7 +36,7 @@
   function arrive(s, id) {
     const lane = level(s).lanes.indexOf(T[id].hab), L = s.lanes[lane];
     s.tn += 1; s.used.push(id);
-    L.threat = { id, n: s.tn, str: 2, age: 0, rows: table(s, id, level(s).late && s.tn % 2 === 0), proof: false, wrong: [], lock: false, eased: [], tried: false, slip: false, hinted: 0 };
+    L.threat = { id, n: s.tn, str: 2, age: 0, rows: table(s, id, level(s).late && s.tn % 2 === 0), proof: false, wrong: [], lock: false, eased: [], used: [], slip: false, hinted: 0 };
     fx(s, 'arrive', { lane });
   }
   const left = (s) => { const lv = level(s); return (lv.script ? lv.script.length : lv.count) - s.used.length; };
@@ -144,8 +144,8 @@
     if (t.eased.includes(id)) { t.slip = true; miss(s, 'E_ONE_FIX', tid, 'measure', t.hinted, id); say(s, 'bad', 'again.' + id); fx(s, 'fizzle', { lane: i, id }); return; }
     spend(true); hit(s, tid, 'measure', t.hinted, id);
     const n = t.proof ? Math.min(power, t.str) : 1; t.str -= n; if (power === 1) t.eased.push(id);
-    fx(s, 'cure', { lane: i, id, n });
-    if (t.str <= 0) { L.threat = null; s.log2.push({ id: t.id, card: id, clean: !t.slip && t.proof && !t.hinted }); say(s, 'good', 'solved', { threat: t.id }); fx(s, 'solved', { lane: i, id: t.id }); if (!s.lanes.some((l) => l.threat) && left(s) > 0) opponent(s); check(s); }
+    t.used.push(id); fx(s, 'cure', { lane: i, id, n });
+    if (t.str <= 0) { L.threat = null; s.log2.push({ id: t.id, cards: [...new Set(t.used)], clean: !t.slip && t.proof && !t.hinted }); say(s, 'good', 'solved', { threat: t.id }); fx(s, 'solved', { lane: i, id: t.id }); if (!s.lanes.some((l) => l.threat) && left(s) > 0) opponent(s); check(s); }
     else { if (!t.proof) t.slip = true; say(s, 'half', !t.proof ? 'noproof' : id === 'koruma' ? 'part.koruma' : 'part.' + id, { card: id }); }
   }
   function begin(s, li) {

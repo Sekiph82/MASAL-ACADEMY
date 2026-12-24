@@ -22,14 +22,11 @@ for sheet, names in SHEETS.items():
     spill = np.clip(np.minimum(r, b) - g, 0, None) * ndimage.binary_dilation(alpha < .98, iterations=5)  # kenardaki macenta sızıntısını al
     rgb = np.stack([r - spill, g, b - spill], -1)
     solid = ndimage.binary_dilation(alpha > .5, iterations=6)
-    lab, n = ndimage.label(solid); size = ndimage.sum(solid, lab, range(1, n + 1))
+    lab, n = ndimage.label(solid)
     cols = {6: 3, 8: 4, 1: 1}[len(names)]
-    c = dict(enumerate(ndimage.center_of_mass(solid, lab, range(1, n + 1)), 1))
-    keep = sorted((np.argsort(size)[::-1][:len(names)] + 1), key=lambda i: c[i][0])
-    keep = [i for r in range(0, len(names), cols) for i in sorted(keep[r:r + cols], key=lambda i: c[i][1])]
-    # Kopuk küçük parçalar en yakın nesneye katılır.
-    owner = np.zeros(n + 1, int)
-    for i in range(1, n + 1): owner[i] = keep.index(i) + 1 if i in keep else int(np.argmin([(c[j][0] - c[i][0]) ** 2 + (c[j][1] - c[i][1]) ** 2 for j in keep])) + 1
+    # Her parça, merkezinin düştüğü ızgara gözüne aittir.
+    rows = len(names) // cols; owner = np.zeros(n + 1, int)
+    for i, (y, x) in enumerate(ndimage.center_of_mass(solid, lab, range(1, n + 1)), 1): owner[i] = int(y * rows / lab.shape[0]) * cols + int(x * cols / lab.shape[1]) + 1
     who = owner[lab] * (lab > 0)
     for k, name in enumerate(names, 1):
         if not name: continue

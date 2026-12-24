@@ -8,9 +8,10 @@
   const manifest = await fetch('assets/audio/audio-manifest.json').then((r) => r.json()).catch(() => ({ sounds: {} }));
   const audio = window.MasalAudio.create({ manifest, muted, captionEl: $('caption') });
   const snd = (n) => { if (!paused && !params.has('fast')) audio.play(n); };
-  function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); }
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, SPK = '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>';
+  function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); $('mute').innerHTML = icon(muted ? SPK + '<path d="M17 9l5 6M22 9l-5 6"/>' : SPK + '<path d="M17 9q3 3 0 6M19.5 6.5q5.500 5.500 0 11"/>'); $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); }
   $('mute').onclick = () => setMute(!muted); setMute(muted);
-  for (const [id, icon] of [['full', '⛶'], ['map', '☰'], ['listen', '🗣️']]) { $(id).textContent = icon; $(id).setAttribute('aria-label', t(id)); $(id).title = t(id); }
+  for (const [id, d] of [['full', '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'], ['map', '<path d="M4 6h16M4 12h16M4 18h16"/>'], ['listen', '<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>']]) { $(id).innerHTML = icon(d); $(id).setAttribute('aria-label', t(id)); $(id).title = t(id); }
   $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   $('map').onclick = () => { mapOpen = !mapOpen; render(); };
 
@@ -147,7 +148,7 @@
     const p = $('sheet'), r = S.result; p.hidden = S.step === 'play'; p.replaceChildren(); if (S.step === 'play') return;
     const card = el(p, 'div', 'paper ' + S.step); el(card, 'h2', '', t(S.step === 'report' ? 'report.title' : 'lost.title'));
     if (S.step === 'report') {
-      const f = el(card, 'div', 'recap'); for (const x of S.log2) { const c = el(f, 'figure', x.clean ? 'clean' : ''); img(c, 't-' + x.id); el(c, 'i', '', '→'); img(c, x.card); el(c, 'figcaption', '', t('report.line', { thr: t('thr.' + x.id), card: t('card.' + x.card) })); }
+      const f = el(card, 'div', 'recap'); for (const x of S.log2) { const c = el(f, 'figure', x.clean ? 'clean' : ''); img(c, 't-' + x.id); el(c, 'i', '', '→'); const w = el(c, 'div', x.cards.length > 1 ? 'two' : 'one'); x.cards.forEach((k) => img(w, k)); el(c, 'figcaption', '', t('report.line', { thr: t('thr.' + x.id), card: x.cards.map((k) => t('card.' + k)).join(' + ') })); }
       el(card, 'p', '', t('report.sub', { n: r.total, f: r.first })); for (const x of r.silent) el(card, 'p', 'warn', t('report.silent', { hab: hab(S, x.lane), name: t('thr.' + x.id) }));
       el(card, 'p', 'key', t(S.done ? 'report.end' : S.mastered[R.level(S).id] ? 'report.master' : 'report.next'));
     } else { el(card, 'p', '', t('lost.sub')); for (const x of r.silent) { const c = el(card, 'div', 'why'); img(c, 't-' + x.id); el(c, 'p', '', t('lost.line', { hab: hab(S, x.lane), name: t('thr.' + x.id), card: t('card.' + T[x.id].cure) })); } el(card, 'p', 'key', t('lost.tip')); }

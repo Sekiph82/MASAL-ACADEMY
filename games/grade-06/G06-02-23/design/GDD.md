@@ -32,7 +32,7 @@
 | Atık su | Göl | Sazan → atık su | Arıtma tesisi | Organik atığı parçalayan canlılar sudaki oksijeni tüketir. |
 | Aşırı avlanma | Göl | Sazan → ağ | Av denetimi | Üreme hızından çok avlanan tür azalır. |
 | İstilacı balık | Göl | Sazan → gümüşi havuz balığı | İstilacıyı topla | *Carassius gibelio* Türkiye'de istilacıdır; yerli balıkla besin için yarışır. |
-| İklim değişikliği | Göl | Derinlik → yağışsız gün | Damla sulama **ve** temiz enerji | İlki etkiyi, ikincisi nedeni azaltır; tek önlem yetmez. |
+| Kuraklık | Göl | Derinlik → yağışsız gün | Damla sulama **ve** temiz enerji | İklim değişikliği kurak yazları sıklaştırır. İlki etkiyi bugün, ikincisi nedeni yıllar içinde azaltır; tek önlem yetmez. Üç yıllık veri tek başına iklim değişikliğini kanıtlamaz. |
 | Ağaç kesimi | Orman | Sincap → kesilen ağaç | Koruma alanı | Sincap yuva ve besinini ağaçtan alır. |
 | İstilacı ağaç | Orman | Meşe fidanı → kokar ağaç | İstilacıyı topla | *Ailanthus altissima* hızlı çoğalır, fidanı gölgeler. |
 | Yaşam alanı kaybı | Bozkır | Gelengi → tarlaya çevrilen alan | Koruma alanı | Gelengi yuvasını açık otlağa kazar. |
