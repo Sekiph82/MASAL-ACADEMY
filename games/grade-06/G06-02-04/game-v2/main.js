@@ -547,7 +547,7 @@
       case 'pp': st.r.forEach((r, j) => {
         const lbl = st.r.length > 1 ? `${j + 1}. ` : '';
         if (ui.rob === j || st.r.length === 1) for (const sd of ['L', 'R']) { if (r.side === sd && !ids.has(`r${j}-side-${sd}`)) continue; B(`r${j}-side-${sd}`, `big ${r.side === sd ? 'again' : 'rest'} tog`, `${lbl}${t(`pp.side.${sd}`)}`, 'b.rob', j, sd, 0, -64 - j * 62); }
-        if (r.side) { const rp = worldPoint(M, 'b.rob', j, r.side); for (const [k, md] of ['push', 'pull'].entries()) { const b = B(`r${j}-mode-${md}`, `big tog ${r.mode === md ? 'again' : 'go'}`, `${lbl}${t(`pp.mode.${md}`)}`, 'b.rob', j, r.side, (k ? 1 : -1) * 70, (innerHeight > 700 ? 112 : 84) + j * 76); b.setAttribute('aria-pressed', r.mode === md); } void rp; }
+        if (r.side && (innerHeight > 700 || st.r.length === 1 || ui.rob === j)) { const rp = worldPoint(M, 'b.rob', j, r.side); for (const [k, md] of ['push', 'pull'].entries()) { const b = B(`r${j}-mode-${md}`, `big tog ${r.mode === md ? 'again' : 'go'}`, `${lbl}${t(`pp.mode.${md}`)}`, 'b.rob', j, r.side, (k ? 1 : -1) * 70, (innerHeight > 700 ? 112 + j * 76 : 84)); b.setAttribute('aria-pressed', r.mode === md); } void rp; }
       }); runBtn(); break;
       case 'mv': { const [Rr, Ll] = KB.sides(s, st); const fx = [s.fixR || [], s.fixL || []];
         [0, 1].forEach((j) => { const adj = (s.adj || []).includes(j); const F = j ? Ll : Rr; if (!F && !adj) return; const parts = [...fx[j], ...(adj ? [st.v[j]] : [])].filter((x, q, a) => x || a.length === 1);
