@@ -39,6 +39,7 @@
 | Kaçak avlanma | Bozkır | Gelengi → tuzak | Av denetimi | Kaçak av ölümleri artırır. |
 | Işık kirliliği | Kumsal | Denize varan yavru → lamba | Işığı kıs | Yumurtadan çıkan yavrular gece parlak ufka yönelir. |
 | Demir zararı | Deniz çayırı | Çayır alanı → demirleyen tekne | Koruma alanı | Demir, kökleri söker; şamandıra bunu önler. |
+| Atık su | Deniz çayırı | Çayır alanı → atık su | Arıtma tesisi | Bulanan suda bitkiye daha az ışık ulaşır. |
 | Aslan balığı | Kayalık | Papaz balığı → aslan balığı | İstilacıyı topla | *Pterois miles* Süveyş Kanalı'ndan geldi; küçük balık yer. |
 | Aşırı avlanma | Kayalık | Orfoz → avlanan tekne | Av denetimi | Orfoz yavaş büyür, geç ürer. |
 
@@ -52,7 +53,7 @@
 | 1 | Göl nöbeti | Eğilim etiketleri, adım adım yönerge, 3 ipucu | 3 tehdit; aynı sazan düşüşünün iki ayrı nedeni |
 | 2 | İki iz birden | Etiket yok, 2 ipucu | 4 tehdit; iki önlem isteyen kuraklık, fidan kararı |
 | 3 | Üç alan, tek ekip | 1 ipucu; tur başına alan başına tek işaret | 8 tehditten 6'sı; "sonradan artan" yanıltıcı satır |
-| 4 | Kıyıya çağrı | 1 ipucu | Aynı yöntem, yeni alanlar, yeni canlılar, 4 tehdit |
+| 4 | Kıyıya çağrı | 1 ipucu | Aynı yöntem, yeni alanlar, yeni canlılar, 5 tehditten 4'ü |
 
 ## Yanlışlar
 | Kod | Yanlış | Dünyada ne olur |

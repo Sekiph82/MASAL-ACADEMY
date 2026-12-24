@@ -10,7 +10,7 @@
     { id: G + 1, pairs: 1, phase: 'model', lanes: LAND, active: 1, script: ['atik', 'kesim', 'ag'], hand: ['sazan', 'aritma', 'denetim', 'koruma', 'balikcil'], deck: ['mese', 'sincap', 'gelengi', 'kartal'], tags: true, hints: 3 },
     { id: G + 2, pairs: 1, phase: 'guided', lanes: LAND, active: 2, script: ['havuz', 'tarla', 'kurak', 'kokar'], hand: ['gelengi', 'topla', 'koruma', 'denetim', 'sazan'], deck: ['damla', 'enerji', 'mese', 'fidan', 'kartal', 'aritma', 'sincap', 'balikcil'], hints: 2 },
     { id: G + 3, pairs: 2, phase: 'independent', lanes: LAND, active: 3, pool: ['atik', 'ag', 'havuz', 'kurak', 'kesim', 'kokar', 'tarla', 'tuzak'], count: 6, late: true, hand: ['aritma', 'koruma', 'denetim', 'topla', 'sazan', 'gelengi'], deck: ['damla', 'mese', 'enerji', 'balikcil', 'fidan', 'kartal', 'sincap'], hints: 1, strict: true },
-    { id: G + 4, pairs: 2, phase: 'transfer', lanes: SEA, active: 2, pool: ['isik', 'demir', 'aslan', 'orfozavi'], count: 4, late: true, hand: ['koruma', 'perde', 'denetim', 'topla', 'papaz'], deck: ['denizcayiri', 'aritma', 'yengec', 'kaplumbaga', 'orfoz', 'marti'], hints: 1, strict: true },
+    { id: G + 4, pairs: 2, phase: 'transfer', lanes: SEA, active: 2, pool: ['isik', 'demir', 'bulanik', 'aslan', 'orfozavi'], count: 4, late: true, hand: ['koruma', 'perde', 'denetim', 'topla', 'papaz'], deck: ['denizcayiri', 'aritma', 'yengec', 'kaplumbaga', 'orfoz', 'marti'], hints: 1, strict: true },
   ];
   const ERROR_TO_LEVEL = { E_RESULT_AS_CAUSE: G + 1, E_UNCHANGED_AS_CAUSE: G + 1, E_TIMING: G + 3, E_WRONG_MEASURE: G + 1, E_ONE_FIX: G + 2, E_PLACE: G + 2, E_ORDER: G + 2, E_FOOD_LINK: G + 1 };
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -48,7 +48,7 @@
     if (lv.script) { id = lv.script.find((x) => !s.used.includes(x) && free(x)) || null; if (!id) { const dead = lv.script.filter((x) => !s.used.includes(x) && s.lanes[lv.lanes.indexOf(T[x].hab)].closed); s.used.push(...dead); return false; } }
     else {
       let best = -1e9; const options = lv.pool.filter((x) => !s.used.includes(x) && free(x));
-      for (const x of options) { const c = clone(s), i = lv.lanes.indexOf(T[x].hab); c.fx = []; c.events = []; c.lanes[i].threat = { id: x, str: 2 }; strike(c, i); const L = c.lanes[i], v = -L.hp * 2 - (L.front ? 2 : 0) - (L.back ? 1 : 0) + (s.last === T[x].hab ? -3 : 0) + rand(s); if (v > best) { best = v; id = x; } }
+      for (const x of options) { const c = clone(s), i = lv.lanes.indexOf(T[x].hab); c.fx = []; c.events = []; c.lanes[i].threat = { id: x, str: 2 }; strike(c, i); const L = c.lanes[i], v = -L.hp * 2 - (L.front ? 2 : 0) - (L.back ? 1 : 0) + (s.last === T[x].hab ? -3 : 0) - (s.prev.includes(x) ? 4 : 0) + rand(s); if (v > best) { best = v; id = x; } }
       if (!id && !s.lanes.some((l) => l.threat) && lv.pool.every((x) => s.used.includes(x) || !free(x))) { s.used.push(...Array(Math.max(0, left(s))).fill('-')); return false; }
     }
     if (!id) return false;
@@ -115,7 +115,8 @@
   function playable(s, card) { return CARDS[card].cost <= s.essence && s.lanes.some((_, i) => target(s, card, i)); }
   function miss(s, code, taskId, stepId, hint, response) { s.errs.push(code); ev(s, 'attempt', { taskId, stepId, correct: false, errorCode: code, hintLevel: hint, response }); }
   function hit(s, taskId, stepId, hint, response) { ev(s, 'attempt', { taskId, stepId, correct: true, errorCode: null, hintLevel: hint, response }); }
-  const task = (s, t) => `${level(s).id}-${t.id}`;
+  // Görev kimliği tehdidi ve onunla birlikte gelen yanıltıcı satırları içerir; tekrar oynayışta satırlar değişir.
+  const task = (s, t) => `${level(s).id}-${t.id}-${t.rows.filter((r) => r.kind === 'flat' || r.kind === 'late').map((r) => r.k + (r.kind === 'late' ? '+' : '')).sort().join('.')}`;
   function mark(s, r) {
     const t = s.lanes[s.look].threat, row = t.rows[r];
     if (row.kind === 'cause') { t.proof = true; hit(s, task(s, t), 'evidence', t.hinted, row.k); say(s, 'good', 'proof', { row: row.k, threat: t.id }); fx(s, 'reveal', { lane: s.look }); return; }
@@ -150,12 +151,13 @@
   }
   function begin(s, li) {
     const lv = LEVELS[li];
+    s.prev = s.li === li ? s.used : [];
     Object.assign(s, { li, step: 'play', turnNo: 1, essence: 3, hand: lv.hand.slice(), deck: lv.deck.slice(), lanes: lv.lanes.map((hab) => ({ hab, hp: MAX, front: null, back: null, charge: 0, shield: false, threat: null, closed: null })),
       used: [], tn: 0, last: null, sel: null, look: null, fb: null, fresh: null, log2: [], errs: [], result: null, done: false, hint: null });
     if (lv.pool) s.deck = shuffle(s, s.deck);
     ev(s, 'level_started', { phase: lv.phase }); opponent(s); s.fx = [];
   }
-  function init(seed) { const s = { seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], fx: [], unlocked: 0, mastered: {}, completed: {} }; begin(s, 0); return s; }
+  function init(seed) { const s = { seed, used: [], rs: Math.imul(seed, 2654435761) >>> 0, events: [], fx: [], unlocked: 0, mastered: {}, completed: {} }; begin(s, 0); return s; }
   function actions(s) {
     const ids = [];
     if (s.step === 'play') {

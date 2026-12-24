@@ -46,7 +46,7 @@
     addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
   });
   function speak() {
-    if (muted || !window.speechSynthesis) return;
+    if (muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
     const p = !$('sheet').hidden ? $('sheet').innerText : [$('feedback').textContent, $('goal').textContent].filter(Boolean).join('. '), u = new SpeechSynthesisUtterance(p); u.lang = 'tr-TR'; u.rate = 0.95; speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
 
@@ -55,7 +55,7 @@
   function buildLanes(S) {
     const key = S.lanes.map((l) => l.hab).join(); if (shown === key) return; shown = key; $('board').replaceChildren(); laneEls.length = 0;
     S.lanes.forEach((l, i) => {
-      const e = el($('board'), 'article', 'lane ' + l.hab); e.dataset.i = i; const bg = el(e, 'div', 'bg'); bg.style.backgroundImage = `url(assets/img/${l.hab}.webp)`; el(e, 'div', 'veil');
+      const e = el($('board'), 'article', 'lane ' + l.hab); e.dataset.i = i; const bg = el(e, 'div', 'bg'); bg.dataset.gaWorldSurface = ''; bg.style.backgroundImage = `linear-gradient(#0a2b2788,transparent 26% 70%,#0a2b2766),url(assets/img/${l.hab}.webp)`;
       const o = { e, plate: el(e, 'div', 'plate'), threat: el(e, 'div', 'threat'), back: el(e, 'div', 'slot back'), front: el(e, 'div', 'slot front'), link: el(e, 'div', 'link'), ui: el(e, 'div', 'ui') };
       el(o.plate, 'b', '', t('hab.' + l.hab)); o.hp = el(o.plate, 'div', 'hp'); for (let n = 0; n < R.MAX; n++) el(o.hp, 'i'); laneEls.push(o);
     });
@@ -83,7 +83,7 @@
       if (l.closed) { const m = el(o.ui, 'div', 'silent'); el(m, 'b', '', t('closed')); el(m, 'span', '', t('closed.why', { name: t('thr.' + l.closed) })); }
       if (!live) return;
       const L = live;
-      if (th && L.has('open-' + i)) { const b = btn(o.ui, 'open-' + i, undefined, 'open' + (th.proof ? ' quiet' : ''), t('open', { hab: t('hab.' + l.hab), sym: t('sym.' + T[th.id].down[0]) })); img(b, 'buyutec'); if (S.li === 0 && S.tn === 1 && !th.proof) b.dataset.gaPrompt = 'open'; }
+      if (th && L.has('open-' + i)) { const b = btn(o.ui, 'open-' + i, undefined, 'open' + (th.proof ? ' quiet' : ''), t('open', { hab: t('hab.' + l.hab), sym: t('sym.' + T[th.id].down[0]) })); img(b, 'buyutec'); if (S.li === 0 && !th.proof) { const c = el(b, 'span', 'cue', t('open.word')); if (S.tn === 1) c.dataset.gaPrompt = 'open-1'; } }
       if (L.has('shield-' + i)) btn(o.ui, 'shield-' + i, t('shield'), 'shield');
       if (L.has('lane-' + i)) btn(o.ui, 'lane-' + i, '', 'drop', t('put', { hab: t('hab.' + l.hab) }));
     });

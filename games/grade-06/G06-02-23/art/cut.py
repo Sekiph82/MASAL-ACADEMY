@@ -34,6 +34,7 @@ for sheet, names in SHEETS.items():
         im.thumbnail((400, 400), Image.LANCZOS); im.save(out / f'{name}.webp', quality=86, method=4); add(f'{name}.webp', sheet, 'sprite'); print(name, im.size)
 import shutil
 shutil.copyfile(out / 't-ag.webp', out / 't-orfozavi.webp'); add('t-orfozavi.webp', 'tehditler.png', 'sprite')
+shutil.copyfile(out / 't-atik.webp', out / 't-bulanik.webp'); add('t-bulanik.webp', 'tehditler.png', 'sprite')
 for bg in ('orman', 'gol', 'bozkir', 'kumsal', 'cayir', 'kayalik'):
     if not (root / f'art/drafts/{bg}.png').exists(): print('TASLAK YOK', bg); continue
     Image.open(root / f'art/drafts/{bg}.png').convert('RGB').resize((1000, 1000), Image.LANCZOS).save(out / f'{bg}.webp', quality=80, method=4); add(f'{bg}.webp', f'{bg}.png', 'background')

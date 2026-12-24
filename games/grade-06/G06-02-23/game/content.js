@@ -30,9 +30,10 @@
     tarla: { hab: 'bozkir', cause: 'alan', cure: 'koruma', down: ['gelengi', 400, 650], up: ['surulen', 100, 200], flat: [['tuzak', 2, 5], ['sicaklik', 22, 25], ['yagissiz', 60, 70]] },
     tuzak: { hab: 'bozkir', cause: 'av', cure: 'denetim', down: ['gelengi', 400, 650], up: ['tuzak', 8, 14], flat: [['surulen', 60, 90], ['sicaklik', 22, 25], ['yagissiz', 60, 70]] },
     isik: { hab: 'kumsal', cause: 'isik', cure: 'perde', down: ['yavru', 84, 94], up: ['lamba', 12, 20], flat: [['ag', 4, 8], ['kumsalen', 35, 50], ['sicaklik', 27, 29]] },
-    demir: { hab: 'cayir', cause: 'alan', cure: 'koruma', down: ['cayiralan', 700, 900], up: ['demirleyen', 15, 25], flat: [['ag', 4, 8], ['aslan', 3, 6], ['atiksu', 5, 9]] },
-    aslan: { hab: 'kayalik', cause: 'istila', cure: 'topla', down: ['papazsayi', 500, 800], up: ['aslan', 10, 18], flat: [['ag', 4, 8], ['atiksu', 5, 9], ['demirleyen', 6, 10]] },
-    orfozavi: { hab: 'kayalik', cause: 'av', cure: 'denetim', down: ['orfozsayi', 60, 95], up: ['avtekne', 6, 11], flat: [['aslan', 3, 6], ['atiksu', 5, 9], ['demirleyen', 6, 10]] },
+    demir: { hab: 'cayir', cause: 'alan', cure: 'koruma', down: ['cayiralan', 700, 900], up: ['demirleyen', 15, 25], flat: [['ag', 4, 8], ['aslan', 3, 6], ['denizatik', 5, 9]] },
+    bulanik: { hab: 'cayir', cause: 'kirli', cure: 'aritma', down: ['cayiralan', 700, 900], up: ['denizatik', 10, 18], flat: [['demirleyen', 6, 10], ['ag', 4, 8], ['aslan', 3, 6]] },
+    aslan: { hab: 'kayalik', cause: 'istila', cure: 'topla', down: ['papazsayi', 500, 800], up: ['aslan', 10, 18], flat: [['ag', 4, 8], ['denizatik', 5, 9], ['demirleyen', 6, 10]] },
+    orfozavi: { hab: 'kayalik', cause: 'av', cure: 'denetim', down: ['orfozsayi', 60, 95], up: ['avtekne', 6, 11], flat: [['aslan', 3, 6], ['denizatik', 5, 9], ['demirleyen', 6, 10]] },
   };
   window.YD_CONTENT = { HAB, CARDS, T };
 })();

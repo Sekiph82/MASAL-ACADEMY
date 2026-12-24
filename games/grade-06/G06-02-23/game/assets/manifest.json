@@ -759,6 +759,19 @@
     "recipe": "audio/recipes.json",
     "sha256": "c76ae4b324dc08f6b06bb8b59ae1146882c58025e3a591221fc13ca8539d05c0"
    }
+  },
+  {
+   "path": "img/t-bulanik.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "264c11010fe6a548ce0a23b80782c4c39f88d7ccb8417824370a4a5c4c599056",
+    "draft": "art/drafts/tehditler.png",
+    "draftSha256": "5e24d4d90b62e8bb34558e8d47101bfe610a7c74cd5a6f27c7f62a370f47b77b"
+   }
   }
  ]
 }

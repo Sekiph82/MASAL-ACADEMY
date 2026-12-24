@@ -4,9 +4,12 @@ const root = path.join(import.meta.dirname, '..'), out = process.argv[2]; fs.mkd
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.ogg': 'audio/ogg', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const p = path.join(root, 'game', new URL(q.url, 'http://x').pathname); fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPE[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
 await new Promise((r) => srv.on('listening', r)); const url = `http://127.0.0.1:${srv.address().port}/index.html`;
-const b = await chromium.launch(); let bad = 0;
+const b = await chromium.launch({ args: ['--mute-audio', '--disable-speech-synthesis-api'] }); let bad = 0;
 for (const [n, width, height] of [['tab', 1400, 876], ['ui', 1280, 560]]) {
-  const c = await b.newContext({ viewport: { width, height }, hasTouch: true }), p = await c.newPage(), errs = [];
+  const c = await b.newContext({ viewport: { width, height }, hasTouch: true });
+  // Konuşma taklittir (hoparlörden ses çıkmaz); ikinci boyutta hiç yoktur: oyun onsuz da çalışmalı.
+  await c.addInitScript((none) => { window.__say = []; const v = none ? undefined : { speak: (u) => window.__say.push(u.text), cancel() {}, getVoices: () => [] }; Object.defineProperty(window, 'speechSynthesis', { value: v, configurable: true, writable: true }); window.SpeechSynthesisUtterance = none ? undefined : class { constructor(x) { this.text = x; } }; }, n === 'ui');
+  const p = await c.newPage(), errs = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('response', (r) => { if (r.status() >= 400 && !r.url().includes('favicon')) errs.push(r.url()); });
   await p.goto(url + '?seed=4&mute'); await p.waitForSelector('[data-ga-action=open-1]');
   const shot = async (k) => {
@@ -40,6 +43,10 @@ for (const [n, width, height] of [['tab', 1400, 876], ['ui', 1280, 560]]) {
   if (!(await S()).done) errs.push('son bölüm bitmedi'); await p.waitForTimeout(900); await shot('21-son');
   await tap('again', 300); await p.tap('#map'); await p.waitForTimeout(200); await shot('22-bolumler'); await p.tap('#map');
   for (let i = 0; i < 14 && (await S()).step === 'play'; i++) { await p.evaluate(() => __GA__.step('end')); await p.waitForTimeout(60); const s = await S(); if (s.lanes.some((l) => l.closed) && s.step === 'play') await once('23-sessiz'); } await p.waitForTimeout(400); await shot('24-tekrar');
+  // Ses: düğmeyle açılınca oyun hamlesi gerçekten ses başlatır, kapatınca başlatmaz.
+  await p.evaluate(() => { window.__ses = 0; const f = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.__ses++; return f.apply(this, a); }; });
+  const said = () => p.evaluate(() => window.__say.length);
+  await p.tap('#mute'); await tap('again', 700); if (await said()) errs.push('düğmeye basılmadan konuştu'); await tap('listen', 200); if ((await said()) !== (n === 'ui' ? 0 : 1)) errs.push('dinle düğmesi: beklenen konuşma sayısı yok'); await tap('end', 1500); const on = await p.evaluate(() => window.__ses); await p.tap('#mute'); await idle(); await p.waitForTimeout(300); const mark = await p.evaluate(() => window.__ses); await tap('end', 1200); if (!on) errs.push('ses açıkken ses başlamadı'); if ((await p.evaluate(() => window.__ses)) !== mark) errs.push('ses kapalıyken ses başladı'); console.log(n, 'başlayan ses:', on);
   console.log(n, 'hata:', errs.length, [...new Set(errs)].slice(0, 25).join('\n  ')); bad += errs.length; await c.close();
 }
 await b.close(); srv.close(); process.exit(bad ? 1 : 0);
