@@ -45,7 +45,7 @@
         "cümlede dene"
       ],
       "nextAction": [
-        "devam"
+        "koridora gir"
       ]
     }
   },
@@ -55,8 +55,6 @@
         "id": "first-word",
         "seed": 1,
         "prefix": [
-          "learn",
-          "learn",
           "learn",
           "learn"
         ],

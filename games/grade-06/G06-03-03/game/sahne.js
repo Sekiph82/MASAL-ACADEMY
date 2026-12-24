@@ -4,7 +4,7 @@
   const IMG = ['hall', 'floor', 'books', 'head-calm', 'head-bite', 'head-chew', 'head-dizzy', 'head-back', 'head-joy', 'seg', 'tail', 'damla', 'leke', 'kivrik', 'pitir', 'damla-s', 'leke-s', 'kivrik-s', 'pitir-s', 'lantern', 'inkwell', 'desk', 'candle', 'star', 'fern'];
   const INK = { damla: 0x24407e, leke: 0x1f5a45, kivrik: 0x8a5420, pitir: 0x5a5470 };
   window.KE_SAHNE = function ({ parent, reduced, tick, onQuality, onReady }) {
-    let sc, sim = null, ox = 0, oy = 0, P = 40, W = 0, H = 0, dpr = 1, quality = 'high', auto = true, ready = false, light = 0, mood = '', moodT = 0, bite = 0, frames = 0, slow = 0, stats = [], dead = false;
+    let sc, sim = null, ox = 0, oy = 0, P = 40, W = 0, H = 0, dpr = 1, quality = 'high', auto = true, ready = false, light = 0, mood = '', moodT = 0, bite = 0, frames = 0, slow = 0, last = 0, stats = [], dead = false;
     const o = {}; let trail = [], segs = [], crumbs = new Map(), glows = [], flames = [], segN = 4;
     const X = (v) => ox + (v / 16) * P, Y = (v) => oy + (v / 16) * P, cell = (n) => (n + 0.5) * 16, low = () => quality === 'low';
 
@@ -59,6 +59,7 @@
         c.strokeStyle = 'rgba(224,160,96,.75)'; c.lineWidth = Math.max(1.5, p * 0.04); const l = !wall(x - 1, y) ? R : 0, r = !wall(x + 1, y) ? R : 0;
         if (!wall(x, y - 1)) { c.beginPath(); c.moveTo(x * p + l, y * p + 1.5); c.lineTo((x + 1) * p - r, y * p + 1.5); c.stroke(); }
       }
+      c.strokeStyle = 'rgba(236,184,108,.55)'; c.lineWidth = Math.max(1.5, p * 0.045); c.beginPath(); c.roundRect(p * 0.14, p * 0.14, w - p * 0.28, h - p * 0.28, p * 0.3); c.stroke(); c.globalCompositeOperation = 'destination-in'; c.beginPath(); c.roundRect(0, 0, w, h, p * 0.4); c.fill(); c.globalCompositeOperation = 'source-over';
       // Raf üstü süsler: yol üstünde durmaz, yalnız raf hücrelerinde.
       for (const f of flames) f.destroy(); flames = []; const spot = (x, y, n, s, dy = 0) => { const im = src(n), iw = p * s, ih = (im.height / im.width) * iw; c.drawImage(im, (x + 0.5) * p - iw / 2, (y + 0.52 + dy) * p - ih, iw, ih); };
       const deco = walls.filter(([x, y]) => x > 0 && x < sim.W - 1 && y > 1 && y < sim.H - 1 && wall(x - 1, y) && wall(x + 1, y) && !wall(x, y + 1)); let seed = sim.map.slots.length * 7 + 3;
@@ -110,7 +111,10 @@
     }
     function update(time, delta) {
       if (dead) return; tick(delta); if (sim && o.k) draw(time);
-      if (auto && !low() && document.visibilityState === 'visible') { if (++frames > 40) slow += delta; if (frames === 160) { const avg = slow / 120; stats.push(avg); frames = 0; slow = 0; if (avg > 25) setQuality('low', true); } }
+      if (auto && !low() && document.visibilityState === 'visible') { // çok yavaşsa hemen, biraz yavaşsa ölçtükten sonra hafif görüntü
+        const now = performance.now(), d = Math.min(250, now - last); last = now; if (++frames > 6) slow += d;
+        if (frames === 14 && slow / 8 > 90) setQuality('low', true); else if (frames === 160) { const avg = slow / 154; stats.push(+avg.toFixed(1)); if (stats.length > 20) stats.shift(); frames = 0; slow = 0; if (avg > 27) setQuality('low', true); }
+      }
     }
     function setQuality(q, byAuto) { if (q === quality) return; quality = q; onQuality(q, !!byAuto); if (ready) window.dispatchEvent(new Event('resize')); }
     const burst = (e, n, x, y, tint) => { if (reduced) return; if (tint !== undefined) e.setParticleTint?.(tint); e.explode(low() ? Math.ceil(n / 3) : n, X(x), Y(y)); };

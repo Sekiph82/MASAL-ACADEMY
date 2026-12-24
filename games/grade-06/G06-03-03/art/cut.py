@@ -10,7 +10,7 @@ SHEETS = {'worm.png': (4, 2, 200, ['head-calm', 'head-bite', 'head-chew', 'head-
           'props.png': (3, 2, 200, ['lantern', 'inkwell', 'desk', 'candle', 'star', 'fern'])}
 FULL = {'hall.png': ('hall', 1600), 'floor.png': ('floor', 512), 'books.png': ('books', 1400), 'cover.png': ('cover', 1280)}
 assets = []
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+sha = lambda p: hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n') if p.suffix == '.js' else p.read_bytes()).hexdigest()
 def add(name, src, kind):
     assets.append({'path': f'img/{name}', 'kind': kind, 'source': {'kind': 'generated', 'tool': 'Codex ImageGen (ChatGPT oturumu)', 'license': 'project-original', 'at': '2026-12-24', 'sha256': sha(out / name), 'draft': f'art/drafts/{src}', 'draftSha256': sha(D / src)}})
 for sheet, (cols, rows, size, names) in SHEETS.items():
@@ -44,5 +44,5 @@ for f, sub in F.items(): assets.append({'path': 'font/' + f, 'kind': 'font', 'so
 E = root / 'game/assets/engine'
 assets.append({'path': 'engine/phaser.min.js', 'kind': 'engine', 'source': {'kind': 'reuse', 'url': 'https://registry.npmjs.org/phaser/-/phaser-4.3.0.tgz', 'author': 'Richard Davey, Phaser Studio Inc.', 'license': 'MIT', 'licenseFile': 'engine/LICENSE.md', 'at': '2026-12-24', 'version': '4.3.0', 'npmIntegrity': 'sha512-3/VFxWdV8JAS2CFrvYkvnzVb893g4fKEhFaSpcYCJZ58vxDFYrdVi8/q8dVrI0+bvYON4emLxDf2s0uirufBgQ==', 'sha256': sha(E / 'phaser.min.js')}})
 assets.append({'path': '../labirent.js', 'kind': 'code', 'source': {'kind': 'adapted', 'url': 'https://github.com/phaserjs/examples', 'commit': '2053b039d78d13e71168b3be589287e5631adfe7', 'author': 'Phaser Studio Inc.', 'license': 'MIT', 'licenseFile': 'engine/EXAMPLES-NOTICE.md', 'at': '2026-12-24', 'from': ['directions.js', 'Pacman.js', 'Ghost.js', 'Game.js', 'Maze.js'], 'note': 'Yalnız kod. Örneğin görsel, ses, yazı tipi, atlas ve haritası alınmadı.', 'sha256': sha(root / 'game/labirent.js')}})
-(root / 'game/assets/manifest.json').write_text(json.dumps({'version': 1, 'assets': assets}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+(root / 'game/assets/manifest.json').write_text(json.dumps({'version': 1, 'assets': assets}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
 print('toplam', sum(f.stat().st_size for f in (root / 'game').rglob('*') if f.is_file()) / 1e6, 'MB')

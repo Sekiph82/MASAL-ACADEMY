@@ -61,7 +61,7 @@ describe('Kelime Eşleştirme: konu doğruluğu', () => {
 
 describe('Kelime Eşleştirme: öğrenme kuralları', () => {
   it('yanlış sözcük ilerletmez, kaydedilir, geri dönülür; ilk deneme sayılmaz', () => {
-    const s = R.init(3); for (let i = 0; i < 4; i++) step(s, 'learn');
+    const s = R.init(3); while (s.step === 'lesson') step(s, 'learn');
     const bad = s.board.findIndex((b: any) => R.judge(s, b.w)), c = R.cur(s).id; step(s, 'word-' + bad);
     expect(R.cur(s).id).toBe(c); expect(s.note.w).toBe(s.board[bad].w); expect(R.actions(s).map((a: any) => a.id)).not.toContain('word-' + bad);
     const e = s.events.find((x: any) => x.type === 'attempt').payload; expect(e.correct).toBe(false); expect(codes.get(e.levelId)).toContain(e.errorCode);

@@ -108,8 +108,8 @@
     for (const e of $('words').querySelectorAll('.word')) { const n = e.textContent, on = !!w && n === w; e.classList.toggle('near', on); e.classList.toggle('low', on && f.dir === 'down'); if (S.tried.includes(n)) { e.classList.add('off'); delete e.dataset.gaAction; } }
     const band = $('band'), goal = $('goal'); let text, cls = '';
     if (S.note) { text = noteText(S.note); cls = 'bad note'; } else if (w) { text = t(f.kind === 'blot' ? 'face.blot' : help ? 'face.try' : 'face.word', { w }); cls = 'facing'; } else if (msg) { text = msg.text; cls = msg.kind; } else if (S.hint && c) { text = t('hint.text', { h: R.HINT[c.item] }); }
-    else text = c ? t(S.step === 'syn' ? (S.li === 0 ? 'goal.first' : lv.blots && S.ti === 0 ? 'goal.blots' : 'goal.syn') : 'goal.' + S.step, { t: c.t }) : t(S.step === 'end' ? 'goal.end' : 'goal.lesson');
-    fill(goal, text); band.className = cls; band.hidden = !c;
+    else text = c ? t(S.step === 'syn' ? (S.li === 0 ? 'goal.first' : lv.blots && S.ti === 0 ? 'goal.blots' : 'goal.syn') : 'goal.' + S.step, { t: c.t }) : t(S.step === 'end' ? 'goal.end' : S.li0 + 1 < lv.intro ? 'goal.lesson' : 'goal.enter');
+    fill(goal, text); band.className = cls;
     const h = $('hint'); h.hidden = !L.has('hint') || S.step === 'lens'; h.textContent = t('hint'); if (h.hidden) delete h.dataset.gaAction; else h.dataset.gaAction = 'hint';
     mid.textContent = t(f ? (f.kind === 'blot' ? 'mid.catch' : 'mid.bite') : 'mid.stop'); mid.classList.toggle('bite', !!f); for (const d in padB) padB[d].classList.toggle('ready', !!f && f.dir === d);
     $('count').textContent = c ? t(S.tasks[S.ti].retest ? 'count.retest' : 'count', { n: S.ti + 1, total: S.tasks.length }) : S.step === 'end' ? t('count.end') : t('level.' + S.li);
@@ -117,15 +117,15 @@
     card(S, L); sheets(S, L);
   }
   function card(S, L) {
-    const p = $('card'); p.hidden = !['lesson', 'end'].includes(S.step); if (p.hidden) { p.dataset.k = ''; return; }
+    const p = $('card'); p.hidden = !['lesson', 'end'].includes(S.step); $('app').classList.toggle('carded', !p.hidden); if (p.hidden) { p.dataset.k = ''; return; }
     const key = `${simKey}:${S.step}:${S.li0}`; if (p.dataset.k === key) return; p.dataset.k = key; p.replaceChildren(); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
     const pic = (n) => { const i = el(p, 'img'); i.src = `assets/img/${n}.webp`; i.alt = ''; if (n === 'cover') i.className = 'cover'; };
     if (S.step === 'lesson') {
       const k = `less.${S.li}.${S.li0}.`, ex = hasExample(S.li, S.li0);
       if (!ex) (S.li === 0 ? ['cover'] : S.li === 1 ? ['damla', 'leke'] : S.li === 2 ? ['lantern', 'damla-s', 'leke-s'] : ['damla', 'leke', 'kivrik', 'pitir']).forEach(pic);
       el(p, 'h2', '', t(k + 't'));
-      if (ex) { rich(el(p, 'p', 'ex'), t(k + 'x')); rich(el(p, 'p', 'ex now'), t(k + 'y')); const g = t(k + 'g'); if (g) el(p, 'span', 'tag ' + g, t('tag.' + g)); } else el(p, 'p', '', t(k + 'a'));
-      el(p, 'p', '', t(k + 'b')); const b = btn(p, 'learn', t(S.li0 + 1 < R.level(S).intro ? 'learn' : 'learn.go'), 'go'); if (S.li === 0 && S.li0 === 0) b.dataset.gaPrompt = 'learn';
+      if (ex) { rich(el(p, 'p', 'ex'), t(k + 'x')); for (const n of S.li === 0 ? ['', '2', '3'] : ['']) { const row = el(p, 'div', 'row'), g = t(k + 'g' + n); rich(el(row, 'p', 'ex now'), t(k + 'y' + n)); if (g) el(row, 'span', 'tag ' + g, t('tag.' + g)); } } else el(p, 'p', '', t(k + 'a'));
+      el(p, 'p', '', t(k + 'b')); const b = btn(p, 'learn', t(S.li0 + 1 < R.level(S).intro ? 'learn' : 'learn.go'), 'go'); if (S.li === 0) b.dataset.gaPrompt = 'learn';
       return;
     }
     const r = S.result, id = R.level(S).id, names = (x) => t('level.' + R.LEVELS.findIndex((l) => l.id === x)); pic('head-joy'); el(p, 'h2', '', t(S.done ? 'end.won' : 'end.title'));
@@ -144,7 +144,7 @@
   }
   function applyOpts() { ses.music(opts.music); sahne.quality(opts.view); if (sim) sim.tempo = opts.tempo === 'quick' ? 1.35 : 1; try { localStorage.setItem(KEY + '-ayar', JSON.stringify(opts)); } catch { /* */ } }
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
-  function speak() { const S = K.S, c = R.cur(S); if (muted || !window.speechSynthesis || !c || ['lesson', 'end'].includes(S.step)) return; const u = new SpeechSynthesisUtterance(`${c.t}. ${R.put(c.item, c.t)}`); u.lang = 'tr-TR'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  function speak() { const S = K.S, c = ['lesson', 'end'].includes(S.step) ? null : R.cur(S); if (muted || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(c ? `${c.t}. ${R.put(c.item, c.t)}` : [...$('card').querySelectorAll('h2,p')].map((e) => e.textContent).join(' ')); /* kartta: kartı okur */ u.lang = 'tr-TR'; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 
   // --- çekirdek olayları
   function relay() { for (const e of K.S.events) bridge.emit(e.type, e.payload); }

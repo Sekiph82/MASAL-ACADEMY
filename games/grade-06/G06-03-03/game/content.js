@@ -54,7 +54,7 @@
   const id = (n) => 'G06-03-03-L0' + n;
   // n: görev, words: koridordaki sözcük, blots: uyanık leke, help: cümlede deneme desteği (2 = her zaman, 1 = yalnız eş anlamda, 0 = yok)
   const LEVELS = [
-    { id: id(1), phase: 'model', n: 2, words: 4, blots: 0, help: 2, intro: 4, map: 0, sets: [{ items: ['siyah', 'yasli'], tasks: ['siyah:syn', 'yasli:syn'] }] },
+    { id: id(1), phase: 'model', n: 2, words: 4, blots: 0, help: 2, intro: 2, map: 0, sets: [{ items: ['siyah', 'yasli'], tasks: ['siyah:syn', 'yasli:syn'] }] },
     { id: id(2), phase: 'guided', n: 3, words: 5, blots: 2, help: 2, intro: 1, map: 1, sets: [{ items: ['zengin', 'hizli', 'cesur'], shuffle: true, tasks: ['zengin:syn', 'hizli:syn', 'cesur:syn'] }] },
     { id: id(3), phase: 'partial', n: 3, words: 5, blots: 3, help: 1, intro: 2, map: 2, sets: [{ items: ['kirli', 'zor', 'islak'], tasks: ['kirli:syn', 'kirli:ant', 'zor:ant'] }, { items: ['kirli', 'zor', 'islak'], tasks: ['islak:syn', 'islak:ant', 'kirli:ant'] }] },
     { id: id(4), phase: 'independent', n: 4, words: 6, blots: 4, help: 0, intro: 1, map: 1, sets: [
