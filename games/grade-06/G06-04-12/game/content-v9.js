@@ -1,0 +1,208 @@
+// Monster Challenge içerik üreteci (saf; DOM yok). Bütün sorular özgündür, MEB sorusu değildir.
+// Dil kapsamı: ENG.6.3 (TYMM 2026-2027 İngilizce s.601-609): comparative/superlative, have/has got, whose,
+// body parts, appearance, clothes, personality. Açıklamalar Türkçe, soru dili İngilizcedir.
+(() => {
+  'use strict';
+  const MONSTERS = {
+    Mimi: { cm: 40, kg: 6 }, Bobo: { cm: 65, kg: 14 }, Gogo: { cm: 95, kg: 48 }, Lulu: { cm: 120, kg: 21 },
+  };
+  const NAMES = Object.keys(MONSTERS);
+  // Kısa sıfatlar: [comparative, superlative, yanlış yazım, ölçü, büyük olan mı]
+  const SHORT = {
+    tall: ['taller', 'tallest', null, 'cm', 1], short: ['shorter', 'shortest', null, 'cm', 0],
+    heavy: ['heavier', 'heaviest', 'heavyer', 'kg', 1], light: ['lighter', 'lightest', null, 'kg', 0],
+    old: ['older', 'oldest', null, 'age', 1], young: ['younger', 'youngest', null, 'age', 0],
+    fast: ['faster', 'fastest', null, 'kmh', 1], slow: ['slower', 'slowest', null, 'kmh', 0],
+  };
+  const SPELL = {
+    big: ['bigger', 'biggest', 'biger', 'bigest', 'Kısa ünlü + tek ünsüzle biten “big” son harfini ikiler: bigger, biggest.'],
+    heavy: ['heavier', 'heaviest', 'heavyer', 'heavyest', '“heavy” sonundaki y, i olur: heavier, heaviest.'],
+    lazy: ['lazier', 'laziest', 'lazyer', 'lazyest', '“lazy” sonundaki y, i olur: lazier, laziest.'],
+    tidy: ['tidier', 'tidiest', 'tidyer', 'tidyest', '“tidy” sonundaki y, i olur: tidier, tidiest.'],
+    crazy: ['crazier', 'craziest', 'crazyer', 'crazyest', '“crazy” sonundaki y, i olur: crazier, craziest.'],
+  };
+  const LONG = ['patient', 'helpful', 'serious', 'independent', 'organised', 'attractive', 'focused'];
+  const IRR = { good: ['better', 'best', 'gooder', 'goodest'], bad: ['worse', 'worst', 'badder', 'baddest'] };
+  const SKILLS = ['singer', 'dancer', 'swimmer', 'cook', 'painter', 'goalkeeper'];
+  const ITEMS = { Mimi: ['a green leaf'], Bobo: ['a cooking pot'], Lulu: ['a blue umbrella'], Gogo: ['a wooden bucket', 'a rubber boot'] };
+  const THINGS = ['wallet', 'purse', 'necklace', 'bracelet', 'swimsuit', 'umbrella', 'bucket', 'boot'];
+  // [ipucu cümlesi, doğru, çeldirici, çeldirici, Türkçe açıklama]
+  const VOCAB = [
+    ['You wear it around your neck.', 'a necklace', 'a bracelet', 'a wallet', 'neck = boyun; boyuna takılan: necklace (kolye).'],
+    ['You wear it around your wrist.', 'a bracelet', 'a necklace', 'a pocket', 'wrist = el bileği; bileğe takılan: bracelet (bilezik).'],
+    ['You wear them on your feet when you run.', 'trainers', 'tights', 'jewellery', 'feet = ayaklar; koşarken giyilen: trainers (spor ayakkabı).'],
+    ['You wear it when you go swimming.', 'a swimsuit', 'a chain', 'a purse', 'swimming = yüzme; swimsuit = mayo.'],
+    ['It is between your leg and your foot.', 'an ankle', 'a stomach', 'a heart', 'Bacak ile ayak arası: ankle (ayak bileği).'],
+    ['You bend it in the middle of your leg.', 'a knee', 'an ankle', 'a back', 'Bacağın ortasında bükülen yer: knee (diz).'],
+    ['The food you eat goes here.', 'your stomach', 'your knee', 'your skin', 'Yediğimiz yemek mideye gider: stomach.'],
+    ['It covers all of your body.', 'your skin', 'your heart', 'your ankle', 'Bütün vücudu kaplayan: skin (deri).'],
+    ['It is a small place for things in your jeans.', 'a pocket', 'a purse', 'a kit', 'Pantolondaki küçük bölme: pocket (cep).'],
+    ['Necklaces and bracelets are examples of this.', 'jewellery', 'trainers', 'tights', 'Kolye ve bilezik takıdır: jewellery.'],
+    ['Bobo always says “please” and “thank you”.', 'polite', 'rude', 'lazy', '“Please” ve “thank you” demek kibarlıktır: polite.'],
+    ['Lulu puts her things in the right place.', 'tidy', 'crazy', 'rude', 'Eşyalarını yerine koyan kişi: tidy (düzenli).'],
+    ['Gogo doesn’t want to get up or work.', 'lazy', 'helpful', 'focused', 'Kalkmak ve çalışmak istemeyen: lazy (tembel).'],
+    ['Mimi waits for her turn and never gets angry.', 'patient', 'crazy', 'weak', 'Sırasını sakince bekleyen: patient (sabırlı).'],
+    ['Bobo carries the bags for his neighbours.', 'helpful', 'rude', 'serious', 'Komşularının çantalarını taşıyan: helpful (yardımsever).'],
+    ['Lulu loves meeting and talking to new friends.', 'social', 'weak', 'lazy', 'Yeni arkadaşlarla konuşmayı seven: social (sosyal).'],
+    ['Gogo can do his work without any help.', 'independent', 'lazy', 'patient', 'Yardımsız işini yapan: independent (bağımsız).'],
+    ['Mimi thinks only about her work. She doesn’t look around.', 'focused', 'social', 'rude', 'Yalnız işine odaklanan: focused.'],
+  ];
+
+  function rng(a, b, c, d) {
+    let s = 2166136261;
+    for (const n of [a, b, c, d]) s = Math.imul(s ^ (n + 1), 16777619) >>> 0;
+    const next = () => {
+      s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), s | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const int = (lo, hi) => lo + Math.floor(next() * (hi - lo + 1));
+    const pick = (l) => l[int(0, l.length - 1)];
+    const shuffle = (l) => { const o = l.slice(); for (let i = o.length - 1; i > 0; i--) { const j = int(0, i); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+    return { int, pick, shuffle };
+  }
+  const UNIT = { cm: 'cm', kg: 'kg', age: 'years old', kmh: 'km/h' };
+  function profiles(R, adj, n) {
+    const unit = SHORT[adj][3], names = R.shuffle(NAMES).slice(0, n), used = new Set();
+    return names.map((name) => {
+      let v = MONSTERS[name][unit];
+      while (v === undefined || (unit !== 'cm' && unit !== 'kg' && used.has(v))) v = unit === 'age' ? R.int(5, 60) : R.int(3, 29);
+      used.add(v); return { name, v, unit: UNIT[unit] };
+    });
+  }
+  const rank = (figs, up) => figs.slice().sort((a, b) => (up ? b.v - a.v : a.v - b.v));
+  const o = (t, err) => ({ t, err: err || null });
+  const order = (l) => l.map((x) => x.name + x.v).sort().join('');
+
+  // Her şablon: { key, text, fig?, hint, why, opts:[doğru, yanlış, yanlış] }
+  const T = {
+    whoComp(R) {
+      const adj = R.pick(Object.keys(SHORT)), fig = profiles(R, adj, 2), [a, b] = rank(fig, SHORT[adj][4]);
+      return { key: adj + order(fig), fig, text: `Which sentence is true?`, rule: 'comp',
+        opts: [o(`${a.name} is ${SHORT[adj][0]} than ${b.name}.`), o(`${b.name} is ${SHORT[adj][0]} than ${a.name}.`, 'E_READ'), o(`${a.name} is ${SHORT[adj][0]} that ${b.name}.`, 'E_THAN')],
+        hint: `“${SHORT[adj][0]} than”: önce gelen ad, o özelliği daha çok taşıyandır. Karttaki sayıları karşılaştır.`,
+        why: `${a.name}: ${a.v} ${a.unit}, ${b.name}: ${b.v} ${b.unit}. Bu yüzden “${a.name} is ${SHORT[adj][0]} than ${b.name}.” Karşılaştırmada “than” kullanılır.` };
+    },
+    whoSup(R) {
+      const adj = R.pick(Object.keys(SHORT)), fig = profiles(R, adj, 3), r = rank(fig, SHORT[adj][4]);
+      return { key: adj + order(fig), fig, text: `Who is the ${SHORT[adj][1]}?`, rule: 'sup',
+        opts: [o(r[0].name), o(r[1].name, 'E_READ'), o(r[2].name, 'E_READ')],
+        hint: `“the ${SHORT[adj][1]}” üçü içinde “en …” olanı sorar. Üç sayıya da bak.`,
+        why: `the ${SHORT[adj][1]} = en uçtaki. Sıralama: ${r.map((x) => `${x.name} ${x.v} ${x.unit}`).join(' → ')}.` };
+    },
+    gapComp(R) {
+      const adj = R.pick(Object.keys(SHORT)), fig = profiles(R, adj, 2), [a, b] = rank(fig, SHORT[adj][4]);
+      return { key: adj + a.name + b.name, fig, text: `${a.name} is ____ than ${b.name}. (${adj})`, rule: 'comp',
+        opts: [o(SHORT[adj][0]), o(SHORT[adj][1], 'E_COMP_SUP'), o(`more ${adj}`, 'E_MORE')],
+        hint: 'Boşluktan sonra “than” var: iki kişi karşılaştırılıyor. Kısa sıfata -er gelir.',
+        why: `İki kişi ve “than” → kısa sıfat + -er: ${SHORT[adj][0]}. “more” yalnız uzun sıfatlarla, -est ise üç ya da daha çok kişiyle kullanılır.` };
+    },
+    gapSup(R) {
+      const adj = R.pick(Object.keys(SHORT)), fig = profiles(R, adj, 3), a = rank(fig, SHORT[adj][4])[0];
+      return { key: adj + order(fig), fig, text: `${a.name} is the ____ of the three. (${adj})`, rule: 'sup',
+        opts: [o(SHORT[adj][1]), o(SHORT[adj][0], 'E_COMP_SUP'), o(`most ${adj}`, 'E_MORE')],
+        hint: '“the … of the three”: üç kişi içinden en uçtaki. Kısa sıfata -est gelir.',
+        why: `Üç kişi içinde “en” → the + kısa sıfat + -est: the ${SHORT[adj][1]}.` };
+    },
+    than(R) {
+      const adj = R.pick(Object.keys(SHORT)), [x, y] = R.shuffle(NAMES), fig = profiles(R, adj, 2), [a, b] = rank(fig, SHORT[adj][4]);
+      return { key: adj + a.name + b.name + x[0] + y[0], fig, text: `${a.name} is ${SHORT[adj][0]} ____ ${b.name}.`, rule: 'comp',
+        opts: [o('than'), o('that', 'E_THAN'), o('from', 'E_THAN')],
+        hint: 'Türkçedeki “-den / -dan” burada tek bir sözcükle söylenir.',
+        why: `“${b.name}’dan daha …” demek için “from” değil “than” kullanılır: ${SHORT[adj][0]} than ${b.name}.` };
+    },
+    spell(R) {
+      const adj = R.pick(Object.keys(SPELL)), w = SPELL[adj], sup = R.int(0, 1);
+      let [a, b] = R.shuffle(NAMES);
+      // big/heavy bahçede görülen gerçek ağırlıkla çelişmez.
+      if (adj === 'big' || adj === 'heavy') { if (sup) a = 'Gogo'; else if (MONSTERS[a].kg < MONSTERS[b].kg) [a, b] = [b, a]; }
+      return { key: adj + sup + a + b, text: sup ? `${a} is the ____ monster in the garden. (${adj})` : `${a} is ____ than ${b}. (${adj})`, rule: 'spell',
+        opts: [o(w[sup]), o(w[2 + sup], 'E_SPELL'), o(w[1 - sup], 'E_COMP_SUP')],
+        hint: 'Sıfatın son harfine bak: ek gelince yazım değişebilir. Sonra “than” mı “the” mı var, ona bak.', why: w[4] };
+    },
+    long(R) {
+      const adj = R.pick(LONG), sup = R.int(0, 1), [a, b] = R.shuffle(NAMES);
+      return { key: adj + sup + a + b, text: sup ? `${a} is the ____ monster of all. (${adj})` : `${a} is ____ than ${b}. (${adj})`, rule: 'long',
+        opts: [o(`${sup ? 'most' : 'more'} ${adj}`), o(`${sup ? 'more' : 'most'} ${adj}`, 'E_COMP_SUP'), o(`${adj}${sup ? 'est' : 'er'}`, 'E_LONG_ER')],
+        hint: 'Uzun sıfatın kendisi değişmez; önüne bir sözcük gelir. İki kişi mi, hepsi mi?',
+        why: `“${adj}” uzun bir sıfat: iki kişide “more ${adj} than”, hepsi içinde “the most ${adj}”.` };
+    },
+    irregular(R) {
+      const adj = R.pick(Object.keys(IRR)), w = IRR[adj], sup = R.int(0, 1), [a, b] = R.shuffle(NAMES), k = R.pick(SKILLS);
+      return { key: adj + sup + a + b + k, text: sup ? `${a} is the ____ ${k} in the garden. (${adj})` : `${a} is a ____ ${k} than ${b}. (${adj})`, rule: 'irr',
+        opts: [o(w[sup]), o(w[1 - sup], 'E_COMP_SUP'), o(w[2 + sup], 'E_IRREGULAR')],
+        hint: `“${adj}” kurala uymaz; ek almaz, sözcük tamamen değişir.`, why: `${adj} → ${w[0]} than → the ${w[1]}. Bu üçlü ezberlenir.` };
+    },
+    hasGot(R) {
+      const n = R.int(0, 2), [a, b] = R.shuffle(NAMES), item = R.pick(['a lovely necklace', 'a new wallet', 'two bracelets', 'a big purse', 'red trainers', 'a sports kit']);
+      const subj = n === 0 ? a : n === 1 ? `${a} and ${b}` : R.pick(['I', 'We', 'They']), ok = n === 0 ? 'has got' : 'have got';
+      return { key: subj + item, text: `${subj} ____ ${item}.`, rule: 'got',
+        opts: [o(ok), o(ok === 'has got' ? 'have got' : 'has got', 'E_HAVE_HAS'), o(ok === 'has got' ? 'is got' : 'are got', 'E_HAVE_HAS')],
+        hint: 'Özne tek kişi mi (he / she / it), yoksa I / we / they mi?',
+        why: `Tek kişi (he, she, it) → has got. I, you, we, they ve birden çok kişi → have got. Özne burada “${subj}”.` };
+    },
+    whose(R) {
+      const a = R.pick(NAMES), th = R.pick(THINGS);
+      return { key: a + th, text: `A: ____ ${th} is this?   B: It’s ${a}’s.`, rule: 'whose',
+        opts: [o('Whose'), o('Who', 'E_WHOSE'), o('Where', 'E_WHOSE')],
+        hint: 'Cevap bir sahip söylüyor: “… ’s”. Soru “kimin?” demeli.', why: `“${a}’s” = ${a}’nın. Kimin olduğunu soran sözcük: Whose. “Who” yalnız “kim” demektir.` };
+    },
+    owns(R) {
+      const a = R.pick(NAMES), item = R.pick(ITEMS[a]), others = R.shuffle(NAMES.filter((n) => n !== a)).slice(0, 2);
+      return { key: a + item, fig: [{ name: a }], text: `What has ${a} got?`, rule: 'vocab',
+        opts: [o(item), ...others.map((n) => o(R.pick(ITEMS[n]), 'E_VOCAB'))], hint: `Resme bak: ${a} üstünde ne taşıyor?`, why: `${a} has got ${item}. Sahip olduğu şeyi “has got” ile söyleriz.` };
+    },
+    vocab(R) {
+      const v = R.pick(VOCAB), i = VOCAB.indexOf(v);
+      return { key: 'v' + i, text: v[0], sub: i < 10 ? 'What is it?' : 'Which word is right?', rule: 'vocab',
+        opts: [o(v[1]), o(v[2], 'E_VOCAB'), o(v[3], 'E_VOCAB')], hint: 'Cümlede bildiğin sözcükleri bul; anlamı onlar taşıyor.', why: v[4] };
+    },
+    correct(R) {
+      const adj = R.pick(LONG), s = R.pick(Object.keys(SHORT)), [a, b] = R.shuffle(NAMES);
+      return { key: adj + s + a + b, text: 'Which sentence is correct?', rule: 'long',
+        opts: [o(`${a} is more ${adj} than ${b}.`), o(`${a} is ${adj}er than ${b}.`, 'E_LONG_ER'), o(`${a} is more ${s} than ${b}.`, 'E_MORE')],
+        hint: 'Kısa sıfat -er alır, uzun sıfatın önüne more gelir. Üç cümleyi buna göre tara.',
+        why: `“${adj}” uzun: more ${adj}. “${s}” kısa: more değil, ${SHORT[s][0]}.` };
+    },
+    chain(R) {
+      const adj = R.pick(['old', 'young', 'fast', 'slow']), [a, b, c] = R.shuffle(NAMES), w = SHORT[adj], ask = R.int(0, 1), flip = R.int(0, 1);
+      const opp = { old: 'youngest', young: 'oldest', fast: 'slowest', slow: 'fastest' }[adj];
+      const two = [`${a} is ${w[0]} than ${b}.`, `${b} is ${w[0]} than ${c}.`]; if (flip) two.reverse();
+      const good = ask ? c : a;
+      return { key: adj + a + b + c + ask + flip, text: `${two.join(' ')} Who is the ${ask ? opp : w[1]}?`, rule: 'read',
+        opts: [o(good), o(b, 'E_READ'), o(ask ? a : c, 'E_READ')],
+        hint: 'Üç adı bir çizgi üstünde sırala, sonra soruya dön.', why: `Sıra: ${a} → ${b} → ${c} (${w[0]} olandan başlayarak). Soru “the ${ask ? opp : w[1]}”: ${good}.` };
+    },
+    owner(R) {
+      const [a, b, c] = R.shuffle(NAMES), th = R.pick(['wallet', 'purse', 'bracelet', 'swimsuit']), p = R.pick(['school', 'the bus stop', 'the sports hall', 'the beach']);
+      const x = R.pick([['fast', 'faster'], ['old', 'older'], ['young', 'younger']]);
+      return { key: a + b + c + th + p + x[0], text: `There is a ${th} at ${p}. It isn’t ${a}’s. The owner is ${x[1]} than ${b}. Whose ${th} is it?`, rule: 'read',
+        opts: [o(`${c}’s`), o(`${a}’s`, 'E_READ'), o(`${b}’s`, 'E_READ')], names: [a, b, c],
+        hint: 'Cümleleri tek tek kullan: önce kim değil, sonra kiminle karşılaştırılıyor?',
+        why: `${a} değil (It isn’t ${a}’s). Sahibi ${b}’dan ${x[1]}; kimse kendisiyle karşılaştırılmaz, yani ${b} de değil. Geriye ${c} kalır.` };
+    },
+  };
+
+  const LEVELS = [
+    { id: 'G06-04-12-L01', phase: 'model', n: 8, t: ['whoComp', 'gapComp', 'than'], lesson: 'comp' },
+    { id: 'G06-04-12-L02', phase: 'guided', n: 8, t: ['whoSup', 'gapSup', 'spell'], lesson: 'sup' },
+    { id: 'G06-04-12-L03', phase: 'guided', n: 8, t: ['long', 'irregular', 'correct'], lesson: 'long' },
+    { id: 'G06-04-12-L04', phase: 'partial', n: 10, t: ['owns', 'hasGot', 'whose', 'vocab', 'vocab'], lesson: 'got' },
+    { id: 'G06-04-12-L05', phase: 'independent', n: 10, t: ['gapComp', 'irregular', 'whoSup', 'hasGot', 'spell', 'vocab', 'long', 'than', 'whose', 'gapSup'] },
+    { id: 'G06-04-12-L06', phase: 'transfer', n: 8, t: ['chain', 'owner', 'correct', 'chain', 'vocab', 'owner', 'spell', 'chain'] },
+    { id: 'G06-04-12-L07', phase: 'exam', n: 10, t: ['gapSup', 'chain', 'irregular', 'vocab', 'gapComp', 'whose', 'long', 'owner', 'hasGot', 'spell'] },
+  ];
+  const ERROR_TO_LEVEL = { E_READ: 'G06-04-12-L01', E_THAN: 'G06-04-12-L01', E_MORE: 'G06-04-12-L01', E_COMP_SUP: 'G06-04-12-L02', E_SPELL: 'G06-04-12-L02',
+    E_LONG_ER: 'G06-04-12-L03', E_IRREGULAR: 'G06-04-12-L03', E_HAVE_HAS: 'G06-04-12-L04', E_WHOSE: 'G06-04-12-L04', E_VOCAB: 'G06-04-12-L04' };
+
+  /** Bir soru: aynı (tohum, seviye, ziyaret, sıra) hep aynı soruyu verir; `avoid` içindeki kimlikler tekrar gelmez. */
+  function make(seed, li, visit, i, avoid, tpl) {
+    const lv = LEVELS[li], name = tpl || lv.t[i % lv.t.length];
+    for (let k = 0; k < 400; k++) {
+      const R = rng(seed, li, visit, i * 401 + k), q = T[name](R), id = `${lv.id}-${name}-${q.key.replace(/[^A-Za-z0-9]+/g, '')}`;
+      if (avoid.includes(id)) continue;
+      return { id, tpl: name, text: q.text, sub: q.sub || null, fig: q.fig || null, rule: q.rule, hint: q.hint, why: q.why, opts: R.shuffle(q.opts) };
+    }
+    throw new Error(`Soru havuzu bitti: ${name}`);
+  }
+  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng };
+})();

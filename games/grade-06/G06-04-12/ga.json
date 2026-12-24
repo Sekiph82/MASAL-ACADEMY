@@ -1,0 +1,121 @@
+{
+  "id": "g06-04-12",
+  "title": "Monster Challenge",
+  "tagline": "Bahçeni İngilizcenle koru",
+  "knowledgeGoal": "İngilizcede kişileri karşılaştır, betimle ve eşyanın sahibini sor.",
+  "genre": "savunma",
+  "minutes": 12,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "learn"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "çamurcuk"
+      ],
+      "goal": [
+        "kuralı öğren"
+      ],
+      "firstAction": [
+        "bahçeye gir"
+      ],
+      "confirmed": [
+        "doğru cevabı seç"
+      ],
+      "nextAction": [
+        "doğru cevabı seç"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-answer",
+        "seed": 1,
+        "prefix": [
+          "learn"
+        ],
+        "action": "ans-0"
+      }
+    ]
+  },
+  "art": {
+    "line": "closed",
+    "staging": {
+      "cases": [
+        {
+          "id": "plant",
+          "actor": "nar",
+          "seed": 1,
+          "prefix": [
+            "learn"
+          ],
+          "action": "card-nar"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "ensemble"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2d",
+    "style": "cartoon",
+    "stylisation": "Kalın konturlu, sıcak renkli Anadolu bahçesi.",
+    "palette": [
+      "#1f4a1a",
+      "#fff8e4",
+      "#f8b62c",
+      "#3f8f2f",
+      "#7a4a26",
+      "#d3182f"
+    ],
+    "camera": "Sabit üç çeyrek bahçe görünümü",
+    "conceit": "Çamurcuklara karşı köy bahçesi"
+  },
+  "domain": "İngilizce karşılaştırma",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

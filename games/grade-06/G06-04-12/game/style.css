@@ -1,0 +1,97 @@
+:root{--cream:#fff8e4;--green:#2f7422;--dark:#1f4a1a;--ink:#23301c;--soil:#7a4a26}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#4d8f35;color:var(--ink);font-family:Nunito,"Baloo 2","Segoe UI",system-ui,sans-serif;touch-action:manipulation;user-select:none}
+[hidden]{display:none!important}
+.sr{color:#000;background:#fff;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{position:relative;height:100dvh;padding:10px;display:grid;gap:10px;grid-template:minmax(0,1fr) 150px/minmax(330px,33%) minmax(0,1fr);background:linear-gradient(#5ea23f,#3b7a2b)}
+#card{grid-row:1/3;display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px;border:4px solid var(--dark);border-radius:18px;background:var(--cream);box-shadow:inset 0 0 0 3px #fff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+#count{padding:6px 14px;border-radius:99px;background:var(--green);color:#fff;font-size:17px}
+#kind{padding:5px 12px;border-radius:99px;background:#dff0cf;color:var(--dark);font-size:14px}
+#body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+#body h2{margin:0;font-size:27px;line-height:1.25;color:var(--ink);font-weight:800;text-wrap:balance}
+#body h2.long{font-size:23px}
+#body .sub{margin:0;font-size:18px;font-weight:700;color:#4a5b3f}
+.figs{display:flex;justify-content:center;gap:10px}
+.figs figure{flex:1 1 0;max-width:130px;margin:0;padding:6px 6px 8px;border:3px solid #cfe3ba;border-radius:14px;background:#eef8df}
+.figs img{display:block;width:100%;height:92px;object-fit:contain;object-position:bottom}
+.figs b{display:block;font-size:18px}.figs span{display:block;font-size:16px;font-weight:700;color:#35522a}
+.lesson{text-align:left;display:grid;gap:8px;font-size:17px;line-height:1.35}
+.lesson h2{text-align:center}.lesson p{margin:0}.lesson .ex{padding:8px 12px;border-radius:12px;background:#e6f4d3;font-weight:800;font-size:18px}
+#feedback{margin:0;min-height:0;font-size:17px;line-height:1.35;font-weight:700}
+#feedback:not(:empty){padding:10px 12px;border-radius:12px;background:#fff0c9;border-left:6px solid #e2a21b}
+#feedback.good{background:#dff3cd;border-color:var(--green)}#feedback.bad{background:#ffe3d5;border-color:#c9552b}
+#work{display:grid;gap:9px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:4px solid #1467c8;outline-offset:2px}
+#work button{display:flex;align-items:center;gap:12px;min-height:54px;width:100%;padding:8px 14px;border:3px solid var(--green);border-radius:14px;background:#fff;color:var(--ink);font-size:19px;font-weight:800;text-align:left;box-shadow:0 3px 0 #2c6a20}
+#work button:active{transform:translateY(2px);box-shadow:0 1px 0 #2c6a20}
+#work button i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;font-size:19px}
+#work .opt.good{background:#d8f2c2}#work .opt.bad{background:#ffd9c7;border-color:#c9552b;box-shadow:0 3px 0 #8d3515}#work .opt.bad i{background:#c9552b}#work .opt.dim{opacity:.55}
+#work .opt[aria-disabled]{cursor:default}
+#work .go{justify-content:center;background:#f8b62c;border-color:#a86a05;box-shadow:0 4px 0 #a86a05;font-size:20px;text-align:center}
+#work .pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}#work .pair button{justify-content:center;font-size:17px;min-height:48px;background:#f3f8e8;box-shadow:none}
+#world{position:relative;min:0;overflow:hidden;border:4px solid var(--dark);border-radius:18px;background:#9ccf4a url(assets/img/garden.webp) 0 0/100% 100%}
+#lawn{position:absolute;left:18.7%;top:19%;width:71.4%;height:76.4%}
+#tiles{position:absolute;inset:0;background:conic-gradient(#0000 25%,#2e7d1a2e 0 50%,#0000 0 75%,#2e7d1a2e 0) 0 0/25% 40%}
+#cells,#actors{position:absolute;inset:0}#actors{pointer-events:none}
+#cells button{position:absolute;width:12.5%;height:20%;padding:0;border:3px dashed #fff;border-radius:12px;background:#fff7;font-size:28px;font-weight:900;color:#1f4a1a}
+.a{position:absolute;width:12.5%;height:20%;transition:left .85s linear,top .2s}
+.a img{position:absolute;left:50%;bottom:4%;height:118%;max-width:150%;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 4px 2px #0005)}
+.a.plant img{animation:sway 2.6s ease-in-out infinite;height:108%}
+.a.Mimi img{height:86%}.a.Bobo img{height:104%}.a.Lulu img{height:142%}.a.Gogo img{height:138%}
+.a.mob img{animation:waddle .9s ease-in-out infinite}
+.a.gone{opacity:0;transition:opacity .35s .1s}.a.shoot img{animation:recoil .4s}
+.a.hurt img{animation:hurt .4s}
+.hp{position:absolute;left:18%;right:18%;bottom:-2%;height:7px;border-radius:9px;background:#0006;overflow:hidden}.hp b{display:block;height:100%;background:#ffcf3b}
+.seed,.ray{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%}
+.seed{background:radial-gradient(circle at 35% 30%,#ff9a9a,#d3182f 55%,#7d0719);border:2px solid #5c0a14}
+.ray{width:44px;height:44px;margin:-22px;background:radial-gradient(#fff6b8,#ffc928 55%,#ffc92800 72%)}
+.splat{position:absolute;width:12.5%;height:20%;display:grid;place-items:center}.splat:before{content:"";width:70%;aspect-ratio:1.4;border-radius:48% 52% 60% 40%;background:#6d4526}
+#banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(38px,6.2vw,84px);font-weight:900;letter-spacing:.03em;color:#ffd93b;-webkit-text-stroke:3px #7a3508;paint-order:stroke fill;text-shadow:0 6px 0 #7a3508,0 10px 18px #0007;opacity:0}
+#banner.show{animation:pop 1.9s both}
+#bar{display:flex;gap:14px;min-width:0;padding:10px;border:4px solid #4f2d14;border-radius:18px;background:linear-gradient(#94602f,var(--soil));color:#fff}
+#seeds{display:flex;gap:10px}
+#seeds button{position:relative;width:112px;padding:4px;border:4px solid #57632f;border-radius:12px;background:linear-gradient(#eef6da,#bfd59a);color:#26351a;font-weight:800;font-size:15px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#seeds img{height:66px;max-width:92%;object-fit:contain;pointer-events:none}
+#seeds small{position:absolute;right:-5px;top:-7px;padding:2px 8px;border-radius:99px;background:#ffcf3b;border:2px solid #8a5a06;font-size:14px;font-weight:900}
+#seeds button.sel{border-color:#ffcf3b;box-shadow:0 0 0 4px #ffcf3b88;transform:translateY(-4px)}#seeds button.off{filter:grayscale(.85) brightness(.82);cursor:default}
+#info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#sun{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 6px;border-radius:99px;background:#fff3c4;color:#3b2a06;font-size:22px;font-weight:900}
+#sun:before{content:"";width:32px;height:32px;border-radius:50%;background:radial-gradient(#fff3a6,#ffb800 62%);box-shadow:0 0 0 3px #ff9d0055}
+#hearts{padding:4px 12px;border-radius:99px;background:#4f2d14;font-size:23px;letter-spacing:3px;color:#ff9aa6}#hearts b{color:#a98873;font-weight:400}
+#goal{margin:0;font-size:18px;line-height:1.3;font-weight:800}
+#tools{display:flex;flex-direction:column;justify-content:space-between;gap:4px;width:138px;flex:none}
+#tools button{flex:1;min-height:0;border:0;border-radius:10px;background:#5b3517;color:#fff;font-size:15px;font-weight:800}
+#tools{display:grid;grid-template-columns:1fr 1fr;width:216px;gap:8px}#tools button{min-height:48px}#map{grid-column:1/3}
+#levels{position:absolute;z-index:5;right:20px;bottom:170px;width:min(560px,60vw);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px;border:4px solid var(--dark);border-radius:18px;background:var(--cream);box-shadow:0 12px 40px #0008}
+#levels button{border:3px solid var(--green);border-radius:12px;background:#fff;font-weight:800;font-size:16px;text-align:left;padding:6px 12px}#levels button[aria-current]{background:#ffe9a8;border-color:#a86a05}#levels button.lock{opacity:.5}
+body.exam #app{grid-template:minmax(0,1fr)/minmax(0,820px);justify-content:center;background:#e9eee2}
+body.exam #world,body.exam #bar{display:none}body.exam #card{grid-row:1}
+@keyframes sway{50%{transform:translateX(-50%) rotate(2.5deg) scaleY(1.02)}}
+@keyframes waddle{0%,100%{transform:translateX(-50%) rotate(-3deg)}50%{transform:translateX(-50%) rotate(3deg) scaleY(.96)}}
+@keyframes recoil{35%{transform:translateX(-62%) scale(.92,1.08)}}
+@keyframes hurt{40%{transform:translateX(-38%) scale(1.12,.85);filter:brightness(1.8)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1.12)}28%,78%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.05)}}
+@media (max-height:640px){
+ #app{padding:6px;gap:6px;grid-template-rows:minmax(0,1fr) 116px}#card{padding:9px 12px;gap:7px}#body{gap:7px}#body h2{font-size:22px}#body h2.long{font-size:19px}
+ .figs img{height:58px}.figs figure{padding:4px;max-width:110px}.figs b,.figs span{font-size:15px;line-height:1.2}#work{gap:6px}#work button{min-height:48px;font-size:17px;padding:4px 12px}#feedback{font-size:15px;line-height:1.28}#feedback:not(:empty){padding:7px 10px}
+ .lesson{gap:5px;font-size:15px}.lesson .ex{font-size:16px;padding:5px 10px}#bar{padding:6px 10px}#seeds button{width:92px;font-size:14px}#seeds img{height:50px}#goal{font-size:15px}#sun,#hearts{font-size:18px}#sun:before{width:24px;height:24px}#levels{bottom:130px}
+}
+@media (max-width:1100px){#tools{grid-template-columns:1fr;width:96px}#map{grid-column:1}#app{grid-template-columns:320px minmax(0,1fr)}#seeds button{width:86px}}
+@media (prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}#banner.show{opacity:1}}
+/* Karttaki boylar canavarların gerçek oranında (Lulu 120, Gogo 95, Bobo 65, Mimi 40 cm). */
+#banner{z-index:30}
+.figs figure{display:grid;grid-template-rows:auto auto auto;justify-items:center;text-align:center}
+.figs .ph{display:flex;align-items:flex-end;justify-content:center;width:100%;height:132px}
+.figs .ph img{width:auto;max-width:100%;height:100%}
+.figs .ph.Gogo img{height:80%}.figs .ph.Bobo img{height:60%}.figs .ph.Mimi img{height:42%}
+@media (max-height:640px){#app{grid-template-rows:minmax(0,1fr) 126px}.figs .ph{height:74px}}
+/* Okunabilirlik: tablette en küçük yazı 18px. */
+#count,#kind,#feedback,.lesson,.figs span,.figs b,#goal,#tools button{font-size:18px}
+#seeds button{width:124px;font-size:18px;line-height:1.05}#seeds small{font-size:18px}#seeds img{height:58px}
+#work .pair button,#levels button{font-size:18px}
+#listen{margin-left:auto;padding:4px 12px;border:2px solid var(--green);border-radius:99px;background:#fff;color:var(--dark);font-size:18px;font-weight:800;white-space:nowrap}
+.top{flex-wrap:nowrap}#count,#kind{white-space:nowrap;padding-inline:10px}
+@media (max-height:640px){#kind,#count,#listen,#feedback,.lesson,#goal{font-size:16px}#seeds button{width:104px;font-size:15px}#seeds small{font-size:15px}#seeds img{height:48px}#tools button{font-size:16px}.figs span,.figs b{font-size:16px}}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "goal": "İngilizcede kişileri karşılaştır, betimle ve eşyanın sahibini sor.",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "İki varlık karşılaştırılırken kısa sıfat -er alır ve than gelir.",
+      "misconception": "more tall / taller that",
+      "mechanic": "Doğru cümle narları ateşletir.",
+      "boundary": "exact",
+      "source": "TYMM İngilizce 2026-2027 s.601-609",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-04-12.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Üç ya da daha çok varlık içinde the + -est kullanılır; bazı sıfatların yazımı değişir.",
+      "misconception": "taller ile tallest karışır; biger",
+      "mechanic": "Üç profil kartından en uçtakini bul.",
+      "boundary": "exact",
+      "source": "TYMM İngilizce 2026-2027 s.601-609",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-04-12.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Uzun sıfat more/most alır; good ve bad kuralsızdır.",
+      "misconception": "patienter, gooder",
+      "mechanic": "Boşluğu tamamla, bozuk cümleyi ayıkla.",
+      "boundary": "exact",
+      "source": "TYMM İngilizce 2026-2027 s.601-609",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-04-12.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "He/she/it has got, diğerleri have got; sahip whose ile sorulur.",
+      "misconception": "Who umbrella is this?",
+      "mechanic": "Canavarın eşyasını ve sahibini söyle.",
+      "boundary": "exact",
+      "source": "TYMM İngilizce 2026-2027 s.601-609",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-04-12.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Vücut, kıyafet ve kişilik sözcükleri tanımından tanınır.",
+      "misconception": "Benzer eşya adlarını karıştırmak",
+      "mechanic": "Tanımı oku, sözcüğü seç.",
+      "boundary": "exact",
+      "source": "TYMM İngilizce 2026-2027 s.601-609",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-04-12.test.ts"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "statement": "Kısa metindeki karşılaştırmalar sıraya dizilerek sonuç çıkarılır.",
+      "misconception": "İlk adı cevap sanmak",
+      "mechanic": "İki cümleden üçüncü bilgiyi çıkar.",
+      "boundary": "exact",
+      "source": "TYMM İngilizce 2026-2027 s.601-609",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-04-12.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "id": "G06-04-12",
+  "subjectId": "ING",
+  "title": "Monster Challenge",
+  "topic": "Canavarları karşılaştır ve betimle",
+  "entry": "games/G06-04-12/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM 2026-2027 İngilizce s.601-609, Tema 3 Personal Life: comparative/superlative, have/has got, whose, vücut-kıyafet-kişilik sözcükleri. Öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-ING-53",
+    "G6-ING-54",
+    "G6-ING-56",
+    "G6-ING-57"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-04-12-L01",
+      "title": "İki canavar: taller than",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-ING-53",
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_THAN",
+        "E_COMP_SUP",
+        "E_MORE"
+      ]
+    },
+    {
+      "levelId": "G06-04-12-L02",
+      "title": "En …: the tallest",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-53",
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_COMP_SUP",
+        "E_MORE",
+        "E_SPELL"
+      ]
+    },
+    {
+      "levelId": "G06-04-12-L03",
+      "title": "more, most, better, best",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_COMP_SUP",
+        "E_LONG_ER",
+        "E_IRREGULAR",
+        "E_MORE"
+      ]
+    },
+    {
+      "levelId": "G06-04-12-L04",
+      "title": "has got, whose, eşyalar",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-ING-56",
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_VOCAB",
+        "E_HAVE_HAS",
+        "E_WHOSE"
+      ]
+    },
+    {
+      "levelId": "G06-04-12-L05",
+      "title": "Kendi başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-ING-53",
+        "G6-ING-56",
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_COMP_SUP",
+        "E_MORE",
+        "E_IRREGULAR",
+        "E_READ",
+        "E_HAVE_HAS",
+        "E_SPELL",
+        "E_VOCAB",
+        "E_LONG_ER",
+        "E_THAN",
+        "E_WHOSE"
+      ]
+    },
+    {
+      "levelId": "G06-04-12-L06",
+      "title": "Yeni durumlar",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-ING-53",
+        "G6-ING-54",
+        "G6-ING-56",
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_LONG_ER",
+        "E_MORE",
+        "E_VOCAB",
+        "E_SPELL",
+        "E_COMP_SUP"
+      ]
+    },
+    {
+      "levelId": "G06-04-12-L07",
+      "title": "Sınav",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-ING-53",
+        "G6-ING-54",
+        "G6-ING-56",
+        "G6-ING-57"
+      ],
+      "errorCodes": [
+        "E_COMP_SUP",
+        "E_MORE",
+        "E_READ",
+        "E_IRREGULAR",
+        "E_VOCAB",
+        "E_WHOSE",
+        "E_LONG_ER",
+        "E_HAVE_HAS",
+        "E_SPELL"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_READ": "G06-04-12-L01",
+    "E_THAN": "G06-04-12-L01",
+    "E_MORE": "G06-04-12-L01",
+    "E_COMP_SUP": "G06-04-12-L02",
+    "E_SPELL": "G06-04-12-L02",
+    "E_LONG_ER": "G06-04-12-L03",
+    "E_IRREGULAR": "G06-04-12-L03",
+    "E_HAVE_HAS": "G06-04-12-L04",
+    "E_WHOSE": "G06-04-12-L04",
+    "E_VOCAB": "G06-04-12-L04"
+  },
+  "rulesDeps": [
+    "content-v9.js"
+  ],
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "flat-vector",
+      "ga validate"
+    ],
+    "customCodeRationale": "Sıra tabanlı bahçe savunması ve soru üreteci upstream şablonlarında yok."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

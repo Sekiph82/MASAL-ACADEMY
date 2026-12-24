@@ -1,0 +1,18 @@
+{
+"title":"Monster Challenge","mute":"🔊 Ses","muted":"🔇 Sessiz","full":"⛶ Tam ekran","map":"Bölümler",
+"count":"Soru {n} / {total}","retest":"Yeniden ölçüm {n} / {total}","lesson.count":"Bölüm {n}","done.count":"Sonuç",
+"kind.model":"Örnekli","kind.guided":"Rehberli","kind.partial":"Az yardımlı","kind.independent":"Kendi başına","kind.transfer":"Yeni durum","kind.exam":"Sınav",
+"level.0":"1 · İki canavar: taller than","level.1":"2 · En …: the tallest","level.2":"3 · more, most, better, best","level.3":"4 · has got, whose, eşyalar","level.4":"5 · Kendi başına","level.5":"6 · Yeni durumlar","level.6":"7 · Sınav",
+"listen":"🔈 Dinle","hint":"💡 İpucu","learn":"Bahçeye gir","next":"Sonraki soru","next.last":"Devam","finale":"Son dalgayı karşıla!","onward":"Sonraki bölüm","again":"Yeni sorularla tekrar","repair":"Eksiğini çalış: bölüm {n}","won":"Bütün bölümler bitti!",
+"card.nar":"Nar Topçusu","card.lale":"Işık Lalesi","card.kabak":"Kabak Bekçi","put":"{r}. sıra, {c}. sütuna dik",
+"sun":"Güneş {n}","fence":"Ev: 5 kapıdan {n} tanesi temiz",
+"goal.lesson":"Çamurcuklar eve yürüyor. Önce kuralı öğren.","goal.ask":"Doğru cevap: +50 güneş ve bütün narlar ateş eder.","goal.ask0":"Doğru cevabı seç, narların ateş etsin!","goal.buy":"Güneşin var! Bir bitki kartı seç.","goal.put":"Şimdi bahçede bir kareye dokun.","goal.good":"Narlar ateş etti! Bitki de dikebilirsin.","goal.bad":"Narlar bekledi, çamurcuklar bir adım attı.","goal.wave":"Son dalga! Sırandaki boşlukları kapat.","goal.final":"Son sürü bahçede. Hazırsan başlat.","goal.end":"Bahçe temizlendi.","goal.exam":"Sınavda ipucu ve bahçe yok.",
+"banner.wave":"SON DALGA!","banner.win":"BAHÇE TEMİZ!",
+"fb.good":"Doğru! {why}","fb.bad":"Bu değil. {why}","fb.exam":"Cevabın kaydedildi.","fb.hint":"İpucu: {hint}",
+"final.title":"Son dalga geliyor!","final.text":"Bütün sorular bitti. Şimdi diktiğin bitkiler bahçeyi savunacak.",
+"end.title":"{first} / {base} soru ilk denemede doğru","end.pass":"Bu bölümü geçtin.","end.master":"Hiç yardım almadan, hatasız bitirdin: ustalık yıldızı!","end.retry":"Sonraki bölüm için ilk denemede en az {need} doğru gerekiyor. Yeni sorularla tekrar dene.","end.weak":"En çok zorlandığın yer: {what}",
+"less.comp.t":"İki canavarı karşılaştır","less.comp.1":"Kısa sıfata -er ekle, sonra than yaz.","less.comp.x":"Lulu is taller than Bobo.","less.comp.2":"Lulu 120 cm, Bobo 65 cm: Lulu, Bobo’dan daha uzun. “more tall” denmez.",
+"less.sup.t":"Hepsinin içinde “en”","less.sup.1":"Üç ya da daha çok kişide: the + sıfat + -est.","less.sup.x":"Gogo is the heaviest of all.","less.sup.2":"Yazım değişebilir: big → biggest (g ikilenir), heavy → heaviest (y, i olur).",
+"less.long.t":"Uzun ve kuralsız sıfatlar","less.long.1":"Uzun sıfat değişmez, önüne more / the most gelir.","less.long.x":"Mimi is more patient than Gogo.","less.long.2":"İki sıfat kurala uymaz: good → better → the best, bad → worse → the worst.",
+"less.got.t":"Kimin nesi var?","less.got.1":"he / she / it: has got · I / you / we / they: have got.","less.got.x":"Lulu has got a blue umbrella.","less.got.2":"“Kimin?” diye sormak için Whose kullan: Whose umbrella is this? It’s Lulu’s."
+}
