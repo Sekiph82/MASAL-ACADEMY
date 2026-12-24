@@ -21,7 +21,12 @@
   function el(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; p.append(e); return e; }
   const legal = () => new Set(R.actions(K.S).map((a) => a.id));
   function btn(p, id, txt, cls, aria) { const on = legal().has(id), b = el(p, 'button', cls + (on ? '' : ' off'), txt); b.type = 'button'; if (aria) b.setAttribute('aria-label', aria); if (on) { b.dataset.gaAction = id; b.onclick = () => act(id); } else b.setAttribute('aria-disabled', 'true'); return b; }
-  function act(id) { if (paused) return; if (view.busy()) view.finish(); if (legal().has(id)) api.step(id); }
+  function act(id) { if (paused) return; if (view.busy()) view.finish(); if (legal().has(id)) go(id); }
+  // Çekirdek 'won' durumunda adım kabul etmez; bitişten sonra tekrar oynama ve bölüm seçme durum yeniden yüklenerek yapılır.
+  function go(id) {
+    if (api.status() === 'playing') return api.step(id);
+    const s = api.snapshot(); R.apply(s, { id }); mapOpen = false; api.restore(s); relay(); save();
+  }
 
   // ---- tahta: dokun-dokun ya da sürükle (Board.setupDragInput: 22 px eşiği)
   let drag = null;
@@ -122,8 +127,8 @@
   });
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-01-13', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   function restore(s) { if (s && Array.isArray(s.tasks) && R.LEVELS[s.li] && s.tasks[s.ti] && typeof s.step === 'string' && typeof s.rng === 'number') api.restore(s); }
-  bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); });
-  bridge.on('start', (p) => { const i = R.LEVELS.findIndex((l) => l.id === p.levelId); if (i >= 0 && legal().has('level-' + i)) api.step('level-' + i); });
+  bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) go('level-' + i); });
+  bridge.on('start', (p) => { const i = R.LEVELS.findIndex((l) => l.id === p.levelId); if (i >= 0 && legal().has('level-' + i)) go('level-' + i); });
   bridge.on('set_muted', (p) => setMute(p.muted));
   bridge.on('pause', () => { paused = true; audio.loop('music', false); audio.loop('cave', false); save(); });
   bridge.on('resume', () => { paused = false; music(); });
