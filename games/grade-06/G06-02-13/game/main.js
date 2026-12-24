@@ -8,7 +8,7 @@
  const [t,manifest]=await Promise.all([window.GAI18n,fetch('assets/audio/audio-manifest.json').then(r=>r.json())]);
  const audio=MasalAudio.create({manifest,captionEl:$('sound'),volumes:{music:.5,ambience:.5}});
  const key='palace-v4',prefs='palace-sound',rad=Math.PI/180,C={gold:'#ffd67c',purple:'#e1a4ff',mint:'#76fff0',pink:'#ff9dbb'};
- let hot,view=null,last='',paused=false,queue=false,timer,sounds=[],arriving=null,anim=0,signature='',stamp=0,w,h;
+ let garden=null,hot,view=null,last='',paused=false,queue=false,timer,sounds=[],arriving=null,anim=0,signature='',stamp=0,w,h;
  const el=(p,tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;p.appendChild(e);return e;};
  const KEYS={left:'ArrowLeft',right:'ArrowRight',lock:'Enter',test:'Enter',check:'Enter',wind:'Enter',next:'Enter',repair:'Enter',measure:'Enter',close:'Enter',back:'Backspace','key-del':'Backspace'};
  function button(p,id,title,cls=''){
@@ -135,6 +135,7 @@
   dock.replaceChildren();
   if(s.done){
    const fresh=el(dock,'button','Yeni düzenlerle oyna','alt');fresh.onclick=()=>api.reset(s.seed+1);
+   const free=el(dock,'button','✦  Işık bahçesi','alt nudge');free.onclick=()=>openGarden();
    const r=el(dock,'button','Hatırlama turu','primary');r.onclick=recall;return;
   }
   if(s.step==='intro'){hot??=button(host,'wind','✦   Feneri kur','primary lampHot');hot.dataset.gaPrompt='wind';placeHot();return;}
@@ -159,12 +160,39 @@
   if(legal.has('repair'))button(dock,'repair',['route','fix'].includes(q.kind)?'Aynaları düzelt':q.kind==='lab'?'Yeniden bak':'Yeni düzende dene','primary');
   if(legal.has('next'))button(dock,'next',s.step==='report'?(legal.has('review')?'Şimdilik bitir':'Saraya dön'):s.ret?'Kaldığım yere dön':'Devam et',legal.has('review')?'alt':'primary');
  }
+ // --- ışık bahçesi: bitişten sonra açılan serbest salon. Işık canlıdır, puan ve kayıt yoktur.
+ function openGarden(old=null){garden=R.garden(K.S.seed,old);garden.lit=false;garden.hits=R.gardenTrace(garden).hits.length;last='';$('sound').textContent='';refresh();}
+ function turn(change){
+  if(!garden||garden.lit||paused)return;change(garden);
+  const r=R.gardenTrace(garden);garden.lit=R.gardenLit(garden,r);
+  if(garden.lit)audio.play('unlock');else if(r.hits.length>garden.hits)audio.play('prism',{rate:1+r.hits.length*.18});
+  garden.hits=r.hits.length;refresh();
+ }
+ const twist=(g,i,v)=>{g.sel=i;g.set[i]=Math.max(-80,Math.min(80,Math.round(v/5)*5));};
+ function gardenPage(){
+  const g=garden,t1=R.gardenTrace(g),hits=t1.hits,few=t1.end==='gem'&&!g.lit;dock.replaceChildren();
+  const plain=(p,title,cls,fn)=>{const b=el(p,'button',title,cls);b.onclick=fn;return b;};
+  plain(dock,'Saraya dön','alt',()=>{garden=null;refresh();});
+  if(g.lit)plain(dock,'Sıradaki kristal','primary',()=>openGarden(garden));
+  else{
+   for(const [name,key] of [['Ayna','sel'],['Fener','aim']]){const set=el(dock,'div','','set');el(set,'span',name);R.GARDEN.forEach((_,i)=>{const b=plain(set,String(i+1),g[key]===i?'picked':'',()=>turn(x=>{x[key]=i;}));b.setAttribute('aria-label',name+' '+(i+1));b.setAttribute('aria-pressed',String(g[key]===i));});}
+   const set=el(dock,'div','','set');plain(set,'◀ Sola','',()=>turn(x=>twist(x,x.sel,x.set[x.sel]-5)));plain(set,'Sağa ▶','',()=>turn(x=>twist(x,x.sel,x.set[x.sel]+5)));
+  }
+  $('phase').textContent='Serbest salon';$('name').textContent='Işık bahçesi';
+  $('goal').textContent=g.need>1?'Bu kristal '+(g.need===2?'iki':'üç')+' kez sekmiş ışıkla uyanır. Işığı aynadan aynaya gönder.':'Işık hep açık. Aynaları ve feneri çevir, kristali uyandır.';
+  $('caption').textContent=g.lit?'Kristal uyandı!':'Canlı ışık';$('card').classList.remove('error');
+  $('feedback').textContent=(few?'Işık kristale vardı ama az sekti.\n':'')+(hits.length?hits.map((h,i)=>(i+1)+'. sekme: '+Math.round(h.incoming)+'° gelme, '+Math.round(h.outgoing)+'° yansıma.').join('\n'):'Işık henüz bir aynadan sekmiyor. Feneri bir aynanın önüne çevir.');
+  $('help').hidden=$('notebook').hidden=$('picks').hidden=slate.hidden=true;$('listen').hidden=false;
+  const lg=$('legend');lg.replaceChildren();lg.hidden=false;for(const [c,n] of LEGEND.route)el(lg,'span',n,c);
+  document.body.dataset.step='garden';
+  view?.update({...K.S,garden:g,step:'garden',err:null},R.gardenFigure(g));draw();
+ }
  function placeHot(){
   if(!hot||!w)return;const f=R.figure(K.S);if(!f.lamp)return;
   const [x,y]=project(f.lamp[0],1.9,f.lamp[1]);
   hot.style.left=Math.min(w-110,Math.max(x,110))+'px';hot.style.top=Math.max(8,y-66)+'px';
  }
- const LEGEND={catch:[['gold','Gelen ışın'],['purple','Tahminin'],['mint','Normal']],route:[['gold','Işık'],['mint','Normal']],fix:[['pink','Lâl’in ışığı'],['gold','Senin ışığın']],lab:[['white','Lâl’in gerçek boyu']],lens:[['white','Gerçek boy']],foil:[['gold','Işınlar']]};
+ const LEGEND={catch:[['gold','Gelen ışın'],['purple','Tahminin'],['mint','Normal']],route:[['gold','Işık'],['mint','Normal']],fix:[['pink','Lâl’in ışığı'],['gold','Senin ışığın']],lab:[['white','Lâl’in gerçek boyu']],lens:[['white','Gerçek boy']],foil:[['gold','Örnek ışınlar']]};
  function render(){
   const s=K.S;if(!s)return;
   if(s.step!=='intro'||s.done){hot?.remove();hot=null;}
@@ -186,6 +214,7 @@
   slate.replaceChildren();slate.hidden=s.step!=='explain'||s.done;if(!slate.hidden)slotRows(slate,s);
   const picks=$('picks');picks.replaceChildren();if(['foil','lens','lab'].includes(s.step))slotRows(picks,s);picks.hidden=!picks.childElementCount;
   if(s.done)$('notebook').hidden=true;else notebook(s,q);
+  if(garden&&s.done){gardenPage();return;}
   const lg=$('legend');lg.replaceChildren();lg.hidden=s.done||onPaper||s.step==='explain';
   for(const [c,n] of LEGEND[q.kind]||[])el(lg,'span',n,c);
   if(onPaper){exam(s,q);dock.classList.add('onpaper');return;}
@@ -204,7 +233,7 @@
  const floor=(x,y)=>view?view.pick(x,y):[(x-w/2)/flat(),(y-h*.47)/flat()];
  function draw(){
   cancelAnimationFrame(anim);placeHot();if(view||!w||!K.S){ctx.clearRect(0,0,w||1,h||1);return;}
-  const s=K.S,q=R.task(s),f=R.figure(s),P=p=>project(p[0],0,p[1]),u=flat();ctx.clearRect(0,0,w,h);
+  const s=garden?{step:'garden'}:K.S,q=garden?{kind:'garden'}:R.task(s),f=garden?R.gardenFigure(garden):R.figure(s),P=p=>project(p[0],0,p[1]),u=flat();ctx.clearRect(0,0,w,h);
   const line=(a,b,c,wd=3,dash=[])=>{ctx.strokeStyle=c;ctx.lineWidth=wd;ctx.setLineDash(dash);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...P(a));ctx.lineTo(...P(b));ctx.stroke();ctx.setLineDash([]);};
   const dot=(p,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(...P(p),r,0,7);ctx.fill();};
   const text=(p,x,c='#fff')=>{ctx.font='bold 18px Atkinson, sans-serif';ctx.textAlign='center';const [X,Y]=P(p),b=ctx.measureText(x).width+16;ctx.fillStyle='#131a3a';ctx.beginPath();ctx.roundRect(X-b/2,Y-15,b,30,9);ctx.fill();ctx.fillStyle=c;ctx.fillText(x,X,Y+6);};
@@ -240,6 +269,11 @@
  }
  // Parmağın tuttuğu şey: 'dial' (normal, pergel), 'rail' (kristal), 'mirror', 'lamp', 'walk', 'slide' ya da boşluk (kamera)
  function grab(p){
+  if(garden){
+   const near=garden.set.map((nu,i)=>{const at=R.GARDEN[i],k=O.go(at,nu,1.45);return {what:'gmirror',i,d:Math.min(dist(p,project(at[0],.9,at[1])),dist(p,project(k[0],.3,k[1]))*.8)};}).sort((a,b)=>a.d-b.d)[0];
+   const d=dist(p,project(garden.lamp[0],.9,garden.lamp[1]));if(d<62&&d<near.d)return {what:'glamp'};
+   return near.d<Math.max(74,w*.085)?near:null;
+  }
   const s=K.S,q=R.task(s),f=floor(...p);
   if(['reason','trace','gauge'].includes(s.step))return dist(f,R.PIVOT)<8&&f[1]>R.PIVOT[1]-.4?{what:'dial'}:null;
   if(s.step==='build'){
@@ -253,6 +287,12 @@
   return null;
  }
  function move(g,p){
+  if(garden){
+   const f=floor(...p);if(garden.lit)return;
+   if(g.what==='gmirror'){const at=R.GARDEN[g.i],a=O.bearing(at,f);if(g.moved&&dist(f,at)>.55&&Math.abs(a)<125){const v=Math.max(-80,Math.min(80,Math.round(a/5)*5));if(v!==garden.set[g.i]||garden.sel!==g.i)turn(x=>twist(x,g.i,v));}else if(!g.moved&&garden.sel!==g.i)turn(x=>{x.sel=g.i;});}
+   else if(g.what==='glamp'&&g.moved&&dist(f,garden.lamp)>.6){const a=O.bearing(garden.lamp,f),off=i=>Math.abs(O.wrap(O.bearing(garden.lamp,R.GARDEN[i])-a)),b=[0,1,2].sort((i,j)=>off(i)-off(j))[0];if(b!==garden.aim)turn(x=>{x.aim=b;});}
+   return;
+  }
   const s=K.S,f=floor(...p);
   if(g.what==='dial'){if(dist(f,R.PIVOT)<.5)return;const a=O.bearing(R.PIVOT,f);setValue(s.step==='gauge'?Math.abs(O.wrap(a-R.task(s).nu)):Math.abs(a)>120?0:a);}
   else if(g.what==='mirror'){
@@ -297,6 +337,7 @@
   later(quick?60:at*1000,()=>{arriving=null;if(K.S.step==='observe')audio.play(K.S.err?'try-again':'unlock');refresh();});
  }
  K.on((ev,a)=>{
+  if(a?.id!=='listen')garden=null;
   last=ev==='step'?a.id:'';
   if(ev==='step'){
    const s=K.S;emit();
@@ -328,6 +369,7 @@
  }
  if(!want3d)fallback('requested');
  else{const {v,e}=await loading3d;if(e)fallback(e);else{view=v;window.__VIEW3D__={camera:v.camera,stats:v.stats,project:v.project};document.documentElement.dataset.view='3d';}}
+ window.__GARDEN__=()=>garden&&{set:[...garden.set],aim:garden.aim,n:garden.n};
  window.__GA__=api;api.reset(Number(params.get('seed'))||1);
  if(!B.embedded&&!params.has('seed'))try{restore(JSON.parse(localStorage.getItem(key)));}catch{}
  resize();render();B.emit('ready',{gaVersion:1,levelIds:R.LEVELS.map(l=>l.id)});B.emit('level_started',{levelId:R.phase(K.S),phase:R.stage(K.S)});

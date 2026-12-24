@@ -7,7 +7,7 @@ Paketleme tarihi 2026-12-24. Kenney Mini Characters 2.0 karakteri, depoda buluna
 | Dosya | Bayt | Tarih | Lisans | SHA-256 | Kaynak |
 |---|---:|---|---|---|---|
 | audio/ambience-palace.ogg | 44914 | 2026-12-24 | CC0-1.0 | 8dad998d7968ce99c627bf542a0a05189f2ade044c37f59b66a5f9d25acf4b0f | [MASAL Academy](https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json) |
-| audio/audio-manifest.json | 10569 | 2026-12-24 | CC0-1.0 | ea29953b64b1b8745c83439f8a45b4ba7ba21b8b1cdcb536601f7d78a9ce010e | [MASAL Academy](https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json) |
+| audio/audio-manifest.json | 10193 | 2026-12-24 | CC0-1.0 | 77a9a6736d2323f64011a0a81e1d7a2426d7e7a65b201d984012ad71f0ed6593 | [MASAL Academy](https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json) |
 | audio/level-complete_v1.ogg | 20052 | 2026-12-24 | CC0-1.0 | 33da33600c53665569ffad40d0370884a072a0b1d1787eb9ffa165850ca40e46 | [MASAL Academy](https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json) |
 | audio/level-complete_v2.ogg | 20109 | 2026-12-24 | CC0-1.0 | 964bc6d3878b6ead775b5f9603aa31e4362582a0456bba3c84aa9ad15882a5ad | [MASAL Academy](https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json) |
 | audio/level-complete_v3.ogg | 20704 | 2026-12-24 | CC0-1.0 | 3ce3e8a42aa50bbc46a43031e500d032bd48fcb878f4279ebc89f8068c50e288 | [MASAL Academy](https://github.com/Sekiph82/MASAL-ACADEMY/blob/kuvvet-arenasi/games/grade-06/G06-02-13/audio/recipes.json) |

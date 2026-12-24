@@ -85,7 +85,7 @@ export async function create(host,reduced,lost){
   const wood=new T.MeshStandardMaterial({color:0x5d4281,flatShading:true,roughness:.8}),gold=new T.MeshStandardMaterial({color:0xefaf49,flatShading:true,roughness:.7});
   for(const [w,h,d,y,m] of [[3.5,.62,.24,.31,wood],[3.6,.09,.32,.66,gold],[3.6,.09,.32,1.2,gold],[3.6,.12,.4,.06,gold]])mesh(new T.BoxGeometry(w,h,d),m,slit).position.y=y;
   for(let i=0;i<=9;i++)mesh(new T.BoxGeometry(.17,.5,.22),wood,slit).position.set((i-4.5)*.36,.93,0);}
- const sleepers=[[-4.6,.6],[-2.2,2.9],[.6,3.2],[3.1,2.4],[4.8,.3]].map(([x,z])=>{const g=make('lamp',x,0,z,chamber,.62);return {g,glow:halo(g,0,1.1,.25,3,0xffc04d)};});
+ const sleepers=[[-4.6,.6],[-2.2,2.9],[1.5,3.2],[3.1,2.4],[4.8,.3]].map(([x,z])=>{const g=make('lamp',x,0,z,chamber,.62);return {g,glow:halo(g,0,1.1,.25,3,0xffc04d)};});
 
  // Bütün kesikli çizgiler tek örneklenmiş ağdır; ışınlar üç katmandır.
  const cyl=new T.CylinderGeometry(1,1,1,7),dashes=new T.InstancedMesh(cyl,basic(0xffffff),420);dashes.frustumCulled=false;chamber.add(dashes);
@@ -120,13 +120,15 @@ export async function create(host,reduced,lost){
  burst.setAttribute('color',new T.Float32BufferAttribute(bits.flatMap((_,i)=>[[1,.8,.35],[.4,1,.93],[.85,.65,1]][i%3]),3));
  const sparks=new T.Points(burst,new T.PointsMaterial({size:.15,vertexColors:true,transparent:true,depthWrite:false}));sparks.frustumCulled=false;scene.add(sparks);
 
- // --- Lâl
+ // --- Lâl, aynadaki eşiyle aynı anda aynı hareketi yapar
+ const kind=s=>s.garden?{kind:'garden',id:'bahce'+s.garden.n}:s.done?{kind:'end'}:R.task(s);
  const lal=kit['character-female-c'].scene,HL=new T.Box3().setFromObject(lal).getSize(V()).y;
  lal.scale.multiplyScalar(2.2/HL);scene.add(lal);
- const clips=kit['character-female-c'].animations,mixer=new T.AnimationMixer(lal),acts={};
- for(const n of ['idle','walk','emote-yes','emote-no']){const c=clips.find(c=>c.name===n);if(c)acts[n]=mixer.clipAction(c);}
+ const twin=clone(lal);
+ const clips=kit['character-female-c'].animations,mixer=new T.AnimationMixer(lal),mixer2=new T.AnimationMixer(twin),acts={},acts2={};
+ for(const n of ['idle','walk','emote-yes','emote-no']){const c=clips.find(c=>c.name===n);if(c){acts[n]=mixer.clipAction(c);acts2[n]=mixer2.clipAction(c);}}
  let playing='';
- function motion(n){if(n===playing||!acts[n])return;acts[playing]?.fadeOut(.18);acts[n].reset().fadeIn(.18).play();playing=n;}
+ function motion(n){if(n===playing||!acts[n])return;for(const a of [acts,acts2]){a[playing]?.fadeOut(.18);a[n].reset().fadeIn(.18).play();}playing=n;}
  motion('idle');lal.position.set(-2.35,.03,-4.5);
  const SPOTS=[[-2.35,-4.5],[2.35,-4.5],[-4.5,-3.7],[4.5,-3.7]];let spot=SPOTS[0],spotKey='';
 
@@ -137,7 +139,7 @@ export async function create(host,reduced,lost){
  const far=group(mirrorWorld);far.position.y=1.22;
  for(const x of [-6.8,-2.7,2.7,6.8]){make('arcade',x,-2.2,-3,far,1.02);make('lamp',x,-1.15,-1.2,far,1.05);}
  const twinPivot=group(mirrorWorld);twinPivot.position.set(0,1.22,1);
- const twin=clone(lal);twin.position.set(0,-1.19,0);twin.rotation.set(0,0,0);twin.scale.copy(lal.scale).multiplyScalar(2.38/2.2);twinPivot.add(twin);
+ twin.position.set(0,-1.19,0);twin.rotation.set(0,0,0);twin.scale.copy(lal.scale).multiplyScalar(2.38/2.2);twinPivot.add(twin);
  const rulers=group(mirrorWorld);
  for(const y of [-1,1])for(let i=-6;i<=6;i++){if(Math.abs(i)<1)continue;const b=mesh(new T.PlaneGeometry(.2,.055),basic(0xffffff),rulers);b.position.set(i*.3,1.22+y*1.19,3);}
  const rt=new T.WebGLRenderTarget(960,640,{samples:2});rt.texture.wrapS=T.RepeatWrapping;rt.texture.repeat.x=-1;rt.texture.offset.x=1;
@@ -171,12 +173,12 @@ export async function create(host,reduced,lost){
  // Işının köşelere varış anları (saniye)
  const times=pts=>{const t=[.15];for(let i=1;i<pts.length;i++)t.push(t[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])/SPEED);return t;};
  function update(s,f){
-  cur=s;fig=f;dirty=true;const q=s.done?{kind:'end'}:R.task(s),big=['lab','lens','foil'].includes(q.kind);
-  const shown=['observe','gauge'].includes(s.step),k=[q.id,shown?'o'+s.history.length:s.step,s.done].join();
+  cur=s;fig=f;dirty=true;const live=!!s.garden,q=kind(s),big=['lab','lens','foil'].includes(q.kind);
+  const shown=['observe','gauge'].includes(s.step),k=live?q.id+s.garden.lit:[q.id,shown?'o'+s.history.length:s.step,s.done].join();
   if(k!==key){stamp=performance.now();key=k;}
   // Lâl, aynaların arkasında kalmayan boş köşede bekler.
   if(q.id!==spotKey){spotKey=q.id;const all=f.sockets.map(x=>x.at),gap=p=>Math.min(9,...all.map(a=>Math.abs(a[0]-p[0])+.4*Math.abs(a[1]-p[1])));spot=SPOTS.reduce((b,p)=>gap(p)>gap(b)+.3?p:b);}
-  chamber.visible=!s.done&&!['lab','lens'].includes(q.kind);lens.visible=big;
+  chamber.visible=(live||!s.done)&&!['lab','lens'].includes(q.kind);lens.visible=big;
   wicks.forEach((g,i)=>{g.visible=s.open.includes(i);});
   dashN=0;for(const g of [arcs,labels]){g.children.forEach(o=>o.geometry!==undefined&&o.isMesh&&o.geometry.dispose());g.clear();}
   mirrors.forEach((m,i)=>{const d=f.mirrors[i];m.o.visible=!!d;if(!d)return;m.o.position.set(d.at[0],0,d.at[1]);m.turn.rotation.y=d.nu*rad;m.knob.visible=d.knob;m.ring.visible=d.sel;m.ball.scale.setScalar(d.sel?1.35:1);});
@@ -209,38 +211,38 @@ export async function create(host,reduced,lost){
   const i=u.want;twinPivot.scale.setScalar(i.scale);twinPivot.rotation.z=i.flip?Math.PI:0;far.scale.setScalar([1.7,1,.6][i.view]);far.rotation.z=i.flip?Math.PI:0;
   return true;
  }
- const home=()=>lens.visible?V(-2.5,.03,lens.userData.far?3:.35):cur.done?V(0,.03,.9):V(spot[0],.03,spot[1]);
+ const home=()=>lens.visible&&lens.userData.foil?V(R.VIEWER[0],.03,R.VIEWER[1]):lens.visible?V(-2.5,.03,lens.userData.far?3:.35):cur.done&&!cur.garden?V(0,.03,.9):V(spot[0],.03,spot[1]);
  function draw(now){
   if(disposed)return;
   frameId=requestAnimationFrame(draw);
   if(!cur||paused||!w||!h||host.hidden||(!dirty&&(reduced.matches||now-prev<30)))return;
   const dt=Math.min(.08,(now-prev)/1000);prev=now;dirty=false;
-  const s=cur,q=s.done?{}:R.task(s),still=reduced.matches,t=still?0:now*.001,age=still?9:(now-stamp)/1000,clamp=n=>Math.min(1,Math.max(0,n));
-  const shown=['observe','gauge'].includes(s.step)&&!s.done,ok=shown&&!s.err,arrive=route?route.t[route.t.length-1]:fig.foil?1.1:.5;
-  const lift=s.done?1:ok?clamp((age-arrive-.15)/.8):0;
+  const s=cur,live=!!s.garden,done=s.done&&!live,still=reduced.matches,t=still?0:now*.001,age=still?9:(now-stamp)/1000,clamp=n=>Math.min(1,Math.max(0,n));
+  const shown=live||['observe','gauge'].includes(s.step)&&!s.done,ok=live?s.garden.lit:shown&&!s.err,arrive=live?0:route?route.t[route.t.length-1]:fig.foil?1.1:.5;
+  const lift=done?1:ok?clamp((age-arrive-.15)/.8):0;
   leaf.position.y=lift*3.5;leaf.visible=lift<.98;doorGlow.visible=lift>.02;sunrise.visible=!lens.visible;sunrise.material.opacity=lift*(.6+.08*Math.cos(t*3));
   if(!still)stars.position.y=.22*Math.sin(t*.7);
   // Lâl yürür, sevinir, başını sallar
   const goal=home(),gap=goal.clone().sub(lal.position),dist=gap.length();
   if(dist>.05&&dist<5.5&&!still){lal.position.addScaledVector(gap.normalize(),Math.min(dist,dt*3));lal.rotation.y=Math.atan2(gap.x,gap.z);motion('walk');dirty=true;}
-  else{lal.position.copy(goal);lal.rotation.y=lens.visible?2.62:s.done?0:spot[0]<0?.35:-.35;motion(shown&&age>arrive&&age<arrive+2?(s.err?'emote-no':'emote-yes'):s.done&&acts['emote-yes']?'emote-yes':'idle');}
-  if(!still)mixer.update(dt);
+  else{lal.position.copy(goal);lal.rotation.y=lens.visible?lens.userData.foil?Math.PI:2.62:done?0:spot[0]<0?.35:-.35;motion(live?(ok&&age<2?'emote-yes':'idle'):shown&&age>arrive&&age<arrive+2?(s.err?'emote-no':'emote-yes'):done&&acts['emote-yes']?'emote-yes':'idle');}
+  if(!still){mixer.update(dt);mixer2.update(dt);}
   fire.material.opacity=(s.step==='intro'?.45:1)+Math.sin(t*4)*.1;
   flashes.forEach(f=>f.visible=false);
   let n=0;
   const seg=(a,b,k,dim=1)=>{if(k<=0)return;const u=at(a),v=u.clone().lerp(at(b),Math.min(1,k));if(u.distanceTo(v)<.02)return;for(const inst of beams){put(inst,n,u,v,inst.userData.w*dim);}n++;};
   if(shown&&route){
-   for(let i=1;i<route.pts.length;i++){const k=(age-route.t[i-1])/(route.t[i]-route.t[i-1]);seg(route.pts[i-1],route.pts[i],k);
-    if(k>=1){const f=flashes[i-1];f.visible=true;f.position.copy(at(route.pts[i]));f.material.color.set(i<route.pts.length-1?0xffd77a:s.err?0xff8f7a:0x7dfff0);f.scale.setScalar(1.05+.14*Math.sin(t*6+i));}}
+   for(let i=1;i<route.pts.length;i++){const k=live?1:(age-route.t[i-1])/(route.t[i]-route.t[i-1]);seg(route.pts[i-1],route.pts[i],k);
+    if(k>=1){const f=flashes[i-1];f.visible=true;f.position.copy(at(route.pts[i]));f.material.color.set(i<route.pts.length-1?0xffd77a:live&&!ok?0xffd77a:!live&&s.err?0xff8f7a:0x7dfff0);f.scale.setScalar(1.05+.14*Math.sin(t*6+i));}}
   }
   if(shown&&fig.foil)fig.foil.forEach((b,i)=>{seg(b.from,b.at,age/.45,.55);seg(b.at,b.to,(age-.45)/.5,b.dim);if(age>.45){const f=flashes[i];f.visible=true;f.position.copy(at(b.at));f.material.color.set(0xffd77a);f.scale.setScalar(.6);}});
   for(const inst of beams){inst.count=n;inst.instanceMatrix.needsUpdate=true;}
   const lateLabels=!shown||age>arrive;arcs.visible=labels.visible=lateLabels||!!fig.sockets.length&&!fig.beam;
   sleepers.forEach((x,i)=>{x.glow.visible=shown&&age>1&&(s.rough===2||(s.rough===1&&i===2)||i===3);});
-  gem.rotation.y=t*1.5;aura.material.color.set(shown&&age>arrive&&s.err?0xff779a:0x43ffe2);aura.scale.setScalar(1.7+.2*Math.cos(t*3)+(ok?clamp(age-arrive)*1.5:0));
+  gem.rotation.y=t*1.5;aura.material.color.set(!live&&shown&&age>arrive&&s.err?0xff779a:0x43ffe2);aura.scale.setScalar(1.7+.2*Math.cos(t*3)+(ok?clamp(age-arrive)*1.5:0));
   mirrors.forEach(m=>{if(m.ring.visible)m.ring.scale.setScalar(1.15+.25*Math.sin(t*5));});
-  const e=age-arrive;sparks.visible=!still&&(ok&&e>0&&e<1.7||s.done&&true);
-  if(sparks.visible){const p=burst.attributes.position,c=fig.gem?at(fig.gem):s.done?V(0,1.8,-3.6):V(0,2.2,-4.6),u=s.done?(t%2.4)*.75:e;bits.forEach((b,i)=>p.setXYZ(i,c.x+b.x*u,Math.max(.05,c.y+b.y*u-2.6*u*u),c.z+b.z*u));p.needsUpdate=true;sparks.material.opacity=clamp(1.7-u);}
+  const e=age-arrive;sparks.visible=!still&&(ok&&e>0&&e<1.7||done);
+  if(sparks.visible){const p=burst.attributes.position,c=fig.gem?at(fig.gem):done?V(0,1.8,-3.6):V(0,2.2,-4.6),u=done?(t%2.4)*.75:e;bits.forEach((b,i)=>p.setXYZ(i,c.x+b.x*u,Math.max(.05,c.y+b.y*u-2.6*u*u),c.z+b.z*u));p.needsUpdate=true;sparks.material.opacity=clamp(1.7-u);}
   let calls=0,tris=0;
   if(lens.visible&&image(now)){
    renderer.setRenderTarget(rt);renderer.clear();renderer.render(mirrorWorld,eye);calls=renderer.info.render.calls;tris=renderer.info.render.triangles;renderer.setRenderTarget(null);

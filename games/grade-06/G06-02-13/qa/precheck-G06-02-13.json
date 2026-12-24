@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-13",
-  "date": "2026-12-19T22:14:16.480Z",
+  "date": "2026-12-24T10:03:10.514Z",
   "seed": 1,
-  "runtimeMs": 48131,
+  "runtimeMs": 217479,
   "declares3D": true,
   "viewports": [
     {
@@ -19,13 +19,13 @@
     }
   ],
   "solver": {
-    "steps": 147,
+    "steps": 293,
     "finished": "won",
     "notes": []
   },
   "summary": {
-    "PASS": 7,
-    "WARN": 4,
+    "PASS": 8,
+    "WARN": 3,
     "FAIL": 0
   },
   "checks": [
@@ -50,13 +50,13 @@
       "status": "WARN",
       "reasons": [
         {
-          "msg": "Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (11 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı"
+          "msg": "Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (20 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı"
         }
       ],
       "data": {
         "probes": 0,
         "unsupported": 0,
-        "multiChecks": 11
+        "multiChecks": 20
       }
     },
     {
@@ -80,19 +80,15 @@
     {
       "id": 5,
       "name": "Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)",
-      "status": "WARN",
-      "reasons": [
-        {
-          "msg": "≥3 seçenekli tek doğrulu seçim adımı ölçülemedi"
-        }
-      ],
+      "status": "PASS",
+      "reasons": [],
       "data": {
-        "groups": 0,
+        "groups": 35,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 0,
-        "longestRate": 0,
-        "shortestRate": 0,
+        "measured": 35,
+        "longestRate": 0.286,
+        "shortestRate": 0.286,
         "contentQa": null
       }
     },
@@ -139,7 +135,7 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 39,
+          "pitch": 42,
           "fov": 39
         },
         "gltf": [
@@ -150,16 +146,17 @@
           "assets/models/lamp.glb",
           "assets/models/prism.glb",
           "assets/models/silver.glb",
-          "assets/models/foil.glb",
           "assets/models/astrolabe.glb",
+          "assets/models/character-female-c.glb",
           "assets/models/gallery.glb",
-          "assets/models/character-female-c.glb"
+          "assets/models/column.glb",
+          "assets/models/stand.glb"
         ],
-        "meshCount": 24,
+        "meshCount": 34,
         "top": [
           "BufferGeometry(mosaic) r=11.92",
-          "BufferGeometry(arcade) r=4.06",
-          "BufferGeometry(arcade) r=4.06",
+          "RingGeometry r=6.05",
+          "BufferGeometry r=6.00",
           "BufferGeometry(arcade) r=4.06",
           "BufferGeometry(arcade) r=4.06",
           "BufferGeometry(arcade) r=4.06",
@@ -175,7 +172,7 @@
       "reasons": [],
       "data": {
         "examLevels": [
-          "G06-02-13-L07"
+          "G06-02-13-L09"
         ]
       }
     }

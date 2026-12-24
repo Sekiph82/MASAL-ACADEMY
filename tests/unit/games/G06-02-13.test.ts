@@ -151,6 +151,25 @@ describe(id,()=>{
   const s=at(8);until(s,x=>x.done);expect(s.recalled).toBeUndefined();
   s.done=false;R.jumpTo(s,8);s.recall=true;until(s,x=>x.done);expect(s.recalled).toBe(4);
  });
+ it('folyo ışınları Lâl’in içinden geçmez, gelen demet fenerden folyoya engelsiz ulaşır',()=>{
+  const gap=(p:number[],a:number[],b:number[])=>{const d=[b[0]-a[0],b[1]-a[1]],t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]**2+d[1]**2)));return Math.hypot(p[0]-a[0]-t*d[0],p[1]-a[1]-t*d[1]);};
+  for(const rough of [0,1,2]){
+   const s=at(3);s.rough=rough;
+   for(const b of R.figure(s).foil){expect(gap(R.VIEWER,b.from,b.at)).toBeGreaterThan(.6);expect(gap(R.VIEWER,b.at,b.to)).toBeGreaterThan(.44);
+    expect(O.wrap(O.bearing(b.at,b.from)-b.nu)).toBeCloseTo(-O.wrap(O.bearing(b.at,b.to)-b.nu),5);}
+  }
+ });
+ it('ışık bahçesi hep çözülür, eksik sekmeyle uyanmaz ve çizim ile sayılar aynı hesaptandır',()=>{
+  for(let seed=1;seed<=12;seed++){let g:any=null;
+   for(let n=1;n<=6;n++){
+    g=R.garden(seed,g);const start=g.set.slice();expect(R.gardenLit(g)).toBe(false);
+    expect(g.need).toBe(n===1?1:n%4===0?3:2);
+    const won={...g,...g.sol},t=R.gardenTrace(won);expect(t.end).toBe('gem');expect(t.hits.length).toBe(g.need);t.hits.forEach(lawful);expect(R.gardenLit(won)).toBe(true);expect(R.gardenLit({...won,need:g.need+1})).toBe(false);
+    const f=R.gardenFigure(won);t.hits.forEach((h:any,i:number)=>{const [a,b]=[f.arcs[2*i],f.arcs[2*i+1]];
+     expect(a.text).toBe(b.text);expect(O.wrap(O.bearing(h.at,t.points[i])-a.to)).toBeCloseTo(0,4);expect(O.wrap(O.bearing(h.at,t.points[i+2])-b.to)).toBeCloseTo(0,4);});
+    expect(g.set).toEqual(start);g=won;
+   }}
+ });
  it('ipucu ve rastgele dokunuş ustalık vermez',()=>{
   for(const li of [5,7]){const h=at(li);go(h,'hint');until(h,x=>x.li!==li);expect(h.mastery[R.LEVELS[li].id]).toBe(false);}
   expect(legal(at(8))).not.toContain('hint');

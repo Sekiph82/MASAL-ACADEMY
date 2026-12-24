@@ -44,7 +44,7 @@ aside{display:flex;flex-direction:column;gap:14px;padding:clamp(14px,1.7vw,26px)
 h2{font-size:1.7rem;line-height:1.1;text-wrap:balance;color:var(--gold);letter-spacing:-.03em}
 #goal{color:#efedff}#goal:empty{display:none}
 #card{background:#32375b;border-radius:16px;padding:14px 16px}
-#feedback{margin-top:4px}
+#feedback{margin-top:4px;white-space:pre-line}
 #card.error{background:#4a3350}#card.error strong{color:#ffca9c}
 .row{display:flex;gap:8px;align-items:stretch}.row>*{flex:1 1 0;min-width:0;padding:5px 6px}
 .primary{background:linear-gradient(#ffe4a3,#ffbd58);color:#35223c;font-weight:800;min-height:56px;box-shadow:0 4px #ae6741;border-color:#ffe1a4;font-size:1.05rem}

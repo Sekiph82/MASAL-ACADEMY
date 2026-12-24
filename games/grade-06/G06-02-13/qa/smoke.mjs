@@ -81,6 +81,25 @@ try{
   await tap('review');let s=await state();assert.equal(s.ret.exam,true);assert.equal(s.li,1);await play(s=>!s.ret&&s.li===8);await play(s=>s.done);
   await page.waitForTimeout(fb?100:3200);await shot('22-final');s=await state();
   assert.deepEqual(Object.values(s.mastery),[true,true,false]);assert.ok(s.doneAt>0);
+  // Işık bahçesi: canlı ışık, sürükleyerek çözüm, yeni kristal, saraya dönüş. Kayda dokunmaz.
+  const kept=JSON.stringify((await state()).mastery);await page.getByRole('button',{name:'Işık bahçesi'}).tap();
+  for(let k=1,g=null;k<=3;k++){
+   const seed=(await state()).seed;g=await page.evaluate(([seed,g])=>GAME_RULES.garden(seed,g),[seed,g]);
+   if(k===2&&!fb)await shot('23-bahce');
+   const P=await page.evaluate(()=>GAME_RULES.GARDEN);
+   if(fb||k>1){await page.getByRole('button',{name:'Fener '+(g.sol.aim+1)}).tap();
+    for(const i of [0,1,2]){if(!await page.getByRole('button',{name:'Ayna '+(i+1)}).isVisible())break;await page.getByRole('button',{name:'Ayna '+(i+1)}).tap();const from=g.set[i],to=g.sol.set[i];
+     for(let v=from;v!==to;v+=5*Math.sign(to-from)){const b=page.getByRole('button',{name:to>from?'Sağa':'Sola'});if(!await b.isVisible())break;await b.tap();}}
+   }else{
+    if(g.sol.aim!==g.aim)await drag(await spot(g.lamp[0],.92,g.lamp[1]),await spot(P[g.sol.aim][0],.92,P[g.sol.aim][1]));
+    await drag(await polar(P[g.sol.aim],g.set[g.sol.aim],1.45,.3),await polar(P[g.sol.aim],g.sol.set[g.sol.aim],3));drags.push('bahçe');
+   }
+   await page.getByRole('button',{name:'Sıradaki kristal'}).waitFor({timeout:8000});if(!fb&&k===3){await page.waitForTimeout(700);await shot('24-bahce-uyandi');}
+   // Oyundaki düzeni birebir sürdürmek için son durum sahneden okunur.
+   g={...g,...await page.evaluate(()=>window.__GARDEN__())};
+   if(k<3)await page.getByRole('button',{name:'Sıradaki kristal'}).tap();
+  }
+  await page.getByRole('button',{name:'Saraya dön'}).tap();assert.equal(JSON.stringify((await state()).mastery),kept);
   // Gecikmeli ölçüm düğmesi yeni soru düzeniyle sınavı açar
   await page.getByRole('button',{name:'Hatırlama turu'}).tap();s=await state();assert.equal(s.li,8);assert.equal(s.recall,true);
   assert.deepEqual(errors,[]);

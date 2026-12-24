@@ -10,6 +10,8 @@
  const PIVOT=[0,-2.3],RAIL=5.4;
  // Küçük folyo parçalarının yerel normalleri. Her parçada gelme açısı = yansıma açısı.
  const FACETS=[6,-14,14,-38,16,-27,2,-49,-8],FOIL_LAMP=-45;
+ // Lâl folyoya iki demetin arasındaki boşluktan bakar, dağılan ışın ona çarpınca durur.
+ const VIEWER=[0,1.9];
  const foilNormals=rough=>FACETS.map(v=>v*rough/2);
  const SIZES=['küçük','aynı','büyük'],FLIPS=['düz','ters'];
  // Nitel görüntü: size 0 küçük, 1 aynı, 2 büyük. Çukurda "uzak", odağın epey ötesindeki tek örnek konumdur.
@@ -325,8 +327,8 @@
    f.lamp=O.go([0,-1.75],FOIL_LAMP,5);
    const side=O.dir(FOIL_LAMP+90),nus=foilNormals(s.rough);
    f.foil=nus.map((nu,i)=>{
-    const k=(i-4)*.36,x=k/Math.abs(side[0]),at=[x,-1.75],a=O.reflect(FOIL_LAMP,nu);
-    return {from:O.go(at,FOIL_LAMP,4.5-x*O.dir(FOIL_LAMP)[0]),at,nu,to:O.go(at,a,s.rough?4.6-Math.abs(i-4)*.25:5.4),out:a,dim:s.rough?.5:1};
+    const k=(i-4)*.36,x=k/Math.abs(side[0]),at=[x,-1.75],a=O.reflect(FOIL_LAMP,nu),far=O.trace({lamp:at,aim:a,mirrors:[],pillars:[[...VIEWER,.45]]}).points[1];
+    return {from:O.go(at,FOIL_LAMP,4.5-x*O.dir(FOIL_LAMP)[0]),at,nu,to:O.go(at,a,Math.min(s.rough?4.6-Math.abs(i-4)*.25:5.4,Math.hypot(far[0]-at[0],far[1]-at[1]))),out:a,dim:s.rough?.5:1};
    });
    f.lit=obs;return f;
   }
@@ -360,7 +362,45 @@
   }
   return f;
  }
- window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,PIVOT,RAIL,ranges,image,slots,slotKey,order,filled,task,item,variants,sceneOf,result,evidence,figure,foilNormals,FOIL_LAMP,init,actions,apply,phase,level,jumpTo,solve,expected,isIndep,
+ // --- Işık bahçesi: oyun bittikten sonraki serbest salon. Işık hep yanar, üç ayna elle çevrilir.
+ // Her kristal aynı ışın hesabıyla üretilir, bu yüzden hep çözülür. Kristal, istediği sayıda sekmiş ışıkla uyanır.
+ const GARDEN=[[-3.4,-2],[0,-3],[3.4,-2]];
+ const gardenScene=g=>({lamp:g.lamp,aim:O.bearing(g.lamp,GARDEN[g.aim]),mirrors:GARDEN.map((at,i)=>({i,at,nu:g.set[i]})),pillars:g.pillars,gem:g.gem,gemR:.5});
+ const gardenTrace=g=>O.trace(gardenScene(g));
+ const gardenLit=(g,t=gardenTrace(g))=>t.end==='gem'&&t.hits.length>=g.need;
+ function garden(seed,old=null){
+  let r=(seed*7919+(old?old.n+1:1)*104729)>>>0;
+  const rnd=()=>(r=(Math.imul(r,1664525)+1013904223)>>>0)/2**32,pick=(a,b)=>a+(b-a)*rnd(),dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const n=old?old.n+1:1,want=n===1?1:n%4===0?3:2;
+  const away=(p,a,b)=>{const t=Math.max(0,Math.min(1,((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/(dist(a,b)**2||1)));return dist(p,[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);};
+  for(let k=0;k<20000;k++){
+   const need=want,g={n,lamp:[pick(-3.6,3.6),pick(1.4,2.8)],aim:Math.floor(rnd()*3),set:[0,0,0].map(()=>Math.round(pick(-14,14))*5),pillars:[],gem:null,sel:1,need};
+   // Aynalar sırayla birbirine bakacak biçimde kurulur, son aynanın yönü serbesttir.
+   const chain=[0,1,2].sort(()=>rnd()-.5).slice(0,need);g.aim=chain[0];
+   chain.forEach((i,j)=>{const back=O.bearing(GARDEN[i],j?GARDEN[chain[j-1]]:g.lamp),out=j+1<need?O.bearing(GARDEN[i],GARDEN[chain[j+1]]):pick(-60,60);
+    g.set[i]=Math.max(-80,Math.min(80,Math.round((back+O.wrap(out-back)/2)/5)*5));});
+   if(n>2)g.pillars=[[pick(-2.6,2.6),pick(-.8,1),.42]];
+   if(g.pillars.some(p=>dist(p,g.lamp)<1.4))continue;
+   const t=gardenTrace(g),p=t.points;if(t.hits.length!==need||t.end!=='wall')continue;
+   const a=p[p.length-2],b=p[p.length-1],u=pick(1.8,5)/dist(a,b);if(u>.95)continue;
+   const gem=[a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])].map(v=>Math.round(v*1e6)/1e6);
+   if(Math.abs(gem[0])>4.3||gem[1]<-.2||gem[1]>3||dist(gem,g.lamp)<1.7||g.pillars.some(q=>dist(q,gem)<1.2))continue;
+   if(p.slice(1,-1).some((q,i)=>away(gem,p[i],q)<.75))continue;
+   g.gem=gem;const sol={aim:g.aim,set:g.set};if(gardenTrace(g).end!=='gem')continue;
+   g.set=old?old.set.slice():[0,0,0];g.aim=old?old.aim:1;if(gardenLit(g))continue;
+   g.sol=sol;return g;
+  }
+  throw Error('bahçe düzeni bulunamadı');
+ }
+ function gardenFigure(g){
+  const t=gardenTrace(g),f={lamp:g.lamp,mirrors:GARDEN.map((at,i)=>({at,nu:g.set[i],i,sel:g.sel===i,knob:true})),sockets:GARDEN.map((at,i)=>({at,i})),pillars:g.pillars,gem:g.gem,rail:null,beam:t.points,end:t.end,hits:t.hits,lines:[],arcs:[],labels:[],lit:true};
+  for(const h of t.hits){
+   f.lines.push({a:h.at,b:O.go(h.at,h.nu,1.9),c:'normal'});
+   f.arcs.push({at:h.at,from:h.nu,to:h.from,r:1.15,c:'gold',text:Math.round(h.incoming)+'°'},{at:h.at,from:h.nu,to:h.to,r:1.15,c:'mint',text:Math.round(h.outgoing)+'°'});
+  }
+  return f;
+ }
+ window.GAME_RULES={GARDEN,garden,gardenLit,gardenTrace,gardenFigure,VIEWER,LEVELS,ERROR_TO_LEVEL,PIVOT,RAIL,ranges,image,slots,slotKey,order,filled,task,item,variants,sceneOf,result,evidence,figure,foilNormals,FOIL_LAMP,init,actions,apply,phase,level,jumpTo,solve,expected,isIndep,
   step:s=>({kind:s.step}),stage:s=>level(s).phase,status:s=>s.done?'won':'playing',progress:s=>s.done?1:((s.ret?s.ret.li:s.li)+(s.ret?0:s.ti/level(s).count))/LEVELS.length,
   goodActions:s=>s.done?new Set():new Set([expected(s)]),tags(s,a){
    if(s.done||a.idle||['hint','back','walk','repair','measure','review','next'].includes(a.id))return [];

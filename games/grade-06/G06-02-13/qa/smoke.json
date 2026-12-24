@@ -3,75 +3,63 @@
     "name": "sm-x810-landscape",
     "width": 1400,
     "height": 876,
-    "dpr": 2,
-    "first": 3362,
+    "first": 698,
     "errors": [],
-    "log": [
-      1,
-      2,
-      4,
-      5,
-      6
+    "drags": [
+      "kristal",
+      "normal",
+      "pergel",
+      "ayna",
+      "yuva",
+      "fener",
+      "Lâl",
+      "bahçe"
     ],
     "sound": {
-      "played": 20,
-      "extraMuted": 0
+      "played": 84,
+      "extraMuted": 0,
+      "decoded": 22
     },
-    "maxCalls": 64,
-    "maxTriangles": 24432,
-    "mastery": [
-      "G06-02-13-L05",
-      "G06-02-13-L06",
-      "G06-02-13-L07"
-    ]
+    "maxCalls": 81,
+    "maxTriangles": 33878,
+    "second": 1616,
+    "contextLoss": "2d devam etti"
   },
   {
     "name": "sm-x810-chrome-ui",
     "width": 1280,
     "height": 560,
-    "dpr": 2,
-    "first": 3914,
+    "first": 904,
     "errors": [],
-    "log": [
-      1,
-      2,
-      4,
-      5,
-      6
+    "drags": [
+      "kristal",
+      "normal",
+      "pergel",
+      "ayna",
+      "yuva",
+      "fener",
+      "Lâl",
+      "bahçe"
     ],
     "sound": {
-      "played": 20,
-      "extraMuted": 0
+      "played": 76,
+      "extraMuted": 0,
+      "decoded": 22
     },
-    "maxCalls": 64,
-    "maxTriangles": 24432,
-    "mastery": [
-      "G06-02-13-L05",
-      "G06-02-13-L06",
-      "G06-02-13-L07"
-    ]
+    "maxCalls": 81,
+    "maxTriangles": 33878,
+    "second": 745,
+    "contextLoss": "2d devam etti"
   },
   {
     "name": "fallback",
     "width": 1280,
     "height": 560,
-    "dpr": 2,
-    "first": 694,
+    "first": 319,
     "errors": [],
-    "log": [
-      1,
-      2,
-      4,
-      5,
-      6
-    ],
+    "drags": [],
     "sound": null,
     "maxCalls": 0,
-    "maxTriangles": 0,
-    "mastery": [
-      "G06-02-13-L05",
-      "G06-02-13-L06",
-      "G06-02-13-L07"
-    ]
+    "maxTriangles": 0
   }
 ]
