@@ -241,6 +241,8 @@
     if (q.tap) return true;
     const good = q.answer ? q.answer.join(' ') : q.opts.find((x) => !x.err).t, free = new Set([...NAMES.map((n) => n.toLowerCase()), 'is', 'the', 'a', 'an', 'your', 's']);
     const words = (t) => t.toLowerCase().split(/[^a-z]+/).filter((x) => x && !free.has(x)), seen = new Set(words(text));
+    // Cevap yalnız bir adsa (“Who is the tallest?” → Lulu) sorunun sıfatı da tabelada geçmemeli.
+    if (!words(good).length && words(q.text).some((x) => x.length > 4 && seen.has(x))) return true;
     return words(good).some((x) => seen.has(x)) || (/umbrella|bucket|boot/.test(q.text) && words(q.text).some((x) => seen.has(x) && x.length > 3));
   };
   const clue = (kind, li) => CLUES[kind][li === 0 ? 0 : li < 3 ? 1 : (li + kind.length + kind.charCodeAt(0)) % 3];

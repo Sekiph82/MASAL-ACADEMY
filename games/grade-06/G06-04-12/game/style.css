@@ -131,3 +131,8 @@ body.exam #bookpanel{display:none}#body .todo{color:#8d3515}
 #cells .trio img{max-width:96%;object-fit:contain;object-position:50% 100%;pointer-events:none}
 .a.camur img{height:84%}.a.wash img{animation:wash .55s ease-out}@keyframes wash{from{filter:brightness(.35) sepia(1);transform:translateX(-50%) scale(1.15,.8)}}
 #clue .shut{font-style:italic;font-weight:700;opacity:.85}
+.a.dying{z-index:7!important}.hp b{transition:width .18s}.a.melt img{animation:melt .8s ease-in forwards}.a.melt .hp{opacity:0;transition:opacity .2s .25s}.a.dying.still img{opacity:.35}
+@keyframes melt{0%{transform:translateX(-50%);filter:brightness(1.9)}18%{transform:translateX(-50%) scale(1.14,.9);filter:none}45%{transform:translateX(-50%) scale(1.05,.72)}100%{transform:translateX(-50%) scale(1.25,.04);opacity:0}}
+.puddle{position:absolute;left:4%;right:4%;bottom:0;height:24%;border-radius:50%;background:radial-gradient(#8a5a33,#6d4526 70%);animation:puddle 1.2s ease-out forwards}@keyframes puddle{0%{transform:scale(.2);opacity:0}45%{transform:scale(1);opacity:.95}100%{transform:scale(1.08,.8);opacity:0}}
+.drop{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50% 50% 55% 45%;background:#6d4526}
+#cells .trio.held{pointer-events:none;animation:shut .95s ease-in forwards}#cells .trio.held button{animation:none}#cells .trio.held .good{background:#bff0a0;outline:6px solid #2e8b2e}#cells .trio.held .dim{opacity:.4}@keyframes shut{0%,72%{opacity:1;transform:none}100%{opacity:0;transform:scale(.94)}}

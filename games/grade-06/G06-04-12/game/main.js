@@ -58,12 +58,26 @@
     const live = new Set();
     for (const [kind, list] of [['plant', f.plants], ['mob', f.mobs]]) for (const a of list) {
       live.add(a.id); let e = actors.get(a.id);
+      // Kapıya varan canavar bahçeyi geri kayarak geçmez: kapıda kaybolur, yolun başından yeniden girer.
+      if (e && kind === 'mob' && a.c > +e.dataset.c + 1) { const o = e; o.style.left = '-9%'; o.classList.add('gone'); setTimeout(() => o.remove(), 520); actors.delete(a.id); e = null; }
       const k = a.mud ? 'camur' : a.k;
       if (!e || e.dataset.k !== k) { const old = !!e; e?.remove(); e = el($('actors'), 'div', `a ${kind} ${k}${old && !reduced ? ' wash' : ''}`); e.dataset.k = k; img(e, k); if (kind === 'mob') { const h = el(e, 'div', 'hp'); el(h, 'b'); } Object.assign(e.style, pos(a.r, a.c + (kind === 'mob' && touched && !old ? 1 : 0))); actors.set(a.id, e); void e.offsetWidth; }
-      Object.assign(e.style, pos(a.r, a.c), { zIndex: a.r + 1 });
+      Object.assign(e.style, pos(a.r, a.c), { zIndex: a.r + 1 }); e.dataset.c = a.c;
       if (kind === 'mob') e.querySelector('b').style.width = (a.hp / a.max) * 100 + '%';
     }
-    for (const [id, e] of actors) if (!live.has(id)) { actors.delete(id); if (reduced) e.remove(); else { e.classList.add('gone'); setTimeout(() => e.remove(), 520); } }
+    for (const [id, e] of actors) if (!live.has(id)) { actors.delete(id); if (e.classList.contains('mob')) wipe(e, f.fx?.find((x) => x.k === 'shot' && x.mob === id)); else if (reduced) e.remove(); else { e.classList.add('gone'); setTimeout(() => e.remove(), 520); } }
+  }
+  // Canı biten canavar atış ona varana kadar yerinde durur; sonra canı boşalır, çamuru sıçrar ve küçülerek su birikintisine karışır.
+  const FLY = { karpuz: 560 };
+  function wipe(e, shot) {
+    const bar = e.querySelector('.hp b'); e.classList.add('dying');
+    if (reduced) { if (bar) bar.style.width = 0; e.classList.add('still'); setTimeout(() => e.remove(), 900); return; }
+    setTimeout(() => {
+      if (!e.isConnected) return;
+      if (bar) bar.style.width = 0; e.classList.add('melt'); snd('reveal'); el(e, 'i', 'puddle');
+      for (let i = 0; i < 9; i++) { const d = el(e, 'i', 'drop'), a = Math.PI * (1.08 + (i / 8) * 0.84), far = 46 + (i % 3) * 20; d.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) scale(1.1)`, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * far * 1.5}px,24px) scale(.3)`, opacity: 0 }], { duration: 760, easing: 'ease-out', fill: 'forwards' }); }
+      setTimeout(() => e.remove(), 1250);
+    }, shot ? FLY[shot.p] || 380 : 0);
   }
   const flash = (e, cls) => { if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), 420); };
   function effects(fx) {
@@ -162,34 +176,45 @@
       list.forEach(([id, x], i) => btn(work, id, x, i ? '' : 'go'));
     }
     // bahçe
-    if (!playing) { garden(S); meters(S); }
+    if (!playing) { if (!held) garden(S); meters(S); }
     const cells = $('cells'); cells.replaceChildren();
     if (S.sel) for (const id of L) if (id.startsWith('put-')) { const [, r, c] = id.split('-').map(Number), b = btn(cells, id, '+', '', t('put', { r: r + 1, c: c + 1 })); Object.assign(b.style, pos(r, c)); }
     // Dokunma sorusu: üç misafir çimin ortasında yan yana durur, boyları gerçek oranlıdır.
     const trio = asking && S.step === 'ask' && q.tap && !S.sel;
     if (trio) { const w = el(cells, 'div', 'trio'); for (const f of q.fig) { const b = btn(w, 'ans-' + q.opts.findIndex((o) => o.t === f.name), undefined, 'mobtap', f.name); img(b, f.name).style.height = 34 + (R.MONSTERS[f.name].cm / 120) * 62 + '%'; } }
-    $('actors').classList.toggle('faint', !!trio);
+    if (held) cells.append(held.box);
+    $('actors').classList.toggle('faint', !!trio || !!held);
     signs(S, cells, !R.isExam(S) && (asking || S.step === 'lesson'), S.step === 'ask' ? q : null); book();
     const seeds = $('seeds'); seeds.replaceChildren();
     for (const k of ['cilek', 'nar', 'karpuz', 'lale', 'kabak']) { const on = L.has('card-' + k), b = btn(seeds, on ? 'card-' + k : null, undefined, (S.sel === k ? 'sel' : '') + (on ? '' : ' off')); b.dataset.card = k; if (!on) b.setAttribute('aria-disabled', 'true'); img(b, k); el(b, 'span', '', t('card.' + k)); el(b, 'small', '', R.CARDS[k].cost); }
     const rich = L.has('card-lale');
-    const fed = S.step === 'feedback' && S.ok && S.miss && !exam;
-    $('goal').textContent = fed ? t(`miss.${S.miss.p}.${S.miss.m}`) : t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.why ? 'why' : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) ? 'examend' : S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
-    $('goal').classList.toggle('alert', fed);
+    const fed = S.step === 'feedback' && S.ok && S.miss && !exam, fresh = !exam && !S.sel && ['ask', 'feedback'].includes(S.step) && S.swapped?.filter((r) => !S.known[r]);
+    $('goal').textContent = fresh?.length ? t(fresh.length > 1 ? 'goal.swap2' : 'goal.swap1', { a: fresh[0] + 1, b: (fresh[1] ?? 0) + 1, g: S.gift }) : fed ? t(`miss.${S.miss.p}.${S.miss.m}`) : t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.why ? 'why' : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) ? 'examend' : S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
+    $('goal').classList.toggle('alert', !!(fed || fresh?.length));
     const nav = $('levels'); nav.hidden = !mapOpen; $('map').setAttribute('aria-expanded', String(mapOpen)); nav.replaceChildren();
     if (mapOpen) R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(nav, on ? 'level-' + i : null, `${S.mastered[l.id] ? '⭐ ' : S.completed[l.id] ? '✓ ' : ''}${t('level.' + i)}${S.garden?.[l.id] === 5 ? ' 🌼' : ''}`, on || i === S.li ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (!on) b.setAttribute('aria-disabled', 'true'); });
     const w = `${lv.id}:${S.visits[lv.id]}`;
     if (!exam && S.step === 'ask' && S.qi === S.q.length - 3 && bannerFor !== w) { bannerFor = w; banner('banner.wave'); snd('reveal'); }
+  }
+  // Dokunma sorusunun çerçevesi cevaptan sonra kısa süre kalır, doğru canavarı gösterir ve kapanır; bahçe ondan sonra oynar.
+  let held = null;
+  function release(fx) { if (!held) return; clearTimeout(held.timer); held.box.remove(); held = null; $('actors').classList.remove('faint'); if (fx) { garden(K.S); effects(fx); } }
+  function hold(fx) {
+    const box = $('cells').querySelector('.trio'); if (!box || reduced) return false;
+    const q = R.cur(K.S); box.classList.add('held'); box.setAttribute('aria-hidden', 'true');
+    for (const b of box.children) { const o = q.opts[Number(b.dataset.gaAction?.split('-')[1])]; b.classList.add(o && !o.err ? 'good' : 'dim'); delete b.dataset.gaAction; b.tabIndex = -1; b.onclick = null; }
+    held = { box, timer: setTimeout(() => release(fx), 950) }; return true;
   }
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
   const relay = () => { for (const e of K.S.events) bridge.emit(e.type, e.payload); };
   function save() { bridge.emit('save', { snapshot: api.snapshot() }); if (!bridge.embedded && !params.has('seed')) try { localStorage.setItem(KEY, JSON.stringify(api.snapshot())); } catch { /* depolama kapalı olabilir */ } }
   K.on((type, a) => {
     if (type !== 'step' && playing) { clearInterval(playing); playing = null; }
+    release();
     if (type === 'step') {
       last = a.id; if (!/^(listen|hint|word|back|card)/.test(last)) signRow = null; relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260);
       if (last === 'listen') speak();
-      else if (last.startsWith('ans-') || last === 'check') { const S = K.S; if (R.isExam(S)) snd('select'); else { snd(S.ok || S.step === 'ask' ? 'correct-big' : 'try-again'); const fx = S.fx; queueMicrotask(() => effects(fx)); } }
+      else if (last.startsWith('ans-') || last === 'check') { const S = K.S; if (R.isExam(S)) snd('select'); else { snd(S.ok || S.step === 'ask' ? 'correct-big' : 'try-again'); const fx = S.fx; if (!hold(fx)) queueMicrotask(() => effects(fx)); } }
       else snd('select');
       if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = bookOpen = false; for (const e of actors.values()) e.remove(); actors.clear(); }
       if (last === 'finale' && K.S.frames?.length && !reduced) { const fr = K.S.frames; playing = 1; queueMicrotask(() => { $('body').replaceChildren(); $('work').replaceChildren(); el($('body'), 'h2', '', t('final.title')); $('cells').replaceChildren(); play(fr); }); return; }

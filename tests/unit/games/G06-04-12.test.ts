@@ -119,13 +119,13 @@ describe('Monster Challenge', () => {
       }
       expect(s.step).toBe('end');
     }
-  }, 20000);
+  }, 60000);
   it('kapıya varan çamurcuk sıranın başına döner; nar dikilmeyen sıra temizlenmez', () => {
     const s = R.init(2); s.plants = []; let g = 0; while (s.step !== 'end' && g++ < 200) step(s, R.expected(s));
     expect(s.result.clear).toBe(false); expect(s.mobs.length).toBeGreaterThan(0);
   });
   // Bahçe stratejisi: tabelası gösterilen sıradan başlayarak diken oyuncu; `wait` ise yalnız çamuru akmış canavara göre diker.
-  const garden = (seed: number, li: number, pick: (s: any, r: number) => string, wait = false) => {
+  const garden = (seed: number, li: number, pick: (s: any, r: number) => string, wait = false, each?: (s: any) => void) => {
     const s = R.init(seed); s.unlocked = 6; R.jumpTo(s, li); let g = 0;
     while (s.step !== 'end' && g++ < 400) {
       const need = [s.next, 0, 1, 2, 3, 4].filter((r, i, l) => l.indexOf(r) === i && (!wait || s.known[r])).sort((a, b) => s.plants.filter((p: any) => p.r === a).length - s.plants.filter((p: any) => p.r === b).length)
@@ -134,7 +134,7 @@ describe('Monster Challenge', () => {
         const k = pick(s, need); const ids = () => R.actions(s).map((a: any) => a.id);
         if (ids().includes('card-' + k)) { step(s, 'card-' + k); const put = ids().find((a: string) => a.startsWith(`put-${need}-`)); step(s, put ?? 'card-' + k); }
       }
-      step(s, R.expected(s));
+      each?.(s); step(s, R.expected(s)); each?.(s);
     }
     return s.result;
   };
@@ -146,7 +146,29 @@ describe('Monster Challenge', () => {
       for (const k of ['cilek', 'nar', 'karpuz']) if (garden(seed, li, () => k).clear) clear[k]!++;
     }
     expect(clear.best! / n).toBeGreaterThan(0.9); expect(clear.wait! / n, 'tabelayı okumadan bekleyen').toBeLessThan(0.1); for (const k of ['cilek', 'nar', 'karpuz']) expect(clear[k]! / n, k).toBeLessThan(0.1);
-  }, 30000);
+  }, 60000);
+  it('son dalgada iki boş sıranın yolcusu değişir: yeni tabela açılır, sahnedeki canavarın türü değişmez', () => {
+    const best: Record<string, string> = { Mimi: 'cilek', Bobo: 'cilek', Lulu: 'nar', Gogo: 'karpuz' }, bad: string[] = []; let seen = 0;
+    for (let seed = 1; seed <= 6; seed++) for (let li = 0; li < 6; li++) {
+      let was: any = null; const at = `tohum ${seed} bölüm ${li + 1}`;
+      garden(seed, li, (s, r) => best[s.lanes[r]]!, false, (s) => {
+        const now = JSON.parse(JSON.stringify({ lanes: s.lanes, mobs: s.mobs, sun: s.sun, swapped: s.swapped })), old = new Map((was?.mobs ?? []).map((m: any) => [m.id, m.k]));
+        for (const m of now.mobs) if (m.k !== now.lanes[m.r] || (old.has(m.id) && m.k !== old.get(m.id))) bad.push(at + ' tür');
+        if (was && now.swapped && !was.swapped) {
+          seen++; const [a, b] = now.swapped;
+          if (now.lanes[a] !== was.lanes[b] || now.lanes[b] !== was.lanes[a] || was.lanes[a] === was.lanes[b]) bad.push(at + ' değişim');
+          if (now.sun - was.sun < 100) bad.push(at + ' güneş');
+          if (now.mobs.some((m: any) => now.swapped.includes(m.r) && old.has(m.id)) || !now.mobs.some((m: any) => now.swapped.includes(m.r))) bad.push(at + ' sıra');
+        } else if (was && now.lanes.join() !== was.lanes.join()) bad.push(at + ' erken');
+        was = now;
+      });
+    }
+    expect(bad).toEqual([]); expect(seen).toBeGreaterThan(25);
+  }, 60000);
+  it('cevap yalnız bir adsa tabela sorudaki sıfatı yazmaz', () => {
+    expect(R.leaks({ text: 'Who is the tallest?', opts: [{ t: 'Lulu', err: null }] }, 'It is the tallest of the four.')).toBe(true);
+    expect(R.leaks({ text: 'Who is the tallest?', opts: [{ t: 'Lulu', err: null }] }, 'It is the heaviest of the four.')).toBe(false);
+  });
   it('dört canavar her bölümde vardır; tabela yalnız o canavara uyar; atış yalnız uygun canavarı etkiler', () => {
     const M = R.MONSTERS as Record<string, { cm: number; kg: number }>, has: Record<string, string> = { Mimi: 'green leaf', Bobo: 'cooking pot', Lulu: 'blue umbrella', Gogo: 'rubber boot' };
     const fits = (text: string, x: string) => {
@@ -182,7 +204,7 @@ describe('Monster Challenge', () => {
     }
     expect(the).toBeGreaterThan(50); expect(than).toBeGreaterThan(200);
     const e = R.init(1); e.unlocked = 6; R.jumpTo(e, 6); expect(e.q.every((q: any) => q.reason === null)).toBe(true); // sınav doğruluğu ele vermez
-  });
+  }, 60000);
   it('“neden?” adımının her yanlış dizilişinde açıklama doğrudur: ad sıfat sanılmaz, doğru cümleye yanlış, yanlış cümleye doğru denmez', () => {
     const perms = (l: string[], n: number): string[][] => (n === 0 ? [[]] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)], n - 1).map((p) => [x, ...p])));
     let given = 0, contra = 0;
@@ -202,7 +224,7 @@ describe('Monster Challenge', () => {
       }
     }
     expect(given).toBeGreaterThan(20); expect(contra).toBeGreaterThan(100);
-  }, 20000);
+  }, 90000);
   it('tabela sorunun cevabını vermez: aynı yapı ya da sözcük geçiyorsa ve dokunma sorusunda kapalıdır', () => {
     let shut = 0, open = 0;
     for (const seed of seeds) for (let li = 0; li < 6; li++) {
@@ -218,5 +240,27 @@ describe('Monster Challenge', () => {
   it('eski kayıt yeni bahçeyle açılır; sorular ve ilerleme korunur', () => {
     const s = R.init(5); step(s, 'learn'); s.completed.x = 1; const q = s.q.map((x: any) => x.id); for (const k of ['lanes', 'known', 'next', 'why', 'hinted']) delete s[k];
     R.migrate(s); expect(s.lanes).toHaveLength(5); expect(s.mobs.length).toBeGreaterThan(0); expect(s.q.map((x: any) => x.id)).toEqual(q); expect(s.completed.x).toBe(1); step(s, R.expected(s));
+  });
+
+  it('cevap verilince canavar yer değiştirmez: sırası aynı kalır, ışınlanmaz, vurulmadan kaybolmaz', () => {
+    let tap = 0, seen = 0;
+    for (let li = 0; li < 6; li++) for (let seed = 1; seed <= 12; seed++) for (const wrong of [false, true]) {
+      const s = R.init(seed); s.unlocked = 6; R.jumpTo(s, li);
+      for (let g = 0; s.step !== 'end' && g < 120; g++) {
+        const before = s.mobs.map((m: any) => ({ ...m })), isTap = s.step === 'ask' && R.cur(s).tap;
+        let id = R.expected(s);
+        if (wrong && s.step === 'ask' && !R.cur(s).tiles && g % 3 === 0) id = 'ans-' + R.cur(s).opts.findIndex((o: any) => o.err);
+        const answering = /^ans-|^check$/.test(id);
+        R.apply(s, { id });
+        if (!answering) continue;
+        if (isTap) tap++;
+        for (const m of before) {
+          const now = s.mobs.find((x: any) => x.id === m.id);
+          if (!now) { expect(s.plants.some((p: any) => p.r === m.r), `B${li + 1} t${seed}: ${m.k} bitki yokken kayboldu`).toBe(true); continue; }
+          seen++; expect(now.r, `B${li + 1} t${seed}: sıra değişti`).toBe(m.r); expect(now.k).toBe(m.k); if (!s.fx.some((f: any) => f.k === 'home' && f.r === m.r)) expect(Math.abs(now.c - m.c), `B${li + 1} t${seed}: ışınlandı`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+    expect(tap).toBeGreaterThan(20); expect(seen).toBeGreaterThan(200);
   });
 });

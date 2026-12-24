@@ -34,7 +34,7 @@
     const R = C.rng(s.seed || 1, s.li + 80, s.visits[level(s).id], 3), extra = R.pick(C.NAMES);
     if (s.li < 3) { const mid = R.shuffle(['Bobo', 'Lulu']), out = R.shuffle(['Mimi', 'Gogo', extra]); s.lanes = [out[0], mid[0], out[1], mid[1], out[2]]; } // baştaki iki nar işe yarar
     else s.lanes = R.shuffle([...C.NAMES, extra]);
-    s.known = {}; s.came = {}; s.next = R.pick([1, 3]);
+    s.known = {}; s.came = {}; s.next = R.pick([1, 3]); s.swapped = null;
   }
   // Çamurcuk çamura bulanmış gelir; kim olduğunu tabela söyler. Bir bitki ona atış yapınca çamur akar ve sıra tanınır.
   function wash(s, r) { s.known[r] = true; for (const m of s.mobs) if (m.r === r) m.mud = false; }
@@ -46,6 +46,16 @@
       // Sıradaki tabela: önce hiç gelinmemiş, sonra henüz tanınmamış yollar.
       s.next = rows.find((x) => !s.came[x]) ?? rows.find((x) => x !== r && !s.known[x]) ?? rows.find((x) => x !== r);
     }
+  }
+  // Son dalga: çamurcuksuz iki sıranın yolcusu yer değiştirir. Eski bitki yetmez; öğrenci yeni tabelayı okuyup yeniden diker.
+  function swapLanes(s) {
+    const free = [0, 1, 2, 3, 4].filter((r) => s.came[r] && !s.mobs.some((m) => m.r === r)), works = (r, k) => s.plants.some((p) => p.r === r && CARDS[p.k].hit?.[k]);
+    let best = null, top = 0;
+    for (const a of free) for (const b of free) if (a < b && s.lanes[a] !== s.lanes[b]) { const n = !works(a, s.lanes[b]) + !works(b, s.lanes[a]); if (n > top) { top = n; best = [a, b]; } }
+    if (!best) return;
+    const [a, b] = best; [s.lanes[a], s.lanes[b]] = [s.lanes[b], s.lanes[a]];
+    for (const r of best) { s.known[r] = false; s.came[r] = false; }
+    s.next = works(a, s.lanes[a]) ? b : a; s.swapped = best; s.gift = s.li === 5 ? 150 : 100; s.sun += s.gift; // yeniden dikmeye yetecek güneş
   }
   const clue = (s, r) => C.clue(s.lanes[r], s.li);
   // Sıranın en sağdaki boş karesi: iki çamurcuk aynı karede durmaz, hepsine dokunulabilir.
@@ -137,7 +147,7 @@
         // Aynı beceri, farklı soru: en çok üç ek ölçüm. Sınavda ek soru yok.
         if (!isExam(s) && s.q.length < lv.n + 3) { push(s, 100 + s.turns, q.tpl); s.q[s.q.length - 1].retest = true; }
       }
-      if (!isExam(s)) { if (good) s.sun += 50; tick(s, good); spawn(s, isFinal(s) ? 2 : 1); }
+      if (!isExam(s)) { if (good) s.sun += 50; tick(s, good); if (isFinal(s) && !s.swapped && s.qi + 1 < s.q.length) swapLanes(s); spawn(s, isFinal(s) ? 2 : 1); }
       return;
     }
     if (k === 'next') {
