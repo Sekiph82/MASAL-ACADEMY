@@ -1,6 +1,6 @@
 # Verdiğin GitHub repoları ve neler aldığımız — 2026-12-24
 
-**Kısa özet:** Yayındaki oyunlarda kodu kullanılan tek repo Game-Anything. Beş oyunun kodu ve görselleri şu an yapılan oyunlara giriyor. Gerisinden ya yalnız fikir aldık ya da hiçbir şey almadık.
+**Kısa özet:** Yayındaki oyunlarda kodu kullanılan tek repo Game-Anything. Dört reponun kodu şu an yapılan oyunlara giriyor, beşincisinin (Liquid Bloom) işi yeni başladı. Gerisinden ya yalnız fikir aldık ya da hiçbir şey almadık.
 
 ## 1. Yayındaki oyunlarda kullanılan
 
