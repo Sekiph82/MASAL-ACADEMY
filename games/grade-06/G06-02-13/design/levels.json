@@ -11,8 +11,8 @@
       "newConcepts": [
         "Uyuyan kapı"
       ],
-      "goal": "Lâl içeride kaldı. Fenerden aynaya gelen ışık nereye seker? Kapıdaki elmasa ulaşan yolu bul.",
-      "minutes": 1
+      "goal": "Işık aynaya çarpınca nereye gider? Kristali rayda oraya götür, kapı uyansın.",
+      "minutes": 2
     },
     {
       "id": "G06-02-13-L02",
@@ -22,36 +22,36 @@
         "K2"
       ],
       "newConcepts": [
-        "Dönen kanat"
+        "Kanıt defteri"
       ],
-      "goal": "Kapı yer değiştirdi. Aynanın altın kanadını sürükle. Işığı sağdaki elmasa nasıl çevirirsin?",
-      "minutes": 1
+      "goal": "Bu kez ayna dönük duruyor. Önce normali çiz, sonra kristali yerleştir. Pergelle ölçüp deftere yaz.",
+      "minutes": 2
     },
     {
       "id": "G06-02-13-L03",
       "kind": "teach",
       "intendedDifficulty": 3,
       "rules": [
-        "K1"
+        "K2"
       ],
       "newConcepts": [
-        "Üçlü kilit"
+        "Dönen kanat"
       ],
-      "goal": "Tek fener, üç elmas! Folyoyu elinle buruştur. Paralel gelen ışınların ne kadar yayılacağını çiz.",
-      "minutes": 1
+      "goal": "Kristal artık sabit. Aynayı parmağınla çevir, ışığı kristale sen gönder.",
+      "minutes": 2
     },
     {
       "id": "G06-02-13-L04",
       "kind": "teach",
       "intendedDifficulty": 4,
       "rules": [
-        "K2"
+        "K1"
       ],
       "newConcepts": [
-        "Ters iz"
+        "Buruşan ayna"
       ],
-      "goal": "Lâl “Işık hep fenere döner” dedi. Onun pembe izini kendi çiziminle karşılaştır. Elmaslı kapıyı aç.",
-      "minutes": 1
+      "goal": "Buruşan ayna",
+      "minutes": 2
     },
     {
       "id": "G06-02-13-L05",
@@ -61,26 +61,52 @@
         "K2"
       ],
       "newConcepts": [
-        "İkiz geçit"
+        "Lâl’in hatası"
       ],
-      "goal": "İki geçidi yardımsız aç. Fenerin ve kilidin yerlerine bakıp aynayı, ışık yolunu ve dayanağını kur.",
-      "minutes": 1
+      "goal": "Lâl “Işık hep fenere geri döner” diyor. Pembe iz onun iddiası. Kristali senin beklediğin yere götür.",
+      "minutes": 2
     },
     {
       "id": "G06-02-13-L06",
       "kind": "teach",
       "intendedDifficulty": 5,
       "rules": [
-        "K3"
+        "K2"
       ],
       "newConcepts": [
-        "Sokağa açılan ayna"
+        "Sütunlu dehliz"
       ],
-      "goal": "Aynayı biçimlendir. Lâl’in görüntüsünün düz aynaya göre boyunu mor çerçeveyle tahmin et.",
-      "minutes": 1
+      "goal": "Işık iki kez sekmeli. Aynaları çevir, yolu fenerden kristale tamamla.",
+      "minutes": 2
     },
     {
       "id": "G06-02-13-L07",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "Ayna atölyesi"
+      ],
+      "goal": "Kesikli çizgiler Lâl’in gerçek boyu. Onu yürüt, gördüğünü deftere yaz.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-13-L08",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "Şehrin aynaları"
+      ],
+      "goal": "Şehrin aynaları",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-13-L09",
       "kind": "teach",
       "intendedDifficulty": 5,
       "rules": [
@@ -89,8 +115,8 @@
       "newConcepts": [
         "Sessiz çalışma"
       ],
-      "goal": "Yansıma açısını derece olarak yaz. Ardından hangi çizgiye göre ölçtüğünü belirt.",
-      "minutes": 1
+      "goal": "Yardım yok, süre yok. Sonucu en sonda birlikte göreceğiz.",
+      "minutes": 2
     }
   ]
 }

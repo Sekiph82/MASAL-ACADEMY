@@ -12,7 +12,7 @@
           "rms_dbfs": -27.6,
           "ogg": {
             "path": "select_v1.ogg",
-            "sha256": "deafd5ca8c5b6add2cb79c724840a956b10d26df17cd0ab07dc8cdbfdce8a0e7",
+            "sha256": "4c9d82994585231bec526d9c186f9143c6a1d4f35b13dc2728ada9eb95ad2b1a",
             "bytes": 1541
           }
         },
@@ -22,7 +22,7 @@
           "rms_dbfs": -27.7,
           "ogg": {
             "path": "select_v2.ogg",
-            "sha256": "94c9c49d2f57324d55d556baaf285e638a640c6c3e168213bf52c446c04c67b6",
+            "sha256": "0cb0a68d3eb6af31723ca69599cfff39394c2e46d0da6336d142ded7044f957b",
             "bytes": 1516
           }
         },
@@ -32,7 +32,7 @@
           "rms_dbfs": -27.5,
           "ogg": {
             "path": "select_v3.ogg",
-            "sha256": "ea874c4b4ef1496f0df9728f0585ad24ea3e5269400452eacc809101bc0e7474",
+            "sha256": "e452a6e56eece45b806cd701a3ed601e9179692ac297f2f77b0ae8798afae161",
             "bytes": 1570
           }
         }
@@ -57,7 +57,7 @@
           "rms_dbfs": -24.5,
           "ogg": {
             "path": "try-again_v1.ogg",
-            "sha256": "43fe3058e4b58373b7fc8f10b2c418d4148f654342c3101c22b81e360330100f",
+            "sha256": "1f458f12d497d3ce0a5f3ea84b5cf2be0826e586c72716a7ce8baa1f20f0d15c",
             "bytes": 7814
           }
         },
@@ -67,7 +67,7 @@
           "rms_dbfs": -24.7,
           "ogg": {
             "path": "try-again_v2.ogg",
-            "sha256": "1aeda6942775a19d5cb79e8c7d288664c26f6926e2e8797cfe614239adda193f",
+            "sha256": "652bba8d14f31ab11f7c8aa36d90b9cdc40d3627ce5e718759f4a616c758fb5a",
             "bytes": 7449
           }
         },
@@ -77,7 +77,7 @@
           "rms_dbfs": -24.9,
           "ogg": {
             "path": "try-again_v3.ogg",
-            "sha256": "ec166d84fcbfc5fa1b02aec147aef0354dc58f8ea5719171073cd07a01e3a907",
+            "sha256": "c1171347d28445ec5b81cba4aee3cee5c65c911bf2d02509112f6512ddbcc1f1",
             "bytes": 7482
           }
         }
@@ -102,7 +102,7 @@
           "rms_dbfs": -21.7,
           "ogg": {
             "path": "level-complete_v1.ogg",
-            "sha256": "9a6325a9f9af9115ac296171398aa20f2c64f3db030aab00a1c2d79badad20c0",
+            "sha256": "33da33600c53665569ffad40d0370884a072a0b1d1787eb9ffa165850ca40e46",
             "bytes": 20052
           }
         },
@@ -112,7 +112,7 @@
           "rms_dbfs": -21.5,
           "ogg": {
             "path": "level-complete_v2.ogg",
-            "sha256": "b82c21ab3ad6772b65cea91d22fb2d07f804c1ec25c93178d2166652961be6c9",
+            "sha256": "964bc6d3878b6ead775b5f9603aa31e4362582a0456bba3c84aa9ad15882a5ad",
             "bytes": 20109
           }
         },
@@ -122,7 +122,7 @@
           "rms_dbfs": -21.7,
           "ogg": {
             "path": "level-complete_v3.ogg",
-            "sha256": "7f01233d8b0d1132229f1e3ecbd07de4d1c7f42cce1c24384fbcbf966dc9f7d3",
+            "sha256": "3ce3e8a42aa50bbc46a43031e500d032bd48fcb878f4279ebc89f8068c50e288",
             "bytes": 20704
           }
         }
@@ -147,7 +147,7 @@
           "rms_dbfs": -22.8,
           "ogg": {
             "path": "unlock_v1.ogg",
-            "sha256": "323e622f0d987a174fb5d26fa55b8a7ea845ab3c210944e2aacc61196327f1d2",
+            "sha256": "35bf66b95caddd4cf0b93d4027318d256429ab55c31b93c276f98eb0dad57e1f",
             "bytes": 14669
           }
         },
@@ -157,7 +157,7 @@
           "rms_dbfs": -23.3,
           "ogg": {
             "path": "unlock_v2.ogg",
-            "sha256": "b77d5c2253f8e88471fe5ecf346a3a30d97ab3319724a61182b14bd92f25cff7",
+            "sha256": "aa44ba84ae90fc9fa354ecd72454b711ff6ad0b7371e5868210fa8a77888a75e",
             "bytes": 15497
           }
         },
@@ -167,7 +167,7 @@
           "rms_dbfs": -23.2,
           "ogg": {
             "path": "unlock_v3.ogg",
-            "sha256": "03247ea35a0186aa6865a46952c2eb5ad4d39a126462d380af2a1c3d68fc7938",
+            "sha256": "8ab2867c9d494fa741cc8dc4c581ecd140a1c664c07a35110526b235c6a6c99e",
             "bytes": 14736
           }
         }
@@ -192,7 +192,7 @@
           "rms_dbfs": -23.4,
           "ogg": {
             "path": "whoosh_v1.ogg",
-            "sha256": "7f65f0e2e51a0e7fed319e9de3b5fbdbc17c56d7304991ab9b38543ee0dfb7db",
+            "sha256": "35ccde33afc5b1dc57b61a5e2775f201cc161b64880eb678660806413e72aad4",
             "bytes": 3070
           }
         },
@@ -202,7 +202,7 @@
           "rms_dbfs": -22.9,
           "ogg": {
             "path": "whoosh_v2.ogg",
-            "sha256": "ad1fca496251bcdff80c8ff2081cba84cb4f593b4d12ce762554a9a63c7a3d9d",
+            "sha256": "accfaf13526e2f35dcbd235b0a8bd31438231c74d65311e2f9d0ff469a201604",
             "bytes": 3122
           }
         },
@@ -212,7 +212,7 @@
           "rms_dbfs": -23.7,
           "ogg": {
             "path": "whoosh_v3.ogg",
-            "sha256": "2e6bad3e81f48c95e5c4d4df0b3ee87ebc04153771825b4c9eb5c47a98760e4a",
+            "sha256": "14f754bc9c4e6e3e8888a63020d9c72e2cfaea58dfc81d726c42b651069d0066",
             "bytes": 3084
           }
         }
@@ -237,7 +237,7 @@
           "rms_dbfs": -23.6,
           "ogg": {
             "path": "prism_v1.ogg",
-            "sha256": "a343bb9b58b1c5ffdacbc07f0c791085c9dab74dff2e5d97dfe64112a8049dbe",
+            "sha256": "834a78051280a1fc6879b5a98f45b474370330b7d172fa165dda7c39ecbe6c7b",
             "bytes": 7482
           }
         },
@@ -247,7 +247,7 @@
           "rms_dbfs": -23.7,
           "ogg": {
             "path": "prism_v2.ogg",
-            "sha256": "209b71a8a74146d37f7e5501cb232f28294ee95267fd7bafc82178eb21762902",
+            "sha256": "44948803d5ec2d4ce818f0bfa806f2c8bba4dde17c8dcf6f720bdee0a2246102",
             "bytes": 7406
           }
         },
@@ -257,12 +257,112 @@
           "rms_dbfs": -23.6,
           "ogg": {
             "path": "prism_v3.ogg",
-            "sha256": "4726a8fa9a3f2c3d27852eeeab2ecfc4f34d97c38a1da608e51cc1718ec018a4",
+            "sha256": "a929b4c0d95e28d6ec9e0e78d40ca4d7d34046fb0c0b332ea543abaadccc4bea",
             "bytes": 7607
           }
         }
       ],
       "recipe_sha": "73d66cda4191fa55",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 613,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "music-1": {
+      "category": "music",
+      "caption": null,
+      "loop": false,
+      "variants": [
+        {
+          "dur_s": 7.951,
+          "peak_dbfs": -11.3,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "music-1.ogg",
+            "sha256": "dc176fcca839908de5006a368a775028d38e47ddab889ab089666ad5d1f58b0c",
+            "bytes": 75998
+          }
+        }
+      ],
+      "recipe_sha": "b9bc7700439e4ec1",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 613,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "music-2": {
+      "category": "music",
+      "caption": null,
+      "loop": false,
+      "variants": [
+        {
+          "dur_s": 7.771,
+          "peak_dbfs": -10.7,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "music-2.ogg",
+            "sha256": "56ff56331a2345848f4e085e894075ec87ab5187a2586c1870b343f310018ed1",
+            "bytes": 74564
+          }
+        }
+      ],
+      "recipe_sha": "3b69fe543c443f1c",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 613,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "music-3": {
+      "category": "music",
+      "caption": null,
+      "loop": false,
+      "variants": [
+        {
+          "dur_s": 7.944,
+          "peak_dbfs": -11.0,
+          "rms_dbfs": -24.8,
+          "ogg": {
+            "path": "music-3.ogg",
+            "sha256": "5228ffa57ed20d4a0fd7ef604bafaa575dd8e957099b9cd926a181f08e1f5579",
+            "bytes": 73434
+          }
+        }
+      ],
+      "recipe_sha": "1cfca5e0d9787829",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 613,
+        "license": "MASAL-original (procedural, no third-party audio)",
+        "samples": []
+      }
+    },
+    "ambience-palace": {
+      "category": "ambience",
+      "caption": null,
+      "loop": true,
+      "variants": [
+        {
+          "dur_s": 6.6,
+          "peak_dbfs": -18.5,
+          "rms_dbfs": -30.0,
+          "ogg": {
+            "path": "ambience-palace.ogg",
+            "sha256": "8dad998d7968ce99c627bf542a0a05189f2ade044c37f59b66a5f9d25acf4b0f",
+            "bytes": 44914
+          }
+        }
+      ],
+      "recipe_sha": "99b204c248dce90d",
       "source": {
         "kind": "generated",
         "tool": "masal-sfx 0.1",

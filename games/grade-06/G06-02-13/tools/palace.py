@@ -102,6 +102,13 @@ for i in range(16):
  def p(r,t):return m.sin(a+t)*r,.017,-m.cos(a+t)*r
  for r,w,c in [(1.8,.137,teal),(6.95,.059,gold)]:
   face([p(r-.42,0),p(r,w),p(r+(.42 if r>4 else 1.5),0),p(r,-w)],c if i%2==0 else '506294')
+for i in range(16):
+ a=m.pi*i/8;k=1.2 if i%2==0 else .82
+ def s(r,t,y):return m.sin(a+t)*r,y,-m.cos(a+t)*r
+ face([s(0,0,.02),s(.46,-.19,.02),s(k,0,.02)],gold if i%2==0 else teal);face([s(0,0,.02),s(k,0,.02),s(.46,.19,.02)],bronze if i%2==0 else '1f6f88')
+for i in range(8):
+ a=m.pi*i/4+m.pi/8
+ face([(m.sin(a+t)*r,.021,-m.cos(a+t)*r) for r,t in [(1.05,0),(1.17,.07),(1.29,0),(1.17,-.07)]],light)
 for r in [1.41,1.51,3.45,6.2,6.33,7.58]:
  ring(0,0,[(.02,r,dark),(.02,r+.025,gold if r<2 or r>6.3 else '6194b8')],80)
 save('mosaic')
@@ -110,3 +117,14 @@ ring(0,0,[(0,0,dark),(0,.82,blue),(.15,.82,gold),(.24,.65,plum),(.28,0,blue)],12
 for x in [-1.95,1.95]:pillar(x,2.85,.48)
 band(1.92,2.8,.59,.12,.09,.14,gold);star(0,3.45,.19,.27,light)
 save('gallery')
+# Tur 2: ışığı kesen sütun ve ray üstünde kayan kristal ayağı.
+ring(0,0,[(0,0,dark),(0,.62,dark),(.14,.62,blue),(.2,.54,gold),(.3,.44,plum),(.42,.42,gold),(1.95,.36,[blue,'2b3868']),(2.03,.46,gold),(2.13,.46,plum),(2.3,.58,blue),(2.42,.6,gold),(2.46,.5,light),(2.46,0,plum)],10)
+for i in range(5):
+ a=(i*2+.5)*m.pi/5
+ jewel(.4*m.sin(a),1.62,.4*m.cos(a),.07,.17,mint)
+save('column')
+ring(0,0,[(0,0,dark),(0,.56,dark),(.1,.56,blue),(.15,.5,gold),(.24,.3,plum),(.42,.2,blue),(.5,.3,gold),(.58,.36,light),(.58,0,teal)],10)
+for i in range(4):
+ a=i*m.pi/2+m.pi/4
+ ring(.31*m.sin(a),.31*m.cos(a),[(.55,.06,gold),(.86,.03,light),(.98,0,mint)],5)
+save('stand')

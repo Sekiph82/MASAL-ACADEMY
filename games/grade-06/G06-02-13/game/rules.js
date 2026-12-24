@@ -1,156 +1,369 @@
 (() => {
  'use strict';
- const tasks=window.PALACE_TASKS;
- const LEVELS=tasks.map((q,i)=>({id:q.levelId,n:i+1,phase:q.phase==='guided_faded'?'partial':q.phase,count:i===5?3:i>=4?2:1}));
- const codes={ray:['E_RETURN','E_NORMAL','E_SURFACE','E_PATH','E_TARGET'],foil:['E_NO_REFLECTION','E_SCATTER','E_FAN'],lens:['E_CONVEX','E_BEND','E_SIZE'],paper:['E_SURFACE','E_ANGLE','E_NORMAL']};
- const repairs={E_RETURN:3,E_NORMAL:0,E_SURFACE:0,E_PATH:1,E_TARGET:1,E_NO_REFLECTION:2,E_SCATTER:2,E_FAN:2,E_CONVEX:5,E_BEND:5,E_SIZE:5,E_ANGLE:1};
- const ERROR_TO_LEVEL=Object.fromEntries(Object.entries(repairs).map(([k,i])=>[k,LEVELS[i].id]));
+ const tasks=window.PALACE_TASKS,O=window.PALACE_OPTICS;
+ const LEVELS=tasks.map((q,i)=>({id:q.levelId,n:i+1,phase:q.phase,count:q.items.length}));
+ const L=n=>LEVELS[n-1].id;
+ // Hata -> onu öğreten seviye. Bağımsız bölümlerde öğrenci gerçekten bu seviyeye döner.
+ const ERROR_TO_LEVEL={E_RETURN:L(5),E_NORMAL:L(2),E_SURFACE:L(2),E_PATH:L(2),E_ANGLE:L(2),E_RULE:L(2),
+  E_TARGET:L(3),E_BLOCK:L(3),E_EMPTY:L(3),E_SCATTER:L(4),E_NO_REFLECTION:L(4),E_IMAGE:L(4),
+  E_BEND:L(7),E_SIZE:L(7),E_FLIP:L(7),E_VIEW:L(7)};
+ const PIVOT=[0,-2.3],RAIL=5.4;
+ // Küçük folyo parçalarının yerel normalleri. Her parçada gelme açısı = yansıma açısı.
+ const FACETS=[6,-14,31,-3,20,-9,26,13,38],FOIL_LAMP=-45;
+ const foilNormals=rough=>FACETS.map(v=>v*rough/2);
+ const SIZES=['küçük','aynı','büyük'],FLIPS=['düz','ters'];
+ // Nitel görüntü: size 0 küçük, 1 aynı, 2 büyük. Çukurda "uzak", odağın epey ötesindeki tek örnek konumdur.
+ const image=(form,far)=>form>0?{size:0,flip:0,view:2,scale:far?.42:.6}:form<0?(far?{size:0,flip:1,view:0,scale:.56}:{size:2,flip:0,view:0,scale:1.45}):{size:1,flip:0,view:1,scale:1};
  const level=s=>LEVELS[s.li],phase=s=>level(s).id;
- function task(s){
-  const q=tasks[s.li],n=s.variant;
-  const pair=q.pairs?.[n];
-  const data=pair?{src:pair[0],gate:pair[1],start:0}:q.forms?{use:q.uses[n],form:q.forms[n]}:q.data?{angle:q.data[n],surface:n%2===1}:{};
-  return {...q,...data,id:q.id+'-'+(n+1)};
- }
- // Azimuth from the pivot to the emitter, clockwise from north.
- const reflect=(source,normal)=>2*normal-source;
- const image=(bend,far=false)=>bend<0?(far?-2:3-bend):3-bend;
  const event=(s,type,payload)=>s.events.push({type,payload:{levelId:phase(s),...payload}});
- function begin(s,repair=false){
-  const i=s.li;
-  s.variant=i<4?0:((s.seed%3+2)%3*2+s.ti+(i===5?3:2)*s.revision)%6;
+ const isIndep=s=>['independent','transfer','exam'].includes(level(s).phase)&&!s.ret;
+
+ const cache=new Map();
+ function build(key,z,flip){
+  if(cache.has(key))return cache.get(key);
+  const f=flip?-1:1,at=p=>[p[0]*f,p[1]];
+  const chain=[z.first];z.legs.forEach(([b,d])=>chain.push(O.go(chain[chain.length-1],b,d)));
+  const gem=at(chain.pop()),lamp=at(O.go(z.first,...z.lamp));
+  // Yuvalar soldan sağa numaralanır, çözüm sırası numaradan okunmaz.
+  const sockets=[...chain.map(at),...(z.decoys||[]).map(at)].map((p,k)=>({p,k})).sort((a,b)=>a.p[0]-b.p[0]);
+  const place=k=>sockets.findIndex(s=>s.k===k),nus={};
+  let back=z.lamp[0];
+  z.legs.forEach(([b],k)=>{const nu=O.wrap(back+O.wrap(b-back)/2);nus[place(k)]=f*nu;back=O.wrap(b+180);});
+  const out={lamp,gem,sockets:sockets.map(s=>s.p),pillars:(z.pillars||[]).map(p=>[...at(p),.42]),budget:chain.length,sol:{aim:place(0),set:nus}};
+  if(z.wrong){const i=place(z.wrong[0]);out.start={...nus,[i]:nus[i]+f*z.wrong[1]};out.bad=i;}
+  cache.set(key,out);return out;
+ }
+ function item(s,li=s.li,ti=s.ti,variant=s.variant){
+  const q=tasks[li],it=q.items[ti],n=it.pool.length,kind=it.kind||q.kind,data=it.pool[variant%n];
+  const o={id:q.id+String.fromCharCode(97+ti)+'-'+(variant+1),kind,phase:q.phase,name:q.name,goal:it.goal||q.goal,hint:q.hint,outcome:it.outcome||q.outcome,explain:q.explain};
+  if(kind==='catch')return {...o,src:data[0],nu:data[1],given:!!it.normal,claim:!!it.claim,measure:!!q.measure};
+  if(kind==='route'||kind==='fix')return {...o,...build(o.id,data,variant>=n)};
+  if(kind==='foil')return {...o,goal:data,want:it.want};
+  if(kind==='lab')return {...o,form:data,facts:it.facts};
+  if(kind==='lens')return {...o,name:data[0],goal:data[1],form:it.form,far:it.far};
+  if(kind==='draw')return {...o,angle:data,surface:it.surface};
+  return {...o,...data};
+ }
+ const variants=(li,ti)=>{const q=tasks[li],it=q.items[ti],n=it.pool.length;return ['route','fix'].includes(it.kind||q.kind)?n*2:n;};
+ const task=s=>item(s);
+ const FOIL_SLOTS=[{label:'Folyoda ne göreceksin?',options:['Net yüz','Seçilmeyen yüz','Ters duran yüz']},{label:'Yan yana gelen ışınlar',options:['paralel kalır','dağılır','söner']}];
+ const LENS_SLOTS=[{label:'Görüntünün boyu',options:['Küçük','Aynı','Büyük']},{label:'Görüntünün duruşu',options:['Düz','Ters']},{label:'Sığan alan, düz aynaya göre',options:['Dar','Aynı','Geniş']}];
+ // Ekrandaki seçim satırları: her satır {label, options, good, error}. Doğru cevap yalnız burada tutulur.
+ function slots(s){
   const q=task(s);
-  if(repair&&i<4)s.flip=!s.flip;
-  Object.assign(s,{step:i===0&&!repair?'intro':q.kind==='paper'?'exam':q.kind==='lens'?'bend':q.kind==='foil'?'crumple':q.lock?'trace':'turn',
-    mirror:q.start||0,trace:0,normal:-30,rough:0,fan:-5,bend:0,size:3,far:false,input:'',ref:'',touched:false,
-    probe:0,hint:i===0?3:i===6?0:i===1||repair?1:0,err:null,help:false,dirty:repair,repair});
+  if(s.step==='explain')return q.explain.slots;
+  if(s.step==='foil')return FOIL_SLOTS.map((r,i)=>({...r,good:s.rough?1:0,error:null}));
+  if(s.step==='lens'){const m=image(s.bend,q.far);return LENS_SLOTS.map((r,i)=>({...r,good:[m.size,m.flip,m.view][i],error:['E_SIZE','E_FLIP','E_VIEW'][i]}));}
+  if(s.step==='lab'){const m=image(q.form,s.far),k=s.far?2:0;return LENS_SLOTS.slice(0,2).map((r,i)=>({...r,key:k+i,good:[m.size,m.flip][i],error:['E_SIZE','E_FLIP'][i]}));}
+  if(s.step==='quiz')return q.slots;
+  return [];
+ }
+ const slotKey=(r,i)=>r.key??i;
+ // Seçenek sırası cevabı ele vermesin diye satır satır döner.
+ const order=(s,i)=>{const n=slots(s)[i].options.length,k=n===3&&['foil','quiz','explain'].includes(s.step)?(s.variant+i+s.li)%n:0;return Array.from({length:n},(_,j)=>(j+k)%n);};
+ const filled=s=>slots(s).every((r,i)=>s.pick[slotKey(r,i)]!=null);
+
+ function begin(s,keep=false){
+  const q0=tasks[s.li],n=variants(s.li,s.ti);
+  if(!keep)s.variant=((s.seed+s.visits[s.li]+s.ti-2+s.revision)%n+n)%n;
+  const q=task(s);
+  const step={catch:q.given?'trace':'reason',route:'build',fix:'build',foil:'crumple',lab:'lab',lens:'bend',draw:'draw',quiz:'quiz'}[q.kind];
+  Object.assign(s,{step:s.li===0&&s.ti===0&&!s.revision&&!s.ret&&s.visits[0]===1?'intro':step,
+   trace:0,normal:q.given?q.nu:q.nu>0?-30:30,touched:false,probe:0,measured:false,rough:1,bend:0,far:false,seen:[true,false],pick:{},input:'',
+   set:{},sel:null,aim:0,moved:null,ghost:null,miss:0,err:null,wrong:[],hint:s.li===0?3:s.li===8?0:q0.phase==='guided'?1:0,help:false,dirty:false});
+  if(q.kind==='route'){
+   if(q.sockets.length===q.budget)q.sockets.forEach((_,i)=>{s.set[i]=0;});
+   s.sel=q.sockets.length===1?0:null;
+  }
+  if(q.kind==='fix')Object.assign(s,{set:{...q.start},aim:q.sol.aim,ghost:shoot(s,q.start,q.sol.aim)});
  }
  function enter(s,i){
-  Object.assign(s,{li:i,ti:0,done:false,revision:0,flip:false,records:[],tainted:false});
+  s.visits[i]=(s.visits[i]||0)+1;
+  Object.assign(s,{li:i,ti:0,done:false,revision:0,records:[],tainted:false,results:[]});
   begin(s);event(s,'level_started',{phase:level(s).phase});
  }
  function init(seed=1){
-  const s={seed,events:[],history:[],board:[],mastery:{},unlocked:0,open:[],lastError:null};
+  const s={seed,events:[],history:[],board:[],lab:{},mastery:{},visits:{},unlocked:0,open:[],lastError:null,ret:null,recall:false};
   enter(s,0);return s;
  }
  function jumpTo(s,i){
   if(!LEVELS[i]||i>s.unlocked)return false;
-  s.events=[];enter(s,i);return true;
+  s.events=[];s.ret=null;enter(s,i);return true;
  }
- function setup(s){
-  const q=task(s),k=s.flip?-1:1;
-  if(q.src==null)return q;
-  return {...q,src:q.src*k,gate:q.gate*k};
+ // --- ışık
+ function sceneOf(s,set=s.set,aim=s.aim){
+  const q=task(s);
+  if(q.kind==='catch'){
+   const lamp=O.go(PIVOT,q.src,RAIL);
+   return {lamp,aim:O.bearing(lamp,PIVOT),mirrors:[{i:0,at:PIVOT,nu:q.nu}],pillars:[],gem:O.go(PIVOT,s.trace,RAIL),gemR:.56};
+  }
+  return {lamp:q.lamp,aim:O.bearing(q.lamp,q.sockets[aim]),pillars:q.pillars,gem:q.gem,gemR:.5,
+   mirrors:Object.keys(set).map(i=>({i:+i,at:q.sockets[i],nu:set[i]}))};
  }
- const ranges={turn:['mirror',-20,20,5],trace:['trace',-95,95,5],reason:['normal',-90,90,5],crumple:['rough',0,2,1],fan:['fan',-5,35,5],bend:['bend',-2,2,1],size:['size',1,5,1],gauge:['probe',0,90,5]};
- const nextStep={turn:'trace',trace:'reason',crumple:'fan',bend:'size'};
+ const shoot=(s,set,aim)=>O.trace(sceneOf(s,set,aim));
+ const result=s=>O.trace(sceneOf(s));
+
+ const ranges={trace:['trace',-85,85,5],reason:['normal',-85,85,5],crumple:['rough',0,2,1],bend:['bend',-1,1,1],gauge:['probe',0,85,5],draw:['trace',-85,85,5]};
+ const nextStep={reason:'trace',crumple:'foil',bend:'lens'};
  function actions(s){
   if(s.done)return [];
-  let ids=[];
-  const r=ranges[s.step];
-  if(r){
-   if(s[r[0]]>r[1])ids.push('left');
-   if(s[r[0]]<r[2])ids.push('right');
-   if(s.step==='gauge')ids.push('close');
-   else if(s.touched||['turn','bend','size','crumple'].includes(s.step))ids.push(nextStep[s.step]?'lock':'test');
-   if(['reason','trace','size','fan'].includes(s.step)&&!(s.li===0&&s.step==='trace'))ids.push('back');
-  }else if(s.step==='intro')ids=['wind'];
-  else if(s.step==='observe'){
-   ids=[s.err?'repair':'next'];
-   if(s.li===5)ids.push('distance');
-   if(task(s).kind==='ray')ids.push('measure');
-  }else if(s.step==='exam'){
-   if(s.input.length<2)ids.push(...Array.from({length:10},(_,i)=>'key-'+i));
-   if(s.input)ids.push('key-del');
-   ids.push('ref-normal','ref-surface');
-   if(s.input&&s.ref)ids.push('check');
+  const ids=[],q=task(s),r=ranges[s.step];
+  if(r){if(s[r[0]]>r[1])ids.push('left');if(s[r[0]]<r[2])ids.push('right');}
+  const pads=()=>slots(s).forEach((x,i)=>x.options.forEach((_,k)=>ids.push('c'+slotKey(x,i)+'-'+k)));
+  if(s.step==='intro')ids.push('wind');
+  else if(s.step==='reason'){if(s.touched)ids.push('lock');}
+  else if(s.step==='trace'){if(s.touched)ids.push('test');if(!q.given)ids.push('back');}
+  else if(s.step==='crumple'||s.step==='bend')ids.push('lock');
+  else if(s.step==='foil'||s.step==='lens'){pads();ids.push('back');if(filled(s))ids.push('test');}
+  else if(s.step==='build'){
+   if(s.sel!=null&&(s.moved==null||s.moved===s.sel)){if(s.set[s.sel]>-80)ids.push('left');if(s.set[s.sel]<80)ids.push('right');}
+   if(q.sockets.length>1)q.sockets.forEach((_,i)=>{
+    if(i!==s.sel&&(s.set[i]!=null||q.kind==='route'))ids.push('pick-'+i);
+    if(q.kind==='route'&&i!==s.aim)ids.push('aim-'+i);
+   });
+   if(s.moved!=null)ids.push('back');
+   if(Object.keys(s.set).length===q.budget)ids.push('test');
   }
-  if(!['observe','gauge'].includes(s.step)&&s.li>0&&s.li<6&&!s.help)ids.push('hint');
+  else if(s.step==='lab'){pads();ids.push('walk');if([0,1,2,3].every(k=>s.pick[k]!=null))ids.push('test');}
+  else if(s.step==='gauge')ids.push('close');
+  else if(s.step==='explain'||s.step==='quiz'){pads();if(filled(s))ids.push('check');}
+  else if(s.step==='draw'){
+   if(s.input.length<2)for(let i=0;i<10;i++)ids.push('key-'+i);
+   if(s.input)ids.push('key-del');
+   if(s.input&&s.touched)ids.push('check');
+  }
+  else if(s.step==='observe'){
+   if(s.err){
+    if(s.miss<3||!isIndep(s))ids.push('repair');
+    if(isIndep(s))ids.push('review');
+   }else ids.push(q.measure&&!s.measured?'measure':'next');
+   if(['lens','foil'].includes(q.kind)&&!s.err&&q.kind==='lens')ids.push('walk');
+  }
+  else if(s.step==='report'){if(s.results.some(r=>r.err)){ids.push('review');if(s.tries>0)ids.push('next');}else ids.push('next');}
+  if(['reason','trace','crumple','foil','build','lab','bend','lens'].includes(s.step)&&s.li>0&&!s.help)ids.push('hint');
   return [...ids.map(id=>({id,type:id.split('-')[0]})),{id:'listen',idle:true}];
  }
+ const near=(a,b,t=5)=>Math.abs(O.wrap(a-b))<=t;
+ // Her kritik adım: [ad, yanıt, hata kodu | null]
  function evidence(s){
-  const q=setup(s),diff=(a,b)=>Math.abs(a-b);
-  if(q.kind==='paper')return [['angle',s.input+'°',Number(s.input)===q.angle?null:Number(s.input)===90-q.angle?'E_SURFACE':'E_ANGLE'],['reference',s.ref,s.ref==='normal'?null:'E_NORMAL']];
-  if(q.kind==='lens')return [['shape',s.bend+' bend',Math.sign(s.bend)===Math.sign(q.form)?null:s.bend>0&&q.form<0?'E_CONVEX':'E_BEND'],
-    ['scale',s.size+' scale',s.size===image(s.bend)?null:s.bend>0&&s.size>3?'E_CONVEX':'E_SIZE']];
-  if(q.kind==='foil')return [['material',s.rough+' folds',s.rough===2?null:'E_SCATTER'],['spread',s.fan+'°',s.fan<0?'E_NO_REFLECTION':s.fan!==s.rough*10?'E_FAN':null]];
-  const ray=reflect(q.src,s.mirror);
-  const wrong=diff(s.trace,ray)>5;
-  return [['direction',s.trace+'°',!wrong?null:diff(s.trace,q.src)<=5?'E_RETURN':'E_PATH'],
-    ['reference',s.normal+'°',diff(s.normal,s.mirror)<=5?null:Math.abs(diff(s.normal,s.mirror)-90)<=5?'E_SURFACE':'E_NORMAL'],
-    ['gate',s.mirror+'°',ray===q.gate?null:'E_TARGET']];
+  const q=task(s);
+  if(s.step==='explain'||q.kind==='quiz')return slots(s).map((r,i)=>['slot'+i,r.options[s.pick[slotKey(r,i)]]??'',s.pick[slotKey(r,i)]===r.good?null:r.error]);
+  if(q.kind==='draw'){
+   const v=Number(s.input),bad=n=>n===90-q.angle?'E_SURFACE':'E_ANGLE';
+   return [['ray',s.trace+'°',s.trace===q.angle?null:s.trace===-q.angle?'E_RETURN':bad(s.trace)],['angle',s.input+'°',v===q.angle?null:bad(v)]];
+  }
+  if(q.kind==='catch'){
+   const out=O.reflect(q.src,q.nu),ev=[['catch',s.trace+'°',result(s).end==='gem'&&near(s.trace,out)?null:near(s.trace,q.src)?'E_RETURN':'E_PATH']];
+   if(!q.given)ev.unshift(['normal',s.normal+'°',near(s.normal,q.nu)?null:near(Math.abs(O.wrap(s.normal-q.nu)),90)?'E_SURFACE':'E_NORMAL']);
+   return ev;
+  }
+  if(q.kind==='route'||q.kind==='fix'){
+   const r=result(s),aimed=s.set[s.aim]!=null,code=r.end==='gem'?null:!aimed||!r.hits.length?'E_EMPTY':r.end==='lamp'?'E_RETURN':['pillar','back'].includes(r.end)?'E_BLOCK':'E_TARGET';
+   return [['route',Object.entries(s.set).map(([i,v])=>(+i+1)+':'+v+'°').join(' '),code]];
+  }
+  if(q.kind==='foil')return [['surface',['düz','az buruşuk','buruşuk'][s.rough],s.rough===q.want?null:q.want?'E_SCATTER':'E_IMAGE'],
+   ['image',FOIL_SLOTS[0].options[s.pick[0]],s.pick[0]===(s.rough?1:0)?null:'E_IMAGE'],
+   ['rays',FOIL_SLOTS[1].options[s.pick[1]],s.pick[1]===(s.rough?1:0)?null:s.pick[1]===2?'E_NO_REFLECTION':'E_SCATTER']];
+  if(q.kind==='lab')return [false,true].flatMap((far,d)=>{const m=image(q.form,far);return [['size'+d,SIZES[s.pick[d*2]],s.pick[d*2]===m.size?null:'E_SIZE'],['flip'+d,FLIPS[s.pick[d*2+1]],s.pick[d*2+1]===m.flip?null:'E_FLIP']];});
+  const m=image(s.bend,q.far);
+  return [['shape',['çukur','düz','tümsek'][s.bend+1],s.bend===q.form?null:'E_BEND'],['size',SIZES[s.pick[0]],s.pick[0]===m.size?null:'E_SIZE'],
+   ['flip',FLIPS[s.pick[1]],s.pick[1]===m.flip?null:'E_FLIP'],['view',LENS_SLOTS[2].options[s.pick[2]],s.pick[2]===m.view?null:'E_VIEW']];
+ }
+ function judge(s){
+  const q=task(s),ev=evidence(s),exp=s.step==='explain';
+  for(const [stepId,response,errorCode] of ev)event(s,'attempt',{taskId:q.id+(exp?'-Y':''),stepId,response,correct:!errorCode,errorCode,hintLevel:s.help?1:s.hint});
+  s.wrong=ev.map((e,i)=>e[2]?i:-1).filter(i=>i>=0);
+  s.err=ev.find(e=>e[2])?.[2]||null;
+  if(s.err){s.lastError={code:s.err,levelId:ERROR_TO_LEVEL[s.err],taskId:q.id};s.dirty=s.tainted=true;s.miss++;}
+  s.history.push({id:q.id+(exp?'-Y':''),kind:q.kind,err:s.err,help:s.help,values:ev.map(e=>String(e[1]))});
+  s.history=s.history.slice(-40);
  }
  function test(s){
-  const q=setup(s),ev=evidence(s);
-  for(const [stepId,response,errorCode] of ev)event(s,'attempt',{taskId:q.id+(s.flip?'-R':''),stepId,response,correct:!errorCode,errorCode,hintLevel:s.hint});
-  s.err=ev.find(x=>x[2])?.[2]||null;
+  const q=task(s);judge(s);
+  if(q.kind==='route'||q.kind==='fix')s.ghost=null;
+  if(q.kind==='lab'){if(!s.err)s.lab[q.form]={...s.pick};}
   s.step='observe';
-  if(s.err){
-   s.lastError={code:s.err,levelId:ERROR_TO_LEVEL[s.err],taskId:q.id};
-   s.dirty=s.tainted=true;
-  }
-  if(q.kind==='ray'){
-   const angle=Math.abs(q.src-s.mirror);
-   s.board.push({incoming:angle,outgoing:Math.abs(reflect(q.src,s.mirror)-s.mirror)});
-   s.board=s.board.slice(-5);
-  }
-  s.history.push({id:q.id,kind:q.kind,err:s.err,help:s.help,values:ev.map(e=>e[1]),observed:q.kind==='foil'?s.rough*10:q.kind==='lens'?image(s.bend):q.kind==='ray'?reflect(q.src,s.mirror):null});
-  s.history=s.history.slice(-30);
  }
+ function check(s){
+  const q=task(s);judge(s);
+  if(s.step==='explain'){if(!s.err)leave(s);return;}
+  // Sınav: sonuç söylenmeden sonraki soruya geçilir, çözümleme en sonda.
+  s.results.push({outcome:q.outcome,id:q.id,err:s.err});
+  record(s);
+  if(s.ti+1<level(s).count){s.ti++;begin(s);}else{s.step='report';s.err=null;}
+ }
+ const record=s=>s.records.push({id:task(s).id,clean:!s.dirty&&!s.help,independent:isIndep(s)&&!s.dirty&&!s.help&&!(level(s).phase==='exam'&&s.tries>0)});
  function finish(s){
+  if(s.ret){back(s);return;}
   const lv=level(s),q=task(s);
-  s.records.push({id:q.id,clean:!s.dirty&&!s.help,independent:s.li>=4&&!s.hint&&!s.dirty&&!s.help});
-  if(s.ti+1<lv.count){s.ti++;begin(s);return;}
-  const clean=s.records.filter(x=>x.independent).length;
-  if(s.li>=4&&!(lv.id in s.mastery))s.mastery[lv.id]=false;
-  if(s.li>=4&&!s.tainted&&clean===lv.count&&new Set(s.records.map(x=>x.id)).size>=2)s.mastery[lv.id]=true;
+  if(s.step!=='report')record(s);
+  if(s.ti+1<lv.count){s.ti++;s.revision=0;begin(s);return;}
+  if(q.explain){s.step='explain';s.pick={};s.err=null;s.wrong=[];return;}
+  leave(s);
+ }
+ function leave(s){
+  if(s.ret){back(s);return;}
+  const lv=level(s),clean=s.records.filter(x=>x.independent).length;
+  if(isIndep(s)&&!(lv.id in s.mastery))s.mastery[lv.id]=false;
+  if(isIndep(s)&&!s.tainted&&clean===lv.count&&new Set(s.records.map(x=>x.id)).size>=2)s.mastery[lv.id]=true;
   if(!s.open.includes(s.li))s.open.push(s.li);
   if(s.li===1)event(s,'tutorial_completed',{});
   event(s,'level_completed',{phase:lv.phase,tasksTotal:lv.count,tasksCorrect:s.records.filter(x=>x.clean).length,tasksIndependentCorrect:clean});
-  if(s.li===LEVELS.length-1){s.done=true;return;}
+  s.tries=0;
+  if(s.li===LEVELS.length-1){s.done=true;s.recall=false;return;}
   s.unlocked=Math.max(s.unlocked,s.li+1);enter(s,s.li+1);
  }
+ // Hatanın öğretildiği seviyeden tek görev çalışılır, sonra kalınan yere yeni düzenle dönülür.
+ function review(s){
+  const code=s.step==='report'?s.results.find(r=>r.err).err:s.err,id=ERROR_TO_LEVEL[code],li=LEVELS.findIndex(l=>l.id===id);
+  const keep={li:s.li,ti:s.ti,revision:s.revision,records:s.records,exam:s.step==='report',code};
+  s.ret=keep;s.li=li;s.visits[li]=(s.visits[li]||0)+1;
+  const q=tasks[li];
+  s.ti={E_SCATTER:1,E_NO_REFLECTION:1,E_BLOCK:1,E_EMPTY:1,E_VIEW:1,E_FLIP:2,E_SIZE:2,E_BEND:1}[code]||0;
+  s.revision=0;if(s.ti>=q.items.length)s.ti=0;
+  begin(s);event(s,'level_started',{phase:level(s).phase});
+ }
+ function back(s){
+  const r=s.ret;s.ret=null;s.li=r.li;
+  if(r.exam){const n=(s.tries||0)+1;enter(s,r.li);s.tries=n;s.tainted=true;return;}
+  s.ti=r.ti;s.revision=r.revision+1;s.records=r.records;s.tainted=true;begin(s);s.dirty=true;
+  event(s,'level_started',{phase:level(s).phase});
+ }
  function apply(s,a){
-  const id=a.id;s.events=[];
-  if(id==='listen')return;
-  if(id==='measure'){s.step='gauge';s.probe=0;return;}
-  if(id==='close'){s.step='observe';return;}
-  if(id==='wind'){s.step='trace';return;}
-  if(id==='hint'){s.help=s.tainted=true;s.hint=1;event(s,'hint_used',{taskId:task(s).id,hintLevel:1});return;}
-  if(id==='left'||id==='right'){
-   const [key,min,max,step]=ranges[s.step];s[key]=Math.max(min,Math.min(max,s[key]+step*(id==='right'?1:-1)));s.touched=true;
-  }else if(id==='lock'){s.step=nextStep[s.step];s.touched=false;}
-  else if(id==='back'){s.step={trace:'turn',reason:'trace',fan:'crumple',size:'bend'}[s.step];s.touched=true;}
-  else if(id==='test'||id==='check')test(s);
-  else if(id==='distance')s.far=!s.far;
-  else if(id==='repair'){s.revision++;begin(s,true);}
+  const id=a.id,q=s.done?null:task(s);s.events=[];
+  if(id==='listen'||!q)return;
+  const n=+id.split('-')[1];
+  if(id==='wind')s.step='trace';
+  else if(id==='hint'){s.help=s.tainted=true;event(s,'hint_used',{taskId:q.id,hintLevel:1});}
+  else if(id==='left'||id==='right'){
+   const d=id==='right'?1:-1;
+   if(s.step==='build'){s.set[s.sel]=Math.max(-80,Math.min(80,s.set[s.sel]+5*d));if(q.kind==='fix')s.moved=s.sel;}
+   else{const [key,min,max,inc]=ranges[s.step];s[key]=Math.max(min,Math.min(max,s[key]+inc*d));}
+   s.touched=true;
+  }
+  else if(id==='lock'){s.step=nextStep[s.step];s.touched=false;s.pick={};}
+  else if(id==='back'){
+   if(s.step==='build'){s.set={...q.start};s.moved=null;}
+   else s.step={trace:'reason',foil:'crumple',lens:'bend'}[s.step];
+   s.touched=true;
+  }
+  else if(id.startsWith('pick-')){
+   if(s.set[n]==null){
+    if(Object.keys(s.set).length>=q.budget){const drop=s.sel??+Object.keys(s.set)[0];delete s.set[drop];}
+    s.set[n]=0;
+   }
+   s.sel=n;
+  }
+  else if(id.startsWith('aim-'))s.aim=n;
+  else if(id==='test')test(s);
+  else if(id==='check')check(s);
+  else if(id==='measure'){s.step='gauge';s.probe=0;}
+  else if(id==='close'){
+   const real=Math.round(Math.abs(O.wrap(q.src-q.nu)));
+   event(s,'attempt',{taskId:q.id,stepId:'measure',response:s.probe+'°',correct:s.probe===real,errorCode:s.probe===real?null:'E_ANGLE',hintLevel:s.hint});
+   if(s.probe===real){s.board.push({incoming:s.probe,outgoing:s.probe});s.board=s.board.slice(-4);s.measured=true;s.step='observe';s.wrong=[];}
+   else{s.wrong=[0];s.dirty=s.tainted=true;}
+  }
+  else if(id==='walk'){s.far=!s.far;s.seen[+s.far]=true;}
+  else if(id==='repair'){
+   if(q.kind==='route'||q.kind==='fix'){s.ghost=result(s);s.step='build';s.err=null;s.wrong=[];}
+   else if(q.kind==='lab'){s.step='lab';for(const k of s.wrong)delete s.pick[k];s.far=s.wrong[0]>1;s.err=null;s.wrong=[];}
+   else{const d=s.miss;s.revision++;begin(s);s.dirty=true;s.miss=d;}
+  }
+  else if(id==='review')review(s);
   else if(id==='next')finish(s);
-  else if(id.startsWith('ref-'))s.ref=id.slice(4);
   else if(id.startsWith('key-'))s.input=id==='key-del'?s.input.slice(0,-1):s.input+id.slice(-1);
+  else if(/^c\d-/.test(id)){s.pick[+id[1]]=n;s.err=null;s.wrong=[];}
+  if(s.step==='gauge'&&(id==='left'||id==='right'))s.wrong=[];
  }
  function expected(s){
-  const q=setup(s);
+  const q=task(s);
+  const toward=(v,g)=>v<g?'right':'left',can=id=>actions(s).some(a=>a.id===id);
+  const choose=()=>{const rows=slots(s);for(const [i,r] of rows.entries()){const k=slotKey(r,i);if(s.pick[k]!==r.good)return 'c'+k+'-'+r.good;}return null;};
   if(s.step==='intro')return 'wind';
-  if(s.step==='gauge')return 'close';
-  if(s.step==='observe')return s.err?'repair':'next';
-  if(s.step==='exam'){
-   if(String(q.angle)!==s.input)return String(q.angle).startsWith(s.input)?'key-'+String(q.angle)[s.input.length]:'key-del';
-   return s.ref==='normal'?'check':'ref-normal';
+  if(s.step==='observe')return s.err?(can('repair')?'repair':'review'):q.measure&&!s.measured?'measure':'next';
+  if(s.step==='report')return can('review')?'review':'next';
+  if(s.step==='explain'||s.step==='quiz')return choose()||'check';
+  if(s.step==='foil'||s.step==='lens'){if(s.step==='foil'&&s.rough!==q.want||s.step==='lens'&&s.bend!==q.form)return 'back';return choose()||'test';}
+  if(s.step==='lab'){const c=choose();if(c)return c;return [0,1,2,3].every(k=>s.pick[k]===[image(q.form,false).size,image(q.form,false).flip,image(q.form,true).size,image(q.form,true).flip][k])?'test':'walk';}
+  if(s.step==='build'){
+   const {aim,set}=q.sol;
+   if(q.kind==='fix'){
+    if(s.moved!=null&&s.moved!==q.bad)return 'back';
+    if(s.set[q.bad]===set[q.bad])return 'test';
+    return s.sel!==q.bad?'pick-'+q.bad:toward(s.set[q.bad],set[q.bad]);
+   }
+   if(s.aim!==aim)return 'aim-'+aim;
+   const want=Object.keys(set).map(Number),extra=Object.keys(s.set).map(Number).find(i=>!want.includes(i));
+   const free=want.find(i=>s.set[i]==null);
+   if(free!=null){if(extra!=null&&Object.keys(s.set).length>=q.budget&&s.sel!==extra&&q.sockets.length>1)return 'pick-'+extra;return 'pick-'+free;}
+   const i=want.find(i=>s.set[i]!==set[i]);
+   if(i==null)return 'test';
+   return s.sel!==i?'pick-'+i:toward(s.set[i],set[i]);
   }
-  const r=ranges[s.step],v=s[r[0]],goal={turn:(q.src+q.gate)/2,trace:q.gate,reason:s.mirror,crumple:2,fan:20,bend:q.form,size:image(q.form)}[s.step];
-  if(v!==goal)return v<goal?'right':'left';
-  const confirm=nextStep[s.step]?'lock':'test';
-  return actions(s).some(a=>a.id===confirm)?confirm:'right';
+  if(s.step==='draw'){
+   if(s.trace!==q.angle)return toward(s.trace,q.angle);
+   const g=String(q.angle);if(s.input!==g)return g.startsWith(s.input)?'key-'+g[s.input.length]:'key-del';
+   return 'check';
+  }
+  const v=s[ranges[s.step][0]],goal={trace:O.reflect(q.src??0,q.nu??0),reason:q.nu,crumple:q.want,bend:q.form,gauge:Math.round(Math.abs(O.wrap(q.src-q.nu)))}[s.step];
+  if(v!==goal)return toward(v,goal);
+  const done={trace:'test',gauge:'close'}[s.step]||'lock';
+  return can(done)?done:can('right')?'right':'left';
  }
  function solve(state){
   const s=JSON.parse(JSON.stringify(state)),route=[];
-  while(!s.done&&route.length<400){const id=expected(s);if(!actions(s).some(x=>x.id===id))throw Error(s.step+' '+id);route.push(id);apply(s,{id});}
+  while(!s.done&&route.length<1500){const id=expected(s);if(!actions(s).some(x=>x.id===id))throw Error([phase(s),s.step,id].join(' '));route.push(id);apply(s,{id});}
   return route;
  }
- window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,codes,ranges,reflect,image,task:setup,evidence,init,actions,apply,phase,level,jumpTo,solve,expected,
-  step:s=>({kind:s.step}),stage:s=>level(s).phase,status:s=>s.done?'won':'playing',progress:s=>s.done?1:(s.li+s.ti/level(s).count)/LEVELS.length,
-  goodActions:s=>new Set([expected(s)]),tags(s,a){
-   if(a.idle||['hint','back','distance','repair','measure','close'].includes(a.id))return [];
+ // Çizim listesi. 3D sahne ve 2D yedek aynı listeyi çizer, sayı ile çizgi ayrışamaz.
+ function figure(s){
+  const f={lamp:null,mirrors:[],sockets:[],pillars:[],gem:null,rail:null,beam:null,lines:[],arcs:[],labels:[],lit:false};
+  if(s.done)return f;
+  const q=task(s),obs=['observe','gauge'].includes(s.step),gauge=s.step==='gauge';
+  if(q.kind==='foil'){
+   f.lamp=O.go([0,-1.75],FOIL_LAMP,5);
+   const side=O.dir(FOIL_LAMP+90),nus=foilNormals(s.rough);
+   f.foil=nus.map((nu,i)=>{
+    const k=(i-4)*.36,x=k/Math.abs(side[0]),at=[x,-1.75],a=O.reflect(FOIL_LAMP,nu);
+    return {from:O.go(at,FOIL_LAMP,4.4),at,nu,to:O.go(at,a,s.rough?4.6-Math.abs(i-4)*.25:5.4),out:a,dim:s.rough?.5:1};
+   });
+   f.lit=obs;return f;
+  }
+  if(!['catch','route','fix'].includes(q.kind))return f;
+  const sc=sceneOf(s),r=O.trace(sc);
+  f.lamp=sc.lamp;f.aim=sc.aim;f.gem=sc.gem;f.pillars=sc.pillars;f.lit=obs;
+  if(q.kind==='catch'){
+   f.sockets=[{at:PIVOT,i:0}];f.mirrors=[{at:PIVOT,nu:q.nu,i:0,sel:false,knob:false}];
+   f.rail={c:PIVOT,r:RAIL};
+   const v=(a,d)=>O.go(PIVOT,a,d);
+   if(s.step!=='intro'&&!obs)f.lines.push({a:sc.lamp,b:PIVOT,c:'aim'});
+   if(q.given||s.step!=='intro'&&(s.step!=='reason'||s.touched))f.lines.push({a:PIVOT,b:v(s.normal,3.3),c:q.given?'normal':'mine'});
+   if(q.claim)f.lines.push({a:PIVOT,b:v(q.src,RAIL),c:'claim'});
+   if(!obs&&s.step==='trace'&&s.touched)f.lines.push({a:PIVOT,b:v(s.trace,RAIL-.5),c:'ghost'});
+   if(obs&&!near(s.trace,O.reflect(q.src,q.nu)))f.lines.push({a:PIVOT,b:v(s.trace,RAIL-.5),c:'ghost'});
+   if(q.given&&!obs)f.arcs.push({at:PIVOT,from:q.nu,to:q.src,r:1.75,c:'gold',text:Math.round(Math.abs(O.wrap(q.src-q.nu)))+'°'});
+  }else{
+   f.sockets=q.sockets.map((at,i)=>({at,i}));
+   f.mirrors=Object.keys(s.set).map(i=>({at:q.sockets[i],nu:s.set[i],i:+i,sel:s.step==='build'&&s.sel===+i,knob:true}));
+   if(!obs)f.lines.push({a:q.lamp,b:q.sockets[s.aim],c:'aim'});
+   if(s.ghost&&!obs)s.ghost.points.slice(1).forEach((p,i)=>f.lines.push({a:s.ghost.points[i],b:p,c:'old'}));
+  }
+  if(obs){
+   f.beam=r.points;f.end=r.end;
+   for(const h of r.hits){
+    if(q.kind!=='catch'||!q.given)f.lines.push({a:h.at,b:O.go(h.at,h.nu,q.kind==='catch'?3.3:1.9),c:'normal'});
+    const text=q.measure&&!s.measured?null:Math.round(h.incoming)+'°',text2=text&&Math.round(h.outgoing)+'°',R0=q.kind==='catch'?1.75:1.15;
+    if(!gauge){f.arcs.push({at:h.at,from:h.nu,to:h.from,r:R0,c:'gold',text});f.arcs.push({at:h.at,from:h.nu,to:h.to,r:R0,c:'mint',text:text2});}
+   }
+   if(gauge)for(const k of [-1,1])f.lines.push({a:PIVOT,b:O.go(PIVOT,q.nu+k*s.probe,3.6),c:'arm'});
+  }
+  return f;
+ }
+ window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,PIVOT,RAIL,ranges,image,slots,slotKey,order,filled,task,item,variants,sceneOf,result,evidence,figure,foilNormals,FOIL_LAMP,init,actions,apply,phase,level,jumpTo,solve,expected,isIndep,
+  step:s=>({kind:s.step}),stage:s=>level(s).phase,status:s=>s.done?'won':'playing',progress:s=>s.done?1:((s.ret?s.ret.li:s.li)+(s.ret?0:s.ti/level(s).count))/LEVELS.length,
+  goodActions:s=>s.done?new Set():new Set([expected(s)]),tags(s,a){
+   if(s.done||a.idle||['hint','back','walk','repair','measure','review','next'].includes(a.id))return [];
    const ok=['check','test'].includes(a.id)?evidence(s).every(e=>!e[2]):a.id===expected(s);
    return ['K'+(Number(task(s).outcome.slice(-2))-16)+':'+(ok?'follow':'violate')];
   }};

@@ -4,7 +4,7 @@
   "tagline": "Işığı bükmeden yolunu değiştir",
   "knowledgeGoal": "Yansıyan ışığın yolunu çiz ve ölçümle açıkla.",
   "genre": "deney",
-  "minutes": 8,
+  "minutes": 20,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
@@ -19,7 +19,7 @@
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "i18n": {
     "locales": [
       "tr"

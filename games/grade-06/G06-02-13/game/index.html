@@ -5,6 +5,7 @@
 <title data-i18n="title"></title>
 <link rel="stylesheet" href="style-pack/entry.css" data-ga-style><link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./assets/three/three.module.js"}}</script>
+<link rel="modulepreload" href="view3d.js"><link rel="modulepreload" href="assets/three/three.module.js"><link rel="modulepreload" href="assets/three/three.core.js">
 </head>
 <body>
 <div id="loading" role="status"><span>✦</span>Aynalar Sarayı hazırlanıyor…</div>
@@ -12,22 +13,33 @@
  <svg viewBox="0 0 56 56" aria-hidden="true"><path fill="#ffcb76" d="m28 0 7 13 13-5-4 14 12 6-12 7 4 13-13-4-7 12-7-12-13 4 4-13-12-7 12-6L8 8l13 5Z"/><path fill="#193251" d="M28 9 42 28 28 47 14 28Z"/><path fill="#72efe1" d="M28 16 37 28 28 40 19 28Z"/></svg>
  <h1 data-ga-copy="title" data-i18n="title"></h1>
  <div id="trail"></div>
- <button id="center" data-i18n="center"></button><button id="listen" data-ga-action="listen" data-i18n="listen"></button><button id="mute" aria-pressed="false"></button>
+ <button id="center" data-i18n="center"></button><button id="listen" data-ga-action="listen" data-i18n="listen"></button><button id="settings" data-i18n="settings" aria-expanded="false" aria-controls="mixer"></button><button id="mute" aria-pressed="false"></button>
 </header>
+<div id="mixer" role="dialog" aria-label="Ses ayarı" hidden>
+ <label>Müzik ve ortam<input id="vol-music" type="range" min="0" max="100" step="10" value="50"></label>
+ <label>Efektler<input id="vol-sfx" type="range" min="0" max="100" step="10" value="100"></label>
+ <button id="mixer-close">Kapat</button>
+</div>
 <main>
- <section id="world" data-ga-world data-ga-art-stage>
-  <canvas id="ink" role="img" aria-label="Işık düzeneği"></canvas>
-  <div id="legend"></div>
- </section>
- <section id="paper" hidden></section>
+ <div id="stage">
+  <section id="world" data-ga-world data-ga-art-stage>
+   <canvas id="ink" role="img" aria-label="Saray salonu ve ışık düzeneği"></canvas>
+   <div id="legend"></div>
+   <div id="slate" hidden></div>
+  </section>
+  <section id="paper" hidden></section>
+  <div id="controls"></div>
+ </div>
  <aside>
   <div id="phase"></div><h2 id="name"></h2>
   <p id="goal" data-ga-goal></p>
+  <div id="picks" hidden></div>
   <div id="card"><strong id="caption"></strong><p id="feedback" data-ga-feedback role="status"></p></div>
-  <div id="controls"></div>
+  <div id="help" hidden></div>
+  <div id="notebook" hidden></div>
   <div id="sound" aria-live="polite" data-masal-caption></div>
  </aside>
 </main>
 <script src="ga-kernel.js"></script><script src="masal-bridge.js"></script><script src="masal-audio.js"></script>
-<script src="content-v9.js"></script><script src="rules.js"></script><script src="i18n.js"></script><script src="main.js"></script>
+<script src="content-v9.js"></script><script src="optics.js"></script><script src="rules.js"></script><script src="i18n.js"></script><script src="main.js"></script>
 </body></html>
