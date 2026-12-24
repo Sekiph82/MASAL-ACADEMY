@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-01-13" data-ga-flow="off">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" data-ga-art-stage aria-hidden="true"></div>
+<main id="app">
+ <section id="side">
+  <div id="tools"><button id="mute" type="button" aria-pressed="false"></button><button id="listen" type="button"></button><button id="map" type="button" aria-expanded="false"></button><button id="fx" type="button" aria-pressed="false"></button><button id="full" type="button"></button></div>
+  <div id="say" data-ga-panel>
+   <h1 id="name"></h1>
+   <p id="goal" data-ga-goal></p>
+   <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
+  </div>
+  <div id="work"></div>
+  <div id="hero" aria-hidden="true"></div>
+ </section>
+ <section id="field" data-ga-world>
+  <div id="strip" role="group"><p id="ask"></p></div>
+  <div id="board"><div id="cells"></div></div>
+ </section>
+ <nav id="levels" hidden></nav>
+ <section id="end" hidden></section>
+</main>
+<div id="caption" data-masal-caption aria-live="polite" class="sr"></div>
+<p id="load" data-i18n="load"></p>
+<script src="assets/engine/phaser.min.js"></script>
+<script src="ga-kernel.js"></script><script src="masal-bridge.js"></script><script src="masal-audio.js"></script>
+<script src="rules.js"></script><script src="i18n.js"></script><script src="view.js"></script><script src="main.js"></script>
+</body></html>

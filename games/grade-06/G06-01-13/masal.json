@@ -1,0 +1,127 @@
+{
+  "id": "G06-01-13",
+  "subjectId": "MAT",
+  "title": "Kristal Madeni",
+  "topic": "Örüntüler",
+  "entry": "games/G06-01-13/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "MAT.6.2.2 (TYMM Matematik 2026-2027 s.83): 'Sayı ve şekil örüntülerinin kuralını bulur ve yorumlar.' Kural sözle ve işlemle anlatılır; harfli genel terim MAT.6.2.3 oyununa (Robot Kodları) bırakıldı. Çarpma kurallı örüntü proje seviye planından gelir; öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-MAT-7"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-13-L01",
+      "title": "Işıyan Damar",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_RULE",
+        "E_STEP",
+        "E_START",
+        "E_SKIP",
+        "E_REVERSE",
+        "E_LOOSE",
+        "E_MULT",
+        "E_FIRST_DIFF"
+      ]
+    },
+    {
+      "levelId": "G06-01-13-L02",
+      "title": "Şekiller ve Katlar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_RULE",
+        "E_STEP",
+        "E_START",
+        "E_SKIP",
+        "E_REVERSE",
+        "E_LOOSE",
+        "E_MULT",
+        "E_FIRST_DIFF"
+      ]
+    },
+    {
+      "levelId": "G06-01-13-L03",
+      "title": "Kendi Lambanla",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_RULE",
+        "E_STEP",
+        "E_START",
+        "E_SKIP",
+        "E_REVERSE",
+        "E_LOOSE",
+        "E_MULT",
+        "E_FIRST_DIFF"
+      ]
+    },
+    {
+      "levelId": "G06-01-13-L04",
+      "title": "Derin Sondaj",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_JUMPS",
+        "E_PROPORTION",
+        "E_NO_START",
+        "E_CALC"
+      ]
+    },
+    {
+      "levelId": "G06-01-13-L05",
+      "title": "Tünel Kalasları",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-7"
+      ],
+      "errorCodes": [
+        "E_JUMPS",
+        "E_PROPORTION",
+        "E_NO_START",
+        "E_CALC"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_RULE": "G06-01-13-L01",
+    "E_STEP": "G06-01-13-L01",
+    "E_START": "G06-01-13-L01",
+    "E_SKIP": "G06-01-13-L01",
+    "E_REVERSE": "G06-01-13-L01",
+    "E_LOOSE": "G06-01-13-L01",
+    "E_MULT": "G06-01-13-L02",
+    "E_FIRST_DIFF": "G06-01-13-L02",
+    "E_JUMPS": "G06-01-13-L04",
+    "E_PROPORTION": "G06-01-13-L04",
+    "E_NO_START": "G06-01-13-L04",
+    "E_CALC": "G06-01-13-L04"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "plain / ga-kernel.js",
+      "flat-vector (yazı tipi, renk değişkenleri)",
+      "ga validate",
+      "phaserjs/examples 2053b039d78d13e71168b3be589287e5631adfe7: games/match 3 (MatchFinder.js, Board.js, Gem.js, Preloader.js uyarlaması, MIT, © Phaser Studio Inc.)",
+      "Phaser 4.3.0 phaser.min.js (MIT)"
+    ],
+    "customCodeRationale": "Eşleşme kuralı (örüntüyü sürdüren komşular), lamba ayarı, sondaj ve tünel upstream'de yok. Örnek oyunun görseli, sesi ve yazı tipi kullanılmadı."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "OFL-1.1"
+  ]
+}

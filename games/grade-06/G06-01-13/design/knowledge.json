@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "goal": "Sayı ve şekil örüntüsünün kuralını bul, sürdür, uzaktaki terimi kuralla hesapla ve yeni durumda yorumla.",
+  "learner": "6. sınıf",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Örüntünün kuralı bütün komşu terim çiftlerine uyar.",
+      "misconception": "Yalnız ilk farka bakmak; ekleme yerine çarpmak",
+      "mechanic": "Lamba kuralla ayarlanır; ışık uymayan aralıkta söner.",
+      "boundary": "exact",
+      "source": "TYMM Matematik 2026-2027 s.83 (MAT.6.2.2)",
+      "misconceptionSource": "docs/GAME_CATALOG.json ve design/GDD.md",
+      "verification": "tests/unit/games/G06-01-13.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Bir sonraki terim, kural önceki terime uygulanarak bulunur.",
+      "misconception": "Aynı adımla başka yerden başlayan dizi; terim atlamak; ters sıra",
+      "mechanic": "Tahtada üç komşu ancak dizinin sırasıyla damar olur.",
+      "boundary": "exact",
+      "source": "TYMM Matematik 2026-2027 s.83 (MAT.6.2.2)",
+      "misconceptionSource": "docs/GAME_CATALOG.json ve design/GDD.md",
+      "verification": "tests/unit/games/G06-01-13.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "k. terime ilk terimden k−1 adımla varılır.",
+      "misconception": "k adım saymak; terim sırasını ilk terimle çarpmak",
+      "mechanic": "Matkap sayı doğrusunda adım adım iner ve terimin sırasını gösterir.",
+      "boundary": "exact",
+      "source": "TYMM Matematik 2026-2027 s.83 (MAT.6.2.2)",
+      "misconceptionSource": "docs/GAME_CATALOG.json ve design/GDD.md",
+      "verification": "tests/unit/games/G06-01-13.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Kural yeni bir durumda da nicelik bulmaya yarar.",
+      "misconception": "Ortak kenarı iki kez saymak",
+      "mechanic": "Hazırlanan kalaslarla tünel gerçekten kurulur; eksik ve artan görünür.",
+      "boundary": "exact",
+      "source": "TYMM Matematik 2026-2027 s.83 (MAT.6.2.2)",
+      "misconceptionSource": "docs/GAME_CATALOG.json ve design/GDD.md",
+      "verification": "tests/unit/games/G06-01-13.test.ts"
+    }
+  ]
+}

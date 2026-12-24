@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-01-13-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "Işıyan Damar"
+      ],
+      "goal": "Işıyan Damar",
+      "minutes": 2
+    },
+    {
+      "id": "G06-01-13-L02",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "Şekiller ve Katlar"
+      ],
+      "goal": "Şekiller ve Katlar",
+      "minutes": 2
+    },
+    {
+      "id": "G06-01-13-L03",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2"
+      ],
+      "newConcepts": [
+        "Kendi Lambanla"
+      ],
+      "goal": "Kendi Lambanla",
+      "minutes": 2
+    },
+    {
+      "id": "G06-01-13-L04",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "Derin Sondaj"
+      ],
+      "goal": "Derin Sondaj",
+      "minutes": 2
+    },
+    {
+      "id": "G06-01-13-L05",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K4"
+      ],
+      "newConcepts": [
+        "Tünel Kalasları"
+      ],
+      "goal": "Tünel Kalasları",
+      "minutes": 2
+    }
+  ]
+}
