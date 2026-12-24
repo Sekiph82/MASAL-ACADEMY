@@ -1,13 +1,13 @@
-# Batıyor mu? · Erken inceleme
+# Batıyor mu? · Eğlence kontrol listesi (v2)
 
-| Soru | Tasarım karşılığı ve sınanacak nokta |
+| Soru | Karşılık ve kalan risk |
 |---|---|
-| İlk dakika oynanır mı? | Kütük ve terazi açılışta etkin. Karakter ilk adımı bir cümleyle açıklar. Gerçek ilk dakika süresi ölçülmedi. |
-| Her 30 saniyede karar var mı? | Taşan seviyeyi okuma, oranı kurma, damga, kıyas ve yükseklik kararları ardışık. İlk iki dokunuş gösterim. Ritmi öğrenciyle ölçmek gerekir. |
-| Doğru eylemin etkisi görünür mü? | Kefe, dolan silindir, suya giren cisim, kayıt işareti, Ada ve kutlama. |
-| Yanlış merak uyandırır mı? | Batacağı düşünülen ağır elma yüzebilir. Bayrak dipte, halka yüzeyde kalır. Gerekçe sayısal. Eğlence gözlemi bekliyor. |
-| Yeniden oynama değişir mi? | İki bağımsız örneğin sırası değişebilir. Aynı altı deney sürer. Yeni ölçüm havuzu ve gecikmeli test açık. |
-| Yaşa uygun mu? | Gerçek ölçü aletleri, kısa hitap ve bilimsel görevler. 12 yaş tepkisi ölçülmedi. |
-| Rastgele dokunma ustalık verir mi? | Açık sayı, birim, kıyas ve bayrak ayrı. Yanlış veya yardım alınmış örnek bağımsız sayılmaz. Dilim ustalık vermez. |
-| 3D gerekli mi? | Ölçümde tam batma ile serbest denge arasındaki fark, gerçek yükseklik ve yanlış bayrağın yeri görülebilir. Hassas okuma için ayrıca düz ölçek var. |
-| Sonraki kapı | Bağımsız oynanış ve pedagojik inceleme, gerçek tablette erişim, ısı ve kalıcılık deneyi. G6 ve G7 açık. |
+| İlk dakika oynanır mı? | Tek dokunuşla kütük vince gider, ikinci karar öğrencinin kendi iddiası. Süre öğrenciyle ölçülmedi. |
+| Bırakma ânında gerilim var mı? | Bayrak ölçümden önce dikilir. Yanlışsa devrilir, Ada tepki verir. |
+| Her deney aynı mı? | Hayır. Ölçme, ters problem, dondurma, düz çizim, sınav ve gövde tasarımı farklı eylemlerdir. L04 tam döngüyü yeniden kullanır. |
+| Doğru eylemin etkisi görünür mü? | Kol dengelenir, su yükselir, şamandıraya parça iner. |
+| Yanlış merak uyandırır mı? | Kapsül ters yöne kaçar, kil top batar, gövde su alır. Neden sayıyla açıklanır. |
+| Yeniden oynanır mı? | Tohum, havuzdan başka örnek seçer. Bitince serbest tank açılır. Havuz küçük. |
+| Rastgele dokunma ustalık verir mi? | Birim testinde 40 rastgele oyunda 0. |
+| 3D gerekli mi? | Denge, su yüksekliği, batan pay ve oyuk doğrudan görülür. |
+| Açık | Gerçek öğrencinin eğlencesi, ritmi ve sıkıldığı yer bilinmiyor. |

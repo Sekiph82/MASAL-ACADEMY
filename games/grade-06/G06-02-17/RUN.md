@@ -6,7 +6,7 @@ Depo kökünde kurulu bağımlılıklarla aşağıdaki komutu çalıştır. Tara
 node vendor/game-anything/harness/cli/ga.mjs serve games/grade-06/G06-02-17
 ```
 
-Kamerayı tek parmakla çevir, iki parmakla yaklaş. Cismi kefeye, ardından taşırma kabına taşı. Eylem etiketleri de aynı işi görür. Ölçümü deftere yaz. İşlem sırasına ve birim damgasına dokunabilirsin. Karşılaştırma aracına bir ölçü bağla. İşareti ayarla. Bayrağı yerleştirip bırak. Bağımsız çalıştırmada parametresiz adres kaydı sürdürür. ?seed=1 temiz test oturumu, ?view=2d teknik yedektir.
+Kamerayı tek parmakla çevir, iki parmakla yaklaş. Önce bayrağını dik, sonra ölç. Cismi kefeye ve suya sürükleyebilir ya da üstündeki düğmeyi kullanabilirsin. Ağırlıklara dokunarak teraziyi dengele. Bağımsız çalıştırmada parametresiz adres kaydı sürdürür. ?seed=1 temiz test oturumu, ?view=2d teknik yedektir.
 
 ## Denetim
 

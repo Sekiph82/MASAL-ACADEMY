@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "goal": "Ölçülen kütle ve hacimden yoğunluğu bul, sudaki konumu tahmin et ve dene.",
+  "goal": "Bir cismin kütlesini ve hacmini ölçüp yoğunluğunu bul, suda nerede duracağını kanıtla.",
   "learner": "6. sınıf",
   "rules": [
     {
       "id": "K1",
       "kind": "skill",
-      "statement": "Cisim tam batınca taşan su hacmi cismin hacmidir.",
-      "misconception": "Yüzen cismi serbest bırakıp kısmi hacmi okumak",
-      "mechanic": "Batır ve ölçeği oku.",
+      "statement": "Tam batan cismin yer değiştirdiği suyun hacmi, cismin hacmine eşittir.",
+      "misconception": "Son okumayı cismin hacmi sanmak",
+      "mechanic": "Cismi batır, taşan suyu ya da son − ilk farkını oku.",
       "boundary": "exact",
-      "source": "TYMM Fen s.132,134–135 FB.6.5.3–4",
+      "source": "TYMM Fen s.132, 134–136 FB.6.5.3–6",
       "misconceptionSource": "GDD §7",
       "verification": "tests/unit/games/G06-02-17.test.ts"
     },
@@ -19,9 +19,9 @@
       "kind": "skill",
       "statement": "Yoğunluk birim hacmin kütlesidir.",
       "misconception": "Hacmi kütleye bölmek",
-      "mechanic": "Ölçüleri sırala ve birimi tak.",
+      "mechanic": "Terazide dengeyi kur, ölçüleri kesre yerleştir ve böl.",
       "boundary": "exact",
-      "source": "TYMM Fen s.132,134–135 FB.6.5.3–4",
+      "source": "TYMM Fen s.132, 134–136 FB.6.5.3–6",
       "misconceptionSource": "GDD §7",
       "verification": "tests/unit/games/G06-02-17.test.ts"
     },
@@ -30,9 +30,9 @@
       "kind": "skill",
       "statement": "Cismin ortalama yoğunluğu suyla kıyaslandığında denge konumunu gösterir.",
       "misconception": "Ağır olan her zaman batar.",
-      "mechanic": "Bayrağı dik, bırak ve gözle.",
+      "mechanic": "Önce iddia bayrağını dik, ölç, bayrağı kanıt kartıyla eşleştir, kıskacı aç.",
       "boundary": "exact",
-      "source": "TYMM Fen s.132,134–135 FB.6.5.3–4",
+      "source": "TYMM Fen s.132, 134–136 FB.6.5.3–6",
       "misconceptionSource": "GDD §7",
       "verification": "tests/unit/games/G06-02-17.test.ts"
     }

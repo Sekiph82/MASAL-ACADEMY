@@ -1,10 +1,10 @@
 {
   "id": "g06-02-17",
   "title": "Batıyor mu?",
-  "tagline": "Kıyı laboratuvarında suyun sırrını çöz",
-  "knowledgeGoal": "Ölçülen kütle ve hacimden yoğunluğu bul, sudaki konumu tahmin et ve dene.",
+  "tagline": "Liman fenerini kurmak için suyun sırrını çöz",
+  "knowledgeGoal": "Bir cismin kütlesini ve hacmini ölçüp yoğunluğunu bul, suda nerede duracağını kanıtla.",
   "genre": "deney",
-  "minutes": 9,
+  "minutes": 15,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
@@ -19,7 +19,7 @@
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "i18n": {
     "locales": [
       "tr"
@@ -28,34 +28,34 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "weigh"
+    "firstAction": "pick"
   },
   "firstlook": {
     "tr": {
       "about": [
-        "kütük"
+        "kütü"
       ],
       "goal": [
-        "su"
+        "şamandıra"
       ],
       "firstAction": [
-        "teraziye koy"
+        "eline al"
       ],
       "confirmed": [
-        "tartıldı"
+        "elinde"
       ],
       "nextAction": [
-        "tam batır"
+        "bayrağı dik"
       ]
     }
   },
   "anim": {
     "cases": [
       {
-        "id": "weigh-log",
+        "id": "pick-log",
         "seed": 1,
         "prefix": [],
-        "action": "weigh"
+        "action": "pick"
       }
     ]
   },
@@ -64,11 +64,11 @@
     "staging": {
       "cases": [
         {
-          "id": "weigh",
+          "id": "pick",
           "actor": "keeper",
           "seed": 1,
           "prefix": [],
-          "action": "weigh"
+          "action": "pick"
         }
       ]
     }

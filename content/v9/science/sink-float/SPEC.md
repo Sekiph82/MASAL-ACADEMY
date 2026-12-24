@@ -1,43 +1,53 @@
-# Batıyor mu? • L01 deney şartnamesi
+# Batıyor mu? • Deney şartnamesi (v2)
 
-Aşama 1, 19.12.2026. Altı özgün görev, bir seviye. Tam içerik hattı ve öğretmen onayı bekliyor. Bulgu kaynağı [TYMM Fen Bilimleri programı](https://tymm.meb.gov.tr/assets/pdf/fen-bilimleri-dersi_20260902_111309_119.pdf). 2026–2027 eşlemesi curriculum/grade-06/outcomes/FEN.json içinde. Yerel PDF ile aynı SHA-256 değeri a56aab9c648f8293341be3f70c0b49e644ecb1d56be9fcaa200d6419bf1eeb97. Sayfalar basılı numaralardır. Soru veya metin kullanım izni sonucuna varılmadı. PDF kopyalanmadı.
+24.12.2026. Yedi seviye, 19 özgün görev ve varyant. Öğretmen onayı bekliyor. Dayanak [TYMM Fen Bilimleri programı](https://tymm.meb.gov.tr/assets/pdf/fen-bilimleri-dersi_20260902_111309_119.pdf), 2026–2027. Yerel PDF SHA-256 a56aab9c648f8293341be3f70c0b49e644ecb1d56be9fcaa200d6419bf1eeb97. Sayfalar basılı numaralardır. PDF ve soru kopyalanmadı.
 
-## 1. Beşinci ünite · Maddenin Ayırt Edici Özellikleri
+## 1. Seviye haritası
 
-Ünite s.131, 32 ders saati. Aşağıdakiler s.132 bileşenlerinin özeti ve s.134–136 uygulama bağlantısıdır.
+Çıktı bileşenleri s.132, uygulamaları s.134–136 içindedir.
 
-| Kod ve defter | Bileşenler | L01 sınırı |
-|---|---|---|
-| FB.6.5.3 · G6-FEN-26 | a veriden veya ön bilgiden önerme, b verili ve verisiz iddiaları kıyaslama, c hesap ve tahmin, ç tahmini denetleme | SF-01…06 hesap ve bayrak, SF-04 iddiayı sınama. s.134–135 eşit kollu terazi, g, dereceli silindir, cm³, taşırma veya son−ilk ve oran. Farklı miktarda aynı saf madde ve kapsamlı tablo analizi sonraki içerik. |
-| FB.6.5.4 · G6-FEN-27 | a hipotez kurup sınama, b desteklenen hipotezle yeni durumu açıklama | s.135 suya bırakılan çözünmeyen katıların konumları. SF-02 eşit kütle, SF-03 askıda, SF-04 karşı örnek, SF-05/06 yeni tahmin. Açık uçlu gerekçeyi öğretmen ayrıca değerlendirir. |
-| FB.6.5.5 · G6-FEN-28 | a katı ve sıvı suyu niteleme, b yoğunluk verisi toplama ve kayıt, c canlılara etkisini yorumlama | s.135–136 SF-06 kısa bağ. Buz ve suyun verisini karşılaştırıp yüzey buzunu görür. Öğrenci yorumu ve ayrıntılı deney bu dilimde puanlanmaz. |
-| FB.6.5.6 · G6-FEN-29 | a model önerme, b kanıtla yenileme | s.136 yüzen taka önerisi. Hazır oyuncağı denemek model üretimi kanıtı sağlamaz. Manifestte yok. İleride gövdeyi tasarla, dene ve kanıtla yenile. |
+| Seviye | Faz | Kod ve sayfa | Öğrenci ne yapar | Görevler |
+|---|---|---|---|---|
+| L01 Kıyı deneyleri | model | FB.6.5.3 a–ç, s.134–135 · FB.6.5.4, s.135 | Önermesini bayrakla söyler, ölçer, hesaplar, önermesini denetler. Taşırma kabı ve son − ilk farkı. Aynı çamdan iki parça ile aynı yoğunluk. | SF-01, SF-01B, SF-02 |
+| L02 Kapsül ve silgi | partial | FB.6.5.4 a–b, s.135 | Hacmi sabit kapsüle kum koyarak askıda kalma koşulunu üretir. Silgide yöntemi yardımsıza yakın uygular. | SF-03, SF-04 |
+| L03 Göl buzu | guided | FB.6.5.5 a–c, s.135–136 | Çizgisi işaretli bardağı dondurur, buzun çizgiyi aştığını görür, yoğunluğu bulur, gölün yüzeyden donmasının canlılara etkisini yorumlar. | SF-05 |
+| L04 Tek başına | independent | FB.6.5.3, FB.6.5.4 | Havuzdan iki farklı örnek. Yanlış veya ipuçlu örnek yerine başka görev gelir. | IN-A…D |
+| L05 Başka sular | transfer | FB.6.5.3, FB.6.5.4 s.135 su ve zeytinyağı | Müze, mutfak, havuz ve parkur bağlamı. Çizimden okuma. | TR-A…D |
+| L06 Liman izni | exam | FB.6.5.3, FB.6.5.4 | İki sade görev. İpucu ve ara sonuç yok. | EX-A…D |
+| L07 Kil taka | partial | FB.6.5.6 a–b, s.136 | Kili eksiltmeden gövde yapar, sınar, 20 g yük alınca kanıta göre yeniden tasarlar. | SF-06 |
 
-Temel kabuller s.132 ve ön değerlendirme s.133, kütle ve hacim kavramlarını ve özellikle kütlenin nasıl ölçüldüğünü ön öğrenme sayar. Bunları belirli bir önceki sınıfa atfetmez. Hacim ölçüm tekniği için aynı varsayım yapılmaz. s.134 araçlar ve birimler yeniden tanıtılır. Dolayısıyla ilk görevde tam batırma ve taşan su ayrıca gösterilir. Kıskaç etkisinin sıfırlandığı, kabın çıkışa kadar dolu olduğu ve suyun tamamının toplandığı idealleştirilmiş düzenek kullanılır.
+Taka bu oyunda kalır. Program s.136 etkinliği taşınacak yükü teknenin şekli ve hacmiyle ilişkilendirir. Kaldırma kuvveti adı ve hesabı s.135 sınırına uyularak kullanılmaz. Taka, yoğunluk öğretildikten sonra son seviyedir.
 
-## 2. Çakışma ve yasak mekanikler
+## 2. Yaklaşık yoğunluk değerleri
 
-| Katalogda aday | 2026 program haritası | Bu oyunda sınır |
-|---|---|---|
-| G06-02-15 Atom Atölyesi | FB.6.5.1 ve 6, tanecik modeli | Tanecik düzenleme, ısıtıp aralığı değiştirme, genleşme ve büzülme yok. Gelecekte tekne tasarımı makroskobik olacak. |
-| G06-02-16 Buz Krallığı | FB.6.5.2 ve 5 | Hâl değişimi grafiği, enerji yönü, erime/donma/kaynama noktası ölçümü yok. Yalnız gölün yüzeyindeki buzun konumu ve yaşam bağlantısı var. |
-| G06-02-17 Batıyor mu? | FB.6.5.3–6 aday kapsam | Ölçüm, oran, suda yükseklik ve gözlemi kıyaslama ana mekaniktir. |
+Oyundaki kütle ve hacimler kolay bölünen, bu aralıklara uygun özgün verilerdir. Gerçek örnek türe, neme ve markaya göre değişir.
 
-docs/GAME_CATALOG.json genel aday mekaniklerini verir. Ayrıntılı kodlar docs/GAME_CURRICULUM_MAP_2026.md içindeki tablodandır. Katalogdaki 60/20 ve 80/40 örnekleri zorunlu veri değildir. docs/level-plans/GAME_LEVELS.json içindeki 23 aday satır ve 180 görev bütçesi tamamlanma sayılmaz. L01 bu dilime özgü birleşik prototiptir.
+| Madde | Oyunda g/cm³ | Yaklaşık gerçek değer | Kaynak durumu |
+|---|---:|---|---|
+| Çam | 0,5 | 0,5–0,65 (kuru, türe göre) | [Solids – Densities](https://engineeringtoolbox.com/density-solids-d_1265.html), [Randolph College laboratuvar tablosu](https://physics.randolphcollege.edu/lab/116lab/buoyancy/densities.htm) |
+| Cam misket | 2,5 | 2,4–2,8 | Solids – Densities |
+| Silgi | 1,3 | Kauçuk 1,1–1,2, PVC 1,36–1,42 | Solids – Densities. Silgiye özgü değer bulunamadı, iki yaygın malzemenin arası alındı. |
+| Buz | 0,92 | 0,917 (0 °C) | Solids – Densities |
+| Zeytinyağı | 0,92 | 0,915–0,918 | Arama özetindeki yoğunluk tabloları |
+| Elma | 0,8 | Yüzer, içinde hava boşluğu var | Kaynaklı sayı bulunamadı. Öğretmen doğrulamalı. |
+| Kil | 1,5 | Sudan yoğun | Kaynaklı sayı bulunamadı. Öğretmen doğrulamalı. |
+| Kapsül, ölçer, duba, mühür, K–N | veri | Tasarlanmış veya kurgusal cisim | Gerçek madde iddiası yok. |
 
-s.135 kaldırma kuvveti özellikle dışarıda bırakılır. Kuvvet hesabı, basınç ve Arşimet bağıntısı oyuna alınmaz. Su ve zeytinyağı tabakası açıkça uygundur, bu tek seviyede uygulanmadı. Tuzlu su oranı bu bölümde doğrulanmadı, ayrı zenginleştirme olarak kapsam dışıdır.
+Değerler 24.12.2026 tarihli web araması özetinden alındı, tablolar tek tek açılıp denetlenmedi.
 
-## 3. Görev sözleşmesi
+## 3. Kabuller
 
-tasks.json içinde act eylem sırası, obj GLB adı ve does görevin ayırt edici işlevidir. Tüm görevlerde m gramla, v cm³ ile, d g/cm³ ile verilir. Kaynak özgün simülasyondur. Bir meyvenin bütün örneklerine genelleme yapılamaz. Her işlem için beklenen cevap, yardım, hata ve onarım GDD §5–7 ile birlikte okunur. Hatasız bağımsız iki kayıt yalnız oturum gözlemidir. Sınav, izinli MEB sorusu ve gecikmeli yeniden ölçüm yoktur.
+Su 1 g/cm³ alınır. Cisimler suda çözünmez, kapalı cisimler su almaz, hacim ölçerken cisim tam batırılır. Eşit yoğunlukta cisim suyun içinde durgun bırakılır. Silindir çizgileri 10 cm³ aralıklıdır, bütün okumalar çizgiye denk gelir. Yüzen cismin batan payı yoğunluğuyla, taka gövdesinin payı kendi şekliyle hesaplanır.
 
-| Kimlik | Koşul | Doğrulanacak ilişki |
-|---|---|---|
-| SF-01 | Taşan hacmi göster | 60/120 = 0,5 < 1 → yüzer |
-| SF-02 | Kütleyi sabit tut | 60/30 = 2 > 1 → batar |
-| SF-03 | Kapalı dengeli oyuncak | 80/80 = 1 → askıda |
-| SF-04 | Ağır olan batar iddiası | 120/150 = 0,8 < 1 → yüzer |
-| SF-05 | Sebze örneği | 88/80 = 1,1 > 1 → batar |
-| SF-06 | Erime ihmal edilen göl buzu | 92/100 = 0,92 < 1 → yüzer |
+## 4. Çakışma sınırı
 
-Yerel olarak önce python -B validate.py, ardından python -B build.py çalışır. İkincisi doğrulanmış veriyi game/content-v9.js içine üretir. Varyant ve görev değişikliğinde oyun birim testi de yenilenir.
+| Komşu aday | Bu oyunda yok |
+|---|---|
+| G06-02-15 Atom Atölyesi (FB.6.5.1) | Tanecik düzenleme, ısıtınca aralık değişimi. Yoğunluk küpündeki noktalar tanecik değil, 0,1 g işaretidir. |
+| G06-02-16 Buz Krallığı (FB.6.5.2, 5) | Hâl değişimi grafiği, enerji yönü, erime ve kaynama noktası. |
+
+Tuzlu su, basınç ve kuvvet hesabı kapsam dışıdır. docs/level-plans/GAME_LEVELS.json içindeki 23 aday satır ve 180 görev bütçesi tamamlanmış sayılmaz.
+
+## 5. Görev sözleşmesi
+
+tasks.json alanları validate.py içinde denetlenir: d = m ÷ v, sonuç suyla kıyastan gelir, kütle 50, 20, 10, 5, 2 g ağırlıklarla kurulabilir, havuz görevleri birbirinden sonuç ve ölçüm yöntemiyle ayrılır. Sıra: `python -B validate.py`, `python -B build.py`, ardından oyunun birim testi. İzinli MEB sorusu ve gecikmeli ölçüm yoktur. Hiçbir görev MEB sorusu olarak sunulmaz.

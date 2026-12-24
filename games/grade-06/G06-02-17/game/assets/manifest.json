@@ -20,24 +20,6 @@
       }
     },
     {
-      "path": "models/carrot.glb",
-      "kind": "model",
-      "source": {
-        "kind": "reuse",
-        "url": "https://opengameart.org/content/food-kit",
-        "author": "Kenney",
-        "license": "CC0-1.0",
-        "licenseText": "Food Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 26-06-2024 01:23\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
-        "at": "2026-12-19T00:00:00Z",
-        "sha256": "5f1b007439f3b527fbb4d167237931b7054366ff18845a88b95eb7bee718d6f7",
-        "kit": "food-kit",
-        "file": "https://opengameart.org/sites/default/files/kenney_food-kit.zip",
-        "packSha256": "cdad90853682499b94c9fda2f87678b24bfd8f3264e0ed323f6b6a27fd7c6f6f",
-        "originalSha256": "621949f7fb7947a810a3f6adca7d6166c8f7ef5a1016737cd0d245d12d60ab4e",
-        "member": "Models/GLB format/carrot.glb"
-      }
-    },
-    {
       "path": "models/tree-log-small.glb",
       "kind": "model",
       "source": {
@@ -53,24 +35,6 @@
         "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
         "originalSha256": "5b416addc4cb01d9d6ad30ec282606a8fefb018043d3253d5e42c1e353aab3c8",
         "member": "Models/GLB format/tree-log-small.glb"
-      }
-    },
-    {
-      "path": "models/resource-stone.glb",
-      "kind": "model",
-      "source": {
-        "kind": "reuse",
-        "url": "https://opengameart.org/content/survival-kit",
-        "author": "Kenney",
-        "license": "CC0-1.0",
-        "licenseText": "Survival Kit (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 03-04-2024 14:59\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
-        "at": "2026-12-19T00:00:00Z",
-        "sha256": "d8ac68f1505c4ffb48d58548bca3b9e1732bfa9028f18b90daea1155d242aea8",
-        "kit": "survival-kit",
-        "file": "https://opengameart.org/sites/default/files/kenney_survival-kit.zip",
-        "packSha256": "c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e",
-        "originalSha256": "c0ad4ecc890f99dc7c62da067824e31de0f0515de4437e73d8690136bd06e3c0",
-        "member": "Models/GLB format/resource-stone.glb"
       }
     },
     {
@@ -182,24 +146,6 @@
       }
     },
     {
-      "path": "models/boat-tug-a.glb",
-      "kind": "model",
-      "source": {
-        "kind": "reuse",
-        "url": "https://opengameart.org/content/watercraft-kit",
-        "author": "Kenney",
-        "license": "CC0-1.0",
-        "licenseText": "Watercraft Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 17-04-2024 13:39\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
-        "at": "2026-12-19T00:00:00Z",
-        "sha256": "41027feee4739aa893e0c1387a8fbdcc61ae2514719eccdf78c0311e7dc7aa60",
-        "kit": "watercraft-kit",
-        "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
-        "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
-        "originalSha256": "02bae14474daa601658692fb7737fc7b7547a869412590243e08e883b8ba3985",
-        "member": "Models/GLB format/boat-tug-a.glb"
-      }
-    },
-    {
       "path": "models/buoy.glb",
       "kind": "model",
       "source": {
@@ -269,24 +215,6 @@
         "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
         "originalSha256": "4fa4a12535983be876098841c2114bfd755a590b0db84251f44a96cbd224bfe5",
         "member": "Models/GLTF format/platform_beach.glb"
-      }
-    },
-    {
-      "path": "models/rock_largeB.glb",
-      "kind": "model",
-      "source": {
-        "kind": "reuse",
-        "url": "https://opengameart.org/content/nature-kit",
-        "author": "Kenney",
-        "license": "CC0-1.0",
-        "licenseText": "Nature Kit (2.1)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 29-04-2020 01:02\r\n\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tThis content is free to use in personal, educational and commercial projects.\r\r\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\r\n\r\n\t\t\t------------------------------\r\n\r\n\tDonate:   http://support.kenney.nl\r\n\tRequest:  http://request.kenney.nl\r\n\tPatreon:  http://patreon.com/kenney/\r\n\r\n\tFollow on Twitter for updates:\r\n\thttp://twitter.com/KenneyNL",
-        "at": "2026-12-19T00:00:00Z",
-        "sha256": "a12f8c3affa550fe46a262d34c802cc8999f611097097788f9ae4dc1c9e1cb83",
-        "kit": "nature-kit",
-        "file": "https://opengameart.org/sites/default/files/Nature%20Kit%20%282.1%29.zip",
-        "packSha256": "fa7974a0d342bfe63c38664ba9f8ec1a4aab8ea25f099bdc56870e33588c4d9d",
-        "originalSha256": "caa8b025833d4dabf6d98fe2e96cf2fbd886693ac990df0db75f9d827194374b",
-        "member": "Models/GLTF format/rock_largeB.glb"
       }
     },
     {
@@ -446,6 +374,330 @@
       }
     },
     {
+      "path": "audio/select_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "select",
+        "recipeSha": "d6b7a69c2a9e3010",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "9a9c33c364024a4ed52300c495b4935007d6860ea877269523cf15e344b17af0"
+      }
+    },
+    {
+      "path": "audio/select_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "select",
+        "recipeSha": "d6b7a69c2a9e3010",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "52273d6550a641741cced17eade0cd4177cc2eebc5eb5a8e23c7a126221a8f1e"
+      }
+    },
+    {
+      "path": "audio/select_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "select",
+        "recipeSha": "d6b7a69c2a9e3010",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "0debc43fe89b4d7b39a9b6b2c21af2f8de0ad1fd7b57cb47ceaf7706259d576f"
+      }
+    },
+    {
+      "path": "audio/correct_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "correct",
+        "recipeSha": "3f57e780a77ff987",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "c7739c3a7d6dbf93245b4d491e62d83836487be96528f774bac34d3208514c8f"
+      }
+    },
+    {
+      "path": "audio/correct_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "correct",
+        "recipeSha": "3f57e780a77ff987",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "342f7dd3cddb8e3ccf4b4b058223bbd944313e5b8e546f30b85a076172c34bdd"
+      }
+    },
+    {
+      "path": "audio/try-again.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "try-again",
+        "recipeSha": "442906b21f044e35",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "f5ea7d2720e43e5397e25855294ef9a109c5ebd258afc033cd7ec1f446b8c236"
+      }
+    },
+    {
+      "path": "audio/level-complete.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "tools/skills/masal-sfx/presets/core.json",
+        "recipeName": "level-complete",
+        "recipeSha": "f29dc340c89d90f6",
+        "recipeFileSha256": "beef62b14520476b065a0ec78f6873ded719692e375e2de85a06b6076a2efb95",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "4a54585a5cf34a92afc77b29200098cd534b682d04ce5ea981b0d73f7eb79533"
+      }
+    },
+    {
+      "path": "audio/splash_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "splash",
+        "recipeSha": "df37e2ebfe04ba6f",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "5ec157916a4acb1de25811d4ae77bf365bbb887d9ea567e4d6a27078d58c7e8d"
+      }
+    },
+    {
+      "path": "audio/splash_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "splash",
+        "recipeSha": "df37e2ebfe04ba6f",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "89ea08a7cb7907c6abfa1daaf05afdf90cba194220423edb426265a52511f823"
+      }
+    },
+    {
+      "path": "audio/splash_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "splash",
+        "recipeSha": "df37e2ebfe04ba6f",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "84ec2813320151545d2238f47ddea83bf5bce7a7d13d5f2dd88314847c60757a"
+      }
+    },
+    {
+      "path": "audio/pour_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "pour",
+        "recipeSha": "5ddd0911eeaf2479",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "cbd3a5c876fc2122f5df556571b0e6c69e66dc09980441990fb88176f166bd22"
+      }
+    },
+    {
+      "path": "audio/pour_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "pour",
+        "recipeSha": "5ddd0911eeaf2479",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "10cc6d66957d35a88a48c852571370be2bbc510737bc3cd8fc0adb4fd1fbd103"
+      }
+    },
+    {
+      "path": "audio/pour_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "pour",
+        "recipeSha": "5ddd0911eeaf2479",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "9b99dcf512a507e6435b25ae1b322e0e66b9983032c174e1746e9a9038541e56"
+      }
+    },
+    {
+      "path": "audio/clink_v1.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "clink",
+        "recipeSha": "d21c7b3bcfc9e5b7",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "b43ddf0916dd80c2ba13ca5a258e36a44e5bfd6e51a22ed8e761ace4ffe8f87d"
+      }
+    },
+    {
+      "path": "audio/clink_v2.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "clink",
+        "recipeSha": "d21c7b3bcfc9e5b7",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "ed39cae904963936594b1bb47b723c16295326ee6e5c5c022c38a7eb6b29475c"
+      }
+    },
+    {
+      "path": "audio/clink_v3.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "clink",
+        "recipeSha": "d21c7b3bcfc9e5b7",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "2ec1da9646ebd1fe25c37c419a00b9b353aab6b5ef8935be5157b8d4fdc1752a"
+      }
+    },
+    {
+      "path": "audio/shore.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "shore",
+        "recipeSha": "b0a92ab8b15fa51b",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "b3329181ec80a62bce461badb300f5036df80fd9add4c52c2deb3049e96eff53"
+      }
+    },
+    {
+      "path": "audio/harbor.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": "masal-sfx 0.1",
+        "seed": 1,
+        "recipe": "audio/recipes.json",
+        "recipeName": "harbor",
+        "recipeSha": "b96ba4e4ae2f3e97",
+        "recipeFileSha256": "51a2a5958e00aad9c3e12d2fe52cfb9149848ef872c491f64234bb0a0a3d632c",
+        "author": "MASAL Academy",
+        "license": "MASAL-original",
+        "licenseText": "MASAL-original (procedural, no third-party audio)",
+        "at": "2026-12-24T00:00:00Z",
+        "sha256": "5cdcf413b4c61d0b20921525cf21e1837c4971741a4d9c6bcf47e52a3f17d4dc"
+      }
+    },
+    {
       "path": "models.js",
       "kind": "code",
       "source": {
@@ -454,7 +706,7 @@
         "license": "CC0-1.0",
         "author": "Kenney",
         "at": "2026-12-19T00:00:00Z",
-        "sha256": "660fb202adae97dfa39c4db9a1fa965a870612adfc541137f4448e8681f61079",
+        "sha256": "2d66c06ce4991d145ab6218ab7a035e0b9beca7c695dbfd7e9ca94f913b698fe",
         "derivation": "Base64 of the listed GLBs, for offline Workbox."
       }
     }

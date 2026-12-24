@@ -1,167 +1,23 @@
+ilk düğme 132 500.828125 yükleniyor → 128 500.828125 3d
 sm-x810-landscape { masalGame: 'G06-02-17', gaFlow: 'off', view: '3d' }
-01-tank {
-  calls: 121,
-  peak: 121,
-  triangles: 35110,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-02-scale {
-  calls: 108,
-  peak: 121,
-  triangles: 35110,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-03-volume {
-  calls: 111,
-  peak: 121,
-  triangles: 35110,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-04-density {
-  calls: 121,
-  peak: 121,
-  triangles: 35110,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-05-flag {
-  calls: 123,
-  peak: 123,
-  triangles: 35466,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-06-wrong {
-  calls: 124,
-  peak: 124,
-  triangles: 36170,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-07-cheer {
-  calls: 123,
-  peak: 124,
-  triangles: 36170,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-08-lake {
-  calls: 124,
-  peak: 125,
-  triangles: 36170,
-  firstFrameMs: 1087,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-sm-x810-landscape offline finish OK
+çalan ses kaynağı 2
+SF-01/claim → {"flag":"sink","why":"mass"}
+SF-01/read → E_READ
+SF-01/density → E_DIVIDE_ORDER
+SF-01/verdict → E_MASS_ONLY
+SF-03/tune → E_TUNE
+SF-06/shape → E_SHAPE
+sm-x810-landscape dokunuş 198 ustalık G06-02-17-L04 G06-02-17-L05 G06-02-17-L06 {"calls":129,"peak":129,"triangles":59660,"firstFrameMs":1006,"bakeMs":25,"yaw":0,"zoom":1,"pitch":0.3,"models":14,"y":null}
+ilk düğme 123 326 yükleniyor → 119 326 3d
 compact { masalGame: 'G06-02-17', gaFlow: 'off', view: '3d' }
-01-tank {
-  calls: 123,
-  peak: 123,
-  triangles: 35310,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-02-scale {
-  calls: 111,
-  peak: 123,
-  triangles: 35310,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-03-volume {
-  calls: 114,
-  peak: 123,
-  triangles: 35310,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-04-density {
-  calls: 123,
-  peak: 123,
-  triangles: 35310,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-05-flag {
-  calls: 125,
-  peak: 125,
-  triangles: 35666,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-06-wrong {
-  calls: 126,
-  peak: 126,
-  triangles: 36370,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-07-cheer {
-  calls: 125,
-  peak: 126,
-  triangles: 36370,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-08-lake {
-  calls: 126,
-  peak: 126,
-  triangles: 36370,
-  firstFrameMs: 1863,
-  yaw: 0.23,
-  zoom: 1,
-  pitch: 0.63,
-  models: 18
-}
-compact offline finish OK
+çalan ses kaynağı 2
+SF-01/claim → {"flag":"sink","why":"mass"}
+SF-01/read → E_READ
+SF-01/density → E_DIVIDE_ORDER
+SF-01/verdict → E_MASS_ONLY
+SF-03/tune → E_TUNE
+SF-06/shape → E_SHAPE
+compact dokunuş 198 ustalık G06-02-17-L04 G06-02-17-L05 G06-02-17-L06 {"calls":130,"peak":130,"triangles":59980,"firstFrameMs":407,"bakeMs":29,"yaw":0,"zoom":1,"pitch":0.3,"models":14,"y":null}
 THREE.WebGLRenderer: THREE.WebGLRenderer: Error creating WebGL context.
 fallback {
   masalGame: 'G06-02-17',
@@ -169,4 +25,4 @@ fallback {
   view: '2d',
   reason: 'Error: THREE.WebGLRenderer: Error creating WebGL context.'
 }
-WebGL disabled: won
+WebGL kapalı, 2D yedek: won

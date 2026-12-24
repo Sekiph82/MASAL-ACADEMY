@@ -6,102 +6,204 @@ import { gamesDir, root, loadRules } from '../helpers/game-rules';
 
 const id = 'G06-02-17', R = loadRules(id);
 const path = join(gamesDir, id);
-const json = (p:string) => JSON.parse(readFileSync(join(path,p),'utf8'));
-const manifest = json('masal.json');
-const tasks = JSON.parse(readFileSync(join(root,'content/v9/science/sink-float/tasks.json'),'utf8')).tasks;
-function doSteps(s:any, ids:string[]) {
-  for (const id of ids) {
-    const a = R.actions(s).find((x:any) => x.id===id);
-    expect(a,id).toBeTruthy();
-    R.apply(s,a);
+const json = (p: string) => JSON.parse(readFileSync(join(path, p), 'utf8'));
+const manifest = json('masal.json'), tr = json('game/i18n/tr.json');
+const tasks = JSON.parse(readFileSync(join(root, 'content/v9/science/sink-float/tasks.json'), 'utf8')).tasks;
+const L = (n: number) => `${id}-L0${n}`;
+function doSteps(s: any, ids: string[]) {
+  for (const k of ids) {
+    const a = R.actions(s).find((x: any) => x.id === k);
+    expect(a, `${k} @ ${s.step}`).toBeTruthy();
+    R.apply(s, a);
   }
   return s;
 }
-function reach(step:string, ti=0) {
-  const s = R.init(1);
+/** Doğru yoldan ilerleyip istenen görev ve adımda durur. */
+function reach(taskId: string, step: string, s = R.init(1)) {
   for (const a of R.solve(s)) {
-    if (s.step===step && s.ti===ti) return s;
-    doSteps(s,[a]);
+    if (!s.port && R.task(s).id === taskId && s.step === step) return s;
+    doSteps(s, [a]);
   }
-  throw Error(step);
+  throw Error(`${taskId} ${step}`);
 }
-describe('Batıyor mu? • kıyı deneyleri',()=>{
-  it('uses the original six tasks, the measured quotient and all three equilibrium positions',()=>{
-    expect(new Set(tasks.map((q:any)=>q.obj)).size).toBe(6);
-    tasks.forEach((q:any,ti:number)=>{
-      expect(R.task({...R.init(1),ti})).toEqual(q);
-      expect(R.density(q.m,q.v)).toBe(q.d);
-      expect(R.position(q.m,q.v)).toBe(q.result);
+const open = (i: number, seed = 1) => { const s = R.init(seed); R.jumpTo(s, i); return s; };
+function finishLevel(s: any) { const out: any[] = []; while (!s.port) { doSteps(s, [[...R.goodActions(s)][0] as string]); out.push(...s.events); } return out; }
+
+describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
+  it('her görevde yoğunluk = kütle ÷ hacim ve konum suyla kıyastan gelir', () => {
+    for (const q of tasks) {
+      expect(R.density(q.m, q.v), q.id).toBeCloseTo(q.d, 10);
+      expect(R.position(q.m, q.v), q.id).toBe(q.result);
       expect(q.rights).toBe('original');
-    });
-    expect(R.position(999,1000)).toBe('float');
-    expect(R.position(1,1)).toBe('stay');
-    expect(R.position(1001,1000)).toBe('sink');
-    expect(()=>R.density(10,0)).toThrow();
-    expect(()=>R.density(NaN,8)).toThrow();
+    }
+    expect(R.position(999, 1000)).toBe('float');
+    expect(R.position(1, 1)).toBe('stay');
+    expect(R.position(1001, 1000)).toBe('sink');
+    expect(() => R.density(10, 0)).toThrow();
+    expect(() => R.density(NaN, 8)).toThrow();
   });
-  it('saves deterministic routes, including reversed independent order, with one idle action',()=>{
-    for(const seed of [1,2,7,42]){
-      const s=R.init(seed), route=R.solve(s);
+  it('aynı madde aynı yoğunluktadır; buzun kütlesi donunca değişmez', () => {
+    const by = Object.fromEntries(tasks.map((q: any) => [q.id, q]));
+    expect(by['SF-01B'].d).toBe(by['SF-01'].d);
+    expect(by['SF-01B'].m * 2).toBe(by['SF-01'].m);
+    expect(by['IN-B'].d).toBe(by['SF-04'].d); // iki silgi, aynı madde
+    expect(by['SF-05'].m).toBe(92); expect(by['SF-05'].v).toBe(100);
+  });
+  it('tohumla belirlenimci, tek boşta eylemli ve baştan sona çözülebilir', () => {
+    for (const seed of [1, 2, 7, 42]) {
+      const s = R.init(seed), route = R.solve(s);
       expect(route).toEqual(R.solve(R.init(seed)));
-      for(const k of route){
-        const legal=R.actions(s);
-        expect(legal.filter((a:any)=>a.idle)).toHaveLength(1);
-        doSteps(s,[k]);
+      let last = 0;
+      for (const k of route) {
+        expect(R.actions(s).filter((a: any) => a.idle)).toHaveLength(1);
+        doSteps(s, [k]);
+        expect(R.progress(s)).toBeGreaterThanOrEqual(last - 1e-9); last = R.progress(s);
       }
       expect(R.status(s)).toBe('won');
       expect(R.progress(s)).toBe(1);
-      expect(new Set(s.records.map((r:any)=>r.id)).size).toBe(6);
-      expect(s.events[0].payload.tasksIndependentCorrect).toBe(2);
+      expect(Object.keys(s.mastery).sort()).toEqual([L(4), L(5), L(6)]);
+      expect(s.parts).toHaveLength(7);
+      expect(new Set(s.records.map((r: any) => r.id)).size).toBe(s.records.length);
     }
   });
-  const probes:Record<string,string[]> = {
-    E_MASS_ONLY:['compare','use-m'], E_SIZE_ONLY:['compare','use-v'],
-    E_READ:['read','key-9','check'], E_DIVIDE_ORDER:['divide','flip','check'],
-    E_UNIT:['divide','key-0','key-,','key-5','check'],
-    E_CALC:['divide','unit','unit','key-2','check'],
-    E_COMPARE:['relate','check'], E_PREDICT:['flag','flag-sink','release']
+  it('ölçüm yokken iddia ister, iddia yanlışsa cezalandırmaz ve ustalığı etkilemez', () => {
+    const s = doSteps(R.init(1), ['pick']);
+    expect(s.step).toBe('claim');
+    doSteps(s, ['flag-sink']); expect(s.step).toBe('claim');
+    doSteps(s, ['why-mass']);
+    expect(s.claim).toEqual({ flag: 'sink', why: 'mass' });
+    expect(s.err).toBeNull(); expect(s.dirty).toBe(false);
+    expect(s.events.filter((e: any) => e.type === 'attempt')).toHaveLength(0);
+    doSteps(s, R.solve(s).slice(0, 14));
+    expect(s.dirty).toBe(false);
+  });
+  it('terazi yalnız iki kefe eşitken kütleyi verir', () => {
+    const s = reach('SF-01', 'balance');
+    doSteps(s, ['add-50', 'add-20']); expect(s.step).toBe('balance');
+    doSteps(s, ['back', 'add-10']); expect(s.step).toBe('immerse');
+  });
+
+  const probes: Record<string, [string, string, string[]]> = {
+    E_READ: ['SF-01', 'read', ['key-9', 'check']],
+    E_FINAL_READ: ['SF-02', 'read', ['key-7', 'key-0', 'check']],
+    E_DIVIDE_ORDER: ['SF-01', 'density', ['top-v', 'key-2', 'check']],
+    E_UNIT: ['SF-02', 'density', ['top-m', 'key-2', 'key-,', 'key-5', 'unit-cmg', 'check']],
+    E_CALC: ['SF-01', 'density', ['top-m', 'key-2', 'check']],
+    E_MASS_ONLY: ['SF-01', 'verdict', ['card-mass']],
+    E_SIZE_ONLY: ['SF-01', 'verdict', ['card-size']],
+    E_COMPARE: ['SF-01', 'verdict', ['card-more']],
+    E_PREDICT: ['SF-01', 'verdict', ['flag-sink', 'card-less']],
+    E_TUNE: ['SF-03', 'tune', ['add-20', 'dunk']],
+    E_SHAPE: ['SF-06', 'shape', ['launch']]
   };
-  it('covers every declared code',()=>expect(Object.keys(probes).sort()).toEqual([...manifest.levels[0].errorCodes].sort()));
-  for(const [code,[kind,...actions]] of Object.entries(probes)){
-    it(code+' is reachable, explained, has a repair and can be corrected',()=>{
-      const s=doSteps(reach(kind!),actions);
+  it('her hata kodu sınanıyor ve manifestte', () => {
+    expect(Object.keys(probes).sort()).toEqual(Object.keys(manifest.errorToLevel).sort());
+    for (const l of manifest.levels) for (const c of l.errorCodes) expect(manifest.errorToLevel[c]).toBeTruthy();
+  });
+  for (const [code, [taskId, step, wrong]] of Object.entries(probes)) {
+    it(`${code} ulaşılabilir, açıklanır ve düzeltilebilir`, () => {
+      const s = doSteps(reach(taskId, step), wrong);
       expect(s.err).toBe(code);
-      expect(s.events[0].payload).toMatchObject({correct:false,errorCode:code});
-      expect(s.repair).toEqual({levelId:manifest.errorToLevel[code],step:kind,code});
-      expect(json('game/i18n/tr.json')[code].length).toBeGreaterThan(25);
-      doSteps(s,R.solve(s));expect(s.records[0].clean).toBe(false);
+      expect(s.step).toBe(step);
+      expect(s.events[0].payload).toMatchObject({ correct: false, errorCode: code });
+      expect(manifest.levels.find((l: any) => l.levelId === R.level(s).id).errorCodes).toContain(code);
+      const texts = Object.entries(tr).filter(([k]) => k === code || k.startsWith(code + '.'));
+      expect(texts.length).toBeGreaterThan(0);
+      for (const [, v] of texts) expect((v as string).length).toBeGreaterThan(40);
+      expect(tr['s.' + code]).toBeTruthy();
+      doSteps(s, R.solve(s));
       expect(s.done).toBe(true);
+      expect(s.records.find((r: any) => r.id === taskId).clean).toBe(false);
     });
   }
-  it('accepts equivalent decimals and excludes hints, retries and idle taps from independent evidence',()=>{
-    const s=reach('divide',4);
-    doSteps(s,['hint','flip','unit','unit','key-1','key-,','key-1','key-0','check']);
-    expect(s.step).toEqual('compare');doSteps(s,R.solve(s));
-    expect(s.events[0].payload.tasksIndependentCorrect).toBe(1);
-    const b=reach('flag',5);
-    doSteps(b,['flag-sink','release','retry']);doSteps(b,R.solve(b));
-    expect(b.events[0].payload.tasksIndependentCorrect).toBe(1);
-    const c=R.init(1);
-    doSteps(c,Array(30).fill('listen'));expect(R.progress(c)).toBe(0);
-    let seed=19;
-    for(let i=0;i<1500 && !c.done;i++){
-      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-      const a=R.actions(c);R.apply(c,a[seed%a.length]);
+  it('bağımsız ve transfer hatası aynı örnekle değil, havuzdaki başka görevle yeniden ölçülür', () => {
+    for (const li of [3, 4]) {
+      const s = open(li), first = [...s.queue];
+      while (s.step !== 'verdict') doSteps(s, [[...R.goodActions(s)][0] as string]);
+      doSteps(s, [`flag-${R.task(s).result}`, 'card-mass']);
+      const events = finishLevel(s), done = events.find((e) => e.type === 'level_completed').payload;
+      expect(done).toMatchObject({ tasksTotal: 3, tasksCorrect: 2, tasksIndependentCorrect: 2 });
+      expect(first).not.toContain(s.queue[2]);
     }
-    expect(c.records.filter((r:any)=>r.independent)).toHaveLength(0);
   });
-  it('ships the actual bytes with source and CC0 grants under the budget',()=>{
-    let total=0;
-    for(const a of json('game/assets/manifest.json').assets){
-      const bytes=readFileSync(join(path,'game/assets',a.path));
-      expect(createHash('sha256').update(bytes).digest('hex')).toBe(a.source.sha256);
-      if(a.kind==='model'){
-        total+=bytes.length;
-        expect(a.source.licenseText).toContain('CC0');
-        expect(a.source.file).toMatch(/^https:\/\/opengameart.org\//);
-      }
+  it('ipucu bağımsız sayılmaz, iki temiz çözüm olmadan ustalık yazılmaz', () => {
+    const s = open(3);
+    for (let n = 0; n < 4; n++) {
+      while (s.step !== 'density') doSteps(s, [[...R.goodActions(s)][0] as string]);
+      doSteps(s, ['hint']); expect(s.hint).toBe(1);
+      while (s.step === 'density') doSteps(s, [[...R.goodActions(s)][0] as string]);
+      while (!s.port && s.step !== 'pick') doSteps(s, [[...R.goodActions(s)][0] as string]);
     }
-    expect(total).toBeGreaterThan(0);expect(total).toBeLessThanOrEqual(3000000);
+    expect(s.port).toBe(true);
+    expect(s.mastery[L(4)]).toBeUndefined();
+    expect(R.actions(s).map((a: any) => a.id)).toContain('again');
+  });
+  it('sınav yardım ve ara sonuç vermez, hatayı kaydeder, kendi okumasıyla sürdürür', () => {
+    const s = open(5), q = R.task(s);
+    expect(R.actions(s).map((a: any) => a.id)).not.toContain('hint');
+    doSteps(s, ['key-1', 'key-0', 'check']);
+    expect(s.err).toBeNull(); expect(s.step).toBe('density');
+    expect(s.events[0].payload).toMatchObject({ correct: false, hintLevel: 0 });
+    expect(s.vIn).toBe(10);
+    doSteps(s, ['top-m', 'unit-gcm', ...String(q.m / 10).replace('.', ',').split('').map((c) => 'key-' + c), 'check']);
+    expect(s.events[0].payload.correct).toBe(true); // işlem kendi okumasına göre doğru
+    finishLevel(s);
+    expect(s.mastery[L(6)]).toBeUndefined();
+  });
+  it('rastgele dokunma hiçbir tohumda ustalık kazandırmaz', () => {
+    let clean = 0;
+    for (let run = 0; run < 40; run++) {
+      const s = open(3, run + 1); let seed = run * 77 + 19;
+      for (let i = 0; i < 3000 && !s.port; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const a = R.actions(s); R.apply(s, a[(seed >>> 8) % a.length]);
+      }
+      if (s.mastery[L(4)]) clean++;
+    }
+    expect(clean).toBe(0);
+  });
+  it('sayılar doğru olsa da kavram kartlarını rastgele seçmek ustalık vermez', () => {
+    let won = 0, seed = 5;
+    const rnd = (n: number) => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return (seed >>> 9) % n; };
+    for (let run = 0; run < 200; run++) {
+      const s = open(3, run + 1);
+      for (let i = 0; i < 900 && !s.port; i++) {
+        const all = R.actions(s).map((a: any) => a.id).filter((k: string) => !['listen', 'hint'].includes(k));
+        const k = ['claim', 'verdict'].includes(s.step) ? all[rnd(all.length)] : [...R.goodActions(s)][0];
+        R.apply(s, { id: k });
+      }
+      if (s.mastery[L(4)]) won++;
+    }
+    expect(won / 200).toBeLessThan(0.1);
+  }, 60_000); // 200 oyunluk benzetim, yüklü makinede 5 saniyeyi aşar
+  it('taka: yük artınca gövde de büyümeli, eşitlikte su alır', () => {
+    const s = reach('SF-06', 'shape');
+    doSteps(s, ['press', 'launch']); expect(s.trial).toBe('stay'); expect(s.err).toBe('E_SHAPE');
+    doSteps(s, ['press', 'launch']); expect(s.lamp).toBe(true); expect(s.trial).toBe('float');
+    doSteps(s, ['launch']); expect(s.trial).toBe('stay'); // 80 g / 80 cm³
+    doSteps(s, ['press', 'launch']); expect(s.step).toBe('observe');
+  });
+  it('doğru kart uzunluğundan tanınmaz', () => {
+    const cards = ['less', 'same', 'more', 'mass', 'size'].map((c) => tr['card-' + c].replace('{m}', '60').replace('{v}', '120').length);
+    expect(Math.max(...cards) - Math.min(...cards)).toBeLessThanOrEqual(4);
+  });
+  it('bütün metin anahtarları var, kullanılmayan durum metni yok', () => {
+    for (const k of ['pick', 'claim', 'weigh', 'balance', 'tune', 'shape', 'freeze', 'winter', 'exam', 'done']) expect(tr['a.' + k], k).toBeTruthy();
+    for (let n = 1; n <= 7; n++) { expect(tr['a.port' + n]).toBeTruthy(); expect(tr['L' + n]).toBeTruthy(); expect(tr['part' + n]).toBeTruthy(); }
+    for (const n of [4, 5, 6]) expect(tr[`a.port${n}b`]).toBeTruthy();
+    for (const k of ['balance', 'read', 'density', 'verdict', 'tune', 'shape']) expect(tr['h.' + k]).toBeTruthy();
+    for (const v of Object.values(tr)) expect(v).not.toMatch(/undefined|TODO|kaldırma kuvveti/i);
+  });
+  it('varlıkların baytı, kaynağı ve lisansı kayıtla aynı; sesler üçüncü taraf içermez', () => {
+    let models = 0, sound = 0;
+    for (const a of json('game/assets/manifest.json').assets) {
+      const bytes = readFileSync(join(path, 'game/assets', a.path));
+      expect(createHash('sha256').update(bytes).digest('hex'), a.path).toBe(a.source.sha256);
+      expect(a.source.license, a.path).toBeTruthy();
+      if (a.kind === 'model') { models += bytes.length; expect(a.source.licenseText).toContain('CC0'); expect(a.source.file).toMatch(/^https:\/\/opengameart.org\//); }
+      if (a.kind === 'audio') { sound += bytes.length; expect(a.source).toMatchObject({ kind: 'generated', tool: 'masal-sfx 0.1' }); expect(a.source.recipeSha).toBeTruthy(); }
+    }
+    expect(models).toBeGreaterThan(0); expect(models).toBeLessThanOrEqual(3000000);
+    expect(sound).toBeGreaterThan(0); expect(sound).toBeLessThanOrEqual(1500000);
   });
 });

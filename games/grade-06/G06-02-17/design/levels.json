@@ -14,8 +14,89 @@
         "Birim hacim başına kütle",
         "Suda konum"
       ],
-      "goal": "Ölçülen kütle ve hacimden yoğunluğu bul, sudaki konumu tahmin et ve dene.",
-      "minutes": 9
+      "goal": "Kütük ve misketin yoğunluğunu ölçerek iddianı sına.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-17-L02",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Suyla eşit yoğunluk"
+      ],
+      "goal": "Kapsülü suyun ortasında asılı bırak, silgiyi bul.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-17-L03",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Donunca hacim artar"
+      ],
+      "goal": "Buzun neden yüzeyde kaldığını ve canlılara etkisini gör.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-17-L04",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [],
+      "goal": "İki örneği yardımsız ölç ve sına.",
+      "minutes": 3
+    },
+    {
+      "id": "G06-02-17-L05",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [],
+      "goal": "Yöntemi yeni bağlamlarda uygula.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-17-L06",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [],
+      "goal": "İki soruyu yardım almadan çöz.",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-17-L07",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "Şekil değişince hacim değişir"
+      ],
+      "goal": "Kili eksiltmeden yük taşıyan gövde yap.",
+      "minutes": 2
     }
   ]
 }

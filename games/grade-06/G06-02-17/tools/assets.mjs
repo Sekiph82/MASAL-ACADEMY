@@ -7,7 +7,7 @@ const hash=b=>createHash('sha256').update(b).digest('hex');
 const data=JSON.parse(read(join(src,'models.json')));
 const prior=JSON.parse(execFileSync('git',['show','9af5ffb:games/grade-06/G06-01-17/game/assets/manifest.json'],{encoding:'utf8'}));
 const assets=[], packed={};
-let md='# Kıyı laboratuvarı • Varlık kaydı\n\n2026-12-19. OpenGameArt yükleyicisi kenney, CC0-1.0. Lisans metinleri aşağıda. Karakter, 9af5ffb içindeki glTF Transform 4.5.1 ile küçültülmüş yerel kopya. Diğer paketler doğrudan indirildi. Arşivlerden yalnız model, renk haritası ve lisans okundu. tools/pack.py kullanılmayan teğetleri atar, tamponları yeniden paketler ve renk haritasını gömer. Özgün dosya, arşiv özetleri ve üye yolları models.json içinde. Buz için doğa kitinin kayası buz malzemesiyle gösterilir.\n\n| Model | Paket | Bayt | SHA-256 |\n|---|---|---:|---|\n';
+let md='# Kıyı laboratuvarı • Varlık kaydı\n\n2026-12-19. OpenGameArt yükleyicisi kenney, CC0-1.0. Lisans metinleri aşağıda. Karakter, 9af5ffb içindeki glTF Transform 4.5.1 ile küçültülmüş yerel kopya. Diğer paketler doğrudan indirildi. Arşivlerden yalnız model, renk haritası ve lisans okundu. tools/pack.py kullanılmayan teğetleri atar, tamponları yeniden paketler ve renk haritasını gömer. Özgün dosya, arşiv özetleri ve üye yolları models.json içinde. Buz, misket, silgi, kapsül, kil taka, terazi, silindir, kıskaç ve fener şamandırası game/view3d.js içinde kodla modellenen özgün geometridir, dış kaynak yoktur.\n\n| Model | Paket | Bayt | SHA-256 |\n|---|---|---:|---|\n';
 for(const [name,meta] of Object.entries(data)){
  const path='models/'+name+'.glb', b=read(join(dir,path)), kit=meta.kit;
  const licenseText=read(join(src,kit+'.txt'),'utf8').trim();
@@ -26,6 +26,22 @@ for(const p of readdirSync(dir,{recursive:true})){
  if(source.sha256&&source.sha256!==sha256)console.log('Byte update',path);
  assets.push({path,kind:path.endsWith('.woff2')?'font':path.endsWith('.js')?'code':'reference',source:{...source,sha256}});
 }
+// Yerel masal-sfx sentezi: tarif → Opus. Ağ, kayıt kütüphanesi veya üçüncü taraf sesi yok.
+const sfx=JSON.parse(read(join(root,'audio/build/audio-manifest.json')));
+const recipeHash={game:hash(read(join(root,'audio/recipes.json'))),core:hash(read(join(root,'../../../tools/skills/masal-sfx/presets/core.json')))};
+const own=new Set(JSON.parse(read(join(root,'audio/recipes.json'))).sounds.map(x=>x.name));
+const slim={version:1,sounds:{}};
+md+='\n## Sesler\n\n'+'Yerel sentez, tools/skills/masal-sfx, tohum 1. Üçüncü taraf ses yok. Ölçüldü, insan kulağıyla dinleme incelemesi yapılmadı.\n\n| Dosya | Tarif | Süre s | RMS dBFS | SHA-256 |\n|---|---|---:|---:|---|\n';
+for(const [name,x] of Object.entries(sfx.sounds)){
+ slim.sounds[name]={category:x.category,caption:x.caption||null,loop:x.loop,variants:x.variants.map(v=>({ogg:{path:v.ogg.path}}))};
+ for(const v of x.variants){
+  const path='audio/'+v.ogg.path,bytes=read(join(dir,path)),set=own.has(name)?'game':'core',sha256=hash(bytes);
+  if(sha256!==v.ogg.sha256)throw Error('Ses özeti uyuşmuyor '+path);
+  assets.push({path,kind:'audio',source:{kind:'generated',tool:x.source.tool,seed:x.source.seed,recipe:set==='game'?'audio/recipes.json':'tools/skills/masal-sfx/presets/core.json',recipeName:name,recipeSha:x.recipe_sha,recipeFileSha256:recipeHash[set],author:'MASAL Academy',license:'MASAL-original',licenseText:x.source.license,at:'2026-12-24T00:00:00Z',sha256}});
+  md+='| '+v.ogg.path+' | '+(set==='game'?'recipes.json':'core.json')+' · '+name+' | '+v.dur_s+' | '+v.rms_dbfs+' | '+sha256+' |\n';
+ }
+}
+write(join(root,'game/audio-manifest.js'),'// tools/assets.mjs üretir. Kaynak kaydı assets/manifest.json içindedir.\nwindow.SINK_AUDIO = '+JSON.stringify(slim)+';\n');
 // The controlled PWA loads this copy. A standalone session loads the individual local files.
 const code='export default '+JSON.stringify(packed)+';\n';
 write(join(dir,'models.js'),code);

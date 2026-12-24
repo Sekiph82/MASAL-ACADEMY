@@ -1,207 +1,361 @@
-(async()=>{
- 'use strict';
- const t=await window.GAI18n,R=window.GAME_RULES,K=window.GAKernel(R),api=K.api,bridge=window.MasalBridge;
- const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
- const world=$('world'),hot=$('hot'),work=$('work'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const fmt=R.fmt, sign=q=>({lt:'<',eq:'=',gt:'>'})[R.relation(q)];
- const key='sink-float-v1';let muted=params.has('mute'),paused=false,view=null,last='',queued=false,saveTimer,audio,readAgain=false;
- function tone(f,d=.12,delay=0){
-   if(muted||paused||params.has('fast'))return;
-   try{audio??=new AudioContext();const osc=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+delay;
-     osc.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.07,at+.012);
-     g.gain.exponentialRampToValueAtTime(.0001,at+d);osc.connect(g).connect(audio.destination);osc.start(at);osc.stop(at+d+.015);
-   }catch{/* Silent devices retain all visual cues. */}
- }
- function setMute(value){muted=value;$('mute').textContent=t(muted?'muted':'mute');$('mute').setAttribute('aria-pressed',String(muted));if(muted)audio?.suspend();else audio?.resume();}
- $('mute').onclick=()=>setMute(!muted);setMute(muted);
- function el(parent,tag,txt,css=''){
-   const e=document.createElement(tag);e.className=css;e.textContent=txt;parent.append(e);return e;
- }
- function btn(parent,id,txt,css='',label){
-   const e=el(parent,'button',txt,css);e.type='button';
-   if(id?.startsWith('key-'))e.setAttribute('aria-keyshortcuts',id==='key-del'?'Backspace':id.slice(4));
-   if(id==='check')e.setAttribute('aria-keyshortcuts','Enter');
-   if(id)e.dataset.gaAction=id;if(label)e.setAttribute('aria-label',label);return e;
- }
- function act(id){if(!paused)api.step(id);}
- document.addEventListener('click',e=>{
-   const b=e.target.closest('[data-ga-action]');if(b)act(b.dataset.gaAction);
- });
- document.addEventListener('keydown',e=>{
-   if(e.altKey||e.metaKey||e.ctrlKey)return;
-   const id=/^[0-9]$/.test(e.key)?'key-'+e.key:['.',','].includes(e.key)?'key-,':e.key==='Backspace'?'key-del':e.key==='Enter'?'check':null;
-   if(id&&api.legalActions().some(a=>a.id===id)){e.preventDefault();act(id);}
- });
- $('center').onclick=()=>view?.center();
- $('fold').setAttribute('aria-label',t('fold'));
- function fold(v){document.body.classList.toggle('fold',v);$('fold').textContent=v?'❮':'❯';$('fold').setAttribute('aria-expanded',String(!v));resize();}
- $('fold').onclick=()=>fold(!document.body.classList.contains('fold'));
- function annotate(e,x,y,z,dy=0){e.point=[x,y,z,dy];return e;}
- function place(){
-   for(const e of hot.children){
-     if(!e.point)continue;
-     const [x,y,z,dy]=e.point,w=world.clientWidth,h=world.clientHeight;
-     let [a,b]=view?view.project(x,y,z):[(x+6)/12*w,(.66-y*.12)*h];
-     if(e.classList.contains('flag')){
-       const center=view?view.project(3.32,1.65,.02):[w*.73,h*.43];
-       a=center[0]+Math.min(155,w*.145);b=Math.max(100,Math.min(h-170,center[1]))+dy*Math.max(54,Math.min(96,h*.115));
-     }
-     e.style.left=Math.min(w-e.offsetWidth/2-7,Math.max(e.offsetWidth/2+7,a))+'px';
-     e.style.top=Math.min(h-e.offsetHeight/2-$('guide').offsetHeight-25,Math.max(e.offsetHeight/2+7,b))+'px';
-   }
- }
- function explain(q){
-   return t(q.id==='SF-06'?'lake':({float:'whyFloat',stay:'whyStay',sink:'whySink'})[q.result]);
- }
- function feedback(s,q){
-   const m=q.phase==='model';
-   if(s.done)return t('recapMsg');
-   if(s.err)return t(s.err,{why:explain(q),sign:sign(q),d:fmt(q.d)});
-   if(s.help&&last==='hint')return q.hint;
-   if(readAgain)return q.cue;
-   return {weigh:t(m?'intro':'start'),immerse:t(m?'weighed':'weighedShort',{m:q.m}),
-     read:t(m?'readM':'read'),divide:t(m?'divideM':q.phase==='independent'?'divideI':'divide'),
-     compare:t(m?'evidenceM':'evidence'),relate:t(m?'relateM':'relate'),
-     flag:t(s.flag?'pinned':m?'plantM':'plant'),observe:t('observe',{why:explain(q),d:fmt(q.d),sign:sign(q)})}[s.step];
- }
- function line(parent,k,v,id,css=''){
-   const row=id?btn(parent,id,'','line '+css):el(parent,'div','','line '+css);
-   el(row,'span',({mass:'m · ',volume:'V · ',density:'d · '})[k]?({mass:'m · ',volume:'V · ',density:'d · '})[k]+t(k):t(k));el(row,'b',v);return row;
- }
- function ruler(q){
-   const gauge=$('gauge');gauge.hidden=false;gauge.replaceChildren();
-   el(gauge,'b',t('meter')+' · cm³');const tube=el(gauge,'div','','tube');
-   el(tube,'em','').style.height=q.v/1.6+'%';
-   for(let i=0;i<=16;i++){const tick=el(tube,'i','');tick.style.bottom=i*6.25+'%';if(!(i%2))el(tick,'span',i*10);}
- }
- function render(){
-   const s=K.S,q=R.task(s),kind=s.step,calc=['read','divide'].includes(kind);
-   if(document.body.classList.contains('fold')&&last&&last!=='listen')fold(false);
-   document.body.classList.toggle('calc',calc);document.body.dataset.step=kind;
-   work.replaceChildren();hot.replaceChildren();$('tools').replaceChildren();$('trail').replaceChildren();$('gauge').hidden=true;
-   $('feedback').textContent=feedback(s,q);$('guide').className=s.err?'warn':kind==='observe'?'ok':'';
-   if(last)$('feedback').dataset.gaConfirmed=last;else delete $('feedback').dataset.gaConfirmed;
-   $('progress').textContent=t('count',{n:s.ti+1,phase:t(q.phase)});
-   $('sample').textContent=s.done?t('recap'):q.name;
-   $('goal').textContent=s.done?t('done'):kind==='weigh'?q.cue:t(({immerse:'measure',read:'meter',divide:'density',compare:'bind',relate:'bind',flag:'signal',observe:'result'})[kind]);
-   for(let i=0;i<6;i++)el($('trail'),'span',i+1,i<s.ti||s.done?'past':i===s.ti?'current':'');
-   if(s.done){
-     el(work,'p',t('summary',{n:s.records.filter(r=>r.independent).length}),'won');
-     const again=btn(work,null,t('restart'),'primary');again.dataset.gaRestart='';again.dataset.gaUi='restart';
-     again.onclick=()=>api.reset(Number(params.get('seed'))||1);
-   }else{
-     if(kind==='weigh'||kind==='immerse'){
-       const weigh=kind==='weigh';
-       const b=btn(hot,kind,t(kind));b.dataset.gaPrompt=kind;
-       if(weigh)annotate(b,-2.86,.92,.72);
-       else {annotate(b,-.46,2.94,-.2);annotate(el(hot,'span',q.m+' g','tag'),-3.51,2.66,-.22);}
-     }
-     if(calc){
-       if(kind==='read')ruler(q);
-       const f=el(work,'div','','formula');
-       if(kind==='divide'){
-         btn(f,'flip',s.reverse?q.v+' ÷ '+q.m:q.m+' ÷ '+q.v,'',t('flip'));
-         el(f,'span','=');
-       }else el(f,'b',t('volume'));
-       el(f,'output',s.input||'…');
-       if(kind==='read')el(f,'span','cm³');
-       else btn(f,'unit',['g','cm³','g/cm³'][s.unit],'',t('unit'));
-       const pad=el(work,'div','');pad.id='pad';pad.setAttribute('aria-label',t('keys'));
-       for(const k of ['1','2','3','4','5','6','7','8','9','del','0',','])btn(pad,'key-'+k,k==='del'?'⌫':k,'',k==='del'?t('del'):null);
-       btn(work,'check',t(kind==='read'?'check':'calculate'),'primary');
-       if(kind==='divide')annotate(el(hot,'span',(q.phase==='model'?'d = m / V      ·      ':'')+q.m+' g   •   '+q.v+' cm³','tag'),-1.16,3.04,-.1);
-     }else{
-       const ledger=el(work,'div','','ledger'),bind=kind==='compare';
-       if(bind){
-         el(ledger,'p',t('evidenceLabel'));
-         for(const [id,letter,label,x,y,z] of [['use-m','m','mass',-2.68,2.85,-.2],['use-v','V','volume',.76,2.26,-.29],['use-d','d','density',3.32,4.46,.02]]){
-           annotate(btn(hot,id,letter,'chip',t(label)),x,y,z);
-         }
-       }
-       line(ledger,'mass',kind==='weigh'?'—':q.m+' g',null);
-       line(ledger,'volume',['weigh','immerse'].includes(kind)?'—':q.v+' cm³',null);
-       line(ledger,'density',['weigh','immerse'].includes(kind)?'—':fmt(q.d)+' g/cm³',null);
-       line(ledger,'water','1 g/cm³',null,'sea');
-       if(kind==='relate'){
-         const rack=el(work,'div','','scale');
-         el(rack,'b',fmt(q.d));btn(rack,'turn',['=','>','<'][s.sign],'',t('turn'));el(rack,'b','1');
-         btn(work,'check',t('compare'),'primary');
-       }
-       if(kind==='flag'){
-         ['float','stay','sink'].forEach((p,i)=>{
-           const b=annotate(btn(hot,'flag-'+p,'⚑  '+t(p),'flag'+(s.flag===p?' picked':'')),3,2,0,i-1);
-           b.setAttribute('aria-pressed',String(s.flag===p));
-         });
-         if(s.flag)btn(work,'release',t('release'),'primary');
-       }
-       if(kind==='observe'){
-         if(!s.err)annotate(el(hot,'span','✦  '+t('written')+'  ✓','cheer'),3.32,3.72,.28);
-         el(work,'p',t('flag')+' · '+t(s.flag)+'   /   '+t('result')+' · '+t(q.result),s.err?'':'won');
-         btn(work,s.err?'retry':'next',t(s.err?'retry':s.ti===5?'finish':'next'),'primary');
-       }
-       if(kind==='weigh')el(work,'p',q.id==='SF-02'?t('pair'):t('controls'));
-     }
-     if(api.legalActions().some(a=>a.id==='hint'))btn($('tools'),'hint',t('hint'));
-     btn($('tools'),'listen',t('listen'));
-   }
-   if(view)view.update(s);else fallback();
-   place();
- }
- function fallback(){
-   const c=$('stage'),g=c.getContext('2d'),s=K.S,q=R.task(s);
-   c.width=1000;c.height=650;
-   g.fillStyle='#74d8dc';g.fillRect(0,0,1000,650);
-   g.fillStyle='#efa865';g.fillRect(0,400,1000,260);
-   function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
-   const dark='#10364b';rect(560,190,360,250,'#088abe');rect(565,185,350,12,'#d6ffff');
-   rect(175,210,14,190,dark);rect(70,210,225,15,dark);rect(70,225,9,91,dark);rect(288,225,9,91,dark);
-   rect(30,310,93,14,'#ffe156');rect(244,310,93,14,'#ffe156');rect(390,233,115,167,'#109bc9');
-   g.fillStyle=dark;g.font='bold 24px system-ui';g.fillText(q.name,55,70);g.fillText(t('water'),645,166);
-   const [x,y]=s.step==='weigh'?[168,458]:s.step==='immerse'?[77,282]:s.step==='read'?[444,315]:s.step==='observe'?[697,{float:190,stay:308,sink:412}[q.result]]:[697,100];
-   g.beginPath();g.ellipse(x,y,47,26,0,0,7);g.fillStyle='#fa9b37';g.fill();g.lineWidth=5;g.strokeStyle=dark;g.stroke();
-   if(s.flag){g.fillStyle='#ffe147';g.font='bold 40px system-ui';g.fillText('⚑',600,{float:200,stay:320,sink:430}[s.flag]);}
- }
- function resize(){view?.resize();place();}
- addEventListener('resize',resize);
- function save(){
-   clearTimeout(saveTimer);
-   if(bridge.embedded)bridge.emit('save',{snapshot:api.snapshot()});
-   else if(!params.has('seed'))try{localStorage.setItem(key,JSON.stringify(api.snapshot()));}catch{/* optional storage */}
- }
- function relay(){for(const e of K.S.events)bridge.emit(e.type,e.payload);}
- function refresh(){if(!queued){queued=true;queueMicrotask(()=>{queued=false;render();});}}
- K.on((ev,a)=>{
-   last=ev==='step'?a.id:'';readAgain=last==='listen'&&!readAgain;
-   if(ev==='step'||(ev==='reset'&&window.__SINK__)){
-     relay();clearTimeout(saveTimer);saveTimer=setTimeout(save,260);
-     if(last==='release'){tone(311,.13);tone(207,.18,.08);if(!K.S.err){tone(660,.19,.74);tone(990,.26,.88);}}
-     else if(last)tone(K.S.err?245:last.startsWith('key-')?510:730,.075);
-   }
-   refresh();
- });
- api.structureWitness=()=>{const seed=K.S.seed;return {version:1,fill:'G06-02-17',routes:[{seed,actions:R.solve(R.init(seed))}]};};
- function restore(s){if(s&&s.order?.length===6&&R.task(s)&&s.records&&typeof s.step==='string')api.restore(s);}
- bridge.on('init',p=>{setMute(!!p.muted);if(p.savedSnapshot)restore(p.savedSnapshot);if(p.startLevelId===R.LEVELS[0].id)api.reset(K.S.seed);});
- bridge.on('start',p=>{if(p.levelId===R.LEVELS[0].id)api.reset(K.S.seed);});
- bridge.on('set_muted',p=>setMute(p.muted));
- bridge.on('pause',()=>{paused=true;view?.stop(true);audio?.suspend();save();});
- bridge.on('resume',()=>{paused=false;view?.stop(false);if(!muted)audio?.resume();});
- addEventListener('pagehide',save);
- window.__GA__=api;
- api.reset(Number(params.get('seed'))||1);
- if(!bridge.embedded&&!params.has('seed'))try{restore(JSON.parse(localStorage.getItem(key)));}catch{/* no valid save */}
- fold(false);render();
- bridge.emit('ready',{gaVersion:1,levelIds:R.LEVELS.map(l=>l.id)});
- bridge.emit('level_started',{levelId:R.LEVELS[0].id,phase:R.stage(K.S)});
- function backup(why){
-   view?.dispose();view=null;$('stage').hidden=false;$('center').hidden=true;
-   document.documentElement.dataset.view='2d';document.documentElement.dataset.reason=String(why);render();
- }
- window.__SINK__={stats:()=>view?.stats(),specimen:()=>view?.specimen()};
- if(params.get('view')==='2d')backup('2d');
- else try{
-   const m=await import('./view3d.js');
-   view=await m.create(world,reduced,()=>backup('context-lost'),act,place);
-   $('stage').hidden=true;document.documentElement.dataset.view='3d';view.stop(paused);render();
- }catch(e){backup(e);}
+(async () => {
+  'use strict';
+  const t = await window.GAI18n, R = window.GAME_RULES, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
+  const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
+  const world = $('world'), hot = $('hot'), work = $('work'), sheet = $('sheet'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const fmt = R.fmt, storeKey = 'sink-float-v2';
+  let muted = params.has('mute'), music = true, paused = false, view = null, last = '', prevErr = null, queued = false, saveTimer, captionTimer, loading = params.get('view') !== '2d';
+  document.documentElement.toggleAttribute('data-loading', loading);
+
+  // ---- ses: bütün dosyalar paketin içinde, ilk dokunuştan önce başlamaz
+  const audio = window.MasalAudio.create({ base: 'assets/audio/', manifest: window.SINK_AUDIO, muted, volumes: { sfx: .9, music: .42, ambience: .7 } });
+  let loops = false;
+  function startLoops() { if (loops || muted || params.has('fast')) return; loops = true; audio.preload(); audio.loop('shore'); audio.loop('harbor'); }
+  addEventListener('pointerup', startLoops);
+  function sound(name, delay = 0) {
+    if (params.has('fast')) return;
+    setTimeout(() => {
+      if (paused) return;
+      audio.play(name);
+      const text = window.SINK_AUDIO.sounds[name].caption;
+      if (!text || $('sheet').offsetWidth) return; // düz kâğıtta aynı bilgi Ada'nın cümlesinde yazar
+      $('caption').textContent = '♪ ' + text; $('caption').classList.add('on');
+      clearTimeout(captionTimer); captionTimer = setTimeout(() => $('caption').classList.remove('on'), 1700);
+    }, delay);
+  }
+  function setMute(value) { muted = value; $('mute').textContent = t(muted ? 'muted' : 'mute'); $('mute').setAttribute('aria-pressed', String(muted)); audio.setMuted(muted); if (!muted && navigator.userActivation?.hasBeenActive) startLoops(); }
+  $('mute').onclick = () => setMute(!muted); setMute(muted);
+  $('music').onclick = () => { music = !music; audio.setVolume('music', music ? .42 : 0); $('music').setAttribute('aria-pressed', String(music)); };
+
+  function el(parent, tag, txt, css = '') { const e = document.createElement(tag); if (css) e.className = css; if (txt !== '') e.textContent = txt; parent.append(e); return e; }
+  function btn(parent, id, txt, css = '', label) {
+    const e = el(parent, 'button', txt, css); e.type = 'button';
+    if (id?.startsWith('key-')) e.setAttribute('aria-keyshortcuts', id === 'key-del' ? 'Backspace' : id.slice(4));
+    if (id === 'check') e.setAttribute('aria-keyshortcuts', 'Enter');
+    if (id) { e.dataset.gaAction = id; if (!legal(id)) { delete e.dataset.gaAction; e.disabled = true; } }
+    if (label) e.setAttribute('aria-label', label);
+    return e;
+  }
+  const legal = id => api.legalActions().some(a => a.id === id);
+  function act(id) { if (!paused) return api.step(id); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ga-action]'); if (b) act(b.dataset.gaAction); });
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const id = /^[0-9]$/.test(e.key) ? 'key-' + e.key : ['.', ','].includes(e.key) ? 'key-,' : e.key === 'Backspace' ? 'key-del' : e.key === 'Enter' ? 'check' : null;
+    if (id && legal(id)) { e.preventDefault(); act(id); }
+  });
+  $('center').onclick = () => view?.center();
+  $('fold').setAttribute('aria-label', t('fold'));
+  function fold(v) { document.body.classList.toggle('fold', v); $('fold').textContent = v ? '❮' : '❯'; $('fold').setAttribute('aria-expanded', String(!v)); resize(); }
+  $('fold').onclick = () => fold(!document.body.classList.contains('fold'));
+
+  // Dünyadaki düğmeler 3B noktalara bağlıdır. 2B yedekte aynı noktalar sabit bir plana düşer.
+  function pin(e, x, y, z, dx = 0, dy = 0) { e.point = [x, y, z, dx, dy]; return e; }
+  // 3B sahne yüklenirken ilk düğme de varacağı yerde durur; sahne gelince parmağın altından kaymaz.
+  // Değerler view3d.js içindeki POSES.all ve kütüğün raf yeriyle aynıdır (qa/smoke.mjs karşılaştırır).
+  const FIRST = [-4.5, .885, 2.05];
+  function opening([x, y, z], w, h) {
+    const tan = Math.tan(33 * Math.PI / 360), far = Math.max(7.9 / (2 * tan), 13.4 / (2 * tan * w / h)), sa = Math.sin(.14), ca = Math.cos(.14), sp = Math.sin(.46), cp = Math.cos(.46);
+    const a = x - 1.05, b = y - 1.35, c = z - .1, depth = far - (a * sa * cp + b * sp + c * ca * cp), k = h / (2 * tan * depth);
+    return [w / 2 + (a * ca - c * sa) * k, h / 2 - (b * cp - (a * sa + c * ca) * sp) * k];
+  }
+  function place() {
+    const w = world.clientWidth, h = world.clientHeight, floor = h - $('guide').offsetHeight - 24;
+    for (const e of hot.children) {
+      if (!e.point) continue;
+      const [x, y, z, dx, dy] = e.point;
+      const [a, b] = view ? view.project(x, y, z) : e.point.first ? opening(e.point, w, h) : [(x + 6) / 12 * w, (.72 - y * .15) * h];
+      e.style.left = Math.round(Math.min(w - e.offsetWidth / 2 - 8, Math.max(e.offsetWidth / 2 + 8, a + dx * e.offsetWidth / 2))) + 'px';
+      e.style.top = Math.round(Math.min(floor - e.offsetHeight / 2, Math.max(e.offsetHeight / 2 + 8, b + dy * e.offsetHeight / 2))) + 'px';
+    }
+  }
+
+  function speech(s, q) {
+    const v = { name: q.name, m: q.m, v: q.v, d: fmt(q.d), i: q.initial, why: q.why, sum: s.blocks.join(' + ') };
+    if (s.done) return t('a.done');
+    if (s.port) {
+      const n = s.li + 1, lack = R.level(s).measured && !s.mastery[R.level(s).id];
+      return t('a.port' + n + (lack ? 'b' : ''));
+    }
+    if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s) });
+    if (s.err === 'E_SHAPE') return t('E_SHAPE.' + s.trial, { m: R.boatMass(s), v: R.HULLS[s.hull] });
+    if (s.err) return t(s.err, v);
+    if (R.exam(s)) return t('a.exam');
+    if (s.help && last === 'hint') return t('h.' + s.step);
+    const plain = q.kind === 'sheet';
+    if (R.stage(s) === 'independent' && ['balance', 'read', 'density', 'verdict'].includes(s.step)) return t('i.' + s.step); // yöntem hatırlatılmaz
+    switch (s.step) {
+      case 'pick': return t(q.id === 'SF-01' ? 'a.pick' : 'a.pick2', v);
+      case 'claim': return t(q.kind === 'ice' ? 'a.claimIce' : q.id === 'SF-01' ? 'a.claim1' : 'a.claim', v);
+      case 'immerse': return t(q.kind === 'tune' ? 'a.immerseTune' : q.initial ? 'a.immerseDiff' : 'a.immerseOver', v);
+      case 'read': return t(plain ? 'a.sheetRead' : q.initial ? 'a.readDiff' : 'a.readOver', v);
+      case 'density': return t(q.phase === 'model' ? 'a.densityM' : q.kind === 'same' ? 'a.densitySame' : q.kind === 'ice' ? 'a.densityIce' : 'a.density', v);
+      case 'verdict': return t(plain ? 'a.sheetVerdict' : 'a.verdict', v);
+      case 'release': return t(q.kind === 'taka' ? 'a.releaseClay' : 'a.release', v);
+      case 'winter': return t(s.sunk ? 'a.sunk' : 'a.winter');
+      case 'shape': return s.lamp && last === 'launch' ? t('a.shapeOk') : s.hull ? t('a.shapeMore', { v: R.HULLS[s.hull] }) : t('a.shape');
+      case 'observe': return t(plain ? 'a.observePlain' : q.kind === 'ice' ? 'a.observeIce' : q.kind === 'tune' ? 'a.observeTune' : q.kind === 'taka' ? 'a.observeTaka'
+        : s.claim?.flag === q.result ? 'a.observeOk' : 'a.observeNo', v);
+      default: return t('a.' + s.step, v);
+    }
+  }
+
+  function facts(s, q, parts) {
+    const box = el(work, 'div', '', 'facts');
+    for (const [k, val] of [['mass', parts.m && q.m + ' g'], ['volume', parts.v && q.v + ' cm³'], ['density', parts.d && fmt(q.d) + ' g/cm³']]) {
+      const c = el(box, 'div', '', val ? '' : 'none'); el(c, 'span', t(k)); el(c, 'b', val || '?');
+    }
+  }
+  function keypad() {
+    const pad = el(work, 'div', ''); pad.id = 'pad'; pad.setAttribute('aria-label', t('keys'));
+    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', ',']) btn(pad, 'key-' + k, k === 'del' ? '⌫' : k, '', k === 'del' ? t('del') : null);
+    btn(work, 'check', t('check'), 'primary');
+  }
+  function flags() {
+    for (const [p, y] of [['float', 2.77], ['stay', 1.64], ['sink', .62]]) {
+      const b = pin(btn(hot, 'flag-' + p, '⚑ ' + t(p), 'flag' + (K.S.flag === p ? ' picked' : '')), 1.45, y, 1.71, -1);
+      b.setAttribute('aria-pressed', String(K.S.flag === p));
+    }
+  }
+  function blockChips(list, y) {
+    list.forEach((b, i) => pin(btn(hot, 'add-' + b, b + ' g', 'chip'), ...view3(list, i, y)));
+  }
+  const view3 = (list, i, y) => list.length === 5 ? [-3.95 + i * .66, y, 1.02] : [2.15 + i * .78, y, 1.95];
+
+  const steps = {
+    pick(s, q) { const b = pin(btn(hot, 'pick', t('pick', { name: q.name })), ...(view ? view.slot(q.obj) : loading && s.li + s.ti === 0 ? FIRST : [-3, .4, 2]), 0, -2); b.point.first = loading && s.li + s.ti === 0; b.dataset.gaPrompt = 'pick'; },
+    claim() {
+      flags();
+      el(work, 'h3', t('whyAsk')).dataset.gaPrompt = 'why';
+      for (const w of ['mass', 'size', 'stuff']) btn(work, 'why-' + w, t('why-' + w), 'card' + (K.S.why === w ? ' picked' : '')).setAttribute('aria-pressed', String(K.S.why === w));
+    },
+    weigh() { pin(btn(hot, 'weigh', t('weigh')), -3.6, 1.05, .3, 0, 1); },
+    balance(s, q) {
+      const left = el(work, 'div', '', 'pan'); el(left, 'span', t('leftPan')); el(left, 'b', q.name);
+      const right = el(work, 'div', '', 'pan'); el(right, 'span', t('rightPan'));
+      el(right, 'b', s.blocks.length ? (s.blocks.length > 1 ? s.blocks.join(' + ') + ' = ' : '') + R.sum(s.blocks) + ' g' : t('emptyPan'));
+      el(work, 'p', t(R.sum(s.blocks) < q.m ? 'leftHeavy' : 'rightHeavy'), 'state');
+      if (s.blocks.length) btn(work, 'back', t('back'));
+      blockChips(R.BLOCKS, 1.0);
+    },
+    immerse(s, q) { facts(s, q, { m: q.kind !== 'tune' }); pin(btn(hot, 'immerse', t('immerse')), ...(q.initial ? [.78, 2.95, .6] : [-.62, 3.05, -.42])); },
+    read(s, q) {
+      if (q.kind !== 'sheet' && q.kind !== 'exam') facts(s, q, { m: q.kind !== 'tune' });
+      const f = el(work, 'div', '', 'entry'); el(f, 'span', t('volume')); el(f, 'output', s.input || '…'); el(f, 'span', 'cm³');
+      keypad();
+    },
+    density(s, q) {
+      const v = R.exam(s) ? s.vIn : q.v, tiles = { m: q.m + ' g', v: fmt(v) + ' cm³' };
+      const f = el(work, 'div', '', 'fraction');
+      const stack = el(f, 'div', '', 'stack');
+      const pair = q.phase === 'model' || q.m % 4 === 0 ? ['m', 'v'] : ['v', 'm']; // hazır diziliş doğru sırayı söylemesin
+      for (const id of pair) if (!s.top || s.top === id) btn(stack, 'top-' + id, tiles[id], s.top === id ? 'tile up' : 'tile');
+      if (s.top) { stack.classList.add('set'); btn(stack, 'top-' + (s.top === 'm' ? 'v' : 'm'), tiles[s.top === 'm' ? 'v' : 'm'], 'tile'); }
+      el(f, 'span', '=');
+      el(f, 'output', s.input || '…');
+      const unit = { gcm: 'g/cm³', cmg: 'cm³/g', mul: 'g·cm³' };
+      el(f, 'span', R.asksUnit(s) ? unit[s.unit] || '?' : s.top ? unit[s.top === 'm' ? 'gcm' : 'cmg'] : '?', 'unit');
+      if (!s.top) { el(work, 'p', t('top'), 'state'); return; }
+      if (R.asksUnit(s)) {
+        const row = el(work, 'div', '', 'units'); row.setAttribute('aria-label', t('unitAsk'));
+        for (const u of ['cmg', 'gcm', 'mul']) btn(row, 'unit-' + u, unit[u], s.unit === u ? 'picked' : '');
+      }
+      keypad();
+    },
+    verdict(s, q) {
+      const paper = ['sheet', 'exam'].includes(q.kind);
+      if (!paper) flags();
+      if (R.exam(s)) { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', fmt(s.dIn) + ' g/cm³'); } else facts(s, q, { m: 1, v: 1, d: 1 });
+      if (s.claim) { const p = el(work, 'div', '', 'pan thin'); el(p, 'span', t('myClaim')); el(p, 'b', t(s.claim.flag)); }
+      el(work, 'h3', t(s.flag ? 'cardAsk' : 'flagFirst'));
+      const box = el(work, 'div', '', 'cards');
+      const order = ['less', 'mass', 'more', 'size', 'same'], turn = q.id.charCodeAt(3) + q.m;
+      for (let i = 0; i < 5; i++) { const c = order[(i + turn) % 5]; btn(box, 'card-' + c, t('card-' + c, { m: q.m, v: R.exam(s) ? fmt(s.vIn) : q.v }), 'card'); }
+    },
+    release(s, q) { if (q.kind !== 'taka') facts(s, q, { m: 1, v: 1, d: 1 }); pin(btn(hot, 'release', t('release')), 3.32, 3.1, .02); },
+    freeze() { pin(btn(hot, 'freeze', '❄ ' + t('freeze')), -.9, 2.75, .5); },
+    winter(s) { pin(btn(hot, s.sunk ? 'thaw' : 'whatif', t(s.sunk ? 'thaw' : 'whatif')), 3.32, 3.95, .02); },
+    tune(s, q) {
+      const rows = [['shell', q.shell + ' g'], ['sand', (s.blocks.length ? s.blocks.join(' + ') : '0') + ' g'], ['total', R.sandMass(s) + ' g'], ['volume', q.v + ' cm³']];
+      const box = el(work, 'div', '', 'rows');
+      for (const [k, v] of rows) { const p = el(box, 'div', '', 'pan thin' + (k === 'total' ? ' sum' : '')); el(p, 'span', t(k)); el(p, 'b', v); }
+      if (s.blocks.length) btn(work, 'back', t('backSand'));
+      btn(work, 'dunk', t('dunk'), 'primary');
+      for (const [i, b] of R.SAND.entries()) pin(btn(hot, 'add-' + b, '+' + b + ' g', 'chip'), 2.35 + i * .97, .26, 1.95);
+    },
+    shape(s, q) {
+      const box = el(work, 'div', '', 'rows');
+      for (const [k, v] of [['mass', R.boatMass(s) + ' g'], ['hullV', R.HULLS[s.hull] + ' cm³']]) { const p = el(box, 'div', '', 'pan thin'); el(p, 'span', t(k)); el(p, 'b', v); }
+      if (s.tests?.length) {
+        el(work, 'h3', t('tests'));
+        const table = el(work, 'div', '', 'tests');
+        for (const x of s.tests) { const r = el(table, 'div', '', x.r === 'float' ? 'good' : ''); el(r, 'span', x.m + ' ÷ ' + x.v + ' = ' + fmt(x.m / x.v)); el(r, 'b', t(x.r === 'stay' ? 'swamped' : x.r)); }
+      }
+      if (legal('press')) pin(btn(hot, 'press', t('press')), s.trial ? 2.35 : -.05, s.trial ? 3.85 : 1.1, s.trial ? 1.2 : .75, 0, 1);
+      if (legal('pinch')) pin(btn(hot, 'pinch', t('pinch'), 'soft'), s.trial ? 4.25 : -2.15, s.trial ? 3.85 : 1.1, s.trial ? 1.2 : .75, 0, 1);
+      btn(work, 'launch', t('launch'), 'primary');
+    },
+    observe(s, q) {
+      if (q.kind === 'tune') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('total')); el(p, 'b', '80 g · 80 cm³'); }
+      else if (q.kind === 'taka') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', R.boatMass(s) + ' ÷ ' + R.HULLS[s.hull] + ' = ' + fmt(R.boatMass(s) / R.HULLS[s.hull])); }
+      else {
+        const box = el(work, 'div', '', 'rows');
+        if (s.claim) { const p = el(box, 'div', '', 'pan thin'); el(p, 'span', t('myClaim')); el(p, 'b', t(s.claim.flag) + ' · ' + t(s.claim.flag === q.result ? 'claimOk' : 'claimNo')); }
+        const p = el(box, 'div', '', 'pan thin'); el(p, 'span', t('proof')); el(p, 'b', fmt(q.d) + ({ float: ' < 1', stay: ' = 1', sink: ' > 1' })[q.result]);
+        const g = el(box, 'div', '', 'pan thin sum'); el(g, 'span', t('result')); el(g, 'b', t(q.result));
+        if (!['sheet', 'exam'].includes(q.kind)) cubes(q);
+      }
+      btn(work, 'next', t(s.ti < s.queue.length - 1 || (R.level(s).measured && (s.dirty || s.hint) && s.spare.length) ? 'next' : 'finishLevel'), 'primary');
+    }
+  };
+
+  // Kütle, hacim, yoğunluk tablosu: sınanan her örnek bir satır bırakır.
+  function logbook(s, now) {
+    const rows = [...new Map(s.records.map(r => [r.id, R.task({ queue: [r.id], ti: 0 })])).values()].filter(q => !['sheet', 'exam', 'taka'].includes(q.kind)).slice(now ? -2 : -6);
+    if (now && !rows.includes(now)) rows.push(now);
+    const box = el($('work'), 'div', '', 'logbook'); el(box, 'h3', t('logbook'));
+    if (!rows.length) { el(box, 'p', t('logEmpty')); return; }
+    const table = el(box, 'table', ''), head = el(table, 'tr', ''); for (const k of ['sampleCol', 'm · g', 'V · cm³', 'g/cm³']) el(head, 'th', k === 'sampleCol' ? t(k) : k);
+    for (const q of rows) { const tr = el(table, 'tr', '', q.result); for (const v of [q.name, q.m, q.v, fmt(q.d)]) el(tr, 'td', v); }
+  }
+  // 1 cm³ çizimi: her nokta 0,1 g. Yoğunluk burada göze görünür.
+  function cubes(q) {
+    const NS = 'http://www.w3.org/2000/svg', box = el(work, 'div', '', 'cubes');
+    for (const [label, d, color] of [[q.name, q.d, '#f2b277'], [t('waterShort'), 1, '#7fd6ea']]) {
+      const f = el(box, 'figure', ''), svg = document.createElementNS(NS, 'svg'), dots = Math.ceil(d * 10 - 1e-9), last = Math.sqrt(d * 10 - dots + 1); // son nokta, kalan paya göre küçülür
+      svg.setAttribute('viewBox', '0 0 76 76'); svg.setAttribute('aria-hidden', 'true');
+      let html = `<path d="M6 20 20 6H70V56L56 70H6Z" fill="${color}" stroke="#10364b" stroke-width="3" stroke-linejoin="round"/><path d="M6 20H56V70M56 20 70 6" fill="none" stroke="#10364b" stroke-width="2.5"/>`;
+      for (let i = 0; i < dots; i++) html += `<circle cx="${13 + i % 5 * 9}" cy="${27 + Math.floor(i / 5) * 8.4}" r="${(i === dots - 1 ? 2.9 * last : 2.9).toFixed(2)}" fill="#10364b"/>`;
+      svg.innerHTML = html; f.append(svg); const c = el(f, 'figcaption', ''); el(c, 'span', label); el(c, 'b', '1 cm³: ' + fmt(d) + ' g');
+    }
+    el(box, 'p', t('dots'));
+  }
+  function port(s) {
+    const list = el(work, 'ol', '', 'plan');
+    R.LEVELS.forEach((l, i) => { const li = el(list, 'li', '', s.parts.includes(l.id) ? 'on' : ''); el(li, 'i', s.parts.includes(l.id) ? '✓' : i + 1); el(li, 'span', t('part' + (i + 1))); });
+    const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length;
+    if (l.measured) {
+      el(work, 'p', t('cleanCount', { n, of: s.levelRecords.length }), 'state');
+      const ids = new Set(s.levelRecords.map(r => r.id));
+      const codes = [...new Set((s.errors || []).filter(e => ids.has(e.task)).map(e => e.code))];
+      if (n < 2 && codes.length) el(work, 'p', t('revisit', { list: codes.map(c => t('s.' + c)).join(', ') }), 'state');
+      if (s.mastery[l.id]) el(work, 'p', t('mastered'), 'won');
+    }
+    if (legal('again')) btn(work, 'again', t('again'));
+    btn(work, 'sail', t(s.li === 6 ? 'sailLast' : 'sail'), 'primary');
+  }
+  function openLevel(i) {
+    const s = api.snapshot(); R.jumpTo(s, i); api.restore(s); K.S.events = s.events; relay(); saveSoon();
+  }
+  function ending(s) {
+    el(work, 'h3', t('replay'));
+    const grid = el(work, 'div', '', 'replay');
+    R.LEVELS.forEach((l, i) => { const b = btn(grid, null, (i + 1) + '  ' + t('L' + (i + 1)) + (s.mastery[l.id] ? '  ✓' : '')); b.dataset.gaUi = 'level'; b.onclick = () => openLevel(i); });
+    const again = btn(work, null, t('restart'), 'primary'); again.dataset.gaRestart = ''; again.dataset.gaUi = 'restart';
+    again.onclick = () => api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
+  }
+
+  function render() {
+    const s = K.S, q = R.task(s), kind = s.done ? 'done' : s.port ? 'port' : s.step, paper = !s.done && !s.port && ['sheet', 'exam'].includes(q.kind);
+    if (document.body.classList.contains('fold') && last && last !== 'listen') fold(false);
+    document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density'].includes(kind));
+    work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren(); $('trail').replaceChildren();
+    $('feedback').textContent = speech(s, q);
+    $('guide').className = s.err ? 'warn' : ['observe', 'port', 'done'].includes(kind) ? 'ok' : '';
+    if (last) $('feedback').dataset.gaConfirmed = last; else delete $('feedback').dataset.gaConfirmed;
+    $('progress').textContent = t('count', { level: t('L' + (s.li + 1)), n: Math.min(s.ti + 1, s.queue.length), of: s.queue.length });
+    $('sample').textContent = s.done ? t('doneTitle') : s.port ? t('L' + (s.li + 1)) : q.name;
+    $('goal').textContent = s.done ? t('doneGoal') : s.port || paper ? '' : q.cue;
+    for (let i = 0; i < 7; i++) { const e = el($('trail'), 'span', i + 1, s.done || s.parts.includes(R.LEVELS[i].id) ? 'past' : ''); if (i === s.li && !s.done) e.classList.add('current'); }
+    if (s.done) ending(s); else if (s.port) port(s); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
+    if (!s.done) { if (legal('hint')) btn($('tools'), 'hint', t('hint')); btn($('tools'), 'listen', t('listen')); }
+    sheet.hidden = !paper;
+    if (paper) window.SINK_SHEET.render(sheet, { q, s, t, exam: R.exam(s), button: btn });
+    if (view) view.update(s); else fallback();
+    place();
+  }
+
+  // ---- 2B yedek: WebGL yoksa aynı düzen sade çizimle sürer
+  function fallback() {
+    const c = $('stage'), g = c.getContext('2d'), s = K.S, q = R.task(s), dark = '#10364b';
+    c.width = 1200; c.height = 760;
+    const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    box(0, 0, 1200, 760, s.done ? '#1c3557' : '#86dfe6'); box(0, 470, 1200, 290, '#e79a5c'); box(0, 470, 1200, 12, '#c67a41');
+    // terazi
+    const tilt = s.step === 'balance' ? Math.max(-1, Math.min(1, (R.sum(s.blocks) - q.m) / 40)) * 26 : 0;
+    box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(170, 255 - tilt); g.lineTo(380, 255 + tilt); g.stroke();
+    for (const [x, y] of [[170, 255 - tilt], [380, 255 + tilt]]) { g.strokeStyle = dark; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 45, y + 95); g.moveTo(x, y); g.lineTo(x + 45, y + 95); g.stroke(); box(x - 52, y + 95, 104, 12, '#ffb321'); }
+    // dereceli silindir
+    const read = SEQAFTER(s, 'read'), level = q.initial + (read ? q.v : 0), Y = v => 440 - v * 1.35;
+    box(620, Y(level), 96, 440 - Y(level), '#37bfe0'); g.strokeStyle = dark; g.lineWidth = 5; g.strokeRect(620, Y(160), 96, 440 - Y(160));
+    g.fillStyle = dark; g.font = 'bold 19px system-ui'; for (let v = 0; v <= 160; v += 10) { g.fillRect(620, Y(v) - 1, v % 20 ? 14 : 26, 3); if (v % 20 === 0) g.fillText(v, 578, Y(v) + 6); }
+    if (q.initial) box(612, Y(q.initial) - 2, 112, 5, '#d8402b');
+    // tank
+    box(830, 300, 270, 330, '#1f9ccb'); box(826, 296, 278, 8, '#eaffff'); g.strokeRect(830, 240, 270, 390);
+    const deep = { float: 300, stay: 455, sink: 600 };
+    const at = { pick: [140, 640], freeze: [470, 420], weigh: [965, 210], balance: [170, 335 - tilt], immerse: [170, 335], read: [668, 420], release: [965, 455], shape: [470, 420] }[s.step]
+      || (s.step === 'observe' || s.step === 'winter' ? [965, deep[q.kind === 'taka' ? 'float' : q.result]] : [965, 210]);
+    const [x, y] = s.trial && s.step !== 'observe' ? [965, deep[s.trial]] : at;
+    g.beginPath(); g.ellipse(x, y, 40, 24, 0, 0, 7); g.fillStyle = '#fa9b37'; g.fill(); g.lineWidth = 5; g.strokeStyle = dark; g.stroke();
+    if (s.flag && !s.done) { g.fillStyle = '#e0442c'; g.font = 'bold 44px system-ui'; g.fillText('⚑', 846, deep[s.flag] + 14); }
+    g.fillStyle = s.done ? '#fff' : dark; g.font = 'bold 27px system-ui'; g.fillText(q.name, 60, 60);
+  }
+  const SEQAFTER = (s, step) => { const seq = R.SEQ[R.task(s).kind]; return seq.includes(step) && seq.indexOf(s.step) >= seq.indexOf(step); };
+
+  function resize() { view?.resize(); place(); }
+  addEventListener('resize', resize);
+  function save() {
+    clearTimeout(saveTimer);
+    if (bridge.embedded) bridge.emit('save', { snapshot: api.snapshot() });
+    else if (!params.has('seed')) try { localStorage.setItem(storeKey, JSON.stringify(api.snapshot())); } catch { /* isteğe bağlı kayıt */ }
+  }
+  function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 260); }
+  function relay() { for (const e of K.S.events) bridge.emit(e.type, e.payload); }
+  function refresh() { if (!queued) { queued = true; queueMicrotask(() => { queued = false; render(); }); } }
+
+  function feel(id) {
+    const s = K.S, answered = s.events.find(e => e.type === 'attempt');
+    if (/^(add|back|weigh)/.test(id)) { sound('clink'); if (id.startsWith('add') && s.step === 'immerse') sound('correct', 420); }
+    else if (id === 'immerse') sound('pour', 480);
+    else if (/^(release|dunk|launch)$/.test(id)) sound('splash', 120);
+    else if (/^(press|pinch|freeze)$/.test(id)) sound('clink');
+    else if (id === 'sail' && s.done) sound('level-complete', 900);
+    else if (s.port && id === 'next') sound('level-complete', 500);
+    else if (id !== 'listen') sound('select');
+    if (answered && !R.exam(s)) sound(answered.payload.correct ? 'correct' : 'try-again', /^(dunk|launch)$/.test(id) ? 1100 : 90);
+  }
+  K.on((ev, a) => {
+    last = ev === 'step' ? a.id : '';
+    if (ev === 'step' || (ev === 'reset' && window.__SINK__)) { relay(); saveSoon(); if (last) feel(last); }
+    refresh();
+  });
+  api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-17', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
+  function restore(s) { if (s?.v === 2 && Array.isArray(s.queue) && R.LEVELS[s.li] && R.task(s) && typeof s.step === 'string') { api.restore(s); K.S.events = []; } }
+  const levelIndex = id => R.LEVELS.findIndex(l => l.id === id);
+  bridge.on('init', p => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = levelIndex(p.startLevelId); if (i >= 0) openLevel(i); });
+  bridge.on('start', p => { const i = levelIndex(p.levelId); if (i >= 0) openLevel(i); });
+  bridge.on('set_muted', p => setMute(p.muted));
+  bridge.on('pause', () => { paused = true; view?.stop(true); audio.setMuted(true); save(); });
+  bridge.on('resume', () => { paused = false; view?.stop(false); audio.setMuted(muted); });
+  addEventListener('pagehide', save);
+  window.__GA__ = api;
+  api.reset(Number(params.get('seed')) || 1);
+  if (!bridge.embedded && !params.has('seed')) try { restore(JSON.parse(localStorage.getItem(storeKey))); } catch { /* geçerli kayıt yok */ }
+  fold(false); render();
+  bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map(l => l.id) });
+  bridge.emit('level_started', { levelId: R.level(K.S).id, phase: R.stage(K.S) });
+  function backup(why) {
+    loading = false; document.documentElement.removeAttribute('data-loading');
+    view?.dispose(); view = null; $('stage').hidden = false; $('center').hidden = true;
+    document.documentElement.dataset.view = '2d'; document.documentElement.dataset.reason = String(why); render();
+  }
+  window.__SINK__ = { stats: () => view?.stats(), specimen: () => view?.specimen(), openLevel };
+  window.__VIEW3D__ = { camera: () => view?.camera() };
+  if (params.get('view') === '2d') backup('2d');
+  else try {
+    const m = await import('./view3d.js');
+    view = await m.create(world, reduced, () => backup('context-lost'), act, place);
+    loading = false; document.documentElement.removeAttribute('data-loading');
+    $('stage').hidden = true; document.documentElement.dataset.view = '3d'; view.stop(paused); render();
+  } catch (e) { backup(e); }
 })();

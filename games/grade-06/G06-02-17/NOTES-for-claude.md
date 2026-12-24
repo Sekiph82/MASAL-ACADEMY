@@ -1,9 +1,12 @@
-# Claude incelemesi için
+# Bakım notları
 
-- Bu oturum için sahibin doğrudan verdiği Codex dilim yetkisi uygulandı. AGENTS.md ve masal-game-builder genelinde tek geliştirici ve sahip Claude. Sahiplik kaydı değişmedi. İnceleme, görev ve durum kaydı, yayın kararı ve commit Claude’a bırakıldı. Paylaşılan dosyalara, raporlara, e2e dizinine ve diğer oyunlara yazılmadı.
-- Ortak 3D şablon bu başlangıçta yoktu. 9af5ffb düzeni, yerel r187, kanonik köprü ve yerel kopyalar kullanıldı. Başka bir oyundan çalışma zamanı importu yok. Ortak new-game aracı kapsam dışı dosyalar üreteceği için kullanılmadı.
-- Çevrimdışı PWA glob listesinde glb/gltf yok. Bu pakette SW denetimli sayfa models.js içindeki aynı GLB baytlarını açar. Bağımsız sayfa yerel GLB yükler. Platform ileride glb eklerse çift paketlemeyi kaldır. Kayıtlı testte soğuk çevrimdışı açılış ve yenileme çalıştı.
-- L01 karma aşama. Manifest tek phase=model, görevler kendi fazını bildirir. Kabukta soru düzeyi rapor için SF-06 dışındakilere G6-FEN-28 yüklenmemeli. FB.6.5.6 model yapımı bu aşamada yok. Bağımsızlık iddiası çıkarmadan önce ayrı faz ve çıktı eşlemesi gerekli.
-- İçerik koşulları SPEC.md içinde. Resmî soru, kalıcılık ölçümü, öğretmen ve gerçek SM-X810 kabulü açık. İlk sürümdeki 23 aday seviyeyi tamamlandı işaretleme. Katalog, tasks.md, reports/status.md ve reports/evidence girdilerini bu denetimden sonra merkezi akışta ele al.
-- glTF Transform CLI yerel npm önbelleğinde çözülemedi. Çevrimdışı isteğin sonucu ENOTCACHED oldu. Ağ yalnız Kenney için kullanıldı. 17 yeni model tools/pack.py ile sıkılaştırıldı. Mini Characters modeli kararlı örneğin CLI ile optimize edilmiş CC0 kopyasıdır. Tam CLI zinciri zorunlu üretim kapısı olarak kalıyorsa yerel CLI sağlandığında yeniden işle, özet ve ekran kanıtını yenile.
-- Yeni denetim açıldığında qa/redirect.mjs yalnız iki kanıt dosyasının yazma yolunu bu oyuna yönlendirir. Paylaşılan betiklerin raporda bastığı varsayılan yol değişmez. Test koşulları, eşikleri ve sonuçları değişmez.
+- Tek veri kaynağı content/v9/science/sink-float/tasks.json. validate.py, build.py, sonra birim testi.
+- rules.js saf kurallardır. goodActions çözüm yolunu, jumpTo test atlamasını verir. main.js arayüz, sheet.js düz çizim, view3d.js yalnız görünümdür.
+- view3d.js içindeki LEVEL yükseklikleri bayrak düğmelerinin main.js içindeki yükseklikleriyle aynıdır. Biri değişirse diğeri de değişmeli.
+- Buz, taka ve kapsül görünümleri task.kind değerine bağlıdır.
+- PWA denetimindeki sayfa GLB yerine assets/models.js açar. Ses ve model listesi tools/assets.mjs ile yenilenir. audio/build yerel üretimdir, depoya girmez. Yeniden üretim audio/recipes.json ile masal-sfx üzerinden yapılır.
+- Katalog kartı, tasks.md ve reports/status.md merkezi akışta güncellenmeli.
+- Ortak kodda engel bulunmadı.
+- Düğmeler `labels` kamerasına, yani varılacak kadraja göre yerleşir. Dokunma ve sürükleme gerçek kamerayı kullanır.
+- `bake()` birlikte duran parçaları tek ağda birleştirir. Sonradan hareket edecek yeni bir parça eklenirse `bake(scene, ...)` atlama listesine de yazılmalı, yoksa yerinde donar.
+- qa/peek.mjs istenen görev ve adımı görüntüler, kabul testi değildir. `SMOKE_GPU=1` smoke testini yerel ekran kartıyla çalıştırır.

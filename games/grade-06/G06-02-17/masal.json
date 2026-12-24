@@ -6,43 +6,156 @@
   "entry": "games/G06-02-17/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM 2026-2027 s.132,134–136. FB.6.5.3 ve 4, 5 için kısa gözlem. Tek karma öğretim seviyesi. Öğretmen onayı bekliyor.",
+  "curriculumNote": "TYMM 2026-2027 s.132, 134–136. FB.6.5.3, 6.5.4, 6.5.5 ve 6.5.6. Öğretmen onayı bekliyor.",
   "outcomeIds": [
     "G6-FEN-26",
     "G6-FEN-27",
-    "G6-FEN-28"
+    "G6-FEN-28",
+    "G6-FEN-29"
   ],
   "levels": [
     {
       "levelId": "G06-02-17-L01",
-      "title": "Kıyı laboratuvarı",
+      "title": "Kıyı deneyleri",
       "phase": "model",
       "outcomeIds": [
         "G6-FEN-26",
-        "G6-FEN-27",
-        "G6-FEN-28"
+        "G6-FEN-27"
       ],
       "errorCodes": [
-        "E_MASS_ONLY",
-        "E_SIZE_ONLY",
         "E_READ",
+        "E_FINAL_READ",
         "E_DIVIDE_ORDER",
         "E_UNIT",
         "E_CALC",
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
         "E_COMPARE",
         "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L02",
+      "title": "Kapsül ve silgi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_FINAL_READ",
+        "E_DIVIDE_ORDER",
+        "E_UNIT",
+        "E_CALC",
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
+        "E_COMPARE",
+        "E_PREDICT",
+        "E_TUNE"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L03",
+      "title": "Göl buzu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-28"
+      ],
+      "errorCodes": [
+        "E_DIVIDE_ORDER",
+        "E_CALC",
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
+        "E_COMPARE",
+        "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L04",
+      "title": "Tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_FINAL_READ",
+        "E_DIVIDE_ORDER",
+        "E_UNIT",
+        "E_CALC",
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
+        "E_COMPARE",
+        "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L05",
+      "title": "Başka sular",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_FINAL_READ",
+        "E_DIVIDE_ORDER",
+        "E_UNIT",
+        "E_CALC",
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
+        "E_COMPARE",
+        "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L06",
+      "title": "Liman izni",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_READ",
+        "E_FINAL_READ",
+        "E_DIVIDE_ORDER",
+        "E_UNIT",
+        "E_CALC",
+        "E_MASS_ONLY",
+        "E_SIZE_ONLY",
+        "E_COMPARE",
+        "E_PREDICT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L07",
+      "title": "Kil taka",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-29"
+      ],
+      "errorCodes": [
+        "E_SHAPE"
       ]
     }
   ],
   "errorToLevel": {
-    "E_MASS_ONLY": "G06-02-17-L01",
-    "E_SIZE_ONLY": "G06-02-17-L01",
     "E_READ": "G06-02-17-L01",
+    "E_FINAL_READ": "G06-02-17-L01",
     "E_DIVIDE_ORDER": "G06-02-17-L01",
     "E_UNIT": "G06-02-17-L01",
     "E_CALC": "G06-02-17-L01",
+    "E_MASS_ONLY": "G06-02-17-L01",
+    "E_SIZE_ONLY": "G06-02-17-L01",
     "E_COMPARE": "G06-02-17-L01",
-    "E_PREDICT": "G06-02-17-L01"
+    "E_PREDICT": "G06-02-17-L01",
+    "E_TUNE": "G06-02-17-L02",
+    "E_SHAPE": "G06-02-17-L07"
   },
   "rulesDeps": [
     "content-v9.js"
@@ -56,11 +169,12 @@
       "flat-vector",
       "ga validate"
     ],
-    "customCodeRationale": "balance-3d torku modeller. Taşırma, yoğunluk kıyası ve tahmin bayrağı için ayrı deney ve dokunma mantığı gerekir."
+    "customCodeRationale": "balance-3d torku modeller. Eşit kollu terazi, taşırma ve fark yöntemi, yoğunluğa bağlı su hareketi, kapsül ayarı ve taka gövdesi için ayrı deney ve dokunma mantığı gerekir."
   },
   "assetLicenses": [
     "CC0-1.0",
     "MIT",
-    "OFL-1.1"
+    "OFL-1.1",
+    "MASAL-original"
   ]
 }

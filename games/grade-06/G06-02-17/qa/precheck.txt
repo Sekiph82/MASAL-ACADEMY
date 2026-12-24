@@ -1,26 +1,27 @@
 
-Ön kontrol G06-02-17 — 67.2 sn
+> masal-academy@0.1.0 precheck
+> node scripts/precheck-game.mjs G06-02-17
+
+
+Ön kontrol G06-02-17 — 70.0 sn
 ┌─────────┬────┬──────────────────────────────────────────────────────────────┬────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
 │ (index) │ #  │ denetim                                                      │ durum  │ neden                                                                                        │
 ├─────────┼────┼──────────────────────────────────────────────────────────────┼────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
-│ 0       │ 1  │ 'Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farkl' │ 'WARN' │ 'Bağımsız aşamalı seviye yok (LEVELS[].phase ∈ independent/transfer/exam/assessment/advance' │
-│ 1       │ 2  │ 'Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle'     │ 'WARN' │ 'Bağımsız seviye yok; tekrar ölçüm denenemedi'                                               │
+│ 0       │ 1  │ 'Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farkl' │ 'WARN' │ 'G06-02-17-L06: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor' │
+│ 1       │ 2  │ 'Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle'     │ 'PASS' │ ''                                                                                           │
 │ 2       │ 3  │ 'Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağ' │ 'WARN' │ 'Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 ço' │
 │ 3       │ 4  │ 'Eşdeğer doğru cevaplar kabul edilir (8/8 = 1/1)'            │ 'WARN' │ 'İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı'                │
 │ 4       │ 5  │ 'Uzunluk ipucu yok (doğru = en uzun/en kısa ≤ %45)'          │ 'PASS' │ ''                                                                                           │
 │ 5       │ 6  │ 'Dokunma hedefleri ≥48 CSS px (her adım türü)'               │ 'PASS' │ ''                                                                                           │
 │ 6       │ 7  │ 'Taşma/örtüşme/kırpılma yok (1400×876 ve 1280×560)'          │ 'PASS' │ ''                                                                                           │
 │ 7       │ 8  │ 'Can/kalp/kayıp durumu veya zorlayıcı ödül yok'              │ 'PASS' │ ''                                                                                           │
-│ 8       │ 9  │ 'Ses kapatma düğmesi var ve çalışıyor'                       │ 'PASS' │ ''                                                                                           │
+│ 8       │ 9  │ 'Ses kapatma düğmesi var ve çalışıyor'                       │ 'WARN' │ 'Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğruland' │
 │ 9       │ 10 │ '3D gerçekliği: data-view=3d, eğik perspektif kamera, glTF ' │ 'PASS' │ ''                                                                                           │
-│ 10      │ 11 │ 'Sınav seviyesi: ipucu, dünya dekoru, çözüm yok'             │ 'WARN' │ "phase='exam' seviye yok"                                                                    │
+│ 10      │ 11 │ 'Sınav seviyesi: ipucu, dünya dekoru, çözüm yok'             │ 'PASS' │ ''                                                                                           │
 └─────────┴────┴──────────────────────────────────────────────────────────────┴────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
 
 [WARN] 1. Ustalık: hatalı çözüm ✓ sayılmaz; hatasız bağımsız + farklı ikinci görev
-  - Bağımsız aşamalı seviye yok (LEVELS[].phase ∈ independent/transfer/exam/assessment/advanced)  @ rules.js LEVELS
-
-[WARN] 2. Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle
-  - Bağımsız seviye yok; tekrar ölçüm denenemedi
+  - G06-02-17-L06: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)  @ G06-02-17-L06
 
 [WARN] 3. Kilitlenen yanlış ara cevap yok (önceki alan düzelince bağımlılar yeniden denetlenir)
   - Çok alanlı sayısal denetim adımı yok ya da girdi biçimi (focus-/key-) desteklenmiyor (0 çoklu denetim, 0 desteklenmeyen) — denetim uygulanamadı
@@ -29,7 +30,7 @@
   - İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı
   - İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)  @ content\v9\science\sink-float
 
-[WARN] 11. Sınav seviyesi: ipucu, dünya dekoru, çözüm yok
-  - phase='exam' seviye yok  @ rules.js LEVELS
+[WARN] 9. Ses kapatma düğmesi var ve çalışıyor
+  - Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğrulandı  @ #mute
 
-Rapor: reports\evidence\precheck-G06-02-17.json  (PASS 6 · WARN 5 · FAIL 0)
+Rapor: reports\evidence\precheck-G06-02-17.json  (PASS 7 · WARN 4 · FAIL 0)

@@ -1,9 +1,3 @@
-
- RUN  v5.1.2 C:/Users/sekip/Desktop/MASAL-ACADEMY
-
-
  Test Files  2 passed (2)
-      Tests  19 passed | 25 skipped (44)
-   Start at  21:42:37
-   Duration  17.60s (environment 89%, tests 7%, transform 2%, import 1%, worker 1%)
-
+      Tests  111 passed (111)
+   Duration  1.57s (environment 71%, tests 25%, import 2%, transform 1%)

@@ -6,7 +6,7 @@
 > masal-academy@0.1.0 sync:games
 > node scripts/sync-games.mjs
 
-catalog.json: 150 aday, 5 oynanabilir oyun
+catalog.json: 150 aday, 14 oynanabilir oyun
 
 > @masal/academy@0.1.0 build
 > vite build
@@ -22,13 +22,22 @@ dist/index.html                   0.96 kB │ gzip:  0.49 kB
 dist/assets/index-DtTcKqIV.css    2.08 kB │ gzip:  0.93 kB
 dist/assets/index-CwKcbmYS.js   234.71 kB │ gzip: 74.20 kB │ map: 1,124.38 kB
 
-✓ built in 9.45s
+✓ built in 3.23s
 
 PWA v2.0.0
 mode      generateSW
-precache  616 entries (28340.16 KiB)
+precache  1083 entries (49689.69 KiB)
 files generated
   dist/sw.js.map
   dist/sw.js
-  dist/workbox-d8ed3718.js.map
-  dist/workbox-d8ed3718.js
+  dist/workbox-41a7c750.js.map
+  dist/workbox-41a7c750.js
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 11.3s, longer than the 3.2s build.
+Hooks like `closeBundle` run after the build ends.
+
+  total  %build  calls   avg   max  callback
+   8.3s    100%      1  8.3s  8.3s  plugin vite-plugin-pwa:build · closeBundle
+   2.8s     86%      1  2.8s  2.8s  plugin vite:prepare-out-dir · renderStart
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+
