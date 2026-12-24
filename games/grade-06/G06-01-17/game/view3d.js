@@ -431,7 +431,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const b = M.bounds || [-6, -4, 6, 4];
     const newScene = M.layout !== keyPrev; keyPrev = M.layout;
     const bk = `${b.map((v) => v.toFixed(2)).join(',')}|${M.padBottom || 0}|${M.fit ? M.fit.flat().map((x) => x.toFixed(1)).join() : ''}`; padBottom = M.padBottom || 0; fitPts = M.fit || null;
-    if (bk !== sig || newScene) { bounds = b; sig = bk; if (newScene) { user.px = 0; user.pz = 0; } fit(); if (first) { Object.assign(cam, goal); first = false; } }
+    if (bk !== sig || newScene) { bounds = b; sig = bk; if (newScene) { user.px = 0; user.pz = 0; } fit(); if (first || newScene && M.town && !M.party) { Object.assign(cam, goal); Object.assign(camFrom, goal); camPose(cam); camMoved = true; first = false; } } // kasaba haritası yerleşmiş açılır: arsa düğmeleri kayarken dokunulmaz
     if (counting !== !!M.counting) { counting = !!M.counting; setGoal(); }
     groundMat.color.set(M.transfer ? '#d9b889' : '#97c873');
     table.visible = !!M.transfer; if (M.transfer) { table.scale.set(b[2] - b[0] + 3, 1, b[3] - b[1] + 3); blueTex.repeat.set((b[2] - b[0] + 3) / 4, (b[3] - b[1] + 3) / 4); table.position.x = (b[0] + b[2]) / 2; table.position.z = (b[1] + b[3]) / 2; }

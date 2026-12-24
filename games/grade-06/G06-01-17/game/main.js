@@ -314,7 +314,7 @@
       }
     } else if (st.kind === 'expr') {
       const txt = R.exprText(S.w.ex, [...toks.values()]);
-      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw / 2, sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
+      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw * (st.pieces && box.w / box.h >= 1.95 ? 1.05 : 0.5), sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
       [...toks.values()].filter((q) => q.name).forEach((q, k) => M.props.push({ key: `${T.id}:x${k}`, model: propFor(q.name), pos: [L.half.x + 2.6, -1.4 + k * 2.9], s: 1.1, state: 'idle', action: `tok-${q.id}`, text: `${q.name} ${q.v} m`, card: 'small', anim: 'none' }));
     } else if (st.kind === 'number' && st.rotate && !S.w.rot) {
       const q = W(it0, p0.w / 2, p0.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.4, q[1]], 'row-btn', { aria: t('ui.rotate') });
@@ -433,7 +433,7 @@
     if (M.wide) { xs.push(M.wide[0], M.wide[2]); zs.push(M.wide[1]); }
     for (const p of M.props) { xs.push(p.pos[0] + 1.2); zs.push(p.pos[1] - 1.6, p.pos[1] + 1.0); }
     const cardsH = M.props.filter((p) => p.action && p.text && p.card !== 'small').map((p) => p.text.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 19)), 0) * 23 + 26);
-    M.padBottom = cardsH.length ? Math.min(Math.round(box.h * 0.36), Math.max(...cardsH)) : 0; // kart şeridi için alt boşluk (px), kısa ekranda sınırlı
+    M.padBottom = cardsH.length ? Math.min(Math.round(box.h * 0.36), Math.max(...cardsH)) : belt.className ? 78 : 0; // kart şeridi için alt boşluk (px), kısa ekranda sınırlı
     for (const q of Object.values(M.chars)) { xs.push(q[0] - 0.8, q[0] + 0.8); zs.push(q[1] + 0.6); }
     M.streetZ = -L.half.z - (back ? 4.6 : 2.9); // sokak çerçeveye katılmaz: parsel büyük kalır, sokak arkada görünür
     M.bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
@@ -729,9 +729,6 @@
       add('p', 'question', c0.solution || '');
       if (S.deco && S.deco.n) {
         add('p', 'step-label', t('ui.decoTitle')); add('p', 'prompt', t('do.deco'));
-        const row = document.createElement('div'); row.className = 'decos'; book.append(row);
-        decoSet(c0).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, row); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
-          const src = on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t(`deco.${md}`); });
       }
       return;
     }
@@ -748,8 +745,6 @@
       help.textContent = t(st.goal === 'side' ? 'do.exprSide' : st.pieces ? 'do.exprPieces' : 'do.expr');
       const v = document.createElement('div'); v.className = 'val big expr'; v.textContent = R.exprText(S.w.ex, R.exprTokens(S, st, c.plots)) || '▍'; book.append(v);
       const pad = document.createElement('div'); pad.className = 'keypad ops'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', t('ui.ops')); book.append(pad);
-      const need = R.wantsOperand(S.w.ex);
-      for (const o of st.goal === 'side' ? ['x', 'p', 'm', 'd'] : ['x', 'p', 'm', 'h']) { const b = button(`op-${o}`, 'key', R.OP_TR[o], pad); b.disabled = need || !ids.has(`op-${o}`); b.setAttribute('aria-label', t(`op.${o}`)); }
       const d = button('tok-del', 'key half', '⌫', pad); d.disabled = !ids.has('tok-del'); d.setAttribute('aria-label', t('ui.del'));
       const ck = button('check', 'key check half', '✓', pad); ck.disabled = !ids.has('check'); ck.setAttribute('aria-label', t('ui.check'));
     } else if (st.kind === 'est') { help.textContent = t('do.est'); goBtn('ui.goEst'); }
@@ -914,9 +909,24 @@
     const id = /^[0-9]$/.test(e.key) ? `key-${e.key}` : e.key === 'Backspace' ? 'key-del' : e.key === 'Enter' ? 'check' : null;
     if (id && K.api.legalActions().some((a) => a.id === id)) { e.preventDefault(); K.api.step(id); }
   });
+  // Alet kemeri: işlem işaretleri ve süsler defterde değil sahnede, parselin hemen önünde durur
+  const belt = $('belt');
+  function renderBelt(S, legal) {
+    belt.replaceChildren(); belt.className = ''; const ids = new Set(legal.map((a) => a.id)); if (townView || S.done) return;
+    if (S.reveal) {
+      if (!S.deco || !S.deco.n) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
+      decoSet(CT(R.task(S).id)).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
+        const src = on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t(`deco.${md}`); });
+      return;
+    }
+    const st = R.step(S); if (!st || st.kind !== 'expr' || S.placing != null || S.parade) return;
+    belt.className = 'ops'; belt.setAttribute('aria-label', t('ui.ops')); const need = R.wantsOperand(S.w.ex);
+    for (const o of st.goal === 'side' ? ['x', 'p', 'm', 'd'] : ['x', 'p', 'm', 'h']) { const b = button(`op-${o}`, 'op', R.OP_TR[o], belt); b.disabled = need || !ids.has(`op-${o}`); b.setAttribute('aria-label', t(`op.${o}`)); }
+  }
   function render() {
     const S = K.S; const legal = K.api.legalActions();
-    renderHud(S); renderNotebook(S, legal); renderTools(S, legal); resize();
+    renderHud(S); renderNotebook(S, legal); renderTools(S, legal); renderBelt(S, legal); resize();
+    if (belt.className) belt.style.bottom = `${Math.round(innerHeight - $('feedback').getBoundingClientRect().top + 10)}px`;
     curModel = worldModel(S);
     if (!on3d()) last2d = proj2d(curModel);
     if (on3d()) V3.api.update(curModel);

@@ -170,3 +170,14 @@ dialog { font-family: var(--ga-font); color: var(--ga-ink); background: #fffdf6;
 .pair .key.check { grid-column: auto; }
 @media (orientation: landscape) and (max-height: 620px) { .rubric { font-size: 18px; line-height: 1.2; } #notebook .question { max-height: 33dvh; } }
 @media (orientation: landscape) and (max-height: 620px) { #notebook { max-height: calc(100dvh - 64px); gap: 4px; padding: 8px 12px; } #notebook .keypad { gap: 4px; margin-top: 0; } #notebook .question { line-height: 1.25; } #notebook textarea.note { min-height: 58px; } }
+/* alet kemeri: sahnenin önünde, defterin dışında */
+#belt { position: fixed; left: 14px; right: var(--nb-w); display: flex; justify-content: center; gap: 12px; pointer-events: none; z-index: 3; }
+#belt:not([class]), #belt[class=""] { display: none; }
+#belt button { pointer-events: auto; width: 68px; height: 62px; min-height: 0; padding: 2px; border-radius: 16px; cursor: pointer; box-shadow: 0 5px 0 #6b4326; transition: transform .12s; }
+#belt .op { border: 3px solid #6b4326; background: #f0c987; color: #3b2314; font: 800 30px var(--ga-font); }
+#belt .op:disabled { background: #e6d9c4; color: #7d6a55; box-shadow: 0 2px 0 #a58f74; transform: translateY(3px); cursor: default; }
+#belt .house { background: #fff7e6; border-color: #6b4326; } #belt .house.on { background: #ffe58a; border-color: #b07a00; box-shadow: 0 5px 0 #b07a00, 0 0 0 3px #ffd84d; } #belt .house img { height: 100%; object-fit: contain; }
+#belt button:not(:disabled):active { transform: translateY(4px); }
+html[data-exam="1"] #belt { display: none; }
+@media (orientation: portrait) { #belt { right: 14px; } }
+@media (orientation: landscape) and (max-height: 620px) { #belt { gap: 10px; } #belt button { width: 60px; height: 52px; } }

@@ -105,3 +105,4 @@ E_UNIT_NAME, E_OVERLAP, E_ESTIMATE. Tam tablo ve onarım seviyeleri: SPEC §5. P
 - **Daha az kart:** 36 görevde gerekçe kartının yerini işlem kurma, birim basamağı ya da ara sayı adımı aldı. Sınav dışında kalan 8 gerekçe kartı
   kavram genellemesi sorar (062, 073, 090, 091, 093, 094, 098, 105); bunlar işlemle ölçülemez.
 - **Aranan kenar gizli kalır:** kenar sürükleme adımı bitene kadar parselde "? m" yazar.
+- **Alet kemeri:** işlem işaretleri ve süsler defterde değil, sahnede parselin önünde durur; defterde yalnız kurulan işlem, silme ve onay kalır.
