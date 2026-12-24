@@ -66,7 +66,8 @@
   }
   function drawHot(S, L) {
     const hot = $('hot'); hot.replaceChildren(); if (S.step === 'report' || S.step === 'round') { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti], after = S.step === 'crossed' || S.step === 'missed';
-    if (S.step === 'intro' && k.kind !== 'path') return;
+    // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
+    if (S.step === 'intro') return;
     // 3B'de geçit aşıldıktan sonra etiketler kalkar; panelin kenarından yarım görünmesinler.
     if (world && S.step === 'crossed') return;
     for (const [id, r] of Object.entries(spots)) {
@@ -120,7 +121,7 @@
   function drawPanel(S) {
     const p = $('panel'), k = S.tasks[S.ti]; p.replaceChildren(); p.hidden = S.step === 'gate'; p.className = S.step + (S.done ? ' done' : ''); if (p.hidden) return;
     const pic = (html) => { if (html) { const f = el(p, 'figure'); f.innerHTML = html; } }, body = () => el(p, 'div', 'body');
-    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c && card(...c)); const b = body(); el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)); btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main').dataset.gaPrompt = 'next'; }
+    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c && card(...c)); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
     if (S.step === 'missed' || S.step === 'crossed') {
       const r = S.result; let lamp = k.kind === 'rays' ? 'beyaz' : r.lamp, surf = k.kind === 'rays' ? r.got : r.surface;
       if (r.ok) [surf, lamp] = k.kind === 'clue' ? ['beyaz', k.picks[0]] : k.kind === 'which' ? [k.picks[0], 'beyaz'] : k.kind === 'sign' ? [k.rows[0].arrows[0], k.picks[0]] : [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', prism: 'beyaz', planks: 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
@@ -146,7 +147,7 @@
   }
   function render() {
     queued = false; const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
-    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run') : goal(S);
+    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run') : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
