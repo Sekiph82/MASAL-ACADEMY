@@ -25,7 +25,7 @@ describe('Monster Challenge', () => {
           const q = R.cur(s); expect(seen.has(q.id), q.id).toBe(false); seen.add(q.id);
           if (q.tiles) { expect(q.tiles).toHaveLength(q.answer.length + 1); expect(new Set(q.tiles).size).toBe(q.tiles.length); expect(codes.get(R.level(s).id)).toEqual(expect.arrayContaining([q.extra[1], 'E_READ', 'E_ORDER'])); }
           else { expect(new Set(q.opts.map((o: any) => o.t)).size).toBe(3); expect(q.opts.filter((o: any) => !o.err)).toHaveLength(1); }
-          if (q.tap) for (const f of q.fig) expect(s.mobs.some((m: any) => m.k === f.name)).toBe(true);
+          if (q.tap) expect(q.fig.map((f: any) => f.name).sort()).toEqual(q.opts.map((o: any) => o.t).sort());
           for (const o of q.opts) if (o.err) expect(codes.get(R.level(s).id), `${q.id} ${o.err}`).toContain(o.err);
         }
         step(s, a);
@@ -124,11 +124,11 @@ describe('Monster Challenge', () => {
     const s = R.init(2); s.plants = []; let g = 0; while (s.step !== 'end' && g++ < 200) step(s, R.expected(s));
     expect(s.result.clear).toBe(false); expect(s.mobs.length).toBeGreaterThan(0);
   });
-  // Bahçe stratejisi: s.known olan sıraya bitki seçen bir oyuncu.
-  const garden = (seed: number, li: number, pick: (s: any, r: number) => string) => {
+  // Bahçe stratejisi: tabelası gösterilen sıradan başlayarak diken oyuncu; `wait` ise yalnız çamuru akmış canavara göre diker.
+  const garden = (seed: number, li: number, pick: (s: any, r: number) => string, wait = false) => {
     const s = R.init(seed); s.unlocked = 6; R.jumpTo(s, li); let g = 0;
     while (s.step !== 'end' && g++ < 400) {
-      const need = [0, 1, 2, 3, 4].filter((r) => s.known[r]).sort((a, b) => s.plants.filter((p: any) => p.r === a).length - s.plants.filter((p: any) => p.r === b).length)
+      const need = [s.next, 0, 1, 2, 3, 4].filter((r, i, l) => l.indexOf(r) === i && (!wait || s.known[r])).sort((a, b) => s.plants.filter((p: any) => p.r === a).length - s.plants.filter((p: any) => p.r === b).length)
         .find((r) => !s.plants.some((p: any) => p.r === r && p.k === pick(s, r)));
       if (need !== undefined) {
         const k = pick(s, need); const ids = () => R.actions(s).map((a: any) => a.id);
@@ -139,12 +139,13 @@ describe('Monster Challenge', () => {
     return s.result;
   };
   it('bitki seçimi önemlidir: doğru bitki bahçeyi temizler, tek tür bitki temizleyemez', () => {
-    const best: Record<string, string> = { Mimi: 'cilek', Bobo: 'cilek', Lulu: 'nar', Gogo: 'karpuz' }, clear: Record<string, number> = { best: 0, cilek: 0, nar: 0, karpuz: 0 }; let n = 0;
+    const best: Record<string, string> = { Mimi: 'cilek', Bobo: 'cilek', Lulu: 'nar', Gogo: 'karpuz' }, clear: Record<string, number> = { best: 0, wait: 0, cilek: 0, nar: 0, karpuz: 0 }; let n = 0;
     for (let li = 0; li < 6; li++) for (let seed = 1; seed <= 15; seed++) {
       n++; if (garden(seed, li, (s, r) => best[s.lanes[r]]!).clear) clear.best!++;
+      if (garden(seed, li, (s, r) => best[s.lanes[r]]!, true).clear) clear.wait!++;
       for (const k of ['cilek', 'nar', 'karpuz']) if (garden(seed, li, () => k).clear) clear[k]!++;
     }
-    expect(clear.best! / n).toBeGreaterThan(0.9); for (const k of ['cilek', 'nar', 'karpuz']) expect(clear[k]! / n, k).toBeLessThan(0.1);
+    expect(clear.best! / n).toBeGreaterThan(0.9); expect(clear.wait! / n, 'tabelayı okumadan bekleyen').toBeLessThan(0.1); for (const k of ['cilek', 'nar', 'karpuz']) expect(clear[k]! / n, k).toBeLessThan(0.1);
   }, 30000);
   it('dört canavar her bölümde vardır; tabela yalnız o canavara uyar; atış yalnız uygun canavarı etkiler', () => {
     const M = R.MONSTERS as Record<string, { cm: number; kg: number }>, has: Record<string, string> = { Mimi: 'green leaf', Bobo: 'cooking pot', Lulu: 'blue umbrella', Gogo: 'rubber boot' };
@@ -174,13 +175,45 @@ describe('Monster Challenge', () => {
       const yes = say(q.answer); expect(yes).toMatchObject({ ok: true, right: 1, firstRight: 1 }); expect(yes.events.some((e: any) => e.type === 'attempt' && e.payload.stepId === 'reason' && e.payload.correct)).toBe(true);
       step(yes, 'next'); expect(yes.why).toBe(false);
       if (q.the) { expect(say([...q.answer.slice(0, 3), q.extra[0]]).err).toBe('E_COMP_SUP'); continue; }
-      const third = say([...q.answer.slice(0, 4), q.extra[0]]); expect(third.err).toBe('E_REASON'); expect(third.firstRight).toBe(0); expect(third.q.at(-1)).toMatchObject({ retest: true, tpl });
+      const third = say([...q.answer.slice(0, 4), q.extra[0]]); expect(['E_REASON', 'E_READ']).toContain(third.err); expect(third.firstRight).toBe(0); expect(third.q.at(-1)).toMatchObject({ retest: true, tpl });
       expect(say([q.answer[4], ...q.answer.slice(1, 4), q.answer[0]]).err).toBe('E_READ');
       // Kanıt gerçekten verilen bilgide var.
       if (tpl === 'chain') expect(q0.text).toContain(q.answer.join(' ') + '.'); else { const v = Object.fromEntries(q.fig.map((f: any) => [f.name, f.v])); expect(/younger/.test(q.answer[2]) ? v[q.answer[0]] < v[q.answer[4]] : v[q.answer[0]] > v[q.answer[4]]).toBe(true); expect(q0.text).toContain(`than ${q.answer[4]}`); }
     }
     expect(the).toBeGreaterThan(50); expect(than).toBeGreaterThan(200);
     const e = R.init(1); e.unlocked = 6; R.jumpTo(e, 6); expect(e.q.every((q: any) => q.reason === null)).toBe(true); // sınav doğruluğu ele vermez
+  });
+  it('“neden?” adımının her yanlış dizilişinde açıklama doğrudur: ad sıfat sanılmaz, doğru cümleye yanlış, yanlış cümleye doğru denmez', () => {
+    const perms = (l: string[], n: number): string[][] => (n === 0 ? [[]] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)], n - 1).map((p) => [x, ...p])));
+    let given = 0, contra = 0;
+    for (let i = 0; i < 40; i++) for (const tpl of ['chain', 'owner']) {
+      const s = R.init(1); s.unlocked = 6; R.jumpTo(s, 5); const q0 = R.make(i, 5, 1, i, [], tpl); if (q0.reason.the) continue; s.q[0] = q0; step(s, 'ans-' + q0.opts.findIndex((o: any) => !o.err));
+      const q = R.cur(s), comp = q.answer[2], base = JSON.stringify(s);
+      // Bilgiyi testte ayrı kur: zincirde soru metninden, sahip sorusunda karttan.
+      const rank: Record<string, number> = {}; if (tpl === 'chain') { const e = [...q0.text.matchAll(/(\w+) is \w+ than (\w+)\./g)].map((m) => [m[1]!, m[2]!]); const first = e.find((x) => !e.some((y) => y[1] === x[0]))!, last = e.find((x) => x !== first)!; [first[0]!, first[1]!, last[1]!].forEach((n, k) => { rank[n] = k; }); } else for (const f of q.fig) rank[f.name] = comp === 'younger' ? f.v : -f.v;
+      for (const w of perms(q.tiles, 5)) {
+        if (w.join(' ') === q.answer.join(' ')) continue;
+        const x = JSON.parse(base); x.built = w.map((k) => q.tiles.indexOf(k)); R.apply(x, { id: 'check' });
+        expect(x.note, w.join(' ')).toBeTruthy(); expect(x.note).not.toMatch(/“(Mimi|Bobo|Lulu|Gogo)”|diye bir sözcük yok|hepsi içinde/);
+        const well = w[1] === 'is' && w[2] === comp && w[3] === 'than' && w[0]! in rank && w[4]! in rank;
+        if (!well) { expect(x.err).toBe('E_ORDER'); expect(x.note).toMatch(/Sıra:|soru olur/); continue; }
+        const yes = rank[w[0]!]! < rank[w[4]!]!; expect(x.err, w.join(' ')).toBe(yes ? 'E_REASON' : 'E_READ');
+        if (yes) { expect(x.note).toMatch(/doğru, ama/); if (tpl === 'chain' && q0.text.includes(w.join(' ') + '.')) { given++; expect(x.note).toMatch(/^Bu ipucu doğru, ama .* göstermiyor\.$/); } } else { contra++; expect(x.note).toMatch(/uymuyor/); expect(x.note).toMatch(tpl === 'chain' ? /ipuçlarına/ : /karttaki/); }
+      }
+    }
+    expect(given).toBeGreaterThan(20); expect(contra).toBeGreaterThan(100);
+  }, 20000);
+  it('tabela sorunun cevabını vermez: aynı yapı ya da sözcük geçiyorsa ve dokunma sorusunda kapalıdır', () => {
+    let shut = 0, open = 0;
+    for (const seed of seeds) for (let li = 0; li < 6; li++) {
+      const s = R.init(seed); s.unlocked = 6; R.jumpTo(s, li);
+      for (const q of s.q) for (let r = 0; r < 5; r++) {
+        const c = R.clue(s, r), hide = R.leaks(q, c); if (hide) shut++; else open++;
+        if (q.tap) expect(hide).toBe(true); const good = q.answer?.join(' ') ?? q.opts.find((o: any) => !o.err).t;
+        for (const w of ['than', 'heavier', 'lighter', 'taller', 'shorter', 'tallest', 'shortest', 'heaviest', 'umbrella', 'leaf', 'pot', 'boot', 'has got']) if (!hide && good.includes(w)) expect(c, q.id).not.toContain(w);
+      }
+    }
+    expect(shut).toBeGreaterThan(100); expect(open).toBeGreaterThan(100);
   });
   it('eski kayıt yeni bahçeyle açılır; sorular ve ilerleme korunur', () => {
     const s = R.init(5); step(s, 'learn'); s.completed.x = 1; const q = s.q.map((x: any) => x.id); for (const k of ['lanes', 'known', 'next', 'why', 'hinted']) delete s[k];

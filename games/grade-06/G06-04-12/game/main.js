@@ -15,7 +15,8 @@
   $('map').onclick = () => { mapOpen = !mapOpen; bookOpen = false; render(); };
   $('book').onclick = () => { bookOpen = !bookOpen; mapOpen = false; render(); };
 
-  function el(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; p.append(e); return e; }
+  const nb = (x) => String(x).replace(/(^|[\s“(])-(?=[a-z])/g, '$1\u2011'); // “-est” satır sonunda bölünmesin
+  function el(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = nb(txt); p.append(e); return e; }
   function btn(p, id, txt, cls, label) { const e = el(p, 'button', cls, txt); e.type = 'button'; if (id) e.dataset.gaAction = id; if (label) e.setAttribute('aria-label', label); return e; }
   const img = (p, n, alt) => { const e = el(p, 'img'); e.src = `assets/img/${n.toLowerCase()}.webp`; e.alt = alt || ''; e.draggable = false; return e; };
   // Çekirdek bitmiş oyunda eylem vermez; sınavdan sonra tekrar ve bölüm seçimi buradan açılır.
@@ -57,7 +58,8 @@
     const live = new Set();
     for (const [kind, list] of [['plant', f.plants], ['mob', f.mobs]]) for (const a of list) {
       live.add(a.id); let e = actors.get(a.id);
-      if (!e || e.dataset.k !== a.k) { e?.remove(); e = el($('actors'), 'div', `a ${kind} ${a.k}`); e.dataset.k = a.k; img(e, a.k); if (kind === 'mob') { const h = el(e, 'div', 'hp'); el(h, 'b'); } Object.assign(e.style, pos(a.r, a.c + (kind === 'mob' && touched ? 1 : 0))); actors.set(a.id, e); void e.offsetWidth; }
+      const k = a.mud ? 'camur' : a.k;
+      if (!e || e.dataset.k !== k) { const old = !!e; e?.remove(); e = el($('actors'), 'div', `a ${kind} ${k}${old && !reduced ? ' wash' : ''}`); e.dataset.k = k; img(e, k); if (kind === 'mob') { const h = el(e, 'div', 'hp'); el(h, 'b'); } Object.assign(e.style, pos(a.r, a.c + (kind === 'mob' && touched && !old ? 1 : 0))); actors.set(a.id, e); void e.offsetWidth; }
       Object.assign(e.style, pos(a.r, a.c), { zIndex: a.r + 1 });
       if (kind === 'mob') e.querySelector('b').style.width = (a.hp / a.max) * 100 + '%';
     }
@@ -98,14 +100,14 @@
 
   // --- tabela ve canavar defteri
   const PLANT_FOR = { Mimi: 'cilek', Bobo: 'cilek', Lulu: 'nar', Gogo: 'karpuz' };
-  function signs(S, cells, on) {
-    const plank = $('clue'); plank.hidden = !on; if (!on) return;
+  function signs(S, cells, on, q) {
+    const plank = $('clue'); plank.hidden = !on || !!q?.tap; if (!on || q?.tap) return;
     const row = signRow ?? S.next;
     for (let r = 0; r < R.ROWS; r++) {
       const b = btn(cells, null, S.known[r] ? undefined : '?', 'sign' + (r === S.next ? ' next' : '') + (r === row ? ' on' : ''), t(S.known[r] ? 'sign.known' : 'sign.new', { r: r + 1, m: S.lanes[r] }));
       if (S.known[r]) img(b, S.lanes[r]); el(b, 'small', '', r + 1); b.style.top = r * 20 + 2 + '%'; b.onclick = () => { signRow = r; render(); };
     }
-    plank.replaceChildren(); el(plank, 'b', '', t('sign.row', { r: row + 1 })); const x = el(plank, 'span', '', R.clue(S, row)); x.lang = 'en';
+    plank.replaceChildren(); el(plank, 'b', '', t('sign.row', { r: row + 1 })); const shut = q && R.leaks(q, R.clue(S, row)), x = el(plank, 'span', shut ? 'shut' : '', shut ? t('sign.shut') : R.clue(S, row)); if (!shut) x.lang = 'en';
   }
   function book() {
     const p = $('bookpanel'); p.hidden = !bookOpen; $('book').setAttribute('aria-expanded', String(bookOpen)); p.replaceChildren(); if (!bookOpen) return;
@@ -143,8 +145,8 @@
         el(b, 'i', '', LET[i]); el(b, 'span', '', o.t);
         if (!open) { b.type = 'button'; b.setAttribute('aria-disabled', 'true'); if (!exam) b.classList.add(!o.err ? 'good' : i === S.picked ? 'bad' : 'dim'); else if (i !== S.picked) b.classList.add('dim'); }
       });
-      if (open) { if (S.hint) fb.textContent = t('fb.hint', { hint: q.hint }); else if (S.why) { fb.textContent = t('fb.why'); fb.classList.add('good'); } }
-      else { const ok = S.ok; fb.textContent = exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: (S.note ? S.note + ' ' : '') + q.why }); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
+      if (open) { if (S.hint) fb.textContent = nb(t('fb.hint', { hint: q.hint })); else if (S.why) { fb.textContent = t('fb.why'); fb.classList.add('good'); } }
+      else { const ok = S.ok; fb.textContent = nb(exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: (S.note ? S.note + ' ' : '') + q.why })); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
       if (open) { const p = el(work, 'div', 'pair'); if (L.has('hint')) btn(p, 'hint', t('hint')); if (!p.children.length) p.remove(); else if (p.children.length === 1) p.style.gridTemplateColumns = '1fr'; }
     } else if (S.step === 'final') { el(body, 'h2', '', t('final.title')); el(body, 'p', 'sub', t('final.text')); btn(work, 'finale', t('finale'), 'go'); }
     else {
@@ -163,15 +165,16 @@
     if (!playing) { garden(S); meters(S); }
     const cells = $('cells'); cells.replaceChildren();
     if (S.sel) for (const id of L) if (id.startsWith('put-')) { const [, r, c] = id.split('-').map(Number), b = btn(cells, id, '+', '', t('put', { r: r + 1, c: c + 1 })); Object.assign(b.style, pos(r, c)); }
-    if (asking && S.step === 'ask' && q.tap) for (const m of S.mobs) { const i = q.opts.findIndex((o) => o.t === m.k); if (i >= 0) { const b = btn(cells, 'ans-' + i, '', 'mobtap', m.k); Object.assign(b.style, pos(m.r, m.c)); } }
-    const trio = asking && S.step === 'ask' && q.tap ? q.fig.map((f) => f.name) : null;
-    for (const m of S.mobs) actors.get(m.id)?.classList.toggle('faint', !!trio && !trio.includes(m.k));
-    signs(S, cells, !R.isExam(S) && (asking || S.step === 'lesson')); book();
+    // Dokunma sorusu: üç misafir çimin ortasında yan yana durur, boyları gerçek oranlıdır.
+    const trio = asking && S.step === 'ask' && q.tap && !S.sel;
+    if (trio) { const w = el(cells, 'div', 'trio'); for (const f of q.fig) { const b = btn(w, 'ans-' + q.opts.findIndex((o) => o.t === f.name), undefined, 'mobtap', f.name); img(b, f.name).style.height = 34 + (R.MONSTERS[f.name].cm / 120) * 62 + '%'; } }
+    $('actors').classList.toggle('faint', !!trio);
+    signs(S, cells, !R.isExam(S) && (asking || S.step === 'lesson'), S.step === 'ask' ? q : null); book();
     const seeds = $('seeds'); seeds.replaceChildren();
     for (const k of ['cilek', 'nar', 'karpuz', 'lale', 'kabak']) { const on = L.has('card-' + k), b = btn(seeds, on ? 'card-' + k : null, undefined, (S.sel === k ? 'sel' : '') + (on ? '' : ' off')); b.dataset.card = k; if (!on) b.setAttribute('aria-disabled', 'true'); img(b, k); el(b, 'span', '', t('card.' + k)); el(b, 'small', '', R.CARDS[k].cost); }
     const rich = L.has('card-lale');
     const fed = S.step === 'feedback' && S.ok && S.miss && !exam;
-    $('goal').textContent = fed ? t(`miss.${S.miss.p}.${S.miss.m}`) : t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.why ? 'why' : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) || S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
+    $('goal').textContent = fed ? t(`miss.${S.miss.p}.${S.miss.m}`) : t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.why ? 'why' : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) ? 'examend' : S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
     $('goal').classList.toggle('alert', fed);
     const nav = $('levels'); nav.hidden = !mapOpen; $('map').setAttribute('aria-expanded', String(mapOpen)); nav.replaceChildren();
     if (mapOpen) R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(nav, on ? 'level-' + i : null, `${S.mastered[l.id] ? '⭐ ' : S.completed[l.id] ? '✓ ' : ''}${t('level.' + i)}${S.garden?.[l.id] === 5 ? ' 🌼' : ''}`, on || i === S.li ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (!on) b.setAttribute('aria-disabled', 'true'); });

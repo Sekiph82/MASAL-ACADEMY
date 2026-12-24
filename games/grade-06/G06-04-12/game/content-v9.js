@@ -81,7 +81,7 @@
   const T = {
     whoComp(R) {
       const adj = R.pick(Object.keys(SHORT)), fig = profiles(R, adj, 2), [a, b] = rank(fig, SHORT[adj][4]);
-      return { key: adj + order(fig), fig, text: `Which sentence is true?`, rule: 'comp',
+      return { key: adj + order(fig), fig, text: `Which sentence is true and correct?`, rule: 'comp',
         opts: [o(`${a.name} is ${SHORT[adj][0]} than ${b.name}.`), o(`${b.name} is ${SHORT[adj][0]} than ${a.name}.`, 'E_READ'), o(`${a.name} is ${SHORT[adj][0]} that ${b.name}.`, 'E_THAN')],
         hint: `“${SHORT[adj][0]} than”: önce gelen ad, o özelliği daha çok taşıyandır. Karttaki sayıları karşılaştır.`,
         why: `${a.name}: ${a.v} ${a.unit}, ${b.name}: ${b.v} ${b.unit}. Bu yüzden “${a.name} is ${SHORT[adj][0]} than ${b.name}.” Karşılaştırmada “than” kullanılır.` };
@@ -176,7 +176,7 @@
       const good = ask ? c : a;
       const pr = ask ? [b, c, a] : [a, b, c]; // B'yi eleyen, ipuçlarında yazan cümle
       return { key: adj + a + b + c + ask + flip, text: `${two.join(' ')} Who is the ${ask ? opp : w[1]}?`, rule: 'read',
-        reason: proof(R, 'than', { a: pr[0], b: pr[1], z: pr[2], w, ask: `Why isn’t it ${b}?`, sub: two.join(' '),
+        reason: proof(R, 'than', { a: pr[0], b: pr[1], z: pr[2], w, order: [a, b, c], about: b, sup: ask ? opp : w[1], ask: `Why isn’t it ${b}?`, sub: two.join(' '),
           hint: `İki ipucundan biri ${GEN[b]} “the ${ask ? opp : w[1]}” olmadığını gösterir. Onu kur.`,
           why: `“${pr[0]} is ${w[0]} than ${pr[1]}.” Bu yüzden ${b}, “the ${ask ? opp : w[1]}” olamaz.` }),
         opts: [o(good), o(b, 'E_READ'), o(ask ? a : c, 'E_READ')],
@@ -188,7 +188,7 @@
       const good = mid ? y : x, clue = mid ? `The owner is ${w[0]} than ${z.name}, but isn’t the ${w[1]}.` : `The owner is ${w[0]} than ${y.name}.`;
       const reason = mid
         ? proof(R, 'the', { a: x.name, w, fig, ask: `Why isn’t it ${x.name}’s?`, sub: clue, hint: `İpucu sahibin “the ${w[1]}” olmadığını söylüyor. Kim öyle?`, why: `${x.name} is the ${w[1]}. İpucu “isn’t the ${w[1]}” dediği için ${x.name} elenir.` })
-        : proof(R, 'than', { a: x.name, b: y.name, z: z.name, w, fig, ask: `Why is it ${x.name}’s?`, sub: clue, hint: 'Sorudaki ipucunda kimin adı geçiyor? Onunla karşılaştır.', why: `İpucu “${w[0]} than ${y.name}” diyor. Karta göre bunu yalnız ${x.name} sağlar: ${x.v} ve ${y.v} ${y.unit}.` });
+        : proof(R, 'than', { a: x.name, b: y.name, z: z.name, w, fig, order: [x.name, y.name, z.name], ask: `Why is it ${x.name}’s?`, sub: clue, hint: 'Sorudaki ipucunda kimin adı geçiyor? Onunla karşılaştır.', why: `İpucu “${w[0]} than ${y.name}” diyor. Karta göre bunu yalnız ${x.name} sağlar: ${x.v} ve ${y.v} ${y.unit}.` });
       return { key: order(fig) + th + p + adj + mid, reason, fig, text: `There is a ${th} at ${p}. ${clue} Whose ${th} is it?`, rule: 'read',
         opts: [o(`${good.name}’s`), ...[x, y, z].filter((n) => n !== good).map((n) => o(`${n.name}’s`, 'E_READ'))],
         hint: `Önce “${w[0]} than …” cümlesindeki kişiyi kartta bul. Kim ona göre ${TR[adj]}?`,
@@ -221,7 +221,13 @@
   function proof(R, kind, d) {
     const { a, b, z, w } = d, the = kind === 'the';
     const answer = the ? [a, 'is', 'the', w[1]] : [a, 'is', w[0], 'than', b], x = the ? [w[0], 'E_COMP_SUP'] : [z, 'E_REASON'];
-    return { rule: 'read', opts: [], fig: d.fig || null, text: d.ask, sub: d.sub, answer, tiles: R.shuffle([...answer, x[0]]), extra: x, swap: the ? [0, 0] : [0, 4], the, hint: d.hint, why: d.why };
+    return { rule: 'read', opts: [], fig: d.fig || null, text: d.ask, sub: d.sub, answer, tiles: R.shuffle([...answer, x[0]]), extra: x, swap: the ? [0, 0] : [0, 4], the, hint: d.hint, why: d.why, order: d.order || null, about: d.about || null, sup: d.sup || null };
+  }
+  // Kurallı dizilmiş yanlış kanıt cümlesi [ad, is, -er, than, ad]: bilgiye uyuyor mu? Uyuyorsa neden kanıt değil?
+  function proofCase(q, w) {
+    if (!q.order || w.length !== 5 || w[1] !== 'is' || w[2] !== q.answer[2] || w[3] !== 'than') return null;
+    const i = q.order.indexOf(w[0]), j = q.order.indexOf(w[4]); if (i < 0 || j < 0) return null;
+    return { yes: i < j, given: !!q.about && j === i + 1 };
   }
   // Hangi sıradan kimin geleceğini haber veren İngilizce tabela. Bölümde öğretilen dili kullanır.
   const CLUES = {
@@ -230,11 +236,23 @@
     Lulu: ['It is taller than Gogo.', 'It is the tallest of the four.', 'It has got a blue umbrella.'],
     Gogo: ['It is heavier than Lulu.', 'It is the heaviest of the four.', 'It has got a rubber boot.'],
   };
+  // Tabela, o an sorulan yapıyı ya da sözcüğü yazıyorsa cevap verilene kadar kapalı durur.
+  const leaks = (q, text) => {
+    if (q.tap) return true;
+    const good = q.answer ? q.answer.join(' ') : q.opts.find((x) => !x.err).t, free = new Set([...NAMES.map((n) => n.toLowerCase()), 'is', 'the', 'a', 'an', 'your', 's']);
+    const words = (t) => t.toLowerCase().split(/[^a-z]+/).filter((x) => x && !free.has(x)), seen = new Set(words(text));
+    return words(good).some((x) => seen.has(x)) || (/umbrella|bucket|boot/.test(q.text) && words(q.text).some((x) => seen.has(x) && x.length > 3));
+  };
   const clue = (kind, li) => CLUES[kind][li === 0 ? 0 : li < 3 ? 1 : (li + kind.length + kind.charCodeAt(0)) % 3];
 
   // Cümle kurmada hataya özel açıklama.
   function buildNote(q, words, err) {
-    if (err === 'E_REASON') return `Bu cümle doğru olabilir, ama ${q.sub ? 'sorudaki ipucu bunu söylemiyor' : 'kanıt değil'}. Elemeyi sağlayan adı kullan.`;
+    const pc = proofCase(q, words);
+    if (pc && !pc.yes) return q.about ? 'Bu cümle ipuçlarına uymuyor: tersini söylüyor.' : 'Bu cümle karttaki sayılara uymuyor: tersini söylüyor.';
+    if (pc && q.about) return pc.given ? `Bu ipucu doğru, ama ${GEN[q.about]} neden “the ${q.sup}” olmadığını göstermiyor.` : `Bu doğru, ama cümlede ${q.about} yok. Soru ${q.about} hakkında.`;
+    if (pc) return words[0] === q.answer[0] ? `Bu doğru, ama sorudaki ipucu ${words[4]} ile değil, ${q.answer[4]} ile karşılaştırıyor.` : `Bu doğru, ama sahibinin ${q.answer[0]} olduğunu göstermiyor.`;
+    if (q.order && words[0] !== 'is') return words.filter((x) => NAMES.includes(x)).length > 2 ? 'Bu cümlede yalnız iki ad olur. Sıra: kim + is + sıfat + than + kim.' : 'Sözcük sırası karışmış. Sıra: kim + is + sıfat + than + kim.';
+    if (q.order) return '“is” başa gelince soru olur. Düz cümle kur: önce kim?';
     if (q.the) return err === 'E_COMP_SUP' ? `“${q.extra[0]}” iki kişiyi karşılaştırır ve yanında “than” ister. “the” ile -est gelir.` : 'Sözcük sırası karışmış. Sıra: kim + is + the + en üstün sıfat.';
     const x = q.extra[0], long = q.rule === 'long';
     if (words.includes(x)) return x === 'that' ? '“that” burada olmaz; “-den / -dan” için “than” gerekir.' : x === 'more' ? 'Kısa sıfat -er aldıysa önüne “more” gelmez.' : x === 'most' ? '“most” hepsi içinde “en” demektir; iki kişide “more” kullanılır.' : long ? `“${x}” diye bir sözcük yok; uzun sıfat -er almaz.` : `“${x}” hepsi içinde “en” demektir; iki kişide -er kullanılır.`;
@@ -266,5 +284,5 @@
     }
     return best; // havuz bittiyse en eski görülen soru yeniden gelir, oyun durmaz
   }
-  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng, buildNote, clue };
+  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng, buildNote, proofCase, clue, leaks };
 })();

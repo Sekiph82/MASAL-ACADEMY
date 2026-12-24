@@ -67,6 +67,19 @@
    }
   },
   {
+   "path": "img/camur.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "c46adcddaee562bc9bbd1a07acc1768c7d4c96ba5ee3cac6df36b4ada7b503d8",
+    "draft": "art/drafts/camur.png",
+    "draftSha256": "aab30f761b3f57d7c8f147233d788b6ae78b9aecf84a927762d0186b7090e31b"
+   }
+  },
+  {
    "path": "img/mimi.webp",
    "kind": "sprite",
    "source": {

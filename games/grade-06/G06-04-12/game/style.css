@@ -105,7 +105,7 @@ body.exam #world,body.exam #bar{display:none}body.exam #card{grid-row:1}
 @media (max-height:640px){.line{min-height:44px;padding:6px 10px;font-size:17px}#work .tiles button{min-height:48px;padding:4px 11px}.tiles{gap:6px}.tapcue{padding:8px;font-size:16px}}
 /* Çekirdeğin kazan/kaybet geçmişi bu oyunda kullanılmaz. */
 [data-ga-run-history]{display:none!important}
-.a.mob.faint{opacity:.38;filter:grayscale(.7)}
+#actors.faint{opacity:.35;filter:grayscale(.5)}
 /* Kısa ekranda ipucu/açıklama açılınca resimler küçülür; soru kesilmez. */
 @media (max-height:640px){#card:has(#feedback:not(:empty)) .figs .ph{height:44px}#card:has(#feedback:not(:empty)) #body{gap:4px}#card:has(#feedback:not(:empty)) .figs figure{padding:2px 4px}}
 /* Beş bitki kartı, tabelalar ve canavar defteri. */
@@ -125,3 +125,9 @@ body.exam #world,body.exam #bar{display:none}body.exam #card{grid-row:1}
 body.exam #bookpanel{display:none}#body .todo{color:#8d3515}
 @media (max-height:640px){#seeds button{width:84px;font-size:14.5px}#seeds img{height:46px}#tools{width:108px!important}#goal{font-size:15.5px}#clue{font-size:17px;top:1%;padding:2px 14px 2px 5px;border-width:3px}#clue b{font-size:15px}#cells .sign{font-size:24px}#bookpanel{bottom:142px}}
 @media (min-height:641px){#seeds button,#goal,.page,.page b,#cells .sign small{font-size:18px}#seeds button{width:102px}#bookpanel{width:min(720px,64vw)}#bookpanel h2{font-size:22px}}
+/* Dokunma sorusunun üç misafiri; çamuru akan canavar. */
+#cells .trio{position:absolute;inset:14% 4% 8%;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:2% 3%;border-radius:28px;background:#fdf6dcd9;border:5px solid #b98b4e}
+#cells .trio button{position:relative;width:100%;height:100%;border-radius:22px;display:flex;align-items:flex-end;justify-content:center;background:#e9f5d6;padding:0 6px 8px}
+#cells .trio img{max-width:96%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.a.camur img{height:84%}.a.wash img{animation:wash .55s ease-out}@keyframes wash{from{filter:brightness(.35) sepia(1);transform:translateX(-50%) scale(1.15,.8)}}
+#clue .shut{font-style:italic;font-weight:700;opacity:.85}
