@@ -1,0 +1,93 @@
+// Doğru inişten sonra yerin üstünde kurulan yaşam: her biri o yeryüzü şeklinin insanlara sunduğu şeyi gösterir.
+import { Group, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Builder, boats, group, mixRgb } from './aerie/aerie-core.js';
+import { PLOT } from './scene.js';
+const V = (x, y, z) => new Vector3(x, y, z), { sin, cos, PI, hypot, min, max, abs } = Math, L = window.GAME_LAND;
+const rng = (n) => () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
+
+export function createBuilds(lib) {
+  const M = lib.M; let sail = null;
+  // Kenney yelkenlisi (CC0): renk dokusu köşe rengine çevrilir, oyunun ışığını ve sisini alır.
+  const ready = new GLTFLoader().loadAsync(new URL('assets/models/boat-sail-a.glb', import.meta.url).href).then((g) => {
+    sail = new Group(); g.scene.updateMatrixWorld(true);
+    g.scene.traverse((o) => { if (!o.isMesh) return; const e = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld), b = new Builder(), p = e.attributes.position, t = e.attributes.uv, im = o.material.map?.image; let px = null, w = 0, h = 0;
+      if (im) { const c = document.createElement('canvas'); w = c.width = im.width; h = c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); px = x.getImageData(0, 0, w, h).data; }
+      const col = (i) => { if (!px) { const c = o.material.color; return [c.r, c.g, c.b].map((v) => v ** 0.45); } const a = min(w - 1, max(0, t.getX(i) * w | 0)), d = min(h - 1, max(0, t.getY(i) * h | 0)), k = (d * w + a) * 4; return [px[k] / 255, px[k + 1] / 255, px[k + 2] / 255]; };
+      for (let i = 0; i < p.count; i += 3) b.tri(V().fromBufferAttribute(p, i), V().fromBufferAttribute(p, i + 1), V().fromBufferAttribute(p, i + 2), col(i), col(i + 1), col(i + 2));
+      b.mesh(sail, M.plain); });
+  }).catch((e) => console.warn('Tekne modeli yüklenemedi', e));
+
+  const WALL = [0xf3ead6, 0xe9dcc0, 0xf7f1e4, 0xe6cfa8, 0xf0dcc8], ROOF = [0xa8503a, 0xb5613f, 0x9a4632, 0xad5a3c];
+  // Ev: taş temel, sıvalı duvar, kırma kiremit çatı, pencere, baca
+  function house(b, land, x, z, yaw, w = 4.2, d = 3.4, h = 2.5, roof, floors = 1) {
+    const y = min(land.y(x - w / 2, z - d / 2), land.y(x + w / 2, z - d / 2), land.y(x - w / 2, z + d / 2), land.y(x + w / 2, z + d / 2)), top = land.y(x, z), base = max(0.8, top - y + 0.8), k = abs((x * 7.3 + z * 3.1) | 0);
+    const wall = WALL[k % 5], rf = roof ?? ROOF[k % 4], o = b.offset.clone(), yw = b.yaw; b.yaw = yaw; b.offset.set(x, top, z); h *= floors;
+    b.box(0, -base / 2 + 0.25, 0, w + 0.25, base + 0.5, d + 0.25, 0x9c8a72); b.box(0, h / 2 + 0.3, 0, w, h, d, wall);
+    const e = 0.45, r = h + 0.3, t = r + 1.55, A = V(-w / 2 - e, r, -d / 2 - e), B = V(w / 2 + e, r, -d / 2 - e), C = V(w / 2 + e, r, d / 2 + e), D = V(-w / 2 - e, r, d / 2 + e), E = V(-w / 2 + 0.9, t, 0), F = V(w / 2 - 0.9, t, 0), dk = mixRgb(rf, 0x4a1c10, 0.25);
+    b.tri(A, E, B, rf); b.tri(B, E, F, rf); b.tri(C, F, D, rf); b.tri(D, F, E, rf); b.tri(B, F, C, dk); b.tri(D, E, A, dk); b.tri(A, B, C, 0x6b4a34); b.tri(A, C, D, 0x6b4a34);
+    b.box(w * 0.22, t - 0.1, d * 0.16, 0.5, 1.3, 0.5, 0xb59a7e);
+    for (let f = 0; f < floors; f++) for (const s of [-1, 1]) { const fy = 0.3 + (f + 0.55) * (h / floors); for (const q of [-0.28, 0.28]) { b.box(q * w, fy, s * (d / 2 + 0.03), 0.72, 0.95, 0.1, 0x35586b); b.box(q * w, fy - 0.55, s * (d / 2 + 0.07), 0.95, 0.12, 0.2, 0xb98b55); } b.box(s * (w / 2 + 0.03), fy, 0, 0.1, 0.9, 0.7, 0x35586b); }
+    b.box(0, 0.95, d / 2 + 0.06, 0.8, 1.4, 0.1, 0x7a4524); b.offset.copy(o); b.yaw = yw;
+  }
+  function mosque(b, land, x, z) { const y = land.y(x, z); b.offset.set(x, y, z);
+    b.box(0, 1.6, 0, 7.4, 4.4, 7.4, 0xeee4cf); b.ball(0, 3.9, 0, 3.3, 2.9, 3.3, 0x8fa6ad, 18, 10); for (const s of [-1, 1]) for (const q of [-1, 1]) b.ball(s * 2.9, 3.9, q * 2.9, 0.95, 0.9, 0.95, 0x8fa6ad, 10, 7);
+    b.rod([5, -0.6, 3], [5, 12, 3], 0.62, 0xf4ecda, 10, 0.5); b.rod([5, 8.6, 3], [5, 9.1, 3], 0.98, 0xe5d9c0, 10); b.rod([5, 12, 3], [5, 15, 3], 0.66, 0x6f858d, 10, 0.02); b.rod([0, 6.6, 0], [0, 8, 0], 0.09, 0xd9b04a, 5); for (const q of [-2, 0, 2]) for (const s of [-1, 1]) b.box(q, 2.2, s * 3.72, 0.9, 1.7, 0.1, 0x3f6473); b.offset.set(0, 0, 0); }
+  // Araziye oturan şerit (yol, ray)
+  function ribbon(b, land, pts, w, col, lift = 0.35, edge = null) { const n = pts.length; b.grid(edge ? 4 : 2, n - 1, (u, t, a, i) => { const p = pts[i], f = pts[max(0, i - 1)], e = pts[min(n - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz) || 1, s = (u * 2 - 1) * w / 2; const x = p[0] - dz / m * s, z = p[1] + dx / m * s;
+    return [V(x, (p[2] ?? land.y(p[0], p[1])) + lift, z), edge && (a === 0 || a === 4) ? edge : col, u, t * n * 0.2]; }, true); }
+  const village = (b, land, r, cx, cz, R0, n, opt = {}) => { const put = opt.put || []; if (opt.perch) put.push([...opt.perch, 5]); let made = 0; for (let k = 0; k < n * 30 && made < n; k++) { const a = r() * 2 * PI, d = R0 * Math.sqrt(r()), x = cx + cos(a) * d, z = cz + sin(a) * d, w = 3.6 + r() * 1.8; if (land.y(x, z) < 1.1 || land.slope(x, z, 4) > (opt.slope ?? 0.42) || opt.skip?.(x, z) || put.some((q) => hypot(q[0] - x, q[1] - z) < q[2] + 3.6)) continue; put.push([x, z, 3]); house(b, land, x, z, opt.yaw ?? Math.round(r() * 4) * PI / 2 + 0.4 + (r() - 0.5) * 0.3, w, 3.4, 2.4, undefined, opt.tall && r() < opt.tall ? 2 : 1); made++; } return put; };
+  function sheep(b, x, y, z, a, s = 1) { const c = cos(a), d = sin(a); b.ball(x, y + 0.75 * s, z, 0.86 * s, 0.62 * s, 0.6 * s, 0xf5efe0, 8, 6, [0, -a, 0]); b.ball(x + c * 0.92 * s, y + 0.95 * s, z + d * 0.92 * s, 0.32 * s, 0.28 * s, 0.24 * s, 0x54402f, 6, 5); for (const u of [-0.4, 0.4]) b.rod([x + c * u * s, y + 0.5 * s, z + d * u * s], [x + c * u * s, y - 0.05, z + d * u * s], 0.13 * s, 0x54402f, 4); }
+  const bush = (b, x, y, z, r, c) => b.ball(x, y + r * 0.6, z, r, r * 0.85, r, (h, p) => mixRgb(mixRgb(c, 0x1c3312, 0.45), c, p * 0.9 + 0.1 * sin(h * 30)), 7, 5);
+
+  function make(type, w, land) {
+    const g = new Group(), b = new Builder(), wd = new Builder(), moving = [], plots = [];
+    const T = window.GAME_RULES.TASKS.find((t) => t.w === w && t.build === type), W = L.WORLDS[w], [cx, cz] = W.sites[T.site], r = rng(type.length * 77 + type.charCodeAt(0) * 13 + w), y0 = land.y(cx, cz);
+    const river = W.rivers[0].line, off = (d, z0, z1) => { const out = []; for (let i = 0; i < river.length; i++) { const p = river[i], f = river[max(0, i - 1)], e = river[min(river.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz); if (p[1] >= z0 && p[1] <= z1) out.push([p[0] + dz / m * (p[3] + d), p[1] - dx / m * (p[3] + d)]); } return out; };
+    // eşit aralıklı yol noktaları
+    const even = (pts, st = 3) => { const out = [pts[0]]; let acc = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], c = pts[i], m = hypot(c[0] - a[0], c[1] - a[1]); for (let t = st - acc; t <= m; t += st) out.push([a[0] + (c[0] - a[0]) * t / m, a[1] + (c[1] - a[1]) * t / m]); acc = (acc + m) % st; } return out; };
+    const drive = (o, path, sp, ph) => { g.add(o); moving.push((t) => { const n = path.length - 1, k = ((t * sp + ph * n) % (2 * n) + 2 * n) % (2 * n), back = k > n, q = back ? 2 * n - k : k, i = min(n - 1, q | 0), f = q - i, a = path[i], c = path[i + 1]; const x = a[0] + (c[0] - a[0]) * f, z = a[1] + (c[1] - a[1]) * f; o.position.set(x, (a[2] ?? land.y(a[0], a[1])) * (1 - f) + (c[2] ?? land.y(c[0], c[1])) * f + 0.45, z); o.rotation.y = Math.atan2(c[0] - a[0], c[1] - a[1]) + (back ? PI : 0); }); };
+    const car = (c, long) => { const o = new Group(), q = new Builder(); q.box(0, 0.85, -0.2, 1.6, long ? 1.9 : 0.8, long ? 4.4 : 2.9, c); q.box(0, long ? 0.8 : 1.5, long ? 2.5 : -0.3, 1.45, long ? 1.4 : 0.7, long ? 1 : 1.6, long ? 0xf2ead8 : 0x35586b); for (const s of [-1, 1]) for (const e of [-1, 1]) q.rod([s * 0.62, 0.36, e * (long ? 1.5 : 0.95)], [s * 0.88, 0.36, e * (long ? 1.5 : 0.95)], 0.38, 0x2a2522, 8); q.mesh(o, M.plain); return o; };
+    const ground = (x, z) => land.y(x, z), villageIn = (b2, l2, r2, x, z, R0, n, o = {}) => village(b2, l2, r2, x, z, R0, n, { ...o, perch: [cx, cz] });
+    if (type === 'yol') {
+      const path = even(off(9, w ? -170 : -420, w ? 400 : 120)); ribbon(b, land, path, 4.6, 0x8b8378, 0.4, 0xe9ddbd); drive(car(0xc4412b, true), path, 5, 0.42); drive(car(0x2f7f9c), path, 7.5, 0.48); drive(car(0xe5a72f, true), path, 4.4, 0.54); drive(car(0xf0ead8), path, 8, 0.36);
+      for (const s of [1]) villageIn(b, land, r, cx + 10 * s, cz, 30, 7, { slope: 0.5, skip: (x, z) => path.some((p) => hypot(p[0] - x, p[1] - z) < 6) || L.near(river, x, z).d < 13 });
+    } else if (type === 'suru' || type === 'bugday') {
+      plots.push([cx, cz, type === 'suru' ? 66 : 88, type === 'suru' ? PLOT.pasture : PLOT.wheat]); const put = villageIn(b, land, r, cx + 18, cz + 8, 20, type === 'suru' ? 4 : 9);
+      if (type === 'suru') { for (let k = 0; k < 70; k++) { const a = r() * 6.28, d = 8 + 34 * Math.sqrt(r()), x = cx - 16 + cos(a) * d, z = cz - 6 + sin(a) * d * 0.7; if (put.some((q) => hypot(q[0] - x, q[1] - z) < 5) || hypot(x - cx, z - cz) < 5 || land.slope(x, z) > 0.2) continue; sheep(b, x, ground(x, z), z, r() * 6.28, 0.95); } for (const s of [0, 1]) { const x = cx - 24 + s * 7, z = cz - 24; wd.rod([x, ground(x, z), z], [x, ground(x, z) + 3.4, z], 3.1, s ? 0xefe2c2 : 0xb5442a, 12, 0.15); } }
+      else for (const [x, z] of [[cx - 22, cz + 16], [cx - 34, cz - 8]]) { const y = ground(x, z), m = group(g, x, y + 8.4, z + 1.9), q = new Builder(); b.rod([x, y - 0.5, z], [x, y + 8, z], 2.3, 0xf2e7d0, 12, 1.6); b.rod([x, y + 8, z], [x, y + 10.6, z], 2.2, 0xa8462c, 12, 0.05); b.box(x, y + 1.2, z + 2.2, 1, 2.2, 0.4, 0x7a4524); for (let k = 0; k < 4; k++) { const a = k * PI / 2; q.rod([0, 0, 0], [5 * cos(a), 5 * sin(a), 0], 0.13, 0x7a5a38, 5); q.box(3.1 * cos(a) - 0.55 * sin(a), 3.1 * sin(a) + 0.55 * cos(a), 0, 3.6, 1.1, 0.06, 0xf4e9cc, [0, 0, a]); } q.mesh(m, M.plain); moving.push((t) => { m.rotation.z = t * 0.7; }); }
+    } else if (type === 'sehir' || type === 'kasaba') {
+      plots.push([cx, cz, type === 'sehir' ? 92 : 30, type === 'sehir' ? PLOT.fields : PLOT.town], [cx, cz, type === 'sehir' ? 40 : 27, PLOT.town]); mosque(b, land, cx + 9, cz - 9);
+      villageIn(b, land, r, cx, cz, type === 'sehir' ? 38 : 25, type === 'sehir' ? 46 : 22, { put: [[cx + 9, cz - 9, 7], [cx, cz, 5]], tall: 0.45, skip: (x, z) => min(...W.rivers.map((q) => { const n = L.near(q.line, x, z); return n.d - n.w; })) < 6 || abs(x - cx) < 2.6 });
+      const road = even([[cx, cz - 46], [cx, cz], [cx, cz + 46]].map(([x, z]) => [x, type === 'kasaba' ? cz + (z - cz) * 0.5 : z])); ribbon(b, land, road, 3.8, 0x8b8378, 0.4, 0xe9ddbd); drive(car(0xc4412b), road, 4, 0.2); drive(car(0x2f7f9c, true), road, 3, 0.7);
+    } else if (type === 'demiryolu') {
+      const path = []; for (let x = cx - 96; x <= cx + 74; x += 3) path.push([x, cz + 12 + 7 * sin(x * 0.02), max(ground(x, cz + 12 + 7 * sin(x * 0.02)), 5.2)]); ribbon(b, land, path, 4.2, 0xb7a68a, 0.4); path.forEach((p, i) => { b.box(p[0], p[2] + 0.5, p[1], 0.5, 0.2, 3.2, 0x5b4130); }); for (const s of [-1.05, 1.05]) ribbon(b, land, path.map((p) => [p[0], p[1] + s, p[2]]), 0.24, 0x56606a, 0.72);
+      for (let k = 0; k < 5; k++) { const o = new Group(), q = new Builder(); q.box(0, 1.75, 0, 2.3, 2.3, 5.4, k ? 0xf2ead8 : 0xb5342a); q.box(0, 1.0, 0, 2.36, 0.5, 5.44, 0xb5342a); q.box(0, 3.0, 0, 2.0, 0.3, 5.1, 0x6d7a80); for (let e = -2; e < 3; e++) for (const s of [-1, 1]) q.box(s * 1.16, 2.1, e, 0.08, 0.8, 0.65, 0x35586b); for (const s of [-1, 1]) for (const e of [-1.7, 1.7]) q.rod([s * 0.8, 0.45, e], [s * 1.1, 0.45, e], 0.42, 0x2a2522, 8); q.mesh(o, M.plain); drive(o, path, 5, 0.3 - k * 0.0355); }
+      house(b, land, cx + 2, cz + 24, 0, 11, 4.4, 3, 0xa83f2a, 2); villageIn(b, land, r, cx, cz + 34, 20, 9, { put: [[cx + 2, cz + 24, 7]] }); plots.push([cx, cz, 84, PLOT.fields]);
+    } else if (type === 'pirinc' || type === 'bahce') {
+      plots.push([cx, cz + (w ? 6 : -6), 52, type === 'pirinc' ? PLOT.paddy : PLOT.orchard]); const wet = (x, z) => min(...W.rivers.map((q) => { const n = L.near(q.line, x, z); return n.d - n.w; })) < 6; villageIn(b, land, r, cx, cz, 26, 7, { skip: wet });
+      if (type === 'bahce') for (let a = -8; a <= 8; a++) for (let c = -7; c <= 5; c++) { const x = cx + a * 5.4, z = cz - 4 + c * 5.4; if (ground(x, z) < 0.9 || wet(x, z) || hypot(a, c) > 8.2 || hypot(x - cx, z - cz) < 6) continue; const y = ground(x, z); bush(b, x, y + 0.9, z, 1.75, 0x4c8a34); wd.rod([x, y, z], [x, y + 1.6, z], 0.22, 0x6b4a2c, 5); for (let k = 0; k < 6; k++) b.ball(x + 1.55 * cos(k * 1.05), y + 1.9 + 0.7 * sin(k * 2.2), z + 1.55 * sin(k * 1.05), 0.25, 0.25, 0.25, 0xf39a2b, 5, 4); }
+    } else if (type === 'balikci' || type === 'liman') {
+      const s = w ? -1 : 1, shore = (() => { let z = cz; while (land.y(cx, z) > 0.4 && abs(z - cz) < 120) z += s; return z; })(), py = 1.5;
+      villageIn(b, land, r, cx, cz - s * 2, 26, type === 'liman' ? 13 : 10, { slope: 0.6, tall: 0.3, skip: (x, z) => (z - shore) * s > -4 });
+      const len = type === 'liman' ? 40 : 26, pier = (x, l, wdt) => { for (let k = 0; k < l; k += 1.2) wd.box(x, py, shore + s * (k - 5), wdt, 0.28, 1.05, 0x9a744a); for (let k = 0; k < l; k += 6) for (const q of [-1, 1]) wd.rod([x + q * wdt * 0.45, -4, shore + s * (k - 4)], [x + q * wdt * 0.45, py + 0.6, shore + s * (k - 4)], 0.24, 0x6b4a2c, 6); };
+      pier(cx - 7, len, type === 'liman' ? 5 : 3); if (type === 'liman') { pier(cx + 15, len - 8, 4); for (let k = 0; k < 9; k++) b.box(cx - 8 + (k % 2) * 2, py + 0.9 + (k > 5 ? 1.4 : 0), shore + s * (2 + (k % 6) * 3.6), 1.7, 1.4, 2.6, [0xc4412b, 0x2f7f9c, 0xe5a72f, 0x4c8a5a][k % 4]); const lx = cx - 7, lz = shore + s * (len - 2), ly = 0.6; b.rod([lx, ly - 2, lz], [lx, ly + 11, lz], 1.6, 0xf6efe0, 14, 1.1); b.rod([lx, ly + 4, lz], [lx, ly + 6.4, lz], 1.46, 0xc4412b, 14, 1.36); b.rod([lx, ly + 11.4, lz], [lx, ly + 13, lz], 0.9, 0x3a5560, 12); b.rod([lx, ly + 13, lz], [lx, ly + 14.4, lz], 1.3, 0xc4412b, 12, 0.05); }
+      const fleet = type === 'liman' ? [[-16, 24, 1], [24, 26, 1], [6, 46, 1]] : [], bo = boats(M); fleet.forEach(([x, z], i) => bo.boat(g, V(cx + x, 0, shore + s * z), 0.4 + i, i + 1)); if (fleet.length) moving.push((t, p) => bo.animate(t, p));
+      if (sail) for (const [i, x, z] of [[0, -14, 9], [1, -1, 16], [2, 9, 10], [3, -17, 25], [4, 5, 31], [5, 18, 20]]) { if (type === 'liman' && i % 2 === 0) continue; const o = sail.clone(); o.scale.setScalar(1.5); o.position.set(cx + x, 0, shore + s * z); g.add(o); moving.push((t) => { o.position.y = 0.15 + 0.16 * sin(t * 1.2 + i); o.rotation.set(0.05 * sin(t + i), i * 1.3 + 0.1 * sin(t * 0.4 + i), 0.06 * sin(t * 1.3 + i * 2)); }); }
+    } else if (['bag', 'findik', 'cay', 'zeytin'].includes(type)) {
+      plots.push([cx, cz, 62, type === 'cay' ? PLOT.tea : PLOT.terrace]); const put = villageIn(b, land, r, cx + (w ? 4 : 0), cz, 32, 5, { slope: 0.75, put: [[cx, cz, 5]] }); let n = 0;
+      for (let k = 0; k < 5200 && n < 620; k++) { const x = cx + (r() * 2 - 1) * 56, z = cz + (r() * 2 - 1) * 56, y = ground(x, z), st = ((y / 3.4) % 1 + 1) % 1; if (hypot(x - cx, z - cz) > 55 || hypot(x - cx, z - cz) < 4 || st > 0.62 || st < 0.2 || land.slope(x, z) < 0.2 || put.some((q) => hypot(q[0] - x, q[1] - z) < 4.4)) continue; bush(b, x, y, z, type === 'findik' ? 1.25 : type === 'zeytin' ? 1.5 : 0.8, (type === 'zeytin' ? [0x8a9a62, 0x76895a, 0x9aa873] : [0x5d8f2e, 0x3f7f35, 0x6fa03a])[n % 3]); if (type === 'bag' && n % 3 === 0) b.ball(x + 0.5, y + 0.5, z + 0.5, 0.26, 0.36, 0.26, 0x5b2a63, 5, 4); n++; }
+    } else if (type === 'kayak' || type === 'dagevi') {
+      // en dik iniş yönü
+      let best = 0, ang = 0; for (let k = 0; k < 24; k++) { const a = k * PI / 12, dh = y0 - ground(cx + cos(a) * 70, cz + sin(a) * 70); if (dh > best) { best = dh; ang = a; } } const dir = (d, e = 0) => [cx + cos(ang) * d - sin(ang) * e, cz + sin(ang) * d + cos(ang) * e];
+      const [hx, hz] = dir(-6, 12); house(b, land, hx, hz, -ang, 9, 5.5, 3, 0x7d4a2c, 2); const put = [[hx, hz, 7], [cx, cz, 4]]; villageIn(b, land, r, cx, cz, 24, type === 'kayak' ? 3 : 6, { put, slope: 0.7 });
+      if (type === 'kayak') { plots.push([...dir(30), 62, PLOT.piste]); const top = []; for (let d = -10; d <= 80; d += 15) { const [x, z] = dir(d, -13), y = ground(x, z); wd.rod([x, y - 1, z], [x, y + 8, z], 0.28, 0x5d6b73, 6); wd.box(x, y + 8, z, 3.4, 0.3, 3.4, 0x5d6b73, [0, -ang, 0]); top.push([x, z, y + 7.4]); } for (let i = 1; i < top.length; i++) b.rod([top[i - 1][0], top[i - 1][2] + 0.4, top[i - 1][1]], [top[i][0], top[i][2] + 0.4, top[i][1]], 0.07, 0x2f3a40, 4);
+        const cab = even(top.map((p) => [p[0], p[1]])).map((p) => { let k = 0; for (let i = 0; i < top.length; i++) if (hypot(top[i][0] - p[0], top[i][1] - p[1]) < hypot(top[k][0] - p[0], top[k][1] - p[1])) k = i; const q = top[min(top.length - 1, k + 1)], a = top[max(0, k - 1)], t = hypot(p[0] - a[0], p[1] - a[1]) / (hypot(q[0] - a[0], q[1] - a[1]) || 1); return [p[0], p[1], a[2] + (q[2] - a[2]) * t - 2.6]; }); for (let k = 0; k < 4; k++) { const o = new Group(), q = new Builder(); q.box(0, 0.6, 0, 1.5, 1.6, 1.5, [0xc4412b, 0xe5a72f, 0x2f7f9c][k % 3]); q.box(0, 0.9, 0, 1.56, 0.6, 1.1, 0x35586b); q.rod([0, 1.4, 0], [0, 2.6, 0], 0.07, 0x2f3a40, 4); q.mesh(o, M.plain); drive(o, cab, 1.4, k / 4); }
+        for (let k = 0; k < 6; k++) { const o = new Group(), q = new Builder(); q.rod([0, 0.3, 0], [0, 1.1, 0], 0.26, [0xc4412b, 0xf2b632, 0x2f7f9c, 0x8a3f8f][k % 4], 7); q.ball(0, 1.35, 0, 0.24, 0.24, 0.24, 0xe2aa7e, 6, 5); for (const s of [-1, 1]) q.box(s * 0.2, 0.08, 0.1, 0.13, 0.06, 1.9, 0x2f3a40); q.mesh(o, M.plain); g.add(o); o.scale.setScalar(1.35); moving.push((t) => { const d = 6 + ((t * (5 + k * 0.5) + k * 14) % 66), e = 6 * sin(d * 0.16 + k), [x, z] = dir(d, e); o.position.set(x, ground(x, z), z); o.rotation.y = -ang + PI / 2 - 0.9 * cos(d * 0.16 + k); }); } }
+      else for (let k = 0; k < 5; k++) { const [x, z] = dir(8 + k * 4, -12 + 5 * (k % 2)), y = ground(x, z); wd.rod([x, y - 0.3, z], [x, y + 2.6, z], 2, [0xc4412b, 0xf2b632, 0x2f7f9c][k % 3], 4, 0.04); }
+    }
+    if (b.p.length) b.mesh(g, M.plain); if (wd.p.length) wd.mesh(g, M.wood); g.traverse((o) => { if (o.isMesh) o.userData.build = 1; });
+    return { group: g, plots, site: T.site, at: [cx, cz], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
+  }
+  return { ready, make };
+}

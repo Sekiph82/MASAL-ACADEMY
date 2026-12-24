@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "goal": "Yer şeklini yükselti, eğim ve suya bakarak tanı; insan yaşamına etkisini açıkla.",
+  "learner": "Yer şekillerini hiç bilmeyen ya da karıştıran 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Yükselti, bir yerin deniz düzeyinden yüksekliğidir; ova ile platoyu ayırır ve yaşamı etkiler.",
+      "source": "TYMM Sosyal Bilgiler 2026-2027 s.72, SB.6.2.2",
+      "boundary": "exact",
+      "misconception": "Düz olan her yer ovadır.",
+      "misconceptionSource": "design/GDD.md",
+      "mechanic": "Yükselti göstergesi; düz ama farklı yükseltideki yerlere iniş.",
+      "verification": "tests/unit/games/G06-05-10.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Eğim, arazinin ne kadar dik olduğudur; yüksek yer düz olabilir.",
+      "source": "TYMM Sosyal Bilgiler 2026-2027 s.72, SB.6.2.2",
+      "boundary": "exact",
+      "misconception": "Yüksek olan her yer diktir.",
+      "misconceptionSource": "design/GDD.md",
+      "mechanic": "Eğim göstergesi ve parlayan arazi kesiti.",
+      "verification": "tests/unit/games/G06-05-10.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Akarsu ve kıyı biçimi; vadi, delta ovası ve koyu ayırır, yol, tarım ve liman yerini etkiler.",
+      "source": "TYMM Sosyal Bilgiler 2026-2027 s.72, SB.6.2.2",
+      "boundary": "exact",
+      "misconception": "Kıyıdaki her düzlük deltadır.",
+      "misconceptionSource": "design/GDD.md",
+      "mechanic": "Akarsuyu izleyerek uçma; kıyı biçimine göre iniş.",
+      "verification": "tests/unit/games/G06-05-10.test.ts"
+    }
+  ]
+}

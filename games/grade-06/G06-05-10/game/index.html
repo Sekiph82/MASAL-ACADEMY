@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-05-10" data-ga-flow="off">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+<link rel="stylesheet" href="style.css" />
+<script type="importmap">{ "imports": { "three": "./assets/three/three.module.js", "three/addons/": "./assets/three/addons/" } }</script>
+</head>
+<body>
+<main id="world" data-ga-world data-ga-art-stage>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="curtain"><p data-i18n="ui.loading"></p></div>
+  <header id="hud" data-ga-hud>
+    <div id="where"><h1 data-ga-copy="title" data-i18n="title"></h1><p id="level" data-ga-copy="subtitle"></p></div>
+    <section id="request"><p id="count"></p><p id="goal" data-ga-goal></p><p id="tip" role="status" aria-live="polite" data-ga-feedback></p></section>
+    <div id="tools"><button id="mute" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="gear" type="button" data-i18n-label="ui.settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button></div>
+  </header>
+  <section id="chart" data-i18n-label="ui.map"><canvas id="paper" aria-hidden="true"></canvas><div id="pins"></div><i id="me" aria-hidden="true"></i></section>
+  <section id="gauge" aria-live="off"><canvas id="under" aria-hidden="true"></canvas><div><p><span data-i18n="hud.height"></span><b id="g-h"></b></p><p><span data-i18n="hud.slope"></span><b id="g-s"></b></p></div></section>
+  <div id="pilot"></div>
+  <section id="card" hidden></section>
+</main>
+<dialog id="settings" aria-labelledby="set-title"><h2 id="set-title" data-i18n="ui.settings"></h2><div class="row"><span data-i18n="ui.quality"></span><div id="q"></div></div><div class="row"><span data-i18n="ui.motion"></span><button id="motion" type="button" aria-pressed="false"></button></div><button id="set-close" type="button" data-i18n="ui.close"></button></dialog>
+<script src="ga-kernel.js"></script>
+<script src="masal-bridge.js"></script>
+<script src="land.js"></script>
+<script src="rules.js"></script>
+<script src="i18n.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

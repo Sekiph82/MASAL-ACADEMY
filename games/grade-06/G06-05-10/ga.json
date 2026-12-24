@@ -1,0 +1,122 @@
+{
+  "id": "g06-05-10",
+  "title": "Coğrafya Kâşifi",
+  "tagline": "Anka kuşuyla uç, yer şeklini tanı, haritayı canlandır",
+  "knowledgeGoal": "Yer şeklini yükselti, eğim ve suya bakarak tanı; insan yaşamına etkisini açıkla.",
+  "genre": "keşif uçuşu",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "start"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "Anka kuşuyla uçuş"
+      ],
+      "goal": [
+        "isteğe uygun yeri bul"
+      ],
+      "firstAction": [
+        "uçuşa başla"
+      ],
+      "confirmed": [
+        "yer uygun"
+      ],
+      "nextAction": [
+        "haritadan bir numara seç"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-flight",
+        "seed": 1,
+        "prefix": [
+          "start"
+        ],
+        "action": "fly-1"
+      }
+    ]
+  },
+  "art": {
+    "line": "open",
+    "staging": {
+      "cases": [
+        {
+          "id": "landing",
+          "actor": "alaz",
+          "seed": 1,
+          "prefix": [
+            "start",
+            "fly-1"
+          ],
+          "action": "confirm-land"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "painterly",
+    "stylisation": "Tüy tüy işlenmiş Anka kuşu, dokulu arazi, sıcak ışık ve hafif pus.",
+    "palette": [
+      "#fff6df",
+      "#3a2115",
+      "#b5421f",
+      "#f3b63a",
+      "#1f7f78",
+      "#9fc0d6"
+    ],
+    "camera": "Kuşun arkasından ve üstünden izleyen perspektif kamera",
+    "conceit": "Boş harita, doğru inişlerle canlanır"
+  },
+  "domain": "Yeryüzü şekilleri",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

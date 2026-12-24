@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "style-flat-vector/display.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+        "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+        "at": "2026-12-24T08:52:01.461Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/OFL.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+        "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+        "at": "2026-12-24T08:52:01.520Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/contact.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/Audio/impactWood_light_000.ogg",
+        "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+        "at": "2026-12-24T08:52:01.558Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/CC0.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/impact-sounds",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/License.txt",
+        "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db",
+        "at": "2026-12-24T08:52:01.575Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/art-cc0.txt",
+      "kind": "reference",
+      "source": {
+        "kind": "reuse",
+        "url": "https://kenney.nl/assets/cartography-pack",
+        "author": "Kenney Vleugels",
+        "license": "CC0-1.0",
+        "downloadUrl": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/CC0-1.0.txt",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "at": "2026-12-24T08:52:01.740Z"
+      }
+    },
+    {
+      "path": "style-flat-vector/display-latin-ext.woff2",
+      "kind": "font",
+      "source": {
+        "kind": "reuse",
+        "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+        "author": "Braille Institute of America",
+        "license": "OFL-1.1",
+        "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+        "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+        "at": "2026-12-14T19:10:00.000Z"
+      }
+    },
+    {
+      "path": "aerie/boards.webp",
+      "kind": "texture",
+      "sha256": "8cbd3afab19f20fd470418fffacae7aaf7aa8838e9f3c1786e7a0bc8873244b0",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/boardsN.webp",
+      "kind": "texture",
+      "sha256": "0dc59e058f4df41028195cd1cdf744b643e86f169e4c937dd70c9276d26626a3",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/cliff.webp",
+      "kind": "texture",
+      "sha256": "d437f23d51b44bb441abd263ea0941cea8032b1dc5798b572eb39e93d311ffdc",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/cliffN.webp",
+      "kind": "texture",
+      "sha256": "d0d3649fa3269bc4d2cdf8b090d230558ed2edc2439b312d451cd66569e55e10",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/grass.webp",
+      "kind": "texture",
+      "sha256": "84e59924ed8632337a899783b6a7127e84b443aab249715910df190cdfe77c0a",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/grassN.webp",
+      "kind": "texture",
+      "sha256": "7fa9ff3a6e73c67478029d7136a1ec4d906c21077e52f91890b6a6b6fdebe044",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/gravel.webp",
+      "kind": "texture",
+      "sha256": "0d9f491d87328787d10ab1a6db6913fb3f4f8cbc298f5fdad9b4a13a3a5abb08",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/leather.webp",
+      "kind": "texture",
+      "sha256": "0132e6d4ac4991141193a269a7306333ea97aa91a6e16efbb89cb9a9fe82ee1a",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/linen.webp",
+      "kind": "texture",
+      "sha256": "0c2595c59336a4f86fb1354d76987248587ed7810649c107edb5e84838014677",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "aerie/moss.webp",
+      "kind": "texture",
+      "sha256": "e47d33eef155a4eaba923dc810d86c01afb40c56285c924b6a83a9149d12b080",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "Paketteki gömülü dokudan çıkarıldı, küçültülüp WebP yapıldı.",
+        "thirdParty": "Kaynak oyunun notunda malzeme taramaları için Poly Haven (CC0-1.0) belirtilir.",
+        "thirdPartyLicense": "CC0-1.0"
+      }
+    },
+    {
+      "path": "../aerie/aerie-core.js",
+      "kind": "code",
+      "sha256": "0c7183b3ac4ab5d92be444eefdd7b2e6283a58d7ba2887947886410648519ecd",
+      "source": {
+        "kind": "adapted",
+        "author": "Gokay Aydogan (Gokayfem)",
+        "license": "MIT",
+        "licenseFile": "../LICENSE-aerie.txt",
+        "package": "aerie-flight-main.zip",
+        "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+        "note": "tools/extract-aerie.mjs ile çıkarılan motor parçaları.",
+        "thirdParty": "three.js (MIT) ayrı dosyadan yüklenir."
+      }
+    },
+    {
+      "path": "land/world-0.bin",
+      "kind": "data",
+      "sha256": "09f2b2ab4ced7d1a2fa64b17ba11e8699a97f89a951c59eb95df735c244e0916",
+      "source": {
+        "kind": "project-original",
+        "license": "project-original",
+        "note": "tools/bake-land.mjs, game/land.js'ten üretir."
+      }
+    },
+    {
+      "path": "land/world-1.bin",
+      "kind": "data",
+      "sha256": "485ac4f2856a9ded8f55903b91b88caddfa6280c058f0022cdfc68afade350ce",
+      "source": {
+        "kind": "project-original",
+        "license": "project-original",
+        "note": "tools/bake-land.mjs, game/land.js'ten üretir."
+      }
+    },
+    {
+      "path": "models/boat-sail-a.glb",
+      "kind": "model",
+      "source": {
+        "kind": "reuse",
+        "url": "https://opengameart.org/content/watercraft-kit",
+        "author": "Kenney",
+        "license": "CC0-1.0",
+        "licenseText": "Watercraft Pack (2.0)\r\n\r\n\tCreated/distributed by Kenney (www.kenney.nl)\r\n\tCreation date: 17-04-2024 13:39\r\n\t\r\n\t\t\t------------------------------\r\n\r\n\tLicense: (Creative Commons Zero, CC0)\r\n\thttp://creativecommons.org/publicdomain/zero/1.0/\r\n\r\n\tYou can use this content for personal, educational, and commercial purposes.\r\n\r\n\tSupport by crediting 'Kenney' or 'www.kenney.nl' (this is not a requirement)\r\n\r\n\t\t\t------------------------------\r\n\r\n\t• Website : www.kenney.nl\r\n\t• Donate  : www.kenney.nl/donate\r\n\r\n\t• Patreon : patreon.com/kenney\r\n\t\r\n\tFollow on social media for updates:\r\n\r\n\t• Twitter:   twitter.com/KenneyNL\r\n\t• Instagram: instagram.com/kenney_nl\r\n\t• Mastodon:  mastodon.gamedev.place/@kenney",
+        "at": "2026-12-19T00:00:00Z",
+        "sha256": "4d40e114c9496fe9b49a5871f756466c4850319c52fc9d4d2cd3fddd417a2548",
+        "kit": "watercraft-kit",
+        "file": "https://opengameart.org/sites/default/files/kenney_watercraft_kit_0.zip",
+        "packSha256": "149e303de27b7eeb7b6b6ae3471649175b6ff6ad8b8e4afc8fc4b47a6e2940bb",
+        "originalSha256": "35c8e2adae1d3f0fe9d0e37c65422f1c6c6f1f10d818f9bde273a9da264eef4c",
+        "member": "Models/GLB format/boat-sail-a.glb"
+      }
+    },
+    {
+      "path": "three/three.core.js",
+      "kind": "code",
+      "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE"
+      }
+    },
+    {
+      "path": "three/three.module.js",
+      "kind": "code",
+      "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE"
+      }
+    },
+    {
+      "path": "three/addons/loaders/GLTFLoader.js",
+      "kind": "code",
+      "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE"
+      }
+    },
+    {
+      "path": "three/addons/utils/BufferGeometryUtils.js",
+      "kind": "code",
+      "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE"
+      }
+    },
+    {
+      "path": "three/addons/utils/SkeletonUtils.js",
+      "kind": "code",
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+      "source": {
+        "kind": "reuse",
+        "url": "https://github.com/mrdoob/three.js",
+        "author": "three.js authors",
+        "license": "MIT",
+        "licenseFile": "three/LICENSE"
+      }
+    }
+  ]
+}

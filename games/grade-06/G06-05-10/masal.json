@@ -1,0 +1,104 @@
+{
+  "id": "G06-05-10",
+  "subjectId": "SOS",
+  "title": "Coğrafya Kâşifi",
+  "topic": "Yeryüzü şekilleri",
+  "entry": "games/G06-05-10/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM Sosyal Bilgiler 2026 s. 72, SB.6.2.2: Türkiye'nin doğal çevresi ile beşerî özellikleri arasındaki ilişki. Oyun yalnız yer şekilleri bölümünü işler; iklim G06-05-09'dadır. 21 özgün istek; MEB sorusu yok. İki bölge kurgudur, Türkiye haritası değildir. Öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
+  "outcomeIds": [
+    "G6-SB-5"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-05-10-L01",
+      "title": "Dağların arasındaki yol",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_SLOPE",
+        "E_WATER"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L02",
+      "title": "İki düzlük",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_SLOPE",
+        "E_WATER"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L03",
+      "title": "Kıyı ve yamaç",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_SLOPE",
+        "E_WATER"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L04",
+      "title": "Kuzey kıyısı",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_SLOPE",
+        "E_WATER"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_HEIGHT": "G06-05-10-L02",
+    "E_SLOPE": "G06-05-10-L02",
+    "E_WATER": "G06-05-10-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector (yazı tipi ve temel stil)",
+      "ga validate"
+    ],
+    "customCodeRationale": "Game-Anything'de arazi üstünde serbest uçuş yok; motor Aerie'den uyarlandı.",
+    "adaptedGame": {
+      "name": "Aerie",
+      "author": "Gokay Aydogan (Gokayfem)",
+      "license": "MIT",
+      "licenseFile": "game/LICENSE-aerie.txt",
+      "package": "aerie-flight-main.zip",
+      "packageSha256": "f53f501e0f50ea8627f9b7b05210efcacf325dc0141a9dfba2210ab7af3998b3",
+      "extractor": "tools/extract-aerie.mjs",
+      "reused": [
+        "game/aerie/aerie-core.js: geometri kurucu, kanat ve tüy gölgelendiricisi, kanat çırpma, kanat ucu hava izi, ağaç kümeleri, gökyüzü ve pus, ışık huzmesi ve son işlem, tekne, rüzgâr ve ezgi sesi",
+        "game/assets/aerie/*.webp: 10 doku"
+      ],
+      "notReused": [
+        "Kaynak kahraman, binici, kalabalık (Quaternius karakterleri), koridor parkuru, köprü ve şehir, başlık yazısı ve yazı tipleri"
+      ]
+    }
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "CC0-1.0",
+    "OFL-1.1"
+  ]
+}
