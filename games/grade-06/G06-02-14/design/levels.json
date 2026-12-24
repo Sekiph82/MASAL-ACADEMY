@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "G06-02-14-L01",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Işık geri dönerse görünür"
+      ],
+      "goal": "Işık geri dönerse görünür",
+      "minutes": 1
+    },
+    {
+      "id": "G06-02-14-L02",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ],
+      "newConcepts": [
+        "Fenerin sırları"
+      ],
+      "goal": "Fenerin sırları",
+      "minutes": 3
+    },
+    {
+      "id": "G06-02-14-L03",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Işık yanmadan bil"
+      ],
+      "goal": "Işık yanmadan bil",
+      "minutes": 2
+    },
+    {
+      "id": "G06-02-14-L04",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K4",
+        "K5"
+      ],
+      "newConcepts": [
+        "Yeni durumlar"
+      ],
+      "goal": "Yeni durumlar",
+      "minutes": 2
+    }
+  ]
+}

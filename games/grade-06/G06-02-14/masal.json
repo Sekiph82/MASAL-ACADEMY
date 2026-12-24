@@ -1,0 +1,145 @@
+{
+  "id": "G06-02-14",
+  "subjectId": "FEN",
+  "title": "Renk Laboratuvarı",
+  "topic": "Soğurma, beyaz ışık ve cisimlerin rengi",
+  "entry": "games/G06-02-14/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "FB.6.4.4, FB.6.4.5 ve FB.6.4.6 başlıkları curriculum/grade-06/outcomes/FEN.json ile eşlendi. Renkli ışık altında görünüş, FB.6.4.6 nedeninin gözlemle incelenmesi için kullanılır; programın bu ayrıntıyı ne kadar istediği resmî metinden ayrıca doğrulanacak. Işık karışımı adları yalnız geri bildirimde geçer, sorulmaz.",
+  "outcomeIds": [
+    "G6-FEN-20",
+    "G6-FEN-21",
+    "G6-FEN-22"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-02-14-L01",
+      "title": "Işık geri dönerse görünür",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-FEN-20",
+        "G6-FEN-22"
+      ],
+      "errorCodes": [
+        "E_BLACK",
+        "E_KEEPS_COLOR"
+      ]
+    },
+    {
+      "levelId": "G06-02-14-L02",
+      "title": "Fenerin sırları",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-FEN-20",
+        "G6-FEN-21",
+        "G6-FEN-22"
+      ],
+      "errorCodes": [
+        "E_BLACK",
+        "E_KEEPS_COLOR",
+        "E_ONE_LAMP",
+        "E_RAYS",
+        "E_PRISM_ADDS",
+        "E_ABSORB"
+      ]
+    },
+    {
+      "levelId": "G06-02-14-L03",
+      "title": "Işık yanmadan bil",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-FEN-20",
+        "G6-FEN-21",
+        "G6-FEN-22"
+      ],
+      "errorCodes": [
+        "E_BLACK",
+        "E_KEEPS_COLOR",
+        "E_ONE_LAMP",
+        "E_RAYS",
+        "E_BAND"
+      ]
+    },
+    {
+      "levelId": "G06-02-14-L04",
+      "title": "Yeni durumlar",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-FEN-20",
+        "G6-FEN-22"
+      ],
+      "errorCodes": [
+        "E_KEEPS_COLOR",
+        "E_SAME_COLOR",
+        "E_ABSORB"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_KEEPS_COLOR": "G06-02-14-L01",
+    "E_BLACK": "G06-02-14-L01",
+    "E_ONE_LAMP": "G06-02-14-L02",
+    "E_PRISM_ADDS": "G06-02-14-L02",
+    "E_BAND": "G06-02-14-L02",
+    "E_RAYS": "G06-02-14-L02",
+    "E_ABSORB": "G06-02-14-L02",
+    "E_SAME_COLOR": "G06-02-14-L01"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga init plain starter",
+      "ga-kernel.js",
+      "style-pack flat-vector",
+      "three r187 renderer-min",
+      "ga validate"
+    ],
+    "customCodeRationale": "MASAL öğrenme motoru (aşama, yardım, hata kodu, deneme olayı) GA'da yok; templates/masal-plain iskelesi."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "CC0-1.0",
+    "MIT"
+  ],
+  "reusedGames": [
+    {
+      "name": "Pip & Pigment",
+      "author": "Linus (LinusKon)",
+      "url": "https://github.com/LinusKon/pip-and-pigment",
+      "commit": "e1e594f367813610df91dbce9003877be48d119b",
+      "license": "MIT",
+      "licenseFile": "game/assets/pip/LICENSE",
+      "files": [
+        "game/assets/pip/LICENSE",
+        "game/assets/pip/bloom.js",
+        "game/assets/pip/cascades.js",
+        "game/assets/pip/coast.js",
+        "game/assets/pip/crystals.js",
+        "game/assets/pip/currents.js",
+        "game/assets/pip/depths.js",
+        "game/assets/pip/drips.js",
+        "game/assets/pip/encounters.js",
+        "game/assets/pip/flow.js",
+        "game/assets/pip/forest.js",
+        "game/assets/pip/forms.js",
+        "game/assets/pip/gait.js",
+        "game/assets/pip/music.js",
+        "game/assets/pip/optics.js",
+        "game/assets/pip/paint.js",
+        "game/assets/pip/pass.js",
+        "game/assets/pip/pressure.js",
+        "game/assets/pip/race.js",
+        "game/assets/pip/reflection.js",
+        "game/assets/pip/resolution.js",
+        "game/assets/pip/route.js",
+        "game/assets/pip/sound.js",
+        "game/assets/pip/vortex.js",
+        "game/assets/pip/wake.js",
+        "game/hero.js",
+        "game/world.js"
+      ],
+      "details": "game/assets/manifest.json"
+    }
+  ]
+}

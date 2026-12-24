@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "goal": "Bir yüzeyin farklı ışıklarda nasıl görüneceğini yansıma ve soğurmayla önceden söyle.",
+  "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Bir yüzey, bize geri gönderdiği ışıkla görünür; gelen ışıkta bulunmayan rengi geri gönderemez.",
+      "misconception": "Cisim her ışıkta kendi rengini korur",
+      "mechanic": "Işıkta siyah kalan taş karanlıkta görünmez, Pırıl basmaz.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027, curriculum/grade-06/outcomes/FEN.json: G6-FEN-22",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-14.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Yüzeyin rengini yansıttığı ışık belirler; öbür ışıkları soğurur.",
+      "misconception": "Renk yüzeyin içinde durur, ışıkla ilgisi yoktur",
+      "mechanic": "Taş ustasında her ışık için yansıma ya da soğurma seçilir.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027, curriculum/grade-06/outcomes/FEN.json: G6-FEN-22",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-14.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Beyaz ışık birçok renkten oluşur; prizma ayırır, renk eklemez.",
+      "misconception": "Prizma ışığı boyar",
+      "mechanic": "Kırmızı fenerle yalnız kırmızı kalas yanar.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027, curriculum/grade-06/outcomes/FEN.json: G6-FEN-21",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-14.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Aynı koşulda daha çok ışık soğuran yüzey daha çok ısınır.",
+      "misconception": "Bütün renkler aynı ısınır",
+      "mechanic": "Buz, en çok ışık soğuran örtünün altında en çok erir.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027, curriculum/grade-06/outcomes/FEN.json: G6-FEN-20",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-14.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Aynı ışığı yansıtan iki yüzey o ışıkta ayırt edilemez.",
+      "misconception": "Yazı her ışıkta okunur",
+      "mechanic": "Tabeladaki ok, zeminle aynı ışığı yansıtınca kaybolur.",
+      "boundary": "exact",
+      "source": "TYMM Fen Bilimleri 2026-2027, curriculum/grade-06/outcomes/FEN.json: G6-FEN-22",
+      "misconceptionSource": "design/GDD.md",
+      "verification": "tests/unit/games/G06-02-14.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+// Karanlık Geçit sahne parçaları: taşlar, prizma köprüsü, buz, baykuş, tabela. Hepsi yerel kodla üretilir.
+// Renkler saf bileşenlerdir; karanlıkta görünüş paint.js içindeki "yansıtılan × gelen" çarpımından çıkar.
+import { Group, Vector3 } from 'three';
+import { Forms, V, tau } from './assets/pip/forms.js';
+import { surface } from './assets/pip/route.js';
+
+export const LANES = [-2.06, 0, 2.06];
+const HEX = { kirmizi: 0xf20000, yesil: 0x00f200, mavi: 0x0000f2, beyaz: 0xf2f2f2, siyah: 0x050505, sari: 0xf2f200, camgobegi: 0x00f2f2, eflatun: 0xf200f2 };
+// Tabelada ok ile zemin aynı ışığı aynı miktarda yansıtmalı: her saf bileşen 0xf2.
+const SPECTRUM = [0xff1010, 0xff8000, 0xffe600, 0x10d010, 0x2040ff, 0x9020e0];
+export const GAP = { path: (t) => t.rows.length * 2.7 + .7, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, planks: () => 8.6, ice: () => 0, cape: () => 0, sign: () => 0 };
+
+const matte = `
+  float g=wash(objectP.xz*7.+objectP.y*3.);
+  float lam=.5+.34*max(0.,dot(n,sun))+.16*n.y;
+  col=ink*lam*(.84+.3*g);
+  // Gün ışığında kenar parlar; karanlıkta yalnız yansıyan ışık kalır.
+  col+=(1.-night)*(vec3(.2,.22,.28)*pow(1.-clamp(dot(n,V),0.,1.),3.)+vec3(.045));
+`;
+const wood = `
+  float g=brush(vec2(st.x*3.,st.y*6.));
+  col=ink*(.55+.3*max(0.,dot(n,sun))+.2*n.y)*(.92+.4*g);
+`;
+const flat = `
+  float g=wash(objectP.xy*5.);
+  col=ink*(.8+.22*g);
+`;
+
+export function makeGates(paint) {
+  const M = {
+    matte: paint(matte, { fog: false }), wood: paint(wood, { fog: false }), flat: paint(flat, { fog: false }),
+    glass: paint(`float e=1.-abs(dot(n,V)); col=mix(vec3(.62,.72,.84),vec3(.95,.98,1.),e)*(.6+.25*n.y); opacity=.34+.4*e;`, { fog: false, translucent: true }),
+    glow: paint(`float c=1.-abs(2.*st.x-1.); col=ink*(.78+.3*c)+.12*c; `, { fog: false, raw: true }),
+    beam: paint(`float c=1.-abs(2.*st.x-1.); col=ink; opacity=.42*c*c;`, { fog: false, raw: true, translucent: true }),
+    ice: paint(`float g=wash(objectP.xy*2.+objectP.z); vec3 r=reflect(-V,n); col=mix(vec3(.42,.72,.92),vec3(.93,.99,1.),.35*g+.4*smoothstep(.1,.9,r.y)+.25*n.y); col+=.25*pow(1.-clamp(dot(n,V),0.,1.),2.);`, { fog: false }),
+  };
+  const bake = new Map();
+  const mesh = (key, mat, build) => { if (!bake.has(key)) { const f = new Forms(); build(f); bake.set(key, f.mesh(M[mat]).geometry); } const f = new Forms(); f.point(0, 0, 0, 0, 0); const m = f.mesh(M[mat]); m.geometry.dispose(); m.geometry = bake.get(key); m.userData.noShadow = true; m.frustumCulled = false; return m; };
+  // Yassı, köşeleri yuvarlak basamak taşı.
+  const slab = (f, w, h, d, tint, pow = 4) => f.grid(36, 12, (u, v) => {
+    const a = u * tau, c = Math.cos(a), s = Math.sin(a), k = (Math.abs(c) ** pow + Math.abs(s) ** pow) ** (-1 / pow);
+    const b = (v - .5) * Math.PI, r = Math.max(0, Math.cos(b)) ** .32, y = Math.sin(b);
+    f.point(w * k * s * r, h * Math.sign(y) * Math.abs(y) ** .8, d * k * c * r, u, v, tint);
+  }, true);
+  const box = (f, x, y, z, w, h, d, tint) => {
+    const face = (o, a, b) => f.grid(1, 1, (u, v) => { const p = [0, 1, 2].map((i) => o[i] + (2 * u - 1) * a[i] + (2 * v - 1) * b[i]); f.point(x + p[0] * w, y + p[1] * h, z + p[2] * d, u, v, tint); });
+    face([0, 0, 1], [1, 0, 0], [0, 1, 0]); face([0, 0, -1], [-1, 0, 0], [0, 1, 0]); face([1, 0, 0], [0, 0, -1], [0, 1, 0]);
+    face([-1, 0, 0], [0, 0, 1], [0, 1, 0]); face([0, 1, 0], [1, 0, 0], [0, 0, -1]); face([0, -1, 0], [1, 0, 0], [0, 0, 1]);
+  };
+  const stone = (c) => mesh('stone-' + c, 'matte', (f) => slab(f, .86, .2, 1.02, HEX[c]));
+  const p = V();
+  const put = (o, s, x, up = 0) => { surface(s, x, p); o.position.set(p.x, p.y + up, p.z); return o; };
+
+  // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}
+  function build(task, st) {
+    const g = new Group(), spots = {}, parts = { stones: [], planks: [], ice: [], beams: [] };
+    const spot = (id, o, w, d, up = 0) => { spots[id] = { p: o.position.clone().add(new Vector3(0, up, 0)), w, d }; };
+    const len = GAP[task.kind](task);
+    // Kıyı taşları: boşluğun iki ucunu kapatır.
+    if (len) for (const [s, k] of [[st - .1, 0], [st + len + .1, 1]]) {
+      const bank = mesh('bank', 'wood', (f) => { for (let i = 0; i < 9; i++) slabAt(f, (i - 4) * .88, -.34 - .05 * (i % 2), .05 * ((i * 7) % 3), .5, .34, .42, [0x8d86a8, 0x7b7597, 0x9c93b4][i % 3]); });
+      g.add(put(bank, s + (k ? .28 : -.28), 0, .02));
+    }
+    if (task.kind === 'path') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
+    if (task.kind === 'lamp') task.stones.forEach((c, r) => { const m = put(stone(c), st + 1.7 + r * 2.7, 0, -.12); g.add(m); parts.stones.push([m]); spots['name-' + r] = { p: m.position.clone(), w: 1.7, d: 2, c }; });
+    if (task.kind === 'rays') for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah', 'sari', 'camgobegi', 'eflatun', 'taslak']) {
+      const m = mesh('big-' + c, 'matte', (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
+    }
+    if (task.kind === 'prism' || task.kind === 'planks') {
+      for (let i = 0; i < 6; i++) {
+        const s = st + .95 + i * 1.34, off = put(mesh('plank', 'glass', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
+        on.visible = false; g.add(off, on); parts.planks.push({ off, on }); spot('plank-' + i, off, 4.6, 1.1, .1);
+        const beam = mesh(`beam-${st}-${i}`, 'beam', (f) => { const a = put(new Group(), st - .5, -3.1, 2.35).position.clone(), b = off.position; f.grid(6, 1, (u, v) => f.point(a.x + (b.x + (u * 2 - 1) * 2.4 - a.x) * v, a.y + (b.y + .12 - a.y) * v, a.z + (b.z - a.z) * v, u, v, SPECTRUM[i])); });
+        beam.visible = false; g.add(beam); parts.beams.push(beam);
+      }
+      const prism = mesh('prism', 'glass', (f) => { const tri = [[0, .75], [-.68, -.42], [.68, -.42]]; for (const z of [-.35, .35]) { const i = f.positions.length / 3; for (const [x, y] of tri) f.point(x, y, z, .5, .5, 0xffffff); f.indices.push(i, i + 1, i + 2); } tri.forEach((a, k) => { const b = tri[(k + 1) % 3]; f.grid(1, 1, (u, v) => f.point(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, .7 * v - .35, u, v, 0xffffff)); }); });
+      const post = mesh('post', 'wood', (f) => { f.stroke([[0, -.2, 0, .16], [0, .9, 0, .11], [0, 1.95, 0, .13]], 0x9a7350, { sides: 8 }); });
+      g.add(put(prism, st - .5, -3.1, 2.35), put(post, st - .5, -3.1, 0));
+    }
+    if (task.kind === 'ice') task.options.forEach((c, i) => {
+      const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, 'matte', (f) => f.grid(30, 14, (u, v) => {
+        const a = u * tau, k = (Math.abs(Math.cos(a)) ** 6 + Math.abs(Math.sin(a)) ** 6) ** (-1 / 6), t = Math.min(1, v * 1.8), drop = Math.max(0, v - .5) * 2;
+        const w = .87 * k * t + .06 * drop * Math.sin(a * 6); f.point(w * Math.sin(a), .86 - drop * (.72 + .1 * Math.sin(a * 5)) - .05 * t, w * Math.cos(a), u, v, HEX[c]);
+      }, true));
+      body.position.y = .74; cloth.position.y = .74; m.add(body, cloth); put(m, st + 1.6, LANES[i]); g.add(m); parts.ice.push(m); spots['cloth-' + c] = { p: m.position.clone().add(new Vector3(0, .8, 0)), w: 2, tall: 1.9 };
+      const pool = mesh('pool', 'ice', (f) => slab(f, 1, .03, .95, 0xffffff, 2.4)); put(pool, st + 1.6, LANES[i], .06); pool.scale.set(.01, 1, .01); g.add(pool); m.userData.pool = pool;
+    });
+    if (task.kind === 'cape') {
+      const perch = mesh('perch', 'wood', (f) => { f.stroke([[0, -.6, 0, .4], [.05, .5, 0, .3], [-.04, 1.5, 0, .27], [0, 1.72, 0, .34]], 0x7d5a40, { sides: 12 }); f.stroke([[0, 1.1, 0, .1], [.5, 1.4, .1, .07], [.8, 1.75, .1, .02]], 0x7d5a40, { sides: 7 }); });
+      const owl = mesh('owl', 'flat', (f) => {
+        f.oval([0, .62, 0], [.52, .66, .46], 0xb98a62, 0, 22); f.oval([0, .5, .16], [.4, .5, .36], 0xf0dfc2, 0, 18); f.oval([0, 1.2, .02], [.5, .42, .44], 0xc79a70, 0, 22);
+        for (const e of [-1, 1]) { f.oval([e * .52, .66, 0], [.14, .46, .32], 0x8e6546, e * .2, 14); f.oval([e * .2, 1.24, .3], [.23, .23, .17], 0xf6ead2, 0, 16); f.stroke([[e * .3, 1.48, .05, .1], [e * .42, 1.72, .02, .01]], 0x8e6546, { sides: 7 }); f.oval([e * .15, .02, .3], [.13, .07, .16], 0xe6a13a, 0, 10); }
+        f.stroke([[0, 1.18, .42, .07], [0, 1.08, .52, .045], [0, 1.0, .5, .004]], 0xe6a13a, { sides: 7 });
+        for (let i = 0; i < 9; i++) f.oval([-.24 + .24 * (i % 3), .78 - .2 * Math.floor(i / 3), .47 - .04 * Math.floor(i / 3)], [.07, .035, .03], 0xb98a62, 0, 8);
+      });
+      const open = mesh('eyes', 'flat', (f) => { for (const e of [-1, 1]) { f.oval([e * .2, 1.24, .42], [.13, .13, .07], 0x241a14, 0, 14); f.oval([e * .2 + .04, 1.29, .48], [.035, .035, .02], 0xffffff, 0, 8); } });
+      const shut = mesh('lids', 'flat', (f) => { for (const e of [-1, 1]) f.stroke([[e * .2 - .15, 1.25, .45, .012], [e * .2, 1.17, .49, .022], [e * .2 + .15, 1.25, .45, .012]], 0x3a281c, { sides: 5 }); });
+      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; put(o, st + 6.4, 2.7, 1.7); o.rotation.y = -.35; g.add(put(perch, st + 6.4, 2.7, 0), o); Object.assign(parts, { owl: o, open, shut });
+    }
+    if (task.kind === 'sign') {
+      const board = mesh('board', 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * 3.3, -.4, -.1, .15], [e * 3.3, 2, -.1, .12], [e * 3.3, 4.6, -.1, .1]], 0x8a6242, { sides: 9 }); });
+      const face = mesh('face', 'flat', (f) => box(f, 0, 3.35, 0, 3.1, 1.05, .06, 0xf2f2f2)), o = new Group(); o.add(board, face);
+      const arrow = (c, dir) => mesh(`arrow-${c}-${dir}`, 'flat', (f) => { const i = f.positions.length / 3, X = (x) => dir * (.35 + x); for (const [x, y] of [[0, .24], [1.25, .24], [1.25, .62], [2.35, 0], [1.25, -.62], [1.25, -.24], [0, -.24]]) f.point(X(x), 3.35 + y, .075, 0, 0, HEX[c]); f.indices.push(i, i + 1, i + 5, i, i + 5, i + 6, i + 2, i + 3, i + 4); });
+     
+      o.add(arrow(task.bad, -1), arrow(task.good, 1)); put(o, st + 4.2, 0, 0); g.add(o); spots['name-L'] = { p: o.position.clone().add(new Vector3(-1.5, 4.75, 0)), w: 1.6, d: 1, c: task.bad }; spots['name-R'] = { p: o.position.clone().add(new Vector3(1.5, 4.75, 0)), w: 1.6, d: 1, c: task.good };
+    }
+    return { group: g, spots, parts, st, len, task };
+  }
+  function slabAt(f, x, y, z, w, h, d, tint) { const from = f.positions.length; slab(f, w, h, d, tint); for (let i = from; i < f.positions.length; i += 3) { f.positions[i] += x; f.positions[i + 1] += y; f.positions[i + 2] += z; } }
+  return { build, HEX };
+}

@@ -1,0 +1,124 @@
+{
+  "id": "g06-02-14",
+  "title": "Renk Laboratuvarı",
+  "tagline": "Işığı düşün, yolu kur, feneri yak.",
+  "knowledgeGoal": "Yüzeyin rengini yansıttığı ışıkla açıklamak",
+  "genre": "bulmacalı koşu",
+  "minutes": 8,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1200,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "next"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "renk",
+        "ışık"
+      ],
+      "goal": [
+        "ışıkta görünecek taşa dokun"
+      ],
+      "firstAction": [
+        "devam"
+      ],
+      "confirmed": [
+        "geçtin"
+      ],
+      "nextAction": [
+        "koşmaya devam"
+      ]
+    }
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "first-stone",
+        "seed": 1,
+        "prefix": [
+          "next",
+          "next"
+        ],
+        "action": "stone-0-0"
+      }
+    ]
+  },
+  "art": {
+    "line": "painted",
+    "staging": {
+      "cases": [
+        {
+          "id": "first-stone",
+          "actor": "keeper",
+          "seed": 1,
+          "prefix": [
+            "next",
+            "next"
+          ],
+          "action": "stone-0-0"
+        }
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "3d",
+    "style": "painterly",
+    "stylisation": "Islak boya gibi akan yollar ve dağlar; karanlıkta yalnız fener ışığı.",
+    "palette": [
+      "#171330",
+      "#fffaf0",
+      "#ffc93c",
+      "#ff6f91",
+      "#35d06a",
+      "#4f7dff"
+    ],
+    "camera": "Arkadan takip; geçitte yüksekten sabit görünüm",
+    "conceit": "Rengi ışık yapar"
+  },
+  "domain": "Işığın soğurulması ve cisimlerin rengi",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

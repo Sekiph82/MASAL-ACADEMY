@@ -1,0 +1,665 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "style-flat-vector/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-600-normal.woff2",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+    "at": "2026-12-24T08:33:26.564Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/OFL.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/LICENSE",
+    "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+    "at": "2026-12-24T08:33:26.571Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/contact.ogg",
+   "kind": "audio",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/impact-sounds",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/Audio/impactWood_light_000.ogg",
+    "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+    "at": "2026-12-24T08:33:26.578Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/CC0.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/impact-sounds",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/OmniTender-Systems/game-audio-assets/378269191f4219775f113d52dcf7ce7d5c810b5f/vendor/kenney/impact-sounds/License.txt",
+    "sha256": "b49aa9c56b04528b95913de13e506a0f7c5e807b9925db9bfef86af1f91120db",
+    "at": "2026-12-24T08:33:26.584Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/house.png",
+   "kind": "sprite",
+   "size": {
+    "w": 128,
+    "h": 128
+   },
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/cartography-pack",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/houseTall.png",
+    "sha256": "3a3d2836688a1e50cf6d3ff471a20f27388fa2da2273ea4dd65dfe7877e6bdbe",
+    "at": "2026-12-24T08:33:26.592Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/village.png",
+   "kind": "sprite",
+   "size": {
+    "w": 128,
+    "h": 128
+   },
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/cartography-pack",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/houses.png",
+    "sha256": "909a90d2cd1539c2008cb54401fb406ac26561c6a7efb7b02604bba12a1c7f84",
+    "at": "2026-12-24T08:33:26.599Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/pines.png",
+   "kind": "sprite",
+   "size": {
+    "w": 128,
+    "h": 128
+   },
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/cartography-pack",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/treePines.png",
+    "sha256": "597cb6700bf2dae92147724ee7189a0eeffb197fd8515b57c2e6eb02eef44e87",
+    "at": "2026-12-24T08:33:26.607Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/marker.png",
+   "kind": "sprite",
+   "size": {
+    "w": 128,
+    "h": 128
+   },
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/cartography-pack",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/flag.png",
+    "sha256": "6b271a976a9015161d62f2cbe109bb70d209dfa039e8d4e874c2faa19988b826",
+    "at": "2026-12-24T08:33:26.611Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/tower.png",
+   "kind": "sprite",
+   "size": {
+    "w": 128,
+    "h": 128
+   },
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/cartography-pack",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/2d/Cartography%20Pack/Retina/towerWatch.png",
+    "sha256": "219aadbc134020e405acecd6eb50c04e3cf1b8ae6e4ccc28a350d0793bb760bd",
+    "at": "2026-12-24T08:33:26.616Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/art-cc0.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://kenney.nl/assets/cartography-pack",
+    "author": "Kenney Vleugels",
+    "license": "CC0-1.0",
+    "downloadUrl": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/CC0-1.0.txt",
+    "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "at": "2026-12-24T08:33:26.620Z"
+   }
+  },
+  {
+   "path": "style-flat-vector/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "downloadUrl": "https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible-next@5.3.0/files/atkinson-hyperlegible-next-latin-ext-600-normal.woff2",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+    "at": "2026-12-14T19:10:00.000Z"
+   }
+  },
+  {
+   "path": "three/LICENSE",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+    "author": "three.js authors",
+    "license": "MIT",
+    "at": "2026-12-19T00:00:00Z",
+    "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+   }
+  },
+  {
+   "path": "three/three.core.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+    "author": "three.js authors",
+    "license": "MIT",
+    "licenseFile": "three/LICENSE",
+    "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.core.js",
+    "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+    "at": "2026-12-19T15:00:00.000Z"
+   }
+  },
+  {
+   "path": "three/three.module.js",
+   "kind": "code",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+    "author": "three.js authors",
+    "license": "MIT",
+    "licenseFile": "three/LICENSE",
+    "upstream": "vendor/game-anything@6f511d4:modes/guided/starters/3d/renderer-min/three.module.js",
+    "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+    "at": "2026-12-19T15:00:00.000Z"
+   }
+  },
+  {
+   "path": "pip/LICENSE",
+   "kind": "reference",
+   "sha256": "4f64bf2e86efc4c1b409631234ff32f9b66d38440e0daed20bf7b40b5dad916c",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "LICENSE",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "4f64bf2e86efc4c1b409631234ff32f9b66d38440e0daed20bf7b40b5dad916c"
+   }
+  },
+  {
+   "path": "pip/bloom.js",
+   "kind": "code",
+   "sha256": "c6f431c6ad3a02f67d463a6354e95bff9a972c76502ec2bc9a73f89698bf7b98",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/bloom.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "c6f431c6ad3a02f67d463a6354e95bff9a972c76502ec2bc9a73f89698bf7b98"
+   }
+  },
+  {
+   "path": "pip/cascades.js",
+   "kind": "code",
+   "sha256": "9fe46b9f070c48de8405293ec2019b8a4037efdbfaa0e7e42bffdef55a286c27",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/cascades.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "9fe46b9f070c48de8405293ec2019b8a4037efdbfaa0e7e42bffdef55a286c27"
+   }
+  },
+  {
+   "path": "pip/coast.js",
+   "kind": "code",
+   "sha256": "20d26dbcb839116283c65e4050bebbb5f4365e54fcd3119624d678d4474e9e50",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/coast.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "20d26dbcb839116283c65e4050bebbb5f4365e54fcd3119624d678d4474e9e50"
+   }
+  },
+  {
+   "path": "pip/crystals.js",
+   "kind": "code",
+   "sha256": "dad341c7d2cd264a1f500eb2285de2818528f2b68e24b537627f5c6ea7b00ad7",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/relics.js",
+    "modified": true,
+    "at": "2026-12-24T00:00:00Z",
+    "change": "relics.js dosyasından yalnız kristal",
+    "sha256": "dad341c7d2cd264a1f500eb2285de2818528f2b68e24b537627f5c6ea7b00ad7"
+   }
+  },
+  {
+   "path": "pip/currents.js",
+   "kind": "code",
+   "sha256": "97914bc2cfba4246b6f2d838cd5d29c44d99d653e71c583ebaf7be334ac53098",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/currents.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "97914bc2cfba4246b6f2d838cd5d29c44d99d653e71c583ebaf7be334ac53098"
+   }
+  },
+  {
+   "path": "pip/depths.js",
+   "kind": "code",
+   "sha256": "b952d41185ecbc259c947fcdc81adc640c9e10bf08498b4d48e594d2281d387c",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/depths.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "b952d41185ecbc259c947fcdc81adc640c9e10bf08498b4d48e594d2281d387c"
+   }
+  },
+  {
+   "path": "pip/drips.js",
+   "kind": "code",
+   "sha256": "6c24c70d5583454744ce9a1e108acb0ec009b0810f333fe39efb9b302d130eb2",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/drips.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "6c24c70d5583454744ce9a1e108acb0ec009b0810f333fe39efb9b302d130eb2"
+   }
+  },
+  {
+   "path": "pip/encounters.js",
+   "kind": "code",
+   "sha256": "a3d09e05e2928f5902053f16620d74a859ff873ad9ff69319b776ba20f669b75",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/encounters.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "a3d09e05e2928f5902053f16620d74a859ff873ad9ff69319b776ba20f669b75"
+   }
+  },
+  {
+   "path": "pip/flow.js",
+   "kind": "code",
+   "sha256": "78abb4012a61dfa2d7af0964f06f7da30b4e271895837bdcdf087fa51c458a14",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/flow.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "78abb4012a61dfa2d7af0964f06f7da30b4e271895837bdcdf087fa51c458a14"
+   }
+  },
+  {
+   "path": "pip/forest.js",
+   "kind": "code",
+   "sha256": "07fbf9307e0369e70520399450c8069f1e33ca3b7b94d98815f8d21e5296e03a",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/forest.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "07fbf9307e0369e70520399450c8069f1e33ca3b7b94d98815f8d21e5296e03a"
+   }
+  },
+  {
+   "path": "pip/forms.js",
+   "kind": "code",
+   "sha256": "6be7489caf68cb4ab37b273ac8c6155d2c80f6a498cd11e79be6192c5ca17aea",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/forms.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "6be7489caf68cb4ab37b273ac8c6155d2c80f6a498cd11e79be6192c5ca17aea"
+   }
+  },
+  {
+   "path": "pip/gait.js",
+   "kind": "code",
+   "sha256": "2549a10489bedb7bce1db7dfb4f34dfd0d66a468929d77ea5069ed889c1f65b1",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/gait.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "2549a10489bedb7bce1db7dfb4f34dfd0d66a468929d77ea5069ed889c1f65b1"
+   }
+  },
+  {
+   "path": "pip/music.js",
+   "kind": "code",
+   "sha256": "2890417b6239f037b049b769b901871d81d04f683d252ab529ac7bf82366479a",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/music.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "2890417b6239f037b049b769b901871d81d04f683d252ab529ac7bf82366479a"
+   }
+  },
+  {
+   "path": "pip/optics.js",
+   "kind": "code",
+   "sha256": "0eec36b39fd641c2ca2be090a4336899adbc01c012e2419b013b6867b3d47bdc",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/optics.js",
+    "modified": true,
+    "at": "2026-12-24T00:00:00Z",
+    "change": "karanlıkta gün ışığı kapanır, hafif görüntüde son işlem yok",
+    "sha256": "0eec36b39fd641c2ca2be090a4336899adbc01c012e2419b013b6867b3d47bdc"
+   }
+  },
+  {
+   "path": "pip/paint.js",
+   "kind": "code",
+   "sha256": "ec9b8d8b2a08f33b467068a439627f42ee83915ceddbf8742ad1fdc8d2b0f844",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/paint.js",
+    "modified": true,
+    "at": "2026-12-24T00:00:00Z",
+    "change": "geçit boşluğu, fener ışığı, hafif görüntü",
+    "sha256": "ec9b8d8b2a08f33b467068a439627f42ee83915ceddbf8742ad1fdc8d2b0f844"
+   }
+  },
+  {
+   "path": "pip/pass.js",
+   "kind": "code",
+   "sha256": "8dbb3bc3153aa3ab0f0a560d774f605035c0d7e1eb68e69e87efbd0f2f7cd3be",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/pass.js",
+    "modified": true,
+    "at": "2026-12-24T00:00:00Z",
+    "change": "geçitte kesilen yol, hafif yol gölgelendiricisi",
+    "sha256": "8dbb3bc3153aa3ab0f0a560d774f605035c0d7e1eb68e69e87efbd0f2f7cd3be"
+   }
+  },
+  {
+   "path": "pip/pressure.js",
+   "kind": "code",
+   "sha256": "fc8e847e9bbd7c15b77da12ac8125f07da3b143f079a619e6944c2619148ee0d",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/pressure.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "fc8e847e9bbd7c15b77da12ac8125f07da3b143f079a619e6944c2619148ee0d"
+   }
+  },
+  {
+   "path": "pip/race.js",
+   "kind": "code",
+   "sha256": "4d5b8c02a0aae0d991dad8b04b359b6c4b812b9db1c7e00de94cc9f407d336f5",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/race.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "4d5b8c02a0aae0d991dad8b04b359b6c4b812b9db1c7e00de94cc9f407d336f5"
+   }
+  },
+  {
+   "path": "pip/reflection.js",
+   "kind": "code",
+   "sha256": "7db94d67a81605c9b50d9e7cf58abae63583d4601001dcb3ad57195885d62908",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/reflection.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "7db94d67a81605c9b50d9e7cf58abae63583d4601001dcb3ad57195885d62908"
+   }
+  },
+  {
+   "path": "pip/resolution.js",
+   "kind": "code",
+   "sha256": "e10e5ab6689ca85fb25c01eff4a9694b8d0025e5e1381dfdcb46eb1dfad15e16",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/resolution.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "e10e5ab6689ca85fb25c01eff4a9694b8d0025e5e1381dfdcb46eb1dfad15e16"
+   }
+  },
+  {
+   "path": "pip/route.js",
+   "kind": "code",
+   "sha256": "8759102af79b3766b46c01c54563c2cee4e208340a745cdd891d87faa800a75c",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/route.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "8759102af79b3766b46c01c54563c2cee4e208340a745cdd891d87faa800a75c"
+   }
+  },
+  {
+   "path": "pip/sound.js",
+   "kind": "code",
+   "sha256": "68039b22a0da450bdae72ac897a39b84e153938d95d659f29b5b8552abdcad39",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/sound.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "68039b22a0da450bdae72ac897a39b84e153938d95d659f29b5b8552abdcad39"
+   }
+  },
+  {
+   "path": "pip/vortex.js",
+   "kind": "code",
+   "sha256": "989f48d21d922e7f306caf5657f99b83b59e6ddf5a593bb5f0ebb9a6c12d0f9e",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/vortex.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "989f48d21d922e7f306caf5657f99b83b59e6ddf5a593bb5f0ebb9a6c12d0f9e"
+   }
+  },
+  {
+   "path": "pip/wake.js",
+   "kind": "code",
+   "sha256": "f82be9aaacdb5638852fbedcfd2b830c0363e1b99d44d264307c33dc69c52019",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/LinusKon/pip-and-pigment",
+    "author": "Linus (LinusKon)",
+    "license": "MIT",
+    "licenseFile": "pip/LICENSE",
+    "commit": "e1e594f367813610df91dbce9003877be48d119b",
+    "upstreamPath": "src/wake.js",
+    "modified": false,
+    "at": "2026-12-24T00:00:00Z",
+    "sha256": "f82be9aaacdb5638852fbedcfd2b830c0363e1b99d44d264307c33dc69c52019"
+   }
+  }
+ ],
+ "derivedCode": [
+  {
+   "path": "../hero.js",
+   "kind": "reuse",
+   "url": "https://github.com/LinusKon/pip-and-pigment",
+   "author": "Linus (LinusKon)",
+   "license": "MIT",
+   "licenseFile": "pip/LICENSE",
+   "commit": "e1e594f367813610df91dbce9003877be48d119b",
+   "upstreamPath": "src/duo.js",
+   "modified": true,
+   "at": "2026-12-24T00:00:00Z",
+   "change": "yeni kahraman, pelerin ve fener"
+  },
+  {
+   "path": "../world.js",
+   "kind": "reuse",
+   "url": "https://github.com/LinusKon/pip-and-pigment",
+   "author": "Linus (LinusKon)",
+   "license": "MIT",
+   "licenseFile": "pip/LICENSE",
+   "commit": "e1e594f367813610df91dbce9003877be48d119b",
+   "upstreamPath": "src/world.js",
+   "modified": true,
+   "at": "2026-12-24T00:00:00Z",
+   "change": "dünya düzeni ve koşu kamerası uyarlandı; geçitler, akış ve düğme yerleşimi yeni"
+  }
+ ]
+}
