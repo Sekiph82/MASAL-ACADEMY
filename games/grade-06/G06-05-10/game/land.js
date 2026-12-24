@@ -34,7 +34,8 @@
         river([[-560, -120, 38, 2], [-470, -70, 33, 3], [-400, 10, 28, 4], [-330, -8, 23, 4], [-260, 48, 18, 5], [-180, 22, 13, 5], [-105, 52, 9, 6], [-30, 62, 6.4, 6], [52, 78, 4.6, 6]], 0.35),
         river([[62, 262, 0.2, 9], [18, 300, 0.1, 7], [-14, 372, 0, 7]], 1), river([[62, 262, 0.2, 9], [70, 320, 0.1, 7], [62, 392, 0, 8]], 1), river([[62, 262, 0.2, 9], [112, 304, 0.1, 6], [146, 366, 0, 7]], 1),
       ],
-      sites: { vadi: [16, -222], plato: [-330, -66], ova: [208, 40], delta: [42, 322], koy: [-272, 152], yamac: [388, -56], dag: [-272, -304] },
+      // sonunda 2 olan yerler aynı şeklin ikinci örneğidir: bağımsız bölüm, daha önce açılmamış yerde ölçer
+      sites: { vadi: [16, -222], plato: [-330, -66], ova: [208, 40], vadi2: [10, -325], plato2: [-212, -72], ova2: [-6, 104], delta: [42, 322], koy: [-272, 152], yamac: [388, -56], dag: [-272, -304] },
       base(x, z) {
         const fan = 96 * max(0, 1 - abs(x - 64) / 118) ** 0.8, coast = 278 + 20 * sin(x * 0.013 + 1) + 22 * (fbm(x * 0.02, 3) - 0.5) + fan - 88 * exp(-(((x + 272) / 38) ** 4)) + 40 * exp(-(((x + 205) / 24) ** 2)) + 44 * exp(-(((x + 342) / 26) ** 2));
         const inland = coast - z, isFan = ss(0.1, 0.5, fan / 96) * ss(255, 285, z);
@@ -76,7 +77,7 @@
       const n = near(r.line, x, z); if (n.d > 120) continue;
       const rise = h - n.y, spread = n.w + 9 + (r.side < 0.6 ? 6 : 0) + max(0, rise) * r.side * 0.86; // yüksek arazide geniş vadi, platoda dik kenar
       h = mix(min(h, n.y + 1.1 + 0.02 * n.d), h, ss(n.w + 12, spread + n.w + 12, n.d));
-      h = mix(n.y - 1.9, h, ss(n.w * 0.45, n.w + 6, n.d));
+      h = mix(min(h, n.y - 1.9), h, ss(n.w * 0.45, n.w + 6, n.d)); // denizin içinde yatak kabarmaz
     }
     return h;
   }
@@ -86,6 +87,23 @@
     const ring = []; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; ring.push(height(w, x + 95 * cos(a), z + 95 * sin(a))); }
     return { h, m: Math.round(h * 2) * 10, slope: Math.atan(hypot(gx, gz)) * 180 / Math.PI, ring, wet: W_near(w, x, z) };
   }
+  const formOf = (place) => place.replace(/\d$/, '');
+  // Kesit doğrultusu. Vadi: akarsuya dik. Koy: kıyıya koşut ve denizin üstünden, böylece iki yandaki kara ile aradaki deniz görünür.
+  // Diğerleri: yükseltinin en çok değiştiği yön.
+  function cut(w, place) {
+    const [sx, sz] = WORLDS[w].sites[place], f = formOf(place), half = { ova: 190, plato: 190, dag: 170, koy: 90 }[f] || 120; let x = sx, z = sz, ang = 0, best = -1e9;
+    if (f === 'koy') for (let d = 20; d <= 110; d += 10) {
+      const q = sz + WORLDS[w].seaSide * d; if (height(w, sx, q) > -4) continue;
+      const side = (s) => max(...Array.from({ length: 9 }, (_, k) => height(w, sx + s * (10 + k * 10), q))), v = min(side(-1), side(1), 60);
+      if (v > best) { best = v; z = q; }
+    } else if (f !== 'vadi') for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 16; let lo = 1e9, hi = -1e9; for (let d = -half; d <= half; d += half / 8) { const h = height(w, x + cos(a) * d, z + sin(a) * d); lo = min(lo, h); hi = max(hi, h); }
+      const v = f === 'plato' ? height(w, x, z) - lo - 2 * max(0, hi - height(w, x, z)) : hi - lo; if (v > best) { best = v; ang = a; } // platoda çevresinden yüksekte kaldığını gösteren yön
+    }
+    return { x, z, ang, half, ax: x - cos(ang) * half, az: z - sin(ang) * half, bx: x + cos(ang) * half, bz: z + sin(ang) * half };
+  }
+  function profile(w, place, n = 81) { const c = cut(w, place); return Array.from({ length: n }, (_, i) => height(w, mix(c.ax, c.bx, i / (n - 1)), mix(c.az, c.bz, i / (n - 1)))); }
+  const slopeWord = (deg) => deg < 7 ? 'flat' : deg < 17 ? 'gentle' : 'steep';
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, height, measure, near, noise, fbm, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();

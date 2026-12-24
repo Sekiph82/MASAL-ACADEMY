@@ -267,7 +267,7 @@
     {
       "path": "land/world-0.bin",
       "kind": "data",
-      "sha256": "09f2b2ab4ced7d1a2fa64b17ba11e8699a97f89a951c59eb95df735c244e0916",
+      "sha256": "e706d2da2691f6fdaf5da218e00c19f39ffa078a9050e65160f3523842ee486b",
       "source": {
         "kind": "project-original",
         "license": "project-original",
@@ -277,7 +277,7 @@
     {
       "path": "land/world-1.bin",
       "kind": "data",
-      "sha256": "485ac4f2856a9ded8f55903b91b88caddfa6280c058f0022cdfc68afade350ce",
+      "sha256": "10aaef040c750d2863d49cee1019e669f84157bb8e05b455d1cbf08d7e8c6eb7",
       "source": {
         "kind": "project-original",
         "license": "project-original",

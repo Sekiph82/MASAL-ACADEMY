@@ -75,6 +75,7 @@ void main(){
  float face=sat(dot(n,sun)*1.12+.06);
  vec3 amb=mix(vec3(.36,.35,.36),vec3(.54,.62,.73),sat(n.y*.6+.4))*(.6+.4*B.y);
  vec3 col=c*(amb+lit*face*vec3(1.02,.87,.66));
+ float bright=lum(col);col*=bright>.5?(.5+(bright-.5)/(1.+(bright-.5)*2.6))/bright:1.; // güneşe dönük yamaç beyazlayıp ayrıntısını yitirmesin
  col+=snow*lit*.10*vec3(1.,.92,.8);
  // iniş halkası ve kesit çizgisi
  float ar=length(P.xz-aim.xy);col+=aim.w*vec3(1.,.80,.35)*(1.-smoothstep(.0,1.3,abs(ar-aim.z*(1.+.04*sin(clock*3.)))));
@@ -83,7 +84,7 @@ void main(){
  gl_FragColor=vec4(mist(col,d,dist,h),1.);
 }`;
 const waterFS = airGLSL + `
-uniform sampler2D depthMap;uniform float clock;varying vec3 P;varying vec2 U;
+uniform sampler2D depthMap;uniform float clock;varying vec3 P;varying vec2 U;varying float K;
 void main(){
  vec3 d=P-cameraPosition;float dist=length(d);d/=dist;
  float nearK=1.-smoothstep(120.,700.,dist);
@@ -106,7 +107,13 @@ void main(){
  vec3 col=mix(body,sky,sat(fr));
  col+=vec3(1.,.86,.60)*pow(sat(dot(rf,sun)),mix(60.,340.,nearK))*1.2;
  col=mix(col,vec3(.97,.99,.97),sat(foam)*.85);
- gl_FragColor=vec4(mist(col,d,dist,0.),1.);
+ float a0=1.;
+ #ifdef RIVER
+  vec2 m=(q+601.5)/1203.;a0=K*(1.-smoothstep(2.4,5.5,-texture2D(depthMap,m).r));
+ #endif
+ vec3 out1=mist(col,d,dist,0.);float g1=pow(sat(dot(d,sun)),5.);
+ out1=mix(out1,mix(vec3(.60,.70,.80),vec3(1.,.83,.60),g1),smoothstep(900.,2050.,dist)); // ufuk pusta erir
+ gl_FragColor=vec4(out1,a0);
 }`;
 
 export function createGround(land, M, tier) {
@@ -129,12 +136,12 @@ export function createGround(land, M, tier) {
   }
   const half = new Uint16Array(N * N); for (let i = 0; i < half.length; i++) half[i] = DataUtils.toHalfFloat(H[i]);
   const dm = new DataTexture(half, N, N, RedFormat, HalfFloatType); dm.minFilter = dm.magFilter = LinearFilter; dm.needsUpdate = true;
-  const wu = { ...M.u, depthMap: { value: dm } }, vs = 'varying vec3 P;varying vec2 U;void main(){U=uv;P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}';
-  const sea = new Mesh(new PlaneGeometry(3600, 3600, 8, 8).rotateX(-Math.PI / 2), new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS })); sea.name = 'Deniz'; g.add(sea);
-  const rmat = new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS, defines: { RIVER: 1 }, side: DoubleSide });
-  for (const r of W.rivers) { const p = [], t = [], idx = []; let run = 0, end = 0; r.line.forEach((a, i) => { if (end) return; end = i > 3 && land.y(a[0] - a[3] - 10, a[1]) < 0 && land.y(a[0] + a[3] + 10, a[1]) < 0; const f = r.line[max(0, i - 1)], e = r.line[min(r.line.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz), w = a[3] + 2.4; if (i) run += hypot(a[0] - f[0], a[1] - f[1]); for (const s2 of [-1, 1]) { p.push(a[0] - dz / m * w * s2, a[2] + 0.12, a[1] + dx / m * w * s2); t.push(s2, run); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
-    const e = new BufferGeometry(); e.setAttribute('position', new BufferAttribute(new Float32Array(p), 3)); e.setAttribute('uv', new BufferAttribute(new Float32Array(t), 2)); e.setIndex(idx); const m = new Mesh(e, rmat); m.name = 'Akarsu'; g.add(m); }
-  return { group: g, u, dispose() { g.traverse((o) => o.geometry?.dispose()); dm.dispose(); mat.dispose(); rmat.dispose(); } };
+  const wu = { ...M.u, depthMap: { value: dm } }, vs = '\n#ifdef RIVER\nattribute float fade;\n#endif\nvarying vec3 P;varying vec2 U;varying float K;void main(){U=uv;K=1.;\n#ifdef RIVER\nK=fade;\n#endif\nP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}';
+  const sea = new Mesh(new PlaneGeometry(7000, 7000, 8, 8).rotateX(-Math.PI / 2), new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS })); sea.name = 'Deniz'; g.add(sea);
+  const rmat = new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS, defines: { RIVER: 1 }, side: DoubleSide, transparent: true, depthWrite: false });
+  for (const r of W.rivers) { const p = [], t = [], idx = [], runs = [], toSea = land.y(...r.line.at(-1)) < 1; let run = 0, end = 0; r.line.forEach((a, i) => { if (end) return; end = i > 3 && land.y(a[0] - a[3] - 10, a[1]) < 0 && land.y(a[0] + a[3] + 10, a[1]) < 0; const f = r.line[max(0, i - 1)], e = r.line[min(r.line.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz), w = a[3] + 2.4; if (i) run += hypot(a[0] - f[0], a[1] - f[1]); for (const s2 of [-1, 1]) { p.push(a[0] - dz / m * w * s2, a[2] + 0.12, a[1] + dx / m * w * s2); t.push(s2, run); runs.push(run); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
+    const e = new BufferGeometry(); e.setAttribute('position', new BufferAttribute(new Float32Array(p), 3)); e.setAttribute('uv', new BufferAttribute(new Float32Array(t), 2)); e.setAttribute('fade', new BufferAttribute(new Float32Array(runs.map((v) => toSea ? smooth(2, 46, run - v) : 1)), 1)); e.setIndex(idx); const m = new Mesh(e, rmat); m.name = 'Akarsu'; g.add(m); }
+  return { group: g, u, sea, dispose() { g.traverse((o) => o.geometry?.dispose()); dm.dispose(); mat.dispose(); rmat.dispose(); } };
 }
 
 // Ağaçlar 120 birimlik parçalarda; yakın parça yaprak kümeli, uzak parça sade çizilir.

@@ -1,7 +1,7 @@
 # Coğrafya Kâşifi — Oyun tasarımı (ilk dilim)
 
 Çıktı: SB.6.2.2 (yalnız yer şekilleri ve insan yaşamı). İklim tipleri G06-05-09'un, kıta ve konum G06-05-08'in işidir.
-Süre: 5–8 dakika hedeflenir (ajan tahmini, öğrenciyle ölçülmedi).
+Süre: 8–10 dakika hedeflenir (ajan tahmini, öğrenciyle ölçülmedi).
 
 ## Hayal
 Kâşif Ela, genç Anka kuşu Alaz'ın sırtında uçar. Ellerindeki harita bomboştur. Halk bir şey ister; Ela uygun yeri havadan
@@ -10,7 +10,7 @@ tanıyıp Alaz'ı oraya indirir. Her doğru inişte o yer canlanır: vadide yol,
 ## 30 saniyelik döngü
 1. İstek gelir. Yerin adını söylemez, gerekeni söyler.
 2. Oyuncu haritadan bir ışığa dokunur ya da gökyüzünü sürükleyerek serbest uçar.
-3. Aşağıya bakar; yükselti, eğim ve altındaki arazinin kesitini okur.
+3. Işık seçiliyken gösterge o ışığın yükseltisini, eğimini ve kesitini gösterir; serbest uçuşta Alaz'ın altını ölçer. Hangisi olduğu yazılıdır.
 4. Uygunsa konar, değilse başka ışığa uçar.
 5. Yer canlanır ya da parlayan kesit neden uymadığını gösterir.
 
@@ -22,11 +22,16 @@ Hareket "nereye konacağım?" kararıdır. Işıkların hepsi aynı görünür; 
 | Bölüm | Aşama | İstek | Destek |
 |---|---|---|---|
 | 1 Dağların arasındaki yol | öğretim | 1 (vadi) | Yükselti, eğim ve vadi gösterilir; 3 ipucu |
-| 2 İki düzlük | rehberli | 2 (plato, ova) | Kesit karşılaştırması; 3 ipucuya kadar |
-| 3 Kıyı ve yamaç | bağımsız | 3 (delta, yamaç ya da dağ, koy) | 1 ipucu; ipucu bağımsız başarı saymaz |
-| 4 Kuzey kıyısı | aktarma | 3 | Dağları kıyıya paralel yeni bölge; yer adı gösterilmez |
+| 2 İki düzlük | rehberli | 2 (plato, ova) | Kesit karşılaştırması; 3 ipucuya kadar. Ova isteğinde ışıklar sönüktür: oyuncu sürükleyerek uçar |
+| 3 Kıyı ve yamaç | bağımsız | 4 (delta, ova, yamaç ya da dağ, koy) | Boş harita; ova, plato ve vadi ışıkları yeni yerlerdedir. 1 ipucu; ipucu bağımsız başarı saymaz |
+| 4 Kuzey kıyısı | aktarma | 4 (vadi, delta, plato, yamaç ya da koy) | Dağları kıyıya paralel yeni bölge; ilk istek serbest uçuş |
 
-Ustalık: en az iki istek ilk denemede ve ipucusuz, toplamın en az üçte ikisi. Yanlışta sıraya farklı bir istek eklenir.
+Ustalık: en az üç istek ilk denemede ve ipucusuz, toplamın en az üçte ikisi. Yanlışta sıraya, o bölümde hiç açılmamış başka bir
+yer şekli eklenir (önce oyuncunun yanıldığı şekil); aynı yer yeniden sorulmaz. En çok iki ek istek.
+Doğru inişten sonra kartta Türkiye'den gerçek bir örnek yazar (öğretmen doğrulaması bekliyor).
+
+Sönük ışık: üstünden uçunca yanar. Sürükleyemeyen oyuncu için üç dokunuştan sonra bütün ışıklar yanar.
+Altın tüy: her biri "Rüzgâr" düğmesine bir hızlanma ekler; akarsu boyunca dizilidir. Puan ya da şart değildir.
 
 ## Yanlışlar ve dünyanın cevabı
 | Kod | Yanılgı | Dünyada görünen |

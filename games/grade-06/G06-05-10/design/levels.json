@@ -44,7 +44,7 @@
         "kıyı şekilleri: delta ovası ve koy",
         "eğimli şekiller: yamaç ve dağ"
       ],
-      "goal": "Delta ovası, koy, yamaç ve dağı yaşamla eşleştir.",
+      "goal": "Delta ovası, ova, koy, yamaç ve dağı yaşamla eşleştir.",
       "minutes": 2
     },
     {
@@ -59,7 +59,7 @@
       "newConcepts": [
         "dağların kıyıya paralel uzanması"
       ],
-      "goal": "Yeni bölgede yerleşim, yol ve bahçe yerini seç.",
+      "goal": "Yeni bölgede yol, yerleşim, otlak ve liman yerini seç.",
       "minutes": 3
     }
   ]

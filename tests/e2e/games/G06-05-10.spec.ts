@@ -53,3 +53,34 @@ test('3B yüklenirken yapılan hızlı yanlış iniş oyunu bozmaz', async ({ pa
   await expect(page.locator('#card.bad')).toBeVisible(); await ready(page); await page.waitForTimeout(1200);
   expect(await page.evaluate(() => (window as any).__VIEW3D__?.state().mode)).toMatch(/land|perch/); expect(errors).toEqual([]);
 });
+
+// İnceleme bulgusu 2: gösterge seçilen ışığı ölçer; tur atarken okuma değişmez. Serbest uçuşta kuşun altını ölçer ve bunu yazar.
+test('seçilen ışığın ölçüsü uçuş boyunca değişmez; gösterge neyi ölçtüğünü yazar', async ({ page }) => {
+  await page.goto(`${URL}?seed=1&q=light`); await ready(page); await page.locator('[data-ga-action="start"]').tap();
+  for (const s of ['vadi', 'koy']) {
+    const n = await page.evaluate((x) => (window as any).__GA__.state().sites.indexOf(x) + 1, s); await page.locator(`[data-ga-action="fly-${n}"]`).tap();
+    const want = await page.evaluate((x) => { const L = (window as any).GAME_LAND, a = L.measure(0, ...L.WORLDS[0].sites[x]); return { m: `${a.m} m`, slope: ({ flat: 'düz', gentle: 'az eğimli', steep: 'dik' } as any)[L.slopeWord(a.slope)] }; }, s);
+    for (let k = 0; k < 8; k++) { await expect(page.locator('#g-what')).toHaveText(`${n}. ışığın yeri`); await expect(page.locator('#g-h')).toHaveText(want.m); await expect(page.locator('#g-s')).toHaveText(want.slope); await page.waitForTimeout(700); }
+  }
+  const box = (await page.locator('#stage').boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height * 0.45;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 90, y, { steps: 4 }); await expect(page.locator('#g-what')).toHaveText("Alaz'ın altındaki yer", { timeout: 15_000 }); await page.mouse.up();
+  await page.locator('#pins .here').tap(); await expect(page.locator('#g-what')).toHaveText(/ışığın yeri/, { timeout: 15_000 });
+});
+
+test('sönük ışığa dokunmak uçurmaz; üstünden uçunca yanar', async ({ page }) => {
+  await page.goto(`${URL}?seed=1&q=light`); await ready(page);
+  await page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; while (!(R.isFree(G.state()))) G.step([...R.goodActions(G.state())][0]); });
+  const dark = page.locator('#pins .dark'); await expect(dark).toHaveCount(7); await dark.nth(3).tap();
+  await expect(page.locator('#tip')).toContainText('sönük'); expect(await page.evaluate(() => (window as any).__GA__.state().at)).toBeNull();
+  await page.evaluate(() => { const L = (window as any).GAME_LAND, [x, z] = L.WORLDS[0].sites.ova; (window as any).__VIEW3D__.debug.tp(x + 30, z, 45, 1.57); });
+  await expect(page.locator('#pins .here')).toBeVisible({ timeout: 20_000 }); await expect(dark).toHaveCount(6);
+  expect(await page.evaluate(() => (window as any).__GA__.state().at)).toBe('ova');
+});
+
+test('son ekrandaki "Baştan uç" gerçek dokunuşla ve yenilemeden sonra çalışır', async ({ page }) => {
+  const finish = () => page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let n = 0; while (G.status() === 'playing' && n++ < 200) G.step([...R.goodActions(G.state())][0]); return G.status(); });
+  await page.goto(`${URL}?q=light&fast=1`); await ready(page); expect(await finish()).toBe('won');
+  await page.locator('#again').tap(); await expect(page.locator('[data-ga-action="start"]')).toBeVisible(); expect(await page.evaluate(() => (window as any).__GA__.state().li)).toBe(0);
+  expect(await finish()).toBe('won'); await expect(page.locator('#again')).toBeVisible(); await page.waitForTimeout(500); await page.reload(); await ready(page);
+  await page.locator('#again').tap(); await page.locator('[data-ga-action="start"]').tap(); await expect(page.locator('[data-ga-action="fly-1"]')).toBeVisible();
+});

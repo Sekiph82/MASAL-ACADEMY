@@ -40,9 +40,9 @@ export function createBuilds(lib) {
   function sheep(b, x, y, z, a, s = 1) { const c = cos(a), d = sin(a); b.ball(x, y + 0.75 * s, z, 0.86 * s, 0.62 * s, 0.6 * s, 0xf5efe0, 8, 6, [0, -a, 0]); b.ball(x + c * 0.92 * s, y + 0.95 * s, z + d * 0.92 * s, 0.32 * s, 0.28 * s, 0.24 * s, 0x54402f, 6, 5); for (const u of [-0.4, 0.4]) b.rod([x + c * u * s, y + 0.5 * s, z + d * u * s], [x + c * u * s, y - 0.05, z + d * u * s], 0.13 * s, 0x54402f, 4); }
   const bush = (b, x, y, z, r, c) => b.ball(x, y + r * 0.6, z, r, r * 0.85, r, (h, p) => mixRgb(mixRgb(c, 0x1c3312, 0.45), c, p * 0.9 + 0.1 * sin(h * 30)), 7, 5);
 
-  function make(type, w, land) {
+  function make(type, w, land, place) {
     const g = new Group(), b = new Builder(), wd = new Builder(), moving = [], plots = [];
-    const T = window.GAME_RULES.TASKS.find((t) => t.w === w && t.build === type), W = L.WORLDS[w], [cx, cz] = W.sites[T.site], r = rng(type.length * 77 + type.charCodeAt(0) * 13 + w), y0 = land.y(cx, cz);
+    const W = L.WORLDS[w], [cx, cz] = W.sites[place], r = rng(type.length * 77 + type.charCodeAt(0) * 13 + w), y0 = land.y(cx, cz);
     const river = W.rivers[0].line, off = (d, z0, z1) => { const out = []; for (let i = 0; i < river.length; i++) { const p = river[i], f = river[max(0, i - 1)], e = river[min(river.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz); if (p[1] >= z0 && p[1] <= z1) out.push([p[0] + dz / m * (p[3] + d), p[1] - dx / m * (p[3] + d)]); } return out; };
     // eşit aralıklı yol noktaları
     const even = (pts, st = 3) => { const out = [pts[0]]; let acc = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], c = pts[i], m = hypot(c[0] - a[0], c[1] - a[1]); for (let t = st - acc; t <= m; t += st) out.push([a[0] + (c[0] - a[0]) * t / m, a[1] + (c[1] - a[1]) * t / m]); acc = (acc + m) % st; } return out; };
@@ -87,7 +87,7 @@ export function createBuilds(lib) {
       else for (let k = 0; k < 5; k++) { const [x, z] = dir(8 + k * 4, -12 + 5 * (k % 2)), y = ground(x, z); wd.rod([x, y - 0.3, z], [x, y + 2.6, z], 2, [0xc4412b, 0xf2b632, 0x2f7f9c][k % 3], 4, 0.04); }
     }
     if (b.p.length) b.mesh(g, M.plain); if (wd.p.length) wd.mesh(g, M.wood); g.traverse((o) => { if (o.isMesh) o.userData.build = 1; });
-    return { group: g, plots, site: T.site, at: [cx, cz], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
+    return { group: g, plots, site: place, at: [cx, cz], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
   }
   return { ready, make };
 }
