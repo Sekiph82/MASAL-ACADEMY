@@ -76,6 +76,8 @@ for (const [n, width, height] of [['tab', 1400, 876], ['ui', 1280, 560]].filter(
       }
     }
     if (s.wantK === 'h') await shot('yuzluk-siparis', 400);
+    if (await p.isVisible('#quiz')) { await shot(`soru-${s.li}`, 300); const q = await p.evaluate(() => { const z = __GA__.state().quiz; return z && 'say-' + z.options.indexOf(z.t); }); if (q) await tap(q); await shot(`soru-cevap-${s.li}`, 300); continue; }
+    if (await p.evaluate(() => __GA__.state().lit)) await shot(`fener-${s.li}`, 300);
     if (s.good.match(/^(up|down|arm)/)) await shot(`carklar-${s.li}`, 300);
     if (s.sel !== null) await shot(`secili-${s.li}`, 500);
     if (s.bad && !wrong.has(s.li)) { wrong.add(s.li); await tap(s.bad); await shot(`yanlis-${s.li}`, 800); if (s.li === 0) { await p.evaluate(() => { window.__spoken.length = 0; }); await p.tap('#listen'); await p.waitForTimeout(200); console.log(n, 'dinle:', JSON.stringify(await p.evaluate(() => window.__spoken.slice(-1)))); } continue; }

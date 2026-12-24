@@ -93,16 +93,30 @@
   // Birleşince alt şeritte önce soru durur (“0,1 + 0,1 = ?”). Cevap gelene kadar toplam hiçbir yerde görünmez:
   // tahta gizlenir; aynı ağırlığı taşıyan etiket, sipariş ve sıradaki meyve de saklanır.
   function ask(link, n, t0) {
-    if (reduced) return;
+    if (reduced || t0 === R.order(K.S)?.v) return; // sipariş ağırlığı doğunca soru yok: balon hiç boşalmaz
     asking = { t: t0, text: `${n > 1 ? t('chain.combo', { n }) + '  ' : ''}${R.write(link.a.t, link.a.k)} + ${R.write(link.b.t, link.b.k)} = ?` };
     clearTimeout(askTimer); askTimer = setTimeout(() => { asking = null; refresh(); }, 1000);
   }
   function veil() {
-    const S = K.S, v = asking?.t, o = R.order(S);
-    $('app').classList.toggle('asking', !!asking);
-    $('want').classList.toggle('veiled', !!asking && o?.v === v);
-    $('next').classList.toggle('veiled', !!asking && S.next?.t === v);
-    for (const [id, e] of tags) e.classList.toggle('wait', !!asking && R.item(S, id)?.t === v);
+    const S = K.S, v = S.quiz && quizShown(S) ? S.quiz.t : asking?.t, o = R.order(S), on = v !== undefined;
+    $('app').classList.toggle('asking', on);
+    $('next').classList.toggle('veiled', on && S.next?.t === v);
+    for (const [id, e] of tags) e.classList.toggle('wait', on && R.item(S, id)?.t === v);
+  }
+  // Seçmeli soru en çok 8 sn durur; sonra ya da başka bir yere dokununca kaybolur.
+  let quizKey = '', quizGone = '', quizTimer;
+  const quizShown = (S) => !!S.quiz && JSON.stringify(S.quiz) + S.merges !== quizGone;
+  function quiz(S) {
+    const box = $('quiz'), on = !reduced && quizShown(S) && !busy, key = on ? JSON.stringify(S.quiz) + S.merges : '';
+    box.hidden = !on; if (key === quizKey) return; quizKey = key; box.replaceChildren(); clearTimeout(quizTimer); if (!on) return;
+    el(box, 'span', '', `${R.write(S.quiz.a.t, S.quiz.a.k)} + ${R.write(S.quiz.b.t, S.quiz.b.k)} = ?  ${t('ask.pick')}`);
+    S.quiz.options.forEach((v, i) => btn(box, 'say-' + i, `${R.dec(v)} kg`));
+    quizTimer = setTimeout(() => { quizGone = key; refresh(); }, 8000);
+  }
+  // Üçlü zincir ödülü: pazara asılan fenerler.
+  function lanterns(S) {
+    const box = $('lanterns'), n = R.level(S).rungs?.length === 4 ? S.lanterns : 0; box.hidden = !n;
+    if (box.childElementCount !== n) { box.replaceChildren(); for (let i = 0; i < n; i++) el(box, 'i'); box.setAttribute('aria-label', t('lantern', { n })); }
   }
   // Tartılan meyve kefenin ÜSTÜNDE, tam görünür.
   const fruitImg = (p, sp) => { const i = el(p, 'img'); i.src = `assets/img/fruit-${sp}.webp`; i.alt = ''; return i; };
@@ -126,7 +140,7 @@
     box.hidden = !n; if (!n) return;
     const p = nextPos();
     if (!node) { node = sahne.add('next', { sp: n.sp, r: Math.round(radius(n) * 0.68), x: p.x, y: p.y, physical: false }); node.key = key; }
-    box.replaceChildren(); el(box, 'small', '', t('next')); el(box, 'b', '', label(n));
+    box.replaceChildren(); el(box, 'small', '', t('next')); el(box, 'b', '', n.k === 'w' ? label(n) : label(n).replace('\n', ' '));
     box.style.transform = `translate(${Math.round(p.x - box.offsetWidth / 2)}px, ${Math.round(p.y + node.r + 4)}px)`;
   }
 
@@ -210,7 +224,7 @@
       // Sipariş değiştiyse eski sayı tablosu kalkar: balondaki yeni siparişle karışmasın; neden, geçmiş zamanla söylenir.
       const old = ['scale', 'sum', 'order'].includes(n.type);
       el(box, 'h3', '', t(old ? 'slate.prev' : 'slate.' + n.type));
-      if (n.type === 'sum') el(box, 'p', '', t('why.sum.' + n.err, { a: said(n.total), b: R.words(n.b.t) }));
+      if (n.type === 'sum') { const d = R.digits(Math.abs(n.total - n.b.t)).findIndex((v) => v); el(box, 'p', '', t(n.total > n.b.t ? 'why.sum.heavy' : 'why.sum.light', { a: said(n.total), b: R.words(n.b.t), p: t('place.' + Math.max(0, d)) })); }
       else if (n.type === 'scale') el(box, 'p', '', t('why.scale.' + n.err, { a: R.words(n.a.t), b: R.words(n.b.t) }));
       else if (n.type === 'tally') { table(box, [{ t: n.a.t, label: t('pl.dialled') }]); el(box, 'p', '', t('why.tally.' + n.err, { a: said(n.a.t) })); }
       else if (n.type === 'dial') { table(box, [{ t: n.a.t, label: t('pl.dialled') }]); el(box, 'p', '', t('why.dial.' + n.err, { a: said(n.a.t) })); }
@@ -222,11 +236,9 @@
         if (hit && !lv.basket && lv.help && n.type === 'merge') el(box, 'p', '', example([n.a.t, n.b.t]));
         if (n.type === 'merge') el(box, 'p', 'tries', n.again ? t('bounce.again') : t('bounce.count', { n: S.bounces }));
       }
-    } else if (p) {
+    } else if (p && (p.type === 'merge' || p.type === 'chain')) { // satıştan sonra eski toplam yeni siparişin yanında kalmaz
       if (p.type === 'merge') { const m = p.links[0]; el(box, 'h3', '', t('slate.ok')); table(box, [row(m.a), row(m.b), { t: m.t, label: t('pl.total'), sum: true }]); el(box, 'p', '', t('why.ok', { a: R.words(m.a.t), c: R.words(m.t) })); }
-      else if (p.type === 'chain') { el(box, 'h3', 'chain', t('slate.chain', { n: p.links.length })); for (const m of p.links.slice(-4)) el(box, 'p', 'link', t('chain.link', { a: R.write(m.a.t, m.a.k), b: R.write(m.b.t, m.b.k), c: R.dec(m.t) })); }
-      else if (p.type === 'order') { el(box, 'h3', '', t('slate.lined')); table(box, p.parts.map((x) => row(x))); }
-      else { el(box, 'h3', '', t('slate.sold')); if (p.type === 'serve') { table(box, [row(p.a), row(p.b)]); el(box, 'p', '', same(p.a)); } else table(box, [...p.parts.map((x) => row(x)), { t: p.b.t, label: t('pl.total'), sum: true }]); }
+      else { el(box, 'h3', 'chain', t('slate.chain', { n: p.links.length })); for (const m of p.links.slice(-4)) el(box, 'p', 'link', t('chain.link', { a: R.write(m.a.t, m.a.k), b: R.write(m.b.t, m.b.k), c: R.dec(m.t) })); }
     } else if (sel && (lv.help === 2 || S.hint)) {
       el(box, 'h3', '', t('slate.look')); table(box, [row(sel)]); el(box, 'p', '', same(sel));
     } else { box.hidden = true; return; }
@@ -237,7 +249,7 @@
   function render() {
     queued = false; const S = K.S, lv = R.level(S), L = legal(), o = R.order(S);
     const card = !playing(); $('app').classList.toggle('carded', card);
-    sync(); slate(S); veil();
+    sync(); slate(S); quiz(S); veil(); lanterns(S);
     $('app').classList.toggle('long', !$('slate').hidden && $('slate').querySelectorAll('tr').length > 5);
     const want = $('want'), line = !!lv.line, wk = o ? `${S.li}:${S.ti}:${o.v}${o.k}${!!o.down}` : 'x', who = (S.seed + S.li * 2 + S.ti) % 4;
     if (want.dataset.k !== wk) {
@@ -256,10 +268,11 @@
     const pan = $('pan'), live = L.has('scale'); pan.classList.toggle('live', live); pan.dataset.label = t('pan.put'); if (live) { pan.dataset.gaAction = 'scale'; pan.disabled = false; pan.textContent = ''; pan.setAttribute('aria-label', t('pan.put')); } else { delete pan.dataset.gaAction; pan.disabled = true; pan.textContent = S.scale.length || S.note || S.praise ? '' : t('pan.idle'); pan.removeAttribute('aria-label'); }
     const bell = $('bell'); bell.hidden = !lv.basket; bell.disabled = !L.has('bell'); if (L.has('bell')) bell.dataset.gaAction = 'bell'; else delete bell.dataset.gaAction;
     // Terazi yalnız tartıldıktan sonra rakam gösterir (önizleme yok).
-    const rd = $('reading'); rd.style.right = lv.basket ? '126px' : '8px'; rd.textContent = lv.tally && S.armed && S.scale.length ? `${R.dec(R.total(S))} kg` : S.praise?.b ? `${R.dec(S.praise.b.t)} kg ✓` : t('reading.wait');
+    const rd = $('reading'); rd.style.right = lv.basket ? '126px' : '8px'; rd.textContent = lv.tally && S.armed && S.scale.length ? `${R.dec(R.total(S))} kg` : t('reading.wait');
     const h = $('hint'); h.hidden = !L.has('hint'); h.textContent = t('hint'); if (h.hidden) delete h.dataset.gaAction; else h.dataset.gaAction = 'hint';
-    const m = R.message(S), cls = m.cls || '', text = m.key === 'thanks' ? t(`cust.${(who + 3) % 4}.thanks`) : t(m.key);
-    $('goal').textContent = asking ? asking.text : text; $('band').className = 'paper ' + (asking ? 'ask' : cls);
+    const m = R.message(S), cls = m.cls || '', text = m.key === 'thanks' ? t(`cust.${(who + 3) % 4}.thanks`) : t(m.key, { v: m.v });
+    const q = !$('quiz').hidden; $('goal').hidden = q; $('goal').textContent = asking ? asking.text : text; $('band').className = 'paper ' + (q ? 'ask' : asking ? 'ask' : cls);
+    if (q) $('hint').hidden = true;
     // Dinle: o anki yönerge, tahtadaki açıklama ve sipariş.
     spoken = [text, ...($('slate').hidden ? [] : [...$('slate').querySelectorAll('h3,p')].map((e) => e.textContent)), o && !(asking && o.v === asking.t) ? line ? t(o.down ? 'want.down' : 'want.up') : t('say.want', { w: o.k === 'h' ? t('h.say', { n: o.v / 10 }) : (o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k) + ' kg') }) : ''].join(' ').trim();
     cards(S, L); sheets(S, L);
@@ -346,6 +359,8 @@
   function onStep(id) {
     const S = K.S;
     if (id === 'listen') { speak(); return; }
+    if (id.startsWith('say-')) { ses.play(S.said?.ok ? 'merge' : 'bounce'); feel(S.said?.ok ? 'happy' : 'think', 'grocer'); return; }
+    if (S.lit) ses.play('bell');
     if (id.startsWith('chain-')) { ses.chain(S.links.length); feel('happy', 'customer'); return; }
     if (S.note) { ses.play('bounce'); feel('think', 'grocer'); }
     else if (S.praise) { const sold = ['serve', 'basket', 'order'].includes(S.praise.type); ses.play(sold ? 'serve' : 'merge'); feel('happy', sold ? 'customer' : 'grocer'); if (id === 'bell') ses.play('bell'); if (S.step === 'end') { ses.play('win'); ses.run(false); } }

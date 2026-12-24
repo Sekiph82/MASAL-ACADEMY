@@ -88,6 +88,9 @@ table.place td.lbl { font-size: 18px; } table.place td.dim { opacity: .4; } tabl
 #band { grid-area: band; display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 20px; border-radius: 16px; min-width: 0; }
 #band.good { box-shadow: inset 0 0 0 4px #3f9b46, 0 8px 20px rgba(60,35,10,.3); } #band.bad { box-shadow: inset 0 0 0 4px #c4351c, 0 8px 20px rgba(60,35,10,.3); }
 #goal { flex: 1; font-size: 20px; line-height: 1.25; }
+#quiz { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 22px; white-space: pre; } #quiz button { min-width: 120px; min-height: 52px; border-radius: 14px; background: #fffdf6; box-shadow: inset 0 0 0 3px #7b4a1f, 0 4px 0 #8a5a1c; font-size: 22px; }
+#lanterns { position: fixed; left: 50%; top: 6px; translate: -50% 0; z-index: 6; display: flex; gap: 18px; pointer-events: none; }
+#lanterns i { width: 30px; height: 38px; border-radius: 46%; background: radial-gradient(circle at 50% 55%, #fff2a8, #ffb52e 55%, #d9532a); box-shadow: 0 -5px 0 -1px #7b4a1f, 0 0 18px 8px rgba(255,190,60,.75); animation: hop .7s; }
 #hint { min-width: 110px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: var(--gold); box-shadow: 0 4px 0 #8a5a1c; }
 [data-ga-run-history] { display: none !important; }
 #app.carded #bubble, #app.carded #scale, #app.carded #tags, #app.carded #park, #app.carded #pan, #app.carded #bell, #app.carded #hint, #app.carded #dials { visibility: hidden; }
@@ -109,6 +112,8 @@ table.place td.lbl { font-size: 18px; } table.place td.dim { opacity: .4; } tabl
   .tag { padding: 3px 1px; letter-spacing: -.02em; } .tag.long { padding: 3px 1px; }
   #slate { font-size: 18px; padding: 6px 8px; line-height: 1.15; } table.place { font-size: 19px; } #slate h3 { margin: 0 4px 2px; }
   #app.dialling.dialling #scale { flex-basis: 214px; }
+  #park { font-size: 18px; white-space: nowrap; left: 0; right: 4px; padding: 4px 2px; } #next { font-size: 18px; padding: 4px 4px; }
+  #quiz { font-size: 19px; gap: 8px; } #quiz button { min-width: 100px; font-size: 19px; }
   #app.long #scale { flex-basis: 64px; } #app.long #pan { display: none; }
   #app.long table.place { font-size: 18px; } #app.long table.place th, #app.long table.place td { padding: 0 2px; line-height: 1.1; }
   #card { padding: 10px 24px; left: calc((100% - 334px) / 2); width: min(724px, calc(100% - 358px)); } #card img.cover { display: none; } #card h2 { font-size: 26px; } #card p { font-size: 19px; margin: 4px auto; }
