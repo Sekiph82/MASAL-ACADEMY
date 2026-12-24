@@ -113,7 +113,8 @@
         "E_SPELL",
         "E_COMP_SUP",
         "E_ORDER",
-        "E_THAN"
+        "E_THAN",
+        "E_REASON"
       ]
     },
     {
@@ -152,7 +153,8 @@
     "E_HAVE_HAS": "G06-04-12-L04",
     "E_WHOSE": "G06-04-12-L04",
     "E_VOCAB": "G06-04-12-L04",
-    "E_ORDER": "G06-04-12-L01"
+    "E_ORDER": "G06-04-12-L01",
+    "E_REASON": "G06-04-12-L06"
   },
   "rulesDeps": [
     "content-v9.js"

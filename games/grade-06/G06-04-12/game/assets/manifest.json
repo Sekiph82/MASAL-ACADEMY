@@ -41,6 +41,32 @@
    }
   },
   {
+   "path": "img/cilek.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "2561c47ee163ff32a349ff31de84a899e184ad3cc8fcfeffe9d486de1dd46ef9",
+    "draft": "art/drafts/plants2.png",
+    "draftSha256": "2072a13c7eea58ad6b0442961fad2afd0dbfb4aa824b6c5f0bdfb8273eef2e59"
+   }
+  },
+  {
+   "path": "img/karpuz.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2026-12-24",
+    "sha256": "73a7defe953109daf6d98440daac3e37fe2bd891c16f99ec5a7b67d60e0570a2",
+    "draft": "art/drafts/plants2.png",
+    "draftSha256": "2072a13c7eea58ad6b0442961fad2afd0dbfb4aa824b6c5f0bdfb8273eef2e59"
+   }
+  },
+  {
    "path": "img/mimi.webp",
    "kind": "sprite",
    "source": {

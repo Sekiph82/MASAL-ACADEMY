@@ -4,14 +4,16 @@
   const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || params.has('fast');
   const KEY = 'monster-challenge-v1', LET = ['A', 'B', 'C'];
-  let muted = params.has('mute'), paused = false, last = '', queued = false, saveTimer, playing = null, bannerFor = '', mapOpen = false, touched = false;
+  let muted = params.has('mute'), paused = false, last = '', queued = false, saveTimer, playing = null, bannerFor = '', mapOpen = false, bookOpen = false, signRow = null, touched = false;
   const manifest = await fetch('assets/audio/audio-manifest.json').then((r) => r.json()).catch(() => ({ sounds: {} }));
   const audio = window.MasalAudio.create({ manifest, muted, captionEl: $('caption') });
   const snd = (n, o) => { if (!paused && !params.has('fast')) audio.play(n, o); };
-  function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) speechSynthesis?.cancel(); $('mute').textContent = t(muted ? 'muted' : 'mute'); $('mute').setAttribute('aria-pressed', String(muted)); }
+  function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) speechSynthesis?.cancel(); $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); }
   $('mute').onclick = () => setMute(!muted); setMute(muted);
-  $('full').textContent = t('full'); $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
-  $('map').textContent = t('map'); $('map').onclick = () => { mapOpen = !mapOpen; render(); };
+  for (const [id, icon] of [['full', '⛶'], ['map', '🗺️'], ['book', '📖']]) { $(id).textContent = icon; $(id).setAttribute('aria-label', t(id)); $(id).title = t(id); }
+  $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
+  $('map').onclick = () => { mapOpen = !mapOpen; bookOpen = false; render(); };
+  $('book').onclick = () => { bookOpen = !bookOpen; mapOpen = false; render(); };
 
   function el(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; p.append(e); return e; }
   function btn(p, id, txt, cls, label) { const e = el(p, 'button', cls, txt); e.type = 'button'; if (id) e.dataset.gaAction = id; if (label) e.setAttribute('aria-label', label); return e; }
@@ -44,7 +46,7 @@
   $('listen').textContent = t('listen');
   function speak() {
     if (muted || !window.speechSynthesis) return;
-    const S = K.S, en = ['ask', 'feedback'].includes(S.step), text = en ? R.cur(S).text : S.step === 'lesson' ? t('less.' + R.level(S).lesson + '.x') : $('body').textContent;
+    const S = K.S, en = ['ask', 'feedback'].includes(S.step), text = en ? `${R.cur(S).text} ${S.why ? R.cur(S).sub : ''}` : S.step === 'lesson' ? t('less.' + R.level(S).lesson + '.x') : $('body').textContent;
     const u = new SpeechSynthesisUtterance(text.replace(/____/g, ', blank,').replace(/\(.*?\)/g, '')); u.lang = en || S.step === 'lesson' ? 'en-GB' : 'tr-TR'; u.rate = 0.9;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }
@@ -64,11 +66,20 @@
   const flash = (e, cls) => { if (!e) return; e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); setTimeout(() => e.classList.remove(cls), 420); };
   function effects(fx) {
     if (!fx?.length) return;
-    if (fx.some((x) => x.k === 'shot')) snd('whoosh');
+    if (fx.some((x) => x.k === 'shot' || x.k === 'miss')) snd('whoosh');
     if (reduced) return;
     const at = (r, c) => ({ left: (c + 0.5) * 12.5 + '%', top: (r + 0.42) * 20 + '%' });
     for (const x of fx) {
-      if (x.k === 'shot') { const s = el($('actors'), 'i', 'seed'); s.style.zIndex = 9; s.animate([at(x.r, x.from + 0.4), at(x.r, x.to)], { duration: 380, easing: 'linear' }).onfinish = () => { s.remove(); flash(actors.get(x.mob), 'hurt'); }; for (const p of K.S.plants) if (p.r === x.r && p.c === x.from) flash(actors.get(p.id), 'shoot'); }
+      if (x.k === 'shot' || x.k === 'miss') {
+        const hit = x.k === 'shot', s = el($('actors'), 'i', 'seed ' + x.p); s.style.zIndex = 9;
+        // Nar düz ve yüksekten, çilek yerden yuvarlanarak, karpuz havadan gider; etkisiz atış canavarı ıskalar.
+        const lane = (c, h) => ({ left: (c + 0.5) * 12.5 + '%', top: (x.r + h) * 20 + '%' }), end = hit ? x.to : x.p === 'karpuz' ? x.to - 0.75 : 8.2;
+        const path = x.p === 'cilek' ? [{ ...lane(x.from + 0.4, 0.86), rotate: '0deg' }, { ...lane(end, 0.86), rotate: '900deg' }]
+          : x.p === 'karpuz' ? [lane(x.from + 0.1, 0.1), { ...lane((x.from + end) / 2, -0.75), easing: 'ease-in' }, lane(end, hit ? 0.3 : 0.85)]
+          : [lane(x.from + 0.4, 0.3), lane(end, hit ? 0.42 : 0.12)];
+        s.animate(path, { duration: x.p === 'karpuz' ? 560 : hit ? 380 : 620, easing: 'linear' }).onfinish = () => { s.remove(); if (hit) flash(actors.get(x.mob), 'hurt'); };
+        for (const p of K.S.plants) if (p.r === x.r && p.c === x.from) flash(actors.get(p.id), 'shoot');
+      }
       if (x.k === 'sun') { const s = el($('actors'), 'i', 'ray'); s.style.zIndex = 9; s.animate([{ ...at(x.r, x.c), opacity: 1 }, { left: at(x.r, x.c).left, top: `${(x.r - 0.8) * 20}%`, opacity: 0 }], { duration: 900 }).onfinish = () => s.remove(); }
       if (x.k === 'hit') flash(actors.get(x.id), 'hurt');
       if (x.k === 'home') { const s = el($('actors'), 'div', 'splat'); Object.assign(s.style, pos(x.r, -0.6)); s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200 }).onfinish = () => s.remove(); }
@@ -83,6 +94,23 @@
       const f = frames[i++]; if (f) { garden(f); effects(f.fx); meters(f); return; }
       clearInterval(playing); playing = null; render(); banner(K.S.result?.clear ? 'banner.win' : 'banner.left'); snd(K.S.result?.clear ? 'level-complete' : 'try-again');
     }, 460);
+  }
+
+  // --- tabela ve canavar defteri
+  const PLANT_FOR = { Mimi: 'cilek', Bobo: 'cilek', Lulu: 'nar', Gogo: 'karpuz' };
+  function signs(S, cells, on) {
+    const plank = $('clue'); plank.hidden = !on; if (!on) return;
+    const row = signRow ?? S.next;
+    for (let r = 0; r < R.ROWS; r++) {
+      const b = btn(cells, null, S.known[r] ? undefined : '?', 'sign' + (r === S.next ? ' next' : '') + (r === row ? ' on' : ''), t(S.known[r] ? 'sign.known' : 'sign.new', { r: r + 1, m: S.lanes[r] }));
+      if (S.known[r]) img(b, S.lanes[r]); el(b, 'small', '', r + 1); b.style.top = r * 20 + 2 + '%'; b.onclick = () => { signRow = r; render(); };
+    }
+    plank.replaceChildren(); el(plank, 'b', '', t('sign.row', { r: row + 1 })); const x = el(plank, 'span', '', R.clue(S, row)); x.lang = 'en';
+  }
+  function book() {
+    const p = $('bookpanel'); p.hidden = !bookOpen; $('book').setAttribute('aria-expanded', String(bookOpen)); p.replaceChildren(); if (!bookOpen) return;
+    el(p, 'h2', '', t('book'));
+    for (const [m, d] of Object.entries(R.MONSTERS)) { const c = el(p, 'div', 'page'); img(c, m); const x = el(c, 'div'); el(x, 'b', '', `${m} · ${d.cm} cm · ${d.kg} kg`); el(x, 'p', '', t('book.' + m)); }
   }
 
   // --- soru kartı
@@ -115,14 +143,17 @@
         el(b, 'i', '', LET[i]); el(b, 'span', '', o.t);
         if (!open) { b.type = 'button'; b.setAttribute('aria-disabled', 'true'); if (!exam) b.classList.add(!o.err ? 'good' : i === S.picked ? 'bad' : 'dim'); else if (i !== S.picked) b.classList.add('dim'); }
       });
-      if (open) { if (S.hint) fb.textContent = t('fb.hint', { hint: q.hint }); }
+      if (open) { if (S.hint) fb.textContent = t('fb.hint', { hint: q.hint }); else if (S.why) { fb.textContent = t('fb.why'); fb.classList.add('good'); } }
       else { const ok = S.ok; fb.textContent = exam ? t('fb.exam') : t(ok ? 'fb.good' : 'fb.bad', { why: (S.note ? S.note + ' ' : '') + q.why }); if (!exam) fb.classList.add(ok ? 'good' : 'bad'); btn(work, 'next', t(S.qi + 1 < S.q.length ? 'next' : 'next.last'), 'go'); }
       if (open) { const p = el(work, 'div', 'pair'); if (L.has('hint')) btn(p, 'hint', t('hint')); if (!p.children.length) p.remove(); else if (p.children.length === 1) p.style.gridTemplateColumns = '1fr'; }
     } else if (S.step === 'final') { el(body, 'h2', '', t('final.title')); el(body, 'p', 'sub', t('final.text')); btn(work, 'finale', t('finale'), 'go'); }
     else {
       const r = S.result; el(body, 'h2', '', S.done ? t('won') : t('end.title', { first: r.first, base: r.base })); if (S.done) el(body, 'p', 'sub', t('end.title', { first: r.first, base: r.base }));
       el(body, 'p', 'sub', S.mastered[lv.id] ? t('end.master') : r.pass && !r.low ? t('end.pass') : t(r.pass ? 'end.low' : 'end.retry', { need: Math.ceil(r.base * 0.8) }));
-      if (!S.done) el(body, 'p', 'sub', t(r.clear ? 'end.clear' : 'end.mud'));
+      if (!S.done) {
+        el(body, 'p', 'sub', r.clear ? t('end.clear') : t('end.mud', { n: 5 - r.left.length }));
+        for (const x of r.left.slice(0, 2)) el(body, 'p', 'sub todo', t('end.left', { r: x.r + 1, m: x.m, p: t('card.' + PLANT_FOR[x.m]) }));
+      }
       if (r.repair) el(body, 'p', 'sub', t('end.weak', { what: t('level.' + R.LEVELS.findIndex((l) => l.id === r.repair)) }));
       const list = [['onward', t('onward')], ['repair', t('repair', { n: R.LEVELS.findIndex((l) => l.id === r.repair) + 1 })], ['again', t('again')]].filter(([id]) => L.has(id));
       if (r.low) list.sort((a, b) => ['repair', 'again', 'onward'].indexOf(a[0]) - ['repair', 'again', 'onward'].indexOf(b[0]));
@@ -135,12 +166,15 @@
     if (asking && S.step === 'ask' && q.tap) for (const m of S.mobs) { const i = q.opts.findIndex((o) => o.t === m.k); if (i >= 0) { const b = btn(cells, 'ans-' + i, '', 'mobtap', m.k); Object.assign(b.style, pos(m.r, m.c)); } }
     const trio = asking && S.step === 'ask' && q.tap ? q.fig.map((f) => f.name) : null;
     for (const m of S.mobs) actors.get(m.id)?.classList.toggle('faint', !!trio && !trio.includes(m.k));
+    signs(S, cells, !R.isExam(S) && (asking || S.step === 'lesson')); book();
     const seeds = $('seeds'); seeds.replaceChildren();
-    for (const k of ['nar', 'lale', 'kabak']) { const on = L.has('card-' + k), b = btn(seeds, on ? 'card-' + k : null, undefined, (S.sel === k ? 'sel' : '') + (on ? '' : ' off')); b.dataset.card = k; if (!on) b.setAttribute('aria-disabled', 'true'); img(b, k); el(b, 'span', '', t('card.' + k)); el(b, 'small', '', R.CARDS[k].cost); }
+    for (const k of ['cilek', 'nar', 'karpuz', 'lale', 'kabak']) { const on = L.has('card-' + k), b = btn(seeds, on ? 'card-' + k : null, undefined, (S.sel === k ? 'sel' : '') + (on ? '' : ' off')); b.dataset.card = k; if (!on) b.setAttribute('aria-disabled', 'true'); img(b, k); el(b, 'span', '', t('card.' + k)); el(b, 'small', '', R.CARDS[k].cost); }
     const rich = L.has('card-lale');
-    $('goal').textContent = t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) || S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
+    const fed = S.step === 'feedback' && S.ok && S.miss && !exam;
+    $('goal').textContent = fed ? t(`miss.${S.miss.p}.${S.miss.m}`) : t('goal.' + (exam ? 'exam' : S.step === 'lesson' ? 'lesson' : S.sel ? 'put' : S.step === 'feedback' ? (!S.ok ? 'bad' : S.plants.length < 3 ? 'first' : 'good') : S.why ? 'why' : S.step === 'final' ? 'final' : S.step === 'end' ? (R.isExam(S) || S.result.clear ? 'end' : 'mud') : q?.tap ? 'tap' : q?.tiles ? 'build' : R.isFinal(S) ? 'wave' : S.qi === 0 ? 'ask0' : rich ? 'buy' : 'ask'));
+    $('goal').classList.toggle('alert', fed);
     const nav = $('levels'); nav.hidden = !mapOpen; $('map').setAttribute('aria-expanded', String(mapOpen)); nav.replaceChildren();
-    if (mapOpen) R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(nav, on ? 'level-' + i : null, `${S.mastered[l.id] ? '⭐ ' : S.completed[l.id] ? '✓ ' : ''}${t('level.' + i)}`, on || i === S.li ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (!on) b.setAttribute('aria-disabled', 'true'); });
+    if (mapOpen) R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(nav, on ? 'level-' + i : null, `${S.mastered[l.id] ? '⭐ ' : S.completed[l.id] ? '✓ ' : ''}${t('level.' + i)}${S.garden?.[l.id] === 5 ? ' 🌼' : ''}`, on || i === S.li ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (!on) b.setAttribute('aria-disabled', 'true'); });
     const w = `${lv.id}:${S.visits[lv.id]}`;
     if (!exam && S.step === 'ask' && S.qi === S.q.length - 3 && bannerFor !== w) { bannerFor = w; banner('banner.wave'); snd('reveal'); }
   }
@@ -150,17 +184,17 @@
   K.on((type, a) => {
     if (type !== 'step' && playing) { clearInterval(playing); playing = null; }
     if (type === 'step') {
-      last = a.id; relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260);
+      last = a.id; if (!/^(listen|hint|word|back|card)/.test(last)) signRow = null; relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260);
       if (last === 'listen') speak();
-      else if (last.startsWith('ans-') || last === 'check') { const S = K.S; if (R.isExam(S)) snd('select'); else { snd(S.ok ? 'correct-big' : 'try-again'); const fx = S.fx; queueMicrotask(() => effects(fx)); } }
+      else if (last.startsWith('ans-') || last === 'check') { const S = K.S; if (R.isExam(S)) snd('select'); else { snd(S.ok || S.step === 'ask' ? 'correct-big' : 'try-again'); const fx = S.fx; queueMicrotask(() => effects(fx)); } }
       else snd('select');
-      if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = false; for (const e of actors.values()) e.remove(); actors.clear(); }
+      if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = bookOpen = false; for (const e of actors.values()) e.remove(); actors.clear(); }
       if (last === 'finale' && K.S.frames?.length && !reduced) { const fr = K.S.frames; playing = 1; queueMicrotask(() => { $('body').replaceChildren(); $('work').replaceChildren(); el($('body'), 'h2', '', t('final.title')); $('cells').replaceChildren(); play(fr); }); return; }
     }
     refresh();
   });
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-04-12', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
-  function restore(s) { if (s && Array.isArray(s.q) && Array.isArray(s.plants) && R.LEVELS[s.li] && typeof s.step === 'string') { if (s.step === 'feedback' && s.ok == null) s.ok = !s.q[s.qi]?.opts?.[s.picked]?.err; api.restore(s); } }
+  function restore(s) { if (s && Array.isArray(s.q) && Array.isArray(s.plants) && R.LEVELS[s.li] && typeof s.step === 'string') { if (s.step === 'feedback' && s.ok == null) s.ok = !s.q[s.qi]?.opts?.[s.picked]?.err; api.restore(R.migrate(s)); } }
   bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); });
   bridge.on('start', (p) => { const i = R.LEVELS.findIndex((l) => l.id === p.levelId); if (i >= 0 && legal().has('level-' + i)) api.step('level-' + i); });
   bridge.on('set_muted', (p) => setMute(p.muted));

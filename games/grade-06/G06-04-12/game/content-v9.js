@@ -174,7 +174,11 @@
       const opp = { old: 'youngest', young: 'oldest', fast: 'slowest', slow: 'fastest' }[adj];
       const two = [`${a} is ${w[0]} than ${b}.`, `${b} is ${w[0]} than ${c}.`]; if (flip) two.reverse();
       const good = ask ? c : a;
+      const pr = ask ? [b, c, a] : [a, b, c]; // B'yi eleyen, ipuçlarında yazan cümle
       return { key: adj + a + b + c + ask + flip, text: `${two.join(' ')} Who is the ${ask ? opp : w[1]}?`, rule: 'read',
+        reason: proof(R, 'than', { a: pr[0], b: pr[1], z: pr[2], w, ask: `Why isn’t it ${b}?`, sub: two.join(' '),
+          hint: `İki ipucundan biri ${GEN[b]} “the ${ask ? opp : w[1]}” olmadığını gösterir. Onu kur.`,
+          why: `“${pr[0]} is ${w[0]} than ${pr[1]}.” Bu yüzden ${b}, “the ${ask ? opp : w[1]}” olamaz.` }),
         opts: [o(good), o(b, 'E_READ'), o(ask ? a : c, 'E_READ')],
         hint: 'Üç adı bir çizgi üstünde sırala, sonra soruya dön.', why: `Sıra: ${a} → ${b} → ${c} (${w[0]} olandan başlayarak). Soru “the ${ask ? opp : w[1]}”: ${good}.` };
     },
@@ -182,7 +186,10 @@
       const adj = R.pick(['fast', 'old', 'young']), fig = profiles(R, adj, 3), [x, y, z] = rank(fig, SHORT[adj][4]), w = SHORT[adj], mid = R.int(0, 1);
       const th = R.pick(['wallet', 'purse', 'bracelet', 'swimsuit']), p = R.pick(['school', 'the bus stop', 'the sports hall', 'the beach']);
       const good = mid ? y : x, clue = mid ? `The owner is ${w[0]} than ${z.name}, but isn’t the ${w[1]}.` : `The owner is ${w[0]} than ${y.name}.`;
-      return { key: order(fig) + th + p + adj + mid, fig, text: `There is a ${th} at ${p}. ${clue} Whose ${th} is it?`, rule: 'read',
+      const reason = mid
+        ? proof(R, 'the', { a: x.name, w, fig, ask: `Why isn’t it ${x.name}’s?`, sub: clue, hint: `İpucu sahibin “the ${w[1]}” olmadığını söylüyor. Kim öyle?`, why: `${x.name} is the ${w[1]}. İpucu “isn’t the ${w[1]}” dediği için ${x.name} elenir.` })
+        : proof(R, 'than', { a: x.name, b: y.name, z: z.name, w, fig, ask: `Why is it ${x.name}’s?`, sub: clue, hint: 'Sorudaki ipucunda kimin adı geçiyor? Onunla karşılaştır.', why: `İpucu “${w[0]} than ${y.name}” diyor. Karta göre bunu yalnız ${x.name} sağlar: ${x.v} ve ${y.v} ${y.unit}.` });
+      return { key: order(fig) + th + p + adj + mid, reason, fig, text: `There is a ${th} at ${p}. ${clue} Whose ${th} is it?`, rule: 'read',
         opts: [o(`${good.name}’s`), ...[x, y, z].filter((n) => n !== good).map((n) => o(`${n.name}’s`, 'E_READ'))],
         hint: `Önce “${w[0]} than …” cümlesindeki kişiyi kartta bul. Kim ona göre ${TR[adj]}?`,
         why: mid ? `${ABL[z.name]} ${TR[adj]} iki kişi var: ${x.name} ve ${y.name}. ${x.name} “the ${w[1]}” olduğu için elenir; ${good.name} kalır.` : `${ABL[y.name]} ${TR[adj]} olan tek kişi ${x.name}. ${z.name} öyle değil.` };
@@ -210,8 +217,25 @@
     },
   };
 
+  // “Neden?” adımı: doğru cevaptan sonra öğrenci kanıt cümlesini kurar. Fazla taş çoğu zaman doğru ama kanıt olmayan bir adı taşır.
+  function proof(R, kind, d) {
+    const { a, b, z, w } = d, the = kind === 'the';
+    const answer = the ? [a, 'is', 'the', w[1]] : [a, 'is', w[0], 'than', b], x = the ? [w[0], 'E_COMP_SUP'] : [z, 'E_REASON'];
+    return { rule: 'read', opts: [], fig: d.fig || null, text: d.ask, sub: d.sub, answer, tiles: R.shuffle([...answer, x[0]]), extra: x, swap: the ? [0, 0] : [0, 4], the, hint: d.hint, why: d.why };
+  }
+  // Hangi sıradan kimin geleceğini haber veren İngilizce tabela. Bölümde öğretilen dili kullanır.
+  const CLUES = {
+    Mimi: ['It is shorter than Bobo.', 'It is the shortest of the four.', 'It has got a green leaf.'],
+    Bobo: ['It is heavier than Mimi, but lighter than Lulu.', 'It isn’t the shortest, but it is shorter than Gogo.', 'It has got a cooking pot.'],
+    Lulu: ['It is taller than Gogo.', 'It is the tallest of the four.', 'It has got a blue umbrella.'],
+    Gogo: ['It is heavier than Lulu.', 'It is the heaviest of the four.', 'It has got a rubber boot.'],
+  };
+  const clue = (kind, li) => CLUES[kind][li === 0 ? 0 : li < 3 ? 1 : (li + kind.length + kind.charCodeAt(0)) % 3];
+
   // Cümle kurmada hataya özel açıklama.
   function buildNote(q, words, err) {
+    if (err === 'E_REASON') return `Bu cümle doğru olabilir, ama ${q.sub ? 'sorudaki ipucu bunu söylemiyor' : 'kanıt değil'}. Elemeyi sağlayan adı kullan.`;
+    if (q.the) return err === 'E_COMP_SUP' ? `“${q.extra[0]}” iki kişiyi karşılaştırır ve yanında “than” ister. “the” ile -est gelir.` : 'Sözcük sırası karışmış. Sıra: kim + is + the + en üstün sıfat.';
     const x = q.extra[0], long = q.rule === 'long';
     if (words.includes(x)) return x === 'that' ? '“that” burada olmaz; “-den / -dan” için “than” gerekir.' : x === 'more' ? 'Kısa sıfat -er aldıysa önüne “more” gelmez.' : x === 'most' ? '“most” hepsi içinde “en” demektir; iki kişide “more” kullanılır.' : long ? `“${x}” diye bir sözcük yok; uzun sıfat -er almaz.` : `“${x}” hepsi içinde “en” demektir; iki kişide -er kullanılır.`;
     if (err === 'E_READ') return 'Cümlenin yapısı doğru, ama karttaki bilginin tersini söylüyor.';
@@ -229,18 +253,18 @@
     { id: 'G06-04-12-L07', phase: 'exam', n: 10, t: ['gapSup', 'chain', 'irregular', 'vocab', 'build', 'whose', 'long', 'owner', 'hasGot', 'spell'] },
   ];
   const ERROR_TO_LEVEL = { E_READ: 'G06-04-12-L01', E_ORDER: 'G06-04-12-L01', E_THAN: 'G06-04-12-L01', E_MORE: 'G06-04-12-L01', E_COMP_SUP: 'G06-04-12-L02', E_SPELL: 'G06-04-12-L02',
-    E_LONG_ER: 'G06-04-12-L03', E_IRREGULAR: 'G06-04-12-L03', E_HAVE_HAS: 'G06-04-12-L04', E_WHOSE: 'G06-04-12-L04', E_VOCAB: 'G06-04-12-L04' };
+    E_LONG_ER: 'G06-04-12-L03', E_IRREGULAR: 'G06-04-12-L03', E_HAVE_HAS: 'G06-04-12-L04', E_WHOSE: 'G06-04-12-L04', E_VOCAB: 'G06-04-12-L04', E_REASON: 'G06-04-12-L06' };
 
   /** Bir soru: aynı (tohum, seviye, ziyaret, sıra) hep aynı soruyu verir; `avoid` içindeki kimlikler tekrar gelmez. */
   function make(seed, li, visit, i, avoid, tpl) {
     const lv = LEVELS[li], name = tpl || lv.t[i % lv.t.length]; let best = null, age = Infinity;
     for (let k = 0; k < 400; k++) {
       const R = rng(seed, li, visit, i * 401 + k), q = T[name](R, li), id = `${lv.id}-${name}-${q.key.replace(/[^A-Za-z0-9]+/g, '')}`;
-      const old = avoid.lastIndexOf(id), out = { id, tpl: name, text: q.text, sub: q.sub || null, fig: q.fig || null, rule: q.rule, hint: q.hint, why: q.why, opts: R.shuffle(q.opts), tap: !!q.tap, answer: q.answer || null, tiles: q.tiles || null, extra: q.extra || null, swap: q.swap || null };
+      const old = avoid.lastIndexOf(id), out = { id, tpl: name, text: q.text, sub: q.sub || null, fig: q.fig || null, rule: q.rule, hint: q.hint, why: q.why, opts: R.shuffle(q.opts), tap: !!q.tap, answer: q.answer || null, tiles: q.tiles || null, extra: q.extra || null, swap: q.swap || null, reason: lv.phase === 'transfer' && q.reason ? { ...q.reason, id: id + '-why', tpl: name } : null };
       if (old < 0) return out;
       if (old < age) { best = out; age = old; }
     }
     return best; // havuz bittiyse en eski görülen soru yeniden gelir, oyun durmaz
   }
-  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng, buildNote };
+  window.MONSTER_CONTENT = { MONSTERS, NAMES, SHORT, SPELL, LONG, IRR, VOCAB, LEVELS, ERROR_TO_LEVEL, templates: Object.keys(T), make, rng, buildNote, clue };
 })();

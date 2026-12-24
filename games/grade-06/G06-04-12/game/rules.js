@@ -3,11 +3,13 @@
   'use strict';
   const C = window.MONSTER_CONTENT, { LEVELS, ERROR_TO_LEVEL } = C;
   const ROWS = 5, COLS = 8, PLANT_COLS = 4;
-  const CARDS = { lale: { cost: 50, hp: 2 }, nar: { cost: 100, hp: 2 }, kabak: { cost: 50, hp: 5 } };
+  // hit: hangi çamurcuğa kaç güç. Listede olmayana etkisi yoktur (nar Mimi'nin üstünden geçer, çilek Lulu'nun bacak arasından yuvarlanır…).
+  const CARDS = { cilek: { cost: 50, hp: 2, hit: { Mimi: 1, Bobo: 1 } }, nar: { cost: 100, hp: 2, hit: { Bobo: 1, Lulu: 1 } }, karpuz: { cost: 150, hp: 2, hit: { Gogo: 2, Bobo: 1 } },
+    lale: { cost: 50, hp: 2 }, kabak: { cost: 50, hp: 5 } };
   const MOBS = { Mimi: 1, Bobo: 2, Lulu: 2, Gogo: 4 };
   const INDEP = new Set(['independent', 'transfer', 'exam']);
   const level = (s) => LEVELS[s.li];
-  const cur = (s) => s.q[s.qi];
+  const cur = (s) => (s.why ? s.q[s.qi].reason : s.q[s.qi]);
   const isExam = (s) => level(s).phase === 'exam';
   const ev = (s, type, payload) => s.events.push({ type, payload: { levelId: level(s).id, ...payload } });
   const plantAt = (s, r, c) => s.plants.find((p) => p.r === r && p.c === c);
@@ -17,8 +19,9 @@
     s.visits[id] = (s.visits[id] || 0) + 1;
     s.q = [];
     for (let i = 0; i < lv.n; i++) push(s, i);
-    Object.assign(s, { firstRight: 0, qi: 0, step: lv.lesson ? 'lesson' : 'ask', picked: null, hint: 0, ok: null, err: null, built: [], sun: 150, sel: null, mobs: [], fx: [], frames: null,
-      plants: [{ id: 1, r: 1, c: 0, k: 'nar', hp: 2 }, { id: 2, r: 3, c: 0, k: 'nar', hp: 2 }], nid: 10, right: 0, indep: 0, wrong: [], result: null, turns: 0 });
+    Object.assign(s, { firstRight: 0, qi: 0, step: lv.lesson ? 'lesson' : 'ask', picked: null, hint: 0, ok: null, err: null, built: [], why: false, hinted: 0, sun: 150, sel: null, mobs: [], fx: [], frames: null,
+      plants: li < 3 ? [{ id: 1, r: 1, c: 0, k: 'nar', hp: 2 }, { id: 2, r: 3, c: 0, k: 'nar', hp: 2 }] : [], nid: 10, right: 0, indep: 0, wrong: [], result: null, turns: 0 });
+    lanes(s);
     if (!isExam(s)) { spawn(s, 1); enter(s); }
     ev(s, 'level_started', { phase: lv.phase });
   }
@@ -26,31 +29,44 @@
     const q = C.make(s.seed || 1, s.li, s.visits[level(s).id], i, s.seen.concat(s.q.map((x) => x.id)), tpl);
     s.q.push(q);
   }
-  function spawn(s, n) {
-    const R = C.rng(s.seed || 1, s.li + 50, s.visits[level(s).id], s.turns);
-    const rows = R.shuffle([0, 1, 2, 3, 4]), pool = s.turns < 2 ? ['Mimi', 'Bobo'] : s.turns < 5 ? ['Mimi', 'Bobo', 'Lulu'] : C.NAMES;
-    const open = rows.filter((r) => freeCol(s, r) >= PLANT_COLS);
-    for (let i = 0; i < Math.min(n, open.length) && s.mobs.length < 10; i++) { const k = R.pick(pool); s.mobs.push({ id: s.nid++, r: open[i], c: freeCol(s, open[i]), k, hp: MOBS[k], max: MOBS[k] }); }
+  // Her sıranın kendi yolcusu vardır; dördü de her bölümde bulunur. Hangisinin nereden geleceğini İngilizce tabela söyler.
+  function lanes(s) {
+    const R = C.rng(s.seed || 1, s.li + 80, s.visits[level(s).id], 3), extra = R.pick(C.NAMES);
+    if (s.li < 3) { const mid = R.shuffle(['Bobo', 'Lulu']), out = R.shuffle(['Mimi', 'Gogo', extra]); s.lanes = [out[0], mid[0], out[1], mid[1], out[2]]; } // baştaki iki nar işe yarar
+    else s.lanes = R.shuffle([...C.NAMES, extra]);
+    s.known = {}; s.next = R.pick([1, 3]);
   }
+  function spawn(s, n) {
+    const R = C.rng(s.seed || 1, s.li + 50, s.visits[level(s).id], s.turns), rows = R.shuffle([0, 1, 2, 3, 4]);
+    for (let i = 0; i < n && s.mobs.length < 10; i++) {
+      const r = [s.next, ...rows].find((x) => freeCol(s, x) >= PLANT_COLS); if (r === undefined) break;
+      const k = s.lanes[r]; s.mobs.push({ id: s.nid++, r, c: freeCol(s, r), k, hp: MOBS[k], max: MOBS[k] }); s.known[r] = true;
+      // Sıradaki tabela: önce hiç görünmemiş yollar.
+      s.next = rows.find((x) => !s.known[x]) ?? rows.find((x) => x !== r);
+    }
+  }
+  const clue = (s, r) => C.clue(s.lanes[r], s.li);
   // Sıranın en sağdaki boş karesi: iki çamurcuk aynı karede durmaz, hepsine dokunulabilir.
   const freeCol = (s, r) => { let c = COLS - 1; while (c > 0 && (s.mobs.some((m) => m.r === r && m.c === c) || plantAt(s, r, c))) c -= 1; return c; };
   // “Tap” sorusu: karttaki üç canavarın her biri bahçede görünür.
   function enter(s) {
     if (s.step !== 'ask' || !cur(s).tap) return;
     for (const f of cur(s).fig) if (!s.mobs.some((m) => m.k === f.name)) {
-      const r = [2, 0, 4, 1, 3].sort((a, b) => freeCol(s, b) - freeCol(s, a))[0];
-      s.mobs.push({ id: s.nid++, r, c: freeCol(s, r), k: f.name, hp: MOBS[f.name], max: MOBS[f.name] });
+      const r = [0, 1, 2, 3, 4].filter((x) => s.lanes[x] === f.name).sort((a, b) => freeCol(s, b) - freeCol(s, a))[0];
+      s.mobs.push({ id: s.nid++, r, c: freeCol(s, r), k: f.name, hp: MOBS[f.name], max: MOBS[f.name] }); s.known[r] = true;
     }
   }
   const isFinal = (s) => s.qi >= s.q.length - 3;
   // Bahçenin bir adımı. Doğru cevapta bitkiler çalışır; yanlışta yalnız çamurcuklar yürür.
   function tick(s, armed, last) {
-    s.fx = [];
+    s.fx = []; s.miss = null;
     if (armed) {
       for (const p of s.plants) {
-        if (p.k === 'nar') {
-          const m = s.mobs.filter((x) => x.r === p.r && x.hp > 0 && x.c >= p.c).sort((a, b) => a.c - b.c)[0];
-          if (m) { m.hp -= 1; s.fx.push({ k: 'shot', r: p.r, from: p.c, to: m.c, mob: m.id }); }
+        const d = CARDS[p.k];
+        if (d.hit) {
+          const row = s.mobs.filter((x) => x.r === p.r && x.hp > 0 && x.c >= p.c).sort((a, b) => a.c - b.c), m = row.find((x) => d.hit[x.k]);
+          if (m) { m.hp -= d.hit[m.k]; s.fx.push({ k: 'shot', p: p.k, r: p.r, from: p.c, to: m.c, mob: m.id }); }
+          else if (row.length) { s.fx.push({ k: 'miss', p: p.k, r: p.r, from: p.c, to: row[0].c, mob: row[0].id }); s.miss = { p: p.k, m: row[0].k, r: p.r }; }
         } else if (p.k === 'lale') { s.sun += 25; s.fx.push({ k: 'sun', r: p.r, c: p.c }); }
       }
       s.mobs = s.mobs.filter((m) => m.hp > 0);
@@ -87,7 +103,9 @@
     const count = {}; for (const w of s.wrong) count[ERROR_TO_LEVEL[w]] = (count[ERROR_TO_LEVEL[w]] || 0) + 1;
     const repair = Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null;
     const pass = !indep || s.firstRight >= Math.ceil(base * 0.8);
-    s.result = { first: s.firstRight, base, repair, pass, low: s.firstRight < Math.ceil(base * 0.8), clear: !s.mobs.length };
+    s.result = { first: s.firstRight, base, repair, pass, low: s.firstRight < Math.ceil(base * 0.8), clear: !s.mobs.length,
+      left: isExam(s) ? [] : [0, 1, 2, 3, 4].filter((r) => s.mobs.some((m) => m.r === r)).map((r) => ({ r, m: s.lanes[r] })) };
+    if (!isExam(s)) { s.garden ||= {}; s.garden[lv.id] = Math.max(s.garden[lv.id] || 0, 5 - s.result.left.length); }
     s.completed[lv.id] = { first: s.firstRight, base };
     if (indep && clean && s.indep === total) s.mastered[lv.id] = true;
     // Üçüncü ziyarette yol açılır: takılan öğrenci kilitli kalmaz, ustalık işareti yine verilmez.
@@ -115,10 +133,11 @@
     if (k === 'repair') { start(s, LEVELS.findIndex((l) => l.id === s.result.repair)); return; }
     if (k.startsWith('ans-') || k === 'check') {
       const q = cur(s), pick = k === 'check' ? judge(q, s.built) : q.opts[Number(k.slice(4))], good = !pick.err, lv = level(s);
-      s.picked = k === 'check' ? null : Number(k.slice(4)); s.ok = good; s.err = pick.err; s.note = pick.note || null; s.sel = null; s.step = 'feedback'; s.turns += 1;
-      const hintLevel = lv.phase === 'model' ? Math.max(1, s.hint) : s.hint;
-      ev(s, 'attempt', { taskId: q.id, stepId: 'answer', correct: good, errorCode: pick.err, hintLevel, response: pick.t });
-      if (good) { s.right += 1; if (!hintLevel) s.indep += 1; if (!q.retest && !s.hint) s.firstRight += 1; }
+      s.picked = k === 'check' ? null : Number(k.slice(4)); s.ok = good; s.err = pick.err; s.note = pick.note || null; s.sel = null; s.step = 'feedback'; s.turns += 1; s.hinted = Math.max(s.hinted, s.hint);
+      const hintLevel = lv.phase === 'model' ? Math.max(1, s.hinted) : s.hinted;
+      ev(s, 'attempt', { taskId: q.id, stepId: s.why ? 'reason' : 'answer', correct: good, errorCode: pick.err, hintLevel, response: pick.t });
+      if (good && q.reason) { s.why = true; s.step = 'ask'; s.built = []; s.hint = 0; s.ok = null; s.picked = null; s.turns -= 1; return; } // cevap doğru: şimdi nedenini kur
+      if (good) { s.right += 1; if (!hintLevel) s.indep += 1; if (!s.q[s.qi].retest && !s.hinted) s.firstRight += 1; }
       else {
         s.wrong.push(pick.err);
         // Aynı beceri, farklı soru: en çok üç ek ölçüm. Sınavda ek soru yok.
@@ -128,7 +147,7 @@
       return;
     }
     if (k === 'next') {
-      s.picked = null; s.hint = 0; s.ok = null; s.err = null; s.built = [];
+      s.picked = null; s.hint = 0; s.hinted = 0; s.why = false; s.ok = null; s.err = null; s.built = [];
       if (s.qi + 1 < s.q.length) { s.qi += 1; s.step = 'ask'; if (!isExam(s)) enter(s); } else if (isExam(s)) { finish(s); s.step = 'end'; } else s.step = 'final';
       return;
     }
@@ -143,8 +162,11 @@
   }
   function verdict(q, built) {
     const w = built.map((i) => q.tiles[i]), t = w.join(' ');
+    const x = w.indexOf(q.extra[0]);
     if (t === q.answer.join(' ')) return { t, err: null };
-    if (w.includes(q.extra[0])) return { t, err: q.extra[1] };
+    // “Doğru ama kanıt değil” yalnız üçüncü ad karşılaştırılanın yerine düzgün oturduysa söylenir.
+    if (x >= 0 && q.extra[1] === 'E_REASON') return { t, err: w.map((y, i) => (i === x ? q.answer[4] : y)).join(' ') === q.answer.join(' ') ? 'E_REASON' : w[1] === 'is' && w[3] === 'than' ? 'E_READ' : 'E_ORDER' };
+    if (x >= 0) return { t, err: q.extra[1] };
     const [a, b] = q.swap, sw = w.slice(); [sw[a], sw[b]] = [sw[b], sw[a]];
     return { t, err: sw.join(' ') === q.answer.join(' ') ? 'E_READ' : 'E_ORDER' };
   }
@@ -166,9 +188,17 @@
     while (!s.done && route.length < 700) { const a = expected(s); if (!actions(s).some((x) => x.id === a)) throw new Error(`${s.step}: ${a}`); route.push(a); apply(s, { id: a }); }
     return route;
   }
+  // Eski kayıtta sıra yolcusu yoktur: bahçe yeni düzenle kurulur, sorular ve ilerleme kalır.
+  function migrate(s) {
+    if (s.lanes) return s;
+    lanes(s); s.why = false; s.hinted = s.hint || 0; s.mobs = [];
+    if (!isExam(s) && ['lesson', 'ask', 'feedback'].includes(s.step)) { spawn(s, 1); enter(s); }
+    if (s.result && !s.result.left) s.result.left = [];
+    return s;
+  }
   const KN = { comp: 1, sup: 2, spell: 2, long: 3, irr: 3, got: 4, whose: 4, vocab: 5, read: 6 };
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, CARDS, ROWS, COLS, PLANT_COLS, init, actions, apply, level, cur, isExam, isFinal, solve, expected, make: C.make,
+    LEVELS, ERROR_TO_LEVEL, CARDS, ROWS, COLS, PLANT_COLS, init, actions, apply, level, cur, isExam, isFinal, solve, expected, make: C.make, clue, migrate, MONSTERS: C.MONSTERS,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.qi / s.q.length)) / LEVELS.length)),
     jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; start(s, i); return true; },

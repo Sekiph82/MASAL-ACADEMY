@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 root = Path(__file__).resolve().parents[1]; out = root / 'game/assets/img'; out.mkdir(parents=True, exist_ok=True)
-SHEETS = {'plants.png': ['nar', 'lale', 'kabak'], 'mudlings.png': ['mimi', 'bobo', 'lulu', 'gogo']}
+SHEETS = {'plants.png': ['nar', 'lale', 'kabak'], 'plants2.png': ['cilek', 'karpuz'], 'mudlings.png': ['mimi', 'bobo', 'lulu', 'gogo']}
 assets = []
 def add(name, src, kind):
     b = (out / name).read_bytes()
