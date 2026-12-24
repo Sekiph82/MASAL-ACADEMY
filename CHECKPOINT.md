@@ -20,4 +20,5 @@
 - G06-02-13 L08 metinleri artık doğru aynayı söylemiyor, yayında. Kalan: L06 5° adımı, tahmin edilebilir açıklama kartları, havuzlar, final kapısı, 30 fps sınırı, küçük açıda etiketler.
 - G06-02-22 Elektrik Dedektifi YAYINDA (sürüm afb98ccb, 9 oyun; sahip onayladı): erken inceleme 73,5, iki kritik hata düzeltildi. Düzeltme sonrası yeni inceleme bekliyor.
 - G06-05-10 Coğrafya Kâşifi (r2 70, erken geçti) ve G06-02-09 Yaşam Bahçesi (r2 73,5, erken geçti): kritik hata yok, uygulama içinde açılışı denendi, `yayin.mjs` listesinde; dağıtım sahip onayı bekliyor.
-- Phaser oyunları (../MASAL-OYUNLAR, kendi dalları, yayında değil): G06-03-03 erken 68, düzeltiliyor; G06-01-09 erken 62,5, düzeltilecek (dolu kasa, zincirleme birleşme, tür/boy ipucu vermesin); G06-01-13 oynanır, incelenmedi (yamuk şekil taşları cevabı belli ediyor). G06-05-10 ve G06-02-09 ikinci incelemede.
+- Phaser oyunları (../MASAL-OYUNLAR, kendi dalları, yayında değil): G06-03-03 r2 73 (geçti; sonra yürüyüş sınırı, üçüncü kümeler, ışıklar eklendi); G06-01-13 r1 72,5 (geçti; sonra şekil ve sondaj sızıntısı kapandı); G06-01-09 r3 62,5 GEÇMEDİ, kritik: zincir parçaları kasada hep aynı yerde, düzeltiliyor. Sırada: G06-03-03 ve G06-01-13'ü main'e alma.
+- G06-02-14 Renk Laboratuvarı r1 68,5 (kritik yok, sınır 70): düzeltmeler yazıldı, ekranda deneme sürüyor, main'de henüz commit yok.
