@@ -64,6 +64,8 @@ describe(`${ID} içerik eşitliği`, { timeout: 60000 }, () => {
         const mine = engine.filter((s: any) => s.id === `s${i}` || s.id.startsWith(`s${i}`) && /^s\d+[a-z]$/.test(s.id));
         const num = mine.find((s: any) => s.kind === 'number');
         if (['alan', 'sayi', 'donusum', 'karo'].includes(x.type)) { checked++; if (!num || num.expect !== String(x.answer)) bad.push(`${t.id}/${i} ${x.type}: motor ${num?.expect} ≠ içerik ${x.answer}`); }
+        if (x.type === 'islem') { checked++; const e = mine.find((s: any) => s.kind === 'expr'); const p = P[x.plot]; const want = x.goal === 'side' ? R.plotArea(p) / p[x.known] : R.plotArea(p); if (!e || e.expect !== String(x.answer) || want !== x.answer) bad.push(`${t.id}/${i} islem`); }
+        if (x.type === 'uzat') { checked++; const e = mine.find((s: any) => s.kind === 'stretch'); if (!e || JSON.stringify(e.to) !== JSON.stringify(Object.values(x.to))) bad.push(`${t.id}/${i} uzat`); }
         if (x.type === 'doseme') { checked++; if (R.plotArea(P[x.plot]) !== x.answer || x.rows * x.perRow !== x.answer) bad.push(`${t.id} doseme`); }
         if (x.type === 'kaydir') { checked++; const p = P[x.plot]; if (p.shape !== 'para' || x.answer[0] !== p.b || x.answer[1] !== p.h || R.plotArea(p) !== p.b * p.h) bad.push(`${t.id} kaydir`); }
         if (x.type === 'ikiz') { checked++; const p = P[x.plot]; if (p.shape !== 'tri' || x.answer[0] !== p.b || x.answer[1] !== p.h || 2 * R.plotArea(p) !== p.b * p.h) bad.push(`${t.id} ikiz`); }
@@ -129,13 +131,25 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     for (let li = 0; li < R.LEVELS.length; li++) {
       const S = fresh(5); S.unlocked = li; R.jumpTo(S, li);
       while (S.li === li && R.status(S) === 'playing') {
-        if (S.placing) { act(S, R.solve(S, 1)[0]); continue; } // kasaba haritasına bina yerleştirme
+        if (S.placing || S.parade || S.reveal) { act(S, R.solve(S, 1)[0]); continue; } // kasaba haritasına bina yerleştirme
         const st = R.step(S);
         const probes: { ids: string[]; want: string | null }[] = [];
-        if (st.kind === 'number') for (const tp of st.traps) probes.push({ ids: Array(9).fill('key-del').concat([...tp.value].map((c: string) => `key-${c}`), 'check'), want: tp.error });
-        if (st.kind === 'choice' && !st.drag) for (const o of st.options) if (!o.correct) probes.push({ ids: [...(st.rotate ? ['rotate'] : []), `pick-${o.id}`], want: o.error });
+        if (st.kind === 'number') for (const tp of st.traps) probes.push({ ids: [...(st.rotate ? ['rotate'] : []), ...Array(9).fill('key-del')].concat([...tp.value].map((c: string) => `key-${c}`), 'check'), want: tp.error });
+        if (st.kind === 'choice' && !st.drag) for (const o of st.options) if (!o.correct) probes.push({ ids: [`pick-${o.id}`], want: o.error });
         // Kesim Bandı (sürükleme): konumsal yanlış seçenekler şerit o konuma sürüklenip kesilince aynı kodu verir; geçersiz başka konum E_BAD_CUT
         if (st.drag) for (const o of st.drag.cuts) if (!R.cutValid(st.drag, o.at)) probes.push({ ids: ['cut-go'], want: o.error, cut: o.at } as any);
+        // İşlem kurma: her fazla ölçü ve her yanlış kalıp kendi kodunu verir
+        if (st.kind === 'expr' && !S.w.ex.length) {
+          const ids = R.exprTokens(S, st, R.content(S).plots); const op: Record<string, string> = { '*': 'op-x', '+': 'op-p', '-': 'op-m', '/': 'op-d' };
+          for (const [f, code] of Object.entries<string>(st.errors)) {
+            const seq = f === '*' ? [`tok-${ids[0].id}`, 'op-m', `tok-${ids[1].id}`] : f.replace(/\/2$/, '/H').split(/([*+\-/])/).filter(Boolean).reduce((o: string[], q) => (q === 'H' ? [...o.slice(0, -1), 'op-h'] : [...o, op[q] ?? `tok-${q}`]), []);
+            if (f === '*' && st.goal === 'side') seq.splice(0, 3, `tok-${ids[1].id}`, 'op-d', `tok-${ids[0].id}`);
+            probes.push({ ids: [...seq, 'check'], want: code });
+          }
+          for (const q of ids) if (q.error) probes.push({ ids: [`tok-${q.id}`, 'op-x', `tok-${ids[0].id}`, 'check'], want: q.error });
+        }
+        if (st.kind === 'est' && !S.w.pos && !(st.stepV >= st.lo)) probes.push({ ids: ['pos-more', 'pos-go'], want: null });
+        if ((st.kind === 'foot' || st.kind === 'shear') && !S.w.pos && !S.w.cutDone && st.apex) probes.push({ ids: ['pos-go'], want: 'E_SLANT_SIDE' });
         for (const p of probes as any[]) {
           const snap = JSON.parse(JSON.stringify(S));
           if (p.cut) snap.w.cut = { ...p.cut };
@@ -197,9 +211,9 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     for (let li = 0; li < R.LEVELS.length; li++) for (const T of fresh(1).tasks[R.LEVELS[li].id]) T.steps.forEach((st: any, si: number) => {
       if (!st.drag) return; n++;
       const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
-      S.ti = fresh(1).tasks[R.LEVELS[li].id].findIndex((x: any) => x.id === T.id); S.si = si; S.w.cut = { dir: 'v', at: 1 };
-      const [a, , , d] = st.drag.notch;
-      for (const c of [{ dir: 'v', at: a }, { dir: 'h', at: d }]) { const s2 = JSON.parse(JSON.stringify(S)); s2.w.cut = c; act(s2, 'cut-go'); expect(s2.lastError).toBeNull(); expect(s2.si).toBe(si + 1); }
+      S.ti = fresh(1).tasks[R.LEVELS[li].id].findIndex((x: any) => x.id === T.id); S.si = si; S.w.cut = { dir: 'v', at: 1 }; S.w.cuts = [];
+      const [a, , cx, d] = st.drag.notch; const U = cx < st.drag.w;
+      for (const c of [{ dir: 'v', at: a }, { dir: 'h', at: d }]) { const s2 = JSON.parse(JSON.stringify(S)); s2.w.cut = c; act(s2, 'cut-go'); expect(s2.lastError).toBeNull(); if (U && c.dir === 'v') { expect(s2.si).toBe(si); s2.w.cut = { dir: 'v', at: cx }; act(s2, 'cut-go'); } /* U: iki dikey kesim */ expect(s2.si).toBe(si + 1); }
       const s3 = JSON.parse(JSON.stringify(S)); s3.w.cut = { dir: 'v', at: a === 1 ? 2 : 1 }; act(s3, 'cut-go'); expect(s3.lastError?.code).toBeTruthy();
       // tanık yolu yalnız sürükleme adımlarıyla (cut-more/less/turn) cevaba gider
       let g = 0; while (S.si === si && g++ < 40) { const id = R.solve(S, 1)[0]; expect(['cut-more', 'cut-less', 'cut-turn', 'cut-go']).toContain(id); act(S, id); }
@@ -212,14 +226,16 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     const li = R.LEVELS.findIndex((l: any) => l.taskIds.includes('003'));
     const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
     let g = 0; while (R.task(S).id !== '003' && g++ < 100) act(S, R.solve(S, 1)[0]);
-    while (!R.step(S).rotate && g++ < 200) act(S, R.solve(S, 1)[0]);
-    expect(R.actions(S).some((a: any) => a.id.startsWith('pick-'))).toBe(false);
+    while ((!R.step(S).rotate || S.reveal) && g++ < 200) act(S, R.solve(S, 1)[0]);
+    expect(R.actions(S).some((a: any) => a.id.startsWith('key-'))).toBe(false);
     expect(act(S, 'rotate')).toBe(true);
-    expect(R.actions(S).some((a: any) => a.id.startsWith('pick-'))).toBe(true);
+    expect(R.actions(S).some((a: any) => a.id.startsWith('key-'))).toBe(true);
+    for (const id of ['key-1', 'key-4', 'key-4', 'check']) act(S, id); // 12 × 12: işlem hatası değil, döndürme yanılgısı
+    expect(S.lastError.code).toBe('E_ROTATE'); expect(S.w.value).toBe('');
     expect(tr['fb.tileDone']).not.toMatch(/\{a\}/);
     // döşemeden sonra sayı adımı olmayan görevlerde alan girişi zorunlu (006)
     const T6 = Object.values<any>(fresh(1).tasks).flat().find((x: any) => x.id === '006');
-    const k = T6.steps.findIndex((x: any) => x.kind === 'tile'); expect(T6.steps[k + 1].kind).toBe('number');
+    const k = T6.steps.findIndex((x: any) => x.kind === 'tile'); expect(T6.steps[k + 1].kind).toBe('expr'); expect(T6.steps[k + 2].kind).toBe('number');
   });
 
   it('onarım zorunlu: hatalı ustalık sonraki seviyeyi açmaz; onarım → yeni ölçülerle üretilmiş görev; doğru çözüm ustalık verir', () => {
@@ -228,7 +244,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       const L = R.LEVELS[li]; if (!INDEP.has(L.phase) || L.part === 'exam') continue;
       const S = fresh(4); S.unlocked = li; R.jumpTo(S, li);
       let g = 0;
-      while (R.step(S).kind !== 'number' && g++ < 300 && S.li === li) act(S, R.solve(S, 1)[0]);
+      while ((R.step(S).kind !== 'number' || S.reveal) && g++ < 300 && S.li === li) act(S, R.solve(S, 1)[0]);
       if (S.li !== li) continue;
       const st = R.step(S); const wrong = st.expect === '1' ? '2' : '1';
       for (const c of wrong) act(S, `key-${c}`); act(S, 'check');
@@ -263,11 +279,29 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     const lots = R.actions(S).filter((a: any) => a.id.startsWith('lot-')).map((a: any) => a.id);
     expect(lots.sort()).toEqual(['lot-12', 'lot-13', 'lot-14', 'lot-21', 'lot-22', 'lot-23']);
     expect(act(S, 'lot-0')).toBe(false); // merkezden uzak arsa açık değil
-    act(S, 'lot-13'); expect(S.town).toEqual([{ lot: 13, levelId: R.LEVELS[0].id, n: 0 }]); expect(S.li).toBe(1);
+    expect(act(S, 'bld-2')).toBe(true); act(S, 'lot-13'); expect(S.town).toEqual([{ lot: 13, levelId: R.LEVELS[0].id, n: 0, m: 2 }]);
+    expect(S.li).toBe(0); expect(act(S, 'town-go')).toBe(true); expect(S.li).toBe(1); // öğrenci binasını görür, sonra kendisi devam eder
     while (!S.placing && g++ < 600) act(S, R.solve(S, 1)[0]);
     const lots2 = R.actions(S).filter((a: any) => a.id.startsWith('lot-')).map((a: any) => a.id).sort();
     expect(lots2).toEqual(['lot-12', 'lot-14', 'lot-22', 'lot-4']);
     expect(JSON.parse(JSON.stringify(S)).town).toHaveLength(1); // kayıtla taşınır
+  });
+
+  it('işlem kurma: sıra farkı ve tekrarlı toplama kabul; rastlantıyla tutan sayı kabul edilmez', () => {
+    const st = { plot: 'p1', goal: 'area', extra: [], errors: {}, expect: '16' }; const P = { p1: { shape: 'rect', w: 8, h: 2 } };
+    const J = (ex: string[], s: any = st, p: any = P) => R.exprJudge({ w: {} }, s, p, ex).ok;
+    expect(J(['w', ':x', 'h'])).toBe(true); expect(J(['h', ':x', 'w'])).toBe(true); expect(J(['w', ':p', 'w'])).toBe(true);
+    const sq = { p1: { shape: 'rect', w: 2, h: 2 } }; expect(J(['w', ':p', 'h'], { ...st, expect: '4' }, sq)).toBe(false); // 2 + 2 = 2 × 2 rastlantı
+    const L = { p1: { shape: 'L', w: 8, h: 6, nw: 3, nh: 2 } }; expect(J(['w', ':x', 'h', ':m', 'nh', ':x', 'nw'], { ...st, expect: '42' }, L)).toBe(true);
+  });
+
+  it('onarım (üretilen) seviyelerinde ipucu metni var; eski kayıt ilerlemeyi korur', () => {
+    for (const L of R.LEVELS.filter((l: any) => l.part === 'learn')) {
+      const S = fresh(6); const li = R.LEVELS.indexOf(L); S.unlocked = li; S.retake[L.id] = 1; R.jumpTo(S, li);
+      for (let n = 0; n < 3; n++) { if (!act(S, 'hint')) break; expect(S.feedback.text, L.id).toBeTruthy(); }
+    }
+    const old: any = fresh(1); delete old.ver; old.unlocked = 5; old.li = 4; old.town = [{ lot: 13, levelId: R.LEVELS[0].id, n: 0 }];
+    const m = R.migrate(fresh(1), old); expect(m.unlocked).toBe(5); expect(m.li).toBe(4); expect(m.town).toHaveLength(1); expect(R.solve(m).length).toBeGreaterThan(100);
   });
 
   it('yardımlı doğru çözüm bağımsız başarı sayılmaz', () => {
@@ -283,7 +317,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     const li = R.LEVELS.findIndex((l: any) => l.part === 'master');
     const S = fresh(9); S.unlocked = li; R.jumpTo(S, li);
     let guard = 0;
-    while (R.step(S).kind !== 'number' && guard++ < 200) act(S, R.solve(S, 1)[0]);
+    while ((R.step(S).kind !== 'number' || S.reveal) && guard++ < 200) act(S, R.solve(S, 1)[0]);
     const T0 = R.task(S).id; const lid = R.LEVELS[li].id;
     for (const c of '1') act(S, `key-${c}`); act(S, 'check');
     while (S.li === li) act(S, R.solve(S, 1)[0]);

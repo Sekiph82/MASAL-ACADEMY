@@ -35,8 +35,11 @@
     } catch { /* ses yoksa sessiz devam */ }
   };
   // Tasarlanmış sesler (masal-sfx: assets/audio, kaynak manifestte); dosya yoksa osilatör yedeği
-  const audio = window.MasalAudio && window.AUDIO_MANIFEST && !FAST ? window.MasalAudio.create({ base: 'assets/audio/', manifest: window.AUDIO_MANIFEST, muted }) : null;
-  const snd = (name, fb) => { if (muted || FAST) return; if (audio) audio.play(name); else if (fb) fb(); };
+  const audio = window.MasalAudio && window.AUDIO_MANIFEST && !FAST ? window.MasalAudio.create({ base: 'assets/audio/', manifest: window.AUDIO_MANIFEST, muted, captionEl: $('caption') }) : null;
+  let capT = 0; const snd = (name, fb) => { if (audio) { $('caption').classList.add('show'); clearTimeout(capT); capT = setTimeout(() => $('caption').classList.remove('show'), 1600); } if (FAST) return; if (muted) { if (audio) audio.play(name); /* sessizken yalnız altyazı */ return; } if (audio) audio.play(name); else if (fb) fb(); };
+  const vols = { sfx: 1, music: 0.5, ambience: 0.5 }; // efekt / müzik / ortam ayrı ayrı (Ses ayarları); yalnız bu cihazda saklanır
+  try { Object.assign(vols, JSON.parse(localStorage.getItem('masal:G06-01-17:ses') || '{}')); } catch { /* özel mod */ }
+  if (audio) for (const [b, v] of Object.entries(vols)) audio.setVolume(b, v);
   const sfx = {
     ok: () => snd('correct', () => { tone(784, 0.12); tone(1046, 0.18, 'sine', 0.14, 0.09); }),
     warn: () => snd('try-again', () => tone(196, 0.22, 'triangle', 0.12)),
@@ -49,7 +52,7 @@
     stamp: () => snd('stamp'),
   };
   let ambOn = false;
-  const ambience = () => { if (!audio) return; const want = !muted && !reduced.matches; if (want !== ambOn) { audio.loop('ambience-town', want); ambOn = want; } };
+  const ambience = () => { if (!audio) return; const want = !muted && !reduced.matches; if (want !== ambOn) { audio.loop('ambience-town', want); audio.preload(['music-bass', 'music-tune']).then(() => { audio.loop('music-bass', ambOn); audio.loop('music-tune', ambOn); }); ambOn = want; } };
   window.addEventListener('pointerdown', () => ambience(), { once: true, passive: true });
   // Sesli okuma (Türkçe TTS): görev metni ve adım istemi; ses kapalıyken okumaz
   const speak = (text) => { try { if (muted || !('speechSynthesis' in window) || !text) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = 0.95; const v = speechSynthesis.getVoices().find((x) => /^tr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch { /* TTS yoksa sessiz */ } };
@@ -57,6 +60,14 @@
   const syncMute = () => { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.textContent = muted ? t('ui.soundOff') : t('ui.soundOn'); };
   muteBtn.addEventListener('click', () => { muted = !muted; syncMute(); if (audio) audio.setMuted(muted); if (muted && 'speechSynthesis' in window) speechSynthesis.cancel(); ambience(); });
   syncMute();
+  const sndDlg = $('sound');
+  for (const el of sndDlg.querySelectorAll('input[type=range]')) {
+    el.value = String(Math.round(vols[el.name] * 100));
+    el.addEventListener('input', () => { vols[el.name] = Number(el.value) / 100; if (audio) audio.setVolume(el.name, vols[el.name]); try { localStorage.setItem('masal:G06-01-17:ses', JSON.stringify(vols)); } catch { /* özel mod */ } });
+    el.addEventListener('change', () => { if (el.name === 'sfx') sfx.ok(); });
+  }
+  $('sound-close').addEventListener('click', () => sndDlg.close());
+  $('sound-open').addEventListener('click', () => sndDlg.showModal());
 
   // ------------------------------------------------------------ 3D ana görünüm (view3d.js), WebGL yoksa / ?view=2d → 2D yedek
   const V3 = { want: params.get('view') !== '2d', api: null, reason: '' };
@@ -113,41 +124,6 @@
     for (let y = step; y < sh.bh; y += step) out.push(...clip(sh, [-0.01, y], [sh.bw + 0.01, y]));
     return out;
   }
-  // Kesim seçeneği metni → çizgiler (metre). Çözülemeyen seçenek (ör. "Kesmeden 12 × 8") dünyada tabela olur.
-  function cutLines(text, p) {
-    const n = (s) => Number(s);
-    let m;
-    if ((m = text.match(/İki dikey kesim \((\d+) m ve (\d+) m\)/))) return [[[n(m[1]), 0], [n(m[1]), p.h]], [[n(m[2]), 0], [n(m[2]), p.h]]];
-    if ((m = text.match(/dikey kesim \((?:soldan )?(\d+) m\)/i))) return [[[n(m[1]), 0], [n(m[1]), p.h]]];
-    if ((m = text.match(/yatay kesim \(alttan (\d+) m\)/i))) return [[[0, p.h - n(m[1])], [p.w, p.h - n(m[1])]]];
-    if (/Ortadan dikey/.test(text)) return [[[p.w / 2, 0], [p.w / 2, p.h]]];
-    if (/Çapraz/.test(text)) return [[[0, p.h], [p.w - (p.nw || 0), 0]]];
-    return null;
-  }
-  // Kesimle oluşan parçalar (doğru seçenek): dikey/yatay çizgilere göre bölge
-  function piecesOf(lines, sh) {
-    const xs = lines.filter(([a, b]) => a[0] === b[0]).map(([a]) => a[0]).sort((a, b) => a - b);
-    const ys = lines.filter(([a, b]) => a[1] === b[1]).map(([a]) => a[1]).sort((a, b) => a - b);
-    const bx = [0, ...xs, sh.bw], by = [0, ...ys, sh.bh]; const out = [];
-    for (let i = 0; i + 1 < bx.length; i++) for (let j = 0; j + 1 < by.length; j++) {
-      const r = [bx[i], by[j], bx[i + 1], by[j + 1]];
-      const cells = []; // parçayı şeklin içinde kalan dikdörtgen hücre şeridine indir
-      const cr = clipRect(sh, r); if (cr || inside(sh.poly, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2)) out.push(cr || r);
-      void cells;
-    }
-    return out;
-  }
-  function clipRect(sh, r) { // dikdörtgenin şekil içindeki kısmı (çentik dışı) — L/U için
-    if (!sh.notch) return null;
-    const [a, b, c, d] = sh.notch; const [x0, y0, x1, y1] = r;
-    if (x0 >= a && x1 <= c && y0 >= b && y1 <= d) return null; // tamamen çentikte
-    if (x0 >= a && x1 <= c && y0 < d && y1 > d) return [x0, d, x1, y1];
-    // yatay kesim: parça çentiğin yüksekliği içindeyse çentik yanından kırpılır (yol parçaya katılmaz)
-    if (y0 >= b && y1 <= d && x0 < a && x1 > a && x1 <= c) return [x0, y0, a, y1];
-    if (y0 >= b && y1 <= d && x1 > c && x0 < c && x0 >= a) return [c, y0, x1, y1];
-    return null;
-  }
-
   // ------------------------------------------------------------ yerleşim (görev başına; dünya birimi)
   const OBJ = {
     gosteri_kalibi: { m: 'crateStrong', anim: 'drop', s: 1.1 }, yukseklik_kazigi: { m: 'flag', anim: 'plant', s: 1.2 }, atolye_kapisi: { m: 'door', anim: 'walk', s: 1.1 },
@@ -158,15 +134,17 @@
   };
   const SECTION = (lv) => (lv.content <= 6 ? 'A' : lv.content <= 12 ? 'B' : 'C');
   const layoutCache = new Map();
-  function layoutFor(T, rot = false) {
-    const ck = rot ? `${T.id}:rot` : T.id;
+  function layoutFor(T, rot = false, hid = null) {
+    const ck = `${T.id}${rot ? ':rot' : ''}${hid ? `:${hid}` : ''}`;
     if (layoutCache.has(ck)) return layoutCache.get(ck);
     const c = CT(T.id);
     // döndürülmüş parsel: kenarlar yer değiştirir (öğrencinin ⟳ eylemi dünyada gerçekten çevirir)
-    const ent = Object.entries(c.plots || {}).map(([id, p]) => [id, rot && p.shape === 'rect' ? { ...p, w: p.h, h: p.w } : p]);
+    const ent = Object.entries(c.plots || {}).map(([id, p]) => [id, rot && p.shape === 'rect' ? { ...p, w: p.h, h: p.w } : hid && p[hid] ? { ...p, [hid]: hid[0] === 'n' ? 2 : 3 } : p]);
     const karo = T.steps.find((s) => s.karo);
     const ladder = T.steps.find((s) => s.from && s.to) || (T.steps.some((s) => s.act === 'ladder') ? { from: 'm²', to: 'dm²' } : null);
-    let items = ent.map(([id, p]) => ({ id, p, sh: shapeOf(p) }));
+    const stretch = T.steps.find((x) => x.kind === 'stretch'); // uzatılacak parsel: en büyük hâline yer ayrılır
+    const room = (p) => { if (!stretch) return shapeOf(p); const [a, b] = [0, 1].map((k) => Math.max(stretch.from[k], stretch.to[k]) + 1); return { ...shapeOf(p), bw: a, bh: b }; };
+    let items = ent.map(([id, p]) => ({ id, p, sh: room(p) }));
     let kind = items.length ? 'plots' : karo ? 'karo' : ladder ? 'ladder' : T.steps.some((s) => s.kind === 'verdict') ? 'tower' : T.steps.some((s) => s.kind === 'sort') ? 'atlas' : 'desk';
     if (!items.length && karo) items = Array.from({ length: Math.min(4, karo.count) }, (_, k) => ({ id: `f${k}`, p: { shape: 'rect', w: karo.rows, h: karo.rows, unit: karo.small, frame: true, big: karo.big }, sh: shapeOf({ shape: 'rect', w: karo.rows, h: karo.rows }) }));
     const gap = 3; let x = 0; let maxH = 0;
@@ -174,133 +152,216 @@
     const totalW = Math.max(1, x - gap * Math.max(1, (items.at(-1)?.sh.bw || 12) / 12));
     const ext = Math.max(totalW, maxH * 1.25, 1);
     const scale = items.length ? Math.min(1.1, 12 / ext) : 1;
-    for (const it of items) { it.oy = (maxH - it.sh.bh) / 2; it.toW = (mx, my) => [(it.ox + mx - totalW / 2) * scale, (it.oy + my - maxH / 2) * scale]; }
+    for (const it of items) { it.scale = scale; it.oy = (maxH - it.sh.bh) / 2; it.toW = (mx, my) => [(it.ox + mx - totalW / 2) * scale, (it.oy + my - maxH / 2) * scale]; }
     const half = items.length ? { x: (totalW / 2) * scale, z: (maxH / 2) * scale } : kind === 'ladder' ? { x: 5.6, z: 1.6 } : { x: 3, z: 2.2 };
-    const L = { id: T.id, kind, items, scale, half, ladder, karo, context: c.context, transfer: c.context !== 'kasaba' };
+    const L = { id: ck, kind, items, scale, half, ladder, karo, context: c.context, transfer: c.context !== 'kasaba' };
     layoutCache.set(ck, L);
     return L;
   }
 
   // ------------------------------------------------------------ dünya modeli
   const COL = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', water: '#3e9ad6', frame: '#f4ead2', ghost: '#9fd36a' };
+  // Metinde yazmayan ölçü (ters problem): öğrenci bulana kadar dünyada "?" görünür; çizim yazılan/sürüklenen uzunluğu izler
+  function hiddenDim(T, S, p, c) {
+    const until = T.steps.findIndex((x) => x.kind === 'number' && x.act === 'order'); if (S.reveal || (until >= 0 && S.si >= until)) return null;
+    if (!T.steps.some((x) => x.act === 'resize' && x.kind === 'number') && !/diğer kenar|öbür kenar|eksik kenar/i.test(c.question)) return null;
+    return ['w', 'h', 'nw', 'nh', 'b'].find((k) => p[k] != null && !new RegExp(`(^|[^0-9])${p[k]}([^0-9]|$)`).test(c.question)) || null;
+  }
+  const surfaceOf = (c) => { const q = `${c.question || ''} ${c.title || ''}`; return /halı/i.test(q) ? 'carpet' : /parke/i.test(q) ? 'parquet' : /fayans|seramik|karo|taş/i.test(q) && !/çim/i.test(q) ? 'tiles' : 'grass'; };
+  // Biten parselin süsü: görevin anlattığı yere göre (maketler: Kenney CC0)
+  const DECOR = [[/otopark/i, ['van', 'truck', 'delivery']], [/pazar|market|manav|depo|liman|rıhtım|iskele/i, ['crate', 'barrel', 'crateStrong']], [/halı|parke|oda|sınıf|salon|mutfak|sera/i, ['planter', 'crate']], [/yol|kanal|cadde/i, ['construction-cone', 'light-square']], [/./, ['tree-small', 'planter', 'tree-large']]];
+  function decorate(M, it, sh, c) {
+    const q = `${c.title} ${c.question}`; const set = DECOR.find(([re]) => re.test(q))[1]; const pts = [];
+    const step = Math.max(1.5, Math.sqrt((sh.bw * sh.bh) / 14));
+    for (let y = step * 0.6; y < sh.bh - 0.3; y += step) for (let x = step * 0.6; x < sh.bw - 0.3; x += step) {
+      const ok = [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].every(([a, b]) => inside(sh.poly, x + a, y + b) && !(sh.hole && inside(sh.hole, x + a, y + b)));
+      if (ok) pts.push([x, y]);
+    }
+    const n = Math.min(7, pts.length);
+    for (let k = 0; k < n; k++) { const [x, y] = pts[Math.floor((k + 0.5) * (pts.length / n))]; M.props.push({ key: `deco:${it.id}:${k}`, model: set[k % set.length], pos: it.toW(x, y), s: Math.max(0.55, Math.min(1, it.scale * step * 0.5)), state: 'idle', text: null, rise: 150 + k * 170 }); }
+  }
+  let townView = false; // "Kasabam" düğmesi: yalnız görünüm
+  const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   function worldModel(S) {
     const lv = R.level(S);
-    const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
+    const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], handles: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
+    if (S.placing || S.parade || townView) { M.exam = false; return townModel(S, M); }
     if (S.done || M.exam) return M;
-    if (S.placing) return townModel(S, M);
-    const T = R.task(S); const st = R.step(S); const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate)); const c = CT(T.id);
-    M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer;
-    const before = T.steps.slice(0, S.si);
-    const e = S.lastError?.code || null;
-    const ids = new Set(K.api.legalActions().map((a) => a.id));
+    const T = R.task(S); const st = R.step(S); const c = CT(T.id); const open = S.reveal;
+    // bilinmeyen kenar henüz aranmıyorsa parsel yer tutucu boyda çizilir (gerçek uzunluk çerçeveden de okunmaz)
+    const pp = Object.values(c.plots || {}); const ask = pp.length === 1 && pp[0].shape === 'rect' && !(st.kind === 'number' && st.act === 'resize') ? hiddenDim(T, S, pp[0], c) : null;
+    const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate), ask);
+    M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer; M.surface = surfaceOf(c);
+    const before = open ? T.steps : T.steps.slice(0, S.si);
+    const e = open ? null : S.lastError?.code || null;
+    const legalIds = new Set(K.api.legalActions().map((a) => a.id));
     const W = (it, mx, my) => it.toW(mx, my);
     const P = (it, pts) => pts.map(([x, y]) => W(it, x, y));
+    const rc = ([x0, y0, x1, y1]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
     const reg = (it, pts, state, o = {}) => M.regions.push({ poly: P(it, pts), holes: o.holes ? o.holes.map((h) => P(it, h)) : [], state, lift: o.lift || 0, key: o.key || `${it.id}:${state}`, drop: !!o.drop, water: state === 'water' });
     const label = (text, xzy, cls = '') => M.labels.push({ text, pos: [xzy[0], xzy[2], xzy[1]], cls }); // W() → [x,z]; + y
-    const label3 = (text, pos, cls = '') => M.labels.push({ text, pos, cls }); // [x,y,z]
-    const btn = (action, text, pos, cls, extra = {}) => { if (ids.has(action)) M.buttons.push({ action, text, pos, cls, ...extra }); };
-    const doneKinds = new Set(before.map((s) => s.kind));
-    const filled = before.some((s) => s.kind === 'number' && s.act !== 'ladder' && !s.karo) || before.some((s) => s.kind === 'tile');
-    const cutDone = before.find((s) => s.cut);
-    const sheared = before.some((s) => s.shear); const twinned = before.some((s) => s.kind === 'twin');
+    const label3 = (text, pos, cls = '', more = {}) => M.labels.push({ text, pos, cls, ...more }); // [x,y,z]
+    const btn = (action, text, pos, cls, extra = {}) => { if (legalIds.has(action)) M.buttons.push({ action, text, pos, cls, ...extra }); };
+    // Sürüklenen tutamaç: track = 1 birimlik duraklar; ok düğmeleri aynı işi dokunarak yapar
+    const handle = (h) => { M.handles.push(h); const i = M.handles.length - 1; if (h.text) M.grips = (M.grips || []).concat([{ i, pos: h.pos, text: h.text, aria: h.aria }]); if (h.arrows) { btn(h.less, h.arrows[0], h.pos, 'nudge', { h: i, side: -1, aria: t('ui.less') }); btn(h.more, h.arrows[1], h.pos, 'nudge', { h: i, side: 1, aria: t('ui.more') }); } return i; };
+    const filled = open || before.some((s) => s.kind === 'number' && s.act !== 'ladder' && s.act !== 'resize' && !s.karo) || before.some((s) => s.kind === 'tile');
+    const sheared = before.some((s) => s.kind === 'shear'); const twinned = before.some((s) => s.kind === 'twin');
+    const cuts = S.cutMade && S.cutMade.tid === T.id ? S.cutMade.cuts : null;
+    const toks = !open && st.kind === 'expr' ? new Map(R.exprTokens(S, st, c.plots).map((q) => [q.id, q])) : null;
+    // çoklu seçimde zemini kaplayan ölçüler parselin kenarında, ötekiler kendi nesnesinin yanında durur
+    const edgeTag = {}; const looseTags = [];
+    if (!open && st.kind === 'multi' && L.items.length === 1 && L.items[0].p.shape === 'rect' && !st.claim) {
+      const p = L.items[0].p;
+      for (const o of st.options) { const v = Number((o.text.match(/\d+/) || [])[0]); const k = /çit|ağaç|tente|tezg|kaydırak|tavan|pencere|fıskiye|boy|sayı/i.test(o.text) ? null : v === p.w && !edgeTag.w ? 'w' : v === p.h && !edgeTag.h ? 'h' : null; if (k) edgeTag[k] = o; else looseTags.push(o); }
+    }
 
     // -------- merkez: parseller / karo çerçeveleri
     for (const it of L.items) {
-      const sh = it.sh; const p = it.p;
-      const base = { holes: sh.hole ? [sh.hole] : [] };
-      // Ters Parsel: bilinmeyen kenar gizli; parsel yalnız yazılan uzunluk kadar uzar (gerçek ölçü görünmez)
-      const rz = st.kind === 'number' && st.act === 'resize' && L.items.length === 1 && p.shape === 'rect' ? (Number(st.expect) === p.h ? 'h' : Number(st.expect) === p.w ? 'w' : null) : null;
-      if (rz) {
-        const v = Math.min(Number(S.w.value) || 0, 40); const known = rz === 'h' ? p.w : p.h;
-        const tw = rz === 'h' ? p.w : Math.max(v, 0.4), th = rz === 'h' ? Math.max(v, 0.4) : p.h; const tsh = shapeOf({ shape: 'rect', w: tw, h: th });
-        reg(it, tsh.poly, e === 'E_INVERSE' ? 'warn' : v ? 'a' : 'soil', { key: `${it.id}:resize` });
-        if (v) M.grid = (M.grid || []).concat(gridLines(tsh).map(([a, b]) => [...W(it, ...a), ...W(it, ...b)]));
-        label(rz === 'w' ? `${v || '?'} m` : `${p.w} ${p.unit}`, [...W(it, tw / 2, th + 0.7), 0.2], rz === 'w' ? 'order' : '');
-        label(rz === 'h' ? `${v || '?'} m` : `${p.h} ${p.unit}`, [...W(it, -0.9, th / 2), 0.2], rz === 'h' ? 'order' : '');
-        label(t('ui.areaFixed', { a: R.plotArea(p), k: known }), [...W(it, tw / 2, -1.0), 0.4], 'order');
-        const edge = rz === 'h' ? W(it, p.w + 1.0, th) : W(it, tw, p.h + 1.4);
-        btn('nudge-up', '＋', [edge[0] + 1.3, 0.3, edge[1]], 'nudge'); btn('nudge-down', '－', [edge[0] - 1.3, 0.3, edge[1]], 'nudge');
-        continue;
-      }
-      reg(it, sh.poly, p.frame ? 'frame' : 'soil', { ...base, key: `${it.id}:base` });
+      const p0 = ask ? pp[0] : it.p; const u = p0.unit; const hid = p0.frame ? null : hiddenDim(T, S, p0, c);
+      const typed = hid && !open && st.kind === 'number' && st.act === 'resize' ? Math.min(Number(S.w.value) || 0, hid === 'nh' ? p0.h - 1 : hid === 'nw' ? p0.w - 1 : 40) : 0;
+      let p = hid ? { ...p0, [hid]: typed || (hid[0] === 'n' ? 2 : 3) } : p0;
+      const dim = !open && st.kind === 'stretch' ? S.w.dim : S.stretched && S.stretched.tid === T.id ? S.stretched.dim : null;
+      if (dim) p = p.shape === 'rect' ? { ...p, w: dim[0], h: dim[1] } : { ...p, b: dim[0], h: dim[1], s: undefined };
+      const sh = shapeOf(p); it.vp = p; it.vsh = sh;
+      const holes = sh.hole ? [sh.hole] : [];
+      const val = (k) => (k === hid ? (typed ? `${typed} ${u}` : `? ${u}`) : `${p[k]} ${u}`);
+      // ölçü etiketi; işlem kurarken aynı etiket dokunulur parçadır
+      const dimAt = (id, text, x, y, cls = '') => {
+        const q = W(it, x, y);
+        if (toks) { if (toks.has(id)) btn(`tok-${id}`, text, [q[0], 0.25, q[1]], `tok-btn ${cls}`, { aria: t('ui.tok', { x: text }) }); else if (!st.pieces) label(text, [...q, 0.2], cls); return; }
+        const tag = edgeTag[id];
+        if (tag) { btn(`tog-${tag.id}`, tag.text, [q[0], 0.25, q[1]], `tok-btn${S.w.sel.includes(tag.id) ? ' on' : ''}`); return; }
+        label(text, [...q, 0.2], id === hid ? 'order' : cls);
+      };
+      const cutShape = !open && ((st.kind === 'shear' && S.w.cutDone) || sheared) && p.shape === 'para';
+      if (!cutShape) reg(it, sh.poly, p.frame ? 'frame' : hid && !typed ? 'ghost' : 'soil', { holes, key: `${it.id}:base` });
       if (sh.hole) reg(it, sh.hole, 'water', { key: `${it.id}:water` });
       // çentik = parselden alınmış yol parçası: asfalt olarak görünür (metindeki "yol olmuş" dünyada da var)
-      if (sh.notch && !p.frame) { const [a, b2, c2, d] = sh.notch; reg(it, [[a, b2], [c2, b2], [c2, d], [a, d]], 'road', { key: `${it.id}:notch` }); }
-      M.grid = (M.grid || []).concat(gridLines(sh).map(([a, b]) => [...W(it, ...a), ...W(it, ...b)]));
-      // ölçü etiketleri
-      const u = p.frame ? (p.unit === 'dm' ? '1 dm' : `1 ${p.unit}`) : null;
-      if (p.frame) { label(`1 ${p.big}`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.2]); label(`1 ${p.big}`, [...W(it, -0.9, sh.bh / 2), 0.2]); label(t('ui.smallTile', { u }), [...W(it, 0.5, -0.8), 0.2], 'in'); }
-      else if (p.shape === 'para') { label(`${p.b} ${p.unit}`, [...W(it, p.b / 2, p.h + 0.6), 0.2]); label(`${p.s} ${p.unit}`, [...W(it, sh.o / 2 - 0.6, p.h / 2), 0.2], 'slant'); if (doneKinds.has('choice') || st.kind !== 'choice' || !st.obj) M.stakes.push({ from: W(it, sh.o, 0), to: W(it, sh.o, p.h), state: 'height' }), label(`${p.h} ${p.unit}`, [...W(it, sh.o + 0.7, p.h / 2), 0.2], 'h'); }
-      else if (p.shape === 'tri') { label(`${p.b} ${p.unit}`, [...W(it, p.b / 2, p.h + 0.6), 0.2]); M.stakes.push({ from: W(it, sh.apex, 0), to: W(it, sh.apex, p.h), state: 'height' }); label(`${p.h} ${p.unit}`, [...W(it, sh.apex + 0.7, p.h * 0.55), 0.2], 'h'); if (Array.isArray(p.s)) { label(`${p.s[0]} ${p.unit}`, [...W(it, sh.apex / 2 - 0.7, p.h / 2), 0.2], 'slant'); label(`${p.s[1]} ${p.unit}`, [...W(it, (sh.apex + p.b) / 2 + 0.7, p.h / 2), 0.2], 'slant'); } }
-      else {
-        label(`${p.w} ${p.unit}`, [...W(it, sh.bw / 2, sh.bh + 0.7), 0.2]);
-        label(`${p.h} ${p.unit}`, [...W(it, -0.9, sh.bh / 2), 0.2]);
-        if (sh.notch) { const [a, b2, c2, d] = sh.notch; label(`${c2 - a} ${p.unit}`, [...W(it, (a + c2) / 2, d - 0.55), 0.2], 'in'); label(`${d - b2} ${p.unit}`, [...W(it, a - 0.5, d / 2), 0.2], 'in'); }
-        if (sh.hole) { const [[hx, hy], [hx2], , [, hy2]] = sh.hole; label(`${hx2 - hx} ${p.unit}`, [...W(it, (hx + hx2) / 2, hy2 + 0.45), 0.2], 'in'); label(`${hy2 - hy} ${p.unit}`, [...W(it, hx - 0.55, (hy + hy2) / 2), 0.2], 'in'); }
+      if (sh.notch && !p.frame) reg(it, rc(sh.notch), 'road', { key: `${it.id}:notch` });
+      const bufe = !p.frame && sh.hole && c.question.match(/(\d+) m × (\d+) m büfe/); if (bufe) { const [bw, bh] = [Number(bufe[1]), Number(bufe[2])]; const x0 = p.w - 1 - bw; reg(it, rc([x0, 2, x0 + bw, 2 + bh]), 'frame', { lift: 0.12, key: `${it.id}:bufe` }); label(`büfe ${bw} × ${bh} m`, [...W(it, x0 + bw / 2, 2 + bh / 2), 0.4], 'in'); }
+      if (!cutShape) M.grid = (M.grid || []).concat(gridLines(sh).map(([a, b]) => [...W(it, ...a), ...W(it, ...b)]));
+      // ölçüler
+      if (open) { /* açılışta ölçü kalabalığı yok; alan etiketi yeter */ }
+      else if (p.frame) { label(`1 ${p.big}`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.2]); label(`1 ${p.big}`, [...W(it, -0.9, sh.bh / 2), 0.2]); label(t('ui.smallTile', { u: `1 ${u}` }), [...W(it, 0.5, -0.8), 0.2], 'in'); }
+      else if (p.shape === 'para') {
+        dimAt('b', val('b'), (sheared ? sh.o : 0) + p.b / 2, p.h + 0.7);
+        if (!sheared && !S.w.cutDone) dimAt('s', val('s'), sh.o / 2 - 0.7, p.h * 0.42, 'slant'); else if (toks) dimAt('s', val('s'), sh.o + p.b + 1.5, p.h * 0.2, 'slant');
+        const footStep = T.steps.findIndex((x) => x.kind === 'foot'); const showH = footStep < 0 || S.si > footStep;
+        if (st.kind !== 'foot' && st.kind !== 'shear') M.stakes.push({ from: W(it, sh.o, 0), to: W(it, sh.o, p.h), state: 'height' });
+        dimAt('h', showH || st.kind === 'foot' ? val('h') : val('h'), st.kind === 'foot' || st.kind === 'shear' ? sh.o + p.b + 0.9 : sh.o + 0.8, st.kind === 'foot' || st.kind === 'shear' ? p.h * 0.25 : p.h / 2, 'h');
+      } else if (p.shape === 'tri') {
+        dimAt('b', val('b'), hid || st.kind === 'stretch' ? p.b * 0.86 : p.b / 2, p.h + 0.7);
+        if (st.kind !== 'foot') { M.stakes.push({ from: W(it, sh.apex, 0), to: W(it, sh.apex, p.h), state: 'height' }); dimAt('h', val('h'), sh.apex + 0.7, p.h * 0.6, 'h'); } else label(t('ui.heightIs', { h: p.h, u }), [...W(it, sh.apex, -0.8), 0.3], 'h');
+        if (Array.isArray(p.s)) { dimAt('s0', `${p.s[0]} ${u}`, sh.apex / 2 - 0.9, p.h * 0.4, 'slant'); dimAt('s1', `${p.s[1]} ${u}`, (sh.apex + p.b) / 2 + 1.0, p.h * 0.4, 'slant'); }
+      } else if (toks && st.pieces) {
+        R.cutPieces(p, cuts || [{ dir: 'h', at: p.nh }]).forEach((q, k) => { const cx = (q[0] + q[2]) / 2, cy = (q[1] + q[3]) / 2;
+          reg(it, rc(q), k % 2 ? 'b' : 'a', { lift: 0.02, key: `${it.id}:piece${k}` });
+          dimAt(`p${k}w`, `${q[2] - q[0]} ${u}`, cx, q[3] >= p.h ? q[3] + 0.7 : q[1] - 0.6); dimAt(`p${k}h`, `${q[3] - q[1]} ${u}`, q[0] <= 0 ? -0.9 : q[2] >= p.w ? q[2] + 0.9 : q[2], cy, 'h'); });
+      } else if (toks && st.goal === 'side') {
+        dimAt('A', t('ui.areaTok', { a: R.plotArea(p0) }), sh.bw / 2, sh.bh / 2, 'big'); const k = st.known === 'h' ? 'h' : 'w';
+        const q = k === 'w' ? [sh.bw / 2, sh.bh + 0.7] : [-0.9, sh.bh / 2]; dimAt('k', val(st.known), ...q); const qh = k === 'w' ? [-0.9, sh.bh / 2] : [sh.bw / 2, sh.bh + 0.7]; label(`? ${u}`, [...W(it, ...qh), 0.2], 'order');
+      } else {
+        dimAt('w', val('w'), sh.bw / 2, st.kind === 'stretch' ? -0.7 : sh.bh + 0.7); dimAt('h', val('h'), -0.9, sh.bh / 2);
+        if (sh.notch) { const [a, b2, c2, d] = sh.notch; dimAt('nw', val('nw'), (a + c2) / 2, b2 - 0.6, 'in'); dimAt('nh', val('nh'), c2 >= p.w ? c2 + 0.9 : (a + c2) / 2, d / 2, 'in'); }
+        if (sh.hole) { const [[hx, hy], [hx2], , [, hy2]] = sh.hole; dimAt('nw', val('nw'), (hx + hx2) / 2, hy2 + 0.45, 'in'); dimAt('nh', val('nh'), hx - 0.55, (hy + hy2) / 2, 'in'); }
+        if (hid && !open) label(t('ui.areaKnown', { a: R.plotArea(p0) }), [...W(it, sh.bw / 2, sh.notch || sh.bh < 2 ? -1.6 : -1.0), 0.4], 'order');
       }
       // tamamlanmış adımların kalıcı etkisi
-      if (twinned && p.shape === 'tri') reg(it, [[sh.apex, 0], [p.b + sh.apex, 0], [p.b, p.h]], 'b', { lift: 0.02, key: `${it.id}:twin`, drop: true });
-      if (sheared && p.shape === 'para') { reg(it, [[sh.o, 0], [sh.o + p.b, 0], [sh.o + p.b, p.h], [sh.o, p.h]], 'a', { lift: 0.03, key: `${it.id}:rect`, drop: true }); }
-      if (cutDone && !filled) { const opt = cutDone.options.find((o) => o.correct); const cm = S.cutMade && S.cutMade.tid === T.id ? S.cutMade : null; const ln = cm ? [cm.dir === 'v' ? [[cm.at, 0], [cm.at, p.h]] : [[0, cm.at], [p.w, cm.at]]] : cutLines(opt.text, p); if (ln) piecesOf(ln, sh).forEach((r, k) => reg(it, [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]], k % 2 ? 'b' : 'a', { lift: 0.02, key: `${it.id}:piece${k}` })); }
-      if (filled && !p.frame) reg(it, sh.poly, 'grass', { holes: sh.hole ? [sh.hole] : [], lift: 0.05, key: `${it.id}:grass`, drop: true });
+      if (twinned && !open && p.shape === 'tri') reg(it, [[sh.apex, 0], [p.b + sh.apex, 0], [p.b, p.h]], 'b', { lift: 0.02, key: `${it.id}:twin`, drop: true });
+      if (sheared && !open && p.shape === 'para') { reg(it, [[sh.o, 0], [sh.o + p.b, 0], [p.b, p.h], [sh.o, p.h]], 'a', { lift: 0.03, key: `${it.id}:trap` }); reg(it, [[p.b, p.h], [sh.o + p.b, 0], [sh.o + p.b, p.h]], 'b', { lift: 0.03, key: `${it.id}:moved` }); }
+      if (cuts && !filled && !(toks && st.pieces)) R.cutPieces(p, cuts).forEach((q, k) => reg(it, rc(q), k % 2 ? 'b' : 'a', { lift: 0.02, key: `${it.id}:piece${k}` }));
+      if (filled && !p.frame) reg(it, sh.poly, 'grass', { holes, lift: 0.05, key: `${it.id}:grass`, drop: true });
+      if (dim && !open) { // eski parselin sınırı: kaç kopyanın sığdığı görülür
+        const f = T.steps.find((x) => x.kind === 'stretch').from; const line = (a, b) => M.tapes.push({ a: W(it, ...a), b: W(it, ...b), state: 'idle', action: null });
+        if (p.shape === 'rect') { for (let x = f[0]; x < dim[0]; x += f[0]) line([x, 0], [x, dim[1]]); for (let y = f[1]; y < dim[1]; y += f[1]) line([0, y], [dim[0], y]); }
+      }
+      if (open) { decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.4], 'order big'); }
     }
-    const it0 = L.items[0];
+    const it0 = L.items[0]; const sh0 = it0 && it0.vsh, p0 = it0 && it0.vp;
+    if (open) {
+      if (!it0 && L.kind === 'ladder') ladderModel(M, L, { from: L.ladder.from, to: L.ladder.to, value: L.ladder.value }, '', null, true);
+      if (!it0 && L.kind !== 'ladder') { M.tower = true; ['tree-small', 'light-square', 'flag', 'light-square', 'tree-small'].forEach((m, k) => M.props.push({ key: `deco:${k}`, model: m, pos: [-3.2 + k * 1.6, 0], s: m === 'flag' ? 1.8 : 1.3, state: 'idle', text: null, rise: 100 + k * 150 })); }
+      M.party = `${T.id}:${S.served}`;
+      btn('next-plot', t(S.ti + 1 < S.tasks[lv.id].length ? 'ui.nextPlot' : 'ui.nextTown'), [0, 0.3, L.half.z + 2.3], 'row-btn');
+    }
     // -------- adım
     // nesneler parselin önünde bir sıra (kameraya yakın, kartlar okunur); 4'ten çoksa iki sıra
     // tek sıra: kartlar alt alta binmez (fitCards genişliği paylaştırır)
     const yard = (n, k) => { const sp = n > 3 ? 3.8 : 4.4; return [-((n - 1) * sp) / 2 + k * sp, L.half.z + 2.4]; };
-    const cardY = 1.9;
-    if (st.kind === 'tile') {
+    if (open) { /* açılış */ }
+    else if (st.kind === 'tile') {
       M.tapRow = S.w.rows; M.counting = true;
-      for (const it of L.items) for (let r = 0; r < S.w.rows; r++) reg(it, [[0, r], [it.sh.bw, r], [it.sh.bw, r + 1], [0, r + 1]], 'grass', { lift: 0.05, key: `${it.id}:row${r}`, drop: true });
-      if (it0) { const pos = W(it0, it0.sh.bw / 2, S.w.rows + 0.5); btn('lay-row', t(st.karo ? 'ui.layTiles' : 'ui.layRow'), [pos[0], 0.3, pos[1]], 'row-btn', { prompt: S.served ? '' : (S.w.rows === (st.pre || 0) ? 'lay-row' : 'lay') }); }
-      if (it0 && S.w.rows) label(t('ui.counter', { r: S.w.rows, c: st.perRow, a: S.w.rows * st.perRow }), [...W(it0, it0.sh.bw / 2, -0.9), 0.4], 'order');
+      for (const it of L.items) for (let q = 0; q < S.w.rows; q++) reg(it, rc([0, q, it.sh.bw, q + 1]), 'grass', { lift: 0.05, key: `${it.id}:row${q}`, drop: true });
+      if (it0) {
+        const at = (k) => { const q = W(it0, sh0.bw / 2, k + 0.5); return [q[0], 0.3, q[1]]; };
+        const track = []; for (let k = S.w.rows + 1; k <= st.rows; k++) track.push({ k, pos: at(k) }); track.push({ k: S.w.rows, pos: at(S.w.rows) });
+        const i = handle({ cur: S.w.rows, more: 'lay-row', track, pos: at(S.w.rows) });
+        btn('lay-row', t(`ui.lay.${st.karo ? 'tiles' : M.surface}`), at(S.w.rows), 'row-btn drag-handle', { dh: i, prompt: S.served ? '' : (S.w.rows === (st.pre || 0) ? 'lay-row' : 'lay') });
+        if (S.w.rows) label(t('ui.counter', { r: S.w.rows, c: st.perRow, a: S.w.rows * st.perRow }), [...W(it0, sh0.bw / 2, -0.9), 0.4], 'order');
+      }
+    } else if (st.kind === 'expr') {
+      const txt = R.exprText(S.w.ex, [...toks.values()]);
+      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw / 2, sh0.notch ? -1.9 : -1.3), 0.7], `order big${e ? ' bad' : ''}`);
+      [...toks.values()].filter((q) => q.name).forEach((q, k) => M.props.push({ key: `${T.id}:x${k}`, model: propFor(q.name), pos: [L.half.x + 2.6, -1.4 + k * 2.9], s: 1.1, state: 'idle', action: `tok-${q.id}`, text: `${q.name} ${q.v} m`, card: 'small', anim: 'none' }));
+    } else if (st.kind === 'number' && st.rotate && !S.w.rot) {
+      const q = W(it0, p0.w / 2, p0.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.4, q[1]], 'row-btn', { aria: t('ui.rotate') });
     } else if (st.kind === 'number') {
       M.counting = !!it0 && st.act !== 'ladder';
-      const v = S.w.value;
-      if (st.karo && it0) for (const it of L.items) reg(it, it.sh.poly, e === 'E_UNIT_LENGTH' ? 'soil' : 'grass', { lift: 0.05, key: `${it.id}:full` });
-      if (st.karo && e === 'E_UNIT_LENGTH' && it0) reg(it0, [[0, 0], [it0.sh.bw, 0], [it0.sh.bw, 1], [0, 1]], 'warn', { lift: 0.06, key: 'e:row' });
+      const v = S.w.value; const hid = it0 && !it0.p.frame ? hiddenDim(T, S, it0.p, c) : null;
+      if (st.karo && it0) for (const it of L.items) reg(it, it.sh.poly, e === 'E_UNIT_LENGTH' ? 'soil' : 'tiles', { lift: 0.05, key: `${it.id}:full` });
+      if (st.karo && e === 'E_UNIT_LENGTH' && it0) reg(it0, rc([0, 0, it0.sh.bw, 1]), 'warn', { lift: 0.06, key: 'e:row' });
       if (L.ladder && (st.act === 'ladder' || st.from)) ladderModel(M, L, st, v, e);
       else if (st.act === 'crate' && it0) crateModel(M, L, st, v, e, it0);
-      else if (it0 && !st.karo && st.act !== 'resize') label(v ? t('ui.orderVal', { v, u: st.to || '' }) : t('ui.orderEmpty'), [...W(it0, it0.sh.bw / 2, -1.2), 0.6], 'order big');
+      else if (st.act === 'resize' && hid) { // kazık: bilinmeyen kenar sürüklenerek uzar
+        const lim = hid === 'nh' ? it0.p.h - 1 : hid === 'nw' ? it0.p.w - 1 : 24; const cur = Number(v) || 0;
+        const at = (k) => { const q = { h: () => [p0.shape === 'tri' ? sh0.apex : p0.w / 2, k || 3], w: () => [k || 3, p0.h / 2], b: () => [k || 3, p0.h], nh: () => [(sh0.notch[0] + sh0.notch[2]) / 2, k || 2], nw: () => [p0.w - (k || 2), p0.nh / 2] }[hid](); const z = W(it0, ...q); return [z[0], 0.3, z[1]]; };
+        const track = []; for (let k = 1; k <= lim; k++) track.push({ k, pos: at(k) });
+        handle({ cur, less: 'nudge-down', more: 'nudge-up', track, pos: at(cur), text: hid === 'w' || hid === 'b' || hid === 'nw' ? '⇔' : '⇕', arrows: ['－', '＋'], aria: t('ui.gripEdge') });
+      } else if (it0 && !st.karo) label(v ? t('ui.orderVal', { v, u: st.to || (st.act === 'order' || st.rotate ? `${it0.p.unit}²` : '') }) : t('ui.orderEmpty'), [...W(it0, sh0.bw / 2, -1.3), 0.6], 'order big');
     } else if (st.kind === 'choice' && st.drag && it0) {
       // Kesim Bandı: tek şerit; tutamaç kenar boyunca 1 m ızgaraya oturarak sürüklenir, uzunluk okunur; ✂ ile kesilir
-      const sh = it0.sh; const p = it0.p; const c = S.w.cut; const bad = e === 'E_BAD_CUT' || !!e;
+      const p = p0; const q0 = S.w.cut; const bad = !!e;
       const line = (dir, at) => (dir === 'v' ? [[at, 0], [at, p.h]] : [[0, at], [p.w, at]]);
-      for (const [a2, b2] of clip(sh, ...line(c.dir, c.at))) M.tapes.push({ a: W(it0, ...a2), b: W(it0, ...b2), state: bad ? 'bad' : 'hot', action: null });
-      const hp = c.dir === 'v' ? W(it0, c.at, p.h + 0.9) : W(it0, p.w + 1.0, c.at);
-      const max = (c.dir === 'v' ? p.w : p.h) - 1;
-      const track = []; for (let k = 1; k <= max; k++) { const q = c.dir === 'v' ? W(it0, k, p.h + 0.9) : W(it0, p.w + 1.0, k); track.push({ k, pos: [q[0], 0.3, q[1]] }); }
-      M.drag = { less: 'cut-less', more: 'cut-more', cur: c.at, track };
-      btn('cut-go', '✂', [hp[0], 0.3, hp[1]], `cut-btn drag-handle${bad ? ' bad' : ''}`, { aria: t('ui.cutGo'), tag: c.dir === 'v' ? t('ui.cutFromLeft', { n: c.at }) : t('ui.cutFromBottom', { n: p.h - c.at }) });
-      const st2 = c.dir === 'v' ? [W(it0, c.at - 1.5, p.h + 1.9), W(it0, c.at + 1.5, p.h + 1.9)] : [W(it0, p.w + 2.4, c.at + 1.3), W(it0, p.w + 2.4, c.at - 1.3)]; // oklar tutamacın hemen yanında
-      btn('cut-less', c.dir === 'v' ? '◀' : '▲', [st2[0][0], 0.3, st2[0][1]], 'nudge', { aria: t('ui.cutLess') });
-      btn('cut-more', c.dir === 'v' ? '▶' : '▼', [st2[1][0], 0.3, st2[1][1]], 'nudge', { aria: t('ui.cutMore') });
+      for (const q of S.w.cuts || []) for (const [a2, b2] of clip(sh0, ...line(q.dir, q.at))) M.tapes.push({ a: W(it0, ...a2), b: W(it0, ...b2), state: 'on', action: null });
+      for (const [a2, b2] of clip(sh0, ...line(q0.dir, q0.at))) M.tapes.push({ a: W(it0, ...a2), b: W(it0, ...b2), state: bad ? 'bad' : 'idle', action: null });
+      const at = (k) => { const q = q0.dir === 'v' ? W(it0, k, p.h + 0.9) : W(it0, p.w + 1.0, k); return [q[0], 0.3, q[1]]; };
+      const track = []; for (let k = 1; k <= (q0.dir === 'v' ? p.w : p.h) - 1; k++) track.push({ k, pos: at(k) });
+      const i = handle({ less: 'cut-less', more: 'cut-more', cur: q0.at, track, pos: at(q0.at), vert: q0.dir === 'h', arrows: q0.dir === 'v' ? ['◀', '▶'] : ['▲', '▼'] });
+      btn('cut-go', '✂', at(q0.at), `cut-btn drag-handle${bad ? ' bad' : ''}`, { dh: i, aria: t('ui.cutGo'), tag: q0.dir === 'v' ? t('ui.cutFromLeft', { n: q0.at }) : t('ui.cutFromBottom', { n: p.h - q0.at }) });
       const tp = W(it0, -1.6, -0.6); btn('cut-turn', t('ui.cutTurn'), [tp[0], 0.3, tp[1]], 'sign small', { aria: t('ui.cutTurn') });
-    } else if (st.kind === 'choice' && st.rotate && !S.w.rot && it0) {
-      const q = W(it0, it0.p.w + 1.2, it0.p.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.3, q[1]], 'sign small', { aria: t('ui.rotate') });
-    } else if (st.kind === 'choice' && st.cut && it0) {
-      const sh = it0.sh; const opts = st.options; let k = 0; const usedH = [];
-      for (const o of opts) {
-        const ln = cutLines(o.text, it0.p); const off = S.w.off.includes(o.id);
-        if (!ln) { M.props.push({ key: `${T.id}:${o.id}`, model: 'sign', pos: yard(opts.filter((x) => !cutLines(x.text, it0.p)).length, k++), s: 1.2, state: off ? 'bad' : 'idle', action: `pick-${o.id}`, text: o.text, anim: 'light' }); continue; }
-        const segs = ln.flatMap(([a, b]) => clip(sh, a, b));
-        for (const [a, b] of segs) M.tapes.push({ a: W(it0, ...a), b: W(it0, ...b), state: off ? 'bad' : 'idle', action: off ? null : `pick-${o.id}` });
-        const pts = segs.flat(); const lo = pts.reduce((m, q) => (q[1] > m[1] ? q : m)), hi = pts.reduce((m, q) => (q[1] < m[1] ? q : m));
-        const cand = [W(it0, lo[0], lo[1]), W(it0, hi[0], hi[1] - 0.2)]; // önce kameraya yakın uç; çakışırsa öbür uç (tutamaçlar üst üste binmez)
-        const hp = cand.find((c) => !usedH.some((u) => Math.hypot(u[0] - c[0], u[1] - c[1]) < 1.6)) || cand[0]; usedH.push(hp);
-        btn(`pick-${o.id}`, '✂', [hp[0], 0.3, hp[1] + 0.35], `cut-btn${off ? ' bad' : ''}`, { aria: o.text, tag: o.text.replace(/\s*\(.*\)/, '').length > 22 ? o.text : o.text });
-      }
-    } else if (st.kind === 'choice' && st.shear && it0) {
-      const sh = it0.sh; const p = it0.p;
-      M.stakes.push({ from: W(it0, 0, p.h), to: W(it0, sh.o, 0), state: S.w.off.includes('egik') ? 'bad' : 'cand' });
-      const a = W(it0, sh.o, p.h + 0.2), b = W(it0, sh.o / 2, p.h / 2);
-      btn('pick-dik', t('ui.shearHeight'), [a[0], 0.3, a[1] + 0.8], 'sign small');
-      btn('pick-egik', t('ui.shearSlant'), [b[0] - 1.6, 0.3, b[1]], 'sign small');
+    } else if (st.kind === 'est') {
+      // Tahmin şeridi: bayrak sayı şeridinde sürüklenir
+      const X = Math.max(4.2, Math.min(6.5, L.half.x + 0.8)), z = L.half.z + 2.6; const xAt = (v) => -X + (2 * X * v) / st.max;
+      M.regions.push({ poly: [[-X - 0.3, z - 0.35], [X + 0.3, z - 0.35], [X + 0.3, z + 0.35], [-X - 0.3, z + 0.35]], holes: [], state: 'frame', lift: 0, key: 'est:strip', drop: false });
+      const tick = Math.ceil(st.max / 5 / st.stepV) * st.stepV; for (let v = 0; v <= st.max; v += tick) label3(String(v), [xAt(v), 0.2, z + 0.75], 'unit');
+      const track = []; for (let v = 0; v <= st.max; v += st.stepV) track.push({ k: v, pos: [xAt(v), 0.3, z] });
+      M.props.push({ key: 'est:flag', model: 'flag', pos: [xAt(S.w.pos), z - 0.1], s: 1.3, state: e ? 'bad' : 'idle', text: null });
+      handle({ less: 'pos-less', more: 'pos-more', cur: S.w.pos, track, pos: [xAt(S.w.pos), 0.3, z], text: '⇔', arrows: ['◀', '▶'], aria: t('ui.gripFlag') });
+      label3(S.w.pos ? t('ui.est', { v: S.w.pos, u: st.unit }) : t('ui.estAsk', { u: st.unit }), [xAt(S.w.pos), 2.1, z], `order big${e ? ' bad' : ''}`);
+      M.wide = [-X - 1, z + 1.2, X + 1];
+    } else if ((st.kind === 'foot' || (st.kind === 'shear' && !S.w.cutDone)) && it0) {
+      const top = st.apex; const q = S.w.pos; const at = (k) => { const z = W(it0, k, p0.h + (st.kind === 'foot' ? 0.05 : 0.05)); return [z[0], 0.3, z[1]]; };
+      M.stakes.push({ from: W(it0, top, 0), to: W(it0, q, p0.h), state: e ? 'bad' : 'cand' });
+      const track = []; for (let k = 0; k <= Math.max(st.base, st.kind === 'foot' ? st.apex : 0); k++) track.push({ k, pos: at(k) });
+      handle({ less: 'pos-less', more: 'pos-more', cur: q, track, pos: at(q), text: st.kind === 'foot' ? '⚑' : '✂', arrows: ['◀', '▶'], aria: t('ui.gripFoot') });
+      const l = len([top, 0], [q, p0.h]); const mid = W(it0, (top + q) / 2 - 0.2, p0.h * 0.5); label(t(Number.isInteger(l) ? 'ui.rope' : 'ui.ropeAbout', { l: Math.round(l) }), [mid[0], mid[1], 0.5], 'order');
+    } else if (st.kind === 'shear' && it0) {
+      // kesilen üçgen parça öbür uca sürüklenir
+      const o = sh0.o, d = S.w.pos;
+      reg(it0, [[o, 0], [o + p0.b, 0], [p0.b, p0.h], [o, p0.h]], 'a', { lift: 0.02, key: `${it0.id}:trap` });
+      reg(it0, [[d, p0.h], [o + d, 0], [o + d, p0.h]], 'b', { lift: 0.1, key: `${it0.id}:slide${d}` });
+      const at = (k) => { const z = W(it0, k + o * 0.66, p0.h * 0.72); return [z[0], 0.4, z[1]]; };
+      const track = []; for (let k = 0; k <= st.base; k++) track.push({ k, pos: at(k) });
+      handle({ less: 'pos-less', more: 'pos-more', cur: d, track, pos: at(d), text: '⇔', arrows: ['◀', '▶'], aria: t('ui.gripPiece') });
+    } else if (st.kind === 'stretch' && it0) {
+      const big = [0, 1].map((k) => Math.max(st.from[k], st.to[k]) + 3); const D = S.w.dim; const tri = p0.shape === 'tri';
+      [0, 1].forEach((k) => { if (st.from[k] === st.to[k]) return;
+        const at = (v) => { const q = k ? (tri ? W(it0, sh0.apex, v) : W(it0, D[0] * 0.45, v)) : W(it0, v, D[1] * 0.4); return [q[0] + (k ? 0 : 1.5), 0.3, q[1] + (k ? 1.4 : 0)]; };
+        const track = []; for (let v = 1; v <= big[k]; v++) track.push({ k: v, pos: at(v) });
+        handle({ less: `d${k}-less`, more: `d${k}-more`, cur: D[k], track, pos: at(D[k]), text: k ? '⇕' : '⇔', arrows: ['－', '＋'], aria: t('ui.gripEdge') }); });
     } else if (st.kind === 'choice' && st.inspect) {
       st.options.forEach((o, k) => {
-        const sl = st.slips.find((x) => x.by === o.text);
-        const pos = yard(2, k);
+        const sl = st.slips.find((x) => x.by === o.text); const pos = yard(2, k);
         M.props.push({ key: `${T.id}:${st.id}:${o.id}`, model: 'platform', pos, s: 0.8, state: S.w.off.includes(o.id) ? 'bad' : 'idle', action: `pick-${o.id}`, text: `${sl.by} · ${t('ui.slip')}\n${sl.work}\n= ${sl.value}`, anim: 'light', card: 'slip', who: o.id });
       });
       M.inspect = true;
@@ -308,23 +369,32 @@
       const ob = OBJ[st.obj] || { m: 'sign', anim: 'light', s: 1.2 };
       st.options.forEach((o, k) => {
         const model = Array.isArray(ob.m) ? ob.m[k % ob.m.length] : ob.m;
-        M.props.push({ key: `${T.id}:${st.id}:${o.id}`, model, pos: yard(st.options.length, k), s: ob.s, state: S.w.off.includes(o.id) ? 'bad' : 'idle', action: `pick-${o.id}`, text: o.text, anim: ob.anim });
+        M.props.push({ key: `${T.id}:${st.id}:${o.id}`, model, pos: yard(st.options.length, k), s: ob.s, state: S.w.off.includes(o.id) ? 'bad' : 'idle', action: `pick-${o.id}`, text: o.text, anim: ob.anim, dragCard: true });
       });
+      M.drop = [-L.half.x, -L.half.z, L.half.x, L.half.z];
       if (L.kind === 'ladder') ladderModel(M, L, { from: L.ladder.from, to: L.ladder.to, value: L.ladder.value }, '', null, true);
     } else if (st.kind === 'multi') {
-      st.options.forEach((o, k) => M.props.push({ key: `${T.id}:${st.id}:${o.id}`, model: st.claim ? 'platform' : 'sign', pos: yard(st.options.length, k), s: st.claim ? 0.9 : 1.2, state: S.w.sel.includes(o.id) ? 'on' : 'idle', action: `tog-${o.id}`, text: o.text, anim: 'light', toggle: true }));
+      const rects = !it0 && st.options.every((o) => /^\d+ × \d+$/.test(o.text)); // örnek dikdörtgenler gerçekten çizilir
+      if (rects) st.options.forEach((o, k) => { const [a, b] = o.text.split(' × ').map(Number); const [x, z] = yard(st.options.length, k); const f = 0.42; const q = (i, j) => [x + (i - a / 2) * f, z - 0.3 + (j - b) * f]; M.regions.push({ poly: [q(0, 0), q(a, 0), q(a, b), q(0, b)], holes: [], state: S.w.sel.includes(o.id) ? 'hot' : 'a', lift: 0, key: `rx${k}`, drop: false }); for (let i = 1; i < a; i++) (M.grid ||= []).push([...q(i, 0), ...q(i, b)]); for (let j = 1; j < b; j++) (M.grid ||= []).push([...q(0, j), ...q(a, j)]); });
+      const rest = looseTags.length ? looseTags : st.options.filter((o) => !Object.values(edgeTag).includes(o));
+      rest.forEach((o, k) => M.props.push({ key: `${T.id}:${st.id}:${o.id}`, model: rects ? null : looseTags.length ? propFor(o.text) : st.claim ? 'platform' : 'sign', pos: looseTags.length ? [L.half.x + 2.8, -1.6 + k * 3.0] : yard(rest.length, k), s: st.claim ? 0.9 : 1.2, state: S.w.sel.includes(o.id) ? 'on' : 'idle', action: `tog-${o.id}`, text: o.text, anim: 'light', toggle: true, card: looseTags.length ? 'small' : undefined }));
+      if (it0 && it0.p.shape === 'rect') { const on = (k) => edgeTag[k] && S.w.sel.includes(edgeTag[k].id); if (on('w')) M.tapes.push({ a: W(it0, 0, p0.h), b: W(it0, p0.w, p0.h), state: 'on', action: null }); if (on('h')) M.tapes.push({ a: W(it0, 0, 0), b: W(it0, 0, p0.h), state: 'on', action: null }); }
       if (st.claim) label3(C.claims[st.claim], [0, 2.6, -L.half.z - 1.6], 'claim');
     } else if (st.kind === 'verdict') {
-      ['her_zaman', 'bazen', 'hicbir_zaman'].forEach((v, k) => M.props.push({ key: `${T.id}:${st.id}:${v}`, model: 'light-square', pos: yard(3, k), s: 2.2, state: S.w.off.includes(v) ? 'bad' : 'idle', action: `ver-${v}`, text: t(`verdict.${v}`), anim: 'light', lamp: true }));
-      label3(st.text, [L.half.x + 3.0, 4.4, -4.6], 'claim');
+      ['her_zaman', 'bazen', 'hicbir_zaman'].forEach((v, k) => M.props.push({ key: `${T.id}:${st.id}:${v}`, model: 'light-square', pos: yard(3, k), s: 1.25, state: S.w.off.includes(v) ? 'bad' : 'idle', action: `ver-${v}`, text: t(`verdict.${v}`), anim: 'light', lamp: true }));
+      label3(st.text, [0, 3.4, it0 ? -L.half.z - 1.4 : -1], 'claim');
       M.tower = true;
     } else if (st.kind === 'sort') {
       st.bins.forEach((b, k) => M.props.push({ key: `${T.id}:${st.id}:${b.id}`, model: 'sign', pos: yard(st.bins.length, k), s: 1.3, state: 'idle', action: `bin-${b.id}`, text: b.label, anim: 'light' }));
-      const cur = st.items[S.w.idx]; if (cur) label3(t('ui.planCard', { x: cur.text }), [-L.half.x - 1.2, 2.2, L.half.z + 1.0], 'claim');
+      const cur = st.items[S.w.idx]; if (cur) label3(cur.text, [0, 1.0, it0 ? 0 : 0.6], 'claim plan', { icon: iconOf(cur.text), dragSort: true });
     } else if (st.kind === 'twin' && it0) {
-      const a = W(it0, it0.sh.apex + it0.p.b / 2, -0.4);
-      btn('twin', t('ui.twin'), [a[0], 0.4, a[1]], 'row-btn');
-      reg(it0, [[it0.sh.apex, 0], [it0.p.b + it0.sh.apex, 0], [it0.p.b, it0.p.h]], 'ghost', { lift: 0.4, key: `${it0.id}:twinGhost` });
+      // ikiz üçgen elde: çeyrek turlarla çevrilir, uyunca yerine oturtulur
+      const a = -(S.w.turn * Math.PI) / 180; const cx = sh0.bw / 2, cy = p0.h / 2; const dx = p0.b / 2 + sh0.apex / 2 + (S.w.turn === 180 ? 0.6 : 1.2);
+      const pts = sh0.poly.map(([x, y]) => [cx + dx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
+      reg(it0, pts, 'b', { lift: 0.4, key: `${it0.id}:twinHand` });
+      const q = W(it0, cx + dx, -1.0), f = W(it0, cx + dx, p0.h + 1.2);
+      btn('twin-turn', t('ui.twinTurn'), [q[0], 0.5, q[1]], 'sign small'); btn('twin', t('ui.twin'), [f[0], 0.4, f[1]], 'row-btn');
+      M.wide = [-L.half.x - 1, L.half.z + 1.6, L.half.x + (p0.b * 0.75 + 1.5) * it0.scale];
     }
     // -------- hata → dünya (SPEC §5)
     if (e) errorWorld(M, L, st, e, S);
@@ -332,28 +402,33 @@
     const hasRow = M.props.some((p) => p.action);
     const front = hasRow ? 0.4 : L.half.z + 1.2;
     const insp = M.inspect ? M.props.filter((p) => p.who) : [];
-    const rx = hasRow ? Math.max(L.half.x, ...M.props.map((p) => p.pos[0])) + 1.6 : L.half.x + 1.3;
-    M.chars = { ayla: [-L.half.x - 1.3, front], sari: [rx, front - 0.6], mavi: [rx + 1.2, front + 0.2] };
+    const rx = Math.max(hasRow ? Math.max(L.half.x, ...M.props.map((p) => p.pos[0])) + 1.6 : L.half.x + 1.3, M.wide && st.kind === 'twin' ? M.wide[2] + 0.4 : 0);
+    // Proje Masası (transfer): maket masasında kasaba halkı yok; yeni bağlam kendi başına
+    M.chars = L.transfer && !M.inspect ? {} : { ayla: [-L.half.x - (toks ? 2.2 : 1.5), front], sari: [rx, front - 0.6], mavi: [rx + 1.2, front + 0.2] };
+    if (st.kind === 'est' && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.5, 0]; M.chars.sari = [L.half.x + 1.4, -0.6]; M.chars.mavi = [L.half.x + 2.4, 0.4]; }
+    if (open && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.2, L.half.z * 0.5]; M.chars.sari = [L.half.x + 1.3, L.half.z * 0.2]; M.chars.mavi = [L.half.x + 1.9, L.half.z * 0.2 + 1.5]; }
     for (const p of insp) M.chars[p.who] = [p.pos[0] + (p.pos[0] < 0 ? -0.9 : 0.9), p.pos[1] - 0.4]; // işçi kendi fişinin (masasının) arkasında
-    const pick = st.kind === 'choice' && !st.cut ? M.props.find((p) => p.state === 'bad') : null;
-    if (pick && pick.anim === 'walk') M.chars.ayla = [pick.pos[0] - 1.2, pick.pos[1] + 0.6];
+    const pick = st.kind === 'choice' && !st.cut && !open ? M.props.find((p) => p.state === 'bad') : null;
+    if (pick && pick.anim === 'walk' && M.chars.ayla) M.chars.ayla = [pick.pos[0] - 1.2, pick.pos[1] + 0.6];
     // -------- sınır kutusu (kamera çerçevesi)
     const xs = [-L.half.x - 1.6, L.half.x + 1.2]; const zs = [-L.half.z - 1.0, L.half.z + 2.0];
+    if (M.wide) { xs.push(M.wide[0], M.wide[2]); zs.push(M.wide[1]); }
     for (const p of M.props) { xs.push(p.pos[0] + 1.2); zs.push(p.pos[1] - 1.6, p.pos[1] + 1.0); }
-    const cardsH = M.props.filter((p) => p.action && p.text).map((p) => p.text.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 19)), 0) * 23 + 26);
+    const cardsH = M.props.filter((p) => p.action && p.text && p.card !== 'small').map((p) => p.text.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 19)), 0) * 23 + 26);
     M.padBottom = cardsH.length ? Math.min(Math.round(box.h * 0.36), Math.max(...cardsH)) : 0; // kart şeridi için alt boşluk (px), kısa ekranda sınırlı
-    for (const c of Object.values(M.chars)) { xs.push(c[0] - 0.8, c[0] + 0.8); zs.push(c[1] + 0.6); }
-    M.streetZ = -L.half.z - 2.7; if (!L.transfer && !hasRow) zs.push(M.streetZ + 0.2); // sokak (yapılan evler) görünsün
+    for (const q of Object.values(M.chars)) { xs.push(q[0] - 0.8, q[0] + 0.8); zs.push(q[1] + 0.6); }
+    M.streetZ = -L.half.z - 2.7; // sokak çerçeveye katılmaz: parsel büyük kalır, sokak arkada görünür
     M.bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     M.focus = [0, 0];
     // metin↔dünya: kaplama ve boşluk malzemesi görevin anlattığı şeydir (halı, parke, minder…), hep çim değil
     const q = `${c.question || ''} ${c.title || ''}`;
-    const surf = /halı/i.test(q) ? 'carpet' : /parke/i.test(q) ? 'parquet' : /fayans|seramik|karo/i.test(q) && !/çim/i.test(q) ? 'tiles' : null;
     const holeS = /minder/i.test(q) ? 'mat' : /kum/i.test(q) ? 'sand' : /beton|kulübe|bina/i.test(q) && !/gölet|havuz/i.test(q) ? 'frame' : null;
-    for (const r of M.regions) { if (surf && (r.state === 'grass' || r.state === 'ghost')) r.state = r.state === 'ghost' ? 'ghost' : surf; if (holeS && r.water) { r.state = holeS; r.water = false; } }
-    M.surface = surf || 'grass';
+    for (const m of M.regions) { if (M.surface !== 'grass' && m.state === 'grass') m.state = M.surface; if (holeS && m.water) { m.state = holeS; m.water = false; } }
     return M;
   }
+  const propFor = (s) => (/çit/i.test(s) ? 'fence-low' : /ağaç/i.test(s) ? 'tree-large' : /tezg/i.test(s) ? 'crate' : /kaydırak/i.test(s) ? 'platform' : /tavan|tente/i.test(s) ? 'light-square' : /pencere/i.test(s) ? 'door' : /fıskiye/i.test(s) ? 'barrel' : 'sign');
+  const iconOf = (s) => (/U biçim/i.test(s) ? 'U' : /L biçim|köşesi eksik/i.test(s) ? 'L' : /üçgen|üç köşe/i.test(s) ? 'tri' : /havuz/i.test(s) ? 'pool' : /eğik|paralel/i.test(s) ? 'para' : null);
+  const ICONS = { L: 'M4 4H26V18H44V36H4Z', U: 'M4 4H16V22H32V4H44V36H4Z', tri: 'M18 4L44 36H4Z', para: 'M16 4H46L34 36H4Z', pool: 'M4 4H44V36H4ZM16 13V27H32V13Z' };
   function ladderModel(M, L, st, v, e, quiet) {
     const chain = [st.from, st.to].includes('km²') ? ['km²', 'm²'] : ['m²', 'dm²', 'cm²', 'mm²'];
     const n = chain.length; const iFrom = chain.indexOf(st.from), iTo = chain.indexOf(st.to);
@@ -373,26 +448,38 @@
   }
   // Kasaba haritası: biten seviyenin binası boş arsaya yerleştirilir; kasaba her seviyede büyür ve kayıtta kalır
   const TOWN_HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
+  const houseOf = (n, m) => TOWN_HOUSES[(n + 2 * (m || 0)) % TOWN_HOUSES.length];
   const lotPos = (k) => [-18 + (k % 9) * 4.5, -10.5 + Math.floor(k / 9) * 7];
+  // arsanın bahçesi: o seviyede ölçülen parselin küçük bir kopyası
+  function gardenOf(levelId) { const L = R.LEVELS.find((l) => l.id === levelId); for (const id of [...(L ? L.taskIds : [])].reverse()) { const p = Object.values(C.tasks[id].plots || {})[0]; if (p) return p; } return { shape: 'rect', w: 8, h: 6 }; }
   function townModel(S, M) {
-    M.key = `town:${S.town.length}`; M.layout = 'town'; M.transfer = true; M.town = true;
+    const parade = S.parade; const placing = S.placing && !townView;
+    M.key = `town:${S.town.length}:${parade ? 'p' : placing ? 'l' : 'v'}`; M.layout = `town${townView ? 'v' : ''}`; M.transfer = false; M.town = true;
     const ids = new Set(K.api.legalActions().map((a) => a.id));
     const sq = (x, z, w, h) => [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2]];
-    for (let r = 0; r < 4; r++) M.regions.push({ poly: sq(0, -10.5 + r * 7 + 3.5, 42, 1.3), holes: [], state: 'road', lift: 0, key: `town:road${r}`, drop: false });
+    const seen = []; 
     for (let k = 0; k < 36; k++) {
-      const [x, z] = lotPos(k); const b = S.town.find((q) => q.lot === k);
-      M.regions.push({ poly: sq(x, z, 3.2, 3.2), holes: [], state: b ? 'grass' : 'soil', lift: 0, key: `town:lot${k}`, drop: false });
-      if (b) M.props.push({ key: `house${k}`, model: TOWN_HOUSES[b.n % TOWN_HOUSES.length], pos: [x, z], s: 2.6, state: 'idle', text: null, anim: 'drop' });
-      else if (ids.has(`lot-${k}`)) M.buttons.push({ action: `lot-${k}`, text: '＋', pos: [x, 0.3, z], cls: 'lot-btn', aria: t('ui.lot', { k: k + 1 }) });
+      const [x, z] = lotPos(k); const b = S.town.find((q) => q.lot === k); const free = placing && ids.has(`lot-${k}`);
+      if (!b && !free) continue; seen.push([x, z]);
+      if (b) {
+        const p = gardenOf(b.levelId); const sh = shapeOf(p); const f = Math.min(3.9 / sh.bw, 3.6 / sh.bh); const at = ([mx, my]) => [x + (mx - sh.bw / 2) * f, z + 0.5 + (my - sh.bh / 2) * f];
+        M.regions.push({ poly: sh.poly.map(at), holes: sh.hole ? [sh.hole.map(at)] : [], state: 'grass', lift: -0.1, key: `town:g${k}`, drop: parade && parade.lot === k });
+        if (sh.hole) M.regions.push({ poly: sh.hole.map(at), holes: [], state: 'water', lift: 0, key: `town:w${k}`, drop: false, water: true });
+        const fresh = parade && parade.lot === k;
+        M.props.push({ key: `house${k}`, model: houseOf(b.n, b.m), pos: [x, z - 0.5], s: 1.55, state: 'idle', text: null, rise: fresh ? 250 : 0, grow: !!fresh, tint: b.n + (b.m || 0) });
+        M.props.push({ key: `yard${k}`, model: ['tree-small', 'planter', 'tree-large', 'fence-low'][b.n % 4], pos: [x + 1.35, z + 1.35], s: 0.55, state: 'idle', text: null, rise: fresh ? 900 : 0 });
+      } else {
+        M.regions.push({ poly: sq(x, z, 3.4, 3.4), holes: [], state: 'soil', lift: 0, key: `town:lot${k}`, drop: false });
+        M.buttons.push({ action: `lot-${k}`, text: '＋', pos: [x, 0.3, z], cls: 'lot-btn', aria: t('ui.lot', { k: k + 1 }) });
+      }
     }
-    const lv = R.LEVELS.find((l) => l.id === S.placing.levelId);
-    void lv;
-    M.chars = { ayla: [-19.5, 8.5] };
-    // kamera yalnız etkin bölgeyi (binalar + açık arsalar) çerçeveler: arsalar ekranda büyük ve ayrık kalır; kasaba büyüdükçe görüş genişler
-    const act = []; for (let k = 0; k < 36; k++) if (ids.has(`lot-${k}`) || S.town.some((q) => q.lot === k)) act.push(lotPos(k));
-    const xs = act.map((q) => q[0]), zs = act.map((q) => q[1]);
-    M.bounds = [Math.min(...xs) - 4.5, Math.min(...zs) - 4, Math.max(...xs) + 4.5, Math.max(...zs) + 3.5]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
-    M.chars = { ayla: [Math.min(...xs) - 3, Math.max(...zs) + 1.5] };
+    if (!seen.length) seen.push(lotPos(13), lotPos(22));
+    const xs = seen.map((q) => q[0]), zs = seen.map((q) => q[1]);
+    M.bounds = [Math.min(...xs) - 4.2, Math.min(...zs) - 2.6, Math.max(...xs) + 4.2, Math.max(...zs) + 4.2]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
+    const rows = [...new Set(zs)].map((z) => z + 3.5); M.roads = { x0: M.bounds[0] - 14, x1: M.bounds[2] + 14, zs: rows }; M.traffic = true;
+    M.chars = { ayla: [Math.min(...xs) - 2.9, Math.max(...zs) + 1.2] };
+    if (parade) { const [x, z] = lotPos(parade.lot); M.party = `town:${S.town.length}`; M.chars = { ayla: [x - 1.6, z + 2.2], sari: [x + 0.2, z + 2.3], mavi: [x + 1.6, z + 2.2] }; if (parade.opened) M.labels.push({ text: t(`town.open${parade.opened}`), pos: [x, 3.6, z], cls: 'order big' }); M.buttons.push({ action: 'town-go', text: t('ui.townGo'), pos: [(M.bounds[0] + M.bounds[2]) / 2, 0.3, M.bounds[3] - 0.4], cls: 'row-btn' }); }
+    if (townView) { const cur = {}; for (const b of S.town) cur[R.LEVELS[b.n] ? R.LEVELS[b.n].section : 'A'] = 1; void cur; }
     return M;
   }
   function crateModel(M, L, st, v, e, it0) {
@@ -407,8 +494,9 @@
   function errorWorld(M, L, st, e, S) {
     const it = L.items[0]; const W = (mx, my) => it.toW(mx, my);
     const reg = (pts, state, lift = 0.07) => M.regions.push({ poly: pts.map(([x, y]) => W(x, y)), holes: [], state, lift, key: `err:${state}:${M.regions.length}`, drop: true });
-    const sh = it?.sh; const p = it?.p;
+    const sh = it?.vsh || it?.sh; const p = it?.vp || it?.p;
     const wrongProp = M.props.find((q) => q.state === 'bad');
+    if (st.kind === 'est') { M.errorCode = e; M.labels.push({ text: t(`world.${e}`), pos: [0, 1.3, 0], cls: 'bad big' }); return; }
     M.errorCode = e;
     if (it) { const q = W(sh.bw / 2, sh.bh / 2); M.labels.push({ text: t(`world.${e}`), pos: [q[0], 1.3, q[1]], cls: 'bad big' }); }
     else M.labels.push({ text: t(`world.${e}`), pos: [0, 2.8, 1.5], cls: 'bad big' });
@@ -424,6 +512,7 @@
       case 'E_HOLE_IGNORED': reg(sh.poly, 'spill', 0.1); break;
       case 'E_HOLE_ADDED': reg([[-1, -1], [sh.bw + 1, -1], [sh.bw + 1, sh.bh + 1], [-1, sh.bh + 1]], 'warn', -0.04); reg(sh.poly, 'grass'); break;
       case 'E_SLANT_SIDE': case 'E_HEIGHT_PAIR': {
+        if (st.kind === 'foot' || st.kind === 'shear') break; // öğrencinin kendi çizgisi kırmızı duruyor
         if (p.shape === 'para') M.stakes.push({ from: W(0, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.o * 2, -p.h) : W(sh.o, 0), state: 'bad' });
         else if (p.shape === 'tri') M.stakes.push({ from: W(p.b, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.apex - (p.b - sh.apex), -p.h) : W(sh.apex, 0), state: 'bad' });
         break;
@@ -449,12 +538,12 @@
     const S = K.S; const M = curModel || worldModel(S);
     if (on3d()) { g.clearRect(0, 0, innerWidth, innerHeight); return; }
     g.fillStyle = M.exam ? '#fbf7ee' : '#9ccc78'; g.fillRect(0, 0, innerWidth, innerHeight);
-    if (M.exam || S.done) return;
+    if (M.exam || (S.done && !townView)) return;
     const m = last2d = proj2d(M);
     const pt = ([x, z]) => [m.ox + x * m.s, m.oy + z * m.s];
     for (const r of M.regions) { g.beginPath(); r.poly.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); for (const h of r.holes) { h.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); } g.fillStyle = COL[r.state] || COL.soil; g.fill('evenodd'); }
     g.strokeStyle = '#00000033'; g.lineWidth = 1; for (const [a, b, c2, d] of M.grid || []) { g.beginPath(); g.moveTo(...pt([a, b])); g.lineTo(...pt([c2, d])); g.stroke(); }
-    g.lineWidth = 5; for (const tp of M.tapes) { g.strokeStyle = tp.state === 'bad' ? '#d93b2b' : '#ffcf1f'; g.beginPath(); g.moveTo(...pt(tp.a)); g.lineTo(...pt(tp.b)); g.stroke(); }
+    g.lineWidth = 5; for (const tp of M.tapes) { g.strokeStyle = tp.state === 'bad' ? '#d93b2b' : tp.state === 'on' ? '#ffffff' : '#ffcf1f'; g.beginPath(); g.moveTo(...pt(tp.a)); g.lineTo(...pt(tp.b)); g.stroke(); }
     g.lineWidth = 6; g.strokeStyle = '#7a4b1c'; for (const f of M.fences) { g.beginPath(); f.forEach((q, i) => (i ? g.lineTo(...pt(q)) : g.moveTo(...pt(q)))); g.closePath(); g.stroke(); }
     for (const sk of M.stakes) { g.strokeStyle = sk.state === 'bad' ? '#d93b2b' : '#1d4e6f'; g.lineWidth = 4; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(...pt(sk.from)); g.lineTo(...pt(sk.to)); g.stroke(); g.setLineDash([]); }
     for (const p of M.props) { const [a, b] = pt(p.pos); g.fillStyle = p.state === 'bad' ? '#e4685a' : p.state === 'on' ? '#ffd84d' : '#b07a4a'; g.beginPath(); g.arc(a, b, m.s * 0.5, 0, 7); g.fill(); }
@@ -463,7 +552,9 @@
 
   // ------------------------------------------------------------ dünya DOM katmanı (etiket, tabela, tutamaç: ≥48 px, kameraya bağlı)
   let curModel = null;
+  let dragging = null; let dragMoved = false; let cardDrag = null;
   function place(el) {
+    if (cardDrag && cardDrag.moved && cardDrag.el === el) return; // sürüklenen kart parmakta kalır
     const c = el.dataset.who && on3d() && V3.api.charPos ? V3.api.charPos(el.dataset.who) : null; // ad etiketi yürüyen karakteri izler
     const p = c ? project(c[0], 2.55, c[1]) : project(+el.dataset.x, +el.dataset.y, +el.dataset.z); el.style.left = `${p.x}px`; el.style.top = `${p.y}px`;
   }
@@ -486,15 +577,14 @@
   function declutter() {
     fitCards();
     // nesne üstü küçük seçim kartları (ör. dik/eğik kenar) birbirine binerse alttaki kart aşağı kayar
-    const sm = [...hot.querySelectorAll('.sign.small, .lot-btn')].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+    const sm = [...hot.querySelectorAll('.sign.small, .lot-btn, .tok-btn')].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
     for (let i = 0; i < sm.length; i++) for (let j = 0; j < i; j++) { const A = sm[j].getBoundingClientRect(), B = sm[i].getBoundingClientRect(); const ox = Math.min(A.right, B.right) - Math.max(A.left, B.left), oy = A.bottom + 6 - B.top; if (ox > 0 && oy > 0 && B.top >= A.top) sm[i].style.top = `${parseFloat(sm[i].style.top) + oy}px`; }
-    // Kesim Bandı okları tutamacın hemen solunda/sağında (ekran uzayı): karakter ya da etikete binmez
-    const hd = hot.querySelector('.drag-handle');
-    const vert = K.S.w && K.S.w.cut ? K.S.w.cut.dir === 'v' : true;
-    if (hd) for (const [id, d] of [['cut-less', -66], ['cut-more', 66]]) { const el = hot.querySelector(`[data-ga-action="${id}"]`); if (el) { el.style.left = `${parseFloat(hd.style.left) + (vert ? d : 0)}px`; el.style.top = `${parseFloat(hd.style.top) + (vert ? 0 : d)}px`; } }
-    const nu = hot.querySelector('.nudge[data-ga-action="nudge-up"]'), nd = hot.querySelector('.nudge[data-ga-action="nudge-down"]');
-    if (nu && nd) { const a = parseFloat(nu.style.left), b = parseFloat(nd.style.left); if (a - b < 66) { const m = (a + b) / 2; nu.style.left = `${m + 33}px`; nd.style.left = `${m - 33}px`; nd.style.top = nu.style.top; } }
-    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim')];
+    // Tutamaç okları tutamacın iki yanında (ekran uzayı): karakter ya da etikete binmez
+    (curModel?.handles || []).forEach((h, i) => {
+      const hd = hot.querySelector(`[data-dh="${i}"]`); if (!hd) return; const vert = !!h.vert;
+      for (const el of hot.querySelectorAll(`.nudge[data-h="${i}"]`)) { const d = 62 * Number(el.dataset.side); el.style.left = `${parseFloat(hd.style.left) + (vert ? 0 : d)}px`; el.style.top = `${parseFloat(hd.style.top) + (vert ? d : 0)}px`; }
+    });
+    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim, .tok-btn, .grip')];
     const movable = [...hot.querySelectorAll('.dim')];
     // karakter gövdeleri de engel: ölçü/isim etiketi bir karakterin üstüne binmez (ekran uzayı çarpışması)
     const hr = hot.getBoundingClientRect(); const bodies = [];
@@ -521,19 +611,23 @@
   }
   function layoutHotspots(S, M) {
     hot.replaceChildren();
-    if (S.done || M.exam) return;
+    if ((S.done && !townView) || M.exam) return;
     const anchor = (el, [x, y, z]) => { el.dataset.x = x; el.dataset.y = y; el.dataset.z = z; hot.append(el); place(el); };
-    for (const l of M.labels) { const el = document.createElement('span'); el.className = `dim ${l.cls}`; el.textContent = l.text; anchor(el, l.pos); }
+    for (const l of M.labels) { const el = document.createElement('span'); el.className = `dim ${l.cls}`; el.textContent = l.text;
+      if (l.icon) { const NS = 'http://www.w3.org/2000/svg'; const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 50 40'); sv.setAttribute('class', 'plan-ico'); sv.setAttribute('aria-hidden', 'true'); const pa = document.createElementNS(NS, 'path'); pa.setAttribute('d', ICONS[l.icon]); pa.setAttribute('fill-rule', 'evenodd'); sv.append(pa); el.prepend(sv); }
+      if (l.dragSort) el.classList.add('card-drag'); anchor(el, l.pos); }
+    for (const q of M.grips || []) { const el = document.createElement('span'); el.className = 'grip drag-handle'; el.dataset.dh = q.i; el.textContent = q.text; el.title = q.aria || ''; anchor(el, q.pos); }
     for (const p of M.props) if (p.action && p.text) {
       const b = button(p.action, `sign${p.state === 'bad' ? ' bad' : p.state === 'on' ? ' on' : ''}${p.card ? ` ${p.card}` : ''}${p.lamp ? ' lamp' : ''}`, null, hot);
       b.disabled = !K.api.legalActions().some((a) => a.id === p.action);
       for (const [i, line] of p.text.split('\n').entries()) { const s = document.createElement(i ? 'span' : 'b'); s.textContent = line; b.append(s); }
-      if (p.who) b.dataset.slip = p.who;
+      if (p.who) b.dataset.slip = p.who; if (p.dragCard) b.classList.add('card-drag');
       anchor(b, [p.pos[0], 0, p.pos[1] + 0.7]); // kart nesnenin önünde, yerde: model üstte görünür kalır
     }
     for (const bt of M.buttons) {
       const b = button(bt.action, bt.cls, bt.text, hot); if (bt.aria) b.setAttribute('aria-label', bt.aria);
       if (bt.prompt) b.dataset.gaPrompt = bt.prompt;
+      if (bt.dh != null) b.dataset.dh = bt.dh; if (bt.h != null) { b.dataset.h = bt.h; b.dataset.side = bt.side; }
       anchor(b, bt.pos);
       if (bt.tag) { const s = document.createElement('span'); s.className = 'dim tag'; s.textContent = bt.tag; anchor(s, [bt.pos[0], bt.pos[1], bt.pos[2] + 0.9]); }
     }
@@ -561,11 +655,27 @@
   const noteKey = (S, st) => `G06-01-17:note:${R.task(S).id}:${st.id}`;
   function renderNotebook(S, legal) {
     book.replaceChildren();
-    if (S.done) { const p = document.createElement('p'); p.className = 'prompt'; p.textContent = t('ending.won'); book.append(p); return; }
+    const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; book.append(e); return e; };
+    if (townView) {
+      add('h2', '', t('ui.townTitle')); add('p', 'question', S.town.length ? t('ui.townCount', { n: S.town.length }) : t('ui.townEmpty'));
+      for (const k of ['A', 'B', 'C']) { const all = R.LEVELS.filter((l) => l.section === k && l.part !== 'exam').length; const n = S.town.filter((b) => R.LEVELS[b.n]?.section === k).length; add('p', 'prompt', t('ui.townSec', { s: t(`section.${k}`), n, all })); }
+      button(null, 'key check wide', t('ui.townBack'), book).addEventListener('click', () => { townView = false; render(); }); return;
+    }
+    if (S.done) { add('p', 'prompt', t('ending.won')); return; }
+    if (S.parade) { add('h2', '', t('ui.townTitle')); add('p', 'question', S.parade.opened ? t(`fb.open${S.parade.opened}`) : t('ui.parade', { title: R.LEVELS.find((l) => l.id === S.parade.levelId).title })); add('p', 'prompt', t('ui.townCount', { n: S.town.length })); return; }
     if (S.placing) {
-      const h = document.createElement('h2'); h.textContent = t('ui.townTitle'); book.append(h);
-      const p = document.createElement('p'); p.className = 'question'; p.textContent = t('ui.townText', { n: S.town.length }); book.append(p);
-      const g = document.createElement('p'); g.className = 'prompt'; g.textContent = t('do.lot'); book.append(g); return;
+      add('h2', '', t('ui.townTitle')); add('p', 'question', t('ui.townPick'));
+      const n = R.LEVELS.findIndex((l) => l.id === S.placing.levelId); const row = document.createElement('div'); row.className = 'houses'; book.append(row);
+      for (let m = 0; m < 3; m++) {
+        const on = m === S.placing.model; const b = button(on ? null : `bld-${m}`, `house${on ? ' on' : ''}`, null, row); b.setAttribute('aria-label', t('ui.house', { k: m + 1 })); b.setAttribute('aria-pressed', String(on));
+        const src = on3d() && V3.api.thumb ? V3.api.thumb(houseOf(n, m), n + m) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t('ui.house', { k: m + 1 });
+      }
+      add('p', 'prompt', t('do.lot')); return;
+    }
+    if (S.reveal) {
+      const T0 = R.task(S); const c0 = CT(T0.id); add('h2', '', c0.title); add('p', 'step-label', t('ui.revealTitle'));
+      if (S.made && S.made.tid === T0.id) add('p', 'prompt', t('ui.madeLine', { x: S.made.text }));
+      add('p', 'question', c0.solution || ''); return;
     }
     const ids = new Set(legal.map((a) => a.id));
     const T = R.task(S); const st = R.step(S); const c = CT(T.id); const exam = R.level(S).part === 'exam';
@@ -573,7 +683,23 @@
     const q = document.createElement('p'); q.className = 'question'; q.textContent = c.question; book.append(q);
     const stp = document.createElement('p'); stp.className = 'step-label'; stp.textContent = t('ui.stepOf', { i: S.si + 1, n: T.steps.length, label: st.label }); book.append(stp);
     const help = document.createElement('p'); help.className = 'prompt'; book.append(help);
-    if (st.kind === 'number') {
+    const goBtn = (key) => button('pos-go', 'key check wide', t(key), book);
+    if (S.est && S.est.tid === T.id && st.kind !== 'est') { const p = document.createElement('p'); p.className = 'memo'; p.textContent = t('ui.estMemo', { v: S.est.v, u: S.est.unit }); stp.before(p); }
+    if (S.made && S.made.tid === T.id && st.kind === 'number' && !exam) { const p = document.createElement('p'); p.className = 'memo'; p.textContent = t('ui.madeLine', { x: S.made.text }); stp.before(p); }
+    if (st.kind === 'expr') {
+      help.textContent = t(st.goal === 'side' ? 'do.exprSide' : st.pieces ? 'do.exprPieces' : 'do.expr');
+      const v = document.createElement('div'); v.className = 'val big expr'; v.textContent = R.exprText(S.w.ex, R.exprTokens(S, st, c.plots)) || '▍'; book.append(v);
+      const pad = document.createElement('div'); pad.className = 'keypad ops'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', t('ui.ops')); book.append(pad);
+      const need = R.wantsOperand(S.w.ex);
+      for (const o of st.goal === 'side' ? ['x', 'p', 'm', 'd'] : ['x', 'p', 'm', 'h']) { const b = button(`op-${o}`, 'key', R.OP_TR[o], pad); b.disabled = need || !ids.has(`op-${o}`); b.setAttribute('aria-label', t(`op.${o}`)); }
+      const d = button('tok-del', 'key half', '⌫', pad); d.disabled = !ids.has('tok-del'); d.setAttribute('aria-label', t('ui.del'));
+      const ck = button('check', 'key check half', '✓', pad); ck.disabled = !ids.has('check'); ck.setAttribute('aria-label', t('ui.check'));
+    } else if (st.kind === 'est') { help.textContent = t('do.est'); goBtn('ui.goEst'); }
+    else if (st.kind === 'foot') { help.textContent = t('do.foot'); goBtn('ui.goFoot'); }
+    else if (st.kind === 'shear') { help.textContent = t(S.w.cutDone ? 'do.shearSlide' : 'do.shearCut'); goBtn(S.w.cutDone ? 'ui.goSlide' : 'ui.goCut'); }
+    else if (st.kind === 'stretch') { help.textContent = t('do.stretch'); goBtn('ui.goStretch'); }
+    else if (st.kind === 'number' && st.rotate && !S.w.rot) help.textContent = t('do.rotate');
+    else if (st.kind === 'number') {
       help.textContent = exam ? '' : t(st.act === 'resize' ? 'ui.doResize' : st.act === 'crate' ? 'ui.doCrate' : st.act === 'ladder' || st.from ? 'ui.doLadder' : st.karo ? 'ui.doKaro' : 'ui.doOrder');
       const val = document.createElement('div'); val.className = 'val big'; val.textContent = S.w.value || '▍'; book.append(val);
       keypad(book);
@@ -597,18 +723,22 @@
       const pr = document.createElement('div'); pr.className = 'pair'; book.append(pr);
       if (ids.has('example-note')) button('example-note', 'opt', t('ui.example'), pr);
       button('save-note', 'key check wide', t('ui.saveNote'), pr);
-    } else help.textContent = t(`do.${st.kind === 'choice' ? (st.drag ? 'cutDrag' : st.rotate && !S.w.rot ? 'rotate' : st.cut ? 'cut' : st.shear ? 'shear' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
+    } else help.textContent = (st.kind === 'choice' && !st.inspect && !st.drag ? `${t('do.dragCard')} ` : '') + t(`do.${st.kind === 'choice' ? (st.drag ? 'cutDrag' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
   }
 
   // ------------------------------------------------------------ HUD, araçlar, harita
   let lastAction = null;
+  function listenText(S) {
+    if (S.reveal) return t('help.reveal'); if (S.placing || S.parade) return t('help.town'); if (S.done) return t('fb.listen');
+    const st = R.step(S); return t(`help.${st.kind === 'number' ? (st.act === 'resize' ? 'resize' : 'number') : st.kind === 'choice' ? (st.drag ? 'cut' : st.inspect ? 'inspect' : 'choice') : st.kind}`);
+  }
   function renderHud(S) {
     const lv = R.level(S);
     $('level').textContent = t('hud.level', { n: lv.n, sec: t(`section.${SECTION(lv)}`), phase: t(`phase.${lv.phase}`) });
-    $('goal').textContent = lv.title;
+    $('goal').textContent = lv.title.replace(/ — (Öğren|Ustalık)$/, ''); // aşama zaten seviye satırında
     $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, S.tasks[lv.id].length), n: S.tasks[lv.id].length });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
-    fb.textContent = f.text || t(f.key, { ...(f.vars || {}) });
+    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`)}` : ''}`;
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
@@ -625,10 +755,11 @@
     if (ids.has('skip')) button('skip', 'ga-button tool', t('ui.skip'), tools);
     button('listen', 'ga-button tool', t('ui.listen'), tools);
     button(null, 'ga-button tool', t('ui.readAloud'), tools).addEventListener('click', () => {
-      const c = S.placing ? null : CT(R.task(S).id); const st = S.placing ? null : R.step(S);
-      speak(S.placing ? `${t('ui.townText', { n: S.town.length })} ${t('do.lot')}` : `${c.question} ${st.label || ''}`);
+      const town = S.placing || S.parade || S.done || townView; const c = town ? null : CT(R.task(S).id);
+      speak(town ? `${t('ui.townPick')} ${t('do.lot')}` : S.reveal ? c.solution : `${c.question} ${R.step(S).label || ''}`);
     });
     button(null, 'ga-button tool', t('ui.map'), tools).addEventListener('click', openMap);
+    if (S.town.length && !S.placing && !S.parade && R.level(S).part !== 'exam') button(null, 'ga-button tool', t('ui.myTown'), tools).addEventListener('click', () => { townView = !townView; render(); });
     if (on3d() && R.level(S).part !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
   }
   const mapDlg = $('map');
@@ -643,15 +774,18 @@
     mapDlg.showModal();
   }
   $('map-close').addEventListener('click', () => mapDlg.close());
-  function jump(li) { const snap = K.api.snapshot(); if (R.jumpTo(snap, li)) { K.api.restore(snap); relay(snap.events); render(); } }
+  function jump(li) { townView = false; const snap = K.api.snapshot(); if (R.jumpTo(snap, li)) { K.api.restore(snap); relay(snap.events); render(); } }
 
   // ------------------------------------------------------------ köprü (MASAL kabuğu) ve kayıt
   function relay(events) { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); }
   let saveTimer = null;
-  function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
+  // Kabuk dışında (tek başına açılış, adres parametresi yok): kayıt yalnız bu cihazda; takma kimlik bile tutulmaz
+  const LOCAL = !bridge.embedded && !location.search && window.parent === window; const SAVE_KEY = 'masal:G06-01-17:kayit';
+  const loadSnap = (snap) => { const cur = K.api.snapshot(); const m = R.migrate(cur, snap); if (m) K.api.restore(m); };
+  function save() { if (LOCAL) { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(K.api.snapshot())); } catch { /* özel mod */ } }, 400); return; } if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
-    if (p.savedSnapshot) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
+    if (p.savedSnapshot) { try { loadSnap(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) jump(li); }
     render();
   });
@@ -662,8 +796,10 @@
   function onStep(action) {
     const S = K.S; const id = action.id; lastAction = id;
     if (id.startsWith('key-') || id.startsWith('nudge')) sfx.key();
-    if (id === 'cut-more' || id === 'cut-less' || id === 'cut-turn') sfx.tick();
-    if (id === 'cut-go' && !S.lastError) sfx.snip();
+    townView = false;
+    if (/^(cut-(more|less|turn)|pos-(more|less)|d[01]-|tok-|op-|twin-turn|tog-|bld-)/.test(id)) sfx.tick();
+    if ((id === 'cut-go' || (id === 'pos-go' && S.w.cutDone)) && !S.lastError) sfx.snip();
+    if ((id === 'rotate' || id === 'twin') && !S.lastError) sfx.stamp();
     if (id === 'lay-row') sfx.lay();
     if (id.startsWith('lot-')) sfx.place();
     if ((S.events || []).some((e) => e.type === 'served')) sfx.bell();
@@ -671,27 +807,46 @@
     if (S.feedback?.tone === 'warn') sfx.warn();
     relay(S.events); save();
   }
-  // Sürükleme: tutamaç parmağı izler; en yakın 1 m ızgara noktasına oturur (her adım bir oyun eylemi → kayıt/tekrar oynatma aynı)
-  let dragging = null; let dragMoved = false;
+  // Sürükleme: tutamaç parmağı izler; en yakın durağa oturur (her adım bir oyun eylemi → kayıt/tekrar oynatma aynı)
+  const legalNow = (id) => !!id && K.api.legalActions().some((a) => a.id === id);
   window.addEventListener('pointerdown', (e) => {
-    const h = e.target.closest?.('.drag-handle'); if (!h || !curModel || !curModel.drag) return;
+    const h = e.target.closest?.('.drag-handle'); const cd = h ? null : e.target.closest?.('.card-drag');
+    if (cd && !cd.disabled) { cardDrag = { id: e.pointerId, el: cd, x: e.clientX, y: e.clientY, moved: false }; dragMoved = false; return; }
+    const H = h && curModel && curModel.handles[Number(h.dataset.dh)]; if (!H) return;
     e.stopPropagation(); // kamera yörüngesi tutamaç sürüklemesini almaz
-    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }; dragMoved = false;
+    dragging = { id: e.pointerId, i: Number(h.dataset.dh), key: curModel.key, x: e.clientX, y: e.clientY }; dragMoved = false;
   }, true);
   window.addEventListener('pointermove', (e) => {
-    if (!dragging || e.pointerId !== dragging.id || !curModel?.drag) return;
+    if (cardDrag && e.pointerId === cardDrag.id) { // kart parsele (plan kartı atlas sayfasına) taşınır
+      if (!cardDrag.moved && Math.hypot(e.clientX - cardDrag.x, e.clientY - cardDrag.y) < 10) return;
+      if (!cardDrag.moved) { cardDrag.moved = true; dragMoved = true; cardDrag.l = parseFloat(cardDrag.el.style.left); cardDrag.t = parseFloat(cardDrag.el.style.top); cardDrag.el.classList.add('dragging'); }
+      cardDrag.el.style.left = `${cardDrag.l + e.clientX - cardDrag.x}px`; cardDrag.el.style.top = `${cardDrag.t + e.clientY - cardDrag.y}px`; return;
+    }
+    if (!dragging || e.pointerId !== dragging.id || curModel?.key !== dragging.key || !curModel.handles[dragging.i]) return;
     e.stopPropagation();
     if (!dragMoved && Math.hypot(e.clientX - dragging.x, e.clientY - dragging.y) < 8) return;
-    dragMoved = true; const D = curModel.drag; const r = hot.getBoundingClientRect();
-    let best = null; for (const tp of D.track) { const q = project(...tp.pos); const d = Math.hypot(q.x + r.left - e.clientX, q.y + r.top - e.clientY); if (!best || d < best.d) best = { k: tp.k, d }; }
-    if (!best) return; let guard = 20;
-    while (guard-- > 0 && curModel.drag && curModel.drag.cur !== best.k) { const id = best.k > curModel.drag.cur ? curModel.drag.more : curModel.drag.less; if (!K.api.legalActions().some((a) => a.id === id)) break; K.api.step(id); render(); }
+    dragMoved = true; const H = curModel.handles[dragging.i]; const r = hot.getBoundingClientRect();
+    let best = null; for (const tp of H.track) { const q = project(...tp.pos); const d = Math.hypot(q.x + r.left - e.clientX, q.y + r.top - e.clientY); if (!best || d < best.d) best = { k: tp.k, d }; }
+    if (!best) return; let guard = 40;
+    while (guard-- > 0 && curModel.key === dragging.key) { const h = curModel.handles[dragging.i]; if (!h || h.cur === best.k) break; const id = best.k > h.cur ? h.more : h.less; if (!legalNow(id)) break; const was = h.cur; K.api.step(id); render(); if (curModel.handles[dragging.i]?.cur === was) break; }
   });
-  const endDrag = (e) => { if (dragging && e.pointerId === dragging.id) dragging = null; };
+  const endDrag = (e) => {
+    if (dragging && e.pointerId === dragging.id) { dragging = null; if (dragMoved) setTimeout(() => { dragMoved = false; }, 60); }
+    if (cardDrag && e.pointerId === cardDrag.id) {
+      const q = cardDrag; cardDrag = null; if (!q.moved) return; q.el.classList.remove('dragging'); setTimeout(() => { dragMoved = false; }, 60);
+      if (e.type === 'pointerup') {
+        let act = null;
+        if (q.el.dataset.gaAction) { const D = curModel?.drop; if (D) { const c = [[D[0], D[1]], [D[2], D[1]], [D[0], D[3]], [D[2], D[3]]].map(([x, z]) => project(x, 0.2, z)); const xs = c.map((p) => p.x), ys = c.map((p) => p.y); if (e.clientX > Math.min(...xs) - 30 && e.clientX < Math.max(...xs) + 30 && e.clientY > Math.min(...ys) - 40 && e.clientY < Math.max(...ys) + 20) act = q.el.dataset.gaAction; } }
+        else { const b = [...hot.querySelectorAll('.sign')].find((x) => { const r = x.getBoundingClientRect(); return e.clientX > r.left - 20 && e.clientX < r.right + 20 && e.clientY > r.top - 90 && e.clientY < r.bottom + 20; }); act = b && b.dataset.gaAction; }
+        if (legalNow(act)) { K.api.step(act); return; }
+      }
+      reposition();
+    }
+  };
   window.addEventListener('pointerup', endDrag, true); window.addEventListener('pointercancel', endDrag, true);
   document.addEventListener('click', (e) => {
-    if (dragMoved && e.target.closest('.drag-handle')) { dragMoved = false; return; } // sürükleme bırakılınca kesmez; kesmek için ✂'e dokun
-    if (e.target.closest('[data-ga-restart]')) { K.api.reset(Number(params.get('seed')) || 1); return; }
+    if (dragMoved) { dragMoved = false; return; } // sürükleme bırakılınca dokunma sayılmaz
+    if (e.target.closest('[data-ga-restart]')) { try { if (LOCAL) localStorage.removeItem(SAVE_KEY); } catch { /* özel mod */ } K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);
   });
@@ -720,18 +875,19 @@
   }
   let queued = false;
   const scheduleRender = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
-  K.on((ev, action) => { if (ev === 'step') onStep(action); else lastAction = null; scheduleRender(); });
+  K.on((ev, action) => { if (ev === 'step') onStep(action); else { lastAction = null; townView = false; } scheduleRender(); });
   K.api.structureWitness = () => {
     const seed = K.S.seed; const H = window.GAKernel(R); H.api.reset(seed);
     return { version: 1, fill: 'G06-01-17', routes: [{ seed, actions: R.solve(H.S) }] };
   };
   window.__GA__ = K.api;
   K.api.reset(Number(params.get('seed')) || 1);
+  if (LOCAL) { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) loadSnap(JSON.parse(raw)); } catch { /* bozuk kayıt: baştan */ } }
   addEventListener('resize', () => { resize(); render(); });
   resize(); render(); setViewAttr();
-  window.__G17__ = { view: () => (on3d() ? '3d' : '2d'), stats: () => (V3.api ? V3.api.stats() : null), ready: () => (V3.api ? V3.api.ready : Promise.resolve()), reason: () => V3.reason, model: () => curModel, cam: () => (V3.api && V3.api.debug ? V3.api.debug() : null),
+  window.__G17__ = { view: () => (on3d() ? '3d' : '2d'), stats: () => (V3.api ? V3.api.stats() : null), ready: () => (V3.api ? V3.api.ready : Promise.resolve()), reason: () => V3.reason, model: () => curModel, screen: (x, y, z) => { const q = project(x, y, z); return [q.x, q.y]; }, cam: () => (V3.api && V3.api.debug ? V3.api.debug() : null),
     // Test/kanıt yardımcısı: bir göreve (ve isteğe bağlı adıma) doğrudan git — kilit açar, önceki adımları çözücüyle oynar
-    goTask(tid, si = 0) { const li = R.LEVELS.findIndex((l) => l.taskIds.includes(tid)); if (li < 0) return null; const s = K.api.snapshot(); s.unlocked = R.LEVELS.length; if (!R.jumpTo(s, li)) return null; s.ti = s.tasks[R.LEVELS[li].id].findIndex((x) => x.id === tid); K.api.restore(s);
+    goTask(tid, si = 0) { const li = R.LEVELS.findIndex((l) => l.taskIds.includes(tid)); if (li < 0) return null; const s = K.api.snapshot(); s.unlocked = R.LEVELS.length; if (!R.jumpTo(s, li, s.tasks[R.LEVELS[li].id].findIndex((x) => x.id === tid))) return null; K.api.restore(s);
       for (let n = 0; n < 120 && K.S.si < si && R.task(K.S).id === tid; n++) { const a = R.solve(K.api.snapshot(), 1)[0]; if (!a) break; K.api.step(a); }
       return { task: R.task(K.S).id, step: R.step(K.S).id, kind: R.step(K.S).kind, act: R.step(K.S).act || null }; } };
   start3d();

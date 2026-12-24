@@ -652,6 +652,36 @@
         "at": "2026-12-19T23:00:00.000Z",
         "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
       }
+    },
+    {
+      "path": "audio/music-bass.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "444c6c52fea8992e34eb64641b7f44754892c5727e658b14bdbefbf56f112a93",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "68bd8d99618f5d88b2f4b61f597d87d6d9720fc07eeba212e8d5e54098f0595d",
+        "bytes": 75617,
+        "at": "2026-12-24T09:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
+    },
+    {
+      "path": "audio/music-tune.ogg",
+      "kind": "audio",
+      "source": {
+        "kind": "generated",
+        "tool": ".claude/skills/masal-sfx/scripts/sfxgen.py (numpy + ffmpeg, seed 1)",
+        "recipe": "audio/recipes.json",
+        "recipesSha256": "444c6c52fea8992e34eb64641b7f44754892c5727e658b14bdbefbf56f112a93",
+        "license": "proje içi üretim (CC0 eşdeğeri, dış kaynak yok)",
+        "sha256": "12538ce02db6281e4ea906a0a92540d7dc534553a340bf079abb01ce96920e87",
+        "bytes": 48601,
+        "at": "2026-12-24T09:00:00.000Z",
+        "listeningReview": "dinlenmedi (insan dinleme incelemesi bekliyor)"
+      }
     }
   ]
 }

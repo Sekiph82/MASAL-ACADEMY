@@ -27,8 +27,17 @@
 <p id="feedback" role="status" aria-live="polite" data-ga-feedback></p>
 <footer class="band bottom">
   <div id="tools"></div>
-  <button class="ga-button tool" id="mute" type="button" aria-pressed="false"></button>
+  <div id="sound-tools"><button class="ga-button tool" id="sound-open" type="button" data-i18n="ui.soundSet"></button>
+  <button class="ga-button tool" id="mute" type="button" aria-pressed="false"></button></div>
 </footer>
+<span id="caption" data-masal-caption aria-hidden="true"></span>
+<dialog id="sound" aria-labelledby="sound-title">
+  <h2 id="sound-title" data-i18n="ui.soundSet"></h2>
+  <label class="vol"><span data-i18n="ui.volSfx"></span><input type="range" name="sfx" min="0" max="100" step="5"></label>
+  <label class="vol"><span data-i18n="ui.volMusic"></span><input type="range" name="music" min="0" max="100" step="5"></label>
+  <label class="vol"><span data-i18n="ui.volAmb"></span><input type="range" name="ambience" min="0" max="100" step="5"></label>
+  <button class="ga-button" id="sound-close" type="button" data-i18n="ui.close"></button>
+</dialog>
 <dialog id="map" aria-labelledby="map-title">
   <h2 id="map-title" data-i18n="ui.map"></h2>
   <div id="map-list"></div>

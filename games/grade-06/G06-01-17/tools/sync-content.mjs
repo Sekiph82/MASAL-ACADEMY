@@ -18,14 +18,27 @@ const LV = (n) => `${ID}-L${String(n).padStart(2, '0')}`;
 const tasks = C.tasks.filter((t) => t.phase !== 'meb_slot');
 const byId = Object.fromEntries(tasks.map((t) => [t.id, t]));
 // Motorun kendisinin ürettiği hata kodları (kaydırma kızağında eğik kenar boyunca kesmek).
-const ENGINE_CODES = { kaydir: ['E_SLANT_SIDE'] };
+const ENGINE_CODES = { kaydir: ['E_SLANT_SIDE'], islem: ['E_SETUP'] };
+// Hatadan sonra üretilen yeni ölçüm/onarım görevlerinin (rules.js genTask) kullanabildiği kodlar: seviye manifestine eklenir.
+const GEN_CODES = { rect: ['E_ADD_SIDES', 'E_PERIMETER', 'E_SETUP'], inverse: ['E_INVERSE', 'E_SETUP'], L: ['E_BAD_CUT', 'E_BOUNDING_BOX', 'E_PIECE_ONLY', 'E_OVERLAP', 'E_SETUP'],
+  pool: ['E_HOLE_IGNORED', 'E_HOLE_ADDED', 'E_SETUP'], tri: ['E_NO_HALF', 'E_SLANT_SIDE', 'E_ADD_SIDES', 'E_SETUP'], para: ['E_SLANT_SIDE', 'E_PERIMETER', 'E_SETUP'] };
+function genKind(ids) { // rules.js templateOf ile aynı seçim
+  for (const id of ids) {
+    const c = byId[id]; const fl = c.interaction.type === 'adimli' ? c.interaction.steps : [c.interaction]; const p = c.plots && Object.values(c.plots)[0];
+    if (fl.some((x) => x.act === 'resize') && p && p.shape === 'rect') return 'inverse';
+    if (p && GEN_CODES[p.shape]) return p.shape;
+  }
+  return null;
+}
 
 function codesOf(x, out = new Set()) {
   if (Array.isArray(x)) { for (const v of x) codesOf(v, out); return out; }
   if (x && typeof x === 'object') {
+    if (x.drag) out.add('E_SLANT_SIDE');
     if (ENGINE_CODES[x.type]) for (const c of ENGINE_CODES[x.type]) out.add(c);
     for (const [k, v] of Object.entries(x)) {
       if (k === 'error' && typeof v === 'string') out.add(v);
+      else if (k === 'errors') for (const c of Object.values(v)) out.add(c);
       else if (k === 'traps') for (const tr of v) out.add(tr.error);
       else codesOf(v, out);
     }
@@ -54,7 +67,7 @@ for (const L of LEVELS) {
   for (const id of L.taskIds) for (const c of codesOf(byId[id].interaction)) freq[c] = (freq[c] || 0) + 1;
   const sorted = Object.keys(freq).sort((a, b) => freq[b] - freq[a] || a.localeCompare(b));
   L.fallback = sorted[0] || 'E_CALC';
-  L.errorCodes = [...new Set([...sorted, L.fallback, 'E_CALC'] /* tuzak dışı yanlış sayı = işlem hatası, her seviyede olası */)].sort();
+  L.errorCodes = [...new Set([...sorted, L.fallback, 'E_CALC', ...(L.part === 'exam' ? [] : GEN_CODES[genKind(L.taskIds)] || [])] /* tuzak dışı yanlış sayı = işlem hatası, her seviyede olası */)].sort();
   L.section = L.content <= 6 ? 'A' : L.content <= 12 ? 'B' : 'C';
   L.outcomes = [...new Set(L.taskIds.flatMap((id) => byId[id].outcomes))].sort().map((o) => OUT[o]);
 }

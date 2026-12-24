@@ -90,3 +90,12 @@ E_UNIT_NAME, E_OVERLAP, E_ESTIMATE. Tam tablo ve onarım seviyeleri: SPEC §5. P
 
 **Pilot dilim eşlemesi:** dilim L01 → plan 001 (aynı 8×5); L02 → 002 (9×6); L03 L-parsel → L4 (019); L04 havuzlu park → L5 (025,
 12×9 havuz 4×3 korunur); L05 şantiye → L6 VAKA 1 (sabit ölçüler + gerekçe adımı).
+
+## Tur 5 eki (2026-12-24)
+
+- **İşlemi kurma (`islem`):** gerekçe kartlarının çoğu yerine öğrenci parselin ölçülerine dokunup işlemi kurar (8 × 5, 63 ÷ 9, 8 × 3 ÷ 2).
+  Eşdeğer sıra ve tekrarlı toplama kabul edilir; rastlantıyla tutan işlem (2 + 2) kabul edilmez.
+- **Elle ölçme:** tahmin bayrağı, kesim şeridi, yükseklik ipi, eksik kenar, iki kenarı uzatma (`uzat`) ve ikiz üçgeni çevirme sürüklenir;
+  her tutamağın yanında ok düğmeleri vardır (sürükleyemeyen öğrenci için).
+- **Kasaba:** seviye bitince öğrenci üç binadan birini seçip arsaya koyar; bahçe, ölçtüğü parselin biçimindedir. "Harita" ile her an görülür.
+- **Ses:** iki kanallı müzik (bas + ezgi), efekt ve müzik ayrı ayarlanır.

@@ -120,7 +120,7 @@ html[data-exam="1"] #feedback { right: 14px; }
 #end-actions .ga-button { min-height: 52px; padding: 0 18px; }
 .pair .opt, .pair .key { min-height: 52px; font-size: 18px; }
 @media (orientation: landscape) and (max-height: 620px) {
-  #notebook .question { max-height: 30dvh; overflow: auto; font-size: 18px; line-height: 1.3; }
+  #notebook .question { max-height: 36dvh; overflow: auto; font-size: 18px; line-height: 1.3; }
   :root { --nb-w: min(32vw, 420px); }
   textarea.note { min-height: 72px; }
   #notebook .keypad .key { min-height: 48px; }
@@ -131,3 +131,31 @@ html[data-exam="1"] #feedback { right: 14px; }
 
 /* sürüklenen tutamaç: dokunmatikte tarayıcı kaydırması olayı iptal etmesin */
 .drag-handle { touch-action: none; }
+
+/* Tur 5: dokunulan ölçüler (işlem kurma), tutamaçlar, taşınan kartlar, bina vitrini, ses ayarları */
+.tok-btn { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; min-width: 58px; min-height: 50px; padding: 4px 12px; border-radius: 14px; border: 3px solid #fff; background: #13324a; color: #fff; font: 700 19px var(--ga-font); cursor: pointer; box-shadow: 0 4px 0 #0a1f2f, 0 8px 16px #0004; white-space: nowrap; }
+.tok-btn.in { background: #7a2e12; } .tok-btn.h { background: #1d6fa5; } .tok-btn.slant { background: #5b4a33; } .tok-btn.big { background: #2f7d32; }
+.tok-btn.on { background: #ffd84d; color: #3b2412; border-color: #b07a00; }
+.tok-btn:disabled { opacity: .55; }
+.tok-btn:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 #0a1f2f; }
+.grip { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; border: 4px solid #13324a; background: #ffcf1f; color: #13324a; font: 700 28px var(--ga-font); cursor: grab; box-shadow: 0 5px 0 #13324a88, 0 10px 18px #0004; touch-action: none; user-select: none; }
+.card-drag { touch-action: none; user-select: none; }
+.card-drag.dragging { z-index: 5; box-shadow: 0 14px 26px #0005; cursor: grabbing; }
+.dim.plan { pointer-events: auto; display: flex; gap: 10px; align-items: center; padding: 10px 16px; font-size: 20px; cursor: grab; box-shadow: 0 5px 0 #13324a55, 0 10px 18px #0003; }
+.plan-ico { width: 50px; height: 40px; flex: none; } .plan-ico path { fill: #f2cf6a; stroke: #13324a; stroke-width: 2.5; }
+.memo { margin: 0; padding: 6px 10px; border-radius: 10px; background: #e6f3e2; color: #1e5a22; font: 700 18px var(--ga-font); }
+.val.expr { font-size: 22px; padding: 4px 8px; text-align: center; }
+#notebook .keypad.ops .half { grid-column: span 2; }
+.key:disabled { opacity: .4; }
+.houses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.house { min-height: 96px; border-radius: 14px; border: 3px solid #1d4e6f; background: #dff1f8; padding: 2px; cursor: pointer; font: 600 18px var(--ga-font); }
+.house img { width: 100%; display: block; } .house.on { border-color: #b07a00; background: #ffe58a; box-shadow: 0 0 0 3px #ffd84d; }
+#sound-tools { display: flex; gap: 8px; pointer-events: none; }
+.vol { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; font: 600 20px var(--ga-font); } .vol input { width: 60%; height: 48px; accent-color: #2f7d32; }
+#caption { position: fixed; left: 18px; top: 92px; padding: 4px 12px; border-radius: 12px; background: #13324acc; color: #fff; font: 600 18px var(--ga-font); pointer-events: none; opacity: 0; }
+#caption.show { opacity: 1; } #caption:empty { display: none; }
+@media (orientation: landscape) and (max-height: 620px) { .house { min-height: 72px; } .tool { padding: 0 9px; font-size: 18px; } #tools { gap: 6px; } }
+dialog { font-family: var(--ga-font); color: var(--ga-ink); background: #fffdf6; }
+.band.top { flex-wrap: nowrap; } .band.top > * { flex: 0 1 auto; } .band.top > .ga-hud:first-child { flex-shrink: 0; } #level { white-space: nowrap; } #progress { white-space: nowrap; flex-shrink: 0; }
+@media (orientation: portrait) { .band.top { flex-wrap: wrap; } }
+@media (orientation: landscape) and (max-height: 620px) { #notebook .memo ~ .prompt { display: none; } .memo { padding: 2px 10px; } }
