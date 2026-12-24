@@ -8,7 +8,8 @@ export const LANES = [-2.06, 0, 2.06];
 const HEX = { kirmizi: 0xf20000, yesil: 0x00f200, mavi: 0x0000f2, beyaz: 0xf2f2f2, siyah: 0x050505, sari: 0xf2f200, camgobegi: 0x00f2f2, eflatun: 0xf200f2 };
 // Tabelada ok ile zemin aynı ışığı aynı miktarda yansıtmalı: her saf bileşen 0xf2.
 const SPECTRUM = [0xff1010, 0xff8000, 0xffe600, 0x10d010, 0x2040ff, 0x9020e0];
-export const GAP = { path: (t) => t.rows.length * 2.7 + .7, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, planks: () => 8.6, ice: () => 0, cape: () => 0, sign: () => 0 };
+const rowGap = (t) => t.rows.length * 2.7 + .7;
+export const GAP = { path: rowGap, shade: rowGap, clue: rowGap, which: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, planks: () => 8.6, ice: () => 0, cape: () => 0, sign: () => 0 };
 
 const matte = `
   float g=wash(objectP.xz*7.+objectP.y*3.);
@@ -61,7 +62,11 @@ export function makeGates(paint) {
       const bank = mesh('bank', 'wood', (f) => { for (let i = 0; i < 9; i++) slabAt(f, (i - 4) * .88, -.34 - .05 * (i % 2), .05 * ((i * 7) % 3), .5, .34, .42, [0x8d86a8, 0x7b7597, 0x9c93b4][i % 3]); });
       g.add(put(bank, s + (k ? .28 : -.28), 0, .02));
     }
-    if (task.kind === 'path') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
+    if (task.kind === 'path' || task.kind === 'shade') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
+    // Gece notu taşları: her sırada iki not taşı ve bir beyaz basamak.
+    if (task.kind === 'clue') task.rows.forEach((row, r) => { parts.stones.push(row.stones.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spots[`name-${r}-${i}`] = { p: m.position.clone(), w: 1.6, d: 1.8, c }; return m; })); });
+    // Adı silinmiş taş: boyasız durur, doğru bilinince kendi rengini alır.
+    if (task.kind === 'which') task.rows.forEach((row, r) => { const set = ['taslak', 'kirmizi', 'yesil', 'mavi', 'beyaz'].map((c) => { const m = mesh('mid-' + c, 'matte', (f) => slab(f, 1.25, .22, 1.02, HEX[c] ?? 0x8f8c99)); put(m, st + 1.7 + r * 2.7, 0, -.12); m.userData.c = c; m.visible = c === 'taslak'; g.add(m); return m; }); parts.stones.push(set); spots['name-' + r] = { p: set[0].position.clone(), w: 2.5, d: 2, label: r + 1 }; });
     if (task.kind === 'lamp') task.stones.forEach((c, r) => { const m = put(stone(c), st + 1.7 + r * 2.7, 0, -.12); g.add(m); parts.stones.push([m]); spots['name-' + r] = { p: m.position.clone(), w: 1.7, d: 2, c }; });
     if (task.kind === 'rays') for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah', 'sari', 'camgobegi', 'eflatun', 'taslak']) {
       const m = mesh('big-' + c, 'matte', (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
@@ -102,10 +107,30 @@ export function makeGates(paint) {
       const face = mesh('face', 'flat', (f) => box(f, 0, 3.35, 0, 3.1, 1.05, .06, 0xf2f2f2)), o = new Group(); o.add(board, face);
       const arrow = (c, dir) => mesh(`arrow-${c}-${dir}`, 'flat', (f) => { const i = f.positions.length / 3, X = (x) => dir * (.35 + x); for (const [x, y] of [[0, .24], [1.25, .24], [1.25, .62], [2.35, 0], [1.25, -.62], [1.25, -.24], [0, -.24]]) f.point(X(x), 3.35 + y, .075, 0, 0, HEX[c]); f.indices.push(i, i + 1, i + 5, i, i + 5, i + 6, i + 2, i + 3, i + 4); });
      
-      o.add(arrow(task.bad, -1), arrow(task.good, 1)); put(o, st + 4.2, 0, 0); g.add(o); spots['name-L'] = { p: o.position.clone().add(new Vector3(-1.5, 4.75, 0)), w: 1.6, d: 1, c: task.bad }; spots['name-R'] = { p: o.position.clone().add(new Vector3(1.5, 4.75, 0)), w: 1.6, d: 1, c: task.good };
+      // İki tabela yan yana; her birinde iki ok.
+      parts.boards = [];
+      task.rows.forEach((row, r) => { const sign = r ? o.clone() : o, k = .56, x = r ? 1.95 : -1.95, day = new Group(); day.add(arrow(row.arrows[0], -1), arrow(row.arrows[1], 1)); sign.add(day); sign.scale.setScalar(k); put(sign, st + 4.2, x, 0); g.add(sign);
+        // Doğru bilinince her tabela kendi fenerinin ışığındaki gibi görünür: tabela o renkte, iki ok kapkara.
+        const lamp = ['kirmizi', 'yesil', 'mavi'].find((c) => !row.arrows.includes(c)), lit = new Group(), plate = mesh('face-' + lamp, 'flat', (f) => box(f, 0, 3.35, .03, 3.1, 1.05, .06, HEX[lamp]));
+        const dark = [-1, 1].map((dir) => { const a = arrow('siyah', dir); a.position.z = .06; return a; }); lit.add(plate, ...dark); lit.visible = false; sign.add(lit); parts.boards.push({ day, lit });
+        row.arrows.forEach((c, i) => { spots[`name-${r}-${i}`] = { p: sign.position.clone().add(new Vector3((i ? 1.9 : -1.9) * k, 4.9 * k, 0)), w: 1.2, d: .8, c }; }); spots[`name-${r}-t`] = { p: sign.position.clone().add(new Vector3(0, 1.75 * k, 0)), w: 1.6, d: .8, label: r + 1 }; });
     }
     return { group: g, spots, parts, st, len, task };
   }
+  // Şenlik: yakılan her geçit için bir fener, yolun üstünde ipe dizili.
+  function festival(count, st) {
+    const g = new Group(), n = Math.max(6, Math.min(24, count)), per = 8, rows = Math.ceil(n / per);
+    for (let r = 0; r < rows; r++) {
+      const s = st + r * 2.2, inRow = Math.min(per, n - r * per), y = (i) => 3.5 + r * .95 - .5 * Math.sin(Math.PI * (i + .5) / inRow);
+      const line = mesh(`line-${inRow}-${r}`, 'wood', (f) => { f.stroke([[-4.6, -.4, 0, .14], [-4.6, 4.2 + r * .95, 0, .1]], 0x8a6242, { sides: 8 }); f.stroke([[4.6, -.4, 0, .14], [4.6, 4.2 + r * .95, 0, .1]], 0x8a6242, { sides: 8 }); f.stroke([[-4.6, 4.1 + r * .95, 0, .025], [0, 3.4 + r * .95, 0, .025], [4.6, 4.1 + r * .95, 0, .025]], 0x4a3524, { sides: 5 }); });
+      g.add(put(line, s, 0, 0));
+      for (let i = 0; i < inRow; i++) {
+        const c = (r * per + i) % SPECTRUM.length, lamp = mesh('fest-' + c, 'glow', (f) => { f.oval([0, 0, 0], [.34, .42, .34], SPECTRUM[c], 0, 18); f.oval([0, .44, 0], [.18, .07, .18], 0xf0c56a, 0, 10); f.oval([0, -.44, 0], [.14, .06, .14], 0xf0c56a, 0, 10); });
+        put(lamp, s, (i - (inRow - 1) / 2) * (8.4 / per), y(i)); g.add(lamp);
+      }
+    }
+    return g;
+  }
   function slabAt(f, x, y, z, w, h, d, tint) { const from = f.positions.length; slab(f, w, h, d, tint); for (let i = from; i < f.positions.length; i += 3) { f.positions[i] += x; f.positions[i + 1] += y; f.positions[i + 2] += z; } }
-  return { build, HEX };
+  return { build, festival, HEX };
 }

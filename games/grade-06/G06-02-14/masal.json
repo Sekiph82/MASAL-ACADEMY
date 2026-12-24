@@ -41,6 +41,7 @@
         "E_ONE_LAMP",
         "E_RAYS",
         "E_PRISM_ADDS",
+        "E_BAND",
         "E_ABSORB"
       ]
     },
@@ -56,9 +57,7 @@
       "errorCodes": [
         "E_BLACK",
         "E_KEEPS_COLOR",
-        "E_ONE_LAMP",
-        "E_RAYS",
-        "E_BAND"
+        "E_RAYS"
       ]
     },
     {
