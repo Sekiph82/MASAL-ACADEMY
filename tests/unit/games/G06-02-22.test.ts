@@ -1,4 +1,5 @@
 // Elektrik Dedektifi (G06-02-22) — kural ve konu testleri. Fen bilgisi aşağıda oyun kodundan bağımsız yazılmıştır.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -67,7 +68,7 @@ it('keşfet bölümünde yanan da yanmayan da ölçülmeden şalter kapanmaz', (
 describe('yanlış kararlar', () => {
   const bench = (li: number, kinds?: string[]) => { const S = at(li); if (kinds) kinds.forEach((k, i) => { S.items[i].k = k; }); act(S, 'start'); act(S, 'lantern-0'); return S; };
   it('ölçmeden karar olmaz; yanlış okuma kanıtı siler', () => {
-    const S = bench(2, ['bakir', 'cam', 'folyo', 'ip']); act(S, 'item-0');
+    const S = bench(2, ['bakir', 'cam', 'folyo', 'ip']); act(S, 'item-0'); act(S, 'guess-il');
     expect(act(S, 'shelf-il').find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_NOTEST');
     act(S, 'probe-0'); act(S, 'probe-1'); expect(S.reading.lit).toBe(true);
     expect(act(S, 'shelf-ya').find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_READ');
@@ -77,7 +78,7 @@ describe('yanlış kararlar', () => {
     const S = bench(1, ['kalem', 'kablo', 'silgi', 'tahta']); act(S, 'item-0'); act(S, 'probe-1'); act(S, 'probe-2'); expect(S.reading.lit).toBe(false);
     expect(act(S, 'shelf-ya').find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_PART');
   });
-  const shelve = (S: any, i: number) => { act(S, `item-${i}`); const [a, b] = R.KINDS[S.items[i].k].main; act(S, `probe-${a}`); act(S, `probe-${b}`); act(S, FACT[S.items[i].k] ? 'shelf-il' : 'shelf-ya'); };
+  const shelve = (S: any, i: number) => { act(S, `item-${i}`); if (ids(S).includes('guess-il')) act(S, 'guess-il'); const [a, b] = R.KINDS[S.items[i].k].main; act(S, `probe-${a}`); act(S, `probe-${b}`); act(S, FACT[S.items[i].k] ? 'shelf-il' : 'shelf-ya'); };
   const put = (S: any, i: number, g: number) => { if (S.sel !== i) act(S, `item-${i}`); act(S, `gap-${g}`); };
   it('boşluğa yalıtkan E_OPEN, ayırıcıya iletken E_LEAK, saf su yalnız açıklama', () => {
     const S = bench(2, ['bakir', 'cam', 'folyo', 'saf']); for (const i of [0, 1, 2, 3]) shelve(S, i);
@@ -90,6 +91,61 @@ describe('yanlış kararlar', () => {
     const S = at(2); act(S, 'start'); act(S, 'lantern-0'); act(S, 'hint'); let done: any; for (let n = 0; n < 200 && !done; n++) done = act(S, R.expected(S)).find((e: any) => e.type === 'level_completed');
     expect(done.payload.tasksIndependentCorrect).toBeLessThan(done.payload.tasksTotal);
   });
+});
+
+describe('inceleme 2026-12-24: açık ve kapalı yol', () => {
+  const main = readFileSync(join(dir, 'game/main.js'), 'utf8');
+  it('kritik 1: yalıtkan hiçbir metinde yolu "kapalı" tutmaz; açık = elektrik geçmez', () => {
+    for (const [k, v] of Object.entries<string>(tr)) expect(v, k).not.toMatch(/kapalı (tut|kal)/);
+    expect(tr['say.relitTwo']).toMatch(/kaçak yolu açık tuttu/); expect(tr['end.2']).toMatch(/Yalıtkan, elektriğin geçmemesi gereken yolu açık tutar/);
+    expect(tr['err.E_LEAK'], 'iletken parça yolu açmaz, kapatır').toMatch(/kaçak yolu kapattı/);
+    const rules = readFileSync(join(dir, 'design/knowledge.json'), 'utf8'); expect(rules).not.toMatch(/kapalı tut/);
+  });
+  it('kritik 2: metin ve şema açık yolda akım göstermez', () => {
+    expect(tr['err.E_OPEN']).toMatch(/hiçbir yerinde elektrik akmıyor/); expect(tr['err.E_OPEN']).not.toMatch(/durdu/);
+    const flows = main.split('\n').filter((l) => /class="flow/.test(l)); expect(flows).toHaveLength(2);
+    expect(flows.every((l) => /^\s*if \((err === 'E_LEAK'|r && r\.lit)\)/.test(l)), flows.join('\n')).toBe(true);
+  });
+  it('kritik 2: fenerde ve kule kablosunda açık yolda hiç ışık tanesi çizilmez; son dalga dokunmadan kazanılmaz', () => {
+    const out = execFileSync(process.execPath, [join(dir, 'qa/dovus.cjs'), 'test'], { encoding: 'utf8' }), r = JSON.parse(out.split('SONUC ')[1]);
+    expect(r.acik).toBe(0); expect(r.yalnizFener).toBeGreaterThan(0); expect(r.kapali).toBeGreaterThan(r.yalnizFener);
+    expect(r.rahatBos).toBe('süre'); expect(r.rahatZayif).toBe('temiz');
+  }, 90_000);
+  it('iki parça da yanlışsa pile yakın olan belirler: kaçak öndeyse akım vardır, "akım yok" denmez', () => {
+    const run = (li: number, il: string, ya: string) => {
+      const S = at(li); act(S, 'start'); act(S, 'lantern-0'); const p = S.paths[0];
+      [[il, 'il'], [ya, 'ya']].forEach(([k, need], i) => { S.items[i].k = k; S.items[i].shelf = FACT[k] ? 'il' : 'ya'; const g = p.need.indexOf(need); p.put[g] = i; S.items[i].in = [0, g]; });
+      act(S, 'switch'); return S.fb.err;
+    };
+    expect(run(2, 'cam', 'bakir')).toBe('E_OPEN'); expect(run(3, 'cam', 'bakir')).toBe('E_LEAK'); expect(run(3, 'cam', 'ip')).toBe('E_OPEN');
+  });
+});
+
+describe('tahmin ve dış kısım', () => {
+  it('3. ve 4. bölümde ölçmeden önce tahmin istenir; tahmin puanlanmaz', () => {
+    for (const li of [2, 3]) {
+      const S = at(li); act(S, 'start'); act(S, 'lantern-0'); act(S, 'item-0');
+      expect(ids(S)).toEqual(expect.arrayContaining(['guess-il', 'guess-ya'])); expect(ids(S).some((x) => x.startsWith('probe-'))).toBe(false);
+      const wrong = FACT[S.items[0].k] ? 'guess-ya' : 'guess-il'; expect(act(S, wrong).some((e: any) => e.type === 'attempt')).toBe(false); expect(S.first).toEqual({});
+      const [a, b] = R.KINDS[S.items[0].k].main; act(S, `probe-${a}`); act(S, `probe-${b}`); act(S, FACT[S.items[0].k] ? 'shelf-il' : 'shelf-ya');
+      expect(S.fb.ok).toBe(true); expect(S.fb.guess).toBe(wrong.slice(6)); expect(ids(S).some((x) => x.startsWith('guess-'))).toBe(false);
+    }
+    const S = at(1); act(S, 'start'); act(S, 'lantern-0'); act(S, 'item-0'); expect(ids(S)).not.toContain('guess-il');
+  });
+  it('2. bölümde iki maddeli parçanın dışı ölçülmeden yola takılmaz; rafta yalıtkan kısım kalır', () => {
+    const S = at(1); act(S, 'start'); act(S, 'lantern-0'); const i = S.items.findIndex((x: any) => x.k === 'kablo');
+    act(S, `item-${i}`); act(S, 'probe-0'); act(S, 'probe-3'); act(S, 'shelf-il'); expect(ids(S)).not.toContain('gap-0');
+    expect(act(S, 'shelf-ya').find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_PART');
+    act(S, 'probe-1'); act(S, 'probe-2'); expect(S.reading.lit).toBe(false);
+    expect(act(S, 'shelf-il').find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_READ');
+    act(S, 'probe-1'); act(S, 'probe-2'); act(S, 'shelf-ya'); expect(S.items[i].skin).toBe('ya'); act(S, 'gap-0'); expect(S.paths[0].put[0]).toBe(i);
+    until(S, (s) => s.step === 'end'); expect(S.items.filter((x: any) => x.skin === 'ya').length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+it('Hanamori içindeki iki alt kaynak varlık manifestinde yazılı', () => {
+  const code = JSON.parse(readFileSync(join(dir, 'game/assets/manifest.json'), 'utf8')).code.map((c: any) => `${c.source.name}@${c.source.commit || ''}:${c.source.license}`);
+  expect(code).toEqual(expect.arrayContaining(['shader-skills@6b5b79a:MIT', 'glsl-studies@fbd8580:MIT']));
 });
 
 describe('rastgele dokunma', () => {
@@ -108,7 +164,7 @@ describe('rastgele dokunma', () => {
 });
 
 it('ekrandaki her nesne, parça, hata ve öykü metni tr.json içinde', () => {
-  const need = ['err.E_NOTEST', 'err.E_PART', 'err.E_OPEN', 'err.E_LEAK', 'err.WET', 'err.READ_il', 'err.READ_ya'];
+  const need = ['err.E_NOTEST', 'err.E_PART', 'err.E_OPEN', 'err.E_LEAK', 'err.WET', 'err.READ_il', 'err.READ_ya', 'err.SKIN', 'skin.kalem', 'skin.kablo', 'guess.hit', 'guess.miss', 'say.guess', 'say.idle', 'ui.noFlow'];
   for (const [k, v] of Object.entries<any>(R.KINDS)) { need.push(`item.${v.look || k}`); if (v.look || v.shell && k !== 'x' && ['kalem', 'kablo', 'tuzlu', 'saf'].includes(k)) need.push(`fact.${k}`); for (const p of v.pts) need.push(`part.${p[2]}`); }
   for (const i of [0, 1, 2, 3]) need.push(`story.${i}.t`, `story.${i}.b`, `end.${i}`, `say.fight.${i}`);
   expect(need.filter((k) => !(k in tr))).toEqual([]);

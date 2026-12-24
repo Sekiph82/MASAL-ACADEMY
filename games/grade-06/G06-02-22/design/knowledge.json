@@ -50,7 +50,7 @@
     {
       "id": "K5",
       "kind": "skill",
-      "statement": "Yalıtkan, elektriğin geçmemesi gereken yeri kapalı tutar.",
+      "statement": "Yalıtkan, elektriğin geçmemesi gereken yolu açık tutar.",
       "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
       "boundary": "exact",
       "misconception": "Yalıtkan işe yaramaz.",

@@ -91,10 +91,14 @@ body[data-poster="1"] #goal { top: 26px; left: 5vw; color: var(--light); }
 .n { fill: var(--copper); } .bat { fill: #20303a; stroke: #8aa3a8; stroke-width: 2; } .batt { fill: #b8743c; } .cap { fill: #cfd8d8; } .sg { stroke: #fff; stroke-width: 3; fill: none; }
 .bulb circle { fill: #0b2a31; stroke: #cfe3e2; stroke-width: 3; } .bulb path { fill: none; stroke: #8aa3a8; stroke-width: 3; stroke-linejoin: round; }
 .scheme .bulb.on circle { fill: #ffd980; stroke: #fff2c8; }
+.lever { stroke: var(--light); }
+.scheme.dead .w, .scheme.dead .lever { stroke: #55696c; } .scheme.dead .n { fill: #55696c; } .scheme.dead .bulb circle { stroke: #7f9395; }
 .flow { fill: none; stroke: #fff3b8; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 17; animation: flow .5s linear infinite; }
 .flow.leak { stroke: #ff9a7a; }
 @keyframes flow { to { stroke-dashoffset: -18; } }
-.brk path { stroke: var(--alarm); stroke-width: 5; stroke-linecap: round; }
+.brk { position: absolute; z-index: 2; translate: -50% -50%; width: 36px; height: 36px; padding: 6px; border-radius: 50%; background: #7a2316; border: 3px solid var(--alarm); pointer-events: none; }
+.brk svg { display: block; width: 100%; height: 100%; } .brk path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+.noflow { position: absolute; translate: -50% -50%; width: max-content; white-space: nowrap; font-size: 18px; line-height: 1.1; color: var(--alarm); pointer-events: none; }
 .slot { position: absolute; translate: -50% -50%; width: 21.5%; min-width: 96px; aspect-ratio: 1.75; min-height: 52px; padding: 0; border-radius: 12px; overflow: hidden; background: #03161b; border: 3px dashed #d9b06f; }
 .slot.ya { border-color: var(--cool); border-style: dotted; }
 .slot:not(.empty) { border-style: solid; } .slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -102,23 +106,25 @@ body[data-poster="1"] #goal { top: 26px; left: 5vw; color: var(--light); }
 .slot.bad { border-color: var(--alarm); box-shadow: 0 0 0 4px #ff9a7a55; }
 .need { position: absolute; translate: -50% -50%; width: max-content; white-space: nowrap; text-align: center; font-size: 18px; line-height: 1.1; color: #f3dcb2; } .need.ya { color: var(--cool); }
 .tester { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-height: 0; }
-.bed { display: flex; justify-content: center; gap: 14px; min-height: 0; }
-.pic { position: relative; height: 100%; aspect-ratio: 512 / 300; max-width: calc(100% - 180px); border-radius: 16px; background: #03161b; box-shadow: inset 0 0 0 2px #c89a5540; display: grid; place-items: center; }
+.bedbox { container-type: size; min-height: 0; min-width: 0; display: grid; place-items: center; }
+.bed { position: relative; width: min(100cqw, 244cqh); aspect-ratio: 732 / 300; }
+.pic { position: absolute; inset: 0 30.05% 0 0; border-radius: 16px; background: #03161b; box-shadow: inset 0 0 0 2px #c89a5540; display: grid; place-items: center; }
 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
 .ask { padding: 0 24px; text-align: center; color: var(--mute); font-size: 20px; }
+.leads .clip { fill: #d9e6e6; stroke: #0009; stroke-width: 3; }
 .leads { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .lead { fill: none; stroke-width: 7; stroke-linecap: round; } .lead.a { stroke: #e2574c; } .lead.b { stroke: #8fb7ff; }
 .pt { position: absolute; translate: -50% -50%; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; padding: 0; }
 .pt::before { content: ""; width: 30px; height: 30px; border-radius: 50%; background: #fff3; border: 3px solid #fff; box-shadow: 0 0 0 3px #0009; }
 .pt.on::before { background: var(--light); border-color: var(--ink); }
-.meterbox { width: 160px; border-radius: 16px; background: #03161b; box-shadow: inset 0 0 0 2px #c89a5540; padding: 8px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 4px; text-align: center; }
+.meterbox { position: absolute; inset: 0 0 0 71.2%; border-radius: 16px; background: #03161b; box-shadow: inset 0 0 0 2px #c89a5540; padding: 2px 0 6px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
 .meterbox .cap { font-size: 18px; color: var(--mute); }
-.meterbox b { min-height: 25px; font-size: 18px; line-height: 1.15; } .meterbox .lit { color: var(--light); } .meterbox .unlit { color: var(--cool); }
-.meterbox .bulb { height: 100%; width: 72%; min-height: 0; overflow: visible; }
+.meterbox .cap, .meterbox b { font-size: 18px; line-height: 1.15; white-space: nowrap; } .meterbox .lit { color: var(--light); } .meterbox .unlit { color: var(--cool); }
 body[data-step="work"] #goal { max-width: 27vw; }
 .glass { fill: #0d2d35; stroke: #d7ebe9; stroke-width: 3; } .fil { fill: none; stroke: #93a9ab; stroke-width: 3; stroke-linejoin: round; } .base { fill: #b8743c; } .rays { stroke: #ffe49a; stroke-width: 4; stroke-linecap: round; opacity: 0; }
 .bulb.on .glass { fill: #ffdc7a; filter: drop-shadow(0 0 14px #ffc34d); } .bulb.on .fil { stroke: #b0640c; } .bulb.on .rays { opacity: 1; }
 .judge { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; } .judge span { text-align: center; }
+.verdict.guess { background: #0d3b43; color: var(--paper); border: 2px solid var(--light); box-shadow: none; }
 .verdict { min-height: 54px; min-width: 124px; padding: 6px 20px; border-radius: 27px; background: var(--paper); color: var(--ink); font-size: 21px; box-shadow: 0 3px 0 #8d7a55; }
 .tray { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 158px); gap: 10px; justify-content: center; }
 .chipitem { min-height: 96px; padding: 4px 4px 6px; border-radius: 14px; background: #04191f; border: 2px solid #2c5a5e; display: grid; justify-items: center; align-content: start; gap: 2px; font-size: 18px; line-height: 1.1; }
@@ -162,11 +168,14 @@ dialog[open] { display: grid; gap: 18px; } dialog h2 { font-size: 30px; color: v
   .bench { inset: 66px 12px 10px 27vw; padding: 8px 14px 10px; grid-template: auto minmax(0, 1fr) / minmax(0, .92fr) minmax(0, 1fr); gap: 6px 14px; }
   body[data-step="work"] #goal { max-width: 24vw; font-size: 18px; }
   .bench header { grid-column: 1 / -1; } .left { flex-direction: column; } .path { height: auto; width: 100%; max-width: 100%; }
-  .meterbox { width: 128px; } .pic { max-width: calc(100% - 142px); height: auto; width: 100%; align-self: center; }
   .right { gap: 6px; } .tester { gap: 4px; } .judge { gap: 8px; } .judge span { font-size: 18px; line-height: 1.1; } .verdict { min-width: 96px; padding: 4px 12px; font-size: 19px; }
-  .chipitem { min-height: 74px; } .chipitem img { aspect-ratio: 2.9; } .n6 .tray { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; } .n6 .chipitem { padding: 2px; } .tray { gap: 6px; }
-  .n6 .chipitem span { font-size: 18px; } .slot { min-width: 88px; }
-  .need.ya { margin-top: 10px; } .art { top: 22%; translate: -50% -22%; } body[data-poster="1"] #goal { top: 16px; }
+  .chipitem { min-height: 74px; } .chipitem img { aspect-ratio: 2.9; } 
+  /* altı parça: iki sıra, resim solda, ad sağda */
+  .n6 .tray { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .tray { gap: 6px; }
+  .n6 .chipitem { min-height: 60px; padding: 3px 5px; grid-template-columns: 48px minmax(0, 1fr); align-content: center; align-items: center; justify-items: start; gap: 0 6px; text-align: left; }
+  .n6 .chipitem img { grid-row: 1 / span 2; height: 50px; aspect-ratio: auto; } .n6 .chipitem span:last-child { grid-row: 1 / span 2; } .n6 .chipitem { line-height: 1.05; }
+  .slot { min-width: 88px; }
+  .need.ya, .noflow.low { margin-top: 10px; } .art { top: 22%; translate: -50% -22%; } body[data-poster="1"] #goal { top: 16px; }
   .poster .text { gap: 9px; margin-top: 34px; } .logo { font-size: 62px; } .body { font-size: 20px; }
   .report { padding-top: 62px; } .report .text { padding: 14px 24px; gap: 8px; } .report h2 { font-size: 28px !important; } .report .body { font-size: 18px; }
   .report.card { place-items: start end; } .rack { gap: 3px; padding: 6px 10px; } .rack img { width: 46px; height: 26px; }

@@ -391,6 +391,7 @@ float sunShadow(vec3 N){
  return accum/12.;
 }
 void main(){
+ if(activeModels&&role==12){ivec2 px=ivec2(gl_FragCoord.xy)&1;if(px.x+px.y!=0)discard;}
  vec3 N=normalize(normal);
  int id=category;bool fox=id>=32;
  int m=fox?id-32:id;
@@ -494,19 +495,36 @@ const finish = prog(
   `
 uniform sampler2D pic,bloom;uniform vec2 shift,dx;uniform float flash,gloom;uniform vec4 tracking;
 in vec2 uv;out vec4 o;
+vec3 cubic(vec2 p){
+ vec2 n=vec2(textureSize(pic,0)),x=p*n-.5,f=fract(x);x-=f;
+ vec2 g=1.-f,a=g*g*g/6.,d=f*f*f/6.,b=2./3.-.5*f*f*(2.-f),e=1.-a-b-d,s=a+b,t=e+d;
+ vec2 u=(x-.5+b/s)/n,v=(x+1.5+d/t)/n;
+ return (texture(pic,vec2(u.x,u.y)).rgb*s.x+texture(pic,vec2(v.x,u.y)).rgb*t.x)*s.y+(texture(pic,vec2(u.x,v.y)).rgb*s.x+texture(pic,vec2(v.x,v.y)).rgb*t.x)*t.y;
+}
+// Kenar boyunca yumuşatma: basamaklı çizgiyi eğim yönünde değil, çizgi yönünde ortalar.
+vec3 edgeSmooth(vec2 p){
+ const vec3 l=vec3(.35,.5,.15);vec2 e=dx*.9;
+ float a=dot(texture(pic,p+vec2(-e.x,-e.y)).rgb,l),b=dot(texture(pic,p+vec2(e.x,-e.y)).rgb,l),c=dot(texture(pic,p+vec2(-e.x,e.y)).rgb,l),d=dot(texture(pic,p+e).rgb,l);
+ vec2 g=vec2(b+d-a-c,c+d-a-b);float k=length(g);vec3 m=cubic(p);
+ if(k<.03)return m;
+ vec2 t=vec2(-g.y,g.x)/k*dx;
+ return mix(m,m*.28+(cubic(p+t*1.1)+cubic(p-t*1.1))*.22+(cubic(p+t*2.3)+cubic(p-t*2.3))*.14,smoothstep(.03,.12,k));
+}
 void main(){
  vec2 q=uv*2.-1.,p=(uv-.5-tracking.xy)/tracking.z+.5+shift;
  vec3 c=texture(pic,p).rgb;
+ float near=smoothstep(1.28,1.55,tracking.z);
  float blur=smoothstep(.67,1.23,-q.y+.22*q.x*q.x);
  vec2 d=dx*(.59+blur*3.72);
  vec3 around=texture(pic,p+vec2(d.x,d.y)).rgb+texture(pic,p+vec2(-d.x,d.y)).rgb+texture(pic,p+vec2(-d.x,-d.y)).rgb+texture(pic,p+vec2(d.x,-d.y)).rgb;
  c=mix(c,around*.25,.57+.24*blur);
+ if(near>0.)c=mix(c,edgeSmooth(p),near); // MASAL: çanta açıkken büyütülen görüntü kare kare görünmesin
  float role=floor(texture(pic,p).a*15.94);
  if(role==13.||role==14.){
   vec2 k=dx*1.048;
   vec4 n=vec4(texture(pic,p+k).a,texture(pic,p-k).a,texture(pic,p+vec2(-k.x,k.y)).a,texture(pic,p+vec2(k.x,-k.y)).a);
   float w=dot(step(vec4(.54),abs(floor(n*15.94)-role)),vec4(.25));
-  c=mix(c,vec3(.065,.091,.128),w*.79);
+  c=mix(c,vec3(.065,.091,.128),w*(.79-.62*near));
  }
  c+=texture(bloom,p).rgb*vec3(.067,.064,.047);
  ${style.grade}
@@ -2046,9 +2064,9 @@ function isil() {
               ball(0, 0, 1.36, 0.17, 0.2, 0.17, g ? 0xffe2a0 : 0x56626c, g ? 10 : 0);
               for (let k = 0; k < 6; k++) rod(0.17 * sin(k * 1.047), -0.18, 1.36 + 0.17 * cos(k * 1.047), 0.17 * sin(k * 1.047), 0.17, 1.36 + 0.17 * cos(k * 1.047), 0.017, paintNew.brass, 1);
               cyl(0, 0.2, 1.36, 0.19, 0.06, paintNew.brass, 1); cyl(0, 0.27, 1.36, 0.1, 0.09, paintNew.brass, 1); cyl(0, -0.2, 1.36, 0.18, 0.05, paintNew.brass, 1);
-              // Çantadaki pilden fenere giden yol: kapalıysa ışık taneleri uca varır, açıksa yarıda kalır.
-              for (let k = 0; k < 4; k++) { const u = (t * 0.9 + k / 4) % 1; if (g || u < 0.55) ball(0.045, 0.045, -0.5 + u * 1.7, 0.035, 0.035, 0.05, g ? 0xffe9a8 : 0x9fc4ff, 10); }
-              if (!g) { const f = 0.5 + 0.5 * sin(t * 31); ball(0.045, 0.05, 0.47, 0.05 + 0.05 * f, 0.05 + 0.05 * f, 0.05, 0xff6b4a, 10); }
+              // Çantadaki pilden fenere giden tel. Yol kapalıysa taneler dolaşır; açıksa hiçbir yerde akım yoktur: tel sönük, yalnız kopuk yer işaretli ve durağan.
+              if (g) { rod(0.05, 0.05, -0.55, 0.05, 0.05, 1.2, 0.02, 0x2f8a68); for (let k = 0; k < 4; k++) ball(0.055, 0.055, -0.5 + ((t * 0.9 + k / 4) % 1) * 1.7, 0.035, 0.035, 0.05, 0xffe9a8, 10); }
+              else { rod(0.05, 0.05, -0.55, 0.05, 0.05, 0.36, 0.02, 0x2f8a68); rod(0.05, 0.05, 0.6, 0.05, 0.05, 1.2, 0.02, 0x2f8a68); for (let k of [0.38, 0.58]) ball(0.055, 0.06, k, 0.05, 0.05, 0.04, 0xff6b4a, 10); }
               if (slash > 0 && g) rod(0, 0, 1.36, 0, 0, 2.15, 0.05 * slash, 0xfff3c8, 10, "peak");
             }));
           }
@@ -2091,16 +2109,18 @@ function isil() {
   layer = 0; artRole = 0;
   const w = p.visualYaw + (slash > 0 ? 0 : -0.25), fx = x + 1.05 * sin(w), fz = z + 1.05 * cos(w);
   if (lamp) { aura(fx, y + 1.95, fz, 0.95 + 0.08 * sin(t * 5), 0xffa63c, 0.6); sprite(1, x, y + 0.1, z, 3.1, 2.7, 0xffb04a, 0.3, 0, 1, 0.003); }
-  else if (sin(t * 23) > 0.2) spark(fx, y + 1.35, fz, 0.22, 0x9fc4ff, 0.9, t);
   aura(x + 0.55 * sin(p.visualYaw), y + 2.32, z + 0.55 * cos(p.visualYaw), 0.4, 0xffe3a0, 0.5);
 }
 
 // Fener kulesi: taş kaide, demir gövde, camlı fener. Pil sandığı yanındadır.
 function lanternTower(p) {
   const { x, z } = p, on = p.on, c = lens[p.type].col, wake = p.wake;
+  // Işıl kulenin arkasındaysa kulenin gövdesi seyrek çizilir (rol 12): kahraman görünür kalır.
+  const veil = z > hero.z + 0.1 && (z - hero.z) * S < 4.1 * C && abs(x - hero.x) < 1.25;
   shade(x + 0.2, z + 0.15, 1.2);
   local(x, 0.24, z, 0.3, 1, () => {
     put("block", 0, 0.16, 0, 0.62, 0.32, 0.62, paintNew.stoneDark, 9);
+    if (veil) artRole = 12;
     cyl(0, 0.44, 0, 0.3, 0.28, paintNew.stone, 9, "urn"); cyl(0, 0.62, 0, 0.27, 0.07, paintNew.brass, 1);
     cyl(0, 1.36, 0, 0.105, 1.5, 0x4d6069, 1, "cyl"); for (let k of [0.9, 1.5]) cyl(0, k, 0, 0.145, 0.07, paintNew.brass, 1);
     for (let i of [-1, 1]) { rod(0, 1.82, 0, i * 0.36, 2.06, 0, 0.035, 0x4d6069, 1); }
@@ -2109,12 +2129,13 @@ function lanternTower(p) {
     for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.7854; rod(0.36 * sin(a), 2.16, 0.36 * cos(a), 0.45 * sin(a), 2.95, 0.45 * cos(a), 0.04, 0x33424b, 1); }
     ball(0, 2.5, 0, 0.12, 0.2, 0.12, on > 0.02 ? 0xffffff : 0x8a949b, on > 0.02 ? 10 : 0);
     box(0, 2.99, 0, 0.96, 0.09, 0.96, 0x33424b, 1); put("hipped", 0, 3.2, 0, 0.68, 0.36, 0.68, 0xb2603c, 1); cyl(0, 3.48, 0, 0.1, 0.22, paintNew.brass, 1, "urn"); ball(0, 3.64, 0, 0.07, 0.07, 0.07, paintNew.brass, 1);
+    artRole = 0;
     // pil sandığı ve kablosu
     box(0.78, 0.2, 0.34, 0.5, 0.36, 0.34, 0x9b3527); box(0.78, 0.4, 0.34, 0.54, 0.07, 0.38, 0x5b2119); for (let i of [-1, 1]) cyl(0.78 + i * 0.13, 0.48, 0.34, 0.045, 0.12, paintNew.brass, 1);
     let q = [0.65, 0.53, 0.34]; for (let j = 1; j <= 9; j++) { const u = j / 9, gap = p.torn && !p.lit && (j === 5 || j === 6), n = [0.65 - 0.55 * u, 0.53 - 0.5 * sin(u * PI) + 0.35 * u, 0.34 - 0.24 * u]; gap || rod(...q, ...n, 0.034, 0x2f8a68); q = n; }
-    // Pilden çıkan ışık taneleri: yol kapalıysa fenere varır, açıksa boşlukta söner.
-    if (p.torn || p.lit) for (let k = 0; k < 4; k++) { const u = (clock * 0.55 + k / 4) % 1; if (!p.lit && u > 0.48) continue; ball(0.65 - 0.55 * u, 0.56 - 0.5 * sin(u * PI) + 0.35 * u, 0.36 - 0.24 * u, 0.05, 0.05, 0.05, p.lit ? 0xffe9a8 : 0x9fc4ff, 10); }
-    if (p.torn && !p.lit) { const f = 0.04 + 0.04 * sin(clock * 27); ball(0.375, 0.24, 0.24, f + 0.03, f + 0.03, 0.05, 0xff6b4a, 10); ball(0.28, 0.27, 0.2, f, f, 0.05, 0xff6b4a, 10); }
+    // Işık taneleri yalnız yol kapalıyken görünür. Yol açıksa telin hiçbir yerinde akım yoktur; yalnız kopuk uçlar durağan işaretlenir.
+    if (p.lit) for (let k = 0; k < 4; k++) { const u = (clock * 0.55 + k / 4) % 1; ball(0.65 - 0.55 * u, 0.56 - 0.5 * sin(u * PI) + 0.35 * u, 0.36 - 0.24 * u, 0.05, 0.05, 0.05, 0xffe9a8, 10); }
+    if (p.torn && !p.lit) { const f = 0.04; ball(0.375, 0.24, 0.24, f + 0.03, f + 0.03, 0.05, 0xff6b4a, 10); ball(0.28, 0.27, 0.2, f, f, 0.05, 0xff6b4a, 10); }
   });
   if (on > 0.02) {
     const v = 0.94 + 0.06 * sin(clock * 5 + x), k = on * v + wake * 0.6;
@@ -2123,7 +2144,8 @@ function lanternTower(p) {
     for (let i = 0; i < 4; i++) { const a = clock * 0.9 + i * 1.57, r = 0.9 + 0.2 * sin(clock * 1.7 + i * 2); spark(x + r * cos(a), 2.7 + 0.5 * sin(clock * 1.3 + i), z + r * sin(a), 0.07, 0xffe9a8, 0.8 * on); }
   }
   if (p.mark && on < 0.5) { const b = 0.5 + 0.5 * sin(clock * 4); ring(x, 0.33, z, 1.25 + 0.1 * b, honey, 0.6 + 0.4 * b, 0.02); }
-  if (p.trip > 0) for (let i = 0; i < 3; i++) spark(x + 0.4 * (rand() - 0.5), 2.6 + 0.4 * (rand() - 0.5), z + 0.4, 0.1, 0x9fd3ff, p.trip);
+  // Kıvılcım yalnız kaçak yolda ve pil sandığının yanında: orada gerçekten akım vardır.
+  if (p.trip > 0) for (let i = 0; i < 3; i++) spark(x + 0.6 + 0.4 * (rand() - 0.5), 0.75 + 0.3 * (rand() - 0.5), z + 0.5, 0.1, 0xffb08a, p.trip);
 }
 
 // Karasis: ışıkta dağılan gölge yaratığı. kind 0 gölge, 1 hızlı, 2 kabuklu, 3 öncü/reis. Yürüyüş ve vuruş tepkisi kaynaktaki düşman ritmindedir.
@@ -2255,6 +2277,8 @@ function music(dt) {
 // ===================================================================================================
 // MASAL — bilgi dövüşü yönetir: karanlık fener dağıtamaz, kabuğu yalnız kule ışığı açar
 // ===================================================================================================
+let idle = 0, napping = false; // son dalgada son dokunuştan beri geçen dövüş süresi
+const wake = () => { idle = 0; if (napping) { napping = false; emitView("Wake"); } };
 let focus = null, zoomNow = 1, panX = 0, panY = 0, quality = "tam", lite = false, soft = false, running = false, onQuality = null, stats = { frame: 16, bake: 0 };
 const gentle = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dist = (a, b) => hypot(a.x - b.x, a.z - b.z);
@@ -3451,7 +3475,7 @@ function enemy(kind, lane, s, o = {}) {
 /** Dalgayı kurar. o: kurallardaki reçete + {tear, prologue}. Aynı reçete her denemede aynı dalgayı verir. */
 function beginFight(o) {
   spec = { signs: 0, ...o }; newDuel(); foes = []; fading = []; shots = []; events = []; loot = []; queue = []; dashTrace = []; walkTo = null; joystick = null;
-  spawned = 0; kills = 0; timer = 0; weak = 0; stalled = false; darkAge = 0; hp = 100; torn = !o.tear; ended = false; paused = false;
+  spawned = 0; kills = 0; timer = 0; weak = 0; stalled = false; darkAge = 0; hp = 100; torn = !o.tear; ended = false; paused = false; wake();
   hero.dash = null; hero.dashCD = hero.q = hero.spinCD = hero.cd = hero.spin = hero.swipe = 0;
   const chiefs = spec.chief ? (spec.chief === 2 ? [2, spec.rows - 1] : [floor(spec.rows * 0.5)]) : [];
   for (let j = 0; j < spec.rows; j++) {
@@ -3536,6 +3560,11 @@ function update(dt) {
   music(dt); if (paused) { updateFx(dt); return; }
   for (const f of fading) f.t += dt; fading = fading.filter((f) => f.t < 0.55);
   if (duel.early > 0) { duel.early -= dt; if (hero.spinCD <= 0 && phase === "play") cast(0); }
+  // Rahat ayarda son dalga (spec.call) kendi kendine kazanılmaz: 10 saniye dokunulmazsa iki taraf da durur, Işıl bir hamle bekler. Ceza yok.
+  if (phase === "play" && easy && spec.call && allLit) {
+    const c = controller(); if (c.x || c.z) wake(); idle += dt;
+    if (idle > 10) { if (!napping) { napping = true; duel.seal = null; hero.speed = 0; emitView("Idle"); } stepLoot(dt); updateFx(dt); return; }
+  }
   raidTick(dt); motion(dt);
   if (phase === "play") {
     timer += dt; stepFoes(dt);
@@ -3635,6 +3664,7 @@ const api = {
   },
   /** Yol dövüşün ortasında kapandı: ışık patlaması gölgeleri geri savurur. */
   relight() {
+    wake();
     artBurst(hero.x, hero.z, 5, honey, "solar", 0.7); artBurst(hero.x, hero.z, 3.4, ivory); hitWave(hero.x, hero.z, 5.4, honey); burst(hero.x, 1.2, hero.z, honey, 40, 1.8); song([392, 494, 587, 784, 988], 0.07); thump(1);
     for (const e of foes) if (e.hp > 0 && dist(e, hero) < 6.5) { e.stun = 1.3; e.hit = 1; if (!e.shelled) { e.s = max(bridgeS, e.s - 0.7); } }
     duel.next = 2.4; charge(26); callout("IŞIK GERİ GELDİ!", honey, 1.3);
@@ -3642,7 +3672,8 @@ const api = {
   cover(on) { covered = on; },
   snap() { pads.forEach((p) => { p.on = p.lit ? 1 : 0; }); gloom = gloomTo; },
   lightUp(i) { const p = pads[i]; p.wake = 1; hero.cheer = 1; burst(p.x, 2.8, p.z, honey, lite ? 14 : 40, 1.3); hitWave(p.x, p.z, 5.2, honey); hitWave(p.x, p.z, 3, honey); shake = gentle ? 0 : 0.05; thump(0.7); song([392, 494, 587, 784], 0.07); },
-  trip(i) { if (i !== "isil") pads[i].trip = 1; tone(150, 92, 0.35, 0.16, "triangle"); hiss(0.12, 0.5); },
+  /** Yanlış parça: yalnız kaçakta kıvılcım ve cızırtı olur. Açık yolda akım yoktur, yalnız tok bir ses gelir. */
+  trip(i, leak) { tone(150, 92, 0.35, 0.16, "triangle"); if (!leak) return; if (i !== "isil") pads[i].trip = 1; hiss(0.12, 0.5); },
   /** i: kule sırası | 'isil' | null */
   focus(i, fx, fy) { const q = i === "isil" ? hero : pads[i]; focus = i === null ? null : { at: i, pad: q, fx, fy, zoom: portrait ? 1.2 : clamp(0.86 / max(0.2, 0.5 - ((q.x - cx) * scale) / U), 1.6, 2.2) }; if (i !== null && i !== "isil" && phase !== "play") { const p = pads[i]; walkTo = { ...lanePoint(p.station, p.l), face: p }; } },
   at(i) { const p = i === "isil" ? hero : pads[i]; return proj(p.x, (i === "isil" ? 2.9 : 3.9) + footing(p.x, p.z), p.z); },
@@ -3652,9 +3683,9 @@ const api = {
   tearNow() { torn = true; },
   busy: () => phase !== "ready", playing,
   easy(on) { easy = on; haste = on ? 0.8 : 1; },
-  dash() { if (playing()) dashTo(); }, spin() { if (playing()) cast(0); }, sun() { if (playing()) cast(1); }, tails() { if (playing()) unleash(); },
+  dash() { wake(); if (playing()) dashTo(); }, spin() { wake(); if (playing()) cast(0); }, sun() { wake(); if (playing()) cast(1); }, tails() { wake(); if (playing()) unleash(); },
   dawn(on) { const b = on ? DAWN : NIGHT; if (b === biome) return; biome = b; foes = []; const t0 = performance.now(); buildGarden(); stats.bake = performance.now() - t0; gloomTo = on ? 0 : 0.8; gloom = gloomTo; victory = on ? 14 : 0; if (on) song([294, 370, 440, 587, 740, 880], 0.15); },
-  down(x, y) { audioStart(); joystick = { x0: x, y0: y, x, y, drag: false }; },
+  down(x, y) { audioStart(); wake(); joystick = { x0: x, y0: y, x, y, drag: false }; },
   move(x, y) { if (!joystick) return; joystick.x = x; joystick.y = y; if (!joystick.drag && hypot(x - joystick.x0, y - joystick.y0) > 12) { joystick.drag = true; if (duel) duel.prey = null; } const r = hypot(x - joystick.x0, y - joystick.y0); if (r > 62) { joystick.x0 = x - ((x - joystick.x0) * 62) / r; joystick.y0 = y - ((y - joystick.y0) * 62) / r; } },
   up() {
     if (!joystick) return; const j = joystick; joystick = null; if (j.drag || paused) return;
@@ -3663,7 +3694,7 @@ const api = {
     if (phase === "play" && now - lastTap < 330) dashTo(goal.x, goal.z); else { duel.prey = null; walkTo = goal; } lastTap = now;
   },
   cancel() { joystick = null; }, stick: () => (joystick?.drag ? joystick : null),
-  key(code, on) { keys[code] = on; },
+  key(code, on) { if (on && /^(Arrow|Key[WASD]$)/.test(code)) wake(); keys[code] = on; },
   hud() {
     const c = chief(), s = duel.seal;
     return { left: queue.length - kills, total: queue.length, hp, focus: duel.focus, dash: (hero.dashCD || 0) / (2.48 * haste), spin: hero.spinCD / (5 * haste), sun: hero.q / (12 * haste), combo: duel.comboLeft > 0 ? duel.combo : 0, lamp, spirit: !!duel.spirit,

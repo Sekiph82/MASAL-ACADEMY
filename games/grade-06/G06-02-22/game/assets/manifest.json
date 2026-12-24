@@ -298,6 +298,41 @@
           "WebAudio sentezleyicisi ve davul düzeni"
         ]
       }
+    },
+    {
+      "path": "../dunya.js",
+      "kind": "adapted-code",
+      "source": {
+        "kind": "reuse",
+        "name": "shader-skills",
+        "author": "Gokay Aydogan (gokayfem)",
+        "license": "MIT",
+        "url": "https://github.com/gokayfem/shader-skills",
+        "commit": "6b5b79a",
+        "via": "Hanamori index.html (kaynağın kendi notu)",
+        "licenseFile": "../LICENSE-hanamori-MIT.txt",
+        "parts": [
+          "rüzgâr, gürültü ve malzeme gölgelendiricileri (Hanamori içinde gelen biçimiyle)"
+        ]
+      }
+    },
+    {
+      "path": "../dunya.js",
+      "kind": "adapted-code",
+      "source": {
+        "kind": "reuse",
+        "name": "glsl-studies",
+        "author": "Gokay Aydogan (gokayfem)",
+        "license": "MIT",
+        "url": "https://github.com/gokayfem/glsl-studies",
+        "commit": "fbd8580",
+        "via": "Hanamori index.html (kaynağın kendi notu)",
+        "licenseFile": "../LICENSE-hanamori-MIT.txt",
+        "parts": [
+          "common/wind.glsl rüzgâr tepkisi",
+          "vfx_stylized 01 savurma izi (Hanamori içinde gelen biçimiyle)"
+        ]
+      }
     }
   ]
 }

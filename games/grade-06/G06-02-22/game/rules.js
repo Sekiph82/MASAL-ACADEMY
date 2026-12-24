@@ -29,14 +29,15 @@
     cubukP: { ...two('plastik'), cond: [], look: 'cubukX' },
   };
   const ID = 'G06-02-22';
-  // paths: { pad: haritadaki kule ya da 'isil' (kahramanın feneri), gaps: 'il' (yol kapanmalı) | 'ya' (ayırıcı, yol kapanmamalı) }
+  // paths: { pad: haritadaki kule ya da 'isil' (kahramanın feneri), gaps: 'il' (yol kapanmalı) | 'ya' (ayırıcı, yol açık kalmalı) }
+  // skin: iki maddeli eşyanın elle tutulan dışı da ölçülür. guess: ölçmeden önce kısa tahmin (puanlanmaz).
   // cut: dalganın ortasında Işıl'ın feneri kopar; dövüş durur, yol yeniden kapatılır.
   // wave: görünüm için dalga reçetesi. shell: kabuğu yalnız o kulenin ışığında açılan gölge sayısı.
   const LEVELS = [
     { id: `${ID}-L01`, phase: 'model', hints: 2, all: true, paths: [{ pad: 'isil', gaps: ['il'] }], wave: { rows: 11, abreast: 2, hp: 120, shell: 0, chief: 0 } },
-    { id: `${ID}-L02`, phase: 'guided', hints: 2, cut: true, paths: [{ pad: 1, gaps: ['il'] }], wave: { rows: 17, abreast: 3, hp: 150, shell: 5, chief: 1 } },
-    { id: `${ID}-L03`, phase: 'independent', hints: 1, cut: true, paths: [{ pad: 3, gaps: ['il', 'ya'] }], wave: { rows: 20, abreast: 3, hp: 185, shell: 6, chief: 1, swift: true } },
-    { id: `${ID}-L04`, phase: 'transfer', hints: 1, cut: true, paths: [{ pad: 2, gaps: ['ya', 'il'] }, { pad: 0, gaps: ['il'] }], wave: { rows: 25, abreast: 3, hp: 215, shell: 7, chief: 2, swift: true } },
+    { id: `${ID}-L02`, phase: 'guided', hints: 2, cut: true, skin: true, paths: [{ pad: 1, gaps: ['il'] }], wave: { rows: 17, abreast: 3, hp: 150, shell: 5, chief: 1 } },
+    { id: `${ID}-L03`, phase: 'independent', hints: 1, cut: true, guess: true, paths: [{ pad: 3, gaps: ['il', 'ya'] }], wave: { rows: 20, abreast: 3, hp: 185, shell: 6, chief: 1, swift: true } },
+    { id: `${ID}-L04`, phase: 'transfer', hints: 1, cut: true, guess: true, paths: [{ pad: 2, gaps: ['ya', 'il'] }, { pad: 0, gaps: ['il'] }], wave: { rows: 25, abreast: 3, hp: 215, shell: 7, chief: 2, swift: true } },
   ];
   const ERROR_TO_LEVEL = {
     E_NOTEST: `${ID}-L01`, E_READ: `${ID}-L01`, E_OPEN: `${ID}-L01`,
@@ -60,7 +61,7 @@
       () => [...take(['anahtar', 'folyo', 'kasik', 'bakir'], 2, at), ...take(['cam', 'ip', 'seramik', 'silgi', 'tahta'], 2, at)],
       () => ['tuzlu', 'saf', 'kasikM', 'kasikP', 'cubukG', 'cubukP'],
     ][li]();
-    return (li === 0 ? kinds : R.shuffle(kinds)).map((k) => ({ k, ev: [], shelf: null, in: null, tries: 0 }));
+    return (li === 0 ? kinds : R.shuffle(kinds)).map((k) => ({ k, ev: [], shelf: null, skin: null, guess: null, in: null, tries: 0 }));
   }
 
   const level = (s) => LEVELS[s.li];
@@ -74,6 +75,11 @@
   const partOf = (kind, i) => KINDS[kind].pts[i][2];
   /** Kanıt yeterli mi: devreye girecek parçanın iki noktası arasında ölçüm yapıldı mı? */
   const measured = (it) => it.ev.some((e) => partOf(it.k, e[0]) === mainPart(it.k) && partOf(it.k, e[1]) === mainPart(it.k));
+
+  /** Eşyanın elle tutulan dışı (kılıf, tahta) ölçüldü mü? Ölçülmeden parça yola takılmaz: yalıtkanın işi burada görülür. */
+  const skinSeen = (it) => it.ev.some((e) => partOf(it.k, e[0]) === KINDS[it.k].shell && partOf(it.k, e[1]) === KINDS[it.k].shell);
+  const needSkin = (s, it) => !!level(s).skin && !!KINDS[it.k].shell && it.shelf === 'il' && !it.skin;
+  const needGuess = (s, it) => !!level(s).guess && !it.guess && !it.shelf && !it.ev.length;
 
   /** Keşfet bölümünde karşılaştırma için iki parça da ölçülür: yanan ve yanmayan lamba görülür. */
   const untested = (s) => !!level(s).all && s.items.some((it) => !it.shelf);
@@ -98,8 +104,10 @@
     if (s.step === 'work') {
       const t = s.paths[s.cur];
       s.items.forEach((it, i) => { if (it.in === null) ids.push('item-' + i); });
-      if (s.sel !== null) { KINDS[s.items[s.sel].k].pts.forEach((_, p) => ids.push('probe-' + p)); if (!s.items[s.sel].shelf) ids.push('shelf-il', 'shelf-ya'); }
-      t.put.forEach((p, g) => { if (p !== null || s.sel !== null) ids.push('gap-' + g); });
+      const it = s.sel === null ? null : s.items[s.sel];
+      if (it && needGuess(s, it)) ids.push('guess-il', 'guess-ya');
+      else if (it) { KINDS[it.k].pts.forEach((_, p) => ids.push('probe-' + p)); if (!it.shelf || needSkin(s, it)) ids.push('shelf-il', 'shelf-ya'); }
+      t.put.forEach((p, g) => { if (p !== null || (it && !needSkin(s, it))) ids.push('gap-' + g); });
       if (t.put.every((p) => p !== null) && !untested(s)) ids.push('switch');
       if (s.hint < level(s).hints) ids.push('hint');
       ids.push('leave');
@@ -119,10 +127,19 @@
     if (!measured(it)) return 'E_PART';
     return (say === 'il') === closes(it.k) ? null : 'E_READ';
   }
+  /** Dış kısım: iki noktası da dışta olan ölçüm ister. Doğru okuma her zaman ölçümün kendisidir. */
+  function judgeSkin(it, say) {
+    if (!it.ev.length) return 'E_NOTEST';
+    if (!skinSeen(it)) return 'E_PART';
+    return (say === 'il') === KINDS[it.k].cond.includes(KINDS[it.k].shell) ? null : 'E_READ';
+  }
   function judgeSwitch(s, t) {
     const bad = t.put.findIndex((i) => !s.items[i].shelf); if (bad >= 0) return ['E_NOTEST', bad];
-    const open = t.need.findIndex((n, g) => n === 'il' && !closes(s.items[t.put[g]].k)); if (open >= 0) return ['E_OPEN', open];
-    const leak = t.need.findIndex((n, g) => n === 'ya' && closes(s.items[t.put[g]].k)); if (leak >= 0) return ['E_LEAK', leak];
+    const open = t.need.findIndex((n, g) => n === 'il' && !closes(s.items[t.put[g]].k)); 
+    const leak = t.need.findIndex((n, g) => n === 'ya' && closes(s.items[t.put[g]].k)); 
+    // Pile yakın olan yer belirler: açık boşluk önceyse hiçbir yerde akım yoktur; kaçak önceyse elektrik pile oradan döner.
+    if (open >= 0 && (leak < 0 || open < leak)) return ['E_OPEN', open];
+    if (leak >= 0) return ['E_LEAK', leak];
     // Saf su göstergeyi yakmaz ama açık kapta hemen kirlenir: ayırıcı olarak güvenilmez. Hata sayılmaz, nedeni söylenir.
     const wet = t.need.findIndex((n, g) => n === 'ya' && s.items[t.put[g]].k === 'saf'); if (wet >= 0) return ['WET', wet];
     return [null, null];
@@ -160,9 +177,16 @@
       if (s.probe.length === 2) { const lit = conducts(it.k, ...s.probe); s.reading = { lit, parts: s.probe.map((p) => partOf(it.k, p)) }; if (!it.ev.some((e) => e[0] === Math.min(...s.probe) && e[1] === Math.max(...s.probe))) it.ev.push([Math.min(...s.probe), Math.max(...s.probe), lit]); }
       return;
     }
+    if (id.startsWith('guess-')) { s.items[s.sel].guess = id.slice(6); return; } // tahmin yanlış sayılmaz; ölçümle karşılaştırılır
+    if (id.startsWith('shelf-') && needSkin(s, s.items[s.sel])) {
+      const it = s.items[s.sel], say = id.slice(6), err = judgeSkin(it, say);
+      attempt(s, it.k + '-dis', 'kanit', err, say); s.fb = { k: 'skin', err, item: it.k, say, ok: !err };
+      if (err) it.ev = []; else it.skin = say;
+      s.probe = []; s.reading = null; return;
+    }
     if (id.startsWith('shelf-')) {
       const it = s.items[s.sel], say = id.slice(6), err = judgeShelf(it, say); it.tries += 1;
-      attempt(s, it.k, 'kanit', err, say); s.fb = { k: 'shelf', err, item: it.k, say, ok: !err, at: it.ev.length ? it.ev[it.ev.length - 1].slice(0, 2).map((p) => partOf(it.k, p)).find((p) => p !== mainPart(it.k)) || null : null };
+      attempt(s, it.k, 'kanit', err, say); s.fb = { k: 'shelf', err, item: it.k, say, ok: !err, guess: it.guess, at: it.ev.length ? it.ev[it.ev.length - 1].slice(0, 2).map((p) => partOf(it.k, p)).find((p) => p !== mainPart(it.k)) || null : null };
       if (!err) { it.shelf = say; s.probe = []; s.reading = null; }
       else { it.ev = []; s.probe = []; s.reading = null; } // tahminle ayrılamaz: kanıt silinir, yeniden ölçülür
       return;
@@ -170,7 +194,7 @@
     if (id.startsWith('gap-')) {
       const t = s.paths[s.cur], old = t.put[n]; t.fault = null;
       if (old !== null) s.items[old].in = null;
-      if (s.sel !== null && s.sel !== old) { t.put[n] = s.sel; s.items[s.sel].in = [s.cur, n]; s.sel = null; } else t.put[n] = null;
+      if (s.sel !== null && s.sel !== old && !needSkin(s, s.items[s.sel])) { t.put[n] = s.sel; s.items[s.sel].in = [s.cur, n]; s.sel = null; } else t.put[n] = null;
       s.probe = []; s.reading = null; return;
     }
     if (id === 'switch') {
@@ -203,8 +227,11 @@
     const rest = g < 0, free = s.items.map((it, i) => [it, i]).filter(([it]) => it.in === null && (rest ? !it.shelf : fits(it, g)));
     const [it, i] = free.find(([x]) => x.shelf) || free[0];
     if (s.sel !== i) return 'item-' + i;
-    if (it.shelf) return 'gap-' + g;
-    if (!measured(it)) { const m = KINDS[it.k].main; return s.probe.length === 1 && m.includes(s.probe[0]) ? 'probe-' + m.find((p) => p !== s.probe[0]) : 'probe-' + (s.probe.length === 1 ? s.probe[0] : m[0]); }
+    const skin = needSkin(s, it);
+    if (it.shelf && !skin) return 'gap-' + g;
+    if (needGuess(s, it)) return closes(it.k) ? 'guess-il' : 'guess-ya';
+    if (skin && skinSeen(it)) return 'shelf-ya';
+    if (skin || !measured(it)) { const K = KINDS[it.k], m = skin ? K.pts.map((_, p) => p).filter((p) => K.pts[p][2] === K.shell) : K.main; return s.probe.length === 1 && m.includes(s.probe[0]) ? 'probe-' + m.find((p) => p !== s.probe[0]) : 'probe-' + (s.probe.length === 1 ? s.probe[0] : m[0]); }
     return closes(it.k) ? 'shelf-il' : 'shelf-ya';
   }
   function solve(state) {
@@ -214,13 +241,14 @@
   }
 
   window.GAME_RULES = {
-    KINDS, LEVELS, ERROR_TO_LEVEL, init, actions, apply, level, conducts, closes, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested,
+    KINDS, LEVELS, ERROR_TO_LEVEL, init, actions, apply, level, conducts, closes, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested, needSkin, needGuess,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.paths.filter((t) => t.lit).length / (s.paths.length + 1))) / LEVELS.length)),
     jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; go(s, i); return true; },
-    goodActions: (s) => new Set([expected(s)]),
+    // Tahminin iyisi kötüsü yok: ikisi de öğrenciyi ölçüme götürür.
+    goodActions: (s) => { const id = expected(s); return new Set(id.startsWith('guess-') ? ['guess-il', 'guess-ya'] : [id]); },
     tags(s, a) {
-      if (a.id.startsWith('shelf-')) { const it = s.items[s.sel], e = judgeShelf(it, a.id.slice(6)); return [`${KINDS[it.k].shell ? 'K3' : e === 'E_NOTEST' ? 'K1' : 'K2'}:${e ? 'violate' : 'follow'}`]; }
+      if (a.id.startsWith('shelf-')) { const it = s.items[s.sel], e = (needSkin(s, it) ? judgeSkin : judgeShelf)(it, a.id.slice(6)); return [`${KINDS[it.k].shell ? 'K3' : e === 'E_NOTEST' ? 'K1' : 'K2'}:${e ? 'violate' : 'follow'}`]; }
       if (a.id === 'switch') { const t = s.paths[s.cur], [e] = judgeSwitch(s, t); return [`${t.need.includes('ya') ? 'K5' : 'K4'}:${e ? 'violate' : 'follow'}`]; }
       return [];
     },
