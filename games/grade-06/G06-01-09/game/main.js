@@ -39,7 +39,7 @@
   const rect = (id) => $(id).getBoundingClientRect();
   const crateRect = () => { const r = rect('crate'); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
   const playing = () => K.S.step === 'play' || K.S.step === 'basket';
-  const rbase = () => { const c = crateRect(); return Math.round(Math.min(60, Math.max(42, Math.sqrt((c.w * c.h) / (18 * 5.3))))); };
+  const rbase = () => { const c = crateRect(); return Math.round(Math.min(72, Math.max(42, Math.sqrt((c.w * c.h) / (18 * 4.3))))); };
   // Boy üç çeşittir ve ağırlıktan bağımsızdır.
   const radius = (x) => Math.round(rbase() * [0.9, 1, 1.1][x.sz]);
   // Manavın elindeki meyve kasanın manav tarafında bekler; sıradaki onun yanında küçük durur.
@@ -70,7 +70,7 @@
     if (e && e.dataset.key !== key) { e.remove(); e = null; }
     if (!e) {
       e = el($('tags'), 'button', 'tag'); e.type = 'button'; e.dataset.key = key; tags.set(x.id, e);
-      e.textContent = label(x); if (x.k === 'w') e.classList.add('long');
+      e.textContent = label(x); if (x.k === 'w' || label(x).length > 9) e.classList.add('long');
       e.setAttribute('aria-label', t('fruit', { w: `${written(x)} kg` }));
     }
     return e;
@@ -190,7 +190,7 @@
     else if (S.step === 'basket') text = t(S.scale.length ? 'goal.bell' : 'goal.basket');
     else if (S.step === 'play') text = S.sel !== null ? t(S.hint || lv.help === 2 ? 'goal.partner.help' : 'goal.partner') : t(S.li === 0 && !S.right ? 'goal.first' : 'goal.play');
     else text = t(S.step === 'end' ? 'goal.end' : S.li0 ? 'goal.lesson2' : 'goal.lesson');
-    if (S.last?.gold) text = t('goal.gold'); else if (S.cleared?.length) text = t('goal.cleared');
+    if (S.last?.gold) text = t('goal.gold'); else if (S.cleared?.length && !S.praise) text = t('goal.cleared');
     $('goal').textContent = text; $('band').className = 'paper ' + cls;
     // Dinle: o anki yönerge, tahtadaki açıklama ve sipariş.
     spoken = [text, ...($('slate').hidden ? [] : [...$('slate').querySelectorAll('h3,p')].map((e) => e.textContent)), o ? t('say.want', { w: o.k === 'h' ? t('h.say', { n: o.v / 10 }) : (o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k) + ' kg') }) : ''].join(' ').trim();
