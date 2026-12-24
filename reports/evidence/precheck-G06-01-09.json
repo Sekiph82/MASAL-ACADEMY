@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-09",
-  "date": "2026-12-24T19:45:39.936Z",
+  "date": "2026-12-24T20:47:22.134Z",
   "seed": 1,
-  "runtimeMs": 62826,
+  "runtimeMs": 31643,
   "declares3D": false,
   "viewports": [
     {
@@ -87,7 +87,7 @@
         "skipped": 0,
         "skippedSample": [],
         "measured": 54,
-        "longestRate": 0.037,
+        "longestRate": 0.074,
         "shortestRate": 0.093,
         "contentQa": null
       }

@@ -90,7 +90,7 @@
   function ask(link, at, id, n) {
     if (reduced) return;
     const chip = el($('fx'), 'div', 'chip', `${n > 1 ? t('chain.combo', { n }) + '\n' : ''}${R.write(link.a.t, link.a.k)} + ${R.write(link.b.t, link.b.k)} = ?`);
-    chip.style.left = `${at.x}px`; chip.style.top = `${at.y - rbase()}px`; setTimeout(() => chip.remove(), 1100);
+    const half = chip.offsetWidth / 2 + 4; chip.style.left = `${Math.min(innerWidth - half, Math.max(half, at.x))}px`; chip.style.top = `${Math.max(chip.offsetHeight + 40, at.y - rbase())}px`; setTimeout(() => chip.remove(), 1100);
     const e = tags.get(id); if (e) { e.classList.add('wait'); setTimeout(() => e.classList.remove('wait'), 700); }
   }
   // Tartılan meyve kefenin ÜSTÜNDE, tam görünür.
@@ -160,7 +160,7 @@
     if (born && !born.ids.includes(S.plan?.b) && S.plan) sahne.pin(S.plan.c, !!R.item(S, S.plan.b));
     const g = R.guide(S);
     for (const [id, e] of tags) { e.classList.toggle('g1', !!g && id === g[0] && S.sel === null); e.classList.toggle('g2', !!g && id === g[1]); }
-    if (born) ask(S.links[S.links.length - 1], where || handPos(), born.born, S.links.length);
+    if (born && where) ask(S.links[S.links.length - 1], where, born.born, S.links.length);
     pan(S);
     shown = new Map(S.items.map((x) => [x.id, { t: x.t, k: x.k, sp: x.sp }]));
     sahne.select(S.sel);
