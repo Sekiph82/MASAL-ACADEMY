@@ -140,7 +140,7 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
     if (tier > 1 && mode !== 'perch') air.move(f.time, f.rush, f.amp, f.phase, f.bank, mode !== 'land'); else air.move(f.time, 0, 0, 0, 0, false);
     if (tier > 1) post.render(cam, reduced ? 0 : f.rush * 0.35, 0, 0.8); else { renderer.setRenderTarget(null); renderer.render(scene, cam); }
     // Ekran kartı yoksa çizim işlemciyi tüketir: her kare süresinin iki katı kadar ara verilir ki düğmeler hep yanıt versin.
-    if (soft) { const a = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gap = min(900, max(260, (performance.now() - a) * 3)); }
+    if (soft) { const a = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const c = performance.now() - a; gap = max(260, min(c * 3, max(900, c * 2))); }
     audio.step({ time: f.time, rush: f.rush, phase: f.phase, amp: f.amp, stroke: f.wing ? f.stroke : 0 }); onFrame(state());
   }
   const state = () => ({ x: pos.x, z: pos.z, yaw: vel.yaw, alt: pos.y, mode, site });
