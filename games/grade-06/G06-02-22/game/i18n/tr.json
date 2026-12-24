@@ -134,7 +134,7 @@
   "ok.ya": "Kanıtın sağlam: {ad} bu deneyde elektriği iletmedi. Böyle maddelere yalıtkan denir.",
   "fact.kalem": "Kalemin ortasındaki grafit uçtan uca gider ve elektriği iletir. Dışındaki kuru tahta iletmez.",
   "fact.kablo": "Kablonun içindeki bakır tel iletir. Dışındaki plastik kılıf iletmez, eli korur.",
-  "fact.tuzlu": "Tuzlu su elektriği iletir. Musluk suyunda da çözünmüş maddeler vardır, o da iletebilir. Islak elle elektrikli araca dokunulmaz.",
+  "fact.tuzlu": "Musluk suyunda da çözünmüş maddeler vardır, o da iletebilir. Islak elle elektrikli araca dokunulmaz.",
   "fact.saf": "Saf su elektriği o kadar kötü iletir ki lamba yanmadı. Musluk suyu saf değildir, ona güvenilmez.",
   "fact.kasikM": "Bu kaşık metalmiş. Metaller elektriği iletir.",
   "fact.kasikP": "Bu kaşık parlak boyalı plastikmiş. Parlak görünmek iletken olmak demek değildir.",

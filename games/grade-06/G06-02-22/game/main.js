@@ -221,7 +221,8 @@
   const digits = Array.from({ length: 7 }, () => { const e = document.createElement('b'); $('digits').append(e); return e; });
   const setText = (e, s) => { if (e.textContent !== s) e.textContent = s; };
   let noticeId = -1;
-  const pins = () => { for (const e of ui.querySelectorAll('[data-pin]')) { const p = e.dataset.pin, [x, y] = world.at(p === 'isil' ? p : Number(p)); e.style.transform = `translate(${Math.max(90, Math.min(innerWidth - 90, x))}px, ${Math.max(150, Math.min(innerHeight - 190, y))}px)`; } };
+  // Kamera kayarken iki düğme aynı kenara sıkışabilir: sonraki, öncekinin yanına açılır.
+  const pins = () => { const seen = []; for (const e of ui.querySelectorAll('[data-pin]')) { const p = e.dataset.pin, [x, y] = world.at(p === 'isil' ? p : Number(p)); const Y = Math.max(150, Math.min(innerHeight - 190, y)); let X = Math.max(90, Math.min(innerWidth - 90, x)); const near = seen.find((q) => Math.abs(q[0] - X) < 170 && Math.abs(q[1] - Y) < 90); if (near) X = near[0] + (near[0] > innerWidth / 2 ? -170 : 170); seen.push([X, Y]); e.style.transform = `translate(${X}px, ${Y}px)`; } };
   const cool = (id, v, ready) => { const e = $(id); e.style.setProperty('--c', String(Math.max(0, Math.min(1, v)))); e.classList.toggle('ready', ready); };
   function frame() {
     if (shown === 'road') pins();

@@ -391,7 +391,7 @@ float sunShadow(vec3 N){
  return accum/12.;
 }
 void main(){
- if(activeModels&&role==12){ivec2 px=ivec2(gl_FragCoord.xy)&1;if(px.x+px.y!=0)discard;}
+ if(activeModels&&role==12){ivec2 px=ivec2(gl_FragCoord.xy)&1;if(px.x==px.y)discard;}
  vec3 N=normalize(normal);
  int id=category;bool fox=id>=32;
  int m=fox?id-32:id;
