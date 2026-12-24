@@ -160,7 +160,7 @@
     refresh();
   });
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-04-12', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
-  function restore(s) { if (s && Array.isArray(s.q) && Array.isArray(s.plants) && R.LEVELS[s.li] && typeof s.step === 'string') api.restore(s); }
+  function restore(s) { if (s && Array.isArray(s.q) && Array.isArray(s.plants) && R.LEVELS[s.li] && typeof s.step === 'string') { if (s.step === 'feedback' && s.ok == null) s.ok = !s.q[s.qi]?.opts?.[s.picked]?.err; api.restore(s); } }
   bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); });
   bridge.on('start', (p) => { const i = R.LEVELS.findIndex((l) => l.id === p.levelId); if (i >= 0 && legal().has('level-' + i)) api.step('level-' + i); });
   bridge.on('set_muted', (p) => setMute(p.muted));

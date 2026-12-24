@@ -192,7 +192,7 @@ Samsung Galaxy Tab S9+ (SM-X810): `docs/DEVICE_PROFILE.md` bağlayıcıdır. Mev
 
 ### M09 — Hazır oyunlardan yararlanma (araştırma: docs/research/READY_GAMES_2026-12-24.md)
 - M09-T01 (done): 18 depo lisans/uygunluk araştırması; reference-to-game'in 4 örneği derlendi ve açıldı (commit 6a00e49).
-- M09-T02 (in_progress): Ekran görüntüsündeki savunma oyunu → G06-04-12 Monster Challenge. İlk erken inceleme 55 (REVISE); hatalar düzeltildi, kalpler sahibin isteğiyle kalktı, bahçede dokunma ve cümle kurma eklendi. İkinci inceleme 66 (REVISE); 6 bulgu düzeltildi, üçüncü inceleme ≥70 bekliyor. Soru kartı düzeni (ga validate world) istenen düzen gereği FAIL.
+- M09-T02 (in_progress): Ekran görüntüsündeki savunma oyunu → G06-04-12 Monster Challenge. İlk erken inceleme 55 (REVISE); hatalar düzeltildi, kalpler sahibin isteğiyle kalktı, bahçede dokunma ve cümle kurma eklendi. İkinci inceleme 66 (REVISE); 6 bulgu düzeltildi. Üçüncü inceleme 71: erken kapı geçti; G6 (≥80) açık: bitki seçimi anlamlı olmalı, bölüm 6 “neden?” görevi, gerçek cihaz ve ses. Soru kartı düzeni (ga validate world) istenen düzen gereği FAIL.
 - M09-T03 (todo): Jellyworks (MIT kod) → G06-08-01 Renk Sihirbazı; varlıklar yeniden.
 - M09-T04 (todo): Petal Pals (MIT kod) → G06-04-16 Wildlife Explorer; varlıklar yeniden.
 - M09-T05 (todo): Jungle Jetboat Jump (MIT kod) → G06-05-08 Harita Kaptanı; dokunmatik kontrol + varlıklar.

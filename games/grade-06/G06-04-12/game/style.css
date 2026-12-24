@@ -106,3 +106,5 @@ body.exam #world,body.exam #bar{display:none}body.exam #card{grid-row:1}
 /* Çekirdeğin kazan/kaybet geçmişi bu oyunda kullanılmaz. */
 [data-ga-run-history]{display:none!important}
 .a.mob.faint{opacity:.38;filter:grayscale(.7)}
+/* Kısa ekranda ipucu/açıklama açılınca resimler küçülür; soru kesilmez. */
+@media (max-height:640px){#card:has(#feedback:not(:empty)) .figs .ph{height:44px}#card:has(#feedback:not(:empty)) #body{gap:4px}#card:has(#feedback:not(:empty)) .figs figure{padding:2px 4px}}

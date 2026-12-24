@@ -216,7 +216,7 @@
     if (words.includes(x)) return x === 'that' ? '“that” burada olmaz; “-den / -dan” için “than” gerekir.' : x === 'more' ? 'Kısa sıfat -er aldıysa önüne “more” gelmez.' : x === 'most' ? '“most” hepsi içinde “en” demektir; iki kişide “more” kullanılır.' : long ? `“${x}” diye bir sözcük yok; uzun sıfat -er almaz.` : `“${x}” hepsi içinde “en” demektir; iki kişide -er kullanılır.`;
     if (err === 'E_READ') return 'Cümlenin yapısı doğru, ama karttaki bilginin tersini söylüyor.';
     if (words[0] === 'is') return '“is” başa gelince soru olur. Düz cümle kur: önce kim?';
-    return 'Sözcük sırası karışmış. Sıra: kim + is + sıfat + than + kim.';
+    return `Sözcük sırası karışmış. Sıra: kim + is + ${long ? 'more + ' : ''}sıfat + than + kim.`;
   }
 
   const LEVELS = [
