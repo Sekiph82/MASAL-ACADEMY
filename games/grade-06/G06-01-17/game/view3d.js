@@ -59,6 +59,11 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
         vec3 c = mix(deep, light, 0.45 + 0.25 * w); c += smoothstep(0.8, 1.15, w) * 0.25; gl_FragColor = vec4(c, 0.95); }`,
     transparent: true,
   });
+  // Deniz: geniş, yumuşak dalga (havuz deseni uzaktan nokta nokta görünür)
+  const seaMat = new THREE.ShaderMaterial({ uniforms: waterMat.uniforms, vertexShader: waterMat.vertexShader,
+    fragmentShader: `varying vec2 vP; uniform float t;
+      void main(){ float w = sin(vP.x * 0.55 + vP.y * 0.18 + t * 0.7) + 0.6 * sin(vP.y * 0.42 - vP.x * 0.21 - t * 0.5) + 0.35 * sin((vP.x + vP.y) * 1.1 + t);
+        vec3 c = mix(vec3(0.16, 0.52, 0.80), vec3(0.36, 0.72, 0.92), 0.5 + 0.24 * w); gl_FragColor = vec4(c, 1.0); }` });
   const tapeMats = { on: new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35 }), idle: new THREE.MeshLambertMaterial({ color: '#ffcf1f', emissive: '#ffcf1f', emissiveIntensity: 0.25 }), bad: new THREE.MeshLambertMaterial({ color: '#d93b2b', emissive: '#d93b2b', emissiveIntensity: 0.2 }) };
   const stakeMats = { height: new THREE.MeshLambertMaterial({ color: '#1d4e6f' }), cand: new THREE.MeshLambertMaterial({ color: '#ffcf1f' }), bad: new THREE.MeshLambertMaterial({ color: '#d93b2b' }) };
   const ringGeo = new THREE.RingGeometry(0.75, 1.0, 28); ringGeo.rotateX(-Math.PI / 2);
@@ -92,8 +97,8 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const parts = []; let m0 = null;
     p.traverse((m) => { if (m.isMesh) { parts.push(m); m0 = m0 || m.material; } });
     const geos = [];
-    for (const [x, z, rot, sx = 1, sy = 1] of placements) {
-      const M = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot || 0), new THREE.Vector3(sx, sy, 1));
+    for (const [x, z, rot, sx = 1, sy = 1, sz = 1] of placements) {
+      const M = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot || 0), new THREE.Vector3(sx, sy, sz));
       for (const m of parts) {
         const g = new THREE.BufferGeometry();
         for (const [n, a] of Object.entries(m.geometry.attributes)) {
@@ -118,22 +123,26 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   const BASE = { yaw: -0.3, pitch: 0.6 }; const COUNT = { yaw: -0.2, pitch: 0.78 };
   const FACE = BASE.yaw; // karakter kameraya bakar
   const user = { yaw: 0, pitch: 0, zoom: 1, px: 0, pz: 0 };
-  const cam = { yaw: BASE.yaw, pitch: BASE.pitch, dist: 14, tx: 0, tz: 0 }; const goal = { ...cam };
-  let bounds = [-6, -5, 6, 5]; let padBottom = 0; let fitDist = { base: 14, count: 12 }; let counting = false; let camMoved = true; let first = true;
+  const cam = { yaw: BASE.yaw, pitch: BASE.pitch, dist: 14, tx: 0, tz: 0, sx: 0, sy: 0 }; const goal = { ...cam };
+  let bounds = [-6, -5, 6, 5]; let padBottom = 0; let fitPts = null; let fitDist = { base: { d: 14, sx: 0, sy: 0 }, count: { d: 12, sx: 0, sy: 0 } }; let counting = false; let camMoved = true; let first = true;
   function camPose(c) {
     const cp = Math.cos(c.pitch);
     camera.position.set(c.tx + c.dist * cp * Math.sin(c.yaw), c.dist * Math.sin(c.pitch), c.tz + c.dist * cp * Math.cos(c.yaw));
     camera.lookAt(c.tx, 0, c.tz);
-    camera.setViewOffset(VW, VH, VW / 2 - (box.x + box.w / 2), VH / 2 - (box.y + (box.h - padBottom) / 2), VW, VH);
+    camera.setViewOffset(VW, VH, VW / 2 - (box.x + box.w / 2) - (c.sx || 0), VH / 2 - (box.y + (box.h - padBottom) / 2) - (c.sy || 0), VW, VH);
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   }
   const center = () => [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2];
   function fitFor(a) { // sınır kutusunun köşeleri (ve 2.4 birim yükseklik) 3D kutusuna sığana kadar uzaklık (ikili arama)
     const [cx, cz] = center(); const pts = [];
-    for (const [x, z] of [[bounds[0], bounds[1]], [bounds[2], bounds[1]], [bounds[0], bounds[3]], [bounds[2], bounds[3]]]) { pts.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, z === bounds[1] ? 0.9 : 1.9, z)); }
-    const ok = (d) => { camPose({ ...a, dist: d, tx: cx, tz: cz }); return pts.every((p) => { const s = toScreen(p); return s.x >= box.x + 6 && s.x <= box.x + box.w - 6 && s.y >= box.y + 6 && s.y <= box.y + box.h - 4 - padBottom; }); };
-    let lo = 3, hi = 120; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; }
-    return hi;
+    if (fitPts) for (const [x, y, z] of fitPts) pts.push(new THREE.Vector3(x, y, z)); // sahnedeki gerçek uç noktalar (parsel, ekip, nesne)
+    else for (const [x, z] of [[bounds[0], bounds[1]], [bounds[2], bounds[1]], [bounds[0], bounds[3]], [bounds[2], bounds[3]]]) { pts.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, z === bounds[1] ? 0.9 : 1.9, z)); }
+    const mx = fitPts ? 84 : 12, my = fitPts ? 34 : 10; // etiket ve düğme payı (px)
+    // sahnenin ekran kutusu 3D alana sığar ve ortalanır (kaydırma görünüm penceresiyle yapılır): boş çim yerine parsel büyür
+    const span = (d) => { camPose({ ...a, dist: d, tx: cx, tz: cz, sx: 0, sy: 0 }); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const s = toScreen(p); x0 = Math.min(x0, s.x); x1 = Math.max(x1, s.x); y0 = Math.min(y0, s.y); y1 = Math.max(y1, s.y); } return [x0, y0, x1, y1]; };
+    const H = box.h - my - padBottom; const ok = (d) => { const q = span(d); return q[2] - q[0] <= box.w - mx && q[3] - q[1] <= H && q[3] - q[1] > 0; };
+    let lo = 4, hi = 120; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; }
+    const q = span(hi); return { d: hi, sx: box.x + box.w / 2 - (q[0] + q[2]) / 2, sy: box.y + my * 0.5 + H / 2 - (q[1] + q[3]) / 2 };
   }
   function fit() {
     VW = innerWidth; VH = innerHeight;
@@ -147,7 +156,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   function setGoal() {
     Object.assign(camFrom, cam); camT0 = performance.now();
     const a = counting ? COUNT : BASE; const [cx, cz] = center();
-    Object.assign(goal, { yaw: a.yaw + user.yaw, pitch: Math.min(1.25, Math.max(0.5, a.pitch + user.pitch)), dist: (counting ? fitDist.count : fitDist.base) * user.zoom, tx: cx + user.px, tz: cz + user.pz });
+    Object.assign(goal, { yaw: a.yaw + user.yaw, pitch: Math.min(1.25, Math.max(0.5, a.pitch + user.pitch)), dist: (counting ? fitDist.count : fitDist.base).d * user.zoom, sx: (counting ? fitDist.count : fitDist.base).sx, sy: (counting ? fitDist.count : fitDist.base).sy, tx: cx + user.px, tz: cz + user.pz });
   }
   function toScreen(v) { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * VW, y: (1 - p.y) / 2 * VH }; }
 
@@ -200,12 +209,12 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     if (!m) {
       const sh = new THREE.Shape(r.poly.map(([x, z]) => new THREE.Vector2(x, -z)));
       for (const h of r.holes) sh.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))));
-      if (r.water) { const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); m = new THREE.Mesh(g, waterMat); m.position.y = 0.05; }
+      if (r.water) { const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); m = new THREE.Mesh(g, r.sea ? seaMat : waterMat); m.position.y = 0.05 + r.lift; }
       else {
         const depth = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? 0.14 : 0.08;
         const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
         m = new THREE.Mesh(g, mat(r.state)); m.receiveShadow = true; m.castShadow = r.state !== 'soil';
-        m.userData.base = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? 0 : 0.14 + r.lift;
+        m.userData.base = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? r.lift : 0.14 + r.lift; // yükseltilen zemin (büfe) toprakla aynı düzlemde titremesin
       }
       if (regionCache.size > 160) { const live = new Set(G.regions.children); for (const [kk, mm] of regionCache) if (!live.has(mm)) { mm.geometry.dispose(); regionCache.delete(kk); } }
       regionCache.set(k, m);
@@ -233,7 +242,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       G.lines.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#5b4a33', transparent: true, opacity: 0.45 })));
     }
     // havuz kenarı: deliklerin çevresine beton kenar (kodla, ölçü öğesi)
-    for (const r of M.regions) if (r.water) {
+    for (const r of M.regions) if (r.water && !r.sea) {
       const pts = r.poly; for (let i = 0; i < pts.length; i++) {
         const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % pts.length]; const len = Math.hypot(x1 - x0, z1 - z0);
         const w = new THREE.Mesh(new THREE.BoxGeometry(len + 0.12, 0.3, 0.1), new THREE.MeshLambertMaterial({ color: '#ece6d8' }));
@@ -289,7 +298,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       }
       G.props.add(e.holder);
       e.holder.position.set(p.pos[0], 0, p.pos[1]); e.holder.rotation.y = p.model === 'door' || p.model === 'sign' ? -0.35 : p.anim === 'drive' ? -Math.PI / 2 : 0;
-      e.ring.visible = p.state === 'bad' || p.state === 'on'; e.ring.material = ringMats[p.state] || ringMats.bad;
+      e.ring.visible = !p.step && (p.state === 'bad' || p.state === 'on'); e.ring.material = ringMats[p.state] || ringMats.bad;
       if (p.state === 'bad' && e.state !== 'bad') e.shake = still() ? 0 : now;
       e.state = p.state; e.p = p;
     }
@@ -306,15 +315,15 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     if (!loaded || g.userData.k === k) return; g.userData.k = k; freeGroup(g);
     if (M.town) { townStreet(M, g); return; }
     if (M.transfer) return; // transfer görevi: Proje Masası maketi (kasaba arkada görünmez)
-    const z = M.streetZ ?? bounds[1]; const x0 = -8;
+    const z = M.streetZ ?? bounds[1]; const slot = (i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2.7; // ilk ev ortada, sonrakiler sırayla yanlara: kasaba göz önünde büyür
     const pl = []; for (let x = -16; x < 18; x++) pl.push([x + 0.5, z + 1.35, 0]);
     const road = mergedRow('road-straight', pl); if (road) g.add(road);
     for (let i = 0; i < n; i++) {
       const o = make(HOUSES[(M.built - n + i) % HOUSES.length]); if (!o) continue;
-      paint(o, M.built - n + i); o.scale.setScalar(1.7); o.position.set(x0 + i * 2.6, 0, z); g.add(o);
+      paint(o, M.built - n + i); o.scale.setScalar(1.7); o.position.set(slot(i), 0, z); g.add(o);
       if (i === n - 1 && M.built > builtShown && !still()) { o.userData.build = performance.now(); o.scale.y = 0.01; }
     }
-    for (const [x, name, s] of [[x0 - 2.4, 'tree-large', 2.2], [x0 + n * 2.6 + 0.6, 'tree-small', 2], [x0 + n * 2.6 + 2.4, 'planter', 1.4]]) { const o = make(name); if (o) { o.scale.setScalar(s); o.position.set(x, 0, z + 0.4); g.add(o); } }
+    for (const [x, name, s] of [[slot(n), 'tree-small', 2], [slot(n + 1), 'tree-large', 2.2]]) { const o = make(name); if (o) { o.scale.setScalar(s); o.position.set(x, 0, z + 0.4); g.add(o); } }
     scenery(g, z);
     builtShown = M.built;
   }
@@ -352,15 +361,41 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   }
   // Kasaba: gerçek yollar, yol kenarı ağaçları ve gidip gelen araçlar (tek birleşik ağ + birkaç araç)
   const cars = [];
+  const PAINT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  function painted(tris) { // [[renk, a, b, c], …] → tek ağ
+    const pos = [], col = []; const cc = new THREE.Color(); for (const [c, ...pts] of tris) { cc.set(c); for (const q of pts) { pos.push(...q); col.push(cc.r, cc.g, cc.b); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); const mesh = new THREE.Mesh(geo, PAINT); mesh.castShadow = true; return mesh;
+  }
+  const quad = (c, a, b, d, e) => [[c, a, b, d], [c, a, d, e]];
+  function boat(sail) { // yelkenli: tekne + güverte + direk + iki yelken
+    const T = [], hull = '#9a5b34', top = '#e9c08a'; const lo = [[-0.8, 0, -0.28], [0.7, 0, -0.28], [1.1, 0, 0], [0.7, 0, 0.28], [-0.8, 0, 0.28]], hi = [[-1.05, 0.5, -0.46], [0.8, 0.5, -0.46], [1.55, 0.58, 0], [0.8, 0.5, 0.46], [-1.05, 0.5, 0.46]];
+    for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; T.push(...quad(hull, lo[i], lo[j], hi[j], hi[i])); }
+    T.push([top, hi[0], hi[1], hi[2]], [top, hi[0], hi[2], hi[3]], [top, hi[0], hi[3], hi[4]]);
+    T.push(...quad('#6b4326', [0.05, 0.5, 0], [0.15, 0.5, 0], [0.15, 2.7, 0], [0.05, 2.7, 0]), ...quad('#6b4326', [0.1, 0.5, -0.05], [0.1, 0.5, 0.05], [0.1, 2.7, 0.05], [0.1, 2.7, -0.05]));
+    T.push([sail, [0, 0.8, 0.02], [0, 2.6, 0.02], [-1.15, 0.8, 0.3]], ['#fff7e6', [0.22, 0.8, 0.02], [0.22, 2.35, 0.02], [1.3, 0.75, 0.2]]);
+    return painted(T);
+  }
+  function bunting([x, z]) { // meydanın dört lambası arasında renkli bayraklar
+    const cs = ['#e4685a', '#ffd84d', '#3e9ad6', '#4fae45', '#f28fb0'], T = [], c = [[-2.6, -2.6], [2.6, -2.6], [2.6, 2.6], [-2.6, 2.6]];
+    for (let e = 0; e < 4; e++) { const [a, b] = [c[e], c[(e + 1) % 4]]; const at = (u) => [x + a[0] + (b[0] - a[0]) * u, 1.75 - 1.4 * u * (1 - u), z + a[1] + (b[1] - a[1]) * u];
+      for (let i = 0; i < 9; i++) { const p = at((i + 0.1) / 9), q = at((i + 0.9) / 9), m = at((i + 0.5) / 9); m[1] -= 0.42; T.push([cs[(i + e) % 5], p, q, m]); const p0 = at(i / 9), q0 = at((i + 1) / 9); T.push(...quad('#5b3a24', p0, q0, [q0[0], q0[1] + 0.04, q0[2]], [p0[0], p0[1] + 0.04, p0[2]])); } }
+    return painted(T);
+  }
   function townStreet(M, g) {
-    cars.length = 0; const { x0, x1, zs } = M.roads; const pl = [], tr = [], tl = [];
-    for (const z of zs) for (let x = Math.floor(x0); x < x1; x += 1.6) pl.push([x + 0.8, z, 0, 1.62, 1]);
-    const road = mergedRow('road-straight', pl); if (road) { road.castShadow = false; g.add(road); }
+    cars.length = 0; const { x0, x1, z0, z1, zs, yards = [], quay, plaza } = M.roads; const pl = [], tr = [], tl = []; const W = 1.62;
+    for (const z of zs) { for (const d of [-0.68, 0.68]) pl.push([d, z, 0, 0.38, 1, 1]); for (let x = 0.85 + W / 2; x < x1 + W / 2; x += W) pl.push([x, z, 0, W + 0.02, 1, 1]); for (let x = -0.85 - W / 2; x > x0 - W / 2; x -= W) pl.push([x, z, 0, W + 0.02, 1, 1]); }
+    const cross = zs.map((z) => [0, z, 0, 1, 1, 1]); const cuts = [z0, ...[...zs].sort((p, q) => p - q).flatMap((z) => [z - 0.49, z + 0.49]), z1];
+    for (let i = 0; i < cuts.length; i += 2) { const len = cuts[i + 1] - cuts[i], n = Math.max(1, Math.round(len)); for (let k = 0; k < n; k++) pl.push([0, cuts[i] + ((k + 0.5) * len) / n, Math.PI / 2, len / n + 0.01, 1, 1]); }
+    for (const [n, a] of [['road-straight', pl], ['road-crossroad', cross]]) { const r = mergedRow(n, a); if (r) { r.castShadow = false; g.add(r); } }
+    const by = {}; for (const [n, x, z, s] of yards) { if (!proto[n]) continue; if (!sizeCache[n]) fitModel(proto[n].clone(true), n, 1); const f = s / sizeCache[n]; (by[n] ||= []).push([x, z, x * 7, f, f, f]); }
+    for (const [n, a] of Object.entries(by)) { const mm = mergedRow(n, a); if (mm) g.add(mm); }
     const zt = Math.min(...zs) - 6.4, zb = Math.max(...zs) + 1.7;
-    for (let x = Math.floor(x0), i = 0; x < x1; x += 2.1, i++) { (i % 3 ? tr : tl).push([x + 0.6 * Math.sin(i * 7), zt - Math.abs(Math.sin(i * 3)) * 2.4, i, 2.2, 2.2]); if (i % 2) tr.push([x, zb + 1.8 + Math.abs(Math.cos(i * 5)) * 1.6, i, 1.7, 1.7]); }
+    for (let x = Math.max(-26, Math.floor(x0)), i = 0; x < Math.min(26, x1); x += 2.1, i++) { if (Math.abs(x) < 1.6) continue; (i % 3 ? tr : tl).push([x + 0.6 * Math.sin(i * 7), zt - Math.abs(Math.sin(i * 3)) * 2.4, i, 2.2, 2.2]); if (i % 2) tr.push([x, zb + 1.8 + Math.abs(Math.cos(i * 5)) * 1.6, i, 1.7, 1.7]); }
     for (const [n, a] of [['tree-small', tr], ['tree-large', tl]]) { const m = mergedRow(n, a); if (m) g.add(m); }
+    if (quay) [[8.6, -2.6, '#e4685a', 0.45, 1.25], [12.4, 2.4, '#ffd84d', -0.3, 1.1], [6.6, 4.4, '#3e9ad6', 0.25, 0.95]].forEach(([dx, dz, col, v, s], i) => { const o = boat(col); o.scale.setScalar(s); o.position.set(quay[0] + dx, 0.06, quay[1] + dz); if (v < 0) o.rotation.y = Math.PI; g.add(o); cars.push({ o, dir: Math.sign(v), v: Math.abs(v), x0: quay[0] + 6.4, x1: quay[0] + 19, bob: i + 1 }); });
+    if (plaza) g.add(bunting(plaza));
     patches(g, zt, zb);
-    ['van', 'truck', 'delivery'].forEach((n, i) => { if (!zs.length) return; const o = make(n); if (!o) return; fitModel(o, n, 1.5); const dir = i % 2 ? -1 : 1; o.position.set(x0 + (x1 - x0) * (0.2 + 0.3 * i), 0.05, zs[i % zs.length] + 0.32 * dir); o.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(o); cars.push({ o, dir, v: 1.3 + 0.3 * i, x0, x1 }); });
+    ['van', 'truck', 'delivery'].forEach((n, i) => { if (!zs.length) return; const o = make(n); if (!o) return; fitModel(o, n, 1.5); const dir = i % 2 ? -1 : 1; const [c0, c1] = [Math.max(-24, x0), Math.min(24, x1)]; o.position.set(c0 + (c1 - c0) * (0.2 + 0.3 * i), 0.05, zs[i % zs.length] + 0.32 * dir); o.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(o); cars.push({ o, dir, v: 1.3 + 0.3 * i, x0: c0, x1: c1 }); });
   }
   // Konfeti: parsel ya da bina açılınca bir kez (hareket azaltma açıksa yok)
   const CONF = 110; const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.17, 0.11), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONF); conf.visible = false; conf.frustumCulled = false; scene.add(conf);
@@ -389,14 +424,13 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     a.play(); c.cur = name;
   }
   function update(M) {
-    scene.fog.near = M.town ? 70 : 34; scene.fog.far = M.town ? 150 : 80; // kasaba haritası uzaktan görülür: sis soluklaştırmasın
-    if (lost) return;
+        if (lost) return;
     const now = performance.now(); cur = M;
     canvas.style.visibility = M.exam ? 'hidden' : 'visible';
     if (M.exam || !M.key) return;
     const b = M.bounds || [-6, -4, 6, 4];
     const newScene = M.layout !== keyPrev; keyPrev = M.layout;
-    const bk = `${b.map((v) => v.toFixed(2)).join(',')}|${M.padBottom || 0}`; padBottom = M.padBottom || 0;
+    const bk = `${b.map((v) => v.toFixed(2)).join(',')}|${M.padBottom || 0}|${M.fit ? M.fit.flat().map((x) => x.toFixed(1)).join() : ''}`; padBottom = M.padBottom || 0; fitPts = M.fit || null;
     if (bk !== sig || newScene) { bounds = b; sig = bk; if (newScene) { user.px = 0; user.pz = 0; } fit(); if (first) { Object.assign(cam, goal); first = false; } }
     if (counting !== !!M.counting) { counting = !!M.counting; setGoal(); }
     groundMat.color.set(M.transfer ? '#d9b889' : '#97c873');
@@ -408,7 +442,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       for (const [k, c] of Object.entries(chars)) c.o.visible = !!(M.chars && M.chars[k]); // sahnede olmayan karakter gizlenir
       for (const [k, pos] of Object.entries(M.chars || {})) {
         const c = chars[k]; if (!c) continue; const to = new THREE.Vector3(pos[0], 0, pos[1]);
-        if (!c.placed || newScene && still()) { c.o.position.copy(to); c.placed = true; c.o.rotation.y = FACE; } else walkTo(c, to, now);
+        if (!c.placed || M.town && c.o.position.distanceTo(to) > 8 || newScene && (still() || M.town)) { c.o.position.copy(to); c.placed = true; if (c.dur) { c.dur = 0; play(c, 'idle'); } c.o.rotation.y = FACE; } else walkTo(c, to, now);
       }
       if (M.cheer !== cheerTok) { if (cheerTok >= 0) for (const c of Object.values(chars)) { play(c, 'emote-yes', true); c.cheerUntil = now + (still() ? 0 : 1300); } cheerTok = M.cheer; }
     }
@@ -421,8 +455,8 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const dt = Math.min(clock.getDelta(), 0.05); const now = performance.now();
     const kk = still() ? 1 : ease(Math.min(1, (now - camT0) / CAM_MS));
     let moved = false;
-    for (const f of ['yaw', 'pitch', 'dist', 'tx', 'tz']) { const v = kk >= 1 ? goal[f] : lerp(camFrom[f], goal[f], kk); if (v !== cam[f]) moved = true; cam[f] = v; }
-    camPose(cam);
+    for (const f of ['yaw', 'pitch', 'dist', 'tx', 'tz', 'sx', 'sy']) { const v = kk >= 1 ? goal[f] : lerp(camFrom[f], goal[f], kk); if (v !== cam[f]) moved = true; cam[f] = v; }
+    camPose(cam); scene.fog.near = Math.max(34, cam.dist * 1.35); scene.fog.far = Math.max(80, cam.dist * 3.2); // sis uzaklıkla ölçeklenir: kasaba soluk görünmez
     const walking = Object.values(chars).some((c) => c.dur);
     if (moved || camMoved || walking) { camMoved = false; onCamera(); }
     waterMat.uniforms.t.value = still() ? 0 : now / 1000;
@@ -441,7 +475,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     }
     for (const e of propCache.values()) if (e.born) { const k = Math.min(1, Math.max(0, (now - e.born) / (e.grow ? 1300 : 450))); const b = k < 1 ? ease(k) * (1 + 0.18 * Math.sin(Math.PI * k)) : 1; if (e.grow) e.holder.scale.set(1, Math.max(0.001, b), 1); else e.holder.scale.setScalar(Math.max(0.001, b)); if (k >= 1) e.born = 0; }
     if (conf.visible) stepConf(now);
-    if (cur?.town && !still()) for (const c of cars) { c.o.position.x += c.dir * c.v * dt; if (c.o.position.x > c.x1) c.o.position.x = c.x0; else if (c.o.position.x < c.x0) c.o.position.x = c.x1; }
+    if (cur?.town && !still()) for (const c of cars) { c.o.position.x += c.dir * c.v * dt; if (c.bob) { c.o.position.y = 0.06 + 0.05 * Math.sin(now / 700 + c.bob * 2); c.o.rotation.z = 0.05 * Math.sin(now / 900 + c.bob); } if (c.o.position.x > c.x1) c.o.position.x = c.x0; else if (c.o.position.x < c.x0) c.o.position.x = c.x1; }
     for (const e of propCache.values()) if (e.shake) { const k = (now - e.shake) / 500; e.holder.rotation.z = k < 1 ? Math.sin(k * 20) * 0.12 * (1 - k) : 0; if (k >= 1) e.shake = 0; }
     for (let i = ghosts.length - 1; i >= 0; i--) { // seçilen nesnenin dünya eylemi
       const gh = ghosts[i]; const k = Math.min(1, (now - gh.t0) / 1000); const o = gh.o;

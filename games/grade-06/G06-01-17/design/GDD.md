@@ -99,3 +99,9 @@ E_UNIT_NAME, E_OVERLAP, E_ESTIMATE. Tam tablo ve onarım seviyeleri: SPEC §5. P
   her tutamağın yanında ok düğmeleri vardır (sürükleyemeyen öğrenci için).
 - **Kasaba:** seviye bitince öğrenci üç binadan birini seçip arsaya koyar; bahçe, ölçtüğü parselin biçimindedir. "Harita" ile her an görülür.
 - **Ses:** iki kanallı müzik (bas + ezgi), efekt ve müzik ayrı ayarlanır.
+- **Süsleme (isteğe bağlı):** parsel açılınca öğrenci beş süsten birini seçip parseldeki noktalara koyar; aynı süs kasabadaki bahçede de durur.
+  Puan, süre ve zorunluluk yok; doğrudan devam edilebilir.
+- **Büyüyen kasaba:** 6×6 arsa, orta cadde; Rıhtım vakası bitince deniz ve iskele, Meydan vakası bitince havuzlu meydan açılır.
+- **Daha az kart:** 36 görevde gerekçe kartının yerini işlem kurma, birim basamağı ya da ara sayı adımı aldı. Sınav dışında kalan 8 gerekçe kartı
+  kavram genellemesi sorar (062, 073, 090, 091, 093, 094, 098, 105); bunlar işlemle ölçülemez.
+- **Aranan kenar gizli kalır:** kenar sürükleme adımı bitene kadar parselde "? m" yazar.

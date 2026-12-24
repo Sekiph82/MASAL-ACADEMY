@@ -163,7 +163,8 @@
   const COL = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', water: '#3e9ad6', frame: '#f4ead2', ghost: '#9fd36a' };
   // Metinde yazmayan ölçü (ters problem): öğrenci bulana kadar dünyada "?" görünür; çizim yazılan/sürüklenen uzunluğu izler
   function hiddenDim(T, S, p, c) {
-    const until = T.steps.findIndex((x) => x.kind === 'number' && x.act === 'order'); if (S.reveal || (until >= 0 && S.si >= until)) return null;
+    const rs = T.steps.findIndex((x) => x.kind === 'number' && x.act === 'resize'); const until = rs >= 0 ? rs + 1 : T.steps.findIndex((x) => x.kind === 'number' && x.act === 'order'); // kenar aranıyorsa, bulunana kadar gizli
+    if (S.reveal || (until >= 0 && S.si >= until)) return null;
     if (!T.steps.some((x) => x.act === 'resize' && x.kind === 'number') && !/diğer kenar|öbür kenar|eksik kenar/i.test(c.question)) return null;
     return ['w', 'h', 'nw', 'nh', 'b'].find((k) => p[k] != null && !new RegExp(`(^|[^0-9])${p[k]}([^0-9]|$)`).test(c.question)) || null;
   }
@@ -179,6 +180,17 @@
     }
     const n = Math.min(7, pts.length);
     for (let k = 0; k < n; k++) { const [x, y] = pts[Math.floor((k + 0.5) * (pts.length / n))]; M.props.push({ key: `deco:${it.id}:${k}`, model: set[k % set.length], pos: it.toW(x, y), s: Math.max(0.55, Math.min(1, it.scale * step * 0.5)), state: 'idle', text: null, rise: 150 + k * 170 }); }
+  }
+  // Öğrencinin süsleri: açılan parselde boş noktaya dokunup seçtiği süsü koyar; süs o binanın kasabadaki bahçesinde de durur
+  const DECO_TOWN = ['tree-large', 'tree-small', 'planter', 'light-square', 'flag']; const DECO_DESK = ['planter', 'crate', 'light-square', 'flag', 'barrel'];
+  const decoSet = (c) => (c.context === 'kasaba' ? DECO_TOWN : DECO_DESK);
+  function playerDeco(M, it, p, c, S, btn) {
+    const set = decoSet(c); const D = S.deco;
+    R.decoSpots(p).slice(0, D.n).forEach(([x, y], k) => {
+      const pos = it.toW(x, y); const kind = D.at[k];
+      if (kind != null) M.props.push({ key: `mine:${it.id}:${k}:${kind}`, model: set[kind], pos, s: set[kind] === 'light-square' ? 0.85 : 0.95, state: 'idle', text: null, rise: 1 });
+      btn(`spot-${k}`, kind == null ? '＋' : '', [pos[0], 0.3, pos[1]], `spot-btn${kind == null ? '' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${set[kind]}`) }) });
+    });
   }
   let townView = false; // "Kasabam" düğmesi: yalnız görünüm
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -204,7 +216,8 @@
     const btn = (action, text, pos, cls, extra = {}) => { if (legalIds.has(action)) M.buttons.push({ action, text, pos, cls, ...extra }); };
     // Sürüklenen tutamaç: track = 1 birimlik duraklar; ok düğmeleri aynı işi dokunarak yapar
     const handle = (h) => { M.handles.push(h); const i = M.handles.length - 1; if (h.text) M.grips = (M.grips || []).concat([{ i, pos: h.pos, text: h.text, aria: h.aria }]); if (h.arrows) { btn(h.less, h.arrows[0], h.pos, 'nudge', { h: i, side: -1, aria: t('ui.less') }); btn(h.more, h.arrows[1], h.pos, 'nudge', { h: i, side: 1, aria: t('ui.more') }); } return i; };
-    const filled = open || before.some((s) => s.kind === 'number' && s.act !== 'ladder' && s.act !== 'resize' && !s.karo) || before.some((s) => s.kind === 'tile');
+    const seek = !open && T.steps.some((s) => s.kind === 'number' && s.act === 'resize') && !before.some((s) => s.kind === 'number' && s.act === 'resize'); // kenar aranırken parsel henüz döşenmez
+    const filled = open || !seek && before.some((s) => s.kind === 'number' && s.act !== 'ladder' && s.act !== 'resize' && !s.karo) || !seek && before.some((s) => s.kind === 'tile');
     const sheared = before.some((s) => s.kind === 'shear'); const twinned = before.some((s) => s.kind === 'twin');
     const cuts = S.cutMade && S.cutMade.tid === T.id ? S.cutMade.cuts : null;
     const toks = !open && st.kind === 'expr' ? new Map(R.exprTokens(S, st, c.plots).map((q) => [q.id, q])) : null;
@@ -220,8 +233,8 @@
       const p0 = ask ? pp[0] : it.p; const u = p0.unit; const hid = p0.frame ? null : hiddenDim(T, S, p0, c);
       const typed = hid && !open && st.kind === 'number' && st.act === 'resize' ? Math.min(Number(S.w.value) || 0, hid === 'nh' ? p0.h - 1 : hid === 'nw' ? p0.w - 1 : 40) : 0;
       let p = hid ? { ...p0, [hid]: typed || (hid[0] === 'n' ? 2 : 3) } : p0;
-      const dim = !open && st.kind === 'stretch' ? S.w.dim : S.stretched && S.stretched.tid === T.id ? S.stretched.dim : null;
-      if (dim) p = p.shape === 'rect' ? { ...p, w: dim[0], h: dim[1] } : { ...p, b: dim[0], h: dim[1], s: undefined };
+      const dim = !open && st.kind === 'stretch' ? S.w.dim : null;
+      if (!dim) p = R.shownPlot(S, T, p); else p = p.shape === 'rect' ? { ...p, w: dim[0], h: dim[1] } : { ...p, b: dim[0], h: dim[1], s: undefined };
       const sh = shapeOf(p); it.vp = p; it.vsh = sh;
       const holes = sh.hole ? [sh.hole] : [];
       const val = (k) => (k === hid ? (typed ? `${typed} ${u}` : `? ${u}`) : `${p[k]} ${u}`);
@@ -275,7 +288,7 @@
         const f = T.steps.find((x) => x.kind === 'stretch').from; const line = (a, b) => M.tapes.push({ a: W(it, ...a), b: W(it, ...b), state: 'idle', action: null });
         if (p.shape === 'rect') { for (let x = f[0]; x < dim[0]; x += f[0]) line([x, 0], [x, dim[1]]); for (let y = f[1]; y < dim[1]; y += f[1]) line([0, y], [dim[0], y]); }
       }
-      if (open) { decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.4], 'order big'); }
+      if (open) { if (it === L.items[0] && S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.4], 'order big'); }
     }
     const it0 = L.items[0]; const sh0 = it0 && it0.vsh, p0 = it0 && it0.vp;
     if (open) {
@@ -301,7 +314,7 @@
       }
     } else if (st.kind === 'expr') {
       const txt = R.exprText(S.w.ex, [...toks.values()]);
-      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw / 2, sh0.notch ? -1.9 : -1.3), 0.7], `order big${e ? ' bad' : ''}`);
+      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw / 2, sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
       [...toks.values()].filter((q) => q.name).forEach((q, k) => M.props.push({ key: `${T.id}:x${k}`, model: propFor(q.name), pos: [L.half.x + 2.6, -1.4 + k * 2.9], s: 1.1, state: 'idle', action: `tok-${q.id}`, text: `${q.name} ${q.v} m`, card: 'small', anim: 'none' }));
     } else if (st.kind === 'number' && st.rotate && !S.w.rot) {
       const q = W(it0, p0.w / 2, p0.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.4, q[1]], 'row-btn', { aria: t('ui.rotate') });
@@ -382,7 +395,7 @@
       if (st.claim) label3(C.claims[st.claim], [0, 2.6, -L.half.z - 1.6], 'claim');
     } else if (st.kind === 'verdict') {
       ['her_zaman', 'bazen', 'hicbir_zaman'].forEach((v, k) => M.props.push({ key: `${T.id}:${st.id}:${v}`, model: 'light-square', pos: yard(3, k), s: 1.25, state: S.w.off.includes(v) ? 'bad' : 'idle', action: `ver-${v}`, text: t(`verdict.${v}`), anim: 'light', lamp: true }));
-      label3(st.text, [0, 3.4, it0 ? -L.half.z - 1.4 : -1], 'claim');
+      label3(st.text, [M.chars === undefined && it0 ? 1.4 : 0, 3.4, it0 ? -L.half.z - 1.4 : -1], 'claim');
       M.tower = true;
     } else if (st.kind === 'sort') {
       st.bins.forEach((b, k) => M.props.push({ key: `${T.id}:${st.id}:${b.id}`, model: 'sign', pos: yard(st.bins.length, k), s: 1.3, state: 'idle', action: `bin-${b.id}`, text: b.label, anim: 'light' }));
@@ -404,21 +417,33 @@
     const insp = M.inspect ? M.props.filter((p) => p.who) : [];
     const rx = Math.max(hasRow ? Math.max(L.half.x, ...M.props.map((p) => p.pos[0])) + 1.6 : L.half.x + 1.3, M.wide && st.kind === 'twin' ? M.wide[2] + 0.4 : 0);
     // Proje Masası (transfer): maket masasında kasaba halkı yok; yeni bağlam kendi başına
-    M.chars = L.transfer && !M.inspect ? {} : { ayla: [-L.half.x - (toks ? 2.2 : 1.5), front], sari: [rx, front - 0.6], mavi: [rx + 1.2, front + 0.2] };
+    M.chars = L.transfer && !M.inspect ? {} : { ayla: [-L.half.x - (toks || seek ? 3.1 : 1.5), front], sari: [rx, front - 0.6], mavi: [rx + 1.2, front + 0.2] };
     if (st.kind === 'est' && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.5, 0]; M.chars.sari = [L.half.x + 1.4, -0.6]; M.chars.mavi = [L.half.x + 2.4, 0.4]; }
-    if (open && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.2, L.half.z * 0.5]; M.chars.sari = [L.half.x + 1.3, L.half.z * 0.2]; M.chars.mavi = [L.half.x + 1.9, L.half.z * 0.2 + 1.5]; }
-    for (const p of insp) M.chars[p.who] = [p.pos[0] + (p.pos[0] < 0 ? -0.9 : 0.9), p.pos[1] - 0.4]; // işçi kendi fişinin (masasının) arkasında
+    // Ekran yeterince yüksekse ekip parselin ARKASINDA durur: parsel genişliği doldurur, hiçbir ölçüyü örtmez. Basık ekranda yanda kalır.
+    const back = !!M.chars.ayla && (L.items.length > 0 || L.kind === 'ladder') && !M.inspect && box.w / box.h < 1.95;
+    if (back) { const bz = -L.half.z - 2.1, q = L.kind === 'ladder' ? 5.4 : Math.max(3.4, L.half.x * 0.72); M.chars = { ayla: [-q, bz], sari: [q - 0.5, bz], mavi: [q + 0.8, bz + 0.15] }; }
+    else if (open && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.2, L.half.z * 0.5]; M.chars.sari = [L.half.x + 1.3, L.half.z * 0.2]; M.chars.mavi = [L.half.x + 1.9, L.half.z * 0.2 + 1.5]; }
+    if (open && M.chars.ayla && S.deco && S.deco.last != null && it0) { const q = it0.toW(...R.decoSpots(it0.vp)[S.deco.last]); M.chars.ayla = [q[0] - 1.0, q[1] + 0.35]; } // Ayla konan süsün yanına yürür
+    if (!open && (st.kind === 'verdict' || (st.kind === 'multi' && st.claim))) { delete M.chars.sari; delete M.chars.mavi; } // ifade panosu okunur kalsın
+    for (const p of insp) M.chars[p.who] = [p.pos[0] + (p.pos[0] < 0 ? -1.9 : 1.9), p.pos[1] + 0.2]; // işçi kendi fişinin (masasının) yanında; parseli örtmez
     const pick = st.kind === 'choice' && !st.cut && !open ? M.props.find((p) => p.state === 'bad') : null;
     if (pick && pick.anim === 'walk' && M.chars.ayla) M.chars.ayla = [pick.pos[0] - 1.2, pick.pos[1] + 0.6];
     // -------- sınır kutusu (kamera çerçevesi)
-    const xs = [-L.half.x - 1.6, L.half.x + 1.2]; const zs = [-L.half.z - 1.0, L.half.z + 2.0];
+    const xs = [-L.half.x - 1.6, L.half.x + 1.2]; const zs = [-L.half.z - (back ? 2.3 : 1.0), L.half.z + (back && !open ? 1.5 : 2.0)];
     if (M.wide) { xs.push(M.wide[0], M.wide[2]); zs.push(M.wide[1]); }
     for (const p of M.props) { xs.push(p.pos[0] + 1.2); zs.push(p.pos[1] - 1.6, p.pos[1] + 1.0); }
     const cardsH = M.props.filter((p) => p.action && p.text && p.card !== 'small').map((p) => p.text.split('\n').reduce((n, ln) => n + Math.max(1, Math.ceil(ln.length / 19)), 0) * 23 + 26);
     M.padBottom = cardsH.length ? Math.min(Math.round(box.h * 0.36), Math.max(...cardsH)) : 0; // kart şeridi için alt boşluk (px), kısa ekranda sınırlı
     for (const q of Object.values(M.chars)) { xs.push(q[0] - 0.8, q[0] + 0.8); zs.push(q[1] + 0.6); }
-    M.streetZ = -L.half.z - 2.7; // sokak çerçeveye katılmaz: parsel büyük kalır, sokak arkada görünür
+    M.streetZ = -L.half.z - (back ? 4.6 : 2.9); // sokak çerçeveye katılmaz: parsel büyük kalır, sokak arkada görünür
     M.bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    // kamera gerçek uç noktalara göre yaklaşır; sürüklerken değişen şeyler (tutamaç, Ayla'nın yürüyüşü) katılmaz ki görüntü zıplamasın
+    const hx = L.half.x, hz = L.half.z; const crew = open && back ? { ...M.chars, ayla: [-Math.max(3.4, hx * 0.72), -hz - 2.1] } : open && S.deco && S.deco.last != null ? { ...M.chars, ayla: [-hx - 1.5, hz + 1.2] } : M.chars;
+    M.fit = [[-hx, 0, -hz], [hx, 0, -hz], [-hx, 0, hz + 0.6], [hx, 0, hz + 0.6], [-hx - 1.0, 0, 0], [hx + 0.4, 0, 0], [0, 0, hz + (open ? 2.7 : M.handles.length ? 1.9 : 1.1)]];
+    for (const q of Object.values(crew)) M.fit.push([q[0] - 0.6, 0, q[1]], [q[0] + 0.6, 0, q[1]], [q[0], 2.75, q[1]]);
+    for (const p of M.props) if (!/^(mine|deco):/.test(p.key)) M.fit.push([p.pos[0] - 1.1, 0, p.pos[1] + 0.8], [p.pos[0] + 1.1, 0, p.pos[1] + 0.8], [p.pos[0], 1.9, p.pos[1]]);
+    if (M.wide) M.fit.push([M.wide[0], 0, M.wide[1]], [M.wide[2], 0, M.wide[1]], ...(st.kind === 'twin' ? [[M.wide[2], 0, -hz]] : []));
+    if (!L.items.length) M.fit.push([0, 3.2, -hz]);
     M.focus = [0, 0];
     // metin↔dünya: kaplama ve boşluk malzemesi görevin anlattığı şeydir (halı, parke, minder…), hep çim değil
     const q = `${c.question || ''} ${c.title || ''}`;
@@ -449,7 +474,9 @@
   // Kasaba haritası: biten seviyenin binası boş arsaya yerleştirilir; kasaba her seviyede büyür ve kayıtta kalır
   const TOWN_HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
   const houseOf = (n, m) => TOWN_HOUSES[(n + 2 * (m || 0)) % TOWN_HOUSES.length];
-  const lotPos = (k) => [-18 + (k % 9) * 4.5, -10.5 + Math.floor(k / 9) * 7];
+  // 6 × 6 arsa: ortadan dikey cadde geçer, her sıranın önünde bir sokak vardır
+  const lotPos = (k) => { const c = (k % 6) - 2.5; return [c * 4.7 + Math.sign(c) * 1.3, -15 + Math.floor(k / 6) * 6.6]; };
+  const YARD = [[1.75, 1.75], [-1.75, 1.75], [1.85, 0.2], [-1.85, 0.2], [0.75, 2.35], [-0.75, 2.35]];
   // arsanın bahçesi: o seviyede ölçülen parselin küçük bir kopyası
   function gardenOf(levelId) { const L = R.LEVELS.find((l) => l.id === levelId); for (const id of [...(L ? L.taskIds : [])].reverse()) { const p = Object.values(C.tasks[id].plots || {})[0]; if (p) return p; } return { shape: 'rect', w: 8, h: 6 }; }
   function townModel(S, M) {
@@ -457,7 +484,7 @@
     M.key = `town:${S.town.length}:${parade ? 'p' : placing ? 'l' : 'v'}`; M.layout = `town${townView ? 'v' : ''}`; M.transfer = false; M.town = true;
     const ids = new Set(K.api.legalActions().map((a) => a.id));
     const sq = (x, z, w, h) => [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2]];
-    const seen = []; 
+    const seen = []; const yards = [];
     for (let k = 0; k < 36; k++) {
       const [x, z] = lotPos(k); const b = S.town.find((q) => q.lot === k); const free = placing && ids.has(`lot-${k}`);
       if (!b && !free) continue; seen.push([x, z]);
@@ -467,19 +494,43 @@
         if (sh.hole) M.regions.push({ poly: sh.hole.map(at), holes: [], state: 'water', lift: 0, key: `town:w${k}`, drop: false, water: true });
         const fresh = parade && parade.lot === k;
         M.props.push({ key: `house${k}`, model: houseOf(b.n, b.m), pos: [x, z - 0.5], s: 1.55, state: 'idle', text: null, rise: fresh ? 250 : 0, grow: !!fresh, tint: b.n + (b.m || 0) });
-        M.props.push({ key: `yard${k}`, model: ['tree-small', 'planter', 'tree-large', 'fence-low'][b.n % 4], pos: [x + 1.35, z + 1.35], s: 0.55, state: 'idle', text: null, rise: fresh ? 900 : 0 });
+        const mine = (S.garden || {})[b.levelId] || []; // öğrencinin o seviyede koyduğu süsler (yoksa tek fidan)
+        (mine.length ? mine : [1]).forEach((kind, i) => { const [dx, dz] = YARD[i % YARD.length]; yards.push([DECO_TOWN[kind], +(x + dx).toFixed(2), +(z + dz).toFixed(2), DECO_TOWN[kind] === 'light-square' || kind === 4 ? 1.25 : 1.1]); });
       } else {
         M.regions.push({ poly: sq(x, z, 3.4, 3.4), holes: [], state: 'soil', lift: 0, key: `town:lot${k}`, drop: false });
         M.buttons.push({ action: `lot-${k}`, text: '＋', pos: [x, 0.3, z], cls: 'lot-btn', aria: t('ui.lot', { k: k + 1 }) });
       }
     }
-    if (!seen.length) seen.push(lotPos(13), lotPos(22));
+    if (!seen.length) seen.push(lotPos(14), lotPos(21));
     const xs = seen.map((q) => q[0]), zs = seen.map((q) => q[1]);
-    M.bounds = [Math.min(...xs) - 4.2, Math.min(...zs) - 2.6, Math.max(...xs) + 4.2, Math.max(...zs) + 4.2]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
-    const rows = [...new Set(zs)].map((z) => z + 3.5); M.roads = { x0: M.bounds[0] - 14, x1: M.bounds[2] + 14, zs: rows }; M.traffic = true;
-    M.chars = { ayla: [Math.min(...xs) - 2.9, Math.max(...zs) + 1.2] };
-    if (parade) { const [x, z] = lotPos(parade.lot); M.party = `town:${S.town.length}`; M.chars = { ayla: [x - 1.6, z + 2.2], sari: [x + 0.2, z + 2.3], mavi: [x + 1.6, z + 2.2] }; if (parade.opened) M.labels.push({ text: t(`town.open${parade.opened}`), pos: [x, 3.6, z], cls: 'order big' }); M.buttons.push({ action: 'town-go', text: t('ui.townGo'), pos: [(M.bounds[0] + M.bounds[2]) / 2, 0.3, M.bounds[3] - 0.4], cls: 'row-btn' }); }
-    if (townView) { const cur = {}; for (const b of S.town) cur[R.LEVELS[b.n] ? R.LEVELS[b.n].section : 'A'] = 1; void cur; }
+    const [mx0, mx1, mz0, mz1] = [Math.min(...xs, -4), Math.max(...xs, 4), Math.min(...zs), Math.max(...zs)];
+    // açılan mahalleler haritada görünür: Rıhtım → sağda deniz ve iskele; Meydan → solda fıskiyeli taş meydan ve lambalar
+    const openS = (k) => S.town.some((b) => R.LEVELS[b.n]?.part === 'case' && R.LEVELS[b.n].section === k);
+    const quay = openS('B'), plaza = openS('C'); const fz = Math.max(4, Math.min(9, (mz1 - mz0) / 2 + 3)), cz = (mz0 + mz1) / 2 + 0.6;
+    const fresh = parade && parade.opened;
+    if (quay) {
+      const X = mx1 + 3.4; M.regions.push({ poly: [[X, mz0 - 30], [X + 60, mz0 - 30], [X + 60, mz1 + 30], [X, mz1 + 30]], holes: [], state: 'water', lift: 0, key: 'town:sea', drop: false, water: true, sea: true });
+      M.regions.push({ poly: sq(X + 2.4, cz, 5, 2.2), holes: [], state: 'parquet', lift: 0.05, key: 'town:pier', drop: fresh === 'B' });
+      [['crate', 3.6, -0.5], ['barrel', 4.3, 0.5], ['crateStrong', 1.4, -0.6], ['flag', 4.6, -0.7]].forEach(([md, dx, dz]) => yards.push([md, X + dx, cz + dz, 1.1]));
+      M.labels.push({ text: t('section.B'), pos: [X + 2.4, 1.9, cz - 1.2], cls: 'unit' });
+    }
+    if (plaza) {
+      const X = mx0 - 6.2; M.regions.push({ poly: sq(X, cz, 6, 6), holes: [], state: 'tiles', lift: 0, key: 'town:plaza', drop: fresh === 'C' });
+      const ring = Array.from({ length: 12 }, (_, i) => [X + 1.1 * Math.cos((i * Math.PI) / 6), cz + 1.1 * Math.sin((i * Math.PI) / 6)]); M.regions.push({ poly: ring, holes: [], state: 'frame', lift: 0.12, key: 'town:rim', drop: false }, { poly: ring.map(([x, z]) => [X + (x - X) * 0.8, cz + (z - cz) * 0.8]), holes: [], state: 'water', lift: 0.24, key: 'town:sun', drop: false, water: true });
+      [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].forEach(([dx, dz]) => yards.push(['light-square', X + dx, cz + dz, 1.9])); [[0, -2.6], [0, 2.6], [-2.6, 0], [2.6, 0]].forEach(([dx, dz], i) => yards.push([i % 2 ? 'planter' : 'flag', X + dx, cz + dz, i % 2 ? 1.1 : 1.7]));
+      M.labels.push({ text: t('section.C'), pos: [X, 2.6, cz - 2.8], cls: 'unit' });
+    }
+    M.bounds = [mx0 - (plaza ? 9.6 : 3.4), mz0 - 2.4, mx1 + (quay ? 8.6 : 3.4), mz1 + 4.2]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
+    const rows = [...new Set(zs)].map((z) => z + 3.4); M.roads = { x0: plaza ? mx0 - 3 : M.bounds[0] - 34, x1: quay ? mx1 + 3.2 : M.bounds[2] + 34, z0: mz0 - 34, z1: mz1 + 30, zs: rows, yards, quay: quay ? [mx1 + 3.4, cz] : null, plaza: plaza ? [mx0 - 6.2, cz] : null }; M.traffic = true;
+    M.chars = { ayla: [mx0 - 2.4, mz1 + 1.4] };
+    if (parade) { // yeni bina yakından gösterilir; mahalle açılışında kamera iskeleye / meydana gider
+      const [lx, lz] = lotPos(parade.lot); const at = fresh === 'B' ? [mx1 + 5.2, cz] : fresh === 'C' ? [mx0 - 6.2, cz] : [lx, lz]; const [x, z] = at;
+      M.party = `town:${S.town.length}`; M.chars = fresh === 'B' ? { ayla: [x - 1.7, z + 0.5], sari: [x - 0.4, z + 0.6], mavi: [x + 0.9, z + 0.5] } : fresh === 'C' ? { ayla: [x - 4.2, z + 1.6], sari: [x + 3.9, z + 2.4], mavi: [x + 5.2, z + 2.2] } : { ayla: [x - 2.3, z + 2.5], sari: [x + 1.2, z + 2.7], mavi: [x + 2.5, z + 2.5] };
+      const w = fresh === 'A' ? 11 : fresh ? 9 : 7.2; M.bounds = [x - w, z - (fresh ? 5.5 : 4.4), x + w, z + 5]; M.layout += ':p';
+      M.labels = M.labels.filter((l) => !fresh || l.text !== t(`section.${fresh}`));
+      if (fresh) M.labels.push({ text: t(`town.open${fresh}`), pos: [x, 3.9, z - 1.2], cls: 'order big' });
+      M.buttons.push({ action: 'town-go', text: t('ui.townGo'), pos: [x, 0.3, z + 4.6], cls: 'row-btn' });
+    }
     return M;
   }
   function crateModel(M, L, st, v, e, it0) {
@@ -564,7 +615,7 @@
     const rows = cards.length ? [cards] : []; // nesneler tek sırada: eğik kamerada y farklı olsa da aynı sıra
     for (const row of rows) {
       row.sort((a, b) => a.x - b.x); const n = row.length;
-      const w = Math.max(116, Math.min(210, (box.w - 16) / n - 10));
+      const w = Math.max(116, Math.min(row[0].el.classList.contains('slip') ? 300 : 210, (box.w - 16) / n - 10));
       for (const c of row) { c.el.style.width = `${w}px`; c.el.style.maxWidth = `${w}px`; c.el.style.minWidth = '0'; }
       if (n < 2) continue;
       const need = n * w + (n - 1) * 10; const mean = row.reduce((a, c) => a + c.x, 0) / n;
@@ -675,7 +726,14 @@
     if (S.reveal) {
       const T0 = R.task(S); const c0 = CT(T0.id); add('h2', '', c0.title); add('p', 'step-label', t('ui.revealTitle'));
       if (S.made && S.made.tid === T0.id) add('p', 'prompt', t('ui.madeLine', { x: S.made.text }));
-      add('p', 'question', c0.solution || ''); return;
+      add('p', 'question', c0.solution || '');
+      if (S.deco && S.deco.n) {
+        add('p', 'step-label', t('ui.decoTitle')); add('p', 'prompt', t('do.deco'));
+        const row = document.createElement('div'); row.className = 'decos'; book.append(row);
+        decoSet(c0).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, row); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
+          const src = on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t(`deco.${md}`); });
+      }
+      return;
     }
     const ids = new Set(legal.map((a) => a.id));
     const T = R.task(S); const st = R.step(S); const c = CT(T.id); const exam = R.level(S).part === 'exam';
@@ -797,7 +855,8 @@
     const S = K.S; const id = action.id; lastAction = id;
     if (id.startsWith('key-') || id.startsWith('nudge')) sfx.key();
     townView = false;
-    if (/^(cut-(more|less|turn)|pos-(more|less)|d[01]-|tok-|op-|twin-turn|tog-|bld-)/.test(id)) sfx.tick();
+    if (/^(cut-(more|less|turn)|pos-(more|less)|d[01]-|tok-|op-|twin-turn|tog-|bld-|deco-)/.test(id)) sfx.tick();
+    if (id.startsWith('spot-')) snd('place-thud', () => tone(300, 0.1, 'triangle', 0.1));
     if ((id === 'cut-go' || (id === 'pos-go' && S.w.cutDone)) && !S.lastError) sfx.snip();
     if ((id === 'rotate' || id === 'twin') && !S.lastError) sfx.stamp();
     if (id === 'lay-row') sfx.lay();

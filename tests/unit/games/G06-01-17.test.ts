@@ -277,14 +277,30 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     while (!S.placing && g++ < 300) act(S, R.solve(S, 1)[0]);
     expect(S.placing).toBeTruthy();
     const lots = R.actions(S).filter((a: any) => a.id.startsWith('lot-')).map((a: any) => a.id);
-    expect(lots.sort()).toEqual(['lot-12', 'lot-13', 'lot-14', 'lot-21', 'lot-22', 'lot-23']);
+    expect(lots.sort()).toEqual(['lot-14', 'lot-15', 'lot-20', 'lot-21']);
     expect(act(S, 'lot-0')).toBe(false); // merkezden uzak arsa açık değil
-    expect(act(S, 'bld-2')).toBe(true); act(S, 'lot-13'); expect(S.town).toEqual([{ lot: 13, levelId: R.LEVELS[0].id, n: 0, m: 2 }]);
+    expect(act(S, 'bld-2')).toBe(true); act(S, 'lot-14'); expect(S.town).toEqual([{ lot: 14, levelId: R.LEVELS[0].id, n: 0, m: 2 }]);
     expect(S.li).toBe(0); expect(act(S, 'town-go')).toBe(true); expect(S.li).toBe(1); // öğrenci binasını görür, sonra kendisi devam eder
     while (!S.placing && g++ < 600) act(S, R.solve(S, 1)[0]);
     const lots2 = R.actions(S).filter((a: any) => a.id.startsWith('lot-')).map((a: any) => a.id).sort();
-    expect(lots2).toEqual(['lot-12', 'lot-14', 'lot-22', 'lot-4']);
+    expect(lots2).toEqual(['lot-13', 'lot-15', 'lot-20', 'lot-8']);
     expect(JSON.parse(JSON.stringify(S)).town).toHaveLength(1); // kayıtla taşınır
+  });
+
+  it('parsel süsleme: isteğe bağlı, puanı ve ilerlemeyi etkilemez; süs binanın bahçesine taşınır', () => {
+    const S = fresh(2); let g = 0; while (!S.reveal && g++ < 100) act(S, R.solve(S, 1)[0]);
+    const n = S.deco.n; expect(n).toBeGreaterThanOrEqual(4); const served = S.served, solved = JSON.stringify(S.solved);
+    expect(act(S, 'spot-0')).toBe(true); act(S, 'deco-3'); act(S, 'spot-1'); act(S, 'spot-2'); act(S, 'spot-2'); // ikinci dokunuş kaldırır
+    expect(S.deco.at).toEqual({ 0: 0, 1: 3 }); expect(S.served).toBe(served); expect(JSON.stringify(S.solved)).toBe(solved);
+    expect(S.events.filter((e: any) => e.type === 'attempt')).toHaveLength(0);
+    const id = R.LEVELS[S.li].id; act(S, 'next-plot'); expect(S.garden[id]).toEqual([0, 3]); expect(S.deco).toBeNull();
+  });
+
+  it('süs noktaları parselin içinde ve sudan uzak', () => {
+    for (const p of [{ shape: 'pool', w: 12, h: 9, nw: 4, nh: 3 }, { shape: 'L', w: 10, h: 8, nw: 4, nh: 5 }, { shape: 'tri', b: 12, h: 6 }, { shape: 'para', b: 10, h: 4, s: 5 }] as any[]) {
+      const sp = R.decoSpots(p); expect(sp.length, p.shape).toBeGreaterThanOrEqual(3); const sh = R.shapeOf(p);
+      for (const [x, y] of sp) { if (sh.notch) expect(x > sh.notch[0] && y < sh.notch[3]).toBe(false); if (sh.hole) expect(x > sh.hole[0][0] && x < sh.hole[1][0] && y > sh.hole[0][1] && y < sh.hole[2][1]).toBe(false); }
+    }
   });
 
   it('işlem kurma: sıra farkı ve tekrarlı toplama kabul; rastlantıyla tutan sayı kabul edilmez', () => {
@@ -292,6 +308,9 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     const J = (ex: string[], s: any = st, p: any = P) => R.exprJudge({ w: {} }, s, p, ex).ok;
     expect(J(['w', ':x', 'h'])).toBe(true); expect(J(['h', ':x', 'w'])).toBe(true); expect(J(['w', ':p', 'w'])).toBe(true);
     const sq = { p1: { shape: 'rect', w: 2, h: 2 } }; expect(J(['w', ':p', 'h'], { ...st, expect: '4' }, sq)).toBe(false); // 2 + 2 = 2 × 2 rastlantı
+    // öbür kenar × kendi yüksekliği de doğru yoldur; çapraz eşleştirme değildir
+    const pa = { p1: { shape: 'para', b: 20, s: 5, h: 3 } }; const s2 = { ...st, expect: '60', extra: [{ name: 'öbür kazık', value: 12, error: 'E_HEIGHT_PAIR' }], accept: ['s*x0'] };
+    expect(J(['s', ':x', 'x0'], s2, pa)).toBe(true); expect(J(['x0', ':x', 's'], s2, pa)).toBe(true); expect(J(['b', ':x', 'x0'], s2, pa)).toBe(false);
     const L = { p1: { shape: 'L', w: 8, h: 6, nw: 3, nh: 2 } }; expect(J(['w', ':x', 'h', ':m', 'nh', ':x', 'nw'], { ...st, expect: '42' }, L)).toBe(true);
   });
 

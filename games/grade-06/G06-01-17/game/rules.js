@@ -33,6 +33,18 @@
     if (s === 'tri') { const s1 = Array.isArray(p.s) ? p.s[0] : null; const ax = s1 != null ? Math.sqrt(Math.max(0, s1 * s1 - p.h * p.h)) : p.b / 2; return { poly: [[0, p.h], [p.b, p.h], [ax, 0]], bw: p.b, bh: p.h, apex: ax }; }
     return { poly: [[0, 0], [1, 0], [1, 1], [0, 1]], bw: 1, bh: 1 };
   }
+  // Açılan parselde öğrencinin süs koyabileceği noktalar: parselin içinde, kenardan ve sudan uzak, birbirine dokunmayacak aralıkta
+  const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+  const DECO = 5; const SPOTS = 8;
+  function decoSpots(p) {
+    const sh = shapeOf(p); const ext = Math.max(sh.bw, sh.bh * 1.25); const q = ext / 24; const m = ext / 26; const all = [];
+    for (let y = m * 1.2; y < sh.bh - m; y += q) for (let x = m * 1.2; x < sh.bw - m; x += q) if ([[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inPoly(sh.poly, x + a, y + b) && !(sh.hole && inPoly(sh.hole, x + a, y + b)))) all.push([x, y]);
+    const far = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * 0.62); const out = all.length ? [all[0]] : [];
+    while (out.length < SPOTS) { let best = null, bd = 0; for (const c of all) { const d = Math.min(...out.map((o) => far(c, o))); if (d > bd) { bd = d; best = c; } } if (!best || bd < ext / 7) break; out.push(best); }
+    return out;
+  }
+  // Öğrencinin uzattığı parsel son ölçüsüyle görünür; süs noktaları da o ölçüden hesaplanır
+  const shownPlot = (S, T, p) => { const d = S.stretched && S.stretched.tid === T.id ? S.stretched.dim : null; return !p || !d ? p : p.shape === 'rect' ? { ...p, w: d[0], h: d[1] } : { ...p, b: d[0], h: d[1], s: undefined }; };
   // "Dikey kesim (soldan 5 m)" → {dir:'v', at:5}; "Yatay kesim (alttan 3 m)" → {dir:'h', at: h-3} (şekil koordinatı, üst = 0)
   function parseCut(text, p) {
     let m;
@@ -92,6 +104,7 @@
     const nums = ex.filter((q) => !isOp(q));
     const repeated = nums.length > 1 && ex.filter(isOp).every((q) => q === ':p') && nums.every((q) => q === nums[0]); // 8 + 8 + 8 + 8 + 8
     if (same(exprSrc(exprWant(st, p, toks))) || (value === Number(st.expect) && repeated)) return { ok: true, value };
+    if ((st.accept || []).some(same)) return { ok: true, value }; // eşdeğer doğru yol (ör. öbür kenar × ona ait yükseklik)
     const bad = toks.find((q) => q.error && nums.includes(q.id));
     if (bad) return { ok: false, value, code: bad.error };
     for (const [f, c] of Object.entries(st.errors || {})) if (f !== '*' && same(f)) return { ok: false, value, code: c };
@@ -187,7 +200,7 @@
         }
         case 'alan': steps.push({ ...base, kind: 'number', expect: String(conv(plotArea(P[x.plot]), unitArea(P[x.plot]), x.unit || unitArea(P[x.plot]))), traps }); break;
         case 'sayi': steps.push({ ...base, kind: 'number', expr: x.expr, expect: String(evalExpr(x.expr, { plots: P })), traps, ...(x.act === 'rotate' ? { rotate: true } : {}) }); break;
-        case 'islem': steps.push({ ...base, kind: 'expr', tid: c.id, goal: x.goal, pieces: !!x.pieces, known: x.known || null, extra: x.extra || [], errors: x.errors || {}, expect: String(x.goal === 'side' ? plotArea(P[x.plot]) / P[x.plot][x.known] : plotArea(P[x.plot])) }); break;
+        case 'islem': steps.push({ ...base, kind: 'expr', tid: c.id, goal: x.goal, pieces: !!x.pieces, known: x.known || null, extra: x.extra || [], errors: x.errors || {}, accept: x.accept || [], expect: String(x.goal === 'side' ? plotArea(P[x.plot]) / P[x.plot][x.known] : plotArea(P[x.plot])) }); break;
         case 'uzat': steps.push({ ...base, kind: 'stretch', from: P[x.plot].shape === 'rect' ? [P[x.plot].w, P[x.plot].h] : [P[x.plot].b, P[x.plot].h], to: P[x.plot].shape === 'rect' ? [x.to.w, x.to.h] : [x.to.b, x.to.h] }); break;
         case 'donusum': steps.push({ ...base, kind: 'number', value: x.value, from: x.from, to: x.to, expect: String(conv(x.value, x.from, x.to)), traps }); break;
         case 'secim': case 'kesim': {
@@ -351,12 +364,12 @@
   }
 
   // ------------------------------------------------------------ motor
-  const LOTS = 36; // kasaba haritası: 4 sıra × 9 arsa
-  // kasaba merkezden büyür: boş arsa, var olan bir binanın yanındaysa seçilebilir (ilk bina merkezdeki 6 arsadan birine)
+  const LOTS = 36; const COLS = 6; // kasaba haritası: 6 × 6 arsa, iki ana cadde ortada kesişir
+  // kasaba merkezden büyür: boş arsa, var olan bir binanın yanındaysa seçilebilir (ilk bina merkezdeki 4 arsadan birine)
   const lotOpen = (S, k) => {
     if (S.town.some((b) => b.lot === k)) return false;
-    if (!S.town.length) return [12, 13, 14, 21, 22, 23].includes(k);
-    const col = k % 9; const nb = [k - 9, k + 9, col > 0 ? k - 1 : -1, col < 8 ? k + 1 : -1];
+    if (!S.town.length) return [14, 15, 20, 21].includes(k);
+    const col = k % COLS; const nb = [k - COLS, k + COLS, col > 0 ? k - 1 : -1, col < COLS - 1 ? k + 1 : -1];
     return nb.some((q) => S.town.some((b) => b.lot === q));
   };
   const level = (S) => LEVELS[S.li];
@@ -381,7 +394,7 @@
     if (st.kind === 'twin') S.w.turn = 0;
     if (st.kind === 'stretch') S.w.dim = st.from.slice();
   }
-  function resetTask(S) { S.si = 0; S.taskHint = 0; S.taskWrong = false; S.made = null; S.est = null; S.stretched = null; resetStep(S); }
+  function resetTask(S) { S.si = 0; S.taskHint = 0; S.taskWrong = false; S.made = null; S.est = null; S.stretched = null; S.deco = null; resetStep(S); }
   function startLevel(S, li) {
     if (S.retake && S.retake[LEVELS[li].id]) retakeTasks(S, li);
     S.li = li; S.ti = 0; S.levelRun = { total: 0, correct: 0, independent: 0, errors: {} };
@@ -419,11 +432,13 @@
     S.solved[task(S).id] = !S.taskWrong && S.taskHint === 0 ? 'clean' : 'done';
     if (level(S).part !== 'exam') S.built.push(task(S).id); // biten parsel kasabaya bir bina olarak eklenir
     emit(S, { type: 'served', payload: null });
-    if (level(S).part !== 'exam') { S.reveal = true; S.w.value = ''; return; } // parsel açılışı: öğrenci bitirdiği yeri görür, sonra kendisi devam eder
+    if (level(S).part !== 'exam') { const pl = shownPlot(S, task(S), Object.values(content(S).plots || {})[0]); S.reveal = true; S.w.value = ''; S.deco = { kind: 0, at: {}, last: null, n: pl ? decoSpots(pl).length : 0 }; return; } // parsel açılışı: öğrenci bitirdiği yeri görür, sonra kendisi devam eder
     leaveTask(S);
   }
   function leaveTask(S) {
     const run = S.levelRun; S.reveal = false;
+    // öğrencinin süsleri o seviyenin binasının bahçesine taşınır (kasaba dışı maketlerin süsü taşınmaz)
+    if (S.deco && content(S).context === 'kasaba') { const own = Object.values(S.deco.at); if (own.length) S.garden[level(S).id] = [...(S.garden[level(S).id] || []), ...own].slice(-6); }
     if (S.ti + 1 < S.tasks[level(S).id].length) { S.ti += 1; resetTask(S); S.feedback = { key: 'fb.nextTask', tone: 'ok' }; return; }
     const lv = level(S);
     S.completed[lv.id] = true;
@@ -515,22 +530,26 @@
   // Eski sürümün kaydı: görev düzeni değişti; ilerleme (açılan/biten seviye, ustalık, kasaba) korunur, seviye baştan kurulur
   function migrate(fresh, old) {
     if (!old || old.ver === fresh.ver) return old;
-    for (const k of ['completed', 'mastery', 'town']) if (old[k] && typeof old[k] === 'object') fresh[k] = old[k];
+    for (const k of ['completed', 'mastery', 'town', 'garden']) if (old[k] && typeof old[k] === 'object') fresh[k] = old[k];
     fresh.unlocked = Math.min(LEVELS.length - 1, Math.max(0, Number(old.unlocked) || 0));
     startLevel(fresh, Math.min(fresh.unlocked, Math.max(0, Number(old.li) || 0))); return fresh;
   }
   const RULES = {
     migrate,
-    LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
+    LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, decoSpots, shownPlot, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], placing: null, parade: null, ver: 5, reveal: false, made: null, est: null, stretched: null };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, ver: 6, reveal: false, made: null, est: null, stretched: null };
       startLevel(S, 0);
       S.events = [];
       return S;
     },
     actions(S) {
       const acts = [];
-      if (S.reveal && !S.done) return [{ id: 'next-plot', type: 'next' }, { id: 'listen', type: 'listen', idle: true }];
+      if (S.reveal && !S.done) { // açılış: parseli süslemek isteğe bağlı (idle), devam her an açık
+        acts.push({ id: 'next-plot', type: 'next' }, { id: 'listen', type: 'listen', idle: true });
+        if (S.deco && S.deco.n) { for (let k = 0; k < DECO; k++) if (k !== S.deco.kind) acts.push({ id: `deco-${k}`, type: 'deco', idle: true }); for (let k = 0; k < S.deco.n; k++) acts.push({ id: `spot-${k}`, type: 'spot', idle: true }); }
+        return acts;
+      }
       if (S.parade && !S.done) return [{ id: 'town-go', type: 'next' }, { id: 'listen', type: 'listen', idle: true }];
       if (S.placing && !S.done) { for (let k = 0; k < 3; k++) if (k !== S.placing.model) acts.push({ id: `bld-${k}`, type: 'bld' }); for (let k = 0; k < LOTS; k++) if (lotOpen(S, k)) acts.push({ id: `lot-${k}`, type: 'lot' }); acts.push({ id: 'listen', type: 'listen', idle: true }); return acts; }
       if (!S.done) {
@@ -572,7 +591,14 @@
       const id = a.id;
       if (id === 'listen') { S.feedback = { key: 'fb.listen', tone: 'info' }; return; }
       if (S.done) return;
-      if (S.reveal) { if (id === 'next-plot') leaveTask(S); return; }
+      if (S.reveal) {
+        if (id === 'next-plot') { leaveTask(S); return; }
+        const D = S.deco; if (!D) return;
+        if (/^deco-[0-4]$/.test(id)) { D.kind = Number(id.slice(5)); S.feedback = { key: 'fb.decoKind', tone: 'info' }; return; }
+        const k = /^spot-\d$/.test(id) ? Number(id.slice(5)) : -1; if (k < 0 || k >= D.n) return;
+        if (D.at[k] === D.kind) { delete D.at[k]; D.last = null; S.feedback = { key: 'fb.decoOff', tone: 'info' }; return; } // aynı süse ikinci dokunuş kaldırır
+        D.at[k] = D.kind; D.last = k; S.feedback = { key: Object.keys(D.at).length === D.n ? 'fb.decoFull' : 'fb.decoOn', tone: 'info' }; return;
+      }
       if (S.parade) { if (id === 'town-go') { const nx = S.parade.next; S.parade = null; startLevel(S, nx); } return; }
       if (S.placing) {
         if (/^bld-[0-2]$/.test(id)) { S.placing.model = Number(id.slice(4)); S.feedback = { key: 'fb.bld', tone: 'info' }; return; }

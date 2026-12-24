@@ -19,3 +19,4 @@ Doğrulama:
 - Ekran görüntüsü + dokunulabilirlik: `node games/grade-06/G06-01-17/qa/shots.mjs <çıktı> [ad deseni]`
 - Gerçek dokunma olayıyla sürükleme, onarım, kayıt: `node games/grade-06/G06-01-17/qa/touch.mjs`
 - E2E, ortak dist'e yazmadan: `npx playwright test -c games/grade-06/G06-01-17/qa/e2e.config.mjs`
+- Çözüm yolu ve dokunma hedefleri: `node games/grade-06/G06-01-17/qa/route.mjs 1400 876` ve `… 1280 560` (süs hedefleri dahil)
