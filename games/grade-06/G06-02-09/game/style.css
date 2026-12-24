@@ -23,6 +23,26 @@ html[data-view="sade"] #stage { display:none; }
 .tool { width:52px; height:52px; padding:12px; border-radius:50%; background:var(--cam); box-shadow:inset 0 1px 0 #ffffff26; }
 .tool svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 #mute .off,#mute[aria-pressed="true"] .on { display:none; } #mute[aria-pressed="true"] .off { display:inline; }
+#cekim { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+#cek { fill:none; stroke:#ffe48a; stroke-width:9; stroke-linecap:round; filter:drop-shadow(0 0 8px #ffb52e); }
+/* Tutulacak şey: çevresinde hafifçe açılıp kapanan halka */
+.tut { position:absolute; left:0; top:0; width:72px; height:72px; padding:0; border-radius:50%; background:#fff9ec2e; box-shadow:0 0 0 3px var(--bal),0 0 0 8px #ffc24a4d; pointer-events:auto; touch-action:none; display:grid; place-items:center; animation:lead 1.6s ease-in-out infinite; }
+.tut i,#elde i { width:38px; height:38px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff8 0 18%,#0000 40%),var(--polen); box-shadow:0 0 0 3px var(--erik),0 0 16px var(--polen); }
+.tut.tup i { width:26px; height:26px; }
+.tut.tohum { width:clamp(104px,19vh,170px); height:clamp(104px,19vh,170px); background:none; } .tut.tohum i { display:none; }
+html[data-view="sade"] .tut.tohum i { display:block; }
+#elde { position:fixed; left:0; top:0; width:0; height:0; display:grid; place-items:center; pointer-events:none; z-index:4; }
+html[data-view="3d"] #elde.tohum i { display:none; }
+#elde.arac { color:var(--murekkep); } #elde.arac .ic { grid-area:1/1; width:84px; height:84px; padding:18px; border-radius:50%; background:var(--krem); box-shadow:0 0 0 4px var(--bal),0 10px 26px #0a051a99; transform:translateY(-26px); } #elde.arac span:not(.ic) { display:none; }
+#birak { position:fixed; left:0; top:0; width:0; height:0; pointer-events:none; } #birak::before { content:""; position:absolute; width:46vh; height:46vh; left:-23vh; top:-23vh; border-radius:50%; border:4px dashed #fff9ecb0; } #birak.over::before { border:5px solid var(--bal); background:#ffc24a26; }
+.mark.over { box-shadow:0 0 0 5px var(--bal),0 6px 18px #0a051a80; }
+body[data-tasi] .tut { visibility:hidden; } body[data-tasi] #lines { opacity:.75; }
+body[data-tasi] .bottom { opacity:.35; }
+body.yerde .tut.tohum { visibility:hidden; } body[data-tasi="arac"] #feedback { opacity:0; }
+.go.wait { visibility:hidden; }
+#don { display:none; position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); transform:translateX(-50%); }
+body.gezi:not([data-step="intro"]):not([data-step="end"]) #don { display:block; }
+body.gezi:not([data-step="intro"]):not([data-step="end"]) :is(#marks,#lines,#tags,#ui,#feedback) { visibility:hidden; }
 #marks,#tags { position:fixed; inset:0; pointer-events:none; }
 .mark { position:absolute; left:0; top:0; display:flex; align-items:center; justify-content:center; gap:8px; min-width:56px; height:56px; padding:0; border-radius:28px; pointer-events:auto; background:#1d1136b8; box-shadow:0 0 0 2.5px #fff9ec,0 6px 18px #0a051a80; color:var(--krem); font-size:18px; line-height:1.1; white-space:nowrap; }
 .mark.named { padding:0 16px 0 12px; background:#1d1136de; }
@@ -33,7 +53,9 @@ html[data-view="sade"] #stage { display:none; }
 @keyframes lead { 50% { box-shadow:0 0 0 3px var(--bal),0 0 0 15px #ffc24a1f,0 6px 18px #0a051a80; } }
 .ic { flex:none; width:30px; height:30px; display:block; }
 .ic svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.cond { height:58px; }
+.mark,.tool-card { touch-action:none; } .mark.named.organ { padding:0 16px; }
+.cond { height:58px; } .cond.past { opacity:.75; box-shadow:0 0 0 2px #fff9ec66; }
+.slot { padding:8px 14px; border-radius:14px; border:2px dashed #fff9ec8c; font-weight:600; } .slot.full { border:2px solid var(--bal); color:var(--bal); }
 .cond.off { background:var(--krem); color:var(--murekkep); }
 .tag { position:absolute; left:0; top:0; padding:7px 16px 8px; border-radius:16px; background:var(--krem); color:var(--murekkep); font-size:18px; line-height:1.2; text-align:center; white-space:nowrap; box-shadow:0 6px 18px #0a051a66; }
 .tag b { display:block; font-size:19px; }
@@ -89,4 +111,4 @@ html[data-view="sade"] #stage { display:none; }
   .tool-card { height:66px; width:138px; grid-auto-flow:column; align-items:center; } .clue { font-size:18px; padding:6px 16px 7px; }
   .mark { height:52px; min-width:52px; } .tag { padding:4px 12px 5px; }
 }
-@media (prefers-reduced-motion:reduce) { .mark.lead,#loading i { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .mark.lead,.tut,#loading i { animation:none; } }

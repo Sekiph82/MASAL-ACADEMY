@@ -7,7 +7,7 @@
   const $ = (id) => document.getElementById(id);
   const ui = $('ui'), marks = $('marks'), tags = $('tags'), lines = $('lines'), say = $('feedback'), menu = $('menu'), root = document.documentElement;
   const bridge = window.MasalBridge || { embedded: false, emit() {}, on() {} };
-  const PREF = 'masal.G06-02-09.ayar', SAVE = 'masal.G06-02-09.kayit';
+  const PREF = 'masal.G06-02-09.ayar', SAVE = 'masal.G06-02-09.kayit2';
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* depolama kapalı: oyun sürer */ } };
   const pref = { muted: false, quality: 'auto', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, ...read(PREF) };
@@ -53,28 +53,32 @@
 
   // ------------------------------------------------------------ sözler
   const lit = (s) => ({ su: t(s.su ? 'kosul.su.1' : 'kosul.su.0'), isi: t(s.isi ? 'kosul.isi.1' : 'kosul.isi.0'), isik: t(s.isik ? 'kosul.isik.1' : 'kosul.isik.0') });
+  const claim = (S) => t('onerme', { e: t(`eger.${S.v}`), s: t(S.guess ? 'onerme.evet' : 'onerme.hayir') });
   const condText = (s) => { const c = lit(s); return `${c.su} · ${c.isi} · ${c.isik}`; };
   const flowerName = (S, i) => t(`tur.${R.task(S).flowers[i]}`);
   const named = (S) => S.li < 2; // organ adları yalnız öğretim bölümlerinde işaretin üstünde yazar
   function speech(S) {
     const f = S.fb, T = R.task(S);
+    if (nudge) return ['hint', t('say.iki')];
     if (S.step === 'intro' || S.step === 'end') return ['', ''];
     if (f) {
       if (f.k === 'hint') return ['hint', hintText(S)];
-      if (f.k === 'al') return f.err ? ['warn', t(`yanlis.al.${f.part}`)] : ['ok', t('ok.al', { tur: flowerName(S, f.flower) })];
-      if (f.k === 'kon') return f.err === 'E_SPECIES' ? ['warn', t('yanlis.tur', { gelen: flowerName(S, f.flower), hedef: flowerName(S, 0) })] : f.err ? ['warn', t(`yanlis.kon.${f.part}`)] : ['ok', t('ok.kon')];
+      if (f.k === 'al') return f.err ? ['warn', t(`yanlis.al.${f.part}`)] : ['ok', `${t('ok.al', { tur: flowerName(S, f.flower) })}${S.li ? '' : ` ${t('say.kondur')}`}`];
+      if (f.k === 'kon') return f.err === 'E_SPECIES' ? ['warn', t('yanlis.tur', { gelen: flowerName(S, f.flower), hedef: flowerName(S, 0) })] : f.err ? ['warn', t(`yanlis.kon.${f.part}`)] : ['ok', `${t('ok.kon')}${S.li ? '' : ` ${t('say.tup')}`}`];
       if (f.k === 'tup') return f.err ? ['warn', t(`yanlis.tup.${f.part}`)] : ['ok', t('ok.tup')];
       if (f.k === 'ac') return ['ok', t('ok.ac')];
       if (f.k === 'yay') return f.err ? ['warn', t(`yanlis.yay.${f.seed}.${f.carrier}`)] : ['ok', t(`ok.yay.${f.seed}`)];
-      if (f.k === 'baslat' && f.err) return ['warn', t(f.err === 'E_VARIABLE' ? 'yanlis.degisken' : f.diff.length ? 'yanlis.cok' : 'yanlis.ayni', { v: t(`v.${T.v}`), d: f.diff.map((x) => t(`v.${x}`)).join(t('ui.and')) })];
+      if (f.k === 'baslat' && f.err) return ['warn', t(f.err === 'E_VARIABLE' ? 'yanlis.degisken' : f.diff.length ? 'yanlis.cok' : 'yanlis.ayni', { v: t(`v.${S.v}`), d: f.diff.map((x) => t(`v.${x}`)).join(t('ui.and')) })];
       if (f.k === 'baslat') return ['', t('say.gozle')];
-      if (f.k === 'sonuc') return f.err ? ['warn', t(`yanlis.sonuc.${f.v}`)] : ['ok', `${t((S.run.b === S.run.guess) ? 'say.tuttu' : 'say.tutmadi')} ${t(`ok.sonuc.${f.v}`)}`];
+      if (f.k === 'sonuc') return f.err ? ['warn', t(`yanlis.sonuc.${f.v}`)] : ['ok', `${t(f.held ? 'say.destek' : 'say.degil')} ${t(`ok.sonuc.${f.v}`)}`];
       if (f.k === 'kapak') return ['ok', t('ok.kapak')];
       if (f.k === 'onar') return f.err ? ['warn', `${t(`arac.oldu.${f.tool}`)} ${t(`yanlis.yer.${f.place}`)}`] : ['ok', t(`ok.yer.${f.place}`)];
     }
     if (S.li === 0 && S.step === 'topla') return ['', t('say.topla')];
-    if (S.step === 'deney' && S.li === 2 && S.guess === null && !S.set.su) return ['', t('say.tahmin')];
+    if (S.step === 'hipotez' && !S.v && S.guess === null) return ['', t('say.hipotez')];
     if (S.step === 'deney' && S.li === 2) return ['', t('say.deney')];
+    if (S.step === 'yay' && S.ti === 1) return ['', t('say.yay')];
+    if (S.step === 'onar' && S.ti === 0) return ['', t('say.onar')];
     if (S.step === 'gosteri') return ['', t('say.gosteri')];
     return ['', ''];
   }
@@ -83,7 +87,7 @@
     if (S.step === 'kondur' && T.flowers[S.pollen] !== T.flowers[0]) return t('hint.tur');
     if (S.step === 'yay') return t(`hint.yay.${T.seed}`);
     if (S.step === 'onar') return t('hint.onar');
-    if (S.step === 'deney') return t(R.VARS.some((v) => v !== T.v && !S.set[v]) ? 'hint.esitle' : 'hint.deney', { v: t(`v.${T.v}`) });
+    if (S.step === 'deney') return t(R.VARS.some((v) => v !== S.v && !S.set[v]) ? 'hint.esitle' : 'hint.deney', { v: t(`v.${S.v}`) });
     return t(`hint.${S.step}`);
   }
   function goalText(S) {
@@ -91,7 +95,7 @@
     if (S.step === 'topla') return t('goal.topla', { tur: flowerName(S, 0) });
     if (S.step === 'kondur') return t('goal.kondur', { tur: flowerName(S, 0) });
     if (S.step === 'yay') return t(`goal.yay.${T.seed}`);
-    if (S.step === 'deney' || S.step === 'sonuc') return t(`goal.deney.${T.v}`);
+    if (S.step === 'deney' || S.step === 'sonuc') return t(`goal.${S.step}`, { o: claim(S) });
     if (S.step === 'onar') return t(`goal.yer.${T.place}`);
     if (S.step === 'bitti') return t('goal.bitti');
     return t(`goal.${S.step}`);
@@ -111,51 +115,60 @@
       if (L.includes('onarim')) row.append(act('onarim', L.includes('ileri') ? 'minor' : 'go', t('ui.repair')));
       if (L.includes('tekrar')) row.append(act('tekrar', 'minor', t('ui.again')));
     }
-    return h('section', { class: `card end ${S.done ? 'win' : ''}` }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(S.done ? 'end.win' : 'end.done')),
-      h('p', { class: 'body' }, t(r.pass ? `end.${S.li}` : 'end.retry')), h('p', { class: 'score' }, h('span', { class: 'dots' }, ...Array.from({ length: r.total }, (_, i) => h('i', { class: i < r.right ? 'full' : '' }))), t('ui.score', { r: r.right, t: r.total })),
+    return h('section', { class: `card end ${S.done ? 'win' : ''}` }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(S.done ? 'end.win' : r.pass ? 'end.done' : S.li === 4 ? 'end.failLast' : 'end.fail')),
+      h('p', { class: 'body' }, t(r.pass ? `end.${S.li}` : L.includes('ileri') ? 'end.retryOpen' : 'end.retry')), h('p', { class: 'score' }, h('span', { class: 'dots' }, ...Array.from({ length: r.total }, (_, i) => h('i', { class: i < r.right ? 'full' : '' }))), t('ui.score', { r: r.right, t: r.total })),
       S.mastered[R.level(S).id] ? h('p', { class: 'mastery' }, t('ui.mastery')) : null, row);
   }
   const hintBtn = (S) => (R.actions(S).some((a) => a.id === 'ipucu') ? act('ipucu', 'minor hint', t('ui.hint')) : null);
   function dock(S) {
     const T = R.task(S), box = h('div', { class: 'dock' });
-    if (S.step === 'deney') {
+    if (S.step === 'deney') box.append(act('baslat', 'go', t('ui.run')));
+    if (S.step === 'hipotez') { // önermeyi öğrenci kurar: koşulu dünyadan, sonucu buradan seçer
       const g = (id, on, k) => { const b = act(id, `seg ${on ? 'on' : ''}`, t(k)); b.setAttribute('aria-pressed', String(on)); return b; };
-      box.append(h('div', { class: 'guess' }, h('span', { class: 'ask' }, t('ui.guess')), g('tahmin-evet', S.guess === true, 'ui.yes'), g('tahmin-hayir', S.guess === false, 'ui.no')));
-      if (S.guess !== null) box.append(act('baslat', 'go', t('ui.run')));
+      box.append(h('div', { class: 'guess' }, h('span', { class: 'ask' }, t('ui.mine')), h('b', { class: `slot ${S.v ? 'full' : ''}` }, S.v ? t(`eger.${S.v}`) : t('ui.pick')), h('span', { class: 'ask' }, t('ui.bean')), g('tahmin-hayir', S.guess === false, 'ui.no'), g('tahmin-evet', S.guess === true, 'ui.yes')));
+      if (R.actions(S).some((a) => a.id === 'kurdum')) box.append(act('kurdum', 'go', t('ui.test')));
     }
-    if (S.step === 'sonuc') box.append(h('div', { class: 'guess' }, h('span', { class: 'ask' }, t(`ui.ask.${T.v}`)), act('sonuc-gerekli', 'seg', t('ui.need')), act('sonuc-degil', 'seg', t('ui.noNeed'))));
+    if (S.step === 'sonuc') box.append(h('div', { class: 'guess' }, h('span', { class: 'ask' }, t('ui.ask')), act('sonuc-destek', 'seg', t('ui.support')), act('sonuc-yok', 'seg', t('ui.noSupport'))));
     if (S.step === 'gosteri') box.append(act('kapak', 'go', t('ui.watch')));
     if (S.step === 'onar') { const r = h('div', { class: 'kit' }); for (const x of T.tools) r.append(act(`onar-${x}`, 'tool-card', icon(x), h('span', {}, t(`arac.${x}`)))); box.append(r); }
-    if (S.step === 'meyve') box.append(act('ac', 'go', t('ui.open')));
+    if (S.step === 'meyve') { const b = act('ac', 'go', t('ui.open')); fruitAt = performance.now(); if (W && !W.meyve) b.classList.add('wait'); box.append(b); } // meyve oluşmadan görünmez
     if (S.step === 'bitti') box.append(act('sonraki', 'go', t('ui.continue')));
     const hb = hintBtn(S); if (hb) box.append(hb);
     return h('section', { class: 'bottom' }, S.step === 'onar' ? h('p', { class: 'clue' }, h('b', {}, t('ui.clue')), ` ${t(`yer.${T.place}`)}`) : null, box);
   }
   // İşaretler: dünyadaki organa ince bir çizgiyle bağlı, en az 56 px düğme.
+  const POLEN = { mercan: '#ffb02e', mavi: '#f3e04a', sari: '#f2603c' };
+  const mix = (S, e) => { let a = S.seed * 31 + S.ti * 7; for (const c of e.dataset.gaAction) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0; return a; };
   function markViews(S) {
     const T = R.task(S), out = [];
     for (const { id } of R.actions(S)) {
       const [a, b, c] = id.split('-');
       if (a === 'al' || a === 'kon' || a === 'tup') {
-        const o = c || b, label = named(S) ? t(`organ.${o}`) : null, m = act(id, `mark organ ${label ? 'named' : ''}`, h('i', { class: 'dot' }), label ? h('span', {}, label) : null);
-        if (!label) m.setAttribute('aria-label', t('ui.mark', { n: out.length + 1 }));
+        const o = c || b, label = named(S) ? t(`organ.${o}`) : null, m = act(id, `mark organ ${label ? 'named' : ''}`, label ? null : h('i', { class: 'dot' }), label ? h('span', {}, label) : null);
         if (S.li === 0 && id === R.expected(S)) m.classList.add('lead');
         out.push(m);
       }
       if (a === 'yay') out.push(act(id, 'mark named carrier', icon(b), h('span', {}, t(`tasiyici.${b}`))));
-      if (a === 'kur') { const on = S.set[b], m = act(id, `mark named cond ${on ? 'on' : 'off'}`, icon(b), h('span', {}, t(`kosul.${b}.${on ? 1 : 0}`))); m.setAttribute('aria-pressed', String(on)); if (S.li === 2 && !S.hint && b === T.v && S.set[b]) m.classList.add('lead'); out.push(m); }
+      if (a === 'kur') { const on = S.set[b], m = act(id, `mark named cond ${on ? 'on' : 'off'}`, icon(b), h('span', {}, t(`kosul.${b}.${on ? 1 : 0}`))); m.setAttribute('aria-pressed', String(on)); if (S.li === 2 && !S.hint && b === S.v && S.set[b]) m.classList.add('lead'); out.push(m); }
+      if (a === 'sor') { const m = act(id, `mark named cond ${S.v === b ? 'off' : ''}`, icon(b), h('span', {}, t(`sec.${b}`))); m.setAttribute('aria-pressed', String(S.v === b)); out.push(m); }
     }
+    if (S.step === 'hipotez') for (const v of S.tested) out.push(h('p', { class: 'mark named cond past', 'data-at': `sor-${v}` }, icon(v), h('span', {}, `${t(`sec.${v}`)}: ${t('ui.tested')}`)));
+    // Adsız bölümde işaretlerin sırası da organı ele vermez.
+    if (!named(S) && ['topla', 'kondur', 'tup'].includes(S.step)) { out.sort((x, y) => mix(S, x) - mix(S, y)); out.forEach((m, i) => m.setAttribute('aria-label', t('ui.mark', { n: i + 1 }))); }
+    const grip = { kondur: 'polen', tup: 'tup', yay: 'tohum' }[S.step]; // sürüklenecek şey
+    if (grip) { const g = h('button', { type: 'button', class: `tut ${grip}`, 'data-tut': grip, 'data-at': { polen: 'ari', tup: 'tup-uc', tohum: 'tohum' }[grip], 'aria-label': t(`ui.handle.${grip}`) }, h('i', {})); g.style.setProperty('--polen', POLEN[T.flowers ? T.flowers[S.pollen ?? 0] : 'mavi']); out.push(g); }
     return out;
   }
   function tagViews(S) {
     const T = R.task(S);
     if (S.step === 'intro' || S.step === 'end') return [];
+    if (S.step === 'hipotez') return [];
     if (T.kind === 'deney') { const all = { su: true, isi: true, isik: true }; return [['yatak-0', 'A', condText(all)], ['yatak-1', 'B', condText(S.set)]].map(([id, n, x]) => h('p', { class: 'tag', 'data-at': id }, h('b', {}, t('ui.bed', { n })), h('span', {}, x))); }
     if (T.kind === 'gosteri') return [['yatak-0', 'A', t('gosteri.a')], ['yatak-1', 'B', t('gosteri.b')]].map(([id, n, x]) => h('p', { class: 'tag', 'data-at': id }, h('b', {}, t('ui.bed', { n })), h('span', {}, x)));
     return [];
   }
 
-  let lastAction = null;
+  let lastAction = null, nudge = false, fruitAt = 0;
   function render() {
     const S = K.S; if (!S) return;
     const card = S.step === 'intro' || S.step === 'end';
@@ -164,6 +177,7 @@
     const goal = $('goal'); goal.hidden = card; goal.toggleAttribute('data-ga-goal', !card); goal.textContent = card ? '' : goalText(S);
     ui.replaceChildren(S.step === 'intro' ? introView(S) : S.step === 'end' ? endView(S) : dock(S));
     marks.replaceChildren(...(card ? [] : markViews(S))); tags.replaceChildren(...tagViews(S));
+    document.body.dataset.li = S.li;
     lines.replaceChildren(...[...marks.children].map(() => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = '<line/><circle r="6"/>'; return g; }));
     const [tone, text] = speech(S); say.className = tone; say.textContent = text; say.hidden = !text; say.dataset.gaConfirmed = lastAction || '';
     if (W) W.goster(S);
@@ -177,27 +191,83 @@
     return [innerWidth * (0.5 + (i - (n - 1) / 2) * Math.min(0.2, 0.86 / n)), innerHeight * (0.4 + (i % 2) * 0.1)];
   }
   function place() {
-    const list = [...marks.children], n = list.length;
+    const wait = ui.querySelector('.wait'); if (wait && (!W || W.meyve || performance.now() - fruitAt > 12000)) wait.classList.remove('wait');
+    document.body.classList.toggle('yerde', !!(W && W.tohumYerde)); // tohum düşerken tutulamaz
+    document.body.classList.toggle('gezi', !!(W && W.serbest));
+    const list = [...marks.children], n = list.length, tasi = !!document.body.dataset.tasi;
     const low = ui.firstElementChild; say.style.setProperty('--alt', `${low && low.classList.contains('bottom') ? innerHeight - low.getBoundingClientRect().top + (low.offsetHeight ? 12 : 0) : 24}px`);
     const bot = ui.firstElementChild && ui.firstElementChild.classList.contains('bottom') ? ui.firstElementChild.getBoundingClientRect().top : innerHeight - 20;
     const top = $('bar').getBoundingClientRect().bottom + 8, floor = Math.min(bot, say.hidden ? bot : say.getBoundingClientRect().top) - 8;
-    const at = list.map((e, i) => { const id = e.dataset.gaAction, p = (W && W.yer(id)) || fallback(id, i, n), w = e.offsetWidth, hh = e.offsetHeight; return { e, ax: p[0], ay: p[1], x: p[0], y: p[1], w, h: hh }; });
+    const at = list.map((e, i) => { const id = e.dataset.gaAction || e.dataset.at, p = (W && W.yer(id)) || fallback(id, i, n), w = e.offsetWidth, hh = e.offsetHeight, d = W && W.yan(id), far = clamp(innerHeight * 0.125, 74, 104);
+      return { e, ax: p[0], ay: p[1], x: p[0] + (d ? d[0] * (far + w * 0.3) : 0), y: p[1] + (d ? d[1] * far : 0), w, h: hh, fix: !!e.dataset.tut, line: !!d }; });
     const fit = (p) => { p.x = clamp(p.x, p.w / 2 + 10, innerWidth - p.w / 2 - 10); p.y = clamp(p.y, top + p.h / 2, Math.max(top + p.h / 2, floor - p.h / 2)); };
     at.forEach(fit);
     for (let k = 0; k < 14; k++) for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) {
       const a = at[i], b = at[j], dx = a.x - b.x, dy = a.y - b.y, ox = (a.w + b.w) / 2 + 8 - Math.abs(dx), oy = (a.h + b.h) / 2 + 8 - Math.abs(dy);
       if (ox <= 0 || oy <= 0) continue;
-      if (ox < oy) { const s = (dx >= 0 ? 1 : -1) * ox / 2; a.x += s; b.x -= s; } else { const s = (dy >= 0 ? 1 : -1) * oy / 2; a.y += s; b.y -= s; }
+      const skip = tasi && (a.fix || b.fix), ka = a.fix ? 0 : b.fix ? 1 : 0.5, kb = b.fix ? 0 : a.fix ? 1 : 0.5;
+      if (skip) continue; // eldeki şey işaretleri itmez
+      if (ox < oy) { const s = (dx >= 0 ? 1 : -1) * ox; a.x += s * ka; b.x -= s * kb; } else { const s = (dy >= 0 ? 1 : -1) * oy; a.y += s * ka; b.y -= s * kb; }
       fit(a); fit(b);
     }
     at.forEach((p, i) => {
       p.e.style.transform = `translate(${(p.x - p.w / 2).toFixed(1)}px, ${(p.y - p.h / 2).toFixed(1)}px)`;
-      const g = lines.children[i]; if (!g) return; const far = W && Math.hypot(p.x - p.ax, p.y - p.ay) > 22; g.style.display = far ? '' : 'none';
+      const g = lines.children[i]; if (!g) return; const far = W && !p.fix && (p.line || Math.hypot(p.x - p.ax, p.y - p.ay) > 22); g.style.display = far ? '' : 'none';
       if (far) { const l = g.firstChild, c = g.lastChild; l.setAttribute('x1', p.x); l.setAttribute('y1', p.y); l.setAttribute('x2', p.ax); l.setAttribute('y2', p.ay); c.setAttribute('cx', p.ax); c.setAttribute('cy', p.ay); }
     });
     [...tags.children].forEach((e, i) => { const p = (W && W.yer(e.dataset.at)) || fallback(e.dataset.at, i, 2), w = e.offsetWidth, hh = e.offsetHeight; e.style.transform = `translate(${clamp(p[0] - w / 2, 8, innerWidth - w - 8).toFixed(1)}px, ${clamp(p[1], top, floor - hh).toFixed(1)}px)`; });
   }
   addEventListener('resize', () => place());
+
+  // ------------------------------------------------------------ sürükleme: polen, polen tüpü, tohum ve araçlar elle taşınır
+  // Bırakılan yer kararı verir; organın kendisine de işaretine de bırakılabilir. Sürüklerken doğru yanlış belli olmaz.
+  const svg = (tag, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const thread = svg('path', { id: 'cek', d: '' }), sheet = svg('svg', { id: 'cekim', 'aria-hidden': 'true' }), ghost = h('div', { id: 'elde', hidden: true }), ring = h('div', { id: 'birak', hidden: true });
+  sheet.append(thread); document.body.insertBefore(sheet, marks); document.body.append(ghost, ring);
+  let D = null, draggedAt = -1e9;
+  const targets = (S) => { const pre = { polen: 'kon-', tup: 'tup-', tohum: 'yay-' }[D.kind]; return R.actions(S).filter((a) => pre && a.id.startsWith(pre)).map((a) => a.id); };
+  const zone = () => (W && W.yer('onar-hedef')) || [innerWidth / 2, innerHeight * 0.45];
+  function under(x, y) {
+    if (D.kind === 'arac') { const p = zone(), r = innerHeight * 0.3; return Math.hypot((x - p[0]) * 0.8, y - p[1]) < r ? D.id : null; }
+    let best = null, far = 1;
+    for (const id of targets(K.S)) {
+      const e = marks.querySelector(`[data-ga-action="${id}"]`); if (!e) continue; const r = e.getBoundingClientRect();
+      const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom); let q = Math.hypot(dx, dy) / 48;
+      const p = W && (D.kind === 'tohum' ? W.yer(`hedef-${id}`) : W.yer(id)); if (p) q = Math.min(q, Math.hypot(p[0] - x, p[1] - y) / (D.kind === 'tohum' ? innerHeight * 0.24 : 46));
+      if (q < far) { far = q; best = id; }
+    }
+    return best;
+  }
+  function follow(x, y) {
+    ghost.style.transform = `translate(${x}px, ${y}px)`;
+    if (D.kind === 'tup') { const a = (W && W.yer('tup-uc')) || D.from, dx = x - a[0], dy = y - a[1]; thread.setAttribute('d', `M${a[0]} ${a[1]} C${a[0] + dx * 0.1 + 14} ${a[1] + dy * 0.4}, ${a[0] + dx * 0.6 - 14} ${a[1] + dy * 0.7}, ${x} ${y}`); }
+    if (W && (D.kind === 'polen' || D.kind === 'tohum')) W.parmak(x, y, D.kind === 'tohum' ? 0.95 : 0.5);
+    const over = under(x, y); if (over !== D.over) { D.over = over; for (const e of marks.children) e.classList.toggle('over', !!over && e.dataset.gaAction === over); ring.classList.toggle('over', !!over); }
+  }
+  function lift(x, y) {
+    D.on = true; nudge = false; wake(); if (W && W.serbest) W.don();
+    if (D.source) { K.api.step(D.source); if (K.S.step !== 'kondur') { D = null; draggedAt = performance.now(); return; } }
+    const el = D.el; ghost.className = D.kind; ghost.replaceChildren(...(D.kind === 'arac' ? [...el.cloneNode(true).childNodes] : [h('i', {})]));
+    if (K.S.pollen !== null || D.kind === 'tup') ghost.style.setProperty('--polen', POLEN[R.task(K.S).flowers[K.S.pollen ?? 0]]);
+    ghost.hidden = false; document.body.dataset.tasi = D.kind;
+    if (D.kind === 'arac') { const p = zone(); ring.hidden = false; ring.style.transform = `translate(${p[0]}px, ${p[1]}px)`; }
+    follow(x, y);
+  }
+  function drop(e) {
+    if (!D || e.pointerId !== D.pid) return;
+    const d = D, id = d.on && e.type === 'pointerup' ? under(e.clientX, e.clientY) : null; D = null;
+    if (!d.on) return;
+    draggedAt = performance.now(); ghost.hidden = ring.hidden = true; thread.setAttribute('d', ''); delete document.body.dataset.tasi; for (const m of marks.children) m.classList.remove('over');
+    if (id) K.api.step(id); else if (W) W.birak();
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('[data-tut],[data-ga-action^="al-"],[data-ga-action^="onar-"]'); if (!el || D || e.button) return;
+    const id = el.dataset.gaAction || '', r = el.getBoundingClientRect();
+    D = { pid: e.pointerId, el, id, kind: el.dataset.tut || (id.startsWith('al-') ? 'polen' : 'arac'), source: id.startsWith('al-') ? id : null, x: e.clientX, y: e.clientY, from: [r.x + r.width / 2, r.y + r.height / 2], on: false };
+    if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId); // işaret yeniden çizilince parmak kaybolmasın
+  });
+  addEventListener('pointermove', (e) => { if (!D || e.pointerId !== D.pid) return; if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) > 12) lift(e.clientX, e.clientY); } else follow(e.clientX, e.clientY); });
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 
   // ------------------------------------------------------------ ayarlar
   function openMenu() {
@@ -217,7 +287,7 @@
   const keep = !bridge.embedded && !params.has('seed'); let saveTimer = 0;
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(store, 250); };
-  const usable = (s) => s && Array.isArray(s.tasks) && R.LEVELS[s.li] && s.tasks[s.li] && s.tasks[s.li][s.ti] && typeof s.step === 'string';
+  const usable = (s) => s && s.ver === 2 && Array.isArray(s.tasks) && R.LEVELS[s.li] && s.tasks[s.li] && s.tasks[s.li][s.ti] && typeof s.step === 'string';
   function jump(li) { const snap = K.api.snapshot(); if (R.jumpTo(snap, li)) { K.api.restore(snap); relay(snap.events); save(); } }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
@@ -229,7 +299,11 @@
   document.addEventListener('click', (e) => {
     wake();
     if (e.target.closest('[data-ga-restart]')) { K.api.reset((K.S.seed % 997) + 1); save(); return; }
+    if (performance.now() - draggedAt < 350) return; // sürüklemenin ardından gelen dokunuş sayılmaz
+    if (e.target.closest('[data-tut]')) { nudge = true; render(); return; }
+    if (e.target.closest('#don')) { if (W) W.don(); return; }
     const b = e.target.closest('[data-ga-action]'); if (!b || b.disabled) return;
+    // Taşıma işleri sürüklenir; sürükleyemeyen çocuk bırakılacak yere dokunarak da aynı işi yapar.
     if (W && W.serbest) W.don();
     K.api.step(b.dataset.gaAction);
   });
@@ -238,7 +312,7 @@
   // ------------------------------------------------------------ başlat
   let queued = false;
   const later = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
-  K.on((ev, action) => { if (ev === 'step') { lastAction = action.id; relay(K.S.events); save(); } else { lastAction = null; if (menu.open) menu.close(); } later(); });
+  K.on((ev, action) => { nudge = false; if (ev === 'step') { lastAction = action.id; relay(K.S.events); save(); } else { lastAction = null; if (menu.open) menu.close(); } later(); });
   K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); H.api.reset(seed); return { version: 1, fill: 'G06-02-09', routes: [{ seed, actions: R.solve(H.S) }] }; };
   window.__GA__ = K.api;
   K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));

@@ -22,7 +22,7 @@
       "boundary": "Çift döllenme ve endosperm anlatılmaz.",
       "misconception": "Tozlaşma ile döllenme aynı olaydır.",
       "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
-      "mechanic": "Oyuncu tüpü organa yönlendirir; yanlış organda tüp geri çekilir. Tozlaşma ve döllenme ayrı adımdır.",
+      "mechanic": "Oyuncu tüpün ucunu organa sürükler; yanlış organda tüp geri çekilir. Tozlaşma ve döllenme ayrı adımdır.",
       "verification": "rules.js judge(tup) ve birim test"
     },
     {
@@ -55,7 +55,7 @@
       "boundary": "Bazı türlerin tohumları ışığa duyarlıdır; sonuç fasulye için kurulur. Oksijen deneyini rehber gösterir.",
       "misconception": "Tohumun çimlenmesi için ışık şarttır.",
       "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
-      "mechanic": "Oyuncu tahmin eder, iki yatağı gözler ve sonucu seçer.",
+      "mechanic": "Oyuncu koşulu seçer, önermesini kurar, iki yatakla sınar ve gözlemin önermesini destekleyip desteklemediğine karar verir.",
       "verification": "rules.js sprouts/needed ve birim test"
     },
     {
@@ -66,7 +66,7 @@
       "boundary": "Her yerde tek eksik vardır.",
       "misconception": "Her bitki sorununu su çözer.",
       "misconceptionSource": "Tasarımcının öngörüsü; öğretmen denetimi bekliyor",
-      "mechanic": "Oyuncu gözlemi okuyup tek hamleyle onarır.",
+      "mechanic": "Oyuncu belirtileri ve çevreyi okuyup uygun aracı bitkinin üstüne sürükler.",
       "verification": "rules.js PLACES ve birim test"
     }
   ]

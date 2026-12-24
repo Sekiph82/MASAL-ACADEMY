@@ -8,7 +8,7 @@ Cilalı, renkli bir ormanda tüylü arı Mırıl’sın. Bahçenin döngüsü du
 
 ## 30 saniyelik döngü
 
-Dünyaya bak → bir organı, taşıyıcıyı ya da koşulu seç → Mırıl uçar ve işi yapar → bitki cevap verir (tüp uzar, taç yaprak dökülür, meyve şişer, kök iner) → olmadıysa bitki neyin eksik olduğunu gösterir.
+Dünyaya bak → poleni, polen tüpünü, tohumu ya da aracı tut ve doğru yere sürükle (deneyde koşulu seç) → Mırıl işi yapar → bitki cevap verir (tüp uzar, taç yaprak dökülür, meyve şişer, kök iner) → olmadıysa bitki neyin eksik olduğunu gösterir.
 
 ## Bilgi ana hareketi nasıl yönetir
 
@@ -18,18 +18,19 @@ Dünyaya bak → bir organı, taşıyıcıyı ya da koşulu seç → Mırıl uç
 | Polen kondur | Aynı tür, tepecik | Çiçek uyanır, renk gelir | Yanlış organ: polen kalır ya da düşer. Başka tür: tüp çıkmaz |
 | Tüpü yönelt | Yumurta hücresi yumurtalıkta | Döllenme, sonra meyve | Tüp geri çekilir |
 | Tohumu bırak | Yapı taşıyıcıyı belirler | Tohum uzağa gider | Ana bitkinin dibine düşer |
-| Deney kur | Tek koşul farklı | Sonuç nedeni gösterir | Aynı yataklar ya da iki fark: sonuç bir şey söylemez |
+| Önerme kur | Bir koşul ve beklenen sonuç | Puanlanmaz: her önerme sınanabilir | Gözlem desteklemezse nedeni gösterilir |
+| Deney kur | Yalnız önermedeki koşul farklı | Sonuç nedeni gösterir | Aynı yataklar ya da iki fark: sonuç bir şey söylemez |
 | Yeri onar | Gözlemden eksiği bul | Bitki büyür | Verilen şey işe yaramaz, bakılacak yer söylenir |
 
 ## Bölümler
 
 1. Örnek: aynı türden iki çiçek, adlı ve parlayan işaretler. Tozlaşma → döllenme → meyve.
 2. Birlikte: iki tür arasından seçim, sonra üç tohum.
-3. Az yardımla: suyu sına. Ardından oksijeni Mırıl gösterir.
-4. Tek başına: üç kaynak çiçek, işaretlerde ad yok. Sıcaklık ve ışık deneyi; yataklar dağınık başlar.
-5. Yeni yerler: cam sera ve dört yerden üçü (buz, bataklık, mağara, kumul). Her birinde tek eksik var.
+3. Az yardımla: su, sıcaklık ya da ışıktan birini seç, önermeni kur ve sına. Ardından oksijeni Mırıl gösterir.
+4. Tek başına: üç kaynak çiçek, işaretlerde ad yok; işaretler organın yanında durur, gösterdikleri başçık ve taç yaprak çiçekten çiçeğe değişir. Kalan iki koşul için önerme ve deney; yataklar dağınık başlar.
+5. Yeni yerler: cam sera ve dört yerden üçü (buz, bataklık, mağara, kumul). Her birinde tek eksik var. Gözlem cümlesi eksik olanın adını söylemez, yalnız belirtileri verir; neden sahneden okunur.
 
-Bağımsız bölümler (4 ve 5) %75 ilk denemede doğru ile geçilir. Ustalık işareti için bütün işler yardımsız ve ilk denemede doğru olmalı. Tahmin puanlanmaz.
+Bağımsız bölümler (4 ve 5) %75 ilk denemede doğru ile geçilir. Ustalık işareti için bütün işler yardımsız ve ilk denemede doğru olmalı. Önerme puanlanmaz; gözlemin önermeyi destekleyip desteklemediği kararı puanlanır. Son bölüm geçilmeden oyun kazanılmış sayılmaz, eksik konuya dönüş yolu hep açıktır.
 
 ## Işık ve oksijen
 
@@ -43,7 +44,7 @@ Kaynak ölçümü (geliştirme bilgisayarı, tablet değil): 1,64 MB, kare ortan
 
 ## Güvenlik ve erişim
 
-Süre, can, puan kaybı, reklam ve dış istek yok. İşaretler en az 52 px, metin en az 18 px. Ses düğmesi, sakin hareket ve hafif görüntü seçeneği var. 3B açılmazsa aynı kurallar sade arka planda çalışır.
+Sürükleyemeyen çocuk bırakılacak yere dokunarak aynı işi yapar. Süre, can, puan kaybı, reklam ve dış istek yok. İşaretler en az 52 px, metin en az 18 px. Ses düğmesi, sakin hareket ve hafif görüntü seçeneği var. 3B açılmazsa aynı kurallar sade arka planda çalışır.
 
 ## Bu dilimde yok
 

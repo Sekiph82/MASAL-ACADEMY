@@ -74,6 +74,8 @@ export class Ari {
     this.yol?.bitti?.()
     this.yol={from,mid,to:to.clone(),t:0,sure,bitti}; this.bekle=to.clone()
   }
+  // Parmağı izler: süren uçuş hemen sonuçlanır.
+  izle(p: Vector3) { const f=this.yol?.bitti; this.yol=undefined; f?.(); this.bekle=p }
   // Yeni sahne: uzun uçuş beklenmez, arı hedefinin yanında belirir.
   yaklas(to: Vector3) { this.yol=undefined; this.yer.set(to.x+.5,to.y+.45,to.z-.3); this.eski.copy(this.yer) }
   sevin() { this.neseli=0 }

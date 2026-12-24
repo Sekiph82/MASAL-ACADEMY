@@ -49,36 +49,34 @@
     const kinds = shuffle(SPECIES, r), target = kinds[0];
     return { key: `${key}-${target}`, kind: 'cicek', flowers: [target, ...shuffle([target, ...kinds.slice(1, 1 + others)], r)] };
   }
-  function trial(key, v, r, messy) {
-    const set = { su: true, isi: true, isik: true };
-    // Bağımsız denemede yatak dağınık gelir: sorulmayan bir koşul farklıdır, önce o eşitlenmelidir.
-    if (messy) { const other = shuffle(VARS.filter((x) => x !== v), r)[0]; set[other] = false; }
-    return { key: `${key}-${v}${messy ? '-' + VARS.find((x) => !set[x]) : ''}`, kind: 'deney', v, start: set };
-  }
+  // Deneyin değişkenini görev değil öğrenci seçer. Bağımsız bölümde yatak dağınık gelir:
+  // seçilmeyen bir koşul farklıdır (mess sırasındaki ilk uygun koşul), önce o eşitlenmelidir.
+  const trial = (n, r, messy) => ({ key: `deney-${n}`, kind: 'deney', mess: messy ? shuffle(VARS, r) : null });
   function build(li, seed, visit) {
     const r = rng(seed * 131 + li * 17 + visit * 7919);
     if (li === 0) return [flowerTask('cicek', 0, r)];
     if (li === 1) return [flowerTask('cicek', 1, r), ...shuffle(Object.keys(SEEDS), r).map((k) => ({ key: `tohum-${k}`, kind: 'yay', seed: k }))];
-    if (li === 2) return [trial('deney', 'su', r, false), { key: 'oksijen', kind: 'gosteri', open: true }];
-    if (li === 3) return [flowerTask('cicek', 2, r), ...shuffle(['isi', 'isik'], r).map((v) => trial('deney', v, r, true))];
+    if (li === 2) return [trial(1, r, false), { key: 'oksijen', kind: 'gosteri', open: true }];
+    if (li === 3) return [flowerTask('cicek', 2, r), trial(1, r, true), trial(2, r, true)];
     return shuffle(['sera', ...shuffle(['buz', 'batak', 'magara', 'col'], r).slice(0, 3)], r).map((p) => ({ key: `yer-${p}`, kind: 'onar', place: p, tools: shuffle(TOOLS, r) }));
   }
 
   function enter(s) {
     const t = task(s);
-    s.hint = 0; s.pollen = null; s.set = null; s.guess = null; s.run = null;
-    s.step = { cicek: 'topla', yay: 'yay', deney: 'deney', gosteri: 'gosteri', onar: 'onar' }[t.kind];
-    if (t.kind === 'deney') s.set = { ...t.start };
+    s.hint = 0; s.pollen = null; s.set = null; s.v = null; s.guess = null; s.run = null;
+    s.step = { cicek: 'topla', yay: 'yay', deney: 'hipotez', gosteri: 'gosteri', onar: 'onar' }[t.kind];
+    if (t.kind === 'deney') s.set = { su: true, isi: true, isik: true };
   }
   function begin(s, li) {
     const id = LEVELS[li].id;
     s.li = li; s.ti = 0; s.visits[id] = (s.visits[id] || 0) + 1; s.first = {}; s.fb = null; s.result = null;
+    s.tested = li === 3 ? [s.v3 || 'su'] : []; // 4. bölümde 3. bölümden kalan iki koşul sınanır: üçü de görülmüş olur
     s.tasks[li] = build(li, s.seed, s.visits[id]);
     enter(s); s.step = 'intro';
     ev(s, 'level_started', {});
   }
   function init(seed) {
-    const s = { seed, li: 0, ti: 0, unlocked: 0, visits: {}, tasks: [], completed: {}, mastered: {}, events: [], done: false };
+    const s = { ver: 2, seed, li: 0, ti: 0, unlocked: 0, visits: {}, tasks: [], completed: {}, mastered: {}, events: [], done: false };
     for (let i = 1; i < LEVELS.length; i++) s.tasks[i] = build(i, seed, 1);
     begin(s, 0); return s;
   }
@@ -92,8 +90,9 @@
     if (s.step === 'tup') ids.push('tup-yumurtalik', 'tup-bascik', 'tup-tac');
     if (s.step === 'meyve') ids.push('ac');
     if (s.step === 'yay') CARRIERS.forEach((c) => ids.push(`yay-${c}`));
-    if (s.step === 'deney') { VARS.forEach((v) => ids.push(`kur-${v}`)); ids.push('tahmin-evet', 'tahmin-hayir'); if (s.guess !== null) ids.push('baslat'); }
-    if (s.step === 'sonuc') ids.push('sonuc-gerekli', 'sonuc-degil');
+    if (s.step === 'hipotez') { ids.push(...VARS.filter((v) => !s.tested.includes(v)).map((v) => `sor-${v}`), 'tahmin-evet', 'tahmin-hayir'); if (s.v && s.guess !== null) ids.push('kurdum'); }
+    if (s.step === 'deney') { VARS.forEach((v) => ids.push(`kur-${v}`)); ids.push('baslat'); }
+    if (s.step === 'sonuc') ids.push('sonuc-destek', 'sonuc-yok');
     if (s.step === 'gosteri') ids.push('kapak');
     if (s.step === 'onar') t.tools.forEach((x) => ids.push(`onar-${x}`));
     if (s.step === 'bitti') ids.push('sonraki');
@@ -109,8 +108,8 @@
     if (a === 'kon') return b !== 'tepecik' ? 'E_PART' : t.flowers[s.pollen] !== t.flowers[0] ? 'E_SPECIES' : '';
     if (a === 'tup') return b === 'yumurtalik' ? '' : 'E_TUBE';
     if (a === 'yay') return SEEDS[t.seed] === b ? '' : 'E_CARRIER';
-    if (a === 'baslat') { const d = VARS.filter((v) => !s.set[v]); return d.length !== 1 ? 'E_CONTROL' : d[0] !== t.v ? 'E_VARIABLE' : ''; }
-    if (a === 'sonuc') return (b === 'gerekli') === needed(t.v) ? '' : 'E_CONCLUDE';
+    if (a === 'baslat') { const d = VARS.filter((v) => !s.set[v]); return d.length !== 1 ? 'E_CONTROL' : d[0] !== s.v ? 'E_VARIABLE' : ''; }
+    if (a === 'sonuc') return (b === 'destek') === (s.run.b === s.guess) ? '' : 'E_CONCLUDE';
     if (a === 'onar') return PLACES[t.place].tool === b ? '' : t.place === 'sera' ? 'E_POLLEN' : 'E_REPAIR';
     return null;
   }
@@ -133,7 +132,7 @@
     if (open && s.li + 1 < LEVELS.length) s.unlocked = Math.max(s.unlocked, s.li + 1);
     if (!ind) ev(s, 'tutorial_completed', {});
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: total, tasksCorrect: right, tasksIndependentCorrect: ind ? clean : 0 });
-    s.step = 'end'; if (open && s.li === LEVELS.length - 1) s.done = true;
+    s.step = 'end'; if (pass && s.li === LEVELS.length - 1) s.done = true; // geçilmeyen son bölüm zafer sayılmaz
   }
   function next(s) { if (s.ti + 1 < s.tasks[s.li].length) { s.ti += 1; enter(s); } else finish(s); }
   const go = (s, li) => { s.done = false; begin(s, li); };
@@ -162,15 +161,17 @@
     if (a === 'ac') { s.fb = { k: 'ac', ok: true }; s.step = 'bitti'; return; }
     if (a === 'yay') { attempt(s, 'yay', err, b); s.fb = { k: 'yay', err, ok: !err, seed: t.seed, carrier: b }; if (!err) s.step = 'bitti'; return; }
     if (a === 'kur') { s.set[b] = !s.set[b]; s.run = null; return; }
-    if (a === 'tahmin') { s.guess = b === 'evet'; return; } // tahmin puanlanmaz: amaç gözlemle karşılaştırmak
+    if (a === 'sor') { s.v = b; return; }
+    if (a === 'tahmin') { s.guess = b === 'evet'; return; } // önerme puanlanmaz: amaç onu gözlemle karşılaştırmak
+    if (id === 'kurdum') { if (t.mess) s.set[t.mess.find((x) => x !== s.v)] = false; s.step = 'deney'; return; }
     if (a === 'baslat') {
       s.run = { a: true, b: sprouts(s.set), set: { ...s.set }, guess: s.guess };
-      attempt(s, 'duzenek', err, VARS.filter((v) => !s.set[v]).join('+') || 'ayni');
+      attempt(s, 'duzenek', err, `${s.v}:${s.guess ? 'cimlenir' : 'cimlenmez'}|${VARS.filter((v) => !s.set[v]).join('+') || 'ayni'}`);
       s.fb = { k: 'baslat', err, ok: !err, diff: VARS.filter((v) => !s.set[v]) };
-      if (err) s.guess = null; else s.step = 'sonuc';
+      if (!err) { s.step = 'sonuc'; s.tested.push(s.v); if (s.li === 2) s.v3 = s.v; }
       return;
     }
-    if (a === 'sonuc') { attempt(s, 'sonuc', err, b); s.fb = { k: 'sonuc', err, ok: !err, v: t.v, guess: s.run.guess }; if (!err) s.step = 'bitti'; return; }
+    if (a === 'sonuc') { attempt(s, 'sonuc', err, b); s.fb = { k: 'sonuc', err, ok: !err, v: s.v, held: s.run.b === s.guess }; if (!err) s.step = 'bitti'; return; }
     if (a === 'kapak') { s.fb = { k: 'kapak', ok: true }; s.step = 'bitti'; return; }
     if (a === 'onar') { attempt(s, 'onar', err, b); s.fb = { k: 'onar', err, ok: !err, tool: b, place: t.place }; if (!err) s.step = 'bitti'; }
   }
@@ -185,11 +186,12 @@
       case 'tup': return 'tup-yumurtalik';
       case 'meyve': return 'ac';
       case 'yay': return `yay-${SEEDS[t.seed]}`;
-      case 'deney': {
-        const off = VARS.find((v) => v === t.v ? s.set[v] : !s.set[v]); if (off) return `kur-${off}`;
-        return s.guess === null ? (needed(t.v) ? 'tahmin-hayir' : 'tahmin-evet') : 'baslat';
+      case 'hipotez': {
+        if (!s.v) return `sor-${VARS.find((v) => !s.tested.includes(v))}`;
+        return s.guess === null ? (needed(s.v) ? 'tahmin-hayir' : 'tahmin-evet') : 'kurdum';
       }
-      case 'sonuc': return needed(t.v) ? 'sonuc-gerekli' : 'sonuc-degil';
+      case 'deney': { const off = VARS.find((v) => (v === s.v ? s.set[v] : !s.set[v])); return off ? `kur-${off}` : 'baslat'; }
+      case 'sonuc': return s.run.b === s.guess ? 'sonuc-destek' : 'sonuc-yok';
       case 'gosteri': return 'kapak';
       case 'onar': return `onar-${PLACES[t.place].tool}`;
       case 'bitti': return 'sonraki';

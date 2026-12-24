@@ -32,10 +32,16 @@ function kur(canvas: HTMLCanvasElement,ayar: {kalite?: 'auto' | 'light' | 'fine'
     basla, goster: (s: Durum)=>garden.goster(s),
     // İşaretin ekrandaki yeri; kameranın arkasındaysa null.
     yer(id: string): [number,number] | null {
-      const w=garden.isaret.get(id); if (!w) return null
+      const w=id==='ari' ? p.copy(garden.ari.yer).setY(garden.ari.yer.y-.72) : id==='tohum' ? p.copy(garden.ari.yer).setY(garden.ari.yer.y-.98) : garden.isaret.get(id); if (!w) return null
       p.subVectors(w,walk.world.origin).project(walk.camera)
       return p.z>1 ? null : [(p.x+1)*.5*innerWidth,(1-p.y)*.5*innerHeight]
     },
+    // İşaretin organdan hangi yöne kaçacağı (ekran yönü); organı kapatmasın diye.
+    yan: (id: string)=>garden.yan.get(id) ?? null,
+    // Sürükleme: arı (ve taşıdığı) parmağın altındaki noktayı izler. null: bırakıldı.
+    parmak(x: number,y: number,yuk: number) { garden.parmak(walk.camera,2*x/innerWidth-1,1-2*y/innerHeight,yuk) }, birak: ()=>garden.birak(),
+    get tohumYerde() { return garden.tohumYerde },
+    get meyve() { return garden.meyveTamam },
     _: {cove,walk,garden},
     ses(acik: boolean) { sessiz=!acik; ses() }, uyan() { if (!uyandi) { uyandi=true; ses() } },
     kalite: (k: 'auto' | 'light' | 'fine')=>cove.quality(k), azHareket(v: boolean) { walk.reduced=v },

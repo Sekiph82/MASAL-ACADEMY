@@ -17,6 +17,9 @@ const at = (li: number, seed = 1) => { const S = fresh(seed); S.unlocked = li; R
 /** Doğru hamlelerle istenen türdeki işe kadar gider. */
 const upTo = (S: any, test: (t: any) => boolean) => { while (!test(R.task(S)) || S.step === 'bitti') act(S, R.expected(S)); return S; };
 
+/** Açık koşullardan ilkini seçip önermeyi kurar. */
+const pick = (S: any, guess: string): string => { const id = ids(S).find((x) => x.startsWith('sor-'))!; act(S, id); act(S, `tahmin-${guess}`); act(S, 'kurdum'); return id.slice(4); };
+
 describe(`${ID} konu bilgisi`, () => {
   it('çimlenme: su, uygun sıcaklık ve oksijen gerekir; ışık fasulye için şart değildir', () => {
     for (const su of [true, false]) for (const isi of [true, false]) for (const hava of [true, false]) for (const isik of [true, false])
@@ -73,25 +76,42 @@ describe(`${ID} konu bilgisi`, () => {
 describe(`${ID} deney`, () => {
   it('yalnız sorulan koşul farklıysa geçerlidir; öbür yedi düzenin her biri nedeniyle reddedilir', () => {
     for (const li of [2, 3]) for (let seed = 1; seed <= 8; seed++) {
-      const S = upTo(at(li, seed), (t) => t.kind === 'deney'), v = R.task(S).v;
+      const S = upTo(at(li, seed), (t) => t.kind === 'deney'), v = pick(S, 'evet');
       for (let m = 0; m < 8; m++) {
         const T = JSON.parse(JSON.stringify(S)), want: Record<string, boolean> = { su: !(m & 1), isi: !(m & 2), isik: !(m & 4) };
         for (const k of Object.keys(want)) if (T.set[k] !== want[k]) act(T, `kur-${k}`);
-        act(T, 'tahmin-evet'); act(T, 'baslat');
+        act(T, 'baslat');
         const off = Object.keys(want).filter((k) => !want[k]);
         expect(T.fb.err || '').toBe(off.length !== 1 ? 'E_CONTROL' : off[0] === v ? '' : 'E_VARIABLE');
         expect(T.run.b).toBe(want.su && want.isi);
       }
     }
   });
-  it('tahmin puanlanmaz; sonuç gözlemden seçilir', () => {
-    for (const g of ['evet', 'hayir']) {
-      const S = at(2); act(S, 'kur-su'); expect(act(S, `tahmin-${g}`)).toEqual([]); act(S, 'baslat');
-      act(S, 'sonuc-gerekli'); expect(S.first[R.task(S).key]).toMatchObject({ ok: true });
+  it('önermeyi öğrenci kurar: koşulu ve sonucu kendi seçer, ikisi de olmadan deneye geçilmez', () => {
+    const S = at(2); expect(S.step).toBe('hipotez'); expect(S.v).toBeNull();
+    expect(ids(S).filter((x) => x.startsWith('sor-'))).toHaveLength(3); expect(ids(S)).not.toContain('kurdum');
+    act(S, 'sor-isik'); expect(ids(S)).not.toContain('kurdum'); act(S, 'sor-isi'); act(S, 'tahmin-hayir'); act(S, 'kurdum');
+    expect(S).toMatchObject({ step: 'deney', v: 'isi', guess: false });
+  });
+  it('önerme puanlanmaz; doğru sonuç kararı önermeye ve gözleme bağlıdır (sekiz durum)', () => {
+    const sprouts: Record<string, boolean> = { su: false, isi: false, isik: true };
+    for (const v of Object.keys(sprouts)) for (const g of ['evet', 'hayir']) {
+      const S = at(2); act(S, `sor-${v}`); expect(act(S, `tahmin-${g}`)).toEqual([]); act(S, 'kurdum'); act(S, `kur-${v}`); act(S, 'baslat');
+      const right = (g === 'evet') === sprouts[v] ? 'destek' : 'yok', T = JSON.parse(JSON.stringify(S));
+      act(S, `sonuc-${right}`); expect(S.first[R.task(S).key]).toMatchObject({ ok: true });
+      act(T, `sonuc-${right === 'yok' ? 'destek' : 'yok'}`); expect(T.fb.err).toBe('E_CONCLUDE'); expect(T.step).toBe('sonuc');
+    }
+  });
+  it('3. ve 4. bölümde üç koşul da sınanır; sınanan koşul yeniden seçilemez', () => {
+    for (const v of ['su', 'isi', 'isik']) {
+      const S = at(2), got: string[] = []; act(S, `sor-${v}`); S.unlocked = 3;
+      while (S.step !== 'end') { if (S.step === 'sonuc') got.push(S.v); act(S, R.expected(S)); }
+      act(S, 'ileri'); while (S.step !== 'end') { if (S.step === 'sonuc') got.push(S.v); if (S.step === 'hipotez') for (const x of got) expect(ids(S)).not.toContain(`sor-${x}`); act(S, R.expected(S)); }
+      expect(got.sort()).toEqual(['isi', 'isik', 'su']);
     }
   });
   it('bağımsız bölümde yatak dağınık başlar: hiçbir şeye dokunmadan başlatmak yetmez', () => {
-    for (let seed = 1; seed <= 12; seed++) { const S = upTo(at(3, seed), (t) => t.kind === 'deney'); act(S, 'tahmin-evet'); act(S, 'baslat'); expect(S.fb.err).toBe('E_VARIABLE'); }
+    for (let seed = 1; seed <= 12; seed++) { const S = upTo(at(3, seed), (t) => t.kind === 'deney'); pick(S, 'evet'); act(S, 'baslat'); expect(S.fb.err).toBe('E_VARIABLE'); }
   });
 });
 
@@ -143,9 +163,24 @@ describe(`${ID} akış`, () => {
   });
 
   it('sözde ne ele veren ne de yanlış bilgi veren cümle: ışık çimlenme şartı olarak geçmez', () => {
-    expect(tr['ok.kapak']).toMatch(/suya, uygun sıcaklığa ve oksijene/); expect(tr['ok.sonuc.isik']).toMatch(/karanlıkta da çimlendi/);
+    expect(tr['ok.kapak']).toMatch(/oksijen de gerekir/); expect(tr['ok.sonuc.isik']).toMatch(/karanlıkta da çimlendi/);
     for (const [k, v] of Object.entries(tr) as [string, string][]) expect(/çimlen\w* için[^.?]*ışık[^.?]*(şart|gerekir)/.test(v), k).toBe(false);
     for (const p of ['sera', 'buz', 'batak', 'magara', 'col']) expect(tr[`yanlis.yer.${p}`], p).toMatch(/\?$/);
+  });
+
+  it('son bölüm geçilmeden oyun kazanılmış sayılmaz; kaçıncı geliş olursa olsun eksik konu yolu açık kalır', () => {
+    const S = at(4);
+    for (let visit = 1; visit <= 4; visit++) {
+      while (S.step !== 'end') { if (S.step === 'onar') act(S, `onar-${R.task(S).tools.find((x: string) => x !== R.PLACES[R.task(S).place].tool)}`); act(S, R.expected(S)); }
+      expect(S.result).toMatchObject({ right: 0, pass: false }); expect(S.done).toBe(false); expect(R.status(S)).toBe('playing'); expect(ids(S)).toContain('onarim');
+      act(S, 'tekrar'); act(S, 'start');
+    }
+  });
+
+  it('cevap önceden söylenmez: 4. bölümden önce sıcaklık gereği, 5. bölümde eksik koşulun adı geçmez', () => {
+    for (const k of ['ok.kapak', 'end.2', 'story.2.b', 'say.gosteri', 'say.hipotez']) expect(tr[k], k).not.toMatch(/sıcaklı[kğ]|soğuk/i);
+    const leak: Record<string, RegExp> = { buz: /buz|soğuk|°C|ılık değil|kar /i, batak: /su(yla|lu)? |bataklık|hava/i, magara: /karanlık|ışık|mağara/i, col: /kuru|susuz|nem|kumul|çöl/i, sera: /böcek|(^| )arı|cam|polen|tozlaş/i };
+    for (const [p, re] of Object.entries(leak)) for (const k of [`yer.${p}`, `goal.yer.${p}`]) expect(tr[k], k).not.toMatch(re);
   });
 
   it('motor derlemesi çevrimdışı: dış adres ve kaynak kayıtları yok', () => {

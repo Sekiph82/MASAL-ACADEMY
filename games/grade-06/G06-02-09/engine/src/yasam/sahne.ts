@@ -1,4 +1,4 @@
-import { BoxGeometry, Color, ConeGeometry, CylinderGeometry, Group, SphereGeometry, Vector3, type IUniform, type Mesh, type Scene } from 'three'
+import { BoxGeometry, Color, ConeGeometry, CylinderGeometry, Group, SphereGeometry, Vector3, type IUniform, type Mesh, type PerspectiveCamera, type Scene } from 'three'
 import { Critters } from '../critter'
 import { Flora } from '../flora'
 import { Meadow } from '../meadow'
@@ -11,11 +11,13 @@ import { Yatak, type Kosul } from './yatak'
 import { Patlama, zerre } from './zerre'
 
 const {sin,cos,PI,max,min,exp,hypot,atan2}=Math
+const YER={ruzgar:-4.5,hayvan:1.75,kurk:4.6}, ANA={x:-2.15,z:-.9}, ELDE=[-.15,2.2,2.55] as const // yayılma sahnesindeki yerler
 type Gorev={ key: string; kind: 'cicek' | 'yay' | 'deney' | 'gosteri' | 'onar'; flowers?: Tur[]; seed?: 'tuylu' | 'etli' | 'cengelli'; v?: 'su' | 'isi' | 'isik'; place?: string }
 // Kural durumunun görünüme yeten kesiti (rules.js yazar, burası yalnız okur).
 export interface Durum { li: number; ti: number; step: string; pollen: number | null; set: Record<string,boolean> | null; run: { a: boolean; b: boolean; set: Record<string,boolean> } | null
   fb: Record<string,unknown> | null; tasks: Gorev[][]; visits: Record<string,number>; first: Record<string,unknown> }
 
+const TUR_NO: Record<Tur,number>={mercan:0,mavi:1,sari:2}
 export const MERKEZ={x:-64,z:-183.2}
 export const sezon=()=>({uPlot:{value:{x:0,y:0,z:0,w:0}}})
 
@@ -26,7 +28,7 @@ function tohum(kit: Atolye,kind: string): Esya {
   const y=new Yapi()
   if (kind==='tuylu') {
     y.boru([[0,-.34,0],[.01,-.2,0],[0,.02,0]],.02,'#d9c59a',.4,12,7).top(.052,'#7b5230',[0,-.4,0],[.8,1.7,.8],.6,12)
-    for (let i=0;i<34;i++) { const a=i*2.4, e=.25+.62*((i*.618)%1), c=cos(a)*cos(e), s=sin(a)*cos(e), h=sin(e); y.boru([[0,.02,0],[.17*c,.02+.17*h,.17*s],[.36*c,.02+.34*h,.36*s]],.0055,'#ffffff',.5,5,4).top(.017,'#ffffff',[.36*c,.02+.34*h,.36*s],1,.5,6) }
+    for (let i=0;i<34;i++) { const a=i*2.4, e=.25+.62*((i*.618)%1), c=cos(a)*cos(e), s=sin(a)*cos(e), h=sin(e); y.boru([[0,.02,0],[.17*c,.02+.17*h,.17*s],[.36*c,.02+.34*h,.36*s]],.0085,'#fff6df',.5,5,4).top(.024,'#fffaf0',[.36*c,.02+.34*h,.36*s],1,.5,6) }
   } else if (kind==='etli') {
     const kiraz=(x: number,z: number)=>{ y.top(.19,'#e8192f',[x,-.12,z],[1,.94,1],1.5,24).boru([[x,.04,z],[x*.7,.22,z],[0,.42,0]],.014,'#5f8f36',.5,10,6) }
     kiraz(-.16,0); kiraz(.18,.04)
@@ -60,6 +62,8 @@ export class Bahce {
   private zemin=0
   private isler: {t: number; f: ()=>void}[]=[]
   readonly isaret=new Map<string,Vector3>()
+  readonly yan=new Map<string,[number,number]>()
+  private onceki?: Vector3
   readonly kam={hedef:new Vector3(),yon:0,egim:.2,uzak:9}
   private readonly simdi={hedef:new Vector3(),yon:0,egim:.2,uzak:9,hazir:false}
   serbest=false
@@ -88,6 +92,15 @@ export class Bahce {
   }
   // Kesit sahnesinde arı çiçeğin yanında durur, içini kapatmaz.
   private yanda() { const {hedef,yon}=this.kam; this.ari.bak=this.nokta(-1,12); return new Vector3(hedef.x+2.05*cos(yon),hedef.y+.95,hedef.z-2.05*sin(yon)) }
+  // Parmaktaki nokta, sahnenin ön düzlemine düşürülür; arı onun biraz üstünde uçar ki taşıdığı şey parmakta kalsın.
+  parmak(camera: PerspectiveCamera,nx: number,ny: number,yuk: number) {
+    const o=this.walk.world.origin, yon=camera.getWorldDirection(new Vector3()), isin=new Vector3(nx,ny,.5).unproject(camera).sub(camera.position).normalize()
+    const t=this.nokta(0,1.7,1.6).sub(o).sub(camera.position).dot(yon)/isin.dot(yon)
+    this.onceki??=this.ari.bekle?.clone(); this.ari.izle(isin.multiplyScalar(t).add(camera.position).add(o).add(new Vector3(0,yuk,0)))
+  }
+  birak() { if (this.onceki) { this.ari.uc(this.onceki,.8); this.onceki=undefined } }
+  get tohumYerde() { return !!this.tohum && this.tohum.mesh.parent!==this.ari.tasi }
+  get meyveTamam() { return !this.cicekler[0] || this.cicekler[0].meyveTamam }
   private koy(m: Mesh | Group,p: Vector3,guncelle?: (dt: number)=>void) {
     m.userData.dunya=p; this.grup.add(m); this.ekler.push({mesh:m,guncelle}); return m
   }
@@ -95,44 +108,49 @@ export class Bahce {
 
   private kur(S: Durum,t: Gorev) {
     for (const m of [...this.grup.children]) { this.grup.remove(m); m.traverse(o=>{ const g=(o as Mesh).geometry; if (g) { g.dispose(); (o as Mesh<never,never>).material && ((o as unknown as {material: {dispose(): void}}).material.dispose()) } }) }
-    this.cicekler=[]; this.yataklar=[]; this.hayvan=[]; this.ekler=[]; this.isler=[]; this.isaret.clear(); this.ari.tasi.clear(); this.tohum=undefined; this.ucanTohum=undefined
+    this.cicekler=[]; this.yataklar=[]; this.hayvan=[]; this.ekler=[]; this.isler=[]; this.isaret.clear(); this.yan.clear(); this.onceki=undefined; this.ari.tasi.clear(); this.tohum=undefined; this.ucanTohum=undefined
     this.ari.poleniYukle(null)
     const {kam}=this, n=S.li*4+S.ti
     // Her iş dünyanın başka bir yönüne bakar: aynı açıklık, başka manzara.
     kam.yon=[0,.3,-.25,.15,-.12][n%5]
     this.zemin=this.y(MERKEZ.x,MERKEZ.z)
-    if (t.kind==='cicek') this.cicekKur(t.flowers!)
+    if (t.kind==='cicek') this.cicekKur(t.flowers!,n+Object.values(S.visits).reduce((a,b)=>a+b,0))
     if (t.kind==='yay') this.yayKur(t.seed!)
     if (t.kind==='deney' || t.kind==='gosteri') this.deneyKur(t.kind==='gosteri')
     if (t.kind==='onar') this.yerKur(t.place!)
   }
 
-  private cicekKur(turler: Tur[]) {
+  private cicekKur(turler: Tur[],tohum: number) {
     const n=turler.length, gap=n>3 ? 3.55 : 3.9, slots=[...Array(n).keys()].map(i=>(i-(n-1)/2)*gap), mid=n===2 ? 1 : 1
     const order=[slots[mid],...slots.filter((_,i)=>i!==mid)]
     turler.forEach((tur,i)=>{
       const side=order[i], ileri=.022*side*side+(i ? -.35 : .35), p=this.nokta(side,ileri), c=new Cicek(this.uniforms,this.lighting,tur,p,this.kam.yon-.09*side,i ? 1+.12*(i%2) : 1.05)
       c.hedef.open=i ? .92 : .9; c.hedef.uyan=i ? 1 : 0
       c.update(0,this.walk.world.origin,true); this.grup.add(c.root); this.cicekler.push(c)
-      for (const o of ['bascik','tepecik','tac'] as Organ[]) this.isaret.set(i ? `al-${i}-${o}` : `kon-${o}`,c.yer(o))
-      if (!i) { for (const o of ['yumurtalik','bascik','tac'] as Organ[]) this.isaret.set(`tup-${o}`,c.yer(o)); this.isaret.set('ac',c.yer('yumurtalik')) }
+      const h=(tohum*7+i*5+turler.length*3+TUR_NO[tur])*2654435761>>>5, sag=h&1 ? 1 : -1, arka=!!(h&2) // aynı görevde aynı, görevler arasında değişen seçim
+      c.secim={bascik:sag>0 ? arka ? 1 : 0 : arka ? 4 : 5,tac:-sag*(h&4 ? 1.25 : .85)}
+      const kac: Record<string,[number,number]>={bascik:[sag*.8,-.8],tepecik:[-sag*.55,-1],tac:[-sag*1.1,.55],yumurtalik:[sag*1.15,.95]}
+      for (const o of ['bascik','tepecik','tac'] as Organ[]) { const k=i ? `al-${i}-${o}` : `kon-${o}`; this.isaret.set(k,c.yer(o)); this.yan.set(k,kac[o]) }
+      if (!i) { this.isaret.set('tup-uc',c.yer('tepecik')); for (const o of ['yumurtalik','bascik','tac']) this.yan.set(`tup-${o}`,o==='bascik' ? [sag*1.1,-.7] : kac[o])
+        for (const o of ['yumurtalik','bascik','tac'] as Organ[]) this.isaret.set(`tup-${o}`,c.yer(o)); this.isaret.set('ac',c.yer('yumurtalik')) }
     })
   }
 
   private yayKur(seed: string) {
     const {uniforms}=this
-    // Ana bitki arkada durur: tohumun ondan uzaklaşması gerektiği görülür.
-    const ana=new Cicek(uniforms,this.lighting,'mavi',this.nokta(-.4,-3.1),this.kam.yon,1.35); ana.hedef={uyan:1,open:.95,kesit:0,meyve:.9,solma:1,dokul:1,tup:0}; ana.update(0,this.walk.world.origin,true); this.grup.add(ana.root); this.cicekler.push(ana)
-    const ruz=this.nokta(-3.5,-.7,1.7)
+    // Ana bitki kendi boşluğunda durur: tohumun ondan uzaklaşması gerektiği görülür.
+    const ana=new Cicek(uniforms,this.lighting,'mavi',this.nokta(ANA.x,ANA.z),this.kam.yon,1.05); ana.hedef={uyan:1,open:.95,kesit:0,meyve:.9,solma:1,dokul:1,tup:0}; ana.update(0,this.walk.world.origin,true); this.grup.add(ana.root); this.cicekler.push(ana)
+    const ruz=this.nokta(YER.ruzgar,-.7,1.7)
     for (const [b,h] of [[.2,-1.1],[.34,-.8]] as const) { const w=zerre(uniforms,{n:70,kutu:[5.2,1.9,1.4],hiz:[1.9+b,.1,0],renk:[.75,1,1.05],boy:b*.5,uzun:-1,savrul:.16}); w.mesh.rotation.y=this.kam.yon; this.koy(w.mesh as unknown as Mesh,ruz.clone().add(new Vector3(0,h,0))) }
     this.ruzgarlar()
-    const cap=this.hayvanKoy(11,this.nokta(0,.55),1.45,.15), kuzu=this.hayvanKoy(6,this.nokta(3.5,.1),1.62,-.35)
-    this.isaret.set('yay-ruzgar',this.nokta(-3.5,.1,-.2)); this.isaret.set('yay-hayvan',this.nokta(0,1.3,-.2)); this.isaret.set('yay-kurk',this.nokta(3.5,.9,-.2))
-    this.tohum=tohum(this.kit,seed); this.ari.tasi.add(this.tohum.mesh)
+    const cap=this.hayvanKoy(11,this.nokta(YER.hayvan,.35),1.45,-.12), kuzu=this.hayvanKoy(6,this.nokta(YER.kurk,.1),1.62,-.35)
+    void cap; void kuzu
+    for (const k of ['ruzgar','hayvan','kurk'] as const) { this.isaret.set(`yay-${k}`,this.nokta(YER[k],.9,-.25)); this.isaret.set(`hedef-yay-${k}`,this.nokta(YER[k],.4,1.45)) }
+    this.tohum=tohum(this.kit,seed); this.tohum.mesh.scale.setScalar(1.45); this.tohum.mesh.position.y=-.2; this.ari.tasi.add(this.tohum.mesh)
   }
   // Rüzgârın yeri yalnız noktalardan değil, kıvrılan ince yapraklardan da okunur.
   private ruzgarlar() {
-    const c=this.nokta(-3.5,-.7,1.6), {yon}=this.kam
+    const c=this.nokta(YER.ruzgar,-.7,1.6), {yon}=this.kam
     for (let i=0;i<9;i++) {
       const e=this.kit.esya(new Yapi().ekle(new SphereGeometry(1,10,6),i%2 ? '#8fe3c4' : '#ffc27a',.9,[0,0,0],[0,0,0],[.15,.014,.07]),{parla:.25,golge:false}), f=i/9
       this.koy(e.mesh,c.clone(),()=>{ const t=(f+.16*this.walk.time)%1, s=(t-.5)*4.6, h=.75*sin(7*t+i*1.7); const p=e.mesh.userData.dunya as Vector3
@@ -149,12 +167,13 @@ export class Bahce {
     [-1.95,1.95].forEach((x,i)=>{
       const b=new Yatak(this.uniforms,this.lighting,i ? '#e8697c' : '#2fae9c'); b.root.rotation.y=this.kam.yon-.12*x*.5; this.koy(b.root,this.nokta(x,0,.12)); this.yataklar.push(b)
       if (gosteri) { b.kosul.hava=!i; b.update(0,true) }
-      if (i) for (const k of ['su','isi','isik'] as const) this.isaret.set(`kur-${k}`,this.nokta(x+Yatak.ASKI[k].x*1.25,.3,Yatak.ASKI[k].y+.1))
+      if (i) for (const k of ['su','isi','isik'] as const) for (const a of ['kur','sor']) this.isaret.set(`${a}-${k}`,this.nokta(x+Yatak.ASKI[k].x*1.25,.3,Yatak.ASKI[k].y+.1))
     })
     this.isaret.set('kapak',this.nokta(1.95,.3,1.6)); this.isaret.set('yatak-0',this.nokta(-1.95,.6,-.12)); this.isaret.set('yatak-1',this.nokta(1.95,.6,-.12))
   }
 
   private yerKur(yer: string) {
+    this.isaret.set('onar-hedef',this.nokta(0,.3,yer==='sera' ? 1.9 : 1.1))
     if (yer==='sera') {
       const c=new Cicek(this.uniforms,this.lighting,'mercan',this.nokta(0,0),this.kam.yon,1); c.hedef.uyan=1; c.hedef.open=.92; c.update(0,this.walk.world.origin,true); this.grup.add(c.root); this.cicekler.push(c)
       const y=new Yapi(); for (let i=0;i<8;i++) { const a=PI*2*i/8+PI/8; y.boru([[2.45*cos(a),-.1,2.45*sin(a)],[2.45*cos(a),2.1,2.45*sin(a)],[1.6*cos(a),3.7,1.6*sin(a)],[0,4.35,0]],.045,'#fff1d6',1,20,8) }
@@ -182,6 +201,7 @@ export class Bahce {
 
   // Kural durumunu dünyaya uygular. Aynı durum yeniden verilirse yalnız hedefler tazelenir.
   goster(S: Durum) {
+    this.onceki=undefined
     const t=S.tasks[S.li][S.ti], key=`${S.li}|${Object.values(S.visits).join()}|${S.ti}|${t.key}`, yeni=key!==this.anahtar, fb=S.fb as {k?: string; err?: string; part?: string; flower?: number; carrier?: string; tool?: string} | null
     if (yeni) { this.anahtar=key; this.kur(S,t); this.ari.yaklas(this.nokta(0,.2,2.6)) }
     const {ari,kam,cicekler,yataklar}=this, sound=this.walk.sound
@@ -217,7 +237,7 @@ export class Bahce {
     }
     if (t.kind==='yay') {
       kam.hedef.copy(this.nokta(0,0,1.35)); kam.uzak=8.8; kam.egim=.16
-      if (yeni) { ari.uc(this.nokta(0,2.4,2.55),1.4); ari.bak=this.nokta(-1.5,12) }
+      if (yeni) { ari.uc(this.nokta(...ELDE),1.4); ari.bak=this.nokta(-1.5,12) }
       if (fb?.k==='yay' && this.tohum) this.tohumUcur(fb.carrier!,!!fb.err,t.seed!)
     }
     if (t.kind==='deney' || t.kind==='gosteri') {
@@ -250,13 +270,13 @@ export class Bahce {
   }
 
   private tohumUcur(tasiyici: string,yanlis: boolean,seed: string) {
-    const {ari,hayvan}=this, sound=this.walk.sound, hedef=tasiyici==='ruzgar' ? this.nokta(-3.5,-.7,2) : tasiyici==='hayvan' ? this.nokta(0,.55,1.5) : this.nokta(3.5,.1,1.75), m=this.tohum!.mesh
+    const {ari,hayvan}=this, sound=this.walk.sound, hedef=tasiyici==='ruzgar' ? this.nokta(YER.ruzgar,-.7,2) : tasiyici==='hayvan' ? this.nokta(YER.hayvan,.9,1.6) : this.nokta(YER.kurk,.3,1.75), m=this.tohum!.mesh
     ari.uc(hedef.clone().add(new Vector3(0,.75,0)),1,()=>{
-      const from=ari.yer.clone().add(new Vector3(0,-.72,0)); ari.tasi.remove(m); this.grup.add(m); m.userData.dunya=from
+      const from=ari.yer.clone().add(new Vector3(0,-.92,0)); ari.tasi.remove(m); this.grup.add(m); m.userData.dunya=from
       const birak=(to: Vector3,sure: number,yay: number,bitti?: ()=>void)=>{ this.ucanTohum={m,from:from.clone(),to,t:0,sure,yay,bitti} }
       if (yanlis) {
-        const yere=from.clone(); yere.y=this.zemin+.3; yere.x+=.2; sound.cue('release',.7)
-        birak(yere,1.1,0,()=>this.sonra(1.1,()=>{ this.grup.remove(m); m.position.set(0,0,0); m.rotation.set(0,0,0); ari.tasi.add(m); ari.uc(this.nokta(0,2.4,2.55),.9) })); return
+        const yere=this.nokta(ANA.x+.75,ANA.z+1.35,.35); sound.cue('release',.7) // ana bitkinin tam dibine düşer
+        birak(yere,1.3,.7,()=>this.sonra(1.1,()=>{ this.grup.remove(m); m.position.set(0,-.2,0); m.rotation.set(0,0,0); ari.tasi.add(m); ari.uc(this.nokta(...ELDE),.9) })); return
       }
       sound.cue('gate',.7)
       if (seed==='tuylu') birak(this.nokta(9,-7,6.2),4.2,1.4,()=>{ this.grup.remove(m) })

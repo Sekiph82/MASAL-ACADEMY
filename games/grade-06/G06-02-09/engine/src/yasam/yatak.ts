@@ -60,7 +60,7 @@ export class Yatak {
     this.root.add(this.tepe,this.buz.mesh,this.kubbe.mesh,this.gol.mesh)
     const box=(m: {mesh: {position: Vector3}},x: number,yy: number,z: number)=>m.mesh.position.set(x,yy,z)
     this.yagmur=zerre(uniforms,{n:70,kutu:[1.35,1.5,.8],hiz:[0,-2.3,0],renk:[.45,.8,1.25],boy:.075,uzun:1,savrul:0}); box(this.yagmur,-.7,H,-.3)
-    this.kar=zerre(uniforms,{n:60,kutu:[2.7,1.9,1.5],hiz:[.12,-.34,0],renk:[.8,.95,1.2],boy:.05}); box(this.kar,0,H,-.4)
+    this.kar=zerre(uniforms,{n:60,kutu:[2.7,1.9,1.5],hiz:[.12,-.34,0],renk:[.9,1.05,1.3],boy:.085}); box(this.kar,0,H,-.4)
     this.hava=zerre(uniforms,{n:26,kutu:[2.1,.95,.02],hiz:[0,.14,0],renk:[.85,1,1.1],boy:.045,savrul:.015}); box(this.hava,0,.08,.12)
     this.isin=zerre(uniforms,{n:44,kutu:[1.6,1.7,1.1],hiz:[0,-.25,0],renk:[1.3,.95,.4],boy:.06}); box(this.isin,0,H,-.4)
     for (const x of [this.yagmur,this.kar,this.hava,this.isin]) this.root.add(x.mesh)

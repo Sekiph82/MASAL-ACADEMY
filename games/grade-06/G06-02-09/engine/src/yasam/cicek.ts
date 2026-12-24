@@ -8,6 +8,7 @@ const TAU=2*PI
 const smooth=(a: number,b: number,x: number)=>{ const t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t) }
 const mix=(a: number,b: number,t: number)=>a+(b-a)*t
 
+const hazir=(x: number)=>x>.93
 export type Tur='mercan' | 'mavi' | 'sari'
 export type Organ='bascik' | 'tepecik' | 'tac' | 'yumurtalik'
 // Üç tür yalnız renkle değil, taç yaprak sayısı ve biçimiyle de ayrılır.
@@ -16,6 +17,8 @@ export const TURLER: Record<Tur,{boya: Vector4; polen: Vector3; yaprak: number; 
   mavi:{boya:new Vector4(0,.12,.8,0),polen:new Vector3(1.15,1.02,.22),yaprak:7,en:.66,boy:1.72,sivri:1},
   sari:{boya:new Vector4(.08,0,0,.84),polen:new Vector3(.95,.2,.12),yaprak:9,en:.5,boy:1.42,sivri:.55},
 }
+// Taç yaprağın u noktasındaki eğimi: tomurcukta dik, açıkken yatık.
+const spread=(u: number,o: number,dish: number)=>mix((24+66*smooth(0,.4,u)+34*smooth(.42,1,u))*PI/180,(dish+26*smooth(.05,.5,u)-44*smooth(.6,1,u))*PI/180,o)
 const STAMENS=6, STAMP=1.1, STYLE=1.42, OVULES=5
 
 interface Sheet { first: number; rows: number; across: number; closed: boolean }
@@ -100,13 +103,18 @@ export class Cicek {
     const s=(u-.72)/.28; return [.12*sin(PI*.5*s),top+.1+mix(.56,.36,s),.03+.12*s]
   }
 
-  // Organın dünyadaki yeri: düğmeler buraya bağlanır, arı buraya konar.
+  // Hangi başçık ve hangi taç yaprak gösterilecek? Her çiçekte değişir: yer ezberlenmesin, biçim tanınsın.
+  secim={bascik:5,tac:1.2}
+  // Organın dünyadaki yeri: düğmelerin çizgisi tam buraya bağlanır, arı buraya konar.
   yer(organ: Organ,out=new Vector3()) {
-    const top=this.boy, a=.62
-    if (organ==='tepecik') out.set(0,top+STYLE+.2,.02)
+    const top=this.boy
+    if (organ==='tepecik') out.set(0,top+STYLE+.17,.1)
     else if (organ==='yumurtalik') out.set(0,top+.36,.3)
-    else if (organ==='bascik') out.set(-.92*sin(a+.35),top+STAMP+.12,.92*cos(a+.35))
-    else { const L=TURLER[this.tur].boy; out.set(.62*L,top+.62,.42*L) }
+    else if (organ==='bascik') { const o=this.hedef.open, a=(this.secim.bascik+.5)*TAU/STAMENS+.12, r=.13+mix(.2,.86,o); out.set(r*sin(a),top+.15+.87*STAMP*(.5+.5*o),r*cos(a)) }
+    else { // taç yaprağın ortası: istenen yöne en yakın yaprak
+      const t=TURLER[this.tur], o=this.hedef.open, n=t.yaprak, q=Math.round(this.secim.tac*n/TAU-.5), b=(q+.5)*TAU/n; let r=.16, y=top+.02
+      for (let i=1;i<=10;i++) { const e=spread((i-.5)/16,o,16); r+=cos(e)*t.boy/16; y+=sin(e)*t.boy/16 }
+      out.set(r*sin(b),y+.04,r*cos(b)) }
     return out.applyEuler(this.root.rotation).add(this.at)
   }
 
@@ -120,7 +128,7 @@ export class Cicek {
     const each=(s: Sheet,f: (u: number,v: number,k: number)=>void)=>{
       for (let i=0;i<=s.rows;i++) for (let j=0;j<=s.across;j++) f(i/s.rows,j/s.across,s.first+i*(s.across+1)+j)
     }
-    let s=0
+    const solgun=min(1,1.7*dokul); let s=0 // önce solar, sonra dökülür
     each(sheets[s++],(u,v,k)=>{ // sap ve çiçek tablası
       const h=-.5+(top+.58)*u, flare=1-smooth(0,.8,h+.5), r=.115*(1-.2*u)+.2*flare*flare+.2*smooth(.86,1,u), a=v*TAU
       put(k,r*cos(a)*(1+.07*sin(4*a+5*u)),h,r*sin(a)*(1+.07*sin(4*a+5*u)))
@@ -130,8 +138,7 @@ export class Cicek {
       each(sheets[s++],(u,v,k)=>{ const x=2*v-1, out=.1+L*u, w=.27*max(.03,sin(PI*(.06+.92*u)))**.8
         put(k,c*out-d*w*x,h+.42*sin(u*2.4)-.2*u+.06*x*x,d*out+c*w*x) })
     }
-    const spread=(u: number,o: number,dish: number)=>mix((24+66*smooth(0,.4,u)+34*smooth(.42,1,u))*PI/180,(dish+26*smooth(.05,.5,u)-44*smooth(.6,1,u))*PI/180,o)
-    const blade=(a: number,L: number,W: number,o: number,sivri: number,sag: number,phase: number,lift: number)=>{
+    const blade=(a: number,L: number,W: number,o: number,sivri: number,sag: number,phase: number,lift: number,dus=0)=>{
       const sh=sheets[s++], rows=sh.rows; let rho=.16, y=top+.02+lift
       for (let i=0;i<=rows;i++) {
         const u=i/rows
@@ -140,11 +147,13 @@ export class Cicek {
         const curl=mix(.95*(1-o),0,o)*u*u
         for (let j=0;j<=sh.across;j++) { const x=2*j/sh.across-1, b=a+curl+x*half
           const ruffle=o*u*u*(.045*sin(8*x+phase)+.1*x*x)
-          put(sh.first+i*(sh.across+1)+j,rho*sin(b),y+ruffle,rho*cos(b)) }
+          const R=rho+dus*(.5+.4*((phase*.618)%1)), z=R*cos(b)
+          // Dökülen yaprak kökün çevresinde yere serilir (kök çiçek .3 radyan öne eğik).
+          put(sh.first+i*(sh.across+1)+j,R*sin(b),mix(y+ruffle,.07+.06*sin(5*u+phase)+.31*z,dus),z) }
       }
     }
     for (let q=0;q<5;q++) blade(q*TAU/5+.63,.82,.23,min(1,open*1.1)*.9,.8,0,q,-.05)
-    for (let q=0;q<t.yaprak;q++) blade((q+.5)*TAU/t.yaprak,t.boy*(1-.62*dokul),t.en*.62*(1-.55*dokul),open,t.sivri,dokul,q*2.4,(q&1)*.03)
+    for (let q=0;q<t.yaprak;q++) blade((q+.5)*TAU/t.yaprak,t.boy*(1-.55*solgun),t.en*.62*(1-.45*solgun),open,t.sivri,solgun,q*2.4,(q&1)*.03,smooth(.5,1,dokul))
     for (let q=0;q<STAMENS;q++) { // erkek organ: sapçık ve iki loplu başçık
       const a=(q+.5)*TAU/STAMENS+.12, len=STAMP*(1-.5*dokul)*(.5+.5*open), reach=mix(.2,.86,open)
       const c=sin(a), d=cos(a), end=(u: number)=>[.13+reach*u*(.35+.65*u),top+.1+len*(u-.13*u*u)] as const
@@ -197,5 +206,6 @@ export class Cicek {
     this.root.position.subVectors(this.at,origin)
     this.poz()
   }
+  get meyveTamam() { return hazir(this.hal.y) && hazir(this.dokul) }
   get tupTamam() { return this.tupBoy>.98 }
 }

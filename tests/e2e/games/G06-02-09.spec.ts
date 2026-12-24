@@ -55,7 +55,9 @@ test('dokunarak birinci bölüm biter; yanlış yer açıklanır; yenileyince i�
   const tap = (id: string) => page.locator(`[data-ga-action="${id}"]`).tap();
   await tap('start'); await tap('al-1-tac');
   await expect(page.locator('[data-ga-feedback]')).toContainText('Taç yaprak rengiyle böcekleri çeker');
-  await tap('al-1-bascik'); await tap('kon-tepecik'); await tap('tup-yumurtalik');
+  await tap('al-1-bascik'); await page.waitForTimeout(400);
+  await page.locator('[data-tut]').tap(); await expect(page.locator('[data-ga-feedback]')).toContainText('Basılı tutup sürükle');
+  await tap('kon-tepecik'); await tap('tup-yumurtalik'); // sürüklemeden de oynanır
   await expect(page.locator('[data-ga-feedback]')).toContainText('döllenme');
   await page.waitForTimeout(500); await page.reload();
   await tap('ac'); await tap('sonraki');
@@ -63,4 +65,28 @@ test('dokunarak birinci bölüm biter; yanlış yer açıklanır; yenileyince i�
   await page.locator('#mute').tap(); await expect(page.locator('#mute')).toHaveAttribute('aria-pressed', 'true');
   await tap('ileri'); await expect.poll(() => page.evaluate(() => (window as any).__GA__.state().li)).toBe(1);
   expect(outside).toEqual([]);
+});
+
+test('polen, tüp ve araç parmakla sürüklenir; boşa bırakılan bir şey yapmaz', async ({ page }) => {
+  await page.goto(`/games/${ID}/game/index.html?view=2d&seed=3`);
+  const cdp = await page.context().newCDPSession(page);
+  const mid = async (sel: string) => { const b = (await page.locator(sel).boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const send = (type: string, p?: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type: type as any, touchPoints: p ? [p] : [] });
+  const drag = async (from: string, to: string | { x: number; y: number }) => {
+    const a = await mid(from); await send('touchStart', a);
+    await send('touchMove', { x: a.x + 20, y: a.y + 20 }); await page.waitForTimeout(80); // işaretler tutunca yeniden dizilir
+    const b = typeof to === 'string' ? await mid(to) : to;
+    for (let i = 1; i <= 6; i++) await send('touchMove', { x: a.x + (b.x - a.x) * i / 6, y: a.y + (b.y - a.y) * i / 6 });
+    await send('touchEnd'); await page.waitForTimeout(420);
+  };
+  const state = () => page.evaluate(() => (window as any).__GA__.state());
+  const act = (id: string) => page.evaluate((x) => (window as any).__GA__.step(x), id);
+  await page.locator('[data-ga-action="start"]').tap(); await page.waitForTimeout(400);
+  await drag('[data-ga-action="al-1-bascik"]', '[data-ga-action="kon-tepecik"]'); expect((await state()).step).toBe('tup');
+  await drag('[data-tut]', { x: 40, y: page.viewportSize()!.height * 0.72 }); expect(await state()).toMatchObject({ step: 'tup', fb: { k: 'kon' } });
+  await drag('[data-tut]', '[data-ga-action="tup-bascik"]'); expect((await state()).fb.err).toBe('E_TUBE');
+  await drag('[data-tut]', '[data-ga-action="tup-yumurtalik"]'); expect((await state()).step).toBe('meyve');
+  for (let i = 0; i < 200 && (await state()).step !== 'onar'; i++) await act(await page.evaluate(() => (window as any).GAME_RULES.expected((window as any).__GA__.state())));
+  const right = await page.evaluate(() => (window as any).GAME_RULES.expected((window as any).__GA__.state())), size = page.viewportSize()!;
+  await drag(`[data-ga-action="${right}"]`, { x: size.width / 2, y: size.height * 0.45 }); expect((await state()).step).toBe('bitti');
 });
