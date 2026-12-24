@@ -18,7 +18,7 @@
 
   $('top').dataset.title = t('title');
   // --- araç düğmeleri
-  const tool = (id, key) => { const b = $(id); b.textContent = ''; el(b, 'i', 'ic ic-' + id); el(b, 'span', '', t(key)); };
+  const tool = (id, key) => { const b = $(id); if (!b.childElementCount) { el(b, 'i', 'ic ic-' + id); el(b, 'span'); } b.lastElementChild.textContent = t(key); }; // düğmenin içi yeniden kurulmaz, yalnız yazısı değişir
   function setMute(v) { muted = !!v; audio.setMuted(muted); if (muted) window.speechSynthesis?.cancel(); tool('mute', muted ? 'tool.muted' : 'tool.mute'); $('mute').setAttribute('aria-pressed', String(muted)); $('mute').title = t(muted ? 'state.off' : 'state.on'); if (!muted && music) audio.loop('music-market'); }
   function setMusic(v) { music = v; audio.loop('music-market', v && !muted); tool('music', v ? 'tool.music' : 'tool.music.off'); $('music').setAttribute('aria-pressed', String(!v)); }
   tool('listen', 'tool.listen'); tool('book', 'tool.book'); tool('home', 'tool.home'); tool('glass', 'tool.glass'); tool('hintslot', 'tool.hint'); $('hintslot').dataset.gaAction = 'hint';

@@ -20,8 +20,16 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   const good = await page.evaluate(() => window.GAME_RULES.cards(window.__GA__.snapshot()).findIndex((c) => c.ok)), from = await mid(`[data-card="${good}"]`);
   await drag(from, [from[0] + 60, from[1]]); ok(`${w}x${h} tezgâha bırakılan kart gönderilmedi`, (await S()).step === 'card');
   await drag(await mid(`[data-card="${good}"]`), await mid('#pic').then(() => [w * .7, h * .3])); ok(`${w}x${h} kart sahneye sürüklendi`, (await S()).step === 'live');
-  const pressed = () => page.locator('#mute').getAttribute('aria-pressed'), first = await pressed(); await page.locator('#mute').tap(); const second = await pressed(); await page.locator('#mute').tap(); ok(`${w}x${h} ses düğmesi iki dokunuşta kapanıp açılıyor`, first !== second && await pressed() === first);
   console.log(`${w}x${h} saniyede kare (yazılımla çizim, tablet ölçümü değildir):`, await page.evaluate(() => new Promise((r) => { let n = 0; const t0 = performance.now(), f = () => { n++; performance.now() - t0 < 3000 ? requestAnimationFrame(f) : r(Math.round(n / 3)); }; f(); })));
   await ctx.close();
+  // Ses: gerçek dokunuşla başlar, kapalıyken başlamaz.
+  const c2 = await br.newContext({ viewport: { width: w, height: h }, hasTouch: true }), q = await c2.newPage();
+  await q.addInitScript(() => { window.__n = 0; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...x) { window.__n++; return o.apply(this, x); }; });
+  await q.goto(`http://127.0.0.1:${srv.address().port}/?seed=1`); await q.waitForFunction(() => window.__GA__); const n = () => q.evaluate(() => window.__n);
+  await q.locator('[data-ga-action="place-0"]').tap(); await q.waitForTimeout(900); await q.locator('[data-ga-action="hear"]').tap({ force: true }); if (process.argv[2]) { await q.waitForTimeout(450); await q.screenshot({ path: `${process.argv[2]}/gecis-${w}.png` }); } await q.waitForTimeout(900);
+  // Ses düğmesi sürüklemesiz temiz sayfada denenir: yapay sürüklemeden sonraki ilk dokunuşta Chromium click üretmeyebiliyor (oyunsuz boş sayfada da oldu; gerçek tablette denenmedi).
+  const pressed = () => q.locator('#mute').getAttribute('aria-pressed'); let seen = 0, last = await pressed();
+  for (let i = 0; i < 12; i++) { await q.locator('#mute').tap(); await q.waitForTimeout(120); const v = await pressed(); if (v !== last) seen++; last = v; } ok(`${w}x${h} ses düğmesi 12 dokunuşun hepsini aldı (${seen})`, seen === 12);
+  const on = await n(); await q.locator('#mute').tap(); await q.waitForTimeout(200); const off = await n(); await q.locator('[data-ga-action="spot-0"]').tap({ force: true }); await q.waitForTimeout(600); ok(`${w}x${h} ses açıkken çalıyor (${on}), kapalıyken susuyor`, on > 0 && await n() === off); await c2.close();
 }
 await br.close(); srv.close(); console.log('sorun:', bad); process.exit(bad ? 1 : 0);
