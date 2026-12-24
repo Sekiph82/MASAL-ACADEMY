@@ -5,7 +5,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || fast, KEY = 'supermarket-v1';
   const ICON = { sound: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11', mute: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5', map: 'M4 6h16M4 12h16M4 18h16', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5', listen: 'M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4' };
   const icon = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
-  let opts = { music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, aim = 0.5, drag = null, swallow = 0, wipe = true, mood = '', moodTimer, spoken = '';
+  let opts = { music: true, view: 'auto' }, muted = params.has('mute'), paused = false, open = null, queued = false, saveTimer, aim = 0.5, drag = null, swallow = -1e4, wipe = true, mood = '', moodTimer, spoken = '';
   try { Object.assign(opts, JSON.parse(localStorage.getItem(KEY + '-ayar')) || {}); } catch { /* depolama kapalı olabilir */ }
   const ses = window.SM_SES($('caption'), { merge: t('cap.merge'), bounce: t('cap.bounce'), serve: t('cap.serve'), bell: t('cap.bell'), win: t('cap.win') });
   function setMute(v) { muted = !!v; ses.mute(muted); if (muted) window.speechSynthesis?.cancel(); $('mute').innerHTML = icon(muted ? 'mute' : 'sound'); $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); }
@@ -31,7 +31,7 @@
   const rmax = () => Math.round(rbase() * 1.3);
   // Boy yalnız öğretim bölümlerinde ağırlığı dürüstçe gösterir; kendi başına oynanan bölümlerde hepsi aynı boydadır.
   function radius(x) { const lv = R.level(K.S); if (lv.basket) return rbase() - 6; if (!lv.help) return rbase(); const lo = rbase() - 4; return Math.round(lo + (rmax() - lo) * Math.min(1, Math.max(0, Math.log(x.t / 10) / Math.log(120)))); }
-  const handPos = () => { const c = crateRect(), h = rect('hand'); return { x: Math.min(c.x + c.w - 250, Math.max(c.x + 90, c.x + aim * c.w)), y: h.top + h.height / 2 }; };
+  const handPos = () => { const c = crateRect(), h = rect('hand'); return { x: Math.min(c.x + c.w - 250, Math.max(c.x + 90, c.x + aim * c.w)), y: h.top + h.height / 2 + 8 }; };
   // Sabit, üst üste binmeyen dizilim (yeni sipariş, kayıttan dönüş).
   function slot(i, r) { const c = crateRect(), d = 2 * r + 14, cols = Math.max(1, Math.floor(c.w / d)), row = Math.floor(i / cols), col = i % cols, gap = c.w / cols; return { x: c.x + gap * (col + 0.5) + (row % 2 ? 6 : -6), y: c.y + c.h - 6 - r - row * d }; }
   function panPos(i, n) { const p = rect('load'), per = 3, row = Math.floor(i / per), inRow = Math.min(per, n - row * per); return { x: p.left + p.width / 2 + ((i % per) - (inRow - 1) / 2) * 106, y: p.bottom - 62 - row * 84 }; }
@@ -48,7 +48,9 @@
     for (const [id, e] of tags) {
       const n = sahne.get(id); if (!n) continue; const w = e.offsetWidth, h = e.offsetHeight;
       const x = Math.round(Math.max(0, Math.min(innerWidth - w, n.x - w / 2))), y = Math.round(Math.max(0, Math.min(innerHeight - h, n.y + n.r * 0.42 - h / 2)));
-      e.style.transform = `translate(${x}px, ${y}px)`;
+      // Fizikteki küçük titreşim etiketi oynatmasın: parmak durağan hedef ister.
+      if (e._at && Math.abs(e._at.x - x) < 3 && Math.abs(e._at.y - y) < 3) continue;
+      e._at = { x, y }; e.style.transform = `translate(${x}px, ${y}px)`;
     }
   }
   function tag(x) {
@@ -161,7 +163,7 @@
     else if (S.praise) { text = t('goal.good.' + S.praise.type); cls = 'good'; }
     else if (S.step === 'basket') text = t(S.scale.length ? 'goal.bell' : 'goal.basket');
     else if (S.step === 'play') text = S.sel !== null ? t(S.hint || lv.help === 2 ? 'goal.partner.help' : 'goal.partner') : t(S.li === 0 && !S.right ? 'goal.first' : 'goal.play');
-    else text = t(S.step === 'end' ? 'goal.end' : 'goal.lesson');
+    else text = t(S.step === 'end' ? 'goal.end' : S.li0 ? 'goal.lesson2' : 'goal.lesson');
     if (S.last?.type === 'cleared') text = t('goal.cleared');
     $('goal').textContent = text; $('band').className = 'paper ' + cls; spoken = o ? `${t('say.want', { w: o.k === 'h' ? t('h.say', { n: o.v / 10 }) : (o.k === 'w' ? R.words(o.v) : R.write(o.v, o.k)) + ' kg' })} ${text}` : text;
     cards(S, L); sheets(S, L);
@@ -176,7 +178,7 @@
       if (S.li === 0 && S.li0 === 0) table(p, [{ t: 300, label: '0,3' }, { t: 300, label: '0,30' }, { t: 30, label: '0,03' }]);
       if (S.li === 1) { const d = el(p, 'div', 'demo'); el(d, 'span', '', '0,4  =  4/10  =  40/100  ='); d.insertAdjacentHTML('beforeend', grid(40).replace('class="grid"', 'width="76" height="76"')); }
       el(p, 'p', '', t(k + 'b'));
-      const b = btn(p, 'learn', t(S.li0 + 1 < R.level(S).cards ? 'learn' : 'learn.go'), 'go'); if (S.li === 0) b.dataset.gaPrompt = 'learn';
+      const b = btn(p, 'learn', t(S.li0 + 1 < R.level(S).cards ? 'learn' : 'learn.go'), 'go'); if (S.li === 0 && S.li0 === 0) b.dataset.gaPrompt = 'learn';
       return;
     }
     const r = S.result, id = R.level(S).id, names = (x) => t('level.' + R.LEVELS.findIndex((l) => l.id === x));

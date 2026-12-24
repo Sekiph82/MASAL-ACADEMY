@@ -21,7 +21,7 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 #customer { flex: 1 1 0; width: 88%; margin-top: 12px; } #grocer { flex: 1.15 1 0; width: 100%; margin-top: 4px; }
 .hop { animation: hop .7s; } .nod { animation: nod .8s; }
 /* Kasa */
-#field { grid-area: field; position: relative; min-height: 0; display: grid; grid-template-rows: 134px minmax(0,1fr); }
+#field { grid-area: field; position: relative; min-height: 0; display: grid; grid-template-rows: 162px minmax(0,1fr); }
 #hand { position: relative; } #park { position: absolute; right: 6px; top: 36px; min-height: 58px; padding: 0 16px; border-radius: 16px; color: #fff; background: linear-gradient(#2aa090, #11695e); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 5px 0 #0b463f, 0 8px 14px rgba(0,0,0,.3); }
 #park:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b463f; }
 #crate { margin: 0 14px 12px; min-height: 0; }
@@ -58,19 +58,19 @@ table.place td.lbl { font-size: 18px; } table.place td.dim { opacity: .4; } tabl
 #goal { flex: 1; font-size: 20px; line-height: 1.25; }
 #hint { min-width: 110px; min-height: 56px; padding: 0 14px; border-radius: 14px; background: var(--gold); box-shadow: 0 4px 0 #8a5a1c; }
 [data-ga-run-history] { display: none !important; }
-#app.carded #tags, #app.carded #park, #app.carded #pan, #app.carded #bell, #app.carded #hint { visibility: hidden; }
+#app.carded #bubble, #app.carded #scale, #app.carded #tags, #app.carded #park, #app.carded #pan, #app.carded #bell, #app.carded #hint { visibility: hidden; }
 /* Kartlar */
-#card { position: fixed; z-index: 20; left: 50%; top: 50%; translate: -50% -50%; width: min(800px, 94vw); max-height: 96vh; padding: 20px 34px; border-radius: 26px; text-align: center; animation: pop .4s cubic-bezier(.2,1.3,.4,1); }
+#card { position: fixed; z-index: 20; left: 50%; top: 50%; translate: -50% -50%; width: min(724px, 94vw); max-height: 96vh; padding: 16px 28px; border-radius: 26px; text-align: center; animation: pop .4s cubic-bezier(.2,1.3,.4,1); }
 #card h2 { font-size: 30px; line-height: 1.15; margin-bottom: 6px; } #card p { margin: 7px auto; max-width: 36em; font-size: 21px; }
 #card .demo { display: flex; justify-content: center; gap: 22px; align-items: center; margin: 8px 0; } #card table.place { max-width: 480px; margin: 6px auto; } #card table.place th { color: #7a4b1c; } #card table.place td, #card table.place th { border-color: #b98a4a; }
-#card img.cover { display: block; width: auto; max-width: 100%; height: min(230px, 27vh); margin: 0 auto 8px; border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+#card img.cover { display: block; width: auto; max-width: 100%; height: min(190px, 22vh); margin: 0 auto 6px; border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
 #card .go, #card .alt { min-height: 58px; padding: 0 34px; margin: 10px 8px 2px; border-radius: 16px; font-size: 24px; color: #fff; background: linear-gradient(#e8673f, #c03f21); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 6px 0 #7d2613; }
 #card .alt { background: linear-gradient(#2aa090, #11695e); box-shadow: 0 6px 0 #0b463f; }
 .sheet { position: fixed; z-index: 30; right: 16px; top: 70px; display: grid; gap: 10px; padding: 16px; border-radius: 18px; width: 340px; background: #fffaea; box-shadow: inset 0 0 0 3px #d69c52, 0 18px 50px rgba(0,0,0,.45); }
 .sheet button { min-height: 52px; padding: 6px 12px; border-radius: 12px; background: #f3dcae; text-align: left; } .sheet button[aria-pressed=true], .sheet button[aria-current=true] { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink); } .sheet button[aria-disabled=true] { opacity: .45; } .sheet div { display: flex; gap: 8px; }
 @media (max-height: 640px) {
   #app { grid-template-columns: 232px minmax(0,1fr) 322px; grid-template-rows: minmax(0,1fr) 68px; }
-  #field { grid-template-rows: 122px minmax(0,1fr); } #crate { margin: 0 8px 4px; } #park { top: 28px; }
+  #field { grid-template-rows: 132px minmax(0,1fr); } #crate { margin: 0 8px 4px; } #park { top: 28px; }
   #scale { flex-basis: 176px; } #tools button { height: 48px; } #want { font-size: 28px; }
   #slate { font-size: 18px; padding: 6px 8px; line-height: 1.15; } table.place { font-size: 19px; } #slate h3 { margin: 0 4px 2px; }
   #card { padding: 14px 28px; } #card img.cover { height: 130px; } #card h2 { font-size: 26px; } #card p { font-size: 19px; margin: 4px auto; }

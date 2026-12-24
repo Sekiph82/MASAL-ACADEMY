@@ -10,6 +10,7 @@
  "say.want": "Müşteri {w} istiyor.",
  "cap.merge": "Meyveler birleşti", "cap.bounce": "Meyveler sekti", "cap.serve": "Satıldı", "cap.bell": "Zil çaldı", "cap.win": "Bölüm tamam",
  "goal.lesson": "Kartı oku, sonra düğmeye dokun.",
+ "goal.lesson2": "İkinci kart: meyveler nasıl birleşir? Oku, sonra tezgâha geç.",
  "goal.first": "Önce bir meyveye, sonra onunla aynı ağırlıktaki eşine dokun.",
  "goal.play": "Aynı ağırlıkta iki meyve bul ve birleştir. İstenen ağırlığı tartıya koy.",
  "goal.partner": "Şimdi eşini göster, istenen buysa teraziye dokun. Vazgeçmek için aynı meyveye bir daha dokun.",
