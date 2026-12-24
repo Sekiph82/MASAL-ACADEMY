@@ -3,7 +3,7 @@
     "name": "sm-x810-landscape",
     "width": 1400,
     "height": 876,
-    "first": 698,
+    "first": 801,
     "errors": [],
     "drags": [
       "kristal",
@@ -16,20 +16,20 @@
       "bahçe"
     ],
     "sound": {
-      "played": 84,
+      "played": 103,
       "extraMuted": 0,
       "decoded": 22
     },
     "maxCalls": 81,
     "maxTriangles": 33878,
-    "second": 1616,
+    "second": 2376,
     "contextLoss": "2d devam etti"
   },
   {
     "name": "sm-x810-chrome-ui",
     "width": 1280,
     "height": 560,
-    "first": 904,
+    "first": 1202,
     "errors": [],
     "drags": [
       "kristal",
@@ -42,20 +42,20 @@
       "bahçe"
     ],
     "sound": {
-      "played": 76,
+      "played": 106,
       "extraMuted": 0,
       "decoded": 22
     },
     "maxCalls": 81,
     "maxTriangles": 33878,
-    "second": 745,
+    "second": 2254,
     "contextLoss": "2d devam etti"
   },
   {
     "name": "fallback",
     "width": 1280,
     "height": 560,
-    "first": 319,
+    "first": 550,
     "errors": [],
     "drags": [],
     "sound": null,
