@@ -19,5 +19,5 @@
 - G06-02-17 tur 2 incelemesi 77 (erken geçti, kritik yok); düzeltmelerle yayında (b9e2968, sürüm c9c1a701): onarım adımı, yöntem cümlesi, sınav çözümü, sesli oku, düz kâğıt ipuçları. Kalan: L04 ritmi, daha geniş yeniden ölçüm havuzu, Ada'nın yüzü; sonra yeni inceleme (hedef 80).
 - G06-02-13 L08 metinleri artık doğru aynayı söylemiyor, yayında. Kalan: L06 5° adımı, tahmin edilebilir açıklama kartları, havuzlar, final kapısı, 30 fps sınırı, küçük açıda etiketler.
 - G06-02-22 Elektrik Dedektifi YAYINDA (sürüm afb98ccb, 9 oyun; sahip onayladı): erken inceleme 73,5, iki kritik hata düzeltildi. Düzeltme sonrası yeni inceleme bekliyor.
-- G06-05-10 Coğrafya Kâşifi (64, düzeltildi 97beca3) ve G06-02-09 Yaşam Bahçesi (67,5, düzeltildi d79f500): yayında değil, yeni bağımsız inceleme gerekiyor.
+- G06-05-10 Coğrafya Kâşifi (r2 70, erken geçti) ve G06-02-09 Yaşam Bahçesi (r2 73,5, erken geçti): kritik hata yok, uygulama içinde açılışı denendi, `yayin.mjs` listesinde; dağıtım sahip onayı bekliyor.
 - Phaser oyunları (../MASAL-OYUNLAR, kendi dalları, yayında değil): G06-03-03 erken 68, düzeltiliyor; G06-01-09 erken 62,5, düzeltilecek (dolu kasa, zincirleme birleşme, tür/boy ipucu vermesin); G06-01-13 oynanır, incelenmedi (yamuk şekil taşları cevabı belli ediyor). G06-05-10 ve G06-02-09 ikinci incelemede.
