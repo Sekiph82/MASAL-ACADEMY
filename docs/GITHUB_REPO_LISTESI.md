@@ -17,6 +17,7 @@
 | [gokayfem/aerie-flight](https://github.com/gokayfem/aerie-flight) (zip) | Uçuş çekirdeği, arazi dokuları | Coğrafya Kâşifi: kuşla yeryüzü şekillerini bulma |
 | [gokayfem/hanamori](https://github.com/gokayfem/hanamori) (zip) | Dövüş akışı, dünya ve gölgelendirici kodu | Elektrik Dedektifi: vuruşların gücü iletken yoldan geliyor |
 | [LinusKon/liquid-bloom](https://github.com/LinusKon/liquid-bloom) (zip) | Yapım yeni başladı; henüz dosya alınmadı | Yaşam Bahçesi: tozlaşma ve çimlenme |
+| [phaserjs/examples](https://github.com/phaserjs/examples) (Pac-Man, Match-3, Fruit Merge) | Kod MIT; görsel ve sesler lisans dışında, onları biz yapıyoruz. Motor: Phaser 4.3 (MIT) | Pac-Man → Kelime Eşleştirme, Match-3 → Kristal Madeni, Fruit Merge → Süpermarket. Yapım yeni başladı. |
 
 ## 3. Bir oyun için seçilen, yapımı başlamayan
 
@@ -34,7 +35,7 @@
 | Repo | Hangi fikir | Not |
 |---|---|---|
 | [kunjgit/GameZone](https://github.com/kunjgit/GameZone) | Mario → Asal Gezegen, Doodle Jump → Sayı Gezgini ve diğer eşlemeler | 737 kaydın 25'i açıldı. Karakterler başkasına ait, kod baştan yazılacak. |
-| [TomMalbran/games](https://github.com/TomMalbran/games) | Pac-Man → Kelime Eşleştirme, yapboz → Sanat Müzesi | MIT |
+| [TomMalbran/games](https://github.com/TomMalbran/games) | Yapboz → Sanat Müzesi (Pac-Man için artık Phaser örneğini kullanıyoruz) | MIT |
 | [erkamyaman/rea-games](https://github.com/erkamyaman/rea-games) | 2048 → Hazine Paylaşımı, yılan → Sözcük Şehri, tuğla kırma → Işık Dedektifi, mayın → Şans Laboratuvarı | MIT |
 | [leigest519/OpenGame](https://github.com/leigest519/OpenGame) | Arithmancy → Bilgi Hazinesi, düello → Matematik Adası | Oyun üreten araç; kendisini kullanmadık |
 | [CoolDude2349/Offline-HTML-Games-Pack](https://github.com/CoolDude2349/Offline-HTML-Games-Pack) | Cut the Rope → Kelime Fabrikası, Ateş ve Su → Buz Krallığı, Bloxorz → Robot Labirenti | Ticari oyunların kopyaları, lisans yok. Dosya indirmedik. |
@@ -42,6 +43,8 @@
 | [gokayfem/chained-canyon-city](https://github.com/gokayfem/chained-canyon-city) | 3D Sokak için derinlik fikri | Oyun değil, lisans yok |
 | [gokayfem/free-will-gardens](https://github.com/gokayfem/free-will-gardens) | Olay Zinciri için: davranışın nedenini bul | Lisans yok, kaynak kodu paylaşılmamış |
 | [gokayfem/kinetic-atlas](https://github.com/gokayfem/kinetic-atlas) | Fen deneyleri için fikir (yansıma, sabit hız, yüzme) | Lisans yok; gelirse kullanabiliriz |
+
+İncelemesi sürenler: [mintdotgg/mint-playground](https://github.com/mintdotgg/mint-playground) (MIT; Kirby Smash hariç, onun kodu lisanssız ve karakterleri Nintendo'nun) ve [gokayfem/two-colony-stories](https://github.com/gokayfem/two-colony-stories) (oyun değil, iki kısa film; lisans yok).
 
 ## 5. Bir şey almadıklarımız
 

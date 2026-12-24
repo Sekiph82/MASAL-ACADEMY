@@ -7,10 +7,10 @@
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 2 |
 | 🟢 Oynanıyor, geliştiriliyor | 6 |
-| 🟠 Yapılıyor | 6 |
-| 📝 Görevleri yazıldı | 9 |
-| 💡 Fikri seçildi | 54 |
-| ⚪ Başlanmadı | 73 |
+| 🟠 Yapılıyor | 9 |
+| 📝 Görevleri yazıldı | 10 |
+| 💡 Fikri seçildi | 52 |
+| ⚪ Başlanmadı | 71 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -19,19 +19,19 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [Faktör Fabrikası](https://era-academy.eraacademy.workers.dev/games/G06-01-01/game/) | Çarpanlar | 🟢 Oynanıyor | Oynanıyor. İncelemede 54/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. |
+| [Faktör Fabrikası](https://era-academy.eraacademy.workers.dev/games/G06-01-01/game/) | Çarpanlar | 🟢 Oynanıyor | Oynanıyor. İncelemede 54/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. faktor-fabrikasi dalında kullanılmamış bir “Fabrika Dünyası” denemesi var. |
 | Tren İstasyonu | Katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sayı Kasası | Bölünebilme kuralları | 💡 Fikri seçildi | Oyun tasarımı (Korkuluk Takımı) yazıldı. Yapımına başlanmadı. |
 | Asal Gezegen | Asal sayılar ve asal çarpanlar | 💡 Fikri seçildi | Mario tarzı platform oyunu olarak tasarlandı. Yapımına başlanmadı. |
 | Hazine Paylaşımı | Ortak bölenler | 💡 Fikri seçildi | Örnek oyun seçildi: 2048. Tasarımı ve yapımı başlamadı. |
 | Festival Planlayıcısı | Ortak katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. |
-| Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Süpermarket | Ondalık gösterim ve basamak değerleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. pizza-imparatorlugu dalında daha yeni görevler ve testler var, henüz birleştirilmedi. |
+| Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | 📝 Görevleri yazıldı | 200 görevi 15 Aralık’ta yazıldı (pastane-ustasi dalında). Oyunun yapımına başlanmadı. |
+| Süpermarket | Ondalık gösterim ve basamak değerleri | 🟠 Yapılıyor | Fruit Merge uyarlaması. İlk bölümü kendi dalında yapılıyor. |
 | İndirim Avcısı | Yüzde hesaplamaları | 💡 Fikri seçildi | Örnek oyun seçildi: Bubble Shooter. Tasarımı ve yapımı başlamadı. |
 | Sayı Gezgini | Ondalık sayıların modellenmesi ve karşılaştırılması | 💡 Fikri seçildi | Doodle Jump tarzı tırmanma oyunu seçildi, deneme çizimleri hazır. Oyun başlamadı. |
 | Robot Kodları | Cebirsel ifadeler ve algoritmalar | 💡 Fikri seçildi | Örnek oyun seçildi: Latent Legends motoru. Tasarımı ve yapımı başlamadı. |
-| Kristal Madeni | Sayı ve şekil örüntüleri | 💡 Fikri seçildi | Örnek oyun seçildi: Match-3. Tasarımı ve yapımı başlamadı. |
+| Kristal Madeni | Sayı ve şekil örüntüleri | 🟠 Yapılıyor | Match-3 uyarlaması. İlk bölümü kendi dalında yapılıyor. |
 | Denge Ustası | Bilinen ve bilinmeyen nicelikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Lazer Labirenti | Paralel doğrular, kesenler ve açı ilişkileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Şekil Atölyesi | Dörtgenler, köşegenler ve açı özellikleri | 💡 Fikri seçildi | Örnek oyun seçildi: Rage Room kesme kodu ya da blok yerleştirme. Tasarımı ve yapımı başlamadı. |
@@ -79,7 +79,7 @@
 |---|---|---|---|
 | Kelime Dedektifi | Bağlamdan sözcük anlamı çıkarma | 📝 Görevleri yazıldı | 105 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
 | İki Anlamlı Dünya | Gerçek, mecaz ve örtük anlam | 📝 Görevleri yazıldı | 146 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Kelime Eşleştirme | Eş ve zıt anlamlı sözcükler | 💡 Fikri seçildi | Örnek oyun seçildi: Pac-Man. Tasarımı ve yapımı başlamadı. |
+| Kelime Eşleştirme | Eş ve zıt anlamlı sözcükler | 🟠 Yapılıyor | Pac-Man uyarlaması. İlk bölümü kendi dalında yapılıyor. |
 | Deyimler Ülkesi | Deyimleri bağlam içinde kullanma | 🟠 Yapılıyor | İlk oynanabilir bölümü var, 101 görevi yazıldı. Geliştiriliyor, henüz yayında değil. |
 | Bilgelik Hazinesi | Atasözleri ve anlamları | 💡 Fikri seçildi | Oyun planı yazıldı, görevleri henüz yazılmadı. |
 | Mesaj Dedektifi | Cümlede açık ve örtük anlam | 📝 Görevleri yazıldı | 159 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
