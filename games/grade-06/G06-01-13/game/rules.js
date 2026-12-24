@@ -246,7 +246,7 @@
     if (s.step === 'cleared') ids.push('next');
     if (s.step === 'end') { if (s.unlocked > s.li) ids.push('onward'); if (s.result.repair) ids.push('repair'); ids.push('again'); }
     for (let i = 0; i <= s.unlocked; i++) if (i !== s.li) ids.push('level-' + i);
-    return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
+    return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];   // sesli okuma: durumu değiştirmez
   }
   const canHint = (s) => ['tune', 'mine', 'well', 'tunnel'].includes(s.step) && !s.hint && !(model(s) && s.point);
   function attempt(s, stepId, err, response) {

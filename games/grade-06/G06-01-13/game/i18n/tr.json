@@ -1,5 +1,6 @@
 {
  "title": "Kristal Madeni",
+ "listen": "Sesli oku",
  "load": "Maden açılıyor…",
  "mute": "Sesi kapat", "muted": "Sesi aç", "full": "Tam ekran", "map": "Bölümler", "fx.full": "Görsel kalite: yüksek", "fx.light": "Görsel kalite: hafif",
  "level": "{n}. {name}",
@@ -39,7 +40,7 @@
  "fb.lit": "{list}: dizi sürüyor, yuva yandı!",
  "fb.load": "{list}: kurala uyuyor, vagon doluyor!",
  "fb.known": "{list}: sıra doğru, ama bunlar vagonda zaten var. Sönük yuvalar için devamını kur.",
- "fb.rule.E_RULE": "{from} {op} {n} = {got}, ama sonraki kristal {want}. İki kristalin farkına bak.",
+ "fb.rule.E_RULE": "{from} {op} {n} = {got}, ama sonraki kristal {want}. Komşu kristallere bak: hep aynı sayı mı ekleniyor, hep aynı sayıyla mı çarpılıyor?",
  "fb.rule.E_FIRST_DIFF": "Kural bir aralığa uydu, ötekine uymadı: {from} {op} {n} = {got}, ama kristal {want}. Kural her aralığa uymalı.",
  "fb.rule.E_MULT": "{from} × {n} = {got}, ama sonraki kristal {want}. Farklar eşitse kural çarpma değil, eklemedir.",
  "fb.swap.E_STEP": "{p} ile {q} arasında {d} var. Bu damarda her adım +{n} olmalı.",

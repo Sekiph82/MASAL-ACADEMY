@@ -11,9 +11,19 @@
   const view = window.KRISTAL_VIEW.create({ R, reduced, fast, snd, quality: params.get('kalite') || 'auto', onQuality: (l) => tools(l) });
   function music() { if (muted || fast || paused || !touched) return; audio.loop('music'); audio.loop('cave'); }
   addEventListener('pointerup', () => { if (!touched) { touched = true; setTimeout(music, 60); } });
-  function setMute(v) { muted = !!v; if (muted) { audio.loop('music', false); audio.loop('cave', false); } audio.setMuted(muted); $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); if (!muted) music(); }
+  // Dinle: ekrandaki görevi ve açıklamayı cihazın Türkçe sesiyle okur. Ses kapalıyken susar.
+  let spoke = false;   // konuşma motoruna ancak oyuncu bir kez okuttuysa dokunulur
+  const hush = () => { if (spoke) { spoke = false; window.speechSynthesis.cancel(); } };
+  function speak() {
+    hush(); if (muted || paused || fast || !window.speechSynthesis) return;
+    const text = ['goal', 'feedback', 'ask', 'end'].map((id) => $(id).textContent).filter(Boolean).join('. ').replace(/×/g, ' çarpı ').replace(/\+/g, ' artı ').replace(/−/g, ' eksi ').replace(/=/g, ' eşittir ');
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = .95; window.speechSynthesis.speak(u); spoke = true;
+  }
+  function setMute(v) { muted = !!v; $('listen').classList.toggle('off', muted); if (muted) { hush(); audio.loop('music', false); audio.loop('cave', false); } audio.setMuted(muted); $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').setAttribute('aria-label', t(muted ? 'muted' : 'mute')); $('mute').setAttribute('aria-pressed', String(muted)); if (!muted) music(); }
   function tools(l) { $('fx').textContent = l ? '✧' : '✨'; $('fx').setAttribute('aria-pressed', String(!!l)); $('fx').setAttribute('aria-label', t(l ? 'fx.light' : 'fx.full')); }
   for (const [id, icon] of [['full', '⛶'], ['map', '🗺️']]) { $(id).textContent = icon; $(id).setAttribute('aria-label', t(id)); }
+  $('listen').textContent = '📢'; $('listen').setAttribute('aria-label', t('listen')); $('listen').dataset.gaAction = 'listen';
+  $('listen').onclick = () => { if (paused) return; if (api.status() === 'playing') api.step('listen'); else speak(); };
   $('mute').onclick = () => setMute(!muted); $('fx').onclick = () => view.setQuality(view.isLight() ? 'high' : 'light'); setMute(muted); tools(view.isLight());
   $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   $('map').onclick = () => { mapOpen = !mapOpen; render(); };
@@ -116,12 +126,14 @@
   function save() { bridge.emit('save', { snapshot: api.snapshot() }); if (!bridge.embedded && !params.has('seed')) try { localStorage.setItem(KEY, JSON.stringify(api.snapshot())); } catch { /* depolama kapalı olabilir */ } }
   K.on((type, a) => {
     if (type === 'step') {
+      if (a.id === 'listen') { speak(); return; }
+      hush();
       last = a.id; const S = K.S; relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260); S.said = '';
       const f = S.fx.find((x) => x.k === 'clear'); if (f && S.step === 'mine') S.said = t(f.lit.length ? 'fb.lit' : S.lit.every(Boolean) ? 'fb.load' : 'fb.known', { list: f.vals[0].join(', ') });
       const ray = S.fx.find((x) => x.k === 'beam' && x.ok), q = S.tasks[S.ti]; if (ray) S.said = t('fb.beam', { a: q.terms[0], b: q.terms[1], c: q.terms[2], op: q.op, n: q.n });
       if (S.fx.length) { if (view.busy()) view.finish(); pending = (pending || []).concat(S.fx); if (last === 'go' || last === 'lamp') sig = ''; } else if (view.busy()) view.finish();
       if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = false; view.forget(); sig = ''; }
-      if (last === 'next') { if (S.step === 'end') { snd('finale'); view.party(); } else if (R.level(S).kind === 'vein') view.depart(); } else if (!S.fx.length && last !== 'listen') snd('tap');
+      if (last === 'next') { if (S.step === 'end') { snd('finale'); view.party(); } else if (R.level(S).kind === 'vein') view.depart(); } else if (!S.fx.length) snd('tap');
     } else { pending = null; sig = ''; if (view.busy()) view.finish(); view.forget(); }
     refresh();
   });
@@ -130,7 +142,7 @@
   bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) go('level-' + i); });
   bridge.on('start', (p) => { const i = R.LEVELS.findIndex((l) => l.id === p.levelId); if (i >= 0 && legal().has('level-' + i)) go('level-' + i); });
   bridge.on('set_muted', (p) => setMute(p.muted));
-  bridge.on('pause', () => { paused = true; audio.loop('music', false); audio.loop('cave', false); save(); });
+  bridge.on('pause', () => { paused = true; hush(); audio.loop('music', false); audio.loop('cave', false); save(); });
   bridge.on('resume', () => { paused = false; music(); });
   addEventListener('pagehide', save); addEventListener('resize', () => { sig = ''; setTimeout(refresh, 60); });
   await Promise.race([view.ready, new Promise((ok) => setTimeout(ok, 15000))]);
