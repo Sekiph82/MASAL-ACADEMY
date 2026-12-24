@@ -1,6 +1,6 @@
 # Yazarlardan gelen oyun lisansları
 
-**Kaynak:** Lisans dosyaları, oyunların zip paketleri içinde 2026-12-24 tarihinde geldi. Proje sahibi, dosyaları yazarların gönderdiğini aynı gün onayladı. Yazarların GitHub sayfalarındaki metin o gün farklıydı (aşağıda); esas alınan, zip içindeki metindir.
+**Kaynak:** Proje sahibi yazarlara e-postayla yazdı. Yazarlar, lisanslı dosyaları GitHub'a yüklemeden zip olarak gönderdi. Proje sahibi paketleri açıp kontrol etti ve yeniden zipleyerek 2026-12-24 tarihinde projeye verdi; bu yüzden zip içindeki dosya saatleri farklıdır ve aşağıdaki sha256 değerleri yeniden ziplenmiş paketlere aittir. GitHub sayfalarındaki metin o gün farklıydı; esas alınan, yazarların gönderdiği pakettir. Yazışma proje sahibindedir, repoya konmaz.
 
 | Oyun | Yazar | Zip içindeki lisans | O gün GitHub'da | zip sha256 (ilk 16) |
 |---|---|---|---|---|
@@ -17,5 +17,5 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 - Kullanan oyun, ilgili lisans metnini kendi klasöründe taşır; alınan her dosya manifestte yazılır.
 - Lisans yalnız yazarın kendi ürettiğini kapsar. Kapsam dışı ya da koşulu doğrulanmamış parçalar kullanılmaz: fal adı ve logosu, Suno müziği, ElevenLabs, Seedance, Kling, FLUX ve MiniMax ile üretilmiş kayıtlar, CC BY-SA şömine videosu.
 - CC0 parçalar (Quaternius, Poly Haven) ve yazı tipleri kendi lisanslarıyla kullanılır.
-- "The Boy Who Spoke to the Shadows" korku ve silah içerdiği için kullanılmaz.
+- "The Boy Who Spoke to the Shadows" için izin vardır. Korku ve silah içeren bölümleri çocuk oyununa alınmaz; uygun teknik parçaları kullanılabilir.
 - Kinetic Atlas ve OpenAI Math Explained için lisans gelmedi: yalnız incelenir, kod ve görsel alınmaz.
