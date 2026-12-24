@@ -35,6 +35,7 @@
  "hint.tunnel": "Bir bölmeden iki bölmeye geçince kaç yeni kalas geldi? İlk bölmeden sonra {j} bölme daha var.",
  "fb.clean": "Tertemiz! İlk denemede çözdün.",
  "fb.done": "Başardın! Yanlış yoldan dönüp doğrusunu buldun.",
+ "fb.beam": "{a} {op} {n} = {b}, {b} {op} {n} = {c}: ışık bütün aralıklardan geçti!",
  "fb.lit": "{list}: dizi sürüyor, yuva yandı!",
  "fb.load": "{list}: kurala uyuyor, vagon doluyor!",
  "fb.known": "{list}: sıra doğru, ama bunlar vagonda zaten var. Sönük yuvalar için devamını kur.",

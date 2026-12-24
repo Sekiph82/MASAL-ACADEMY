@@ -61,7 +61,7 @@
     return v;
   }
   function prepVein(s, v) {
-    v.load = s.li === 0 && !s.tasks.length ? 6 : 9;                       // vagonun alacağı kristal sayısı
+    v.load = 9;                       // vagonun alacağı kristal sayısı
     v.goal = v.op === '×' || v.fig ? 2 : 3;
     v.terms = Array.from({ length: SHOWN + v.goal + (v.op === '+' && !v.fig ? 1 : 0) }, (_, i) => term(v, i));
     const bad = [], T = v.terms, all = Array.from({ length: 14 }, (_, i) => term(v, i)), put = (x) => { if (x > 0 && !all.includes(x) && !bad.includes(x)) bad.push(x); };

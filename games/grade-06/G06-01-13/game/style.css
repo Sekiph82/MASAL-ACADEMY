@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; min-height: 
 @media (max-height: 640px) {
  #app { padding-top: 8px; padding-bottom: 8px; gap: 12px; } #side { gap: 7px; } #field { grid-template-rows: 98px 1fr; gap: 10px; }
  #say { padding: 8px 12px; } #name { font-size: 18px; margin-bottom: 2px; } #goal, #feedback { font-size: 18px; line-height: 1.25; } #feedback { margin-top: 5px; padding: 6px 8px; }
- .dial { padding: 8px; gap: 6px; } .go { min-height: 52px; } #end { padding: 16px 24px; gap: 8px; } #end h2 { font-size: 28px; } #ask { font-size: 23px !important; }
+ .dial { padding: 8px; gap: 6px; } .planks { grid-template-columns: repeat(4, 1fr); } .planks output { line-height: 42px; font-size: 32px; } .planks button { padding: 0; } .go { min-height: 52px; } #end { padding: 16px 24px; gap: 8px; } #end h2 { font-size: 28px; } #ask { font-size: 23px !important; }
 }
 @media (orientation: portrait) {
  #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } #side { display: grid; grid-template-columns: 1fr 170px; } #tools { grid-column: 1 / -1; } #work { grid-column: 1; } #hero { grid-column: 2; grid-row: 2 / 4; min-height: 160px; }

@@ -92,7 +92,7 @@
     $('name').textContent = t('level', { n: S.li + 1, name: t('level.' + S.li) }) + (end ? '' : ` · ${S.ti + 1}/${Math.max(R.level(S).n, S.tasks.length)}`); $('goal').textContent = goal(S, v);
     const fb = $('feedback'), [msg, good] = end ? [''] : feedback(S, v); if (fb.textContent !== msg) fb.textContent = msg; fb.className = good ? 'good' : '';
     $('ask').textContent = R.level(S).kind === 'tunnel' && !end ? t('ask.' + v.shape, { k: v.k }) : '';
-    $('terms').textContent = !end && v.terms ? t('terms', { list: list(v) }) : '';
+    $('strip').setAttribute('aria-label', !end && v.terms ? t('terms', { list: list(v) }) : '');
     const w = $('work'); w.replaceChildren(); if (!end) work(S, v, w);
     const box = $('end'); box.hidden = !end; box.replaceChildren();
     if (end) {
@@ -113,6 +113,7 @@
     if (type === 'step') {
       last = a.id; const S = K.S; relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260); S.said = '';
       const f = S.fx.find((x) => x.k === 'clear'); if (f && S.step === 'mine') S.said = t(f.lit.length ? 'fb.lit' : S.lit.every(Boolean) ? 'fb.load' : 'fb.known', { list: f.vals[0].join(', ') });
+      const ray = S.fx.find((x) => x.k === 'beam' && x.ok), q = S.tasks[S.ti]; if (ray) S.said = t('fb.beam', { a: q.terms[0], b: q.terms[1], c: q.terms[2], op: q.op, n: q.n });
       if (S.fx.length) { if (view.busy()) view.finish(); pending = (pending || []).concat(S.fx); if (last === 'go' || last === 'lamp') sig = ''; } else if (view.busy()) view.finish();
       if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = false; view.forget(); sig = ''; }
       if (last === 'next') { if (S.step === 'end') { snd('finale'); view.party(); } else if (R.level(S).kind === 'vein') view.depart(); } else if (!S.fx.length && last !== 'listen') snd('tap');

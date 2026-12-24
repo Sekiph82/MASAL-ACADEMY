@@ -55,7 +55,7 @@
         const im = sc.textures.get('g' + kind).getSourceImage(), k = (TEX - 8) / Math.max(im.width, im.height), dy = [0, 0, 0, 0, -12, 8, 0][kind];
         if (dark) x.filter = 'brightness(.32) saturate(.35)';
         x.drawImage(im, TEX / 2 - im.width * k / 2, TEX / 2 - im.height * k / 2, im.width * k, im.height * k); x.filter = 'none';
-        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .56);
+        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .62);
         const s = String(v); x.font = `600 ${s.length > 2 ? 72 : 96}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = 'rgba(16,14,44,.86)'; x.strokeText(s, TEX / 2, TEX / 2 + 6 + dy); x.fillStyle = dark ? '#aeb4d8' : '#fff'; x.fillText(s, TEX / 2, TEX / 2 + 6 + dy);
       });
     }
@@ -73,7 +73,7 @@
     }
     function place() {
       const W = innerWidth, H = innerHeight; bg.setPosition(W / 2, H / 2).setScale(Math.max(W / bg.width, H / bg.height)); shade.setSize(W, H);
-      const h = rect($('hero')); if (h.h > 40) { hero.setVisible(true); glow.setVisible(true); hero.base = Math.min((h.h - 4) / hero.height, (h.w - 10) / hero.width); hero.setPosition(h.x + h.w / 2, h.y + h.h).setScale(hero.base); } else { hero.setVisible(false); glow.setVisible(false); hero.base = 0; }
+      const h = rect($('hero')); if (h.h > 84) { hero.setVisible(true); glow.setVisible(true); hero.base = Math.min((h.h - 4) / hero.height, (h.w - 10) / hero.width); hero.setPosition(h.x + h.w / 2, h.y + h.h).setScale(hero.base); } else { hero.setVisible(false); glow.setVisible(false); hero.base = 0; }
     }
     const setPose = (p) => { if (pose !== p) { pose = p; hero.setTexture(p); kick = 1; } };
 
@@ -154,8 +154,8 @@
       document.querySelectorAll('#cells [data-spot]').forEach((e) => {
         const i = Number(e.dataset.spot), p = rect(e), x = v.opts[i], tried = v.tried.includes(x), win = on && x === v.ans, im = sc.add.image(p.x + p.w / 2, p.y + p.h / 2, gemTex(x, (i * 3 + v.a) % 7, false, tried || (on && !win))).setDepth(5);
         im.setScale(Math.min(p.w, p.h) * .96 / TEX); im.setAngle(0); wallImgs[i] = im;
-        if (win) over.push(sc.add.image(im.x, im.y, 'dot').setBlendMode('ADD').setTint(0xffe9a8).setScale(p.h / 50).setDepth(4), label(im.x, im.y + p.h * .56, `${v.k}. kristal`, 20, '#ffd873'));
-        else if (tried) { const k = (x - v.a) / v.n; over.push(label(im.x, im.y + p.h * .52, Number.isInteger(k) && k >= 0 ? `${k + 1}. kristal` : 'dizide yok', 18, '#ffd873')); }
+        if (win) over.push(sc.add.image(im.x, im.y, 'dot').setBlendMode('ADD').setTint(0xffe9a8).setScale(p.h / 50).setDepth(4), label(im.x, im.y + Math.min(p.w, p.h) * .5 + 14, `${v.k}. kristal`, 20, '#ffd873'));
+        else if (tried) { const k = (x - v.a) / v.n; over.push(label(im.x, im.y + Math.min(p.w, p.h) * .5 + 14, Number.isInteger(k) && k >= 0 ? `${k + 1}. kristal` : 'dizide yok', 18, '#ffd873')); }
       });
     }
 
