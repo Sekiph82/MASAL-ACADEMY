@@ -26,6 +26,18 @@
     misafir: { s: 'Akşam eve {} geldi.', t: 'misafir', syn: 'konuk', ant: 'ev sahibi', near: 'komşu' },
     sade: { s: '{} bir elbise giydi.', t: 'sade', syn: 'gösterişsiz', ant: 'süslü', near: 'yeni' },
     sakin: { s: '{} deniz güneşte parlıyor.', t: 'sakin', syn: 'durgun', ant: 'dalgalı', near: 'mavi' },
+    beyaz: { s: '{} at çayırda koşuyor.', t: 'beyaz', syn: 'ak', ant: 'siyah', near: 'gri' },
+    neseli: { s: '{} kız şarkı söylüyor.', t: 'neşeli', syn: 'şen', ant: 'üzgün', near: 'çalışkan' },
+    kolay: { s: '{} işi ilk gün bitirdi.', t: 'kolay', syn: 'basit', ant: 'zor', near: 'kısa' },
+    ozgur: { s: '{} kuş göğe yükseldi.', t: 'özgür', syn: 'hür', ant: 'tutsak', near: 'küçük' },
+    buyuk: { s: '{} salonda toplandılar.', t: 'büyük', syn: 'kocaman', ant: 'küçük', near: 'aydınlık' },
+    yararli: { s: '{} otları topladı.', t: 'yararlı', syn: 'faydalı', ant: 'zararlı', near: 'güzel' },
+    acemi: { s: '{} sürücü yavaşça durdu.', t: 'acemi', syn: 'deneyimsiz', ant: 'usta', near: 'genç' },
+    cimri: { s: '{} adam kimseye borç vermedi.', t: 'cimri', syn: 'eli sıkı', ant: 'cömert', near: 'yoksul' },
+    gercek: { s: '{} sonunda ortaya çıktı.', t: 'gerçek', syn: 'hakikat', ant: 'yalan', near: 'sır' },
+    neden: { s: '{} uzun uzun anlatıldı.', t: 'neden', syn: 'sebep', ant: 'sonuç', near: 'olay' },
+    gecmis: { s: '{} bize çok şey öğretir.', t: 'geçmiş', syn: 'mazi', ant: 'gelecek', near: 'masal' },
+    dost: { s: 'Kapıyı eski bir {} çaldı.', t: 'dost', syn: 'arkadaş', ant: 'düşman', near: 'komşu' },
     // Aktarım: aynı sözcük, başka cümle, başka anlam.
     agirAdim: { s: 'Kaplumbağa {} adımlarla ilerledi.', t: 'ağır', syn: 'yavaş', ant: 'hızlı', near: 'küçük', sense: 'hafif', why: 'Bu cümlede “ağır”, yavaşlığı anlatıyor. “Hafif” ise “ağır sandık” sözündeki “ağır”ın zıddıdır.' },
     agirSandik: { s: '{} sandığı iki kişi kaldırdı.', t: 'ağır', ant: 'hafif', near: 'büyük', sense: 'hızlı', why: 'Bu cümlede “ağır” tartıyı anlatıyor. “Hızlı” ise “ağır adım” sözündeki “ağır”ın zıddıdır.' },
@@ -50,6 +62,7 @@
     'sevinçli': 'içi neşeyle dolu', 'üzgün': 'canı sıkkın, kederli', 'şanslı': 'işleri rastlantıyla iyi giden', yoksul: 'geçinecek parası az olan', zengin: 'parası, malı çok olan', 'yalnız': 'yanında kimse olmayan',
     konuk: 'bir yere ağırlanmak için gelen', 'ev sahibi': 'gelenleri kendi evinde ağırlayan', 'komşu': 'yakın evde oturan', 'gösterişsiz': 'dikkat çekmeyen', 'süslü': 'bezeklerle donatılmış', durgun: 'kıpırtısız', 'dalgalı': 'yüzeyi inip kalkan', mavi: 'açık gökyüzünün rengi',
     'şiddetli': 'etkisi çok güçlü', 'katı': 'bastırınca biçimi değişmeyen', gizli: 'görünmeyen, saklı',
+    'ak': 'yeni yağan karın rengi', 'siyah': 'gecenin rengi', 'şen': 'yüzü gülen', 'çalışkan': 'işini hiç aksatmayan', 'basit': 'az uğraş isteyen', 'zor': 'çok çaba isteyen', 'kısa': 'boyu ya da süresi az olan', 'hür': 'kimseye bağlı olmayan', 'tutsak': 'bir yere kapatılmış', 'kocaman': 'boyutu çok olan', 'aydınlık': 'ışığı bol olan', 'faydalı': 'işe yarayan', 'zararlı': 'kötü etkisi olan', 'güzel': 'göze hoş gelen', 'deneyimsiz': 'işi daha yeni öğrenen', 'usta': 'işini çok iyi bilen', 'eli sıkı': 'para harcamaktan kaçınan', 'hakikat': 'olanın ta kendisi', 'yalan': 'doğru olmayan söz', 'sır': 'kimseye söylenmeyen şey', 'sebep': 'bir şeyi ortaya çıkaran durum', 'sonuç': 'işin en son vardığı yer', 'olay': 'olup biten şey', 'mazi': 'eskiden yaşanan zaman', 'gelecek': 'henüz yaşanmamış zaman', 'masal': 'hayal ürünü anlatı', 'arkadaş': 'birlikte vakit geçirilen kişi', 'düşman': 'kötülük isteyen kişi',
   };
   // Hedefin ipucu: anlamı eş anlamlısını söylemeden açıklar.
   const HINT = {
@@ -57,17 +70,19 @@
     kirli: 'Üstünde leke olan, yıkanması gereken.', zor: 'Yapmak için çok çaba isteyen.', islak: 'Üstünde su olan.', savas: 'Orduların birbiriyle çarpışması.', cevap: 'Birinin sorduğuna verilen karşılık.',
     kar: 'Alıp satınca elde kalan para.', odul: 'Başarılı olana verilen armağan.', hatirladi: 'Aklına yeniden geldi.', artti: 'Sayısı eskisinden fazla oldu.', bitirdi: 'Sonuna kadar yaptı.', onardi: 'Bozuk olanı çalışır duruma getirdi.',
     mutlu: 'Keyfi yerinde olan biri.', fakir: 'Geçinecek parası az olan.', misafir: 'Ağırlanmak için eve gelen kişi.', sade: 'Üstünde süs püs olmayan.', sakin: 'Üstünde dalga, kıpırtı olmayan deniz.',
+    beyaz: 'Karın, sütün rengini düşün.', neseli: 'Yüzü gülen, keyfi yerinde olan biri.', kolay: 'Az çabayla yapılan.', ozgur: 'Kafeste olmayan, istediği yere uçan.', buyuk: 'Çok kişinin sığabildiği bir salon.', yararli: 'İşe yarayan, iyi gelen.', acemi: 'İşi yeni öğrenen biri.', cimri: 'Parasını harcamak istemeyen biri.', gercek: 'Uydurma olmayan, olduğu gibi olan.', neden: '“Niçin oldu?” sorusunun karşılığı.', gecmis: 'Çoktan yaşanıp bitmiş zaman.', dost: 'Sevilen, güvenilen kişi.',
     agirAdim: 'Kaplumbağa nasıl yürür?', agirSandik: 'Sandığı kaldırmak neden iki kişi istemiş?', inceKitap: 'Kitap neden bir günde bitmiş?', inceDavranis: 'Yerini veren biri nasıl davranmış olur?',
     acikRenk: 'Duvarın rengi nasıl bir mavi?', acikPencere: 'Serçe içeri nasıl girebildi?', sertRuzgar: 'Şapkayı uçuran rüzgâr nasıl eser?',
   };
   const id = (n) => 'G06-03-03-L0' + n;
   // n: görev, words: koridordaki sözcük, blots: uyanık leke, help: cümlede deneme desteği (2 = her zaman, 1 = yalnız eş anlamda, 0 = yok)
   const LEVELS = [
-    { id: id(1), phase: 'model', n: 2, words: 4, blots: 0, help: 2, intro: 2, map: 0, sets: [{ items: ['siyah', 'yasli'], tasks: ['siyah:syn', 'yasli:syn'] }, { items: ['mutlu', 'fakir'], tasks: ['mutlu:syn', 'fakir:syn'] }] },
-    { id: id(2), phase: 'guided', n: 3, words: 5, blots: 2, help: 2, intro: 1, map: 1, sets: [{ items: ['zengin', 'hizli', 'cesur'], shuffle: true, tasks: ['zengin:syn', 'hizli:syn', 'cesur:syn'] }, { items: ['misafir', 'sade', 'sakin'], shuffle: true, tasks: ['misafir:syn', 'sade:syn', 'sakin:syn'] }] },
-    { id: id(3), phase: 'partial', n: 3, words: 5, blots: 3, help: 1, intro: 2, map: 2, sets: [{ items: ['kirli', 'zor', 'islak'], tasks: ['kirli:syn', 'kirli:ant', 'zor:ant'] }, { items: ['sade', 'sakin', 'mutlu'], tasks: ['sade:syn', 'sade:ant', 'sakin:ant'] }] },
+    { id: id(1), phase: 'model', n: 2, words: 4, blots: 0, help: 2, intro: 2, map: 0, sets: [{ items: ['siyah', 'yasli'], tasks: ['siyah:syn', 'yasli:syn'] }, { items: ['mutlu', 'fakir'], tasks: ['mutlu:syn', 'fakir:syn'] }, { items: ['beyaz', 'neseli'], tasks: ['beyaz:syn', 'neseli:syn'] }] },
+    { id: id(2), phase: 'guided', n: 3, words: 5, blots: 2, help: 2, intro: 1, map: 1, sets: [{ items: ['zengin', 'hizli', 'cesur'], shuffle: true, tasks: ['zengin:syn', 'hizli:syn', 'cesur:syn'] }, { items: ['misafir', 'sade', 'sakin'], shuffle: true, tasks: ['misafir:syn', 'sade:syn', 'sakin:syn'] }, { items: ['kolay', 'ozgur', 'buyuk'], shuffle: true, tasks: ['kolay:syn', 'ozgur:syn', 'buyuk:syn'] }] },
+    { id: id(3), phase: 'partial', n: 3, words: 5, blots: 3, help: 1, intro: 2, map: 2, sets: [{ items: ['kirli', 'zor', 'islak'], tasks: ['kirli:syn', 'kirli:ant', 'zor:ant'] }, { items: ['sade', 'sakin', 'mutlu'], tasks: ['sade:syn', 'sade:ant', 'sakin:ant'] }, { items: ['yararli', 'acemi', 'cimri'], tasks: ['yararli:syn', 'yararli:ant', 'acemi:ant'] }] },
     { id: id(4), phase: 'independent', n: 4, words: 6, blots: 4, help: 0, intro: 1, map: 1, sets: [
-      { items: ['savas', 'cevap', 'kar', 'odul'], mix: true }, { items: ['hatirladi', 'artti', 'bitirdi', 'onardi'], mix: true }] },
+      { items: ['savas', 'cevap', 'kar', 'odul'], mix: true }, { items: ['hatirladi', 'artti', 'bitirdi', 'onardi'], mix: true },
+      { items: ['gercek', 'neden', 'gecmis', 'dost'], mix: true }] },
     { id: id(5), phase: 'transfer', n: 4, words: 6, blots: 4, help: 0, intro: 1, map: 2, sets: [
       { items: ['agirAdim', 'agirSandik', 'inceKitap', 'inceDavranis', 'sertRuzgar'], shuffle: true, tasks: ['agirAdim:syn', 'agirSandik:ant', 'inceDavranis:syn', 'inceKitap:ant'], spare: ['sertRuzgar:syn', 'inceDavranis:ant'] },
       { items: ['acikRenk', 'acikPencere', 'agirAdim', 'agirSandik', 'inceDavranis'], shuffle: true, tasks: ['acikRenk:ant', 'acikPencere:ant', 'agirAdim:syn', 'agirSandik:ant'], spare: ['inceDavranis:syn', 'inceDavranis:ant'] },

@@ -164,7 +164,7 @@
     const ul = el(p, 'ul'); for (const q of pairs) el(ul, 'li', q.kind, t('pair.' + q.kind, q));
     el(p, 'p', '', t('end.first', r));
     const nxt = L.has('onward'); el(p, 'p', '', t(S.mastered[id] ? 'end.star' : !r.pass ? (nxt ? 'end.open' : 'end.retry') : S.done ? 'goal.end' : 'end.pass')); if (r.repair && r.repair !== id) el(p, 'p', '', t('end.weak', { what: names(r.repair) }));
-    if (nxt) btn(p, 'onward', t('onward'), 'go'); btn(p, 'again', t(S.li === R.LEVELS.length - 1 ? 'again.last' : 'again'), nxt ? 'alt' : 'go'); if (L.has('repair')) btn(p, 'repair', t('repair', { what: names(r.repair) }), 'alt');
+    if (nxt) btn(p, 'onward', t('onward'), 'go'); btn(p, 'again', t(S.li === R.LEVELS.length - 1 ? 'again.last' : S.visits[R.level(S).id] < R.level(S).sets.length ? 'again' : 'again.same'), nxt ? 'alt' : 'go'); if (L.has('repair')) btn(p, 'repair', t('repair', { what: names(r.repair) }), 'alt');
   }
   const hasExample = (li, n) => (li === 0 && n > 0) || (li === 2 && n === 1) || li === 4;
   function sheets(S, L) {

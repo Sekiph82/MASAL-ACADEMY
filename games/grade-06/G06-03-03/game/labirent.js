@@ -121,7 +121,8 @@
       if (sim.facing?.kind === 'word' && sim.facing.x === to.x && sim.facing.y === to.y) return bite();
       const aside = sim.words.find((w) => w.x === to.x && w.y === to.y); if (aside) aside.aside = false;
       const here = heroTile(), pl = plan(here, to); if (!pl) return false;
-      const waited = sim.waiting && sim.want && sim.want.x === to.x && sim.want.y === to.y ? sim.waiting.ms : 0; // yeniden dokunmak bekleyişi sıfırlamaz
+      const same = sim.want && sim.want.x === to.x && sim.want.y === to.y, waited = same && sim.waiting ? sim.waiting.ms : 0; // yeniden dokunmak bekleyişi sıfırlamaz
+      if (!same) sim.trip = { hid: 0, all: 0 };
       letPass(); sim.facing = null; sim.want = to; sim.waiting = null; if (pl.hide) emit('hide', {});
       if (pl.stay) { hide(); sim.waiting.ms = waited; return true; }
       sim.route = pl.to; sim.hiding = !!pl.hide; hero.next = pl.d; sim.moving = true;
@@ -226,17 +227,24 @@
       }
     }
     // Zaman yalnız kitap kurdu yürürken akar: okurken hiçbir şey kaçmaz.
+    // Bir sözcüğe gidiş uzarsa mürekkep kurur ve yol açılır: saklanmakla 2,5 sn, yolda toplam 6 sn.
+    function tooLong(ms, hid) {
+      const p = sim.trip; if (!p || sim.flip) return false; p.all += ms; if (hid) p.hid += ms;
+      if ((p.hid < 2500 && p.all < 6000) || sim.stun > 0) return false;
+      sim.trip = { hid: 0, all: 0 }; sim.stun = 6000; sim.puddles = []; emit('clear', {}); return true;
+    }
     function wait(ms) {
       const dt = Math.min(ms, 40) / 1000; sim.elapsed += dt * 1000; sim.waiting.ms += dt * 1000; sim.stun = Math.max(0, sim.stun - dt * 1000);
       if (sim.stun <= 0) for (const g of ghosts) moveGhost(g, dt, 56 * sim.tempo);
       const here = heroTile(), to = sim.want, clear = () => path(here, to, false, danger(2)) !== undefined;
-      if (sim.waiting.ms > 6000) { sim.stun = 4000; sim.puddles = []; emit('clear', {}); }
+      tooLong(dt * 1000, true);
       if (sim.stun > 0 || clear()) travel(to);
     }
     function update(ms) {
       if (sim.waiting) return wait(ms);
       if (!sim.moving || sim.facing) return;
       const dt = Math.min(ms, 40) / 1000, base = 56 * sim.tempo, bx = hero.x, by = hero.y, wet = sim.puddles.some((q) => q.x === tile(bx) && q.y === tile(by));
+      if (sim.route && tooLong(dt * 1000, sim.hiding) && sim.want && !travel(sim.want)) return;
       moveHero(dt, base * (sim.boost > 0 ? 1.3 : wet ? 0.6 : 1));
       if (sim.facing || (hero.x === bx && hero.y === by)) return;
       sim.elapsed += dt * 1000; for (const n of ['stun', 'boost', 'grace']) sim[n] = Math.max(0, sim[n] - dt * 1000);
@@ -289,7 +297,7 @@
     // Fenerin yeri: öğrenciye uzak, sözcük olmayan düğüm.
     function placeLens() { const p = heroTile(), c = []; for (let y = 1; y < H; y += 2) for (let x = 1; x < W; x += 2) if (walk(x, y) && !(x === M.ink.x && y === M.ink.y) && !(x === M.desk.x && y === M.desk.y)) c.push({ x, y }); c.sort((a, b) => Math.abs(Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - 9) - Math.abs(Math.abs(b.x - p.x) + Math.abs(b.y - p.y) - 9)); sim.lens = c[0]; }
     Object.assign(sim, { update, press: (d) => { sim.prey = null; return press(d); }, travel: (t) => { sim.prey = null; return travel(t); }, chase, bite, shove, openShelf, perch, danger, halt, reset, startFlip, endFlip, placeLens, setWords, walk, heroTile, wordAt, path, drain: () => events.splice(0),
-      reward() { sim.facing = null; sim.stun = 3500; sim.boost = 3500; sim.tries = 0; sim.puddles = []; for (const g of ghosts) if (g.hold === Infinity) g.hold = 0; }, reject(kind, i) { halt(); sim.facing = null; if (kind === 'word') { const w = sim.words.find((x) => x.i === i); if (w) w.on = false; } else ghosts[i].tried = true; } });
+      reward() { sim.facing = null; sim.want = null; sim.stun = 3500; sim.boost = 3500; sim.tries = 0; sim.puddles = []; for (const g of ghosts) if (g.hold === Infinity) g.hold = 0; }, reject(kind, i) { halt(); sim.facing = null; if (kind === 'word') { const w = sim.words.find((x) => x.i === i); if (w) w.on = false; } else ghosts[i].tried = true; } });
     return sim;
   }
   window.KE_MAZE = { T, W, H, LAMP, VEC, OPP, MAPS, BLOTS, create };

@@ -46,7 +46,7 @@
  "less.4.0.t": "Aynı sözcük, başka cümle", "less.4.0.x": "*Kuru* havluyu katladı.", "less.4.0.y": "*Kuru* ekmeği kuşlara verdi.", "less.4.0.g": "", "less.4.0.b": "İlk cümlede “kuru”nun zıddı “ıslak”, ikincide “taze”dir. Bu salonda aynı sözcük iki ayrı anlamla gelir: önce cümleyi oku, sonra ara.",
  "level.0": "Okuma masası", "level.1": "Uyanan lekeler", "level.2": "Zıtlık feneri", "level.3": "Gece nöbeti", "level.4": "İki anlamlı kapı", "level.locked": "kapalı", "level.star": "yıldızlı", "level.ok": "tamam",
  "end.title": "Salon aydınlandı!", "end.won": "Bütün kütüphane uyandı!", "end.first": "{first} / {base} sözcüğü ilk denemede buldun.", "end.pass": "Sıradaki salonun kapısı açıldı.", "end.star": "Yıldızı kazandın: hepsi yardımsız ve ilk denemede doğru.", "end.retry": "Son kapı için dört sözcüğün üçünü ilk denemede bulman gerekiyor. Yeni sözcüklerle bir daha dene.", "end.open": "Kapı açıldı. İstersen önce tekrar yapabilirsin.", "end.weak": "Tekrar için önerilen salon: {what}",
- "onward": "Sıradaki salon", "again.last": "Yeni bir turla oyna", "again": "Yeni sözcüklerle oyna", "repair": "{what} salonuna dön",
+ "onward": "Sıradaki salon", "again.last": "Yeni bir turla oyna", "again": "Yeni sözcüklerle oyna", "again.same": "Tekrar oyna", "repair": "{what} salonuna dön",
  "set.tempo": "Yürüyüş", "set.calm": "Sakin", "set.quick": "Canlı", "set.music": "Müzik", "set.on": "Açık", "set.off": "Kapalı", "set.view": "Görüntü", "set.auto": "Otomatik", "set.low": "Hafif", "set.lowauto": "Kareler yavaşladı, hafif görüntüye geçildi.",
  "cap.right": "Doğru sözcük yendi", "cap.wrong": "Yutulamadı", "cap.splash": "Mürekkep sıçradı", "cap.lens": "Fener yandı", "cap.win": "Salon aydınlandı"
 }

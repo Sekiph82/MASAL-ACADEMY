@@ -24,6 +24,7 @@ const FACTS: [string, string, string, string][] = [
   ['Duvarı açık maviye boyadılar.', 'açık', '-', 'koyu'], ['Açık pencereden serçe girdi.', 'açık', '-', 'kapalı'], ['Sert rüzgâr şapkasını uçurdu.', 'sert', 'şiddetli', 'hafif'],
   ['Mutlu çocuk bahçede koşuyor.', 'mutlu', 'sevinçli', 'üzgün'], ['Fakir aile yeni evine taşındı.', 'fakir', 'yoksul', 'zengin'], ['Akşam eve misafir geldi.', 'misafir', 'konuk', 'ev sahibi'],
   ['Sade bir elbise giydi.', 'sade', 'gösterişsiz', 'süslü'], ['Sakin deniz güneşte parlıyor.', 'sakin', 'durgun', 'dalgalı'],
+  ['Beyaz at çayırda koşuyor.', 'beyaz', 'ak', 'siyah'], ['Neşeli kız şarkı söylüyor.', 'neşeli', 'şen', 'üzgün'], ['Kolay işi ilk gün bitirdi.', 'kolay', 'basit', 'zor'], ['Özgür kuş göğe yükseldi.', 'özgür', 'hür', 'tutsak'], ['Büyük salonda toplandılar.', 'büyük', 'kocaman', 'küçük'], ['Yararlı otları topladı.', 'yararlı', 'faydalı', 'zararlı'], ['Acemi sürücü yavaşça durdu.', 'acemi', 'deneyimsiz', 'usta'], ['Cimri adam kimseye borç vermedi.', 'cimri', 'eli sıkı', 'cömert'], ['Gerçek sonunda ortaya çıktı.', 'gerçek', 'hakikat', 'yalan'], ['Neden uzun uzun anlatıldı.', 'neden', 'sebep', 'sonuç'], ['Geçmiş bize çok şey öğretir.', 'geçmiş', 'mazi', 'gelecek'], ['Kapıyı eski bir dost çaldı.', 'dost', 'arkadaş', 'düşman'],
 ];
 // Cümlede ikinci bir doğru gibi savunulabilecek sözcükler (elle yazıldı): koridora hiç düşmemeli.
 const ALSO: Record<string, string[]> = { 'Sert rüzgâr şapkasını uçurdu.': ['hızlı', 'yavaş', 'yumuşak'], 'Duvarı açık maviye boyadılar.': ['kapalı'] };
@@ -215,12 +216,13 @@ describe('Kelime Eşleştirme: inceleme düzeltmeleri', () => {
   // Yalnız dokunarak oynayan: doğru sözcüğe (fenere, lekeye) dokunur; durunca yeniden dokunur.
   function tapOnly(li: number, seed: number) {
     const s = R.init(seed); s.unlocked = 4; if (li) R.jumpTo(s, li); while (s.step === 'lesson') R.apply(s, { id: 'learn' });
-    const sim = Z.create({ map: s.map, blots: R.level(s).blots, seed: s.seed + s.li }); let dealt = '', taps = 0, caught = 0, repeat = 0, last = '';
+    const sim = Z.create({ map: s.map, blots: R.level(s).blots, seed: s.seed + s.li }); const legs: number[] = []; let dealt = '', taps = 0, caught = 0, repeat = 0, last = '';
     while (s.step !== 'end' && taps < 80) {
       const key = `${s.deal}:${s.step}`;
       if (key !== dealt) { dealt = key; sim.halt(); sim.facing = null; if (s.step === 'ant') { sim.setWords([]); if (!sim.flip) sim.startFlip(); } else { if (sim.flip) sim.endFlip(); sim.lens = null; sim.setWords(s.step === 'syn' ? s.board.map((b: any, i: number) => ({ i, w: b.w, slot: b.slot })) : []); if (s.step === 'lens') sim.placeLens(); } }
       const good = R.expected(s), n = Number(good.split('-')[1]); taps++; repeat = key === last ? repeat + 1 : 1; last = key; expect(repeat, `aynı sözcük için dokunuş (salon ${li + 1}, tohum ${seed})`).toBeLessThanOrEqual(6);
       if (good === 'lens') sim.travel(sim.lens); else if (s.step === 'syn') sim.travel(sim.words.find((w: any) => w.i === n)); else { if (sim.facing && sim.facing.i !== n) sim.shove(); sim.chase(n); }
+      const from = sim.elapsed;
       for (let i = 0; i < 3000; i++) {
         let done = false;
         for (const e of sim.drain()) {
@@ -230,13 +232,15 @@ describe('Kelime Eşleştirme: inceleme düzeltmeleri', () => {
         }
         if (done || (!sim.moving && !sim.waiting)) break; sim.update(40);
       }
+      if (s.step !== 'ant') legs.push(Math.round((sim.elapsed - from) / 100) / 10);
     }
-    return { end: s.step === 'end', taps, caught };
+    return { end: s.step === 'end', taps, caught, legs };
   }
   it('dokunarak oynayan hiçbir tohumda sonsuz yakalanmaya düşmez (tohum 5 ve 11 dahil)', () => {
-    let worst = 0, catches = 0;
-    for (const li of [1, 2, 3, 4]) for (const seed of [...seeds, 101, 202, 303]) { const r = tapOnly(li, seed); expect(r.end, `salon ${li + 1}, tohum ${seed}: ${r.taps} dokunuş, ${r.caught} yakalanma`).toBe(true); worst = Math.max(worst, r.caught); catches += r.caught; }
+    let worst = 0, catches = 0; const legs: number[] = [];
+    for (const li of [1, 2, 3, 4]) for (const seed of [...seeds, 101, 202, 303]) { const r = tapOnly(li, seed); expect(r.end, `salon ${li + 1}, tohum ${seed}: ${r.taps} dokunuş, ${r.caught} yakalanma`).toBe(true); worst = Math.max(worst, r.caught); legs.push(...r.legs); catches += r.caught; }
     console.log(`dokunarak: en çok yakalanma ${worst}, toplam ${catches}`); expect(worst).toBeLessThanOrEqual(8);
+    legs.splice(0, legs.length, ...legs.filter((x) => x > 0).sort((a, b) => a - b)); console.log(`bir hedefe gidiş (sn, ${legs.length} yürüyüş, 12 sn üstü ${legs.filter((x) => x > 12).length}): ortanca ${legs[legs.length >> 1]}, en uzun ${legs.at(-1)}`); expect(legs.at(-1)).toBeLessThan(18);
   });
   it('aynı sözcükte iki yakalanmadan sonra lekeler uzakta ve geç uyanır', () => {
     const sim = Z.create({ map: 0, words: [], blots: 4, seed: 3 }); const start = sim.ghosts.map((g: any) => [g.x, g.y, g.hold]);
@@ -248,6 +252,7 @@ describe('Kelime Eşleştirme: inceleme düzeltmeleri', () => {
     for (let m = 0; m < 3; m++) { const a = Z.create({ map: m }), before = a.total, q = a.openShelf(); expect(q).toBeTruthy(); expect(a.walk(q.x, q.y)).toBe(true); expect(a.total).toBe(before + 1); expect(a.openShelf()).toBeNull(); expect(Z.create({ map: m }).walk(q.x, q.y)).toBe(false); const p = a.perch(); expect(a.walk(p.x, p.y)).toBe(false); }
   });
   it('"Yeni sözcüklerle oyna" doğru: 1.-4. salonda art arda iki gelişin sözcükleri ortak değildir', () => {
+    for (const l of R.LEVELS) expect(l.sets.length, l.id).toBeGreaterThanOrEqual(3);
     for (const seed of seeds.slice(0, 10)) for (const li of [0, 1, 2, 3]) {
       const s = R.init(seed); s.unlocked = 4; if (li) R.jumpTo(s, li); const words = () => s.tasks.map((t: any) => t.item); const a = words(); step(s, 'learn'); while (s.step === 'lesson') step(s, 'learn'); step(s, 'restart'); expect(words().filter((w: string) => a.includes(w)), `salon ${li + 1}`).toEqual([]);
     }

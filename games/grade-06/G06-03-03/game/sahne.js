@@ -74,8 +74,10 @@
     function dress() { // kırıntılar ve ışıklı yol
       for (const s of crumbs.values()) s.destroy(); crumbs.clear(); for (const g of glows) g.destroy(); glows = []; if (!ready || !sim) return;
       for (const key of sim.crumbs) { const [x, y] = key.split(',').map(Number), s = sc.add.image(X(cell(x)), Y(cell(y)), 'star').setDepth(7); s.base = (P * 0.3) / s.width; s.setScale(s.base); s.ph = (x * 1.7 + y * 2.3) % 6.28; crumbs.set(key, s); }
-      const full = []; for (let y = 0; y < sim.H; y++) for (let x = 0; x < sim.W; x++) if (sim.walk(x, y) && !sim.crumbs.has(x + ',' + y) && !'w@'.includes(sim.map.rows[y][x])) full.push([x, y]); if (!low()) for (const [x, y] of full) lit(x, y);
+      const full = []; for (let y = 0; y < sim.H; y++) for (let x = 0; x < sim.W; x++) if (sim.walk(x, y) && !sim.crumbs.has(x + ',' + y) && !'w@'.includes(sim.map.rows[y][x])) full.push([x, y]); if (!low()) for (const [x, y] of full) lit(x, y); for (const b of sim.beacons || []) beacon(b.x, b.y);
     }
+    // Doğru yanıtın lambası: sözcüğün alındığı koridor salon bitene kadar aydınlık kalır.
+    const beacon = (x, y) => { for (const [s, a, tint] of [[9, 0.5, 0xffb95c], [3.2, 0.55, 0xffe7a8]]) glows.push(sc.add.image(X(x), Y(y), 'glow').setBlendMode('ADD').setTint(tint).setAlpha(a).setDepth(4).setScale((P * s) / 256)); };
     const lit = (x, y) => { const g = sc.add.image(X(cell(x)), Y(cell(y)), 'glow').setBlendMode('ADD').setTint(0xffa94d).setAlpha(0.16).setDepth(4).setScale((P * 2.1) / 256); glows.push(g); };
     function resize(r) {
       dpr = low() ? 1 : Math.min(2, window.devicePixelRatio || 1); W = Math.round(innerWidth * dpr); H = Math.round(innerHeight * dpr); P = r.tile * dpr; ox = r.x * dpr; oy = r.y * dpr;
@@ -126,8 +128,8 @@
     const feel = (m, ms) => { mood = m; moodT = sc.time.now + ms; };
     const fx = {
       crumb(e) { const s = crumbs.get(e.x + ',' + e.y); if (s) { crumbs.delete(e.x + ',' + e.y); if (reduced) s.destroy(); else { s.setDepth(25); sc.tweens.add({ targets: s, y: s.y - P * 0.4, alpha: 0, scale: s.base * 1.9, duration: 220, onComplete: () => s.destroy() }); } } if (!low()) lit(e.x, e.y); if (e.n % 2) bite = sc.time.now + 110; },
-      right(x, y) { feel('chew', 700); burst(o.bits, 26, x, y); burst(o.sparks, 34, x, y); segN += 1; if (segs[0]) segs.slice(0, segN).forEach((s, i) => sc.time.delayedCall(i * 60, () => { s.pop = 0.5; })); wave(x, y, 0xffd96b); },
-      blot(i, x, y) { feel('joy', 900); o.ink.setParticleTint?.(0x9fe0ff); burst(o.ink, 34, x, y); burst(o.sparks, 30, x, y); segN += 1; wave(x, y, 0x5ff0e0); if (!reduced) sc.cameras.main.shake(160, 0.004); },
+      right(x, y) { (sim.beacons ||= []).push({ x, y }); beacon(x, y); feel('chew', 700); burst(o.bits, 26, x, y); burst(o.sparks, 34, x, y); segN += 1; if (segs[0]) segs.slice(0, segN).forEach((s, i) => sc.time.delayedCall(i * 60, () => { s.pop = 0.5; })); wave(x, y, 0xffd96b); },
+      blot(i, x, y) { (sim.beacons ||= []).push({ x, y }); beacon(x, y); feel('joy', 900); o.ink.setParticleTint?.(0x9fe0ff); burst(o.ink, 34, x, y); burst(o.sparks, 30, x, y); segN += 1; wave(x, y, 0x5ff0e0); if (!reduced) sc.cameras.main.shake(160, 0.004); },
       wrong() { feel('dizzy', 900); },
       caught(e) { o.ink.setParticleTint?.(INK[window.KE_MAZE.BLOTS[e.i].name]); burst(o.ink, 40, e.x, e.y); feel('dizzy', 1100); snap(); if (!reduced) sc.cameras.main.shake(200, 0.005); burst(o.sparks, 16, sim.hero.x, sim.hero.y); },
       lamp() { wave(sim.hero.x, sim.hero.y, 0xffe08a, 16); for (const g of sim.ghosts) if (g.state === 'out') burst(o.sparks, 14, g.x, g.y); },
