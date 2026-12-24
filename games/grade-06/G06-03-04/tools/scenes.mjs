@@ -67,7 +67,7 @@ export const SCENES = {
     task: '029', kind: 'kur', place: 'Buluş Bahçesi', who: 'Doğa standı', reader: 'Fuar ziyaretçileri okuyacak',
     live: 'eller', liveText: 'Ellere dokun, halkayı büyüt!',
     spots: [
-      { at: [21, 42], tag: 'iş bölüşen çocuklar', seen: 'Biri tuğla, biri dal, biri kozalak getiriyor. Kimse tek başına çalışmıyor.', stone: 'Altıncı sınıflar', proof: true },
+      { at: [21, 42], tag: 'malzeme taşıyan çocuklar', seen: 'Biri tuğla, biri dal, biri kozalak getiriyor. Kimse tek başına çalışmıyor.', stone: 'Altıncı sınıflar', proof: true },
       { at: [47, 40], tag: 'böcek oteli', seen: 'Kozalak, dal ve tuğladan bir böcek oteli yükseliyor.', stone: 'böcek otelini kurmak için' },
       { at: [36, 21], tag: 'uğur böcekleri', seen: 'Çatıya ilk konuklar konmuş: uğur böcekleri!', stone: 'Uğur böcekleri', err: 'E_KERNEL', why: 'Uğur böcekleri otelin konuğu. Oteli kuranlar altıncı sınıflar.' },
     ],
@@ -89,8 +89,8 @@ export const SCENES = {
     live: 'kelebek', liveText: 'Kelebeğe dokun, bakalım nereye konacak!',
     spots: [
       { at: [42, 38], tag: 'robot kolun hamlesi', seen: 'Fil adlı robot kol, kimsenin beklemediği bir hamle yapıyor.', stone: 'Fil’in hamlelerini' },
-      { at: [70, 48], tag: 'hayran izleyenler', seen: 'Gözleri kocaman açılmış, hayran hayran bakıyorlar.', stone: 'izleyenlerin', proof: true },
-      { at: [16, 44], tag: 'düşünen rakip', seen: 'Rakibi sıradaki hamlesini düşünüyor.', stone: 'rakibinin', err: 'E_KERNEL', why: 'Rakip hamlesini düşünüyor. Şaşırıp hayran kalanlar izleyenler.' },
+      { at: [70, 48], tag: 'elleri yanağında izleyenler', seen: 'Gözleri kocaman açılmış, hayran hayran bakıyorlar.', stone: 'izleyenlerin', proof: true },
+      { at: [16, 44], tag: 'karşıda oturan rakip', seen: 'Rakibi sıradaki hamlesini düşünüyor.', stone: 'rakibinin', err: 'E_KERNEL', why: 'Rakip hamlesini düşünüyor. Şaşırıp hayran kalanlar izleyenler.' },
     ],
     cards: [
       { idiom: 'yerinde saymak', why: 'Bu kart hiç ilerleyememeyi anlatır. İletide şaşkınlık ve hayranlık var.', cry: 'İzleyenler: “Kim sayıyor? Biz sayı değil, hamle izliyoruz!”' },
@@ -103,15 +103,15 @@ export const SCENES = {
       { t: 'çok şaşırıyor.', err: 'E_FLAT', why: 'Anlamı doğru ama cümle düz kaldı. Afişe deyimi kur.' },
     ],
     answer: ['Fil’in hamlelerini', 'izleyenlerin', 'ağzı', 'açık', 'kalıyor.'],
-    after: 'Çeneler yere düşmemiş; herkes hayran kalmış.',
+    after: 'Ağızlara kelebek girmemiş; herkes hayran kalmış.',
   },
   s067: {
     task: '067', kind: 'kur', place: 'Buluş Bahçesi', who: 'Arda', reader: 'Fuar konukları dinleyecek',
     live: 'kil', liveText: 'Kıla dokun, incecik yar!',
     spots: [
-      { at: [59, 38], tag: 'kabuğu inceleyen program', seen: 'Program, kabuğun en küçük çizgisine bile tek tek bakıyor.', stone: 'Bu program', proof: true },
+      { at: [59, 38], tag: 'büyüteçli program', seen: 'Program, kabuğun en küçük çizgisine bile tek tek bakıyor.', stone: 'Bu program', proof: true },
       { at: [10, 42], tag: 'tezgâhtaki kabuklar', seen: 'Tezgâhta çeşit çeşit deniz kabuğu var. Program bunların fotoğraflarını inceliyor.', stone: 'deniz kabuğu fotoğraflarına bakarken' },
-      { at: [80, 49], tag: 'resim getiren konuklar', seen: 'Konuklar kendi yaptıkları deniz resmini getirmiş.', stone: 'Bu konuklar', err: 'E_KERNEL', why: 'Konuklar resim getirmiş. En küçük çizgiyi inceleyen, program.' },
+      { at: [80, 49], tag: 'elinde resim olan konuklar', seen: 'Konuklar kendi yaptıkları deniz resmini getirmiş.', stone: 'Bu konuklar', err: 'E_KERNEL', why: 'Konuklar resim getirmiş. En küçük çizgiyi inceleyen, program.' },
     ],
     cards: [
       { idiom: 'yerinde saymak', why: 'Bu kart hiç ilerleyememeyi anlatır. İletide dikkatli inceleme var.', cry: 'Program: “Saymıyorum, inceliyorum!”' },
@@ -155,10 +155,10 @@ export const SCENES = {
     say: 'Arda ile bütün hafta bu kapak için kafa yorduk!', idiomText: 'kafa yorduk',
     harfi: 'Kafanız koşu bandında mı yoruldu? Havlu getireyim mi?',
     spots: [
-      { at: [30, 44], tag: 'düşünen iki arkadaş', seen: 'Arda ile Nehir çizimlerine bakıyor, uzun uzun düşünüyor.', stone: 'Arda ile Nehir', proof: true },
+      { at: [30, 44], tag: 'çenesini tutan iki arkadaş', seen: 'Arda ile Nehir çizimlerine bakıyor, uzun uzun düşünüyor.', stone: 'Arda ile Nehir', proof: true },
       { at: [58, 15], tag: 'yedi lamba', seen: 'Yedi günün yedi lambası da yanmış: koca bir hafta geçmiş.', stone: 'bütün hafta' },
       { at: [51, 26], tag: 'makinenin kapağı', seen: 'Sorun kapakta: Kedi onu kolayca açıyor.', stone: 'kapak sorunu üzerinde' },
-      { at: [84, 58], tag: 'bekleyen kedi', seen: 'Kedi Pamuk patisini uzatmış, mamasını bekliyor.', stone: 'Kedi Pamuk', err: 'E_KERNEL', why: 'Pamuk yalnız mamasını bekliyor. Düşünenler Arda ile Nehir.' },
+      { at: [84, 58], tag: 'patisini uzatan kedi', seen: 'Kedi Pamuk patisini uzatmış, mamasını bekliyor.', stone: 'Kedi Pamuk', err: 'E_KERNEL', why: 'Pamuk yalnız mamasını bekliyor. Düşünenler Arda ile Nehir.' },
     ],
     words: ['uzun uzun düşündü.'],
     decoys: [
@@ -176,7 +176,7 @@ export const SCENES = {
     spots: [
       { at: [43, 52], tag: 'yan yana robotlar', seen: 'Siyah çizgiyi izleyen robotlar yan yana duruyor.', stone: 'Robotların yarışının' },
       { at: [50, 14], tag: 'başlangıç kapısı', seen: 'Hepsi kapının altında, başlangıç yerinde. Yarış daha başlamamış.', stone: 'başlamasına' },
-      { at: [85, 38], tag: 'kalkmak üzere olan bayrak', seen: 'Bayrak kalkmak üzere, herkes nefesini tutmuş.', stone: 'çok az', proof: true },
+      { at: [85, 38], tag: 'bayraklı çocuk', seen: 'Bayrak kalkmak üzere, herkes nefesini tutmuş.', stone: 'çok az', proof: true },
     ],
     words: ['kaldı.'],
     decoys: [

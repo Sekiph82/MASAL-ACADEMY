@@ -1,7 +1,7 @@
 // Yalnız görünüm: harita durakları ve canlanan nesnelerin resim üstündeki yerleri (yüzde).
 window.IDIOM_VIEW = {
   places: [
-    { at: [24, 72], stand: [41, 84] }, { at: [27, 44], stand: [38, 60] }, { at: [50, 45], stand: [59, 64] }, { at: [73, 40], stand: [65, 47] }, { at: [84, 15], stand: [80, 29] },
+    { at: [24, 72], stand: [41, 84] }, { at: [27, 44], stand: [38, 60] }, { at: [50, 45], stand: [65, 60] }, { at: [73, 40], stand: [65, 47] }, { at: [84, 20], stand: [89, 45] },
   ],
   // path: üç dokunuşun yeri; son nokta gerçek ile hayal arasındaki göz bebeğinin merkezidir.
   live: {

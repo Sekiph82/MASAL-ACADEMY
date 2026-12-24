@@ -76,5 +76,9 @@ describe('Deyimler Ülkesi', () => {
     for (let seed = 1; seed <= 40; seed++) for (const li of [1, 2, 3, 4]) { const s = at(li, seed); if (R.cur(s).kind !== 'kur') continue; const c = R.cards(s), L = c.map((x: any) => x.idiom.length), g = c.findIndex((x: any) => x.ok); total++; if (L[g] === Math.max(...L)) longest++; if (L[g] === Math.min(...L)) shortest++; pos[g] = (pos[g] || 0) + 1; }
     expect(longest / total).toBeLessThan(.5); expect(shortest / total).toBeLessThan(.5); expect(Object.keys(pos).length).toBeGreaterThan(2);
   });
+  it('kanıt etiketi anlamın sözcüğünü tekrarlamaz (cevap sızmaz)', () => {
+    const stems = (x: string) => (x.toLocaleLowerCase('tr').match(/[a-zçğıöşü]{4,}/g) || []).map((w) => w.slice(0, 4));
+    for (const l of R.LEVELS.slice(3)) for (const k of l.tasks) { const t = R.TASKS[k], ban = stems(R.KESE[t.idiom]); for (const p of t.spots) expect(stems(p.tag).filter((w) => ban.includes(w)), `${k}: ${p.tag}`).toEqual([]); }
+  });
   it('kayıt geri yüklenir', () => { const s = until(at(2), (x) => x.step === 'build'), c = JSON.parse(JSON.stringify(s)); for (const id of R.solve(c)) act(c, id); expect(c.done).toBe(true); });
 });

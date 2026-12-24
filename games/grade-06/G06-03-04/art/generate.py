@@ -4,7 +4,7 @@
 import json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 here = Path(__file__).resolve().parent; home = Path.home(); runner = sys.argv[1]; only = set(sys.argv[2:])
-for name in ('1', '2', '5', '3', '4'):
+for name in ('1', '2', '5', '3', '4', '6'):
     man = json.loads((here / f'imagegen-{name}.json').read_text(encoding='utf-8'))
     for job in man['jobs']:
         out = here / 'drafts' / job['name']

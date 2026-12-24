@@ -311,7 +311,7 @@ window.IDIOM_CONTENT = {
       21,
       42
      ],
-     "tag": "iş bölüşen çocuklar",
+     "tag": "malzeme taşıyan çocuklar",
      "seen": "Biri tuğla, biri dal, biri kozalak getiriyor. Kimse tek başına çalışmıyor.",
      "stone": "Altıncı sınıflar",
      "proof": true
@@ -415,7 +415,7 @@ window.IDIOM_CONTENT = {
       70,
       48
      ],
-     "tag": "hayran izleyenler",
+     "tag": "elleri yanağında izleyenler",
      "seen": "Gözleri kocaman açılmış, hayran hayran bakıyorlar.",
      "stone": "izleyenlerin",
      "proof": true
@@ -425,7 +425,7 @@ window.IDIOM_CONTENT = {
       16,
       44
      ],
-     "tag": "düşünen rakip",
+     "tag": "karşıda oturan rakip",
      "seen": "Rakibi sıradaki hamlesini düşünüyor.",
      "stone": "rakibinin",
      "err": "E_KERNEL",
@@ -480,7 +480,7 @@ window.IDIOM_CONTENT = {
     "açık",
     "kalıyor."
    ],
-   "after": "Çeneler yere düşmemiş; herkes hayran kalmış.",
+   "after": "Ağızlara kelebek girmemiş; herkes hayran kalmış.",
    "sourcePhase": "case",
    "idiom": "ağzı açık kalmak",
    "kernel": "Fil’in hamlelerini izleyenler çok şaşırıp hayran kalıyor.",
@@ -501,7 +501,7 @@ window.IDIOM_CONTENT = {
       59,
       38
      ],
-     "tag": "kabuğu inceleyen program",
+     "tag": "büyüteçli program",
      "seen": "Program, kabuğun en küçük çizgisine bile tek tek bakıyor.",
      "stone": "Bu program",
      "proof": true
@@ -520,7 +520,7 @@ window.IDIOM_CONTENT = {
       80,
       49
      ],
-     "tag": "resim getiren konuklar",
+     "tag": "elinde resim olan konuklar",
      "seen": "Konuklar kendi yaptıkları deniz resmini getirmiş.",
      "stone": "Bu konuklar",
      "err": "E_KERNEL",
@@ -711,7 +711,7 @@ window.IDIOM_CONTENT = {
       30,
       44
      ],
-     "tag": "düşünen iki arkadaş",
+     "tag": "çenesini tutan iki arkadaş",
      "seen": "Arda ile Nehir çizimlerine bakıyor, uzun uzun düşünüyor.",
      "stone": "Arda ile Nehir",
      "proof": true
@@ -739,7 +739,7 @@ window.IDIOM_CONTENT = {
       84,
       58
      ],
-     "tag": "bekleyen kedi",
+     "tag": "patisini uzatan kedi",
      "seen": "Kedi Pamuk patisini uzatmış, mamasını bekliyor.",
      "stone": "Kedi Pamuk",
      "err": "E_KERNEL",
@@ -815,7 +815,7 @@ window.IDIOM_CONTENT = {
       85,
       38
      ],
-     "tag": "kalkmak üzere olan bayrak",
+     "tag": "bayraklı çocuk",
      "seen": "Bayrak kalkmak üzere, herkes nefesini tutmuş.",
      "stone": "çok az",
      "proof": true

@@ -40,9 +40,9 @@
  "hint.build.kur": "Kim, ne için? Sonra deyimi kartta yazdığı gibi, sözcüklerini değiştirmeden diz.",
  "hint.build.coz": "“{idiom}” ne demek: {meaning}. Deyimden kalan sözleri bırak, bu anlamı söyle.",
  "strip.message": "İleti: {text}", "strip.quote": "{who}: “{text}”",
- "found": "Bulduğun sözler", "found.empty": "Sahnede bulduğun sözler buraya gelir.",
+ "found": "Bulduğun sözler", "found.empty": "bekliyor", "listen.muted": "Dinlemek için önce sesi aç.",
  "sign.empty": "Taşlara dokun, sözün buraya dizilsin.",
  "send": "Kartı buraya ver", "check": "Panoya as", "back": "Taşı geri al", "next": "Sıradaki sahne", "map": "Haritaya dön",
- "spot": "Buraya bak", "proof": "Kanıt: {text}", "live": "Dokun", "card.flip": "arkası",
+ "spot": "Buraya bak", "proof": "Kanıt: {text}", "live": "Dokun", "card.flip": "arkasını oku",
  "book.title": "Söz Defteri", "book.empty": "Canlandırdığın sözler burada birikir.", "book.close": "Kapat", "book.flip": "Dokun: Harfi’nin gördüğü ve gerçekte olan"
 }

@@ -8,7 +8,7 @@
   let muted = params.has('mute'), music = false, paused = false, queued = false, saveTimer, bookOpen = false, peek = false, shown = {}, touched = false;
   const manifest = await fetch('assets/audio/audio-manifest.json').then((r) => r.json()).catch(() => ({ sounds: {} }));
   const audio = window.MasalAudio.create({ manifest, muted, captionEl: $('caption'), volumes: { music: .5 } });
-  const snd = (n, o) => { if (!paused && !params.has('fast')) audio.play(n, o); };
+  const snd = (n, o) => { if (!paused) audio.play(n, o); };
 
   function el(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; p.append(e); return e; }
   function btn(p, id, cls, txt, label) { const e = el(p, 'button', cls, txt); e.type = 'button'; if (id) e.dataset.gaAction = id; if (label) e.setAttribute('aria-label', label); return e; }
@@ -62,7 +62,7 @@
   }
   let anim = 0;
   function iris(to, center) {
-    if (holes.to === to) return; holes.to = to; if (center) [holes.cx, holes.cy] = center;
+    if (holes.to === to) return; holes.to = to; if (!to) pulse($('pic'), 'jolt'); if (center) [holes.cx, holes.cy] = center;
     cancelAnimationFrame(anim); const from = holes.big, t0 = performance.now();
     if (reduced) { holes.big = to; paint(); return; }
     const run = (now) => { const p = Math.min(1, Math.max(0, (now - t0) / 1050)), e = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2; holes.big = from + (to - from) * e; paint(); if (p < 1) anim = requestAnimationFrame(run); };
@@ -102,6 +102,8 @@
     }
   }
   for (let i = 0; i < 22; i++) { const s = el($('twinkle'), 'i'); at(s, [(i * 37 + 9) % 97, (i * 23 + 5) % 62]); s.style.animationDelay = -(i * .37) + 's'; }
+
+  if (!reduced) for (let i = 0; i < 9; i++) { const p = el($('air'), 'i'); p.style.left = (i * 41 + 6) % 100 + '%'; p.style.animationDelay = -(i * 2.3) + 's'; p.style.animationDuration = 13 + (i * 5) % 9 + 's'; p.style.scale = .7 + (i % 4) * .2; }
 
   // --- konuşma balonu
   function talk(S) {
@@ -144,7 +146,7 @@
     $('goal').textContent = goal(S); $('home').hidden = map; $('hintslot').hidden = !L.has('hint');
     $('glass').hidden = S.step !== 'done'; if (S.step !== 'done') peek = false; $('glass').setAttribute('aria-pressed', String(peek));
     const [who, pose, line, more] = talk(S), src = `${IMG}${who}-${pose}.webp`;
-    if (!$('who').src.endsWith(src)) { $('who').src = src; pulse($('who'), 'in'); } $('name').textContent = t('name.' + who);
+    if (!$('who').src.endsWith(src)) { $('who').src = src; pulse($('who'), 'in'); } $('who').classList.toggle('ben', map && who === 'harfi'); $('walker').src = `${IMG}harfi-${who === 'harfi' ? pose : 'selam'}.webp`; $('name').textContent = t('name.' + who);
     if (shown.line !== line) { shown.line = line; pulse($('bubble'), 'in'); }
     $('line').textContent = line; $('line').classList.toggle('long', (line + (more || []).join('')).length > 120); for (const m of more || []) el($('line'), 'span', '', m);
     $('bubble').classList.toggle('bad', !!S.msg?.bad);
@@ -172,7 +174,7 @@
   function strip(p, S, c) {
     const d = row(p, 'strip'), q = c.kind === 'coz';
     if (q) { d.append(`${c.who}: “`); const [a, b] = c.say.split(c.idiomText); d.append(a); el(d, 'mark', '', c.idiomText); d.append(b + '”'); } else d.textContent = t('strip.message', { text: c.kernel });
-    el(d, 'em', '', c.reader);
+    el(d, 'em', '', c.reader); if (d.textContent.length > 104) d.classList.add('long');
   }
   const cur0 = (S) => (R.cur(S).kind === 'coz' ? [50, 56] : [90, 54]); // merceğin ilk yeri: hayal resmini kapatmaz
   function drawScene(S, L, work) {
@@ -208,8 +210,9 @@
     if (S.step !== 'look') strip(work, S, c);
     if (S.step === 'look') {
       if (c.kind === 'coz') strip(work, S, c);
-      el(work, 'p', 'cap', t('found')); const r = row(work, 'stones'); if (!S.found.length) el(r, 'p', 'empty', t('found.empty'));
-      for (const i of S.found) el(r, 'span', 'stone still', c.spots[i].stone);
+      el(work, 'p', 'cap', t('found')); const r = row(work, 'stones');
+      for (const i of S.found) el(r, 'span', 'stone' + (i === S.found.at(-1) ? ' still' : ''), c.spots[i].stone);
+      for (let i = S.found.length; i < c.spots.length; i++) el(r, 'span', 'slot', '?').setAttribute('aria-label', t('found.empty'));
     }
     if (S.step === 'card') {
       const r = row(work, 'cards');
@@ -222,7 +225,7 @@
     if (S.step === 'live') { const r = row(work, 'dots'); for (let i = 0; i < R.TAPS; i++) el(r, 'i', i < S.live ? 'on' : ''); }
     if (S.step === 'build') {
       const list = R.stones(S), sign = row(work, 'sign'); if (!S.built.length) el(sign, 'p', 'empty', t('sign.empty'));
-      S.built.forEach((i, n) => { const last = n === S.built.length - 1 && L.has('back'), b = last ? btn(sign, 'back', 'stone', list[i].t, `${t('back')}: ${list[i].t}`) : el(sign, 'span', 'stone' + (n < R.fixed(S) ? ' fix' : ''), list[i].t); if (n === S.built.length - 1 && shown.built < S.built.length) b.classList.add('land'); });
+      S.built.forEach((i, n) => { const last = n === S.built.length - 1 && L.has('back'), b = last ? btn(sign, 'back', 'stone', list[i].t, `${t('back')}: ${list[i].t}`) : el(sign, 'span', 'stone' + (n < R.fixed(S) ? ' fix' : ''), list[i].t); if (list[i].t.length < 13) b.classList.add('kisa'); if (n === S.built.length - 1 && shown.built < S.built.length) b.classList.add('land'); });
       const ok = btn(sign, L.has('check') ? 'check' : null, 'go', t('check')); if (!L.has('check')) ok.setAttribute('aria-disabled', 'true');
       const r = row(work, 'stones'); list.forEach((x, i) => { if (L.has('stone-' + i)) btn(r, 'stone-' + i, 'stone', x.t); });
     }
@@ -249,7 +252,7 @@
 
   // --- sesli okuma, kayıt, köprü
   function speak() {
-    if (muted || !window.speechSynthesis) return; const S = K.S, bits = [$('line').textContent];
+    if (muted) { $('caption').textContent = t('listen.muted'); pulse($('mute'), 'call'); return; } if (!window.speechSynthesis) return; const S = K.S, bits = [$('line').textContent];
     if (S.step === 'hear') bits.push(R.cur(S).say); else if (S.step !== 'map') bits.push($('work').querySelector('.strip')?.textContent || ''); if (S.step === 'card' && S.sel !== null) { const c = R.cards(S)[S.sel]; bits.push(c.idiom + ': ' + R.KESE[c.idiom]); }
     const u = new SpeechSynthesisUtterance(bits.join('. ')); u.lang = 'tr-TR'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u);
   }

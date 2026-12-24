@@ -1,0 +1,16 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-04/art/drafts",
+ "max_jobs": 20,
+ "jobs": [
+  {
+   "name": "sahnelik.png",
+   "prompt": "Premium hand-painted storybook illustration for a tablet adventure game, gouache with subtle cut-paper texture and soft brush grain, no outlines, warm afternoon key light from the upper left, cool violet shadows. Harmonious palette: cream, terracotta, turquoise, saffron yellow, deep plum. A small Anatolian-inspired town hosting a school invention fair: arched doors, terracotta tiled roofs, kilim awnings, strings of lanterns. Characters are stylised 11-12 year old school children in trousers and plain colourful tops, with expressive faces, elegant shapes, not babyish. Redraw six props from the first attached picture larger, same design, same faces, same painting technique. Prop sheet, 1536x1024, exactly six separate objects in two rows of three, equal size cells, each object fills most of its cell but stays clear of its neighbours. Pure flat magenta background #FF00FF everywhere, no shadows on the background, generous empty magenta space between the figures, nothing touches or overlaps. No magenta or pink reflections on the objects, no soft shadows on the background. Row one: 1 a clothesline between two short wooden posts with white flour spread on it like cloth and a smiling flour sack with a wooden spoon; 2 an open turquoise door in a piece of stone wall with a bright path behind it; 3 a trail of three glowing golden footprints. Row two: 4 a smiling little stone statue marching on the spot on a round mossy stone; 5 a wooden coat hook board with one big soft smiling cartoon ear hanging on it; 6 a smiling cloud and a smiling glass of water sitting face to face on two little chairs, chatting. Absolutely no text, letters, numbers, logos, flags, watermarks, UI elements, frames, weapons, blood or frightening imagery.",
+   "references": [
+    "games/grade-06/G06-03-04/art/drafts/nesneler.png",
+    "games/grade-06/G06-03-04/art/drafts/s001.png"
+   ]
+  }
+ ]
+}
