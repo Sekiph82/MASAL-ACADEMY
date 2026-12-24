@@ -6,8 +6,8 @@
   'use strict';
   const FILL = 14, MAX = 18; // kasa dolu başlar; dolunca yeni meyve atılamaz (yenilgi yok)
   const LEVELS = [
-    { id: 'G06-01-09-L01', phase: 'model', cards: 2, help: 2, kinds: ['d', 'z', 'f'], n: 2, need: 0, slips: 5, fixed: true, pool: [[400, 'd'], [60, 'f'], [200, 'd'], [80, 'f'], [600, 'd'], [120, 'f']] },
-    { id: 'G06-01-09-L02', phase: 'guided', cards: 1, help: 1, kinds: ['d', 'z', 'f', 'w'], n: 3, need: 0, slips: 5, dials: true, fixed: true, pool: [[800, 'w'], [500, 'h'], [120, 'f'], [240, 'w'], [40, 'f'], [360, 'h'], [1200, 'w'], [60, 'f']] },
+    { id: 'G06-01-09-L01', phase: 'model', cards: 2, help: 2, kinds: ['d', 'z', 'f'], rungs: [1, 1, 2], distinct: true, n: 2, need: 0, slips: 5, fixed: true, pool: [[400, 'd'], [60, 'f'], [200, 'd'], [80, 'f'], [600, 'd'], [120, 'f']] },
+    { id: 'G06-01-09-L02', phase: 'guided', cards: 1, help: 1, kinds: ['d', 'z', 'f', 'w'], rungs: [1, 1, 2, 4], n: 3, need: 0, slips: 5, dials: true, fixed: true, pool: [[800, 'w'], [400, 'h'], [120, 'f'], [240, 'w'], [40, 'f'], [360, 'h'], [1200, 'w'], [640, 'd']] },
     { id: 'G06-01-09-L03', phase: 'independent', cards: 1, help: 0, kinds: ['d', 'z', 'f', 'w'], basket: true, line: true, n: 4, need: 3, slips: 2 },
     { id: 'G06-01-09-L04', phase: 'transfer', cards: 1, help: 0, kinds: ['d', 'z', 'f', 'w'], basket: true, tally: true, n: 4, need: 3, slips: 2 },
   ];
@@ -23,6 +23,17 @@
     { v: 72, k: 'f', sol: [70, 2], extra: [7, 20, 6, 80, 15, 8, 200, 4, 90, 100] },
     { v: 1006, k: 'z', sol: [1000, 6], extra: [100, 60, 40, 30, 350, 400, 7, 70, 45, 2] },
     { v: 830, k: 'w', sol: [800, 30], extra: [80, 300, 60, 14, 350, 1000, 6, 8, 45, 7] },
+    // Basamak devirli sepetler: on yüzde birlik bir onda birlik eder (10/100 = 1/10).
+    { v: 100, k: 'f', sol: [60, 40], extra: [6, 4, 600, 400, 1000, 10, 5, 7, 200, 300] },
+    { v: 1000, k: 'd', sol: [600, 400], extra: [60, 40, 100, 20, 30, 5, 7, 9, 90, 45] },
+    { v: 10, k: 'd', sol: [6, 4], extra: [60, 40, 100, 1, 20, 30, 7, 200, 300, 90] },
+    { v: 300, k: 'w', sol: [250, 50], extra: [25, 5, 500, 30, 7, 200, 9, 90, 800, 600] },
+    { v: 420, k: 'd', sol: [350, 70], extra: [35, 7, 700, 42, 20, 30, 200, 9, 90, 800] },
+    { v: 1100, k: 'd', sol: [700, 400], extra: [70, 40, 110, 20, 30, 5, 7, 9, 90, 45] },
+    { v: 500, k: 'f', sol: [380, 120], extra: [38, 12, 1200, 50, 30, 5, 7, 200, 9, 800] },
+    { v: 1050, k: 'd', sol: [980, 70], extra: [98, 7, 700, 105, 20, 30, 5, 200, 9, 600] },
+    { v: 201, k: 'd', sol: [195, 6], extra: [1950, 60, 20, 30, 5, 7, 200, 300, 9, 45] },
+    { v: 800, k: 'd', sol: [450, 350], extra: [45, 35, 80, 20, 30, 5, 7, 9, 90, 15] },
   ];
   // Vitrin dizileri: her dizide aynı rakamlar başka basamaklarda durur; yazılışlar karışıktır.
   const LINES = [
@@ -35,6 +46,8 @@
     [[900, 'w'], [99, 'd'], [909, 'f'], [9, 'd'], [990, 'z']],
     [[600, 'f'], [66, 'd'], [606, 'd'], [660, 'w'], [6, 'f']],
   ];
+  // Bir sepetin doğru çözümünde herhangi bir basamağın toplamı 10'u geçiyor mu (devir var mı)?
+  const carries = (b) => [1, 10, 100].some((m) => b.sol.reduce((n, w) => n + (Math.floor(w / m) % 10), 0) >= 10);
   const INDEP = new Set(['independent', 'transfer']);
   const ERROR_TO_LEVEL = { E_PLACE: 'G06-01-09-L01', E_OTHER: 'G06-01-09-L01', E_PART: 'G06-01-09-L02', E_SUM: 'G06-01-09-L04', E_ORDER: 'G06-01-09-L01' };
 
@@ -86,9 +99,10 @@
     const lv = level(s), o = order(s);
     let ks = lv.kinds.filter((k) => fits(t, k) && (k !== 'w' || (t < 1000 && t % 10 === 0)));
     if (o && ks.length > 1) ks = ks.filter((k) => write(t, k) !== write(o.v, o.k));
-    const used = new Set(s.items.filter((x) => x.t === t).map((x) => write(t, x.k)));
+    const used = new Set([...s.items, ...(s.next ? [s.next] : [])].filter((x) => x.t === t).map((x) => write(t, x.k)));
     const fresh = ks.filter((k) => !used.has(write(t, k)));
-    const list = fresh.length ? fresh : ks.length ? ks : ['d'];
+    // Model bölümde yazılış tükenirse sözle okunuş da kullanılır: her ağırlığın en az üç ayrı görünüşü olur.
+    const list = fresh.length ? fresh : lv.distinct && t < 1000 && !used.has(words(t)) && (!o || words(t) !== write(o.v, o.k)) ? ['w'] : ks.length ? ks : ['d'];
     return list[roll(s, list.length)];
   }
   // Cins (sp) ve boy (sz) ağırlıktan tamamen bağımsızdır: ikisi de ayrı kura.
@@ -100,26 +114,33 @@
   }
   // Tahterevalli ikizi: aynı rakam, başka basamak (0,3 ↔ 0,03).
   const twin = (w) => (w % 10 === 0 && w / 10 >= 5 ? w / 10 : w * 10);
-  // Kasadaki üç aile (biri sipariş, ikisi çeldirici): her biri çeyrek, çeyrek, yarım. Üçü birbirine karışmaz.
+  // Kasadaki üç aile (biri sipariş, ikisi çeldirici). Aile: birim u ve basamaklar (L1: u, u, 2u; L2: u, u, 2u, 4u).
+  // Sipariş ailesinin birimi sipariş/çeyrek ya da sipariş/sekizdir. Üçü birbirine karışmaz.
+  const unit = (s) => order(s).v / (2 * level(s).rungs[level(s).rungs.length - 1]);
   function families(s, v) {
-    const out = [v / 4], taken = new Set([v / 4, v / 2, v]);
-    const list = shuffle(s, [twin(v / 4), 15, 35, 45, 55, 5, 65, 25, 85]);
-    for (const u of list) {
+    const r = level(s).rungs, u0 = v / (2 * r[r.length - 1]), members = (u) => r.map((m) => u * m);
+    const out = [u0], taken = new Set([...members(u0), v]);
+    for (const u of shuffle(s, [twin(u0), 5, 15, 25, 35, 45, 55, 65, 85, 7, 9])) {
       if (out.length === 3) break;
-      if (taken.has(u) || taken.has(2 * u)) continue;
-      out.push(u); taken.add(u); taken.add(2 * u);
+      if (members(u).some((w) => taken.has(w))) continue;
+      out.push(u); members(u).forEach((w) => taken.add(w));
     }
     return out;
   }
+  const family = (s, u) => level(s).rungs.map((m) => u * m);
   // Aileleri tamamlayan karışık meyveler: hiçbiri bir ailenin ağırlığında değildir.
-  const fillers = (v, fam) => [twin(v / 4), twin(v / 2), twin(v), 30, 70, 7, 35, 350, 3, 9, 600].filter((w, i, l) => w !== v && l.indexOf(w) === i && !fam.some((u) => w === u || w === 2 * u));
-  const pool = (s) => [...s.families.flatMap((u) => [u, u, 2 * u]), ...fillers(order(s).v, s.families)];
+  const fillers = (s, v) => [twin(v / 4), twin(v / 2), twin(v), 30, 70, 7, 35, 350, 3, 9, 600].filter((w, i, l) => w !== v && l.indexOf(w) === i && !s.families.some((u) => family(s, u).includes(w)));
+  const pool = (s) => [...s.families.flatMap((u) => family(s, u)), ...fillers(s, order(s).v)];
 
   // Manavın elindeki ve sıradaki meyve: kasadaki ağırlıklardan rastgele biri; sipariş ailesi ötekilerden sık gelmez.
   function nextFruit(s) {
     const list = pool(s);
-    return looks(s, list[roll(s, list.length)]);
+    let n = looks(s, list[roll(s, list.length)]);
+    // Model bölümde aynı yazılışlı iki meyve olmaz: eş, görüntüden değil değerden bulunur.
+    for (let i = 0; level(s).distinct && i < 30 && shownText(s, write(n.t, n.k)); i++) n = looks(s, list[roll(s, list.length)]);
+    return n;
   }
+  const shownText = (s, text) => s.items.some((x) => write(x.t, x.k) === text) || (!!s.next && write(s.next.t, s.next.k) === text);
   function deal(s) {
     const v = order(s).v;
     let n = s.next;
@@ -132,11 +153,15 @@
   function stock(s) {
     const v = order(s).v;
     s.items = []; s.next = null; s.families = families(s, v);
-    const list = s.families.flatMap((u) => [u, u, 2 * u]), rest = shuffle(s, fillers(v, s.families));
-    for (let i = 0; list.length < FILL; i++) list.push(rest[i % rest.length]);
+    const list = s.families.flatMap((u) => family(s, u)), rest = shuffle(s, fillers(s, v));
     for (const t of shuffle(s, list)) make(s, t);
+    for (let i = 0; s.items.length < FILL && i < 60; i++) {
+      const x = { id: s.nextId, ...looks(s, rest[i % rest.length]) };
+      if (level(s).distinct && shownText(s, write(x.t, x.k))) continue;
+      s.nextId += 1; s.items.push(x);
+    }
     s.deck = roll(s, 1000000000);
-    const q = shuffle(s, s.items.filter((x) => x.t === v / 4)), c = s.items.find((x) => x.t === v / 2);
+    const u = unit(s), q = shuffle(s, s.items.filter((x) => x.t === u)), c = s.items.find((x) => x.t === 2 * u);
     s.plan = { a: q[0].id, b: q[1].id, c: c.id };
     deal(s);
   }
@@ -145,16 +170,29 @@
     const p = s.plan;
     return s.li === 0 && s.ti === 0 && !s.tries && s.step === 'play' && p && item(s, p.a) && item(s, p.b) && item(s, p.c) ? [p.a, p.b] : null;
   }
+  function think(s) {
+    if (s.step !== 'play' || (s.li === 1 && !s.armed)) return null;
+    const v = write(order(s).v, order(s).k) + (order(s).k === 'w' ? ' kilo' : ' kg');
+    if (s.li === 0 && (s.ti > 0 || s.tries > 0)) return { key: 'goal.think.full', v };
+    return s.li === 1 && (s.ti === 0 || s.hinted) ? { key: 'goal.think.short', v } : null;
+  }
   // Alt şeritteki cümle. Yanlışın açıklaması her şeyden önce gelir ve ekranda kalır.
   function message(s) {
     if (s.note) return { key: 'goal.wrong.' + (s.note.again ? 'again' : s.note.type), cls: 'bad' };
+    if (s.said) return { key: 'goal.said.' + (s.said.ok ? 'ok' : 'no'), v: dec(s.said.t), cls: s.said.ok ? 'good' : 'bad' };
+    if (s.lit) return { key: 'goal.lantern', cls: 'good' };
+    // Yeni müşteri gelince teşekkürün yerine manavın düşüncesi görünür (teşekkürü müşterinin sevinci anlatır).
+    if (s.praise?.type === 'serve' && think(s)) return think(s);
     if (s.praise) return { key: s.praise.type === 'serve' ? 'thanks' : 'goal.good.' + s.praise.type, cls: 'good' };
+    if (s.step === 'basket' && s.full) return { key: 'goal.trayfull' };
     if (s.step === 'basket') return { key: level(s).line ? (order(s).down ? 'goal.line.down' : 'goal.line.up') : !s.scale.length ? 'goal.basket' : s.armed ? 'goal.bell' : 'goal.tally' };
     if (s.step === 'play') {
       if (s.full) return { key: 'goal.full' };
       if (guide(s)) return { key: s.sel === null ? 'goal.chain1' : 'goal.chain2' };
       if (level(s).dials && !s.armed) return { key: 'goal.dial' };
       if (s.sel !== null) return { key: s.hint || level(s).help === 2 ? 'goal.partner.help' : 'goal.partner' };
+      // Manav ilk kılavuzlu müşteriden sonra sesli düşünür; yardım azalır: L1'de tam, L2'nin ilk müşterisinde kısa, sonra yok.
+      if (think(s)) return think(s);
       return { key: s.li === 0 && !s.right ? 'goal.first' : 'goal.play' };
     }
     return { key: s.step === 'end' ? 'goal.end' : s.li0 ? 'goal.lesson2' : 'goal.lesson' };
@@ -227,6 +265,10 @@
     if (!c.length) c = list.filter((o) => !s.asked.includes(o.v) && !ready(o));
     if (!c.length) c = list.filter((o) => o.v !== order(s)?.v && !ready(o));
     if (!c.length) c = list.filter((o) => o.v !== order(s)?.v);
+    if (lv.tally) { // 2. ve 4. sepet basamak devri ister
+      const want = s.asked.length % 2 === 1, f = c.filter((o) => carries(BASKETS.find((b) => b.v === o.v)) === want);
+      if (f.length) c = f;
+    }
     const o = { ...(lv.fixed && s.visits[lv.id] === 1 ? c[0] : c[roll(s, c.length)]) };
     if (lv.line) o.down = roll(s, 2) === 1; // ağırdan hafife mi
     s.asked.push(o.v);
@@ -236,18 +278,18 @@
   function begin(s, li) {
     const lv = LEVELS[li];
     s.li = li; s.visits[lv.id] = (s.visits[lv.id] || 0) + 1; s.rolls = 0;
-    Object.assign(s, { tasks: [], asked: [], ti: 0, tries: 0, li0: 0, step: 'lesson', items: [], next: null, scale: [], sel: null, born: null, links: [], plan: null, bounces: 0, dial: [0, 0, 0, 0], armed: false, full: false, families: [], deck: 0, note: null, praise: null, last: null, hint: 0, hinted: false, missed: false, clean: 0, right: 0, indep: 0, wrong: [], result: null });
+    Object.assign(s, { tasks: [], asked: [], ti: 0, tries: 0, li0: 0, step: 'lesson', items: [], next: null, scale: [], sel: null, born: null, links: [], plan: null, bounces: 0, dial: [0, 0, 0, 0], armed: false, full: false, families: [], merges: 0, quiz: null, said: null, lit: false, lanterns: 0, deck: 0, note: null, praise: null, last: null, hint: 0, hinted: false, missed: false, clean: 0, right: 0, indep: 0, wrong: [], result: null });
     open(s); s.step = 'lesson';
     ev(s, 'level_started', { phase: lv.phase });
   }
   function open(s) {
-    s.sel = null; s.born = null; s.links = []; s.hint = 0; s.hinted = false; s.missed = false; s.bounces = 0; s.dial = [0, 0, 0, 0]; s.armed = false;
+    s.sel = null; s.born = null; s.links = []; s.quiz = null; s.hint = 0; s.hinted = false; s.missed = false; s.bounces = 0; s.dial = [0, 0, 0, 0]; s.armed = false;
     s.tasks[s.ti] = pickOrder(s);
     if (level(s).basket) { s.step = 'basket'; basket(s); } else { s.step = 'play'; stock(s); }
   }
   // Yanlış tartı ya da yanlış sepet: müşteri fikrini değiştirir, başka bir ağırlık ister.
   function reorder(s) {
-    s.tries += 1; s.born = null; s.links = []; s.bounces = 0; s.dial = [0, 0, 0, 0]; s.armed = false; s.sel = null;
+    s.tries += 1; s.born = null; s.links = []; s.quiz = null; s.bounces = 0; s.dial = [0, 0, 0, 0]; s.armed = false; s.sel = null;
     s.tasks[s.ti] = pickOrder(s);
     if (level(s).basket) basket(s); else stock(s);
   }
@@ -271,6 +313,7 @@
       if (s.sel !== null && (!level(s).dials || s.armed)) ids.push('scale');
       if (level(s).dials && !s.armed) { for (let i = 0; i < 4; i++) ids.push('up-' + i, 'down-' + i); ids.push('arm'); }
       for (const x of chainable(s)) ids.push('chain-' + x.id);
+      if (s.quiz) s.quiz.options.forEach((_, i) => ids.push('say-' + i));
     }
     if (s.step === 'basket') {
       for (const x of s.items) ids.push('f-' + x.id);
@@ -288,8 +331,9 @@
   // Yanlışın türü: aynı rakamlar başka basamakta mı, yoksa başka bir ağırlık mı?
   const total = (s) => s.scale.reduce((n, id) => n + item(s, id).t, 0);
   const shifted = (a, b) => a !== b && [10, 100, 1000].some((m) => a * m === b || b * m === a);
+  const TRAY = 5; // tepside en çok beş meyve: etiketler üst üste binmez
   const judgeMerge = (a, b) => (a === b ? null : shifted(a, b) ? 'E_PLACE' : 'E_OTHER');
-  const judgeScale = (t, v) => (t === v ? null : shifted(t, v) ? 'E_PLACE' : t === v / 2 || t === v / 4 ? 'E_PART' : 'E_OTHER');
+  const judgeScale = (t, v) => (t === v ? null : shifted(t, v) ? 'E_PLACE' : t === v / 2 || t === v / 4 || t === v / 8 ? 'E_PART' : 'E_OTHER');
   function judgeBasket(s) {
     const o = order(s), sol = BASKETS.find((b) => b.v === o.v).sol, on = s.scale.map((id) => item(s, id).t);
     if (on.reduce((a, b) => a + b, 0) === o.v) return null;
@@ -339,6 +383,18 @@
     s.last = { type: 'merge', ids: [a.id, b.id], at: at.id, born: x.id, chain: s.links.length - 1 };
     s.praise = { type: s.links.length > 1 ? 'chain' : 'merge', links: s.links.slice() };
   }
+  // Zincir bitince: üçlü zincir pazara fener asar; arada bir (iki birleşimde bir) yeni meyvenin ağırlığı sorulur.
+  // Soru hiçbir şeyi kilitlemez: başka bir yere dokunmak soruyu kapatır. Sipariş ağırlığı doğunca sorulmaz.
+  function settle(s) {
+    if (chainable(s).length) return;
+    if (level(s).rungs?.length === 4 && s.links.length === 3) { s.lanterns += 1; s.lit = true; }
+    const last = s.links[s.links.length - 1];
+    if (last.t === order(s).v) return;
+    s.merges += 1;
+    if (s.merges % 2 !== 1) return;
+    const wrong = [last.t * 10, last.t / 10, last.a.t].filter((w, i, l) => Number.isInteger(w) && w !== last.t && l.indexOf(w) === i).slice(0, 2);
+    s.quiz = { t: last.t, a: last.a, b: last.b, options: shuffle(s, [last.t, ...wrong]) };
+  }
   function merge(s, a, b) {
     const err = judgeMerge(a.t, b.t);
     attempt(s, 'merge', err, `${a.t}+${b.t}`);
@@ -353,6 +409,7 @@
     s.links = [];
     melt(s, a, b, b.held ? a : b);
     if (usedHeld) deal(s);
+    settle(s);
   }
 
   function apply(s, act) {
@@ -362,9 +419,13 @@
     if (id.startsWith('chain-')) {
       const x = chainable(s).find((y) => y.id === n); if (!x) return;
       const b = item(s, s.born);
-      melt(s, b, x, x); return;
+      melt(s, b, x, x); settle(s); return;
     }
-    s.born = null; s.praise = null;
+    if (id.startsWith('say-')) {
+      const q = s.quiz; if (!q) return;
+      s.said = { ok: q.options[n] === q.t, t: q.t }; s.quiz = null; return;
+    }
+    s.born = null; s.praise = null; s.quiz = null; s.said = null; s.lit = false;
     if (id !== 'hint') s.note = null;
     if (id === 'learn') { s.li0 += 1; if (s.li0 >= level(s).cards) s.step = level(s).basket ? 'basket' : 'play'; return; }
     if (id === 'hint') { s.hint = 1; s.hinted = true; ev(s, 'hint_used', { taskId: taskId(s), hintLevel: 1 }); return; }
@@ -422,7 +483,10 @@
     }
     if (id.startsWith('f-')) {
       const x = item(s, n); if (!x) return;
-      if (s.step === 'basket') { s.scale = s.scale.includes(n) ? s.scale.filter((i) => i !== n) : [...s.scale, n]; s.armed = false; return; }
+      if (s.step === 'basket') {
+        if (!level(s).line && !s.scale.includes(n) && s.scale.length >= TRAY) { s.full = true; return; }
+        s.scale = s.scale.includes(n) ? s.scale.filter((i) => i !== n) : [...s.scale, n]; s.armed = false; return;
+      }
       if (s.sel === null) s.sel = n;
       else if (s.sel === n) s.sel = null;
       else merge(s, item(s, s.sel), x);
@@ -463,8 +527,8 @@
     const done = s.items.find((x) => x.t === v);
     if (done) return sel?.id === done.id ? 'scale' : 'f-' + (sel ? sel.id : done.id);
     const p = s.plan, a = p && item(s, p.a), b = p && item(s, p.b);
-    if (a && b && !a.held && !b.held && a.t === b.t && a.t === v / 4) return 'f-' + (!sel ? a.id : sel.id === a.id ? b.id : sel.id);
-    for (const w of [v / 2, v / 4]) {
+    if (a && b && !a.held && !b.held && a.t === b.t && a.t === unit(s)) return 'f-' + (!sel ? a.id : sel.id === a.id ? b.id : sel.id);
+    for (const w of [v / 2, v / 4, v / 8]) {
       const two = s.items.filter((x) => x.t === w);
       if (two.length < 2) continue;
       if (!sel) return 'f-' + two[0].id;
@@ -480,7 +544,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, BASKETS, LINES, total, dialValue, judgeLine, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, shelf, land, say, dec, write, words, fraction, digits, den, fits, twin,
+    LEVELS, BASKETS, LINES, TRAY, carries, family, total, dialValue, judgeLine, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, shelf, land, say, dec, write, words, fraction, digits, den, fits, twin,
     init, actions, apply, level, order, item, held, expected, solve, judgeMerge, judgeScale, judgeBasket, taskId,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.ti / level(s).n)) / LEVELS.length)),

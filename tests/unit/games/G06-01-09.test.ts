@@ -178,6 +178,7 @@ describe('Süpermarket: kurallar', () => {
       step(s, 'f-' + a.id); step(s, 'f-' + b.id);
       const born = s.items.find((x: any) => x.id === s.born);
       expect(born.t).toBe(v / 2);
+      expect(s.lanterns).toBe(0);
       const partners = R.actions(s).filter((x: any) => x.id.startsWith('chain-')).map((x: any) => s.items.find((y: any) => 'chain-' + y.id === x.id));
       expect(partners.length).toBeGreaterThan(0);
       for (const p of partners) { expect(p.t).toBe(born.t); expect(p.held).toBeFalsy(); }
@@ -235,14 +236,17 @@ describe('Süpermarket: kurallar', () => {
   it('her kasada siparişi ve iki çeldiriciyi kuran üç aile aynı biçimdedir (bölüm başına 300 kasa)', () => {
     for (const li of [0, 1]) for (const s of decks(li, 300)) {
       const v = R.order(s).v, [a, b, c] = ['a', 'b', 'c'].map((k) => s.items.find((x: any) => x.id === s.plan?.[k]));
-      expect([a?.t, b?.t, c?.t]).toEqual([v / 4, v / 4, v / 2]);
+      const rungs: number[] = R.LEVELS[li].rungs, u0 = v / (2 * rungs.at(-1)!);
+      expect([a?.t, b?.t, c?.t]).toEqual([u0, u0, 2 * u0]);
       const crate = s.items.filter((x: any) => !x.held), n = (w: number) => crate.filter((x: any) => x.t === w).length;
-      expect(s.families).toHaveLength(3); expect(s.families[0]).toBe(v / 4);
-      const weights = s.families.flatMap((u: number) => [u, 2 * u]);
-      expect(new Set(weights).size).toBe(6);
-      for (const u of s.families) expect([n(u), n(2 * u)], `${v} ${u}`).toEqual([2, 1]);
-      const t = JSON.parse(JSON.stringify(s)); step(t, 'f-' + a.id); step(t, 'f-' + b.id); step(t, 'chain-' + c.id);
+      expect(s.families).toHaveLength(3); expect(s.families[0]).toBe(u0);
+      const weights = s.families.flatMap((u: number) => [...new Set(R.family(s, u))]);
+      expect(new Set(weights).size).toBe(3 * new Set(rungs).size);
+      for (const u of s.families) for (const m of new Set(rungs)) expect(n(u * m), `${v} ${u * m}`).toBe(rungs.filter((x) => x === m).length);
+      const t = JSON.parse(JSON.stringify(s)); step(t, 'f-' + a.id); step(t, 'f-' + b.id);
+      while (R.chainable(t).length) step(t, 'chain-' + R.chainable(t)[0].id);
       expect(t.items.some((x: any) => x.t === v)).toBe(true);
+      expect(t.links).toHaveLength(li === 1 ? 3 : 2);
     }
   });
   it('yer, yükseklik, kenar, boy ve cins zincir parçasını ele vermez (bölüm başına 300 kasa)', () => {
@@ -271,7 +275,7 @@ describe('Süpermarket: kurallar', () => {
         const s = solo(R.init(seed), li);
         for (let i = 0; i < tosses; i++) { step(s, 'crate'); if (s.full) refused++; }
         const crate = s.items.filter((x: any) => !x.held); most = Math.max(most, crate.length); fruit += crate.length;
-        const share = (u: number) => crate.filter((x: any) => x.t === u || x.t === 2 * u).length;
+        const share = (u: number) => crate.filter((x: any) => R.family(s, u).includes(x.t)).length;
         own += share(s.families[0]); other += (share(s.families[1]) + share(s.families[2])) / 2;
         expect(crate.filter((x: any) => x.t === R.order(s).v)).toEqual([]);
         if (seed <= 100) { for (let i = 0; i < 300 && s.ti === 0; i++) step(s, R.expected(s)); expect(s.ti).toBe(1); } // sipariş hâlâ çözülür
@@ -349,6 +353,86 @@ describe('Süpermarket: kurallar', () => {
         step(s, 'again'); while (s.step === 'lesson') step(s, 'learn');
       }
       for (let k = 1; k < runs.length; k++) for (const v of runs[k]!) expect(runs[k - 1], `${seed}/${li} ${runs.join(' | ')}`).not.toContain(v);
+    }
+  });
+  it('akşam pazarının 2. ve 4. sepeti basamak devri ister; her yeni sepetin tek çözümü vardır', () => {
+    expect(R.BASKETS.filter((b: any) => R.carries(b)).length).toBeGreaterThanOrEqual(10);
+    for (const b of R.BASKETS) if (R.carries(b)) expect(b.sol.reduce((x: number, y: number) => x + y, 0)).toBe(b.v);
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 3), seen: boolean[] = [];
+      while (s.step !== 'end') { seen[s.ti] = R.carries(R.BASKETS.find((b: any) => b.v === R.order(s).v)); step(s, R.expected(s)); }
+      expect(seen, String(seed)).toEqual([false, true, false, true]);
+    }
+  });
+  it('yanlış sepette ağır mı hafif mi olduğu toplamdan bellidir ve sipariş yenilenir', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 3), v = R.order(s).v;
+      step(s, 'f-' + s.items[0].id);
+      for (let i = 0; i < 40 && !s.armed; i++) step(s, R.total(s) === 0 ? 'arm' : R.actions(s).some((a: any) => a.id === 'arm') ? (() => { const t = R.total(s), d = [Math.floor(t / 1000), Math.floor(t / 100) % 10, Math.floor(t / 10) % 10, t % 10], k = d.findIndex((x, j) => x !== s.dial[j]); return k < 0 ? 'arm' : 'up-' + k; })() : 'arm');
+      step(s, 'bell');
+      expect(s.note.type).toBe('sum'); expect(s.note.total).not.toBe(v); expect(R.order(s).v).not.toBe(v);
+    }
+  });
+  it('tepsi en çok beş meyve alır; altıncısı nazikçe geri çevrilir', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 3);
+      for (const x of s.items.slice(0, 8)) step(s, 'f-' + x.id);
+      expect(s.scale).toHaveLength(R.TRAY); expect(R.message(s).key).toBe('goal.trayfull');
+      step(s, 'f-' + s.scale[0]); expect(s.scale).toHaveLength(R.TRAY - 1);
+    }
+  });
+  it('model bölümde aynı yazılışlı iki meyve hiç bulunmaz; yalnız görüntüsü aynı olanları eşleyen %2’den az geçer (1000 tohum)', () => {
+    let pass = 0, sold = 0, checked = 0;
+    for (let seed = 1; seed <= 1000; seed++) {
+      const s = solo(R.init(seed), 0), r = rng(seed * 31 + 7);
+      for (let i = 0; i < 400 && s.step !== 'end'; i++) {
+        const texts = s.items.filter((x: any) => !x.held).map((x: any) => R.write(x.t, x.k));
+        const pairs: any[] = [];
+        for (const a of s.items) for (const b of s.items) if (a.id < b.id && R.write(a.t, a.k) === R.write(b.t, b.k)) pairs.push([a, b]);
+        if (seed <= 300) { checked++; if (s.born === null) expect(new Set(texts).size, `${seed}: ${texts.join(' ')}`).toBe(texts.length); }
+        if (!pairs.length) { if (R.actions(s).some((a: any) => a.id === 'crate') && s.items.filter((x: any) => !x.held).length < R.MAX) { step(s, 'crate'); continue; } break; }
+        const [a, b] = pairs[Math.floor(r() * pairs.length)];
+        if (s.sel !== null) step(s, 'f-' + s.sel);
+        step(s, 'f-' + a.id); const born = s.nextId; step(s, 'f-' + b.id);
+        const made = s.items.find((x: any) => x.id === born);
+        if (made) { step(s, 'f-' + made.id); step(s, 'scale'); }
+      }
+      sold += s.right; if (s.step === 'end' && s.result.pass) pass++;
+    }
+    console.log(`aynı yazılışı eşleyen: geçti ${pass}/1000, satış ${sold}, denetlenen kasa ${checked}`);
+    expect(pass).toBeLessThan(20);
+  });
+  it('arada sorulan toplam hiçbir şeyi kilitlemez: doğru etiket seçilebilir ya da boş verilir', () => {
+    let asked = 0;
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 0);
+      // Önce bir çeldirici aileyi birleştirir (sipariş ağırlığı doğmaz), sonra doğru oynar.
+      const two = s.items.filter((x: any) => x.t === s.families[1] && !x.held).slice(0, 2); step(s, 'f-' + two[0].id); step(s, 'f-' + two[1].id);
+      while (R.chainable(s).length) step(s, 'chain-' + R.chainable(s)[0].id);
+      for (let i = 0; i < 100 && s.step !== 'end'; i++) {
+        if (s.quiz) {
+          asked++; const q = s.quiz; expect(q.options).toContain(q.t); expect(q.t).not.toBe(R.order(s).v);
+          const t = JSON.parse(JSON.stringify(s)); step(t, 'say-' + q.options.indexOf(q.t)); expect(t.said.ok).toBe(true); expect(t.right).toBe(s.right);
+          expect(R.actions(s).map((a: any) => a.id)).toContain(R.expected(s));
+        }
+        step(s, R.expected(s));
+      }
+      expect(s.step).toBe('end');
+    }
+    expect(asked).toBeGreaterThan(50);
+  });
+  it('manav ilk müşteriden sonra sondan başa düşünür, yarısını söylemez; yardım azalır', () => {
+    const s = solo(R.init(4), 0); expect(R.message(s).key).toBe('goal.chain1');
+    while (s.ti === 0) step(s, R.expected(s));
+    const m = R.message(s); expect(m.key).toBe('goal.think.full'); expect(m.v).toContain(R.write(R.order(s).v, R.order(s).k));
+    const g = solo(R.init(4), 1); setDials(g); expect(R.message(g).key).toBe('goal.think.short');
+    while (g.ti === 0) step(g, R.expected(g)); setDials(g); expect(R.message(g).key).not.toMatch(/think/);
+  });
+  it('2. bölümde üçlü zincir pazara fener asar', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 1); setDials(s);
+      step(s, 'f-' + s.plan.a); step(s, 'f-' + s.plan.b); while (R.chainable(s).length) step(s, 'chain-' + R.chainable(s)[0].id);
+      expect(s.links).toHaveLength(3); expect(s.lanterns).toBe(1); expect(R.message(s).key).toBe('goal.lantern');
     }
   });
   it('akşam pazarında terazi, toplamı çocuk yazmadan göstermez ve zil çalınmaz', () => {
