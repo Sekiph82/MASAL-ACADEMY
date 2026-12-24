@@ -58,7 +58,7 @@
     }
     if (S.step === 'intro') return ['', ''];
     if (S.step === 'road') return ['', t(R.dark(S) < 0 ? 'say.roadReady' : 'say.road')];
-    if (S.step === 'work') return ['', t('say.work')];
+    if (S.step === 'work') return ['', R.untested(S) && S.paths[S.cur].put.every((x) => x !== null) ? t('say.both', { ad: itemName(S, S.items.findIndex((x) => !x.shelf)) }) : t('say.work')];
     if (S.step === 'fight') return ['', R.dark(S) < 0 ? t(`say.fight.${S.li}`) : t(S.li === 0 ? 'say.prologue' : 'say.dark')];
     void L; return ['', ''];
   }
@@ -80,7 +80,7 @@
   function introView(S) {
     const go = act('start', 'go', t('ui.start')); if (S.li === 0 && !S.turn) go.dataset.gaPrompt = 'start';
     const L = S.li;
-    return h('section', { class: L ? 'card story' : 'card poster' },
+    return h('section', { class: L ? 'card story' : 'card poster' }, L ? null : h('div', { class: 'art' }, h('img', { src: 'assets/title.webp', alt: '' })),
       h('div', { class: 'text' }, h('p', { class: 'over' }, `${t('ui.chapter', { n: L + 1 })} · ${t(`phase.${R.LEVELS[L].phase}`)}`), L ? h('h2', {}, t(`story.${L}.t`)) : h('h2', { class: 'logo' }, t('title')),
         h('p', { class: 'body' }, t(`story.${L}.b`)), L ? null : modeSwitch(), h('div', { class: 'row' }, go), L ? null : h('p', { class: 'safe' }, t('ui.safety'))));
   }
@@ -137,13 +137,13 @@
     return box;
   }
   function workView(S) {
-    const p = S.paths[S.cur], full = p.put.every((x) => x !== null), hints = R.LEVELS[S.li].hints - S.hint;
+    const p = S.paths[S.cur], full = p.put.every((x) => x !== null) && !R.untested(S), hints = R.LEVELS[S.li].hints - S.hint;
     const tray = h('div', { class: 'tray', role: 'group', 'aria-label': t('ui.tray') });
     S.items.forEach((it, i) => {
       const used = it.in !== null, b = h('button', { type: 'button', class: `chipitem ${S.sel === i ? 'sel' : ''} ${used ? 'used' : ''}`, 'data-ga-action': used ? null : `item-${i}`, disabled: used, 'aria-pressed': String(S.sel === i) }, h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }), h('span', {}, itemName(S, i)));
       if (it.shelf) b.append(h('em', { class: it.shelf }, t(`ui.${it.shelf}`))); tray.append(b);
     });
-    return h('section', { class: `bench n${S.items.length}` },
+    return h('section', { class: `bench n${S.items.length}`, 'data-ga-world-surface': '' },
       h('header', {}, h('h2', {}, t(p.pad === 'isil' ? 'ui.isil' : 'ui.tower')), hints > 0 ? act('hint', 'minor', t('ui.hint', { n: hints })) : null, act('leave', 'minor', t(S.fight ? 'ui.backFight' : 'ui.back'))),
       h('div', { class: 'left' }, pathView(S), full ? act('switch', 'go', t('ui.switch')) : h('button', { type: 'button', class: 'go', disabled: true }, t('ui.switch'))),
       h('div', { class: 'right' }, testerView(S), tray));
@@ -180,8 +180,9 @@
     world.power({ lamp: R.heroLit(S), all: R.dark(S) < 0, lit, open });
     if (S.step !== 'work' && S.step !== 'fight') { world.stop(); world.pause(false); }
     const cur = S.step === 'work' ? S.paths[S.cur].pad : null;
-    world.focus(cur, 0.155, 0.5);
+    if (innerHeight > innerWidth) world.focus(cur, 0.5, 0.2); else world.focus(cur, 0.155, 0.5);
     world.dawn(!!S.done);
+    world.cover(S.step === 'intro' && S.li === 0);
   }
   function startFight(S) {
     const l = R.LEVELS[S.li]; dimmed = false; coach = null;
@@ -193,13 +194,13 @@
     syncWorld(S);
     document.body.dataset.step = S.step; document.body.dataset.poster = S.step === 'intro' && S.li === 0 ? '1' : '';
     $('level').textContent = `${t('ui.chapter', { n: S.li + 1 })} · ${t(`phase.${R.LEVELS[S.li].phase}`)}`; $('progress').textContent = String(S.li + 1);
-    $('goal').textContent = goalText(S); $('goal').hidden = S.step === 'intro' || S.step === 'end';
+    $('goal').textContent = goalText(S); $('goal').hidden = (S.step === 'intro' && S.li > 0) || S.step === 'end';
     ui.replaceChildren(S.step === 'intro' ? introView(S) : S.step === 'road' ? roadView(S) : S.step === 'work' ? workView(S) : S.step === 'fight' ? fightDock(S) : endView(S));
     $('fight').hidden = S.step !== 'fight';
     if (S.step === 'fight' && R.dark(S) < 0) chip.dataset.gaAction = 'advance'; else delete chip.dataset.gaAction;
     $('s-sun').hidden = S.li < 1; $('s-tails').hidden = S.li < 2;
     const [tone, text] = speech(S); if (!(coach === 'stall' && S.step === 'fight' && !S.fb)) speak(tone, text);
-    if (S.step === 'fight' && !S.fb && R.dark(S) < 0) quietLater(S.turn); else clearTimeout(quiet);
+    if (S.step === 'fight' && R.dark(S) < 0) quietLater(S.turn); else clearTimeout(quiet);
     shown = S.step; pins();
   }
   let quiet = 0; const quietLater = () => { clearTimeout(quiet); quiet = setTimeout(() => { if (K.S.step === 'fight') speak('', ''); }, 9000); };
@@ -220,8 +221,8 @@
     const c = $('chief'); c.hidden = !v.chief;
     if (v.chief) { const ad = t(v.chief.final ? 'chief.final' : v.chief.elite ? 'chief.elite' : 'chief.boss'), m = c.querySelectorAll('i'); setText(c.querySelector('b'), v.chief.shelled ? t('chief.shell', { ad }) : v.chief.broken ? t('chief.broken', { ad }) : ad); m[0].style.transform = `scaleX(${v.chief.hp})`; m[1].style.transform = `scaleX(${v.chief.poise})`; }
     const g = $('sign'); g.hidden = !v.sign;
-    if (v.sign) { setText(g, t(!v.sign.near ? 'sign.clear' : v.sign.hot ? 'sign.spin' : v.sign.eye ? 'sign.eye' : 'sign.leave')); g.className = !v.sign.near ? 'ok' : v.sign.hot ? 'hot' : ''; }
-    $('s-spin').classList.toggle('now', !!(v.sign && v.sign.near && v.sign.hot));
+    if (v.sign) { setText(g, t(!v.sign.near ? 'sign.clear' : v.sign.hot && v.spin <= 0 ? 'sign.spin' : v.sign.eye ? 'sign.eye' : 'sign.leave')); g.className = !v.sign.near ? 'ok' : v.sign.hot && v.spin <= 0 ? 'hot' : ''; }
+    $('s-spin').classList.toggle('now', !!(v.sign && v.sign.near && v.sign.hot && v.spin <= 0));
     const k = $('combo'); k.hidden = v.combo < 3 || !v.lamp; if (v.combo >= 3) setText(k, t('ui.combo', { n: v.combo }));
     if (v.noticeId !== noticeId) { noticeId = v.noticeId; const s = $('shout'); s.className = ''; void s.offsetWidth; s.textContent = v.notice; s.style.color = `#${(typeof v.color === 'number' ? v.color : 0xfff6d9).toString(16).padStart(6, '0')}`; if (v.notice) s.className = 'on'; } else if (!v.notice) $('shout').className = '';
     digits.forEach((e, i) => { const d = v.digits[i]; if (!d) { e.style.opacity = 0; return; } setText(e, String(d.n)); e.className = `d${d.type}`; e.style.opacity = d.a; e.style.transform = `translate(${d.x}px, ${d.y}px) translate(-50%,-50%) scale(${d.k})`; });
@@ -303,7 +304,6 @@
   K.on((ev, action) => { if (ev === 'step') onStep(action); else { lastAction = null; coach = null; world.stop(); if (menu.open) menu.close(); } scheduleRender(); });
   // Doğrulama kancası (oyuncu denetimlerinde yok): bu tohum için baştan sona doğru eylem dizisi.
   K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); H.api.reset(seed); return { version: 1, fill: 'G06-02-22', routes: [{ seed, actions: R.solve(H.S) }] }; };
-  window.__GA__ = K.api; window.__DUNYA__ = W;
   world.start(params.get('q') || pref.quality);
   K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));
   const old = keep && read(SAVE); if (usable(old) && old.turn) K.api.restore(old);
@@ -311,5 +311,6 @@
   addEventListener('resize', () => setTimeout(render, 220));
   document.fonts.ready.then(() => $('loading').remove());
   document.documentElement.dataset.view = W ? '3d' : 'yok';
+  window.__DUNYA__ = W; window.__GA__ = K.api; // sahne hazır olmadan oyun açık sayılmaz
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
 })();

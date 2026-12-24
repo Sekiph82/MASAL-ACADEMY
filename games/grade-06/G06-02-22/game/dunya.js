@@ -1,7 +1,7 @@
 // Elektrik Dedektifi (G06-02-22) — dünya görünümü.
 // İKİ KAYNAK:
 //  1) "KAYNAK: Hanamori" bölümleri — Hanamori, Copyright (c) 2026 Gokay Aydogan (gokayfem), MIT. Gölgelendiriciler, örneklenmiş ağ çizici,
-//     arazi/nehir/yol/ağaç üreteci, ışık-gölge-parıltı geçişleri, yol üzerinde hareket, sentezleyici. Lisans: ../LICENSE-hanamori-MIT.txt
+//     arazi/nehir/yol/ağaç üreteci, ışık-gölge-parıltı geçişleri, yol üzerinde hareket, sentezleyici. Lisans: ./LICENSE-hanamori-MIT.txt
 //     Hanamori'nin kendi kaynak notu: rüzgâr, gürültü ve malzeme gölgelendiricileri gokayfem/shader-skills (6b5b79a) ve gokayfem/glsl-studies (fbd8580), MIT.
 //     Dövüş akışı da kaynaktandır (sahip kararı 2026-12-24): zincir vuruş, atılma, dönme, Güneş Vuruşu, Dokuz Kuyruk, karşı vuruş, reis kalkanı,
 //     kule atışları, vuruş duraksaması, dövüş kamerası ve efektleri. Uyarlanan yerler "MASAL:" notuyla işaretlidir.
@@ -3576,11 +3576,11 @@ function paintFrame() {
   driftX = (sin(clock * 171) * shake) / viewW; driftY = (sin(clock * 199) * shake) / viewH;
   season(); effects(); renderWorld(); drawFX(); post();
 }
-let last = 0, acc = 0, seen = 0, slow = 0;
+let last = 0, acc = 0, seen = 0, slow = 0, cost = 0, covered = false; const probePx = new Uint8Array(4);
 function loop(now) {
   requestAnimationFrame(loop);
-  if (document.hidden) { last = now; return; }
-  if (soft && now - last < 220) return; // yazılım çizici: 4–5 kare yeter, düğmeler akıcı kalır
+  if (document.hidden || covered) { last = now; return; } // kapalı ya da afişle örtülü sahne çizilmez
+  if (soft && now - last < max(220, cost * 4)) return; // yazılım çizici: 4–5 kare yeter, düğmeler akıcı kalır
   const raw = now - last, dt = clamp(raw * 0.001, 0, soft ? 0.25 : 0.085); last = now;
   if (raw < 400) stats.frame = mix(stats.frame, raw, 0.05);
   // Kare kaçırılıyorsa önce hafif düzeye geçilir, sonra çizim çözünürlüğü iner (kaynaktaki yöntem).
@@ -3590,6 +3590,7 @@ function loop(now) {
   }
   acc += dt; const tick = 1 / 60; let n = 0; while (acc >= tick && n++ < 16) { update(tick); acc -= tick; } if (n >= 16) acc = 0;
   moveCamera(dt); paintFrame(); if (api.onFrame) api.onFrame(dt);
+  if (soft) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probePx); cost = mix(cost, performance.now() - now, 0.5); }
 }
 function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, aspect = w / h, px = soft ? 150000 : lite ? 760000 : 1500000;
@@ -3597,7 +3598,7 @@ function resize() {
   W = canvas.width = round(w * D); H = canvas.height = round(h * D); U = w; V = h;
   const tall = aspect < 1.08; layout(tall);
   cx = tall ? 0 : 0.44 * riverSide; cz = tall ? 0.2 : -1.49;
-  viewH = tall ? max(22.97, 15.38 / aspect) : max(17.17, 25.7 / aspect); viewW = viewH * aspect; scale = V / viewH;
+  viewH = tall ? max(22.97, 15.38 / aspect) : min(max(17.17, 25.7 / aspect), 37.2 / aspect); viewW = viewH * aspect; scale = V / viewH;
   const k = min(max(1, 1.39 / D), sqrt(px / (W * H))); gW = round(W * k); gH = round(H * k);
   const t0 = performance.now(); allocate(); stats.bake = performance.now() - t0;
 }
@@ -3638,11 +3639,12 @@ const api = {
     for (const e of foes) if (e.hp > 0 && dist(e, hero) < 6.5) { e.stun = 1.3; e.hit = 1; if (!e.shelled) { e.s = max(bridgeS, e.s - 0.7); } }
     duel.next = 2.4; charge(26); callout("IŞIK GERİ GELDİ!", honey, 1.3);
   },
+  cover(on) { covered = on; },
   snap() { pads.forEach((p) => { p.on = p.lit ? 1 : 0; }); gloom = gloomTo; },
   lightUp(i) { const p = pads[i]; p.wake = 1; hero.cheer = 1; burst(p.x, 2.8, p.z, honey, lite ? 14 : 40, 1.3); hitWave(p.x, p.z, 5.2, honey); hitWave(p.x, p.z, 3, honey); shake = gentle ? 0 : 0.05; thump(0.7); song([392, 494, 587, 784], 0.07); },
   trip(i) { if (i !== "isil") pads[i].trip = 1; tone(150, 92, 0.35, 0.16, "triangle"); hiss(0.12, 0.5); },
   /** i: kule sırası | 'isil' | null */
-  focus(i, fx, fy) { focus = i === null ? null : { at: i, pad: i === "isil" ? hero : pads[i], fx, fy, zoom: portrait ? 1.2 : i === "isil" ? 1.8 : 1.6 }; if (i !== null && i !== "isil" && phase !== "play") { const p = pads[i]; walkTo = { ...lanePoint(p.station, p.l), face: p }; } },
+  focus(i, fx, fy) { const q = i === "isil" ? hero : pads[i]; focus = i === null ? null : { at: i, pad: q, fx, fy, zoom: portrait ? 1.2 : clamp(0.86 / max(0.2, 0.5 - ((q.x - cx) * scale) / U), 1.6, 2.2) }; if (i !== null && i !== "isil" && phase !== "play") { const p = pads[i]; walkTo = { ...lanePoint(p.station, p.l), face: p }; } },
   at(i) { const p = i === "isil" ? hero : pads[i]; return proj(p.x, (i === "isil" ? 2.9 : 3.9) + footing(p.x, p.z), p.z); },
   fight(o) { beginFight(o); }, pause(on) { paused = on; if (on) joystick = null; },
   stop() { phase = "ready"; ended = true; foes = []; fading = []; shots = []; queue = []; spawned = 0; duel.seal = null; duel.spirit = null; duel.show = 0; duel.digits = []; paused = false; walkTo = null; },

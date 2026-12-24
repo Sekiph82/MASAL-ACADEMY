@@ -33,7 +33,7 @@
   // cut: dalganın ortasında Işıl'ın feneri kopar; dövüş durur, yol yeniden kapatılır.
   // wave: görünüm için dalga reçetesi. shell: kabuğu yalnız o kulenin ışığında açılan gölge sayısı.
   const LEVELS = [
-    { id: `${ID}-L01`, phase: 'model', hints: 2, paths: [{ pad: 'isil', gaps: ['il'] }], wave: { rows: 11, abreast: 2, hp: 120, shell: 0, chief: 0 } },
+    { id: `${ID}-L01`, phase: 'model', hints: 2, all: true, paths: [{ pad: 'isil', gaps: ['il'] }], wave: { rows: 11, abreast: 2, hp: 120, shell: 0, chief: 0 } },
     { id: `${ID}-L02`, phase: 'guided', hints: 2, cut: true, paths: [{ pad: 1, gaps: ['il'] }], wave: { rows: 17, abreast: 3, hp: 150, shell: 5, chief: 1 } },
     { id: `${ID}-L03`, phase: 'independent', hints: 1, cut: true, paths: [{ pad: 3, gaps: ['il', 'ya'] }], wave: { rows: 20, abreast: 3, hp: 185, shell: 6, chief: 1, swift: true } },
     { id: `${ID}-L04`, phase: 'transfer', hints: 1, cut: true, paths: [{ pad: 2, gaps: ['ya', 'il'] }, { pad: 0, gaps: ['il'] }], wave: { rows: 25, abreast: 3, hp: 215, shell: 7, chief: 2, swift: true } },
@@ -55,7 +55,7 @@
   function stock(s, li) {
     const turn = s.visits[LEVELS[li].id] - 1, R = rng(s.seed, li, turn), at = turn + (s.seed % 5);
     const kinds = [
-      () => ['bakir', 'cetvel'],
+      () => [['bakir', 'cetvel'], ['kasik', 'tahta'], ['folyo', 'cam'], ['anahtar', 'ip']][turn % 4],
       () => ['kablo', 'kalem', ...take(['tahta', 'silgi', 'kagit'], 2, at)],
       () => [...take(['anahtar', 'folyo', 'kasik', 'bakir'], 2, at), ...take(['cam', 'ip', 'seramik', 'silgi', 'tahta'], 2, at)],
       () => ['tuzlu', 'saf', 'kasikM', 'kasikP', 'cubukG', 'cubukP'],
@@ -75,6 +75,8 @@
   /** Kanıt yeterli mi: devreye girecek parçanın iki noktası arasında ölçüm yapıldı mı? */
   const measured = (it) => it.ev.some((e) => partOf(it.k, e[0]) === mainPart(it.k) && partOf(it.k, e[1]) === mainPart(it.k));
 
+  /** Keşfet bölümünde karşılaştırma için iki parça da ölçülür: yanan ve yanmayan lamba görülür. */
+  const untested = (s) => !!level(s).all && s.items.some((it) => !it.shelf);
   const makePath = (p, extra) => ({ pad: p.pad, need: p.gaps.slice(), put: p.gaps.map(() => null), lit: false, fault: null, tries: 0, ...extra });
   const dark = (s) => s.paths.findIndex((p) => !p.lit);
   /** Işıl'ın fenerine ışık geliyor mu? Bu bölümde onun için açık bir iş yoksa önceki onarım sürer. */
@@ -98,7 +100,7 @@
       s.items.forEach((it, i) => { if (it.in === null) ids.push('item-' + i); });
       if (s.sel !== null) { KINDS[s.items[s.sel].k].pts.forEach((_, p) => ids.push('probe-' + p)); if (!s.items[s.sel].shelf) ids.push('shelf-il', 'shelf-ya'); }
       t.put.forEach((p, g) => { if (p !== null || s.sel !== null) ids.push('gap-' + g); });
-      if (t.put.every((p) => p !== null)) ids.push('switch');
+      if (t.put.every((p) => p !== null) && !untested(s)) ids.push('switch');
       if (s.hint < level(s).hints) ids.push('hint');
       ids.push('leave');
     }
@@ -108,7 +110,7 @@
 
   // Bir işin ilk denemesi kaydedilir; ipucu kullanıldıysa bağımsız sayılmaz.
   function attempt(s, task, stepId, err, response) {
-    const taskId = `${level(s).id}-v${s.visits[level(s).id]}-${task}`, help = level(s).phase === 'model' ? Math.max(1, s.hint) : s.hint;
+    const taskId = `${level(s).id}-v${s.visits[level(s).id]}-m${s.seed % 5}-${task}`, help = level(s).phase === 'model' ? Math.max(1, s.hint) : s.hint;
     if (!(task in s.first)) s.first[task] = { ok: !err, err, clean: !err && !help };
     ev(s, 'attempt', { taskId, stepId, correct: !err, errorCode: err, hintLevel: help, response });
   }
@@ -197,8 +199,8 @@
     if (s.step === 'fight') return dark(s) < 0 ? 'advance' : 'bench';
     const t = s.paths[s.cur], fits = (it, g) => closes(it.k) === (t.need[g] === 'il') && !(t.need[g] === 'ya' && it.k === 'saf');
     const wrong = t.put.findIndex((i, g) => i !== null && (!fits(s.items[i], g) || !s.items[i].shelf)); if (wrong >= 0) return 'gap-' + wrong;
-    const g = t.put.findIndex((i) => i === null); if (g < 0) return 'switch';
-    const free = s.items.map((it, i) => [it, i]).filter(([it]) => it.in === null && fits(it, g));
+    let g = t.put.findIndex((i) => i === null); if (g < 0 && !untested(s)) return 'switch';
+    const rest = g < 0, free = s.items.map((it, i) => [it, i]).filter(([it]) => it.in === null && (rest ? !it.shelf : fits(it, g)));
     const [it, i] = free.find(([x]) => x.shelf) || free[0];
     if (s.sel !== i) return 'item-' + i;
     if (it.shelf) return 'gap-' + g;
@@ -212,7 +214,7 @@
   }
 
   window.GAME_RULES = {
-    KINDS, LEVELS, ERROR_TO_LEVEL, init, actions, apply, level, conducts, closes, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark,
+    KINDS, LEVELS, ERROR_TO_LEVEL, init, actions, apply, level, conducts, closes, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.paths.filter((t) => t.lit).length / (s.paths.length + 1))) / LEVELS.length)),
     jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; go(s, i); return true; },

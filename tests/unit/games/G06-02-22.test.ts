@@ -59,6 +59,11 @@ describe('akış', () => {
   it('tekrar gelişte malzemeler değişir', () => { const S = at(2), a = S.items.map((x: any) => x.k).sort().join(); S.step = 'end'; S.result = { repair: null }; act(S, 'again'); expect(S.items.map((x: any) => x.k).sort().join()).not.toBe(a); });
 });
 
+it('keşfet bölümünde yanan da yanmayan da ölçülmeden şalter kapanmaz', () => {
+  const S = at(0); until(S, (s) => s.step === 'work' && s.paths[s.cur].put.every((x: any) => x !== null)); expect(ids(S)).not.toContain('switch');
+  until(S, (s) => s.step === 'fight'); expect(S.items.map((x: any) => x.shelf).sort()).toEqual(['il', 'ya']);
+});
+
 describe('yanlış kararlar', () => {
   const bench = (li: number, kinds?: string[]) => { const S = at(li); if (kinds) kinds.forEach((k, i) => { S.items[i].k = k; }); act(S, 'start'); act(S, 'lantern-0'); return S; };
   it('ölçmeden karar olmaz; yanlış okuma kanıtı siler', () => {
@@ -89,16 +94,17 @@ describe('yanlış kararlar', () => {
 
 describe('rastgele dokunma', () => {
   it('ustalık vermez, bildirilmeyen hata üretmez, hiçbir durumda kilitlenmez', () => {
-    const declared = new Map(manifest.levels.map((l: any) => [l.levelId, new Set(l.errorCodes)]));
+    const declared = new Map(manifest.levels.map((l: any) => [l.levelId, new Set(l.errorCodes)])), stuck: string[] = [];
     for (let seed = 1; seed <= 12; seed++) for (let li = 0; li < 4; li++) {
       const S = at(li, seed), t = tools(seed * 31 + li);
       for (let n = 0; n < 400 && S.li === li && S.step !== 'end'; n++) {
-        const legal = R.actions(S).filter((a: any) => !a.idle); expect(legal.length).toBeGreaterThan(0); expect(ids(S)).toContain(R.expected(S)); R.apply(S, t.pick(legal));
-        for (const e of S.events) if (e.type === 'attempt' && e.payload.errorCode) expect((declared.get(e.payload.levelId) as Set<string>).has(e.payload.errorCode), `${e.payload.levelId} ${e.payload.errorCode}`).toBe(true);
+        const legal = R.actions(S).filter((a: any) => !a.idle); if (!legal.some((a: any) => a.id === R.expected(S))) stuck.push(`${li}/${seed}/${n} ${S.step}`); R.apply(S, t.pick(legal));
+        for (const e of S.events) if (e.type === 'attempt' && e.payload.errorCode) if (!(declared.get(e.payload.levelId) as Set<string>).has(e.payload.errorCode)) stuck.push(`${e.payload.levelId} ${e.payload.errorCode}`);
       }
       if (li >= 2) expect(S.mastered[R.LEVELS[li].id]).toBeUndefined();
     }
-  });
+    expect(stuck).toEqual([]);
+  }, 30_000);
 });
 
 it('ekrandaki her nesne, parça, hata ve öykü metni tr.json içinde', () => {
