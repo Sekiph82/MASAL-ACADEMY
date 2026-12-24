@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-09",
-  "date": "2026-12-24T21:58:31.393Z",
+  "date": "2026-12-24T23:09:24.479Z",
   "seed": 1,
-  "runtimeMs": 34256,
+  "runtimeMs": 33971,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 88,
+    "steps": 117,
     "finished": "won",
     "notes": []
   },
@@ -88,12 +88,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 64,
+        "groups": 89,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 64,
-        "longestRate": 0.094,
-        "shortestRate": 0.094,
+        "measured": 45,
+        "longestRate": 0.089,
+        "shortestRate": 0.044,
         "contentQa": null
       }
     },
@@ -104,8 +104,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 16,
-          "sm-x810-chrome-ui": 16
+          "sm-x810-landscape": 17,
+          "sm-x810-chrome-ui": 17
         }
       }
     },

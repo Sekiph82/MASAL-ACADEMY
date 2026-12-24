@@ -106,6 +106,7 @@ table.place td.lbl { font-size: 18px; } table.place td.dim { opacity: .4; } tabl
   #field { grid-template-columns: 128px minmax(0,1fr); } #crate { margin: 6px 8px 4px 2px; } #park { bottom: 8px; }
   #app.basket #scale { flex-basis: 66px; }
   #scale { flex-basis: 176px; } #tools button { height: 48px; } #want { font-size: 28px; }
+  .tag { padding: 3px 1px; letter-spacing: -.02em; } .tag.long { padding: 3px 1px; }
   #slate { font-size: 18px; padding: 6px 8px; line-height: 1.15; } table.place { font-size: 19px; } #slate h3 { margin: 0 4px 2px; }
   #app.dialling.dialling #scale { flex-basis: 214px; }
   #app.long #scale { flex-basis: 64px; } #app.long #pan { display: none; }
