@@ -52,3 +52,7 @@ Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür ge
 
 ## Rahatlık
 Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Ses kapatma, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
+
+## Geçit görüşü
+
+Kamera ile taş, kalas, tabela, örtü, baykuş ya da Pırıl arasında kalan manzara parçaları geçit açıkken çizilmez (kenarı noktalı geçişle yumuşar). Yol geçidinde Pırıl küçülür.

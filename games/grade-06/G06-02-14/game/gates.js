@@ -104,7 +104,7 @@ export function makeGates(paint) {
       });
       const open = mesh('eyes', 'flat', (f) => { for (const e of [-1, 1]) { f.oval([e * .2, 1.24, .42], [.13, .13, .07], 0x241a14, 0, 14); f.oval([e * .2 + .04, 1.29, .48], [.035, .035, .02], 0xffffff, 0, 8); } });
       const shut = mesh('lids', 'flat', (f) => { for (const e of [-1, 1]) f.stroke([[e * .2 - .15, 1.25, .45, .012], [e * .2, 1.17, .49, .022], [e * .2 + .15, 1.25, .45, .012]], 0x3a281c, { sides: 5 }); });
-      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; put(o, st + len + 1.2, 4.3, 1.7); o.rotation.y = -.45; g.add(put(perch, st + len + 1.2, 4.3, 0), o); Object.assign(parts, { owl: o, open, shut });
+      const o = new Group(); o.add(owl, open, shut); o.scale.setScalar(1.35); open.visible = false; put(o, st + len * .62, -4.3, 1.1); o.rotation.y = .5; perch.scale.set(1, .65, 1); g.add(put(perch, st + len * .62, -4.3, 0), o); spots.owl = { p: o.position.clone().add(new Vector3(0, 1.1, 0)), w: 1.6, tall: 2.2 }; Object.assign(parts, { owl: o, open, shut });
     }
     if (task.kind === 'sign') {
       const board = mesh('board', 'wood', (f) => { for (const e of [-1, 1]) f.stroke([[e * 3.3, -.4, -.1, .15], [e * 3.3, 2, -.1, .12], [e * 3.3, 4.6, -.1, .1]], 0x8a6242, { sides: 9 }); });

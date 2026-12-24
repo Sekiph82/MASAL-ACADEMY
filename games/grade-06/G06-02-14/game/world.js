@@ -1,6 +1,6 @@
 // Renk Vadisi: 3B görünüm. Kurallara dokunmaz; durum ve sonucu oynatır.
 // Dünya düzeni LinusKon/pip-and-pigment@e1e594f src/world.js dosyasından uyarlandı (MIT, Copyright (c) 2026 Linus).
-import { Box3, DynamicDrawUsage, Frustum, Group, InstancedMesh, Matrix4, PerspectiveCamera, Quaternion, Scene, WebGLRenderer } from 'three';
+import { Box3, DynamicDrawUsage, Frustum, Group, InstancedMesh, Matrix4, PerspectiveCamera, Quaternion, Scene, Vector2, Vector4, WebGLRenderer } from 'three';
 import { V } from './assets/pip/forms.js';
 import { buildPass, buildRibbon, buildSky, tileLength } from './assets/pip/pass.js';
 import { buildForest } from './assets/pip/forest.js';
@@ -84,18 +84,34 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   const scene = new Scene(), camera = new PerspectiveCamera(51, 1, .13, 204);
   const { uniforms: U, paint, bake, shadows, trail } = paints(renderer, { lite });
   const lens = optics(renderer, camera, U, { lite });
+  // Geçit görüşü: kamera ile bir hedefin (taş, kalas, tabela, örtü, Pırıl) arasında kalan manzara parçaları çizilmez.
+  // Her hedef için ekran dikdörtgeni, derinlik ve taban yüksekliği verilir; hedefin arkası ve altındaki zemin kalır.
+  const HOLES = 24;
+  const hole = { holeCount: { value: 0 }, holeAspect: { value: 1 }, holeVP: { value: new Matrix4() }, holeRect: { value: Array.from({ length: HOLES }, () => new Vector4()) }, holeAt: { value: Array.from({ length: HOLES }, () => new Vector2()) } };
+  const scenery = (...args) => {
+    const material = paint(...args);
+    material.uniforms = { ...material.uniforms, ...hole };
+    material.fragmentShader = material.fragmentShader.replace('void main() {', `uniform int holeCount; uniform float holeAspect; uniform mat4 holeVP; uniform vec4 holeRect[${HOLES}]; uniform vec2 holeAt[${HOLES}];
+      void main() {
+        if (holeCount>0) {
+          vec4 q=holeVP*vec4(P,1.);
+          if (q.w>0.) { vec2 at=q.xy/q.w; float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); for (int i=0;i<${HOLES};i++) { if (i>=holeCount) break; if (q.w<holeAt[i].x && P.y>holeAt[i].y) { vec2 out2=max(max(holeRect[i].xy-at,at-holeRect[i].zw),0.)*vec2(holeAspect,1.); if (length(out2)<.16*grain+.001) discard; } } }
+        }`);
+    return material;
+  };
+  scenery.lite = paint.lite;
   const pieces = [];
   const sector = (from, to, make) => {
-    const group = new Group(), follow = make(group, paint, from, to);
+    const group = new Group(), follow = make(group, scenery, from, to);
     group.traverse((m) => { if (m.isMesh && !m.material.transparent && !m.userData.noShadow) m.layers.enable(2); if (m.isMesh && !follow) windowScenery(m); });
     pieces.push({ group, from, to, follow }); scene.add(group);
   };
   for (let from = 0; from < 1140; from += tileLength) sector(from, from + tileLength, buildRibbon);
   sector(-40, 110, buildPass); sector(77, 201, buildForest); sector(145, 390, buildCascades); sector(233, 416, buildVortex); sector(338, 627, buildCoast);
   sector(510, 674, buildBloom); sector(674, 836, buildCaldera); sector(836, 1008, buildHollows); sector(1008, 1170, buildCoral);
-  buildCurrents((a, b, make) => { if (a < 1180) sector(a, b, make); }, paint);
+  buildCurrents((a, b, make) => { if (a < 1180) sector(a, b, make); }, scenery);
   buildSky(scene, paint);
-  const pose = buildDuo(scene, paint, trail), gates = makeGates(paint);
+  const heroFrom = scene.children.length, pose = buildDuo(scene, paint, trail), heroParts = scene.children.slice(heroFrom), heroRoot = heroParts.find((o) => o.isGroup), gates = makeGates(paint);
   const jewelMat = paint(glass, { move: transform }), jewels = new InstancedMesh(crystal().mesh(jewelMat).geometry, jewelMat, 48);
   jewels.instanceMatrix.setUsage(DynamicDrawUsage); jewels.frustumCulled = false; jewels.count = 0; scene.add(jewels);
 
@@ -132,10 +148,10 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   function raise(S, i) { const t = S.tasks[i]; if (!t) return null; const g = gates.build(t, stationOf(S, i)); g.id = t.id; scene.add(g.group); return g; }
   function cuts() { [old, gate, next].forEach((g, i) => { if (g && g.len) U.gaps.value[i].set(g.st, g.st + g.len); else U.gaps.value[i].set(-1e4, -1e4); }); }
   function aim(g) { // geçide bakan kamera
-    const s0 = g.st, len = g.len || 5.5, up = { sign: 1.2, ice: .5, rays: .1 }[g.task.kind] ?? 0, near = { rays: 1.6, ice: 1.2, sign: -1.8 }[g.task.kind] ?? 0;
+    const s0 = g.st, len = g.len || 5.5, up = { sign: 1.2, ice: .5, rays: .1 }[g.task.kind] ?? 0, near = { path: -2.4, prism: 1.8, planks: 1.8, rays: 1.6, ice: 1.2, sign: -1.8 }[g.task.kind] ?? 0;
     surface(s0 + len * .45, 0, focus); centre(s0 - 6, a); centre(s0 + len + 6, b);
     const dir = c.set(b.x - a.x, 0, b.z - a.z).normalize(), wide = clamp(camera.aspect / 1.6, .8, 1.5);
-    gatePos.copy(focus).addScaledVector(dir, -(len / 2 + (len ? 4.3 + len * .17 : 6.6) + near)); surface(s0 - 5, 0, d); gatePos.y = Math.max(d.y, focus.y) + (up ? 3.4 : 5.8 + len * .36) + (wide > 1.3 ? .5 : 0) + (g.task.kind === 'path' ? 5 : 0);
+    gatePos.copy(focus).addScaledVector(dir, -(len / 2 + (len ? 4.3 + len * .17 : 6.6) + near)); surface(s0 - 5, 0, d); gatePos.y = Math.max(d.y, focus.y) + (up ? 3.4 : 5.8 + len * .36) + (wide > 1.3 ? .5 : 0) + (g.task.kind === 'path' ? 9 : 0);
     look.copy(focus); look.y += up - .3; focus.y += .4;
     stand(g, dir);
   }
@@ -276,6 +292,58 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   // Kayıttan dönüş, seviye değişimi, az hareket: hedefe doğrudan yerleş.
   function settle(S) { show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (r?.lamp && !['rays', 'which'].includes(gate.task.kind)) { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.planks.length) rainbow(r.lamp); if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
 
+  // ---- görüş
+  const boxes = new WeakMap(), heroArea = new Box3(), point = V();
+  // Geçitteki hedefler: ad, nesne.
+  function targets(g) {
+    if (!g) return [];
+    const P = g.parts, t = g.task, list = [];
+    P.stones.forEach((row, r) => row.forEach((o, i) => { if (o.visible) list.push([t.kind === 'which' ? `stone-${r}` : `stone-${r}-${i}`, o]); }));
+    P.planks.forEach((o, i) => list.push([`plank-${i}`, o.on.visible ? o.on : o.off]));
+    P.ice.forEach((o, i) => { if (o.visible) list.push([t.kind === 'rays' ? 'stone' : `cloth-${i}`, o]); });
+    (P.boards || []).forEach((o, i) => list.push([`sign-${i}`, o.day.parent]));
+    if (P.owl) list.push(['owl', P.owl]);
+    return list;
+  }
+  function boxOf(o) { let box = boxes.get(o); if (!box) { o.updateWorldMatrix(true, true); box = new Box3().setFromObject(o); boxes.set(o, box); } return box; }
+  function open() {
+    let n = 0; hole.holeCount.value = 0; if (view < .6 || leg || !(gate || party)) return;
+    hole.holeAspect.value = camera.aspect; hole.holeVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    const add = (box, pad) => {
+      if (n >= HOLES) return; let x0 = 9, y0 = 9, x1 = -9, y1 = -9, near = 1e9;
+      for (let i = 0; i < 8; i++) {
+        point.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(camera.matrixWorldInverse); near = Math.min(near, -point.z);
+        point.applyMatrix4(camera.projectionMatrix); x0 = Math.min(x0, point.x); x1 = Math.max(x1, point.x); y0 = Math.min(y0, point.y); y1 = Math.max(y1, point.y);
+      }
+      hole.holeRect.value[n].set(x0 - pad, y0 - pad, x1 + pad, y1 + pad); hole.holeAt.value[n].set(near - .3, box.min.y + .12); n++;
+    };
+    surface(run.s, run.x, point); heroArea.min.set(point.x - 1.3, point.y + .15, point.z - 1.3); heroArea.max.set(point.x + 1.3, point.y + 3.3, point.z + 1.3);
+    add(heroArea, .03);
+    if (party) add(boxOf(party), 0); else for (const [, o] of targets(gate)) add(boxOf(o), .03);
+    hole.holeCount.value = n;
+  }
+  // Denetim: her hedefin örnek noktasında hedefi gizleyince piksel değişmiyorsa orası örtülüdür.
+  function probe() {
+    if (!gate) return [];
+    const w = canvas.width, h = canvas.height, gl = renderer.getContext(), px = new Uint8Array(4);
+    const night = U.night.value; U.night.value = 0; // örtülme ışıktan bağımsız ölçülür
+    const draw = (points) => { renderer.info.reset(); lens.render(scene, 0, 0); return points.map((p) => { const v = a.copy(p).project(camera); if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return null; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(Math.min(w - 1, Math.round((v.x * .5 + .5) * w)), Math.min(h - 1, Math.round((v.y * .5 + .5) * h)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; }); };
+    const same = (p, q) => p && q && Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]) < 7;
+    const hidden = (objects, points) => { const on = draw(points), was = objects.map((o) => o.visible); objects.forEach((o) => { o.visible = false; }); const off = draw(points); objects.forEach((o, i) => { o.visible = was[i]; }); return points.map((_, i) => on[i] === null || same(on[i], off[i])); };
+    const local = (o, list) => { o.updateWorldMatrix(true, false); return list.map(([x, y, z]) => V(x, y, z).applyMatrix4(o.matrixWorld)); };
+    const quad = (x, y, z) => [[0, y, 0], [-x, y, -z], [x, y, -z], [-x, y, z], [x, y, z]];
+    const shape = (id, o) => (id.startsWith('cloth') ? quad(.5, 1.5, .45) : id.startsWith('plank') ? quad(1.7, .11, .2) : id.startsWith('sign') ? [[0, 3.35, .1], [-2.8, 4.15, .1], [2.8, 4.15, .1], [-2.8, 2.55, .1], [2.8, 2.55, .1]] : id === 'owl' ? [[0, .6, .2], [0, 1.2, .2]] : id === 'stone' ? quad(.9, .2, .75) : gate.task.kind === 'which' ? quad(.65, .2, .55) : quad(.45, .19, .55));
+    const out = targets(gate).map(([id, o]) => {
+      const points = local(o, shape(id, o)), lost = hidden([o], points), count = lost.filter(Boolean).length;
+      let byHero = 0; if (count) { const was = heroParts.map((x) => x.visible); heroParts.forEach((x) => { x.visible = false; }); const still = hidden([o], points); heroParts.forEach((x, i) => { x.visible = was[i]; }); byHero = lost.filter((v, i) => v && !still[i]).length; }
+      return { id, hit: count, byHero, of: points.length };
+    });
+    surface(run.s, run.x, point); const body = [[0, 1, 0], [0, 1.6, 0], [0, 2.1, 0], [-.3, 1.2, 0], [.3, 1.2, 0]].map(([x, y, z]) => V(point.x + x, point.y + y + run.height, point.z + z));
+    out.push({ id: 'piril', hit: hidden(heroParts, body).filter(Boolean).length, byHero: 0, of: body.length });
+    U.night.value = night; draw([]);
+    return out;
+  }
+
   // ---- kare
   function frame(now) {
     if (!alive) return; requestAnimationFrame(frame);
@@ -301,6 +369,8 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     surface(s, run.x, actor); centre(s - 1.4, a); centre(s + 2.6, b);
     const lean = leg ? clamp(run.target - run.x, -1, 1) : 0, facing = Math.atan2(b.x - a.x, a.z - b.z) + .32 * lean;
     const nozzle = pose(actor, facing, Math.atan2(b.y - a.y, 4), lean, run, clock, run.height, 0, run.items);
+    // Yol geçidinde Pırıl küçülür: ilerideki taşları örtmesin.
+    heroRoot.scale.setScalar(gate && !party && gate.task.kind === 'path' ? 1 - .3 * ease(clamp(view, 0, 1)) : 1);
     U.lampPos.value.copy(nozzle); if (gate && view > .5) U.lampPos.value.lerp(focus, .4);
     // koşu kamerası (kaynak oyunun geometrisi), geçitte ikinci kameraya yumuşak geçer
     centre(s, a); centre(s + 14, b); centre(s - 6, c); const turn = Math.atan2(b.x - c.x, c.z - b.z), grade = Math.atan2(b.y - c.y, 20); centre(s + 29, d);
@@ -313,7 +383,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     jewels.count = 0; for (const e of seeds) if (!e.taken && e.s > s - 3 && e.s < s + 60) { surface(e.s, e.x, a); m.makeRotationY(clock * 2.4 + e.s).setPosition(a.x, a.y + e.y, a.z); jewels.setMatrixAt(jewels.count++, m); }
     if (party) for (let i = 0; i < 40; i++) { const h = ((i * .173 + (reduced ? 0 : clock * .11)) % 1); surface(party.userData.st - 2 + (i % 7) * .9, ((i * 7) % 13 - 6) * .7, a); m.makeRotationY(clock * 2 + i).setPosition(a.x, a.y + .4 + h * 6.5, a.z); jewels.setMatrixAt(jewels.count++, m); }
     jewels.instanceMatrix.needsUpdate = true;
-    renderer.info.reset(); shadows(scene); lens.render(scene, reduced ? 0 : moving * .55 * (1 - k), 0);
+    open(); renderer.info.reset(); shadows(scene); lens.render(scene, reduced ? 0 : moving * .55 * (1 - k), 0);
     onFrame({ run, step: pose.step, slide: slideAt(s) * moving, moving: !!leg });
   }
   const project = (p) => { a.copy(p).project(camera); return { x: (a.x * .5 + .5) * canvas.clientWidth, y: (.5 - a.y * .5) * canvas.clientHeight }; };
@@ -330,7 +400,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   const api = {
     lite, paused: false, travel, step, reveal, back, settle, show, picks, rects, resize, place,
     steer: (dx) => { run.target = clamp(run.target + dx, -2.3, 2.3); }, hop: () => { if (!leg || run.jumpTime) return false; run.jumpTime = flight; return true; },
-    hero: () => heroBox(run.s, run.x),
+    hero: () => heroBox(run.s, run.x), probe,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, w: canvas.width, h: canvas.height, scale: resolution.scale, s: run.s }),
     dispose() { alive = false; renderer.dispose(); renderer.forceContextLoss(); },
   };
