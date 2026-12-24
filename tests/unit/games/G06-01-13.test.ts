@@ -154,6 +154,39 @@ describe('Kristal Madeni', () => {
     expect(clean).toBe(0);
   });
 
+  // Rastgele TAKAS oynayan bot: kuralı lambada doğru verir, tahtada ise komşu çiftleri gelişigüzel değiştirir.
+  it('rastgele takas ustalık vermez; uzun rastgele oyunda her tahtada bağımsız sayılan bir çözüm kalır', () => {
+    let tasks = 0, clean = 0, boards = 0;
+    const pairs: [number, number, number, number][] = [];
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) { if (c < 6) pairs.push([r, c, r, c + 1]); if (r < 5) pairs.push([r, c, r + 1, c]); }
+    const solvable = (s: S) => {
+      const v = s.tasks[s.ti], dark = s.lit.map((x: boolean, k: number) => (x ? 0 : nth(v, 4 + k))).filter(Boolean), g = values(s);
+      return pairs.some(([r, c, q, d]) => {
+        [g[r]![c], g[q]![d]] = [g[q]![d]!, g[r]![c]!];
+        const ok = triples(g, v, v.terms.length).flat().some((x) => !dark.length || dark.includes(x));
+        [g[r]![c], g[q]![d]] = [g[q]![d]!, g[r]![c]!];
+        return ok;
+      });
+    };
+    for (let seed = 1; seed <= 60; seed++) {
+      let x = seed * 104729; const rand = (n: number) => (x = (x * 48271) % 2147483647) % n;
+      const s = at(2, seed); s.unlocked = 2;
+      while (s.step !== 'end') {
+        if (s.step !== 'mine') { if (s.step === 'cleared') { tasks++; clean += s.wasClean ? 1 : 0; } R.apply(s, { id: R.expected(s) }); continue; }
+        expect(solvable(s), `tohum ${seed}`).toBe(true); boards++;
+        for (let i = 0; i < 4000 && s.step === 'mine'; i++) {
+          const [r, c, q, d] = pairs[rand(pairs.length)]!, before = s.light;
+          R.apply(s, { id: `tap-${r}-${c}` }); R.apply(s, { id: `tap-${q}-${d}` });
+          if (s.light !== before && s.step === 'mine') { expect(solvable(s), `tohum ${seed}`).toBe(true); boards++; }
+        }
+        expect(s.step, `rastgele takas takıldı, tohum ${seed}`).toBe('cleared');
+      }
+      expect(s.mastered).toEqual({}); expect(s.unlocked).toBe(2);
+    }
+    expect(boards).toBeGreaterThan(500); expect(clean / tasks).toBeLessThan(.02);
+    console.log(`rastgele takas: ${clean}/${tasks} temiz görev, ${boards} tahta denetlendi`);
+  });
+
   it('olaylar sözleşmeye uyar: her hata kodu seviyesinde ve onarım eşlemesinde', () => {
     const m = json('masal.json'), codes = new Map(m.levels.map((l: any) => [l.levelId, l.errorCodes]));
     expect(m.outcomeIds).toEqual(['G6-MAT-7']);
