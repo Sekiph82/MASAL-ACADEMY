@@ -136,7 +136,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     const after = S.tasks[S.ti + 1];
     if (next && next.id !== after?.id) { drop(next); next = null; }
     if (!next && after) next = raise(S, S.ti + 1);
-    cuts(); picks(S); liftTo = lifted(S.step);
+    cuts(); picks(S); liftTo = lifted(S.step) * (S.step === 'crossed' ? .5 : 1) * (canvas.clientHeight > 700 ? .5 : 1);
   }
   function picks(S) {
     const t = S.tasks[S.ti]; if (!gate) return;
