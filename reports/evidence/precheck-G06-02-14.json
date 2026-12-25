@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-14",
-  "date": "2026-12-25T03:08:42.013Z",
+  "date": "2026-12-25T04:14:07.751Z",
   "seed": 1,
-  "runtimeMs": 14848,
+  "runtimeMs": 14864,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 80,
+    "steps": 77,
     "finished": "won",
     "notes": []
   },
@@ -83,7 +83,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 28,
+        "groups": 27,
         "skipped": 8,
         "skippedSample": [
           "G06-02-14-L02:pick-0-kirmizi/pick-0-yesil/pick-0-mavi/pick-0-beyaz=-1,-1,-1,-1",
@@ -92,9 +92,9 @@
           "G06-02-14-L03:pick-1-kirmizi/pick-1-yesil/pick-1-mavi/pick-1-beyaz=-1,-1,-1,-1",
           "G06-02-14-L03:pick-0-kirmizi/pick-0-yesil/pick-0-mavi/pick-0-beyaz=-1,-1,-1,-1"
         ],
-        "measured": 20,
-        "longestRate": 0.2,
-        "shortestRate": 0.15,
+        "measured": 19,
+        "longestRate": 0.158,
+        "shortestRate": 0.263,
         "contentQa": null
       }
     },
