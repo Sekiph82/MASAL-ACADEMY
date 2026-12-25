@@ -68,7 +68,7 @@ describe('Kristal Madeni', () => {
         for (const x of f) for (const w of x.vals) for (let i = 1; i < w.length; i++) expect(w[i]).toBe(v.op === '×' ? w[i - 1] * v.n : w[i - 1] + v.n);
         const lit = f.flatMap((x: any) => x.lit.map((l: any) => l.i));
         for (const i of lit) expect(f.flatMap((x: any) => x.vals.flat())).toContain(nth(v, 4 + i));
-        if (f.length && !lit.length) { known++; expect(t.lit).toEqual(s.lit); expect(t.events.find((e: any) => e.type === 'attempt').payload.stepId).toBe('known'); }
+        if (f.length && !lit.length) { known++; expect(t.lit).toEqual(s.lit); expect(t.own).toBe(false); expect(t.events.filter((e: any) => e.type === 'attempt')).toEqual([]); }
       }
     }
     expect(known).toBeGreaterThan(0);
@@ -97,7 +97,7 @@ describe('Kristal Madeni', () => {
       for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
         const t = clone(s), before = JSON.stringify(t.grid); go(t, `tap-${r}-${c}`); go(t, `tap-${r}-${c + 1}`);
         if (t.fx.at(-1).k !== 'back') continue; n++;
-        expect(JSON.stringify(t.grid)).toBe(before); expect(R.level(t).errors).toContain(t.bad.err); expect(t.bad.vals).toHaveLength(3);
+        expect(JSON.stringify(t.grid)).toBe(before); if (t.bad.err === 'E_LOOSE') { expect(t.slips).toHaveLength(1); expect(t.events).toEqual([]); } else { expect(R.level(t).errors).toContain(t.bad.err); expect(t.events[0].payload).toMatchObject({ correct: false, errorCode: t.bad.err }); } expect(t.bad.vals).toHaveLength(3);
         const v = t.tasks[0]; t.bad.links.forEach((l: any, i: number) => expect(l.ok).toBe(t.bad.vals[i + 1] === (v.op === '×' ? t.bad.vals[i] * v.n : t.bad.vals[i] + v.n)));
       }
       expect(n).toBeGreaterThan(20);
@@ -137,28 +137,81 @@ describe('Kristal Madeni', () => {
         if (key === 'over') { expect(first).toContain(`${p - v.ans} kalas`); expect(first).not.toContain(`${v.k} bölme`); }
         if (key === 'under') { expect(s.built.full).toBeLessThan(v.k); expect(first).toContain(`${s.built.full} bölme`); expect(first).toContain(`${v.k} bölme`); }
         go(s, 'build'); expect(s.built.tip).toBe(key + '.2');
-        expect(tr['fb.tunnel.' + s.built.tip]).toMatch(/\{a\}.*\{n\}/); expect(say(s.built, v)).not.toContain(String(v.ans));
+        expect(tr['fb.tunnel.' + s.built.tip]).not.toMatch(/\{a\}|\{n\}/); expect(tr['fb.tunnel.' + s.built.tip]).toContain('parlayan'); expect(say(s.built, v)).not.toContain(String(v.ans));
+        expect(tr['hint.tunnel']).toMatch(/\{a\}.*\{n\}/); go(s, 'hint'); expect(s.hinted).toBeGreaterThan(0);
       }
     }
   });
 
-  it('3. bölüm: kaza takası görevi bozmaz, bilerek yapılan ikinci yanlış cevap sayılır', () => {
-    let counted = 0;
-    for (let seed = 1; seed <= 20; seed++) {
-      const s = playTo(at(2, seed), (x) => x.step === 'mine'), answers: any[] = [], strays: any[] = [];
-      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
-        const t = clone(s); go(t, `tap-${r}-${c}`); go(t, `tap-${r}-${c + 1}`);
-        if (t.fx.at(-1).k === 'back') (t.bad.err === 'E_LOOSE' ? strays : answers).push([`tap-${r}-${c}`, `tap-${r}-${c + 1}`]);
+  const swaps = (s: S) => {
+    const out: [string, string][] = [];
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) { if (c < 6) out.push([`tap-${r}-${c}`, `tap-${r}-${c + 1}`]); if (r < 5) out.push([`tap-${r}-${c}`, `tap-${r + 1}-${c}`]); }
+    return out;
+  };
+  const swap = (t: S, m: [string, string]) => { go(t, m[0]); return go(t, m[1]); };
+
+  it('kayıt dürüst: her geri dönen takas iz bırakır; kaza cevap sayılmaz, yanlış dizi hata koduyla yazılır ve ilk deneme biter', () => {
+    let slips = 0, wrong = 0, links = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = playTo(at(2, seed), (x) => x.step === 'mine'), v = s.tasks[0];
+      for (const m of swaps(s)) {
+        const t = clone(s); swap(t, m); if (t.fx.at(-1)?.k !== 'back') continue;
+        // bağımsız ölçüt: taşınan kristallerden birine değen bir komşu bağı kurala uyuyorsa bu kaza olamaz
+        const g = values(t); const [a, b] = m.map((id) => id.slice(4).split('-').map(Number)) as [number[], number[]];
+        [g[a[0]!]![a[1]!], g[b[0]!]![b[1]!]] = [g[b[0]!]![b[1]!]!, g[a[0]!]![a[1]!]!];
+        const next = (x: number, y: number) => y === (v.op === '×' ? x * v.n : x + v.n);
+        const joined = [a, b].some(([r, c]) => [[0, 1], [1, 0]].some(([dr, dc]) => [-1, 0].some((o) => { const x = g[r! + o * dr!]?.[c! + o * dc!], y = g[r! + (o + 1) * dr!]?.[c! + (o + 1) * dc!]; return x !== undefined && y !== undefined && next(x, y); })));
+        if (t.bad.err === 'E_LOOSE') { slips++; if (joined) links++; expect(t.slips).toHaveLength(1); expect(t.log).toEqual([]); expect(t.events).toEqual([]); }
+        else { wrong++; expect(t.slips).toEqual([]); expect(t.log).toEqual([t.bad.err]); expect(t.wrong).toEqual([t.bad.err]); playTo(t, (x) => x.step === 'cleared'); expect(t.wasClean).toBe(false); }
       }
-      const swap = (t: S, m: string[]) => { go(t, m[0]!); return go(t, m[1]!); };
-      const one = clone(s); swap(one, answers[0]); expect(one.log).toEqual([]); expect(one.events).toEqual([]); expect(one.bad).toBeTruthy();
-      playTo(one, (x) => x.step === 'cleared'); expect(one.wasClean).toBe(true);
-      for (const m of strays.slice(0, 3)) { const t = clone(s); swap(t, answers[0]); swap(t, m); expect(t.log).toEqual([]); }
-      const two = clone(s); swap(two, answers[0]); const e = swap(two, answers[1] ?? answers[0]); counted++;
-      expect(two.log).toHaveLength(1); expect(e.find((x: any) => x.type === 'attempt').payload.correct).toBe(false);
-      playTo(two, (x) => x.step === 'cleared'); expect(two.wasClean).toBe(false);
     }
-    expect(counted).toBe(20);
+    // üç komşuya bakıldığından, taşınan kristale değen uyumlu bağ bir takas öncesi dizide de olabilir; kazaların hiçbirinde olmamalı
+    expect(links).toBe(0); expect(slips).toBeGreaterThan(100); expect(wrong).toBeGreaterThan(100);
+    console.log(`geri dönen takas: ${wrong} yanlış cevap, ${slips} kaza`);
+  });
+
+  it('vagonda yazan üç sayıyı dizmek ve kendiliğinden yanan yuva bağımsız kanıt değildir', () => {
+    const s = playTo(at(2, 3), (x) => x.step === 'mine'), v = s.tasks[0];
+    s.lit = s.lit.map(() => true); s.cargo = v.load - 1;                       // yuvalar çocuğun takası olmadan yanmış
+    playTo(s, (x) => x.step === 'cleared'); expect(s.own).toBe(false); expect(s.wasClean).toBe(false); expect(s.clean).toBe(0);
+    const t = playTo(at(2, 3), (x) => x.step === 'cleared'); expect(t.own).toBe(true); expect(t.clean).toBe(1);
+  });
+
+  it('“ilk farkı hep ekle” botu katlanan damarda kalır ve 3. bölümü geçemez; toplama yolu tahtada tuzak olarak durur', () => {
+    let traps = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      const s = at(2, seed); s.unlocked = 2; let mulClean = 0;
+      for (let i = 0; i < 2000 && s.step !== 'end'; i++) {
+        const v = s.tasks[s.ti];
+        if (s.step === 'tune' && !s.wrong.length) {
+          const d = v.terms[1] - v.terms[0]; while (s.dial.n < d && s.dial.n < 12) go(s, 'n-up'); go(s, 'lamp');
+          if (v.op === '×') { expect(s.step).toBe('tune'); expect(s.log.at(-1)).toMatch(/E_FIRST_DIFF|E_MULT|E_RULE/); }
+          continue;
+        }
+        if (s.step === 'mine' && v.op === '×' && s.lit.every((x: boolean) => !x) && s.cargo === 0) {
+          expect(values(s).flat()).toContain(v.a + 3 * (v.terms[1] - v.a));       // toplayarak gidenin dördüncü sayısı
+          expect(v.terms[3]).not.toBe(v.a + 3 * (v.terms[1] - v.a)); traps++;
+        }
+        const was = s.step; go(s, R.expected(s)); if (was !== 'cleared' && s.step === 'cleared' && v.op === '×' && s.wasClean) mulClean++;
+      }
+      expect(mulClean).toBe(0); expect(s.result.pass, `tohum ${seed}`).toBe(false); expect(s.result.needMul).toBe(true); expect(s.unlocked).toBe(2);
+    }
+    expect(traps).toBeGreaterThan(200);
+    const j = R.judgeTriple({ op: '×', a: 4, n: 2, terms: [4, 8, 16, 32, 64] }, [8, 12, 16]); expect(j.err).toBe('E_FIRST_DIFF');
+  });
+
+  it('Fener’in iddiası: kurala uymayan ilk kristal bağımsız hesapla aynı; yanlış dokunuş yazılır, ustalık vermez', () => {
+    const where = new Set<number>(), tr = json('game/i18n/tr.json');
+    for (let seed = 1; seed <= 100; seed++) {
+      const s = playTo(at(2, seed), (x) => x.step === 'claim'), c = s.claim;
+      const first = c.seq.findIndex((x: number, i: number) => i > 0 && x - c.seq[i - 1] !== c.d); expect(c.ans).toBe(first); where.add(first);
+      const t = clone(s), e = go(t, 'claim-' + ((first + 1) % 5));
+      expect(e[0]!.payload).toMatchObject({ stepId: 'claim', correct: false, errorCode: 'E_CLAIM' }); expect(t.step).toBe('claim');
+      playTo(t, (x) => x.step === 'end'); expect(t.mastered).toEqual({});
+      expect(go(s, 'claim-' + first)[0]!.payload).toMatchObject({ stepId: 'claim', correct: true }); expect(s.step).toBe('cleared');
+      go(s, 'next'); expect(s.step).toBe('end'); expect(s.mastered[`${ID}-L03`]).toBe(true);
+    }
+    expect(where.size).toBeGreaterThan(2); expect(tr['goal.claim']).toBeTruthy();
   });
 
   it('şekil görevi: tahtadaki her taş dizinin gerçek bir şeklidir, biçim cevabı ele veremez', () => {

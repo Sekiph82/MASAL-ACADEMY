@@ -3,16 +3,16 @@
 // Değişen: eşleşme "üç eş taş" değil, soldan sağa ya da yukarıdan aşağıya örüntüyü sürdüren en az üç komşudur.
 (() => {
   'use strict';
-  const ROWS = 6, COLS = 7, SHOWN = 3, P = 'G06-01-13-L0';
-  const VEIN = ['E_RULE', 'E_STEP', 'E_START', 'E_SKIP', 'E_REVERSE', 'E_LOOSE', 'E_MULT', 'E_FIRST_DIFF'], FAR = ['E_JUMPS', 'E_PROPORTION', 'E_NO_START', 'E_CALC'];
+  const ROWS = 6, COLS = 7, SHOWN = 3, DEPTH = 80, P = 'G06-01-13-L0';   // DEPTH: kuyu ölçeği her görevde aynı, cevaba dair iz vermez
+  const VEIN = ['E_RULE', 'E_STEP', 'E_START', 'E_SKIP', 'E_REVERSE', 'E_MULT', 'E_FIRST_DIFF'], FAR = ['E_JUMPS', 'E_PROPORTION', 'E_NO_START', 'E_CALC'];
   const LEVELS = [
     { id: P + 1, phase: 'model', kind: 'vein', n: 2, need: 0, errors: VEIN },
     { id: P + 2, phase: 'guided', kind: 'vein', n: 2, need: 0, errors: VEIN },
-    { id: P + 3, phase: 'independent', kind: 'vein', n: 3, need: 2, errors: VEIN },
+    { id: P + 3, phase: 'independent', kind: 'vein', n: 3, need: 2, errors: [...VEIN, 'E_CLAIM'] },
     { id: P + 4, phase: 'guided', kind: 'well', n: 3, need: 0, errors: FAR },
     { id: P + 5, phase: 'transfer', kind: 'tunnel', n: 2, need: 2, errors: FAR },
   ];
-  const ERROR_TO_LEVEL = { E_RULE: P + 1, E_STEP: P + 1, E_START: P + 1, E_SKIP: P + 1, E_REVERSE: P + 1, E_LOOSE: P + 1, E_MULT: P + 2, E_FIRST_DIFF: P + 2, E_JUMPS: P + 4, E_PROPORTION: P + 4, E_NO_START: P + 4, E_CALC: P + 4 };
+  const ERROR_TO_LEVEL = { E_RULE: P + 1, E_STEP: P + 1, E_START: P + 1, E_SKIP: P + 1, E_REVERSE: P + 1, E_CLAIM: P + 1, E_MULT: P + 2, E_FIRST_DIFF: P + 2, E_JUMPS: P + 4, E_PROPORTION: P + 4, E_NO_START: P + 4, E_CALC: P + 4 };
   const INDEP = new Set(['independent', 'transfer']);
   const level = (s) => LEVELS[s.li], indep = (s) => INDEP.has(level(s).phase);
   const ev = (s, type, payload) => s.events.push({ type, payload: { levelId: level(s).id, ...payload } });
@@ -129,6 +129,8 @@
     for (let n = 0; ; n++) {
       const g = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => ({ id: 0, v: draw(s, v) })));
       if (n > 60) plant(s, g, v);
+      const trap = v.op === '×' ? v.a + 3 * (v.terms[1] - v.terms[0]) : 0;        // "ilk farkı hep ekle" yolunun dördüncü sayısı
+      if (trap && n < 200 && !g.some((row) => row.some((c) => c.v === trap))) continue;
       if (findRuns(g, v.terms).length || usefulMoves(g, v, s.lit, 2).length < (n < 200 ? 2 : 1)) continue;
       for (const row of g) for (const c of row) c.id = s.nid++;
       s.grid = g; return;
@@ -206,6 +208,9 @@
       const cells = [0, 1, 2].map((j) => [r + dr * (o + j), c + dc * (o + j)]);
       if (cells.some(([y, x]) => y < 0 || x < 0 || y >= ROWS || x >= COLS)) continue;
       const vals = cells.map(([y, x]) => s.grid[y][x].v), j = judgeTriple(v, vals);
+      // Tek uyan bağ taşınan kristale değmiyorsa o bağ zaten oradaydı: çocuk onunla bir şey kurmadı.
+      const moved = cells.map(([y, x]) => [a, b].some((p) => p[0] === y && p[1] === x));
+      if (j.w === 2 && !j.links.some((l, i) => l.ok && (moved[i] || moved[i + 1]))) Object.assign(j, { err: 'E_LOOSE', w: 0 });
       if (!best || j.w > best.w) best = { ...j, cells, vals };
     }
     return best;
@@ -215,15 +220,23 @@
   function begin(s, li) {
     Object.assign(s, { li, ti: 0, tasks: [], extra: [], done: false, result: null, log: [], right: 0, clean: 0, indepRight: 0 });
     s.visits[LEVELS[li].id] = (s.visits[LEVELS[li].id] || 0) + 1;
+    Object.assign(s, { slips: [], mulClean: false, claimMiss: 0 });
     s.order = shuffle(s, ['twin', 'mul', 'plain']);
     ev(s, 'level_started', { phase: LEVELS[li].phase });
     addTask(s); enter(s, 0);
   }
   function addTask(s, like) { s.tasks.push(makeTask(s, s.tasks.length, like)); }
   const model = (s) => s.li === 0 && s.ti === 0;
+  // Yorumlama: Fener bir kural söyler; çocuk ona uymayan ilk kristale dokunur.
+  function makeClaim(s) {
+    let d, seq, ans;
+    if (rnd(s) < 1 / 3) { d = pick(s, [2, 3, 4, 5]); seq = [0, 1, 2, 3, 4].map((i) => d * 2 ** i); ans = 2; }      // yalnız ilk aralığa bakan kural
+    else { const a = pick(s, [3, 4, 5, 7]); d = pick(s, [3, 4, 6]); ans = pick(s, [1, 3, 4]); seq = [0, 1, 2, 3, 4].map((i) => a + d * i + (i === ans ? pick(s, [1, -1]) : 0)); }
+    return { id: `${level(s).id}-claim-${seq.join('.')}`, d, seq, ans, tried: [] };
+  }
   function enter(s, ti) {
     const v = s.tasks[ti], k = level(s).kind;
-    Object.assign(s, { ti, wrong: [], slip: false, hinted: 0, hint: 0, sel: null, bad: null, point: null, grid: null, lit: null, cargo: 0, dial: null, beam: null, planks: 0, built: null, note: null });
+    Object.assign(s, { ti, wrong: [], own: false, claim: null, hinted: 0, hint: 0, sel: null, bad: null, point: null, grid: null, lit: null, cargo: 0, dial: null, beam: null, planks: 0, built: null, note: null });
     if (k === 'vein') { s.lit = Array(v.goal).fill(false); newBoard(s); s.dial = { op: '+', n: 1 }; s.step = model(s) ? 'intro' : 'tune'; if (model(s)) s.dial = { op: v.op, n: v.n }; }
     else s.step = k;
   }
@@ -234,11 +247,12 @@
   }
   function actions(s) {
     const ids = [];
+    if (s.step === 'claim') s.claim.seq.forEach((x, i) => { if (!s.claim.tried.includes(i)) ids.push('claim-' + i); });
     if (s.step === 'intro') ids.push('go');
     if (s.step === 'tune') { ids.push(s.dial.op === '+' ? 'op-mul' : 'op-add'); if (s.dial.n < 12) ids.push('n-up'); if (s.dial.n > 1) ids.push('n-down'); ids.push('lamp'); }
     if (s.step === 'mine') for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) ids.push(`tap-${r}-${c}`);
     // planks: kuyuda matkabın derinliği (m), tünelde arabadaki kalas sayısı
-    if (s.step === 'well' || s.step === 'tunnel') { if (s.planks <= 89) ids.push('more-10'); if (s.planks <= 98) ids.push('more-1'); if (s.planks >= 10) ids.push('less-10'); if (s.planks >= 1) ids.push('less-1'); }
+    if (s.step === 'well' || s.step === 'tunnel') { const max = s.step === 'well' ? DEPTH : 99; if (s.planks <= max - 10) ids.push('more-10'); if (s.planks < max) ids.push('more-1'); if (s.planks >= 10) ids.push('less-10'); if (s.planks >= 1) ids.push('less-1'); }
     if (s.step === 'well' && s.planks >= 1 && !s.tasks[s.ti].tried.includes(s.planks)) ids.push('dig');
     if (s.step === 'tunnel' && s.planks >= 1) ids.push('build');
     if (canHint(s)) ids.push('hint');
@@ -255,19 +269,21 @@
   }
   function solved(s) {
     s.right += 1; s.step = 'cleared'; s.sel = null; s.point = null; s.hint = 0;
-    const clean = !s.wrong.length && !s.hinted; s.wasClean = clean;
-    if (clean) { s.clean += 1; if (indep(s)) s.indepRight += 1; }
-    else if (indep(s) && s.extra.length < 2) s.extra.push(s.tasks[s.ti].bank || null);
+    const v = s.tasks[s.ti], worked = level(s).kind !== 'vein' || s.own;          // en az bir görünmeyen terimi çocuğun kendi takası bulmalı
+    const clean = !s.wrong.length && !s.hinted && worked; s.wasClean = clean;
+    if (clean) { s.clean += 1; if (indep(s)) s.indepRight += 1; if (v.op === '×') s.mulClean = true; }
+    else if (indep(s) && (s.extra.length < 2 || v.bank === 'mul' && !s.extra.includes('mul'))) s.extra.push(v.bank || null);
     const more = s.tasks.length - level(s).n; if (more < 0) addTask(s); else if (more < s.extra.length) addTask(s, s.extra[more]);
   }
   function finish(s) {
     const lv = level(s), count = {}; for (const e of s.log) count[ERROR_TO_LEVEL[e]] = (count[ERROR_TO_LEVEL[e]] || 0) + 1;
     const weak = Object.keys(count).filter((x) => x !== lv.id).sort((a, b) => count[b] - count[a])[0], prev = s.completed[lv.id];
-    const pass = s.clean >= lv.need || (!!prev && prev.clean + s.clean >= 1 && s.li < LEVELS.length - 1);  // ikinci turda en az bir temiz görev yolu açar; ustalık vermez
-    s.result = { total: s.tasks.length, clean: s.clean, need: lv.need, pass, repair: !pass || s.log.length > 2 ? weak || null : null };
+    const mul = s.li !== 2 || s.mulClean || !!prev?.mul;                              // katlanan damar bir kez temiz çözülmeden kapı açılmaz
+    const pass = mul && (s.clean >= lv.need || (!!prev && prev.clean + s.clean >= 1 && s.li < LEVELS.length - 1));  // ikinci turda en az bir temiz görev yolu açar; ustalık vermez
+    s.result = { total: s.tasks.length, clean: s.clean, need: lv.need, pass, needMul: !mul, slips: s.slips.length, repair: !pass || s.log.length > 2 ? weak || null : null };
     if (s.result.repair && LEVELS.findIndex((l) => l.id === s.result.repair) > s.unlocked) s.result.repair = null;
-    s.completed[lv.id] = { clean: Math.max(s.clean, prev?.clean || 0), total: s.tasks.length };
-    if (indep(s) && s.clean === s.tasks.length) s.mastered[lv.id] = true;
+    s.completed[lv.id] = { clean: Math.max(s.clean, prev?.clean || 0), total: s.tasks.length, mul: s.li === 2 && mul };
+    if (indep(s) && s.clean === s.tasks.length && !s.claimMiss) s.mastered[lv.id] = true;
     if (pass && s.li + 1 < LEVELS.length) s.unlocked = Math.max(s.unlocked, s.li + 1);
     if (['model', 'guided'].includes(lv.phase)) ev(s, 'tutorial_completed', {});
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: s.tasks.length, tasksCorrect: s.right, tasksIndependentCorrect: s.indepRight });
@@ -286,11 +302,13 @@
     if (!findRuns(s.grid, s.tasks[s.ti].terms).length) {
       const d = diagnose(s, a, b); flip(s.grid, a, b);
       s.bad = d; s.fx.push({ k: 'back', a, b, cells: d.cells, links: d.links, vals: d.vals });
-      // Kaydırma kazası cevap sayılmaz: görevdeki ilk geri dönen takas ve hiçbir komşusu kurala uymayan takas yalnız açıklanır.
-      const slip = !s.slip || d.err === 'E_LOOSE'; s.slip = true; if (!slip) attempt(s, 'swap', d.err, d.vals.join(',')); return;
+      // Geri dönen her takas iz bırakır. Taşınan kristal hiçbir komşusuyla dizi ilişkisi kurmadıysa kazadır (cevap değil, ceza yok);
+      // kurduysa yanlış bir cevaptır: hata koduyla yazılır ve görev ilk denemede çözülmüş sayılmaz.
+      if (d.err === 'E_LOOSE') s.slips.push({ taskId: s.tasks[s.ti].id, vals: d.vals }); else attempt(s, 'swap', d.err, d.vals.join(',')); return;
     }
-    const lit = s.lit.filter(Boolean).length; resolve(s); const f = s.fx.find((x) => x.k === 'clear');
-    attempt(s, s.lit.filter(Boolean).length > lit ? 'swap' : 'known', null, f.vals[0].join(',') || before.join());
+    resolve(s); const f = s.fx.find((x) => x.k === 'clear');
+    // Kanıt yalnız çocuğun takasıyla yanan yeni terimdir: vagonda yazan üçlüyü dizmek ve kendiliğinden gelen zincir puan verir, kanıt değil.
+    if (f.lit.length) { s.own = true; attempt(s, 'swap', null, f.vals[0].join(',')); }
     s.hint = 0; s.point = null;
     if (full(s)) solved(s);
   }
@@ -336,7 +354,18 @@
       else s.built.tip = `${p > v.ans ? 'over' : full ? 'under' : 'none'}.${s.wrong.length > 1 ? 2 : 1}`;
       return;
     }
-    if (k === 'next') { if (s.ti + 1 < s.tasks.length) enter(s, s.ti + 1); else finish(s); }
+    if (k.startsWith('claim-')) {
+      const c = s.claim, i = Number(k.slice(6)), ok = i === c.ans;
+      ev(s, 'attempt', { taskId: c.id, stepId: 'claim', correct: ok, errorCode: ok ? null : 'E_CLAIM', hintLevel: 0, response: String(c.seq[i]) });
+      s.fx.push({ k: 'claim', i, ok }); c.last = i;
+      if (ok) { s.step = 'cleared'; s.light += 100; } else { c.tried.push(i); s.claimMiss += 1; s.log.push('E_CLAIM'); }
+      return;
+    }
+    if (k === 'next') {
+      if (s.ti + 1 < s.tasks.length) enter(s, s.ti + 1);
+      else if (s.li === 2 && !s.claim) Object.assign(s, { claim: makeClaim(s), step: 'claim', grid: null, sel: null, bad: null, point: null, hint: 0 });
+      else finish(s);
+    }
   }
   const again = (s, li) => { const keep = s.events; begin(s, li); s.events = keep.concat(s.events.filter((e) => !keep.includes(e))); };
 
@@ -344,6 +373,7 @@
   function expected(s) {
     const v = s.tasks[s.ti];
     if (s.step === 'intro') return 'go';
+    if (s.step === 'claim') return 'claim-' + s.claim.ans;
     if (s.step === 'tune') return s.dial.op !== v.op ? (v.op === '+' ? 'op-add' : 'op-mul') : s.dial.n < v.n ? 'n-up' : s.dial.n > v.n ? 'n-down' : 'lamp';
     if (s.step === 'mine') {
       const same = (x, y) => x[0] === y[0] && x[1] === y[1];
@@ -368,11 +398,12 @@
       flip(s.grid, s.sel, p); const ok = findRuns(s.grid, v.terms).length > 0; flip(s.grid, s.sel, p); return [`K2:${ok ? 'follow' : 'violate'}`];
     }
     if (id === 'dig') return [`K3:${s.planks === v.ans ? 'follow' : 'violate'}`];
+    if (id.startsWith('claim-')) return [`K1:${Number(id.slice(6)) === s.claim.ans ? 'follow' : 'violate'}`];
     if (id === 'build') return [`K4:${s.planks === v.ans ? 'follow' : 'violate'}`];
     return [];
   }
   window.GAME_RULES = {
-    ROWS, COLS, SHOWN, LEVELS, ERROR_TO_LEVEL, BANK, init, actions, apply, level, indep, model, expected, solve, tags, term, findRuns, usefulMoves, judgeTriple, shot,
+    ROWS, COLS, SHOWN, DEPTH, LEVELS, ERROR_TO_LEVEL, BANK, init, actions, apply, level, indep, model, expected, solve, tags, term, findRuns, usefulMoves, judgeTriple, shot,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(.99, (s.li + (s.step === 'end' ? .95 : s.ti / s.tasks.length)) / LEVELS.length)),
     jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; again(s, i); return true; },

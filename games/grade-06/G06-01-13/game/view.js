@@ -35,7 +35,7 @@
       update(t, dt) {
         const k = reduced ? 0 : Math.sin(t / 420); kick *= .9;
         if (hero.base) { hero.setScale(hero.base * (1 - k * .008 + kick * .1), hero.base * (1 + k * .014 - kick * .13)); const f = LAMP[pose]; glow.setPosition(hero.x + (f[0] - .5) * hero.displayWidth, hero.y - hero.displayHeight * (1 - f[1])).setScale(1.5 + (reduced ? 0 : Math.sin(t / 90) * .04 + Math.sin(t / 37) * .03)).setAlpha(.75); }
-        const p = reduced ? .8 : .55 + .45 * Math.sin(t / 190); selRing.setAlpha(p);
+        const p = reduced ? 1 : .86 + .14 * Math.sin(t / 190); selRing.setAlpha(p);
         for (const g of gems.values()) if (g.hot) g.img.setScale(g.s * (1 + .06 * (reduced ? 0 : Math.sin(t / 170))));
         if (quality === 'auto' && !light && t > 2500) { slow.push(dt); if (slow.length > 90) { const m = slow.sort((a, b) => a - b)[45]; slow = []; if (m > 27) setQuality('light', true); } }
       }
@@ -46,16 +46,17 @@
     function beamTex() { canvasTex('ray', 256, 64, (x) => { const g = x.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, 'rgba(255,240,190,.95)'); g.addColorStop(1, 'rgba(255,225,140,.1)'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 26); x.lineTo(256, 0); x.lineTo(256, 64); x.lineTo(0, 38); x.fill(); }); }
     // Şekil terimi: köşeden iki kola büyüyen L. Sayı yazılmaz; taşlar sayılır.
     function figure(x, n, cx, cy, box) {
-      const up = Math.floor(n / 2), side = n - 1 - up, m = Math.max(up, side) + 1, u = Math.min(box / m, box * .24), w = u * m, X = cx - w / 2, Y = cy + w / 2;
+      const up = Math.floor(n / 2), side = n - 1 - up, m = Math.max(up, side) + 1, u = Math.min(box / m, box * .25), w = u * m, X = cx - w / 2, Y = cy + w / 2;
       const stone = (i, j, pad, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(X + i * u + pad, Y - (j + 1) * u + pad, u - 2 * pad, u - 2 * pad, u * .24); x.fill(); };
-      for (const [pad, col] of [[-5, 'rgba(16,14,44,.92)'], [2.5, '#fff']]) { for (let j = 0; j <= up; j++) stone(0, j, pad, col); for (let i = 1; i <= side; i++) stone(i, 0, pad, col); }  // koyu kenar + aralık: küçük ekranda da sayılır
+      for (const [pad, col] of [[-6, 'rgba(16,14,44,.95)'], [2.5, '#fff']]) { for (let j = 0; j <= up; j++) stone(0, j, pad, col); for (let i = 1; i <= side; i++) stone(i, 0, pad, col); }  // koyu kenar + aralık: küçük ekranda da sayılır
+      stone(0, 0, 3.5, '#ffc23d');                                          // köşe taşı: iki kol ayrı ayrı sayılabilsin
     }
     function gemTex(v, kind, fig, dark) {
       return canvasTex(`gem-${kind}-${fig ? 'f' : ''}${v}${dark ? 'd' : ''}`, TEX, TEX, (x) => {
         const im = sc.textures.get('g' + kind).getSourceImage(), k = (TEX - 8) / Math.max(im.width, im.height), dy = [0, 0, 0, 0, -12, 8, 0][kind];
-        if (dark) x.filter = 'brightness(.32) saturate(.35)';
+        if (dark) x.filter = 'brightness(.32) saturate(.35)'; else if (fig) x.filter = 'brightness(.72)';
         x.drawImage(im, TEX / 2 - im.width * k / 2, TEX / 2 - im.height * k / 2, im.width * k, im.height * k); x.filter = 'none';
-        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .8);
+        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2, TEX * .94);
         const s = String(v); x.font = `600 ${s.length > 2 ? 72 : 96}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = 'rgba(16,14,44,.86)'; x.strokeText(s, TEX / 2, TEX / 2 + 6 + dy); x.fillStyle = dark ? '#aeb4d8' : '#fff'; x.fillText(s, TEX / 2, TEX / 2 + 6 + dy);
       });
     }
@@ -79,7 +80,7 @@
 
     function clearList(l) { for (const o of l) o.destroy(); l.length = 0; }
     function drawStrip() {
-      clearList(strip); slots = []; cart = null; const v = S.tasks[S.ti], k = R.level(S).kind, b = rect($('strip')); if (k === 'tunnel' || S.step === 'end') return;
+      clearList(strip); slots = []; cart = null; const v = S.tasks[S.ti], k = R.level(S).kind, b = rect($('strip')); if (k === 'tunnel' || S.step === 'end' || S.claim) return;
       const well = k === 'well', n = well ? 5 : R.SHOWN + v.goal, right = well ? 20 : Math.min(230, b.w * .22), size = Math.min(b.h * (well ? .62 : .7), (b.w - right - 20) / n * .62), step = (b.w - right - 20 - size) / (n - 1), y = b.y + (well ? size / 2 + 6 : b.h / 2 - 6);
       const g = sc.add.graphics().setDepth(4); strip.push(g);
       g.fillStyle(0x100e28, .72).fillRoundedRect(b.x, b.y, b.w, b.h, 20).lineStyle(2, 0xffc766, .35).strokeRoundedRect(b.x, b.y, b.w, b.h, 20);
@@ -113,7 +114,7 @@
       shade.setFillStyle(0x070718, .42 * (1 - Math.min(1, R.progress(S)))); $('board').dataset.kind = kind;
       if (S.step === 'end' || kind !== 'vein' || !S.grid) { for (const g of gems.values()) g.img.destroy(); gems.clear(); }
       if (S.step === 'end') return;
-      if (kind === 'vein') vein(); else if (kind === 'well') well(); else tunnel();
+      if (S.claim) claimView(); else if (kind === 'vein') vein(); else if (kind === 'well') well(); else tunnel();
     }
     function board() {
       const g = B(), w = g.s * R.COLS, h = g.s * R.ROWS;
@@ -128,7 +129,7 @@
         o.s = (g.s - 8) / TEX; o.hot = false; o.img.setPosition(p.x, p.y).setScale(o.s).setAlpha(1).setAngle(0).setDepth(5).clearTint();
       }));
       for (const [id, o] of gems) if (!live.has(id)) { o.img.destroy(); gems.delete(id); }
-      const ring = (p, col) => { const q = cell(p[0], p[1], g); selRing.lineStyle(5, col, 1).strokeRoundedRect(q.x - g.s / 2 + 3, q.y - g.s / 2 + 3, g.s - 6, g.s - 6, 14); };
+      const ring = (p, col) => { const q = cell(p[0], p[1], g); selRing.lineStyle(18, col, .38).strokeRoundedRect(q.x - g.s / 2 + 1, q.y - g.s / 2 + 1, g.s - 2, g.s - 2, 16).lineStyle(8, col, 1).strokeRoundedRect(q.x - g.s / 2 + 3, q.y - g.s / 2 + 3, g.s - 6, g.s - 6, 14); };
       if (S.sel && S.step === 'mine') { ring(S.sel, 0xffe45e); const o = gems.get(S.grid[S.sel[0]][S.sel[1]].id); o.hot = true; o.img.setDepth(7); }
       if (S.point && S.step === 'mine') for (const p of S.point) { ring(p, 0x7ff5ff); gems.get(S.grid[p[0]][p[1]].id).hot = true; }
       if (S.bad) trace(S.bad, g);
@@ -141,15 +142,25 @@
       bad.links.forEach((l, i) => { const p = cell(...bad.cells[i], g), q = cell(...bad.cells[i + 1], g); pill((p.x + q.x) / 2, (p.y + q.y) / 2 - (hor ? s * .42 : 0), l.t, l.ok, over); });
     }
 
+    // ---- Fener'in iddiası: beş kristal yan yana; uymayan ilkine dokunulur
+    const row = () => { const b = rect($('board')), s = Math.min((b.w - 40) / 5.6, b.h * .46); return [0, 1, 2, 3, 4].map((i) => ({ x: b.x + b.w / 2 + (i - 2) * s * 1.12 - s / 2, y: b.y + b.h / 2 - s / 2, w: s, h: s })); };
+    let claimImgs = [];
+    function claimView() {
+      const c = S.claim, on = S.step === 'cleared', r = row(); frame.fillStyle(0x0c0a22, .72).fillRoundedRect(r[0].x - 20, r[0].y - 56, r[4].x + r[4].w - r[0].x + 40, r[0].h + 112, 24);
+      claimImgs = r.map((q, i) => { const miss = c.tried.includes(i), bad = on && i === c.ans, x = q.x + q.w / 2, y = q.y + q.h / 2, im = sc.add.image(x, y, gemTex(c.seq[i], i % 7)).setDepth(5); im.setScale(q.w * .96 / TEX).setAlpha(miss ? .55 : 1); over.push(im); if (bad) frame.lineStyle(7, NO, 1).strokeRoundedRect(q.x - 4, q.y - 4, q.w + 8, q.h + 8, 18); if (miss) over.push(label(x, q.y + q.h + 24, !i ? 'başlangıç' : c.seq[i] - c.seq[i - 1] === c.d ? 'uyuyor' : 'ilk o değil', 19, '#ffd873')); return im; });
+      if (on) for (let i = 0; i < 4; i++) pill((r[i].x + r[i].w + r[i + 1].x) / 2, r[i].y - 28, '+' + (c.seq[i + 1] - c.seq[i]), c.seq[i + 1] - c.seq[i] === c.d, over);
+    }
+
     // ---- derin sondaj: matkap, çocuğun ayarladığı derinliğe iner; cetvel gerçek sayı doğrusudur
-    const ruler = () => { const b = rect($('board')), v = S.tasks[S.ti], top = b.y + 116, h = b.h - 142, max = Math.max(v.a + v.n * (v.k + 3), S.planks + 2); return { x: b.x + b.w * .2, top, h, y: (x) => top + x / max * h, b, v }; };
+    const ruler = () => { const b = rect($('board')), v = S.tasks[S.ti], top = b.y + 116, h = b.h - 142, max = R.DEPTH; return { x: b.x + b.w * .2, top, h, y: (x) => top + x / max * h, b, v }; };
     const side = () => { const b = rect($('board')), w = Math.min(210, b.w * .23); return { x: b.x + b.w - w / 2 - 24, y: b.y + b.h - 14, w }; };
     let drill, sign;
     function well() {
       const q = ruler(), v = q.v, on = S.step === 'cleared', kind = (v.a + v.k) % 7, k = side();
       frame.fillStyle(0x0c0a22, .6).fillRoundedRect(q.b.x, q.b.y, q.b.w, q.b.h, 20).lineStyle(8, 0x5a4634, 1).lineBetween(q.x, q.top, q.x, q.top + q.h).lineStyle(4, 0x8b6a45, 1).lineBetween(q.x - 60, q.top, q.x + 60, q.top);
-      const tick = (y, txt, col, tc) => { frame.lineStyle(4, col, 1).lineBetween(q.x - 14, y, q.x + 14, y); if (txt) over.push(label(q.x + 46, y, txt, 17, tc).setOrigin(0, .5)); };
-      if (on) for (let i = 0; i < v.k; i++) tick(q.y(v.a + v.n * i), i === v.k - 1 || i === 0 ? `${i + 1}.` : '', OK, '#b9ffc6'); else if (S.ti === 0) [0, 1, 2].forEach((i) => { const t = v.tried.includes(v.a + v.n * i); tick(q.y(v.a + v.n * i), `${i + 1}. kristal`, t ? NO : 0xcfd4ff, t ? '#ffd873' : '#e8eaff'); });
+      const tick = (y, txt, col, tc, dx = 46) => { frame.lineStyle(4, col, 1).lineBetween(q.x - 14, y, q.x + 14, y); if (txt) over.push(label(q.x + dx, y, txt, 16, tc).setOrigin(0, .5)); };
+      for (let m = 10; m <= R.DEPTH; m += 10) { frame.lineStyle(2, 0x9a86b8, .8).lineBetween(q.x - 9, q.y(m), q.x, q.y(m)); over.push(label(q.x - 16, q.y(m), String(m), 14, '#aeb4d8').setOrigin(1, .5)); }   // eşit aralıklı ölçek: cevaba dair iz yok
+      if (on) for (let i = 0; i < v.k; i++) tick(q.y(v.a + v.n * i), i === v.k - 1 || i === 0 ? `${i + 1}.` : '', OK, '#b9ffc6'); else if (S.ti === 0) [0, 1, 2].forEach((i) => { const t = v.tried.includes(v.a + v.n * i); tick(q.y(v.a + v.n * i), `${i + 1}. kristal`, t ? NO : 0xcfd4ff, t ? '#ffd873' : '#e8eaff', i === 1 ? 116 : 40); });
       // denenen derinlikler kuyuda işaretli kalır; yazılar üst üste binmez
       let last = -99; for (const x of v.tried.filter((x) => !(S.ti === 0 && !on && [0, 1, 2].some((i) => x === v.a + v.n * i))).sort((a, b) => a - b)) {   // çentiğinde adı yazılı derinlik ikinci kez yazılmaz
         const i = (x - v.a) / v.n, t = Number.isInteger(i) && i >= 0, y = q.y(x), ly = Math.max(y, last + 27); last = ly;
@@ -158,7 +169,7 @@
       }
       const y = q.y(S.planks);
       drill = sc.add.image(q.x, y, 'drill').setOrigin(.5, .96).setDepth(11); drill.setScale(Math.min(74, q.b.w * .1) / drill.width);
-      sign = label(q.x - 74, Math.max(q.top, y) - 14, `${S.planks} m`, 26, '#ffe9a8'); over.push(drill, sign);
+      sign = label(q.x - 92, Math.max(q.top, y) - 14, `${S.planks} m`, 26, '#ffe9a8'); over.push(drill, sign);
       const h = k.w * sc.textures.get('cart').getSourceImage().height / sc.textures.get('cart').getSourceImage().width;
       over.push(sc.add.image(k.x, k.y, 'cart').setOrigin(.5, 1).setDisplaySize(k.w, h).setDepth(6));
       if (on) { const im = sc.add.image(k.x, k.y - h - k.w * .14, gemTex(v.ans, kind)).setDepth(5); im.setScale(k.w * .56 / TEX); over.push(sc.add.image(k.x, im.y, 'dot').setBlendMode('ADD').setTint(0xffe9a8).setScale(k.w / 64).setDepth(4), im, label(k.x, k.y - h * .34, `${v.k}. kristal`, 20, '#ffd873', 7)); }
@@ -179,11 +190,27 @@
       const q = hall(), v = q.v, b = q.b; frame.fillStyle(0x0c0a22, .74).fillRoundedRect(b.x, b.y, b.w, q.top - 8, 20).fillStyle(0x0c0a22, .55).fillRoundedRect(b.x, b.y + q.top, b.w, b.h - q.top, 20).lineStyle(6, 0x6b5540, 1).lineBetween(b.x + 14, q.y + 7, b.x + b.w - 14, q.y + 7);
       const u = Math.min((b.w * .3) / span[v.shape](3), (q.top - 64) / tall[v.shape]);
       [1, 2, 3].forEach((n) => { const cx = b.x + b.w * (n - .5) / 3; for (let i = 0; i < n; i++) for (const s of sides(v.shape, i, u, cx - span[v.shape](n) * u / 2, b.y + q.top - 48)) plank(s, u, over); over.push(label(cx, b.y + q.top - 28, `${n} bölme`, 19, '#e8eaff')); });
+      if (S.wrong.length > 1 && S.step === 'tunnel') {                      // ikinci yanlış: her yeni bölmenin eklediği kalaslar parlar, saymak çocuğa kalır
+        const g = sc.add.graphics().setDepth(7); over.push(g);
+        [2, 3].forEach((n) => { const x = b.x + b.w * (n - .5) / 3 - span[v.shape](n) * u / 2; for (let i = 1; i < n; i++) for (const s of sides(v.shape, i, u, x, b.y + q.top - 48)) g.lineStyle(11, 0x7ff5ff, .45).lineBetween(...s).lineStyle(4, 0xffffff, 1).lineBetween(...s); });
+      }
+      if (S.step === 'tunnel') { const p = sources(q); for (let i = 0; i < 10; i++) over.push(sc.add.image(p.ten.x, p.ten.y + 16 - i * 3.6, 'plank').setDisplaySize(62, 4.6).setDepth(5)); over.push(sc.add.rectangle(p.ten.x, p.ten.y, 6, 38, 0xd9a441).setDepth(5), sc.add.image(p.one.x, p.one.y, 'plank').setDisplaySize(62, 11).setDepth(5), label(p.ten.x, p.ten.y + 34, "10'luk demet", 17, '#e8eaff'), label(p.one.x, p.one.y + 34, 'tek kalas', 17, '#e8eaff')); }
       const built = S.built?.full || 0; for (let i = 0; i < built; i++) for (const s of sides(v.shape, i, q.u, q.x, q.y)) plank(s, q.u, over);
       const mid = (i) => q.x + q.u * (v.shape === 'triangle' ? (i + 1) / 2 : i + .5); for (let i = 0; i < v.k; i++) over.push(label(mid(i), q.y + 24, String(i + 1), 18, i < built ? '#b9ffc6' : '#aeb4d8'));
       if (S.built && !S.built.anim) { if (built < v.k) for (let i = built; i < v.k; i++) { fxg.lineStyle(3, NO, .55); for (const s of sides(v.shape, i, q.u, q.x, q.y)) fxg.lineBetween(...s); } }
       load(S.built ? S.built.left : S.planks, q);
     }
+    const sources = (q) => { const y = q.b.y + q.top + 30, x = q.b.x + q.cw + 96; return { ten: { x, y }, one: { x: x + 130, y } }; };
+    // Sürüklenen yerlerin ekran dikdörtgenleri (düğmeler ve testler aynı yeri kullanır)
+    function spots(s = S) {
+      const keep = S; S = s; let out;
+      if (s.claim) out = { claim: row() };
+      else if (s.step === 'well') { const q = ruler(); out = { drill: { x: q.x - 110, y: q.top - 70, w: 220, h: q.h + 80 } }; }
+      else { const q = hall(), m = mouth(q), p = sources(q), box = (c) => ({ x: c.x - 56, y: c.y - 30, w: 112, h: 78 }); out = { ten: box(p.ten), one: box(p.one), cart: { x: m.x - q.cw / 2 - 8, y: q.b.y + q.top + 4, w: q.cw + 16, h: m.y - q.b.y - q.top + 4 } }; }
+      S = keep; return out;
+    }
+    const depthAt = (cy) => { const q = ruler(); return Math.max(0, Math.min(R.DEPTH, Math.round((cy - q.top) / q.h * R.DEPTH))); };
+    function aim(d) { const q = ruler(); if (!drill?.active) return; drill.y = q.y(d); sign.setText(`${d} m`).setY(Math.max(q.top, q.y(d)) - 14); }
     // Kalas arabası: onluklar bağlı demet, birlikler tek tek. Kurulumdan sonra artan kalas arabada kalır.
     const mouth = (q) => { const t = sc.textures.get('cart').getSourceImage(), h = q.cw * t.height / t.width; return { x: q.b.x + 20 + q.cw / 2, y: q.y + 8, h, rim: q.y + 8 - h * .8 }; };
     function load(n, q) {
@@ -196,7 +223,7 @@
 
     function sync(s) {
       S = s; if (!sc) return; const key = `${R.phase(S)}:${S.visits[R.phase(S)]}:${S.ti}`, fresh = key !== taskKey && !busy; taskKey = key;
-      place(); drawBoard(); drawStrip(); setPose(S.step === 'cleared' || S.step === 'end' && S.result.pass ? 'joy' : S.step === 'end' || S.bad || S.beam || S.note?.err || S.built?.err ? 'think' : S.step === 'mine' ? 'point' : 'idle');
+      place(); drawBoard(); drawStrip(); setPose(S.step === 'cleared' || S.step === 'end' && S.result.pass ? 'joy' : S.step === 'end' || S.bad || S.beam || S.note?.err || S.built?.err || S.claim?.tried.length ? 'think' : S.step === 'mine' || S.step === 'claim' ? 'point' : 'idle');
       if (fresh && !fast && S.grid && S.step !== 'end') { drop(); batFly(); }
     }
 
@@ -217,6 +244,12 @@
     }
     const atCell = (p) => { const g = B(); let best = null, d = 1e9; const q = cell(p[0], p[1], g); for (const o of gems.values()) { const e = Math.hypot(o.img.x - q.x, o.img.y - q.y); if (e < d) { d = e; best = o; } } return best; };
     const steps = {
+      async claim(f) {
+        const im = claimImgs[f.i]; if (!im?.active) return;
+        if (f.ok) { snd('vein'); burst(im.x, im.y, f.i % 7, 24); setPose('joy'); tween({ targets: im, scale: im.scale * 1.18, duration: 180, yoyo: true }); }
+        else { snd('back'); setPose('think'); tween({ targets: im, x: im.x + 9, duration: 55, yoyo: true, repeat: 3 }); }
+        await wait(440);
+      },
       async swap(f) {
         const A = atCell(f.a), Z = atCell(f.b), g = B(), a = cell(...f.a, g), b = cell(...f.b, g); snd('slide'); A.img.setDepth(7);
         tween({ targets: A.img, x: b.x, y: b.y, duration: 170, ease: 'Quad.easeOut' }); tween({ targets: Z.img, x: a.x, y: a.y, duration: 170, ease: 'Quad.easeOut' });
@@ -305,7 +338,7 @@
       input: { mouse: false, touch: false, keyboard: false, gamepad: false }, scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr() }, render: { antialias: true, powerPreference: 'default' }, scene: Mine,
     });
     let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 120); });
-    return { ready: whenReady, sync, play, finish, depart, party, resize, setQuality, busy: () => busy, isLight: () => light, forget: () => { taskKey = ''; }, game, sleep: (v) => (v ? game.loop.sleep() : game.loop.wake()) };
+    return { ready: whenReady, spots, depthAt, aim, sync, play, finish, depart, party, resize, setQuality, busy: () => busy, isLight: () => light, forget: () => { taskKey = ''; }, game, sleep: (v) => (v ? game.loop.sleep() : game.loop.wake()) };
   }
   window.KRISTAL_VIEW = { create };
 })();

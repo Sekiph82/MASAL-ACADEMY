@@ -24,7 +24,6 @@
         "E_START",
         "E_SKIP",
         "E_REVERSE",
-        "E_LOOSE",
         "E_MULT",
         "E_FIRST_DIFF"
       ]
@@ -42,7 +41,6 @@
         "E_START",
         "E_SKIP",
         "E_REVERSE",
-        "E_LOOSE",
         "E_MULT",
         "E_FIRST_DIFF"
       ]
@@ -60,9 +58,9 @@
         "E_START",
         "E_SKIP",
         "E_REVERSE",
-        "E_LOOSE",
         "E_MULT",
-        "E_FIRST_DIFF"
+        "E_FIRST_DIFF",
+        "E_CLAIM"
       ]
     },
     {
@@ -100,7 +98,7 @@
     "E_START": "G06-01-13-L01",
     "E_SKIP": "G06-01-13-L01",
     "E_REVERSE": "G06-01-13-L01",
-    "E_LOOSE": "G06-01-13-L01",
+    "E_CLAIM": "G06-01-13-L01",
     "E_MULT": "G06-01-13-L02",
     "E_FIRST_DIFF": "G06-01-13-L02",
     "E_JUMPS": "G06-01-13-L04",
