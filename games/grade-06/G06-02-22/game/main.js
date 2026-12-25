@@ -174,7 +174,7 @@
       if (it !== null) b.append(icon(S.items[it].k));
       place(b, gx, gy);
       if (n === 3) { if (g === 1) place(h('span', { class: 'need il' }, t('ui.gapIl')), 320, 104); return; }
-      const note = h('span', { class: `need ${k}` }, need); place(note, gx, k === 'il' ? (n === 2 ? (tool ? 8 : 104) : 108) : tool ? 188 : 180);
+      const note = h('span', { class: `need ${k}` }, need); place(note, gx, k === 'il' ? (n === 2 ? (tool ? 102 : 104) : 108) : tool ? 142 : 180);
     });
     if (err === 'E_OPEN') {
       const at = X[Math.max(0, p.fault.g)], mark = h('span', { class: 'brk', role: 'img', 'aria-label': t('ui.break') }); mark.append(svg('0 0 24 24', '<path d="M5 5l14 14M19 5L5 19"/>')); place(mark, at + (n === 3 ? 62 : 70), 12);

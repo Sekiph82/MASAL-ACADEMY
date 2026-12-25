@@ -267,7 +267,7 @@
  "err.E_WET_bez": "Bu bez kuru: lambayı yakmaz, elektriği iletmez. Kuru bezi ıslak bezle bir tutma.",
  "err.E_WET_islakBez": "Bu bez tuzlu suyla ıslak: artık elektriği iletiyor. Kuruyken çıkan sonuç ıslak bez için geçmez.",
  "err.E_LEFT": "{ad} için karar vermedin. Onu ölç: bozuksa kutuya at, sağlamsa yerine tak.",
- "err.E_GRIP": "Lamba yandı: içteki yol sağlam. Ama {ad} de elektriği iletir; sapa kılıf yaparsan elin iletkene değer. Güvenli olmadığı için bu asa kabul edilmez. Buradaki pil küçük; prizle böyle bir şey asla denenmez.",
+ "err.E_GRIP": "Lamba yandı: içteki yol sağlam. {ad} de elektriği iletir; onunla kılıf yaparsan elin iletkene değer. Güvenli olmadığı için bu asa kabul edilmez. Buradaki pil küçük; prizle böyle bir şey asla denenmez.",
  "ui.core": "İç yol: iletsin",
  "ui.hold": "Sap kılıfı: iletmesin",
  "ui.join": "Asayı birleştir",

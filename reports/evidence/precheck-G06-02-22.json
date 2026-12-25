@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-22",
-  "date": "2026-12-25T05:41:25.124Z",
+  "date": "2026-12-25T07:37:19.007Z",
   "seed": 1,
-  "runtimeMs": 48299,
+  "runtimeMs": 156151,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 310,
+    "steps": 326,
     "finished": "won",
     "notes": [
       "G06-02-22-L03: jumpTo yok/başarısız",
@@ -99,12 +99,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 92,
+        "groups": 105,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 46,
-        "longestRate": 0.043,
-        "shortestRate": 0.065,
+        "measured": 53,
+        "longestRate": 0.038,
+        "shortestRate": 0.094,
         "contentQa": null
       }
     },
