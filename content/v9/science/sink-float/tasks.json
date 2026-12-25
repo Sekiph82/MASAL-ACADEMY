@@ -401,7 +401,7 @@
       "result": "sink",
       "cue": "Direk için kalan parça tam 81 g olmalı.",
       "rights": "original",
-      "why": "270 g ÷ 100 cm³ = 2,7 g/cm³. Kalan 81 g için 29 cm³ kalmalı, testere 7. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
+      "why": "270 g ÷ 100 cm³ = 2,7 g/cm³. Kalan 81 g için 30 cm³ kalmalı, testere 7. çizgide. Kesilen parçanın yoğunluğu da aynıdır."
     },
     {
       "id": "CUT-06",
