@@ -164,7 +164,7 @@
   function migrate(s) {
     if (!s) return s;
     if (s.v === 2) { // salonların işi değiştiyse yarım kalan geliş baştan başlar; bitenler ve yıldızlar aynı kalır
-      const lv = level(s); if (!s.pre && s.step !== 'end' && lv.mech !== 'meb' && (s.tasks || []).some((id) => TASK[id]?.hall !== lv.key)) { begin(s, s.li); s.events = []; }
+      const lv = level(s); if (s.step !== 'end' && lv.mech !== 'meb' && (s.tasks || []).some((id) => !TASK[id] || (!s.pre && TASK[id].hall !== lv.key))) { begin(s, s.li, s.pre); s.events = []; }
       return s;
     }
     const completed = s.completed || {}, reached = [...Object.keys(completed), ...OLD.slice(0, (s.unlocked || 0) + 1)];

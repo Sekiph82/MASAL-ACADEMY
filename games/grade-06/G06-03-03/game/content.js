@@ -53,7 +53,7 @@
   // Sahne parçaları: [cümle, [0. durum, aynı anlamlısı], [1. durum, aynı anlamlısı]]
   const PROPS = {
     kapi: ['Kapı {}.', ['açık', 'açılmış'], ['kapalı', 'örtülü']], lamba: ['Lamba {}.', ['yanık', 'ışıklı'], ['sönük', 'sönmüş']],
-    bardak: ['Bardak {}.', ['dolu', 'tıka basa'], ['boş', 'bomboş']], gok: ['Gökyüzü {}.', ['aydınlık', 'ışıl ışıl'], ['karanlık', 'zifiri']],
+    bardak: ['Bardak {}.', ['dolu', 'dopdolu'], ['boş', 'bomboş']], gok: ['Gökyüzü {}.', ['aydınlık', 'apaydınlık'], ['karanlık', 'kapkaranlık']],
     agac: ['Ağaç {}.', ['uzun', 'upuzun'], ['kısa', 'kısacık']], kutu: ['Kutu {}.', ['büyük', 'kocaman'], ['küçük', 'minik']],
     ip: ['İp {}.', ['gergin', 'gerili'], ['gevşek', 'sarkık']], pencere: ['Pencere {}.', ['açık', 'aralanmış'], ['kapalı', 'örtülü']],
   };

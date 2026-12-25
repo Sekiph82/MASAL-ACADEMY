@@ -384,3 +384,22 @@ describe('Kelime Eşleştirme: iz sürme ve kanıt', () => {
     }
   });
 });
+
+describe('Kelime Eşleştirme: aynı sözcükler dönüp durmaz', () => {
+  // Doğru cevap olan (hedef ya da karşılık) bir sözcük, hangi görevde hangi rolle görünürse görünsün en çok iki salonda geçer. Sınav ve MEB salonu ölçme olduğu için sayılmaz.
+  it('bir sözcük en çok iki salonda geçer', () => {
+    const key = new Map<string, Set<string>>(), any = new Map<string, Set<string>>();
+    const put = (m: Map<string, Set<string>>, w: any, h: string) => { if (typeof w !== 'string' || !w) return; const k = low(w); if (!m.has(k)) m.set(k, new Set()); m.get(k)!.add(h); };
+    for (const t of bank.tasks) {
+      if (t.hall === 'L20') continue;
+      const i = bank.items[t.item], w = (x: any) => (typeof x === 'string' ? x : x?.w);
+      const keys = [i.t, i.syn, i.ant, i.right, i.word, i.culprit, ...(t.pair ?? []), ...(Array.isArray(i.pair) ? i.pair : []), ...(i.fit ?? []), ...(i.slots ?? []), ...(i.same ?? []), ...(i.opp ?? []), i.mean?.ok, ...(i.cards ?? []).filter((c: any) => c.yes).map(w), ...(i.sentences ?? []).map((x: any) => x.word),
+        ...(i.parts ?? []).map((p: any) => C.PROPS[p[0]][1][0])].filter((x) => x !== 'sahne' && x !== 'kur');
+      const rest = [i.near, i.sense, ...(t.lone ?? []), ...[i.lure, i.lone, i.no, i.words, i.wrong, i.cards, i.mean?.no].flatMap((a: any) => (a ?? []).map(w))];
+      for (const x of keys) { put(key, x, t.hall); put(any, x, t.hall); }
+      for (const x of rest) put(any, x, t.hall);
+    }
+    const over = [...key.keys()].filter((k) => any.get(k)!.size > 2).map((k) => `${k}: ${[...any.get(k)!].sort().join(' ')}`);
+    expect(over).toEqual([]);
+  });
+});

@@ -194,7 +194,7 @@
     if (m === 'sirala') return { rule: t('rule.sirala'), target: c.t, lines: [sentenceWith(c, c.t)] };
     if (m === 'ayikla') return { rule: t('rule.ayikla'), target: c.t, lines: [sentenceWith(c, c.t), t('sign.got', { w: S.filled.join(', ') || '—' })] };
     if (m === 'sahne') return { rule: t('rule.sahne'), target: '', lines: [], scene: c };
-    if (m === 'kur') { let line = c.frame; c.slots.forEach((w, i) => { line = line.replace(`{${i}}`, S.filled.includes(w) ? `*${line.startsWith(`{${i}}`) ? C.up(w) : w}*` : BLANK); }); return { rule: t('rule.kur.' + c.want), target: '', lines: [t('sign.src', { s: c.src }), t('sign.mine', { s: line })] }; }
+    if (m === 'kur') { let line = c.frame; c.slots.forEach((w, i) => { line = line.replace(`{${i}}`, S.filled.includes(w) ? `*${line.startsWith(`{${i}}`) ? C.up(w) : w}*` : BLANK); }); return { rule: t('rule.kur.' + c.want), target: '', lines: [t('sign.src', { s: c.marks.reduce((s, w) => mark(s, w), c.src) }), t('sign.mine', { s: line })] }; }
     if (m === 'zincir') return { rule: t('rule.zincir.' + R.links(S, c).rel, { w: R.links(S, c).last }), target: '', lines: [[c.t, ...S.filled].join('  →  ') + '  →  ' + BLANK] };
     if (m === 'iz') return { rule: t(S.proof ? 'rule.iz2' : 'rule.iz1'), target: c.t, lines: [mark(c.text, c.t)] };
     if (m === 'pair' && c.text) return { rule: t('rule.repeat'), target: t('level.L14'), lines: [c.text.replace('{}', c.right)] };
@@ -266,7 +266,7 @@
     if (c.mode === 'sirala') return of('syn', c.t, c.cards.find((x) => x.yes).w);
     if (c.mode === 'ayikla') return of('syn', c.t, c.fit[0]);
     if (c.mode === 'sahne') return { kind: 'ant', text: t('pair.sahne') };
-    if (c.mode === 'kur') return of(c.want === 'zit' ? 'ant' : 'syn', c.src.split(' ')[0].toLocaleLowerCase('tr'), c.slots[0]);
+    if (c.mode === 'kur') return of(c.want === 'zit' ? 'ant' : 'syn', c.marks[0].toLocaleLowerCase('tr'), c.slots[0]);
     if (c.mode === 'zincir') return of('syn', c.t, c.same[0]);
     if (c.mode === 'iz') return of('syn', c.t, c.mean.ok);
     if (c.mode === 'gate') return of(c.right === 'zit' ? 'ant' : c.right === 'es' ? 'syn' : 'near', c.a, c.b);
