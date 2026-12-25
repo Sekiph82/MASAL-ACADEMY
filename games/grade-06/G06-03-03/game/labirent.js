@@ -87,9 +87,10 @@
   });
   // Dört leke, dört mürekkep huyu: Damla damlatır (birikinti yavaşlatır), Leke pusu kurup düz koridorda sıçrar,
   // Kıvrık ayak izini sürer, Pıtır sözcükten sözcüğe dolaşıp nöbet tutar.
-  const BLOTS = [{ name: 'damla', wait: 1200 }, { name: 'leke', wait: 4200 }, { name: 'kivrik', wait: 8000 }, { name: 'pitir', wait: 12000 }];
+  const BLOTS = [{ name: 'damla', wait: 2000 }, { name: 'leke', wait: 7000 }, { name: 'kivrik', wait: 8000 }, { name: 'pitir', wait: 12000 }];
   const FRIENDS = ['sayfa', 'isilti', 'turna', 'tuy']; // sözcük taşıyan dostlar: kanatlı kitap, ateş böceği, kâğıt turna, tüy kuşu
   const LAMP = 24; // bu kadar yıldız lambayı doldurur
+  const HERO = 1.4; // kitap kurdu lekelerden hızlıdır: yol kısa sürer, kovalama yormaz
   const mid = (t) => t * T + T / 2, tile = (v) => Math.floor(v / T), k = (x, y) => x + ',' + y;
 
   function create({ map = 0, words = [], blots = 4, tempo = 1, seed = 1 }) {
@@ -296,7 +297,7 @@
       if (!sim.moving || sim.facing) return;
       const dt = Math.min(ms, 40) / 1000, base = 56 * sim.tempo, bx = hero.x, by = hero.y, wet = sim.puddles.some((q) => q.x === tile(bx) && q.y === tile(by));
       if (sim.route) tooLong(dt * 1000, sim.hiding);
-      moveHero(dt, base * (sim.boost > 0 ? 1.3 : wet ? 0.6 : 1));
+      moveHero(dt, base * HERO * (sim.boost > 0 ? 1.3 : wet ? 0.6 : 1));
       if (sim.facing || (hero.x === bx && hero.y === by)) return;
       sim.elapsed += dt * 1000; for (const n of ['stun', 'boost', 'grace', 'scatter']) sim[n] = Math.max(0, sim[n] - dt * 1000);
       follow();
