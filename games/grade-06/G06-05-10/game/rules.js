@@ -39,7 +39,7 @@
   const J = window.GAME_JOBS, JOBS = Object.entries(J).filter(([k]) => k !== 'DEMO').flatMap(([, v]) => v), DEMOS = J.DEMO;
   const BY = Object.fromEntries([...TASKS, ...JOBS, ...DEMOS].map((t) => [t.id, t]));
   const ALL = ['E_HEIGHT', 'E_SLOPE', 'E_WATER'];
-  const jobLevel = (n, jobs, phase, maxHint, errors) => ({ id: ID + '-L' + String(n).padStart(2, '0'), phase, job: jobs[0].job, w: jobs[0].w, pick: jobs.map((j) => [j.id]), per: phase === 'guided' ? 0 : jobs.length - 2, maxHint, errors });
+  const jobLevel = (n, jobs, phase, maxHint, errors, per = jobs.length - 2) => ({ id: ID + '-L' + String(n).padStart(2, '0'), phase, job: jobs[0].job, w: jobs[0].w, pick: jobs.map((j) => [j.id]), per: phase === 'guided' ? 0 : per, maxHint, errors });
   const LEVELS = [
     { id: ID + '-L01', phase: 'model', w: 0, pick: [['vadi1']], maxHint: 3, errors: ALL },
     { id: ID + '-L02', phase: 'guided', w: 0, free: [1], pick: [['plato1', 'plato2'], ['ova1', 'ova2']], maxHint: 3, errors: ALL },
@@ -47,7 +47,7 @@
     { id: ID + '-L04', phase: 'transfer', w: 1, free: [0], pick: [['t-vadi1', 't-vadi2'], ['t-delta1', 't-delta2'], ['t-plato1', 't-plato2'], ['t-yamac1', 't-koy1', 't-yamac2', 't-koy2']], spare: ['t-yamac1', 't-yamac2', 't-koy1', 't-koy2', 't-dag1'], maxHint: 1, errors: ALL },
     jobLevel(5, J.ROTA, 'guided', 2, ['E_SLOPE']),
     jobLevel(6, J.ONAR, 'guided', 2, ALL),
-    jobLevel(7, J.DEFTER, 'independent', 1, [...ALL, 'E_FLOW']),
+    jobLevel(7, J.DEFTER, 'independent', 1, [...ALL, 'E_FLOW', 'E_EVIDENCE'], 6),
     jobLevel(8, J.AKARSU, 'independent', 1, ['E_FLOW']),
     jobLevel(9, J.NUFUS, 'independent', 1, ['E_POP']),
     jobLevel(10, J.KOYK, 'independent', 1, ['E_HEIGHT', 'E_EVIDENCE']),
@@ -71,7 +71,8 @@
 
   // ---- işler (5.–12. bölümler): kartı yere koy (put), yerleri sırayla seç (path), doğru kartları işaretle (on)
   const PATHS = new Set(['rota', 'akarsu']);
-  const isToggle = (tok) => tok.startsWith('e.') || /^c\d$/.test(tok);
+  const isToggle = (tok) => tok.startsWith('e.') || /^[cm]\d$/.test(tok);
+  const EVI = ['m1', 'm2', 'm3']; // defter: damgalanan cümlenin ölçü kanıtı; biri gerçek ölçüdür
   const edge = (t, a, b) => t.ok.includes(a + '-' + b) || t.ok.includes(b + '-' + a);
   const defterErr = (t, c) => (t.id === 'd5' ? 'E_FLOW' : ['flat', 'steep'].includes(c[0]) ? 'E_SLOPE' : ['coast', 'wet'].includes(c[0]) ? 'E_WATER' : 'E_HEIGHT');
   const FORM_ERR = { vadi: 'E_SLOPE', plato: 'E_HEIGHT', ova: 'E_HEIGHT', delta: 'E_WATER', koy: 'E_WATER', yamac: 'E_SLOPE', dag: 'E_SLOPE' };
@@ -121,25 +122,27 @@
   function setTask(S) {
     const t = BY[S.q[S.qi]]; if (!t?.job) return;
     const L = level(S), r = (Math.imul(S.salt + 31, 2654435761) + LEVELS.indexOf(L) * 977 + S.qi * 131 + S.plays[L.id] * 389 + S.stats.wrong * 7919) >>> 0;
-    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
+    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.evi = (r >>> 11) % 3; if (t.job === 'defter') S.toks = [...S.toks.filter((k) => !EVI.includes(k)), ...EVI]; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
   }
   // Ölçmek ve kart koymak için Alaz'ın o yere gerçekten varması gerekir.
   const arrived = (S) => !!S.at && S.there === S.at;
+  const flying = (S) => !!S.at && !arrived(S); // yoldayken kart konmaz, yol döşenmez, denetlenmez
   function canPut(S, t) { if (!arrived(S)) return false; if (PATHS.has(t.job)) return !S.ans.path.includes(S.at) && !t.ends?.includes(S.at); return !!S.held && S.ans.put[S.held] !== S.at; }
-  function canCheck(S, t) { const a = S.ans; return t.job === 'rota' ? true : t.job === 'akarsu' ? a.path.length > 0 : t.job === 'defter' ? a.on.length > 0 && claimPins(t.claims[a.on[0]]).every((p) => S.seen?.includes(p)) : t.job === 'onar' ? t.tok.every((k) => a.put[k]) : t.job === 'koyk' ? !!a.put.yer : Object.keys(a.put).length > 0; }
+  function canCheck(S, t) { const a = S.ans; return t.job === 'rota' ? true : t.job === 'akarsu' ? a.path.length > 0 : t.job === 'defter' ? a.on.length > 1 && claimPins(t.claims[a.on[0]]).every((p) => S.seen?.includes(p)) : t.job === 'onar' ? t.tok.every((k) => a.put[k]) : t.job === 'koyk' ? !!a.put.yer : Object.keys(a.put).length > 0; }
   function jobActions(S, t) {
-    const a = S.toks.map((tok, i) => ({ id: 'tok-' + (i + 1), tok }));
+    const a = S.toks.map((tok, i) => ({ id: 'tok-' + (i + 1), tok })).filter((x) => t.job !== 'defter' || (S.ans.on.length ? x.tok === S.ans.on[0] || EVI.includes(x.tok) : !EVI.includes(x.tok))); // damgadan sonra yalnız damgalı cümle ve kanıtları
     S.sites.forEach((s, i) => { if (s !== S.at) a.push({ id: 'fly-' + (i + 1), site: s }); });
     if (canPut(S, t)) a.push({ id: 'put' });
     if (S.ans.path.length) a.push({ id: 'undo' });
-    if (canCheck(S, t)) a.push({ id: 'check' });
+    if (!flying(S) && canCheck(S, t)) a.push({ id: 'check' });
     if (S.at) a.push({ id: 'arrive', idle: true }); // görünüm varışı bildirir; yinelemek zararsızdır
     return a;
   }
   // Çözüm yolunda sıradaki eylem (tanık ve testler için).
   function jobGood(S, t) {
+    if (flying(S)) return 'arrive'; // önce varılır
     const { put, on, path } = S.ans, tok = (k) => 'tok-' + (S.toks.indexOf(k) + 1), go = (place) => S.at !== place ? 'fly-' + (S.sites.indexOf(place) + 1) : arrived(S) ? 'put' : 'arrive';
-    if (t.job === 'defter') { const p = claimPins(t.claims[t.on[0]]).find((x) => !S.seen?.includes(x)); if (p) return go(p) === 'put' ? 'arrive' : go(p); return on[0] === t.on[0] ? 'check' : tok(t.on[0]); }
+    if (t.job === 'defter') { const p = claimPins(t.claims[t.on[0]]).find((x) => !S.seen?.includes(x)); if (p) return go(p) === 'put' ? 'arrive' : go(p); if (on[0] !== t.on[0]) return tok(on[0] || t.on[0]); return on[1] === EVI[S.evi] ? 'check' : tok(EVI[S.evi]); }
     if (t.job === 'akarsu') { if (path.some((p, i) => p !== t.seq[i])) return 'undo'; return path.length < t.seq.length ? go(t.seq[path.length]) : 'check'; }
     if (t.job === 'rota') {
       const full = [t.ends[0], ...path]; if (full.some((p, i) => i && !edge(t, full[i - 1], p))) return 'undo';
@@ -162,7 +165,8 @@
     const a = S.ans;
     if (id.startsWith('tok-')) {
       const k = S.toks[Number(id.slice(4)) - 1];
-      if (isToggle(k)) { a.on = a.on.includes(k) ? a.on.filter((x) => x !== k) : t.job === 'defter' ? [k] : [...a.on, k]; }
+      if (t.job === 'defter') { if (EVI.includes(k)) a.on = [a.on[0], ...(a.on[1] === k ? [] : [k])]; else a.on = a.on[0] === k ? [] : [k]; }
+      else if (isToggle(k)) { a.on = a.on.includes(k) ? a.on.filter((x) => x !== k) : [...a.on, k]; }
       else if (S.held === k) S.held = null; else { delete a.put[k]; S.held = k; } // konmuş kart yeniden ele alınır
       return;
     }
@@ -173,7 +177,7 @@
     }
     if (id === 'undo') { a.path.pop(); return; }
     // check
-    const why = judge(t, a), ok = !why; S.held = null;
+    const why = judge(t, a) || (t.job === 'defter' && a.on[1] !== EVI[S.evi] ? { kind: 'evidence', tok: a.on[0], at: claimPins(t.claims[a.on[0]])[0], code: 'E_EVIDENCE' } : null), ok = !why; S.held = null;
     if (S.demo) { S.why = why; S.err = null; S.landed = focusOf(t, a); S.step = 'landed'; S.built.push(...buildsOf(t, a).map((b) => ({ ...b, key: 'ornek' + b.key, demo: true }))); return; } // örnek puanlanmaz
     S.stats.land++;
     emit(S, 'attempt', { levelId: L.id, taskId: ID + '-' + t.id, stepId: 'denetle', correct: ok, errorCode: ok ? null : why.code, hintLevel: S.hint, response: PATHS.has(t.job) ? a.path.join('>') : [...Object.entries(a.put).map(([k, v]) => k + '=' + v), ...a.on].join(',') });
@@ -188,8 +192,8 @@
   // Yanlıştan sonra aynı görev ezbere denenemez: bölümde yedek varsa başka bir görev gelir; yoksa yerler yeniden
   // numaralanır ve kartlar geri alınır (yeniden ölçmek gerekir).
   function jobRetry(S) {
-    const L = level(S), used = new Set([...S.q, ...(S.dropped || [])]), spare = L.pick.map((p) => p[0]).find((id) => !used.has(id));
-    if (spare) { (S.dropped ||= []).push(S.q[S.qi]); S.q[S.qi] = spare; }
+    const L = level(S), used = new Set([...S.q, ...(S.dropped || [])]), spare = L.pick.map((p) => p[0]).find((id) => !used.has(id)) || (S.dropped || []).find((id) => !S.q.includes(id)); // yedek bitince en eski bırakılan döner, az önceki değil
+    if (spare) { S.dropped = [...(S.dropped || []).filter((id) => id !== spare), S.q[S.qi]]; S.q[S.qi] = spare; }
     setTask(S);
   }
   // Oynanmış örnek: her dokunuş bir adım gösterir; sonunda bölümün başına dönülür.
@@ -228,7 +232,7 @@
   const IDLE = { id: 'listen', idle: true };
   function actions(S) {
     if (S.done) return [];
-    if (S.demo) { const flying = S.at && !arrived(S) && S.step === 'fly'; return [flying ? { id: 'arrive', idle: true } : { id: 'demo-next' }, IDLE]; }
+    if (S.demo) { if (S.step === 'fly' && S.at) return arrived(S) ? [{ id: 'demo-next' }, { id: 'arrive', idle: true }, IDLE] : [{ id: 'arrive', idle: true }, IDLE]; return [{ id: 'demo-next' }, IDLE]; } // görünüm kendiliğinden varsa da 'arrive' kabul edilir
     if (S.step === 'intro') return level(S).job ? [{ id: 'start' }, { id: 'demo' }, IDLE] : [{ id: 'start' }, IDLE];
     if (S.step === 'landed') return [{ id: 'next' }, IDLE];
     const t = cur(S);
@@ -294,8 +298,20 @@
   const progress = (S) => S.done ? 1 : (LEVELS.slice(0, S.li).reduce((n, l) => n + count(l), 0) + Math.min(S.qi, count(level(S)))) / total;
   function witness(seed) { const S = init(seed), out = []; while (!S.done && out.length < 2000) { const id = [...goodActions(S)][0]; out.push(id); apply(S, { id }); } return out; }
   // Eski kayıtlar: 4. bölümü bitirmiş oyuncuya yeni bölümler açılır; bitiş ekranında kalan oyuncu 5. bölümün başına geçer.
+  function normalize(S) {
+    S.seen ??= []; S.there ??= null; S.at ??= null; S.rot ??= 0; S.dropped ??= []; S.demo ??= false; S.lit ??= []; S.found ??= []; S.built ??= []; S.plays ??= {}; S.clean ??= []; S.wrongs ??= 0; S.hint ??= 0; S.salt ??= 1; S.stats ??= { land: 0, wrong: 0 }; S.mastered ??= {}; S.completed ??= {}; S.stars ??= {}; S.base ??= S.q?.length; S.events ??= [];
+    const L = LEVELS[S.li]; if (!L) return;
+    if (!L.job || S.done || !['intro', 'fly', 'landed'].includes(S.step)) return; const t = BY[S.q?.[S.qi]];
+    if (!t || t.job !== L.job) { openLevel(S, S.li); return; }
+    const same = (a, b) => Array.isArray(a) && a.length === b.length && b.every((x) => a.includes(x));
+    const want = t.job === 'defter' ? [...t.tok, ...EVI] : t.tok;
+    if (!same(S.sites, t.pins) || !same(S.toks, want) || !S.ans?.put || !S.ans.on || !S.ans.path || S.evi == null) { const step = S.step; setTask(S); S.step = step === 'intro' ? 'intro' : 'fly'; }
+  }
+  // Eski ya da eksik alanlı kayıtlar oyunu kilitlemez.
   function upgrade(S) {
-    if (S.li == null || !S.completed?.[ID + '-L04']) return false;
+    if (S.li == null) return false;
+    normalize(S);
+    if (!S.completed[ID + '-L04']) return false;
     if (S.unlocked < 4) S.unlocked = 4;
     if (S.step === 'end' && S.li === 3) { S.done = false; S.events = []; openLevel(S, 4); return true; }
     return false;

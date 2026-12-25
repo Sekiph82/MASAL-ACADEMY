@@ -41,7 +41,7 @@ export function createBuilds(lib) {
   const bush = (b, x, y, z, r, c) => b.ball(x, y + r * 0.6, z, r, r * 0.85, r, (h, p) => mixRgb(mixRgb(c, 0x1c3312, 0.45), c, p * 0.9 + 0.1 * sin(h * 30)), 7, 5);
 
   function make(type, w, land, place, data) {
-    let look = null; // yakından gösterilecek nokta (tünel ağzı)
+    let look = null, focus = null; // yakından gösterilecek nokta (tünel ağzı) ya da kadraja alınacak yerler
     const g = new Group(), b = new Builder(), wd = new Builder(), moving = [], plots = [];
     const W = L.WORLDS[w], [cx, cz] = L.at(w, place), r = rng(type.length * 77 + type.charCodeAt(0) * 13 + w), y0 = land.y(cx, cz);
     const river = W.rivers[0].line, off = (d, z0, z1) => { const out = []; for (let i = 0; i < river.length; i++) { const p = river[i], f = river[max(0, i - 1)], e = river[min(river.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz); if (p[1] >= z0 && p[1] <= z1) out.push([p[0] + dz / m * (p[3] + d), p[1] - dx / m * (p[3] + d)]); } return out; };
@@ -64,16 +64,26 @@ export function createBuilds(lib) {
     else if (type === 'tabela') { wd.rod([cx, y0 - 0.3, cz], [cx, y0 + 4.6, cz], 0.3, 0x6b4a2c, 6); wd.box(cx, y0 + 4.2, cz, 5.2, 1.9, 0.3, 0xf3e2b8); b.box(cx, y0 + 5.3, cz, 5.4, 0.3, 0.5, 0xb5421f); }
     else if (type === 'evler' || type === 'mezra') { villageIn(b, land, r, cx, cz, type === 'evler' ? 20 : 14, type === 'evler' ? 10 : 3, { slope: 1.3 }); }
     else if (type === 'kopru') { const q = nearRiver(), nx = -q.dz, nz = q.dx, half = q.w + 8, y = q.y + 3; for (let d = -half; d <= half; d += 1.4) { wd.box(q.x + nx * d, y + 1.2 * cos(d / half * PI / 2), q.z + nz * d, 4.6, 0.35, 1.5, 0x9a744a, [0, Math.atan2(nx, nz), 0]); } for (const d of [-half, -half / 2, half / 2, half]) for (const s2 of [-2.1, 2.1]) b.rod([q.x + nx * d + q.dx * s2, q.y - 2, q.z + nz * d + q.dz * s2], [q.x + nx * d + q.dx * s2, y + 2.4, q.z + nz * d + q.dz * s2], 0.3, 0x8a5a34, 6); const road = even([[q.x - nx * (half + 22), q.z - nz * (half + 22)], [q.x - nx * half, q.z - nz * half]]); ribbon(b, land, road, 3.8, 0x8b8378, 0.4, 0xe9ddbd); }
-    else if (type === 'tunel') { const a = downhill() + PI / 2; for (const s2 of [-1, 1]) {
-      // ağız: yamaca girilen yerde taş kemer, karanlık boşluk ve önünde yol
-      const ux = cos(a) * s2, uz = sin(a) * s2; let d = 34; while (d < 80 && ground(cx + ux * d, cz + uz * d) > ground(cx, cz) - 22) d += 3;
-      const x = cx + ux * d, z = cz + uz * d, y = ground(x, z), yaw = [0, -a, 0], R2 = 8, side = (k, o = 0) => [x - uz * s2 * k + ux * o, z + ux * s2 * k + uz * o];
-      for (let h = 0; h < R2 - 1; h += 1.1) { const w2 = 2 * Math.sqrt(R2 * R2 - h * h) - 1, [px, pz] = side(0, 0.4); b.box(px, y + h + 0.55, pz, 1.2, 1.15, w2, 0x17110d, yaw); }
-      for (let k = 0; k <= 10; k++) { const t = k * PI / 10, [px, pz] = side(cos(t) * (R2 + 0.9), 0.9); b.box(px, y + sin(t) * (R2 + 0.9) + 0.4, pz, 3.2, 2.7, 2.7, k % 2 ? 0xd8ccb4 : 0xbfae91, yaw); }
-      for (const k of [-1, 1]) { const [px, pz] = side(k * (R2 + 4.5), 0.2); b.box(px, y + 3, pz, 3, 7, 5.5, 0xa8957a, yaw); }
-      if (!look || uz * W.seaSide > look[2]) look = [x, z, uz * W.seaSide, ux, uz];
-      const path = even([side(0, 1), side(0, 22), side(2, 44)]).map(([px, pz]) => [px, pz, ground(px, pz)]); ribbon(b, land, path.map((p, i) => [p[0], p[1], i < 3 ? y : p[2]]), 6, 0x6f665c, 0.5, 0xe9ddbd); drive(car(s2 > 0 ? 0xc4412b : 0x2f7f9c, s2 > 0), path, 5, 0.3 + s2 * 0.1); } }
-    else if (type === 'dalgakiran') { const s2 = W.seaSide; let z = cz; while (land.y(cx, z) > 0.2 && abs(z - cz) < 150) z += s2; for (let k = -16; k <= 16; k++) { const x = cx + k * 2.6, zz = z + s2 * (26 - k * k * 0.05); b.ball(x, 0.6, zz, 2.1 + r(), 1.5 + r(), 2.1 + r(), 0x8f8a82, 7, 5); } b.rod([cx + 42, -1, z + s2 * 13], [cx + 42, 9, z + s2 * 13], 1.2, 0xf6efe0, 10, 0.8); b.rod([cx + 42, 9, z + s2 * 13], [cx + 42, 11, z + s2 * 13], 1.3, 0xc4412b, 10, 0.05); }
+    else if (type === 'tunel') { // iki ağız da arkasında yamaç yükselen yere açılır: kapı boşta durmaz
+      const R2 = 8, found = [];
+      for (let k = 0; k < 36; k++) { const t = k * PI / 18, ux = cos(t), uz = sin(t); // u: ağzın baktığı yön
+        for (let d = 8; d <= 160; d += 3) { const x = cx + ux * d, z = cz + uz * d, y = ground(x, z), rise = min(ground(x - ux * 9, z - uz * 9), ground(x - ux * 17, z - uz * 17)) - y, front = ground(x + ux * 14, z + uz * 14) - y; if (y > 1 && rise > 2 && front < 4) found.push({ x, z, y, ux, uz, a: t, score: min(rise, 18) * 3 + uz * W.seaSide * 4 - abs(front) * 0.3 - d * 0.03 }); } }
+      found.sort((p, q) => q.score - p.score); const mouths = found.length ? [found[0]] : [];
+      const other = found.find((p) => found[0] && p.ux * found[0].ux + p.uz * found[0].uz < -0.5); if (other) mouths.push(other);
+      for (const [i, m] of mouths.entries()) { const { x, z, y, ux, uz, a } = m, yaw = [0, -a, 0], side = (k, o = 0) => [x - uz * k + ux * o, z + ux * k + uz * o];
+        for (let h = 0; h < R2 - 1; h += 1.1) { const w2 = 2 * Math.sqrt(R2 * R2 - h * h) - 1, [px, pz] = side(0, 0.4); b.box(px, y + h + 0.55, pz, 1.2, 1.15, w2, 0x17110d, yaw); }
+        for (let k = 0; k <= 10; k++) { const t = k * PI / 10, [px, pz] = side(cos(t) * (R2 + 0.9), 0.4); b.box(px, y + sin(t) * (R2 + 0.9) + 0.4, pz, 2.6, 2.7, 2.7, k % 2 ? 0xd8ccb4 : 0xbfae91, yaw); }
+        // ağzın iki yanı ve üstü yamaç toprağıyla örtülür
+        for (const s2 of [-1, 1]) for (let k = 0; k < 4; k++) { const [px, pz] = side(s2 * (R2 + 2.5 + k * 3), -2.5 - k); b.box(px, ground(px, pz) + 1.2, pz, 3.6, 6.2 - k * 1.3, 3.6, k % 2 ? 0x9a8b72 : 0x8b7d66, yaw); } // taş kanat duvarı
+        { const [px, pz] = side(0, -2); b.box(px, y + R2 + 2.4, pz, 4, 1.6, R2 * 2 + 8, 0x9a8b72, yaw); } // alınlık
+        if (!i) look = [x, z, 0, ux, uz];
+        const path = even([side(0, 1), side(0, 22), side(2, 44)]).map(([px, pz]) => [px, pz, ground(px, pz)]); ribbon(b, land, path.map((p, n) => [p[0], p[1], n < 3 ? y : p[2]]), 6, 0x6f665c, 0.5, 0xe9ddbd); drive(car(i ? 0x2f7f9c : 0xc4412b, !i), path, 5, 0.3 + i * 0.2); } }
+    else if (type === 'dalgakiran') { const s2 = W.seaSide, wet = (x, z) => L.height(w, x, z) < -0.3; let z = cz; while (!(wet(cx - 24, z) && wet(cx - 24, z + s2 * 12)) && abs(z - cz) < 170) z += s2;
+      // kıyıdan denize uzanıp kıvrılan taş kol; içinde durgun koy kalır
+      const arm = even([[cx - 30, z - s2 * 6], [cx - 30, z + s2 * 20], [cx - 20, z + s2 * 32], [cx + 2, z + s2 * 36], [cx + 24, z + s2 * 32]].map((p) => p));
+      for (const [x, zz] of arm) for (let k = 0; k < 3; k++) b.ball(x + (r() - 0.5) * 3.4, 0.7 + (r() - 0.5), zz + (r() - 0.5) * 3.4, 2.4 + r(), 1.9 + r(), 2.4 + r(), k ? 0x8f8a82 : 0xb0a998, 7, 5);
+      const [ex, ez] = arm.at(-1); focus = [[cx - 30, z - s2 * 14], [ex + 8, z + s2 * 40]]; b.rod([ex, 0, ez], [ex, 11, ez], 1.6, 0xf6efe0, 10, 0.8); b.rod([ex, 11, ez], [ex, 14, ez], 1.8, 0xc4412b, 10, 0.05);
+      for (const [dx, dz] of [[-12, 14], [0, 22], [10, 12]]) { const bx = cx + dx, bz = z + s2 * dz; if (wet(bx, bz)) { b.box(bx, 0.5, bz, 7, 1.6, 3, 0xc4412b); b.rod([bx, 1, bz], [bx, 7, bz], 0.3, 0x6a4a30, 6, 0.3); } } }
     else if (type === 'sedde') { const q = nearRiver(); for (const s2 of [-1, 1]) { const pts = []; for (let i = max(1, q.i - 7); i < min(q.line.length, q.i + 7); i++) { const p = q.line[i], o = q.line[i - 1], m = hypot(p[0] - o[0], p[1] - o[1]) || 1, x = p[0] - (p[1] - o[1]) / m * (p[3] + 5) * s2, z = p[1] + (p[0] - o[0]) / m * (p[3] + 5) * s2; pts.push([x, z, max(ground(x, z), p[2]) + 1.6]); } if (pts.length > 1) ribbon(b, land, pts, 3.4, 0x8a6a44, 0.3, 0x6f8a3c); } villageIn(b, land, r, cx + 14, cz, 16, 4, { skip: (x, z) => L.near(q.line, x, z).d < q.w + 8 }); }
     else if (type === 'teleferik') { const a = downhill(), top = []; for (let d = 0; d <= 90; d += 18) { const x = cx + cos(a) * d, z = cz + sin(a) * d, y = ground(x, z); wd.rod([x, y - 1, z], [x, y + 9, z], 0.3, 0x5d6b73, 6); wd.box(x, y + 9, z, 3.6, 0.3, 3.6, 0x5d6b73, [0, -a, 0]); top.push([x, z, y + 8.6]); } for (let i = 1; i < top.length; i++) b.rod([top[i - 1][0], top[i - 1][2], top[i - 1][1]], [top[i][0], top[i][2], top[i][1]], 0.09, 0x2f3a40, 4); for (let k = 0; k < 3; k++) { const o = new Group(), q = new Builder(); q.box(0, 0, 0, 1.9, 2, 1.9, [0xc4412b, 0xe5a72f, 0x2f7f9c][k]); q.box(0, 0.3, 0, 1.96, 0.7, 1.4, 0x35586b); q.mesh(o, M.plain); g.add(o); moving.push((t) => { const n = top.length - 1, u = ((t * 0.35 + k * n / 1.5) % (2 * n)), v = u > n ? 2 * n - u : u, i = min(n - 1, v | 0), f = v - i, p = top[i], q2 = top[i + 1]; o.position.set(p[0] + (q2[0] - p[0]) * f, p[2] + (q2[2] - p[2]) * f - 1.9, p[1] + (q2[1] - p[1]) * f); }); } }
     else if (type === 'baraj') { const q = nearRiver(), nx = -q.dz, nz = q.dx, level = q.y + 15, lake = data?.[0] ? L.at(w, data[0]) : null; const yaw = [0, Math.atan2(nx, nz), 0]; for (let d = -60; d <= 60; d += 4) { const x = q.x + nx * d, z = q.z + nz * d, base = min(ground(x, z), q.y) - 2, h = level + 2 - base; if (h > 1) { b.box(x, base + h / 2, z, 5, h, 4.4, 0xc9c2b4, yaw); b.box(x, base + h + 0.4, z, 5.6, 0.8, 4.6, 0x8b8378, yaw); } }
@@ -81,12 +91,17 @@ export function createBuilds(lib) {
       let step = 1; if (lake) { const a = q.line[max(0, q.i - 6)], c = q.line[min(q.line.length - 1, q.i + 6)]; step = hypot(a[0] - lake[0], a[1] - lake[1]) < hypot(c[0] - lake[0], c[1] - lake[1]) ? -1 : 1; }
       // vadinin suyla dolan bölümü: barajın yukarısında, göl yüzeyinden alçak kalan bağlantılı her kare
       const C = 5, up = [], seen = new Set(), k0 = q.line[max(0, min(q.line.length - 1, q.i + step * 4))], ux = k0[0] - q.x, uz = k0[1] - q.z, um = hypot(ux, uz) || 1, stack = [[Math.round((q.x + ux / um * 9) / C), Math.round((q.z + uz / um * 9) / C)]];
+      const fwd = q.dx * ux + q.dz * uz < 0 ? -1 : 1, tl = hypot(q.dx, q.dz) || 1; // göl baraj duvarının gerisinde kalır
+      const inUp = (x, z) => ((x - q.x) * q.dx + (z - q.z) * q.dz) * fwd / tl >= 3 && hypot(x - q.x, z - q.z) <= 170;
       while (stack.length && up.length < 1600) { const [i2, j2] = stack.pop(), key = i2 + ':' + j2; if (seen.has(key)) continue; seen.add(key); const x = i2 * C, z = j2 * C;
-        if ((x - q.x) * ux / um + (z - q.z) * uz / um < 4 || hypot(x - q.x, z - q.z) > 170 || land.y(x, z) > level - 0.4) continue; up.push([x, z]); stack.push([i2 + 1, j2], [i2 - 1, j2], [i2, j2 + 1], [i2, j2 - 1]); }
-      for (const [x, z] of up) b.box(x, level - 0.6, z, C + 0.4, 0.8, C + 0.4, land.y(x, z) > level - 3 ? 0x5fb0c4 : 0x2f86a8);
+        if (!inUp(x, z) || land.y(x, z) > level - 0.2) continue; up.push([i2, j2]); stack.push([i2 + 1, j2], [i2 - 1, j2], [i2, j2 + 1], [i2, j2 - 1]); }
+      // kıyı temiz olsun diye su kareleri yamacın içine iki kare taşar; yamaç fazlasını örter
+      const all = new Set(up.map(([i2, j2]) => i2 + ':' + j2));
+      for (const [i2, j2] of up) for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) { const key = (i2 + a) + ':' + (j2 + c), x = (i2 + a) * C, z = (j2 + c) * C; if (!all.has(key) && inUp(x, z) && land.y(x, z) > level - 0.2) all.add(key); }
+      for (const key of all) { const [i2, j2] = key.split(':').map(Number); b.box(i2 * C, level - 0.6, j2 * C, C, 0.8, C, 0x2f86a8); }
       flag(q.x + nx * 36, q.z + nz * 36, 0xb5421f, 12);
-      // etkilenen yer: su azalınca kıyıda çatlamış açık toprak ve kuru yatak görünür
-      if (data?.[1]) { const [ax, az] = L.at(w, data[1]); for (let x = ax - 55; x <= ax + 55; x += 5) for (let z = az - 55; z <= az + 55; z += 5) { const y = land.y(x, z); if (hypot(x - ax, z - az) < 55 && y > -2.5 && y < 3 && [[9, 0], [-9, 0], [0, 9], [0, -9]].some(([dx, dz]) => land.y(x + dx, z + dz) < -0.5)) b.box(x, max(y, 0) + 0.2, z, 5.3, 0.3, 5.3, r() < 0.8 ? 0x9a9474 : 0x857f60); } flag(ax, az, 0xf3b63a, 14); } }
+      // toprağı azalan kıyının çekilişi zeminde yapılır (view3d erode)
+    }
     else if (type === 'sanayi') { plots.push([cx, cz, 40, PLOT.town]); for (let k = 0; k < 7; k++) { const x = cx - 24 + (k % 4) * 15, z = cz - 8 + (k / 4 | 0) * 16, y = ground(x, z); b.box(x, y + 2.6, z, 11, 5.2, 9, [0xd9d2c3, 0xb9c3c8, 0xcdb89a][k % 3]); b.box(x, y + 5.6, z, 11.6, 0.8, 9.6, 0x6d7a80); if (k % 2) b.rod([x + 4, y + 4, z], [x + 4, y + 14, z], 1, 0xa8503a, 8, 0.8); } }
     else if (type === 'kesim') { for (let k = 0; k < 90; k++) { const x = cx + (r() - 0.5) * 70, z = cz + (r() - 0.5) * 70, y = ground(x, z); wd.rod([x, y - 0.4, z], [x, y + 1.1, z], 0.55, 0x8a5a34, 6); if (k % 3 === 0) b.ball(x + 1.5, y + 0.4, z + 1, 1 + r(), 0.8, 1 + r(), 0x8a6a4c, 6, 4); } }
     else if (type === 'kanal') { const q = nearRiver(), path = even([[q.x, q.z], [cx, cz], [cx + 36, cz + 10]]).map(([x, z]) => [x, z, max(ground(x, z), 1)]); ribbon(b, land, path, 3.2, 0x4aa3bd, 0.45, 0x8a6a44); plots.push([cx + 24, cz + 12, 34, PLOT.fields]); }
@@ -130,7 +145,7 @@ export function createBuilds(lib) {
       else for (let k = 0; k < 5; k++) { const [x, z] = dir(8 + k * 4, -12 + 5 * (k % 2)), y = ground(x, z); wd.rod([x, y - 0.3, z], [x, y + 2.6, z], 2, [0xc4412b, 0xf2b632, 0x2f7f9c][k % 3], 4, 0.04); }
     }
     if (b.p.length) b.mesh(g, M.plain); if (wd.p.length) wd.mesh(g, M.wood); g.traverse((o) => { if (o.isMesh) o.userData.build = 1; });
-    return { group: g, plots, site: place, at: [cx, cz], look: look && [look[0], look[1], look[3], look[4]], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
+    return { group: g, plots, site: place, at: [cx, cz], focus, look: look && [look[0], look[1], look[3], look[4]], move(t, p) { for (const f of moving) f(t, p); }, dispose() { g.traverse((o) => { o.geometry?.dispose(); }); } };
   }
   return { ready, make };
 }

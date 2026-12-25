@@ -10,12 +10,13 @@
 
   // 5 · Yolu sen döşe: iki uç sabit; ara duraklar seçilir. ok: hafif eğimli parçalar (test araziden doğrular).
   const R = (id, w, ends, p, ok, build) => J(id, 'rota', w, p, { ends: words(ends), ok: words(ok), build, tok: [] });
+  // Her yol en az iki ara durak ister: tek dokunuşla tahmin edilemez.
   const ROTA = [
-    R('r1', 0, 'ova kuzey', 'ova kuzey gecit vadi vadi2 dsirt', 'ova-gecit ova-vadi kuzey-gecit kuzey-vadi kuzey-vadi2 gecit-vadi gecit-vadi2 vadi-vadi2', 'karayolu'),
-    R('r2', 0, 'ova2 koy', 'ova2 koy kiyi1 kiyi2 kiyi sirtk', 'ova2-kiyi1 koy-kiyi1 koy-kiyi2 kiyi1-kiyi2', 'rayli'),
-    R('r3', 0, 'ova bvadi4', 'ova bvadi4 bvadi bvadi3 plato2 plato', 'ova-bvadi ova-bvadi3 bvadi4-bvadi3 plato2-plato', 'karayolu'),
-    R('r4', 1, 'kiyib ic', 'kiyib ic agiz vadi bdag yamac', 'kiyib-agiz agiz-vadi ic-agiz', 'karayolu'),
-    R('r5', 1, 'bati koy', 'bati koy agiz kiyid delta dag ddag', 'bati-delta koy-kiyid koy-delta agiz-kiyid agiz-delta kiyid-delta', 'rayli'),
+    R('r1', 0, 'koy vadi', 'koy vadi kiyi1 ova dsirt yamac', 'koy-kiyi1 vadi-ova kiyi1-ova', 'karayolu'),
+    R('r2', 0, 'kiyi2 kuzey', 'kiyi2 kuzey kiyi1 gecit dsirt kiyi', 'kiyi2-kiyi1 kuzey-gecit kiyi1-gecit', 'rayli'),
+    R('r3', 0, 'bvadi3 delta', 'bvadi3 delta bvadi2 ova2 plato2 plato', 'bvadi3-bvadi2 delta-ova2 bvadi2-ova2 plato2-plato', 'karayolu'),
+    R('r4', 1, 'bati ic', 'bati ic kiyib agiz vadi bdag', 'bati-kiyib ic-agiz kiyib-agiz agiz-vadi', 'karayolu'),
+    R('r5', 1, 'bati koy', 'bati koy kiyib kiyid dag ddag', 'bati-kiyib koy-kiyid kiyib-kiyid', 'rayli'),
   ];
 
   // 6 · Yanlış harita: her karttan bir tane; başta yanlış yerlerde durur.
@@ -41,6 +42,10 @@
     D('d6', 1, 'delta koy vadi dag', 'c3', 'over dag 2000; flat delta; coast vadi; higher vadi koy'),
     D('d7', 1, 'plato ic yamac kiyib', 'c1', 'higher ic yamac; flat plato; coast kiyib; over plato 1000'),
     D('d8', 1, 'kiyid ddag bdag agiz', 'c4', 'steep ddag; higher bdag ddag; coast kiyid; flat agiz'),
+    D('d9', 0, 'gecit kuzey ova2 dag', 'c4', 'wet gecit; higher kuzey gecit; over dag 2500; flat kuzey'),
+    D('d10', 0, 'koy delta vadi plato2', 'c2', 'coast delta; over plato2 1500; flat koy; higher vadi delta'),
+    D('d11', 1, 'ic vadi agiz yamac', 'c3', 'wet agiz; steep yamac; higher vadi ic; over ic 500'),
+    D('d12', 1, 'delta koy dag plato', 'c1', 'coast plato; higher plato delta; diff dag plato 1000; flat delta'),
   ];
 
   // 8 · Akarsuyun izinde: yerleri suyun sırasıyla seç.
@@ -113,10 +118,10 @@
     M('xonar', 0, 'vadi dag', 'dag vadi'),
     D('xdefter', 0, 'ova plato', 'c1', 'higher ova plato; flat ova'),
     A('xakarsu', 0, 'vadi ova2 dsirt', 'vadi ova2'),
-    N('xnufus', 0, 'ova2 dsirt', { 'p.buyuk': 'ova2', 'p.kucuk': 'dsirt' }),
+    N('xnufus', 0, 'vadi dsirt delta', { 'p.orta': 'vadi' }),
     K('xkoyk', 0, 'ova dag yamac', 'ova', 'e.duz e.dik', 'e.duz', 'kasaba'),
-    U('xuyum', 0, 'birlesim dsirt ova2', 't.kopru t.taraca', { 't.kopru': 'birlesim' }),
-    E('xetki', 0, 'plato2 dsirt ova2', { 'x.yaz': 'plato2' }, 'yaylayolu'),
+    U('xuyum', 0, 'ova2 dsirt koy', 't.sedde t.taraca', { 't.sedde': 'ova2' }),
+    E('xetki', 0, 'koy plato ova', { 'x.liman': 'koy' }, 'balikci'),
   ];
   window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, DEMO };
 })();

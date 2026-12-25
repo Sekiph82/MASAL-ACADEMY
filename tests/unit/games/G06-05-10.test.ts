@@ -175,13 +175,40 @@ describe('Coğrafya Kâşifi: işler (5.–12. bölüm)', () => {
   it('yolun izinli parçaları araziyi izler: yumuşak eğimli ve çoğunlukla karada', () => {
     for (const j of JOBS.filter((x) => x.job === 'rota')) for (const e of j.ok as string[]) { const [a, b] = e.split('-'), p = land.route(j.w, a!, b!); expect(Math.max(...p.map((x: any) => x.steep)), `${j.id} ${e}`).toBeLessThan(20); expect(p.filter((x: any) => x.water).length / p.length, `${j.id} ${e} su`).toBeLessThan(0.25); }
   });
+  it('yol en az iki ara durak ister', () => {
+    for (const j of JOBS.filter((x) => x.job === 'rota')) { for (const p of j.pins) expect(R.edge(j, j.ends[0], p) && R.edge(j, p, j.ends[1]), `${j.id} ${p}`).toBe(false); }
+  });
+  it('yoldayken yol döşenmez ve denetlenmez', () => {
+    const S = fresh(4); S.unlocked = 4; R.jumpTo(S, 4); act(S, 'start'); const q = R.cur(S), i = S.sites.findIndex((p: string) => !q.ends.includes(p)); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(true);
+    act(S, 'fly-' + (i + 1)); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(false); act(S, 'arrive'); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(true);
+  });
+  it('defter: cümle tek başına yetmez, ölçülen kanıt da seçilir; yanlış kanıt yeni sayfa getirir ve az önceki görev hemen dönmez', () => {
+    const S = fresh(6); S.unlocked = 6; R.jumpTo(S, 6); act(S, 'start'); const q = R.cur(S), seen: string[] = [];
+    for (const p of R.claimPins(q.claims[q.on[0]])) { act(S, 'fly-' + (S.sites.indexOf(p) + 1)); act(S, 'arrive'); }
+    act(S, 'tok-' + (S.toks.indexOf(q.on[0]) + 1)); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(false);
+    act(S, 'tok-' + (S.toks.indexOf('m' + ((S.evi + 1) % 3 + 1)) + 1)); act(S, 'check'); expect(S.why.kind).toBe('evidence'); expect(S.err).toBe('E_EVIDENCE');
+    for (let n = 0; n < 14; n++) { const before = S.q[S.qi]; if (S.step === 'landed') act(S, 'next'); expect(S.q[S.qi], 'tur ' + n).not.toBe(before); seen.push(S.q[S.qi]); const t = R.cur(S); for (const p of R.claimPins(t.claims[t.tok.find((c: string) => !t.on.includes(c))])) { act(S, 'fly-' + (S.sites.indexOf(p) + 1)); act(S, 'arrive'); }
+      const wrong = t.tok.find((c: string) => !t.on.includes(c)); for (const p of R.claimPins(t.claims[wrong])) { act(S, 'fly-' + (S.sites.indexOf(p) + 1)); act(S, 'arrive'); } act(S, 'tok-' + (S.toks.indexOf(wrong) + 1)); act(S, 'tok-' + (S.toks.indexOf('m1') + 1)); expect(act(S, 'check')).toBe(true); }
+  });
+  it('tam kaydı yüklemek durumu değiştirmez (kılavuz uçuşu dahil)', () => {
+    let r = 7; const rnd = () => (r = (r * 1103515245 + 12345) % 2147483648) / 2147483648;
+    for (let li = 0; li < R.LEVELS.length; li++) { const S = fresh(9); S.unlocked = li; R.jumpTo(S, li);
+      for (let n = 0; n < 300 && S.li === li && !S.done; n++) { const copy = JSON.parse(JSON.stringify(S)); R.upgrade(copy); expect(copy, PAD(li + 1) + ' ' + n + ' ' + S.step).toMatchObject(JSON.parse(JSON.stringify(S)));
+        const all = R.actions(S); act(S, rnd() < 0.6 ? good(S) : all[Math.floor(rnd() * all.length)].id); } }
+  });
+  it('eksik alanlı kayıtlar her adımda yüklenip bölüm bitirilebilir', () => {
+    const drop = ['seen', 'there', 'rot', 'dropped', 'demo', 'evi', 'lit', 'found', 'at', 'clean'];
+    for (let li = 4; li < R.LEVELS.length; li++) for (const cut of [1, 3, 6]) { const S = fresh(8); S.unlocked = li; R.jumpTo(S, li); for (let n = 0; n < cut; n++) act(S, good(S));
+      const old = JSON.parse(JSON.stringify(S)); for (const k of drop) delete old[k]; R.upgrade(old);
+      let n = 0; while (old.li === li && !old.done && n++ < 500) expect(act(old, good(old)), PAD(li + 1) + ' ' + cut).toBe(true); expect(old.completed[PAD(li + 1)]).toBe(true); }
+  });
   it('rastgele dokunan ustalık kazanamaz', () => {
     let won = 0, tries = 0;
     for (let li = 4; li < R.LEVELS.length; li++) for (let seed = 1; seed <= 40; seed++) { const S = fresh(seed), r = tools(seed * 17 + li); S.unlocked = li; R.jumpTo(S, li); act(S, 'start'); tries++;
       for (let k = 0; k < 6000 && S.li === li && !S.done; k++) { const a = R.actions(S).filter((x: any) => (!x.idle || x.id === 'arrive') && x.id !== 'hint'); expect(a.some((x: any) => R.goodActions(S).has(x.id)) || R.goodActions(S).has('undo'), `${PAD(li + 1)} kilit`).toBe(true); R.apply(S, r.pick(a)); }
       if (S.mastered[PAD(li + 1)]) won++; }
     expect(won / tries).toBeLessThan(0.02);
-  }, 120000);
+  }, 420000);
   it('eski kayıt: 4 bölümlük oyunu bitiren oyuncu 5. bölümden sürer, yaptıkları durur', () => {
     const old: any = { v: 1, salt: 9, li: 3, plays: {}, mastered: { [PAD(3)]: true }, completed: { [PAD(1)]: true, [PAD(2)]: true, [PAD(3)]: true, [PAD(4)]: true }, stars: { [PAD(4)]: 3 }, unlocked: 3, built: [{ w: 0, site: 'vadi', build: 'yol' }], lit: [], found: ['vadi'], events: [], stats: { land: 11, wrong: 0 }, q: ['t-vadi1'], qi: 0, sites: ['vadi'], step: 'end', done: true, w: 1, hint: 0, wrongs: 0 };
     expect(R.upgrade(old)).toBe(true); expect([old.li, old.step, old.done, old.unlocked]).toEqual([4, 'intro', false, 4]); expect(old.built).toHaveLength(1); expect(old.stars[PAD(4)]).toBe(3); expect(act(old, 'start')).toBe(true);

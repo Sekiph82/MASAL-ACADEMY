@@ -2,11 +2,11 @@
 const t = await window.GAI18n, R = window.GAME_RULES, L = window.GAME_LAND, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
 const params = new URLSearchParams(location.search), fast = params.has('fast'), $ = (id) => document.getElementById(id), KEY = 'g06-05-10';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* depolama kapalı olabilir */ } } };
-const prefs = { muted: false, quality: 'auto', motion: matchMedia('(prefers-reduced-motion: reduce)').matches, ...(store.get('-ayar') || {}) };
+const prefs = { muted: false, quality: 'auto', easy: false, motion: matchMedia('(prefers-reduced-motion: reduce)').matches, ...(store.get('-ayar') || {}) };
 const me = $('me'); let view = null, saveTimer = 0, high = false, feathers = 0, usedSound = false, taps = 0, tapKey = '', note = '', news = '';
 const el = (parent, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
 const action = (parent, id, text, cls) => { const b = el(parent, 'button', cls, text); b.type = 'button'; b.dataset.gaAction = id; b.onclick = () => { sound(); api.step(id); }; return b; };
-const BADGE = { 'yer': '🏠', 'f.vadi': 'Va', 'f.plato': 'Pl', 'f.ova': 'Ov', 'f.delta': 'De', 'f.koy': 'Ko', 'f.yamac': 'Ya', 'f.dag': 'Da', 'p.buyuk': '🏙', 'p.orta': '🏘', 'p.kucuk': '🛖', 'p.saglik': '🚑', 'p.okul': '🏫', 'p.seyrek': '·', 'p.yogun': '👥', 'p.goc': '🧳', 't.taraca': '🪜', 't.kopru': '🌉', 't.dalgakiran': '🪨', 't.sedde': '🧱', 't.tunel': '🚇', 't.teleferik': '🚡', 'x.gol': '💧', 'x.azalan': '📉', 'x.fabrika': '🏭', 'x.heyelan': '⛰', 'x.camur': '🟤', 'x.ulasim': '🚚', 'x.yaz': '☀' };
+const BADGE = { 'yer': '🏠', 'f.vadi': 'Va', 'f.plato': 'Pl', 'f.ova': 'Ov', 'f.delta': 'De', 'f.koy': 'Ko', 'f.yamac': 'Ya', 'f.dag': 'Da', 'p.buyuk': '🏙', 'p.orta': '🏘', 'p.kucuk': '🛖', 'p.saglik': '🚑', 'p.okul': '🏫', 'p.seyrek': '·', 'p.yogun': '👥', 'p.goc': '🧳', 't.taraca': '🪜', 't.kopru': '🌉', 't.dalgakiran': '🪨', 't.sedde': '🧱', 't.tunel': '🚇', 't.teleferik': '🚡', 'x.gol': '💧', 'x.azalan': '📉', 'x.fabrika': '🏭', 'x.heyelan': '⛰', 'x.camur': '🟤', 'x.ulasim': '🚚', 'x.yaz': '☀', 'x.liman': '⚓' };
 const badge = (tok) => BADGE[tok] || BADGE[tok.replace(/\d$/, '')] || '•';
 // Yer numaraları metne yer adı yerine yazılır; yol uçları A ve B'dir.
 const pinName = (s) => { const q = R.cur(K.S), i = q.ends?.indexOf(s); return i >= 0 ? 'AB'[i] : String(num(s)); };
@@ -73,16 +73,29 @@ function drawPaper() {
 
 // ---- işler: kart tepsisi, sonuç kartı
 const isToggle = (tok) => tok.startsWith('e.') || /^c\d$/.test(tok);
-const tokText = (q, tok) => q.job === 'defter' ? claimText(q.claims[tok]) : t('j.tok.' + tok);
+const tokText = (q, tok) => q.job === 'defter' ? (tok[0] === 'm' ? evidenceText(q, tok) : claimText(q.claims[tok])) : t('j.tok.' + tok);
+// Damgalanan cümlenin üç ölçü kanıtı: biri orada gerçekten ölçülendir, ikisi değildir.
+function evidenceText(q, tok) {
+  const S = K.S, c = q.claims[S.ans.on[0]]; if (!c) return '';
+  const k = (Number(tok[1]) - 1 - S.evi + 3) % 3; // 0 gerçek ölçü
+  const places = R.claimPins(c), m = places.map((p) => L.measure(S.w, ...L.at(S.w, p))), h = m.map((x) => Math.max(0, Math.round(x.h * 2) * 10)), fmt = (v) => v.toLocaleString('tr-TR'), word = (x) => ['flat', 'gentle', 'steep'].indexOf(L.slopeWord(x.slope));
+  if (c[0] === 'higher' || c[0] === 'diff') { const v = k === 0 ? h : k === 1 ? [h[1] + (h[0] === h[1] ? 100 : 0), h[0]] : [h[0] + 400, h[1] + 100]; return places.map((p, i) => t('j.evi.h', { a: num(p), m: fmt(v[i]) })).join(' · '); }
+  if (c[0] === 'over') { const limit = Number(c[2]), other = h[0] > limit ? Math.max(20, Math.round(limit * 0.6 / 10) * 10) : limit + 300; return t('j.evi.h', { a: num(places[0]), m: fmt(k === 0 ? h[0] : k === 1 ? other : h[0] + 500) }); }
+  if (c[0] === 'flat' || c[0] === 'steep') return t('j.evi.s', { a: num(places[0]), s: t('hud.' + ['flat', 'gentle', 'steep'][(word(m[0]) + k) % 3]) });
+  const [x, z] = L.at(S.w, c[1]), yes = c[0] === 'wet' ? m[0].wet < 30 : [0, 1, 2, 3, 4, 5, 6, 7].some((i) => L.height(S.w, x + 100 * Math.cos(i * Math.PI / 4), z + 100 * Math.sin(i * Math.PI / 4)) < 0);
+  return t(`j.evi.${c[0]}.${(k === 1 ? !yes : yes) ? 'yes' : 'no'}`, { a: num(c[1]), m: fmt(k === 2 ? h[0] + 500 : h[0]) });
+}
 let drag = null, dragged = false;
 function drawTray(legal) {
   const S = K.S, q = R.cur(S), tray = $('tray'); tray.replaceChildren(); tray.hidden = !(q.job && S.step === 'fly' && S.toks.length); tray.dataset.job = q.job || '';
   if (tray.hidden) return;
-  if (S.demo) { S.toks.forEach((tok) => { const d = el(tray, 'div', 'chip' + (S.held === tok || S.ans.on.includes(tok) ? ' sel' : '') + (S.ans.put[tok] ? ' placed' : '')); el(d, 'span', '', tokText(q, tok)); if (S.ans.put[tok]) el(d, 'b', '', String(pinName(S.ans.put[tok]))); }); return; }
+  if (S.demo) { S.toks.forEach((tok) => { if (q.job === 'defter' && (S.ans.on.length ? tok[0] !== 'm' && tok !== S.ans.on[0] : tok[0] === 'm')) return; const d = el(tray, 'div', 'chip' + (S.held === tok || S.ans.on.includes(tok) ? ' sel' : '') + (S.ans.put[tok] ? ' placed' : '')); el(d, 'span', '', tokText(q, tok)); if (S.ans.put[tok]) el(d, 'b', '', String(pinName(S.ans.put[tok]))); }); return; }
   S.toks.forEach((tok, i) => {
+    if (q.job === 'defter' && S.ans.on.length && tok[0] !== 'm' && tok !== S.ans.on[0]) return;
+    if (q.job === 'defter' && tok[0] === 'm') { if (!S.ans.on.length) return; if (!tray.querySelector('p')) el(tray, 'p', '', t('j.evi.ask')); }
     const id = 'tok-' + (i + 1), place = S.ans.put[tok], on = S.ans.on.includes(tok);
     const b = action(tray, id, '', (S.held === tok || on ? 'sel ' : '') + (place ? 'placed' : '')); b.setAttribute('aria-pressed', String(S.held === tok || on));
-    el(b, 'i', '', q.job === 'defter' ? (on ? '✘' : '✎') : isToggle(tok) ? (on ? '✔' : '○') : badge(tok)); el(b, 'span', '', tokText(q, tok)); if (place) el(b, 'b', '', String(pinName(place)));
+    el(b, 'i', '', q.job === 'defter' ? (tok[0] === 'm' ? (on ? '✔' : '○') : on ? '✘' : '✎') : isToggle(tok) ? (on ? '✔' : '○') : badge(tok)); el(b, 'span', '', tokText(q, tok)); if (place) el(b, 'b', '', String(pinName(place)));
     if (!isToggle(tok)) b.addEventListener('pointerdown', (e) => { drag = { tok, x: e.clientX, y: e.clientY, ghost: null }; dragged = false; });
     const click = b.onclick; b.onclick = () => { if (!dragged && legal.has(id)) click(); dragged = false; };
   });
@@ -107,21 +120,25 @@ function demoTip() {
   if (c.id === 'put') return t('j.demo.put', { n: pinName(c.at) });
   return t('j.demo.check');
 }
+// Yardım bölüm içinde azalır: 1. istek adım adım, 2. istek kuralı hatırlatır, sonrakiler yalnız ölçüyü söyler.
 function jobTip() {
   const S = K.S, q = R.cur(S);
   if (S.demo) return demoTip();
   if (S.hint) return t('j.hint.' + q.job);
-  if (S.at && !R.arrived(S)) return t('j.wait');
-  if (S.at) { const m = L.measure(S.w, ...L.at(S.w, S.at)), warn = segmentWarn(); return (warn ? warn + ' ' : '') + t('j.here', { n: pinName(S.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }); }
+  if (S.at && !R.arrived(S)) return t(prefs.easy || fast ? 'j.wait' : 'j.steer', { n: pinName(S.at) });
+  if (S.at) { const m = L.measure(S.w, ...L.at(S.w, S.at)), warn = segmentWarn(); return (warn ? warn + ' ' : '') + t('j.here', { n: pinName(S.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) + (S.qi === 0 ? ' ' + t('j.first.here.' + q.job) : ''); }
   if (S.held) return t('j.held', { name: tokText(q, S.held) });
   if (q.job === 'defter' && S.ans.on.length && !R.claimPins(q.claims[S.ans.on[0]]).every((p) => S.seen?.includes(p))) return t('j.claim.first');
-  return t('j.how.' + q.job) + (q.ends ? ' ' + t('j.ends') : '');
+  if (S.qi === 0) return t('j.first.' + q.job) + (q.ends ? ' ' + t('j.ends') : '');
+  if (S.qi === 1) return t('j.how.' + q.job) + (q.ends ? ' ' + t('j.ends') : '');
+  return q.ends ? t('j.ends') : t('j.free');
 }
 // Yanlışın nedeni: ölçülen yer + bu işin gerekçesi
 function reason() {
   const S = K.S, q = R.cur(S), w = S.why, k = 'j.' + q.id;
   if (w.kind === 'seg') return `${t('j.seg', { a: pinName(w.a), b: pinName(w.b) })} ${t(k + '.no')}`;
   if (w.kind === 'order') return `${t('j.order', { n: w.n })} ${t(k + '.no')}`;
+  if (w.kind === 'evidence') return t('j.evi.wrong');
   if (w.kind === 'claim') return `${t('j.claim.true')} ${measured(q.claims[w.tok])}`;
   if (w.kind === 'missing') return t('j.koyk.eksik');
   if (w.kind === 'ev') return t(`${k}.no.${w.tok}`);
@@ -159,12 +176,13 @@ function render() {
   $('request').hidden = S.step === 'intro' || S.step === 'end'; $('count').textContent = S.demo ? t('j.demo.head') : t('ui.request', { n: S.qi + 1, total: S.q.length }); $('goal').textContent = q.job ? t(`j.${q.id}.ask`, vars()) : t('task.' + q.id);
   const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = q.job ? jobTip() : S.hint ? t(S.hint > 2 ? 'hint.3' : `hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : note || t(free ? 'fb.fly' : S.qi ? 'fb.free' : 'fb.start');
   tip.dataset.gaConfirmed = !fly ? '' : S.hint ? 'hint' : S.at ? 'fly-' + num(S.at) : S.qi ? 'next' : 'start';
-  $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; $('gauge').classList.toggle('wait', !!q.job && !!S.at && !R.arrived(S)); me.hidden = !fly; $('pilot').hidden = !fly;
+  $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; $('guide').hidden = !(q.job && fly && S.at && !R.arrived(S) && view); me.hidden = !fly; $('pilot').hidden = !fly;
   const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; S.sites.forEach((s, i) => { const [u, v] = pinAt(s), id = 'fly-' + (i + 1); let b; if (S.step === 'fly' && dark(s)) { b = el(pins, 'button', 'dark', '?'); b.type = 'button'; b.setAttribute('aria-label', t('ui.dark')); b.onclick = tapDark; } else if (s === S.at && fly) { b = el(pins, 'button', 'here', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); b.onclick = () => view?.back(); } else if (legal.has(id)) { b = action(pins, id, String(i + 1)); b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); } else { b = el(pins, 'button', '', String(i + 1)); b.disabled = true; b.style.pointerEvents = 'none'; if (S.demo && S.at === s) b.className = 'here'; if (s === (S.landed || S.at)) b.className = 'here'; } b.style.left = u * 100 + '%'; b.style.top = v * 100 + '%'; if (S.hint >= 3 && !q.job && F(s) === q.site) b.classList.add('glow'); if (want === id) b.classList.add('glow'); b.dataset.place = s; if (job) { if (b.textContent !== '?') b.textContent = pinName(s); const tok = Object.keys(S.ans.put).find((k) => S.ans.put[k] === s), at = S.ans.path.indexOf(s); if (q.ends?.includes(s)) b.classList.add('end'); if (tok) el(b, 'em', '', badge(tok)); else if (at >= 0) el(b, 'em', 'n', String(at + 1)); } }); }
   const pilot = $('pilot'); pilot.replaceChildren();
   if (fly && S.demo) { if (legal.has('demo-next')) action(pilot, 'demo-next', t('j.demo.next'), 'land'); else el(pilot, 'button', '', t('j.wait')).disabled = true; }
   else if (fly) { const extra = (key, fn) => { const b = el(pilot, 'button', '', t(key)); b.type = 'button'; b.onclick = fn; return b; };
-    if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); const f = extra('ui.flap', () => { sound(); if (feathers > 0 && view?.gust()) feathers--; else view?.flap(); flapLabel(); }); f.id = 'flap'; flapLabel(); if (!q.job && S.at) action(pilot, 'confirm-land', t('act.landN', { n: num(S.at) }), 'land');
+    if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); if (q.job) { const e = extra(prefs.easy ? 'j.easy.on' : 'j.easy.off', () => { prefs.easy = !prefs.easy; view?.setEasy(prefs.easy || fast); store.set('-ayar', prefs); render(); }); e.setAttribute('aria-pressed', String(!!prefs.easy)); }
+    const f = extra('ui.flap', () => { sound(); if (feathers > 0 && view?.gust()) feathers--; else view?.flap(); flapLabel(); }); f.id = 'flap'; flapLabel(); if (!q.job && S.at) action(pilot, 'confirm-land', t('act.landN', { n: num(S.at) }), 'land');
     if (legal.has('undo')) action(pilot, 'undo', t('j.undo'));
     if (legal.has('put')) action(pilot, 'put', t(q.job === 'rota' ? 'j.add' : q.job === 'akarsu' ? 'j.addsu' : 'j.put'), 'land');
     if (legal.has('check')) action(pilot, 'check', t(q.job === 'rota' ? 'j.build' : 'j.check'), legal.has('put') ? '' : 'land'); }
@@ -204,8 +222,14 @@ K.on((type, a) => {
 // ---- göstergeler
 let tick = 0;
 function onFrame(p) {
-  if (++tick % 3) return; const [u, v] = chartAt(...onMap(K.S.w, p.x, p.z)), r = $('chart'); if (!r.hidden) { me.style.transform = `translate(${Math.max(0.03, Math.min(0.97, u)) * r.clientWidth}px,${Math.max(0.03, Math.min(0.97, v)) * r.clientHeight}px) rotate(${turn() * Math.PI / 2 - p.yaw}rad)`; }
+  if (++tick % 3) return; guide(p); const [u, v] = chartAt(...onMap(K.S.w, p.x, p.z)), r = $('chart'); if (!r.hidden) { me.style.transform = `translate(${Math.max(0.03, Math.min(0.97, u)) * r.clientWidth}px,${Math.max(0.03, Math.min(0.97, v)) * r.clientHeight}px) rotate(${turn() * Math.PI / 2 - p.yaw}rad)`; }
   if (tick % 9 === 0) drawGauge(p);
+}
+// Hedef oku: seçilen yer hangi yönde ve ne kadar uzakta. Hava etkisi de burada yazar.
+function guide(p) {
+  const S = K.S, g = $('guide'), w = $('wind'); const word = p.wind ? t('j.wind.' + p.wind) : ''; if (w.textContent !== word) w.textContent = word; w.hidden = !word || S.step !== 'fly';
+  if (g.hidden || !S.at) return; const [x, z] = L.at(S.w, S.at), dx = x - p.x, dz = z - p.z, turnTo = Math.atan2(-dx, -dz) - p.yaw;
+  g.firstElementChild.style.transform = `rotate(${-turnTo}rad)`; g.lastElementChild.textContent = t('j.guide', { n: pinName(S.at), m: metre(Math.hypot(dx, dz)) });
 }
 // Işık seçiliyken gösterge o ışığın yerini ölçer; serbest uçuşta kuşun altını. Ölçülen yer göstergenin üstünde yazar.
 let gaugeKey = '';
@@ -247,7 +271,7 @@ try {
   // Önce arayüz hazır olur; 3B parçalar sayfa yüklendikten sonra gelir.
   if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   const { createView } = await import('./view3d.js');
-  view = await createView(stage, { reduced: prefs.motion || fast, fast, tier: params.get('q') || prefs.quality, onFrame, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
+  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
   view.sound.set(prefs.muted); await (chain = chain.then(() => view.sync(K.S, true, dark))); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
 } catch (e) { console.warn('3B açılamadı', e); document.documentElement.dataset.view = '2d'; document.documentElement.dataset.viewReason = 'webgl'; $('tip').textContent = t('ui.no3d'); }
 $('curtain').classList.add('off');

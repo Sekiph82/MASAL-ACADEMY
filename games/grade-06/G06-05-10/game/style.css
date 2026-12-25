@@ -86,3 +86,11 @@ body.job #pilot{grid-template-columns:repeat(3,minmax(108px,auto));gap:8px}body.
 #gauge.wait{visibility:hidden}
 #card .demo-btn,#card .ghost-btn{margin-top:8px;background:#fff6df;color:#3a2115;box-shadow:inset 0 0 0 2px #a9793f}
 #tray .chip.sel{background:#ffe29a}
+/* uçuş: hedef oku ve hava etkisi */
+#guide{position:absolute;left:50%;top:34%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#guide i{font-style:normal;font-size:52px;line-height:1;color:#ffd35a;text-shadow:0 0 6px #5a2e0c,0 2px 4px #0c2536}
+#guide b{background:#17303ce0;color:#fff;border-radius:14px;padding:4px 14px;font-size:20px;white-space:nowrap}
+#wind{position:absolute;left:50%;bottom:172px;transform:translateX(-50%);margin:0;background:#fff6dfee;color:#3a2115;border-radius:14px;padding:5px 16px;font-size:19px;pointer-events:none;white-space:nowrap}
+@media (max-height:700px){#guide{top:30%}#wind{bottom:150px;font-size:17px}#pilot button[aria-pressed]{font-size:16px}}
+#tray>p{margin:4px 0 0;background:#17303ce0;color:#fff;border-radius:12px;padding:4px 10px;font-size:17px;text-align:center}
+#pilot button[aria-pressed=true]{background:#ffe29a}

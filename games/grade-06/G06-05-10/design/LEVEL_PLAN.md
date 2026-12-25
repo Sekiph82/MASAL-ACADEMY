@@ -10,6 +10,9 @@ Kaynak: TYMM Sosyal Bilgiler Dersi Öğretim Programı (2026), 6. sınıf “Evi
 - Bu oyun **yer şekillerini** işler. İklim tipleri G06-05-09’un, kıta–okyanus–konum (SB.6.2.1) G06-05-08’in konusudur; alınmaz.
 - **Zenginleştirme (zorunlu değil):** kesit okuma tekniği, baraj–tünel gibi yapıların ayrıntıları, teleferik. Ustalık bu bölümlere bağlanmaz denmeden önce öğretmen görüşü gerekir.
 
+## Uçuş
+İşli bölümlerde (5–12) Alaz’ı çocuk sürer: parmakla sağa sola ve yukarı aşağı. Sırta doğru rüzgâr karşıdan eser, güneşli düzlükte sıcak hava taşır; altından geçen yerin yükseltisi ve eğimi göstergede, izi yerde görünür. Varış yalnız uçarak sayılır; süre ve yanma yoktur. “Kolay uçuş” açıksa bir dokunuşla Alaz kendisi uçar. Defterde yanlış cümle yetmez, ölçülen kanıt da seçilir; yedek görev bitince en eski görev döner.
+
 ## Destek aşaması
 öğretim (model) → rehberli → azalan yardım → bağımsız (en çok 1 ipucu; ipucu ustalık saymaz) → aktarma (yeni bölge) → sınav (ipucu yok).
 Ustalık: bağımsız ve aktarma bölümlerinde en az 3 görev ilk denetimde ve ipucusuz, toplamın en az üçte ikisi. Süre baskısı ve kaybetme yoktur.
@@ -45,18 +48,17 @@ Kural: bu bölümlerin **hiçbirinde “kartı noktaya koy” yoktur**. Cevap Al
 
 | L | Ad | Dünyadaki iş (cevap) | Bilmesi gereken | Görev | Aşama |
 |---|---|---|---|---|---|
-| 13 | Kesit ustası | Verilen yan görünüşü veren hattı uçarak çiz: iki ucu seç, Alaz hat boyunca uçsun, çizim uçtukça oluşsun | Kesitten yer şekli okuma (zenginleştirme) | 8 | rehberli |
-| 14 | Kervan | Ürünü yetiştiği yerden al, gerek duyulan pazara **uçurarak** götür; dik ve sulak parçada yük düşer | Yer şekli – üretim – ulaşım | 8 | azalan yardım |
-| 15 | Sürünün yolu (hava 1) | Mevsime göre sürüyü önden uçarak yaylaya ya da kışlağa sür; yolda kar ve otu ölç | Hava koşulları yaşamı ve geçici yerleşmeyi etkiler; yaylacılık | 8 | bağımsız |
-| 16 | Bulutun yanı (hava 2) | Dağ sırasının iki yanında uçup yağışı, otu, ormanı ölç; istenen geçim için doğru yamaca in | Yağışın bol ya da az olması tarımı ve nüfusu etkiler (iklim tipi adı yok) | 8 | bağımsız |
-| 17 | Kışa dayanan köy (hava 3) | Yüksekliğe göre soğuğu ve karı ölç; kış–yaz ölçüsünü karşılaştırıp yerleşme yerini işaretleyerek in | Çok soğuk ve karlı yerde nüfus seyrek, ılıman alçak yerde yoğun | 7 | bağımsız |
-| 18 | Kanıt fotoğrafı | İstenen kanıtı (delta yelpazesi, vadi tabanı, plato kenarı) gösteren **açıdan ve yükseklikten** fotoğraf çek | Yer şeklinin görünen belirtileri | 8 | bağımsız |
-| 19 | Işıkların nedeni | Gece haritasında ışıklar; nedenine (akarsu, düzlük, liman, geçit) uçarak ışık zincirini baştan sona izle | Nüfus dağılışının ve göçün nedenleri | 8 | bağımsız |
+| 13 | Kesit ustası **(zenginleştirme: zorunlu kapsam dışında, atlanabilir)** | Verilen yan görünüşü veren hattı uçarak çiz: iki ucu seç, Alaz hat boyunca uçsun | Kesitten yer şekli okuma | 8 | rehberli |
+| 14 | Kervan | Alaz’ı parmakla kullanarak ürünü pazara **kendin götür**: uçulan hat yoldur; dik ya da sulak yerden geçilirse yük iner, çocuk başka geçit arar | Yer şekli – üretim – ulaşım | 8 | azalan yardım |
+| 15 | Sürünün yolu | Sürüyü parmakla uçarak yaylaya ya da kışlağa önder; yolda **bugünkü hava olayını** (sis, kar, yağmur) ve otu gör, hangi geçitten gidileceğine karar ver | Hava olayı yaşamı ve geçici yerleşmeyi etkiler | 8 | bağımsız |
+| 16 | Yıllar ne diyor | Dağın iki yanında uç, gördüğünü ölçüm direğine **kendin işle** (kar çizgisi, orman, kuruyan dere); sonra bir günlük gözlem mi uzun yılların durumu mu olduğunu ayırıp kanıtı yerine taşı | Hava olayı ≠ iklim: uzun yıllar boyunca yağışlı ya da soğuk olması iklimdir (iklim tipi adı yok) | 8 | bağımsız |
+| 17 | Kışa dayanan köy | Evin parçalarını (dik çatı, kalın duvar, taş temel, yüksek zemin) uçup ölçtüğün yerin koşuluna göre **kendin kur**; yanlış parça kar yükünde ya da selde görünür sonuç verir | İklim ve yer şekli barınmayı etkiler | 7 | bağımsız |
+| 18 | Kanıt fotoğrafı | İstenen kanıtı (delta, vadi tabanı, plato kenarı) gösteren **açıdan ve yükseklikten** uçup fotoğraf çek | Yer şeklinin görünen belirtileri | 8 | bağımsız |
+| 19 | Yeni kasaba nereye dolar | Üç ova görünüşte aynı; suyu, geçidi ve limanı uçarak keşfet, sonra ışıkları (evleri) **sen dağıt**: kalabalık, orta, seyrek. Dağıtım tek nedene uyarsa öbür neden onu bozar | Nüfus dağılışının ve göçün nedenleri | 8 | bağımsız |
 | 20 | Eski ve yeni | Yeni arazide iki zaman arasında uçup değişen yerleri bul; değişimi yapan hattı uçarak çiz | İnsanın çevreyi değiştirmesi ve sonucu | 8 | aktarma |
 | 21 | Büyük sefer | Yeni arazide zincir: yolu uç, sürüyü götür, fotoğrafla kanıtla | Hepsi, yeni bağlam | 8 | aktarma |
-| 22 | Kâşif sınavı | İpucusuz karışık uçuş ve ölçüm görevleri; sonunda gerekçe seçimi | Hepsi | 6 | sınav |
+| 22 | Kâşif sınavı | İpucusuz karışık uçuş ve kurma görevleri; sonunda gerekçe seçimi | Hepsi | 6 | sınav |
 
-Toplam: 88 yazılmış + 77 planlanan = **165** özgün görev.
 Eski plandaki “İki aday” (yarar–sakınca) 14 ve 17’nin görevlerine, “Bölge planı” 21’e katıldı (aynı işi yineliyorlardı).
 İklim tipleri öğretilmez; yalnız hava koşullarının yaşama ve nüfusa etkisi işlenir (G06-05-09 henüz yapılmadığı için; SB.6.2.2 iklim ve yer şekillerini birlikte sayar).
 
@@ -68,8 +70,9 @@ Harita her görevde döner; düğme yerleri ezberlenemez.
 
 ## Bilinen sınırlar (yazılmış bölümler için)
 - 5–6. bölümlerde yedek görev yoktur; yanlıştan sonra aynı görev yeni numaralarla sorulur.
-- 5–12. bölümlerin cevabı hâlâ çoğunlukla “doğru yeri seç”tir: uçuş varmak, ölçmek ve yolu görmek için gerekir, serbest sürüş cevap değildir.
-- 7. bölümde dört cümleden birini tesadüfen bulma olasılığı 1/4’tür ve dört yer ölçülse de sürer; ustalık sekiz görevin altısını ister.
+- 5–12. bölümlerin cevabı hâlâ çoğunlukla “doğru yeri seç”tir: Alaz’ı sürmek varmak, ölçmek ve yolu görmek için gerekir; uçulan hat henüz cevabın kendisi değildir.
+- 7. bölümde cümle 1/4, kanıt 1/3 tahmin edilebilir (birlikte 1/12).
+- 13–22. bölümler (77 görev) yazılmadı.
 - Arazi iki kurgu bölgedir; Türkiye haritası değildir.
 - Açıklamayı çocuğun kendi sözleriyle üretmesi istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
 - Öğretmen incelemesi ve öğrenci denemesi yapılmadı.

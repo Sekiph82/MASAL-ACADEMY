@@ -13,7 +13,9 @@ export async function loadLand(w) {
   return { w, H, sh, ao, far, y, slope };
 }
 
-const groundVS = `attribute vec2 bake;varying vec3 P,N;varying vec2 B;void main(){P=position;N=normal;B=bake;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`;
+// erode: (x, z, yarıçap, derinlik) — toprağı azalan kıyıda yükselti yumuşakça alçalır, deniz içeri girer.
+const erodeU = { value: new Vector4() }; // zemin ve su aynı kıyı çekilişini görür
+const groundVS = `attribute vec2 bake;uniform vec4 erode;varying vec3 P,N;varying vec2 B;void main(){vec3 p=position;if(erode.w>0.){vec2 v=p.xz-erode.xy;float w=(1.-smoothstep(erode.z*.45,erode.z,length(v)+9.*sin(p.x*.13)+7.*sin(p.z*.17)))*step(-.5,p.y)*(1.-smoothstep(3.,7.,p.y));p.y-=erode.w*w;}P=p;N=normal;B=bake;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const groundFS = airGLSL + `
 uniform sampler2D cliff,cliffN,moss,grass,grassN,gravel;
 uniform float clock,season,cutPower;uniform vec4 plots[8];uniform float grow[8];uniform vec4 cut;uniform vec4 aim;uniform vec3 heroShade;
@@ -84,7 +86,7 @@ void main(){
  gl_FragColor=vec4(mist(col,d,dist,h),1.);
 }`;
 const waterFS = airGLSL + `
-uniform sampler2D depthMap;uniform float clock;varying vec3 P;varying vec2 U;varying float K;
+uniform sampler2D depthMap;uniform float clock;uniform vec4 erode;varying vec3 P;varying vec2 U;varying float K;
 void main(){
  vec3 d=P-cameraPosition;float dist=length(d);d/=dist;
  float nearK=1.-smoothstep(120.,700.,dist);
@@ -97,6 +99,7 @@ void main(){
   float a=noise(q*.11+clock*vec2(.55,.31)),b=noise(q*.17-clock*vec2(.36,.62)),c1=noise(q*.52+clock*.9);
   vec3 n=normalize(vec3((a-.5)*.34+(c1-.5)*.16*nearK,1.,(b-.5)*.34+(c1-.5)*.14*nearK)*vec3(mix(.35,1.,nearK),1.,mix(.35,1.,nearK)));
   vec2 m=(q+601.5)/1203.;float depth=abs(m.x-.5)<.5&&abs(m.y-.5)<.5?-texture2D(depthMap,m).r:22.;
+  if(erode.w>0.){vec2 v=q-erode.xy;float h=-depth;depth+=erode.w*(1.-smoothstep(erode.z*.45,erode.z,length(v)+9.*sin(q.x*.13)+7.*sin(q.y*.17)))*step(-.5,h)*(1.-smoothstep(3.,7.,h));}
   float w=depth*1.15-clock*.55+2.2*a;
   float foam=(1.-smoothstep(.15,2.3,depth))*(.45+.55*smoothstep(.35,.9,sin(w*2.4)*.5+.5*b+.3));
  #endif
@@ -123,7 +126,7 @@ export function createGround(land, M, tier) {
     const r = a * step, c = b * step, k = r * N + c, l = H[r * N + max(0, c - 1)], q = H[r * N + min(N - 1, c + 1)], u = H[max(0, r - 1) * N + c], v = H[min(N - 1, r + 1) * N + c], x = l - q, z = u - v, m = hypot(x, 6, z);
     pos.set([c * 3 - 600, H[k], r * 3 - 600], i * 3); nor.set([x / m, 6 / m, z / m], i * 3); bk[i * 2] = sh[k]; bk[i * 2 + 1] = ao[k];
   }
-  const u = { ...M.u, plots: { value: Array.from({ length: 8 }, () => new Vector4()) }, grow: { value: new Array(8).fill(0) }, cut: { value: new Vector4() }, cutPower: { value: 0 }, aim: { value: new Vector4() }, heroShade: { value: { x: 0, y: 0, z: 0 } } };
+  const u = { ...M.u, plots: { value: Array.from({ length: 8 }, () => new Vector4()) }, grow: { value: new Array(8).fill(0) }, cut: { value: new Vector4() }, cutPower: { value: 0 }, aim: { value: new Vector4() }, erode: erodeU, heroShade: { value: { x: 0, y: 0, z: 0 } } };
   const mat = new ShaderMaterial({ uniforms: u, vertexShader: groundVS, fragmentShader: groundFS });
   const add = (idx, P, Nn, B) => { const e = new BufferGeometry(); e.setAttribute('position', P); e.setAttribute('normal', Nn); e.setAttribute('bake', B); e.setIndex(new BufferAttribute(new Uint32Array(idx), 1)); e.computeBoundingSphere(); const m = new Mesh(e, mat); g.add(m); return m; };
   const P = new BufferAttribute(pos, 3), Nn = new BufferAttribute(nor, 3), B = new BufferAttribute(bk, 2, true), T = 5, s = (n - 1) / T; // 25 parça: ekranda olmayan çizilmez
@@ -136,7 +139,7 @@ export function createGround(land, M, tier) {
   }
   const half = new Uint16Array(N * N); for (let i = 0; i < half.length; i++) half[i] = DataUtils.toHalfFloat(H[i]);
   const dm = new DataTexture(half, N, N, RedFormat, HalfFloatType); dm.minFilter = dm.magFilter = LinearFilter; dm.needsUpdate = true;
-  const wu = { ...M.u, depthMap: { value: dm } }, vs = '\n#ifdef RIVER\nattribute float fade;\n#endif\nvarying vec3 P;varying vec2 U;varying float K;void main(){U=uv;K=1.;\n#ifdef RIVER\nK=fade;\n#endif\nP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}';
+  const wu = { ...M.u, depthMap: { value: dm }, erode: erodeU }, vs = '\n#ifdef RIVER\nattribute float fade;\n#endif\nvarying vec3 P;varying vec2 U;varying float K;void main(){U=uv;K=1.;\n#ifdef RIVER\nK=fade;\n#endif\nP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}';
   const sea = new Mesh(new PlaneGeometry(7000, 7000, 8, 8).rotateX(-Math.PI / 2), new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS })); sea.name = 'Deniz'; g.add(sea);
   const rmat = new ShaderMaterial({ uniforms: wu, vertexShader: vs, fragmentShader: waterFS, defines: { RIVER: 1 }, side: DoubleSide, transparent: true, depthWrite: false });
   for (const r of W.rivers) { const p = [], t = [], idx = [], runs = [], toSea = land.y(...r.line.at(-1)) < 1; let run = 0, end = 0; r.line.forEach((a, i) => { if (end) return; end = i > 3 && land.y(a[0] - a[3] - 10, a[1]) < 0 && land.y(a[0] + a[3] + 10, a[1]) < 0; const f = r.line[max(0, i - 1)], e = r.line[min(r.line.length - 1, i + 1)], dx = e[0] - f[0], dz = e[1] - f[1], m = hypot(dx, dz), w = a[3] + 2.4; if (i) run += hypot(a[0] - f[0], a[1] - f[1]); for (const s2 of [-1, 1]) { p.push(a[0] - dz / m * w * s2, a[2] + 0.12, a[1] + dx / m * w * s2); t.push(s2, run); runs.push(run); } if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
