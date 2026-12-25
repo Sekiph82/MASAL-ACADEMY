@@ -106,7 +106,8 @@
       const b = act ? btn(hot, id, undefined, 'spot') : el(hot, 'span', 'spot still'); b.classList.add(id.split('-')[0]); if (on) b.classList.add('on'); if (act) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', name); }
       // Ad etiketi taşın üstünü örtmez: yan şeritlerde yana, ortada alta yazılır.
       const lane = id.startsWith('stone') || (k.kind === 'clue' && label) ? +j : k.kind === 'lamp' && label ? 0 : null;
-      if (lane !== null) b.classList.add(['left', 'below', 'right'][lane]);
+      // Kısa ekranda gece notu sıraları sıkışır: orta taşın adı taşın içine yazılır, alttaki sıraya taşmaz.
+      if (lane !== null && !(k.kind === 'clue' && lane === 1 && innerHeight <= 640)) b.classList.add(['left', 'below', 'right'][lane]);
       const h = act ? Math.max(48, r.h) : r.h; Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${r.y - h / 2}px`, width: `${r.w}px`, height: `${h}px` });
       el(b, 'i', 'tag', name); if (after) b.classList.add('after');
     }
@@ -287,7 +288,7 @@
   function pickFlower(x, y) {
     const lamp = runLamp(), c = world.tapFlower(x, y, (s) => R.seen(s, lamp)); if (!c) return false;
     const lit = R.seen(c, lamp); if (lit) { (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); save(); chime.ok(); } else chime.tap();
-    if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : 'flower.dark', { Surface: uc(c), lamp: lc(lamp) }), true); }
+    if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : c === 'siyah' ? 'flower.black' : 'flower.dark', { Surface: uc(c), surface: lc(c), lamp: lc(lamp) }), true); }
     return true;
   }
 

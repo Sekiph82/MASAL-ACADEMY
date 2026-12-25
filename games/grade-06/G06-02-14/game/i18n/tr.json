@@ -39,6 +39,7 @@
  "goal.intro": "Kartı oku, hazır olunca devam et. Sonra görünecek taşı sen seçeceksin.",
  "goal.run": "{lamp} fener: tutulunca ışığı yansıtan çiçeğe dokun. Üç fenerde de çiçek yakarsan şenlikte havai fişek patlar. Sürükle: şerit. Dokun: zıpla.",
  "flower.lit": "Gün ışığında {surface} görünen çiçek, {lamp} fener tutulunca yandı: {lamp} ışığı yansıttı.",
+ "flower.black": "Siyah çiçek {lamp} ışığı da soğurdu: fener tutulunca yine siyah kaldı.",
  "flower.dark": "Gün ışığında {surface} görünen çiçek, {lamp} fener tutulunca karardı: {lamp} ışığı soğurdu.",
  "goal.path": "Az sonra yalnız {lamp} ışık kalacak. Pırıl’ı sıra sıra zıplat: her sırada, o ışıkta görünecek taşa dokun.",
  "goal.path.white": "Karanlıkta yalnız beyaz fener yanacak. Pırıl’ı zıplat: her sırada, görünecek taşa dokun.",

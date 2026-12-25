@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-14",
-  "date": "2026-12-25T04:14:07.751Z",
+  "date": "2026-12-25T05:49:26.242Z",
   "seed": 1,
-  "runtimeMs": 14864,
+  "runtimeMs": 20874,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 77,
+    "steps": 78,
     "finished": "won",
     "notes": []
   },
@@ -84,17 +84,16 @@
       "reasons": [],
       "data": {
         "groups": 27,
-        "skipped": 8,
+        "skipped": 4,
         "skippedSample": [
           "G06-02-14-L02:pick-0-kirmizi/pick-0-yesil/pick-0-mavi/pick-0-beyaz=-1,-1,-1,-1",
           "G06-02-14-L02:pick-1-kirmizi/pick-1-yesil/pick-1-mavi/pick-1-beyaz=-1,-1,-1,-1",
           "G06-02-14-L03:pick-0-kirmizi/pick-0-yesil/pick-0-mavi/pick-0-beyaz=-1,-1,-1,-1",
-          "G06-02-14-L03:pick-1-kirmizi/pick-1-yesil/pick-1-mavi/pick-1-beyaz=-1,-1,-1,-1",
-          "G06-02-14-L03:pick-0-kirmizi/pick-0-yesil/pick-0-mavi/pick-0-beyaz=-1,-1,-1,-1"
+          "G06-02-14-L03:pick-1-kirmizi/pick-1-yesil/pick-1-mavi/pick-1-beyaz=-1,-1,-1,-1"
         ],
-        "measured": 19,
-        "longestRate": 0.158,
-        "shortestRate": 0.263,
+        "measured": 23,
+        "longestRate": 0.391,
+        "shortestRate": 0.304,
         "contentQa": null
       }
     },

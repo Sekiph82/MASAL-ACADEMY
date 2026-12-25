@@ -228,12 +228,12 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     // Kalas geçidinde kamera geri çekilmez: kalaslar küçülür, dokunma çerçeveleri üst üste biner.
     for (const back of planks ? [0] : [0, 1.5, 3, 4.5]) {
       gatePos.copy(base).addScaledVector(dir, -back); gatePos.y += back * .35; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
-      const shots = views.map((step) => (step === 'gate' ? { lift: liftFor(step, g), shift: shiftFor(step, g), ui: side ? [W - 274, H - 340, W, H] : [(W - uw) / 2, H - uh, (W + uw) / 2, H], hint: side ? null : [(W - 780) / 2, H - uh - 66, (W + 780) / 2, H - uh] } : { lift: liftFor(step, g), shift: shiftFor(step, g), ui: [W - pw, 70, W, H] }));
+      const shots = views.map((step) => (step === 'gate' ? { lift: liftFor(step, g), shift: shiftFor(step, g), ui: side ? [W - 274, H - (planks ? 440 : 340), W, H] : [(W - uw) / 2, H - uh, (W + uw) / 2, H], hint: side ? null : [(W - 780) / 2, H - uh - 66, (W + 780) / 2, H - uh] } : { lift: liftFor(step, g), shift: shiftFor(step, g), ui: [W - pw, 70, W, H] }));
       for (const off of offs) for (const x of xs) {
         let cost = back * 500 + Math.abs(x) * 20 + (off + 1.35) * 30 + (x > 0 ? 60 : 0);
         for (const v of shots) {
           const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x, planks ? PLANK_HERO : 1), wide = box[2] - box[0], tall = box[3] - box[1];
-          cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * (g.task.kind === 'sign' ? 8 : 2) + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
+          cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * (g.task.kind === 'sign' || planks ? 8 : 2) + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
           for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * (planks ? 400 : 4);
           for (const q of tags(g, rects)) cost += overlap(box, q) * 8;
         }
@@ -306,7 +306,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   function tapFlower(px, py, lit) {
     let best = null, near = 70;
     for (const o of flowers) { if (o.userData.tapped || o.userData.s < run.s) continue; const p = a.copy(o.position).add(d.set(0, 1.7, 0)).project(camera); if (p.z > 1) continue; const q = Math.hypot((p.x * .5 + .5) * canvas.clientWidth - px, (.5 - p.y * .5) * canvas.clientHeight - py); if (q < near) { near = q; best = o; } }
-    if (!best) return null; const u = best.userData; u.tapped = true; u.off.visible = false; (lit(u.c) ? u.on : u.dark).visible = true; return u.c;
+    if (!best) return null; const u = best.userData; u.tapped = true; u.off.visible = false; if (lit(u.c)) u.on.visible = true; else { u.dark.visible = true; setTimeout(() => { u.dark.visible = false; u.off.visible = true; }, 1600); } return u.c;
   }
   async function travel(S) {
     show(S); clearFlowers(); const to = edge(gate), SIDE = side(gate); tween = null; Object.assign(run, { height: 0, jumpTime: 0, seconds: 0 }); day(); viewTo = 0;
