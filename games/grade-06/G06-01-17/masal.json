@@ -591,6 +591,7 @@
         "E_ROUND_DOWN",
         "E_SLANT_SIDE",
         "E_STRATEGY_SCOPE",
+        "E_UNIT_DIRECTION",
         "E_UNIT_LENGTH",
         "E_UNIT_MIX"
       ]

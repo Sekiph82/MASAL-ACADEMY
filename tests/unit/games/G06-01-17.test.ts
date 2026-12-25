@@ -283,19 +283,31 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
   // Bağımsız inceleme r5: K1 (sınavda tek hata → bitirilemeyen tekrar) ve K2 (tekrar başka beceriyi ölçüyor)
   const declared = () => new Map<string, Set<string>>(manifest.levels.map((l: any) => [l.levelId, new Set(l.errorCodes)]));
   const retake = (seed: number, li: number, k: number) => { const S = fresh(seed); S.unlocked = li; S.retake[R.LEVELS[li].id] = k; R.jumpTo(S, li); return S; };
-  it('K1: hatalı sınavın tekrarı 12 yeni sorudur, hepsi soru sayfasında çözülür ve sınav biter', () => {
+  it('K1: sınav tekrarı yalnız kaçırılan soruları yeni sayılarla sorar, o becerinin atölyesine döndürür ve sınav biter', () => {
     const li = R.LEVELS.findIndex((l: any) => l.part === 'exam'); const L = R.LEVELS[li];
-    for (let seed = 1; seed <= 3; seed++) {
-      const S = fresh(seed); S.unlocked = li; R.jumpTo(S, li);
-      act(S, 'key-1'); act(S, 'check'); let g = 0;
-      while (!(S.li === li && S.retake[L.id]) && g++ < 4000) act(S, R.solve(S, 1)[0]);
-      expect(S.li).toBe(li); expect(S.tasks[L.id]).toHaveLength(12);
+    const SKILL = [2, 7, 8, 9, 10, 3, 4, 5, 13, 15, 8, 14]; // soru sırası → ölçtüğü becerinin içerik seviyesi
+    for (const missed of [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [1, 7, 10]]) {
+      const S = fresh(missed[0] + 1); S.unlocked = li; R.jumpTo(S, li); let g = 0; const done = new Set<number>();
+      while (S.li === li && !S.done && g++ < 4000) {
+        const st = R.step(S);
+        if (missed.includes(S.ti) && !done.has(S.ti)) { // bu soruda bir kez yanlış yap
+          if (st.kind === 'number') { act(S, 'key-1'); act(S, 'check'); done.add(S.ti); continue; }
+          if (st.kind === 'sort') { act(S, `bin-${st.bins.find((x: any) => x.id !== st.items[S.w.idx].bin).id}`); done.add(S.ti); continue; }
+          if (st.kind === 'verdict') { act(S, `ver-${['her_zaman', 'bazen', 'hicbir_zaman'].find((v) => v !== st.expect)}`); done.add(S.ti); continue; }
+        }
+        act(S, R.solve(S, 1)[0]);
+      }
+      expect(R.LEVELS[S.li].id, String(missed)).toBe(R.LEVELS.find((l: any) => l.content === SKILL[missed[0]] && l.part === 'learn').id);
+      expect(S.mastery[L.id]).toBe('needs_repair');
+      while (S.li !== li && g++ < 6000) act(S, R.solve(S, 1)[0]);
+      expect(S.li).toBe(li); expect(S.feedback.key).toBe('fb.examRetake');
+      expect(S.tasks[L.id].map((T: any) => Number(T.id.split('-')[2]))).toEqual(missed);
       for (const T of S.tasks[L.id]) {
-        expect(S.gen[T.id]).toBeTruthy();
+        const c = S.gen[T.id]; expect(c).toBeTruthy(); expect(c.question).not.toBe(C.tasks[L.taskIds[Number(T.id.split('-')[2])]].question);
         for (const st of T.steps) { expect(['number', 'choice', 'sort', 'verdict', 'write']).toContain(st.kind); expect(st.act).toBeNull(); expect(st.end).toBeUndefined(); }
       }
-      while (!S.done && g++ < 8000) act(S, R.solve(S, 1)[0]);
-      expect(S.done).toBe(true); expect(S.mastery[L.id]).toBe('mastered');
+      while (!S.done && g++ < 9000) act(S, R.solve(S, 1)[0]);
+      expect(S.done).toBe(true); expect(S.mastery[L.id]).toBe('mastered'); expect(S.examMiss).toBeUndefined();
     }
   });
   it('K2: üretilen her tekrar seviyenin kendi adım türlerini ölçer; tuzaklar cevaptan farklı; kodlar listede; vakalarda beş ayrı tür', () => {
@@ -527,9 +539,113 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
   it('canlı sürümün (ver 7) kaydı yüklenir: yer, kasaba ve ilerleme korunur, oyun biter', () => {
     const old = JSON.parse(readFileSync(join(root, 'tests', 'unit', 'games', 'G06-01-17.save-v7.json'), 'utf8'));
     const S = R.migrate(fresh(1), JSON.parse(JSON.stringify(old)));
-    expect(S.ver).toBe(8);
+    expect(S.ver).toBe(9);
     for (const k of ['li', 'ti', 'si', 'unlocked', 'served', 'town', 'garden', 'completed', 'mastery', 'solved', 'built']) expect(S[k], k).toEqual(old[k]);
     expect(R.step(S).kind).toBe('write'); expect(R.step(S).cards).toHaveLength(4); expect(act(S, 'save-note')).toBe(false);
     R.solve(S).forEach((id: string) => act(S, id)); expect(S.done).toBe(true); expect(S.town.length).toBeGreaterThanOrEqual(32);
+  });
+});
+
+// Bağımsız inceleme r6: cevap sızdıran soru, bilgisiz botun tutturduğu gerekçe, yanlışa uymayan geri bildirim, sözcükten dizilen yöntem kartları
+describe(`${ID} tur 7`, { timeout: 120000 }, () => {
+  const li = R.LEVELS.findIndex((l: any) => l.part === 'exam'); const L = R.LEVELS[li];
+  const nums = (x: string) => (x.match(/\d+/g) || []);
+  const exam = (seed: number, again: boolean) => { const S = fresh(seed); S.unlocked = li; if (again) S.retake[L.id] = 1; R.jumpTo(S, li); return S.tasks[L.id].map((T: any, slot: number) => ({ T, slot, c: (S.gen && S.gen[T.id]) || C.tasks[T.id] })); };
+  const all = () => [...exam(1, false), ...Array.from({ length: 300 }, (_, i) => exam(i + 1, true)).flat()];
+
+  it('sınav ve tekrar: soru metni ve adım adları cevabı yazmaz; doğru seçenekte yalnız ona özgü sayı yoktur', () => {
+    const bad: string[] = [];
+    for (const { T, c } of all()) for (const st of T.steps) {
+      if (st.kind === 'number' && nums(`${c.question} ${st.label}`).includes(st.expect)) bad.push(`${T.id}: cevap ${st.expect} soruda`);
+      if (st.kind === 'choice') {
+        const set = (o: any) => [...new Set(nums(o.text))].sort().join(' ');
+        if (new Set(st.options.map(set)).size !== 1) bad.push(`${T.id}: seçeneklerin sayıları farklı: ${st.options.map(set).join(' | ')}`);
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+  it('sınav cevapları soru metnindeki sayılardan bağımsız olarak yeniden hesaplanır (ilk sınav + tekrar)', () => {
+    const calc: Record<number, (n: number[], q: string) => number> = {
+      0: ([w, h]) => w * h, 1: ([n]) => n * 10000, 2: ([a, c]) => a * 1000000 + c, 3: ([b, , h]) => b * h, 4: ([b, , h]) => (b * h) / 2,
+      5: ([A, w]) => A / w, 6: ([w, h, nw, nh]) => w * h - nw * nh, 7: ([w, h, nw, nh]) => w * h - nw * nh, 8: ([w, h, nw, nh]) => w * h - nw * nh, 11: ([w, h, q]) => Math.ceil((w * h) / q),
+    };
+    const bad: string[] = [];
+    for (const { T, c, slot } of all()) {
+      if (!calc[slot]) continue;
+      const got = String(calc[slot](nums(c.question.replace(/(\d)\.(\d{3})/g, '$1$2')).map(Number), c.question));
+      const st = T.steps.find((x: any) => x.kind === 'number');
+      if (st.expect !== got) bad.push(`${T.id}/${slot}: ${st.expect} ≠ ${got}`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it('bilgisiz bot (yazdığı sayıyı taşıyan tek seçenek, yoksa 10000, yoksa en uzun) gerekçede şans düzeyinde kalır', () => {
+    for (const again of [false, true]) {
+      let hit = 0, n = 0, longest = 0, shortest = 0;
+      for (let seed = 1; seed <= 500; seed++) for (const { T, c } of exam(seed, again)) {
+        let typed: string | null = null;
+        for (const st of T.steps) {
+          if (st.kind === 'number') typed = st.expect;
+          if (st.kind !== 'choice') continue;
+          let h = typed ? st.options.filter((o: any) => nums(o.text).includes(typed)) : [];
+          if (h.length !== 1 && /10000/.test(c.question)) h = st.options.filter((o: any) => /10000/.test(o.text));
+          const max = Math.max(...st.options.map((o: any) => o.text.length)), min = Math.min(...st.options.map((o: any) => o.text.length));
+          if (h.length !== 1) h = st.options.filter((o: any) => o.text.length === max);
+          n++; if (h[0].correct) hit++; if (st.options.find((o: any) => o.text.length === max).correct) longest++; if (st.options.find((o: any) => o.text.length === min).correct) shortest++;
+        }
+      }
+      expect(hit / n).toBeGreaterThan(0.2); expect(hit / n).toBeLessThan(0.4);
+      expect(longest / n).toBeLessThan(0.45); expect(shortest / n).toBeLessThan(0.45);
+    }
+  });
+  it('yöntem kartları sıra sözcüğü taşımaz; sıra hesaptan çıkar ve bağımsız iki hesap yer değiştirebilir', () => {
+    let swaps = 0;
+    for (const lv of R.LEVELS) for (const again of [false, true]) {
+      const S = fresh(5); S.unlocked = R.LEVELS.length - 1; const i = R.LEVELS.indexOf(lv); if (again) S.retake[lv.id] = 1; R.jumpTo(S, i);
+      for (const T of S.tasks[lv.id]) for (const st of T.steps) if (st.kind === 'write') {
+        const right = st.cards.filter((q: any) => !q.error).sort((a: any, b: any) => a.id.localeCompare(b.id));
+        for (const q of st.cards) expect(q.text, T.id).not.toMatch(/^(Önce|Sonra|Tahmin|Kontrol|Karar|En son)/);
+        for (const q of st.cards) if (q.error) expect(q.fb, T.id).toBeTruthy();
+        if (!st.swap) continue;
+        swaps++; // ilk iki kart birbirinin sonucunu kullanmaz, üçüncüsü ikisini de kullanır
+        const out = right.map((q: any) => q.text.split('=').at(-1).trim()); expect(right[2].text, T.id).toContain(out[0]); expect(right[2].text, T.id).toContain(out[1]);
+      }
+    }
+    expect(swaps).toBeGreaterThan(5);
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 6); act(S, R.solve(S, 1)[0]); let g = 0; while (R.step(S).kind !== 'write' && g++ < 40) act(S, R.solve(S, 1)[0]);
+    for (const id of ['line-k1', 'line-k0', 'line-k2', 'save-note']) act(S, id);
+    expect(S.ti).toBe(7); expect(S.solved[L.taskIds[6]]).toBe('clean');
+  });
+  it('geri bildirim seçilen yanlışı söyler: seçenek, karar, sınıflama ve örnek seçimi; ikinci yanlışta genel metinle değişmez', () => {
+    const seen = { choice: 0, verdict: 0, sort: 0, pick: 0 };
+    for (const lv of R.LEVELS) {
+      const S = fresh(2); S.unlocked = R.LEVELS.length - 1; R.jumpTo(S, R.LEVELS.indexOf(lv)); const here = S.li; let g = 0;
+      while (S.li === here && !S.done && g++ < 2000) {
+        if (!S.reveal && !S.placing && !S.parade) {
+          const st = R.step(S); const probe = () => JSON.parse(JSON.stringify(S));
+          if (st.kind === 'choice' && !st.drag) for (const o of st.options.filter((q: any) => !q.correct)) {
+            const P = probe(); P.w.miss = 1; act(P, `pick-${o.id}`);
+            if (o.fb) { expect(P.feedback.text).toBe(o.fb); seen.choice++; }
+            if (lv.part === 'exam') expect(o.fb, R.task(S).id).toBeTruthy();
+          }
+          if (st.kind === 'verdict') for (const v of ['her_zaman', 'bazen', 'hicbir_zaman'].filter((x) => x !== st.expect)) {
+            const P = probe(); P.w.miss = 1; act(P, `ver-${v}`); expect(tr[P.feedback.key], P.feedback.key).toBeTruthy(); expect(P.feedback.key.startsWith('fb.')).toBe(true); seen.verdict++;
+          }
+          if (st.kind === 'sort') for (const bin of st.bins.filter((x: any) => x.id !== st.items[S.w.idx].bin)) {
+            const P = probe(); P.w.miss = 1; act(P, `bin-${bin.id}`); expect(P.feedback).toMatchObject({ key: `fb.sort_${bin.id}`, vars: { x: st.items[S.w.idx].text } }); expect(P.lastError.code).toBe('E_STRATEGY_SCOPE'); seen.sort++;
+          }
+          if (st.kind === 'multi' && st.claim) for (const o of st.options.filter((q: any) => !q.correct)) {
+            const P = probe(); act(P, `tog-${o.id}`); act(P, 'check'); expect(P.feedback).toMatchObject({ key: st.want === 'counter' ? 'fb.pickCounter' : 'fb.pickSupport', vars: { x: o.text } }); seen.pick++;
+          }
+        }
+        act(S, R.solve(S, 1)[0]);
+      }
+    }
+    for (const [k, n] of Object.entries(seen)) expect(n, k).toBeGreaterThan(5);
+  });
+  it('ver 8 kaydı (yayındaki sürüm) yüklenir: yer korunur, görevler yeni metinle gelir', () => {
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 1); S.ver = 8; S.tasks[L.id][1].steps[1].options[0].text = 'eski metin';
+    const T = R.migrate(fresh(1), JSON.parse(JSON.stringify(S)));
+    expect(T.ver).toBe(9); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
+    R.solve(T).forEach((id: string) => act(T, id)); expect(T.done).toBe(true);
   });
 });

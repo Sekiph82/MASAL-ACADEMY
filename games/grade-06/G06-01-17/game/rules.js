@@ -175,14 +175,16 @@
     for (const c of [].concat(preferred || [])) if (c && T.codes.includes(c)) return c;
     return T.codes[0] || L.fallback;
   }
-  const opt = (o) => ({ id: o.id, text: o.text, correct: !!o.correct, error: o.error || null });
+  const opt = (o) => ({ id: o.id, text: o.text, correct: !!o.correct, error: o.error || null, fb: o.fb || null });
+  // yöntem kartlarının kabul edilen sıraları: ilk iki hesap birbirinden bağımsızsa (swap) yer değiştirebilir
+  const orders = (st) => { const base = Array.from({ length: st.want }, (_, k) => `k${k}`); return st.swap ? [base, ['k1', 'k0', ...base.slice(2)]] : [base]; };
 
   function buildSteps(c) {
     const steps = [];
     const P = c.plots || {};
     flat(c.interaction).forEach((x, i) => {
       const base = { id: `s${i}`, label: x.label || '', prompt: x.prompt || '', role: x.role || null, src: x.type, act: x.act || null, obj: x.obj || null, plot: x.plot || null, does: x.does || '' };
-      const traps = (x.traps || []).map((t) => ({ value: String(t.value), error: t.error }));
+      const traps = (x.traps || []).map((t) => ({ value: String(t.value), error: t.error, fb: t.fb || null }));
       switch (x.type) {
         case 'doseme': // sıra döşe (Döşeme Arabası): her dokunuş bir sıra; son sırada parsel tamamlanır
         { // Ayla'nın önceden döşediği sıralar (model) dünyada dolu başlar; sayaç toplamı yalnız model/rehberli aşamada gösterir
@@ -239,8 +241,8 @@
           }
           break;
         case 'siniflama': steps.push({ ...base, kind: 'sort', bins: x.bins, items: x.items.map((it) => ({ text: it.text, bin: it.bin, value: it.value })), rule: x.rule }); break;
-        case 'yazma': steps.push({ ...base, kind: 'write', example: x.example, rubric: c.rubric || [], want: x.order.length, // yöntem adımlarını seçip sırala (boş kayıt yok)
-          cards: [...x.order.map((text, k) => ({ id: `k${k}`, text })), { id: `k${x.order.length}`, text: x.wrong.text, error: x.wrong.error }] }); break;
+        case 'yazma': steps.push({ ...base, kind: 'write', example: x.example, rubric: c.rubric || [], want: x.order.length, swap: !!x.swap, // yöntem adımlarını seçip sırala (boş kayıt yok)
+          cards: [...x.order.map((text, k) => ({ id: `k${k}`, text })), { id: `k${x.order.length}`, text: x.wrong.text, error: x.wrong.error, fb: x.wrong.fb || null }] }); break;
         default: throw new Error(`bilinmeyen etkileşim ${x.type}`);
       }
     });
@@ -257,7 +259,7 @@
     for (const st of T.steps) if (st.kind === 'choice' && !st.inspect) st.options = shuffle(t, st.options);
     for (const st of T.steps) if (st.kind === 'sort') st.items = shuffle(t, st.items);
     for (const st of T.steps) if (st.kind === 'write') { st.cards = shuffle(t, st.cards); // ekrandaki sıra hiçbir zaman çözümün sırası değildir
-      if (st.cards.filter((q) => !q.error).map((q) => q.id).join() === 'k0,k1,k2') st.cards.reverse(); }
+      const shown = st.cards.filter((q) => !q.error).map((q) => q.id).join(); if (orders(st).some((o) => o.join() === shown)) st.cards.reverse(); }
     if (c.phase !== 'exam' && c.phase !== 'model') endings(t, T, tid);
     return T;
   }
@@ -270,7 +272,7 @@
     if (at == null) return;
     const st = T.steps[at]; const e = Number(st.expect); const step = Math.max(2, Math.round(e / 9));
     const near = shuffle(t, [e + step, e - step, e + 10, e - 10, e + 2 * step]).filter((v) => v > 0);
-    const wrong = []; for (const q of [...shuffle(t, st.traps).slice(0, 2), ...near.map((v) => ({ value: String(v), error: null }))]) if (wrong.length < 3 && q.value !== st.expect && !wrong.some((w) => w.value === String(q.value))) wrong.push({ value: String(q.value), error: q.error });
+    const wrong = []; for (const q of [...shuffle(t, st.traps).slice(0, 2), ...near.map((v) => ({ value: String(v), error: null }))]) if (wrong.length < 3 && q.value !== st.expect && !wrong.some((w) => w.value === String(q.value))) wrong.push({ value: String(q.value), error: q.error, fb: q.fb || null });
     st.end = 'send'; st.sends = shuffle(t, [{ value: st.expect, error: null }, ...wrong]);
   }
   function buildTasks(t) {
@@ -296,13 +298,13 @@
   const ISO = [[10, 12, 13], [24, 5, 13], [12, 8, 10], [16, 6, 10], [30, 8, 17], [18, 12, 15], [14, 24, 25]]; // ikizkenar üçgen: taban, yükseklik, eş kenar
   function genTools(rnd) {
     const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1)); const one = (arr) => arr[ri(0, arr.length - 1)];
-    const traps = (answer, ...list) => { const seen = new Set([answer]); return list.filter(([v]) => Number.isInteger(v) && v > 0 && !seen.has(v) && seen.add(v)).map(([value, error]) => ({ value, error })); };
+    const traps = (answer, ...list) => { const seen = new Set([answer]); return list.filter(([v]) => Number.isInteger(v) && v > 0 && !seen.has(v) && seen.add(v)).map(([value, error, fb]) => ({ value, error, fb })); };
     return {
       ri, one, traps,
       kur: (key, extra = {}) => ({ type: 'islem', label: 'Yöntemini kur', act: 'stamp', plot: 'p1', goal: 'area', errors: { ...GEN_ERR[key], '*': 'E_SETUP' }, ...extra }),
       alan: (label, A, tr = [], extra = {}) => ({ type: 'alan', label, act: 'order', plot: 'p1', traps: traps(A, ...tr), ...extra }),
       sayi: (label, act, expr, answer, tr = [], extra = {}) => ({ type: 'sayi', label, act, expr, answer, traps: traps(answer, ...tr), ...extra }),
-      sec: (label, act, right, ...wrong) => ({ type: 'secim', label, act, role: 'gerekce', options: [{ id: 'a', text: right, correct: true }, ...wrong.map(([text, error], i) => ({ id: 'bcd'[i], text, error }))] }),
+      sec: (label, act, right, ...wrong) => ({ type: 'secim', label, act, role: 'gerekce', options: [{ id: 'a', text: right, correct: true }, ...wrong.map(([text, error, fb], i) => ({ id: 'bcd'[i], text, error, fb }))] }),
       cutL: (p) => ({ type: 'kesim', label: 'Kesim', act: 'cut', plot: 'p1', options: [{ id: 'a', text: `Dikey kesim (soldan ${p.w - p.nw} m)`, correct: true }, { id: 'b', text: 'Başka yerden kesim', error: 'E_BAD_CUT' }] }),
       cutU: (p) => ({ type: 'kesim', label: 'Kesim', act: 'cut', plot: 'p1', options: [{ id: 'a', text: `Yatay kesim (alttan ${p.h - p.nh} m)`, correct: true }, { id: 'b', text: 'Başka yerden kesim', error: 'E_BAD_CUT' }] }),
     };
@@ -397,7 +399,7 @@
       const kur = g.kur('tri', { plot: 'p2', act: 'stake', label: 'Üçgenin işlemini kur' });
       return { plots: { p1: { shape: 'para', b, h, s, unit: 'm' }, p2: { shape: 'tri', b: c, h, unit: 'm' } }, q: `${pl} yanındaki iki paralel yol arası ${h} m. Aralarında ${b} m tabanlı paralelkenar (eğik kenar ${s} m) ve ${c} m tabanlı üçgen parsel var. ${sum ? 'Üçgenin işlemini kur, sonra iki parselin toplam alanını yaz.' : 'Paralelkenarın alanını yaz; üçgenin işlemini kur, alanını yaz ve iki parseli karşılaştır.'}`,
         steps: sum ? [kur, g.sayi('Toplam (m²)', 'order', "A('p1') + A('p2')", A + T, [[A + 2 * T, 'E_NO_HALF'], [b * s + T, 'E_SLANT_SIDE']])]
-          : [g.alan('Paralelkenar (m²)', A, [[b * s, 'E_SLANT_SIDE']]), kur, g.alan('Üçgen (m²)', T, [[2 * T, 'E_NO_HALF']], { plot: 'p2' }), g.sec('Karşılaştır', 'walk', fark(A, T), [fark(A, 2 * T), 'E_NO_HALF'], [fark(b * s, T), 'E_SLANT_SIDE'])],
+          : [g.alan('Paralelkenar (m²)', A, [[b * s, 'E_SLANT_SIDE']]), kur, g.alan('Üçgen (m²)', T, [[2 * T, 'E_NO_HALF']], { plot: 'p2' }), g.sec('Karşılaştır', 'walk', fark(A, T), [fark(A, 2 * T), 'E_NO_HALF', 'Üçgeni yarıya bölmeden karşılaştırdın: üçgenin alanı taban × yüksekliğin yarısıdır.'], [fark(b * s, T), 'E_SLANT_SIDE', 'Paralelkenarda eğik kenarı yükseklik saydın; karşılaştırmada dik yüksekliği kullan.'])],
         hints: ['Paralel yollar arasındaki uzaklık iki parselin de yüksekliğidir.', 'Paralelkenar taban × yükseklik; üçgen bunun yarısıdır.', `Yükseklik ikisinde de ${h} m; eğik kenar ${s} m kullanılmaz.`], sol: `Paralelkenar ${b} × ${h} = ${A} m²; üçgen ${c} × ${h} ÷ 2 = ${T} m²${sum ? `; toplam ${A + T} m²` : ''}.` };
     },
     yoltop(g, pl) { return GEN.yol(g, pl, false, true); },
@@ -437,27 +439,27 @@
       const p = plotL(g); const { w, h, nw, nh } = p; const A = plotArea(p);
       return { plots: { p1: p }, q: `${pl} L biçiminde: ${w} m × ${h} m'lik dikdörtgenin bir köşesinden ${nw} m × ${nh} m'lik bölüm boş kalacak. Uygun stratejiyi işlem olarak kur, alanı yaz ve stratejinin neden uyduğunu seç.`,
         steps: [g.kur('cikar', { act: 'walk', label: 'Stratejini işlem olarak kur' }), g.sayi('Alan (m²)', 'order', `rect(${w},${h}) - rect(${nw},${nh})`, A, [[(w * h) / 2, 'E_STRATEGY_SCOPE'], [w * h + nw * nh, 'E_HOLE_ADDED']]),
-          g.sec('Neden uyuyor?', 'walk', 'Bütün köşeler dik; şekil bir dikdörtgenden küçük bir dikdörtgen çıkarılarak oluşur.', ['Her şekilde yarısını almak işe yarar.', 'E_STRATEGY_SCOPE'], ['Eksik köşe de zemine katılır; bu yüzden eklenir.', 'E_HOLE_ADDED'])],
+          g.sec('Neden uyuyor?', 'walk', 'Bütün köşeler dik; şekil bir dikdörtgenden küçük bir dikdörtgen çıkarılarak oluşur.', ['Her şekilde yarısını almak işe yarar.', 'E_STRATEGY_SCOPE', 'Yarısını almak üçgene özgüdür: iki eş üçgen bir paralelkenar yapar. Bu parsel üçgen değil.'], ['Eksik köşe de zemine katılır; bu yüzden eklenir.', 'E_HOLE_ADDED', 'Boş kalacak bölüm zemin değildir; bütünden çıkarılır, eklenmez.'])],
         hints: ['Şeklin bütün köşeleri dik: dikdörtgenlerle düşün.', 'Bütün dikdörtgenden boş köşeyi çıkar ya da iki parçaya ayır.', `Bütün ${w} × ${h}, boş köşe ${nw} × ${nh}.`], sol: `${w} × ${h} − ${nw} × ${nh} = ${A} m².` };
     },
     katla(g) {
       const w = g.ri(2, 6); let h = g.ri(3, 8); if (h === w || h === 2 * w) h += 1;
       return { plots: { p1: { shape: 'rect', w, h, unit: 'm' } }, q: `kulede kart: "Dikdörtgenin yalnız bir kenarı 2 katına çıkarsa alanı da 2 katına çıkar." ${w} m × ${h} m'lik parselin ${w} m'lik kenarını ${2 * w} m'ye uzat, yeni alanı yaz, kartı rafa koy.`,
-        steps: [{ type: 'uzat', label: `${w} m'lik kenarı uzat`, act: 'resize', plot: 'p1', to: { w: 2 * w, h } }, g.sayi('Yeni alan (m²)', 'order', `rect(${2 * w},${h})`, 2 * w * h, [[w * h, 'E_ONE_EXAMPLE']]), { type: 'genelleme', label: 'Kule rafı', act: 'lamp', claim: 'G_ONE_SIDE_DOUBLE', verdict: 'her_zaman' }],
+        steps: [{ type: 'uzat', label: `${w} m'lik kenarı uzat`, act: 'resize', plot: 'p1', to: { w: 2 * w, h } }, g.sayi('Yeni alan (m²)', 'order', `rect(${2 * w},${h})`, 2 * w * h, [[w * h, 'E_ONE_EXAMPLE', 'Bu, eski parselin alanı. Kenar uzayınca yeni kareler eklendi; yeni parselin iki kenarını çarp.']]), { type: 'genelleme', label: 'Kule rafı', act: 'lamp', claim: 'G_ONE_SIDE_DOUBLE', verdict: 'her_zaman' }],
         hints: ['Uzayan kenar yanına eski parselin aynısı eklenir.', 'Öbür kenar değişmediği için sıra sayısı aynı kalır.', `Yeni parsel ${2 * w} × ${h}; eskisi ${w} × ${h}.`], sol: `${2 * w} × ${h} = ${2 * w * h}, eski alanın 2 katı. Öbür kenar aynı kaldıkça her zaman böyledir.` };
     },
     artir(g) {
       const a = g.ri(3, 6), b = a + g.ri(1, 3), x = g.ri(2, 4), y = x + g.ri(1, 3), u = g.ri(2, 5), v = g.ri(6, 9); const from = [[a, 1], [u, x], [b, 1], [v, y]]; if (g.ri(0, 1)) from.reverse();
       return { plots: {}, q: `kulede kart: "Dikdörtgenin bir kenarı 1 m uzatılırsa alanı 1 m² artar." Örnekler (uzatılan kenar × sabit kenar): ${from.map((q) => q.join(' × ')).join(', ')}. Kartı çürüten karşı örnekleri seç, kartı rafa koy ve gerekçeni seç.`,
         steps: [{ type: 'genelleme', label: 'Karşı örnekler ve raf', act: 'lamp', claim: 'G_ADD_ONE', verdict: 'bazen', pick: { from, answer: from.filter((q) => q[1] !== 1), want: 'counter' } },
-          g.sec('Gerekçe', 'lamp', `Eklenen şerit sabit kenar kadar kare taşır; ${u} × ${x} için artış ${x} m² olur.`, [`${a} × 1 ve ${b} × 1'de tuttu; demek ki her zaman doğru.`, 'E_ONE_EXAMPLE'], ['Hiçbir zaman doğru değil; uzatınca alan hep 2 katına çıkar.', 'E_ONE_EXAMPLE'])],
+          g.sec('Gerekçe', 'lamp', `Eklenen şerit sabit kenar kadar kare taşır; ${u} × ${x} için artış ${x} m² olur.`, [`${a} × 1 ve ${b} × 1'de tuttu; demek ki her zaman doğru.`, 'E_ONE_EXAMPLE', 'Sabit kenarı 1 olan iki örnek seçtin. Sabit kenar başka olunca artış da başka olur.'], ['Hiçbir zaman doğru değil; uzatınca alan hep 2 katına çıkar.', 'E_ONE_EXAMPLE', 'Sabit kenar 1 m iken kart tutuyor; ayrıca 1 m uzatmak alanı 2 katına çıkarmaz.'])],
         hints: ['Kenarı 1 m uzatınca yeni bir şerit eklenir.', 'Şeritteki kare sayısı sabit kenarın uzunluğu kadardır.', 'Sabit kenarı 1 olmayan örnekler kartı çürütür.'], sol: 'Artış, sabit kenarın uzunluğu kadardır. Kart yalnız sabit kenar 1 m iken tutar: bazen.' };
     },
     toplam(g) {
       const n = g.ri(4, 9), a = g.ri(3, 5), b = g.ri(4, 8), c = g.ri(5, 9); const from = [[a, b], [1, n], [2, c], g.ri(0, 1) ? [2, 2] : [1, n + 2]]; const bad = from.filter(([p, q]) => p * q <= p + q); const r = g.ri(0, 3); const list = [...from.slice(r), ...from.slice(0, r)];
       return { plots: {}, q: `bir arkadaşın diyor ki: "Bir dikdörtgenin alanının sayı değeri, iki kenarının toplamından her zaman büyüktür." Şu dikdörtgenleri dene: ${list.map((q) => q.join(' × ')).join(', ')}. Karşı örnekleri seç, genellemeyi değerlendir ve gerekçeni seç.`,
         steps: [{ type: 'genelleme', label: 'Karşı örnekler', act: 'lamp', claim: 'G_AREA_GT_SIDES', verdict: 'bazen', pick: { from: list, answer: list.filter((q) => bad.includes(q)), want: 'counter' } },
-          g.sec('Gerekçe', 'lamp', `1 × ${n} için ${n}, ${n + 1} sayısından küçüktür; tek karşı örnek "her zaman" sözünü çürütür.`, [`${a} × ${b} için ${a * b} > ${a + b} çıktı; bir örnek genellemeyi kanıtlar.`, 'E_ONE_EXAMPLE'], ['Hiçbir dikdörtgende doğru değil; alan hep kenar toplamından küçüktür.', 'E_ONE_EXAMPLE'])],
+          g.sec('Gerekçe', 'lamp', `1 × ${n} için ${n}, ${n + 1} sayısından küçüktür; tek karşı örnek "her zaman" sözünü çürütür.`, [`${a} × ${b} için ${a * b} > ${a + b} çıktı; bir örnek genellemeyi kanıtlar.`, 'E_ONE_EXAMPLE', 'Tutan bir örnek kanıt olmaz; kartı bozan küçük ya da 1 kenarlı örnekler var.'], ['Hiçbir dikdörtgende doğru değil; alan hep kenar toplamından küçüktür.', 'E_ONE_EXAMPLE', 'Büyük örneklerde çarpım toplamdan büyük çıktı; “hiçbirinde” denemez.'])],
         hints: ['Her örnekte iki sayıyı hem çarp hem topla.', 'Çarpım toplamdan büyük değilse o örnek kartı çürütür.', `1 × ${n}: çarpım ${n}, toplam ${n + 1}.`], sol: `Karşı örnekler: ${bad.map((q) => q.join(' × ')).join(' ve ')}. Genelleme bazen doğrudur.` };
     },
     ucgenkart(g) {
@@ -465,14 +467,14 @@
       const from = [[dik[0][0], dik[0][1], dik[0][1]], [b1, ...E1], [dik[1][0], dik[1][1], dik[1][1]], [b2, ...E2]]; const r = g.ri(0, 3); const list = [...from.slice(r), ...from.slice(0, r)];
       return { plots: {}, q: `kart: "Bir üçgenin alanı, iki kenarının uzunluklarının çarpımının yarısıdır." Örnek üçgenler (taban, yükseklik, tabanla birleşen kenar): ${list.map((q) => q.join(', ')).join(' · ')}. Kartın tuttuğu örnekleri seç, kartı rafa koy ve gerekçeni seç.`,
         steps: [{ type: 'genelleme', label: 'Tutan örnekler ve raf', act: 'lamp', claim: 'G_TRI_SIDES', verdict: 'bazen', pick: { from: list, answer: list.filter((q) => q[1] === q[2]), want: 'support' } },
-          g.sec('Gerekçe', 'lamp', `Yalnız dik üçgenlerde o kenar yüksekliktir; ${b1}, ${E1[0]}, ${E1[1]} için ${(b1 * E1[0]) / 2} ≠ ${(b1 * E1[1]) / 2}.`, ['İki örnekte tuttuğu için kart her üçgende doğrudur.', 'E_ONE_EXAMPLE'], ['Kart hiçbir üçgende tutmaz; üçgenin alanı hep taban × yüksekliktir.', 'E_NO_HALF'])],
+          g.sec('Gerekçe', 'lamp', `Yalnız dik üçgenlerde o kenar yüksekliktir; ${b1}, ${E1[0]}, ${E1[1]} için ${(b1 * E1[0]) / 2} ≠ ${(b1 * E1[1]) / 2}.`, ['İki örnekte tuttuğu için kart her üçgende doğrudur.', 'E_ONE_EXAMPLE', 'Tutan örnekler kartı kanıtlamaz: öbür üçgenlerde kenar, yükseklikle aynı değil.'], ['Kart hiçbir üçgende tutmaz; üçgenin alanı hep taban × yüksekliktir.', 'E_NO_HALF', 'Dik üçgende kenar yükseklikle aynı olur ve kart tutar. Üstelik üçgende yarım alınır.'])],
         hints: ['Üçgenin alanı taban × yükseklik ÷ 2 ile bulunur.', 'Kenar ile yükseklik aynıysa kart tutar.', 'İkinci ve üçüncü sayısı eşit olan örnekleri seç.'], sol: 'Kart yalnız kenar aynı zamanda yükseklikse, yani üçgen dik üçgense tutar: bazen.' };
     },
     yarim(g) {
       const b = 2 * g.ri(4, 10), h = 2 * g.ri(3, 6), A = (b * h) / 4;
       return { plots: { p1: { shape: 'tri', b, h, unit: 'm' } }, q: `kulede kart: "Tabanı aynı kalan bir üçgenin yüksekliği yarıya inerse alanı da yarıya iner." ${b} m tabanlı, ${h} m yüksekliğindeki bayrağın yüksekliğini ${h / 2} m'ye indir; yeni alanı yaz, kartı rafa koy ve gerekçeni seç.`,
-        steps: [{ type: 'uzat', label: 'Yüksekliği yarıya indir', act: 'resize', plot: 'p1', to: { b, h: h / 2 } }, g.sayi('Yeni alan (m²)', 'order', `tri(${b},${h / 2})`, A, [[2 * A, 'E_ONE_EXAMPLE']]), { type: 'genelleme', label: 'Kule rafı', act: 'lamp', claim: 'G_TRI_HALF_HEIGHT', verdict: 'her_zaman' },
-          g.sec('Gerekçe', 'lamp', 'Taban aynı kalırken yükseklik yarıya inince çarpım da yarıya iner; her üçgende.', ['Bu örnekte tuttu; başka üçgende tutmayabilir, kart bazen doğrudur.', 'E_ONE_EXAMPLE'], ['Yükseklik yarıya inince taban da kısalır; alan dörtte birine iner.', 'E_ONE_EXAMPLE'])],
+        steps: [{ type: 'uzat', label: 'Yüksekliği yarıya indir', act: 'resize', plot: 'p1', to: { b, h: h / 2 } }, g.sayi('Yeni alan (m²)', 'order', `tri(${b},${h / 2})`, A, [[2 * A, 'E_ONE_EXAMPLE', 'Bu, eski bayrağın alanı. Yükseklik indi; yeni yükseklikle yeniden hesapla.']]), { type: 'genelleme', label: 'Kule rafı', act: 'lamp', claim: 'G_TRI_HALF_HEIGHT', verdict: 'her_zaman' },
+          g.sec('Gerekçe', 'lamp', 'Taban aynı kalırken yükseklik yarıya inince çarpım da yarıya iner; her üçgende.', ['Bu örnekte tuttu; başka üçgende tutmayabilir, kart bazen doğrudur.', 'E_ONE_EXAMPLE', 'Bu yalnız bu bayrağa özgü değil: her üçgende taban aynı kalırsa alan yükseklikle birlikte değişir.'], ['Yükseklik yarıya inince taban da kısalır; alan dörtte birine iner.', 'E_ONE_EXAMPLE', 'Soruda taban aynı kalıyor; yalnız yükseklik değişiyor, bu yüzden dörtte bir olmaz.'])],
         hints: ['Taban değişmiyor, yalnız yükseklik değişiyor.', 'Alan = taban × yükseklik ÷ 2.', `Eski alan ${2 * A} m²; yeni yükseklik ${h / 2} m.`], sol: `${b} × ${h / 2} ÷ 2 = ${A} m²; eski alanın yarısı.` };
     },
   };
@@ -480,33 +482,57 @@
   // dünya eylemi isteyen adım türü (kesim, kaydırma, ikiz, işlem, uzatma, döşeme) burada kullanılmaz.
   const EXAM_GEN = [
     (g) => { const w = g.ri(12, 19), h = g.ri(6, 11), A = w * h, P = 2 * (w + h); return { p: { shape: 'rect', w, h, unit: 'm' }, q: `Bir ${g.one(['kreşin oyun alanı', 'spor kulübünün antrenman alanı', 'hayvan barınağının avlusu'])} ${w} m × ${h} m boyutlarında dikdörtgendir. Çevresine ${P} m tel çekilmiştir. Zeminin tamamı kauçukla kaplanacaktır. Kaç m² kauçuk gerekir? Sonra çözümünü açıklayan ifadeyi seç.`,
-      s: [g.alan('Kauçuk (m²)', A, [[P, 'E_PERIMETER'], [w + h, 'E_ADD_SIDES']]), g.sec('Açıklama', null, `Kauçuk yüzeyi kaplar; alan ${h} × ${w} = ${A} m².`, ['Kauçuk telin içinde kaldığı için telin uzunluğu kullanılır.', 'E_PERIMETER'], ['Alan bulmak için uzun ve kısa kenar toplanır.', 'E_ADD_SIDES'])], sol: `${w} × ${h} = ${A} m².` }; },
-    (g, k) => { const n = g.ri(2, 9); const [b, s, B, S2] = k % 2 ? ['dm²', 'mm²', 'dm', 'mm'] : ['m²', 'cm²', 'm', 'cm']; return { q: `Bir ${k % 2 ? 'gümüş levha' : 'masa örtüsü'} ${n} ${b}'dir. ${k % 2 ? 'Kaplama' : 'Kumaş'} ${s} ile hesaplanmaktadır. ${k % 2 ? 'Levha' : 'Örtü'} kaç ${s}'dir? Sonra 1 ${b}'nin neden 10000 ${s} olduğunu açıklayan ifadeyi seç.`,
-      s: [{ type: 'donusum', label: `Alan (${s})`, value: n, from: b, to: s, answer: n * 10000, traps: g.traps(n * 10000, [n * 100, 'E_UNIT_LENGTH'], [n * 1000, 'E_UNIT_LENGTH']) }, g.sec('Açıklama', null, `1 ${b}, kenarı 100 ${S2} olan karedir: 100 × 100 = 10000 ${s}.`, [`1 ${B} = 100 ${S2} olduğundan 1 ${b} = 100 ${s}.`, 'E_UNIT_LENGTH'], [`1 ${b} = 1000 ${s}; çünkü arada üç basamak vardır.`, 'E_UNIT_LENGTH'])], sol: `${n} × 10000 = ${n * 10000} ${s}.` }; },
+      s: [g.alan('Kauçuk (m²)', A, [[P, 'E_PERIMETER'], [w + h, 'E_ADD_SIDES']]), g.sec('Açıklama', null, `${w} ile ${h} çarpılır; çünkü zemine ${w} karelik ${h} sıra yan yana dizilir.`,
+        [`${w} ile ${h} toplanıp iki katı alınır; çünkü zemini tel belirler.`, 'E_PERIMETER', 'Bu, çevrenin hesabı: tel alanın kenarında döner. Kauçuk ise içerideki bütün zemini kaplar.'],
+        [`${w} ile ${h} toplanır; çünkü bir uzun, bir kısa kenar zemini verir.`, 'E_ADD_SIDES', 'İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar; öbür sıralar boş kalır.'])], sol: `${w} × ${h} = ${A} m².` }; },
+    (g, k) => { const n = g.ri(2, 9); const [b, s, S2] = k % 2 ? ['dm²', 'mm²', 'mm'] : ['m²', 'cm²', 'cm']; return { q: `Bir ${k % 2 ? 'gümüş levha' : 'masa örtüsü'} ${n} ${b}'dir. ${k % 2 ? 'Kaplama' : 'Kumaş'} ${s} ile hesaplanmaktadır. ${k % 2 ? 'Levha' : 'Örtü'} kaç ${s}'dir? Sonra iki birim arasındaki ilişkinin nedenini seç.`,
+      s: [{ type: 'donusum', label: `Alan (${s})`, value: n, from: b, to: s, answer: n * 10000, traps: g.traps(n * 10000, [n * 100, 'E_UNIT_LENGTH'], [n * 1000, 'E_UNIT_LENGTH']) }, g.sec('Açıklama', null, `Karenin kenarı 100 ${S2}'dir; içine 100 sıra, her sıraya 100 kare girer.`,
+        [`Karenin kenarı 100 ${S2}'dir; içine tek sıra dizilir, o sıraya 100 kare girer.`, 'E_UNIT_LENGTH', 'Yalnız bir sıra saydın. Karenin içine o sıradan alt alta, kenar boyunca devam edenler de sığar.'],
+        [`Karenin kenarı 100 ${S2}'dir; dört yanına 100'er kare dizilir, içi sayılmaz.`, 'E_PERIMETER', 'Kenarlara dizilen kareler çevreyi gösterir; alan karenin içini de sayar.'])], sol: `${n} × 10000 = ${n * 10000} ${s}.` }; },
     (g) => { const a = g.ri(2, 7), c = g.ri(3, 17) * 50000, A = a * 1000000 + c; return { q: `Bir ilçenin barajı ${a} km², sulama göletleri ise ${c} m²'dir. İkisinin toplam alanı kaç m²'dir? Sonra yaptığın işlemi açıklayan ifadeyi seç.`,
-      s: [g.sayi('Toplam (m²)', null, `conv(${a},'km2','m2') + ${c}`, A, [[a + c, 'E_UNIT_MIX'], [a * 1000 + c, 'E_UNIT_LENGTH']]), g.sec('Açıklama', null, `${a} km² = ${a * 1000000} m²; sonra ${c} m² eklenir.`, [`${a} km² = ${a * 1000} m²; çünkü 1 km = 1000 m.`, 'E_UNIT_LENGTH'], ['Sayılar doğrudan toplanır, birim sonra yazılır.', 'E_UNIT_MIX'])], sol: `${a * 1000000} + ${c} = ${A} m².` }; },
-    (g) => { const [h, s] = g.one(SLANT), b = g.ri(14, 24), A = b * h; return { p: { shape: 'para', b, h, s, unit: 'm' }, q: `Paralelkenar biçimindeki bir ${g.one(['zeytinlik', 'lavanta tarlası', 'tekne parkı'])} için tabanı ${b} m, eğik kenarı ${s} m ve tabana ait yüksekliği ${h} m ölçülmüştür. Alanı kaç m²'dir? Sonra alanın neden böyle hesaplandığını açıklayan ifadeyi seç.`,
-      s: [g.alan('Alan (m²)', A, [[b * s, 'E_SLANT_SIDE'], [A / 2, 'E_NO_HALF']]), g.sec('Açıklama', null, `Bir ucu kesilip öbür uca taşınınca ${b} × ${h} dikdörtgen olur.`, ['Paralelkenarın alanı iki komşu kenarın çarpımıdır.', 'E_SLANT_SIDE'], ['Paralelkenar, aynı taban ve yükseklikli dikdörtgenin yarısıdır.', 'E_NO_HALF'])], sol: `${b} × ${h} = ${A} m².` }; },
+      s: [g.sayi('Toplam (m²)', null, `conv(${a},'km2','m2') + ${c}`, A, [[a + c, 'E_UNIT_MIX'], [a * 1000 + c, 'E_UNIT_LENGTH']]), g.sec('Açıklama', null, `${a} km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı birden uzar.`,
+        [`${a} km² için 1000 bir kez çarpılır; çünkü km ile m arası yalnız tek adımdır.`, 'E_UNIT_LENGTH', 'Tek kenarı çevirdin. 1 km² bir karedir; iki kenarı da metreye çevrilir.'],
+        [`${a} km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı küçülür.`, 'E_UNIT_DIRECTION', 'Yönü ters kurdun: m² küçük birimdir, aynı alanı saymak için daha çok m² gerekir.'])], sol: `${a * 1000000} + ${c} = ${A} m².` }; },
+    (g) => { const [h, s] = g.one(SLANT), b = g.ri(16, 24), A = b * h; return { p: { shape: 'para', b, h, s, unit: 'm' }, q: `Paralelkenar biçimindeki bir ${g.one(['zeytinlik', 'lavanta tarlası', 'tekne parkı'])} için tabanı ${b} m, eğik kenarı ${s} m ve tabana ait yüksekliği ${h} m ölçülmüştür. Alanı kaç m²'dir? Sonra alanın neden böyle hesaplandığını açıklayan ifadeyi seç.`,
+      s: [g.alan('Alan (m²)', A, [[b * s, 'E_SLANT_SIDE'], [A / 2, 'E_NO_HALF']]), g.sec('Açıklama', null, `${b} ile ${h} çarpılır, ${s} kullanılmaz; çünkü yükseklik tabana dik uzanır.`,
+        [`${b} ile ${s} çarpılır, ${h} kullanılmaz; çünkü alanı komşu kenarlar verir.`, 'E_SLANT_SIDE', `${s} m eğik kenardır. Kesip kaydırınca oluşan dikdörtgenin öbür kenarı eğik kenar değil, dik yüksekliktir.`],
+        [`${b} ile ${h} çarpılıp yarılanır, ${s} kullanılmaz; çünkü yanlar eğiktir.`, 'E_NO_HALF', 'Yarım yalnız üçgende alınır. Paralelkenar kesip kaydırınca bütün bir dikdörtgen olur.'])], sol: `${b} × ${h} = ${A} m².` }; },
     (g) => { const [b, h, s] = g.one(ISO), A = (b * h) / 2, x = 2 * g.ri(3, 8), y = g.ri(3, 9); return { p: { shape: 'tri', b, h, unit: 'm', s: [s, s] }, q: `Bir ${g.one(['yelkenlinin reklam bezi', 'çatının ön yüzü', 'gölgelik'])} üçgen biçimindedir: tabanı ${b} m, eş kenarları ${s} m, tabana ait yüksekliği ${h} m. Alanı kaç m²'dir? Sonra "Üçgenin alanı, aynı taban ve yükseklikli paralelkenarın alanının yarısıdır." çıkarımını başka bir örnekle değerlendiren ifadeyi seç.`,
-      s: [g.alan('Alan (m²)', A, [[b * h, 'E_NO_HALF'], [(b * s) / 2, 'E_SLANT_SIDE']]), g.sec('Değerlendirme', null, `${x} m tabanlı, ${y} m yükseklikli üçgen ${(x * y) / 2} m²; paralelkenar ${x * y} m². Çıkarım tutar.`, [`Çıkarım yalnız eşkenar üçgenlerde tutar; ${x} ile ${y} için üçgen ${x * y} m² olur.`, 'E_NO_HALF'], [`Çıkarım yanlış; üçgenin alanı eğik kenarla bulunur, ${x} × ${y + 2} ÷ 2 = ${(x * (y + 2)) / 2} m² olur.`, 'E_SLANT_SIDE'])], sol: `${b} × ${h} ÷ 2 = ${A} m².` }; },
+      s: [g.alan('Alan (m²)', A, [[b * h, 'E_NO_HALF'], [(b * s) / 2, 'E_SLANT_SIDE']]), g.sec('Değerlendirme', null, `${x} m × ${y} m: paralelkenar ${x * y} m², üçgen ${(x * y) / 2} m². Yarısı; çıkarım tutar.`,
+        [`${x} m × ${y} m: paralelkenar ${x * y} m², üçgen de ${x * y} m²; ${(x * y) / 2} m² olmaz, tutmaz.`, 'E_NO_HALF', 'İki eş üçgen birleşince bir paralelkenar olur; bu yüzden tek üçgen onun yarısıdır.'],
+        [`${x} m × ${y} m: üçgen ${(x * y) / 2} m² çıkar ama yalnız dik üçgende; eğikte ${x * y} m² olur.`, 'E_STRATEGY_SCOPE', 'Eğik üçgenin ikizi de paralelkenar yapar; yarı olma her üçgende geçerlidir.'])], sol: `${b} × ${h} ÷ 2 = ${A} m².` }; },
     (g) => { const w = g.ri(11, 16), h = g.ri(6, 10), A = w * h; return { p: { shape: 'rect', w, h, unit: 'm' }, q: `Alanı ${A} m² olan dikdörtgen bir ${g.one(['seranın', 'atölyenin', 'sergi salonunun'])} bir kenarı ${w} m'dir. Öbür kenarı kaç metredir? Sonra kullandığın ilişkiyi seç.`,
-      s: [g.sayi('Kenar (m)', null, `${A} // ${w}`, h, [[A - w, 'E_INVERSE'], [A / 2, 'E_INVERSE']]), g.sec('İlişki', null, `${w} × ? = ${A} olduğundan öbür kenar = ${A} ÷ ${w}.`, ['Alan − bilinen kenar = öbür kenar.', 'E_INVERSE'], ['Alan ÷ 2 = öbür kenar, çünkü dikdörtgenin iki kenarı vardır.', 'E_INVERSE'])], sol: `${A} ÷ ${w} = ${h} m.` }; },
-    (g) => { const w = g.ri(12, 18), h = g.ri(8, 12), nw = g.ri(3, 7), nh = g.ri(2, 5), A = w * h - nw * nh; return { p: { shape: 'L', w, h, nw, nh, unit: 'm' }, q: `Bir ${g.one(['kütüphanenin okuma salonu', 'yüzme kulübünün giriş salonu', 'müzenin alt katı'])} L biçimindedir: ${w} m × ${h} m'lik dikdörtgenin bir köşesinden ${nw} m × ${nh} m'lik bölüm çıkarılmıştır. Zeminin alanını bul. Sonra tahminden kontrole çözüm yolunu adım adım sırala.`,
-      s: [g.sayi('Alan (m²)', null, `rect(${w},${h}) - rect(${nw},${nh})`, A, [[w * h, 'E_BOUNDING_BOX'], [w * h + nw * nh, 'E_HOLE_ADDED']]), { type: 'yazma', label: 'Yöntemini sırala', role: 'gerekce', order: [`Tahmin et: ${w} × ${h} = ${w * h} sayısından biraz küçük olmalı.`, `Boş köşeyi bütünden çıkar: ${w * h} − ${nw * nh} = ${A}.`, `Kontrol et: ${A} + ${nw * nh} yine ${w * h} eder; zemin ${A} m².`], wrong: { text: `Boş köşeyi bütüne ekle: ${w * h} + ${nw * nh} = ${w * h + nw * nh}.`, error: 'E_HOLE_ADDED' } }], sol: `${w * h} − ${nw * nh} = ${A} m².` }; },
+      s: [g.sayi('Kenar (m)', null, `${A} // ${w}`, h, [[A - w, 'E_INVERSE'], [A / 2, 'E_INVERSE']]), g.sec('İlişki', null, `${A} ÷ ${w} işlemi yapılır; çünkü ${w} ile öbür kenarın çarpımı ${A} eder.`,
+        [`${A} − ${w} işlemi yapılır; çünkü ${w} ile öbür kenar toplanınca ${A} eder.`, 'E_INVERSE', 'Alan iki kenarın toplamı değil çarpımıdır; çıkarmak kenarı vermez.'],
+        [`${A} × ${w} işlemi yapılır; çünkü öbür kenar ${w} ile ${A} çarpımıdır.`, 'E_INVERSE', 'Çarparsan alandan çok büyük bir sayı çıkar. Kenar için alan bilinen kenara bölünür.'])], sol: `${A} ÷ ${w} = ${h} m.` }; },
+    (g) => { const w = g.ri(12, 18), h = g.ri(8, 12), nw = g.ri(3, 7), nh = g.ri(2, 5), W = w * h, H = nw * nh, A = W - H; return { p: { shape: 'L', w, h, nw, nh, unit: 'm' }, q: `Bir ${g.one(['kütüphanenin okuma salonu', 'yüzme kulübünün giriş salonu', 'müzenin alt katı'])} L biçimindedir: ${w} m × ${h} m'lik dikdörtgenin bir köşesinden ${nw} m × ${nh} m'lik bölüm çıkarılmıştır. Zeminin alanını bul. Sonra hesabının adımlarını sırala.`,
+      s: [g.sayi('Alan (m²)', null, `rect(${w},${h}) - rect(${nw},${nh})`, A, [[W, 'E_BOUNDING_BOX'], [W + H, 'E_HOLE_ADDED']]), { type: 'yazma', label: 'Yöntemini sırala', role: 'gerekce', swap: true, order: [`${w} × ${h} = ${W}`, `${nw} × ${nh} = ${H}`, `${W} − ${H} = ${A}`], wrong: { text: `${W} + ${H} = ${W + H}`, error: 'E_HOLE_ADDED', fb: `${W} + ${H}: boş köşeyi ekledin. O köşe zeminden çıkarılır.` } }], sol: `${W} − ${H} = ${A} m².` }; },
     (g) => { const w = g.ri(18, 26), h = g.ri(11, 15), nw = g.ri(4, 9), nh = g.ri(3, 6), W = w * h, H = nw * nh, A = W - H; return { p: { shape: 'pool', w, h, nw, nh, unit: 'm' }, q: `Bir ${g.one(['fuar salonunun zemini', 'spor salonunun zemini', 'tören alanı'])} ${w} m × ${h} m'dir; ortasında ${nw} m × ${nh} m'lik bir sahne vardır. Sahnenin dışında kalan yer halıyla kaplanacaktır. Kaç m² halı gerekir? Sonra sonucunu kontrol eden ifadeyi seç.`,
-      s: [g.alan('Halı (m²)', A, [[W, 'E_HOLE_IGNORED'], [W + H, 'E_HOLE_ADDED']]), g.sec('Kontrol', null, `${A} + ${H} = ${W} = ${w} × ${h}; halı ve sahne bütün zemini verir.`, [`${A} − ${H} = ${A - H} zeminin tamamıdır.`, 'E_HOLE_ADDED'], [`${A}, ${W} sayısından küçük olduğu için kesin doğrudur.`, 'E_HOLE_IGNORED'])], sol: `${W} − ${H} = ${A} m².` }; },
+      s: [g.alan('Halı (m²)', A, [[W, 'E_HOLE_IGNORED'], [W + H, 'E_HOLE_ADDED']]), g.sec('Kontrol', null, `${A} + ${H} toplamı ${W} ediyor mu diye bakılır: halı ile sahne salonu doldurur.`,
+        [`${A} − ${H} farkı ${W} ediyor mu diye bakılır: sahne de halının bir parçasıdır.`, 'E_HOLE_ADDED', 'Sahne halının parçası değil, yanındaki boşluktur; salon halı ile sahnenin toplamıdır.'],
+        [`${A} sayısı ${W}'den küçük mü diye bakılır: küçükse ${H} m² hesaba gerekmez.`, 'E_HOLE_IGNORED', 'Küçük olan her sayı doğru sayılmaz; sahnenin alanını da hesaba katmak gerekir.'])], sol: `${W} − ${H} = ${A} m².` }; },
     (g) => { const nx = g.ri(4, 7), nw = g.ri(4, 8), h = g.ri(9, 13), nh = g.ri(3, h - 4), w = 2 * nx + nw, W = w * h, H = nw * nh, A = W - H; return { p: { shape: 'U', w, h, nx, nw, nh, unit: 'm' }, q: `Bir ${g.one(['hastane bahçesi', 'çarşının avlusu', 'yurdun terası'])} U biçimindedir: ${w} m × ${h} m'lik dikdörtgenin üst kenarının ortasından ${nw} m genişliğinde, ${nh} m derinliğinde bir bölüm çıkarılmıştır. Alanını bul. Sonra iki öğrencinin çözüm yolu için doğru değerlendirmeyi seç: Mert: ${w} × ${h} − ${nw} × ${nh}. Elif: ${nx} × ${h} + ${nw} × ${h - nh} + ${nx} × ${h}.`,
-      s: [g.sayi('Alan (m²)', null, `rect(${w},${h}) - rect(${nw},${nh})`, A, [[W, 'E_BOUNDING_BOX'], [2 * nx * h, 'E_PIECE_ONLY']]), g.sec('Değerlendirme', null, `İki yol da ${A} verir; Mert bütünden çıkarmış, Elif üç dikdörtgene ayırmış.`, ['Yalnız Mert\'in yolu doğrudur; parçalara ayırmak bu şekilde işe yaramaz.', 'E_ONE_WAY'], [`Elif'in yolu doğrudur; Mert çıkardığı bölümü eklemeliydi, ${W + H} m².`, 'E_HOLE_ADDED'])], sol: `${W} − ${H} = ${A} m².` }; },
-    (g) => { const pick = (bin, arr, n) => { const a = arr.slice(); const out = []; while (out.length < n) out.push({ text: a.splice(g.ri(0, a.length - 1), 1)[0], value: bin, bin }); return out; };
+      s: [g.sayi('Alan (m²)', null, `rect(${w},${h}) - rect(${nw},${nh})`, A, [[W, 'E_BOUNDING_BOX'], [2 * nx * h, 'E_PIECE_ONLY']]), g.sec('Değerlendirme', null, `İkisi de ${A} m² verir; aynı zemini iki ayrı yoldan eksiksiz ölçmüşlerdir.`,
+        [`İkisi de ${A} m² verir; ama bu rastlantıdır, yollardan yalnız biri geçerlidir.`, 'E_ONE_WAY', 'İki yol da zeminin her karesini bir kez sayıyor; ikisi de geçerlidir, eşitlik rastlantı değildir.'],
+        [`İkisi de ${A} m² verir; ama Mert çıkardığı bölümü en sonda geri de eklemeliydi.`, 'E_HOLE_ADDED', 'Çıkarılan bölüm zemin değildir; bir kez çıkarılır, geri eklenmez.'])], sol: `${W} − ${H} = ${A} m².` }; },
+    (g) => { const pick = (bin, arr, n) => { const a = arr.slice(); const out = []; while (out.length < n) out.push({ text: a.splice(g.ri(0, a.length - 1), 1)[0], value: bin, bin, error: 'E_STRATEGY_SCOPE' }); return out; };
       return { q: 'Aşağıdaki alan problemlerini, çözümlerinde kullanılabilecek stratejiyle eşleştir. Sonra eşleştirmeni açıklayan ifadeyi seç.', s: [{ type: 'siniflama', label: 'Strateji', bins: [{ id: 'kay', label: 'Kes, kaydır, dikdörtgen yap' }, { id: 'dik', label: 'Dikdörtgenlere ayır ya da bütünden çıkar' }, { id: 'ikiz', label: 'Eşini ekle, yarısını al' }],
         items: [...pick('kay', ['Paralelkenar biçimli tente', 'Karşılıklı kenarları paralel, yana yatık duvar panosu', 'Yola eğik yerleşmiş, karşılıklı kenarları paralel park yeri'], 1), ...pick('dik', ['Ortasında dikdörtgen sahne olan dikdörtgen salon', 'U biçimli balkon', 'Bir köşesi asansöre ayrılmış dikdörtgen koridor'], 2), ...pick('ikiz', ['Üç köşeli yelken', 'Çatının üçgen ön yüzü', 'Üç yolun arasında kalan üç kenarlı çiçeklik'], 2)] },
-      g.sec('Açıklama', null, 'Strateji, şeklin özelliğine göre seçilir: dik köşeli parçalar, paralel kenarlar ya da eş üçgen.', ['Her probleme aynı strateji uygulanır: iki kenarı çarp.', 'E_STRATEGY_SCOPE'], ['Üçgende de kaydırma yeter; yarıya bölmek gerekmez.', 'E_NO_HALF'])], sol: 'Paralelkenar: kes ve kaydır. Dik köşeli şekiller: ayır ya da çıkar. Üçgen: eşini ekle, yarısını al.' }; },
-    (g, k) => { const yes = k % 2 === 1; const [a, b] = yes ? ['dm²', 'cm²'] : ['cm²', 'mm²']; return { q: yes ? 'Bir öğrenci şöyle diyor: "m², dm², cm², mm² sırasında her alan birimi, bir sonraki küçük birimin 100 katıdır." Bu genellemeyi değerlendir; sonra nedenini adım adım sırala.' : 'Bir öğrenci cm² ile mm² arasında şöyle bir kural yazıyor: "Uzunlukta olduğu gibi alanda da her birim, bir sonraki küçük birimin 10 katıdır." Bu genellemeyi değerlendir; sonra nedenini adım adım sırala.',
-      s: [{ type: 'genelleme', label: 'Değerlendirme', claim: yes ? 'G_UNIT_100' : 'G_UNIT_10', verdict: yes ? 'her_zaman' : 'hicbir_zaman' }, { type: 'yazma', label: 'Nedenini sırala', role: 'gerekce', order: [`1 ${a}, kenarı 10 küçük birim olan bir karedir.`, `Kareyi say: 10 sıra × 10 kare = 100 ${b}.`, 'Karar ver: alanda her basamak 10 değil 100 kattır.'], wrong: { text: `Uzunluk gibi say: 1 ${a} içinde 10 tane ${b} vardır.`, error: 'E_UNIT_LENGTH' } },
-        g.sec('Kararını gösteren örnek', null, `1 ${a} = 100 ${b}`, [`1 ${a} = 10 ${b}`, 'E_UNIT_LENGTH'], [`1 ${a} = 1000 ${b}`, 'E_UNIT_LENGTH'])], sol: `Alanda her basamak 10 × 10 = 100 kattır: 1 ${a} = 100 ${b}.` }; },
-    (g) => { let w, h, q; do { w = g.ri(11, 18); h = g.ri(5, 9); q = g.ri(3, 7); } while ((w * h) % q === 0); const A = w * h, N = cdiv(A, q), P = 2 * (w + h); return { p: { shape: 'rect', w, h, unit: 'm' }, q: `${w} m × ${h} m'lik bir ${g.one(['yemekhane', 'laboratuvar', 'kiler'])} zemini döşemeyle kaplanacaktır. Bir kutu döşeme ${q} m² kaplar. Kaç kutu gerekir? Sonra cevabını açıklayan ifadeyi seç.`,
-      s: [g.sayi('Kutu', null, `cdiv(A('p1'), ${q})`, N, [[N - 1, 'E_ROUND_DOWN'], [P, 'E_PERIMETER']]), g.sec('Açıklama', null, `${A} ÷ ${q} = ${N - 1} kalan ${A - (N - 1) * q}; kalan yer için ${N}. kutu gerekir.`, [`${A} ÷ ${q} = ${N - 1}; kalan küçük olduğu için ${N - 1} kutu yeter.`, 'E_ROUND_DOWN'], [`Zeminin çevresi ${P} m; her metreye bir kutu, ${P} kutu.`, 'E_PERIMETER'])], sol: `${A} ÷ ${q} = ${N - 1} ve kalan var; ${N} kutu.` }; },
+      g.sec('Açıklama', null, 'Stratejiyi şeklin özelliği belirler: dik köşe, paralel kenar ya da üç kenar.',
+        ['Stratejiyi şeklin büyüklüğü belirler: küçük, orta boy ya da çok geniş bir alan.', 'E_STRATEGY_SCOPE', 'Büyüklük yöntemi değiştirmez: küçük ve büyük paralelkenar aynı yolla ölçülür.'],
+        ['Stratejiyi kenar sayısı belirler: dört kenarlıların hepsine tek yol uyar.', 'E_STRATEGY_SCOPE', 'Dört kenarlılar aynı değildir: köşesi eksik şekil parçalara ayrılır, yana yatık şekil kesilip kaydırılır.'])], sol: 'Paralelkenar: kes ve kaydır. Dik köşeli şekiller: ayır ya da çıkar. Üçgen: eşini ekle, yarısını al.' }; },
+    (g, k) => { const yes = k % 2 === 1; const [a, b, B, S2] = yes ? ['dm²', 'cm²', 'dm', 'cm'] : ['cm²', 'mm²', 'cm', 'mm']; const n = g.ri(2, 9); return { q: yes ? 'Bir öğrenci şöyle diyor: "m², dm², cm², mm² sırasında her alan birimi, bir sonraki küçük birimin 100 katıdır." Bu genellemeyi değerlendir; sonra nedenini adım adım sırala.' : 'Bir öğrenci cm² ile mm² arasında şöyle bir kural yazıyor: "Uzunlukta olduğu gibi alanda da her birim, bir sonraki küçük birimin 10 katıdır." Bu genellemeyi değerlendir; sonra nedenini adım adım sırala.',
+      s: [{ type: 'genelleme', label: 'Değerlendirme', claim: yes ? 'G_UNIT_100' : 'G_UNIT_10', verdict: yes ? 'her_zaman' : 'hicbir_zaman' }, { type: 'yazma', label: 'Nedenini sırala', role: 'gerekce', order: [`1 ${B} = 10 ${S2}`, '10 × 10 = 100', `1 ${a} = 100 ${b}`], wrong: { text: `1 ${a} = 10 ${b}`, error: 'E_UNIT_LENGTH', fb: `1 ${a} = 10 ${b} yalnız bir sırayı sayar; karede 10 sıra vardır.` } },
+        g.sec('Kararını gösteren örnek', null, `${n} ${a} için ${n * 100} ${b} doğrudur; ${n * 10} ya da ${n * 1000} ${b} değil.`,
+          [`${n} ${a} için ${n * 10} ${b} doğru olur; ${n * 100} ya da ${n * 1000} ${b} değil.`, 'E_UNIT_LENGTH', `10 kat yalnız uzunlukta geçer: 1 ${a} karesinde tek sıra değil 10 sıra kare vardır.`],
+          [`${n} ${a} için ${n * 1000} ${b} tutar; ${n * 10} ya da ${n * 100} ${b} değil.`, 'E_UNIT_LENGTH', 'Bir basamakta alan 100 kat değişir; 1000 kat için üçüncü bir kenar gerekirdi.'])], sol: `Alanda her basamak 10 × 10 = 100 kattır: 1 ${a} = 100 ${b}.` }; },
+    (g) => { let w, h, q; do { w = g.ri(11, 18); h = g.ri(5, 9); q = g.ri(3, 7); } while ((w * h) % q === 0 || [w, h, q].includes(cdiv(w * h, q))); const A = w * h, N = cdiv(A, q), r = A - (N - 1) * q; return { p: { shape: 'rect', w, h, unit: 'm' }, q: `${w} m × ${h} m'lik bir ${g.one(['yemekhane', 'laboratuvar', 'kiler'])} zemini döşemeyle kaplanacaktır. Bir kutu döşeme ${q} m² kaplar. Kaç kutu gerekir? Sonra cevabını açıklayan ifadeyi seç.`,
+      s: [g.sayi('Kutu', null, `cdiv(A('p1'), ${q})`, N, [[N - 1, 'E_ROUND_DOWN'], [2 * (w + h), 'E_PERIMETER']]), g.sec('Açıklama', null, `${A} ÷ ${q} = ${N - 1}, kalan ${r}; açıkta yer kalmasın diye ${N} kutu alınır.`,
+        [`${A} ÷ ${q} = ${N - 1}, kalan ${r}; kalan az olduğu için ${N} değil ${N - 1} kutu alınır.`, 'E_ROUND_DOWN', `Kalan ${r} m² de zemindir; açıkta kalmaması için bir kutu daha açılır.`],
+        [`${A} ÷ ${q} = ${N - 1}, kalan ${r}; kalan ${r} kutu sayılır, ${N} + ${r} kutu alınır.`, 'E_UNIT_MIX', `Kalan ${r} kutu değil ${r} m²'lik yerdir; onu bir tek kutu daha kapatır.`])], sol: `${A} ÷ ${q} = ${N - 1} ve kalan var; ${N} kutu.` }; },
   ];
+  // sınav sorusu (sırası) → ölçtüğü becerinin içerik seviyesi: yanlışta o seviyenin atölyesine dönülür
+  const EXAM_SKILL = [2, 7, 8, 9, 10, 3, 4, 5, 13, 15, 8, 14];
   const cap = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1);
   function genTask(rnd, L, k, n, basic) {
     const g = genTools(rnd); const base = C.tasks[L.taskIds[0]]; const id = `y${L.n}-${k}-${n}`;
@@ -526,7 +552,8 @@
     const t = { rand: () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } };
     S.gen = S.gen || {}; const out = []; const seen = new Set();
     const basic = S.basic === li;
-    for (let i = 0; i < (basic ? 2 : L.taskIds.length); i++) {
+    const slots = basic ? [0, 1] : L.part === 'exam' && S.examMiss?.length ? S.examMiss : L.taskIds.map((_, i) => i); // sınavda yalnız kaçırılan sorular yeniden ölçülür
+    for (const i of slots) {
       let c = null; for (let j = 0; j < 20 && (!c || seen.has(JSON.stringify([c.plots, c.interaction.steps]))); j++) c = genTask(t.rand, L, k, i, basic);
       if (!c) return; seen.add(JSON.stringify([c.plots, c.interaction.steps])); S.gen[c.id] = c; out.push(buildTask(t, c.id, c));
     }
@@ -569,8 +596,9 @@
   function startLevel(S, li) {
     if (S.retake && S.retake[LEVELS[li].id]) retakeTasks(S, li);
     S.li = li; S.ti = 0; S.levelRun = { total: 0, correct: 0, independent: 0, errors: {} };
+    if (LEVELS[li].part === 'exam') S.examErr = {};
     resetTask(S);
-    S.feedback = { key: `intro.${level(S).part}`, tone: 'info' };
+    S.feedback = { key: level(S).part === 'exam' && S.examMiss?.length ? 'fb.examRetake' : `intro.${level(S).part}`, tone: 'info' };
     emit(S, { type: 'level_started', payload: { levelId: level(S).id, phase: level(S).phase } });
   }
   function attempt(S, stepId, correct, errorCode, response) {
@@ -584,12 +612,15 @@
     attempt(S, st.id, false, c, extra.response ?? '');
     if (S.w.value) S.w.value = ''; // yanlış sayı kutuda kalmaz: bir sonraki deneme temiz başlar
     const own = extra.generic ? null : content(S).feedback?.[c];
-    S.feedback = extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${c}`, tone: 'warn', code: c };
+    if (L.part === 'exam') { S.examErr = S.examErr || {}; S.examErr[examSlot(S, T.id)] ??= c; }
+    // text / keep: seçilen yanlışı adıyla söyleyen geri bildirim; ikinci yanlışta genel anlatımla değiştirilmez
+    S.feedback = extra.text ? { text: extra.text, tone: 'warn', code: c } : extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${c}`, tone: 'warn', code: c };
     S.w.miss = (S.w.miss || 0) + 1; // aynı adımda ikinci yanlışta anlatım değişir, ön koşula dönüş açılır
-    if (S.w.miss >= 2) S.feedback = { key: `again.${c}`, tone: 'warn', code: c };
+    if (S.w.miss >= 2 && !extra.text && !extra.keep) S.feedback = { key: `again.${c}`, tone: 'warn', code: c };
     S.lastError = { code: c, step: st.id, response: extra.response ?? '', n: (S.lastError?.n || 0) + 1 };
     S.flash = { kind: 'warn', code: c, n: S.flash?.n + 1 || 1 };
   }
+  const examSlot = (S, tid) => { const i = level(S).taskIds.indexOf(tid); return i >= 0 ? i : Number(tid.split('-')[2]); };
   // Tuzak dışı yanlış sayı: geri bildirim görevin neyi sorduğuna uyar (alan dili yalnız alan sorusunda)
   function missFb(st, value) {
     const v = Number(value); const kind = st.karo ? 'karo' : st.from || st.act === 'ladder' ? 'unit' : st.act === 'crate' ? 'crate' : st.act === 'resize' ? 'side' : st.act === 'count' ? 'count' : st.src === 'alan' ? 'area' : 'calc';
@@ -626,6 +657,13 @@
     const errs = Object.entries(run.errors).sort((a, b) => b[1] - a[1]);
     S.mastery[lv.id] = INDEPENDENT.has(lv.phase) ? (run.independent === run.total && run.total >= 2 ? 'mastered' : 'needs_repair') : S.mastery[lv.id] || null;
     S.repair = INDEPENDENT.has(lv.phase) && errs.length ? { code: errs[0][0], levelId: repairLevel(S, errs[0][0]) } : null;
+    if (lv.part === 'exam') { // sınav: yalnız kaçırılan sorular yeniden ölçülür, onarım o sorunun becerisinin atölyesidir
+      const miss = S.tasks[lv.id].filter((q) => S.solved[q.id] !== 'clean').map((q) => examSlot(S, q.id));
+      S.mastery[lv.id] = miss.length ? 'needs_repair' : 'mastered';
+      if (miss.length) { S.examMiss = miss; S.repair = { code: S.examErr?.[miss[0]] || errs[0]?.[0] || 'E_CALC', levelId: LEVELS[learnIndex(EXAM_SKILL[miss[0]])].id }; }
+      else { delete S.examMiss; S.repair = null; }
+      delete S.examErr;
+    }
     if (S.pre != null && S.li === S.pre + 1) { // ön test: yanlışsız geçen öğretimi atlar; hata varsa ceza yok, birlikte öğrenilir
       const li = S.pre; S.pre = null;
       if (S.mastery[lv.id] === 'needs_repair') { delete S.mastery[lv.id]; delete S.completed[lv.id]; S.repair = null; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1; startLevel(S, li); S.feedback = { key: 'fb.pretestBack', tone: 'info' }; return; }
@@ -642,7 +680,7 @@
         if (tg) toPre(S, tg); else { S.retake[LEVELS[ri].id] = (S.retake[LEVELS[ri].id] || 0) + 1; startLevel(S, ri); } // onarım da yeni ölçülerle
         S.feedback = again ? { key: 'fb.repairAgain', tone: 'info', vars: { title: LEVELS[ri].title }, why2: code } : { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title }, why: code }; return;
       }
-      startLevel(S, S.li); S.feedback = again ? { key: 'fb.retakeNow', tone: 'info', why2: code } : { key: 'fb.retakeNow', tone: 'info' }; return;
+      startLevel(S, S.li); const key = lv.part === 'exam' ? 'fb.examRetake' : 'fb.retakeNow'; S.feedback = again ? { key, tone: 'info', why2: code } : { key, tone: 'info' }; return;
     }
     if (returnAfter(S)) return;
     // Kasaba hedefi: biten seviyenin binasını öğrenci kasaba haritasında boş bir arsaya kendisi yerleştirir (kalıcı)
@@ -651,7 +689,7 @@
       S.feedback = { key: 'fb.placeBuilding', tone: 'ok' }; return;
     }
     if (S.li + 1 < LEVELS.length) { S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = S.repair ? { key: 'fb.levelUpRepair', tone: 'info', vars: { title: LEVELS.find((l) => l.id === S.repair.levelId).title } } : { key: 'fb.levelUp', tone: 'ok' }; }
-    else { S.done = true; S.feedback = { key: 'ending.won', tone: 'ok' }; }
+    else { S.done = true; S.feedback = { key: 'fb.finale', tone: 'ok' }; }
   }
   // İşlem ve kurma hataları (E_CALC, E_SETUP) her konuda olabilir: önce bu konunun kendi öğretici seviyesine dönülür
   function repairLevel(S, code) {
@@ -682,7 +720,7 @@
     const L = LEVELS[a.retake];
     if (basic && a.retake === S.li && a.ti != null) { delete S.retake[L.id]; let n = (S.seed0 || 1) >>> 0; const t = { rand: () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; } }; S.tasks[L.id] = L.taskIds.map((tid) => buildTask(t, tid)); }
     startLevel(S, a.retake); if (a.ti && a.ti < S.tasks[L.id].length) { S.ti = a.ti; resetTask(S); }
-    S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return true;
+    S.feedback = { key: L.part === 'exam' ? 'fb.examRetake' : 'fb.retakeNow', tone: 'info' }; return true;
   }
   // "Biliyorum": öğretim seviyesinde iki bağımsız soruyla kendini gösteren atlar; onarım atölyesi açığı olmayana zorunlu değildir
   function canSkip(S) {
@@ -743,7 +781,7 @@
       }
       case 'sort': good.add(`bin-${st.items[w.idx].bin}`); break;
       case 'verdict': good.add(`ver-${st.expect}`); break;
-      case 'write': { const at = w.order.findIndex((q, k) => q !== `k${k}`); good.add(at >= 0 ? `line-${w.order[at]}` : w.order.length < st.want ? `line-k${w.order.length}` : 'save-note'); break; }
+      case 'write': { const want = orders(st).at(w.order[0] === 'k1' ? -1 : 0); const at = w.order.findIndex((q, k) => q !== want[k]); good.add(at >= 0 ? `line-${w.order[at]}` : w.order.length < st.want ? `line-${want[w.order.length]}` : 'save-note'); break; }
       default: break;
     }
     return good;
@@ -753,12 +791,12 @@
   // Eski sürümün kaydı: görev düzeni değişti; ilerleme (açılan/biten seviye, ustalık, kasaba) korunur, seviye baştan kurulur
   function migrate(fresh, old) {
     if (!old || old.ver === fresh.ver) return old;
-    if (old.ver === 7) return upgrade7(fresh, old);
+    if (old.ver === 7 || old.ver === 8) return upgrade7(fresh, old);
     for (const k of ['completed', 'mastery', 'town', 'garden']) if (old[k] && typeof old[k] === 'object') fresh[k] = old[k];
     fresh.unlocked = Math.min(LEVELS.length - 1, Math.max(0, Number(old.unlocked) || 0));
     startLevel(fresh, Math.min(fresh.unlocked, Math.max(0, Number(old.li) || 0))); return fresh;
   }
-  // Canlı sürümün (ver 7) kaydı: kaldığı görev ve adım, açılanlar, kasaba, süsler aynen; yalnız görev tanımları yenilenir
+  // Canlı sürümlerin (ver 7 ve 8) kaydı: kaldığı görev ve adım, açılanlar, kasaba, süsler aynen; yalnız görev tanımları yenilenir
   function upgrade7(fresh, old) {
     const S = { ...old, ver: fresh.ver, gen: old.gen || {}, retake: old.retake || {}, tasks: { ...fresh.tasks } };
     LEVELS.forEach((L, li) => { if (old.tasks?.[L.id]?.[0]?.id?.startsWith('y')) retakeTasks(S, li); });
@@ -777,7 +815,7 @@
     migrate, decorateHome, preTarget,
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, decoSpots, shownPlot, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 8, reveal: false, made: null, est: null, stretched: null };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 9, reveal: false, made: null, est: null, stretched: null };
       startLevel(S, 0);
       S.events = [];
       return S;
@@ -935,7 +973,7 @@
           const o = st.options.find((x) => `pick-${x.id}` === id); if (!o) return;
           if (o.correct) return ok(S, st, o.id);
           w.off.push(o.id);
-          return fail(S, st, o.error, { response: o.id });
+          return fail(S, st, o.error, { response: o.id, text: o.fb });
         }
         case 'multi': {
           if (id.startsWith('tog-')) { const oid = id.slice(4); w.sel = w.sel.includes(oid) ? w.sel.filter((x) => x !== oid) : [...w.sel, oid]; S.lastError = null; return; }
@@ -947,13 +985,15 @@
           if (!wrong && !miss) return ok(S, st, resp);
           const raw = wrong ? wrong.error : st.missErr;
           const code = raw === 'PICK' || !raw ? pickCode(T, level(S), raw === 'PICK' ? PREF.pick : PREF.multi) : raw;
-          return fail(S, st, code, { response: resp, fb: !wrong && miss ? { key: 'fb.missing', vars: {} } : undefined });
+          // karşı/destek örneği seçiminde yanlış seçilen örnek adıyla söylenir
+          const picked = wrong && st.claim ? { key: st.want === 'counter' ? 'fb.pickCounter' : 'fb.pickSupport', vars: { x: wrong.text } } : null;
+          return fail(S, st, code, { response: resp, keep: true, fb: picked || (!wrong && miss ? { key: 'fb.missing', vars: {} } : undefined) });
         }
         case 'number': {
           if (st.rotate && !w.rot) { if (id !== 'rotate') return; w.rot = true; S.lastError = null; S.feedback = { key: 'fb.rotated', tone: 'info' }; return; }
           if (st.end === 'send') { const k = Number(id.slice(5)); const q = id.startsWith('send-') ? st.sends[k] : null; if (!q) return;
             if (q.value === st.expect) return ok(S, st, q.value, { key: 'fb.sent', tone: 'ok', vars: { v: q.value } });
-            w.off.push(k); return fail(S, st, q.error, { response: q.value, generic: !q.error, fb: q.error ? undefined : missFb(st, q.value) }); }
+            w.off.push(k); return fail(S, st, q.error, { response: q.value, text: q.fb, generic: !q.error, fb: q.error ? undefined : missFb(st, q.value) }); }
           if (id !== 'check') return;
           if (w.value === '') { S.feedback = { key: 'fb.empty', tone: 'info' }; return; }
           if (w.value === st.expect) {
@@ -962,27 +1002,29 @@
             return ok(S, st, w.value, { ...m, tone: 'ok' });
           }
           const trap = st.traps.find((x) => x.value === w.value);
-          if (trap) return fail(S, st, trap.error, { response: w.value });
+          if (trap) return fail(S, st, trap.error, { response: w.value, text: trap.fb });
           return fail(S, st, null, { response: w.value, generic: true, fb: missFb(st, w.value) });
         }
         case 'sort': {
           const bin = id.slice(4); const it = st.items[w.idx];
           if (bin === it.bin) { w.idx += 1; if (w.idx >= st.items.length) return ok(S, st, 'sorted'); S.feedback = { key: 'fb.sortOk', tone: 'ok' }; return; }
-          return fail(S, st, null, { response: `${it.value}:${bin}`, pref: PREF.sort });
+          return fail(S, st, null, { response: `${it.value}:${bin}`, pref: PREF.sort, keep: true, fb: { key: `fb.sort_${bin}`, vars: { x: it.text } } });
         }
         case 'verdict': {
           const v = id.slice(4);
           if (v === st.expect) return ok(S, st, v);
           w.off.push(v);
-          return fail(S, st, null, { response: v, pref: PREF.verdict });
+          // hangi karar verildiyse o yanlışın nedeni (birim kartlarında birimin kendi açıklaması)
+          const key = /^G_UNIT/.test(st.claim) ? `fb.${st.claim}` : `fb.ver_${st.expect}_${v}`;
+          return fail(S, st, null, { response: v, pref: PREF.verdict, keep: true, fb: { key } });
         }
         case 'write': {
           // Yöntem açıklaması: adım kartlarını seç ve sırala. Boş ya da eksik sıralama gönderilemez; karttaki yanılgı kendi koduyla döner.
           if (id.startsWith('line-')) { const k = id.slice(5); if (!st.cards.some((q) => q.id === k)) return; if (w.order.includes(k)) w.order = w.order.filter((q) => q !== k); else if (w.order.length < st.want) w.order = [...w.order, k]; S.lastError = null; return; }
           if (id !== 'save-note' || w.order.length !== st.want) return;
           const resp = w.order.join(','); const bad = st.cards.find((q) => q.error && w.order.includes(q.id));
-          if (bad) { w.order = w.order.filter((q) => q !== bad.id); return fail(S, st, bad.error, { response: resp }); }
-          if (w.order.some((q, k) => q !== `k${k}`)) return fail(S, st, null, { response: resp, generic: true, fb: { key: 'fb.order' } });
+          if (bad) { w.order = w.order.filter((q) => q !== bad.id); return fail(S, st, bad.error, { response: resp, text: bad.fb }); }
+          if (!orders(st).some((o) => o.join() === resp)) return fail(S, st, null, { response: resp, generic: true, keep: true, fb: { key: 'fb.order' } });
           S.notes[`${T.id}:${st.id}`] = 'saved'; return ok(S, st, resp, { key: 'fb.noteSaved', tone: 'ok' });
         }
         default: return;

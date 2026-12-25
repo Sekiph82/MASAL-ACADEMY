@@ -59,7 +59,8 @@
         "text": "1 m = 10 dm olduğu için 1 m² = 10 dm².",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'m2','dm2') == 10",
-        "id": "a"
+        "id": "a",
+        "fb": "Yalnız kenarı çevirdin. Çerçevede 10 sıra, her sırada 10 karo var."
        },
        {
         "text": "1 m² = 10 × 10 = 100 dm².",
@@ -71,7 +72,8 @@
         "text": "1 m² = 1000 dm²; her yönde 10 kat, bir de derinlik var.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'m2','dm2') == 1000",
-        "id": "c"
+        "id": "c",
+        "fb": "Karolar yüzeyi kaplar: iki yön vardır, derinlik sayılmaz. 10 × 10 yap."
        }
       ],
       "does": "Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür."
@@ -159,13 +161,15 @@
         "text": "1 dm = 10 cm olduğundan 1 dm² = 10 cm²; birimler hep 10'ar değişir.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'dm2','cm2') == 10",
-        "id": "b"
+        "id": "b",
+        "fb": "Kenar 10 kat, ama kare iki yönde büyür: 10 sıra, her sırada 10 taş."
        },
        {
         "text": "Alanda birimler 20 kat değişir: iki kenar 10 + 10.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'dm2','cm2') == 20",
-        "id": "c"
+        "id": "c",
+        "fb": "İki kenarın katları toplanmaz, çarpılır: 10 × 10."
        }
       ],
       "does": "Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür."
@@ -180,7 +184,7 @@
     "1 dm² = 100 cm²."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -265,7 +269,7 @@
     "3 × 100 = 300."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -346,7 +350,7 @@
     "10 × 10 = 100; Sarı Kask yalnız bir sırayı saymış."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -419,7 +423,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -492,7 +496,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -578,7 +582,7 @@
     "4 × 100 × 100 = 40000."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -667,7 +671,7 @@
     "3 × 1000000 = 3000000."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -770,7 +774,7 @@
    ],
    "feedback": {
     "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_DIRECTION": 8,
@@ -862,7 +866,7 @@
     "300 + 50 = 350."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -965,7 +969,7 @@
    "hints": [],
    "feedback": {
     "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_DIRECTION": 8,
@@ -1047,7 +1051,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -1352,7 +1356,7 @@
     "12 × 3 = 36."
    ],
    "feedback": {
-    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_PERIMETER": "Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.",
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
    },
@@ -1453,7 +1457,7 @@
     "9 × 8 = 72."
    ],
    "feedback": {
-    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_PERIMETER": "Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.",
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
    },
@@ -1656,7 +1660,7 @@
    "hints": [],
    "feedback": {
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
-    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_PERIMETER": "Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik."
    },
    "repair": {
@@ -2676,7 +2680,8 @@
         "text": "Tepe kayınca eğik kenarlar uzar, alan büyür.",
         "error": "E_HEIGHT_PAIR",
         "expr": "A('p1') > tri(10,7)",
-        "id": "a"
+        "id": "a",
+        "fb": "Eğik kenarlar uzar ama taban ve iki yol arasındaki uzaklık aynı kalır; alan bu ikisine bağlıdır."
        },
        {
         "text": "Taban 10 m ve yükseklik hep 7 m kalır; alan 10 × 7 ÷ 2 = 35.",
@@ -2688,7 +2693,8 @@
         "text": "Tepe ortadayken alan en büyüktür, kenara kayınca küçülür.",
         "error": "E_HEIGHT_PAIR",
         "expr": "A('p1') < tri(10,7)",
-        "id": "c"
+        "id": "c",
+        "fb": "Tepenin yeri alanı değiştirmez: taban ve yükseklik her yerde aynıdır."
        }
       ],
       "does": "Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar."
@@ -2815,7 +2821,7 @@
    ],
    "feedback": {
     "E_HEIGHT_PAIR": "Yükseklik, seçtiğin tabana ait olmalı: o tabana dik inen uzunluk. Başka kenara ait yüksekliği ya da eğik kenarı kullanma.",
-    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_PERIMETER": "Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.",
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
    },
@@ -2933,7 +2939,7 @@
    "feedback": {
     "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
     "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
-    "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.",
+    "E_SETUP": "Bu işlem istenen üçgenin alanını vermiyor. Üçgenin tabanını ve dik yüksekliğini seç, çarpımın yarısını al.",
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
    },
    "repair": {
@@ -3127,7 +3133,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm²."
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -3212,7 +3218,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².",
+    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -3314,8 +3320,8 @@
    "hints": [],
    "feedback": {
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.",
-    "E_NO_HALF": "24, iki üçgenden oluşan paralelkenarın alanıdır. Bahçe tek üçgen: 24 ÷ 2 = 12 m².",
-    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_NO_HALF": "Yarısını aldın. Paralelkenar kesip kaydırınca bütün bir dikdörtgen olur; yarım yalnız üçgende alınır.",
+    "E_PERIMETER": "Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik."
    },
    "repair": {
@@ -3531,7 +3537,7 @@
    "feedback": {
     "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
     "E_NO_HALF": "Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.",
-    "E_SETUP": "Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.",
+    "E_SETUP": "Bu işlem istenen üçgenin alanını vermiyor. Üçgenin tabanını ve dik yüksekliğini seç, çarpımın yarısını al.",
     "E_SLANT_SIDE": "Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur."
    },
    "repair": {

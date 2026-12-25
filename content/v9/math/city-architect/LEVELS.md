@@ -55,7 +55,7 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 - İpuçları: Döndürmek kare eklemez, kare silmez. / Sıra ve sıradaki kare sayıları yer değiştirir. / 7 × 12 = 12 × 7 = 84.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
-- `E_ROTATE` → L1: Döndürmek parseli büyütmez: aynı kareler yalnız başka yöne dizilir. 12 sıra × 7 kare = 7 sıra × 12 kare = 84 m². 12 × 12 olsaydı yeni kareler eklenmesi gerekirdi.
+- `E_ROTATE` → L1: Döndürmek kenarları değiştirmez: biri yine 12, öbürü yine 7. Aynı kenarı iki kez çarparsan parsele yeni kare eklenmiş ya da eksilmiş olur.
 - Yardım: on_request
 
 ### 004 · İki Kaskın Otopark Hesabı · Denetim Masası · Denetim Masası · kasaba
@@ -200,7 +200,7 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_ADD_SIDES, E
 - İpuçları: Toprak yalnız tarha serilir. / Yol genişliği tarhın alanına girmez. / 16 × 3 = 48 m²; Mavi Kask fazladan 2 ile çarptı.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_EXTRA_DATA` → L2: Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.
-- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_PERIMETER` → L1: Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır.
 - Yardım: on_request
 
@@ -318,7 +318,7 @@ _tam seviye · bileşenler: 2a, 3b, 3c, 3e · hata kodları: E_INVERSE, E_PERIME
 - Çözüm: Hatalı Sarı Kask: 6 × 66 = 396 ≠ 72. Doğrusu 72 ÷ 6 = 12 m; 6 × 12 = 72 m².
 - İpuçları: Bulduğun kenarı çarparak kontrol et. / 6 × 66 kaç eder? / 6 × 12 = 72 tutar; Sarı Kask çıkarma yapmış.
 - `E_INVERSE` → L3: Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.
-- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır.
+- `E_SETUP` → L1: Bu işlem eksik kenarı vermiyor. Bilinen kenar ile eksik kenarın çarpımı alandır; eksik kenarı bulmak için alanı bilinen kenara böl.
 - Yardım: on_request
 
 ### 017 · Kapalı Pazarın Derinliği · Bağımsız · Ters Parsel · kasaba
@@ -374,7 +374,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
 - Çözüm: Dikey kesim: 5 × 6 = 30 ve 3 × 4 = 12; toplam 42 m². 48, yol köşesini de sayar.
 - İpuçları: Her parça dikdörtgen olmalı. / Kesim, eksik köşenin kenarından geçmeli. / 30 + 12 = 42 m².
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - Yardım: full
 
@@ -394,7 +394,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
 - Çözüm: Soldan 6 m'de dikey kesim: 6 × 7 = 42 ve 4 × 4 = 16; toplam 58 m². 10 × 4 ile 6 × 7 örtüşür (6 × 4 bölge iki kez).
 - İpuçları: Parçalar örtüşmemeli, boşluk da kalmamalı. / Eksik köşenin kenarı soldan 6 m'de. / 42 + 16 = 58 m².
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - Yardım: full
@@ -420,7 +420,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
 - Çözüm: Tahmin: 12 × 8 = 96'dan biraz az → 60–80. Kesim: 4 × 8 + 4 × 3 + 4 × 8 = 32 + 12 + 32 = 76 m².
 - İpuçları: Tahmin için önce büyük dikdörtgeni düşün, sonra çentik kadar azalt. / Çentiğin iki kenarından dikey kes. / 32 + 12 + 32 = 76 m².
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_ESTIMATE` → L4: Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - Yardım: on_request
@@ -468,7 +468,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
   - **Alan (m²)** · `sayi` [order]: **75** (`rect(11,5) + rect(5,4)`) · tuzak: 99 `E_BOUNDING_BOX`; 55 `E_PIECE_ONLY`; 100 `E_OVERLAP`
 - Çözüm: Alttan 5 m'de yatay kesim: 11 × 5 = 55 ve 5 × 4 = 20; toplam 75 m². Kontrol: 99 − 24 = 75.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_ESTIMATE` → L4: Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
@@ -491,7 +491,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
   - **Halı (m²)** · `sayi` [order]: **36** (`rect(4,6) + rect(3,4)`) · tuzak: 42 `E_BOUNDING_BOX`; 24 `E_PIECE_ONLY`
 - Çözüm: Soldan 4 m'de kes: 4 × 6 = 24 ve 3 × 4 = 12; toplam 36 m². Kontrol: 42 − 6 = 36.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: none
@@ -565,7 +565,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
   - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **108** · yanlış kalıplar: w*h `E_HOLE_IGNORED`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: göleti eklemiş. Çim, bütünden küçük olmalı: 143 − 35 = 108 m².
 - İpuçları: Çim parkın içinde kalır. / Parça bütünden büyük olabilir mi? / 178 > 143 → hatalı; doğrusu 108.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
 - `E_SETUP` → L1: Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır.
 - Yardım: on_request
@@ -603,8 +603,8 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e, 3f · hata kodları: E_ESTIMATE, E_H
   - **Yöntemini kur** · `islem` [fly] _(gerekçe)_: öğrenci işlemi parsel ölçüleri ile kurar → **216** · yanlış kalıplar: w*h `E_HOLE_IGNORED`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
   - **Parke (m²)** · `alan` [order]: p1 → **216** · tuzak: 240 `E_HOLE_IGNORED`; 264 `E_HOLE_ADDED`
 - Çözüm: 240 − 24 = 216 m². Kontrol: 216 + 24 = 240.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
-- `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
+- `E_HOLE_ADDED` → L5: Minderli bölümü ekledin; o bölüm bütün salondan çıkarılır.
+- `E_HOLE_IGNORED` → L5: Minderli bölümü de saydın. Oraya parke döşenmez; bütün salondan o bölümü çıkar.
 - `E_SETUP` → L1: Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır.
 - Yardım: none
 
@@ -673,7 +673,7 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
   - **Alan (m²)** · `sayi` [order]: **90** (`rect(7,10) + rect(5,4)`) · tuzak: 120 `E_BOUNDING_BOX`; 70 `E_PIECE_ONLY`
 - Çözüm: 7 × 10 = 70 ve 5 × 4 = 20; toplam 90 m². Kontrol: 120 − 30 = 90.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_ESTIMATE` → L4: Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
@@ -691,7 +691,7 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
   - **Yöntemini kur** · `islem` [fly] _(gerekçe)_: öğrenci işlemi parsel ölçüleri ile kurar → **138** · yanlış kalıplar: w*h `E_HOLE_IGNORED`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
   - **Çim (m²)** · `alan` [order]: p1 → **138** · tuzak: 153 `E_HOLE_IGNORED`; 168 `E_HOLE_ADDED`
 - Çözüm: 153 − 15 = 138 m²; 138 + 15 = 153.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
 - `E_SETUP` → L1: Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır.
 - Yardım: none
@@ -713,7 +713,7 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
 - Çözüm: Alttan 5 m'de yatay kesim: 70 + 20 + 20 = 110 m². Kontrol: 126 − 16 = 110.
 - Rubrik: Kesim yerini ve parçaları söyler. · Parça alanlarını doğru hesaplar. · Toplamı m² ile yazar. · Bir kontrol yolu verir.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - Yardım: none
 
@@ -755,7 +755,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
     - c) Alanda birimler 20 kat değişir: iki kenar 10 + 10. — ✘ `E_UNIT_LENGTH`
 - Çözüm: Bir kenara 10 taş, 10 sıra: 100 taş. 1 dm² = 100 cm².
 - İpuçları: Kenar 1 dm = 10 cm. / 10 sıra × 10 taş. / 1 dm² = 100 cm².
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: full
 
 ### 038 · Üç Metrekarelik İskele Ucu · Azalan yardım · Karo Atölyesi · kasaba
@@ -769,7 +769,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Üç çerçeve** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 3 çerçeve → **300** · tuzak: 30 `E_UNIT_LENGTH`; 3000 `E_UNIT_LENGTH`
 - Çözüm: 1 m² = 100 dm² → 3 m² = 300 dm² = 300 karo.
 - İpuçları: Bir çerçeve 100 karo. / Üç çerçeve var. / 3 × 100 = 300.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: on_request
 
 ### 039 · Milimetrelik Saat Kadranı · Denetim Masası · Denetim Masası · kasaba
@@ -785,7 +785,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Camı doldur** · `karo` [lay_tiles]: 1 cm kenara 10 × 1 mm, 1 çerçeve → **100**
 - Çözüm: Hatalı Sarı Kask: uzunluk ilişkisini (× 10) alana taşımış. Alan iki yönde ölçülür: 1 cm² = 100 mm².
 - İpuçları: Kenar 1 cm = 10 mm. / Kaç sıra var? / 10 × 10 = 100; Sarı Kask yalnız bir sırayı saymış.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: on_request
 
 ### 040 · Beş Metrekarelik Kayıkhane Zemini · Bağımsız · Karo Atölyesi · kasaba
@@ -798,7 +798,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Her bölümden birer sıra: kaç karo?** · `sayi` [order] _(gerekçe)_: **50** (`5 * 10`)
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 5 çerçeve → **500** · tuzak: 50 `E_UNIT_LENGTH`
 - Çözüm: 5 m² = 500 dm² → 500 karo.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: none
 
 ### 041 · Sergi Panosundaki Fotoğraf Kareleri · Transfer (Proje Masası) · Karo Atölyesi · sergi
@@ -811,7 +811,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Her panodan birer sıra: kaç fotoğraf?** · `sayi` [order] _(gerekçe)_: **20** (`2 * 10`)
   - **Fotoğraflar** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 2 çerçeve → **200** · tuzak: 20 `E_UNIT_LENGTH`
 - Çözüm: 1 m² = 100 dm²; 2 m² = 200 dm² → 200 fotoğraf.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: none
 
 
@@ -830,7 +830,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Tabela (cm²)** · `donusum` [ladder]: 4 m² → **40000** cm² · tuzak: 400 `E_UNIT_LENGTH`
 - Çözüm: 4 m² = 400 dm² = 40000 cm².
 - İpuçları: Basamaklar: m² → dm² → cm². / Her basamak × 100. / 4 × 100 × 100 = 40000.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: full
 
 ### 043 · Kilometrekarelik Liman Sahası · Rehberli · Birim Merdiveni · kasaba
@@ -844,7 +844,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Liman sahası (m²)** · `donusum` [ladder]: 3 km² → **3000000** m² · tuzak: 3000 `E_UNIT_LENGTH`; 300 `E_UNIT_LENGTH`
 - Çözüm: 1 km² = 1000 m × 1000 m = 1000000 m²; 3 km² = 3000000 m².
 - İpuçları: 1 km'lik kenara 1000 tane 1 m sığar. / Kare iki yönde: 1000 sıra × 1000. / 3 × 1000000 = 3000000.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: full
 
 ### 044 · Santimetrekareden Yukarı Çıkmak · Azalan yardım · Birim Merdiveni · kasaba
@@ -863,7 +863,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 - Çözüm: 2500 cm² ÷ 100 = 25 dm².
 - İpuçları: dm², cm²'den büyük birimdir. / Büyük birime çıkınca sayı küçülür. / 2500 ÷ 100 = 25.
 - `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: on_request
 
 ### 045 · Karışık Birimli Teras Siparişi · Denetim Masası · Denetim Masası · kasaba
@@ -879,7 +879,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **3 m² (dm²)** · `donusum` [ladder]: 3 m² → **300** dm² · tuzak: 30 `E_UNIT_LENGTH`
 - Çözüm: Hatalı Sarı Kask: m² ile dm²'yi aynı birim saymış. 3 m² = 300 dm²; toplam 350 dm² = 350 karo.
 - İpuçları: İki sayının birimi aynı mı? / Önce 3 m²'yi dm²'ye çevir. / 300 + 50 = 350.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: on_request
 
@@ -895,7 +895,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Fark (cm²)** · `sayi` [ladder] _(gerekçe)_: **100** (`conv(70000,'mm2','cm2') - conv(6,'dm2','cm2')`)
 - Çözüm: 70000 mm² = 700 cm²; 6 dm² = 600 cm². 700 > 600: birinci bez büyük (100 cm² fark).
 - `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: none
 
 ### 047 · İki Tarlanın Farkı · Transfer (Proje Masası) · Birim Merdiveni · çiftlik
@@ -908,7 +908,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Mısır tarlası (m²)** · `donusum` [ladder] _(gerekçe)_: 2 km² → **2000000** m² · tuzak: 2000 `E_UNIT_LENGTH`
   - **Fark (m²)** · `sayi` [ladder]: **500000** (`conv(2,'km2','m2') - 1500000`) · tuzak: 1499998 `E_UNIT_MIX`
 - Çözüm: 2 km² = 2000000 m². 2000000 − 1500000 = 500000 m²; mısır tarlası büyük.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -966,7 +966,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
   - **Alan (m²)** · `alan` [order]: p1 → **36** · tuzak: 60 `E_SLANT_SIDE`
 - Çözüm: Kaydırma alanı korur: 12 × 3 = 36 m².
 - İpuçları: Parçayı attık mı, ekledik mi? / Dikdörtgen: taban × yükseklik. / 12 × 3 = 36.
-- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_PERIMETER` → L1: Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
@@ -985,7 +985,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
   - **Fişi düzelt: doğru işlemi kur** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **72** · yanlış kalıplar: b*s `E_SLANT_SIDE`; b+s+b+s `E_PERIMETER`; * `E_SETUP`
 - Çözüm: Hatalı Sarı Kask: 10 m eğik kenardır. Alan 9 × 8 = 72 m².
 - İpuçları: Hangi uzunluk tabana dik? / Kaydırınca hangi dikdörtgen oluşur? / 9 × 8 = 72.
-- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_PERIMETER` → L1: Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
@@ -1020,7 +1020,7 @@ _tam seviye · bileşenler: 2a, 2b, 3c · hata kodları: E_ADD_SIDES, E_PERIMETE
   - **Alan (m²)** · `alan` [order]: p1 → **135** · tuzak: 225 `E_SLANT_SIDE`
 - Çözüm: 15 × 9 = 135 m².
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
-- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_PERIMETER` → L1: Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - Yardım: none
 
@@ -1222,7 +1222,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 - Çözüm: Hatalı Sarı Kask: 20 × 3 = 5 × 12 = 60 m². 20 ile 12 eşleşmez.
 - İpuçları: Her kazık hangi kenara dik? / 20 m'lik tabana dik olan 3 m. / 20 × 3 = 60 = 5 × 12.
 - `E_HEIGHT_PAIR` → L11: Yükseklik, seçtiğin tabana ait olmalı: o tabana dik inen uzunluk. Başka kenara ait yüksekliği ya da eğik kenarı kullanma.
-- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_PERIMETER` → L1: Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: on_request
@@ -1241,7 +1241,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 - Çözüm: 10 × 9 = 90; 20 × 9 ÷ 2 = 90. Alanlar eşit.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
-- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
+- `E_SETUP` → L1: Bu işlem istenen üçgenin alanını vermiyor. Üçgenin tabanını ve dik yüksekliğini seç, çarpımın yarısını al.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: none
 
@@ -1278,7 +1278,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
   - **Her bölümden birer sıra: kaç karo?** · `sayi` [order] _(gerekçe)_: **40** (`4 * 10`)
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 4 çerçeve → **400** · tuzak: 40 `E_UNIT_LENGTH`
 - Çözüm: 4 m² = 400 dm² → 400 karo.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: none
 
 ### 067 · Balıkçı Teknesinin Güverte Boyası · Vaka · Birim Merdiveni · kasaba
@@ -1291,7 +1291,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
   - **Güverte (cm²)** · `donusum` [ladder] _(gerekçe)_: 3 m² → **30000** cm² · tuzak: 300 `E_UNIT_LENGTH`
   - **Toplam (cm²)** · `sayi` [ladder]: **32500** (`conv(3,'m2','cm2') + 2500`) · tuzak: 2503 `E_UNIT_MIX`; 2800 `E_UNIT_LENGTH`
 - Çözüm: 3 m² = 300 dm² = 30000 cm²; 30000 + 2500 = 32500 cm².
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -1308,8 +1308,8 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
   - **Alan (m²)** · `alan` [order]: p1 → **80** · tuzak: 208 `E_SLANT_SIDE`
 - Çözüm: 16 × 5 = 80 m².
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
-- `E_NO_HALF` → L10: 24, iki üçgenden oluşan paralelkenarın alanıdır. Bahçe tek üçgen: 24 ÷ 2 = 12 m².
-- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_NO_HALF` → L10: Yarısını aldın. Paralelkenar kesip kaydırınca bütün bir dikdörtgen olur; yarım yalnız üçgende alınır.
+- `E_PERIMETER` → L1: Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
 - Yardım: none
 
@@ -1343,7 +1343,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
 - Çözüm: 10 × 4 = 40 ve 20 × 4 ÷ 2 = 40; toplam 80 m².
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
-- `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Kaydırınca oluşan dikdörtgenin iki kenarına bak: taban ve tabana dik yükseklik.
+- `E_SETUP` → L1: Bu işlem istenen üçgenin alanını vermiyor. Üçgenin tabanını ve dik yüksekliğini seç, çarpımın yarısını al.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: none
 
@@ -1364,8 +1364,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
   - **İkinci yol (m²)** · `sayi` [order]: **60** (`rect(10,8) - rect(4,5)`) · tuzak: 100 `E_HOLE_ADDED`
 - Çözüm: Parçala-topla: 48 + 12 = 60. Bütünden çıkar: 80 − 20 = 60. İki doğru yol aynı sonucu verir; biri ötekinin kontrolüdür.
 - İpuçları: İkinci yol: önce bütün dikdörtgen. / Eksik köşe 4 × 5. / 80 − 20 = 60; iki yol aynı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: full
 
@@ -1387,9 +1387,9 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 - Çözüm: Kesme: 28 + 15 + 28 = 71. Çıkarma: 91 − 20 = 71. Sonuçlar aynı; çıkarma daha az işlem ister.
 - İpuçları: Girintinin kenarlarından kes. / Bütün 13 × 7, girinti 5 × 4. / 71 = 71; çıkarma 3 işlem, kesme 5 işlem.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
-- `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
+- `E_HOLE_IGNORED` → L5: Girintiyi de saydın: büyük dikdörtgenin tamamı parsel değildir. Girintinin alanını çıkar.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: full
@@ -1430,8 +1430,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
   - **Çıkarma yolunu düzelt** · `islem` [stamp]: öğrenci işlemi parsel ölçüleri ile kurar → **80** · yanlış kalıplar: w*h `E_BOUNDING_BOX`; w*h+nw*nh `E_HOLE_ADDED`; * `E_SETUP`
 - Çözüm: Hatalı Mavi Kask: eksik köşeyi eklemiş. 108 − 28 = 80, kesme yoluyla aynı. Farklı sonuçta iki yol da kontrol edilir.
 - İpuçları: İki doğru yol aynı sonucu vermeli. / Hangi fişte işlem işareti şüpheli? / 108 − 28 = 80 = 45 + 35.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: on_request
 
@@ -1452,10 +1452,10 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
   - **Bütünden çıkar (m²)** · `sayi` [order]: **124** (`rect(14,11) - rect(6,5)`) · tuzak: 184 `E_HOLE_ADDED`
 - Çözüm: Kesme: 88 + 36 = 124. Çıkarma: 154 − 30 = 124.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: none
 
@@ -1476,8 +1476,8 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
   - **Bütünden çıkar (m²)** · `sayi` [order]: **118** (`rect(16,10) - rect(6,7)`) · tuzak: 202 `E_HOLE_ADDED`
 - Çözüm: Kesme: 48 + 35 + 35 = 118. Çıkarma: 160 − 42 = 118.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
 - Yardım: none
 
@@ -1534,7 +1534,7 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
   - **Kutu** · `sayi` [crate]: **240** (`cdiv(conv(A('p1'),'m2','dm2'), 50)`) · tuzak: 3 `E_UNIT_MIX`; 24 `E_UNIT_LENGTH`
 - Çözüm: 120 m² = 12000 dm²; 12000 ÷ 50 = 240 kutu.
 - İpuçları: Alan ile kutu aynı birimde olmalı. / 1 m² = 100 dm². / 12000 ÷ 50 = 240.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: on_request
 
@@ -1552,7 +1552,7 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
   - **Yüklenecek kutu** · `sayi` [crate]: **11** (`cdiv(A('p1'), 5)`) · tuzak: 10 `E_ROUND_DOWN`; 12 `E_BOUNDING_BOX`
 - Çözüm: Alan 60 − 8 = 52 m². 52 ÷ 5 = 10 kalan 2 → 11 kutu.
 - İpuçları: 10 kutu kaç m² boyar? / 52 − 50 = 2 m² kalır. / Kalan için 11. kutu.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_ROUND_DOWN` → L14: Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.
 - Yardım: on_request
 
@@ -1611,7 +1611,8 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
   - **L parsel (m²)** · `sayi` [order]: **51** (`rect(9,7) - rect(3,4)`) · tuzak: 75 `E_HOLE_ADDED`
 - Çözüm: L, U ve havuzlu parsel dikdörtgen parçalarla; paralelkenar kaydırarak; üçgen ikiziyle. L parsel: 63 − 12 = 51 m².
 - İpuçları: Parsel dikdörtgenlere bölünebiliyor mu? / Eğikse kaydır, üçgense ikiz. / 63 − 12 = 51.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
+- `E_STRATEGY_SCOPE` → L15: Dikdörtgendeki gibi yalnız tabana böldün. Üçgende alan taban × yüksekliğin yarısıdır; önce iki katını düşün.
 - Yardım: full
 
 ### 084 · Üçgende Ters Problem · Rehberli · Yöntem Atlası · kasaba
@@ -1628,7 +1629,7 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 - Çözüm: Üçgen, ikiziyle 72 m²'lik paralelkenar olur: 72 ÷ 9 = 8 m. Kontrol: 9 × 8 ÷ 2 = 36.
 - İpuçları: Üçgen ile paralelkenarın ilişkisini hatırla. / İkizli şekil 2 × 36 = 72 m². / 72 ÷ 9 = 8.
 - `E_INVERSE` → L3: Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.
-- `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
+- `E_STRATEGY_SCOPE` → L15: Dikdörtgendeki gibi yalnız tabana böldün. Üçgende alan taban × yüksekliğin yarısıdır; önce iki katını düşün.
 - Yardım: full
 
 ### 085 · Meydan Kahvesinin U Planı · Azalan yardım · Yöntem Atlası · kasaba
@@ -1644,9 +1645,8 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 - Çözüm: 3 × 8 + 5 × 4 + 4 × 8 = 24 + 20 + 32 = 76 m²; 96 − 20 = 76.
 - Rubrik: Taşıdığı stratejiyi adlandırır. · U parsel için yaptığı değişikliği (iki kesim) söyler. · Alanı doğru hesaplar. · Bir kontrol yolu verir.
 - İpuçları: L'de bir kesim, U'da kaç kesim? / Girintinin iki kenarından kes. / 24 + 20 + 32 = 76.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
-- `E_STRATEGY_SCOPE` → L15: U parselde L parselin tek kesimi yetmez: bir parça hâlâ dikdörtgen olmaz. Stratejiyi taşırken kaç kesim gerektiğine yeniden bak.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - Yardım: on_request
 
 ### 086 · Dikdörtgen Kuralını Taşıyan Fiş · Denetim Masası · Denetim Masası · kasaba
@@ -1680,7 +1680,7 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
   - **Kontrol (m²)** · `alan` [order]: p1 → **70**
 - Çözüm: Eksik köşe 90 − 70 = 20 m²; 20 ÷ 4 = 5 m. Kontrol: 90 − 4 × 5 = 70.
 - `E_INVERSE` → L3: Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.
-- `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
+- `E_STRATEGY_SCOPE` → L15: Alanı parselin genişliğine böldün. L parsel dikdörtgen olmadığı için bu, köşenin derinliğini vermez; önce eksik köşenin alanını bul.
 - Yardım: none
 
 ### 088 · Kamp Alanının Çadır Zemini · Transfer (Proje Masası) · Yöntem Atlası · kamp alanı
@@ -1696,10 +1696,10 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
   - **Yöntemini sırala** · `yazma` [record] _(gerekçe)_: Çözüm yolunu sırayla diz. _(örnek: Zemin dikdörtgenden dikdörtgen bir köşe çıkınca oluşmuş; bu yüzden bütünden çıkarırım: 300 − 48 = 252. Zemin üçgen ya da eğik olmadığı için yarıya bölmek ve kaydırmak uymaz.)_
 - Çözüm: 300 − 48 = 252 m².
 - Rubrik: Stratejiyi adlandırır. · Zeminin hangi özelliğinin stratejiye uyduğunu söyler. · En az bir uymayan stratejiyi nedeniyle eler. · 252 m² sonucunu yazar.
-- `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
+- `E_STRATEGY_SCOPE` → L15: Yarısını aldın. Yarım alma üçgende işler; bu zemin dikdörtgenden bir köşe çıkınca oluşuyor.
 - Yardım: none
 
 
@@ -1841,9 +1841,9 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
   - **Bütünden çıkar (m²)** · `sayi` [order]: **150** (`rect(16,12) - rect(6,7)`) · tuzak: 234 `E_HOLE_ADDED`
 - Çözüm: 10 × 12 + 6 × 5 = 150; 192 − 42 = 150.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_ESTIMATE` → L4: Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_OVERLAP` → L4: Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - `E_SETUP` → L1: Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp.
@@ -1863,7 +1863,7 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
 - Çözüm: 280 − 48 = 232 m² = 23200 dm²; 23200 ÷ 2500 = 9 kalan 700 → 10 rulo.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
 - `E_ROUND_DOWN` → L14: Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.
-- `E_UNIT_LENGTH` → L7: 10, yalnız bir sırayı doldurur. Çerçevede 10 sıra var: 10 × 10 = 100 karo.
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -1954,7 +1954,7 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 - Çözüm: 8 dm² = 800 cm²; 800 + 300 = 1100 cm².
 - İpuçları: 1 dm² = 10 × 10 cm². / dm² → cm²: × 100. / 800 + 300 = 1100.
 - `E_UNIT_DIRECTION` → L8: 11, cm²'yi dm²'ye çevirmektir (1100 ÷ 100). Soru cm² istiyor.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: on_request
 
@@ -1974,7 +1974,7 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 - Çözüm: Alttan 5 m'de yatay kesim: 65 + 24 = 89 m².
 - İpuçları: Her parça dikdörtgen olmalı. / Eksik köşenin alt kenarı alttan 5 m'de. / 65 + 24 = 89.
 - `E_BAD_CUT` → L4: Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - Yardım: on_request
 
@@ -2045,7 +2045,7 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 
 ## L19 · Bağımsız Akademik Sınav
 
-_sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata kodları: E_ADD_SIDES, E_BOUNDING_BOX, E_HOLE_ADDED, E_HOLE_IGNORED, E_INVERSE, E_NO_HALF, E_ONE_WAY, E_PERIMETER, E_PIECE_ONLY, E_ROUND_DOWN, E_SLANT_SIDE, E_STRATEGY_SCOPE, E_UNIT_LENGTH, E_UNIT_MIX_
+_sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata kodları: E_ADD_SIDES, E_BOUNDING_BOX, E_HOLE_ADDED, E_HOLE_IGNORED, E_INVERSE, E_NO_HALF, E_ONE_WAY, E_PERIMETER, E_PIECE_ONLY, E_ROUND_DOWN, E_SLANT_SIDE, E_STRATEGY_SCOPE, E_UNIT_DIRECTION, E_UNIT_LENGTH, E_UNIT_MIX_
 
 ### 106 · Sınav: Okul Bahçesinin Çimi · Sınav · Sınav Sayfası · okul
 
@@ -2056,9 +2056,9 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Çim (m²)** · `alan`: p1 → **126** · tuzak: 46 `E_PERIMETER`; 23 `E_ADD_SIDES`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) Çim bahçenin kenarına ekildiği için çevre kullanılır. — ✘ `E_PERIMETER`
-    - b) Çim yüzeyi kaplar; alan 9 × 14 = 126 m². — ✔
-    - c) Alan bulmak için uzun ve kısa kenar toplanır. — ✘ `E_ADD_SIDES`
+    - a) 14 ile 9 toplanıp iki katı alınır; çünkü zemini çit belirler. — ✘ `E_PERIMETER`
+    - b) 14 ile 9 çarpılır; çünkü zemine 14 karelik 9 sıra yan yana dizilir. — ✔
+    - c) 14 ile 9 toplanır; çünkü bir uzun, bir kısa kenar zemini verir. — ✘ `E_ADD_SIDES`
 - Çözüm: 14 × 9 = 126 m². 46 m çevredir, çim alanı için kullanılmaz.
 - `E_ADD_SIDES` → L1: İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
@@ -2067,16 +2067,17 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 ### 107 · Sınav: Metrekareden Santimetrekareye · Sınav · Sınav Sayfası · okul
 
 - Beceri: m² ile cm² arasındaki ilişkiyi uzunluk ilişkisinden çıkararak dönüştürme (bileşen 1a, 1b)
-- Soru: Bir sınıf panosu 5 m²'dir. Pano kumaşı cm² ile satılmaktadır. Pano kaç cm²'dir? Sonra 1 m²'nin neden 10000 cm² olduğunu açıklayan ifadeyi seç.
+- Soru: Bir sınıf panosu 5 m²'dir. Pano kumaşı cm² ile satılmaktadır. Pano kaç cm²'dir? Sonra iki birim arasındaki ilişkinin nedenini seç.
 - Adımlar: Dönüştür. → Açıklamayı seç.
 - Etkileşim (cevap anahtarı):
   - **Pano (cm²)** · `donusum`: 5 m² → **50000** cm² · tuzak: 500 `E_UNIT_LENGTH`; 5000 `E_UNIT_LENGTH`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) 1 m = 100 cm olduğundan 1 m² = 100 cm². — ✘ `E_UNIT_LENGTH`
-    - b) 1 m² = 1000 cm²; çünkü metre ile santimetre arasında üç basamak vardır. — ✘ `E_UNIT_LENGTH`
-    - c) 1 m² kenarı 100 cm olan karedir: 100 × 100 = 10000 cm². — ✔
+    - a) Karenin kenarı 100 cm'dir; içine tek sıra dizilir, o sıraya 100 kare girer. — ✘ `E_UNIT_LENGTH`
+    - b) Karenin kenarı 100 cm'dir; dört yanına 100'er kare dizilir, içi sayılmaz. — ✘ `E_PERIMETER`
+    - c) Karenin kenarı 100 cm'dir; içine 100 sıra, her sıraya 100 kare girer. — ✔
 - Çözüm: 1 m² = 100 cm × 100 cm = 10000 cm²; 5 m² = 50000 cm².
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: none
 
 ### 108 · Sınav: İki Arazinin Toplamı · Sınav · Sınav Sayfası · harita
@@ -2087,11 +2088,12 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Toplam (m²)** · `sayi`: **4250000** (`conv(4,'km2','m2') + 250000`) · tuzak: 250004 `E_UNIT_MIX`; 254000 `E_UNIT_LENGTH`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) 4 km² = 4000000 m²; sonra 250000 m² eklenir. — ✔
-    - b) 4 km² = 4000 m²; çünkü 1 km = 1000 m. — ✘ `E_UNIT_LENGTH`
-    - c) Sayılar doğrudan toplanır, birim sonra yazılır. — ✘ `E_UNIT_MIX`
+    - a) 4 km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı birden uzar. — ✔
+    - b) 4 km² için 1000 bir kez çarpılır; çünkü km ile m arası yalnız tek adımdır. — ✘ `E_UNIT_LENGTH`
+    - c) 4 km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı küçülür. — ✘ `E_UNIT_DIRECTION`
 - Çözüm: 4 km² = 4000000 m²; 4000000 + 250000 = 4250000 m².
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -2104,9 +2106,9 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `alan`: p1 → **144** · tuzak: 180 `E_SLANT_SIDE`; 72 `E_NO_HALF`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) Paralelkenar iki komşu kenarın çarpımıdır. — ✘ `E_SLANT_SIDE`
-    - b) Bir ucu kesilip öbür uca taşınınca 18 × 8 dikdörtgen olur. — ✔
-    - c) Paralelkenar, aynı taban ve yükseklikli dikdörtgenin yarısıdır. — ✘ `E_NO_HALF`
+    - a) 18 ile 10 çarpılır, 8 kullanılmaz; çünkü alanı komşu kenarlar verir. — ✘ `E_SLANT_SIDE`
+    - b) 18 ile 8 çarpılır, 10 kullanılmaz; çünkü yükseklik tabana dik uzanır. — ✔
+    - c) 18 ile 8 çarpılıp yarılanır, 10 kullanılmaz; çünkü yanlar eğiktir. — ✘ `E_NO_HALF`
 - Çözüm: 18 × 8 = 144 m².
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
@@ -2121,12 +2123,13 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `alan`: p1 → **120** · tuzak: 240 `E_NO_HALF`; 136 `E_SLANT_SIDE`
   - **Değerlendirme** · `secim` _(gerekçe)_
-    - a) 10 m tabanlı, 6 m yükseklikli üçgen 30 m²; paralelkenar 60 m². Çıkarım tutar. — ✔
-    - b) Çıkarım yalnız eşkenar üçgenlerde tutar; 10 ile 6'lık üçgende üçgen 60 m² olur. — ✘ `E_NO_HALF`
-    - c) Çıkarım yanlış; üçgenin alanı eğik kenarla bulunur, 10 × 8 ÷ 2 = 40 m² olur. — ✘ `E_SLANT_SIDE`
+    - a) 10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yarısı; çıkarım tutar. — ✔
+    - b) 10 m × 6 m: paralelkenar 60 m², üçgen de 60 m²; 30 m² olmaz, tutmaz. — ✘ `E_NO_HALF`
+    - c) 10 m × 6 m: üçgen 30 m² çıkar ama yalnız dik üçgende; eğikte 60 m² olur. — ✘ `E_STRATEGY_SCOPE`
 - Çözüm: 16 × 15 ÷ 2 = 120 m². 10 × 6 ÷ 2 = 30 = 60 ÷ 2: çıkarım tutar.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
+- `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
 - Yardım: none
 
 ### 111 · Sınav: Eksik Kenar · Sınav · Sınav Sayfası · okul
@@ -2138,9 +2141,9 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Kenar (m)** · `sayi`: **9** (`108 // 12`) · tuzak: 96 `E_INVERSE`; 54 `E_INVERSE`
   - **İlişki** · `secim` _(gerekçe)_
-    - a) Alan − bilinen kenar = öbür kenar. — ✘ `E_INVERSE`
-    - b) Alan ÷ 2 = öbür kenar, çünkü dikdörtgenin iki kenarı vardır. — ✘ `E_INVERSE`
-    - c) 12 × ? = 108 olduğundan öbür kenar = 108 ÷ 12. — ✔
+    - a) 108 − 12 işlemi yapılır; çünkü 12 ile öbür kenar toplanınca 108 eder. — ✘ `E_INVERSE`
+    - b) 108 × 12 işlemi yapılır; çünkü öbür kenar 12 ile 108'in çarpımıdır. — ✘ `E_INVERSE`
+    - c) 108 ÷ 12 işlemi yapılır; çünkü 12 ile öbür kenarın çarpımı 108 eder. — ✔
 - Çözüm: 108 ÷ 12 = 9 m.
 - `E_INVERSE` → L3: Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.
 - Yardım: none
@@ -2148,16 +2151,16 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 ### 112 · Sınav: L Biçimli Salonun Planı · Sınav · Sınav Sayfası · otel
 
 - Beceri: L biçimli zemini temsile dönüştürüp strateji seçme ve çözümü kendi ifadeleriyle açıklama (bileşen 3c, 3d, 3ç)
-- Soru: Bir otel salonunun zemini L biçimindedir: 15 m × 10 m'lik dikdörtgenin bir köşesinden 6 m × 4 m'lik bölüm çıkarılmıştır. Zeminin alanını bul. Sonra tahminden kontrole çözüm yolunu adım adım sırala.
+- Soru: Bir otel salonunun zemini L biçimindedir: 15 m × 10 m'lik dikdörtgenin bir köşesinden 6 m × 4 m'lik bölüm çıkarılmıştır. Zeminin alanını bul. Sonra hesabının adımlarını sırala.
 - Parseller: p1: L: 15 × 10, eksik köşe 6 × 4
-- Adımlar: Alanı bul. → Çözüm yolunu yaz.
+- Adımlar: Alanı bul. → Hesabını sırala.
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `sayi`: **126** (`rect(15,10) - rect(6,4)`) · tuzak: 150 `E_BOUNDING_BOX`; 174 `E_HOLE_ADDED`
-  - **Yöntemini sırala** · `yazma` _(gerekçe)_: Çözüm yolunu sırayla diz. _(örnek: Zemin 15 × 10 = 150 m²'lik dikdörtgenden biraz küçük olmalı, tahminim 120–140. Bütünden eksik köşeyi çıkardım: 150 − 24 = 126 m². Kesme yoluyla da 15 × 6 + 9 × 4 = 90 + 36 = 126.)_
+  - **Yöntemini sırala** · `yazma` _(gerekçe)_: Çözüm yolunu sırayla diz. _(örnek: 15 × 10 = 150 m², boş köşe 6 × 4 = 24 m², zemin 150 − 24 = 126 m². Kesme yoluyla da 90 + 36 = 126.)_
 - Çözüm: 150 − 24 = 126 m² (kontrol: 90 + 36 = 126).
-- Rubrik: Zemini dikdörtgen parçalarla temsil eder. · Stratejiyi ve seçme nedenini söyler. · Bir tahmin verir ve sonuçla karşılaştırır. · 126 m² sonucunu birimle yazar.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- Rubrik: Zemini dikdörtgen parçalarla temsil eder. · Stratejinin adımlarını sonuçlarıyla sıralar. · 126 m² sonucunu birimle yazar.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - Yardım: none
 
 ### 113 · Sınav: Havuzlu Bahçe ve Kontrol · Sınav · Sınav Sayfası · otel
@@ -2169,9 +2172,9 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Çim (m²)** · `alan`: p1 → **236** · tuzak: 264 `E_HOLE_IGNORED`; 292 `E_HOLE_ADDED`
   - **Kontrol** · `secim` _(gerekçe)_
-    - a) 236 − 28 = 208 bahçenin alanıdır. — ✘ `E_HOLE_ADDED`
-    - b) 236 + 28 = 264 = 22 × 12; çim ve havuz bütün bahçeyi verir. — ✔
-    - c) 236, 264'ten küçük olduğu için kesin doğrudur. — ✘ `E_HOLE_IGNORED`
+    - a) 236 − 28 farkı 264 ediyor mu diye bakılır: havuz da çimin bir parçasıdır. — ✘ `E_HOLE_ADDED`
+    - b) 236 + 28 toplamı 264 ediyor mu diye bakılır: çim ile havuz bahçeyi doldurur. — ✔
+    - c) 236 sayısı 264'ten küçük mü diye bakılır: küçükse 28 m² hesaba gerekmez. — ✘ `E_HOLE_IGNORED`
 - Çözüm: 264 − 28 = 236 m²; 236 + 28 = 264.
 - `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
@@ -2186,12 +2189,12 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `sayi`: **150** (`rect(18,10) - rect(6,5)`) · tuzak: 180 `E_BOUNDING_BOX`; 120 `E_PIECE_ONLY`
   - **Değerlendirme** · `secim` _(gerekçe)_
-    - a) Yalnız Ece'nin yolu doğrudur; parçalara ayırmak bu şekilde işe yaramaz. — ✘ `E_ONE_WAY`
-    - b) İki yol da 150 verir; Ece bütünden çıkarmış, Can üç dikdörtgene ayırmış. — ✔
-    - c) Can'ın yolu doğrudur; Ece çıkardığı bölümü eklemeliydi, 210 m². — ✘ `E_HOLE_ADDED`
+    - a) İkisi de 150 m² verir; ama bu rastlantıdır, yollardan yalnız biri geçerlidir. — ✘ `E_ONE_WAY`
+    - b) İkisi de 150 m² verir; aynı zemini iki ayrı yoldan eksiksiz ölçmüşlerdir. — ✔
+    - c) İkisi de 150 m² verir; ama Ece çıkardığı bölümü en sonda geri de eklemeliydi. — ✘ `E_HOLE_ADDED`
 - Çözüm: 180 − 30 = 150; 60 + 30 + 60 = 150. İki yol da doğru.
-- `E_BOUNDING_BOX` → L4: Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.
-- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.
+- `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
+- `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
 - `E_ONE_WAY` → L13: İki doğru yol aynı alanı verir. Sonuçlar farklıysa birini doğru saymadan önce ikisini de kontrol et; hatalı adımı bul.
 - `E_PIECE_ONLY` → L4: Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.
 - Yardım: none
@@ -2204,11 +2207,10 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Strateji** · `siniflama`: Kenarları dik olmayan dörtgen arsa (karşılıklı kenarlar paralel) → Kes, kaydır, dikdörtgen yap; Bir köşesi eksik dikdörtgen bahçe → Dikdörtgenlere ayır ya da bütünden çıkar; Üç köşeli bayrak → Eşini ekle, yarısını al; Ortasında dikdörtgen havuz olan dikdörtgen park → Dikdörtgenlere ayır ya da bütünden çıkar
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) Her probleme aynı strateji uygulanır: iki kenarı çarp. — ✘ `E_STRATEGY_SCOPE`
-    - b) Strateji, şeklin özelliğine göre seçilir: dik köşeli parçalar, paralel kenarlar ya da eş üçgen. — ✔
-    - c) Üç köşeli bayrakta da kaydırma yeter; yarıya bölmek gerekmez. — ✘ `E_NO_HALF`
+    - a) Stratejiyi şeklin büyüklüğü belirler: küçük, orta boy ya da çok geniş bir alan. — ✘ `E_STRATEGY_SCOPE`
+    - b) Stratejiyi şeklin özelliği belirler: dik köşe, paralel kenar ya da üç kenar. — ✔
+    - c) Stratejiyi kenar sayısı belirler: dört kenarlıların hepsine tek yol uyar. — ✘ `E_STRATEGY_SCOPE`
 - Çözüm: Paralelkenar → kaydır; köşesi eksik ve havuzlu → dikdörtgenlere ayır/bütünden çıkar; üçgen → eşini ekle, yarısını al.
-- `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
 - `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
 - Yardım: none
 
@@ -2221,12 +2223,12 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
   - **Değerlendirme** · `genelleme`: “Uzunlukta olduğu gibi alanda da her birim, bir sonraki küçük birimin 10 katıdır.” → **hicbir zaman**
   - **Yöntemini sırala** · `yazma` _(gerekçe)_: Çözüm yolunu sırayla diz. _(örnek: Yanlış. 1 m² kenarı 10 dm olan karedir: 10 × 10 = 100 dm². 1 cm² de 10 × 10 = 100 mm². Alanda her basamak 100 kattır, 10 değil.)_
   - **Çürüten örnek** · `secim`
-    - a) 1 m = 10 dm — ✘ `E_UNIT_LENGTH`
-    - b) 1 dm² = 100 cm² — ✔
-    - c) 1 cm² = 10 mm² — ✘ `E_UNIT_LENGTH`
+    - a) 3 dm² için 30 cm² doğru olur; 300 ya da 3000 cm² değil. — ✘ `E_UNIT_LENGTH`
+    - b) 3 dm² için 300 cm² doğrudur; 30 ya da 3000 cm² değil. — ✔
+    - c) 3 dm² için 3000 cm² tutar; 30 ya da 300 cm² değil. — ✘ `E_UNIT_LENGTH`
 - Çözüm: Genelleme hiçbir alan birimi çiftinde doğru değildir: 1 m² = 100 dm², 1 dm² = 100 cm², 1 cm² = 100 mm².
 - Rubrik: Genellemenin yanlış olduğunu söyler. · En az iki doğru birim örneği verir. · 100 katın nedenini (iki yönde 10) açıklar.
-- `E_UNIT_LENGTH` → L7: Uzunlukta 1 m = 10 dm'dir ama alanda kare birim iki yönde ölçülür: 10 × 10 = 100. Yani 1 m² = 100 dm².
+- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
 - Yardım: none
 
 ### 117 · Sınav: Kaç Kutu Seramik? · Sınav · Sınav Sayfası · ev
@@ -2238,12 +2240,13 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Kutu** · `sayi`: **38** (`cdiv(A('p1'), 3)`) · tuzak: 37 `E_ROUND_DOWN`; 46 `E_PERIMETER`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) 112 ÷ 3 = 37 kalan 1; kalan 1 m² için 38. kutu gerekir. — ✔
-    - b) 112 ÷ 3 = 37; kalan çok küçük olduğu için 37 kutu yeter. — ✘ `E_ROUND_DOWN`
-    - c) Zeminin çevresi 46 m; her metreye bir kutu, 46 kutu. — ✘ `E_PERIMETER`
+    - a) 112 ÷ 3 = 37, kalan 1; açıkta yer kalmasın diye 38 kutu alınır. — ✔
+    - b) 112 ÷ 3 = 37, kalan 1; kalan az olduğu için 38 değil 37 kutu alınır. — ✘ `E_ROUND_DOWN`
+    - c) 112 ÷ 3 = 37, kalan 1; kalan 1 kutu sayılır, 38 + 1 kutu alınır. — ✘ `E_UNIT_MIX`
 - Çözüm: 16 × 7 = 112 m²; 112 ÷ 3 = 37 kalan 1 → 38 kutu.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.
 - `E_ROUND_DOWN` → L14: Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.
+- `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
 

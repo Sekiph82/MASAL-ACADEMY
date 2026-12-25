@@ -309,7 +309,7 @@
    "feedback": {
     "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
     "E_PERIMETER": "Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
-    "E_ROTATE": "Döndürmek parseli büyütmez: aynı kareler yalnız başka yöne dizilir. 12 sıra × 7 kare = 7 sıra × 12 kare = 84 m². 12 × 12 olsaydı yeni kareler eklenmesi gerekirdi."
+    "E_ROTATE": "Döndürmek kenarları değiştirmez: biri yine 12, öbürü yine 7. Aynı kenarı iki kez çarparsan parsele yeni kare eklenmiş ya da eksilmiş olur."
    },
    "repair": {
     "E_ADD_SIDES": 1,
@@ -859,14 +859,16 @@
       "prompt": "Çözüm yolunu sırayla diz.",
       "example": "Zeminin taş alanı isteniyor. Zemin 14 m'ye 5 m. Tente yüksekliği ve tezgâh sayısı zemini kaplamaz, onları kullanmadım. 5 sıra × 14 = 70 m².",
       "order": [
-       "Zemini kaplayan iki kenarı seç: 14 m ve 5 m.",
-       "5 sıra, her sırada 14 kare: 5 × 14 = 70.",
-       "Alan birimiyle yaz: 70 m² taş."
+       "5 × 10 = 50",
+       "5 × 4 = 20",
+       "50 + 20 = 70"
       ],
       "wrong": {
-       "text": "Sonucu tente yüksekliği olan 3 ile de çarp.",
-       "error": "E_EXTRA_DATA"
-      }
+       "text": "70 × 3 = 210",
+       "error": "E_EXTRA_DATA",
+       "fb": "70 × 3: tente yüksekliğini de çarptın. 3 m zemini kaplamaz."
+      },
+      "swap": true
      }
     ]
    },
@@ -1098,7 +1100,7 @@
    "feedback": {
     "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
     "E_EXTRA_DATA": "Sorudaki her sayı alana girmez. Yalnız parselin tabanını kaplayan iki kenar gerekir; yükseklik, eski çit ya da adet bilgisi alanı değiştirmez.",
-    "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
+    "E_PERIMETER": "Kenarları dolaşıp topladın: bu çevre, yani çit. Alan, parselin içini kaplayan birim karelerin sayısıdır.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
    },
    "repair": {
@@ -1355,13 +1357,14 @@
       "prompt": "Çözüm yolunu sırayla diz.",
       "example": "Parke zemini kaplar; zemin 5 m'ye 4 m, 4 sıra × 5 = 20 m². Tavan yüksekliği ve pencere zeminde değil, kullanmadım.",
       "order": [
-       "Yalnız zeminin kenarlarını seç: 5 m ve 4 m.",
-       "4 sıra, her sırada 5 kare: 4 × 5 = 20.",
-       "Alan birimiyle yaz: 20 m² parke."
+       "4 + 4 = 8",
+       "8 + 8 = 16",
+       "16 + 4 = 20"
       ],
       "wrong": {
-       "text": "Sonucu tavan yüksekliği olan 3 ile de çarp.",
-       "error": "E_EXTRA_DATA"
+       "text": "20 × 3 = 60",
+       "error": "E_EXTRA_DATA",
+       "fb": "20 × 3: tavan yüksekliğini de çarptın. Parke yalnız zemine döşenir."
       }
      }
     ]
@@ -1769,7 +1772,7 @@
    ],
    "feedback": {
     "E_INVERSE": "Alan = kenar × kenar. Bir kenar bilinirken diğerini bulmak için alanı bilinen kenara BÖLERSİN; çıkarmak ya da yarıya bölmek kenarı vermez.",
-    "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
+    "E_SETUP": "Bu işlem eksik kenarı vermiyor. Bilinen kenar ile eksik kenarın çarpımı alandır; eksik kenarı bulmak için alanı bilinen kenara böl."
    },
    "repair": {
     "E_INVERSE": 3,
@@ -2093,7 +2096,7 @@
    ],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
    },
    "repair": {
@@ -2231,7 +2234,7 @@
    ],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
    },
@@ -2399,7 +2402,7 @@
    ],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
    },
@@ -2492,7 +2495,8 @@
         "text": "77 iyi bir sonuç; L parsel büyük olduğu için 9 × 8'den de büyük olabilir.",
         "error": "E_ESTIMATE",
         "expr": "A('p1') > rect(9,8)",
-        "id": "a"
+        "id": "a",
+        "fb": "L parsel, onu çevreleyen 9 × 8 dikdörtgenden büyük olamaz."
        },
        {
         "text": "Parsel 9 × 8 = 72'lik dikdörtgenin içinde; 77 ondan büyük olamaz.",
@@ -2504,7 +2508,8 @@
         "text": "Tahmine gerek yok; iki fiş farklıysa büyük olan doğrudur.",
         "error": "E_ESTIMATE",
         "expr": "A('p1') == 77",
-        "id": "c"
+        "id": "c",
+        "fb": "Büyük olan fiş doğru sayılmaz; tahmin, hangisinin olamayacağını gösterir."
        }
       ],
       "does": "Öğrenci tahmin bayrağını 3D ölçüm şeridinde bir aralığa diker; hesap bitince gerçek değer şeritte yanar."
@@ -2701,7 +2706,7 @@
    "hints": [],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
     "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.",
@@ -2849,7 +2854,7 @@
    "hints": [],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Hangi dikdörtgenlerin parseli oluşturduğuna bak; her biri için kendi iki kenarını çarp."
    },
@@ -3134,7 +3139,8 @@
        {
         "value": 110,
         "error": "E_HOLE_IGNORED",
-        "expr": "rect(15,8) - rect(5,2)"
+        "expr": "rect(15,8) - rect(5,2)",
+        "fb": "110 yalnız havuzu çıkarır; büfenin altı da çim olmaz."
        },
        {
         "value": 139,
@@ -3153,7 +3159,8 @@
        {
         "value": 111,
         "error": "E_HOLE_IGNORED",
-        "expr": "rect(15,8) - rect(3,3)"
+        "expr": "rect(15,8) - rect(3,3)",
+        "fb": "111 yalnız büfeyi çıkarır; havuzun üstü de çim olmaz."
        }
       ]
      }
@@ -3267,7 +3274,7 @@
     "178 > 143 → hatalı; doğrusu 108."
    ],
    "feedback": {
-    "E_HOLE_ADDED": "Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.",
+    "E_HOLE_ADDED": "Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.",
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
@@ -3501,8 +3508,8 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_HOLE_ADDED": "Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.",
-    "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
+    "E_HOLE_ADDED": "Minderli bölümü ekledin; o bölüm bütün salondan çıkarılır.",
+    "E_HOLE_IGNORED": "Minderli bölümü de saydın. Oraya parke döşenmez; bütün salondan o bölümü çıkar.",
     "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
    "repair": {
@@ -3923,7 +3930,7 @@
    "hints": [],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_ESTIMATE": "Tahmin, sonucun nerede olacağını gösteren bir kontroldür. Parseli çevreleyen dikdörtgenin alanından büyük ya da çok küçük bir tahmin işe yaramaz.",
     "E_OVERLAP": "Seçtiğin iki dikdörtgen bir bölgede üst üste biniyor; o bölge iki kez sayıldı. Parçalar örtüşmemeli.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla.",
@@ -4028,7 +4035,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_HOLE_ADDED": "Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.",
+    "E_HOLE_ADDED": "Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.",
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
@@ -4162,14 +4169,16 @@
       "prompt": "Çözüm yolunu sırayla diz.",
       "example": "Alttan 5 m'den yatay kestim: 14 × 5 = 70 ve iki kol 5 × 4 = 20'şer. 70 + 20 + 20 = 110. Kontrol: 14 × 9 = 126, girinti 16, 126 − 16 = 110.",
       "order": [
-       "Girintinin dibinden yatay kes: altta uzun, üstte iki kol.",
-       "Üç parçayı hesapla: 14 × 5 ve iki tane 5 × 4.",
-       "Parçaları topla: 70 + 20 + 20 = 110 m²."
+       "14 × 5 = 70",
+       "5 × 4 = 20",
+       "70 + 20 + 20 = 110"
       ],
       "wrong": {
-       "text": "Girinti yokmuş gibi hesapla: 14 × 9 = 126 m².",
-       "error": "E_BOUNDING_BOX"
-      }
+       "text": "70 + 20 = 90",
+       "error": "E_PIECE_ONLY",
+       "fb": "70 + 20: üstteki iki koldan yalnız birini ekledin."
+      },
+      "swap": true
      }
     ]
    },
@@ -4183,7 +4192,7 @@
    "hints": [],
    "feedback": {
     "E_BAD_CUT": "Bu kesim parçalardan birini yine L ya da köşeli bırakıyor. Kesim, her parçayı dikdörtgen yapmalı.",
-    "E_BOUNDING_BOX": "Eksik köşeyi de saydın; orası yol. Parseli çevreleyen büyük dikdörtgen, parselden büyüktür.",
+    "E_BOUNDING_BOX": "Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.",
     "E_PIECE_ONLY": "Yalnız bir parçanın alanını sipariş ettin. Kesimden çıkan bütün parçaların alanlarını topla."
    },
    "repair": {

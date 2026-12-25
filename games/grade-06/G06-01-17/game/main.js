@@ -276,9 +276,10 @@
       else if (p.shape === 'para') {
         dimAt('b', val('b'), (sheared ? sh.o : 0) + p.b / 2, p.h + 0.7);
         if (!sheared && !S.w.cutDone) dimAt('s', val('s'), sh.o / 2 - 0.7, p.h * 0.42, 'slant'); else if (toks) dimAt('s', val('s'), sh.o + p.b + 1.5, p.h * 0.2, 'slant');
-        const footStep = T.steps.findIndex((x) => x.kind === 'foot'); const showH = footStep < 0 || S.si > footStep;
         if (st.kind !== 'foot' && st.kind !== 'shear') M.stakes.push({ from: W(it, sh.o, 0), to: W(it, sh.o, p.h), state: 'height' });
-        dimAt('h', showH || st.kind === 'foot' ? val('h') : val('h'), st.kind === 'foot' || st.kind === 'shear' ? sh.o + p.b + 0.9 : sh.o + 0.8, st.kind === 'foot' || st.kind === 'shear' ? p.h * 0.25 : p.h / 2, 'h');
+        const outer = st.kind === 'foot' || st.kind === 'shear';
+        if (outer) for (const [a, b] of [[[sh.o + p.b + 0.9, 0], [sh.o + p.b + 0.9, p.h]], [[sh.o + p.b, 0], [sh.o + p.b + 1.3, 0]], [[p.b, p.h], [sh.o + p.b + 1.3, p.h]]]) M.stakes.push({ from: W(it, ...a), to: W(it, ...b), state: 'height' });
+        dimAt('h', val('h'), outer ? sh.o + p.b + 1.9 : sh.o + 0.8, p.h / 2, 'h');
       } else if (p.shape === 'tri') {
         dimAt('b', val('b'), hid || st.kind === 'stretch' ? p.b * 0.86 : p.b / 2, p.h + 0.7);
         if (st.kind !== 'foot') { M.stakes.push({ from: W(it, sh.apex, 0), to: W(it, sh.apex, p.h), state: 'height' }); dimAt('h', val('h'), sh.apex + 0.7, p.h * 0.6, 'h'); } else label(t('ui.heightIs', { h: p.h, u }), [...W(it, sh.apex, -0.8), 0.3], 'h');
@@ -693,6 +694,10 @@
       if (r.top < box.y + 2) dy = box.y + 2 - r.top; else if (r.bottom > box.y + box.h) dy = box.y + box.h - r.bottom;
       if (dx || dy) { el.style.left = `${parseFloat(el.style.left) + dx}px`; el.style.top = `${parseFloat(el.style.top) + dy}px`; }
     }
+    const names = [...hot.querySelectorAll('.dim.name')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    for (let i = 1; i < names.length; i++) { const A = names[i - 1].getBoundingClientRect(), B = names[i].getBoundingClientRect(); const ox = A.right + 8 - B.left; if (ox > 0 && A.top < B.bottom && A.bottom > B.top) { names[i - 1].style.left = `${parseFloat(names[i - 1].style.left) - ox / 2}px`; names[i].style.left = `${parseFloat(names[i].style.left) + ox / 2}px`; } }
+    const say = fb.getBoundingClientRect();
+    for (const tag of hot.querySelectorAll('.cut-tag')) { const r = tag.getBoundingClientRect(); if (say.height && r.bottom > say.top - 2 && r.left < say.right && r.right > say.left) tag.classList.add('up'); }
   }
   function layoutHotspots(S, M) {
     hot.replaceChildren();
@@ -819,7 +824,7 @@
       book.className = 'steps'; help.textContent = t('do.write');
       for (const q of st.cards) { const at = S.w.order.indexOf(q.id); const b = button(`line-${q.id}`, `opt card${at >= 0 ? ' on' : ''}`, `${at >= 0 ? `${at + 1}.` : '○'} ${q.text}`, book); b.setAttribute('aria-pressed', String(at >= 0)); b.disabled = !ids.has(`line-${q.id}`); }
       const save = button('save-note', 'key check wide', t('ui.saveNote'), book); save.disabled = !ids.has('save-note');
-    } else help.textContent = (st.kind === 'choice' && !st.inspect && !st.drag ? `${t('do.dragCard')} ` : '') + t(`do.${st.kind === 'choice' ? (st.drag ? 'cutDrag' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
+    } else help.textContent = t(st.kind === 'choice' ? (st.drag ? 'do.cutDrag' : st.inspect ? 'do.inspect' : 'do.dragCard') : st.karo ? 'do.lay_tiles' : `do.${st.kind}`);
   }
 
   // ------------------------------------------------------------ HUD, araçlar, harita
@@ -843,7 +848,8 @@
     if (won) { const retry = button(null, 'ga-button', t(fin.armed ? 'ui.againSure' : 'ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
     else { stopTour(); fin.seen = false; fin.deco = false; fin.armed = false; }
     $('goal').hidden = won; $('progress').hidden = won; // final: görev sayaçları yerine kasaba
-    document.documentElement.dataset.exam = lv.part === 'exam' && !S.done ? '1' : '';
+    const exam = lv.part === 'exam' && !S.done; if (exam && !document.documentElement.dataset.exam) $('caption').classList.remove('show');
+    document.documentElement.dataset.exam = exam ? '1' : '';
   }
   function renderTools(S, legal) {
     tools.replaceChildren();
