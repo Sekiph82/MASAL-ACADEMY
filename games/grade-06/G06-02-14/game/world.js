@@ -212,6 +212,14 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     return box;
   }
   const PLANK_HERO = .65;
+  // Masa geçitlerinde nesnenin yanında duran seçim etiketlerinin kapladığı yer: Pırıl oraya da durmaz.
+  function tags(g, rects) {
+    const list = Object.values(rects), kind = g.task.kind; if (!list.length || !['sign', 'clue', 'which', 'rays'].includes(kind)) return [];
+    const x0 = Math.min(...list.map((o) => o.x - o.w / 2)), x1 = Math.max(...list.map((o) => o.x + o.w / 2)), y0 = Math.min(...list.map((o) => o.y - o.h / 2)), y1 = Math.max(...list.map((o) => o.y + o.h / 2)), mid = (x0 + x1) / 2;
+    if (kind === 'sign') return [[mid - 240, y1, mid + 240, y1 + 64]];
+    if (kind === 'rays') return [[mid - 190, y1 + 10, mid + 190, y1 + 80]];
+    return [[x1, y0 - 10, x1 + 330, y1 + 10]];
+  }
   function stand(g, dir) {
     const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1, base = gatePos.clone(), side = aside(g), [uw, uh] = g.task.note ? [760, 160] : g.task.sneak ? [900, 180] : UI[g.task.kind], pw = panelWidth(), views = ['gate', 'missed'];
     let best = null;
@@ -227,6 +235,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
           const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x, planks ? PLANK_HERO : 1), wide = box[2] - box[0], tall = box[3] - box[1];
           cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * 2 + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
           for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * (planks ? 400 : 4);
+          for (const q of tags(g, rects)) cost += overlap(box, q) * 8;
         }
         if (!best || cost < best.cost) best = { cost, back, s: g.st + off, x };
       }
