@@ -361,19 +361,19 @@
       "obj": "atolye_kapisi",
       "options": [
        {
-        "text": "İkisi de 156; çıkarma tek adımlık, şerit yolu kontrol için iyi.",
+        "text": "İkisi de 156 verir; çıkarma 1 işlemdir, şerit yolu onu kontrol etmeye yarar.",
         "correct": true,
         "expr": "rect(18,10) - rect(6,4) == 156",
         "id": "a"
        },
        {
-        "text": "Şerit yolunda yalnız üst ve alt şerit sayılır; 108 doğru, çıkarma yanlıştır.",
+        "text": "Şerit yolu 108 verir; üst ile alt şerit yeter, çıkarmanın 156 sonucu yanlıştır.",
         "error": "E_PIECE_ONLY",
         "expr": "rect(18,3) + rect(18,3) == 156",
         "id": "b"
        },
        {
-        "text": "Sonuçlar aynı çıktıysa ikisi de şans eseri doğrudur; yeni bir üçüncü yol gerekir.",
+        "text": "İkisi de 156 verir; sonuçlar şans eseri aynıdır, üçüncü bir yol gerekir.",
         "error": "E_ONE_WAY",
         "expr": "rect(18,10) - rect(6,4) != 156",
         "id": "c"
@@ -1132,7 +1132,7 @@
     "12000 ÷ 50 = 240."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -2468,20 +2468,20 @@
       "obj": "kule_lambasi",
       "options": [
        {
-        "text": "4 × 1 ve 6 × 1'de doğru çıktı; demek ki her zaman doğru.",
+        "text": "4 × 1 ve 6 × 1'de artış 1 m² çıktı; demek ki kart her parselde doğrudur.",
         "error": "E_ONE_EXAMPLE",
         "expr": "rect(4,4) - rect(3,4) == 1",
         "id": "a",
         "fb": "Sabit kenarı 1 olan iki örnek seçtin. Sabit kenar başka olunca artış da başka olur."
        },
        {
-        "text": "Eklenen şerit öbür kenar kadar kare taşır; öbür kenar 1 değilse artış 1 m² olmaz.",
+        "text": "Eklenen şerit öbür kenar kadar kare taşır; öbür kenar 4 ise artış 4 m² olur.",
         "correct": true,
         "expr": "rect(4,4) - rect(3,4) == 4",
         "id": "b"
        },
        {
-        "text": "Hiçbir zaman doğru değil; uzatınca alan hep 2 katına çıkar.",
+        "text": "Eklenen şerit alanı hep 2 katına çıkarır; bu yüzden kart hiçbir parselde tutmaz.",
         "error": "E_ONE_EXAMPLE",
         "expr": "rect(5,1) - rect(4,1) != 1",
         "id": "c",
@@ -2701,7 +2701,7 @@
         "fb": "Tek örnek kartı kanıtlamaz: öbür örneklerde kenar, yükseklikle aynı değil."
        },
        {
-        "text": "Yalnız dik üçgenlerde öbür kenar yüksekliktir; 6, 4, 5'te 12 ≠ 15.",
+        "text": "Dik üçgende öbür kenar yüksekliktir; 6, 4, 5'te ise 12 ≠ 15 olur.",
         "correct": true,
         "expr": "tri(6,4) != 6 * 5 // 2",
         "id": "b"
@@ -2824,7 +2824,7 @@
         "fb": "Büyük bir örnek kanıt olmaz; kartı bozan küçük ya da 1 kenarlı örnekler var."
        },
        {
-        "text": "Hiçbir dikdörtgende doğru değil; alan hep kenar toplamından küçüktür.",
+        "text": "Alan her dikdörtgende kenar toplamından küçüktür; kart hiçbir örnekte tutmaz.",
         "error": "E_ONE_EXAMPLE",
         "expr": "rect(5,4) < 5 + 4",
         "id": "b",
@@ -3154,7 +3154,7 @@
    "feedback": {
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_ROUND_DOWN": "Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.",
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -3683,8 +3683,8 @@
     "800 + 300 = 1100."
    ],
    "feedback": {
-    "E_UNIT_DIRECTION": "11, cm²'yi dm²'ye çevirmektir (1100 ÷ 100). Soru cm² istiyor.",
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. 1 dm² = 100 cm². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -4153,13 +4153,13 @@
         "fb": "Bir şekilde tutan kural başka şekilde tutmayabilir; üçgende alan taban × yüksekliğin yarısıdır."
        },
        {
-        "text": "Dikdörtgende doğru; üçgende önce alanı 2 ile çarpmak gerekir, kural taşınırken uyarlanır.",
+        "text": "Dikdörtgende doğru; üçgende önce alanı 2 ile çarpmak gerekir, kural uyarlanır.",
         "correct": true,
         "expr": "rect(11,9) == 99",
         "id": "b"
        },
        {
-        "text": "Not doğru ama kontrol için başka yol denemek gereksiz; tek yol yeter.",
+        "text": "Not doğru; ikinci bir yolla kontrol etmek gereksizdir, 1 yol yeter.",
         "error": "E_ONE_WAY",
         "expr": "rect(11,9) != 99",
         "id": "c",
@@ -4358,21 +4358,21 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "Karenin kenarı 100 cm'dir; içine tek sıra dizilir, o sıraya 100 kare girer.",
+        "text": "Karenin kenarı 100 cm'dir; içine bir sıra dizilir, o sıraya 100 kare girer.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'m2','cm2') == 100",
         "id": "a",
         "fb": "Yalnız bir sıra saydın. Karenin içine o sıradan alt alta, kenar boyunca devam edenler de sığar."
        },
        {
-        "text": "Karenin kenarı 100 cm'dir; dört yanına 100'er kare dizilir, içi sayılmaz.",
+        "text": "Karenin kenarı 100 cm'dir; dört kenarına 100'er kare dizilir, kareler kenarda kalır.",
         "error": "E_PERIMETER",
         "expr": "conv(1,'m2','cm2') == 1000",
         "id": "b",
         "fb": "Kenarlara dizilen kareler çevreyi gösterir; alan karenin içini de sayar."
        },
        {
-        "text": "Karenin kenarı 100 cm'dir; içine 100 sıra, her sıraya 100 kare girer.",
+        "text": "Karenin kenarı 100 cm'dir; içine 100 sıra dizilir, her sıraya 100 kare girer.",
         "correct": true,
         "expr": "conv(1,'m2','cm2') == 10000",
         "id": "c"
@@ -4386,7 +4386,7 @@
    "hints": [],
    "feedback": {
     "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 100 cm, 1 m² = 100 × 100 = 10000 cm²."
    },
    "repair": {
     "E_PERIMETER": 1,
@@ -4415,7 +4415,7 @@
     250000
    ],
    "mechanic": "sinav_sayfasi",
-   "question": "Bir köyün ormanlık alanı 4 km², meyve bahçeleri ise 250000 m²'dir. İkisinin toplam alanı kaç m²'dir? Sonra yaptığın işlemi açıklayan ifadeyi seç.",
+   "question": "Bir köyün ormanlık alanı 4 km², meyve bahçeleri ise 250000 m²'dir. İkisinin toplam alanı kaç m²'dir? Sonra yaptığın işlemi anlatan cümleyi seç.",
    "steps": [
     "Toplamı bul.",
     "Açıklamayı seç."
@@ -4448,20 +4448,20 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "4 km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı birden uzar.",
+        "text": "4 km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı da metreye çevrilir.",
         "correct": true,
         "expr": "conv(4,'km2','m2') == 4 * 1000 * 1000",
         "id": "a"
        },
        {
-        "text": "4 km² için 1000 bir kez çarpılır; çünkü km ile m arası yalnız tek adımdır.",
+        "text": "4 km² için 1000 bir kez çarpılır; çünkü km ile m arasındaki katsayı 1000'dir.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(4,'km2','m2') == 4 * 1000",
         "id": "b",
         "fb": "Tek kenarı çevirdin. 1 km² bir karedir; iki kenarı da metreye çevrilir."
        },
        {
-        "text": "4 km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı küçülür.",
+        "text": "4 km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı da küçülür.",
         "error": "E_UNIT_DIRECTION",
         "expr": "conv(4,'km2','m2') == 4 // 1000 // 1000",
         "id": "c",
@@ -4475,8 +4475,8 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. 1 km² = 1000000 m². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 km = 1000 m, 1 km² = 1000 × 1000 = 1000000 m².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -4627,7 +4627,7 @@
     40
    ],
    "mechanic": "sinav_sayfasi",
-   "question": "Bir sergi salonundaki üçgen duvar panosunun tabanı 16 m, eş kenarları 17'şer m, tabana ait yüksekliği 15 m'dir. Panonun alanı kaç m²'dir? Sonra \"Üçgenin alanı, aynı taban ve yükseklikli paralelkenarın alanının yarısıdır.\" çıkarımını başka bir örnek için değerlendiren ifadeyi seç.",
+   "question": "Bir sergi salonundaki üçgen duvar panosunun tabanı 16 m, eş kenarları 17'şer m, tabana ait yüksekliği 15 m'dir. Panonun alanı kaç m²'dir? Sonra \"Üçgenin alanı, aynı taban ve yükseklikli paralelkenarın alanının yarısıdır.\" kuralını başka bir örnekte deneyen cümleyi seç.",
    "steps": [
     "Alanı hesapla.",
     "Çıkarımı değerlendir."
@@ -4660,20 +4660,20 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yarısı; çıkarım tutar.",
+        "text": "10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yarısıdır; çıkarım tutar.",
         "correct": true,
         "expr": "tri(10,6) * 2 == para(10,6)",
         "id": "a"
        },
        {
-        "text": "10 m × 6 m: paralelkenar 60 m², üçgen de 60 m²; 30 m² olmaz, tutmaz.",
+        "text": "10 m × 6 m: paralelkenar 60 m², üçgen 30 m² yerine 60 m² çıkar; çıkarım tutmaz.",
         "error": "E_NO_HALF",
         "expr": "tri(10,6) == para(10,6)",
         "id": "b",
         "fb": "İki eş üçgen birleşince bir paralelkenar olur; bu yüzden tek üçgen onun yarısıdır."
        },
        {
-        "text": "10 m × 6 m: üçgen 30 m² çıkar ama yalnız dik üçgende; eğikte 60 m² olur.",
+        "text": "10 m × 6 m: dik üçgen 30 m², eğik üçgen 60 m²; yarı olma dik üçgene özgüdür.",
         "error": "E_STRATEGY_SCOPE",
         "expr": "tri(10,6) == 40",
         "id": "c",
@@ -4862,14 +4862,15 @@
       "prompt": "Çözüm yolunu sırayla diz.",
       "example": "15 × 10 = 150 m², boş köşe 6 × 4 = 24 m², zemin 150 − 24 = 126 m². Kesme yoluyla da 90 + 36 = 126.",
       "order": [
-       "15 × 10 = 150",
-       "6 × 4 = 24",
-       "150 − 24 = 126"
+       "Bütün dikdörtgen: 15 × 10 = 150",
+       "Boş köşe: 6 × 4 = 24",
+       "150 m²'nin 24 m²'lik köşesinde zemin yok",
+       "24 m² köşeyi çıkar, zemin: 126 m²"
       ],
       "wrong": {
-       "text": "150 + 24 = 174",
+       "text": "24 m² köşeyi ekle, zemin: 126 m²",
        "error": "E_HOLE_ADDED",
-       "fb": "150 + 24: boş köşeyi ekledin. O köşe zeminden çıkarılır."
+       "fb": "Köşe eklenmez: o bölümde zemin yok, bütün dikdörtgenden çıkarılır."
       },
       "swap": true
      }
@@ -5061,7 +5062,7 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "İkisi de 150 m² verir; ama bu rastlantıdır, yollardan yalnız biri geçerlidir.",
+        "text": "İkisi de 150 m² verir; eşitlik rastlantıdır, geçerli olan Ece'nin yoludur.",
         "error": "E_ONE_WAY",
         "expr": "rect(6,10) + rect(6,5) + rect(6,10) != 150",
         "id": "a",
@@ -5074,7 +5075,7 @@
         "id": "b"
        },
        {
-        "text": "İkisi de 150 m² verir; ama Ece çıkardığı bölümü en sonda geri de eklemeliydi.",
+        "text": "İkisi de 150 m² verir; Ece çıkardığı bölümü en sonda geri eklemelidir.",
         "error": "E_HOLE_ADDED",
         "expr": "rect(18,10) + rect(6,5) == 150",
         "id": "c",
@@ -5121,7 +5122,7 @@
     1
    ],
    "mechanic": "sinav_sayfasi",
-   "question": "Aşağıdaki alan problemlerini, çözümlerinde kullanılabilecek stratejiyle eşleştir: (1) kenarları dik olmayan dörtgen arsa, (2) bir köşesi eksik dikdörtgen bahçe, (3) üç köşeli bayrak. Sonra eşleştirmeni açıklayan ifadeyi seç.",
+   "question": "Aşağıdaki dört alan problemini, çözümlerinde kullanılabilecek stratejiyle eşleştir: (1) kenarları dik olmayan dörtgen arsa, (2) bir köşesi eksik dikdörtgen bahçe, (3) üç köşeli bayrak, (4) ortasında havuz olan dikdörtgen park. Sonra eşleştirmeni açıklayan ifadeyi seç.",
    "steps": [
     "Problemleri sınıfla.",
     "Açıklamayı seç."
@@ -5274,20 +5275,20 @@
       "label": "Çürüten örnek",
       "options": [
        {
-        "text": "3 dm² için 30 cm² doğru olur; 300 ya da 3000 cm² değil.",
+        "text": "3 dm² için 30 cm² doğrudur; 300 ya da 3000 cm² yanlıştır.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'m2','dm2') == 10",
         "id": "a",
         "fb": "10 kat yalnız uzunlukta geçer: 1 dm² karesinde tek sıra değil 10 sıra cm² karesi vardır."
        },
        {
-        "text": "3 dm² için 300 cm² doğrudur; 30 ya da 3000 cm² değil.",
+        "text": "3 dm² için 300 cm² doğrudur; 30 ya da 3000 cm² yanlıştır.",
         "correct": true,
         "expr": "conv(1,'dm2','cm2') == 100",
         "id": "b"
        },
        {
-        "text": "3 dm² için 3000 cm² tutar; 30 ya da 300 cm² değil.",
+        "text": "3 dm² için 3000 cm² doğrudur; 30 ya da 300 cm² yanlıştır.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'cm2','mm2') == 10",
         "id": "c",
@@ -5305,7 +5306,7 @@
    ],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²; 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm²; 1 cm = 10 mm, 1 cm² = 10 × 10 = 100 mm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -5384,7 +5385,7 @@
         "id": "a"
        },
        {
-        "text": "112 ÷ 3 = 37, kalan 1; kalan az olduğu için 38 değil 37 kutu alınır.",
+        "text": "112 ÷ 3 = 37, kalan 1; kalan küçük olduğu için 38 yerine 37 kutu alınır.",
         "error": "E_ROUND_DOWN",
         "expr": "cdiv(rect(16,7), 3) == 37",
         "id": "b",

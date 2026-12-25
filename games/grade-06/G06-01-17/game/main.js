@@ -36,7 +36,7 @@
   };
   // Tasarlanmış sesler (masal-sfx: assets/audio, kaynak manifestte); dosya yoksa osilatör yedeği
   const audio = window.MasalAudio && window.AUDIO_MANIFEST && !FAST ? window.MasalAudio.create({ base: 'assets/audio/', manifest: window.AUDIO_MANIFEST, muted, captionEl: $('caption') }) : null;
-  let capT = 0; const snd = (name, fb) => { if (audio) { $('caption').classList.add('show'); clearTimeout(capT); capT = setTimeout(() => $('caption').classList.remove('show'), 1600); } if (FAST) return; if (muted) { if (audio) audio.play(name); /* sessizken yalnız altyazı */ return; } if (audio) audio.play(name); else if (fb) fb(); };
+  let capT = 0; const snd = (name, fb) => { if (audio) { const cap = $('caption'); cap.textContent = ''; audio.play(name); /* sessizken yalnız altyazı; yazısı olmayan ses eski yazıyı geri getirmez */ cap.classList.toggle('show', !!cap.textContent); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('show'), 1600); } else if (!FAST && !muted && fb) fb(); };
   const vols = { sfx: 1, music: 0.5, ambience: 0.5 }; // efekt / müzik / ortam ayrı ayrı (Ses ayarları); yalnız bu cihazda saklanır
   try { Object.assign(vols, JSON.parse(localStorage.getItem('masal:G06-01-17:ses') || '{}')); } catch { /* özel mod */ }
   if (audio) for (const [b, v] of Object.entries(vols)) audio.setVolume(b, v);
@@ -323,7 +323,7 @@
         if (p.shape === 'rect') { for (let x = f[0]; x < dim[0]; x += f[0]) line([x, 0], [x, dim[1]]); for (let y = f[1]; y < dim[1]; y += f[1]) line([0, y], [dim[0], y]); }
       }
       if (open && p.shape === 'rect' && ['court', 'pitch', 'asphalt'].includes(M.surface)) fieldLines(M, it, sh, M.surface);
-      if (open) { if (it === L.items[0] && S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.4], 'order big'); }
+      if (open) { if (it === L.items[0] && S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw * 0.1, sh.bh + 1.1), 0], 'order big'); }
     }
     const it0 = L.items[0]; const sh0 = it0 && it0.vsh, p0 = it0 && it0.vp;
     if (open) {
@@ -465,7 +465,8 @@
     const back = !!M.chars.ayla && (L.items.length > 0 || L.kind === 'ladder') && !M.inspect && box.w / box.h < 1.95;
     if (back) { const bz = -L.half.z - 2.1, q = L.kind === 'ladder' ? 5.4 : Math.max(3.4, L.half.x * 0.72); M.chars = { ayla: [-q, bz], sari: [q - 0.5, bz], mavi: [q + 1.5, bz - 0.8] }; }
     else if (open && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.2, L.half.z * 0.5]; M.chars.sari = [L.half.x + 1.3, L.half.z * 0.2]; M.chars.mavi = [L.half.x + 1.9, L.half.z * 0.2 + 1.5]; }
-    if (open && M.chars.ayla && S.deco && S.deco.last != null && it0) { const q = it0.toW(...R.decoSpots(it0.vp)[S.deco.last]); M.chars.ayla = [q[0] - 1.0, q[1] + 0.35]; } // Ayla konan süsün yanına yürür
+    if (open && M.chars.ayla && S.deco && S.deco.last != null && it0) { const q = it0.toW(...R.decoSpots(it0.vp)[S.deco.last]); M.chars.ayla = [-L.half.x - 1.4, q[1] + 0.35]; } // Ayla konan süsün sırasına, parselin DIŞINA geçer: kareleri ve ＋ noktalarını örtmez
+    M.snap = !!open; // açılışta ekip yürümez, yerinde belirir: yürürken parselin üstünden geçmesin
     if (!open && (st.kind === 'verdict' || (st.kind === 'multi' && st.claim))) { delete M.chars.sari; delete M.chars.mavi; } // ifade panosu okunur kalsın
     for (const p of insp) M.chars[p.who] = [p.pos[0] + (p.pos[0] < 0 ? -1.9 : 1.9), p.pos[1] + 0.2]; // işçi kendi fişinin (masasının) yanında; parseli örtmez
     const pick = st.kind === 'choice' && !st.cut && !open ? M.props.find((p) => p.state === 'bad') : null;
@@ -601,7 +602,8 @@
     const wrongProp = M.props.find((q) => q.state === 'bad');
     if (st.kind === 'est') { M.errorCode = e; M.labels.push({ text: t(`world.${e}`), pos: [0, 1.3, 0], cls: 'bad big' }); return; }
     M.errorCode = e;
-    if (it) { const q = W(sh.bw / 2, sh.bh / 2); M.labels.push({ text: t(`world.${e}`), pos: [q[0], 1.3, q[1]], cls: 'bad big' }); }
+    // kulede uyarı parselin yanında durur: ortada dursa tepedeki ifade kartını örter
+    if (it) { const q = W(sh.bw / 2, sh.bh / 2); const side = st.kind === 'verdict' ? sh.bw / 2 + 3 : 0; M.labels.push({ text: t(`world.${e}`), pos: [q[0] + side, side ? 0.1 : 1.3, q[1] + (side ? sh.bh / 2 : 0)], cls: 'bad big' }); }
     else M.labels.push({ text: t(`world.${e}`), pos: [0, 2.8, 1.5], cls: 'bad big' });
     if (!it) return;
     switch (e) {
@@ -617,6 +619,8 @@
       case 'E_SLANT_SIDE': case 'E_HEIGHT_PAIR': {
         if (st.kind === 'foot' || st.kind === 'shear') break; // öğrencinin kendi çizgisi kırmızı duruyor
         if (p.shape === 'para') M.stakes.push({ from: W(0, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.o * 2, -p.h) : W(sh.o, 0), state: 'bad' });
+        // kaydırmadan sonra eğik kenar artık parselde yok: kırmızı çizginin ne olduğu yazılır
+        if (p.shape === 'para' && e === 'E_SLANT_SIDE' && R.task(S).steps.slice(0, S.si).some((q) => q.kind === 'shear')) { const q = W(sh.o / 2, p.h / 2); M.labels.push({ text: t('world.slantLine', { n: p.s }), pos: [q[0] - 1.2, 0.3, q[1]], cls: 'bad' }); }
         else if (p.shape === 'tri') M.stakes.push({ from: W(p.b, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.apex - (p.b - sh.apex), -p.h) : W(sh.apex, 0), state: 'bad' });
         break;
       }
@@ -838,7 +842,7 @@
       for (const b of st.bins) button(`bin-${b.id}`, 'opt', b.label, book);
     } else if (st.kind === 'multi') { help.textContent = t('ui.doMulti'); button('check', 'key check wide', t('ui.check'), book); }
     else if (st.kind === 'write') {
-      book.className = 'steps'; help.textContent = t('do.write');
+      book.className = st.cards.length > 4 ? 'steps many' : 'steps'; help.textContent = t('do.write');
       for (const q of st.cards) { const at = S.w.order.indexOf(q.id); const b = button(`line-${q.id}`, `opt card${at >= 0 ? ' on' : ''}`, `${at >= 0 ? `${at + 1}.` : '○'} ${q.text}`, book); b.setAttribute('aria-pressed', String(at >= 0)); b.disabled = !ids.has(`line-${q.id}`); }
       const save = button('save-note', 'key check wide', t('ui.saveNote'), book); save.disabled = !ids.has('save-note');
     } else help.textContent = t(st.kind === 'choice' ? (st.drag ? 'do.cutDrag' : st.inspect ? 'do.inspect' : 'do.dragCard') : st.karo ? 'do.lay_tiles' : `do.${st.kind}`);
@@ -856,7 +860,7 @@
     $('goal').textContent = lv.title.replace(/ — (Öğren|Ustalık)$/, ''); // aşama zaten seviye satırında
     $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, S.tasks[lv.id].length), n: S.tasks[lv.id].length });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
-    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`)}` : ''}${f.why2 ? ` ${t(`again.${f.why2}`)}` : ''}`;
+    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`, { ...(f.vars || {}) })}` : ''}${f.why2 ? ` ${t(`again.${f.why2}`, { ...(f.vars || {}) })}` : ''}`;
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
@@ -928,8 +932,9 @@
     if ((id === 'rotate' || id === 'twin') && !S.lastError) sfx.stamp();
     if (id === 'lay-row') sfx.lay();
     if (id.startsWith('lot-')) sfx.place();
-    if ((S.events || []).some((e) => e.type === 'served')) sfx.bell();
-    else if (S.feedback?.tone === 'ok') sfx.ok();
+    const happened = (type) => (S.events || []).some((e) => e.type === type);
+    if (happened('level_completed')) sfx.bell(); // "Seviye tamamlandı!" yalnız bölüm bitince
+    else if (happened('served') || S.feedback?.tone === 'ok') sfx.ok();
     if (S.feedback?.tone === 'warn') sfx.warn();
     relay(S.events); save();
   }

@@ -145,7 +145,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
         if (st.kind === 'number' && !st.end) for (const tp of st.traps) probes.push({ ids: [...(st.rotate ? ['rotate'] : []), ...Array(9).fill('key-del')].concat([...tp.value].map((c: string) => `key-${c}`), 'check'), want: tp.error });
         if (st.end === 'load' && !S.w.value) for (const tp of st.traps) probes.push({ ids: answerIds(st, tp.value), want: tp.error });
         if (st.end === 'send') st.sends.forEach((q: any, k: number) => { if (q.value !== st.expect) probes.push({ ids: [`send-${k}`], want: q.error }); });
-        if (st.kind === 'write' && !S.w.order.length) probes.push({ ids: [`line-${st.cards.find((q: any) => q.error).id}`, 'line-k0', 'line-k1', 'save-note'], want: st.cards.find((q: any) => q.error).error });
+        if (st.kind === 'write' && !S.w.order.length) probes.push({ ids: [`line-${st.cards.find((q: any) => q.error).id}`, ...Array.from({ length: st.want - 1 }, (_, k) => `line-k${k}`), 'save-note'], want: st.cards.find((q: any) => q.error).error });
         if (st.kind === 'choice' && !st.drag) for (const o of st.options) if (!o.correct) probes.push({ ids: [`pick-${o.id}`], want: o.error });
         // Kesim Bandı (sürükleme): konumsal yanlış seçenekler şerit o konuma sürüklenip kesilince aynı kodu verir; geçersiz başka konum E_BAD_CUT
         if (st.drag) for (const o of st.drag.cuts) if (!R.cutValid(st.drag, o.at)) probes.push({ ids: ['cut-go'], want: o.error, cut: o.at } as any);
@@ -506,14 +506,16 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
   it('yöntem açıklaması boş ya da eksik kaydedilmez; yanlış kart ve yanlış sıra geçmez; sınavda da', () => {
     for (const tid of ['008', '012', '112', '116']) {
       const li = L.findIndex((l) => l.taskIds.includes(tid)); const S = onTask(li, tid, 'write'); const si = S.si; const st = R.step(S);
-      expect(st.cards).toHaveLength(4); expect(st.cards.filter((q: any) => !q.error).map((q: any) => q.id).join()).not.toBe('k0,k1,k2');
+      const right = Array.from({ length: st.want }, (_, k) => `k${k}`); const bad = st.cards.find((q: any) => q.error);
+      expect(st.cards).toHaveLength(st.want + 1); expect(st.cards.filter((q: any) => !q.error).map((q: any) => q.id).join()).not.toBe(right.join());
       expect(R.actions(S).some((a: any) => a.id === 'save-note'), tid).toBe(false); expect(act(S, 'save-note')).toBe(false);
       act(S, 'line-k0'); act(S, 'line-k1'); expect(act(S, 'save-note')).toBe(false); expect(S.notes).not.toHaveProperty(`${tid}:${st.id}`);
-      act(S, 'line-k3'); act(S, 'save-note'); expect(S.lastError.code).toBe(st.cards.find((q: any) => q.error).error); expect(S.si).toBe(si);
+      for (const k of right.slice(2, -1)) act(S, `line-${k}`);
+      act(S, `line-${bad.id}`); act(S, 'save-note'); expect(S.lastError.code).toBe(bad.error); expect(S.si).toBe(si);
       for (const k of [...S.w.order]) act(S, `line-${k}`);
-      for (const k of ['k2', 'k0', 'k1']) act(S, `line-${k}`); act(S, 'save-note'); expect(S.lastError.step).toBe(st.id); expect(R.task(S).id).toBe(tid); expect(S.si).toBe(si);
+      for (const k of [...right].reverse()) act(S, `line-${k}`); act(S, 'save-note'); expect(S.lastError.step).toBe(st.id); expect(R.task(S).id).toBe(tid); expect(S.si).toBe(si);
       for (const k of [...S.w.order]) act(S, `line-${k}`);
-      for (const k of ['k0', 'k1', 'k2']) act(S, `line-${k}`); act(S, 'save-note'); expect(S.notes[`${tid}:${st.id}`]).toBe('saved');
+      for (const k of right) act(S, `line-${k}`); act(S, 'save-note'); expect(S.notes[`${tid}:${st.id}`]).toBe('saved');
     }
   });
 
@@ -618,7 +620,7 @@ describe(`${ID} tur 7`, { timeout: 120000 }, () => {
     }
     expect(swaps).toBeGreaterThan(5);
     const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 6); act(S, R.solve(S, 1)[0]); let g = 0; while (R.step(S).kind !== 'write' && g++ < 40) act(S, R.solve(S, 1)[0]);
-    for (const id of ['line-k1', 'line-k0', 'line-k2', 'save-note']) act(S, id);
+    for (const id of ['line-k1', 'line-k0', 'line-k2', 'line-k3', 'save-note']) act(S, id);
     expect(S.ti).toBe(7); expect(S.solved[L.taskIds[6]]).toBe('clean');
   });
   it('geri bildirim seçilen yanlışı söyler: seçenek, karar, sınıflama ve örnek seçimi; ikinci yanlışta genel metinle değişmez', () => {
@@ -701,5 +703,41 @@ describe(`${ID} temalı süsler`, { timeout: 120000 }, () => {
     const T = R.migrate(fresh(1), old);
     expect(T.ver).toBe(10); expect(T.garden[R.LEVELS[0].id]).toEqual(OLD_TOWN); expect(T.deco.at).toEqual({ 0: 'flag', 1: 'tree-large' }); expect(T.reveal).toBe(true);
     expect(R.decoSpots(Object.values<any>(C.tasks[R.task(T).id].plots)[0]).length).toBeGreaterThan(1);
+  });
+});
+
+describe(`${ID} birim çifti ve gerekçe biçimi`, { timeout: 120000 }, () => {
+  const fill = (key: string, vars: any) => String(tr[key]).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? `{${k}}`));
+  const PAIRS = [['m', 'dm', 10], ['dm', 'cm', 10], ['cm', 'mm', 10], ['m', 'cm', 100], ['dm', 'mm', 100], ['km', 'm', 1000], ['m', 'mm', 1000]] as const;
+  for (const [big, small, k] of PAIRS) it(`${big}² ↔ ${small}²: uyarı bu çiftin katsayısını söyler`, () => {
+    for (const [from, to] of [[`${big}²`, `${small}²`], [`${small}²`, `${big}²`]]) for (const code of ['E_UNIT_LENGTH', 'E_UNIT_DIRECTION']) {
+      const li = R.LEVELS.findIndex((l: any) => l.taskIds.includes('042')); const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
+      for (let g = 0; g < 3000 && !(R.task(S).id === '042' && R.step(S).kind === 'number' && !S.reveal && !S.placing && !S.parade); g++) act(S, R.solve(S, 1)[0]);
+      const st = R.step(S); Object.assign(st, { from, to, traps: [{ value: '7', error: code, fb: null }], expect: '1' });
+      R.task(S).codes = [code];
+      delete st.end; act(S, 'key-7'); act(S, 'check');
+      const f = S.feedback; expect(f.key, `${from}→${to}`).toBe(`why.${code}_pair`);
+      const text = fill(f.key, f.vars);
+      expect(text).not.toContain('{');
+      expect(text).toContain(`1 ${big}² = ${k * k} ${small}²`);
+    }
+  });
+  it('yayınlanan görev metinlerinde yanlış katsayı kalmadı: her görevin birim uyarısı kendi birim çiftini taşır', () => {
+    for (const [tid, want] of [['107', '= 10000 cm²'], ['108', '= 1000000 m²'], ['043', '= 1000000 m²'], ['047', '= 1000000 m²'], ['067', '= 10000 cm²']] as const) {
+      const t = C.tasks[tid] || Object.values(C.tasks as any).find((x: any) => String(x.id).endsWith(tid));
+      expect((t as any).feedback.E_UNIT_LENGTH, tid).toContain(want);
+      expect((t as any).feedback.E_UNIT_LENGTH, tid).not.toContain('= 100 kat');
+    }
+  });
+  it('gerekçe seçenekleri "ama / değil / yalnız" sözleriyle ele verilmez', () => {
+    const bad: string[] = [];
+    for (let seed = 1; seed <= 60; seed++) for (const lv of R.LEVELS) for (const again of [false, true]) {
+      const S = fresh(seed); S.unlocked = R.LEVELS.length - 1; if (again) S.retake[lv.id] = 1; R.jumpTo(S, R.LEVELS.indexOf(lv));
+      for (const T of S.tasks[lv.id]) for (const st of T.steps) if (st.kind === 'choice' && !st.inspect) {
+        const marked = st.options.filter((o: any) => /(^|[\s;,.(])(ama|değil|yalnız|yalnızca|sadece)(?=$|[\s;,.)!?])/i.test(o.text));
+        if (marked.length && marked.length !== st.options.length) bad.push(`${T.id}: ${marked[0].text}`);
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
   });
 });

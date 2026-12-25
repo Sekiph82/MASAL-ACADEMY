@@ -152,20 +152,20 @@
       "obj": "birim_karosu",
       "options": [
        {
-        "text": "1 dm = 10 cm, ama 1 dm² = 100 cm².",
+        "text": "1 dm = 10 cm; kareye 10 sıra, her sıraya 10 taş girer: 1 dm² = 100 cm².",
         "correct": true,
         "expr": "conv(1,'dm2','cm2') == 100",
         "id": "a"
        },
        {
-        "text": "1 dm = 10 cm olduğundan 1 dm² = 10 cm²; birimler hep 10'ar değişir.",
+        "text": "1 dm = 10 cm; kareye 1 sıra, o sıraya 10 taş girer: 1 dm² = 10 cm².",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'dm2','cm2') == 10",
         "id": "b",
         "fb": "Kenar 10 kat, ama kare iki yönde büyür: 10 sıra, her sırada 10 taş."
        },
        {
-        "text": "Alanda birimler 20 kat değişir: iki kenar 10 + 10.",
+        "text": "1 dm = 10 cm; iki kenara 10'ar taş girer: 1 dm² = 10 + 10 = 20 cm².",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(1,'dm2','cm2') == 20",
         "id": "c",
@@ -184,7 +184,7 @@
     "1 dm² = 100 cm²."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -269,7 +269,7 @@
     "3 × 100 = 300."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -350,7 +350,7 @@
     "10 × 10 = 100; Sarı Kask yalnız bir sırayı saymış."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 cm = 10 mm, 1 cm² = 10 × 10 = 100 mm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -423,7 +423,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -496,7 +496,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -582,7 +582,7 @@
     "4 × 100 × 100 = 40000."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²; 1 m = 100 cm, 1 m² = 100 × 100 = 10000 cm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -671,7 +671,7 @@
     "3 × 1000000 = 3000000."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 km = 1000 m, 1 km² = 1000 × 1000 = 1000000 m²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -773,8 +773,8 @@
     "2500 ÷ 100 = 25."
    ],
    "feedback": {
-    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. 1 dm² = 100 cm². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm²."
    },
    "repair": {
     "E_UNIT_DIRECTION": 8,
@@ -866,7 +866,7 @@
     "300 + 50 = 350."
    ],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -968,8 +968,8 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).",
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_DIRECTION": "Dönüşümün yönü ters. 1 cm² = 100 mm²; 1 dm² = 100 cm². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 cm = 10 mm, 1 cm² = 10 × 10 = 100 mm²; 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm²."
    },
    "repair": {
     "E_UNIT_DIRECTION": 8,
@@ -1051,7 +1051,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 km = 1000 m, 1 km² = 1000 × 1000 = 1000000 m².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {
@@ -2289,7 +2289,7 @@
     "action": "twin",
     "cue": "Proje Masası'nda sera maketi belirir; öğrenci üçgen cam panelin ikizini çevirip yanına koyar, iki panel paralelkenar olur."
    },
-   "question": "Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. İkiz paneli ekle, işlemi kur ve kaç m² cam gerektiğini yaz.",
+   "question": "Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. Cam, takılmadan önce yere yatırıldı. İkiz paneli ekle, işlemi kur ve kaç m² cam gerektiğini yaz.",
    "steps": [
     "İkizi çevir ve ekle.",
     "Yöntemini kur.",
@@ -2635,7 +2635,7 @@
     "MAT.6.4.3.b",
     "MAT.6.4.3.e"
    ],
-   "title": "Aynı Tabanlı Üçgen Bayraklar",
+   "title": "Aynı Tabanlı Üçgen Parseller",
    "topic": "liman bayrak parselleri",
    "skill": "Aynı tabanlı ve aynı paralel yollar arasındaki üçgenlerin alanlarının eşit olduğunu genelleme kulesinde sınama",
    "context": "kasaba",
@@ -3014,7 +3014,7 @@
     "action": "stake",
     "cue": "Proje Masası'nda müze duvarı maketi açılır; öğrenci iki paralel şerit arasına dik kazık yerleştirir ve kazık iki panonun yanından kayar."
    },
-   "question": "Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.",
+   "question": "Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Panolar asılmadan önce yere serildi. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.",
    "steps": [
     "Üçgen panonun işlemini kur.",
     "Üçgen pano.",
@@ -3153,7 +3153,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın."
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²."
    },
    "repair": {
     "E_UNIT_LENGTH": 7
@@ -3238,7 +3238,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_UNIT_LENGTH": "Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.",
+    "E_UNIT_LENGTH": "Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 100 cm, 1 m² = 100 × 100 = 10000 cm².",
     "E_UNIT_MIX": "Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir."
    },
    "repair": {

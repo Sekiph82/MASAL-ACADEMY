@@ -460,7 +460,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       for (const [k, c] of Object.entries(chars)) c.o.visible = !!(M.chars && M.chars[k]); // sahnede olmayan karakter gizlenir
       for (const [k, pos] of Object.entries(M.chars || {})) {
         const c = chars[k]; if (!c) continue; const to = new THREE.Vector3(pos[0], 0, pos[1]);
-        if (!c.placed || c.o.position.distanceTo(to) > 8 || newScene && (still() || M.town)) { c.o.position.copy(to); c.placed = true; if (c.dur) { c.dur = 0; play(c, 'idle'); } c.o.rotation.y = FACE; } else walkTo(c, to, now);
+        if (!c.placed || c.o.position.distanceTo(to) > 8 || newScene && (still() || M.town) || M.snap) { c.o.position.copy(to); c.placed = true; if (c.dur) { c.dur = 0; play(c, 'idle'); } c.o.rotation.y = FACE; } else walkTo(c, to, now);
       }
       if (M.cheer !== cheerTok) { if (cheerTok >= 0) for (const c of Object.values(chars)) { play(c, 'emote-yes', true); c.cheerUntil = now + (still() ? 0 : 1300); } cheerTok = M.cheer; }
     }

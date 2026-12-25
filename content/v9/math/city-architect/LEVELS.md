@@ -750,12 +750,12 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Mozaik** · `karo` [lay_tiles]: 1 dm kenara 10 × 1 cm, 1 çerçeve → **100** · tuzak: 10 `E_UNIT_LENGTH`
   - **İlişki** · `secim` [lay_tiles] · nesne `birim_karosu`
     - _dünyada: Seçilen ilişkiye göre karolar çerçeveye dizilir; boş ya da taşan bölüm görünür._
-    - a) 1 dm = 10 cm, ama 1 dm² = 100 cm². — ✔
-    - b) 1 dm = 10 cm olduğundan 1 dm² = 10 cm²; birimler hep 10'ar değişir. — ✘ `E_UNIT_LENGTH`
-    - c) Alanda birimler 20 kat değişir: iki kenar 10 + 10. — ✘ `E_UNIT_LENGTH`
+    - a) 1 dm = 10 cm; kareye 10 sıra, her sıraya 10 taş girer: 1 dm² = 100 cm². — ✔
+    - b) 1 dm = 10 cm; kareye 1 sıra, o sıraya 10 taş girer: 1 dm² = 10 cm². — ✘ `E_UNIT_LENGTH`
+    - c) 1 dm = 10 cm; iki kenara 10'ar taş girer: 1 dm² = 10 + 10 = 20 cm². — ✘ `E_UNIT_LENGTH`
 - Çözüm: Bir kenara 10 taş, 10 sıra: 100 taş. 1 dm² = 100 cm².
 - İpuçları: Kenar 1 dm = 10 cm. / 10 sıra × 10 taş. / 1 dm² = 100 cm².
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm².
 - Yardım: full
 
 ### 038 · Üç Metrekarelik İskele Ucu · Azalan yardım · Karo Atölyesi · kasaba
@@ -769,7 +769,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Üç çerçeve** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 3 çerçeve → **300** · tuzak: 30 `E_UNIT_LENGTH`; 3000 `E_UNIT_LENGTH`
 - Çözüm: 1 m² = 100 dm² → 3 m² = 300 dm² = 300 karo.
 - İpuçları: Bir çerçeve 100 karo. / Üç çerçeve var. / 3 × 100 = 300.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - Yardım: on_request
 
 ### 039 · Milimetrelik Saat Kadranı · Denetim Masası · Denetim Masası · kasaba
@@ -785,7 +785,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Camı doldur** · `karo` [lay_tiles]: 1 cm kenara 10 × 1 mm, 1 çerçeve → **100**
 - Çözüm: Hatalı Sarı Kask: uzunluk ilişkisini (× 10) alana taşımış. Alan iki yönde ölçülür: 1 cm² = 100 mm².
 - İpuçları: Kenar 1 cm = 10 mm. / Kaç sıra var? / 10 × 10 = 100; Sarı Kask yalnız bir sırayı saymış.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 cm = 10 mm, 1 cm² = 10 × 10 = 100 mm².
 - Yardım: on_request
 
 ### 040 · Beş Metrekarelik Kayıkhane Zemini · Bağımsız · Karo Atölyesi · kasaba
@@ -798,7 +798,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Her bölümden birer sıra: kaç karo?** · `sayi` [order] _(gerekçe)_: **50** (`5 * 10`)
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 5 çerçeve → **500** · tuzak: 50 `E_UNIT_LENGTH`
 - Çözüm: 5 m² = 500 dm² → 500 karo.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - Yardım: none
 
 ### 041 · Sergi Panosundaki Fotoğraf Kareleri · Transfer (Proje Masası) · Karo Atölyesi · sergi
@@ -811,7 +811,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
   - **Her panodan birer sıra: kaç fotoğraf?** · `sayi` [order] _(gerekçe)_: **20** (`2 * 10`)
   - **Fotoğraflar** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 2 çerçeve → **200** · tuzak: 20 `E_UNIT_LENGTH`
 - Çözüm: 1 m² = 100 dm²; 2 m² = 200 dm² → 200 fotoğraf.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - Yardım: none
 
 
@@ -830,7 +830,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Tabela (cm²)** · `donusum` [ladder]: 4 m² → **40000** cm² · tuzak: 400 `E_UNIT_LENGTH`
 - Çözüm: 4 m² = 400 dm² = 40000 cm².
 - İpuçları: Basamaklar: m² → dm² → cm². / Her basamak × 100. / 4 × 100 × 100 = 40000.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²; 1 m = 100 cm, 1 m² = 100 × 100 = 10000 cm².
 - Yardım: full
 
 ### 043 · Kilometrekarelik Liman Sahası · Rehberli · Birim Merdiveni · kasaba
@@ -844,7 +844,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Liman sahası (m²)** · `donusum` [ladder]: 3 km² → **3000000** m² · tuzak: 3000 `E_UNIT_LENGTH`; 300 `E_UNIT_LENGTH`
 - Çözüm: 1 km² = 1000 m × 1000 m = 1000000 m²; 3 km² = 3000000 m².
 - İpuçları: 1 km'lik kenara 1000 tane 1 m sığar. / Kare iki yönde: 1000 sıra × 1000. / 3 × 1000000 = 3000000.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 km = 1000 m, 1 km² = 1000 × 1000 = 1000000 m².
 - Yardım: full
 
 ### 044 · Santimetrekareden Yukarı Çıkmak · Azalan yardım · Birim Merdiveni · kasaba
@@ -862,8 +862,8 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Tabela (dm²)** · `donusum` [ladder]: 2500 cm² → **25** dm² · tuzak: 250000 `E_UNIT_DIRECTION`; 250 `E_UNIT_LENGTH`
 - Çözüm: 2500 cm² ÷ 100 = 25 dm².
 - İpuçları: dm², cm²'den büyük birimdir. / Büyük birime çıkınca sayı küçülür. / 2500 ÷ 100 = 25.
-- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. 1 dm² = 100 cm². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm².
 - Yardım: on_request
 
 ### 045 · Karışık Birimli Teras Siparişi · Denetim Masası · Denetim Masası · kasaba
@@ -879,7 +879,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **3 m² (dm²)** · `donusum` [ladder]: 3 m² → **300** dm² · tuzak: 30 `E_UNIT_LENGTH`
 - Çözüm: Hatalı Sarı Kask: m² ile dm²'yi aynı birim saymış. 3 m² = 300 dm²; toplam 350 dm² = 350 karo.
 - İpuçları: İki sayının birimi aynı mı? / Önce 3 m²'yi dm²'ye çevir. / 300 + 50 = 350.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: on_request
 
@@ -894,8 +894,8 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **6 dm² (cm²)** · `donusum` [ladder]: 6 dm² → **600** cm² · tuzak: 60 `E_UNIT_LENGTH`
   - **Fark (cm²)** · `sayi` [ladder] _(gerekçe)_: **100** (`conv(70000,'mm2','cm2') - conv(6,'dm2','cm2')`)
 - Çözüm: 70000 mm² = 700 cm²; 6 dm² = 600 cm². 700 > 600: birinci bez büyük (100 cm² fark).
-- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. 1 cm² = 100 mm²; 1 dm² = 100 cm². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 cm = 10 mm, 1 cm² = 10 × 10 = 100 mm²; 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm².
 - Yardım: none
 
 ### 047 · İki Tarlanın Farkı · Transfer (Proje Masası) · Birim Merdiveni · çiftlik
@@ -908,7 +908,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
   - **Mısır tarlası (m²)** · `donusum` [ladder] _(gerekçe)_: 2 km² → **2000000** m² · tuzak: 2000 `E_UNIT_LENGTH`
   - **Fark (m²)** · `sayi` [ladder]: **500000** (`conv(2,'km2','m2') - 1500000`) · tuzak: 1499998 `E_UNIT_MIX`
 - Çözüm: 2 km² = 2000000 m². 2000000 − 1500000 = 500000 m²; mısır tarlası büyük.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 km = 1000 m, 1 km² = 1000 × 1000 = 1000000 m².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -1125,7 +1125,7 @@ _tam seviye · bileşenler: 2b, 2c, 3c, 3e · hata kodları: E_ADD_SIDES, E_NO_H
 ### 059 · Seranın Üçgen Cam Alnı · Transfer (Proje Masası) · İkiz Üçgen Vinci · sera
 
 - Beceri: Sera bağlamında üçgen cam yüzeyin alanını ikiz yöntemiyle bulma (bileşen 2b, 2c, 3c, 3e)
-- Soru: Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. İkiz paneli ekle, işlemi kur ve kaç m² cam gerektiğini yaz.
+- Soru: Bir seranın ön yüzündeki üçgen cam panelin tabanı 10 m, eğik kenarları 13'er m, tepeden tabana yüksekliği 12 m. Cam, takılmadan önce yere yatırıldı. İkiz paneli ekle, işlemi kur ve kaç m² cam gerektiğini yaz.
 - Kasabada (`twin`): Proje Masası'nda sera maketi belirir; öğrenci üçgen cam panelin ikizini çevirip yanına koyar, iki panel paralelkenar olur.
 - Parseller: p1: üçgen taban 10, yükseklik 12, kenarlar [13, 13]
 - Adımlar: İkizi çevir ve ekle. → Yöntemini kur. → Alanı yaz.
@@ -1186,7 +1186,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - Yardım: full
 
-### 062 · Aynı Tabanlı Üçgen Bayraklar · Azalan yardım · Paralel Yollar · kasaba
+### 062 · Aynı Tabanlı Üçgen Parseller · Azalan yardım · Paralel Yollar · kasaba
 
 - Beceri: Aynı tabanlı ve aynı paralel yollar arasındaki üçgenlerin alanlarının eşit olduğunu genelleme kulesinde sınama (bileşen 2b, 2c, 3b, 3e)
 - Soru: Liman yolunda iki paralel yol arası 7 m. Tabanı 10 m olan üçgen parselin tepesi karşı yol boyunca kayabiliyor. Alanı yaz ve kuledeki genellemeyi değerlendir.
@@ -1248,7 +1248,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 ### 065 · Müze Duvarındaki Panolar · Transfer (Proje Masası) · Paralel Yollar · müze
 
 - Beceri: Müze bağlamında iki paralel şerit arasındaki üçgen ve paralelkenar panoların alanını karşılaştırma (bileşen 2b, 2c, 3b, 3e)
-- Soru: Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.
+- Soru: Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Panolar asılmadan önce yere serildi. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.
 - Kasabada (`stake`): Proje Masası'nda müze duvarı maketi açılır; öğrenci iki paralel şerit arasına dik kazık yerleştirir ve kazık iki panonun yanından kayar.
 - Parseller: p1: üçgen taban 12, yükseklik 5; p2: paralelkenar taban 6, yükseklik 5, eğik kenar 13
 - Adımlar: Üçgen panonun işlemini kur. → Üçgen pano. → Paralelkenar pano.
@@ -1278,7 +1278,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
   - **Her bölümden birer sıra: kaç karo?** · `sayi` [order] _(gerekçe)_: **40** (`4 * 10`)
   - **Karo sayısı** · `karo` [lay_tiles]: 1 m kenara 10 × 1 dm, 4 çerçeve → **400** · tuzak: 40 `E_UNIT_LENGTH`
 - Çözüm: 4 m² = 400 dm² → 400 karo.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - Yardım: none
 
 ### 067 · Balıkçı Teknesinin Güverte Boyası · Vaka · Birim Merdiveni · kasaba
@@ -1291,7 +1291,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
   - **Güverte (cm²)** · `donusum` [ladder] _(gerekçe)_: 3 m² → **30000** cm² · tuzak: 300 `E_UNIT_LENGTH`
   - **Toplam (cm²)** · `sayi` [ladder]: **32500** (`conv(3,'m2','cm2') + 2500`) · tuzak: 2503 `E_UNIT_MIX`; 2800 `E_UNIT_LENGTH`
 - Çözüm: 3 m² = 300 dm² = 30000 cm²; 30000 + 2500 = 32500 cm².
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 100 cm, 1 m² = 100 × 100 = 10000 cm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -1406,9 +1406,9 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
   - **Dört şerit (m²)** · `sayi` [cut]: **156** (`rect(18,3) + rect(18,3) + rect(6,4) + rect(6,4)`) · tuzak: 108 `E_PIECE_ONLY`
   - **Yol seçimi** · `secim` [walk] · nesne `atolye_kapisi`
     - _dünyada: Ayla seçilen atölyenin kapısına yürür; atölye kendi yöntemini parsel üstünde adım adım uygular._
-    - a) İkisi de 156; çıkarma tek adımlık, şerit yolu kontrol için iyi. — ✔
-    - b) Şerit yolunda yalnız üst ve alt şerit sayılır; 108 doğru, çıkarma yanlıştır. — ✘ `E_PIECE_ONLY`
-    - c) Sonuçlar aynı çıktıysa ikisi de şans eseri doğrudur; yeni bir üçüncü yol gerekir. — ✘ `E_ONE_WAY`
+    - a) İkisi de 156 verir; çıkarma 1 işlemdir, şerit yolu onu kontrol etmeye yarar. — ✔
+    - b) Şerit yolu 108 verir; üst ile alt şerit yeter, çıkarmanın 156 sonucu yanlıştır. — ✘ `E_PIECE_ONLY`
+    - c) İkisi de 156 verir; sonuçlar şans eseri aynıdır, üçüncü bir yol gerekir. — ✘ `E_ONE_WAY`
 - Çözüm: 180 − 24 = 156; 54 + 54 + 24 + 24 = 156. Çıkarma kısa, şerit yolu kontrol.
 - İpuçları: Çıkarma: bütün − çeşme. / Şeritler: üst 18 × 3, alt 18 × 3, yanlar 6 × 4. / İki yol 156.
 - `E_HOLE_ADDED` → L5: Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.
@@ -1534,7 +1534,7 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
   - **Kutu** · `sayi` [crate]: **240** (`cdiv(conv(A('p1'),'m2','dm2'), 50)`) · tuzak: 3 `E_UNIT_MIX`; 24 `E_UNIT_LENGTH`
 - Çözüm: 120 m² = 12000 dm²; 12000 ÷ 50 = 240 kutu.
 - İpuçları: Alan ile kutu aynı birimde olmalı. / 1 m² = 100 dm². / 12000 ÷ 50 = 240.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: on_request
 
@@ -1754,9 +1754,9 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
   - **Karşı örnekler ve raf** · `genelleme` [lamp]: “Dikdörtgenin bir kenarı 1 m uzatılırsa alanı 1 m² artar.” → **bazen** · karşı örnek [[4, 1], [3, 4], [6, 1], [2, 5]] → [[3, 4], [2, 5]]
   - **Gerekçe** · `secim` [lamp] · nesne `kule_lambasi`
     - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
-    - a) 4 × 1 ve 6 × 1'de doğru çıktı; demek ki her zaman doğru. — ✘ `E_ONE_EXAMPLE`
-    - b) Eklenen şerit öbür kenar kadar kare taşır; öbür kenar 1 değilse artış 1 m² olmaz. — ✔
-    - c) Hiçbir zaman doğru değil; uzatınca alan hep 2 katına çıkar. — ✘ `E_ONE_EXAMPLE`
+    - a) 4 × 1 ve 6 × 1'de artış 1 m² çıktı; demek ki kart her parselde doğrudur. — ✘ `E_ONE_EXAMPLE`
+    - b) Eklenen şerit öbür kenar kadar kare taşır; öbür kenar 4 ise artış 4 m² olur. — ✔
+    - c) Eklenen şerit alanı hep 2 katına çıkarır; bu yüzden kart hiçbir parselde tutmaz. — ✘ `E_ONE_EXAMPLE`
 - Çözüm: Artış öbür kenar kadardır: 4 × 1 ve 6 × 1'de 1 m², 3 × 4'te 4 m², 2 × 5'te 5 m². Kart bazen doğrudur.
 - İpuçları: Eklenen şeritte kaç kare var? / Şerit, öbür kenar uzunluğundadır. / 3 × 4 → 4 × 4: 4 m² artar.
 - `E_ONE_EXAMPLE` → L16: Bir-iki örnekte doğru çıkması genellemeyi kanıtlamaz. Farklı örnekler dene; tek bir karşı örnek 'her zaman' iddiasını çürütür.
@@ -1790,7 +1790,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
   - **Gerekçe** · `secim` [lamp] _(gerekçe)_ · nesne `kule_lambasi`
     - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) İlk örnekte tuttuğu için kart her üçgende doğrudur. — ✘ `E_ONE_EXAMPLE`
-    - b) Yalnız dik üçgenlerde öbür kenar yüksekliktir; 6, 4, 5'te 12 ≠ 15. — ✔
+    - b) Dik üçgende öbür kenar yüksekliktir; 6, 4, 5'te ise 12 ≠ 15 olur. — ✔
     - c) Kart hiçbir üçgende tutmaz; üçgenin alanı hep taban × yüksekliktir. — ✘ `E_NO_HALF`
 - Çözüm: 12, 5, 5 ve 8, 6, 6 dik üçgenlerde öbür kenar yüksekliktir; kart tutar. 6, 4, 5'te 12 ≠ 15; 8, 3, 5'te 12 ≠ 20. Kart bazen doğru.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
@@ -1808,7 +1808,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
   - **Gerekçe** · `secim` [lamp] _(gerekçe)_ · nesne `kule_lambasi`
     - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) 5 × 4'te 20 > 9 çıktı; büyük bir örnek genellemeyi kanıtlar. — ✘ `E_ONE_EXAMPLE`
-    - b) Hiçbir dikdörtgende doğru değil; alan hep kenar toplamından küçüktür. — ✘ `E_ONE_EXAMPLE`
+    - b) Alan her dikdörtgende kenar toplamından küçüktür; kart hiçbir örnekte tutmaz. — ✘ `E_ONE_EXAMPLE`
     - c) 1 × 7'de 7 < 8, 2 × 2'de 4 = 4; tek karşı örnek 'her zaman'ı çürütür. — ✔
 - Çözüm: 1 × 7: 7 < 8; 2 × 2: 4 = 4 → karşı örnek. 3 × 3: 9 > 6; 5 × 4: 20 > 9. Genelleme bazen doğru.
 - `E_ONE_EXAMPLE` → L16: Bir-iki örnekte doğru çıkması genellemeyi kanıtlamaz. Farklı örnekler dene; tek bir karşı örnek 'her zaman' iddiasını çürütür.
@@ -1863,7 +1863,7 @@ _vaka · bileşenler: 1c, 2b, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç, 3ğ · hata k
 - Çözüm: 280 − 48 = 232 m² = 23200 dm²; 23200 ÷ 2500 = 9 kalan 700 → 10 rulo.
 - `E_HOLE_IGNORED` → L5: Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.
 - `E_ROUND_DOWN` → L14: Aşağı yuvarlarsan bir parça çıplak kalır. Kalan küçük bölge için de bir kutu (rulo) daha gerekir; yukarı yuvarla.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -1953,8 +1953,8 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
   - **Toplam (cm²)** · `sayi` [ladder]: **1100** (`conv(8,'dm2','cm2') + 300`) · tuzak: 308 `E_UNIT_MIX`; 11 `E_UNIT_DIRECTION`
 - Çözüm: 8 dm² = 800 cm²; 800 + 300 = 1100 cm².
 - İpuçları: 1 dm² = 10 × 10 cm². / dm² → cm²: × 100. / 800 + 300 = 1100.
-- `E_UNIT_DIRECTION` → L8: 11, cm²'yi dm²'ye çevirmektir (1100 ÷ 100). Soru cm² istiyor.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. 1 dm² = 100 cm². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: on_request
 
@@ -2030,8 +2030,8 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
   - **Notu değerlendir** · `secim` [lamp] · nesne `kule_lambasi`
     - _dünyada: Seçilen gerekçe kulede lambayı yakar; kule örnek parselleri ona göre yeniden kurar._
     - a) Not doğru; bir örnekte tutan kural her şekilde tutar. — ✘ `E_ONE_EXAMPLE`
-    - b) Dikdörtgende doğru; üçgende önce alanı 2 ile çarpmak gerekir, kural taşınırken uyarlanır. — ✔
-    - c) Not doğru ama kontrol için başka yol denemek gereksiz; tek yol yeter. — ✘ `E_ONE_WAY`
+    - b) Dikdörtgende doğru; üçgende önce alanı 2 ile çarpmak gerekir, kural uyarlanır. — ✔
+    - c) Not doğru; ikinci bir yolla kontrol etmek gereksizdir, 1 yol yeter. — ✘ `E_ONE_WAY`
     - ç) Üçgende de aynen alan ÷ taban yapılır; yarım alma gerekmez. — ✘ `E_STRATEGY_SCOPE`
 - Çözüm: 99 ÷ 11 = 9 m; sipariş 99 m². Kural dikdörtgende işler; üçgende 2 × alan ÷ taban olur.
 - İpuçları: Eksik kenar = alan ÷ bilinen kenar. / Duvar yüksekliği zemini değiştirmez. / Üçgende ikizle önce 2 × alan.
@@ -2072,28 +2072,28 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Pano (cm²)** · `donusum`: 5 m² → **50000** cm² · tuzak: 500 `E_UNIT_LENGTH`; 5000 `E_UNIT_LENGTH`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) Karenin kenarı 100 cm'dir; içine tek sıra dizilir, o sıraya 100 kare girer. — ✘ `E_UNIT_LENGTH`
-    - b) Karenin kenarı 100 cm'dir; dört yanına 100'er kare dizilir, içi sayılmaz. — ✘ `E_PERIMETER`
-    - c) Karenin kenarı 100 cm'dir; içine 100 sıra, her sıraya 100 kare girer. — ✔
+    - a) Karenin kenarı 100 cm'dir; içine bir sıra dizilir, o sıraya 100 kare girer. — ✘ `E_UNIT_LENGTH`
+    - b) Karenin kenarı 100 cm'dir; dört kenarına 100'er kare dizilir, kareler kenarda kalır. — ✘ `E_PERIMETER`
+    - c) Karenin kenarı 100 cm'dir; içine 100 sıra dizilir, her sıraya 100 kare girer. — ✔
 - Çözüm: 1 m² = 100 cm × 100 cm = 10000 cm²; 5 m² = 50000 cm².
 - `E_PERIMETER` → L1: 26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 100 cm, 1 m² = 100 × 100 = 10000 cm².
 - Yardım: none
 
 ### 108 · Sınav: İki Arazinin Toplamı · Sınav · Sınav Sayfası · harita
 
 - Beceri: km² ve m² ile verilen alanları aynı birime çevirip toplama (bileşen 1c)
-- Soru: Bir köyün ormanlık alanı 4 km², meyve bahçeleri ise 250000 m²'dir. İkisinin toplam alanı kaç m²'dir? Sonra yaptığın işlemi açıklayan ifadeyi seç.
+- Soru: Bir köyün ormanlık alanı 4 km², meyve bahçeleri ise 250000 m²'dir. İkisinin toplam alanı kaç m²'dir? Sonra yaptığın işlemi anlatan cümleyi seç.
 - Adımlar: Toplamı bul. → Açıklamayı seç.
 - Etkileşim (cevap anahtarı):
   - **Toplam (m²)** · `sayi`: **4250000** (`conv(4,'km2','m2') + 250000`) · tuzak: 250004 `E_UNIT_MIX`; 254000 `E_UNIT_LENGTH`
   - **Açıklama** · `secim` _(gerekçe)_
-    - a) 4 km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı birden uzar. — ✔
-    - b) 4 km² için 1000 bir kez çarpılır; çünkü km ile m arası yalnız tek adımdır. — ✘ `E_UNIT_LENGTH`
-    - c) 4 km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı küçülür. — ✘ `E_UNIT_DIRECTION`
+    - a) 4 km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı da metreye çevrilir. — ✔
+    - b) 4 km² için 1000 bir kez çarpılır; çünkü km ile m arasındaki katsayı 1000'dir. — ✘ `E_UNIT_LENGTH`
+    - c) 4 km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı da küçülür. — ✘ `E_UNIT_DIRECTION`
 - Çözüm: 4 km² = 4000000 m²; 4000000 + 250000 = 4250000 m².
-- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. Büyük birimden küçük birime geçerken sayı büyür (× 100), küçükten büyüğe geçerken küçülür (÷ 100).
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_DIRECTION` → L8: Dönüşümün yönü ters. 1 km² = 1000000 m². Küçük birime inerken çarpılır, büyük birime çıkarken bölünür.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 km = 1000 m, 1 km² = 1000 × 1000 = 1000000 m².
 - `E_UNIT_MIX` → L8: Farklı birimlerdeki alanlar doğrudan toplanmaz ya da karşılaştırılmaz. Önce hepsini aynı alan birimine çevir.
 - Yardım: none
 
@@ -2117,15 +2117,15 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 ### 110 · Sınav: Üçgenin Alanı ve Yeni Örnek · Sınav · Sınav Sayfası · sergi
 
 - Beceri: Üçgenin alanını bulma ve üçgen–paralelkenar ilişkisini başka örnekte değerlendirme (bileşen 2b, 2c)
-- Soru: Bir sergi salonundaki üçgen duvar panosunun tabanı 16 m, eş kenarları 17'şer m, tabana ait yüksekliği 15 m'dir. Panonun alanı kaç m²'dir? Sonra "Üçgenin alanı, aynı taban ve yükseklikli paralelkenarın alanının yarısıdır." çıkarımını başka bir örnek için değerlendiren ifadeyi seç.
+- Soru: Bir sergi salonundaki üçgen duvar panosunun tabanı 16 m, eş kenarları 17'şer m, tabana ait yüksekliği 15 m'dir. Panonun alanı kaç m²'dir? Sonra "Üçgenin alanı, aynı taban ve yükseklikli paralelkenarın alanının yarısıdır." kuralını başka bir örnekte deneyen cümleyi seç.
 - Parseller: p1: üçgen taban 16, yükseklik 15, kenarlar [17, 17]
 - Adımlar: Alanı hesapla. → Çıkarımı değerlendir.
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `alan`: p1 → **120** · tuzak: 240 `E_NO_HALF`; 136 `E_SLANT_SIDE`
   - **Değerlendirme** · `secim` _(gerekçe)_
-    - a) 10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yarısı; çıkarım tutar. — ✔
-    - b) 10 m × 6 m: paralelkenar 60 m², üçgen de 60 m²; 30 m² olmaz, tutmaz. — ✘ `E_NO_HALF`
-    - c) 10 m × 6 m: üçgen 30 m² çıkar ama yalnız dik üçgende; eğikte 60 m² olur. — ✘ `E_STRATEGY_SCOPE`
+    - a) 10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yarısıdır; çıkarım tutar. — ✔
+    - b) 10 m × 6 m: paralelkenar 60 m², üçgen 30 m² yerine 60 m² çıkar; çıkarım tutmaz. — ✘ `E_NO_HALF`
+    - c) 10 m × 6 m: dik üçgen 30 m², eğik üçgen 60 m²; yarı olma dik üçgene özgüdür. — ✘ `E_STRATEGY_SCOPE`
 - Çözüm: 16 × 15 ÷ 2 = 120 m². 10 × 6 ÷ 2 = 30 = 60 ÷ 2: çıkarım tutar.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
@@ -2189,9 +2189,9 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `sayi`: **150** (`rect(18,10) - rect(6,5)`) · tuzak: 180 `E_BOUNDING_BOX`; 120 `E_PIECE_ONLY`
   - **Değerlendirme** · `secim` _(gerekçe)_
-    - a) İkisi de 150 m² verir; ama bu rastlantıdır, yollardan yalnız biri geçerlidir. — ✘ `E_ONE_WAY`
+    - a) İkisi de 150 m² verir; eşitlik rastlantıdır, geçerli olan Ece'nin yoludur. — ✘ `E_ONE_WAY`
     - b) İkisi de 150 m² verir; aynı zemini iki ayrı yoldan eksiksiz ölçmüşlerdir. — ✔
-    - c) İkisi de 150 m² verir; ama Ece çıkardığı bölümü en sonda geri de eklemeliydi. — ✘ `E_HOLE_ADDED`
+    - c) İkisi de 150 m² verir; Ece çıkardığı bölümü en sonda geri eklemelidir. — ✘ `E_HOLE_ADDED`
 - Çözüm: 180 − 30 = 150; 60 + 30 + 60 = 150. İki yol da doğru.
 - `E_BOUNDING_BOX` → L4: Eksik bölümü de saydın: parseli çevreleyen büyük dikdörtgen, parselin kendisinden büyüktür.
 - `E_HOLE_ADDED` → L5: Eksik bölümü ekledin; o bölüm bütünden çıkarılır, kaplama yalnız parselin içine serilir.
@@ -2202,7 +2202,7 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 ### 115 · Sınav: Stratejiyi Doğru Probleme Taşı · Sınav · Sınav Sayfası · matematik
 
 - Beceri: Alan stratejilerini farklı problem türlerine genelleme (bileşen 3ğ)
-- Soru: Aşağıdaki alan problemlerini, çözümlerinde kullanılabilecek stratejiyle eşleştir: (1) kenarları dik olmayan dörtgen arsa, (2) bir köşesi eksik dikdörtgen bahçe, (3) üç köşeli bayrak. Sonra eşleştirmeni açıklayan ifadeyi seç.
+- Soru: Aşağıdaki dört alan problemini, çözümlerinde kullanılabilecek stratejiyle eşleştir: (1) kenarları dik olmayan dörtgen arsa, (2) bir köşesi eksik dikdörtgen bahçe, (3) üç köşeli bayrak, (4) ortasında havuz olan dikdörtgen park. Sonra eşleştirmeni açıklayan ifadeyi seç.
 - Adımlar: Problemleri sınıfla. → Açıklamayı seç.
 - Etkileşim (cevap anahtarı):
   - **Strateji** · `siniflama`: Kenarları dik olmayan dörtgen arsa (karşılıklı kenarlar paralel) → Kes, kaydır, dikdörtgen yap; Bir köşesi eksik dikdörtgen bahçe → Dikdörtgenlere ayır ya da bütünden çıkar; Üç köşeli bayrak → Eşini ekle, yarısını al; Ortasında dikdörtgen havuz olan dikdörtgen park → Dikdörtgenlere ayır ya da bütünden çıkar
@@ -2223,12 +2223,12 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
   - **Değerlendirme** · `genelleme`: “Uzunlukta olduğu gibi alanda da her birim, bir sonraki küçük birimin 10 katıdır.” → **hicbir zaman**
   - **Yöntemini sırala** · `yazma` _(gerekçe)_: Çözüm yolunu sırayla diz. _(örnek: Yanlış. 1 m² kenarı 10 dm olan karedir: 10 × 10 = 100 dm². 1 cm² de 10 × 10 = 100 mm². Alanda her basamak 100 kattır, 10 değil.)_
   - **Çürüten örnek** · `secim`
-    - a) 3 dm² için 30 cm² doğru olur; 300 ya da 3000 cm² değil. — ✘ `E_UNIT_LENGTH`
-    - b) 3 dm² için 300 cm² doğrudur; 30 ya da 3000 cm² değil. — ✔
-    - c) 3 dm² için 3000 cm² tutar; 30 ya da 300 cm² değil. — ✘ `E_UNIT_LENGTH`
+    - a) 3 dm² için 30 cm² doğrudur; 300 ya da 3000 cm² yanlıştır. — ✘ `E_UNIT_LENGTH`
+    - b) 3 dm² için 300 cm² doğrudur; 30 ya da 3000 cm² yanlıştır. — ✔
+    - c) 3 dm² için 3000 cm² doğrudur; 30 ya da 300 cm² yanlıştır. — ✘ `E_UNIT_LENGTH`
 - Çözüm: Genelleme hiçbir alan birimi çiftinde doğru değildir: 1 m² = 100 dm², 1 dm² = 100 cm², 1 cm² = 100 mm².
 - Rubrik: Genellemenin yanlış olduğunu söyler. · En az iki doğru birim örneği verir. · 100 katın nedenini (iki yönde 10) açıklar.
-- `E_UNIT_LENGTH` → L7: Alanda iki kenar da çevrilir: kenar 10 kat değişiyorsa alan 10 × 10 = 100 kat değişir. Sen uzunluk dönüşümü gibi saydın.
+- `E_UNIT_LENGTH` → L7: Uzunluk katsayısı alana yetmez: alanda iki kenar da çevrilir. 1 m = 10 dm, 1 m² = 10 × 10 = 100 dm²; 1 dm = 10 cm, 1 dm² = 10 × 10 = 100 cm²; 1 cm = 10 mm, 1 cm² = 10 × 10 = 100 mm².
 - Yardım: none
 
 ### 117 · Sınav: Kaç Kutu Seramik? · Sınav · Sınav Sayfası · ev
@@ -2241,7 +2241,7 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
   - **Kutu** · `sayi`: **38** (`cdiv(A('p1'), 3)`) · tuzak: 37 `E_ROUND_DOWN`; 46 `E_PERIMETER`
   - **Açıklama** · `secim` _(gerekçe)_
     - a) 112 ÷ 3 = 37, kalan 1; açıkta yer kalmasın diye 38 kutu alınır. — ✔
-    - b) 112 ÷ 3 = 37, kalan 1; kalan az olduğu için 38 değil 37 kutu alınır. — ✘ `E_ROUND_DOWN`
+    - b) 112 ÷ 3 = 37, kalan 1; kalan küçük olduğu için 38 yerine 37 kutu alınır. — ✘ `E_ROUND_DOWN`
     - c) 112 ÷ 3 = 37, kalan 1; kalan 1 kutu sayılır, 38 + 1 kutu alınır. — ✘ `E_UNIT_MIX`
 - Çözüm: 16 × 7 = 112 m²; 112 ÷ 3 = 37 kalan 1 → 38 kutu.
 - `E_PERIMETER` → L1: Bu sayı parselin kenarlarını dolaşan çit, yani çevre. Alan, parselin içini kaplayan birim karelerin sayısıdır.

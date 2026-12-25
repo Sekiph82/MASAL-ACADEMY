@@ -639,8 +639,8 @@ def check_node(r, tid, node, ctx):
             if 'order' in node:  # serbest yazı yerine yöntem adımlarını sıralama: 3 adım + 1 yanlış kart
                 ctx['sirala'] += 1
                 w = node.get('wrong') or {}
-                if len(set(node['order'])) != 3 or not w.get('text') or w.get('error') not in ERRORS:
-                    r.e(tid, 'yazma/order: 3 ayrı adım ve hata kodlu bir yanlış kart zorunlu')
+                if not 3 <= len(node['order']) == len(set(node['order'])) <= 4 or not w.get('text') or w.get('error') not in ERRORS:
+                    r.e(tid, 'yazma/order: 3–4 ayrı adım ve hata kodlu bir yanlış kart zorunlu')
         elif t == 'adimli':
             if len(node.get('steps', [])) < 2:
                 r.e(tid, 'adimli: en az 2 adım')

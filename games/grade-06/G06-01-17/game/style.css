@@ -202,3 +202,5 @@ html[data-exam="1"] #belt { display: none; }
 /* dar tabletler: araç çubuğu tek satırda kalır, geri bildirimin üstüne sarmaz */
 @media (orientation: landscape) and (max-width: 1340px) { .tool { font-size: 16px; padding: 0 8px; min-width: 48px; } #tools { gap: 6px; flex-wrap: nowrap; } #sound-tools { display: flex; gap: 6px; } .band.bottom { padding-inline: 8px; gap: 6px; } }
 @media (orientation: landscape) and (max-width: 1180px) { #tools { flex-wrap: wrap; flex: 1; min-width: 0; } #feedback { bottom: 134px; } }
+/* basık ekranda beş yöntem kartı iki sütuna dizilir: soru metni kesilmez, düğme geri bildirimin altında kalmaz */
+@media (max-height: 620px) { html[data-exam="1"] #notebook.many { display: grid; grid-template-columns: 1fr 1fr; align-content: start; } html[data-exam="1"] #notebook.many > :not(.card) { grid-column: 1 / -1; } }
