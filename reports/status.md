@@ -124,3 +124,10 @@
 - Sahip onayıyla G06-01-09, G06-01-13, G06-02-09, G06-03-03 ve G06-05-10 yayınlandı (sürüm 1d830a81, toplam 14 oyun). Hepsi erken kapıyı geçti (70-73,5); 80 hedefine ulaşmadılar.
 - Kontrol: canlı js/json/css dosyaları depoyla aynı; beş kart öğrenci sayfasından açıldı, sayfa hatası ve dış istek yok.
 - Denenmedi: gerçek SM-X810, sesin kulakla kontrolü, öğrenci ve öğretmen denemesi.
+
+## 2026-12-25 — MEB soruları oyunların içinde (yayında, sürüm cdba4410)
+- Bölüm arası MEB durağı: `giris/meb-oyun.js` + `meb-veri.js`, `masal-bridge.js` çağırır; oyun kodu değişmedi. Yayındaki 14 oyunun hepsinde yerelde gerçek oynanışla açıldı, soru çözüldü, kapandı (1400×876). 1280×560: G06-02-01, 01-09, 04-12. Girişsiz: 02-01 ve 01-09'da durak çıkmadı.
+- MEB sayfasında sorular sayfa içi görsel; sonuç tablosunda kod adı yok; Uzay Kaptanı ses ayarı kapanıyor (bdd7a48).
+- Canlı kontrol: 342 dosya paketle aynı, /meb girişsiz 401, G06-02-01, 01-13, 03-03 hatasız açıldı. Son koşularda ilgili testler 87/87, 66/66, 3/3.
+- YAPILMADI: canlıda sınıf hesabıyla durak denemesi, gerçek SM-X810, öğrenci ve öğretmen testi; çözülen 61 cevabın öğretmen denetimi.
+- 20 MEB sorusunun altında kalanlar: 01-13 (1), 02-09 (2), 02-13 (5), 05-10 (10), 04-12 (12), 01-09 ve 02-22 (15), 01-07 (18).
