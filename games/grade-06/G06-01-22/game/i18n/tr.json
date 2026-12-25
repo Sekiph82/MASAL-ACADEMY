@@ -265,8 +265,8 @@
  "hint.choose.1": "Tabeladaki sayılara bak.",
  "hint.choose.2": "Adil sayı en büyük olan oyuncu kim?",
  "hint.choose.3": "Son sütundaki en büyük sayının sahibini sürükle.",
- "hint.play.1": "Noktalar topun gidebileceği yolu gösterir.",
- "hint.play.2": "Açıyı ve gücü değiştir; noktalar potaya insin.",
+ "hint.play.1": "Oklar topun çıkış yönünü gösterir; kayıt zayıfsa yelpaze açılır.",
+ "hint.play.2": "Açı ve güç oyuncunun rahat ayarına yaklaştıkça şans defterdeki orana yaklaşır.",
  "hint.play.3": "Antrenmanda sokan açıyı hatırla.",
  "hint.board.count.1": "✔ işaretlerini say.",
  "hint.board.count.2": "✕ sayılmaz.",
@@ -617,5 +617,6 @@
  "hint.who.1": "Sorulan ölçüye göre karşılaştır.",
  "hint.who.2": "Tek büyük sayı yanıltabilir.",
  "hint.who.3": "İkisinin de istenen sonuçlarını say.",
- "playPower": "Defter: {n} antrenmanın {h} tanesinde 30 ve üstü."
+ "playPower": "Defter: {n} antrenmanın {h} tanesinde 30 ve üstü.",
+ "goal.review.who": "Antrenör arada soruyor: veriye göre kim atmalıydı? Oyuncuyu çizgiye sürükle."
 }

@@ -195,10 +195,16 @@
       const [da, dv] = R.spreadOf(K.S, who);
       return [[1, 1], [0, 0], [-1, -1]].map(([sa, sv]) => R.simulate(who, aim, pull, [sa * da, sv * dv]).path.slice(0, 30));
     })();
+    // kısa oklar: yalnız çıkış yönü ve yayılma. Uçuş yolu değildir; potaya ne zaman varacağını olasılık belirler.
     paths.forEach((path, k) => {
-      const mid = k === 1;
-      g.fillStyle = mid ? 'rgba(18,50,54,.9)' : 'rgba(18,50,54,.4)';
-      for (let i = 4; i < path.length; i += 4) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), (mid ? 5.5 : 3.5) * view.s, 0, 7); g.fill(); }
+      const mid = k === 1, part = path.slice(0, 16);
+      if (part.length < 3) return;
+      g.strokeStyle = g.fillStyle = mid ? 'rgba(18,50,54,.9)' : 'rgba(18,50,54,.45)';
+      g.lineWidth = (mid ? 6 : 3.5) * view.s; g.lineCap = 'round'; g.setLineDash(mid ? [] : [8 * view.s, 8 * view.s]);
+      g.beginPath(); part.forEach(([x, y], i) => (i > 3 ? g.lineTo(sx(x), sy(y)) : g.moveTo(sx(x), sy(y)))); g.stroke(); g.setLineDash([]);
+      const [ex, ey] = part.at(-1), [bx, by] = part.at(-3), a = Math.atan2(sy(ey) - sy(by), sx(ex) - sx(bx)), r = (mid ? 16 : 11) * view.s;
+      g.beginPath(); g.moveTo(sx(ex) + Math.cos(a) * r, sy(ey) + Math.sin(a) * r);
+      g.lineTo(sx(ex) + Math.cos(a + 2.4) * r, sy(ey) + Math.sin(a + 2.4) * r); g.lineTo(sx(ex) + Math.cos(a - 2.4) * r, sy(ey) + Math.sin(a - 2.4) * r); g.fill();
     });
   }
   /** Açılışta örnek: hayalet parmak geri-aşağı çeker, hayalet top uçar. Çocuk dokununca biter. */
@@ -546,19 +552,10 @@
   function goalText() {
     const S = K.S, st = step(), name = nameOf(st.p) || nameOf(S.chosen) || '';
     if (flight) return t('goal.flight');
-    if (S.done) return t(S.mastery[R.LEVELS.at(-1).id] ? 'goal.mastered' : 'goal.done');
-    if (S.waitGo) return t('goal.go');
-    if (st.k === 'shoot') return t(S.sub === 'aim' ? (st.record === 'each' ? 'goal.aim' : 'goal.aimSeries') : S.sub === 'mark' ? 'goal.mark' : 'goal.tally', { name, n: st.n, i: S.shotsDone + 1 });
-    if (S.task.kind === 'field') return t(st.k === 'pages' ? 'goal.field.pages' : st.k === 'compare' ? 'goal.field.compare' : 'goal.field.limit');
-    if (st.k === 'compare') return t(st.mean ? 'goal.compareMean' : st.scaled ? 'goal.compareScaled' : 'goal.compare');
-    if (st.k === 'table') return t(`goal.table.${st.mode}`, { N: S.task.base });
-    if (st.k === 'pages') return t(st.target ? 'goal.rebuild' : 'goal.pages', { name: nameOf(st.p[0]), N: st.target });
-    if (st.review) return t(`goal.review.${st.k}`);
-    if (st.k === 'choose' && S.task.team > 1) return t('goal.line2', { i: S.team.length + 1 });
-    if (st.k === 'line' || st.k === 'choose') return t('goal.line');
-    if (st.k === 'play') return t('goal.play', { name: nameOf(S.chosen), i: Math.min(S.shotsDone + 1, st.n), n: st.n });
-    if (st.k === 'balance') return t(st.mode === 'add' ? 'goal.balanceAdd' : 'goal.balance', { t: fmt(st.target) });
-    return t(`goal.${st.k}`, { name, n: S.task.best ? R.row(S, S.task.best)?.shots?.length : 0 });
+    // anahtar kurallarda seçilir; böylece her durumun metni testle denetlenir
+    const vars = { name, n: st.n, i: st.k === 'choose' ? S.team.length + 1 : st.k === 'play' ? Math.min(S.shotsDone + 1, st.n) : S.shotsDone + 1, N: st.k === 'pages' ? st.target : S.task.base, t: st.target === undefined ? '' : fmt(st.target) };
+    if (st.k === 'limit') vars.n = S.task.best ? R.row(S, S.task.best)?.shots?.length : 0;
+    return t(R.goalKey(S), vars);
   }
 
   function powerStrip() {
@@ -823,6 +820,7 @@
     else if (show.type === 'stem') stemPlots(box, show);
     else if (show.type === 'rates') for (const r of show.table) { const line = el(box, 'div', '', 'line'); el(line, 'b', t(`s.cat.${r.c}`), 'cat'); el(line, 'span', t('rateRow', r)); }
     else if (show.type === 'freq') for (const r of show.table) { const line = el(box, 'div', '', 'line'); el(line, 'b', t(`s.cat.${r.c}`), 'cat'); if (show.hidden) tallyMarks(line, r.n); else el(line, 'span', String(r.n)); }
+    else if (show.type === 'beam') beam(box, show.values, show.pivot);
     else if (show.type === 'means') for (const p of show.order) { const line = who(box, p); el(line, 'span', R.row(K.S, p).series.join(' · '), 'serieslist'); }
     if (show.list) el(box, 'p', t('listLabel', { list: show.list.join(' · ') }), 'note');
   }

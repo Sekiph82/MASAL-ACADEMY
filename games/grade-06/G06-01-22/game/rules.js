@@ -502,7 +502,8 @@
   }
   /** Sonraki adım. Görevin son adımında sonuç ekranda kalır; yeni görev ancak "Devam" ile gelir. */
   function next(S, key, vars) {
-    if (key) say(S, key, 'ok', vars);
+    // yanlış bir kararın ardından ilerlense de ileti onay işaretiyle gösterilmez
+    if (key) say(S, key, /^why\.|^fb\.(chosenWide|lose\.again)$/.test(key) ? 'warn' : 'ok', vars);
     if (S.si + 1 < S.task.steps.length) { S.si += 1; resetStep(S); return; }
     S.waitGo = true;
   }
@@ -621,6 +622,22 @@
     return out;
   }
 
+  /** Ekrandaki yönerge metninin anahtarı. Uçuş sırasında görünüm kendi metnini yazar. */
+  function goalKey(S) {
+    if (S.done) return S.mastery[LEVELS.at(-1).id] ? 'goal.mastered' : 'goal.done';
+    if (S.waitGo) return 'goal.go';
+    const st = step(S);
+    if (st.k === 'shoot') return S.sub === 'aim' ? (st.record === 'each' ? 'goal.aim' : 'goal.aimSeries') : S.sub === 'mark' ? 'goal.mark' : 'goal.tally';
+    if (S.task.kind === 'field') return `goal.field.${st.k}`;
+    if (st.review) return `goal.review.${st.k}`;
+    if (st.k === 'compare') return st.mean ? 'goal.compareMean' : st.scaled ? 'goal.compareScaled' : 'goal.compare';
+    if (st.k === 'table') return `goal.table.${st.mode}`;
+    if (st.k === 'pages') return st.target ? 'goal.rebuild' : 'goal.pages';
+    if (st.k === 'choose' && S.task.team > 1) return 'goal.line2';
+    if (st.k === 'line' || st.k === 'choose') return 'goal.line';
+    if (st.k === 'balance') return st.mode === 'add' ? 'goal.balanceAdd' : 'goal.balance';
+    return `goal.${st.k}`;
+  }
   function hintKey(S) {
     const st = step(S), n = Math.max(1, Math.min(S.taskHint, 3));
     const k = st.k === 'shoot' ? (S.sub === 'aim' ? 'aim' : S.sub === 'mark' ? 'mark' : 'count')
@@ -929,7 +946,7 @@
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, season, PLAYERS, IDS, ANGLES, PULLS, COURT, BALL,
     simulate, fly, speedOf, fmt, lcm, nameOf,
-    level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
+    level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
     ORDER: LEVELS.map((l) => l.id),
     init(seed, t) {
       const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 2, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };

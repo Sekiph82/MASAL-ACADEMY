@@ -657,4 +657,40 @@ describe(`${ID} kuralları`, () => {
     expect([b.done, b.li, b.unlocked]).toEqual([false, 4, 4]);
     expect(R.upgrade(b)).toEqual(b);
   });
+
+  it('her bölümde erişilebilen her durumun yönergesi, ipucu ve ilerleten bir denetimi vardır (yanlış yollar dâhil)', () => {
+    const bad = new Set<string>(); const seen = new Set<string>();
+    const rnd = (() => { let x = 3; return () => (x = (x * 48271) % 2147483647) / 2147483647; })();
+    const check = (S: any) => {
+      const st = R.step(S), where = `L${S.li + 1} ${S.task.kind} ${st.k}${st.review ? ' review' : ''}${S.waitGo ? ' go' : ''}`;
+      seen.add(where);
+      if (!(R.goalKey(S) in tr)) bad.add(`${where}: ${R.goalKey(S)}`);
+      if (S.feedback && !(S.feedback.key in tr)) bad.add(`${where}: ${S.feedback.key}`);
+      if (!S.done && !S.waitGo && R.maxHint(S) && !(R.hintKey(S) in tr)) bad.add(`${where}: ${R.hintKey(S)}`);
+      if (!S.done) {
+        const moves = R.actions(S).filter((a: any) => a.id !== 'listen' && a.id !== 'hint');
+        if (!moves.length || ![...R.goodActions(S)].some((g: any) => moves.some((a: any) => a.id === g))) bad.add(`${where}: ilerleten denetim yok`);
+      }
+    };
+    for (let seed = 1; seed <= 60; seed++) for (let li = 0; li < R.LEVELS.length; li++) {
+      const S = goTo(seed, li);
+      for (let n = 0; n < 900 && S.li === li && !S.done; n++) {
+        check(S);
+        const all = R.actions(S).filter((a: any) => a.id !== 'listen');
+        R.apply(S, rnd() < 0.3 ? all[Math.floor(rnd() * all.length)] : good(S));
+      }
+    }
+    expect([...bad]).toEqual([]);
+    for (const n of [5, 6, 8, 9, 10]) expect([...seen].some((w) => w.startsWith(`L${n} `) && w.includes('who review')), `L${n} maçta yanlış seçim yolu`).toBe(true);
+  }, 180_000);
+
+  it('grafikten okunan her görev grafiği gösterir: her görsel türünün çizicisi vardır', () => {
+    const main = readFileSync(join(gamesDir, ID, 'game', 'main.js'), 'utf8');
+    const types = new Set<string>();
+    for (let seed = 1; seed <= 10; seed++) walk(seed, (S, st) => {
+      if (st.k === 'num' || st.k === 'who') expect(st.show, `${S.task.kind} verisiz soru`).toBeTruthy();
+      if (st.show && st.show !== 'books') types.add(st.show.type);
+    });
+    for (const type of types) expect(main, type).toContain(`show.type === '${type}'`);
+  });
 });
