@@ -22,6 +22,9 @@
  }
  $('mute').onclick=()=>mute(!muted);mute(params.has('mute'));
  $('settings').onclick=()=>$('sound').showModal();
+ // Oyun sitede form izni olmayan korumalı çerçevede açılır: pencere form göndererek değil, doğrudan kapanır. Dışına dokunmak da kapatır.
+ $('sound-close').onclick=()=>$('sound').close();
+ $('sound').onclick=(e)=>{if(e.target===$('sound')){const r=$('sound').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('sound').close();}};
  for(const bus of Object.keys(volumes))$(bus).oninput=()=>audio.setVolume(bus,+$(bus).value/100);
  $('center').onclick=()=>view?.center();
  function speak(){
