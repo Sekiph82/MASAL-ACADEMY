@@ -82,7 +82,7 @@
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_NEAR",
+        "E_SAME",
         "E_OTHER"
       ]
     },
@@ -188,8 +188,6 @@
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_OPPOSITE",
-        "E_NEAR",
         "E_OTHER"
       ]
     },

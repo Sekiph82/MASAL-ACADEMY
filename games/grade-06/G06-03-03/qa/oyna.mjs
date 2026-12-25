@@ -14,7 +14,7 @@ for (const [n, width, height] of views) {
   await p.evaluate(() => { const s = __GA__.snapshot(); for (const l of GAME_RULES.LEVELS) s.open[l.id] = true; __GA__.restore(s); });
   const count = await p.evaluate(() => GAME_RULES.LEVELS.length), halls = arg('halls')?.split(',').map((x) => +x - 1) ?? [...Array(count).keys()];
   const st = () => p.evaluate(() => { const s = __GA__.state(), m = __KE__.sim(), R = GAME_RULES, legal = R.actions(s).map((a) => a.id);
-    return { step: s.step, li: s.li, li0: s.li0, ti: s.ti, stage: s.stage, cargo: s.cargo?.w || null, note: !!s.note, review: !!s.review, good: R.expected(s), wrong: (() => { const bad = (x) => R.actions(x).map((a) => a.id).filter((id) => R.tags(x, { id }).some((t) => t.endsWith('violate'))), now = bad(s); if (now.length || s.step !== 'maze' || s.cargo) return now;
+    return { step: s.step, li: s.li, li0: s.li0, ti: s.ti, stage: s.stage, proof: !!s.proof, cargo: s.cargo?.w || null, note: !!s.note, review: !!s.review, good: R.expected(s), wrong: (() => { const bad = (x) => R.actions(x).map((a) => a.id).filter((id) => R.tags(x, { id }).some((t) => t.endsWith('violate'))), now = bad(s); if (now.length || s.step !== 'maze' || s.cargo) return now;
       // Taşıma işlerinde yanlış hedefte verilir: önce yanlış bir sözcük alınır.
       return legal.filter((id) => { if (!id.startsWith('word-') || id === R.expected(s)) return false; const c = JSON.parse(JSON.stringify(s)); R.apply(c, { id }); return !!c.cargo && bad(c).length > 0; }); })(), moving: m.moving || !!m.waiting, face: m.facing && m.facing.kind + '-' + m.facing.i }; });
   const shot = (k) => p.screenshot({ path: `${out}/${n}-${k}.png` });
@@ -65,7 +65,7 @@ for (const [n, width, height] of views) {
       }
       const ok = await does(s.good, s.cargo && !shots.has('tasi') ? (shots.add('tasi'), `${String(i + 1).padStart(2, '0')}-tasi`) : null);
       const a = await st();
-      if (a.ti !== s.ti || a.stage !== s.stage) await once(`dogru${a.ti > s.ti ? '' : '-yarim'}`, 450);
+      if (a.ti !== s.ti || a.stage !== s.stage || !!a.proof !== !!s.proof) await once(`dogru${a.ti > s.ti ? '' : '-yarim'}`, 450);
       else if (a.cargo && !s.cargo) await once('agzinda', 500);
       else if (!ok || (a.step === s.step && !a.face)) { await p.waitForTimeout(500); }
     }

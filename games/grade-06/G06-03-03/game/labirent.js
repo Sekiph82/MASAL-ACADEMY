@@ -135,8 +135,10 @@
     }
     const heroTile = () => ({ x: tile(hero.x), y: tile(hero.y) });
     const awakeBlots = () => (sim.stun > 0 ? [] : ghosts.filter((g) => g.state === 'out'));
+    // Yol iki kez açılmadıysa lekeler mürekkep dökemez ve yolu kesemez: varamama kalmaz.
+    const calm = () => sim.scatter > 0 && sim.trip?.more >= 2;
     function danger(r) {
-      const bad = new Set();
+      const bad = new Set(); if (calm()) return bad;
       for (const g of awakeBlots()) { const x = tile(g.x), y = tile(g.y); for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (Math.abs(dx) + Math.abs(dy) <= r) bad.add(k(x + dx, y + dy)); }
       return bad;
     }
@@ -276,7 +278,7 @@
     // Bir sözcüğe gidiş uzarsa (saklanmakla 2,5 sn, toplam 6 sn) lekeler bir süre uzağa dolaşır: uyanık ve tehlikeli kalırlar ama yol açılır.
     function tooLong(ms, hid) {
       const p0 = sim.trip; if (!p0 || sim.stun > 0 || sim.scatter > 0) return; p0.all += ms; if (hid) p0.hid += ms;
-      if (p0.hid >= (p0.more ? 1000 : 2500) || p0.all >= 6000) { const more = p0.more || 0; sim.trip = { hid: 0, all: 0, more: more + 1 }; sim.scatter = 6000 + more * 4000; // yol yine açılmazsa daha uzun uzaklaşırlar
+      if (p0.hid >= (p0.more ? 600 : 1200) || p0.all >= 4000) { const more = p0.more || 0; sim.trip = { hid: 0, all: 0, more: more + 1 }; sim.scatter = 7000 + more * 5000; // yol yine açılmazsa daha uzun uzaklaşırlar
         const p = heroTile(), w = sim.want || p, far = (c) => Math.min(Math.abs(c.x - p.x) + Math.abs(c.y - p.y), Math.abs(c.x - w.x) + Math.abs(c.y - w.y));
         const nodes = []; for (let y = 1; y < H; y += 2) for (let x = 1; x < W; x += 2) if (walk(x, y)) nodes.push({ x, y }); nodes.sort((a, b) => far(b) - far(a)); ghosts.forEach((g, i) => { g.away = nodes[i % 2]; g.rest = 0; }); }
     }
@@ -309,7 +311,7 @@
       if (sim.stun <= 0) for (const g of ghosts) moveGhost(g, dt, base);
       for (const g of sim.flyers) moveGhost(g, dt, base);
       const near = (g, d) => Math.hypot(g.x - hero.x, g.y - hero.y) < d;
-      if (sim.stun <= 0 && sim.grace <= 0) { const g = ghosts.find((q) => q.state === 'out' && near(q, 11)); if (g) { sim.caught++; sim.tries++; emit('caught', { i: g.i, x: hero.x, y: hero.y }); return reset(); } }
+      if (sim.stun <= 0 && sim.grace <= 0 && !calm()) { const g = ghosts.find((q) => q.state === 'out' && near(q, 11)); if (g) { sim.caught++; sim.tries++; emit('caught', { i: g.i, x: hero.x, y: hero.y }); return reset(); } }
       const f = sim.flyers.find((q) => !q.tried && !q.joined && q.pass <= sim.elapsed && near(q, 15));
       if (f) { const dx = f.x - hero.x, dy = f.y - hero.y; sim.prey = null; return face({ kind: 'fly', i: f.i, dir: Math.abs(dx) + Math.abs(dy) < 3 ? hero.dir : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up' }); }
       // Kovalanan dost seçildiyse yol her adımda ona göre yenilenir; saklanırken köşe değişmez.
@@ -329,13 +331,13 @@
     }
     function reset() { hero.x = mid(M.desk.x); hero.y = mid(M.desk.y); hero.dir = hero.next = 'right'; halt(); sim.facing = null; sim.prey = null; sim.scatter = 0; sim.grace = 1500; sim.trail = []; sim.puddles = []; ghosts.forEach(home); }
     // Fener: dört dost (Sayfa, Işıltı, Turna, Tüy) birbirinden ve öğrenciden uzak dört köşeden havalanır, her biri bir sözcük taşır. Lekeler oldukları yerde, uyanık kalır.
-    function startFlip() {
+    function startFlip(n = 4) {
       const p = heroTile(), spots = [];
       const cells = []; for (let y = 1; y < H; y += 2) for (let x = 1; x < W; x += 2) if (walk(x, y)) cells.push({ x, y });
       const D = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) * 1.6;
-      while (spots.length < 4) spots.push(cells.filter((c) => D(c, p) >= 5).sort((a, b) => Math.min(...spots.map((s) => D(b, s)), D(b, p) + 1) - Math.min(...spots.map((s) => D(a, s)), D(a, p) + 1))[0]);
+      while (spots.length < n) spots.push(cells.filter((c) => D(c, p) >= 5).sort((a, b) => Math.min(...spots.map((s) => D(b, s)), D(b, p) + 1) - Math.min(...spots.map((s) => D(a, s)), D(a, p) + 1))[0]);
       sim.flip = true; sim.lens = null; sim.facing = null; halt();
-      sim.flyers = spots.map((c, i) => ({ i, name: FRIENDS[i], fly: true, x: mid(c.x), y: mid(c.y), state: 'out', last: '', tried: false, pass: 0, dir: PRIORITY.find((d) => walk(c.x + VEC[d].x, c.y + VEC[d].y)) }));
+      sim.flyers = spots.map((c, i) => ({ i, name: FRIENDS[i % FRIENDS.length], fly: true, x: mid(c.x), y: mid(c.y), state: 'out', last: '', tried: false, pass: 0, dir: PRIORITY.find((d) => walk(c.x + VEC[d].x, c.y + VEC[d].y)) }));
     }
     function endFlip() { sim.flip = false; sim.facing = null; sim.prey = null; sim.route = null; sim.flyers = []; }
     function chase(i) { if (sim.facing?.kind === 'fly' && sim.facing.i === i) return bite(); const g = sim.flyers[i], ok = travel({ x: tile(g.x), y: tile(g.y) }, sim.prey === i); if (ok) sim.prey = i; return ok; }

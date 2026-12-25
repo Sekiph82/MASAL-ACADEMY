@@ -132,3 +132,9 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 }
 @media (orientation: portrait) { #card { left: 50%; width: 92vw; } #app { grid: "sign" auto "world" minmax(0,1fr) "band" auto "side" 250px / minmax(0,1fr); } #side { flex-direction: row; } #tools { flex-direction: column; } #pad { width: 250px; } .word { font-size: 18px; min-width: 60px; padding: 0 5px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; } #ribbon.show { animation: none !important; opacity: 1; visibility: visible; } }
+
+/* Karanlık salonda İpucu: süs kitaplarına benzemesin diye yuvarlak soru düğmesi. */
+.owl.ask b { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto; border-radius: 50%; border: 3px solid #fff; background: #ffd45c; color: #2a1c05; font-size: 28px; line-height: 1; }
+
+/* Kısa ekranda kapanış kartı: kapak resmi kartı yukarı taşırıyordu; yazı ve düğmeler tam görünsün. */
+@media (max-height: 700px) and (orientation: landscape) { #card.done img.cover { display: none; } }

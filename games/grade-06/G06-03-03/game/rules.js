@@ -10,7 +10,7 @@
   const INDEX = Object.fromEntries(LEVELS.map((l, i) => [l.id, i]));
   // Eski (beş salonlu) kayıtların sırası.
   const OLD = ['L01', 'L02', 'L03', 'L04', 'L05'].map((k) => 'G06-03-03-' + k);
-  const MODE = { syn: 'eat', ant: 'fly', patch: 'patch', pair: 'pair', gate: 'gate', twin: 'twin', owl: 'owl', gap: 'gap', repeat: 'repeat', fix: 'fix', letter: 'letter' };
+  const MODE = { syn: 'eat', ant: 'fly', patch: 'patch', pair: 'pair', gate: 'gate', twin: 'twin', owl: 'owl', gap: 'gap', repeat: 'pair', fix: 'fix', letter: 'letter' };
   const EXAM = new Set(['L19', 'L20']); // düz sınav sayfaları
   const DOORS = ['es', 'zit', 'ilgili'];
   const poolOf = (key) => TASKS.filter((t) => t.hall === key);
@@ -95,14 +95,6 @@
 
   // --- koridora nesne dağıt
   const vw = (w) => ({ w, t: 'word', k: w });
-  const hallWords = (s) => {
-    const lv = level(s), ids = [...s.tasks, ...poolOf(lv.key).map((t) => t.id)], out = [];
-    for (const id of ids) { const it = itemOf(TASK[id]); for (const k of ['syn', 'ant', 'near', 'sense']) if (typeof it[k] === 'string') out.push(it[k]); }
-    if (out.length < 8) for (const it of Object.values(ITEMS)) for (const k of ['syn', 'ant', 'near']) if (typeof it[k] === 'string') out.push(it[k]);
-    return [...new Set(out)];
-  };
-  // Aynı sözcüğün başka cümledeki eşi, burada ikinci doğru gibi durmasın.
-  const risky = (t, w) => !!t.not?.includes(w) || w === t.t || Object.values(ITEMS).some((x) => x.t === t.t && x.syn === w && t.syn !== w);
   // Yuvalar birbirinden olabildiğince uzak seçilir: levhalar üst üste binmez. Yerinde duran nesne yerini korur.
   function seat(s, list, R) {
     const slots = MAPS[level(s).map].slots, old = new Map(s.board.filter((b) => !b.held).map((b) => [b.t + ':' + b.k, b.slot])), used = [];
@@ -121,18 +113,18 @@
     s.seen[t.id] = (s.seen[t.id] || 0) + 1;
     if (t.mode === 'exam') s.order = R.shuffle(t.choices.map((_, i) => i));
     if (lv.mech === 'mektup' || lv.mech === 'cift') for (const id of s.tasks) s.seen[id] ||= 1;
-    s.tried = []; s.note = null; s.cargo = null; s.stage = 0; s.filled = [];
-    const words = hallWords(s);
+    s.tried = []; s.note = null; s.cargo = null; s.stage = 0; s.filled = []; s.proof = false;
+    // Çeldiriciler göreve özeldir (item.lure): aynı sözcük türünde, cümleye dilce uyan, anlamca yanlış sözcükler.
     if (t.mode === 'fly') {
       s.board = [];
       if (lv.mech === 'tren') {
         if (s.labels.length && s.step === 'ant') return; // dostlar aynı uçuşta kalır
-        const ants = s.tasks.map((id) => view(id).right), t0 = view(s.tasks[0]);
-        const extra = [t0.near, ...R.shuffle(words)].filter((w) => w && !ants.includes(w) && !s.tasks.some((id) => view(id).syn === w));
-        s.labels = R.shuffle([...ants, ...extra].slice(0, 4));
+        // Üç doğru ve her cümlenin "aynı anlam" tuzağı: son tabelada da eleyerek bulunmaz.
+        const chain = s.tasks.map(view);
+        s.labels = R.shuffle([...new Set([...chain.map((x) => x.right), ...chain.map((x) => x.syn)])].slice(0, 6));
       } else {
-        const must = [t.right, t.sense, t.syn, t.near].filter(Boolean), extra = R.shuffle(words.filter((w) => !must.includes(w) && !risky(t, w)));
-        s.labels = R.shuffle([...must, ...extra].slice(0, 4));
+        const must = [t.right, t.sense, t.syn, t.near].filter(Boolean);
+        s.labels = R.shuffle([...new Set([...must, ...R.shuffle(t.lure || [])])].slice(0, 4));
       }
       s.step = 'lens'; return;
     }
@@ -140,30 +132,28 @@
     if (t.mode === 'exam') { s.board = []; s.review = null; s.step = 'page'; return; }
     let list = [];
     if (t.mode === 'eat') {
-      const must = [t.right, t.ant, t.near, t.sense].filter(Boolean), keep = s.board.filter((b) => b.t === 'word' && !s.eaten.includes(b.w) && !must.includes(b.w) && !risky(t, b.w));
-      const pool = [...must, ...keep.map((b) => b.w), ...R.shuffle(words.filter((w) => !must.includes(w) && !s.eaten.includes(w) && !risky(t, w)))];
-      list = [...new Set(pool)].slice(0, lv.words).map(vw);
+      const must = [t.right, t.ant, t.near, t.sense].filter(Boolean);
+      list = [...new Set([...must, ...R.shuffle(t.lure || [])])].slice(0, lv.words).map(vw);
     } else if (t.mode === 'pair') {
       const all = lv.mech === 'cift' ? s.tasks.slice(s.ti).map(view) : [t];
       list = all.flatMap((x) => [vw(x.a), vw(x.b)]);
       const lone = R.shuffle(all.flatMap((x) => x.lone || [])).filter((w, i, a) => a.indexOf(w) === i);
-      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : 4) - list.length)).map(vw));
+      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : t.text ? 5 : 4) - list.length)).map(vw));
     } else if (t.mode === 'patch') {
       list = R.shuffle([0, 1]).map((v, i) => ({ w: `${i + 1}. yama: ${t.versions[v].patch}`, t: 'patch', k: 'p' + i, v }));
       s.order = list.map((o) => o.v);
     } else if (t.mode === 'gate') {
       list = [{ w: `${t.a} · ${t.b}`, t: 'bundle', k: 'bundle' }, ...DOORS.map((d) => ({ w: d, t: 'door', k: d, fixed: true }))];
     } else if (t.mode === 'twin') {
-      list = [...t.sentences.map((_, i) => ({ w: 'Masa ' + (i + 1), t: 'table', k: 'm' + i, v: i, fixed: true })), ...t.words.map(vw)];
+      list = [...t.sentences.map((_, i) => ({ w: 'Masa ' + (i + 1), t: 'table', k: 'm' + i, v: i, rel: t.sentences[i].rel, fixed: true })), ...t.words.map(vw)];
     } else if (t.mode === 'owl') {
       const others = R.shuffle(poolOf('L11').map((x) => itemOf(x)).filter((it) => it.right && it.right !== t.right && it.s !== t.s).map((it) => it.right)).slice(0, 2);
       list = [{ w: t.owl, t: 'owl', k: 'owl', fixed: true }, ...[t.right, ...t.wrong.map((x) => x.w).filter((w) => w !== t.owl), ...others].map(vw)];
-    } else if (t.mode === 'gap' || t.mode === 'repeat') {
-      list = [{ w: t.mode === 'repeat' ? 'Defter' : 'Sayfa', t: t.mode === 'repeat' ? 'book' : 'page', k: 'page', fixed: true }, ...[t.right, ...t.wrong.map((x) => x.w)].map(vw)];
+    } else if (t.mode === 'gap') {
+      list = [{ w: 'Sayfa', t: 'page', k: 'page', fixed: true }, ...[t.right, ...t.wrong.map((x) => x.w)].map(vw)];
     } else if (t.mode === 'fix') {
-      // Metinden üç masum sözcük ve anlamı bozan sözcük.
-      const others = R.shuffle([...new Set(t.text.match(/\p{L}+/gu))].filter((w) => w.length > 4 && w !== t.broken && !t.broken.includes(w))).slice(0, 3);
-      list = [t.broken, ...others].map(vw);
+      // Anlamı bozan sözcük ve metinden elle seçilmiş üç şüpheli.
+      list = [t.broken, ...t.others].map(vw);
     } else if (t.mode === 'letter') {
       const all = s.tasks.map((id) => TASK[id]);
       list = [...all.map((x) => x.right), ...t.wrong.map((x) => x.w)].map(vw);
@@ -247,7 +237,7 @@
     if (t.mode === 'eat') return word(t, o.w);
     if (t.mode === 'letter') return s.tasks.some((id, k) => k >= s.ti && TASK[id].right === o.w) ? '' : wrongOf(t, o.w);
     if (t.mode === 'patch' && s.stage === 0) return o.v === t.bad ? '' : 'E_PATCH';
-    if (t.mode === 'fix' && s.stage === 0) return o.w === t.broken ? '' : 'E_OTHER';
+    if (t.mode === 'fix' && s.stage === 0) return o.w === (s.proof ? t.clue.ok : t.broken) ? '' : 'E_OTHER';
     if (o.t === 'word') return null; // sözcüğü ağza almak yargı değildir; yargı bırakınca verilir
     if (t.mode === 'pair') return null;
     const c = s.cargo; if (!c) return null;
@@ -322,7 +312,13 @@
     if ((t.mode === 'patch' || t.mode === 'fix') && s.stage === 0) {
       const err = judge(s, id); attempt(s, err, o.w);
       if (err) { s.tried.push(o.k); s.note = { task: t.id, w: o.w, err, v: o.v }; return miss(s, err); }
-      s.praise = { task: t.id, w: o.w, part: true }; return stage2(s, o.slot);
+      s.praise = { task: t.id, w: o.w, part: true, proof: s.proof };
+      // Düzeltme gecesi: bozan sözcük bulununca önce onu ele veren sözler kanıt olarak gösterilir.
+      if (t.mode === 'fix' && !s.proof) {
+        s.proof = true; s.tried = []; s.board = [];
+        s.board = seat(s, [t.clue.ok, ...t.clue.no].map(vw), rng(s.seed, s.li + 53, ++s.deal)); return;
+      }
+      return stage2(s, o.slot);
     }
     if (t.mode === 'pair') {
       if (!s.cargo) { o.held = true; s.cargo = { w: o.w, k: o.k }; return; }
@@ -381,7 +377,8 @@
     }
     s.completed[lv.id] = { first: s.firstRight, base: n }; delete s.skipped[lv.id];
     if (star) s.star[lv.id] = true;
-    if (indep && star) s.mastered[lv.id] = true;
+    // Mektup yolunda ustalık iki ayrı gelişte hatasız bitirmeyi ister: tek turda şansla ustalık olmaz.
+    if (indep && star) { s.clean = s.clean || {}; s.clean[lv.id] = (s.clean[lv.id] || 0) + 1; if (lv.mech !== 'mektup' || s.clean[lv.id] >= 2) s.mastered[lv.id] = true; }
     // Üçüncü başarısız bitirişte yol açılır (yarıda baştan başlatmak sayılmaz): kimse kilitli kalmaz; yıldız yine hatasız bağımsız çözüm ister.
     if (!pass) s.fails[lv.id] = (s.fails[lv.id] || 0) + 1;
     const through = pass || s.fails[lv.id] >= 3;
@@ -465,7 +462,7 @@
         return at((b) => b.w === (other ? other.find((w) => w !== s.cargo.w) : t.b));
       }
       case 'patch': return s.stage === 0 ? at((b) => b.v === t.bad) : carry(t.right, (b) => b.t === 'hole');
-      case 'fix': return s.stage === 0 ? at((b) => b.w === t.broken) : carry(t.right, (b) => b.t === 'hole');
+      case 'fix': return s.stage === 0 ? at((b) => b.w === (s.proof ? t.clue.ok : t.broken)) : carry(t.right, (b) => b.t === 'hole');
       case 'gate': return s.cargo ? at((b) => b.k === t.right) : at((b) => b.t === 'bundle');
       case 'twin': { const v = t.sentences.findIndex((_, i) => !s.filled.includes(i)); return carry(t.sentences[v].word, (b) => b.v === v && b.t === 'table'); }
       default: return carry(t.right, (b) => b.t === 'owl' || b.t === 'page' || b.t === 'book');

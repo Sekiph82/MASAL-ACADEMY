@@ -32,7 +32,7 @@
       o.head = sc.add.image(0, 0, 'head-calm').setDepth(21);
       o.blots = window.KE_MAZE.BLOTS.map((b) => ({ s: sc.add.image(0, 0, 'dot').setTint(0x02040c).setAlpha(0.4).setDepth(9), g: sc.add.image(0, 0, b.name).setDepth(15), rim: sc.add.image(0, 0, b.name).setDepth(14.5).setTint(0xff5136).setTintMode(Phaser.TintModes.FILL), glow: sc.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(0xff3b2e).setAlpha(0.62).setDepth(5.5).setVisible(false) }));
       o.clock = sc.add.graphics().setDepth(17);
-      o.flyers = [0, 1, 2, 3].map(() => ({ g: sc.add.image(0, 0, 'sayfa-1').setDepth(16).setVisible(false), glow: sc.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(0xffe9a0).setAlpha(0.42).setDepth(5.6).setVisible(false) }));
+      o.flyers = [0, 1, 2, 3, 4, 5].map(() => ({ g: sc.add.image(0, 0, 'sayfa-1').setDepth(16).setVisible(false), glow: sc.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(0xffe9a0).setAlpha(0.42).setDepth(5.6).setVisible(false) }));
       o.bits = sc.add.particles(0, 0, 'page', { speed: { min: 40, max: 260 }, angle: { min: 0, max: 360 }, rotate: { min: 0, max: 360 }, scale: { start: 0.55, end: 0.05 }, lifespan: 750, gravityY: 220, emitting: false }).setDepth(30);
       o.sparks = sc.add.particles(0, 0, 'dot', { speed: { min: 20, max: 170 }, scale: { start: 0.34, end: 0 }, lifespan: 520, tint: 0xffd96b, blendMode: 'ADD', emitting: false }).setDepth(31);
       o.ink = sc.add.particles(0, 0, 'dot', { speed: { min: 40, max: 320 }, scale: { start: 0.8, end: 0.05 }, lifespan: 700, gravityY: 420, tint: 0x24407e, emitting: false }).setDepth(30);

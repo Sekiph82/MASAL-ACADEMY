@@ -257,7 +257,7 @@ describe('Kelime Eşleştirme: inceleme düzeltmeleri', () => {
     const sim = Z.create({ map: R.level(s).map, blots: R.level(s).blots, seed: s.seed + s.li }); const legs: number[] = []; let dealt = '', taps = 0, caught = 0, repeat = 0, last = '';
     while (s.step !== 'end' && taps < 120) {
       const key = `${s.deal}:${s.step}:${s.stage}:${s.board.map((b: any) => b.k + !!b.held).join()}`;
-      if (key !== dealt) { dealt = key; sim.halt(); sim.facing = null; if (s.step === 'ant') { if (!sim.flip) { sim.setWords([]); sim.startFlip(); } } else { if (sim.flip) sim.endFlip(); sim.lens = null; sim.setWords(s.step === 'maze' ? s.board.map((b: any, i: number) => ({ i, w: b.w, slot: b.slot, fixed: b.fixed })) : []); if (s.step === 'lens') sim.placeLens(); } }
+      if (key !== dealt) { dealt = key; sim.halt(); sim.facing = null; if (s.step === 'ant') { if (!sim.flip) { sim.setWords([]); sim.startFlip(s.labels.length); } } else { if (sim.flip) sim.endFlip(); sim.lens = null; sim.setWords(s.step === 'maze' ? s.board.map((b: any, i: number) => ({ i, w: b.w, slot: b.slot, fixed: b.fixed })) : []); if (s.step === 'lens') sim.placeLens(); } }
       if (s.step === 'maze') for (const w of sim.words) w.on = !s.board[w.i].held && !s.tried.includes(s.board[w.i].k);
       const good = R.expected(s), n = Number(good.split('-')[1]); taps++; repeat = key + good === last ? repeat + 1 : 1; last = key + good; expect(repeat, `aynı hedef için dokunuş (${R.level(s).id}, tohum ${seed}, ${good})`).toBeLessThanOrEqual(8);
       if (good === 'lens') sim.travel(sim.lens); else if (s.step === 'maze') sim.travel(sim.words.find((w: any) => w.i === n)); else { if (sim.facing && sim.facing.i !== n) sim.shove(); sim.chase(n); }
@@ -306,5 +306,22 @@ describe('Kelime Eşleştirme: inceleme düzeltmeleri', () => {
   it('yıldız lambası dolunca mürekkep kurur, cevaba dokunmaz; gizli raf yalnız yol ekler', () => {
     const sim = Z.create({ map: 0, words: [], blots: 0, seed: 1 }); sim.charge = Z.LAMP - 1; sim.press('right'); for (let i = 0; i < 300 && !sim.lamps; i++) sim.update(16); expect(sim.lamps).toBe(1); expect(sim.stun).toBeGreaterThan(0); expect(sim.words).toEqual([]);
     for (let m = 0; m < Z.MAPS.length; m++) { const a = Z.create({ map: m }), before = a.total, q = a.openShelf(); expect(q).toBeTruthy(); expect(a.walk(q.x, q.y)).toBe(true); expect(a.total).toBe(before + 1); expect(a.openShelf()).toBeNull(); expect(Z.create({ map: m }).walk(q.x, q.y)).toBe(false); const p = a.perch(); expect(a.walk(p.x, p.y)).toBe(false); }
+  });
+});
+
+describe('Kelime Eşleştirme: ikinci inceleme düzeltmeleri', () => {
+  const li = (key: string) => R.LEVELS.findIndex((l: any) => l.key === key);
+  it('eş/zıt maddelerinin göreve özel çeldiricileri var; hiçbiri doğru cevapla ya da hedefle aynı değil', () => {
+    for (const t of C.TASKS.filter((x: any) => (x.kind === 'syn' || x.kind === 'ant') && x.hall !== 'L19' && x.hall !== 'L20')) {
+      const it = C.ITEMS[t.item]; expect(it.lure?.length, t.id).toBeGreaterThanOrEqual(3);
+      for (const w of it.lure) expect([it.t, it.syn, it.ant, ...(it.not || [])], `${t.id} ${w}`).not.toContain(w);
+    }
+    expect(C.ITEMS.sade.lure).not.toContain('basit');
+  });
+  it('Mektup yolu ustalığı tek gelişte verilmez; ikinci hatasız gelişte verilir', () => {
+    const i = li('L16'), id = R.LEVELS[i].id, s = at(i, 5);
+    const play = () => { for (let n = 0; n < 40 && s.step !== 'end'; n++) step(s, R.expected(s)); };
+    play(); expect(s.star[id]).toBe(true); expect(s.mastered[id]).toBeFalsy();
+    const again = at(i, 5); again.clean = { [id]: 1 }; for (let n = 0; n < 40 && again.step !== 'end'; n++) step(again, R.expected(again)); expect(again.mastered[id]).toBe(true);
   });
 });
