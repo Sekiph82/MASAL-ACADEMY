@@ -88,12 +88,11 @@ describe('yanlış kararlar', () => {
   });
   const shelve = (S: any, i: number) => { act(S, `item-${i}`); if (ids(S).includes('guess-il')) act(S, 'guess-il'); const [a, b] = R.KINDS[S.items[i].k].main; act(S, `probe-${a}`); act(S, `probe-${b}`); act(S, FACT[S.items[i].k] ? 'shelf-il' : 'shelf-ya'); };
   const put = (S: any, i: number, g: number) => { if (S.sel !== i) act(S, `item-${i}`); act(S, `gap-${g}`); };
-  it('boşluğa yalıtkan E_OPEN, ayırıcıya iletken E_LEAK, saf su yalnız açıklama', () => {
+  it('boşluğa yalıtkan E_OPEN, ayırıcıya iletken E_LEAK, saf su ölçüme göre kabul edilir', () => {
     const S = bench('L03', ['bakir', 'cam', 'folyo', 'saf']); for (const i of [0, 1, 2, 3]) shelve(S, i);
     put(S, 1, 0); put(S, 0, 1); act(S, 'switch'); expect(S.fb.err).toBe('E_OPEN'); expect(S.paths[0].lit).toBe(false);
     act(S, 'gap-0'); put(S, 2, 0); act(S, 'switch'); expect(S.fb.err).toBe('E_LEAK');
-    act(S, 'gap-1'); put(S, 3, 1); act(S, 'switch'); expect(S.fb.err).toBe('WET'); expect(S.events.some((e: any) => e.type === 'attempt')).toBe(false);
-    act(S, 'gap-1'); put(S, 1, 1); act(S, 'switch'); expect(S.paths[0].lit).toBe(true);
+    act(S, 'gap-1'); put(S, 3, 1); act(S, 'switch'); expect(S.fb.ok, 'saf su iletmedi: ayırıcı olarak kabul edilir').toBe(true); expect(S.paths[0].lit).toBe(true);
   });
   it('ipucuyla çözüm bağımsız sayılmaz', () => {
     const S = at('L03'); act(S, 'start'); act(S, 'lantern-0'); act(S, 'hint'); let done: any; for (let n = 0; n < 200 && !done; n++) done = act(S, R.expected(S)).find((e: any) => e.type === 'level_completed');
@@ -111,8 +110,11 @@ describe('inceleme 2026-12-24: açık ve kapalı yol', () => {
   });
   it('kritik 2: metin ve şema açık yolda akım göstermez', () => {
     expect(tr['err.E_OPEN']).toMatch(/hiçbir yerinde elektrik akmıyor/); expect(tr['err.E_OPEN']).not.toMatch(/durdu/);
-    const flows = main.split('\n').filter((l) => /class="flow/.test(l)); expect(flows).toHaveLength(2); // kaçak yol ve yanan ölçüm; kutu ölçümü aynı tezgâh satırından geçer
-    expect(flows.every((l) => /^\s*if \((err === 'E_LEAK'|r && r\.lit)\)/.test(l)), flows.join('\n')).toBe(true);
+    // Akan tane yalnız akım varken çizilir: kaçak yol, lambası yanan (ama kılıfı yüzünden reddedilen) asa ve yanan ölçüm (parça ve kutu).
+    const flows = main.split('\n').filter((l) => /class="flow/.test(l)); expect(flows).toHaveLength(4);
+    expect(flows.filter((l) => /^\s*if \((err === 'E_LEAK'|tool && glow)\)/.test(l))).toHaveLength(2);
+    expect(main).toMatch(/const glow = p\.lit \|\| \(seen === 'E_GRIP' && R\.lampOn\(S, p\)\);/);
+    expect(main).toMatch(/if \(r && r\.lit\) \{[\s\S]{0,120}body \+= crate \? `<path class="flow"/);
   });
   it('kritik 2: fenerde ve kule kablosunda açık yolda hiç ışık tanesi çizilmez; son dalga dokunmadan kazanılmaz', () => {
     const out = execFileSync(process.execPath, [join(dir, 'qa/dovus.cjs'), 'test'], { encoding: 'utf8' }), r = JSON.parse(out.split('SONUC ')[1]);
@@ -301,7 +303,10 @@ describe('yeni hata kodları: her biri kendi nedeni ve tekrar bölümüyle', () 
     const it0 = S.items[0], grip = R.gripOf(it0), other = R.KINDS[it0.k].pts.map((_: any, i: number) => i).filter((i: number) => !grip.includes(i));
     act(S, `probe-${other[0]}`); act(S, `probe-${other[1]}`); expect(S.fb.err).toBe('E_PART'); expect(S.reading).toBeNull();
     act(S, `probe-${grip[0]}`); act(S, `probe-${grip[1]}`); expect(S.fb.ok).toBe(true); expect(ids(S)).toContain('guess-il');
-    for (let seed = 1; seed <= 30; seed++) { const s = at('L10', seed); expect(s.items.filter((x: any) => R.closesIt(x))).toHaveLength(2); }
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = at('L10', seed), ks = [...new Set(s.items.map((x: any) => x.k))]; expect(ks).toHaveLength(3);
+      for (const k of ks) expect(s.items.filter((x: any) => x.k === k).map((x: any) => R.closesIt(x)).sort(), 'aynı eşya iki cevap verir').toEqual([false, true]);
+    }
   });
   it('manifest her yeni kodu kendi bölümüne döndürür', () => {
     for (const [code, l] of Object.entries(R.ERROR_TO_LEVEL)) expect(manifest.errorToLevel[code]).toBe(l);
@@ -318,8 +323,9 @@ it('tekrar gelişte yeni bölümlerde de eşya ya da düzen değişir', () => {
 });
 
 it('ekrandaki her nesne, parça, hata ve öykü metni tr.json içinde', () => {
-  const need = ['err.E_NOTEST', 'err.E_PART', 'err.E_PLAN', 'err.E_OPEN', 'err.E_LEAK', 'err.WET', 'err.E_FAULT', 'err.E_WET_bez', 'err.E_WET_islakBez', 'err.E_GRIP', 'err.E_LEFT', 'err.E_PAIR.untested', 'err.E_PAIR.unlit', 'err.READ_il', 'err.READ_ya', 'err.SKIN', 'skin.kalem', 'skin.kablo', 'guess.hit', 'guess.miss', 'say.guess', 'say.idle', 'ui.noFlow'];
+  const need = ['err.E_NOTEST', 'err.E_PART', 'err.E_PLAN', 'err.E_OPEN', 'err.E_LEAK', 'err.E_FAULT', 'err.E_WET_bez', 'err.E_WET_islakBez', 'err.E_GRIP', 'err.E_LEFT', 'err.E_PAIR.untested', 'err.E_PAIR.unlit', 'err.READ_il', 'err.READ_ya', 'err.SKIN', 'guess.hit', 'guess.miss', 'say.guess', 'say.idle', 'ui.noFlow'];
   for (const [k, v] of Object.entries<any>(R.KINDS)) { need.push(`item.${v.look || k}`); if (v.look || v.shell && ['kalem', 'kablo', 'tuzlu', 'saf'].includes(k)) need.push(`fact.${k}`); for (const p of v.pts) need.push(`part.${p[2]}`); }
+  for (const k of R.MIXED) for (const p of R.KINDS[k].pts) need.push(`as.${k}.${p[2]}`, `spot.${k}.${p[2]}`);
   for (const l of R.LEVELS) { const i = l.id.slice(-3); need.push(`story.${i}.t`, `story.${i}.b`, `end.${i}`, `say.fight.${i}`); }
   for (const c of Object.keys(R.CLAIMS)) need.push(`claim.${c}`, `ok.claim.${c}`);
   expect(need.filter((k) => !(k in tr))).toEqual([]);
@@ -328,4 +334,22 @@ it('ekrandaki her nesne, parça, hata ve öykü metni tr.json içinde', () => {
 it('yağmur bölümü ıslak elle prize dokunulmayacağını söyler; kuşkulu eşyalar yok', () => {
   expect(tr['end.L06']).toMatch(/Islak elle prize ve elektrikli alete asla dokunma/);
   for (const [k, v] of Object.entries<string>(tr)) expect(v, k).not.toMatch(/limon|ıslak (tahta|odun)/i);
+});
+
+describe('pazar yazı tura ile geçilmez', () => {
+  // Yeri doğru seçer, doğru ölçer, sonra lambaya bakmadan "İletir / İletmez" atar; yanılınca yeniden ölçüp doğrusunu söyler.
+  it('1000 oyuncunun %5\'inden azı geçer', () => {
+    let pass = 0, mastered = 0;
+    for (let seed = 1; seed <= 1000; seed++) {
+      const S = at('L10', seed), t = tools(seed * 7919), tried = new Set<number>();
+      for (let n = 0; n < 900 && S.step !== 'end'; n++) {
+        let id: string = R.expected(S);
+        if (id.startsWith('shelf-') && !tried.has(S.sel)) { tried.add(S.sel); id = t.pick(['shelf-il', 'shelf-ya']); }
+        R.apply(S, { id });
+      }
+      expect(S.step).toBe('end'); if (S.result.pass) pass++; if (S.mastered[`${ID}-L10`]) mastered++;
+    }
+    console.log('pazarda yazı tura geçiş', pass, 'ustalık', mastered);
+    expect(pass).toBeLessThan(50); expect(mastered).toBeLessThan(50);
+  }, 120_000);
 });

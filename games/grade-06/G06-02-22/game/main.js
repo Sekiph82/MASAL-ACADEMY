@@ -32,6 +32,12 @@
 
   // ------------------------------------------------------------ adlar ve söz
   const look = (k) => R.KINDS[k].look || k;
+  // İnce eşyalar (çubuk, çivi, tel) küçük resimde kalınlaştırılır, yoksa görünmez.
+  const THIN = ['bakir', 'cam', 'cubukX', 'civi', 'atas', 'ip'];
+  const icon = (k, alt = '') => h('img', { src: `assets/items/${look(k)}.webp`, alt, class: THIN.includes(look(k)) ? 'thin' : null });
+  // İki maddeli eşyada karar, raf ve geri bildirim eşyayı değil ölçülen parçayı adlandırır.
+  const asPart = (k, part) => t(`as.${k}.${part}`);
+  const judged = (S, i) => { const it = S.items[i]; return R.MIXED.includes(it.k) ? asPart(it.k, R.gripPart(it)) : itemName(S, i); };
   function itemName(S, i) {
     const k = S.items[i].k, l = R.KINDS[k].look; if (!l) return t(`item.${k}`);
     return t(`item.${l}`, { h: 'AB'[S.items.filter((x, j) => R.KINDS[x.k].look === l && j < i).length] });
@@ -56,13 +62,16 @@
     if (f.item === null) return t(f.claim === 'allmetal' ? 'err.E_CLAIM.few' : 'err.E_CLAIM.canbe');
     const prop = { onlymetal: null, shiny: 'shiny', black: 'black', hard: 'hard', liquid: 'liquid', allmetal: 'metal' }[f.claim], P = R.PROPS[f.item] || {}, ad = nameOfKind(S, f.item);
     if (f.claim === 'onlymetal') return t(P.metal ? 'err.E_CLAIM.metal' : 'err.E_CLAIM.fits', { ad });
-    if (!P[prop]) return t('err.E_CLAIM.off', { ad, prop: t(`prop.${prop}`) });
+    if (!P[prop]) return t(P.liquid && prop !== 'metal' ? 'err.E_CLAIM.liquidOff' : 'err.E_CLAIM.off', { ad, prop: t(`prop.${prop}`) });
     return t('err.E_CLAIM.fits', { ad });
   }
   function speech(S) {
     const f = S.fb;
     if (f) {
-      const ad = f.item ? nameOfKind(S, f.item) : '', last = f.item ? S.items.find((x) => x.k === f.item) : null;
+      const at = !f.item ? -1 : f.i ?? S.items.findIndex((x) => x.k === f.item), last = S.items[at] || null;
+      // Hangi adla: iletir / iletmez diyen cümlelerde ölçülen parça, "ölç / yuva" diyenlerde eşyanın kendisi.
+      const plain = f.item ? itemName(S, at) : '', verdict = ['E_OPEN', 'E_LEAK', 'E_GRIP'].includes(f.err) || (f.k === 'shelf' && f.ok) || (f.k === 'bin');
+      const ad = !f.item ? '' : f.k === 'skin' && R.MIXED.includes(f.item) ? asPart(f.item, R.KINDS[f.item].shell) : verdict ? judged(S, at) : plain;
       const why = (e) => {
         if (e === 'E_WET') return t(`err.E_WET_${f.item}`);
         if (e === 'E_READ') return t(f.say === 'il' ? 'err.READ_il' : 'err.READ_ya');
@@ -82,9 +91,9 @@
       if (f.k === 'switch') {
         const p = S.paths[f.path], g = p.need.indexOf('il'), y = p.need.indexOf('ya');
         if (p.type === 'box') return ['ok', t('say.relitBox', { a: END[p.cable[0]], b: END[p.cable[1]] })];
-        if (p.type === 'tool') return ['ok', t('say.relitTool', { il: itemName(S, p.put[g]), ya: itemName(S, p.put[y]) })];
+        if (p.type === 'tool') return ['ok', t('say.relitTool', { il: judged(S, p.put[g]), ya: judged(S, p.put[y]) })];
         if (p.type) return ['ok', t(p.type === 'fault' ? 'say.relitFault' : 'say.relitWet')];
-        return ['ok', y < 0 ? t('say.relit', { ad: itemName(S, p.put[g]) }) : t('say.relitTwo', { il: itemName(S, p.put[g]), ya: itemName(S, p.put[y]) })];
+        return ['ok', y < 0 ? t('say.relit', { ad: judged(S, p.put[g]) }) : t('say.relitTwo', { il: judged(S, p.put[g]), ya: judged(S, p.put[y]) })];
       }
       if (f.k === 'hint') return ['hint', hintText(S)];
       if (f.k === 'cut') return ['warn', t(f.type ? `say.tear.${f.type}` : 'say.tear')];
@@ -139,30 +148,33 @@
     if (p.type === 'box') return boxView(S);
     if (p.type === 'claim') return bookView(S);
     const n = p.need.length, tool = p.type === 'tool', X = n === 1 ? [320] : n === 3 ? [190, 320, 450] : [235, 425], shunt = tool ? -1 : p.need.indexOf('ya'), seen = flaw(S, p), err = seen === 'E_GRIP' ? null : seen;
+    // Sap kılıfı iletkense asa reddedilir ama lamba yanar: yol pil → şalter → iç yol → lambadır, kılıf yolda değildir.
+    const glow = p.lit || (seen === 'E_GRIP' && R.lampOn(S, p));
     const wire = (d, c = '') => `<path class="w ${c}" d="${d}"/>`;
     let body = '', from = 62;
     if (tool) body += '<rect class="shaft" x="96" y="30" width="452" height="36" rx="18"/><path class="band" d="M118 30v36M548 30v36"/>';
-    p.need.forEach((k, g) => { if (k === 'il') { const half = n === 3 ? 58 : 70; body += wire(`M${from} 48H${X[g] - half}`); from = X[g] + half; } });
+    p.need.forEach((k, g) => { if (R.inSeries(p, g)) { const half = n === 3 ? 58 : 70; body += wire(`M${from} 48H${X[g] - half}`); from = X[g] + half; } });
     body += wire(`M${from} 48H578V72`) + wire('M578 138V166H170') + wire('M108 166H62V140') + wire(p.fault ? 'M108 166H170' : 'M108 166L160 141', 'lever') + '<circle class="n" cx="108" cy="166" r="6"/><circle class="n" cx="170" cy="166" r="6"/>' + wire('M62 72V48');
     if (shunt >= 0) { const x = X[shunt]; body += wire(`M${x - 76} 48V107H${x - 66}`) + wire(`M${x + 66} 107H${x + 76}V166`) + `<circle class="n" cx="${x - 76}" cy="48" r="6"/><circle class="n" cx="${x + 76}" cy="166" r="6"/>`; }
     body += '<rect class="bat" x="38" y="72" width="48" height="68" rx="8"/><rect class="batt" x="38" y="72" width="48" height="22" rx="8"/><rect class="cap" x="53" y="64" width="18" height="10" rx="3"/><path class="sg" d="M62 77v12M56 83h12M56 126h12"/>';
-    body += `<g class="bulb ${p.lit ? 'on' : ''}"><circle cx="578" cy="105" r="33"/><path d="M564 116l8-22 6 16 6-16 8 22"/></g>`;
-    // Tutulan yer: el, sapın altındaki yuvayı kavrar; yola girmez. Yanlış parçada el geri çekilir.
-    if (tool) body += `<g class="hand ${seen === 'E_GRIP' ? 'away' : ''}"><path d="M214 160c-12-20-10-34 2-36 8-1 12 8 12 8s0-20 10-20 10 16 10 16 2-18 12-18 9 18 9 18 4-14 12-12 8 14 6 26c-2 14-10 26-24 26h-30c-10 0-15-3-19-8z"/></g>`;
+    body += `<g class="bulb ${glow ? 'on' : ''}"><circle cx="578" cy="105" r="33"/><path d="M564 116l8-22 6 16 6-16 8 22"/></g>`;
+    if (tool && glow) body += '<path class="flow" d="M62 48H578V166H62V140"/>';
+    // Tutulan yer: el, telin çevresini saran kılıfı kavrar; tel kılıfın içinden kesilmeden geçer. İletken kılıfta el geri çekilir.
+    if (tool) body += `<g transform="translate(190 -40)"><g class="hand ${seen === 'E_GRIP' ? 'away' : ''}"><path d="M214 160c-12-20-10-34 2-36 8-1 12 8 12 8s0-20 10-20 10 16 10 16 2-18 12-18 9 18 9 18 4-14 12-12 8 14 6 26c-2 14-10 26-24 26h-30c-10 0-15-3-19-8z"/></g></g>`;
     const il = p.need.indexOf('il');
     if (err === 'E_LEAK') { const x = X[shunt]; body += `<path class="flow leak" d="M62 48H${x - 76}V107H${x + 76}V166H62V140"/>`; }
     const wrap = h('div', { class: `path n${n} ${tool ? 'tool' : ''}` }, svg('0 0 640 190', body, `scheme ${err === 'E_OPEN' ? 'dead' : ''}`));
     const place = (e, x, y) => { e.style.left = `${(x / 640) * 100}%`; e.style.top = `${(y / 190) * 100}%`; wrap.append(e); };
     p.need.forEach((k, g) => {
-      const it = p.put[g], can = it !== null || S.sel !== null, gx = tool && k === 'ya' ? 305 : X[g], gy = k === 'il' ? 48 : tool ? 130 : 107;
+      const it = p.put[g], can = it !== null || S.sel !== null, gx = X[g], gy = k === 'il' || tool ? 48 : 107;
       const need = t(tool ? (k === 'il' ? 'ui.core' : 'ui.hold') : k === 'il' ? 'ui.gapIl' : 'ui.gapYa');
       const bad = p.fault && p.fault.g === g && (p.fault.err !== 'E_NOTEST' || it !== null);
       const pull = fixes(p) && it !== null && S.sel === null && !p.fault && S.items[it].from === g && !S.items[it].ev.length;
-      const b = h('button', { type: 'button', class: `slot ${pull ? 'pull' : ''} ${k} ${it === null ? 'empty' : ''} ${bad ? 'bad' : ''} ${bad && S.fb && S.fb.err === 'E_WET' ? 'drip' : ''} ${S.fb && S.fb.k === 'bin' && S.fb.err && it !== null && S.items[it].k === S.fb.item ? 'back' : ''}`, 'aria-label': `${t('ui.gap', { n: g + 1, need })}${it === null ? '' : ` ${itemName(S, it)}`}`, disabled: !can, 'data-ga-action': can ? `gap-${g}` : null });
-      if (it !== null) b.append(h('img', { src: `assets/items/${look(S.items[it].k)}.webp`, alt: '' }));
+      const b = h('button', { type: 'button', class: `slot ${pull ? 'pull' : ''} ${tool && k === 'ya' ? 'sleeve' : ''} ${k} ${it === null ? 'empty' : ''} ${bad ? 'bad' : ''} ${bad && S.fb && S.fb.err === 'E_WET' ? 'drip' : ''} ${S.fb && S.fb.k === 'bin' && S.fb.err && it !== null && S.items[it].k === S.fb.item ? 'back' : ''}`, 'aria-label': `${t('ui.gap', { n: g + 1, need })}${it === null ? '' : ` ${itemName(S, it)}`}`, disabled: !can, 'data-ga-action': can ? `gap-${g}` : null });
+      if (it !== null) b.append(icon(S.items[it].k));
       place(b, gx, gy);
       if (n === 3) { if (g === 1) place(h('span', { class: 'need il' }, t('ui.gapIl')), 320, 104); return; }
-      const note = h('span', { class: `need ${k}` }, need); place(note, gx, k === 'il' ? (n === 2 ? (tool ? 8 : 104) : 108) : tool ? 190 : 180);
+      const note = h('span', { class: `need ${k}` }, need); place(note, gx, k === 'il' ? (n === 2 ? (tool ? 8 : 104) : 108) : tool ? 188 : 180);
     });
     if (err === 'E_OPEN') {
       const at = X[Math.max(0, p.fault.g)], mark = h('span', { class: 'brk', role: 'img', 'aria-label': t('ui.break') }); mark.append(svg('0 0 24 24', '<path d="M5 5l14 14M19 5L5 19"/>')); place(mark, at + (n === 3 ? 62 : 70), 12);
@@ -176,14 +188,21 @@
     const p = S.paths[S.cur], c = p.cable, wire = (d, cls = '') => `<path class="w ${cls}" d="${d}"/>`;
     let body = '<rect class="crate" x="180" y="20" width="280" height="150" rx="16"/>';
     body += wire('M62 72V14H150') + wire('M62 140V182H500') + wire('M500 182H578V138') + wire('M578 72V14H490');
-    const end = (from, i) => (c[i] === undefined ? '' : wire(`M${from} 14L${SOCKETS[c[i]][0]} ${SOCKETS[c[i]][1]}`, 'jumper'));
-    body += end(150, 0) + end(490, 1) + (c[0] === undefined ? '<circle class="clip" cx="150" cy="14" r="8"/>' : '') + (c[1] === undefined ? '<circle class="clip" cx="490" cy="14" r="8"/>' : '');
+    // Soldaki delik sol kabloya gider; karşı sıraya geçen kablo iki sıranın arasından dolaşır, başka deliğin üstünden geçmez.
+    const ends = c.slice().sort((a, b) => SOCKETS[a][0] - SOCKETS[b][0] || SOCKETS[a][1] - SOCKETS[b][1]);
+    if (ends.length === 1 && SOCKETS[ends[0]][0] > 320) ends.unshift(undefined);
+    const end = (from, i) => {
+      if (ends[i] === undefined) return '';
+      const [x, y] = SOCKETS[ends[i]], near = (from < 320) === (x < 320);
+      return wire(near ? `M${from} 14V${y}H${x}` : `M${from} 14V${i ? 99 : 91}H${x}V${y}`, 'jumper');
+    };
+    body += end(150, 0) + end(490, 1) + (ends[0] === undefined ? '<circle class="clip" cx="150" cy="14" r="8"/>' : '') + (ends[1] === undefined ? '<circle class="clip" cx="490" cy="14" r="8"/>' : '');
     body += '<rect class="bat" x="38" y="72" width="48" height="68" rx="8"/><rect class="batt" x="38" y="72" width="48" height="22" rx="8"/><rect class="cap" x="53" y="64" width="18" height="10" rx="3"/><path class="sg" d="M62 77v12M56 83h12M56 126h12"/>';
     body += `<g class="bulb ${p.lit ? 'on' : ''}"><circle cx="578" cy="105" r="33"/><path d="M564 116l8-22 6 16 6-16 8 22"/></g>`;
     const wrap = h('div', { class: `path box ${p.fault ? 'rattle' : ''}` }, svg('0 0 640 190', body, `scheme ${p.fault ? 'dead' : ''}`));
     const place = (e, x, y) => { e.style.left = `${(x / 640) * 100}%`; e.style.top = `${(y / 190) * 100}%`; wrap.append(e); };
     SOCKETS.forEach(([x, y], i) => { const b = act(`c-${i}`, `socket ${c.includes(i) ? 'on' : ''}`, END[i]); b.setAttribute('aria-label', t('ui.socket', { h: END[i] })); place(b, x, y); });
-    place(h('span', { class: 'need il' }, t('ui.cable')), 320, 95);
+    place(h('span', { class: 'need il' }, t('ui.cable')), 320, 6);
     if (p.fault) place(h('span', { class: 'noflow' }, t('ui.noFlow')), 320, 196);
     return wrap;
   }
@@ -192,7 +211,7 @@
     const p = S.paths[S.cur], it = S.sel === null ? null : S.items[S.sel], bad = S.fb && S.fb.k === 'claim' && S.fb.err;
     const page = h('button', { type: 'button', class: `page ${bad ? 'inked' : ''}`, disabled: !it, 'data-ga-action': it ? 'show' : null },
       h('span', { class: 'no' }, t('ui.page', { n: S.cur + 1 })), h('b', {}, t(`claim.${p.claim}`)),
-      h('span', { class: 'drop' }, it ? h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }) : null, h('em', {}, it ? t('ui.show') : t('ui.showNone'))));
+      h('span', { class: 'drop' }, it ? icon(it.k) : null, h('em', {}, it ? t('ui.show') : t('ui.showNone'))));
     const marks = h('div', { class: 'marks', 'aria-hidden': 'true' }, ...S.paths.map((q, i) => h('i', { class: q.lit ? 'torn' : i === S.cur ? 'now' : '' })));
     return h('div', { class: 'book' }, marks, page, act('stamp', 'stamp', t('ui.stamp')));
   }
@@ -204,13 +223,19 @@
     const POS = [[0.27, 0.27], [0.73, 0.27], [0.27, 0.73], [0.73, 0.73]];
     if (crate) pic.append(h('p', { class: 'ask' }, t('ui.box')));
     else pic.append(it ? h('img', { src: `assets/items/${look(it.k)}.webp`, alt: itemName(S, i) }) : h('p', { class: 'ask' }, t('ui.pickItem')));
+    // Kutu uçlarına giden kablolar yatay ve dikey kanallardan yürür: hiçbir ucun üstünden geçmez.
+    const lane = (n, [x, y]) => (n ? `M548 194H446V158H${x}V${y}` : `M548 114H470V142H${x}V${y}`);
     const tip = S.probe.map((p) => (crate ? [POS[p][0] * 512, POS[p][1] * 300] : [K1.pts[p][0] * 512, K1.pts[p][1] * 300])), arcA = (x, y) => `C430 114 ${x} ${y - 110} ${x} ${y}`, arcB = (x, y) => `C430 194 ${x} ${y + 110} ${x} ${y}`, clip = (x, y) => `<circle class="clip" cx="${x}" cy="${y}" r="7"/>`;
     let body = '<path class="w" d="M642 100V114H712V194H670"/><path class="w" d="M586 194H545M614 100V114H545"/>';
-    body += tip[0] ? `<path class="lead a" d="M548 114H520${arcA(...tip[0])}"/>` : `<path class="lead a" d="M548 114H494"/>${clip(488, 114)}`;
-    body += tip[1] ? `<path class="lead b" d="M548 194H520${arcB(...tip[1])}"/>` : `<path class="lead b" d="M548 194H494"/>${clip(488, 194)}`;
-    if (r && r.lit) { const [x, y] = tip[1]; body += `<path class="flow" d="M670 194H712V114H520${arcA(...tip[0])}L${x} ${y}C${x} ${y + 110} 430 194 520 194H586"/>`; }
+    body += tip[0] ? `<path class="lead a" d="${crate ? lane(0, tip[0]) : `M548 114H520${arcA(...tip[0])}`}"/>` : `<path class="lead a" d="M548 114H494"/>${clip(488, 114)}`;
+    body += tip[1] ? `<path class="lead b" d="${crate ? lane(1, tip[1]) : `M548 194H520${arcB(...tip[1])}`}"/>` : `<path class="lead b" d="M548 194H494"/>${clip(488, 194)}`;
+    if (r && r.lit) {
+      const [x, y] = tip[1];
+      body += crate ? `<path class="flow" d="M670 194H712V114H548H470V142H${tip[0][0]}V${tip[0][1]}L${x} ${y}V158H446V194H586"/>`
+        : `<path class="flow" d="M670 194H712V114H520${arcA(...tip[0])}L${x} ${y}C${x} ${y + 110} 430 194 520 194H586"/>`;
+    }
     body += '<g class="cell"><rect class="bat" x="586" y="170" width="76" height="48" rx="8"/><path class="batt" d="M636 170h18a8 8 0 0 1 8 8v32a8 8 0 0 1-8 8h-18z"/><rect class="cap" x="662" y="185" width="10" height="18" rx="3"/><path class="sg" d="M643 194h12M649 188v12M594 194h12"/></g>';
-    body += `<g class="bulb ${r ? (r.lit ? 'on' : 'off') : ''}"><circle class="glass" cx="628" cy="62" r="27"/><path class="fil" d="M617 71l6-18 5 13 5-13 6 18"/><path class="base" d="M614 87h28v13a6 6 0 0 1-6 6h-16a6 6 0 0 1-6-6z"/><path class="rays" d="M589 44l-10-6M667 44l10-6M585 66h-12M671 66h12"/></g>`;
+    body += `<g class="bulb ${r ? (r.lit ? 'on' : 'off') : ''}"><circle class="glass" cx="628" cy="60" r="38"/><path class="fil" d="M612 73l9-26 7 19 7-19 9 26"/><path class="base" d="M610 96h36v10a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6z"/><path class="rays" d="M575 36l-11-7M681 36l11-7M572 66h-14M684 66h14"/></g>`;
     bed.append(h('div', { class: 'meterbox' }, h('span', { class: 'cap' }, t('ui.tester')), h('b', { class: r ? (r.lit ? 'lit' : 'unlit') : '' }, r ? t(r.lit ? 'ui.lit' : 'ui.unlit') : '')), pic, svg('0 0 732 300', body, 'leads'));
     if (crate) POS.forEach(([x, y], p) => { const b = act(`t-${p}`, `pt term ${S.probe.includes(p) ? 'on' : ''}`, h('span', {}, END[p])); b.setAttribute('aria-label', t('ui.terminal', { h: END[p] })); b.style.left = `${((x * 512) / 732) * 100}%`; b.style.top = `${y * 100}%`; bed.append(b); });
     if (it && !guess) K1.pts.forEach(([x, y, part], p) => { const b = act(`probe-${p}`, `pt ${S.probe.includes(p) ? 'on' : ''}`); b.setAttribute('aria-label', t('ui.point', { n: p + 1, part: partName(S, it.k, part) })); b.style.left = `${((x * 512) / 732) * 100}%`; b.style.top = `${y * 100}%`; bed.append(b); });
@@ -224,7 +249,7 @@
       else if (guess) ask = t('ui.askGuess', { ad });
       else if (path.type === 'claim') ask = r ? `${ad}: ${t(r.lit ? 'ui.lit' : 'ui.unlit')}.` : touch();
       else if (fixes(path)) ask = r && it.from !== undefined ? t('ui.askBin') : r ? `${ad}: ${t(r.lit ? 'ui.lit' : 'ui.unlit')}.` : touch();
-      else ask = it.shelf && !skin ? `${ad}: ${t(`ui.${it.shelf}`)}. ${t('ui.nowPlace')}` : !r ? touch()
+      else ask = it.shelf && !skin ? `${judged(S, i)}: ${t(`ui.${it.shelf}`)}. ${t('ui.nowPlace')}` : !r ? touch()
         : skin ? t('ui.askSkinShelf') : it.guess ? t('ui.askShelfGuess', { g: t(it.guess === 'il' ? 'ui.guessIl' : 'ui.guessYa').toLocaleLowerCase('tr') }) : `${ad}. ${t('ui.askShelf')}`;
       const row = h('div', { class: 'judge' }, h('span', {}, ask));
       if (guess) row.append(act('guess-il', 'verdict guess', t('ui.guessIl')), act('guess-ya', 'verdict guess', t('ui.guessYa')));
@@ -241,12 +266,17 @@
     const tray = h('div', { class: 'tray', role: 'group', 'aria-label': t('ui.tray') });
     list.forEach((i) => {
       const it = S.items[i], used = it.in !== null; if (used && fixes(p)) return;
-      const b = h('button', { type: 'button', class: `chipitem ${S.sel === i ? 'sel' : ''} ${used ? 'used' : ''}`, 'data-ga-action': used ? null : `item-${i}`, disabled: used, 'aria-pressed': String(S.sel === i) }, h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }), h('span', {}, itemName(S, i)));
+      // Kararı verilmiş iki maddeli eşya, ölçülen parçanın adıyla durur. Pazarda aynı eşya iki yerinden tutulur: yeri yazar.
+      const name = h('span', {}, it.shelf ? judged(S, i) : itemName(S, i));
+      if (it.m && !it.shelf) name.append(h('small', {}, t(`spot.${it.k}.${R.gripPart(it)}`)));
+      // Defterde eşyanın görünen özellikleri yazılıdır: söz bunlara bakılarak sınanır.
+      if (claim) { const P = R.PROPS[it.k] || {}, tags = ['liquid', 'metal', 'shiny', 'hard', 'black'].filter((k) => P[k]); if (tags.length) name.append(h('small', {}, tags.map((k) => t(`prop.${k}`)).join(' · '))); }
+      const b = h('button', { type: 'button', class: `chipitem ${S.sel === i ? 'sel' : ''} ${used ? 'used' : ''}`, 'data-ga-action': used ? null : `item-${i}`, disabled: used, 'aria-pressed': String(S.sel === i) }, icon(it.k), name);
       if (it.shelf) b.append(h('em', { class: it.shelf }, t(`ui.${it.shelf}`)));
       else if (claim && R.measured(it)) b.append(h('em', { class: R.closesIt(it) ? 'il' : 'ya' }, t(R.closesIt(it) ? 'ui.lit' : 'ui.unlit')));
       tray.append(b);
     });
-    if (fixes(p)) { const gone = S.items.filter((x) => x.p === S.cur && x.gone); tray.append(h('div', { class: 'scrap', role: 'img', 'aria-label': t('ui.binned') }, h('span', {}, t('ui.binned')), ...gone.map((x) => h('img', { src: `assets/items/${look(x.k)}.webp`, alt: nameOfKind(S, x.k) })))); }
+    if (fixes(p)) { const gone = S.items.filter((x) => x.p === S.cur && x.gone); tray.append(h('div', { class: 'scrap', role: 'img', 'aria-label': t('ui.binned') }, h('span', {}, t('ui.binned')), ...gone.map((x) => icon(x.k, nameOfKind(S, x.k))))); }
     const count = tray.children.length, title = claim ? 'ui.book' : crate ? 'ui.box' : p.type === 'tool' ? 'ui.staff' : p.pad === 'isil' ? 'ui.isil' : 'ui.tower';
     return h('section', { class: `bench n${count} ${p.type ? `t-${p.type}` : ''} ${shown === 'work' ? '' : 'fresh'}`, 'data-ga-world-surface': '' },
       h('header', {}, h('h2', {}, t(title)), hints > 0 ? act('hint', 'minor', t('ui.hint', { n: hints })) : null, act('leave', 'minor', t(S.fight ? 'ui.backFight' : 'ui.back'))),
@@ -256,14 +286,15 @@
   function endView(S) {
     const r = S.result, win = S.done, L = R.actions(S).map((a) => a.id);
     const row = h('div', { class: 'row' });
-    if (win) row.append(h('button', { type: 'button', class: 'go', 'data-ga-restart': true, 'data-ga-ui': 'restart' }, t('ui.restart')));
+    if (win) row.append(h('button', { type: 'button', class: 'minor', 'data-ga-restart': true, 'data-ga-ui': 'restart' }, t('ui.restart')));
     else { if (L.includes('onward')) row.append(act('onward', 'go', t('ui.next'))); if (L.includes('repair')) row.append(act('repair', L.includes('onward') ? 'minor' : 'go', t('ui.repair'))); if (L.includes('again')) row.append(act('again', 'minor', t('ui.again'))); }
-    row.append(h('button', { type: 'button', class: 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map')));
+    row.append(h('button', { type: 'button', class: win ? 'go' : 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map')));
     const used = S.items.filter((x) => x.shelf || x.gone || (x.in && S.paths[x.in[0]].lit && fixes(S.paths[x.in[0]])));
-    const chip = (k, name) => h('span', {}, h('img', { src: `assets/items/${look(k)}.webp`, alt: '' }), name);
+    const chip = ([k, name]) => h('span', {}, icon(k), name);
     const side = (x) => x.shelf || (R.closesIt(x) ? 'il' : 'ya');
-    const once = (list) => list.filter((x, i) => list.findIndex((y) => y.k === x.k) === i);
-    const shelf = (k) => h('div', { class: `rack ${k}` }, h('b', {}, t(`ui.${k}`)), ...once(used.filter((x) => side(x) === k)).map((x) => chip(x.k, nameOfKind(S, x.k))), ...once(used.filter((x) => x.skin === k)).map((x) => chip(x.k, t(`skin.${x.k}`))));
+    const once = (list) => list.filter((x, i) => list.findIndex((y) => y[1] === x[1]) === i);
+    const rows = (k) => once([...used.filter((x) => side(x) === k).map((x) => [x.k, judged(S, S.items.indexOf(x))]), ...used.filter((x) => x.skin === k).map((x) => [x.k, asPart(x.k, R.KINDS[x.k].shell)])]);
+    const shelf = (k) => h('div', { class: `rack ${k}` }, h('b', {}, t(`ui.${k}`)), ...rows(k).map(chip));
     const type = S.paths[0] && S.paths[0].type;
     const found = type === 'claim' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, h('s', { class: p.claim === 'allmetal' ? 'held' : '' }, t(`claim.${p.claim}`)), ' ', p.by ? nameOfKind(S, p.by) : t('ui.stamp'))))
       : type === 'box' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, `${t('ui.box')}: ${t('pairs', { a: END[p.cable[0]], b: END[p.cable[1]] })}`)))
@@ -373,6 +404,14 @@
     const close = h('button', { type: 'button', class: 'go', on: () => { menu.close(); if (kind === 'dim') startFight(K.S); } }, t(kind === 'dim' ? 'ui.retry' : K.S.step === 'fight' ? 'ui.resume' : 'ui.close'));
     if (kind === 'map') { menu.replaceChildren(h('h2', { id: 'menu-title' }, t('ui.map')), h('p', {}, t('ui.mapNote')), mapList(), h('div', { class: 'row' }, close)); menu.className = 'map'; if (!menu.open) menu.showModal(); return; }
     menu.className = '';
+    // Baştan oynamak on bölümlük kaydı siler: önce sorulur, tek bir bölümü yeniden oynamak da önerilir.
+    if (kind === 'wipe') {
+      menu.replaceChildren(h('h2', { id: 'menu-title' }, t('ui.wipeTitle')), h('p', {}, t('ui.wipeNote')), h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'go', 'data-one': true, on: () => openMenu('map') }, t('ui.wipeOne')),
+        h('button', { type: 'button', class: 'minor', 'data-wipe': true, on: () => { menu.close(); K.api.reset((K.S.seed % 997) + 1); save(); } }, t('ui.wipeYes')),
+        h('button', { type: 'button', class: 'minor', on: () => menu.close() }, t('ui.wipeNo'))));
+      if (!menu.open) menu.showModal(); return;
+    }
     menu.replaceChildren(h('h2', { id: 'menu-title' }, t(kind === 'dim' ? 'ui.square' : K.S.step === 'fight' ? 'ui.paused' : 'ui.settings')));
     if (kind === 'dim') { menu.append(h('p', {}, t('say.dim')), h('div', { class: 'row' }, close, pref.easy ? null : h('button', { type: 'button', class: 'minor', on: () => { setPref({ easy: true }); world.easy(true); menu.close(); startFight(K.S); } }, t('ui.retryEasy')))); if (pref.easy) menu.querySelector('.row').lastChild.remove?.(); if (pref.easy) menu.querySelector('.row').replaceChildren(close); }
     else menu.append(modeSwitch(), h('div', { class: 'mode' }, h('span', {}, t('ui.quality')), h('div', { class: 'segs' }, q('oto', 'ui.qAuto'), q('tam', 'ui.qFull'), q('hafif', 'ui.qLite'))), h('p', { class: 'safe' }, t('ui.safety')), h('div', { class: 'row' }, close, h('button', { type: 'button', class: 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map'))));
@@ -421,7 +460,7 @@
     relay(S.events); save();
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-ga-restart]')) { K.api.reset((K.S.seed % 997) + 1); save(); return; }
+    if (e.target.closest('[data-ga-restart]')) { openMenu('wipe'); return; }
     const b = e.target.closest('[data-ga-action]'); if (!b || b.disabled) return;
     // Dalga göstergesi: bitmeden dokunulursa kaç gölge kaldığını söyler; bitişi dövüş kendisi bildirir.
     if (b === chip && world.busy()) { speak('', t('say.left', { n: world.hud().left })); quietLater(); return; }

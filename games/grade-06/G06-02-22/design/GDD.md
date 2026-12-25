@@ -31,10 +31,10 @@ Hızlı dokunmak yetmez: karanlıkta 240 saniyelik otomatik dövüşte tek gölg
 | 3 | L05 | Kararan sokak | Yardımlı | Takılı üç parçayı sök, ölç, bozanı kutuya at, yedeği tak | Yanan kule kendi sokağını süpürür; ikinci kule dövüşte bozulur |
 | 4 | L03 | Kaçak yol | Bağımsız | Bir yeri kapat, bir yeri açık tut | Hızlı gölgeler |
 | 5 | L06 | Yağmurlu değirmen | Yardımlı | Tuzlu su, şekerli su, yağ, kuru ve ıslak bez; yağmurda ıslanan bezi yeniden ölç | Yağmur ve reis; fener dövüşte söner |
-| 6 | L07 | Güvenli asa | Bağımsız | İç yola iletken, tutulan yere yalıtkan | Yapılan asanın rengiyle vuruş; üçüncü vuruş ışık dalgası |
+| 6 | L07 | Güvenli asa | Bağımsız | İç yola iletken, sapı saran (yolda olmayan) kılıfa yalıtkan; iletken kılıfta lamba yanar ama asa reddedilir | Yapılan asanın rengiyle vuruş; üçüncü vuruş ışık dalgası |
 | 7 | L08 | Karasis'in defteri | Bağımsız | Sözü çürüten eşyayı sayfaya tut; çürümeyene "Çürütemedim" mührü | Her çürüyen söz bir şeridin kalkanını kırar |
 | 8 | L09 | Kapalı kutu | Bağımsız | Dört uçtan bağlı ikisini ölçerek bul, kule kablosunu oraya tak | İki kule nöbetleşe yanar |
-| 9 | L10 | Gölge pazarı | Transfer | Yeni eşyada önce ölçülecek yeri seç, tahmin et, ölç | Kesici gölge yolu keser |
+| 9 | L10 | Gölge pazarı | Transfer | Üç eşyanın her biri iki yerinden: yeri seç, tahmin et, ölç; karar ölçülen parçanın adını taşır; yazı tura geçmez | Kesici gölge yolu keser |
 | 10 | L04 | Büyük Karasis | Transfer | İkizleri ayır, üç yol; ipucu yok | İki reis, kabuklu, hızlı ve kesici gölgeler birlikte |
 
 Keşfet bölümünde ve bağımsız/transfer bölümlerinde (defter ve kutu dışında) çantadaki her parça sınanmadan şalter kapanmaz: yazı tura ile ustalık alınmasın.
@@ -53,7 +53,8 @@ Keşfet bölümünde ve bağımsız/transfer bölümlerinde (defter ve kutu dı�
 | E_CLAIM | Sözü çürütmeyen eşya | Sayfa mürekkeplenir, gölge güler | L08 |
 | E_PAIR | Ölçmeden ya da yanmayan uçları bağlamak | Kutu tıkırdar, hiçbir yerde akım yok | L09 |
 
-Saf su ve şekerli su ayırıcıya konursa hata yazılmaz. Lamba yanmaz ama açık kaptaki suyun kirlenebileceği söylenir.
+Saf su ve şekerli su ayırıcıya konabilir: test lambası ne diyorsa devre de onu söyler.
+İki maddeli eşyaya (kalem, kablo, fiş, kaplı tel, saplı kaşık) bütün olarak iletken ya da yalıtkan denmez.
 "Açık" sözcüğü her yerde elektrik geçmeyen, "kapalı" geçen yol demektir. İkisi ters kullanılmaz. Tahmin puanlanmaz.
 Yanlış kararda ölçüm silinir. Öteki düğmeye basarak geçilemez.
 "Bütün metaller iletir" sözü çürütülemez: en az üç metal ölçülür; oyun bunun kanıtı güçlendirdiğini ama kesin ispat olmadığını söyler.
