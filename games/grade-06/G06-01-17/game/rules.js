@@ -807,7 +807,8 @@
     const run = S.levelRun; S.reveal = false;
     // öğrencinin süsleri o seviyenin binasının bahçesine taşınır (kasaba dışı maketlerin süsü taşınmaz)
     if (S.deco && content(S).context === 'kasaba') { const own = Object.values(S.deco.at); if (own.length) S.garden[level(S).id] = [...(S.garden[level(S).id] || []), ...own].slice(-6); }
-    let known = false; let todo = S.ti + 1; const seen = run.seen; // seen: sırayla gidilmeyen atölyede (ön test ya da atlanan işler) bitenler
+    let known = false; let todo = S.ti + 1; if (S.pretest === level(S).id && !run.seen) run.seen = Array.from({ length: S.ti }, (_, i) => i); // eski sınamanın ortasında kalan kayıt
+    const seen = run.seen; // seen: sırayla gidilmeyen atölyede (ön test ya da atlanan işler) bitenler
     if (seen) seen.push(S.ti);
     if (S.pretest === level(S).id) { // atölye ön testi: her tür işten biri hatasız çıkmalı
       const reps = kindReps(S.tasks[S.pretest]); const more = reps.find((i) => !seen.includes(i));

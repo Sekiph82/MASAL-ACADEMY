@@ -957,6 +957,13 @@ describe(`${ID} yeni iş atölyeleri`, { timeout: 180000 }, () => {
     const played: number[] = []; for (let g = 0; g < 900 && !played.includes(-1) && S.li === li && !S.retake[L.id]; g++) { if (!played.includes(S.ti)) played.push(S.ti); act(S, R.solve(S, 1)[0]); }
     expect([...played].sort()).toEqual([0, 1, 2, 3, 4, 5]); expect(S.skipped?.[L.id]).toBeUndefined();
   });
+  it('“Biliyorum” sınamasının ortasında kalan eski kayıt (işlenen iş listesi yok) takılmadan sürer', () => {
+    for (const ti of [0, 1]) {
+      const li = ATS[0]; const L = R.LEVELS[li]; const S = fresh(1); S.unlocked = EX; R.jumpTo(S, li, 0); act(S, 'skip');
+      for (let g = 0; g < 300 && S.ti < ti; g++) act(S, R.solve(S, 1)[0]); delete S.levelRun.seen;
+      for (let g = 0; g < 900 && !S.completed[L.id]; g++) act(S, R.solve(S, 1)[0]); expect(S.completed[L.id], `ti ${ti}`).toBeTruthy();
+    }
+  });
   it('sınavdan önce geçit töreninde ya da arsa seçiminde duran eski kayıt açık atölyeye gider', () => {
     const lastCase = R.LEVELS.findIndex((l: any) => l.id === `${ID}-L32`);
     for (const ver of [10, 11]) {
