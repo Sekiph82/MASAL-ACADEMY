@@ -4,7 +4,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v2', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let bloom = 0, told = new Set(), open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
+  let told = new Set(), open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
   try { lite = localStorage.getItem(LITE) === '1'; } catch { /* depolama kapalı olabilir */ }
   if (params.get('q')) lite = params.get('q') === 'lite';
   const el = (p, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; p.append(e); return e; };
@@ -183,7 +183,8 @@
     if (S.step === 'report' || S.step === 'round') {
       const r = S.report, b = body(), L = legal(), strict = R.level(S).strict, round = S.step === 'round';
       el(b, 'h2', '', t(round ? 'round.title' : S.done ? 'report.end' : 'report.title'));
-      el(b, 'p', '', round ? t('round.text', { first: r.clean, total: r.of, need: r.need }) : S.done ? t('report.party', { n: S.lanterns + bloom }) : strict ? t(S.mastered[R.level(S).id] ? 'report.master' : 'report.some', { first: r.first, total: r.total }) : t('report.taught.' + S.li));
+      el(b, 'p', '', round ? t('round.text', { first: r.clean, total: r.of, need: r.need }) : S.done ? t('report.party', { n: S.lanterns + blooms(S).length }) : strict ? t(S.mastered[R.level(S).id] ? 'report.master' : 'report.some', { first: r.first, total: r.total }) : t('report.taught.' + S.li));
+      if (S.done && colours(S) === 3) el(b, 'p', 'note', t('report.firework'));
       if (r.repair) el(b, 'p', 'note', t('report.repair.' + r.code)); const f = el(b, 'div', 'foot');
       const to = R.LEVELS.findIndex((l) => l.id === r.repair), name = to >= 0 && t('ui.repair', { name: t('level.' + to) });
       if (S.done) {
@@ -200,42 +201,61 @@
     // Kısa ekranda yol ve kalas geçitlerinde düğmeler yan sütunda durur.
     document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'planks'].includes(S.tasks[S.ti].kind));
     $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: uc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
-    $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S);
+    $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S); fireworks(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
     if (openFor !== S.tasks[S.ti].id || S.step !== 'gate') { open = null; openFor = S.tasks[S.ti].id; }
     $('dock').hidden = $('panel').hidden = true; $('hot').replaceChildren();
-    $('plain').hidden = !!world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
+    $('plain').hidden = !!world; $('music').hidden = !makeMusic || !world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
     $('feedback').textContent = S.result ? why(S) : S.step === 'gate' ? hint(S.tasks[S.ti]) : '';
     const n = $('levels'); n.hidden = !mapOpen; n.replaceChildren(); $('map').setAttribute('aria-expanded', String(mapOpen));
     if (mapOpen) { R.LEVELS.forEach((l, i) => { const on = L.has('level-' + i), b = btn(n, on ? 'level-' + i : null, `${i + 1}. ${t('level.' + i)}${S.mastered[l.id] ? ' ★' : S.completed[l.id] ? ' ✓' : ''}`, on || i === S.li || S.done ? '' : 'lock'); if (i === S.li) b.setAttribute('aria-current', 'true'); if (S.done) { b.removeAttribute('aria-disabled'); b.dataset.jump = i; } }); if (world || lite) { const q = el(n, 'button', 'soft', t(lite ? 'ui.full' : 'ui.lite')); q.type = 'button'; q.id = 'quality'; } }
   }
-  // Şenlik için yakılan fenerler: her geçitte bir tane artar, sonda hepsi şenlikte asılır.
+  // Şenlik fenerleri: her geçitte bir tane artar; koşuda yakılan çiçekler kendi ışık renginde eklenir.
+  // Kırmızı, yeşil ve mavi fenerde birer çiçek yakmak şenlikte havai fişek açar: süre yok, kayıp yok.
+  const blooms = (S) => S.blooms || [], colours = (S) => new Set(blooms(S)).size;
   function drawLanterns(S) {
-    const box = $('lanterns'), n = S.lanterns + bloom, tones = ['#ff5a4d', '#ffb13d', '#ffe95a', '#45d36f', '#4d7bff', '#b05cf5']; box.replaceChildren(); box.hidden = !n; if (!n) return;
+    const box = $('lanterns'), own = blooms(S), n = S.lanterns + own.length, tones = ['#ff5a4d', '#ffb13d', '#ffe95a', '#45d36f', '#4d7bff', '#b05cf5']; box.replaceChildren(); box.hidden = !n && busy !== 'run'; if (box.hidden) return;
     el(box, 'span', '', t('ui.lanterns', { n }));
     const row = el(box, 'span', 'dots'); for (let i = 0; i < Math.min(n, 16); i++) el(row, 'i').style.background = tones[i % 6];
+    if (!world) return; // çiçekler yalnız koşuda yanar
+    const goals = el(box, 'span', 'goals'); goals.setAttribute('aria-label', t('ui.blooms', { n: colours(S) }));
+    for (const c of ['kirmizi', 'yesil', 'mavi']) el(goals, 'i', own.includes(c) ? 'on' : '').style.color = `rgb(${R.COLORS[c].map((x) => x * 255)})`;
+  }
+  // Havai fişek: şenlikte, üç renk de toplandıysa.
+  function fireworks(S) {
+    const show = !!(S.done && S.step === 'report' && colours(S) === 3), box = $('fx'); if (box.hidden !== show) return; box.hidden = !show; box.replaceChildren(); if (!show) return;
+    ['kirmizi', 'yesil', 'mavi', 'kirmizi', 'mavi', 'yesil'].forEach((c, i) => { const b = el(box, 'i'); Object.assign(b.style, { left: `${8 + i * 11}%`, top: `${16 + (i % 3) * 14}%`, color: `rgb(${R.COLORS[c].map((x) => x * 255)})`, animationDelay: `${i * .35}s` }); for (let k = 0; k < 12; k++) el(b, 'b').style.rotate = `${k * 30}deg`; });
   }
   function jumpTo(i) { const s = api.snapshot(); if (!R.jumpTo(s, i)) return; mapOpen = false; api.restore(s); for (const e of s.events) bridge.emit(e.type, e.payload); save(); }
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
   // Hareket oynarken düğmeler gizlenir. Programla ilerletilirse sahne son duruma yerleşir.
-  async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; refresh(); }
+  async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; if ($('tip').className === 'flower') $('tip').hidden = true; refresh(); }
 
   // ---- koşu çiçekleri: yalnız o anki fenerin ışığını yansıtan yanar; şenlik fenerine katılır, puan sayılmaz.
   const runLamp = () => ['kirmizi', 'yesil', 'mavi'][(K.S.ti + K.S.li) % 3];
   function pickFlower(x, y) {
     const lamp = runLamp(), c = world.tapFlower(x, y, (s) => R.seen(s, lamp)); if (!c) return false;
-    const lit = R.seen(c, lamp); if (lit) { bloom++; world.bonus = bloom; drawLanterns(K.S); chime.ok(); } else chime.tap();
-    if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : 'flower.dark', { Surface: uc(c), lamp: lc(lamp) })); }
+    const lit = R.seen(c, lamp); if (lit) { (K.S.blooms ||= []).push(lamp); drawLanterns(K.S); save(); chime.ok(); } else chime.tap();
+    if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : 'flower.dark', { Surface: uc(c), lamp: lc(lamp) }), true); }
     return true;
   }
 
   // ---- ses
   let ctx; const tone = (list) => { if (muted) return; try { ctx ||= new AudioContext(); const now = ctx.currentTime; list.forEach(([f, at, len, v]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, now + at); g.gain.exponentialRampToValueAtTime(v, now + at + .02); g.gain.exponentialRampToValueAtTime(.0001, now + at + len); o.connect(g).connect(ctx.destination); o.start(now + at); o.stop(now + at + len + .02); }); } catch { /* ses yoksa oyun sürer */ } };
   const chime = { tap: () => tone([[520, 0, .09, .07]]), ok: () => tone([[587, 0, .3, .1], [740, .1, .3, .1], [880, .2, .5, .1]]), no: () => tone([[330, 0, .25, .09], [262, .14, .4, .09]]) };
-  function setMute(v) { muted = !!v; sound?.toggle(!muted); if (muted) window.speechSynthesis?.cancel(); const b = $('mute'); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z${muted ? 'M17 9l5 6M22 9l-5 6' : 'M16.5 9q2.5 3 0 6M19.5 6.500q5 5.500 0 11'}"/></svg>`; b.setAttribute('aria-pressed', String(muted)); b.setAttribute('aria-label', t(muted ? 'ui.unmute' : 'ui.mute')); }
-  const say = (text) => { $('tip').textContent = text; $('tip').hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { $('tip').hidden = true; }, 6000); };
-  function speak() { if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { say(t('ui.novoice')); return; } if (muted) { say(t('ui.muted')); return; } const text = [$('goal').textContent, $('panel').hidden ? '' : [...$('panel').querySelectorAll('h2,p')].map((x) => x.textContent).join(' '), $('dock').querySelector('.hint')?.textContent].filter(Boolean).join('. '), u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  function setMute(v) { muted = !!v; sound?.toggle(!muted); const b = $('mute'); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z${muted ? 'M17 9l5 6M22 9l-5 6' : 'M16.5 9q2.5 3 0 6M19.5 6.500q5 5.500 0 11'}"/></svg>`; b.setAttribute('aria-pressed', String(muted)); b.setAttribute('aria-label', t(muted ? 'ui.unmute' : 'ui.mute')); }
+  // Müzik efektlerden ayrıdır: kendi düğmesi ve kendi ses bağlamı vardır. Okuma yalnız Dinle düğmesiyle çalar.
+  let music = null, makeMusic = null, musicOff = false, hostMuted = false;
+  const playMusic = () => { if (!music || musicOff || document.hidden || world?.paused) return; music.update(); };
+  const startMusic = () => { if (musicOff || !makeMusic) return; try { ctx ||= new AudioContext(); music ||= makeMusic(ctx); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch { /* ses yoksa oyun sürer */ } };
+  setInterval(playMusic, 100);
+  function setMusic(off) { musicOff = !!off; if (musicOff) music?.pause(); const b = $('music'); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12M9 17a3 3 0 1 1-3-3 3 3 0 0 1 3 3zm10-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3z${musicOff ? 'M3 3l18 18' : ''}"/></svg>`; b.setAttribute('aria-pressed', String(musicOff)); b.setAttribute('aria-label', t(musicOff ? 'ui.music.on' : 'ui.music.off')); }
+  // Ebeveyn kabuğu sesi kapatınca efekt, müzik ve okuma birlikte susar.
+  const hush = (v) => { hostMuted = !!v; setMute(v); setMusic(v); if (hostMuted) window.speechSynthesis?.cancel(); };
+  // Koşu çiçeğinin notu başlığın altında durur ve geçide gelinince kalkar: kartı ve düğmeleri örtmez.
+  const say = (text, flower) => { const tip = $('tip'), goalBox = $('goal'); tip.textContent = text; tip.hidden = false; tip.className = flower ? 'flower' : ''; tip.style.top = flower ? `${goalBox.offsetTop + goalBox.offsetHeight + 8}px` : ''; clearTimeout(say.t); say.t = setTimeout(() => { $('tip').hidden = true; }, 6000); };
+  function speak() { if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { say(t('ui.novoice')); return; } if (hostMuted) { say(t('ui.muted')); return; } const text = [$('goal').textContent, $('panel').hidden ? '' : [...$('panel').querySelectorAll('h2,p')].map((x) => x.textContent).join(' '), $('dock').querySelector('.hint')?.textContent].filter(Boolean).join('. '), u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 
   // ---- adım
   const save = () => { bridge.emit('save', { snapshot: api.snapshot() }); if (!bridge.embedded && !params.has('seed')) try { localStorage.setItem(KEY, JSON.stringify(api.snapshot())); } catch { /* depolama kapalı olabilir */ } };
@@ -258,13 +278,14 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'mute') { setMute(!muted); return; }
+    if (b.id === 'music') { setMusic(!musicOff); if (!musicOff) startMusic(); return; }
     if (b.dataset.jump !== undefined) { jumpTo(+b.dataset.jump); return; }
     if (b.id === 'map') { mapOpen = !mapOpen; refresh(); return; }
     if (b.id === 'replay') { world?.replay(K.S); return; }
     if (b.id === 'list') { asList = !asList; open = null; refresh(); return; }
     if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
     if (b.dataset.gaAction?.startsWith('pick-')) open = null;
-    if (b.id === 'restart') { bloom = 0; told = new Set(); if (world) world.bonus = 0; api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
+    if (b.id === 'restart') { told = new Set(); api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
     if (b.id === 'quality') { lite = !lite; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);
     if (b.id === 'listen') speak();
@@ -275,7 +296,7 @@
   addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 6.5 / innerWidth); });
   addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && !pickFlower(e.clientX, e.clientY) && world.hop()) sound?.jump(); drag = null; });
   addEventListener('keydown', (e) => { if (busy !== 'run' || !world) return; if (e.key === 'ArrowLeft') world.steer(-2.06); if (e.key === 'ArrowRight') world.steer(2.06); if (e.key === ' ' || e.key === 'ArrowUp') { if (world.hop()) sound?.jump(); e.preventDefault(); } });
-  addEventListener('pointerdown', () => { if (sound && !sound.on) { sound.on = true; sound.unlock(); sound.start(); } }, { capture: true });
+  addEventListener('pointerdown', () => { if (sound && !sound.on) { sound.on = true; sound.unlock(); sound.start(); } startMusic(); }, { capture: true });
 
   // ---- 3B
   function hardware() {
@@ -287,7 +308,7 @@
     await new Promise((r) => setTimeout(r, 60));
     try {
       const [{ createWorld }, { createSound }, { createMusic }] = await Promise.all([import('./world.js'), import('./assets/pip/sound.js'), import('./assets/pip/music.js')]);
-      if (!sound) { sound = createSound(createMusic); if (muted) sound.toggle(false); }
+      if (!sound) { sound = createSound(); makeMusic = createMusic; if (muted) sound.toggle(false); }
       world = await createWorld({ canvas: $('stage'), lite, reduced, onGem: () => { seeds += 1; $('seeds').textContent = `✦ ${seeds}`; sound.gem(seeds); }, onFrame: ({ run, step, slide, moving }) => { if (sound.on) sound.frame(run, step, slide); const n = performance.now(); if (moving && last) { slow.n++; slow.t += n - last; if (!lite && slow.n === 150 && slow.t / 150 > 34) { say(t('ui.slow')); } } last = moving ? n : 0; } });
       document.documentElement.dataset.view = '3d'; window.__RENK__ = { world, get busy() { return busy; } }; loading = false; world.settle(K.S); refresh();
     } catch (e) { console.error(e); world = null; document.documentElement.dataset.view = '2d'; loading = false; refresh(); }
@@ -295,14 +316,14 @@
   api.structureWitness = () => { const seed = K.S.seed; return { version: 1, fill: 'G06-02-14', routes: [{ seed, actions: R.solve(R.init(seed)) }] }; };
   const restore = (s) => { if (s && s.v === 2 && R.LEVELS[s.li] && Array.isArray(s.tasks) && s.tasks[s.ti]?.kind && typeof s.step === 'string') api.restore(s); };
   const jump = (id) => { const i = R.LEVELS.findIndex((l) => l.id === id); if (i >= 0 && i !== K.S.li && legal().has('level-' + i)) api.step('level-' + i); };
-  bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); jump(p.startLevelId); });
+  bridge.on('init', (p) => { hush(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); jump(p.startLevelId); });
   bridge.on('start', (p) => jump(p.levelId));
-  bridge.on('set_muted', (p) => setMute(p.muted));
-  bridge.on('pause', () => { if (world) world.paused = true; if (sound?.on) sound.pause(); window.speechSynthesis?.cancel(); save(); });
+  bridge.on('set_muted', (p) => hush(p.muted));
+  bridge.on('pause', () => { if (world) world.paused = true; if (sound?.on) sound.pause(); music?.pause(); window.speechSynthesis?.cancel(); save(); });
   bridge.on('resume', () => { if (world) world.paused = false; if (sound?.on) { sound.unlock(); sound.start(); } });
   addEventListener('pagehide', save);
   addEventListener('resize', () => { world?.resize(); refresh(); });
-  window.__GA__ = api; setMute(false);
+  window.__GA__ = api; setMute(false); setMusic(false);
   api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
   if (!bridge.embedded && !params.has('seed')) try { restore(JSON.parse(localStorage.getItem(KEY))); } catch { /* kayıt yok */ }
   const canDraw = hardware(); loading = canDraw; render(); document.documentElement.dataset.view = '2d';

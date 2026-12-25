@@ -22,6 +22,7 @@
         "G6-FEN-22"
       ],
       "errorCodes": [
+        "E_RAYS",
         "E_BLACK",
         "E_KEEPS_COLOR"
       ]
@@ -42,7 +43,6 @@
         "E_ONE_LAMP",
         "E_RAYS",
         "E_PRISM_ADDS",
-        "E_BAND",
         "E_SAME_COLOR",
         "E_ABSORB"
       ]
@@ -82,8 +82,7 @@
     "E_BLACK": "G06-02-14-L01",
     "E_ONE_LAMP": "G06-02-14-L02",
     "E_PRISM_ADDS": "G06-02-14-L02",
-    "E_BAND": "G06-02-14-L02",
-    "E_RAYS": "G06-02-14-L02",
+    "E_RAYS": "G06-02-14-L01",
     "E_ABSORB": "G06-02-14-L02",
     "E_SAME_COLOR": "G06-02-14-L02",
     "E_CLOAK": "G06-02-14-L02"

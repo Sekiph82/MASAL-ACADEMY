@@ -21,6 +21,7 @@
   <div id="tools">
     <p id="seeds" data-ga-meter="served" data-ga-min="0"></p>
     <button id="listen" type="button" data-ga-action="listen" data-i18n-label="ui.listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8 9h8M8 12h5"/></svg></button>
+    <button id="music" type="button" aria-pressed="false" hidden></button>
     <button id="mute" type="button" aria-pressed="false"></button>
     <button id="map" type="button" aria-expanded="false" data-i18n-label="ui.map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></button>
   </div>
@@ -30,6 +31,7 @@
 <section id="panel" aria-live="polite"></section>
 <p id="feedback" class="sr" role="status" aria-live="polite" data-ga-feedback></p>
 <div id="load" hidden><div class="moon"></div><strong data-i18n="title"></strong><p data-i18n="ui.loading"></p></div>
+<div id="fx" aria-hidden="true" hidden></div>
 <p id="tip" hidden></p>
 <script src="ga-kernel.js"></script>
 <script src="masal-bridge.js"></script>

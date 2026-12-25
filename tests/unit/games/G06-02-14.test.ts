@@ -43,8 +43,8 @@ describe(`${ID} görevleri`, () => {
       const s = R.init(seed), events: any[] = [];
       for (const id of R.solve(s)) { if (R.tags(s, { id }).some((x: string) => x.endsWith(':violate'))) throw new Error(`tanık yanlış: ${id}`); act(s, id); events.push(...s.events); }
       expect(R.status(s)).toBe('won'); expect(Object.keys(s.mastered)).toHaveLength(2);
-      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(17); expect(tries.every((e) => e.payload.correct)).toBe(true);
-      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(17); expect(s.lanterns).toBe(17);
+      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(16); expect(tries.every((e) => e.payload.correct)).toBe(true);
+      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(16); expect(s.lanterns).toBe(16);
     }
   }, 60_000);
   it('her seçimli geçitte tek doğru, her taş sırasında tek görünen taş var', () => {
@@ -101,18 +101,24 @@ describe(`${ID} görevleri`, () => {
   it('rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir', () => {
     const seen: Record<string, Set<string>> = { lamp: new Set(), prism: new Set(), rays: new Set(), ice: new Set() }, count: Record<string, Record<string, number>> = {};
     const answer = (t: any) => (t.kind === 'rays' ? t.target : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
-    for (let seed = 1; seed <= 1000; seed++) for (const t of at(1, seed).tasks) if (seen[t.kind]) { const a = answer(t); seen[t.kind]!.add(a); (count[t.kind] ||= {})[a] = (count[t.kind]![a] || 0) + 1; }
+    for (let seed = 1; seed <= 1000; seed++) for (const t of [...at(0, seed).tasks, ...at(1, seed).tasks]) if (seen[t.kind]) { const a = answer(t); seen[t.kind]!.add(a); (count[t.kind] ||= {})[a] = (count[t.kind]![a] || 0) + 1; }
     for (const [kind, set] of Object.entries(seen)) expect(set.size, kind).toBeGreaterThanOrEqual(3);
     for (const [kind, c] of Object.entries(count)) expect(Math.max(...Object.values(c)) / 1000, kind).toBeLessThanOrEqual(0.66);
     let changed = 0;
     for (let seed = 1; seed <= 100; seed++) {
-      const s = at(1, seed), read = () => s.tasks.filter((t: any) => seen[t.kind]).map(answer).join(), first = read();
+      const li = seed % 2, s = at(li, seed), read = () => s.tasks.filter((t: any) => seen[t.kind]).map(answer).join(), first = read();
       play(s, (x) => x.step === 'report'); act(s, 'again'); if (read() !== first) changed++;
     }
     expect(changed).toBeGreaterThan(90);
   }, 60_000);
+  it('aynı türden iki geçit art arda gelmez; en uzun bölüm altı geçittir ve üç kazanım da sorulur', () => {
+    const kinds = R.LEVELS.flatMap((l: any) => l.plan.map(([k]: any) => k));
+    kinds.forEach((k: string, i: number) => expect(k, `${i}. geçit`).not.toBe(kinds[i - 1]));
+    expect(Math.max(...R.LEVELS.map((l: any) => l.plan.length))).toBe(6);
+    expect(kinds).toEqual(expect.arrayContaining(['ice', 'prism', 'path', 'rays', 'sign', 'clue', 'which', 'lamp']));
+  });
   it('yol: her dokunuş bir zıplama; taş tutarsa ilerlenir, tutmazsa o sırada kalınır ve geçilenler korunur', () => {
-    const s = at(1, 4); const t = R.task(s), good = (r: number) => t.rows[r].findIndex((c: string) => R.seen(c, t.lamps[r])), bad = (r: number) => t.rows[r].findIndex((c: string) => !R.seen(c, t.lamps[r]));
+    const s = gate(at(1, 4), 'path'); const t = R.task(s), good = (r: number) => t.rows[r].findIndex((c: string) => R.seen(c, t.lamps[r])), bad = (r: number) => t.rows[r].findIndex((c: string) => !R.seen(c, t.lamps[r]));
     expect(R.actions(s).map((a: any) => a.id)).not.toContain('submit');
     act(s, `stone-0-${good(0)}`); expect(s.step).toBe('gate'); expect(R.actions(s).filter((a: any) => a.type === 'stone').map((a: any) => a.id)).toEqual(['stone-1-0', 'stone-1-1', 'stone-1-2']);
     act(s, `stone-1-${bad(1)}`); expect(s.step).toBe('missed'); act(s, 'retry'); expect(R.task(s).picks[0]).not.toBeNull(); expect(R.task(s).picks.slice(1)).toEqual([null, null]);
@@ -212,7 +218,7 @@ describe(`${ID} görevleri`, () => {
   it('rapor notu ile "Tekrar çalış" düğmesi aynı bölümü gösterir', () => {
     const s = at(2, 4); gate(s, 'which'); const t = R.task(s);
     t.rows.forEach((row: any, r: number) => act(s, `pick-${r}-${row.options.find((x: string) => !R.rowOk('which', row, x))}`)); act(s, 'submit'); act(s, 'retry');
-    play(s, (x) => x.step === 'report'); expect(s.report.repair).toBe('G06-02-14-L02'); expect(R.ERROR_TO_LEVEL[s.report.code]).toBe(s.report.repair);
+    play(s, (x) => x.step === 'report'); expect(s.report.repair).toBe('G06-02-14-L01'); expect(R.ERROR_TO_LEVEL[s.report.code]).toBe(s.report.repair);
   });
   it('ipucuyla geçilen geçit ustalık vermez; bağımsız bölümde en çok bir ipucu var', () => {
     const s = at(2, 3); act(s, 'hint'); expect(R.actions(s).map((a: any) => a.id)).not.toContain('hint'); play(s, (x) => x.step === 'report'); expect(s.report.first).toBe(3); expect(s.mastered).toEqual({});

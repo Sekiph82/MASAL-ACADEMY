@@ -16,12 +16,12 @@
 
   // Bağımsız bölümlerde `need`: bir turda ilk denemede geçilmesi gereken geçit sayısı. Tutmazsa yeni geçitlerle yeni tur.
   const LEVELS = [
-    { id: G + 1, phase: 'model', hints: 3, plan: [['path', { lamp: 'beyaz', rows: 2, intro: 'white' }], ['path', { lamp: 'kirmizi', rows: 2, intro: 'red' }]] },
-    { id: G + 2, phase: 'guided', hints: 3, plan: [['path', { rows: 3 }], ['rays', { intro: 'rays' }], ['lamp', {}], ['prism', { intro: 'prism' }], ['planks', {}], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['sign', { intro: 'sign', coach: true }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }]] },
+    { id: G + 1, phase: 'model', hints: 3, plan: [['path', { lamp: 'beyaz', rows: 2, intro: 'white' }], ['rays', { intro: 'rays' }], ['path', { lamp: 'kirmizi', rows: 2, intro: 'red' }]] },
+    { id: G + 2, phase: 'guided', hints: 3, plan: [['lamp', {}], ['path', { rows: 3 }], ['prism', { intro: 'prism' }], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }], ['sign', { intro: 'sign', coach: true }]] },
     { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['which', {}], ['rays', { reverse: true }]] },
     { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 3, plan: [['sign', { intro: 'four' }], ['path', { rows: 3, sneak: true }], ['ice', { colored: true }]] },
   ];
-  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_PRISM_ADDS: G + 2, E_BAND: G + 2, E_RAYS: G + 2, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
+  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_PRISM_ADDS: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
   const STONES = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
   const ROWS = ['clue', 'which', 'sign'];
 

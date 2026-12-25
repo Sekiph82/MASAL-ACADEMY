@@ -249,7 +249,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     if (party) return;
     const st = gate ? gate.st + 12 : STATIONS[3][0];
     [old, gate, next].forEach(drop); old = gate = next = null; cuts(); U.cloak.value = 0; U.capeColor.value.set(.1, .62, .3);
-    party = gates.festival(S.lanterns + api.bonus, st); scene.add(party); party.userData.st = st;
+    party = gates.festival(S.lanterns, S.blooms || [], st); scene.add(party); party.userData.st = st;
     place(st - 4.5, 0); surface(st, 0, focus); centre(st - 12, a); centre(st + 6, b); const dir = c.set(b.x - a.x, 0, b.z - a.z).normalize();
     gatePos.copy(focus).addScaledVector(dir, -12.5); gatePos.y += 4.6; look.copy(focus); look.y += 2.1; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
     view = reduced ? 1 : 0; viewTo = 1; U.lampColor.value.set(1, 1, 1); U.night.value = .25; liftTo = lift = .12; shiftTo = shift = 0;
@@ -518,7 +518,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     lift = l0; shift = s0; return out;
   }
   const api = {
-    lite, bonus: 0, runLamp: 'yesil', paused: false, travel, step, reveal, replay, tapFlower, flowerSpots: () => flowers.filter((o) => !o.userData.tapped && o.userData.s > run.s).map((o) => ({ ...project(b.copy(o.position).add(d.set(0, 1.7, 0))), c: o.userData.c })), back, settle, show, picks, rects, resize, place,
+    lite, runLamp: 'yesil', paused: false, travel, step, reveal, replay, tapFlower, flowerSpots: () => flowers.filter((o) => !o.userData.tapped && o.userData.s > run.s).map((o) => ({ ...project(b.copy(o.position).add(d.set(0, 1.7, 0))), c: o.userData.c })), back, settle, show, picks, rects, resize, place,
     steer: (dx) => { run.target = clamp(run.target + dx, -2.3, 2.3); }, hop: () => { if (!leg || run.jumpTime) return false; run.jumpTime = flight; return true; },
     hero: () => heroBox(run.s, run.x), probe, contrast,
     // Denetim için: Pırıl'ı istenen taşa koyar ve o sıranın fenerini seçer.

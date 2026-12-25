@@ -136,14 +136,15 @@ export function makeGates(paint) {
     return { group: g, spots, parts, st, len, task };
   }
   // Şenlik: yakılan her geçit için bir fener, yolun üstünde ipe dizili.
-  function festival(count, st) {
-    const g = new Group(), n = Math.max(6, Math.min(24, count)), per = 8, rows = Math.ceil(n / per);
+  // Fenerler: önce çocuğun yaktığı çiçek fenerleri (yaktığı ışığın renginde), ardından geçit fenerleri.
+  function festival(count, blooms, st) {
+    const own = blooms.slice(-12).map((c) => HEX[c]), g = new Group(), n = Math.max(6, Math.min(24, count + own.length)), per = 8, rows = Math.ceil(n / per);
     for (let r = 0; r < rows; r++) {
       const s = st + r * 2.2, inRow = Math.min(per, n - r * per), y = (i) => 3.5 + r * .95 - .5 * Math.sin(Math.PI * (i + .5) / inRow);
       const line = mesh(`line-${inRow}-${r}`, 'wood', (f) => { f.stroke([[-4.6, -.4, 0, .14], [-4.6, 4.2 + r * .95, 0, .1]], 0x8a6242, { sides: 8 }); f.stroke([[4.6, -.4, 0, .14], [4.6, 4.2 + r * .95, 0, .1]], 0x8a6242, { sides: 8 }); f.stroke([[-4.6, 4.1 + r * .95, 0, .025], [0, 3.4 + r * .95, 0, .025], [4.6, 4.1 + r * .95, 0, .025]], 0x4a3524, { sides: 5 }); });
       g.add(put(line, s, 0, 0));
       for (let i = 0; i < inRow; i++) {
-        const c = (r * per + i) % SPECTRUM.length, lamp = mesh('fest-' + c, 'glow', (f) => { f.oval([0, 0, 0], [.34, .42, .34], SPECTRUM[c], 0, 18); f.oval([0, .44, 0], [.18, .07, .18], 0xf0c56a, 0, 10); f.oval([0, -.44, 0], [.14, .06, .14], 0xf0c56a, 0, 10); });
+        const at = r * per + i, tone = own[at] ?? SPECTRUM[at % SPECTRUM.length], lamp = mesh('fest-' + tone, 'glow', (f) => { f.oval([0, 0, 0], [.34, .42, .34], tone, 0, 18); f.oval([0, .44, 0], [.18, .07, .18], 0xf0c56a, 0, 10); f.oval([0, -.44, 0], [.14, .06, .14], 0xf0c56a, 0, 10); });
         put(lamp, s, (i - (inRow - 1) / 2) * (8.4 / per), y(i)); g.add(lamp);
       }
     }
