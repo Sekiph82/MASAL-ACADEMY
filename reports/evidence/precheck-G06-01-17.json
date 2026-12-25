@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-17",
-  "date": "2026-12-25T13:52:23.415Z",
+  "date": "2026-12-25T15:40:15.049Z",
   "seed": 1,
-  "runtimeMs": 168406,
+  "runtimeMs": 176119,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 1562,
+    "steps": 2175,
     "finished": "won",
     "notes": []
   },
@@ -35,7 +35,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "levels": 18
+        "levels": 22
       }
     },
     {
@@ -112,6 +112,22 @@
           "loc": "G06-01-17-L31"
         },
         {
+          "msg": "G06-01-17-L34: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L34"
+        },
+        {
+          "msg": "G06-01-17-L35: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L35"
+        },
+        {
+          "msg": "G06-01-17-L36: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L36"
+        },
+        {
+          "msg": "G06-01-17-L37: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-17-L37"
+        },
+        {
           "msg": "G06-01-17-L33: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-01-17-L33"
         }
@@ -152,12 +168,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 732,
+        "groups": 996,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 74,
-        "longestRate": 0.122,
-        "shortestRate": 0,
+        "measured": 77,
+        "longestRate": 0.091,
+        "shortestRate": 0.013,
         "contentQa": {
           "game": "city-architect",
           "n": 36,
@@ -210,7 +226,7 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 43.68706487364708,
+          "pitch": 43.60191005830574,
           "fov": 34
         },
         "gltf": [
