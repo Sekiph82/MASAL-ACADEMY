@@ -88,7 +88,7 @@ export function makeGates(paint) {
       // Kalaslar kameraya dik durur: ekranda yatay görünür, dokunma çerçevesi tam üstlerine oturur.
       const from = centre(st - 6, new Vector3()), to = centre(st + len + 6, new Vector3()), yaw = Math.atan2(from.x - to.x, from.z - to.z);
       for (let i = 0; i < 6; i++) {
-        const s = st + 1.2 + i * 1.34, off = put(mesh('plank', 'pane', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
+        const s = st + 1.2 + i * 1.29, off = put(mesh('plank', 'pane', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
         // Beyaz kenar çıtaları gündüz kalasın yerini gösterir; yanan kalasla karışmasın diye ışıkta gizlenir.
         const rim = put(mesh('rim', 'matte', (f) => { for (const e of [-1, 1]) box(f, 0, 0, e * .55, 2.5, .09, .05, 0xf2f2f2); for (const e of [-1, 1]) box(f, e * 2.47, 0, 0, .07, .09, .55, 0xf2f2f2); }), s, 0, -.06);
         for (const o of [off, on, rim]) o.rotation.y = yaw;
