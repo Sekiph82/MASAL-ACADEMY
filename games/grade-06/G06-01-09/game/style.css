@@ -53,6 +53,24 @@ table.place td.lbl { white-space: pre; line-height: 1.05; }
 #tags { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 .tag { position: absolute; left: 0; top: 0; pointer-events: auto; min-width: 68px; min-height: 48px; max-width: 108px; padding: 3px 5px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: 20px; line-height: 1.02; border-radius: 12px; background: #fffdf6; box-shadow: inset 0 0 0 2px #7b4a1f, 0 4px 8px rgba(40,20,5,.4); will-change: transform; white-space: pre; }
 .tag.long { font-size: 18px; max-width: 140px; }
+.tag > span { display: block; }
+#exchange { position: fixed; z-index: 6; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 14px; padding: 5px 12px; border-radius: 14px; pointer-events: none; font-size: 19px; line-height: 1.2; }
+.xrow { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; } .xrow p { max-width: 19em; margin: 0 !important; font-size: 19px !important; }
+svg.grid.xg { width: 76px; height: 76px; flex: none; }
+#exchange.two svg.grid.xg { width: 50px; height: 50px; } #exchange.two { row-gap: 2px; }
+.xg rect.on { animation: fill .25s both; animation-delay: calc(var(--i) * 70ms); } .xg rect.one { animation: fill .35s .8s both; }
+@keyframes fill { from { opacity: 0; } }
+/* Sepetten ayrılan meyveler ve pazarın canlılığı */
+.gone { position: absolute; } .gone img { width: 100%; height: 100%; object-fit: contain; }
+.gone.wob { animation: wob .9s ease-in forwards; } .gone.fly { animation: fly .9s ease-in forwards; }
+@keyframes wob { 15% { rotate: -18deg; } 32% { rotate: 16deg; } 48% { rotate: -12deg; } 62% { rotate: 8deg; } to { translate: 0 90px; opacity: 0; } }
+@keyframes fly { 40% { translate: calc(var(--dx) * .4) calc(var(--dy) * .4 - 90px); } to { translate: var(--dx) var(--dy); scale: .5; opacity: 0; } }
+#customer:not(.hop, .nod, .bad), #grocer:not(.hop, .nod) { animation: breathe 3.4s ease-in-out infinite; transform-origin: 50% 100%; } #grocer:not(.hop, .nod) { animation-delay: -1.7s; }
+#customer.bad { animation: shake .6s; }
+@keyframes breathe { 50% { scale: 1.015 1.03; } }
+.step.full { animation: dip .35s .27s; }
+@keyframes dip { 40% { translate: 0 7px; } }
+.tray { transition: rotate .3s; }
 @media (min-height: 700px) { .tag { font-size: 22px; } .tag.long { font-size: 20px; max-width: 150px; } }
 #next { position: fixed; left: 0; top: 0; z-index: 4; display: grid; padding: 4px 10px; border-radius: 12px; background: rgba(255,246,226,.92); box-shadow: inset 0 0 0 2px #d69c52; white-space: pre; line-height: 1.05; font-size: 20px; pointer-events: none; }
 #next small { font-size: 18px; color: #8a5522; }
@@ -109,7 +127,12 @@ table.place td.lbl { font-size: 18px; } table.place td.dim { opacity: .4; } tabl
   #field { grid-template-columns: 128px minmax(0,1fr); } #crate { margin: 6px 8px 4px 2px; } #park { bottom: 8px; }
   #app.basket #scale { flex-basis: 66px; }
   #scale { flex-basis: 176px; } #tools button { height: 48px; } #want { font-size: 28px; }
-  .tag { padding: 3px 1px; letter-spacing: -.02em; } .tag.long { padding: 3px 1px; }
+  /* Kısa ekran: dokunma alanı 48 px kalır, görünen etiket meyvenin alt kenarındaki küçük şerittir. */
+  .tag, .tag.long { padding: 0; align-content: end; background: none; box-shadow: none; font-size: 18px; letter-spacing: -.02em; line-height: 1; }
+  .tag > span { padding: 3px 4px 2px; border-radius: 10px; background: #fffdf6; box-shadow: inset 0 0 0 2px #7b4a1f, 0 3px 6px rgba(40,20,5,.4); }
+  .tag.sel, .tag.bad { background: none; box-shadow: none; } .tag.sel > span { background: var(--gold); box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 4px rgba(255,255,255,.85); } .tag.bad > span { box-shadow: inset 0 0 0 4px #c4351c; }
+  .tag.placed::before { top: -48px; } .tag.g1::before, .tag.g2::before { top: -52px; }
+  #exchange { font-size: 18px; padding: 3px 8px; } .xrow p { font-size: 18px !important; line-height: 1.1; } svg.grid.xg { width: 60px; height: 60px; }
   #slate { font-size: 18px; padding: 6px 8px; line-height: 1.15; } table.place { font-size: 19px; } #slate h3 { margin: 0 4px 2px; }
   #app.dialling.dialling #scale { flex-basis: 214px; }
   #park { font-size: 18px; white-space: nowrap; left: 0; right: 4px; padding: 4px 2px; } #next { font-size: 18px; padding: 4px 4px; }

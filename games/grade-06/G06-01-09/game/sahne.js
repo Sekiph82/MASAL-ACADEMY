@@ -72,9 +72,16 @@
     function pin(id, on) { const n = nodes.get(id); if (!n || !!n.pinned === on) return; n.pinned = on; if (n.body) { sc.matter.world.remove(n.body); n.body = null; body(n); } }
     function setPhysical(id, on) { const n = nodes.get(id); if (!n || n.physical === on) return; n.physical = on; if (!ready) return; if (on) body(n); else unbody(n); }
     function moveTo(id, x, y, ms = 0, ease = 'Back.easeOut') {
-      const n = nodes.get(id); if (!n) return; setPhysical(id, false); n.tween?.stop(); n.tween = null;
+      const n = nodes.get(id); if (!n) return; setPhysical(id, false); n.tween?.stop(); n.tween = null; n.flying = false;
       if (!ready || !dur(ms)) { n.x = x; n.y = y; return; }
       n.tween = sc.tweens.add({ targets: n, x, y, duration: ms, ease });
+    }
+    // Basamağa ya da tepsiye zıplayarak çıkar; orada durur (fizik devralmaz).
+    function hop(id, x, y, ms = 300) {
+      const n = nodes.get(id); if (!n) return; setPhysical(id, false); n.tween?.stop(); n.tween = null;
+      if (!ready || !dur(ms)) { n.x = x; n.y = y; return; }
+      const x0 = n.x, y0 = n.y, k = { t: 0 };
+      n.tween = sc.tweens.add({ targets: k, t: 1, duration: ms, onUpdate: () => { n.x = x0 + (x - x0) * k.t; n.y = y0 + (y - y0) * k.t - Math.sin(Math.PI * k.t) * 46; }, onComplete: () => { n.squash = 0.14; } });
     }
     // Manav meyveyi kenardan atar: yay çizip kasaya iner, sonra fizik devralır.
     function toss(id, x, y, ms = 420) {
@@ -131,7 +138,7 @@
     function set(q, byAuto) { if (q === quality) return; quality = q; if (ready) { if (low() || reduced) air.stop(); else air.start(); draw(); } onQuality(q, byAuto); }
     const game = new Phaser.Game({ type: Phaser.AUTO, parent, width: innerWidth, height: innerHeight, backgroundColor: '#8fc6cf', banner: false, audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, scale: { mode: Phaser.Scale.NONE }, physics: { default: 'matter', matter: { gravity: { y: 1.5 }, enableSleeping: true, debug: false } }, render: { antialias: true }, scene: { preload, create, update } });
     return {
-      nodes, add, remove, moveTo, setPhysical, pin, burst, nudge, toss, touching,
+      nodes, add, remove, moveTo, hop, setPhysical, pin, burst, nudge, toss, touching,
       has: (id) => nodes.has(id), get: (id) => nodes.get(id),
       select(id) { for (const n of nodes.values()) n.sel = n.id === id; },
       resize(rect) { crate = rect; draw(); },
