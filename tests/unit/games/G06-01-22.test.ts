@@ -90,7 +90,7 @@ describe(`${ID} kuralları`, () => {
       const S = fresh(seed);
       for (let n = 0; n < 2000 && !S.done; n++) {
         const k = R.step(S).k;
-        if ((k === 'compare' || k === 'line') && !S.waitGo) {
+        if ((k === 'compare' || k === 'line' || k === 'choose') && !S.waitGo) {
           const id = [...R.goodActions(S)][0] as string, key = `${S.task.kind}`;
           const who = id.slice(id.indexOf('-') + 1);
           const m = counts.get(key) ?? new Map<string, number>();
@@ -101,7 +101,7 @@ describe(`${ID} kuralları`, () => {
     }
     for (const [kind, m] of counts) {
       const total = [...m.values()].reduce((a, b) => a + b, 0);
-      for (const [who, v] of m) if (!['pagesTie', 'field'].includes(kind)) expect(v / total, `${kind} ${who}`).toBeLessThan(0.55);
+      for (const [who, v] of m) if (!['field'].includes(kind)) expect(v / total, `${kind} ${who}`).toBeLessThan(0.55);
     }
   });
 
@@ -128,27 +128,48 @@ describe(`${ID} kuralları`, () => {
     expect(S.task.rows[0].shots).toEqual([S.lastShot.made ? 1 : 0]);
   });
 
-  it('seçmeli adımda yanlış: yeni kayıtlar gelir; sonucu görmeden sonraki göreve geçilmez', () => {
-    const S = goTo(9, 1);
-    playUntil(S, (s) => R.step(s).k === 'compare');
-    const id = R.taskId(S), [p, q] = R.step(S).p;
-    const more = hits(R.row(S, p).shots) > hits(R.row(S, q).shots) ? p : q;
-    act(S, `pick-${more}`);
-    expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe('E_RAW_HITS');
-    expect(R.taskId(S)).not.toBe(id);
-    expect(R.step(S).k).toBe('pages'); // yeni kayıtlar baştan ekranda, atış istenmez
-    expect(S.task.rows.every((r: any) => r.shots.length >= 4)).toBe(true);
-    playUntil(S, (s) => s.waitGo);
-    expect(R.actions(S).map((a: any) => a.id)).toEqual(['go', 'listen']);
-    const feedback = S.feedback.key;
-    act(S, 'go');
-    expect(S.feedback.key).not.toBe(feedback); // eski geri bildirim yeni göreve taşınmaz
-    expect(S.feedback.key).toBe(`task.${S.task.kind}`);
+  it('L02: canlı atışlar cevabı değiştirir; az atan oyuncu her zaman doğru cevap değil', () => {
+    const seen = new Set<string>(), fewer = new Set<boolean>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const S = goTo(seed, 1);
+      const key = JSON.stringify(S.task.rows.map((r: any) => [r.shots, r.total]));
+      playUntil(S, (s) => R.step(s).k === 'compare');
+      const best = ([...R.goodActions(S)][0] as string).slice(5);
+      seen.add(`${key}>${best === 'tie' ? 'tie' : S.task.rows.findIndex((r: any) => r.p === best)}`);
+      if (best !== 'tie') { const other = S.task.rows.find((r: any) => r.p !== best); fewer.add(R.row(S, best).shots.length < other.shots.length); }
+    }
+    const byRecord = new Map<string, Set<string>>();
+    for (const x of seen) { const [k, v] = x.split('>'); byRecord.set(k, (byRecord.get(k) ?? new Set()).add(v)); }
+    expect([...byRecord.values()].some((v) => v.size > 1), 'aynı eski kayıt, farklı atış → farklı cevap').toBe(true);
+    expect([...fewer].sort()).toEqual([false, true]);
+  });
+
+  it('karşılaştırmada yanlış: yalnız o adım yeni kayıtla yinelenir; sonucu görmeden sonraki göreve geçilmez', () => {
+    let tried = false;
+    for (let seed = 1; seed <= 60 && !tried; seed++) {
+      const S = goTo(seed, 1);
+      playUntil(S, (s) => R.step(s).k === 'compare');
+      const [p, q] = R.step(S).p;
+      const more = hits(R.row(S, p).shots) > hits(R.row(S, q).shots) ? p : q;
+      if (R.goodActions(S).has(`pick-${more}`)) continue;
+      tried = true;
+      const id = R.taskId(S);
+      act(S, `pick-${more}`);
+      expect(R.taskId(S)).not.toBe(id);
+      expect(R.step(S).k).toBe('compare');
+      playUntil(S, (s) => s.waitGo);
+      expect(R.actions(S).map((a: any) => a.id)).toEqual(['go', 'listen']);
+      const feedback = S.feedback.key;
+      act(S, 'go');
+      expect(S.feedback.key).not.toBe(feedback);
+      expect(S.feedback.key).toBe(`task.${S.task.kind}`);
+    }
+    expect(tried).toBe(true);
   });
 
   it('eşit olmayan kuleler E_UNEQUAL; her ortak kat kabul edilir', () => {
     const S = goTo(4, 1);
-    playUntil(S, (s) => s.task.kind === 'pagesTie' && R.step(s).k === 'pages' && !s.waitGo);
+    playUntil(S, (s) => s.task.kind === 'pagesFair' && R.step(s).k === 'pages' && !s.waitGo);
     const [p, q] = R.step(S).p;
     if (R.row(S, p).shots.length !== R.row(S, q).shots.length) {
       act(S, 'check');
@@ -181,6 +202,7 @@ describe(`${ID} kuralları`, () => {
 
   it('ortak sayı herkesin katı olmalı; farkı ekleyen E_CONVERT_ADD; dönüşüm kendiliğinden yazılmaz', () => {
     const S = goTo(8, 3);
+    playUntil(S, (s) => s.task.kind === 'lastBuild');
     answer(S, '7'); act(S, 'check');
     expect(S.events[0].payload.errorCode).toBe('E_BASE');
     expect(S.task.filled).toBeUndefined();
@@ -194,28 +216,77 @@ describe(`${ID} kuralları`, () => {
     expect(codes.at(-1)).toBe('E_CONVERT_ADD');
   });
 
-  it('son atış torbadan çekilen kayıt topuna göre olur; 20 tekrar aynı torbadan', () => {
-    let made = 0, missed = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      const S = goTo(seed, 3);
-      const events = playUntil(S, (s) => R.step(s).k === 'say');
-      expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct)).toBe(true);
-      const r = R.row(S, S.chosen);
-      expect(!!r.shots[S.match.ball]).toBe(S.match.made);
-      expect(S.match.again).toHaveLength(20);
-      expect(R.simulate(S.lastShot.p, S.lastShot.aim, S.lastShot.pull, S.lastShot.dev).made).toBe(S.match.made);
-      if (S.match.made) made++; else missed++;
+  it('her bölüm oynanan bir maçla biter; maç sonucu benzetimden gelir', () => {
+    for (let seed = 1; seed <= 30; seed++) for (let li = 0; li < 4; li++) {
+      const S = goTo(seed, li);
+      playUntil(S, (s) => s.ti === 2 && R.step(s).k === 'play');
+      expect(S.task.steps.some((x: any) => x.k === 'play'), `L0${li + 1}`).toBe(true);
+      expect(S.chosen).toBe(S.task.best);
+      act(S, `pull-${pl(S.chosen).mid}`);
+      expect(R.simulate(S.lastShot.p, S.lastShot.aim, S.lastShot.pull, S.lastShot.dev).made).toBe(S.lastShot.made);
+      expect(S.score).toBe(S.lastShot.made ? 2 : 0);
     }
-    expect(missed).toBeGreaterThan(20);
-    expect(made).toBeGreaterThan(missed);
+  });
+
+  it('maçta yanlış seçim kabul edilir, yelpaze genişler, ilk atıştan önce oyuncu değiştirilir; tabela durur', () => {
+    const S = goTo(5, 0);
+    playUntil(S, (s) => R.step(s).k === 'choose');
+    const rows = JSON.stringify(S.task.rows), sorted = [...S.task.rows].sort((a: any, b: any) => hits(a.shots) - hits(b.shots));
+    const worst = sorted[0].p, best = S.task.best;
+    act(S, `line-${worst}`);
+    expect(S.events[0].payload).toMatchObject({ correct: false, errorCode: 'E_LESS' });
+    expect(R.step(S).k).toBe('proof');
+    act(S, 'proof-rate'); // doğru türde kart, ama yanlış oyuncu: rakip inanmaz
+    expect(R.step(S).k).toBe('play');
+    expect(S.guard).toBe(true);
+    const wide = R.spreadOf(S, worst)[0];
+    act(S, 'swap');
+    expect(R.step(S).k).toBe('choose');
+    expect(JSON.stringify(S.task.rows)).toBe(rows);
+    act(S, `line-${best}`);
+    act(S, 'proof-rate');
+    expect(S.guard).toBe(false);
+    expect(R.spreadOf(S, best)[0]).toBeLessThan(wide / 2);
+    act(S, `pull-${pl(best).mid}`);
+    expect(R.actions(S).some((a: any) => a.id === 'swap')).toBe(false);
+    playUntil(S, (s) => s.completed[`${ID}-L01`]);
+    expect(S.mastery[`${ID}-L01`]).toBe(false);
+  });
+
+  it('tabelada tek yanlış kutu: yalnız o kutu boşalır', () => {
+    const S = goTo(3, 0);
+    playUntil(S, (s) => s.task.kind === 'match1');
+    const [a, b, c] = R.step(S).fields;
+    answer(S, String(hits(R.row(S, a).shots)));
+    act(S, `focus-${b}`); answer(S, String(hits(R.row(S, b).shots) + 1));
+    act(S, `focus-${c}`); answer(S, String(hits(R.row(S, c).shots)));
+    act(S, 'check');
+    expect(S.events[0].payload.errorCode).toBe('E_COUNT');
+    expect([S.values[a], S.values[b], S.values[c]]).toEqual([String(hits(R.row(S, a).shots)), '', String(hits(R.row(S, c).shots))]);
+    expect(R.step(S).k).toBe('table');
+  });
+
+  it('L04 yanlış kanıt ya da not: yalnız o adım yinelenir, tablo yeniden yazılmaz', () => {
+    for (const [kind, task] of [['proof', 'lastAudit'], ['proof', 'lastBuild'], ['limit', 'lastBuild']]) {
+      const S = goTo(3, 3);
+      playUntil(S, (s) => s.task.kind === task && R.step(s).k === kind);
+      const chosen = S.chosen, id = R.taskId(S);
+      act(S, R.actions(S).find((a: any) => a.id.startsWith(`${kind}-`) && !R.goodActions(S).has(a.id)).id);
+      expect(R.step(S).k, `${task} ${kind}`).toBe(kind);
+      expect(S.chosen).toBe(chosen);
+      expect(R.taskId(S)).not.toBe(id);
+      expect(S.task.best).toBe(chosen);
+      for (const r of S.task.rows) expect(S.task.filled[r.p]).toBe((hits(r.shots) * S.task.base) / r.shots.length);
+    }
   });
 
   it('az veride "kesin" diyen E_SMALL_SURE, "hiçbir şey söylemez" diyen E_SMALL_NONE', () => {
     for (const [choice, code] of [['sure', 'E_SMALL_SURE'], ['none', 'E_SMALL_NONE']]) {
       const S = goTo(3, 3);
       playUntil(S, (s) => R.step(s).k === 'limit');
+      S.events = [];
       act(S, `limit-${choice}`);
-      expect(S.events[0].payload.errorCode).toBe(code);
+      expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(code);
     }
   });
 
@@ -231,7 +302,7 @@ describe(`${ID} kuralları`, () => {
   });
 
   it('seçmeli adımları sallayan, her bölümde en çok %5 olasılıkla ustalık alır', () => {
-    const CHOICE = new Set(['compare', 'line', 'proof', 'limit', 'say', 'audit']);
+    const CHOICE = new Set(['compare', 'choose', 'line', 'proof', 'limit', 'say', 'audit']);
     const N = 400;
     for (let li = 0; li < 4; li++) {
       let mastered = 0;
@@ -249,6 +320,8 @@ describe(`${ID} kuralları`, () => {
 
   it('yardımlı çözüm bağımsız sayılmaz; bağımsız bölümde en çok bir ipucu', () => {
     const S = goTo(5, 3);
+    playUntil(S, (s) => s.task.kind === 'lastAudit');
+    S.events = [];
     act(S, 'hint');
     expect(act(S, 'hint')).toBe(false);
     const events = playUntil(S, () => false);

@@ -59,16 +59,16 @@
   const sx = (x) => view.ox + x * view.s, sy = (y) => view.oy + y * view.s;
 
   const step = () => R.step(K.S);
-  const SHOOTING = () => !K.S.done && !K.S.waitGo && step().k === 'shoot';
+  const SHOOTING = () => !K.S.done && !K.S.waitGo && (step().k === 'shoot' || step().k === 'play');
   function shooter() {
     const S = K.S, st = step();
     if (flight) return flight.p;
     if (S.done) return null;
     if (st.k === 'shoot') return st.p;
-    if (st.k === 'draw' || st.k === 'say') return S.chosen;
+    if (st.k === 'play' || st.k === 'say') return S.chosen;
     return null;
   }
-  const inMatch = () => K.S.li === 3 && K.S.task.kind !== 'field';
+  const inMatch = () => !K.S.done && (step().k === 'play' || step().k === 'say');
 
   // ---- salon: sabit katman bir kez çizilip kopyalanır (tablette akıcılık)
   function drawHall() {
@@ -102,14 +102,14 @@
     });
   }
   function drawScore() {
-    const s = view.s, w = Math.max(150, 215 * s), h = Math.max(36, 50 * s), x = view.w - w / 2 - 10, y = 8, S = K.S;
-    g.fillStyle = '#123236'; g.strokeStyle = '#6b4423'; g.lineWidth = 5 * s;
-    g.beginPath(); g.roundRect(x - w / 2, y, w, h, 10 * s); g.fill(); g.stroke();
-    g.fillStyle = '#ffd166'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const s = view.s, w = Math.max(150, 215 * s), h = Math.max(36, 50 * s), y = 8, S = K.S;
+    const text = inMatch() ? t('score', { a: S.score }) : t('scorePractice');
     g.font = `700 ${Math.max(14, 21 * s)}px Masal, system-ui`;
-    const done = S.match && !flight && step().k === 'say';
-    const text = inMatch() ? t('score', { a: done && S.match.made ? 22 : 20, b: 21 }) : t('scorePractice');
-    g.fillText(text, x, y + h / 2);
+    const wide = Math.max(w, g.measureText(text).width + 28), cx = view.w - wide / 2 - 10;
+    g.fillStyle = '#123236'; g.strokeStyle = '#6b4423'; g.lineWidth = 5 * s;
+    g.beginPath(); g.roundRect(cx - wide / 2, y, wide, h, 10 * s); g.fill(); g.stroke();
+    g.fillStyle = '#ffd166'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, cx, y + h / 2);
   }
   function drawHoop(front) {
     const H = R.COURT.hoop, s = view.s;
@@ -169,10 +169,12 @@
     const rect = board.childElementCount ? { left: board.offsetLeft, bottom: board.offsetTop + board.offsetHeight, right: board.offsetLeft + board.offsetWidth } : { left: view.w, bottom: 0, right: 0 };
     const tall = (id) => (ART[id]?.happy.h || 500) * courtK(id), maxTall = Math.max(...ids.map(tall));
     const below = view.floor - rect.bottom - 6;
-    let x0 = 0, x1 = view.w * 0.72, scale = Math.min(0.85, Math.max(0, below) / maxTall);
+    // atış çizgisi görünürken takım onun sağında durur (çizgi oyuncuların altında kalmaz)
+    const from = drop.hidden ? 0 : drop.offsetLeft + drop.offsetWidth;
+    let x0 = from, x1 = view.w * 0.72, scale = Math.min(0.85, Math.max(0, below) / maxTall);
     if (scale < 0.42) {
-      const leftRoom = rect.left, rightRoom = view.w - rect.right;
-      [x0, x1] = leftRoom >= rightRoom ? [0, leftRoom] : [rect.right, view.w];
+      const leftRoom = rect.left - from, rightRoom = view.w - rect.right;
+      [x0, x1] = leftRoom >= rightRoom ? [from, rect.left] : [rect.right, view.w];
       scale = Math.max(0.3, Math.min(0.85, (x1 - x0) / ids.length / (200 * view.s)));
     }
     const gap = (x1 - x0) / ids.length;
@@ -183,11 +185,11 @@
   }
   /** Nişan: rahat açı/güçten sapmayı el titremesi belirler; yelpaze sapma aralığını gösterir. */
   function aimPreview(who, aim, pull) {
-    const pl = P[who];
+    const [da, dv] = R.spreadOf(K.S, who);
     for (const [sa, sv] of [[1, 1], [0, 0], [-1, -1]]) {
-      const path = R.simulate(who, aim, pull, [sa * pl.da, sv * pl.dv]).path;
+      const path = R.simulate(who, aim, pull, [sa * da, sv * dv]).path;
       g.fillStyle = sa ? 'rgba(18,50,54,.4)' : 'rgba(18,50,54,.9)';
-      for (let i = 4; i < Math.min(path.length, 30); i += 4) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), (sa ? 3.5 : 5.5) * view.s, 0, 7); g.fill(); }
+      for (let i = 4; i < Math.min(path.length, step().k === 'play' ? 56 : 30); i += 4) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), (sa ? 3.5 : 5.5) * view.s, 0, 7); g.fill(); }
     }
   }
   /** Açılışta örnek: hayalet parmak geri-aşağı çeker, hayalet top uçar. Çocuk dokununca biter. */
@@ -221,10 +223,10 @@
     g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); g.clearRect(0, 0, view.w, view.h);
     drawHall(); drawCrowd(); drawScore(); drawHoop(false);
     const who = shooter();
-    // maçta rakip takım savunmada bekler
-    if (inMatch()) [['rival-1', 690], ['rival-2', 790], ['rival-3', 885]].forEach(([n, x], i) => {
+    // maçta rakip takım savunmada bekler; kanıt tutmadıysa biri atıcının dibine gelir
+    if (inMatch() && who) [['rival-1', S.guard ? P[who].x + 150 : 690], ['rival-2', 790], ['rival-3', 885]].forEach(([n, x], i) => {
       const bob = quick() ? 0 : Math.abs(Math.sin(now / 420 + i * 1.7)) * 4;
-      if (who) sprite(n, sx(x), view.floor - 16 * view.s - bob * view.s, 190 * view.s);
+      sprite(n, sx(x), view.floor - 16 * view.s - bob * view.s, (S.guard && !i ? 230 : 190) * view.s);
     });
     if (who) {
       const pl = P[who];
@@ -234,7 +236,7 @@
       mates.forEach((id, i) => drawPlayer(id, sx(470 + i * 130), 'happy', courtK(id) * 0.75, 0, Math.abs(Math.sin(now / 95 + i)) * 24 * view.s));
       // spiker/torba kartı açıkken oyuncu kartın altına sığacak boyda çizilir (başı örtülmesin)
       let fit = 1;
-      if (!flight && (st.k === 'say' || st.k === 'draw') && board.childElementCount) {
+      if (!flight && st.k === 'say' && board.childElementCount) {
         const tall = (ART[who]?.[pose]?.h || 500) * courtK(who);
         fit = Math.max(0.6, Math.min(1, (view.floor - board.offsetTop - board.offsetHeight - 4) / tall));
       }
@@ -242,16 +244,10 @@
       if (flight) {
         const [x, y] = flight.path[Math.min(flight.i, flight.path.length - 1)];
         drawBall(x, y, flight.i * 0.18);
-        if (flight.match) {
-          g.font = `700 ${Math.max(15, 26 * view.s)}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
-          const text = t(flight.made ? 'drawn.hit' : 'drawn.miss'), w = g.measureText(text).width + 24, x0 = sx(pl.x) + w / 2;
-          g.fillStyle = '#fff8e8'; g.strokeStyle = '#123236'; g.lineWidth = 3; g.beginPath(); g.roundRect(x0 - w / 2, view.floor - 46, w, 38, 12); g.fill(); g.stroke();
-          g.fillStyle = '#123236'; g.fillText(text, x0, view.floor - 27);
-        }
       } else if (SHOOTING() && S.sub === 'aim') {
         if (drag) {
           // geri çekilen top ve gerilme çizgileri; el titremesi yalnız görünümde sallanır
-          const jitter = quick() ? 0 : pl.da * 1.1;
+          const jitter = quick() ? 0 : R.spreadOf(S, who)[0] * 1.1;
           const bx = pl.x + drag.bx + Math.sin(now / 37) * jitter, by = pl.y + drag.by + Math.sin(now / 29) * jitter;
           g.strokeStyle = drag.valid ? '#fff8e8' : '#b63c1f'; g.lineWidth = (3 + drag.pull * 0.6) * view.s;
           for (const dy of [-16, 16]) { g.beginPath(); g.moveTo(sx(pl.x + 14), sy(pl.y + dy)); g.lineTo(sx(bx), sy(by)); g.stroke(); }
@@ -268,11 +264,15 @@
           g.beginPath(); g.arc(sx(pl.x), sy(pl.y), (R.BALL.radius + 16) * view.s, 0, 7); g.stroke();
           g.beginPath(); g.moveTo(sx(pl.x), sy(pl.y)); g.lineTo(sx(pl.x + Math.cos(a) * 92), sy(pl.y - Math.sin(a) * 92)); g.stroke(); g.setLineDash([]);
           if (demoOn()) drawDemo(who);
+          // maçta yelpaze atıştan önce görünür: oyuncu seçimi sahada bir fark yaratır
+          else if (st.k === 'play') aimPreview(who, S.aim, pl.mid);
           drawBall(pl.x, pl.y);
         }
       }
     } else {
-      drawTeam(R.IDS);
+      // kartta adı geçen oyuncular sahada durur: kimin karşılaştırıldığı belli olsun
+      const named = (st.p ? [].concat(st.p) : S.task.rows.map((r) => r.p)).filter((id) => R.IDS.includes(id));
+      drawTeam(named.length ? named : R.IDS);
     }
     drawHoop(true);
   }
@@ -296,7 +296,7 @@
     if (quick()) { if (sim.made) sounds.net(); return false; }
     const net = sim.events.find((e) => e[1] === 'net'), floor = sim.events.find((e) => e[1] === 'floor' && (!net || e[0] > net[0]));
     const end = Math.min(sim.path.length - 1, floor ? floor[0] + 10 : 170);
-    const f = flight = { p: shot.p, match: !!shot.match, made: sim.made, path: sim.path, events: sim.events.slice(), i: 0, react: 0, t0: null };
+    const f = flight = { p: shot.p, made: sim.made, path: sim.path, events: sim.events.slice(), i: 0, react: 0, t0: null };
     const tick = (ts) => {
       if (flight !== f) return;
       if (paused) { f.t0 = null; return requestAnimationFrame(tick); }
@@ -507,18 +507,16 @@
   addEventListener('pointerup', release(true));
   addEventListener('pointercancel', release(false));
 
-  // Seri sütunlarında ve torbada sürükleme.
+  // Seri sütunlarında sürükleme.
   let carry = null;
   board.addEventListener('pointerdown', (e) => {
     const col = e.target.closest('[data-col]');
     if (col && K.S.held === null) carry = { from: col.dataset.col, x: e.clientX, y: e.clientY };
-    else if (e.target.closest('.bag')) carry = { bag: true, x: e.clientX, y: e.clientY };
   });
   addEventListener('pointerup', (e) => {
     if (!carry) return;
     const c = carry; carry = null;
     if (Math.hypot(e.clientX - c.x, e.clientY - c.y) < 30) return;
-    if (c.bag) { swallow = true; api.step('draw'); return; }
     const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-col]');
     if (to && to.dataset.col !== c.from && api.step(`take-${c.from}`)) api.step(`put-${to.dataset.col}`);
   });
@@ -531,10 +529,11 @@
     if (st.k === 'shoot') return t(S.sub === 'aim' ? (st.record === 'each' ? 'goal.aim' : 'goal.aimSeries') : S.sub === 'mark' ? 'goal.mark' : 'goal.tally', { name, n: st.n, i: S.shotsDone + 1 });
     if (S.task.kind === 'field') return t(st.k === 'pages' ? 'goal.field.pages' : st.k === 'compare' ? 'goal.field.compare' : 'goal.field.limit');
     if (st.k === 'compare') return t(st.mean ? 'goal.compareMean' : st.scaled ? 'goal.compareScaled' : 'goal.compare');
-    if (st.k === 'table') return t('goal.table.base');
+    if (st.k === 'table') return t(`goal.table.${st.mode}`, { N: S.task.base });
     if (st.k === 'pages') return t(st.target ? 'goal.rebuild' : 'goal.pages', { name: nameOf(st.p[0]), N: st.target });
-    if (st.k === 'line') return t('goal.line');
-    return t(`goal.${st.k}`, { name, n: S.task.best ? R.row(S, S.task.best)?.shots.length : 0 });
+    if (st.k === 'line' || st.k === 'choose') return t('goal.line');
+    if (st.k === 'play') return t('goal.play', { name: nameOf(S.chosen), i: Math.min(S.shotsDone + 1, st.n), n: st.n });
+    return t(`goal.${st.k}`, { name, n: S.task.best ? R.row(S, S.task.best)?.shots?.length : 0 });
   }
 
   function powerStrip() {
@@ -571,6 +570,34 @@
   }
   const lineButton = (parent, id, p) => { const b = btn(parent, id, '', 'big token'); face(b, p); b.append(nameOf(p)); draggable(b, 'drop'); return b; };
 
+  const isMatch = (S) => S.task.kind.startsWith('match');
+  const boardValue = (S, r) => {
+    const mode = S.task.steps[0].mode;
+    return mode === 'count' ? String(R.hits(r)) : mode === 'mean' ? fmt(R.meanOf(r)) : String(R.hits(r) * S.task.base / r.shots.length);
+  };
+  /** Maç tabelası: tek yazma işi. Sorulan sayı hiçbir sütunda hazır durmaz. */
+  function matchBoard(parent, S, st) {
+    const mode = S.task.steps[0].mode, table = el(parent, 'table'), head = el(table, 'tr');
+    el(head, 'th', t('th.player')); el(head, 'th', t(mode === 'mean' ? 'th.series' : 'th.book'));
+    if (mode === 'at') el(head, 'th', t('th.shots'));
+    el(head, 'th', mode === 'at' ? t('th.of', { n: S.task.base }) : t(mode === 'mean' ? 'th.mean' : 'th.hits'));
+    for (const r of S.task.rows) {
+      const tr = el(table, 'tr');
+      who(el(tr, 'td'), r.p);
+      if (mode === 'mean') el(el(tr, 'td'), 'span', r.series.join(' · '), 'serieslist');
+      else cells(el(tr, 'td'), r.shots, 0, 'small');
+      if (mode === 'at') el(tr, 'td', String(r.shots.length));
+      const td = el(tr, 'td');
+      if (st.k === 'table' && !S.waitGo) entry(td, r.p); else td.textContent = boardValue(S, r);
+    }
+  }
+  function proofVars(S) {
+    const r = R.row(S, S.chosen), name = nameOf(S.chosen);
+    if (r.series) return { name, v: fmt(R.meanOf(r)), total: r.series.reduce((a, b) => a + b, 0), peak: Math.max(...r.series) };
+    const mark = (v) => t(v ? 'mark.hit' : 'mark.miss');
+    return { name, h: R.hits(r), n: r.shots.length, N: S.task.base, v: S.task.base ? R.hits(r) * S.task.base / r.shots.length : R.hits(r), first: mark(r.shots[0]), last: mark(r.shots[r.shots.length - 1]) };
+  }
+
   function renderBoard(S, st) {
     const rows = S.task.rows;
     if (S.done) {
@@ -581,7 +608,17 @@
       return;
     }
     if (S.waitGo) btn(controls, 'go', t('go'), 'big go');
-    if (st.k === 'shoot') {
+    if (st.k === 'play') {
+      board.classList.add('corner');
+      const r = R.row(S, S.chosen), c = card(t('playTitle', { name: nameOf(S.chosen) }), 'playcard');
+      if (r.series) el(c, 'div', t('playSeries', { list: r.series.join(' · ') }), 'note');
+      else cells(el(c, 'div', '', 'line'), r.shots, 0, r.shots.length > 12 ? 'small' : '');
+      el(c, 'p', t(S.guard ? 'playGuarded' : 'playNote'), 'note');
+      if (!S.waitGo) {
+        powerStrip();
+        if (S.shotsDone === 0 && legal.has('swap')) btn(controls, 'swap', t('swap'), 'big');
+      }
+    } else if (st.k === 'shoot') {
       board.classList.add('corner');
       if (st.record === 'count') {
         const c = card(t('seriesNow', { name: nameOf(st.p) }));
@@ -631,6 +668,11 @@
       const line = el(left, 'div', '', 'line'); el(line, 'span', t('meanLabel'));
       const b = el(line, 'span', S.values.mean || '…', 'entry on'); b.setAttribute('role', 'status');
       if (!S.waitGo) keypad(w);
+    } else if (isMatch(S) && (st.k === 'table' || st.k === 'choose')) {
+      const c = card(t('matchTitle')), w = el(c, 'div', '', 'work');
+      matchBoard(el(w, 'div'), S, st);
+      if (st.k === 'table') { if (!S.waitGo) keypad(w); }
+      else for (const r of rows) lineButton(controls, `line-${r.p}`, r.p);
     } else if (st.k === 'table' || st.k === 'audit') {
       const c = card(t(st.k === 'audit' ? 'auditTitle' : 'matchTitle')), w = el(c, 'div', '', 'work');
       lastTable(el(w, 'div'), st);
@@ -640,25 +682,18 @@
       lastTable(el(c, 'div'), st);
       for (const r of rows) lineButton(controls, `line-${r.p}`, r.p);
     } else if (st.k === 'proof') {
-      const r = R.row(S, S.chosen), c = card(t('proofTitle', { name: nameOf(S.chosen) })), w = el(c, 'div', '', 'work');
+      const c = card(t('proofTitle', { name: nameOf(S.chosen) })), w = el(c, 'div', '', 'work');
       spiker(w, 'think', t('ask'));
-      const list = el(w, 'div', '', 'hand');
-      const scaled = S.task.filled[S.chosen], last = r.shots[r.shots.length - 1];
+      const list = el(w, 'div', '', 'hand'), v = proofVars(S), mode = S.task.steps[0].mode;
       for (const k of S.task.proofs) {
-        answerCard(list, `proof-${k}`, t(`proof.${k}.head`), t(`proof.${k}.body`, { name: nameOf(S.chosen), h: R.hits(r), n: r.shots.length, v: scaled, N: S.task.base, last: t(last ? 'mark.hit' : 'mark.miss') }));
+        const key = k === 'rate' && (mode === 'count' || mode === 'mean') ? `rate_${mode}` : k;
+        answerCard(list, `proof-${k}`, t(`proof.${key}.head`), t(`proof.${key}.body`, v));
       }
     } else if (st.k === 'limit') {
       const best = R.row(S, S.task.best), c = card(t(S.task.kind === 'field' ? 'fieldLimitTitle' : 'limitTitle', { name: nameOf(S.task.best) })), w = el(c, 'div', '', 'work');
       spiker(w, 'think', t('askLimit'));
       const list = el(w, 'div', '', 'hand');
       for (const k of S.task.limits) answerCard(list, `limit-${k}`, t(`limit.${k}.head`), t(`limit.${k}.body`, { n: best.shots.length }));
-    } else if (st.k === 'draw') {
-      const r = R.row(S, S.chosen), c = card(t('bagTitle', { name: nameOf(S.chosen) }));
-      const bag = btn(c, 'draw', '', 'bag', t('drawLabel'));
-      const balls = el(bag, 'span', '', 'balls');
-      for (const v of r.shots) el(balls, 'span', '', `cell ${v ? 'h' : 'm'}`);
-      el(bag, 'strong', t('drawLabel'));
-      el(c, 'p', t('bagNote', { h: R.hits(r), x: r.shots.length - R.hits(r) }), 'note');
     } else if (st.k === 'say') {
       const m = S.match, c = card(t('spikerName'));
       const again = el(c, 'div', '', 'again');
@@ -683,12 +718,12 @@
     const top = coach.offsetHeight + 12;
     board.style.top = `${top}px`;
     // kaçtı/girdi sahnesinde kart potayı örtmez: sağ kenarı potanın solunda kalır
-    const k = step().k, besideHoop = !K.S.done && (k === 'draw' || k === 'say');
+    const k = step().k, besideHoop = !K.S.done && k === 'say';
     board.style.right = besideHoop ? `${Math.max(8, world.clientWidth - sx(960))}px` : '';
     board.style.maxHeight = `${Math.max(120, world.clientHeight - top - (world.clientHeight < 560 ? 76 : 92))}px`;
     const showLine = [...controls.querySelectorAll('.token')].length > 0;
     drop.hidden = !showLine;
-    if (showLine) { drop.style.left = `${Math.max(4, sx(150))}px`; drop.style.top = `${view.floor - 56}px`; drop.style.width = `${Math.max(180, 260 * view.s)}px`; }
+    if (showLine) { drop.style.left = '8px'; drop.style.top = `${view.floor - 56}px`; drop.style.width = `${Math.max(170, 220 * view.s)}px`; }
   }
 
   function render() {
@@ -698,7 +733,6 @@
       // sonuç uçuş bitene kadar gizli; güç düğmeleri kilitli
       $('goal').textContent = goalText(); fb.textContent = '';
       controls.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-      board.classList.toggle('away', flight.match);
       drop.hidden = true;
       place(); draw();
       return;

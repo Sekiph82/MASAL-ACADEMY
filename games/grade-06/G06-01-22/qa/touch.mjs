@@ -61,6 +61,12 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
     await page.waitForFunction(() => document.getElementById('goal').textContent !== 'Top havada, izle.', null, { timeout: 30000 });
   }
   const centre = async (sel) => { const r = await page.locator(sel).first().boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+  async function firstTap(label) {
+    if (await flying()) return;
+    await page.tap('#mapOpen');
+    if (!(await page.evaluate(() => document.getElementById('map').open))) problems.add(`${label} ilk dokunuş kayboldu`);
+    await page.evaluate(() => document.getElementById('map').close());
+  }
   // ters yöne (ileri-yukarı) çekiş atış üretmemeli
   await drag(ball, { x: ball.x + 90, y: ball.y - 70 }, '00-ters');
   if ((await state()).seq) problems.add('ters yöne çekiş atış üretti');
@@ -70,6 +76,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   const firstShotMs = Date.now() - t0;
   if (!first) problems.add('parmakla çek-bırak atış üretmedi');
   await watchFlight('03-ilk');
+  await firstTap('atış çekişinden sonra');
   await shot('04-kayit');
   const audit = () => page.evaluate(() => {
     const out = [];
@@ -108,7 +115,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       (await audit()).forEach((p) => problems.add(`${st.sig}: ${p}`));
       await shot(`${String(n++).padStart(2, '0')}-${st.sig}`);
       // her seçmeli adım türünde bir kez bilerek yanlış cevap: açıklama ekranı
-      if (['mark', 'compare', 'line', 'proof', 'limit', 'say', 'audit'].some((x) => st.sig.includes(x)) && !st.sig.includes('devam') && !wrongDone.has(st.k + st.li) && st.wrong) {
+      if (['mark', 'compare', 'choose', 'line', 'proof', 'limit', 'say', 'audit', 'table'].slice(0, -1).some((x) => st.sig.includes(x)) && !st.sig.includes('devam') && !wrongDone.has(st.k + st.li) && st.wrong) {
         wrongDone.add(st.k + st.li);
         await page.tap(`[data-ga-action="${st.wrong}"]`);
         await watchFlight('');
@@ -120,14 +127,16 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
     }
     const sel = `[data-ga-action="${st.good}"]`, kind = st.good.split('-')[0];
     const isDrag = (['pick', 'line'].includes(kind) && st.good !== 'pick-tie') || ['proof', 'limit', 'say'].includes(kind);
-    if ((isDrag && !dragged.has(kind)) || st.good === 'draw') {
+    if (isDrag && !dragged.has(kind)) {
       dragged.add(kind);
       const from = await centre(sel);
-      const to = st.good === 'draw' ? { x: from.x, y: from.y - 90 } : await centre(['pick', 'line'].includes(kind) ? '#drop' : '#spiker');
+      const to = await centre(['pick', 'line'].includes(kind) ? '#drop' : '#spiker');
       await drag(from, to, `${String(n++).padStart(2, '0')}-surukle-${kind}`);
       await page.waitForTimeout(120);
       const moved = await page.evaluate((id) => !window.__GA__.legalActions().some((a) => a.id === id), st.good);
       if (!moved) problems.add(`${st.sig}: sürükleme ${st.good} yapmadı`);
+      // sürüklemeden hemen sonraki ilk dokunuş kaybolmamalı
+      await firstTap(`${st.sig}: ${kind} sürüklemesinden sonra`);
     } else {
       await page.tap(sel, { timeout: 20000 }).catch(async (e) => {
         console.log('TAKILDI', st, errors, await page.evaluate(() => [...document.querySelectorAll('[data-ga-action]')].map((x) => x.dataset.gaAction)));
@@ -135,7 +144,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       });
     }
     const after = await state();
-    if (after.seq !== st.seq) await watchFlight(st.good === 'draw' && !seen.has('mac') ? (seen.add('mac'), `${String(n++).padStart(2, '0')}-mac`) : '');
+    if (after.seq !== st.seq) await watchFlight(st.k === 'play' && !seen.has(`mac${st.li}`) ? (seen.add(`mac${st.li}`), `${String(n++).padStart(2, '0')}-mac-L${st.li + 1}`) : '');
   }
   await page.waitForTimeout(2500);
   (await audit()).forEach((p) => problems.add(`son: ${p}`));

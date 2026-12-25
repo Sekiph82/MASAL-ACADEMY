@@ -52,7 +52,7 @@ header button { min-height: 48px; }
 
 /* pano */
 #board { position: absolute; top: 90px; right: 8px; max-width: calc(100% - 16px); overflow: auto; pointer-events: none; display: flex; gap: 14px; z-index: 1; }
-#board:empty, #board.away { display: none; }
+#board:empty { display: none; }
 #board.corner { right: auto; left: 10px; }
 .card { pointer-events: auto; background: var(--cream); border: 3px solid #6b4423; border-radius: 16px; padding: 8px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); height: max-content; }
 .card h2 { margin: 0 0 6px; font-size: 18px; }
@@ -128,8 +128,6 @@ th { font-size: 18px; }
 .hand { display: flex; flex-wrap: wrap; gap: 8px; width: 420px; align-content: center; }
 .evidence { width: 204px; display: flex; flex-direction: column; gap: 2px; text-align: left; font-weight: 400; font-size: 18px; line-height: 1.25; padding: 6px 10px; border-width: 3px; }
 .evidence strong { color: var(--teal); }
-.bag { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 340px; padding: 14px; border-radius: 30px 30px 90px 90px; background: #c9a06a; border: 4px solid #6b4423; touch-action: none; }
-.balls { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 290px; }
 .again { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 4px; }
 .again .cells { max-width: 560px; }
 .again .cell { width: 20px; height: 20px; font-size: 12px; border-width: 1px; }
@@ -167,6 +165,8 @@ dialog button { display: block; width: 100%; margin: 8px 0; }
   .rowbtn { min-height: 48px; }
   .spikerbox { width: 150px; } .spiker { width: 100px; height: 100px; }
   .hand { width: 400px; gap: 6px; } .evidence { width: 194px; font-size: 14px; min-height: 52px; } .claim { font-size: 14px; }
-  .bag { padding: 8px; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .pop, .late, .sheet .cell.fresh { animation: none; } }
+.serieslist { font-weight: 700; white-space: nowrap; }
+.playcard { max-width: 300px; }
+.playcard .note { max-width: 270px; }

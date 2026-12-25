@@ -7,8 +7,8 @@
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 9287,
-    "taps": 245,
+    "firstShotMs": 3428,
+    "taps": 176,
     "status": "won",
     "errors": [],
     "problems": []
@@ -21,8 +21,8 @@
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 2925,
-    "taps": 245,
+    "firstShotMs": 2733,
+    "taps": 176,
     "status": "won",
     "errors": [],
     "problems": []

@@ -143,28 +143,16 @@
       const compare = { k: 'compare', p: shuffle(S, ['diken', other]) };
       return { kind: 'duel', rows, steps: again ? [compare] : [{ k: 'shoot', p: other, n: 4, record: 'each' }, compare] };
     },
-    read(S) {
-      // İki ayrı karşılaştırma; her birinde eşit atış (8), isabet farklı ya da üçte bir olasılıkla eşit.
-      const who = shuffle(S, IDS);
-      const rows = [];
-      for (let i = 0; i < 2; i++) {
-        const a = int(S, 3, 6), tie = rnd(S) < 0.33;
-        const b = tie ? a : pickOne(S, [a - 2, a - 1, a + 1, a + 2].filter((x) => x >= 1 && x <= 7));
-        rows.push({ p: who[2 * i], shots: strip(S, a, 8) }, { p: who[2 * i + 1], shots: strip(S, b, 8) });
-      }
-      return { kind: 'read', rows, steps: [{ k: 'compare', p: [who[0], who[1]] }, { k: 'compare', p: [who[2], who[3]] }] };
-    },
-    // L02: atış sayıları farklı. Sayfayı çoğaltarak ortak atış sayısına getir; sayfalar top kulesine dökülür.
+    // L02: atış sayıları farklı. Canlı oyuncunun eski kaydı öyle seçilir ki sonucu çocuğun attığı toplar belirler.
     pagesTrap(S, prev, again) {
       const [live, rival] = shuffle(S, IDS);
-      // iki yüzü de var: az isabet yazan rakip daha iyi olabilir, az atan canlı oyuncu da.
-      const set = pickOne(S, [{ total: 10, old: [8, 4], rival: [4, 3] }, { total: 5, old: [3, 3], rival: [15, 8] }]);
+      const set = pickOne(S, [{ total: 10, old: [8, 5], rival: [5, 3] }, { total: 10, old: [8, 4], rival: [4, 2] }, { total: 10, old: [8, 4], rival: [20, 11] }, { total: 5, old: [3, 2], rival: [15, 9] }]);
       const [on, oh] = set.old, k = set.total - on;
       const shots = strip(S, oh, on);
       if (again) shots.push(...strip(S, int(S, 0, k), k));
       const rows = [{ p: live, shots, old: on, total: set.total }, { p: rival, shots: strip(S, set.rival[1], set.rival[0]) }];
-      const steps = [{ k: 'pages', p: shuffle(S, [live, rival]) }];
-      steps.push({ k: 'compare', p: steps[0].p, scaled: true });
+      const order = shuffle(S, [live, rival]);
+      const steps = [{ k: 'pages', p: order }, { k: 'compare', p: order, scaled: true }];
       if (!again) steps.unshift({ k: 'shoot', p: live, n: k, record: 'each' });
       return { kind: 'pagesTrap', rows, steps };
     },
@@ -173,12 +161,6 @@
       const set = pickOne(S, [{ a: [10, 8], b: [5, 3] }, { a: [8, 6], b: [4, 2] }, { a: [12, 9], b: [6, 4] }, { a: [10, 7], b: [4, 2] }, { a: [9, 6], b: [6, 3] }]);
       const [p, q] = shuffle(S, IDS), order = shuffle(S, [p, q]);
       return { kind: 'pagesFair', rows: [{ p, shots: strip(S, set.a[1], set.a[0]) }, { p: q, shots: strip(S, set.b[1], set.b[0]) }],
-        steps: [{ k: 'pages', p: order }, { k: 'compare', p: order, scaled: true }] };
-    },
-    pagesTie(S) {
-      const set = pickOne(S, [{ a: [5, 3], b: [10, 6] }, { a: [4, 3], b: [8, 6] }, { a: [6, 4], b: [9, 6] }, { a: [10, 4], b: [5, 2] }, { a: [10, 7], b: [5, 3] }, { a: [8, 5], b: [4, 3] }]);
-      const [p, q] = shuffle(S, IDS), order = shuffle(S, [p, q]);
-      return { kind: 'pagesTie', rows: [{ p, shots: strip(S, set.a[1], set.a[0]) }, { p: q, shots: strip(S, set.b[1], set.b[0]) }],
         steps: [{ k: 'pages', p: order }, { k: 'compare', p: order, scaled: true }] };
     },
     // L03: seri kuleleri; eşit paylaşım = aritmetik ortalama.
@@ -201,35 +183,50 @@
       return { kind: 'meanHalf', rows: [{ p, series: half }, { p: q, series: whole }],
         steps: [{ k: 'level', p }, { k: 'mean', p }, { k: 'level', p: q }, { k: 'compare', p: order, mean: true }] };
     },
-    meanDuel(S) {
-      // Seri sayıları farklı: çok seri atanın toplamı büyük; ortalaması küçük, büyük ya da eşit olabilir.
-      const set = pickOne(S, [
-        { a: [4, 3, 5], b: [3, 2, 4, 3, 3] }, { a: [5, 3, 4], b: [2, 4, 3, 4, 2] },
-        { a: [2, 3, 1], b: [4, 5, 3, 4] }, { a: [3, 1], b: [3, 5, 4] },
-        { a: [3, 5], b: [4, 4, 5, 3] }, { a: [2, 4], b: [3, 3, 2, 4] },
-      ]);
-      const [p, q] = shuffle(S, IDS), order = shuffle(S, [p, q]);
-      return { kind: 'meanDuel', rows: [{ p, series: shuffle(S, set.a) }, { p: q, series: shuffle(S, set.b) }],
-        steps: [{ k: 'level', p: order[0] }, { k: 'level', p: order[1] }, { k: 'compare', p: order, mean: true }] };
+    // ---- maçlar: tabelayı bir kez yaz, atacak oyuncuyu seç, kanıtını göster, atışları kendin at.
+    match1(S) {
+      const who = shuffle(S, IDS).slice(0, 3), h = shuffle(S, [3, 4, 5, 6, 7]).slice(0, 3);
+      const rows = who.map((p, i) => ({ p, shots: strip(S, h[i], 8) }));
+      return matchTask(S, 'match1', rows, 'count', ['rate', 'first', 'last']);
+    },
+    match2(S) {
+      const set = pickOne(S, [[[5, 4], [10, 7], [20, 13]], [[10, 9], [5, 3], [20, 15]], [[4, 2], [10, 7], [20, 12]], [[5, 3], [4, 2], [20, 16]], [[10, 6], [5, 4], [20, 14]]]);
+      const who = shuffle(S, IDS).slice(0, 3);
+      const rows = who.map((p, i) => ({ p, shots: strip(S, set[i][1], set[i][0]) }));
+      return matchTask(S, 'match2', rows, 'at', ['rate', 'hits', 'shots']);
+    },
+    match3(S) {
+      const set = pickOne(S, [[[4, 3, 5], [3, 2, 4, 3, 3], [2, 3]], [[5, 4], [3, 2, 4, 3], [2, 3, 1]], [[2, 3, 1], [4, 5, 3, 4], [3, 3]], [[3, 4], [2, 4, 3, 4, 2], [5, 4, 3, 4]], [[4, 5], [5, 2, 4, 3], [3, 1, 2]]]);
+      const who = shuffle(S, IDS).slice(0, 3);
+      const rows = who.map((p, i) => ({ p, series: shuffle(S, set[i]) }));
+      return matchTask(S, 'match3', rows, 'mean', ['rate', 'total', 'peak']);
     },
     // L04: bağımsız karar. Dört oyuncu, farklı atış sayıları.
     lastBuild(S) { return lastTask(S, false); },
     lastAudit(S) { return lastTask(S, true); },
     // Yeni bağlam, yardımsız: fidan tutma kayıtları.
     field(S) {
-      const set = pickOne(S, [{ a: [5, 4], b: [20, 13] }, { a: [4, 3], b: [12, 8] }, { a: [15, 12], b: [5, 3] }, { a: [8, 7], b: [4, 3] }, { a: [6, 3], b: [4, 3] }, { a: [10, 7], b: [5, 4] }]);
+      const set = pickOne(S, [{ a: [5, 4], b: [20, 13] }, { a: [4, 3], b: [20, 12] }, { a: [5, 4], b: [20, 15] }, { a: [20, 17], b: [5, 3] }, { a: [5, 3], b: [20, 16] }, { a: [4, 2], b: [20, 14] }]);
       const [p, q] = shuffle(S, ['kumlu', 'killi']), order = shuffle(S, [p, q]);
       const rows = [{ p, shots: strip(S, set.a[1], set.a[0]) }, { p: q, shots: strip(S, set.b[1], set.b[0]) }];
       const best = rows.reduce((m, r) => (rate(r) > rate(m) ? r : m));
-      return { kind: 'field', nohint: true, rows, best: best.p, limits: shuffle(S, ['short', 'sure', 'none']),
+      return { kind: 'field', nohint: true, rows, best: best.p, limits: shuffle(S, ['short', 'none', 'sure']),
         steps: [{ k: 'pages', p: order }, { k: 'compare', p: order, scaled: true }, { k: 'limit' }] };
     },
   };
+  /** Kısa maç: tabela (tek yazma), oyuncu seçimi, kanıt kartı, üç atış. */
+  function matchTask(S, kind, rows, mode, proofs) {
+    const best = rows.reduce((m, r) => (strength(r) > strength(m) ? r : m));
+    const t = { kind, rows, best: best.p, proofs: shuffle(S, proofs),
+      steps: [{ k: 'table', mode, fields: rows.map((r) => r.p) }, { k: 'choose' }, { k: 'proof' }, { k: 'play', n: 3 }] };
+    if (mode === 'at') t.base = lcm(rows.map((r) => r.shots.length));
+    return t;
+  }
   function lastTask(S, audit) {
-    // [atış, isabet] takımları. En çok isabetli olan hiçbir zaman en yüksek oranlı değildir.
+    // [atış, isabet] takımları. En yüksek oranlının kaydı bazen kısa (4–5), bazen uzundur (20).
     const sets = audit
-      ? [[[8, 6], [10, 7], [5, 3], [20, 13]], [[8, 5], [10, 8], [5, 3], [20, 14]], [[8, 7], [10, 8], [5, 4], [20, 15]], [[8, 6], [10, 6], [5, 4], [20, 14]]]
-      : [[[5, 4], [10, 7], [20, 13], [4, 2]], [[5, 3], [10, 7], [20, 12], [4, 3]], [[5, 4], [10, 9], [20, 15], [4, 3]], [[5, 3], [10, 8], [20, 14], [4, 2]]];
+      ? [[[5, 4], [8, 5], [10, 7], [20, 13]], [[5, 3], [8, 5], [10, 6], [20, 17]], [[5, 4], [10, 7], [8, 5], [20, 14]], [[4, 3], [10, 6], [5, 3], [20, 18]]]
+      : [[[5, 4], [10, 7], [20, 13], [4, 2]], [[5, 3], [10, 7], [20, 12], [4, 3]], [[5, 3], [10, 6], [20, 16], [40, 24]], [[4, 2], [5, 3], [20, 17], [40, 28]]];
     const set = pickOne(S, sets), who = shuffle(S, IDS);
     const rows = set.map(([n, h], i) => ({ p: who[i], shots: strip(S, h, n) }));
     rows.sort((a, b) => IDS.indexOf(a.p) - IDS.indexOf(b.p));
@@ -247,16 +244,15 @@
       const inside = all.filter((v) => v >= Math.min(...others) - 1 && v <= Math.max(...others) + 1);
       filled[bad.p] = pickOne(S, inside.length ? inside : all);
       Object.assign(t, { base, filled, bad: bad.p });
-      steps.push({ k: 'audit' }, { k: 'pages', p: [bad.p], target: base });
-    } else steps.push({ k: 'table', mode: 'base', fields: ['base', ...rows.map((r) => r.p)] });
-    steps.push({ k: 'line' }, { k: 'proof' }, { k: 'limit' }, { k: 'draw' }, { k: 'say' });
+      steps.push({ k: 'audit' }, { k: 'pages', p: [bad.p], target: base }, { k: 'line' }, { k: 'proof' }, { k: 'play', n: 2 });
+    } else steps.push({ k: 'table', mode: 'base', fields: ['base', ...rows.map((r) => r.p)] }, { k: 'line' }, { k: 'proof' }, { k: 'limit' }, { k: 'play', n: 1 }, { k: 'say' });
     t.steps = steps;
     t.proofs = shuffle(S, ['rate', 'hits', 'shots', 'last']);
-    t.limits = shuffle(S, ['short', 'sure', 'none']);
+    t.limits = shuffle(S, ['short', 'none', 'sure']);
     t.says = shuffle(S, ['ok', 'one', 'sure']);
     return t;
   }
-  const PLAN = { [LV(1)]: ['record', 'duel', 'read'], [LV(2)]: ['pagesTrap', 'pagesFair', 'pagesTie'], [LV(3)]: ['meanLive', 'meanHalf', 'meanDuel'], [LV(4)]: ['lastBuild', 'lastAudit', 'field'] };
+  const PLAN = { [LV(1)]: ['record', 'duel', 'match1'], [LV(2)]: ['pagesTrap', 'pagesFair', 'match2'], [LV(3)]: ['meanLive', 'meanHalf', 'match3'], [LV(4)]: ['field', 'lastAudit', 'lastBuild'] };
 
   // ------------------------------------------------------------------ durum yardımcıları
   const hits = (r) => sum(r.shots);
@@ -271,6 +267,14 @@
   const taskId = (S) => `${level(S).id}-T${S.ti + 1}-v${S.variant}`;
   /** Atış sayısı; kaydı henüz tamamlanmamış satırda planlanan toplam. */
   const shotsOf = (r) => r.shots.length;
+  /** Oyuncunun kayıttaki gücü (0–1): isabet oranı ya da seri ortalaması / 5. */
+  const strength = (r) => (r.series ? meanOf(r) / 5 : rate(r));
+  /** Maç atışında el titremesi kayda bağlıdır: kaydı güçlü olanın yelpazesi dardır. */
+  function spreadOf(S, p) {
+    if (step(S).k !== 'play') return [PLAYERS[p].da, PLAYERS[p].dv];
+    const f = (0.3 + 2.4 * (1 - strength(row(S, p)))) * (S.guard ? 1.7 : 1);
+    return [4.5 * f, 0.062 * f];
+  }
   function emit(S, type, payload) { S.events.push({ type, payload }); }
 
   function say(S, key, tone = 'info', vars) { S.feedback = { key, tone, vars: vars || {} }; }
@@ -282,8 +286,9 @@
     S.task = TASKS[name](S, prev, again);
     S.match = null;
     if (!again) { S.taskHint = 0; S.taskWrong = false; }
-    S.si = 0; S.common = 0; S.waitGo = false; S.cols = {};
+    S.si = 0; S.common = 0; S.waitGo = false; S.cols = {}; S.picked = false; S.proved = false;
     for (const r of S.task.rows) if (r.series) S.cols[r.p] = r.series.map((x) => x * 2); // yarım top birimi
+    S.guard = false; S.score = 0;
     resetStep(S);
   }
   function resetStep(S) {
@@ -295,6 +300,7 @@
       S.aim = S.shotSeq ? 3 : PLAYERS[st.p].best;
     }
     if (st.k === 'table') S.focus = st.fields[0];
+    if (st.k === 'play') { S.sub = 'aim'; S.shotsDone = 0; S.aim = 3; }
     if (st.k === 'pages') S.copies = Object.fromEntries(st.p.map((p) => [p, 1]));
     // kuleye dökülen seri sayıları kayıttan gelir (canlı seri dahil)
     if (st.k === 'level') S.cols[st.p] = row(S, st.p).series.map((x) => x * 2);
@@ -309,10 +315,43 @@
     if (!correct) { S.errors[code] = (S.errors[code] || 0) + 1; S.taskWrong = true; }
     emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId, correct, errorCode: correct ? null : code, hintLevel: Math.min(3, S.taskHint), response: String(response).slice(0, 40) });
   }
-  /** Seçmeli adımda yanlış: seçenek elenemesin diye görev yeni kayıtlarla baştan kurulur. */
+  /** Hata kodu yinelenecek bölüme yazılır: maçtaki aynı yanılgı o bölümün becerisine bağlanır. */
+  const codeAt = (S, code) => (S.li === 0 && code === 'E_LAST_SHOT' ? 'E_LESS' : S.li === 1 && code === 'E_ATTEMPTS' ? 'E_RAW_HITS' : S.li === 1 && code?.startsWith('E_CONVERT') ? 'E_UNEQUAL' : code);
+  /** Seçmeli adımda yanlış: yalnız o adım, yeni kayıtlarla yinelenir; önceki işler yeniden istenmez. */
   function retryFresh(S, key, vars) {
     S.taskWrong = true;
-    buildTask(S, true);
+    const name = PLAN[level(S).id][S.ti], kind = step(S).k, chosen = S.chosen, oldBest = S.task.best;
+    S.variant += 1;
+    const task = TASKS[name](S, null, true);
+    // Seçilmiş oyuncu aynı kalsın: yeni kayıtta en iyi satır ona verilir.
+    if (oldBest && task.best && oldBest !== task.best && (kind === 'proof' || kind === 'limit')) {
+      const a = task.rows.find((r) => r.p === task.best), b = task.rows.find((r) => r.p === oldBest), was = task.best;
+      if (b) b.p = was;
+      a.p = oldBest;
+      if (task.bad === was) task.bad = oldBest; else if (task.bad === oldBest) task.bad = was;
+      if (task.filled) [task.filled[was], task.filled[oldBest]] = [task.filled[oldBest], task.filled[was]];
+      task.best = oldBest;
+      task.rows.sort((x, y) => IDS.indexOf(x.p) - IDS.indexOf(y.p));
+    }
+    S.task = task; S.match = null; S.cols = {};
+    S.si = task.steps.findIndex((s) => s.k === kind);
+    // atlanan adımların sonucu hazır gelir
+    for (const r of task.rows) if (r.series) S.cols[r.p] = r.series.map(() => meanOf(r) * 2);
+    for (const done of task.steps.slice(0, S.si)) {
+      if (done.k === 'pages' && done.target) task.filled[task.bad] = hits(row(S, task.bad)) * task.base / row(S, task.bad).shots.length;
+      else if (done.k === 'pages') {
+        const common = lcm(done.p.map((p) => row(S, p).shots.length));
+        S.copies = Object.fromEntries(done.p.map((p) => [p, common / row(S, p).shots.length]));
+        S.common = common;
+      } else if (done.k === 'table') {
+        task.base = lcm(task.rows.map((r) => r.shots.length));
+        task.filled = Object.fromEntries(task.rows.map((r) => [r.p, hits(r) * task.base / r.shots.length]));
+      } else if (done.k === 'line') S.chosen = task.best;
+    }
+    if (kind === 'proof' || kind === 'limit') S.chosen = chosen;
+    const copies = S.copies;
+    resetStep(S);
+    S.copies = copies;
     S.fresh = (S.fresh || 0) + 1;
     say(S, key, 'warn', { ...vars, again: 1 });
   }
@@ -350,7 +389,12 @@
   }
   const parse = (v) => (/^\d+(,\d+)?$/.test(v || '') ? Number(v.replace(',', '.')) : NaN);
   const baseOk = (S, v) => { const n = parse(v); return Number.isInteger(n) && n > 0 && n <= 200 && S.task.rows.every((r) => n % r.shots.length === 0); };
-  const fieldExpect = (S, f) => hits(row(S, f)) * Number(S.values.base) / row(S, f).shots.length;
+  function fieldExpect(S, f) {
+    const st = step(S), r = row(S, f);
+    if (st.mode === 'count') return hits(r);
+    if (st.mode === 'mean') return meanOf(r);
+    return hits(r) * Number(st.mode === 'at' ? S.task.base : S.values.base) / r.shots.length;
+  }
   function goodValue(S, f) {
     if (f === 'base') return baseOk(S, S.values.base) ? S.values.base : String(lcm(S.task.rows.map((r) => r.shots.length)));
     return fmt(fieldExpect(S, f));
@@ -363,7 +407,11 @@
     if (S.done) return good;
     if (S.waitGo) return good.add('go');
     const st = step(S);
-    if (st.k === 'shoot') {
+    if (st.k === 'choose') good.add(`line-${S.task.best}`);
+    else if (st.k === 'play') {
+      const pl = PLAYERS[S.chosen];
+      good.add(S.chosen !== S.task.best && S.shotsDone === 0 && S.task.steps.some((s) => s.k === 'choose') ? 'swap' : S.aim === pl.best ? `pull-${pl.mid}` : `aim-${pl.best}`);
+    } else if (st.k === 'shoot') {
       const pl = PLAYERS[st.p];
       if (S.sub === 'aim') good.add(S.aim === pl.best ? `pull-${pl.mid}` : `aim-${pl.best}`);
       else if (S.sub === 'mark') good.add(S.lastShot.made ? 'mark-hit' : 'mark-miss');
@@ -396,7 +444,6 @@
     else if (st.k === 'line') good.add(`line-${S.task.best}`);
     else if (st.k === 'proof') good.add('proof-rate');
     else if (st.k === 'limit') good.add('limit-short');
-    else if (st.k === 'draw') good.add('draw');
     else if (st.k === 'say') good.add('say-ok');
     return good;
   }
@@ -408,8 +455,11 @@
     else if (!S.done) {
       const st = step(S);
       const keys = () => { for (let k = 0; k <= 9; k++) add(`key-${k}`); add('key-comma'); add('key-del'); add('check'); };
-      if (st.k === 'shoot') {
-        if (S.sub === 'aim') { for (let k = 1; k <= ANGLES.length; k++) if (k !== S.aim) add(`aim-${k}`); for (let k = 1; k <= PULLS; k++) add(`pull-${k}`); }
+      const aims = () => { for (let k = 1; k <= ANGLES.length; k++) if (k !== S.aim) add(`aim-${k}`); for (let k = 1; k <= PULLS; k++) add(`pull-${k}`); };
+      if (st.k === 'choose') for (const r of S.task.rows) add(`line-${r.p}`);
+      else if (st.k === 'play') { aims(); if (S.shotsDone === 0 && S.task.steps.some((s) => s.k === 'choose')) add('swap'); }
+      else if (st.k === 'shoot') {
+        if (S.sub === 'aim') aims();
         else if (S.sub === 'mark') { add('mark-hit'); add('mark-miss'); }
         else for (let k = 0; k <= st.n; k++) add(`count-${k}`);
       } else if (st.k === 'count') for (let k = 0; k <= row(S, st.p).shots.length; k++) add(`count-${k}`);
@@ -432,7 +482,6 @@
       else if (st.k === 'line') for (const r of S.task.rows) add(`line-${r.p}`);
       else if (st.k === 'proof') for (const k of S.task.proofs) add(`proof-${k}`);
       else if (st.k === 'limit') for (const k of S.task.limits) add(`limit-${k}`);
-      else if (st.k === 'draw') add('draw');
       else if (st.k === 'say') for (const k of S.task.says) add(`say-${k}`);
       if (S.taskHint < maxHint(S)) add('hint');
     }
@@ -444,28 +493,16 @@
     const st = step(S), n = Math.max(1, Math.min(S.taskHint, 3));
     const k = st.k === 'shoot' ? (S.sub === 'aim' ? 'aim' : S.sub === 'mark' ? 'mark' : 'count')
       : st.k === 'table' ? `table.${st.mode}` : st.k;
-    return `hint.${k}.${n}`;
+    return `hint.${st.k === 'table' && st.mode !== 'base' ? `board.${st.mode}` : k}.${n}`;
   }
 
-  /** Antrenman atışı: açı + güç + oyuncunun el titremesi. Sonuç benzetimden çıkar. */
+  /** Antrenman atışı: açı + güç + el titremesi (maçta kayda bağlı). Sonuç benzetimden çıkar. */
   function takeShot(S, p, pull) {
-    const pl = PLAYERS[p];
-    const dev = [(rnd(S) + rnd(S) - 1) * pl.da, (rnd(S) + rnd(S) - 1) * pl.dv];
+    const [da, dv] = spreadOf(S, p);
+    const dev = [(rnd(S) + rnd(S) - 1) * da, (rnd(S) + rnd(S) - 1) * dv];
     const made = simulate(p, S.aim, pull, dev).made;
     S.shotSeq = (S.shotSeq || 0) + 1;
     S.lastShot = { seq: S.shotSeq, p, aim: S.aim, pull, dev, made };
-  }
-  /** Maç atışı: torbadan çekilen kayıt topu sonucu belirler; yörünge yalnız o sonucu gösterir. */
-  function drawShot(S, p) {
-    const r = row(S, p), pl = PLAYERS[p];
-    const k = int(S, 0, r.shots.length - 1), made = !!r.shots[k];
-    const tries = [[pl.mid, 0], [pl.mid, 0.012], [pl.mid, -0.012], [pl.mid - 1, 0], [pl.mid + 1, 0], [pl.mid - 2, 0], [pl.mid + 2, 0], [1, 0], [PULLS, 0]];
-    const [pull, dv] = tries.find(([q, w]) => simulate(p, pl.best, q, [0, w]).made === made) || [pl.mid, 0];
-    S.shotSeq = (S.shotSeq || 0) + 1;
-    S.lastShot = { seq: S.shotSeq, p, aim: pl.best, pull, dev: [0, dv], made, match: true };
-    // "Aynı an 20 kez oynansaydı": her seferinde top torbaya geri konur.
-    const again = Array.from({ length: 20 }, () => r.shots[int(S, 0, r.shots.length - 1)]);
-    S.match = { p, made, ball: k, h: hits(r), n: r.shots.length, again };
   }
 
   function apply(S, a) {
@@ -484,6 +521,32 @@
       return;
     }
     const arg = id.slice(id.indexOf('-') + 1);
+    if (st.k === 'choose') {
+      // Seçim kabul edilir ve sahada görünür: yelpazenin genişliği seçilen kayda bağlıdır.
+      const ok = arg === S.task.best, r = row(S, arg);
+      const most = Math.max(...S.task.rows.map((x) => (x.series ? sum(x.series) : hits(x))));
+      const code = ok ? null : S.task.kind === 'match3' ? 'E_MEAN_PICK' : S.task.kind === 'match1' ? 'E_LESS' : (hits(r) === most ? 'E_RAW_HITS' : 'E_SCALE_PICK');
+      if (!S.picked) attempt(S, 'choose', ok, code, arg);
+      else if (!ok) S.taskWrong = true;
+      S.picked = true;
+      S.chosen = arg;
+      return next(S, ok ? 'fb.chosen' : 'fb.chosenWide', { name: nameOf(arg) });
+    }
+    if (st.k === 'play') {
+      if (id === 'swap') { S.si = S.task.steps.findIndex((s) => s.k === 'choose'); resetStep(S); say(S, 'fb.swap'); return; }
+      if (id.startsWith('aim-')) { S.aim = Number(arg); say(S, 'fb.aim', 'info', { deg: ANGLES[S.aim - 1] }); return; }
+      if (!id.startsWith('pull-')) return;
+      takeShot(S, S.chosen, Number(arg));
+      S.shotsDone += 1;
+      if (S.lastShot.made) S.score += 2;
+      if (S.task.steps.some((s) => s.k === 'say')) {
+        const r = row(S, S.chosen), n = r.shots.length;
+        S.match = { p: S.chosen, made: S.lastShot.made, h: hits(r), n, ball: S.shotSeq, again: Array.from({ length: 20 }, () => r.shots[int(S, 0, n - 1)]) };
+      }
+      const vars = { name: nameOf(S.chosen), left: st.n - S.shotsDone, score: S.score };
+      if (S.shotsDone < st.n) { say(S, S.lastShot.made ? 'fb.playIn' : 'fb.playOut', 'ok', vars); return; }
+      return next(S, st.n > 1 ? 'fb.matchEnd' : S.lastShot.made ? 'fb.playIn' : 'fb.playOut', vars);
+    }
     if (st.k === 'shoot') {
       const name = nameOf(st.p);
       if (id.startsWith('aim-')) { S.aim = Number(arg); say(S, 'fb.aim', 'info', { deg: ANGLES[S.aim - 1] }); return; }
@@ -578,21 +641,44 @@
         if (code) { say(S, `why.${code}`, 'warn', { t: sum(r.series), c: r.series.length }); return; }
         return next(S, 'fb.mean', { name: nameOf(st.p), m: fmt(m), t: sum(r.series), c: r.series.length });
       }
+      const board = st.mode !== 'base', wrong = [];
       for (const g of st.fields) {
         if (S.fieldOk[g]) continue;
         const raw = S.values[g] || '';
         if (Number.isNaN(parse(raw))) { S.focus = g; say(S, 'fb.empty', 'warn'); return; }
-        if (fieldRight(S, g)) { S.fieldOk[g] = true; attempt(S, `${st.mode}-${g}`, true, null, raw); continue; }
+        if (fieldRight(S, g)) { if (!board) { S.fieldOk[g] = true; attempt(S, `${st.mode}-${g}`, true, null, raw); } continue; }
         let code, vars;
         if (g === 'base') { code = 'E_BASE'; vars = { n: raw }; }
         else {
-          const r = row(S, g);
-          code = parse(raw) === hits(r) + Number(S.values.base) - r.shots.length ? 'E_CONVERT_ADD' : 'E_CONVERT';
-          vars = { name: nameOf(g), h: hits(r), n: r.shots.length, N: S.values.base };
+          const r = row(S, g), v = parse(raw);
+          if (st.mode === 'count') { code = 'E_COUNT'; vars = { name: nameOf(g) }; }
+          else if (st.mode === 'mean') {
+            code = v === sum(r.series) ? 'E_MEAN_TOTAL' : v === Math.max(...r.series) ? 'E_MEAN_MAX' : v === r.series.length ? 'E_MEAN_COUNT' : 'E_MEAN';
+            vars = { t: sum(r.series), c: r.series.length, name: nameOf(g) };
+          } else {
+            const N = Number(st.mode === 'at' ? S.task.base : S.values.base);
+            code = v === hits(r) + N - r.shots.length ? 'E_CONVERT_ADD' : 'E_CONVERT';
+            vars = { name: nameOf(g), h: hits(r), n: r.shots.length, N };
+          }
         }
-        attempt(S, `${st.mode}-${g}`, false, code, raw);
-        S.focus = g; say(S, g === 'base' ? `why.${code}` : `why.table.${code}`, 'warn', vars);
-        return;
+        if (!board) {
+          attempt(S, `${st.mode}-${g}`, false, code, raw);
+          S.focus = g; say(S, g === 'base' ? `why.${code}` : `why.table.${code}`, 'warn', vars);
+          return;
+        }
+        wrong.push({ g, code, vars, raw });
+      }
+      if (board) {
+        const w = wrong[0];
+        attempt(S, st.mode, !w, w ? codeAt(S, w.code) : null, w?.raw ?? 'ok');
+        if (w) {
+          // tek hata: yalnız o kutu boşalır; birden çok hata: tabela baştan
+          for (const g of wrong.length > 1 ? st.fields : [w.g]) S.values[g] = '';
+          S.focus = wrong.length > 1 ? st.fields[0] : w.g;
+          say(S, st.mode === 'count' ? 'why.board.count' : st.mode === 'mean' ? `why.${w.code}` : `why.table.${w.code}`, 'warn', w.vars);
+          return;
+        }
+        return next(S, 'fb.board');
       }
       S.task.base = Number(S.values.base);
       S.task.filled = Object.fromEntries(S.task.rows.map((r) => [r.p, hits(r) * S.task.base / r.shots.length]));
@@ -614,10 +700,20 @@
       return next(S, 'fb.line', { name: nameOf(arg) });
     }
     if (st.k === 'proof') {
-      const code = { rate: null, hits: 'E_RAW_HITS', shots: 'E_ATTEMPTS', last: 'E_LAST_SHOT' }[arg];
+      const match = S.task.kind.startsWith('match');
+      const code = { rate: null, hits: 'E_RAW_HITS', shots: 'E_ATTEMPTS', last: 'E_LAST_SHOT', first: 'E_LAST_SHOT', total: 'E_MEAN_TOTAL', peak: 'E_MEAN_MAX' }[arg];
+      const vars = { name: nameOf(S.chosen) };
+      // maçta yanlış karar oyunda görünür: rakip savunmacı atıcının dibine gelir, atış yelpazesi genişler
+      if (match) {
+        const wrongPick = S.chosen !== S.task.best, ok = !code && !wrongPick;
+        if (!S.proved) attempt(S, 'proof', !code, codeAt(S, code), arg); else if (code) S.taskWrong = true;
+        S.proved = true;
+        S.guard = !ok;
+        return next(S, ok ? 'fb.guardBack' : code ? `why.proof.${code}` : 'why.proof.pick', vars);
+      }
       attempt(S, 'proof', !code, code, arg);
-      if (code) return retryFresh(S, `why.proof.${code}`, { name: nameOf(S.chosen) });
-      return next(S, 'fb.proof', { name: nameOf(S.chosen) });
+      if (code) return retryFresh(S, `why.proof.${code}`, vars);
+      return next(S, 'fb.proof', vars);
     }
     if (st.k === 'limit') {
       const code = { short: null, sure: 'E_SMALL_SURE', none: 'E_SMALL_NONE' }[arg];
@@ -626,26 +722,28 @@
       if (code) return retryFresh(S, `why.${code}`, vars);
       return next(S, S.task.kind === 'field' ? 'fb.field.done' : 'fb.limit', vars);
     }
-    if (st.k === 'draw') {
-      if (id !== 'draw') return;
-      drawShot(S, S.chosen);
-      return next(S, S.match.made ? 'fb.lastIn' : 'fb.lastOut', { name: nameOf(S.chosen) });
-    }
     if (st.k === 'say') {
       const code = { ok: null, one: 'E_ONE_SHOT', sure: 'E_SURE' }[arg];
       const m = S.match, vars = { name: nameOf(m.p), h: m.h, n: m.n, x: m.n - m.h, a: sum(m.again) };
       attempt(S, 'say', !code, code, arg);
-      if (code) return retryFresh(S, `why.${code}`, vars);
+      if (code) {
+        // yalnız cevap yinelenir; 20 tekrar aynı torbadan yeniden çekilir
+        const r = row(S, m.p);
+        m.again = Array.from({ length: 20 }, () => r.shots[int(S, 0, r.shots.length - 1)]);
+        S.task.says = shuffle(S, S.task.says);
+        say(S, `why.${code}`, 'warn', vars);
+        return;
+      }
       return next(S, 'fb.say', vars);
     }
   }
 
-  const DECISIVE = new Set(['mark', 'count', 'pick', 'page', 'unpage', 'check', 'take', 'put', 'unit', 'key', 'focus', 'row', 'line', 'proof', 'limit', 'say']);
+  const DECISIVE = new Set(['swap', 'mark', 'count', 'pick', 'page', 'unpage', 'check', 'take', 'put', 'unit', 'key', 'focus', 'row', 'line', 'proof', 'limit', 'say']);
 
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, PLAYERS, IDS, ANGLES, PULLS, COURT, BALL,
     simulate, fly, speedOf, fmt, lcm, nameOf,
-    level, step, row, hits, rate, meanOf, independent, maxHint, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
+    level, step, row, hits, rate, meanOf, strength, spreadOf, independent, maxHint, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
     ORDER: LEVELS.map((l) => l.id),
     init(seed, t) {
       const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };

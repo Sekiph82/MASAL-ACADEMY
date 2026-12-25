@@ -5,7 +5,7 @@
       "id": "K1",
       "source": "TYMM Ortaokul Matematik 2026, MAT.6.5.1 ç-g ve MAT.6.5.2 a-c",
       "misconception": "En çok isabet/en büyük toplam en iyi oyuncudur; tek atış kararı kanıtlar ya da çürütür.",
-      "mechanic": "Açı ve güçle atışı yap ve kaydet, sayfaları top kulesine dökerek eşitle, seri kulelerini eşit paylaştır, veriyle oyuncu seç, kanıtı ve sınırını söyle, torbadan çekip atışı izle.",
+      "mechanic": "Açı ve güçle atışı yap ve kaydet, sayfaları top kulesine dökerek eşitle, seri kulelerini eşit paylaştır, veriyle oyuncu seç, kanıtı ve sınırını söyle, maçta atışı kendin yap.",
       "verification": "tests/unit/games/G06-01-22.test.ts"
     }
   ]

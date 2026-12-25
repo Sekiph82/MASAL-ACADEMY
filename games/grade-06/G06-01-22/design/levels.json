@@ -19,7 +19,7 @@
     },
     {
       "id": "L02",
-      "title": "Eşit atış",
+      "title": "Farklı defterler",
       "phase": "guided",
       "kind": "teach",
       "intendedDifficulty": 3,
@@ -29,7 +29,7 @@
       "newConcepts": [
         "Atış sayısını eşitleme"
       ],
-      "goal": "Eşit atış",
+      "goal": "Farklı defterler",
       "minutes": 4
     },
     {

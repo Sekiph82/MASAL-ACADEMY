@@ -11,7 +11,7 @@ Durum: ilk dilim (L01–L04) yapıldı. L05–L22 yalnız plan; içerikleri yaz�
 
 ## Fikir
 
-Çocuk küçük bir okul takımının menajeridir. Dört oyuncu (Diken, Sırık, Kömür, Zıpır) parmakla geri-aşağı çekip bırakılan atışlarla oynatılır. Atışlar defterdeki veriye dönüşür; farklı sayıda atış karşılaştırılabilir hâle getirilir; maçın son atışını kimin yapacağı bu veriyle seçilir. Seçilen oyuncunun defterinden torbaya giren toplardan biri çekilir ve atış ona göre olur: kaçabilir. Spiker "yanlış seçtin" der; çocuk, kararın atıştan önceki veriye göre verildiğini ve tek atışın onu kanıtlamadığını ya da çürütmediğini savunur. Girerse de "her zaman sokar" iddiası aynı biçimde sınanır.
+Çocuk küçük bir okul takımının menajeridir. Dört oyuncu (Diken, Sırık, Kömür, Zıpır) parmakla geri-aşağı çekip bırakılan atışlarla oynatılır. Atışlar defterdeki veriye dönüşür; farklı sayıda atış karşılaştırılabilir hâle getirilir. Her bölüm kısa bir oynanan maçla biter: çocuk tabelayı bir kez yazar, atıcıyı seçer, kanıtını gösterir ve atışları kendisi yapar. Atış yelpazesi (el titremesi) seçilen oyuncunun kaydına bağlıdır; kanıt tutmazsa rakip savunmacı dibine gelir ve yelpaze daha da açılır. Yanlış seçim cezasız ve ucuzdur: ilk atıştan önce oyuncu değiştirilir. İyi seçimde de top kaçabilir; spiker "yanlış seçtin" der, çocuk kararın atıştan önceki veriye göre verildiğini savunur.
 
 Döngü: at → kaydet → düzenle/eşitle → karşılaştır → karar ver ve savun → sahada sonucu gör → iddiayı yanıtla.
 
@@ -20,7 +20,7 @@ Döngü: at → kaydet → düzenle/eşitle → karşılaştır → karar ver ve
 - **Dürüstlük:** hiçbir atış sonucu ya da "eski kayıt" sonradan uydurulmaz. Eski kayıtlar görev kurulurken sabitlenir ve atıştan önce ekrandadır (kesik çerçeve); çocuğun atışı neyse o yazılır. L03'te ortalama her sonuçta tam ya da buçuk çıksın diye canlı seriden önce tek eski seri vardır.
 - **Atış beceridir:** açı (5 kademe) ve güç (9 kademe) birlikte; her oyuncunun el titremesi farklıdır (tohumlu sapma, nişanda yelpaze olarak görünür). Aynı açı ve güç hep aynı sonucu vermez. Yalnız geri-aşağı çekiş atar; düğmeyle atış aynı benzetimi ve aynı titremeyi kullanır.
 - **Sonuç sonda:** top havadayken kart, yazı, tik yok ve düğmeler kilitli; uçuş, file, yere sekme ve takım tepkisinden sonra pano güncellenir.
-- **Son atış:** seçilen oyuncunun defter daireleri torbaya girer; çocuk bir top çeker, oyuncu o sonuca göre atar. Ardından "aynı an 20 kez oynansaydı" (yerine koyarak 20 çekiliş) gösterilir: tek atış kanıt değildir.
+- **Maç atışı:** nişanı çocuk alır (beceri), sapmayı oyuncunun el titremesi belirler (şans, kayda bağlı). Sonuç benzetimden gelir. Son bölümde atışın ardından "defter böyle sürerse aynı atış 20 kez" (kayıttan yerine koyarak 20 çekiliş, tahmin diye işaretli) gösterilir: tek atış kanıt değildir.
 - **Az veri:** karardan sonra kayıt notu adımı; kısa kaydın yön gösterdiği ama kesinlik vermediği söyletilir (MAT.6.5.2).
 - Süre baskısı, can, puan serisi yok.
 - Seçmeli adımda yanlışta neden söylenir ve görev yeni kayıtlarla yeniden kurulur; yanlış defter işareti aynı atışı yeniden gösterir.
@@ -37,9 +37,9 @@ Görev = farklı karar/iş isteyen kurgu. Yalnız sayısı değişen üretimler 
 | Seviye | Ad | Evre | MAT.6.5 bileşeni | Sahada yapılan iş | Planlanan görev | Yapılan |
 |---|---|---|---|---|---:|---:|
 | L01 | Antrenman defteri | model | 5.1 ç | atışı kaydet; defterden say; eşit sayıdaki iki kaydı karşılaştır | 6 | 3 |
-| L02 | Eşit atış | guided | 5.1 d,e | sayfaları top kulesine dökerek atış sayısını eşitle; daha iyi atanı çizgiye sürükle (kat düşünmesi ön koşul) | 8 | 3 |
+| L02 | Farklı defterler | guided | 5.1 d,e | canlı atışlar cevabı değiştirir; sayfaları top kulesine dökerek eşitle; maç: tabelayı 20 atışa dönüştür, atıcıyı seç, kanıtla, at | 8 | 3 |
 | L03 | Seri kuleleri | guided | 5.1 d | seri say; kuleleri eşit paylaştır; ortalamayı yaz; iki oyuncunun kulelerini yan yana karşılaştır | 9 | 3 |
-| L04 | Son saniye | independent | 5.1 e,f · 5.2 b | tabloyu kur ya da yanlış satırın kulesini yeniden kur; oyuncu, kanıt kartı, kayıt notu; torbadan çek; spikere cevap; yeni bağlam (fidan) | 8 | 3 |
+| L04 | Son saniye | independent | 5.1 e,f · 5.2 b | yeni bağlam (fidan); yanlış satırı bulup kulesini kur, seç, kanıtla, at; son maç: tabloyu kur, seç, kanıtla, kayıt notu, at, spikere cevap | 8 | 3 |
 | L05 | Menajerin sorusu | model | 5.1 a,b | değişkenlik içeren araştırma sorusunu seç/kur | 6 | — |
 | L06 | Veri planı | guided | 5.1 c | kim, kaç atış, nereden, ne kaydedilecek; adil olmayan planı onar | 6 | — |
 | L07 | Atış türü defteri | guided | 5.1 ç | kategorik veriyi (atış türü) sınıfla, sıklık defteri kur | 7 | — |
@@ -83,7 +83,7 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 | 8 | Yanlış satırı bulup o oyuncunun kulesini yeniden kurmak | 04 | evet |
 | 9 | Kanıt kartını spikere sürüklemek | 04 | evet |
 | 10 | Kayıt ne kadar güvenilir notunu vermek | 04 | evet |
-| 11 | Defter torbasından top çekmek; tek atışın kanıt olmadığını savunmak | 04 | evet |
+| 11 | Maçta atışı kendin yapmak; tek atışın kanıt olmadığını savunmak | 04 | evet |
 | 12 | Yeni bağlamda (fidan) yardımsız karşılaştırma ve sınır | 04 | evet |
 | 13 | Araştırma sorusu kurmak | 05 | hayır |
 | 14 | Veri toplama planı kurmak ve onarmak | 06, 18 | hayır |
