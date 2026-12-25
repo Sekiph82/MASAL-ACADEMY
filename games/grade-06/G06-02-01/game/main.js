@@ -165,6 +165,8 @@
    // Pencere, telsizden gelen kuralın altına açılır: cümle defter açıkken de okunur.
    const claim=hot.querySelector('.claim'),dialog=$('logbook'),top=claim?Math.ceil(claim.getBoundingClientRect().bottom)+6:0;
    dialog.style.margin=top?top+'px auto auto':'';dialog.style.maxHeight=top?'calc(100dvh - '+(top+4)+'px)':'';
+   $('logbook').querySelector('p').textContent=t(K.S.m?.id&&window.ORBIT_MISSIONS.byId(K.S.m.id).kind==='mystery'?'logHelp-probe':'logHelp');
+   $('logbook').classList.toggle('probe',!!K.S.m&&window.ORBIT_MISSIONS.byId(K.S.m.id).kind==='mystery');
    dialog.showModal();
  }
  $('log-close').onclick=()=>$('logbook').close();
@@ -236,7 +238,7 @@
    $('center').hidden=paper||!view||!!mission;
    if(mission){
      const good=s.round.filter(r=>r.clean).length;
-     if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t('cleanCount',{n:good}),'tally');
+     if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t(q.kind==='refute'||q.kind==='venn'?'cleanCount-log':'cleanCount',{n:good}),'tally');
      // Kayıt defteri: Kural avı ve İki alanda ilk iki görevde ipucu (açmak kaydedilir); Kayıp sondada görevin verisi.
      const probe=q.kind==='mystery',hinted=q.kind==='refute'||q.kind==='venn';
      if(!s.m.solved&&(probe||hinted&&(s.m.k<=1||s.m.help))){
@@ -347,7 +349,7 @@
    const list=$('map-list');list.replaceChildren();
    R.ORDER.forEach((li,n)=>{
      const l=R.LEVELS[li],open=R.open(K.S,li),b=node(list,'button','',!K.S.done&&li===K.S.li?'current':'');b.type='button';b.disabled=!open;
-     node(b,'i',String(n+1));node(b,'span',l.title);node(b,'small',open?K.S.passed[l.id]?t('passed'):K.S.review[l.id]?t('revisit'):'':t('locked'));
+     node(b,'i',String(n+1));node(b,'span',l.title);node(b,'small',open?K.S.passed[l.id]?t(K.S.shaky[l.id]?'passedShaky':'passed'):K.S.review[l.id]?t('revisit'):'':t('locked'));
      b.onclick=()=>{$('map').close();if(R.jumpTo(K.S,li)){K.S.again=false;relay();last='';picked=null;far=false;view?.truth(false);save();refresh();}};
    });
    $('map').showModal();

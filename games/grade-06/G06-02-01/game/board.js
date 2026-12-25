@@ -96,12 +96,15 @@
      const belt=(reach(mo.belt)+reach(mo.belt+1))/2,rocks=[];
      for(let k=0;k<96;k++)rocks.push({a:k/96*Math.PI*2,f:belt+((k*37)%11-5)*.004,e:shape('circle',{r:1.4+(k*13)%3,class:'rock'})});
      spot(null,cx,cy,sun,'');body('center','sun',cx,cy,sun);
+     const sunName=node(hot,'div',t('sun'),'spot orbit-sun');sunName.style.left=cx+'px';sunName.style.top=cy+'px';
+     // Kuşağın adı yörüngelerin dışında, köşede durur: gezegenlerin önünü kapatmaz.
+     words(w*.86,h-14,'• • • '+t('belt-name'),'cap rocks');
      words(cx,18,t('notScale'),'cap');
      const phase=[2.73,5.34,4.15,1.82,.86,5.67,3.62,4.22]; // durağan hâlde adlar üst üste binmez
      mo.slots.forEach((b,k)=>{
        const d=size(b,base*.6,16),el=spot(null,cx,cy,d,bodyName(b),{cls:'small'});
        body('s'+k,b,cx,cy,d,{ring:mo.ring.includes(k)?'big':['jupiter','uranus','neptune'].includes(b)?'faint':null});
-       movers.push({k,el,it:items[items.length-1],dy:-d/2});
+       movers.push({k,el,d,name:el.querySelector('b'),it:items[items.length-1],dy:-d/2});
      });
      const moon={it:null};body('moon','moonball',cx,cy,Math.max(9,sun*.11));moon.it=items[items.length-1];
      const place8=time=>{
@@ -111,7 +114,24 @@
        }
        for(const r of rocks){const a=r.a+time*.1;r.e.setAttribute('cx',cx+rx*r.f*Math.cos(a));r.e.setAttribute('cy',cy+ry*r.f*Math.sin(a));}
      };
-     if(reduced.matches)place8(0);else run(place8);
+     if(reduced.matches){place8(0);spread();}else run(time=>{place8(time);spread();});
+     // Her ad gezegeninin altında durur; orası doluysa üstüne ya da yanına geçer.
+     function spread(){
+       const box=(x,y,bw,bh)=>[x-bw/2,y-bh/2,x+bw/2,y+bh/2];
+       const over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0])+3)*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1])+3);
+       const used=[box(cx,cy,sunName.offsetWidth,sunName.offsetHeight)];
+       for(const o of movers){
+         const x=o.it.x,y=o.it.y,bw=o.name.offsetWidth,bh=o.name.offsetHeight,r=o.d/2,below=y+r+3+bh/2;
+         let best=null;
+         for(const [px,py] of [[x,below],[x,y-r-3-bh/2],[x+r+4+bw/2,y],[x-r-4-bw/2,y],[x+r+bw/2,below+bh*.6],[x-r-bw/2,below+bh*.6],[x+r+bw/2,y-r-bh],[x-r-bw/2,y-r-bh],[x,below+bh+4],[x,y-r-bh*1.5-7]]){
+           const b=box(px,py,bw,bh),out=b[0]<2||b[2]>w-2||b[1]<28||b[3]>h-2;
+           const cost=used.reduce((n,u)=>n+over(b,u),out?1e6:0);
+           if(!best||cost<best.cost)best={cost,px,py,b};
+           if(!cost)break;
+         }
+         used.push(best.b);o.name.style.transform='translate('+(best.px-x)+'px,'+(best.py-below)+'px)';
+       }
+     }
    }
    function model(s,q){
      const m=s.m;if(m.solved){place(w*.075,h-6);orrery(m);return;}
@@ -274,7 +294,7 @@
      if(!v){
        if(m.sel!==null&&q.kind!=='refute')return t(q.kind==='model'?'sel-'+m.verb:'sel-venn');
        if(q.kind==='refute'&&m.picks.length)return m.picks.length===1?t('readyFire',{p:name(m.picks[0])}):t('readyHold',{n:m.picks.length});
-       if(s.again&&s.ti===0&&!m.wrong)return t('again-level');
+       if(s.again&&s.ti===0&&!m.wrong)return t(q.kind==='refute'||q.kind==='venn'?'again-level-log':'again-level');
        if(s.hint)return t('coach-'+q.kind+(q.mode==='label'?'-label':''));
        return t('idle-'+q.kind+(q.mode==='label'?'-label':''));
      }

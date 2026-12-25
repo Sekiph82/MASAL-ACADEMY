@@ -58,3 +58,11 @@ Yeni sahneler aynı gezegen dokularıyla 3B çizilir (`game/board.js`, `view3d.j
 - **L11’de defter her görevde açık ve ipucu sayılmaz:** ölçülen şey ölçüm seçip uymayanları elemektir, gezegen özelliklerini ezberlemek değil. Gerekli veri görevin parçasıdır.
 - **Yineleme:** bölümü yineleten “yanlış”, ölçümden sonraki yanlıştır; ölçümden önceki tutmayan tahmin sayılmaz (yanlış alet sayılır). Her bölüm en çok bir kez yinelenir; yine olmazsa “tekrar bakılacak” diye işaretlenir, geçilmiş ve usta sayılmaz, haritadan yeniden oynanabilir.
 - **Sahne:** onarılan modelde Güneş ortaya gelir, gezegenler yörüngede döner; iki alan kilitlenince halkalarda ışık döner, yıldızlar saçılır, damga basılır, Ada sıçrar. Hareket azaltmada yalnız son durağan hâl görünür.
+
+## Üçüncü tur (25 Aralık 2026)
+
+- Yineleme turu az önce çözülen görevle başlamaz (her yuvada üç varyant).
+- L05–L07: hiçbir görev temiz çözülmezse bir kez yinelenir, yine olmazsa “tekrar bakılacak” işareti alır.
+- L08/L10: ilk iki görevde defter açılsa bile 3. ve 4. görev ipucusuz doğruysa yineletilmez. Ustalık kuralı değişmedi (yalnız L05, iki bağımsız temiz çözüm).
+- L02–L04 temiz çözüm olmadan geçilirse haritada “Geçildi · düzelterek” yazar.
+- **L11 ustalık kanıtı değildir:** defter açık olduğu için ölçülen tablo okuma ve elemedir, hatırlanan bilgi değil. Denemeler yardımlı (hintLevel ≥ 1) olarak kaydedilir, `tasksIndependentCorrect` 0’dır.

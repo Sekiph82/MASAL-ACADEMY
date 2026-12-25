@@ -24,7 +24,8 @@
      sensor:demo?'surface':null,selected:null,pair:[],prediction:null,err:null,attempted:false,
      dirty:false,help:false,hint:demo?3:s.li===1?2:0,repair:null,moved:false,find:null});
  }
- function enter(s,i){
+ // avoid: az önce çözülen görevler. Yineleme turu cevabı yeni gösterilmiş bir görevle başlamaz.
+ function enter(s,i,avoid=[]){
    s.li=i;s.ti=0;s.done=false;s.queue=[];s.again=false;s.marked=null;
    if(!LEVELS[i].kind)s.unlocked=Math.max(s.unlocked,i);
    s.far=Math.max(s.far,ORDER.indexOf(i));
@@ -32,17 +33,18 @@
    if(LEVELS[i].kind)s.queue=X.draw(LEVELS[i].id,(s.seed+s.visits[i]-1)>>>0,s.seen);
    else for(let j=0;j<(i<4?1:2);j++){
      const vs=variants(i,j);
-     s.queue.push(vs[(s.seed+s.visits[i]-2)%vs.length].id);
+     const turn=vs.map((_,k)=>vs[(s.seed+s.visits[i]-2+k)%vs.length].id);
+     s.queue.push(turn.find(id=>!avoid.includes(id))??turn[0]);
    }
    s.round=[]; begin(s);emit(s,'level_started',{phase:level(s).phase});
  }
  function init(seed=1){
-   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},review:{},events:[],records:[],network:[],log:[],find:null};
+   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},review:{},shaky:{},events:[],records:[],network:[],log:[],find:null};
    enter(s,0);return s;
  }
  // Eski (7 bölümlük) kayıt: ulaşılan yere kadarki her bölüm, aradaki yeni bölümlerle birlikte açılır.
  function upgrade(s){
-   s.seen??=[];s.passed??={};s.review??={};s.m??=null;
+   s.seen??=[];s.passed??={};s.review??={};s.shaky??={};s.m??=null;
    s.far??=s.done?LAST:Math.max(...ORDER.map((li,pos)=>!LEVELS[li].kind&&li<=s.unlocked?pos:0));
    return s;
  }
@@ -115,13 +117,15 @@
    if(s.li===1)emit(s,'tutorial_completed',{});
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,
       tasksCorrect:s.round.filter(r=>r.clean).length,tasksIndependentCorrect:n});
-   // L02–L04: bölümdeki hiçbir görev yanlışsız çözülmediyse bölüm bir kez yinelenir.
-   leave(s,!(s.li>0&&s.li<4&&s.round.every(r=>r.wrong)));
+   // Yineleme: L02–L04’te hiçbir görev yanlışsız, L05–L07’de hiçbir görev temiz çözülmediyse (bir kez).
+   leave(s,s.li===0||(s.li<4?!s.round.every(r=>r.wrong):s.round.some(r=>r.clean)));
  }
  // Bir bölüm en çok bir kez yinelenir. Yine olmazsa “tekrar bakılacak” diye işaretlenir ve geçilmiş sayılmaz.
  function leave(s,ok){
    const id=phase(s),title=level(s).title;
-   if(!ok&&!s.again){enter(s,s.li);s.again=true;return;}
+   if(!ok&&!s.again){enter(s,s.li,s.round.map(r=>r.id));s.again=true;return;}
+   // Rehberli bölüm temiz çözüm olmadan geçildiyse (tahmin tutmadı, sonuç ölçümden alındı) haritada belli olur.
+   if(ok&&s.li>0&&s.li<4&&s.round.every(r=>!r.clean))s.shaky[id]=true;else if(ok)delete s.shaky[id];
    if(ok){s.passed[id]=true;delete s.review[id];}else if(!s.passed[id])s.review[id]=true;
    const marked=!ok&&s.review[id]?title:null;
    advance(s);s.marked=marked;
@@ -129,12 +133,15 @@
  // Yeni bölümlerde dört görevin en az üçü ilk seferde ve istenen ipucu olmadan doğru olmalı.
  function finishMission(s){
    const m=s.m,clean=!m.wrong&&!m.help;
-   const rec={id:m.id,levelId:phase(s),clean,independent:clean&&m.k>0,method:level(s).kind,repair:s.repair};
+   // Kayıp sondada defter açıktır: sonuç, akılda tutulan bilgi için bağımsız kanıt sayılmaz.
+   const rec={id:m.id,levelId:phase(s),clean,independent:clean&&m.k>0&&level(s).kind!=='mystery',method:level(s).kind,repair:s.repair};
    s.round.push(rec);s.records.push(rec);
    if(s.ti+1<s.queue.length){s.ti++;begin(s);return;}
    const good=s.round.filter(r=>r.clean).length;
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,tasksCorrect:good,tasksIndependentCorrect:s.round.filter(r=>r.independent).length});
-   leave(s,good>=3);
+   // Defteri ilk iki görevde açan çocuk en çok 2 temiz toplar; son iki görev ipucusuz doğruysa yineletilmez.
+   const late=['refute','venn'].includes(level(s).kind)&&s.round.length===4&&s.round[2].clean&&s.round[3].clean;
+   leave(s,good>=3||late);
  }
  // Kayıt defteri Kural avı ile İki alanda bir ipucudur: ilk iki görevde açılır ve açmak kaydedilir.
  const logHint=s=>!!s.m&&!s.m.solved&&!s.m.help&&s.m.k<=1&&['refute','venn'].includes(X.byId(s.m.id).kind);
@@ -148,7 +155,7 @@
      if(k==='log'){s.m.help=true;return;}
      const res=X.apply(s.m,k);
      if(!res)return;
-     emit(s,'attempt',{taskId:q.id,stepId:res.stepId,response:res.response,correct:!res.code,errorCode:res.code,hintLevel:s.hint});
+     emit(s,'attempt',{taskId:q.id,stepId:res.stepId,response:res.response,correct:!res.code,errorCode:res.code,hintLevel:level(s).kind==='mystery'?Math.max(1,s.hint):s.hint});
      if(res.code){s.err=res.code;s.dirty=true;s.repair={levelId:ERROR_TO_LEVEL[res.code],code:res.code};s.hint=Math.max(s.hint,1);}else s.err=null;
      if(s.m.solved)s.step='linked';
      return;

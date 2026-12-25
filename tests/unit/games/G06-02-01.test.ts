@@ -346,3 +346,41 @@ describe('Uzay Kaptanı ikinci inceleme',()=>{
    console.log(JSON.stringify({done,taps,passed,review,rate}));
  },90000);
 });
+
+describe('Uzay Kaptanı üçüncü tur',()=>{
+ const finishRound=(s:any,taint:(s:any)=>void)=>{const li=s.li,v=s.visits[li];
+   for(let n=0;n<8&&!s.done&&s.li===li&&s.visits[li]===v;n++){taint(s);until(s,x=>x.step==='linked');move(s,'next');}};
+ const spoil=(s:any)=>{s.dirty=true;s.slip=true;if(s.m)s.m.wrong++;};
+ it('never starts a repeat with a task whose answer was just shown',()=>{
+   for(let seed=1;seed<=300;seed++)for(const li of [1,2,3,4,5,6,7,8,9,10]){
+     const s=start(li,seed);finishRound(s,spoil);
+     const solved=s.records.map((r:any)=>r.id);
+     expect(s.li,li+' '+seed).toBe(li);expect(s.again).toBe(true);
+     expect(solved,li+' '+seed+' '+s.queue).not.toContain(s.queue[0]);
+     if(li>=4&&li<7)expect(solved).not.toContain(s.queue[1]);
+   }
+ });
+ it('repeats L05–L07 once without a clean solution, then marks the level',()=>{
+   for(const li of [4,5,6]){
+     const s=start(li);finishRound(s,spoil);expect(s.li).toBe(li);
+     finishRound(s,spoil);expect(s.li===li&&!s.done).toBe(false);
+     expect(s.review[lev(li)]).toBe(true);expect(s.passed[lev(li)]).toBeUndefined();expect(s.mastery[lev(li)]).toBeUndefined();
+   }
+   const s=start(4);finishRound(s,()=>{});expect(s.passed[lev(4)]).toBe(true);expect(s.mastery[lev(4)]).toBe(true);
+ });
+ it('does not repeat L08 and L10 when the last two tasks are clean',()=>{
+   for(const li of [7,9]){
+     const s=start(li);let n=0;finishRound(s,x=>{if(n++<2)move(x,'log');});
+     expect(s.li).not.toBe(li);expect(s.passed[lev(li)]).toBe(true);expect(s.mastery[lev(li)]).toBeUndefined();
+   }
+ });
+ it('marks a guided level passed only by correcting',()=>{
+   const s=start(1);finishRound(s,x=>{x.dirty=true;});expect(s.passed[lev(1)]).toBe(true);expect(s.shaky[lev(1)]).toBe(true);
+ });
+ it('records no independent evidence in the lost probe level',()=>{
+   const s=start(10),events:any[]=[];
+   for(let n=0;n<300&&s.li===10;n++){move(s,[...R.goodActions(s)][0]);events.push(...s.events);}
+   expect(events.filter(e=>e.type==='attempt').every(e=>e.payload.hintLevel>=1)).toBe(true);
+   expect(events.find(e=>e.type==='level_completed').payload.tasksIndependentCorrect).toBe(0);
+ });
+});

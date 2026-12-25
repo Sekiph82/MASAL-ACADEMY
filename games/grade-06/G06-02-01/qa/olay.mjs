@@ -78,6 +78,22 @@ try{
   await open('08','UK-801');
   await page.evaluate(()=>{const s=__GA__.snapshot(),id=GAME_RULES.LEVELS[1].id;s.review[id]=true;delete s.passed[id];s.marked=GAME_RULES.LEVELS[1].title;s.far=10;__GA__.restore(s);__GA__.step('listen');});
   await shot('f-isaret');await page.locator('#levels').tap();await page.waitForTimeout(300);await page.screenshot({path:resolve(out,tag+'-f-harita.png'),timeout:150000});await page.locator('#map-close').tap();
+  // Yörünge adları bir dakika boyunca örneklenir (sahte saat, düz görünüm: konumlar 3B ile aynıdır).
+  {
+    const p=await context.newPage();await p.clock.install();
+    await p.goto(url+'?seed=1&mute&view=2d&level=G06-02-01-L09');await p.waitForFunction(()=>window.__GA__);
+    await p.evaluate(()=>{const s=__GA__.snapshot();Object.assign(s,{queue:['UK-901'],ti:0,step:'mission',m:ORBIT_MISSIONS.start('UK-901',0),hint:2});__GA__.restore(s);__GA__.step('listen');for(let i=0;i<60;i++){const a=[...GAME_RULES.goodActions(__GA__.state())][0];if(a==='next')break;__GA__.step(a);}});
+    let worst='';const seen=new Set();
+    for(let i=0;i<240;i++){
+      await p.clock.runFor(250);
+      const bad=await p.evaluate(()=>{const e=[...document.querySelectorAll('#hot .spot b,#hot .orbit-sun')].map(x=>[x.textContent,x.getBoundingClientRect()]),out=[];
+        for(let i=0;i<e.length;i++)for(let j=i+1;j<e.length;j++){const a=e[i][1],b=e[j][1],x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>1&&y>1)out.push(e[i][0]+'/'+e[j][0]+' '+Math.round(x)+'x'+Math.round(y));}
+        return {out,n:e.length};});
+      assert.equal(bad.n,9);for(const o of bad.out){seen.add(o.split(' ')[0]);worst=o;}
+    }
+    if(seen.size)problems.push(tag+' yörünge adları: '+[...seen].join(', ')+' son '+worst);
+    await p.close();
+  }
   await page.emulateMedia({reducedMotion:'reduce'});
   await open('09','UK-901');await solve();await shot('f-azalt-yorunge');
   await open('10','UK-1001');await solve();await shot('f-azalt-kilit');
