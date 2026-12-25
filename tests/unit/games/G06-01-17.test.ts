@@ -130,7 +130,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       expect(done.every((e) => e.payload.tasksIndependentCorrect === e.payload.tasksTotal)).toBe(true);
       expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
       expect(events.filter((e) => e.type === 'served')).toHaveLength(165);
-      expect(Object.values(S.mastery).filter((v) => v === 'mastered').length).toBe(R.LEVELS.filter((l: any) => INDEP.has(l.phase)).length);
+      expect(Object.values(S.mastery).filter((v) => v === 'mastered').length).toBe(R.LEVELS.filter((l: any) => INDEP.has(l.phase) || l.part === 'atelier').length);
     }
   });
 
@@ -865,6 +865,14 @@ describe(`${ID} yeni iş atölyeleri`, { timeout: 120000 }, () => {
     for (let k = 0; k < 20; k++) act(S, 'cut-less');
     const at = first === 'v' ? st.drag.notch[0] : st.drag.notch[3]; for (let k = 1; k < at; k++) act(S, 'cut-more');
     act(S, 'cut-go'); expect(S.feedback.key).toBe('fb.cutSame');
+  });
+  it('hata yapılan atölyede yalnız o iş yeni ölçüyle yeniden gelir; hatasız tekrar yıldız verir, ikinci tekrardan sonra yol açılır', () => {
+    const L = R.LEVELS[AT];
+    const play = (S: any, spoil: boolean) => { const before = S.retake?.[L.id] || 0; let bad = spoil; for (let g = 0; g < 2000 && S.li === AT && (S.retake?.[L.id] || 0) === before && !S.placing; g++) { if (bad && R.step(S).kind === 'design') { const [w, h] = S.w.dim; act(S, 'pos-go'); bad = !S.lastError; void w; void h; continue; } act(S, R.solve(S, 1)[0]); } };
+    const S = on('133'); play(S, true);
+    expect(S.li).toBe(AT); expect(S.tasks[L.id]).toHaveLength(1); expect(S.tasks[L.id][0].id).not.toBe('133'); expect(S.mastery[L.id]).toBe('needs_repair');
+    play(S, false); expect(S.mastery[L.id]).toBe('mastered');
+    const T = on('133'); play(T, true); play(T, true); play(T, true); expect(T.placing?.levelId).toBe(L.id); expect(T.mastery[L.id]).toBe('needs_repair');
   });
   it('yayındaki (ver 10) kayıtlar: sınav kapısındaki ve bitiren yeni atölyelerden sürer, sınavdaki sınavda kalır', () => {
     const v10 = (patch: any) => { const S = fresh(1); const old = { ...JSON.parse(JSON.stringify(S)), ver: 10, ...patch }; for (const l of R.LEVELS.slice(AT, EX)) delete old.tasks[l.id]; return R.migrate(fresh(1), JSON.parse(JSON.stringify(old))); };

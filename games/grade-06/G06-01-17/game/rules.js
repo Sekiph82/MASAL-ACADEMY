@@ -635,7 +635,8 @@
     const t = { rand: () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } };
     S.gen = S.gen || {}; const out = []; const seen = new Set();
     const basic = S.basic === li;
-    const slots = basic ? [0, 1] : L.part === 'exam' && S.examMiss?.length ? S.examMiss : L.taskIds.map((_, i) => i); // sınavda yalnız kaçırılan sorular yeniden ölçülür
+    const miss = L.part === 'exam' ? S.examMiss : L.part === 'atelier' ? S.atMiss?.[L.id] : null;
+    const slots = basic ? [0, 1] : miss?.length ? miss : L.taskIds.map((_, i) => i); // sınavda ve atölyede yalnız kaçırılan işler yeniden ölçülür
     for (const i of slots) {
       let c = null; for (let j = 0; j < 20 && (!c || seen.has(JSON.stringify([c.plots, c.interaction.steps]))); j++) c = genTask(t.rand, L, k, i, basic);
       if (!c) return; seen.add(JSON.stringify([c.plots, c.interaction.steps])); S.gen[c.id] = c; out.push(buildTask(t, c.id, c));
@@ -792,12 +793,20 @@
       else { delete S.examMiss; S.repair = null; }
       delete S.examErr; delete S.examHalf;
     }
+    if (lv.part === 'atelier') { // atölye: yıldız yalnız hatasız işte; hata varsa yalnız o işler yeni ölçülerle, onarım dolambacı olmadan
+      const miss = S.tasks[lv.id].filter((q) => S.solved[q.id] !== 'clean').map((q) => examSlot(S, q.id));
+      S.mastery[lv.id] = miss.length ? 'needs_repair' : 'mastered'; S.atMiss = S.atMiss || {}; delete S.atMiss[lv.id];
+      if (miss.length && (S.retake?.[lv.id] || 0) < 2) { // iki denemeden sonra yol açılır (kilitlenme yok)
+        S.atMiss[lv.id] = miss; S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
+        startLevel(S, S.li); S.feedback = { key: 'fb.examRetake', tone: 'info' }; return;
+      }
+    }
     if (S.pre != null && S.li === S.pre + 1) { // ön test: yanlışsız geçen öğretimi atlar; hata varsa ceza yok, birlikte öğrenilir
       const li = S.pre; S.pre = null;
       if (S.mastery[lv.id] === 'needs_repair') { delete S.mastery[lv.id]; delete S.completed[lv.id]; S.repair = null; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1; startLevel(S, li); S.feedback = { key: 'fb.pretestBack', tone: 'info' }; return; }
       S.completed[LEVELS[li].id] = true;
     }
-    if (S.mastery[lv.id] === 'needs_repair') {
+    if (lv.part !== 'atelier' && S.mastery[lv.id] === 'needs_repair') {
       S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
       // Onarım zorunlu: sonraki seviye açılmaz. Önce hatanın öğretici seviyesi, sonra aynı seviye yeni ölçülerle.
       let ri = S.repair ? LEVELS.findIndex((l) => l.id === S.repair.levelId) : -1;
