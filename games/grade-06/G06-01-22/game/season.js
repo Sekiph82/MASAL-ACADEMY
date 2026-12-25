@@ -1,404 +1,484 @@
-// Takım Menajeri — L05–L10 (araştırma sorusu, veri planı, sıklık defteri, nokta grafiği, kök-yaprak, denge noktası).
-// Saf kurallar, DOM yok. rules.js bunu yardımcılarıyla çağırır. Metinler game/i18n/tr.json içindedir (s.*).
-// Her görev her kuruluşta yeni veriyle gelir; yanlıştan sonra aynı görev yeni verilerle yeniden kurulur.
+// Takım Menajeri — L05–L10. Cevap sahada yapılan iştir: antrenmanı kur, rakibi kaydet, savunmayı yerleştir,
+// nokta duvarını / kök-yaprak panosunu as, denge tahtasını dengele. Çocuğun topladığı ya da kurduğu veri
+// o bölümün maçında kullanılır. Saf kurallar, DOM yok; metinler game/i18n/tr.json içindedir.
+// Kazanım: MAT.6.5.1 (resmî program 2026, s.105–108). L05 a,b · L06 c,g · L07 ç,d (tepe değer) ·
+// L08 d (nokta grafiği, tepe değer, açıklık) · L09 d (kök-yaprak, ortanca) · L10 d,e (ortalama: denge).
 (() => {
   'use strict';
   window.TM_SEASON = (H) => {
-    const { int, shuffle, pickOne, strip, sum, attempt, say, next, emit, resetStep, level, step, nameOf, IDS, fmt } = H;
-    const LEVELS = [
-      { n: 5, phase: 'model', count: 7 }, { n: 6, phase: 'guided', count: 7 }, { n: 7, phase: 'guided', count: 7 },
-      { n: 8, phase: 'guided', count: 7 }, { n: 9, phase: 'guided', count: 7 }, { n: 10, phase: 'independent', count: 7 },
-    ];
+    const { int, shuffle, pickOne, sum, attempt, say, next, nameOf, IDS, fmt } = H;
+    const LEVELS = [5, 6, 7, 8, 9, 10].map((n) => ({ n, phase: n === 5 ? 'model' : n === 10 ? 'independent' : 'guided', count: 5 }));
     const ERRORS = {
-      E_ONE_ANSWER: 5, E_OFF_TOPIC: 5, E_GROUP: 5, E_SOURCE: 5, E_ASK_PICK: 5,
-      E_PLAN_WHO: 6, E_PLAN_COUNT: 6, E_PLAN_SAME: 6, E_PLAN_NOTE: 6, E_PLAN_PICK: 6,
-      E_CLASS: 7, E_FREQ: 7, E_MOST: 7, E_TYPE_PICK: 7,
-      E_DOT: 8, E_DOT_READ: 8, E_DOT_TOTAL: 8, E_DOT_PICK: 8,
-      E_STEM: 9, E_KEY: 9, E_STEM_READ: 9, E_STEM_PICK: 9,
-      E_BALANCE: 10, E_ADD_POINT: 10, E_DISTANCE: 10, E_BALANCE_PICK: 10,
+      E_GROUP: 5, E_OFF_TOPIC: 5, E_FEW: 5, E_ASK_PICK: 5,
+      E_PLAN_WHO: 6, E_PLAN_SAME: 6, E_PLAN_COUNT: 6, E_PLAN_NOTE: 6, E_PLAN_PICK: 6,
+      E_CLASS: 7, E_MOST: 7,
+      E_DOT: 8, E_MODE: 8, E_RANGE: 8, E_DOT_PICK: 8,
+      E_STEM: 9, E_MEDIAN: 9, E_STEM_MODE: 9, E_STEM_RANGE: 9, E_STEM_PICK: 9,
+      E_BALANCE: 10, E_ADD_POINT: 10, E_BALANCE_PICK: 10,
     };
+    const SPOTS = ['far', 'line', 'near'], BALLS = [5, 10, 20], NOTES = ['every', 'hits', 'memory'];
 
-    const many = (S, n, f) => Array.from({ length: n }, f);
+    // ------------------------------------------------------------ veri yardımcıları
+    const many = (n, f) => Array.from({ length: n }, f);
     const count = (list, v) => list.filter((x) => x === v).length;
-    /** n değer; en sık değer tektir (tepe değer sorulabilsin). */
-    function oneMode(S, n, lo, hi) {
-      for (;;) {
-        const v = many(S, n, () => int(S, lo, hi));
-        const counts = v.map((x) => count(v, x)), top = Math.max(...counts);
-        if (top >= 2 && new Set(v.filter((x) => count(v, x) === top)).size === 1) return v;
+    const sorted = (v) => v.slice().sort((a, b) => a - b);
+    const max = (v) => Math.max(...v), min = (v) => Math.min(...v), mean = (v) => sum(v) / v.length;
+    const range = (v) => max(v) - min(v);
+    const median = (v) => { const s = sorted(v), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const middles = (v) => { const s = sorted(v), m = s.length >> 1; return s.length % 2 ? [s[m]] : [s[m - 1], s[m]]; };
+    /** En sık değerler; her değer aynı sayıda ise tepe değer yoktur. */
+    function modes(v) {
+      const set = [...new Set(v)], top = max(set.map((x) => count(v, x)));
+      return set.every((x) => count(v, x) === top) && set.length > 1 ? [] : sorted(set.filter((x) => count(v, x) === top));
+    }
+    const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+    /**
+     * İki veri kümesinden doğru olan (a) kestirme bakışlarla ele vermesin: “uzun liste, büyük sayı, büyük toplam,
+     * büyük en küçük” hepsi tek bir yazı-turaya bağlıdır; yarı yarıya doğruyu ya da yanlışı gösterir.
+     * Tek tek yazı-tura atılmaz: bazı birleşimler olanaksızdır (uzun, küçük toplamlı ama yüksek ortalamalı liste).
+     */
+    function fairPair(S, gen, better, extra = []) {
+      const base = [(d) => d.length, (d) => max(d), (d) => sum(d), (d) => min(d)], coin = int(S, 0, 1);
+      const want = extra.map(() => int(S, 0, 1));
+      const fits = (f, a, b, w) => f(a) !== f(b) && (f(a) > f(b)) === !!w;
+      // bir kez üretilen havuzdan eşleştirilir: tablette bekletmez
+      const pool = Array.from({ length: 160 }, () => { const v = gen(); return { v, f: base.concat(extra).map((f) => f(v)) }; });
+      for (const c of [coin, 1 - coin]) for (let use = extra.length; use >= 0; use--) {
+        const wants = base.map(() => c).concat(want.slice(0, use));
+        for (const a of pool) {
+          const match = pool.filter((b) => wants.every((w, k) => a.f[k] !== b.f[k] && (a.f[k] > b.f[k]) === !!w) && better(a.v, b.v));
+          if (match.length) return [a.v, pickOne(S, match).v];
+        }
       }
+      throw new Error('veri üretilemedi');
     }
-    const modeOf = (v) => v.reduce((m, x) => (count(v, x) > count(v, m) ? x : m), v[0]);
-    const opts = (S, list) => shuffle(S, list).map((o, i) => ({ ...o, id: i }));
-    const O = (key, vars, code) => ({ text: { key, vars: vars || {} }, ok: !code, code: code || null });
-    const slot = (S, id, ok, bad) => ({ id, ok, opts: shuffle(S, [ok, ...bad.map((b) => b[0])]), codes: Object.fromEntries(bad) });
-    const shots = (S, n, h) => strip(S, h, n);
-    const task = (kind, steps, extra = {}) => ({ kind, rows: [], steps, ...extra });
-    const match = (kind, rows, steps, them) => ({ kind, rows, steps: [...steps, { k: 'play', n: 2 }], us: 0, them, team: 1 });
 
-    // ---------------- L05 · Menajerin sorusu
-    /** Soru cümlelerini ayır: cevabı tek olan / veri toplanıp değişkenlik beklenen. */
-    function qSort(S, kind, pool) {
-      const items = [...shuffle(S, pool.stat).slice(0, 3).map((q) => ({ q, bin: 'stat' })), ...shuffle(S, pool.one).slice(0, 3).map((q) => ({ q, bin: 'one' }))];
-      return task(kind, [{ k: 'sort', view: 'q', bins: ['stat', 'one'], items: shuffle(S, items), code: 'E_ONE_ANSWER' }]);
+    // ------------------------------------------------------------ L05 · L06 antrenman planı
+    /** Sahadaki nokta ve oyuncuya göre gerçek isabet oranı; her noktada dört oyuncu farklıdır. */
+    function skills(S) {
+      const out = Object.fromEntries(IDS.map((p) => [p, {}]));
+      for (const spot of SPOTS) shuffle(S, [0.2, 0.4, 0.6, 0.8]).forEach((v, i) => { out[IDS[i]][spot] = v; });
+      return out;
     }
-    function qBuild(S, kind) {
-      return task(kind, [{ k: 'slots', slots: [
-        slot(S, 'who', `${kind}.who`, [[`${kind}.who.x`, 'E_GROUP'], [`${kind}.who.y`, 'E_GROUP']]),
-        slot(S, 'what', `${kind}.what`, [[`${kind}.what.x`, 'E_OFF_TOPIC'], [`${kind}.what.y`, 'E_OFF_TOPIC']]),
-        slot(S, 'ask', `${kind}.ask`, [[`${kind}.ask.x`, 'E_ONE_ANSWER'], [`${kind}.ask.y`, 'E_ONE_ANSWER']]),
-      ] }]);
+    const bestOf = (skill, who, spot) => who.reduce((m, p) => (skill[p][spot] > skill[m][spot] ? p : m), who[0]);
+    function court(S, kind, level6, size, spot, flaws, isMatch) {
+      const who = sorted(shuffle(S, [0, 1, 2, 3]).slice(0, size)).map((i) => IDS[i]), skill = skills(S);
+      const need = { who, spot, balls: 10, note: 'every' };
+      const plan = {}; let note = null;
+      if (level6) {
+        // yardımcının planı: önce adil kurulur, sonra istenen kadar yeri bozulur
+        who.forEach((p) => { plan[p] = { spot, balls: 10 }; });
+        note = 'every';
+        for (const flaw of flaws) {
+          const p = pickOne(S, Object.keys(plan));
+          if (flaw === 'spot') plan[p].spot = pickOne(S, SPOTS.filter((x) => x !== spot));
+          else if (flaw === 'count') { if (int(S, 0, 1)) plan[p].balls = 5; else Object.values(plan).forEach((e) => { e.balls = 5; }); }
+          else if (flaw === 'note') note = pickOne(S, ['hits', 'memory']);
+          else if (flaw === 'who') {
+            const out = IDS.filter((x) => !who.includes(x));
+            if (out.length && int(S, 0, 1)) plan[pickOne(S, out)] = { spot, balls: 10 };
+            else delete plan[p];
+          }
+        }
+      }
+      const code = level6 ? { who: 'E_PLAN_WHO', spot: 'E_PLAN_SAME', count: 'E_PLAN_COUNT', note: 'E_PLAN_NOTE', pick: 'E_PLAN_PICK' }
+        : { who: 'E_GROUP', spot: 'E_OFF_TOPIC', count: 'E_FEW', note: 'E_FEW', pick: 'E_ASK_PICK' };
+      const steps = [{ k: 'court', need, skill, init: plan, note, code, level6 }];
+      if (isMatch) steps.push({ k: 'who', p: who, best: bestOf(skill, who, spot), code: code.pick, show: { type: 'data' } }, { k: 'play', n: 2 });
+      const rows = isMatch ? IDS.map((p) => ({ p, shots: [], power: skill[p][spot] })) : [];
+      return { kind, rows, steps, ...(isMatch ? { us: 0, them: 2, team: 1 } : {}) };
     }
-    const tasks = {
-      qSortTeam: (S) => qSort(S, 'qSortTeam', { stat: ['s1', 's2', 's3', 's4'], one: ['o1', 'o2', 'o3', 'o4'] }),
-      qLine: (S) => qBuild(S, 'qLine'),
-      qWarm: (S) => qBuild(S, 'qWarm'),
-      qType: (S) => qBuild(S, 'qType'),
-      qSource: (S) => {
-        const sc = pickOne(S, ['a', 'b', 'c']);
-        return task('qSource', [{ k: 'opt', q: { key: `s.qSource.${sc}.q` }, opts: opts(S, [
-          O(`s.qSource.${sc}.ok`), O(`s.qSource.${sc}.x`, {}, 'E_SOURCE'), O(`s.qSource.${sc}.y`, {}, 'E_SOURCE'),
-        ]) }]);
-      },
-      qSortSchool: (S) => qSort(S, 'qSortSchool', { stat: ['s5', 's6', 's7', 's8'], one: ['o5', 'o6', 'o7', 'o8'] }),
-      qMatch: (S) => {
-        const [a, b] = shuffle(S, IDS), n = 10, ha = int(S, 6, 9), hb = int(S, 2, ha - 3);
-        const rows = [{ p: a, shots: shots(S, n, ha) }, { p: b, shots: shots(S, n, hb) }];
-        return match('qMatch', shuffle(S, rows), [
-          { k: 'opt', q: { key: 's.qMatch.q' }, opts: opts(S, [O('s.qMatch.ok'), O('s.qMatch.x', {}, 'E_ONE_ANSWER'), O('s.qMatch.y', {}, 'E_OFF_TOPIC')]) },
-          { k: 'who', p: shuffle(S, [a, b]), best: a, code: 'E_ASK_PICK', show: 'books' },
-        ], 2);
-      },
+    /** Planın ilk kusuru; null = soruya cevap verecek adil plan. */
+    function planFault(st, plan, note) {
+      const ids = Object.keys(plan);
+      if (!same(ids.map((p) => IDS.indexOf(p)), st.need.who.map((p) => IDS.indexOf(p)))) return 'who';
+      if (ids.some((p) => plan[p].spot !== st.need.spot)) return 'spot';
+      if (ids.some((p) => plan[p].balls < st.need.balls || plan[p].balls !== plan[ids[0]].balls)) return 'count';
+      return note === 'every' ? null : 'note';
+    }
+    /** Plandan çıkan defter: kötü plan kötü defter verir ve çocuk bunu görür. */
+    function collect(S, st, plan, note) {
+      return IDS.filter((p) => plan[p]).map((p) => {
+        const e = plan[p], h = Math.round(st.skill[p][e.spot] * e.balls);
+        if (note === 'hits') return { p, spot: e.spot, shots: many(h, () => 1) };
+        if (note === 'memory') { const n = int(S, 2, 4); return { p, spot: e.spot, shots: shuffle(S, many(n, (_, i) => (i < int(S, 1, n) ? 1 : 0))) }; }
+        return { p, spot: e.spot, shots: shuffle(S, many(e.balls, (_, i) => (i < h ? 1 : 0))) };
+      });
+    }
 
-      // ---------------- L06 · Veri planı
-      planFree: (S) => planSlots(S, 'planFree'),
-      planWater: (S) => planSlots(S, 'planWater'),
-      planVote: (S) => planSlots(S, 'planVote'),
-      flawPlace: (S) => flaw(S, 'flawPlace', 'E_PLAN_SAME'),
-      flawCount: (S) => flaw(S, 'flawCount', 'E_PLAN_COUNT'),
-      flawNote: (S) => flaw(S, 'flawNote', 'E_PLAN_NOTE'),
-      planMatch: (S) => {
-        const [a, b] = shuffle(S, IDS), ha = int(S, 7, 9), hb = int(S, 3, ha - 3);
-        const rows = [{ p: a, shots: shots(S, 10, ha) }, { p: b, shots: shots(S, 10, hb) }];
-        const v = { a: nameOf(a), b: nameOf(b) };
-        return match('planMatch', shuffle(S, rows), [
-          { k: 'opt', q: { key: 's.planMatch.q' }, opts: opts(S, [O('s.planMatch.ok', v), O('s.planMatch.x', v, 'E_PLAN_SAME'), O('s.planMatch.y', v, 'E_PLAN_COUNT')]) },
-          { k: 'who', p: shuffle(S, [a, b]), best: a, code: 'E_PLAN_PICK', show: 'books' },
-        ], 2);
-      },
-
-      // ---------------- L07 · Atış türü defteri (kategorik veri)
-      typeTally: (S) => tally(S, 'typeTally', 'court', ['near', 'line', 'far'], 9, 'most'),
-      typeLess: (S) => tally(S, 'typeLess', 'court', ['near', 'line', 'far'], 9, 'diff'),
-      voteSnack: (S) => tally(S, 'voteSnack', 'vote', ['ayran', 'su', 'meyve'], 9, 'most'),
-      voteDrill: (S) => tally(S, 'voteDrill', 'vote', ['pas', 'dribling', 'sut'], 9, 'count'),
-      typeRate: (S) => {
-        const rows = shuffle(S, [[10, 8], [8, 4], [12, 3]]), types = shuffle(S, ['near', 'line', 'far']);
-        const table = types.map((c, i) => ({ c, n: rows[i][0], h: rows[i][1] }));
-        const best = table.reduce((m, r) => (r.h / r.n > m.h / m.n ? r : m)).c;
-        return task('typeRate', [{ k: 'opt', q: { key: 's.typeRate.q' }, show: { type: 'rates', table },
-          opts: opts(S, types.map((c) => O(`s.cat.${c}`, {}, c === best ? null : 'E_TYPE_PICK'))) }]);
-      },
-      typeTable: (S) => {
-        const types = ['near', 'line', 'far'], n = [int(S, 9, 14), int(S, 5, 8), int(S, 2, 4)];
-        const order = shuffle(S, types), table = types.map((c) => ({ c, n: n[order.indexOf(c)] }));
-        const total = sum(n);
-        return task('typeTable', [
-          { k: 'num', q: { key: 's.typeTable.q1' }, ans: total, code: 'E_FREQ', show: { type: 'freq', table } },
-          { k: 'num', q: { key: 's.typeTable.q2' }, ans: Math.max(...n) - Math.min(...n), code: 'E_FREQ', show: { type: 'freq', table } },
-        ]);
-      },
-      typeMatch: (S) => {
-        const p = pickOne(S, IDS), types = shuffle(S, ['near', 'line', 'far']);
-        // pota altı kapalı: kalan iki tür içinde oranı yüksek olan, en çok isabeti olan değildir
-        const set = pickOne(S, [[[5, 4], [20, 11]], [[10, 8], [20, 13]], [[4, 3], [16, 8]]]);
-        const open = types.filter((c) => c !== 'near');
-        const table = [{ c: 'near', n: 10, h: 9 }, { c: open[0], n: set[0][0], h: set[0][1] }, { c: open[1], n: set[1][0], h: set[1][1] }];
-        const rows = [{ p, shots: shots(S, set[0][0], set[0][1]) }];
-        return match('typeMatch', rows, [
-          { k: 'opt', q: { key: 's.typeMatch.q', vars: { name: nameOf(p) } }, show: { type: 'rates', table: shuffle(S, table) },
-            opts: opts(S, [O(`s.cat.${open[0]}`), O(`s.cat.${open[1]}`, {}, 'E_TYPE_PICK'), O('s.cat.near', {}, 'E_TYPE_PICK')]), pick: p },
-        ], 2);
-      },
-
-      // ---------------- L08 · Nokta duvarı
-      dotMode: (S) => dots(S, 'dotMode', oneMode(S, 9, 0, 5), 'mode'),
-      dotAtLeast: (S) => dots(S, 'dotAtLeast', oneMode(S, 9, 1, 5), 'atleast'),
-      dotBooks: (S) => dots(S, 'dotBooks', oneMode(S, 8, 0, 4), 'atmost'),
-      dotTotal: (S) => {
-        const v = many(S, int(S, 11, 15), () => int(S, 0, 5));
-        return task('dotTotal', [
-          { k: 'num', q: { key: 's.dotTotal.q1' }, ans: v.length, code: 'E_DOT_TOTAL', show: { type: 'dots', walls: [{ v }] } },
-          { k: 'num', q: { key: 's.dotTotal.q2' }, ans: Math.max(...v) - Math.min(...v), code: 'E_DOT_READ', show: { type: 'dots', walls: [{ v }] } },
-        ]);
-      },
-      dotWrong: (S) => {
-        const v = many(S, 10, () => int(S, 1, 4)), shown = v.slice(), i = int(S, 0, v.length - 1);
-        const to = pickOne(S, [1, 2, 3, 4].filter((x) => x !== v[i])); shown[i] = to;
-        return task('dotWrong', [{ k: 'opt', q: { key: 's.dotWrong.q' }, show: { type: 'dots', walls: [{ v: shown }], list: v },
-          opts: opts(S, [to, ...shuffle(S, [0, 1, 2, 3, 4, 5].filter((x) => x !== to && x !== v[i])).slice(0, 2)].map((c) => O('s.column', { c }, c === to ? null : 'E_DOT'))) }]);
-      },
-      dotSteady: (S) => dotPair(S, 'dotSteady', false),
-      dotMatch: (S) => dotPair(S, 'dotMatch', true),
-
-      // ---------------- L09 · Kök-yaprak panosu
-      stemHang: (S) => stemTask(S, 'stemHang', 'high'),
-      stemKey: (S) => stemTask(S, 'stemKey', 'key'),
-      stemThirty: (S) => stemTask(S, 'stemThirty', 'count'),
-      stemLow: (S) => {
-        const v = scores(S, 12);
-        return task('stemLow', [
-          { k: 'num', q: { key: 's.stemLow.q1' }, ans: Math.min(...v), code: 'E_STEM_READ', show: { type: 'stem', plots: [{ v }] } },
-          { k: 'num', q: { key: 's.stemLow.q2' }, ans: Math.max(...v) - Math.min(...v), code: 'E_STEM_READ', show: { type: 'stem', plots: [{ v }] } },
-        ]);
-      },
-      stemWrong: (S) => {
-        const v = scores(S, 10), i = int(S, 0, v.length - 1), stem = Math.floor(v[i] / 10);
-        const wrong = stem * 10 + pickOne(S, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => !v.includes(stem * 10 + d)));
-        const shown = v.slice(); shown[i] = wrong;
-        const others = shuffle(S, shown.filter((x) => x !== wrong && v.includes(x))).slice(0, 2);
-        return task('stemWrong', [{ k: 'opt', q: { key: 's.stemWrong.q' }, show: { type: 'stem', plots: [{ v: shown }], list: v },
-          opts: opts(S, [wrong, ...others].map((x) => O('s.leaf', { s: Math.floor(x / 10), l: x % 10 }, x === wrong ? null : 'E_STEM'))) }]);
-      },
-      stemCompare: (S) => stemPair(S, 'stemCompare', false),
-      stemMatch: (S) => stemPair(S, 'stemMatch', true),
-
-      // ---------------- L10 · Denge tahtası
-      balWhole: (S) => balance(S, 'balWhole', pickOne(S, [[1, 2, 2, 5, 5], [0, 2, 2, 4], [2, 4, 4, 5, 5], [0, 0, 1, 3], [1, 3, 4, 4]])),
-      balHalf: (S) => balance(S, 'balHalf', pickOne(S, [[0, 2, 3, 5], [1, 1, 3, 5], [2, 3, 4, 5], [0, 1, 1, 4], [1, 4, 4, 5], [0, 0, 1, 5]])),
-      balSkew: (S) => balance(S, 'balSkew', pickOne(S, [[1, 1, 1, 1, 1, 5, 5, 5, 5, 5], [0, 0, 0, 5, 5], [1, 4, 4, 4, 5, 5, 5, 4], [0, 0, 0, 0, 5]])),
-      balAdd: (S) => {
-        const set = pickOne(S, [{ v: [1, 2, 3], t: 2.5 }, { v: [2, 2, 5], t: 3 }, { v: [4, 4, 4], t: 3.5 }, { v: [0, 3, 3], t: 2.5 }, { v: [1, 1, 4], t: 2.5 }, { v: [5, 3, 4], t: 3.5 }]);
-        return task('balAdd', [{ k: 'balance', mode: 'add', values: shuffle(S, set.v), target: set.t }]);
-      },
-      balDistance: (S) => {
-        const set = pickOne(S, [[0, 1, 4, 7], [1, 2, 3, 10], [0, 5, 6, 9], [2, 2, 3, 9], [0, 2, 8, 10]]), m = sum(set) / set.length;
-        const left = sum(set.filter((x) => x < m).map((x) => m - x));
-        return task('balDistance', [{ k: 'num', q: { key: 's.balDistance.q', vars: { m: fmt(m) } }, ans: left, code: 'E_DISTANCE', show: { type: 'beam', values: set, pivot: m } }]);
-      },
-      balTwo: (S) => balPair(S, 'balTwo', false),
-      balMatch: (S) => balPair(S, 'balMatch', true),
+    // ------------------------------------------------------------ L07 rakip gözlemi
+    function scout(S, kind, shape, extra = {}) {
+      const zones = shuffle(S, SPOTS);
+      const [a, b, c] = shape === 'one' ? pickOne(S, [[5, 2, 2], [4, 3, 2], [6, 2, 1]]) : shape === 'two' ? pickOne(S, [[4, 4, 1], [4, 4, 2], [3, 3, 1]]) : [3, 3, 3];
+      const seq = shuffle(S, [...many(a, () => zones[0]), ...many(b, () => zones[1]), ...many(c, () => zones[2])]);
+      return { kind, rows: [], steps: [{ k: 'watch', seq }, { k: 'guard', seq }], ...extra };
+    }
+    const topZones = (list) => {
+      const c = SPOTS.map((z) => count(list, z)), top = max(c);
+      return c.every((n) => n === top) ? [] : SPOTS.filter((z, i) => c[i] === top);
     };
-    function planSlots(S, kind) {
-      return task(kind, [{ k: 'slots', slots: [
-        slot(S, 'group', `${kind}.group`, [[`${kind}.group.x`, 'E_PLAN_WHO'], [`${kind}.group.y`, 'E_PLAN_WHO']]),
-        slot(S, 'times', `${kind}.times`, [[`${kind}.times.x`, 'E_PLAN_COUNT'], [`${kind}.times.y`, 'E_PLAN_COUNT']]),
-        slot(S, 'same', `${kind}.same`, [[`${kind}.same.x`, 'E_PLAN_SAME'], [`${kind}.same.y`, 'E_PLAN_SAME']]),
-        slot(S, 'note', `${kind}.note`, [[`${kind}.note.x`, 'E_PLAN_NOTE'], [`${kind}.note.y`, 'E_PLAN_NOTE']]),
-      ] }]);
+
+    // ------------------------------------------------------------ L08 nokta duvarı
+    const series = (S, n) => () => many(n || int(S, 5, 8), () => int(S, 0, 5));
+    const oneModeSeries = (S) => { for (;;) { const v = series(S)(); if (modes(v).length === 1 && (modes(v)[0] !== max(v) || !int(S, 0, 4))) return v; } };
+    function wall(S, kind, ask, sets, pick) {
+      const walls = sets.map((s) => ({ p: s.p, v: s.v }));
+      const st = { k: 'wall', walls, ask, code: { build: 'E_DOT', mode: 'E_MODE', range: 'E_RANGE' } };
+      const steps = [st];
+      if (pick) steps.push({ k: 'who', p: walls.map((w) => w.p), best: pick.best, code: 'E_DOT_PICK', show: { type: 'walls' }, rule: pick.rule, need: pick.need });
+      return { kind, rows: [], steps };
     }
-    /** Planın dört satırından adil olmayanı bul. Hatalı satırın yeri ve öteki satırların içeriği her seferinde değişir. */
-    function flaw(S, kind, code) {
-      const bad = pickOne(S, ['a', 'b', 'c']), [p, q] = shuffle(S, IDS), v = { p: nameOf(p), q: nameOf(q), n: pickOne(S, [10, 12, 15]), k: int(S, 2, 4) };
-      const good = shuffle(S, ['g1', 'g2', 'g3', 'g4']).slice(0, 3);
-      return task(kind, [{ k: 'opt', q: { key: `s.${kind}.q` }, opts: opts(S, [O(`s.${kind}.${bad}`, v), ...good.map((g) => O(`s.fair.${g}`, v, code))]) }]);
+    function wallPair(S, kind, rule, isMatch) {
+      const need = 3;
+      const value = rule === 'steady' ? (v) => -range(v) : rule === 'atleast' ? (v) => v.filter((x) => x >= need).length / v.length : (v) => modes(v)[0];
+      const gen = () => (rule === 'mode' ? oneModeSeries(S) : series(S)());
+      const [va, vb] = fairPair(S, gen, (a, b) => value(a) > value(b), [mean, (d) => d.filter((x) => x >= need).length]);
+      const [a, b] = shuffle(S, IDS), order = shuffle(S, [{ p: a, v: va }, { p: b, v: vb }]);
+      const ask = rule === 'steady' ? 'range' : rule === 'mode' ? 'mode' : null;
+      const t = wall(S, kind, ask, order, { best: a, rule, need });
+      t.rows = order.map((o) => ({ p: o.p, series: o.v }));
+      if (!isMatch) return t;
+      // maçta sepet olasılığı gerçek serilerden gelir
+      t.steps.push({ k: 'play', n: 2 });
+      return { ...t, us: 0, them: 2, team: 1 };
     }
-    /** Kategorik veri: her kaydı sütununa yerleştir, sonra sıklık defterini oku. */
-    function tally(S, kind, view, cats, n, ask) {
-      let list;
-      do { list = many(S, n, () => pickOne(S, cats)); } while (new Set(list.map((c) => count(list, c))).size < 3 || cats.some((c) => !count(list, c)));
-      const items = list.map((bin) => ({ bin, x: int(S, 0, 8), y: int(S, 0, 4), made: int(S, 0, 1) }));
-      const sorted = cats.slice().sort((a, b) => count(list, b) - count(list, a));
-      const table = { type: 'freq', table: cats.map((c) => ({ c, n: count(list, c) })), hidden: true };
-      const q = ask === 'diff' ? { k: 'num', q: { key: `s.${kind}.q`, vars: { a: `s.cat.${sorted[0]}`, b: `s.cat.${sorted[2]}` } }, ans: count(list, sorted[0]) - count(list, sorted[2]), code: 'E_FREQ', show: table }
-        : ask === 'count' ? { k: 'num', q: { key: `s.${kind}.q`, vars: { a: `s.cat.${sorted[1]}` } }, ans: count(list, sorted[1]), code: 'E_FREQ', show: table }
-          : { k: 'opt', q: { key: `s.${kind}.q` }, show: table, opts: opts(S, cats.map((c) => O(`s.cat.${c}`, {}, c === sorted[0] ? null : 'E_MOST'))) };
-      return task(kind, [{ k: 'sort', view, bins: cats, items, code: 'E_CLASS' }, q]);
-    }
-    /** Seri sonuçlarını nokta grafiğine yerleştir, sonra grafiği oku. */
-    function dots(S, kind, v, ask) {
-      const show = { type: 'dots', walls: [{ v }] };
-      const q = ask === 'mode' ? { k: 'num', q: { key: `s.${kind}.q` }, ans: modeOf(v), traps: { [count(v, modeOf(v))]: 'E_DOT_READ' }, code: 'E_DOT_READ', show }
-        : ask === 'atleast' ? { k: 'num', q: { key: `s.${kind}.q` }, ans: v.filter((x) => x >= 3).length, code: 'E_DOT_READ', show }
-          : { k: 'num', q: { key: `s.${kind}.q` }, ans: v.filter((x) => x <= 1).length, code: 'E_DOT_READ', show };
-      return task(kind, [{ k: 'sort', view: 'dots', bins: [0, 1, 2, 3, 4, 5].map(String), items: v.map((x) => ({ bin: String(x), v: x })), code: 'E_DOT' }, q]);
-    }
-    /** İki grafik: “en az 3 sepet” daha sık kimde? Sık olanın ortalaması ya da en büyük serisi daha yüksek olmayabilir. */
-    function dotPair(S, kind, isMatch) {
-      const set = pickOne(S, [{ a: [3, 3, 3, 3, 4, 2, 3, 2], b: [5, 5, 5, 1, 1, 2, 2, 3] }, { a: [3, 4, 3, 3, 2, 3, 4, 2], b: [5, 5, 4, 0, 2, 2, 2, 5] }, { a: [3, 3, 4, 3, 1, 3, 3, 2], b: [5, 5, 5, 2, 2, 1, 2, 4] }]);
-      const [a, b] = shuffle(S, IDS), order = shuffle(S, [a, b]);
-      const va = shuffle(S, set.a).slice(0, 7), vb = shuffle(S, set.b).slice(0, 7), power = (v) => v.filter((x) => x >= 3).length / v.length;
-      const rows = [{ p: a, series: va, power: power(va) }, { p: b, series: vb, power: power(vb) }];
-      const walls = order.map((p) => ({ p, v: p === a ? va : vb }));
-      const steps = [{ k: 'num', q: { key: 's.dotCount.q', vars: { name: nameOf(b) } }, ans: vb.filter((x) => x >= 3).length, code: 'E_DOT_READ', show: { type: 'dots', walls } },
-        { k: 'who', p: order, best: a, code: 'E_DOT_PICK', show: { type: 'dots', walls } }];
-      return isMatch ? match(kind, rows, steps, 2) : { ...task(kind, steps), rows };
-    }
-    function scores(S, n) {
-      for (;;) { const v = shuffle(S, many(S, 30, (_, i) => 12 + i)).slice(0, n); if (new Set(v.map((x) => Math.floor(x / 10))).size === 3) return v; }
-    }
-    function stemTask(S, kind, ask) {
-      const v = scores(S, 9), show = { type: 'stem', plots: [{ v }] };
-      let q;
-      if (ask === 'high') q = { k: 'num', q: { key: `s.${kind}.q` }, ans: Math.max(...v), code: 'E_STEM_READ', traps: { [Math.max(...v) % 10]: 'E_KEY' }, show };
-      else if (ask === 'count') q = { k: 'num', q: { key: `s.${kind}.q` }, ans: v.filter((x) => x >= 30).length, code: 'E_STEM_READ', show };
-      else {
-        const x = pickOne(S, v.filter((y) => y % 10 && y % 10 !== Math.floor(y / 10))), s = Math.floor(x / 10), l = x % 10;
-        q = { k: 'opt', q: { key: `s.${kind}.q`, vars: { s, l } }, show, opts: opts(S, [
-          O('s.stemKey.n', { v: x }), O('s.stemKey.n', { v: l * 10 + s }, 'E_KEY'), O('s.stemKey.n', { v: s + l }, 'E_KEY')]) };
+
+    // ------------------------------------------------------------ L09 kök-yaprak
+    const STEMS = [0, 1, 2, 3, 4];
+    /** Tekrarlı ve tek basamaklı sayılar içeren, bir kökü boş kalan liste. */
+    function scores(S, n, need = () => true) {
+      for (let i = 0; i < 500; i++) {
+        const empty = pickOne(S, [1, 2, 3]), stems = STEMS.filter((s) => s !== empty);
+        const v = many(n - 2, () => pickOne(S, stems) * 10 + int(S, 0, 9));
+        v.push(int(S, 2, 9), pickOne(S, v));
+        const out = shuffle(S, v);
+        if (need(out)) return out;
       }
-      return task(kind, [{ k: 'sort', view: 'stem', bins: ['1', '2', '3', '4'], items: v.map((x) => ({ bin: String(Math.floor(x / 10)), v: x })), code: 'E_STEM' }, q]);
+      throw new Error('liste üretilemedi');
     }
-    /** İki oyuncunun antrenman sayıları: barajı daha sık geçen seçilir; en yüksek tek sayı ötekinde. */
-    function stemPair(S, kind, isMatch) {
-      const bar = 30, [a, b] = shuffle(S, IDS), order = shuffle(S, [a, b]);
-      const low = (n) => shuffle(S, many(S, 17, (_, i) => 13 + i)).slice(0, n), high = (n, lo, hi) => shuffle(S, many(S, hi - lo + 1, (_, i) => lo + i)).slice(0, n);
-      const na = int(S, 5, 6), nb = int(S, 2, 3);
-      const va = shuffle(S, [...high(na, 30, 36), ...low(8 - na)]), vb = shuffle(S, [...high(nb - 1, 30, 36), ...high(1, 41, 48), ...low(8 - nb)]);
-      const rows = [{ p: a, shots: [], power: na / 8 }, { p: b, shots: [], power: nb / 8 }];
-      const plots = order.map((p) => ({ p, v: p === a ? va : vb }));
-      const steps = [{ k: 'num', q: { key: 's.stemCount.q', vars: { name: nameOf(a), bar } }, ans: na, code: 'E_STEM_READ', show: { type: 'stem', plots } },
-        { k: 'who', p: order, best: a, code: 'E_STEM_PICK', show: { type: 'stem', plots } }];
-      return isMatch ? match(kind, rows, steps, 2) : { ...task(kind, steps), rows };
+    function stem(S, kind, ask, v) {
+      return { kind, rows: [], steps: [{ k: 'stem', sets: [{ v }], ask }] };
     }
-    function balance(S, kind, values) {
-      return task(kind, [{ k: 'balance', mode: 'pivot', values: shuffle(S, values), target: sum(values) / values.length }]);
+    function stemMatch(S, kind) {
+      const gen = () => many(pickOne(S, [5, 7]), () => int(S, 3, 45));
+      const [va, vb] = fairPair(S, gen, (a, b) => median(a) > median(b) + 2, [mean]);
+      const [a, b] = shuffle(S, IDS), order = shuffle(S, [{ p: a, v: va }, { p: b, v: vb }]);
+      const rows = [{ p: a, shots: [], power: 0.8 }, { p: b, shots: [], power: 0.4 }];
+      return { kind, rows, us: 0, them: 2, team: 1, steps: [{ k: 'stem', sets: order, ask: 'median' },
+        { k: 'who', p: order.map((s) => s.p), best: a, code: 'E_STEM_PICK', show: { type: 'stems' } }, { k: 'play', n: 2 }] };
     }
-    /** İki oyuncunun seri sayıları farklı: her birinin denge noktasını bul, sonra seç. */
-    function balPair(S, kind, isMatch) {
-      const set = pickOne(S, [{ a: [3, 4, 3, 4], b: [5, 1, 5, 1, 3, 3] }, { a: [4, 5, 3], b: [3, 3, 2, 4, 3, 3] }, { a: [2, 3, 4, 5], b: [5, 0, 4, 1, 5, 3] }, { a: [5, 4, 3], b: [2, 3, 3, 4, 2, 4] }, { a: [3, 4, 3, 4], b: [4, 0, 4, 0] }, { a: [4, 2, 3], b: [3, 3, 1, 3] }, { a: [3, 4, 3, 4], b: [5, 1, 5, 0, 4, 0] }]);
-      const [a, b] = shuffle(S, IDS), order = shuffle(S, [a, b]);
-      const rows = [{ p: a, series: shuffle(S, set.a) }, { p: b, series: shuffle(S, set.b) }];
-      const values = (p) => rows.find((r) => r.p === p).series;
-      const steps = [...order.map((p) => ({ k: 'balance', mode: 'pivot', p, values: values(p), target: sum(values(p)) / values(p).length })),
-        { k: 'who', p: order, best: a, code: 'E_BALANCE_PICK', show: { type: 'means', order } }];
-      return isMatch ? match(kind, rows, steps, 2) : { ...task(kind, steps), rows };
+
+    // ------------------------------------------------------------ L10 denge tahtası
+    const half = (v) => Math.abs(mean(v) * 2 - Math.round(mean(v) * 2)) < 1e-9;
+    /** Veriler rastgele bir aralıktan gelir: ortalama hep tahtanın ortasında çıkmaz. */
+    function points(S, n, want) {
+      for (;;) { const lo = int(S, 0, 4), v = many(n, () => int(S, lo, lo + 6)); if (want(v)) return v; }
     }
+    /** Ortalama; ortanca ya da uçların orta noktası ile aynı değil. */
+    const notShortcut = (v) => mean(v) !== median(v) && mean(v) !== (max(v) + min(v)) / 2;
+    const beam = (kind, values, extra = {}) => ({ k: 'beam', values, mode: 'pivot', target: mean(values), kind, ...extra });
+    function beamTask(S, kind, values) { return { kind, rows: [], steps: [beam(kind, values)] }; }
+    function beamMatch(S, kind) {
+      const gen = () => { for (;;) { const v = many(int(S, 3, 6), () => int(S, 0, 10)); if (half(v)) return v; } };
+      const [va, vb] = fairPair(S, gen, (a, b) => mean(a) >= mean(b) + 0.5, [median]);
+      const [a, b] = shuffle(S, IDS), order = shuffle(S, [{ p: a, v: va }, { p: b, v: vb }]);
+      const rows = [{ p: a, shots: [], power: 0.8 }, { p: b, shots: [], power: 0.4 }];
+      return { kind, rows, us: 0, them: 2, team: 1, steps: [...order.map((s) => beam(kind, s.v, { p: s.p })),
+        { k: 'who', p: order.map((s) => s.p), best: a, code: 'E_BALANCE_PICK', show: { type: 'pivots' } }, { k: 'play', n: 2 }] };
+    }
+
+    const anySpot = (S) => pickOne(S, SPOTS), someone = (S) => int(S, 2, 4);
+    const tasks = {
+      askPair: (S) => court(S, 'askPair', false, 2, 'line', []),
+      askAll: (S) => court(S, 'askAll', false, 4, pickOne(S, ['far', 'near']), []),
+      askNear: (S) => court(S, 'askNear', false, 2, pickOne(S, ['near', 'far']), []),
+      askThree: (S) => court(S, 'askThree', false, 3, anySpot(S), []),
+      askMatch: (S) => court(S, 'askMatch', false, pickOne(S, [2, 3]), anySpot(S), [], true),
+
+      fixSpot: (S) => court(S, 'fixSpot', true, someone(S), anySpot(S), ['spot']),
+      fixCount: (S) => court(S, 'fixCount', true, someone(S), anySpot(S), ['count']),
+      fixNote: (S) => court(S, 'fixNote', true, someone(S), anySpot(S), ['note']),
+      // bazen plan zaten adildir: her planda bir şey değiştirmek de yanlış olur
+      fixMixed: (S) => court(S, 'fixMixed', true, someone(S), anySpot(S), pickOne(S, [[], ['who', 'spot'], ['who'], ['count', 'note']])),
+      fixMatch: (S) => court(S, 'fixMatch', true, pickOne(S, [2, 3]), anySpot(S), pickOne(S, [[], ['spot'], ['count'], ['note'], ['who']]), true),
+
+      scoutOne: (S) => scout(S, 'scoutOne', 'one'),
+      scoutTwo: (S) => scout(S, 'scoutTwo', 'two'),
+      scoutAny: (S) => scout(S, 'scoutAny', pickOne(S, ['none', 'one', 'two'])),
+      scoutHalf: (S) => scout(S, 'scoutHalf', pickOne(S, ['one', 'two', 'none'])),
+      scoutMatch: (S) => scout(S, 'scoutMatch', pickOne(S, ['one', 'two']), { us: 6, them: 5 }),
+
+      wallMode: (S) => wall(S, 'wallMode', 'mode', [{ v: oneModeSeries(S) }]),
+      wallRange: (S) => wall(S, 'wallRange', 'range', [{ v: series(S, int(S, 7, 9))() }]),
+      wallSteady: (S) => wallPair(S, 'wallSteady', 'steady'),
+      wallAtLeast: (S) => wallPair(S, 'wallAtLeast', 'atleast'),
+      wallMatch: (S) => wallPair(S, 'wallMatch', 'mode', true),
+
+      stemOdd: (S) => stem(S, 'stemOdd', 'median', scores(S, 9)),
+      stemEven: (S) => stem(S, 'stemEven', 'median', scores(S, 10)),
+      stemMode: (S) => stem(S, 'stemMode', 'mode', scores(S, 9, (v) => modes(v).length >= 1 && modes(v).length <= 2)),
+      stemRange: (S) => stem(S, 'stemRange', 'range', scores(S, 9)),
+      stemMatch: (S) => stemMatch(S, 'stemMatch'),
+
+      beamWhole: (S) => beamTask(S, 'beamWhole', points(S, int(S, 4, 5), (v) => Number.isInteger(mean(v)) && range(v) >= 4 && notShortcut(v))),
+      beamHalf: (S) => beamTask(S, 'beamHalf', points(S, pickOne(S, [4, 6]), (v) => !Number.isInteger(mean(v)) && half(v) && range(v) >= 4 && notShortcut(v))),
+      beamMissing: (S) => {
+        for (;;) {
+          const lo = int(S, 0, 4), v = many(int(S, 3, 4), () => int(S, lo, lo + 6)), x = int(S, 0, 10), all = [...v, x];
+          if (half(all) && Math.abs(x - mean(all)) >= 2) return { kind: 'beamMissing', rows: [], steps: [{ k: 'beam', values: v, mode: 'add', target: mean(all), answer: x }] };
+        }
+      },
+      beamSkew: (S) => {
+        for (;;) {
+          // birbirine yakın değerler ve uzakta tek bir değer
+          const lo = int(S, 0, 1), v = many(int(S, 4, 5), () => int(S, lo, lo + 2));
+          v.push(int(S, 8, 10));
+          const out = int(S, 0, 1) ? v.map((x) => 10 - x) : v;
+          if (half(out) && Math.abs(mean(out) - median(out)) >= 1) return beamTask(S, 'beamSkew', shuffle(S, out));
+        }
+      },
+      beamMatch: (S) => beamMatch(S, 'beamMatch'),
+    };
 
     const PLAN = {
-      5: ['qSortTeam', 'qLine', 'qWarm', 'qSource', 'qType', 'qSortSchool', 'qMatch'],
-      6: ['planFree', 'flawPlace', 'planWater', 'flawCount', 'planVote', 'flawNote', 'planMatch'],
-      7: ['typeTally', 'voteSnack', 'typeLess', 'voteDrill', 'typeTable', 'typeRate', 'typeMatch'],
-      8: ['dotMode', 'dotAtLeast', 'dotTotal', 'dotBooks', 'dotWrong', 'dotSteady', 'dotMatch'],
-      9: ['stemHang', 'stemKey', 'stemLow', 'stemThirty', 'stemWrong', 'stemCompare', 'stemMatch'],
-      10: ['balWhole', 'balHalf', 'balSkew', 'balAdd', 'balDistance', 'balTwo', 'balMatch'],
+      5: ['askPair', 'askAll', 'askNear', 'askThree', 'askMatch'],
+      6: ['fixSpot', 'fixCount', 'fixNote', 'fixMixed', 'fixMatch'],
+      7: ['scoutOne', 'scoutTwo', 'scoutAny', 'scoutHalf', 'scoutMatch'],
+      8: ['wallMode', 'wallRange', 'wallSteady', 'wallAtLeast', 'wallMatch'],
+      9: ['stemOdd', 'stemEven', 'stemMode', 'stemRange', 'stemMatch'],
+      10: ['beamWhole', 'beamHalf', 'beamMissing', 'beamSkew', 'beamMatch'],
     };
-    const KINDS = new Set(['sort', 'slots', 'opt', 'num', 'balance', 'who']);
+    const KINDS = new Set(['court', 'watch', 'guard', 'wall', 'stem', 'beam', 'who']);
+    const current = (S) => S.task.steps[S.si];
+    const hasPick = (S) => S.task.steps.some((s) => s.k === 'who');
 
-    /** Adım başı durum. */
+    /** Adım başı durum. Görev boyunca kurulanlar (defter, duvar, pano, denge) S.made içinde kalır. */
     function reset(S, st) {
-      S.at = 0; S.pick = {}; S.pivot = st.mode === 'add' ? null : st.k === 'balance' ? int(S, 0, 1) * (Math.max(...st.values)) : null;
-      if (st.k === 'num') S.focus = 'num';
+      if (S.si === 0) S.made = { fault: null, vars: null, data: null, walls: null, stems: null, pivots: {} };
+      if (st.k === 'court') { S.plan = JSON.parse(JSON.stringify(st.init)); S.note = st.note; S.sel = null; }
+      if (st.k === 'watch') { S.at = 0; S.rec = []; }
+      if (st.k === 'guard') { S.guards = []; S.attack = null; }
+      if (st.k === 'wall') { S.tool = 'dot'; S.made.walls = st.walls.map((w) => ({ p: w.p, placed: [], crown: [], tape: [] })); }
+      if (st.k === 'stem') S.made.stems = st.sets.map((s) => ({ p: s.p, hung: [], marks: [] }));
+      if (st.k === 'beam') { S.pivot = null; S.tip = 0; }
     }
-    /** Yanlıştan sonra: aynı görev yeni verilerle, aynı adımdan; önceki adımlar hazır. */
-    function redo(S, key, vars) {
-      S.taskWrong = true;
-      // yalnız sırası değişmiş aynı sayılar yeni veri sayılmaz
-      const data = (t) => JSON.stringify(t, (k, v) => (k === 'values' ? [...v].sort() : v));
-      const si = S.si, name = S.task.kind, old = data(S.task);
-      let fresh;
-      for (let i = 0; i < 30; i++) { fresh = tasks[name](S); if (data(fresh) !== old) break; }
-      S.variant += 1; S.task = fresh; S.match = null; S.si = si; S.guard = false;
-      resetStep(S);
-      S.fresh = (S.fresh || 0) + 1;
-      say(S, key, 'warn', { ...vars, again: 1 });
+    /** Görev sonu: yanlışsa açıklama ekranda kalır, “Devam” yeni verilerle aynı görevi getirir. */
+    function finish(S, code, okKey, vars) {
+      if (code) { S.task.failed = true; S.taskWrong = true; }
+      return next(S, code ? `why.${code}` : okKey, code ? { ...vars, ...S.made.vars } : vars);
     }
-    const balanceAt = (st, S) => (st.mode === 'add' ? (S.pivot === null ? null : (sum(st.values) + S.pivot) / (st.values.length + 1)) : S.pivot);
-    const sides = (values, p) => [sum(values.filter((v) => v < p).map((v) => p - v)), sum(values.filter((v) => v > p).map((v) => v - p))];
+    function judge(S, stepId, code, response) { attempt(S, stepId, !code, code, response); }
 
     function apply(S, id) {
-      const st = step(S), arg = id.slice(id.indexOf('-') + 1);
-      if (st.k === 'sort') {
-        const item = st.items[S.at], ok = arg === item.bin;
-        attempt(S, `sort-${S.at}`, ok, st.code, arg);
-        if (!ok) { say(S, `why.${st.code}.${st.view}`, 'warn', { v: item.v ?? '', s: Math.floor((item.v || 0) / 10) }); return; }
-        S.at += 1;
-        if (S.at < st.items.length) { say(S, 'fb.placed', 'ok', { left: st.items.length - S.at }); return; }
-        return next(S, 'fb.sorted');
+      const st = current(S), part = id.split('-'), arg = part[1];
+      if (st.k === 'court') {
+        if (part[0] === 'sel') { S.sel = S.sel === arg ? null : arg; return; }
+        if (part[0] === 'spot') {
+          if (!S.sel) return;
+          if (arg === 'bench') delete S.plan[S.sel]; else S.plan[S.sel] = { spot: arg, balls: S.plan[S.sel]?.balls || 5 };
+          S.sel = null; return;
+        }
+        if (part[0] === 'balls') { const e = S.plan[arg]; e.balls = BALLS[(BALLS.indexOf(e.balls) + 1) % BALLS.length]; return; }
+        if (part[0] === 'note') { S.note = arg; return; }
+        if (id !== 'run') return;
+        if (!Object.keys(S.plan).length || (st.level6 && !S.note)) { say(S, 'fb.emptyCourt', 'warn'); return; }
+        const note = st.level6 ? S.note : 'every', fault = planFault(st, S.plan, note);
+        S.made.fault = fault ? st.code[fault] : null;
+        S.made.data = collect(S, st, S.plan, note);
+        judge(S, 'court', S.made.fault, `${Object.entries(S.plan).map(([p, e]) => `${p}.${e.spot}.${e.balls}`).join(' ')} ${note}`);
+        const vars = { spot: `s.spot.${st.need.spot}`, who: st.need.who.map(nameOf).join(', ') };
+        S.made.vars = vars;
+        // maçta plan sessizce uygulanır: sonucu defter ve saha gösterir
+        if (hasPick(S)) { if (S.made.fault) { S.task.failed = true; S.taskWrong = true; } return next(S, 'fb.collected', vars); }
+        return finish(S, S.made.fault, st.level6 ? 'fb.planOk' : 'fb.askOk', vars);
       }
-      if (st.k === 'slots') {
-        if (id.startsWith('set-')) { const [, s, i] = id.split('-'); S.pick[s] = st.slots.find((x) => x.id === s).opts[Number(i)]; return; }
-        if (id !== 'check') return;
-        if (st.slots.some((s) => !S.pick[s.id])) { say(S, 'fb.emptySlot', 'warn'); return; }
-        const bad = st.slots.find((s) => S.pick[s.id] !== s.ok);
-        attempt(S, 'slots', !bad, bad?.codes[S.pick[bad.id]], Object.values(S.pick).join(' '));
-        if (!bad) return next(S, `fb.slots.${S.task.kind.startsWith('q') ? 'q' : 'plan'}`);
-        const chip = S.pick[bad.id];
-        delete S.pick[bad.id];
-        bad.opts = shuffle(S, bad.opts);
-        say(S, `why.${bad.codes[chip]}`, 'warn', { c: chip });
-        return;
+      if (st.k === 'watch') {
+        if (part[0] !== 'rec') return;
+        S.rec.push(arg); S.at += 1;
+        if (S.at < st.seq.length) { say(S, 'fb.noted', 'info', { left: st.seq.length - S.at }); return; }
+        return next(S, 'fb.scouted');
       }
-      if (st.k === 'opt') {
-        const o = st.opts.find((x) => String(x.id) === arg);
-        if (!o) return;
-        attempt(S, 'opt', o.ok, o.code, o.text.key);
-        if (!o.ok) return redo(S, `why.${o.code}`);
-        if (st.pick) { S.chosen = st.pick; S.team = [st.pick]; }
-        return next(S, 'fb.right');
+      if (st.k === 'guard') {
+        if (part[0] === 'zone') { S.guards = S.guards.includes(arg) ? S.guards.filter((z) => z !== arg) : [...S.guards, arg]; return; }
+        if (id === 'spread') { S.guards = []; S.spread = true; } else if (id !== 'run') return;
+        if (id === 'run' && !S.guards.length) { say(S, 'fb.emptyGuard', 'warn'); return; }
+        const wrongAt = st.seq.findIndex((z, i) => S.rec[i] !== z);
+        const code = wrongAt >= 0 ? 'E_CLASS' : same(S.guards.map((z) => SPOTS.indexOf(z)), topZones(st.seq).map((z) => SPOTS.indexOf(z))) ? null : 'E_MOST';
+        S.attack = { blocked: !code };
+        if (code && S.task.them !== undefined) S.task.them = S.score + 1; else if (!code && S.task.them !== undefined) S.task.them = S.score - 1;
+        judge(S, 'guard', code, S.guards.join(' ') || 'spread');
+        return finish(S, code, 'fb.blocked', { i: wrongAt + 1, far: count(st.seq, 'far'), line: count(st.seq, 'line'), near: count(st.seq, 'near') });
       }
-      if (st.k === 'num') {
-        if (id.startsWith('key-')) {
-          const cur = S.values.num || '';
-          S.values.num = arg === 'del' ? cur.slice(0, -1) : arg === 'comma' ? (cur && !cur.includes(',') ? `${cur},` : cur) : (cur + arg).slice(0, 4);
+      if (st.k === 'wall') {
+        const walls = S.made.walls;
+        if (part[0] === 'tool') { S.tool = arg; return; }
+        if (part[0] === 'undo') { walls[Number(arg)].placed.pop(); walls[Number(arg)].crown = []; walls[Number(arg)].tape = []; return; }
+        if (part[0] === 'col') {
+          const w = walls[Number(arg)], v = Number(part[2]), data = st.walls[Number(arg)].v;
+          if (S.tool === 'dot') { if (w.placed.length < data.length) w.placed.push(v); return; }
+          const list = w[S.tool === 'crown' ? 'crown' : 'tape'], at = list.indexOf(v);
+          if (at >= 0) list.splice(at, 1); else list.push(v);
           return;
         }
-        if (id !== 'check') return;
-        const v = H.parse(S.values.num);
-        if (Number.isNaN(v)) { say(S, 'fb.empty', 'warn'); return; }
-        const code = v === st.ans ? null : st.traps?.[v] || st.code;
-        attempt(S, 'num', !code, code, S.values.num);
-        if (code) return redo(S, `why.${code}`);
-        return next(S, 'fb.right');
+        if (id !== 'run') return;
+        if (walls.some((w, i) => w.placed.length < st.walls[i].v.length)) { say(S, 'fb.emptyWall', 'warn'); return; }
+        let code = null, vars = {};
+        walls.forEach((w, i) => {
+          const data = st.walls[i].v, bad = [0, 1, 2, 3, 4, 5].find((v) => count(w.placed, v) !== count(data, v));
+          const found = bad !== undefined ? [st.code.build, { c: bad, x: count(data, bad), y: count(w.placed, bad) }]
+            : st.ask === 'mode' && !same(w.crown, modes(data)) ? [st.code.mode, {}]
+              : st.ask === 'range' && !same(w.tape, [min(data), max(data)]) ? [st.code.range, {}] : null;
+          if (found && !code) [code, vars] = found;
+        });
+        judge(S, 'wall', code, walls.map((w) => w.placed.join('')).join(' '));
+        S.made.fault = code; S.made.vars = vars;
+        if (hasPick(S)) { if (code) { S.task.failed = true; S.taskWrong = true; } return next(S, 'fb.hung'); }
+        return finish(S, code, `fb.${st.ask}`, st.ask === 'mode' ? { m: modes(st.walls[0].v).join(' ve ') } : { a: min(st.walls[0].v), b: max(st.walls[0].v), r: range(st.walls[0].v) });
       }
-      if (st.k === 'balance') {
-        if (id === 'move-l' || id === 'move-r') { const max = Math.max(5, ...st.values); S.pivot = Math.max(0, Math.min(max, S.pivot + (id === 'move-r' ? 0.5 : -0.5))); return; }
-        if (id.startsWith('at-')) { S.pivot = Number(arg); return; }
-        if (id !== 'check') return;
-        if (S.pivot === null) { say(S, 'fb.emptySlot', 'warn'); return; }
-        const got = balanceAt(st, S), ok = Math.abs(got - st.target) < 1e-9, code = st.mode === 'add' ? 'E_ADD_POINT' : 'E_BALANCE';
-        attempt(S, 'balance', ok, code, S.pivot);
-        if (!ok) {
-          // açıklama denenen tahtayı anlatır; sonra yeni toplarla yeniden
-          if (st.mode === 'add') { const [l, r] = sides([...st.values, S.pivot], st.target); return redo(S, 'why.E_ADD_POINT', { l: fmt(l), r: fmt(r), t: fmt(st.target) }); }
-          const [l, r] = sides(st.values, S.pivot);
-          return redo(S, l < r ? 'why.E_BALANCE.right' : 'why.E_BALANCE.left', { l: fmt(l), r: fmt(r) });
-        }
-        return next(S, 'fb.balanced', { m: fmt(st.target) });
+      if (st.k === 'stem') {
+        const sets = S.made.stems;
+        if (part[0] === 'stem') { const w = sets[Number(arg)], data = st.sets[Number(arg)].v; if (w.hung.length < data.length) w.hung.push(Number(part[2])); return; }
+        if (part[0] === 'undo') { const w = sets[Number(arg)]; w.hung.pop(); w.marks = []; return; }
+        if (part[0] === 'mark') { const w = sets[Number(arg)], i = Number(part[2]); w.marks = w.marks.includes(i) ? w.marks.filter((x) => x !== i) : [...w.marks, i]; return; }
+        if (id !== 'run') return;
+        if (sets.some((w, i) => w.hung.length < st.sets[i].v.length)) { say(S, 'fb.emptyWall', 'warn'); return; }
+        let code = null, vars = {};
+        sets.forEach((w, i) => {
+          const data = st.sets[i].v;
+          const bad = w.hung.findIndex((s, k) => s !== Math.floor(data[k] / 10));
+          const want = st.ask === 'median' ? middles(data) : st.ask === 'mode' ? modes(data) : [min(data), max(data)];
+          const marked = w.marks.map((k) => w.hung[k] * 10 + (data[k] % 10));
+          const found = bad >= 0 ? ['E_STEM', { v: data[bad], s: Math.floor(data[bad] / 10) }]
+            : !same(marked, want) ? [st.ask === 'median' ? 'E_MEDIAN' : st.ask === 'mode' ? 'E_STEM_MODE' : 'E_STEM_RANGE', { n: data.length }] : null;
+          if (found && !code) [code, vars] = found;
+        });
+        judge(S, 'stem', code, sets.map((w) => w.hung.join('')).join(' '));
+        S.made.fault = code; S.made.vars = vars;
+        if (hasPick(S)) { if (code) { S.task.failed = true; S.taskWrong = true; } return next(S, 'fb.hung'); }
+        const v = st.sets[0].v;
+        return finish(S, code, `fb.stem.${st.ask}`, { m: fmt(median(v)), t: modes(v).join(' ve '), a: min(v), b: max(v), r: range(v) });
+      }
+      if (st.k === 'beam') {
+        if (part[0] === 'at') { S.pivot = Number(arg) / 2; return; }
+        if (id !== 'run') return;
+        if (S.pivot === null) { say(S, 'fb.emptyBeam', 'warn'); return; }
+        const want = st.mode === 'add' ? st.answer : st.target;
+        const code = Math.abs(S.pivot - want) < 1e-9 ? null : st.mode === 'add' ? 'E_ADD_POINT' : 'E_BALANCE';
+        const values = st.mode === 'add' ? [...st.values, S.pivot] : st.values, at = st.mode === 'add' ? st.target : S.pivot;
+        const left = sum(values.filter((v) => v < at).map((v) => at - v)), right = sum(values.filter((v) => v > at).map((v) => v - at));
+        S.tip = Math.sign(right - left);
+        if (st.p) S.made.pivots[st.p] = S.pivot;
+        judge(S, 'beam', code, S.pivot);
+        const vars = { l: fmt(left), r: fmt(right), m: fmt(st.target) };
+        if (hasPick(S)) { if (code) { S.made.fault = code; S.made.vars = vars; S.task.failed = true; S.taskWrong = true; } return next(S, 'fb.hung'); }
+        return finish(S, code, 'fb.balanced', vars);
       }
       if (st.k === 'who') {
-        if (!st.p.includes(arg)) return;
-        const ok = arg === st.best, match_ = S.task.them !== undefined;
-        if (st.review) {
-          if (!ok) { say(S, `why.${st.code}`, 'warn'); return; }
-          return next(S, `fb.coach.${st.code}`);
-        }
-        attempt(S, 'who', ok, st.code, arg);
-        if (!match_) { if (!ok) return redo(S, `why.${st.code}`); return next(S, 'fb.right'); }
-        // maçta yanlış seçim sahada görünür: savunmacı dibe gelir
-        S.chosen = arg; S.team = [arg]; S.guard = !ok;
-        if (!ok) S.taskWrong = true;
-        return next(S, ok ? 'fb.guardBack' : `why.${st.code}`);
+        if (part[0] !== 'line' || !candidates(S).includes(arg)) return;
+        const ok = arg === st.best, code = S.made.fault || (ok ? null : st.code);
+        judge(S, 'who', ok ? null : st.code, arg);
+        if (S.task.them === undefined) return finish(S, code, 'fb.picked', { ...S.made.vars, name: nameOf(arg) });
+        // maç: sepet şansı gerçek veriden gelir; yanlış kayıt ya da seçimde savunmacı dibe gelir
+        S.chosen = arg; S.team = [arg]; S.guard = !!code;
+        if (code) { S.task.failed = true; S.taskWrong = true; S.made.verdict = code; }
+        return next(S, code ? 'fb.guarded' : 'fb.guardBack', { name: nameOf(arg) });
       }
     }
+    /** Maç atışları bitti: karar sağlamsa sonuç, değilse neden yanlış olduğu. */
+    function afterPlay(S, endKey, vars) {
+      return next(S, S.made.verdict ? `why.${S.made.verdict}` : endKey, { ...vars, ...S.made.vars });
+    }
+    /** Seçim adımında sahaya sürüklenebilecek oyuncular. Plan maçında yalnız defterde kaydı olanlar. */
+    function candidates(S) {
+      const st = current(S);
+      if (!S.made.data) return st.p;
+      const rows = S.made.data.map((r) => r.p);
+      return rows.length ? rows : st.p;
+    }
+
     function actions(S, add) {
-      const st = step(S);
-      const keys = () => { for (let k = 0; k <= 9; k++) add(`key-${k}`); add('key-comma'); add('key-del'); add('check'); };
-      if (st.k === 'sort') for (const b of st.bins) add(`bin-${b}`);
-      else if (st.k === 'slots') { for (const s of st.slots) s.opts.forEach((o, i) => { if (S.pick[s.id] !== o) add(`set-${s.id}-${i}`); }); add('check'); }
-      else if (st.k === 'opt') for (const o of st.opts) add(`opt-${o.id}`);
-      else if (st.k === 'num') keys();
-      else if (st.k === 'balance') {
-        if (st.mode === 'add') { for (let v = 0; v <= 5; v++) add(`at-${v}`); } else { add('move-l'); add('move-r'); }
-        add('check');
-      } else if (st.k === 'who') for (const p of st.p) add(`line-${p}`);
+      const st = current(S);
+      if (st.k === 'court') {
+        for (const p of IDS) add(`sel-${p}`);
+        if (S.sel) { for (const s of SPOTS) if (S.plan[S.sel]?.spot !== s) add(`spot-${s}`); if (S.plan[S.sel]) add('spot-bench'); }
+        for (const p of Object.keys(S.plan)) add(`balls-${p}`);
+        if (st.level6) for (const n of NOTES) if (S.note !== n) add(`note-${n}`);
+        add('run');
+      } else if (st.k === 'watch') { for (const z of SPOTS) add(`rec-${z}`); }
+      else if (st.k === 'guard') { for (const z of SPOTS) add(`zone-${z}`); add('spread'); add('run'); }
+      else if (st.k === 'wall') {
+        for (const tool of ['dot', st.ask === 'mode' ? 'crown' : st.ask === 'range' ? 'tape' : null]) if (tool && S.tool !== tool) add(`tool-${tool}`);
+        S.made.walls.forEach((w, i) => {
+          if (S.tool !== 'dot' || w.placed.length < st.walls[i].v.length) for (let v = 0; v <= 5; v++) add(`col-${i}-${v}`);
+          if (w.placed.length) add(`undo-${i}`);
+        });
+        add('run');
+      } else if (st.k === 'stem') {
+        S.made.stems.forEach((w, i) => {
+          if (w.hung.length < st.sets[i].v.length) for (const s of STEMS) add(`stem-${i}-${s}`);
+          else w.hung.forEach((_, k) => add(`mark-${i}-${k}`));
+          if (w.hung.length) add(`undo-${i}`);
+        });
+        add('run');
+      } else if (st.k === 'beam') {
+        const top = st.mode === 'add' ? 10 : 10;
+        for (let h = 0; h <= top * 2; h += st.mode === 'add' ? 2 : 1) add(`at-${h}`);
+        add('run');
+      } else if (st.k === 'who') for (const p of candidates(S)) add(`line-${p}`);
     }
+
+    /** Doğru oynayan bir çocuğun sıradaki hamlesi (kendi kurduğu veriye bakmadan, görevin istediğine göre). */
     function good(S) {
-      const st = step(S);
-      if (st.k === 'sort') return `bin-${st.items[S.at].bin}`;
-      if (st.k === 'slots') { const s = st.slots.find((x) => S.pick[x.id] !== x.ok); return s ? `set-${s.id}-${s.opts.indexOf(s.ok)}` : 'check'; }
-      if (st.k === 'opt') return `opt-${st.opts.find((o) => o.ok).id}`;
-      if (st.k === 'num') {
-        const want = fmt(st.ans), v = S.values.num || '';
-        if (v === want) return 'check';
-        return want.startsWith(v) ? (want[v.length] === ',' ? 'key-comma' : `key-${want[v.length]}`) : 'key-del';
+      const st = current(S);
+      if (st.k === 'court') {
+        const need = st.need, extra = Object.keys(S.plan).find((p) => !need.who.includes(p));
+        if (extra) return S.sel === extra ? 'spot-bench' : `sel-${extra}`;
+        const move = need.who.find((p) => S.plan[p]?.spot !== need.spot);
+        if (move) return S.sel === move ? `spot-${need.spot}` : `sel-${move}`;
+        const top = max(need.who.map((p) => S.plan[p].balls));
+        const low = need.who.find((p) => S.plan[p].balls < need.balls || S.plan[p].balls !== Math.max(need.balls, top));
+        if (low) return `balls-${low}`;
+        return st.level6 && S.note !== 'every' ? 'note-every' : 'run';
       }
-      if (st.k === 'balance') {
-        if (st.mode === 'add') { const v = st.target * (st.values.length + 1) - sum(st.values); return S.pivot === v ? 'check' : `at-${v}`; }
-        return S.pivot === st.target ? 'check' : S.pivot < st.target ? 'move-r' : 'move-l';
+      if (st.k === 'watch') return `rec-${st.seq[S.at]}`;
+      if (st.k === 'guard') {
+        const top = topZones(st.seq);
+        if (!top.length) return 'spread';
+        const extra = S.guards.find((z) => !top.includes(z)) || top.find((z) => !S.guards.includes(z));
+        return extra ? `zone-${extra}` : 'run';
       }
-      return `line-${st.best}`;
+      if (st.k === 'wall') {
+        for (let i = 0; i < st.walls.length; i++) {
+          const w = S.made.walls[i], data = st.walls[i].v;
+          if (w.placed.some((v, k) => v !== data[k])) return `undo-${i}`;
+          if (w.placed.length < data.length) return S.tool === 'dot' ? `col-${i}-${data[w.placed.length]}` : 'tool-dot';
+          const want = st.ask === 'mode' ? modes(data) : st.ask === 'range' ? [...new Set([min(data), max(data)])] : [];
+          const have = st.ask === 'mode' ? w.crown : w.tape;
+          if (st.ask) {
+            const target = st.ask === 'range' && min(data) === max(data) ? [min(data)] : want;
+            const fix = have.find((v) => !target.includes(v)) ?? target.find((v) => !have.includes(v));
+            const tool = st.ask === 'mode' ? 'crown' : 'tape';
+            if (fix !== undefined) return S.tool === tool ? `col-${i}-${fix}` : `tool-${tool}`;
+          }
+        }
+        return 'run';
+      }
+      if (st.k === 'stem') {
+        for (let i = 0; i < st.sets.length; i++) {
+          const w = S.made.stems[i], data = st.sets[i].v;
+          if (w.hung.some((s, k) => s !== Math.floor(data[k] / 10))) return `undo-${i}`;
+          if (w.hung.length < data.length) return `stem-${i}-${Math.floor(data[w.hung.length] / 10)}`;
+          const want = (st.ask === 'median' ? middles(data) : st.ask === 'mode' ? modes(data) : [min(data), max(data)]).slice(), pick = [];
+          data.forEach((v, k) => { const at = want.indexOf(v); if (at >= 0) { want.splice(at, 1); pick.push(k); } });
+          const fix = w.marks.find((k) => !pick.includes(k)) ?? pick.find((k) => !w.marks.includes(k));
+          if (fix !== undefined) return `mark-${i}-${fix}`;
+        }
+        return 'run';
+      }
+      if (st.k === 'beam') { const want = st.mode === 'add' ? st.answer : st.target; return S.pivot === want ? 'run' : `at-${want * 2}`; }
+      const can = candidates(S);
+      return `line-${can.includes(st.best) ? st.best : can[0]}`;
     }
-    return { LEVELS, ERRORS, PLAN, tasks, KINDS, reset, apply, actions, good, balanceAt, sides, level, emit };
+    return { LEVELS, ERRORS, PLAN, tasks, KINDS, SPOTS, STEMS, NOTES, reset, apply, actions, good, afterPlay, candidates, median, modes, mean, range, topZones };
   };
 })();

@@ -287,7 +287,7 @@
     } else {
       // kartta adı geçen oyuncular sahada durur: kimin karşılaştırıldığı belli olsun
       const named = (st.p ? [].concat(st.p) : S.task.rows.map((r) => r.p)).filter((id) => R.IDS.includes(id));
-      drawTeam(named.length ? named : R.IDS);
+      if (!R.season.KINDS.has(st.k) || S.waitGo) drawTeam(named.length ? named : R.IDS);
     }
     drawHoop(true);
   }
@@ -507,7 +507,7 @@
   addEventListener('pointerdown', (e) => {
     swallow = false;
     const b = e.target.closest?.('.drag[data-ga-action]');
-    if (b && !b.disabled) lift = { b, id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
+    if (b && !b.disabled) lift = { b, place: b.classList.contains('place'), id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
   }, true);
   addEventListener('pointermove', (e) => {
     if (!lift || e.pointerId !== lift.pid) return;
@@ -528,6 +528,11 @@
     l.ghost.remove(); swallow = true;
     const zone = $(l.target);
     zone?.classList.remove('ready');
+    if (dropIt && l.place) {
+      const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]')?.dataset.drop;
+      if (to) { if (K.S.sel !== l.id.slice(4)) api.step(l.id); api.step(to); }
+      return;
+    }
     if (!dropIt || !zone) return;
     const r = zone.getBoundingClientRect(), m = 24;
     if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) api.step(l.id);
@@ -637,7 +642,10 @@
       board.classList.add('corner');
       const r = R.row(S, S.chosen), c = card(t('playTitle', { name: nameOf(S.chosen) }), 'playcard');
       if (r.series) el(c, 'div', t('playSeries', { list: r.series.join(' · ') }), 'note');
-      else if (r.power !== undefined) el(c, 'div', t('playPower', { h: Math.round(r.power * 8), n: 8 }), 'note');
+      else if (r.power !== undefined) {
+        // yalnız antrenman defteri gerçek bir oran verir; grafik maçlarında uydurma oran yazılmaz
+        el(c, 'div', S.task.steps[0].k === 'court' ? t('playPower', { h: Math.round(r.power * 10) }) : t('playChosen'), 'note');
+      }
       else cells(el(c, 'div', '', 'line'), r.shots, 0, r.shots.length > 12 ? 'small' : '');
       if (S.task.team > 1) el(c, 'p', t('playTurns', { list: S.team.map(nameOf).join(' → ') }), 'note');
       el(c, 'p', t(S.guard ? 'playGuarded' : 'playNote', { name: nameOf(S.chosen) }), 'note');
@@ -742,146 +750,205 @@
     }
   }
 
-  // ---- L05–L10 panoları
-  /** Metin parametresi başka bir metnin anahtarıysa (s.…) çevrilir. */
-  const words = (o) => t(o.key, Object.fromEntries(Object.entries(o.vars || {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v) : v])));
+  // ---- L05–L10: cevap sahada yapılan iştir
   const SVG = 'http://www.w3.org/2000/svg';
   function sv(parent, tag, attrs, text) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; parent.append(e); return e; }
-  /** Küçük saha: pota üstte; nokta atışın yapıldığı yer. */
-  function courtPic(parent, item) {
-    const s = sv(parent, 'svg', { viewBox: '0 0 300 190', class: 'courtpic', role: 'img', 'aria-label': t('shotCard') });
-    sv(s, 'rect', { x: 2, y: 2, width: 296, height: 186, rx: 10, class: 'floor' });
-    sv(s, 'path', { d: 'M20 2 V30 A130 130 0 0 0 280 30 V2', class: 'mark' });
-    sv(s, 'path', { d: 'M105 2 V88 H195 V2', class: 'mark' });
-    sv(s, 'circle', { cx: 150, cy: 20, r: 10, class: 'ring' });
-    let x, y;
-    if (item.bin === 'line') { x = 120 + item.x * 7.5; y = 88; } else {
-      const a = (35 + item.x * 13.75) * Math.PI / 180, d = item.bin === 'near' ? 22 + item.y * 5 : 146 + item.y * 3;
-      x = 150 + Math.cos(a) * d * (item.bin === 'near' ? 1 : 0.95); y = 20 + Math.sin(a) * d;
-      if (item.bin === 'far') y = Math.max(y, 120);
-    }
-    sv(s, 'circle', { cx: x, cy: Math.min(178, y), r: 9, class: 'spot' });
-  }
-  function itemCard(parent, st, item) {
-    const box = el(parent, 'div', '', 'item');
-    if (st.view === 'q') el(box, 'p', t(`q.${item.q}`), 'itemtext');
-    else if (st.view === 'court') { el(box, 'strong', t('shotCard')); courtPic(box, item); }
-    else if (st.view === 'vote') { el(box, 'strong', t('voteCard')); el(box, 'p', t('voteText', { c: t(`s.cat.${item.bin}`) }), 'itemtext big1'); }
-    else if (st.view === 'dots') { el(box, 'strong', t('itemSeries')); const line = el(box, 'div', '', 'line'); cells(line, Array.from({ length: 5 }, (_, i) => (i < item.v ? 1 : 0))); }
-    else { el(box, 'strong', t('itemScore')); el(box, 'p', String(item.v), 'itemtext big1'); }
-  }
-  /** Sütunlar aynı zamanda grafiktir: yerleşen kayıtlar içinde birikir. */
-  function bins(parent, S, st) {
-    const placed = st.items.slice(0, S.at), box = el(parent, 'div', '', `bins ${st.view}`);
-    if (st.view === 'stem') el(box, 'strong', t('stemHead'));
-    for (const b of st.bins) {
-      const open = !S.waitGo && legal.has(`bin-${b}`);
-      const target = open ? btn(box, `bin-${b}`, '', 'bin') : el(box, 'div', '', 'bin');
-      const mine = placed.filter((i) => i.bin === b);
-      if (st.view === 'dots') { const col = el(target, 'span', '', 'dotcol'); mine.forEach(() => el(col, 'i')); el(target, 'b', b); }
-      else if (st.view === 'stem') { el(target, 'b', `${b} |`); el(target, 'span', mine.map((i) => i.v % 10).join(' '), 'leaves'); }
-      else {
-        el(target, 'b', t(st.view === 'q' ? `bin.${b}` : `s.cat.${b}`));
-        if (st.view === 'q') mine.forEach((i) => el(target, 'small', t(`q.${i.q}`)));
-        else tallyMarks(target, mine.length);
-      }
-    }
+  const spotName = (z) => t(`s.spot.${z}`);
+  /** Dokununca iş yapan alan; iş şu an yapılamıyorsa düz kutu. */
+  function hit(parent, id, css, label) {
+    if (legal.has(id) && !K.S.waitGo) return btn(parent, id, '', css, label);
+    const d = el(parent, 'div', '', css); if (label) d.setAttribute('aria-label', label); return d;
   }
   function tallyMarks(parent, n) {
     const box = el(parent, 'span', '', 'tally');
     box.setAttribute('aria-label', String(n));
     for (let i = 0; i < n; i += 5) el(box, 'i', '', `five n${Math.min(5, n - i)}`);
   }
-  function dotWalls(parent, show) {
-    const box = el(parent, 'div', '', 'walls');
-    for (const w of show.walls) {
-      const one = el(box, 'div', '', 'wall');
-      if (w.p) who(one, w.p);
-      const row_ = el(one, 'div', '', 'bins dots');
-      for (let v = 0; v <= 5; v++) { const c = el(row_, 'div', '', 'bin'); c.setAttribute('aria-label', `${v}: ${w.v.filter((x) => x === v).length}`); const col = el(c, 'span', '', 'dotcol'); w.v.filter((x) => x === v).forEach(() => el(col, 'i')); el(c, 'b', String(v)); }
+  /** Küçük saha: pota sağda; top atışın yapıldığı bölgede. */
+  function courtPic(parent, zone, i) {
+    const s = sv(parent, 'svg', { viewBox: '0 0 600 200', class: 'courtpic', role: 'img', 'aria-label': t('shotAt', { spot: spotName(zone) }) });
+    sv(s, 'rect', { x: 2, y: 2, width: 596, height: 196, rx: 12, class: 'floor' });
+    sv(s, 'path', { d: 'M598 20 H520 A120 100 0 0 0 520 180 H598', class: 'mark' });
+    sv(s, 'path', { d: 'M598 62 H400 V138 H598', class: 'mark' });
+    sv(s, 'path', { d: 'M598 6 H430 A200 120 0 0 0 430 194 H598', class: 'mark' });
+    sv(s, 'circle', { cx: 565, cy: 100, r: 14, class: 'ring' });
+    const x = { far: 130, line: 400, near: 500 }[zone], y = 100 + ((i * 37) % 60) - 30;
+    sv(s, 'circle', { cx: x, cy: y, r: 20, class: 'spot' });
+  }
+  function ask(parent, text, sub) { const p = el(parent, 'p', text, 'ask'); if (sub) el(parent, 'p', sub, 'note'); return p; }
+
+  /** Antrenman sahası: oyuncuyu seç, yerine gönder, top sayısını ve not tutmayı kur. */
+  function courtScene(c, S, st) {
+    const lay = el(c, 'div', '', 'pitch');
+    const bench = el(lay, 'div', '', 'bench'); bench.dataset.drop = 'spot-bench';
+    el(bench, 'b', t('bench'));
+    const token = (parent, p, entry) => {
+      const row_ = el(parent, 'div', '', 'token2');
+      const b = hit(row_, `sel-${p}`, `who2${S.sel === p ? ' on' : ''}`, nameOf(p)); face(b, p); el(b, 'span', nameOf(p));
+      if (b.tagName === 'BUTTON') { b.setAttribute('aria-pressed', String(S.sel === p)); b.classList.add('drag', 'place'); }
+      if (entry) { const n = hit(row_, `balls-${p}`, 'balls', t('ballsOf', { name: nameOf(p), n: entry.balls })); n.textContent = t('balls', { n: entry.balls }); }
+    };
+    for (const p of R.IDS) if (!S.plan[p]) token(bench, p);
+    if (legal.has('spot-bench')) { const b = btn(bench, 'spot-bench', t('toBench'), 'send'); b.dataset.drop = 'spot-bench'; }
+    for (const z of R.season.SPOTS) {
+      const zone = el(lay, 'div', '', `zone z-${z}`); zone.dataset.drop = `spot-${z}`;
+      const head = hit(zone, `spot-${z}`, 'send', spotName(z)); head.textContent = spotName(z);
+      for (const p of R.IDS) if (S.plan[p]?.spot === z) token(zone, p, S.plan[p]);
     }
-    el(parent, 'p', t('dotsLabel'), 'note');
+    const side = el(lay, 'div', '', 'sidecard');
+    ask(side, t(`req.${S.task.kind.startsWith('fix') ? 'fix' : 'ask'}`, { spot: spotName(st.need.spot).toLocaleLowerCase('tr'), who: st.need.who.map(nameOf).join(', ') }));
+    if (st.level6) {
+      el(side, 'b', t('noteHead'));
+      for (const n of R.season.NOTES) { const b = hit(side, `note-${n}`, `chip${S.note === n ? ' on' : ''}`, t(`s.note.${n}`)); b.textContent = t(`s.note.${n}`); if (S.note === n) b.setAttribute('aria-pressed', 'true'); }
+    }
+    if (!S.waitGo) btn(controls, 'run', t('runPractice'), 'big go');
   }
-  function stemPlots(parent, show) {
-    const box = el(parent, 'div', '', 'walls');
-    for (const p of show.plots) {
-      const one = el(box, 'div', '', 'wall');
-      if (p.p) who(one, p.p);
-      const list = el(one, 'div', '', 'bins stem');
-      el(list, 'strong', t('stemHead'));
-      for (const s of [1, 2, 3, 4]) { const r = el(list, 'div', '', 'bin'); el(r, 'b', `${s} |`); el(r, 'span', p.v.filter((v) => Math.floor(v / 10) === s).map((v) => v % 10).sort((a, b) => a - b).join(' '), 'leaves'); }
+  /** Antrenmandan çıkan defter: hangi oyuncu nereden kaç atış yaptı, neyi not ettik. */
+  function notebook(parent, data) {
+    const box = el(parent, 'div', '', 'notebook'); el(box, 'b', t('ledger'));
+    if (!data.length) el(box, 'p', t('emptyBook'), 'note');
+    for (const r of data) { const line = who(box, r.p); el(line, 'span', spotName(r.spot), 'tag'); cells(line, r.shots, 0, r.shots.length > 10 ? 'small' : ''); el(line, 'span', t('bookCount', { h: r.shots.filter(Boolean).length, n: r.shots.length })); }
+  }
+  function watchScene(c, S, st) {
+    const done = S.at >= st.seq.length;
+    ask(c, t('watchAsk'), t('watchCount', { i: Math.min(S.at + 1, st.seq.length), n: st.seq.length }));
+    if (!done) courtPic(c, st.seq[S.at], S.at);
+    const row_ = el(c, 'div', '', 'notes3');
+    for (const z of R.season.SPOTS) { const b = hit(row_, `rec-${z}`, 'bigbin', spotName(z)); el(b, 'b', spotName(z)); tallyMarks(b, S.rec.filter((x) => x === z).length); }
+  }
+  function guardScene(c, S, st) {
+    ask(c, t(S.task.kind === 'scoutMatch' ? 'guardMatchAsk' : 'guardAsk'));
+    const row_ = el(c, 'div', '', 'notes3');
+    for (const z of R.season.SPOTS) {
+      const on = S.guards.includes(z), b = hit(row_, `zone-${z}`, `bigbin guard${on ? ' on' : ''}`, t(on ? 'guardOn' : 'guardOff', { spot: spotName(z) }));
+      if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(on));
+      el(b, 'b', spotName(z)); el(b, 'small', t('rivalNote')); tallyMarks(b, S.rec.filter((x) => x === z).length);
+      if (on) { const d = el(b, 'span', '', 'defenders'); face(d, 'komur'); face(d, 'sirik'); }
+      if (S.waitGo && S.attack) {
+        const shots = el(b, 'span', '', 'shots'); el(shots, 'small', t('realShots'));
+        st.seq.filter((x) => x === z).forEach(() => el(shots, 'i', '', S.attack.blocked && on ? 'blocked' : ''));
+      }
+    }
+    if (!S.waitGo) { btn(controls, 'spread', t('spread'), 'big'); btn(controls, 'run', t('runGuard'), 'big go'); }
+  }
+  /** Nokta duvarı: her seri için sayısının sütununa bir nokta asılır. */
+  function wallBoard(parent, S, i, data, ask_, live) {
+    const w = S.made.walls[i], one = el(parent, 'div', '', 'wallbig');
+    const head = el(one, 'div', '', 'line');
+    if (w.p) who(head, w.p);
+    if (live) {
+      const list = el(head, 'span', '', 'series'); list.setAttribute('aria-label', t('seriesList', { list: data.join(' · ') }));
+      el(list, 'small', t('seriesHits'));
+      data.forEach((v, k) => el(list, 'span', String(v), `card2${k < w.placed.length ? ' used' : k === w.placed.length ? ' next' : ''}`));
+      if (w.placed.length) btn(head, `undo-${i}`, t('undo'), 'undo');
+    }
+    const cols = el(one, 'div', '', 'cols');
+    for (let v = 0; v <= 5; v++) {
+      const n = w.placed.filter((x) => x === v).length, crown = w.crown.includes(v), tape = w.tape.includes(v);
+      const b = live ? hit(cols, `col-${i}-${v}`, 'dotbin', t('dotCol', { v, n })) : el(cols, 'div', '', 'dotbin');
+      el(b, 'span', crown ? '👑' : '', 'crown');
+      const col = el(b, 'span', '', 'dotcol'); for (let k = 0; k < n; k++) el(col, 'i');
+      el(b, 'b', String(v), tape ? 'taped' : '');
     }
   }
-  function chart(parent, show) {
-    if (!show) return;
-    if (show === 'books') return void ledger(K.S.task.rows);
-    const box = el(parent, 'div', '', 'chart');
-    if (show.type === 'dots') dotWalls(box, show);
-    else if (show.type === 'stem') stemPlots(box, show);
-    else if (show.type === 'rates') for (const r of show.table) { const line = el(box, 'div', '', 'line'); el(line, 'b', t(`s.cat.${r.c}`), 'cat'); el(line, 'span', t('rateRow', r)); }
-    else if (show.type === 'freq') for (const r of show.table) { const line = el(box, 'div', '', 'line'); el(line, 'b', t(`s.cat.${r.c}`), 'cat'); if (show.hidden) tallyMarks(line, r.n); else el(line, 'span', String(r.n)); }
-    else if (show.type === 'beam') beam(box, show.values, show.pivot);
-    else if (show.type === 'means') for (const p of show.order) { const line = who(box, p); el(line, 'span', R.row(K.S, p).series.join(' · '), 'serieslist'); }
-    if (show.list) el(box, 'p', t('listLabel', { list: show.list.join(' · ') }), 'note');
+  function wallScene(c, S, st) {
+    ask(c, t(`wallAsk.${st.ask || 'hang'}`), S.task.steps[1]?.k === 'who' ? t(`s.rule.${S.task.steps[1].rule}`, { n: S.task.steps[1].need }) : '');
+    const box = el(c, 'div', '', 'walls');
+    st.walls.forEach((w, i) => wallBoard(box, S, i, w.v, st.ask, !S.waitGo));
+    if (!S.waitGo) {
+      for (const tool of ['dot', st.ask === 'mode' ? 'crown' : st.ask === 'range' ? 'tape' : null]) if (tool) {
+        if (S.tool === tool) { const b = el(controls, 'button', t(`tool.${tool}`), 'big on'); b.type = 'button'; b.disabled = true; b.setAttribute('aria-pressed', 'true'); }
+        else btn(controls, `tool-${tool}`, t(`tool.${tool}`), 'big');
+      }
+      btn(controls, 'run', t('runWall'), 'big go');
+    }
   }
-  function beam(parent, values, pivot) {
-    const max = Math.max(5, ...values), W = 560, x = (v) => 30 + v * (W - 60) / max, tall = Math.max(...values.map((v) => values.filter((u) => u === v).length), 1);
-    const H = 64 + tall * 22 + (pivot === null ? 0 : 10), base = tall * 22 + 8;
+  /** Kök-yaprak panosu: önce her sayı kökünün satırına asılır, sonra istenen yapraklar işaretlenir. */
+  function stemBoard(parent, S, i, data, live) {
+    const w = S.made.stems[i], one = el(parent, 'div', '', `wallbig stemboard${live ? '' : ' read'}`);
+    const head = el(one, 'div', '', 'line');
+    if (w.p) who(head, w.p);
+    if (live) {
+      const next = data[w.hung.length];
+      el(head, 'span', next === undefined ? t('markNow') : t('nextScore', { v: next }), 'nextnum');
+      if (w.hung.length) btn(head, `undo-${i}`, t('undo'), 'undo');
+    }
+    el(one, 'small', t('stemHead'));
+    for (const s of R.season.STEMS) {
+      const row_ = el(one, 'div', '', 'stemrow');
+      const stem = live ? hit(row_, `stem-${i}-${s}`, 'stemkey', t('stemKeyLabel', { s })) : el(row_, 'div', '', 'stemkey');
+      stem.textContent = `${s} |`;
+      const leaves = w.hung.map((h, k) => ({ h, k, leaf: data[k] % 10 })).filter((x) => x.h === s).sort((a, b) => a.leaf - b.leaf);
+      for (const x of leaves) {
+        const on = w.marks.includes(x.k);
+        const b = live ? hit(row_, `mark-${i}-${x.k}`, `leaf${on ? ' on' : ''}`, t('leafLabel', { s, y: x.leaf })) : el(row_, 'div', '', `leaf${on ? ' on' : ''}`);
+        b.textContent = String(x.leaf);
+      }
+    }
+  }
+  function stemScene(c, S, st) {
+    ask(c, t(`stemAsk.${st.ask}`), t('stemKeyNote'));
+    const box = el(c, 'div', '', 'walls');
+    st.sets.forEach((w, i) => stemBoard(box, S, i, w.v, !S.waitGo));
+    if (!S.waitGo) btn(controls, 'run', t('runStem'), 'big go');
+  }
+  /** Denge tahtası: her top bir veri; destek altındaki yere konur. */
+  function beam(parent, values, pivot, tip = 0, added = null) {
+    const W = 1100, x = (v) => 50 + v * 100, tall = Math.max(...values.map((v) => values.filter((u) => u === v).length), added === null ? 1 : 2);
+    const base = tall * 34 + 40, H = base + 100;
     const s = sv(parent, 'svg', { viewBox: `0 0 ${W} ${H}`, class: 'beam', role: 'img', 'aria-label': t('listLabel', { list: values.join(' · ') }) });
-    sv(s, 'rect', { x: 16, y: base, width: W - 32, height: 9, rx: 4, class: 'plank' });
-    for (let v = 0; v <= max; v++) sv(s, 'text', { x: x(v), y: base + 28, class: 'tick' }, v);
+    const g2 = sv(s, 'g', { transform: pivot === null || !tip ? '' : `rotate(${tip * 3.5} ${x(pivot)} ${base + 6})` });
+    sv(g2, 'rect', { x: 20, y: base, width: W - 40, height: 14, rx: 6, class: 'plank' });
+    for (let v = 0; v <= 10; v++) sv(g2, 'text', { x: x(v), y: base + 46, class: 'tick' }, v);
     const n = {};
-    for (const v of values) { n[v] = (n[v] || 0) + 1; sv(s, 'circle', { cx: x(v), cy: base - 11 - (n[v] - 1) * 22, r: 10, class: 'spot' }); }
-    if (pivot !== null) sv(s, 'path', { d: `M${x(pivot)} ${base + 32} l-16 22 h32 z`, class: 'fulcrum' });
+    const ball = (v, css) => { n[v] = (n[v] || 0) + 1; sv(g2, 'circle', { cx: x(v), cy: base - 17 - (n[v] - 1) * 34, r: 16, class: css }); };
+    for (const v of values) ball(v, 'spot');
+    if (added !== null) ball(added, 'spot added');
+    if (pivot !== null) sv(s, 'path', { d: `M${x(pivot)} ${base + 54} l-28 40 h56 z`, class: 'fulcrum' });
+  }
+  function beamScene(c, S, st) {
+    const add = st.mode === 'add';
+    if (st.p) who(c, st.p);
+    ask(c, add ? t('beamAddAsk', { t: fmt(st.target) }) : t('beamAsk'), t('beamData', { list: st.values.join(' · ') }));
+    beam(c, st.values, add ? st.target : S.pivot, S.waitGo ? S.tip : 0, add ? S.pivot : null);
+    if (!S.waitGo) {
+      const row_ = el(c, 'div', '', `stops${add ? ' add' : ''}`);
+      for (let h = 0; h <= 20; h += add ? 2 : 1) { const b = btn(row_, `at-${h}`, fmt(h / 2), `stop${S.pivot === h / 2 ? ' on' : ''}`, t(add ? 'ballAt' : 'pivotAt', { v: fmt(h / 2) })); b.setAttribute('aria-pressed', String(S.pivot === h / 2)); }
+      btn(controls, 'run', t('runBeam'), 'big go');
+    }
+  }
+  /** Seçim: az önce toplanan ya da kurulan veriye bakıp oyuncuyu çizgiye gönder. */
+  function whoScene(c, S, st) {
+    const court = S.task.steps[0];
+    ask(c, st.show.type === 'data' ? t('who.data', { spot: spotName(court.need.spot).toLocaleLowerCase('tr') }) : st.rule ? t(`s.rule.${st.rule}`, { n: st.need }) : t(`who.${st.show.type}`));
+    const box = el(c, 'div', '', 'walls');
+    if (st.show.type === 'data') notebook(box, S.made.data);
+    else if (st.show.type === 'walls') S.made.walls.forEach((w, i) => wallBoard(box, S, i, w.placed, null, false));
+    else if (st.show.type === 'stems') S.task.steps[0].sets.forEach((w, i) => stemBoard(box, S, i, w.v, false));
+    else if (st.show.type === 'pivots') for (const s of S.task.steps.filter((x) => x.k === 'beam')) { const one = el(box, 'div', '', 'wallbig'); who(one, s.p); beam(one, s.values, S.made.pivots[s.p] ?? null); el(one, 'b', t('pivotWas', { v: fmt(S.made.pivots[s.p]) })); }
+    if (!S.waitGo) {
+      const zone = el(c, 'div', t('dropLine'), 'dropzone'); zone.id = 'line';
+      for (const p of R.season.candidates(S)) lineButton(controls, `line-${p}`, p).dataset.target = 'line';
+    }
   }
   function seasonBoard(S, st) {
+    board.classList.add('stage');
     const c = card(t(`task.${S.task.kind}`), 'season');
-    if (st.k === 'sort') {
-      const w = el(c, 'div', '', 'work');
-      if (!S.waitGo && st.items[S.at]) itemCard(w, st, st.items[S.at]);
-      bins(w, S, st);
-    } else if (st.k === 'slots') {
-      for (const slot of st.slots) {
-        const line = el(c, 'div', '', 'slotrow');
-        el(line, 'b', t(`slot.${slot.id}`));
-        slot.opts.forEach((o, i) => {
-          const on = S.pick[slot.id] === o;
-          const b = !on && !S.waitGo ? btn(line, `set-${slot.id}-${i}`, t(`s.${o}`), 'chip') : el(line, 'button', t(`s.${o}`), `chip${on ? ' on' : ''}`);
-          if (on) { b.type = 'button'; b.disabled = true; b.setAttribute('aria-pressed', 'true'); }
-        });
-      }
-      if (!S.waitGo) btn(controls, 'check', t('check'), 'big go');
-    } else if (st.k === 'opt') {
-      el(c, 'p', words(st.q), 'ask');
-      chart(c, st.show);
-      const list = el(c, 'div', '', 'choices');
-      for (const o of st.opts) { const b = S.waitGo ? el(list, 'div', words(o.text), `evidence${o.ok ? ' won' : ''}`) : btn(list, `opt-${o.id}`, words(o.text), 'evidence'); b.dataset.o = o.id; }
-    } else if (st.k === 'num') {
-      const w = el(c, 'div', '', 'work'), left = el(w, 'div');
-      el(left, 'p', words(st.q), 'ask');
-      chart(left, st.show);
-      const line = el(left, 'div', '', 'line'); const b = el(line, 'span', S.values.num || '…', 'entry on'); b.setAttribute('role', 'status');
-      if (!S.waitGo) keypad(w);
-    } else if (st.k === 'balance') {
-      const values = st.mode === 'add' && S.pivot !== null ? [...st.values, S.pivot] : st.values;
-      if (st.p) who(c, st.p);
-      beam(c, values, st.mode === 'add' ? st.target : S.pivot);
-      el(c, 'p', st.mode === 'add' ? t('balTarget', { t: fmt(st.target) }) : t('balAt', { v: fmt(S.pivot) }), 'ask');
-      if (!S.waitGo) {
-        if (st.mode === 'add') for (let v = 0; v <= 5; v++) { const b = btn(controls, `at-${v}`, String(v), `num${S.pivot === v ? ' on' : ''}`, t('balBall', { v })); b.setAttribute('aria-pressed', String(S.pivot === v)); }
-        else { btn(controls, 'move-l', t('balLeft'), 'big'); btn(controls, 'move-r', t('balRight'), 'big'); }
-        btn(controls, 'check', t('check'), 'big go');
-      }
-    } else if (st.k === 'who') {
-      chart(c, st.show);
-      if (!S.waitGo) for (const p of st.p) lineButton(controls, `line-${p}`, p);
-    }
+    ({ court: courtScene, watch: watchScene, guard: guardScene, wall: wallScene, stem: stemScene, beam: beamScene, who: whoScene })[st.k](c, S, st);
+    // antrenman bittiğinde defter sahada kalır: kurulan planın sonucu görülür
+    if (st.k === 'court' && S.waitGo && S.made.data) { c.querySelector('.pitch').remove(); notebook(c, S.made.data); }
   }
 
   /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
   function place() {
     const top = coach.offsetHeight + 12;
     board.style.top = `${top}px`;
+    if (board.classList.contains('stage')) {
+      board.style.right = ''; board.style.maxHeight = ''; board.style.height = `${world.clientHeight - top - controls.offsetHeight - 6}px`;
+      drop.hidden = true;
+      return;
+    }
+    board.style.height = '';
     // kaçtı/girdi sahnesinde kart potayı örtmez: sağ kenarı potanın solunda kalır
     const k = step().k, besideHoop = !K.S.done && k === 'say';
     board.style.right = besideHoop ? `${Math.max(8, world.clientWidth - sx(960))}px` : '';
@@ -910,7 +977,9 @@
     $('progress').textContent = t('progress', { a: Math.min(S.ti + 1, R.level(S).count), b: R.level(S).count });
     $('progress').dataset.gaValue = String(S.served);
     $('goal').textContent = goalText();
-    fb.textContent = f ? t(f.key, f.vars) + (f.vars?.again ? ` ${t('again')}` : '') : '';
+    // başka bir metnin anahtarı olan parametreler (s.spot.…) çevrilir
+    const vars = f?.vars && Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v).toLocaleLowerCase('tr') : v]));
+    fb.textContent = f ? t(f.key, vars) + (f.vars?.again ? ` ${t('again')}` : '') : '';
     fb.dataset.tone = f?.tone || 'info';
     renderBoard(S, st);
     // Boş geçiş: süre yok, çocuk düşünebilir.
@@ -962,7 +1031,7 @@
       if (K.S.shotSeq && K.S.shotSeq !== shownSeq) startFlight();
       else if ((K.S.replay || 0) !== shownReplay) { sounds.warn(); startFlight(); } // yanlış kayıt: aynı atış yeniden gösterilir
       else if (a.id !== 'listen') {
-        if (/^(take|put|page|unpage|unit|aim)/.test(a.id)) sounds.move();
+        if (/^(take|put|page|unpage|unit|aim|sel-|spot-|balls-|note-|tool-|undo-)/.test(a.id)) sounds.move();
         else if (!/^(key|focus)/.test(a.id)) announce();
       }
       persist();

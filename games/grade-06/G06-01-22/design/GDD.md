@@ -1,6 +1,6 @@
 # Takım Menajeri (G06-01-22) — oyun tasarımı
 
-Durum: L01–L10 yapıldı (54 görev). L12–L22 yalnız plan; içerikleri yazılmadı. G6/G7 bağımsız incelemesi yapılmadı.
+Durum: L01–L10 yapıldı (42 görev). L12–L22 yalnız plan; içerikleri yazılmadı. G6/G7 bağımsız incelemesi yapılmadı.
 
 ## Kaynak ve kazanımlar
 
@@ -43,12 +43,12 @@ Görev = farklı karar/iş isteyen kurgu. Yalnız sayısı değişen üretimler 
 | L02 | Farklı defterler | guided | 5.1 d,e | canlı atışlar cevabı değiştirir; sayfaları top kulesine dökerek eşitle; maç: tabelayı 20 atışa dönüştür, atıcıyı seç, kanıtla, at | 8 | 3 |
 | L03 | Seri kuleleri | guided | 5.1 d | seri say; kuleleri eşit paylaştır; ortalamayı yaz; iki oyuncunun kulelerini yan yana karşılaştır | 9 | 3 |
 | L04 | Son saniye | independent | 5.1 e,f · 5.2 b | yeni bağlam (fidan); yanlış satırı bulup kulesini kur, seç, kanıtla, at; son maç: tabloyu kur, seç, kanıtla, kayıt notu, at, spikere cevap | 8 | 3 |
-| L05 | Menajerin sorusu | model | 5.1 a,b | değişkenlik içeren araştırma sorusunu seç/kur | 6 | 7 |
-| L06 | Veri planı | guided | 5.1 c | kim, kaç atış, nereden, ne kaydedilecek; adil olmayan planı onar | 6 | 7 |
-| L07 | Atış türü defteri | guided | 5.1 ç | kategorik veriyi (atış türü) sınıfla, sıklık defteri kur | 7 | 7 |
-| L08 | Nokta duvarı | guided | 5.1 d | seri sonuçlarını nokta grafiğine yerleştir ve oku | 8 | 7 |
-| L09 | Kök-yaprak panosu | guided | 5.1 d | antrenman puanlarını kök ve yaprağa as; anahtar yaz | 7 | 7 |
-| L10 | Denge tahtası | guided | 5.1 d | ortalamayı denge noktası olarak bul; tam sayı olmayan ortalama | 7 | 7 |
+| L05 | Adil antrenman | model | 5.1 b (yalnız soruya uyan veriyi kurma), c | sorunun istediği oyuncuları, bölgeyi, top sayısını sahada kur | 6 | 5 |
+| L06 | Planı denetle | guided | 5.1 c,g | bozuk antrenman planını sahada düzelt; sağlamsa dokunma | 6 | 5 |
+| L07 | Rakip defteri | guided | 5.1 ç,d (tepe değer) | atış bölgesini deftere işle, en sık bölgeyi savun | 7 | 5 |
+| L08 | Nokta duvarı | guided | 5.1 d | nokta grafiği as; tepe değer ve açıklığı işaretle; kurala göre atıcı seç | 8 | 5 |
+| L09 | Kök-yaprak panosu | guided | 5.1 d | sayıları as (tekrar, tek basamak, boş kök); ortanca, tepe değer, açıklık işaretle | 7 | 5 |
+| L10 | Denge tahtası | independent | 5.1 d,e | desteği ortalamaya koy; eksik topu yerleştir; ortalaması büyük olanı seç | 7 | 5 |
 | L12 | Ortadaki oyuncu | guided | 5.1 d | sırala, ortancayı bul (tek/çift sayıda veri) | 10 | — |
 | L13 | En sık skor | guided | 5.1 d | tepe değer; birden çok tepe değer; kategorik veride tepe değer | 9 | — |
 | L14 | İniş çıkış | guided | 5.1 d,e | açıklığı bul; aynı ortalamalı iki oyuncunun yayılışını karşılaştır | 10 | — |
@@ -60,7 +60,7 @@ Görev = farklı karar/iş isteyen kurgu. Yalnız sayısı değişen üretimler 
 | L20 | Yanıltan pano | independent | 5.2 b | eksen, seçilmiş seriler, küçük örneklem ve yanlı ölçüm hatalarını bul ve düzelt | 8 | — |
 | L21 | Kabul mü, çürüt mü? | transfer | 5.2 c | yeni veri topla; karşı örnekle iddiayı çürüt ya da kabul et | 8 | — |
 | L22 | Yeni saha: koşu takımı | transfer | 5.1 · 5.2 | basket dışı bağlamda yardımsız tek karar ve gerekçe | 8 | — |
-| **Toplam** | | | | | **165 özgün** | **54** |
+| **Toplam** | | | | | **165 özgün** | **42** |
 
 ### Zorunlu kapsam dışı: L11 "Eksik seri" (doğrulanacak)
 
@@ -88,15 +88,15 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 | 10 | Kayıt ne kadar güvenilir notunu vermek | 04 | evet |
 | 11 | Maçta atışı kendin yapmak; tek atışın kanıt olmadığını savunmak | 04 | evet |
 | 12 | Yeni bağlamda (fidan) yardımsız karşılaştırma ve sınır | 04 | evet |
-| 13 | Araştırma sorusu kurmak | 05 | evet |
+| 13 | Araştırma sorusu kurmak | 05 | hayır (soru oyuna hazır gelir) |
 | 14 | Veri toplama planı kurmak ve onarmak | 06, 18 | evet |
 | 15 | Kategorik veriyi sınıflayıp sıklık defteri kurmak | 07, 13 | evet |
 | 16 | Nokta grafiğine nokta yerleştirmek ve okumak | 08 | evet |
 | 17 | Kök-yaprak panosu kurmak | 09 | evet |
 | 18 | Denge noktasını kaydırmak | 10 | evet |
-| 19 | Sıraya dizip ortancayı almak | 12 | evet |
-| 20 | En sık değeri toplamak | 13 | hayır |
-| 21 | Açıklığı ölçmek, yayılışı karşılaştırmak | 14 | hayır |
+| 19 | Sıraya dizip ortancayı almak | 09, 12 | evet |
+| 20 | En sık değeri toplamak | 08, 09, 13 | evet |
+| 21 | Açıklığı ölçmek, yayılışı karşılaştırmak | 08, 09, 14 | evet |
 | 22 | Amaca uygun özet ve gösterim seçmek | 15, 16 | hayır |
 | 23 | Rapor kurmak | 17 | hayır |
 | 24 | Yorumu destekleyen veriyi göstermek | 19 | hayır |
@@ -104,25 +104,29 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 | 26 | Yeni veriyle çürütmek ya da kabul etmek | 21 | hayır |
 | 27 | Yeni bağlamda yardımsız karar ve gerekçe (rapor) | 22 | hayır |
 
-Planlanan farklı iş: 27. Yapılan: 19.
+Planlanan farklı iş: 27. Yapılan: 20.
 
 ## İlk dilimin ön koşul ve sınırları
 
 - L02 ve L04 oran/kat düşünmesi ister (kesir ön becerisi); oyun sayfa tekrarı ile somutlaştırır ama ayrı kesir öğretimi vermez.
-- L01–L04 planlanan 31 görevin 12'sini içerir; kalan görevleri yazılacak. L05–L10 planlanan 41 göreve karşı 42 görev içerir.
+- L01–L04 planlanan 31 görevin 12'sini içerir; kalan görevleri yazılacak. L05–L10 planlanan 41 göreve karşı 30 görev içerir.
 
 ## L05–L10: her bölümün işi ve maç durumu
 
-Kurallar `game/season.js` içindedir; her görev her kuruluşta yeni veri ya da yeni sıra ile gelir, sayı/seçenek/denge yanlışında aynı görev yeni verilerle yeniden kurulur.
+Kurallar `game/season.js` içindedir. Cevap sahada yapılan iştir. Yanlış işte neden açıklanır ve aynı görev yeni verilerle gelir; ceza ve süre yoktur. Yanlış yapılan görev o turda bağımsız sayılmaz; ustalık, bölüm yeni verilerle yanlışsız ve ipucusuz oynanınca verilir.
 
-| Bölüm | Çocuğun işi | Maç durumu |
+Kaynak: resmî Matematik (5–8) programı 2026, MAT.6.5.1 (s.105–108). Ortanca 5.1 d bileşenindedir (s.105); kök-yaprakta tekrar eden veri, boş yaprak ve kökten küçük veri s.108'de anılır.
+
+| Bölüm | Çocuğun işi | Maç (o bölümün verisiyle) |
 |---|---|---|
-| L05 | soruları “tek cevaplı / veri toplanır” diye ayır; araştırma sorusunu kim-ne-ne soruluyor kartlarıyla kur; soruya cevap veren veriyi seç | teknik mola: spikere soru, sonra defterle atıcı seç ve at |
-| L06 | planı kim-kaç kez-koşul-kayıt kartlarıyla kur; plandaki adil olmayan satırı bul | seçme maçı: adil planı seç, sonra atıcıyı seç ve at |
-| L07 | atış noktalarını ve oy kâğıtlarını sütunlara yerleştir (çetele); sıklık defterinden oku | rakip pota altını kapattı: açık türlerden oranı yüksek olanı seç ve at |
-| L08 | seri sonuçlarını nokta duvarına koy; en sık sonucu, sayıları ve farkı oku; yanlış noktayı bul | en az 3 sepet lazım: 3 ve üstü daha sık olanı seç ve at |
-| L09 | sayıları kök-yaprak panosuna as; anahtarı, en büyük/küçük değeri, yanlış yaprağı oku | 30 sayılık oyun lazım: 30’u daha sık geçeni seç ve at |
-| L10 | dayanağı denge noktasına kaydır; hedef ortalama için top koy; uzaklıkları topla | şampiyonluk: iki oyuncuyu dengele, ortalaması büyük olanı seç ve at |
+| L05 | oyuncuyu sürükle/seç, bölgeye gönder, top sayısını ayarla, antrenmanı yaptır; çıkan defteri gör | kendi antrenman defterine bakıp atıcıyı çizgiye gönder |
+| L06 | yardımcının planındaki bozuk yeri düzelt; defter kuralını seç | planı onar, defterle atıcı seç |
+| L07 | rakibin atışını deftere işle; savunmacıları bölgeye koy ya da savunmayı yay | son hücumda rakibi savun (ayrı atış adımı yok) |
+| L08 | serileri nokta olarak sütunlara as; taç (tepe değer) ve bant (açıklık) koy | iki nokta grafiğini kurup tepe değeri büyük olanı seç |
+| L09 | sayıları kök satırlarına as; istenen yaprakları işaretle | iki panoyu kurup ortancası büyük olanı seç |
+| L10 | desteği denge noktasına koy; eksik topu yerleştir | iki tahtayı dengeleyip ortalaması büyük olanı seç |
+
+Eksik kalan: 5.1 a ve b'nin "araştırma sorusu oluşturma" kısmı oyunda yapılmıyor (soru hazır geliyor). 5.2 b,c yalnız L01–L04 ve L06 içinde kısmen var.
 - MEB istasyonu için ortak `meb-oyun.js` teması, eşleme listesine bu oyun girince gerekecek (ortak dosya, bu turda dokunulmadı).
 
 ## Görsel ve ses

@@ -485,6 +485,14 @@
     say(S, key, 'warn', { ...vars, again: 1 });
   }
   function finishTask(S) {
+    // L05–L10: yanlışlı görev sayılmaz; aynı görev yeni verilerle gelir (ceza ve süre yok)
+    if (S.task.failed) {
+      S.fresh = (S.fresh || 0) + 1;
+      // görev bir kez yanlış yapıldıysa bu turda bağımsız sayılmaz; ustalık bölüm yeni verilerle temiz oynanınca gelir
+      buildTask(S, true);
+      say(S, 'fb.again', 'info');
+      return;
+    }
     const run = S.run;
     run.total += 1;
     if (!S.taskWrong) { run.correct += 1; if (S.taskHint === 0) run.independent += 1; }
@@ -729,14 +737,14 @@
       }
       // Kanıt ya da seçim tutmadıysa antrenör arada yeniden sorar.
       const who = S.task.steps.find((x) => x.k === 'who');
-      if (S.guard && who) S.task.steps.splice(S.si + 1, 0, { ...who, review: true });
-      else if (S.guard) {
+      if (S.guard && !who) {
         const want = topOf(S.task, S.task.team);
         const again = [{ k: 'proof', review: true }];
         if (!S.team.every((p) => want.includes(p))) again.unshift({ k: 'choose', review: true });
         S.task.steps.splice(S.si + 1, 0, ...again);
       }
       const end = S.score > S.task.them ? 'fb.win' : S.score === S.task.them ? 'fb.draw' : S.taskWrong ? 'fb.lose.again' : 'fb.lose.good';
+      if (who) return season.afterPlay(S, end, vars);
       next(S, end, vars);
       if (step(S).review && step(S).k === 'choose') S.team = [];
       return;
@@ -941,7 +949,7 @@
     }
   }
 
-  const DECISIVE = new Set(['swap', 'mark', 'count', 'pick', 'page', 'unpage', 'check', 'take', 'put', 'unit', 'key', 'focus', 'row', 'line', 'proof', 'limit', 'say', 'bin', 'set', 'opt', 'move', 'at']);
+  const DECISIVE = new Set(['swap', 'mark', 'count', 'pick', 'page', 'unpage', 'check', 'take', 'put', 'unit', 'key', 'focus', 'row', 'line', 'proof', 'limit', 'say', 'bin', 'sel', 'spot', 'balls', 'note', 'run', 'rec', 'zone', 'spread', 'col', 'tool', 'undo', 'stem', 'mark', 'at']);
 
   window.GAME_RULES = {
     LEVELS, ERROR_TO_LEVEL, season, PLAYERS, IDS, ANGLES, PULLS, COURT, BALL,
@@ -949,7 +957,7 @@
     level, step, row, hits, rate, meanOf, strength, spreadOf, aimQuality, chanceOf, topOf, ek, previewPaths, claimVars, independent, maxHint, goalKey, hintKey, goodActions, pageTotals, pageTarget, compareInfo, taskId,
     ORDER: LEVELS.map((l) => l.id),
     init(seed, t) {
-      const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 2, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };
+      const S = { rs: (t.int(0, 0x7fffffff) ^ Math.imul(seed, 2654435761)) >>> 0, li: 0, ti: 0, si: 0, v: 3, unlocked: 0, served: 0, variant: 0, errors: {}, completed: {}, mastery: {}, done: false, events: [], aim: 3, waitGo: false };
       startLevel(S, 0);
       S.events = [];
       return S;
@@ -959,8 +967,10 @@
     /** Eski kayıt (v1): aynı bölüm ve görev yeni biçimle yeniden kurulur; bitirilmiş dört bölümlük kayıt 5. bölümden sürer. */
     upgrade(S0) {
       const S = JSON.parse(JSON.stringify(S0));
-      if (S.v === 2) return S;
-      S.v = 2; S.events = []; S.lastShot = null; S.match = null; S.chosen = null;
+      if (S.v === 3) return S;
+      // v2 kaydında ilk dört bölüm aynıdır; L05–L10 adımları değiştiği için görev yeniden kurulur
+      if (S.v === 2 && S.li < 4 && !S.done) { S.v = 3; return S; }
+      S.v = 3; S.events = []; S.lastShot = null; S.match = null; S.chosen = null;
       if (S.done && S.li < LEVELS.length - 1) { S.done = false; S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); }
       else if (!S.done) { S.ti = Math.min(S.ti, LEVELS[S.li].count - 1); buildTask(S); say(S, `task.${S.task.kind}`); }
       S.events = [];

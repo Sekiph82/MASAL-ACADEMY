@@ -1,4 +1,5 @@
 // Gerçek dokunuşla oynama: ilk atış parmakla çek-bırak (CDP touch), gerisi görünür düğmelere dokunma.
+// Her bölümün maçında bir kez bilerek yanlış seçim yapılır (on maç), her yeni L05–L10 adım türünde de bir kez yanlış iş.
 // Kullanım (depo kökünden, sira.sh browser ile): node games/grade-06/G06-01-22/qa/touch.mjs [seed]
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       if (!e.contains(hit)) out.push(`örtülü ${id} <- ${hit?.id || hit?.className}`);
     }
     const b = document.getElementById('board');
-    if (b.scrollHeight > b.clientHeight + 2) out.push(`pano kayıyor +${b.scrollHeight - b.clientHeight}`);
+    for (const e of [b, ...b.querySelectorAll('.card.season, .zone, .bench, .sidecard, .stemboard, .walls, .wallbig, .dotbin')]) if (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2) out.push(`kayan ${e.className || e.id} +${e.scrollHeight - e.clientHeight}/${e.scrollWidth - e.clientWidth}`);
     const br = b.getBoundingClientRect(), cr = document.getElementById('coach').getBoundingClientRect(), ct = document.getElementById('controls').getBoundingClientRect();
     if (b.checkVisibility() && b.childElementCount) {
       if (br.top < cr.bottom - 1) out.push(`pano alt yazıya biniyor ${Math.round(cr.bottom - br.top)}`);
@@ -98,40 +99,67 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
     }
     return out;
   });
-  const seen = new Set();
-  let wrongDone = new Set(), taps = 0, n = 5, dragged = new Set();
-  for (; taps < 3000; taps++) {
+  const seen = new Set(), wrongDone = new Set(), wrongMatches = {};
+  let taps = 0, n = 5; const dragged = new Set();
+  const press = async (id) => { await page.tap(`[data-ga-action="${id}"]`, { timeout: 15000 }); await watchFlight(''); taps++; };
+  for (; taps < 4000; taps++) {
     const st = await page.evaluate(() => {
       const S = window.__GA__.state(), R = window.GAME_RULES;
       if (S.done) return { done: true };
-      const good = [...R.goodActions(S)][0], step = R.step(S), acts = window.__GA__.legalActions();
-      const wrong = acts.find((a) => !a.idle && !['hint', 'go'].includes(a.id) && !R.goodActions(S).has(a.id))?.id;
-      return { good, wrong, sig: `L${S.li + 1}T${S.ti + 1}-${step.k}-${S.waitGo ? 'devam' : S.sub || ''}`, k: step.k, li: S.li, seq: S.shotSeq || 0 };
+      const good = [...R.goodActions(S)][0], step = R.step(S);
+      // bilerek yanlış iş: adımın türüne göre dokunulacak düğmeler
+      const match = S.ti === R.level(S).count - 1, acts = window.__GA__.legalActions().map((a) => a.id);
+      let spoil = null;
+      if (!S.waitGo && S.li < 4) { if (match && ['line', 'choose'].includes(step.k)) spoil = [acts.find((a) => /^(line|pick)-/.test(a) && !R.goodActions(S).has(a))]; }
+      else if (!S.waitGo) {
+        if (step.k === 'court' && good === 'run') spoil = [`sel-${step.need.who[0]}`, 'spot-bench', 'run'];
+        if (step.k === 'watch' && S.at === 0) spoil = [`rec-${R.season.SPOTS.find((z) => z !== step.seq[0])}`];
+        if (step.k === 'guard' && S.guards.length === 0) { const top = R.season.topZones(step.seq); spoil = [...R.season.SPOTS.filter((z) => top.length % 3 === 0 || !top.includes(z)).map((z) => `zone-${z}`), 'run']; }
+        if (step.k === 'wall' && !S.made.walls[0].placed.length) spoil = [...step.walls.flatMap((w, i) => w.v.map((v, k) => `col-${i}-${i || k ? v : (v + 1) % 6}`)), 'run'];
+        if (step.k === 'stem' && !S.made.stems[0].hung.length) spoil = [...step.sets.flatMap((w, i) => w.v.map((v, k) => `stem-${i}-${i || k ? Math.floor(v / 10) : (Math.floor(v / 10) + 1) % 5}`)), 'run'];
+        if (step.k === 'beam' && S.pivot === null) { const want = step.mode === 'add' ? step.answer : step.target; spoil = [`at-${want >= 5 ? (want - 2) * 2 : (want + 2) * 2}`, 'run']; }
+        if (step.k === 'who') spoil = [`line-${R.season.candidates(S).find((p) => p !== step.best)}`];
+      }
+      return { good, spoil, match, sig: `L${S.li + 1}T${S.ti + 1}-${S.si}-${step.k}-${S.waitGo ? 'devam' : S.sub || ''}`, k: step.k, li: S.li, seq: S.shotSeq || 0 };
     });
     if (st.done) break;
-    if (!seen.has(st.sig)) {
+    const fresh = !seen.has(st.sig);
+    if (fresh) {
       seen.add(st.sig);
-      await page.waitForTimeout(st.k === 'say' ? 2400 : 400);
+      await page.waitForTimeout(st.k === 'say' ? 2400 : 250);
       (await audit()).forEach((p) => problems.add(`${st.sig}: ${p}`));
-      await shot(`${String(n++).padStart(2, '0')}-${st.sig}`);
-      // her seçmeli adım türünde bir kez bilerek yanlış cevap: açıklama ekranı
-      if (['mark', 'compare', 'choose', 'line', 'proof', 'limit', 'say', 'audit', 'table'].slice(0, -1).some((x) => st.sig.includes(x)) && !st.sig.includes('devam') && !wrongDone.has(st.k + st.li) && st.wrong) {
-        wrongDone.add(st.k + st.li);
-        await page.tap(`[data-ga-action="${st.wrong}"]`);
-        await watchFlight('');
-        await page.waitForTimeout(300);
-        (await audit()).forEach((p) => problems.add(`${st.sig} yanlış: ${p}`));
-        await shot(`${String(n++).padStart(2, '0')}-${st.sig}-yanlis`);
-        continue;
-      }
+      await shot(`${String(n++).padStart(3, '0')}-${st.sig}`);
+    }
+    // on maçın her birinde bir kez yanlış seçim; diğer adımlarda her bölüm ve tür için bir kez yanlış iş
+    const key = st.match && ['line', 'choose', 'who', 'guard'].includes(st.k) ? `mac-${st.li}` : st.li >= 4 ? `${st.li}-${st.k}` : null;
+    if (st.spoil && st.spoil[0] && key && !wrongDone.has(key)) {
+      wrongDone.add(key);
+      for (const id of st.spoil) await press(id);
+      await page.waitForTimeout(400);
+      (await audit()).forEach((p) => problems.add(`${st.sig} yanlış: ${p}`));
+      await shot(`${String(n++).padStart(3, '0')}-${st.sig}-yanlis`);
+      if (key.startsWith('mac-')) wrongMatches[`L${st.li + 1}`] = await page.evaluate(() => document.getElementById('feedback').textContent);
+      continue;
     }
     const sel = `[data-ga-action="${st.good}"]`, kind = st.good.split('-')[0];
+    const place = kind === 'spot' && st.k === 'court';
+    if (place && !dragged.has('yer')) {
+      dragged.add('yer');
+      const who = await page.evaluate(() => window.__GA__.state().sel);
+      await page.tap(`[data-ga-action="sel-${who}"]`);
+      const from = await centre(`[data-ga-action="sel-${who}"]`), to = await centre(`[data-drop="${st.good}"]`);
+      await drag(from, { x: to.x, y: to.y + 60 }, `${String(n++).padStart(3, '0')}-surukle-yer`);
+      await page.waitForTimeout(150);
+      if (await page.evaluate((v) => `spot-${window.__GA__.state().plan[v[0]]?.spot}` !== v[1], [who, st.good])) problems.add(`${st.sig}: oyuncu sürükleme ${st.good} yapmadı`);
+      await firstTap(`${st.sig}: oyuncu sürüklemesinden sonra`);
+      continue;
+    }
     const isDrag = (['pick', 'line'].includes(kind) && st.good !== 'pick-tie') || ['proof', 'limit', 'say'].includes(kind);
     if (isDrag && !dragged.has(kind)) {
       dragged.add(kind);
       const from = await centre(sel);
-      const to = await centre(['pick', 'line'].includes(kind) ? '#drop' : '#spiker');
-      await drag(from, to, `${String(n++).padStart(2, '0')}-surukle-${kind}`);
+      const to = await centre(st.k === 'who' ? '#line' : ['pick', 'line'].includes(kind) ? '#drop' : '#spiker');
+      await drag(from, to, `${String(n++).padStart(3, '0')}-surukle-${kind}`);
       await page.waitForTimeout(120);
       const moved = await page.evaluate((id) => !window.__GA__.legalActions().some((a) => a.id === id), st.good);
       if (!moved) problems.add(`${st.sig}: sürükleme ${st.good} yapmadı`);
@@ -150,10 +178,10 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   (await audit()).forEach((p) => problems.add(`son: ${p}`));
   await shot(`${String(n++).padStart(2, '0')}-son`);
   const done = await page.evaluate(() => window.__GA__.status());
-  report.push({ viewport: `${w}x${h}`, seed, firstShot: first, firstShotMs, taps, status: done, errors, problems: [...problems] });
+  report.push({ viewport: `${w}x${h}`, seed, firstShot: first, firstShotMs, taps, status: done, wrongMatches, errors, problems: [...problems] });
   await ctx.close();
 }
 await browser.close(); server.close();
 writeFileSync(join(import.meta.dirname, 'touch-report.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report, null, 2));
-process.exit(report.some((r) => r.status !== 'won' || r.errors.length || r.problems.length || !r.firstShot) ? 1 : 0);
+process.exit(report.some((r) => r.status !== 'won' || r.errors.length || r.problems.length || !r.firstShot || Object.keys(r.wrongMatches).length !== 10) ? 1 : 0);

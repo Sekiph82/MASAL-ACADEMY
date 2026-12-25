@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-22",
-  "date": "2026-12-25T16:27:22.721Z",
+  "date": "2026-12-25T19:26:57.850Z",
   "seed": 1,
-  "runtimeMs": 33474,
+  "runtimeMs": 28941,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 472,
+    "steps": 490,
     "finished": "won",
     "notes": []
   },
@@ -92,12 +92,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 216,
+        "groups": 307,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 72,
-        "longestRate": 0.139,
-        "shortestRate": 0.014,
+        "measured": 77,
+        "longestRate": 0,
+        "shortestRate": 0.078,
         "contentQa": null
       }
     },

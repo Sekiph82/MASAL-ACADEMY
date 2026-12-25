@@ -7,11 +7,25 @@
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 3261,
-    "taps": 499,
+    "firstShotMs": 3214,
+    "taps": 685,
     "status": "won",
+    "wrongMatches": {
+      "L1": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
+      "L2": "Zıpır takımda. Şimdi ikinci atıcı!",
+      "L3": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
+      "L4": "Sırık en çok isabet yazan, ama daha çok da atmış. Aynı atış sayısında karşılaştır. Yeni sayılarla bir daha bakalım.",
+      "L5": "Zıpır çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L6": "Zıpır çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L7": "Atışları say: uzak 5, çizgi 2, yakın 2. En çok olan her bölge kapatılır; üçü eşitse savunma yayılır.",
+      "L8": "Kömür çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L9": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L10": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak."
+    },
     "errors": [],
-    "problems": []
+    "problems": [
+      "L4T1-1-compare-: kayan board +0/5"
+    ]
   },
   {
     "viewport": "1280x560",
@@ -21,9 +35,21 @@
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 4135,
-    "taps": 499,
+    "firstShotMs": 2855,
+    "taps": 685,
     "status": "won",
+    "wrongMatches": {
+      "L1": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
+      "L2": "Zıpır takımda. Şimdi ikinci atıcı!",
+      "L3": "Sırık çizgiye gidiyor. Maçta noktaların ne kadar yayıldığına bak.",
+      "L4": "Sırık en çok isabet yazan, ama daha çok da atmış. Aynı atış sayısında karşılaştır. Yeni sayılarla bir daha bakalım.",
+      "L5": "Zıpır çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L6": "Zıpır çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L7": "Atışları say: uzak 5, çizgi 2, yakın 2. En çok olan her bölge kapatılır; üçü eşitse savunma yayılır.",
+      "L8": "Kömür çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L9": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak.",
+      "L10": "Sırık çizgide; savunma dibinde. Atışlardan sonra nedenine bak."
+    },
     "errors": [],
     "problems": []
   }

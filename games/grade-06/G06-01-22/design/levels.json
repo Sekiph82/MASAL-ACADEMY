@@ -63,7 +63,7 @@
     },
     {
       "id": "L05",
-      "title": "Menajerin sorusu",
+      "title": "Adil antrenman",
       "phase": "model",
       "kind": "teach",
       "intendedDifficulty": 2,
@@ -71,15 +71,15 @@
         "K1"
       ],
       "newConcepts": [
-        "Araştırma sorusu",
-        "Değişkenlik"
+        "Adil karşılaştırma sorusu",
+        "Soruya uygun veri"
       ],
-      "goal": "Menajerin sorusu",
+      "goal": "Sorunun istediği antrenmanı sahada kur; çıkan defterle oyuncu seç",
       "minutes": 5
     },
     {
       "id": "L06",
-      "title": "Veri planı",
+      "title": "Planı denetle",
       "phase": "guided",
       "kind": "teach",
       "intendedDifficulty": 2,
@@ -88,14 +88,14 @@
       ],
       "newConcepts": [
         "Veri toplama planı",
-        "Adil koşul"
+        "Uygun olmayan adımı düzeltme"
       ],
-      "goal": "Veri planı",
+      "goal": "Bozuk planı sahada düzelt, sağlamsa dokunma",
       "minutes": 5
     },
     {
       "id": "L07",
-      "title": "Atış türü defteri",
+      "title": "Rakip defteri",
       "phase": "guided",
       "kind": "teach",
       "intendedDifficulty": 3,
@@ -104,9 +104,9 @@
       ],
       "newConcepts": [
         "Kategorik veri",
-        "Sıklık"
+        "Tepe değer"
       ],
-      "goal": "Atış türü defteri",
+      "goal": "Rakibin atışlarını yaz, en sık bölgeyi savun",
       "minutes": 5
     },
     {
@@ -119,9 +119,11 @@
         "K1"
       ],
       "newConcepts": [
-        "Nokta grafiği"
+        "Nokta grafiği",
+        "Tepe değer",
+        "Açıklık"
       ],
-      "goal": "Nokta duvarı",
+      "goal": "Serileri nokta olarak as; tepe değer ve açıklığı işaretle",
       "minutes": 5
     },
     {
@@ -134,9 +136,10 @@
         "K1"
       ],
       "newConcepts": [
-        "Kök-yaprak gösterimi"
+        "Kök-yaprak gösterimi",
+        "Ortanca"
       ],
-      "goal": "Kök-yaprak panosu",
+      "goal": "Sayıları panoya as; ortanca, tepe değer, açıklığı işaretle",
       "minutes": 5
     },
     {
@@ -149,9 +152,9 @@
         "K1"
       ],
       "newConcepts": [
-        "Ortalama = denge noktası"
+        "Aritmetik ortalama: denge"
       ],
-      "goal": "Denge tahtası",
+      "goal": "Desteği ortalamaya koy, eksik topu yerine koy",
       "minutes": 5
     }
   ]

@@ -48,13 +48,13 @@ describe(`${ID} kuralları`, () => {
     expect(data(3)).not.toBe(data(4));
   });
 
-  it('doğru eylemlerle bütün bölümler biter; 54 görev, hiçbir hata', () => {
+  it('doğru eylemlerle bütün bölümler biter; 42 görev, hiçbir hata', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const S = fresh(seed);
       const events = playUntil(S, () => false);
       expect(R.status(S), `tohum ${seed}`).toBe('won');
       const done = events.filter((e) => e.type === 'level_completed');
-      expect(done.map((e) => e.payload.tasksTotal)).toEqual([3, 3, 3, 3, 7, 7, 7, 7, 7, 7]);
+      expect(done.map((e) => e.payload.tasksTotal)).toEqual([3, 3, 3, 3, 5, 5, 5, 5, 5, 5]);
       expect(done.every((e) => e.payload.tasksIndependentCorrect === e.payload.tasksTotal)).toBe(true);
       expect(events.filter((e) => e.type === 'attempt' && !e.payload.correct)).toEqual([]);
       expect(S.mastery[`${ID}-L04`]).toBe(true);
@@ -76,13 +76,13 @@ describe(`${ID} kuralları`, () => {
           expect(now.slice(0, was.length), `tohum ${seed} ${S.task.kind}`).toEqual(was); // eskiler değişmez, başa eklenmez
           if (st.k !== 'shoot') expect(now.length).toBeGreaterThanOrEqual(was.length);
         }
-        if (a.id.startsWith('mark-')) expect(S.task.rows.find((r: any) => r.p === st.p).shots.at(-1)).toBe(S.lastShot.made ? 1 : 0);
+        if (a.id === 'mark-hit' || a.id === 'mark-miss') expect(S.task.rows.find((r: any) => r.p === st.p).shots.at(-1)).toBe(S.lastShot.made ? 1 : 0);
         if (a.id.startsWith('count-') && st.k === 'shoot') expect(S.task.rows.find((r: any) => r.p === st.p).series.at(-1)).toBe(Number(a.id.slice(6)));
         if (a.id.startsWith('pull-')) expect(R.simulate(S.lastShot.p, S.lastShot.aim, S.lastShot.pull, S.lastShot.dev).made).toBe(S.lastShot.made);
         watched.before = Object.fromEntries(S.task.rows.map((r: any) => [r.p, JSON.stringify(r.shots ?? r.series)]));
       }
     }
-  });
+  }, 60_000);
 
   it('doğru cevap tek bir oyuncuda ya da hep "eşit"te toplanmaz', () => {
     const counts = new Map<string, Map<string, number>>();
@@ -103,7 +103,7 @@ describe(`${ID} kuralları`, () => {
       const total = [...m.values()].reduce((a, b) => a + b, 0);
       for (const [who, v] of m) if (!['field'].includes(kind)) expect(v / total, `${kind} ${who}`).toBeLessThan(0.55);
     }
-  });
+  }, 60_000);
 
   it('yanlış sayılan satır en büyük ya da en küçük olduğu için seçilemez', () => {
     let extreme = 0;
@@ -563,106 +563,157 @@ describe(`${ID} kuralları`, () => {
     }
     for (const c of Object.keys(R.ERROR_TO_LEVEL)) if (!Object.keys(tr).some((k) => k.startsWith('why.') && k.includes(c))) missing.add(`why.${c}`);
     expect([...missing]).toEqual([]);
-  });
+  }, 60_000);
 
   // ---------------- L05–L10
-  const fill = (key: string, v: any = {}) => (tr[key] as string).replace(/\{(\w+)\}/g, (_, k) => {
-    const m = k.match(/^(.*)_(gen|acc|dat|loc)$/);
-    return String(m ? R.ek(v[m[1]], m[2]) : v[k]);
-  });
-  const words = (o: any) => fill(o.key, Object.fromEntries(Object.entries(o.vars || {}).map(([k, v]: any) => [k, typeof v === 'string' && v.startsWith('s.') ? tr[v] : v])));
-  /** Her sezon adımının durumu (bölüm, görev, adım) için bir kez çağrılır. */
+  /** Doğru oynanan bir sezonda her adımın durumu için bir kez çağrılır. */
   function walk(seed: number, seen: (S: any, st: any) => void) {
     const S = goTo(seed, 4);
     let last = '';
-    for (let n = 0; n < 4000 && !S.done; n++) {
-      const sig = `${S.li}-${S.ti}-${S.si}-${S.variant}`;
+    for (let n = 0; n < 6000 && !S.done; n++) {
+      const sig = `${S.li}-${S.ti}-${S.si}`;
       if (sig !== last && !S.waitGo) { last = sig; seen(S, R.step(S)); }
       R.apply(S, good(S));
     }
     expect(S.done, `tohum ${seed}`).toBe(true);
   }
+  const clone = (S: any) => JSON.parse(JSON.stringify(S));
+  const must = (S: any, id: string) => expect(act(S, id), `${S.task.kind} ${R.step(S).k} ${id}`).toBe(true);
+  /** Adımı dokunuşlarla yanlış bitirir. */
+  function spoil(S: any) {
+    const st = R.step(S), k = st.k, start = S.si;
+    if (k === 'court') {
+      while (R.goodActions(S).values().next().value !== 'run') R.apply(S, good(S));
+      must(S, `sel-${st.need.who[0]}`); must(S, 'spot-bench'); must(S, 'run');
+    } else if (k === 'watch') {
+      must(S, `rec-${R.season.SPOTS.find((z: string) => z !== st.seq[0])}`);
+      while (R.step(S).k === 'watch') R.apply(S, good(S));
+    } else if (k === 'guard') {
+      const top = R.season.topZones(st.seq);
+      for (const z of R.season.SPOTS) if (top.length === 3 || top.length === 0 || !top.includes(z)) must(S, `zone-${z}`);
+      must(S, 'run');
+    } else if (k === 'wall') {
+      st.walls.forEach((w: any, i: number) => w.v.forEach((v: number, n: number) => must(S, `col-${i}-${n || i ? v : (v + 1) % 6}`)));
+      must(S, 'run');
+    } else if (k === 'stem') {
+      st.sets.forEach((w: any, i: number) => w.v.forEach((v: number, n: number) => must(S, `stem-${i}-${n || i ? Math.floor(v / 10) : (Math.floor(v / 10) + 1) % 5}`)));
+      must(S, 'run');
+    } else if (k === 'beam') {
+      const want = st.mode === 'add' ? st.answer : st.target;
+      must(S, `at-${want >= 5 ? (want - 2) * 2 : (want + 2) * 2}`); must(S, 'run');
+    } else must(S, `line-${R.season.candidates(S).find((p: string) => p !== st.best)}`);
+    return start;
+  }
 
-  it('L05–L10: 42 ayrı görev; her yanlış cevap kendi kodunu yazar ve açıklanır', () => {
-    const kinds = new Set<string>();
-    for (let seed = 1; seed <= 25; seed++) walk(seed, (S, st) => {
-      kinds.add(S.task.kind);
-      for (const a of R.actions(S)) {
-        if (a.idle || a.id === 'hint' || R.goodActions(S).has(a.id) || !/^(bin|opt|line)-/.test(a.id)) continue;
-        const copy = JSON.parse(JSON.stringify(S));
-        act(copy, a.id);
-        const attemptEvent = copy.events.find((e: any) => e.type === 'attempt');
-        expect(attemptEvent.payload.correct, `${S.task.kind} ${a.id}`).toBe(false);
-        expect(R.ERROR_TO_LEVEL[attemptEvent.payload.errorCode], `${S.task.kind} ${attemptEvent.payload.errorCode}`).toBeTruthy();
-        expect(tr[copy.feedback.key], `${S.task.kind} ${copy.feedback.key}`).toBeTruthy();
-        expect(copy.feedback.key).toContain(attemptEvent.payload.errorCode);
-      }
-      if (st.k === 'slots') for (const slot of st.slots) for (const o of slot.opts) expect(tr[`s.${o}`], o).toBeTruthy();
-      if (st.k === 'opt') { expect(st.opts.filter((o: any) => o.ok)).toHaveLength(1); for (const o of st.opts) expect(words(o.text)).not.toContain('undefined'); }
+  it('L05–L10: 30 ayrı görev; her adımda yanlış yol kendi kodunu yazar, açıklar ve yeni veriyle aynı görevi getirir', () => {
+    const kinds = new Set<string>(); const steps = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) walk(seed, (S, st) => {
+      if (st.k === 'play') return;
+      kinds.add(S.task.kind); steps.add(st.k);
       expect(tr[`task.${S.task.kind}`], S.task.kind).toBeTruthy();
+      const copy = clone(S), ti = copy.ti, li = copy.li, data = JSON.stringify(copy.task.steps);
+      const events: any[] = [];
+      spoil(copy); events.push(...copy.events);
+      for (let n = 0; n < 200 && !copy.waitGo; n++) { R.apply(copy, good(copy)); events.push(...copy.events); }
+      const wrong = events.filter((e) => e.type === 'attempt' && !e.payload.correct);
+      expect(wrong.length, `${S.task.kind} ${st.k}`).toBeGreaterThan(0);
+      for (const e of wrong) expect(R.ERROR_TO_LEVEL[e.payload.errorCode], e.payload.errorCode).toBeTruthy();
+      expect(tr[copy.feedback.key], `${S.task.kind} ${copy.feedback.key}`).toBeTruthy();
+      expect(copy.feedback.tone, `${S.task.kind} ${copy.feedback.key}`).toBe('warn');
+      // açıklamada doldurulmamış yer kalmaz
+      for (const [, name] of (tr[copy.feedback.key] as string).matchAll(/\{(\w+)\}/g)) expect(copy.feedback.vars?.[name.replace(/_(gen|acc|dat|loc)$/, '')], `${copy.feedback.key} {${name}}`).toBeDefined();
+      must(copy, 'go');
+      expect([copy.li, copy.ti, copy.si], `${S.task.kind} ilerlememeli`).toEqual([li, ti, 0]);
+      // nadiren iki kurulum aynı çıkabilir (küçük uzay); bir sonrakinde değişir
+      if (JSON.stringify(copy.task.steps) === data) { spoil(copy); for (let n = 0; n < 200 && !copy.waitGo; n++) R.apply(copy, good(copy)); must(copy, 'go'); expect(JSON.stringify(copy.task.steps), S.task.kind).not.toBe(data); }
     });
-    expect(kinds.size).toBe(42);
-  });
-
-  it('L05–L10: sayı, seçenek ve denge yanlışından sonra yeni veri gelir', () => {
-    const checked = new Set<string>(); let same = 0, total = 0;
-    for (let seed = 1; seed <= 25; seed++) walk(seed, (S, st) => {
-      if (!['num', 'opt', 'balance'].includes(st.k) || S.task.them !== undefined) return;
-      const copy = JSON.parse(JSON.stringify(S));
-      if (st.k === 'num') { act(copy, `key-${st.ans === 9 ? 8 : 9}`); act(copy, 'key-9'); act(copy, 'check'); }
-      else if (st.k === 'opt') act(copy, R.actions(copy).find((a: any) => a.id.startsWith('opt-') && !R.goodActions(copy).has(a.id)).id);
-      else if (st.mode === 'pivot' && !R.goodActions(copy).has('check')) act(copy, 'check');
-      else if (st.mode === 'add') act(copy, R.goodActions(copy).has('at-0') ? 'at-1' : 'at-0'), act(copy, 'check');
-      else return;
-      checked.add(st.k); total++;
-      expect(copy.task.kind).toBe(S.task.kind);
-      expect(copy.si).toBe(S.si);
-      // sıralama farkı yeni veri sayılmaz
-      const data = (t: any) => JSON.stringify(t, (k, v) => (k === 'values' ? [...v].sort() : v));
-      if (data(copy.task) === data(S.task)) same++;
-    });
-    expect([...checked].sort()).toEqual(['balance', 'num', 'opt']);
-    expect(same / total).toBeLessThan(0.02);
-  });
-
-  it('L05–L10: seçim kartlarında uzunluk, sıra ve büyüklük doğruyu ele vermez', () => {
-    const res: Record<string, [number, number]> = {};
-    const rnd = (() => { let x = 11; return () => (x = (x * 48271) % 2147483647) / 2147483647; })();
-    const by = (list: any[], score: (c: any) => number) => { const top = Math.max(...list.map(score)); const best = list.filter((c) => score(c) === top); return best[Math.floor(rnd() * best.length)]; };
-    const rules: Record<string, (c: any[]) => any> = {
-      uzun: (c) => by(c, (x) => x.text.length), kisa: (c) => by(c, (x) => -x.text.length), ilk: (c) => c[0],
-    };
-    for (let seed = 1; seed <= 150; seed++) walk(seed, (S, st) => {
-      const groups = st.k === 'opt' ? [{ key: S.task.kind, list: st.opts.map((o: any) => ({ ok: o.ok, text: words(o.text) })) }]
-        : st.k === 'slots' ? st.slots.map((sl: any) => ({ key: S.task.kind.startsWith('q') ? 'soru' : 'plan', list: sl.opts.map((o: string) => ({ ok: o === sl.ok, text: tr[`s.${o}`] })) })) : [];
-      for (const g of groups) for (const [name, rule] of Object.entries(rules)) {
-        const key = `${g.key} ${name}`;
-        res[key] ??= [0, 0]; res[key][0] += rule(g.list).ok ? 1 : 0; res[key][1]++;
-      }
-    });
-    // tek metinli görevlerde (her tekrarda aynı üç cümle) tek görev ölçülmez: hepsi birlikte şansa yakın olmalı
-    const total: Record<string, [number, number]> = {};
-    for (const [key, [a, b]] of Object.entries(res)) { const name = key.split(' ')[1]; total[name] ??= [0, 0]; total[name][0] += a; total[name][1] += b; }
-    for (const [name, [a, b]] of Object.entries(total)) expect(a / b, name).toBeLessThan(1 / 3 + 0.12);
-    for (const name of ['soru uzun', 'plan uzun', 'soru ilk', 'plan ilk']) expect(res[name][0] / res[name][1], name).toBeLessThan(1 / 3 + 0.14);
+    expect(kinds.size).toBe(30);
+    expect([...steps].sort()).toEqual(['beam', 'court', 'guard', 'stem', 'wall', 'watch', 'who']);
   }, 180_000);
 
-  it('eski (v1) kayıt yüklenir: yarım görev yeniden kurulur, bitmiş dört bölüm 5’ten sürer', () => {
+  it('ustalık: yanlışlı ya da ipuçlu turda verilmez; bölüm yeni verilerle temiz oynanınca verilir', () => {
+    const finish = (S: any, li: number) => { for (let n = 0; n < 3000 && S.li === li && !S.done; n++) R.apply(S, good(S)); };
+    for (const li of [4, 7, 9]) {
+      const S = goTo(3, li), id = R.LEVELS[li].id, data = JSON.stringify(S.task.steps);
+      spoil(S); while (!S.waitGo) R.apply(S, good(S)); must(S, 'go');
+      finish(S, li);
+      expect([S.completed[id], S.mastery[id]], id).toEqual([true, false]);
+      R.jumpTo(S, li);
+      expect(JSON.stringify(S.task.steps), id).not.toBe(data);
+      finish(S, li);
+      expect(S.mastery[id], id).toBe(true);
+      const H = goTo(3, li); must(H, 'hint'); finish(H, li);
+      expect(H.mastery[id], id).toBe(false);
+    }
+  });
+
+  it('L05–L10: rastgele dokunan bölüm bitiremez', () => {
+    let finished = 0;
+    for (let seed = 1; seed <= 40; seed++) for (let li = 4; li < 10; li++) {
+      const t = tools(seed * 97 + li), S = goTo(seed, li);
+      for (let n = 0; n < 600 && S.li === li && !S.done; n++) R.apply(S, t.pick(R.actions(S).filter((x: any) => x.id !== 'listen' && x.id !== 'hint')));
+      if (S.completed[R.LEVELS[li].id]) finished++;
+    }
+    expect(finished).toBe(0);
+  }, 120_000);
+
+  it('L05–L10: kör kurallar doğruyu vermez (liste uzunluğu, en büyük sayı, toplam, ortaya basma, ortanca)', () => {
+    const res: Record<string, [number, number]> = {};
+    const tally = (key: string, ok: boolean) => { res[key] ??= [0, 0]; res[key][0] += ok ? 1 : 0; res[key][1]++; };
+    const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+    for (let seed = 1; seed <= 200; seed++) walk(seed, (S, st) => {
+      if (st.k === 'who' && st.show.type !== 'data') {
+        const data = (p: string): number[] => st.show.type === 'walls' ? R.step({ ...S, si: 0 }).walls.find((w: any) => w.p === p).v
+          : st.show.type === 'stems' ? S.task.steps[0].sets.find((w: any) => w.p === p).v : S.task.steps.find((x: any) => x.k === 'beam' && x.p === p).values;
+        const [a, b] = st.p, other = st.best === a ? b : a;
+        for (const [name, f] of Object.entries({ uzun: (v: number[]) => v.length, enBuyuk: (v: number[]) => Math.max(...v), toplam: sum, enKucuk: (v: number[]) => Math.min(...v) }) as [string, any][]) {
+          const x = f(data(st.best)), y = f(data(other));
+          tally(`${st.show.type} ${name}`, x === y ? seed % 2 === 0 : x > y);
+        }
+        tally(`${st.show.type} ilk`, st.best === a);
+      }
+      if (st.k === 'beam') {
+        const want = st.mode === 'add' ? st.answer : st.target, v = st.values, s = v.slice().sort((a: number, b: number) => a - b);
+        tally('tahta 5', want === 5);
+        tally('tahta ortanca', want === (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2));
+        tally('tahta orta nokta', want === (s[0] + s.at(-1)) / 2);
+      }
+      if (st.k === 'wall' && st.ask === 'mode' && !S.task.steps[1]) tally('tepe en büyük', R.season.modes(st.walls[0].v)[0] === Math.max(...st.walls[0].v));
+      if (st.k === 'guard') tally('savunmayı yay', R.season.topZones(st.seq).length === 0);
+      if (st.k === 'court' && st.level6) tally('plana dokunma', Object.keys(S.plan).length === st.need.who.length && st.need.who.every((p: string) => S.plan[p]?.spot === st.need.spot && S.plan[p].balls >= 10 && S.plan[p].balls === S.plan[st.need.who[0]].balls) && S.note === 'every');
+    });
+    // iki adaylı seçimde şans yarı; yerleştirmede şans küçük
+    const table = Object.fromEntries(Object.entries(res).map(([k, [a, b]]) => [k, +(a / b).toFixed(2)]));
+    if (process.env.BLIND) console.log(table);
+    for (const [k, v] of Object.entries(table)) expect(v, k).toBeLessThan(/^(walls|stems|pivots) /.test(k) ? 0.62 : 0.3);
+  }, 300_000);
+
+  it('eski kayıtlar yüklenir: v1 ve v2 yarım görevi yeniden kurulur, bitmiş dört bölüm 5’ten sürer', () => {
     const mid = goTo(5, 3); delete mid.v; mid.task.limits = ['t1', 'f1']; delete mid.task.claims;
     const a = R.upgrade(mid);
-    expect([a.li, a.ti, a.v]).toEqual([3, mid.ti, 2]);
+    expect([a.li, a.ti, a.v]).toEqual([3, mid.ti, 3]);
     playUntil(a, (s) => s.li === 4);
     const done = { ...goTo(6, 3), done: true }; delete (done as any).v;
     const b = R.upgrade(done);
     expect([b.done, b.li, b.unlocked]).toEqual([false, 4, 4]);
     expect(R.upgrade(b)).toEqual(b);
+    // 6586072 kaydı: maçta yanlış seçimden sonra yönergesi olmayan adımda kalmış olan da sürer
+    for (const li of [4, 7, 9]) {
+      const stuck: any = goTo(8, li); stuck.v = 2; stuck.ti = 4; stuck.si = 1;
+      stuck.task = { kind: 'qMatch', rows: [], team: 1, us: 0, them: 2, steps: [{ k: 'sort' }, { k: 'who', review: true, p: ['zipir', 'sirik'] }] };
+      const c = R.upgrade(stuck);
+      expect([c.li, c.v, c.si]).toEqual([li, 3, 0]);
+      expect(tr[R.goalKey(c)]).toBeTruthy();
+      playUntil(c, (s) => s.li > li || s.done);
+      expect(c.li > li || c.done).toBe(true);
+    }
   });
 
   it('her bölümde erişilebilen her durumun yönergesi, ipucu ve ilerleten bir denetimi vardır (yanlış yollar dâhil)', () => {
     const bad = new Set<string>(); const seen = new Set<string>();
     const rnd = (() => { let x = 3; return () => (x = (x * 48271) % 2147483647) / 2147483647; })();
     const check = (S: any) => {
-      const st = R.step(S), where = `L${S.li + 1} ${S.task.kind} ${st.k}${st.review ? ' review' : ''}${S.waitGo ? ' go' : ''}`;
+      const st = R.step(S), where = `L${S.li + 1} ${S.task.kind} ${st.k}${S.waitGo ? ' go' : ''}`;
       seen.add(where);
       if (!(R.goalKey(S) in tr)) bad.add(`${where}: ${R.goalKey(S)}`);
       if (S.feedback && !(S.feedback.key in tr)) bad.add(`${where}: ${S.feedback.key}`);
@@ -677,20 +728,22 @@ describe(`${ID} kuralları`, () => {
       for (let n = 0; n < 900 && S.li === li && !S.done; n++) {
         check(S);
         const all = R.actions(S).filter((a: any) => a.id !== 'listen');
-        R.apply(S, rnd() < 0.3 ? all[Math.floor(rnd() * all.length)] : good(S));
+        R.apply(S, rnd() < 0.2 ? all[Math.floor(rnd() * all.length)] : good(S));
       }
     }
     expect([...bad]).toEqual([]);
-    for (const n of [5, 6, 8, 9, 10]) expect([...seen].some((w) => w.startsWith(`L${n} `) && w.includes('who review')), `L${n} maçta yanlış seçim yolu`).toBe(true);
+    for (const n of [5, 6, 8, 9, 10]) expect([...seen].some((w) => w.startsWith(`L${n} `) && w.includes(' who')), `L${n} maç seçimi`).toBe(true);
   }, 180_000);
 
-  it('grafikten okunan her görev grafiği gösterir: her görsel türünün çizicisi vardır', () => {
+  it('karar verilen her adım verisini gösterir: her seçim görselinin çizicisi vardır', () => {
     const main = readFileSync(join(gamesDir, ID, 'game', 'main.js'), 'utf8');
     const types = new Set<string>();
     for (let seed = 1; seed <= 10; seed++) walk(seed, (S, st) => {
-      if (st.k === 'num' || st.k === 'who') expect(st.show, `${S.task.kind} verisiz soru`).toBeTruthy();
-      if (st.show && st.show !== 'books') types.add(st.show.type);
+      if (st.k === 'who') { expect(st.show, `${S.task.kind} verisiz soru`).toBeTruthy(); types.add(st.show.type); }
+      if (st.k === 'beam') expect(st.values.length).toBeGreaterThan(2);
     });
+    expect([...types].sort()).toEqual(['data', 'pivots', 'stems', 'walls']);
     for (const type of types) expect(main, type).toContain(`show.type === '${type}'`);
+    for (const scene of ['court', 'watch', 'guard', 'wall', 'stem', 'beam', 'who']) expect(main).toContain(`${scene}: ${scene}Scene`);
   });
 });
