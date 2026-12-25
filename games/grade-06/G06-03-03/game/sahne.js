@@ -1,7 +1,7 @@
 // Görünüm: Phaser 4.3.0 yalnız çizer ve canlandırır. Kural yok; konumlar labirent.js'ten okunur.
 (() => {
   'use strict';
-  const IMG = ['hall', 'floor', 'books', 'head-calm', 'head-bite', 'head-chew', 'head-dizzy', 'head-back', 'head-joy', 'seg', 'tail', 'damla', 'leke', 'kivrik', 'pitir', 'lantern', 'inkwell', 'desk', 'candle', 'star', 'fern', 'baykus'];
+  const IMG = ['hall', 'floor', 'books', 'head-calm', 'head-bite', 'head-chew', 'head-dizzy', 'head-back', 'head-joy', 'seg', 'tail', 'damla', 'leke', 'kivrik', 'pitir', 'damla-kuru', 'leke-kuru', 'kivrik-kuru', 'pitir-kuru', 'sayfa-1', 'sayfa-2', 'isilti-1', 'isilti-2', 'turna-1', 'turna-2', 'tuy-1', 'tuy-2', 'lantern', 'inkwell', 'desk', 'candle', 'star', 'fern', 'baykus'];
   const INK = { damla: 0x24407e, leke: 0x1f5a45, kivrik: 0x8a5420, pitir: 0x5a5470 };
   window.KE_SAHNE = function ({ parent, reduced, tick, onQuality, onReady }) {
     let sc, sim = null, ox = 0, oy = 0, P = 40, W = 0, H = 0, dpr = 1, quality = 'high', auto = true, ready = false, light = 0, mood = '', moodT = 0, bite = 0, frames = 0, slow = 0, last = 0, stats = [], dead = false;
@@ -25,7 +25,9 @@
       o.shadow = sc.add.image(0, 0, 'dot').setTint(0x02040c).setAlpha(0.45).setDepth(9);
       for (let i = 0; i < 16; i++) segs.push(sc.add.image(0, 0, 'seg').setDepth(20 - i * 0.1).setVisible(false));
       o.head = sc.add.image(0, 0, 'head-calm').setDepth(21);
-      o.blots = window.KE_MAZE.BLOTS.map((b) => ({ s: sc.add.image(0, 0, 'dot').setTint(0x02040c).setAlpha(0.4).setDepth(9), g: sc.add.image(0, 0, b.name).setDepth(15), glow: sc.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(0x9fe8ff).setAlpha(0.3).setDepth(14).setVisible(false) }));
+      o.blots = window.KE_MAZE.BLOTS.map((b) => ({ s: sc.add.image(0, 0, 'dot').setTint(0x02040c).setAlpha(0.4).setDepth(9), g: sc.add.image(0, 0, b.name).setDepth(15), rim: sc.add.image(0, 0, b.name).setDepth(14.5).setTint(0xff5136).setTintMode(Phaser.TintModes.FILL), glow: sc.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(0xff3b2e).setAlpha(0.62).setDepth(5.5).setVisible(false) }));
+      o.clock = sc.add.graphics().setDepth(17);
+      o.flyers = [0, 1, 2, 3].map(() => ({ g: sc.add.image(0, 0, 'sayfa-1').setDepth(16).setVisible(false), glow: sc.add.image(0, 0, 'glow').setBlendMode('ADD').setTint(0xffe9a0).setAlpha(0.42).setDepth(5.6).setVisible(false) }));
       o.bits = sc.add.particles(0, 0, 'page', { speed: { min: 40, max: 260 }, angle: { min: 0, max: 360 }, rotate: { min: 0, max: 360 }, scale: { start: 0.55, end: 0.05 }, lifespan: 750, gravityY: 220, emitting: false }).setDepth(30);
       o.sparks = sc.add.particles(0, 0, 'dot', { speed: { min: 20, max: 170 }, scale: { start: 0.34, end: 0 }, lifespan: 520, tint: 0xffd96b, blendMode: 'ADD', emitting: false }).setDepth(31);
       o.ink = sc.add.particles(0, 0, 'dot', { speed: { min: 40, max: 320 }, scale: { start: 0.8, end: 0.05 }, lifespan: 700, gravityY: 420, tint: 0x24407e, emitting: false }).setDepth(30);
@@ -103,12 +105,18 @@
       if (!sim) return; body(now);
       o.dark.setAlpha(0.5 * (1 - light * 0.92)); const want = sim.eaten / sim.total; light += (want - light) * 0.03;
       sim.ghosts.forEach((g, i) => {
-        const b = o.blots[i], out = g.state === 'out', home = g.state === 'house', fr = sim.flip && out, seen = !(home && (i >= sim.awake || sim.flip)), dry = sim.stun > 0 && out && !fr, flat = out && !fr && g.rest > sim.elapsed, t = now / 260 + i * 1.7, w = reduced ? 0 : Math.sin(t) * 0.06, sq = home ? 0.5 : 1.12;
-        const name = g.name, im = b.g.setVisible(seen).setTexture(name), k = (P * sq) / Math.max(im.width, im.height), dx = home ? (i - 1.5) * 4.5 : 0, bob = reduced ? 0 : Math.sin(t * 1.3) * P * 0.05;
-        if (dry) im.setTint(0x8c8c99); else im.clearTint();
+        const b = o.blots[i], out = g.state === 'out', home = g.state === 'house', seen = !(home && i >= sim.awake), dry = sim.stun > 0 && out, waking = dry && sim.stun < 1300, flat = out && !dry && g.rest > sim.elapsed, t = now / 260 + i * 1.7, w = reduced || dry ? 0 : Math.sin(t) * 0.06, sq = home ? 0.5 : 1.12;
+        const name = g.name, im = b.g.setVisible(seen).setTexture(dry && !(waking && !reduced && Math.floor(sim.stun / 220) % 2) ? name + '-kuru' : name), k = (P * sq) / Math.max(im.width, im.height), dx = home ? (i - 1.5) * 4.5 : 0, bob = reduced ? 0 : Math.sin(t * 1.3) * P * 0.05;
         const sx = flat ? 1.25 : g.dash ? 1.15 : 1, sy = flat ? 0.55 : g.dash ? 0.9 : 1;
-        im.setPosition(X(g.x + dx), Y(g.y) - P * (flat ? 0 : 0.12) + (dry ? 0 : bob)).setScale(k * sx * (1 + w), k * sy * (1 - w)).setAlpha(g.tried ? 0.4 : dry ? 0.7 : 1).setAngle(reduced ? 0 : (window.KE_MAZE.VEC[g.dir].x || 0) * 7);
-        b.s.setVisible(seen).setPosition(X(g.x + dx), Y(g.y) + P * 0.38).setDisplaySize(P * 0.85 * sq, P * 0.28 * sq); b.glow.setVisible(fr && !g.tried && !low()).setPosition(X(g.x), Y(g.y)).setScale((P * 3) / 256);
+        im.setPosition(X(g.x + dx) + (waking && sim.moving && !reduced ? Math.sin(now / 28) * P * 0.05 : 0), Y(g.y) - P * (flat ? 0 : 0.12) + (dry ? 0 : bob)).setScale(k * sx * (1 + w), k * sy * (1 - w)).setAlpha(1).setAngle(reduced || dry ? 0 : (window.KE_MAZE.VEC[g.dir].x || 0) * 7);
+        b.s.setVisible(seen).setPosition(X(g.x + dx), Y(g.y) + P * 0.38).setDisplaySize(P * 0.85 * sq, P * 0.28 * sq); b.rim.setVisible(out && !dry).setTexture(name).setPosition(im.x, im.y).setScale(im.scaleX * 1.13, im.scaleY * 1.13).setAngle(im.angle); b.glow.setVisible(out && !dry).setPosition(X(g.x), Y(g.y) + P * 0.1).setScale((P * 2.7) / 256);
+      });
+      // Kuruyan lekenin üstünde kalan süre halkası; Kıtır durunca halka da durur.
+      o.clock.clear(); if (sim.stun > 0) for (const g of sim.ghosts) if (g.state === 'out') { const x = X(g.x), y = Y(g.y) - P * 0.92, r = P * 0.2, a = -Math.PI / 2; o.clock.fillStyle(0x0b1230, 0.85).fillCircle(x, y, r * 1.35); o.clock.fillStyle(sim.stun < 1300 ? 0xff7a4d : 0xffe08a, 1).slice(x, y, r, a, a + Math.PI * 2 * Math.min(0.999, sim.stun / sim.stunMax), false).fillPath(); }
+      o.flyers.forEach((b, i) => {
+        const g = sim.flyers[i], on = !!g; b.g.setVisible(on); b.glow.setVisible(on && !g.tried); if (!on) return;
+        const t = now / 150 + i * 2, im = b.g.setTexture(!reduced && Math.sin(t) < 0 ? g.name + '-2' : g.name + '-1'), k = (P * 1.55) / 200, y = Y(g.y) + P * 0.62 + (reduced ? 0 : Math.sin(t) * P * 0.06);
+        im.setPosition(X(g.x), y).setScale(k).setOrigin(0.5, 1).setAlpha(g.tried ? 0.35 : 1).setAngle(reduced ? 0 : (window.KE_MAZE.VEC[g.dir].x || 0) * 6); b.glow.setPosition(X(g.x), Y(g.y)).setScale((P * 3) / 256);
       });
       // Damla'nın birikintileri
       while (puddles.length < sim.puddles.length) puddles.push(sc.add.image(0, 0, 'dot').setTint(0x1c2f6b).setDepth(6));
@@ -129,7 +137,7 @@
     const fx = {
       crumb(e) { const s = crumbs.get(e.x + ',' + e.y); if (s) { crumbs.delete(e.x + ',' + e.y); if (reduced) s.destroy(); else { s.setDepth(25); sc.tweens.add({ targets: s, y: s.y - P * 0.4, alpha: 0, scale: s.base * 1.9, duration: 220, onComplete: () => s.destroy() }); } } if (!low()) lit(e.x, e.y); if (e.n % 2) bite = sc.time.now + 110; },
       right(x, y) { (sim.beacons ||= []).push({ x, y }); beacon(x, y); feel('chew', 700); burst(o.bits, 26, x, y); burst(o.sparks, 34, x, y); segN += 1; if (segs[0]) segs.slice(0, segN).forEach((s, i) => sc.time.delayedCall(i * 60, () => { s.pop = 0.5; })); wave(x, y, 0xffd96b); },
-      blot(i, x, y) { (sim.beacons ||= []).push({ x, y }); beacon(x, y); feel('joy', 900); o.ink.setParticleTint?.(0x9fe0ff); burst(o.ink, 34, x, y); burst(o.sparks, 30, x, y); segN += 1; wave(x, y, 0x5ff0e0); if (!reduced) sc.cameras.main.shake(160, 0.004); },
+      fly(x, y) { (sim.beacons ||= []).push({ x, y }); beacon(x, y); feel('joy', 900); burst(o.bits, 30, x, y); burst(o.sparks, 34, x, y); segN += 1; wave(x, y, 0x5ff0e0); if (!reduced) sc.cameras.main.shake(160, 0.004); },
       wrong() { feel('dizzy', 900); },
       caught(e) { o.ink.setParticleTint?.(INK[window.KE_MAZE.BLOTS[e.i].name]); burst(o.ink, 40, e.x, e.y); feel('dizzy', 1100); snap(); if (!reduced) sc.cameras.main.shake(200, 0.005); burst(o.sparks, 16, sim.hero.x, sim.hero.y); },
       lamp() { wave(sim.hero.x, sim.hero.y, 0xffe08a, 16); for (const g of sim.ghosts) if (g.state === 'out') burst(o.sparks, 14, g.x, g.y); },
@@ -141,7 +149,7 @@
         if (reduced) return; const im = sc.add.image(ox - P, oy + P * 4, 'baykus').setDepth(40); im.setScale((P * 3) / im.width);
         sc.tweens.add({ targets: im, x: ox + P * (sim.W + 1), duration: 1900, ease: 'Sine.InOut', onUpdate: (tw) => { im.y = oy + P * (4 - Math.sin(tw.progress * Math.PI) * 2 + Math.sin(tw.progress * 25) * 0.15); }, onComplete: () => im.destroy() });
       },
-      lens() { wave(sim.hero.x, sim.hero.y, 0x5ff0e0, 14); feel('joy', 900); for (const g of sim.ghosts) burst(o.sparks, 10, g.x, g.y); },
+      lens() { wave(sim.hero.x, sim.hero.y, 0x5ff0e0, 14); feel('joy', 900); queueMicrotask(() => { for (const g of sim.flyers) burst(o.sparks, 14, g.x, g.y); }); },
       win() { feel('joy', 4000); light = Math.max(light, 0.9); if (!reduced) for (let i = 0; i < 6; i++) sc.time.delayedCall(i * 180, () => burst(o.bits, 12, 30 + Math.random() * 270, 20 + Math.random() * 90)); },
     };
     function wave(x, y, tint, size = 8) { if (reduced) return; const r = o.ring.setVisible(true).setTint(tint).setPosition(X(x), Y(y)).setAlpha(0.9).setScale(0.1); sc.tweens.killTweensOf(r); sc.tweens.add({ targets: r, scale: (P * size) / 256, alpha: 0, duration: 700, ease: 'Cubic.Out', onComplete: () => r.setVisible(false) }); }

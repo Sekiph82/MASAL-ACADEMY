@@ -28,7 +28,7 @@
   sahne.quality(params.has('low') ? 'low' : opts.view);
   function layout() {
     const r = $('world').getBoundingClientRect(); tile = Math.floor(Math.min(r.width / Z.W, r.height / Z.H)); const w = tile * Z.W, h = tile * Z.H, x = Math.round(r.left + (r.width - w) / 2), y = Math.round(r.top + (r.height - h) / 2);
-    Object.assign($('words').style, { left: x - r.left + 'px', top: y - r.top + 'px', width: w + 'px', height: h + 'px' }); sahne.resize({ x, y, tile }); place();
+    Object.assign($('words').style, { left: x - r.left + 'px', top: y - r.top + 'px', width: w + 'px', height: h + 'px' }); Object.assign($('gauge').style, { left: x - r.left + tile * 4.4 + 'px', top: y - r.top + tile * (Z.H - 0.5) + 'px' }); sahne.resize({ x, y, tile }); place();
   }
   addEventListener('resize', () => requestAnimationFrame(layout));
   const at = (n) => (n + 0.5) * tile + 'px';
@@ -53,24 +53,28 @@
     const S = K.S, lv = R.level(S), key = `${S.seed}:${lv.id}:${S.visits[lv.id]}`, dk = `${key}:${S.deal}:${S.step === 'end' || S.step === 'lesson' ? S.step : S.step === 'ant' ? 'ant' : 'yol'}`;
     if (key !== simKey) { simKey = key; dealKey = ''; pairs.length = 0; row = 0; sim = Z.create({ map: S.map, blots: lv.blots, tempo: opts.tempo === 'quick' ? 1.35 : 1, seed: S.seed + S.li }); sahne.bind(sim); }
     if (dk === dealKey) return; dealKey = dk; sim.halt(); sim.facing = null;
-    if (S.step === 'ant') { sim.setWords([]); if (!sim.flip) sim.startFlip(); S.labels.forEach((w, i) => { sim.ghosts[i].tried = S.tried.includes(w); }); }
+    if (S.step === 'ant') { sim.setWords([]); if (!sim.flip) sim.startFlip(); S.labels.forEach((w, i) => { sim.flyers[i].tried = S.tried.includes(w); }); }
     else { if (sim.flip) sim.endFlip(); sim.lens = null; sim.setWords(S.step === 'syn' ? S.board.map((b, i) => ({ i, w: b.w, slot: b.slot })) : []); for (const w of sim.words) if (S.tried.includes(w.w)) w.on = false; if (S.step === 'lens') sim.placeLens(); }
     drawWords(S);
   }
   let shown = new Map();
   function drawWords(S) {
     const box = $('words'), next = new Map(), old = shown;
-    box.querySelectorAll('.blot,.lens,.owl').forEach((e) => e.remove());
+    box.querySelectorAll('.fly,.lens,.owl').forEach((e) => e.remove());
     if (S.step === 'syn' || S.step === 'ant') { const q = sim.perch(), o = btn(box, null, undefined, 'owl', t('owl')); o.innerHTML = '<img src="assets/img/baykus.webp" alt=""><span></span>'; o.lastChild.textContent = t('hint'); o.dataset.x = q.x; o.dataset.y = q.y; }
     if (S.step === 'syn') S.board.forEach((b, i) => { const p = sim.words[i]; let e = old.get(b.w); if (!e || !e.isConnected || e.classList.contains('gone')) { e = btn(box, null, b.w, 'word come'); } e.dataset.gaAction = 'word-' + i; e.setAttribute('aria-label', t('word', { w: b.w })); e.dataset.x = p.x; e.dataset.y = p.y; e.classList.remove('off', 'held'); next.set(b.w, e); });
     for (const [w, e] of old) if (!next.has(w)) { delete e.dataset.gaAction; e.classList.add('gone'); setTimeout(() => e.remove(), reduced ? 0 : 340); }
     shown = next;
     if (S.step === 'lens') { const e = btn(box, 'lens', undefined, 'lens', t('lens')); e.dataset.x = sim.lens.x; e.dataset.y = sim.lens.y; }
-    if (S.step === 'ant') S.labels.forEach((w, i) => { const e = btn(box, 'blot-' + i, w, 'word blot', t('blot', { w })); e.dataset.blot = i; });
+    if (S.step === 'ant') S.labels.forEach((w, i) => { const e = btn(box, 'fly-' + i, w, 'word fly', t('fly', { w })); e.dataset.fly = i; });
     place();
   }
-  function labels() { for (const e of $('words').querySelectorAll('.blot')) { const g = sim.ghosts[+e.dataset.blot], x = (g.x / 16) * tile, y = (g.y / 16) * tile, lim = e.offsetWidth / 2; const under = sim.facing?.kind === 'blot' && sim.facing.i === +e.dataset.blot && sim.hero.y < g.y - 4; // Kıtır üstten geldiyse levha başını örtmesin
-      e.style.left = Math.max(lim, Math.min(tile * Z.W - lim, x)) + 'px'; e.style.top = Math.max(26, Math.min(tile * Z.H - 26, y + (under ? 0.85 : -0.98) * tile)) + 'px'; clearOwl(e); } }
+  function labels() { for (const e of $('words').querySelectorAll('.fly')) { const g = sim.flyers[+e.dataset.fly]; if (!g) continue; const x = (g.x / 16) * tile, y = (g.y / 16) * tile, lim = e.offsetWidth / 2; const under = sim.facing?.kind === 'fly' && sim.facing.i === +e.dataset.fly && sim.hero.y < g.y - 4; // Kıtır üstten geldiyse levha başını örtmesin
+      e.style.left = Math.max(lim, Math.min(tile * Z.W - lim, x)) + 'px'; e.style.top = Math.max(26, Math.min(tile * Z.H - 26, y + (under ? 0.95 : -1.02) * tile)) + 'px'; clearOwl(e); }
+    // Yakın uçan dostların levhaları üst üste binmez: alttaki dostun levhası ayağının altına iner.
+    const L = [...$('words').querySelectorAll('.fly')].sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+    L.forEach((e, i) => { for (const o of L.slice(0, i)) { const dx = Math.abs(parseFloat(e.style.left) - parseFloat(o.style.left)), dy = parseFloat(e.style.top) - parseFloat(o.style.top); if (dx < (e.offsetWidth + o.offsetWidth) / 2 + 2 && Math.abs(dy) < e.offsetHeight + 2) { const y = (sim.flyers[+e.dataset.fly].y / 16) * tile + 0.95 * tile; e.style.top = Math.min(tile * Z.H - 26, Math.max(y, parseFloat(o.style.top) + e.offsetHeight + 4)) + 'px'; } } });
+  }
   // Levha baykuşun (İpucu) üstüne binmez: yanından geçer.
   function clearOwl(e) {
     const o = $('words').querySelector('.owl'); if (!o) return;
@@ -82,19 +86,26 @@
   let lastFacing = null;
   function tick(ms) {
     if (!sim) return; const live = playing() && !paused; if (live) sim.update(ms);
-    if (sim.flip) labels();
+    if (sim.flip) labels(); gauge();
+    // Leke bir sözcük kartının altına girerse kart saydamlaşır: düşman kartın arkasında gizlenmez.
+    for (const e of $('words').querySelectorAll('.word')) { const x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = e.offsetWidth / 2 + tile * 0.35, h = tile * 0.9; e.classList.toggle('over', !(sim.stun > 0) && sim.ghosts.some((g) => g.state === 'out' && Math.abs((g.x / 16) * tile - x) < w && Math.abs((g.y / 16) * tile - y) < h)); }
     for (const e of sim.drain()) {
-      if (e.type === 'crumb') { sahne.fx('crumb', e); ses.play('crumb', e.n); $('lights').firstElementChild.style.width = (sim.charge / Z.LAMP) * 100 + '%'; ses.warm(sim.eaten / sim.total); if (msg && msg.kind !== 'info') { msg = null; refresh(); } }
+      if (e.type === 'crumb') { sahne.fx('crumb', e); ses.play('crumb', e.n); gauge(); ses.warm(sim.eaten / sim.total); if (msg && msg.kind !== 'info') { msg = null; refresh(); } }
       else if (e.type === 'caught') { sahne.fx('caught', e); ses.play('splash'); say('bad', t('caught', { name: t('name.' + Z.BLOTS[e.i].name) })); }
       else if (e.type === 'face') { ses.play('face'); msg = null; faceAt = performance.now(); render(); fly(e.kind === 'word' ? K.S.board[e.i]?.w : K.S.labels[e.i]); }
-      else if (e.type === 'lamp') { sahne.fx('lamp'); ses.play('lamp'); say('good', t('lamp')); }
+      else if (e.type === 'lamp') { sahne.fx('lamp'); ses.play('lamp'); say('good', t(sim.awake ? 'lamp' : 'lamp.first', { total: Z.LAMP })); }
       else if (e.type === 'hide') say('info', t('hide'));
-      else if (e.type === 'clear') sahne.fx('lamp');
       else if (e.type === 'dash') { sahne.fx('dash', e); ses.play('face'); }
       else if (e.type === 'lens') act('lens');
-      else if (e.type === 'bite') act((e.kind === 'word' ? 'word-' : 'blot-') + e.i);
+      else if (e.type === 'bite') act(e.kind + '-' + e.i);
     }
     const f = sim.facing && live ? sim.facing.kind + sim.facing.i : null; if (f !== lastFacing) { lastFacing = f; refresh(); }
+  }
+  // Yıldız sayacı: kaç yıldız toplandı, lamba kaçta dolar. Lekeler kuruyken aynı yer kalan süreyi gösterir.
+  function gauge() {
+    const e = $('gauge'), dry = sim.stun > 0 && sim.awake > 0, n = Math.round((dry ? sim.stun / sim.stunMax : sim.charge / Z.LAMP) * 100), k = `${dry}:${n}:${sim.charge}`; if (e.dataset.k === k) return;
+    if (!dry && e.dataset.n && +e.dataset.n !== sim.charge && !reduced) { e.classList.remove('tick'); void e.offsetWidth; e.classList.add('tick'); } e.dataset.n = sim.charge;
+    e.dataset.k = k; e.classList.toggle('dry', dry); e.querySelector('b').textContent = dry ? t('gauge.dry') : t('gauge', { n: sim.charge, total: Z.LAMP }); e.querySelector('i').style.width = n + '%';
   }
   function say(kind, text) { msg = { kind, text }; refresh(); }
 
@@ -113,12 +124,12 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ga-action]'); if (!b || performance.now() - swiped < 80) return; const id = b.dataset.gaAction, n = Number(id.split('-')[1]); ses.run(true);
     if (!fast && playing() && sim) {
-      if (/^(word|blot)/.test(id) && sim.facing && soon()) return;
-      msg = null; if (/^(word|blot|lens)/.test(id)) noteOff = K.S.note;
+      if (/^(word|fly)/.test(id) && sim.facing && soon()) return;
+      msg = null; if (/^(word|fly|lens)/.test(id)) noteOff = K.S.note;
       if (id.startsWith('word-')) { const w = sim.words.find((x) => x.i === n); if (w && sim.travel(w)) return refresh(); }
       if (id === 'lens' && sim.lens && sim.travel(sim.lens)) return refresh();
-      if (id.startsWith('blot-') && sim.chase(n)) return refresh();
-      if (/^(word|blot|lens)/.test(id)) return; // yol yoksa uzaktan ısırılmaz
+      if (id.startsWith('fly-') && sim.chase(n)) return refresh();
+      if (/^(word|fly|lens)/.test(id)) return; // yol yoksa uzaktan ısırılmaz
     }
     act(id);
   });
@@ -135,16 +146,16 @@
     const sign = $('sign'); sign.classList.toggle('flip', S.step === 'ant' || S.step === 'lens'); $('rule').textContent = t('rule.' + (c ? S.step : 'lesson'));
     const tg = $('target'), name = c ? c.t : t('level.' + S.li); if (tg.textContent !== name || tg.dataset.k !== dealKey) { tg.textContent = name; tg.dataset.k = dealKey; tg.classList.remove('new'); void tg.offsetWidth; tg.classList.add('new'); }
     rich($('sentence'), c ? sentence(c.item, w || c.t) : ''); $('sentence').classList.toggle('try', !!w);
-    let moved = false; for (const e of $('words').querySelectorAll('.word')) { const n = e.textContent, on = !!w && n === w && f.kind === 'word'; if (e.classList.contains('held') && !on) moved = true; e.classList.toggle('held', on); e.classList.toggle('near', !!w && n === w && f.kind === 'blot'); if (S.tried.includes(n)) { e.classList.add('off'); delete e.dataset.gaAction; } const q = f?.kind === 'word' ? null : sim.words.find((x) => S.board[x.i]?.w === n); e.classList.toggle('aside', !!q?.aside); }
+    let moved = false; for (const e of $('words').querySelectorAll('.word')) { const n = e.textContent, on = !!w && n === w && f.kind === 'word'; if (e.classList.contains('held') && !on) moved = true; e.classList.toggle('held', on); e.classList.toggle('near', !!w && n === w && f.kind === 'fly'); if (S.tried.includes(n)) { e.classList.add('off'); delete e.dataset.gaAction; } const q = f?.kind === 'word' ? null : sim.words.find((x) => S.board[x.i]?.w === n); e.classList.toggle('aside', !!q?.aside); }
     if (moved) place(); else { labels(); held(); }
     const band = $('band'), goal = $('goal'); let text, cls = '';
-    if (S.note && S.note !== noteOff && !w) { text = noteText(S.note); cls = 'bad note'; } else if (w) { text = t(f.kind === 'blot' ? 'face.blot' : help ? 'face.try' : 'face.word', { w }); cls = 'facing'; } else if (msg && S.step !== 'lens') { text = msg.text; cls = msg.kind; } else if (S.hint && c) { text = t('hint.text', { h: R.HINT[c.item] }); }
+    if (S.note && S.note !== noteOff && !w) { text = noteText(S.note); cls = 'bad note'; } else if (w) { text = t(f.kind === 'fly' ? 'face.fly' : help ? 'face.try' : 'face.word', { w }); cls = 'facing'; } else if (msg && S.step !== 'lens') { text = msg.text; cls = msg.kind; } else if (S.hint && c) { text = t('hint.text', { h: R.HINT[c.item] }); }
     else text = c ? t(S.step === 'syn' ? (S.li === 0 ? 'goal.first' : lv.blots && S.ti === 0 ? 'goal.blots' : 'goal.syn') : 'goal.' + S.step, { t: c.t }) : t(S.step === 'end' ? 'goal.end' : S.li0 + 1 < lv.intro ? 'goal.lesson' : 'goal.enter');
     fill(goal, text); band.className = cls;
     const o = $('words').querySelector('.owl'); if (o) { o.classList.toggle('used', !L.has('hint')); if (L.has('hint')) o.dataset.gaAction = 'hint'; else delete o.dataset.gaAction; }
-    const pb = $('push'); pb.hidden = !f; pb.textContent = t(f?.kind === 'blot' ? 'release' : 'push');
-    mid.textContent = t(f ? (f.kind === 'blot' ? 'mid.catch' : 'mid.bite') : 'mid.stop'); mid.classList.toggle('bite', !!f); for (const d in padB) padB[d].classList.toggle('ready', !!f && f.dir === d);
-    $('lights').firstElementChild.style.width = ((sim.charge || 0) / Z.LAMP) * 100 + '%'; $('count').textContent = c ? t(S.tasks[S.ti].retest ? 'count.retest' : 'count', { n: S.ti + 1, total: S.tasks.length }) : S.step === 'end' ? t('count.end') : t('level.' + S.li);
+    const pb = $('push'); pb.hidden = !f; pb.textContent = t(f?.kind === 'fly' ? 'release' : 'push');
+    mid.textContent = t(f ? (f.kind === 'fly' ? 'mid.catch' : 'mid.bite') : 'mid.stop'); mid.classList.toggle('bite', !!f); for (const d in padB) padB[d].classList.toggle('ready', !!f && f.dir === d);
+    gauge(); $('count').textContent = c ? t(S.tasks[S.ti].retest ? 'count.retest' : 'count', { n: S.ti + 1, total: S.tasks.length }) : S.step === 'end' ? t('count.end') : t('level.' + S.li);
     const ul = $('pairs'); ul.replaceChildren(); for (const p of pairs.slice(-6)) el(ul, 'li', p.kind, t('pair.' + p.kind, p));
     card(S, L); sheets(S, L);
   }
@@ -154,7 +165,8 @@
     const pic = (n) => { const i = el(p, 'img'); i.src = `assets/img/${n}.webp`; i.alt = ''; if (n === 'cover') i.className = 'cover'; };
     if (S.step === 'lesson') {
       const k = `less.${S.li}.${S.li0}.`, ex = hasExample(S.li, S.li0);
-      if (!ex) (S.li === 0 ? ['cover'] : S.li === 1 ? ['damla', 'leke'] : S.li === 2 ? ['lantern', 'damla', 'leke'] : ['damla', 'leke', 'kivrik', 'pitir']).forEach(pic);
+      if (S.li === 1 && S.li0 === 1) return dryCard(p, k, S);
+      if (!ex) (S.li === 0 ? ['cover'] : S.li === 1 ? ['damla', 'leke'] : S.li === 2 ? ['lantern', 'sayfa-1', 'isilti-1', 'turna-1', 'tuy-1'] : ['damla', 'leke', 'kivrik', 'pitir']).forEach(pic);
       el(p, 'h2', '', t(k + 't'));
       if (ex) { rich(el(p, 'p', 'ex'), t(k + 'x')); for (const n of S.li === 0 ? ['', '2', '3'] : ['']) { const row = el(p, 'div', 'row'), g = t(k + 'g' + n); rich(el(row, 'p', 'ex now'), t(k + 'y' + n)); if (g) el(row, 'span', 'tag ' + g, t('tag.' + g)); } } else el(p, 'p', '', t(k + 'a'));
       el(p, 'p', '', t(k + 'b')); const b = btn(p, 'learn', t(S.li0 + 1 < R.level(S).intro ? 'learn' : 'learn.go'), 'go'); if (S.li === 0 && S.li0 === 0) b.dataset.gaPrompt = 'learn';
@@ -165,6 +177,12 @@
     el(p, 'p', '', t('end.first', r));
     const nxt = L.has('onward'); el(p, 'p', '', t(S.mastered[id] ? 'end.star' : !r.pass ? (nxt ? 'end.open' : 'end.retry') : S.done ? 'goal.end' : 'end.pass')); if (r.repair && r.repair !== id) el(p, 'p', '', t('end.weak', { what: names(r.repair) }));
     if (nxt) btn(p, 'onward', t('onward'), 'go'); btn(p, 'again', t(S.li === R.LEVELS.length - 1 ? 'again.last' : S.visits[R.level(S).id] < R.level(S).sets.length ? 'again' : 'again.same'), nxt ? 'alt' : 'go'); if (L.has('repair')) btn(p, 'repair', t('repair', { what: names(r.repair) }), 'alt');
+  }
+  // Leke neden kurur: iki yol, resimle. Yıldızlar → lamba, doğru sözcük; ikisinin de sonucu gri leke.
+  function dryCard(p, k, S) {
+    el(p, 'h2', '', t(k + 't')); const box = el(p, 'div', 'ways');
+    for (const [n, art, dry] of [['1', 'star', 'damla'], ['2', null, 'leke']]) { const d = el(box, 'div', 'way'), r = el(d, 'div', 'eq'); if (art) { for (let i = 0; i < 3; i++) Object.assign(el(r, 'img', 'st'), { src: `assets/img/${art}.webp`, alt: '' }); } else el(r, 'span', 'chip', t(k + 'chip')); el(r, 'span', 'to', '→'); Object.assign(el(r, 'img', 'gray'), { src: `assets/img/${dry}-kuru.webp`, alt: '' }); rich(el(d, 'p'), t(k + 'w' + n, { total: Z.LAMP })); }
+    el(p, 'p', '', t(k + 'a')); el(p, 'p', '', t(k + 'b')); btn(p, 'learn', t(S.li0 + 1 < R.level(S).intro ? 'learn' : 'learn.go'), 'go');
   }
   const hasExample = (li, n) => (li === 0 && n > 0) || (li === 2 && n === 1) || li === 4;
   function sheets(S, L) {
@@ -184,13 +202,13 @@
   function save() { bridge.emit('save', { snapshot: api.snapshot() }); if (!bridge.embedded && !params.has('seed')) try { localStorage.setItem(KEY, JSON.stringify(api.snapshot())); } catch { /* */ } }
   function ribbon(p) { const r = $('ribbon'); r.textContent = t('pair.' + p.kind, p); r.className = p.kind === 'ant' ? 'anti' : ''; void r.offsetWidth; r.classList.add('show'); setTimeout(() => r.classList.remove('show'), 1900); }
   function onStep(id) {
-    const S = K.S, i = Number(id.split('-')[1]), word = id.startsWith('word-'), blot = id.startsWith('blot-'); msg = null;
-    if (word || blot) {
-      const g = blot ? sim.ghosts[i] : null, w = word ? sim.words.find((x) => x.i === i) : null, x = g ? g.x : w ? (w.x + 0.5) * 16 : sim.hero.x, y = g ? g.y : w ? (w.y + 0.5) * 16 : sim.hero.y;
-      if (S.note) { row = 0; sim.reject(word ? 'word' : 'blot', i); sahne.fx('wrong'); ses.play('wrong'); }
-      else if (S.praise) { const q = { ...S.praise, t: R.ITEMS[S.praise.item].t }; pairs.push(q); sim.reward(); if (word) sahne.fx('right', x, y); else sahne.fx('blot', i, x, y); ses.play(word ? 'right' : 'splash'); if (blot) ses.play('right'); ribbon(q); msg = { kind: 'good', text: t('praise.' + q.kind, { try: R.put(q.item, q.w), t: q.t, w: q.w }) };
+    const S = K.S, i = Number(id.split('-')[1]), word = id.startsWith('word-'), fly = id.startsWith('fly-'); msg = null;
+    if (word || fly) {
+      const g = fly ? sim.flyers[i] : null, w = word ? sim.words.find((x) => x.i === i) : null, x = g ? g.x : w ? (w.x + 0.5) * 16 : sim.hero.x, y = g ? g.y : w ? (w.y + 0.5) * 16 : sim.hero.y;
+      if (S.note) { row = 0; sim.reject(word ? 'word' : 'fly', i); sahne.fx('wrong'); ses.play('wrong'); }
+      else if (S.praise) { const q = { ...S.praise, t: R.ITEMS[S.praise.item].t }; pairs.push(q); sim.reward(); if (word) sahne.fx('right', x, y); else sahne.fx('fly', x, y); ses.play('right'); ribbon(q); msg = { kind: 'good', text: t('praise.' + q.kind, { try: R.put(q.item, q.w), t: q.t, w: q.w }) };
         // Art arda doğru: raflar ışır, ikincide gizli raf açılır, üçüncüde baykuş lekeleri hokkaya yollar.
-        row += 1; if (row >= 2) { sahne.fx('shine', row); if (row === 2 && sim.openShelf()) { sahne.rebake(); msg.text += ' ' + t('secret'); } if (row === 3) { sahne.fx('friend'); msg.text += ' ' + t('friend'); sim.stun = 7000; } } }
+        row += 1; if (row >= 2) { sahne.fx('shine', row); if (row === 2 && sim.openShelf()) { sahne.rebake(); msg.text += ' ' + t('secret'); } if (row === 3) { sahne.fx('friend'); msg.text += ' ' + t('friend'); sim.dry(7000); } } }
       if (S.step === 'end') { sahne.fx('win'); ses.play('win'); ses.run(false); }
     } else if (id === 'lens') { ses.play('lens'); queueMicrotask(() => sahne.fx('lens')); }
     else if (id === 'listen') speak(); else ses.play(id === 'learn' ? 'page' : 'tap');

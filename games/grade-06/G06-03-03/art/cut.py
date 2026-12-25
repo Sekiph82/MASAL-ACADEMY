@@ -6,17 +6,17 @@ from PIL import Image
 from scipy import ndimage
 root = Path(__file__).resolve().parents[1]; D = root / 'art/drafts'; out = root / 'game/assets/img'; out.mkdir(parents=True, exist_ok=True)
 SHEETS = {'worm.png': (4, 2, 200, ['head-calm', 'head-bite', 'head-chew', 'head-dizzy', 'head-back', 'head-joy', 'seg', 'tail']),
-          'blots.png': (4, 2, 170, ['damla', 'leke', 'kivrik', 'pitir', 'damla-s', 'leke-s', 'kivrik-s', 'pitir-s']),
+          'blots.png': (4, 2, 170, ['damla', 'leke', 'kivrik', 'pitir', 'damla-kuru', 'leke-kuru', 'kivrik-kuru', 'pitir-kuru']),
           'props.png': (3, 2, 200, ['lantern', 'inkwell', 'desk', 'candle', 'star', 'fern']),
-          'friend.png': (1, 1, 220, ['baykus'])}
+          'friend.png': (1, 1, 220, ['baykus']),
+          'dostlar.png': (4, 2, 200, ['sayfa-1', 'isilti-1', 'turna-1', 'tuy-1', 'sayfa-2', 'isilti-2', 'turna-2', 'tuy-2'])}
 FULL = {'hall.png': ('hall', 1600), 'floor.png': ('floor', 512), 'books.png': ('books', 1400), 'cover.png': ('cover', 1280)}
 assets = []
 sha = lambda p: hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n') if p.suffix == '.js' else p.read_bytes()).hexdigest()
 def add(name, src, kind):
-    assets.append({'path': f'img/{name}', 'kind': kind, 'source': {'kind': 'generated', 'tool': 'Codex ImageGen (ChatGPT oturumu)', 'license': 'project-original', 'at': '2026-12-24', 'sha256': sha(out / name), 'draft': f'art/drafts/{src}', 'draftSha256': sha(D / src)}})
+    assets.append({'path': f'img/{name}', 'kind': kind, 'source': {'kind': 'generated', 'tool': 'Codex ImageGen (ChatGPT oturumu)', 'license': 'project-original', 'at': '2026-12-25' if src == 'dostlar.png' or name.endswith('-kuru.webp') else '2026-12-24', 'sha256': sha(out / name), 'draft': f'art/drafts/{src}', 'draftSha256': sha(D / src)}})
 for sheet, (cols, rows, size, names) in SHEETS.items():
     if not (D / sheet).exists(): print('yok', sheet); continue
-    if sheet == 'blots.png': names = names[:4] + [None] * 4 # şaşkın yüzler artık kullanılmıyor
     if all((out / f'{n}.webp').exists() and (out / f'{n}.webp').stat().st_mtime > (D / sheet).stat().st_mtime for n in names if n) and '--hepsi' not in sys.argv: # zaten güncel
         for n in filter(None, names): add(f'{n}.webp', sheet, 'sprite')
         continue
@@ -31,7 +31,13 @@ for sheet, (cols, rows, size, names) in SHEETS.items():
     for k, name in enumerate(names, 1):
         if not name: continue
         if name == 'star': who = np.where((who == k) & (lab != 1 + max((i for i in range(n) if owner[i + 1] == k), key=lambda i: size_[i])), 0, who) # yıldızın yanındaki parıltı kırpma kutusunu büyütmesin
-        im = Image.fromarray(np.dstack([rgb, alpha * 255 * (who == k)]).clip(0, 255).astype('uint8'), 'RGBA'); im = im.crop(im.getchannel('A').getbbox()); im.thumbnail((64, 64) if name == 'star' else (size, size), Image.LANCZOS); im.save(out / f'{name}.webp', quality=88, method=4); add(f'{name}.webp', sheet, 'sprite'); print(name, im.size)
+        im = Image.fromarray(np.dstack([rgb, alpha * 255 * (who == k)]).clip(0, 255).astype('uint8'), 'RGBA'); im = im.crop(im.getchannel('A').getbbox())
+        if name.endswith('-kuru'): # kuruyan leke: taş grisi
+            l = np.asarray(im.convert('L')).astype(float); l = 40 + (l - l.min()) / max(1, np.ptp(l)) * 175; im = Image.fromarray(np.dstack([l * .98, l * .99, l * 1.03, np.asarray(im)[..., 3]]).clip(0, 255).astype('uint8'), 'RGBA')
+        
+        if sheet == 'dostlar.png': im = im.resize((round(im.width * size / 370), round(im.height * size / 370)), Image.LANCZOS) # iki duruş aynı ölçekte kalsın
+        else: im.thumbnail((64, 64) if name == 'star' else (size, size), Image.LANCZOS)
+        im.save(out / f'{name}.webp', quality=88, method=4); add(f'{name}.webp', sheet, 'sprite'); print(name, im.size)
 for src, (name, w) in FULL.items():
     if not (D / src).exists(): print('yok', src); continue
     im = Image.open(D / src).convert('RGB')

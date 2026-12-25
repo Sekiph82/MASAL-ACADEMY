@@ -1,4 +1,4 @@
-// Saf kurallar: hangi sözcük yutulur, hangi leke yakalanır, ne öğrenildi. Yürüyüş ve kovalama labirent.js'tedir.
+// Saf kurallar: hangi sözcük yutulur, hangi dost yakalanır, ne öğrenildi. Yürüyüş ve kovalama labirent.js'tedir.
 (() => {
   'use strict';
   const C = window.KE_CONTENT, { ITEMS, GLOSS, HINT, LEVELS, ERROR_TO_LEVEL, put } = C;
@@ -45,7 +45,7 @@
     if (s.step === 'lesson') ids.push('learn');
     if (s.step === 'syn') s.board.forEach((b, i) => { if (!s.tried.includes(b.w)) ids.push('word-' + i); });
     if (s.step === 'lens') ids.push('lens');
-    if (s.step === 'ant') s.labels.forEach((w, i) => { if (!s.tried.includes(w)) ids.push('blot-' + i); });
+    if (s.step === 'ant') s.labels.forEach((w, i) => { if (!s.tried.includes(w)) ids.push('fly-' + i); });
     if ((s.step === 'syn' || s.step === 'ant') && !s.hint) ids.push('hint');
     if (s.step !== 'end' && !(s.step === 'lesson' && !s.li0)) ids.push('restart');
     if (s.step === 'end') { if (s.unlocked > s.li && s.li + 1 < LEVELS.length) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
@@ -97,7 +97,7 @@
     if (k === 'hint') { s.hint = 1; s.hinted = true; ev(s, 'hint_used', { taskId: cur(s).id, hintLevel: 1 }); return; }
     if (k === 'lens') { s.step = 'ant'; return; }
     if (k.startsWith('word-')) return pick(s, s.board[n].w);
-    if (k.startsWith('blot-')) return pick(s, s.labels[n]);
+    if (k.startsWith('fly-')) return pick(s, s.labels[n]);
     if (k.startsWith('level-')) return start(s, n);
     if (k === 'onward') return start(s, s.li + 1);
     if (k === 'again' || k === 'restart') return start(s, s.li);
@@ -107,7 +107,7 @@
     if (s.step === 'lesson') return 'learn';
     if (s.step === 'syn') return 'word-' + s.board.findIndex((b) => b.w === cur(s).right);
     if (s.step === 'lens') return 'lens';
-    if (s.step === 'ant') return 'blot-' + s.labels.indexOf(cur(s).right);
+    if (s.step === 'ant') return 'fly-' + s.labels.indexOf(cur(s).right);
     return s.unlocked > s.li && s.li + 1 < LEVELS.length ? 'onward' : 'again';
   }
   function solve(state) {
@@ -127,7 +127,7 @@
     jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; start(s, i); return true; },
     goodActions: (s) => new Set([expected(s)]),
     tags(s, a) {
-      const w = a.id.startsWith('word-') ? s.board[Number(a.id.slice(5))]?.w : a.id.startsWith('blot-') ? s.labels[Number(a.id.slice(5))] : null; if (!w) return [];
+      const w = a.id.startsWith('word-') ? s.board[Number(a.id.slice(5))]?.w : a.id.startsWith('fly-') ? s.labels[Number(a.id.slice(4))] : null; if (!w) return [];
       return [`K${level(s).phase === 'transfer' ? 3 : a.id[0] === 'w' ? 1 : 2}:${judge(s, w) ? 'violate' : 'follow'}`];
     },
   };

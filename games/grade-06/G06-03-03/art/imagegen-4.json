@@ -1,0 +1,15 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-03/art/drafts",
+ "jobs": [
+  {
+   "name": "dostlar.png",
+   "references": [
+    "games/grade-06/G06-03-03/art/drafts/friend.png",
+    "games/grade-06/G06-03-03/art/drafts/props.png"
+   ],
+   "prompt": "Original design only: do not imitate any existing game, character or brand. Match the painting style of the reference sheets (premium hand-painted 2D storybook game art, soft warm rim light from upper left, thin dark outlines). A character sheet: exactly EIGHT separate drawings in a clean grid of 4 columns and 2 rows, wide empty gaps between them, all the same size, each centred in its cell. Four NEW friendly flying library helpers, one per column. Column 1: a small happy winged book, golden-yellow cover with turquoise spine and a sweet smiling face, wings made of cream paper pages. Column 2: a round cheerful firefly with a warm glowing yellow belly, orange-red body, two clear pale-blue wings and big friendly eyes. Column 3: a folded-paper origami crane bird, bright white and coral-orange paper with crisp folds, small smiling eyes. Column 4: a tiny plump bird whose tail and crest are elegant writing quill feathers, bright turquoise and cream with a golden pen-nib beak and big friendly eyes. TOP row: each character with wings raised high. BOTTOM row: the same four characters in the same order with wings lowered. All are bright, light-coloured, kind and collectable, clearly the opposite of dark sticky ink monsters. Full body, facing viewer or three-quarter view. No text, no letters, no numbers, no logo. Background must be one perfectly flat solid magenta #FF00FF: no shadow, no floor, no gradient, no sparkles, no loose glow. No magenta or pink inside the subjects."
+  }
+ ]
+}

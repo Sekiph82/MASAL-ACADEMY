@@ -10,11 +10,11 @@ Gece, eski büyük kütüphane. Mürekkep hokkası devrildi; dört canlı leke r
 1. Tabeladaki sözcüğü ve cümlesini oku (hedef: **zengin**, "Zengin tüccar köye okul yaptırdı.").
 2. Rotayı seç: anlamı uyan sözcük nerede, lekeler nerede? Yolda ışık kırıntılarını topla.
 3. Sözcüğün önünde dünya durur; sözcük tabeladaki boşluğa uçar ve Kıtır onu ağzında tutar. Cümleyi onunla oku. Uyuyorsa ısır (sözcüğe dokun ya da aynı yöne bas), uymuyorsa bedavaya kenara it. Varmak hiçbir zaman ısırmaz.
-4. Doğruysa Kıtır uzar ve hızlanır, mürekkep birkaç saniye kurur. Tabela değişir.
-5. Yeşil fenerde kural tersine döner: lekeler şaşırır, her biri bir sözcük taşır; sen zıt anlamlıyı kovalarsın.
+4. Doğruysa Kıtır uzar ve hızlanır, mürekkep 3,5 saniye kurur. Tabela değişir.
+5. Yeşil fenerde kural tersine döner: dört kanatlı dost havalanır, her biri bir sözcük taşır; sen zıt anlamlıyı taşıyanı yakalarsın. Lekeler düşman kalır ve asla sözcük taşımaz.
 
 ## Bilgi ana eylemi nasıl yönetir
-Hedef sözcük rotayı belirler: altı sözcükten yalnız biri yenir, ötekiler yolu kapatır. Fener açıkken dört lekeden yalnız biri yakalanır. Soru kutusu, şık ya da "doğru mu?" ekranı yok; cevap yürüyüştür.
+Hedef sözcük rotayı belirler: altı sözcükten yalnız biri yenir, ötekiler yolu kapatır. Fener açıkken dört dosttan yalnız biri doğru sözcüğü verir. Soru kutusu, şık ya da "doğru mu?" ekranı yok; cevap yürüyüştür.
 
 ## Zaman
 **Kıtır durunca zaman da durur** (lekeler, birikintiler, her şey). Yavaş okuyan hiçbir şey kaybetmez. Fenerin süresi yoktur. Kaynaktaki bitmeyen yürüyüş ve süreli güç bu yüzden değişti.
@@ -34,7 +34,7 @@ Yanlıştan sonra aynı türden, sorulmamış bir görev eklenir. Üçüncü gel
 | Kod | Yanlış | Dünya | Söz |
 |---|---|---|---|
 | E_OPPOSITE | eş ararken zıddı ısırdı | Kıtır yutamaz, gözlüğü kayar; levha söner, yol açılır | sözcük cümlede denenir: "Anlam tersine döndü." |
-| E_SAME | zıt ararken eşi yakaladı | leke elinden kayar | "Anlam aynı kaldı." |
+| E_SAME | zıt ararken eşi yakaladı | dost elinden uçar | "Anlam aynı kaldı." |
 | E_NEAR | ilgili sözcük (zengin → cömert) | yutamaz | kısa anlam: "elindekini paylaşan" |
 | E_OTHER | ilgisiz sözcük | yutamaz | kısa anlam |
 | E_SENSE | sözcüğün öbür anlamına baktı | yutamaz | bu cümlede neyi anlattığı |
@@ -43,10 +43,13 @@ Yanlıştan sonra aynı türden, sorulmamış bir görev eklenir. Üçüncü gel
 Doğru cevap açıklamada söylenmez.
 
 ## Dört leke (mürekkep huyları)
-Damla damlatır: birikintisi Kıtır'ı yavaşlatır. Leke birikinti olup bekler, düz koridorda görürse sıçrar. Kıvrık Kıtır'ın ayak izini sürer. Pıtır sözcükten sözcüğe dolaşıp nöbet tutar. Fenerde kaçmazlar; raflarda süzülüp sözcük taşırlar. Dokunarak gidişte Kıtır uyanık lekelerden sakınır; yol kapalıysa güvenli köşede durur. Aynı sözcükte iki yakalanmadan sonra lekeler uzakta ve geç uyanır, dördüncüde sözcük bitene kadar uyur.
+Damla damlatır: birikintisi Kıtır'ı yavaşlatır. Leke birikinti olup bekler, düz koridorda görürse sıçrar. Kıvrık Kıtır'ın ayak izini sürer. Pıtır sözcükten sözcüğe dolaşıp nöbet tutar. Lekeler yalnız kazanılınca kurur: 24 yıldız (4,5 sn), doğru sözcük (3,5 sn) ya da Baykuş (7 sn). Kendiliğinden kurumazlar. Kuruyan leke gridir, kıpırdamaz, üstündeki halka kalan süreyi gösterir. Yol uzun süre kapalı kalırsa kurumadan birkaç saniye uzaklaşırlar. Kart altına giren leke görünsün diye kart saydamlaşır. Dokunarak gidişte Kıtır uyanık lekelerden sakınır; yol kapalıysa güvenli köşede durur. Aynı sözcükte iki yakalanmadan sonra lekeler uzakta ve geç uyanır, dördüncüde sözcük bitene kadar uyur.
+
+## Dört dost (sözcük taşıyanlar)
+Sayfa (kanatlı kitap), Işıltı (ateş böceği), Turna (kâğıt kuş), Tüy (tüy kalem kuşu). Açık renkli ve güler yüzlü; kırmızı çevreli koyu lekelerle karışmaz. Yalnız fenerde çıkarlar. Kovalama uzarsa seçilen dost Kıtır'a doğru uçar.
 
 ## Yıldız, sürpriz ve arkadaş
-24 yıldız lambayı doldurur: mürekkep bir süre kurur (cevaba dokunmaz). Art arda iki doğru: raflar ışır, gizli raf açılır (yalnız yol ekler). Üç doğru: Baykuş kanat çırpar, lekeler hokkaya döner. Baykuş labirentte durur ve dokununca ipucu verir.
+Sayaç alt çerçevede hep görünür (n / 24). 24 yıldız lambayı doldurur: mürekkep kurur (cevaba dokunmaz). Art arda iki doğru: raflar ışır, gizli raf açılır (yalnız yol ekler). Üç doğru: Baykuş kanat çırpar, lekeler hokkaya döner. Baykuş labirentte durur ve dokununca ipucu verir.
 
 ## Kaynaktan kalan ve değişen
 Kaynak: phaserjs/examples "Pacman" (kod MIT). Kalan: karo merkezinde yumuşak dönüş, dönüşü önceden saklama, anında geri dönüş, yoldaki her şeyi toplama, fenerle kovalayanın değişmesi. Örneğin takip hedefleri, dağılma/kovalama dalgaları, kaçan korkmuş düşman ve eve dönen gözler kaldırıldı.
