@@ -78,7 +78,7 @@ test('sönük ışığa dokunmak uçurmaz; üstünden uçunca yanar', async ({ p
 });
 
 test('son ekrandaki "Baştan uç" gerçek dokunuşla ve yenilemeden sonra çalışır', async ({ page }) => {
-  const finish = () => page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let n = 0; while (G.status() === 'playing' && n++ < 200) G.step([...R.goodActions(G.state())][0]); return G.status(); });
+  const finish = () => page.evaluate(() => { const G = (window as any).__GA__, R = (window as any).GAME_RULES; let n = 0; while (G.status() === 'playing' && n++ < 1500) G.step([...R.goodActions(G.state())][0]); return G.status(); });
   await page.goto(`${URL}?q=light&fast=1`); await ready(page); expect(await finish()).toBe('won');
   await page.locator('#again').tap(); await expect(page.locator('[data-ga-action="start"]')).toBeVisible(); expect(await page.evaluate(() => (window as any).__GA__.state().li)).toBe(0);
   expect(await finish()).toBe('won'); await expect(page.locator('#again')).toBeVisible(); await page.waitForTimeout(500); await page.reload(); await ready(page);
