@@ -57,6 +57,61 @@
       "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
       "mechanic": "Ayırıcı yere yalıtkan takma",
       "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K6",
+      "kind": "skill",
+      "statement": "Açık kalan yolda bozan parça, parçalar tek tek sınanarak bulunur.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Görünüşü eski olan parça bozuktur.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Takılı parçayı söküp ölçme, bozuk kutusuna atma",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K7",
+      "kind": "skill",
+      "statement": "Tuzlu suyla ıslanan bez iletir, kuru bez iletmez.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Bez hep aynı davranır.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Islanan bezi yeniden ölçme",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K8",
+      "kind": "skill",
+      "statement": "Güvenli bir alette elektrik iletkenden geçer, tutulan yer yalıtkandır.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Her yeri metal olan alet daha iyidir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Asaya iç yol ve sap takma",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K9",
+      "kind": "skill",
+      "statement": "Bir genelleme, ona uymayan tek örnekle çürür; uyan örnekler kesin ispat vermez.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "Birkaç örnek sözü ispatlar.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Eşyayı deftere tutma, çürütemedim mührü",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
+    },
+    {
+      "id": "K10",
+      "kind": "skill",
+      "statement": "Lambayı yakan iki uç arasında iletken bir yol vardır.",
+      "source": "curriculum/grade-06/outcomes: G6-FEN-30 (FB.6.6.1, s.138)",
+      "boundary": "exact",
+      "misconception": "İçi görünmeyen kutunun bağlantısı bilinemez.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Kutunun uçlarını sınayıp kabloyu bağlama",
+      "verification": "tests/unit/games/G06-02-22.test.ts"
     }
   ]
 }

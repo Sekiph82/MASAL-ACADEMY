@@ -27,22 +27,58 @@
     kasikP: { ...two('plastik'), cond: [], look: 'kasikX' },
     cubukG: { ...two('grafit'), cond: ['grafit'], look: 'cubukX' },
     cubukP: { ...two('plastik'), cond: [], look: 'cubukX' },
+    // Yağmurlu değirmen: saf suyla yapılmış şekerli su, yağ, kuru bez ve tuzlu suyla ıslanmış bez.
+    seker: { pts: [[0.36, 0.42, 'su'], [0.64, 0.42, 'su'], [0.17, 0.62, 'cam'], [0.83, 0.62, 'cam']], main: [0, 1], cond: [], shell: 'cam' },
+    yag: { pts: [[0.36, 0.42, 'yag'], [0.64, 0.42, 'yag'], [0.17, 0.62, 'cam'], [0.83, 0.62, 'cam']], main: [0, 1], cond: [], shell: 'cam' },
+    bez: { ...two('bez', 0.3, 0.7), cond: [] },
+    islakBez: { ...two('islakbez', 0.3, 0.7), cond: ['islakbez'] },
+    lastik: { ...two('kaucuk', 0.24, 0.76), cond: [] },
+    civi: { ...two('celik', 0.18, 0.82), cond: ['celik'] },
+    // Gölge pazarı: iki maddeli yeni eşyalar. Hangi parçanın yola değeceğini tezgâhın yuvası belirler.
+    fis: { pts: [[0.53, 0.5, 'halkaM'], [0.66, 0.5, 'halkaM'], [0.17, 0.5, 'halkaP'], [0.37, 0.5, 'halkaP']], main: [0, 1], cond: ['halkaM'] },
+    atas: { pts: [[0.1, 0.5, 'celik'], [0.9, 0.5, 'celik'], [0.36, 0.5, 'kapli'], [0.64, 0.5, 'kapli']], main: [0, 1], cond: ['celik'] },
+    kasikSap: { pts: [[0.13, 0.5, 'sap'], [0.36, 0.5, 'sap'], [0.66, 0.5, 'celik'], [0.84, 0.5, 'celik']], main: [2, 3], cond: ['celik'] },
   };
+  // Defterdeki sözleri sınamak için eşyanın görünen özellikleri. İletip iletmediği burada yazmaz: onu deney söyler.
+  const PROPS = {
+    bakir: { metal: 1, shiny: 1, hard: 1 }, kasik: { metal: 1, shiny: 1, hard: 1 }, anahtar: { metal: 1, shiny: 1, hard: 1 }, folyo: { metal: 1, shiny: 1 }, civi: { metal: 1, hard: 1 },
+    cubukG: { black: 1, hard: 1 }, cubukP: { black: 1, hard: 1 }, cam: { shiny: 1, hard: 1 }, seramik: { shiny: 1, hard: 1 }, tahta: { hard: 1 }, lastik: { black: 1 }, ip: {},
+    tuzlu: { liquid: 1 }, saf: { liquid: 1 }, seker: { liquid: 1 }, yag: { liquid: 1, shiny: 1 },
+  };
+  const METALS = ['bakir', 'kasik', 'anahtar', 'folyo', 'civi'];
+  // Sözler: bir eşya sözü ancak söze UYMADIĞINI deneyle gösterirse çürütür. 'allmetal' çürütülemez.
+  const CLAIMS = {
+    onlymetal: (p, c) => !p.metal && c, shiny: (p, c) => !!p.shiny && !c, black: (p, c) => !!p.black && c,
+    hard: (p, c) => !!p.hard && !c, liquid: (p, c) => !!p.liquid && !c, allmetal: (p, c) => !!p.metal && !c,
+  };
+  const CLAIM_PROP = { onlymetal: null, shiny: 'shiny', black: 'black', hard: 'hard', liquid: 'liquid', allmetal: 'metal' };
   const ID = 'G06-02-22';
   // paths: { pad: haritadaki kule ya da 'isil' (kahramanın feneri), gaps: 'il' (yol kapanmalı) | 'ya' (ayırıcı, yol açık kalmalı) }
   // skin: iki maddeli eşyanın elle tutulan dışı da ölçülür. guess: ölçmeden önce kısa tahmin (puanlanmaz).
   // cut: dalganın ortasında Işıl'ın feneri kopar; dövüş durur, yol yeniden kapatılır.
   // wave: görünüm için dalga reçetesi. shell: kabuğu yalnız o kulenin ışığında açılan gölge sayısı.
+  // Dizi sırası OYUN sırasıdır. Kimlikler kalıcıdır: eski L01–L04 aynı işi gösterir, yeni bölümler L05–L10'dur.
+  // Yol türleri: (yok) boşluk doldurma · 'fault' takılı parçalardan bozanı ayırma · 'wet' yağmurda ıslanan parça ·
+  // 'tool' asa yapma · 'claim' defterdeki sözü sınama · 'box' kapalı kutunun bağlı uçlarını bulma.
+  // cut: dövüşün ortasında yeni bir yol açılır. true = Işıl'ın feneri kopar.
   const LEVELS = [
     { id: `${ID}-L01`, phase: 'model', hints: 2, all: true, paths: [{ pad: 'isil', gaps: ['il'] }], wave: { rows: 11, abreast: 2, hp: 120, shell: 0, chief: 0 } },
     { id: `${ID}-L02`, phase: 'guided', hints: 2, cut: true, skin: true, paths: [{ pad: 1, gaps: ['il'] }], wave: { rows: 17, abreast: 3, hp: 150, shell: 5, chief: 1 } },
-    { id: `${ID}-L03`, phase: 'independent', hints: 1, cut: true, guess: true, paths: [{ pad: 3, gaps: ['il', 'ya'] }], wave: { rows: 20, abreast: 3, hp: 185, shell: 6, chief: 1, swift: true } },
-    { id: `${ID}-L04`, phase: 'transfer', hints: 1, cut: true, guess: true, paths: [{ pad: 2, gaps: ['ya', 'il'] }, { pad: 0, gaps: ['il'] }], wave: { rows: 25, abreast: 3, hp: 215, shell: 7, chief: 2, swift: true } },
+    { id: `${ID}-L05`, phase: 'guided', hints: 2, cut: { pad: 3, type: 'fault' }, paths: [{ pad: 1, type: 'fault' }], wave: { rows: 16, abreast: 3, hp: 155, shell: 0, chief: 0, sweep: true } },
+    { id: `${ID}-L03`, phase: 'independent', hints: 1, all: true, cut: true, guess: true, paths: [{ pad: 3, gaps: ['il', 'ya'] }], wave: { rows: 20, abreast: 3, hp: 185, shell: 6, chief: 1, swift: true } },
+    { id: `${ID}-L06`, phase: 'guided', hints: 2, all: true, cut: { pad: 2, type: 'wet' }, paths: [{ pad: 0, gaps: ['il', 'ya'] }], wave: { rows: 17, abreast: 3, hp: 165, shell: 0, chief: 1, boss: true, rain: true } },
+    { id: `${ID}-L07`, phase: 'independent', hints: 1, all: true, guess: true, paths: [{ pad: 'isil', type: 'tool', gaps: ['il', 'ya'] }], wave: { rows: 18, abreast: 3, hp: 175, shell: 0, chief: 1, staff: true } },
+    { id: `${ID}-L08`, phase: 'independent', hints: 1, book: true, paths: [0, 1, 2, 3].map(() => ({ pad: 'defter', type: 'claim' })), wave: { rows: 15, abreast: 3, hp: 160, shell: 0, chief: 0, seals: 3 } },
+    { id: `${ID}-L09`, phase: 'independent', hints: 1, paths: [{ pad: 1, type: 'box' }, { pad: 3, type: 'box' }], wave: { rows: 18, abreast: 3, hp: 170, shell: 5, chief: 0, turns: [1, 3] } },
+    { id: `${ID}-L10`, phase: 'transfer', hints: 1, all: true, guess: true, plan: true, cut: { pad: 2, gaps: ['il'], cutter: true }, paths: [{ pad: 2, gaps: ['il', 'ya'] }], wave: { rows: 18, abreast: 3, hp: 180, shell: 0, chief: 1, swift: true } },
+    { id: `${ID}-L04`, phase: 'transfer', hints: 0, all: true, cut: true, guess: true, paths: [{ pad: 2, gaps: ['ya', 'il'] }, { pad: 0, gaps: ['il'] }], wave: { rows: 25, abreast: 3, hp: 215, shell: 7, chief: 2, swift: true, mixed: true } },
   ];
+  const OLD_ORDER = ['L01', 'L02', 'L03', 'L04'].map((x) => `${ID}-${x}`);
   const ERROR_TO_LEVEL = {
     E_NOTEST: `${ID}-L01`, E_READ: `${ID}-L01`, E_OPEN: `${ID}-L01`,
-    E_PART: `${ID}-L02`, E_LEAK: `${ID}-L03`,
+    E_PART: `${ID}-L02`, E_LEAK: `${ID}-L03`, E_FAULT: `${ID}-L05`, E_WET: `${ID}-L06`, E_GRIP: `${ID}-L07`, E_CLAIM: `${ID}-L08`, E_PAIR: `${ID}-L09`,
   };
+  const indexOfId = (id) => LEVELS.findIndex((l) => l.id === id);
   const INDEP = new Set(['independent', 'transfer']);
 
   function rng(...seeds) {
@@ -53,15 +89,53 @@
   }
   // Tekrar gelişte başka nesneler çıkar: ziyaret sayısı listeyi döndürür.
   const take = (list, n, turn) => Array.from({ length: n }, (_, i) => list[(turn * n + i) % list.length]);
+  const blank = (k, extra) => ({ k, ev: [], shelf: null, skin: null, guess: null, in: null, tries: 0, ...extra });
+  // Pazar eşyasının yuvada tutulan yeri (m): iletken ya da yalıtkan parça.
+  const GRIPS = { kalem: [[0, 3], [1, 2]], fis: [[0, 1], [2, 3]], atas: [[0, 1], [2, 3]], kasikSap: [[2, 3], [0, 1]] };
   function stock(s, li) {
-    const turn = s.visits[LEVELS[li].id] - 1, R = rng(s.seed, li, turn), at = turn + (s.seed % 5);
-    const kinds = [
-      () => [['bakir', 'cetvel'], ['kasik', 'tahta'], ['folyo', 'cam'], ['anahtar', 'ip']][turn % 4],
-      () => ['kablo', 'kalem', ...take(['tahta', 'silgi', 'kagit'], 2, at)],
-      () => [...take(['anahtar', 'folyo', 'kasik', 'bakir'], 2, at), ...take(['cam', 'ip', 'seramik', 'silgi', 'tahta'], 2, at)],
-      () => ['tuzlu', 'saf', 'kasikM', 'kasikP', 'cubukG', 'cubukP'],
-    ][li]();
-    return (li === 0 ? kinds : R.shuffle(kinds)).map((k) => ({ k, ev: [], shelf: null, skin: null, guess: null, in: null, tries: 0 }));
+    const lv = LEVELS[li], turn = s.visits[lv.id] - 1, R = rng(s.seed, li, turn), at = turn + (s.seed % 5), n = lv.id.slice(-3);
+    const kinds = {
+      L01: () => [['bakir', 'cetvel'], ['kasik', 'tahta'], ['folyo', 'cam'], ['anahtar', 'ip']][turn % 4],
+      L02: () => ['kablo', 'kalem', ...take(['tahta', 'silgi', 'kagit'], 2, at)],
+      L03: () => [...take(['anahtar', 'folyo', 'kasik', 'bakir'], 2, at), ...take(['cam', 'ip', 'seramik', 'silgi', 'tahta'], 2, at)],
+      L04: () => ['tuzlu', 'saf', 'kasikM', 'kasikP', 'cubukG', 'cubukP'],
+      L06: () => ['tuzlu', 'seker', 'yag', 'bez', 'islakBez'],
+      L07: () => [...take(['bakir', 'folyo', 'civi', 'cubukG'], 2, at), ...take(['lastik', 'tahta', 'cam', 'silgi'], 2, at)],
+      L08: () => ['bakir', ...take(['kasik', 'anahtar', 'civi'], 1, at), 'folyo', 'cubukG', 'tuzlu', ...take(['seker', 'yag', 'saf'], 1, at), ...take(['cam', 'seramik'], 1, at), 'cubukP'],
+    }[n];
+    if (n === 'L10') {
+      const four = R.shuffle(['kalem', 'fis', 'atas', 'kasikSap']), yes = R.shuffle([true, true, false, false]);
+      return four.map((k, i) => blank(k, { m: GRIPS[k][yes[i] ? 0 : 1] }));
+    }
+    if (!kinds) return []; // bozuk parça ve kutu yolları kendi parçalarını getirir
+    const list = kinds(); return (n === 'L01' ? list : R.shuffle(list)).map((k) => blank(k));
+  }
+  /** Bir yolu kurar; gerekiyorsa o yola ait takılı ve yedek parçaları çantaya ekler. */
+  function addPath(s, def, extra) {
+    const i = s.paths.length, id = level(s).id, visit = s.visits[id], R = rng(s.seed, s.li, visit, i + 11), at = visit - 1 + (s.seed % 5) + i;
+    const p = { pad: def.pad, type: def.type || null, need: (def.gaps || []).slice(), lit: false, fault: null, tries: 0, ...extra };
+    p.put = p.need.map(() => null);
+    const add = (k, o) => s.items.push(blank(k, { p: i, ...o })) - 1;
+    if (p.type === 'fault') {
+      const good = take(['bakir', 'folyo', 'anahtar', 'kasik', 'civi'], 3, at), bad = take(['seramik', 'cam', 'tahta', 'ip', 'silgi'], 2, at);
+      p.need = ['il', 'il', 'il'];
+      p.put = R.shuffle([good[0], good[1], bad[0]]).map((k, g) => add(k, { in: [i, g], from: g }));
+      R.shuffle([good[2], bad[1]]).forEach((k) => add(k));
+    }
+    if (p.type === 'wet') {
+      // Yağmurdan önce kuru olan ayırıcı bez ıslandı: eski ölçüm artık bu bez için kanıt değildir.
+      p.need = ['ya']; p.put = [add('islakBez', { in: [i, 0], from: 0 })];
+      R.shuffle(['bez', take(['lastik', 'seramik', 'cam'], 1, at)[0], 'islakBez']).forEach((k) => add(k));
+    }
+    if (p.type === 'claim') {
+      const three = rng(s.seed, s.li, visit).shuffle(['onlymetal', 'shiny', 'black', 'hard', 'liquid']).slice(0, 3);
+      p.claim = i < 3 ? three[i] : 'allmetal';
+    }
+    if (p.type === 'box') {
+      const pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+      p.wire = pairs[(Math.floor(rng(s.seed, s.li, visit).next() * 6) + i * (1 + (visit % 4))) % 6]; p.tested = []; p.cable = [];
+    }
+    s.paths.push(p); return p;
   }
 
   const level = (s) => LEVELS[s.li];
@@ -72,48 +146,56 @@
   /** Nesne devreye takılınca yolu kapatır mı? */
   const closes = (kind) => conducts(kind, ...KINDS[kind].main);
   const mainPart = (kind) => KINDS[kind].pts[KINDS[kind].main[0]][2];
+  /** Takılan eşyanın yola değen noktaları: pazarda yuva belirler. */
+  const gripOf = (it) => it.m || KINDS[it.k].main;
+  const gripPart = (it) => KINDS[it.k].pts[gripOf(it)[0]][2];
+  const closesIt = (it) => KINDS[it.k].cond.includes(gripPart(it));
+  const connected = (p, a, b) => a !== b && p.wire.includes(a) && p.wire.includes(b);
   const partOf = (kind, i) => KINDS[kind].pts[i][2];
   /** Kanıt yeterli mi: devreye girecek parçanın iki noktası arasında ölçüm yapıldı mı? */
-  const measured = (it) => it.ev.some((e) => partOf(it.k, e[0]) === mainPart(it.k) && partOf(it.k, e[1]) === mainPart(it.k));
+  const measured = (it) => it.ev.some((e) => partOf(it.k, e[0]) === gripPart(it) && partOf(it.k, e[1]) === gripPart(it));
 
   /** Eşyanın elle tutulan dışı (kılıf, tahta) ölçüldü mü? Ölçülmeden parça yola takılmaz: yalıtkanın işi burada görülür. */
   const skinSeen = (it) => it.ev.some((e) => partOf(it.k, e[0]) === KINDS[it.k].shell && partOf(it.k, e[1]) === KINDS[it.k].shell);
   const needSkin = (s, it) => !!level(s).skin && !!KINDS[it.k].shell && it.shelf === 'il' && !it.skin;
-  const needGuess = (s, it) => !!level(s).guess && !it.guess && !it.shelf && !it.ev.length;
+  const needPlan = (s, it) => !!level(s).plan && !it.plan && !it.shelf;
+  const needGuess = (s, it) => !!level(s).guess && !it.guess && !it.shelf && !it.ev.length && !needPlan(s, it);
 
-  /** Keşfet bölümünde karşılaştırma için iki parça da ölçülür: yanan ve yanmayan lamba görülür. */
-  const untested = (s) => !!level(s).all && s.items.some((it) => !it.shelf);
-  const makePath = (p, extra) => ({ pad: p.pad, need: p.gaps.slice(), put: p.gaps.map(() => null), lit: false, fault: null, tries: 0, ...extra });
+  /** Keşfet ve bağımsız bölümlerde çantadaki her parça sınanır: keşfette karşılaştırmak için, bağımsızda yazı tura ile geçilmesin diye. */
+  const untested = (s) => !!level(s).all && s.items.some((it) => !it.shelf && it.p === undefined);
+  /** Bu yolun çantasında görünen eşyalar. */
+  const trayOf = (s, p) => s.items.map((it, i) => i).filter((i) => { const it = s.items[i]; return (p.type === 'fault' || p.type === 'wet' ? it.p === s.cur : it.p === undefined) && !it.gone; });
+  const cutDef = (lv) => (lv.cut === true ? { pad: 'isil', gaps: ['il'] } : lv.cut || null);
   const dark = (s) => s.paths.findIndex((p) => !p.lit);
   /** Işıl'ın fenerine ışık geliyor mu? Bu bölümde onun için açık bir iş yoksa önceki onarım sürer. */
   const heroLit = (s) => s.paths.every((p) => p.pad !== 'isil' || p.lit);
   function begin(s, li) {
     const lv = LEVELS[li]; s.li = li; s.visits[lv.id] = (s.visits[lv.id] || 0) + 1;
-    Object.assign(s, { step: 'intro', cur: null, sel: null, probe: [], reading: null, items: stock(s, li), hint: 0, hinted: false, fb: null, fight: null, result: null, first: {},
-      paths: lv.paths.map((p) => makePath(p)) });
+    Object.assign(s, { step: 'intro', cur: null, sel: null, probe: [], reading: null, items: stock(s, li), hint: 0, hinted: false, fb: null, fight: null, result: null, first: {}, paths: [] });
+    lv.paths.forEach((p) => addPath(s, p));
     ev(s, 'level_started', { phase: lv.phase });
   }
-  function init(seed) { const s = { seed: seed || 1, visits: {}, unlocked: 0, completed: {}, mastered: {}, events: [], done: false }; begin(s, 0); return s; }
-
-  function actions(s) {
-    const ids = [];
-    if (s.step === 'intro') ids.push('start');
-    if (s.step === 'road') { s.paths.forEach((t, i) => { if (!t.lit) ids.push('lantern-' + i); }); ids.push('wave'); }
-    // Dövüş: bütün yollar kapalıysa dalga ilerler (advance, görünüm dalga bitince bildirir); karanlık yol varsa tek çıkış çantadır.
-    if (s.step === 'fight') ids.push(dark(s) < 0 ? 'advance' : 'bench');
-    if (s.step === 'work') {
-      const t = s.paths[s.cur];
-      s.items.forEach((it, i) => { if (it.in === null) ids.push('item-' + i); });
-      const it = s.sel === null ? null : s.items[s.sel];
-      if (it && needGuess(s, it)) ids.push('guess-il', 'guess-ya');
-      else if (it) { KINDS[it.k].pts.forEach((_, p) => ids.push('probe-' + p)); if (!it.shelf || needSkin(s, it)) ids.push('shelf-il', 'shelf-ya'); }
-      t.put.forEach((p, g) => { if (p !== null || (it && !needSkin(s, it))) ids.push('gap-' + g); });
-      if (t.put.every((p) => p !== null) && !untested(s)) ids.push('switch');
-      if (s.hint < level(s).hints) ids.push('hint');
-      ids.push('leave');
-    }
-    if (s.step === 'end') { if (s.li + 1 < LEVELS.length && s.unlocked > s.li) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
-    return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
+  function init(seed) { const s = { v: 2, seed: seed || 1, visits: {}, open: { [LEVELS[0].id]: true }, completed: {}, mastered: {}, events: [], done: false }; begin(s, 0); return s; }
+  /** Dört bölümlük eski kayıt: sıra numaraları kimliğe çevrilir, biten bölümler biter kalır. */
+  function migrate(s) {
+    if (!s || s.v === 2) return s;
+    const completed = s.completed || {}, finished = !!s.done || !!completed[OLD_ORDER[3]], open = {};
+    // Açık ya da bitmiş en ileri bölümden (son bölüm sayılmaz) öncekiler de açılır: araya giren yeni bölümler kilitli kalmaz.
+    const reached = Math.max(0, ...[...Object.keys(completed), ...OLD_ORDER.slice(0, (s.unlocked || 0) + 1)].map(indexOfId).filter((i) => i >= 0 && i < LEVELS.length - 1));
+    LEVELS.forEach((l, i) => { if (finished || i <= reached) open[l.id] = true; });
+    OLD_ORDER.slice(0, (s.unlocked || 0) + 1).forEach((id) => { open[id] = true; });
+    const li = indexOfId(OLD_ORDER[s.li] || OLD_ORDER[0]); open[LEVELS[li].id] = true;
+    Object.assign(s, { v: 2, old: true, li, open, completed, done: false });
+    delete s.unlocked;
+    if (s.fight) s.fight.n = s.fight.cut ? 1 : 0;
+    return s;
+  }
+  /** Sıradaki bölüm: açık ve bitmemiş ilk bölüm, yoksa oyun sırasındaki bir sonraki. */
+  function nextOf(s) {
+    const free = (i) => s.open[LEVELS[i].id] && !s.completed[LEVELS[i].id], all = LEVELS.map((_, i) => i);
+    const hit = all.find((i) => i !== s.li && free(i)); // eski kayıtta araya giren yeni bölümler atlanmaz
+    if (hit !== undefined) return hit;
+    return s.li + 1 < LEVELS.length && s.open[LEVELS[s.li + 1].id] ? s.li + 1 : null;
   }
 
   // Bir işin ilk denemesi kaydedilir; ipucu kullanıldıysa bağımsız sayılmaz.
@@ -122,10 +204,12 @@
     if (!(task in s.first)) s.first[task] = { ok: !err, err, clean: !err && !help };
     ev(s, 'attempt', { taskId, stepId, correct: !err, errorCode: err, hintLevel: help, response });
   }
+  const isCloth = (k) => k === 'bez' || k === 'islakBez';
+  const fixes = (p) => p.type === 'fault' || p.type === 'wet';
   function judgeShelf(it, say) {
     if (!it.ev.length) return 'E_NOTEST';
     if (!measured(it)) return 'E_PART';
-    return (say === 'il') === closes(it.k) ? null : 'E_READ';
+    return (say === 'il') === closesIt(it) ? null : isCloth(it.k) ? 'E_WET' : 'E_READ';
   }
   /** Dış kısım: iki noktası da dışta olan ölçüm ister. Doğru okuma her zaman ölçümün kendisidir. */
   function judgeSkin(it, say) {
@@ -133,15 +217,47 @@
     if (!skinSeen(it)) return 'E_PART';
     return (say === 'il') === KINDS[it.k].cond.includes(KINDS[it.k].shell) ? null : 'E_READ';
   }
+  /** Takılı parçayı "bozuk" diye kutuya atmak: parça o yerde işini gerçekten yapamıyorsa doğrudur. */
+  function judgeBin(p, it) {
+    if (!it.ev.length) return 'E_NOTEST';
+    if (!measured(it)) return 'E_PART';
+    return closesIt(it) !== (p.need[it.from] === 'il') ? null : isCloth(it.k) ? 'E_WET' : 'E_FAULT';
+  }
+  /** Defter: eşya sözü ancak söze uymadığını deneyle gösterirse çürütür. */
+  function judgeClaim(claim, it) {
+    if (!it.ev.length) return 'E_NOTEST';
+    if (!measured(it)) return 'E_PART';
+    return CLAIMS[claim](PROPS[it.k] || {}, closesIt(it)) ? null : 'E_CLAIM';
+  }
+  /** "Çürütemedim" mührü yalnız çürütülemeyen sözde ve en az üç ayrı metal denendikten sonra doğrudur. */
+  const metalsTried = (s) => s.items.filter((it) => METALS.includes(it.k) && it.p === undefined && measured(it)).length;
+  const judgeStamp = (s, p) => (p.claim === 'allmetal' && metalsTried(s) >= 3 ? null : 'E_CLAIM');
+  /** Kutunun iki ucunu bağlamak: o çift ölçülmüş ve lambayı yakmış olmalı. */
+  function judgePair(p) {
+    const [a, b] = p.cable, seen = p.tested.find((e) => e[0] === Math.min(a, b) && e[1] === Math.max(a, b));
+    return !seen ? ['E_PAIR', 'untested'] : seen[2] ? [null, null] : ['E_PAIR', 'unlit'];
+  }
   function judgeSwitch(s, t) {
+    if (t.type === 'box') { const [e, why] = judgePair(t); return [e, null, why]; }
+    if (fixes(t)) {
+      const bad = t.put.findIndex((i, g) => { const it = s.items[i]; return it.from !== g && !measured(it); }); if (bad >= 0) return ['E_NOTEST', bad];
+      const wrong = t.put.findIndex((i, g) => closesIt(s.items[i]) !== (t.need[g] === 'il'));
+      if (wrong >= 0) return [isCloth(s.items[t.put[wrong]].k) ? 'E_WET' : t.need[wrong] === 'il' ? 'E_OPEN' : 'E_LEAK', wrong];
+      // Yol tutuyor olsa da çıkarılan parça hakkında karar verilmeden iş bitmez: deneme yanılma sayılmasın.
+      const left = s.items.findIndex((it) => it.p === s.cur && it.from !== undefined && !it.gone && it.in === null);
+      return left >= 0 ? ['E_NOTEST', null, 'left', left] : [null, null];
+    }
     const bad = t.put.findIndex((i) => !s.items[i].shelf); if (bad >= 0) return ['E_NOTEST', bad];
-    const open = t.need.findIndex((n, g) => n === 'il' && !closes(s.items[t.put[g]].k)); 
-    const leak = t.need.findIndex((n, g) => n === 'ya' && closes(s.items[t.put[g]].k)); 
+    const open = t.need.findIndex((n, g) => n === 'il' && !closesIt(s.items[t.put[g]]));
+    const leak = t.need.findIndex((n, g) => n === 'ya' && closesIt(s.items[t.put[g]]));
+    const code = (g, e) => (isCloth(s.items[t.put[g]].k) ? 'E_WET' : e);
+    // Asada tutulan yer pil yoluna girmez: önce iç yol, sonra sap. Devrede ise pile yakın olan yer belirler.
+    if (t.type === 'tool') return open >= 0 ? ['E_OPEN', open] : leak >= 0 ? ['E_GRIP', leak] : [null, null];
     // Pile yakın olan yer belirler: açık boşluk önceyse hiçbir yerde akım yoktur; kaçak önceyse elektrik pile oradan döner.
-    if (open >= 0 && (leak < 0 || open < leak)) return ['E_OPEN', open];
-    if (leak >= 0) return ['E_LEAK', leak];
-    // Saf su göstergeyi yakmaz ama açık kapta hemen kirlenir: ayırıcı olarak güvenilmez. Hata sayılmaz, nedeni söylenir.
-    const wet = t.need.findIndex((n, g) => n === 'ya' && s.items[t.put[g]].k === 'saf'); if (wet >= 0) return ['WET', wet];
+    if (open >= 0 && (leak < 0 || open < leak)) return [code(open, 'E_OPEN'), open];
+    if (leak >= 0) return [code(leak, 'E_LEAK'), leak];
+    // Saf su ve şekerli su göstergeyi yakmaz ama açık kapta hemen kirlenir: ayırıcı olarak güvenilmez. Hata sayılmaz, nedeni söylenir.
+    const wet = t.need.findIndex((n, g) => n === 'ya' && ['saf', 'seker'].includes(s.items[t.put[g]].k)); if (wet >= 0) return ['WET', wet];
     return [null, null];
   }
   function finish(s) {
@@ -150,57 +266,129 @@
     const pass = !indep || right >= Math.ceil(total * 0.8);
     s.result = { right, total, pass, repair: pass ? null : Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null };
     s.completed[lv.id] = { right, total };
-    if (indep && clean === total) s.mastered[lv.id] = true;
+    if (indep && total && clean === total) s.mastered[lv.id] = true;
     // Üçüncü gelişte yol açılır: takılan öğrenci kapıda kalmaz. Ustalık işareti yine verilmez.
-    if ((pass || s.visits[lv.id] >= 3) && s.li + 1 < LEVELS.length) s.unlocked = Math.max(s.unlocked, s.li + 1);
+    const through = pass || s.visits[lv.id] >= 3;
+    if (through) {
+      const after = LEVELS.slice(s.li + 1);
+      for (const l of [after[0], after.find((x) => !s.completed[x.id])]) if (l) s.open[l.id] = true;
+      // Eski dört bölümlük oyunu bitiren öğrenciye bütün bölümler açılır.
+      if (s.old && lv.id === `${ID}-L04`) LEVELS.forEach((l) => { s.open[l.id] = true; });
+    }
     if (!indep) ev(s, 'tutorial_completed', {});
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: total, tasksCorrect: right, tasksIndependentCorrect: indep ? clean : 0 });
-    s.step = 'end'; if (s.li === LEVELS.length - 1 && (pass || s.visits[lv.id] >= 3)) s.done = true;
+    s.step = 'end'; if (through && s.li === LEVELS.length - 1 && LEVELS.every((l) => s.completed[l.id])) s.done = true;
   }
   const go = (s, li) => { s.done = false; begin(s, li); };
 
+  function actions(s) {
+    migrate(s);
+    const ids = [];
+    if (s.step === 'intro') ids.push('start');
+    if (s.step === 'road') { s.paths.forEach((t, i) => { if (!t.lit) ids.push('lantern-' + i); }); ids.push('wave'); }
+    // Dövüş: bütün yollar kapalıysa dalga ilerler (advance, görünüm dalga bitince bildirir); karanlık yol varsa tek çıkış çantadır.
+    if (s.step === 'fight') ids.push(dark(s) < 0 ? 'advance' : 'bench');
+    if (s.step === 'work') {
+      const t = s.paths[s.cur], it = s.sel === null ? null : s.items[s.sel];
+      if (t.type === 'box') { for (const k of ['t', 'c']) for (let n = 0; n < 4; n++) ids.push(`${k}-${n}`); if (t.cable.length === 2) ids.push('switch'); }
+      else {
+        for (const i of trayOf(s, t)) if (s.items[i].in === null) ids.push('item-' + i);
+        if (it && needGuess(s, it)) ids.push('guess-il', 'guess-ya');
+        else if (it) {
+          KINDS[it.k].pts.forEach((_, p) => ids.push('probe-' + p));
+          if ((!t.type || t.type === 'tool') && !needPlan(s, it) && (!it.shelf || needSkin(s, it))) ids.push('shelf-il', 'shelf-ya');
+        }
+        if (t.type === 'claim') { if (it) ids.push('show'); ids.push('stamp'); }
+        else {
+          t.put.forEach((p, g) => { if (p !== null || (it && !needSkin(s, it))) ids.push('gap-' + g); });
+          if (fixes(t) && it && it.from !== undefined) ids.push('bin');
+          if (t.put.every((p) => p !== null) && ((t.type && t.type !== 'tool') || !untested(s))) ids.push('switch');
+        }
+      }
+      if (s.hint < level(s).hints) ids.push('hint');
+      ids.push('leave');
+    }
+    if (s.step === 'end') { if (nextOf(s) !== null && !s.done) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
+    return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
+  }
+
   function apply(s, a) {
+    migrate(s);
     const id = a.id, n = Number(id.split('-')[1]); s.events = []; if (id === 'listen') return;
     s.fb = null;
     const open = (i) => { s.step = 'work'; s.cur = i; s.sel = null; s.probe = []; s.reading = null; };
     const close = () => { s.cur = null; s.sel = null; s.probe = []; s.reading = null; s.step = s.fight ? 'fight' : 'road'; };
-    // İlk bölüm fenersiz açılır: önce vuruşun neden sönük olduğu görülür, sonra çanta.
-    if (id === 'start') { if (s.li === 0 && s.visits[LEVELS[0].id] === 1) { s.step = 'fight'; s.fight = { cut: true }; } else s.step = 'road'; return; }
+    const reset = () => { s.probe = []; s.reading = null; };
+    // İlk bölüm fenersiz açılır: önce vuruşun neden sönük olduğu görülür, sonra çanta. Defter bölümü de dalganın içinde başlar.
+    if (id === 'start') {
+      if ((s.li === 0 && s.visits[LEVELS[0].id] === 1) || level(s).book) { s.step = 'fight'; s.fight = { cut: true }; } else s.step = 'road';
+      return;
+    }
     if (id.startsWith('lantern-')) { open(n); return; }
     if (id === 'bench') { open(dark(s)); return; }
     if (id === 'leave') { close(); return; }
-    if (id.startsWith('item-')) { s.sel = n; s.probe = []; s.reading = null; return; }
+    if (id.startsWith('item-')) { s.sel = n; reset(); return; }
     if (id.startsWith('probe-')) {
-      const it = s.items[s.sel]; if (s.probe.length === 2) { s.probe = []; s.reading = null; }
+      const it = s.items[s.sel]; if (s.probe.length === 2) reset();
       if (s.probe.includes(n)) { s.probe = []; return; }
       s.probe.push(n);
-      if (s.probe.length === 2) { const lit = conducts(it.k, ...s.probe); s.reading = { lit, parts: s.probe.map((p) => partOf(it.k, p)) }; if (!it.ev.some((e) => e[0] === Math.min(...s.probe) && e[1] === Math.max(...s.probe))) it.ev.push([Math.min(...s.probe), Math.max(...s.probe), lit]); }
+      if (s.probe.length < 2) return;
+      if (needPlan(s, it)) {
+        // Önce hangi ölçümün gerektiği seçilir: yuvanın tuttuğu yerin iki noktası.
+        const ok = s.probe.every((p) => partOf(it.k, p) === gripPart(it)), err = ok ? null : 'E_PART';
+        attempt(s, `${it.k}-yer`, 'yer', err, s.probe.map((p) => partOf(it.k, p)).join('+')); s.fb = { k: 'plan', err, item: it.k, ok }; if (ok) it.plan = true; reset(); return;
+      }
+      const lit = conducts(it.k, ...s.probe); s.reading = { lit, parts: s.probe.map((p) => partOf(it.k, p)) };
+      if (!it.ev.some((e) => e[0] === Math.min(...s.probe) && e[1] === Math.max(...s.probe))) it.ev.push([Math.min(...s.probe), Math.max(...s.probe), lit]);
       return;
     }
+    if (id.startsWith('t-')) {
+      const t = s.paths[s.cur]; if (s.probe.length === 2) reset();
+      if (s.probe.includes(n)) { s.probe = []; return; }
+      s.probe.push(n);
+      if (s.probe.length === 2) { const [x, y] = [Math.min(...s.probe), Math.max(...s.probe)], lit = connected(t, x, y); s.reading = { lit }; if (!t.tested.some((e) => e[0] === x && e[1] === y)) t.tested.push([x, y, lit]); }
+      return;
+    }
+    if (id.startsWith('c-')) { const t = s.paths[s.cur]; t.fault = null; t.cable = t.cable.includes(n) ? t.cable.filter((x) => x !== n) : [...t.cable, n].slice(-2); return; }
     if (id.startsWith('guess-')) { s.items[s.sel].guess = id.slice(6); return; } // tahmin yanlış sayılmaz; ölçümle karşılaştırılır
     if (id.startsWith('shelf-') && needSkin(s, s.items[s.sel])) {
       const it = s.items[s.sel], say = id.slice(6), err = judgeSkin(it, say);
       attempt(s, it.k + '-dis', 'kanit', err, say); s.fb = { k: 'skin', err, item: it.k, say, ok: !err };
       if (err) it.ev = []; else it.skin = say;
-      s.probe = []; s.reading = null; return;
+      reset(); return;
     }
     if (id.startsWith('shelf-')) {
       const it = s.items[s.sel], say = id.slice(6), err = judgeShelf(it, say); it.tries += 1;
-      attempt(s, it.k, 'kanit', err, say); s.fb = { k: 'shelf', err, item: it.k, say, ok: !err, guess: it.guess, at: it.ev.length ? it.ev[it.ev.length - 1].slice(0, 2).map((p) => partOf(it.k, p)).find((p) => p !== mainPart(it.k)) || null : null };
-      if (!err) { it.shelf = say; s.probe = []; s.reading = null; }
-      else { it.ev = []; s.probe = []; s.reading = null; } // tahminle ayrılamaz: kanıt silinir, yeniden ölçülür
+      attempt(s, it.k, 'kanit', err, say); s.fb = { k: 'shelf', err, item: it.k, say, ok: !err, guess: it.guess, at: it.ev.length ? it.ev[it.ev.length - 1].slice(0, 2).map((p) => partOf(it.k, p)).find((p) => p !== gripPart(it)) || null : null };
+      if (!err) it.shelf = say; else it.ev = []; // tahminle ayrılamaz: kanıt silinir, yeniden ölçülür
+      reset(); return;
+    }
+    if (id === 'bin') {
+      const t = s.paths[s.cur], it = s.items[s.sel], err = judgeBin(t, it);
+      attempt(s, `ariza${s.cur + 1}-${it.from}`, 'ariza', err, it.k); s.fb = { k: 'bin', err, item: it.k, ok: !err };
+      if (!err) { it.gone = true; s.sel = null; reset(); return; }
+      // Sağlam parça kutuda kalmaz: yerine geri döner (yer boşsa).
+      if ((err === 'E_FAULT' || err === 'E_WET') && t.put[it.from] === null) { t.put[it.from] = s.sel; it.in = [s.cur, it.from]; s.sel = null; reset(); }
+      return;
+    }
+    if (id === 'show' || id === 'stamp') {
+      const t = s.paths[s.cur], it = id === 'show' ? s.items[s.sel] : null, err = it ? judgeClaim(t.claim, it) : judgeStamp(s, t);
+      attempt(s, `soz-${t.claim}`, 'soz', err, it ? it.k : 'curutemedim'); t.tries += 1;
+      s.fb = { k: 'claim', err, claim: t.claim, item: it ? it.k : null, ok: !err };
+      if (!err) { t.lit = true; t.by = it ? it.k : null; s.hint = 0; close(); }
       return;
     }
     if (id.startsWith('gap-')) {
       const t = s.paths[s.cur], old = t.put[n]; t.fault = null;
       if (old !== null) s.items[old].in = null;
-      if (s.sel !== null && s.sel !== old && !needSkin(s, s.items[s.sel])) { t.put[n] = s.sel; s.items[s.sel].in = [s.cur, n]; s.sel = null; } else t.put[n] = null;
-      s.probe = []; s.reading = null; return;
+      if (s.sel !== null && s.sel !== old && !needSkin(s, s.items[s.sel])) { t.put[n] = s.sel; s.items[s.sel].in = [s.cur, n]; s.sel = null; }
+      else { t.put[n] = null; if (fixes(t) && old !== null) s.sel = old; } // takılı parça sökülünce deney tezgâhına gelir
+      reset(); return;
     }
     if (id === 'switch') {
-      const t = s.paths[s.cur], [err, g] = judgeSwitch(s, t); t.tries += 1;
-      if (err !== 'WET') attempt(s, `yol${s.cur + 1}`, 'devre', err, t.put.map((i) => s.items[i].k).join('+'));
-      s.fb = { k: 'switch', err, path: s.cur, gap: g, item: g === null ? null : s.items[t.put[g]].k, ok: !err };
+      const t = s.paths[s.cur], [err, g, why, left] = judgeSwitch(s, t); t.tries += 1;
+      if (err !== 'WET') attempt(s, `yol${s.cur + 1}`, 'devre', err, t.type === 'box' ? t.cable.join('-') : t.put.map((i) => s.items[i].k).join('+'));
+      s.fb = { k: 'switch', err, why: why || null, path: s.cur, gap: g, item: left !== undefined ? s.items[left].k : g === null ? null : s.items[t.put[g]].k, ok: !err };
       if (err) { t.fault = { g, err }; return; }
       t.lit = true; t.fault = null; s.hint = 0; close(); return;
     }
@@ -208,48 +396,82 @@
     if (id === 'wave') { s.step = 'fight'; s.fight = { cut: !level(s).cut }; s.fb = dark(s) < 0 ? null : { k: 'dark', path: dark(s), ok: false }; return; }
     if (id === 'advance') {
       if (s.fight.cut) { s.fight = null; finish(s); return; }
-      s.fight.cut = true; s.paths.push(makePath({ pad: 'isil', gaps: ['il'] }, { torn: true })); s.fb = { k: 'cut', ok: false }; return;
+      s.fight.cut = true; const d = cutDef(level(s)); addPath(s, d, { torn: true }); s.fb = { k: 'cut', type: d.type || (d.cutter ? 'cutter' : null), ok: false }; return;
     }
-    if (id === 'onward') return go(s, s.li + 1);
+    if (id === 'onward') return go(s, nextOf(s));
     if (id === 'again') return go(s, s.li);
-    if (id === 'repair') return go(s, LEVELS.findIndex((l) => l.id === s.result.repair));
+    if (id === 'repair') return go(s, indexOfId(s.result.repair));
   }
 
   /** Sıradaki doğru hamle (rehber, ipucu ve denetim tanığı kullanır). */
   function expected(s) {
+    migrate(s);
     if (s.step === 'intro') return 'start';
-    if (s.step === 'end') return s.li + 1 < LEVELS.length && s.unlocked > s.li ? 'onward' : 'again';
+    if (s.step === 'end') return nextOf(s) !== null && !s.done ? 'onward' : 'again';
     if (s.step === 'road') return dark(s) < 0 ? 'wave' : 'lantern-' + dark(s);
     if (s.step === 'fight') return dark(s) < 0 ? 'advance' : 'bench';
-    const t = s.paths[s.cur], fits = (it, g) => closes(it.k) === (t.need[g] === 'il') && !(t.need[g] === 'ya' && it.k === 'saf');
+    const t = s.paths[s.cur];
+    const pairOn = (k, have, m) => (have.length === 1 && m.includes(have[0]) ? `${k}-${m.find((p) => p !== have[0])}` : `${k}-${have.length === 1 ? have[0] : m[0]}`);
+    if (t.type === 'box') {
+      const hit = t.tested.find((e) => e[2]);
+      if (!hit) return pairOn('t', s.probe, [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].find(([x, y]) => !t.tested.some((e) => e[0] === x && e[1] === y)));
+      const off = t.cable.find((x) => x !== hit[0] && x !== hit[1]); if (off !== undefined) return 'c-' + off;
+      const miss = [hit[0], hit[1]].find((x) => !t.cable.includes(x)); return miss !== undefined ? 'c-' + miss : 'switch';
+    }
+    const tray = trayOf(s, t);
+    const measure = (it, i) => (s.sel !== i ? 'item-' + i : needGuess(s, it) ? (closesIt(it) ? 'guess-il' : 'guess-ya') : pairOn('probe', s.probe, gripOf(it)));
+    if (t.type === 'claim') {
+      if (t.claim === 'allmetal') {
+        if (metalsTried(s) >= 3) return 'stamp';
+        const i = tray.find((j) => METALS.includes(s.items[j].k) && !measured(s.items[j])); return measure(s.items[i], i);
+      }
+      const ok = (j) => CLAIMS[t.claim](PROPS[s.items[j].k] || {}, closesIt(s.items[j]));
+      const i = tray.find((j) => ok(j) && measured(s.items[j])) ?? tray.find(ok), it = s.items[i];
+      return s.sel === i && measured(it) ? 'show' : measure(it, i);
+    }
+    const bad = (it, g) => closesIt(it) !== (t.need[g] === 'il');
+    if (fixes(t)) {
+      const out = tray.find((i) => s.items[i].from !== undefined && s.items[i].in === null);
+      if (out !== undefined) { const it = s.items[out]; if (!measured(it) || s.sel !== out) return measure(it, out); return bad(it, it.from) ? 'bin' : 'gap-' + it.from; }
+      const g = t.put.findIndex((i, at) => i !== null && bad(s.items[i], at)); if (g >= 0) return 'gap-' + g;
+      const hole = t.put.findIndex((i) => i === null); if (hole < 0) return 'switch';
+      const i = tray.find((j) => s.items[j].from === undefined && s.items[j].in === null && !bad(s.items[j], hole)), it = s.items[i];
+      return measured(it) && s.sel === i ? 'gap-' + hole : measure(it, i);
+    }
+    const fits = (it, g) => !bad(it, g) && !(t.need[g] === 'ya' && ['saf', 'seker'].includes(it.k));
     const wrong = t.put.findIndex((i, g) => i !== null && (!fits(s.items[i], g) || !s.items[i].shelf)); if (wrong >= 0) return 'gap-' + wrong;
-    let g = t.put.findIndex((i) => i === null); if (g < 0 && !untested(s)) return 'switch';
-    const rest = g < 0, free = s.items.map((it, i) => [it, i]).filter(([it]) => it.in === null && (rest ? !it.shelf : fits(it, g)));
+    let g = t.put.findIndex((i) => i === null); if (g < 0 && ((t.type && t.type !== 'tool') || !untested(s))) return 'switch';
+    const rest = g < 0, free = tray.map((i) => [s.items[i], i]).filter(([it]) => it.in === null && (rest ? !it.shelf : fits(it, g)));
     const [it, i] = free.find(([x]) => x.shelf) || free[0];
     if (s.sel !== i) return 'item-' + i;
     const skin = needSkin(s, it);
     if (it.shelf && !skin) return 'gap-' + g;
-    if (needGuess(s, it)) return closes(it.k) ? 'guess-il' : 'guess-ya';
+    if (needPlan(s, it)) return pairOn('probe', s.probe, gripOf(it));
+    if (needGuess(s, it)) return closesIt(it) ? 'guess-il' : 'guess-ya';
     if (skin && skinSeen(it)) return 'shelf-ya';
-    if (skin || !measured(it)) { const K = KINDS[it.k], m = skin ? K.pts.map((_, p) => p).filter((p) => K.pts[p][2] === K.shell) : K.main; return s.probe.length === 1 && m.includes(s.probe[0]) ? 'probe-' + m.find((p) => p !== s.probe[0]) : 'probe-' + (s.probe.length === 1 ? s.probe[0] : m[0]); }
-    return closes(it.k) ? 'shelf-il' : 'shelf-ya';
+    if (skin || !measured(it)) { const K = KINDS[it.k]; return pairOn('probe', s.probe, skin ? K.pts.map((_, p) => p).filter((p) => K.pts[p][2] === K.shell) : gripOf(it)); }
+    return closesIt(it) ? 'shelf-il' : 'shelf-ya';
   }
   function solve(state) {
     const s = JSON.parse(JSON.stringify(state)), route = [];
-    while (!s.done && route.length < 600) { const id = expected(s); if (!actions(s).some((x) => x.id === id)) throw new Error(`${s.step}: ${id}`); route.push(id); apply(s, { id }); }
+    while (!s.done && route.length < 2000) { const id = expected(s); if (!actions(s).some((x) => x.id === id)) throw new Error(`${level(s).id} ${s.step}: ${id}`); route.push(id); apply(s, { id }); }
     return route;
   }
 
   window.GAME_RULES = {
-    KINDS, LEVELS, ERROR_TO_LEVEL, init, actions, apply, level, conducts, closes, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested, needSkin, needGuess,
+    KINDS, PROPS, CLAIMS, LEVELS, ERROR_TO_LEVEL, init, migrate, actions, apply, level, conducts, closes, closesIt, gripOf, gripPart, measured, mainPart, partOf, judgeShelf, expected, solve, heroLit, dark, untested, trayOf, nextOf, metalsTried, needSkin, needGuess, needPlan,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.paths.filter((t) => t.lit).length / (s.paths.length + 1))) / LEVELS.length)),
-    jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; go(s, i); return true; },
+    jumpTo(s, i) { migrate(s); if (!LEVELS[i] || !s.open[LEVELS[i].id]) return false; s.events = []; go(s, i); return true; },
     // Tahminin iyisi kötüsü yok: ikisi de öğrenciyi ölçüme götürür.
     goodActions: (s) => { const id = expected(s); return new Set(id.startsWith('guess-') ? ['guess-il', 'guess-ya'] : [id]); },
     tags(s, a) {
-      if (a.id.startsWith('shelf-')) { const it = s.items[s.sel], e = (needSkin(s, it) ? judgeSkin : judgeShelf)(it, a.id.slice(6)); return [`${KINDS[it.k].shell ? 'K3' : e === 'E_NOTEST' ? 'K1' : 'K2'}:${e ? 'violate' : 'follow'}`]; }
-      if (a.id === 'switch') { const t = s.paths[s.cur], [e] = judgeSwitch(s, t); return [`${t.need.includes('ya') ? 'K5' : 'K4'}:${e ? 'violate' : 'follow'}`]; }
+      const tag = (k, e) => [`${k}:${e && e !== 'WET' ? 'violate' : 'follow'}`];
+      if (a.id.startsWith('shelf-')) { const it = s.items[s.sel], e = (needSkin(s, it) ? judgeSkin : judgeShelf)(it, a.id.slice(6)); return tag(isCloth(it.k) ? 'K7' : KINDS[it.k].shell ? 'K3' : e === 'E_NOTEST' ? 'K1' : 'K2', e); }
+      if (a.id === 'bin') { const it = s.items[s.sel]; return tag(isCloth(it.k) ? 'K7' : 'K6', judgeBin(s.paths[s.cur], it)); }
+      if (a.id === 'show') return tag('K9', judgeClaim(s.paths[s.cur].claim, s.items[s.sel]));
+      if (a.id === 'stamp') return tag('K9', judgeStamp(s, s.paths[s.cur]));
+      if (a.id === 'switch') { const t = s.paths[s.cur], [e] = judgeSwitch(s, t); return tag(t.type === 'box' ? 'K10' : t.type === 'fault' ? 'K6' : t.type === 'wet' ? 'K7' : t.type === 'tool' ? 'K8' : t.need.includes('ya') ? 'K5' : 'K4', e); }
       return [];
     },
   };

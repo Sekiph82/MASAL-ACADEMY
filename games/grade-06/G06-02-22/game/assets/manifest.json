@@ -273,6 +273,123 @@
         "draft": "art/drafts/items-b.png",
         "draftSha256": "1102c99f0f108ec5af8bfffb945d33b708694bd18622e8668baca0941fe60ef7"
       }
+    },
+    {
+      "path": "items/seker.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "fe43a95f3bc34fb6972c5db58a659f4b1f1b5742c985f5c2bb7edb82d272fe0c",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/yag.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "72ae2cca50fef9fc67695929b030041dcb77b13cbf5e9d81d47fe16c54accaff",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/bez.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "be2710798a547f6b06d7e815e332fa292f5e9c5d3dd352de767a6c081dec874f",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/islakBez.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "e36036185ed7518327fd5d9b26f8a106d1b28ef2cae297d35051a63256c1e3e0",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/fis.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "db2d30ab1f0aa4fdc82521e4e447645df777f9ea04c14cb460781f7f8eb1f216",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/atas.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "13450cde3f672f85b6a3e8e99bb61efac799a4f63f2aac286945288373e4730e",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/kasikSap.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "1ac320c3f77ff83e3902de1b0153dbede0487c1d1f3db26d7fcef801015fe163",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/lastik.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "daa36dcdd4d1ea52bb0051c3a31328f5afbf2d3069e462421e8e470aaac8fe4e",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
+    },
+    {
+      "path": "items/civi.webp",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "tool": "Codex ImageGen (ChatGPT oturumu)",
+        "license": "project-original",
+        "at": "2026-12-25",
+        "sha256": "dcfea8a100369f3a43e2feea9cceba76b5fa7b46e4c3756b50aa63a3101bffeb",
+        "draft": "art/drafts/items-c.png",
+        "draftSha256": "4da4fcb1b8f45b3ae75c4d78d24aa47579f87ea7337f27cb13c91be360bb6bd2"
+      }
     }
   ],
   "code": [

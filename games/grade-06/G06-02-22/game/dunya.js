@@ -2007,6 +2007,10 @@ let duel, foes = [], fading = [], shots = [], events = [], dashTrace = [], dashD
 let phase = "ready", paused = false, hp = 100, kills = 0, spawned = 0, queue = [], timer = 0, runTime = 0, lastHit = -1;
 let spec = { signs: 0, sun: true, sky: true, rows: 0, abreast: 0 }, lamp = false, allLit = false, easy = false, haste = 1, torn = true, weak = 0, weakAt = -9, stalled = false, darkAge = 0, ended = true;
 const strength = 1, keys = {};
+// Bölüm 5–10: yapılan asa, yağmur, kırılan söz kalkanı sayısı, nöbetleşe yanan kuleler.
+let wand = null, raining = false, freed = 0, turnAge = 0;
+const WAND = { bakir: 0xff9a4a, folyo: 0x9fd8ff, civi: 0xd5e2ff, cubukG: 0xc79bff };
+const GRIP = { lastik: 0x23252b, tahta: 0x8a5a2e, cam: 0xbfe8e0, silgi: 0xe58f9a };
 const emitView = (name, a) => { if (api["on" + name]) api["on" + name](a); };
 /** Kule mercekleri: kaynak oyundaki üç kulenin (kor, ayaz, fırtına) ışık karşılığı. */
 const lens = [
@@ -2057,7 +2061,8 @@ function isil() {
             // Fener asası: kaynaktaki kılıç savurmasının açıları, ucunda ışık veren fener.
             const yaw = slash > 0 ? (p.form === 1 ? 1.66 - slash * 3.43 : -1.82 + slash * 3.65) : 0.16;
             local(...wrist, yaw, 1, () => nod(slash > 0 ? -0.3 - 0.195 * slash - (p.form === 2 ? 0.78 * slash : 0) : -0.72 + 0.04 * sin(t * 2), () => {
-              rod(0, 0, -0.62, 0, 0, 1.12, 0.038, 0x6b3d22, 7);
+              rod(0, 0, -0.62, 0, 0, 1.12, 0.038, wand ? WAND[wand.core] || 0x6b3d22 : 0x6b3d22, wand ? 1 : 7);
+              if (wand) cyl(0, 0, -0.04, 0.072, 0.34, GRIP[wand.grip] || 0x23252b, 0, "cyl", 0, PI / 2); // tutulan yerdeki yalıtkan sap
               for (let k of [-0.6, -0.06, 0.1, 1.08]) cyl(0, 0, k, 0.055, 0.045, paintNew.brass, 1, "pole", 0, PI / 2);
               rod(0, 0, 1.1, 0, 0.13, 1.3, 0.03, paintNew.brass, 1);
               const g = lamp ? 1 : 0;
@@ -2132,10 +2137,10 @@ function lanternTower(p) {
     artRole = 0;
     // pil sandığı ve kablosu
     box(0.78, 0.2, 0.34, 0.5, 0.36, 0.34, 0x9b3527); box(0.78, 0.4, 0.34, 0.54, 0.07, 0.38, 0x5b2119); for (let i of [-1, 1]) cyl(0.78 + i * 0.13, 0.48, 0.34, 0.045, 0.12, paintNew.brass, 1);
-    let q = [0.65, 0.53, 0.34]; for (let j = 1; j <= 9; j++) { const u = j / 9, gap = p.torn && !p.lit && (j === 5 || j === 6), n = [0.65 - 0.55 * u, 0.53 - 0.5 * sin(u * PI) + 0.35 * u, 0.34 - 0.24 * u]; gap || rod(...q, ...n, 0.034, 0x2f8a68); q = n; }
+    let q = [0.65, 0.53, 0.34]; for (let j = 1; j <= 9; j++) { const u = j / 9, gap = ((p.torn && !p.lit) || p.off) && (j === 5 || j === 6), n = [0.65 - 0.55 * u, 0.53 - 0.5 * sin(u * PI) + 0.35 * u, 0.34 - 0.24 * u]; gap || rod(...q, ...n, 0.034, 0x2f8a68); q = n; }
     // Işık taneleri yalnız yol kapalıyken görünür. Yol açıksa telin hiçbir yerinde akım yoktur; yalnız kopuk uçlar durağan işaretlenir.
-    if (p.lit) for (let k = 0; k < 4; k++) { const u = (clock * 0.55 + k / 4) % 1; ball(0.65 - 0.55 * u, 0.56 - 0.5 * sin(u * PI) + 0.35 * u, 0.36 - 0.24 * u, 0.05, 0.05, 0.05, 0xffe9a8, 10); }
-    if (p.torn && !p.lit) { const f = 0.04; ball(0.375, 0.24, 0.24, f + 0.03, f + 0.03, 0.05, 0xff6b4a, 10); ball(0.28, 0.27, 0.2, f, f, 0.05, 0xff6b4a, 10); }
+    if (p.lit && !p.off) for (let k = 0; k < 4; k++) { const u = (clock * 0.55 + k / 4) % 1; ball(0.65 - 0.55 * u, 0.56 - 0.5 * sin(u * PI) + 0.35 * u, 0.36 - 0.24 * u, 0.05, 0.05, 0.05, 0xffe9a8, 10); }
+    if ((p.torn && !p.lit) || p.off) { const f = 0.04; ball(0.375, 0.24, 0.24, f + 0.03, f + 0.03, 0.05, 0xff6b4a, 10); ball(0.28, 0.27, 0.2, f, f, 0.05, 0xff6b4a, 10); }
   });
   if (on > 0.02) {
     const v = 0.94 + 0.06 * sin(clock * 5 + x), k = on * v + wake * 0.6;
@@ -2191,6 +2196,7 @@ function karasis(e, fade = 0) {
     }),
   );
   artRole = 0;
+  if (e.cutter && !fade) for (let i of [-1, 1]) { const a = e.a + i * (0.5 + 0.2 * sin(t * 2)); rod(x, y + 0.75 * s, z, x + 0.95 * s * sin(a), y + 1.15 * s, z + 0.95 * s * cos(a), 0.085, 0xd7e6ff, 10, "peak"); }
   if (fade) { aura(x, y + 0.7 + fade, z, 1.5 * s + 0.4, 0xffc060, 0.75 * (1 - fade)); return; }
   if (e.shelled) ring(x, y + 0.07, z, 0.72 * s, 0xa9b7d8, 0.7);
   if (e.slow > 0) ring(x, y + 0.071, z, s * 0.61, cyan, 0.81);
@@ -2295,11 +2301,11 @@ function weakHit(e) {
 function clink(e) {
   e.hit = 0.35; e.clinks = (e.clinks || 0) + 1; burst(e.x, e.size * 0.7, e.z, 0xc3d2f2, 3, 0.7);
   if (clock - lastHit > 0.1) { lastHit = clock; tone(1480, 990, 0.09, 0.06, "triangle"); }
-  if (!duel.seal && duel.show <= 0) callout("KABUK! KULENİN IŞIĞI GEREK", 0xc3d2f2, 0.9);
+  if (!duel.seal && duel.show <= 0) callout(e.sealed !== undefined ? "SÖZ KALKANI! DEFTERİ AÇ" : "KABUK! KULENİN IŞIĞI GEREK", 0xc3d2f2, 0.9);
   if (allLit && e.clinks > 9) openShell(e, honey); // kule menzilinin dışında kalan kabuk oyunu kilitlemez
 }
 function openShell(e, c) {
-  if (!e.shelled) return;
+  if (!e.shelled || (e.sealed !== undefined && e.sealed >= freed)) return;
   e.shelled = false; e.stun = max(e.stun, 0.8); burst(e.x, e.size * 0.8, e.z, 0xc3d2f2, 22, 1.4); burst(e.x, e.size * 0.8, e.z, c, 10, 1); artBurst(e.x, e.z, 1.9 * e.size, c); tone(880, 1760, 0.3, 0.12, "triangle"); hiss(0.2, 0.6);
   if (!duel.seal && duel.show <= 0) callout("KABUK AÇILDI", honey, 0.7);
 }
@@ -2479,7 +2485,7 @@ function swordChain(p, v) {
   p.cd = [0.338, 0.367, 0.543][step];
   p.swipe = 0.28;
   p.a = atan2(v.x - p.x, v.z - p.z);
-  const col = !lamp ? 0x6f7fa6 : fin ? 0xffb343 : step ? 0x8bfafa : 0xffeabc;
+  const col = !lamp ? 0x6f7fa6 : wand && spec.staff ? WAND[wand.core] || 0xffb343 : fin ? 0xffb343 : step ? 0x8bfafa : 0xffeabc;
   slash(
     p,
     p.a - PI * 0.5 + (step === 1 ? 0.36 : -0.14),
@@ -2490,6 +2496,7 @@ function swordChain(p, v) {
   if (fin) {
     slash(p, p.a - 2.21, 3.58, 0.37, ivory, 0.053);
     hitWave(p.x, p.z, 2.66, 0xf18739);
+    if (wand && spec.staff && lamp) waveStrike(p, col);
     impactAudio(0.8);
     beatStop(0.028, 0.52);
   }
@@ -2513,6 +2520,13 @@ function swordChain(p, v) {
   }
   tone([507, 698, 413][step], fin ? 87 : 184, 0.107, fin ? 0.11 : 0.058, "triangle");
   hiss(fin ? 0.229 : 0.118, fin ? 0.76 : 0.47);
+}
+/** Yeni asa: üçüncü vuruş ileriye bir ışık dalgası yollar; aynı sıradaki gölgeleri deler. */
+function waveStrike(p, col) {
+  const fx = sin(p.a), fz = cos(p.a);
+  for (let j = 1; j <= 5; j++) { artBurst(p.x + fx * j * 1.35, p.z + fz * j * 1.35, 0.75 + j * 0.06, col, "nova", 0.3 + j * 0.06); }
+  for (const e of foes) { const dx = e.x - p.x, dz = e.z - p.z, ahead = dx * fx + dz * fz, side = abs(dx * fz - dz * fx); if (e.hp > 0 && ahead > 1.2 && ahead < 7.4 && side < 0.9) { damageDigit(e, 34, 1); damage(e, 34, col, 0.3); } }
+  tone(660, 1320, 0.28, 0.1, "triangle");
 }
 function damage(e, n, col, knock = 0, byTower = false) {
   if (e.hp <= 0) return;
@@ -3470,12 +3484,13 @@ function combatEffects() {
 function enemy(kind, lane, s, o = {}) {
   const size = kind === 3 ? (o.final ? 2 : o.elite ? 1.5 : 1.75) : [0.98, 0.84, 1.2][kind], base = spec.hp * (easy ? 0.72 : 1);
   const maxhp = round(base * (kind === 3 ? (o.final ? 21 : o.elite ? 7.5 : 11) : [1, 0.75, 1.7][kind]));
-  return { kind, hp: maxhp, maxhp, size, step: rand() * T, hit: 0, stun: 0, slow: 0, s, lane, shelled: !!o.shell, elite: !!o.elite, final: !!o.final, vel: [1.5, 2.3, 1.2, 1.02][kind] * (easy ? 0.66 : 1), ...route(s, lane) };
+  return { kind, hp: maxhp, maxhp, size, step: rand() * T, hit: 0, stun: 0, slow: 0, s, lane, shelled: !!o.shell && !(o.seal !== undefined && o.seal < freed), sealed: o.seal, cutter: !!o.cutter, elite: !!o.elite, final: !!o.final, vel: [1.5, 2.3, 1.2, 1.02][kind] * (easy ? 0.66 : 1), ...route(s, lane) };
 }
 /** Dalgayı kurar. o: kurallardaki reçete + {tear, prologue}. Aynı reçete her denemede aynı dalgayı verir. */
 function beginFight(o) {
   spec = { signs: 0, ...o }; newDuel(); foes = []; fading = []; shots = []; events = []; loot = []; queue = []; dashTrace = []; walkTo = null; joystick = null;
   spawned = 0; kills = 0; timer = 0; weak = 0; stalled = false; darkAge = 0; hp = 100; torn = !o.tear; ended = false; paused = false; wake();
+  turnAge = 0; pads.forEach((p, i) => { p.off = !!spec.turns && i === spec.turns[1]; p.pending = !!spec.sweep && p.lit; });
   hero.dash = null; hero.dashCD = hero.q = hero.spinCD = hero.cd = hero.spin = hero.swipe = 0;
   const chiefs = spec.chief ? (spec.chief === 2 ? [2, spec.rows - 1] : [floor(spec.rows * 0.5)]) : [];
   for (let j = 0; j < spec.rows; j++) {
@@ -3484,7 +3499,9 @@ function beginFight(o) {
     for (let i = 0; i < spec.abreast; i++) {
       const at = j * spec.abreast + i;
       const shell = spec.shell > 0 && i === (j % spec.abreast) && j > 0 && queue.filter((q) => q.shell && q.k === 2).length < spec.shell;
-      queue.push({ t: j * gap + rest + i * 0.05, k: shell ? 2 : spec.swift && at % 5 === 4 ? 1 : 0, l: (i - (spec.abreast - 1) * 0.5) * 0.86 + 0.083 * sin(i + 7 * j), shell });
+      // Söz kalkanlı bölümde her şerit bir sözün kalkanını taşır; her üçüncü sıra kalkansız gelir.
+      const seal = spec.seals && j % 3 !== 1 ? i % spec.seals : undefined, kind = shell ? 2 : spec.swift && at % 5 === 4 ? 1 : 0;
+      queue.push({ t: j * gap + rest + i * 0.05, k: kind, l: (i - (spec.abreast - 1) * 0.5) * 0.86 + 0.083 * sin(i + 7 * j), shell: shell || seal !== undefined, seal, cutter: kind === 1 && !!spec.mixed });
     }
   }
   const front = bridgeS + 3.4;
@@ -3496,10 +3513,23 @@ function dim() { // meydanın ışığı bitti: ceza yok, dalga yeniden denenir
   phase = "ready"; ended = true; duel.seal = null; duel.spirit = null; gloomTo = 0.95; song([330, 277, 220], 0.21); emitView("Dim");
 }
 function tear() {
-  torn = true; lamp = false; allLit = false; stalled = false; weak = 0; darkAge = 0; duel.seal = null; duel.spirit = null;
-  const from = chief() || foes[0]; if (from) events.push({ k: 12, x: from.x, y: from.size, z: from.z, X: hero.x, Y: 1.1, Z: hero.z, t: 0, d: 0.5, c: 0x9a7cff });
-  burst(hero.x, 1, hero.z, 0x9fc4ff, 26, 1.5); artBurst(hero.x, hero.z, 2.6, 0x7c62e8); duel.hurt = 0.38; beatStop(0.09, 1); thump(1.3); hiss(0.4, 0.9); song([440, 330, 247], 0.09);
-  callout("FENERİN YOLU KOPTU!", 0xa9c4ff, 1.6); emitView("Tear");
+  torn = true; stalled = false; weak = 0; darkAge = 0; duel.seal = null; duel.spirit = null;
+  const at = spec.tearPad === null || spec.tearPad === undefined ? null : pads[spec.tearPad];
+  allLit = false; if (at) { at.lit = false; at.torn = true; at.pending = false; } else lamp = false;
+  const to = at || hero, from = chief() || foes[0]; if (from) events.push({ k: 12, x: from.x, y: from.size, z: from.z, X: to.x, Y: at ? 1.6 : 1.1, Z: to.z, t: 0, d: 0.5, c: 0x9a7cff });
+  if (spec.tearStyle === "cutter") queue.splice(spawned++, 0, { t: 0 }); // kesici gölge de dalganın sayısına girer
+  if (spec.tearStyle === "cutter") foes.push(enemy(1, 0.4, max(bridgeS, (at || hero).station || hero.s) - 0.6, { cutter: true }));
+  burst(to.x, 1.4, to.z, spec.tearStyle === "wet" ? 0x6fc0ff : 0x9fc4ff, 26, 1.5); artBurst(to.x, to.z, 2.6, 0x7c62e8); if (!at) duel.hurt = 0.38; beatStop(0.09, 1); thump(1.3); hiss(0.4, 0.9); song([440, 330, 247], 0.09);
+  callout(!at ? "FENERİN YOLU KOPTU!" : spec.tearStyle === "wet" ? "BEZ ISLANDI, FENER SÖNDÜ!" : spec.tearStyle === "cutter" ? "KESİCİ GÖLGE YOLU KESTİ!" : "KULENİN FENERİ SÖNDÜ!", 0xa9c4ff, 1.6); emitView("Tear");
+}
+/** Yanan fener kendi sokağını temizler: menziline gölge toplanınca bir ışık süpürmesi. */
+function sweep(p) {
+  const near = foes.filter((e) => e.hp > 0 && e.kind !== 3 && !e.shelled && dist(e, p) < 6.8);
+  if (near.length < 4 && !(spawned >= queue.length && near.length)) return;
+  p.pending = false; p.wake = 1;
+  artBurst(p.x, p.z, 7, honey, "solar", 0.9); hitWave(p.x, p.z, 7, honey); hitWave(p.x, p.z, 4.5, ivory); burst(p.x, 2.6, p.z, honey, 36, 1.8);
+  for (const e of near) damage(e, 9999, honey, 0, true);
+  callout("SOKAK TEMİZLENDİ!", honey, 1.3); thump(1); song([523, 659, 784, 1046], 0.06);
 }
 function stepFoes(dt) {
   while (spawned < queue.length && queue[spawned].t <= timer) {
@@ -3539,7 +3569,7 @@ function motion(dt) {
     if (near) swordChain(p, near);
   }
   for (const b of pads) {
-    b.cd -= dt; if (!b.lit || b.on < 0.5 || b.cd > 0) continue;
+    b.cd -= dt; if (!b.lit || b.off || b.on < 0.5 || b.cd > 0) continue;
     const l = lens[b.type], e = targets(b.x, b.z, l.range, true); if (!e) continue;
     b.cd = 0.72 * (b.type === 2 ? 1.12 : 1); b.wake = 0.6; shots.push({ x: b.x, z: b.z, y: 2.8, e, type: b.type, c: l.col }); tone(784, 392, 0.12, 0.05, "triangle");
   }
@@ -3556,8 +3586,13 @@ function update(dt) {
   if (duel.hold > 0 && !paused) { duel.hold -= dt; return; }
   if (duel.after > 0 && !gentle) dt *= 0.714;
   clock += dt; shake = gentle ? 0 : shake * exp(-dt * 12); flash = max(0, flash - dt * 2.76); gloom = mix(gloom, gloomTo, 1 - exp(-dt * 1.6));
-  for (const p of pads) { p.on = mix(p.on, p.lit ? 1 : 0, 1 - exp(-dt * (p.lit ? 5 : 9))); if (!p.lit && p.on < 0.02) p.on = 0; p.wake = max(0, p.wake - dt * 1.6); p.trip = max(0, p.trip - dt * 1.4); }
+  for (const p of pads) { const live = p.lit && !p.off; p.on = mix(p.on, live ? 1 : 0, 1 - exp(-dt * (live ? 5 : 9))); if (!live && p.on < 0.02) p.on = 0; p.wake = max(0, p.wake - dt * 1.6); p.trip = max(0, p.trip - dt * 1.4); }
   music(dt); if (paused) { updateFx(dt); return; }
+  if (phase === "play") {
+    for (const p of pads) if (p.pending && p.lit) sweep(p);
+    // Nöbetçi şalter: kuleler sırayla yanar; sönen kulenin yolu o sırada açıktır.
+    if (spec.turns && allLit && (turnAge += dt) > 9) { turnAge = 0; for (const i of spec.turns) pads[i].off = !pads[i].off; callout("NÖBET DEĞİŞTİ", honey, 0.7); tone(392, 523, 0.2, 0.1); }
+  }
   for (const f of fading) f.t += dt; fading = fading.filter((f) => f.t < 0.55);
   if (duel.early > 0) { duel.early -= dt; if (hero.spinCD <= 0 && phase === "play") cast(0); }
   // Rahat ayarda son dalga (spec.call) kendi kendine kazanılmaz: 10 saniye dokunulmazsa iki taraf da durur, Işıl bir hamle bekler. Ceza yok.
@@ -3599,6 +3634,7 @@ function effects() {
   for (const e of fading) karasis(e, e.t / 0.55);
   for (const c of loot) dustMote(c);
   isil(); combatEffects();
+  if (raining) for (let j = 0; j < (lite ? 70 : 150); j++) { const x = ((j * 7.37) % 34) - 17, z = ((j * 3.91) % 20) - 10, y = 7 - ((clock * 13 + j * 1.83) % 7); sprite(0, x + 0.16 * y, y, z, 0.05, 0.62, 0xa9cfff, 0.42, -0.16); }
   if (biome === NIGHT) for (const p of pads) { if (p.on > 0.4) continue; const n = lite ? 3 : 5; for (let j = 0; j < n; j++) { const v = route(clamp(p.station + (j - n / 2) * 0.9 + 0.5 * sin(clock * 0.4 + j), 0.1, total - 0.2), 0.9 * sin(j * 2.3 + clock * 0.3)); sprite(0, v.x, 0.35 + footing(v.x, v.z), v.z, 2.0, 0.85, 0x171236, 0.26 * (1 - p.on), 0, 0, 0.012, 0, false); } }
 }
 function paintFrame() {
@@ -3657,7 +3693,9 @@ const api = {
   /** Kuralların söylediği ışık durumu. lit: yanan kuleler, open: yolu açık kuleler. */
   power(o) {
     const relit = o.lamp && !lamp; lamp = o.lamp; const was = allLit; allLit = o.all;
-    pads.forEach((p, i) => { p.lit = o.lit.includes(i); p.torn = o.open.includes(i); });
+    pads.forEach((p, i) => { const lit = o.lit.includes(i); if (lit && !p.lit && spec.sweep && phase === "play") p.pending = true; p.lit = lit; p.torn = o.open.includes(i); });
+    const n = o.freed || 0, broke = n > freed && phase === "play"; freed = n;
+    if (broke) { for (const e of foes) if (e.sealed !== undefined && e.shelled && e.sealed < n) openShell(e, honey); artBurst(hero.x, hero.z, 4.5, ivory); hitWave(hero.x, hero.z, 5.4, honey); song([523, 659, 880], 0.07); thump(1); callout("SÖZ KALKANI KIRILDI!", honey, 1.3); stalled = false; darkAge = 0; }
     if (allLit && !was) { darkAge = 0; stalled = false; weak = 0; }
     if (!focus || biome === DAWN) gloomTo = biome === DAWN ? 0 : 0.8 - 0.1 * o.lit.length - (lamp ? 0.08 : 0);
     if (relit && phase === "play") api.relight();
@@ -3670,6 +3708,20 @@ const api = {
     duel.next = 2.4; charge(26); callout("IŞIK GERİ GELDİ!", honey, 1.3);
   },
   cover(on) { covered = on; },
+  /** Yapılan asa: { core, grip } ya da null. */
+  staff(o) { wand = o; },
+  rain(on) { raining = on; },
+  /** Yanlışın dünyadaki cevabı: kameranın baktığı yerde. */
+  react(code) {
+    const q = focus ? focus.pad : hero, col = { E_FAULT: honey, E_WET: 0x6fc0ff, E_GRIP: 0xff8a6a, E_CLAIM: 0x9a62e0, E_PAIR: 0xa9b7d8 }[code];
+    if (!col) return;
+    burst(q.x, code === "E_WET" ? 3 : 1.6, q.z, col, 30, code === "E_WET" ? 0.6 : 1.1); hitWave(q.x, q.z, 2.4, col);
+    if (code === "E_GRIP") { duel.hurt = 0.38; hiss(0.15, 0.5); }
+    if (code === "E_WET") for (let k = 0; k < 3; k++) tone(900 - k * 140, 300, 0.12, 0.08, "sine", k * 0.11);
+    if (code === "E_CLAIM") for (let k = 0; k < 4; k++) tone(180 - k * 12, 140 - k * 10, 0.11, 0.09, "triangle", k * 0.13); // Karasis güler
+    if (code === "E_PAIR") for (let k = 0; k < 3; k++) tone(240, 200, 0.05, 0.1, "square", k * 0.08); // kutu tıkırdar
+    if (code === "E_FAULT") song([784, 587], 0.09);
+  },
   snap() { pads.forEach((p) => { p.on = p.lit ? 1 : 0; }); gloom = gloomTo; },
   lightUp(i) { const p = pads[i]; p.wake = 1; hero.cheer = 1; burst(p.x, 2.8, p.z, honey, lite ? 14 : 40, 1.3); hitWave(p.x, p.z, 5.2, honey); hitWave(p.x, p.z, 3, honey); shake = gentle ? 0 : 0.05; thump(0.7); song([392, 494, 587, 784], 0.07); },
   /** Yanlış parça: yalnız kaçakta kıvılcım ve cızırtı olur. Açık yolda akım yoktur, yalnız tok bir ses gelir. */
@@ -3678,7 +3730,7 @@ const api = {
   focus(i, fx, fy) { const q = i === "isil" ? hero : pads[i]; focus = i === null ? null : { at: i, pad: q, fx, fy, zoom: portrait ? 1.2 : clamp(0.86 / max(0.2, 0.5 - ((q.x - cx) * scale) / U), 1.6, 2.2) }; if (i !== null && i !== "isil" && phase !== "play") { const p = pads[i]; walkTo = { ...lanePoint(p.station, p.l), face: p }; } },
   at(i) { const p = i === "isil" ? hero : pads[i]; return proj(p.x, (i === "isil" ? 2.9 : 3.9) + footing(p.x, p.z), p.z); },
   fight(o) { beginFight(o); }, pause(on) { paused = on; if (on) joystick = null; },
-  stop() { phase = "ready"; ended = true; foes = []; fading = []; shots = []; queue = []; spawned = 0; duel.seal = null; duel.spirit = null; duel.show = 0; duel.digits = []; paused = false; walkTo = null; },
+  stop() { freed = 0; if (pads) pads.forEach((p) => { p.off = false; p.pending = false; }); phase = "ready"; ended = true; foes = []; fading = []; shots = []; queue = []; spawned = 0; duel.seal = null; duel.spirit = null; duel.show = 0; duel.digits = []; paused = false; walkTo = null; },
   /** Kural 'koptu' dedi ama dövüş henüz koparmadı (kayıttan dönüş): sessizce eşitle. */
   tearNow() { torn = true; },
   busy: () => phase !== "ready", playing,

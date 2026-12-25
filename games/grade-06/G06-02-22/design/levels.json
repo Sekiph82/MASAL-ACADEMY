@@ -33,6 +33,21 @@
       "minutes": 2
     },
     {
+      "id": "L05",
+      "kind": "practice",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K6"
+      ],
+      "newConcepts": [
+        "arıza bulma"
+      ],
+      "goal": "Takılı parçalardan bozanı ölçerek ayır.",
+      "minutes": 2.5
+    },
+    {
       "id": "L03",
       "kind": "practice",
       "intendedDifficulty": 3,
@@ -45,8 +60,83 @@
       "newConcepts": [
         "yalıtkanla ayırma"
       ],
-      "goal": "Kaçak yolu ayır.",
+      "goal": "Kaçak yolu ayır; çantadaki her parçayı sına.",
       "minutes": 2
+    },
+    {
+      "id": "L06",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K2",
+        "K5",
+        "K7"
+      ],
+      "newConcepts": [
+        "sıvılar",
+        "kuru ve ıslak"
+      ],
+      "goal": "Sıvıyı ve ayırıcıyı seç; ıslanan bezi yeniden ölç.",
+      "minutes": 3
+    },
+    {
+      "id": "L07",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K4",
+        "K8"
+      ],
+      "newConcepts": [
+        "iletken çekirdek, yalıtkan sap"
+      ],
+      "goal": "Güvenli asayı yap.",
+      "minutes": 2.5
+    },
+    {
+      "id": "L08",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2",
+        "K9"
+      ],
+      "newConcepts": [
+        "karşı örnek",
+        "ispat sınırı"
+      ],
+      "goal": "Yanlış genellemeleri deneyle çürüt.",
+      "minutes": 3
+    },
+    {
+      "id": "L09",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K2",
+        "K10"
+      ],
+      "newConcepts": [
+        "görünmeyen bağlantı"
+      ],
+      "goal": "Kutunun bağlı uçlarını ölçerek bul.",
+      "minutes": 2.5
+    },
+    {
+      "id": "L10",
+      "kind": "test",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "ölçülecek yeri seçmek",
+        "yeni eşyalar"
+      ],
+      "goal": "Yeni eşyada yeri seç, tahmin et, ölç.",
+      "minutes": 3
     },
     {
       "id": "L04",

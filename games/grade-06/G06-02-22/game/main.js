@@ -38,40 +38,79 @@
   }
   const nameOfKind = (S, k) => itemName(S, S.items.findIndex((x) => x.k === k));
   const partName = (S, k, p) => t(R.KINDS[k].look ? 'part.X' : `part.${p}`);
+  const sid = (li) => R.LEVELS[li].id.slice(-3);
+  const gripName = (k, p) => t(['atas', 'kasikSap'].includes(k) && p === 'celik' ? `grip.celik.${k}` : `grip.${p}`);
+  const END = ['A', 'B', 'C', 'D'];
+  const fixes = (p) => p.type === 'fault' || p.type === 'wet';
+  /** Takılan yanlış parçanın görünüşü: ayırıcıdan akım geçiyorsa kaçak, boşluk açık kalıyorsa hiçbir yerde akım yok. */
+  const flaw = (S, p) => {
+    if (!p.fault) return null;
+    if (p.type === 'box') return 'E_OPEN';
+    const i = p.fault.g === null || p.fault.g === undefined ? null : p.put[p.fault.g];
+    if (i === null || p.fault.err === 'E_NOTEST') return null;
+    const shut = R.closesIt(S.items[i]);
+    return p.need[p.fault.g] === 'il' ? (shut ? null : 'E_OPEN') : shut ? (p.type === 'tool' ? 'E_GRIP' : 'E_LEAK') : null;
+  };
   let sayTone = '', lastAction = null, coach = null, dimmed = false;
+  function claimErr(S, f) {
+    if (f.item === null) return t(f.claim === 'allmetal' ? 'err.E_CLAIM.few' : 'err.E_CLAIM.canbe');
+    const prop = { onlymetal: null, shiny: 'shiny', black: 'black', hard: 'hard', liquid: 'liquid', allmetal: 'metal' }[f.claim], P = R.PROPS[f.item] || {}, ad = nameOfKind(S, f.item);
+    if (f.claim === 'onlymetal') return t(P.metal ? 'err.E_CLAIM.metal' : 'err.E_CLAIM.fits', { ad });
+    if (!P[prop]) return t('err.E_CLAIM.off', { ad, prop: t(`prop.${prop}`) });
+    return t('err.E_CLAIM.fits', { ad });
+  }
   function speech(S) {
-    const f = S.fb, L = R.LEVELS[S.li];
+    const f = S.fb;
     if (f) {
-      if (f.k === 'shelf' && f.err) {
-        const it = S.items.find((x) => x.k === f.item), V = { ad: nameOfKind(S, f.item), main: partName(S, f.item, R.mainPart(f.item)), part: f.at ? partName(S, f.item, f.at) : '' };
-        void it; return ['warn', t(f.err === 'E_READ' ? (f.say === 'il' ? 'err.READ_il' : 'err.READ_ya') : `err.${f.err}`, V)];
-      }
+      const ad = f.item ? nameOfKind(S, f.item) : '', last = f.item ? S.items.find((x) => x.k === f.item) : null;
+      const why = (e) => {
+        if (e === 'E_WET') return t(`err.E_WET_${f.item}`);
+        if (e === 'E_READ') return t(f.say === 'il' ? 'err.READ_il' : 'err.READ_ya');
+        if (e === 'E_PART') return t('err.E_PART', { main: partName(S, f.item, R.gripPart(last)), part: f.at ? partName(S, f.item, f.at) : '' });
+        return t(`err.${e}`, { ad });
+      };
+      if (f.k === 'shelf' && f.err) return ['warn', why(f.err)];
       if (f.k === 'skin') return f.err ? ['warn', t(f.err === 'E_READ' ? (f.say === 'il' ? 'err.READ_il' : 'err.READ_ya') : 'err.SKIN')] : ['ok', `${t('ok.skin')} ${t(`fact.${f.item}`)}`];
-      if (f.k === 'shelf') { const fact = `fact.${f.item}`, has = ['kalem', 'kablo', 'tuzlu', 'saf', 'kasikM', 'kasikP', 'cubukG', 'cubukP'].includes(f.item) && !R.needSkin(S, S.items.find((x) => x.k === f.item)), told = !f.guess ? '' : f.guess === f.say ? `${t('guess.hit')} ` : `${t('guess.miss', { g: t(f.guess === 'il' ? 'ui.guessIl' : 'ui.guessYa') })} `; return ['ok', `${told}${t(f.say === 'il' ? 'ok.il' : 'ok.ya', { ad: nameOfKind(S, f.item) })}${has ? ` ${t(fact)}` : ''}`]; }
-      if (f.k === 'switch' && f.err) return ['warn', t(`err.${f.err}`, { ad: nameOfKind(S, f.item) })];
+      if (f.k === 'shelf') {
+        const fact = `fact.${f.item}`, has = ['kalem', 'kablo', 'tuzlu', 'saf', 'kasikM', 'kasikP', 'cubukG', 'cubukP', 'seker', 'yag', 'bez', 'islakBez', 'fis', 'atas', 'kasikSap'].includes(f.item) && !R.needSkin(S, last), told = !f.guess ? '' : f.guess === f.say ? `${t('guess.hit')} ` : `${t('guess.miss', { g: t(f.guess === 'il' ? 'ui.guessIl' : 'ui.guessYa') })} `;
+        return ['ok', `${told}${t(f.say === 'il' ? 'ok.il' : 'ok.ya', { ad })}${has ? ` ${t(fact)}` : ''}`];
+      }
+      if (f.k === 'plan') return f.err ? ['warn', t('err.E_PLAN', { ad, yer: gripName(f.item, R.gripPart(last)) })] : ['ok', t('ok.plan')];
+      if (f.k === 'bin') return f.err ? ['warn', why(f.err)] : ['ok', t('ok.bin', { ad })];
+      if (f.k === 'claim') return f.err ? ['warn', f.err === 'E_CLAIM' ? claimErr(S, f) : why(f.err)] : ['ok', t(`ok.claim.${f.claim}`, { ad })];
+      if (f.k === 'switch' && f.err) return ['warn', f.why === 'left' ? t('err.E_LEFT', { ad }) : f.err === 'E_PAIR' ? t(`err.E_PAIR.${f.why}`) : why(f.err)];
       if (f.k === 'switch') {
         const p = S.paths[f.path], g = p.need.indexOf('il'), y = p.need.indexOf('ya');
+        if (p.type === 'box') return ['ok', t('say.relitBox', { a: END[p.cable[0]], b: END[p.cable[1]] })];
+        if (p.type === 'tool') return ['ok', t('say.relitTool', { il: itemName(S, p.put[g]), ya: itemName(S, p.put[y]) })];
+        if (p.type) return ['ok', t(p.type === 'fault' ? 'say.relitFault' : 'say.relitWet')];
         return ['ok', y < 0 ? t('say.relit', { ad: itemName(S, p.put[g]) }) : t('say.relitTwo', { il: itemName(S, p.put[g]), ya: itemName(S, p.put[y]) })];
       }
       if (f.k === 'hint') return ['hint', hintText(S)];
-      if (f.k === 'cut') return ['warn', t('say.tear')];
+      if (f.k === 'cut') return ['warn', t(f.type ? `say.tear.${f.type}` : 'say.tear')];
       if (f.k === 'dark') return ['warn', t('say.dark')];
     }
     if (S.step === 'intro') return ['', ''];
     if (S.step === 'road') return ['', t(R.dark(S) < 0 ? 'say.roadReady' : 'say.road')];
-    if (S.step === 'work' && S.sel !== null && R.needGuess(S, S.items[S.sel])) return ['', t('say.guess')];
-    if (S.step === 'work') return ['', R.untested(S) && S.paths[S.cur].put.every((x) => x !== null) ? t('say.both', { ad: itemName(S, S.items.findIndex((x) => !x.shelf)) }) : t('say.work')];
-    if (S.step === 'fight') return ['', R.dark(S) < 0 ? t(`say.fight.${S.li}`) : t(S.li === 0 ? 'say.prologue' : 'say.dark')];
-    void L; return ['', ''];
+    if (S.step === 'work') {
+      const p = S.paths[S.cur], it = S.sel === null ? null : S.items[S.sel];
+      if (it && R.needGuess(S, it)) return ['', t('say.guess')];
+      if (R.untested(S) && (!p.type || p.type === 'tool') && p.put.every((x) => x !== null)) return ['', t(R.LEVELS[S.li].phase === 'model' ? 'say.both' : 'say.all', { ad: itemName(S, S.items.findIndex((x) => !x.shelf)) })];
+      return ['', t(p.type ? `say.work.${p.type === 'wet' ? 'fault' : p.type}` : 'say.work')];
+    }
+    if (S.step === 'fight') return ['', R.dark(S) < 0 ? t(`say.fight.${sid(S.li)}`) : t(S.li === 0 ? 'say.prologue' : R.LEVELS[S.li].book ? `say.fight.${sid(S.li)}` : 'say.dark')];
+    return ['', ''];
   }
   function hintText(S) {
     const p = S.paths[S.cur]; if (!p) return '';
+    if (p.type) return t(`hint.${p.type === 'wet' ? 'fault' : p.type}`);
     if (S.sel === null && !S.items.some((x) => x.ev.length)) return t('hint.probe');
     if (S.sel !== null && R.needSkin(S, S.items[S.sel])) return t('hint.skin');
     if (S.sel !== null && R.KINDS[S.items[S.sel].k].shell && !R.measured(S.items[S.sel])) return t('hint.part');
     const g = p.put.findIndex((x) => x === null); return t(p.need[Math.max(0, g)] === 'ya' ? 'hint.ya' : 'hint.il');
   }
-  const goalText = (S) => t(S.step === 'intro' ? 'goal.intro' : S.step === 'road' ? (R.dark(S) < 0 ? 'goal.roadReady' : 'goal.road') : S.step === 'work' ? (S.paths[S.cur].need.includes('ya') ? 'goal.workYa' : 'goal.workIl') : S.step === 'fight' ? (R.dark(S) < 0 || (S.li === 0 && !coach && !S.paths[0].tries) ? 'goal.fight' : 'goal.dark') : 'goal.end');
+  const workGoal = (p) => (p.type ? `goal.${p.type}` : p.need.includes('ya') ? 'goal.workYa' : 'goal.workIl');
+  const goalText = (S) => t(S.step === 'intro' ? 'goal.intro' : S.step === 'road' ? (R.dark(S) < 0 ? 'goal.roadReady' : 'goal.road') : S.step === 'work' ? workGoal(S.paths[S.cur]) : S.step === 'fight' ? (R.dark(S) < 0 || (S.li === 0 && !coach && !S.paths[0].tries) ? 'goal.fight' : R.LEVELS[S.li].book ? 'goal.book' : 'goal.dark') : 'goal.end');
   function speak(tone, text) { sayTone = tone; say.className = tone; say.textContent = text; say.hidden = !text; say.dataset.gaConfirmed = lastAction || ''; }
 
   // ------------------------------------------------------------ ekranlar
@@ -82,53 +121,89 @@
   };
   function introView(S) {
     const go = act('start', 'go', t('ui.start')); if (S.li === 0 && !S.turn) go.dataset.gaPrompt = 'start';
-    const L = S.li;
+    const L = S.li, id = sid(L);
     return h('section', { class: L ? 'card story' : 'card poster' }, L ? null : h('div', { class: 'art' }, h('img', { src: 'assets/title.webp', alt: '' })),
-      h('div', { class: 'text' }, h('p', { class: 'over' }, `${t('ui.chapter', { n: L + 1 })} · ${t(`phase.${R.LEVELS[L].phase}`)}`), L ? h('h2', {}, t(`story.${L}.t`)) : h('h2', { class: 'logo' }, t('title')),
-        h('p', { class: 'body' }, t(`story.${L}.b`)), L ? null : modeSwitch(), h('div', { class: 'row' }, go), L ? null : h('p', { class: 'safe' }, t('ui.safety'))));
+      h('div', { class: 'text' }, h('p', { class: 'over' }, `${t('ui.chapter', { n: L + 1 })} · ${t(`phase.${R.LEVELS[L].phase}`)}`), L ? h('h2', {}, t(`story.${id}.t`)) : h('h2', { class: 'logo' }, t('title')),
+        h('p', { class: 'body' }, t(`story.${id}.b`)), L ? null : modeSwitch(), h('div', { class: 'row' }, go), L ? null : h('p', { class: 'safe' }, t('ui.safety'))));
   }
   function roadView(S) {
     const box = h('section', { class: 'road' });
-    S.paths.forEach((p, i) => { if (!p.lit) box.append(h('div', { class: 'pin', 'data-pin': p.pad }, act(`lantern-${i}`, 'fix', h('b', {}, t('ui.fix')), h('span', {}, t(p.pad === 'isil' ? 'ui.isil' : 'ui.tower'))))); });
+    S.paths.forEach((p, i) => { if (!p.lit) box.append(h('div', { class: 'pin', 'data-pin': p.pad }, act(`lantern-${i}`, 'fix', h('b', {}, t('ui.fix')), h('span', {}, t(p.type === 'tool' ? 'ui.staff' : p.pad === 'isil' ? 'ui.isil' : 'ui.tower'))))); });
     box.append(h('div', { class: 'dock' }, act('wave', R.dark(S) < 0 ? 'go' : 'go quiet', t('ui.wave'))));
     return box;
   }
   // Pilin yolu: şema kodla çizilir. Boşluklar gerçek düğmedir; hareketli taneler yalnız elektrik gerçekten akarken çizilir.
   // Yol bir yerde açıksa devrenin hiçbir yerinde akım yoktur: bütün teller söner, yalnız açık yer işaretlenir.
   function pathView(S) {
-    const p = S.paths[S.cur], n = p.need.length, X = n === 1 ? [320] : [235, 425], shunt = p.need.indexOf('ya'), err = p.fault && p.fault.err;
+    const p = S.paths[S.cur];
+    if (p.type === 'box') return boxView(S);
+    if (p.type === 'claim') return bookView(S);
+    const n = p.need.length, tool = p.type === 'tool', X = n === 1 ? [320] : n === 3 ? [190, 320, 450] : [235, 425], shunt = tool ? -1 : p.need.indexOf('ya'), seen = flaw(S, p), err = seen === 'E_GRIP' ? null : seen;
     const wire = (d, c = '') => `<path class="w ${c}" d="${d}"/>`;
     let body = '', from = 62;
-    p.need.forEach((k, g) => { if (k === 'il') { body += wire(`M${from} 48H${X[g] - 70}`); from = X[g] + 70; } });
+    if (tool) body += '<rect class="shaft" x="96" y="30" width="452" height="36" rx="18"/><path class="band" d="M118 30v36M548 30v36"/>';
+    p.need.forEach((k, g) => { if (k === 'il') { const half = n === 3 ? 58 : 70; body += wire(`M${from} 48H${X[g] - half}`); from = X[g] + half; } });
     body += wire(`M${from} 48H578V72`) + wire('M578 138V166H170') + wire('M108 166H62V140') + wire(p.fault ? 'M108 166H170' : 'M108 166L160 141', 'lever') + '<circle class="n" cx="108" cy="166" r="6"/><circle class="n" cx="170" cy="166" r="6"/>' + wire('M62 72V48');
     if (shunt >= 0) { const x = X[shunt]; body += wire(`M${x - 76} 48V107H${x - 66}`) + wire(`M${x + 66} 107H${x + 76}V166`) + `<circle class="n" cx="${x - 76}" cy="48" r="6"/><circle class="n" cx="${x + 76}" cy="166" r="6"/>`; }
     body += '<rect class="bat" x="38" y="72" width="48" height="68" rx="8"/><rect class="batt" x="38" y="72" width="48" height="22" rx="8"/><rect class="cap" x="53" y="64" width="18" height="10" rx="3"/><path class="sg" d="M62 77v12M56 83h12M56 126h12"/>';
     body += `<g class="bulb ${p.lit ? 'on' : ''}"><circle cx="578" cy="105" r="33"/><path d="M564 116l8-22 6 16 6-16 8 22"/></g>`;
+    // Tutulan yer: el, sapın altındaki yuvayı kavrar; yola girmez. Yanlış parçada el geri çekilir.
+    if (tool) body += `<g class="hand ${seen === 'E_GRIP' ? 'away' : ''}"><path d="M214 160c-12-20-10-34 2-36 8-1 12 8 12 8s0-20 10-20 10 16 10 16 2-18 12-18 9 18 9 18 4-14 12-12 8 14 6 26c-2 14-10 26-24 26h-30c-10 0-15-3-19-8z"/></g>`;
     const il = p.need.indexOf('il');
     if (err === 'E_LEAK') { const x = X[shunt]; body += `<path class="flow leak" d="M62 48H${x - 76}V107H${x + 76}V166H62V140"/>`; }
-    const wrap = h('div', { class: 'path' }, svg('0 0 640 190', body, `scheme ${err === 'E_OPEN' ? 'dead' : ''}`));
+    const wrap = h('div', { class: `path n${n} ${tool ? 'tool' : ''}` }, svg('0 0 640 190', body, `scheme ${err === 'E_OPEN' ? 'dead' : ''}`));
     const place = (e, x, y) => { e.style.left = `${(x / 640) * 100}%`; e.style.top = `${(y / 190) * 100}%`; wrap.append(e); };
     p.need.forEach((k, g) => {
-      const it = p.put[g], can = it !== null || S.sel !== null, need = t(k === 'il' ? 'ui.gapIl' : 'ui.gapYa');
-      const b = h('button', { type: 'button', class: `slot ${k} ${it === null ? 'empty' : ''} ${p.fault && p.fault.g === g ? 'bad' : ''}`, 'aria-label': `${t('ui.gap', { n: g + 1, need })}${it === null ? '' : ` ${itemName(S, it)}`}`, disabled: !can, 'data-ga-action': can ? `gap-${g}` : null });
+      const it = p.put[g], can = it !== null || S.sel !== null, gx = tool && k === 'ya' ? 305 : X[g], gy = k === 'il' ? 48 : tool ? 130 : 107;
+      const need = t(tool ? (k === 'il' ? 'ui.core' : 'ui.hold') : k === 'il' ? 'ui.gapIl' : 'ui.gapYa');
+      const bad = p.fault && p.fault.g === g && (p.fault.err !== 'E_NOTEST' || it !== null);
+      const b = h('button', { type: 'button', class: `slot ${k} ${it === null ? 'empty' : ''} ${bad ? 'bad' : ''} ${bad && S.fb && S.fb.err === 'E_WET' ? 'drip' : ''} ${S.fb && S.fb.k === 'bin' && S.fb.err && it !== null && S.items[it].k === S.fb.item ? 'back' : ''}`, 'aria-label': `${t('ui.gap', { n: g + 1, need })}${it === null ? '' : ` ${itemName(S, it)}`}`, disabled: !can, 'data-ga-action': can ? `gap-${g}` : null });
       if (it !== null) b.append(h('img', { src: `assets/items/${look(S.items[it].k)}.webp`, alt: '' }));
-      b.style.left = `${(X[g] / 640) * 100}%`; b.style.top = `${((k === 'il' ? 48 : 107) / 190) * 100}%`; wrap.append(b);
-      const note = h('span', { class: `need ${k}` }, need); note.style.left = `${(X[g] / 640) * 100}%`; note.style.top = `${((k === 'il' ? 108 : 180) / 190) * 100}%`;
-      if (n === 2 && k === 'il') note.style.top = `${(104 / 190) * 100}%`;
-      wrap.append(note);
+      place(b, gx, gy);
+      if (n === 3) { if (g === 1) place(h('span', { class: 'need il' }, t('ui.gapIl')), 320, 104); return; }
+      const note = h('span', { class: `need ${k}` }, need); place(note, tool && k === 'ya' ? 470 : gx, k === 'il' ? (n === 2 ? (tool ? 8 : 104) : 108) : tool ? 130 : 180);
     });
     if (err === 'E_OPEN') {
-      const mark = h('span', { class: 'brk', role: 'img', 'aria-label': t('ui.break') }); mark.append(svg('0 0 24 24', '<path d="M5 5l14 14M19 5L5 19"/>')); place(mark, X[il] + 70, 12);
-      place(h('span', { class: `noflow ${n > 1 ? 'low' : ''}` }, t('ui.noFlow')), n === 1 ? 320 : il ? 490 : 165, n === 1 ? 140 : 180);
+      const at = X[Math.max(0, p.fault.g)], mark = h('span', { class: 'brk', role: 'img', 'aria-label': t('ui.break') }); mark.append(svg('0 0 24 24', '<path d="M5 5l14 14M19 5L5 19"/>')); place(mark, at + (n === 3 ? 62 : 70), 12);
+      place(h('span', { class: `noflow ${n > 1 ? 'low' : ''}` }, t('ui.noFlow')), n === 1 ? 320 : il || p.fault.g ? 490 : 165, n === 1 ? 140 : 180);
     }
     return wrap;
   }
+  // Kapalı kutu: kule kablosunun iki ucu kutunun iki deliğine takılır. İçindeki bağlantı hiç çizilmez.
+  const SOCKETS = [[220, 56], [420, 56], [220, 134], [420, 134]];
+  function boxView(S) {
+    const p = S.paths[S.cur], c = p.cable, wire = (d, cls = '') => `<path class="w ${cls}" d="${d}"/>`;
+    let body = '<rect class="crate" x="180" y="20" width="280" height="150" rx="16"/><path class="band" d="M180 95h280"/>';
+    body += wire('M62 72V14H150') + wire('M62 140V182H500') + wire('M500 182H578V138') + wire('M578 72V14H490');
+    const end = (from, i) => (c[i] === undefined ? '' : wire(`M${from} 14L${SOCKETS[c[i]][0]} ${SOCKETS[c[i]][1]}`, 'jumper'));
+    body += end(150, 0) + end(490, 1) + (c[0] === undefined ? '<circle class="clip" cx="150" cy="14" r="8"/>' : '') + (c[1] === undefined ? '<circle class="clip" cx="490" cy="14" r="8"/>' : '');
+    body += '<rect class="bat" x="38" y="72" width="48" height="68" rx="8"/><rect class="batt" x="38" y="72" width="48" height="22" rx="8"/><rect class="cap" x="53" y="64" width="18" height="10" rx="3"/><path class="sg" d="M62 77v12M56 83h12M56 126h12"/>';
+    body += `<g class="bulb ${p.lit ? 'on' : ''}"><circle cx="578" cy="105" r="33"/><path d="M564 116l8-22 6 16 6-16 8 22"/></g>`;
+    const wrap = h('div', { class: `path box ${p.fault ? 'rattle' : ''}` }, svg('0 0 640 190', body, `scheme ${p.fault ? 'dead' : ''}`));
+    const place = (e, x, y) => { e.style.left = `${(x / 640) * 100}%`; e.style.top = `${(y / 190) * 100}%`; wrap.append(e); };
+    SOCKETS.forEach(([x, y], i) => { const b = act(`c-${i}`, `socket ${c.includes(i) ? 'on' : ''}`, END[i]); b.setAttribute('aria-label', t('ui.socket', { h: END[i] })); place(b, x, y); });
+    place(h('span', { class: 'need il' }, t('ui.cable')), 320, 95);
+    if (p.fault) place(h('span', { class: 'noflow' }, t('ui.noFlow')), 320, 182);
+    return wrap;
+  }
+  // Defter sayfası: seçili eşya sayfaya tutulur. Çürütülemeyen söz için mühür vardır.
+  function bookView(S) {
+    const p = S.paths[S.cur], it = S.sel === null ? null : S.items[S.sel], bad = S.fb && S.fb.k === 'claim' && S.fb.err;
+    const page = h('button', { type: 'button', class: `page ${bad ? 'inked' : ''}`, disabled: !it, 'data-ga-action': it ? 'show' : null },
+      h('span', { class: 'no' }, t('ui.page', { n: S.cur + 1 })), h('b', {}, t(`claim.${p.claim}`)),
+      h('span', { class: 'drop' }, it ? h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }) : null, h('em', {}, it ? t('ui.show') : t('ui.showNone'))));
+    const marks = h('div', { class: 'marks', 'aria-hidden': 'true' }, ...S.paths.map((q, i) => h('i', { class: q.lit ? 'torn' : i === S.cur ? 'now' : '' })));
+    return h('div', { class: 'book' }, marks, page, act('stamp', 'stamp', t('ui.stamp')));
+  }
   // Ölçüm devresi tam çizilir: pil → test lambası → parça → pil. Lamba yanınca taneler bütün halkada dolaşır; yanmazsa hiçbir yerde tane yoktur.
   function testerView(S) {
+    const path = S.paths[S.cur], crate = path.type === 'box';
     const box = h('div', { class: 'tester' }), i = S.sel, it = i === null ? null : S.items[i], K1 = it && R.KINDS[it.k], r = S.reading;
-    const guess = it && R.needGuess(S, it), skin = it && R.needSkin(S, it), bed = h('div', { class: 'bed' }), pic = h('div', { class: 'pic' });
-    pic.append(it ? h('img', { src: `assets/items/${look(it.k)}.webp`, alt: itemName(S, i) }) : h('p', { class: 'ask' }, t('ui.pickItem')));
-    const tip = S.probe.map((p) => [K1.pts[p][0] * 512, K1.pts[p][1] * 300]), arcA = (x, y) => `C430 114 ${x} ${y - 110} ${x} ${y}`, arcB = (x, y) => `C430 194 ${x} ${y + 110} ${x} ${y}`, clip = (x, y) => `<circle class="clip" cx="${x}" cy="${y}" r="7"/>`;
+    const guess = it && R.needGuess(S, it), skin = it && R.needSkin(S, it), plan = it && R.needPlan(S, it), bed = h('div', { class: 'bed' }), pic = h('div', { class: `pic ${crate ? 'crate' : ''}` });
+    const POS = [[0.27, 0.27], [0.73, 0.27], [0.27, 0.73], [0.73, 0.73]];
+    if (crate) pic.append(h('p', { class: 'ask' }, t('ui.box')));
+    else pic.append(it ? h('img', { src: `assets/items/${look(it.k)}.webp`, alt: itemName(S, i) }) : h('p', { class: 'ask' }, t('ui.pickItem')));
+    const tip = S.probe.map((p) => (crate ? [POS[p][0] * 512, POS[p][1] * 300] : [K1.pts[p][0] * 512, K1.pts[p][1] * 300])), arcA = (x, y) => `C430 114 ${x} ${y - 110} ${x} ${y}`, arcB = (x, y) => `C430 194 ${x} ${y + 110} ${x} ${y}`, clip = (x, y) => `<circle class="clip" cx="${x}" cy="${y}" r="7"/>`;
     let body = '<path class="w" d="M642 100V114H712V194H670"/><path class="w" d="M586 194H545M614 100V114H545"/>';
     body += tip[0] ? `<path class="lead a" d="M548 114H520${arcA(...tip[0])}"/>` : `<path class="lead a" d="M548 114H494"/>${clip(488, 114)}`;
     body += tip[1] ? `<path class="lead b" d="M548 194H520${arcB(...tip[1])}"/>` : `<path class="lead b" d="M548 194H494"/>${clip(488, 194)}`;
@@ -136,69 +211,104 @@
     body += '<g class="cell"><rect class="bat" x="586" y="170" width="76" height="48" rx="8"/><path class="batt" d="M636 170h18a8 8 0 0 1 8 8v32a8 8 0 0 1-8 8h-18z"/><rect class="cap" x="662" y="185" width="10" height="18" rx="3"/><path class="sg" d="M643 194h12M649 188v12M594 194h12"/></g>';
     body += `<g class="bulb ${r ? (r.lit ? 'on' : 'off') : ''}"><circle class="glass" cx="628" cy="62" r="27"/><path class="fil" d="M617 71l6-18 5 13 5-13 6 18"/><path class="base" d="M614 87h28v13a6 6 0 0 1-6 6h-16a6 6 0 0 1-6-6z"/><path class="rays" d="M589 44l-10-6M667 44l10-6M585 66h-12M671 66h12"/></g>`;
     bed.append(h('div', { class: 'meterbox' }, h('span', { class: 'cap' }, t('ui.tester')), h('b', { class: r ? (r.lit ? 'lit' : 'unlit') : '' }, r ? t(r.lit ? 'ui.lit' : 'ui.unlit') : '')), pic, svg('0 0 732 300', body, 'leads'));
+    if (crate) POS.forEach(([x, y], p) => { const b = act(`t-${p}`, `pt term ${S.probe.includes(p) ? 'on' : ''}`, h('span', {}, END[p])); b.setAttribute('aria-label', t('ui.terminal', { h: END[p] })); b.style.left = `${((x * 512) / 732) * 100}%`; b.style.top = `${y * 100}%`; bed.append(b); });
     if (it && !guess) K1.pts.forEach(([x, y, part], p) => { const b = act(`probe-${p}`, `pt ${S.probe.includes(p) ? 'on' : ''}`); b.setAttribute('aria-label', t('ui.point', { n: p + 1, part: partName(S, it.k, part) })); b.style.left = `${((x * 512) / 732) * 100}%`; b.style.top = `${y * 100}%`; bed.append(b); });
     box.append(h('div', { class: 'bedbox' }, bed));
-    if (it) {
-      const ad = itemName(S, i), ask = guess ? t('ui.askGuess', { ad }) : it.shelf && !skin ? `${ad}: ${t(`ui.${it.shelf}`)}. ${t('ui.nowPlace')}` : !r ? t(skin ? 'ui.askSkin' : S.probe.length ? 'ui.touchOne' : 'ui.touchTwo', { ad })
+    if (crate) box.append(h('div', { class: 'judge' }, h('span', {}, t(!r ? (S.probe.length ? 'ui.touchOne' : 'ui.askPair') : r.lit ? 'ui.pairLit' : 'ui.pairUnlit'))));
+    else if (it) {
+      const ad = itemName(S, i), plain = !path.type || path.type === 'tool';
+      const touch = () => t(skin ? 'ui.askSkin' : S.probe.length ? 'ui.touchOne' : 'ui.touchTwo', { ad });
+      let ask;
+      if (plan) ask = S.probe.length ? t('ui.askPlanOne') : t('ui.askPlan', { yer: gripName(it.k, R.gripPart(it)) });
+      else if (guess) ask = t('ui.askGuess', { ad });
+      else if (path.type === 'claim') ask = r ? `${ad}: ${t(r.lit ? 'ui.lit' : 'ui.unlit')}.` : touch();
+      else if (fixes(path)) ask = r && it.from !== undefined ? t('ui.askBin') : r ? `${ad}: ${t(r.lit ? 'ui.lit' : 'ui.unlit')}.` : touch();
+      else ask = it.shelf && !skin ? `${ad}: ${t(`ui.${it.shelf}`)}. ${t('ui.nowPlace')}` : !r ? touch()
         : skin ? t('ui.askSkinShelf') : it.guess ? t('ui.askShelfGuess', { g: t(it.guess === 'il' ? 'ui.guessIl' : 'ui.guessYa').toLocaleLowerCase('tr') }) : `${ad}. ${t('ui.askShelf')}`;
       const row = h('div', { class: 'judge' }, h('span', {}, ask));
       if (guess) row.append(act('guess-il', 'verdict guess', t('ui.guessIl')), act('guess-ya', 'verdict guess', t('ui.guessYa')));
-      else if (!it.shelf || skin) row.append(act('shelf-il', 'verdict', t('ui.il')), act('shelf-ya', 'verdict', t('ui.ya')));
+      else if (fixes(path) && it.from !== undefined) row.append(act('bin', 'verdict bin', t('ui.bin')));
+      else if (plain && !plan && (!it.shelf || skin)) row.append(act('shelf-il', 'verdict', t('ui.il')), act('shelf-ya', 'verdict', t('ui.ya')));
       box.append(row);
     }
     return box;
   }
   function workView(S) {
-    const p = S.paths[S.cur], full = p.put.every((x) => x !== null) && !R.untested(S), hints = R.LEVELS[S.li].hints - S.hint;
+    const p = S.paths[S.cur], claim = p.type === 'claim', crate = p.type === 'box', hints = R.LEVELS[S.li].hints - S.hint;
+    const full = crate ? p.cable.length === 2 : p.put.every((x) => x !== null) && (fixes(p) || !R.untested(S));
+    const list = crate ? [] : R.trayOf(S, p);
     const tray = h('div', { class: 'tray', role: 'group', 'aria-label': t('ui.tray') });
-    S.items.forEach((it, i) => {
-      const used = it.in !== null, b = h('button', { type: 'button', class: `chipitem ${S.sel === i ? 'sel' : ''} ${used ? 'used' : ''}`, 'data-ga-action': used ? null : `item-${i}`, disabled: used, 'aria-pressed': String(S.sel === i) }, h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }), h('span', {}, itemName(S, i)));
-      if (it.shelf) b.append(h('em', { class: it.shelf }, t(`ui.${it.shelf}`))); tray.append(b);
+    list.forEach((i) => {
+      const it = S.items[i], used = it.in !== null; if (used && fixes(p)) return;
+      const b = h('button', { type: 'button', class: `chipitem ${S.sel === i ? 'sel' : ''} ${used ? 'used' : ''}`, 'data-ga-action': used ? null : `item-${i}`, disabled: used, 'aria-pressed': String(S.sel === i) }, h('img', { src: `assets/items/${look(it.k)}.webp`, alt: '' }), h('span', {}, itemName(S, i)));
+      if (it.shelf) b.append(h('em', { class: it.shelf }, t(`ui.${it.shelf}`)));
+      else if (claim && R.measured(it)) b.append(h('em', { class: R.closesIt(it) ? 'il' : 'ya' }, t(R.closesIt(it) ? 'ui.lit' : 'ui.unlit')));
+      tray.append(b);
     });
-    return h('section', { class: `bench n${S.items.length} ${shown === 'work' ? '' : 'fresh'}`, 'data-ga-world-surface': '' },
-      h('header', {}, h('h2', {}, t(p.pad === 'isil' ? 'ui.isil' : 'ui.tower')), hints > 0 ? act('hint', 'minor', t('ui.hint', { n: hints })) : null, act('leave', 'minor', t(S.fight ? 'ui.backFight' : 'ui.back'))),
-      h('div', { class: 'left' }, pathView(S), full ? act('switch', 'go', t('ui.switch')) : h('button', { type: 'button', class: 'go', disabled: true }, t('ui.switch'))),
-      h('div', { class: 'right' }, testerView(S), tray));
+    if (fixes(p)) { const gone = S.items.filter((x) => x.p === S.cur && x.gone); tray.append(h('div', { class: 'scrap', role: 'img', 'aria-label': t('ui.binned') }, h('span', {}, t('ui.binned')), ...gone.map((x) => h('img', { src: `assets/items/${look(x.k)}.webp`, alt: nameOfKind(S, x.k) })))); }
+    const count = tray.children.length, title = claim ? 'ui.book' : crate ? 'ui.box' : p.type === 'tool' ? 'ui.staff' : p.pad === 'isil' ? 'ui.isil' : 'ui.tower';
+    return h('section', { class: `bench n${count} ${p.type ? `t-${p.type}` : ''} ${shown === 'work' ? '' : 'fresh'}`, 'data-ga-world-surface': '' },
+      h('header', {}, h('h2', {}, t(title)), hints > 0 ? act('hint', 'minor', t('ui.hint', { n: hints })) : null, act('leave', 'minor', t(S.fight ? 'ui.backFight' : 'ui.back'))),
+      h('div', { class: 'left' }, pathView(S), claim ? null : full ? act('switch', 'go', t(p.type === 'tool' ? 'ui.join' : 'ui.switch')) : h('button', { type: 'button', class: 'go', disabled: true }, t(p.type === 'tool' ? 'ui.join' : 'ui.switch'))),
+      h('div', { class: 'right' }, testerView(S), count ? tray : null));
   }
   function endView(S) {
     const r = S.result, win = S.done, L = R.actions(S).map((a) => a.id);
     const row = h('div', { class: 'row' });
     if (win) row.append(h('button', { type: 'button', class: 'go', 'data-ga-restart': true, 'data-ga-ui': 'restart' }, t('ui.restart')));
     else { if (L.includes('onward')) row.append(act('onward', 'go', t('ui.next'))); if (L.includes('repair')) row.append(act('repair', L.includes('onward') ? 'minor' : 'go', t('ui.repair'))); if (L.includes('again')) row.append(act('again', 'minor', t('ui.again'))); }
-    const used = S.items.filter((x) => x.shelf);
-    const shelf = (k) => h('div', { class: `rack ${k}` }, h('b', {}, t(`ui.${k}`)), ...used.filter((x) => x.shelf === k).map((x) => h('span', {}, h('img', { src: `assets/items/${look(x.k)}.webp`, alt: '' }), nameOfKind(S, x.k))), ...used.filter((x) => x.skin === k).map((x) => h('span', {}, h('img', { src: `assets/items/${look(x.k)}.webp`, alt: '' }), t(`skin.${x.k}`))));
-    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${S.li}` : 'end.retry')),
-      h('div', { class: 'racks' }, shelf('il'), shelf('ya')), h('p', { class: 'score' }, t('ui.score', { r: r.right, t: r.total })), row, win ? h('p', { class: 'safe' }, t('ui.safety')) : null));
+    row.append(h('button', { type: 'button', class: 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map')));
+    const used = S.items.filter((x) => x.shelf || x.gone);
+    const chip = (k, name) => h('span', {}, h('img', { src: `assets/items/${look(k)}.webp`, alt: '' }), name);
+    const side = (x) => x.shelf || (R.closesIt(x) ? 'il' : 'ya');
+    const shelf = (k) => h('div', { class: `rack ${k}` }, h('b', {}, t(`ui.${k}`)), ...used.filter((x) => side(x) === k).map((x) => chip(x.k, nameOfKind(S, x.k))), ...used.filter((x) => x.skin === k).map((x) => chip(x.k, t(`skin.${x.k}`))));
+    const type = S.paths[0] && S.paths[0].type;
+    const found = type === 'claim' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, h('s', { class: p.claim === 'allmetal' ? 'held' : '' }, t(`claim.${p.claim}`)), ' ', p.by ? nameOfKind(S, p.by) : t('ui.stamp'))))
+      : type === 'box' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, `${t('ui.box')}: ${t('pairs', { a: END[p.cable[0]], b: END[p.cable[1]] })}`)))
+        : h('div', { class: 'racks' }, shelf('il'), shelf('ya'));
+    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : 'end.retry')),
+      found, h('p', { class: 'score' }, t('ui.score', { r: r.right, t: r.total })), row, win ? h('p', { class: 'safe' }, t('ui.safety')) : null));
   }
   function fightDock(S) {
     const box = h('section', { class: 'road' });
-    if (R.dark(S) >= 0) box.append(h('div', { class: 'dock' }, act('bench', `go bag ${coach === 'stall' || (S.fight && S.fight.cut && S.li) ? 'pulse' : ''}`, t('ui.bench'))));
+    if (R.dark(S) >= 0) box.append(h('div', { class: 'dock' }, act('bench', `go bag ${coach === 'stall' || (S.fight && S.fight.cut && S.li) ? 'pulse' : ''}`, t(R.LEVELS[S.li].book ? 'ui.openBook' : 'ui.bench'))));
     return box;
   }
 
   // ------------------------------------------------------------ kuralları dövüşe yansıt
   let shown = '';
+  const padsOf = (l) => [...l.paths, ...(l.cut && l.cut !== true ? [l.cut] : [])].map((p) => p.pad).filter((p) => typeof p === 'number');
   function syncWorld(S) {
-    const lit = [], open = [];
-    R.LEVELS.forEach((l, i) => l.paths.forEach((p) => { if (p.pad !== 'isil' && i < S.li) lit.push(p.pad); }));
-    S.paths.forEach((p) => { if (p.pad !== 'isil') (p.lit ? lit : open).push(p.pad); });
+    let lit = [], open = [];
+    R.LEVELS.forEach((l, i) => { if (i < S.li) lit.push(...padsOf(l)); });
+    S.paths.forEach((p) => { if (typeof p.pad === 'number') (p.lit ? lit : open).push(p.pad); });
+    lit = lit.filter((p) => !open.includes(p));
+    const power = () => world.power({ lamp: R.heroLit(S), all: R.dark(S) < 0, lit, open, freed: S.paths.filter((p) => p.type === 'claim' && p.lit).length });
     world.easy(pref.easy);
+    world.staff(staffOf(S));
+    world.rain(!!R.LEVELS[S.li].wave.rain && !S.done);
     if (S.step === 'work' || S.step === 'fight') world.pause(S.step === 'work' || menu.open);
     if (S.step === 'fight' && !world.busy()) {
-      world.power({ lamp: R.heroLit(S), all: R.dark(S) < 0, lit, open });
+      power();
       if (!dimmed) startFight(S);
     }
     if (S.step === 'fight' && S.fight.cut && R.LEVELS[S.li].cut && S.paths.some((p) => p.torn && !p.lit)) world.tearNow();
-    world.power({ lamp: R.heroLit(S), all: R.dark(S) < 0, lit, open });
+    power();
     if (S.step !== 'work' && S.step !== 'fight') { world.stop(); world.pause(false); }
-    const cur = S.step === 'work' ? S.paths[S.cur].pad : null;
+    const cur = S.step !== 'work' ? null : typeof S.paths[S.cur].pad === 'number' ? S.paths[S.cur].pad : 'isil';
     if (innerHeight > innerWidth) world.focus(cur, 0.5, 0.2); else world.focus(cur, 0.155, 0.5);
     world.dawn(!!S.done);
     world.cover(S.step === 'intro' && S.li === 0);
   }
+  /** Yapılan asanın içi ve sapı: dövüşteki vuruşun rengini belirler. */
+  function staffOf(S) {
+    const p = S.paths[0]; if (!p || p.type !== 'tool' || !p.lit) return null;
+    return { core: S.items[p.put[p.need.indexOf('il')]].k, grip: S.items[p.put[p.need.indexOf('ya')]].k };
+  }
   function startFight(S) {
     const l = R.LEVELS[S.li]; dimmed = false; coach = null;
-    world.fight({ ...l.wave, first: S.li < 2, signs: S.li === 0 ? 0 : S.li, sun: S.li >= 1, sky: S.li >= 2, call: S.li === R.LEVELS.length - 1, tear: !!l.cut && !S.fight.cut });
+    const d = l.cut && l.cut !== true ? l.cut : null;
+    world.fight({ ...l.wave, first: S.li < 2, signs: S.li === 0 ? 0 : Math.min(3, S.li), sun: S.li >= 1, sky: S.li >= 2, call: true, tear: !!l.cut && !S.fight.cut, tearPad: d && typeof d.pad === 'number' ? d.pad : null, tearStyle: d ? d.type || (d.cutter ? 'cutter' : null) : null });
   }
   function render() {
     const S = K.S; if (!S) return;
@@ -228,7 +338,8 @@
     if (shown === 'road') pins();
     if (shown !== 'fight') { if (noticeId !== -2) { noticeId = -2; $('shout').className = ''; digits.forEach((e) => { e.style.opacity = 0; }); $('stick').hidden = true; $('tapme').hidden = true; } return; }
     const v = world.hud();
-    setText(chip, v.lamp ? t('ui.left', { n: v.left }) : t('ui.chipDark')); chip.classList.toggle('dark', !v.lamp);
+    const claims = R.LEVELS[K.S.li].book ? K.S.paths.filter((p) => !p.lit).length : 0;
+    setText(chip, claims ? t('ui.left.claim', { n: claims }) : v.lamp ? t('ui.left', { n: v.left }) : t('ui.chipDark')); chip.classList.toggle('dark', !v.lamp || !!claims);
     $('square').querySelector('i').style.transform = `scaleX(${v.hp / 100})`;
     cool('s-dash', v.dash, v.dash <= 0); cool('s-spin', v.spin, v.spin <= 0); cool('s-sun', v.sun, v.sun <= 0 && v.lamp); cool('s-tails', 1 - v.focus / 100, v.focus >= 100 && v.lamp);
     const c = $('chief'); c.hidden = !v.chief;
@@ -245,20 +356,31 @@
   let touched = false;
 
   // ------------------------------------------------------------ ara / ayar / yeniden dene
+  function mapList() {
+    const S = K.S;
+    const list = h('div', { class: 'levels' }, ...R.LEVELS.map((l, i) => {
+      const free = !!S.open[l.id], note = i === S.li ? t('ui.current') : S.completed[l.id] ? t('ui.finished') : free ? '' : t('ui.locked');
+      return h('button', { type: 'button', class: `lv ${S.completed[l.id] ? 'done' : ''} ${i === S.li ? 'now' : ''}`, disabled: !free, 'data-level': l.id, on: () => { menu.close(); jump(i); save(); } },
+        h('b', {}, String(i + 1)), h('span', {}, t(`story.${sid(i)}.t`)), h('em', {}, note));
+    }));
+    return list;
+  }
   function openMenu(kind) {
     world.pause(true);
     const q = (v, k) => h('button', { type: 'button', class: 'seg', 'aria-pressed': String(pref.quality === v), on: () => { setPref({ quality: v }); world.setQuality(v); openMenu(kind); } }, t(k));
     const close = h('button', { type: 'button', class: 'go', on: () => { menu.close(); if (kind === 'dim') startFight(K.S); } }, t(kind === 'dim' ? 'ui.retry' : K.S.step === 'fight' ? 'ui.resume' : 'ui.close'));
+    if (kind === 'map') { menu.replaceChildren(h('h2', { id: 'menu-title' }, t('ui.map')), h('p', {}, t('ui.mapNote')), mapList(), h('div', { class: 'row' }, close)); menu.className = 'map'; if (!menu.open) menu.showModal(); return; }
+    menu.className = '';
     menu.replaceChildren(h('h2', { id: 'menu-title' }, t(kind === 'dim' ? 'ui.square' : K.S.step === 'fight' ? 'ui.paused' : 'ui.settings')));
     if (kind === 'dim') { menu.append(h('p', {}, t('say.dim')), h('div', { class: 'row' }, close, pref.easy ? null : h('button', { type: 'button', class: 'minor', on: () => { setPref({ easy: true }); world.easy(true); menu.close(); startFight(K.S); } }, t('ui.retryEasy')))); if (pref.easy) menu.querySelector('.row').lastChild.remove?.(); if (pref.easy) menu.querySelector('.row').replaceChildren(close); }
-    else menu.append(modeSwitch(), h('div', { class: 'mode' }, h('span', {}, t('ui.quality')), h('div', { class: 'segs' }, q('oto', 'ui.qAuto'), q('tam', 'ui.qFull'), q('hafif', 'ui.qLite'))), h('p', { class: 'safe' }, t('ui.safety')), h('div', { class: 'row' }, close));
+    else menu.append(modeSwitch(), h('div', { class: 'mode' }, h('span', {}, t('ui.quality')), h('div', { class: 'segs' }, q('oto', 'ui.qAuto'), q('tam', 'ui.qFull'), q('hafif', 'ui.qLite'))), h('p', { class: 'safe' }, t('ui.safety')), h('div', { class: 'row' }, close, h('button', { type: 'button', class: 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map'))));
     if (!menu.open) menu.showModal();
   }
   menu.addEventListener('close', () => { if (K.S.step === 'fight') world.pause(false); });
   menu.addEventListener('cancel', (e) => { if (dimmed) e.preventDefault(); });
   $('set').addEventListener('click', () => openMenu('set'));
 
-  world.onStall = () => { const S = K.S; if (S.step !== 'fight' || R.dark(S) < 0) return; coach = 'stall'; render(); speak('warn', t(R.heroLit(S) ? 'say.stallTower' : 'say.stall')); };
+  world.onStall = () => { const S = K.S; if (S.step !== 'fight' || R.dark(S) < 0) return; coach = 'stall'; render(); speak('warn', t(R.LEVELS[S.li].book ? 'say.stallSeal' : R.heroLit(S) ? 'say.stallTower' : 'say.stall')); };
   world.onTear = () => { if (K.S.step === 'fight' && !K.S.fight.cut) K.api.step('advance'); };
   world.onClear = () => { if (K.S.step === 'fight') K.api.step('advance'); };
   world.onDim = () => { if (K.S.step !== 'fight') return; dimmed = true; openMenu('dim'); dimmed = false; };
@@ -272,7 +394,8 @@
   const keep = !bridge.embedded && !params.has('seed'); let saveTimer = null;
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
   const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(store, 250); };
-  const usable = (s) => s && Array.isArray(s.paths) && R.LEVELS[s.li] && s.items && s.step;
+  // Eski (dört bölümlük) kayıt açılırken kimliklere çevrilir; bitirilen bölümler bitmiş kalır.
+  const usable = (s) => s && Array.isArray(s.paths) && s.items && s.step && !!R.LEVELS[R.migrate(s).li];
   function jump(li) { const snap = K.api.snapshot(); if (R.jumpTo(snap, li)) { K.api.restore(snap); relay(snap.events); } }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
@@ -286,9 +409,13 @@
     const S = K.S, f = S.fb; lastAction = a.id;
     if (a.id !== 'listen') coach = null;
     if (a.id.startsWith('probe-') && S.reading) S.reading.lit ? world.tone(784, 1046, 0.3, 0.16) : world.tone(196, 150, 0.22, 0.12, 'triangle');
-    else if (/^(item|probe|gap|guess)-/.test(a.id)) world.tone(520, 600, 0.07, 0.08);
-    if (f && (f.k === 'shelf' || f.k === 'skin')) f.ok ? world.song([587, 784], 0.08) : world.tone(196, 150, 0.25, 0.12, 'triangle');
-    if (f && f.k === 'switch') { const pad = S.paths[f.path].pad; if (f.ok) { if (pad === 'isil') { if (!S.fight) world.song([392, 494, 587, 784], 0.07); } else world.lightUp(pad); } else world.trip(pad, f.err === 'E_LEAK'); }
+    else if (a.id.startsWith('t-') && S.reading) S.reading.lit ? world.tone(784, 1046, 0.3, 0.16) : world.tone(196, 150, 0.22, 0.12, 'triangle');
+    else if (/^(item|probe|gap|guess|c|t)-/.test(a.id)) world.tone(520, 600, 0.07, 0.08);
+    if (f && (f.k === 'shelf' || f.k === 'skin' || f.k === 'bin' || f.k === 'plan' || f.k === 'claim')) f.ok ? world.song([587, 784], 0.08) : world.tone(196, 150, 0.25, 0.12, 'triangle');
+    if (f && f.k === 'claim' && f.ok) world.song([392, 494, 587, 784], 0.07);
+    // Her yanlışın dünyada kendi cevabı var: parça geri döner, damla sesi, el geri çekilir, defter güler, kutu tıkırdar.
+    if (f && f.err) world.react(f.err);
+    if (f && f.k === 'switch') { const p = S.paths[f.path], pad = p.pad; if (f.ok) { if (pad === 'isil') { if (!S.fight) world.song([392, 494, 587, 784], 0.07); } else world.lightUp(pad); } else world.trip(pad, f.err === 'E_LEAK' || (f.err === 'E_WET' && p.need[f.gap] === 'ya')); }
     relay(S.events); save();
   }
   document.addEventListener('click', (e) => {

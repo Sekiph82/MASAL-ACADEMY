@@ -2,7 +2,7 @@
 
 Kazanım: **FB.6.6.1** (`G6-FEN-30`) "Maddelerin elektriği iletip iletmediğini deneyle gösterir." Resmî program s.138.
 Kapsam dışı: direnç, ampul parlaklığını etkileyen değişkenler (G06-02-20 ve G06-02-21'in konusu).
-Durum: ilk oynanabilir dilim, 4 bölüm. Seri görev içeriği yazılmadı.
+Durum: 10 bölüm (2026-12-25). Öğretmen onayı ve öğrenci denemesi yok.
 
 ## Hayal
 Fenerköy'ün ışıkları sönmüş. Karasis gölgeleri köprüden meydana yürüyor. On iki yaşındaki Işıl'ın elinde fener asası, çantasında pil ve test lambası var. Gölgeyi yalnız ışık dağıtır, ışık da yalnız **kapalı bir yoldan** gelir.
@@ -23,26 +23,43 @@ Fenerköy'ün ışıkları sönmüş. Karasis gölgeleri köprüden meydana yür
 
 Hızlı dokunmak yetmez: karanlıkta 240 saniyelik otomatik dövüşte tek gölge bile dağılmadı.
 
-## Öğretim sırası
-| Bölüm | Aşama | Öğrenci ne yapar | Yeni olan |
-|---|---|---|---|
-| 1 Sönen fener | Öğretilir | Önce sönük vuruşu görür, sonra bakır ile plastiği ölçer | Kapalı yol, test lambası |
-| 2 Kabuklu gölgeler | Yardımlı | Kablo ve kurşun kalemin ucu ile dışını ayrı ölçer; elle tutulan dışın iletmediğini de ölçüp söyler; dalgada fener kopar, yeniden onarır | Bir eşyada iki madde |
-| 3 Kaçak yol | Bağımsız | Ölçmeden önce tahmin eder, sonra karşılaştırır. Bir boşluğu kapatır, bir boşluğu açık tutar | Yalıtkanın görevi |
-| 4 Büyük Karasis | Transfer | Görünüşü aynı iki kaşığı, iki siyah çubuğu ve iki suyu deneyle ayırır, üç yolu kurar | Görünüş kanıt değildir |
+## Öğretim sırası (10 bölüm; kimlikler kalıcı, sıra oyun sırasıdır)
+| Sıra | Kimlik | Bölüm | Aşama | Dedektiflik işi (cevap dünyadaki bir hareket) | Dövüşte yeni olan |
+|---|---|---|---|---|---|
+| 1 | L01 | Sönen fener | Öğretilir | Bakır ile yalıtkanı ölç, boşluğu kapat | Sönük vuruş, sonra ışıklı vuruş |
+| 2 | L02 | Kabuklu gölgeler | Yardımlı | Kablo ve kalemin ucu ile dışını ayrı ölç | Kabuk yalnız kule ışığında açılır |
+| 3 | L05 | Kararan sokak | Yardımlı | Takılı üç parçayı sök, ölç, bozanı kutuya at, yedeği tak | Yanan kule kendi sokağını süpürür; ikinci kule dövüşte bozulur |
+| 4 | L03 | Kaçak yol | Bağımsız | Bir yeri kapat, bir yeri açık tut | Hızlı gölgeler |
+| 5 | L06 | Yağmurlu değirmen | Yardımlı | Tuzlu su, şekerli su, yağ, kuru ve ıslak bez; yağmurda ıslanan bezi yeniden ölç | Yağmur ve reis; fener dövüşte söner |
+| 6 | L07 | Güvenli asa | Bağımsız | İç yola iletken, tutulan yere yalıtkan | Yapılan asanın rengiyle vuruş; üçüncü vuruş ışık dalgası |
+| 7 | L08 | Karasis'in defteri | Bağımsız | Sözü çürüten eşyayı sayfaya tut; çürümeyene "Çürütemedim" mührü | Her çürüyen söz bir şeridin kalkanını kırar |
+| 8 | L09 | Kapalı kutu | Bağımsız | Dört uçtan bağlı ikisini ölçerek bul, kule kablosunu oraya tak | İki kule nöbetleşe yanar |
+| 9 | L10 | Gölge pazarı | Transfer | Yeni eşyada önce ölçülecek yeri seç, tahmin et, ölç | Kesici gölge yolu keser |
+| 10 | L04 | Büyük Karasis | Transfer | İkizleri ayır, üç yol; ipucu yok | İki reis, kabuklu, hızlı ve kesici gölgeler birlikte |
+
+Keşfet bölümünde ve bağımsız/transfer bölümlerinde (defter ve kutu dışında) çantadaki her parça sınanmadan şalter kapanmaz: yazı tura ile ustalık alınmasın.
 
 ## Yanlışlar ve dünyanın cevabı
 | Kod | Yanlış | Sahne ne gösterir | Döndüğü bölüm |
 |---|---|---|---|
-| E_NOTEST | Ölçmeden karar | Söz: iki yerine dokun, lambaya bak | 1 |
-| E_READ | Lambayı ters okumak | Lamba ne yaptıysa o hatırlatılır, yeniden ölçülür | 1 |
-| E_OPEN | Boşluğa yalıtkan | Bütün devre söner, hiçbir yerde akım yoktur; kırmızı çarpı yalnız açık yeri gösterir | 1 |
-| E_PART | Kalemin tahtasını ölçüp ucunu söylemek | Hangi parçaya dokunduğu adıyla söylenir | 2 |
-| E_LEAK | Ayırıcıya iletken | Işık ayırıcıdan geçip pile döner, fener yanmaz | 3 |
+| E_NOTEST | Ölçmeden karar | Söz: iki yerine dokun, lambaya bak | L01 |
+| E_READ | Lambayı ters okumak | Lamba ne yaptıysa o hatırlatılır, yeniden ölçülür | L01 |
+| E_OPEN | Boşluğa yalıtkan | Bütün devre söner, kırmızı çarpı yalnız açık yerde | L01 |
+| E_PART | Yanlış yeri ölçmek | Hangi parçaya dokunduğu adıyla söylenir | L02 |
+| E_LEAK | Ayırıcıya iletken | Elektrik ayırıcıdan pile döner, fener yanmaz | L03 |
+| E_FAULT | Sağlam parçayı bozuk saymak | Parça parlayıp yuvasına geri döner | L05 |
+| E_WET | Kuru ile ıslağı bir tutmak | Yuvaya su damlar, damla sesi | L06 |
+| E_GRIP | Tutulan yere iletken | Işıl elini geri çeker | L07 |
+| E_CLAIM | Sözü çürütmeyen eşya | Sayfa mürekkeplenir, gölge güler | L08 |
+| E_PAIR | Ölçmeden ya da yanmayan uçları bağlamak | Kutu tıkırdar, hiçbir yerde akım yok | L09 |
 
-Saf su ayırıcıya konursa hata yazılmaz. Lamba yanmaz ama açık kaptaki suyun kolayca kirlendiği söylenir.
+Saf su ve şekerli su ayırıcıya konursa hata yazılmaz. Lamba yanmaz ama açık kaptaki suyun kirlenebileceği söylenir.
 "Açık" sözcüğü her yerde elektrik geçmeyen, "kapalı" geçen yol demektir. İkisi ters kullanılmaz. Tahmin puanlanmaz.
 Yanlış kararda ölçüm silinir. Öteki düğmeye basarak geçilemez.
+"Bütün metaller iletir" sözü çürütülemez: en az üç metal ölçülür; oyun bunun kanıtı güçlendirdiğini ama kesin ispat olmadığını söyler.
+
+## Kayıt
+Kayıt kimlikle taşınır (`v: 2`). Dört bölümlük eski kayıt açılırken sıra numaraları kimliğe çevrilir; bitirilen bölümler bitmiş kalır; eski oyunu bitirene bütün bölümler açılır. Ayarlar ve bölüm sonunda "Bölümler" haritası vardır.
 
 ## Rahatlık
 Çanta ve menü açıkken dövüş durur. "Rahat" ayarında gölgeler yavaşlar, işaretler uzun kalır, Işıl beklerken kendisi yürür. Son dalgada 10 saniye dokunulmazsa iki taraf da durur ve bir hamle beklenir; ceza yoktur. Meydanın ışığı biterse yalnız dalga tekrarlanır, malzeme kararı korunur. Süre sayacı, seri, satın alma yoktur. Vuran şey ışıktır, elektrik değildir. Oyunda "Prizle asla deney yapılmaz" yazar.
