@@ -4,7 +4,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v2', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
+  let open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
   try { lite = localStorage.getItem(LITE) === '1'; } catch { /* depolama kapalı olabilir */ }
   if (params.get('q')) lite = params.get('q') === 'lite';
   const el = (p, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; p.append(e); return e; };
@@ -78,7 +78,9 @@
     if (S.step === 'intro') return;
     // 3B'de geçit aşıldıktan sonra etiketler kalkar; panelin kenarından yarım görünmesinler.
     if (world && S.step === 'crossed') return;
+    drawObjects(S, hot, spots);
     for (const [id, r] of Object.entries(spots)) {
+      if (id === 'name-stone') continue;
       const act = L.has(id), label = id.startsWith('name'); if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
       const [, i, j] = id.split('-'), c = r.c || (id.startsWith('stone') ? k.rows[+i][+j] : id.startsWith('cloth') ? id.slice(6) : null);
       const on = id.startsWith('stone') ? k.picks[+i] === +j : id.startsWith('plank') ? k.kind === 'planks' && k.on.includes(+id.slice(6)) : k.choice === c && id.startsWith('cloth');
@@ -91,16 +93,49 @@
       el(b, 'i', 'tag', name); if (after) b.classList.add('after');
     }
   }
+  // Masa geçitleri: taşa, tabelaya ya da ışığa dokunulur; seçim o nesnenin yanında görünür.
+  function drawObjects(S, hot, spots) {
+    const k = S.tasks[S.ti], gate = S.step === 'gate'; if (!gate && S.step !== 'missed') return;
+    const W = innerWidth, top = $('goal').offsetTop + $('goal').offsetHeight + 6, floor = !$('dock').hidden ? $('dock').offsetTop - 4 : innerHeight - 8;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const put = (e, x, y) => { e.style.left = `${clamp(x, 8, W - e.offsetWidth - 8)}px`; e.style.top = `${clamp(y, top, floor - e.offsetHeight)}px`; };
+    const boxOf = (o) => { const rs = o.spots.map((id) => spots[id]).filter(Boolean); if (!rs.length) return null; return [Math.min(...rs.map((r) => r.x - r.w / 2)), Math.min(...rs.map((r) => r.y - r.h / 2)), Math.max(...rs.map((r) => r.x + r.w / 2)), Math.max(...rs.map((r) => r.y + r.h / 2))]; };
+    for (const o of R.objects(k)) {
+      const box = boxOf(o); if (!box) continue; const [x0, y0, x1, y1] = box;
+      if (o.ray !== undefined) {
+        const [c, name] = D.RAY[o.ray], b = gate ? btn(hot, o.next, undefined, 'ray-chip') : el(hot, 'span', 'ray-chip');
+        b.style.setProperty('--c', c); el(b, 'b', '', t('ray.name', { Color: uc(name) })); el(b, 'span', o.value === null ? 'unset' : '', t(o.value === null ? 'ray.unset' : o.value ? 'ray.back' : 'ray.in'));
+        put(b, (x0 + x1) / 2 + (o.ray - 1) * 128 - b.offsetWidth / 2, y1 + 14); continue;
+      }
+      const lamp = k.kind !== 'which', name = t(`row.${k.kind}`, { n: o.row + 1 });
+      if (gate) {
+        const area = el(hot, 'button', 'object'); area.type = 'button'; area.dataset.open = o.key; area.setAttribute('aria-expanded', String(open === o.key)); area.setAttribute('aria-label', name);
+        Object.assign(area.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${Math.max(48, y1 - y0)}px` });
+      }
+      const badge = el(hot, gate ? 'button' : 'span', 'badge' + (o.value ? ' set' : '')); if (gate) { badge.type = 'button'; badge.dataset.open = o.key; }
+      if (o.value) { const i = el(badge, 'i', lamp ? 'lamp' : ''); if (lamp) i.innerHTML = lampIcon(o.value); else i.style.background = D.paintOf(o.value); }
+      el(badge, 'span', '', `${name}: ${o.value ? uc(o.value) : t(lamp ? 'ui.pick.lamp' : 'ui.pick.color')}`);
+      // Yan yana iki tabelanın etiketi ortadan iki yana açılır; birbirinin üstüne binmez.
+      if (k.kind === 'sign') { const all = R.objects(k).map(boxOf), mid = all.reduce((n, b) => n + (b[0] + b[2]) / 2, 0) / all.length, x = (x0 + x1) / 2 - badge.offsetWidth / 2; put(badge, o.row ? Math.max(x, mid + 6) : Math.min(x, mid - badge.offsetWidth - 6), y1 + 10); }
+      else put(badge, x1 + (k.kind === 'clue' ? 96 : 14), (y0 + y1) / 2 - badge.offsetHeight / 2);
+      if (gate && open === o.key) {
+        const p = el(hot, 'div', 'picker'); p.setAttribute('role', 'group'); p.setAttribute('aria-label', name);
+        for (const x of o.picks) { const b = btn(p, x.id, undefined, o.value === x.value ? 'on' : ''); b.setAttribute('aria-pressed', String(o.value === x.value)); const i = el(b, 'i', lamp ? 'lamp' : ''); if (lamp) i.innerHTML = lampIcon(x.value); else i.style.background = D.paintOf(x.value); el(b, 'span', '', uc(x.value)); }
+        const above = y0 - p.offsetHeight - 8; put(p, (x0 + x1) / 2 - p.offsetWidth / 2, above >= top ? above : y1 + 8);
+      }
+    }
+  }
   const lampIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 9q7-11 14 0" fill="none" stroke="#f0c56a" stroke-width="4"/><rect x="10" y="10" width="28" height="7" rx="3" fill="#d9a441"/><rect x="13" y="18" width="22" height="28" rx="9" fill="${D.paintOf(c)}"/><rect x="9" y="47" width="30" height="8" rx="3" fill="#d9a441"/></svg>`;
   // Not satırları: karanlıkta görülen ne ise yanında; seçim o satırın fenerine ya da taşın rengine yapılır.
   const chip = (p, label, seenAs, surface) => { const c = el(p, 'span', 'chip'), i = el(c, 'i'); i.style.background = D.paintOf(surface); el(c, 'span', '', cap(label)); const v = el(c, 'b', seenAs === 'siyah' ? 'dark' : '', uc(seenAs)); v.style.setProperty('--c', D.paintOf(seenAs)); };
-  function drawRows(box, k) {
+  function drawRows(box, k, list) {
     k.rows.forEach((row, r) => {
       const line = el(box, 'div', 'note-row'), ev = el(line, 'div', 'evidence');
       el(ev, 'strong', '', t(`row.${k.kind}`, { n: r + 1 }));
       if (k.kind === 'clue') for (const [s, v] of row.clues) chip(ev, t('chip.stone', { color: lc(s) }), v, s);
       else if (k.kind === 'which') for (const [l, v] of row.clues) chip(ev, t('chip.lamp', { color: lc(l) }), v, l);
       else row.arrows.forEach((a, i) => { const c = el(ev, 'span', 'chip'), sw = el(c, 'i'); sw.style.background = D.paintOf(a); el(c, 'span', '', cap(t('chip.arrow', { color: lc(a) }))); el(c, 'strong', 'want', t('arrow.' + row.want[i])); });
+      if (!list) return;
       const opts = el(line, 'div', 'opts'); opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', t(`row.${k.kind}`, { n: r + 1 }));
       for (const x of row.options) { const b = btn(opts, `pick-${r}-${x}`, uc(x), k.picks[r] === x ? 'on' : ''); b.style.setProperty('--c', D.paintOf(x)); b.setAttribute('aria-pressed', String(k.picks[r] === x)); }
     });
@@ -116,13 +151,16 @@
     const h = hint(k); if (h) el(d, 'p', 'hint', h);
     const row = el(d, 'div', 'row');
     if (k.kind === 'path' && (k.note || k.sneak)) drawCards(el(row, 'div', k.sneak ? 'notes cards' : 'notes'), k);
-    if (R.ROWS.includes(k.kind)) drawRows(el(row, 'div', 'notes'), k);
-    else if (k.kind === 'rays') {
+    const onObject = R.objects(k).length > 0;
+    if (onObject && !asList && !h) d.insertBefore(el(d, 'p', 'cue', t('cue.' + k.kind)), row);
+    if (R.ROWS.includes(k.kind)) drawRows(el(row, 'div', 'notes'), k, asList);
+    else if (k.kind === 'rays') { if (asList) {
       const box = el(row, 'div', 'workshop'); D.RAY.forEach(([c, name], i) => { const line = el(box, 'div', 'ray'); line.style.setProperty('--c', c); el(line, 'b', '', t('ray.name', { Color: uc(name) })); for (const v of [1, 0]) { const b = btn(line, `ray-${i}-${v}`, t(v ? 'ray.back' : 'ray.in'), k.rays[i] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(k.rays[i] === v)); } });
-    } else if (!['path', 'planks', 'ice'].includes(k.kind)) {
+    } } else if (!['path', 'planks', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
     }
-    const go = el(row, 'div', 'go'); if (L.has('hint')) btn(go, 'hint', t('ui.hint'), 'soft');
+    const go = el(row, 'div', 'go'); if (onObject) { const b = el(go, 'button', 'soft', t(asList ? 'ui.objects' : 'ui.list')); b.type = 'button'; b.id = 'list'; }
+    if (L.has('hint')) btn(go, 'hint', t('ui.hint'), 'soft');
     if (k.kind !== 'path') { const b = btn(go, L.has('submit') ? 'submit' : null, t(k.kind === 'rays' ? 'ui.place' : 'ui.light'), 'main'); if (!L.has('submit')) b.classList.add('wait'); }
     d.hidden = !d.textContent;
   }
@@ -162,6 +200,7 @@
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
+    if (openFor !== S.tasks[S.ti].id || S.step !== 'gate') { open = null; openFor = S.tasks[S.ti].id; }
     $('dock').hidden = $('panel').hidden = true; $('hot').replaceChildren();
     $('plain').hidden = !!world; if (!busy) { drawDock(S, L); drawPanel(S); drawHot(S, L); }
     $('feedback').textContent = S.result ? why(S) : S.step === 'gate' ? hint(S.tasks[S.ti]) : '';
@@ -209,6 +248,9 @@
     if (b.id === 'mute') { setMute(!muted); return; }
     if (b.dataset.jump !== undefined) { jumpTo(+b.dataset.jump); return; }
     if (b.id === 'map') { mapOpen = !mapOpen; refresh(); return; }
+    if (b.id === 'list') { asList = !asList; open = null; refresh(); return; }
+    if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
+    if (b.dataset.gaAction?.startsWith('pick-')) open = null;
     if (b.id === 'restart') { api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
     if (b.id === 'quality') { lite = !lite; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);

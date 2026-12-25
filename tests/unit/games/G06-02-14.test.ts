@@ -273,3 +273,24 @@ describe(`${ID} kaynakları`, () => {
     for (const a of reused) { expect(a.source.commit).toBe('e1e594f367813610df91dbce9003877be48d119b'); expect(createHash('sha256').update(readFileSync(join(dir, 'game', 'assets', a.path), 'utf8').replace(/\r\n/g, '\n')).digest('hex'), a.path).toBe(a.sha256); }
   });
 });
+
+describe(`${ID} masa geçitlerinde nesnede seçim`, () => {
+  it('her masa geçidinde nesnelerin eylemleri yasaldır, her satırı ve ışığı kapsar ve cevabı değiştirmeden geçidi aşar', () => {
+    for (let seed = 1; seed <= 40; seed++) for (const [li, kind] of [[1, 'rays'], [1, 'sign'], [2, 'clue'], [2, 'which'], [2, 'rays'], [3, 'sign']] as const) {
+      const s = gate(at(li, seed), kind), t = R.task(s), objs = R.objects(t);
+      expect(objs).toHaveLength(kind === 'rays' ? 3 : t.rows.length);
+      let g = 0;
+      while (R.expected(s) !== 'submit' && g++ < 20) {
+        const want = R.expected(s), now = R.objects(R.task(s));
+        const onObject = now.flatMap((o: any) => (o.next ? [o.next] : o.picks.map((p: any) => p.id)));
+        for (const id of onObject) expect(R.actions(s).map((a: any) => a.id), id).toContain(id);
+        // Işıkta istenen "soğurulsun" ise nesneye iki kez dokunulur: önce yansısın, sonra soğurulsun.
+        act(s, onObject.includes(want) ? want : want.replace(/-0$/, '-1'));
+      }
+      act(s, 'submit'); expect(s.step, `${kind} ${seed}`).toBe('crossed');
+    }
+  });
+  it('yol ve kalas geçitlerinde ayrıca seçim nesnesi yoktur', () => {
+    for (const t of at(1, 3).tasks.filter((x: any) => !['rays', 'sign'].includes(x.kind))) expect(R.objects(t)).toEqual([]);
+  });
+});

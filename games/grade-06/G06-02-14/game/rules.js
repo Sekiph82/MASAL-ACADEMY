@@ -211,6 +211,14 @@
   // Bu tur tutacak mı: son geçitten sonraki düğme buna göre adlandırılır.
   const enough = (s) => !level(s).strict || s.tasks.slice(-level(s).plan.length).filter((t) => !t.slip).length >= level(s).need;
   const optType = (t) => (t.kind === 'ice' ? 'cloth' : 'lamp');
+  // Masa geçitlerinde seçim nesnenin üstünde yapılır: hangi nesne, hangi eylemler. Cevap kuralı burada değişmez.
+  function objects(t) {
+    if (ROWS.includes(t.kind)) return t.rows.map((row, r) => ({ key: `row-${r}`, row: r, value: t.picks[r],
+      spots: t.kind === 'which' ? [`name-${r}`] : (t.kind === 'clue' ? [0, 1, 2] : [0, 1, 't']).map((i) => `name-${r}-${i}`),
+      picks: row.options.map((x) => ({ id: `pick-${r}-${x}`, value: x })) }));
+    if (t.kind === 'rays') return t.rays.map((v, i) => ({ key: `ray-${i}`, ray: i, value: v, spots: ['name-stone'], next: `ray-${i}-${v === 1 ? 0 : 1}` }));
+    return [];
+  }
   function actions(s) {
     const ids = [], t = task(s);
     if (s.step === 'intro') ids.push('next');
@@ -270,7 +278,7 @@
     return [];
   }
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, COLORS, BAND, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, look, seen, nameOf, amount, lit, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
+    LEVELS, ERROR_TO_LEVEL, COLORS, BAND, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, lit, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
     step: (s) => ({ kind: s.step === 'gate' ? task(s).kind : s.step }),
     phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'report' ? 0.97 : s.ti / s.tasks.length)) / LEVELS.length)),
