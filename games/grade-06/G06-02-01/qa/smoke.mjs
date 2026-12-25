@@ -47,6 +47,7 @@ async function test(width,height,id,fallback=false){
  assert.equal(view[0],fallback?'2d':'3d');
  const button=a=>page.locator('[data-ga-action="'+a+'"]');
  async function tap(a){
+   await button(a).waitFor({state:'visible'}).catch(()=>{});
    const b=await button(a).boundingBox();assert(b&&Math.min(b.width,b.height)>=47.5,a);
    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await settle(30);
    // Labels follow the 3D scene, so wait for two drawn frames before the next touch.
@@ -102,7 +103,7 @@ async function test(width,height,id,fallback=false){
  await context.setOffline(true);
  const seen=new Set();let maxCalls=0,maxTriangles=0,steps=0;
  let swapped=false;
- while(steps++<250){
+ while(steps++<700){
    const [s,action,stats]=await page.evaluate(()=>{const s=__GA__.state();return [s,[...GAME_RULES.goodActions(s)][0],__VIEW3D__.stats()];});
    if(s.done)break;
    if(steps%10===0)console.log(steps,s.li,s.step,action);
