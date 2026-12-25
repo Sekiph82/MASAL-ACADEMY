@@ -349,7 +349,7 @@
   function page(S) {
     const p = $('page'), on = S.step === 'page' || S.step === 'meb'; p.hidden = !on; $('app').classList.toggle('paged', on); if (!on) { p.dataset.k = ''; return; }
     const test = S.step === 'meb' ? R.MEB.tests[S.mt] : null, m = test && S.meb[test.title];
-    const k = S.step === 'page' ? `${simKey}:${S.ti}:${!!S.review}` : `${simKey}:${S.mt}:${JSON.stringify(m)}:${navigator.onLine}`;
+    const k = S.step === 'page' ? `${simKey}:${S.ti}:${!!S.review}` : `${simKey}:${S.mt}:${JSON.stringify(m)}:${test && mebPics(test).state}`;
     if (p.dataset.k === k) return; const scroll = p.dataset.k?.startsWith(simKey + ':') ? p.scrollTop : 0; p.dataset.k = k; p.replaceChildren();
     if (S.step === 'page') examPage(p, S); else mebPage(p, S, test, m);
     p.scrollTop = S.step === 'meb' ? scroll : 0;
@@ -362,19 +362,24 @@
     c.options.forEach((w, i) => { const b = btn(g, r ? null : 'opt-' + i, `${'ABCD'[i]}) ${w}`, 'opt'); if (r) { b.disabled = true; if (i === r.pick) b.classList.add(r.ok ? 'right' : 'wrong'); } });
     if (r) { el(p, 'p', 'why ' + (r.ok ? 'good' : 'bad'), `${t(r.ok ? 'exam.right' : 'exam.wrong')} ${c.choices[r.pick].why}`); btn(p, 'next', t(S.ti < S.tasks.length ? 'exam.next' : 'exam.done'), 'go'); }
   }
+  const picBox = {}, mebId = (test) => `kavrama-turk-${test.url.match(/turk\/(\d+)\.pdf$/)[1].padStart(2, '0')}`;
+  function mebPics(test) {
+    const c = (picBox[test.title] ||= { state: 'new' }); if (c.state !== 'new') return c;
+    c.state = 'wait';
+    Promise.all(test.questions.map(async (q) => [q.no, await bridge.mebImage?.(`EK/${mebId(test)}/TUR-${String(q.no).padStart(2, '0')}.webp`)])).catch(() => []).then((a) => { c.urls = Object.fromEntries(a); c.state = a.length && a.every(([, u]) => u) ? 'ready' : 'none'; render(); });
+    return c;
+  }
   function mebPage(p, S, test, m) {
     el(p, 'h2', '', test ? test.title : t('level.L21'));
     if (!test) { el(p, 'p', '', t('meb.empty')); return; }
     const res = m.done ? R.mebResult(S) : null;
+    // Soruların görseli sitede, yalnız sınıf girişiyle açılır; oyun dosyasında soru metni yoktur.
+    const pics = mebPics(test);
+    if (pics.state !== 'ready') { el(p, 'p', 'strong', t(pics.state === 'wait' ? 'meb.wait' : 'meb.offline')); if (pics.state === 'none') { btn(p, null, t('meb.reload'), 'go').onclick = () => { delete picBox[test.title]; render(); }; if (R.MEB.tests.length > 1 && m.done) btn(p, 'again', t('meb.other'), 'alt'); } return; }
     el(p, 'p', 'strong', t('meb.where'));
-    if (!navigator.onLine) el(p, 'p', 'why bad', t('meb.offline'));
-    el(p, 'p', 'strong', t('meb.which', { list: test.questions.map((q) => q.no).join(', ') }));
-    el(p, 'p', 'small', t('meb.pages', { pages: test.questions.map((q) => t('meb.page', { n: q.no, p: q.page })).join(' · ') }));
-    const a = el(p, 'a', 'go', t('meb.open')); a.href = test.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    el(p, 'p', 'small', t('meb.leave'));
-    if (bridge.embedded) el(p, 'p', 'small url', t('meb.url', { url: test.url }));
     const g = el(p, 'div', 'msheet');
     for (const q of test.questions) {
+      const im = el(g, 'img', 'mimg'); im.src = pics.urls[q.no]; im.alt = `${test.title}, ${t('meb.no', { n: q.no })}`;
       const line = el(g, 'div', 'mrow'); el(line, 'span', 'no', t('meb.no', { n: q.no }));
       const rowR = res?.rows.find((x) => x.no === q.no);
       for (const x of 'ABCD') { const b = btn(line, m.done ? null : `meb-${q.no}-${x}`, x, 'abcd', t('meb.pick', { n: q.no, x })); b.setAttribute('aria-pressed', String(m.ans[q.no] === x)); if (m.done) b.disabled = true; if (res?.showKey && q.answer === x) b.classList.add('key'); }
@@ -424,11 +429,15 @@
   }
 
   // --- çekirdek olayları
-  function relay() { for (const e of K.S.events) bridge.emit(e.type, e.payload); }
+  function relay() {
+    if (K.S.step === 'meb') bridge.mebSkip?.(); // bu salon zaten MEB soruları: girişte ayrıca durak açılmasın
+    for (const e of K.S.events) bridge.emit(e.type, e.payload);
+  }
   function save() { bridge.emit('save', { snapshot: api.snapshot() }); if (!bridge.embedded && !params.has('seed')) try { localStorage.setItem(KEY, JSON.stringify(api.snapshot())); } catch { /* */ } }
   function ribbon(p) { const r = $('ribbon'); r.textContent = p.text; r.className = p.kind === 'ant' ? 'anti' : ''; void r.offsetWidth; r.classList.add('show'); setTimeout(() => r.classList.remove('show'), 1900); }
   function onStep(id) {
     const S = K.S, i = Number(id.split('-')[1]), word = id.startsWith('word-'), flew = id.startsWith('fly-'); msg = null;
+    if (id === 'mebfinish') { const test = R.MEB.tests[S.mt]; for (const r of R.mebResult(S).rows) void bridge.mebSave?.(`${mebId(test)}:TUR:${r.no}`, r.given, r.ok); }
     if (word || flew) {
       const g = flew ? sim.flyers[i] : null, w = word ? sim.words.find((x) => x.i === i) : null, x = g ? g.x : w ? (w.x + 0.5) * 16 : sim.hero.x, y = g ? g.y : w ? (w.y + 0.5) * 16 : sim.hero.y;
       sim.halt(); sim.facing = null; if (flew) sim.prey = null;

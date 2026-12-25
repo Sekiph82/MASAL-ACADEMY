@@ -245,7 +245,7 @@ describe('Kelime Eşleştirme: paket', () => {
     for (const f of ['index.html', 'style.css', 'main.js', 'sahne.js', 'labirent.js', 'rules.js', 'content.js', 'ses.js']) expect(read('game/' + f), f).not.toMatch(/https?:\/\//);
     // Tek dış adres: çocuğun kendi açtığı MEB test sayfaları.
     for (const u of read('game/gorevler.js').match(/https?:\/\/[^"\\ ]+/g) ?? []) expect(u).toMatch(/^https:\/\/[a-z0-9.]+\.(eba|meb)\.gov\.tr\//);
-    expect(read('game/main.js')).toContain("a.rel = 'noopener noreferrer'");
+    expect(read('game/main.js')).not.toMatch(/_blank|test\.url;/); // MEB soruları dışarıda değil, sayfanın içinde açılır
     const names = [...read('game/sahne.js').match(/const IMG = \[(.*?)\]/)![1]!.matchAll(/'([^']+)'/g)].map((x) => x[1]); for (const n of names) expect(m.assets.some((a: any) => a.path === `img/${n}.webp`), n).toBe(true);
   });
 });

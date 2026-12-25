@@ -1,6 +1,6 @@
 // Oyun içi MEB durağı: bir bölüm bitince, yeni bölüm başlamadan önce o bölümün konusundaki gerçek MEB soruları oyunun dünyasında açılır.
 // masal-bridge.js yükler (yalnız site içinde). Oyunun stilinden etkilenmesin diye gölge DOM. Oturum yoksa ya da soru kalmadıysa hiç görünmez.
-import { mebImage, mebLog, mebPool, mebSave, pickFor } from './meb-veri.js';
+import { mebBiten, mebImage, mebLog, mebPool, mebSave, pickFor } from './meb-veri.js';
 
 // Her oyunun kendi dünyası: durağın adı, söz, cevapla yapılan iş, damga ve iki renk
 const T = {
@@ -76,7 +76,7 @@ export const hazirla = (gameId) => (data ||= mebPool(gameId).then((d) => { if (!
 export function mebDuragi({ gameId, levelId, max = 3 }) { return (busy ||= ac({ gameId, levelId, max }).finally(() => { busy = null; })); }
 
 async function ac({ gameId, levelId, max }) {
-  const d = await hazirla(gameId), qs = pickFor(d.items, mebLog(), levelId, max);
+  const biten = mebBiten(levelId), d = await hazirla(gameId), qs = pickFor(d.items, mebLog(), levelId, max, biten);
   if (!qs.length) return { shown: 0, first: 0 };
   const firstSrc = await mebImage(qs[0].img); if (!firstSrc) return { shown: 0, first: 0 }; // çevrimdışı: oyunu bekletme
   const srcs = [Promise.resolve(firstSrc), ...qs.slice(1).map((q) => mebImage(q.img))];

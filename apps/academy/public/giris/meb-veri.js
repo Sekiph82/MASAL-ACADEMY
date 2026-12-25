@@ -31,8 +31,12 @@ export async function mebPool(gameId) {
   return { total, login: true, items };
 }
 
-/** Oyun içi durak için sorular: önce biten bölümün konusu, sonra daha önceki bölümlerden çözülmemişler. Henüz görülmemiş konu sorulmaz. */
-export function pickFor(items, log, levelId, max) {
-  const open = items.filter((x) => x.lid && !log[x.id] && x.lid <= levelId);
+// Biten bölümler: oyunun bölüm sırası numara sırası olmayabilir, o yüzden gerçekten bitirilenler tutulur.
+const BITEN = `era.meb.biten.${SID || 'x'}`;
+export function mebBiten(levelId) { let l = []; try { l = JSON.parse(localStorage.getItem(BITEN) || '[]'); if (levelId && !l.includes(levelId)) { l.push(levelId); localStorage.setItem(BITEN, JSON.stringify(l)); } } catch { /* kapalı */ } return l; }
+
+/** Oyun içi durak için sorular: önce biten bölümün konusu, sonra bitirilmiş öteki bölümlerden çözülmemişler. Henüz görülmemiş konu sorulmaz. */
+export function pickFor(items, log, levelId, max, biten = []) {
+  const open = items.filter((x) => x.lid && !log[x.id] && (x.lid === levelId || biten.includes(x.lid)));
   return [...open.filter((x) => x.lid === levelId), ...open.filter((x) => x.lid !== levelId).reverse()].slice(0, max);
 }

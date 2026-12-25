@@ -348,14 +348,8 @@
  "exam.next": "Sonraki soru",
  "exam.done": "Bitir",
  "meb.empty": "Bu masaya henüz test eklenmedi.",
- "meb.where": "Bu sorular MEB’in sayfasındadır.",
- "meb.offline": "Testi açmak için internet gerekiyor.",
- "meb.which": "Bu testten yalnız {list}. soruları çöz.",
- "meb.pages": "Sayfaları: {pages}",
- "meb.page": "{n}. soru {p}. sayfada",
- "meb.open": "Testi MEB sayfasında aç ↗",
- "meb.leave": "Bağlantı oyundan çıkar, yeni sekmede açılır. Cevaplarını buraya işaretle.",
- "meb.url": "Düğme açılmazsa bu adresi tarayıcına yaz: {url}",
+ "meb.where": "Bu gerçek MEB sorularını oku, her birinin altına cevabını işaretle.",
+ "meb.offline": "Sorular burada, sınıf hesabınla girince ve internet varken açılır.",
  "meb.no": "{n}. soru",
  "meb.pick": "{n}. soru için {x}",
  "meb.finish": "Bitir",
@@ -372,5 +366,7 @@
  "topic.es": "Eş anlam",
  "topic.zit": "Zıt anlam",
  "topic.baglam": "Cümlede anlam",
- "topic.secim": "Sözcük seçimi"
+ "topic.secim": "Sözcük seçimi",
+ "meb.wait": "Sorular getiriliyor…",
+ "meb.reload": "Yeniden dene"
 }
