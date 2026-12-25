@@ -30,6 +30,8 @@ Koş → geçitte dur → ışığı düşün → **zıpla** ya da kur → fener
 
 Baykuş korkutucu değildir: gördüğü herkese çok uzun masallar anlatır, Pırıl ise şenliğe geç kalmak istemez.
 
+Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletalı pelerin** giyer: ışığı soğuran taşta taştan ayırt edilemez, yansıtan taşta koyu bir şekil olarak görünür (beyaz tüy tek başına gizlenemez). Pelerinli geçitte yanlış taş çökmez; Pırıl üstünde kalır. Tabela ve gizlen-görün ilk kez 2. bölümde, azalan yardımla denenir.
+
 ## Akış (yaklaşık 7–9 dakika, 15 geçit)
 1. **Işık geri dönerse görünür** (örnek): beyaz ve kırmızı ışıkta iki yol, adım adım anlatım.
 2. **Fenerin sırları** (rehberli): yol, taş ustası, fener, prizma, kalaslar, buz. Üç ipucu.

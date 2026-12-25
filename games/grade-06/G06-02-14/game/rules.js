@@ -17,7 +17,7 @@
   // Bağımsız bölümlerde `need`: bir turda ilk denemede geçilmesi gereken geçit sayısı. Tutmazsa yeni geçitlerle yeni tur.
   const LEVELS = [
     { id: G + 1, phase: 'model', hints: 3, plan: [['path', { lamp: 'beyaz', rows: 2, intro: 'white' }], ['path', { lamp: 'kirmizi', rows: 2, intro: 'red' }]] },
-    { id: G + 2, phase: 'guided', hints: 3, plan: [['path', { rows: 3 }], ['rays', { intro: 'rays' }], ['lamp', {}], ['prism', { intro: 'prism' }], ['planks', {}], ['ice', { lamp: 'beyaz', intro: 'ice' }]] },
+    { id: G + 2, phase: 'guided', hints: 3, plan: [['path', { rows: 3 }], ['rays', { intro: 'rays' }], ['lamp', {}], ['prism', { intro: 'prism' }], ['planks', {}], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['sign', { intro: 'sign', coach: true }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }]] },
     { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['which', {}], ['rays', { reverse: true }]] },
     { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 3, plan: [['sign', { intro: 'four' }], ['path', { rows: 3, sneak: true }], ['ice', { colored: true }]] },
   ];
@@ -52,8 +52,8 @@
     path(s, o) {
       let lamp = o.lamp || pick(s, BASIC), note = null;
       if (o.note) { const e = evidence(s); lamp = e.answer; note = e.two.map((c) => [c, nameOf(look(c, lamp))]); }
-      const lamps = o.sneak ? shuffle(s, BASIC) : Array(o.rows).fill(lamp);
-      const want = o.sneak ? shuffle(s, ['dark', 'seen', pick(s, ['dark', 'seen'])]) : Array(o.rows).fill('seen');
+      const lamps = o.sneak ? shuffle(s, BASIC).slice(0, o.rows) : Array(o.rows).fill(lamp);
+      const want = o.sneak ? shuffle(s, ['dark', 'seen', pick(s, ['dark', 'seen'])].slice(0, o.rows)) : Array(o.rows).fill('seen');
       const whites = new Set(shuffle(s, [...Array(o.rows).keys()]).slice(0, Math.floor(o.rows / 2)));
       const rows = lamps.map((l, r) => {
         const others = BASIC.filter((c) => c !== l);
@@ -61,7 +61,7 @@
         if (l === 'beyaz') return shuffle(s, [pick(s, BASIC), 'siyah', 'siyah']);
         return shuffle(s, [whites.has(r) ? 'beyaz' : l, ...(r % 2 ? others : [pick(s, others), 'siyah'])]);
       });
-      return { lamp: lamps[0], lamps, want, note, sneak: !!o.sneak, rows, picks: rows.map(() => null), key: lamps.map((l) => l[0]).join('') + want.map((w) => w[0]).join('') + '-' + rows.map((r) => r.map((c) => c[0]).join('')).join('-') };
+      return { lamp: lamps[0], lamps, want, note, sneak: !!o.sneak, coach: !!o.coach, rows, picks: rows.map(() => null), key: lamps.map((l) => l[0]).join('') + want.map((w) => w[0]).join('') + '-' + rows.map((r) => r.map((c) => c[0]).join('')).join('-') };
     },
     // Bir fener: ya yoldaki bütün taşlar görünür ya da yalnız adı geçen renk karanlıkta kalır.
     lamp(s) {
@@ -96,12 +96,12 @@
       return { lamp, ask: 'most', options: shuffle(s, [lamp, 'beyaz', other]), choice: null, key: lamp + '-' + other };
     },
     // Her tabelada istenen farklı: oklar kapkara okunsun, biri kaybolsun ya da ikisi kendi renginde görünsün.
-    sign(s) {
+    sign(s, o) {
       const rows = twoRows(s, (e) => {
         const arrows = e.type === 'A' ? e.two : e.type === 'B' ? e.two : shuffle(s, BASIC).slice(0, 2);
         return { type: e.type, arrows, want: arrows.map((a) => signSeen(a, e.answer)), options: LAMPS.slice() };
       });
-      return { rows, picks: [null, null], key: rows.map((r) => r.arrows.map((c, i) => c[0] + r.want[i][0]).join('')).join('-') };
+      return { coach: !!o.coach, rows, picks: [null, null], key: rows.map((r) => r.arrows.map((c, i) => c[0] + r.want[i][0]).join('')).join('-') };
     },
   };
   // Beyaz tabeladaki ok: beyaz ışıkta kendi renginde; renkli ışıkta ya tabelayla aynı görünüp kaybolur ya da kapkara kalır.
@@ -179,6 +179,7 @@
     const t = task(s); s.step = 'gate'; s.result = null;
     if (level(s).strict) { s.tasks[s.ti] = { ...build(s, t.kind, t.opt, true), slip: true }; return; }
     if (t.kind === 'path') { const r = t.picks.indexOf(null); t.rows[r] = shuffle(s, t.rows[r]); } // geçilen sıralar kalır
+    else if (ROWS.includes(t.kind)) t.picks = t.picks.map(() => null);
     else if (t.kind === 'rays') t.rays = [null, null, null];
     else if (t.kind === 'planks') t.on = [];
     else { t.choice = null; if (t.stones) t.stones = shuffle(s, t.stones); t.options = shuffle(s, t.options); }
@@ -204,7 +205,11 @@
   }
   function init(seed) { const s = { v: 2, seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], usedKeys: [], unlocked: 0, mastered: {}, completed: {}, lanterns: 0 }; begin(s, 0); return s; }
 
-  const INTRO = { white: 2, red: 3, rays: 2, prism: 1, ice: 2, four: 1 };
+  const INTRO = { white: 2, red: 3, rays: 2, prism: 1, ice: 2, sign: 2, sneak: 2, four: 1 };
+  // Baykuş yalnız adı geçen geçitlerde durur.
+  const owl = (t) => !!t.sneak || t.kind === 'sign' || (t.kind === 'lamp' && !!t.hide);
+  // Bu tur tutacak mı: son geçitten sonraki düğme buna göre adlandırılır.
+  const enough = (s) => !level(s).strict || s.tasks.slice(-level(s).plan.length).filter((t) => !t.slip).length >= level(s).need;
   const optType = (t) => (t.kind === 'ice' ? 'cloth' : 'lamp');
   function actions(s) {
     const ids = [], t = task(s);
@@ -220,7 +225,8 @@
     }
     if (s.step === 'missed') ids.push('retry');
     if (s.step === 'crossed') ids.push('run');
-    if (s.step === 'round') { ids.push('more'); if (s.report.repair && s.report.repair !== level(s).id) ids.push('repair'); }
+    if (s.step === 'stopped') ids.push('more');
+    if (s.step === 'round') { ids.push('more', 'stop'); if (s.report.repair && s.report.repair !== level(s).id) ids.push('repair'); }
     if (s.step === 'report') { if (s.li + 1 < LEVELS.length) ids.push('onward'); if (s.report.repair && s.report.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
     for (let i = 0; i <= s.unlocked; i++) if (i !== s.li) ids.push('level-' + i);
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
@@ -239,12 +245,13 @@
     else if (k === 'hint') { t.hinted += 1; ev(s, 'hint_used', { taskId: t.id, hintLevel: t.hinted }); }
     else if (k === 'retry') back(s);
     else if (k === 'run') { s.result = null; if (s.ti + 1 >= s.tasks.length) finish(s); else { s.ti += 1; s.step = task(s).intro ? 'intro' : 'gate'; s.intro = 0; } }
+    else if (k === 'stop') s.step = 'stopped';
     else if (k === 'more') { s.round += 1; s.report = null; addRound(s); s.ti += 1; s.step = 'gate'; }
     else begin(s, k === 'onward' ? s.li + 1 : k === 'again' ? s.li : k === 'repair' ? LEVELS.findIndex((l) => l.id === s.report.repair) : +x);
   }
   function expected(s) {
     const t = task(s);
-    if (s.step !== 'gate') return { intro: 'next', missed: 'retry', crossed: 'run', round: 'more', report: s.li + 1 < LEVELS.length ? 'onward' : 'again' }[s.step];
+    if (s.step !== 'gate') return { intro: 'next', missed: 'retry', crossed: 'run', round: 'more', stopped: 'more', report: s.li + 1 < LEVELS.length ? 'onward' : 'again' }[s.step];
     if (t.kind === 'path') { const r = t.picks.indexOf(null); return `stone-${r}-${t.rows[r].findIndex((c) => safe(t, r, c))}`; }
     if (ROWS.includes(t.kind)) { const r = t.rows.findIndex((row, i) => t.picks[i] === null || !rowOk(t.kind, row, t.picks[i])); return r < 0 ? 'submit' : `pick-${r}-${t.rows[r].options.find((x) => rowOk(t.kind, t.rows[r], x))}`; }
     if (t.kind === 'rays') { const i = t.rays.findIndex((v, j) => v !== COLORS[t.target][j]); return i < 0 ? 'submit' : `ray-${i}-${COLORS[t.target][i]}`; }
@@ -263,7 +270,7 @@
     return [];
   }
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, COLORS, BAND, INTRO, ROWS, rowOk, safe, signSeen, look, seen, nameOf, amount, lit, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
+    LEVELS, ERROR_TO_LEVEL, COLORS, BAND, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, look, seen, nameOf, amount, lit, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
     step: (s) => ({ kind: s.step === 'gate' ? task(s).kind : s.step }),
     phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'report' ? 0.97 : s.ti / s.tasks.length)) / LEVELS.length)),

@@ -43,8 +43,8 @@ describe(`${ID} görevleri`, () => {
       const s = R.init(seed), events: any[] = [];
       for (const id of R.solve(s)) { if (R.tags(s, { id }).some((x: string) => x.endsWith(':violate'))) throw new Error(`tanık yanlış: ${id}`); act(s, id); events.push(...s.events); }
       expect(R.status(s)).toBe('won'); expect(Object.keys(s.mastered)).toHaveLength(2);
-      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(15); expect(tries.every((e) => e.payload.correct)).toBe(true);
-      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(15); expect(s.lanterns).toBe(15);
+      const tries = events.filter((e) => e.type === 'attempt'); expect(tries).toHaveLength(17); expect(tries.every((e) => e.payload.correct)).toBe(true);
+      expect(new Set(tries.map((e) => e.payload.taskId)).size).toBe(17); expect(s.lanterns).toBe(17);
     }
   }, 60_000);
   it('her seçimli geçitte tek doğru, her taş sırasında tek görünen taş var', () => {
@@ -213,6 +213,55 @@ describe(`${ID} görevleri`, () => {
     expect(s.done).toBe(true); for (const i of [0, 1, 2, 3]) { const c = JSON.parse(JSON.stringify(s)); expect(R.jumpTo(c, i)).toBe(true); expect(c.done).toBe(false); expect(c.li).toBe(i); }
     const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
   });
+});
+
+describe(`${ID} pelerin, ilk örnek ve baykuş`, () => {
+  const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8')) as Record<string, string>;
+  const win: any = { GAME_RULES: R };
+  new Function('window', readFileSync(join(dir, 'game', 'draw.js'), 'utf8'))(win);
+  const view = { top: 90, bottom: 500, width: 1280 }, fill = (svg: string, cls: string) => svg.split(`<g class="${cls}"`)[1]!.split('</g>')[0]!.match(/fill="([^"]+)"/)![1];
+
+  it('pelerin karanlıkta siyah taşla aynı renktir, yansıtan taşla değildir', () => {
+    const s = gate(at(3, 3), 'path'), t = R.task(s);
+    for (const lamp of ['kirmizi', 'yesil', 'mavi', 'beyaz']) {
+      const svg = win.RENK_DRAW.plain(s, 1280, 560, lamp, view).svg, cloak = fill(svg, 'piril cloak');
+      expect(cloak).toBe('#0b0912'); // siyah taşın karanlıktaki rengi
+      const slabs = [...svg.matchAll(/<rect [^>]*?rx="[^"]*" fill="([^"]+)"/g)].map((m) => m[1]);
+      expect(slabs.filter((c) => c !== cloak).length).toBeGreaterThan(0);
+      expect(svg).not.toContain('class="piril"');
+    }
+    expect(t.sneak).toBe(true);
+  });
+  it('hiçbir cümle beyaz hayvanı yalnız taşın gizlediğini söylemez; gizlenme pelerinle anlatılır', () => {
+    for (const [k, v] of Object.entries(tr)) if (/gizle|ayırt edil/i.test(v) && !/^(want|goal\.lamp|hint\.lamp|coach\.sneak)/.test(k)) expect(v.toLocaleLowerCase('tr'), k).toContain('pelerin');
+    for (const k of ['goal.path.sneak', 'ok.path.sneak', 'why.sneak.dark', 'why.sneak.seen', 'hint.sneak.1', 'intro.sneak.0']) expect(tr[k], k).toMatch(/[Pp]elerin/);
+  });
+  it('tabela ve gizlen-görün önce rehberli bölümde, azalan yardımla gelir', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const two = at(1, seed).tasks, sign = two.find((t: any) => t.kind === 'sign'), sneak = two.find((t: any) => t.sneak);
+      expect(sign).toMatchObject({ coach: true, intro: 'sign' }); expect(sneak).toMatchObject({ coach: true, intro: 'sneak' });
+      expect(sneak.rows).toHaveLength(2); expect([...sneak.want].sort()).toEqual(['dark', 'seen']);
+      for (const t of at(3, seed).tasks) expect(t.coach).toBeFalsy();
+    }
+    for (const k of ['coach.sign', 'coach.sign.alone', 'coach.sneak.dark', 'coach.sneak.seen', 'coach.sneak.alone']) expect(tr[k], k).toBeTruthy();
+  });
+  it('adı Baykuş geçen her geçitte baykuş vardır ve sade görünümde çizilir', () => {
+    let named = 0;
+    for (let seed = 1; seed <= 100; seed++) for (let li = 0; li < 4; li++) for (const t of at(li, seed).tasks) {
+      const goal = t.sneak ? tr['goal.path.sneak'] : t.kind === 'sign' ? tr['goal.sign'] : t.kind === 'lamp' ? tr[t.hide ? 'goal.lamp.only' : 'goal.lamp'] : '';
+      const texts = [goal, ...(t.intro ? Array.from({ length: R.INTRO[t.intro] }, (_, i) => tr[`intro.${t.intro}.${i}`]) : [])];
+      if (texts.some((x) => x?.includes('Baykuş'))) { named++; expect(R.owl(t), t.id).toBe(true); }
+    }
+    expect(named).toBeGreaterThan(200);
+    const s = gate(at(1, 2), 'sign'); expect(win.RENK_DRAW.plain(s, 1280, 560, null, view).svg).toContain('class="owl"');
+  });
+  it('tutmayan turda son düğme sonucu gösterir; yeni tur yerine durulabilir', () => {
+    const s = gate(at(2, 9), 'path'); wrong_(s); act(s, 'retry'); play(s, (x) => x.step === 'gate' && R.task(x).kind === 'clue');
+    const t = R.task(s); t.rows.forEach((row: any, r: number) => act(s, `pick-${r}-${row.options.find((x: string) => !R.rowOk('clue', row, x))}`)); act(s, 'submit'); expect(R.enough(s)).toBe(false); act(s, 'retry');
+    play(s, (x) => x.step === 'round'); act(s, 'stop'); expect(s.step).toBe('stopped'); expect(R.actions(s).map((a: any) => a.id)).toContain('more');
+    act(s, 'more'); expect(s.step).toBe('gate'); expect(s.tasks).toHaveLength(8);
+  });
+  const wrong_ = (s: any) => { const t = R.task(s), r = t.picks.indexOf(null); act(s, `stone-${r}-${t.rows[r].findIndex((c: string) => !R.safe(t, r, c))}`); };
 });
 
 describe(`${ID} kaynakları`, () => {

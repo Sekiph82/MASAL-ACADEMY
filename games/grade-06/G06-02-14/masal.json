@@ -42,6 +42,7 @@
         "E_RAYS",
         "E_PRISM_ADDS",
         "E_BAND",
+        "E_SAME_COLOR",
         "E_ABSORB"
       ]
     },
