@@ -55,6 +55,12 @@ Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür ge
 ## Rahatlık
 Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Ses kapatma, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
 
+## Seçim nesnenin üstünde
+Not, taş, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; fener ya da renk o nesnenin yanında seçilir ve orada görünür. "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
+
+## Koşu çiçekleri ve gece sonucu
+Üç boyutlu koşuda yol kıyısındaki fener çiçeklerine dokunulabilir: yalnız o anki fenerin ışığını yansıtan çiçek o renkte yanar ve şenlik fenerine katılır; soğuran sönük kalır. Süre, engel, puan ve ustalık kaydı yoktur; sade görünümde koşu ve çiçek yoktur. Yol geçidinden sonra kamera yaklaşır, basılan taşlar adlanır, "Zıplamaları izle" isteğe bağlıdır.
+
 ## Geçit görüşü
 
 Kamera ile taş, kalas, tabela, örtü, baykuş ya da Pırıl arasında kalan manzara parçaları geçit açıkken çizilmez (kenarı noktalı geçişle yumuşar). Yol geçidinde Pırıl küçülür.
