@@ -13,18 +13,18 @@ Vagondaki ilk kristallere bak → lambayı kurala göre ayarla, ışığı tut �
 - **Eşleşme = örüntü.** Üç eş taş bir şey yapmaz. Soldan sağa ya da yukarıdan aşağıya, dizinin art arda gelen en az üç terimi gerekir.
 - **Sönük yuvayı yalnız devam yakar.** Vagonda görünen 4, 7, 10'u kopyalamak vagonu doldurur ama yuva yakmaz; oyuncu 13, 16, 19'u kendisi üretmelidir.
 - **Lamba bir kural denemesidir.** Işık, kural uyduğu sürece vagonda ilerler; uymadığı aralıkta söner. "İlk farka bakıp karar verme" yanlışı bu yüzden görünür olur (6, 12, 18 ×2 değildir; 4, 8, 16 +4 değildir).
-- **Uzak terimde tahta yok, sondaj var.** Matkap gerçek ölçekli sayı doğrusunda adım adım iner; hangi terimde durduğunu gösterir.
+- **Uzak terimde tahta yok, sondaj var.** Seçenek yoktur: çocuk matkabın ineceği derinliği ayarlar ve kazar. Matkap gerçek ölçekli sayı doğrusunda adım adım iner; hangi terimde ya da kayada durduğunu gösterir, bulunan kristal arabaya yüklenir.
 
 ## Akış (yaklaşık 8 dakika; gerçek öğrenciyle ölçülmedi)
 | Bölüm | Aşama | İçerik | Yardım |
 |---|---|---|---|
 | 1 Işıyan Damar | öğretim | 4, 7, 10 örneği gösterilir; ilk takas parlar. İkinci vagonda lambayı oyuncu ayarlar, farklar yazılıdır | tam → azalan |
-| 2 Şekiller ve Katlar | rehberli | L biçimli taş şekilleri (3, 5, 7: sayı yazılmaz, sayılır); ardından ×2 / ×3 damarı | istenince fark ve hamle |
+| 2 Şekiller ve Katlar | rehberli | L biçimli taş şekilleri (3, 5, 7: sayı yazılmaz, sayılır). Tahtada da aynı L çizilir ve her taş dizinin gerçek bir şeklidir (dizi dışı şekil yok, biçim cevabı ele vermez); ardından ×2 / ×3 damarı | istenince fark ve hamle |
 | 3 Kendi Lambanla | bağımsız | Üç damar: ilk adımı ×2 gibi görünen toplama, ilk adımı toplama gibi görünen çarpma, sıradan toplama | yalnız bir kristal ipucu; ustalık vermez |
 | 4 Derin Sondaj | öğretim → rehberli | 6. terim örnekle, sonra 7–12. terim; adım sayısı desteği kalkar | azalan |
 | 5 Tünel Kalasları | aktarma | Yan yana üçgen, kare, altıgen ya da çatılı bölmeler: k bölme için kaç kalas? Sayı açık uçludur | yalnız yönlendirme |
 
-3. ve 5. bölümde yanlış yapılan ya da yardım alınan görevin yerine başka sayılarla yeni görev gelir. Kapı için iki temiz görev gerekir. İkinci turda en az bir temiz görev varsa 4. bölüm açılır (takılma olmaz), ustalık işareti verilmez.
+3. ve 5. bölümde yanlış yapılan ya da yardım alınan görevin yerine başka sayılarla yeni görev gelir. Kapı için iki temiz görev gerekir. Kaydırma kazası cevap sayılmaz: görevdeki ilk geri dönen takas ve hiçbir komşusu kurala uymayan takas yalnız açıklanır. 5. bölümde kalaslar arabaya yüklenir; ilk yanlış kurala yönlendirir, kural ancak ikinci yanlışta söylenir. İkinci turda en az bir temiz görev varsa 4. bölüm açılır (takılma olmaz), ustalık işareti verilmez.
 
 ## Yanlış → dünyada görülen
 | Yanlış | Ne görünür | Kod |
