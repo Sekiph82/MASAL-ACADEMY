@@ -35,12 +35,12 @@
 | Denge Ustası | Bilinen ve bilinmeyen nicelikler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Lazer Labirenti | Paralel doğrular, kesenler ve açı ilişkileri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Şekil Atölyesi | Dörtgenler, köşegenler ve açı özellikleri | 💡 Fikri seçildi | Örnek oyun seçildi: Rage Room kesme kodu ya da blok yerleştirme. Tasarımı ve yapımı başlamadı. |
-| [Şehir Mimarı](https://era-academy.eraacademy.workers.dev/games/G06-01-17/game/) | Paralelkenar ve üçgen alanları, alan problemleri | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor, eski sürümü 60/100 almıştı. Yeni sürümde kasabayı öğrenci kuruyor; yapımı sürüyor. |
+| [Şehir Mimarı](https://era-academy.eraacademy.workers.dev/games/G06-01-17/game/) | Paralelkenar ve üçgen alanları, alan problemleri | 🟢 Oynanıyor, geliştiriliyor | Yayındaki sürüm 80,5/100. Geliştirilen sürümde 165 özgün görev ve 15 MEB sorusu var; 75/100 aldı, düzeltiliyor. |
 | Bahçe Tasarımcısı | Dairesel bahçeler, çember uzunluğu, çap ve yay | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Köprü Mühendisi | Uzunluk ölçme ve birim dönüşümleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Araştırma Dedektifi | Veri toplama ve düzenleme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Takım Menajeri | Verileri özetleme ve oyuncu performansı değerlendirme | 🟠 Yapılıyor | 10 bölüm, 42 özgün görev; 64/100 aldı. 5. bölüm yeniden yapılıyor. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
 | Matematik Adası | Bütün matematik temalarının karma uygulaması | 💡 Fikri seçildi | Örnek oyun seçildi: sırayla oynanan bilgi düellosu. Tasarımı ve yapımı başlamadı. |
 
@@ -64,7 +64,7 @@
 | Renk Laboratuvarı | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟠 Yapılıyor | Pip & Pigment uyarlaması. Kuralları yazıldı, 3D dünyası yapılıyor. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
-| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 62,5/100; ikinci tur düzeltmeleri sürüyor. |
+| [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 7 bölümlük sürüm var. Geliştirilen sürüm 19 bölüm, 110 özgün görev, 20 MEB sorusu; son puanı 76/100, yeniden incelemede. |
 | Termal Mühendis | Isının etkisi, genleşme ve büzülme | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Karanlık Şehir | Ampul parlaklığını etkileyen değişkenler | 💡 Fikri seçildi | Örnek oyun seçildi: Circuit Craftsman ve The Boy’un el feneri tezgâhı. Tasarımı ve yapımı başlamadı. |
@@ -136,7 +136,7 @@
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 💡 Fikri seçildi | Örnek oyun seçildi: Jungle Jetboat. Tasarımı ve yapımı başlamadı. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
-| Coğrafya Kâşifi | Yeryüzü şekilleri ve insan yaşamı | 🟠 Yapılıyor | Aerie uyarlaması, kuşla uçuş. İlk bölümü yapılıyor. |
+| Coğrafya Kâşifi | Yeryüzü şekilleri ve insan yaşamı | 🟠 Yapılıyor | Aerie uyarlaması, kuşla uçuş. Yayında 4 bölümlük sürüm var; geliştirilen sürüm 12 bölüm, 92 özgün görev, 10 MEB sorusu, 74/100, düzeltiliyor. |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
 | Genç Girişimci | Yatırım, ürün geliştirme ve pazarlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Ticaret Kasabası | Üretim, tüketim, ekonomik faaliyetler ve meslekler | 💡 Fikri seçildi | Örnek oyun seçildi: Tidal Workshop. Tasarımı ve yapımı başlamadı. |

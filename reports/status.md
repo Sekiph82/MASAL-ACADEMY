@@ -143,3 +143,10 @@
 - Sahip onayıyla ("Yayınla"): G06-02-09 1f081e3, G06-02-22 8b28765 (canlı sürüm c8f46fa + yalnız bu düzeltme, dal elektrik-canli-yama). Cloudflare sürümü 9f7fc9c2.
 - Neden: Chrome, hızlı sürüklemeden sonraki ilk dokunuşun click'ini yutuyordu; oyun artık touchmove'u üstleniyor (gerçekten kayan kutular hariç).
 - Ölçüm bilgisayarda dokunmatik benzetimle yapıldı; gerçek SM-X810'da denenmedi.
+
+## 2026-12-25 — Büyütme turu: dört oyun, yayın yok
+- Bağımsız inceleme (ajan): 01-17 934f6f4 75; 02-17 abcb9c1 76, 69cb54b yeniden incelemede; 05-10 9f91c4e 74; 01-22 6586072 57, fbe59cf 64. Eşik 80; hiçbiri geçmedi.
+- 01-17: örnek parselli çizim görevlerinde şekil yeniden çizilmiyor, tepesi dik üçgenler reddediliyor. Canlı 74d7c20'de bu kod yok.
+- 01-22: 5-10. bölümler çalışma kâğıdına benziyor; önce yalnız 5. bölüm salonda yeniden yapılıyor.
+- e81a6f9 (MEB onarım hedefleri) 05-10'un yeni sürümünden önce yayınlanmamalı: L05-L10 canlı 8b315e7'de yok.
+- YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme.
