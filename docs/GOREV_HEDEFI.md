@@ -11,7 +11,7 @@ Sayım 2026-12-25: "ayrı görev" 60 tohumda çözüm yolunda görülen görev k
 | 3 | G06-02-17 Batıyor mu? | 7 | 13 | 19 | en az görevli oyunlardan |
 | 4 | G06-02-01 Uzay Kaptanı | 7 | 10 | 28 | az görev |
 | 5 | G06-02-09 Yaşam Bahçesi | 5 | 13 | 20 | az görev |
-| 6 | G06-05-10 Coğrafya Kâşifi | 4 | ölçülmedi | ölçülmedi | az bölüm |
+| **SIRADAKİ** | G06-05-10 Coğrafya Kâşifi | 4 | 29 | ölçülmedi | az bölüm; sahip 2026-12-25: görünüş ve oynanış çok güzel, görev sayısı hedefe çıkarılsın. Boşalan ilk ajan bu oyuna. |
 | 7 | G06-01-09 Süpermarket | 4 | 13 | 77 (üretilmiş) | az bölüm |
 | 8 | G06-01-13 Kristal Madeni | 5 | 13 | 96 (üretilmiş) | az bölüm |
 | 9 | G06-02-13 Aynalar Sarayı | 9 | 27 | 105 | yarı yolda |
