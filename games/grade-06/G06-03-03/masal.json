@@ -26,13 +26,12 @@
     },
     {
       "levelId": "G06-03-03-L02",
-      "title": "Uyanan lekeler",
+      "title": "Eş sepeti",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_OPPOSITE",
         "E_NEAR",
         "E_OTHER"
       ]
@@ -76,14 +75,14 @@
     },
     {
       "levelId": "G06-03-03-L08",
-      "title": "Dost treni",
+      "title": "Sahne ustası",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_SAME",
-        "E_OTHER"
+        "E_OPPOSITE",
+        "E_SAME"
       ]
     },
     {
@@ -110,7 +109,8 @@
         "E_OPPOSITE",
         "E_SAME",
         "E_NEAR",
-        "E_OTHER"
+        "E_OTHER",
+        "E_SENSE"
       ]
     },
     {
@@ -128,16 +128,14 @@
     },
     {
       "levelId": "G06-03-03-L05",
-      "title": "İki anlamlı kapı",
+      "title": "Anlam harmanı",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_OPPOSITE",
         "E_NEAR",
-        "E_OTHER",
-        "E_SENSE"
+        "E_OTHER"
       ]
     },
     {
@@ -155,15 +153,12 @@
     },
     {
       "levelId": "G06-03-03-L12",
-      "title": "Karanlık raflar",
+      "title": "Hafıza rafları",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_OPPOSITE",
-        "E_SAME",
-        "E_NEAR",
         "E_OTHER"
       ]
     },
@@ -226,13 +221,12 @@
       "errorCodes": [
         "E_OPPOSITE",
         "E_SAME",
-        "E_NEAR",
-        "E_OTHER"
+        "E_NEAR"
       ]
     },
     {
       "levelId": "G06-03-03-L18",
-      "title": "Onarım atölyesi",
+      "title": "Sözcük zinciri",
       "phase": "diagnostic",
       "outcomeIds": [
         "G6-TR-67"
@@ -240,22 +234,19 @@
       "errorCodes": [
         "E_OPPOSITE",
         "E_SAME",
-        "E_NEAR",
-        "E_OTHER",
-        "E_SENSE"
+        "E_NEAR"
       ]
     },
     {
       "levelId": "G06-03-03-L19",
-      "title": "Gündüz masası",
+      "title": "İz sürücü",
       "phase": "transfer",
       "outcomeIds": [
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_SAME",
         "E_NEAR",
-        "E_SENSE"
+        "E_OTHER"
       ]
     },
     {

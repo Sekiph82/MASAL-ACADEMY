@@ -86,8 +86,9 @@ describe('Kelime Eşleştirme: her salonun kuralı', () => {
     const leaks: string[] = [];
     for (const t of Object.values<any>(R.TASKS)) {
       const v = R.view(t.id); if (v.mode === 'gate' || v.mode === 'pair' || v.mode === 'exam') continue;
-      const rights: string[] = v.mode === 'twin' ? v.sentences.map((x: any) => x.word) : [v.right];
-      for (const w of [...(v.wrong || []).map((x: any) => x.w), v.ant, v.syn, v.near, v.sense].filter(Boolean)) {
+      const rights: string[] = v.mode === 'twin' ? v.sentences.map((x: any) => x.word) : v.mode === 'sirala' ? v.cards.filter((x: any) => x.yes).map((x: any) => x.w) : v.mode === 'ayikla' ? v.fit
+        : v.mode === 'kur' ? v.slots : v.mode === 'iz' ? [v.mean.ok, v.clue.ok] : v.mode === 'sahne' || v.mode === 'zincir' ? [] : [v.right];
+      for (const w of [...(v.lure || []).map((x: any) => x.w ?? x), ...(v.no || []).map((x: any) => x.w), ...(v.wrong || []).map((x: any) => x.w), v.ant, v.syn, v.near, v.sense].filter(Boolean)) {
         if (rights.includes(w)) continue;
         for (const code of ['E_OPPOSITE', 'E_SAME', 'E_NEAR', 'E_OTHER', 'E_SENSE']) {
           const why = R.whyOf(v, w, code); for (const right of rights) if (why && tokens(why).includes(tokens(right))) leaks.push(`${t.id} ${w}→${right}: ${why}`);
@@ -115,7 +116,7 @@ describe('Kelime Eşleştirme: tekrar yok, kayıt, bitiş', () => {
     for (const li of mazeHalls.concat(halls.filter((i: number) => R.LEVELS[i].mech === 'sinav'))) for (const seed of seeds.slice(0, 10)) {
       const l = R.LEVELS[li]; if (l.mech === 'onarim') continue;
       const s = at(li, seed), pool = R.poolOf(l.key).length, seen = new Set<string>(li ? [] : []);
-      for (let v = 0; v < 8 && seen.size < pool; v++) {
+      for (let v = 0; v < 40 && seen.size < pool; v++) {
         const left = pool - seen.size;
         while (s.step !== 'end') step(s, R.expected(s));
         const got: string[] = [...s.tasks];
@@ -323,5 +324,53 @@ describe('Kelime Eşleştirme: ikinci inceleme düzeltmeleri', () => {
     const play = () => { for (let n = 0; n < 40 && s.step !== 'end'; n++) step(s, R.expected(s)); };
     play(); expect(s.star[id]).toBe(true); expect(s.mastered[id]).toBeFalsy();
     const again = at(i, 5); again.clean = { [id]: 1 }; for (let n = 0; n < 40 && again.step !== 'end'; n++) step(again, R.expected(again)); expect(again.mastered[id]).toBe(true);
+  });
+});
+
+describe('Kelime Eşleştirme: elle yapılan yeni işler', () => {
+  const ofKey = (k: string) => R.LEVELS.findIndex((l: any) => l.key === k);
+  const start = (k: string, seed = 3) => { const s = at(ofKey(k), seed); while (s.step === 'lesson') R.apply(s, { id: 'learn' }); return s; };
+  const word = (s: any, w: string) => 'word-' + s.board.findIndex((b: any) => b.w === w && !b.held);
+  it('sıralama: yanlış sepet sözcüğü geri verir; sepetler açık kalır', () => {
+    const s = start('L02'), t = R.cur(s), yes = t.cards.find((c: any) => c.yes).w;
+    step(s, word(s, yes)); step(s, 'word-' + s.board.findIndex((b: any) => b.k === 'no'));
+    expect(s.note.err).toBe('E_OTHER'); expect(s.cargo).toBeNull(); expect(s.board.find((b: any) => b.w === yes).held).toBeFalsy(); expect(s.tried).toEqual([]);
+  });
+  it('ayıklama: eksik toplayınca sepet boşalır, eksik sözcük söylenmez', () => {
+    const s = start('L05'), t = R.cur(s); step(s, word(s, t.fit[0])); step(s, 'word-' + s.board.findIndex((b: any) => b.t === 'desk'));
+    expect(s.note).toMatchObject({ err: 'E_OTHER', w: null }); expect(s.filled).toEqual([]); expect(R.cur(s).id).toBe(t.id);
+  });
+  it('sahne: aynı anlamlı sözcük sahneyi değiştirmez; zıt sözcük değiştirir', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = start('L08', seed), t = R.cur(s), [o, now] = t.parts.find((p: any) => p[1] !== p[2]);
+      step(s, word(s, C.PROPS[o][1 + now][1])); expect(s.note.err).toBe('E_SAME'); expect(s.filled).toEqual([]);
+      step(s, R.expected(s)); expect(s.filled.length === 1 || s.ti === 1).toBe(true);
+    }
+  });
+  it('zincir: her halkada o anki kurala uyan tek sözcük tahtadadır', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = start('L18', seed);
+      while (s.step !== 'end') { const l = R.links(s, R.cur(s)); expect(s.board.filter((b: any) => !b.held && l.ok.includes(b.w)).length, `${R.cur(s).id} ${l.rel} ${l.last}`).toBeGreaterThanOrEqual(1); step(s, R.expected(s)); }
+    }
+  });
+  it('iz sürme: önce ipucu sözü, sonra anlam', () => {
+    const s = start('L19'), t = R.cur(s); step(s, word(s, t.clue.ok)); expect(s.proof).toBe(true); expect(s.ti).toBe(0);
+    expect(s.board.map((b: any) => b.w).sort()).toEqual([t.mean.ok, ...t.mean.no].sort()); step(s, word(s, t.mean.ok)); expect(s.ti).toBe(1);
+  });
+  it('yineleme metninde hiçbir aday iki kez geçmez ve her çeldiricinin kendi açıklaması vardır', () => {
+    for (const t of Object.values<any>(R.TASKS).filter((x) => x.hall === 'L14')) {
+      const v = R.view(t.id), all = tokens(v.text.replace('{}', v.right));
+      for (const w of [v.t, v.right, ...t.lone]) expect(all.split(tokens(w)).length, `${t.id} ${w}`).toBeLessThanOrEqual(2);
+      for (const w of t.lone) expect(v.why[w], `${t.id} ${w}`).toBeTruthy();
+    }
+  });
+  it('çeldirici taraması: bir sözcüğün eşi ya da zıddı olarak geçen hiçbir sözcük aynı sözcüğe çeldirici değildir; her maddede yakın bir çeldirici var', () => {
+    const items = Object.values<any>(bank.items).filter((i) => i.syn && i.ant), known: Record<string, Set<string>> = {};
+    for (const i of items) { known[low(i.t)] ??= new Set(); known[low(i.t)]!.add(low(i.syn)); known[low(i.t)]!.add(low(i.ant)); }
+    for (const i of items) {
+      expect(i.lure?.[0] ?? i.near, i.t).toBeTruthy();
+      for (const w of i.lure ?? []) expect([low(i.t), low(i.syn), low(i.ant)], `${i.t} ${w}`).not.toContain(low(w));
+      for (const w of [i.lure?.[0], i.near].filter(Boolean)) if (!i.sense) expect(known[low(i.t)]!.has(low(w)), `${i.t} ${w}`).toBe(false);
+    }
   });
 });

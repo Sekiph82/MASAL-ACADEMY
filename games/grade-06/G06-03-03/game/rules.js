@@ -2,7 +2,7 @@
 // Yürüyüş ve kovalama labirent.js'tedir. Sıra (dizin) ile salon kimliği ayrıdır; kayıt kimlikle tutulur.
 (() => {
   'use strict';
-  const C = window.KE_CONTENT, { ITEMS, TASKS, GLOSS, HINT, LEVELS, FINAL, GROUPS, ERROR_TO_LEVEL, put, fill } = C;
+  const C = window.KE_CONTENT, { ITEMS, TASKS, GLOSS, HINT, LEVELS, FINAL, GROUPS, ERROR_TO_LEVEL, PROPS, put, fill } = C;
   const MEB = window.KE_MEB || { tests: [] };
   const MAPS = window.KE_MAZE.MAPS;
   const INDEP = new Set(['independent', 'transfer']);
@@ -10,8 +10,9 @@
   const INDEX = Object.fromEntries(LEVELS.map((l, i) => [l.id, i]));
   // Eski (beş salonlu) kayıtların sırası.
   const OLD = ['L01', 'L02', 'L03', 'L04', 'L05'].map((k) => 'G06-03-03-' + k);
-  const MODE = { syn: 'eat', ant: 'fly', patch: 'patch', pair: 'pair', gate: 'gate', twin: 'twin', owl: 'owl', gap: 'gap', repeat: 'pair', fix: 'fix', letter: 'letter' };
-  const EXAM = new Set(['L19', 'L20']); // düz sınav sayfaları
+  const MODE = { syn: 'eat', ant: 'fly', patch: 'patch', pair: 'pair', gate: 'gate', twin: 'twin', owl: 'owl', gap: 'gap', repeat: 'pair', fix: 'fix', letter: 'letter', sirala: 'sirala', ayikla: 'ayikla', sahne: 'sahne', kur: 'kur', zincir: 'zincir', iz: 'iz' };
+  const EXAM = new Set(['L20']); // düz sınav sayfaları
+  const BOARDS = new Set(['cift', 'hafiza']); // bütün çiftler aynı tahtada
   const DOORS = ['es', 'zit', 'ilgili'];
   const poolOf = (key) => TASKS.filter((t) => t.hall === key);
   const need = (n) => Math.ceil((n * 3) / 4);
@@ -52,33 +53,14 @@
     if (lv.pre) {
       // Eş ve zıt soruları; metin grubunda bunlar yoktur, boşluk ve yineleme işleri sorulur.
       const keys = new Set(LEVELS.filter((l) => l.group === lv.pre).map((l) => l.key)), of = (kinds) => TASKS.filter((t) => keys.has(t.hall) && kinds.includes(t.kind)), plain = of(['syn', 'ant']);
-      return take(ranked(s, plain.length >= 3 ? plain : of(['gap', 'repeat']), R), 3);
+      return take(ranked(s, plain.length >= 3 ? plain : of(['gap', 'repeat', 'owl']), R), 3);
     }
     const own = poolOf(lv.key);
     if (lv.mech === 'sinav') return take(ranked(s, own, R), lv.n);
-    if (lv.mech === 'onarim') {
-      // Çocuğun kendi yanlışları: önce yanlış yaptığı görevlerden ikisi, kalanı en çok düştüğü hata türünün onarım görevleri.
-      const mine = Object.keys(s.miss).filter((k) => TASK[k] && (TASK[k].kind === 'syn' || TASK[k].kind === 'ant') && s.miss[k] > 0).sort((a, b) => s.miss[b] - s.miss[a]).slice(0, 2).map((k) => TASK[k]);
-      const rest = ranked(s, own, R).sort((a, b) => (s.seen[a.id] || 0) - (s.seen[b.id] || 0) || (s.codes[b.repair] || 0) - (s.codes[a.repair] || 0));
-      return take([...mine, ...rest], lv.n);
-    }
-    if (lv.mech === 'mektup' || lv.mech === 'cift') { // bir mektup ya da bir çift tahtası: hepsi birden
+    if (lv.mech === 'mektup' || BOARDS.has(lv.mech)) { // bir mektup ya da bir çift tahtası: hepsi birden
       const names = [...new Set(own.map((t) => t.item))], score = (c) => own.filter((t) => t.item === c).reduce((n, t) => n + (s.seen[t.id] || 0), 0);
       const best = R.shuffle(names).sort((a, b) => score(a) - score(b))[0];
       return own.filter((t) => t.item === best);
-    }
-    if (lv.mech === 'tren') { // bir zincir: üç tabela art arda
-      const chains = [...new Set(own.map((t) => itemOf(t).chain || t.chain || t.id))];
-      const score = (c) => own.filter((t) => (itemOf(t).chain || t.chain || t.id) === c).reduce((n, t) => n + (s.seen[t.id] || 0), 0);
-      const best = R.shuffle(chains).sort((a, b) => score(a) - score(b))[0];
-      const chain = own.filter((t) => (itemOf(t).chain || t.chain || t.id) === best).sort((a, b) => (itemOf(a).step || 0) - (itemOf(b).step || 0));
-      return chain.length >= lv.n ? chain.slice(0, lv.n) : take([...chain, ...ranked(s, own, R)], lv.n);
-    }
-    if (lv.mech === 'karisik' || lv.mech === 'karanlik' || lv.mech === 'iki' || lv.mech === 'hokka') {
-      // Eş ve zıt karışık gelir.
-      const by = (k) => ranked(s, own.filter((t) => t.kind === k), R), a = by('syn'), b = by('ant'), mix = [];
-      for (let i = 0; i < Math.max(a.length, b.length); i++) { const two = [a[i], b[i]].filter(Boolean); mix.push(...two); }
-      return R.shuffle(take(ranked(s, mix, R), lv.n));
     }
     return take(ranked(s, own, R), lv.n);
   }
@@ -112,20 +94,13 @@
     const lv = level(s), t = cur(s), R = rng(s.seed, s.li + 31, s.visits[s.pre ? 'P-' + s.pre : lv.id], ++s.deal);
     s.seen[t.id] = (s.seen[t.id] || 0) + 1;
     if (t.mode === 'exam') s.order = R.shuffle(t.choices.map((_, i) => i));
-    if (lv.mech === 'mektup' || lv.mech === 'cift') for (const id of s.tasks) s.seen[id] ||= 1;
+    if (lv.mech === 'mektup' || BOARDS.has(lv.mech)) for (const id of s.tasks) s.seen[id] ||= 1;
     s.tried = []; s.note = null; s.cargo = null; s.stage = 0; s.filled = []; s.proof = false;
     // Çeldiriciler göreve özeldir (item.lure): aynı sözcük türünde, cümleye dilce uyan, anlamca yanlış sözcükler.
     if (t.mode === 'fly') {
       s.board = [];
-      if (lv.mech === 'tren') {
-        if (s.labels.length && s.step === 'ant') return; // dostlar aynı uçuşta kalır
-        // Üç doğru ve her cümlenin "aynı anlam" tuzağı: son tabelada da eleyerek bulunmaz.
-        const chain = s.tasks.map(view);
-        s.labels = R.shuffle([...new Set([...chain.map((x) => x.right), ...chain.map((x) => x.syn)])].slice(0, 6));
-      } else {
-        const must = [t.right, t.sense, t.syn, t.near].filter(Boolean);
-        s.labels = R.shuffle([...new Set([...must, ...R.shuffle(t.lure || [])])].slice(0, 4));
-      }
+      const must = [t.right, t.sense, t.syn, t.near].filter(Boolean), [first, ...rest] = t.lure || [];
+      s.labels = R.shuffle([...new Set([...must, ...(first ? [first] : []), ...R.shuffle(rest)])].slice(0, 4));
       s.step = 'lens'; return;
     }
     s.labels = [];
@@ -133,15 +108,28 @@
     let list = [];
     if (t.mode === 'eat') {
       const must = [t.right, t.ant, t.near, t.sense].filter(Boolean);
-      list = [...new Set([...must, ...R.shuffle(t.lure || [])])].slice(0, lv.words).map(vw);
+      const [first, ...rest] = t.lure || [];
+      list = [...new Set([...must, ...(first ? [first] : []), ...R.shuffle(rest)])].slice(0, lv.words).map(vw);
     } else if (t.mode === 'pair') {
-      const all = lv.mech === 'cift' ? s.tasks.slice(s.ti).map(view) : [t];
+      const all = BOARDS.has(lv.mech) ? s.tasks.slice(s.ti).map(view) : [t];
       list = all.flatMap((x) => [vw(x.a), vw(x.b)]);
       const lone = R.shuffle(all.flatMap((x) => x.lone || [])).filter((w, i, a) => a.indexOf(w) === i);
-      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : t.text ? 5 : 4) - list.length)).map(vw));
+      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : lv.mech === 'hafiza' ? 6 : t.text ? 5 : 4) - list.length)).map(vw));
     } else if (t.mode === 'patch') {
       list = R.shuffle([0, 1]).map((v, i) => ({ w: `${i + 1}. yama: ${t.versions[v].patch}`, t: 'patch', k: 'p' + i, v }));
       s.order = list.map((o) => o.v);
+    } else if (t.mode === 'sirala') {
+      list = [...t.cards.map((c) => vw(c.w)), { w: 'yes', t: 'basket', k: 'yes', fixed: true }, { w: 'no', t: 'basket', k: 'no', fixed: true }];
+    } else if (t.mode === 'ayikla') {
+      list = [...[...t.fit, ...t.no.map((x) => x.w)].map(vw), { w: 'Hazır', t: 'desk', k: 'ok', fixed: true }];
+    } else if (t.mode === 'sahne') {
+      list = [...new Set(t.parts.flatMap(([o, now, want]) => (now === want ? [PROPS[o][2 - now][0]] : [PROPS[o][1 + want][0], PROPS[o][1 + now][1]])))].map(vw);
+    } else if (t.mode === 'kur') {
+      list = [...t.slots, ...t.lure.map((x) => x.w)].map(vw);
+    } else if (t.mode === 'zincir') {
+      list = [...t.same, ...t.opp, ...t.lure].map(vw);
+    } else if (t.mode === 'iz') {
+      list = [t.clue.ok, ...t.clue.no].map(vw);
     } else if (t.mode === 'gate') {
       list = [{ w: `${t.a} · ${t.b}`, t: 'bundle', k: 'bundle' }, ...DOORS.map((d) => ({ w: d, t: 'door', k: d, fixed: true }))];
     } else if (t.mode === 'twin') {
@@ -174,7 +162,11 @@
   }
   // Eski kayıt (v yok): salon dizini beş salonlu sıraya göreydi. Kimlikler anlamını korur; açık salonlar yeni sırada açık kalır.
   function migrate(s) {
-    if (!s || s.v === 2) return s;
+    if (!s) return s;
+    if (s.v === 2) { // salonların işi değiştiyse yarım kalan geliş baştan başlar; bitenler ve yıldızlar aynı kalır
+      const lv = level(s); if (!s.pre && s.step !== 'end' && lv.mech !== 'meb' && (s.tasks || []).some((id) => TASK[id]?.hall !== lv.key)) { begin(s, s.li); s.events = []; }
+      return s;
+    }
     const completed = s.completed || {}, reached = [...Object.keys(completed), ...OLD.slice(0, (s.unlocked || 0) + 1)];
     let far = Math.max(0, ...reached.map((id) => INDEX[id] ?? 0));
     const done = Math.max(-1, ...Object.keys(completed).map((id) => INDEX[id] ?? -1));
@@ -226,6 +218,20 @@
   const unseenOf = (s, lv) => poolOf(lv.key).filter((t) => !s.seen[t.id]).length;
   const unseenHall = (s) => { let best = null, n = 0; LEVELS.forEach((l, i) => { const u = l.group === 'sinav' || !s.open[l.id] ? 0 : unseenOf(s, l); if (u > n) { n = u; best = i; } }); return best; };
 
+  // Doğrudan ısırılan işlerde (sahne, cümle kurma, zincir, iz sürme) yargı ve sıradaki doğru sözcük.
+  const DIRECT = new Set(['sahne', 'kur', 'zincir', 'iz']);
+  const wanted = (s, t) => (s.proof ? t.mean.ok : t.clue.ok);
+  const links = (s, t) => { const last = s.filled.length ? s.filled[s.filled.length - 1] : t.t, g = t.opp.includes(last) ? 1 : 0, rel = t.steps[s.filled.length]; return { rel, ok: [[t.t, ...t.same], t.opp][rel === 'es' ? g : 1 - g].filter((w) => w !== t.t && !s.filled.includes(w)), last }; };
+  const changes = (s, t, w) => t.parts.findIndex(([o, now, want], i) => now !== want && !s.filled.includes(i) && PROPS[o][1 + want][0] === w);
+  function direct(s, t, w) {
+    if (t.mode === 'iz') return w === wanted(s, t) ? '' : s.proof ? 'E_OTHER' : 'E_NEAR';
+    if (t.mode === 'kur') return t.slots.includes(w) ? '' : t.lure.find((x) => x.w === w)?.code || 'E_OTHER';
+    if (t.mode === 'zincir') { const l = links(s, t); if (l.ok.includes(w)) return ''; return [...t.same, ...t.opp].includes(w) ? (l.rel === 'es' ? 'E_OPPOSITE' : 'E_SAME') : 'E_NEAR'; }
+    if (changes(s, t, w) >= 0) return '';
+    if (t.parts.some(([o, now, want]) => now !== want && PROPS[o][1 + now][1] === w)) return 'E_SAME';
+    return t.parts.some(([o, now, want]) => now === want && PROPS[o][2 - now][0] === w) ? 'E_OPPOSITE' : 'E_OTHER';
+  }
+  const collected = (s, t) => (t.fit.every((w) => s.filled.includes(w)) && s.filled.length === t.fit.length ? '' : s.filled.some((w) => !t.fit.includes(w)) ? 'E_NEAR' : 'E_OTHER');
   // Bir ısırığın yargısı (durumu değiştirmez): null = yargı değil (alma, boş bakış), '' = doğru, yoksa hata kodu.
   const EXAM_CODE = { opposite: 'E_SAME', sense: 'E_SENSE' };
   function judge(s, id) {
@@ -235,12 +241,15 @@
     if (id.startsWith('fly-')) return word(t, s.labels[i]);
     const o = s.board[i]; if (!o || !usable(s, o)) return null;
     if (t.mode === 'eat') return word(t, o.w);
+    if (DIRECT.has(t.mode)) return direct(s, t, o.w);
+    if (t.mode === 'ayikla') return o.t === 'desk' && s.filled.length ? collected(s, t) : null;
     if (t.mode === 'letter') return s.tasks.some((id, k) => k >= s.ti && TASK[id].right === o.w) ? '' : wrongOf(t, o.w);
     if (t.mode === 'patch' && s.stage === 0) return o.v === t.bad ? '' : 'E_PATCH';
     if (t.mode === 'fix' && s.stage === 0) return o.w === (s.proof ? t.clue.ok : t.broken) ? '' : 'E_OTHER';
     if (o.t === 'word') return null; // sözcüğü ağza almak yargı değildir; yargı bırakınca verilir
     if (t.mode === 'pair') return null;
     const c = s.cargo; if (!c) return null;
+    if (o.t === 'basket') { const card = t.cards.find((x) => x.w === c.w); return (o.k === 'yes') === card.yes ? '' : card.yes ? 'E_OTHER' : 'E_NEAR'; }
     if (o.t === 'door') { if (o.k === t.right) return ''; return o.k === 'es' ? 'E_SAME' : o.k === 'zit' ? 'E_OPPOSITE' : 'E_NEAR'; }
     if (o.t === 'table') { const se = t.sentences[o.v]; if (se.word === c.w) return ''; return t.sentences.some((x) => x.word === c.w) ? 'E_SENSE' : wrongOf(t, c.w); }
     if (o.t === 'owl' || o.t === 'hole' || o.t === 'page' || o.t === 'book') return c.w === t.right ? '' : wrongOf(t, c.w);
@@ -271,7 +280,7 @@
     const t = cur(s), lv = level(s);
     s.wrong.push(err); s.miss[t.id] = (s.miss[t.id] || 0) + 1; s.codes[err] = (s.codes[err] || 0) + 1;
     if (!s.missed && INDEP.has(lv.phase) && lv.mech !== 'sinav' && s.tasks.length < s.base + 2) {
-      const have = s.tasks.map((id) => TASK[id]), n = take(ranked(s, poolOf(lv.key).filter((x) => x.kind === t.kind && !s.tasks.includes(x.id) && lv.mech !== 'mektup' && lv.mech !== 'cift'), rng(s.seed, s.deal, s.wrong.length)), 1, have)[0];
+      const have = s.tasks.map((id) => TASK[id]), n = take(ranked(s, poolOf(lv.key).filter((x) => x.kind === t.kind && !s.tasks.includes(x.id) && lv.mech !== 'mektup' && !BOARDS.has(lv.mech)), rng(s.seed, s.deal, s.wrong.length)), 1, have)[0];
       if (n) s.tasks.push(n.id);
     }
     s.missed = true;
@@ -284,7 +293,7 @@
     if (!s.missed && !retest && !hintLevel(s)) s.indep += 1; // eklenen iş bağımsız sayıya girmez
     if (s.miss[t.id] && !s.missed) delete s.miss[t.id];
     s.ti += 1; s.hint = 0; s.hinted = false; s.missed = false;
-    if (s.ti < s.tasks.length) { if ((t.mode === 'pair' && level(s).mech === 'cift') || t.mode === 'letter') { s.cargo = null; } else if (t.mode === 'exam') { s.review.done = true; } else deal(s); } else if (t.mode !== 'exam') finish(s);
+    if (s.ti < s.tasks.length) { if ((t.mode === 'pair' && BOARDS.has(level(s).mech)) || t.mode === 'letter') { s.cargo = null; } else if (t.mode === 'exam') { s.review.done = true; } else deal(s); } else if (t.mode !== 'exam') finish(s);
   }
 
   function bite(s, id) {
@@ -292,7 +301,7 @@
     if (id.startsWith('fly-')) {
       const w = s.labels[i], err = judge(s, id); attempt(s, err, w);
       if (err) { s.tried.push(w); s.note = { task: t.id, w, err }; return miss(s, err); }
-      s.eaten.push(w); if (level(s).mech === 'tren') s.joined.push(i);
+      s.eaten.push(w);
       return solved(s, { w });
     }
     const o = s.board[i];
@@ -308,6 +317,27 @@
       if (err) { s.tried.push(o.k); s.note = { task: t.id, w: o.w, err }; return miss(s, err); }
       s.eaten.push(o.w);
       return solved(s, { w: o.w });
+    }
+    if (DIRECT.has(t.mode)) {
+      const err = judge(s, id); attempt(s, err, o.w);
+      if (err) { if (t.mode !== 'zincir') s.tried.push(o.k); s.note = { task: t.id, w: o.w, err }; return miss(s, err); }
+      if (t.mode === 'iz') {
+        if (s.proof) return solved(s, { w: o.w });
+        s.proof = true; s.tried = []; s.praise = { task: t.id, w: o.w, part: true }; s.board = [];
+        s.board = seat(s, [t.mean.ok, ...t.mean.no].map(vw), rng(s.seed, s.li + 53, ++s.deal)); return;
+      }
+      o.held = true; s.filled.push(t.mode === 'sahne' ? changes(s, t, o.w) : o.w);
+      const left = t.mode === 'sahne' ? t.parts.some(([, now, want], i) => now !== want && !s.filled.includes(i)) : s.filled.length < (t.mode === 'kur' ? t.slots : t.steps).length;
+      if (left) { s.praise = { task: t.id, w: o.w, part: true }; return; }
+      return solved(s, { w: o.w });
+    }
+    if (t.mode === 'ayikla') {
+      if (o.t === 'word') { o.held = true; s.filled.push(o.w); return; }
+      if (!s.filled.length) { s.note = { task: t.id, need: true }; return; }
+      const err = judge(s, id), got = s.filled.join(', '); attempt(s, err, got);
+      if (!err) return solved(s, { w: got });
+      s.note = { task: t.id, w: s.filled.find((w) => !t.fit.includes(w)) || null, err };
+      for (const b of s.board) b.held = false; s.filled = []; return miss(s, err);
     }
     if ((t.mode === 'patch' || t.mode === 'fix') && s.stage === 0) {
       const err = judge(s, id); attempt(s, err, o.w);
@@ -340,8 +370,12 @@
     if (err) {
       s.note = { task: t.id, w: c.w, err, target: o.k, v: o.v };
       if (o.t === 'door') s.tried.push(o.k); // çift ağızda kalır, o kapı kapanır
-      else { if (!(t.mode === 'twin' && t.sentences.some((x) => x.word === c.w))) s.tried.push(c.k); giveBack(); }
+      else { if (o.t !== 'basket' && !(t.mode === 'twin' && t.sentences.some((x) => x.word === c.w))) s.tried.push(c.k); giveBack(); }
       return miss(s, err);
+    }
+    if (t.mode === 'sirala') {
+      s.filled.push(c.w); s.cargo = null;
+      if (s.filled.length < t.cards.length) { s.praise = { task: t.id, w: c.w, part: true }; return; }
     }
     if (t.mode === 'twin') {
       s.filled.push(o.v); o.held = true; s.cargo = null;
@@ -455,6 +489,12 @@
     const carry = (w, target) => (s.cargo?.w === w ? at(target) : at((b) => b.t === 'word' && b.w === w));
     switch (t.mode) {
       case 'eat': return at((b) => b.w === t.right);
+      case 'sirala': { if (s.cargo) return at((b) => b.k === (t.cards.find((c) => c.w === s.cargo.w).yes ? 'yes' : 'no')); return at((b) => b.t === 'word'); }
+      case 'ayikla': { const w = t.fit.find((x) => !s.filled.includes(x)); return at((b) => (w ? b.w === w : b.t === 'desk')); }
+      case 'sahne': { const [o, , want] = t.parts.find(([, now, w], i) => now !== w && !s.filled.includes(i)); return at((b) => b.w === PROPS[o][1 + want][0]); }
+      case 'kur': return at((b) => t.slots.includes(b.w));
+      case 'zincir': { const ok = links(s, t).ok; return at((b) => ok.includes(b.w)); }
+      case 'iz': return at((b) => b.w === wanted(s, t));
       case 'letter': return at((b) => b.w === t.right);
       case 'pair': {
         if (!s.cargo) return at((b) => b.w === t.a);
@@ -475,7 +515,7 @@
   }
   const options = (s) => (s.step === 'maze' ? s.board.map((b) => b.w) : s.step === 'ant' ? s.labels : []);
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, ITEMS, TASKS, GLOSS, HINT, GROUPS, MEB, need, init, migrate, actions, apply, level, cur, view, options, whyOf, judge: (s, id) => (cur(s)?.mode === 'pair' ? judgePair(s, id) : judge(s, id)), solve, expected, put, fill, poolOf, unseenOf, mebResult, canPre, nextOf,
+    LEVELS, ERROR_TO_LEVEL, PROPS, links, ITEMS, TASKS, GLOSS, HINT, GROUPS, MEB, need, init, migrate, actions, apply, level, cur, view, options, whyOf, judge: (s, id) => (cur(s)?.mode === 'pair' ? judgePair(s, id) : judge(s, id)), solve, expected, put, fill, poolOf, unseenOf, mebResult, canPre, nextOf,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, Object.keys(s.completed).length / LEVELS.indexOf(LEVELS.find((l) => l.id === FINAL)) || 0)),
     jumpTo(s, i) { migrate(s); for (let k = 0; k <= Math.min(s.unlocked ?? -1, LEVELS.length - 1); k++) s.open[LEVELS[k].id] = true; /* denetim araçları `unlocked` ile salon açar */ if (!LEVELS[i] || !s.open[LEVELS[i].id]) return false; s.events = []; go(s, i); return true; },

@@ -288,6 +288,7 @@
       for (const g of sim.flyers) moveGhost(g, dt, 56 * sim.tempo);
       const p = sim.prey != null && sim.flyers[sim.prey], here = heroTile(), to = p ? { x: tile(p.x), y: tile(p.y) } : sim.want, clear = () => path(here, to, false, danger(sim.scatter > 0 ? 1 : 2)) !== undefined;
       tooLong(dt * 1000, true);
+      if (sim.waiting.ms >= 2600 && sim.scatter > 0 && sim.trip) sim.trip.more = Math.max(sim.trip.more || 0, 2); // bekleyiş uzadıysa lekeler yol kesmez
       if (sim.stun > 0 || clear()) travel(to, !!p);
     }
     function update(ms) {

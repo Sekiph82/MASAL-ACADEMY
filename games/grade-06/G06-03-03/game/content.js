@@ -29,27 +29,34 @@
   const L = (no, phase, mech, group, o) => ({ id: id(no), key: 'L' + String(no).padStart(2, '0'), no, phase, mech, group, n: 3, words: 5, blots: 3, help: 0, intro: 1, map: 0, ...o });
   const LEVELS = [
     L(1, 'model', 'ye', 'es', { words: 4, blots: 0, help: 2, intro: 2, map: 0 }),
-    L(2, 'guided', 'ye', 'es', { blots: 2, help: 2, intro: 2, map: 1 }),
+    L(2, 'guided', 'sirala', 'es', { blots: 2, help: 2, intro: 2, map: 1 }),
     L(6, 'diagnostic', 'yama', 'es', { blots: 2, map: 3 }),
     L(7, 'independent', 'cift', 'es', { n: 4, blots: 3, map: 4 }),
     L(3, 'model', 'fener', 'zit', { help: 1, intro: 2, map: 2 }),
-    L(8, 'guided', 'tren', 'zit', { blots: 2, map: 5 }),
+    L(8, 'guided', 'sahne', 'zit', { blots: 2, map: 5 }),
     L(9, 'diagnostic', 'kapi', 'zit', { blots: 2, map: 0 }),
     L(4, 'independent', 'karisik', 'zit', { n: 4, words: 6, blots: 4, map: 1 }),
     L(10, 'model', 'ikiz', 'iki', { n: 2, blots: 2, map: 3 }),
-    L(5, 'guided', 'iki', 'iki', { words: 6, blots: 3, map: 2 }),
+    L(5, 'guided', 'ayikla', 'iki', { words: 6, blots: 3, map: 2 }),
     L(11, 'diagnostic', 'baykus', 'iki', { blots: 2, map: 4 }),
-    L(12, 'independent', 'karanlik', 'iki', { n: 4, words: 6, blots: 3, map: 5 }),
+    L(12, 'independent', 'hafiza', 'iki', { n: 3, words: 6, blots: 3, map: 5 }),
     L(13, 'model', 'sayfa', 'metin', { blots: 2, map: 0 }),
     L(14, 'guided', 'yazar', 'metin', { blots: 3, map: 1 }),
     L(15, 'diagnostic', 'duzeltme', 'metin', { blots: 2, map: 3 }),
     L(16, 'independent', 'mektup', 'metin', { n: 3, blots: 3, map: 4 }),
-    L(17, 'independent', 'hokka', 'son', { n: 5, words: 5, blots: 4, map: 2 }),
-    L(18, 'diagnostic', 'onarim', 'son', { n: 4, blots: 2, map: 5 }),
-    L(19, 'transfer', 'sinav', 'sinav', { n: 6, blots: 0 }),
+    L(17, 'independent', 'kur', 'son', { n: 3, words: 5, blots: 4, map: 2 }),
+    L(18, 'diagnostic', 'zincir', 'son', { n: 3, blots: 2, map: 5 }),
+    L(19, 'transfer', 'iz', 'sinav', { n: 4, blots: 2, map: 4 }),
     L(20, 'transfer', 'sinav', 'sinav', { n: 6, blots: 0 }),
     L(21, 'assessment', 'meb', 'sinav', { n: 5, blots: 0 }),
   ];
+  // Sahne parçaları: [cümle, [0. durum, aynı anlamlısı], [1. durum, aynı anlamlısı]]
+  const PROPS = {
+    kapi: ['Kapı {}.', ['açık', 'açılmış'], ['kapalı', 'örtülü']], lamba: ['Lamba {}.', ['yanık', 'ışıklı'], ['sönük', 'sönmüş']],
+    bardak: ['Bardak {}.', ['dolu', 'tıka basa'], ['boş', 'bomboş']], gok: ['Gökyüzü {}.', ['aydınlık', 'ışıl ışıl'], ['karanlık', 'zifiri']],
+    agac: ['Ağaç {}.', ['uzun', 'upuzun'], ['kısa', 'kısacık']], kutu: ['Kutu {}.', ['büyük', 'kocaman'], ['küçük', 'minik']],
+    ip: ['İp {}.', ['gergin', 'gerili'], ['gevşek', 'sarkık']], pencere: ['Pencere {}.', ['açık', 'aralanmış'], ['kapalı', 'örtülü']],
+  };
   const FINAL = id(17);
   const GROUPS = ['es', 'zit', 'iki', 'metin'];
   const ERROR_TO_LEVEL = { E_OPPOSITE: id(1), E_OTHER: id(1), E_NEAR: id(2), E_SAME: id(3), E_SENSE: id(5), E_PATCH: id(6) };
@@ -57,5 +64,5 @@
   // Cümlenin boşluğuna sözcüğü koyar; boşluk cümle başındaysa büyük harfle.
   const fill = (s, w) => s.replace('{}', s.startsWith('{}') ? up(w) : w);
   const put = (item, w) => fill(ITEMS[item].s, w);
-  window.KE_CONTENT = { ITEMS, TASKS, GLOSS, HINT, LEVELS, FINAL, GROUPS, ERROR_TO_LEVEL, put, fill, up };
+  window.KE_CONTENT = { ITEMS, TASKS, GLOSS, HINT, LEVELS, FINAL, GROUPS, ERROR_TO_LEVEL, PROPS, put, fill, up };
 })();

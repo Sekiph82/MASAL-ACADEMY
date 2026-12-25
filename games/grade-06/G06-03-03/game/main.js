@@ -80,13 +80,13 @@
     if (S.step === 'ant') S.labels.forEach((w, i) => { const g = sim.flyers[i]; if (!g) return; g.tried = S.tried.includes(w); if (S.joined.includes(i) && !g.joined) sim.join(i); });
   }
   let shown = new Map();
-  const OBJ = { door: 'door', patch: 'patch', hole: 'hole', table: 'table', owl: 'owlobj', page: 'page', book: 'book', bundle: 'bundle' };
-  const label = (b) => (b.t === 'door' ? t('door.' + b.k) : b.t === 'page' ? t('obj.page') : b.t === 'book' ? t('obj.book') : b.t === 'hole' ? t('obj.hole') : b.t === 'table' ? t('obj.table', { n: b.v + 1, rel: t('rel.' + b.rel) }) : b.w);
+  const OBJ = { door: 'door', patch: 'patch', hole: 'hole', table: 'table', basket: 'basket', desk: 'desk', owl: 'owlobj', page: 'page', book: 'book', bundle: 'bundle' };
+  const label = (b) => (b.t === 'door' ? t('door.' + b.k) : b.t === 'basket' ? t('basket.' + b.k) : b.t === 'desk' ? t('obj.desk') : b.t === 'page' ? t('obj.page') : b.t === 'book' ? t('obj.book') : b.t === 'hole' ? t('obj.hole') : b.t === 'table' ? t('obj.table', { n: b.v + 1, rel: t('rel.' + b.rel) }) : b.w);
   // Labirentteki nesne: sözcük levhası ya da kapı, masa, baykuş, sayfa, yama.
   function thing(box, b, i) {
     const cls = b.t === 'word' ? 'word' : 'word obj ' + OBJ[b.t], text = label(b);
     const e = btn(box, 'word-' + i, undefined, cls + ' come', t(b.t === 'word' || b.t === 'bundle' || b.t === 'patch' ? 'word' : 'go', { w: text }));
-    if (b.t === 'table') img(e, 'desk'); if (b.t === 'owl') img(e, 'baykus');
+    if (b.t === 'table' || b.t === 'desk') img(e, 'desk'); if (b.t === 'basket') el(e, 'i', 'sepet'); if (b.t === 'owl') img(e, 'baykus');
     el(e, 'span', '', text); e.dataset.w = b.w; return e;
   }
   function drawWords(S) {
@@ -129,6 +129,7 @@
     // Leke bir sözcük kartının altına girerse kart saydamlaşır. Karanlık salonda sözcük yalnız Kıtır'ın lambası yakınsa okunur.
     for (const e of $('words').querySelectorAll('.word:not(.cargo)')) {
       const x = parseFloat(e.style.left), y = parseFloat(e.style.top), w = e.offsetWidth / 2 + tile * 0.35, h = tile * 0.9; e.classList.toggle('over', !(sim.stun > 0) && sim.ghosts.some((g) => g.state === 'out' && Math.abs((g.x / 16) * tile - x) < w && Math.abs((g.y / 16) * tile - y) < h));
+      if (R.level(K.S).mech === 'hafiza') e.classList.toggle('shut', !e.classList.contains('held') && Math.hypot(x - (sim.hero.x / 16) * tile, y - (sim.hero.y / 16) * tile) > tile * 2.4);
       if (sim.dark) e.classList.toggle('dim', !e.classList.contains('held') && Math.hypot(x - (sim.hero.x / 16) * tile, (y - (sim.hero.y / 16) * tile) * 1.4) > tile * 4.6);
     }
     for (const e of sim.drain()) {
@@ -190,6 +191,12 @@
     if (!c) return { rule: t('rule.lesson'), target: name(lv), lines: [] };
     const m = c.mode;
     if (m === 'eat' || m === 'fly') return { rule: t(S.step === 'lens' ? 'rule.lens' : S.step === 'ant' ? (lv.mech === 'tren' ? 'rule.tren' : 'rule.ant') : 'rule.syn'), target: c.t, lines: [sentenceWith(c, w || c.t)] };
+    if (m === 'sirala') return { rule: t('rule.sirala'), target: c.t, lines: [sentenceWith(c, c.t)] };
+    if (m === 'ayikla') return { rule: t('rule.ayikla'), target: c.t, lines: [sentenceWith(c, c.t), t('sign.got', { w: S.filled.join(', ') || '—' })] };
+    if (m === 'sahne') return { rule: t('rule.sahne'), target: '', lines: [], scene: c };
+    if (m === 'kur') { let line = c.frame; c.slots.forEach((w, i) => { line = line.replace(`{${i}}`, S.filled.includes(w) ? `*${line.startsWith(`{${i}}`) ? C.up(w) : w}*` : BLANK); }); return { rule: t('rule.kur.' + c.want), target: '', lines: [t('sign.src', { s: c.src }), t('sign.mine', { s: line })] }; }
+    if (m === 'zincir') return { rule: t('rule.zincir.' + R.links(S, c).rel, { w: R.links(S, c).last }), target: '', lines: [[c.t, ...S.filled].join('  →  ') + '  →  ' + BLANK] };
+    if (m === 'iz') return { rule: t(S.proof ? 'rule.iz2' : 'rule.iz1'), target: c.t, lines: [mark(c.text, c.t)] };
     if (m === 'pair' && c.text) return { rule: t('rule.repeat'), target: t('level.L14'), lines: [c.text.replace('{}', c.right)] };
     if (m === 'pair') return { rule: t('rule.pair'), target: S.cargo ? t('rule.pair.has', { w: S.cargo.w }) : t('level.L07'), lines: [] };
     if (m === 'patch') return { rule: t(S.stage ? 'rule.patch2' : 'rule.patch1'), target: c.t, lines: [t('sign.original', { s: c.original }), ...(S.stage ? [t('sign.broken', { s: c.versions[c.bad].s.replace(new RegExp(c.versions[c.bad].patch, 'i'), BLANK) })] : S.order.map((v, i) => t('sign.patch', { n: i + 1, s: c.versions[v].s })))] };
@@ -202,11 +209,26 @@
     for (const x of c.marked) text = mark(text, x, done.has(x) ? `${x} → ${c.replacements[c.marked.indexOf(x)]}` : x);
     return { rule: t('rule.letter'), target: t('level.L16'), lines: [text] };
   }
+  // Sahne: soldaki resimler cümlelerin şimdiki hâli, sağdakiler istenen sahne. Sözcük değişince sol taraf değişir.
+  function scene(p, S, c) {
+    const state = (i) => (S.filled.includes(i) ? c.parts[i][2] : c.parts[i][1]), row = el(p, 'span', 'scene');
+    for (const want of [false, true]) {
+      const box = el(row, 'span', want ? 'goalbox' : 'nowbox'); el(box, 'b', '', t(want ? 'scene.want' : 'scene.now'));
+      c.parts.forEach(([o, , w], i) => { const cell = el(box, 'span', 'cell'), st = want ? w : state(i), pic = el(cell, 'span', 'pic'); pic.innerHTML = window.KE_RESIM(o, st); if (!want) el(cell, 'span', 'say', R.PROPS[o][0].replace('{}', R.PROPS[o][1 + st][0])); });
+    }
+  }
   // Yanlışın sözü: sözcük cümlede denenir, neden uymadığı söylenir. Doğru cevap söylenmez.
   function noteText(S, n) {
     if (n.need) return t('note.need');
     const c = R.view(n.task, S.order), m = c.mode;
     if (m === 'eat' || m === 'fly') return t('note.try', { try: R.put(c.key, n.w), why: R.whyOf(c, n.w, n.err) });
+    if (m === 'sirala') return t(n.target === 'yes' ? 'note.sirala.yes' : 'note.sirala.no', { w: n.w, why: n.target === 'yes' ? c.cards.find((x) => x.w === n.w).why : '' });
+    if (m === 'ayikla') return n.w ? t('note.ayikla', { w: n.w, why: c.no.find((x) => x.w === n.w).why }) : t('note.ayikla.miss');
+    if (m === 'sahne') return t('note.sahne.' + (n.err === 'E_SAME' ? 'same' : n.err === 'E_OPPOSITE' ? 'break' : 'other'), { w: n.w });
+    if (m === 'kur') return t('note.kur.' + (n.err === 'E_SAME' ? 'same' : n.err === 'E_OPPOSITE' ? 'opp' : 'other'), { w: n.w });
+    if (m === 'zincir') { const l = R.links(S, c); return t('note.zincir.' + (n.err === 'E_NEAR' ? 'near' : l.rel), { w: n.w, a: l.last }); }
+    if (m === 'iz') return t(S.proof ? 'note.iz2' : 'note.iz1', { w: n.w, u: c.t });
+    if (m === 'pair' && c.text && c.why[n.w === c.right || n.w === c.t ? n.a : n.w]) return t('note.repeatwhy', { a: n.a, w: n.w, why: c.why[n.w === c.right || n.w === c.t ? n.a : n.w] });
     if (m === 'pair') return t(c.text ? 'note.repeat' : 'note.pair', { a: n.a, w: n.w });
     if (m === 'patch' && S.stage === 0) return t('note.E_PATCH', { s: c.versions[n.v].s });
     if (m === 'gate') return t('note.door.' + n.target, { a: c.a, b: c.b });
@@ -217,6 +239,8 @@
   function praiseText(p) {
     const c = R.view(p.task);
     if (p.part && c.mode === 'fix') return p.proof ? `${c.clue.why} ${t('praise.part.fix')}` : t('praise.part.proof');
+    if (p.part && c.mode === 'sirala') return c.cards.find((x) => x.w === p.w).yes ? c.cards.find((x) => x.w === p.w).why : t('praise.part.sirala', { w: p.w });
+    if (p.part && (c.mode === 'sahne' || c.mode === 'kur' || c.mode === 'zincir' || c.mode === 'iz')) return t('praise.part.' + c.mode, { w: p.w });
     if (p.part) return c.mode === 'twin' ? `${c.sentences[p.v].why} ${t('praise.part.twin')}` : t('praise.part.' + c.mode);
     switch (c.mode) {
       case 'eat': case 'fly': return t('praise.' + c.kind, { try: R.put(c.key, p.w), t: c.t, w: p.w });
@@ -226,6 +250,12 @@
       case 'twin': return c.sentences[p.v].why;
       case 'owl': return t('praise.owl', { try: R.fill(c.s, p.w) });
       case 'letter': return t('praise.letter', { a: c.word, w: p.w });
+      case 'sirala': return t('praise.sirala', { t: c.t });
+      case 'ayikla': return t('praise.ayikla', { t: c.t, w: p.w });
+      case 'sahne': return t('praise.sahne');
+      case 'kur': return t('praise.kur', { s: c.slots.reduce((s, w, i) => s.replace(`{${i}}`, s.startsWith(`{${i}}`) ? C.up(w) : w), c.frame) });
+      case 'zincir': return t('praise.zincir');
+      case 'iz': return `${c.why} “${c.t}” = “${c.mean.ok}”.`;
       default: return c.why || '';
     }
   }
@@ -233,6 +263,12 @@
     const c = R.view(p.task), of = (kind, a, w) => ({ kind: kind === 'ant' ? 'ant' : 'syn', text: t('pair.' + kind, { t: a, w }) });
     if (c.mode === 'eat' || c.mode === 'fly') return of(c.kind, c.t, p.w);
     if (c.mode === 'pair') return of('syn', p.a, p.w);
+    if (c.mode === 'sirala') return of('syn', c.t, c.cards.find((x) => x.yes).w);
+    if (c.mode === 'ayikla') return of('syn', c.t, c.fit[0]);
+    if (c.mode === 'sahne') return { kind: 'ant', text: t('pair.sahne') };
+    if (c.mode === 'kur') return of(c.want === 'zit' ? 'ant' : 'syn', c.src.split(' ')[0].toLocaleLowerCase('tr'), c.slots[0]);
+    if (c.mode === 'zincir') return of('syn', c.t, c.same[0]);
+    if (c.mode === 'iz') return of('syn', c.t, c.mean.ok);
     if (c.mode === 'gate') return of(c.right === 'zit' ? 'ant' : c.right === 'es' ? 'syn' : 'near', c.a, c.b);
     if (c.mode === 'letter') return of('syn', c.word, p.w);
     return of('to', c.mode === 'fix' ? c.culprit : c.mode === 'gap' ? t('obj.page') : c.t, p.w);
@@ -241,6 +277,11 @@
     if (S.step === 'end') return t('goal.end');
     if (S.step === 'lesson') return t(S.li0 + 1 < lv.intro ? 'goal.lesson' : 'goal.enter');
     if (!c) return '';
+    if (lv.mech === 'hafiza' && !S.cargo) return t('goal.hafiza');
+    if (c.mode === 'sirala') return S.cargo ? t('goal.sirala2', { w: S.cargo.w, t: c.t }) : t('goal.sirala1', { t: c.t });
+    if (c.mode === 'ayikla') return t('goal.ayikla', { t: c.t });
+    if (c.mode === 'sahne' || c.mode === 'kur' || c.mode === 'zincir') return t('goal.' + c.mode);
+    if (c.mode === 'iz') return t(S.proof ? 'goal.iz2' : 'goal.iz1', { u: c.t });
     if (S.step === 'lens' || S.step === 'ant') return t(S.step === 'lens' ? 'goal.lens' : lv.mech === 'tren' ? 'goal.tren' : 'goal.ant', { t: c.t });
     if (c.mode === 'eat') return t(lv.key === 'L01' ? 'goal.first' : lv.mech === 'karanlik' ? 'goal.dark' : lv.blots && S.ti === 0 ? 'goal.blots' : 'goal.syn', { t: c.t });
     if (c.mode === 'pair') return S.cargo ? t(c.text ? 'goal.repeat2' : 'goal.pair2', { w: S.cargo.w }) : t(c.text ? 'goal.repeat1' : 'goal.pair1');
@@ -256,10 +297,10 @@
     const obj = f && f.kind === 'word' ? S.board[f.i] : null, w = f ? (f.kind === 'word' ? obj?.w : S.labels[f.i]) : null;
     const help = lv.help === 2 || (lv.help === 1 && c?.kind === 'syn');
     const board = $('sign'), sg = sign(S, c, w && tryable() ? w : null); board.classList.toggle('flip', S.step === 'ant' || S.step === 'lens');
-    const textual = !!c && ['patch', 'twin', 'gap', 'repeat', 'fix', 'letter'].includes(c.mode); $('app').classList.toggle('textsign', textual);
+    const textual = !!c && (['patch', 'twin', 'gap', 'repeat', 'fix', 'letter', 'sirala', 'ayikla', 'sahne', 'kur', 'iz'].includes(c.mode) || !!(c.mode === 'pair' && c.text)); $('app').classList.toggle('textsign', textual);
     $('rule').textContent = sg.rule;
     const tg = $('target'); if (tg.textContent !== sg.target) { tg.textContent = sg.target; tg.classList.remove('new'); void tg.offsetWidth; tg.classList.add('new'); }
-    const sen = $('sentence'); sen.replaceChildren(); for (const line of sg.lines) rich(el(sen, 'span', 'line'), line); sen.classList.toggle('try', !!w && tryable());
+    const sen = $('sentence'); sen.replaceChildren(); for (const line of sg.lines) rich(el(sen, 'span', 'line'), line); if (sg.scene) scene(sen, S, sg.scene); sen.classList.toggle('try', !!w && tryable());
     // ağızdaki sözcük
     let tag = $('words').querySelector('.cargo'); if (S.cargo && S.step === 'maze') { if (!tag) tag = el($('words'), 'div', 'word cargo'); tag.textContent = S.cargo.w; } else tag?.remove();
     let moved = false;
@@ -280,7 +321,7 @@
       cls = 'facing';
       if (f.kind === 'fly') text = t('face.fly', { w });
       else if (tryable()) text = t(help ? 'face.try' : 'face.word', { w });
-      else if (obj.t === 'word' || obj.t === 'bundle') text = t(c.mode === 'pair' && S.cargo ? 'face.pair' : (c.mode === 'patch' || c.mode === 'fix') && !S.stage ? (S.proof ? 'face.proof' : 'face.pick') : c.mode === 'letter' ? 'face.letter' : 'face.take', { w, a: S.cargo?.w });
+      else if (obj.t === 'word' || obj.t === 'bundle') text = t(c.mode === 'pair' && S.cargo ? 'face.pair' : (c.mode === 'patch' || c.mode === 'fix') && !S.stage ? (S.proof ? 'face.proof' : 'face.pick') : c.mode === 'letter' ? 'face.letter' : ['ayikla', 'sahne', 'kur', 'zincir', 'iz'].includes(c.mode) ? 'face.' + c.mode : 'face.take', { w, a: S.cargo?.w });
       else if (obj.t === 'patch') text = t('face.patch', { w });
       else text = S.cargo ? t('face.drop', { w: S.cargo.w }) : t('note.need');
     } else if (msg && S.step !== 'lens') { text = msg.text; cls = msg.kind; }
@@ -292,7 +333,9 @@
     const pb = $('push'); pb.hidden = !f; pb.textContent = t(f?.kind === 'fly' ? 'release' : obj?.t === 'word' ? 'push' : 'back');
     let verb = 'mid.stop';
     if (f?.kind === 'fly') verb = 'mid.catch';
-    else if (f && (tryable() || c.mode === 'letter' || ((c.mode === 'patch' || c.mode === 'fix') && !S.stage))) verb = obj?.t === 'patch' ? 'mid.tear' : 'mid.bite';
+    else if (obj?.t === 'desk') verb = 'mid.done';
+    else if (f && (tryable() || c.mode === 'letter' || ['sahne', 'kur', 'zincir', 'iz'].includes(c.mode) || ((c.mode === 'patch' || c.mode === 'fix') && !S.stage))) verb = obj?.t === 'patch' ? 'mid.tear' : 'mid.bite';
+    else if (f && c.mode === 'ayikla') verb = 'mid.pick';
     else if (f) verb = obj?.t === 'word' || obj?.t === 'bundle' ? (c.mode === 'pair' && S.cargo ? 'mid.drop' : 'mid.take') : 'mid.drop';
     mid.textContent = t(verb); mid.classList.toggle('bite', !!f); for (const d in padB) padB[d].classList.toggle('ready', !!f && f.dir === d);
     gauge(); $('count').textContent = c ? t(S.ti >= S.base ? 'count.retest' : 'count.' + (c.mode === 'pair' || c.mode === 'letter' ? 'pair' : 'task'), { n: S.ti + 1, total: S.tasks.length }) : S.step === 'end' ? t('count.end') : name(lv);
