@@ -168,5 +168,12 @@ export function makeGates(paint) {
     const m = f.mesh(marked); m.userData.noShadow = true; m.frustumCulled = false; m.visible = false;
     return m;
   }
-  return { build, festival, cloak, marked, HEX };
+  // Yol kıyısındaki fener çiçeği: sönükken boyası, yandığında ışığı görünür.
+  function flower(c, lamp) {
+    const stem = mesh('stem', 'wood', (f) => f.stroke([[0, -.3, 0, .09], [.12, .7, 0, .06], [0, 1.35, 0, .05]], 0x4f7a3a, { sides: 7 }));
+    const head = (name, kind, tone) => mesh(name + tone, kind, (f) => f.grid(36, 14, (u, v) => { const a = u * tau, b = (v - .5) * Math.PI, r = .42 * (1 + .22 * Math.cos(a * 6) * Math.cos(b)); f.point(r * Math.cos(b) * Math.sin(a), 1.7 + .36 * Math.sin(b), r * Math.cos(b) * Math.cos(a), u, v, HEX[tone]); }, true));
+    const off = head('bud-', c === 'siyah' ? 'black' : 'matte', c), on = head('lit-', 'glow', lamp), o = new Group(); on.visible = false; on.scale.set(1.35, 1.35, 1.35); on.position.y = -.6; o.add(stem, off, on);
+    o.userData = { c, off, on, tapped: false }; return o;
+  }
+  return { build, festival, flower, cloak, marked, HEX };
 }

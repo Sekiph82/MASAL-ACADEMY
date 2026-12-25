@@ -240,7 +240,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     if (party) return;
     const st = gate ? gate.st + 12 : STATIONS[3][0];
     [old, gate, next].forEach(drop); old = gate = next = null; cuts(); U.cloak.value = 0; U.capeColor.value.set(.1, .62, .3);
-    party = gates.festival(S.lanterns, st); scene.add(party); party.userData.st = st;
+    party = gates.festival(S.lanterns + api.bonus, st); scene.add(party); party.userData.st = st;
     place(st - 4.5, 0); surface(st, 0, focus); centre(st - 12, a); centre(st + 6, b); const dir = c.set(b.x - a.x, 0, b.z - a.z).normalize();
     gatePos.copy(focus).addScaledVector(dir, -12.5); gatePos.y += 4.6; look.copy(focus); look.y += 2.1; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
     view = reduced ? 1 : 0; viewTo = 1; U.lampColor.value.set(1, 1, 1); U.night.value = .25; liftTo = lift = .12; shiftTo = shift = 0;
@@ -282,15 +282,28 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   const animate = (time, step) => new Promise((done) => { tween = { t: 0, time: reduced ? Math.min(time, .25) : time, step, done }; });
   const wait = (s) => animate(s, () => {});
 
+  // Koşu çiçekleri: isteğe bağlı; süre, puan ve engel yok.
+  let flowers = [];
+  const clearFlowers = () => { flowers.forEach((o) => scene.remove(o)); flowers = []; };
+  function plant(from, to, seed, lamp) {
+    const tones = ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah'];
+    for (let s = from + 8, i = 0; s < to - 4 && i < 6; s += 4.5, i++) { const o = gates.flower(tones[(i * 2 + seed) % 5], lamp), x = (i % 2 ? 1 : -1) * 3; surface(s, x, o.position); o.userData.s = s; scene.add(o); flowers.push(o); }
+  }
+  // Dokunulan çiçeğin rengi; yanarsa (lit) ışığı açılır.
+  function tapFlower(px, py, lit) {
+    let best = null, near = 70;
+    for (const o of flowers) { if (o.userData.tapped || o.userData.s < run.s) continue; const p = a.copy(o.position).add(d.set(0, 1.7, 0)).project(camera); if (p.z > 1) continue; const q = Math.hypot((p.x * .5 + .5) * canvas.clientWidth - px, (.5 - p.y * .5) * canvas.clientHeight - py); if (q < near) { near = q; best = o; } }
+    if (!best) return null; const u = best.userData; u.tapped = true; if (lit(u.c)) { u.off.visible = false; u.on.visible = true; } return u.c;
+  }
   async function travel(S) {
-    show(S); const to = edge(gate), SIDE = side(gate); tween = null; Object.assign(run, { height: 0, jumpTime: 0, seconds: 0 }); day(); viewTo = 0;
+    show(S); clearFlowers(); const to = edge(gate), SIDE = side(gate); tween = null; Object.assign(run, { height: 0, jumpTime: 0, seconds: 0 }); day(); viewTo = 0;
     if (run.s > to + .5 || to - run.s > 130) place(Math.max(to - 40, START[S.li]));
     if (reduced || to - run.s < 3) { place(to, SIDE); view = viewTo = 1; return; }
-    seeds = []; const from = run.s;
+    seeds = []; const from = run.s; plant(from, to, S.ti + S.li, api.runLamp);
     for (let s = from + 9, i = 0; s < to - 8; s += 3.1, i++) { const wave = Math.floor(i / 4) + S.ti; seeds.push({ s, x: LANES[[0, 1, 2, 1][wave % 4]] * .9, y: i % 4 === 1 || i % 4 === 2 ? 1.25 : .85, taken: false }); }
     run.seconds = 0; run.idle = 0;
     await new Promise((done) => { leg = { to, x: SIDE, done }; });
-    seeds = []; viewTo = 1; await wait(.55);
+    seeds = []; viewTo = 1; await wait(.55); clearFlowers();
   }
   function day() { U.night.value = 0; if (gate) { gate.parts.boards?.forEach((o) => { o.day.visible = true; o.lit.visible = false; }); gate.parts.planks.forEach((o) => { o.on.visible = false; o.off.visible = true; }); gate.parts.beams.forEach((o) => { o.visible = false; }); gate.parts.planks.forEach((o) => { o.rim.visible = true; }); if (gate.parts.owl) { gate.parts.open.visible = false; gate.parts.shut.visible = true; } } }
   const dusk = (lamp, to = 1) => { U.lampColor.value.set(...COL(lamp)); const from = U.night.value; return animate(.8, (t) => { U.night.value = lerp(from, to, ease(t)); }); };
@@ -351,7 +364,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   }
   async function back(S) { const n = U.night.value; show(S); const g = gate; await animate(.45, (t) => { U.night.value = n * (1 - t); }); day(); picks(S); g.parts.ice.forEach((o) => { if (g.task.kind === 'rays') o.visible = o.userData.c === 'taslak'; else { o.scale.set(1, 1, 1); o.userData.pool.scale.set(.01, 1, .01); } }); place(...spotFor(S)); }
   // Kayıttan dönüş, seviye değişimi, az hareket: hedefe doğrudan yerleş.
-  function settle(S) { show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (r?.lamp && !['rays', 'which'].includes(gate.task.kind)) { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.planks.length) rainbow(r.lamp); if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
+  function settle(S) { clearFlowers(); show(S); if (S.done) { view = viewTo = 1; return; } day(); place(...spotFor(S)); view = viewTo = 1; if (S.step === 'missed' || S.step === 'crossed') { const r = S.result; if (r?.lamp && !['rays', 'which'].includes(gate.task.kind)) { U.lampColor.value.set(...COL(r.lamp)); U.night.value = 1; if (gate.parts.planks.length) rainbow(r.lamp); if (gate.parts.owl && !r.ok && r.want === 'dark') { gate.parts.open.visible = true; gate.parts.shut.visible = false; } } } }
 
   // ---- görüş
   const boxes = new WeakMap(), heroArea = new Box3(), point = V();
@@ -491,7 +504,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     lift = l0; shift = s0; return out;
   }
   const api = {
-    lite, paused: false, travel, step, reveal, replay, back, settle, show, picks, rects, resize, place,
+    lite, bonus: 0, runLamp: 'yesil', paused: false, travel, step, reveal, replay, tapFlower, flowerSpots: () => flowers.filter((o) => !o.userData.tapped && o.userData.s > run.s).map((o) => ({ ...project(b.copy(o.position).add(d.set(0, 1.7, 0))), c: o.userData.c })), back, settle, show, picks, rects, resize, place,
     steer: (dx) => { run.target = clamp(run.target + dx, -2.3, 2.3); }, hop: () => { if (!leg || run.jumpTime) return false; run.jumpTime = flight; return true; },
     hero: () => heroBox(run.s, run.x), probe, contrast,
     // Denetim için: Pırıl'ı istenen taşa koyar ve o sıranın fenerini seçer.

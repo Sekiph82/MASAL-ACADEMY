@@ -4,7 +4,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, D = window.RENK_DRAW, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const params = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), KEY = 'renk-laboratuvari-v2', LITE = 'renk-laboratuvari-hafif';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
+  let bloom = 0, told = new Set(), open = null, openFor = '', asList = false, world = null, loading = false, sound = null, busy = false, gen = 0, muted = false, mapOpen = false, queued = false, saveTimer = 0, seeds = 0, lite = false, slow = { n: 0, t: 0 }, last = 0;
   try { lite = localStorage.getItem(LITE) === '1'; } catch { /* depolama kapalı olabilir */ }
   if (params.get('q')) lite = params.get('q') === 'lite';
   const el = (p, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; p.append(e); return e; };
@@ -183,7 +183,7 @@
     if (S.step === 'report' || S.step === 'round') {
       const r = S.report, b = body(), L = legal(), strict = R.level(S).strict, round = S.step === 'round';
       el(b, 'h2', '', t(round ? 'round.title' : S.done ? 'report.end' : 'report.title'));
-      el(b, 'p', '', round ? t('round.text', { first: r.clean, total: r.of, need: r.need }) : S.done ? t('report.party', { n: S.lanterns }) : strict ? t(S.mastered[R.level(S).id] ? 'report.master' : 'report.some', { first: r.first, total: r.total }) : t('report.taught.' + S.li));
+      el(b, 'p', '', round ? t('round.text', { first: r.clean, total: r.of, need: r.need }) : S.done ? t('report.party', { n: S.lanterns + bloom }) : strict ? t(S.mastered[R.level(S).id] ? 'report.master' : 'report.some', { first: r.first, total: r.total }) : t('report.taught.' + S.li));
       if (r.repair) el(b, 'p', 'note', t('report.repair.' + r.code)); const f = el(b, 'div', 'foot');
       const to = R.LEVELS.findIndex((l) => l.id === r.repair), name = to >= 0 && t('ui.repair', { name: t('level.' + to) });
       if (S.done) {
@@ -199,7 +199,7 @@
     queued = false; const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
     // Kısa ekranda yol ve kalas geçitlerinde düğmeler yan sütunda durur.
     document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'planks'].includes(S.tasks[S.ti].kind));
-    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run') : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
+    $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: uc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
     $('load').hidden = !loading || S.step !== 'intro';
@@ -212,7 +212,7 @@
   }
   // Şenlik için yakılan fenerler: her geçitte bir tane artar, sonda hepsi şenlikte asılır.
   function drawLanterns(S) {
-    const box = $('lanterns'), n = S.lanterns, tones = ['#ff5a4d', '#ffb13d', '#ffe95a', '#45d36f', '#4d7bff', '#b05cf5']; box.replaceChildren(); box.hidden = !n; if (!n) return;
+    const box = $('lanterns'), n = S.lanterns + bloom, tones = ['#ff5a4d', '#ffb13d', '#ffe95a', '#45d36f', '#4d7bff', '#b05cf5']; box.replaceChildren(); box.hidden = !n; if (!n) return;
     el(box, 'span', '', t('ui.lanterns', { n }));
     const row = el(box, 'span', 'dots'); for (let i = 0; i < Math.min(n, 16); i++) el(row, 'i').style.background = tones[i % 6];
   }
@@ -220,6 +220,15 @@
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
   // Hareket oynarken düğmeler gizlenir. Programla ilerletilirse sahne son duruma yerleşir.
   async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; refresh(); }
+
+  // ---- koşu çiçekleri: yalnız o anki fenerin ışığını yansıtan yanar; şenlik fenerine katılır, puan sayılmaz.
+  const runLamp = () => ['kirmizi', 'yesil', 'mavi'][(K.S.ti + K.S.li) % 3];
+  function pickFlower(x, y) {
+    const lamp = runLamp(), c = world.tapFlower(x, y, (s) => R.seen(s, lamp)); if (!c) return false;
+    const lit = R.seen(c, lamp); if (lit) { bloom++; world.bonus = bloom; drawLanterns(K.S); chime.ok(); } else chime.tap();
+    if (!told.has(lit)) { told.add(lit); say(t(lit ? 'flower.lit' : 'flower.dark', { Surface: uc(c), lamp: lc(lamp) })); }
+    return true;
+  }
 
   // ---- ses
   let ctx; const tone = (list) => { if (muted) return; try { ctx ||= new AudioContext(); const now = ctx.currentTime; list.forEach(([f, at, len, v]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, now + at); g.gain.exponentialRampToValueAtTime(v, now + at + .02); g.gain.exponentialRampToValueAtTime(.0001, now + at + len); o.connect(g).connect(ctx.destination); o.start(now + at); o.stop(now + at + len + .02); }); } catch { /* ses yoksa oyun sürer */ } };
@@ -243,7 +252,7 @@
     if (jumped) { sound?.jump(); act('hop', () => world.step(S).then(() => chime[S.result?.ok ? 'ok' : 'no']())); }
     else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
-    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => world.travel(S));
+    else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); return world.travel(S); });
     else { chime.tap(); world.show(S); refresh(); }
   });
   document.addEventListener('click', (e) => {
@@ -255,7 +264,7 @@
     if (b.id === 'list') { asList = !asList; open = null; refresh(); return; }
     if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
     if (b.dataset.gaAction?.startsWith('pick-')) open = null;
-    if (b.id === 'restart') { api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
+    if (b.id === 'restart') { bloom = 0; told = new Set(); if (world) world.bonus = 0; api.reset(1 + Math.floor(Math.random() * 1e6)); save(); return; }
     if (b.id === 'quality') { lite = !lite; mapOpen = false; try { localStorage.setItem(LITE, lite ? '1' : '0'); } catch { /* yok */ } open3d(); return; }
     if (b.dataset.gaAction) api.step(b.dataset.gaAction);
     if (b.id === 'listen') speak();
@@ -264,7 +273,7 @@
   let drag = null; const stage = $('world');
   stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, moved: 0 }; });
   addEventListener('pointermove', (e) => { if (!drag || busy !== 'run' || !world) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); world.steer(dx * 6.5 / innerWidth); });
-  addEventListener('pointerup', () => { if (drag && drag.moved < 12 && busy === 'run' && world?.hop()) sound?.jump(); drag = null; });
+  addEventListener('pointerup', (e) => { if (drag && drag.moved < 12 && busy === 'run' && world && !pickFlower(e.clientX, e.clientY) && world.hop()) sound?.jump(); drag = null; });
   addEventListener('keydown', (e) => { if (busy !== 'run' || !world) return; if (e.key === 'ArrowLeft') world.steer(-2.06); if (e.key === 'ArrowRight') world.steer(2.06); if (e.key === ' ' || e.key === 'ArrowUp') { if (world.hop()) sound?.jump(); e.preventDefault(); } });
   addEventListener('pointerdown', () => { if (sound && !sound.on) { sound.on = true; sound.unlock(); sound.start(); } }, { capture: true });
 
