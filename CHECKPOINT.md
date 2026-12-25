@@ -28,3 +28,4 @@
 - 2026-12-25: YAYINDA 14 oyun (sürüm 1d830a81; sahip onayladı): eklenenler G06-01-09, G06-01-13, G06-02-09, G06-03-03, G06-05-10. Canlı dosyalar depoyla aynı, beşi de canlı sayfadan hatasız açıldı. G06-01-17 canlıda 9d3742a sürümünde sabit (`yayin.mjs` içinde SABIT); düzeltmesi bitip incelenince sabit kaldırılacak.
 - Sırada: G06-02-22 on bölüm (sahip isteği, plan `games/grade-06/G06-02-22/design/ON_BOLUM_PLANI.md`), ajan yeri boşalınca başlar. G06-02-14 r5 incelemesi ve G06-01-17 düzeltmesi sürüyor.
 - G06-02-14 r5: 67,5 GEÇMEDİ (kritik yok, sınır 70). Sırada: beyaz ışık kazanımı (G6-FEN-21) için belirgin prizma, bağımsız ve transfer görevi; Pırıl'ı örten etiketler; tekrarlayan masa geçitleri. G06-02-22 on bölüm yapımı başladı.
+- G06-01-17: kalan bulguların düzeltmesi bitti (8c2520c, 137 test, e2e 12/12; eski kayıt sınandı). Bağımsız inceleme sırada; o geçmeden ve sahip onaylamadan canlıdaki 9d3742a değişmez. G06-02-14 tur 6 düzeltmesi başladı.
