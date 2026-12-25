@@ -68,7 +68,7 @@
     if (st.k === 'play' || st.k === 'say') return S.chosen;
     return null;
   }
-  const inMatch = () => !K.S.done && (step().k === 'play' || step().k === 'say');
+  const inMatch = () => !K.S.done && K.S.task.them !== undefined;
 
   // ---- salon: sabit katman bir kez çizilip kopyalanır (tablette akıcılık)
   function drawHall() {
@@ -103,7 +103,7 @@
   }
   function drawScore() {
     const s = view.s, w = Math.max(150, 215 * s), h = Math.max(36, 50 * s), y = 8, S = K.S;
-    const text = inMatch() ? t('score', { a: S.score }) : t('scorePractice');
+    const text = inMatch() ? t('score', { a: S.score, b: S.task.them }) : t('scorePractice');
     g.font = `700 ${Math.max(14, 21 * s)}px Masal, system-ui`;
     const wide = Math.max(w, g.measureText(text).width + 28), cx = view.w - wide / 2 - 10;
     g.fillStyle = '#123236'; g.strokeStyle = '#6b4423'; g.lineWidth = 5 * s;
@@ -473,6 +473,19 @@
     }
   }
 
+  // Sayfanın tüketmediği bir parmak sürüklemesini Chrome "fırlatma" sayar ve sonraki ilk dokunuşu onu durdurmaya
+  // harcar (click gelmez). touch-action:none bunu önlemez: hareket her yüzeyde tüketilir, gerçekten kayan kutular hariç.
+  const scrolls = (el) => {
+    for (let n = el instanceof Element ? el : null; n && n !== document.body; n = n.parentElement) {
+      const css = getComputedStyle(n);
+      if ((n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(css.overflowY)) || (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(css.overflowX))) return true;
+    }
+    return false;
+  };
+  let native = false;
+  document.addEventListener('touchstart', (e) => { native = scrolls(e.target); }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => { if (!native && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+
   // ---- sürükle-bırak (kart ya da oyuncu → hedef); dokunmak da aynı işi yapar
   let lift = null, swallow = false;
   function draggable(b, target) { b.classList.add('drag'); b.dataset.target = target; }
@@ -531,6 +544,8 @@
     if (st.k === 'compare') return t(st.mean ? 'goal.compareMean' : st.scaled ? 'goal.compareScaled' : 'goal.compare');
     if (st.k === 'table') return t(`goal.table.${st.mode}`, { N: S.task.base });
     if (st.k === 'pages') return t(st.target ? 'goal.rebuild' : 'goal.pages', { name: nameOf(st.p[0]), N: st.target });
+    if (st.review) return t(`goal.review.${st.k}`);
+    if (st.k === 'choose' && S.task.team > 1) return t('goal.line2', { i: S.team.length + 1 });
     if (st.k === 'line' || st.k === 'choose') return t('goal.line');
     if (st.k === 'play') return t('goal.play', { name: nameOf(S.chosen), i: Math.min(S.shotsDone + 1, st.n), n: st.n });
     return t(`goal.${st.k}`, { name, n: S.task.best ? R.row(S, S.task.best)?.shots?.length : 0 });
@@ -582,8 +597,10 @@
     if (mode === 'at') el(head, 'th', t('th.shots'));
     el(head, 'th', mode === 'at' ? t('th.of', { n: S.task.base }) : t(mode === 'mean' ? 'th.mean' : 'th.hits'));
     for (const r of S.task.rows) {
-      const tr = el(table, 'tr');
-      who(el(tr, 'td'), r.p);
+      const tr = el(table, 'tr', '', r.p === S.task.tired ? 'tired' : '');
+      const line = who(el(tr, 'td'), r.p);
+      if (r.p === S.task.tired) el(line, 'span', t('tired'), 'tag');
+      else if (S.team.includes(r.p) && st.k === 'choose') el(line, 'span', t('picked'), 'tag');
       if (mode === 'mean') el(el(tr, 'td'), 'span', r.series.join(' · '), 'serieslist');
       else cells(el(tr, 'td'), r.shots, 0, 'small');
       if (mode === 'at') el(tr, 'td', String(r.shots.length));
@@ -591,8 +608,8 @@
       if (st.k === 'table' && !S.waitGo) entry(td, r.p); else td.textContent = boardValue(S, r);
     }
   }
-  function proofVars(S) {
-    const r = R.row(S, S.chosen), name = nameOf(S.chosen);
+  function proofVars(S, id = S.chosen) {
+    const r = R.row(S, id), name = nameOf(id);
     if (r.series) return { name, v: fmt(R.meanOf(r)), total: r.series.reduce((a, b) => a + b, 0), peak: Math.max(...r.series) };
     const mark = (v) => t(v ? 'mark.hit' : 'mark.miss');
     return { name, h: R.hits(r), n: r.shots.length, N: S.task.base, v: S.task.base ? R.hits(r) * S.task.base / r.shots.length : R.hits(r), first: mark(r.shots[0]), last: mark(r.shots[r.shots.length - 1]) };
@@ -613,7 +630,8 @@
       const r = R.row(S, S.chosen), c = card(t('playTitle', { name: nameOf(S.chosen) }), 'playcard');
       if (r.series) el(c, 'div', t('playSeries', { list: r.series.join(' · ') }), 'note');
       else cells(el(c, 'div', '', 'line'), r.shots, 0, r.shots.length > 12 ? 'small' : '');
-      el(c, 'p', t(S.guard ? 'playGuarded' : 'playNote'), 'note');
+      if (S.task.team > 1) el(c, 'p', t('playTurns', { list: S.team.map(nameOf).join(' → ') }), 'note');
+      el(c, 'p', t(S.guard ? 'playGuarded' : 'playNote', { name: nameOf(S.chosen) }), 'note');
       if (!S.waitGo) {
         powerStrip();
         if (S.shotsDone === 0 && legal.has('swap')) btn(controls, 'swap', t('swap'), 'big');
@@ -672,7 +690,7 @@
       const c = card(t('matchTitle')), w = el(c, 'div', '', 'work');
       matchBoard(el(w, 'div'), S, st);
       if (st.k === 'table') { if (!S.waitGo) keypad(w); }
-      else for (const r of rows) lineButton(controls, `line-${r.p}`, r.p);
+      else for (const r of rows) if (legal.has(`line-${r.p}`)) lineButton(controls, `line-${r.p}`, r.p);
     } else if (st.k === 'table' || st.k === 'audit') {
       const c = card(t(st.k === 'audit' ? 'auditTitle' : 'matchTitle')), w = el(c, 'div', '', 'work');
       lastTable(el(w, 'div'), st);
@@ -682,18 +700,21 @@
       lastTable(el(c, 'div'), st);
       for (const r of rows) lineButton(controls, `line-${r.p}`, r.p);
     } else if (st.k === 'proof') {
-      const c = card(t('proofTitle', { name: nameOf(S.chosen) })), w = el(c, 'div', '', 'work');
-      spiker(w, 'think', t('ask'));
-      const list = el(w, 'div', '', 'hand'), v = proofVars(S), mode = S.task.steps[0].mode;
+      const team = S.team.length > 1 ? S.team : [S.chosen];
+      const c = card(t(team.length > 1 ? 'proofTitle2' : 'proofTitle', { name: team.map(nameOf).join(' ve ') })), w = el(c, 'div', '', 'work');
+      spiker(w, 'think', t(st.review ? 'askCoach' : 'ask'));
+      const list = el(w, 'div', '', 'hand'), mode = S.task.steps[0].mode;
+      // bütün kartların başlığı aynı: karar başlıktan değil içerikten verilir
       for (const k of S.task.proofs) {
         const key = k === 'rate' && (mode === 'count' || mode === 'mean') ? `rate_${mode}` : k;
-        answerCard(list, `proof-${k}`, t(`proof.${key}.head`), t(`proof.${key}.body`, v));
+        answerCard(list, `proof-${k}`, t('proofHead'), team.map((id) => t(`proof.${key}.body`, proofVars(S, id))).join(' · '));
       }
     } else if (st.k === 'limit') {
       const best = R.row(S, S.task.best), c = card(t(S.task.kind === 'field' ? 'fieldLimitTitle' : 'limitTitle', { name: nameOf(S.task.best) })), w = el(c, 'div', '', 'work');
       spiker(w, 'think', t('askLimit'));
-      const list = el(w, 'div', '', 'hand');
-      for (const k of S.task.limits) answerCard(list, `limit-${k}`, t(`limit.${k}.head`), t(`limit.${k}.body`, { n: best.shots.length }));
+      const list = el(w, 'div', '', 'hand'), field = S.task.kind === 'field' ? '.field' : '';
+      const vars = { n: best.shots.length, h: R.hits(best), x: best.shots.length - R.hits(best) };
+      for (const k of S.task.limits) answerCard(list, `limit-${k}`, t('limitHead'), t(`claim.${k}${field}`, vars));
     } else if (st.k === 'say') {
       const m = S.match, c = card(t('spikerName'));
       const again = el(c, 'div', '', 'again');

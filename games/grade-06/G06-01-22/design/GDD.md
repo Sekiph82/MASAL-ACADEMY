@@ -20,7 +20,10 @@ Döngü: at → kaydet → düzenle/eşitle → karşılaştır → karar ver ve
 - **Dürüstlük:** hiçbir atış sonucu ya da "eski kayıt" sonradan uydurulmaz. Eski kayıtlar görev kurulurken sabitlenir ve atıştan önce ekrandadır (kesik çerçeve); çocuğun atışı neyse o yazılır. L03'te ortalama her sonuçta tam ya da buçuk çıksın diye canlı seriden önce tek eski seri vardır.
 - **Atış beceridir:** açı (5 kademe) ve güç (9 kademe) birlikte; her oyuncunun el titremesi farklıdır (tohumlu sapma, nişanda yelpaze olarak görünür). Aynı açı ve güç hep aynı sonucu vermez. Yalnız geri-aşağı çekiş atar; düğmeyle atış aynı benzetimi ve aynı titremeyi kullanır.
 - **Sonuç sonda:** top havadayken kart, yazı, tik yok ve düğmeler kilitli; uçuş, file, yere sekme ve takım tepkisinden sonra pano güncellenir.
-- **Maç atışı:** nişanı çocuk alır (beceri), sapmayı oyuncunun el titremesi belirler (şans, kayda bağlı). Sonuç benzetimden gelir. Son bölümde atışın ardından "defter böyle sürerse aynı atış 20 kez" (kayıttan yerine koyarak 20 çekiliş, tahmin diye işaretli) gösterilir: tek atış kanıt değildir.
+- **Maç atışı:** nişanı çocuk alır. Sepet olasılığı = kayıttaki oran × nişan niteliği (rahat açı ve güçte 1, saptıkça düşer; hiçbir ayar kaydın üstüne çıkmaz; savunma dipteyse ×0,7). Sonuca uyan uçuş el titremesiyle çizilir. "Defter böyle sürerse" tekrarı aynı olasılıkla 20 kez çekilir.
+- **Maç durumları:** L01 farkı kapat (rakip 3, 3 atış) · L02 iki atıcı seç, sırayla atar (rakip 4) · L03 en iyi atıcı yorgun, yerine seç (rakip 3) · L04 uzatma (rakip 2, 2 atış) ve son saniye (20–21, tek atış). Kazanma, beraberlik ya da "bir dahaki maça" vardır; bölüm kaybedilmez. Doğru karar + kaçan atış ustalığı bozmaz.
+- **Antrenörün sorusu:** kanıt ya da seçim tutmadıysa maç sonunda doğru kart (gerekirse doğru oyuncu) yeniden istenir.
+- **Kayıt cümleleri:** bir doğru (dört cümleden biri) ve iki yanlış cümle; doğru cevap hep aynı tür cümle değildir.
 - **Az veri:** karardan sonra kayıt notu adımı; kısa kaydın yön gösterdiği ama kesinlik vermediği söyletilir (MAT.6.5.2).
 - Süre baskısı, can, puan serisi yok.
 - Seçmeli adımda yanlışta neden söylenir ve görev yeni kayıtlarla yeniden kurulur; yanlış defter işareti aynı atışı yeniden gösterir.

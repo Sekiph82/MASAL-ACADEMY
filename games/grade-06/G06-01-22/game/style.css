@@ -170,3 +170,5 @@ dialog button { display: block; width: 100%; margin: 8px 0; }
 .serieslist { font-weight: 700; white-space: nowrap; }
 .playcard { max-width: 300px; }
 .playcard .note { max-width: 270px; }
+tr.tired { opacity: .5; }
+.tag { font-size: 14px; font-weight: 700; color: var(--teal); white-space: nowrap; }

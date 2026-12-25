@@ -221,10 +221,12 @@ describe(`${ID} kuralları`, () => {
       const S = goTo(seed, li);
       playUntil(S, (s) => s.ti === 2 && R.step(s).k === 'play');
       expect(S.task.steps.some((x: any) => x.k === 'play'), `L0${li + 1}`).toBe(true);
-      expect(S.chosen).toBe(S.task.best);
+      expect(R.topOf(S.task, S.task.team)).toContain(S.chosen);
+      const before = S.score;
+      for (let k = 0; k < 9 && S.aim !== pl(S.chosen).best; k++) act(S, `aim-${pl(S.chosen).best}`);
       act(S, `pull-${pl(S.chosen).mid}`);
       expect(R.simulate(S.lastShot.p, S.lastShot.aim, S.lastShot.pull, S.lastShot.dev).made).toBe(S.lastShot.made);
-      expect(S.score).toBe(S.lastShot.made ? 2 : 0);
+      expect(S.score - before).toBe(S.lastShot.made ? 2 : 0);
     }
   });
 
@@ -247,6 +249,7 @@ describe(`${ID} kuralları`, () => {
     act(S, 'proof-rate');
     expect(S.guard).toBe(false);
     expect(R.spreadOf(S, best)[0]).toBeLessThan(wide / 2);
+    act(S, `aim-${pl(best).best}`);
     act(S, `pull-${pl(best).mid}`);
     expect(R.actions(S).some((a: any) => a.id === 'swap')).toBe(false);
     playUntil(S, (s) => s.completed[`${ID}-L01`]);
@@ -280,15 +283,116 @@ describe(`${ID} kuralları`, () => {
     }
   });
 
-  it('az veride "kesin" diyen E_SMALL_SURE, "hiçbir şey söylemez" diyen E_SMALL_NONE', () => {
-    for (const [choice, code] of [['sure', 'E_SMALL_SURE'], ['none', 'E_SMALL_NONE']]) {
-      const S = goTo(3, 3);
-      playUntil(S, (s) => R.step(s).k === 'limit');
-      S.events = [];
-      act(S, `limit-${choice}`);
-      expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(code);
+  it('kayıt nişandan ağır basar: iyi nişan kayda yakın, kötü nişan altında, hiçbir ayar üstünde değil', () => {
+    const N = 400;
+    for (const id of R.IDS) for (const strength of [0.375, 0.6, 0.875]) {
+      const S = goTo(3, 0);
+      playUntil(S, (s) => R.step(s).k === 'play');
+      S.chosen = id; S.team = [id];
+      S.task.rows = [{ p: id, shots: Array.from({ length: 40 }, (_, i) => (i < strength * 40 ? 1 : 0)) }];
+      const rateOf = (aim: number, pull: number) => {
+        let made = 0;
+        for (let i = 0; i < N; i++) {
+          const T = JSON.parse(JSON.stringify(S));
+          T.rs = i * 7919 + 17; T.aim = aim; R.apply(T, { id: `pull-${pull}` });
+          if (T.lastShot.made) made++;
+        }
+        return made / N;
+      };
+      const best = pl(id).best, mid = pl(id).mid, label = `${id} ${strength}`;
+      const good = rateOf(best, mid);
+      expect(Math.abs(good - strength), `${label} iyi nişan ${good}`).toBeLessThan(0.08);
+      for (const [aim, pull] of [[best, mid - 1], [best, mid + 1], [best - 1, mid], [best + 1, mid]]) {
+        const v = rateOf(aim, pull);
+        expect(v, `${label} ${aim}/${pull} ${v}`).toBeLessThan(good - 0.02);
+      }
+      for (const [aim, pull] of [[best, mid - 3], [best, mid + 3], [1, 1], [5, 9]]) if (pull >= 1 && pull <= 9) expect(rateOf(aim, pull), `${label} ${aim}/${pull}`).toBeLessThan(Math.max(0.05, good * 0.4));
     }
+  }, 180_000);
+
+  it('"defter böyle sürerse" tekrarı maçtaki atışın olasılığıyla çekilir', () => {
+    let sumAgain = 0, sumChance = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const S = goTo(seed, 3);
+      playUntil(S, (s) => R.step(s).k === 'say');
+      expect(S.match.chance).toBe(R.chanceOf(S, S.match.p, S.lastShot.aim, S.lastShot.pull));
+      sumAgain += hits(S.match.again) / 20; sumChance += S.match.chance;
+    }
+    expect(Math.abs(sumAgain - sumChance) / 200).toBeLessThan(0.02);
   });
+
+  it('maç durumu: iki atıcı seçilir ve sırayla atar; yorulan oyuncu seçilemez; kaçırsa da bölüm biter', () => {
+    const two = goTo(4, 1);
+    playUntil(two, (s) => s.task.kind === 'match2' && R.step(s).k === 'choose');
+    act(two, `line-${R.topOf(two.task, 2)[0]}`);
+    expect(R.step(two).k).toBe('choose');
+    act(two, `line-${R.topOf(two.task, 2)[1]}`);
+    act(two, 'proof-rate');
+    const shooters: string[] = [];
+    for (let i = 0; i < 4; i++) { shooters.push(two.chosen); act(two, 'pull-1'); }
+    expect(shooters).toEqual([two.team[0], two.team[1], two.team[0], two.team[1]]);
+    expect(two.feedback.key).toBe('fb.lose.good');
+    act(two, 'go');
+    expect(two.li).toBe(2);
+    const rest = goTo(4, 2);
+    playUntil(rest, (s) => s.task.kind === 'match3' && R.step(s).k === 'choose');
+    const top = [...rest.task.rows].sort((a: any, b: any) => R.meanOf(b) - R.meanOf(a))[0].p;
+    expect(rest.task.tired).toBe(top);
+    expect(R.actions(rest).map((a: any) => a.id)).not.toContain(`line-${top}`);
+    expect(R.actions(rest).filter((a: any) => a.id.startsWith('line-'))).toHaveLength(3);
+    const last = goTo(4, 3);
+    playUntil(last, (s) => s.task.kind === 'lastBuild' && R.step(s).k === 'play');
+    expect([last.score, last.task.them]).toEqual([20, 21]);
+  });
+
+  it('yanlış kanıt kabul edilmiş gibi kalmaz: maç sonunda antrenör doğrusunu ister', () => {
+    const S = goTo(3, 0);
+    playUntil(S, (s) => R.step(s).k === 'proof');
+    act(S, 'proof-last');
+    expect(S.guard).toBe(true);
+    for (let i = 0; i < 3; i++) act(S, 'pull-1');
+    expect(S.waitGo).toBe(false);
+    expect(R.step(S)).toMatchObject({ k: 'proof', review: true });
+    act(S, 'proof-first');
+    expect(R.step(S).k).toBe('proof');
+    act(S, 'proof-rate');
+    expect(S.waitGo).toBe(true);
+    expect(S.feedback.key).toBe('fb.coach');
+  });
+
+  it('kayıt cümleleri: doğru olan her seferinde başka; yanlışı seçmek E_SMALL_*', () => {
+    const truths = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const S = goTo(seed, 3);
+      playUntil(S, (s) => R.step(s).k === 'limit');
+      expect(S.task.limits.filter((k: string) => k[0] === 't')).toHaveLength(1);
+      truths.add([...R.goodActions(S)][0] as string);
+      const bad = S.task.limits.find((k: string) => k[0] === 'f');
+      S.events = [];
+      act(S, `limit-${bad}`);
+      expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(['f1', 'f3'].includes(bad) ? 'E_SMALL_SURE' : 'E_SMALL_NONE');
+    }
+    expect(truths.size).toBe(4);
+  });
+
+  it('tekrar çocuğun kendi attığı kaydı silmez; iletiler yalnız ekrandaki oyuncuları anar', () => {
+    const names = new Set([...R.IDS, 'kumlu', 'killi'].map((id: string) => R.nameOf(id)));
+    let retries = 0;
+    for (let seed = 1; seed <= 250; seed++) {
+      const t = tools(seed * 13), S = fresh(seed);
+      for (let n = 0; n < 1500 && !S.done; n++) {
+        const mine = S.task.rows.filter((r: any) => r.live).map((r: any) => JSON.stringify(r));
+        const task = `${S.li}-${S.ti}`, variant = S.variant;
+        const a = n % 4 ? good(S) : t.pick(R.actions(S).filter((x: any) => x.id !== 'listen' && x.id !== 'hint'));
+        R.apply(S, a);
+        if (`${S.li}-${S.ti}` !== task) continue;
+        if (S.variant !== variant) { retries++; const now = S.task.rows.map((r: any) => JSON.stringify(r)); for (const row of mine) expect(now, `tohum ${seed} ${S.task.kind}`).toContain(row); }
+        const here = new Set(S.task.rows.map((r: any) => R.nameOf(r.p)));
+        for (const v of Object.values(S.feedback.vars || {})) for (const part of String(v).split(' ve ')) if (names.has(part)) expect(here, `tohum ${seed} ${S.feedback.key} ${part}`).toContain(part);
+      }
+    }
+    expect(retries).toBeGreaterThan(100);
+  }, 60_000);
 
   it('yeni bağlam görevi ipucusuzdur', () => {
     const S = goTo(2, 3);
