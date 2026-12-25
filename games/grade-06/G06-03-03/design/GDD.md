@@ -19,32 +19,9 @@ Hedef sözcük rotayı belirler: altı sözcükten yalnız biri yenir, ötekiler
 ## Zaman
 **Kıtır durunca zaman da durur** (lekeler, birikintiler, her şey). Yavaş okuyan hiçbir şey kaybetmez. Fenerin süresi yoktur. Kaynaktaki bitmeyen yürüyüş ve süreli güç bu yüzden değişti.
 
-## Salonlar (21 salon, plan: `YIRMI_BIR_BOLUM_PLANI.md`)
-Sıra: L01, L02, L06, L07, L03, L08, L09, L04, L10, L05, L11, L12, L13 – L21. Kimlik sıradan ayrıdır; L01–L05 eski anlamını korur.
+## Salonlar (21 salon)
 
-| Salon | Ne yapılır (cevap her zaman labirentte bir iştir) |
-|---|---|
-| L01 Okuma masası, L02 Uyanan lekeler | eş anlamlıyı ye |
-| L06 Yanlış yama | anlamı bozan yamayı sök, boşluğa koruyanı taşı |
-| L07 Çift avı | bir sözcüğü ağzına al, eşinin yanına götür |
-| L03 Zıtlık feneri, L08 Dost treni | zıddını taşıyan dostu yakala (trende yakalanan peşine takılır) |
-| L09 Üç kapı | çifti EŞ / ZIT / YALNIZ İLGİLİ kapısından geçir |
-| L04 Gece nöbeti, L12 Karanlık raflar | eş ve zıt karışık; L12'de sözcük yalnız lambanın yanında okunur |
-| L10 İkiz cümleler | aynı sözcüğün iki cümlesine ayrı karşılık taşı |
-| L05 İki anlamlı kapı | cümleye göre anlam |
-| L11 Şaşkın Baykuş | Baykuş'un yanlış sözcüğünü düzelt |
-| L13 Yırtık sayfa | boşluğa sözcük taşı |
-| L14 Yazarın defteri | metinde eş anlamlı iki sözcüğü bul, birbirine götür |
-| L15 Düzeltme gecesi | bozan sözcüğü bul, onu ele veren kanıt sözünü göster, doğrusunu getir |
-| L16 Mektup yolu | üç işaretli sözcüğün eşlerini istediğin sırayla topla |
-| L17 Büyük Hokka (final) | karışık; her doğru koca hokkayı küçültür |
-| L18 Onarım atölyesi | çocuğun kendi yanlış yaptığı işler |
-| L19 Gündüz masası, L20 Bir hafta sonra | düz sınav sayfası (özgün sorular), labirent yok |
-| L21 MEB masası | test MEB'in sayfasında açılır; oyunda yalnız numara ve A–D işaretlenir |
-
-Her salonun kendi resimli kural kartı ve örneği, her yanlışın nedeni söyleyen (cevabı söylemeyen) notu vardır. Görev havuzu `gorevler.json` (189 görev, 165'i sayılan); `design/uret.mjs` oyuna çevirir. Görülmeyen görev önce gelir; havuz bitmeden tekrar yoktur. Gruplar (eş, zıt, iki anlam, metin) 3/3 ön denemeyle atlanabilir. Üç başarısız bitirişte yol açılır, yıldız verilmez. L17 sonrası "Kütüphane kurtuldu!": yıldızsız salonlar, görülmeyen cümleler, sınav masası. Altı labirent haritası; komşu salonlar aynı haritayı kullanmaz. Eski kayıt kimlikle taşınır.
-
-**L21 sınırı:** MEB soru metni, görseli ve seçenekleri oyunda ve depoda yoktur. Cevaplar proje tarafından çözüldü (`teacherCheck`), resmi anahtar değildir. Site kabuğundaki iframe `allow-popups` vermediği için yeni sekme bağlantısı orada açılmayabilir; adres ekrana da yazılır.
+Her salonda çocuğun eliyle yaptığı iş: `SALON_ISLERI.md`. Sıra ve görev planı: `YIRMI_BIR_BOLUM_PLANI.md`.
 
 ## Yanlışlar ve dünyanın gösterdiği
 | Kod | Yanlış | Dünya | Söz |
@@ -81,10 +58,3 @@ Parmak kaydırma (raflar üstünde her yer), dört büyük ok + ortada Dur/Isır
 ## Henüz olmayan
 Öğretmen onayı (işaretli görevler ve MEB cevapları dahil), gerçek SM-X810 ve öğrenci denemesi, yöntemi kendi sözüyle açıklama adımı.
 
-## Birbirine benzeyen salonlar: sonraki tur planı (henüz yapılmadı)
-- L02 (eş, ısır): L01'den ayrılsın diye “sözlük rafı”: ısırılan eş, iki cümleden hangisine uyuyorsa o rafa taşınır.
-- L05 İki anlam: cevap ısırılmadan önce cümlenin anlam resmi seçilir (ağır yük / ağır adım), sonra eş ya da zıt aranır.
-- L18 Onarım: yalnız çocuğun yanlış yaptığı çift yan yana gelir; “hangisi hangi cümleye?” eşleştirmesi.
-- L04 Karışık: her görevde önce EŞ/ZIT kapısı çocuk tarafından seçilir (cümledeki ipucuna göre).
-- L12 Karanlık: fenerle ipucu sözcüğü toplanır; ipucu + cevap ikilisi istenir.
-- L17 Hokka (final): önceki mekanikler sırayla tek mektupta (kanıt, yineleme, boşluk).

@@ -29,7 +29,7 @@
   const L = (no, phase, mech, group, o) => ({ id: id(no), key: 'L' + String(no).padStart(2, '0'), no, phase, mech, group, n: 3, words: 5, blots: 3, help: 0, intro: 1, map: 0, ...o });
   const LEVELS = [
     L(1, 'model', 'ye', 'es', { words: 4, blots: 0, help: 2, intro: 2, map: 0 }),
-    L(2, 'guided', 'sirala', 'es', { blots: 2, help: 2, intro: 2, map: 1 }),
+    L(2, 'guided', 'sirala', 'es', { n: 2, blots: 2, help: 2, intro: 2, map: 1 }),
     L(6, 'diagnostic', 'yama', 'es', { blots: 2, map: 3 }),
     L(7, 'independent', 'cift', 'es', { n: 4, blots: 3, map: 4 }),
     L(3, 'model', 'fener', 'zit', { help: 1, intro: 2, map: 2 }),
