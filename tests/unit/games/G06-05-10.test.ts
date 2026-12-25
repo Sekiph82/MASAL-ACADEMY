@@ -143,7 +143,7 @@ describe('Coğrafya Kâşifi: işler (5.–12. bölüm)', () => {
   });
   it('görülen her metin vardır; yer adları numaraya çevrilir', () => {
     const need = (k: string, pins: string[]) => { expect(tr[k], k).toBeTruthy(); for (const v of tr[k].match(/\{(\w+)\}/g) ?? []) if (!['{n}', '{m}', '{s}', '{a}', '{b}', '{name}'].includes(v)) expect(pins, k + v).toContain(v.slice(1, -1)); };
-    for (const j of JOBS) { const k = 'j.' + j.id; need(k + '.ask', j.pins); need('j.how.' + j.job, j.pins); need('j.hint.' + j.job, j.pins); need('j.real.' + j.job, j.pins);
+    for (const j of JOBS) { const k = 'j.' + j.id; need(k + '.ask', j.pins); need('j.how.' + j.job, j.pins); need('j.hint.' + j.job, j.pins);
       if (j.job !== 'defter') need(k + '.ok', j.pins); else { need(k + '.ok', j.pins); for (const c of j.tok) { need(`${k}.${c}`, j.pins); need(`${k}.why.${c}`, j.pins); expect(j.pins).toContain(j.about[c]); } continue; }
       if (j.job === 'rota' || j.job === 'akarsu') need(k + '.no', j.pins);
       for (const tok of j.tok) { need('j.tok.' + tok, j.pins);
@@ -172,5 +172,17 @@ describe('Coğrafya Kâşifi: işler (5.–12. bölüm)', () => {
 describe('Coğrafya Kâşifi: yeniden oynayış', () => {
   it('bağımsız iş bölümü yeniden açılınca daha önce sorulmamış iki görev gelir', () => {
     for (let li = 6; li < R.LEVELS.length; li++) { const S = fresh(5); S.unlocked = li; R.jumpTo(S, li); const first = [...S.q]; R.jumpTo(S, li); expect(S.q.filter((id: string) => !first.includes(id)), R.LEVELS[li].id).toHaveLength(2); expect(S.q).toHaveLength(first.length); }
+  });
+});
+
+describe('Coğrafya Kâşifi: Türkiye örnekleri', () => {
+  it('örnek yalnız kendi görevine aittir: iş türüne bağlı ya da iki görevde ortak örnek yoktur', () => {
+    const own = Object.keys(tr).filter((k) => /^j\..*real/.test(k));
+    for (const k of own) expect(JOBS.some((j) => k === `j.${j.id}.real`), k).toBe(true);
+    expect(new Set(own.map((k) => tr[k])).size).toBe(own.length);
+    // görevin konusu örnekte geçer
+    const must: Record<string, RegExp> = { r1: /Vadisi/, r5: /kıyı/, a4: /delta/, n2: /yoğun/, n7: /seyrek/, k4: /kayak/, k5: /fındık/, u4: /Tünel/, u7: /teleferik/, e1: /Baraj/, e4: /Tünel/ };
+    expect(own.map((k) => k.split('.')[1]).sort()).toEqual(Object.keys(must).sort());
+    for (const [id, re] of Object.entries(must)) expect(tr[`j.${id}.real`], id).toMatch(re);
   });
 });

@@ -104,7 +104,7 @@ function jobCard(card) {
   const S = K.S, q = R.cur(S), good = !S.err; card.className = 'land job ' + (good ? 'good' : 'bad');
   el(card, 'h2', '', good ? t('fb.jobGood') : t('fb.jobBad')).dataset.gaConfirmed = 'check';
   el(card, 'p', '', good ? t(`j.${q.id}.ok`, vars()) : reason());
-  if (good && S.qi === 0) { const r = el(card, 'p', 'real'); el(r, 'b', '', t('ui.real')); r.append(' ' + t('j.real.' + q.job)); }
+  const real = `j.${q.id}.real`; if (good && t(real) !== real) { const r = el(card, 'p', 'real'); el(r, 'b', '', t('ui.real')); r.append(' ' + t(real)); }
   const c = el(card, 'canvas');
   if (S.why?.kind === 'seg') { const [ax, az] = L.at(S.w, S.why.a), [bx, bz] = L.at(S.w, S.why.b); paintSection(...ready(c), S.w, null, { data: Array.from({ length: 91 }, (_, i) => L.height(S.w, ax + (bx - ax) * i / 90, az + (bz - az) * i / 90)) }); }
   else drawSection(c, S.w, S.landed, true);

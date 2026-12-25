@@ -4,12 +4,17 @@ Ajan genel bilgiyle yazdı; aşağıdaki kaynaklardan **tek tek açılıp denetl
 
 | Metin anahtarı | İddia | Denetlenecek kaynak |
 |---|---|---|
-| j.real.rota | Gülek Boğazı, İç Anadolu’yu Akdeniz’e bağlayan yol ve demir yolu geçididir | TDV İslâm Ansiklopedisi “Gülek Boğazı”; MEB atlası. Demir yolunun boğazdan mı yakındaki tünellerden mi geçtiği özellikle denetlenmeli |
-| j.real.onar | Konya Ovası içeride; Çukurova Seyhan–Ceyhan delta ovası | MEB atlası, HGM fiziki harita |
-| j.real.defter | Taşeli Platosu yüksek, engebeli, seyrek nüfuslu | MEB coğrafya kaynakları, TÜİK ADNKS |
-| j.real.akarsu | Kızılırmak Bafra’da delta oluşturur | MEB atlası |
-| j.real.nufus | Kıyı ovaları yoğun; Hakkâri gibi dağlık yerler seyrek | TÜİK nüfus yoğunluğu |
-| j.real.koyk | Rize–Trabzon’da dağınık yamaç yerleşmesi | MEB coğrafya kaynakları |
-| j.real.uyum | Doğu Karadeniz’in dik yamaçlarında çay bahçeleri basamaklıdır | MEB coğrafya kaynakları, ÇAYKUR |
-| j.real.etki | Atatürk Barajı suyu Şanlıurfa tünelleriyle tarıma ulaşır | DSİ, GAP İdaresi |
+| j.r1.real | Mut ile Silifke arasındaki yol, Göksu Vadisi’ni izler. | KGM yol haritası, MEB atlası |
+| j.r5.real | Karadeniz Sahil Yolu, dağlar ile deniz arasındaki kıyı şeridini izler. | KGM |
+| j.a4.real | Kızılırmak, Bafra’da denize ulaşırken taşıdığı toprağı biriktirip delta oluşturmuştur. | MEB atlası |
+| j.n2.real | Çukurova, nüfusun yoğun olduğu delta ovalarındandır. | TÜİK ADNKS |
+| j.n7.real | Dağlık Hakkâri’de nüfus seyrektir. | TÜİK nüfus yoğunluğu |
+| j.k4.real | Erzurum’daki Palandöken Dağı, bilinen kayak merkezlerindendir. | Kültür ve Turizm Bakanlığı |
+| j.k5.real | Ordu ve Giresun’da fındık bahçelerinin çoğu yamaçlardadır. | TMO / il tarım müdürlükleri |
+| j.u4.real | Ovit Tüneli, Rize ile Erzurum arasındaki yolda yüksek dağı alttan geçer. | KGM |
+| j.u7.real | Bursa’da teleferikle Uludağ’a çıkılır. | Bursa Büyükşehir Belediyesi |
+| j.e1.real | Fırat üzerindeki Atatürk Barajı’nın arkasında büyük bir baraj gölü oluşmuştur. | DSİ |
+| j.e4.real | Zigana Tüneli, Trabzon ile Gümüşhane arasında dağ geçişini kolaylaştırır. | KGM |
 | real.* (1–4. bölümler) | tr.json içindeki örnekler | aynı kaynaklar |
+
+Örneği olmayan görevde sonuç kartında örnek gösterilmez.
