@@ -181,6 +181,7 @@ describe('Coğrafya Kâşifi: işler (5.–12. bölüm)', () => {
   it('yoldayken yol döşenmez ve denetlenmez', () => {
     const S = fresh(4); S.unlocked = 4; R.jumpTo(S, 4); act(S, 'start'); const q = R.cur(S), i = S.sites.findIndex((p: string) => !q.ends.includes(p)); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(true);
     act(S, 'fly-' + (i + 1)); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(false); act(S, 'arrive'); expect(R.actions(S).some((x: any) => x.id === 'check')).toBe(true);
+    const j = S.sites.findIndex((p: string, k: number) => k !== i && !q.ends.includes(p)); act(S, 'fly-' + (j + 1)); act(S, 'fly-' + (i + 1)); expect(R.arrived(S), 'eski varış sayılmaz').toBe(false);
   });
   it('defter: cümle tek başına yetmez, ölçülen kanıt da seçilir; yanlış kanıt yeni sayfa getirir ve az önceki görev hemen dönmez', () => {
     const S = fresh(6); S.unlocked = 6; R.jumpTo(S, 6); act(S, 'start'); const q = R.cur(S), seen: string[] = [];

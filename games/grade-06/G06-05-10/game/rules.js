@@ -201,7 +201,7 @@
     if (S.step === 'landed') { const keep = S.demoQ; S.demo = false; S.q = keep; S.qi = 0; S.built = S.built.filter((b) => !b.demo); setTask(S); S.step = 'intro'; S.demoSeen = true; S.caption = null; return; }
     const t = cur(S), id = jobGood(S, t); if (id === 'arrive') return;
     S.caption = { id, tok: id.startsWith('tok-') ? S.toks[Number(id.slice(4)) - 1] : S.held, at: id.startsWith('fly-') ? S.sites[Number(id.slice(4)) - 1] : S.at };
-    if (id.startsWith('fly-')) S.at = S.sites[Number(id.slice(4)) - 1]; else jobApply(S, id, t, level(S));
+    if (id.startsWith('fly-')) { const to = S.sites[Number(id.slice(4)) - 1]; if (to !== S.at) S.there = null; S.at = to; } else jobApply(S, id, t, level(S)); // yeni hedefe ancak uçarak varılır
   }
 
   // Oyuncu kendi sütunlarını seed'e bağlı sırayla görür; ad ve sıra ipucu vermez.
@@ -253,7 +253,7 @@
     if (id === 'demo-next') return demoStep(S);
     if (id === 'arrive') { if (S.at) { S.there = S.at; if (!S.seen.includes(S.at)) S.seen.push(S.at); } return; }
     if (id === 'hint') { S.hint++; S.helped = true; emit(S, 'hint_used', { levelId: L.id, taskId: ID + '-' + t.id, hintLevel: S.hint }); return; }
-    if (id.startsWith('fly-')) { S.at = siteOf(S, id); if (!S.lit.includes(S.at)) S.lit.push(S.at); S.err = null; return; }
+    if (id.startsWith('fly-')) { const to = siteOf(S, id); if (to !== S.at) S.there = null; S.at = to; if (!S.lit.includes(S.at)) S.lit.push(S.at); S.err = null; return; }
     if (t.job && (id === 'put' || id === 'undo' || id === 'check' || id.startsWith('tok-'))) return jobApply(S, id, t, L);
     if (id === 'confirm-land') {
       const bad = mismatch(t, S.at), ok = bad === null; S.stats.land++;
