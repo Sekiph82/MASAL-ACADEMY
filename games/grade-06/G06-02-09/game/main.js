@@ -268,6 +268,11 @@
   });
   addEventListener('pointermove', (e) => { if (!D || e.pointerId !== D.pid) return; if (!D.on) { if (Math.hypot(e.clientX - D.x, e.clientY - D.y) > 12) lift(e.clientX, e.clientY); } else follow(e.clientX, e.clientY); });
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  // Hızlı sürüklemeden sonra Chrome ilk dokunuşun click'ini yutuyordu: hareketi oyun üstlenir; gerçekten kayan kutular serbest.
+  const kayar = (el) => { for (let n = el instanceof Element ? el : null; n && n !== document.body; n = n.parentElement) { if ((n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) || (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) || n.matches('input[type=range]')) return true; } return false; };
+  let birak = false;
+  document.addEventListener('touchstart', (e) => { birak = kayar(e.target); }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => { if (!birak && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
 
   // ------------------------------------------------------------ ayarlar
   function openMenu() {

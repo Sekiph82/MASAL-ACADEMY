@@ -469,6 +469,11 @@
 
   // ------------------------------------------------------------ dokunma: sürükle = yürü, dokun = git/vur, çift dokun = atıl
   const stage = $('stage'); let finger = null;
+  // Hızlı sürüklemeden sonra Chrome ilk dokunuşun click'ini yutuyordu: hareketi oyun üstlenir; gerçekten kayan kutular serbest.
+  const kayar = (el) => { for (let n = el instanceof Element ? el : null; n && n !== document.body; n = n.parentElement) { if ((n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) || (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) || n.matches('input[type=range]')) return true; } return false; };
+  let birak = false;
+  document.addEventListener('touchstart', (e) => { birak = kayar(e.target); }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => { if (!birak && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
   stage.addEventListener('pointerdown', (e) => { if (finger !== null || !['fight', 'road'].includes(K.S.step)) return; finger = e.pointerId; try { stage.setPointerCapture(finger); } catch { /* sentetik olay */ } world.down(e.clientX, e.clientY); });
   stage.addEventListener('pointermove', (e) => { if (e.pointerId === finger) world.move(e.clientX, e.clientY); });
   stage.addEventListener('pointerup', (e) => { if (e.pointerId === finger) { finger = null; if (K.S.step === 'fight') touched = true; world.up(); } });
