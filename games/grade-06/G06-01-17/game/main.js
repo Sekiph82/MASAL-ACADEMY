@@ -160,7 +160,7 @@
   }
 
   // ------------------------------------------------------------ dünya modeli
-  const COL = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', water: '#3e9ad6', frame: '#f4ead2', ghost: '#9fd36a', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', court: '#d9854a', pitch: '#4a9a3c', asphalt: '#6b7180' };
+  const COL = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', water: '#3e9ad6', frame: '#f4ead2', ghost: '#9fd36a', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', court: '#d9854a', pitch: '#4a9a3c', asphalt: '#6b7180', key: '#b4533a', glass: '#bfe6f2', panel: '#e7d3a8' };
   // Metinde yazmayan ölçü (ters problem): öğrenci bulana kadar dünyada "?" görünür; çizim yazılan/sürüklenen uzunluğu izler
   function hiddenDim(T, S, p, c) {
     const rs = T.steps.findIndex((x) => x.kind === 'number' && x.act === 'resize'); const until = rs >= 0 ? rs + 1 : T.steps.findIndex((x) => x.kind === 'number' && x.act === 'order'); // kenar aranıyorsa, bulunana kadar gizli
@@ -170,11 +170,37 @@
   }
   // Biten parselin süsü: görevin anlattığı yerin teması (rules.js THEMES, içerikteki `theme` alanı)
   const themeSet = (c) => R.THEMES[R.themeOf(c)];
+  const PANES = new Set(['glass', 'panel']);
   const faceIn = (md, x, w) => (md === 'hoop' || md === 'goal' ? (x > w / 2 ? Math.PI + 0.6 : -0.6) : 0); // pota ve kale kısa kenardan içeri, biraz kameraya bakar
   // Bitmiş spor sahası, stadyum ve otopark parseline beyaz çizgiler (yalnız açılışta; ölçü ızgarası yerinde kalır)
+  // Basketbol sahası: kenar ve orta çizgi, orta daire, iki yanda boyalı alan, serbest atış yayı, üçlük yayı ve kısa kenarların dışında iki pota
+  function basketCourt(M, it, sh, seg, frame) {
+    const w = sh.bw, h = sh.bh, m = Math.min(w, h) * 0.04, mid = h / 2;
+    const arc = (cx, cy, rx, ry, a0, a1, n = 18) => { for (let k = 0; k < n; k++) { const a = a0 + ((a1 - a0) * k) / n, b = a0 + ((a1 - a0) * (k + 1)) / n; seg([cx + rx * Math.cos(a), cy + ry * Math.sin(a)], [cx + rx * Math.cos(b), cy + ry * Math.sin(b)]); } };
+    frame(m, m, w - m, h - m); seg([w / 2, m], [w / 2, h - m]); arc(w / 2, mid, w * 0.09, h * 0.15, 0, 2 * Math.PI, 24);
+    const keyL = w * 0.2, keyH = h * 0.34, hoopX = m + w * 0.06, r3x = w * 0.27, r3y = Math.min(h * 0.42, mid - m - 0.2);
+    for (const side of [0, 1]) {
+      const X = (x) => (side ? w - x : x);
+      const key = [[m, mid - keyH / 2], [keyL, mid - keyH / 2], [keyL, mid + keyH / 2], [m, mid + keyH / 2]].map(([x, y]) => [X(x), y]);
+      M.regions.push({ poly: (side ? [...key].reverse() : key).map((q) => it.toW(...q)), holes: [], state: 'key', lift: 0.03, key: `${it.id}:key${side}` });
+      frame(Math.min(X(m), X(keyL)), mid - keyH / 2, Math.max(X(m), X(keyL)), mid + keyH / 2);
+      arc(X(keyL), mid, (side ? -1 : 1) * keyH * 0.5, keyH * 0.5, -Math.PI / 2, Math.PI / 2, 14);
+      seg([X(m), mid - r3y], [X(hoopX), mid - r3y]); seg([X(m), mid + r3y], [X(hoopX), mid + r3y]);
+      arc(X(hoopX), mid, (side ? -1 : 1) * r3x, r3y, -Math.PI / 2, Math.PI / 2);
+      M.props.push({ key: `court:${it.id}:hoop${side}`, model: 'hoop', pos: it.toW(X(-0.35), mid), rot: side ? Math.PI : 0, s: Math.max(0.75, Math.min(1.3, it.scale * h * 0.2)), state: 'idle', text: null });
+    }
+  }
+  // Cam panel ve pano: zemin değil, çerçeveli bir levha; camda ışık yansıması
+  function paneFrame(M, it, sh) {
+    const pts = sh.poly.map(([x, y]) => it.toW(x, y)); const kind = M.surface;
+    pts.forEach((a, k) => (M.frame ||= []).push([...a, ...pts[(k + 1) % pts.length], kind]));
+    if (kind !== 'glass') return;
+    for (const [a, b] of [[[0.38, 0.72], [0.52, 0.42]], [[0.47, 0.75], [0.55, 0.57]]]) (M.paint ||= []).push([...it.toW(a[0] * sh.bw, a[1] * sh.bh), ...it.toW(b[0] * sh.bw, b[1] * sh.bh)]);
+  }
   function fieldLines(M, it, sh, surface) {
-    const w = sh.bw, h = sh.bh, out = []; const seg = (a, b) => out.push([...it.toW(...a), ...it.toW(...b)]);
+    const w = sh.bw, h = sh.bh, out = M.paint || []; const seg = (a, b) => out.push([...it.toW(...a), ...it.toW(...b)]);
     const frame = (x0, y0, x1, y1) => { seg([x0, y0], [x1, y0]); seg([x1, y0], [x1, y1]); seg([x1, y1], [x0, y1]); seg([x0, y1], [x0, y0]); };
+    if (surface === 'court') { basketCourt(M, it, sh, seg, frame); return void (M.paint = out); }
     if (surface === 'asphalt') { const n = Math.max(2, Math.floor(w / Math.max(2, w / 8))); for (let k = 0; k <= n; k++) for (const [a, b] of [[0.15, h * 0.34], [h * 0.66, h - 0.15]]) seg([0.15 + (k * (w - 0.3)) / n, a], [0.15 + (k * (w - 0.3)) / n, b]); return void (M.paint = out); }
     const m = Math.min(w, h) * 0.05, rad = Math.min(w, h) * 0.16, box = surface === 'court' ? [w * 0.2, h * 0.34] : [w * 0.15, h * 0.56];
     frame(m, m, w - m, h - m); seg([w / 2, m], [w / 2, h - m]);
@@ -191,6 +217,32 @@
     }
     const n = Math.min(7, pts.length);
     for (let k = 0; k < n; k++) { const [x, y] = pts[Math.floor((k + 0.5) * (pts.length / n))]; M.props.push({ key: `deco:${it.id}:${k}`, model: set[k % set.length], rot: faceIn(set[k % set.length], x, sh.bw), pos: it.toW(x, y), s: Math.max(0.55, Math.min(1, it.scale * step * 0.5)), state: 'idle', text: null, rise: 150 + k * 170 }); }
+  }
+  // Biten parselde kısa bir yaşam sahnesi: parsel ne işe yarıyorsa o olur (maç, büyüyen fide, açılan tezgâh…). Bekletmez; hareket azaltmada durağan durur.
+  const kids = (...rows) => rows.map(([model, a, b, ay, by, more]) => ({ model, a: [a, ay], b: [b, by ?? ay], anim: 'pace', ...more }));
+  const sprouts = (y, model = 'sprout') => [0.2, 0.35, 0.5, 0.65, 0.8].map((x, k) => ({ model, a: [x, y], anim: 'grow', delay: k * 350 }));
+  const walkers = kids(['kid-red', 0.18, 0.42, 0.3], ['kid-blue', 0.82, 0.6, 0.55]);
+  const match = (ball, anim) => [...kids(['kid-red', 0.22, 0.4, 0.35, 0.62], ['kid-blue', 0.78, 0.6, 0.62, 0.35]), { model: ball, a: [0.42, 0.5], b: [0.58, 0.45], anim, s: 0.6 }];
+  const jumpers = (a = 'kid-red', b = 'kid-blue') => [{ model: a, a: [0.25, 0.35], anim: 'hop' }, { model: b, a: [0.7, 0.55], anim: 'hop', delay: 300 }];
+  const LIFE = {
+    court: match('ball', 'bounce'), stadium: match('football', 'pace'), gym: [...jumpers(), ...kids(['kid-green', 0.4, 0.6, 0.8])],
+    playground: [...jumpers('kid-green', 'kid-red'), ...kids(['kid-blue', 0.3, 0.7, 0.8])], park: walkers, square: walkers, culture: walkers, exhibit: walkers, classroom: walkers, home: walkers,
+    garden: [...sprouts(0.42), ...kids(['kid-green', 0.2, 0.8, 0.7])], farm: [...sprouts(0.42), ...kids(['kid-red', 0.8, 0.2, 0.7])],
+    build: [...sprouts(0.4, 'bricks'), ...kids(['kid-red', 0.2, 0.8, 0.7])],
+    glasshouse: [...[[1.65, 0.3], [1.85, 0.55], [2.05, 0.8]].map((a, k) => ({ model: 'sprout', a, anim: 'grow', delay: k * 400, s: 1.3 })), ...kids(['kid-green', 0.3, 0.7, 0.72]), ...[[0.42, 0.5], [0.58, 0.64]].map((a, k) => ({ model: 'sparkle', a, anim: 'hop', delay: k * 500, s: 0.6 }))],
+    parking: [{ model: 'car', a: [0.3, 0.3], from: [-0.3, 0.3], anim: 'drive' }, { model: 'van', a: [0.66, 0.7], from: [1.3, 0.7], anim: 'drive', delay: 600 }, ...kids(['kid-blue', 0.3, 0.6, 0.55])],
+    market: [{ model: 'stall', a: [0.5, 0.25], anim: 'grow', s: 1.3 }, ...kids(['kid-red', 0.1, 0.4, 0.45], ['kid-blue', 0.9, 0.62, 0.5])],
+    cafe: [{ model: 'stall', a: [0.5, 0.25], anim: 'grow', s: 1.3 }, ...kids(['kid-green', 0.1, 0.4, 0.5], ['kid-red', 0.9, 0.62, 0.55])],
+    pool: [...kids(['duck', 0.3, 0.7, 0.45], ['duck', 0.65, 0.35, 0.62]), { model: 'kid-blue', a: [0.12, 0.5], anim: 'hop' }],
+    harbour: [...kids(['kid-red', 0.15, 0.75, 0.4], ['crate', 0.22, 0.82, 0.4]), ...kids(['kid-blue', 0.85, 0.5, 0.7])],
+    festival: [{ model: 'balloons', a: [0.2, 0.3], anim: 'rise' }, { model: 'balloons', a: [0.8, 0.3], anim: 'rise', delay: 500 }, ...jumpers()],
+    camp: [{ model: 'campfire', a: [0.5, 0.45], anim: 'flicker' }, { model: 'kid-red', a: [0.3, 0.5], anim: 'hop' }, ...kids(['kid-green', 0.85, 0.65, 0.6])],
+  };
+  function lifeScene(M, it, sh, c) {
+    const tri = it.p.shape === 'tri'; // üçgende sahne tabana yakın ve ortada kalır
+    const at = ([fx, fy], dz = 0) => { const q = it.toW((tri ? 0.5 + (fx - 0.5) * 0.55 : fx) * sh.bw, (tri ? 0.45 + fy * 0.5 : fy) * sh.bh); return [q[0], q[1] + dz]; };
+    const k = Math.max(0.6, Math.min(1.05, it.scale * Math.min(sh.bw / 1.5, sh.bh) * 0.17));
+    (LIFE[R.themeOf(c)] || walkers).forEach((q, i) => M.props.push({ key: `life:${it.id}:${i}`, model: q.model, pos: at(q.a, q.dz), y: 0.22, s: (q.s || 1) * k, state: 'idle', text: null, life: { anim: q.anim, to: q.b ? at(q.b) : null, from: q.from ? at(q.from) : null, delay: q.delay || 0 } }));
   }
   // Öğrencinin süsleri: açılan parselde boş noktaya dokunup seçtiği süsü koyar; süs o binanın kasabadaki bahçesinde de durur
   function playerDeco(M, it, p, c, S, btn) {
@@ -323,7 +375,8 @@
         if (p.shape === 'rect') { for (let x = f[0]; x < dim[0]; x += f[0]) line([x, 0], [x, dim[1]]); for (let y = f[1]; y < dim[1]; y += f[1]) line([0, y], [dim[0], y]); }
       }
       if (open && p.shape === 'rect' && ['court', 'pitch', 'asphalt'].includes(M.surface)) fieldLines(M, it, sh, M.surface);
-      if (open) { if (it === L.items[0] && S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw * 0.1, sh.bh + 1.1), 0], 'order big'); }
+      if (PANES.has(M.surface) && !p.frame) paneFrame(M, it, sh);
+      if (open) { if (it === L.items[0] && S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c); if (it === L.items[0]) lifeScene(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw * 0.1, sh.bh + 1.1), 0], 'order big'); }
     }
     const it0 = L.items[0]; const sh0 = it0 && it0.vsh, p0 = it0 && it0.vp;
     if (open) {
@@ -465,7 +518,6 @@
     const back = !!M.chars.ayla && (L.items.length > 0 || L.kind === 'ladder') && !M.inspect && box.w / box.h < 1.95;
     if (back) { const bz = -L.half.z - 2.1, q = L.kind === 'ladder' ? 5.4 : Math.max(3.4, L.half.x * 0.72); M.chars = { ayla: [-q, bz], sari: [q - 0.5, bz], mavi: [q + 1.5, bz - 0.8] }; }
     else if (open && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.2, L.half.z * 0.5]; M.chars.sari = [L.half.x + 1.3, L.half.z * 0.2]; M.chars.mavi = [L.half.x + 1.9, L.half.z * 0.2 + 1.5]; }
-    if (open && M.chars.ayla && S.deco && S.deco.last != null && it0) { const q = it0.toW(...R.decoSpots(it0.vp)[S.deco.last]); M.chars.ayla = [-L.half.x - 1.4, q[1] + 0.35]; } // Ayla konan süsün sırasına, parselin DIŞINA geçer: kareleri ve ＋ noktalarını örtmez
     M.snap = !!open; // açılışta ekip yürümez, yerinde belirir: yürürken parselin üstünden geçmesin
     if (!open && (st.kind === 'verdict' || (st.kind === 'multi' && st.claim))) { delete M.chars.sari; delete M.chars.mavi; } // ifade panosu okunur kalsın
     for (const p of insp) M.chars[p.who] = [p.pos[0] + (p.pos[0] < 0 ? -1.9 : 1.9), p.pos[1] + 0.2]; // işçi kendi fişinin (masasının) yanında; parseli örtmez
@@ -481,10 +533,10 @@
     M.streetZ = -L.half.z - (back ? 4.6 : 2.9); // sokak çerçeveye katılmaz: parsel büyük kalır, sokak arkada görünür
     M.bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     // kamera gerçek uç noktalara göre yaklaşır; sürüklerken değişen şeyler (tutamaç, Ayla'nın yürüyüşü) katılmaz ki görüntü zıplamasın
-    const hx = L.half.x, hz = L.half.z; const crew = open && back ? { ...M.chars, ayla: [-Math.max(3.4, hx * 0.72), -hz - 2.1] } : open && S.deco && S.deco.last != null ? { ...M.chars, ayla: [-hx - 1.5, hz + 1.2] } : M.chars;
+    const hx = L.half.x, hz = L.half.z; const crew = open && back ? { ...M.chars, ayla: [-Math.max(3.4, hx * 0.72), -hz - 2.1] } : M.chars;
     M.fit = [[-hx, 0, -hz], [hx, 0, -hz], [-hx, 0, hz + 0.6], [hx, 0, hz + 0.6], [-hx - 1.0, 0, 0], [hx + 0.4, 0, 0], [0, 0, hz + (open ? 2.7 : M.handles.length ? 1.9 : 1.1)]];
     for (const q of Object.values(crew)) M.fit.push([q[0] - 0.6, 0, q[1]], [q[0] + 0.6, 0, q[1]], [q[0], 2.75, q[1]]);
-    for (const p of M.props) if (!/^(mine|deco):/.test(p.key)) M.fit.push([p.pos[0] - 1.1, 0, p.pos[1] + 0.8], [p.pos[0] + 1.1, 0, p.pos[1] + 0.8], [p.pos[0], 1.9, p.pos[1]]);
+    for (const p of M.props) if (!/^(mine|deco|life):/.test(p.key)) M.fit.push([p.pos[0] - 1.1, 0, p.pos[1] + 0.8], [p.pos[0] + 1.1, 0, p.pos[1] + 0.8], [p.pos[0], 1.9, p.pos[1]]);
     if (M.wide) M.fit.push([M.wide[0], 0, M.wide[1]], [M.wide[2], 0, M.wide[1]], ...(st.kind === 'twin' ? [[M.wide[2], 0, -hz]] : []));
     if (!L.items.length) M.fit.push([0, 3.2, -hz]);
     M.focus = [0, 0];
@@ -494,6 +546,7 @@
     // metin↔dünya: kaplama ve boşluk malzemesi görevin anlattığı şeydir (halı, parke, minder…), hep çim değil
     const q = `${c.question || ''} ${c.title || ''}`;
     const holeS = /minder/i.test(q) ? 'mat' : /kum/i.test(q) ? 'sand' : /beton|kulübe|bina/i.test(q) && !/gölet|havuz/i.test(q) ? 'frame' : null;
+    if (PANES.has(M.surface)) { for (const m of M.regions) if (m.state === 'soil') m.state = M.surface; if (open) M.grid = []; for (const q of M.props) if (/^(mine|deco):/.test(q.key)) q.y = 0.24; }
     for (const m of M.regions) { if (M.surface !== 'grass' && m.state === 'grass') m.state = M.surface; if (holeS && m.water) { m.state = holeS; m.water = false; } }
     return M;
   }
@@ -518,6 +571,7 @@
     M.bounds = null;
   }
   // Kasaba haritası: biten seviyenin binası boş arsaya yerleştirilir; kasaba her seviyede büyür ve kayıtta kalır
+  const TOWN_SIGN = { court: 'hoop', stadium: 'goal', gym: 'vault', playground: 'slide', garden: 'veg-bed', farm: 'hay', parking: 'car', market: 'stall', cafe: 'cafe-table', classroom: 'board', home: 'armchair', pool: 'duck', harbour: 'anchor', festival: 'balloons', culture: 'statue', camp: 'tent', square: 'fountain', park: 'bench', build: 'bricks' };
   const TOWN_HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
   const houseOf = (n, m) => TOWN_HOUSES[(n + 2 * (m || 0)) % TOWN_HOUSES.length];
   // 6 × 6 arsa: ortadan dikey cadde geçer, her sıranın önünde bir sokak vardır
@@ -536,7 +590,10 @@
       if (!b && !free) continue; seen.push([x, z]);
       if (b) {
         const p = gardenOf(b.levelId); const sh = shapeOf(p); const f = Math.min(3.9 / sh.bw, 3.6 / sh.bh); const at = ([mx, my]) => [x + (mx - sh.bw / 2) * f, z + 0.5 + (my - sh.bh / 2) * f];
-        M.regions.push({ poly: sh.poly.map(at), holes: sh.hole ? [sh.hole.map(at)] : [], state: 'grass', lift: -0.1, key: `town:g${k}`, drop: parade && parade.lot === k });
+        // çocuğun yaptığı yer kasabada kalır: parselin kendi zemini ve işine ait bir nesne
+        const made = R.homeTheme(b.levelId);
+        M.regions.push({ poly: sh.poly.map(at), holes: sh.hole ? [sh.hole.map(at)] : [], state: R.THEME_SURFACE[made], lift: -0.1, key: `town:g${k}`, drop: parade && parade.lot === k });
+        yards.push([TOWN_SIGN[made] || 'tree-small', +(x - 1.55).toFixed(2), +(z + 1.55).toFixed(2), 1.35]);
         if (sh.hole) M.regions.push({ poly: sh.hole.map(at), holes: [], state: 'water', lift: 0, key: `town:w${k}`, drop: false, water: true });
         const fresh = parade && parade.lot === k;
         M.props.push({ key: `house${k}`, model: houseOf(b.n, b.m), pos: [x, z - 0.5], s: 1.55, state: 'idle', text: null, rise: fresh ? 250 : 0, grow: !!fresh, tint: b.n + (b.m || 0) });
@@ -651,6 +708,7 @@
     const pt = ([x, z]) => [m.ox + x * m.s, m.oy + z * m.s];
     for (const r of M.regions) { g.beginPath(); r.poly.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); for (const h of r.holes) { h.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); } g.fillStyle = COL[r.state] || COL.soil; g.fill('evenodd'); }
     g.strokeStyle = '#00000033'; g.lineWidth = 1; for (const [a, b, c2, d] of M.grid || []) { g.beginPath(); g.moveTo(...pt([a, b])); g.lineTo(...pt([c2, d])); g.stroke(); }
+    g.lineWidth = 5; for (const [a, b, c2, d, k] of M.frame || []) { g.strokeStyle = k === 'glass' ? '#6d7687' : '#8a5a34'; g.beginPath(); g.moveTo(...pt([a, b])); g.lineTo(...pt([c2, d])); g.stroke(); }
     g.lineWidth = 5; for (const tp of M.tapes) { g.strokeStyle = tp.state === 'bad' ? '#d93b2b' : tp.state === 'on' ? '#ffffff' : '#ffcf1f'; g.beginPath(); g.moveTo(...pt(tp.a)); g.lineTo(...pt(tp.b)); g.stroke(); }
     g.lineWidth = 6; g.strokeStyle = '#7a4b1c'; for (const f of M.fences) { g.beginPath(); f.forEach((q, i) => (i ? g.lineTo(...pt(q)) : g.moveTo(...pt(q)))); g.closePath(); g.stroke(); }
     for (const sk of M.stakes) { g.strokeStyle = sk.state === 'bad' ? '#d93b2b' : '#1d4e6f'; g.lineWidth = 4; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(...pt(sk.from)); g.lineTo(...pt(sk.to)); g.stroke(); g.setLineDash([]); }
@@ -744,7 +802,7 @@
       anchor(b, bt.pos);
       if (bt.tag) { const s = document.createElement('span'); s.className = 'cut-tag'; s.textContent = bt.tag; b.append(s); } // etiket düğmenin altında: oklarla üst üste binmez
     }
-    for (const [who, pos] of Object.entries(M.town || K.S.reveal ? {} : M.chars || {})) { const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
+    for (const [who, pos] of Object.entries(M.town || K.S.reveal ? {} : M.chars || {})) { if (who === 'ayla' && !K.S.done && R.step(K.S)?.kind === 'verdict') continue; /* kulede ad etiketi ifade kartını örtmesin */ const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
     declutter();
   }
 
@@ -798,6 +856,7 @@
       const T0 = R.task(S); const c0 = CT(T0.id); add('h2', '', c0.title); add('p', 'step-label', t('ui.revealTitle'));
       if (S.made && S.made.tid === T0.id) add('p', 'prompt', t('ui.madeLine', { x: S.made.text }));
       add('p', 'question', c0.solution || '');
+      if (Object.keys(c0.plots || {}).length) add('p', 'prompt', t(`life.${R.themeOf(c0)}`));
       if (S.deco && S.deco.n) {
         add('p', 'step-label', t('ui.decoTitle')); add('p', 'prompt', t('do.deco'));
       }

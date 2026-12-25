@@ -51,3 +51,5 @@ Toplam model: city 249 680 + kit 280 200 + karakterler 147 696 + 155 840 + 155 5
 `game/decor3d.js`: bu depo için yazılmış özgün, kodla kurulan düşük poligonlu modeller (basket potası, bank, salıncak, sebze yatağı,
 otomobil, fıskiye vb.). Dış varlık, doku, indirme ve üçüncü taraf lisansı yok. Ağaç, saksı, lamba, koni, fıçı, kasa, bayrak,
 tabela, çit, traktör ve minibüs yukarıdaki Kenney CC0 paketlerinden (city.glb, kit.glb) gelmeye devam eder. Ek model dosyası yok.
+
+- 2026-12-25: decor3d.js içine kodla kurulan yeni özgün modeller eklendi (cam vantuzu, silme şişesi, çıkartmalar, fotoğraf, afiş, iğneli not, kurdele, çocuk figürleri, toplar, fide, parıltı). Dış varlık ya da indirme yok. Basketbol sahası, cam panel ve pano çerçevesi kodla çizilir.

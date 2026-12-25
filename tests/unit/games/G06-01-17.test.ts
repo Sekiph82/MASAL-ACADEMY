@@ -543,6 +543,24 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
     expect(tr['fb.examResult']).toContain('{n}');
   });
 
+  it('sınav seçenekleri biçiminden elenmez: "olumsuz ve mutlak sözden kaçın" yolu şanstan belirgin iyi değil', () => {
+    const li = L.findIndex((l) => l.part === 'exam');
+    const BAD = [/değil|\byok\b|yanlış|maz|mez|madan|meden|(^|\s)(hep|hiç|hiçbir|her zaman|tek|yalnız|yalnızca|sadece|tüm|bütün|mutlaka|asla|kesinlikle|her)(?![a-zçğıöşü])/i, /değil|sayılmaz|yalnız|hep |hiç|yerine|yanlış olur|rastlantı|bir kez|bir sıra|kalan küçük|dört kenar/];
+    const sum = BAD.map(() => 0); let n = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const S = at(li, seed);
+      if (seed % 2) { S.retake[L[li].id] = seed; S.examMiss = Array.from({ length: 12 }, (_, i) => i); R.jumpTo(S, li); }
+      let g = 0;
+      while (!S.done && S.li === li && g++ < 600) {
+        const st = R.step(S);
+        if (st.kind === 'choice') { n++; BAD.forEach((re, k) => { const left = st.options.filter((o: any) => !re.test(o.text)); const pool = left.length ? left : st.options; sum[k] += pool.filter((o: any) => o.correct).length / pool.length; }); }
+        good(S);
+      }
+    }
+    expect(n).toBeGreaterThan(80);
+    for (const v of sum) expect(v / n).toBeLessThanOrEqual(0.38);
+  });
+
   // ustalığını gösteren çocuk: ⚡ her çıktığında kullanır, gerisini hatasız oynar
   const fastPath = (S: any) => { let n = 0; while (!S.done && n < 20000) { const fast = R.actions(S).find((a: any) => a.id === 'skip' || a.id === 'finish-case'); if (fast) R.apply(S, fast); else good(S); n++; } return n; };
   it('ustalığını gösteren atlar: hatasız yol belirgin kısalır; ön testte hata cezasız öğretime döner', () => {

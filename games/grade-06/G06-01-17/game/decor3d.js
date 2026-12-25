@@ -26,7 +26,26 @@ const FLAT = [Math.PI / 2, 0, 0];
 const legs = (c, w, d, h, t = 0.07, y = 0) => [-1, 1].flatMap((i) => [-1, 1].map((j) => box(c, t, h, t, (i * w) / 2, y + h / 2, (j * d) / 2)));
 
 // ad → [oran, parçalar]. Pota ve kale +x yönüne bakar (main.js kısa kenara göre döndürür).
+const flatDisc = (c, r, x, z, h = 0.05, y = 0) => cyl(c, r, r, h, x, y + h / 2, z, undefined, 16);
+// Yaşam sahnesinin küçük oyuncuları: gövde, baş, saç, bacak ve kollar (+z yönüne bakar)
+const kid = (shirt, hair) => [0.95, () => [...[-0.1, 0.1].flatMap((x) => [box(DARK, 0.13, 0.32, 0.14, x, 0.16, 0), box(WOOD, 0.14, 0.07, 0.2, x, 0.035, 0.03)]), cyl(shirt, 0.17, 0.24, 0.42, 0, 0.53, 0), ...[-1, 1].map((s) => box(shirt, 0.09, 0.34, 0.1, s * 0.25, 0.54, 0, [0, 0, s * 0.45])), ball('#f2c39b', 0.21, 0, 0.93, 0), ball(hair, 0.19, 0, 1.01, -0.06), ...[-0.07, 0.07].map((x) => ball(DARK, 0.028, x, 0.95, 0.2))]];
 const BUILD = {
+  'kid-red': kid(RED, SOIL), 'kid-blue': kid(BLUE, DARK), 'kid-green': kid(GREEN, ORANGE),
+  ball: [0.3, () => [ball(ORANGE, 0.3, 0, 0.3, 0), torus(DARK, 0.3, 0.014, 0, 0.3, 0), torus(DARK, 0.3, 0.014, 0, 0.3, 0, FLAT)]],
+  football: [0.3, () => [ball(WHITE, 0.3, 0, 0.3, 0), ...[[0, 0.3, 0.27], [0.27, 0.38, 0], [-0.27, 0.22, 0], [0, 0.57, 0], [0, 0.3, -0.27]].map(([x, y, z]) => ball(DARK, 0.085, x, y, z))]],
+  sprout: [0.6, () => [cyl(SOIL, 0.24, 0.28, 0.08, 0, 0.04, 0), cyl(GREEN, 0.035, 0.045, 0.6, 0, 0.36, 0), ...[-1, 1].map((s) => cone('#7fcf4a', 0.14, 0.36, s * 0.17, 0.4, 0, [0, 0, -s * 1.15], 5)), ball('#7fcf4a', 0.13, 0, 0.7, 0), ball(RED, 0.09, 0.09, 0.56, 0.08), ball(RED, 0.07, -0.08, 0.66, 0.08)]],
+  sparkle: [0.35, () => [box(YELLOW, 0.5, 0.07, 0.07, 0, 0.3, 0), box(YELLOW, 0.07, 0.5, 0.07, 0, 0.3, 0), box(WHITE, 0.07, 0.07, 0.5, 0, 0.3, 0)]],
+  // cam paneline yapışanlar ve cam ustasının gereçleri
+  suction: [0.8, () => [...[-0.28, 0.28].flatMap((x) => [flatDisc(DARK, 0.2, x, 0, 0.09), flatDisc(METAL, 0.08, x, 0, 0.14)]), box(RED, 0.72, 0.09, 0.11, 0, 0.24, 0), ...[-0.28, 0.28].map((x) => box(RED, 0.08, 0.12, 0.09, x, 0.18, 0))]],
+  'spray-bottle': [0.6, () => [cyl(BLUE, 0.19, 0.22, 0.52, 0, 0.26, 0), cyl(WHITE, 0.08, 0.08, 0.14, 0, 0.59, 0), box(RED, 0.3, 0.13, 0.13, 0.07, 0.72, 0), box(RED, 0.05, 0.18, 0.07, 0.1, 0.6, 0, [0, 0, 0.35])]],
+  'sticker-sun': [0.55, () => [flatDisc(YELLOW, 0.24, 0, 0, 0.09), flatDisc(ORANGE, 0.12, 0, 0, 0.11), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(ORANGE, 0.19, 0.06, 0.08, 0.38 * Math.cos((i * Math.PI) / 4), 0.03, 0.38 * Math.sin((i * Math.PI) / 4), [0, (-i * Math.PI) / 4, 0]))]],
+  'sticker-leaf': [0.55, () => [cone(GREEN, 0.34, 0.6, 0.16, 0.03, 0, [0, 0, -Math.PI / 2], 4).scale(1, 0.2, 1), cone(GREEN, 0.34, 0.34, -0.3, 0.03, 0, [0, 0, Math.PI / 2], 4).scale(1, 0.2, 1), box('#2f6b52', 0.82, 0.03, 0.05, -0.05, 0.11, 0)]],
+  'sticker-flower': [0.55, () => [...[0, 1, 2, 3, 4].map((i) => flatDisc(PINK, 0.2, 0.26 * Math.cos((i * 2 * Math.PI) / 5), 0.26 * Math.sin((i * 2 * Math.PI) / 5), 0.07)), flatDisc(YELLOW, 0.16, 0, 0, 0.11)]],
+  // panoya asılanlar
+  'photo-card': [0.8, () => [box(WOOD, 0.96, 0.06, 0.74, 0, 0.03, 0), box('#9fd3f0', 0.8, 0.03, 0.58, 0, 0.075, 0), box(GREEN, 0.8, 0.02, 0.22, 0, 0.095, 0.18), flatDisc(YELLOW, 0.09, 0.22, -0.14, 0.02, 0.09), cone('#2f6b52', 0.2, 0.3, -0.16, 0.1, 0.02, [-Math.PI / 2, 0, 0], 3).scale(1, 0.15, 1)]],
+  poster: [0.85, () => [box(YELLOW, 0.72, 0.05, 0.96, 0, 0.025, 0), box(RED, 0.52, 0.02, 0.16, 0, 0.06, -0.28), ...[-0.02, 0.14, 0.3].map((z, i) => box(i === 2 ? GREEN : BLUE, 0.5 - i * 0.1, 0.02, 0.07, -i * 0.05, 0.06, z)), ...[-0.3, 0.3].map((x) => flatDisc(METAL, 0.045, x, -0.43, 0.05, 0.04))]],
+  'pin-note': [0.6, () => [box(PINK, 0.72, 0.05, 0.72, 0, 0.025, 0), ...[-0.06, 0.1, 0.24].map((z) => box(WHITE, 0.48, 0.015, 0.05, 0, 0.055, z)), cyl(METAL, 0.02, 0.02, 0.1, 0, 0.09, -0.22), ball(RED, 0.1, 0, 0.18, -0.22)]],
+  rosette: [0.6, () => [...[-1, 1].map((s) => box(RED, 0.16, 0.035, 0.52, s * 0.13, 0.018, 0.34, [0, s * 0.34, 0])), flatDisc(BLUE, 0.32, 0, 0, 0.07), flatDisc(WHITE, 0.22, 0, 0, 0.09), flatDisc(YELLOW, 0.13, 0, 0, 0.12)]],
   bench: [0.75, () => [box(WOOD, 1, 0.07, 0.34, 0, 0.3, 0), box(WOOD, 1, 0.2, 0.06, 0, 0.55, -0.17), box(DARK, 0.07, 0.62, 0.07, -0.42, 0.31, -0.19), box(DARK, 0.07, 0.62, 0.07, 0.42, 0.31, -0.19), box(DARK, 0.07, 0.28, 0.07, -0.42, 0.14, 0.14), box(DARK, 0.07, 0.28, 0.07, 0.42, 0.14, 0.14)]],
   // Basket potası: direk + kol + beyaz panya (kırmızı kare) + turuncu çember + file
   hoop: [1.4, () => [box(DARK, 0.5, 0.1, 0.5, -0.45, 0.05, 0), box(METAL, 0.1, 1.5, 0.1, -0.45, 0.8, 0), box(METAL, 0.3, 0.07, 0.07, -0.3, 1.45, 0), box(WHITE, 0.07, 0.56, 0.86, -0.14, 1.58, 0), box(RED, 0.02, 0.24, 0.34, -0.095, 1.5, 0), box(WHITE, 0.022, 0.15, 0.25, -0.092, 1.5, 0), torus(ORANGE, 0.22, 0.035, 0.14, 1.38, 0, FLAT), box(ORANGE, 0.08, 0.05, 0.1, -0.09, 1.38, 0), cyl(WHITE, 0.2, 0.11, 0.24, 0.14, 1.23, 0, undefined, 8)]],

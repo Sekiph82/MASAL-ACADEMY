@@ -39,7 +39,7 @@
   // Süs temaları: görevin anlattığı yer (içerikte `theme` alanı) → o yere ait beş model. Adlar 3D model adlarıdır (glb ya da decor3d.js).
   const THEMES = {
     park: ['tree-large', 'tree-small', 'bench', 'planter', 'light-square'], square: ['fountain', 'bench', 'flag', 'planter', 'light-square'],
-    court: ['hoop', 'ball-rack', 'bench', 'scoreboard', 'construction-cone'], stadium: ['goal', 'ball-rack', 'bench', 'scoreboard', 'flag'],
+    court: ['ball-rack', 'bench', 'scoreboard', 'construction-cone', 'flag'], stadium: ['goal', 'ball-rack', 'bench', 'scoreboard', 'flag'],
     gym: ['mat-stack', 'vault', 'ball-rack', 'bench', 'construction-cone'], playground: ['slide', 'swing', 'seesaw', 'sandbox', 'bench'],
     garden: ['veg-bed', 'watering-can', 'wheelbarrow', 'scarecrow', 'planter'], farm: ['hay', 'scarecrow', 'tractor-shovel', 'fence-low', 'wheelbarrow'],
     parking: ['car', 'van', 'bike-rack', 'barrier', 'sign'], market: ['stall', 'fruit-crate', 'scales', 'barrel', 'sunshade'],
@@ -48,9 +48,13 @@
     festival: ['speaker', 'bunting', 'tent', 'spotlight', 'balloons'], culture: ['bookshelf', 'easel', 'statue', 'bench', 'planter'],
     cafe: ['cafe-table', 'chair', 'sunshade', 'menu', 'planter'], camp: ['tent', 'campfire', 'backpack', 'log', 'tree-small'],
     build: ['bricks', 'crate', 'wheelbarrow', 'tractor-shovel', 'construction-cone'],
+    // yere yatırılmış cam panel ve pano: üstlerine bahçe ya da mobilya değil, levhaya yapışan şeyler konur
+    glasshouse: ['suction', 'spray-bottle', 'sticker-sun', 'sticker-leaf', 'sticker-flower'],
+    exhibit: ['photo-card', 'poster', 'pin-note', 'rosette', 'sticker-sun'],
   };
   // Biten parselin zemini; görev başka bir malzeme söylüyorsa içerikteki `surface` alanı bunu ezer
-  const THEME_SURFACE = { park: 'grass', square: 'tiles', court: 'court', stadium: 'pitch', gym: 'parquet', playground: 'grass', garden: 'grass', farm: 'grass', parking: 'asphalt', market: 'tiles', classroom: 'carpet', home: 'parquet', pool: 'grass', harbour: 'parquet', festival: 'grass', culture: 'tiles', cafe: 'tiles', camp: 'grass', build: 'grass' };
+  const THEME_SURFACE = { park: 'grass', square: 'tiles', court: 'court', stadium: 'pitch', gym: 'parquet', playground: 'grass', garden: 'grass', farm: 'grass', parking: 'asphalt', market: 'tiles', classroom: 'carpet', home: 'parquet', pool: 'grass', harbour: 'parquet', festival: 'grass', culture: 'tiles', cafe: 'tiles', camp: 'grass', build: 'grass', glasshouse: 'glass', exhibit: 'panel' };
+  const HOME_OF = { glasshouse: 'garden', exhibit: 'culture' }; // kasabadaki evin bahçesine cam ya da pano süsü önerilmez
   const themeOf = (c) => (c && THEMES[c.theme] ? c.theme : 'park');
   const surfaceOf = (c) => (c && c.surface) || THEME_SURFACE[themeOf(c)];
   // ver ≤ 9 kayıtları süsü sıra numarasıyla tutuyordu: kasabada ve görev maketinde görünen model adlarıyla aynen korunur
@@ -873,7 +877,7 @@
   // Bir seviyenin binasının teması: kasabada görünen parsel, seviyenin parselli son görevinindir
   function homeTheme(levelId) {
     const L = LEVELS.find((l) => l.id === levelId);
-    for (const id of [...(L ? L.taskIds : [])].reverse()) if (Object.keys(C.tasks[id].plots || {}).length) return themeOf(C.tasks[id]);
+    for (const id of [...(L ? L.taskIds : [])].reverse()) if (Object.keys(C.tasks[id].plots || {}).length) return HOME_OF[themeOf(C.tasks[id])] || themeOf(C.tasks[id]);
     return 'park';
   }
   // Final sonrası: öğrenci kendi kasabasını süslemeyi sürdürür (piece = o evin temasından model adı; boşsa son süsü kaldırır)

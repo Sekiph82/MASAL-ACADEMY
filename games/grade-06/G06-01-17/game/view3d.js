@@ -10,7 +10,7 @@ import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 import { codeDecor, GLB_REL } from './decor3d.js';
 
-const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0', road: '#5d6270', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', mat: '#4f79c4', sand: '#e9d39a', court: '#d9854a', pitch: '#4a9a3c', asphalt: '#6b7180' };
+const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0', road: '#5d6270', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', mat: '#4f79c4', sand: '#e9d39a', court: '#d9854a', pitch: '#4a9a3c', asphalt: '#6b7180', key: '#b4533a', glass: '#bfe6f2', panel: '#e7d3a8' };
 const HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
 const SHADOW = /tower|atlas|building|tree|planter|light|cone|fence|character|truck|van|delivery|race|door|flag|crate|sign|block|platform|tractor|barrel/;
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -50,7 +50,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   table.position.y = -0.09; table.receiveShadow = true; table.visible = false; scene.add(table);
 
   const G = {}; for (const k of ['regions', 'lines', 'tapes', 'fences', 'stakes', 'props', 'street', 'fx']) { G[k] = new THREE.Group(); scene.add(G[k]); }
-  const mats = {}; const mat = (state) => (mats[state] ||= new THREE.MeshLambertMaterial({ color: COLORS[state] || COLORS.soil, transparent: state === 'ghost', opacity: state === 'ghost' ? 0.55 : 1 }));
+  const mats = {}; const mat = (state) => (mats[state] ||= new THREE.MeshLambertMaterial({ color: COLORS[state] || COLORS.soil, transparent: state === 'ghost' || state === 'glass', opacity: state === 'ghost' ? 0.55 : state === 'glass' ? 0.5 : 1 }));
   const waterMat = new THREE.ShaderMaterial({
     uniforms: { t: { value: 0 } },
     vertexShader: 'varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
@@ -227,7 +227,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       else {
         const depth = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? 0.14 : 0.08;
         const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); g.rotateX(-Math.PI / 2);
-        m = new THREE.Mesh(g, mat(r.state)); m.receiveShadow = true; m.castShadow = r.state !== 'soil';
+        m = new THREE.Mesh(g, mat(r.state)); m.receiveShadow = true; m.castShadow = r.state !== 'soil' && r.state !== 'glass';
         m.userData.base = r.state === 'soil' || r.state === 'frame' || r.state === 'road' ? r.lift : 0.14 + r.lift; // yükseltilen zemin (büfe) toprakla aynı düzlemde titremesin
       }
       if (regionCache.size > 160) { const live = new Set(G.regions.children); for (const [kk, mm] of regionCache) if (!live.has(mm)) { mm.geometry.dispose(); regionCache.delete(kk); } }
@@ -256,6 +256,8 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       G.lines.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#5b4a33', transparent: true, opacity: 0.45 })));
     }
     for (const [a, b, c, d] of M.paint || []) { const len = Math.hypot(c - a, d - b); const s = new THREE.Mesh(new THREE.BoxGeometry(len + 0.07, 0.02, 0.09), new THREE.MeshBasicMaterial({ color: '#ffffff' })); s.position.set((a + c) / 2, 0.31, (b + d) / 2); s.rotation.y = -Math.atan2(d - b, c - a); G.lines.add(s); }
+    // cam panel / pano çerçevesi (metal ya da ahşap kenar)
+    for (const [a, b, c, d, kind] of M.frame || []) { const s = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(c - a, d - b) + 0.22, 0.24, 0.22), mat(kind === 'glass' ? 'asphalt' : 'parquet')); s.position.set((a + c) / 2, 0.22, (b + d) / 2); s.rotation.y = -Math.atan2(d - b, c - a); s.castShadow = true; G.lines.add(s); }
     // havuz kenarı: deliklerin çevresine beton kenar (kodla, ölçü öğesi)
     for (const r of M.regions) if (r.water && !r.sea) {
       const pts = r.poly; for (let i = 0; i < pts.length; i++) {
@@ -312,7 +314,8 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
         propCache.set(p.key, e);
       }
       G.props.add(e.holder);
-      e.holder.position.set(p.pos[0], 0, p.pos[1]); e.holder.rotation.y = p.rot || (p.model === 'door' || p.model === 'sign' ? -0.35 : p.anim === 'drive' ? -Math.PI / 2 : 0);
+      if (p.life) e.t0 ??= now + p.life.delay; // yaşam sahnesi: konumu her karede aşağıda hesaplanır
+      e.holder.position.set(p.pos[0], p.y || 0, p.pos[1]); e.holder.rotation.y = p.rot || (p.model === 'door' || p.model === 'sign' ? -0.35 : p.anim === 'drive' ? -Math.PI / 2 : 0);
       e.ring.visible = !p.step && (p.state === 'bad' || p.state === 'on'); e.ring.material = ringMats[p.state] || ringMats.bad;
       if (p.state === 'bad' && e.state !== 'bad') e.shake = still() ? 0 : now;
       e.state = p.state; e.p = p;
@@ -465,6 +468,21 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       if (M.cheer !== cheerTok) { if (cheerTok >= 0) for (const c of Object.values(chars)) { play(c, 'emote-yes', true); c.cheerUntil = now + (still() ? 0 : 1300); } cheerTok = M.cheer; }
     }
   }
+  // Biten parseldeki küçük sahne: gidip gelen çocuk, seken top, büyüyen fide, gelen araba. Hareket azaltmada her şey yerinde durur.
+  function live(e, now) {
+    const { anim, to, from, delay } = e.p.life; const h = e.holder; const [x, z] = e.p.pos; const y = e.p.y || 0;
+    if (still()) { h.position.set(x, y, z); h.scale.setScalar(1); return; }
+    const t = Math.max(0, now - e.t0) / 1000;
+    if (to) { // gidiş-dönüş: gittiği yöne bakar
+      const u = (1 - Math.cos((t * Math.PI) / 2.6)) / 2; const forth = Math.sin((t * Math.PI) / 2.6) >= 0;
+      h.position.set(x + (to[0] - x) * u, y + Math.abs(Math.sin(t * (anim === 'bounce' ? 6 : 8))) * (anim === 'bounce' ? 0.9 : 0.08), z + (to[1] - z) * u);
+      h.rotation.y = Math.atan2((to[0] - x) * (forth ? 1 : -1), (to[1] - z) * (forth ? 1 : -1)) - (/car|van|duck/.test(e.p.model) ? Math.PI / 2 : 0);
+    } else if (anim === 'hop') h.position.y = y + Math.abs(Math.sin(t * 4)) * 0.4;
+    else if (anim === 'grow') { const k = Math.min(1, t / 2.4); h.scale.setScalar(0.15 + 0.85 * ease(k)); }
+    else if (anim === 'rise') h.position.y = y + 0.9 * ease(Math.min(1, t / 2.2)) + 0.12 * Math.sin(t * 2.2) - delay * 0;
+    else if (anim === 'flicker') h.scale.set(1 + 0.08 * Math.sin(t * 11), 1 + 0.18 * Math.sin(t * 9), 1 + 0.08 * Math.sin(t * 13));
+    else if (anim === 'drive') { const k = ease(Math.min(1, t / 1.8)); h.position.set(from[0] + (x - from[0]) * k, y, from[1] + (z - from[1]) * k); }
+  }
   const clock = new THREE.Clock(); let raf = 0;
   const lerp = (a, b, k) => a + (b - a) * k;
   function frameLoop() {
@@ -491,6 +509,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       }
       if (c.cheerUntil && now > c.cheerUntil) { c.cheerUntil = 0; play(c, 'idle'); }
     }
+    for (const e of propCache.values()) if (e.p?.life) live(e, now);
     for (const e of propCache.values()) if (e.born) { const k = Math.min(1, Math.max(0, (now - e.born) / (e.grow ? 1300 : 450))); const b = k < 1 ? ease(k) * (1 + 0.18 * Math.sin(Math.PI * k)) : 1; if (e.grow) e.holder.scale.set(1, Math.max(0.001, b), 1); else e.holder.scale.setScalar(Math.max(0.001, b)); if (k >= 1) e.born = 0; }
     if (conf.visible) stepConf(now);
     if (cur?.town && !still()) for (const c of cars) { c.o.position.x += c.dir * c.v * dt; if (c.bob) { c.o.position.y = 0.06 + 0.05 * Math.sin(now / 700 + c.bob * 2); c.o.rotation.z = 0.05 * Math.sin(now / 900 + c.bob); } if (c.o.position.x > c.x1) c.o.position.x = c.x0; else if (c.o.position.x < c.x0) c.o.position.x = c.x1; }
