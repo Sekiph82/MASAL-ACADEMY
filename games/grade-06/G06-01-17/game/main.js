@@ -193,12 +193,29 @@
     });
   }
   let townView = false; // "Kasabam" düğmesi: yalnız görünüm
+  // Final: öğrencinin kasabası canlı görünür; kısa bir gezi ve süslemeye devam
+  const fin = { i: -1, timer: 0, seen: false, deco: false, kind: 0 };
+  const stopTour = () => { clearTimeout(fin.timer); fin.i = -1; };
+  function tourStops(S) { // yakın arsalar bir durak; açılan rıhtım ve meydan da geziye girer
+    const groups = new Map();
+    for (const b of S.town) { const k = `${Math.floor(b.lot / 12)}:${Math.floor((b.lot % 6) / 3)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(lotPos(b.lot)); }
+    return [...groups.values()].map((q) => [q.reduce((a, c) => a + c[0], 0) / q.length, q.reduce((a, c) => a + c[1], 0) / q.length]);
+  }
+  function tourStep() {
+    const n = tourStops(K.S).length; fin.i += 1; if (fin.i >= n) fin.i = -1; render();
+    clearTimeout(fin.timer); if (fin.i >= 0) fin.timer = setTimeout(tourStep, 3200);
+  }
+  function startTour() { fin.deco = false; fin.i = -1; tourStep(); }
+  function decorateLot(lot) {
+    const snap = K.api.snapshot(); if (!R.decorateHome(snap, lot, fin.kind === 5 ? -1 : fin.kind)) return;
+    K.api.restore(snap); snd('place-thud', () => tone(300, 0.1, 'triangle', 0.1)); save();
+  }
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   function worldModel(S) {
     const lv = R.level(S);
     const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], handles: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
-    if (S.placing || S.parade || townView) { M.exam = false; return townModel(S, M); }
-    if (S.done || M.exam) return M;
+    if (S.placing || S.parade || townView || S.done) { M.exam = false; return townModel(S, M); }
+    if (M.exam) return M;
     const T = R.task(S); const st = R.step(S); const c = CT(T.id); const open = S.reveal;
     // bilinmeyen kenar henüz aranmıyorsa parsel yer tutucu boyda çizilir (gerçek uzunluk çerçeveden de okunmaz)
     const pp = Object.values(c.plots || {}); const ask = pp.length === 1 && pp[0].shape === 'rect' && !(st.kind === 'number' && st.act === 'resize') ? hiddenDim(T, S, pp[0], c) : null;
@@ -314,10 +331,14 @@
       }
     } else if (st.kind === 'expr') {
       const txt = R.exprText(S.w.ex, [...toks.values()]);
-      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw * (st.pieces && box.w / box.h >= 1.95 ? 1.05 : 0.5), sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
+      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw * (st.pieces && box.w / box.h >= 1.95 ? 1.05 : sh0.notch ? 0.3 : 0.5), sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
       [...toks.values()].filter((q) => q.name).forEach((q, k) => M.props.push({ key: `${T.id}:x${k}`, model: propFor(q.name), pos: [L.half.x + 2.6, -1.4 + k * 2.9], s: 1.1, state: 'idle', action: `tok-${q.id}`, text: `${q.name} ${q.v} m`, card: 'small', anim: 'none' }));
     } else if (st.kind === 'number' && st.rotate && !S.w.rot) {
       const q = W(it0, p0.w / 2, p0.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.4, q[1]], 'row-btn', { aria: t('ui.rotate') });
+    } else if (st.kind === 'number' && st.end === 'send') {
+      const u = st.to || (/karo/i.test(st.label) ? 'karo' : `${it0?.p.unit || 'm'}²`);
+      st.sends.forEach((q, k) => M.props.push({ key: `${T.id}:${st.id}:send${k}`, model: ['truck', 'delivery', 'van'][k % 3], pos: yard(st.sends.length, k), s: 1.0, state: S.w.off.includes(k) ? 'bad' : 'idle', action: `send-${k}`, text: `${q.value} ${u}\n${t('ui.sendThis')}`, anim: 'drive' }));
+      if (it0) label(t('ui.sendAsk'), [...W(it0, sh0.bw * 0.35, -1.2), 0.4], 'order big');
     } else if (st.kind === 'number') {
       M.counting = !!it0 && st.act !== 'ladder';
       const v = S.w.value; const hid = it0 && !it0.p.frame ? hiddenDim(T, S, it0.p, c) : null;
@@ -330,7 +351,8 @@
         const at = (k) => { const q = { h: () => [p0.shape === 'tri' ? sh0.apex : p0.w / 2, k || 3], w: () => [k || 3, p0.h / 2], b: () => [k || 3, p0.h], nh: () => [(sh0.notch[0] + sh0.notch[2]) / 2, k || 2], nw: () => [p0.w - (k || 2), p0.nh / 2] }[hid](); const z = W(it0, ...q); return [z[0], 0.3, z[1]]; };
         const track = []; for (let k = 1; k <= lim; k++) track.push({ k, pos: at(k) });
         handle({ cur, less: 'nudge-down', more: 'nudge-up', track, pos: at(cur), text: hid === 'w' || hid === 'b' || hid === 'nw' ? '⇔' : '⇕', arrows: ['－', '＋'], aria: t('ui.gripEdge') });
-      } else if (it0 && !st.karo) label(v ? t('ui.orderVal', { v, u: st.to || (st.act === 'order' || st.rotate ? `${it0.p.unit}²` : '') }) : t('ui.orderEmpty'), [...W(it0, sh0.bw / 2, -1.3), 0.6], 'order big');
+      } else if (it0 && !st.karo && st.act === 'count') label(v ? t('ui.countVal', { v }) : t('ui.countEmpty'), [...W(it0, sh0.bw / 2, -1.3), 0.6], 'order big');
+      else if (it0 && !st.karo) label(v ? t('ui.orderVal', { v, u: st.to || (st.act === 'order' || st.rotate ? `${it0.p.unit}²` : '') }) : t('ui.orderEmpty'), [...W(it0, sh0.bw / 2, -1.3), 0.6], 'order big');
     } else if (st.kind === 'choice' && st.drag && it0) {
       // Kesim Bandı: tek şerit; tutamaç kenar boyunca 1 m ızgaraya oturarak sürüklenir, uzunluk okunur; ✂ ile kesilir
       const p = p0; const q0 = S.w.cut; const bad = !!e;
@@ -409,6 +431,9 @@
       btn('twin-turn', t('ui.twinTurn'), [q[0], 0.5, q[1]], 'sign small'); btn('twin', t('ui.twin'), [f[0], 0.4, f[1]], 'row-btn');
       M.wide = [-L.half.x - 1, L.half.z + 1.6, L.half.x + (p0.b * 0.75 + 1.5) * it0.scale];
     }
+    // Genelleme Kulesi gerçek bir kule, Yöntem Atlası açık bir kitaptır
+    if (!open && (L.kind === 'tower' || st.kind === 'verdict')) M.props.push({ key: 'land:tower', model: 'tower', pos: [-L.half.x - 3.4, -L.half.z - 0.6], s: 2.6, state: 'idle', text: null });
+    if (!open && L.kind === 'atlas') M.props.push({ key: 'land:atlas', model: 'atlas', pos: [0, -0.4], s: 2.4, state: 'idle', text: null });
     // -------- hata → dünya (SPEC §5)
     if (e) errorWorld(M, L, st, e, S);
     // -------- karakterler: Ayla etkin alanın önünde; Sarı/Mavi Kask tanılamada fişlerinin yanında, yoksa avluda
@@ -445,6 +470,9 @@
     if (M.wide) M.fit.push([M.wide[0], 0, M.wide[1]], [M.wide[2], 0, M.wide[1]], ...(st.kind === 'twin' ? [[M.wide[2], 0, -hz]] : []));
     if (!L.items.length) M.fit.push([0, 3.2, -hz]);
     M.focus = [0, 0];
+    // parselin iki yanında mahalleye göre çevre (kameraya çerçevelenmez; parselin, ölçülerin ve ekibin dışında)
+    if (!L.transfer && !(st.from || st.act === 'ladder')) { const set = { A: ['tree-large', 'tree-small', 'planter'], B: ['tree-small', 'planter', 'flag'], C: ['light-square', 'planter', 'flag'] }[M.section];
+      const ex = Math.max(M.bounds[2], -M.bounds[0]) + 1.6; [[-1, -0.9, 0], [1, -0.9, 0], [-1, 0.5, 1], [1, 0.5, 2], [-1.35, -0.2, 2], [1.35, -0.2, 1]].forEach(([sx, sz, k], i) => M.props.push({ key: `deco:env:${M.section}:${i}`, model: set[k], pos: [sx * (ex + Math.abs(sx) - 1), sz * (hz + 1)], s: set[k] === 'tree-large' || set[k] === 'light-square' ? 1.5 : 1.15, state: 'idle', text: null })); }
     // metin↔dünya: kaplama ve boşluk malzemesi görevin anlattığı şeydir (halı, parke, minder…), hep çim değil
     const q = `${c.question || ''} ${c.title || ''}`;
     const holeS = /minder/i.test(q) ? 'mat' : /kum/i.test(q) ? 'sand' : /beton|kulübe|bina/i.test(q) && !/gölet|havuz/i.test(q) ? 'frame' : null;
@@ -480,7 +508,7 @@
   // arsanın bahçesi: o seviyede ölçülen parselin küçük bir kopyası
   function gardenOf(levelId) { const L = R.LEVELS.find((l) => l.id === levelId); for (const id of [...(L ? L.taskIds : [])].reverse()) { const p = Object.values(C.tasks[id].plots || {})[0]; if (p) return p; } return { shape: 'rect', w: 8, h: 6 }; }
   function townModel(S, M) {
-    const parade = S.parade; const placing = S.placing && !townView;
+    const parade = S.parade; const placing = S.placing && !townView && !S.done;
     M.key = `town:${S.town.length}:${parade ? 'p' : placing ? 'l' : 'v'}`; M.layout = `town${townView ? 'v' : ''}`; M.transfer = false; M.town = true;
     const ids = new Set(K.api.legalActions().map((a) => a.id));
     const sq = (x, z, w, h) => [[x - w / 2, z - h / 2], [x + w / 2, z - h / 2], [x + w / 2, z + h / 2], [x - w / 2, z + h / 2]];
@@ -523,6 +551,12 @@
     M.bounds = [mx0 - (plaza ? 9.6 : 3.4), mz0 - 2.4, mx1 + (quay ? 8.6 : 3.4), mz1 + 4.2]; M.padBottom = 0; M.focus = [0, 0]; M.streetZ = -30;
     const rows = [...new Set(zs)].map((z) => z + 3.4); M.roads = { x0: plaza ? mx0 - 3 : M.bounds[0] - 34, x1: quay ? mx1 + 3.2 : M.bounds[2] + 34, z0: mz0 - 34, z1: mz1 + 30, zs: rows, yards, quay: quay ? [mx1 + 3.4, cz] : null, plaza: plaza ? [mx0 - 6.2, cz] : null }; M.traffic = true;
     M.chars = { ayla: [mx0 - 2.4, mz1 + 1.4] };
+    if (S.done) { // final: ekip kasabada; gezi durağında kamera o evlere yaklaşır
+      M.tour = true; const stops = tourStops(S); const at = fin.i >= 0 ? stops[fin.i] : null;
+      if (at) { const [x, z] = at; M.bounds = [x - 6.5, z - 4, x + 6.5, z + 4.5]; M.layout += `:t${fin.i}`; M.labels = []; M.chars = { ayla: [x - 2.4, z + 2.9], sari: [x + 0.9, z + 3.1], mavi: [x + 2.4, z + 2.9] }; }
+      else { M.chars = { ayla: [-1.3, mz1 + 1.9], sari: [0.2, mz1 + 2.1], mavi: [1.6, mz1 + 1.9] }; M.party = 'finale'; }
+      if (fin.deco) for (const b of S.town) { const [x, z] = lotPos(b.lot); const n = (S.garden[b.levelId] || []).length; M.buttons.push({ lot: b.lot, text: fin.kind === 5 ? '－' : '＋', pos: [x, 0.3, z + 1.6], cls: `spot-btn${(fin.kind === 5 ? !n : n >= 6) ? ' full' : ''}`, aria: t('ui.homeSpot', { k: b.lot + 1, n }) }); }
+    }
     if (parade) { // yeni bina yakından gösterilir; mahalle açılışında kamera iskeleye / meydana gider
       const [lx, lz] = lotPos(parade.lot); const at = fresh === 'B' ? [mx1 + 5.2, cz] : fresh === 'C' ? [mx0 - 6.2, cz] : [lx, lz]; const [x, z] = at;
       M.party = `town:${S.town.length}`; M.chars = fresh === 'B' ? { ayla: [x - 1.7, z + 0.5], sari: [x - 0.4, z + 0.6], mavi: [x + 0.9, z + 0.5] } : fresh === 'C' ? { ayla: [x - 4.2, z + 1.6], sari: [x + 3.9, z + 2.4], mavi: [x + 5.2, z + 2.2] } : { ayla: [x - 2.3, z + 2.5], sari: [x + 1.2, z + 2.7], mavi: [x + 2.5, z + 2.5] };
@@ -589,7 +623,7 @@
     const S = K.S; const M = curModel || worldModel(S);
     if (on3d()) { g.clearRect(0, 0, innerWidth, innerHeight); return; }
     g.fillStyle = M.exam ? '#fbf7ee' : '#9ccc78'; g.fillRect(0, 0, innerWidth, innerHeight);
-    if (M.exam || (S.done && !townView)) return;
+    if (M.exam) return;
     const m = last2d = proj2d(M);
     const pt = ([x, z]) => [m.ox + x * m.s, m.oy + z * m.s];
     for (const r of M.regions) { g.beginPath(); r.poly.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); for (const h of r.holes) { h.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); } g.fillStyle = COL[r.state] || COL.soil; g.fill('evenodd'); }
@@ -662,7 +696,7 @@
   }
   function layoutHotspots(S, M) {
     hot.replaceChildren();
-    if ((S.done && !townView) || M.exam) return;
+    if (M.exam) return;
     const anchor = (el, [x, y, z]) => { el.dataset.x = x; el.dataset.y = y; el.dataset.z = z; hot.append(el); place(el); };
     for (const l of M.labels) { const el = document.createElement('span'); el.className = `dim ${l.cls}`; el.textContent = l.text;
       if (l.icon) { const NS = 'http://www.w3.org/2000/svg'; const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 50 40'); sv.setAttribute('class', 'plan-ico'); sv.setAttribute('aria-hidden', 'true'); const pa = document.createElementNS(NS, 'path'); pa.setAttribute('d', ICONS[l.icon]); pa.setAttribute('fill-rule', 'evenodd'); sv.append(pa); el.prepend(sv); }
@@ -676,13 +710,14 @@
       anchor(b, [p.pos[0], 0, p.pos[1] + 0.7]); // kart nesnenin önünde, yerde: model üstte görünür kalır
     }
     for (const bt of M.buttons) {
-      const b = button(bt.action, bt.cls, bt.text, hot); if (bt.aria) b.setAttribute('aria-label', bt.aria);
+      const b = button(bt.action || null, bt.cls, bt.text, hot); if (bt.aria) b.setAttribute('aria-label', bt.aria);
+      if (bt.lot != null) b.addEventListener('click', () => decorateLot(bt.lot));
       if (bt.prompt) b.dataset.gaPrompt = bt.prompt;
       if (bt.dh != null) b.dataset.dh = bt.dh; if (bt.h != null) { b.dataset.h = bt.h; b.dataset.side = bt.side; }
       anchor(b, bt.pos);
-      if (bt.tag) { const s = document.createElement('span'); s.className = 'dim tag'; s.textContent = bt.tag; anchor(s, [bt.pos[0], bt.pos[1], bt.pos[2] + 0.9]); }
+      if (bt.tag) { const s = document.createElement('span'); s.className = 'cut-tag'; s.textContent = bt.tag; b.append(s); } // etiket düğmenin altında: oklarla üst üste binmez
     }
-    for (const [who, pos] of Object.entries(M.chars || {})) { const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
+    for (const [who, pos] of Object.entries(M.town ? {} : M.chars || {})) { const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
     declutter();
   }
 
@@ -703,16 +738,24 @@
     }
     parent.append(pad);
   }
-  const noteKey = (S, st) => `G06-01-17:note:${R.task(S).id}:${st.id}`;
   function renderNotebook(S, legal) {
-    book.replaceChildren();
+    book.replaceChildren(); book.className = '';
     const add = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; book.append(e); return e; };
     if (townView) {
       add('h2', '', t('ui.townTitle')); add('p', 'question', S.town.length ? t('ui.townCount', { n: S.town.length }) : t('ui.townEmpty'));
       for (const k of ['A', 'B', 'C']) { const all = R.LEVELS.filter((l) => l.section === k && l.part !== 'exam').length; const n = S.town.filter((b) => R.LEVELS[b.n]?.section === k).length; add('p', 'prompt', t('ui.townSec', { s: t(`section.${k}`), n, all })); }
       button(null, 'key check wide', t('ui.townBack'), book).addEventListener('click', () => { townView = false; render(); }); return;
     }
-    if (S.done) { add('p', 'prompt', t('ending.won')); return; }
+    if (S.done) {
+      const stars = Object.values(S.mastery).filter((v) => v === 'mastered').length; const decos = Object.values(S.garden || {}).reduce((n, q) => n + q.length, 0);
+      add('h2', '', t('ui.finaleTitle')); add('p', 'question', t('ui.finaleSum', { b: S.town.length, d: decos, s: stars }));
+      add('p', 'prompt', t(fin.deco ? 'ui.finaleDeco' : 'ui.finaleNext'));
+      const go = (cls, key, f) => button(null, cls, t(key), book).addEventListener('click', f);
+      go('key check wide', 'ui.tour', startTour);
+      go('opt', fin.deco ? 'ui.decorateStop' : 'ui.decorate', () => { stopTour(); fin.deco = !fin.deco; render(); });
+      go('opt', 'ui.replayLevel', () => { stopTour(); openMap(); });
+      return;
+    }
     if (S.parade) { add('h2', '', t('ui.townTitle')); add('p', 'question', S.parade.opened ? t(`fb.open${S.parade.opened}`) : t('ui.parade', { title: R.LEVELS.find((l) => l.id === S.parade.levelId).title })); add('p', 'prompt', t('ui.townCount', { n: S.town.length })); return; }
     if (S.placing) {
       add('h2', '', t('ui.townTitle')); add('p', 'question', t('ui.townPick'));
@@ -752,8 +795,13 @@
     else if (st.kind === 'shear') { help.textContent = t(S.w.cutDone ? 'do.shearSlide' : 'do.shearCut'); goBtn(S.w.cutDone ? 'ui.goSlide' : 'ui.goCut'); }
     else if (st.kind === 'stretch') { help.textContent = t('do.stretch'); goBtn('ui.goStretch'); }
     else if (st.kind === 'number' && st.rotate && !S.w.rot) help.textContent = t('do.rotate');
-    else if (st.kind === 'number') {
-      help.textContent = exam ? '' : t(st.act === 'resize' ? 'ui.doResize' : st.act === 'crate' ? 'ui.doCrate' : st.act === 'ladder' || st.from ? 'ui.doLadder' : st.karo ? 'ui.doKaro' : 'ui.doOrder');
+    else if (st.kind === 'number' && st.end === 'send') { help.textContent = t('do.send'); }
+    else if (st.kind === 'number' && st.end === 'load') {
+      help.textContent = t('do.load5'); const val = document.createElement('div'); val.className = 'val big'; val.textContent = S.w.value || '0'; book.append(val);
+      const pad = document.createElement('div'); pad.className = 'pair loader'; book.append(pad);
+      for (const [id, key] of [['load-5', 'ui.load5'], ['nudge-up', 'ui.load1'], ['nudge-down', 'ui.unload'], ['check', 'ui.goLoad']]) button(id, id === 'check' ? 'key check' : 'key', t(key), pad);
+    } else if (st.kind === 'number') {
+      help.textContent = exam ? '' : t(st.act === 'count' ? 'ui.doCount' : st.act === 'resize' ? 'ui.doResize' : st.act === 'crate' ? 'ui.doCrate' : st.act === 'ladder' || st.from ? 'ui.doLadder' : st.karo ? 'ui.doKaro' : 'ui.doOrder');
       const val = document.createElement('div'); val.className = 'val big'; val.textContent = S.w.value || '▍'; book.append(val);
       keypad(book);
     } else if (exam && (st.kind === 'choice' || st.kind === 'multi')) {
@@ -767,15 +815,9 @@
       for (const b of st.bins) button(`bin-${b.id}`, 'opt', b.label, book);
     } else if (st.kind === 'multi') { help.textContent = t('ui.doMulti'); button('check', 'key check wide', t('ui.check'), book); }
     else if (st.kind === 'write') {
-      help.textContent = st.prompt;
-      const ta = document.createElement('textarea'); ta.className = 'note'; ta.rows = 5; ta.setAttribute('aria-label', st.label); ta.maxLength = 600;
-      try { ta.value = localStorage.getItem(noteKey(S, st)) || ''; } catch { /* özel mod */ }
-      ta.addEventListener('input', () => { try { localStorage.setItem(noteKey(S, st), ta.value); } catch { /* yalnız cihazda */ } });
-      book.append(ta);
-      const rb = document.createElement('p'); rb.className = 'rubric'; rb.textContent = t('ui.rubric'); book.append(rb);
-      const pr = document.createElement('div'); pr.className = 'pair'; book.append(pr);
-      if (ids.has('example-note')) button('example-note', 'opt', t('ui.example'), pr);
-      button('save-note', 'key check wide', t('ui.saveNote'), pr);
+      book.className = 'steps'; help.textContent = t('do.write');
+      for (const q of st.cards) { const at = S.w.order.indexOf(q.id); const b = button(`line-${q.id}`, `opt card${at >= 0 ? ' on' : ''}`, `${at >= 0 ? `${at + 1}.` : '○'} ${q.text}`, book); b.setAttribute('aria-pressed', String(at >= 0)); b.disabled = !ids.has(`line-${q.id}`); }
+      const save = button('save-note', 'key check wide', t('ui.saveNote'), book); save.disabled = !ids.has('save-note');
     } else help.textContent = (st.kind === 'choice' && !st.inspect && !st.drag ? `${t('do.dragCard')} ` : '') + t(`do.${st.kind === 'choice' ? (st.drag ? 'cutDrag' : st.inspect ? 'inspect' : st.act || 'pick') : st.kind}`);
   }
 
@@ -791,13 +833,14 @@
     $('goal').textContent = lv.title.replace(/ — (Öğren|Ustalık)$/, ''); // aşama zaten seviye satırında
     $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, S.tasks[lv.id].length), n: S.tasks[lv.id].length });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
-    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`)}` : ''}`;
+    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`)}` : ''}${f.why2 ? ` ${t(`again.${f.why2}`)}` : ''}`;
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
     $('result').hidden = !won; $('result').textContent = t('ending.won');
     const end = $('end-actions'); end.replaceChildren();
     if (won) { const retry = button(null, 'ga-button', t('ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
+    else { stopTour(); fin.seen = false; fin.deco = false; }
     document.documentElement.dataset.exam = lv.part === 'exam' && !S.done ? '1' : '';
   }
   function renderTools(S, legal) {
@@ -805,15 +848,18 @@
     const ids = new Set(legal.map((a) => a.id));
     if (ids.has('hint')) button('hint', 'ga-button tool', t('ui.hint', { n: S.taskHint }), tools);
     if (ids.has('repair')) button('repair', 'ga-button tool', t('ui.repair'), tools);
-    if (ids.has('skip')) button('skip', 'ga-button tool', t('ui.skip'), tools);
-    button('listen', 'ga-button tool', t('ui.listen'), tools);
+    if (ids.has('back')) button('back', 'ga-button tool go', t('ui.back'), tools);
+    if (ids.has('skip')) button('skip', 'ga-button tool go', t(R.level(S).part === 'learn' ? 'ui.skip' : 'ui.skipRepair'), tools);
+    if (ids.has('finish-case')) button('finish-case', 'ga-button tool go', t('ui.finishCase'), tools);
+    if (!S.done) button('listen', 'ga-button tool', t('ui.listen'), tools);
     button(null, 'ga-button tool', t('ui.readAloud'), tools).addEventListener('click', () => {
-      const town = S.placing || S.parade || S.done || townView; const c = town ? null : CT(R.task(S).id);
+      if (S.done) { speak(`${t('ui.finaleTitle')}. ${t('ui.finaleNext')}`); return; }
+      const town = S.placing || S.parade || townView; const c = town ? null : CT(R.task(S).id);
       speak(town ? `${t('ui.townPick')} ${t('do.lot')}` : S.reveal ? c.solution : `${c.question} ${R.step(S).label || ''}`);
     });
     button(null, 'ga-button tool', t('ui.map'), tools).addEventListener('click', openMap);
-    if (S.town.length && !S.placing && !S.parade && R.level(S).part !== 'exam') button(null, 'ga-button tool', t('ui.myTown'), tools).addEventListener('click', () => { townView = !townView; render(); });
-    if (on3d() && R.level(S).part !== 'exam') button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
+    if (S.town.length && !S.placing && !S.parade && !S.done && R.level(S).part !== 'exam') button(null, 'ga-button tool', t('ui.myTown'), tools).addEventListener('click', () => { townView = !townView; render(); });
+    if (on3d() && (S.done || R.level(S).part !== 'exam')) button(null, 'ga-button tool', t('ui.resetCam'), tools).addEventListener('click', () => V3.api && V3.api.resetCamera());
   }
   const mapDlg = $('map');
   function openMap() {
@@ -850,7 +896,8 @@
     const S = K.S; const id = action.id; lastAction = id;
     if (id.startsWith('key-') || id.startsWith('nudge')) sfx.key();
     townView = false;
-    if (/^(cut-(more|less|turn)|pos-(more|less)|d[01]-|tok-|op-|twin-turn|tog-|bld-|deco-)/.test(id)) sfx.tick();
+    if (/^(cut-(more|less|turn)|pos-(more|less)|d[01]-|tok-|op-|twin-turn|tog-|bld-|deco-|line-|load-)/.test(id)) sfx.tick();
+    if (id.startsWith('send-') && !S.lastError) sfx.place();
     if (id.startsWith('spot-')) snd('place-thud', () => tone(300, 0.1, 'triangle', 0.1));
     if ((id === 'cut-go' || (id === 'pos-go' && S.w.cutDone)) && !S.lastError) sfx.snip();
     if ((id === 'rotate' || id === 'twin') && !S.lastError) sfx.stamp();
@@ -900,7 +947,9 @@
   window.addEventListener('pointerup', endDrag, true); window.addEventListener('pointercancel', endDrag, true);
   document.addEventListener('click', (e) => {
     if (dragMoved) { dragMoved = false; return; } // sürükleme bırakılınca dokunma sayılmaz
-    if (e.target.closest('[data-ga-restart]')) { try { if (LOCAL) localStorage.removeItem(SAVE_KEY); } catch { /* özel mod */ } K.api.reset(Number(params.get('seed')) || 1); return; }
+    const rs = e.target.closest('[data-ga-restart]');
+    if (rs && !rs.dataset.armed) { rs.dataset.armed = '1'; rs.textContent = t('ui.againSure'); return; } // kasaba silinir: ikinci dokunuş ister
+    if (rs) { stopTour(); try { if (LOCAL) localStorage.removeItem(SAVE_KEY); } catch { /* özel mod */ } K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);
   });
@@ -912,7 +961,13 @@
   // Alet kemeri: işlem işaretleri ve süsler defterde değil sahnede, parselin hemen önünde durur
   const belt = $('belt');
   function renderBelt(S, legal) {
-    belt.replaceChildren(); belt.className = ''; const ids = new Set(legal.map((a) => a.id)); if (townView || S.done) return;
+    belt.replaceChildren(); belt.className = ''; const ids = new Set(legal.map((a) => a.id));
+    if (S.done) { if (!fin.deco) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
+      [...DECO_TOWN, null].forEach((md, k) => { const on = k === fin.kind; const b = button(null, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', md ? t(`deco.${md}`) : t('ui.decoRemove')); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { fin.kind = k; render(); });
+        const src = md && on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = md ? t(`deco.${md}`) : t('ui.decoRemoveShort'); });
+      return;
+    }
+    if (townView) return;
     if (S.reveal) {
       if (!S.deco || !S.deco.n) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
       decoSet(CT(R.task(S).id)).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
@@ -925,6 +980,7 @@
   }
   function render() {
     const S = K.S; const legal = K.api.legalActions();
+    if (K.api.status() === 'won' && !fin.seen) { fin.seen = true; if (!FAST && !reduced.matches) setTimeout(() => { if (K.api.status() === 'won' && !fin.deco && fin.i < 0) startTour(); }, 2600); }
     renderHud(S); renderNotebook(S, legal); renderTools(S, legal); renderBelt(S, legal); resize();
     if (belt.className) belt.style.bottom = `${Math.round(innerHeight - $('feedback').getBoundingClientRect().top + 10)}px`;
     curModel = worldModel(S);

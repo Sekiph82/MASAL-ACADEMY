@@ -11,7 +11,7 @@ import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils
 
 const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0', road: '#5d6270', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', mat: '#4f79c4', sand: '#e9d39a' };
 const HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
-const SHADOW = /building|tree|planter|light|cone|fence|character|truck|van|delivery|race|door|flag|crate|sign|block|platform|tractor|barrel/;
+const SHADOW = /tower|atlas|building|tree|planter|light|cone|fence|character|truck|van|delivery|race|door|flag|crate|sign|block|platform|tractor|barrel/;
 const ease = (k) => 1 - (1 - k) * (1 - k);
 
 export function create({ container, reduced, fast, onFail, requestDraw, onCamera, onTap, quality }) {
@@ -75,6 +75,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   const loader = new GLTFLoader();
   const ready = Promise.all(['city', 'kit', 'character-female-c', 'character-worker', 'character-male-c'].map((n) => loader.loadAsync(`assets/models/${n}.glb`))).then(([city, kit, girl, worker, male]) => {
     for (const s of [...city.scenes, ...kit.scenes]) { proto[s.name] = s; s.traverse((o) => { if (o.geometry) o.geometry.userData.shared = true; }); } // klonlar geometriyi paylaşır: serbest bırakılmaz
+    landmarks();
     for (const [key, g] of [['ayla', girl], ['sari', worker], ['mavi', male]]) {
       const o = g.scene; o.traverse((m) => { if (m.isMesh) m.castShadow = true; });
       const bb = new THREE.Box3().setFromObject(o); o.scale.setScalar(1.8 / ((bb.max.y - bb.min.y) || 1));
@@ -85,6 +86,14 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     }
     loaded = true; sig = ''; requestDraw();
   }).catch((e) => { onFail(`gltf: ${e?.message || e}`); });
+  // Kodla kurulan iki yer: Genelleme Kulesi (katlı kule) ve Yöntem Atlası (açık kitap)
+  function landmarks() {
+    const box = (g, w, h, d, c, x, y, z, rz = 0) => { const q = new THREE.BoxGeometry(w, h, d); q.userData.shared = true; const m = new THREE.Mesh(q, new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); m.rotation.z = rz; g.add(m); return m; };
+    const tower = new THREE.Group(); [[1.5, '#e7cfa4'], [1.25, '#f2dfbb'], [1.0, '#e7cfa4']].forEach(([w, c], k) => { box(tower, w, 0.9, w, c, 0, 0.45 + k, 0); box(tower, w + 0.22, 0.12, w + 0.22, '#8a5a34', 0, 0.96 + k, 0); box(tower, 0.24, 0.42, 0.04, '#3f7ea6', 0, 0.45 + k, w / 2 + 0.02); });
+    const cg = new THREE.ConeGeometry(0.9, 0.9, 4); cg.userData.shared = true; const roof = new THREE.Mesh(cg, new THREE.MeshLambertMaterial({ color: '#b4472e' })); roof.position.y = 3.47; roof.rotation.y = Math.PI / 4; tower.add(roof);
+    const atlas = new THREE.Group(); box(atlas, 3.5, 0.14, 2.5, '#7a2e12', 0, 0.1, 0); for (const s of [-1, 1]) { box(atlas, 1.6, 0.14, 2.3, '#fdf6e3', s * 0.82, 0.24, 0, s * 0.05); [['#f2cf6a', -0.6], ['#8fcbea', 0.45]].forEach(([c, z]) => box(atlas, 0.9, 0.04, 0.6, c, s * 0.82, 0.34, z, s * 0.05)); }
+    proto.tower = tower; proto.atlas = atlas;
+  }
   const make = (name) => { const p = proto[name]; if (!p) return null; const o = p.clone(true); o.traverse((m) => { if (m.isMesh) { m.castShadow = SHADOW.test(name); m.receiveShadow = true; } }); return o; };
   const sizeCache = {};
   function fitModel(o, name, target) { // modeli hedef boya (dünya birimi) ölçekle
@@ -431,7 +440,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const b = M.bounds || [-6, -4, 6, 4];
     const newScene = M.layout !== keyPrev; keyPrev = M.layout;
     const bk = `${b.map((v) => v.toFixed(2)).join(',')}|${M.padBottom || 0}|${M.fit ? M.fit.flat().map((x) => x.toFixed(1)).join() : ''}`; padBottom = M.padBottom || 0; fitPts = M.fit || null;
-    if (bk !== sig || newScene) { bounds = b; sig = bk; if (newScene) { user.px = 0; user.pz = 0; } fit(); if (first || newScene && M.town && !M.party) { Object.assign(cam, goal); Object.assign(camFrom, goal); camPose(cam); camMoved = true; first = false; } } // kasaba haritası yerleşmiş açılır: arsa düğmeleri kayarken dokunulmaz
+    if (bk !== sig || newScene) { bounds = b; sig = bk; if (newScene) { user.px = 0; user.pz = 0; } fit(); if (first || newScene && M.town && !M.party && !M.tour) { Object.assign(cam, goal); Object.assign(camFrom, goal); camPose(cam); camMoved = true; first = false; } } // kasaba haritası yerleşmiş açılır: arsa düğmeleri kayarken dokunulmaz
     if (counting !== !!M.counting) { counting = !!M.counting; setGoal(); }
     groundMat.color.set(M.transfer ? '#d9b889' : '#97c873');
     table.visible = !!M.transfer; if (M.transfer) { table.scale.set(b[2] - b[0] + 3, 1, b[3] - b[1] + 3); blueTex.repeat.set((b[2] - b[0] + 3) / 4, (b[3] - b[1] + 3) / 4); table.position.x = (b[0] + b[2]) / 2; table.position.z = (b[1] + b[3]) / 2; }

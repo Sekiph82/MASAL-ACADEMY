@@ -239,7 +239,8 @@
           }
           break;
         case 'siniflama': steps.push({ ...base, kind: 'sort', bins: x.bins, items: x.items.map((it) => ({ text: it.text, bin: it.bin, value: it.value })), rule: x.rule }); break;
-        case 'yazma': steps.push({ ...base, kind: 'write', example: x.example, rubric: c.rubric || [] }); break;
+        case 'yazma': steps.push({ ...base, kind: 'write', example: x.example, rubric: c.rubric || [], want: x.order.length, // yöntem adımlarını seçip sırala (boş kayıt yok)
+          cards: [...x.order.map((text, k) => ({ id: `k${k}`, text })), { id: `k${x.order.length}`, text: x.wrong.text, error: x.wrong.error }] }); break;
         default: throw new Error(`bilinmeyen etkileşim ${x.type}`);
       }
     });
@@ -255,7 +256,22 @@
     const T = { id: tid, unit: c.level, help: c.help, codes: [...codesOf(c.interaction)].sort(), steps: buildSteps(c) };
     for (const st of T.steps) if (st.kind === 'choice' && !st.inspect) st.options = shuffle(t, st.options);
     for (const st of T.steps) if (st.kind === 'sort') st.items = shuffle(t, st.items);
+    for (const st of T.steps) if (st.kind === 'write') { st.cards = shuffle(t, st.cards); // ekrandaki sıra hiçbir zaman çözümün sırası değildir
+      if (st.cards.filter((q) => !q.error).map((q) => q.id).join() === 'k0,k1,k2') st.cards.reverse(); }
+    if (c.phase !== 'exam' && c.phase !== 'model') endings(t, T, tid);
     return T;
+  }
+  // Görevlerin sonu hep sayı tuşu olmasın: kurma adımından sonra doğru teslimatı yollamak ya da kamyonu tek tek yüklemek
+  const BUILDS = new Set(['expr', 'tile', 'shear', 'twin']);
+  function endings(t, T, tid) {
+    for (const st of T.steps) if (st.kind === 'number' && st.act === 'crate' && Number(st.expect) <= 60) st.end = 'load';
+    if (Number(String(tid).replace(/\D/g, '')) % 2) return;
+    const at = T.steps.map((st, i) => (st.kind === 'number' && st.act === 'order' && !st.karo && !st.from && !st.rotate && T.steps.slice(0, i).some((q) => BUILDS.has(q.kind) || q.cut) ? i : -1)).filter((i) => i >= 0).at(-1);
+    if (at == null) return;
+    const st = T.steps[at]; const e = Number(st.expect); const step = Math.max(2, Math.round(e / 9));
+    const near = shuffle(t, [e + step, e - step, e + 10, e - 10, e + 2 * step]).filter((v) => v > 0);
+    const wrong = []; for (const q of [...shuffle(t, st.traps).slice(0, 2), ...near.map((v) => ({ value: String(v), error: null }))]) if (wrong.length < 3 && q.value !== st.expect && !wrong.some((w) => w.value === String(q.value))) wrong.push({ value: String(q.value), error: q.error });
+    st.end = 'send'; st.sends = shuffle(t, [{ value: st.expect, error: null }, ...wrong]);
   }
   function buildTasks(t) {
     const tasks = {};
@@ -297,6 +313,12 @@
   const plotRect = (g) => { const w = g.ri(6, 15); let h = g.ri(4, 11); if (w === h) h += 1; return { shape: 'rect', w, h, unit: 'm' }; };
   // Her tür: { plots, q (yer adından sonraki soru), steps, hints (3), sol }
   const GEN = {
+    temel(g, pl) { // ön koşul: birim kareleri sıra sıra saymak
+      const w = g.ri(3, 5); let h = g.ri(2, 4); if (w === h) h -= 1; const A = w * h;
+      return { plots: { p1: { shape: 'rect', w, h, unit: 'm' } }, q: `${pl} küçük bir parsel: ${w} m × ${h} m. Bir adım geri gidip kareleri sayalım: sıraları ser, sonra üç soruyu sırayla yanıtla.`,
+        steps: [{ type: 'doseme', label: 'Sıraları ser', act: 'lay_rows', plot: 'p1', rows: h, perRow: w }, g.sayi('Bir sırada kaç kare var?', 'count', `${w}`, w), g.sayi('Kaç sıra var?', 'count', `${h}`, h), g.alan('Toplam kare (m²)', A, [[w + h, 'E_ADD_SIDES'], [2 * (w + h), 'E_PERIMETER']])],
+        hints: ['Her küçük kare 1 m²\'dir.', 'Yan yana duran kareler bir sıradır.', `${h} sıra var, her sırada ${w} kare.`], sol: `${h} sıra × ${w} kare = ${A} kare = ${A} m².` };
+    },
     rect(g, pl, learn) {
       let w = g.ri(6, learn ? 10 : 14), h = g.ri(3, learn ? 7 : 11); if (w === h) h = h > 3 ? h - 1 : h + 2; const A = w * h;
       return { plots: { p1: { shape: 'rect', w, h, unit: 'm' } }, q: learn ? `${pl} ${w} m × ${h} m. Sıraları ser, işlemi parselin kenarlarıyla kur, sonra çim siparişini yaz.` : `${pl} ${w} m × ${h} m. Yöntemini işlem olarak kur, sonra çim siparişini m² olarak yaz.`,
@@ -469,8 +491,8 @@
       s: [g.alan('Alan (m²)', A, [[b * h, 'E_NO_HALF'], [(b * s) / 2, 'E_SLANT_SIDE']]), g.sec('Değerlendirme', null, `${x} m tabanlı, ${y} m yükseklikli üçgen ${(x * y) / 2} m²; paralelkenar ${x * y} m². Çıkarım tutar.`, [`Çıkarım yalnız eşkenar üçgenlerde tutar; ${x} ile ${y} için üçgen ${x * y} m² olur.`, 'E_NO_HALF'], [`Çıkarım yanlış; üçgenin alanı eğik kenarla bulunur, ${x} × ${y + 2} ÷ 2 = ${(x * (y + 2)) / 2} m² olur.`, 'E_SLANT_SIDE'])], sol: `${b} × ${h} ÷ 2 = ${A} m².` }; },
     (g) => { const w = g.ri(11, 16), h = g.ri(6, 10), A = w * h; return { p: { shape: 'rect', w, h, unit: 'm' }, q: `Alanı ${A} m² olan dikdörtgen bir ${g.one(['seranın', 'atölyenin', 'sergi salonunun'])} bir kenarı ${w} m'dir. Öbür kenarı kaç metredir? Sonra kullandığın ilişkiyi seç.`,
       s: [g.sayi('Kenar (m)', null, `${A} // ${w}`, h, [[A - w, 'E_INVERSE'], [A / 2, 'E_INVERSE']]), g.sec('İlişki', null, `${w} × ? = ${A} olduğundan öbür kenar = ${A} ÷ ${w}.`, ['Alan − bilinen kenar = öbür kenar.', 'E_INVERSE'], ['Alan ÷ 2 = öbür kenar, çünkü dikdörtgenin iki kenarı vardır.', 'E_INVERSE'])], sol: `${A} ÷ ${w} = ${h} m.` }; },
-    (g) => { const w = g.ri(12, 18), h = g.ri(8, 12), nw = g.ri(3, 7), nh = g.ri(2, 5), A = w * h - nw * nh; return { p: { shape: 'L', w, h, nw, nh, unit: 'm' }, q: `Bir ${g.one(['kütüphanenin okuma salonu', 'yüzme kulübünün giriş salonu', 'müzenin alt katı'])} L biçimindedir: ${w} m × ${h} m'lik dikdörtgenin bir köşesinden ${nw} m × ${nh} m'lik bölüm çıkarılmıştır. Zeminin alanını bul. Sonra çözüm yolunu, hangi stratejiyi neden seçtiğini ve sonucunu nasıl tahmin ettiğini kendi ifadelerinle yaz. Yazın yalnız bu cihazda kalır.`,
-      s: [g.sayi('Alan (m²)', null, `rect(${w},${h}) - rect(${nw},${nh})`, A, [[w * h, 'E_BOUNDING_BOX'], [w * h + nw * nh, 'E_HOLE_ADDED']]), { type: 'yazma', label: 'Çözüm yolu', role: 'gerekce', prompt: 'Hangi stratejiyi neden seçtin, sonucu önceden nasıl tahmin ettin, nasıl hesapladın?', example: `Bütün dikdörtgen ${w * h} m²; eksik köşe ${nw * nh} m². ${w * h} − ${nw * nh} = ${A} m².` }], sol: `${w * h} − ${nw * nh} = ${A} m².` }; },
+    (g) => { const w = g.ri(12, 18), h = g.ri(8, 12), nw = g.ri(3, 7), nh = g.ri(2, 5), A = w * h - nw * nh; return { p: { shape: 'L', w, h, nw, nh, unit: 'm' }, q: `Bir ${g.one(['kütüphanenin okuma salonu', 'yüzme kulübünün giriş salonu', 'müzenin alt katı'])} L biçimindedir: ${w} m × ${h} m'lik dikdörtgenin bir köşesinden ${nw} m × ${nh} m'lik bölüm çıkarılmıştır. Zeminin alanını bul. Sonra tahminden kontrole çözüm yolunu adım adım sırala.`,
+      s: [g.sayi('Alan (m²)', null, `rect(${w},${h}) - rect(${nw},${nh})`, A, [[w * h, 'E_BOUNDING_BOX'], [w * h + nw * nh, 'E_HOLE_ADDED']]), { type: 'yazma', label: 'Yöntemini sırala', role: 'gerekce', order: [`Tahmin et: ${w} × ${h} = ${w * h} sayısından biraz küçük olmalı.`, `Boş köşeyi bütünden çıkar: ${w * h} − ${nw * nh} = ${A}.`, `Kontrol et: ${A} + ${nw * nh} yine ${w * h} eder; zemin ${A} m².`], wrong: { text: `Boş köşeyi bütüne ekle: ${w * h} + ${nw * nh} = ${w * h + nw * nh}.`, error: 'E_HOLE_ADDED' } }], sol: `${w * h} − ${nw * nh} = ${A} m².` }; },
     (g) => { const w = g.ri(18, 26), h = g.ri(11, 15), nw = g.ri(4, 9), nh = g.ri(3, 6), W = w * h, H = nw * nh, A = W - H; return { p: { shape: 'pool', w, h, nw, nh, unit: 'm' }, q: `Bir ${g.one(['fuar salonunun zemini', 'spor salonunun zemini', 'tören alanı'])} ${w} m × ${h} m'dir; ortasında ${nw} m × ${nh} m'lik bir sahne vardır. Sahnenin dışında kalan yer halıyla kaplanacaktır. Kaç m² halı gerekir? Sonra sonucunu kontrol eden ifadeyi seç.`,
       s: [g.alan('Halı (m²)', A, [[W, 'E_HOLE_IGNORED'], [W + H, 'E_HOLE_ADDED']]), g.sec('Kontrol', null, `${A} + ${H} = ${W} = ${w} × ${h}; halı ve sahne bütün zemini verir.`, [`${A} − ${H} = ${A - H} zeminin tamamıdır.`, 'E_HOLE_ADDED'], [`${A}, ${W} sayısından küçük olduğu için kesin doğrudur.`, 'E_HOLE_IGNORED'])], sol: `${W} − ${H} = ${A} m².` }; },
     (g) => { const nx = g.ri(4, 7), nw = g.ri(4, 8), h = g.ri(9, 13), nh = g.ri(3, h - 4), w = 2 * nx + nw, W = w * h, H = nw * nh, A = W - H; return { p: { shape: 'U', w, h, nx, nw, nh, unit: 'm' }, q: `Bir ${g.one(['hastane bahçesi', 'çarşının avlusu', 'yurdun terası'])} U biçimindedir: ${w} m × ${h} m'lik dikdörtgenin üst kenarının ortasından ${nw} m genişliğinde, ${nh} m derinliğinde bir bölüm çıkarılmıştır. Alanını bul. Sonra iki öğrencinin çözüm yolu için doğru değerlendirmeyi seç: Mert: ${w} × ${h} − ${nw} × ${nh}. Elif: ${nx} × ${h} + ${nw} × ${h - nh} + ${nx} × ${h}.`,
@@ -479,23 +501,23 @@
       return { q: 'Aşağıdaki alan problemlerini, çözümlerinde kullanılabilecek stratejiyle eşleştir. Sonra eşleştirmeni açıklayan ifadeyi seç.', s: [{ type: 'siniflama', label: 'Strateji', bins: [{ id: 'kay', label: 'Kes, kaydır, dikdörtgen yap' }, { id: 'dik', label: 'Dikdörtgenlere ayır ya da bütünden çıkar' }, { id: 'ikiz', label: 'Eşini ekle, yarısını al' }],
         items: [...pick('kay', ['Paralelkenar biçimli tente', 'Karşılıklı kenarları paralel, yana yatık duvar panosu', 'Yola eğik yerleşmiş, karşılıklı kenarları paralel park yeri'], 1), ...pick('dik', ['Ortasında dikdörtgen sahne olan dikdörtgen salon', 'U biçimli balkon', 'Bir köşesi asansöre ayrılmış dikdörtgen koridor'], 2), ...pick('ikiz', ['Üç köşeli yelken', 'Çatının üçgen ön yüzü', 'Üç yolun arasında kalan üç kenarlı çiçeklik'], 2)] },
       g.sec('Açıklama', null, 'Strateji, şeklin özelliğine göre seçilir: dik köşeli parçalar, paralel kenarlar ya da eş üçgen.', ['Her probleme aynı strateji uygulanır: iki kenarı çarp.', 'E_STRATEGY_SCOPE'], ['Üçgende de kaydırma yeter; yarıya bölmek gerekmez.', 'E_NO_HALF'])], sol: 'Paralelkenar: kes ve kaydır. Dik köşeli şekiller: ayır ya da çıkar. Üçgen: eşini ekle, yarısını al.' }; },
-    (g, k) => { const yes = k % 2 === 1; const [a, b] = yes ? ['dm²', 'cm²'] : ['cm²', 'mm²']; return { q: yes ? 'Bir öğrenci şöyle diyor: "m², dm², cm², mm² sırasında her alan birimi, bir sonraki küçük birimin 100 katıdır." Bu genellemeyi değerlendir; sonra en az iki örnekle neden doğru ya da yanlış olduğunu yaz. Yazın yalnız bu cihazda kalır.' : 'Bir öğrenci cm² ile mm² arasında şöyle bir kural yazıyor: "Uzunlukta olduğu gibi alanda da her birim, bir sonraki küçük birimin 10 katıdır." Bu genellemeyi değerlendir; sonra en az iki örnekle açıkla. Yazın yalnız bu cihazda kalır.',
-      s: [{ type: 'genelleme', label: 'Değerlendirme', claim: yes ? 'G_UNIT_100' : 'G_UNIT_10', verdict: yes ? 'her_zaman' : 'hicbir_zaman' }, { type: 'yazma', label: 'Örneklerle açıkla', role: 'gerekce', prompt: 'Genelleme neden doğru ya da yanlış? En az iki birim örneği ver.', example: `1 ${a}, kenarı 10 küçük birim olan karedir: 10 × 10 = 100 ${b}.` },
+    (g, k) => { const yes = k % 2 === 1; const [a, b] = yes ? ['dm²', 'cm²'] : ['cm²', 'mm²']; return { q: yes ? 'Bir öğrenci şöyle diyor: "m², dm², cm², mm² sırasında her alan birimi, bir sonraki küçük birimin 100 katıdır." Bu genellemeyi değerlendir; sonra nedenini adım adım sırala.' : 'Bir öğrenci cm² ile mm² arasında şöyle bir kural yazıyor: "Uzunlukta olduğu gibi alanda da her birim, bir sonraki küçük birimin 10 katıdır." Bu genellemeyi değerlendir; sonra nedenini adım adım sırala.',
+      s: [{ type: 'genelleme', label: 'Değerlendirme', claim: yes ? 'G_UNIT_100' : 'G_UNIT_10', verdict: yes ? 'her_zaman' : 'hicbir_zaman' }, { type: 'yazma', label: 'Nedenini sırala', role: 'gerekce', order: [`1 ${a}, kenarı 10 küçük birim olan bir karedir.`, `Kareyi say: 10 sıra × 10 kare = 100 ${b}.`, 'Karar ver: alanda her basamak 10 değil 100 kattır.'], wrong: { text: `Uzunluk gibi say: 1 ${a} içinde 10 tane ${b} vardır.`, error: 'E_UNIT_LENGTH' } },
         g.sec('Kararını gösteren örnek', null, `1 ${a} = 100 ${b}`, [`1 ${a} = 10 ${b}`, 'E_UNIT_LENGTH'], [`1 ${a} = 1000 ${b}`, 'E_UNIT_LENGTH'])], sol: `Alanda her basamak 10 × 10 = 100 kattır: 1 ${a} = 100 ${b}.` }; },
     (g) => { let w, h, q; do { w = g.ri(11, 18); h = g.ri(5, 9); q = g.ri(3, 7); } while ((w * h) % q === 0); const A = w * h, N = cdiv(A, q), P = 2 * (w + h); return { p: { shape: 'rect', w, h, unit: 'm' }, q: `${w} m × ${h} m'lik bir ${g.one(['yemekhane', 'laboratuvar', 'kiler'])} zemini döşemeyle kaplanacaktır. Bir kutu döşeme ${q} m² kaplar. Kaç kutu gerekir? Sonra cevabını açıklayan ifadeyi seç.`,
       s: [g.sayi('Kutu', null, `cdiv(A('p1'), ${q})`, N, [[N - 1, 'E_ROUND_DOWN'], [P, 'E_PERIMETER']]), g.sec('Açıklama', null, `${A} ÷ ${q} = ${N - 1} kalan ${A - (N - 1) * q}; kalan yer için ${N}. kutu gerekir.`, [`${A} ÷ ${q} = ${N - 1}; kalan küçük olduğu için ${N - 1} kutu yeter.`, 'E_ROUND_DOWN'], [`Zeminin çevresi ${P} m; her metreye bir kutu, ${P} kutu.`, 'E_PERIMETER'])], sol: `${A} ÷ ${q} = ${N - 1} ve kalan var; ${N} kutu.` }; },
   ];
   const cap = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1);
-  function genTask(rnd, L, k, n) {
+  function genTask(rnd, L, k, n, basic) {
     const g = genTools(rnd); const base = C.tasks[L.taskIds[0]]; const id = `y${L.n}-${k}-${n}`;
     if (L.part === 'exam') {
       const x = EXAM_GEN[n](g, k);
       return { id, gen: true, level: L.content, phase: 'exam', title: `Yeniden ölçüm ${n + 1}`, question: x.q, plots: x.p ? { p1: x.p } : {}, context: 'okul', interaction: { type: 'adimli', steps: x.s.map((st) => ({ ...st, act: null })) }, help: base.help, hints: [], feedback: {}, solution: x.sol, source: { kind: 'generated' } };
     }
-    const kinds = KINDS[L.n]; if (!kinds) return null;
+    const kinds = basic ? ['temel'] : KINDS[L.n]; if (!kinds) return null;
     const learn = L.part === 'learn'; const kind = kinds[n % kinds.length]; const place = PLACES[(k * 3 + L.n + n) % PLACES.length];
     const x = GEN[kind](g, place, learn); const tag = learn ? 'Onarım' : 'Yeni ölçüm';
-    return { id, gen: true, kind, level: L.content, phase: learn ? 'guided' : 'independent', title: `${tag} ${n + 1}: ${x.q.startsWith(place) ? cap(place) : 'Genelleme Kulesi'}`, question: `${tag}: ${x.q}`, plots: x.plots, context: 'kasaba',
+    return { id, gen: true, kind, level: L.content, phase: basic ? 'model' : learn ? 'guided' : 'independent', title: `${tag} ${n + 1}: ${x.q.startsWith(place) ? cap(place) : 'Genelleme Kulesi'}`, question: `${tag}: ${x.q}`, plots: x.plots, context: 'kasaba',
       interaction: { type: 'adimli', steps: x.steps }, help: base.help, hints: learn ? x.hints : [], feedback: {}, solution: x.sol, source: { kind: 'generated' } };
   }
   function retakeTasks(S, li) { // hatadan sonra aynı seviyeye dönüşte aynı beceriyi ölçen, görülmemiş görevler
@@ -503,8 +525,9 @@
     let seed = ((S.seed0 || 1) * 31 + k * 7919 + li * 104729) >>> 0;
     const t = { rand: () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; } };
     S.gen = S.gen || {}; const out = []; const seen = new Set();
-    for (let i = 0; i < L.taskIds.length; i++) {
-      let c = null; for (let j = 0; j < 20 && (!c || seen.has(JSON.stringify([c.plots, c.interaction.steps]))); j++) c = genTask(t.rand, L, k, i);
+    const basic = S.basic === li;
+    for (let i = 0; i < (basic ? 2 : L.taskIds.length); i++) {
+      let c = null; for (let j = 0; j < 20 && (!c || seen.has(JSON.stringify([c.plots, c.interaction.steps]))); j++) c = genTask(t.rand, L, k, i, basic);
       if (!c) return; seen.add(JSON.stringify([c.plots, c.interaction.steps])); S.gen[c.id] = c; out.push(buildTask(t, c.id, c));
     }
     S.tasks[L.id] = out;
@@ -536,6 +559,7 @@
     if (st.drag) { S.w.cut = { dir: 'v', at: 1 }; S.w.cuts = []; }
     if (st.rotate) S.w.rot = false;
     if (st.kind === 'expr') S.w.ex = [];
+    if (st.kind === 'write') S.w.order = [];
     if (st.kind === 'est') S.w.pos = 0;
     if (st.kind === 'foot' || st.kind === 'shear') { S.w.pos = 0; S.w.cutDone = false; }
     if (st.kind === 'twin') S.w.turn = 0;
@@ -561,8 +585,15 @@
     if (S.w.value) S.w.value = ''; // yanlış sayı kutuda kalmaz: bir sonraki deneme temiz başlar
     const own = extra.generic ? null : content(S).feedback?.[c];
     S.feedback = extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${c}`, tone: 'warn', code: c };
+    S.w.miss = (S.w.miss || 0) + 1; // aynı adımda ikinci yanlışta anlatım değişir, ön koşula dönüş açılır
+    if (S.w.miss >= 2) S.feedback = { key: `again.${c}`, tone: 'warn', code: c };
     S.lastError = { code: c, step: st.id, response: extra.response ?? '', n: (S.lastError?.n || 0) + 1 };
     S.flash = { kind: 'warn', code: c, n: S.flash?.n + 1 || 1 };
+  }
+  // Tuzak dışı yanlış sayı: geri bildirim görevin neyi sorduğuna uyar (alan dili yalnız alan sorusunda)
+  function missFb(st, value) {
+    const v = Number(value); const kind = st.karo ? 'karo' : st.from || st.act === 'ladder' ? 'unit' : st.act === 'crate' ? 'crate' : st.act === 'resize' ? 'side' : st.act === 'count' ? 'count' : st.src === 'alan' ? 'area' : 'calc';
+    return { key: `fb.${kind}${v < Number(st.expect) ? 'Small' : 'Big'}`, vars: { v } };
   }
   function ok(S, st, response, msg) {
     attempt(S, st.id, true, null, response);
@@ -595,15 +626,25 @@
     const errs = Object.entries(run.errors).sort((a, b) => b[1] - a[1]);
     S.mastery[lv.id] = INDEPENDENT.has(lv.phase) ? (run.independent === run.total && run.total >= 2 ? 'mastered' : 'needs_repair') : S.mastery[lv.id] || null;
     S.repair = INDEPENDENT.has(lv.phase) && errs.length ? { code: errs[0][0], levelId: repairLevel(S, errs[0][0]) } : null;
+    if (S.pre != null && S.li === S.pre + 1) { // ön test: yanlışsız geçen öğretimi atlar; hata varsa ceza yok, birlikte öğrenilir
+      const li = S.pre; S.pre = null;
+      if (S.mastery[lv.id] === 'needs_repair') { delete S.mastery[lv.id]; delete S.completed[lv.id]; S.repair = null; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1; startLevel(S, li); S.feedback = { key: 'fb.pretestBack', tone: 'info' }; return; }
+      S.completed[LEVELS[li].id] = true;
+    }
     if (S.mastery[lv.id] === 'needs_repair') {
       S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
       // Onarım zorunlu: sonraki seviye açılmaz. Önce hatanın öğretici seviyesi, sonra aynı seviye yeni ölçülerle.
-      const ri = S.repair ? LEVELS.findIndex((l) => l.id === S.repair.levelId) : -1;
-      if (ri >= 0 && ri !== S.li && !S.after) { S.after = { retake: S.li }; S.retake[LEVELS[ri].id] = (S.retake[LEVELS[ri].id] || 0) + 1; startLevel(S, ri); /* onarım da yeni ölçülerle */ S.feedback = { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title }, why: S.repair.code }; return; }
-      startLevel(S, S.li); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return;
+      let ri = S.repair ? LEVELS.findIndex((l) => l.id === S.repair.levelId) : -1;
+      const again = S.retake[lv.id] >= 2 && S.repair; // aynı ölçüm yine tutmadı: aynı atölyeye dönmek yerine ön koşula in, başka anlat
+      let tg = null; if (again && lv.part !== 'exam') { tg = preTarget(S); ri = tg.li; }
+      if (ri >= 0 && ri !== S.li && !S.after) {
+        S.after = { retake: S.li };
+        if (tg) toPre(S, tg); else { S.retake[LEVELS[ri].id] = (S.retake[LEVELS[ri].id] || 0) + 1; startLevel(S, ri); } // onarım da yeni ölçülerle
+        S.feedback = again ? { key: 'fb.repairAgain', tone: 'info', vars: { title: LEVELS[ri].title }, why2: S.repair.code } : { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title }, why: S.repair.code }; return;
+      }
+      startLevel(S, S.li); S.feedback = again ? { key: 'fb.retakeNow', tone: 'info', why2: S.repair.code } : { key: 'fb.retakeNow', tone: 'info' }; return;
     }
-    if (S.after && S.after.retake != null && S.after.retake !== S.li) { const r = S.after.retake; S.after = null; startLevel(S, r); S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return; }
-    if (S.after && S.after.retake === S.li) S.after = null;
+    if (returnAfter(S)) return;
     // Kasaba hedefi: biten seviyenin binasını öğrenci kasaba haritasında boş bir arsaya kendisi yerleştirir (kalıcı)
     if (lv.part !== 'exam' && S.li + 1 < LEVELS.length && !S.town.some((b) => b.levelId === lv.id)) {
       S.unlocked = Math.max(S.unlocked, S.li + 1); S.placing = { levelId: lv.id, next: S.li + 1, model: 0, opened: lv.part === 'case' ? lv.section : null };
@@ -617,6 +658,39 @@
     if (code === 'E_CALC' || code === 'E_SETUP') { const own = LEVELS.find((l) => l.content === level(S).content && l.part === 'learn'); if (own) return own.id; }
     return ERROR_TO_LEVEL[code];
   }
+  // Her konunun ön koşulu (içerik seviyesi → daha önceki konu); ilk konunun ön koşulu birim kare saymaktır ('temel')
+  const PRE = { 1: 0, 2: 1, 3: 1, 4: 1, 5: 4, 6: 4, 7: 1, 8: 7, 9: 1, 10: 9, 11: 10, 12: 10, 13: 5, 14: 8, 15: 13, 16: 10, 17: 13, 19: 1 };
+  const learnIndex = (content) => LEVELS.findIndex((l) => l.content === content && l.part === 'learn');
+  function preTarget(S) {
+    const L = level(S); let c = PRE[L.content];
+    if (L.part === 'repair') { const own = LEVELS.find((l) => l.id === ERROR_TO_LEVEL[S.lastError?.code]); c = own ? PRE[own.content] : 0; }
+    return c ? { li: learnIndex(c), basic: false } : { li: 0, basic: true };
+  }
+  const canBack = (S) => !S.done && !S.reveal && level(S).part !== 'exam' && (S.w.miss || 0) >= 2 && S.basic !== S.li;
+  function toPre(S, tg) { if (tg.basic) S.basic = tg.li; S.retake[LEVELS[tg.li].id] = (S.retake[LEVELS[tg.li].id] || 0) + 1; startLevel(S, tg.li); }
+  function goBack(S) {
+    const L = level(S); const tg = preTarget(S); const learn = L.part === 'learn';
+    S.after = { retake: S.li, ti: learn ? S.ti : 0, then: S.after || null }; S.pre = null;
+    if (!learn) S.retake[L.id] = (S.retake[L.id] || 0) + 1; // bağımsız seviyeye dönüş yeni ölçülerle, baştan
+    toPre(S, tg); S.feedback = { key: 'fb.back', tone: 'info' };
+  }
+  function returnAfter(S) { // onarım ya da ön koşul bitti: kalınan yere dön
+    const a = S.after; if (!a || a.retake == null) return false;
+    const basic = S.basic === S.li; if (basic) S.basic = null;
+    S.after = a.then || null;
+    if (a.retake === S.li && !basic) return false;
+    const L = LEVELS[a.retake];
+    if (basic && a.retake === S.li && a.ti != null) { delete S.retake[L.id]; let n = (S.seed0 || 1) >>> 0; const t = { rand: () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; } }; S.tasks[L.id] = L.taskIds.map((tid) => buildTask(t, tid)); }
+    startLevel(S, a.retake); if (a.ti && a.ti < S.tasks[L.id].length) { S.ti = a.ti; resetTask(S); }
+    S.feedback = { key: 'fb.retakeNow', tone: 'info' }; return true;
+  }
+  // "Biliyorum": öğretim seviyesinde iki bağımsız soruyla kendini gösteren atlar; onarım atölyesi açığı olmayana zorunlu değildir
+  function canSkip(S) {
+    const L = level(S); if (S.after || (S.retake && S.retake[L.id]) || S.ti !== 0 || S.si !== 0) return false;
+    if (L.part === 'learn') return LEVELS[S.li + 1]?.part === 'master';
+    return L.part === 'repair' && LEVELS.slice(0, S.li).every((l) => S.mastery[l.id] !== 'needs_repair');
+  }
+  const canFinishCase = (S) => level(S).part === 'case' && S.ti >= 2 && S.si === 0 && !S.reveal && S.levelRun.total >= 2 && S.levelRun.independent === S.levelRun.total;
   function advanceStep(S) {
     if (S.si + 1 < task(S).steps.length) { S.si += 1; resetStep(S); return; }
     finishTask(S);
@@ -661,31 +735,49 @@
       }
       case 'number': {
         if (st.rotate && !w.rot) { good.add('rotate'); break; }
+        if (st.end === 'send') { good.add(`send-${st.sends.findIndex((q) => q.value === st.expect)}`); break; }
+        if (st.end === 'load') { const d = Number(st.expect) - (Number(w.value) || 0); good.add(d >= 5 ? 'load-5' : d > 0 ? 'nudge-up' : d < 0 ? 'nudge-down' : 'check'); break; }
         const v = w.value; const target = st.expect;
         if (v === target) good.add('check'); else good.add(target.startsWith(v) ? `key-${target[v.length]}` : 'key-del');
         break;
       }
       case 'sort': good.add(`bin-${st.items[w.idx].bin}`); break;
       case 'verdict': good.add(`ver-${st.expect}`); break;
-      case 'write': good.add('save-note'); break;
+      case 'write': { const at = w.order.findIndex((q, k) => q !== `k${k}`); good.add(at >= 0 ? `line-${w.order[at]}` : w.order.length < st.want ? `line-k${w.order.length}` : 'save-note'); break; }
       default: break;
     }
     return good;
   }
 
-  const DECISIVE = new Set(['pick', 'tog', 'key', 'check', 'bin', 'ver', 'lay', 'twin']);
+  const DECISIVE = new Set(['pick', 'tog', 'key', 'check', 'bin', 'ver', 'lay', 'twin', 'line', 'send']);
   // Eski sürümün kaydı: görev düzeni değişti; ilerleme (açılan/biten seviye, ustalık, kasaba) korunur, seviye baştan kurulur
   function migrate(fresh, old) {
     if (!old || old.ver === fresh.ver) return old;
+    if (old.ver === 7) return upgrade7(fresh, old);
     for (const k of ['completed', 'mastery', 'town', 'garden']) if (old[k] && typeof old[k] === 'object') fresh[k] = old[k];
     fresh.unlocked = Math.min(LEVELS.length - 1, Math.max(0, Number(old.unlocked) || 0));
     startLevel(fresh, Math.min(fresh.unlocked, Math.max(0, Number(old.li) || 0))); return fresh;
   }
+  // Canlı sürümün (ver 7) kaydı: kaldığı görev ve adım, açılanlar, kasaba, süsler aynen; yalnız görev tanımları yenilenir
+  function upgrade7(fresh, old) {
+    const S = { ...old, ver: fresh.ver, gen: old.gen || {}, retake: old.retake || {}, tasks: { ...fresh.tasks } };
+    LEVELS.forEach((L, li) => { if (old.tasks?.[L.id]?.[0]?.id?.startsWith('y')) retakeTasks(S, li); });
+    S.li = Math.min(LEVELS.length - 1, Math.max(0, Number(S.li) || 0)); const list = S.tasks[LEVELS[S.li].id];
+    S.ti = Math.min(list.length - 1, Math.max(0, Number(S.ti) || 0)); S.si = Math.min(list[S.ti].steps.length - 1, Math.max(0, Number(S.si) || 0));
+    const fb = S.feedback; resetStep(S); S.feedback = fb; return S;
+  }
+  // Final sonrası: öğrenci kendi kasabasını süslemeyi sürdürür (kind < 0 son süsü kaldırır)
+  function decorateHome(S, lot, kind) {
+    const b = S.town.find((q) => q.lot === lot); if (!b || !S.done) return false;
+    const list = (S.garden[b.levelId] || []).slice();
+    if (kind < 0) { if (!list.length) return false; list.pop(); } else if (list.length >= 6) return false; else list.push(kind);
+    S.garden[b.levelId] = list; return true;
+  }
   const RULES = {
-    migrate,
+    migrate, decorateHome, preTarget,
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, decoSpots, shownPlot, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, ver: 7, reveal: false, made: null, est: null, stretched: null };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 8, reveal: false, made: null, est: null, stretched: null };
       startLevel(S, 0);
       S.events = [];
       return S;
@@ -719,15 +811,19 @@
             if (st.drag) { for (const id of ['cut-less', 'cut-more', 'cut-turn', 'cut-go']) acts.push({ id, type: 'cut' }); break; }
             for (const o of st.options) if (!w.off.includes(o.id)) acts.push({ id: `pick-${o.id}`, type: 'pick' }); break;
           case 'multi': for (const o of st.options) acts.push({ id: `tog-${o.id}`, type: 'tog' }); acts.push({ id: 'check', type: 'check' }); break;
-          case 'number': if (st.rotate && !w.rot) { acts.push({ id: 'rotate', type: 'rotate' }); break; } keypad(); if (NUDGE.has(st.act)) { acts.push({ id: 'nudge-up', type: 'nudge' }); acts.push({ id: 'nudge-down', type: 'nudge' }); } acts.push({ id: 'check', type: 'check' }); break;
+          case 'number': if (st.rotate && !w.rot) { acts.push({ id: 'rotate', type: 'rotate' }); break; }
+            if (st.end === 'send') { st.sends.forEach((q, k) => { if (!w.off.includes(k)) acts.push({ id: `send-${k}`, type: 'send' }); }); break; }
+            if (st.end === 'load') { for (const id of ['load-5', 'nudge-up', 'nudge-down']) acts.push({ id, type: 'nudge' }); acts.push({ id: 'check', type: 'check' }); break; }
+            keypad(); if (NUDGE.has(st.act)) { acts.push({ id: 'nudge-up', type: 'nudge' }); acts.push({ id: 'nudge-down', type: 'nudge' }); } acts.push({ id: 'check', type: 'check' }); break;
           case 'sort': for (const b of st.bins) acts.push({ id: `bin-${b.id}`, type: 'bin' }); break;
           case 'verdict': for (const v of ['her_zaman', 'bazen', 'hicbir_zaman']) if (!w.off.includes(v)) acts.push({ id: `ver-${v}`, type: 'ver' }); break;
-          case 'write': if (!independent(S)) acts.push({ id: 'example-note', type: 'note' }); acts.push({ id: 'save-note', type: 'note' }); break;
+          case 'write': for (const q of st.cards) acts.push({ id: `line-${q.id}`, type: 'line' }); if (w.order.length === st.want) acts.push({ id: 'save-note', type: 'note' }); break;
           default: break;
         }
         if (S.taskHint < maxHint(S)) acts.push({ id: 'hint', type: 'hint' });
-        const L = level(S);
-        if (L.part === 'learn' && !S.after && !(S.retake && S.retake[L.id]) && S.ti === 0 && S.si === 0 && LEVELS[S.li + 1]?.part === 'master') acts.push({ id: 'skip', type: 'skip' });
+        if (canSkip(S)) acts.push({ id: 'skip', type: 'skip' });
+        if (canFinishCase(S)) acts.push({ id: 'finish-case', type: 'skip' });
+        if (canBack(S)) acts.push({ id: 'back', type: 'back' });
         if (S.repair && S.repair.levelId && LEVELS.findIndex((l) => l.id === S.repair.levelId) <= S.unlocked) acts.push({ id: 'repair', type: 'repair' });
       }
       acts.push({ id: 'listen', idle: true });
@@ -762,10 +858,12 @@
         S.feedback = { text: content(S).hints[Math.min(S.taskHint, 3) - 1], tone: 'hint' };
         return;
       }
-      if (id === 'skip') { S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = { key: 'fb.skip', tone: 'info' }; return; }
-      if (id === 'repair') { const li = LEVELS.findIndex((l) => l.id === S.repair.levelId); S.repair = null; startLevel(S, li); return; }
+      if (id === 'skip') { if (!canSkip(S)) return; const test = level(S).part === 'learn'; if (test) S.pre = S.li; S.unlocked = Math.max(S.unlocked, S.li + 1); startLevel(S, S.li + 1); S.feedback = { key: test ? 'fb.pretest' : 'fb.skip', tone: 'info' }; return; }
+      if (id === 'finish-case') { if (!canFinishCase(S)) return; S.ti = S.tasks[level(S).id].length - 1; leaveTask(S); return; }
+      if (id === 'back') { if (canBack(S)) goBack(S); return; }
+      if (id === 'repair') { const li = LEVELS.findIndex((l) => l.id === S.repair.levelId); S.repair = null; S.pre = null; startLevel(S, li); return; }
       if (id.startsWith('key-')) { w.value = id === 'key-del' ? w.value.slice(0, -1) : (w.value + id.slice(4)).replace(/^0+(?=\d)/, '').slice(0, 9); S.lastError = null; return; }
-      if (id === 'nudge-up' || id === 'nudge-down') { const v = Math.max(0, Math.min(999, (Number(w.value) || 0) + (id === 'nudge-up' ? 1 : -1))); w.value = v ? String(v) : ''; S.lastError = null; return; }
+      if (id === 'nudge-up' || id === 'nudge-down' || id === 'load-5') { const v = Math.max(0, Math.min(999, (Number(w.value) || 0) + (id === 'load-5' ? 5 : id === 'nudge-up' ? 1 : -1))); w.value = v ? String(v) : ''; S.lastError = null; return; }
       switch (st.kind) {
         case 'tile': {
           if (id !== 'lay-row') return;
@@ -853,6 +951,9 @@
         }
         case 'number': {
           if (st.rotate && !w.rot) { if (id !== 'rotate') return; w.rot = true; S.lastError = null; S.feedback = { key: 'fb.rotated', tone: 'info' }; return; }
+          if (st.end === 'send') { const k = Number(id.slice(5)); const q = id.startsWith('send-') ? st.sends[k] : null; if (!q) return;
+            if (q.value === st.expect) return ok(S, st, q.value, { key: 'fb.sent', tone: 'ok', vars: { v: q.value } });
+            w.off.push(k); return fail(S, st, q.error, { response: q.value, generic: !q.error, fb: q.error ? undefined : missFb(st, q.value) }); }
           if (id !== 'check') return;
           if (w.value === '') { S.feedback = { key: 'fb.empty', tone: 'info' }; return; }
           if (w.value === st.expect) {
@@ -862,8 +963,7 @@
           }
           const trap = st.traps.find((x) => x.value === w.value);
           if (trap) return fail(S, st, trap.error, { response: w.value });
-          const v = Number(w.value); const e = Number(st.expect);
-          return fail(S, st, null, { response: w.value, generic: true, fb: { key: v < e ? 'fb.tooSmall' : 'fb.tooBig', vars: { v } } });
+          return fail(S, st, null, { response: w.value, generic: true, fb: missFb(st, w.value) });
         }
         case 'sort': {
           const bin = id.slice(4); const it = st.items[w.idx];
@@ -877,10 +977,13 @@
           return fail(S, st, null, { response: v, pref: PREF.verdict });
         }
         case 'write': {
-          // Yazı yalnız cihazda kalır (main.js yerel alan); kurallar metni görmez, köprüye gönderilmez; otomatik puanlanmaz (yetişkin rubriği).
-          if (id === 'example-note') { w.example = true; S.feedback = { key: 'fb.example', tone: 'info', vars: { text: st.example } }; return; }
-          if (id === 'save-note') { S.notes[`${T.id}:${st.id}`] = 'saved'; S.feedback = { key: 'fb.noteSaved', tone: 'ok' }; advanceStep(S); return; }
-          return;
+          // Yöntem açıklaması: adım kartlarını seç ve sırala. Boş ya da eksik sıralama gönderilemez; karttaki yanılgı kendi koduyla döner.
+          if (id.startsWith('line-')) { const k = id.slice(5); if (!st.cards.some((q) => q.id === k)) return; if (w.order.includes(k)) w.order = w.order.filter((q) => q !== k); else if (w.order.length < st.want) w.order = [...w.order, k]; S.lastError = null; return; }
+          if (id !== 'save-note' || w.order.length !== st.want) return;
+          const resp = w.order.join(','); const bad = st.cards.find((q) => q.error && w.order.includes(q.id));
+          if (bad) { w.order = w.order.filter((q) => q !== bad.id); return fail(S, st, bad.error, { response: resp }); }
+          if (w.order.some((q, k) => q !== `k${k}`)) return fail(S, st, null, { response: resp, generic: true, fb: { key: 'fb.order' } });
+          S.notes[`${T.id}:${st.id}`] = 'saved'; return ok(S, st, resp, { key: 'fb.noteSaved', tone: 'ok' });
         }
         default: return;
       }
@@ -911,7 +1014,7 @@
     },
     jumpTo(S, li, ti = 0) {
       if (!(li >= 0 && li < LEVELS.length) || li > S.unlocked) return false;
-      S.events = []; S.done = false; S.placing = null; S.parade = null; S.reveal = false; startLevel(S, li); if (ti > 0 && ti < S.tasks[LEVELS[li].id].length) { S.ti = ti; resetTask(S); } return true;
+      S.events = []; S.after = null; S.pre = null; S.basic = null; S.done = false; S.placing = null; S.parade = null; S.reveal = false; startLevel(S, li); if (ti > 0 && ti < S.tasks[LEVELS[li].id].length) { S.ti = ti; resetTask(S); } return true;
     },
     level, task, step, content, independent, maxHint,
   };

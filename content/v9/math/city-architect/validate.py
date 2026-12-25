@@ -636,6 +636,11 @@ def check_node(r, tid, node, ctx):
                 ctx['gerekce'] += 1
             if not node.get('prompt') or not node.get('example'):
                 r.e(tid, 'yazma: prompt ve example zorunlu')
+            if 'order' in node:  # serbest yazı yerine yöntem adımlarını sıralama: 3 adım + 1 yanlış kart
+                ctx['sirala'] += 1
+                w = node.get('wrong') or {}
+                if len(set(node['order'])) != 3 or not w.get('text') or w.get('error') not in ERRORS:
+                    r.e(tid, 'yazma/order: 3 ayrı adım ve hata kodlu bir yanlış kart zorunlu')
         elif t == 'adimli':
             if len(node.get('steps', [])) < 2:
                 r.e(tid, 'adimli: en az 2 adım')
@@ -768,7 +773,7 @@ def check_task(r, t, part):
         r.e(tid, 'source "original"')
 
     inter = t['interaction']
-    ctx = {'computed': 0, 'gerekce': 0, 'yazma': 0, 'manip': 0, 'in_steps': False, 'sig': [], 'choice_nodes': [],
+    ctx = {'computed': 0, 'gerekce': 0, 'yazma': 0, 'sirala': 0, 'manip': 0, 'in_steps': False, 'sig': [], 'choice_nodes': [],
            'acts': set(), 'exam': exam, 'plots': plots, 'env': make_env(plots), 'dims': dims,
            'answers': {n['answer'] for n in walk(inter) if isinstance(n.get('answer'), int)}}
     check_node(r, tid, inter, ctx)
@@ -787,7 +792,7 @@ def check_task(r, t, part):
     if ctx['yazma']:
         if not 3 <= len(t['rubric']) <= 5:
             r.e(tid, 'yazma görevinde rubric 3–5 madde')
-        if PRIVACY not in t['question']:
+        if PRIVACY not in t['question'] and ctx['yazma'] != ctx['sirala']:
             r.e(tid, f'yazma görevinin sorusu "{PRIVACY}" içermeli')
     elif t['rubric']:
         r.e(tid, 'rubric yalnız yazma görevinde')

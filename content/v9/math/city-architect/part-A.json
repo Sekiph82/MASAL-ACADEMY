@@ -72,7 +72,19 @@
       "label": "Çim siparişi (m²)",
       "act": "order",
       "plot": "p1",
-      "answer": 40
+      "answer": 40,
+      "traps": [
+       {
+        "value": 26,
+        "error": "E_PERIMETER",
+        "expr": "per(8,5)"
+       },
+       {
+        "value": 13,
+        "error": "E_ADD_SIDES",
+        "expr": "8 + 5"
+       }
+      ]
      }
     ]
    },
@@ -84,7 +96,7 @@
     "5 sıra × 8 kare = 40 kare = 40 m²."
    ],
    "feedback": {
-    "E_ADD_SIDES": "İki kenarı toplamak yalnız bir sıra ile bir sütunu sayar. Parselde sıra sayısı kadar sıra var; her sırada aynı sayıda kare.",
+    "E_ADD_SIDES": "13, uzun ve kısa kenarın toplamı: yalnız bir sıra ile bir sütunu sayar. Parselde 5 sıra var, her sırada 8 kare.",
     "E_PERIMETER": "26, parselin kenarlarını dolaşan çit uzunluğudur (çevre). Alan, içi kaplayan 40 karedir.",
     "E_SETUP": "Bu işlem parselin alanını vermiyor. Bir sıradaki kare sayısı ile sıra sayısını bul; alan bu ikisinin çarpımıdır."
    },
@@ -783,7 +795,7 @@
     "action": "tag",
     "cue": "Pazar yeri parselinde etiketler sallanır; öğrenci gerekli olanlara dokunur, Sipariş Defteri açılır ve sesli not düğmesi yanar."
    },
-   "question": "Pazar yerinin zemini taşla kaplanacak. Etiketler: zemin 14 m × 5 m, tente yüksekliği 3 m, tezgâh sayısı 20. Adım 1: gerekli etiketleri seç. Adım 2: alanı yaz. Adım 3: problemi kendi sözlerinle anlat: ne verildi, ne isteniyor, hangi ölçüleri neden kullandın? Yazın yalnız bu cihazda kalır.",
+   "question": "Pazar yerinin zemini taşla kaplanacak. Etiketler: zemin 14 m × 5 m, tente yüksekliği 3 m, tezgâh sayısı 20. Adım 1: gerekli etiketleri seç. Adım 2: alanı yaz. Adım 3: çözüm yolunu adım adım sırala.",
    "steps": [
     "Gerekli etiketleri seç.",
     "Alanı sipariş et.",
@@ -842,10 +854,19 @@
      },
      {
       "type": "yazma",
-      "label": "Kendi sözlerinle",
+      "label": "Yöntemini sırala",
       "act": "record",
-      "prompt": "Problemde ne verildi, ne isteniyor, hangi ölçüleri neden kullandın?",
-      "example": "Zeminin taş alanı isteniyor. Zemin 14 m'ye 5 m. Tente yüksekliği ve tezgâh sayısı zemini kaplamaz, onları kullanmadım. 5 sıra × 14 = 70 m²."
+      "prompt": "Çözüm yolunu sırayla diz.",
+      "example": "Zeminin taş alanı isteniyor. Zemin 14 m'ye 5 m. Tente yüksekliği ve tezgâh sayısı zemini kaplamaz, onları kullanmadım. 5 sıra × 14 = 70 m².",
+      "order": [
+       "Zemini kaplayan iki kenarı seç: 14 m ve 5 m.",
+       "5 sıra, her sırada 14 kare: 5 × 14 = 70.",
+       "Alan birimiyle yaz: 70 m² taş."
+      ],
+      "wrong": {
+       "text": "Sonucu tente yüksekliği olan 3 ile de çarp.",
+       "error": "E_EXTRA_DATA"
+      }
      }
     ]
    },
@@ -1268,7 +1289,7 @@
     "action": "tag",
     "cue": "Proje Masası'nda oda maketi açılır; tavan, pencere ve zemin ölçü etiketleri ayrı renklerde yanar. Öğrenci zemine ait etiketlere dokunur."
    },
-   "question": "Bir çalışma odasının zemini 5 m × 4 m. Tavan yüksekliği 3 m, pencere genişliği 2 m. Zemin parkeyle kaplanacak. Gerekli ölçüleri seç, parke alanını yaz ve bir arkadaşına problemi nasıl çözdüğünü kendi sözlerinle anlat. Yazın yalnız bu cihazda kalır.",
+   "question": "Bir çalışma odasının zemini 5 m × 4 m. Tavan yüksekliği 3 m, pencere genişliği 2 m. Zemin parkeyle kaplanacak. Gerekli ölçüleri seç, parke alanını yaz ve çözüm yolunu bir arkadaşın için adım adım sırala.",
    "steps": [
     "Gerekli ölçüleri seç.",
     "Parke alanını yaz.",
@@ -1328,11 +1349,20 @@
      },
      {
       "type": "yazma",
-      "label": "Kendi sözlerinle",
+      "label": "Yöntemini sırala",
       "act": "record",
       "role": "gerekce",
-      "prompt": "Ne isteniyor, hangi ölçüleri kullandın, hangilerini neden kullanmadın?",
-      "example": "Parke zemini kaplar; zemin 5 m'ye 4 m, 4 sıra × 5 = 20 m². Tavan yüksekliği ve pencere zeminde değil, kullanmadım."
+      "prompt": "Çözüm yolunu sırayla diz.",
+      "example": "Parke zemini kaplar; zemin 5 m'ye 4 m, 4 sıra × 5 = 20 m². Tavan yüksekliği ve pencere zeminde değil, kullanmadım.",
+      "order": [
+       "Yalnız zeminin kenarlarını seç: 5 m ve 4 m.",
+       "4 sıra, her sırada 5 kare: 4 × 5 = 20.",
+       "Alan birimiyle yaz: 20 m² parke."
+      ],
+      "wrong": {
+       "text": "Sonucu tavan yüksekliği olan 3 ile de çarp.",
+       "error": "E_EXTRA_DATA"
+      }
      }
     ]
    },
@@ -3237,7 +3267,7 @@
     "178 > 143 → hatalı; doğrusu 108."
    ],
    "feedback": {
-    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_ADDED": "Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.",
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
@@ -3471,7 +3501,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_ADDED": "Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.",
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
@@ -3998,7 +4028,7 @@
    "rubric": [],
    "hints": [],
    "feedback": {
-    "E_HOLE_ADDED": "Havuzu ekledin; çıkarman gerekiyordu. Çim, havuzun dışında kalan bölümdür.",
+    "E_HOLE_ADDED": "Eksik bölümü ekledin; onu bütünden çıkarman gerekiyordu. Çim yalnız parselin içine serilir.",
     "E_HOLE_IGNORED": "Havuzun üstü çim olmaz. Bütün alandan havuzun (ya da çim olmayan bölümün) alanını çıkar.",
     "E_SETUP": "Bu işlem çim alanını vermiyor. Önce bütün dikdörtgeni, sonra ortadaki boşluğu düşün; ikisi de iki kenarın çarpımıdır."
    },
@@ -4050,7 +4080,7 @@
     "action": "cut",
     "cue": "Gün sonunda U bahçe kesilir; üç parça ayrı ayrı yanar, öğrencinin sesli notu Mimar Defteri'ne kaydedilir."
    },
-   "question": "Açılış günü, gün sonu: çocuk bahçesi U biçiminde; 14 m × 9 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde ve 4 m derinliğinde bir girinti var. Parseli kes, alanı yaz ve çözüm yolunu kendi sözlerinle anlat. Yazın yalnız bu cihazda kalır.",
+   "question": "Açılış günü, gün sonu: çocuk bahçesi U biçiminde; 14 m × 9 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde ve 4 m derinliğinde bir girinti var. Parseli kes, alanı yaz ve çözüm yolunu adım adım sırala.",
    "steps": [
     "Kesimi seç.",
     "Alanı yaz.",
@@ -4126,11 +4156,20 @@
      },
      {
       "type": "yazma",
-      "label": "Yolunu anlat",
+      "label": "Yöntemini sırala",
       "act": "record",
       "role": "gerekce",
-      "prompt": "Parseli nasıl böldün, hangi alanları topladın, sonucu nasıl kontrol ettin?",
-      "example": "Alttan 5 m'den yatay kestim: 14 × 5 = 70 ve iki kol 5 × 4 = 20'şer. 70 + 20 + 20 = 110. Kontrol: 14 × 9 = 126, girinti 16, 126 − 16 = 110."
+      "prompt": "Çözüm yolunu sırayla diz.",
+      "example": "Alttan 5 m'den yatay kestim: 14 × 5 = 70 ve iki kol 5 × 4 = 20'şer. 70 + 20 + 20 = 110. Kontrol: 14 × 9 = 126, girinti 16, 126 − 16 = 110.",
+      "order": [
+       "Girintinin dibinden yatay kes: altta uzun, üstte iki kol.",
+       "Üç parçayı hesapla: 14 × 5 ve iki tane 5 × 4.",
+       "Parçaları topla: 70 + 20 + 20 = 110 m²."
+      ],
+      "wrong": {
+       "text": "Girinti yokmuş gibi hesapla: 14 × 9 = 126 m².",
+       "error": "E_BOUNDING_BOX"
+      }
      }
     ]
    },
