@@ -1,0 +1,119 @@
+{
+  "id": "G06-01-22",
+  "subjectId": "MAT",
+  "title": "Takım Menajeri",
+  "topic": "Verileri özetleme ve veriye dayalı karar (basket atışları)",
+  "entry": "games/G06-01-22/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "TYMM Ortaokul Matematik (5-8) 2026, s.105-110: MAT.6.5.1 ve MAT.6.5.2 (resmî PDF sha256 75f52f93...). İlk dilim 4 bölüm; kök-yaprak, nokta grafiği, ortanca, tepe değer, açıklık ve araştırma sorusu bölümleri henüz yapılmadı. Öğretmen onayı bekliyor.",
+  "outcomeIds": [
+    "G6-MAT-22",
+    "G6-MAT-23"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-22-L01",
+      "title": "Antrenman defteri",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_RECORD",
+        "E_COUNT",
+        "E_LESS",
+        "E_TIE"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L02",
+      "title": "Eşit atış",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_RECORD",
+        "E_UNEQUAL",
+        "E_RAW_HITS",
+        "E_SCALE_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L03",
+      "title": "Seri kuleleri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_TALLY",
+        "E_UNLEVEL",
+        "E_MEAN_TOTAL",
+        "E_MEAN_MAX",
+        "E_MEAN_COUNT",
+        "E_MEAN",
+        "E_MEAN_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L04",
+      "title": "Son saniye",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-22",
+        "G6-MAT-23"
+      ],
+      "errorCodes": [
+        "E_BASE",
+        "E_CONVERT_ADD",
+        "E_CONVERT",
+        "E_AUDIT",
+        "E_RAW_HITS",
+        "E_ATTEMPTS",
+        "E_LAST_SHOT",
+        "E_SCALE_PICK",
+        "E_ONE_SHOT",
+        "E_SURE"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_RECORD": "G06-01-22-L01",
+    "E_COUNT": "G06-01-22-L01",
+    "E_LESS": "G06-01-22-L01",
+    "E_TIE": "G06-01-22-L01",
+    "E_UNEQUAL": "G06-01-22-L02",
+    "E_RAW_HITS": "G06-01-22-L02",
+    "E_SCALE_PICK": "G06-01-22-L02",
+    "E_BASE": "G06-01-22-L02",
+    "E_CONVERT_ADD": "G06-01-22-L02",
+    "E_CONVERT": "G06-01-22-L02",
+    "E_TALLY": "G06-01-22-L03",
+    "E_UNLEVEL": "G06-01-22-L03",
+    "E_MEAN_TOTAL": "G06-01-22-L03",
+    "E_MEAN_MAX": "G06-01-22-L03",
+    "E_MEAN_COUNT": "G06-01-22-L03",
+    "E_MEAN": "G06-01-22-L03",
+    "E_MEAN_PICK": "G06-01-22-L03",
+    "E_ATTEMPTS": "G06-01-22-L04",
+    "E_LAST_SHOT": "G06-01-22-L04",
+    "E_ONE_SHOT": "G06-01-22-L04",
+    "E_SURE": "G06-01-22-L04",
+    "E_AUDIT": "G06-01-22-L04"
+  },
+  "upstream": {
+    "commit": "6f511d4fdcd6a6f6c2bb8ed9b7a9b6d9a2e60a6e",
+    "components": [
+      "harness/cli (ga validate)",
+      "game/ga-kernel.js (plain engine)"
+    ],
+    "customCodeRationale": "Atış benzetimi Mint Hoops'tan (MIT, upstream/manifest.json); veri panoları ve eşit paylaşım etkileşimi Game-Anything'de yok."
+  },
+  "assetLicenses": [
+    "OFL-1.1",
+    "MIT",
+    "codex-imagegen (sahip izniyle üretilen özgün görsel)"
+  ]
+}

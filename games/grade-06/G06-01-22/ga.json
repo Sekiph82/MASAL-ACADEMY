@@ -1,0 +1,93 @@
+{
+  "id": "g06-01-22",
+  "title": "Takım Menajeri",
+  "tagline": "Son atışı kimin yapacağına veriyle karar ver",
+  "knowledgeGoal": "Atış verisini kaydet, farklı sayıdaki veriyi karşılaştırılabilir yap (eşit atış, aritmetik ortalama) ve veriye dayalı karar ver.",
+  "genre": "spor menajerliği",
+  "minutes": 15,
+  "entry": "game/index.html",
+  "viewport": {
+    "width": 1400,
+    "height": 876
+  },
+  "playtest": {
+    "episodes": 6,
+    "randomEpisodes": 12,
+    "idleEpisodes": 3,
+    "maxSteps": 1500,
+    "minWinSteps": 8,
+    "rollouts": 2,
+    "rolloutDepth": 6
+  },
+  "version": "0.1.0",
+  "i18n": {
+    "locales": [
+      "tr"
+    ],
+    "default": "tr",
+    "dir": "game/i18n"
+  },
+  "onboarding": {
+    "firstAction": "pull"
+  },
+  "firstlook": {
+    "tr": {
+      "about": [
+        "antrenman"
+      ],
+      "goal": [
+        "topu"
+      ],
+      "firstAction": [
+        "bırak"
+      ],
+      "confirmed": [
+        "izle"
+      ],
+      "nextAction": [
+        "deftere"
+      ]
+    }
+  },
+  "life": {
+    "cast": "solo"
+  },
+  "engine": "plain",
+  "style": {
+    "pack": "flat-vector"
+  },
+  "look": {
+    "dimension": "2.5d",
+    "style": "painted storybook",
+    "stylisation": "Painted school sports hall with original animal athletes.",
+    "palette": [
+      "#123236",
+      "#fff8e8",
+      "#12706b",
+      "#f28c28",
+      "#ffd166",
+      "#b63c1f"
+    ],
+    "camera": "Side view",
+    "conceit": "Coach's notebook"
+  },
+  "domain": "Veri",
+  "platforms": [
+    "tablet"
+  ],
+  "orientation": "landscape",
+  "claims": {
+    "knowledge": true,
+    "agents": false
+  },
+  "ux": {
+    "loss": "none",
+    "numericMeters": false,
+    "turnLimits": false,
+    "consequences": "reaction"
+  },
+  "notext": {
+    "textDriven": true,
+    "endings": "single"
+  }
+}

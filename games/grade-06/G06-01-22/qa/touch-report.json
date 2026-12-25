@@ -1,0 +1,28 @@
+[
+  {
+    "viewport": "1400x876",
+    "seed": 3,
+    "firstShot": {
+      "pull": 6,
+      "made": true
+    },
+    "firstShotMs": 2865,
+    "taps": 110,
+    "status": "won",
+    "errors": [],
+    "problems": []
+  },
+  {
+    "viewport": "1280x560",
+    "seed": 3,
+    "firstShot": {
+      "pull": 6,
+      "made": true
+    },
+    "firstShotMs": 2317,
+    "taps": 110,
+    "status": "won",
+    "errors": [],
+    "problems": []
+  }
+]

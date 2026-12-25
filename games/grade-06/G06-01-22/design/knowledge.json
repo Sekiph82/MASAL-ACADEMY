@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "K1",
+      "source": "TYMM Ortaokul Matematik 2026, MAT.6.5.1 ç-g ve MAT.6.5.2 a-c",
+      "misconception": "En çok isabet/en büyük toplam en iyi oyuncudur; tek atış kararı kanıtlar ya da çürütür.",
+      "mechanic": "Atışı kaydet, sayfaları eşitle, topları eşit paylaştır, veriyle oyuncu seç.",
+      "verification": "tests/unit/games/G06-01-22.test.ts"
+    }
+  ]
+}

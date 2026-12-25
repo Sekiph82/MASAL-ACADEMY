@@ -1,0 +1,31 @@
+{
+  "source": "https://github.com/mintdotgg/mint-playground",
+  "commit": "6d6f979d908d71fec9ea270b8b3899b844bd458a",
+  "folder": "experiences/mint-hoops",
+  "license": "MIT (repo kökü; oyun klasöründe ayrı LICENSE dosyası yok)",
+  "licenseFile": "LICENSE-mint-playground.txt",
+  "adapted": [
+    {
+      "from": "src/game/Physics.js",
+      "to": "game/rules.js",
+      "what": "çember ve panya çarpışması, sabit adımlı top benzetimi (DOM'suz, belirlenimci hale getirildi)"
+    },
+    {
+      "from": "src/game/Scoring.js",
+      "to": "game/rules.js",
+      "what": "çember düzlemini yukarıdan aşağı geçiş denetimi"
+    },
+    {
+      "from": "src/game/InputController.js",
+      "to": "game/main.js",
+      "what": "işaretçi yakalama ile çek-bırak akışı (yeniden yazıldı)"
+    }
+  ],
+  "notTaken": [
+    "3D modeller (cdn.mint.gg)",
+    "sesler",
+    "müzik",
+    "Mint logosu ve adı",
+    "süre sayacı ve seri puanı"
+  ]
+}

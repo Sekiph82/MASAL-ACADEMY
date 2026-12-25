@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-01-22" data-ga-flow="off">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-i18n="title"></title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header data-ga-hud>
+  <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#12706b"/><circle cx="24" cy="24" r="14" fill="#f28c28"/><path d="M10 24h28M24 10v28M14 14q9 10 0 20M34 14q-9 10 0 20" fill="none" stroke="#5a2d0c" stroke-width="2"/></svg>
+  <div class="title"><h1 data-ga-copy="title" data-i18n="title"></h1><p id="levelName"></p></div>
+  <p id="progress" data-ga-meter="served" data-ga-min="0"></p>
+  <button id="mapOpen" type="button" data-i18n="map" aria-haspopup="dialog"></button>
+  <button id="mute" type="button" aria-pressed="false"></button>
+</header>
+<main id="world" data-ga-world data-ga-art-stage>
+  <canvas id="court" aria-hidden="true"></canvas>
+  <div id="board"></div>
+  <div id="coach"><p id="goal" data-ga-goal></p><p id="feedback" role="status" aria-live="polite" data-ga-feedback></p></div>
+  <div id="controls"></div>
+</main>
+<dialog id="map" aria-labelledby="mapHead"><h2 id="mapHead" data-i18n="mapTitle"></h2><div id="mapList"></div><button id="mapClose" type="button" data-i18n="close"></button></dialog>
+<script src="ga-kernel.js"></script><script src="masal-bridge.js"></script>
+<script src="rules.js"></script><script src="assets/art/art.js"></script><script src="i18n.js"></script><script src="main.js"></script>
+</body>
+</html>

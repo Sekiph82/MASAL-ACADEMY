@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": "L01",
+      "title": "Antrenman defteri",
+      "phase": "model"
+    },
+    {
+      "id": "L02",
+      "title": "Eşit atış",
+      "phase": "guided"
+    },
+    {
+      "id": "L03",
+      "title": "Seri kuleleri",
+      "phase": "guided"
+    },
+    {
+      "id": "L04",
+      "title": "Son saniye",
+      "phase": "independent"
+    }
+  ]
+}
