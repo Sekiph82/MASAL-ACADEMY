@@ -164,6 +164,9 @@ export function createTrees(land, make, tier, clear) {
     const pine = h > 44 || (hill > 0.5 && rnd() < 0.55) ? 1 : 0, size = (pine ? 5.4 : 6.2) * (0.62 + 0.75 * rnd()), key = `${(x + 600) / S | 0}|${(z + 600) / S | 0}`;
     if (!chunks.has(key)) chunks.set(key, []); chunks.get(key).push([x, h + size * (pine ? 0.36 : 0.32), z, size, 0.74 + 0.42 * rnd(), pine]); n++;
   }
-  const list = [...chunks].map(([key, a]) => { const [i, j] = key.split('|').map(Number), near = new Group(), far = new Group(); make(near, a); near.children.forEach((o) => { if (o.userData.foliage) o.userData.leaf = 1; }); make(far, a, true); g.add(near, far); return { x: (i + 0.5) * S - 600, z: (j + 0.5) * S - 600, near, far }; });
-  return { group: g, count: n, make, move(p, tier) { for (const c of list) { const nr = hypot(p.x - c.x, p.z - c.z) < [130, 160, 225][tier]; for (const o of c.near.children) if (o.userData.leaf) o.visible = tier > 0; c.near.visible = nr; c.far.visible = !nr; } }, dispose() { g.traverse((o) => o.geometry?.dispose()); } };
+  const fill = (c) => { for (const o of [...c.near.children, ...c.far.children]) { o.parent.remove(o); o.geometry?.dispose(); } make(c.near, c.a); c.near.children.forEach((o) => { if (o.userData.foliage) o.userData.leaf = 1; }); make(c.far, c.a, true); };
+  const list = [...chunks].map(([key, a]) => { const [i, j] = key.split('|').map(Number), c = { x: (i + 0.5) * S - 600, z: (j + 0.5) * S - 600, near: new Group(), far: new Group(), a }; fill(c); g.add(c.near, c.far); return c; });
+  // Yapı yeri: [x, z, yarıçap] dairelerindeki ağaçlar kaldırılır (tünel ağzı ve yolu ağaçsız kalır).
+  const cut = (zones) => { for (const c of list) { const left = c.a.filter(([x, , z]) => !zones.some(([a, b, r]) => hypot(x - a, z - b) < r)); if (left.length !== c.a.length) { c.a = left; fill(c); } } };
+  return { group: g, count: n, make, cut, move(p, tier) { for (const c of list) { const nr = hypot(p.x - c.x, p.z - c.z) < [130, 160, 225][tier]; for (const o of c.near.children) if (o.userData.leaf) o.visible = tier > 0; c.near.visible = nr; c.far.visible = !nr; } }, dispose() { g.traverse((o) => o.geometry?.dispose()); } };
 }

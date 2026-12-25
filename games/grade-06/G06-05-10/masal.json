@@ -157,6 +157,19 @@
       "errorCodes": [
         "E_IMPACT"
       ]
+    },
+    {
+      "levelId": "G06-05-10-L14",
+      "title": "Kervan",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_ADAPT",
+        "E_SLOPE",
+        "E_WATER"
+      ]
     }
   ],
   "errorToLevel": {
@@ -202,6 +215,7 @@
     "OFL-1.1"
   ],
   "rulesDeps": [
+    "land.js",
     "jobs.js"
   ]
 }

@@ -19,8 +19,8 @@ try {
   if (a === 'leak') {
     const mem = () => p.evaluate(() => ({ ...__VIEW3D__.debug.renderer.info.memory, programs: __VIEW3D__.debug.renderer.info.programs.length }));
     // her turda bölüm 5..12 baştan sona oynanır; dünya ve yapılar değişir
-    for (let k = 0; k <= 10; k++) { await jump(4 + (k % 8)); await tap('start'); for (let n = 0; n < 80; n++) { const s = await p.evaluate(() => ({ li: __GA__.state().li, qi: __GA__.state().qi })); if (s.li !== 4 + (k % 8) || s.qi >= 3) break; await p.evaluate(() => __GA__.step([...GAME_RULES.goodActions(__GA__.state())][0])); if ((await p.evaluate(() => __GA__.state().step)) === 'landed') await p.waitForTimeout(350); }
-      await p.waitForTimeout(1500); console.log('tur', k, 'bölüm', 5 + (k % 8), JSON.stringify(await mem())); }
+    for (let k = 0; k <= 10; k++) { await jump(4 + (k % 9)); await tap('start'); for (let n = 0; n < 80; n++) { const s = await p.evaluate(() => ({ li: __GA__.state().li, qi: __GA__.state().qi })); if (s.li !== 4 + (k % 9) || s.qi >= 3) break; await p.evaluate(() => __GA__.step([...GAME_RULES.goodActions(__GA__.state())][0])); if ((await p.evaluate(() => __GA__.state().step)) === 'landed') await p.waitForTimeout(350); }
+      await p.waitForTimeout(1500); console.log('tur', k, 'bölüm', 5 + (k % 9), JSON.stringify(await mem())); }
   } else {
     for (let n = +a; n <= +z; n++) {
       await jump(n - 1); await shot(`L${n}-0-giris`); problems.push(...await check(`L${n} giriş`)); 

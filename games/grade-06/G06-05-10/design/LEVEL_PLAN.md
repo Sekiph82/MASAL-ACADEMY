@@ -1,7 +1,8 @@
 # Coğrafya Kâşifi (G06-05-10) — Level planı
 
-Hedef: **22 bölüm, 165 gerçekten farklı özgün görev + 15–20 MEB sorusu.** Bugün yazılmış ve oynanabilir: **12 bölüm, 92 görev**
-(29 yer seçme isteği + 63 iş görevi). Kalan 10 bölüm ve 77 görev **plandır, yazılmadı**.
+Hedef: **21 bölüm, 165 gerçekten farklı özgün görev + 15–20 MEB sorusu.** Bugün yazılmış ve oynanabilir: **13 bölüm, 100 görev**
+(29 yer seçme isteği + 71 iş görevi). Kalan 8 bölüm ve 65 görev **plandır, yazılmadı**.
+Bölüm kimlikleri sabittir: L13 (kesit ustası) plandan çıkarıldı; kervan L14’tür ve oyunda 13. sırada görünür.
 
 ## Kapsam (resmî program)
 Kaynak: TYMM Sosyal Bilgiler Dersi Öğretim Programı (2026), 6. sınıf “Evimiz Dünya”, s. 72–73; dosya `yerel/MEB-kaynak/` altındadır, depoda değildir.
@@ -30,7 +31,7 @@ Ustalık: bağımsız ve aktarma bölümlerinde en az 3 görev ilk denetimde ve 
 
 | L | Ad | Hikâye | Dünyadaki iş | Çocuğun bilmesi gereken | Görev | Hata kodu → onarım | Aşama |
 |---|---|---|---|---|---|---|---|
-| 5 | Yolu sen döşe | Köyler yol istiyor | Durakları sırayla seçip yolu/rayı döşe; yanlışta dik parçanın kesiti görünür | Vadi ve kıyı düzlüğü doğal geçittir | 5 | E_SLOPE→L2 | rehberli |
+| 5 | Yolu sen döşe | Köyler yol istiyor | Yolu kendin çiz: Alaz’ın uçtuğu hat yoldur; yükseltisi ve eğimi hat boyunca ölçülür, dik ya da denizden geçen hat geçmez | Vadi ve kıyı düzlüğü doğal geçittir | 5 | E_SLOPE→L2 | rehberli |
 | 6 | Yanlış harita | Eski haritada adlar karışmış | Ad kartlarını doğru yerlere taşı | Yedi yer şeklini ölçerek ayır | 6 | E_HEIGHT/E_SLOPE→L2, E_WATER→L1 | rehberli |
 | 7 | Gezginin defteri | Bir gezgin notlar bırakmış | Dört cümleden yanlış olanı ölçüp damgala | İddiayı kanıtla çürütme | 12 | E_FLOW→L8 ve yukarıdakiler | bağımsız |
 | 8 | Akarsuyun izinde | Damla, balık, yaprak | Yerleri suyun sırasıyla seç | Akarsu yüksekten alçağa akar; delta, boğaz | 7 | E_FLOW→L8 | bağımsız |
@@ -38,41 +39,43 @@ Ustalık: bağımsız ve aktarma bölümlerinde en az 3 görev ilk denetimde ve 
 | 10 | Kanıtlı yerleşme | Yeni köyler | Köyü koy ve yalnız doğru kanıtları işaretle | Yer şekli–geçim ilişkisi, risk | 8 | E_EVIDENCE→L10 | bağımsız |
 | 11 | Yaşamı uyarla | Halkın sorunları | Taraça, köprü, tünel, sedde… doğru yere | İnsan doğaya uyar ve onu değiştirir | 8 | E_ADAPT→L11 | bağımsız |
 | 12 | Ne değişir? | Büyük projeler | Etkiyi önceden işaretle, sonra dünyada gör | Baraj, tünel, kanal, ağaç kesimi, yol | 8 | E_IMPACT→L12 | aktarma |
+| 14 | Kervan | Pazara ürün | Ürünün yetiştiği yeri bul, yükü al, pazara giden hattı kendin çiz | Yer şekli – üretim – ulaşım | 8 | E_ADAPT→L11, E_SLOPE→L2 | aktarma |
 
-Bu 12 bölümde sekiz yeni iş ve ilk iş (“uygun yere kon”) vardır: **dokuz farklı iş**.
+Bu 13 bölümde dokuz yeni iş ve ilk iş (“uygun yere kon”) vardır: **on farklı iş**.
 
 ## Yazılmamış bölümler (plan)
 
-Kural: bu bölümlerin **hiçbirinde “kartı noktaya koy” yoktur**. Cevap Alaz’ın uçtuğu yol, ölçtüğü yer, indiği an ya da çektiği fotoğraftır.
-13–19 bilinen iki bölgede, 20–22 **yeni bir üçüncü arazide** (göl havzası, iki sıradağ, çöküntü ovası; görülmemiş yerleşim düzeni) oynanır.
+Kural: bu bölümlerin **hiçbirinde “kartı noktaya koy” yoktur**. Cevap Alaz’ın uçtuğu hat, indiği yer, verdiği karar ya da çektiği fotoğraftır.
+15–18 bilinen iki bölgede, 19–22 **yeni bir üçüncü arazide** (göl havzası, iki sıradağ, çöküntü ovası) oynanır.
 
 | L | Ad | Dünyadaki iş (cevap) | Bilmesi gereken | Görev | Aşama |
 |---|---|---|---|---|---|
-| 13 | Kesit ustası **(zenginleştirme: zorunlu kapsam dışında, atlanabilir)** | Verilen yan görünüşü veren hattı uçarak çiz: iki ucu seç, Alaz hat boyunca uçsun | Kesitten yer şekli okuma | 8 | rehberli |
-| 14 | Kervan | Alaz’ı parmakla kullanarak ürünü pazara **kendin götür**: uçulan hat yoldur; dik ya da sulak yerden geçilirse yük iner, çocuk başka geçit arar | Yer şekli – üretim – ulaşım | 8 | azalan yardım |
-| 15 | Sürünün yolu | Sürüyü parmakla uçarak yaylaya ya da kışlağa önder; yolda **bugünkü hava olayını** (sis, kar, yağmur) ve otu gör, hangi geçitten gidileceğine karar ver | Hava olayı yaşamı ve geçici yerleşmeyi etkiler | 8 | bağımsız |
-| 16 | Yıllar ne diyor | Dağın iki yanında uç, gördüğünü ölçüm direğine **kendin işle** (kar çizgisi, orman, kuruyan dere); sonra bir günlük gözlem mi uzun yılların durumu mu olduğunu ayırıp kanıtı yerine taşı | Hava olayı ≠ iklim: uzun yıllar boyunca yağışlı ya da soğuk olması iklimdir (iklim tipi adı yok) | 8 | bağımsız |
-| 17 | Kışa dayanan köy | Evin parçalarını (dik çatı, kalın duvar, taş temel, yüksek zemin) uçup ölçtüğün yerin koşuluna göre **kendin kur**; yanlış parça kar yükünde ya da selde görünür sonuç verir | İklim ve yer şekli barınmayı etkiler | 7 | bağımsız |
-| 18 | Kanıt fotoğrafı | İstenen kanıtı (delta, vadi tabanı, plato kenarı) gösteren **açıdan ve yükseklikten** uçup fotoğraf çek | Yer şeklinin görünen belirtileri | 8 | bağımsız |
-| 19 | Yeni kasaba nereye dolar | Üç ova görünüşte aynı; suyu, geçidi ve limanı uçarak keşfet, sonra ışıkları (evleri) **sen dağıt**: kalabalık, orta, seyrek. Dağıtım tek nedene uyarsa öbür neden onu bozar | Nüfus dağılışının ve göçün nedenleri | 8 | bağımsız |
-| 20 | Eski ve yeni | Yeni arazide iki zaman arasında uçup değişen yerleri bul; değişimi yapan hattı uçarak çiz | İnsanın çevreyi değiştirmesi ve sonucu | 8 | aktarma |
-| 21 | Büyük sefer | Yeni arazide zincir: yolu uç, sürüyü götür, fotoğrafla kanıtla | Hepsi, yeni bağlam | 8 | aktarma |
-| 22 | Kâşif sınavı | İpucusuz karışık uçuş ve kurma görevleri; sonunda gerekçe seçimi | Hepsi | 6 | sınav |
+| 15 | Sürünün yolu | Geçidi seç ve sürüyü oradan götür. Seçimin sonucu dünyada görünür: kısa ama karlı geçitte sürü geri döner, kuru yolda otsuz kalır | Bugünkü hava olayı ve yer şekli geçici yerleşmeyi, geçimi etkiler | 8 | bağımsız |
+| 16 | Yıllar ne diyor | Fidanı ya da evi nereye kuracağını seç ve oraya in. Bugünkü hava yanıltıcıdır; karar direklerdeki uzun yıllar kaydına göre verilir, yıllar geçince fidan büyür ya da kurur | Hava olayı ≠ iklim (iklim tipi adı yok) | 8 | bağımsız |
+| 17 | Kışa dayanan köy | Evin parçalarını ölçtüğün yerin koşuluna göre kendin kur; yanlış parça kar yükünde ya da selde görünür sonuç verir | İklim ve yer şekli barınmayı etkiler | 7 | bağımsız |
+| 18 | Kanıt fotoğrafı | İstenen kanıtı gösteren açıdan ve yükseklikten uçup fotoğraf çek | Yer şeklinin görünen belirtileri | 8 | bağımsız |
+| 19 | Gece ışıkları | Gece uçuşunda ışığın az ya da çok olduğu yeri gör; nedenini gösteren yere (dik yamaç, soğuk yüksek düzlük, liman, ova) uçup kon | Nüfus dağılışının ve göçün nedenleri | 9 | bağımsız |
+| 20 | Su yükselmeden | Akarsuyu yukarı doğru uçup suyun geleceği köyleri bul; köyden yüksek ama az eğimli güvenli yere kaçış hattını kendin çiz. Süre yoktur; su yalnız denetimde yükselir | Taşkın ovası, akış yönü, güvenli yer seçimi | 9 | aktarma |
+| 21 | Büyük sefer | Yeni arazide zincir: yolu çiz, sürüyü götür, fotoğrafla kanıtla | Hepsi, yeni bağlam | 8 | aktarma |
+| 22 | Kâşif sınavı | İpucusuz karışık uçuş ve kurma görevleri; sonunda gerekçe seçimi | Hepsi | 8 | sınav |
 
+Çıkarılanlar: eski L13 (kesit, zorunlu kapsam dışıydı; yerine L14 yazıldı), eski L19 (L9’daki kart koymayı yineliyordu; yerine “Gece ışıkları”),
+eski L20 (L12’yi yineliyordu; yerine “Su yükselmeden”). L19, L20 ve L22’nin görev sayıları artırılarak hedef 165 görevde tutuldu.
 Eski plandaki “İki aday” (yarar–sakınca) 14 ve 17’nin görevlerine, “Bölge planı” 21’e katıldı (aynı işi yineliyorlardı).
 İklim tipleri öğretilmez; yalnız hava koşullarının yaşama ve nüfusa etkisi işlenir (G06-05-09 henüz yapılmadığı için; SB.6.2.2 iklim ve yer şekillerini birlikte sayar).
 
 ## Rastgele dokunmaya karşı
-Yol ve sıra işlerinde birden çok durak art arda doğru olmalı; kart işlerinde bütün kartlar birlikte doğru olmalı; kanıt işlerinde hem yer hem işaretler.
+Yol çizgisi boydan boya az eğimli olmalı (düz gidiş her yol görevinde dik yere çarpar); kervanda ayrıca doğru kaynak seçilmeli; sıra işlerinde birden çok durak art arda doğru olmalı; kart işlerinde bütün kartlar birlikte doğru olmalı; kanıt işlerinde hem yer hem işaretler.
 Kart koymak ve defter damgası için Alaz’ın o yere gerçekten varması gerekir. Yanlış denetimden sonra bölümde yedek varsa **başka görev** gelir;
 rehberli bölümlerde (5–6) yerler yeniden numaralanır, kartlar geri alınır ve yeniden ölçmek gerekir. Yanlışın nedeni ölçüyle anlatılır, çözüm söylenmez.
 Harita her görevde döner; düğme yerleri ezberlenemez.
 
 ## Bilinen sınırlar (yazılmış bölümler için)
 - 5–6. bölümlerde yedek görev yoktur; yanlıştan sonra aynı görev yeni numaralarla sorulur.
-- 5–12. bölümlerin cevabı hâlâ çoğunlukla “doğru yeri seç”tir: Alaz’ı sürmek varmak, ölçmek ve yolu görmek için gerekir; uçulan hat henüz cevabın kendisi değildir.
-- 7. bölümde cümle 1/4, kanıt 1/3 tahmin edilebilir (birlikte 1/12).
-- 13–22. bölümler (77 görev) yazılmadı.
+- 6–12. bölümlerin cevabı çoğunlukla “doğru yeri seç”tir; uçulan hat yalnız 5. ve 14. bölümde cevabın kendisidir.
+- 7. bölümde bir sayfayı tahminle geçme olasılığı 1/12’dir (cümle 1/4 × kanıt 1/3; tools/guess-rate.mjs ile her sayfa için ölçüldü).
+- 15–22. bölümler (65 görev) yazılmadı.
+- Yol çiziminde yalnız eğim ve deniz denetlenir; akarsu köprüyle geçilir.
 - Arazi iki kurgu bölgedir; Türkiye haritası değildir.
 - Açıklamayı çocuğun kendi sözleriyle üretmesi istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
 - Öğretmen incelemesi ve öğrenci denemesi yapılmadı.

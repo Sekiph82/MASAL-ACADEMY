@@ -53,6 +53,7 @@
     jobLevel(10, J.KOYK, 'independent', 1, ['E_HEIGHT', 'E_EVIDENCE']),
     jobLevel(11, J.UYUM, 'independent', 1, ['E_ADAPT']),
     jobLevel(12, J.ETKI, 'transfer', 1, ['E_IMPACT']),
+    jobLevel(14, J.KERVAN, 'transfer', 1, ['E_ADAPT', 'E_SLOPE', 'E_WATER']),
   ];
   const ERROR_TO_LEVEL = { E_HEIGHT: ID + '-L02', E_SLOPE: ID + '-L02', E_WATER: ID + '-L01', E_FLOW: ID + '-L08', E_POP: ID + '-L09', E_EVIDENCE: ID + '-L10', E_ADAPT: ID + '-L11', E_IMPACT: ID + '-L12' };
   const SITES = [['vadi', 'plato', 'ova', 'delta', 'koy', 'yamac', 'dag'], ['vadi', 'plato', 'delta', 'koy', 'yamac', 'dag']];
@@ -70,7 +71,7 @@
   const emit = (S, type, payload) => { S.events.push({ type, payload }); };
 
   // ---- işler (5.–12. bölümler): kartı yere koy (put), yerleri sırayla seç (path), doğru kartları işaretle (on)
-  const PATHS = new Set(['rota', 'akarsu']);
+  const PATHS = new Set(['rota', 'akarsu']), LINES = new Set(['rota', 'kervan']);
   const isToggle = (tok) => tok.startsWith('e.') || /^[cm]\d$/.test(tok);
   const EVI = ['m1', 'm2', 'm3']; // defter: damgalanan cümlenin ölçü kanıtı; biri gerçek ölçüdür
   const edge = (t, a, b) => t.ok.includes(a + '-' + b) || t.ok.includes(b + '-' + a);
@@ -101,11 +102,8 @@
   // Denetim: null ise doğru; değilse ilk yanlışın nedeni ve gösterileceği yer.
   function judge(t, ans) {
     const { put, on, path } = ans;
-    if (t.job === 'rota') {
-      const full = [t.ends[0], ...path, t.ends[1]];
-      for (let i = 1; i < full.length; i++) if (!edge(t, full[i - 1], full[i])) return { kind: 'seg', a: full[i - 1], b: full[i], n: i, at: full[i - 1], code: 'E_SLOPE' };
-      return null;
-    }
+    if (t.job === 'rota') return flaw(t.w, ans.track);
+    if (t.job === 'kervan') return ans.load !== t.ends[0] ? { kind: 'source', at: ans.load, code: 'E_ADAPT' } : flaw(t.w, ans.track);
     if (t.job === 'akarsu') {
       for (let i = 0; i < Math.max(t.seq.length, path.length); i++) if (path[i] !== t.seq[i]) return { kind: 'order', n: i + 1, at: path[i] || path.at(-1), code: 'E_FLOW' };
       return null;
@@ -125,7 +123,8 @@
   const POP = { 'p.buyuk': 'sehir', 'p.buyuk2': 'kasaba', 'p.yogun': 'sehir', 'p.yogun2': 'kasaba', 'p.orta': 'evler', 'p.kucuk': 'mezra', 'p.seyrek': 'mezra', 'p.seyrek2': 'mezra', 'p.saglik': 'mezra', 'p.okul': 'kasaba', 'p.goc': 'evler' };
   function buildsOf(t, ans) {
     const B = (site, build, data) => ({ w: t.w, site, build, key: site + ':' + build, data: data || null, job: true });
-    if (t.job === 'rota') return [B(t.ends[0], t.build, [t.ends[0], ...ans.path, t.ends[1]])];
+    if (t.job === 'rota') return [B(t.ends[0], t.build, ans.track)];
+    if (t.job === 'kervan') return [B(t.ends[1], 'karayolu', ans.track)];
     if (t.job === 'akarsu') return [B(t.seq[0], 'akis', t.seq)];
     if (t.job === 'onar') return t.pins.map((p) => B(p, 'tabela'));
     if (t.job === 'defter') return [B(claimPins(t.claims[t.on[0]])[0], 'tabela')];
@@ -137,24 +136,49 @@
     if (t.build === 'yaylayolu') return [B(ans.put['x.yaz'], 'suru')];
     return [B(t.site || Object.values(ans.put)[0], t.build)];
   }
-  const focusOf = (t, ans) => t.job === 'rota' ? t.ends[1] : t.job === 'akarsu' ? t.seq.at(-1) : t.job === 'defter' ? claimPins(t.claims[t.on[0]])[0] : t.job === 'onar' ? t.pins[0] : t.job === 'koyk' ? ans.put.yer : t.site || Object.values(ans.put)[0];
+  const focusOf = (t, ans) => LINES.has(t.job) ? t.ends[1] : t.job === 'akarsu' ? t.seq.at(-1) : t.job === 'defter' ? claimPins(t.claims[t.on[0]])[0] : t.job === 'onar' ? t.pins[0] : t.job === 'koyk' ? ans.put.yer : t.site || Object.values(ans.put)[0];
   const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; const j = r % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Yol bölümlerinde yol, Alaz'ın çizdiği hattın kendisidir: parmakla uçarken noktalar eklenir, bir durağa dokunup uçunca o duruğa düz bir parça çekilir.
+  const spot = (w, p) => window.GAME_LAND.at(w, p).map(Math.round);
+  const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const reached = (S, t) => S.ans.track.length > 1 && near(S.ans.track.at(-1), spot(t.w, t.ends[1])) < 2;
+  function lay(S, x, z) {
+    const t = cur(S), track = S.ans?.track; if (S.done || S.demo || S.step !== 'fly' || !LINES.has(t?.job) || !track?.length) return false; // kervanda hat yük alınınca başlar
+    const d = near(track.at(-1), [x, z]); if (d < 10 || d > 70 || track.length > 600) return false;
+    if (reached(S, t) && d < 60) return false; // B'ye bağlanan hat parmak kalkana kadar uzamaz
+    track.push([Math.round(x), Math.round(z)]); S.err = null; return true;
+  }
+  // Hattın ilk kusuru: dik yokuş ya da uzun deniz geçişi (akarsular köprüyle geçilir).
+  const seenLines = new Map(); // arazi sabittir: aynı hat bir kez ölçülür
+  function flaw(w, track) {
+    const key = w + ':' + track.join(';'); if (!seenLines.has(key)) { if (seenLines.size > 500) seenLines.clear(); seenLines.set(key, measureLine(w, track)); }
+    return seenLines.get(key);
+  }
+  function measureLine(w, track) {
+    const p = window.GAME_LAND.line(w, track); let sea = 0;
+    for (let i = 0; i < p.length; i++) {
+      sea = p[i].sea ? sea + 1 : 0; const code = p[i].steep >= 20 ? 'E_SLOPE' : sea > 6 ? 'E_WATER' : null; if (!code) continue;
+      const from = p[Math.max(0, i - 3)], to = p[Math.min(p.length - 1, i + 3)]; return { kind: 'line', code, at: [from.x, from.z], to: [to.x, to.z] };
+    }
+    return null;
+  }
   // İşe girerken: yer numaraları ve kart sırası karıştırılır (sıra ipucu vermez).
   function setTask(S) {
     const t = BY[S.q[S.qi]]; if (!t?.job) return;
     const L = level(S), r = (Math.imul(S.salt + 31, 2654435761) + LEVELS.indexOf(L) * 977 + S.qi * 131 + S.plays[L.id] * 389 + S.stats.wrong * 7919) >>> 0;
-    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.evi = (r >>> 11) % 3; S.evr = (r >>> 17) % 3; if (t.job === 'defter') S.toks = [...S.toks.filter((k) => !EVI.includes(k)), ...EVI]; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
+    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [], track: t.job === 'rota' ? [spot(t.w, t.ends[0])] : [], load: null }; S.evi = (r >>> 11) % 3; S.evr = (r >>> 17) % 3; if (t.job === 'defter') S.toks = [...S.toks.filter((k) => !EVI.includes(k)), ...EVI]; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
   }
   // Ölçmek ve kart koymak için Alaz'ın o yere gerçekten varması gerekir.
   const arrived = (S) => !!S.at && S.there === S.at;
   const flying = (S) => !!S.at && !arrived(S); // yoldayken kart konmaz, yol döşenmez, denetlenmez
-  function canPut(S, t) { if (!arrived(S)) return false; if (PATHS.has(t.job)) return !S.ans.path.includes(S.at) && !t.ends?.includes(S.at); return !!S.held && S.ans.put[S.held] !== S.at; }
-  function canCheck(S, t) { const a = S.ans; return t.job === 'rota' ? true : t.job === 'akarsu' ? a.path.length > 0 : t.job === 'defter' ? a.on.length > 1 && claimPins(t.claims[a.on[0]]).every((p) => S.seen?.includes(p)) : t.job === 'onar' ? t.tok.every((k) => a.put[k]) : t.job === 'koyk' ? !!a.put.yer : Object.keys(a.put).length > 0; }
+  function canPut(S, t) { if (!arrived(S)) return false; if (t.job === 'akarsu') return !S.ans.path.includes(S.at); if (LINES.has(t.job)) return false; return !!S.held && S.ans.put[S.held] !== S.at; }
+  function canCheck(S, t) { const a = S.ans; return LINES.has(t.job) ? reached(S, t) : t.job === 'akarsu' ? a.path.length > 0 : t.job === 'defter' ? a.on.length > 1 && claimPins(t.claims[a.on[0]]).every((p) => S.seen?.includes(p)) : t.job === 'onar' ? t.tok.every((k) => a.put[k]) : t.job === 'koyk' ? !!a.put.yer : Object.keys(a.put).length > 0; }
   function jobActions(S, t) {
     const a = S.toks.map((tok, i) => ({ id: 'tok-' + (i + 1), tok })).filter((x) => t.job !== 'defter' || (S.ans.on.length ? x.tok === S.ans.on[0] || EVI.includes(x.tok) : !EVI.includes(x.tok))); // damgadan sonra yalnız damgalı cümle ve kanıtları
     S.sites.forEach((s, i) => { if (s !== S.at) a.push({ id: 'fly-' + (i + 1), site: s }); });
     if (canPut(S, t)) a.push({ id: 'put' });
-    if (S.ans.path.length) a.push({ id: 'undo' });
+    if (t.job === 'kervan' && arrived(S) && !S.ans.load && S.at !== t.ends[1]) a.push({ id: 'load' });
+    if (S.ans.path.length || S.ans.track?.length > 1) a.push({ id: 'undo' });
     if (!flying(S) && canCheck(S, t)) a.push({ id: 'check' });
     if (S.at) a.push({ id: 'arrive', idle: true }); // görünüm varışı bildirir; yinelemek zararsızdır
     return a;
@@ -165,11 +189,13 @@
     const { put, on, path } = S.ans, tok = (k) => 'tok-' + (S.toks.indexOf(k) + 1), go = (place) => S.at !== place ? 'fly-' + (S.sites.indexOf(place) + 1) : arrived(S) ? 'put' : 'arrive';
     if (t.job === 'defter') { const p = claimPins(t.claims[t.on[0]]).find((x) => !S.seen?.includes(x)); if (p) return go(p) === 'put' ? 'arrive' : go(p); if (on[0] !== t.on[0]) return tok(on[0] || t.on[0]); return on[1] === EVI[S.evi] ? 'check' : tok(EVI[S.evi]); }
     if (t.job === 'akarsu') { if (path.some((p, i) => p !== t.seq[i])) return 'undo'; return path.length < t.seq.length ? go(t.seq[path.length]) : 'check'; }
-    if (t.job === 'rota') {
-      const full = [t.ends[0], ...path]; if (full.some((p, i) => i && !edge(t, full[i - 1], p))) return 'undo';
-      const last = full.at(-1); if (edge(t, last, t.ends[1])) return 'check';
-      const seen = new Set(full), q = t.pins.filter((p) => !seen.has(p) && edge(t, last, p)).map((p) => [p, p]);
-      for (let i = 0; i < q.length; i++) { const [p, first] = q[i]; if (edge(t, p, t.ends[1])) return go(first); for (const n of t.pins) if (!seen.has(n) && !q.some((x) => x[0] === n) && edge(t, p, n)) q.push([n, first]); }
+    if (LINES.has(t.job)) {
+      if (t.job === 'kervan') { const src = t.ends[0]; if (!S.ans.load) return S.at !== src ? 'fly-' + (S.sites.indexOf(src) + 1) : arrived(S) ? 'load' : 'arrive'; if (S.ans.load !== src) return 'undo'; }
+      if (flaw(t.w, S.ans.track)) return 'undo'; if (reached(S, t)) return 'check';
+      const end = S.ans.track.at(-1), last = t.pins.find((p) => near(end, spot(t.w, p)) < 2); if (!last) return 'undo';
+      const next = (p) => (S.at === p ? (arrived(S) ? null : 'arrive') : 'fly-' + (S.sites.indexOf(p) + 1));
+      const leg = (a, b) => (t.ok ? edge(t, a, b) : !flaw(t.w, [spot(t.w, a), spot(t.w, b)])), seen = new Set([last]), q = t.pins.filter((p) => p !== last && leg(last, p)).map((p) => [p, p]);
+      for (let i = 0; i < q.length; i++) { const [p, first] = q[i]; if (p === t.ends[1]) return next(first) || 'undo'; for (const n of t.pins) if (!seen.has(n) && !q.some((x) => x[0] === n) && leg(p, n)) q.push([n, first]); }
       return 'undo';
     }
     const extra = Object.keys(put).find((k) => !t.put[k]); if (extra) return tok(extra);
@@ -196,13 +222,14 @@
       for (const [o, p] of Object.entries(a.put)) if (p === S.at) delete a.put[o]; // bir yerde bir kart
       a.put[S.held] = S.at; S.held = null; return;
     }
-    if (id === 'undo') { a.path.pop(); return; }
+    if (id === 'load') { a.load = S.at; a.track = [spot(t.w, S.at)]; return; }
+    if (id === 'undo') { if (LINES.has(t.job)) { if (t.job === 'rota') a.track.length = 1; else { a.load = null; a.track = []; } S.at = null; S.there = null; } else a.path.pop(); return; }
     // check
     const why = judge(t, a) || (t.job === 'defter' && a.on[1] !== EVI[S.evi] ? { kind: 'evidence', tok: a.on[0], at: claimPins(t.claims[a.on[0]])[0], code: 'E_EVIDENCE' } : null), ok = !why; S.held = null;
     if (S.demo) { S.why = why; S.err = null; S.landed = focusOf(t, a); S.step = 'landed'; S.built.push(...buildsOf(t, a).map((b) => ({ ...b, key: 'ornek' + b.key, demo: true }))); return; } // örnek puanlanmaz
     S.stats.land++;
-    emit(S, 'attempt', { levelId: L.id, taskId: ID + '-' + t.id, stepId: 'denetle', correct: ok, errorCode: ok ? null : why.code, hintLevel: S.hint, response: PATHS.has(t.job) ? a.path.join('>') : [...Object.entries(a.put).map(([k, v]) => k + '=' + v), ...a.on].join(',') });
-    S.why = why; S.err = ok ? null : why.code; S.landed = ok ? focusOf(t, a) : why.at || S.at || S.sites[0]; S.step = 'landed';
+    emit(S, 'attempt', { levelId: L.id, taskId: ID + '-' + t.id, stepId: 'denetle', correct: ok, errorCode: ok ? null : why.code, hintLevel: S.hint, response: LINES.has(t.job) ? (a.load ? a.load + ':' : '') + 'hat:' + a.track.length : PATHS.has(t.job) ? a.path.join('>') : [...Object.entries(a.put).map(([k, v]) => k + '=' + v), ...a.on].join(',') });
+    S.why = why; S.err = ok ? null : why.code; S.landed = ok ? focusOf(t, a) : why.kind === 'line' ? t.ends[1] : why.at || S.at || S.sites[0]; S.step = 'landed';
     if (ok) {
       if (S.wrongs === 0 && S.hint === 0) S.clean.push(t.id);
       const made = buildsOf(t, a), keys = new Set(made.map((b) => b.w + b.key));
@@ -272,10 +299,12 @@
     if (id === 'listen') return;
     if (id === 'demo') { S.demo = true; S.demoQ = S.q; S.q = [demoOf(L.job).id]; S.qi = 0; setTask(S); S.step = 'fly'; S.caption = null; return; }
     if (id === 'demo-next') return demoStep(S);
-    if (id === 'arrive') { if (S.at) { S.there = S.at; if (!S.seen.includes(S.at)) S.seen.push(S.at); } return; }
+    if (id === 'arrive') { if (S.at) { S.there = S.at; if (!S.seen.includes(S.at)) S.seen.push(S.at);
+      const q = cur(S); if (LINES.has(q.job) && S.step === 'fly' && S.ans.track.length && !reached(S, q)) { /* bağlanan hat yalnız silinerek değişir */ const p = spot(q.w, S.at), track = S.ans.track; const d = near(track.at(-1), p); if (S.at === q.ends[1] ? d >= 1 : d > 60) { if (S.at !== (S.ans.load || q.ends[0])) track.push(p); /* başa dönmek hattı silmez: silmek ayrı düğmedir */ } } // elle çizilip geçilen durakta hat bükülmez; B'de uca bağlanır
+      } return; }
     if (id === 'hint') { S.hint++; S.helped = true; emit(S, 'hint_used', { levelId: L.id, taskId: ID + '-' + t.id, hintLevel: S.hint }); return; }
     if (id.startsWith('fly-')) { const to = siteOf(S, id); if (to !== S.at) S.there = null; S.at = to; if (!S.lit.includes(S.at)) S.lit.push(S.at); S.err = null; return; }
-    if (t.job && (id === 'put' || id === 'undo' || id === 'check' || id.startsWith('tok-'))) return jobApply(S, id, t, L);
+    if (t.job && (id === 'put' || id === 'load' || id === 'undo' || id === 'check' || id.startsWith('tok-'))) return jobApply(S, id, t, L);
     if (id === 'confirm-land') {
       const bad = mismatch(t, S.at), ok = bad === null; S.stats.land++;
       emit(S, 'attempt', { levelId: L.id, taskId: ID + '-' + t.id, stepId: 'yer', correct: ok, errorCode: ok ? null : ERR[bad], hintLevel: S.hint, response: formOf(S.at) });
@@ -326,7 +355,7 @@
     if (!t || t.job !== L.job) { openLevel(S, S.li); return; }
     const same = (a, b) => Array.isArray(a) && a.length === b.length && b.every((x) => a.includes(x));
     const want = t.job === 'defter' ? [...t.tok, ...EVI] : t.tok;
-    if (!same(S.sites, t.pins) || !same(S.toks, want) || !S.ans?.put || !S.ans.on || !S.ans.path || S.evi == null || S.evr == null) { const step = S.step; setTask(S); S.step = step === 'intro' ? 'intro' : 'fly'; }
+    if (!same(S.sites, t.pins) || !same(S.toks, want) || !S.ans?.put || !S.ans.on || !S.ans.path || !S.ans.track || S.evi == null || S.evr == null) { const step = S.step; setTask(S); S.step = step === 'intro' ? 'intro' : 'fly'; }
   }
   // Eski ya da eksik alanlı kayıtlar oyunu kilitlemez.
   function upgrade(S) {
@@ -335,10 +364,11 @@
     if (!S.completed[ID + '-L04']) return false;
     if (S.unlocked < 4) S.unlocked = 4;
     if (S.step === 'end' && S.li === 3) { S.done = false; S.events = []; openLevel(S, 4); return true; }
+    if (S.step === 'end' && S.li === 11) { S.done = false; S.events = []; S.unlocked = Math.max(S.unlocked, 12); openLevel(S, 12); return true; }
     return false;
   }
   window.GAME_RULES = {
-    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, evidence, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
+    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, evidence, lay, flaw, reached, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
     status: (S) => S.done ? 'won' : 'playing', phase: (S) => 'unit-' + (S.li + 1), step: (S) => ({ kind: S.step }),
     structureWitness: () => ({ version: 1, fill: 'none', routes: [1, 2, 3].map((seed) => ({ seed, actions: witness(seed) })) }),
   };

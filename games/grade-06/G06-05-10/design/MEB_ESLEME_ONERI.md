@@ -1,6 +1,7 @@
 # MEB soru eşlemesi önerisi (G06-05-10) — yalnız kimlik ve seviye
 
-Uygulama dosyaları (`apps/academy/public/giris/meb-eslesme.json`, `meb-baglanti.json`) bu işte **değiştirilmedi**; sahibi uygular.
+Aşağıdaki eşleme uygulama dosyalarına `e81a6f9` commit’iyle işlendi (yalnız G06-05-10 kayıtları). Canlıdaki `8b315e7` sürümünde L05–L10
+yoktur: o commit oyunla birlikte yayımlanmalıdır, tek başına değil.
 Soru metni burada yoktur. Özgün oyun görevleri MEB sorusu değildir.
 
 ## Bağlı 10 soru: 5.–12. bölümlere önerilen eşleme

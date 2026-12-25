@@ -9,7 +9,9 @@ const action = (parent, id, text, cls) => { const b = el(parent, 'button', cls, 
 const BADGE = { 'yer': '🏠', 'f.vadi': 'Va', 'f.plato': 'Pl', 'f.ova': 'Ov', 'f.delta': 'De', 'f.koy': 'Ko', 'f.yamac': 'Ya', 'f.dag': 'Da', 'p.buyuk': '🏙', 'p.orta': '🏘', 'p.kucuk': '🛖', 'p.saglik': '🚑', 'p.okul': '🏫', 'p.seyrek': '·', 'p.yogun': '👥', 'p.goc': '🧳', 't.taraca': '🪜', 't.kopru': '🌉', 't.dalgakiran': '🪨', 't.sedde': '🧱', 't.tunel': '🚇', 't.teleferik': '🚡', 'x.gol': '💧', 'x.azalan': '📉', 'x.fabrika': '🏭', 'x.heyelan': '⛰', 'x.camur': '🟤', 'x.ulasim': '🚚', 'x.yaz': '☀', 'x.liman': '⚓' };
 const badge = (tok) => BADGE[tok] || BADGE[tok.replace(/\d$/, '')] || '•';
 // Yer numaraları metne yer adı yerine yazılır; yol uçları A ve B'dir.
-const pinName = (s) => { const q = R.cur(K.S), i = q.ends?.indexOf(s); return i >= 0 ? 'AB'[i] : String(num(s)); };
+// yolda A ve B uçları; kervanda yalnız pazar harflenir (yükün yeri söylenmez)
+const pinName = (s) => { const q = R.cur(K.S); if (q.job === 'kervan') return s === q.ends[1] ? 'P' : String(num(s)); const i = q.ends?.indexOf(s); return i >= 0 ? 'AB'[i] : String(num(s)); };
+const lineJob = (q) => q.job === 'rota' || q.job === 'kervan';
 const vars = () => Object.fromEntries(K.S.sites.map((s) => [s, num(s)]));
 const claimText = (c) => t('j.claim.' + c[0], { a: num(c[1]), b: num(c[2]), v: Number(c[0] === 'diff' ? c[3] : c[2]).toLocaleString('tr-TR') }); // cümledeki sayı zaten metredir
 // Yanlışın nedeni ölçümün kendisidir; çözüm söylenmez.
@@ -36,7 +38,7 @@ function spreadPins() {
   for (let n = 0; n < 200; n++) for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) { const dx = p[j][0] - p[i][0], dy = p[j][1] - p[i][1]; if (Math.abs(dx) >= gap || Math.abs(dy) >= gap) continue; const x = Math.abs(dx) >= Math.abs(dy) ? 0 : 1, d = x ? dy : dx, k = (gap - Math.abs(d)) / 2 * (d < 0 ? -1 : 1); for (const [q, sign] of [[p[i], -1], [p[j], 1]]) q[x] = Math.max(pad, Math.min(W - pad, q[x] + sign * k)); }
   spread = Object.fromEntries(S.sites.map((s, i) => [s, [p[i][0] / W, p[i][1] / W]]));
 }
-const pinAt = (s) => spread[s] || chartAt(...onMap(K.S.w, ...L.at(K.S.w, s)));
+const pinAt = (s) => spread[s] || chartAt(...onMap(K.S.w, ...(Array.isArray(s) ? s : L.at(K.S.w, s)))); // yer adı ya da hattın noktası
 
 // ---- çizimler (gerçek araziden)
 const ready = (c) => { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.max(60, r.width), h = Math.max(30, r.height); c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d); return [x, w, h]; };
@@ -67,7 +69,7 @@ function drawPaper() {
     q.putImageData(im, 0, 0); x.drawImage(o, (u - r) * W, (v - r) * H, 2 * r * W, 2 * r * H); }
   // Yol ve akarsu işinde seçilen sıra haritada çizilir
   const job = R.cur(S); if (!R.PATHS.has(job.job) || S.step === 'intro') return;
-  const line = job.ends ? [job.ends[0], ...S.ans.path, ...(S.step === 'landed' && !S.err ? [job.ends[1]] : [])] : S.ans.path;
+  const line = lineJob(job) ? S.ans.track : S.ans.path; // yol: çizilen hattın noktaları
   x.lineWidth = 5; x.lineJoin = x.lineCap = 'round'; x.strokeStyle = job.ends ? '#6d4a35' : '#2f86a3'; x.beginPath(); line.forEach((s, i) => { const [u, v] = pinAt(s); if (i) x.lineTo(u * W, v * H); else x.moveTo(u * W, v * H); }); x.stroke();
 }
 
@@ -103,15 +105,17 @@ function drop(e) {
   if (S.held !== d.tok) api.step('tok-' + (i + 1)); if (K.S.at !== place) api.step('fly-' + num(place)); if (R.arrived(K.S)) api.step('put'); // uzaksa Alaz önce oraya uçar
 }
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+// İlk görevde hattın ucu anında uyarır; sonraki görevlerde yardım azalır ve kusur ancak denetimde görülür.
 function segmentWarn() {
-  const S = K.S, q = R.cur(S); if (q.job !== 'rota' || q.ends.includes(S.at) || S.ans.path.includes(S.at)) return '';
-  const last = S.ans.path.at(-1) || q.ends[0], pts = R.edge(q, last, S.at) ? L.route(S.w, last, S.at) : L.straight(S.w, last, S.at);
-  return pts.some((p) => p.steep > 20) ? t('j.warn.dik') : pts.some((p) => p.water) ? t('j.warn.su') : '';
+  const S = K.S, q = R.cur(S); if (!lineJob(q) || S.qi !== 0 || S.ans.track.length < 2) return '';
+  const tail = L.line(S.w, S.ans.track).slice(-12);
+  return tail.some((p) => p.steep >= 20) ? t('j.warn.dik') : tail.some((p) => p.sea) ? t('j.warn.su') : '';
 }
 function demoTip() {
   const S = K.S, q = R.cur(S), c = S.caption; if (!c) return t('j.demo.start') + ' ' + t('j.demo.' + q.job);
   if (c.id.startsWith('fly-')) { const m = L.measure(S.w, ...L.at(S.w, c.at)); return t('j.demo.fly', { n: pinName(c.at) }) + (here() ? ' ' + t('j.here', { n: pinName(c.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) : ''); }
   if (c.id.startsWith('tok-')) return t(q.job === 'defter' ? 'j.demo.stamp' : c.tok.startsWith('e.') ? 'j.demo.ev' : 'j.demo.tok', { name: tokText(q, c.tok) });
+  if (c.id === 'load') return t('j.demo.load', { n: pinName(c.at) });
   if (c.id === 'put') return t('j.demo.put', { n: pinName(c.at) });
   return t('j.demo.check');
 }
@@ -121,17 +125,22 @@ function jobTip() {
   if (S.demo) return demoTip();
   if (S.hint) return t('j.hint.' + q.job);
   if (S.at && !R.arrived(S)) return t(prefs.easy || fast ? 'j.wait' : 'j.steer', { n: pinName(S.at) });
+  if (lineJob(q) && R.reached(S, q)) return t('j.reached.' + q.job);
+  if (S.at && q.job === 'kervan' && (S.ans.load || S.at === q.ends[1])) return (segmentWarn() ? segmentWarn() + ' ' : '') + t(S.ans.load ? 'j.loaded' : 'j.at.market');
   if (S.at) { const m = L.measure(S.w, ...L.at(S.w, S.at)), warn = segmentWarn(); return (warn ? warn + ' ' : '') + t('j.here', { n: pinName(S.at), m: metre(m.h), s: t('hud.' + L.slopeWord(m.slope)) }) + (S.qi === 0 ? ' ' + t('j.first.here.' + q.job) : ''); }
   if (S.held) return t('j.held', { name: tokText(q, S.held) });
   if (q.job === 'defter' && S.ans.on.length && !R.claimPins(q.claims[S.ans.on[0]]).every((p) => S.seen?.includes(p))) return t('j.claim.first');
-  if (S.qi === 0) return t('j.first.' + q.job) + (q.ends ? ' ' + t('j.ends') : '');
-  if (S.qi === 1) return t('j.how.' + q.job) + (q.ends ? ' ' + t('j.ends') : '');
-  return q.ends ? t('j.ends') : t('j.free');
+  if (q.job === 'kervan' && S.ans.load) return t('j.loaded');
+  const ends = q.job === 'kervan' ? 'j.market' : q.ends ? 'j.ends' : '';
+  if (S.qi === 0) return t('j.first.' + q.job) + (ends ? ' ' + t(ends) : '');
+  if (S.qi === 1) return t('j.how.' + q.job) + (ends ? ' ' + t(ends) : '');
+  return t(ends || 'j.free');
 }
 // Yanlışın nedeni: ölçülen yer + bu işin gerekçesi
 function reason() {
   const S = K.S, q = R.cur(S), w = S.why, k = 'j.' + q.id;
-  if (w.kind === 'seg') return `${t('j.seg', { a: pinName(w.a), b: pinName(w.b) })} ${t(k + '.no')}`;
+  if (w.kind === 'source') return t(k + '.no');
+  if (w.kind === 'line') return q.job === 'kervan' ? t('j.line.' + w.code) + (w.code === 'E_SLOPE' ? ' ' + t('j.kervan.drop') : '') : `${t('j.line.' + w.code)} ${t(k + '.no')}`;
   if (w.kind === 'order') return `${t('j.order', { n: w.n })} ${t(k + '.no')}`;
   if (w.kind === 'evidence') return t('j.evi.wrong');
   if (w.kind === 'claim') return `${t('j.claim.true')} ${measured(q.claims[w.tok])}`;
@@ -146,11 +155,17 @@ function jobCard(card) {
   el(card, 'p', '', good ? q.job === 'defter' ? `${t('j.claim.false')} ${measured(q.claims[q.on[0]])}` : t(`j.${q.id}.ok`, vars()) : reason());
   const real = `j.${q.id}.real`; if (good && t.has(real)) { const r = el(card, 'p', 'real'); el(r, 'b', '', t('ui.real')); r.append(' ' + t(real)); }
   const c = el(card, 'canvas');
-  if (S.why?.kind === 'seg') { const [ax, az] = L.at(S.w, S.why.a), [bx, bz] = L.at(S.w, S.why.b); paintSection(...ready(c), S.w, null, { data: Array.from({ length: 91 }, (_, i) => L.height(S.w, ax + (bx - ax) * i / 90, az + (bz - az) * i / 90)) }); }
+  if (lineJob(q) && S.ans.track.length > 1) { const p = L.line(S.w, S.ans.track); paintSection(...ready(c), S.w, null, { data: Array.from({ length: 91 }, (_, i) => p[Math.round(i / 90 * (p.length - 1))].h) }); } // yolun boyuna kesiti
   else drawSection(c, S.w, S.landed, true);
   if (S.demo) { el(card, 'h2', '', t('j.demo.head')); card.prepend(card.lastChild); card.querySelectorAll('h2')[1]?.remove(); action(card, 'demo-next', t('j.demo.end')); return; }
+  if (good && q.job === 'etki' && q.put['x.azalan'] && view) { // kıyının önceki ve sonraki hâli yan yana okunamaz; düğmeyle sırayla gösterilir
+    c.remove(); // kesit yerine kıyı karşılaştırması: kart üst paneli örtmesin
+    el(card, 'p', 'legend', t(shoreBefore ? 'j.shore.before' : 'j.shore.after'));
+    const b = el(card, 'button', '', t(shoreBefore ? 'j.shore.showAfter' : 'j.shore.showBefore')); b.type = 'button'; b.onclick = () => { sound(); shoreBefore = !shoreBefore; view.before(shoreBefore); render(); };
+  }
   action(card, 'next', t(good ? 'act.next' : 'act.retry'));
 }
+let shoreBefore = false;
 function openSections() {
   const S = K.S, g = $('sec-list'); g.replaceChildren();
   R.LEVELS.forEach((l, i) => { const b = el(g, 'button'), open = i <= S.unlocked; b.type = 'button'; b.disabled = !open; if (i === S.li) b.setAttribute('aria-current', 'true'); el(b, 'i', '', String(i + 1)); el(b, 'b', '', t('level.' + (i + 1))); el(b, 'span', S.mastered[l.id] ? 'yes' : '', t(!open ? 'ui.locked' : S.mastered[l.id] ? 'ending.alone' : S.completed[l.id] ? 'ending.done' : 'ui.open')); b.onclick = () => { $('sections').close(); goTo(i); }; });
@@ -168,19 +183,21 @@ function render() {
   if (S.step !== 'intro') news = ''; const free = !!view && !fast && R.isFree(S) && taps < 3;
   document.body.dataset.step = S.step; $('level').textContent = t('ui.level', { n: S.li + 1, total: R.LEVELS.length, name: t('level.' + (S.li + 1)) });
   const intro = S.step === 'intro'; $('goal').toggleAttribute('data-ga-goal', !intro);
-  $('request').hidden = S.step === 'intro' || S.step === 'end'; $('count').textContent = S.demo ? t('j.demo.head') : t('ui.request', { n: S.qi + 1, total: S.q.length }); $('goal').textContent = q.job ? t(`j.${q.id}.ask`, vars()) : t('task.' + q.id);
+  $('request').hidden = (S.step === 'landed' && q.job === 'defter') || S.step === 'intro' || S.step === 'end'; $('count').textContent = S.demo ? t('j.demo.head') : t('ui.request', { n: S.qi + 1, total: S.q.length }); $('goal').textContent = q.job ? t(`j.${q.id}.ask`, vars()) : t('task.' + q.id);
   const tip = $('tip'); tip.hidden = land; tip.className = S.hint ? 'hint' : ''; tip.textContent = q.job ? jobTip() : S.hint ? t(S.hint > 2 ? 'hint.3' : `hint.${q.site}.${S.hint}`) : S.at ? t('fb.at', { n: num(S.at) }) : note || t(free ? 'fb.fly' : S.qi ? 'fb.free' : 'fb.start');
   tip.dataset.gaConfirmed = !fly ? '' : S.hint ? 'hint' : S.at ? 'fly-' + num(S.at) : S.qi ? 'next' : 'start';
   $('chart').hidden = S.step === 'intro' || S.step === 'end'; $('gauge').hidden = !fly; $('guide').hidden = !(q.job && fly && S.at && !R.arrived(S) && view); me.hidden = !fly; $('pilot').hidden = !fly;
-  const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; S.sites.forEach((s, i) => { const [u, v] = pinAt(s), id = 'fly-' + (i + 1); let b; if (S.step === 'fly' && dark(s)) { b = el(pins, 'button', 'dark', '?'); b.type = 'button'; b.setAttribute('aria-label', t('ui.dark')); b.onclick = tapDark; } else if (s === S.at && fly) { b = el(pins, 'button', 'here', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); b.onclick = () => view?.back(); } else if (legal.has(id)) { b = action(pins, id, String(i + 1)); b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); } else { b = el(pins, 'button', '', String(i + 1)); b.disabled = true; b.style.pointerEvents = 'none'; if (S.demo && S.at === s) b.className = 'here'; if (s === (S.landed || S.at)) b.className = 'here'; } b.style.left = u * 100 + '%'; b.style.top = v * 100 + '%'; if (S.hint >= 3 && !q.job && F(s) === q.site) b.classList.add('glow'); if (want === id) b.classList.add('glow'); b.dataset.place = s; if (job) { if (b.textContent !== '?') b.textContent = pinName(s); const tok = Object.keys(S.ans.put).find((k) => S.ans.put[k] === s), at = S.ans.path.indexOf(s); if (q.ends?.includes(s)) b.classList.add('end'); if (tok) el(b, 'em', '', badge(tok)); else if (at >= 0) el(b, 'em', 'n', String(at + 1)); } }); }
+  const pins = $('pins'); pins.replaceChildren(); document.body.classList.toggle('job', !!job); spread = {}; if (!$('chart').hidden) { if (job) spreadPins(); drawPaper(); const want = !q.job && S.step === 'fly' && S.hint >= 2 && !S.demo ? [...R.goodActions(S)][0] : ''; // işlerde yardım yöntemi söyler, yeri göstermez
+    S.sites.forEach((s, i) => { const [u, v] = pinAt(s), id = 'fly-' + (i + 1); let b; if (S.step === 'fly' && dark(s)) { b = el(pins, 'button', 'dark', '?'); b.type = 'button'; b.setAttribute('aria-label', t('ui.dark')); b.onclick = tapDark; } else if (s === S.at && fly) { b = el(pins, 'button', 'here', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); b.onclick = () => view?.back(); } else if (legal.has(id)) { b = action(pins, id, String(i + 1)); b.setAttribute('aria-label', t('act.fly', { n: i + 1 })); } else { b = el(pins, 'button', '', String(i + 1)); b.disabled = true; b.style.pointerEvents = 'none'; if (S.demo && S.at === s) b.className = 'here'; if (s === (S.landed || S.at)) b.className = 'here'; } b.style.left = u * 100 + '%'; b.style.top = v * 100 + '%'; if (S.hint >= 3 && !q.job && F(s) === q.site) b.classList.add('glow'); if (want === id) b.classList.add('glow'); b.dataset.place = s; if (job) { if (b.textContent !== '?') b.textContent = pinName(s); const tok = Object.keys(S.ans.put).find((k) => S.ans.put[k] === s), at = S.ans.path.indexOf(s); if (q.job === 'kervan' ? s === q.ends[1] : q.ends?.includes(s)) b.classList.add('end'); /* kervanda kaynağın yeri işaretlenmez */ if (tok) el(b, 'em', '', badge(tok)); else if (at >= 0) el(b, 'em', 'n', String(at + 1)); } }); }
   const pilot = $('pilot'); pilot.replaceChildren();
   if (fly && S.demo) { if (legal.has('demo-next')) action(pilot, 'demo-next', t('j.demo.next'), 'land'); else el(pilot, 'button', '', t('j.wait')).disabled = true; }
   else if (fly) { const extra = (key, fn) => { const b = el(pilot, 'button', '', t(key)); b.type = 'button'; b.onclick = fn; return b; };
     if (legal.has('hint')) action(pilot, 'hint', t('act.hint')); extra(high ? 'ui.viewBack' : 'ui.view', () => { high = !high; view?.setHigh(high); render(); }); if (q.job) { const e = extra(prefs.easy ? 'j.easy.on' : 'j.easy.off', () => { prefs.easy = !prefs.easy; view?.setEasy(prefs.easy || fast); store.set('-ayar', prefs); render(); }); e.setAttribute('aria-pressed', String(!!prefs.easy)); }
     const f = extra('ui.flap', () => { sound(); if (feathers > 0 && view?.gust()) feathers--; else view?.flap(); flapLabel(); }); f.id = 'flap'; flapLabel(); if (!q.job && S.at) action(pilot, 'confirm-land', t('act.landN', { n: num(S.at) }), 'land');
-    if (legal.has('undo')) action(pilot, 'undo', t('j.undo'));
-    if (legal.has('put')) action(pilot, 'put', t(q.job === 'rota' ? 'j.add' : q.job === 'akarsu' ? 'j.addsu' : 'j.put'), 'land');
-    if (legal.has('check')) action(pilot, 'check', t(q.job === 'rota' ? 'j.build' : 'j.check'), legal.has('put') ? '' : 'land'); }
+    if (legal.has('undo')) action(pilot, 'undo', t(q.job === 'rota' ? 'j.clear' : q.job === 'kervan' ? 'j.drop' : 'j.undo'));
+    if (legal.has('load')) action(pilot, 'load', t('j.load'), 'land');
+    if (legal.has('put')) action(pilot, 'put', t(q.job === 'akarsu' ? 'j.addsu' : 'j.put'), 'land');
+    if (legal.has('check')) action(pilot, 'check', t(q.job === 'rota' ? 'j.build' : q.job === 'kervan' ? 'j.deliver' : 'j.check'), legal.has('put') ? '' : 'land'); }
   drawTray(legal); if (!$('tray').hidden) $('tray').style.bottom = (pilot.offsetHeight + 28) + 'px';
   const card = $('card'); card.hidden = fly; card.replaceChildren();
   if (land && q.job) jobCard(card);
@@ -199,18 +216,20 @@ function speak() { const y = window.speechSynthesis; if (!y || prefs.muted) retu
 $('listen').onclick = () => { api.step('listen'); };
 let chain = Promise.resolve();
 // Üç boyut yoksa uçuş görüntüsü de yoktur: varış hemen sayılır.
+// Parmakla çizilen hat: görünüm Alaz'ın geçtiği noktaları bildirir, kural hattı uzatır.
+function onTrack(x, z) { const S = K.S, had = R.reached(S, R.cur(S)); if (!R.lay(S, x, z)) return; view.trail(S); if (had || segmentWarn() || S.qi === 0) render(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); }
 const land3d = () => { if (!view && K.S.step === 'fly' && R.cur(K.S).job && K.S.at && !R.arrived(K.S)) api.step('arrive'); };
 function update(instant = false) { render(); if (!view) { if (document.documentElement.dataset.view === '2d') setTimeout(land3d, 0); return; } const c = $('curtain'), swap = view.land?.w !== K.S.w; if (swap && !fast) c.classList.remove('off'); chain = chain.then(async () => { if (swap) await new Promise((r) => setTimeout(r, fast ? 0 : 60)); await view.sync(K.S, instant, dark); if (swap) { render(); } c.classList.add('off'); }).catch((e) => { console.error(e); c.classList.add('off'); }); }
 function save() { if (K.S.demo) return; const s = api.snapshot(); bridge.emit('save', { snapshot: s }); if (!bridge.embedded && !params.has('seed')) store.set('', s); }
 const relay = () => { if (K.S.demo) return; for (const e of K.S.events) bridge.emit(e.type, e.payload); };
 K.on((type, a) => {
   if (type === 'step' && a.id === 'listen') { speak(); return; }
-  window.speechSynthesis?.cancel(); note = '';
-  if (type === 'step' && a.id === 'arrive') { render(); return; }
+  window.speechSynthesis?.cancel(); note = ''; if (type !== 'step' || a.id === 'next' || a.id === 'check') { shoreBefore = false; view?.before(false); }
+  if (type === 'step' && a.id === 'arrive') { render(); if (lineJob(R.cur(K.S))) { view?.trail(K.S); clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); } return; }
   if (type === 'step') { relay(); clearTimeout(saveTimer); saveTimer = setTimeout(save, 250);
     if ((a.id === 'confirm-land' || a.id === 'check') && !prefs.muted && view) setTimeout(() => { if (K.S.step === 'landed') view.sound.event(K.S.err ? 'bridge' : 'finish', { count: 1, goal: 1 }); }, fast ? 0 : 1700); }
   if (type === 'step' && K.S.done && bridge.meb) { bridge.meb(R.LEVELS.at(-1).id, 5); bridge.mebSkip?.(); } // son bölümün soruları
-  if (type === 'step' && (a.id === 'put' || a.id.startsWith('tok-') || a.id === 'undo' || a.id === 'demo-next') && !prefs.muted) view?.sound.event('collect', { streak: a.id === 'put' ? 3 : 1 });
+  if (type === 'step' && (a.id === 'put' || a.id.startsWith('tok-') || a.id === 'load' || a.id === 'undo' || a.id === 'demo-next') && !prefs.muted) view?.sound.event('collect', { streak: a.id === 'put' ? 3 : 1 });
   update(type !== 'step');
 });
 
@@ -224,7 +243,7 @@ function onFrame(p) {
 function guide(p) {
   const S = K.S, g = $('guide'), w = $('wind'); const word = p.wind ? t('j.wind.' + p.wind) : ''; if (w.textContent !== word) w.textContent = word; w.hidden = !word || S.step !== 'fly';
   if (g.hidden || !S.at) return; const [x, z] = L.at(S.w, S.at), dx = x - p.x, dz = z - p.z, turnTo = Math.atan2(-dx, -dz) - p.yaw;
-  g.firstElementChild.style.transform = `rotate(${-turnTo}rad)`; g.lastElementChild.textContent = t('j.guide', { n: pinName(S.at), m: metre(Math.hypot(dx, dz)) });
+  g.firstElementChild.style.transform = `rotate(${-turnTo}rad)`; g.lastElementChild.textContent = t('j.guide', { n: pinName(S.at), m: (Math.hypot(dx, dz) * L.SCALE / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) });
 }
 // Işık seçiliyken gösterge o ışığın yerini ölçer; serbest uçuşta kuşun altını. Ölçülen yer göstergenin üstünde yazar.
 let gaugeKey = '';
@@ -266,7 +285,7 @@ try {
   // Önce arayüz hazır olur; 3B parçalar sayfa yüklendikten sonra gelir.
   if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
   const { createView } = await import('./view3d.js');
-  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
+  view = await createView(stage, { reduced: prefs.motion || fast, fast, easy: !!prefs.easy || fast, tier: params.get('q') || prefs.quality, onFrame, onTrack, onArrive: (s) => { if (K.S.step === 'fly' && K.S.at === s && !R.arrived(K.S)) api.step('arrive'); }, onReach: (s) => { if (K.S.step === 'fly' && K.S.at !== s) api.step('fly-' + num(s)); }, onFeather: () => { feathers++; flapLabel(); if (feathers === 1 && !told && K.S.step === 'fly' && !K.S.hint) { told = true; note = t('fb.feather'); if (!K.S.at) $('tip').textContent = note; } } });
   view.sound.set(prefs.muted); await (chain = chain.then(() => view.sync(K.S, true, dark))); render(); document.documentElement.dataset.view = '3d'; window.__VIEW3D__ = view;
 } catch (e) { console.warn('3B açılamadı', e); document.documentElement.dataset.view = '2d'; document.documentElement.dataset.viewReason = 'webgl'; $('tip').textContent = t('ui.no3d'); }
 $('curtain').classList.add('off');

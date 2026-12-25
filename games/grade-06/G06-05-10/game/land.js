@@ -36,7 +36,7 @@
       ],
       // sonunda 2 olan yerler aynı şeklin ikinci örneğidir: bağımsız bölüm, daha önce açılmamış yerde ölçer
       sites: { vadi: [16, -222], plato: [-330, -66], ova: [208, 40], vadi2: [10, -325], plato2: [-212, -72], ova2: [-6, 104], delta: [42, 322], koy: [-272, 152], yamac: [388, -56], dag: [-272, -304] },
-      points: { kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
+      points: { acik: [270, 250], kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
       base(x, z) {
         const fan = 96 * max(0, 1 - abs(x - 64) / 118) ** 0.8, coast = 278 + 20 * sin(x * 0.013 + 1) + 22 * (fbm(x * 0.02, 3) - 0.5) + fan - 88 * exp(-(((x + 272) / 38) ** 4)) + 40 * exp(-(((x + 205) / 24) ** 2)) + 44 * exp(-(((x + 342) / 26) ** 2));
         const inland = coast - z, isFan = ss(0.1, 0.5, fan / 96) * ss(255, 285, z);
@@ -140,6 +140,14 @@
   }
   // İki yer arasındaki düz hat (yanlış parçayı göstermek için aynı biçimde)
   function straight(w, a, b) { const [ax, az] = at(w, a), [bx, bz] = at(w, b), n = max(2, Math.ceil(Math.hypot(bx - ax, bz - az) / 6)); const p = Array.from({ length: n + 1 }, (_, i) => [ax + (bx - ax) * i / n, az + (bz - az) * i / n]), hs = p.map(([x, z]) => max(0, height(w, x, z))); return p.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(n, i + 2), run = Math.hypot(p[i1][0] - p[i0][0], p[i1][1] - p[i0][1]) || 1; return { x, z, h: hs[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / run) * 180 / Math.PI, water: isWater(w, x, z) }; }); }
+  // Çizilen hat (nokta dizisi): 6 birimde bir örnek; dik mi (12 birim geriye ve ileriye bakarak), deniz mi.
+  function line(w, pts) {
+    const out = [pts[0]]; let acc = 0;
+    for (let i = 1; i < pts.length; i++) { const [u, v] = [pts[i - 1], pts[i]], L2 = Math.hypot(v[0] - u[0], v[1] - u[1]); for (let d = 6 - acc; d <= L2; d += 6) out.push([u[0] + (v[0] - u[0]) * d / L2, u[1] + (v[1] - u[1]) * d / L2]); acc = (acc + L2) % 6; }
+    if (acc > 0.5 && pts.length > 1) out.push(pts.at(-1));
+    const hs = out.map(([x, z]) => max(0, height(w, x, z)));
+    return out.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(out.length - 1, i + 2); return { x, z, h: hs[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / (6 * max(1, i1 - i0))) * 180 / Math.PI, water: isWater(w, x, z), sea: height(w, x, z) < 0 }; });
+  }
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, at, route, straight, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, route, straight, line, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();

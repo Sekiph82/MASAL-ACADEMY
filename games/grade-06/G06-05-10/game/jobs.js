@@ -94,7 +94,7 @@
     U('u2', 0, 'delta yamac plato dag', 't.sedde t.taraca t.tunel', { 't.sedde': 'delta' }),
     U('u3', 0, 'birlesim ova plato2 dsirt', 't.kopru t.sedde t.dalgakiran', { 't.kopru': 'birlesim' }),
     U('u4', 0, 'bsirt ova2 delta koy', 't.tunel t.kopru t.taraca', { 't.tunel': 'bsirt' }),
-    U('u5', 0, 'koy delta ova2 vadi', 't.dalgakiran t.tunel t.sedde', { 't.dalgakiran': 'delta' }),
+    U('u5', 0, 'koy delta ova2 acik', 't.dalgakiran t.tunel t.sedde', { 't.dalgakiran': 'acik' }),
     U('u6', 1, 'yamac agiz plato koy', 't.taraca t.kopru t.sedde t.tunel', { 't.taraca': 'yamac', 't.kopru': 'agiz' }),
     U('u7', 1, 'dag delta vadi kiyib', 't.teleferik t.sedde t.dalgakiran', { 't.teleferik': 'dag' }),
     U('u8', 1, 'delta bdag kiyid ic', 't.sedde t.tunel t.kopru t.teleferik', { 't.sedde': 'delta', 't.tunel': 'bdag' }),
@@ -112,6 +112,18 @@
     E('e7', 1, 'vadi ic delta plato koy', { 'x.gol': 'ic', 'x.azalan': 'delta' }, 'baraj', 'vadi'),
     E('e8', 0, 'ova kuzey vadi gecit dsirt', { 'x.ulasim': 'ova kuzey', 'x.ulasim2': 'ova kuzey' }, 'karayolu', 'vadi'),
   ];
+  // Kervan (L14): ürünü yetiştiren yeri bul, yükü al, pazara giden hattı kendin çiz. ends: [kaynak, pazar].
+  const KV = (id, w, p, src, dst) => J(id, 'kervan', w, p, { ends: [src, dst], tok: [], put: {} });
+  const KERVAN = [
+    KV('v1', 0, 'delta yamac dag koy kiyi1', 'delta', 'koy'),
+    KV('v2', 0, 'vadi plato dag koy ova kiyi1', 'vadi', 'koy'),
+    KV('v3', 0, 'koy ova plato2 vadi kiyi1', 'koy', 'vadi'),
+    KV('v4', 0, 'ova plato yamac kiyi2 acik', 'ova', 'kiyi2'),
+    KV('v5', 1, 'koy plato dag vadi delta', 'koy', 'vadi'),
+    KV('v6', 1, 'vadi yamac dag koy delta', 'vadi', 'koy'),
+    KV('v7', 0, 'ova2 yamac dag koy kiyi1', 'ova2', 'koy'),
+    KV('v8', 0, 'delta plato dag kiyi2 acik', 'delta', 'kiyi2'),
+  ];
   // Oynanmış örnekler: her işin başında Ela'nın adım adım gösterdiği, puanlanmayan ayrı görev.
   const DEMO = [
     R('xrota', 0, 'vadi2 ova', 'vadi2 ova vadi dsirt', 'vadi-vadi2 ova-vadi', 'karayolu'),
@@ -122,6 +134,7 @@
     K('xkoyk', 0, 'ova dag yamac', 'ova', 'e.duz e.dik', 'e.duz', 'kasaba'),
     U('xuyum', 0, 'ova2 dsirt koy', 't.sedde t.taraca', { 't.sedde': 'ova2' }),
     E('xetki', 0, 'koy plato ova', { 'x.liman': 'koy' }, 'balikci'),
+    KV('xkervan', 0, 'delta dag sirtk gecit', 'delta', 'sirtk'),
   ];
-  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, DEMO };
+  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, KERVAN, DEMO };
 })();
