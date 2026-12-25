@@ -60,8 +60,8 @@ Yol ve sıra işlerinde birden çok durak art arda doğru olmalı; kart işlerin
 Yer numaraları ve kart sırası her oynanışta karışır. Yanlıştan sonra görev yine bitirilebilir ama ustalık sayılmaz.
 
 ## Bilinen sınırlar (yazılmış bölümler için)
-- Aynı görev yanlıştan sonra yeniden denenir; iş bölümlerinde yedek (farklı) görev sorulmaz.
-- İşler her oynanışta aynı sırada ve aynı yerlerle gelir; yalnız numaralar karışır.
+- Yanlıştan sonra aynı görev yeniden denenir; iş bölümlerinde o anda ek (farklı) görev sorulmaz, farklı görevler bölüm yeniden açılınca gelir.
+- 7–12. bölümlerde her oynayışta iki görev yedekte kalır; yeniden açılınca önce onlar gelir. Görevlerin yerleri sabittir, numaralar karışır.
 - Dört cümleli defter görevinde ilk denemede tesadüfen doğru olasılığı 1/4’tür; ustalık sekiz görevin altısını ister.
 - Arazi iki kurgu bölgedir; Türkiye haritası değildir.
 - Açıklamayı çocuğun kendi sözleriyle üretmesi (yazı/söz) istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
