@@ -122,7 +122,7 @@ describe('Süpermarket: kurallar', () => {
       const s = solo(R.init(seed), li); let last = '';
       for (let i = 0; i < 200 && s.step !== 'end'; i++) {
         const key = `${s.ti}:${s.tries}`;
-        if (key !== last) { last = key; expect(s.items.filter((x: any) => x.t === R.order(s).v)).toEqual([]); expect(s.items.filter((x: any) => !x.held).length).toBeGreaterThanOrEqual(12); expect(s.items.length).toBeLessThanOrEqual(R.MAX + 1); }
+        if (key !== last) { last = key; expect(s.items.filter((x: any) => x.t === R.order(s).v)).toEqual([]); expect(s.items.filter((x: any) => !x.held).length).toBeGreaterThanOrEqual(li === 0 && s.ti === 1 ? R.LIGHT : 12); expect(s.items.length).toBeLessThanOrEqual(R.MAX + 1); }
         step(s, R.expected(s));
       }
       expect(s.step).toBe('end');
@@ -419,7 +419,7 @@ describe('Süpermarket: kurallar', () => {
       }
       expect(s.step).toBe('end');
     }
-    expect(asked).toBeGreaterThan(50);
+    expect(asked).toBeGreaterThan(20);
   });
   it('manav ilk müşteriden sonra sondan başa düşünür, yarısını söylemez; yardım azalır', () => {
     const s = solo(R.init(4), 0); expect(R.message(s).key).toBe('goal.chain1');
@@ -427,6 +427,59 @@ describe('Süpermarket: kurallar', () => {
     const m = R.message(s); expect(m.key).toBe('goal.think.full'); expect(m.v).toContain(R.write(R.order(s).v, R.order(s).k));
     const g = solo(R.init(4), 1); setDials(g); expect(R.message(g).key).toBe('goal.think.short');
     while (g.ti === 0) step(g, R.expected(g)); setDials(g); expect(R.message(g).key).not.toMatch(/think/);
+  });
+  it('yanlış sepet uyarısı, soldan ilk ayrılan basamağı söyler (bağımsız hesapla, 2000 tohum)', () => {
+    const fixed = (t: number) => (t / 1000).toFixed(3).padStart(6, '0').replace('.', '');
+    let wrong = 0, differs = 0;
+    for (let seed = 1; seed <= 2000; seed++) {
+      const s = solo(R.init(seed), 3), r = rng(seed), v = R.order(s).v;
+      const on = s.items.slice().sort(() => r() - 0.5).slice(0, 1 + Math.floor(r() * 5));
+      const sum = on.reduce((a: number, x: any) => a + x.t, 0);
+      if (sum === v) continue;
+      wrong++;
+      const a = fixed(sum), b = fixed(v); let k = 0; while (a[k] === b[k]) k++;
+      // fixed(): [onlar, birler, onda, yüzde, binde]; kural: 0 = tam.
+      expect(R.firstDiff(sum, v), `${sum} ${v}`).toBe(Math.max(0, k - 1));
+      if (R.digits(Math.abs(sum - v)).findIndex((d: number) => d) !== Math.max(0, k - 1)) differs++;
+    }
+    expect(wrong).toBeGreaterThan(1900); expect(differs).toBeGreaterThan(100);
+    expect(R.firstDiff(181, 1040)).toBe(0);
+  });
+  it('seçmeli soruda doğrunun ne büyüklük sırası ne de yeri kayırılır; yanlışlar basamak kaymasıdır', () => {
+    const rank = [0, 0, 0], at = [0, 0, 0]; let n = 0;
+    for (let seed = 1; seed <= 6000; seed++) {
+      const s = solo(R.init(seed), 0);
+      const two = s.items.filter((x: any) => x.t === s.families[1] && !x.held).slice(0, 2);
+      step(s, 'f-' + two[0].id); step(s, 'f-' + two[1].id);
+      while (R.chainable(s).length) step(s, 'chain-' + R.chainable(s)[0].id);
+      const q = s.quiz; if (!q) continue;
+      n++; const a = q.a.t;
+      expect(new Set(q.options).size).toBe(3);
+      for (const o of q.options) { expect(Number.isInteger(o)).toBe(true); expect([q.t, q.t / 10, q.t * 10, a + a / 10, a + a * 10]).toContain(o); }
+      rank[q.options.filter((o: number) => o < q.t).length]++; at[q.options.indexOf(q.t)]++;
+    }
+    console.log(`seçmeli soru ${n}: sıra ${rank}, yer ${at}`);
+    expect(n).toBeGreaterThan(1000);
+    for (const c of [...rank, ...at]) expect(Math.abs(c / n - 1 / 3)).toBeLessThan(0.04);
+  });
+  it('basamak bozma: on küçük birlik bir büyük birlik eder; devirli sepetlerin hepsinde görünür', () => {
+    expect(R.exchanges([60, 40])).toEqual([2]);
+    expect(R.exchanges([600, 400])).toEqual([1]);
+    expect(R.exchanges([6, 4])).toEqual([3]);
+    expect(R.exchanges([195, 6])).toEqual([3, 2]);
+    expect(R.exchanges([300, 5])).toEqual([]);
+    for (const b of R.BASKETS) expect(R.exchanges(b.sol).length > 0).toBe(R.carries(b));
+  });
+  it('1. bölümün ikinci müşterisi hafif kasayla başlar; manav gerçek siparişin basamaklarını söyler', () => {
+    for (const seed of seeds) {
+      const s = solo(R.init(seed), 0), first = s.items.filter((x: any) => !x.held).length;
+      expect(first).toBe(R.FILL);
+      while (s.ti === 0) step(s, R.expected(s));
+      expect(s.items.filter((x: any) => !x.held).length).toBe(R.LIGHT);
+      const m = R.message(s), v = R.order(s).v;
+      expect(m.key).toBe('goal.think.full');
+      expect(m.n * ({ 'onda birlik': 100, 'yüzde birlik': 10, 'binde birlik': 1 } as any)[m.p]).toBe(v);
+    }
   });
   it('2. bölümde üçlü zincir pazara fener asar', () => {
     for (const seed of seeds) {

@@ -4,7 +4,7 @@
 // Sipariş her zaman kasada hazır OLMAYAN bir ağırlıktır: meyveleri tek tek teraziye denemek satış yaptırmaz.
 (() => {
   'use strict';
-  const FILL = 14, MAX = 18; // kasa dolu başlar; dolunca yeni meyve atılamaz (yenilgi yok)
+  const FILL = 14, LIGHT = 10, MAX = 18; // kasa dolu başlar; dolunca yeni meyve atılamaz (yenilgi yok)
   const LEVELS = [
     { id: 'G06-01-09-L01', phase: 'model', cards: 2, help: 2, kinds: ['d', 'z', 'f'], rungs: [1, 1, 2], distinct: true, n: 2, need: 0, slips: 5, fixed: true, pool: [[400, 'd'], [60, 'f'], [200, 'd'], [80, 'f'], [600, 'd'], [120, 'f']] },
     { id: 'G06-01-09-L02', phase: 'guided', cards: 1, help: 1, kinds: ['d', 'z', 'f', 'w'], rungs: [1, 1, 2, 4], n: 3, need: 0, slips: 5, dials: true, fixed: true, pool: [[800, 'w'], [400, 'h'], [120, 'f'], [240, 'w'], [40, 'f'], [360, 'h'], [1200, 'w'], [640, 'd']] },
@@ -47,7 +47,16 @@
     [[600, 'f'], [66, 'd'], [606, 'd'], [660, 'w'], [6, 'f']],
   ];
   // Bir sepetin doğru çözümünde herhangi bir basamağın toplamı 10'u geçiyor mu (devir var mı)?
-  const carries = (b) => [1, 10, 100].some((m) => b.sol.reduce((n, w) => n + (Math.floor(w / m) % 10), 0) >= 10);
+  // Basamak bozma: hangi basamaklarda on birlik birikip bir üst basamağa geçer (3 binde, 2 yüzde, 1 onda).
+  function exchanges(weights) {
+    const d = [0, 0, 0, 0], out = [];
+    for (const w of weights) digits(w).forEach((v, i) => { d[i] += v; });
+    for (let i = 3; i > 0; i--) if (d[i] >= 10) { out.push(i); d[i - 1] += Math.floor(d[i] / 10); }
+    return out;
+  }
+  const carries = (b) => exchanges(b.sol).length > 0;
+  // Soldan okununca iki sayının ilk ayrıldığı basamak (0 tam … 3 binde); eşitse -1.
+  const firstDiff = (a, b) => { const x = digits(a), y = digits(b); return x.findIndex((v, i) => v !== y[i]); };
   const INDEP = new Set(['independent', 'transfer']);
   const ERROR_TO_LEVEL = { E_PLACE: 'G06-01-09-L01', E_OTHER: 'G06-01-09-L01', E_PART: 'G06-01-09-L02', E_SUM: 'G06-01-09-L04', E_ORDER: 'G06-01-09-L01' };
 
@@ -155,7 +164,9 @@
     s.items = []; s.next = null; s.families = families(s, v);
     const list = s.families.flatMap((u) => family(s, u)), rest = shuffle(s, fillers(s, v));
     for (const t of shuffle(s, list)) make(s, t);
-    for (let i = 0; s.items.length < FILL && i < 60; i++) {
+    // 1. bölümün ikinci müşterisi hafif kasayla başlar; atılan meyvelerle kasa yeniden büyür.
+    const fill = s.li === 0 && s.ti === 1 ? LIGHT : FILL;
+    for (let i = 0; s.items.length < fill && i < 60; i++) {
       const x = { id: s.nextId, ...looks(s, rest[i % rest.length]) };
       if (level(s).distinct && shownText(s, write(x.t, x.k))) continue;
       s.nextId += 1; s.items.push(x);
@@ -172,9 +183,10 @@
   }
   function think(s) {
     if (s.step !== 'play' || (s.li === 1 && !s.armed)) return null;
-    const v = write(order(s).v, order(s).k) + (order(s).k === 'w' ? ' kilo' : ' kg');
-    if (s.li === 0 && (s.ti > 0 || s.tries > 0)) return { key: 'goal.think.full', v };
-    return s.li === 1 && (s.ti === 0 || s.hinted) ? { key: 'goal.think.short', v } : null;
+    const t = order(s).v, m = t % 100 === 0 ? 100 : t % 10 === 0 ? 10 : 1;
+    const say = { v: write(t, order(s).k) + (order(s).k === 'w' ? ' kilo' : ' kg'), n: t / m, p: { 100: 'onda birlik', 10: 'yüzde birlik', 1: 'binde birlik' }[m] };
+    if (s.li === 0 && (s.ti > 0 || s.tries > 0)) return { key: 'goal.think.full', ...say };
+    return s.li === 1 && (s.ti === 0 || s.hinted) ? { key: 'goal.think.short', ...say } : null;
   }
   // Alt şeritteki cümle. Yanlışın açıklaması her şeyden önce gelir ve ekranda kalır.
   function message(s) {
@@ -390,9 +402,14 @@
     if (level(s).rungs?.length === 4 && s.links.length === 3) { s.lanterns += 1; s.lit = true; }
     const last = s.links[s.links.length - 1];
     if (last.t === order(s).v) return;
+    // Yanlış seçenekler gerçek basamak kaymalarıdır: virgül bir basamak kayar ya da toplananlar kaymış yazılır.
+    // Doğru seçeneğin büyüklük sırası da yeri de kuradır; ikisi de ipucu vermez. İki küçük yanlış yazılamayan ağırlıkta sorulmaz.
+    const a = last.a.t;
+    if (a % 10) return;
     s.merges += 1;
     if (s.merges % 2 !== 1) return;
-    const wrong = [last.t * 10, last.t / 10, last.a.t].filter((w, i, l) => Number.isInteger(w) && w !== last.t && l.indexOf(w) === i).slice(0, 2);
+    const small = shuffle(s, [last.t / 10, a + a / 10]), big = shuffle(s, [last.t * 10, a + a * 10]), rank = roll(s, 3);
+    const wrong = [...small.slice(0, rank), ...big.slice(0, 2 - rank)];
     s.quiz = { t: last.t, a: last.a, b: last.b, options: shuffle(s, [last.t, ...wrong]) };
   }
   function merge(s, a, b) {
@@ -544,7 +561,7 @@
   }
 
   window.GAME_RULES = {
-    LEVELS, BASKETS, LINES, TRAY, carries, family, total, dialValue, judgeLine, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, shelf, land, say, dec, write, words, fraction, digits, den, fits, twin,
+    LEVELS, BASKETS, LINES, TRAY, LIGHT, carries, exchanges, firstDiff, family, total, dialValue, judgeLine, ERROR_TO_LEVEL, FILL, MAX, chainable, guide, message, radius, fit, layout, shelf, land, say, dec, write, words, fraction, digits, den, fits, twin,
     init, actions, apply, level, order, item, held, expected, solve, judgeMerge, judgeScale, judgeBasket, taskId,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.ti / level(s).n)) / LEVELS.length)),
