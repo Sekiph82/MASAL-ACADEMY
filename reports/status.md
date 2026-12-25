@@ -138,3 +138,8 @@
 - Canlı denetim: 1182 dosya karşılaştırıldı; yayılma sırasında bir dosya bir kez 404 verdi, altı yeniden denemede doğru geldi. Üç oyun öğrenci sayfasındaki karttan açıldı, konsol hatası yok.
 - Bağımsız inceleme (ajan): 80,5 / 80 / 80. 02-01'in puanı 35c4418 sürümüne aittir; sonraki düzeltmeler yeniden puanlanmadı.
 - YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB durağı.
+
+## 2026-12-25 — Yayın: kaybolan dokunuş düzeltmesi
+- Sahip onayıyla ("Yayınla"): G06-02-09 1f081e3, G06-02-22 8b28765 (canlı sürüm c8f46fa + yalnız bu düzeltme, dal elektrik-canli-yama). Cloudflare sürümü 9f7fc9c2.
+- Neden: Chrome, hızlı sürüklemeden sonraki ilk dokunuşun click'ini yutuyordu; oyun artık touchmove'u üstleniyor (gerçekten kayan kutular hariç).
+- Ölçüm bilgisayarda dokunmatik benzetimle yapıldı; gerçek SM-X810'da denenmedi.
