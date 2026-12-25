@@ -1,9 +1,11 @@
 (() => {
  'use strict';
- const {levels:LEVELS,tasks,planets,repairs}=window.ORBIT_DATA;
+ const {levels:LEVELS,tasks,planets,repairs}=window.ORBIT_DATA,X=window.ORBIT_MISSIONS;
+ // Oyun sırası kimliklerden ayrıdır: eski bölümlerin numarası (ve eski kayıtlar) değişmez.
+ const ORDER=window.ORBIT_DATA.order.map(n=>LEVELS.findIndex(l=>l.n===n)),LAST=ORDER.length-1;
  const ERROR_TO_LEVEL=Object.fromEntries(Object.entries(repairs).map(([k,n])=>[k,LEVELS[n-1].id]));
  const metrics=['surface','moon','ring','distance','size'];
- const level=s=>LEVELS[s.li],task=s=>tasks.find(q=>q.id===s.queue[s.ti]);
+ const level=s=>LEVELS[s.li],task=s=>tasks.find(q=>q.id===s.queue[s.ti])||X.byId(s.queue[s.ti]);
  const phase=s=>level(s).id;
  const exam=s=>level(s).phase==='exam';
  const clone=s=>JSON.parse(JSON.stringify(s));
@@ -11,25 +13,45 @@
  const variants=(li,slot)=>tasks.filter(q=>q.levelId===LEVELS[li].id&&q.slot===slot);
  function begin(s){
    const q=task(s),demo=s.li===0;
+   if(q.kind){
+     s.m=X.start(q.id,s.ti);s.seen.push(q.id);
+     Object.assign(s,{step:'mission',order:[],route:[],sensor:null,selected:null,pair:[],prediction:null,err:null,attempted:false,dirty:false,help:false,hint:s.ti===0?2:0,repair:null,moved:false,find:null});
+     return;
+   }
+   s.m=null;
    Object.assign(s,{step:exam(s)?'paper':'plan',order:q.planets.slice(),route:demo?q.answer.slice():[],
      sensor:demo?'surface':null,selected:null,pair:[],prediction:null,err:null,attempted:false,
      dirty:false,help:false,hint:demo?3:s.li===1?2:0,repair:null,moved:false,find:null});
  }
  function enter(s,i){
-   s.li=i;s.ti=0;s.done=false;s.queue=[];s.unlocked=Math.max(s.unlocked,i);
+   s.li=i;s.ti=0;s.done=false;s.queue=[];
+   if(!LEVELS[i].kind)s.unlocked=Math.max(s.unlocked,i);
+   s.far=Math.max(s.far,ORDER.indexOf(i));
    s.visits[i]=(s.visits[i]||0)+1;
-   for(let j=0;j<(i<4?1:2);j++){
+   if(LEVELS[i].kind)s.queue=X.draw(LEVELS[i].id,(s.seed+s.visits[i]-1)>>>0,s.seen);
+   else for(let j=0;j<(i<4?1:2);j++){
      const vs=variants(i,j);
      s.queue.push(vs[(s.seed+s.visits[i]-2)%vs.length].id);
    }
    s.round=[]; begin(s);emit(s,'level_started',{phase:level(s).phase});
  }
  function init(seed=1){
-   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,events:[],records:[],network:[],log:[],find:null};
+   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},events:[],records:[],network:[],log:[],find:null};
    enter(s,0);return s;
  }
+ // Eski (7 bölümlük) kayıt: ulaşılan yere kadarki her bölüm, aradaki yeni bölümlerle birlikte açılır.
+ function upgrade(s){
+   s.seen??=[];s.passed??={};s.m??=null;
+   s.far??=s.done?LAST:Math.max(...ORDER.map((li,pos)=>!LEVELS[li].kind&&li<=s.unlocked?pos:0));
+   return s;
+ }
+ const open=(s,i)=>ORDER.indexOf(i)<=s.far||i<=s.unlocked;
+ function advance(s){
+   const pos=ORDER.indexOf(s.li);
+   if(pos===LAST)s.done=true;else enter(s,ORDER[pos+1]);
+ }
  function jumpTo(s,i){
-   if(!LEVELS[i]||s.unlocked<i)return false;
+   if(!LEVELS[i]||!open(s,i))return false;
    s.events=[];enter(s,i);return true;
  }
  function outcome(s){
@@ -56,6 +78,7 @@
  }
  function actions(s){
    if(s.done)return [];
+   if(s.m)return [...X.actions(s.m).map(id=>({id,type:id.split('-')[0]})),{id:'listen',idle:true}];
    const q=task(s),demo=s.li===0;
    const ids=[];
    if(s.step==='linked')ids.push('next');
@@ -89,12 +112,33 @@
    if(s.li===1)emit(s,'tutorial_completed',{});
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,
       tasksCorrect:s.round.filter(r=>r.clean).length,tasksIndependentCorrect:n});
-   if(s.li===LEVELS.length-1)s.done=true;else enter(s,s.li+1);
+   s.passed[phase(s)]=true;
+   advance(s);
+ }
+ // Yeni bölümlerde dört görevin en az üçü ilk seferde ve istenen ipucu olmadan doğru olmalı.
+ function finishMission(s){
+   const m=s.m,clean=!m.wrong&&!m.help;
+   const rec={id:m.id,levelId:phase(s),clean,independent:clean&&m.k>0,method:level(s).kind,repair:s.repair};
+   s.round.push(rec);s.records.push(rec);
+   if(s.ti+1<s.queue.length){s.ti++;begin(s);return;}
+   const good=s.round.filter(r=>r.clean).length,passed=good>=3;
+   emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,tasksCorrect:good,tasksIndependentCorrect:s.round.filter(r=>r.independent).length});
+   if(passed){s.passed[phase(s)]=true;s.again=false;advance(s);}else{enter(s,s.li);s.again=true;}
  }
  function apply(s,a){
    const k=a.id,q=task(s);
    s.events=[];
    if(!actions(s).some(x=>x.id===k)||k==='listen')return;
+   if(s.m){
+     if(k==='next'){finishMission(s);return;}
+     if(k==='hint'){s.help=true;s.hint=1;emit(s,'hint_used',{taskId:q.id,hintLevel:1});}
+     const res=X.apply(s.m,k);
+     if(!res)return;
+     emit(s,'attempt',{taskId:q.id,stepId:res.stepId,response:res.response,correct:!res.code,errorCode:res.code,hintLevel:s.hint});
+     if(res.code){s.err=res.code;s.dirty=true;s.repair={levelId:ERROR_TO_LEVEL[res.code],code:res.code};s.hint=Math.max(s.hint,1);}else s.err=null;
+     if(s.m.solved)s.step='linked';
+     return;
+   }
    if(k==='next'){finish(s);return;}
    if(k==='hint'){s.help=true;s.hint=Math.max(1,s.hint);emit(s,'hint_used',{taskId:q.id,hintLevel:s.hint});return;}
    if(k.startsWith('tool-')){
@@ -144,6 +188,7 @@
  }
  function expected(s){
    if(s.done)return null;
+   if(s.m)return X.expected(s.m);
    if(s.step==='linked')return 'next';
    if(s.li===0)return s.step==='plan'?'launch':'confirm';
    const q=task(s);
@@ -162,6 +207,7 @@
  }
  function tags(s,a){
    if(a.idle||a.id==='hint')return [];
+   if(s.m)return ['K'+(level(s).kind==='model'?2:1)+':'+(a.id===expected(s)?'follow':'violate')];
    const q=task(s),k=a.id;
    const key=k.startsWith('tool-')?3:q.group?1:2;
    let ok=k===expected(s);
@@ -174,8 +220,8 @@
    }
    return ['K'+key+':'+(ok?'follow':'violate')];
  }
- window.GAME_RULES={LEVELS,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
+ window.GAME_RULES={LEVELS,ORDER,open,upgrade,ERROR_TO_LEVEL,planets,metrics,level,task,init,phase,jumpTo,actions,apply,solve,tags,exam,outcome,clue,
    goodActions:s=>new Set([expected(s)]),status:s=>s.done?'won':'playing',
-   step:s=>({kind:s.step+(task(s).group?'-route':'-swap')}),
-   progress:s=>s.done?1:(s.li+(s.ti+(s.step==='linked'?1:s.prediction?.5:0))/s.queue.length)/LEVELS.length};
+   step:s=>({kind:s.m?'mission-'+level(s).kind:s.step+(task(s).group?'-route':'-swap')}),
+   progress:s=>s.done?1:(ORDER.indexOf(s.li)+(s.ti+(s.step==='linked'?1:s.prediction?.5:0))/s.queue.length)/ORDER.length};
 })();

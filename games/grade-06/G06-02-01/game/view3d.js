@@ -177,7 +177,54 @@ export async function create(box,reduced,layout,fail){
  function rotate(x,y){yaw=clamp(yaw-x*.003,-.19,.19);tilt=clamp(tilt+y*.07,33,44);}
  function magnify(f){zoom=clamp(zoom*f,.9,1.1);}
  function truth(on){wideTo=on?1:0;if(reduced.matches)wide=wideTo;}
+ // Yeni bölümler için ayrı, düz bakışlı bir sahne: birim = ekran pikseli, böylece düğmelerle tam örtüşür.
+ const desk=new T.Scene(),front=new T.OrthographicCamera(0,1,0,-1,-2000,2000),pool=new Map();front.position.z=1000;
+ desk.add(new T.HemisphereLight(0xe6efff,0x5a54b0,1.5));
+ const beam=new T.DirectionalLight(0xfff0dc,1.6);beam.position.set(-1,.6,.9);desk.add(beam);
+ const stars=[];for(let i=0;i<260;i++)stars.push(random(),-random(),-900);
+ const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
+ const sky=new T.Points(starGeo,new T.PointsMaterial({size:3.2,color:0xdcefff,map:dot,transparent:true,opacity:.75,depthWrite:false,sizeAttenuation:false}));desk.add(sky);
+ let wanted=[];
+ const tint={mercury:0xb9a68f,venus:0xffdf9a,earth:0x6fc0ff,mars:0xff9a66,jupiter:0xffd2a0,saturn:0xffe2a0,uranus:0x9ffcff,neptune:0x6a9dff,sun:0xff9a2c,unknown:0x35d7c4,moonball:0xcfd4e0};
+ function piece(it){
+   const o=new T.Group();desk.add(o);
+   const mat=it.tex==='sun'?new T.MeshBasicMaterial({map:tex.sun,transparent:true}):
+     it.tex==='unknown'?new T.MeshStandardMaterial({color:0x22365f,roughness:.7,emissive:0x0c3040,transparent:true}):
+     new T.MeshStandardMaterial({map:tex[it.tex==='moonball'?'mercury':it.tex],roughness:.95,transparent:true});
+   const ball=add(globe,mat,o);add(globe,air(tint[it.tex]||0x9fbfe0),o).scale.setScalar(1.035);
+   const halo=new T.Sprite(new T.SpriteMaterial({map:dot,color:tint[it.tex]||0x9fbfe0,transparent:true,opacity:it.tex==='sun'?.9:.3,depthWrite:false,blending:T.AdditiveBlending}));
+   halo.scale.setScalar(it.tex==='sun'?4.6:3.4);halo.position.z=-1.5;o.add(halo);
+   let ring=null;
+   if(it.ring){
+     ring=new T.Group();o.add(ring);ring.rotation.set(.42,0,.3);
+     if(it.ring==='big'){
+       const geo=flatRing(1.28,2.05,128),p=geo.attributes.position,uv=geo.attributes.uv;
+       for(let k=0;k<p.count;k++)uv.setXY(k,(Math.hypot(p.getX(k),p.getZ(k))-1.28)/.77,.5);
+       add(geo,new T.MeshBasicMaterial({map:tex['saturn-ring'],transparent:true,side:T.DoubleSide,depthWrite:false}),ring);
+     }else add(flatRing(1.42,1.52,120),lit(0xcfe4ff,.7),ring);
+   }
+   o.position.set(it.x,-it.y,0);o.scale.setScalar(it.r);
+   return {o,ball,halo,mat};
+ }
+ function board(items){
+   wanted=items;const live=new Set();
+   for(const it of items){const id=it.key+'|'+it.tex+'|'+it.ring;live.add(id);if(!pool.has(id))pool.set(id,piece(it));}
+   for(const [id,p] of pool)if(!live.has(id)){desk.remove(p.o);p.mat.dispose();pool.delete(id);}
+ }
+ function paintBoard(dt){
+   front.right=w;front.bottom=-h;front.updateProjectionMatrix();sky.scale.set(w,h,1);
+   const k=reduced.matches?1:1-Math.exp(-dt*9);
+   for(const it of wanted){
+     const p=pool.get(it.key+'|'+it.tex+'|'+it.ring);if(!p)continue;
+     p.o.position.x+=(it.x-p.o.position.x)*k;p.o.position.y+=(-it.y-p.o.position.y)*k;
+     p.o.scale.setScalar(p.o.scale.x+(it.r-p.o.scale.x)*k);
+     if(!reduced.matches)p.ball.rotation.y+=dt*(it.tex==='sun'?.06:.14);
+     p.mat.opacity=it.dim?.22:1;p.halo.material.opacity=it.dim?.04:it.tex==='sun'?.9:.3;
+   }
+   renderer.render(desk,front);
+ }
  function update(state,k){
+   if(state.m&&!state.done){s=JSON.parse(JSON.stringify(state));flight=null;return;}
    const q=R.task(state),swap=s&&s.order.join()!==state.order.join(),old=s;
    const fresh=!s||R.task(s).id!==q.id||s.queue!==state.queue&&s.li!==state.li||!k&&!old?.done||state.done!==s.done;
    if(fresh){epoch=time;center();destination=null;from={};flight=null;wide=wideTo=0;measured=-99;gap=0;lead=0;}
@@ -231,6 +278,7 @@ export async function create(box,reduced,layout,fail){
    const dt=Math.min(.4,(now-last)/1000);last=now;
    const still=reduced.matches;
    if(!still){time+=dt;mixer.update(dt);}
+   if(s.m&&!s.done){paintBoard(dt);return;}
    const q=R.task(s),ids=s.done?P.map((_,i)=>i):s.order;
    const passed=s.step==='linked'||s.done,scanned=!!s.prediction,museum=isMuseum();
    const live=passed&&!s.done?s.pair:q.group?s.route:s.step==='scan'||s.step==='plan'?[]:s.pair;
@@ -320,7 +368,7 @@ export async function create(box,reduced,layout,fail){
  }
  resize();canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL');});
  raf=requestAnimationFrame(frame);
- return {update,resize,rotate,magnify,center,truth,camera:()=>cam,stop:v=>{paused=v;},
+ return {update,board,resize,rotate,magnify,center,truth,camera:()=>cam,stop:v=>{paused=v;},
    stats:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:names.length,textures:renderer.info.memory.textures,pitch:tilt,zoom,yaw}),
-   dispose(){cancelAnimationFrame(raf);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.();});Object.values(tex).forEach(x=>x.dispose());dot.dispose();renderer.dispose();canvas.remove();}};
+   dispose(){cancelAnimationFrame(raf);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.();});board([]);Object.values(tex).forEach(x=>x.dispose());dot.dispose();renderer.dispose();canvas.remove();}};
 }

@@ -52,6 +52,9 @@
    ring:'<circle cx="20" cy="20" r="8"/><path d="M12.500 23C5 27 3 30 4.500 31.500 8 35 34 14 35.500 9.500 36 7 32 8 27 12"/>',
    distance:'<circle cx="9" cy="20" r="5"/><path d="M9 8v3M9 29v3M18 14a9 9 0 0 1 0 12M24 10a15 15 0 0 1 0 20M30 6a21 21 0 0 1 0 28"/>',
    size:'<circle cx="20" cy="17" r="10"/><path d="M6 6v29M34 6v29M6 31h28M10 28l-4 3 4 3M30 28l4 3-4 3"/>'};
+ window.ORBIT_ICONS=Object.fromEntries(Object.entries(ICONS).map(([k,d])=>[k,'<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'</svg>']));
+ const board=window.ORBIT_BOARD({R,t,$,node,button});
+ const pos=i=>R.ORDER.indexOf(i)+1;
  function reasonFor(s){
    if(s.sensor!==R.task(s).metric)return t('E_METHOD')+' '+t('what-'+s.sensor);
    const c=R.clue(s);if(!c)return t(s.err);
@@ -164,7 +167,7 @@
  }
  const limit=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  function layout(points,vehicle){
-   labels=points;ship=vehicle;
+   labels=points;ship=vehicle;if(K.S.m&&!K.S.done)return;
    const w=world.clientWidth,h=world.clientHeight,floor=$('rack').hidden?12:$('rack').offsetHeight+16;
    for(const el of hot.children){
      const old=el.hasAttribute('data-old'),i=+(old?el.dataset.old:el.dataset.planet);
@@ -197,22 +200,31 @@
      const e=node($('network'),'i','',s.log.includes(i)?'on':'');e.title=p.name;
      if(s.log.includes(i))e.style.backgroundImage='url(assets/textures/'+p.model+'.webp)';
    });
+   const mission=!s.done&&s.m;
    const museum=!s.done&&q.metric==='size';
    document.body.classList.toggle('museum',museum);document.body.classList.toggle('ended',s.done);
    $('scale').textContent=t(s.done?far?'scaleFar':'scaleFinal':museum?s.prediction&&s.sensor==='size'?'scaleTrue':'scaleExhibit':'scale');
-   rack(s);steps(s,q);
-   $('sector').textContent=s.done?t('opens'):museum?t('exhibit'):t('sector')+(s.li+1)+' / '+R.LEVELS.length;
-   $('progress').textContent=s.done?t('guide'):s.ti>=(s.li<4?1:2)?t('retry'):t('phase'+s.li);
+   if(mission){board.rack(s);$('steps').hidden=true;}else{board.clear();rack(s);steps(s,q);}
+   $('sector').textContent=s.done?t('opens'):museum?t('exhibit'):t('sector')+pos(s.li)+' / '+R.LEVELS.length;
+   $('progress').textContent=s.done?t('guide'):mission?R.level(s).title+' • '+t('missionCount',{n:s.ti+1,all:s.queue.length}):s.ti>=(s.li<4?1:2)?t('retry'):t('phase'+s.li);
    $('task').textContent=s.done?t('end'):q.title;$('goal').textContent=s.done?t('paperDone')+' • '+s.round.map(r=>r.clean?'✓':'↻').join('  '):q.goal;
-   $('feedback').textContent=msg(s,q);$('feedback').className=flying()?'':s.err?'alert':s.step==='linked'?'success':'';
+   $('feedback').textContent=mission?board.message(s):msg(s,q);$('feedback').className=flying()?'':(mission?s.m.msg?.bad:s.err)?'alert':s.step==='linked'?'success':'';
    if(last)$('feedback').dataset.gaConfirmed=last;else delete $('feedback').dataset.gaConfirmed;
-   $('center').hidden=paper||!view;
-   instrument(s,q);
-   if(paper)drawPaper(s,q);else tags(s,q);
+   $('center').hidden=paper||!view||!!mission;
+   if(mission){
+     const good=s.round.filter(r=>r.clean).length;
+     if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t('cleanCount',{n:good}),'tally');
+     board.render(s,view);
+   }else{instrument(s,q);if(paper)drawPaper(s,q);else tags(s,q);}
    const work=$('work');
    for(const {id} of api.legalActions()){
-     if(id.startsWith('body-')||id.startsWith('tool-'))continue;
      if(id==='listen'){button($('listen'),id,t(id));continue;}
+     if(mission){
+       if(!['next','hint','fire','holds','sound','lock','send','again'].includes(id)&&!id.startsWith('name-'))continue;
+       const label=id.startsWith('name-')?t('crit-'+id.slice(5)):t(id);
+       button(id==='hint'?work:$('helm'),id,label,id==='hint'?'':id==='holds'||id.startsWith('name-')?'plain':'prime');continue;
+     }
+     if(id.startsWith('body-')||id.startsWith('tool-'))continue;
      const key=id==='confirm'&&!s.li?'gotIt':id==='confirm'&&paper?'submit':id==='next'&&paper?(s.ti+1===s.queue.length?'finish':'examNext'):id;
      const utility=id==='hint';
      button(paper||utility?work:$('helm'),id,t(key),utility?'':'prime');
@@ -221,7 +233,8 @@
      if(view){const b=node($('helm'),'button',t(far?'truthBack':'truth'),'plain');b.id='truth';b.onclick=()=>{far=!far;view.truth(far);refresh();};}
      node(work,'button',t('reset'),'prime').onclick=()=>api.reset(s.seed+1);
    }
-   if(view){view.update(s,last);layout(labels,ship);}else if(!paper)flat(s);
+   if(mission){if(view)view.update(s,last);else $('flat').getContext('2d').clearRect(0,0,9999,9999);}
+   else if(view){view.update(s,last);layout(labels,ship);}else if(!paper)flat(s);
  }
  const touches=new Map(),toolAt=(x,y)=>document.elementFromPoint(x,y)?.closest('button[data-tool]')?.dataset.tool;let drag,pinch=0;
  function hit(x,y){
@@ -231,7 +244,7 @@
  }
  const spacing=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
  world.addEventListener('pointerdown',e=>{
-   if(R.exam(K.S)&&!K.S.done||e.target.closest('#radio,#helm'))return;
+   if((R.exam(K.S)||K.S.m)&&!K.S.done||e.target.closest('#radio,#helm'))return;
    const x=e.clientX,y=e.clientY;
    touches.set(e.pointerId,{x,y});world.setPointerCapture(e.pointerId);
    const tool=toolAt(x,y);if(e.target.closest('#rack')&&!tool){touches.delete(e.pointerId);return;}
@@ -273,7 +286,7 @@
    if(bridge.embedded)bridge.emit('save',{snapshot:api.snapshot()});
    else if(!params.has('seed'))try{localStorage.setItem(key,JSON.stringify(api.snapshot()));}catch{}
  }
- function restore(s){if(s?.version===1&&s.queue&&R.task(s)&&s.mastery&&s.network&&s.log){if(s.step==='wire'){s.step='scan';s.pair=[];}if(s.err==='E_PAIR')s.err=null;api.restore(s);}}
+ function restore(s){if(s?.version===1&&s.queue&&R.task(s)&&s.mastery&&s.network&&s.log){R.upgrade(s);if(s.step==='wire'){s.step='scan';s.pair=[];}if(s.err==='E_PAIR')s.err=null;api.restore(s);}}
  function relay(){for(const e of K.S.events)bridge.emit(e.type,e.payload);}
  function refresh(){if(!queued){queued=true;queueMicrotask(render);}}
  K.on((ev,a)=>{
@@ -288,7 +301,8 @@
      }else if(last!=='listen')revealAt=-1e9;
      if(last==='listen')speak();
      else if(last&&!paused){
-       audio.play(K.S.done?'level-complete':last==='launch'?'whoosh':K.S.err&&last==='confirm'?'try-again':last==='confirm'?'correct-big':last.startsWith('body-')?'whoosh':'select');
+       const judged=K.S.events.find(e=>e.type==='attempt');
+       audio.play(K.S.done?'level-complete':K.S.m&&judged?(judged.payload.correct?'correct-big':'try-again'):last==='launch'?'whoosh':K.S.err&&last==='confirm'?'try-again':last==='confirm'?'correct-big':last.startsWith('body-')?'whoosh':'select');
        clearTimeout(lastCaption);lastCaption=setTimeout(()=>{$('caption').textContent='';},2300);
      }
    }
@@ -297,15 +311,28 @@
  api.structureWitness=()=>({version:1,fill:'G06-02-01',routes:[{seed:K.S.seed,actions:R.solve(R.init(K.S.seed))}]});
  function jump(id){
    const i=R.LEVELS.findIndex(l=>l.id===id);if(i<0)return;
-   K.S.unlocked=Math.max(i,K.S.unlocked);R.jumpTo(K.S,i);relay();last='';refresh();
+   K.S.far=Math.max(K.S.far,R.ORDER.indexOf(i));R.jumpTo(K.S,i);relay();last='';refresh();
  }
+ $('levels').onclick=()=>{
+   const list=$('map-list');list.replaceChildren();
+   R.ORDER.forEach((li,n)=>{
+     const l=R.LEVELS[li],open=R.open(K.S,li),b=node(list,'button','',!K.S.done&&li===K.S.li?'current':'');b.type='button';b.disabled=!open;
+     node(b,'i',String(n+1));node(b,'span',l.title);node(b,'small',open?K.S.passed[l.id]?t('passed'):'':t('locked'));
+     b.onclick=()=>{$('map').close();if(R.jumpTo(K.S,li)){K.S.again=false;relay();last='';picked=null;far=false;view?.truth(false);save();refresh();}};
+   });
+   $('map').showModal();
+ };
+ $('map-close').onclick=()=>$('map').close();
  bridge.on('init',p=>{mute(p.muted);if(p.savedSnapshot)restore(p.savedSnapshot);if(p.startLevelId)jump(p.startLevelId);});
  bridge.on('start',p=>{if(p.levelId)jump(p.levelId);});
  bridge.on('set_muted',p=>mute(p.muted));bridge.on('pause',()=>{paused=true;audio.setMuted(true);window.speechSynthesis?.cancel();view?.stop(true);save();});
  bridge.on('resume',()=>{paused=false;mute(muted);view?.stop(false);});
  addEventListener('pagehide',save);addEventListener('resize',()=>view?view.resize():render());
  api.reset(+params.get('seed')||1);
+ const wanted=R.LEVELS.findIndex(l=>l.id===params.get('level'));
  if(!bridge.embedded&&!params.has('seed'))try{restore(JSON.parse(localStorage.getItem(key)));}catch{}
+ // Yerel deneme: ?level=G06-02-01-L09 bölümü doğrudan açar.
+ if(!bridge.embedded&&wanted>=0)jump(params.get('level'));
  window.__GA__=api;window.__VIEW3D__={camera:()=>view?.camera(),stats:()=>view?.stats(),points:()=>({labels,ship})};
  bridge.emit('ready',{gaVersion:1,levelIds:R.LEVELS.map(l=>l.id)});
  bridge.emit('level_started',{levelId:R.phase(K.S),phase:R.level(K.S).phase});

@@ -38,7 +38,7 @@ describe('Uzay Kaptanı',()=>{
    expect(data.tasks).toEqual(w.ORBIT_DATA.tasks);
    expect(data.planets).toEqual(R.planets);
    expect(new Set(data.tasks.map((q:any)=>q.id)).size).toBe(data.tasks.length);
-   expect(R.LEVELS.map((l:any)=>l.phase)).toEqual(['model','guided','partial','diagnostic','independent','transfer','exam']);
+   expect(R.LEVELS.slice(0,7).map((l:any)=>l.phase)).toEqual(['model','guided','partial','diagnostic','independent','transfer','exam']);
  });
  it('checks every group, distance and relative volume against an independent ordering',()=>{
    const names=['Merkür','Venüs','Dünya','Mars','Jüpiter','Satürn','Uranüs','Neptün'];
@@ -73,7 +73,7 @@ describe('Uzay Kaptanı',()=>{
      expect(R.solve(s)).toEqual(route);
      for(const id of route){
        if(s.step==='plan')expect(s.prediction).toBeNull();
-       if(s.li>=4)expect(R.actions(s).map((a:any)=>a.id)).not.toContain('hint');
+       if(s.li>=4&&s.li<7)expect(R.actions(s).map((a:any)=>a.id)).not.toContain('hint');
        if(s.li<=4)expect(s.mastery).toEqual({});
        const copy=JSON.parse(JSON.stringify(s));
        move(s,id);move(copy,id);expect(copy).toEqual(s);
@@ -81,7 +81,7 @@ describe('Uzay Kaptanı',()=>{
      }
      expect(s.done).toBe(true);expect(s.network.length).toBe(8);
      expect(s.mastery).toEqual({[lev(4)]:true});
-     expect(s.records.length).toBe(10);expect(s.cleanEvidence[lev(4)].length).toBe(2);
+     expect(s.records.length).toBe(26);expect(s.cleanEvidence[lev(4)].length).toBe(2);
    }
  });
  it('requires a prediction, locks the old evidence and accepts either comparison direction',()=>{
@@ -108,7 +108,7 @@ describe('Uzay Kaptanı',()=>{
      const s=start(4);ready(s);
      move(s,'tool-ring');move(s,'launch');
      expect(s.err).toBe(code);expect(s.repair.levelId).toBe(manifest.errorToLevel[code]);
-     until(s,x=>x.li===5);expect(s.mastery).toEqual({});
+     until(s,x=>x.li!==4);expect(s.mastery).toEqual({});
    }
  });
  it('names the planet or pair that contradicts the model, and reports an unrelated tool first',()=>{
@@ -141,6 +141,107 @@ describe('Uzay Kaptanı',()=>{
      expect(s.mastery).toEqual({});
    }
  });
+ // ---- Dört yeni bölüm
+ const w:any={};
+ for(const f of ['content-v9.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);
+ const X=w.ORBIT_MISSIONS,all=[0,1,2,3,4,5,6,7];
+ const run=(id:string,k=0)=>{const m=X.start(id,k);let res:any;for(let i=0;i<60&&!m.solved;i++){const a=X.expected(m);expect(X.actions(m),id+' '+a).toContain(a);res=X.apply(m,a);if(res)expect(res.code,id+' '+a).toBeNull();}expect(m.solved,id).toBe(true);return m;};
+ it('keeps play order separate from ids and solves every new task',()=>{
+   expect(R.ORDER.map((i:number)=>R.LEVELS[i].id.slice(-3))).toEqual(['L01','L02','L03','L08','L04','L09','L10','L05','L11','L06','L07']);
+   expect(new Set(data.missions.map((q:any)=>q.id)).size).toBe(data.missions.length);
+   for(const n of [8,9,10,11])expect(data.missions.filter((q:any)=>q.levelId===lev(n-1)).length).toBeGreaterThanOrEqual(8);
+   for(const q of data.missions)run(q.id);
+   expect(data.missions).toEqual(w.ORBIT_DATA.missions);
+ });
+ it('rules: truth follows the planet table and the wording never names the counterexample',()=>{
+   const refute=data.missions.filter((q:any)=>q.kind==='refute');
+   expect(refute.filter((q:any)=>X.counters(q).length===0).length).toBeGreaterThanOrEqual(6);
+   for(const q of refute){
+     for(const i of X.counters(q))expect(q.claim,q.id).not.toContain(R.planets[i].name);
+     for(const p of all){
+       const m=X.start(q.id,2);X.apply(m,'body-'+p);const res=X.apply(m,'fire');
+       expect(!res.code).toBe(X.counters(q).includes(p));
+       expect(m.solved,'bir örnek tek başına yetmez: nedeni de gerekir').toBe(false);
+       if(!res.code){
+         const chips=X.whyChips(q,p);expect(chips.filter((c:any)=>c.ok)).toHaveLength(1);expect(new Set(chips.map((c:any)=>c.key)).size).toBe(4);
+       }
+     }
+     const members=all.filter(i=>X.has(i,q.who)),m=X.start(q.id,2);
+     for(const i of members)X.apply(m,'body-'+i);
+     if(members.length>1)expect(!X.apply(m,'holds').code).toBe(X.counters(q).length===0);
+     if(!X.counters(q).length){
+       const short=X.start(q.id,2);for(const i of members.slice(1))X.apply(short,'body-'+i);
+       if(members.length>2)expect(X.apply(short,'holds').code).toBe('E_RULE');
+     }
+   }
+ });
+ it('model: each flaw leaves a wrong part, a wrong move changes nothing, and saying sound is refused',()=>{
+   const parts=['center','s0','s1','s2','s3','s4','s5','s6','s7','belt','moon'];
+   for(const q of data.missions.filter((q:any)=>q.kind==='model')){
+     const m=X.start(q.id,2);
+     if(q.fix.length){
+       expect(parts.some(p=>!X.partOk(m.model,p))||m.model.slots.length>8,q.id).toBe(true);
+       expect(X.apply(m,'sound').code).toBe('E_MODEL');
+       const before=JSON.stringify(m.model);X.apply(m,'verb-remove');
+       const right=q.fix.filter((f:string[])=>f[0]==='remove').map((f:string[])=>f[1]);
+       if(!right.includes('s0')){expect(X.apply(m,'part-s0').code).toBe('E_MODEL');expect(JSON.stringify(m.model)).toBe(before);}
+     }
+     const done=run(q.id);
+     expect(parts.filter(p=>!X.partOk(done.model,p)),q.id).toEqual([]);expect(done.model.slots).toHaveLength(8);
+   }
+ });
+ it('venn: only one pair of names fits, and a misplaced planet is rejected',()=>{
+   for(const q of data.missions.filter((q:any)=>q.kind==='venn')){
+     if(q.mode==='label'){
+       const fit:string[]=[];
+       for(const a of q.options)for(const b of q.options)if(a!==b&&q.planets.every((i:number)=>X.region(q,i,a,b)===X.region(q,i)))fit.push(a+'+'+b);
+       expect(fit,q.id).toEqual([q.a+'+'+q.b]);
+     }else{
+       const m=X.start(q.id,2);
+       for(const p of q.planets){X.apply(m,'body-'+p);X.apply(m,'zone-'+X.region(q,p));}
+       const p=q.planets[0];X.apply(m,'body-'+p);X.apply(m,'zone-'+(X.region(q,p)==='a'?'b':'a'));
+       expect(X.apply(m,'lock').code).toBe('E_GROUP');expect(m.msg.p).toBe(p);
+     }
+   }
+ });
+ it('mystery: a lucky send without evidence is refused and the scan budget is enough',()=>{
+   for(const q of data.missions.filter((q:any)=>q.kind==='mystery')){
+     const m=X.start(q.id,2);
+     for(const i of all)if(i!==q.target)X.apply(m,'out-'+i);
+     expect(X.apply(m,'send').code).toBe('E_CLUE');expect(m.solved).toBe(false);
+     for(const off of q.off)expect(X.actions(X.start(q.id,2))).not.toContain('scan-'+off);
+     expect(run(q.id).reads.length).toBeLessThanOrEqual(q.scans);
+   }
+ });
+ it('fades help and needs three first-try tasks to leave a new level',()=>{
+   const s=start(7);
+   expect(s.hint).toBe(2);expect(R.actions(s).map((a:any)=>a.id)).not.toContain('hint');
+   const solveTask=()=>until(s,x=>x.step==='linked');
+   solveTask();move(s,'next');expect(R.actions(s).map((a:any)=>a.id)).toContain('hint');
+   move(s,'hint');solveTask();move(s,'next');expect(s.hint).toBe(0);expect(R.actions(s).map((a:any)=>a.id)).not.toContain('hint');
+   const miss=()=>{const q=X.byId(s.m.id),p=all.find(i=>!X.counters(q).includes(i))!;for(const i of [...s.m.picks])move(s,'body-'+i);move(s,'body-'+p);move(s,'fire');};
+   miss();expect(s.err).toBe('E_RULE');expect(s.repair.levelId).toBe(lev(7));
+   const first=[...s.queue];
+   solveTask();move(s,'next');miss();solveTask();move(s,'next');
+   expect(s.li).toBe(7);expect(s.again).toBe(true);expect(s.queue.filter((id:string)=>first.includes(id))).toEqual([]);
+   for(let i=0;i<4;i++){until(s,x=>x.step==='linked');move(s,'next');}
+   expect(s.li).toBe(3);expect(s.passed[lev(7)]).toBe(true);
+ });
+ it('random tapping does not pass any new level',()=>{
+   let r=913;const rand=(n:number)=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return Math.floor(r/4294967296*n);};
+   for(const li of [7,8,9,10])for(let seed=1;seed<=40;seed++){
+     const s=start(li,seed);
+     for(let j=0;j<400&&s.li===li;j++){const a=R.actions(s).filter((x:any)=>!x.idle);R.apply(s,a[rand(a.length)]);}
+     expect(s.li,'bölüm '+li+' tohum '+seed).toBe(li);
+   }
+ },30000);
+ it('opens new levels for an old save without moving its progress',()=>{
+   const old=start(4);for(const k of ['far','seen','passed','m'])delete old[k];
+   R.upgrade(old);
+   expect([7,3,8,9,4].every(i=>R.open(old,i))).toBe(true);expect(R.open(old,10)).toBe(false);expect(old.li).toBe(4);
+   const end=R.init(1);until(end,x=>x.done);for(const k of ['far','seen','passed','m'])delete end[k];end.unlocked=6;
+   R.upgrade(end);expect([7,8,9,10].every(i=>R.open(end,i))).toBe(true);
+ });
  it('pins every distributed asset to its actual digest and respects model and sound budgets',()=>{
    let bytes=0,sound=0,count=0;
    for(const a of json('game/assets/manifest.json').assets){
@@ -150,5 +251,16 @@ describe('Uzay Kaptanı',()=>{
      if(a.path.endsWith('.ogg'))sound+=b.length;
    }
    expect(count).toBe(4);expect(bytes).toBeLessThan(3000000);expect(sound).toBeGreaterThan(0);expect(sound).toBeLessThan(1500000);
+ });
+});
+describe('Uzay Kaptanı kanıt kartları',()=>{
+ it('never compares a planet with itself and always offers one correct fact',()=>{
+   const w:any={};for(const f of ['content-v9.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);
+   const X=w.ORBIT_MISSIONS;
+   for(const q of data.missions.filter((q:any)=>q.kind==='refute'))for(const p of X.counters(q)){
+     const chips=X.whyChips(q,p);expect(chips).toHaveLength(4);
+     expect(chips.filter((c:any)=>c.ok)).toEqual([{key:'not-'+q.must,ok:true}]);
+     if(p===2)for(const c of chips)expect(c.key).not.toMatch(/-(far|near|big|small)$/);
+   }
  });
 });

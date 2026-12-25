@@ -13,13 +13,13 @@
       "newConcepts": [
         "İlk uçuş"
       ],
-      "goal": "Ada, Mars’ta kayalık bir yüzey bekliyor. İniş için karasal gezegenleri arıyoruz.",
+      "goal": "Hangi gezegenlerde inebileceğimiz katı bir zemin var? Ada, Dünya ile Mars’ı seçti. Seçimi doğru mu, birlikte ölçelim.",
       "minutes": 1
     },
     {
       "id": "G06-02-01-L02",
       "kind": "teach",
-      "intendedDifficulty": 3,
+      "intendedDifficulty": 2,
       "rules": [
         "K1",
         "K2",
@@ -28,13 +28,13 @@
       "newConcepts": [
         "Sessiz duraklar"
       ],
-      "goal": "Doğal uydusu olmayan her gezegene bir haberleşme durağı kur.",
+      "goal": "Hangi gezegenlerin çevresinde dolanan bir doğal uydu YOK? Hepsini seç.",
       "minutes": 1
     },
     {
       "id": "G06-02-01-L03",
       "kind": "practice",
-      "intendedDifficulty": 4,
+      "intendedDifficulty": 2,
       "rules": [
         "K1",
         "K2",
@@ -43,13 +43,13 @@
       "newConcepts": [
         "İnce halkalar"
       ],
-      "goal": "Halka gözlem ekibini halkası olan tüm gezegenlere götür.",
+      "goal": "Hangi gezegenlerin halkası VAR? Hepsini seç. Dikkat, bazı halkalar uzaktan görünmez.",
       "minutes": 1
     },
     {
       "id": "G06-02-01-L04",
       "kind": "practice",
-      "intendedDifficulty": 5,
+      "intendedDifficulty": 3,
       "rules": [
         "K1",
         "K2",
@@ -58,13 +58,13 @@
       "newConcepts": [
         "Bozuk harita"
       ],
-      "goal": "Bilgisayar maketleri küçükten büyüğe dizmiş. Güneş’e en yakından en uzağa sırala.",
+      "goal": "Bilgisayar gezegenleri yanlış sıraya koymuş. Güneş’e en yakın olandan en uzak olana doğru sırala.",
       "minutes": 1
     },
     {
       "id": "G06-02-01-L05",
       "kind": "practice",
-      "intendedDifficulty": 5,
+      "intendedDifficulty": 4,
       "rules": [
         "K1",
         "K2",
@@ -73,7 +73,7 @@
       "newConcepts": [
         "Dönüş hattı"
       ],
-      "goal": "Katı yüzeyli bütün gezegenlere iniş rotası çiz.",
+      "goal": "Gemi yalnız katı zemine inebilir. Hangi gezegenlere inebilir? Hepsini seç.",
       "minutes": 2
     },
     {
@@ -88,7 +88,7 @@
       "newConcepts": [
         "Bilim müzesi"
       ],
-      "goal": "Müze için maketleri soldan sağa gerçek hacmi en küçük olandan en büyüğe diz.",
+      "goal": "Müzede gezegenleri soldan sağa, en küçükten en büyüğe doğru sırala.",
       "minutes": 2
     },
     {
@@ -103,8 +103,68 @@
       "newConcepts": [
         "Bağımsız ölçüm"
       ],
-      "goal": "Halkası olmayanların tümünü işaretle. Hangi ölçümü kullandığını belirt.",
+      "goal": "Tabloya bak. Hangi gezegenlerin halkası yok? Hepsini işaretle. Sonra tablonun hangi sütununa baktığını seç.",
       "minutes": 2
+    },
+    {
+      "id": "G06-02-01-L08",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Kural avı"
+      ],
+      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-01-L09",
+      "kind": "practice",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Model atölyesi"
+      ],
+      "goal": "Ada’nın Güneş sistemi modelini denetle. Yanlış varsa doğru işlemi seçip parçalara dokun. Her şey yerindeyse “Model doğru” de.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-01-L10",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "İki alan"
+      ],
+      "goal": "Her gezegeni ait olduğu yere koy. İki alana birden uyan ortaya, hiçbirine uymayan dışarıya gider. Bitince alanları kilitle.",
+      "minutes": 4
+    },
+    {
+      "id": "G06-02-01-L11",
+      "kind": "practice",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Kayıp sonda"
+      ],
+      "goal": "Sondamız bilinmeyen bir gezegenin yanından sinyal veriyor. En çok 4 ölçüm yap, uymayan gezegenleri ele, tek şüpheli kalınca sondayı geri çağır.",
+      "minutes": 4
     }
   ]
 }

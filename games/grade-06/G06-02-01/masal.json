@@ -12,7 +12,8 @@
     "G6-FEN-2"
   ],
   "rulesDeps": [
-    "content-v9.js"
+    "content-v9.js",
+    "missions.js"
   ],
   "levels": [
     {
@@ -28,7 +29,11 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     },
     {
@@ -44,7 +49,11 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     },
     {
@@ -60,7 +69,11 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     },
     {
@@ -77,7 +90,11 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     },
     {
@@ -94,7 +111,11 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     },
     {
@@ -111,7 +132,11 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     },
     {
@@ -128,7 +153,91 @@
         "E_RING",
         "E_DISTANCE",
         "E_SIZE",
-        "E_METHOD"
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L08",
+      "title": "Kural avı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L09",
+      "title": "Model atölyesi",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-FEN-2"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L10",
+      "title": "İki alan",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
+      ]
+    },
+    {
+      "levelId": "G06-02-01-L11",
+      "title": "Kayıp sonda",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-FEN-1"
+      ],
+      "errorCodes": [
+        "E_SURFACE",
+        "E_MOON",
+        "E_RING",
+        "E_DISTANCE",
+        "E_SIZE",
+        "E_METHOD",
+        "E_RULE",
+        "E_MODEL",
+        "E_GROUP",
+        "E_CLUE"
       ]
     }
   ],
@@ -138,7 +247,11 @@
     "E_RING": "G06-02-01-L03",
     "E_DISTANCE": "G06-02-01-L04",
     "E_SIZE": "G06-02-01-L04",
-    "E_METHOD": "G06-02-01-L01"
+    "E_METHOD": "G06-02-01-L01",
+    "E_RULE": "G06-02-01-L08",
+    "E_MODEL": "G06-02-01-L09",
+    "E_GROUP": "G06-02-01-L10",
+    "E_CLUE": "G06-02-01-L11"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
