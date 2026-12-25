@@ -120,8 +120,7 @@
       ],
       "newConcepts": [
         "Nokta grafiği",
-        "Tepe değer",
-        "Açıklık"
+        "Tepe değer ve açıklık"
       ],
       "goal": "Serileri nokta olarak as; tepe değer ve açıklığı işaretle",
       "minutes": 5
