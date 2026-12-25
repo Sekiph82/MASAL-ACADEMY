@@ -1,0 +1,1062 @@
+{
+ "note": "Yalnız bağlantı ve sayı; soru metni yok. bursluluk soru sayısı bölüm başına en büyük numara x 4 bölümden hesaplandı, eşlemede doğrulanacak. bursluluk B kitapçıkları aynı soruların başka sırası.",
+ "checked": "2026-12-25",
+ "sources": [
+  {
+   "id": "bursluluk-2026",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2026/04/bursluluk/6_sinifA_26.pdf",
+   "pages": 41,
+   "title": "",
+   "key": "official",
+   "questions": 80
+  },
+  {
+   "id": "bursluluk-2025",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2025_04/28174050_6_sinif_a_25.pdf",
+   "pages": 25,
+   "title": "",
+   "key": "official",
+   "questions": 80
+  },
+  {
+   "id": "bursluluk-2024",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2024_04/22174119_6_sinif_a_24.pdf",
+   "pages": 25,
+   "title": "",
+   "key": "official",
+   "questions": 80
+  },
+  {
+   "id": "bursluluk-2023",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2023_09/04171811_6_SINIF_YOKBS.pdf",
+   "pages": 33,
+   "title": "",
+   "key": "official",
+   "questions": 100
+  },
+  {
+   "id": "bursluluk-2022",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2022_09/05173504_6_SINIF_A.pdf",
+   "pages": 33,
+   "title": "",
+   "key": "official",
+   "questions": 100
+  },
+  {
+   "id": "bursluluk-2017",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2017_06/12165251_6_SINIF_A.pdf",
+   "pages": 25,
+   "title": "",
+   "key": "official",
+   "questions": 100
+  },
+  {
+   "id": "ortak-2026-mat",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69d69a0293947991034517_6MAT_01-2_don_1_Yaz_Sabah_cevap_1.pdf",
+   "pages": 6,
+   "title": "",
+   "key": "yayında cevaplı",
+   "questions": 8
+  },
+  {
+   "id": "ortak-2026-turkce",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69d8ed2b8a97c995489780_6S_Turkce_2_DONEM_1_YAZILI_Sabah_Cevap.pdf",
+   "pages": 4,
+   "title": "",
+   "key": "yayında cevaplı",
+   "questions": 8
+  },
+  {
+   "id": "ortak-2026-turkce-ogle",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69d699ab2dcc0355146098_6S_Turkce_2_DONEM_1_YAZILI_%C3%96%C4%9Fle_Cevap_1.pdf",
+   "pages": 4,
+   "title": "",
+   "key": "yayında cevaplı",
+   "questions": 8
+  },
+  {
+   "id": "ortak-2026-turkce-mazeret",
+   "url": "https://odsgm.meb.gov.tr/meb_iys_dosyalar/2026_04/69e7c48807b93198803444_6S_Turkce_2_DONEM_1_YAZILI_Sabah_Mazeret_Cevap.pdf",
+   "pages": 4,
+   "title": "",
+   "key": "yayında cevaplı",
+   "questions": 8
+  },
+  {
+   "id": "kavrama-mat-01",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/1.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-02",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/2.pdf",
+   "pages": 2,
+   "title": "Doğal Sayılarla İşlemler - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-03",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/3.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-04",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/4.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-05",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/5.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-06",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/6.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-07",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/7.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-08",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/8.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-09",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/9.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-mat-10",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/10.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-11",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/11.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-mat-12",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/12.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-13",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/13.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-14",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/14.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-15",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/15.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-16",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/16.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-17",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/17.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-18",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/18.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-19",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/19.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-20",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/20.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-mat-21",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/21.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-22",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/22.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-23",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/23.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-24",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/24.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-25",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/25.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-26",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/26.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-27",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/27.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-28",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/28.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-29",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/29.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-30",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/30.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-mat-31",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/31.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-mat-32",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/mat/32.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-01",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/1.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-02",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/2.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-03",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/3.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-04",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/4.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-05",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/5.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-06",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/6.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 8
+  },
+  {
+   "id": "kavrama-fen-07",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/7.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-08",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/8.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-09",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/9.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-10",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/10.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-11",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/11.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-12",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/12.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-13",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/13.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-14",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/14.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-15",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/15.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-16",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/16.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-17",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/17.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-18",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/18.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 9
+  },
+  {
+   "id": "kavrama-fen-19",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/19.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-20",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/20.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-21",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/21.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-22",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/22.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 8
+  },
+  {
+   "id": "kavrama-fen-23",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/23.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-24",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/24.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 9
+  },
+  {
+   "id": "kavrama-fen-25",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/25.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-fen-26",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/26.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 9
+  },
+  {
+   "id": "kavrama-fen-27",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/27.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-28",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/28.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-29",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/29.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-30",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/30.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-fen-31",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/31.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-fen-32",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/fen/32.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 9
+  },
+  {
+   "id": "kavrama-turk-01",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/1.pdf",
+   "pages": 2,
+   "title": "Sözcükte Anlam - 1 (Çok Anlamlılık)",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-02",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/2.pdf",
+   "pages": 2,
+   "title": "Sözcükte Anlam - 2 (Çok Anlamlılık) 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-03",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/3.pdf",
+   "pages": 2,
+   "title": "Söz Gruplarında Anlam - 1 (Söz Grupları - Deyimler ve Atasözleri - Özdeyişler) 3",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-04",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/4.pdf",
+   "pages": 2,
+   "title": "Söz Gruplarında Anlam - 2 (Söz Grupları - Deyimler ve Atasözleri - Özdeyişler)",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-05",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/5.pdf",
+   "pages": 2,
+   "title": "İsimler - İsim Tamlamaları - 1",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-06",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/6.pdf",
+   "pages": 2,
+   "title": "İsimler - İsim Tamlamaları - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-07",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/7.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-08",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/8.pdf",
+   "pages": 2,
+   "title": "Sözcükler Arası Anlam İlişkisi - Söz Sanatları - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-09",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/9.pdf",
+   "pages": 2,
+   "title": "Zamirler - 1",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-10",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/10.pdf",
+   "pages": 2,
+   "title": "Zamirler - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-11",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/11.pdf",
+   "pages": 2,
+   "title": "Cümlede Anlam - 1",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-12",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/12.pdf",
+   "pages": 2,
+   "title": "Cümlede Anlam - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-13",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/13.pdf",
+   "pages": 2,
+   "title": "Sıfatlar ve Sıfat Tamlamaları - 1",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-14",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/14.pdf",
+   "pages": 2,
+   "title": "Sıfatlar ve Sıfat Tamlamaları - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-15",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/15.pdf",
+   "pages": 2,
+   "title": "Parçada Anlam - 1 ( Ana Düşünce - Ana Duygu - Konu - Başlık - Yardımcı Düşünce)",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-16",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/16.pdf",
+   "pages": 2,
+   "title": "Parçada Anlam - 2 ( Ana Düşünce - Ana Duygu - Konu - Başlık - Yardımcı Düşünce)",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-17",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/17.pdf",
+   "pages": 2,
+   "title": "Parçada Anlam - 3 (Giriş - Gelişme - Sonuç - Parça Oluşturma - Parça Tamamlama)",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-18",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/18.pdf",
+   "pages": 2,
+   "title": "Parçada Anlam - 4 (Giriş - Gelişme - Sonuç - Parça Oluşturma - Parça Tamamlama)",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-turk-19",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/19.pdf",
+   "pages": 2,
+   "title": "Parçada Anlam - 5 ( Ana Düşünce - Ana Duygu - Konu - Başlık - Yardımcı Düşünce)",
+   "key": "none",
+   "questions": 9
+  },
+  {
+   "id": "kavrama-turk-20",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/20.pdf",
+   "pages": 2,
+   "title": "Parçada Anlam - 6 ( Ana Düşünce - Ana Duygu - Konu - Başlık - Yardımcı Düşünce)",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-turk-21",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/21.pdf",
+   "pages": 2,
+   "title": "Biçim Bilgisi - 1 (İsim Çekim Ekleri ve Sözcüğün Yapısı)",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-22",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/22.pdf",
+   "pages": 2,
+   "title": "Biçim Bilgisi - 2 (İsim Çekim Ekleri ve Sözcüğün Yapısı) 22",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-23",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/23.pdf",
+   "pages": 2,
+   "title": "23",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-24",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/24.pdf",
+   "pages": 2,
+   "title": "Edat - Bağlaç - Ünlem - 2",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-turk-29",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/29.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-turk-30",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/30.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-turk-31",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/31.pdf",
+   "pages": 2,
+   "title": "31",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-turk-32",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/32.pdf",
+   "pages": 2,
+   "title": "Metin Türleri - 2",
+   "key": "none",
+   "questions": 10
+  },
+  {
+   "id": "kavrama-sos-01",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/1.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-02",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/2.pdf",
+   "pages": 2,
+   "title": "Birey ve Toplum - 2",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-sos-03",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/3.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-04",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/4.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-05",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/5.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-06",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/6.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-07",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/7.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-08",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/8.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-09",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/9.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-10",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/10.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-11",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/11.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-12",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/12.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-sos-13",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/13.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-15",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/15.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-16",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/16.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 11
+  },
+  {
+   "id": "kavrama-sos-17",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/17.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-18",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/18.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-19",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/19.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-20",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/20.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-21",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/21.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-22",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/22.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-23",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/23.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-25",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/25.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-26",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/26.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-27",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/27.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-28",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/28.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-29",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/29.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-30",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/30.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-31",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/31.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  },
+  {
+   "id": "kavrama-sos-32",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/sos/32.pdf",
+   "pages": 2,
+   "title": "",
+   "key": "none",
+   "questions": 12
+  }
+ ]
+}
