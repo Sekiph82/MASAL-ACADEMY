@@ -6,7 +6,7 @@
   "entry": "games/G06-05-10/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM Sosyal Bilgiler 2026 s. 72, SB.6.2.2: Türkiye'nin doğal çevresi ile beşerî özellikleri arasındaki ilişki. Oyun yalnız yer şekilleri bölümünü işler; iklim G06-05-09'dadır. 29 özgün istek; MEB sorusu yok. İki bölge kurgudur, Türkiye haritası değildir; her doğru inişten sonra Türkiye'den bir örnek yazılır. Öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
+  "curriculumNote": "TYMM Sosyal Bilgiler 2026 s. 72, SB.6.2.2: Türkiye'nin doğal çevresi ile beşerî özellikleri arasındaki ilişki. Oyun yalnız yer şekilleri bölümünü işler; iklim G06-05-09'dadır. 29 özgün yer seçme isteği ve 59 özgün iş görevi; MEB sorusu yok. İki bölge kurgudur, Türkiye haritası değildir; her doğru inişten sonra Türkiye'den bir örnek yazılır. Öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
   "outcomeIds": [
     "G6-SB-5"
   ],
@@ -62,12 +62,111 @@
         "E_SLOPE",
         "E_WATER"
       ]
+    },
+    {
+      "levelId": "G06-05-10-L05",
+      "title": "Yolu sen döşe",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_SLOPE"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L06",
+      "title": "Yanlış harita",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_SLOPE",
+        "E_WATER"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L07",
+      "title": "Gezginin defteri",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_SLOPE",
+        "E_WATER",
+        "E_FLOW"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L08",
+      "title": "Akarsuyun izinde",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_FLOW"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L09",
+      "title": "Nüfus haritası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_POP"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L10",
+      "title": "Kanıtlı yerleşme",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_HEIGHT",
+        "E_EVIDENCE"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L11",
+      "title": "Yaşamı uyarla",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_ADAPT"
+      ]
+    },
+    {
+      "levelId": "G06-05-10-L12",
+      "title": "Ne değişir?",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-SB-5"
+      ],
+      "errorCodes": [
+        "E_IMPACT"
+      ]
     }
   ],
   "errorToLevel": {
     "E_HEIGHT": "G06-05-10-L02",
     "E_SLOPE": "G06-05-10-L02",
-    "E_WATER": "G06-05-10-L01"
+    "E_WATER": "G06-05-10-L01",
+    "E_FLOW": "G06-05-10-L08",
+    "E_POP": "G06-05-10-L09",
+    "E_EVIDENCE": "G06-05-10-L10",
+    "E_ADAPT": "G06-05-10-L11",
+    "E_IMPACT": "G06-05-10-L12"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
@@ -100,5 +199,8 @@
     "MIT",
     "CC0-1.0",
     "OFL-1.1"
+  ],
+  "rulesDeps": [
+    "jobs.js"
   ]
 }

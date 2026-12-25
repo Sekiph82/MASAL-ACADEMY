@@ -44,25 +44,27 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
     if (start) { pos.set(st.x, st.y, st.z); vel.yaw = st.yaw; vel.turn = 0; camSnap = true; }
   }
   function placeMarks(sites) {
-    const l = land, w = W, S = L.WORLDS[w].sites; if (markGroup) stage.remove(markGroup); markGroup = new Group(); stage.add(markGroup);
-    marks = sites.map((s, i) => { const [x, z] = S[s], g = new Group(), y = max(0, l.y(x, z)); g.position.set(x, y, z); const b = new Mesh(beamGeo, beamMat), d = new Mesh(discGeo, discs[i]); d.position.y = 58; d.renderOrder = 90; d.frustumCulled = false; b.renderOrder = 80; g.add(b, d); markGroup.add(g); return { s, g, b, d, n: i, x, y, z }; });
+    const l = land, w = W; if (markGroup) stage.remove(markGroup); markGroup = new Group(); stage.add(markGroup);
+    marks = sites.map((s, i) => { const [x, z] = L.at(w, s), g = new Group(), y = max(0, l.y(x, z)); g.position.set(x, y, z); const b = new Mesh(beamGeo, beamMat), d = new Mesh(discGeo, discs[i]); d.position.y = 58; d.renderOrder = 90; d.frustumCulled = false; b.renderOrder = 80; g.add(b, d); markGroup.add(g); return { s, g, b, d, n: i, x, y, z }; });
     gold = []; let q = 11 + w * 5; const rnd = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
     const feather = (x, z, up) => { const o = new Mesh(fGeo, lib.M.glow); o.position.set(x, max(4, l.y(x, z)) + up + rnd() * 6, z); o.userData.p = rnd() * 6; markGroup.add(o); gold.push(o); };
     for (const m of marks) for (let k = 0; k < 2; k++) { const t = 0.45 + k * 0.2; feather(mix(20, m.x, t) + 26 * sin(k * 2 + m.x), mix(0, m.z, t) + 26 * cos(k * 2 + m.z), 30); }
     const river = L.WORLDS[w].rivers[0].line; for (let i = 6; i < river.length; i += 7) feather(river[i][0], river[i][1], 27); // akarsu boyunca iz
   }
   const plotsRefresh = () => { const p = ground.u.plots.value, g = ground.u.grow.value; g.fill(0); let i = 0; for (const b of live.slice().reverse()) { b.slot = []; for (const q of b.plots) if (i < 8) { p[i].set(q[0], q[1], q[2], q[3]); g[i] = b.k; b.slot.push(i++); } } };
-  function addBuild(site2, type, instant) { const old = live.findIndex((b) => b.site === site2); if (old >= 0) { stage.remove(live[old].group); live[old].dispose(); live.splice(old, 1); } const b = builds.make(type, W, land, site2); b.k = instant ? 1 : 0; b.type = type; b.at0 = f.time + 0.5; b.group.scale.y = instant ? 1 : 0.001; stage.add(b.group); live.push(b); plotsRefresh(); }
+  const buildKey = (b) => b.key || b.site, buildSig = (b) => [buildKey(b), b.build, b.data?.join('>')].join('~');
+  function addBuild(item, instant) { const b = builds.make(item.build, W, land, item.site, item.data); b.k = instant ? 1 : 0; b.sig = buildSig(item); b.at0 = f.time + 0.5; b.group.scale.y = instant ? 1 : 0.001; stage.add(b.group); live.push(b); plotsRefresh(); }
 
-  let last = { w: -1, step: '', at: null, built: '' };
+  let job = false, last = { w: -1, step: '', at: null, built: '' };
   async function sync(S, instant = false, hidden = () => false) {
-    instant ||= fast; const key = S.sites.join();
+    instant ||= fast; job = !!window.GAME_RULES.cur(S)?.job; // işlerde sonuç daha geniş açıdan izlenir
+    const key = S.sites.join();
     if (S.w !== W) { last.sites = key; busy = setWorld(S.w, S.sites); await busy; busy = null; last.built = ''; if (S.w !== W) return; instant = true; }
     if (last.sites !== key) { last.sites = key; placeMarks(S.sites); }
-    const mine = S.built.filter((b) => b.w === W), sig = mine.map((b) => b.site + b.build).join();
-    if (sig !== last.built) { const keep = new Map(mine.map((b) => [b.site, b.build])); for (const b of live.slice()) if (keep.get(b.site) !== b.type) { stage.remove(b.group); b.dispose(); live.splice(live.indexOf(b), 1); } for (const [s, b] of keep) if (!live.some((q) => q.site === s)) addBuild(s, b, instant); plotsRefresh(); last.built = sig; }
+    const mine = S.built.filter((b) => b.w === W), keep = new Map(mine.map((b) => [buildSig(b), b])), sig = [...keep.keys()].join();
+    if (sig !== last.built) { for (const b of live.slice()) if (!keep.has(b.sig)) { stage.remove(b.group); b.dispose(); live.splice(live.indexOf(b), 1); } for (const [k, b] of keep) if (!live.some((q) => q.sig === k)) addBuild(b, instant); plotsRefresh(); last.built = sig; }
     const mk = S.step === 'fly'; for (const m of marks) { m.g.visible = mk; const on = !hidden(m.s); m.d.material = on ? discs[m.n] : unlit; m.b.material = on ? beamMat : dimMat; }
-    if (S.step === 'landed') { if (mode !== 'land' && mode !== 'perch' || site !== S.landed) landAt(S.landed, !S.err, instant); }
+    if (S.step === 'landed') { if (mode !== 'land' && mode !== 'perch' || site !== S.landed) landAt(S.landed, !S.err, instant); if (S.why?.kind === 'seg') ground.u.cut.value.set(...L.at(W, S.why.a), ...L.at(W, S.why.b)); }
     else if (S.step === 'fly') { if (S.at) { if (mode !== 'goto' && mode !== 'steer' || site !== S.at) { takeoff(); site = S.at; mode = 'goto'; if (instant) { const m = marks.find((q) => q.s === site); pos.set(m.x + 52, m.y + 34, m.z); vel.yaw = 0; camSnap = true; } } } else if (mode !== 'free' && mode !== 'steer') { takeoff(); site = null; mode = 'free'; left = marks.find((m) => hypot(m.x - pos.x, m.z - pos.z) < 60)?.s ?? null; } }
     else { takeoff(); site = null; mode = 'tour'; tourA = 0; }
     ground.u.aim.value.w = 0; if (S.step !== 'landed') cutTo = 0;
@@ -71,7 +73,7 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   function landAt(s, good, instant) { site = s; ok = good; const m = marks.find((q) => q.s === s); perch = V(m.x, land.y(m.x, m.z) + 0.42, m.z); from = { p: pos.clone(), yaw: vel.yaw }; t0 = f.time; mode = 'land'; const c = L.cut(W, s); ground.u.cut.value.set(c.ax, c.az, c.bx, c.bz); ground.u.cutPower.value = 0; cutTo = good ? 0 : 1; if (instant) { mode = 'perch'; pos.copy(perch); f.land = 1; camSnap = true; if (cutTo) ground.u.cutPower.value = 1; } }
 
   // İniş sonrası kamera yer şeklini en iyi gösteren yönden bakar: vadi boyunca, denizden kıyıya, yamacın aşağısından.
-  function bearing(place) { const [x, z] = L.WORLDS[W].sites[place], s = F(place), sea = L.WORLDS[W].seaSide; if (s === 'vadi') return 0.2; if (s === 'delta' || s === 'koy') return (sea > 0 ? 0 : PI) + 0.35; if (s === 'yamac' || s === 'dag') return atan2(land.y(x - 14, z) - land.y(x + 14, z), land.y(x, z - 14) - land.y(x, z + 14)) + 0.55; return s === 'plato' ? -0.7 : 0.6; }
+  function bearing(place) { const [x, z] = L.at(W, place), s = F(place), sea = L.WORLDS[W].seaSide; if (s === 'vadi') return 0.2; if (s === 'delta' || s === 'koy') return (sea > 0 ? 0 : PI) + 0.35; if (s === 'yamac' || s === 'dag') return atan2(land.y(x - 14, z) - land.y(x + 14, z), land.y(x, z - 14) - land.y(x, z + 14)) + 0.55; return s === 'plato' ? -0.7 : 0.6; }
   const cruise = (x, z) => { let h = max(0, land.y(x, z)); const a = vel.yaw; for (const d of [18, 40, 70]) h = max(h, land.y(x - sin(a) * d, z - cos(a) * d) - d * 0.12); return h; };
   function fly(dt) {
     let want = 0, climb = 0, clear = 30, speed = 34; const g = max(0, land.y(pos.x, pos.z)), top = cruise(pos.x, pos.z), m = site && marks.find((q) => q.s === site), dist = m ? hypot(m.x - pos.x, m.z - pos.z) : 1e9;
@@ -107,7 +109,7 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
     if (mode === 'land' || mode === 'perch') {
       const c = ground.u.cut.value, k = f.time - t0, still = reduced ? 0 : 1;
       if (!ok) { const len = hypot(c.z - c.x, c.w - c.y) || 1, nx = -(c.w - c.y) / len, nz = (c.z - c.x) / len, h0 = land.y(perch.x + nx * 90, perch.z + nz * 90), h1 = land.y(perch.x - nx * 90, perch.z - nz * 90), s = h0 <= h1 ? 1 : -1, sw = 0.10 * sin(k * 0.22) * still; cp = V(perch.x + (nx * s + sw * nz) * 98, 0, perch.z + (nz * s - sw * nx) * 98); cp.y = max(perch.y + 46, land.y(cp.x, cp.z) + 16); lk = V(perch.x, perch.y + 4, perch.z); }
-      else { const wide = smooth01(1.0, 4.4, k), turn = wrap(bearing(site) - vel.yaw - 0.5), a = vel.yaw + 0.5 + turn * wide + 0.22 * sin(max(0, k - 4) * 0.16) * still, r = mix(13, 60, wide); const sz = site === 'koy' ? L.WORLDS[W].seaSide * 24 * wide : 0; cp = V(perch.x + sin(a) * r, 0, perch.z + cos(a) * r + sz * 1.5); cp.y = max(perch.y + mix(5, 31, wide), land.y(cp.x, cp.z) + 9); lk = V(perch.x, perch.y + mix(1, 2, wide), perch.z + sz); }
+      else { const far = job ? 1.7 : 1, wide = smooth01(1.0, 4.4, k), turn = wrap(bearing(site) - vel.yaw - 0.5), a = vel.yaw + 0.5 + turn * wide + 0.22 * sin(max(0, k - 4) * 0.16) * still, r = mix(job ? 44 : 13, 60 * far, wide); const sz = site === 'koy' ? L.WORLDS[W].seaSide * 24 * wide : 0; cp = V(perch.x + sin(a) * r, 0, perch.z + cos(a) * r + sz * 1.5); cp.y = max(perch.y + mix(job ? 26 : 5, 31 * far, wide), land.y(cp.x, cp.z) + 9); lk = V(perch.x, perch.y + mix(1, 2, wide), perch.z + sz); }
       rate = 1.9;
     } else if (mode === 'tour') { tourA += dt * (reduced ? 0 : 0.05); const a = vel.yaw + 0.55 + sin(tourA) * 0.5; cp = V(pos.x + sin(a) * 10.5, pos.y + 4.6, pos.z + cos(a) * 10.5); lk = pos.clone().addScaledVector(fw, 5).add(V(0, -0.4, 0)); rate = 6; }
     else {

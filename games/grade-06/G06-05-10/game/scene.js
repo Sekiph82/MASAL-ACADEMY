@@ -80,7 +80,7 @@ void main(){
  // iniş halkası ve kesit çizgisi
  float ar=length(P.xz-aim.xy);col+=aim.w*vec3(1.,.80,.35)*(1.-smoothstep(.0,1.3,abs(ar-aim.z*(1.+.04*sin(clock*3.)))));
  vec2 ab=cut.zw-cut.xy,ap=P.xz-cut.xy;float t=clamp(dot(ap,ab)/max(1.,dot(ab,ab)),0.,1.),ld=length(ap-ab*t);
- col=mix(col,vec3(1.,.90,.45),cutPower*step(t,cutPower*1.02)*(1.-smoothstep(.75,1.45,ld)));col+=cutPower*step(t,cutPower*1.02)*vec3(1.,.55,.15)*.55*exp(-ld*.42);
+ col=mix(col,vec3(1.,.90,.45),.8*cutPower*step(t,cutPower*1.02)*(1.-smoothstep(.75,1.45,ld)));col+=cutPower*step(t,cutPower*1.02)*vec3(1.,.55,.15)*.14*exp(-ld*.75);
  gl_FragColor=vec4(mist(col,d,dist,h),1.);
 }`;
 const waterFS = airGLSL + `

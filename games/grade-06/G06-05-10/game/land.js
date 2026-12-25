@@ -36,6 +36,7 @@
       ],
       // sonunda 2 olan yerler aynı şeklin ikinci örneğidir: bağımsız bölüm, daha önce açılmamış yerde ölçer
       sites: { vadi: [16, -222], plato: [-330, -66], ova: [208, 40], vadi2: [10, -325], plato2: [-212, -72], ova2: [-6, 104], delta: [42, 322], koy: [-272, 152], yamac: [388, -56], dag: [-272, -304] },
+      points: { kuzey: [36, -420], gecit: [36, -130], kiyi1: [-100, 152], kiyi2: [-200, 148], kiyi: [-150, 85], sirtk: [-210, 60], birlesim: [52, 78], bvadi: [-110, 56], bvadi2: [-185, 28], bvadi3: [-262, 46], bvadi4: [-335, -4], dsirt: [235, -290], bsirt: [-110, -280] },
       base(x, z) {
         const fan = 96 * max(0, 1 - abs(x - 64) / 118) ** 0.8, coast = 278 + 20 * sin(x * 0.013 + 1) + 22 * (fbm(x * 0.02, 3) - 0.5) + fan - 88 * exp(-(((x + 272) / 38) ** 4)) + 40 * exp(-(((x + 205) / 24) ** 2)) + 44 * exp(-(((x + 342) / 26) ** 2));
         const inland = coast - z, isFan = ss(0.1, 0.5, fan / 96) * ss(255, 285, z);
@@ -58,6 +59,7 @@
         river([[42, -178, 0.2, 8], [4, -226, 0.1, 6], [-24, -290, 0, 7]], 1), river([[42, -178, 0.2, 8], [48, -240, 0.1, 7], [40, -306, 0, 8]], 1), river([[42, -178, 0.2, 8], [90, -222, 0.1, 6], [118, -282, 0, 7]], 1),
       ],
       sites: { vadi: [15, 58], plato: [-250, 330], delta: [24, -236], koy: [298, -115], yamac: [-190, -112], dag: [170, 140] },
+      points: { ic: [22, 250], agiz: [18, -130], bati: [-260, -160], kiyib: [-90, -165], kiyid: [150, -165], bdag: [-190, 60], ddag: [220, 0] },
       base(x, z) {
         const fan = 104 * max(0, 1 - abs(x - 46) / 122) ** 0.8, coast = -186 + 13 * sin(x * 0.017) + 18 * (fbm(x * 0.024, 7) - 0.5) - fan + 78 * exp(-(((x - 300) / 36) ** 4)) - 40 * exp(-(((x - 366) / 24) ** 2)) - 36 * exp(-(((x - 236) / 24) ** 2));
         const inland = z - coast, isFan = ss(0.1, 0.5, fan / 104) * ss(-165, -195, z);
@@ -88,10 +90,12 @@
     return { h, m: Math.round(h * 2) * 10, slope: Math.atan(hypot(gx, gz)) * 180 / Math.PI, ring, wet: W_near(w, x, z) };
   }
   const formOf = (place) => place.replace(/\d$/, '');
+  // Yer adı → koordinat (yer şekli örnekleri ve işlerde kullanılan ek noktalar)
+  const at = (w, place) => WORLDS[w].sites[place] || WORLDS[w].points[place];
   // Kesit doğrultusu. Vadi: akarsuya dik. Koy: kıyıya koşut ve denizin üstünden, böylece iki yandaki kara ile aradaki deniz görünür.
   // Diğerleri: yükseltinin en çok değiştiği yön.
   function cut(w, place) {
-    const [sx, sz] = WORLDS[w].sites[place], f = formOf(place), half = { ova: 190, plato: 190, dag: 170, koy: 90 }[f] || 120; let x = sx, z = sz, ang = 0, best = -1e9;
+    const [sx, sz] = at(w, place), f = formOf(place), half = { ova: 190, plato: 190, dag: 170, koy: 90 }[f] || 120; let x = sx, z = sz, ang = 0, best = -1e9;
     if (f === 'koy') for (let d = 20; d <= 110; d += 10) {
       const q = sz + WORLDS[w].seaSide * d; if (height(w, sx, q) > -4) continue;
       const side = (s) => max(...Array.from({ length: 9 }, (_, k) => height(w, sx + s * (10 + k * 10), q))), v = min(side(-1), side(1), 60);
@@ -105,5 +109,5 @@
   function profile(w, place, n = 81) { const c = cut(w, place); return Array.from({ length: n }, (_, i) => height(w, mix(c.ax, c.bx, i / (n - 1)), mix(c.az, c.bz, i / (n - 1)))); }
   const slopeWord = (deg) => deg < 7 ? 'flat' : deg < 17 ? 'gentle' : 'steep';
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();

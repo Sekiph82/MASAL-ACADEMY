@@ -1,0 +1,105 @@
+// Coğrafya Kâşifi — 5.–12. bölümlerin işleri (saf veri, DOM yok). Metinler i18n/tr.json içinde (j.<id>.*).
+// Üç temel eylem: put (kartı bir yere koy), path (yerleri sırayla seç), on (doğru kartları işaretle).
+// Yerler land.js'teki ölçülebilir noktalardır; test her cevabı araziden bağımsız olarak denetler.
+(() => {
+  'use strict';
+  const words = (s) => (s ? s.split(' ') : []);
+  // p: yerler; put: { kart: 'izinli yerler' }; tok: seçilebilir kartlar; on: işaretlenecekler; start: başta konmuş kartlar (yanlış harita)
+  const J = (id, job, w, p, o) => ({ id, job, w, pins: words(p), ...o });
+  const put = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, words(v)]));
+
+  // 5 · Yolu sen döşe: iki uç sabit; ara duraklar seçilir. ok: hafif eğimli parçalar (test araziden doğrular).
+  const R = (id, w, ends, p, ok, build) => J(id, 'rota', w, p, { ends: words(ends), ok: words(ok), build, tok: [] });
+  const ROTA = [
+    R('r1', 0, 'ova kuzey', 'ova kuzey gecit vadi vadi2 dsirt', 'ova-gecit ova-vadi kuzey-gecit kuzey-vadi kuzey-vadi2 gecit-vadi gecit-vadi2 vadi-vadi2', 'karayolu'),
+    R('r2', 0, 'ova2 koy', 'ova2 koy kiyi1 kiyi2 kiyi sirtk', 'ova2-kiyi1 koy-kiyi1 koy-kiyi2 kiyi1-kiyi2', 'rayli'),
+    R('r3', 0, 'ova bvadi4', 'ova bvadi4 bvadi bvadi3 plato2 plato', 'ova-bvadi ova-bvadi3 bvadi4-bvadi3 plato2-plato', 'karayolu'),
+    R('r4', 1, 'kiyib ic', 'kiyib ic agiz vadi bdag yamac', 'kiyib-agiz agiz-vadi ic-agiz', 'karayolu'),
+    R('r5', 1, 'bati koy', 'bati koy agiz kiyid delta dag ddag', 'bati-delta koy-kiyid koy-delta agiz-kiyid agiz-delta kiyid-delta', 'rayli'),
+  ];
+
+  // 6 · Yanlış harita: her karttan bir tane; başta yanlış yerlerde durur.
+  const M = (id, w, p, from) => J(id, 'onar', w, p, { tok: words(p).map((s) => 'f.' + s), put: put(Object.fromEntries(words(p).map((s) => ['f.' + s, s]))), start: Object.fromEntries(words(p).map((s, i) => ['f.' + s, words(from)[i]])), build: 'tabela' });
+  const ONAR = [
+    M('o1', 0, 'vadi plato ova', 'plato ova vadi'),
+    M('o2', 0, 'delta koy ova2', 'koy ova2 delta'),
+    M('o3', 0, 'yamac dag plato', 'plato dag yamac'),
+    M('o4', 0, 'delta ova vadi2 plato2', 'ova delta plato2 vadi2'),
+    M('o5', 1, 'vadi delta koy yamac', 'delta koy yamac vadi'),
+    M('o6', 1, 'dag yamac plato delta vadi', 'yamac plato dag vadi delta'),
+  ];
+
+  // 7 · Gezginin defteri: dört cümleden biri yanlıştır; ölçerek bul ve damgala.
+  // about: her cümlenin anlattığı yer (yanlış damgada Alaz oraya bakar)
+  const D = (id, w, p, bad, about) => J(id, 'defter', w, p, { tok: words('c1 c2 c3 c4'), on: [bad], about: Object.fromEntries(words(about).map((x, i) => ['c' + (i + 1), x])) });
+  const DEFTER = [
+    D('d1', 0, 'ova plato vadi', 'c4', 'plato ova vadi plato'), D('d2', 0, 'delta koy ova2', 'c2', 'delta koy ova2 koy'), D('d3', 0, 'yamac dag ova', 'c1', 'yamac ova dag yamac'), D('d4', 0, 'plato plato2 dag', 'c3', 'plato plato2 dag dag'),
+    D('d5', 0, 'vadi vadi2 ova', 'c2', 'vadi vadi2 ova vadi2'), D('d6', 1, 'delta koy vadi dag', 'c4', 'delta koy vadi dag'), D('d7', 1, 'plato delta yamac', 'c1', 'plato delta yamac plato'), D('d8', 1, 'vadi koy yamac', 'c3', 'koy yamac vadi vadi'),
+  ];
+
+  // 8 · Akarsuyun izinde: yerleri suyun sırasıyla seç.
+  const A = (id, w, p, seq) => J(id, 'akarsu', w, p, { seq: words(seq), tok: [], build: 'bayrak' });
+  const AKARSU = [
+    A('a1', 0, 'kuzey vadi ova2 delta yamac', 'kuzey vadi ova2 delta'),
+    A('a2', 1, 'delta agiz vadi ic dag', 'delta agiz vadi ic'),
+    A('a3', 0, 'bvadi4 bvadi2 birlesim delta vadi plato', 'bvadi4 bvadi2 birlesim delta'),
+    A('a4', 0, 'vadi2 vadi birlesim delta', 'delta'),
+    A('a5', 0, 'vadi2 ova2 delta birlesim', 'vadi2'),
+    A('a6', 0, 'vadi2 vadi gecit ova2 delta', 'gecit'),
+    A('a7', 1, 'vadi delta ic dag', 'vadi'),
+  ];
+
+  // 9 · Nüfus haritası: kalabalık ve seyrek yerler, göç.
+  const N = (id, w, p, m) => J(id, 'nufus', w, p, { tok: Object.keys(m), put: put(m), build: 'evler' });
+  const NUFUS = [
+    N('n1', 0, 'ova yamac dag', { 'p.buyuk': 'ova', 'p.orta': 'yamac', 'p.kucuk': 'dag' }),
+    N('n2', 0, 'delta ova2 plato2 dag', { 'p.buyuk': 'delta ova2', 'p.buyuk2': 'delta ova2' }),
+    N('n3', 0, 'ova vadi delta dag koy', { 'p.saglik': 'dag' }),
+    N('n4', 0, 'ova dag plato vadi2', { 'p.okul': 'ova' }),
+    N('n5', 1, 'delta dag vadi yamac', { 'p.buyuk': 'delta', 'p.kucuk': 'dag' }),
+    N('n6', 0, 'ova plato delta ova2', { 'p.seyrek': 'plato' }),
+    N('n7', 1, 'delta dag ddag kiyib ic', { 'p.seyrek': 'dag ddag', 'p.seyrek2': 'dag ddag' }),
+    N('n8', 0, 'ova2 dsirt bsirt plato2', { 'p.goc': 'ova2' }),
+    N('n9', 0, 'ova delta dag sirtk', { 'p.yogun': 'ova delta', 'p.yogun2': 'ova delta', 'p.seyrek': 'dag sirtk', 'p.seyrek2': 'dag sirtk' }),
+  ];
+
+  // 10 · Kanıtlı yerleşme: yeri seç ve seçimini yalnız doğru kanıt kartlarıyla savun.
+  const K = (id, w, p, site, ev, yes, build) => J(id, 'koyk', w, p, { tok: ['yer', ...words(ev)], put: put({ yer: site }), on: words(yes), build });
+  const KOYK = [
+    K('k1', 0, 'ova2 dag yamac plato2', 'ova2', 'e.duz e.akarsu e.kar e.dik', 'e.duz e.akarsu', 'sehir'),
+    K('k2', 0, 'koy delta vadi2 plato', 'koy', 'e.deniz e.korunak e.yuksek e.agiz', 'e.deniz e.korunak', 'balikci'),
+    K('k3', 0, 'plato ova2 sirtk delta', 'plato', 'e.serin e.duz e.deniz e.agiz', 'e.serin e.duz', 'suru'),
+    K('k4', 0, 'dag ova vadi koy', 'dag', 'e.kar e.dik e.duz e.deniz', 'e.kar e.dik', 'kayak'),
+    K('k5', 0, 'yamac delta ova dag', 'yamac', 'e.dik e.karsiz e.duz e.deniz', 'e.dik e.karsiz', 'findik'),
+    K('k6', 1, 'delta vadi plato dag', 'delta', 'e.duz e.agiz e.yuksek e.dik', 'e.duz e.agiz', 'pirinc'),
+    K('k7', 1, 'vadi dag yamac koy', 'vadi', 'e.gecit e.akarsu e.kar e.deniz', 'e.gecit e.akarsu', 'kasaba'),
+    K('k8', 0, 'delta koy ova2 plato', 'delta', 'e.duz e.deniz e.korunak e.yuksek e.taskin', 'e.duz e.deniz e.taskin', 'kasaba'),
+  ];
+
+  // 11 · Yaşamı uyarla: doğru aracı doğru yere koy.
+  const U = (id, w, p, tools, m) => J(id, 'uyum', w, p, { tok: words(tools), put: put(m), build: 'arac' });
+  const UYUM = [
+    U('u1', 0, 'yamac ova delta koy', 't.taraca t.kopru t.dalgakiran', { 't.taraca': 'yamac' }),
+    U('u2', 0, 'delta yamac plato dag', 't.sedde t.taraca t.tunel', { 't.sedde': 'delta' }),
+    U('u3', 0, 'birlesim ova plato2 dsirt', 't.kopru t.sedde t.dalgakiran', { 't.kopru': 'birlesim' }),
+    U('u4', 0, 'bsirt ova2 delta koy', 't.tunel t.kopru t.taraca', { 't.tunel': 'bsirt' }),
+    U('u5', 0, 'koy delta ova2 vadi', 't.dalgakiran t.tunel t.sedde', { 't.dalgakiran': 'delta' }),
+    U('u6', 1, 'yamac agiz plato koy', 't.taraca t.kopru t.sedde t.tunel', { 't.taraca': 'yamac', 't.kopru': 'agiz' }),
+    U('u7', 1, 'dag delta vadi kiyib', 't.teleferik t.sedde t.dalgakiran', { 't.teleferik': 'dag' }),
+    U('u8', 1, 'delta bdag kiyid ic', 't.sedde t.tunel t.kopru t.teleferik', { 't.sedde': 'delta', 't.tunel': 'bdag' }),
+  ];
+
+  // 12 · Ne değişir?: bir yapı kurulacak; etkisini önceden doğru yere işaretle, sonra gör.
+  const E = (id, w, p, m, build, site) => J(id, 'etki', w, p, { tok: Object.keys(m), put: put(m), build, site });
+  const ETKI = [
+    E('e1', 0, 'vadi vadi2 delta plato koy', { 'x.gol': 'vadi2', 'x.azalan': 'delta' }, 'baraj', 'vadi'),
+    E('e2', 0, 'ova delta plato2 ova2', { 'x.fabrika': 'plato2' }, 'sanayi'),
+    E('e3', 0, 'yamac ova plato koy', { 'x.heyelan': 'yamac', 'x.camur': 'ova' }, 'kesim'),
+    E('e4', 0, 'bsirt plato2 vadi2 delta koy', { 'x.ulasim': 'plato2 vadi2', 'x.ulasim2': 'plato2 vadi2' }, 'tunel', 'bsirt'),
+    E('e5', 0, 'ova delta vadi2 plato yamac', { 'x.azalan': 'delta' }, 'kanal', 'ova'),
+    E('e6', 1, 'plato dag delta vadi', { 'x.yaz': 'plato' }, 'yaylayolu'),
+    E('e7', 1, 'vadi ic delta plato koy', { 'x.gol': 'ic', 'x.azalan': 'delta' }, 'baraj', 'vadi'),
+    E('e8', 0, 'ova kuzey vadi gecit dsirt', { 'x.ulasim': 'ova kuzey', 'x.ulasim2': 'ova kuzey' }, 'karayolu', 'vadi'),
+  ];
+  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI };
+})();

@@ -49,3 +49,9 @@ ve bütün amaç bize ait. Yarış ve parkur kaldırıldı.
 
 ## Sınırlar
 İki bölge Türkiye'den esinlenir ama gerçek yer değildir. Kanyon, boğaz, karstik şekiller ve gerçek harita bu dilimde yok.
+
+## 5.–12. bölümler: dünyada yapılan işler
+Uçuş, kuş, Ela, kamera, ışık ve kart dili aynıdır; üstüne iş kartları eklendi. Yol döşeme, yanlış haritayı onarma, gezgin defterini çürütme,
+akarsuyu izleme, nüfus yerleştirme, kanıtlı yerleşme, yaşamı uyarlama ve etkiyi tahmin etme. Kart seçilir, haritadaki yere dokunulur ya da
+sürüklenir; “Denetle” sonrasında doğru yapı dünyada belirir, yanlışta neden ölçüyle birlikte gösterilir. İşlerin verisi `game/jobs.js`
+dosyasındadır. Tam plan: `LEVEL_PLAN.md`.
