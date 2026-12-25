@@ -1,15 +1,15 @@
 # Aday listesi — 2026-12-25
 
-**Türkçe listen (41 repo):** 12 oyunumuza yerleşti: aşağıdaki ilk bölüm ve City Explorer. Hepsini bizim karakterler, çizimler ve öğretim düzeniyle baştan kurarız.
+**Türkçe listen (41 repo):** 13 oyunumuza yerleşti: aşağıdaki ilk bölüm ve City Explorer. Hepsini bizim karakterler, çizimler ve öğretim düzeniyle baştan kurarız.
 
-**Kaynağı olmayan 44 oyun:** Hepsine bir kaynak ya da örnek bulundu. 5 tanesi neredeyse hazır, 27 tanesinin kodu alınabilir, 12 tanesinden yalnız fikir alınır.
+**Kaynağı olmayan 44 oyun:** Hepsine bir kaynak ya da örnek bulundu. 5 tanesi neredeyse hazır, 26 tanesinin kodu alınabilir, 13 tanesinden yalnız fikir alınır.
 
 **Önceki linklerin:** Golazo → Haber Merkezi; Roots of Life → Bilgi Haritası; Squeak & Destroy → İki Anlamlı Dünya; Kalozok → Dünya Elçisi; Open World Tower Defense → Beyin Komuta Merkezi; Balance Racing → Denge Ustası; EmptyEpsilon → Takım Kaptanı; GenLayer Detective → Kelime Dedektifi; dedectiveGame (ön ve arka bölüm) → Hikâye Dedektifi.
 
 **Ne kadar denendi:** Oyunların açıklamasını, lisansını ve dosya listesini okudum; çoğunu tarayıcıda açıp ekranına baktım. Hiçbirini baştan sona oynamadım, tablette denemedim. Her kaynak, yapımından önce ayrıca oynanacak.
 
 
-## Türkçe listenden oyunlarımıza yerleşenler (11)
+## Türkçe listenden oyunlarımıza yerleşenler (12)
 
 | Bizdeki oyun | Kaynak | Çocuk ne yapacak | Ne alınır | İzin | Bakış |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@
 | **Matematik Adası** (01-24) | [Matematik Adaları](https://github.com/ATALMAT/matematik-adalari) | Şans, Kesir ve Denge adalarını gezer; ortalamayı tahterevallinin destek noktasını taşıyarak bulur. | Ada haritası ve tahterevalli modeli; 2026 programının kodlarını kullanıyor | Lisans yok: oynanışını kendimiz yazarız | Ekranını gördüm |
 | **Şekil Atölyesi** (01-16) | [6. Sınıf Matematik Laboratuvarı](https://github.com/ATALMAT/matematik-6-laboratuvari) | İki çubuğu köşegen gibi çaprazlar; açıyı ve boyu değiştirince hangi dörtgenin oluştuğunu görür. | Köşegenden dörtgen kurma fikri. Aynı sayfadaki olasılık deneyi Şans Laboratuvarı'na yarar | Lisans yok: oynanışını kendimiz yazarız | Ekranını gördüm |
 | **Kültür Yolculuğu** (05-03) | [Anıtkabir: Yaşayan Gezi](https://github.com/hayalettiklerim/anitkabir) | Rehberle 3D gezer, gördüğü eseri dönemi ve anlamıyla eşleyip gezi defterine işler. | Aşamalı 3D gezi düzeni; daha önce seçtiğimiz OpenMuseum'un serbest koduyla birleşir | Oyunda lisans yok; Türkçe ses modelleri açık lisanslı | Ekranını gördüm |
+| **Asal Gezegen** (01-04) | [Asal Sayı Avcısı](https://github.com/bsyc5/Matematik-Etkinlikleri) | Buz gezegeninde 2, 3, 5 gibi kartları sayıların üstüne bırakır. Tam bölünen sayı erir; hiç erimeyenler asal sayılardır. | Buz eritme fikri. Hedef sayının kendi kartıyla erimemesi oyunda ayrıca gösterilir | Lisans yok: oynanışını kendimiz yazarız | Ekranını gördüm |
 | **Yazarlar Kulübü** (03-12) | [Düşünceyi Geliştirme Yolları](https://github.com/ozdemirbasak52-glitch/dusunceyi-gelistirme-yolu) | Yazar atölyesinde paragrafı güçlendirir: tanım mı, örnek mi, tanık mı, sayı mı eklemeli? | Altı yolun ayrımı programdaki T.O.6.18 ile aynı. 60 örnek cümlesi var; biz yenilerini yazarız. Oyun düzeni Chrono Post'tan | Lisans yok: içeriğini kopyalamayız | Ekranını gördüm |
 
 ## Hazır çalışıyor, az değişiklikle kullanılır (5)
@@ -35,7 +36,7 @@
 | **Dünya Müziği** (09-07) | [Chrome Music Lab](https://github.com/googlecreativelab/chrome-music-lab) | Dünya haritasında bir yöreye dokunur, dinlediği ritmi kendi çalar. | Ritim ve ezgi araçları; yöre ezgileri izinli kaynaktan | Apache-2.0 | Ekranını gördüm |
 | **Spor Hakemi** (10-01) | [Arbitro XI](https://github.com/byvlstr/arbitro11) | Hakem olur: pozisyonu izler, faul mü devam mı karar verir, kuralını gösterir. | 3D maç ve hakem kararı; dokunma eklenir, süre baskısı kalkar, millî takım adları çıkar | EPL-2.0 | Ekranını gördüm |
 
-## Kodunu alırız, görselini kendimiz yaparız (27)
+## Kodunu alırız, görselini kendimiz yaparız (26)
 
 | Bizdeki oyun | Kaynak | Çocuk ne yapacak | Ne alınır | İzin | Bakış |
 |---|---|---|---|---|---|
@@ -49,7 +50,6 @@
 | **Hikâye Stüdyosu** (03-20) | [Tuesday JS](https://github.com/Kirilllive/tuesday-js) | Karakter, yer ve olay seçip kendi sahneli hikâyesini kurar, sonra oynatır. | Sahne ve konuşma motoru | MIT | Ekranını gördüm |
 | **My Daily Adventure** (04-01) | [Cozy Room](https://github.com/kiuckhuang/cozy-room) | Sabah uyanır. “I get up at seven” cümlesini kurar, sonra odada o işi yapar. | 3D oda ve eşyalara dokunma; 2 MB | MIT | Ekranını gördüm |
 | **Breakfast Café** (04-03) | [Delixia](https://github.com/TriForMine/Delixia) | Müşteri “I would like some cheese” der; malzemeyi alır, hazırlar, tabağı götürür. | 3D mutfak ve tarif kodu; çevrim içi bölüm çıkar, süre baskısı kalkar | Apache-2.0 | Ekranını gördüm |
-| **City Explorer** (04-05) | [İstanbul Guide 3D (Türkçe listenden)](https://github.com/hayalettiklerim/mekanlarlaingilizce) | İstanbul'da turist rehberidir. “How do I get to Galata Tower?” sorusunu anlar, haritada yolu yürür ve İngilizce tarif eder. | Gezilen İstanbul, mekânlar ve konuşma düzeni. Şık seçmek yerine yolu gerçekten çizer. Yedek: Courier City (MIT) | Lisans yok: oynanışını kendimiz yazarız | Ekranını gördüm |
 | **Career Town** (04-09) | [Tiny Town](https://github.com/nazariitaran/tiny-town-threejs-game) | Kasabada bir sorun çıkar; kimin işi olduğunu bulup “A doctor helps patients” cümlesiyle çağırır. | 3D kasaba kurma kodu | MIT | Ekranını gördüm |
 | **Time Machine** (04-11) | [Shadow Self](https://github.com/Haseeb35/Shadow-Game) | İki saniye önceki hâli gölge olarak aynı hareketi tekrarlar. “I opened the door” cümlesini doğru kurunca gölge kapıyı açar. | Zıplamalı oyun kodu; dokunma düğmeleri hazır. Yedek: Loopmates (MIT) | MIT | Ekranını gördüm |
 | **Shopping Challenge** (04-15) | [Brick Mart](https://github.com/brepre109/brick-mart) | Oyuncakçıda “How much is it?” diye sorar, bütçesine uyan kutuyu alır ve kurar. | Mağaza, araba ve kutu kurma; zaten çocuklar ve dokunma için yapılmış | MIT | Ekranını gördüm |
@@ -67,7 +67,7 @@
 | **Basketbol Koçu** (10-02) | [Vibe Basketball](https://github.com/mike007jd/vibebasketball) | Boş arkadaşını görür, pas yolunu çizer; oyun durduğu yerden canlanıp sonucunu gösterir. | 3D saha ve oyuncu hareketi; pas tahtası eklenir | MIT | Ekranını gördüm |
 | **Spor Elçisi** (10-08) | [Football 27](https://github.com/MelihAliCagman/football-27) | Maçta rakip sakatlanır, hakem yanlış karar verir. Ne yapacağını seçer, sonucu maçta görür. | 3D futbol; açıklaması Türkçe, takımlar uydurma, dokunma eklenir | MIT | Ekranını gördüm |
 
-## Fikrini alırız, kodunu biz yazarız (12)
+## Fikrini alırız, kodunu biz yazarız (13)
 
 | Bizdeki oyun | Kaynak | Çocuk ne yapacak | Ne alınır | İzin | Bakış |
 |---|---|---|---|---|---|
@@ -77,6 +77,7 @@
 | **Haber Merkezi** (01-21) | [Golazo (senin linkin)](https://github.com/0xjuanma/golazo) | Canlı maçın verisinden gol ve şut grafiğini çizer; yanlış ölçek seyirciyi yanıltır, haber düzeltilir. | Dakika dakika maç verisi düzeni; uçbirim programı olduğu için ekranı biz yaparız | MIT | Kod ve açıklama okundu |
 | **Kelime Dedektifi** (03-01) | [GenLayer Detective (senin linkin)](https://github.com/LCHHAB-source/genlayer-dedctive) | Tanık “Yüzü düştü” der. Sözcüğün bu cümledeki anlamını gösteren kanıtı seçer. | Olay yeri, kanıt ve karar ekranlarının sırası; cüzdan ve NFT bölümü hiç alınmaz | Lisans yok | Kod ve açıklama okundu |
 | **Yazarlar Kulübü** (03-12) | [The Chrono Post](https://github.com/longnguyenutc1312/buu-dien-xuyen-thoi-gian-the-chrono-post-) | Gece postanesinde metinleri türüne göre ayırır: mektup, haber, masal, dilekçe. İpucu metnin yapısındadır. | Postane masası ve ayırma fikri | Lisans yok | Ekranını gördüm |
+| **City Explorer** (04-05) | [İstanbul Guide 3D (Türkçe listenden)](https://github.com/hayalettiklerim/mekanlarlaingilizce) | İstanbul'da turist rehberidir. “How do I get to Galata Tower?” sorusunu anlar, haritada yolu yürür ve İngilizce tarif eder. | Gezilen İstanbul, mekânlar ve konuşma düzeni. Şık seçmek yerine yolu gerçekten çizer. Yedek: Courier City (MIT) | Lisans yok: oynanışını kendimiz yazarız | Ekranını gördüm |
 | **Sentence Builder** (04-20) | [Baba Is You](https://github.com/InfiniteXyy/baba-is-you) | Sözcük bloklarını iterek cümle kurar. “The door is open” tamamlanınca kapı gerçekten açılır. | Cümlenin dünyayı değiştirmesi fikri | Lisans yok | Ekranını gördüm |
 | **Bilgi Kütüphanesi** (06-02) | A Little to the Left (bilinen oyun) | Karışan kitaplığı düzenler; her kitabı doğru peygamber ve bilgi kartının yanına koyar. | Raf düzenleme fikri; uygun açık kod bulamadım | Ticari oyun | Kod ve açıklama okundu |
 | **Bilgi Haritası** (06-03) | [Roots of Life (senin linkin)](https://github.com/lewodro/roots-of-life) | Kökü toprakta büyütür; ilgili kavrama uzanan kök beslenir, ilgisiz kavramda durur. | Kök büyütme ve dallanma; Unity olduğu için yeniden yazılır | Lisans yok | Kod ve açıklama okundu |
@@ -89,16 +90,16 @@
 | Bizdeki oyun | Kaynak | Çocuk ne yapacak | Ne alınır | İzin | Bakış |
 |---|---|---|---|---|---|
 | **Kelime Eşleştirme** (03-03) | [Kelime Düellosu](https://github.com/ozdemirbasak52-glitch/kelime-duellosu) | Eş ve zıt anlamlı sözcükleri eşleştirir. | 220 sözcük çiftini kendi listemizdeki eksikleri görmek için karşılaştırırız | Lisans yok | Ekranını gördüm |
-| **Breakfast Café** (04-03) | [FukoLingo](https://github.com/rustemersoyleyen/FukoLingo) | Kahvaltı, şehir, hava, duygu ve meslek sözcüklerini öğrenir. | 315 sözcük ve örnek cümle. Yeni programa uygunluğu ayrıca kontrol edilir | MIT | Kod ve açıklama okundu |
-| **Bilgi Hazinesi** (06-10) | [6. Sınıf Din Kültürü etkinlikleri](https://github.com/aishasurayzc-ui/din-kulturu-6sinif-1unite) | Beş ünitenin genel tekrarını yapar. | Ünite ve konu sıralaması; bilgiler programdan ayrıca doğrulanır | Lisans yok | Kod ve açıklama okundu |
-| **Asal Gezegen** (01-04) | [Tekin Hoca](https://github.com/tekinhoca/tekinhoca.github.io) | Asal sayıları ve öbür matematik konularını etkinlikle dener. | 6. sınıfın 24 matematik etkinliği var; bütün matematik oyunlarına görev fikri verir | Lisans yok | Kod ve açıklama okundu |
-| **İki Anlamlı Dünya** (03-02) | [Sesteş Arena](https://github.com/ozdemirbasak52-glitch/sestes-arena) | Aynı sözcüğün iki ayrı anlamını iki cümlede bulur. | Sözcük fikirleri. Sesteşlik 6. sınıf programında var mı, önce kontrol edilir | Lisans yok | Kod ve açıklama okundu |
+| **Breakfast Café** (04-03) | [FukoLingo](https://github.com/rustemersoyleyen/FukoLingo) | Kahvaltı, şehir, hava, duygu ve meslek sözcüklerini öğrenir. | 315 sözcük ve örnek cümle. Yeni programa uygunluğu ayrıca kontrol edilir | MIT | Ekranını gördüm |
+| **Bilgi Hazinesi** (06-10) | [6. Sınıf Din Kültürü etkinlikleri](https://github.com/aishasurayzc-ui/din-kulturu-6sinif-1unite) | Beş ünitenin genel tekrarını yapar. | Ünite ve konu sıralaması; bilgiler programdan ayrıca doğrulanır | Lisans yok | Ekranını gördüm |
+| **Faktör Fabrikası** (01-01) | [Tekin Hoca](https://github.com/tekinhoca/tekinhoca.github.io) | Çarpan ve kat başta olmak üzere 6. sınıf matematik konularını etkinlikle dener. | 6. sınıfın 24 matematik etkinliği var; bütün matematik oyunlarına görev fikri verir | Lisans yok | Ekranını gördüm |
+| **İki Anlamlı Dünya** (03-02) | [Sesteş Arena](https://github.com/ozdemirbasak52-glitch/sestes-arena) | Aynı sözcüğün iki ayrı anlamını iki cümlede bulur. | Sözcük fikirleri. Sesteşlik 6. sınıf programında var mı, önce kontrol edilir | Lisans yok | Ekranını gördüm |
 
 ## Kullanmayacaklarımız
 
 - **6. Sınıf Plus Oyunlar:** 21 matematik oyununun içinde Matematik Röntgeni adlı sitenin logosu ve bağlantıları var; asıl sahibi başka olabilir. Kodunu almayız.
 - **Özel Öğretmen, Matematik App:** Yapay zekâ hizmetine ya da sunucuya bağlanıyor; çocuk verisi kuralımıza uymaz.
-- **Asal Sayı Avcısı (iki repo), Bölünebilme Dedektifleri, Ölçme Atölyesi, Pi Günü:** Konusu uygun ama yapımı başlamış oyunlarla çakışıyor ya da küçük etkinlik; elde yedek duruyor.
+- **15 Ekim Asal Sayı Avcısı (birebir aynı oyun), Bölünebilme Dedektifleri, Ölçme Atölyesi, Pi Günü:** Konusu uygun ama yapımı başlamış oyunlarla çakışıyor ya da küçük etkinlik; elde yedek duruyor.
 - **Millî Teknoloji Arenası, Passaparola, TYT Din, Allah'a İman, Türkü Hoca, Hava Bateri, Gören Matematik, Mamatik:** Bilgi yarışması, ders sitesi ya da başka yaş grubu; oyun olarak yeni bir şey vermiyor.
 - **Matix, MiniZeka, Matematik Zekâ Oyunları, 3. ve 8. sınıf matematik oyunları:** Yaş grubu farklı ya da telefon uygulaması; yalnız açıklamalarına baktım.
 - **6.Sinif-ingilizce, MatematikOyunlarim, Oyunla Öğreniyorum:** İçinde oynanacak oyun yok.
