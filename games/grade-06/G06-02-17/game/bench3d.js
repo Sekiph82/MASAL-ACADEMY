@@ -157,10 +157,10 @@ export function createBench(env) {
     if (task.kind === 'cut') return s.step === 'saw' ? S(-1.9, 1.3, .1, 5.3, 3, .5, 0) : S(3.3, 2.1, 0, 8, 5.6, .2, .04);
     if (task.kind === 'sort') return S(-1.7, 1.25, -.1, 5.9, 3.5, .62, 0);
     // Banyoda sıvı dökülünce ve üçüncü cisimde bakış tanka gider.
-    if (task.kind === 'bath' && s.step !== 'bath') return S(3.3, 1.85, 0, 5.2, 3.9, .12, 0);
+    if (task.kind === 'bath' && (s.step !== 'bath' || s.job.wrong)) return S(3.3, 1.85, 0, 5.2, 3.9, .12, 0);
     if (task.kind === 'meb') return S(.2, 1.7, 0, 9, 5.4, .3, 0);
     if (jobs.BUILD[task.kind]) return S(-1.55, 1.8, .1, 6.2, 3.7, .34, 0);
-    if (task.kind === 'layer') return S(-1, 2.15, 0, 7.4, 4.1, .2, 0);
+    if (task.kind === 'layer') return S(-1.35, 2.15, 0, 8.3, 4.3, .2, 0);
     return s.step === 'proof' ? S(-.1, 1.5, .2, 10, 5.4, .42, .05) : S(2.9, 2.1, 0, 8.6, 6, .2, .04);
   }
   function update(s, task) {

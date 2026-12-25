@@ -16,7 +16,7 @@
     const pool = tasks.filter(q => q.levelId === l.id).map(q => q.id);
     const measured = ['independent', 'transfer', 'exam'].includes(l.phase);
     const kind = byId[pool[0]].kind, fresh = ['cut', 'sort', 'layer', 'proof'].includes(kind) || !!JOBS[kind]; // 8 görevlik havuz, her gelişte 4 (MEB 5)
-    const count = measured ? 2 : kind === 'meb' ? 5 : fresh ? 4 : pool.length;
+    const count = measured ? 2 : kind === 'meb' ? 5 : fresh ? 4 : pool.filter(id => byId[id].set !== 2).length;
     // Yıldız için ilk seferde ve ipucusuz doğru sayısı.
     return { ...l, pool, kind, measured, fresh, count, need: measured ? 2 : Math.ceil(count * .75), n: 1 };
   });
@@ -65,7 +65,9 @@
   const measured = s => level(s).measured;
   const exam = s => level(s).phase === 'exam';
   // Birim damgası, birlikte yapılan ve kısaltılmış görevlerde kesirden kendiliğinden gelir.
-  const asksUnit = s => measured(s) || task(s).id === 'SF-02' || task(s).id === 'SF-04';
+  const asksUnit = s => measured(s) || /^SF-0[24]/.test(task(s).id);
+  // Yeni tezgâhlarda yardım azalır: ilk iki görevde iki kademe, üçüncüde tek, dördüncüde yok.
+  const maxHint = s => JOBS[task(s).kind] && task(s).kind !== 'meb' ? [2, 2, 1, 0][Math.min(s.ti, 3)] : 2;
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: level(s).id, ...payload } });
   const sandMass = s => task(s).shell + sum(s.blocks);
   const boatMass = s => task(s).m + (s.lamp ? task(s).lamp : 0);
@@ -92,7 +94,12 @@
       const pairs = [l.pool.slice(0, 2), l.pool.slice(2, 4)], times = pairs.map(p => sum(p.map(id => s.seen?.[id] || 0)));
       const half = times[0] === times[1] ? (s.seed + round) % 2 : times[0] < times[1] ? 0 : 1, first = (s.seed >> 1) % 2;
       s.queue = first ? [...pairs[half]].reverse() : [...pairs[half]]; s.spare = [...pairs[1 - half]];
-    } else { s.queue = l.fresh ? unseenFirst(s, l.pool).slice(0, l.count) : [...l.pool]; s.spare = []; }
+    } else {
+      // Tekrar gelişte aynı görevler dönmesin: az görülen takım gelir (eşitse birinci).
+      const sets = [1, 2].map(n => l.pool.filter(id => (byId[id].set || 1) === n)).filter(x => x.length);
+      sets.sort((a, b) => sum(a.map(id => s.seen?.[id] || 0)) - sum(b.map(id => s.seen?.[id] || 0)));
+      s.queue = l.fresh ? unseenFirst(s, l.pool).slice(0, l.count) : [...sets[0]]; s.spare = [];
+    }
     s.round[l.id] = round + 1;
     s.unlocked = Math.max(s.unlocked, li);
     begin(s);
@@ -164,8 +171,8 @@
       proof: () => q0.samples.map((x, i) => 'sample-' + i),
       predict: () => [...FLAGS]
     }[s.step]();
-    if (!s.port && !s.help && !exam(s) && ['read', 'density', 'verdict', 'method', 'tune', 'shape', 'balance'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
-    if (!s.port && level(s).fresh && q0.kind !== 'meb' && s.step !== 'observe' && (s.help ? s.hint < 2 : true)) ids.push('hint'); // iki kademeli ipucu
+    if (!s.port && (!s.help || s.err) && !exam(s) && ['read', 'density', 'verdict', 'method', 'tune', 'shape', 'balance'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
+    if (!s.port && level(s).fresh && q0.kind !== 'meb' && s.step !== 'observe' && maxHint(s) && (s.err || !s.help || s.hint < maxHint(s))) ids.push('hint'); // iki kademeli ipucu
     return [...ids.map(id => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
   function check(s, stepId, response, code) {
@@ -177,7 +184,7 @@
     s.errors = (s.errors || []).concat({ task: task(s).id, code }).slice(-40);
     if (exam(s)) return true; // sınav: kaydet, sonucu açıklamadan ilerle
     s.err = code; s.misses++;
-    s.hint = measured(s) ? 1 : Math.max(1, s.hint);
+    if (!level(s).fresh) s.hint = measured(s) ? 1 : Math.max(1, s.hint);
     s.repair = { levelId: ERROR_TO_LEVEL[code], step: repairs[code], code };
     return false;
   }
@@ -194,7 +201,7 @@
     if (!skipped) {
     const record = { id: q.id, level: l.id, clean: !s.dirty, independent, claim: s.claim && s.claim.flag === q.result, hinted: s.usedHint };
     s.records.push(record); s.levelRecords.push(record);
-    if (q.id === 'SF-02') event(s, 'tutorial_completed', {});
+    if (q.id.startsWith('SF-02')) event(s, 'tutorial_completed', {});
     // Hatalı veya yardımlı bağımsız görev aynı örnekle değil, havuzdaki başka örnekle yeniden ölçülür.
     if (l.measured && !exam(s) && !independent && s.spare.length) s.queue.push(s.spare.shift());
     if (s.ti < s.queue.length - 1) { s.ti++; begin(s); return; }
@@ -221,7 +228,7 @@
     if (k === 'mend') { mend(s); return; }
     const q = task(s);
     if (k === 'hint') {
-      s.help = true; s.usedHint = true; s.hint = measured(s) ? 1 : Math.min(3, s.hint + 1);
+      s.help = true; s.usedHint = true; s.err = null; s.hint = measured(s) ? 1 : Math.min(level(s).fresh ? maxHint(s) : 3, s.hint + 1);
       event(s, 'hint_used', { taskId: q.id, hintLevel: s.hint }); return;
     }
     s.err = null;

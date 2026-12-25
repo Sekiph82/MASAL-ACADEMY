@@ -58,16 +58,18 @@ K, M, N, P sıvıları kurgusal deney sıvılarıdır; yalnız su ve zeytinyağ�
 
 ### İkinci dilimde yapılanlar (L12–L17, 8'er görev)
 
-Her gelişte 4 görev; yıldız için en az 3'ü ilk seferde ve ipucusuz doğru.
+Her gelişte 4 görev; yıldız için en az 3'ü ilk seferde ve ipucusuz doğru. Yardım azalır: ilk iki görevde iki kademe ipucu, üçüncüde tek, dördüncüde yok; üçüncüden itibaren yöntem cümlesi yerine yalnız istek yazılır.
+
+L01–L03 ve L07 iki takımlıdır: ikinci gelişte aynı işin yeni cisim ve sayıları gelir.
 
 | Sıra | Kimlik | Bölüm ve iş | Hata kodları |
 |---|---|---|---|
-| 5 | L12 Ölçüm düzeneği | Silindiri ve ilk su miktarını seç, cismi iple ya da çubukla indir, hacmi yaz | E_TOOL_FIT, E_TOOL_SMALL, E_TOOL_COVER, E_TOOL_OVER, E_TOOL_DIP, E_TOOL_READ |
+| 5 | L12 Ölçüm düzeneği | Silindiri ve suyu seç, cismi iple indir, yüzüyorsa çubukla batır, yeni seviyeyi ölçek çizgilerinden oku | E_TOOL_FIT, E_TOOL_SMALL, E_TOOL_COVER, E_TOOL_OVER, E_TOOL_DIP, E_TOOL_ROD, E_TOOL_READ |
 | 12 | L13 Defterdeki hata | Dört satırdan yanlışını, sonra ilk yanlış kutuyu bul ve düzelt | E_AUDIT_ROW, E_AUDIT_CELL, E_AUDIT_FIX |
-| 13 | L14 Vinç etiketi | Tablodan yoğunluğu al, eksik hacim ya da kütle kadar yükü kur | E_INVERSE, E_TABLE_ROW, E_LOAD |
+| 13 | L14 Vinç etiketi | Tablodan yoğunluğu al, eksik yükü tekneye kur; yanlış yük tekneyi yatırır, indirip yeniden kur | E_INVERSE, E_TABLE_ROW, E_LOAD |
 | 14 | L15 Eşit hacim | Üç silindiri eşit doldur, tart, sırala; miktarı iki katına çıkar | E_EQUAL_VOL, E_LINE, E_EQ_FLIP, E_EQ_ORDER, E_AMOUNT |
-| 15 | L16 Banyo seç | İki cismin istenen yerde duracağı sıvıyı dök, üçüncüyü tahmin et | E_BATH_FIRST, E_BATH_SECOND, E_BATH_THIRD |
-| 16 | L17 Kavanozdan sırala | Üç sıvı ve iki bilyeyi duruşlarından sırala | E_RANK_FLIP, E_RANK_BEAD, E_RANK |
+| 15 | L16 Banyo seç | İki cismin istenen yerde duracağı sıvıyı dök; yanlış sıvıda cisimler gerçek yerine gider, boşaltıp yeniden seç | E_BATH_FIRST, E_BATH_SECOND, E_BATH_THIRD |
+| 16 | L17 Kavanoza bırak | Halkanın gösterdiği yerde kalacak boncuğu kütle ve hacimden bulup kavanoza bırak (iki halka) | E_DROP_UP, E_DROP_DOWN |
 | 17 | L23 MEB masası | Resmî sorudan 5'er tane; görsel sitede sınıf girişiyle açılır, açılmazsa soru sayılmadan geçilir | E_MEB |
 
 Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10, L11, L04, L05, L06, L13, L14, L15, L16, L17, L23, L07.
@@ -88,8 +90,8 @@ Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10
 
 | | Özgün görev |
 |---|---:|
-| Şimdi (L01–L17) | 99 |
-| L01–L11 hedefe tamamlanınca (39 eksik) | 138 |
+| Şimdi (L01–L17) | 106 |
+| L01–L11 hedefe tamamlanınca (32 eksik) | 138 |
 | L18–L22 (31) | 169 |
 | **Toplam hedef** | **165** |
 | MEB sorusu (ayrı) | 20 |

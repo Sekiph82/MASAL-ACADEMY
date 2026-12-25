@@ -16,7 +16,8 @@
       "result": "float",
       "cue": "Kütük, fener şamandırasını suyun üstünde tutar mı?",
       "why": "Çamın 1 cm³’ü yalnız 0,5 g. Sudan az yoğun olduğu için kütük yüzer ve şamandıranın gövdesi olur.",
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "SF-01B",
@@ -32,7 +33,8 @@
       "result": "float",
       "cue": "Aynı çamdan yarım parça kestik. Yoğunluğu değişti mi?",
       "why": "Kütle de hacim de yarıya indi. Oran yine 0,5 g/cm³. Aynı madde, küçük parçada da aynı yoğunluktadır.",
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "SF-02",
@@ -48,7 +50,8 @@
       "result": "sink",
       "cue": "Misket kütükten hafif. Şamandıranın ipini dipte tutar mı?",
       "why": "Camın 1 cm³’ü 2,5 g. Misket hafif ama küçük bir yere çok madde sığdırmış. Bu yüzden dibe iner.",
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "SF-03",
@@ -65,7 +68,8 @@
       "cue": "Sensör suyun tam ortasında asılı kalsın. Kapsüle kaç gram kum koymalı?",
       "why": "80 cm³’lük kapalı kapsül 80 g olunca yoğunluğu suyla eşitlendi, 1 g/cm³ oldu.",
       "shell": 50,
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "SF-04",
@@ -81,7 +85,8 @@
       "result": "sink",
       "cue": "Ada’nın silgisi suya düştü. Kütükten hafif. Suyun neresinde aramalı?",
       "why": "52 g az görünür, ama 1 cm³’üne 1,3 g düşer. Silgi sudan yoğun olduğu için dipte bulunur.",
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "SF-05",
@@ -97,7 +102,8 @@
       "result": "float",
       "cue": "Kışın göl donarsa buz nerede durur? Balıklara ne olur?",
       "why": "Su donunca kütlesi aynı kalır, hacmi büyür. Yoğunluğu 0,92 g/cm³ olur ve buz yüzeyde kalır.",
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "IN-A",
@@ -128,7 +134,7 @@
       "d": 1.3,
       "result": "sink",
       "cue": "Yedek silgiyi ipe bağlamadan suya bırakırsan nerede durur?",
-      "why": "65 g’ı 50 cm³’e böldüğünde 1,3 g/cm³ çıkar. Marka ve boy değişse de bu silgi sudan yoğundur.",
+      "why": "65 g’ı 50 cm³’e böldüğünde 1,3 g/cm³ çıkar. Aynı kauçuktan daha küçük bir parça da aynı yoğunluktadır, o da batar.",
       "rights": "original"
     },
     {
@@ -306,7 +312,8 @@
       "cue": "Fener lambasını şamandıraya taşıyacak tekne lazım. Elimizde yalnız bir top kil var. Kil top yüzer mi?",
       "why": "Kil azalmadı, ama gövdenin içindeki boşlukla birlikte kapladığı hacim büyüdü. Ortalama yoğunluk 1’in altına indi.",
       "lamp": 20,
-      "rights": "original"
+      "rights": "original",
+      "set": 1
     },
     {
       "id": "CUT-01",
@@ -1684,15 +1691,18 @@
       "vessels": [
         {
           "width": 3,
-          "cap": 250
+          "cap": 250,
+          "cover": 10
         },
         {
           "width": 5,
-          "cap": 80
+          "cap": 60,
+          "cover": 30
         },
         {
           "width": 6,
-          "cap": 160
+          "cap": 160,
+          "cover": 50
         }
       ],
       "vessel": 2,
@@ -1722,15 +1732,18 @@
       "vessels": [
         {
           "width": 6,
-          "cap": 200
+          "cap": 200,
+          "cover": 60
         },
         {
           "width": 4,
-          "cap": 250
+          "cap": 250,
+          "cover": 30
         },
         {
           "width": 7,
-          "cap": 100
+          "cap": 100,
+          "cover": 80
         }
       ],
       "vessel": 0,
@@ -1760,15 +1773,18 @@
       "vessels": [
         {
           "width": 2,
-          "cap": 100
+          "cap": 100,
+          "cover": 10
         },
         {
           "width": 6,
-          "cap": 40
+          "cap": 40,
+          "cover": 70
         },
         {
           "width": 4,
-          "cap": 100
+          "cap": 100,
+          "cover": 30
         }
       ],
       "vessel": 2,
@@ -1798,15 +1814,18 @@
       "vessels": [
         {
           "width": 5,
-          "cap": 400
+          "cap": 400,
+          "cover": 30
         },
         {
           "width": 8,
-          "cap": 250
+          "cap": 250,
+          "cover": 80
         },
         {
           "width": 7,
-          "cap": 150
+          "cap": 140,
+          "cover": 60
         }
       ],
       "vessel": 1,
@@ -1836,15 +1855,18 @@
       "vessels": [
         {
           "width": 3,
-          "cap": 100
+          "cap": 100,
+          "cover": 40
         },
         {
           "width": 1,
-          "cap": 100
+          "cap": 100,
+          "cover": 10
         },
         {
           "width": 8,
-          "cap": 50
+          "cap": 50,
+          "cover": 280
         }
       ],
       "vessel": 0,
@@ -1874,15 +1896,18 @@
       "vessels": [
         {
           "width": 8,
-          "cap": 120
+          "cap": 120,
+          "cover": 70
         },
         {
           "width": 9,
-          "cap": 250
+          "cap": 250,
+          "cover": 90
         },
         {
           "width": 6,
-          "cap": 300
+          "cap": 300,
+          "cover": 40
         }
       ],
       "vessel": 1,
@@ -1912,15 +1937,18 @@
       "vessels": [
         {
           "width": 4,
-          "cap": 200
+          "cap": 200,
+          "cover": 10
         },
         {
           "width": 6,
-          "cap": 40
+          "cap": 40,
+          "cover": 20
         },
         {
           "width": 7,
-          "cap": 120
+          "cap": 120,
+          "cover": 30
         }
       ],
       "vessel": 2,
@@ -1950,15 +1978,18 @@
       "vessels": [
         {
           "width": 7,
-          "cap": 200
+          "cap": 200,
+          "cover": 70
         },
         {
           "width": 9,
-          "cap": 100
+          "cap": 100,
+          "cover": 120
         },
         {
           "width": 4,
-          "cap": 300
+          "cap": 300,
+          "cover": 20
         }
       ],
       "vessel": 0,
@@ -2780,8 +2811,8 @@
         1,
         0
       ],
-      "double": 0,
-      "pos": 2,
+      "double": 1,
+      "pos": 1,
       "cue": "Üç silindire de 20 cm³ sıvı doldur, sonra tart.",
       "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
       "rights": "original"
@@ -2818,8 +2849,8 @@
         2,
         1
       ],
-      "double": 1,
-      "pos": 2,
+      "double": 0,
+      "pos": 0,
       "cue": "Üç silindire de 30 cm³ sıvı doldur, sonra tart.",
       "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
       "rights": "original"
@@ -2894,8 +2925,8 @@
         1,
         0
       ],
-      "double": 0,
-      "pos": 2,
+      "double": 1,
+      "pos": 1,
       "cue": "Üç silindire de 20 cm³ sıvı doldur, sonra tart.",
       "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
       "rights": "original"
@@ -2932,8 +2963,8 @@
         0,
         2
       ],
-      "double": 2,
-      "pos": 2,
+      "double": 1,
+      "pos": 0,
       "cue": "Üç silindire de 30 cm³ sıvı doldur, sonra tart.",
       "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
       "rights": "original"
@@ -3008,8 +3039,8 @@
         1,
         2
       ],
-      "double": 2,
-      "pos": 2,
+      "double": 0,
+      "pos": 0,
       "cue": "Üç silindire de 20 cm³ sıvı doldur, sonra tart.",
       "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
       "rights": "original"
@@ -3046,8 +3077,8 @@
         2,
         1
       ],
-      "double": 1,
-      "pos": 2,
+      "double": 2,
+      "pos": 1,
       "cue": "Üç silindire de 40 cm³ sıvı doldur, sonra tart.",
       "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
       "rights": "original"
@@ -3549,363 +3580,692 @@
       "rights": "original"
     },
     {
+      "id": "SF-01C",
+      "levelId": "G06-02-17-L01",
+      "phase": "model",
+      "kind": "full",
+      "obj": "log",
+      "name": "Meşe kütüğü",
+      "m": 84,
+      "v": 120,
+      "initial": 0,
+      "d": 0.7,
+      "result": "float",
+      "cue": "Meşe kütük, iskeledeki duba gibi suyun üstünde kalır mı?",
+      "why": "Meşenin 1 cm³’ü 0,7 g. Sudan az yoğun olduğu için kütük yüzer.",
+      "rights": "original",
+      "set": 2
+    },
+    {
+      "id": "SF-01D",
+      "levelId": "G06-02-17-L01",
+      "phase": "guided",
+      "kind": "same",
+      "obj": "logS",
+      "name": "Yarım meşe kütük",
+      "m": 42,
+      "v": 60,
+      "initial": 0,
+      "d": 0.7,
+      "result": "float",
+      "cue": "Meşe kütüğü ikiye böldük. Yoğunluğu değişti mi?",
+      "why": "Kütle de hacim de yarıya indi. Oran yine 0,7 g/cm³. Aynı madde, küçük parçada da aynı yoğunluktadır.",
+      "rights": "original",
+      "set": 2
+    },
+    {
+      "id": "SF-02B",
+      "levelId": "G06-02-17-L01",
+      "phase": "guided",
+      "kind": "full",
+      "obj": "marble",
+      "name": "Yeşil cam misket",
+      "m": 75,
+      "v": 30,
+      "initial": 40,
+      "d": 2.5,
+      "result": "sink",
+      "cue": "Daha iri bir misket bulduk. O da dibe iner mi?",
+      "why": "75 g’ı 30 cm³’e böldüğünde 2,5 g/cm³ çıkar. Misket irileşse de cam sudan yoğundur, dibe iner.",
+      "rights": "original",
+      "set": 2
+    },
+    {
+      "id": "SF-03B",
+      "levelId": "G06-02-17-L02",
+      "phase": "partial",
+      "kind": "tune",
+      "obj": "capsule",
+      "name": "Küçük kapsül",
+      "m": 70,
+      "v": 70,
+      "initial": 50,
+      "d": 1,
+      "result": "stay",
+      "cue": "Küçük kapsül de suyun ortasında asılı kalsın. Kaç gram kum koymalı?",
+      "why": "70 cm³’lük kapalı kapsül 70 g olunca yoğunluğu suyla eşitlendi, 1 g/cm³ oldu.",
+      "shell": 40,
+      "rights": "original",
+      "set": 2
+    },
+    {
+      "id": "SF-04B",
+      "levelId": "G06-02-17-L02",
+      "phase": "partial",
+      "kind": "full",
+      "obj": "eraser",
+      "name": "Yeşil silgi",
+      "m": 42,
+      "v": 30,
+      "initial": 0,
+      "d": 1.4,
+      "result": "sink",
+      "cue": "Küçük yeşil silgi suya düşerse yüzeyde mi kalır?",
+      "why": "42 g’ı 30 cm³’e böldüğünde 1,4 g/cm³ çıkar. Silgi sudan yoğun olduğu için batar.",
+      "rights": "original",
+      "set": 2
+    },
+    {
+      "id": "SF-05B",
+      "levelId": "G06-02-17-L03",
+      "phase": "guided",
+      "kind": "ice",
+      "obj": "ice",
+      "name": "Dere buzu",
+      "m": 46,
+      "v": 50,
+      "initial": 0,
+      "d": 0.92,
+      "result": "float",
+      "cue": "Dereden aldığımız su donarsa buzu nerede durur?",
+      "why": "Su donunca kütlesi aynı kalır, hacmi büyür. Yoğunluğu 0,92 g/cm³ olur ve buz yüzeyde kalır.",
+      "rights": "original",
+      "set": 2
+    },
+    {
+      "id": "SF-06B",
+      "levelId": "G06-02-17-L07",
+      "phase": "partial",
+      "kind": "taka",
+      "obj": "clay",
+      "name": "Küçük kil taka",
+      "m": 70,
+      "v": 40,
+      "initial": 50,
+      "d": 1.75,
+      "result": "sink",
+      "cue": "Daha az kille daha ağır bir lambayı taşıyacak tekne yapabilir misin?",
+      "why": "Kil azalmadı, ama gövdenin içindeki boşlukla birlikte kapladığı hacim büyüdü. Ortalama yoğunluk 1’in altına indi.",
+      "lamp": 30,
+      "rights": "original",
+      "set": 2
+    },
+    {
       "id": "KS-01",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 1",
       "liquids": [
         {
           "name": "Zeytinyağı",
+          "d": 0.9,
+          "v": 20,
+          "m": 18,
           "color": "#c9b43a"
         },
         {
           "name": "Su",
+          "d": 1.0,
+          "v": 20,
+          "m": 20,
           "color": "#39a9dd"
         },
         {
           "name": "K sıvısı",
+          "d": 1.3,
+          "v": 20,
+          "m": 26,
           "color": "#8d5fc0"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
+          "name": "Kırmızı boncuk",
           "color": "#d8462f",
-          "rest": 0,
-          "size": 1
+          "m": 5,
+          "v": 10,
+          "d": 0.5,
+          "rest": 0
         },
         {
-          "name": "Beyaz bilye",
+          "name": "Beyaz boncuk",
           "color": "#f4f1e6",
-          "rest": 1,
-          "size": 2
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 44,
+          "v": 40,
+          "d": 1.1,
+          "rest": 2
+        },
+        {
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 30,
+          "v": 20,
+          "d": 1.5,
+          "rest": 3
         }
       ],
-      "order": [
-        3,
-        0,
-        4,
+      "targets": [
         1,
-        2
+        3
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-02",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 2",
       "liquids": [
         {
           "name": "M sıvısı",
+          "d": 0.8,
+          "v": 20,
+          "m": 16,
           "color": "#e2725b"
         },
         {
           "name": "Su",
+          "d": 1.0,
+          "v": 20,
+          "m": 20,
           "color": "#39a9dd"
         },
         {
           "name": "N sıvısı",
+          "d": 1.6,
+          "v": 20,
+          "m": 32,
           "color": "#3f9e6b"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
-          "color": "#d8462f",
-          "rest": 2,
-          "size": 1
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 26,
+          "v": 20,
+          "d": 1.3,
+          "rest": 2
         },
         {
-          "name": "Beyaz bilye",
+          "name": "Beyaz boncuk",
           "color": "#f4f1e6",
-          "rest": 0,
-          "size": 2
+          "m": 18,
+          "v": 20,
+          "d": 0.9,
+          "rest": 1
+        },
+        {
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 50,
+          "v": 20,
+          "d": 2.5,
+          "rest": 3
+        },
+        {
+          "name": "Kırmızı boncuk",
+          "color": "#d8462f",
+          "m": 14,
+          "v": 20,
+          "d": 0.7,
+          "rest": 0
         }
       ],
-      "order": [
-        4,
-        0,
-        1,
-        3,
-        2
+      "targets": [
+        2,
+        0
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-03",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 3",
       "liquids": [
         {
           "name": "Zeytinyağı",
+          "d": 0.9,
+          "v": 20,
+          "m": 18,
           "color": "#c9b43a"
         },
         {
           "name": "K sıvısı",
+          "d": 1.3,
+          "v": 20,
+          "m": 26,
           "color": "#8d5fc0"
         },
         {
           "name": "P sıvısı",
+          "d": 2.0,
+          "v": 20,
+          "m": 40,
           "color": "#b0567d"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
-          "color": "#d8462f",
-          "rest": 3,
-          "size": 2
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 50,
+          "v": 20,
+          "d": 2.5,
+          "rest": 3
         },
         {
-          "name": "Beyaz bilye",
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 32,
+          "v": 20,
+          "d": 1.6,
+          "rest": 2
+        },
+        {
+          "name": "Kırmızı boncuk",
+          "color": "#d8462f",
+          "m": 8,
+          "v": 10,
+          "d": 0.8,
+          "rest": 0
+        },
+        {
+          "name": "Beyaz boncuk",
           "color": "#f4f1e6",
-          "rest": 0,
-          "size": 1
+          "m": 22,
+          "v": 20,
+          "d": 1.1,
+          "rest": 1
         }
       ],
-      "order": [
-        4,
-        0,
-        1,
-        2,
-        3
+      "targets": [
+        3,
+        1
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-04",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 4",
       "liquids": [
         {
           "name": "M sıvısı",
+          "d": 0.8,
+          "v": 20,
+          "m": 16,
           "color": "#e2725b"
         },
         {
           "name": "Zeytinyağı",
+          "d": 0.9,
+          "v": 20,
+          "m": 18,
           "color": "#c9b43a"
         },
         {
           "name": "Su",
+          "d": 1.0,
+          "v": 20,
+          "m": 20,
           "color": "#39a9dd"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
-          "color": "#d8462f",
-          "rest": 1,
-          "size": 1
+          "name": "Beyaz boncuk",
+          "color": "#f4f1e6",
+          "m": 34,
+          "v": 40,
+          "d": 0.85,
+          "rest": 1
         },
         {
-          "name": "Beyaz bilye",
-          "color": "#f4f1e6",
-          "rest": 3,
-          "size": 2
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 24,
+          "v": 20,
+          "d": 1.2,
+          "rest": 3
+        },
+        {
+          "name": "Kırmızı boncuk",
+          "color": "#d8462f",
+          "m": 12,
+          "v": 20,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 2
         }
       ],
-      "order": [
+      "targets": [
         0,
-        3,
-        1,
-        2,
-        4
+        2
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-05",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 5",
       "liquids": [
         {
           "name": "Su",
+          "d": 1.0,
+          "v": 20,
+          "m": 20,
           "color": "#39a9dd"
         },
         {
           "name": "K sıvısı",
+          "d": 1.3,
+          "v": 20,
+          "m": 26,
           "color": "#8d5fc0"
         },
         {
           "name": "N sıvısı",
+          "d": 1.6,
+          "v": 20,
+          "m": 32,
           "color": "#3f9e6b"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
+          "name": "Kırmızı boncuk",
           "color": "#d8462f",
-          "rest": 2,
-          "size": 2
+          "m": 36,
+          "v": 40,
+          "d": 0.9,
+          "rest": 0
         },
         {
-          "name": "Beyaz bilye",
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 72,
+          "v": 40,
+          "d": 1.8,
+          "rest": 3
+        },
+        {
+          "name": "Beyaz boncuk",
           "color": "#f4f1e6",
-          "rest": 1,
-          "size": 1
+          "m": 24,
+          "v": 20,
+          "d": 1.2,
+          "rest": 1
+        },
+        {
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 28,
+          "v": 20,
+          "d": 1.4,
+          "rest": 2
         }
       ],
-      "order": [
-        0,
-        4,
-        1,
-        3,
-        2
+      "targets": [
+        2,
+        3
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-06",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 6",
       "liquids": [
         {
           "name": "Zeytinyağı",
+          "d": 0.9,
+          "v": 20,
+          "m": 18,
           "color": "#c9b43a"
         },
         {
           "name": "Su",
+          "d": 1.0,
+          "v": 20,
+          "m": 20,
           "color": "#39a9dd"
         },
         {
           "name": "P sıvısı",
+          "d": 2.0,
+          "v": 20,
+          "m": 40,
           "color": "#b0567d"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
-          "color": "#d8462f",
-          "rest": 0,
-          "size": 2
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 56,
+          "v": 40,
+          "d": 1.4,
+          "rest": 2
         },
         {
-          "name": "Beyaz bilye",
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 25,
+          "v": 10,
+          "d": 2.5,
+          "rest": 3
+        },
+        {
+          "name": "Kırmızı boncuk",
+          "color": "#d8462f",
+          "m": 14,
+          "v": 20,
+          "d": 0.7,
+          "rest": 0
+        },
+        {
+          "name": "Beyaz boncuk",
           "color": "#f4f1e6",
-          "rest": 3,
-          "size": 1
+          "m": 38,
+          "v": 40,
+          "d": 0.95,
+          "rest": 1
         }
       ],
-      "order": [
-        3,
-        0,
+      "targets": [
         1,
-        2,
-        4
+        0
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-07",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 7",
       "liquids": [
         {
           "name": "M sıvısı",
+          "d": 0.8,
+          "v": 20,
+          "m": 16,
           "color": "#e2725b"
         },
         {
           "name": "K sıvısı",
+          "d": 1.3,
+          "v": 20,
+          "m": 26,
           "color": "#8d5fc0"
         },
         {
           "name": "N sıvısı",
+          "d": 1.6,
+          "v": 20,
+          "m": 32,
           "color": "#3f9e6b"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
-          "color": "#d8462f",
-          "rest": 1,
-          "size": 2
+          "name": "Beyaz boncuk",
+          "color": "#f4f1e6",
+          "m": 22,
+          "v": 20,
+          "d": 1.1,
+          "rest": 1
         },
         {
-          "name": "Beyaz bilye",
-          "color": "#f4f1e6",
-          "rest": 3,
-          "size": 1
+          "name": "Kırmızı boncuk",
+          "color": "#d8462f",
+          "m": 6,
+          "v": 10,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 30,
+          "v": 20,
+          "d": 1.5,
+          "rest": 2
+        },
+        {
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 36,
+          "v": 20,
+          "d": 1.8,
+          "rest": 3
         }
       ],
-      "order": [
-        0,
+      "targets": [
         3,
-        1,
-        2,
-        4
+        2
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     },
     {
       "id": "KS-08",
       "levelId": "G06-02-17-L17",
       "phase": "partial",
-      "kind": "rank",
+      "kind": "drop",
       "name": "Kavanoz 8",
       "liquids": [
         {
           "name": "Zeytinyağı",
+          "d": 0.9,
+          "v": 20,
+          "m": 18,
           "color": "#c9b43a"
         },
         {
           "name": "Su",
+          "d": 1.0,
+          "v": 20,
+          "m": 20,
           "color": "#39a9dd"
         },
         {
           "name": "N sıvısı",
+          "d": 1.6,
+          "v": 20,
+          "m": 32,
           "color": "#3f9e6b"
         }
       ],
       "beads": [
         {
-          "name": "Kırmızı bilye",
-          "color": "#d8462f",
-          "rest": 3,
-          "size": 1
+          "name": "Turuncu boncuk",
+          "color": "#ff8a2a",
+          "m": 72,
+          "v": 40,
+          "d": 1.8,
+          "rest": 3
         },
         {
-          "name": "Beyaz bilye",
+          "name": "Beyaz boncuk",
           "color": "#f4f1e6",
-          "rest": 2,
-          "size": 2
+          "m": 38,
+          "v": 40,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Sarı boncuk",
+          "color": "#ffd23f",
+          "m": 28,
+          "v": 20,
+          "d": 1.4,
+          "rest": 2
+        },
+        {
+          "name": "Kırmızı boncuk",
+          "color": "#d8462f",
+          "m": 12,
+          "v": 20,
+          "d": 0.6,
+          "rest": 0
         }
       ],
-      "order": [
+      "targets": [
         0,
-        1,
-        4,
-        2,
-        3
+        1
       ],
-      "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
-      "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+      "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
+      "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
       "rights": "original"
     }
   ]

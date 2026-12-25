@@ -77,7 +77,7 @@
   }
 
   function speech(s, q) {
-    const v = { name: q.name, m: q.m, v: q.v, d: fmt(q.d), i: q.initial, why: q.why, sum: s.blocks.join(' + ') };
+    const v = { name: q.name, m: q.m, v: q.v, d: fmt(q.d), i: q.initial, why: q.why, sum: s.blocks.join(' + '), shell: q.shell, lamp: q.lamp, total: q.m + q.lamp };
     if (s.done) return t('a.done');
     if (s.port) {
       const l = R.level(s), n = Number(l.id.slice(-2)), lack = l.fresh ? !s.passed[l.id] : l.measured && !s.mastery[l.id];
@@ -85,26 +85,26 @@
     }
     if (window.SINK_JOBS.JOBS[q.kind]) return jobUI.speech(s, q, s.help && last === 'hint');
     if (R.level(s).fresh) return workshopSpeech(s, q);
-    if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s) });
+    if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s), v: q.v });
     if (s.err === 'E_SHAPE') return t('E_SHAPE.' + s.trial, { m: R.boatMass(s), v: R.HULLS[s.hull] });
     if (s.err && s.step === 'method') return t('m.e' + s.gap);
     if (s.err === 'E_READ' && q.kind === 'sheet') return t(q.obj === 'oil' ? 'E_READ.oil' : q.initial ? 'E_READ.two' : 'E_READ.one', v);
     if (s.err) return t(s.err, v);
     if (s.mend != null && last === 'mend') return t('a.mend');
     if (R.exam(s)) return t('a.exam');
-    if (s.help && last === 'hint') return t('h.' + s.step);
+    if (s.help && last === 'hint') return t('h.' + s.step, v);
     const plain = q.kind === 'sheet';
     if (R.stage(s) === 'independent' && ['balance', 'read', 'density', 'verdict'].includes(s.step)) return t('i.' + s.step); // yöntem hatırlatılmaz
     switch (s.step) {
-      case 'pick': return t(q.id === 'SF-01' ? 'a.pick' : 'a.pick2', v);
-      case 'claim': return t(q.kind === 'ice' ? 'a.claimIce' : q.id === 'SF-01' ? 'a.claim1' : 'a.claim', v);
+      case 'pick': return t(q.id.startsWith('SF-01') ? 'a.pick' : 'a.pick2', v);
+      case 'claim': return t(q.kind === 'ice' ? 'a.claimIce' : q.id.startsWith('SF-01') ? 'a.claim1' : 'a.claim', v);
       case 'immerse': return t(q.kind === 'tune' ? 'a.immerseTune' : q.initial ? 'a.immerseDiff' : 'a.immerseOver', v);
       case 'read': return t(plain ? 'a.sheetRead' : q.initial ? 'a.readDiff' : 'a.readOver', v);
       case 'density': return t(q.phase === 'model' ? 'a.densityM' : q.kind === 'same' ? 'a.densitySame' : q.kind === 'ice' ? 'a.densityIce' : 'a.density', v);
       case 'verdict': return t(plain ? 'a.sheetVerdict' : 'a.verdict', v);
       case 'release': return t(q.kind === 'taka' ? 'a.releaseClay' : 'a.release', v);
       case 'winter': return t(s.sunk ? 'a.sunk' : 'a.winter');
-      case 'shape': return s.lamp && last === 'launch' ? t('a.shapeOk') : s.hull ? t('a.shapeMore', { v: R.HULLS[s.hull] }) : t('a.shape');
+      case 'shape': return s.lamp && last === 'launch' ? t('a.shapeOk', v) : s.hull ? t('a.shapeMore', { v: R.HULLS[s.hull] }) : t('a.shape', v);
       case 'observe': return t(plain || !s.claim && q.kind === 'full' ? 'a.observePlain' : q.kind === 'ice' ? 'a.observeIce' : q.kind === 'tune' ? 'a.observeTune' : q.kind === 'taka' ? 'a.observeTaka'
         : s.claim?.flag === q.result ? 'a.observeOk' : 'a.observeNo', v);
       default: return t('a.' + s.step, v);
@@ -331,7 +331,7 @@
       btn(work, 'launch', t('launch'), 'primary');
     },
     observe(s, q) {
-      if (q.kind === 'tune') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('total')); el(p, 'b', '80 g · 80 cm³'); }
+      if (q.kind === 'tune') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('total')); el(p, 'b', q.m + ' g · ' + q.v + ' cm³'); }
       else if (q.kind === 'taka') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', R.boatMass(s) + ' ÷ ' + R.HULLS[s.hull] + ' = ' + fmt(R.boatMass(s) / R.HULLS[s.hull])); }
       else {
         const box = el(work, 'div', '', 'rows');
@@ -370,7 +370,7 @@
     const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length, paper = R.exam(s);
     if (l.fresh) {
       const clean = s.levelRecords.filter(r => r.clean && !r.hinted).length;
-      el(work, 'p', l.kind === 'meb' ? t('mebDone', { n: clean, of: s.levelRecords.length }) : s.passed[l.id] ? t('passed', { n: clean, of: s.levelRecords.length }) : t('failed', { need: l.need, n: clean }), s.passed[l.id] ? 'won' : 'state');
+      el(work, 'p', l.kind === 'meb' ? t(s.levelRecords.length ? 'mebDone' : 'mebNone', { n: clean, of: s.levelRecords.length }) : s.passed[l.id] ? t('passed', { n: clean, of: s.levelRecords.length }) : t('failed', { need: l.need, n: clean }), s.passed[l.id] ? 'won' : 'state');
       const ids = new Set(s.levelRecords.map(r => r.id)), codes = [...new Set((s.errors || []).filter(e => ids.has(e.task)).map(e => e.code))];
       if (codes.length) el(work, 'p', t('revisit', { list: codes.map(c => t('s.' + c)).join(', ') }), 'state');
       if (legal('sail')) btn(work, 'sail', t('sail'), 'primary');

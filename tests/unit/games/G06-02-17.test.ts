@@ -10,7 +10,7 @@ const json = (p: string) => JSON.parse(readFileSync(join(path, p), 'utf8'));
 const manifest = json('masal.json'), tr = json('game/i18n/tr.json');
 const tasks = JSON.parse(readFileSync(join(root, 'content/v9/science/sink-float/tasks.json'), 'utf8')).tasks;
 const L = (n: number) => `${id}-L${String(n).padStart(2, '0')}`;
-const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'rank'];
+const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'drop'];
 const byId = Object.fromEntries(tasks.map((q: any) => [q.id, q]));
 function doSteps(s: any, ids: string[]) {
   for (const k of ids) {
@@ -119,14 +119,14 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_PROOF_PLACE: ['IA-01', 'predict', []],
     E_TOOL_FIT: ['AR-01', 'tvessel', ['vessel-0']], E_TOOL_SMALL: ['AR-01', 'tvessel', ['vessel-1']],
     E_TOOL_COVER: ['AR-01', 'twater', ['water-0']], E_TOOL_OVER: ['AR-01', 'twater', ['water-2']],
-    E_TOOL_DIP: ['AR-02', 'tdip', ['dip-string']], E_TOOL_READ: ['AR-01', 'tread', ['key-7', 'check']],
+    E_TOOL_DIP: ['AR-02', 'tpush', []], E_TOOL_ROD: ['AR-01', 'tpush', []], E_TOOL_READ: ['AR-01', 'tread', ['key-7', 'check']],
     E_AUDIT_ROW: ['DH-01', 'arow', ['row-1']], E_AUDIT_CELL: ['DH-01', 'acell', ['cell-d']], E_AUDIT_FIX: ['DH-01', 'afix', ['key-7', 'check']],
     E_INVERSE: ['VE-01', 'build', ['add-10', 'add-4', 'add-2', 'lift']], E_TABLE_ROW: ['VE-01', 'build', ['add-50', 'add-10', 'lift']], E_LOAD: ['VE-02', 'build', ['add-10', 'lift']],
     E_EQUAL_VOL: ['EH-01', 'fill', ['fill-0', 'fill-1', 'fill-2', 'fill-2', 'weigh']], E_LINE: ['EH-01', 'fill', ['fill-0', 'fill-1', 'fill-2', 'weigh']],
     E_EQ_FLIP: ['EH-01', 'erank', ['rank-0', 'rank-1', 'rank-2']], E_EQ_ORDER: ['EH-01', 'erank', ['rank-1', 'rank-0', 'rank-2']],
     E_AMOUNT: ['EH-01', 'edouble', ['pos-0']],
     E_BATH_FIRST: ['BS-01', 'bath', ['bath-0', 'pour']], E_BATH_SECOND: ['BS-01', 'bath', ['bath-2', 'pour']], E_BATH_THIRD: ['BS-01', 'third', []],
-    E_RANK_FLIP: ['KS-01', 'order', []], E_RANK_BEAD: ['KS-01', 'order', []], E_RANK: ['KS-01', 'order', []],
+    E_DROP_UP: ['KS-01', 'drop', []], E_DROP_DOWN: ['KS-01', 'drop', []],
     E_MEB: ['MEB', 'meb', []]
   };
   it('her hata kodu sınanıyor ve manifestte', () => {
@@ -137,10 +137,12 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     it(`${code} ulaşılabilir, açıklanır ve düzeltilebilir`, () => {
       const s = NEW.includes(byId[taskId].kind) ? until(bench(taskId), step) : reach(taskId, step);
       const q = byId[taskId], meets = (x: any) => q.claim.cmp === '>' ? x[q.claim.attr] > q.claim.x : x[q.claim.attr] < q.claim.x;
-      const items = (list: number[]) => wrong.push(...list.map((i) => 'item-' + i), 'send');
-      if (code === 'E_RANK_FLIP') items([...q.order].reverse());
-      if (code === 'E_RANK_BEAD') { const liquids = q.order.filter((i: number) => i < 3); items([3, 4, ...liquids].join() === q.order.join() ? [...liquids, 3, 4] : [3, 4, ...liquids]); }
-      if (code === 'E_RANK') { const l = q.order.filter((i: number) => i < 3); items([l[1], l[0], l[2], 3, 4]); }
+      // Yüzen cismi okuyup geçmek ya da batan cisme çubuk sokmak.
+      if (code === 'E_TOOL_DIP' || code === 'E_TOOL_ROD') {
+        const float = code === 'E_TOOL_DIP', task = tasks.find((x: any) => x.kind === 'tool' && (x.result === 'float') === float);
+        const t = until(bench(task.id), 'tpush'); Object.assign(s, t); wrong.push(float ? 'push-read' : 'push-rod');
+      }
+      if (code === 'E_DROP_UP' || code === 'E_DROP_DOWN') wrong.push('bead-' + q.beads.findIndex((x: any) => code === 'E_DROP_UP' ? x.rest < q.targets[0] : x.rest > q.targets[0]));
       if (code === 'E_BATH_THIRD') wrong.push('flag-' + ['float', 'stay', 'sink'].find((f) => f !== q.c.result));
       if (code === 'E_PROOF_AGREES') wrong.push('sample-' + q.samples.findIndex((x: any, i: number) => i !== q.answer && meets(x)));
       if (code === 'E_PROOF_OUT') wrong.push('sample-' + q.samples.findIndex((x: any) => !meets(x)));
@@ -156,7 +158,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(tr['s.' + code]).toBeTruthy();
       doSteps(s, R.solve(s));
       expect(s.done).toBe(true);
-      expect(s.records.find((r: any) => r.id === taskId).clean).toBe(false);
+      expect(s.records.some((r: any) => r.clean === false)).toBe(true);
     });
   }
   it('bağımsız ve transfer hatası aynı örnekle değil, havuzdaki başka görevle yeniden ölçülür', () => {
@@ -255,7 +257,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23]) { expect(tr['a.port' + n]).toBeTruthy(); expect(tr['L' + n]).toBeTruthy(); }
     for (let n = 1; n <= 7; n++) expect(tr['part' + n]).toBeTruthy();
     for (const n of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23]) expect(tr[`a.port${n}b`]).toBeTruthy();
-    for (const k of ['saw', 'float', 'sort', 'layer', 'bead', 'proof', 'predict', 'tvessel', 'twater', 'tdip', 'tread', 'arow', 'acell', 'afix', 'build', 'fill', 'erank', 'edouble', 'bath', 'third', 'order']) { expect(tr['h.' + k], k).toBeTruthy(); expect(tr['h2.' + k], k).toBeTruthy(); }
+    for (const k of ['saw', 'float', 'sort', 'layer', 'bead', 'proof', 'predict', 'tvessel', 'twater', 'tdip', 'tpush', 'tread', 'arow', 'acell', 'afix', 'build', 'fill', 'erank', 'edouble', 'bath', 'third', 'drop', 'drop2']) { expect(tr['h.' + k], k).toBeTruthy(); expect(tr['h2.' + k], k).toBeTruthy(); }
     for (const n of [4, 5, 6]) expect(tr[`a.port${n}b`]).toBeTruthy();
     for (const k of ['balance', 'read', 'density', 'verdict', 'tune', 'shape']) expect(tr['h.' + k]).toBeTruthy();
     for (const v of Object.values(tr)) expect(v).not.toMatch(/undefined|TODO|kaldırma kuvveti/i);
@@ -294,9 +296,9 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     let extra = 0;
     for (const q of tasks) {
       if (q.kind === 'tool') {
-        const fit = q.vessels.map((v: any, i: number) => v.width >= q.width && v.cap >= q.cover + q.max ? i : -1).filter((i: number) => i >= 0);
+        const fit = q.vessels.map((v: any, i: number) => v.width >= q.width && v.cap >= v.cover + q.max ? i : -1).filter((i: number) => i >= 0);
         expect(fit, q.id).toEqual([q.vessel]);
-        const water = q.waters.map((w: number, i: number) => w >= q.cover && w + q.max <= q.vessels[q.vessel].cap ? i : -1).filter((i: number) => i >= 0);
+        const water = q.waters.map((w: number, i: number) => w >= q.cover && q.vessels[q.vessel].cover === q.cover && w + q.max <= q.vessels[q.vessel].cap ? i : -1).filter((i: number) => i >= 0);
         expect(water, q.id).toEqual([q.water]);
         expect(q.result, q.id).toBe(where(q.m / q.v));
       } else if (q.kind === 'audit') {
@@ -319,9 +321,10 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
         const ok = q.liquids.map((l: any, i: number) => at(q.a, l) === q.a.goal && at(q.b, l) === q.b.goal ? i : -1).filter((i: number) => i >= 0);
         expect(ok, q.id).toEqual([q.answer]);
         expect(q.c.result, q.id).toBe(at(q.c, q.liquids[q.answer]));
-      } else if (q.kind === 'rank') {
-        const depth = (i: number) => i < 3 ? 2 * i + 1 : 2 * q.beads[i - 3].rest;
-        expect(q.order, q.id).toEqual([0, 1, 2, 3, 4].sort((a, b) => depth(a) - depth(b)));
+      } else if (q.kind === 'drop') {
+        for (const b of q.beads) expect(b.rest, q.id).toBe(q.liquids.filter((l: any) => l.m / l.v < b.m / b.v).length);
+        expect([...q.beads.map((b: any) => b.rest)].sort(), q.id).toEqual([0, 1, 2, 3]);
+        expect(q.targets[0]).not.toBe(q.targets[1]);
       } else continue;
       extra++;
     }
@@ -331,6 +334,52 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     expect(new Set(tasks.filter((q: any) => q.kind === 'cut').map((q: any) => q.answer)).size).toBeGreaterThanOrEqual(5);
     expect(new Set(tasks.filter((q: any) => q.kind === 'layer').map((q: any) => q.rest)).size).toBe(4);
     expect(new Set(tasks.filter((q: any) => q.kind === 'proof').map((q: any) => q.answer)).size).toBeGreaterThanOrEqual(4);
+  });
+  it('hiçbir havuzda doğru cevabın yeri sabit değil', () => {
+    const fields: Record<string, (q: any) => Record<string, unknown>> = {
+      cut: (q) => ({ answer: q.answer }), sort: (q) => Object.fromEntries(q.parcels.map((p: any, i: number) => ['bin' + i, p.answer])),
+      layer: (q) => ({ order: q.order.join(), rest: q.rest }), proof: (q) => ({ answer: q.answer }),
+      tool: (q) => ({ vessel: q.vessel, water: q.water, result: q.result }), audit: (q) => ({ row: q.row, cell: q.cell }),
+      crane: (q) => ({ ask: q.ask }), equal: (q) => ({ order: q.order.join(), doubled: q.double, pos: q.pos }),
+      bath: (q) => ({ answer: q.answer, third: q.c.result }), drop: (q) => ({ first: q.targets[0], second: q.targets[1] }),
+    };
+    for (const [kind, read] of Object.entries(fields)) {
+      const pool = tasks.filter((q: any) => q.kind === kind).map(read);
+      for (const field of Object.keys(pool[0])) {
+        const counts: Record<string, number> = {};
+        for (const row of pool) counts[String(row[field])] = (counts[String(row[field])] || 0) + 1;
+        expect(Math.max(...Object.values(counts)) / pool.length, `${kind}.${field} ${JSON.stringify(counts)}`).toBeLessThanOrEqual(0.625);
+      }
+    }
+  });
+  it('ipucu yanlıştan sonra görünür bir şey değiştirir; yeni tezgâhlarda yardım azalır', () => {
+    const s = until(bench('AR-01'), 'tvessel');
+    doSteps(s, ['vessel-0']); expect(s.err).toBe('E_TOOL_FIT');
+    doSteps(s, ['hint']); expect(s.err).toBeNull(); expect(s.hint).toBe(1);
+    doSteps(s, ['vessel-0', 'hint']); expect(s.hint).toBe(2); expect(s.err).toBeNull();
+    doSteps(s, ['vessel-0']); // son kademede yanlıştan sonra ipucu yine açılabilir
+    expect(R.actions(s).map((a: any) => a.id)).toContain('hint');
+    doSteps(s, ['hint']); expect(s.err).toBeNull(); expect(s.hint).toBe(2);
+    for (const li of [11, 12, 13, 14, 15, 16]) {
+      const t = open(li), levels: number[] = [];
+      while (!t.port) {
+        const has = R.actions(t).some((a: any) => a.id === 'hint');
+        if (t.step !== 'observe') levels[t.ti] = Math.max(levels[t.ti] ?? 0, has ? 1 : 0);
+        doSteps(t, [good(t)]);
+      }
+      expect(levels, L(li + 1)).toEqual([1, 1, 1, 0]);
+    }
+  });
+  it('ilk üç bölüm ve taka ikinci gelişte başka görev verir', () => {
+    for (const n of [1, 2, 3, 7]) {
+      const li = R.LEVELS.findIndex((l: any) => l.id === L(n)), s = open(li), first = [...s.queue];
+      while (!s.port) doSteps(s, [good(s)]);
+      R.jumpTo(s, li);
+      expect(s.queue.length, L(n)).toBe(first.length);
+      expect(s.queue.filter((x: string) => first.includes(x)), L(n)).toEqual([]);
+      while (!s.port) doSteps(s, [good(s)]);
+      expect(s.port).toBe(true);
+    }
   });
   it('rastgele oynayan tezgâh bölümlerinden yıldız alamaz ve ilerleyemez', () => {
     const rates: Record<string, number> = {};

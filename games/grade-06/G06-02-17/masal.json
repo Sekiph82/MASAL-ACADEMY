@@ -213,7 +213,8 @@
         "E_TOOL_COVER",
         "E_TOOL_OVER",
         "E_TOOL_DIP",
-        "E_TOOL_READ"
+        "E_TOOL_READ",
+        "E_TOOL_ROD"
       ]
     },
     {
@@ -272,15 +273,14 @@
     },
     {
       "levelId": "G06-02-17-L17",
-      "title": "Kavanozdan sırala",
+      "title": "Kavanoza bırak",
       "phase": "partial",
       "outcomeIds": [
         "G6-FEN-27"
       ],
       "errorCodes": [
-        "E_RANK_FLIP",
-        "E_RANK_BEAD",
-        "E_RANK"
+        "E_DROP_UP",
+        "E_DROP_DOWN"
       ]
     },
     {
@@ -343,10 +343,10 @@
     "E_BATH_FIRST": "G06-02-17-L16",
     "E_BATH_SECOND": "G06-02-17-L16",
     "E_BATH_THIRD": "G06-02-17-L16",
-    "E_RANK_FLIP": "G06-02-17-L17",
-    "E_RANK_BEAD": "G06-02-17-L17",
-    "E_RANK": "G06-02-17-L17",
-    "E_MEB": "G06-02-17-L23"
+    "E_MEB": "G06-02-17-L23",
+    "E_DROP_UP": "G06-02-17-L17",
+    "E_DROP_DOWN": "G06-02-17-L17",
+    "E_TOOL_ROD": "G06-02-17-L12"
   },
   "rulesDeps": [
     "content-v9.js",

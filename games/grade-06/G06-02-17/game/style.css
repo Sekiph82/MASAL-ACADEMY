@@ -129,7 +129,7 @@ body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[da
 @media(max-height:685px){body[data-step=port] #sample{display:none}.review{font-size:17px;padding:7px 11px}#work .reason{padding:6px 11px;font-size:17px}.saying{padding:7px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Harita ve tezgâh bölümleri */
-#map{position:absolute;inset:0;z-index:6;background:#0c4a5ef2;padding:2.2vh 2vw;display:flex;flex-direction:column;gap:1.6vh;overflow:auto}
+#map{position:absolute;inset:0;z-index:7;background:#0c4a5ef2;padding:2.2vh 2vw;display:flex;flex-direction:column;gap:1.6vh;overflow:auto}
 #map[hidden]{display:none}#map h2{color:#fffdf4}#map .heading{justify-content:space-between}
 #mapList{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 #mapList .stop{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 12px;background:#fffaf0}
@@ -152,3 +152,8 @@ body[data-fresh=true] #work{min-height:0}body[data-fresh=true]:not([data-step=po
 #mebbox[hidden]{display:none}#mebbox img{width:100%;max-width:720px;height:auto}#mebbox p{font-size:19px;text-align:center;margin:auto}#mebbox small{color:#235767;font-size:17px}
 .abcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.abcd button{min-height:56px;font-size:22px;font-weight:800}
 .answerline{font-size:19px;background:#eef4f0;border-radius:10px;padding:5px 12px}
+/* Silindir büyüteci: yeni su seviyesi çizgilerden okunur. */
+#mebbox.gauge{left:auto;right:12px;top:72px;bottom:auto;width:150px;height:272px;padding:8px}#mebbox.gauge svg{width:100%;height:100%}
+#hot [data-ga-action^=vessel-]{white-space:pre-line;line-height:1.25;text-align:center}
+/* Kâğıtta sağ üstte verilen ölçü yazar: ipucu ve sesli oku için sağda yer ayrılır. */
+body[data-paper=true] #sheet{padding-right:224px}

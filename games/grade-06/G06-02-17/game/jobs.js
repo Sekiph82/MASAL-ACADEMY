@@ -21,15 +21,15 @@
 
   const JOBS = {
     tool: {
-      seq: ['tvessel', 'twater', 'tdip', 'tread', 'observe'],
-      actions: s => ({ tvessel: () => range(3).map(i => 'vessel-' + i), twater: () => range(3).map(i => 'water-' + i), tdip: () => ['dip-string', 'dip-rod'],
+      seq: ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'observe'],
+      actions: s => ({ tvessel: () => range(3).map(i => 'vessel-' + i), twater: () => range(3).map(i => 'water-' + i), tdip: () => ['dip'], tpush: () => ['push-rod', 'push-read'],
         tread: () => [...pad, ...(s.input ? ['check'] : [])] })[s.step](),
       apply(s, q, k, ctx) {
         const [a, b] = k.split('-');
         if (a === 'vessel') {
           const i = Number(b), c = q.vessels[i];
-          s.job.vessel = i;
-          const code = c.width < q.width ? 'E_TOOL_FIT' : c.cap < q.cover + q.max ? 'E_TOOL_SMALL' : null;
+          s.job.vessel = s.job.tried = i;
+          const code = c.width < q.width ? 'E_TOOL_FIT' : c.cap < c.cover + q.max ? 'E_TOOL_SMALL' : null;
           if (ctx.check('tvessel', c.cap + ' cm³ kap', code)) ctx.advance(); else s.job.vessel = null;
           return true;
         }
@@ -40,9 +40,12 @@
           if (ctx.check('twater', w + ' cm³', code)) ctx.advance(); else s.job.water = null;
           return true;
         }
-        if (a === 'dip') {
-          s.job.dip = b;
-          if (ctx.check('tdip', b, b === 'string' && q.result === 'float' ? 'E_TOOL_DIP' : null)) ctx.advance(); else s.job.dip = null;
+        if (k === 'dip') { ctx.advance(); return true; }
+        // Yüzen cisim bastırılmadan okunmaz; batan cisme çubuk sokulursa çubuğun hacmi de eklenir.
+        if (a === 'push') {
+          s.job.push = b;
+          const code = b === 'read' && q.result === 'float' ? 'E_TOOL_DIP' : b === 'rod' && q.result !== 'float' ? 'E_TOOL_ROD' : null;
+          if (ctx.check('tpush', b, code)) ctx.advance(); else s.job.push = null;
           return true;
         }
         if (a === 'key') { type(s, k); return true; }
@@ -53,7 +56,7 @@
         }
         return false;
       },
-      good: (s, q) => ({ tvessel: () => 'vessel-' + q.vessel, twater: () => 'water-' + q.water, tdip: () => q.result === 'float' ? 'dip-rod' : 'dip-string',
+      good: (s, q) => ({ tvessel: () => 'vessel-' + q.vessel, twater: () => 'water-' + q.water, tdip: () => 'dip', tpush: () => q.result === 'float' ? 'push-rod' : 'push-read',
         tread: () => typed(s, show(q.v)) })[s.step]()
     },
     audit: {
@@ -81,22 +84,24 @@
     },
     crane: {
       seq: ['build', 'observe'],
-      actions: (s, q) => [...((s.job.blocks || []).length < 8 ? q.blocks.map(b => 'add-' + b) : []), ...((s.job.blocks || []).length ? ['back', 'lift'] : [])],
+      actions: (s, q) => s.job.lifted ? ['unload'] : [...((s.job.blocks || []).length < 8 ? q.blocks.map(b => 'add-' + b) : []), ...((s.job.blocks || []).length ? ['back', 'lift'] : [])],
       apply(s, q, k, ctx) {
         s.job.blocks = s.job.blocks || [];
         if (k.startsWith('add-')) { s.job.blocks.push(Number(k.slice(4))); return true; }
         if (k === 'back') { s.job.blocks.pop(); return true; }
+        if (k === 'unload') { s.job.blocks = []; s.job.lifted = false; return true; }
         if (k !== 'lift') return false;
         const got = total(s), near = x => Math.abs(got - x) < 1;
         const inverse = q.ask === 'v' ? q.m * q.d : q.v / q.d;
         const other = q.table.some(r => r.name !== q.material && near(q.ask === 'v' ? q.m / r.d : r.d * q.v));
         const code = got === q.answer ? null : near(inverse) ? 'E_INVERSE' : other ? 'E_TABLE_ROW' : 'E_LOAD';
         s.job.got = got;
-        if (ctx.check('build', got + (q.ask === 'v' ? ' cm³' : ' g'), code)) ctx.advance(); else s.job.blocks = [];
+        if (ctx.check('build', got + (q.ask === 'v' ? ' cm³' : ' g'), code)) ctx.advance(); else s.job.lifted = true;
         return true;
       },
       good(s, q) {
         const left = q.answer - total(s);
+        if (s.job.lifted) return 'unload';
         return !left ? 'lift' : left < 0 ? 'back' : 'add-' + q.blocks.find(b => b <= left);
       }
     },
@@ -136,40 +141,35 @@
     },
     bath: {
       seq: ['bath', 'third', 'observe'],
-      actions: s => s.step === 'third' ? [...flags] : [...range(4).map(i => 'bath-' + i), ...(s.sel !== null ? ['pour'] : [])],
+      actions: s => s.step === 'third' ? [...flags] : s.job.wrong ? ['empty'] : [...range(4).map(i => 'bath-' + i), ...(s.sel !== null ? ['pour'] : [])],
       apply(s, q, k, ctx) {
         const [a, b] = k.split('-');
         if (a === 'bath') { s.sel = Number(b); s.job.poured = null; return true; }
+        if (k === 'empty') { s.sel = null; s.job.poured = null; s.job.wrong = false; return true; }
         if (k === 'pour') {
           const l = q.liquids[s.sel];
           const code = inLiquid(q.a, l) !== q.a.goal ? 'E_BATH_FIRST' : inLiquid(q.b, l) !== q.b.goal ? 'E_BATH_SECOND' : null;
           s.job.poured = s.sel;
-          if (ctx.check('bath', l.name, code)) ctx.advance(); else s.sel = null;
+          if (ctx.check('bath', l.name, code)) ctx.advance(); else { s.sel = null; s.job.wrong = true; }
           return true;
         }
         if (a === 'flag') { if (ctx.check('third', b, b === q.c.result ? null : 'E_BATH_THIRD')) { s.flag = b; ctx.advance(); } return true; }
         return false;
       },
-      good: (s, q) => s.step === 'third' ? 'flag-' + q.c.result : s.sel === q.answer ? 'pour' : 'bath-' + q.answer
+      good: (s, q) => s.step === 'third' ? 'flag-' + q.c.result : s.job.wrong ? 'empty' : s.sel === q.answer ? 'pour' : 'bath-' + q.answer
     },
-    rank: {
-      seq: ['order', 'observe'],
-      actions: s => { const got = s.job.rank || []; return [...range(5).filter(i => !got.includes(i)).map(i => 'item-' + i), ...(got.length ? ['back'] : []), ...(got.length === 5 ? ['send'] : [])]; },
+    // Kavanoz: halkada duracak boncuğu seçip bırakmak. Boncuk gerçek yerine iner; yanlışsa halkada kalmaz.
+    drop: {
+      seq: ['drop', 'drop2', 'observe'],
+      actions: s => range(4).filter(i => !(s.job.placed || []).includes(i)).map(i => 'bead-' + i),
       apply(s, q, k, ctx) {
-        s.job.rank = s.job.rank || [];
-        if (k.startsWith('item-')) { s.job.rank.push(Number(k.slice(5))); return true; }
-        if (k === 'back') { s.job.rank.pop(); return true; }
-        if (k !== 'send') return false;
-        const r = s.job.rank, liquids = list => list.filter(i => i < 3).join();
-        const code = r.join() === q.order.join() ? null : r.join() === [...q.order].reverse().join() ? 'E_RANK_FLIP' : liquids(r) === liquids(q.order) ? 'E_RANK_BEAD' : 'E_RANK';
-        const names = i => i < 3 ? q.liquids[i].name : q.beads[i - 3].name;
-        if (ctx.check('order', r.map(names).join(' / '), code)) ctx.advance(); else s.job.rank = [];
+        if (!k.startsWith('bead-')) return false;
+        const i = Number(k.slice(5)), want = q.targets[s.step === 'drop' ? 0 : 1], at = q.beads[i].rest;
+        s.job.last = i;
+        if (ctx.check(s.step, q.beads[i].name, at === want ? null : at < want ? 'E_DROP_UP' : 'E_DROP_DOWN')) { s.job.placed = [...(s.job.placed || []), i]; s.job.last = null; ctx.advance(); }
         return true;
       },
-      good(s, q) {
-        const got = s.job.rank || [], bad = got.findIndex((x, i) => x !== q.order[i]);
-        return bad >= 0 ? 'back' : got.length < 5 ? 'item-' + q.order[got.length] : 'send';
-      }
+      good: (s, q) => 'bead-' + q.beads.findIndex(b => b.rest === q.targets[s.step === 'drop' ? 0 : 1])
     },
     // MEB masası: soru görseli yalnız sınıf girişiyle açılır; açılamazsa soru sayılmadan geçilir.
     meb: {
@@ -189,12 +189,12 @@
       good: (s, q) => window.SINK_IMAGE_READY && !window.SINK_IMAGE_READY(q) ? 'skip' : 'meb-' + q.answer
     }
   };
-  const repairs = { E_TOOL_FIT: 'tvessel', E_TOOL_SMALL: 'tvessel', E_TOOL_COVER: 'twater', E_TOOL_OVER: 'twater', E_TOOL_DIP: 'tdip', E_TOOL_READ: 'tread',
+  const repairs = { E_TOOL_FIT: 'tvessel', E_TOOL_SMALL: 'tvessel', E_TOOL_COVER: 'twater', E_TOOL_OVER: 'twater', E_TOOL_DIP: 'tpush', E_TOOL_ROD: 'tpush', E_TOOL_READ: 'tread',
     E_AUDIT_ROW: 'arow', E_AUDIT_CELL: 'acell', E_AUDIT_FIX: 'afix', E_INVERSE: 'build', E_TABLE_ROW: 'build', E_LOAD: 'build',
     E_EQUAL_VOL: 'fill', E_LINE: 'fill', E_EQ_FLIP: 'erank', E_EQ_ORDER: 'erank', E_AMOUNT: 'edouble',
-    E_BATH_FIRST: 'bath', E_BATH_SECOND: 'bath', E_BATH_THIRD: 'third', E_RANK_FLIP: 'order', E_RANK_BEAD: 'order', E_RANK: 'order', E_MEB: 'meb' };
+    E_BATH_FIRST: 'bath', E_BATH_SECOND: 'bath', E_BATH_THIRD: 'third', E_DROP_UP: 'drop', E_DROP_DOWN: 'drop', E_MEB: 'meb' };
   const own = {};
-  for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
-    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', bath: 'L16', third: 'L16', order: 'L17', meb: 'L23' }[step];
+  for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tpush: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
+    build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
   window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place };
 })();

@@ -61,7 +61,7 @@ try {
       'proof/proof': q => ['sample-' + (q.answer + 1) % 5],
       'tool/tvessel': q => ['vessel-' + (q.vessel + 1) % 3], 'audit/arow': q => ['row-' + (q.row + 1) % 4],
       'crane/build': q => ['add-10', 'lift'], 'equal/fill': () => ['fill-0', 'fill-1', 'fill-2', 'fill-2', 'weigh'],
-      'bath/bath': q => ['bath-' + (q.answer + 1) % 4, 'pour'], 'rank/order': q => [...[...q.order].reverse().map(i => 'item-' + i), 'send']
+      'bath/bath': q => ['bath-' + (q.answer + 1) % 4, 'pour'], 'tool/tpush': q => [q.result === 'float' ? 'push-read' : 'push-rod'], 'drop/drop': q => ['bead-' + q.beads.findIndex(b => b.rest !== q.targets[0])]
     };
     for (const [n, level] of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
       if (only.length && !only.includes(String(n))) continue;
@@ -76,7 +76,7 @@ try {
         if (q.kind === 'meb') await page.waitForTimeout(250);
         if (s.ti === 0 && !done.has(at)) {
           done.add(at); await page.waitForTimeout(1600); faults += await check(n + ' ' + at); await shot(n + '-' + s.step, 300);
-          if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); assert.ok((await state()).err, at + ' hata beklendi'); if (at === 'proof/proof') { await tap('hint'); await shot(n + '-ipucu', 1500); faults += await check('ipucu'); } continue; }
+          if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); assert.ok((await state()).err, at + ' hata beklendi'); if (at === 'proof/proof' || at === 'tool/tvessel') { await tap('hint'); await shot(n + '-ipucu', 1500); faults += await check('ipucu'); } continue; }
         }
         // testere parmakla sürüklenir
         if (at === 'cut/saw' && s.ti === 1 && !done.has('drag')) {
@@ -93,7 +93,7 @@ try {
           done.add('3d' + n); await page.waitForTimeout(1200);
           const k = +g.split('-')[1];
           // Etiketin hemen üstü, 3B nesnenin kendisidir.
-          const r = await page.locator('[data-ga-action="' + g + '"]').boundingBox(), p = [r.x + r.width / 2, r.y - (q.kind === 'sort' ? 50 : 70)];
+          const r = await page.locator('[data-ga-action="' + g + '"]').boundingBox(), p = [r.x + r.width / 2, r.y - (q.kind === 'sort' ? 50 : 55)];
           await page.touchscreen.tap(p[0], p[1]);
           if ((await state()).sel !== k) console.log(name, '3B dokunma seçmedi', g, p, await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 120), p)); continue;
         }
