@@ -1,7 +1,7 @@
 # Coğrafya Kâşifi (G06-05-10) — Level planı
 
-Hedef: **22 bölüm, 165 gerçekten farklı özgün görev + 15–20 MEB sorusu.** Bugün yazılmış ve oynanabilir: **12 bölüm, 88 görev**
-(29 yer seçme isteği + 59 iş görevi). Kalan 10 bölüm ve 77 görev **plandır, yazılmadı**.
+Hedef: **22 bölüm, 165 gerçekten farklı özgün görev + 15–20 MEB sorusu.** Bugün yazılmış ve oynanabilir: **12 bölüm, 92 görev**
+(29 yer seçme isteği + 63 iş görevi). Kalan 10 bölüm ve 77 görev **plandır, yazılmadı**.
 
 ## Kapsam (resmî program)
 Kaynak: TYMM Sosyal Bilgiler Dersi Öğretim Programı (2026), 6. sınıf “Evimiz Dünya”, s. 72–73; dosya `yerel/MEB-kaynak/` altındadır, depoda değildir.
@@ -32,7 +32,7 @@ Ustalık: bağımsız ve aktarma bölümlerinde en az 3 görev ilk denetimde ve 
 |---|---|---|---|---|---|---|---|
 | 5 | Yolu sen döşe | Köyler yol istiyor | Durakları sırayla seçip yolu/rayı döşe; yanlışta dik parçanın kesiti görünür | Vadi ve kıyı düzlüğü doğal geçittir | 5 | E_SLOPE→L2 | rehberli |
 | 6 | Yanlış harita | Eski haritada adlar karışmış | Ad kartlarını doğru yerlere taşı | Yedi yer şeklini ölçerek ayır | 6 | E_HEIGHT/E_SLOPE→L2, E_WATER→L1 | rehberli |
-| 7 | Gezginin defteri | Bir gezgin notlar bırakmış | Dört cümleden yanlış olanı ölçüp damgala | İddiayı kanıtla çürütme | 8 | E_FLOW→L8 ve yukarıdakiler | bağımsız |
+| 7 | Gezginin defteri | Bir gezgin notlar bırakmış | Dört cümleden yanlış olanı ölçüp damgala | İddiayı kanıtla çürütme | 12 | E_FLOW→L8 ve yukarıdakiler | bağımsız |
 | 8 | Akarsuyun izinde | Damla, balık, yaprak | Yerleri suyun sırasıyla seç | Akarsu yüksekten alçağa akar; delta, boğaz | 7 | E_FLOW→L8 | bağımsız |
 | 9 | Nüfus haritası | Yerleşmeler ve göç | Nüfus, hizmet ve göç kartlarını yerlere koy | Yoğun/seyrek nüfus nedenleri, göç yönü | 9 | E_POP→L9 | bağımsız |
 | 10 | Kanıtlı yerleşme | Yeni köyler | Köyü koy ve yalnız doğru kanıtları işaretle | Yer şekli–geçim ilişkisi, risk | 8 | E_EVIDENCE→L10 | bağımsız |
