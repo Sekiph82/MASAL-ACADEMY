@@ -1,13 +1,13 @@
 // Bölümler arası geçişte sızıntı ölçümü: görev → L01 → müze → sonraki, 10 tur.
-// `node qa/dongu.mjs eski` view3d.js’in HEAD’deki halini sunar (karşılaştırma için).
+// `node qa/dongu.mjs <commit>` view3d.js’in o commit’teki halini sunar (düzeltme öncesi: 861775d).
 import {chromium} from '@playwright/test';
 import {createServer} from 'node:http';
 import {readFileSync,existsSync} from 'node:fs';
 import {execSync} from 'node:child_process';
 import {resolve,extname,sep} from 'node:path';
-const base=resolve(import.meta.dirname,'..','game'),old=process.argv[2]==='eski';
+const base=resolve(import.meta.dirname,'..','game'),old=process.argv[2];
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.ogg':'audio/ogg','.webp':'image/webp'};
-const before=old?execSync('git show HEAD:games/grade-06/G06-02-01/game/view3d.js',{cwd:base}).toString().replace('textures:renderer.info.memory.textures,','textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,programs:renderer.info.programs?.length,'):null;
+const before=old?execSync('git show '+old+':games/grade-06/G06-02-01/game/view3d.js',{cwd:base}).toString().replace('textures:renderer.info.memory.textures,','textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,programs:renderer.info.programs?.length,'):null;
 const server=createServer((req,res)=>{
  const f=resolve(base,'.'+new URL(req.url,'http://x').pathname);
  if(!f.startsWith(base+sep)||!existsSync(f)||!mime[extname(f)]){res.writeHead(404);return res.end();}
