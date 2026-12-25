@@ -12,6 +12,7 @@
         if (!Object.hasOwn(table, key)) throw new Error(`Eksik çeviri: ${key}`);
         return table[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? `{${name}}`));
       }
+      t.has = (key) => Object.hasOwn(table, key);
       for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
       for (const el of document.querySelectorAll('[data-i18n-label]')) el.setAttribute('aria-label', t(el.dataset.i18nLabel));
       return t;

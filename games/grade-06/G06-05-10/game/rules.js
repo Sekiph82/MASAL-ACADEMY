@@ -36,8 +36,8 @@
     T('plato3', 0, 'plato', PLATO, 'suru'), T('plato4', 0, 'plato', PLATO, 'bugday'), T('vadi2', 0, 'vadi', VADI, 'yol'),
     T('t-plato1', 1, 'plato', PLATO, 'suru'), T('t-plato2', 1, 'plato', PLATO, 'bugday'), T('t-dag1', 1, 'dag', { yuk: ['yuksek'], egim: ['dik'], kar: [true] }, 'kayak'),
   ];
-  const J = window.GAME_JOBS, JOBS = Object.values(J).flat();
-  const BY = Object.fromEntries([...TASKS, ...JOBS].map((t) => [t.id, t]));
+  const J = window.GAME_JOBS, JOBS = Object.entries(J).filter(([k]) => k !== 'DEMO').flatMap(([, v]) => v), DEMOS = J.DEMO;
+  const BY = Object.fromEntries([...TASKS, ...JOBS, ...DEMOS].map((t) => [t.id, t]));
   const ALL = ['E_HEIGHT', 'E_SLOPE', 'E_WATER'];
   const jobLevel = (n, jobs, phase, maxHint, errors) => ({ id: ID + '-L' + String(n).padStart(2, '0'), phase, job: jobs[0].job, w: jobs[0].w, pick: jobs.map((j) => [j.id]), per: phase === 'guided' ? 0 : jobs.length - 2, maxHint, errors });
   const LEVELS = [
@@ -56,6 +56,9 @@
   ];
   const ERROR_TO_LEVEL = { E_HEIGHT: ID + '-L02', E_SLOPE: ID + '-L02', E_WATER: ID + '-L01', E_FLOW: ID + '-L08', E_POP: ID + '-L09', E_EVIDENCE: ID + '-L10', E_ADAPT: ID + '-L11', E_IMPACT: ID + '-L12' };
   const SITES = [['vadi', 'plato', 'ova', 'delta', 'koy', 'yamac', 'dag'], ['vadi', 'plato', 'delta', 'koy', 'yamac', 'dag']];
+  const demoOf = (job) => DEMOS.find((d) => d.job === job);
+  // Gezginin defteri: cümlenin anlattığı yerler; damgalamadan önce hepsi ölçülmüş olmalı.
+  const claimPins = (c) => (['higher', 'diff'].includes(c[0]) ? [c[1], c[2]] : [c[1]]);
   // free: bu sıradaki istekte ışıklar sönüktür; oyuncu Alaz'ı kendisi uçurup ışığı yakar.
   const isFree = (S) => S.step === 'fly' && !!LEVELS[S.li].free?.includes(S.qi);
   const INDEP = new Set(['independent', 'transfer']);
@@ -70,7 +73,7 @@
   const PATHS = new Set(['rota', 'akarsu']);
   const isToggle = (tok) => tok.startsWith('e.') || /^c\d$/.test(tok);
   const edge = (t, a, b) => t.ok.includes(a + '-' + b) || t.ok.includes(b + '-' + a);
-  const DEFTER_ERR = { d1: 'E_HEIGHT', d2: 'E_WATER', d3: 'E_SLOPE', d4: 'E_SLOPE', d5: 'E_FLOW', d6: 'E_SLOPE', d7: 'E_HEIGHT', d8: 'E_WATER' };
+  const defterErr = (t, c) => (t.id === 'd5' ? 'E_FLOW' : ['flat', 'steep'].includes(c[0]) ? 'E_SLOPE' : ['coast', 'wet'].includes(c[0]) ? 'E_WATER' : 'E_HEIGHT');
   const FORM_ERR = { vadi: 'E_SLOPE', plato: 'E_HEIGHT', ova: 'E_HEIGHT', delta: 'E_WATER', koy: 'E_WATER', yamac: 'E_SLOPE', dag: 'E_SLOPE' };
   const JOB_ERR = { nufus: 'E_POP', uyum: 'E_ADAPT', etki: 'E_IMPACT' };
   // Denetim: null ise doğru; değilse ilk yanlışın nedeni ve gösterileceği yer.
@@ -85,7 +88,7 @@
       for (let i = 0; i < Math.max(t.seq.length, path.length); i++) if (path[i] !== t.seq[i]) return { kind: 'order', n: i + 1, at: path[i] || path.at(-1), code: 'E_FLOW' };
       return null;
     }
-    if (t.job === 'defter') return on[0] === t.on[0] ? null : { kind: 'claim', tok: on[0], at: t.about[on[0]], code: DEFTER_ERR[t.id] };
+    if (t.job === 'defter') return on[0] === t.on[0] ? null : { kind: 'claim', tok: on[0], at: claimPins(t.claims[on[0]])[0], code: defterErr(t, t.claims[on[0]]) };
     const need = t.job === 'koyk' ? ['yer'] : Object.keys(t.put);
     for (const tok of need) if (!t.put[tok].includes(put[tok])) return { kind: 'put', tok, at: put[tok], code: t.job === 'onar' ? FORM_ERR[formOf(tok.slice(2))] : JOB_ERR[t.job] || 'E_HEIGHT' };
     for (const tok of Object.keys(put)) if (!t.put[tok]) return { kind: 'put', tok, at: put[tok], code: JOB_ERR[t.job] };
@@ -103,37 +106,40 @@
     if (t.job === 'rota') return [B(t.ends[0], t.build, [t.ends[0], ...ans.path, t.ends[1]])];
     if (t.job === 'akarsu') return [B(t.seq[0], 'akis', t.seq)];
     if (t.job === 'onar') return t.pins.map((p) => B(p, 'tabela'));
-    if (t.job === 'defter') return [B(t.about[t.on[0]], 'tabela')];
+    if (t.job === 'defter') return [B(claimPins(t.claims[t.on[0]])[0], 'tabela')];
     if (t.job === 'koyk') return [B(ans.put.yer, t.build)];
     if (t.job === 'nufus') return Object.entries(ans.put).map(([tok, p]) => B(p, POP[tok]));
     if (t.job === 'uyum') return Object.entries(ans.put).map(([tok, p]) => B(p, TOOL[tok]));
-    if (t.build === 'baraj') return [B(t.site, 'baraj', [ans.put['x.gol']])];
+    if (t.build === 'baraj') return [B(t.site, 'baraj', [ans.put['x.gol'], ans.put['x.azalan']])];
     if (t.build === 'karayolu') return [B('ova', 'karayolu', ['ova', 'gecit', 'vadi', 'vadi2', 'kuzey'])];
     if (t.build === 'yaylayolu') return [B(ans.put['x.yaz'], 'suru')];
     return [B(t.site || Object.values(ans.put)[0], t.build)];
   }
-  const focusOf = (t, ans) => t.job === 'rota' ? t.ends[1] : t.job === 'akarsu' ? t.seq.at(-1) : t.job === 'defter' ? t.about[t.on[0]] : t.job === 'onar' ? t.pins[0] : t.job === 'koyk' ? ans.put.yer : t.site || Object.values(ans.put)[0];
+  const focusOf = (t, ans) => t.job === 'rota' ? t.ends[1] : t.job === 'akarsu' ? t.seq.at(-1) : t.job === 'defter' ? claimPins(t.claims[t.on[0]])[0] : t.job === 'onar' ? t.pins[0] : t.job === 'koyk' ? ans.put.yer : t.site || Object.values(ans.put)[0];
   const shuffle = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; const j = r % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // İşe girerken: yer numaraları ve kart sırası karıştırılır (sıra ipucu vermez).
   function setTask(S) {
     const t = BY[S.q[S.qi]]; if (!t?.job) return;
-    const L = level(S), r = (Math.imul(S.salt + 31, 2654435761) + LEVELS.indexOf(L) * 977 + S.qi * 131 + S.plays[L.id] * 389) >>> 0;
-    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.held = null; S.why = null;
+    const L = level(S), r = (Math.imul(S.salt + 31, 2654435761) + LEVELS.indexOf(L) * 977 + S.qi * 131 + S.plays[L.id] * 389 + S.stats.wrong * 7919) >>> 0;
+    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
   }
-  function canPut(S, t) { if (!S.at) return false; if (PATHS.has(t.job)) return !S.ans.path.includes(S.at) && !t.ends?.includes(S.at); return !!S.held && S.ans.put[S.held] !== S.at; }
-  function canCheck(S, t) { const a = S.ans; return t.job === 'rota' ? true : t.job === 'akarsu' ? a.path.length > 0 : t.job === 'defter' ? a.on.length > 0 : t.job === 'onar' ? t.tok.every((k) => a.put[k]) : t.job === 'koyk' ? !!a.put.yer : Object.keys(a.put).length > 0; }
+  // Ölçmek ve kart koymak için Alaz'ın o yere gerçekten varması gerekir.
+  const arrived = (S) => !!S.at && S.there === S.at;
+  function canPut(S, t) { if (!arrived(S)) return false; if (PATHS.has(t.job)) return !S.ans.path.includes(S.at) && !t.ends?.includes(S.at); return !!S.held && S.ans.put[S.held] !== S.at; }
+  function canCheck(S, t) { const a = S.ans; return t.job === 'rota' ? true : t.job === 'akarsu' ? a.path.length > 0 : t.job === 'defter' ? a.on.length > 0 && claimPins(t.claims[a.on[0]]).every((p) => S.seen?.includes(p)) : t.job === 'onar' ? t.tok.every((k) => a.put[k]) : t.job === 'koyk' ? !!a.put.yer : Object.keys(a.put).length > 0; }
   function jobActions(S, t) {
     const a = S.toks.map((tok, i) => ({ id: 'tok-' + (i + 1), tok }));
     S.sites.forEach((s, i) => { if (s !== S.at) a.push({ id: 'fly-' + (i + 1), site: s }); });
     if (canPut(S, t)) a.push({ id: 'put' });
     if (S.ans.path.length) a.push({ id: 'undo' });
     if (canCheck(S, t)) a.push({ id: 'check' });
+    if (S.at) a.push({ id: 'arrive', idle: true }); // görünüm varışı bildirir; yinelemek zararsızdır
     return a;
   }
   // Çözüm yolunda sıradaki eylem (tanık ve testler için).
   function jobGood(S, t) {
-    const { put, on, path } = S.ans, tok = (k) => 'tok-' + (S.toks.indexOf(k) + 1), go = (place) => S.at === place ? 'put' : 'fly-' + (S.sites.indexOf(place) + 1);
-    if (t.job === 'defter') return on[0] === t.on[0] ? 'check' : tok(t.on[0]);
+    const { put, on, path } = S.ans, tok = (k) => 'tok-' + (S.toks.indexOf(k) + 1), go = (place) => S.at !== place ? 'fly-' + (S.sites.indexOf(place) + 1) : arrived(S) ? 'put' : 'arrive';
+    if (t.job === 'defter') { const p = claimPins(t.claims[t.on[0]]).find((x) => !S.seen?.includes(x)); if (p) return go(p) === 'put' ? 'arrive' : go(p); return on[0] === t.on[0] ? 'check' : tok(t.on[0]); }
     if (t.job === 'akarsu') { if (path.some((p, i) => p !== t.seq[i])) return 'undo'; return path.length < t.seq.length ? go(t.seq[path.length]) : 'check'; }
     if (t.job === 'rota') {
       const full = [t.ends[0], ...path]; if (full.some((p, i) => i && !edge(t, full[i - 1], p))) return 'undo';
@@ -167,7 +173,9 @@
     }
     if (id === 'undo') { a.path.pop(); return; }
     // check
-    const why = judge(t, a), ok = !why; S.stats.land++; S.held = null;
+    const why = judge(t, a), ok = !why; S.held = null;
+    if (S.demo) { S.why = why; S.err = null; S.landed = focusOf(t, a); S.step = 'landed'; S.built.push(...buildsOf(t, a).map((b) => ({ ...b, key: 'ornek' + b.key, demo: true }))); return; } // örnek puanlanmaz
+    S.stats.land++;
     emit(S, 'attempt', { levelId: L.id, taskId: ID + '-' + t.id, stepId: 'denetle', correct: ok, errorCode: ok ? null : why.code, hintLevel: S.hint, response: PATHS.has(t.job) ? a.path.join('>') : [...Object.entries(a.put).map(([k, v]) => k + '=' + v), ...a.on].join(',') });
     S.why = why; S.err = ok ? null : why.code; S.landed = ok ? focusOf(t, a) : why.at || S.at || S.sites[0]; S.step = 'landed';
     if (ok) {
@@ -177,14 +185,19 @@
       const old = rest.filter((b) => !b.job), job = [...rest.filter((b) => b.job), ...made]; S.built = [...old, ...job.slice(-6)]; // en çok altı iş yapısı görünür kalır
     } else { S.wrongs++; S.stats.wrong++; if (S.wrongs >= 2 && S.hint < L.maxHint) { S.hint++; S.helped = true; emit(S, 'hint_used', { levelId: L.id, taskId: ID + '-' + t.id, hintLevel: S.hint }); } }
   }
-  // Yanlıştan sonra yalnız yanlış parça geri alınır.
-  function jobRetry(S, t) {
-    const w = S.why, a = S.ans;
-    if (w.kind === 'seg') a.path = a.path.slice(0, Math.max(0, w.n - 1));
-    else if (w.kind === 'order') a.path = a.path.slice(0, w.n - 1);
-    else if (w.kind === 'claim') a.on = [];
-    else if (w.kind === 'ev') a.on = a.on.filter((x) => x !== w.tok);
-    else if (w.kind === 'put' && t.job !== 'onar') delete a.put[w.tok];
+  // Yanlıştan sonra aynı görev ezbere denenemez: bölümde yedek varsa başka bir görev gelir; yoksa yerler yeniden
+  // numaralanır ve kartlar geri alınır (yeniden ölçmek gerekir).
+  function jobRetry(S) {
+    const L = level(S), used = new Set([...S.q, ...(S.dropped || [])]), spare = L.pick.map((p) => p[0]).find((id) => !used.has(id));
+    if (spare) { (S.dropped ||= []).push(S.q[S.qi]); S.q[S.qi] = spare; }
+    setTask(S);
+  }
+  // Oynanmış örnek: her dokunuş bir adım gösterir; sonunda bölümün başına dönülür.
+  function demoStep(S) {
+    if (S.step === 'landed') { const keep = S.demoQ; S.demo = false; S.q = keep; S.qi = 0; S.built = S.built.filter((b) => !b.demo); setTask(S); S.step = 'intro'; S.demoSeen = true; S.caption = null; return; }
+    const t = cur(S), id = jobGood(S, t); if (id === 'arrive') return;
+    S.caption = { id, tok: id.startsWith('tok-') ? S.toks[Number(id.slice(4)) - 1] : S.held, at: id.startsWith('fly-') ? S.sites[Number(id.slice(4)) - 1] : S.at };
+    if (id.startsWith('fly-')) S.at = S.sites[Number(id.slice(4)) - 1]; else jobApply(S, id, t, level(S));
   }
 
   // Oyuncu kendi sütunlarını seed'e bağlı sırayla görür; ad ve sıra ipucu vermez.
@@ -197,7 +210,7 @@
     return (L.spare || []).map((q) => BY[q]).filter((x) => !asked.has(x.site) && !done.has(S.sites.find((p) => formOf(p) === x.site))).sort((a, b) => near(b.site) - near(a.site))[0];
   }
   function openLevel(S, li) {
-    S.li = li; S.qi = 0; S.wrongs = 0; S.hint = 0; S.at = null; S.err = null; S.landed = null; S.done = false;
+    S.li = li; S.qi = 0; S.wrongs = 0; S.demo = false; S.dropped = []; S.built = S.built.filter((b) => !b.demo); S.hint = 0; S.at = null; S.err = null; S.landed = null; S.done = false;
     const L = LEVELS[li], n = (S.plays[L.id] = (S.plays[L.id] || 0) + 1) - 1;
     // bağımsız iş bölümlerinde iki görev yedekte kalır: yeniden oynayışta önce görülmemiş görevler gelir
     const pick = L.per ? Array.from({ length: L.per }, (_, k) => L.pick[(n * 2 + k) % L.pick.length]) : L.pick;
@@ -215,7 +228,8 @@
   const IDLE = { id: 'listen', idle: true };
   function actions(S) {
     if (S.done) return [];
-    if (S.step === 'intro') return [{ id: 'start' }, IDLE];
+    if (S.demo) { const flying = S.at && !arrived(S) && S.step === 'fly'; return [flying ? { id: 'arrive', idle: true } : { id: 'demo-next' }, IDLE]; }
+    if (S.step === 'intro') return level(S).job ? [{ id: 'start' }, { id: 'demo' }, IDLE] : [{ id: 'start' }, IDLE];
     if (S.step === 'landed') return [{ id: 'next' }, IDLE];
     const t = cur(S);
     const a = t.job ? jobActions(S, t) : S.sites.map((s, i) => ({ id: 'fly-' + (i + 1), site: s })).filter((x) => x.site !== S.at);
@@ -231,6 +245,9 @@
     const id = a.id, L = level(S), t = cur(S); S.events = [];
     if (id === 'start') { S.step = 'fly'; return; }
     if (id === 'listen') return;
+    if (id === 'demo') { S.demo = true; S.demoQ = S.q; S.q = [demoOf(L.job).id]; S.qi = 0; setTask(S); S.step = 'fly'; S.caption = null; return; }
+    if (id === 'demo-next') return demoStep(S);
+    if (id === 'arrive') { if (S.at) { S.there = S.at; if (!S.seen.includes(S.at)) S.seen.push(S.at); } return; }
     if (id === 'hint') { S.hint++; S.helped = true; emit(S, 'hint_used', { levelId: L.id, taskId: ID + '-' + t.id, hintLevel: S.hint }); return; }
     if (id.startsWith('fly-')) { S.at = siteOf(S, id); if (!S.lit.includes(S.at)) S.lit.push(S.at); S.err = null; return; }
     if (t.job && (id === 'put' || id === 'undo' || id === 'check' || id.startsWith('tok-'))) return jobApply(S, id, t, L);
@@ -249,7 +266,7 @@
       return;
     }
     if (id === 'next') {
-      if (S.err) { if (t.job) jobRetry(S, t); S.step = 'fly'; S.at = null; S.landed = null; S.why = null; return; }
+      if (S.err) { if (t.job) jobRetry(S); S.step = 'fly'; S.at = null; S.landed = null; S.why = null; return; }
       S.qi++; S.wrongs = 0; S.hint = 0; S.at = null; S.landed = null; S.err = null; S.lit = []; S.why = null; S.step = 'fly';
       if (S.qi < S.q.length) { setTask(S); return; }
       const total = S.q.length, ind = INDEP.has(L.phase) ? S.clean.length : 0;
@@ -264,7 +281,7 @@
     }
   }
   const goodActions = (S) => {
-    if (S.done) return new Set(); if (S.step === 'intro') return new Set(['start']); if (S.step === 'landed') return new Set(['next']);
+    if (S.done) return new Set(); if (S.demo) return new Set([S.at && !arrived(S) && S.step === 'fly' ? 'arrive' : 'demo-next']); if (S.step === 'intro') return new Set(['start']); if (S.step === 'landed') return new Set(['next']);
     const t = cur(S); if (t.job) return new Set([jobGood(S, t)]); return new Set([S.at && formOf(S.at) === t.site ? 'confirm-land' : 'fly-' + (S.sites.findIndex((p) => formOf(p) === t.site) + 1)]);
   };
   function tags(S, a) {
@@ -284,7 +301,7 @@
     return false;
   }
   window.GAME_RULES = {
-    upgrade, judge, edge, JOBS, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
+    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
     status: (S) => S.done ? 'won' : 'playing', phase: (S) => 'unit-' + (S.li + 1), step: (S) => ({ kind: S.step }),
     structureWitness: () => ({ version: 1, fill: 'none', routes: [1, 2, 3].map((seed) => ({ seed, actions: witness(seed) })) }),
   };

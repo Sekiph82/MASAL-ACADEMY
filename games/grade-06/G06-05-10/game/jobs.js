@@ -29,12 +29,18 @@
     M('o6', 1, 'dag yamac plato delta vadi', 'yamac plato dag vadi delta'),
   ];
 
-  // 7 · Gezginin defteri: dört cümleden biri yanlıştır; ölçerek bul ve damgala.
-  // about: her cümlenin anlattığı yer (yanlış damgada Alaz oraya bakar)
-  const D = (id, w, p, bad, about) => J(id, 'defter', w, p, { tok: words('c1 c2 c3 c4'), on: [bad], about: Object.fromEntries(words(about).map((x, i) => ['c' + (i + 1), x])) });
+  // 7 · Gezginin defteri: dört cümleden biri yanlıştır ve yalnız ölçerek anlaşılır. Her cümle [tür, yer, yer|sayı, sayı]:
+  // higher a b (a, b'den yüksek) · diff a b v (fark v m'den çok) · over a v · flat a · steep a · coast a (deniz kıyısı) · wet a (akarsu yanı)
+  const D = (id, w, p, bad, claims) => J(id, 'defter', w, p, { tok: claims.split(';').map((_, i) => 'c' + (i + 1)), on: [bad], claims: Object.fromEntries(claims.split(';').map((c, i) => ['c' + (i + 1), words(c.trim())])) });
   const DEFTER = [
-    D('d1', 0, 'ova plato vadi', 'c4', 'plato ova vadi plato'), D('d2', 0, 'delta koy ova2', 'c2', 'delta koy ova2 koy'), D('d3', 0, 'yamac dag ova', 'c1', 'yamac ova dag yamac'), D('d4', 0, 'plato plato2 dag', 'c3', 'plato plato2 dag dag'),
-    D('d5', 0, 'vadi vadi2 ova', 'c2', 'vadi vadi2 ova vadi2'), D('d6', 1, 'delta koy vadi dag', 'c4', 'delta koy vadi dag'), D('d7', 1, 'plato delta yamac', 'c1', 'plato delta yamac plato'), D('d8', 1, 'vadi koy yamac', 'c3', 'koy yamac vadi vadi'),
+    D('d1', 0, 'ova plato vadi dag', 'c4', 'higher plato vadi; flat ova; over dag 2000; over vadi 1000'),
+    D('d2', 0, 'delta koy ova2 plato2', 'c2', 'coast koy; higher delta ova2; flat plato2; over plato2 1000'),
+    D('d3', 0, 'yamac ova dag sirtk', 'c3', 'steep yamac; flat ova; higher sirtk yamac; over dag 2500'),
+    D('d4', 0, 'plato plato2 dsirt ova2', 'c2', 'flat plato2; diff plato plato2 300; higher dsirt plato; flat ova2'),
+    D('d5', 0, 'vadi vadi2 bvadi2 ova', 'c2', 'higher vadi2 vadi; higher bvadi2 vadi; wet vadi2; higher vadi ova'),
+    D('d6', 1, 'delta koy vadi dag', 'c3', 'over dag 2000; flat delta; coast vadi; higher vadi koy'),
+    D('d7', 1, 'plato ic yamac kiyib', 'c1', 'higher ic yamac; flat plato; coast kiyib; over plato 1000'),
+    D('d8', 1, 'kiyid ddag bdag agiz', 'c4', 'steep ddag; higher bdag ddag; coast kiyid; flat agiz'),
   ];
 
   // 8 · Akarsuyun izinde: yerleri suyun sırasıyla seç.
@@ -101,5 +107,16 @@
     E('e7', 1, 'vadi ic delta plato koy', { 'x.gol': 'ic', 'x.azalan': 'delta' }, 'baraj', 'vadi'),
     E('e8', 0, 'ova kuzey vadi gecit dsirt', { 'x.ulasim': 'ova kuzey', 'x.ulasim2': 'ova kuzey' }, 'karayolu', 'vadi'),
   ];
-  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI };
+  // Oynanmış örnekler: her işin başında Ela'nın adım adım gösterdiği, puanlanmayan ayrı görev.
+  const DEMO = [
+    R('xrota', 0, 'vadi2 ova', 'vadi2 ova vadi dsirt', 'vadi-vadi2 ova-vadi', 'karayolu'),
+    M('xonar', 0, 'vadi dag', 'dag vadi'),
+    D('xdefter', 0, 'ova plato', 'c1', 'higher ova plato; flat ova'),
+    A('xakarsu', 0, 'vadi ova2 dsirt', 'vadi ova2'),
+    N('xnufus', 0, 'ova2 dsirt', { 'p.buyuk': 'ova2', 'p.kucuk': 'dsirt' }),
+    K('xkoyk', 0, 'ova dag yamac', 'ova', 'e.duz e.dik', 'e.duz', 'kasaba'),
+    U('xuyum', 0, 'birlesim dsirt ova2', 't.kopru t.taraca', { 't.kopru': 'birlesim' }),
+    E('xetki', 0, 'plato2 dsirt ova2', { 'x.yaz': 'plato2' }, 'yaylayolu'),
+  ];
+  window.GAME_JOBS = { ROTA, ONAR, DEFTER, AKARSU, NUFUS, KOYK, UYUM, ETKI, DEMO };
 })();

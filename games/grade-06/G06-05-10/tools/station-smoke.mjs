@@ -28,7 +28,7 @@ try {
   // sayfadan çıkarken oyunun kendi kaydı eskisinin üstüne yazılmasın diye dönüştürme açılışta yapılır
   await p.reload(); await ready(); await p.waitForTimeout(1500);
   console.log('eski kayıt', key, JSON.stringify(await p.evaluate(() => { const S = __GA__.state(); return { li: S.li, step: S.step, unlocked: S.unlocked, built: S.built.length, mastered: Object.keys(S.mastered).length, note: document.body.innerText.includes('Yeni bölümler'), card: document.getElementById('card').innerText.slice(0, 60) }; })));
-  await p.screenshot({ path: process.argv[2] + '/eski-kayit.png' });
-  await p.click('#map-btn'); await p.waitForTimeout(500); await p.screenshot({ path: process.argv[2] + '/bolumler.png' });
+  await p.screenshot({ path: (process.argv[2] || "qa/station") + '/eski-kayit.png' });
+  await p.click('#map-btn'); await p.waitForTimeout(500); await p.screenshot({ path: (process.argv[2] || "qa/station") + '/bolumler.png' });
   console.log('hata', errors.length, errors.slice(0, 5).join('\n'));
 } finally { await b.close(); srv.close(); }

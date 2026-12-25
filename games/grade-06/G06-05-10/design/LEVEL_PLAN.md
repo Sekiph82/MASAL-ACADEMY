@@ -40,29 +40,36 @@ Bu 12 bölümde sekiz yeni iş ve ilk iş (“uygun yere kon”) vardır: **doku
 
 ## Yazılmamış bölümler (plan)
 
-| L | Ad | Hikâye | Dünyadaki iş | Bilmesi gereken | Görev | Hata kodu → onarım | Aşama |
-|---|---|---|---|---|---|---|---|
-| 13 | Kesit ustası | Haritacının yan görünüş çizimleri kaldı | Çizime uyan uçuş hattını haritada çiz ve uç | Kesit okuma (zenginleştirme) | 8 | E_SECTION→L13 | rehberli |
-| 14 | Kervan | Ürün bekleyen pazarlar | Ürünü yetiştiği yerden al, gerek duyan yere götür | Yer şekli–ekonomik faaliyet | 8 | E_PRODUCT→L10 | azalan yardım |
-| 15 | Mevsim göçü | Sürü sahipleri yazın ve kışın yer değiştirir | Sürüyü mevsime göre yaylaya/kışlağa götür, yolunu seç | Yaylacılık, mevsimlik göç | 7 | E_POP→L9 | bağımsız |
-| 16 | İki aday | Her iki yerin de bir kusuru var | İki yeri ölç, birini seç, vazgeçtiğin yararı işaretle | Yarar–sakınca dengesi | 8 | E_EVIDENCE→L10 | bağımsız |
-| 17 | Kanıt fotoğrafı | Müze sergisi | İstenen kanıtı gösteren yönden fotoğraf çek | Yer şeklinin görünen belirtileri | 8 | E_HEIGHT/E_WATER→L2/L1 | bağımsız |
-| 18 | Kalabalık neden burada? | Nüfus haritasında lekeler | Lekeyi açıklayan nedeni dünyada bul, bayrak dik | Nüfus dağılışının nedenleri | 8 | E_POP→L9 | bağımsız |
-| 19 | Eski ve yeni | Aynı yerin iki zamanı | Değişen yerleri bul; değişimi yapan yapıyı yerleştir | İnsanın çevreyi değiştirmesi | 8 | E_IMPACT→L12 | aktarma |
-| 20 | Bölge planı | Bir bölgenin çok isteği var | Bütün yapıları çakışmadan yerleştir; yol ağını kur | Çatışan gereksinimler | 8 | ilgili kodlar | aktarma |
-| 21 | Güney’den Kuzey’e sefer | Büyük yolculuk | Karışık işler zinciri: yol, köy, etki | Hepsi, yeni bağlam | 8 | ilgili kodlar | aktarma |
-| 22 | Kâşif sınavı | Harita Kurumu sınavı | İpucusuz karışık görevler; sonunda gerekçe seçimi | Hepsi | 6 | tekrar eşlemesi | sınav |
+Kural: bu bölümlerin **hiçbirinde “kartı noktaya koy” yoktur**. Cevap Alaz’ın uçtuğu yol, ölçtüğü yer, indiği an ya da çektiği fotoğraftır.
+13–19 bilinen iki bölgede, 20–22 **yeni bir üçüncü arazide** (göl havzası, iki sıradağ, çöküntü ovası; görülmemiş yerleşim düzeni) oynanır.
+
+| L | Ad | Dünyadaki iş (cevap) | Bilmesi gereken | Görev | Aşama |
+|---|---|---|---|---|---|
+| 13 | Kesit ustası | Verilen yan görünüşü veren hattı uçarak çiz: iki ucu seç, Alaz hat boyunca uçsun, çizim uçtukça oluşsun | Kesitten yer şekli okuma (zenginleştirme) | 8 | rehberli |
+| 14 | Kervan | Ürünü yetiştiği yerden al, gerek duyulan pazara **uçurarak** götür; dik ve sulak parçada yük düşer | Yer şekli – üretim – ulaşım | 8 | azalan yardım |
+| 15 | Sürünün yolu (hava 1) | Mevsime göre sürüyü önden uçarak yaylaya ya da kışlağa sür; yolda kar ve otu ölç | Hava koşulları yaşamı ve geçici yerleşmeyi etkiler; yaylacılık | 8 | bağımsız |
+| 16 | Bulutun yanı (hava 2) | Dağ sırasının iki yanında uçup yağışı, otu, ormanı ölç; istenen geçim için doğru yamaca in | Yağışın bol ya da az olması tarımı ve nüfusu etkiler (iklim tipi adı yok) | 8 | bağımsız |
+| 17 | Kışa dayanan köy (hava 3) | Yüksekliğe göre soğuğu ve karı ölç; kış–yaz ölçüsünü karşılaştırıp yerleşme yerini işaretleyerek in | Çok soğuk ve karlı yerde nüfus seyrek, ılıman alçak yerde yoğun | 7 | bağımsız |
+| 18 | Kanıt fotoğrafı | İstenen kanıtı (delta yelpazesi, vadi tabanı, plato kenarı) gösteren **açıdan ve yükseklikten** fotoğraf çek | Yer şeklinin görünen belirtileri | 8 | bağımsız |
+| 19 | Işıkların nedeni | Gece haritasında ışıklar; nedenine (akarsu, düzlük, liman, geçit) uçarak ışık zincirini baştan sona izle | Nüfus dağılışının ve göçün nedenleri | 8 | bağımsız |
+| 20 | Eski ve yeni | Yeni arazide iki zaman arasında uçup değişen yerleri bul; değişimi yapan hattı uçarak çiz | İnsanın çevreyi değiştirmesi ve sonucu | 8 | aktarma |
+| 21 | Büyük sefer | Yeni arazide zincir: yolu uç, sürüyü götür, fotoğrafla kanıtla | Hepsi, yeni bağlam | 8 | aktarma |
+| 22 | Kâşif sınavı | İpucusuz karışık uçuş ve ölçüm görevleri; sonunda gerekçe seçimi | Hepsi | 6 | sınav |
 
 Toplam: 88 yazılmış + 77 planlanan = **165** özgün görev.
+Eski plandaki “İki aday” (yarar–sakınca) 14 ve 17’nin görevlerine, “Bölge planı” 21’e katıldı (aynı işi yineliyorlardı).
+İklim tipleri öğretilmez; yalnız hava koşullarının yaşama ve nüfusa etkisi işlenir (G06-05-09 henüz yapılmadığı için; SB.6.2.2 iklim ve yer şekillerini birlikte sayar).
 
 ## Rastgele dokunmaya karşı
 Yol ve sıra işlerinde birden çok durak art arda doğru olmalı; kart işlerinde bütün kartlar birlikte doğru olmalı; kanıt işlerinde hem yer hem işaretler.
-Yer numaraları ve kart sırası her oynanışta karışır. Yanlıştan sonra görev yine bitirilebilir ama ustalık sayılmaz.
+Kart koymak ve defter damgası için Alaz’ın o yere gerçekten varması gerekir. Yanlış denetimden sonra bölümde yedek varsa **başka görev** gelir;
+rehberli bölümlerde (5–6) yerler yeniden numaralanır, kartlar geri alınır ve yeniden ölçmek gerekir. Yanlışın nedeni ölçüyle anlatılır, çözüm söylenmez.
+Harita her görevde döner; düğme yerleri ezberlenemez.
 
 ## Bilinen sınırlar (yazılmış bölümler için)
-- Yanlıştan sonra aynı görev yeniden denenir; iş bölümlerinde o anda ek (farklı) görev sorulmaz, farklı görevler bölüm yeniden açılınca gelir.
-- 7–12. bölümlerde her oynayışta iki görev yedekte kalır; yeniden açılınca önce onlar gelir. Görevlerin yerleri sabittir, numaralar karışır.
-- Dört cümleli defter görevinde ilk denemede tesadüfen doğru olasılığı 1/4’tür; ustalık sekiz görevin altısını ister.
+- 5–6. bölümlerde yedek görev yoktur; yanlıştan sonra aynı görev yeni numaralarla sorulur.
+- 5–12. bölümlerin cevabı hâlâ çoğunlukla “doğru yeri seç”tir: uçuş varmak, ölçmek ve yolu görmek için gerekir, serbest sürüş cevap değildir.
+- 7. bölümde dört cümleden birini tesadüfen bulma olasılığı 1/4’tür ve dört yer ölçülse de sürer; ustalık sekiz görevin altısını ister.
 - Arazi iki kurgu bölgedir; Türkiye haritası değildir.
-- Açıklamayı çocuğun kendi sözleriyle üretmesi (yazı/söz) istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
+- Açıklamayı çocuğun kendi sözleriyle üretmesi istenmiyor; G7 için öğretmen/ebeveyn değerlendirmeli bir ürün görevi eksik.
 - Öğretmen incelemesi ve öğrenci denemesi yapılmadı.

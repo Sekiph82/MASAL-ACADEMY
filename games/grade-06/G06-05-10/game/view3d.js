@@ -1,5 +1,5 @@
 // Uçuş, kamera ve çizim. Uçuş duygusu Aerie'den (kanat, hava izi, ışık, rüzgâr sesi); arazi üstünde serbest uçuş bu oyun için yazıldı.
-import { AdditiveBlending, CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3, WebGLRenderer, NoToneMapping } from 'three';
+import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, CanvasTexture, CylinderGeometry, DoubleSide, Group, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3, WebGLRenderer, NoToneMapping } from 'three';
 import { Builder, damp, flapStep, foliage, materials, postProcess, windAudio, wingAir } from './aerie/aerie-core.js';
 import { createBird } from './bird.js';
 import { createBuilds } from './build.js';
@@ -9,7 +9,7 @@ const cl = (x, a = 0, b = 1) => max(a, min(b, x)), mix = (a, b, t) => a + (b - a
 const L = window.GAME_LAND, F = window.GAME_LAND.formOf;
 
 const mark = (n) => performance.mark('kasif-' + n), rest = () => new Promise((r) => setTimeout(r, 0));
-export async function createView(canvas, { onReach = () => {}, onFeather = () => {}, onFrame = () => {}, onTier = () => {}, reduced = false, fast = false, tier: wanted = 'auto' }) {
+export async function createView(canvas, { onReach = () => {}, onArrive = () => {}, onFeather = () => {}, onFrame = () => {}, onTier = () => {}, reduced = false, fast = false, tier: wanted = 'auto' }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = NoToneMapping; renderer.autoClear = true;
   const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : ''), soft = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
   let tier = wanted === 'auto' ? (soft ? 0 : 2) : wanted === 'light' ? 0 : 2, scale = 1, auto = wanted === 'auto';
@@ -34,13 +34,58 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   const fb = new Builder(); fb.grid(6, 12, (u, t) => { const y = u * 2 - 1, w = 0.42 * Math.pow(min(1, (1 - t) * 3), 0.5) * sin(PI * min(1, t * 0.8 + 0.14)); return [V(y * w, (t - 0.5) * 3.2, 0.25 * sin(t * 3) + 0.15 * abs(y)), [1.25, 0.86 + 0.2 * t, 0.36 + 0.3 * t], u, t]; }); fb.rod([0, -2.2, -0.05], [0, 0.6, 0.2], 0.05, [1.3, 1.1, 0.7], 5, 0.02);
   const fGeo = fb.geometry(); let gold = [];
 
+  // ---- işler (5.–12. bölüm): kısa sekme uçuşu, arazide yol izi, çerçeveli bakış
+  const trailMat = new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, vertexShader: 'attribute vec3 tint;varying vec3 C;void main(){C=tint;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 C;void main(){gl_FragColor=vec4(C,.92);}' });
+  const trailGroup = new Group(); let hop = null, frameBox = null, trailKey = '', later = null;
+  // pts: {x,z,h,steep,water}; renk: dik yer kırmızı, su mavi
+  function ribbonMesh(pts, base, warn = true) {
+    const n = pts.length, p = [], c = [], idx = [];
+    for (let i = 0; i < n; i++) { const a = pts[max(0, i - 1)], b = pts[min(n - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, m = hypot(dx, dz) || 1, q = pts[i], w = 3.2, y = max(0, land.y(q.x, q.z)) + 2.2, col = warn && q.steep > 20 ? [0.95, 0.16, 0.06] : warn && q.water ? [0.55, 0.86, 0.95] : base;
+      p.push(q.x - dz / m * w, y, q.z + dx / m * w, q.x + dz / m * w, y, q.z - dx / m * w); c.push(...col, ...col); if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); } }
+    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('tint', new Float32BufferAttribute(c, 3)); g.setIndex(idx); const o = new Mesh(g, trailMat); o.renderOrder = 40; o.frustumCulled = false; return o;
+  }
+  function clearTrail() { for (const o of trailGroup.children.slice()) { trailGroup.remove(o); o.geometry.dispose(); } trailKey = ''; }
+  const segment = (q, a, b) => (R().edge(q, a, b) ? L.route(W, a, b) : L.straight(W, a, b));
+  const R = () => window.GAME_RULES;
+  function drawTrail(S, q) {
+    const path = q.job === 'rota' ? [q.ends[0], ...S.ans.path] : q.job === 'akarsu' ? S.ans.path : [];
+    const next = q.job === 'rota' && S.step === 'fly' && S.at && !q.ends.includes(S.at) && !S.ans.path.includes(S.at) ? [path.at(-1), S.at] : null;
+    const done = q.job === 'rota' && S.step === 'landed' ? [...path, q.ends[1]] : path, key = [W, q.id, done, next, S.step].join();
+    if (key === trailKey) return; clearTrail(); trailKey = key;
+    for (let i = 1; i < done.length; i++) trailGroup.add(ribbonMesh(q.job === 'rota' ? segment(q, done[i - 1], done[i]) : L.straight(W, done[i - 1], done[i]), q.job === 'rota' ? [0.98, 0.84, 0.42] : [0.3, 0.72, 0.92], q.job === 'rota'));
+    if (next) { const o = ribbonMesh(segment(q, ...next), [1, 0.95, 0.75]); o.userData.grow = true; trailGroup.add(o); }
+  }
+  // Sekme: bulunduğu yerden hedefe 1,2–3 sn'de; yolda araziyi izler.
+  function startHop(S, q) {
+    const s = S.at, m = marks.find((x) => x.s === s); let pts = [[pos.x, pos.z]];
+    if (q.job === 'rota' && !q.ends.includes(s) && !S.ans.path.includes(s)) pts.push(...segment(q, S.ans.path.at(-1) || q.ends[0], s).map((p) => [p.x, p.z])); else pts.push([m.x, m.z]);
+    const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    site = s; mode = 'hop'; hop = { pts, len, k: 0, T: reduced ? 0.4 : cl(len.at(-1) / 210, 1.2, 3) };
+  }
+  function hopStep(dt) {
+    hop.k = min(1, hop.k + dt / hop.T); const { pts, len } = hop, d = ease(hop.k) * len.at(-1); let i = 1; while (i < len.length - 1 && len[i] < d) i++;
+    const t = len[i] > len[i - 1] ? (d - len[i - 1]) / (len[i] - len[i - 1]) : 1, x = mix(pts[i - 1][0], pts[i][0], t), z = mix(pts[i - 1][1], pts[i][1], t);
+    const dx = x - pos.x, dz = z - pos.z; if (hypot(dx, dz) > 0.05) { const want = atan2(-dx, -dz), turn = wrap(want - vel.yaw); vel.yaw += turn * min(1, dt * 7); f.bank = damp(f.bank, cl(turn * 1.6, -1, 1), 5, dt); }
+    pos.x = x; pos.z = z; pos.y = damp(pos.y, max(0, land.y(x, z), land.y(x - sin(vel.yaw) * 22, z - cos(vel.yaw) * 22)) + 24, 5, dt); vel.speed = 48; vel.turn = 0; vel.climb = 0;
+    f.tilt = damp(f.tilt, 0, 4, dt); f.rush = damp(f.rush, 0.6, 3, dt); f.land = damp(f.land, 0, 3, dt); flapStep(f, dt, { flap: hop.k < 0.4 }, 0, 0.5, 0);
+    hero.position.copy(pos); hero.rotation.set(f.tilt * 0.42, vel.yaw, f.bank * 0.8, 'YXZ');
+    for (const o of trailGroup.children) if (o.userData.grow) o.geometry.setDrawRange(0, Math.floor(o.geometry.index.count / 6 * cl(hop.k * 1.08)) * 6);
+    if (hop.k >= 1) { mode = 'goto'; hop = null; onArrive(site); }
+  }
+  // Yerleri hepsiyle gösteren bakış: denizden içeri, tepeden.
+  function framing(places, tight = false) {
+    const pts = places.map((p) => (Array.isArray(p) ? p : L.at(W, p))), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const r = max(tight ? 55 : 90, hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) / 2), D = min(560, r * 1.55 + 25), sea = L.WORLDS[W].seaSide;
+    const y0 = max(0, land.y(cx, cz)); let top = y0; for (const [x, z] of pts) top = max(top, land.y(x, z));
+    return { at: V(cx, y0 * 0.5 + top * 0.3, cz + sea * D * 0.08), from: V(cx + D * 0.12, top + D * 0.82, cz + sea * D * 0.92), bird: [cx, cz + sea * D * 0.25] };
+  }
   function free(o) { o.traverse((q) => q.geometry?.dispose()); }
   async function setWorld(w, sites, start = true) {
     const l = await getLand(w); if (disposed) return; W = w; land = l;
     if (stage) { scene.remove(stage); ground.dispose(); trees.dispose(); live.forEach((b) => b.dispose()); live = []; trees = null; }
     lib.u.season.value = L.WORLDS[w].season; stage = new Group(); scene.add(stage); ground = createGround(l, lib, tier); stage.add(ground.group); mark('zemin'); await rest(); if (W !== w) return;
     const S = L.WORLDS[w].sites; trees = createTrees(l, makeTrees, tier, Object.entries(S).map(([k, [x, z]]) => [x, z, { ova: 60, delta: 56, plato: 52, yamac: 58, dag: 40, koy: 34, vadi: 34 }[F(k)]])); stage.add(trees.group); mark('orman');
-    markGroup = null; placeMarks(sites); const st = L.WORLDS[w].start;
+    markGroup = null; clearTrail(); stage.add(trailGroup); placeMarks(sites); const st = L.WORLDS[w].start;
     if (start) { pos.set(st.x, st.y, st.z); vel.yaw = st.yaw; vel.turn = 0; camSnap = true; }
   }
   function placeMarks(sites) {
@@ -55,18 +100,41 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   const buildKey = (b) => b.key || b.site, buildSig = (b) => [buildKey(b), b.build, b.data?.join('>')].join('~');
   function addBuild(item, instant) { const b = builds.make(item.build, W, land, item.site, item.data); b.k = instant ? 1 : 0; b.sig = buildSig(item); b.at0 = f.time + 0.5; b.group.scale.y = instant ? 1 : 0.001; stage.add(b.group); live.push(b); plotsRefresh(); }
 
-  let job = false, last = { w: -1, step: '', at: null, built: '' };
+  let job = false, taskKey = '', last = { w: -1, step: '', at: null, built: '' };
   async function sync(S, instant = false, hidden = () => false) {
-    instant ||= fast; job = !!window.GAME_RULES.cur(S)?.job; // işlerde sonuç daha geniş açıdan izlenir
+    instant ||= fast; last.step = S.step; job = !!window.GAME_RULES.cur(S)?.job; // işlerde sonuç daha geniş açıdan izlenir
     const key = S.sites.join();
     if (S.w !== W) { last.sites = key; busy = setWorld(S.w, S.sites); await busy; busy = null; last.built = ''; if (S.w !== W) return; instant = true; }
     if (last.sites !== key) { last.sites = key; placeMarks(S.sites); }
     const mine = S.built.filter((b) => b.w === W), keep = new Map(mine.map((b) => [buildSig(b), b])), sig = [...keep.keys()].join();
     if (sig !== last.built) { for (const b of live.slice()) if (!keep.has(b.sig)) { stage.remove(b.group); b.dispose(); live.splice(live.indexOf(b), 1); } for (const [k, b] of keep) if (!live.some((q) => q.sig === k)) addBuild(b, instant); plotsRefresh(); last.built = sig; }
     const mk = S.step === 'fly'; for (const m of marks) { m.g.visible = mk; const on = !hidden(m.s); m.d.material = on ? discs[m.n] : unlit; m.b.material = on ? beamMat : dimMat; }
+    const q = window.GAME_RULES.cur(S);
+    if (q?.job) {
+      drawTrail(S, q);
+      const key = [W, q.id, S.demo, S.sites.join()].join(), answer = () => q.job === 'rota' ? [...q.ends, ...S.ans.path] : q.job === 'akarsu' ? q.seq.length > 1 ? q.seq : [q.seq[0], ...q.pins] : [S.landed, q.site, ...Object.values(S.ans.put)].filter(Boolean);
+      if (S.step === 'intro') frameBox = framing(S.sites);
+      else if (S.step === 'fly') {
+        if (taskKey !== key) { // yeni görev: Alaz yerlerin yakınından başlar
+          frameBox = framing(S.sites); const [bx, bz] = frameBox.bird; pos.set(bx, max(0, land.y(bx, bz)) + 55, bz); vel.yaw = L.WORLDS[W].seaSide > 0 ? 0 : PI; hop = null; site = null; mode = 'free'; camSnap = true; }
+        frameBox = S.at ? null : framing(S.sites);
+      } else {
+        frameBox = !S.err ? framing(answer(), true) : S.why?.kind === 'seg' ? framing([S.why.a, S.why.b], true) : null; later = null;
+        // yapılan yapı yakından gösterilir; barajda önce göl, sonra toprağı azalan yer
+        const mouth = live.findLast((b) => b.look);
+        if (!S.err && mouth && S.built.at(-1)?.build === 'tunel') { const [mx, mz, ux, uz] = mouth.look, y = land.y(mx, mz); frameBox = { from: V(mx + ux * 58 + uz * 14, y + 30, mz + uz * 58 - ux * 14), at: V(mx, y + 6, mz) }; } // ağza karşıdan bakış
+        if (!S.err && q.build === 'baraj') { frameBox = framing([q.site, S.ans.put['x.gol']], true); later = { t: 4.5, box: framing([S.ans.put['x.azalan']], true) }; } }
+      taskKey = key; if (S.step !== 'landed') later = null;
+    } else { frameBox = null; taskKey = ''; clearTrail(); }
+    if (q?.job && S.step === 'fly' && S.at) {
+      if (S.there === S.at) { if (site !== S.at || mode !== 'goto' && mode !== 'steer') { site = S.at; mode = 'goto'; hop = null; const m = marks.find((x) => x.s === site); pos.set(m.x + 40, m.y + 30, m.z + 20); camSnap = true; } }
+      else if (mode !== 'hop' || site !== S.at) { takeoff(); startHop(S, q); if (instant) { const m = marks.find((x) => x.s === S.at); pos.set(m.x + 40, m.y + 30, m.z + 20); hop = null; mode = 'goto'; camSnap = true; const at = S.at; setTimeout(() => onArrive(at), 0); } }
+    } else {
+    if (hop) hop = null;
     if (S.step === 'landed') { if (mode !== 'land' && mode !== 'perch' || site !== S.landed) landAt(S.landed, !S.err, instant); if (S.why?.kind === 'seg') ground.u.cut.value.set(...L.at(W, S.why.a), ...L.at(W, S.why.b)); }
     else if (S.step === 'fly') { if (S.at) { if (mode !== 'goto' && mode !== 'steer' || site !== S.at) { takeoff(); site = S.at; mode = 'goto'; if (instant) { const m = marks.find((q) => q.s === site); pos.set(m.x + 52, m.y + 34, m.z); vel.yaw = 0; camSnap = true; } } } else if (mode !== 'free' && mode !== 'steer') { takeoff(); site = null; mode = 'free'; left = marks.find((m) => hypot(m.x - pos.x, m.z - pos.z) < 60)?.s ?? null; } }
     else { takeoff(); site = null; mode = 'tour'; tourA = 0; }
+    }
     ground.u.aim.value.w = 0; if (S.step !== 'landed') cutTo = 0;
   }
   function takeoff() { if (mode !== 'land' && mode !== 'perch') return; flap = 1.4; vel.climb = 9; const c = V().copy(cam.position).sub(pos); vel.yaw = atan2(c.x, c.z) + 0.5; f.surge = 1; }
@@ -83,7 +151,7 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
       if (mode === 'goto' && m) {
         const toward = atan2(pos.x - m.x, pos.z - m.z);
         if (dist > 74) { want = cl(wrap(toward - vel.yaw) * 1.5, -0.95, 0.95); speed = dist > 170 ? 60 : 40; } else { const side = sin(vel.yaw - toward) >= 0 ? 1 : -1, tang = toward + side * (PI / 2 + cl((50 - dist) / 40, -0.7, 0.5)); want = cl(wrap(tang - vel.yaw) * 1.6, -0.9, 0.9); speed = 25; ty = max(top + 14, m.y + 34); }
-      } else { want = 0.075 * sin(f.time * 0.23) + 0.05; if (mode === 'tour') { want = 0.10; ty = top + 48; } }
+      } else { want = job && mode === 'free' ? 0.55 : 0.075 * sin(f.time * 0.23) + 0.05; if (mode === 'tour') { want = 0.10; ty = top + 48; } }
       climb = cl((ty - pos.y) * 0.75, -15, 18);
     }
     if (hypot(pos.x, pos.z) > 545) want = cl(wrap(atan2(pos.x, pos.z) - vel.yaw) * 1.6, -1, 1);
@@ -106,14 +174,15 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   const smooth01 = (a, b, x) => ease(cl((x - a) / (b - a)));
   function camera(dt) {
     const fw = V(-sin(vel.yaw), 0, -cos(vel.yaw)), rt = V(cos(vel.yaw), 0, -sin(vel.yaw)); let cp, lk, rate = 3.4, fov = 56;
-    if (mode === 'land' || mode === 'perch') {
+    if (frameBox) { cp = frameBox.from.clone(); lk = frameBox.at.clone(); rate = 2.6; }
+    else if (mode === 'land' || mode === 'perch') {
       const c = ground.u.cut.value, k = f.time - t0, still = reduced ? 0 : 1;
       if (!ok) { const len = hypot(c.z - c.x, c.w - c.y) || 1, nx = -(c.w - c.y) / len, nz = (c.z - c.x) / len, h0 = land.y(perch.x + nx * 90, perch.z + nz * 90), h1 = land.y(perch.x - nx * 90, perch.z - nz * 90), s = h0 <= h1 ? 1 : -1, sw = 0.10 * sin(k * 0.22) * still; cp = V(perch.x + (nx * s + sw * nz) * 98, 0, perch.z + (nz * s - sw * nx) * 98); cp.y = max(perch.y + 46, land.y(cp.x, cp.z) + 16); lk = V(perch.x, perch.y + 4, perch.z); }
       else { const far = job ? 1.7 : 1, wide = smooth01(1.0, 4.4, k), turn = wrap(bearing(site) - vel.yaw - 0.5), a = vel.yaw + 0.5 + turn * wide + 0.22 * sin(max(0, k - 4) * 0.16) * still, r = mix(job ? 44 : 13, 60 * far, wide); const sz = site === 'koy' ? L.WORLDS[W].seaSide * 24 * wide : 0; cp = V(perch.x + sin(a) * r, 0, perch.z + cos(a) * r + sz * 1.5); cp.y = max(perch.y + mix(job ? 26 : 5, 31 * far, wide), land.y(cp.x, cp.z) + 9); lk = V(perch.x, perch.y + mix(1, 2, wide), perch.z + sz); }
       rate = 1.9;
     } else if (mode === 'tour') { tourA += dt * (reduced ? 0 : 0.05); const a = vel.yaw + 0.55 + sin(tourA) * 0.5; cp = V(pos.x + sin(a) * 10.5, pos.y + 4.6, pos.z + cos(a) * 10.5); lk = pos.clone().addScaledVector(fw, 5).add(V(0, -0.4, 0)); rate = 6; }
     else {
-      const m = site && marks.find((q) => q.s === site), near = m && mode === 'goto' ? smooth01(105, 62, hypot(m.x - pos.x, m.z - pos.z)) : 0, d = high ? 46 : 8.8, u = high ? 44 : 4.2;
+      const m = site && marks.find((q) => q.s === site), near = m && mode === 'goto' ? smooth01(105, 62, hypot(m.x - pos.x, m.z - pos.z)) : 0, d = high ? 46 : mode === 'hop' ? 30 : 8.8, u = high ? 44 : mode === 'hop' ? 20 : 4.2;
       cp = pos.clone().addScaledVector(fw, -d).addScaledVector(rt, vel.turn * 1.6).add(V(0, u - f.tilt * 1.2, 0)); lk = pos.clone().addScaledVector(fw, high ? 18 : 13).add(V(0, high ? -6 : 0.4 + f.tilt * 2.2, 0));
       if (near > 0) { const o = V(pos.x - m.x, 0, pos.z - m.z).normalize(), c2 = pos.clone().addScaledVector(o, high ? 40 : 21).addScaledVector(fw, -5).add(V(0, high ? 52 : 8, 0)), l2 = pos.clone().lerp(V(m.x, m.y, m.z), high ? 0.8 : 0.42); cp.lerp(c2, near); lk.lerp(l2, near); }
       rate = 6.5; fov = 56 + (reduced ? 0 : 9 * f.rush);
@@ -121,7 +190,7 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
     cp.y = max(cp.y, max(0, land.y(cp.x, cp.z)) + 2.6);
     if (camSnap) { camPos.copy(cp); look.copy(lk); camSnap = false; } else { const q = 1 - Math.exp(-rate * dt); camPos.lerp(cp, q); look.lerp(lk, min(1, q * 1.25)); }
     camPos.y = max(camPos.y, max(0, land.y(camPos.x, camPos.z)) + 2.2);
-    cam.position.copy(camPos); cam.fov = damp(cam.fov, fov, 3, dt); cam.up.set(reduced ? 0 : -cos(vel.yaw) * f.bank * 0.10 * (mode === 'goto' || mode === 'steer' || mode === 'free' ? 1 : 0), 1, 0); cam.lookAt(look); side = damp(side, mode === 'land' || mode === 'perch' ? 1 : 0, camSnap ? 99 : 2, dt); cam.setViewOffset(cw, ch, cw * 0.11 * side, ch * 0.03 * side, cw, ch);
+    cam.position.copy(camPos); cam.fov = damp(cam.fov, fov, 3, dt); cam.up.set(reduced ? 0 : -cos(vel.yaw) * f.bank * 0.10 * (mode === 'goto' || mode === 'steer' || mode === 'free' ? 1 : 0), 1, 0); cam.lookAt(look); side = damp(side, mode === 'land' || mode === 'perch' || frameBox && job && last.step === 'landed' ? 1 : 0, camSnap ? 99 : 2, dt); cam.setViewOffset(cw, ch, cw * 0.11 * side, ch * 0.03 * side, cw, ch);
   }
 
   
@@ -134,7 +203,8 @@ export async function createView(canvas, { onReach = () => {}, onFeather = () =>
   let gap = 260; const px = new Uint8Array(4);
   function frame(now) {
     raf = requestAnimationFrame(frame); if (paused || !trees) { prev = now; return; } const ms = now - prev; if (soft && ms < gap) return; prev = now; govern(ms); const dt = min(0.05, ms / 1000) || 0.016; f.time += dt;
-    lib.u.clock.value = f.time; if (mode === 'land' || mode === 'perch') settle(dt); else fly(dt);
+    if (later && (later.t -= dt) <= 0) { frameBox = later.box; later = null; }
+    lib.u.clock.value = f.time; if (mode === 'land' || mode === 'perch') settle(dt); else if (mode === 'hop') hopStep(dt); else fly(dt);
     bird.pose(f, f.time); lib.u.beatState.value.set(f.phase, f.amp, f.bank, 0); lib.u.wind.value = f.rush;
     const u = ground.u, lift = pos.y - max(0, land.y(pos.x, pos.z)), sh = u.heroShade.value; sh.x = pos.x + lift * 0.8 / 0.5 * 0.55; sh.y = pos.z - lift * 0.34 / 0.5 * 0.55; sh.z = 0.5 * (1 - smooth01(14, 60, lift)) + (mode === 'perch' ? 0.12 : 0);
     const cp = u.cutPower; cp.value = damp(cp.value, cutTo && f.time - t0 > 1.6 ? 1 : cutTo ? cp.value : 0, 1.5, dt);

@@ -108,6 +108,38 @@
   }
   function profile(w, place, n = 81) { const c = cut(w, place); return Array.from({ length: n }, (_, i) => height(w, mix(c.ax, c.bx, i / (n - 1)), mix(c.az, c.bz, i / (n - 1)))); }
   const slopeWord = (deg) => deg < 7 ? 'flat' : deg < 17 ? 'gentle' : 'steep';
+  // Araziyi izleyen güzergâh: düz çizgiden en çok ~%40 uzun; dik yokuş ve su pahalıdır (su gerekirse köprüyle geçilir).
+  const isWater = (w, x, z) => height(w, x, z) < 0 || WORLDS[w].rivers.some((r) => near(r.line, x, z).d < 7);
+  const routes = new Map();
+  function route(w, a, b) {
+    const key = w + a + '>' + b; if (routes.has(key)) return routes.get(key);
+    const [ax, az] = at(w, a), [bx, bz] = at(w, b), D = Math.hypot(bx - ax, bz - az), C = 9, m = D * 0.3 + 20;
+    const x0 = min(ax, bx) - m, z0 = min(az, bz) - m, nx = Math.ceil((Math.abs(bx - ax) + 2 * m) / C) + 1, nz = Math.ceil((Math.abs(bz - az) + 2 * m) / C) + 1;
+    const H = new Float32Array(nx * nz), Wt = new Uint8Array(nx * nz), G = new Float64Array(nx * nz).fill(Infinity), from = new Int32Array(nx * nz).fill(-1), done = new Uint8Array(nx * nz), known = new Uint8Array(nx * nz);
+    const look = (i) => { if (known[i]) return; known[i] = 1; const x = x0 + (i % nx) * C, z = z0 + Math.floor(i / nx) * C; H[i] = height(w, x, z); Wt[i] = isWater(w, x, z) ? 1 : 0; };
+    const cell = (x, z) => Math.round((z - z0) / C) * nx + Math.round((x - x0) / C), s = cell(ax, az), t = cell(bx, bz), heap = [[0, s]];
+    const push = (v) => { heap.push(v); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return top; };
+    G[s] = 0; look(s);
+    while (heap.length) {
+      const [, i] = pop(); if (i === t) break; if (done[i]) continue; done[i] = 1; const ix = i % nx, iz = Math.floor(i / nx);
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dz) continue; const jx = ix + dx, jz = iz + dz; if (jx < 0 || jz < 0 || jx >= nx || jz >= nz) continue; const j = jz * nx + jx; if (done[j]) continue;
+        const x = x0 + jx * C, z = z0 + jz * C; if (Math.hypot(x - ax, z - az) + Math.hypot(x - bx, z - bz) > D * 1.4 + 30) continue;
+        look(j); const d = C * Math.hypot(dx, dz), g = Math.abs(max(0, H[j]) - max(0, H[i])) / d, cost = G[i] + d * (1 + (g / 0.1) ** 2 + (Wt[j] ? 16 : 0));
+        if (cost < G[j]) { G[j] = cost; from[j] = i; push([cost + Math.hypot(x - bx, z - bz), j]); }
+      }
+    }
+    let p = [[bx, bz]]; for (let i = from[t]; i >= 0 && i !== s; i = from[i]) p.push([x0 + (i % nx) * C, z0 + Math.floor(i / nx) * C]); p.push([ax, az]); p.reverse();
+    for (let k = 0; k < 2; k++) { const q = [p[0]]; for (let i = 0; i < p.length - 1; i++) { const [u, v] = [p[i], p[i + 1]]; q.push([u[0] * 0.75 + v[0] * 0.25, u[1] * 0.75 + v[1] * 0.25], [u[0] * 0.25 + v[0] * 0.75, u[1] * 0.25 + v[1] * 0.75]); } q.push(p.at(-1)); p = q; }
+    // eşit aralıklı noktalar; her noktada yükseklik, dik mi, su mu
+    const out = [p[0]]; let acc = 0; for (let i = 1; i < p.length; i++) { const [u, v] = [p[i - 1], p[i]], L2 = Math.hypot(v[0] - u[0], v[1] - u[1]); for (let d = 6 - acc; d <= L2; d += 6) out.push([u[0] + (v[0] - u[0]) * d / L2, u[1] + (v[1] - u[1]) * d / L2]); acc = (acc + L2) % 6; } out.push(p.at(-1));
+    const hs = out.map(([x, z]) => max(0, height(w, x, z)));
+    const res = out.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(out.length - 1, i + 2), run = Math.hypot(out[i1][0] - out[i0][0], out[i1][1] - out[i0][1]) || 1; return { x, z, h: hs[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / run) * 180 / Math.PI, water: isWater(w, x, z) }; });
+    routes.set(key, res); return res;
+  }
+  // İki yer arasındaki düz hat (yanlış parçayı göstermek için aynı biçimde)
+  function straight(w, a, b) { const [ax, az] = at(w, a), [bx, bz] = at(w, b), n = max(2, Math.ceil(Math.hypot(bx - ax, bz - az) / 6)); const p = Array.from({ length: n + 1 }, (_, i) => [ax + (bx - ax) * i / n, az + (bz - az) * i / n]), hs = p.map(([x, z]) => max(0, height(w, x, z))); return p.map(([x, z], i) => { const i0 = max(0, i - 2), i1 = min(n, i + 2), run = Math.hypot(p[i1][0] - p[i0][0], p[i1][1] - p[i0][1]) || 1; return { x, z, h: hs[i], steep: Math.atan(Math.abs(hs[i1] - hs[i0]) / run) * 180 / Math.PI, water: isWater(w, x, z) }; }); }
   const W_near = (w, x, z) => min(...WORLDS[w].rivers.map((r) => near(r.line, x, z).d));
-  window.GAME_LAND = { WORLDS, at, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
+  window.GAME_LAND = { WORLDS, at, route, straight, height, measure, near, noise, fbm, formOf, cut, profile, slopeWord, SCALE: 20 };
 })();
