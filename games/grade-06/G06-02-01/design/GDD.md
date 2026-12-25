@@ -43,3 +43,11 @@ Oyun sırası: L01, L02, L03, **L08**, L04, **L09**, **L10**, L05, **L11**, L06,
 | L11 Kayıp sonda | En çok dört ölçüm, gezegenleri ele, tek şüpheli kalınca sondayı çağır. Kanıtsız tahmin kabul edilmez. | aynı |
 
 Yeni sahneler aynı gezegen dokularıyla 3B çizilir (`game/board.js`, `view3d.js` düz bakışlı sahne); kurallar `game/missions.js` içindedir. 1. görevde yol gösterme açık, 2. görevde isteğe bağlı ipucu, 3.–4. görevde yardım yok.
+
+## İnceleme sonrası düzeltmeler (25 Aralık 2026)
+
+- Sahne olayları: gemi ile Ada her yeni bölümde sahnede; atışta ışın ve kalkan (çatlar ya da tutar), bulunan sonda gemiye döner, onarılan modelde yörüngeler akar. Hareket azaltmada yalnız son hâl görünür.
+- Kayıt defteri (L08, L10): 1. görevde açık yardım, 2. görevde ipucu olarak, 3.–4. görevde yok. Yanlışta yer söylenmez, önce iki özellik gösterilir.
+- Model atölyesi: aynı doğru modele götüren her onarım kabul edilir; gezegen çıkarılamaz. Ortadaki Güneş belirgin büyüktür; “gerçek oranda değil” yazılır.
+- Kayıp sonda: karşılaştırma yalnız “daha … / daha … değil” der; “aynı” kaydı yoktur.
+- L02–L04: bölümdeki hiçbir görev yanlışsız çözülmezse bölüm yinelenir.

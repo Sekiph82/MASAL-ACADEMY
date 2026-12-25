@@ -11,9 +11,9 @@
 | Önceki sürüm | 7 | 28 | yaklaşık 10 |
 | Bu dilimden sonra | 11 | 83 | yaklaşık 55 |
 | Plan tamamlanınca | 22 | yaklaşık 160 | 105–130 (tablodaki tahminler üst sınırdır) |
-| + izinli MEB masası | | +15–20 | 120–150 |
+| Hedef (MEB dahil) | 22 | yaklaşık 130 özgün + 20 MEB | 150 |
 
-165 özgün hedefi tutmaz. Sahibin kararı gerekir: ya hedef bu oyun için yaklaşık 110–130 özgün + MEB olarak kabul edilir ya da eksik, **ayrı ve isteğe bağlı** zenginleştirmeyle (cüce gezegenler, uzay araçları, ölçekli model) doldurulur; bunlar çıktı kanıtı sayılmaz.
+**Karar (inceleme sonrası):** bu oyunun hedefi yaklaşık **130 özgün + 20 MEB = 150** görevdir. Sayı ya da gezegen adı değiştirerek çoğaltma yapılmaz; 130’a ancak gerçekten farklı görevlerle gidilir, eksik kalırsa eksik yazılır.
 
 Bölüm sayısında da aynı dürüstlük: L05 (bağımsız), L07 (sınav) ve L22 (karma) yeni iş değil, ölçme bölümleridir.
 
