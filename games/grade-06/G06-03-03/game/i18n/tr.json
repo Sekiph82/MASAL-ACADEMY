@@ -243,7 +243,7 @@
  "group.iki": "İki anlam",
  "group.metin": "Metin",
  "pre.name": "Ön deneme: {g}",
- "pre.label": "Biliyorsan atla — ön deneme:",
+ "pre.offer": "Biliyorsan atla: ön deneme",
  "example": "Örnek",
  "later": "Aradan henüz üç gün geçmedi: birkaç gün sonra çözersen daha çok şey öğrenirsin.",
  "rule.pair": "Eş çiftini bul",

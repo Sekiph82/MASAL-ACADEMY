@@ -103,7 +103,7 @@ describe('Kelime Eşleştirme: her salonun kuralı', () => {
   });
   it('ön deneme: üçü de ilk denemede doğruysa grup geçilir; tek yanlışta geçilmez', () => {
     for (const g of R.GROUPS) for (const clean of [true, false]) {
-      const s = openAll(4); step(s, 'pre-' + g); let wronged = clean;
+      const first = R.LEVELS.findIndex((l: any) => l.group === g), s = openAll(4); if (first) R.jumpTo(s, first); step(s, 'pre-' + g); let wronged = clean;
       while (s.step !== 'end') { const w = !wronged ? violate(s) : null; step(s, w ? w.id : R.expected(s)); if (s.wrong.length) wronged = true; }
       expect(s.result.pass, g).toBe(clean); for (const l of R.LEVELS.filter((x: any) => x.group === g)) expect(!!s.skipped[l.id], l.id).toBe(clean);
     }

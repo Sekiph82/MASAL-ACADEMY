@@ -96,7 +96,8 @@
       const q = sim.perch(), lamp = lv.mech === 'baykus', o = btn(box, null, undefined, 'owl', t(lamp ? 'candle' : 'owl')); img(o, lamp ? 'candle' : 'baykus'); el(o, 'span', '', t('hint')); o.dataset.x = q.x; o.dataset.y = q.y;
     }
     if (S.step === 'maze') S.board.forEach((b, i) => {
-      const p = sim.words[i], k = b.t + ':' + b.k; let e = old.get(k); if (!e || !e.isConnected || e.classList.contains('gone')) e = thing(box, b, i);
+      const p = sim.words[i], k = b.t + ':' + b.k + ':' + b.w; // yazısı değişen nesne (baykuş, yama, çift) yeniden kurulur
+      let e = old.get(k); if (!e || !e.isConnected || e.classList.contains('gone')) e = thing(box, b, i);
       e.dataset.gaAction = 'word-' + i; e.dataset.i = i; e.dataset.x = p.x; e.dataset.y = p.y; e.classList.remove('off', 'held', 'gone'); next.set(k, e);
     });
     for (const [k, e] of old) if (next.get(k) !== e) { delete e.dataset.gaAction; e.classList.add('gone'); setTimeout(() => e.remove(), reduced ? 0 : 340); }
@@ -318,7 +319,7 @@
   }
   function card(S, L) {
     const p = $('card'), on = ['lesson', 'end'].includes(S.step); p.hidden = !on; $('app').classList.toggle('carded', on); gate(S, L); if (!on) { p.dataset.k = ''; return; }
-    const k = `${simKey}:${S.step}:${S.li0}`; if (p.dataset.k === k) return; p.dataset.k = k; p.replaceChildren(); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; p.scrollTop = 0;
+    const k = `${simKey}:${S.step}:${S.li0}`; if (p.dataset.k === k) return; p.dataset.k = k; p.replaceChildren(); p.classList.toggle('done', S.step === 'end'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; p.scrollTop = 0;
     const lv = R.level(S);
     if (S.step === 'lesson') {
       const base = S.pre ? 'less.pre.' : `less.${lv.key}.${S.li0}.`, has = (x) => t.has(base + x);
@@ -327,6 +328,7 @@
       if (has('a')) rich(el(p, 'p'), t(base + 'a', { total: Z.LAMP }));
       if (has('x1')) { const box = el(p, 'div', 'example'); el(box, 'p', 'tag', t('example')); for (let n = 1; has('x' + n); n++) rich(el(box, 'p', 'ex'), t(base + 'x' + n)); }
       if (has('b')) rich(el(p, 'p'), t(base + 'b', { total: Z.LAMP }));
+      for (const gr of R.GROUPS) if (L.has('pre-' + gr)) btn(p, 'pre-' + gr, t('pre.offer'), 'alt');
       if (lv.key === 'L20' && S.finalDay && S.day - S.finalDay < 3) el(p, 'p', 'later', t('later'));
       return;
     }
@@ -371,9 +373,9 @@
     const a = el(p, 'a', 'go', t('meb.open')); a.href = test.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
     el(p, 'p', 'small', t('meb.leave'));
     if (bridge.embedded) el(p, 'p', 'small url', t('meb.url', { url: test.url }));
-    const g = el(p, 'div', 'answers');
+    const g = el(p, 'div', 'msheet');
     for (const q of test.questions) {
-      const line = el(g, 'div', 'answer'); el(line, 'span', 'no', t('meb.no', { n: q.no }));
+      const line = el(g, 'div', 'mrow'); el(line, 'span', 'no', t('meb.no', { n: q.no }));
       const rowR = res?.rows.find((x) => x.no === q.no);
       for (const x of 'ABCD') { const b = btn(line, m.done ? null : `meb-${q.no}-${x}`, x, 'abcd', t('meb.pick', { n: q.no, x })); b.setAttribute('aria-pressed', String(m.ans[q.no] === x)); if (m.done) b.disabled = true; if (res?.showKey && q.answer === x) b.classList.add('key'); }
       el(line, 'span', 'mark ' + (rowR ? (rowR.ok ? 'good' : 'bad') : ''), rowR ? t(rowR.ok ? 'meb.right' : 'meb.wrong') : '');
@@ -407,8 +409,6 @@
         el(b, 'i', '', String(i + 1)); el(b, 'b', '', t('level.' + l.key)); el(b, 'span', 'state', (st === 'star' ? '★ ' : '') + t('state.' + st)); el(b, 'small', '', l.mech === 'meb' ? t('state.meb', { n: R.MEB.tests.reduce((n, x) => n + x.questions.length, 0) }) : l.mech === 'onarim' ? t('state.repair') : left > 0 ? t('state.left', { n: left }) : t('state.seen'));
         if (here) { b.setAttribute('aria-current', 'true'); b.onclick = () => { open = null; render(); }; } else if (!on) b.setAttribute('aria-disabled', 'true');
       });
-      const pre = el(m, 'div', 'pres'); el(pre, 'span', '', t('pre.label'));
-      for (const gr of R.GROUPS) { const b = btn(pre, L.has('pre-' + gr) ? 'pre-' + gr : null, t('group.' + gr)); if (!L.has('pre-' + gr)) b.setAttribute('aria-disabled', 'true'); }
     }
     const g = $('settings'); g.hidden = open !== 'gear'; g.replaceChildren(); if (open !== 'gear') return;
     const line = (title, k, list) => { el(g, 'p', '', t(title)); const d = el(g, 'div'); for (const [v, lab] of list) { const b = btn(d, null, t(lab)); b.setAttribute('aria-pressed', String(opts[k] === v)); b.onclick = () => { opts[k] = v; applyOpts(); render(); }; } };

@@ -14,7 +14,9 @@ for (const [n, width, height] of views) {
   await p.evaluate(() => { const s = __GA__.snapshot(); for (const l of GAME_RULES.LEVELS) s.open[l.id] = true; __GA__.restore(s); });
   const count = await p.evaluate(() => GAME_RULES.LEVELS.length), halls = arg('halls')?.split(',').map((x) => +x - 1) ?? [...Array(count).keys()];
   const st = () => p.evaluate(() => { const s = __GA__.state(), m = __KE__.sim(), R = GAME_RULES, legal = R.actions(s).map((a) => a.id);
-    return { step: s.step, li: s.li, li0: s.li0, ti: s.ti, stage: s.stage, cargo: s.cargo?.w || null, note: !!s.note, review: !!s.review, good: R.expected(s), wrong: legal.filter((id) => R.tags(s, { id }).some((t) => t.endsWith('violate'))), moving: m.moving || !!m.waiting, face: m.facing && m.facing.kind + '-' + m.facing.i }; });
+    return { step: s.step, li: s.li, li0: s.li0, ti: s.ti, stage: s.stage, cargo: s.cargo?.w || null, note: !!s.note, review: !!s.review, good: R.expected(s), wrong: (() => { const bad = (x) => R.actions(x).map((a) => a.id).filter((id) => R.tags(x, { id }).some((t) => t.endsWith('violate'))), now = bad(s); if (now.length || s.step !== 'maze' || s.cargo) return now;
+      // Taşıma işlerinde yanlış hedefte verilir: önce yanlış bir sözcük alınır.
+      return legal.filter((id) => { if (!id.startsWith('word-') || id === R.expected(s)) return false; const c = JSON.parse(JSON.stringify(s)); R.apply(c, { id }); return !!c.cargo && bad(c).length > 0; }); })(), moving: m.moving || !!m.waiting, face: m.facing && m.facing.kind + '-' + m.facing.i }; });
   const shot = (k) => p.screenshot({ path: `${out}/${n}-${k}.png` });
   // Görsel denetim: üst üste binen kartlar, taşan yazı.
   const check = async (where) => { for (const x of await p.evaluate(() => { const r = [], vis = (e) => e.offsetParent !== null || e.getClientRects().length, box = (e) => e.getBoundingClientRect();
@@ -23,7 +25,7 @@ for (const [n, width, height] of views) {
       for (const q of ['#sign', '#card', '#band', '#page']) { const e = document.querySelector(q); if (!e || e.hidden || getComputedStyle(e).visibility === 'hidden') continue; const B = box(e); if (B.bottom > innerHeight + 2 || B.right > innerWidth + 2) r.push(q + ' ekran dışında'); if (q !== '#page' && e.scrollHeight > e.clientHeight + 4) r.push(`${q} taşıyor ${e.scrollHeight - e.clientHeight}px`); }
       const s = document.querySelector('#sign'), g = document.querySelector('#world'); if (s && g && !document.querySelector('#app.paged') && box(s).bottom > box(document.querySelector('#words')).top + 4 && box(s).left < box(document.querySelector('#words')).right - 4) r.push('tabela labirente biniyor');
       return r; })) layout.add(`${where}: ${x}`); };
-  const tap = async (id) => { try { await p.tap(`[data-ga-action="${id}"]`, { timeout: 4000 }); return true; } catch { return false; } };
+  const tap = async (id) => { try { await p.tap(`[data-ga-action="${id}"]`, { timeout: 4000 }); return true; } catch (e) { if (process.argv.includes('--log')) console.log('dokunulamadı', id, e.message.split('\n').slice(-6).join(' | ')); return false; } };
   const arrive = () => p.waitForFunction(() => { const m = __KE__.sim(); return m.facing || (!m.moving && !m.waiting); }, null, { timeout: 20000 }).catch(() => {});
   // Bir eylemi gerçek dokunuşla yaptırır: yürü, önünde dur, yeniden dokun.
   const does = async (id, facedShot) => {

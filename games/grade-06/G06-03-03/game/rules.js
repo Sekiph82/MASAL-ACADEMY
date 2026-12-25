@@ -226,10 +226,10 @@
     GROUPS.forEach((g) => { if (canPre(s, g)) ids.push('pre-' + g); });
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
-  // Ön deneme: grubun ilk salonu açılmışsa ve grupta bitmemiş salon varsa.
+  // Ön deneme: grubun ilk salonunun kural kartında önerilir (grupta bitmemiş salon varsa).
   function canPre(s, g) {
-    const halls = LEVELS.filter((l) => l.group === g), first = INDEX[halls[0].id];
-    return !!s.open[halls[0].id] && !s.pre && halls.some((l) => !s.completed[l.id] && !s.skipped[l.id]) && first >= 0;
+    const halls = LEVELS.filter((l) => l.group === g);
+    return !s.pre && s.step === 'lesson' && !s.li0 && s.li === INDEX[halls[0].id] && halls.some((l) => !s.completed[l.id] && !s.skipped[l.id]);
   }
   const nextOf = (s) => { if (s.pre) { const i = LEVELS.findIndex((l) => s.open[l.id] && !s.completed[l.id] && !s.skipped[l.id]); return i >= 0 ? i : null; } const i = s.li + 1; return i < LEVELS.length && s.open[LEVELS[i].id] ? i : null; };
   const starless = (s) => { const i = LEVELS.findIndex((l) => l.group !== 'sinav' && s.open[l.id] && !s.star[l.id]); return i >= 0 ? i : null; };
@@ -291,7 +291,7 @@
     s.praise = { task: t.id, ...praise }; s.right += 1;
     const retest = s.ti >= s.base;
     if (!s.missed && !retest) s.firstRight += 1;
-    if (!s.missed && !hintLevel(s)) s.indep += 1;
+    if (!s.missed && !retest && !hintLevel(s)) s.indep += 1; // eklenen iş bağımsız sayıya girmez
     if (s.miss[t.id] && !s.missed) delete s.miss[t.id];
     s.ti += 1; s.hint = 0; s.hinted = false; s.missed = false;
     if (s.ti < s.tasks.length) { if ((t.mode === 'pair' && level(s).mech === 'cift') || t.mode === 'letter') { s.cargo = null; } else if (t.mode === 'exam') { s.review.done = true; } else deal(s); } else if (t.mode !== 'exam') finish(s);
@@ -481,7 +481,7 @@
     LEVELS, ERROR_TO_LEVEL, ITEMS, TASKS, GLOSS, HINT, GROUPS, MEB, need, init, migrate, actions, apply, level, cur, view, options, whyOf, judge: (s, id) => (cur(s)?.mode === 'pair' ? judgePair(s, id) : judge(s, id)), solve, expected, put, fill, poolOf, unseenOf, mebResult, canPre, nextOf,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, Object.keys(s.completed).length / LEVELS.indexOf(LEVELS.find((l) => l.id === FINAL)) || 0)),
-    jumpTo(s, i) { migrate(s); if (!LEVELS[i] || !s.open[LEVELS[i].id]) return false; s.events = []; go(s, i); return true; },
+    jumpTo(s, i) { migrate(s); for (let k = 0; k <= Math.min(s.unlocked ?? -1, LEVELS.length - 1); k++) s.open[LEVELS[k].id] = true; /* denetim araçları `unlocked` ile salon açar */ if (!LEVELS[i] || !s.open[LEVELS[i].id]) return false; s.events = []; go(s, i); return true; },
     goodActions: (s) => new Set([expected(s)]),
     tags(s, a) {
       if (!/^(word|fly|opt)-/.test(a.id)) return [];
