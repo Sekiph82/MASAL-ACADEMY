@@ -60,6 +60,99 @@
       "newConcepts": [],
       "goal": "Son saniye",
       "minutes": 4
+    },
+    {
+      "id": "L05",
+      "title": "Menajerin sorusu",
+      "phase": "model",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Araştırma sorusu",
+        "Değişkenlik"
+      ],
+      "goal": "Menajerin sorusu",
+      "minutes": 5
+    },
+    {
+      "id": "L06",
+      "title": "Veri planı",
+      "phase": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Veri toplama planı",
+        "Adil koşul"
+      ],
+      "goal": "Veri planı",
+      "minutes": 5
+    },
+    {
+      "id": "L07",
+      "title": "Atış türü defteri",
+      "phase": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kategorik veri",
+        "Sıklık"
+      ],
+      "goal": "Atış türü defteri",
+      "minutes": 5
+    },
+    {
+      "id": "L08",
+      "title": "Nokta duvarı",
+      "phase": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Nokta grafiği"
+      ],
+      "goal": "Nokta duvarı",
+      "minutes": 5
+    },
+    {
+      "id": "L09",
+      "title": "Kök-yaprak panosu",
+      "phase": "guided",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Kök-yaprak gösterimi"
+      ],
+      "goal": "Kök-yaprak panosu",
+      "minutes": 5
+    },
+    {
+      "id": "L10",
+      "title": "Denge tahtası",
+      "phase": "independent",
+      "kind": "combine",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Ortalama = denge noktası"
+      ],
+      "goal": "Denge tahtası",
+      "minutes": 5
     }
   ]
 }

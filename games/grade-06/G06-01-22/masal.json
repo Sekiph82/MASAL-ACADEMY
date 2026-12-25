@@ -6,7 +6,7 @@
   "entry": "games/G06-01-22/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM Ortaokul Matematik (5-8) 2026, s.105-110: MAT.6.5.1 ve MAT.6.5.2 (resmî PDF sha256 75f52f93...). İlk dilim 4 bölüm; kök-yaprak, nokta grafiği, ortanca, tepe değer, açıklık ve araştırma sorusu bölümleri henüz yapılmadı. Öğretmen onayı bekliyor.",
+  "curriculumNote": "TYMM Ortaokul Matematik (5-8) 2026, s.105-110: MAT.6.5.1 ve MAT.6.5.2 (resmî PDF sha256 75f52f93...). 10 bölüm yapıldı; ortanca, tepe değer adlandırması, açıklık ve rapor/eleştirme bölümleri (L12-L22) henüz yapılmadı. Öğretmen onayı bekliyor.",
   "outcomeIds": [
     "G6-MAT-22",
     "G6-MAT-23"
@@ -80,6 +80,92 @@
         "E_ONE_SHOT",
         "E_SURE"
       ]
+    },
+    {
+      "levelId": "G06-01-22-L05",
+      "title": "Menajerin sorusu",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_ONE_ANSWER",
+        "E_OFF_TOPIC",
+        "E_GROUP",
+        "E_SOURCE",
+        "E_ASK_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L06",
+      "title": "Veri planı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_PLAN_WHO",
+        "E_PLAN_COUNT",
+        "E_PLAN_SAME",
+        "E_PLAN_NOTE",
+        "E_PLAN_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L07",
+      "title": "Atış türü defteri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_CLASS",
+        "E_FREQ",
+        "E_MOST",
+        "E_TYPE_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L08",
+      "title": "Nokta duvarı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_DOT",
+        "E_DOT_READ",
+        "E_DOT_TOTAL",
+        "E_DOT_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L09",
+      "title": "Kök-yaprak panosu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_STEM",
+        "E_KEY",
+        "E_STEM_READ",
+        "E_STEM_PICK"
+      ]
+    },
+    {
+      "levelId": "G06-01-22-L10",
+      "title": "Denge tahtası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-22"
+      ],
+      "errorCodes": [
+        "E_BALANCE",
+        "E_ADD_POINT",
+        "E_DISTANCE",
+        "E_BALANCE_PICK"
+      ]
     }
   ],
   "errorToLevel": {
@@ -106,7 +192,33 @@
     "E_SURE": "G06-01-22-L04",
     "E_AUDIT": "G06-01-22-L04",
     "E_LENGTH": "G06-01-22-L04",
-    "E_MISS": "G06-01-22-L04"
+    "E_MISS": "G06-01-22-L04",
+    "E_ONE_ANSWER": "G06-01-22-L05",
+    "E_OFF_TOPIC": "G06-01-22-L05",
+    "E_GROUP": "G06-01-22-L05",
+    "E_SOURCE": "G06-01-22-L05",
+    "E_ASK_PICK": "G06-01-22-L05",
+    "E_PLAN_WHO": "G06-01-22-L06",
+    "E_PLAN_COUNT": "G06-01-22-L06",
+    "E_PLAN_SAME": "G06-01-22-L06",
+    "E_PLAN_NOTE": "G06-01-22-L06",
+    "E_PLAN_PICK": "G06-01-22-L06",
+    "E_CLASS": "G06-01-22-L07",
+    "E_FREQ": "G06-01-22-L07",
+    "E_MOST": "G06-01-22-L07",
+    "E_TYPE_PICK": "G06-01-22-L07",
+    "E_DOT": "G06-01-22-L08",
+    "E_DOT_READ": "G06-01-22-L08",
+    "E_DOT_TOTAL": "G06-01-22-L08",
+    "E_DOT_PICK": "G06-01-22-L08",
+    "E_STEM": "G06-01-22-L09",
+    "E_KEY": "G06-01-22-L09",
+    "E_STEM_READ": "G06-01-22-L09",
+    "E_STEM_PICK": "G06-01-22-L09",
+    "E_BALANCE": "G06-01-22-L10",
+    "E_ADD_POINT": "G06-01-22-L10",
+    "E_DISTANCE": "G06-01-22-L10",
+    "E_BALANCE_PICK": "G06-01-22-L10"
   },
   "upstream": {
     "commit": "6f511d4fdcd6a6f6c2bb8ed9b7a9b6d9a2e60a6e",
@@ -120,5 +232,8 @@
     "OFL-1.1",
     "MIT",
     "codex-imagegen (sahip izniyle üretilen özgün görsel)"
+  ],
+  "rulesDeps": [
+    "season.js"
   ]
 }

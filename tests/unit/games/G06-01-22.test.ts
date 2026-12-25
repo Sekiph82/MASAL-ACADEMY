@@ -48,13 +48,13 @@ describe(`${ID} kuralları`, () => {
     expect(data(3)).not.toBe(data(4));
   });
 
-  it('doğru eylemlerle bütün bölümler biter; 12 görev, hiçbir hata', () => {
+  it('doğru eylemlerle bütün bölümler biter; 54 görev, hiçbir hata', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const S = fresh(seed);
       const events = playUntil(S, () => false);
       expect(R.status(S), `tohum ${seed}`).toBe('won');
       const done = events.filter((e) => e.type === 'level_completed');
-      expect(done.map((e) => e.payload.tasksTotal)).toEqual([3, 3, 3, 3]);
+      expect(done.map((e) => e.payload.tasksTotal)).toEqual([3, 3, 3, 3, 7, 7, 7, 7, 7, 7]);
       expect(done.every((e) => e.payload.tasksIndependentCorrect === e.payload.tasksTotal)).toBe(true);
       expect(events.filter((e) => e.type === 'attempt' && !e.payload.correct)).toEqual([]);
       expect(S.mastery[`${ID}-L04`]).toBe(true);
@@ -563,5 +563,98 @@ describe(`${ID} kuralları`, () => {
     }
     for (const c of Object.keys(R.ERROR_TO_LEVEL)) if (!Object.keys(tr).some((k) => k.startsWith('why.') && k.includes(c))) missing.add(`why.${c}`);
     expect([...missing]).toEqual([]);
+  });
+
+  // ---------------- L05–L10
+  const fill = (key: string, v: any = {}) => (tr[key] as string).replace(/\{(\w+)\}/g, (_, k) => {
+    const m = k.match(/^(.*)_(gen|acc|dat|loc)$/);
+    return String(m ? R.ek(v[m[1]], m[2]) : v[k]);
+  });
+  const words = (o: any) => fill(o.key, Object.fromEntries(Object.entries(o.vars || {}).map(([k, v]: any) => [k, typeof v === 'string' && v.startsWith('s.') ? tr[v] : v])));
+  /** Her sezon adımının durumu (bölüm, görev, adım) için bir kez çağrılır. */
+  function walk(seed: number, seen: (S: any, st: any) => void) {
+    const S = goTo(seed, 4);
+    let last = '';
+    for (let n = 0; n < 4000 && !S.done; n++) {
+      const sig = `${S.li}-${S.ti}-${S.si}-${S.variant}`;
+      if (sig !== last && !S.waitGo) { last = sig; seen(S, R.step(S)); }
+      R.apply(S, good(S));
+    }
+    expect(S.done, `tohum ${seed}`).toBe(true);
+  }
+
+  it('L05–L10: 42 ayrı görev; her yanlış cevap kendi kodunu yazar ve açıklanır', () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 25; seed++) walk(seed, (S, st) => {
+      kinds.add(S.task.kind);
+      for (const a of R.actions(S)) {
+        if (a.idle || a.id === 'hint' || R.goodActions(S).has(a.id) || !/^(bin|opt|line)-/.test(a.id)) continue;
+        const copy = JSON.parse(JSON.stringify(S));
+        act(copy, a.id);
+        const attemptEvent = copy.events.find((e: any) => e.type === 'attempt');
+        expect(attemptEvent.payload.correct, `${S.task.kind} ${a.id}`).toBe(false);
+        expect(R.ERROR_TO_LEVEL[attemptEvent.payload.errorCode], `${S.task.kind} ${attemptEvent.payload.errorCode}`).toBeTruthy();
+        expect(tr[copy.feedback.key], `${S.task.kind} ${copy.feedback.key}`).toBeTruthy();
+        expect(copy.feedback.key).toContain(attemptEvent.payload.errorCode);
+      }
+      if (st.k === 'slots') for (const slot of st.slots) for (const o of slot.opts) expect(tr[`s.${o}`], o).toBeTruthy();
+      if (st.k === 'opt') { expect(st.opts.filter((o: any) => o.ok)).toHaveLength(1); for (const o of st.opts) expect(words(o.text)).not.toContain('undefined'); }
+      expect(tr[`task.${S.task.kind}`], S.task.kind).toBeTruthy();
+    });
+    expect(kinds.size).toBe(42);
+  });
+
+  it('L05–L10: sayı, seçenek ve denge yanlışından sonra yeni veri gelir', () => {
+    const checked = new Set<string>(); let same = 0, total = 0;
+    for (let seed = 1; seed <= 25; seed++) walk(seed, (S, st) => {
+      if (!['num', 'opt', 'balance'].includes(st.k) || S.task.them !== undefined) return;
+      const copy = JSON.parse(JSON.stringify(S));
+      if (st.k === 'num') { act(copy, `key-${st.ans === 9 ? 8 : 9}`); act(copy, 'key-9'); act(copy, 'check'); }
+      else if (st.k === 'opt') act(copy, R.actions(copy).find((a: any) => a.id.startsWith('opt-') && !R.goodActions(copy).has(a.id)).id);
+      else if (st.mode === 'pivot' && !R.goodActions(copy).has('check')) act(copy, 'check');
+      else if (st.mode === 'add') act(copy, R.goodActions(copy).has('at-0') ? 'at-1' : 'at-0'), act(copy, 'check');
+      else return;
+      checked.add(st.k); total++;
+      expect(copy.task.kind).toBe(S.task.kind);
+      expect(copy.si).toBe(S.si);
+      // sıralama farkı yeni veri sayılmaz
+      const data = (t: any) => JSON.stringify(t, (k, v) => (k === 'values' ? [...v].sort() : v));
+      if (data(copy.task) === data(S.task)) same++;
+    });
+    expect([...checked].sort()).toEqual(['balance', 'num', 'opt']);
+    expect(same / total).toBeLessThan(0.02);
+  });
+
+  it('L05–L10: seçim kartlarında uzunluk, sıra ve büyüklük doğruyu ele vermez', () => {
+    const res: Record<string, [number, number]> = {};
+    const rnd = (() => { let x = 11; return () => (x = (x * 48271) % 2147483647) / 2147483647; })();
+    const by = (list: any[], score: (c: any) => number) => { const top = Math.max(...list.map(score)); const best = list.filter((c) => score(c) === top); return best[Math.floor(rnd() * best.length)]; };
+    const rules: Record<string, (c: any[]) => any> = {
+      uzun: (c) => by(c, (x) => x.text.length), kisa: (c) => by(c, (x) => -x.text.length), ilk: (c) => c[0],
+    };
+    for (let seed = 1; seed <= 150; seed++) walk(seed, (S, st) => {
+      const groups = st.k === 'opt' ? [{ key: S.task.kind, list: st.opts.map((o: any) => ({ ok: o.ok, text: words(o.text) })) }]
+        : st.k === 'slots' ? st.slots.map((sl: any) => ({ key: S.task.kind.startsWith('q') ? 'soru' : 'plan', list: sl.opts.map((o: string) => ({ ok: o === sl.ok, text: tr[`s.${o}`] })) })) : [];
+      for (const g of groups) for (const [name, rule] of Object.entries(rules)) {
+        const key = `${g.key} ${name}`;
+        res[key] ??= [0, 0]; res[key][0] += rule(g.list).ok ? 1 : 0; res[key][1]++;
+      }
+    });
+    // tek metinli görevlerde (her tekrarda aynı üç cümle) tek görev ölçülmez: hepsi birlikte şansa yakın olmalı
+    const total: Record<string, [number, number]> = {};
+    for (const [key, [a, b]] of Object.entries(res)) { const name = key.split(' ')[1]; total[name] ??= [0, 0]; total[name][0] += a; total[name][1] += b; }
+    for (const [name, [a, b]] of Object.entries(total)) expect(a / b, name).toBeLessThan(1 / 3 + 0.12);
+    for (const name of ['soru uzun', 'plan uzun', 'soru ilk', 'plan ilk']) expect(res[name][0] / res[name][1], name).toBeLessThan(1 / 3 + 0.14);
+  }, 180_000);
+
+  it('eski (v1) kayıt yüklenir: yarım görev yeniden kurulur, bitmiş dört bölüm 5’ten sürer', () => {
+    const mid = goTo(5, 3); delete mid.v; mid.task.limits = ['t1', 'f1']; delete mid.task.claims;
+    const a = R.upgrade(mid);
+    expect([a.li, a.ti, a.v]).toEqual([3, mid.ti, 2]);
+    playUntil(a, (s) => s.li === 4);
+    const done = { ...goTo(6, 3), done: true }; delete (done as any).v;
+    const b = R.upgrade(done);
+    expect([b.done, b.li, b.unlocked]).toEqual([false, 4, 4]);
+    expect(R.upgrade(b)).toEqual(b);
   });
 });

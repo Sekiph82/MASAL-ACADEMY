@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-22",
-  "date": "2026-12-25T16:04:37.299Z",
+  "date": "2026-12-25T16:27:22.721Z",
   "seed": 1,
-  "runtimeMs": 31460,
+  "runtimeMs": 33474,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 174,
+    "steps": 472,
     "finished": "won",
     "notes": []
   },
@@ -35,7 +35,7 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "levels": 1
+        "levels": 2
       }
     },
     {
@@ -46,6 +46,10 @@
         {
           "msg": "G06-01-22-L04: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
           "loc": "G06-01-22-L04"
+        },
+        {
+          "msg": "G06-01-22-L10: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-01-22-L10"
         }
       ]
     },
@@ -88,12 +92,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 74,
+        "groups": 216,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 74,
-        "longestRate": 0.027,
-        "shortestRate": 0.027,
+        "measured": 72,
+        "longestRate": 0.139,
+        "shortestRate": 0.014,
         "contentQa": null
       }
     },

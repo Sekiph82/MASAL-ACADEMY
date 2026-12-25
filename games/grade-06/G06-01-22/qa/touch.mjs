@@ -100,7 +100,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   });
   const seen = new Set();
   let wrongDone = new Set(), taps = 0, n = 5, dragged = new Set();
-  for (; taps < 900; taps++) {
+  for (; taps < 3000; taps++) {
     const st = await page.evaluate(() => {
       const S = window.__GA__.state(), R = window.GAME_RULES;
       if (S.done) return { done: true };

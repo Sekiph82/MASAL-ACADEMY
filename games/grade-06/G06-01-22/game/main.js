@@ -557,6 +557,7 @@
     if (st.k === 'choose' && S.task.team > 1) return t('goal.line2', { i: S.team.length + 1 });
     if (st.k === 'line' || st.k === 'choose') return t('goal.line');
     if (st.k === 'play') return t('goal.play', { name: nameOf(S.chosen), i: Math.min(S.shotsDone + 1, st.n), n: st.n });
+    if (st.k === 'balance') return t(st.mode === 'add' ? 'goal.balanceAdd' : 'goal.balance', { t: fmt(st.target) });
     return t(`goal.${st.k}`, { name, n: S.task.best ? R.row(S, S.task.best)?.shots?.length : 0 });
   }
 
@@ -634,10 +635,12 @@
       return;
     }
     if (S.waitGo) btn(controls, 'go', t('go'), 'big go');
+    if (R.season.KINDS.has(st.k)) return seasonBoard(S, st);
     if (st.k === 'play') {
       board.classList.add('corner');
       const r = R.row(S, S.chosen), c = card(t('playTitle', { name: nameOf(S.chosen) }), 'playcard');
       if (r.series) el(c, 'div', t('playSeries', { list: r.series.join(' · ') }), 'note');
+      else if (r.power !== undefined) el(c, 'div', t('playPower', { h: Math.round(r.power * 8), n: 8 }), 'note');
       else cells(el(c, 'div', '', 'line'), r.shots, 0, r.shots.length > 12 ? 'small' : '');
       if (S.task.team > 1) el(c, 'p', t('playTurns', { list: S.team.map(nameOf).join(' → ') }), 'note');
       el(c, 'p', t(S.guard ? 'playGuarded' : 'playNote', { name: nameOf(S.chosen) }), 'note');
@@ -742,6 +745,141 @@
     }
   }
 
+  // ---- L05–L10 panoları
+  /** Metin parametresi başka bir metnin anahtarıysa (s.…) çevrilir. */
+  const words = (o) => t(o.key, Object.fromEntries(Object.entries(o.vars || {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v) : v])));
+  const SVG = 'http://www.w3.org/2000/svg';
+  function sv(parent, tag, attrs, text) { const e = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; parent.append(e); return e; }
+  /** Küçük saha: pota üstte; nokta atışın yapıldığı yer. */
+  function courtPic(parent, item) {
+    const s = sv(parent, 'svg', { viewBox: '0 0 300 190', class: 'courtpic', role: 'img', 'aria-label': t('shotCard') });
+    sv(s, 'rect', { x: 2, y: 2, width: 296, height: 186, rx: 10, class: 'floor' });
+    sv(s, 'path', { d: 'M20 2 V30 A130 130 0 0 0 280 30 V2', class: 'mark' });
+    sv(s, 'path', { d: 'M105 2 V88 H195 V2', class: 'mark' });
+    sv(s, 'circle', { cx: 150, cy: 20, r: 10, class: 'ring' });
+    let x, y;
+    if (item.bin === 'line') { x = 120 + item.x * 7.5; y = 88; } else {
+      const a = (35 + item.x * 13.75) * Math.PI / 180, d = item.bin === 'near' ? 22 + item.y * 5 : 146 + item.y * 3;
+      x = 150 + Math.cos(a) * d * (item.bin === 'near' ? 1 : 0.95); y = 20 + Math.sin(a) * d;
+      if (item.bin === 'far') y = Math.max(y, 120);
+    }
+    sv(s, 'circle', { cx: x, cy: Math.min(178, y), r: 9, class: 'spot' });
+  }
+  function itemCard(parent, st, item) {
+    const box = el(parent, 'div', '', 'item');
+    if (st.view === 'q') el(box, 'p', t(`q.${item.q}`), 'itemtext');
+    else if (st.view === 'court') { el(box, 'strong', t('shotCard')); courtPic(box, item); }
+    else if (st.view === 'vote') { el(box, 'strong', t('voteCard')); el(box, 'p', t('voteText', { c: t(`s.cat.${item.bin}`) }), 'itemtext big1'); }
+    else if (st.view === 'dots') { el(box, 'strong', t('itemSeries')); const line = el(box, 'div', '', 'line'); cells(line, Array.from({ length: 5 }, (_, i) => (i < item.v ? 1 : 0))); }
+    else { el(box, 'strong', t('itemScore')); el(box, 'p', String(item.v), 'itemtext big1'); }
+  }
+  /** Sütunlar aynı zamanda grafiktir: yerleşen kayıtlar içinde birikir. */
+  function bins(parent, S, st) {
+    const placed = st.items.slice(0, S.at), box = el(parent, 'div', '', `bins ${st.view}`);
+    if (st.view === 'stem') el(box, 'strong', t('stemHead'));
+    for (const b of st.bins) {
+      const open = !S.waitGo && legal.has(`bin-${b}`);
+      const target = open ? btn(box, `bin-${b}`, '', 'bin') : el(box, 'div', '', 'bin');
+      const mine = placed.filter((i) => i.bin === b);
+      if (st.view === 'dots') { const col = el(target, 'span', '', 'dotcol'); mine.forEach(() => el(col, 'i')); el(target, 'b', b); }
+      else if (st.view === 'stem') { el(target, 'b', `${b} |`); el(target, 'span', mine.map((i) => i.v % 10).join(' '), 'leaves'); }
+      else {
+        el(target, 'b', t(st.view === 'q' ? `bin.${b}` : `s.cat.${b}`));
+        if (st.view === 'q') mine.forEach((i) => el(target, 'small', t(`q.${i.q}`)));
+        else tallyMarks(target, mine.length);
+      }
+    }
+  }
+  function tallyMarks(parent, n) {
+    const box = el(parent, 'span', '', 'tally');
+    box.setAttribute('aria-label', String(n));
+    for (let i = 0; i < n; i += 5) el(box, 'i', '', `five n${Math.min(5, n - i)}`);
+  }
+  function dotWalls(parent, show) {
+    const box = el(parent, 'div', '', 'walls');
+    for (const w of show.walls) {
+      const one = el(box, 'div', '', 'wall');
+      if (w.p) who(one, w.p);
+      const row_ = el(one, 'div', '', 'bins dots');
+      for (let v = 0; v <= 5; v++) { const c = el(row_, 'div', '', 'bin'); c.setAttribute('aria-label', `${v}: ${w.v.filter((x) => x === v).length}`); const col = el(c, 'span', '', 'dotcol'); w.v.filter((x) => x === v).forEach(() => el(col, 'i')); el(c, 'b', String(v)); }
+    }
+    el(parent, 'p', t('dotsLabel'), 'note');
+  }
+  function stemPlots(parent, show) {
+    const box = el(parent, 'div', '', 'walls');
+    for (const p of show.plots) {
+      const one = el(box, 'div', '', 'wall');
+      if (p.p) who(one, p.p);
+      const list = el(one, 'div', '', 'bins stem');
+      el(list, 'strong', t('stemHead'));
+      for (const s of [1, 2, 3, 4]) { const r = el(list, 'div', '', 'bin'); el(r, 'b', `${s} |`); el(r, 'span', p.v.filter((v) => Math.floor(v / 10) === s).map((v) => v % 10).sort((a, b) => a - b).join(' '), 'leaves'); }
+    }
+  }
+  function chart(parent, show) {
+    if (!show) return;
+    if (show === 'books') return void ledger(K.S.task.rows);
+    const box = el(parent, 'div', '', 'chart');
+    if (show.type === 'dots') dotWalls(box, show);
+    else if (show.type === 'stem') stemPlots(box, show);
+    else if (show.type === 'rates') for (const r of show.table) { const line = el(box, 'div', '', 'line'); el(line, 'b', t(`s.cat.${r.c}`), 'cat'); el(line, 'span', t('rateRow', r)); }
+    else if (show.type === 'freq') for (const r of show.table) { const line = el(box, 'div', '', 'line'); el(line, 'b', t(`s.cat.${r.c}`), 'cat'); if (show.hidden) tallyMarks(line, r.n); else el(line, 'span', String(r.n)); }
+    else if (show.type === 'means') for (const p of show.order) { const line = who(box, p); el(line, 'span', R.row(K.S, p).series.join(' · '), 'serieslist'); }
+    if (show.list) el(box, 'p', t('listLabel', { list: show.list.join(' · ') }), 'note');
+  }
+  function beam(parent, values, pivot) {
+    const max = Math.max(5, ...values), W = 560, x = (v) => 30 + v * (W - 60) / max, tall = Math.max(...values.map((v) => values.filter((u) => u === v).length), 1);
+    const H = 64 + tall * 22 + (pivot === null ? 0 : 10), base = tall * 22 + 8;
+    const s = sv(parent, 'svg', { viewBox: `0 0 ${W} ${H}`, class: 'beam', role: 'img', 'aria-label': t('listLabel', { list: values.join(' · ') }) });
+    sv(s, 'rect', { x: 16, y: base, width: W - 32, height: 9, rx: 4, class: 'plank' });
+    for (let v = 0; v <= max; v++) sv(s, 'text', { x: x(v), y: base + 28, class: 'tick' }, v);
+    const n = {};
+    for (const v of values) { n[v] = (n[v] || 0) + 1; sv(s, 'circle', { cx: x(v), cy: base - 11 - (n[v] - 1) * 22, r: 10, class: 'spot' }); }
+    if (pivot !== null) sv(s, 'path', { d: `M${x(pivot)} ${base + 32} l-16 22 h32 z`, class: 'fulcrum' });
+  }
+  function seasonBoard(S, st) {
+    const c = card(t(`task.${S.task.kind}`), 'season');
+    if (st.k === 'sort') {
+      const w = el(c, 'div', '', 'work');
+      if (!S.waitGo && st.items[S.at]) itemCard(w, st, st.items[S.at]);
+      bins(w, S, st);
+    } else if (st.k === 'slots') {
+      for (const slot of st.slots) {
+        const line = el(c, 'div', '', 'slotrow');
+        el(line, 'b', t(`slot.${slot.id}`));
+        slot.opts.forEach((o, i) => {
+          const on = S.pick[slot.id] === o;
+          const b = !on && !S.waitGo ? btn(line, `set-${slot.id}-${i}`, t(`s.${o}`), 'chip') : el(line, 'button', t(`s.${o}`), `chip${on ? ' on' : ''}`);
+          if (on) { b.type = 'button'; b.disabled = true; b.setAttribute('aria-pressed', 'true'); }
+        });
+      }
+      if (!S.waitGo) btn(controls, 'check', t('check'), 'big go');
+    } else if (st.k === 'opt') {
+      el(c, 'p', words(st.q), 'ask');
+      chart(c, st.show);
+      const list = el(c, 'div', '', 'choices');
+      for (const o of st.opts) { const b = S.waitGo ? el(list, 'div', words(o.text), `evidence${o.ok ? ' won' : ''}`) : btn(list, `opt-${o.id}`, words(o.text), 'evidence'); b.dataset.o = o.id; }
+    } else if (st.k === 'num') {
+      const w = el(c, 'div', '', 'work'), left = el(w, 'div');
+      el(left, 'p', words(st.q), 'ask');
+      chart(left, st.show);
+      const line = el(left, 'div', '', 'line'); const b = el(line, 'span', S.values.num || '…', 'entry on'); b.setAttribute('role', 'status');
+      if (!S.waitGo) keypad(w);
+    } else if (st.k === 'balance') {
+      const values = st.mode === 'add' && S.pivot !== null ? [...st.values, S.pivot] : st.values;
+      if (st.p) who(c, st.p);
+      beam(c, values, st.mode === 'add' ? st.target : S.pivot);
+      el(c, 'p', st.mode === 'add' ? t('balTarget', { t: fmt(st.target) }) : t('balAt', { v: fmt(S.pivot) }), 'ask');
+      if (!S.waitGo) {
+        if (st.mode === 'add') for (let v = 0; v <= 5; v++) { const b = btn(controls, `at-${v}`, String(v), `num${S.pivot === v ? ' on' : ''}`, t('balBall', { v })); b.setAttribute('aria-pressed', String(S.pivot === v)); }
+        else { btn(controls, 'move-l', t('balLeft'), 'big'); btn(controls, 'move-r', t('balRight'), 'big'); }
+        btn(controls, 'check', t('check'), 'big go');
+      }
+    } else if (st.k === 'who') {
+      chart(c, st.show);
+      if (!S.waitGo) for (const p of st.p) lineButton(controls, `line-${p}`, p);
+    }
+  }
+
   /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
   function place() {
     const top = coach.offsetHeight + 12;
@@ -835,7 +973,7 @@
     document.querySelector('[data-ga-feedback]').dataset.gaConfirmed = ev === 'step' ? a.id : '';
     schedule();
   });
-  function restore(snap) { if (snap && snap.task && Array.isArray(snap.task.rows) && snap.cols && !Array.isArray(snap.cols)) { api.restore({ ...snap, events: [] }); return true; } return false; }
+  function restore(snap) { if (snap && snap.task && Array.isArray(snap.task.rows) && snap.cols && !Array.isArray(snap.cols)) { api.restore({ ...R.upgrade(snap), events: [] }); return true; } return false; }
   const levelIndex = (id) => R.LEVELS.findIndex((l) => l.id === id);
   bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = levelIndex(p.startLevelId); if (i >= 0 && i !== K.S.li) openLevel(i); });
   bridge.on('start', (p) => { const i = levelIndex(p.levelId); if (i >= 0 && i !== K.S.li) openLevel(i); });
