@@ -1,6 +1,6 @@
-# Kelime Eşleştirme: 21 bölüm, 180 görev
+# Kelime Eşleştirme: 21 bölüm, 185 görev
 
-Neden: 5 salon ve 40 cümle vardı; oyuncu oyunun bittiğini anlamadan aynı salonları yineledi (sahip, 2026-12-25). Hedef `docs/level-plans/GAME_LEVELS.json` kaydı: 165 özgün görev + 15 izinli MEB yuvası. Çıktı yalnız G6-TR-67 (T.O.6.20, anlam ilişkileri).
+Neden: 5 salon ve 40 cümle vardı; oyuncu oyunun bittiğini anlamadan aynı salonları yineledi (sahip, 2026-12-25). Hedef `docs/level-plans/GAME_LEVELS.json` kaydı: 165 özgün görev + MEB soruları. Çıktı yalnız G6-TR-67 (T.O.6.20, anlam ilişkileri).
 
 ## Değişmezler
 - Labirent, Kıtır, yıldız sayacı, duran zaman, lekeler (düşman, sözcük taşımaz, yalnız kazanılınca kurur), dört dost (sözcük taşır). Cevap yürüyüştür; şık ekranı yok (19–21 dışında).
@@ -31,9 +31,9 @@ Neden: 5 salon ve 40 cümle vardı; oyuncu oyunun bittiğini anlamadan aynı sal
 | 18 | L18 | Onarım atölyesi: çocuğun kendi yanlışlarından seçilen görevler | diagnostic | 6 |
 | 19 | L19 | Gündüz masası: labirent yok, düz sınav sayfası, yeni metinler | transfer | 12 |
 | 20 | L20 | Bir hafta sonra: görülmemiş maddelerle kalıcılık (3 gün geçmeden önerilmez, kilitlemez) | transfer | 12 |
-| 21 | L21 | MEB masası: 15 yuva. İzin gelene kadar boş, açıkça "bekliyor" yazar, oyunu kilitlemez | assessment | 15 |
+| 21 | L21 | MEB masası: 20 resmî soru (`meb.json`). Soru MEB'in sayfasında açılır, cevap oyunda işaretlenir; konu konu sonuç ve eksik salona dönüş. Metin kopyalanmaz, oyunu kilitlemez | assessment | 20 |
 
-165 özgün + 15 yuva. En az altı farklı labirent haritası; art arda iki salon aynı haritayı kullanmaz.
+165 özgün + 20 resmî soru. En az altı farklı labirent haritası; art arda iki salon aynı haritayı kullanmaz.
 
 ## Oyun bitti mi?
 Salon haritası her salonu "yeni / bitti / yıldızlı" ve kalan yeni cümle sayısıyla gösterir. 17'den sonra bitiş sahnesi: "Kütüphane kurtuldu!" ve üç seçenek (yıldızsız salonlar, görülmemiş cümleler, sınav masası). "Yine" düğmesi artık baştan başlatır gibi görünmez.

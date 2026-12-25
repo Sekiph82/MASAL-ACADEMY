@@ -1,0 +1,173 @@
+{
+ "note": "Soru metni bu depoda yoktur; sorular MEB sayfasında açılır. Cevap harfleri resmî anahtardan değil, sorular çözülerek yazıldı: öğretmen denetimi bekliyor.",
+ "publisher": "MEB Ölçme, Değerlendirme ve Sınav Hizmetleri Genel Müdürlüğü",
+ "checked": "2026-12-25",
+ "answerSource": "solved_by_project",
+ "teacherCheck": true,
+ "tests": [
+  {
+   "title": "6. Sınıf Türkçe Kazanım Kavrama Testi 8",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/8.pdf",
+   "questions": [
+    {
+     "no": 1,
+     "pdfPage": 1,
+     "answer": "B",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 2,
+     "pdfPage": 1,
+     "answer": "C",
+     "topic": "es",
+     "repairHall": "L02"
+    },
+    {
+     "no": 5,
+     "pdfPage": 1,
+     "answer": "D",
+     "topic": "zit",
+     "repairHall": "L03"
+    },
+    {
+     "no": 6,
+     "pdfPage": 1,
+     "answer": "D",
+     "topic": "zit",
+     "repairHall": "L03"
+    },
+    {
+     "no": 7,
+     "pdfPage": 2,
+     "answer": "C",
+     "topic": "secim",
+     "repairHall": "L14"
+    }
+   ]
+  },
+  {
+   "title": "6. Sınıf Türkçe Kazanım Kavrama Testi 7",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/7.pdf",
+   "questions": [
+    {
+     "no": 1,
+     "pdfPage": 1,
+     "answer": "C",
+     "topic": "secim",
+     "repairHall": "L14"
+    },
+    {
+     "no": 2,
+     "pdfPage": 1,
+     "answer": "C",
+     "topic": "es",
+     "repairHall": "L02"
+    },
+    {
+     "no": 3,
+     "pdfPage": 1,
+     "answer": "D",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 4,
+     "pdfPage": 1,
+     "answer": "D",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 5,
+     "pdfPage": 1,
+     "answer": "A",
+     "topic": "zit",
+     "repairHall": "L03"
+    }
+   ]
+  },
+  {
+   "title": "6. Sınıf Türkçe Kazanım Kavrama Testi 1",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/1.pdf",
+   "questions": [
+    {
+     "no": 1,
+     "pdfPage": 1,
+     "answer": "D",
+     "topic": "secim",
+     "repairHall": "L14"
+    },
+    {
+     "no": 5,
+     "pdfPage": 1,
+     "answer": "C",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 6,
+     "pdfPage": 1,
+     "answer": "B",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 7,
+     "pdfPage": 2,
+     "answer": "C",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 8,
+     "pdfPage": 2,
+     "answer": "A",
+     "topic": "baglam",
+     "repairHall": "L05"
+    }
+   ]
+  },
+  {
+   "title": "6. Sınıf Türkçe Kazanım Kavrama Testi 2",
+   "url": "https://cdn.eba.gov.tr/yardimcikaynaklar/2022/11/kt/6kt/turk/2.pdf",
+   "questions": [
+    {
+     "no": 1,
+     "pdfPage": 1,
+     "answer": "B",
+     "topic": "secim",
+     "repairHall": "L14"
+    },
+    {
+     "no": 6,
+     "pdfPage": 1,
+     "answer": "B",
+     "topic": "secim",
+     "repairHall": "L14"
+    },
+    {
+     "no": 7,
+     "pdfPage": 2,
+     "answer": "D",
+     "topic": "baglam",
+     "repairHall": "L05"
+    },
+    {
+     "no": 10,
+     "pdfPage": 2,
+     "answer": "C",
+     "topic": "secim",
+     "repairHall": "L14"
+    },
+    {
+     "no": 12,
+     "pdfPage": 2,
+     "answer": "C",
+     "topic": "baglam",
+     "repairHall": "L05"
+    }
+   ]
+  }
+ ]
+}
