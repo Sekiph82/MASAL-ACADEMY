@@ -193,13 +193,20 @@ export function createBench(env) {
   // Dokunulan nesnenin eylemi; testere sürüklenirken çubuk boyunca en yakın çizgi.
   function hit(ray) {
     if (!station) return null;
+    if (q.kind === 'site') return /^s\d$/.test(state.step) && !state.job.shown && ray.intersectObjects([station.things[Number(state.step[1])], station.area], true).length ? 'thing' : null;
     const found = ray.intersectObject(root, true).find(h => h.object.visible && h.object.userData.act);
     return found?.object.userData.act || null;
   }
   function markAt(ray) {
     const p = new T.Vector3();
+    if (q.kind === 'site') { // kavanozun düzlemi: parmağın yüksekliği yüzeye, ortaya ya da dibe denk gelir
+      if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -station.z), p) || Math.abs(p.x - station.x) > 1.25 || p.y < BENCH - .2 || p.y > station.base + station.H + .5) return null;
+      return 'flag-' + (p.y > station.base + station.H * .7 ? 'float' : p.y < station.base + station.H * .25 ? 'sink' : 'stay');
+    }
     if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -(BENCH + .3)), p)) return null;
     return 'mark-' + Math.min(9, Math.max(1, Math.round((p.x + 4) / .42)));
   }
-  return { update, tick, pose, hit, markAt, get on() { return root.visible; } };
+  /* sıradaki cismin ekrandaki yeri için (denetim betikleri) */
+  const held = () => q?.kind === 'site' && /^s\d$/.test(state.step) ? station.things[Number(state.step[1])] : null;
+  return { update, tick, pose, hit, markAt, held, get on() { return root.visible; } };
 }

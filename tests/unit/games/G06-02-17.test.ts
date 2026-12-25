@@ -569,6 +569,26 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     answer(s); expect(s.step).toBe('drop'); expect(s.err).toBeNull();
     for (const k of ['E_QUIZ', 'E_QUIZ.mass', 'a.quiz', 'a.quizMass', 'quizHead', 'quizHeadMass']) expect(tr[k], k).toBeTruthy();
   });
+  it('sayı tutmazsa merdiven: ilk adım, başka bir örnek birlikte, sonunda sonuç gösterilir; duvar yok', () => {
+    const s = until(bench('KS-01'), 'drop'), q = byId['KS-01'];
+    doSteps(s, ['bead-' + q.beads.findIndex((b: any) => b.rest !== q.targets[0])]);
+    const goal = s.quiz.goal, miss = () => { doSteps(s, ['key-9', 'key-9', 'key-9', 'check']); };
+    miss(); expect(s.quiz.tries).toBe(1); expect(s.quiz.ex).toBeFalsy();
+    miss(); expect(s.quiz.ex).toBeTruthy(); expect(s.quiz.ex.goal).not.toBe(goal);
+    miss(); expect(s.quiz.ex.shown).toBe(true);
+    for (const c of s.quiz.ex.goal) doSteps(s, ['key-' + c]); doSteps(s, ['check']);
+    expect(s.quiz.ex).toBeFalsy(); expect(s.quiz.goal).toBe(goal);
+    miss(); expect(s.quiz.shown).toBe(true); answer(s); expect(s.step).toBe('drop');
+    for (const k of ['quizEx', 'quizExShown', 'quizShown', 'quizBack', 'exHead', 'exHeadMass', 'exStep', 'exStepMass', 'step1', 'stepMass', 'stepShown', 'stepShownMass']) expect(tr[k], k).toBeTruthy();
+  });
+  it('MEB yıldızı yalnız ilk kez görülen sorularla: görülen soruyu doğru yapmak yıldız getirmez', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.id === L(23));
+    const fresh = open(li); while (!fresh.port) doSteps(fresh, [good(fresh)]);
+    expect(fresh.passed[L(23)]).toBe(true);
+    const s = open(li); for (const id of R.LEVELS[li].pool) s.seen[id] = 1;
+    R.jumpTo(s, li); while (!s.port) doSteps(s, [good(s)]);
+    expect(s.passed[L(23)]).toBeFalsy(); expect(R.actions(s).map((a: any) => a.id)).toContain('sail'); expect(tr.mebRepeat).toBeTruthy();
+  });
   it('yalnız dokunarak (sayı yazmadan) hiçbir bölüm yıldızla bitmez; L06, L09, L17 sona da ulaşmaz', () => {
     let seed = 9;
     const rnd = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };

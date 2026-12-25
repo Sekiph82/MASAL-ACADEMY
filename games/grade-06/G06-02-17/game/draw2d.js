@@ -15,6 +15,8 @@
       if (level > 0) rect(x - w / 2, y + h * (1 - level), w, h * level, fill, null);
       line(x - w / 2, y, x - w / 2, y + h); line(x - w / 2, y + h, x + w / 2, y + h); line(x + w / 2, y + h, x + w / 2, y);
     };
+    // Koyu sıvının üstünde de okunan etiket: açık zemin, koyu yazı.
+    const tag = (str, x, y) => { g.font = 'bold 17px system-ui'; const w = g.measureText(str).width + 14; rect(x - w / 2, y - 18, w, 24, paper, null); text(str, x, y); };
     const flagY = { float: .08, stay: .5, sink: .9 };
     const PAINT = ['#2f9e8f', '#d9754c', '#6f78c9', '#c9a13b', '#b35c8d'];
     const base = H - 135;
@@ -65,7 +67,7 @@
         vessel(tx - (s.step === 'layer' ? 110 : 0), top, 120, h, 0);
         for (const n of [1, 2]) line(tx - (s.step === 'layer' ? 170 : 60), top + n * third, tx - (s.step === 'layer' ? 50 : -60), top + n * third, ink, 1);
         const cx = tx - (s.step === 'layer' ? 110 : 0);
-        shown.forEach((li, n) => { if (li === null) return; rect(cx - 58, top + n * third, 116, third, q.liquids[li].color, null); text(q.liquids[li].name, cx, top + n * third + third / 2 + 6); });
+        shown.forEach((li, n) => { if (li === null) return; rect(cx - 58, top + n * third, 116, third, q.liquids[li].color, null); tag(q.liquids[li].name, cx, top + n * third + third / 2 + 6); });
         if (s.step === 'layer') q.liquids.forEach((l, i) => { if (s.slots.includes(i)) return; const [x, y] = at('cup' + i); vessel(x, y - 110, 62, 78, .7, l.color); if (s.sel === i) { g.strokeStyle = '#d8402b'; g.lineWidth = 4; g.strokeRect(x - 40, y - 118, 80, 92); } });
         else { const where = s.step === 'observe' ? q.rest : null; const y = where === null ? top - 20 : [top + 16, top + third, top + 2 * third, top + h - 16][where]; ball(cx, y, 15, '#c9864a'); }
         break;
@@ -151,7 +153,7 @@
       }
       case 'drop': {
         const x = W * .36, top = H * .1, h = H * .72 - top - 46, third = h / 3, y = [top + 14, top + third, top + 2 * third, top + h - 14];
-        q.liquids.forEach((l, i) => { rect(x - 80, top + i * third, 160, third, l.color, null); text(l.name, x, top + i * third + third / 2 + 6); });
+        q.liquids.forEach((l, i) => { rect(x - 80, top + i * third, 160, third, l.color, null); tag(l.name, x, top + i * third + third / 2 + 6); });
         vessel(x, top - 6, 160, h + 6, 0);
         const set = J.beadsOf(s, q), size = b => 7 + Math.cbrt(b.v) * 3.4;
         if (s.step !== 'observe') { const ry = y[q.targets[s.step === 'drop' ? 0 : 1]]; line(x - 104, ry, x + 104, ry, gold, 7); text('halka', x - 134, ry + 5); }

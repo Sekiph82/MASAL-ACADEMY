@@ -215,6 +215,7 @@
     const independent = l.measured && !s.dirty && !s.hint;
     if (!skipped) {
     const record = { id: q.id, level: l.id, clean: !s.dirty, independent, claim: s.claim && s.claim.flag === q.result, hinted: s.usedHint };
+    if (l.kind === 'meb') record.fresh = (s.seen[q.id] || 0) <= 1;
     s.records.push(record); s.levelRecords.push(record);
     if (q.id.startsWith('SF-02')) event(s, 'tutorial_completed', {});
     // Hatalı veya yardımlı bağımsız görev aynı örnekle değil, havuzdaki başka örnekle yeniden ölçülür.
@@ -226,7 +227,7 @@
     event(s, 'level_completed', { phase: l.phase, tasksTotal: s.levelRecords.length,
       tasksCorrect: s.levelRecords.filter(r => r.clean).length, tasksIndependentCorrect: good });
     if (!s.parts.includes(l.id)) s.parts.push(l.id);
-    const starred = l.measured ? good >= 2 : s.levelRecords.filter(r => r.clean && !r.hinted).length >= l.need;
+    const starred = l.measured ? good >= 2 : s.levelRecords.filter(r => r.clean && !r.hinted && r.fresh !== false).length >= l.need;
     if (starred) s.passed[l.id] = true;
     s.port = true; s.err = null; s.help = false;
   }
@@ -251,6 +252,19 @@
       case 'shape': return { name: q.name, mass: boatMass(s) };
       default: return null;
     }
+  }
+  // Sayı tutmazsa merdiven: 1) hangi iki sayı birbirine ait, 2) başka bir örnek birlikte çözülür,
+  // örnekten sonra da tutmazsa işlem sonucuyla gösterilir. Ceza ve süre yok; kimse bu ekranda kalmaz.
+  const EXAMPLES = [[60, 30], [90, 30], [80, 20], [100, 20], [50, 25]], LOADS = [[50, 10], [30, 20], [40, 5]];
+  function stuck(s) {
+    const z = s.quiz; s.err = 'E_QUIZ';
+    if (z.ex) { z.ex = { ...z.ex, shown: true }; return; }
+    z.tries = (z.tries || 0) + 1;
+    if (z.tries < 2) return;
+    if (z.tried) { z.shown = true; return; }
+    const list = z.mass ? LOADS : EXAMPLES, at = (s.ti + s.li) % list.length;
+    const pair = [...list.slice(at), ...list.slice(0, at)].find(([a, b]) => fmt(z.mass ? a + b : a / b) !== z.goal);
+    z.ex = { a: pair[0], b: pair[1], goal: fmt(z.mass ? pair[0] + pair[1] : pair[0] / pair[1]) };
   }
   function ask(s, q, step, k) {
     const x = s.err && level(s).fresh ? quizOf(s, q, step, k) : step === 'shape' && s.err ? quizOf(s, q, step, k) : null;
@@ -277,9 +291,11 @@
         if (ch === 'del') s.input = s.input.slice(0, -1);
         else if (s.input.length < 6 && !(ch === ',' && s.input.includes(','))) s.input += ch;
       } else if (k === 'check') {
-        const right = Math.abs(num(s.input) - num(s.quiz.goal)) < .006;
+        const right = Math.abs(num(s.input) - num((s.quiz.ex || s.quiz).goal)) < .006;
         s.input = '';
-        if (!right) { s.err = 'E_QUIZ'; return; }
+        if (!right) { stuck(s); return; }
+        // Örnek birlikte çözüldü: kendi sorusuna döner.
+        if (s.quiz.ex) { s.quiz = { ...s.quiz, ex: null, tries: 1, tried: true }; return; }
         const on = s.quiz.advance;
         s.quiz = null;
         if (on) { s.job.shown = false; s.flag = null; advance(s); }
@@ -475,7 +491,7 @@
     const q = task(s);
     const typed = goal => s.input === goal ? 'check' : goal.startsWith(s.input) ? 'key-' + goal[s.input.length] : 'key-del';
     const fill = (left, list) => left < 0 ? 'back' : 'add-' + list.find(b => b <= left);
-    if (s.quiz) return [typed(s.quiz.goal)];
+    if (s.quiz) return [typed((s.quiz.ex || s.quiz).goal)];
     if (JOBS[q.kind] && s.step !== 'observe') return [JOBS[q.kind].good(s, q)];
     switch (s.step) {
       case 'claim': return !s.flag ? FLAGS : ['why-stuff', 'why-mass', 'why-size'];

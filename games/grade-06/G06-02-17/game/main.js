@@ -1,6 +1,7 @@
 (async () => {
   'use strict';
   const t = await window.GAI18n, R = window.GAME_RULES, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
+  window.SINK_TEXT = t;
   const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
   const world = $('world'), hot = $('hot'), work = $('work'), sheet = $('sheet'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fmt = R.fmt, levelName = i => t('L' + Number(R.LEVELS[i].id.slice(-2))), storeKey = 'sink-float-v2';
@@ -81,7 +82,9 @@
     if (s.done) return t('a.done');
     if (s.quiz && !s.port) {
       const z = s.quiz;
-      if (s.err === 'E_QUIZ') return z.mass ? t('E_QUIZ.mass') : t('E_QUIZ', { m: z.m, v: z.v });
+      if (z.ex) return t(z.ex.shown ? 'quizExShown' : 'quizEx', { goal: z.ex.goal });
+      if (s.err === 'E_QUIZ') return z.shown ? t('quizShown', { goal: z.goal }) : z.mass ? t('E_QUIZ.mass') : t('E_QUIZ', { m: z.m, v: z.v });
+      if (z.tried) return t('quizBack');
       if (!z.code) return t('a.shapeOk', v);
       return speech({ ...s, quiz: null, err: z.code }, q) + ' ' + t(z.mass ? 'a.quizMass' : 'a.quiz');
     }
@@ -233,7 +236,7 @@
     }
   };
 
-  const jobUI = window.SINK_JOB_UI({ R, t, el, btn, hot, work, lines, grid, spot, flags: () => flags(), keypad: () => keypad(), fmt, next, bridge, rerender: () => refresh(), mebbox: $('mebbox') });
+  const jobUI = window.SINK_JOB_UI({ R, t, el, btn, hot, work, lines, grid, spot, flags: () => flags(), keypad: () => keypad(), fmt, next, bridge, rerender: () => refresh(), mebbox: $('mebbox'), flat: () => !view, pin: (e, x, y, z) => pin(e, x, y, z) });
   function facts(s, q, parts) {
     const box = el(work, 'div', '', 'facts');
     for (const [k, val] of [['mass', parts.m && q.m + ' g'], ['volume', parts.v && q.v + ' cm³'], ['density', parts.d && fmt(q.d) + ' g/cm³']]) {
@@ -399,11 +402,20 @@
   }
   // Seçmeli bir işte yanılınca: yeniden seçmeden önce sayıyı yaz.
   function quizPanel(s) {
-    const z = s.quiz;
+    const z = s.quiz, unit = z.mass ? 'g' : 'g/cm³';
+    if (z.ex) { // birlikte çözülen örnek: aynı iş, başka sayılar
+      const { a, b, goal, shown } = z.ex;
+      el(work, 'h3', t(z.mass ? 'exHeadMass' : 'exHead'));
+      lines(z.mass ? [[t('clayMass'), a + ' g'], [t('lampMass'), b + ' g']] : [[t('mass'), a + ' g'], [t('volume'), b + ' cm³']]);
+      el(work, 'p', t(z.mass ? 'exStepMass' : 'exStep', { a, b }), 'state');
+      el(work, 'div', '', 'answerline').append(Object.assign(document.createElement('b'), { textContent: (z.ex.shown && !s.input ? '… (' + goal + ')' : s.input || '…') + ' ' + unit }));
+      keypad(); return;
+    }
     el(work, 'h3', t(z.mass ? 'quizHeadMass' : 'quizHead', { name: z.name }));
     if (z.mass) lines([[t('clayMass'), R.task(s).m + ' g'], ...(s.lamp ? [[t('lampMass'), R.task(s).lamp + ' g']] : [])]);
     else lines([[t('mass'), z.m + ' g'], z.after !== undefined ? [t('span'), z.before + ' → ' + z.after + ' cm³'] : [t('volume'), z.v + ' cm³']]);
-    el(work, 'div', '', 'answerline').append(Object.assign(document.createElement('b'), { textContent: (s.input || '…') + ' ' + (z.mass ? 'g' : 'g/cm³') }));
+    if (z.tries || z.tried) el(work, 'p', z.shown ? t(z.mass ? 'stepShownMass' : 'stepShown', { a: z.mass ? R.task(s).m : z.m, b: z.mass ? R.task(s).lamp : z.v, goal: z.goal }) : t(z.mass ? 'stepMass' : 'step1', { m: z.m, v: z.v }), 'state');
+    el(work, 'div', '', 'answerline').append(Object.assign(document.createElement('b'), { textContent: (s.input || '…') + ' ' + unit }));
     keypad();
   }
   function port(s) {
@@ -411,6 +423,7 @@
     if (l.fresh) {
       const clean = s.levelRecords.filter(r => r.clean && !r.hinted).length;
       el(work, 'p', l.kind === 'meb' ? t(s.levelRecords.length ? 'mebDone' : 'mebNone', { n: clean, of: s.levelRecords.length }) : s.passed[l.id] ? t('passed', { n: clean, of: s.levelRecords.length }) : t('failed', { need: l.need, n: clean }), s.passed[l.id] ? 'won' : 'state');
+      if (l.kind === 'meb' && !s.passed[l.id] && s.levelRecords.some(r => r.fresh === false)) el(work, 'p', t('mebRepeat'), 'state');
       const ids = new Set(s.levelRecords.map(r => r.id)), codes = [...new Set((s.errors || []).filter(e => ids.has(e.task)).map(e => e.code))];
       if (codes.length) el(work, 'p', t('revisit', { list: codes.map(c => t('s.' + c)).join(', ') }), 'state');
       if (legal('sail')) btn(work, 'sail', t('sail'), 'primary');
@@ -630,13 +643,13 @@
     view?.dispose(); view = null; $('stage').hidden = false; $('center').hidden = true;
     document.documentElement.dataset.view = '2d'; document.documentElement.dataset.reason = String(why); render();
   }
-  window.__SINK__ = { stats: () => view?.stats(), specimen: () => view?.specimen(), openLevel };
+  window.__SINK__ = { stats: () => view?.stats(), specimen: () => view?.specimen(), grab: () => view?.grab(), openLevel };
   window.__VIEW3D__ = { camera: () => view?.camera() };
   if (params.get('view') === '2d') backup('2d');
   else try {
     const m = await import('./view3d.js');
     view = await m.create(world, reduced, () => backup('context-lost'), act, place);
     loading = false; document.documentElement.removeAttribute('data-loading');
-    $('stage').hidden = true; document.documentElement.dataset.view = '3d'; view.stop(paused); render();
+    $('stage').hidden = true; document.documentElement.dataset.view = '3d'; view.stop(paused); refresh();
   } catch (e) { backup(e); }
 })();

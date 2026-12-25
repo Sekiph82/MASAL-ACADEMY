@@ -2,13 +2,19 @@
 import * as T from 'three';
 
 const PI = Math.PI;
+// L24 kavanozunun yeri; ekran düğmeleri ve dokunuş aynı yükseklikleri kullanır (bench: .64).
+const SITE = { x: -2.6, z: -.25, H: 1.7, base: .14 };
 const MAT = { 'Çam': 0xc9864a, 'Meşe': 0x8a5a30, 'Mum': 0xf1dfa8, 'Kauçuk': 0x3d4650, 'Kil': 0xc0704a, 'Cam': 0x8fd3e8, 'Alüminyum': 0xc3ccd3, 'Demir': 0x5d646c };
 const PAINT = [0x2f9e8f, 0xd9754c, 0x6f78c9, 0xc9a13b, 0xb35c8d];
+
+const zones = bench => ({ float: bench + SITE.base + SITE.H - .02, stay: bench + SITE.base + SITE.H * .46, sink: bench + SITE.base + .04 });
 
 export function createJobs3d(h) {
   const { piece, doubled, beadsOf } = window.SINK_JOBS;
   const { mesh, rim, lathe, material, group, tag, pick, slide, scrap, root, P, BENCH, TOP, MID, FLOOR, CX, CZ } = h;
   const glass = () => material(0xd8fbff, .26);
+  const yourPlace = window.SINK_TEXT?.('yourPlace') || 'Senin yerin';
+  window.SINK_SITE = { x: SITE.x, z: SITE.z, zones: zones(BENCH) };
   // Camlı silindir: içindeki sıvı tabandan ölçeklenir.
   function cylinder(g, x, z, r, height, color = 0x37bfe0) {
     const c = group(g); c.position.set(x, BENCH, z);
@@ -103,10 +109,12 @@ export function createJobs3d(h) {
       return { g, cans, tint, things };
     },
     site(q) {
-      const g = group(root), x = -2.6, z = -.25, H = 1.7, base = BENCH + .14;
+      const g = group(root), x = SITE.x, z = SITE.z, H = SITE.H, base = BENCH + SITE.base;
+      // Görünmeyen dokunma alanı: kavanozun kendisi ve az çevresi.
+      const area = mesh(g, new T.CylinderGeometry(1.12, 1.12, H + .7, 16), material(0xffffff), x, base + H / 2, z); area.visible = false;
       rim(g, x, BENCH + .04, z, 2.2, .1, 1.5, 0x103d55, .1);
       lathe(g, x, base, z, [[0, 0], [.92, 0], [.92, H + .25], [.98, H + .33]], material(0xd8fbff, .2)).renderOrder = 7;
-      mesh(g, new T.CylinderGeometry(.89, .89, H, 40), material(q.liquid.color, .68), x, base + H / 2, z).renderOrder = 4;
+      mesh(g, new T.CylinderGeometry(.89, .89, H, 40), material(q.liquid.color, .46), x, base + H / 2, z).renderOrder = 4;
       mesh(g, new T.TorusGeometry(.9, .022, 8, 56), material(0x10364b), x, base + H, z).rotation.x = PI / 2; // sıvı yüzeyi
       tag(g, q.liquid.name, 1.4, .34, x, base + H + .62, z);
       const things = q.objects.map((o, i) => {
@@ -114,7 +122,8 @@ export function createJobs3d(h) {
         block(c, side, PAINT[i], 0, 0, 0); tag(c, String(i + 1), .24, .24, 0, side / 2, side / 2 + .006);
         return c;
       });
-      return { g, things, x, z };
+      const ghost = group(g); const shade = block(ghost, .34, 0xffffff, 0, 0, 0); shade.material = material(0xffffff, .8); shade.renderOrder = 8; tag(ghost, yourPlace, .9, .24, -.62, .17, .2); ghost.visible = false;
+      return { g, things, area, ghost, x, z, base, H };
     },
     drop(q) {
       const g = group(root), x = -1.7, H = .72, base = BENCH + .12, z = -.35;
@@ -231,12 +240,16 @@ export function createJobs3d(h) {
       if (gone) { st.fell.children[0].material.color.set(gone.color); st.fell.children[0].scale.setScalar(size(gone)); st.fell.position.set(st.x + .4, st.y[gone.rest], st.z + .45); }
     },
     site(st, s, q) {
-      const done = s.step === 'observe', H = 1.7, base = BENCH + .14;
-      const at = { float: base + H - .02, stay: base + H * .46, sink: base + .04 };
+      const done = s.step === 'observe', at = zones(BENCH), n = Number(s.step[1]);
+      st.ghost.visible = false;
       st.things.forEach((c, i) => {
-        if (done) slide(c, st.x - .5 + i * .5, at[q.objects[i].result], st.z);
-        else slide(c, -.95 + i * .72, BENCH + (Number(s.step[1]) === i ? .26 : 0), .55);
+        if (done) return slide(c, st.x - .5 + i * .5, at[q.objects[i].result], st.z);
+        // Sıradaki cisim: konduysa kavanozda o yükseklikte, bırakıldıysa gerçek yerinde; diğerleri tezgâhta.
+        if (i === n && s.job.shown) return slide(c, st.x + .2, at[q.objects[i].result], st.z);
+        if (i === n && s.flag) return slide(c, st.x, at[s.flag], st.z);
+        slide(c, -.95 + i * .72, BENCH + (i === n ? .26 : 0), .55);
       });
+      if (!done && s.job.shown && s.job.given[n] !== q.objects[n].result) { st.ghost.visible = true; st.ghost.position.set(st.x - .35, at[s.job.given[n]], st.z); }
     }
   };
   return { BUILD, UPDATE };

@@ -1,6 +1,6 @@
 // L12–L17 ve MEB masasının ekranı. Karar jobs.js’tedir; burada yalnız panel, dünyadaki düğmeler ve Ada’nın cümlesi.
 const SHORT = ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'arow', 'acell', 'afix', 'atest', 'build', 'fill', 'erank', 'bath', 'drop', 'drop2'];
-window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keypad, fmt, next, bridge, rerender, mebbox }) => {
+window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keypad, fmt, next, bridge, rerender, mebbox, flat, pin }) => {
   const { fills, total, piece, doubled, beadsOf, fits } = window.SINK_JOBS;
   const chip = (s, id, txt, key, on) => { const e = spot(btn(hot, id, txt, 'chip soft' + (on ? ' picked' : '')), key); if (on !== undefined) e.setAttribute('aria-pressed', String(on)); return e; };
   const act = (id, txt, key) => spot(btn(hot, id, txt, 'chip go'), key);
@@ -38,6 +38,12 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
   // Yeni durum: sıvı ölçüsü ve her cismin kütlesi ile iki silindir okuması verilir; hacim, yoğunluk yazılmaz.
   // Çocuk cismi kavanozun içinde duracağı yüksekliğe koyar ve bırakır; bırakınca gerçek yerine gider.
   function jar(s, q) {
+    if (!flat()) { // 3B: kavanoz sahnededir; cisim parmakla oraya sürüklenir ya da yüksekliğe dokunulur
+      if (s.job.shown) return;
+      const y = window.SINK_SITE.zones;
+      for (const p of ['float', 'stay', 'sink']) { const b = pin(btn(hot, 'flag-' + p, t('at-' + p), 'chip soft' + (s.flag === p ? ' picked' : '')), window.SINK_SITE.x - 1.5, y[p], window.SINK_SITE.z); b.setAttribute('aria-label', t('put-' + p)); b.setAttribute('aria-pressed', String(s.flag === p)); }
+      return;
+    }
     const n = Number(s.step[1]), o = q.objects[n], shown = !!s.job.shown;
     mebbox.hidden = false; mebbox.className = 'jar'; mebbox.replaceChildren();
     el(mebbox, 'p', q.liquid.name, 'jarname');

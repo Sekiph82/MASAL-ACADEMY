@@ -101,8 +101,15 @@ try {
         // L24: cisim kavanozda parmakla sürüklenerek de konur
         if (q.kind === 'site' && s.step === 's1' && !s.job.shown && !done.has('jar')) {
           done.add('jar'); await page.waitForTimeout(600);
-          const r = await page.locator('.jarbody').boundingBox();
-          await drag([r.x + r.width / 2, r.y + r.height * .12], [r.x + r.width / 2, r.y + r.height * .85]);
+          if (process.env.VIEW === '2d') {
+            const r = await page.locator('.jarbody').boundingBox();
+            await drag([r.x + r.width / 2, r.y + r.height * .12], [r.x + r.width / 2, r.y + r.height * .85]);
+          } else { // 3B: cisim tezgâhtan alınır, kavanozun dibine bırakılır
+            const w = await page.locator('#world').boundingBox(), from = await page.evaluate(() => window.__SINK__.grab());
+            const x = await page.evaluate(() => [window.SINK_SITE.x, window.SINK_SITE.zones.sink, window.SINK_SITE.z]);
+            const to = await page.evaluate(([a, b, c]) => { const cam = window.__VIEW3D__.camera(), v = cam.position.clone().set(a, b + .1, c).project(cam), r = document.getElementById('world'); return [(1 + v.x) * r.clientWidth / 2, (1 - v.y) * r.clientHeight / 2]; }, x);
+            await drag([w.x + from[0], w.y + from[1]], [w.x + to[0], w.y + to[1]]);
+          }
           await page.waitForTimeout(300); const got = (await state()).flag; console.log(name, 'kavanozda sürükleme →', got); assert.equal(got, 'sink');
           await shot(n + '-surukle', 600); faults += await check(n + ' sürükleme');
         }

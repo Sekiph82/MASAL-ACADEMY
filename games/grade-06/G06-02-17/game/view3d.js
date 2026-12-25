@@ -560,7 +560,7 @@ export async function create(box, reduce, fail, act, relayout) {
     const ray = rayAt(p); picked = null; drag = false;
     if (state.done) { picked = ORDER.map(id => items[id]).find(o => (o.visible || o === items.ice) && ray.intersectObject(o === items.ice ? miniCup : o, true).length); return; }
     if (state.port) return;
-    if (bench3.on) { picked = bench3.hit(ray); drag = picked === 'saw'; return; }
+    if (bench3.on) { picked = bench3.hit(ray); drag = picked === 'saw' || picked === 'thing'; return; }
     if (state.step === 'balance') { const hit = ray.intersectObjects(tray, false)[0]; if (hit) { picked = hit.object; return; } }
     if (active) drag = ['pick', 'weigh', 'immerse', 'claim', 'verdict', 'release'].includes(state.step) && ray.intersectObject(active, true).length > 0;
     if (state.step === 'freeze' && ray.intersectObject(cup, true).length) picked = cup;
@@ -569,7 +569,7 @@ export async function create(box, reduce, fail, act, relayout) {
     if (!pointers.has(e.pointerId)) return;
     const old = pointers.get(e.pointerId), p = coords(e); pointers.set(e.pointerId, p);
     if (pointers.size === 2) zoom = clamp(z0 * gap() / Math.max(1, startDist), .8, 1.55);
-    else if (drag && bench3.on) { const id = bench3.markAt(rayAt(p)); if (id && id !== 'mark-' + state.mark) act(id); }
+    else if (drag && bench3.on) { const id = Math.hypot(p.x - origin.x, p.y - origin.y) > 12 && bench3.markAt(rayAt(p)); if (id && id !== 'mark-' + state.mark && id !== 'flag-' + state.flag) act(id); }
     else if (drag && state.step !== 'release') {
       const z = active.position.clone().project(camera).z;
       hand = V(p.x / box.clientWidth * 2 - 1, 1 - p.y / box.clientHeight * 2, z).unproject(camera);
@@ -581,7 +581,7 @@ export async function create(box, reduce, fail, act, relayout) {
   };
   canvas.onpointerup = e => {
     const p = coords(e), still = Math.hypot(p.x - origin.x, p.y - origin.y) < 15;
-    if (pointers.size === 1 && bench3.on) { if (picked && still && picked !== 'saw') act(picked); }
+    if (pointers.size === 1 && bench3.on) { const id = picked === 'thing' ? bench3.markAt(rayAt(p)) : picked; if (picked && still && picked !== 'saw' && id && id !== 'flag-' + state.flag) act(id); }
     else if (pointers.size === 1) {
       if (picked && still) { if (state.done) drop(picked); else if (picked === cup) act('freeze'); else act('add-' + picked.userData.add); }
       else if (drag && TAP[state.step]) { const t = targetFor(), xy = t && project(t[0], t[1], t[2], camera); if (still || t && Math.hypot(p.x - xy[0], p.y - xy[1]) < t[3]) { if (!still) active.position.copy(hand || active.position); act(TAP[state.step]); } }
@@ -701,6 +701,7 @@ export async function create(box, reduce, fail, act, relayout) {
   }
   box.prepend(canvas); pose = { ...POSES.all }; want = POSES.all; resize(); requestAnimationFrame(loop);
   return {
+    grab() { const o = bench3.held(); if (!o) return null; const c = o.getWorldPosition(V()); return project(c.x, c.y + .12, c.z, camera); },
     update, resize, project, slot: id => { const p = slots[id] || slots.log; return [p.x, p.y + .5, p.z]; },
     specimen() { const c = new T.Box3().setFromObject(active).getCenter(V()); return project(c.x, c.y, c.z, camera); },
     camera: () => camera, stop: v => { paused = v; prev = performance.now(); }, center() { yaw = 0; pitch = 0; zoom = 1; cameraPose(); relayout(); },
