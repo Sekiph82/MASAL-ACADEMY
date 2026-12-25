@@ -204,3 +204,6 @@ html[data-exam="1"] #belt { display: none; }
 @media (orientation: landscape) and (max-width: 1180px) { #tools { flex-wrap: wrap; flex: 1; min-width: 0; } #feedback { bottom: 134px; } }
 /* basık ekranda beş yöntem kartı iki sütuna dizilir: soru metni kesilmez, düğme geri bildirimin altında kalmaz */
 @media (max-height: 620px) { html[data-exam="1"] #notebook.many { display: grid; grid-template-columns: 1fr 1fr; align-content: start; } html[data-exam="1"] #notebook.many > :not(.card) { grid-column: 1 / -1; } }
+/* 3B yoksa süsler yazıyla seçilir: düğme yazıya göre genişler, sözcük taşmaz */
+#belt .house.text { width: auto; min-width: 68px; max-width: 132px; padding: 2px 8px; font-size: 16px; line-height: 1.15; }
+.decos .house.text { font-size: 15px; line-height: 1.15; hyphens: auto; }

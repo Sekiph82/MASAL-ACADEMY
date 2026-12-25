@@ -262,7 +262,7 @@
     spots.forEach(({ k, x, pos }) => {
       const md = D.at[k]; const kind = md == null ? null : md; if (kind == null && !keep.has(k)) return;
       if (kind != null) M.props.push({ key: `mine:${it.id}:${k}:${md}`, model: md, rot: faceIn(md, x, bw), pos, s: md === 'light-square' ? 0.85 : 0.95, state: 'idle', text: null, rise: 1 });
-      btn(`spot-${k}`, kind == null ? '＋' : '', [pos[0], 0.3, pos[1]], `spot-btn${kind == null ? '' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${kind}`) }) });
+      btn(`spot-${k}`, kind == null ? '＋' : on3d() ? '' : '✿', [pos[0], 0.3, pos[1]], `spot-btn${kind == null ? '' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${kind}`) }) });
     });
   }
   let townView = false; // "Kasabam" düğmesi: yalnız görünüm
@@ -711,9 +711,11 @@
   // ------------------------------------------------------------ izdüşüm (3D kamera ya da 2D üstten)
   let last2d = null;
   function proj2d(M) {
-    const b = [...(M.bounds || [-8, -6, 8, 6])]; for (const x of M.buttons || []) b[3] = Math.max(b[3], x.pos[2]);
+    // 2B yedekte kadraj yalnız çizilen parsele / evlere ve düğmelere göredir: uzaktaki yol, deniz ve figürler parseli küçültmez
+    const near = [...(M.regions || []).filter((r) => r.key !== 'town:sea').flatMap((r) => r.poly), ...(M.buttons || []).map((x) => [x.pos[0], x.pos[2]])];
+    const b = near.length ? [Math.min(...near.map((q) => q[0])), Math.min(...near.map((q) => q[1])), Math.max(...near.map((q) => q[0])), Math.max(...near.map((q) => q[1]))] : [-8, -6, 8, 6];
     // alet kemeri varsa altta ona ve üstündeki düğmenin yarısına yer bırakılır: düğmeler üst üste binmez
-    const h = box.h - (M.padBottom ? M.padBottom + 36 : 0); const s = Math.min(box.w / (b[2] - b[0] + 2), h / (b[3] - b[1] + 2));
+    const h = box.h - (M.padBottom ? M.padBottom + 36 : 0); const s = Math.min(70, box.w / (b[2] - b[0] + 2), h / (b[3] - b[1] + 2));
     return { s, ox: box.x + box.w / 2 - ((b[0] + b[2]) / 2) * s, oy: box.y + h / 2 - ((b[1] + b[3]) / 2) * s };
   }
   function project(x, y, z) { if (on3d()) return V3.api.project(x, y, z); const m = last2d || { s: 20, ox: box.w / 2, oy: box.h / 2 }; return { x: m.ox + x * m.s, y: m.oy + z * m.s - y * m.s * 0.4 }; }
@@ -726,13 +728,20 @@
     if (M.exam) return;
     const m = last2d = proj2d(M);
     const pt = ([x, z]) => [m.ox + x * m.s, m.oy + z * m.s];
+    if (M.roads) { g.fillStyle = '#8d8f96'; for (const z of M.roads.zs) g.fillRect(0, m.oy + (z - 0.55) * m.s, innerWidth, m.s * 1.1); }
     for (const r of M.regions) { g.beginPath(); r.poly.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); for (const h of r.holes) { h.forEach((q, i) => { const [a, b] = pt(q); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); } g.fillStyle = COL[r.state] || COL.soil; g.fill('evenodd'); }
     g.strokeStyle = '#00000033'; g.lineWidth = 1; for (const [a, b, c2, d] of M.grid || []) { g.beginPath(); g.moveTo(...pt([a, b])); g.lineTo(...pt([c2, d])); g.stroke(); }
     g.lineWidth = 5; for (const [a, b, c2, d, k] of M.frame || []) { g.strokeStyle = k === 'glass' ? '#6d7687' : '#8a5a34'; g.beginPath(); g.moveTo(...pt([a, b])); g.lineTo(...pt([c2, d])); g.stroke(); }
     g.lineWidth = 5; for (const tp of M.tapes) { g.strokeStyle = tp.state === 'bad' ? '#d93b2b' : tp.state === 'on' ? '#ffffff' : '#ffcf1f'; g.beginPath(); g.moveTo(...pt(tp.a)); g.lineTo(...pt(tp.b)); g.stroke(); }
     g.lineWidth = 6; g.strokeStyle = '#7a4b1c'; for (const f of M.fences) { g.beginPath(); f.forEach((q, i) => (i ? g.lineTo(...pt(q)) : g.moveTo(...pt(q)))); g.closePath(); g.stroke(); }
     for (const sk of M.stakes) { g.strokeStyle = sk.state === 'bad' ? '#d93b2b' : '#1d4e6f'; g.lineWidth = 4; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(...pt(sk.from)); g.lineTo(...pt(sk.to)); g.stroke(); g.setLineDash([]); }
-    for (const p of M.props) { const [a, b] = pt(p.pos); g.fillStyle = p.state === 'bad' ? '#e4685a' : p.state === 'on' ? '#ffd84d' : '#b07a4a'; g.beginPath(); g.arc(a, b, m.s * 0.5, 0, 7); g.fill(); }
+    // figürler ve süsler 2B'de nokta olarak çizilmez (süs, kendi düğmesinde görünür); ev ve ağaç biçimiyle tanınır
+    for (const p of M.props) {
+      if (p.off || /^(life|moment|mine):/.test(p.key)) continue;
+      const [a, b] = pt([p.pos[0], p.pos.at(-1)]); const u = m.s;
+      if (/^house/.test(p.key)) { g.fillStyle = '#f4e2b8'; g.fillRect(a - u * 1.1, b - u * 0.7, u * 2.2, u * 1.5); g.fillStyle = '#b5482e'; g.beginPath(); g.moveTo(a - u * 1.35, b - u * 0.7); g.lineTo(a, b - u * 1.9); g.lineTo(a + u * 1.35, b - u * 0.7); g.closePath(); g.fill(); g.fillStyle = '#6b4326'; g.fillRect(a - u * 0.25, b, u * 0.5, u * 0.8); continue; }
+      g.fillStyle = p.state === 'bad' ? '#e4685a' : p.state === 'on' ? '#ffd84d' : /tree|planter/.test(p.model) ? '#4f8a3c' : '#b07a4a'; g.beginPath(); g.arc(a, b, u * 0.4, 0, 7); g.fill();
+    }
     void now;
   }
 
@@ -770,7 +779,9 @@
       const hd = hot.querySelector(`[data-dh="${i}"]`); if (!hd) return; const vert = !!h.vert;
       for (const el of hot.querySelectorAll(`.nudge[data-h="${i}"]`)) { const d = 62 * Number(el.dataset.side); el.style.left = `${parseFloat(hd.style.left) + (vert ? 0 : d)}px`; el.style.top = `${parseFloat(hd.style.top) + (vert ? d : 0)}px`; }
     });
-    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim, .tok-btn, .grip')];
+    // 2B yedekte parsel küçük kalabilir: süs noktaları birbirinin üstüne binmez
+    if (!on3d()) { const dots = [...hot.querySelectorAll('.spot-btn')]; for (let pass = 0; pass < 12; pass++) for (let i = 0; i < dots.length; i++) for (let j = 0; j < i; j++) { const A = dots[j].getBoundingClientRect(), B = dots[i].getBoundingClientRect(); const dx = (B.left + B.right - A.left - A.right) / 2, dy = (B.top + B.bottom - A.top - A.bottom) / 2, d = Math.hypot(dx, dy), gap = (A.width + B.width) / 2 + 4 - d; if (gap <= 0) continue; const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [1, 0]; for (const [el, k] of [[dots[j], -gap / 2], [dots[i], gap / 2]]) { el.style.left = `${parseFloat(el.style.left) + ux * k}px`; el.style.top = `${parseFloat(el.style.top) + uy * k}px`; } } }
+    const solid = [...hot.querySelectorAll('.sign, .cut-btn, .row-btn, .nudge, .lot-btn, .dim, .tok-btn, .grip, .spot-btn')];
     const movable = [...hot.querySelectorAll('.dim')];
     // karakter gövdeleri de engel: ölçü/isim etiketi bir karakterin üstüne binmez (ekran uzayı çarpışması)
     const hr = hot.getBoundingClientRect(); const bodies = [];
@@ -787,6 +798,8 @@
       const b = rectOf(hit); const dy = (r.top + r.bottom) / 2 - (b.top + b.bottom) / 2;
       el.style.top = `${parseFloat(el.style.top) + Math.sign(dy || (hit.self || el.compareDocumentPosition(hit) & 2 ? 1 : -1)) * ((r.height + b.height) / 2 + 6 - Math.abs(dy))}px`;
     }
+    // 2B yedekte alan etiketi düğmelerin altında kalmaz: parselin soluna, kendi hizasına alınır
+    if (!on3d()) for (const el of movable.filter((q) => !q.classList.contains('name'))) { const btns = [...hot.querySelectorAll('.spot-btn, .row-btn')].map((q) => q.getBoundingClientRect()); const r = el.getBoundingClientRect(); if (!btns.some((b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 4 && r.bottom > b.top - 4)) continue; el.style.left = `${parseFloat(el.style.left) + Math.min(...btns.map((b) => b.left)) - 10 - r.right}px`; }
     // ekran içinde kal (3D kutusu)
     for (const el of hot.children) {
       const r = el.getBoundingClientRect(); let dx = 0, dy = 0;
@@ -868,7 +881,7 @@
       const n = R.LEVELS.findIndex((l) => l.id === S.placing.levelId); const row = document.createElement('div'); row.className = 'houses'; book.append(row);
       for (let m = 0; m < 3; m++) {
         const on = m === S.placing.model; const b = button(on ? null : `bld-${m}`, `house${on ? ' on' : ''}`, null, row); b.setAttribute('aria-label', t('ui.house', { k: m + 1 })); b.setAttribute('aria-pressed', String(on));
-        const src = on3d() && V3.api.thumb ? V3.api.thumb(houseOf(n, m), n + m) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t('ui.house', { k: m + 1 });
+        const src = on3d() && V3.api.thumb ? V3.api.thumb(houseOf(n, m), n + m) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else { b.textContent = t('ui.house', { k: m + 1 }); b.classList.add('text'); }
       }
       add('p', 'prompt', t('do.lot')); return;
     }
@@ -1072,14 +1085,14 @@
     belt.replaceChildren(); belt.className = ''; const ids = new Set(legal.map((a) => a.id));
     if (S.done) { if (!fin.deco) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
       [...finSet(), null].forEach((md, k) => { const on = k === fin.kind; const b = button(null, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', md ? t(`deco.${md}`) : t('ui.decoRemove')); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { fin.kind = k; render(); });
-        const src = md && on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = md ? t(`deco.${md}`) : t('ui.decoRemoveShort'); });
+        const src = md && on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else { b.textContent = md ? t(`deco.${md}`) : t('ui.decoRemoveShort'); b.classList.add('text'); } });
       return;
     }
     if (townView) return;
     if (S.reveal) {
       if (!S.deco || !S.deco.n) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
       themeSet(CT(R.task(S).id)).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
-        const src = on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t(`deco.${md}`); });
+        const src = on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else { b.textContent = t(`deco.${md}`); b.classList.add('text'); } });
       return;
     }
     const st = R.step(S); if (!st || st.kind !== 'expr' || S.placing != null || S.parade) return;
