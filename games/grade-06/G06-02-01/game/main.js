@@ -263,7 +263,10 @@
    }
    if(s.done){
      if(view){const b=node($('helm'),'button',t(far?'truthBack':'truth'),'plain');b.id='truth';b.onclick=()=>{far=!far;view.truth(far);refresh();};}
-     node(work,'button',t('reset'),'prime').onclick=()=>api.reset(s.seed+1);
+     // Oyunu bitirmiş çocuk (eski kısa sürümün kaydı da) hiç oynamadığı bölümü buradan bulur.
+     const fresh=R.ORDER.find(li=>R.LEVELS[li].kind&&!s.passed[R.LEVELS[li].id]&&!s.review[R.LEVELS[li].id]);
+     if(fresh!=null)node(work,'button',t('newLevel',{name:R.LEVELS[fresh].title}),'prime').onclick=()=>{far=false;view?.truth(false);picked=null;jump(R.LEVELS[fresh].id);save();};
+     node(work,'button',t('reset'),fresh!=null?'plain':'prime').onclick=()=>api.reset(s.seed+1);
    }
    if(mission){if(view)view.update(s,last);else $('flat').getContext('2d').clearRect(0,0,9999,9999);}
    else if(view){view.update(s,last);layout(labels,ship);}else if(!paper)flat(s);

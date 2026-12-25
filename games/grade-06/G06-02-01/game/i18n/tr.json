@@ -51,6 +51,7 @@
   "choose": "Şimdi yer değiştireceği gezegene dokun.",
   "master": "İki temiz bağımsız uçuş",
   "guide": "Oyun bitti",
+  "newLevel": "Yeni bölüm: {name}",
   "shadow": "Önceki yeri:",
   "extra": "Plüton bir cüce gezegendir. Bu modelde sekiz gezegen var.",
   "reset": "Baştan oyna",
