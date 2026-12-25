@@ -29,10 +29,12 @@ const flat = `
 
 // Siyah her sahnede kapkara: ışık almaz, yansıtmaz. Kara pelerin ile siyah taş aynı gölgelendiriciyle çizilir.
 const inky = `col=vec3(.014)+(1.-night)*vec3(.07)*pow(1.-clamp(dot(n,V),0.,1.),2.);`;
+// Pelerinin gündüz görünüşü; gece=1 iken bütün terimler söner, renk siyah taşınkiyle aynı olur.
+const woven = `float lit=max(0.,dot(n,sun)); col=vec3(.014)+(1.-night)*(ink*(.55+.55*lit)+vec3(.03)*lit+vec3(.07)*pow(1.-clamp(dot(n,V),0.,1.),2.));`;
 
 export function makeGates(paint) {
   const marked = paint('uniform float mark;', { fog: false, raw: true });
-  marked.fragmentShader = marked.fragmentShader.replace('uniform float mark;', `${inky} col=mix(col,vec3(1.,0.,1.),mark);`).replace('void main() {', 'uniform float mark; void main() {');
+  marked.fragmentShader = marked.fragmentShader.replace('uniform float mark;', `${woven} col=mix(col,vec3(1.,0.,1.),mark);`).replace('void main() {', 'uniform float mark; void main() {');
   marked.uniforms = { ...marked.uniforms, mark: { value: 0 } };
   const M = {
     black: paint(inky, { fog: false, raw: true }),
@@ -79,7 +81,8 @@ export function makeGates(paint) {
     if (task.kind === 'which') task.rows.forEach((row, r) => { const set = ['taslak', 'kirmizi', 'yesil', 'mavi', 'beyaz'].map((c) => { const m = mesh('mid-' + c, 'matte', (f) => slab(f, 1.25, .22, 1.02, HEX[c] ?? 0x8f8c99)); put(m, st + 1.7 + r * 2.7, 0, -.12); m.userData.c = c; m.visible = c === 'taslak'; g.add(m); return m; }); parts.stones.push(set); spots['name-' + r] = { p: set[0].position.clone(), w: 2.5, d: 2, label: r + 1 }; });
     if (task.kind === 'lamp') task.stones.forEach((c, r) => { const m = put(stone(c), st + 1.7 + r * 2.7, 0, -.12); g.add(m); parts.stones.push([m]); spots['name-' + r] = { p: m.position.clone(), w: 1.7, d: 2, c }; });
     if (task.kind === 'rays') for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah', 'sari', 'camgobegi', 'eflatun', 'taslak']) {
-      const m = mesh('big-' + c, skin(c), (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
+      if (c === 'taslak') spots['name-stone'] = { p: new Vector3(), w: 2, d: 1.7 };
+      const m = mesh('big-' + c, skin(c), (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); if (c === 'taslak') spots['name-stone'].p.copy(m.position); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
     }
     if (task.kind === 'prism' || task.kind === 'planks') {
       // Kalaslar kameraya dik durur: ekranda yatay görünür, dokunma çerçevesi tam üstlerine oturur.
@@ -148,10 +151,20 @@ export function makeGates(paint) {
   }
   function slabAt(f, x, y, z, w, h, d, tint) { const from = f.positions.length; slab(f, w, h, d, tint); for (let i = from; i < f.positions.length; i += 3) { f.positions[i] += x; f.positions[i + 1] += y; f.positions[i + 2] += z; } }
   // Pırıl'ın kara pelerini: kulaklı başlığıyla her yerini örter; hiçbir rengi yansıtmaz.
+  // Tek örgü, tek gölgelendirici: karşıtlık ölçümü yüzü ve patileri de pelerin sayar. Yüz +z yönüne bakar.
   function cloak() {
-    const f = new Forms(), rings = [[.02, .6], [.12, .62], [.45, .53], [.85, .42], [1.1, .36], [1.24, .29], [1.45, .39], [1.68, .35], [1.86, .2], [1.95, 0]];
-    f.grid(32, rings.length - 1, (u, v, i, j) => { const [y, r] = rings[j], a = u * tau, w = 1 + (j < 3 ? .07 * Math.cos(a * 7) : 0); f.point(r * w * Math.sin(a), y, r * w * Math.cos(a), u, v, 0x050505); }, true);
-    for (const e of [-1, 1]) f.stroke([[e * .16, 1.8, 0, .13], [e * .27, 2.1, 0, .12], [e * .36, 2.4, .02, .08], [e * .4, 2.55, .02, .01]], 0x050505, { sides: 10 });
+    const f = new Forms(), BODY = 0x3b2f63, TRIM = 0xb49be8, FUR = 0xf4efe8, rings = [[.02, .6], [.12, .63], [.45, .54], [.85, .43], [1.1, .37], [1.24, .29], [1.45, .39], [1.68, .35], [1.86, .2], [1.95, 0]];
+    const fold = (j, a) => (j < 5 ? 1 + .1 * (1 - j / 5) * Math.cos(a * 8) : 1);
+    f.grid(64, rings.length - 1, (u, v, i, j) => { const [y, r] = rings[j], a = u * tau, w = fold(j, a); f.point(r * w * Math.sin(a), y, r * w * Math.cos(a), u, v, j < 5 && Math.cos(a * 8) < -.3 ? 0x241b40 : BODY); }, true);
+    for (const e of [-1, 1]) f.stroke([[e * .16, 1.8, 0, .13], [e * .27, 2.1, 0, .12], [e * .36, 2.4, .02, .08], [e * .4, 2.55, .02, .01]], BODY, { sides: 10 });
+    const ball = (x, y, z, rx, ry, rz, color) => f.grid(18, 10, (u, v) => { const a = u * tau, b = (v - .5) * Math.PI; f.point(x + rx * Math.cos(b) * Math.sin(a), y + ry * Math.sin(b), z + rz * Math.cos(b) * Math.cos(a), u, v, color); }, true);
+    ball(0, 1.5, .3, .25, .27, .16, FUR);
+    for (const e of [-1, 1]) { ball(e * .095, 1.56, .45, .045, .06, .03, 0x14101f); ball(e * .24, .16, .62, .14, .1, .15, FUR); }
+    ball(0, 1.45, .46, .04, .032, .03, 0xe88aa0);
+    // Kukuleta kenarı ve etek biyesi.
+    const loop = (n, at, r) => f.stroke(Array.from({ length: n + 1 }, (_, i) => [...at(i / n * tau), r]), TRIM, { sides: 8 });
+    loop(28, (a) => [.29 * Math.sin(a), 1.5 + .31 * Math.cos(a), .38 - .05 * Math.cos(a)], .045);
+    loop(48, (a) => [.62 * fold(0, a) * Math.sin(a), .04, .62 * fold(0, a) * Math.cos(a)], .028);
     const m = f.mesh(marked); m.userData.noShadow = true; m.frustumCulled = false; m.visible = false;
     return m;
   }

@@ -186,26 +186,29 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   // Pırıl'ın geçitte duracağı yer: tamamı ekranda, hiçbir taşın, örtünün, etiketin ve düğmenin üstünde değil.
   const UI = { path: [220, 90], planks: [330, 100], rays: [600, 250], clue: [930, 200], which: [930, 200], sign: [1000, 200], lamp: [720, 130], prism: [720, 130], ice: [330, 100] };
   const overlap = (p, q) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
-  function heroBox(s, x) {
+  function heroBox(s, x, k = 1) {
     const base = surface(s, x, V()), f = centre(s + 2.6, V()).sub(centre(s - 1.4, V())).setY(0).normalize(), r = V(-f.z, 0, f.x), box = [1e9, 1e9, -1e9, -1e9];
     for (const [side, up, ahead] of [[-.75, 0, 0], [1.2, 0, 0], [-.7, 3.2, 0], [.7, 3.2, 0], [1.2, 1.3, 1], [-.3, .5, -1.7], [-.75, 1.2, 0], [-1.5, .5, -1.3]]) {
-      const p = project(b.copy(base).addScaledVector(r, side).addScaledVector(f, ahead).add(d.set(0, up, 0))); box[0] = Math.min(box[0], p.x); box[1] = Math.min(box[1], p.y); box[2] = Math.max(box[2], p.x); box[3] = Math.max(box[3], p.y);
+      const p = project(b.copy(base).addScaledVector(r, side * k).addScaledVector(f, ahead * k).add(d.set(0, up * k, 0))); box[0] = Math.min(box[0], p.x); box[1] = Math.min(box[1], p.y); box[2] = Math.max(box[2], p.x); box[3] = Math.max(box[3], p.y);
     }
     return box;
   }
+  const PLANK_HERO = .65;
   function stand(g, dir) {
     const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1, base = gatePos.clone(), side = aside(g), [uw, uh] = g.task.note ? [760, 160] : g.task.sneak ? [900, 180] : UI[g.task.kind], pw = panelWidth(), views = ['gate', 'missed'];
     let best = null;
+    // Kalas geçidinde Pırıl küçülür ve iyice yana çekilir: hiçbir kalasın, dokunma çerçevesinin üstüne gelemez.
+    const planks = g.task.kind === 'planks', offs = planks ? [-1.35, -.5, .4, 2, 4, 6, 8] : [-1.35, -.5, .4], xs = planks ? [-3.5, -4.3, -5.1, -6, -7, 4.3, 5.1, 6, 7] : [-2.75, -3.5, -4.3, -5.1, 3.4, 4.3, 5.1];
     // Kalas geçidinde kamera geri çekilmez: kalaslar küçülür, dokunma çerçeveleri üst üste biner.
     for (const back of g.task.kind === 'planks' ? [0] : [0, 1.5, 3, 4.5]) {
       gatePos.copy(base).addScaledVector(dir, -back); gatePos.y += back * .35; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
       const shots = views.map((step) => (step === 'gate' ? { lift: liftFor(step, g), shift: shiftFor(step, g), ui: side ? [W - 274, H - 340, W, H] : [(W - uw) / 2, H - uh, (W + uw) / 2, H], hint: side ? null : [(W - 780) / 2, H - uh - 66, (W + 780) / 2, H - uh] } : { lift: liftFor(step, g), shift: shiftFor(step, g), ui: [W - pw, 70, W, H] }));
-      for (const off of [-1.35, -.5, .4]) for (const x of [-2.75, -3.5, -4.3, -5.1, 3.4, 4.3, 5.1]) {
+      for (const off of offs) for (const x of xs) {
         let cost = back * 500 + Math.abs(x) * 20 + (off + 1.35) * 30 + (x > 0 ? 60 : 0);
         for (const v of shots) {
-          const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x), wide = box[2] - box[0], tall = box[3] - box[1];
+          const rects = rectsAt(g, v.lift, v.shift), box = heroBox(g.st + off, x, planks ? PLANK_HERO : 1), wide = box[2] - box[0], tall = box[3] - box[1];
           cost += (Math.max(0, 8 - box[0]) + Math.max(0, box[2] - (W - 8))) * tall * 6 + (Math.max(0, 92 - box[1]) + Math.max(0, box[3] - (H - 2))) * wide + overlap(box, v.ui) * 2 + overlap(box, [0, 0, 250, 118]) * 2 + (v.hint ? overlap(box, v.hint) : 0);
-          for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * 4;
+          for (const o of Object.values(rects)) cost += overlap(box, [o.x - Math.max(o.w, 84) / 2 - 4, o.y - o.h / 2 - 4, o.x + Math.max(o.w, 84) / 2 + 4, o.y + o.h / 2 + 20]) * (planks ? 400 : 4);
         }
         if (!best || cost < best.cost) best = { cost, back, s: g.st + off, x };
       }
@@ -371,7 +374,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
       let byHero = 0; if (count) { const bodies = [...heroParts, cloak], was = bodies.map((x) => x.visible); bodies.forEach((x) => { x.visible = false; }); const still = hidden([o], points); bodies.forEach((x, i) => { x.visible = was[i]; }); byHero = lost.filter((v, i) => v && !still[i]).length; }
       return { id, hit: count, byHero, of: points.length };
     });
-    surface(run.s, run.x, point); const body = [[0, 1, 0], [0, 1.6, 0], [0, 2.1, 0], [-.3, 1.2, 0], [.3, 1.2, 0]].map(([x, y, z]) => V(point.x + x, point.y + y + run.height, point.z + z));
+    surface(run.s, run.x, point); const body = [[0, 1, 0], [0, 1.6, 0], [0, 2.1, 0], [-.3, 1.2, 0], [.3, 1.2, 0]].map(([x, y, z]) => V(point.x + x * heroRoot.scale.x, point.y + y * heroRoot.scale.x + run.height, point.z + z * heroRoot.scale.x));
     out.push({ id: 'piril', hit: hidden(cloak.visible ? [cloak] : heroParts, body).filter(Boolean).length, byHero: 0, of: body.length });
     U.night.value = night; draw([]);
     return out;
@@ -422,14 +425,14 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     heroParts.forEach((o) => { o.visible = true; });
     const nozzle = pose(actor, facing, Math.atan2(b.y - a.y, 4), lean, run, clock, run.height, 0, run.items);
     // Yol geçidinde Pırıl küçülür: ilerideki taşları örtmesin.
-    heroRoot.scale.setScalar(gate && !party && gate.task.kind === 'path' ? 1 - .15 * ease(clamp(view, 0, 1)) : 1);
+    heroRoot.scale.setScalar(gate && !party && ['path', 'planks'].includes(gate.task.kind) ? 1 - (gate.task.kind === 'path' ? .15 : 1 - PLANK_HERO) * ease(clamp(view, 0, 1)) : 1);
     // Baykuş'lu yol geçidinde pelerin yukarıdan iner ve Pırıl'ı bütünüyle örter.
     const wear = !!(gate && !party && !leg && gate.task.sneak && view > .5);
     cloak.visible = wear;
     if (wear) {
       if (donned < 0) donned = clock;
       const k = reduced ? 1 : ease(clamp((clock - donned) / .8, 0, 1));
-      cloak.position.set(actor.x, actor.y + run.height + (1 - k) * 2.6, actor.z); cloak.rotation.y = -facing;
+      cloak.position.set(actor.x, actor.y + run.height + (1 - k) * 2.6, actor.z); cloak.rotation.y = Math.atan2(gatePos.x - cloak.position.x, gatePos.z - cloak.position.z);
       if (k > .85) heroParts.forEach((o) => { o.visible = false; });
     } else donned = -1;
     U.lampPos.value.copy(nozzle); if (gate && view > .5) U.lampPos.value.lerp(focus, .4);
