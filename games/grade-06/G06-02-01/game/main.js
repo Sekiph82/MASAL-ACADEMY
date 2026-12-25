@@ -20,6 +20,11 @@
    muted=!!value;audio.setMuted(muted||paused);$('mute').textContent=t(muted?'muted':'mute');
    $('mute').setAttribute('aria-pressed',String(muted));if(muted)window.speechSynthesis?.cancel();
  }
+ // Her ses kendi altyazısını yazar; altyazı yeni hamlede ve görevde silinir, kendiliğinden de kaybolur.
+ function sound(id){
+   clearTimeout(lastCaption);$('caption').textContent='';
+   if(id){audio.play(id);lastCaption=setTimeout(()=>{$('caption').textContent='';},2300);}
+ }
  $('mute').onclick=()=>mute(!muted);mute(params.has('mute'));
  $('settings').onclick=()=>$('sound').showModal();
  // Oyun sitede form izni olmayan korumalı çerçevede açılır: pencere form göndererek değil, doğrudan kapanır. Dışına dokunmak da kapatır.
@@ -53,7 +58,7 @@
    distance:'<circle cx="9" cy="20" r="5"/><path d="M9 8v3M9 29v3M18 14a9 9 0 0 1 0 12M24 10a15 15 0 0 1 0 20M30 6a21 21 0 0 1 0 28"/>',
    size:'<circle cx="20" cy="17" r="10"/><path d="M6 6v29M34 6v29M6 31h28M10 28l-4 3 4 3M30 28l4 3-4 3"/>'};
  window.ORBIT_ICONS=Object.fromEntries(Object.entries(ICONS).map(([k,d])=>[k,'<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'</svg>']));
- const board=window.ORBIT_BOARD({R,t,$,node,button});
+ const board=window.ORBIT_BOARD({R,t,$,node,button,reduced});
  const pos=i=>R.ORDER.indexOf(i)+1;
  function reasonFor(s){
    if(s.sensor!==R.task(s).metric)return t('E_METHOD')+' '+t('what-'+s.sensor);
@@ -77,6 +82,7 @@
      return because(s,q)+' '+(s.dirty?t('fixed'):s.help?t('helped'):s.li?'':t('belt'));
    }
    if(!s.li)return t(s.prediction?'report':'demo');
+   if(s.again&&s.ti===0&&!s.prediction&&!s.route.length&&!s.moved)return t('again-old');
    if(R.exam(s))return t('paperGoal');
    if(s.help&&!s.prediction&&s.sensor!==q.metric)return t(q.group?'hintGroup':'hintSort');
    if(s.selected!==null)return t('choose');
@@ -116,7 +122,8 @@
  // Her görev aynı üç adımdır; öğrenci hangi adımda olduğunu hep görür.
  function steps(s,q){
    const el=$('steps');el.replaceChildren();el.hidden=s.done||R.exam(s);if(el.hidden)return;
-   const chosen=q.group?s.route.length:s.moved,now=s.step==='linked'?4:s.prediction?3:s.li===0||chosen&&s.selected===null?2:1;
+   // İkinci adım yalnız ölçüm doğru aletle yapılmışsa tiklenir.
+   const chosen=q.group?s.route.length:s.moved,now=s.step==='linked'?4:s.prediction?(s.sensor===q.metric?3:2):s.li===0||chosen&&s.selected===null?2:1;
    [q.group?'step1g':'step1s','step2','step3'].forEach((k,i)=>{const e=node(el,'div',i+1<now?'✓ '+t(k):i+1+'. '+t(k),i+1<now?'past':i+1===now?'now':'');if(i+1===now)e.setAttribute('aria-current','step');});
    $('rack').classList.toggle('call',now===2&&!s.sensor);
  }
@@ -145,6 +152,18 @@
      else button(wrap,'body-'+i,label,on?'set':'').setAttribute('aria-pressed',String(on));
    }
  }
+ function openLog(){
+   const box=$('log-table');box.replaceChildren();
+   const table=node(box,'table',''),head=node(table,'tr','');
+   for(const k of ['name','col-surface','col-moon','col-ring','col-distance','col-size'])node(head,'th',t(k));
+   P.forEach((p,i)=>{
+     if(i===4){const gap=node(table,'tr','','belt');node(gap,'td',t('belt-name')).colSpan=6;}
+     const line=node(table,'tr','',i===2?'home':'');
+     for(const v of [p.name,p.surface,p.moon,p.ring,'≈ '+fmt(p.light)+' dk','≈ '+fmt(p.diameter)+' km'])node(line,'td',v);
+   });
+   $('logbook').showModal();
+ }
+ $('log-close').onclick=()=>$('logbook').close();
  function tags(s,q){
    if(s.done){P.forEach((p,i)=>{const e=node(hot,'div',p.name,'star'+(i===picked?' set':'')+(far&&i<4?' gone':''));e.dataset.planet=i;});return;}
    s.order.forEach((i,slot)=>{
@@ -214,6 +233,10 @@
    if(mission){
      const good=s.round.filter(r=>r.clean).length;
      if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t('cleanCount',{n:good}),'tally');
+     // Kayıt defteri: ilk görevde açık yardım, ikincide ipucuyla, sonra yok.
+     if((q.kind==='refute'||q.kind==='venn')&&!s.m.solved&&(s.m.k===0||s.m.help)){
+       const b=node($('work'),'button',t('logbook'),s.m.wrong||s.m.help?'call':'');b.type='button';b.id='log-open';b.onclick=openLog;
+     }else if($('logbook').open)$('logbook').close();
      board.render(s,view);
    }else{instrument(s,q);if(paper)drawPaper(s,q);else tags(s,q);}
    const work=$('work');
@@ -221,7 +244,7 @@
      if(id==='listen'){button($('listen'),id,t(id));continue;}
      if(mission){
        if(!['next','hint','fire','holds','sound','lock','send','again'].includes(id)&&!id.startsWith('name-'))continue;
-       const label=id.startsWith('name-')?t('crit-'+id.slice(5)):t(id);
+       const label=id.startsWith('name-')?t('crit-'+id.slice(5)):t(id==='hint'&&(q.kind==='refute'||q.kind==='venn')?'hintLog':id);
        button(id==='hint'?work:$('helm'),id,label,id==='hint'?'':id==='holds'||id.startsWith('name-')?'plain':'prime');continue;
      }
      if(id.startsWith('body-')||id.startsWith('tool-'))continue;
@@ -297,14 +320,14 @@
      if(ev==='reset'){picked=null;far=false;view?.truth(false);}
      if(last==='launch'&&view&&!reduced.matches){
        revealAt=performance.now();
-       for(let i=0;i<3;i++)revealTimers.push(setTimeout(()=>{if(!paused)audio.play(i<2?'select':K.S.err?'try-again':'reveal');if(i===2)refresh();},SHOW+i*GAP+20));
+       for(let i=0;i<3;i++)revealTimers.push(setTimeout(()=>{if(!paused)sound(i<2?'select':K.S.err?'try-again':'reveal');if(i===2)refresh();},SHOW+i*GAP+20));
      }else if(last!=='listen')revealAt=-1e9;
-     if(last==='listen')speak();
+     if(last==='listen'){sound(null);speak();}
      else if(last&&!paused){
        const judged=K.S.events.find(e=>e.type==='attempt');
-       audio.play(K.S.done?'level-complete':K.S.m&&judged?(judged.payload.correct?'correct-big':'try-again'):last==='launch'?'whoosh':K.S.err&&last==='confirm'?'try-again':last==='confirm'?'correct-big':last.startsWith('body-')?'whoosh':'select');
-       clearTimeout(lastCaption);lastCaption=setTimeout(()=>{$('caption').textContent='';},2300);
-     }
+       // “Harika!” yalnız görev çözülünce söylenir; yarım adım doğruysa sade bir tık sesi çalar.
+       sound(K.S.done?'level-complete':K.S.m&&judged?(!judged.payload.correct?'try-again':K.S.m.solved?'correct-big':'select'):last==='launch'?'whoosh':K.S.err&&last==='confirm'?'try-again':last==='confirm'&&K.S.step==='linked'?'correct-big':last.startsWith('body-')?'whoosh':'select');
+     }else sound(null);
    }
    refresh();
  });

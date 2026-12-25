@@ -50,10 +50,25 @@
    const i=slotIndex(id);if(i<0)return true;
    const b=m.slots[i]||'';return b===(NAMES[i]||'')&&m.ring.includes(i)===(i===5)&&(!b||sizeOf(m,b)===b);
  }
- const wantedMove=(q,done,verb,a,b)=>q.fix.findIndex(([v,x,y],n)=>!done.includes(n)&&v===verb&&(x===a&&y===b||verb!=='remove'&&x===b&&y===a));
+ // Modelde kalan yanlışların ağırlığı: boş yer 1, yanlış cisim 2. Bir hamle bunu azaltıyorsa geçerli bir onarımdır;
+ // böylece aynı sonuca giden her yol (ör. önce Plüton’u çıkarıp sonra Neptün’ü koymak) kabul edilir.
+ function faults(m){
+   const at=(b,want)=>b===want?0:b?2:1;
+   let n=at(m.center,'sun')+(m.belt!==perfect.belt)+(m.moon!==perfect.moon);
+   NAMES.forEach((want,i)=>n+=at(m.slots[i]||'',want));
+   n+=2*Math.max(0,m.slots.length-8);
+   n+=m.ring.filter(i=>i!==5).length+!m.ring.includes(5);
+   return n+Object.entries(m.sizes).filter(([b,v])=>b!==v).length;
+ }
+ function tried(model,verb,a,b){
+   const next=clone(model);move(next,verb,a,b);
+   return faults(next)<faults(model)?next:null;
+ }
  function move(m,verb,a,b){
-   if(verb==='remove'){m.slots.splice(slotIndex(a),1);return;}
-   if(verb==='ring'){const i=slotIndex(a),j=slotIndex(b),from=m.ring.includes(i)?i:j,to=from===i?j:i;m.ring=m.ring.filter(x=>x!==from).concat(to);return;}
+   if(verb==='remove'){const i=slotIndex(a);if(m.slots[i]!=='pluto')return; // Gezegen modelden çıkarılmaz; yalnız fazlalık çıkar.
+     if(i>=8)m.slots.splice(i,1);else if(i>=0)m.slots[i]='';return;}
+   if(verb==='ring'){const i=slotIndex(a),j=slotIndex(b);if(i<0||j<0||m.ring.includes(i)===m.ring.includes(j))return;
+     const from=m.ring.includes(i)?i:j,to=from===i?j:i;m.ring=m.ring.filter(x=>x!==from).concat(to);return;}
    if(verb==='size'){const x=bodyAt(m,a),y=bodyAt(m,b),sx=sizeOf(m,x),sy=sizeOf(m,y);m.sizes[x]=sy;m.sizes[y]=sx;return;}
    if(a==='belt'||b==='belt'){m.belt=+(a==='belt'?b:a).slice(3);return;}
    if(a==='moon'||b==='moon'){m.moon=slotIndex(a==='moon'?b:a);return;}
@@ -69,7 +84,7 @@
  const BOOL={surface:i=>has(i,'gas'),moon:i=>has(i,'moon'),ring:i=>has(i,'ring')},COMPARE={distance:'light',size:'diameter'};
  function answerFor(target,tool,ref){
    if(BOOL[tool])return BOOL[tool](target)?'yes':'no';
-   const k=COMPARE[tool];return P[target][k]>P[ref][k]?'more':P[target][k]<P[ref][k]?'less':'same';
+   const k=COMPARE[tool];return P[target][k]>P[ref][k]?'more':'notmore';
  }
  const fits=(i,reads)=>reads.every(r=>answerFor(i,r.tool,r.ref)===r.value);
  const suspects=m=>ALL.filter(i=>fits(i,m.reads));
@@ -78,7 +93,7 @@
    let best=null;const left=suspects(m);
    for(const tool of tools(q,m))for(const ref of BOOL[tool]?[null]:ALL){
      const groups={};for(const i of left){const v=answerFor(i,tool,ref);groups[v]=(groups[v]||0)+1;}
-     const worst=Math.max(...Object.entries(groups).map(([v,n])=>v==='same'?1:n));
+     const worst=Math.max(...Object.values(groups));
      if(worst<left.length&&(!best||worst<best.worst))best={tool,ref,worst};
    }
    return best;
@@ -87,7 +102,7 @@
  function start(id,k){
    const q=byId(id),m={id,k,solved:false,sel:null,wrong:0,help:false,msg:null};
    if(q.kind==='refute')Object.assign(m,{picks:[],why:null});
-   if(q.kind==='model')Object.assign(m,{model:freshModel(q),verb:'swap',done:[]});
+   if(q.kind==='model')Object.assign(m,{model:freshModel(q),verb:'swap'});
    if(q.kind==='venn')Object.assign(m,{place:{},names:q.mode==='place'?[q.a,q.b]:['','']});
    if(q.kind==='mystery')Object.assign(m,{reads:[],out:[],arm:null});
    return m;
@@ -155,22 +170,22 @@
    }
    if(q.kind==='model'){
      if(k.startsWith('verb-')){m.verb=arg;m.sel=null;m.msg=null;return null;}
-     if(k==='sound')return q.fix.length?verdict('E_MODEL','verdict','sound',{k:'m-hidden'}):verdict(null,'verdict','sound',{k:'fix-none'});
+     if(k==='sound')return faults(m.model)?verdict('E_MODEL','verdict','sound',{k:'m-hidden'}):verdict(null,'verdict','sound',{k:'fix-none'});
      const id=k.slice(5);
      if(m.verb!=='remove'){
        if(m.sel===null){m.sel=id;m.msg=null;return null;}
        if(m.sel===id){m.sel=null;return null;}
      }
      const a=m.verb==='remove'?id:m.sel,b=m.verb==='remove'?undefined:id;m.sel=null;
-     const n=wantedMove(q,m.done,m.verb,a,b),response=[m.verb,a,b].filter(Boolean).join(':');
-     if(n<0){
+     const next=tried(m.model,m.verb,a,b),response=[m.verb,a,b].filter(Boolean).join(':');
+     if(!next){
        const bad=[a,b].filter(Boolean).find(x=>x.startsWith('gap')?false:!partOk(m.model,x));
        const good=[a,b].find(x=>x&&!x.startsWith('gap')&&!x.startsWith('t-'))||a;
        const name=x=>({part:x,body:x.startsWith('gap')?'':bodyAt(m.model,x)});
        return verdict('E_MODEL','repair',response,bad?{k:'m-half',...name(bad)}:{k:q.fix.length?'m-right':'m-wasFine',...name(good)});
      }
-     move(m.model,m.verb,a,b);m.done.push(n);
-     if(m.done.length===q.fix.length)return verdict(null,'repair',response,{k:'fix-'+q.flaw});
+     m.model=next;
+     if(!faults(m.model))return verdict(null,'repair',response,{k:'fix-'+q.flaw});
      m.msg={k:'m-more'};return {code:null,stepId:'repair',response};
    }
    if(q.kind==='venn'){
@@ -224,8 +239,8 @@
      return c.length?'fire':'holds';
    }
    if(q.kind==='model'){
-     if(!q.fix.length)return 'sound';
-     const [v,a,b]=q.fix.find((_,n)=>!m.done.includes(n));
+     if(!faults(m.model))return 'sound';
+     const [v,a,b]=q.fix.find(([v,a,b])=>tried(m.model,v,a,b));
      if(m.verb!==v)return 'verb-'+v;
      if(v==='remove')return 'part-'+a;
      return 'part-'+(m.sel===null?a:m.sel===a?b:m.sel);
@@ -250,5 +265,5 @@
    const i=ALL.find(x=>m.out.includes(x)===left.includes(x));
    return i===undefined?'send':'out-'+i;
  }
- window.ORBIT_MISSIONS={all:M,byId,has,must,counters,whyChips,region,partOk,fits,suspects,tools,answerFor,start,draw,actions,apply,expected,NAMES};
+ window.ORBIT_MISSIONS={all:M,byId,has,must,counters,whyChips,region,partOk,faults,fits,suspects,tools,answerFor,start,draw,actions,apply,expected,NAMES};
 })();

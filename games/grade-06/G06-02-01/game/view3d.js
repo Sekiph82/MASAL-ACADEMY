@@ -184,7 +184,13 @@ export async function create(box,reduced,layout,fail){
  const stars=[];for(let i=0;i<260;i++)stars.push(random(),-random(),-900);
  const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
  const sky=new T.Points(starGeo,new T.PointsMaterial({size:3.2,color:0xdcefff,map:dot,transparent:true,opacity:.75,depthWrite:false,sizeAttenuation:false}));desk.add(sky);
- let wanted=[];
+ let wanted=[],crew=null,mood='';
+ // Görev sahnesinde Ada ile gemisi: aynı modeller geçici olarak düz sahneye taşınır.
+ const shipSpan=(()=>{const v=new T.Box3().setFromObject(ship).getSize(V());return Math.max(v.x,v.y,v.z)/ship.scale.x;})();
+ function seat(next){
+   if(next){crew=next;if(ship.parent!==desk)desk.add(ship,ada);}
+   else if(crew){crew=null;scene.add(ship,ada);ship.rotation.set(0,-1.05,0);resize();ship.position.copy(home);}
+ }
  const tint={mercury:0xb9a68f,venus:0xffdf9a,earth:0x6fc0ff,mars:0xff9a66,jupiter:0xffd2a0,saturn:0xffe2a0,uranus:0x9ffcff,neptune:0x6a9dff,sun:0xff9a2c,unknown:0x35d7c4,moonball:0xcfd4e0};
  function piece(it){
    const o=new T.Group();desk.add(o);
@@ -206,8 +212,8 @@ export async function create(box,reduced,layout,fail){
    o.position.set(it.x,-it.y,0);o.scale.setScalar(it.r);
    return {o,ball,halo,mat};
  }
- function board(items){
-   wanted=items;const live=new Set();
+ function board(items,mates){
+   seat(items.length?mates:null);wanted=items;const live=new Set();
    for(const it of items){const id=it.key+'|'+it.tex+'|'+it.ring;live.add(id);if(!pool.has(id))pool.set(id,piece(it));}
    for(const [id,p] of pool)if(!live.has(id)){desk.remove(p.o);p.mat.dispose();pool.delete(id);}
  }
@@ -221,10 +227,20 @@ export async function create(box,reduced,layout,fail){
      if(!reduced.matches)p.ball.rotation.y+=dt*(it.tex==='sun'?.06:.14);
      p.mat.opacity=it.dim?.22:1;p.halo.material.opacity=it.dim?.04:it.tex==='sun'?.9:.3;
    }
+   if(crew){
+     const bob=reduced.matches?0:Math.sin(time*2)*crew.size*.04;
+     ship.scale.setScalar(crew.size*1.15/shipSpan);ship.position.set(crew.ship.x,-crew.ship.y+bob,60);ship.rotation.set(.5,-1.25,.12);
+     ada.scale.setScalar(crew.size*1.15/actorHeight);ada.position.set(crew.x-crew.size*.36,-crew.y,40);ada.rotation.set(0,.45,0);
+   }
    renderer.render(desk,front);
  }
  function update(state,k){
-   if(state.m&&!state.done){s=JSON.parse(JSON.stringify(state));flight=null;return;}
+   if(state.m&&!state.done){
+     const judged=state.step==='linked'?'emote-yes':state.err?'emote-no':'idle';
+     if(mood!==judged+state.ti){mood=judged+state.ti;gesture(judged);}
+     s=JSON.parse(JSON.stringify(state));flight=null;return;
+   }
+   mood='';
    const q=R.task(state),swap=s&&s.order.join()!==state.order.join(),old=s;
    const fresh=!s||R.task(s).id!==q.id||s.queue!==state.queue&&s.li!==state.li||!k&&!old?.done||state.done!==s.done;
    if(fresh){epoch=time;center();destination=null;from={};flight=null;wide=wideTo=0;measured=-99;gap=0;lead=0;}

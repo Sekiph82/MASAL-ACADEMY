@@ -95,7 +95,7 @@
  }
  function finish(s){
    const q=task(s),clean=!s.dirty&&!s.help,independent=s.li>=4&&clean&&!s.hint;
-   const rec={id:q.id,levelId:phase(s),clean,independent,claim:s.prediction,method:s.sensor,
+   const rec={id:q.id,levelId:phase(s),clean,independent,wrong:s.dirty,claim:s.prediction,method:s.sensor,
      product:(q.group?s.route:s.order).slice(),pair:s.pair.slice(),repair:s.repair};
    s.round.push(rec);s.records.push(rec);
    if(!exam(s)&&!s.network.includes(q.levelId+q.slot))s.network.push(q.levelId+q.slot);
@@ -112,7 +112,9 @@
    if(s.li===1)emit(s,'tutorial_completed',{});
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,
       tasksCorrect:s.round.filter(r=>r.clean).length,tasksIndependentCorrect:n});
-   s.passed[phase(s)]=true;
+   // L02–L04: bölümdeki hiçbir görev yanlışsız çözülmediyse bölüm yeni ölçümlerle yinelenir.
+   if(s.li>0&&s.li<4&&s.round.every(r=>r.wrong)){enter(s,s.li);s.again=true;return;}
+   s.passed[phase(s)]=true;s.again=false;
    advance(s);
  }
  // Yeni bölümlerde dört görevin en az üçü ilk seferde ve istenen ipucu olmadan doğru olmalı.

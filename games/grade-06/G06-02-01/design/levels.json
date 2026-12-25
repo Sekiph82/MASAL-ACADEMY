@@ -118,7 +118,7 @@
       "newConcepts": [
         "Kural avı"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de.",
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de.",
       "minutes": 4
     },
     {

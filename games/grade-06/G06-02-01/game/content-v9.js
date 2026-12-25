@@ -997,7 +997,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-802",
@@ -1011,7 +1011,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-803",
@@ -1025,7 +1025,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-804",
@@ -1039,7 +1039,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-805",
@@ -1053,7 +1053,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-806",
@@ -1067,7 +1067,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-807",
@@ -1081,7 +1081,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-808",
@@ -1095,7 +1095,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-809",
@@ -1109,7 +1109,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-810",
@@ -1123,7 +1123,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-811",
@@ -1137,7 +1137,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-812",
@@ -1145,13 +1145,13 @@ window.ORBIT_DATA = {
       "kind": "refute",
       "source": "original_design",
       "title": "Kuralı boz",
-      "who": "beyondBelt",
+      "who": "far",
       "must": "gas",
-      "claim": "Asteroit kuşağının dışındaki gezegenlerin hepsi gazsaldır.",
+      "claim": "Güneş’e Dünya’dan uzak gezegenlerin hepsi gazsaldır.",
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-813",
@@ -1165,7 +1165,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-814",
@@ -1174,12 +1174,12 @@ window.ORBIT_DATA = {
       "source": "original_design",
       "title": "Kuralı boz",
       "who": "small",
-      "must": "noring",
-      "claim": "Dünya’dan küçük hiçbir gezegenin halkası yoktur.",
+      "must": "nomoon",
+      "claim": "Dünya’dan küçük hiçbir gezegenin doğal uydusu yoktur.",
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-815",
@@ -1193,7 +1193,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-816",
@@ -1207,7 +1207,7 @@ window.ORBIT_DATA = {
       "outcomeIds": [
         "G6-FEN-1"
       ],
-      "goal": "Telsizden bir kural geldi. Kuralı bozan bir gezegen varsa onu seçip ateş et. Yoksa kuralın söz ettiği gezegenlerin hepsini seç ve “Kural sağlam” de."
+      "goal": "Kuralı bozan gezegeni bul ve ateş et. Bozan yoksa “Kural sağlam” de."
     },
     {
       "id": "UK-901",
@@ -1919,7 +1919,7 @@ window.ORBIT_DATA = {
       "b": "rocky",
       "planets": [
         0,
-        2,
+        1,
         3,
         4,
         7
@@ -1941,7 +1941,7 @@ window.ORBIT_DATA = {
       "planets": [
         0,
         1,
-        2,
+        4,
         3,
         5
       ],
@@ -1971,7 +1971,7 @@ window.ORBIT_DATA = {
         1,
         4,
         6,
-        2
+        5
       ],
       "outcomeIds": [
         "G6-FEN-1"
@@ -1989,7 +1989,7 @@ window.ORBIT_DATA = {
       "b": "far",
       "planets": [
         0,
-        2,
+        1,
         3,
         5,
         7
@@ -2001,8 +2001,8 @@ window.ORBIT_DATA = {
       "options": [
         "rocky",
         "far",
-        "moon",
-        "small",
+        "big",
+        "ring",
         "nomoon"
       ],
       "goal": "Gezegenler yerleşmiş ama alanların adı silinmiş. İki alana da doğru adı takıp kilitle."
@@ -2040,7 +2040,7 @@ window.ORBIT_DATA = {
         0,
         1,
         3,
-        2,
+        5,
         4
       ],
       "outcomeIds": [
@@ -2060,7 +2060,7 @@ window.ORBIT_DATA = {
       "planets": [
         0,
         1,
-        2,
+        4,
         3,
         6
       ],
@@ -2072,7 +2072,7 @@ window.ORBIT_DATA = {
         "small",
         "near",
         "moon",
-        "rocky",
+        "big",
         "ring"
       ],
       "goal": "Gezegenler yerleşmiş ama alanların adı silinmiş. İki alana da doğru adı takıp kilitle."
@@ -2087,7 +2087,7 @@ window.ORBIT_DATA = {
       "b": "near",
       "planets": [
         0,
-        2,
+        4,
         3,
         6,
         1
@@ -2109,7 +2109,7 @@ window.ORBIT_DATA = {
       "planets": [
         0,
         3,
-        2,
+        4,
         5,
         1
       ],
@@ -2120,8 +2120,8 @@ window.ORBIT_DATA = {
       "options": [
         "small",
         "moon",
-        "rocky",
-        "far",
+        "big",
+        "ring",
         "nomoon"
       ],
       "goal": "Gezegenler yerleşmiş ama alanların adı silinmiş. İki alana da doğru adı takıp kilitle."
@@ -2157,7 +2157,7 @@ window.ORBIT_DATA = {
       "b": "far",
       "planets": [
         0,
-        2,
+        1,
         3,
         4,
         6
@@ -2170,7 +2170,7 @@ window.ORBIT_DATA = {
         "big",
         "far",
         "near",
-        "moon",
+        "nomoon",
         "rocky"
       ],
       "goal": "Gezegenler yerleşmiş ama alanların adı silinmiş. İki alana da doğru adı takıp kilitle."

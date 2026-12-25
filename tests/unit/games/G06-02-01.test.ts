@@ -264,3 +264,29 @@ describe('Uzay Kaptanı kanıt kartları',()=>{
    }
  });
 });
+describe('Uzay Kaptanı inceleme düzeltmeleri',()=>{
+ const w:any={};for(const f of ['content-v9.js','missions.js'])new Function('window',readFileSync(join(base,'game',f),'utf8'))(w);
+ const X=w.ORBIT_MISSIONS;
+ const tap=(m:any,...ids:string[])=>ids.map(id=>X.apply(m,id)).at(-1);
+ it('accepts every repair path that reaches the same model and never drops a planet',()=>{
+   for(const path of [['part-t-neptune','part-s7'],['verb-remove','part-s7','verb-swap','part-t-neptune','part-s7']]){
+     const m=X.start('UK-917',2);
+     for(const id of path){const res=X.apply(m,id);if(res)expect(res.code,id).toBeNull();}
+     expect(m.solved,path.join()).toBe(true);expect(X.faults(m.model)).toBe(0);
+   }
+   const m=X.start('UK-901',2);expect(tap(m,'verb-remove','part-s0').code).toBe('E_MODEL');expect(m.model.slots).toHaveLength(8);
+ });
+ it('never identifies a planet by an equal reading and never compares the Earth with itself',()=>{
+   for(const t of [0,2,7])for(const tool of ['distance','size'])expect(X.answerFor(t,tool,t)).toBe('notmore');
+   for(const q of data.missions.filter((q:any)=>q.kind==='venn'))
+     if([q.a,q.b,...(q.options||[])].some((c:string)=>['far','near','big','small'].includes(c)))expect(q.planets,q.id).not.toContain(2);
+   const rules=data.missions.filter((q:any)=>q.kind==='refute');
+   expect(rules.filter((q:any)=>!X.counters(q).length).length/rules.length).toBeLessThan(.4);
+ });
+ it('repeats a guided level only when no task in it was solved without a mistake',()=>{
+   const s=start(1);move(s,'tool-ring');move(s,'body-0');move(s,'launch');
+   for(let n=0;n<2;n++){until(s,x=>x.step==='linked');if(n===0){move(s,'next');move(s,'tool-ring');move(s,'body-0');move(s,'launch');}}
+   move(s,'next');expect(s.li).toBe(1);expect(s.again).toBe(true);
+   until(s,x=>x.li!==1);expect(s.li).toBe(2);expect(s.again).toBe(false);
+ });
+});
