@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-17",
-  "date": "2026-12-25T15:10:26.944Z",
+  "date": "2026-12-25T17:36:16.411Z",
   "seed": 1,
-  "runtimeMs": 198536,
+  "runtimeMs": 145251,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 487,
+    "steps": 475,
     "finished": "won",
     "notes": []
   },
@@ -88,12 +88,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 199,
+        "groups": 195,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 67,
-        "longestRate": 0.149,
-        "shortestRate": 0.075,
+        "measured": 65,
+        "longestRate": 0.154,
+        "shortestRate": 0.092,
         "contentQa": null
       }
     },
@@ -144,18 +144,18 @@
           "fov": 33
         },
         "gltf": [
-          "assets/models/buoy.glb",
-          "assets/models/tree_palmBend.glb",
-          "assets/models/platform_beach.glb",
-          "assets/models/boat-sail-a.glb",
-          "assets/models/floor.glb",
           "assets/models/character-female-c.glb",
-          "assets/models/buoy-flag.glb",
-          "assets/models/fish.glb",
-          "assets/models/grass.glb",
-          "assets/models/workbench.glb",
-          "assets/models/barrel.glb",
+          "assets/models/floor.glb",
+          "assets/models/boat-sail-a.glb",
+          "assets/models/buoy.glb",
+          "assets/models/platform_beach.glb",
+          "assets/models/tree_palmBend.glb",
           "assets/models/plant_bush.glb",
+          "assets/models/barrel.glb",
+          "assets/models/workbench.glb",
+          "assets/models/grass.glb",
+          "assets/models/fish.glb",
+          "assets/models/buoy-flag.glb",
           "assets/models/tree-log-small.glb",
           "assets/models/apple.glb"
         ],
