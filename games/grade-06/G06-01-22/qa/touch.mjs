@@ -93,7 +93,8 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
     const b = document.getElementById('board');
     for (const e of [b, ...b.querySelectorAll('.card.season, .zone, .bench, .sidecard, .stemboard, .walls, .wallbig, .dotbin')]) if (e.scrollHeight > e.clientHeight + 2 || e.scrollWidth > e.clientWidth + 2) out.push(`kayan ${e.className || e.id} +${e.scrollHeight - e.clientHeight}/${e.scrollWidth - e.clientWidth}`);
     const br = b.getBoundingClientRect(), cr = document.getElementById('coach').getBoundingClientRect(), ct = document.getElementById('controls').getBoundingClientRect();
-    if (b.checkVisibility() && b.childElementCount) {
+    // L05 salonunda pano görünmez bir dokunma katmanıdır (ekranı bilerek kaplar); nesneleri yukarıdaki örtülme denetimi tarar
+    if (b.checkVisibility() && b.childElementCount && !b.classList.contains('hall')) {
       if (br.top < cr.bottom - 1) out.push(`pano alt yazıya biniyor ${Math.round(cr.bottom - br.top)}`);
       if (br.bottom > ct.top + 1) out.push(`pano denetimlere biniyor ${Math.round(br.bottom - ct.top)}`);
     }
@@ -154,7 +155,7 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
       await firstTap(`${st.sig}: oyuncu sürüklemesinden sonra`);
       continue;
     }
-    const isDrag = (['pick', 'line'].includes(kind) && st.good !== 'pick-tie') || ['proof', 'limit', 'say'].includes(kind);
+    const isDrag = st.k !== 'hall' && (['pick', 'line'].includes(kind) && st.good !== 'pick-tie' || ['proof', 'limit', 'say'].includes(kind));
     if (isDrag && !dragged.has(kind)) {
       dragged.add(kind);
       const from = await centre(sel);
