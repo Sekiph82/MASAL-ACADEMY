@@ -4265,7 +4265,7 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "14 ile 9 toplanıp iki katı alınır; çünkü zemini çit belirler.",
+        "text": "14 ile 9 toplanıp iki katı alınır; çünkü zemini, kenarını dolaşan çit belirler.",
         "error": "E_PERIMETER",
         "expr": "per(14,9) == 126",
         "id": "a",
@@ -4358,21 +4358,21 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "Karenin kenarı 100 cm'dir; içine bir sıra dizilir, o sıraya 100 kare girer.",
+        "text": "Kenara 100 kare dizilir; eni ve boyu için bu sıradan iki tane gerekir.",
         "error": "E_UNIT_LENGTH",
-        "expr": "conv(1,'m2','cm2') == 100",
+        "expr": "conv(1,'m2','cm2') == 100 + 100",
         "id": "a",
-        "fb": "Yalnız bir sıra saydın. Karenin içine o sıradan alt alta, kenar boyunca devam edenler de sığar."
+        "fb": "En ile boyu toplamak yalnız bir sıra ile bir sütunu sayar. Karenin içi, sıranın alt alta yinelenmesiyle dolar."
        },
        {
-        "text": "Karenin kenarı 100 cm'dir; dört kenarına 100'er kare dizilir, kareler kenarda kalır.",
+        "text": "Kenara 100 kare dizilir; çevresini dolanmak için bu sıradan dört tane gerekir.",
         "error": "E_PERIMETER",
-        "expr": "conv(1,'m2','cm2') == 1000",
+        "expr": "conv(1,'m2','cm2') == 100 + 100 + 100 + 100",
         "id": "b",
-        "fb": "Kenarlara dizilen kareler çevreyi gösterir; alan karenin içini de sayar."
+        "fb": "Kenarları dolanan kareler çevreyi gösterir; alan karenin içini de sayar."
        },
        {
-        "text": "Karenin kenarı 100 cm'dir; içine 100 sıra dizilir, her sıraya 100 kare girer.",
+        "text": "Kenara 100 kare dizilir; içini doldurmak için bu sıradan 100 tane gerekir.",
         "correct": true,
         "expr": "conv(1,'m2','cm2') == 10000",
         "id": "c"
@@ -4448,20 +4448,20 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "4 km² için 1000 iki kez çarpılır; çünkü karenin iki kenarı da metreye çevrilir.",
+        "text": "4 km² için sayı 1000 × 1000 katına çıkar; karenin eni de boyu da çevrilir.",
         "correct": true,
         "expr": "conv(4,'km2','m2') == 4 * 1000 * 1000",
         "id": "a"
        },
        {
-        "text": "4 km² için 1000 bir kez çarpılır; çünkü km ile m arasındaki katsayı 1000'dir.",
+        "text": "4 km² için sayı 1000 katına çıkar; km ile m arasındaki katsayı 1000'dir.",
         "error": "E_UNIT_LENGTH",
         "expr": "conv(4,'km2','m2') == 4 * 1000",
         "id": "b",
         "fb": "Tek kenarı çevirdin. 1 km² bir karedir; iki kenarı da metreye çevrilir."
        },
        {
-        "text": "4 km² için 1000'e iki kez bölünür; çünkü küçük birimde sayı da küçülür.",
+        "text": "4 km² için sayı 1000 × 1000'e bölünür; küçük birimde sayı da küçülür.",
         "error": "E_UNIT_DIRECTION",
         "expr": "conv(4,'km2','m2') == 4 // 1000 // 1000",
         "id": "c",
@@ -4551,20 +4551,20 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "18 ile 10 çarpılır, 8 kullanılmaz; çünkü alanı komşu kenarlar verir.",
+        "text": "18 ile 10 çarpılır; çünkü alanı komşu iki kenar verir, 8 içeride kalır.",
         "error": "E_SLANT_SIDE",
         "expr": "A('p1') == rect(18,10)",
         "id": "a",
         "fb": "10 m eğik kenardır. Kesip kaydırınca oluşan dikdörtgenin öbür kenarı eğik kenar değil, dik yüksekliktir."
        },
        {
-        "text": "18 ile 8 çarpılır, 10 kullanılmaz; çünkü yükseklik tabana dik uzanır.",
+        "text": "18 ile 8 çarpılır; çünkü yükseklik tabana dik uzanır, 10 ise eğik durur.",
         "correct": true,
         "expr": "A('p1') == rect(18,8)",
         "id": "b"
        },
        {
-        "text": "18 ile 8 çarpılıp yarılanır, 10 kullanılmaz; çünkü yanlar eğiktir.",
+        "text": "18 ile 8 çarpılıp yarılanır; çünkü yan kenarlar 10 m ile eğik durur.",
         "error": "E_NO_HALF",
         "expr": "A('p1') == tri(18,8)",
         "id": "c",
@@ -4660,20 +4660,20 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yarısıdır; çıkarım tutar.",
+        "text": "10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yine yarısı; kural doğrulandı.",
         "correct": true,
         "expr": "tri(10,6) * 2 == para(10,6)",
         "id": "a"
        },
        {
-        "text": "10 m × 6 m: paralelkenar 60 m², üçgen 30 m² yerine 60 m² çıkar; çıkarım tutmaz.",
+        "text": "10 m × 6 m: üçgen de paralelkenar kadar 60 m² olur; 30 m² bunun eksiğidir.",
         "error": "E_NO_HALF",
         "expr": "tri(10,6) == para(10,6)",
         "id": "b",
         "fb": "İki eş üçgen birleşince bir paralelkenar olur; bu yüzden tek üçgen onun yarısıdır."
        },
        {
-        "text": "10 m × 6 m: dik üçgen 30 m², eğik üçgen 60 m²; yarı olma dik üçgene özgüdür.",
+        "text": "10 m × 6 m: dik üçgen 30 m², eğik üçgen 60 m²; yarı olma dik üçgende işler.",
         "error": "E_STRATEGY_SCOPE",
         "expr": "tri(10,6) == 40",
         "id": "c",
@@ -4973,7 +4973,7 @@
         "id": "b"
        },
        {
-        "text": "236 sayısı 264'ten küçük mü diye bakılır: küçükse 28 m² hesaba gerekmez.",
+        "text": "236 sayısı 264'ten küçük mü diye bakılır: küçükse 28 m² hesaba katılmıştır.",
         "error": "E_HOLE_IGNORED",
         "expr": "236 == rect(22,12)",
         "id": "c",
@@ -5062,20 +5062,20 @@
       "role": "gerekce",
       "options": [
        {
-        "text": "İkisi de 150 m² verir; eşitlik rastlantıdır, geçerli olan Ece'nin yoludur.",
+        "text": "İkisi de 150 m² verir; sayılar bu ölçülerde denk gelmiştir, asıl yol Ece'ninkidir.",
         "error": "E_ONE_WAY",
         "expr": "rect(6,10) + rect(6,5) + rect(6,10) != 150",
         "id": "a",
         "fb": "İki yol da zeminin her karesini bir kez sayıyor; ikisi de geçerlidir, eşitlik rastlantı değildir."
        },
        {
-        "text": "İkisi de 150 m² verir; aynı zemini iki ayrı yoldan eksiksiz ölçmüşlerdir.",
+        "text": "İkisi de 150 m² verir; aynı zemini iki ayrı yoldan baştan sona ölçmüşlerdir.",
         "correct": true,
         "expr": "rect(18,10) - rect(6,5) == rect(6,10) + rect(6,5) + rect(6,10)",
         "id": "b"
        },
        {
-        "text": "İkisi de 150 m² verir; Ece çıkardığı bölümü en sonda geri eklemelidir.",
+        "text": "İkisi de 150 m² verir; Ece çıkardığı bölümü en sonda geri eklemiş olmalıdır.",
         "error": "E_HOLE_ADDED",
         "expr": "rect(18,10) + rect(6,5) == 150",
         "id": "c",
@@ -5122,7 +5122,7 @@
     1
    ],
    "mechanic": "sinav_sayfasi",
-   "question": "Aşağıdaki dört alan problemini, çözümlerinde kullanılabilecek stratejiyle eşleştir: (1) kenarları dik olmayan dörtgen arsa, (2) bir köşesi eksik dikdörtgen bahçe, (3) üç köşeli bayrak, (4) ortasında havuz olan dikdörtgen park. Sonra eşleştirmeni açıklayan ifadeyi seç.",
+   "question": "Aşağıdaki dört alan problemini, çözümlerinde kullanılabilecek stratejiyle eşleştir: (1) karşılıklı kenarları paralel, açıları dik olmayan dörtgen arsa, (2) bir köşesi eksik dikdörtgen bahçe, (3) üç köşeli bayrak, (4) ortasında havuz olan dikdörtgen park. Sonra eşleştirmeni açıklayan ifadeyi seç.",
    "steps": [
     "Problemleri sınıfla.",
     "Açıklamayı seç."
@@ -5194,7 +5194,7 @@
         "id": "b"
        },
        {
-        "text": "Stratejiyi kenar sayısı belirler: dört kenarlıların hepsine tek yol uyar.",
+        "text": "Stratejiyi köşe sayısı belirler: dörtgenler aynı yolla, üçgenler başka yolla.",
         "error": "E_STRATEGY_SCOPE",
         "expr": "False",
         "id": "c",
@@ -5260,39 +5260,39 @@
       "prompt": "Çözüm yolunu sırayla diz.",
       "example": "Yanlış. 1 m² kenarı 10 dm olan karedir: 10 × 10 = 100 dm². 1 cm² de 10 × 10 = 100 mm². Alanda her basamak 100 kattır, 10 değil.",
       "order": [
-       "1 m = 10 dm",
-       "10 × 10 = 100",
-       "1 m² = 100 dm²"
+       "1 m = 10 dm: kenara 10 küçük kare dizilir",
+       "Karenin içine bu sıradan 10 tane sığar",
+       "10 × 10 = 100, yani 1 m² = 100 dm²"
       ],
       "wrong": {
-       "text": "1 m² = 10 dm²",
+       "text": "Karenin öbür üç kenarına da birer sıra dizilir",
        "error": "E_UNIT_LENGTH",
-       "fb": "1 m² = 10 dm² yalnız bir sırayı sayar; karede 10 sıra vardır."
+       "fb": "Kenarlara dizilen sıralar çevreyi dolanır; alan karenin içini de doldurur."
       }
      },
      {
       "type": "secim",
-      "label": "Çürüten örnek",
+      "label": "Örneğin nedeni",
       "options": [
        {
-        "text": "3 dm² için 30 cm² doğrudur; 300 ya da 3000 cm² yanlıştır.",
+        "text": "3 dm² = 300 cm²: bir dm² karesinde 10 cm'lik en ile 10 cm'lik boy birbirine toplanır.",
         "error": "E_UNIT_LENGTH",
-        "expr": "conv(1,'m2','dm2') == 10",
+        "expr": "conv(1,'dm2','cm2') == 10 + 10",
         "id": "a",
-        "fb": "10 kat yalnız uzunlukta geçer: 1 dm² karesinde tek sıra değil 10 sıra cm² karesi vardır."
+        "fb": "10 ile 10 toplanınca 20 çıkar; karenin içi 10 sıra × 10 karedir."
        },
        {
-        "text": "3 dm² için 300 cm² doğrudur; 30 ya da 3000 cm² yanlıştır.",
+        "text": "3 dm² = 300 cm²: bir dm² karesine 10 sıra, bir sıraya 10 küçük kare girer.",
         "correct": true,
         "expr": "conv(1,'dm2','cm2') == 100",
         "id": "b"
        },
        {
-        "text": "3 dm² için 3000 cm² doğrudur; 30 ya da 300 cm² yanlıştır.",
+        "text": "3 dm² = 300 cm²: bir dm² karesinin dört yanına 10'ar küçük kare dizilir.",
         "error": "E_UNIT_LENGTH",
-        "expr": "conv(1,'cm2','mm2') == 10",
+        "expr": "conv(1,'dm2','cm2') == 10 + 10 + 10 + 10",
         "id": "c",
-        "fb": "Bir basamakta alan 100 kat değişir; 1000 kat için üçüncü bir kenar gerekirdi."
+        "fb": "Yanlara dizilen kareler 40 eder ve ortası boş kalır; içini de saymak gerekir."
        }
       ]
      }
@@ -5385,7 +5385,7 @@
         "id": "a"
        },
        {
-        "text": "112 ÷ 3 = 37, kalan 1; kalan küçük olduğu için 38 yerine 37 kutu alınır.",
+        "text": "112 ÷ 3 = 37, kalan 1; küçük kalan atılır, 37 kutu alınır, 38 fazla olur.",
         "error": "E_ROUND_DOWN",
         "expr": "cdiv(rect(16,7), 3) == 37",
         "id": "b",

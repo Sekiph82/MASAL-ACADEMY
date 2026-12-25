@@ -172,7 +172,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
           seen.add(code);
           if (!declared.get(e.payload.levelId)?.has(code)) stray.add(`${e.payload.levelId}:${code}`);
           if (!snap.feedback.text && !(snap.feedback.key in tr)) noWhy.add(snap.feedback.key);
-          expect(snap.lastError.code).toBe(code); // görünüm dünyada bu kodu gösterir
+          if (R.LEVELS.find((l: any) => l.id === e.payload.levelId).part !== 'exam') expect(snap.lastError.code).toBe(code); // görünüm dünyada bu kodu gösterir
         }
         act(S, R.solve(S, 1)[0]);
       }
@@ -503,8 +503,8 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
     until(S, (x) => x.li === li, 400); expect(S.basic).toBeNull(); until(S, (x) => x.li > li, 900); expect(S.mastery[L[li].id]).toBe('mastered');
   });
 
-  it('yöntem açıklaması boş ya da eksik kaydedilmez; yanlış kart ve yanlış sıra geçmez; sınavda da', () => {
-    for (const tid of ['008', '012', '112', '116']) {
+  it('yöntem açıklaması boş ya da eksik kaydedilmez; yanlış kart ve yanlış sıra geçmez', () => {
+    for (const tid of ['008', '012']) {
       const li = L.findIndex((l) => l.taskIds.includes(tid)); const S = onTask(li, tid, 'write'); const si = S.si; const st = R.step(S);
       const right = Array.from({ length: st.want }, (_, k) => `k${k}`); const bad = st.cards.find((q: any) => q.error);
       expect(st.cards).toHaveLength(st.want + 1); expect(st.cards.filter((q: any) => !q.error).map((q: any) => q.id).join()).not.toBe(right.join());
@@ -517,6 +517,30 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
       for (const k of [...S.w.order]) act(S, `line-${k}`);
       for (const k of right) act(S, `line-${k}`); act(S, 'save-note'); expect(S.notes[`${tid}:${st.id}`]).toBe('saved');
     }
+  });
+
+  it('sınavda her adım bir kez yanıtlanır: doğru ve yanlış aynı görünür, yeniden deneme yok, sonuç sınav sonunda', () => {
+    const li = L.findIndex((l) => l.part === 'exam');
+    for (const [tid, kind] of [['106', 'number'], ['116', 'verdict']]) { // sayı adımı ve karar kartı: doğru da yanlış da aynı yazıyla sıradakine geçer
+      const A = onTask(li, tid, kind); const B = JSON.parse(JSON.stringify(A)); const si = A.si;
+      if (R.step(A).kind === 'number') type(A, R.step(A).expect); else act(A, `ver-${R.step(A).expect}`);
+      if (R.step(B).kind === 'number') type(B, wrongOf(R.step(B))); else act(B, R.step(B).expect === 'bazen' ? 'ver-her_zaman' : 'ver-bazen');
+      expect(A.feedback).toEqual(B.feedback); expect(B.feedback.key).toBe('fb.examSaved'); expect([A.si, B.si]).toEqual([si + 1, si + 1]); expect(B.lastError).toBeNull();
+    }
+    for (const tid of ['112', '116']) { // yanlış kart: kaydedilir, not yazılmaz, soruya dönülmez
+      const S = onTask(li, tid, 'write'); const st = R.step(S); const si = S.si; const bad = st.cards.find((q: any) => q.error);
+      for (const k of [...Array.from({ length: st.want - 1 }, (_, i) => `k${i}`), bad.id]) act(S, `line-${k}`);
+      act(S, 'save-note'); expect(S.notes).not.toHaveProperty(`${tid}:${st.id}`); expect(S.feedback.key).not.toContain('order');
+      expect(S.si === si + 1 || R.task(S).id !== tid).toBe(true);
+    }
+    // bir yanlışla biten sınav: sonuç sayısı sonda söylenir, yalnız kaçırılan soru yeniden ölçülür
+    const S = onTask(li, '106', 'number'); let first = true; let g = 0;
+    while (g++ < 600) {
+      const st = R.step(S); if (st.kind === 'number') { type(S, first ? wrongOf(st) : st.expect); first = false; } else good(S);
+      if (S.events.some((e: any) => e.type === 'level_completed')) break;
+    }
+    expect(S.feedback.res).toEqual({ n: 11, total: 12 }); expect(S.mastery[L[li].id]).toBe('needs_repair'); expect(S.examMiss).toEqual([0]);
+    expect(tr['fb.examResult']).toContain('{n}');
   });
 
   // ustalığını gösteren çocuk: ⚡ her çıktığında kullanır, gerisini hatasız oynar
@@ -632,13 +656,13 @@ describe(`${ID} tur 7`, { timeout: 120000 }, () => {
           const st = R.step(S); const probe = () => JSON.parse(JSON.stringify(S));
           if (st.kind === 'choice' && !st.drag) for (const o of st.options.filter((q: any) => !q.correct)) {
             const P = probe(); P.w.miss = 1; act(P, `pick-${o.id}`);
-            if (o.fb) { expect(P.feedback.text).toBe(o.fb); seen.choice++; }
+            if (o.fb && lv.part !== 'exam') { expect(P.feedback.text).toBe(o.fb); seen.choice++; }
             if (lv.part === 'exam') expect(o.fb, R.task(S).id).toBeTruthy();
           }
           if (st.kind === 'verdict') for (const v of ['her_zaman', 'bazen', 'hicbir_zaman'].filter((x) => x !== st.expect)) {
             const P = probe(); P.w.miss = 1; act(P, `ver-${v}`); expect(tr[P.feedback.key], P.feedback.key).toBeTruthy(); expect(P.feedback.key.startsWith('fb.')).toBe(true); seen.verdict++;
           }
-          if (st.kind === 'sort') for (const bin of st.bins.filter((x: any) => x.id !== st.items[S.w.idx].bin)) {
+          if (st.kind === 'sort' && lv.part !== 'exam') for (const bin of st.bins.filter((x: any) => x.id !== st.items[S.w.idx].bin)) {
             const P = probe(); P.w.miss = 1; act(P, `bin-${bin.id}`); expect(P.feedback).toMatchObject({ key: `fb.sort_${bin.id}`, vars: { x: st.items[S.w.idx].text } }); expect(P.lastError.code).toBe('E_STRATEGY_SCOPE'); seen.sort++;
           }
           if (st.kind === 'multi' && st.claim) for (const o of st.options.filter((q: any) => !q.correct)) {

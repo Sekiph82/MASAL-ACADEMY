@@ -533,7 +533,7 @@
     "action": "ladder",
     "cue": "Birim Merdiveni'nde m², dm², cm², mm² basamakları vardır; Ayla 4 m²'lik tabela kartını bir basamak indirince kart 400 dm²'ye, bir daha indirince 40000 cm²'ye dönüşür."
    },
-   "question": "Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: \"Her basamakta birim 10 kat küçülür ama kare birim iki yönde ölçüldüğü için sayı 100 kat büyür.\" Kartı önce dm², sonra cm² basamağına indir.",
+   "question": "Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: \"Bir basamak inince karenin kenarına 10 küçük birim sığar. Peki karenin içine kaç küçük kare sığar? Sıraları say, sonra bul.\" Kartı önce dm², sonra cm² basamağına indir.",
    "steps": [
     "Kartı dm² basamağına indir.",
     "Kartı cm² basamağına indir."

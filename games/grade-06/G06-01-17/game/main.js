@@ -507,7 +507,7 @@
       const x = -((n - 1) * 2.6) / 2 + k * 2.6; const hgt = (n - k) * 0.4;
       M.props.push({ key: `lad:${u}`, model: 'block', pos: [x, 0], s: 1, sy: hgt, state: k === iFrom ? 'on' : 'idle', text: null, step: true });
       M.labels.push({ text: u, pos: [x, hgt + 0.35, 0.9], cls: 'unit' });
-      if (k < n - 1) M.labels.push({ text: chain[k + 1] === 'm²' && u === 'km²' ? '× 1 000 000' : '× 100', pos: [x + 1.3, hgt + 0.2, -0.6], cls: 'in' });
+      if (k < n - 1) M.labels.push({ text: !quiet ? '× ?' : u === 'km²' ? '× 1 000 000' : '× 100', pos: [x + 1.3, hgt + 0.2, -0.6], cls: 'in' });
     });
     if (quiet || iFrom < 0 || iTo < 0) return;
     const xf = -((n - 1) * 2.6) / 2 + iFrom * 2.6, xt = -((n - 1) * 2.6) / 2 + iTo * 2.6;
@@ -618,9 +618,10 @@
       case 'E_HOLE_ADDED': reg([[-1, -1], [sh.bw + 1, -1], [sh.bw + 1, sh.bh + 1], [-1, sh.bh + 1]], 'warn', -0.04); reg(sh.poly, 'grass'); break;
       case 'E_SLANT_SIDE': case 'E_HEIGHT_PAIR': {
         if (st.kind === 'foot' || st.kind === 'shear') break; // öğrencinin kendi çizgisi kırmızı duruyor
-        if (p.shape === 'para') M.stakes.push({ from: W(0, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.o * 2, -p.h) : W(sh.o, 0), state: 'bad' });
-        // kaydırmadan sonra eğik kenar artık parselde yok: kırmızı çizginin ne olduğu yazılır
-        if (p.shape === 'para' && e === 'E_SLANT_SIDE' && R.task(S).steps.slice(0, S.si).some((q) => q.kind === 'shear')) { const q = W(sh.o / 2, p.h / 2); M.labels.push({ text: t('world.slantLine', { n: p.s }), pos: [q[0] - 1.2, 0.3, q[1]], cls: 'bad' }); }
+        // kaydırmadan sonra eski eğik kenar parselin dışına taşmaz: aynı uzunluk ve eğimle dikdörtgenin içine çizilir, ne olduğu yazılır
+        const moved = p.shape === 'para' && e === 'E_SLANT_SIDE' && R.task(S).steps.slice(0, S.si).some((q) => q.kind === 'shear'); const dx = moved ? sh.o : 0;
+        if (p.shape === 'para') M.stakes.push({ from: W(dx, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.o * 2, -p.h) : W(dx + sh.o, 0), state: 'bad' });
+        if (moved) { const q = W(dx + sh.o / 2, p.h / 2); M.labels.push({ text: t('world.slantLine', { n: p.s }), pos: [q[0] + 1.6, 0.3, q[1]], cls: 'bad' }); }
         else if (p.shape === 'tri') M.stakes.push({ from: W(p.b, p.h), to: e === 'E_HEIGHT_PAIR' ? W(sh.apex - (p.b - sh.apex), -p.h) : W(sh.apex, 0), state: 'bad' });
         break;
       }
@@ -860,7 +861,7 @@
     $('goal').textContent = lv.title.replace(/ — (Öğren|Ustalık)$/, ''); // aşama zaten seviye satırında
     $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, S.tasks[lv.id].length), n: S.tasks[lv.id].length });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
-    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`, { ...(f.vars || {}) })}` : ''}${f.why2 ? ` ${t(`again.${f.why2}`, { ...(f.vars || {}) })}` : ''}`;
+    fb.textContent = f.key === 'fb.listen' ? listenText(S) : `${f.res ? `${t('fb.examResult', f.res)} ` : ''}${f.text || t(f.key, { ...(f.vars || {}) })}${f.why ? ` ${t(`why.${f.why}`, { ...(f.vars || {}) })}` : ''}${f.why2 ? ` ${t(`again.${f.why2}`, { ...(f.vars || {}) })}` : ''}`;
     fb.dataset.tone = f.tone;
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
@@ -933,7 +934,11 @@
     if (id === 'lay-row') sfx.lay();
     if (id.startsWith('lot-')) sfx.place();
     const happened = (type) => (S.events || []).some((e) => e.type === type);
-    if (happened('level_completed')) sfx.bell(); // "Seviye tamamlandı!" yalnız bölüm bitince
+    // "Seviye tamamlandı!" yalnız hatasız geçilen bölümde; sınavda doğru/yanlış sesi ve yazısı yok
+    const done = (S.events || []).find((e) => e.type === 'level_completed');
+    const inExam = (S.events || []).some((e) => e.type === 'attempt' && R.LEVELS.find((l) => l.id === e.payload.levelId)?.part === 'exam');
+    if (done) { if (S.mastery[done.payload.levelId] !== 'needs_repair') sfx.bell(); }
+    else if (inExam) sfx.key();
     else if (happened('served') || S.feedback?.tone === 'ok') sfx.ok();
     if (S.feedback?.tone === 'warn') sfx.warn();
     relay(S.events); save();

@@ -70,10 +70,12 @@
   "intro.master": "Ustalık: bu iki parseli kendin bitir. İpucu yok.",
   "intro.case": "Zor vaka: yeni bir durum, aynı yöntem. Kendin çöz.",
   "intro.repair": "Onarım atölyesi: hatalı yöntemi birlikte düzeltiyoruz.",
-  "intro.exam": "Sınav sayfası: dünya ve ipucu yok. Her soruyu kendin çöz.",
+  "intro.exam": "Sınav sayfası: dünya ve ipucu yok. Her soruyu bir kez cevaplarsın; sonuç sınavın sonunda.",
   "fb.start": "Ayla seni bekliyor: parsele bak, sorunu oku.",
   "fb.listen": "Sorunu oku, parsele bak, cevabını dünyadaki nesneyle ver.",
   "fb.stepOk": "Doğru! Sıradaki adım.",
+  "fb.examSaved": "Cevabın kaydedildi.",
+  "fb.examResult": "Sınav sonucu: {total} sorudan {n} tanesi doğru.",
   "fb.nextExam": "Cevabın kaydedildi. Sıradaki soru.",
   "fb.nextTask": "Parsel tamam! Sıradaki görev.",
   "fb.levelUp": "Seviye tamam! Yeni seviye açıldı.",
@@ -432,7 +434,7 @@
   "fb.ver_hicbir_zaman_her_zaman": "“Her zaman” dedin, ama denediğin örnekte kart tutmadı. Sonucu yeni ölçülerle hesaplayıp karşılaştır.",
   "fb.ver_hicbir_zaman_bazen": "“Bazen” dersen kartın tuttuğu en az bir örnek gerekir. Ölçüleri değiştirip dene: hiç tutuyor mu?",
   "fb.G_UNIT_100": "Bir alan birimi karesinin kenarında 10 küçük birim vardır. Karenin içine kaç sıra sığar, her sırada kaç kare olur? Her basamakta aynı mı?",
-  "fb.G_UNIT_10": "10 kat uzunlukta geçer. Alanda karenin içine 10 sıra × 10 kare sığar; bu yüzden kural hiçbir alan birimi çiftinde tutmaz.",
+  "fb.G_UNIT_10": "Uzunlukta 10 kat doğru. Peki alan? Büyük karenin kenarına 10 küçük kare sığıyorsa içine kaç sıra sığar? Sayıp kartı yeniden düşün.",
   "fb.pickCounter": "«{x}» karşı örnek değil: bu ölçülerde kart tutuyor. Karşı örnek, kartın tutmadığı örnektir.",
   "fb.pickSupport": "«{x}» destekleyen örnek değil: bu ölçülerde kartın sonucu yanlış çıkıyor."
 }

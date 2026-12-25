@@ -14,7 +14,7 @@ gameId = 'G06-01-17'
 TITLES = {
     1: 'Çim Döşe: Alan = Sıra × Sıradaki Kare', 2: 'Sipariş Defteri: Gereken Bilgi, Doğru Birim', 3: 'Ters Parsel: Eksik Kenarı Bul',
     4: 'Kesme Bandı: L ve U Parseller', 5: 'Havuzlu Park: Bütünden Çıkar', 6: 'VAKA 1 — Çınar Mahallesi Açılış Günü',
-    7: 'Karo Atölyesi: 1 m² = 100 dm²', 8: 'Birim Merdiveni: Her Basamak 100 Kat', 9: 'Eğik Parsel: Paralelkenarı Kaydır',
+    7: 'Karo Atölyesi: 1 m² = 100 dm²', 8: 'Birim Merdiveni: Basamak Basamak', 9: 'Eğik Parsel: Paralelkenarı Kaydır',
     10: 'Üçgen Parsel: İkizini Ekle, Yarısını Al', 11: 'Paralel Yollar: Aynı Yükseklik', 12: 'VAKA 2 — Rıhtım Günü',
     13: 'İki Yol Masası: Topla mı, Çıkar mı?', 14: 'Kaplama Siparişi: Kaç Kutu, Kaç Rulo?', 15: 'Yöntem Atlası: Stratejiyi Taşı',
     16: 'Genelleme Kulesi: Her Zaman mı, Bazen mi?', 17: 'VAKA 3 — Kasaba Festivali Meydanı', 18: 'Onarım Atölyesi',
