@@ -142,6 +142,17 @@ describe('Coğrafya Kâşifi: işler (5.–12. bölüm)', () => {
       // sınırda kalan ölçüm yok: farklar gözle okunacak kadar büyük
       if (cl[0] === 'higher') expect(Math.abs(spot(j.w, cl[1]).m - spot(j.w, cl[2]).m), j.id + c).toBeGreaterThanOrEqual(30); } }
   });
+  it('defter kanıtı: üç ölçünün üçü de cümleyi yalanlar, biri gerçektir ve gerçeğin sırası belli değildir', () => {
+    for (const j of JOBS.filter((x) => x.job === 'defter')) for (const c of Object.values<string[]>(j.claims)) {
+      const of = (p: string) => ({ m: Math.max(0, Math.round(spot(j.w, p).h * 2) * 10), s: land.slopeWord(spot(j.w, p).slope) }), real = R.claimPins(c).map((p: string) => of(p).m), v = Number(c[0] === 'diff' ? c[3] : c[2]);
+      for (let evr = 0; evr < 3; evr++) for (let evi = 0; evi < 3; evi++) { const set = R.evidence(c, of, evi, evr), m = set.map((o: any) => o.map((x: any) => x.m));
+        expect(new Set(m.map(String)).size, j.id + c).toBe(3);
+        for (const o of m) { expect(Math.min(...o)).toBeGreaterThanOrEqual(0); if (c[0] === 'higher') expect(o[0]).toBeLessThanOrEqual(o[1]); if (c[0] === 'diff') expect(Math.abs(o[0] - o[1])).toBeLessThanOrEqual(v); if (c[0] === 'over') expect(o[0]).toBeLessThanOrEqual(v); }
+        for (const o of set) for (const x of o) { if (c[0] === 'flat') expect(x.s).not.toBe('flat'); if (c[0] === 'steep') expect(x.s).not.toBe('steep'); }
+        // cümle yanlışsa gerçek ölçü seçeneklerden biridir ve doğru düğmededir
+        const lie = j.claims[j.on[0]] === c; if (lie) expect(m[evi].slice().sort(), j.id).toEqual(real.slice().sort()); }
+    }
+  });
   it('görülen her metin vardır; yer adları numaraya çevrilir', () => {
     const need = (k: string, pins: string[]) => { expect(tr[k], k).toBeTruthy(); for (const v of tr[k].match(/\{(\w+)\}/g) ?? []) if (!['{n}', '{m}', '{s}', '{a}', '{b}', '{v}', '{name}'].includes(v)) expect(pins, k + v).toContain(v.slice(1, -1)); };
     for (const j of JOBS) { const k = 'j.' + j.id; need(k + '.ask', j.pins); need('j.how.' + j.job, j.pins); need('j.hint.' + j.job, j.pins);

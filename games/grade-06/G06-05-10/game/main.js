@@ -77,13 +77,8 @@ const tokText = (q, tok) => q.job === 'defter' ? (tok[0] === 'm' ? evidenceText(
 // Damgalanan cümlenin üç ölçü kanıtı: biri orada gerçekten ölçülendir, ikisi değildir.
 function evidenceText(q, tok) {
   const S = K.S, c = q.claims[S.ans.on[0]]; if (!c) return '';
-  const k = (Number(tok[1]) - 1 - S.evi + 3) % 3; // 0 gerçek ölçü
-  const places = R.claimPins(c), m = places.map((p) => L.measure(S.w, ...L.at(S.w, p))), h = m.map((x) => Math.max(0, Math.round(x.h * 2) * 10)), fmt = (v) => v.toLocaleString('tr-TR'), word = (x) => ['flat', 'gentle', 'steep'].indexOf(L.slopeWord(x.slope));
-  if (c[0] === 'higher' || c[0] === 'diff') { const v = k === 0 ? h : k === 1 ? [h[1] + (h[0] === h[1] ? 100 : 0), h[0]] : [h[0] + 400, h[1] + 100]; return places.map((p, i) => t('j.evi.h', { a: num(p), m: fmt(v[i]) })).join(' · '); }
-  if (c[0] === 'over') { const limit = Number(c[2]), other = h[0] > limit ? Math.max(20, Math.round(limit * 0.6 / 10) * 10) : limit + 300; return t('j.evi.h', { a: num(places[0]), m: fmt(k === 0 ? h[0] : k === 1 ? other : h[0] + 500) }); }
-  if (c[0] === 'flat' || c[0] === 'steep') return t('j.evi.s', { a: num(places[0]), s: t('hud.' + ['flat', 'gentle', 'steep'][(word(m[0]) + k) % 3]) });
-  const [x, z] = L.at(S.w, c[1]), yes = c[0] === 'wet' ? m[0].wet < 30 : [0, 1, 2, 3, 4, 5, 6, 7].some((i) => L.height(S.w, x + 100 * Math.cos(i * Math.PI / 4), z + 100 * Math.sin(i * Math.PI / 4)) < 0);
-  return t(`j.evi.${c[0]}.${(k === 1 ? !yes : yes) ? 'yes' : 'no'}`, { a: num(c[1]), m: fmt(k === 2 ? h[0] + 500 : h[0]) });
+  const of = (p) => { const x = L.measure(S.w, ...L.at(S.w, p)); return { m: Math.max(0, Math.round(x.h * 2) * 10), s: L.slopeWord(x.slope) }; };
+  return R.evidence(c, of, S.evi, S.evr)[Number(tok[1]) - 1].map((x) => t(c[0] === 'coast' || c[0] === 'wet' ? `j.evi.${c[0]}.no` : c[0] === 'flat' || c[0] === 'steep' ? 'j.evi.s' : 'j.evi.h', { a: num(x.at), m: x.m.toLocaleString('tr-TR'), s: t('hud.' + x.s) })).join(' · ');
 }
 let drag = null, dragged = false;
 function drawTray(legal) {

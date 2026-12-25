@@ -74,6 +74,27 @@
   const isToggle = (tok) => tok.startsWith('e.') || /^[cm]\d$/.test(tok);
   const EVI = ['m1', 'm2', 'm3']; // defter: damgalanan cümlenin ölçü kanıtı; biri gerçek ölçüdür
   const edge = (t, a, b) => t.ok.includes(a + '-' + b) || t.ok.includes(b + '-' + a);
+  // Defter kanıtı: üç ölçünün üçü de damgalanan cümleyi yalanlar, biri yerde gerçekten okunan ölçüdür; yalnız tahmin ya da okumayla ayrılamaz.
+  // of(yer) → { m: yükselti (metre, onluk), s: 'flat'|'gentle'|'steep' }; rank: gerçek ölçünün küçükten büyüğe sırası (0–2), evi: düğme yeri (0–2).
+  function evidence(c, of, evi, rank) {
+    const [k, a, b] = c, A = of(a), v = Number(k === 'diff' ? c[3] : c[2]), ten = (x) => Math.round(x / 10) * 10;
+    let base = [A.m], lo = 0, hi = Infinity, word = A.s;
+    if (k === 'higher') { const B = of(b); base = A.m > B.m ? [B.m, A.m] : [A.m, B.m]; }
+    else if (k === 'diff') { const B = of(b); base = [A.m, Math.abs(A.m - B.m) > v ? A.m + ten(v / 2) * (A.m > B.m ? -1 : 1) : B.m]; }
+    else if (k === 'over') { hi = v - (v % 10); if (A.m > v) base = [ten(v * 0.6)]; }
+    else if (k === 'flat') word = A.s === 'flat' ? 'gentle' : A.s;
+    else if (k === 'steep') word = A.s === 'steep' ? 'flat' : A.s;
+    const low = Math.min(...base), top = Math.max(...base);
+    // adım: ölçüler gözle ayrılacak kadar farklı, ama sınırın (deniz seviyesi, cümledeki sayı) içinde
+    let d = Math.max(30, Math.min(400, ten(top * 0.3)));
+    if (rank > 0) d = Math.min(d, Math.floor((low - lo) / rank / 10) * 10);
+    if (rank < 2) d = Math.min(d, Math.floor((hi - top) / (2 - rank) / 10) * 10);
+    d = Math.max(10, d);
+    const start = Math.max(lo - low, Math.min(-rank * d, hi - top - 2 * d)), places = k === 'higher' || k === 'diff' ? [a, b] : [a];
+    const set = [0, 1, 2].map((n) => places.map((at, i) => ({ at, m: base[i] + start + n * d, s: word })));
+    const real = set.splice(Math.round(-start / d), 1)[0]; set.splice(evi, 0, real);
+    return set;
+  }
   const defterErr = (t, c) => (t.id === 'd5' ? 'E_FLOW' : ['flat', 'steep'].includes(c[0]) ? 'E_SLOPE' : ['coast', 'wet'].includes(c[0]) ? 'E_WATER' : 'E_HEIGHT');
   const FORM_ERR = { vadi: 'E_SLOPE', plato: 'E_HEIGHT', ova: 'E_HEIGHT', delta: 'E_WATER', koy: 'E_WATER', yamac: 'E_SLOPE', dag: 'E_SLOPE' };
   const JOB_ERR = { nufus: 'E_POP', uyum: 'E_ADAPT', etki: 'E_IMPACT' };
@@ -122,7 +143,7 @@
   function setTask(S) {
     const t = BY[S.q[S.qi]]; if (!t?.job) return;
     const L = level(S), r = (Math.imul(S.salt + 31, 2654435761) + LEVELS.indexOf(L) * 977 + S.qi * 131 + S.plays[L.id] * 389 + S.stats.wrong * 7919) >>> 0;
-    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.evi = (r >>> 11) % 3; if (t.job === 'defter') S.toks = [...S.toks.filter((k) => !EVI.includes(k)), ...EVI]; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
+    S.w = t.w; S.sites = shuffle(t.pins, r); S.toks = shuffle(t.tok, (r ^ 0x5bd1e995) >>> 0); S.ans = { put: { ...(t.start || {}) }, on: [], path: [] }; S.evi = (r >>> 11) % 3; S.evr = (r >>> 17) % 3; if (t.job === 'defter') S.toks = [...S.toks.filter((k) => !EVI.includes(k)), ...EVI]; S.held = null; S.why = null; S.at = null; S.there = null; S.seen = []; S.rot = (r >>> 7) % 4;
   }
   // Ölçmek ve kart koymak için Alaz'ın o yere gerçekten varması gerekir.
   const arrived = (S) => !!S.at && S.there === S.at;
@@ -305,7 +326,7 @@
     if (!t || t.job !== L.job) { openLevel(S, S.li); return; }
     const same = (a, b) => Array.isArray(a) && a.length === b.length && b.every((x) => a.includes(x));
     const want = t.job === 'defter' ? [...t.tok, ...EVI] : t.tok;
-    if (!same(S.sites, t.pins) || !same(S.toks, want) || !S.ans?.put || !S.ans.on || !S.ans.path || S.evi == null) { const step = S.step; setTask(S); S.step = step === 'intro' ? 'intro' : 'fly'; }
+    if (!same(S.sites, t.pins) || !same(S.toks, want) || !S.ans?.put || !S.ans.on || !S.ans.path || S.evi == null || S.evr == null) { const step = S.step; setTask(S); S.step = step === 'intro' ? 'intro' : 'fly'; }
   }
   // Eski ya da eksik alanlı kayıtlar oyunu kilitlemez.
   function upgrade(S) {
@@ -317,7 +338,7 @@
     return false;
   }
   window.GAME_RULES = {
-    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
+    upgrade, judge, edge, JOBS, DEMOS, demoOf, claimPins, evidence, arrived, PATHS, TASKS_BY: BY, ID, FORMS, TASKS, LEVELS, ERROR_TO_LEVEL, SITES, init, actions, apply, tags, goodActions, mismatch, level, cur, jumpTo, restart, isFree, formOf, progress,
     status: (S) => S.done ? 'won' : 'playing', phase: (S) => 'unit-' + (S.li + 1), step: (S) => ({ kind: S.step }),
     structureWitness: () => ({ version: 1, fill: 'none', routes: [1, 2, 3].map((seed) => ({ seed, actions: witness(seed) })) }),
   };
