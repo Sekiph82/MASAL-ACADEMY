@@ -3,26 +3,26 @@
 ✓ input        PASS    live touch changed state on tablet-landscape
 · determinism  NOT_APPLICABLE opted out in ga.json claims
 ✓ restart      PASS    reset and snapshot/restore are exact
-✓ readability  PASS    57 text elements readable (canvas text not checked)
+✓ readability  PASS    51 text elements readable (canvas text not checked)
 ✓ onboarding   PASS    shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
-✓ world        PASS    world 72% of screen, actions in the world, median 48 words
+✓ world        PASS    world 66% of screen, actions in the world, median 77 words
 
 PASS
 [ga] launch started (suite timeout 3600000 ms)
 [ga] browser started: chromium (channel: chrome)
-[ga] launch PASS in 7127 ms: loads, API complete, no errors
+[ga] launch PASS in 3798 ms: loads, API complete, no errors
 [ga] render started (suite timeout 3600000 ms)
-[ga] render PASS in 5763 ms: drawn and alive on supported platforms
+[ga] render PASS in 2785 ms: drawn and alive on supported platforms
 [ga] input started (suite timeout 3600000 ms)
-[ga] input PASS in 338120 ms: live touch changed state on tablet-landscape
+[ga] input PASS in 15186 ms: live touch changed state on tablet-landscape
 [ga] determinism started (suite timeout 3600000 ms)
 [ga] determinism NOT_APPLICABLE in 0 ms: opted out in ga.json claims
 [ga] restart started (suite timeout 3600000 ms)
-[ga] restart PASS in 304581 ms: reset and snapshot/restore are exact
+[ga] restart PASS in 85769 ms: reset and snapshot/restore are exact
 [ga] readability started (suite timeout 3600000 ms)
-[ga] readability PASS in 1945 ms: 57 text elements readable (canvas text not checked)
+[ga] readability PASS in 1755 ms: 51 text elements readable (canvas text not checked)
 [ga] onboarding started (suite timeout 3600000 ms)
 [ga] opening: sampling tr through the first minute
-[ga] onboarding PASS in 3641 ms: shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
+[ga] onboarding PASS in 2128 ms: shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
 [ga] world started (suite timeout 3600000 ms)
-[ga] world PASS in 290257 ms: world 72% of screen, actions in the world, median 48 words
+[ga] world PASS in 56224 ms: world 66% of screen, actions in the world, median 77 words

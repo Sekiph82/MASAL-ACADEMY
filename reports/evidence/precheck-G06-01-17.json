@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-17",
-  "date": "2026-12-19T21:21:46.669Z",
+  "date": "2026-12-25T12:38:22.335Z",
   "seed": 1,
-  "runtimeMs": 190371,
+  "runtimeMs": 180757,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 801,
+    "steps": 1562,
     "finished": "won",
     "notes": []
   },
@@ -139,15 +139,11 @@
       "reasons": [
         {
           "msg": "İçerikte sınanabilir pay/payda (…num/…den) çifti yok; eşdeğerlik sınanamadı"
-        },
-        {
-          "msg": "İçerik/kurallar eşdeğer cevap verisi bildirmiyor (equivalent/accept alanı yok)",
-          "loc": "content\\v9\\math\\city-architect"
         }
       ],
       "data": {
         "probed": 0,
-        "declared": false
+        "declared": true
       }
     },
     {
@@ -156,17 +152,17 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 218,
+        "groups": 732,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 73,
-        "longestRate": 0.205,
-        "shortestRate": 0.151,
+        "measured": 74,
+        "longestRate": 0.122,
+        "shortestRate": 0,
         "contentQa": {
           "game": "city-architect",
-          "n": 99,
-          "rate": 0.364,
-          "chance": 0.332,
+          "n": 36,
+          "rate": 0.111,
+          "chance": 0.331,
           "fail": false
         }
       }
@@ -214,7 +210,7 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 47.21827576303773,
+          "pitch": 44.690708020204205,
           "fov": 34
         },
         "gltf": [
@@ -224,16 +220,16 @@
           "assets/models/character-worker.glb",
           "assets/models/character-male-c.glb"
         ],
-        "meshCount": 14,
+        "meshCount": 25,
         "top": [
+          "BufferGeometry r=22.30",
+          "BufferGeometry r=21.24",
+          "BufferGeometry r=21.12",
+          "BufferGeometry r=19.12",
+          "BufferGeometry r=17.01",
           "BufferGeometry r=17.01",
           "ExtrudeGeometry r=5.19",
-          "ExtrudeGeometry r=4.43",
-          "ExtrudeGeometry r=4.43",
-          "BufferGeometry(body-mesh) r=1.23",
-          "BufferGeometry(body-mesh) r=1.19",
-          "BufferGeometry(body-mesh) r=1.14",
-          "BufferGeometry(head-mesh) r=1.08"
+          "ExtrudeGeometry r=4.43"
         ]
       }
     },
