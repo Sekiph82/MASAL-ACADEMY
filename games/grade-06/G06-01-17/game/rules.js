@@ -842,6 +842,13 @@
     if (L.part === 'repair') { const own = LEVELS.find((l) => l.id === ERROR_TO_LEVEL[S.lastError?.code]); c = own ? PRE[own.content] : 0; }
     return c ? { li: learnIndex(c), basic: false } : { li: 0, basic: true };
   }
+  // MEB masası: oyunda soru metni yoktur; numara, cevap harfi ve tekrar seviyesi vardır. Sonuç soru bazındadır.
+  const MEB = () => (typeof window !== 'undefined' && window.CA_MEB) || [];
+  const mebOpen = (S) => !!S.done || LEVELS.some((l) => l.part === 'exam' && S.completed[l.id]);
+  function mebResult(set, ans) {
+    const rows = MEB()[set].map((q, k) => ({ k, id: q.id, given: ans[k], ok: ans[k] === q.answer, answer: q.answer, li: LEVELS.findIndex((l) => l.id === q.repair) }));
+    return { rows, right: rows.filter((r) => r.ok).length, repair: [...new Set(rows.filter((r) => !r.ok).map((r) => r.li))].sort((a, b) => a - b) };
+  }
   const canBack = (S) => !S.done && !S.reveal && level(S).part !== 'exam' && (S.w.miss || 0) >= 2 && S.basic !== S.li;
   function toPre(S, tg) { S.repair = null; if (tg.basic) S.basic = tg.li; S.retake[LEVELS[tg.li].id] = (S.retake[LEVELS[tg.li].id] || 0) + 1; startLevel(S, tg.li); }
   function goBack(S) {
@@ -993,7 +1000,7 @@
     S.garden[b.levelId] = list; return true;
   }
   const RULES = {
-    resized, partArea, migrate, cue, decorateHome, preTarget, THEMES, THEME_SURFACE, PLACE_THEME, themeOf, surfaceOf, homeTheme,
+    resized, partArea, MEB, mebOpen, mebResult, migrate, cue, decorateHome, preTarget, THEMES, THEME_SURFACE, PLACE_THEME, themeOf, surfaceOf, homeTheme,
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, decoSpots, shownPlot, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
     init(seed, t) {
       const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 11, reveal: false, made: null, est: null, stretched: null };

@@ -109,7 +109,7 @@
    "verdict": "her_zaman"
   }
  },
- "notes": "Bütün görevler özgündür; cevaplar validate.py ile parsel ölçülerinden yeniden hesaplanıp denetlendi. Yazılı ürünler yalnız cihazda kalır; otomatik puan yok, yetişkin onaylar. L20 MEB yuvaları kaynak ve hak doğrulanana dek boştur. Ayrıntı: SPEC.md. Plan yazılmış içeriktir; öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
+ "notes": "Bütün görevler özgündür; cevaplar validate.py ile parsel ölçülerinden yeniden hesaplanıp denetlendi. Yazılı ürünler yalnız cihazda kalır; otomatik puan yok, yetişkin onaylar. L20 MEB yuvaları havuzdaki görsele kimlikle bağlıdır (meb.json); metin ve görsel depoda yoktur. Ayrıntı: SPEC.md. Plan yazılmış içeriktir; öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
  "levels": [
   {
    "level": 1,
@@ -18809,9 +18809,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-02"
   },
   {
    "id": "119",
@@ -18823,9 +18824,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-05"
   },
   {
    "id": "120",
@@ -18837,9 +18839,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-11"
   },
   {
    "id": "121",
@@ -18851,9 +18854,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "bursluluk-2022:MAT:23"
   },
   {
    "id": "122",
@@ -18865,9 +18869,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-3-12"
   },
   {
    "id": "123",
@@ -18879,9 +18884,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-04"
   },
   {
    "id": "124",
@@ -18893,9 +18899,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-07"
   },
   {
    "id": "125",
@@ -18907,9 +18914,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-16"
   },
   {
    "id": "126",
@@ -18921,9 +18929,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-19"
   },
   {
    "id": "127",
@@ -18935,9 +18944,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "bursluluk-2017:MAT:17"
   },
   {
    "id": "128",
@@ -18949,9 +18959,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-12"
   },
   {
    "id": "129",
@@ -18963,9 +18974,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-14"
   },
   {
    "id": "130",
@@ -18977,9 +18989,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "MAT-5-17"
   },
   {
    "id": "131",
@@ -18991,9 +19004,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "bursluluk-2022:MAT:24"
   },
   {
    "id": "132",
@@ -19005,9 +19019,10 @@
    "question": null,
    "solution": null,
    "mode": "assessment",
-   "source": "meb_pending",
-   "status": "pending_source_rights",
-   "note": "Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz."
+   "source": "meb_pool",
+   "status": "linked_image_only",
+   "note": "MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.",
+   "mebRef": "bursluluk-2017:MAT:20"
   }
  ]
 }

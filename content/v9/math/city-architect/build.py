@@ -146,11 +146,16 @@ def main():
     for p in paths:
         tasks += json.loads(p.read_text(encoding='utf-8'))['tasks']
     tasks.sort(key=lambda t: t['id'])
+    meb = [q for s in json.loads((HERE / 'meb.json').read_text(encoding='utf-8'))['sets'] for q in s]
+    assert len(meb) <= N_SLOTS
     for i in range(N_SLOTS):
         tasks.append({'id': f'{FIRST_SLOT + i:03d}', 'level': SLOT_LEVEL, 'phase': 'meb_slot', 'outcomes': [], 'components': [],
                       'skill': 'İzinli ve doğrulanmış MEB değerlendirme sorusu (MAT.6.4.1–6.4.3, alan)', 'question': None,
                       'solution': None, 'mode': 'assessment', 'source': 'meb_pending', 'status': 'pending_source_rights',
                       'note': 'Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz.'})
+        if i < len(meb):  # yalnız kimlik: metin ve görsel depoda tutulmaz, sitede sınıf girişiyle açılır
+            tasks[-1].update({'source': 'meb_pool', 'status': 'linked_image_only', 'mebRef': meb[i]['id'],
+                              'note': 'MEB havuzundaki görsele bağlı; oyun içinde MEB Masasında açılır. Kullanım: sınıf girişli özel erişim.'})
     levels = []
     for lvl in sorted({*V.LEVELS, SLOT_LEVEL}):
         kind = V.LEVELS[lvl][0] if lvl in V.LEVELS else 'yuva'
@@ -173,7 +178,7 @@ def main():
         'errorToLevel': V.ERRORS,
         'claims': {k: {'text': v[0], 'verdict': V.verdict(k)} for k, v in V.CLAIMS.items()},
         'notes': 'Bütün görevler özgündür; cevaplar validate.py ile parsel ölçülerinden yeniden hesaplanıp denetlendi. Yazılı ürünler yalnız cihazda kalır; '
-                 'otomatik puan yok, yetişkin onaylar. L20 MEB yuvaları kaynak ve hak doğrulanana dek boştur. Ayrıntı: SPEC.md. '
+                 'otomatik puan yok, yetişkin onaylar. L20 MEB yuvaları havuzdaki görsele kimlikle bağlıdır (meb.json); metin ve görsel depoda yoktur. Ayrıntı: SPEC.md. '
                  'Plan yazılmış içeriktir; öğretmen incelemesi ve öğrenci denemesi yapılmadı.',
         'levels': levels, 'tasks': tasks,
     }
@@ -190,7 +195,7 @@ def main():
               f'hata kodları: {", ".join(lv["errorCodes"]) or "—"}_', '']
         for t in [t for t in tasks if t['level'] == lv['level']]:
             if t['phase'] == 'meb_slot':
-                L.append(f'- **{t["id"]}** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).')
+                L.append(f'- **{t["id"]}** MEB yuvası — ' + (f'havuz sorusu {t["mebRef"]} (görsel sitede, sınıf girişiyle).' if t.get('mebRef') else 'boş.'))
                 continue
             L += [f'### {t["id"]} · {t["title"]} · {PHASE_TR[t["phase"]]} · {MECH_TR[t["mechanic"]]} · {t["context"]}', '',
                   f'- Beceri: {t["skill"]} (bileşen {comps(t)})',
@@ -231,7 +236,7 @@ def main():
                 continue
             S.append(f'- **{t["id"]}** {t["title"]} · {PHASE_TR[t["phase"]]} · {MECH_TR[t["mechanic"]]} · _{t["context"]}_ — {short(t["question"])}')
         if lv['kind'] == 'yuva':
-            S.append(f'- {lv["taskIds"][0]}–{lv["taskIds"][-1]}: 15 boş yuva (kaynak ve kullanım hakkı doğrulanınca; özgün soru konmaz)')
+            S.append(f'- {lv["taskIds"][0]}–{lv["taskIds"][-1]}: 15 MEB yuvası, oyundaki MEB Masasında havuz görseliyle açılır (özgün soru konmaz)')
         S.append('')
     (HERE / 'LEVEL_LISTESI.md').write_text('\n'.join(S) + '\n', encoding='utf-8')
     print(f'build: {len(tasks)} görev ({len(original)} özgün + {N_SLOTS} yuva), {len(levels)} seviye → tasks.json, LEVELS.md, LEVEL_LISTESI.md')

@@ -87,7 +87,8 @@ const out = {
   }])),
 };
 writeFileSync(join(game, 'game', 'content-v9.js'),
-  `// ÜRETİLDİ — elle düzenleme. Kaynak: ${out.source} (tools/sync-content.mjs). MEB yuvaları oyuna girmez.\n` +
+  `// ÜRETİLDİ — elle düzenleme. Kaynak: ${out.source} (tools/sync-content.mjs). MEB sorularının metni ve görseli depoda yoktur.\n` +
+  `window.CA_MEB = ${JSON.stringify(JSON.parse(readFileSync(join(root, 'content', 'v9', 'math', 'city-architect', 'meb.json'), 'utf8')).sets)};\n` +
   `(function (root) { root.CA_CONTENT = ${JSON.stringify(out)}; })(typeof window !== 'undefined' ? window : globalThis);\n`);
 
 const mPath = join(game, 'masal.json');

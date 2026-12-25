@@ -200,7 +200,7 @@ _sınav · bileşen 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç,
 ## L20 · MEB Değerlendirme Yuvaları
 _yuva · bileşen —_
 
-- 118–132: 15 boş yuva (kaynak ve kullanım hakkı doğrulanınca; özgün soru konmaz)
+- 118–132: 15 MEB yuvası, oyundaki MEB Masasında havuz görseliyle açılır (özgün soru konmaz)
 
 ## L21 · Çizim Masası: Parselini Kendin Çiz
 _Yeni iş atölyesi · bileşen 2a, 3a, 3c_

@@ -2254,21 +2254,21 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 
 _yuva · bileşenler: — · hata kodları: —_
 
-- **118** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **119** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **120** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **121** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **122** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **123** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **124** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **125** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **126** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **127** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **128** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **129** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **130** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **131** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
-- **132** MEB yuvası — kaynak ve kullanım hakkı bekleniyor (boş).
+- **118** MEB yuvası — havuz sorusu MAT-5-02 (görsel sitede, sınıf girişiyle).
+- **119** MEB yuvası — havuz sorusu MAT-5-05 (görsel sitede, sınıf girişiyle).
+- **120** MEB yuvası — havuz sorusu MAT-5-11 (görsel sitede, sınıf girişiyle).
+- **121** MEB yuvası — havuz sorusu bursluluk-2022:MAT:23 (görsel sitede, sınıf girişiyle).
+- **122** MEB yuvası — havuz sorusu MAT-3-12 (görsel sitede, sınıf girişiyle).
+- **123** MEB yuvası — havuz sorusu MAT-5-04 (görsel sitede, sınıf girişiyle).
+- **124** MEB yuvası — havuz sorusu MAT-5-07 (görsel sitede, sınıf girişiyle).
+- **125** MEB yuvası — havuz sorusu MAT-5-16 (görsel sitede, sınıf girişiyle).
+- **126** MEB yuvası — havuz sorusu MAT-5-19 (görsel sitede, sınıf girişiyle).
+- **127** MEB yuvası — havuz sorusu bursluluk-2017:MAT:17 (görsel sitede, sınıf girişiyle).
+- **128** MEB yuvası — havuz sorusu MAT-5-12 (görsel sitede, sınıf girişiyle).
+- **129** MEB yuvası — havuz sorusu MAT-5-14 (görsel sitede, sınıf girişiyle).
+- **130** MEB yuvası — havuz sorusu MAT-5-17 (görsel sitede, sınıf girişiyle).
+- **131** MEB yuvası — havuz sorusu bursluluk-2022:MAT:24 (görsel sitede, sınıf girişiyle).
+- **132** MEB yuvası — havuz sorusu bursluluk-2017:MAT:20 (görsel sitede, sınıf girişiyle).
 
 ## L21 · Çizim Masası: Parselini Kendin Çiz
 

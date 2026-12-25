@@ -1,0 +1,131 @@
+{
+ "note": "Yalnız soru kimliği, görsel yolu, cevap harfi ve tekrar seviyesi. Soru metni ve görseli depoda tutulmaz; görsel sitede sınıf girişiyle açılır. Kaynak: apps/academy/public/giris/meb-eslesme.json ve meb-baglanti.json.",
+ "sets": [
+  [
+   {
+    "id": "MAT-5-02",
+    "img": "MAT/5/02.webp",
+    "answer": "B",
+    "repair": "G06-01-17-L16",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 2
+   },
+   {
+    "id": "MAT-5-05",
+    "img": "MAT/5/05.webp",
+    "answer": "D",
+    "repair": "G06-01-17-L09",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 5
+   },
+   {
+    "id": "MAT-5-11",
+    "img": "MAT/5/11.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L01",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 11
+   },
+   {
+    "id": "bursluluk-2022:MAT:23",
+    "img": "EK/bursluluk-2022/MAT-23.webp",
+    "answer": "A",
+    "repair": "G06-01-17-L18",
+    "source": "MEB 6. Sınıf Bursluluk Sınavı 2022, A kitapçığı",
+    "no": 23
+   },
+   {
+    "id": "MAT-3-12",
+    "img": "MAT/3/12.webp",
+    "answer": "B",
+    "repair": "G06-01-17-L25",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 12
+   }
+  ],
+  [
+   {
+    "id": "MAT-5-04",
+    "img": "MAT/5/04.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L16",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 4
+   },
+   {
+    "id": "MAT-5-07",
+    "img": "MAT/5/07.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L12",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 7
+   },
+   {
+    "id": "MAT-5-16",
+    "img": "MAT/5/16.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L03",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 16
+   },
+   {
+    "id": "MAT-5-19",
+    "img": "MAT/5/19.webp",
+    "answer": "A",
+    "repair": "G06-01-17-L20",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 19
+   },
+   {
+    "id": "bursluluk-2017:MAT:17",
+    "img": "EK/bursluluk-2017/MAT-17.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L07",
+    "source": "MEB 6. Sınıf Bursluluk Sınavı 2017, A kitapçığı",
+    "no": 17
+   }
+  ],
+  [
+   {
+    "id": "MAT-5-12",
+    "img": "MAT/5/12.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L23",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 12
+   },
+   {
+    "id": "MAT-5-14",
+    "img": "MAT/5/14.webp",
+    "answer": "A",
+    "repair": "G06-01-17-L16",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 14
+   },
+   {
+    "id": "MAT-5-17",
+    "img": "MAT/5/17.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L14",
+    "source": "MEB 6. Sınıf Beceri Temelli Testler 2022-2023",
+    "no": 17
+   },
+   {
+    "id": "bursluluk-2022:MAT:24",
+    "img": "EK/bursluluk-2022/MAT-24.webp",
+    "answer": "A",
+    "repair": "G06-01-17-L14",
+    "source": "MEB 6. Sınıf Bursluluk Sınavı 2022, A kitapçığı",
+    "no": 24
+   },
+   {
+    "id": "bursluluk-2017:MAT:20",
+    "img": "EK/bursluluk-2017/MAT-20.webp",
+    "answer": "C",
+    "repair": "G06-01-17-L18",
+    "source": "MEB 6. Sınıf Bursluluk Sınavı 2017, A kitapçığı",
+    "no": 20
+   }
+  ]
+ ]
+}

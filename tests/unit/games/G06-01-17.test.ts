@@ -885,3 +885,29 @@ describe(`${ID} yeni iş atölyeleri`, { timeout: 120000 }, () => {
     expect(end.done).toBe(true); expect(end.li).toBe(EX - 1); // ustalaşılmış sınav yeniden sorulmaz
   });
 });
+
+describe(`${ID} MEB masası`, () => {
+  const win: any = {}; new Function('window', readFileSync(join(gamesDir, ID, 'game', 'content-v9.js'), 'utf8'))(win);
+  const sets: any[][] = win.CA_MEB;
+  const pool = (f: string) => JSON.parse(readFileSync(join(root, 'apps', 'academy', 'public', 'giris', f), 'utf8'))[ID];
+  it('sonuç soru bazındadır: yalnız yanlışların seviyesi tekrar listesine girer; masa sınavdan sonra açılır', () => {
+    const g: any = globalThis; const before = g.window; g.window = { CA_MEB: sets };
+    try {
+      const ans: any = Object.fromEntries(sets[0].map((q, k) => [k, q.answer])); ans[1] = sets[0][1].answer === 'A' ? 'B' : 'A';
+      const r = R.mebResult(0, ans); expect([r.right, r.repair.map((li: number) => R.LEVELS[li].id)]).toEqual([4, [sets[0][1].repair]]);
+    } finally { g.window = before; }
+    const S = fresh(1); expect(R.mebOpen(S)).toBe(false); S.completed[R.LEVELS.find((l: any) => l.part === 'exam').id] = true; expect(R.mebOpen(S)).toBe(true);
+  });
+  it('üç takım, 15 ayrı havuz sorusu; cevap harfi ve tekrar seviyesi havuz eşlemesiyle aynı; depoda soru metni yok', () => {
+    const map = new Map<string, any>();
+    for (const u of pool('meb-eslesme.json')) for (const id of u.ids) map.set(id, { answer: u.at[id].answer, repair: u.repair[id] });
+    for (const s of pool('meb-baglanti.json')) for (const q of s.questions) map.set(`${s.source}:${s.section}:${q.no}`, q);
+    expect(sets.map((s) => s.length)).toEqual([5, 5, 5]);
+    expect(new Set(sets.flat().map((q) => q.id)).size).toBe(15);
+    for (const q of sets.flat()) {
+      expect([q.answer, q.repair], q.id).toEqual([map.get(q.id).answer, map.get(q.id).repair]);
+      expect(Object.keys(q).sort()).toEqual(['answer', 'id', 'img', 'no', 'repair', 'source']);
+      expect(R.LEVELS.some((l: any) => l.id === q.repair), q.repair).toBe(true);
+    }
+  });
+});

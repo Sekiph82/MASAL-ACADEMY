@@ -24,3 +24,12 @@ Amaç: aynı işi yeni sayılarla çoğaltmadan, çocuğun elle yaptığı yeni 
 - Dört atölye ana sınavdan önce oynanır. Eski kayıtlar korunur; oyunu bitirmiş çocuk yeni atölyelerden devam eder.
 
 Gerçek öğrenci ya da öğretmen denemesi yapılmadı.
+
+## MEB Masası (15 gerçek soru)
+
+- Ana sınavdan sonra açılır: bitiş ekranındaki düğme ve haritanın başı. Oyun bitmesi buna bağlı değildir.
+- Üç takım, her birinde beş farklı soru: ikinci ve üçüncü takım yeniden ölçüm içindir.
+- Sonuç soru bazındadır; yanlış sorunun ölçtüğü seviye adıyla gösterilir ve oradan tekrar açılır. Doğru harf ikinci denemeden sonra görünür.
+- Depoda yalnız soru kimliği, görsel yolu, cevap harfi ve tekrar seviyesi vardır (`content/v9/math/city-architect/meb.json`). Görsel sitede sınıf girişiyle açılır.
+- Açık nokta: bölüm arası MEB durağı aynı havuzdan sorar; çocuk bir soruyu iki yerde görebilir.
+- MAT-3-12 ve MAT-5-05 alan sorusudur ama ondalık sayı ister.

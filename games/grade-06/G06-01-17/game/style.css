@@ -207,3 +207,20 @@ html[data-exam="1"] #belt { display: none; }
 /* 3B yoksa süsler yazıyla seçilir: düğme yazıya göre genişler, sözcük taşmaz */
 #belt .house.text { width: auto; min-width: 68px; max-width: 132px; padding: 2px 8px; font-size: 16px; line-height: 1.15; }
 .decos .house.text { font-size: 15px; line-height: 1.15; hyphens: auto; }
+
+/* MEB masası: soru görseli beyaz kâğıtta, harfler büyük */
+#meb { width: min(900px, 96vw); max-height: 90vh; overflow: auto; }
+.meb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.meb-tabs, .meb-row { display: flex; gap: 10px; flex-wrap: wrap; }
+#meb .ga-button { min-height: 52px; min-width: 64px; padding: 0 18px; }
+#meb .ga-button[aria-pressed="true"] { background: #1c3350; color: #fff; }
+#meb .ga-button.key { outline: 4px solid #2e7d32; }
+.meb-q { border: 2px solid #d9d2bd; border-radius: 16px; padding: 12px; margin: 14px 0; }
+.meb-q img { display: block; max-width: 100%; margin: 0 auto 8px; background: #fff; }
+.meb-src { font-size: 14px; margin: 4px 0 8px; }
+.meb-mark { font-weight: 700; } .meb-mark.good { color: #1b5e20; } .meb-mark.bad { color: #a3271c; }
+.meb-sum { font-weight: 700; font-size: 20px; }
+#meb .meb-go { background: #2e7d32; color: #fff; margin-right: 10px; }
+#meb .meb-go:disabled { opacity: .5; }
+#end-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+#map-list { max-height: 54vh; }

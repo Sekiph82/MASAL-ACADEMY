@@ -992,8 +992,10 @@
     if (lastAction) fb.dataset.gaConfirmed = lastAction; else delete fb.dataset.gaConfirmed;
     const won = K.api.status() === 'won';
     $('result').hidden = !won; $('result').textContent = t('ending.won');
-    const end = $('end-actions'); end.replaceChildren();
-    if (won) { const retry = button(null, 'ga-button', t(fin.armed ? 'ui.againSure' : 'ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
+    // Düğmeler yalnız içerik değişince kurulur: tur sırasında her çizimde yenilenirse parmak basılıyken düğme kaybolur, dokunuş boşa gider
+    const end = $('end-actions'); const sig = won ? `${!!fin.armed}${mebReady()}` : '';
+    const keep = end.dataset.sig === sig; if (!keep) { end.dataset.sig = sig; end.replaceChildren(); }
+    if (won) { if (!keep) { const retry = button(null, 'ga-button', t(fin.armed ? 'ui.againSure' : 'ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); if (mebReady()) button(null, 'ga-button', t('meb.open'), end).addEventListener('click', openMeb); } }
     else { stopTour(); fin.seen = false; fin.deco = false; fin.armed = false; }
     $('goal').hidden = won; $('progress').hidden = won; // final: görev sayaçları yerine kasaba
     const exam = lv.part === 'exam' && !S.done; if (exam && !document.documentElement.dataset.exam) $('caption').classList.remove('show');
@@ -1026,7 +1028,67 @@
       b.disabled = i > S.unlocked;
       b.addEventListener('click', () => { jump(i); mapDlg.close(); });
     }
+    if (mebReady()) { const b = button(null, 'opt', t('meb.open'), list); list.prepend(b); b.addEventListener('click', () => { mapDlg.close(); openMeb(); }); }
     mapDlg.showModal();
+  }
+
+  // ------------------------------------------------------------ MEB masası: oyunda soru metni yoktur; görsel sitede sınıf girişiyle açılır
+  const mebDlg = $('meb'); const mebPics = []; let mebSet = 0;
+  const mebReady = () => R.MEB().length > 0 && R.mebOpen(K.S);
+  const mebState = () => { K.S.meb ||= {}; return (K.S.meb[mebSet] ||= { ans: {}, done: false, tries: 0 }); };
+  function openMeb() {
+    bridge.mebSkip?.(); // masa zaten MEB soruları: girişte ayrıca durak açılmasın
+    const open = R.MEB().findIndex((_, i) => !K.S.meb?.[i]?.done); mebSet = open < 0 ? 0 : open;
+    drawMeb(); mebDlg.showModal(); mebDlg.scrollTop = 0;
+  }
+  function loadPics(i) {
+    const c = (mebPics[i] ||= { state: 'new' }); if (c.state !== 'new') return c;
+    c.state = 'wait';
+    Promise.all(R.MEB()[i].map((q) => bridge.mebImage?.(q.img))).catch(() => []).then((urls) => { c.urls = urls; c.state = urls.length && urls.every(Boolean) ? 'ready' : 'none'; if (mebDlg.open) drawMeb(); });
+    return c;
+  }
+  function drawMeb() {
+    const scroll = mebDlg.scrollTop; const sets = R.MEB(); const m = mebState(); const pics = loadPics(mebSet);
+    const add = (parent, tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; parent.append(e); return e; };
+    const act = (parent, cls, text, fn, id) => { const b = add(parent, 'button', cls, text); b.type = 'button'; if (id) b.dataset.meb = id; b.addEventListener('click', fn); return b; };
+    const redraw = () => { save(); drawMeb(); };
+    mebDlg.replaceChildren();
+    const head = add(mebDlg, 'div', 'meb-head'); add(head, 'h2', '', t('meb.title')).id = 'meb-title';
+    act(head, 'ga-button', t('ui.close'), () => mebDlg.close(), 'close');
+    const tabs = add(mebDlg, 'div', 'meb-tabs');
+    sets.forEach((_, i) => { const b = act(tabs, 'ga-button', `${t('meb.set', { n: i + 1 })}${K.S.meb[i]?.done ? ' ✓' : ''}`, () => { mebSet = i; drawMeb(); mebDlg.scrollTop = 0; }, `set-${i}`); b.setAttribute('aria-pressed', String(i === mebSet)); });
+    if (pics.state !== 'ready') {
+      add(mebDlg, 'p', 'meb-note', t(pics.state === 'wait' ? 'meb.wait' : 'meb.offline'));
+      if (pics.state === 'none') act(mebDlg, 'ga-button', t('meb.reload'), () => { delete mebPics[mebSet]; drawMeb(); }, 'reload');
+      return;
+    }
+    add(mebDlg, 'p', 'meb-note', t('meb.how'));
+    const res = m.done ? R.mebResult(mebSet, m.ans) : null;
+    sets[mebSet].forEach((q, k) => {
+      const card = add(mebDlg, 'div', 'meb-q'); const img = add(card, 'img'); img.src = pics.urls[k]; img.alt = t('meb.no', { n: k + 1 });
+      add(card, 'p', 'meb-src', `${t('meb.no', { n: k + 1 })} · ${q.source}, soru ${q.no}`);
+      const row = add(card, 'div', 'meb-row');
+      for (const x of 'ABCD') {
+        const b = act(row, 'ga-button abcd', x, () => { m.ans[k] = x; redraw(); }, `${k}-${x}`);
+        b.setAttribute('aria-pressed', String(m.ans[k] === x)); b.setAttribute('aria-label', t('meb.pick', { n: k + 1, x })); b.disabled = m.done;
+        if (res && m.tries >= 2 && q.answer === x) b.classList.add('key');
+      }
+      if (!res) return;
+      const r = res.rows[k]; const skill = R.LEVELS[r.li].title;
+      add(card, 'p', `meb-mark ${r.ok ? 'good' : 'bad'}`, t(r.ok ? 'meb.right' : 'meb.wrong', { skill }));
+      if (!r.ok) act(card, 'ga-button', t('meb.repair', { skill }), () => { mebDlg.close(); K.S.unlocked = Math.max(K.S.unlocked, r.li); jump(r.li); }, `repair-${k}`);
+    });
+    if (!res) {
+      const b = act(mebDlg, 'ga-button meb-go', t('meb.finish'), () => { m.done = true; m.tries += 1; for (const r of R.mebResult(mebSet, m.ans).rows) void bridge.mebSave?.(r.id, r.given, r.ok); redraw(); }, 'finish');
+      b.disabled = !sets[mebSet].every((_, k) => m.ans[k]); if (b.disabled) add(mebDlg, 'p', 'meb-note', t('meb.all'));
+    } else {
+      add(mebDlg, 'p', 'meb-sum', t('meb.sum', { n: sets[mebSet].length, right: res.right }));
+      if (res.right < sets[mebSet].length && m.tries < 2) add(mebDlg, 'p', 'meb-note', t('meb.second'));
+      const next = sets.findIndex((_, i) => i !== mebSet && !K.S.meb[i]?.done);
+      if (next >= 0) act(mebDlg, 'ga-button meb-go', t('meb.next'), () => { mebSet = next; drawMeb(); mebDlg.scrollTop = 0; }, 'next');
+      act(mebDlg, 'ga-button', t('meb.retry'), () => { m.ans = {}; m.done = false; redraw(); mebDlg.scrollTop = 0; }, 'retry');
+    }
+    mebDlg.scrollTop = scroll;
   }
   $('map-close').addEventListener('click', () => mapDlg.close());
   function jump(li) { townView = false; const snap = K.api.snapshot(); if (R.jumpTo(snap, li)) { K.api.restore(snap); relay(snap.events); render(); } }
