@@ -110,7 +110,7 @@
     const g = p.put.findIndex((x) => x === null); return t(p.need[Math.max(0, g)] === 'ya' ? 'hint.ya' : 'hint.il');
   }
   const workGoal = (p) => (p.type ? `goal.${p.type}` : p.need.includes('ya') ? 'goal.workYa' : 'goal.workIl');
-  const goalText = (S) => t(S.step === 'intro' ? 'goal.intro' : S.step === 'road' ? (R.dark(S) < 0 ? 'goal.roadReady' : 'goal.road') : S.step === 'work' ? workGoal(S.paths[S.cur]) : S.step === 'fight' ? (R.dark(S) < 0 || (S.li === 0 && !coach && !S.paths[0].tries) ? 'goal.fight' : R.LEVELS[S.li].book ? 'goal.book' : 'goal.dark') : 'goal.end');
+  const goalText = (S) => t(S.step === 'intro' ? 'goal.intro' : S.step === 'road' ? (R.dark(S) < 0 ? 'goal.roadReady' : 'goal.road') : S.step === 'work' ? workGoal(S.paths[S.cur]) : S.step === 'fight' ? (R.dark(S) < 0 || (S.li === 0 && !coach && !S.paths[0].tries) ? 'goal.fight' : R.LEVELS[S.li].book ? 'goal.book' : R.heroLit(S) ? 'goal.darkTower' : 'goal.dark') : 'goal.end');
   function speak(tone, text) { sayTone = tone; say.className = tone; say.textContent = text; say.hidden = !text; say.dataset.gaConfirmed = lastAction || ''; }
 
   // ------------------------------------------------------------ ekranlar
@@ -157,11 +157,12 @@
       const it = p.put[g], can = it !== null || S.sel !== null, gx = tool && k === 'ya' ? 305 : X[g], gy = k === 'il' ? 48 : tool ? 130 : 107;
       const need = t(tool ? (k === 'il' ? 'ui.core' : 'ui.hold') : k === 'il' ? 'ui.gapIl' : 'ui.gapYa');
       const bad = p.fault && p.fault.g === g && (p.fault.err !== 'E_NOTEST' || it !== null);
-      const b = h('button', { type: 'button', class: `slot ${k} ${it === null ? 'empty' : ''} ${bad ? 'bad' : ''} ${bad && S.fb && S.fb.err === 'E_WET' ? 'drip' : ''} ${S.fb && S.fb.k === 'bin' && S.fb.err && it !== null && S.items[it].k === S.fb.item ? 'back' : ''}`, 'aria-label': `${t('ui.gap', { n: g + 1, need })}${it === null ? '' : ` ${itemName(S, it)}`}`, disabled: !can, 'data-ga-action': can ? `gap-${g}` : null });
+      const pull = fixes(p) && it !== null && S.sel === null && !p.fault && S.items[it].from === g && !S.items[it].ev.length;
+      const b = h('button', { type: 'button', class: `slot ${pull ? 'pull' : ''} ${k} ${it === null ? 'empty' : ''} ${bad ? 'bad' : ''} ${bad && S.fb && S.fb.err === 'E_WET' ? 'drip' : ''} ${S.fb && S.fb.k === 'bin' && S.fb.err && it !== null && S.items[it].k === S.fb.item ? 'back' : ''}`, 'aria-label': `${t('ui.gap', { n: g + 1, need })}${it === null ? '' : ` ${itemName(S, it)}`}`, disabled: !can, 'data-ga-action': can ? `gap-${g}` : null });
       if (it !== null) b.append(h('img', { src: `assets/items/${look(S.items[it].k)}.webp`, alt: '' }));
       place(b, gx, gy);
       if (n === 3) { if (g === 1) place(h('span', { class: 'need il' }, t('ui.gapIl')), 320, 104); return; }
-      const note = h('span', { class: `need ${k}` }, need); place(note, tool && k === 'ya' ? 470 : gx, k === 'il' ? (n === 2 ? (tool ? 8 : 104) : 108) : tool ? 130 : 180);
+      const note = h('span', { class: `need ${k}` }, need); place(note, gx, k === 'il' ? (n === 2 ? (tool ? 8 : 104) : 108) : tool ? 190 : 180);
     });
     if (err === 'E_OPEN') {
       const at = X[Math.max(0, p.fault.g)], mark = h('span', { class: 'brk', role: 'img', 'aria-label': t('ui.break') }); mark.append(svg('0 0 24 24', '<path d="M5 5l14 14M19 5L5 19"/>')); place(mark, at + (n === 3 ? 62 : 70), 12);
@@ -173,7 +174,7 @@
   const SOCKETS = [[220, 56], [420, 56], [220, 134], [420, 134]];
   function boxView(S) {
     const p = S.paths[S.cur], c = p.cable, wire = (d, cls = '') => `<path class="w ${cls}" d="${d}"/>`;
-    let body = '<rect class="crate" x="180" y="20" width="280" height="150" rx="16"/><path class="band" d="M180 95h280"/>';
+    let body = '<rect class="crate" x="180" y="20" width="280" height="150" rx="16"/>';
     body += wire('M62 72V14H150') + wire('M62 140V182H500') + wire('M500 182H578V138') + wire('M578 72V14H490');
     const end = (from, i) => (c[i] === undefined ? '' : wire(`M${from} 14L${SOCKETS[c[i]][0]} ${SOCKETS[c[i]][1]}`, 'jumper'));
     body += end(150, 0) + end(490, 1) + (c[0] === undefined ? '<circle class="clip" cx="150" cy="14" r="8"/>' : '') + (c[1] === undefined ? '<circle class="clip" cx="490" cy="14" r="8"/>' : '');
@@ -183,7 +184,7 @@
     const place = (e, x, y) => { e.style.left = `${(x / 640) * 100}%`; e.style.top = `${(y / 190) * 100}%`; wrap.append(e); };
     SOCKETS.forEach(([x, y], i) => { const b = act(`c-${i}`, `socket ${c.includes(i) ? 'on' : ''}`, END[i]); b.setAttribute('aria-label', t('ui.socket', { h: END[i] })); place(b, x, y); });
     place(h('span', { class: 'need il' }, t('ui.cable')), 320, 95);
-    if (p.fault) place(h('span', { class: 'noflow' }, t('ui.noFlow')), 320, 182);
+    if (p.fault) place(h('span', { class: 'noflow' }, t('ui.noFlow')), 320, 196);
     return wrap;
   }
   // Defter sayfası: seçili eşya sayfaya tutulur. Çürütülemeyen söz için mühür vardır.
@@ -258,10 +259,11 @@
     if (win) row.append(h('button', { type: 'button', class: 'go', 'data-ga-restart': true, 'data-ga-ui': 'restart' }, t('ui.restart')));
     else { if (L.includes('onward')) row.append(act('onward', 'go', t('ui.next'))); if (L.includes('repair')) row.append(act('repair', L.includes('onward') ? 'minor' : 'go', t('ui.repair'))); if (L.includes('again')) row.append(act('again', 'minor', t('ui.again'))); }
     row.append(h('button', { type: 'button', class: 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map')));
-    const used = S.items.filter((x) => x.shelf || x.gone);
+    const used = S.items.filter((x) => x.shelf || x.gone || (x.in && S.paths[x.in[0]].lit && fixes(S.paths[x.in[0]])));
     const chip = (k, name) => h('span', {}, h('img', { src: `assets/items/${look(k)}.webp`, alt: '' }), name);
     const side = (x) => x.shelf || (R.closesIt(x) ? 'il' : 'ya');
-    const shelf = (k) => h('div', { class: `rack ${k}` }, h('b', {}, t(`ui.${k}`)), ...used.filter((x) => side(x) === k).map((x) => chip(x.k, nameOfKind(S, x.k))), ...used.filter((x) => x.skin === k).map((x) => chip(x.k, t(`skin.${x.k}`))));
+    const once = (list) => list.filter((x, i) => list.findIndex((y) => y.k === x.k) === i);
+    const shelf = (k) => h('div', { class: `rack ${k}` }, h('b', {}, t(`ui.${k}`)), ...once(used.filter((x) => side(x) === k)).map((x) => chip(x.k, nameOfKind(S, x.k))), ...once(used.filter((x) => x.skin === k)).map((x) => chip(x.k, t(`skin.${x.k}`))));
     const type = S.paths[0] && S.paths[0].type;
     const found = type === 'claim' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, h('s', { class: p.claim === 'allmetal' ? 'held' : '' }, t(`claim.${p.claim}`)), ' ', p.by ? nameOfKind(S, p.by) : t('ui.stamp'))))
       : type === 'box' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, `${t('ui.box')}: ${t('pairs', { a: END[p.cable[0]], b: END[p.cable[1]] })}`)))

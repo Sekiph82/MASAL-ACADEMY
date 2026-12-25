@@ -213,7 +213,7 @@
  "say.fight.L09": "Kuleler nöbetleşe yanıyor. Kabuklu gölgeyi yanan kulenin yanına çek.",
  "say.fight.L10": "Gözün telde olsun: gölgeler yolu kesebilir. Koparsa çantayı aç.",
  "say.tear.fault": "Karasis ikinci sokağın kulesini bozdu! Çantayı aç, bozuk parçayı bul.",
- "say.tear.wet": "Yağmur ayırıcıdaki bezi ıslattı, fener söndü! Çantayı aç, bezi yeniden ölç.",
+ "say.tear.wet": "Rüzgâr tuzlu su kabını devirdi: ayırıcıdaki bez ıslandı, fener söndü! Çantayı aç, bezi yeniden ölç.",
  "say.tear.cutter": "Kesici gölge telin ortasını kopardı! Çantayı aç ve onar.",
  "say.stallSeal": "Kalkanlar vuruşla açılmıyor. Defteri aç ve bir sözü çürüt.",
  "say.work.fault": "Yuvadaki parçaya dokun: sökülüp deney masasına gelir. Ölçmeden karar verme.",
@@ -272,7 +272,7 @@
  "err.E_LEFT": "{ad} için karar vermedin. Onu ölç: bozuksa kutuya at, sağlamsa yerine tak.",
  "err.E_GRIP": "{ad} elektriği iletir. Sapa takarsan elin de yola girer, Işıl elini çekti. Bu küçük pil zarar vermez ama güvenli alette tutulan yer yalıtkan olur.",
  "ui.core": "İç yol: iletsin",
- "ui.hold": "Tutulan yer: iletmesin",
+ "ui.hold": "Sap: iletmesin",
  "ui.join": "Asayı birleştir",
  "ui.staff": "Işıl'ın asası",
  "ui.book": "Karasis'in defteri",
@@ -330,5 +330,6 @@
  "hint.claim": "Sözdeki özelliği taşıyan eşyaları bul, sonra lambanın sözü tutup tutmadığına bak.",
  "hint.box": "Her seferinde iki uca dokun. Lamba yanana kadar başka çiftleri dene.",
  "hint.tool": "İç yol için lambayı yakan, sap için yakmayan bir parça gerek.",
- "say.all": "Bitirmeden önce çantadaki her parçayı sına. Sırada: {ad}."
+ "say.all": "Bitirmeden önce çantadaki her parçayı sına. Sırada: {ad}.",
+ "goal.darkTower": "Bir kule söndü. Çantayı aç ve onar."
 }

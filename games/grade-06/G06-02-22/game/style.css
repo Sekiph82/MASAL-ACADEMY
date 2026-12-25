@@ -244,3 +244,16 @@ dialog.map { width: min(900px, 94vw); }
   dialog.map { padding: 14px 18px; gap: 10px; } .lv { min-height: 92px; } .found { font-size: 18px; gap: 2px; padding: 6px 10px 6px 26px; }
 }
 @media (max-aspect-ratio: 1/1) { .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .path.box, .path.tool { max-width: 100%; } }
+.slot.pull { border-style: solid; border-color: var(--light); animation: pulse 1.1s ease-in-out infinite alternate; }
+@media (max-height: 640px) {
+  /* seri yuvalar: devre üstte boydan boya, ölçüm ve çanta altta */
+  .bench.n3, .bench.t-tool, .bench.t-box { grid-template: auto minmax(0, .75fr) minmax(0, 1fr) / minmax(0, 1fr); }
+  .bench.n3 .left, .bench.t-tool .left, .bench.t-box .left { flex-direction: row; } .bench.n3 .path, .bench.t-tool .path, .bench.t-box .path { height: 100%; width: auto; max-width: calc(100% - 230px); }
+  .bench.n3 .right, .bench.t-tool .right, .bench.t-box .right { grid-template-rows: minmax(0, 1fr) auto; }
+  .t-tool .path .need.il { margin-top: -10px; }
+  .bench.t-tool .left { padding-bottom: 16px; }
+  /* ölçüm solda büyük, çanta sağda iki sütun: ölçülen eşya küçülmez */
+  .bench.n3 .right, .bench.t-tool .right { grid-template: minmax(0, 1fr) / minmax(0, 1.7fr) minmax(0, 1fr); }
+  .bench.n3 .tray, .bench.t-tool .tray { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; }
+  .report .text { max-height: calc(100vh - 72px); overflow-y: auto; } .report .rack img { width: 34px; height: 18px; } .report .rack { gap: 1px; font-size: 16px; }
+}

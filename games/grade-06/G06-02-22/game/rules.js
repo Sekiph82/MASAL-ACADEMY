@@ -35,7 +35,7 @@
     lastik: { ...two('kaucuk', 0.24, 0.76), cond: [] },
     civi: { ...two('celik', 0.18, 0.82), cond: ['celik'] },
     // Gölge pazarı: iki maddeli yeni eşyalar. Hangi parçanın yola değeceğini tezgâhın yuvası belirler.
-    fis: { pts: [[0.53, 0.5, 'halkaM'], [0.66, 0.5, 'halkaM'], [0.17, 0.5, 'halkaP'], [0.37, 0.5, 'halkaP']], main: [0, 1], cond: ['halkaM'] },
+    fis: { pts: [[0.6, 0.5, 'halkaM'], [0.8, 0.5, 'halkaM'], [0.15, 0.5, 'halkaP'], [0.39, 0.5, 'halkaP']], main: [0, 1], cond: ['halkaM'] },
     atas: { pts: [[0.1, 0.5, 'celik'], [0.9, 0.5, 'celik'], [0.36, 0.5, 'kapli'], [0.64, 0.5, 'kapli']], main: [0, 1], cond: ['celik'] },
     kasikSap: { pts: [[0.13, 0.5, 'sap'], [0.36, 0.5, 'sap'], [0.66, 0.5, 'celik'], [0.84, 0.5, 'celik']], main: [2, 3], cond: ['celik'] },
   };
