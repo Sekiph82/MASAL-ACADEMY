@@ -128,6 +128,7 @@ body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[da
 #hot .late{animation:late .3s 1.8s both}@keyframes late{from{visibility:hidden;opacity:0}to{visibility:visible;opacity:1}}
 @media(max-height:900px){body[data-step=observe] #goal,body[data-step=observe] .logbook{display:none}}
 @media(max-height:685px){body[data-step=port] #sample{display:none}.review{font-size:17px;padding:7px 11px}#work .reason{padding:6px 11px;font-size:17px}.saying{padding:7px 12px}}
+@media(max-height:685px){body[data-step=port] #work:has(.review[open])>:is(.won,.state){display:none}} /* çözüm açıkken sayım satırı yer açar: kaydırma gerekmesin */
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Harita ve tezgâh bölümleri */
 #map{position:absolute;inset:0;z-index:7;background:#0c4a5ef2;padding:2.2vh 2vw;display:flex;flex-direction:column;gap:1.6vh;overflow:auto}
@@ -158,3 +159,13 @@ body[data-fresh=true] #work{min-height:0}body[data-fresh=true]:not([data-step=po
 #hot [data-ga-action^=vessel-]{white-space:pre-line;line-height:1.25;text-align:center}
 /* Kâğıtta sağ üstte verilen ölçü yazar: ipucu ve sesli oku için sağda yer ayrılır. */
 body[data-paper=true] #sheet{padding-right:224px}
+/* L24: kavanoz. Cisim dokunduğun ya da sürüklediğin yüksekliğe konur. */
+#mebbox.jar{top:68px;bottom:96px;background:linear-gradient(#8fe4ea,#d9f4f1);overflow:hidden;gap:6px}
+#mebbox.jar .jarname{margin:0;font-weight:800;color:#10364b}
+.jarbody{position:relative;flex:1;width:min(440px,86%);min-height:0;display:grid;grid-template-rows:1fr 1fr 1fr;border:5px solid #10364b;border-top:0;border-radius:0 0 46px 46px;overflow:hidden;background:var(--liquid);touch-action:none}
+#mebbox .zone{min-height:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
+#mebbox .zone+.zone{border-top:2px dashed #ffffffb3}
+#mebbox .zone[aria-pressed=true]{background:#ffffff55}
+.token{position:absolute;left:50%;translate:-50% -50%;pointer-events:none;background:#fffced;border:3px solid #99532e;border-radius:18px;padding:5px 14px;font-weight:800;font-size:18px;color:#10364b;white-space:nowrap}
+.token.float{top:12%}.token.stay{top:50%}.token.sink{top:87%}.token.hand{top:12%}.token.wait{border-style:dashed}
+.token.ghost{left:22%;background:#ffffffaa;border-style:dashed;font-weight:600}.token.real{left:64%}

@@ -183,7 +183,7 @@ window.SINK_TASKS = [
     "initial": 40,
     "d": 1.5,
     "result": "sink",
-    "cue": "Müzedeki taş mühür kopyası süs havuzuna düştü. Görevli onu havuzun neresinde aramalı?",
+    "cue": "Müzedeki mühür kopyası süs havuzuna düştü. Görevli onu havuzun neresinde aramalı?",
     "why": "45 g’lık mühür yalnız 30 cm³ yer kaplar. 1,5 g/cm³ sudan yoğundur, havuzun dibine bakılır.",
     "rights": "original"
   },
@@ -1728,7 +1728,25 @@ window.SINK_TASKS = [
       "v": 30,
       "d": 0.8,
       "result": "float"
-    }
+    },
+    "more": [
+      {
+        "name": "Meşe palamut maketi",
+        "width": 5,
+        "m": 21,
+        "v": 30,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "name": "Porselen parçası",
+        "width": 4,
+        "m": 48,
+        "v": 20,
+        "d": 2.4,
+        "result": "sink"
+      }
+    ]
   },
   {
     "id": "AR-02",
@@ -1777,7 +1795,25 @@ window.SINK_TASKS = [
       "v": 40,
       "d": 0.15,
       "result": "float"
-    }
+    },
+    "more": [
+      {
+        "name": "Çakıl taşı",
+        "width": 4,
+        "m": 100,
+        "v": 40,
+        "d": 2.5,
+        "result": "sink"
+      },
+      {
+        "name": "Tahta zar",
+        "width": 3,
+        "m": 21,
+        "v": 30,
+        "d": 0.7,
+        "result": "float"
+      }
+    ]
   },
   {
     "id": "AR-03",
@@ -1826,7 +1862,25 @@ window.SINK_TASKS = [
       "v": 18,
       "d": 2.5,
       "result": "sink"
-    }
+    },
+    "more": [
+      {
+        "name": "Meşe düğme",
+        "width": 3,
+        "m": 7,
+        "v": 10,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "name": "Alüminyum pim",
+        "width": 2,
+        "m": 27,
+        "v": 10,
+        "d": 2.7,
+        "result": "sink"
+      }
+    ]
   },
   {
     "id": "AR-04",
@@ -1875,7 +1929,25 @@ window.SINK_TASKS = [
       "v": 50,
       "d": 2.4,
       "result": "sink"
-    }
+    },
+    "more": [
+      {
+        "name": "Kil külçe",
+        "width": 7,
+        "m": 140,
+        "v": 80,
+        "d": 1.75,
+        "result": "sink"
+      },
+      {
+        "name": "Mum top",
+        "width": 6,
+        "m": 63,
+        "v": 70,
+        "d": 0.9,
+        "result": "float"
+      }
+    ]
   },
   {
     "id": "AR-05",
@@ -1920,11 +1992,29 @@ window.SINK_TASKS = [
     "alt": {
       "name": "Mantar halka",
       "width": 2,
-      "m": 8,
+      "m": 5,
       "v": 20,
-      "d": 0.4,
+      "d": 0.25,
       "result": "float"
-    }
+    },
+    "more": [
+      {
+        "name": "Tahta boncuk",
+        "width": 2,
+        "m": 14,
+        "v": 20,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "name": "Kauçuk halka",
+        "width": 3,
+        "m": 24,
+        "v": 20,
+        "d": 1.2,
+        "result": "sink"
+      }
+    ]
   },
   {
     "id": "AR-06",
@@ -1973,7 +2063,25 @@ window.SINK_TASKS = [
       "v": 60,
       "d": 0.6,
       "result": "float"
-    }
+    },
+    "more": [
+      {
+        "name": "Taş yumurta",
+        "width": 6,
+        "m": 130,
+        "v": 50,
+        "d": 2.6,
+        "result": "sink"
+      },
+      {
+        "name": "Meşe tekerlek",
+        "width": 8,
+        "m": 49,
+        "v": 70,
+        "d": 0.7,
+        "result": "float"
+      }
+    ]
   },
   {
     "id": "AR-07",
@@ -2022,7 +2130,25 @@ window.SINK_TASKS = [
       "v": 20,
       "d": 7.8,
       "result": "sink"
-    }
+    },
+    "more": [
+      {
+        "name": "Çam küp",
+        "width": 4,
+        "m": 10,
+        "v": 20,
+        "d": 0.5,
+        "result": "float"
+      },
+      {
+        "name": "Alüminyum halka",
+        "width": 6,
+        "m": 54,
+        "v": 20,
+        "d": 2.7,
+        "result": "sink"
+      }
+    ]
   },
   {
     "id": "AR-08",
@@ -2071,7 +2197,25 @@ window.SINK_TASKS = [
       "v": 40,
       "d": 1.75,
       "result": "sink"
-    }
+    },
+    "more": [
+      {
+        "name": "Seramik kulp",
+        "width": 5,
+        "m": 96,
+        "v": 40,
+        "d": 2.4,
+        "result": "sink"
+      },
+      {
+        "name": "Meşe top",
+        "width": 6,
+        "m": 42,
+        "v": 60,
+        "d": 0.7,
+        "result": "float"
+      }
+    ]
   },
   {
     "id": "DH-01",
@@ -2100,11 +2244,11 @@ window.SINK_TASKS = [
       },
       {
         "name": "Zincir halkası",
-        "m": 90,
+        "m": 80,
         "before": 20,
         "after": 30,
         "v": 10,
-        "d": 9.0,
+        "d": 8.0,
         "place": "sink"
       },
       {
@@ -3167,7 +3311,7 @@ window.SINK_TASKS = [
       "goal": "float"
     },
     "b": {
-      "name": "Zincir",
+      "name": "Plastik zincir",
       "m": 26,
       "v": 20,
       "d": 1.3,
@@ -3211,8 +3355,8 @@ window.SINK_TASKS = [
       }
     ],
     "answer": 1,
-    "cue": "Tankı öyle bir sıvıyla doldur ki fener kapağı yüzsün, zincir batsın.",
-    "why": "Fener kapağı 1,1, zincir 1,3, K sıvısı 1,2 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "cue": "Tankı öyle bir sıvıyla doldur ki fener kapağı yüzsün, plastik zincir batsın.",
+    "why": "Fener kapağı 1,1, plastik zincir 1,3, K sıvısı 1,2 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
     "rights": "original"
   },
   {
@@ -3875,6 +4019,76 @@ window.SINK_TASKS = [
         "d": 0.6,
         "rest": 0
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 22,
+          "v": 20,
+          "d": 1.1,
+          "rest": 2
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 30,
+          "v": 40,
+          "d": 0.75,
+          "rest": 0
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 17,
+          "v": 10,
+          "d": 1.7,
+          "rest": 3
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 1
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 51,
+          "v": 30,
+          "d": 1.7,
+          "rest": 3
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 44,
+          "v": 40,
+          "d": 1.1,
+          "rest": 2
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 15,
+          "v": 20,
+          "d": 0.75,
+          "rest": 0
+        }
+      ]
     ]
   },
   {
@@ -3980,6 +4194,76 @@ window.SINK_TASKS = [
         "d": 1.3,
         "rest": 2
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 38,
+          "v": 40,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 20,
+          "v": 10,
+          "d": 2.0,
+          "rest": 3
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 18,
+          "v": 30,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 25,
+          "v": 20,
+          "d": 1.25,
+          "rest": 2
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 6,
+          "v": 10,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 50,
+          "v": 40,
+          "d": 1.25,
+          "rest": 2
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 60,
+          "v": 30,
+          "d": 2.0,
+          "rest": 3
+        }
+      ]
     ]
   },
   {
@@ -4085,6 +4369,76 @@ window.SINK_TASKS = [
         "d": 2.3,
         "rest": 3
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 24,
+          "v": 10,
+          "d": 2.4,
+          "rest": 3
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 36,
+          "v": 30,
+          "d": 1.2,
+          "rest": 1
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 32,
+          "v": 20,
+          "d": 1.6,
+          "rest": 2
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 30,
+          "v": 40,
+          "d": 0.75,
+          "rest": 0
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 64,
+          "v": 40,
+          "d": 1.6,
+          "rest": 2
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 15,
+          "v": 20,
+          "d": 0.75,
+          "rest": 0
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 72,
+          "v": 30,
+          "d": 2.4,
+          "rest": 3
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 12,
+          "v": 10,
+          "d": 1.2,
+          "rest": 1
+        }
+      ]
     ]
   },
   {
@@ -4190,6 +4544,76 @@ window.SINK_TASKS = [
         "d": 0.87,
         "rest": 1
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 18,
+          "v": 30,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 2
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 34,
+          "v": 40,
+          "d": 0.85,
+          "rest": 1
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 14,
+          "v": 10,
+          "d": 1.4,
+          "rest": 3
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 17,
+          "v": 20,
+          "d": 0.85,
+          "rest": 1
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 42,
+          "v": 30,
+          "d": 1.4,
+          "rest": 3
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 6,
+          "v": 10,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 38,
+          "v": 40,
+          "d": 0.95,
+          "rest": 2
+        }
+      ]
     ]
   },
   {
@@ -4295,6 +4719,76 @@ window.SINK_TASKS = [
         "d": 0.67,
         "rest": 0
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 28,
+          "v": 20,
+          "d": 1.4,
+          "rest": 2
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 32,
+          "v": 40,
+          "d": 0.8,
+          "rest": 0
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 20,
+          "v": 10,
+          "d": 2.0,
+          "rest": 3
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 36,
+          "v": 30,
+          "d": 1.2,
+          "rest": 1
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 60,
+          "v": 30,
+          "d": 2.0,
+          "rest": 3
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 12,
+          "v": 10,
+          "d": 1.2,
+          "rest": 1
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 56,
+          "v": 40,
+          "d": 1.4,
+          "rest": 2
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 16,
+          "v": 20,
+          "d": 0.8,
+          "rest": 0
+        }
+      ]
     ]
   },
   {
@@ -4400,6 +4894,76 @@ window.SINK_TASKS = [
         "d": 1.5,
         "rest": 2
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 38,
+          "v": 40,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 24,
+          "v": 10,
+          "d": 2.4,
+          "rest": 3
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 21,
+          "v": 30,
+          "d": 0.7,
+          "rest": 0
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 28,
+          "v": 20,
+          "d": 1.4,
+          "rest": 2
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 7,
+          "v": 10,
+          "d": 0.7,
+          "rest": 0
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 56,
+          "v": 40,
+          "d": 1.4,
+          "rest": 2
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 72,
+          "v": 30,
+          "d": 2.4,
+          "rest": 3
+        }
+      ]
     ]
   },
   {
@@ -4505,6 +5069,76 @@ window.SINK_TASKS = [
         "d": 1.0,
         "rest": 1
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 20,
+          "v": 10,
+          "d": 2.0,
+          "rest": 3
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 33,
+          "v": 30,
+          "d": 1.1,
+          "rest": 1
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 28,
+          "v": 20,
+          "d": 1.4,
+          "rest": 2
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 24,
+          "v": 40,
+          "d": 0.6,
+          "rest": 0
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 56,
+          "v": 40,
+          "d": 1.4,
+          "rest": 2
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 12,
+          "v": 20,
+          "d": 0.6,
+          "rest": 0
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 60,
+          "v": 30,
+          "d": 2.0,
+          "rest": 3
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 11,
+          "v": 10,
+          "d": 1.1,
+          "rest": 1
+        }
+      ]
     ]
   },
   {
@@ -4610,6 +5244,76 @@ window.SINK_TASKS = [
         "d": 1.9,
         "rest": 3
       }
+    ],
+    "more": [
+      [
+        {
+          "name": "Gri boncuk",
+          "color": "#8d949c",
+          "m": 21,
+          "v": 30,
+          "d": 0.7,
+          "rest": 0
+        },
+        {
+          "name": "Siyah boncuk",
+          "color": "#2b2b33",
+          "m": 25,
+          "v": 20,
+          "d": 1.25,
+          "rest": 2
+        },
+        {
+          "name": "Kahverengi boncuk",
+          "color": "#8a5a30",
+          "m": 38,
+          "v": 40,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Turkuaz boncuk",
+          "color": "#25c2b0",
+          "m": 20,
+          "v": 10,
+          "d": 2.0,
+          "rest": 3
+        }
+      ],
+      [
+        {
+          "name": "Lacivert boncuk",
+          "color": "#283a8f",
+          "m": 19,
+          "v": 20,
+          "d": 0.95,
+          "rest": 1
+        },
+        {
+          "name": "Altın boncuk",
+          "color": "#d9a81e",
+          "m": 60,
+          "v": 30,
+          "d": 2.0,
+          "rest": 3
+        },
+        {
+          "name": "Gümüş boncuk",
+          "color": "#c9d1d8",
+          "m": 7,
+          "v": 10,
+          "d": 0.7,
+          "rest": 0
+        },
+        {
+          "name": "Bordo boncuk",
+          "color": "#8c1f3d",
+          "m": 50,
+          "v": 40,
+          "d": 1.25,
+          "rest": 2
+        }
+      ]
     ]
   },
   {
@@ -4628,7 +5332,7 @@ window.SINK_TASKS = [
     },
     "objects": [
       {
-        "name": "Defne yaprağı taşı",
+        "name": "Plastik maşa",
         "m": 33,
         "before": 40,
         "after": 70,
@@ -4767,11 +5471,11 @@ window.SINK_TASKS = [
     "objects": [
       {
         "name": "Kayık çivisi",
-        "m": 24,
+        "m": 79,
         "before": 70,
         "after": 80,
         "v": 10,
-        "d": 2.4,
+        "d": 7.9,
         "result": "sink"
       },
       {
@@ -4791,6 +5495,190 @@ window.SINK_TASKS = [
         "v": 40,
         "d": 0.8,
         "result": "float"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-05",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Gliserin kazanı",
+    "cue": "Sabun atölyesinde gliserine üç şey düştü. Gliserinin içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Gliserin",
+      "m": 63,
+      "v": 50,
+      "d": 1.26,
+      "color": "#cfe6e2"
+    },
+    "objects": [
+      {
+        "name": "Akrilik boncuk",
+        "m": 59,
+        "before": 20,
+        "after": 70,
+        "v": 50,
+        "d": 1.18,
+        "result": "float"
+      },
+      {
+        "name": "Alüminyum kaşık",
+        "m": 54,
+        "before": 50,
+        "after": 70,
+        "v": 20,
+        "d": 2.7,
+        "result": "sink"
+      },
+      {
+        "name": "Mum parçası",
+        "m": 27,
+        "before": 40,
+        "after": 70,
+        "v": 30,
+        "d": 0.9,
+        "result": "float"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-06",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Kolonya şişesi",
+    "cue": "Geniş ağızlı kolonya kavanozuna üç şey düştü. Kolonyanın içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Kolonya",
+      "m": 43,
+      "v": 50,
+      "d": 0.86,
+      "color": "#bfe3f2"
+    },
+    "objects": [
+      {
+        "name": "Mum damlası",
+        "m": 27,
+        "before": 30,
+        "after": 60,
+        "v": 30,
+        "d": 0.9,
+        "result": "sink"
+      },
+      {
+        "name": "Meşe küp",
+        "m": 28,
+        "before": 50,
+        "after": 90,
+        "v": 40,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "name": "Cam boncuk",
+        "m": 25,
+        "before": 60,
+        "after": 70,
+        "v": 10,
+        "d": 2.5,
+        "result": "sink"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-07",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Yağ tankı",
+    "cue": "Ayçiçek yağı tankına üç şey düştü. Yağın içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Ayçiçek yağı",
+      "m": 46,
+      "v": 50,
+      "d": 0.92,
+      "color": "#e8c53a"
+    },
+    "objects": [
+      {
+        "name": "Balmumu topağı",
+        "m": 48,
+        "before": 20,
+        "after": 70,
+        "v": 50,
+        "d": 0.96,
+        "result": "sink"
+      },
+      {
+        "name": "Tahta düğme",
+        "m": 21,
+        "before": 40,
+        "after": 70,
+        "v": 30,
+        "d": 0.7,
+        "result": "float"
+      },
+      {
+        "name": "Plastik tıpa",
+        "m": 46,
+        "before": 30,
+        "after": 80,
+        "v": 50,
+        "d": 0.92,
+        "result": "stay"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-08",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Şurup güğümü",
+    "cue": "Tatlıcının şeker şurubuna üç şey düştü. Şurubun içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Şeker şurubu",
+      "m": 65,
+      "v": 50,
+      "d": 1.3,
+      "color": "#c9772f"
+    },
+    "objects": [
+      {
+        "name": "Sert plastik halka",
+        "m": 39,
+        "before": 50,
+        "after": 80,
+        "v": 30,
+        "d": 1.3,
+        "result": "stay"
+      },
+      {
+        "name": "Kauçuk top",
+        "m": 36,
+        "before": 30,
+        "after": 60,
+        "v": 30,
+        "d": 1.2,
+        "result": "float"
+      },
+      {
+        "name": "Kemik düğme",
+        "m": 18,
+        "before": 40,
+        "after": 50,
+        "v": 10,
+        "d": 1.8,
+        "result": "sink"
       }
     ],
     "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",

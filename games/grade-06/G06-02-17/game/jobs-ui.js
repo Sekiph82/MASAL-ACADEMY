@@ -36,13 +36,30 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
     beads.forEach((b, i) => { if (!(s.job.placed || []).includes(i)) chip(s, 'bead-' + i, b.name.replace(' boncuk', ''), 'item' + i); });
   }
   // Yeni durum: sıvı ölçüsü ve her cismin kütlesi ile iki silindir okuması verilir; hacim, yoğunluk yazılmaz.
+  // Çocuk cismi kavanozun içinde duracağı yüksekliğe koyar ve bırakır; bırakınca gerçek yerine gider.
+  function jar(s, q) {
+    const n = Number(s.step[1]), o = q.objects[n], shown = !!s.job.shown;
+    mebbox.hidden = false; mebbox.className = 'jar'; mebbox.replaceChildren();
+    el(mebbox, 'p', q.liquid.name, 'jarname');
+    const body = el(mebbox, 'div', '', 'jarbody'); body.style.setProperty('--liquid', q.liquid.color);
+    for (const p of ['float', 'stay', 'sink']) { const b = btn(body, 'flag-' + p, '', 'zone'); b.setAttribute('aria-label', t('put-' + p)); b.setAttribute('aria-pressed', String(!shown && s.flag === p)); }
+    const token = (where, text, css) => el(body, 'span', text, 'token ' + where + ' ' + css);
+    if (!shown) token(s.flag || 'hand', o.name, s.flag ? '' : 'wait');
+    else {
+      const right = s.job.given[n] === o.result;
+      if (!right) token(s.job.given[n], t('yourPlace'), 'ghost');
+      token(o.result, (right ? '✓ ' : '') + o.name, 'real');
+    }
+  }
   function sitePanel(s, q) {
     const n = Number(s.step[1]), l = q.liquid;
     lines([[l.name, l.m + ' g · ' + l.v + ' cm³']], 'pan thin');
     grid([t('object'), 'm · g', t('span') + ' · cm³'], q.objects.map((o, i) => [[o.name, o.m, o.before + ' → ' + o.after], i === n ? 'held' : i < n ? 'done' : '']));
     el(work, 'h3', t('siteQ', { name: q.objects[n].name, liquid: l.name }));
-    const row = el(work, 'div', '', 'units');
-    for (const p of ['float', 'stay', 'sink']) btn(row, 'flag-' + p, '⚑ ' + t(p));
+    if (s.job.shown) next(s);
+    else if (s.flag) btn(work, 'let', t('letGo'), 'primary');
+    else el(work, 'p', t('sitePick'), 'state');
+    jar(s, q);
   }
   // Silindirin büyütülmüş ölçeği: yeni seviyeyi çocuk çizgilerden okur, sayı yazılmaz.
   function gauge(s, base) {
@@ -107,7 +124,7 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
       lines([[t('object'), r.name], [t('cell-' + q.cell) + ' · ' + t('written'), said, 'sum']]);
       if (s.job.tested) {
         // Deneme sonucu dünyada da görünür; burada yalnız gözlenen yazılır.
-        lines([[t('seen'), q.cell === 'v' ? t('seenV', { a: r.after }) : t('seen-' + (q.cell === 'd' ? (s.job.fix > q.d ? 'float' : s.job.fix < q.d ? 'sink' : 'stay') : q.result))]], 'pan thin');
+        lines([[t('seen'), q.cell === 'v' ? t('seenV', { a: r.after }) : t(q.cell === 'd' ? 'seen-' + (s.job.fix > q.d ? 'float' : s.job.fix < q.d ? 'sink' : 'stay') : 'seen-not')]], 'pan thin');
         act('redo', t('redo'), 'lift0');
       } else act('test', t('test-' + q.cell), 'lift0');
     },
@@ -206,6 +223,7 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
     // Denemede tutmayan değer: hangi hücrenin denendiğine göre ne görüldüğü söylenir.
     if (s.err) return t(s.err === 'E_AUDIT_FIX' ? 'E_AUDIT_FIX.' + q.cell : s.err, vars(s, q));
     if (hinted) return t((s.hint < 2 ? 'h.' : 'h2.') + s.step, vars(s, q));
+    if (q.kind === 'site' && s.job.shown) { const o = q.objects[Number(s.step[1])]; return t('a.siteRight', { name: o.name, d: fmt(o.d), ld: fmt(q.liquid.d) }); }
     if (s.step === 'observe') return q.kind === 'meb' ? t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong')
       : t({ tool: 'a.observeTool', audit: 'a.observeAudit', crane: 'a.observeCrane', equal: 'a.observeEqual', bath: 'a.observeBath', drop: 'a.observeDrop', site: 'a.observeSite' }[q.kind], vars(s, q)) + (q.kind === 'tool' ? '' : ' ' + q.why);
     // Üçüncü görevden sonra yöntem anlatılmaz: yalnız ne isteniyor.

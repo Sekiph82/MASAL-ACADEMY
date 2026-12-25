@@ -79,6 +79,12 @@
   function speech(s, q) {
     const v = { name: q.name, m: q.m, v: q.v, d: fmt(q.d), i: q.initial, why: q.why, sum: s.blocks.join(' + '), shell: q.shell, lamp: q.lamp, total: q.m + q.lamp };
     if (s.done) return t('a.done');
+    if (s.quiz && !s.port) {
+      const z = s.quiz;
+      if (s.err === 'E_QUIZ') return z.mass ? t('E_QUIZ.mass') : t('E_QUIZ', { m: z.m, v: z.v });
+      if (!z.code) return t('a.shapeOk', v);
+      return speech({ ...s, quiz: null, err: z.code }, q) + ' ' + t(z.mass ? 'a.quizMass' : 'a.quiz');
+    }
     if (s.port) {
       const l = R.level(s), n = Number(l.id.slice(-2)), lack = l.fresh ? !s.passed[l.id] : l.measured && !s.mastery[l.id];
       return t('a.port' + n + (lack ? 'b' : ''));
@@ -95,6 +101,7 @@
     if (s.mend != null && last === 'mend') return t('a.mend');
     if (R.exam(s)) return t('a.exam');
     if (s.help && last === 'hint') return t('h.' + s.step, v);
+    if (s.step === 'verdict' && R.seqOf(s).includes('match')) return t('a.verdictPans');
     if (s.way && ['verdict', 'observe', 'claim'].includes(s.step)) return s.step === 'observe' && s.way === 'load' ? t('a.observeLoad') : s.step === 'verdict' ? t('a.verdictWay') : s.step === 'claim' ? t(s.way === 'short' ? 'a.claimShort' : 'a.claim', v) : t('a.observeWay', { why: q.why });
     if (s.way && ['match', 'load'].includes(s.step)) return t('a.' + s.step, { v: q.v, m: q.m });
     const plain = q.kind === 'sheet';
@@ -245,7 +252,7 @@
     }
   }
   function blockChips(list, y) {
-    list.forEach((b, i) => pin(btn(hot, 'add-' + b, b + ' g', 'chip'), ...view3(list, i, y)));
+    list.forEach((b, i) => { pin(btn(hot, 'add-' + b, b + ' g', 'chip'), ...view3(list, i, y)).flat = [.1 + i * .12, .66]; }); // 2B yedekte aralıklı
   }
   const view3 = (list, i, y) => list.length === 5 ? [-3.95 + i * .66, y, 1.02] : [2.15 + i * .78, y, 1.95];
 
@@ -294,6 +301,7 @@
       const paper = ['sheet', 'exam'].includes(q.kind);
       if (!paper) flags();
       if (R.exam(s) && !s.way) { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', fmt(s.dIn) + ' g/cm³'); }
+      else if (R.seqOf(s).includes('match')) el(work, 'p', t('pansAsk'), 'state'); // kanıt terazinin kefelerinde
       else if (s.way) { // bölmesiz yol: aynı hacimdeki suyun kütlesiyle kıyaslanır
         const v = R.exam(s) ? s.vIn : q.v;
         lines([[t('objectMass'), q.m + ' g'], [t('sameWater', { v: fmt(v) }), fmt(v) + ' g']]);
@@ -348,8 +356,8 @@
         const table = el(work, 'div', '', 'tests');
         for (const x of s.tests) { const r = el(table, 'div', '', x.r === 'float' ? 'good' : ''); el(r, 'span', x.m + ' ÷ ' + x.v + ' = ' + fmt(x.m / x.v)); el(r, 'b', t(x.r === 'stay' ? 'swamped' : x.r)); }
       }
-      if (legal('press')) pin(btn(hot, 'press', t('press')), s.trial ? 2.35 : -.05, s.trial ? 3.85 : 1.1, s.trial ? 1.2 : .75, 0, 1);
-      if (legal('pinch')) pin(btn(hot, 'pinch', t('pinch'), 'soft'), s.trial ? 4.25 : -2.15, s.trial ? 3.85 : 1.1, s.trial ? 1.2 : .75, 0, 1);
+      if (legal('press')) pin(btn(hot, 'press', t('press')), s.trial ? 2.35 : -.05, s.trial ? 3.85 : 1.1, s.trial ? 1.2 : .75, 0, 1).flat = [.62, .62];
+      if (legal('pinch')) pin(btn(hot, 'pinch', t('pinch'), 'soft'), s.trial ? 4.25 : -2.15, s.trial ? 3.85 : 1.1, s.trial ? 1.2 : .75, 0, 1).flat = [.3, .62];
       btn(work, 'launch', t('launch'), 'primary');
     },
     observe(s, q) {
@@ -389,6 +397,15 @@
     }
     el(box, 'p', t('dots'));
   }
+  // Seçmeli bir işte yanılınca: yeniden seçmeden önce sayıyı yaz.
+  function quizPanel(s) {
+    const z = s.quiz;
+    el(work, 'h3', t(z.mass ? 'quizHeadMass' : 'quizHead', { name: z.name }));
+    if (z.mass) lines([[t('clayMass'), R.task(s).m + ' g'], ...(s.lamp ? [[t('lampMass'), R.task(s).lamp + ' g']] : [])]);
+    else lines([[t('mass'), z.m + ' g'], z.after !== undefined ? [t('span'), z.before + ' → ' + z.after + ' cm³'] : [t('volume'), z.v + ' cm³']]);
+    el(work, 'div', '', 'answerline').append(Object.assign(document.createElement('b'), { textContent: (s.input || '…') + ' ' + (z.mass ? 'g' : 'g/cm³') }));
+    keypad();
+  }
   function port(s) {
     const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length, paper = R.exam(s);
     if (l.fresh) {
@@ -414,7 +431,8 @@
     }
     if (legal('mend')) btn(work, 'mend', t('mend', { step: t('mend.' + R.mendStep(s)) }), 'primary');
     if (legal('again')) { const seen = new Set(s.records.map(r => r.id)); btn(work, 'again', t(l.pool.every(id => seen.has(id)) ? 'againSeen' : 'again')); }
-    btn(work, 'sail', t(s.li === 6 ? 'sailLast' : 'sail'), legal('mend') ? '' : 'primary');
+    if (legal('sail')) btn(work, 'sail', t(s.li === 6 ? 'sailLast' : 'sail'), legal('mend') ? '' : 'primary');
+    else el(work, 'p', t('mendFirst'), 'state');
     if (paper) review(s);
   }
   // Sınav bitince her sorunun yanıtı, doğru işlemi ve nedeni açılır.
@@ -422,8 +440,8 @@
     el(work, 'h3', t('review'));
     for (const id of [...new Set((s.answers || []).map(a => a.id))]) {
       const q = R.task({ queue: [id], ti: 0 }), box = el(work, 'details', '', 'review'), wrong = s.answers.some(x => x.id === id && x.code);
-      // Kısa ekranda kapalı gelir, dokununca açılır: liste kaydırmasız sığar.
-      box.open = innerHeight > 685; box.name = innerHeight > 685 ? '' : 'review';
+      // Kapalı gelir, dokununca biri açılır: liste iki ekran boyunda da kaydırmasız sığar.
+      box.name = 'review';
       el(box, 'summary', (wrong ? '✗ ' : '✓ ') + q.name);
       for (const a of s.answers.filter(x => x.id === id)) {
         const [card, flag] = a.response.split('+'), own = R.fmt(q.d);
@@ -476,13 +494,25 @@
       b.dataset.level = id; b.onclick = () => { showMap(false); openLevel(i); };
     });
   }
+  // L24: cisim sıvının içinde parmakla sürüklenerek de yerleştirilir (dokunmak yeter).
+  {
+    let from = null;
+    const box = $('mebbox'), zone = y => { const b = box.querySelector('.jarbody')?.getBoundingClientRect(); return b && ['float', 'stay', 'sink'][Math.max(0, Math.min(2, Math.floor((y - b.top) / b.height * 3)))]; };
+    box.addEventListener('pointerdown', e => { from = e.target.closest('.jarbody') ? e.clientY : null; });
+    box.addEventListener('pointermove', e => {
+      if (from === null || Math.abs(e.clientY - from) < 12) return;
+      box.setPointerCapture(e.pointerId);
+      const z = zone(e.clientY); if (z && K.S.flag !== z && legal('flag-' + z)) act('flag-' + z);
+    });
+    for (const k of ['pointerup', 'pointercancel']) box.addEventListener(k, () => { from = null; });
+  }
   $('mapOpen').onclick = () => showMap($('map').hidden);
   $('mapClose').onclick = () => showMap(false);
 
   function render() {
     const s = K.S, q = R.task(s), kind = s.done ? 'done' : s.port ? 'port' : s.step, paper = !s.done && !s.port && ['sheet', 'exam'].includes(q.kind);
     if (document.body.classList.contains('fold') && last && last !== 'listen') fold(false);
-    document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density'].includes(kind));
+    document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density'].includes(kind) || !!s.quiz);
     work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren(); $('mebbox').hidden = true;
     $('feedback').textContent = speech(s, q);
     $('guide').className = s.err ? 'warn' : ['observe', 'port', 'done'].includes(kind) ? 'ok' : '';
@@ -492,7 +522,7 @@
     $('goal').textContent = s.done ? t('doneGoal') : s.port || paper ? '' : q.cue;
     $('mapOpen').textContent = t('map') + (s.done ? '' : ' · ' + (R.ORDER.indexOf(R.level(s).id) + 1) + '/' + R.ORDER.length);
     document.body.dataset.fresh = String(R.level(s).fresh && !s.done);
-    if (s.done) ending(s); else if (s.port) port(s); else if (window.SINK_JOBS.JOBS[q.kind]) { if (kind === 'observe') jobUI.observe(s, q); else jobUI.steps[kind](s, q); } else if (R.level(s).fresh) workshopSteps[kind](s, q); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
+    if (s.done) ending(s); else if (s.port) port(s); else if (s.quiz) quizPanel(s); else if (window.SINK_JOBS.JOBS[q.kind]) { if (kind === 'observe') jobUI.observe(s, q); else jobUI.steps[kind](s, q); } else if (R.level(s).fresh) workshopSteps[kind](s, q); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
     if (!s.done) { if (legal('hint')) btn($('tools'), 'hint', t('hint')); btn($('tools'), 'listen', t('listen')); }
     document.body.dataset.meb = String(!s.done && !s.port && q.kind === 'meb');
     sheet.hidden = !paper; if (!paper) sheet.replaceChildren(); // gizli kâğıdın düğmeleri sayfada kalmasın
@@ -506,12 +536,31 @@
     const c = $('stage'), g = c.getContext('2d'), s = K.S, q = R.task(s), dark = '#10364b';
     c.width = 1200; c.height = 760;
     const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    if (R.level(s).fresh && !s.done && !s.port) { // tezgâh: çizim dünyanın kendi ölçüsünde, düğmelerle aynı yerlerde
+      const W = c.width = world.clientWidth, H = c.height = world.clientHeight;
+      box(0, 0, W, H, '#86dfe6'); box(0, H - 135, W, 135, '#e79a5c'); box(0, H - 135, W, 8, '#c67a41');
+      window.SINK_2D({ g, W, H, s, q, R });
+      return;
+    }
     box(0, 0, 1200, 760, s.done ? '#1c3557' : '#86dfe6'); box(0, 470, 1200, 290, '#e79a5c'); box(0, 470, 1200, 12, '#c67a41');
-    if (R.level(s).fresh && !s.done) { g.fillStyle = dark; g.font = 'bold 30px system-ui'; g.fillText(levelName(s.li), 40, 50); return; }
-    // terazi
+    if (R.level(s).fresh && !s.done) return;
+    // L02/L04: cisim ve aynı hacimdeki su, terazinin iki kefesinde
+    const pans = R.seqOf(s).includes('match') && ['match', 'verdict'].includes(s.step) && !s.port;
     const tilt = s.step === 'balance' ? Math.max(-1, Math.min(1, (R.sum(s.blocks) - q.m) / 40)) * 26 : 0;
-    box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(170, 255 - tilt); g.lineTo(380, 255 + tilt); g.stroke();
-    for (const [x, y] of [[170, 255 - tilt], [380, 255 + tilt]]) { g.strokeStyle = dark; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 45, y + 95); g.moveTo(x, y); g.lineTo(x + 45, y + 95); g.stroke(); box(x - 52, y + 95, 104, 12, '#ffb321'); }
+    const balance = () => {
+      if (!pans) {
+        box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(170, 255 - tilt); g.lineTo(380, 255 + tilt); g.stroke();
+        for (const [x, y] of [[170, 255 - tilt], [380, 255 + tilt]]) { g.strokeStyle = dark; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 45, y + 95); g.moveTo(x, y); g.lineTo(x + 45, y + 95); g.stroke(); box(x - 52, y + 95, 104, 12, '#ffb321'); }
+        return;
+      }
+      const gap = s.step === 'verdict' ? q.v - q.m : 0, lean = gap ? Math.sign(gap) * 30 : 0, cup = s.step === 'verdict' ? q.v : R.sum(s.job.cup || []);
+      box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(150, 260 - lean); g.lineTo(400, 260 + lean); g.stroke();
+      for (const [x, y] of [[150, 260 - lean], [400, 260 + lean]]) { g.strokeStyle = dark; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 55, y + 105); g.moveTo(x, y); g.lineTo(x + 55, y + 105); g.stroke(); box(x - 62, y + 105, 124, 12, '#ffb321'); }
+      g.beginPath(); g.ellipse(150, 260 - lean + 82, 38, 23, 0, 0, 7); g.fillStyle = '#fa9b37'; g.fill(); g.strokeStyle = dark; g.stroke();
+      box(372, 260 + lean + 105 - cup * .55, 56, cup * .55, '#1f8fd0'); g.strokeRect(372, 260 + lean + 25, 56, 80);
+    };
+    balance();
+    if (pans && s.step === 'verdict') { g.fillStyle = dark; g.font = 'bold 27px system-ui'; g.fillText(q.name, 60, 60); return; }
     // dereceli silindir
     const read = SEQAFTER(s, R.seqOf(s).includes('match') ? 'match' : 'read'), level = q.initial + (read ? q.v : 0), Y = v => 440 - v * 1.35;
     box(620, Y(level), 96, 440 - Y(level), '#37bfe0'); g.strokeStyle = dark; g.lineWidth = 5; g.strokeRect(620, Y(160), 96, 440 - Y(160));
@@ -523,7 +572,7 @@
     const at = { pick: [140, 640], freeze: [470, 420], weigh: [965, 210], balance: [170, 335 - tilt], immerse: [170, 335], read: [668, 420], release: [965, 455], shape: [470, 420] }[s.step]
       || (s.step === 'observe' || s.step === 'winter' ? [965, deep[q.kind === 'taka' ? 'float' : q.result]] : [965, 210]);
     const [x, y] = s.trial && s.step !== 'observe' ? [965, deep[s.trial]] : at;
-    g.beginPath(); g.ellipse(x, y, 40, 24, 0, 0, 7); g.fillStyle = '#fa9b37'; g.fill(); g.lineWidth = 5; g.strokeStyle = dark; g.stroke();
+    if (!pans) { g.beginPath(); g.ellipse(x, y, 40, 24, 0, 0, 7); g.fillStyle = '#fa9b37'; g.fill(); g.lineWidth = 5; g.strokeStyle = dark; g.stroke(); } // kefedeyken ikinci kez çizilmez
     if (s.flag && !s.done) { g.fillStyle = '#e0442c'; g.font = 'bold 44px system-ui'; g.fillText('⚑', 846, deep[s.flag] + 14); }
     g.fillStyle = s.done ? '#fff' : dark; g.font = 'bold 27px system-ui'; g.fillText(q.name, 60, 60);
   }

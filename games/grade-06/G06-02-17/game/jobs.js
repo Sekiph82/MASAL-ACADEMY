@@ -20,12 +20,14 @@
   const inLiquid = (o, l) => o.m * l.v < l.m * o.v ? 'float' : o.m * l.v === l.m * o.v ? 'stay' : 'sink';
 
   // L12: çubuk kararında yanılınca düzeneğe başka bir cisim gelir (yeni veri); doğru hamle onun suda ne yaptığına bakılarak bulunur.
-  const piece = (s, q) => s.job.alt ? { ...q, ...q.alt } : q;
+  // Sırayla dört cisim: “öbür düğmeye bas” ezberi işlemez. Eski kayıttaki doğru/yanlış işareti 1/0 sayılır.
+  const piece = (s, q) => { const list = [q, q.alt, ...(q.more || [])], n = (Number(s.job.alt) || 0) % list.length; return n ? { ...q, ...list[n] } : q; };
   // L15: yanlış yere konunca başka bir kap ikiye katlanır (yeni durum); deneme cezasızdır.
   const doubled = (s, q) => (q.double + (s.job.tries || 0)) % 3;
   const slotOf = (s, q) => q.order.indexOf(doubled(s, q));
   // L17: yanlış bırakıştan sonra başka bir boncuk takımı gelir.
-  const beadsOf = (s, q) => s.job.set ? q.beads2 : q.beads;
+  const setsOf = q => [q.beads, q.beads2, ...(q.more || [])];
+  const beadsOf = (s, q) => setsOf(q)[s.job.set || 0];
   // L13: çocuğun yazdığı değer gerçek silindirde/tankta denenir; tutmuyorsa gözle görülür.
   const fits = (s, q) => q.cell === 'place' ? s.job.fix === q.fix : Math.abs(s.job.fix - q.fix) < .006;
 
@@ -55,7 +57,7 @@
         if (a === 'push') {
           s.job.push = b;
           const code = b === 'read' && x.result === 'float' ? 'E_TOOL_DIP' : b === 'rod' && x.result !== 'float' ? 'E_TOOL_ROD' : null;
-          if (ctx.check('tpush', b, code)) ctx.advance(); else { s.job.push = null; s.job.alt = !s.job.alt; }
+          if (ctx.check('tpush', b, code)) ctx.advance(); else { s.job.push = null; s.job.alt = (Number(s.job.alt) || 0) + 1; }
           return true;
         }
         if (a === 'key') { type(s, k); return true; }
@@ -189,26 +191,29 @@
         const i = Number(k.slice(5)), want = q.targets[s.step === 'drop' ? 0 : 1], bead = beadsOf(s, q)[i], at = bead.rest;
         s.job.fell = null;
         if (ctx.check(s.step, bead.name, at === want ? null : at < want ? 'E_DROP_UP' : 'E_DROP_DOWN')) { s.job.placed = [...(s.job.placed || []), i]; ctx.advance(); }
-        else { s.job.fell = { ...bead, i }; s.job.set = s.job.set ? 0 : 1; s.job.placed = []; s.step = 'drop'; }
+        else { s.job.fell = { ...bead, i }; s.job.set = ((s.job.set || 0) + 1) % setsOf(q).length; s.job.placed = []; s.step = 'drop'; }
         return true;
       },
       good: (s, q) => 'bead-' + beadsOf(s, q).findIndex(b => b.rest === q.targets[s.step === 'drop' ? 0 : 1])
     },
-    // L24 yeni durum: başka bir sıvı, silindirde okunacak hacim, yardım yok. Her cisme bir kez yer seçilir, sonuç sonunda görünür.
+    // L24 yeni durum: başka bir sıvı, silindirde okunacak hacim, yardım yok. Çocuk cismi sıvıda duracağı yere koyup bırakır;
+    // her bırakıştan sonra ne olduğu ve nedeni görülür, sonra sıradaki cisim gelir.
     site: {
       seq: ['s0', 's1', 's2', 'observe'],
-      actions: () => [...flags],
+      actions: s => s.job.shown ? ['next'] : [...flags, ...(s.flag ? ['let'] : [])],
       apply(s, q, k, ctx) {
-        if (!k.startsWith('flag-')) return false;
-        const a = k.slice(5), n = Number(s.step[1]), o = q.objects[n];
+        const n = Number(s.step[1]), o = q.objects[n];
+        if (k.startsWith('flag-') && !s.job.shown) { s.flag = k.slice(5); return true; }
+        if (k === 'next' && s.job.shown) { s.job.shown = false; s.flag = null; ctx.advance(); return true; }
+        if (k !== 'let' || !s.flag || s.job.shown) return false;
+        const a = s.flag;
         const code = a === o.result ? null : a === place(o.m, o.v) ? 'E_SITE_WATER' : a === inLiquid({ m: o.m, v: o.after }, q.liquid) ? 'E_SITE_LAST' : 'E_SITE';
         s.job.given = [...(s.job.given || []), a];
+        s.job.shown = true;
         ctx.check(s.step, o.name + ' ' + a, code);
-        s.err = null;
-        ctx.advance();
         return true;
       },
-      good: (s, q) => 'flag-' + q.objects[Number(s.step[1])].result
+      good: (s, q) => { const r = q.objects[Number(s.step[1])].result; return s.job.shown ? 'next' : s.flag === r ? 'let' : 'flag-' + r; }
     },
     // MEB masası: soru görseli yalnız sınıf girişiyle açılır; açılamazsa soru sayılmadan geçilir.
     meb: {
@@ -236,5 +241,5 @@
   const own = {};
   for (const [code, step] of Object.entries(repairs)) own[code] = { tvessel: 'L12', twater: 'L12', tdip: 'L12', tpush: 'L12', tread: 'L12', arow: 'L13', acell: 'L13', afix: 'L13',
     build: 'L14', fill: 'L15', erank: 'L15', edouble: 'L15', eplace: 'L15', atest: 'L13', s0: 'L24', bath: 'L16', third: 'L16', drop: 'L17', drop2: 'L17', meb: 'L23' }[step];
-  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, fits };
+  window.SINK_JOBS = { JOBS, repairs, own, total, fills, inLiquid, place, piece, doubled, slotOf, beadsOf, setsOf, fits };
 })();

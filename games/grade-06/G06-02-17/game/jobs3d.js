@@ -170,7 +170,7 @@ export function createJobs3d(h) {
       else {
         level = .78;
         const go = q.cell === 'place' ? q.result : said > q.d ? 'float' : said < q.d ? 'sink' : 'stay';
-        y = tested ? seat[go] : H + .35; mark = seat[q.cell === 'place' ? said : 'stay'];
+        y = tested && !(q.cell === 'place' && !done) ? seat[go] : H + .35; mark = seat[q.cell === 'place' ? said : 'stay'];
       }
       st.liquid.material = q.cell === 'd' ? st.juice : st.water;
       st.can.userData.level(level);

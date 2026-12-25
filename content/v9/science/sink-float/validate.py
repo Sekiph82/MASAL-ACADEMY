@@ -67,6 +67,10 @@ def check_tool(q):
     alt = q["alt"]  # yedek cisim aynı düzeneğe sığar ve ölçülebilir
     assert alt["width"] <= q["vessels"][q["vessel"]]["width"] and alt["v"] <= q["max"] and alt["v"] < q["cover"] + q["max"], q["id"]
     assert alt["result"] == place(Fraction(alt["m"], alt["v"])), q["id"]
+    for x in q["more"]:  # sıradaki yedekler de aynı düzenekle ölçülür
+        assert x["width"] <= q["vessels"][q["vessel"]]["width"] and x["v"] <= q["max"] and x["v"] < q["cover"] + q["max"], q["id"]
+        assert x["result"] == place(Fraction(x["m"], x["v"])), q["id"]
+    assert len({x["result"] for x in [q, q["alt"], *q["more"]]}) > 1, q["id"]
     good = [i for i, w in enumerate(q["waters"]) if q["cover"] <= w <= cap - q["max"]]
     assert good == [q["water"]] and q["result"] == place(Fraction(q["m"], q["v"])), q["id"]
 
@@ -117,6 +121,9 @@ def check_drop(q):
     assert rests == [b["rest"] for b in q["beads"]] and sorted(rests) == [0, 1, 2, 3], q["id"]
     second = [sum(x < Fraction(b["m"], b["v"]) for x in liquids) for b in q["beads2"]]
     assert second == [b["rest"] for b in q["beads2"]] and sorted(second) == [0, 1, 2, 3], q["id"]
+    for beads in q["more"]:
+        got = [sum(x < Fraction(b["m"], b["v"]) for x in liquids) for b in beads]
+        assert got == [b["rest"] for b in beads] and sorted(got) == [0, 1, 2, 3], q["id"]
     assert len(set(q["targets"])) == 2 and set(q["targets"]) <= {0, 1, 2, 3}, q["id"]
 
 
@@ -139,7 +146,7 @@ def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 110
+    assert len({q["id"] for q in tasks}) == len(tasks) == 114
     pools = {}
     for q in tasks:
         if q["kind"] in NEW:

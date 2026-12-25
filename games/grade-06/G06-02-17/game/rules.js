@@ -87,7 +87,7 @@
     Object.assign(s, { step: (WAYS[s.way] || SEQ[q.kind])[0], input: '', top: null, unit: null, flag: null, why: null, claim: null, card: null,
       blocks: [], hull: 0, lamp: false, trial: null, sunk: false, err: null, dirty: false, help: false, misses: 0, vIn: null, dIn: null, say: [], gap: null,
       hint: q.phase === 'model' ? 3 : q.phase === 'guided' ? 1 : 0, port: false,
-      job: {}, mark: null, sel: null, placed: [null, null, null], slots: [null, null, null], rest: null, sample: null, usedHint: false, gone: null });
+      job: {}, quiz: null, mark: null, sel: null, placed: [null, null, null], slots: [null, null, null], rest: null, sample: null, usedHint: false, gone: null });
     s.seen = s.seen || {};
     s.seen[q.id] = (s.seen[q.id] || 0) + 1;
   }
@@ -117,6 +117,8 @@
   }
   // Hatadan onarıma: takılınan en erken adım birlikte yeniden yapılır, sonra aynı bölüm öbür örneklerle ölçülür.
   const mendStep = s => s.port && measured(s) && !s.mastery[level(s).id] ? MEND_ORDER.find(k => (s.slips || []).includes(k)) : undefined;
+  // Sınavda iki bağımsız doğru çıkmadıysa devamdan önce takılınan adım bir kez birlikte yapılır (rastgele dokunuşla geçilmez, ceza da yoktur).
+  const mustMend = s => exam(s) && !!mendStep(s) && !s.mended?.[level(s).id];
   function mend(s) {
     const back = s.li, step = mendStep(s);
     s.li = at(byId[MEND].levelId); s.level = LEVELS[s.li].id; s.ti = 0; s.queue = [MEND]; s.spare = []; s.levelRecords = [];
@@ -152,12 +154,13 @@
   const CARDS = ['card-less', 'card-same', 'card-more', 'card-mass', 'card-size'];
   function actions(s) {
     if (s.done) return [];
+    if (s.quiz) return [...[...pad, ...(s.input ? ['check'] : [])].map(id => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
     const add = list => s.blocks.length < 8 ? list.map(b => 'add-' + b) : [];
     let ids;
     const q0 = task(s);
     // Yeni bölümlerde yıldız alınmadan "devam" yoktur: yeni görevlerle yine denenir (harita her zaman açıktır).
     if (s.port && level(s).fresh) ids = [...(s.passed[level(s).id] || level(s).kind === 'meb' ? ['sail'] : []), 'again'];
-    else if (s.port) ids = ['sail', ...(mendStep(s) ? ['mend'] : []), ...(level(s).measured && !s.mastery[level(s).id] ? ['again'] : [])];
+    else if (s.port) ids = [...(mustMend(s) ? [] : ['sail']), ...(mendStep(s) ? ['mend'] : []), ...(level(s).measured && !s.mastery[level(s).id] ? ['again'] : [])];
     else if (JOBS[q0.kind] && s.step !== 'observe') ids = JOBS[q0.kind].actions(s, q0);
     else ids = {
       pick: () => ['pick'], weigh: () => ['weigh'], immerse: () => ['immerse'], freeze: () => ['freeze'],
@@ -208,7 +211,7 @@
   }
   function finishTask(s, skipped) {
     const q = task(s), l = level(s);
-    if (s.mend != null) { start(s, s.mend); return; }
+    if (s.mend != null) { s.mended = { ...s.mended, [LEVELS[s.mend].id]: true }; start(s, s.mend); return; }
     const independent = l.measured && !s.dirty && !s.hint;
     if (!skipped) {
     const record = { id: q.id, level: l.id, clean: !s.dirty, independent, claim: s.claim && s.claim.flag === q.result, hinted: s.usedHint };
@@ -227,6 +230,34 @@
     if (starred) s.passed[l.id] = true;
     s.port = true; s.err = null; s.help = false;
   }
+  // Seçmeli bir işte yanılınca, yeniden seçmeden önce ilgili sayı bulunup yazılır. Ceza değil: nedeni sayıyla görür;
+  // rastgele dokunuş da bir bölümü bitiremez, tekrar tekrar gelerek yıldız da toplayamaz.
+  function quizOf(s, q, step, k) {
+    const of = (o, name) => ({ name: name || o.name, m: o.m, v: o.v });
+    const [, arg] = k.split('-'), n = Number(arg);
+    switch (step) {
+      case 'saw': return q.sample ? of(q.sample, q.sample.name || q.name) : { name: q.name, m: q.barM, v: q.barV };
+      case 'float': return { name: q.name, m: q.answer * q.barM / 10, v: q.answer * q.sliceV };
+      case 'sort': return of(q.parcels[s.gone[0]], 'paket ' + (s.gone[0] + 1));
+      case 'layer': return of(q.liquids[s.gone[0]]);
+      case 'bead': return of(q.bead);
+      case 'proof': return of(q.samples[n], q.samples[n].letter + ' parçası');
+      case 'predict': return of(q.samples[s.sample], q.samples[s.sample].letter + ' parçası');
+      case 'drop': case 'drop2': return of(s.job.fell);
+      case 'bath': return of(s.err === 'E_BATH_FIRST' ? q.a : q.b);
+      case 'third': return of(q.c);
+      case 'atest': return q.cell === 'place' ? { name: q.rows[q.row].name, m: q.m, v: q.v } : null;
+      case 's0': case 's1': case 's2': return { ...of(q.objects[Number(step[1])]), advance: true };
+      case 'shape': return { name: q.name, mass: boatMass(s) };
+      default: return null;
+    }
+  }
+  function ask(s, q, step, k) {
+    const x = s.err && level(s).fresh ? quizOf(s, q, step, k) : step === 'shape' && s.err ? quizOf(s, q, step, k) : null;
+    if (!x) return;
+    s.quiz = { ...x, code: s.err, goal: fmt(x.mass ?? x.m / x.v) };
+    s.input = '';
+  }
   function apply(s, a) {
     const k = a.id;
     s.events = [];
@@ -239,13 +270,30 @@
     if (k === 'again') { start(s, s.li); return; }
     if (k === 'mend') { mend(s); return; }
     const q = task(s);
+    if (s.quiz) {
+      s.err = null;
+      if (k.startsWith('key-')) {
+        const ch = k.slice(4);
+        if (ch === 'del') s.input = s.input.slice(0, -1);
+        else if (s.input.length < 6 && !(ch === ',' && s.input.includes(','))) s.input += ch;
+      } else if (k === 'check') {
+        const right = Math.abs(num(s.input) - num(s.quiz.goal)) < .006;
+        s.input = '';
+        if (!right) { s.err = 'E_QUIZ'; return; }
+        const on = s.quiz.advance;
+        s.quiz = null;
+        if (on) { s.job.shown = false; s.flag = null; advance(s); }
+      }
+      return;
+    }
     if (k === 'hint') {
       s.help = true; s.usedHint = true; s.err = null; s.hint = measured(s) ? 1 : Math.min(level(s).fresh ? maxHint(s) : 3, s.hint + 1);
       event(s, 'hint_used', { taskId: q.id, hintLevel: s.hint }); return;
     }
     s.err = null;
-    if (JOBS[q.kind] && s.step !== 'observe' && JOBS[q.kind].apply(s, q, k, context(s, q))) return;
-    if (level(s).fresh && workshop(s, k)) return;
+    const step = s.step;
+    if (JOBS[q.kind] && step !== 'observe' && JOBS[q.kind].apply(s, q, k, context(s, q))) { ask(s, q, step, k); return; }
+    if (level(s).fresh && workshop(s, k)) { ask(s, q, step, k); return; }
     if (k.startsWith('cup-')) {
       s.job.cup = s.job.cup || [];
       if (k === 'cup-back') s.job.cup.pop(); else s.job.cup.push(Number(k.slice(4)));
@@ -320,8 +368,9 @@
       const m = boatMass(s), v = HULLS[s.hull];
       s.trial = position(m, v);
       s.tests = (s.tests || []).concat({ m, v, r: s.trial }).slice(-3);
-      if (!check(s, s.lamp ? 'boat-load' : 'boat', m + ' g / ' + v + ' cm³', m < v ? null : 'E_SHAPE')) return;
-      if (!s.lamp) s.lamp = true; else advance(s);
+      if (!check(s, s.lamp ? 'boat-load' : 'boat', m + ' g / ' + v + ' cm³', m < v ? null : 'E_SHAPE')) { ask(s, q, 'shape', k); return; }
+      // lambalı denemeden önce yeni toplam kütleyi çocuk hesaplar
+      if (!s.lamp) { s.lamp = true; s.quiz = { name: q.name, mass: boatMass(s), code: null, goal: fmt(boatMass(s)) }; s.input = ''; } else advance(s);
       return;
     }
     if (k === 'whatif') { s.sunk = true; return; }
@@ -422,10 +471,11 @@
   // Geçerli bütün doğru eylemler. İddia adımında yanlış yoktur, her bayrak ve kart geçerlidir.
   function goods(s) {
     if (s.done) return [];
-    if (s.port) return [level(s).fresh && !s.passed[level(s).id] && level(s).kind !== 'meb' ? 'again' : 'sail'];
+    if (s.port) return [level(s).fresh && !s.passed[level(s).id] && level(s).kind !== 'meb' ? 'again' : mustMend(s) ? 'mend' : 'sail'];
     const q = task(s);
     const typed = goal => s.input === goal ? 'check' : goal.startsWith(s.input) ? 'key-' + goal[s.input.length] : 'key-del';
     const fill = (left, list) => left < 0 ? 'back' : 'add-' + list.find(b => b <= left);
+    if (s.quiz) return [typed(s.quiz.goal)];
     if (JOBS[q.kind] && s.step !== 'observe') return [JOBS[q.kind].good(s, q)];
     switch (s.step) {
       case 'claim': return !s.flag ? FLAGS : ['why-stuff', 'why-mass', 'why-size'];
@@ -467,7 +517,7 @@
     return Math.min(.99, (ORDER.indexOf(LEVELS[s.mend ?? s.li].id) + Math.min(s.mend == null ? 1 : 0, (s.ti + inTask) / s.queue.length)) / ORDER.length);
   }
   window.GAME_RULES = { LEVELS, ERROR_TO_LEVEL, SEQ, WAYS, seqOf, maxHint, LOAD, CUP, HULLS, BLOCKS, SAND, repairs, task, fmt, density, position, rightCard, asksUnit, sandMass, boatMass, sum,
-    mendStep, init, actions, apply, level, solve, progress, measured, exam, ORDER, unseen, migrate, meets,
+    mendStep, mustMend, init, actions, apply, level, solve, progress, measured, exam, ORDER, unseen, migrate, meets,
     step: s => ({ kind: s.port ? 'port' : s.step }),
     phase: s => level(s).id,
     stage: s => level(s).phase,
@@ -475,7 +525,7 @@
     status: s => s.done ? 'won' : 'playing',
     goodActions: s => new Set(goods(s)),
     tags(s, a) {
-      if (a.idle || s.port || s.step === 'claim' || ['hint', 'back', 'key-del', 'pinch', 'skip'].includes(a.id) || /^(add|cup|mark|parcel|liq|slot|fill|drain|bath|item|rank)-/.test(a.id)) return [];
+      if (a.idle || s.port || s.quiz || s.step === 'claim' || ['hint', 'back', 'key-del', 'pinch', 'skip'].includes(a.id) || /^(add|cup|mark|parcel|liq|slot|fill|drain|bath|item|rank)-/.test(a.id)) return [];
       const key = ['pick', 'weigh', 'immerse', 'read', 'freeze'].includes(s.step) ? 1 : s.step === 'density' ? 2 : 3;
       const probe = JSON.parse(JSON.stringify(s)); apply(probe, a);
       const answer = probe.events.find(e => e.type === 'attempt');

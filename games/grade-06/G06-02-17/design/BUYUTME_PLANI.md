@@ -91,7 +91,7 @@ Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10
 
 | | Özgün görev |
 |---|---:|
-| Şimdi (L01–L17) | 106 |
+| Şimdi (L01–L17, L24) | 114 |
 | L01–L11 hedefe tamamlanınca (32 eksik) | 138 |
 | L18–L22 (31) | 169 |
 | **Toplam hedef** | **165** |
@@ -110,3 +110,30 @@ L12–L17 ve MEB masası bağımsız incelemeye verilir. Sonra L18–L22 ve L01�
 ## Dördüncü tur (25.12.2026, ikinci inceleme)
 
 Özgün görev 106 → 110 (L24). L01–L06’da oku-yaz-böl zinciri yalnız sonucun istediği görevlerde kaldı: yarım kütük (yalnız iddia), silgi/elma/kapsül (aynı hacimde su koyup kıyaslama), zeytinyağı (doğrudan gerekçe ve yöntem cümlesi), duba (ağırlık ekleme), L ve N cismi (okuma ve karar). L13’te yazılan değer silindirde/tankta denenir. L15’te çocuk ikinci ölçüyü döker ve kabı rafa koyar. L12, L15 ve L17’de yanlış denemeden sonra yeni veri gelir.
+
+## Beşinci tur (26.12.2026, üçüncü inceleme: 80/100)
+
+Özgün görev 110 → 114 (L24 dört → sekiz durum).
+
+- L13 “yer” kutusunda tutmayan deneme cismin gerçek yerini göstermez; 1 cm³’ü yazdırılır.
+- L24’te cisim kavanozda duracağı yere dokunularak ya da sürüklenerek konur ve bırakılır; her bırakıştan sonra sonuç ve neden görülür.
+- Seçmeli işlerde (kes, kasaya koy, kuleye dök, parça seç, sıvı seç, boncuk bırak, kavanoza koy, tekne denemesi) yanılınca yeniden seçmeden önce ilgili sayı yazılır. Yanlış sayı cezasızdır.
+- L06’da ustalık çıkmazsa devamdan önce takılınan adım bir kez birlikte yapılır.
+- L12 her görevde dört cisim, L17 her kavanozda dört boncuk takımı arasında döner.
+- L02/L04 gerekçe adımında cisim ve aynı hacimdeki su terazinin kefelerinde durur.
+- WebGL yoksa tezgâh bölümleri `draw2d.js` ile çizilir.
+
+Açık kalan: L23 MEB soruları dört seçeneklidir; rastgele seçimle ve yeterince tekrar gelişle yıldız hâlâ mümkündür.
+
+## L18–L22 planı (onay bekliyor, yapılmadı): 51 özgün görev, 114 → 165
+
+| Seviye | Kazanılan | Çocuğun işi | Var olanlardan farkı | Görev |
+|---|---|---|---|---:|
+| L18 Sızdırmaz kutu | Ortalama yoğunluk = toplam kütle ÷ dış hacim | Kutuya ağırlık ve boş hazne takıp çıkarır; kutu istenen yerde (yüzey, orta, dip) dursun | L02’de yalnız kütle eklenir; burada kütle ve hacim birlikte değişir | 11 |
+| L19 Karışık kova | Karışım yoğunluk farkıyla ayrılır | Sıvıların döküm sırasını kurar, her sıvıda yüzenleri kepçeyle alır; kova boşalınca her kapta tek tür kalmalı | L16’da tek sıvı ve iki cisim; burada çok adımlı ayırma planı | 10 |
+| L20 Ölçü iskelesi | Aynı maddede kütle hacimle orantılı; su çizgisi 1 g = 1 cm³ | Ölçtüğü parçaları kütle–hacim tahtasına iğneler, ipi gerer, yeni parçanın yerini ipten bulur | Tahtada nokta koyma ve doğru çizme başka bölümde yok | 10 |
+| L21 Kes, ez, birleştir | Şekil ve parça boyu yoğunluğu değiştirmez; oyuk açmak ortalamayı değiştirir | İşlemden önce terazide ve silindirde ne okunacağını ayarlar, sonra işlem yapılır | L08 kütleyi buldurur; burada iki okuma birden önceden kurulur | 10 |
+| L22 Adil deney | Tek değişkenli karşılaştırma | Raftan iki cismi deney tezgâhına sürükler (yalnız bir özellik farklı olmalı), bırakır, sonucu deftere bağlar | L11’de iddiayı çürüten tek parça seçilir; burada deney kurulur | 10 |
+
+L20 grafik okuma 6. sınıf çıktısını aşabilir; başlamadan önce resmî programdan doğrulanacak, aşıyorsa “zenginleştirme” diye ayrılacak.
+

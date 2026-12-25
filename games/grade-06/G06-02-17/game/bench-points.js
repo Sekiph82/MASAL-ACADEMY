@@ -1,7 +1,7 @@
 // L08–L11 tezgâhında nesnelerin ve onların düğmelerinin yeri. İlk üç sayı 3B nokta, son ikisi WebGL yoksa ekrandaki oran.
 (() => {
   const P = {};
-  for (let n = 1; n < 10; n++) P['mark' + n] = [-4 + n * .42, 1.82, 0, .06 + n * .095, .38];
+  for (let n = 1; n < 10; n++) P['mark' + n] = [-4 + n * .42, 1.82, 0, .05 + n * .09, .38];
   for (let i = 0; i < 3; i++) {
     P['parcel' + i] = [-3.3 + i * 1.4, .86, 1.02, .2 + i * .25, .72];
     P['cup' + i] = [-3.6 + i * 1.12, .76, 1.05, .2 + i * .2, .74];

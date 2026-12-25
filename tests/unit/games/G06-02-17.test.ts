@@ -32,6 +32,7 @@ const open = (i: number, seed = 1) => { const s = R.init(seed); R.jumpTo(s, i); 
 /** Tezgâh bölümünde istenen görevi öne alır. */
 const bench = (taskId: string, seed = 1) => { const s = open(R.LEVELS.findIndex((l: any) => l.id === byId[taskId].levelId), seed); s.queue[0] = taskId; return s; };
 const good = (s: any) => [...R.goodActions(s)][0] as string;
+const answer = (s: any) => { expect(s.quiz).toBeTruthy(); while (s.quiz) doSteps(s, [good(s)]); return s; };
 function until(s: any, step: string) { while (s.step !== step) doSteps(s, [good(s)]); return s; }
 function finishLevel(s: any) { const out: any[] = []; while (!s.port) { doSteps(s, [[...R.goodActions(s)][0] as string]); out.push(...s.events); } return out; }
 
@@ -163,7 +164,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(s.records.some((r: any) => r.clean === false)).toBe(true);
     });
   }
-  it('yeni durum: yardım yoktur, yanlış yer sonuç gösterilmeden kaydedilir, suyla ya da son okumayla kıyas ayrı tanınır', () => {
+  it('yeni durum: yardım yoktur, cisim kavanoza konup bırakılır, her ıskanın nedeni söylenir, suyla ya da son okumayla kıyas ayrı tanınır', () => {
     for (const code of ['E_SITE_WATER', 'E_SITE_LAST', 'E_SITE']) {
       const [taskId, step] = probes[code], q = byId[taskId], n = Number(step[1]), o = q.objects[n];
       const s = until(bench(taskId), step);
@@ -173,7 +174,9 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(R.actions(s).map((a: any) => a.id)).not.toContain('hint');
       if (!pick || pick === o.result) continue; // bu cisimde o yanılgı ayırt edilemez
       doSteps(s, ['flag-' + pick]);
-      expect(s.err).toBeNull();
+      expect(s.events).toEqual([]); // yalnız yere koymak cevap sayılmaz
+      doSteps(s, ['let']);
+      expect(s.err).toBe(code);
       expect(s.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(code);
       expect(manifest.levels.find((l: any) => l.levelId === L(24)).errorCodes).toContain(code);
       expect((tr[code] as string).length).toBeGreaterThan(40);
@@ -183,7 +186,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     const seen = new Set<string>();
     for (const q of tasks.filter((x: any) => x.kind === 'site')) q.objects.forEach((o: any, n: number) => {
       for (const f of ['float', 'stay', 'sink']) {
-        const s = until(bench(q.id), 's' + n); doSteps(s, ['flag-' + f]);
+        const s = until(bench(q.id), 's' + n); doSteps(s, ['flag-' + f, 'let']);
         const c = s.events.find((e: any) => e.type === 'attempt').payload.errorCode; if (c) seen.add(c);
       }
     });
@@ -191,13 +194,14 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
   });
   it('yanlış denemeden sonra veri yenilenir: L12 başka cisim, L15 başka kap, L17 başka boncuk takımı; ceza yoktur', () => {
     const tool = until(bench('AR-01'), 'tpush'); doSteps(tool, ['push-rod']);
-    expect(tool.job.alt).toBe(true); expect(tool.step).toBe('tpush'); doSteps(tool, R.solve(tool)); expect(tool.done).toBe(true);
+    expect(tool.job.alt).toBe(1); expect(tool.step).toBe('tpush'); doSteps(tool, R.solve(tool)); expect(tool.done).toBe(true);
     const eq = until(bench('EH-01'), 'eplace'); doSteps(eq, ['gap-0']);
     expect([eq.step, eq.job.tries]).toEqual(['edouble', 1]); doSteps(eq, ['more']);
     expect(() => doSteps(eq, [good(eq)])).not.toThrow(); expect(eq.err).toBeNull();
     const drop = until(bench('KS-01'), 'drop'), q = byId['KS-01'];
     doSteps(drop, ['bead-' + q.beads.findIndex((b: any) => b.rest !== q.targets[0])]);
     expect(drop.job.set).toBe(1); expect(drop.job.placed).toEqual([]);
+    answer(drop); // düşen boncuğun 1 cm³’ü yazılır, sonra yeni takımla denenir
     expect(good(drop)).toBe('bead-' + q.beads2.findIndex((b: any) => b.rest === q.targets[0]));
     expect(R.actions(drop).map((a: any) => a.id)).toContain('bead-0');
   });
@@ -294,8 +298,11 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
   it('taka: yük artınca gövde de büyümeli, eşitlikte su alır', () => {
     const s = reach('SF-06', 'shape');
     doSteps(s, ['press', 'launch']); expect(s.trial).toBe('stay'); expect(s.err).toBe('E_SHAPE');
+    answer(s);
     doSteps(s, ['press', 'launch']); expect(s.lamp).toBe(true); expect(s.trial).toBe('float');
+    expect(s.quiz.goal).toBe('80'); doSteps(s, ['key-6', 'key-0', 'check']); expect(s.err).toBe('E_QUIZ'); answer(s); // lambayla toplam kütle: 60 + 20
     doSteps(s, ['launch']); expect(s.trial).toBe('stay'); // 80 g / 80 cm³
+    answer(s);
     doSteps(s, ['press', 'launch']); expect(s.step).toBe('observe');
   });
   it('doğru kart uzunluğundan tanınmaz', () => {
@@ -549,5 +556,95 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     expect([...Q.goodActions(s)]).toEqual(['skip']);
     win.SINK_IMAGE_READY = () => true;
     expect(Q.actions(s).map((a: any) => a.id)).toContain('meb-A');
+  });
+  it('seçmeli işte yanılınca yeniden seçmeden önce sayı yazılır; yanlış sayı cezasızdır', () => {
+    const s = until(bench('KS-01'), 'drop'), q = byId['KS-01'];
+    const wrong = q.beads.findIndex((b: any) => b.rest !== q.targets[0]);
+    doSteps(s, ['bead-' + wrong]);
+    expect(s.quiz.m).toBe(q.beads[wrong].m);
+    expect(R.actions(s).map((a: any) => a.id).filter((x: string) => !x.startsWith('key-'))).toEqual(['listen']);
+    const slips = s.errors.length;
+    doSteps(s, ['key-9', 'key-9', 'check']);
+    expect(s.err).toBe('E_QUIZ'); expect(s.quiz).toBeTruthy(); expect(s.errors.length).toBe(slips);
+    answer(s); expect(s.step).toBe('drop'); expect(s.err).toBeNull();
+    for (const k of ['E_QUIZ', 'E_QUIZ.mass', 'a.quiz', 'a.quizMass', 'quizHead', 'quizHeadMass']) expect(tr[k], k).toBeTruthy();
+  });
+  it('yalnız dokunarak (sayı yazmadan) hiçbir bölüm yıldızla bitmez; L06, L09, L17 sona da ulaşmaz', () => {
+    let seed = 9;
+    const rnd = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    for (const n of [6, 9, 17]) {
+      let ports = 0;
+      for (let r = 0; r < 120; r++) {
+        const s = open(R.LEVELS.findIndex((l: any) => l.id === L(n)), r + 1);
+        for (let t = 0; t < 250 && !(s.port && R.actions(s).some((a: any) => a.id === 'sail')); t++) {
+          const all = R.actions(s).filter((a: any) => !/^(listen|hint|key-|check)/.test(a.id));
+          if (!all.length) break;
+          R.apply(s, all[rnd(all.length)]);
+        }
+        if (s.port && R.actions(s).some((a: any) => a.id === 'sail')) ports++;
+        expect(s.passed[L(n)]).toBeFalsy();
+      }
+      expect(ports, L(n)).toBeLessThanOrEqual(n === 6 ? 0 : 1);
+    }
+  });
+  it('sınavda ustalık çıkmazsa devamdan önce takılınan adım bir kez birlikte yapılır, sonra yol açılır', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.id === L(6)), s = open(li);
+    const miss = () => { while (!s.port) doSteps(s, [s.step === 'read' ? (s.input ? 'check' : 'key-1') : good(s)]); };
+    miss();
+    let ids = R.actions(s).map((a: any) => a.id);
+    expect(ids).toContain('mend'); expect(ids).not.toContain('sail');
+    doSteps(s, ['mend']); while (s.mend != null) doSteps(s, [good(s)]);
+    expect(s.li).toBe(li); miss();
+    ids = R.actions(s).map((a: any) => a.id);
+    expect(ids).toContain('sail');
+    expect(tr.mendFirst).toBeTruthy();
+  });
+  it('L24: her cisim kavanoza konur, bırakılır, sonuç ve neden görülür; sekiz durum vardır', () => {
+    const sites = tasks.filter((x: any) => x.kind === 'site');
+    expect(sites).toHaveLength(8);
+    for (const q of sites) expect(q.name).not.toMatch(/Defne/);
+    const s = until(bench('YI-01'), 's0'), o = byId['YI-01'].objects[0];
+    expect(R.actions(s).map((a: any) => a.id)).not.toContain('let');
+    doSteps(s, ['flag-' + o.result, 'let']);
+    expect(s.step).toBe('s0'); expect(s.job.shown).toBe(true);
+    expect(R.actions(s).map((a: any) => a.id)).toEqual(['next', 'listen']);
+    doSteps(s, ['next']); expect(s.step).toBe('s1'); expect(s.flag).toBeNull();
+    const nail = byId['YI-04'].objects[0];
+    expect(nail.m / nail.v).toBeGreaterThan(7.5); // demir çivi
+  });
+  it('L12 dört cisim, L17 dört boncuk takımı arasında döner', () => {
+    const tool = until(bench('AR-01'), 'tpush'), seen = new Set<string>();
+    for (let i = 0; i < 4; i++) {
+      seen.add(JSON.stringify(R.task(tool).id + tool.job.alt % 4));
+      doSteps(tool, [good(tool) === 'push-rod' ? 'push-read' : 'push-rod']);
+    }
+    expect(seen.size).toBe(4);
+    for (const q of tasks.filter((x: any) => x.kind === 'tool')) {
+      const all = [q, q.alt, ...q.more].map((x: any) => x.result);
+      expect(new Set(all).size, q.id).toBeGreaterThan(1);
+    }
+    for (const q of tasks.filter((x: any) => x.kind === 'drop')) expect(q.more, q.id).toHaveLength(2);
+  });
+  it('L13 yer kutusu: tutmayan denemede gerçek yer söylenmez, sayı istenir', () => {
+    for (const id of ['DH-03', 'DH-06']) {
+      const q = byId[id], s = until(bench(id), 'afix');
+      doSteps(s, ['flag-' + ['float', 'stay', 'sink'].find((f) => f !== q.fix), 'test']);
+      expect(s.err).toBe('E_AUDIT_FIX'); expect(s.quiz.m).toBe(q.m);
+    }
+    expect(tr['E_AUDIT_FIX.place']).not.toMatch(/yüzey|dib|asılı/);
+    expect(tr['seen-not']).not.toMatch(/yüzey|dib|asılı/);
+    expect(tr.E_EQ_FLIP).not.toMatch(/1\. sıra/);
+  });
+  it('yayın adayının (69cb54b) kayıtları aynı görev ve adımda açılır ve bitirilir', () => {
+    const saves = JSON.parse(readFileSync(join(root, 'tests/unit/games/G06-02-17.saves69.json'), 'utf8'));
+    expect(Object.keys(saves).length).toBeGreaterThan(80);
+    for (const [key, old] of Object.entries<any>(saves)) {
+      const s = R.migrate(JSON.parse(JSON.stringify(old)));
+      expect(s, key).toBeTruthy();
+      expect([s.step, s.queue[s.ti]], key).toEqual([old.step, old.queue[old.ti]]);
+      let n = 0;
+      while (!s.port && !s.done && n++ < 400) doSteps(s, [good(s)]);
+      expect(s.port || s.done, key).toBe(true);
+    }
   });
 });

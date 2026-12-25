@@ -237,6 +237,12 @@ export async function create(box, reduce, fail, act, relayout) {
   const trayBase = rim(scene, -2.63, BENCH, .66, 3.2, .05, .4, navy, .08);
   const tray = R.BLOCKS.map((g, i) => { const w = weight(scene, g); w.position.set(-3.95 + i * .66, BENCH + .06, .66); w.userData.add = g; return w; });
   const loaded = R.BLOCKS.flatMap(g => Array.from({ length: 4 }, () => { const w = weight(pans[1], g); w.visible = false; w.userData.g = g; return w; }));
+  // Cisimle aynı hacimdeki su, sağ kefedeki bardakta durur: karşılaştırma sayıdan değil kefelerden okunur.
+  const pot = group(pans[1]); pot.position.y = -.66; pot.visible = false;
+  lathe(pot, 0, 0, 0, [[0, 0], [.34, 0], [.38, .86], [.4, .88]], material(0xd8fbff, .34)).renderOrder = 7;
+  const potWater = mesh(pot, new T.CylinderGeometry(.34, .33, 1, 28), material(0x0d5fc4, 1), 0, 0, 0); potWater.renderOrder = 5;
+  const fillPot = v => { const h = .1 + v * .0048; potWater.visible = v > 0; potWater.scale.y = h; potWater.position.y = h / 2 + .01; /* en az miktar da kefe kenarının üstünde görünür */ };
+  const versusStep = s => !s.port && !s.done && ['match', 'verdict'].includes(s.step) && R.seqOf(s).includes('match') ? s.step : null;
 
   // ---------------------------------------------------------------- taşırma kabı ve dereceli silindir
   const glass = material(0xc0fafa, .24);
@@ -403,12 +409,13 @@ export async function create(box, reduce, fail, act, relayout) {
   const POSES = {
     all: S(1.05, 1.35, .1, 13.4, 7.9, .46, .14), shelf: S(-.9, 1.05, .5, 9.6, 6.6, .52, .12), tank: S(3.95, 2.3, 0, 8.3, 6.9, .24, .06), drop: S(3.88, 1.98, 0, 7.4, 5.1, .1, .05), scale: S(-2.6, 1.42, .2, 4.5, 3.9, .3, .05),
     bench: S(-.55, 1.6, .1, 6.2, 4.7, .4, .08), read: S(.72, 1.13, .6, 2.7, 2.7, .07, 0), cup: S(-.95, 1.35, .3, 3.6, 3.2, .3, .06), shape: S(-1.1, 1.05, .3, 4.4, 3.6, .55, .1),
-    tune: S(3.95, 2.25, 0, 8.3, 6.9, .22, .06), port: S(-3.4, 2.15, -15, 8.6, 8.2, .17, .14), night: S(.5, 1.3, -2.4, 16, 9.4, .3, .1)
+    tune: S(3.95, 2.25, 0, 8.3, 6.9, .22, .06), port: S(-3.4, 2.15, -15, 8.6, 8.2, .17, .14), match: S(-1.35, 1.2, .3, 6.2, 3.6, .2, .02), versus: S(-1.15, 1.55, .3, 6.3, 4, .24, .04), night: S(.5, 1.3, -2.4, 16, 9.4, .3, .1)
   };
   function poseFor(s) {
     if (s.done) return POSES.night;
     if (s.port) return portPose(built(s) + 1);
     if (R.level(s).fresh) return bench3.pose(s, R.task(s));
+    if (versusStep(s)) return versusStep(s) === 'match' ? POSES.match : POSES.versus;
     if (s.step === 'pick') return s.li === 0 && s.ti === 0 ? POSES.all : POSES.shelf;
     if (s.step === 'weigh' || s.step === 'balance') return s.step === 'weigh' ? POSES.all : POSES.scale;
     if (s.step === 'immerse') return POSES.bench;
@@ -485,6 +492,7 @@ export async function create(box, reduce, fail, act, relayout) {
           else if (step === 'weigh') goTo('claw');
           else if (step === 'balance') goTo('pan');
           else if (step === 'immerse') goTo(q.kind === 'tune' ? 'claw' : 'pan');
+          else if (versusStep(s) === 'verdict') goTo('pan');
           else if (wet) { const w = q.initial ? 'cyl' : 'jug'; if (hold !== w) goTo(w); else at = -1e6; }
           else if (step === 'density' || step === 'verdict') { if (hold !== 'claw') goTo('claw'); }
           else if (step === 'release') goTo('mid');
@@ -523,6 +531,7 @@ export async function create(box, reduce, fail, act, relayout) {
     loaded.forEach(w => w.visible = false);
     if (onScale) { const used = {}; s.blocks.forEach((g, i) => { used[g] = (used[g] || 0) + 1; const w = loaded.filter(x => x.userData.g === g)[used[g] - 1]; if (!w) return; w.visible = true; const a = i * 2.2 + .6, r = s.blocks.length === 1 ? 0 : .24; w.position.set(Math.cos(a) * r, -.66 + Math.floor(i / 5) * .18, Math.sin(a) * r); }); }
     lampOk.material.emissiveIntensity = onScale && R.sum(s.blocks) === q.m ? 1.6 : 0;
+    pot.visible = !!versusStep(s); if (pot.visible) fillPot(s.step === 'verdict' ? q.v : R.sum(s.job.cup || []));
     const work = bench3.update(s, q);
     scale.visible = cyl.visible = trayBase.visible = !work; for (const w of tray) w.visible = !work;
     for (const id of ORDER) if (id !== 'ice') items[id].visible = !work;
@@ -621,11 +630,13 @@ export async function create(box, reduce, fail, act, relayout) {
     fish.forEach(f => { const { y, dir, i } = f.userData, a = t * (.5 + i * .13) + i * 2, squeezed = state.sunk && !state.done && !state.port; f.position.x = CX + 1.15 * Math.sin(a); f.rotation.y = Math.cos(a) * dir < 0 ? (dir > 0 ? PI : 0) : (dir > 0 ? 0 : PI); f.position.y = squeezed ? 2.42 + .05 * Math.sin(t * 5 + i) : y + .05 * Math.sin(t * 1.4 + i); f.rotation.y = Math.cos(a) < 0 ? PI : 0; });
     // terazi: kol, kütle farkıyla orantılı eğilir
     const loadedNow = q.kind === 'full' && hold === 'pan' && !state.port && !state.done;
-    const diff = loadedNow ? clamp((R.sum(state.blocks) - q.m) / 26, -1, 1) : ['read', 'density'].includes(state.step) && q.kind === 'full' && !state.port ? clamp(R.sum(state.blocks) / 26, -1, 1) : 0;
+    // Kap doldurulurken kol kilitlidir (deneyerek dengeleme olmaz); kanıt adımında serbest kalır.
+    const pair = versusStep(state), gap = pair === 'verdict' ? q.v - q.m : 0;
+    const diff = pair ? Math.sign(gap) * Math.min(1, Math.max(.5, Math.abs(gap) / 50)) * (gap ? 1 : 0) : loadedNow ? clamp((R.sum(state.blocks) - q.m) / 26, -1, 1) : ['read', 'density'].includes(state.step) && q.kind === 'full' && !state.port ? clamp(R.sum(state.blocks) / 26, -1, 1) : 0;
     const goalTilt = -diff * .2; // sağ ağırsa sağ kol iner
     if (still) { tilt = goalTilt; tiltV = 0; } else { tiltV += ((goalTilt - tilt) * 42 - tiltV * 4.4) * dt; tilt += tiltV * dt; }
     beam.rotation.z = tilt; pans.forEach(p => p.rotation.z = -tilt); scale.updateMatrixWorld(true);
-    const clear = want === POSES.read; if (!bench3.on) for (const id of ['apple', 'clay']) items[id].visible = active === items[id] || !clear; // silindirin önü açık kalsın
+    const clear = want === POSES.read || want === POSES.match; if (!bench3.on) for (const id of ['apple', 'clay']) items[id].visible = active === items[id] || !clear; // silindirin önü açık kalsın
     bench3.tick(now, dt);
     // etkin cisim
     if (active) {
