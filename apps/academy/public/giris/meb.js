@@ -33,7 +33,7 @@ export async function mebSection(game, ls) {
   /** Cevap düğmeleri: ilk cevap kaydedilir; yanlışta bir deneme daha, sonra doğru harf. */
   const answers = (id, answer, lid) => {
     const res = h('p', { 'aria-live': 'polite' }, ''), back = h('p', { hidden: true });
-    const row = h('div', { class: 'row' }), lv = level(lid);
+    const row = h('div', { class: 'row', style: { marginTop: '.9cqw' } }), lv = level(lid);
     let wrong = 0;
     const showBack = () => {
       if (!lv) return;

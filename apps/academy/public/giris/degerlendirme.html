@@ -105,7 +105,9 @@ if (!A.length) {
         h('td', {}, err.length ? err.join(', ') : '—'), h('td', {}, (a.outcomeIds || []).map((o) => c.outcome(o).code || o).join(', ') || 'önkoşul'));
     })))));
 }
-body.append(await (await import('./meb.js')).mebSection(g, levelState(c.st.saves[g.id])));
+const meb = await (await import('./meb.js')).mebSection(g, levelState(c.st.saves[g.id])); body.append(meb);
+// MEB soruları sayfanın altındadır; üstteki düğme oraya götürür.
+if (meb.querySelector?.('button')) head.append(h('button', { class: 'btn blue', type: 'button', onclick: () => meb.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, '🏛️ MEB soruları'));
 body.append(h('p', { class: 'muted', style: { marginTop: '1cqw' } }, 'Oyundaki sorular ERA Academy\'nin özgün sorularıdır; MEB soruları yukarıda ayrıca, kaynağıyla gösterilir. Toplam puan tek başına değerlendirme değildir: her soru, kazanımı ve hatanın nedeniyle birlikte gösterilir.'));
 </script>
 </body>
