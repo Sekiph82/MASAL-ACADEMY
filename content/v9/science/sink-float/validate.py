@@ -8,7 +8,7 @@ LEVELS = {
     "L01": ("full", "same"), "L02": ("tune", "full"), "L03": ("ice",),
     "L04": ("full",), "L05": ("sheet",), "L06": ("exam",), "L07": ("taka",),
     "L08": ("cut",), "L09": ("sort",), "L10": ("layer",), "L11": ("proof",),
-    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("drop",),
+    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("drop",), "L24": ("site",),
 }
 # Yaklaşık yoğunluk aralıkları (g/cm³). Kaynak ve sınırlar SPEC.md §4.
 REAL = {"log": (.35, .7), "logS": (.35, .7), "marble": (2.4, 2.6), "eraser": (1.1, 1.6),
@@ -64,6 +64,9 @@ def check_tool(q):
     assert q["vessels"][q["vessel"]]["cover"] == q["cover"], q["id"]
     assert fits == [q["vessel"]] and q["v"] <= q["max"] and q["v"] < q["cover"] + q["max"], q["id"]
     cap = q["vessels"][q["vessel"]]["cap"]
+    alt = q["alt"]  # yedek cisim aynı düzeneğe sığar ve ölçülebilir
+    assert alt["width"] <= q["vessels"][q["vessel"]]["width"] and alt["v"] <= q["max"] and alt["v"] < q["cover"] + q["max"], q["id"]
+    assert alt["result"] == place(Fraction(alt["m"], alt["v"])), q["id"]
     good = [i for i, w in enumerate(q["waters"]) if q["cover"] <= w <= cap - q["max"]]
     assert good == [q["water"]] and q["result"] == place(Fraction(q["m"], q["v"])), q["id"]
 
@@ -112,18 +115,31 @@ def check_drop(q):
     assert liquids == sorted(liquids) and len(set(liquids)) == 3, q["id"]
     rests = [sum(x < Fraction(b["m"], b["v"]) for x in liquids) for b in q["beads"]]
     assert rests == [b["rest"] for b in q["beads"]] and sorted(rests) == [0, 1, 2, 3], q["id"]
+    second = [sum(x < Fraction(b["m"], b["v"]) for x in liquids) for b in q["beads2"]]
+    assert second == [b["rest"] for b in q["beads2"]] and sorted(second) == [0, 1, 2, 3], q["id"]
     assert len(set(q["targets"])) == 2 and set(q["targets"]) <= {0, 1, 2, 3}, q["id"]
 
 
+def check_site(q):
+    liquid = Fraction(q["liquid"]["m"], q["liquid"]["v"])
+    for o in q["objects"]:
+        assert o["v"] == o["after"] - o["before"] > 0, q["id"]
+        d = Fraction(o["m"], o["v"])
+        assert o["result"] == ("float" if d < liquid else "sink" if d > liquid else "stay"), q["id"]
+    # Suyla kıyaslayan ya da son okumayı hacim sanan öğrenci en az bir cisimde yanılır.
+    assert any(o["result"] != place(Fraction(o["m"], o["v"])) for o in q["objects"]), q["id"]
+    assert any(o["result"] != place(Fraction(o["m"], o["after"]) / liquid) for o in q["objects"]), q["id"]
+
+
 NEW = {"cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof,
-       "tool": check_tool, "audit": check_audit, "crane": check_crane, "equal": check_equal, "bath": check_bath, "drop": check_drop}
+       "tool": check_tool, "audit": check_audit, "crane": check_crane, "equal": check_equal, "bath": check_bath, "drop": check_drop, "site": check_site}
 
 
 def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 106
+    assert len({q["id"] for q in tasks}) == len(tasks) == 110
     pools = {}
     for q in tasks:
         if q["kind"] in NEW:

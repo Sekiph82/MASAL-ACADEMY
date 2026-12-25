@@ -41,13 +41,14 @@ try {
     });
     const seen = new Set();
     const levels = await page.evaluate(() => window.GAME_RULES.LEVELS.length);
-    for (let li = 0; li < levels; li++) {
+    // İlk altı bölümde iş görevden göreve değişir: ikinci gelişte öbür takım da ölçülür.
+    for (const li of [...Array(levels).keys(), 0, 1, 2, 3, 4, 5]) {
       const id = await page.evaluate(i => window.GAME_RULES.LEVELS[i].id, li);
       if (process.argv.length > 2 && !process.argv.slice(2).includes(id.slice(-2))) continue;
       await page.locator('#mapOpen').click(); await page.locator('[data-level="' + id + '"]').click();
       for (let i = 0; i < 120; i++) {
         const s = await page.evaluate(() => window.__GA__.state()); if (s.port || s.done) break;
-        const key = id + ' ' + s.step;
+        const key = id + ' ' + (s.way || '') + ' ' + s.step;
         if (!seen.has(key)) {
           seen.add(key); await page.waitForTimeout(900);
           const bad = await covered();

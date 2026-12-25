@@ -33,7 +33,9 @@ function derived(q: any) {
     for (const x of [o.m, o.v, o.m / o.v]) set.add(r2(x));
     if (typeof o.initial === 'number') { set.add(o.initial); set.add(o.initial + o.v); }
   };
-  add(q); add(q.sample); add(q.a); add(q.b); add(q.c);
+  add(q); add(q.sample); add(q.a); add(q.b); add(q.c); add(q.alt); add(q.liquid);
+  if (q.way === 'load') set.add(q.v - q.m); // dubaya eklenecek ağırlık
+  for (const o of q.objects ?? []) { add(o); set.add(o.before); set.add(o.after); }
   for (const list of [q.samples, q.liquids, q.parcels, q.beads]) for (const o of list ?? []) add(o);
   if (q.rows) for (const row of q.rows) { add({ m: row.m, v: row.after - row.before }); set.add(row.before); set.add(row.after); }
   if (q.kind === 'tool') { add({ m: q.m, v: q.v }); for (const w of q.waters) { set.add(w); set.add(w + q.v); } set.add(q.max); }

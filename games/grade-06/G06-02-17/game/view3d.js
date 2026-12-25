@@ -412,7 +412,7 @@ export async function create(box, reduce, fail, act, relayout) {
     if (s.step === 'pick') return s.li === 0 && s.ti === 0 ? POSES.all : POSES.shelf;
     if (s.step === 'weigh' || s.step === 'balance') return s.step === 'weigh' ? POSES.all : POSES.scale;
     if (s.step === 'immerse') return POSES.bench;
-    if (s.step === 'read') return POSES.read;
+    if (s.step === 'read' || s.step === 'match') return POSES.read;
     if (s.step === 'density') return hold === 'cyl' || hold === 'jug' ? POSES.bench : POSES.tank;
     if (s.step === 'freeze') return POSES.cup;
     if (s.step === 'tune') return POSES.tune;
@@ -478,7 +478,7 @@ export async function create(box, reduce, fail, act, relayout) {
         active = next;
         if (active && !s.port) {
           if (!active.parent) scene.add(active);
-          const step = s.step, wet = ['read', 'density'].includes(step) && ['full', 'tune'].includes(q.kind);
+          const step = s.step, wet = ['read', 'match', 'density'].includes(step) && ['full', 'tune'].includes(q.kind);
           if (step === 'pick') { goTo('shelf'); if (fresh) active.position.copy(dest), from.copy(dest); active.scale.setScalar(1); }
           else if (step === 'freeze') goTo('cup');
           else if (step === 'claim') { if (q.kind === 'ice') active.position.set(cup.position.x, cup.position.y + .3, cup.position.z); goTo('claw', q.kind === 'ice' ? 1700 : 0); }
@@ -649,14 +649,16 @@ export async function create(box, reduce, fail, act, relayout) {
       const open = lampHang.visible ? .2 : gripping && u > .7 ? .28 - Math.min(.25, .2 * o.userData.width) : -.55; fingers.forEach(f => f.rotation.z = still ? -open * .6 : mix(f.rotation.z, -open * .6, .25));
       claw.visible = true;
       rod.visible = (hold === 'jug' || hold === 'cyl') && u > .55; if (rod.visible) rod.position.set(o.position.x, o.position.y + raw() * o.scale.y + (still ? 0 : (1 - clamp((u - .55) / .35, 0, 1)) * 1.6), o.position.z);
-      cyl.userData.plate.material.depthTest = state.step !== 'read'; cyl.userData.plate.visible = !['claim', 'verdict', 'release'].includes(state.step) || state.port;
+      cyl.userData.plate.material.depthTest = !['read', 'match'].includes(state.step); cyl.userData.plate.visible = !['claim', 'verdict', 'release'].includes(state.step) || state.port;
       // silindir ve akış
-      const after = R.SEQ[q.kind].indexOf(state.step) >= R.SEQ[q.kind].indexOf('read') && R.SEQ[q.kind].includes('read') && !state.done, seen = after || state.port;
-      const rise = state.step === 'read' ? (q.initial ? clamp((u - .6) / .4, 0, 1) : still ? 1 : clamp((now - at - 700) / 1100, 0, 1)) : seen ? 1 : 0;
-      const amount = Math.max(.01, (state.done ? 0 : q.initial) + (state.done ? 0 : q.v) * (R.SEQ[q.kind].includes('read') ? rise : 0));
-      const isTube = R.SEQ[q.kind].includes('read'); fluid.visible = skin.visible = isTube && amount > .5 && !state.done; fluid.scale.y = amount * UNIT; fluid.position.y = .12 + amount * UNIT / 2; skin.position.y = .12 + amount * UNIT;
+      // Bölmesiz yolda silindiri okuma adımı 'match'tir.
+      const way = R.seqOf(state), readStep = way.includes('match') ? 'match' : 'read';
+      const after = way.indexOf(state.step) >= way.indexOf(readStep) && way.includes(readStep) && !state.done, seen = after || state.port;
+      const rise = state.step === readStep ? (q.initial ? clamp((u - .6) / .4, 0, 1) : still ? 1 : clamp((now - at - 700) / 1100, 0, 1)) : seen ? 1 : 0;
+      const amount = Math.max(.01, (state.done ? 0 : q.initial) + (state.done ? 0 : q.v) * (way.includes(readStep) ? rise : 0));
+      const isTube = way.includes(readStep); fluid.visible = skin.visible = isTube && amount > .5 && !state.done; fluid.scale.y = amount * UNIT; fluid.position.y = .12 + amount * UNIT / 2; skin.position.y = .12 + amount * UNIT;
       start.visible = isTube && !!q.initial && !state.done; start.position.y = .12 + q.initial * UNIT;
-      stream.visible = state.step === 'read' && !q.initial && rise > 0 && rise < 1 && !still;
+      stream.visible = state.step === readStep && !q.initial && rise > 0 && rise < 1 && !still;
       // bardak donması
       const cold = q.kind !== 'ice' ? 0 : ['pick', 'freeze'].includes(state.step) ? 0 : state.step === 'claim' && !still ? clamp((now - at) / 1200, 0, 1) : 1;
       cupFill.scale.y = 1.03 * (1 + .087 * cold); cupFill.position.y = .02 + cupFill.scale.y / 2; cupMat.color.setRGB(mix(.02, .72, cold), mix(.54, .93, cold), mix(.77, 1, cold)); cupMat.opacity = mix(.72, .9, cold);

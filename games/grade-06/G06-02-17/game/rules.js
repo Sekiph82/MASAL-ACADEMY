@@ -11,16 +11,16 @@
     { id: G + 'L07', phase: 'partial' },
     // Sonradan eklenenler sona yazılır: eski kimliklerin sırası ve anlamı değişmez. Oyun sırası ORDER’dadır.
     { id: G + 'L08', phase: 'partial' }, { id: G + 'L09', phase: 'partial' }, { id: G + 'L10', phase: 'partial' }, { id: G + 'L11', phase: 'partial' },
-    ...[12, 13, 14, 15, 16, 17, 23].map(n => ({ id: G + 'L' + n, phase: 'partial' }))
+    ...[12, 13, 14, 15, 16, 17, 23, 24].map(n => ({ id: G + 'L' + n, phase: 'partial' }))
   ].map(l => {
     const pool = tasks.filter(q => q.levelId === l.id).map(q => q.id);
     const measured = ['independent', 'transfer', 'exam'].includes(l.phase);
-    const kind = byId[pool[0]].kind, fresh = ['cut', 'sort', 'layer', 'proof'].includes(kind) || !!JOBS[kind]; // 8 görevlik havuz, her gelişte 4 (MEB 5)
-    const count = measured ? 2 : kind === 'meb' ? 5 : fresh ? 4 : pool.filter(id => byId[id].set !== 2).length;
+    const kind = byId[pool[0]].kind, fresh = ['cut', 'sort', 'layer', 'proof'].includes(kind) || !!JOBS[kind]; // 8 görevlik havuz, her gelişte 4 (MEB 5, yeni durum 2)
+    const count = measured ? 2 : kind === 'meb' ? 5 : kind === 'site' ? 2 : fresh ? 4 : pool.filter(id => byId[id].set !== 2).length;
     // Yıldız için ilk seferde ve ipucusuz doğru sayısı.
     return { ...l, pool, kind, measured, fresh, count, need: measured ? 2 : Math.ceil(count * .75), n: 1 };
   });
-  const ORDER = [1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 23, 7].map(n => G + 'L' + String(n).padStart(2, '0'));
+  const ORDER = [1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 24, 23, 7].map(n => G + 'L' + String(n).padStart(2, '0'));
   const at = id => LEVELS.findIndex(l => l.id === id);
   const SEQ = {
     full: ['pick', 'claim', 'weigh', 'balance', 'immerse', 'read', 'density', 'verdict', 'release', 'observe'],
@@ -36,7 +36,16 @@
     proof: ['proof', 'predict', 'observe'],
     ...Object.fromEntries(Object.entries(JOBS).map(([k, j]) => [k, j.seq]))
   };
-  const BLOCKS = [50, 20, 10, 5, 2], SAND = [20, 10, 5], HULLS = [40, 60, 80, 100, 120];
+  // Aynı hedef, başka iş: her görevde oku-yaz-böl tekrarlanmaz. Yol görev başlarken kayda yazılır; eski kayıtlar eski sırayla biter.
+  const WAYS = {
+    short: ['pick', 'claim', 'release', 'observe'],
+    versus: ['pick', 'claim', 'weigh', 'balance', 'immerse', 'match', 'verdict', 'release', 'observe'],
+    vsheet: ['verdict', 'method', 'observe'],
+    load: ['load', 'observe'],
+    quick: ['read', 'verdict']
+  };
+  const seqOf = s => WAYS[s.way] || SEQ[task(s).kind];
+  const BLOCKS = [50, 20, 10, 5, 2], LOAD = [10, 5, 2, 1], CUP = [50, 10], SAND = [20, 10, 5], HULLS = [40, 60, 80, 100, 120];
   // Hata → tekrar kurulacak adım. Seviye eşlemesi ERROR_TO_LEVEL içindedir.
   const repairs = { E_READ: 'read', E_FINAL_READ: 'read', E_DIVIDE_ORDER: 'density', E_UNIT: 'density', E_CALC: 'density',
     E_MASS_ONLY: 'verdict', E_SIZE_ONLY: 'verdict', E_COMPARE: 'verdict', E_PREDICT: 'verdict', E_TUNE: 'tune', E_SHAPE: 'shape',
@@ -67,14 +76,15 @@
   // Birim damgası, birlikte yapılan ve kısaltılmış görevlerde kesirden kendiliğinden gelir.
   const asksUnit = s => measured(s) || /^SF-0[24]/.test(task(s).id);
   // Yeni tezgâhlarda yardım azalır: ilk iki görevde iki kademe, üçüncüde tek, dördüncüde yok.
-  const maxHint = s => JOBS[task(s).kind] && task(s).kind !== 'meb' ? [2, 2, 1, 0][Math.min(s.ti, 3)] : 2;
+  const maxHint = s => ['meb', 'site'].includes(task(s).kind) ? 0 : JOBS[task(s).kind] ? [2, 2, 1, 0][Math.min(s.ti, 3)] : 2;
   const event = (s, type, payload) => s.events.push({ type, payload: { levelId: level(s).id, ...payload } });
   const sandMass = s => task(s).shell + sum(s.blocks);
   const boatMass = s => task(s).m + (s.lamp ? task(s).lamp : 0);
 
   function begin(s) {
     const q = task(s);
-    Object.assign(s, { step: SEQ[q.kind][0], input: '', top: null, unit: null, flag: null, why: null, claim: null, card: null,
+    s.way = WAYS[q.way] ? q.way : null;
+    Object.assign(s, { step: (WAYS[s.way] || SEQ[q.kind])[0], input: '', top: null, unit: null, flag: null, why: null, claim: null, card: null,
       blocks: [], hull: 0, lamp: false, trial: null, sunk: false, err: null, dirty: false, help: false, misses: 0, vIn: null, dIn: null, say: [], gap: null,
       hint: q.phase === 'model' ? 3 : q.phase === 'guided' ? 1 : 0, port: false,
       job: {}, mark: null, sel: null, placed: [null, null, null], slots: [null, null, null], rest: null, sample: null, usedHint: false, gone: null });
@@ -159,6 +169,8 @@
       verdict: () => [...FLAGS, ...(s.flag ? CARDS : [])],
       method: () => [...(s.say.length < 3 ? ['say-0', 'say-1', 'say-2'] : ['check']), ...(s.say.length ? ['back'] : [])],
       release: () => ['release'],
+      match: () => [...((s.job.cup || []).length < 8 ? CUP.map(b => 'cup-' + b) : []), ...((s.job.cup || []).length ? ['cup-back', 'check'] : [])],
+      load: () => [...add(LOAD), ...(s.blocks.length ? ['back'] : []), 'dunk'],
       tune: () => [...add(SAND), ...(s.blocks.length ? ['back'] : []), 'dunk'],
       shape: () => [...(s.hull < HULLS.length - 1 ? ['press'] : []), ...(s.hull ? ['pinch'] : []), 'launch'],
       winter: () => [s.sunk ? 'thaw' : 'whatif'],
@@ -171,8 +183,8 @@
       proof: () => q0.samples.map((x, i) => 'sample-' + i),
       predict: () => [...FLAGS]
     }[s.step]();
-    if (!s.port && (!s.help || s.err) && !exam(s) && ['read', 'density', 'verdict', 'method', 'tune', 'shape', 'balance'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
-    if (!s.port && level(s).fresh && q0.kind !== 'meb' && s.step !== 'observe' && maxHint(s) && (s.err || !s.help || s.hint < maxHint(s))) ids.push('hint'); // iki kademeli ipucu
+    if (!s.port && (!s.help || s.err) && !exam(s) && ['read', 'density', 'verdict', 'method', 'tune', 'shape', 'balance', 'match', 'load'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
+    if (!s.port && level(s).fresh && s.step !== 'observe' && maxHint(s) && (s.err || !s.help || s.hint < maxHint(s))) ids.push('hint'); // iki kademeli ipucu
     return [...ids.map(id => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
   function check(s, stepId, response, code) {
@@ -189,7 +201,7 @@
     return false;
   }
   function advance(s) {
-    const q = task(s), seq = SEQ[q.kind];
+    const seq = seqOf(s);
     const i = seq.indexOf(s.step);
     if (i < seq.length - 1) { s.step = seq[i + 1]; s.input = ''; s.help = false; s.misses = 0; return; }
     finishTask(s);
@@ -234,6 +246,16 @@
     s.err = null;
     if (JOBS[q.kind] && s.step !== 'observe' && JOBS[q.kind].apply(s, q, k, context(s, q))) return;
     if (level(s).fresh && workshop(s, k)) return;
+    if (k.startsWith('cup-')) {
+      s.job.cup = s.job.cup || [];
+      if (k === 'cup-back') s.job.cup.pop(); else s.job.cup.push(Number(k.slice(4)));
+      return;
+    }
+    if (k === 'check' && s.step === 'match') {
+      const got = sum(s.job.cup || []);
+      if (check(s, 'match', got + ' cm³', got === q.v ? null : 'E_READ')) advance(s);
+      return;
+    }
     if (k.startsWith('key-')) {
       const ch = k.slice(4);
       if (ch === 'del') s.input = s.input.slice(0, -1);
@@ -288,9 +310,9 @@
       return;
     }
     if (k === 'dunk') {
-      const m = sandMass(s);
+      const m = s.step === 'load' ? q.m + sum(s.blocks) : sandMass(s);
       s.trial = position(m, q.v);
-      if (check(s, 'tune', m + ' g', s.trial === 'stay' ? null : 'E_TUNE')) { s.flag = 'stay'; advance(s); }
+      if (check(s, s.step, m + ' g', s.trial === 'stay' ? null : 'E_TUNE')) { s.flag = 'stay'; advance(s); }
       return;
     }
     if (k === 'press' || k === 'pinch') { s.trial = null; s.hull += k === 'press' ? 1 : -1; return; }
@@ -412,6 +434,8 @@
       case 'density': return [s.top !== 'm' ? 'top-m' : asksUnit(s) && s.unit !== 'gcm' ? 'unit-gcm' : num(s.input) === q.d ? 'check' : typed(fmt(q.d))];
       case 'verdict': return [s.flag !== q.result ? 'flag-' + q.result : 'card-' + rightCard(q)];
       case 'method': { const bad = s.say.findIndex(x => x); return [bad >= 0 ? 'back' : s.say.length < 3 ? 'say-0' : 'check']; }
+      case 'match': { const left = q.v - sum(s.job.cup || []); return [!left ? 'check' : left < 0 ? 'cup-back' : 'cup-' + CUP.find(b => b <= left)]; }
+      case 'load': { const left = q.v - q.m - sum(s.blocks); return [!left ? 'dunk' : fill(left, LOAD)]; }
       case 'tune': { const left = q.v - sandMass(s); return [left ? fill(left, SAND) : 'dunk']; }
       case 'shape': return [HULLS[s.hull] > boatMass(s) ? 'launch' : 'press'];
       case 'winter': return [s.sunk ? 'thaw' : 'whatif'];
@@ -439,10 +463,10 @@
   }
   function progress(s) {
     if (s.done) return 1;
-    const seq = SEQ[task(s).kind], inTask = s.port ? 1 : seq.indexOf(s.step) / seq.length;
+    const seq = seqOf(s), inTask = s.port ? 1 : seq.indexOf(s.step) / seq.length;
     return Math.min(.99, (ORDER.indexOf(LEVELS[s.mend ?? s.li].id) + Math.min(s.mend == null ? 1 : 0, (s.ti + inTask) / s.queue.length)) / ORDER.length);
   }
-  window.GAME_RULES = { LEVELS, ERROR_TO_LEVEL, SEQ, HULLS, BLOCKS, SAND, repairs, task, fmt, density, position, rightCard, asksUnit, sandMass, boatMass, sum,
+  window.GAME_RULES = { LEVELS, ERROR_TO_LEVEL, SEQ, WAYS, seqOf, maxHint, LOAD, CUP, HULLS, BLOCKS, SAND, repairs, task, fmt, density, position, rightCard, asksUnit, sandMass, boatMass, sum,
     mendStep, init, actions, apply, level, solve, progress, measured, exam, ORDER, unseen, migrate, meets,
     step: s => ({ kind: s.port ? 'port' : s.step }),
     phase: s => level(s).id,
@@ -451,7 +475,7 @@
     status: s => s.done ? 'won' : 'playing',
     goodActions: s => new Set(goods(s)),
     tags(s, a) {
-      if (a.idle || s.port || s.step === 'claim' || ['hint', 'back', 'key-del', 'pinch', 'skip'].includes(a.id) || /^(add|mark|parcel|liq|slot|fill|drain|bath|item|rank)-/.test(a.id)) return [];
+      if (a.idle || s.port || s.step === 'claim' || ['hint', 'back', 'key-del', 'pinch', 'skip'].includes(a.id) || /^(add|cup|mark|parcel|liq|slot|fill|drain|bath|item|rank)-/.test(a.id)) return [];
       const key = ['pick', 'weigh', 'immerse', 'read', 'freeze'].includes(s.step) ? 1 : s.step === 'density' ? 2 : 3;
       const probe = JSON.parse(JSON.stringify(s)); apply(probe, a);
       const answer = probe.events.find(e => e.type === 'attempt');

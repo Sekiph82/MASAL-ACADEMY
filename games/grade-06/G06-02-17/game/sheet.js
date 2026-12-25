@@ -46,7 +46,7 @@
       else cylinder(svg, 62, q.v, 0, q.obj === 'oil' ? 'Yağın hacmi' : 'Taşan su', null, exam, q.obj === 'oil' ? '#f2c230' : undefined);
       node(svg, 'text', { x: two ? 330 : 190, y: 17, 'text-anchor': 'end', 'font-size': 19, fill: ink }, 'cm³');
       const pool = el(row, 'div', 'pool');
-      const place = s.step === 'observe' ? q.result : s.flag;
+      const place = s.step === 'observe' ? (s.way === 'load' ? 'stay' : q.result) : s.way === 'load' ? s.trial : s.flag;
       const body = node(pool, 'svg', { viewBox: '-40 -34 80 68', class: 'body at-' + (place || 'hand') + (s.step === 'observe' ? ' moved' : '') });
       if (!place) node(body, 'path', { d: 'M0-34V-16', stroke: ink, 'stroke-width': 3 });
       shape(body);

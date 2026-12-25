@@ -70,9 +70,10 @@ L01–L03 ve L07 iki takımlıdır: ikinci gelişte aynı işin yeni cisim ve sa
 | 14 | L15 Eşit hacim | Üç silindiri eşit doldur, tart, sırala; miktarı iki katına çıkar | E_EQUAL_VOL, E_LINE, E_EQ_FLIP, E_EQ_ORDER, E_AMOUNT |
 | 15 | L16 Banyo seç | İki cismin istenen yerde duracağı sıvıyı dök; yanlış sıvıda cisimler gerçek yerine gider, boşaltıp yeniden seç | E_BATH_FIRST, E_BATH_SECOND, E_BATH_THIRD |
 | 16 | L17 Kavanoza bırak | Halkanın gösterdiği yerde kalacak boncuğu kütle ve hacimden bulup kavanoza bırak (iki halka) | E_DROP_UP, E_DROP_DOWN |
-| 17 | L23 MEB masası | Resmî sorudan 5'er tane; görsel sitede sınıf girişiyle açılır, açılmazsa soru sayılmadan geçilir | E_MEB |
+| 17 | L24 Yeni kıyı | Yardımsız yeni durum: başka sıvı, iki silindir okuması, üç cisim; yanlışlar sonuçta görülür (4 görev, gelişte 2) | E_SITE_WATER, E_SITE_LAST, E_SITE |
+| 18 | L23 MEB masası | Resmî sorudan 5'er tane; görsel sitede sınıf girişiyle açılır, açılmazsa soru sayılmadan geçilir | E_MEB |
 
-Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10, L11, L04, L05, L06, L13, L14, L15, L16, L17, L23, L07.
+Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10, L11, L04, L05, L06, L13, L14, L15, L16, L17, L24, L23, L07.
 
 ### Sonraki dilimler
 
@@ -105,3 +106,7 @@ G06-02-15 (tanecik, FB.6.5.1) ve G06-02-16 (hâl değişimi grafiği, FB.6.5.2) 
 ## Sıradaki adım
 
 L12–L17 ve MEB masası bağımsız incelemeye verilir. Sonra L18–L22 ve L01–L11 havuzlarının tamamlanması.
+
+## Dördüncü tur (25.12.2026, ikinci inceleme)
+
+Özgün görev 106 → 110 (L24). L01–L06’da oku-yaz-böl zinciri yalnız sonucun istediği görevlerde kaldı: yarım kütük (yalnız iddia), silgi/elma/kapsül (aynı hacimde su koyup kıyaslama), zeytinyağı (doğrudan gerekçe ve yöntem cümlesi), duba (ağırlık ekleme), L ve N cismi (okuma ve karar). L13’te yazılan değer silindirde/tankta denenir. L15’te çocuk ikinci ölçüyü döker ve kabı rafa koyar. L12, L15 ve L17’de yanlış denemeden sonra yeni veri gelir.

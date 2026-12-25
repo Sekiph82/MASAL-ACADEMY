@@ -1,7 +1,7 @@
 // L12–L17 ve MEB masasının ekranı. Karar jobs.js’tedir; burada yalnız panel, dünyadaki düğmeler ve Ada’nın cümlesi.
-const SHORT = ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'arow', 'acell', 'afix', 'build', 'fill', 'erank', 'bath', 'drop', 'drop2'];
+const SHORT = ['tvessel', 'twater', 'tdip', 'tpush', 'tread', 'arow', 'acell', 'afix', 'atest', 'build', 'fill', 'erank', 'bath', 'drop', 'drop2'];
 window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keypad, fmt, next, bridge, rerender, mebbox }) => {
-  const { fills, total } = window.SINK_JOBS;
+  const { fills, total, piece, doubled, beadsOf, fits } = window.SINK_JOBS;
   const chip = (s, id, txt, key, on) => { const e = spot(btn(hot, id, txt, 'chip soft' + (on ? ' picked' : '')), key); if (on !== undefined) e.setAttribute('aria-pressed', String(on)); return e; };
   const act = (id, txt, key) => spot(btn(hot, id, txt, 'chip go'), key);
   const ledgerHead = () => ['#', 'm · g', t('span') + ' · cm³', 'V', 'g/cm³', t('cell-place')];
@@ -29,14 +29,24 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
   }
 
   function dropPanel(s, q) {
+    const beads = beadsOf(s, q);
     el(work, 'p', t('ringAt', { where: t('rest-' + q.targets[s.step === 'drop' ? 0 : 1]) }), 'state');
     grid([t('liquid'), 'm · g', 'V · cm³'], q.liquids.map(x => [[x.name, x.m, x.v]]));
-    grid([t('bead'), 'm · g', 'V · cm³'], q.beads.map((b, i) => [[b.name, b.m, b.v], (s.job.placed || []).includes(i) ? 'done' : '']));
-    q.beads.forEach((b, i) => { if (!(s.job.placed || []).includes(i)) chip(s, 'bead-' + i, b.name.replace(' boncuk', ''), 'item' + i); });
+    grid([t('bead'), 'm · g', 'V · cm³'], beads.map((b, i) => [[b.name, b.m, b.v], (s.job.placed || []).includes(i) ? 'done' : '']));
+    beads.forEach((b, i) => { if (!(s.job.placed || []).includes(i)) chip(s, 'bead-' + i, b.name.replace(' boncuk', ''), 'item' + i); });
+  }
+  // Yeni durum: sıvı ölçüsü ve her cismin kütlesi ile iki silindir okuması verilir; hacim, yoğunluk yazılmaz.
+  function sitePanel(s, q) {
+    const n = Number(s.step[1]), l = q.liquid;
+    lines([[l.name, l.m + ' g · ' + l.v + ' cm³']], 'pan thin');
+    grid([t('object'), 'm · g', t('span') + ' · cm³'], q.objects.map((o, i) => [[o.name, o.m, o.before + ' → ' + o.after], i === n ? 'held' : i < n ? 'done' : '']));
+    el(work, 'h3', t('siteQ', { name: q.objects[n].name, liquid: l.name }));
+    const row = el(work, 'div', '', 'units');
+    for (const p of ['float', 'stay', 'sink']) btn(row, 'flag-' + p, '⚑ ' + t(p));
   }
   // Silindirin büyütülmüş ölçeği: yeni seviyeyi çocuk çizgilerden okur, sayı yazılmaz.
-  function gauge(s, q) {
-    const w = q.waters[q.water], floating = q.result === 'float' && s.job.push !== 'rod';
+  function gauge(s, base) {
+    const q = piece(s, base), w = q.waters[q.water], floating = q.result === 'float' && s.job.push !== 'rod';
     const level = w + (floating ? q.m : q.v);
     // Pencere yüzlük dilimdir; ortası cevabı sezdirmez.
     const low = Math.floor((w + q.v - 10) / 100) * 100, y = x => 200 - (x - low) * 1.6, ns = 'http://www.w3.org/2000/svg';
@@ -64,7 +74,8 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
       lines([[t('object'), q.name], [t('mass'), q.m + ' g'], [t('most'), q.max + ' cm³'], [t('waterIn'), q.waters[q.water] + ' cm³']]);
       act('dip', t('dipIn'), 'dip0');
     },
-    tpush(s, q) {
+    tpush(s, base) {
+      const q = piece(s, base);
       lines([[t('object'), q.name], [t('mass'), q.m + ' g'], [t('waterIn'), q.waters[q.water] + ' cm³']]);
       ['rod', 'read'].forEach((k, i) => act('push-' + k, t('push-' + k), 'dip' + i));
     },
@@ -91,6 +102,15 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
       el(work, 'div', '', 'answerline').append(Object.assign(document.createElement('b'), { textContent: s.input || '…' }));
       keypad();
     },
+    atest(s, q) {
+      const r = q.rows[q.row], said = q.cell === 'place' ? t(s.job.fix) : fmt(s.job.fix) + (q.cell === 'v' ? ' cm³' : ' g/cm³');
+      lines([[t('object'), r.name], [t('cell-' + q.cell) + ' · ' + t('written'), said, 'sum']]);
+      if (s.job.tested) {
+        // Deneme sonucu dünyada da görünür; burada yalnız gözlenen yazılır.
+        lines([[t('seen'), q.cell === 'v' ? t('seenV', { a: r.after }) : t('seen-' + (q.cell === 'd' ? (s.job.fix > q.d ? 'float' : s.job.fix < q.d ? 'sink' : 'stay') : q.result))]], 'pan thin');
+        act('redo', t('redo'), 'lift0');
+      } else act('test', t('test-' + q.cell), 'lift0');
+    },
     build(s, q) {
       grid([t('crate'), 'g/cm³'], q.table.map(r => [[r.name, fmt(r.d)]]));
       const unit = q.ask === 'v' ? 'cm³' : 'g';
@@ -116,10 +136,17 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
       if (got.length) chip(s, 'back', t('take'), 'back0');
     },
     edouble(s, q) {
-      const x = q.liquids[q.double];
-      grid(['', 'V · cm³', 'm · g'], q.liquids.map(y => [[y.name, y === x ? q.line * 2 : q.line, y === x ? y.m * 2 : y.m], y === x ? 'held' : '']));
-      el(work, 'h3', t('doubleQ'));
-      [0, 1, 2].forEach(i => chip(s, 'pos-' + i, t('pos', { n: i + 1 }) + (i ? '' : ' · ' + t('heavy')), 'pos' + i));
+      const d = doubled(s, q), x = q.liquids[d];
+      grid(['', 'V · cm³', 'm · g'], q.liquids.map(y => [[y.name, q.line, y.m], y === x ? 'held' : '']));
+      el(work, 'p', t('moreAsk', { name: x.name, line: q.line }), 'state');
+      act('more', t('pourMore'), 'weigh0');
+    },
+    eplace(s, q) {
+      const d = doubled(s, q), x = q.liquids[d], others = q.order.filter(i => i !== d);
+      grid(['', 'V · cm³', 'm · g'], q.liquids.map((y, i) => [[y.name, i === d ? q.line * 2 : q.line, i === d ? y.m * 2 : y.m], i === d ? 'held' : '']));
+      el(work, 'h3', t('doubleQ', { name: x.name }));
+      lines([[t('shelf'), others.map(i => q.liquids[i].name).join(' · ')]], 'pan thin');
+      [0, 1, 2].forEach(i => chip(s, 'gap-' + i, t('putHere'), 'gap' + i));
     },
     bath(s, q) {
       lines([q.a, q.b].map((o, i) => [(i + 1) + '. ' + o.name + ' · ' + o.m + ' g · ' + o.v + ' cm³', t('goal-' + o.goal)]), 'pan thin');
@@ -128,6 +155,9 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
       q.liquids.forEach((x, i) => chip(s, 'bath-' + i, String.fromCharCode(65 + i) + ' · ' + x.name, 'can' + i, s.sel === i));
       if (s.sel !== null) act('pour', t('pourBath'), 'pour0');
     },
+    s0: (s, q) => sitePanel(s, q),
+    s1: (s, q) => sitePanel(s, q),
+    s2: (s, q) => sitePanel(s, q),
     third(s, q) {
       const l = q.liquids[q.answer];
       lines([[l.name, l.m + ' g · ' + l.v + ' cm³'], ['3. ' + q.c.name, q.c.m + ' g · ' + q.c.v + ' cm³', 'sum']]);
@@ -144,31 +174,40 @@ window.SINK_JOB_UI = ({ R, t, el, btn, hot, work, lines, grid, spot, flags, keyp
       btn(work, 'skip', t('mebSkip'), c.state === 'ready' ? '' : 'primary');
     }
   };
-  function observe(s, q) {
+  function observe(s, base) {
+    const q = base.kind === 'tool' ? piece(s, base) : base;
+    if (q.kind === 'site') {
+      const rows = q.objects.map((o, i) => [[o.name, o.m + ' ÷ ' + o.v + ' = ' + fmt(o.d), t(o.result), (s.job.given[i] === o.result ? '✓ ' : '✗ ') + t(s.job.given[i])], s.job.given[i] === o.result ? 'done' : 'held']);
+      lines([[q.liquid.name, q.liquid.m + ' ÷ ' + q.liquid.v + ' = ' + fmt(q.liquid.d)]], 'pan thin');
+      grid([t('object'), 'g/cm³', t('seen'), t('yours')], rows);
+    }
     if (q.kind === 'tool') lines([[t('object'), q.name], [t('mass'), q.m + ' g'], [t('volume'), q.v + ' cm³'], [t('density'), fmt(q.d) + ' g/cm³', 'sum']]);
     if (q.kind === 'audit') ledger(q.rows.map((r, i) => i === q.row ? { ...r, v: q.v, d: q.d, place: q.result } : r), q.row);
     if (q.kind === 'crane') lines([[t('label'), q.material + ' · ' + q.m + ' g · ' + q.v + ' cm³'], [t('density'), fmt(q.d) + ' g/cm³', 'sum']]);
-    if (q.kind === 'equal') grid(['', 'V · cm³', 'm · g', 'g/cm³'], q.order.map(i => { const x = q.liquids[i], two = i === q.double ? 2 : 1; return [[x.name, q.line * two, x.m * two, fmt(x.d)]]; }));
+    if (q.kind === 'equal') grid(['', 'V · cm³', 'm · g', 'g/cm³'], q.order.map(i => { const x = q.liquids[i], two = i === doubled(s, q) ? 2 : 1; return [[x.name, q.line * two, x.m * two, fmt(x.d)]]; }));
     if (q.kind === 'bath') lines([[q.liquids[q.answer].name, fmt(q.liquids[q.answer].d) + ' g/cm³'], ...[q.a, q.b, q.c].map((o, i) => [(i + 1) + '. ' + o.name, fmt(o.d) + ' g/cm³'])]);
-    if (q.kind === 'drop') lines([...q.liquids.map(x => [x.name, fmt(x.d) + ' g/cm³']), ...q.beads.map(b => [b.name, fmt(b.d) + ' g/cm³ · ' + t('rest-' + b.rest)])], 'pan thin');
+    if (q.kind === 'drop') lines([...q.liquids.map(x => [x.name, fmt(x.d) + ' g/cm³']), ...beadsOf(s, q).map(b => [b.name, fmt(b.d) + ' g/cm³ · ' + t('rest-' + b.rest)])], 'pan thin');
     if (q.kind === 'meb') { question(q); el(work, 'p', t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong'), s.job.given === q.answer ? 'won' : 'state'); }
     next(s);
   }
-  function vars(s, q) {
+  function vars(s, base) {
+    const q = base.kind === 'tool' ? piece(s, base) : base;
+    if (q.kind === 'site') return { cue: q.cue, liquid: q.liquid.name, good: q.objects.filter((o, i) => (s.job.given || [])[i] === o.result).length };
     if (q.kind === 'tool') { const c = q.vessels[s.job.vessel ?? s.job.tried ?? q.vessel], cap = c.cap, w = q.waters[s.job.water ?? q.water];
       return { name: q.name, width: q.width, max: q.max, cover: c.cover, need: c.cover + q.max, cap, most: cap - q.max, w, after: w + q.v, v: q.v, m: q.m, d: fmt(q.d) }; }
-    if (q.kind === 'audit') { const r = q.rows[q.row]; return { cue: q.cue, badName: r.name, before: r.before, after: r.after, m: r.m }; }
+    if (q.kind === 'audit') { const r = q.rows[q.row]; return { cue: q.cue, badName: r.name, before: r.before, after: r.after, m: r.m, got: s.job.fix === undefined ? '' : q.cell === 'place' ? t(s.job.fix) : fmt(s.job.fix) }; }
     if (q.kind === 'crane') return { cue: q.cue, material: q.material, d: fmt(q.d), given: q.ask === 'v' ? q.m + ' g' : q.v + ' cm³' };
-    if (q.kind === 'equal') return { cue: q.cue, line: q.line, name: q.liquids[q.double].name, m2: q.liquids[q.double].m * 2, list: q.liquids.map(x => x.name + ' ' + x.m + ' g').join(', ') };
+    if (q.kind === 'equal') return { cue: q.cue, line: q.line, name: q.liquids[doubled(s, q)].name, m2: q.liquids[doubled(s, q)].m * 2, list: q.liquids.map(x => x.name + ' ' + x.m + ' g').join(', ') };
     if (q.kind === 'bath') { const l = q.liquids[q.answer]; return { cue: q.cue, name: q.c.name, cm: q.c.m, cv: q.c.v, an: q.a.name, ad: fmt(q.a.d), bn: q.b.name, bd: fmt(q.b.d), ld: fmt(l.d) }; }
     if (q.kind === 'drop') return { cue: q.cue, where: t('rest-' + q.targets[s.step === 'drop2' ? 1 : 0]), list: q.liquids.map(x => x.name + ' ' + fmt(x.d)).join(', ') };
     return { cue: q.cue };
   }
   function speech(s, q, hinted) {
-    if (s.err) return t(s.err, vars(s, q));
+    // Denemede tutmayan değer: hangi hücrenin denendiğine göre ne görüldüğü söylenir.
+    if (s.err) return t(s.err === 'E_AUDIT_FIX' ? 'E_AUDIT_FIX.' + q.cell : s.err, vars(s, q));
     if (hinted) return t((s.hint < 2 ? 'h.' : 'h2.') + s.step, vars(s, q));
     if (s.step === 'observe') return q.kind === 'meb' ? t(s.job.given === q.answer ? 'a.mebRight' : 'a.mebWrong')
-      : t({ tool: 'a.observeTool', audit: 'a.observeAudit', crane: 'a.observeCrane', equal: 'a.observeEqual', bath: 'a.observeBath', drop: 'a.observeDrop' }[q.kind], vars(s, q)) + (q.kind === 'tool' ? '' : ' ' + q.why);
+      : t({ tool: 'a.observeTool', audit: 'a.observeAudit', crane: 'a.observeCrane', equal: 'a.observeEqual', bath: 'a.observeBath', drop: 'a.observeDrop', site: 'a.observeSite' }[q.kind], vars(s, q)) + (q.kind === 'tool' ? '' : ' ' + q.why);
     // Üçüncü görevden sonra yöntem anlatılmaz: yalnız ne isteniyor.
     return t(s.ti >= 2 && SHORT.includes(s.step) ? 's2.' + s.step : 'a.' + s.step, vars(s, q));
   }

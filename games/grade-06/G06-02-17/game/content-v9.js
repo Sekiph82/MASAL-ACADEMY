@@ -32,7 +32,8 @@ window.SINK_TASKS = [
     "cue": "Aynı çamdan yarım parça kestik. Yoğunluğu değişti mi?",
     "why": "Kütle de hacim de yarıya indi. Oran yine 0,5 g/cm³. Aynı madde, küçük parçada da aynı yoğunluktadır.",
     "rights": "original",
-    "set": 1
+    "set": 1,
+    "way": "short"
   },
   {
     "id": "SF-02",
@@ -84,7 +85,8 @@ window.SINK_TASKS = [
     "cue": "Ada’nın silgisi suya düştü. Kütükten hafif. Suyun neresinde aramalı?",
     "why": "52 g az görünür, ama 1 cm³’üne 1,3 g düşer. Silgi sudan yoğun olduğu için dipte bulunur.",
     "rights": "original",
-    "set": 1
+    "set": 1,
+    "way": "versus"
   },
   {
     "id": "SF-05",
@@ -117,7 +119,8 @@ window.SINK_TASKS = [
     "result": "float",
     "cue": "Sandıktaki en ağır parça bu elma. Denize düşerse nereye gider?",
     "why": "Elmanın 1 cm³’ü 0,8 g. Kütlesi büyük ama hacmi daha da büyük. Bu yüzden yüzer.",
-    "rights": "original"
+    "rights": "original",
+    "way": "versus"
   },
   {
     "id": "IN-B",
@@ -149,7 +152,8 @@ window.SINK_TASKS = [
     "result": "sink",
     "cue": "Bu kapsülün içi pil dolu. Suya bırakılırsa nerede durur?",
     "why": "Dış hacim 60 cm³, toplam kütle 90 g. Kapsülün ortalama yoğunluğu 1,5 g/cm³ olduğu için batar.",
-    "rights": "original"
+    "rights": "original",
+    "way": "versus"
   },
   {
     "id": "IN-D",
@@ -197,7 +201,8 @@ window.SINK_TASKS = [
     "result": "float",
     "cue": "Mutfakta bir kavanoz suya zeytinyağı döküldü. Yağ kavanozun neresinde toplanır?",
     "why": "Zeytinyağı 0,92 g/cm³. Suyla karışmaz ve sudan daha az yoğundur, üstte bir tabaka oluşturur.",
-    "rights": "original"
+    "rights": "original",
+    "way": "vsheet"
   },
   {
     "id": "TR-C",
@@ -227,9 +232,10 @@ window.SINK_TASKS = [
     "initial": 0,
     "d": 0.7,
     "result": "float",
-    "cue": "Yüzme parkuru için bir duba deneniyor. Suya bırakılınca nerede durur?",
-    "why": "42 g’ı 60 cm³’e böldüğünde 0,7 g/cm³ çıkar. Duba sudan az yoğundur ve yüzeyde kalır.",
-    "rights": "original"
+    "cue": "Parkur dubasının içine ağırlık konacak. Duba suyun ortasında asılı kalsın diye kaç gram eklemeli?",
+    "why": "Askıda kalmak için 1 cm³’e 1 g düşmeli: 60 cm³’lük duba toplam 60 g olmalı. 42 g’a 18 g eklenir.",
+    "rights": "original",
+    "way": "load"
   },
   {
     "id": "EX-A",
@@ -261,7 +267,8 @@ window.SINK_TASKS = [
     "result": "float",
     "cue": "L cismi taşırma kabına tamamen batırılıyor. Taşan su silindirde. Yoğunluğunu bul ve suya bırakıldığında duracağı yeri işaretle.",
     "why": "36 ÷ 40 = 0,9 g/cm³, 1’den küçük. L cismi yüzer.",
-    "rights": "original"
+    "rights": "original",
+    "way": "quick"
   },
   {
     "id": "EX-C",
@@ -293,7 +300,8 @@ window.SINK_TASKS = [
     "result": "float",
     "cue": "N cismi taşırma kabına tamamen batırılıyor. Taşan su silindirde. Yoğunluğunu bul ve suya bırakıldığında duracağı yeri işaretle.",
     "why": "48 ÷ 60 = 0,8 g/cm³, 1’den küçük. N cismi yüzer.",
-    "rights": "original"
+    "rights": "original",
+    "way": "quick"
   },
   {
     "id": "SF-06",
@@ -1712,7 +1720,15 @@ window.SINK_TASKS = [
     "water": 1,
     "cue": "Kanca taşı: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 100 − 70 = 30 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Ahşap makara",
+      "width": 3,
+      "m": 24,
+      "v": 30,
+      "d": 0.8,
+      "result": "float"
+    }
   },
   {
     "id": "AR-02",
@@ -1753,7 +1769,15 @@ window.SINK_TASKS = [
     "water": 0,
     "cue": "Mantar tapa: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 130 − 80 = 50 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Köpük top",
+      "width": 5,
+      "m": 6,
+      "v": 40,
+      "d": 0.15,
+      "result": "float"
+    }
   },
   {
     "id": "AR-03",
@@ -1794,7 +1818,15 @@ window.SINK_TASKS = [
     "water": 2,
     "cue": "Demir somun: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 60 − 50 = 10 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Cam bilye",
+      "width": 2,
+      "m": 45,
+      "v": 18,
+      "d": 2.5,
+      "result": "sink"
+    }
   },
   {
     "id": "AR-04",
@@ -1835,7 +1867,15 @@ window.SINK_TASKS = [
     "water": 1,
     "cue": "Tahta top: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 180 − 100 = 80 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Taş parçası",
+      "width": 6,
+      "m": 120,
+      "v": 50,
+      "d": 2.4,
+      "result": "sink"
+    }
   },
   {
     "id": "AR-05",
@@ -1876,7 +1916,15 @@ window.SINK_TASKS = [
     "water": 0,
     "cue": "Cam tıpa: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 80 − 60 = 20 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Mantar halka",
+      "width": 2,
+      "m": 8,
+      "v": 20,
+      "d": 0.4,
+      "result": "float"
+    }
   },
   {
     "id": "AR-06",
@@ -1917,7 +1965,15 @@ window.SINK_TASKS = [
     "water": 1,
     "cue": "Plastik ördek: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 190 − 120 = 70 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Tahta balık",
+      "width": 6,
+      "m": 36,
+      "v": 60,
+      "d": 0.6,
+      "result": "float"
+    }
   },
   {
     "id": "AR-07",
@@ -1958,7 +2014,15 @@ window.SINK_TASKS = [
     "water": 2,
     "cue": "Bakır halka: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 80 − 60 = 20 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Çelik bilye",
+      "width": 4,
+      "m": 156,
+      "v": 20,
+      "d": 7.8,
+      "result": "sink"
+    }
   },
   {
     "id": "AR-08",
@@ -1999,7 +2063,15 @@ window.SINK_TASKS = [
     "water": 1,
     "cue": "Mum blok: hacmini ölçmek için düzeneği sen kur.",
     "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 150 − 90 = 60 cm³.",
-    "rights": "original"
+    "rights": "original",
+    "alt": {
+      "name": "Kil top",
+      "width": 5,
+      "m": 70,
+      "v": 40,
+      "d": 1.75,
+      "result": "sink"
+    }
   },
   {
     "id": "DH-01",
@@ -2793,13 +2865,13 @@ window.SINK_TASKS = [
       {
         "name": "Su",
         "d": 1,
-        "color": "#39a9dd",
+        "color": "#63d0f5",
         "m": 20
       },
       {
         "name": "K sıvısı",
         "d": 1.3,
-        "color": "#8d5fc0",
+        "color": "#7a2f9c",
         "m": 26
       }
     ],
@@ -2837,7 +2909,7 @@ window.SINK_TASKS = [
       {
         "name": "Su",
         "d": 1,
-        "color": "#39a9dd",
+        "color": "#63d0f5",
         "m": 30
       }
     ],
@@ -2863,7 +2935,7 @@ window.SINK_TASKS = [
       {
         "name": "K sıvısı",
         "d": 1.3,
-        "color": "#8d5fc0",
+        "color": "#7a2f9c",
         "m": 52
       },
       {
@@ -2907,7 +2979,7 @@ window.SINK_TASKS = [
       {
         "name": "K sıvısı",
         "d": 1.3,
-        "color": "#8d5fc0",
+        "color": "#7a2f9c",
         "m": 26
       },
       {
@@ -2939,7 +3011,7 @@ window.SINK_TASKS = [
       {
         "name": "Su",
         "d": 1,
-        "color": "#39a9dd",
+        "color": "#63d0f5",
         "m": 30
       },
       {
@@ -2989,7 +3061,7 @@ window.SINK_TASKS = [
       {
         "name": "K sıvısı",
         "d": 1.3,
-        "color": "#8d5fc0",
+        "color": "#7a2f9c",
         "m": 65
       }
     ],
@@ -3021,7 +3093,7 @@ window.SINK_TASKS = [
       {
         "name": "Su",
         "d": 1,
-        "color": "#39a9dd",
+        "color": "#63d0f5",
         "m": 20
       },
       {
@@ -3053,7 +3125,7 @@ window.SINK_TASKS = [
       {
         "name": "K sıvısı",
         "d": 1.3,
-        "color": "#8d5fc0",
+        "color": "#7a2f9c",
         "m": 52
       },
       {
@@ -3609,7 +3681,8 @@ window.SINK_TASKS = [
     "cue": "Meşe kütüğü ikiye böldük. Yoğunluğu değişti mi?",
     "why": "Kütle de hacim de yarıya indi. Oran yine 0,7 g/cm³. Aynı madde, küçük parçada da aynı yoğunluktadır.",
     "rights": "original",
-    "set": 2
+    "set": 2,
+    "way": "short"
   },
   {
     "id": "SF-02B",
@@ -3661,7 +3734,8 @@ window.SINK_TASKS = [
     "cue": "Küçük yeşil silgi suya düşerse yüzeyde mi kalır?",
     "why": "42 g’ı 30 cm³’e böldüğünde 1,4 g/cm³ çıkar. Silgi sudan yoğun olduğu için batar.",
     "rights": "original",
-    "set": 2
+    "set": 2,
+    "way": "versus"
   },
   {
     "id": "SF-05B",
@@ -3717,14 +3791,14 @@ window.SINK_TASKS = [
         "d": 1.0,
         "v": 20,
         "m": 20,
-        "color": "#39a9dd"
+        "color": "#63d0f5"
       },
       {
         "name": "K sıvısı",
         "d": 1.3,
         "v": 20,
         "m": 26,
-        "color": "#8d5fc0"
+        "color": "#7a2f9c"
       }
     ],
     "beads": [
@@ -3767,7 +3841,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 28,
+        "v": 30,
+        "d": 0.93,
+        "rest": 1
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 46,
+        "v": 40,
+        "d": 1.15,
+        "rest": 2
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 32,
+        "v": 20,
+        "d": 1.6,
+        "rest": 3
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 18,
+        "v": 30,
+        "d": 0.6,
+        "rest": 0
+      }
+    ]
   },
   {
     "id": "KS-02",
@@ -3788,7 +3896,7 @@ window.SINK_TASKS = [
         "d": 1.0,
         "v": 20,
         "m": 20,
-        "color": "#39a9dd"
+        "color": "#63d0f5"
       },
       {
         "name": "N sıvısı",
@@ -3838,7 +3946,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 9,
+        "v": 10,
+        "d": 0.9,
+        "rest": 1
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 38,
+        "v": 20,
+        "d": 1.9,
+        "rest": 3
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 16,
+        "v": 30,
+        "d": 0.53,
+        "rest": 0
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 52,
+        "v": 40,
+        "d": 1.3,
+        "rest": 2
+      }
+    ]
   },
   {
     "id": "KS-03",
@@ -3859,7 +4001,7 @@ window.SINK_TASKS = [
         "d": 1.3,
         "v": 20,
         "m": 26,
-        "color": "#8d5fc0"
+        "color": "#7a2f9c"
       },
       {
         "name": "P sıvısı",
@@ -3909,7 +4051,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 66,
+        "v": 40,
+        "d": 1.65,
+        "rest": 2
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 18,
+        "v": 30,
+        "d": 0.6,
+        "rest": 0
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 11,
+        "v": 10,
+        "d": 1.1,
+        "rest": 1
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 46,
+        "v": 20,
+        "d": 2.3,
+        "rest": 3
+      }
+    ]
   },
   {
     "id": "KS-04",
@@ -3937,7 +4113,7 @@ window.SINK_TASKS = [
         "d": 1.0,
         "v": 20,
         "m": 20,
-        "color": "#39a9dd"
+        "color": "#63d0f5"
       }
     ],
     "beads": [
@@ -3980,7 +4156,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 26,
+        "v": 20,
+        "d": 1.3,
+        "rest": 3
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 16,
+        "v": 30,
+        "d": 0.53,
+        "rest": 0
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 38,
+        "v": 40,
+        "d": 0.95,
+        "rest": 2
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 26,
+        "v": 30,
+        "d": 0.87,
+        "rest": 1
+      }
+    ]
   },
   {
     "id": "KS-05",
@@ -3994,14 +4204,14 @@ window.SINK_TASKS = [
         "d": 1.0,
         "v": 20,
         "m": 20,
-        "color": "#39a9dd"
+        "color": "#63d0f5"
       },
       {
         "name": "K sıvısı",
         "d": 1.3,
         "v": 20,
         "m": 26,
-        "color": "#8d5fc0"
+        "color": "#7a2f9c"
       },
       {
         "name": "N sıvısı",
@@ -4051,7 +4261,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 38,
+        "v": 20,
+        "d": 1.9,
+        "rest": 3
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 12,
+        "v": 10,
+        "d": 1.2,
+        "rest": 1
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 58,
+        "v": 40,
+        "d": 1.45,
+        "rest": 2
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 20,
+        "v": 30,
+        "d": 0.67,
+        "rest": 0
+      }
+    ]
   },
   {
     "id": "KS-06",
@@ -4072,7 +4316,7 @@ window.SINK_TASKS = [
         "d": 1.0,
         "v": 20,
         "m": 20,
-        "color": "#39a9dd"
+        "color": "#63d0f5"
       },
       {
         "name": "P sıvısı",
@@ -4122,7 +4366,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 46,
+        "v": 20,
+        "d": 2.3,
+        "rest": 3
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 18,
+        "v": 30,
+        "d": 0.6,
+        "rest": 0
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 28,
+        "v": 30,
+        "d": 0.93,
+        "rest": 1
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 60,
+        "v": 40,
+        "d": 1.5,
+        "rest": 2
+      }
+    ]
   },
   {
     "id": "KS-07",
@@ -4143,7 +4421,7 @@ window.SINK_TASKS = [
         "d": 1.3,
         "v": 20,
         "m": 26,
-        "color": "#8d5fc0"
+        "color": "#7a2f9c"
       },
       {
         "name": "N sıvısı",
@@ -4193,7 +4471,41 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
-    "rights": "original"
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 16,
+        "v": 30,
+        "d": 0.53,
+        "rest": 0
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 58,
+        "v": 40,
+        "d": 1.45,
+        "rest": 2
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 38,
+        "v": 20,
+        "d": 1.9,
+        "rest": 3
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 10,
+        "v": 10,
+        "d": 1.0,
+        "rest": 1
+      }
+    ]
   },
   {
     "id": "KS-08",
@@ -4214,7 +4526,7 @@ window.SINK_TASKS = [
         "d": 1.0,
         "v": 20,
         "m": 20,
-        "color": "#39a9dd"
+        "color": "#63d0f5"
       },
       {
         "name": "N sıvısı",
@@ -4264,6 +4576,224 @@ window.SINK_TASKS = [
     ],
     "cue": "Halka nerede duracağını gösteriyor. Orada kalacak boncuğu kavanoza bırak.",
     "why": "Boncuk kendinden az yoğun sıvının içinden geçer, daha yoğun sıvının üstünde kalır. Yerini yoğunluk belirler; rengi ve boyu değil.",
+    "rights": "original",
+    "beads2": [
+      {
+        "name": "Mavi boncuk",
+        "color": "#2f6fe0",
+        "m": 28,
+        "v": 30,
+        "d": 0.93,
+        "rest": 1
+      },
+      {
+        "name": "Yeşil boncuk",
+        "color": "#2fa45a",
+        "m": 52,
+        "v": 40,
+        "d": 1.3,
+        "rest": 2
+      },
+      {
+        "name": "Mor boncuk",
+        "color": "#7b3fb5",
+        "m": 18,
+        "v": 30,
+        "d": 0.6,
+        "rest": 0
+      },
+      {
+        "name": "Pembe boncuk",
+        "color": "#f07ab0",
+        "m": 38,
+        "v": 20,
+        "d": 1.9,
+        "rest": 3
+      }
+    ]
+  },
+  {
+    "id": "YI-01",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Turşu küpü",
+    "cue": "Turşu küpüne üç şey düştü. Salamura içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Salamura",
+      "m": 60,
+      "v": 50,
+      "d": 1.2,
+      "color": "#b9c95a"
+    },
+    "objects": [
+      {
+        "name": "Defne yaprağı taşı",
+        "m": 33,
+        "before": 40,
+        "after": 70,
+        "v": 30,
+        "d": 1.1,
+        "result": "float"
+      },
+      {
+        "name": "Küçük biber",
+        "m": 18,
+        "before": 50,
+        "after": 70,
+        "v": 20,
+        "d": 0.9,
+        "result": "float"
+      },
+      {
+        "name": "Porselen kapak",
+        "m": 48,
+        "before": 30,
+        "after": 50,
+        "v": 20,
+        "d": 2.4,
+        "result": "sink"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-02",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Bal kavanozu",
+    "cue": "Arıcı bala üç şey düşürdü. Balın içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Bal",
+      "m": 70,
+      "v": 50,
+      "d": 1.4,
+      "color": "#e0a21f"
+    },
+    "objects": [
+      {
+        "name": "Ceviz",
+        "m": 45,
+        "before": 60,
+        "after": 110,
+        "v": 50,
+        "d": 0.9,
+        "result": "float"
+      },
+      {
+        "name": "Çakıl taşı",
+        "m": 52,
+        "before": 40,
+        "after": 60,
+        "v": 20,
+        "d": 2.6,
+        "result": "sink"
+      },
+      {
+        "name": "Plastik düğme",
+        "m": 36,
+        "before": 20,
+        "after": 50,
+        "v": 30,
+        "d": 1.2,
+        "result": "float"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-03",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Yağ fıçısı",
+    "cue": "Zeytinyağı fıçısına üç şey düştü. Yağın içinde her biri nerede durur?",
+    "liquid": {
+      "name": "Zeytinyağı",
+      "m": 45,
+      "v": 50,
+      "d": 0.9,
+      "color": "#c9b43a"
+    },
+    "objects": [
+      {
+        "name": "Buz küpü",
+        "m": 46,
+        "before": 30,
+        "after": 80,
+        "v": 50,
+        "d": 0.92,
+        "result": "sink"
+      },
+      {
+        "name": "Tahta kaşık",
+        "m": 24,
+        "before": 50,
+        "after": 90,
+        "v": 40,
+        "d": 0.6,
+        "result": "float"
+      },
+      {
+        "name": "Şişe mantarı",
+        "m": 6,
+        "before": 60,
+        "after": 90,
+        "v": 30,
+        "d": 0.2,
+        "result": "float"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
+    "rights": "original"
+  },
+  {
+    "id": "YI-04",
+    "levelId": "G06-02-17-L24",
+    "phase": "partial",
+    "kind": "site",
+    "name": "Tuz gölü",
+    "cue": "Tuz gölüne üç şey bırakıldı. Göl suyunda her biri nerede durur?",
+    "liquid": {
+      "name": "Göl suyu",
+      "m": 55,
+      "v": 50,
+      "d": 1.1,
+      "color": "#4fb6c4"
+    },
+    "objects": [
+      {
+        "name": "Kayık çivisi",
+        "m": 24,
+        "before": 70,
+        "after": 80,
+        "v": 10,
+        "d": 2.4,
+        "result": "sink"
+      },
+      {
+        "name": "Plastik tabak",
+        "m": 33,
+        "before": 20,
+        "after": 50,
+        "v": 30,
+        "d": 1.1,
+        "result": "stay"
+      },
+      {
+        "name": "Kuru dal",
+        "m": 32,
+        "before": 40,
+        "after": 80,
+        "v": 40,
+        "d": 0.8,
+        "result": "float"
+      }
+    ],
+    "why": "Cisim, 1 cm³’ü sıvınınkinden hafifse yüzer, eşitse askıda kalır, ağırsa batar.",
     "rights": "original"
   }
 ];

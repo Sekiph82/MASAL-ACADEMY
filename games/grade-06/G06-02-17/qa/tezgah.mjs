@@ -1,4 +1,4 @@
-// Tezgâh bölümleri (L08–L11) ve bir eski bölüm (L02), haritadan açılıp gerçek dokunuşla oynanır. Sesler sessiz (--mute).
+// Haritadaki bölümler (L01–L06, L08–L17, L23, L24), haritadan açılıp gerçek dokunuşla oynanır. Sesler sessiz (--mute).
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -61,9 +61,11 @@ try {
       'proof/proof': q => ['sample-' + (q.answer + 1) % 5],
       'tool/tvessel': q => ['vessel-' + (q.vessel + 1) % 3], 'audit/arow': q => ['row-' + (q.row + 1) % 4],
       'crane/build': q => ['add-10', 'lift'], 'equal/fill': () => ['fill-0', 'fill-1', 'fill-2', 'fill-2', 'weigh'],
-      'bath/bath': q => ['bath-' + (q.answer + 1) % 4, 'pour'], 'tool/tpush': q => [q.result === 'float' ? 'push-read' : 'push-rod'], 'drop/drop': q => ['bead-' + q.beads.findIndex(b => b.rest !== q.targets[0])]
+      'bath/bath': q => ['bath-' + (q.answer + 1) % 4, 'pour'],
+      'full/match': () => ['cup-10', 'check'], 'sheet/load': () => ['add-10', 'dunk'], 'audit/afix': q => q.cell === 'place' ? ['flag-' + ['float', 'stay', 'sink'].find(f => f !== q.fix), 'test'] : ['key-7', 'check', 'test'],
+      'equal/eplace': q => ['gap-' + (q.pos + 1) % 3], 'site/s0': q => ['flag-' + ['float', 'stay', 'sink'].find(f => f !== q.objects[0].result)], 'tool/tpush': q => [q.result === 'float' ? 'push-read' : 'push-rod'], 'drop/drop': q => ['bead-' + q.beads.findIndex(b => b.rest !== q.targets[0])]
     };
-    for (const [n, level] of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
+    for (const [n, level] of [1, 2, 4, 4, 5, 5, 6, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 24, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
       if (only.length && !only.includes(String(n))) continue;
       // MEB görseli yalnız sitede açılır; burada yer tutucu görsel verilir (soru metni kullanılmaz).
       if (n === 23) await page.evaluate(() => { window.MasalBridge.mebImage = async () => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900"><rect width="700" height="900" fill="#fff" stroke="#234" stroke-width="6"/><text x="60" y="120" font-size="44">yer tutucu görsel</text></svg>'); });
@@ -74,9 +76,10 @@ try {
         const q = await page.evaluate(() => window.GAME_RULES.task(window.__GA__.state()));
         const at = q.kind + '/' + s.step;
         if (q.kind === 'meb') await page.waitForTimeout(250);
-        if (s.ti === 0 && !done.has(at)) {
-          done.add(at); await page.waitForTimeout(1600); faults += await check(n + ' ' + at); await shot(n + '-' + s.step, 300);
-          if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); assert.ok((await state()).err, at + ' hata beklendi'); if (at === 'proof/proof' || at === 'tool/tvessel') { await tap('hint'); await shot(n + '-ipucu', 1500); faults += await check('ipucu'); } continue; }
+        const key = at + (s.way || '');
+        if (!done.has(key)) {
+          done.add(key); await page.waitForTimeout(1600); faults += await check(n + ' ' + at); await shot(n + '-' + (s.way ? s.way + '-' : '') + s.step, 300);
+          if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + (s.way ? s.way + '-' : '') + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); if (q.kind !== 'site' && !await page.evaluate(() => window.GAME_RULES.exam(window.__GA__.state()))) assert.ok((await state()).err, at + ' hata beklendi'); if (at === 'proof/proof' || at === 'tool/tvessel') { await tap('hint'); await shot(n + '-ipucu', 1500); faults += await check('ipucu'); } continue; }
         }
         // testere parmakla sürüklenir
         if (at === 'cut/saw' && s.ti === 1 && !done.has('drag')) {

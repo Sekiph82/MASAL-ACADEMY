@@ -20,6 +20,11 @@ export function createBench(env) {
   }
   const tag = (parent, text, w, h, x, y, z) => { const m = label(text, w, h); m.position.set(x, y, z); parent.add(m); return m; };
   const pick = (o, id) => { o.traverse(m => { m.userData.act = id; }); o.userData.act = id; return o; };
+  // Sahneden kalkan her nesnenin ekran kartındaki kopyası da silinir; yoksa her görevde birikir.
+  const scrap = node => {
+    node.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } });
+    node.clear();
+  };
   const slide = (o, x, y, z) => { o.userData.to = new T.Vector3(x, y, z); if (!o.userData.seen || reduce.matches) { o.position.set(x, y, z); o.userData.seen = true; } };
 
   // ---- kesme: on dilimli çubuk ve testere
@@ -149,7 +154,7 @@ export function createBench(env) {
     });
   }
 
-  const jobs = createJobs3d({ mesh, rim, lathe, material, group, tag, pick, slide, root, P, BENCH, TOP, MID, FLOOR, CX, CZ });
+  const jobs = createJobs3d({ mesh, rim, lathe, material, group, tag, pick, slide, scrap, root, P, BENCH, TOP, MID, FLOOR, CX, CZ });
   const BUILD = { cut: buildCut, sort: buildSort, layer: buildLayer, proof: buildProof, ...Object.fromEntries(Object.entries(jobs.BUILD).map(([k, f]) => [k, () => f(q)])) };
   const UPDATE = { cut: updateCut, sort: updateSort, layer: updateLayer, proof: updateProof, ...Object.fromEntries(Object.entries(jobs.UPDATE).map(([k, f]) => [k, () => f(station, state, q)])) };
   const S = (x, y, z, w, h, p, a) => ({ x, y, z, w, h, p, a });
@@ -166,10 +171,10 @@ export function createBench(env) {
   function update(s, task) {
     const on = !s.done && !s.port && !!BUILD[task.kind];
     root.visible = on;
-    if (!on) { built = ''; station = null; sim = null; sinker = null; root.clear(); return false; }
+    if (!on) { built = ''; station = null; sim = null; sinker = null; scrap(root); return false; }
     const key = task.id + ':' + s.ti + ':' + s.li;
     state = s; q = task;
-    if (built !== key) { root.clear(); sim = null; sinker = null; built = key; station = BUILD[q.kind](); }
+    if (built !== key) { scrap(root); sim = null; sinker = null; built = key; station = BUILD[q.kind](); }
     const next = s.step + s.turn;
     if (next !== stamp) { stamp = next; since = performance.now(); if (s.err) { sinker = null; } }
     UPDATE[q.kind]();

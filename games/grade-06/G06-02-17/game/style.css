@@ -121,7 +121,8 @@ small,#tools button,header button,#fold,#hot .tag,#hot .flag,.pool .flag,#guide 
 body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[data-step=port] #tools{flex:none}
 .saying{padding:10px 14px;border-radius:13px;background:#e5f1ef;line-height:1.5}.saying b{color:#075f69}.saying .gap{padding:0 14px;background:#fff;border-radius:8px}
 #work .reason{padding:9px 13px;border-radius:13px;background:#fdf0cf}
-.review{display:grid;gap:5px;padding:10px 13px;border-radius:13px;background:#eef4f0;font-size:max(17px,.86rem)}
+.review summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer}.review[open]>*+*{margin-top:5px}
+.review{padding:10px 13px;border-radius:13px;background:#eef4f0;font-size:max(17px,.86rem)}
 .review div{display:flex;justify-content:space-between;gap:10px}.review div span:last-child{text-align:right}.review .no{color:#a53a17}.review .yes{color:#075f4c}.review .right{justify-content:flex-end;font-weight:700}
 #guide.again{animation:nudge .5s}@keyframes nudge{40%{transform:scale(1.03)}}
 #hot .late{animation:late .3s 1.8s both}@keyframes late{from{visibility:hidden;opacity:0}to{visibility:visible;opacity:1}}

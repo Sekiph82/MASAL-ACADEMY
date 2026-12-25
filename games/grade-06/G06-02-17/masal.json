@@ -294,6 +294,20 @@
       "errorCodes": [
         "E_MEB"
       ]
+    },
+    {
+      "levelId": "G06-02-17-L24",
+      "title": "Yeni kıyı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_SITE_WATER",
+        "E_SITE_LAST",
+        "E_SITE"
+      ]
     }
   ],
   "errorToLevel": {
@@ -346,7 +360,10 @@
     "E_MEB": "G06-02-17-L23",
     "E_DROP_UP": "G06-02-17-L17",
     "E_DROP_DOWN": "G06-02-17-L17",
-    "E_TOOL_ROD": "G06-02-17-L12"
+    "E_TOOL_ROD": "G06-02-17-L12",
+    "E_SITE_WATER": "G06-02-17-L24",
+    "E_SITE_LAST": "G06-02-17-L24",
+    "E_SITE": "G06-02-17-L24"
   },
   "rulesDeps": [
     "content-v9.js",

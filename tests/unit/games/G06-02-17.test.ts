@@ -10,7 +10,7 @@ const json = (p: string) => JSON.parse(readFileSync(join(path, p), 'utf8'));
 const manifest = json('masal.json'), tr = json('game/i18n/tr.json');
 const tasks = JSON.parse(readFileSync(join(root, 'content/v9/science/sink-float/tasks.json'), 'utf8')).tasks;
 const L = (n: number) => `${id}-L${String(n).padStart(2, '0')}`;
-const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'drop'];
+const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'drop', 'site'];
 const byId = Object.fromEntries(tasks.map((q: any) => [q.id, q]));
 function doSteps(s: any, ids: string[]) {
   for (const k of ids) {
@@ -30,7 +30,7 @@ function reach(taskId: string, step: string, s = R.init(1)) {
 }
 const open = (i: number, seed = 1) => { const s = R.init(seed); R.jumpTo(s, i); return s; };
 /** Tezgâh bölümünde istenen görevi öne alır. */
-const bench = (taskId: string, seed = 1) => { const s = open(Number(byId[taskId].levelId.slice(-2)) - 1, seed); s.queue[0] = taskId; return s; };
+const bench = (taskId: string, seed = 1) => { const s = open(R.LEVELS.findIndex((l: any) => l.id === byId[taskId].levelId), seed); s.queue[0] = taskId; return s; };
 const good = (s: any) => [...R.goodActions(s)][0] as string;
 function until(s: any, step: string) { while (s.step !== step) doSteps(s, [good(s)]); return s; }
 function finishLevel(s: any) { const out: any[] = []; while (!s.port) { doSteps(s, [[...R.goodActions(s)][0] as string]); out.push(...s.events); } return out; }
@@ -68,7 +68,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(R.status(s)).toBe('won');
       expect(R.progress(s)).toBe(1);
       expect(Object.keys(s.mastery).sort()).toEqual([L(4), L(5), L(6)]);
-      expect(s.parts).toHaveLength(18);
+      expect(s.parts).toHaveLength(19);
       expect(Object.keys(s.passed).sort()).toEqual(R.ORDER.slice().sort()); // hatasız oyun her bölümden yıldız alır
       expect(new Set(s.records.map((r: any) => r.id)).size).toBe(s.records.length);
     }
@@ -120,11 +120,12 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_TOOL_FIT: ['AR-01', 'tvessel', ['vessel-0']], E_TOOL_SMALL: ['AR-01', 'tvessel', ['vessel-1']],
     E_TOOL_COVER: ['AR-01', 'twater', ['water-0']], E_TOOL_OVER: ['AR-01', 'twater', ['water-2']],
     E_TOOL_DIP: ['AR-02', 'tpush', []], E_TOOL_ROD: ['AR-01', 'tpush', []], E_TOOL_READ: ['AR-01', 'tread', ['key-7', 'check']],
-    E_AUDIT_ROW: ['DH-01', 'arow', ['row-1']], E_AUDIT_CELL: ['DH-01', 'acell', ['cell-d']], E_AUDIT_FIX: ['DH-01', 'afix', ['key-7', 'check']],
+    E_AUDIT_ROW: ['DH-01', 'arow', ['row-1']], E_AUDIT_CELL: ['DH-01', 'acell', ['cell-d']], E_AUDIT_FIX: ['DH-01', 'afix', ['key-7', 'check', 'test']],
     E_INVERSE: ['VE-01', 'build', ['add-10', 'add-4', 'add-2', 'lift']], E_TABLE_ROW: ['VE-01', 'build', ['add-50', 'add-10', 'lift']], E_LOAD: ['VE-02', 'build', ['add-10', 'lift']],
     E_EQUAL_VOL: ['EH-01', 'fill', ['fill-0', 'fill-1', 'fill-2', 'fill-2', 'weigh']], E_LINE: ['EH-01', 'fill', ['fill-0', 'fill-1', 'fill-2', 'weigh']],
     E_EQ_FLIP: ['EH-01', 'erank', ['rank-0', 'rank-1', 'rank-2']], E_EQ_ORDER: ['EH-01', 'erank', ['rank-1', 'rank-0', 'rank-2']],
-    E_AMOUNT: ['EH-01', 'edouble', ['pos-0']],
+    E_AMOUNT: ['EH-01', 'eplace', ['gap-0']],
+    E_SITE_WATER: ['YI-03', 's0', []], E_SITE_LAST: ['YI-02', 's1', []], E_SITE: ['YI-01', 's2', []],
     E_BATH_FIRST: ['BS-01', 'bath', ['bath-0', 'pour']], E_BATH_SECOND: ['BS-01', 'bath', ['bath-2', 'pour']], E_BATH_THIRD: ['BS-01', 'third', []],
     E_DROP_UP: ['KS-01', 'drop', []], E_DROP_DOWN: ['KS-01', 'drop', []],
     E_MEB: ['MEB', 'meb', []]
@@ -133,7 +134,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     expect(Object.keys(probes).sort()).toEqual(Object.keys(manifest.errorToLevel).sort());
     for (const l of manifest.levels) for (const c of l.errorCodes) expect(manifest.errorToLevel[c]).toBeTruthy();
   });
-  for (const [code, [taskId, step, wrong]] of Object.entries(probes).filter(([c]) => c !== 'E_MEB')) {
+  for (const [code, [taskId, step, wrong]] of Object.entries(probes).filter(([c]) => c !== 'E_MEB' && !c.startsWith('E_SITE'))) {
     it(`${code} ulaşılabilir, açıklanır ve düzeltilebilir`, () => {
       const s = NEW.includes(byId[taskId].kind) ? until(bench(taskId), step) : reach(taskId, step);
       const q = byId[taskId], meets = (x: any) => q.claim.cmp === '>' ? x[q.claim.attr] > q.claim.x : x[q.claim.attr] < q.claim.x;
@@ -149,7 +150,8 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       if (code === 'E_PROOF_PLACE') wrong.push('flag-' + ['float', 'stay', 'sink'].find((f) => f !== q.result));
       doSteps(s, wrong);
       expect(s.err).toBe(code);
-      expect(s.step).toBe(step);
+      // Yanlış denemenin sonrası: denetim deneme adımında kalır, eşit hacim yeni bir kapla dökmeye döner.
+      expect(s.step).toBe(code === 'E_AUDIT_FIX' ? 'atest' : code === 'E_AMOUNT' ? 'edouble' : step);
       expect(s.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: code });
       expect(manifest.levels.find((l: any) => l.levelId === R.level(s).id).errorCodes).toContain(code);
       const texts = Object.entries(tr).filter(([k]) => k === code || k.startsWith(code + '.'));
@@ -161,6 +163,54 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(s.records.some((r: any) => r.clean === false)).toBe(true);
     });
   }
+  it('yeni durum: yardım yoktur, yanlış yer sonuç gösterilmeden kaydedilir, suyla ya da son okumayla kıyas ayrı tanınır', () => {
+    for (const code of ['E_SITE_WATER', 'E_SITE_LAST', 'E_SITE']) {
+      const [taskId, step] = probes[code], q = byId[taskId], n = Number(step[1]), o = q.objects[n];
+      const s = until(bench(taskId), step);
+      const at = (d: number) => d < 1 ? 'float' : d === 1 ? 'stay' : 'sink';
+      const water = at(o.m / o.v), last = at(o.m / o.after / (q.liquid.m / q.liquid.v));
+      const pick = code === 'E_SITE_WATER' ? water : code === 'E_SITE_LAST' ? last : ['float', 'stay', 'sink'].find((f) => ![water, last, o.result].includes(f));
+      expect(R.actions(s).map((a: any) => a.id)).not.toContain('hint');
+      if (!pick || pick === o.result) continue; // bu cisimde o yanılgı ayırt edilemez
+      doSteps(s, ['flag-' + pick]);
+      expect(s.err).toBeNull();
+      expect(s.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(code);
+      expect(manifest.levels.find((l: any) => l.levelId === L(24)).errorCodes).toContain(code);
+      expect((tr[code] as string).length).toBeGreaterThan(40);
+      expect(tr['s.' + code]).toBeTruthy();
+    }
+    // her üç yanılgı en az bir cisimde ayırt edilebilir
+    const seen = new Set<string>();
+    for (const q of tasks.filter((x: any) => x.kind === 'site')) q.objects.forEach((o: any, n: number) => {
+      for (const f of ['float', 'stay', 'sink']) {
+        const s = until(bench(q.id), 's' + n); doSteps(s, ['flag-' + f]);
+        const c = s.events.find((e: any) => e.type === 'attempt').payload.errorCode; if (c) seen.add(c);
+      }
+    });
+    expect([...seen].sort()).toEqual(['E_SITE', 'E_SITE_LAST', 'E_SITE_WATER']);
+  });
+  it('yanlış denemeden sonra veri yenilenir: L12 başka cisim, L15 başka kap, L17 başka boncuk takımı; ceza yoktur', () => {
+    const tool = until(bench('AR-01'), 'tpush'); doSteps(tool, ['push-rod']);
+    expect(tool.job.alt).toBe(true); expect(tool.step).toBe('tpush'); doSteps(tool, R.solve(tool)); expect(tool.done).toBe(true);
+    const eq = until(bench('EH-01'), 'eplace'); doSteps(eq, ['gap-0']);
+    expect([eq.step, eq.job.tries]).toEqual(['edouble', 1]); doSteps(eq, ['more']);
+    expect(() => doSteps(eq, [good(eq)])).not.toThrow(); expect(eq.err).toBeNull();
+    const drop = until(bench('KS-01'), 'drop'), q = byId['KS-01'];
+    doSteps(drop, ['bead-' + q.beads.findIndex((b: any) => b.rest !== q.targets[0])]);
+    expect(drop.job.set).toBe(1); expect(drop.job.placed).toEqual([]);
+    expect(good(drop)).toBe('bead-' + q.beads2.findIndex((b: any) => b.rest === q.targets[0]));
+    expect(R.actions(drop).map((a: any) => a.id)).toContain('bead-0');
+  });
+  it('L01–L06 tek kalıp değildir: kesir yalnız sonucun istediği görevlerde kurulur', () => {
+    const ways = new Set<string>(), seqs = new Set<string>();
+    for (const q of tasks.filter((x: any) => Number(x.levelId.slice(-2)) <= 6)) {
+      const s = bench(q.id); R.jumpTo(s, Number(q.levelId.slice(-2)) - 1); s.queue[0] = q.id; const t = R.migrate(s); 
+      ways.add(q.way ?? 'tam'); seqs.add(R.seqOf({ ...t, way: q.way }).join(' '));
+    }
+    expect([...ways].sort()).toEqual(['load', 'quick', 'short', 'tam', 'versus', 'vsheet']);
+    for (const way of ['short', 'versus', 'vsheet', 'load', 'quick']) expect(R.WAYS[way]).not.toContain('density');
+    expect(seqs.size).toBeGreaterThanOrEqual(7);
+  });
   it('bağımsız ve transfer hatası aynı örnekle değil, havuzdaki başka görevle yeniden ölçülür', () => {
     for (const li of [3, 4]) {
       const s = open(li), first = [...s.queue];
@@ -174,9 +224,9 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
   it('ipucu bağımsız sayılmaz, iki temiz çözüm olmadan ustalık yazılmaz', () => {
     const s = open(3);
     for (let n = 0; n < 4; n++) {
-      while (s.step !== 'density') doSteps(s, [[...R.goodActions(s)][0] as string]);
+      while (s.step !== 'verdict') doSteps(s, [[...R.goodActions(s)][0] as string]);
       doSteps(s, ['hint']); expect(s.hint).toBe(1);
-      while (s.step === 'density') doSteps(s, [[...R.goodActions(s)][0] as string]);
+      while (s.step === 'verdict') doSteps(s, [[...R.goodActions(s)][0] as string]);
       while (!s.port && s.step !== 'pick') doSteps(s, [[...R.goodActions(s)][0] as string]);
     }
     expect(s.port).toBe(true);
@@ -425,17 +475,18 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     }
   });
   it('oyun sırası kimlikten ayrıdır ve oyun kil takayla biter', () => {
-    expect(R.ORDER).toEqual([1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 23, 7].map(L));
+    expect(R.ORDER).toEqual([1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 24, 23, 7].map(L));
     expect(R.LEVELS.slice(0, 7).map((l: any) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7].map(L)); // eski sıra numaraları aynı
     const s = open(1); while (!s.port) doSteps(s, [good(s)]);
     doSteps(s, ['sail']); expect(R.level(s).id).toBe(L(8));
     const end = open(6); while (!end.done) doSteps(end, [good(end)]);
-    expect(R.LEVELS.filter((l: any) => !end.passed[l.id]).length).toBe(17); // yalnız oynadığı bölümün yıldızı var
+    expect(R.LEVELS.filter((l: any) => !end.passed[l.id]).length).toBe(18); // yalnız oynadığı bölümün yıldızı var
   });
   it('2. sürüm kaydı kimlikle taşınır: aynı görev ve adım sürer, görülenler korunur', () => {
-    const now = reach('SF-04', 'read');
-    const old = JSON.parse(JSON.stringify(now)); old.v = 2;
-    for (const k of ['level', 'seen', 'passed', 'mark', 'sel', 'placed', 'slots', 'rest', 'sample', 'usedHint', 'gone']) delete old[k];
+    // Eski kayıtta SF-04 oku-yaz yolundaydı: yeni yol yalnız yeni başlayan görevlere uygulanır.
+    const now = reach('SF-04', 'match');
+    const old = JSON.parse(JSON.stringify(now)); old.v = 2; old.step = 'read'; old.input = '';
+    for (const k of ['way', 'level', 'seen', 'passed', 'mark', 'sel', 'placed', 'slots', 'rest', 'sample', 'usedHint', 'gone']) delete old[k];
     const s = R.migrate(old);
     expect(s).toMatchObject({ v: 3, li: 1, level: L(2), step: 'read' });
     expect(R.task(s).id).toBe('SF-04');

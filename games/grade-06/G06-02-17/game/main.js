@@ -85,7 +85,9 @@
     }
     if (window.SINK_JOBS.JOBS[q.kind]) return jobUI.speech(s, q, s.help && last === 'hint');
     if (R.level(s).fresh) return workshopSpeech(s, q);
+    if (s.err === 'E_TUNE' && s.step === 'load') return t('E_LOADB.' + s.trial, { m: q.m + R.sum(s.blocks), v: q.v });
     if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s), v: q.v });
+    if (s.err && s.step === 'match') return t('E_CUPV');
     if (s.err === 'E_SHAPE') return t('E_SHAPE.' + s.trial, { m: R.boatMass(s), v: R.HULLS[s.hull] });
     if (s.err && s.step === 'method') return t('m.e' + s.gap);
     if (s.err === 'E_READ' && q.kind === 'sheet') return t(q.obj === 'oil' ? 'E_READ.oil' : q.initial ? 'E_READ.two' : 'E_READ.one', v);
@@ -93,6 +95,8 @@
     if (s.mend != null && last === 'mend') return t('a.mend');
     if (R.exam(s)) return t('a.exam');
     if (s.help && last === 'hint') return t('h.' + s.step, v);
+    if (s.way && ['verdict', 'observe', 'claim'].includes(s.step)) return s.step === 'observe' && s.way === 'load' ? t('a.observeLoad') : s.step === 'verdict' ? t('a.verdictWay') : s.step === 'claim' ? t(s.way === 'short' ? 'a.claimShort' : 'a.claim', v) : t('a.observeWay', { why: q.why });
+    if (s.way && ['match', 'load'].includes(s.step)) return t('a.' + s.step, { v: q.v, m: q.m });
     const plain = q.kind === 'sheet';
     if (R.stage(s) === 'independent' && ['balance', 'read', 'density', 'verdict'].includes(s.step)) return t('i.' + s.step); // yöntem hatırlatılmaz
     switch (s.step) {
@@ -289,7 +293,11 @@
     verdict(s, q) {
       const paper = ['sheet', 'exam'].includes(q.kind);
       if (!paper) flags();
-      if (R.exam(s)) { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', fmt(s.dIn) + ' g/cm³'); } else facts(s, q, { m: 1, v: 1, d: 1 });
+      if (R.exam(s) && !s.way) { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', fmt(s.dIn) + ' g/cm³'); }
+      else if (s.way) { // bölmesiz yol: aynı hacimdeki suyun kütlesiyle kıyaslanır
+        const v = R.exam(s) ? s.vIn : q.v;
+        lines([[t('objectMass'), q.m + ' g'], [t('sameWater', { v: fmt(v) }), fmt(v) + ' g']]);
+      } else facts(s, q, { m: 1, v: 1, d: 1 });
       if (s.claim) { const p = el(work, 'div', '', 'pan thin'); el(p, 'span', t('myClaim')); el(p, 'b', t(s.claim.flag)); }
       el(work, 'h3', t(s.flag ? 'cardAsk' : 'flagFirst'));
       const box = el(work, 'div', '', 'cards');
@@ -307,7 +315,21 @@
       if (s.say.length) btn(work, 'back', t('m.back'));
       if (s.say.length === 3) btn(work, 'check', t('check'), 'primary');
     },
-    release(s, q) { if (q.kind !== 'taka') facts(s, q, { m: 1, v: 1, d: 1 }); pin(btn(hot, 'release', t('release')), 3.32, 3.1, .02); },
+    match(s, q) {
+      lines([[t('object'), q.name], [t('mass'), q.m + ' g'], [t('cupNow'), R.sum(s.job.cup || []) + ' cm³', 'sum']]);
+      el(work, 'p', t('cupAsk'), 'state');
+      const row = el(work, 'div', '', 'units');
+      for (const b of R.CUP) btn(row, 'cup-' + b, '+' + b + ' cm³');
+      if (s.job.cup?.length) { btn(row, 'cup-back', t('back1')); btn(work, 'check', t('cupDone'), 'primary'); }
+    },
+    load(s, q) {
+      lines([[t('emptyBuoy'), q.m + ' g'], [t('added'), (s.blocks.length ? s.blocks.join(' + ') : '0') + ' g'], [t('total'), q.m + R.sum(s.blocks) + ' g', 'sum'], [t('volume'), q.v + ' cm³']]);
+      const row = el(work, 'div', '', 'units');
+      for (const b of R.LOAD) btn(row, 'add-' + b, '+' + b + ' g');
+      if (s.blocks.length) btn(row, 'back', t('back1'));
+      btn(work, 'dunk', t('dunk'), 'primary');
+    },
+    release(s, q) { if (q.kind !== 'taka') facts(s, q, { m: 1, v: 1, d: !s.way }); pin(btn(hot, 'release', t('release')), 3.32, 3.1, .02); },
     freeze() { pin(btn(hot, 'freeze', '❄ ' + t('freeze')), -.9, 2.75, .5); },
     winter(s) { pin(btn(hot, s.sunk ? 'thaw' : 'whatif', t(s.sunk ? 'thaw' : 'whatif')), 3.32, 3.95, .02); },
     tune(s, q) {
@@ -331,7 +353,8 @@
       btn(work, 'launch', t('launch'), 'primary');
     },
     observe(s, q) {
-      if (q.kind === 'tune') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('total')); el(p, 'b', q.m + ' g · ' + q.v + ' cm³'); }
+      if (s.way === 'load') lines([[t('total'), q.m + ' + ' + R.sum(s.blocks) + ' = ' + q.v + ' g'], [t('volume'), q.v + ' cm³'], [t('result'), t('stay'), 'sum']]);
+      else if (q.kind === 'tune') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('total')); el(p, 'b', q.m + ' g · ' + q.v + ' cm³'); }
       else if (q.kind === 'taka') { const p = el(work, 'div', '', 'pan'); el(p, 'span', t('density')); el(p, 'b', R.boatMass(s) + ' ÷ ' + R.HULLS[s.hull] + ' = ' + fmt(R.boatMass(s) / R.HULLS[s.hull])); }
       else {
         const box = el(work, 'div', '', 'rows');
@@ -398,7 +421,10 @@
   function review(s) {
     el(work, 'h3', t('review'));
     for (const id of [...new Set((s.answers || []).map(a => a.id))]) {
-      const q = R.task({ queue: [id], ti: 0 }), box = el(work, 'div', '', 'review'); el(box, 'b', q.name);
+      const q = R.task({ queue: [id], ti: 0 }), box = el(work, 'details', '', 'review'), wrong = s.answers.some(x => x.id === id && x.code);
+      // Kısa ekranda kapalı gelir, dokununca açılır: liste kaydırmasız sığar.
+      box.open = innerHeight > 685; box.name = innerHeight > 685 ? '' : 'review';
+      el(box, 'summary', (wrong ? '✗ ' : '✓ ') + q.name);
       for (const a of s.answers.filter(x => x.id === id)) {
         const [card, flag] = a.response.split('+'), own = R.fmt(q.d);
         const said = a.step === 'read' ? a.response + ' cm³' : a.step === 'density' ? a.response.split(' ').slice(1).join(' ') : t(flag) + ', ' + t('card-' + card, { m: q.m, v: q.v });
@@ -469,7 +495,7 @@
     if (s.done) ending(s); else if (s.port) port(s); else if (window.SINK_JOBS.JOBS[q.kind]) { if (kind === 'observe') jobUI.observe(s, q); else jobUI.steps[kind](s, q); } else if (R.level(s).fresh) workshopSteps[kind](s, q); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
     if (!s.done) { if (legal('hint')) btn($('tools'), 'hint', t('hint')); btn($('tools'), 'listen', t('listen')); }
     document.body.dataset.meb = String(!s.done && !s.port && q.kind === 'meb');
-    sheet.hidden = !paper;
+    sheet.hidden = !paper; if (!paper) sheet.replaceChildren(); // gizli kâğıdın düğmeleri sayfada kalmasın
     if (paper) window.SINK_SHEET.render(sheet, { q, s, t, exam: R.exam(s), button: btn });
     if (view) view.update(s); else fallback();
     place();
@@ -487,7 +513,7 @@
     box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(170, 255 - tilt); g.lineTo(380, 255 + tilt); g.stroke();
     for (const [x, y] of [[170, 255 - tilt], [380, 255 + tilt]]) { g.strokeStyle = dark; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 45, y + 95); g.moveTo(x, y); g.lineTo(x + 45, y + 95); g.stroke(); box(x - 52, y + 95, 104, 12, '#ffb321'); }
     // dereceli silindir
-    const read = SEQAFTER(s, 'read'), level = q.initial + (read ? q.v : 0), Y = v => 440 - v * 1.35;
+    const read = SEQAFTER(s, R.seqOf(s).includes('match') ? 'match' : 'read'), level = q.initial + (read ? q.v : 0), Y = v => 440 - v * 1.35;
     box(620, Y(level), 96, 440 - Y(level), '#37bfe0'); g.strokeStyle = dark; g.lineWidth = 5; g.strokeRect(620, Y(160), 96, 440 - Y(160));
     g.fillStyle = dark; g.font = 'bold 19px system-ui'; for (let v = 0; v <= 160; v += 10) { g.fillRect(620, Y(v) - 1, v % 20 ? 14 : 26, 3); if (v % 20 === 0) g.fillText(v, 578, Y(v) + 6); }
     if (q.initial) box(612, Y(q.initial) - 2, 112, 5, '#d8402b');
@@ -501,7 +527,7 @@
     if (s.flag && !s.done) { g.fillStyle = '#e0442c'; g.font = 'bold 44px system-ui'; g.fillText('⚑', 846, deep[s.flag] + 14); }
     g.fillStyle = s.done ? '#fff' : dark; g.font = 'bold 27px system-ui'; g.fillText(q.name, 60, 60);
   }
-  const SEQAFTER = (s, step) => { const seq = R.SEQ[R.task(s).kind]; return seq.includes(step) && seq.indexOf(s.step) >= seq.indexOf(step); };
+  const SEQAFTER = (s, step) => { const seq = R.seqOf(s); return seq.includes(step) && seq.indexOf(s.step) >= seq.indexOf(step); };
 
   function resize() { view?.resize(); place(); }
   addEventListener('resize', resize);
@@ -516,7 +542,7 @@
 
   function feel(id) {
     const s = K.S, answered = s.events.find(e => e.type === 'attempt');
-    if (/^(add|back|weigh|fill|drain)/.test(id)) { sound('clink'); if (id.startsWith('add') && s.step === 'immerse') sound('correct', 420); }
+    if (/^(add|cup|back|weigh|fill|drain)/.test(id)) { sound('clink'); if (id.startsWith('add') && s.step === 'immerse') sound('correct', 420); }
     else if (id === 'pour') sound('pour', 120);
     else if (id === 'immerse') sound('pour', 480);
     else if (/^(release|dunk|launch)$/.test(id)) sound('splash', 120);
