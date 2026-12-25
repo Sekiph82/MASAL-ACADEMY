@@ -50,6 +50,6 @@
     {"ders":"ING","unite":10,"title":"Unit 10: Democracy","pdf":"https://cdn.eba.gov.tr/yardimcikaynaklar/2022/01/odsgm/beceri/2223/ing/6_ing_10.pdf","ids":["ING-10-03","ING-10-07","ING-10-17"],"repair":{"ING-10-03":"G06-04-12-L06","ING-10-07":"G06-04-12-L06","ING-10-17":"G06-04-12-L02"},"at":{"ING-10-03":{"no":3,"page":2,"answer":"B"},"ING-10-07":{"no":7,"page":3,"answer":"B"},"ING-10-17":{"no":17,"page":7,"answer":"D"}}}
   ],
   "G06-05-10": [
-    {"ders":"SOS","unite":3,"title":"3. Ünite: İnsanlar, Yerler ve Çevreler","pdf":"https://cdn.eba.gov.tr/yardimcikaynaklar/2022/01/odsgm/beceri/2223/sos/6_sos_3.pdf","ids":["SOS-3-08","SOS-3-17"],"repair":{"SOS-3-08":"G06-05-10-L01","SOS-3-17":"G06-05-10-L03"},"at":{"SOS-3-08":{"no":8,"page":4,"answer":"A"},"SOS-3-17":{"no":17,"page":10,"answer":"C"}}}
+    {"ders":"SOS","unite":3,"title":"3. Ünite: İnsanlar, Yerler ve Çevreler","pdf":"https://cdn.eba.gov.tr/yardimcikaynaklar/2022/01/odsgm/beceri/2223/sos/6_sos_3.pdf","ids":["SOS-3-08","SOS-3-17"],"repair":{"SOS-3-08":"G06-05-10-L06","SOS-3-17":"G06-05-10-L09"},"at":{"SOS-3-08":{"no":8,"page":4,"answer":"A"},"SOS-3-17":{"no":17,"page":10,"answer":"C"}}}
   ]
 }
