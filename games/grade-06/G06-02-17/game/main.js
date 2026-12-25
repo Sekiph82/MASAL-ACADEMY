@@ -3,7 +3,7 @@
   const t = await window.GAI18n, R = window.GAME_RULES, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const $ = id => document.getElementById(id), params = new URLSearchParams(location.search);
   const world = $('world'), hot = $('hot'), work = $('work'), sheet = $('sheet'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const fmt = R.fmt, storeKey = 'sink-float-v2';
+  const fmt = R.fmt, levelName = i => t('L' + Number(R.LEVELS[i].id.slice(-2))), storeKey = 'sink-float-v2';
   let muted = params.has('mute'), music = true, paused = false, view = null, last = '', prevErr = null, queued = false, saveTimer, captionTimer, loading = params.get('view') !== '2d';
   document.documentElement.toggleAttribute('data-loading', loading);
 
@@ -80,9 +80,10 @@
     const v = { name: q.name, m: q.m, v: q.v, d: fmt(q.d), i: q.initial, why: q.why, sum: s.blocks.join(' + ') };
     if (s.done) return t('a.done');
     if (s.port) {
-      const l = R.level(s), n = s.li + 1, lack = l.fresh ? !s.passed[l.id] : l.measured && !s.mastery[l.id];
+      const l = R.level(s), n = Number(l.id.slice(-2)), lack = l.fresh ? !s.passed[l.id] : l.measured && !s.mastery[l.id];
       return t('a.port' + n + (lack ? 'b' : ''));
     }
+    if (window.SINK_JOBS.JOBS[q.kind]) return jobUI.speech(s, q, s.help && last === 'hint');
     if (R.level(s).fresh) return workshopSpeech(s, q);
     if (s.err === 'E_TUNE') return t('E_TUNE.' + s.trial, { m: R.sandMass(s) });
     if (s.err === 'E_SHAPE') return t('E_SHAPE.' + s.trial, { m: R.boatMass(s), v: R.HULLS[s.hull] });
@@ -221,6 +222,7 @@
     }
   };
 
+  const jobUI = window.SINK_JOB_UI({ R, t, el, btn, hot, work, lines, grid, spot, flags: () => flags(), keypad: () => keypad(), fmt, next, bridge, rerender: () => refresh(), mebbox: $('mebbox') });
   function facts(s, q, parts) {
     const box = el(work, 'div', '', 'facts');
     for (const [k, val] of [['mass', parts.m && q.m + ' g'], ['volume', parts.v && q.v + ' cm³'], ['density', parts.d && fmt(q.d) + ' g/cm³']]) {
@@ -345,7 +347,7 @@
 
   // Kütle, hacim, yoğunluk tablosu: sınanan her örnek bir satır bırakır.
   function logbook(s, now) {
-    const rows = [...new Map(s.records.map(r => [r.id, R.task({ queue: [r.id], ti: 0 })])).values()].filter(q => !['sheet', 'exam', 'taka', 'cut', 'sort', 'layer', 'proof'].includes(q.kind)).slice(now ? -2 : -6);
+    const rows = [...new Map(s.records.map(r => [r.id, R.task({ queue: [r.id], ti: 0 })])).values()].filter(q => ['full', 'same', 'tune', 'ice'].includes(q.kind)).slice(now ? -2 : -6);
     if (now && !rows.includes(now)) rows.push(now);
     const box = el($('work'), 'div', '', 'logbook'); el(box, 'h3', t('logbook'));
     if (!rows.length) { el(box, 'p', t('logEmpty')); return; }
@@ -368,7 +370,7 @@
     const l = R.level(s), n = s.levelRecords.filter(r => r.independent).length, paper = R.exam(s);
     if (l.fresh) {
       const clean = s.levelRecords.filter(r => r.clean && !r.hinted).length;
-      el(work, 'p', s.passed[l.id] ? t('passed', { n: clean, of: s.levelRecords.length }) : t('failed', { need: l.need, n: clean }), s.passed[l.id] ? 'won' : 'state');
+      el(work, 'p', l.kind === 'meb' ? t('mebDone', { n: clean, of: s.levelRecords.length }) : s.passed[l.id] ? t('passed', { n: clean, of: s.levelRecords.length }) : t('failed', { need: l.need, n: clean }), s.passed[l.id] ? 'won' : 'state');
       const ids = new Set(s.levelRecords.map(r => r.id)), codes = [...new Set((s.errors || []).filter(e => ids.has(e.task)).map(e => e.code))];
       if (codes.length) el(work, 'p', t('revisit', { list: codes.map(c => t('s.' + c)).join(', ') }), 'state');
       if (legal('sail')) btn(work, 'sail', t('sail'), 'primary');
@@ -414,14 +416,19 @@
     const open = R.ORDER.map((id, n) => [R.LEVELS.findIndex(l => l.id === id), n]).filter(([i]) => !s.passed[R.LEVELS[i].id]);
     const left = R.LEVELS.reduce((a, l, i) => a + R.unseen(s, i), 0);
     el(work, 'p', t('endStars', { n: R.ORDER.length - open.length, of: R.ORDER.length }), 'won');
+    const fresh = R.ORDER.filter(id => !s.parts.includes(id)).map(id => R.LEVELS.findIndex(l => l.id === id));
+    if (fresh.length) {
+      el(work, 'p', t('endNew', { n: fresh.length }), 'state');
+      const b = btn(work, null, t('endFirst', { name: levelName(fresh[0]) }), 'primary'); b.id = 'firstNew'; b.dataset.gaUi = 'level'; b.onclick = () => openLevel(fresh[0]);
+    }
     el(work, 'p', left ? t('endLeft', { n: left }) : t('endAll'), 'state');
-    if (open.length) {
+    if (open.length && !fresh.length) {
       el(work, 'h3', t('endOpen'));
       const box = el(work, 'div', '', 'replay');
-      for (const [i, n] of open) { const b = btn(box, null, (n + 1) + '  ' + t('L' + (i + 1))); b.dataset.gaUi = 'level'; b.onclick = () => openLevel(i); }
+      for (const [i, n] of open) { const b = btn(box, null, (n + 1) + '  ' + levelName(i)); b.dataset.gaUi = 'level'; b.onclick = () => openLevel(i); }
     }
     btn(work, null, t('mapTitle')).onclick = () => showMap(true);
-    const again = btn(work, null, t('restart'), 'primary'); again.dataset.gaRestart = ''; again.dataset.gaUi = 'restart';
+    const again = btn(work, null, t('restart'), 'primary'); again.dataset.gaRestart = ''; again.dataset.gaUi = 'restart'; if (fresh.length) again.className = '';
     again.onclick = () => restart(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 1e6));
   }
   // Baştan başlasa da görülen görevler unutulmaz: görülmeyen yine önce gelir.
@@ -438,7 +445,7 @@
     R.ORDER.forEach((id, n) => {
       const i = R.LEVELS.findIndex(l => l.id === id), unseen = R.unseen(s, i), star = s.passed[id], here = i === s.li && !s.done;
       const b = btn(list, null, '', 'stop' + (star ? ' star' : '') + (here ? ' here' : ''));
-      el(b, 'i', star ? '★' : String(n + 1)); const c = el(b, 'span', ''); el(c, 'b', t('L' + (i + 1)));
+      el(b, 'i', star ? '★' : String(n + 1)); const c = el(b, 'span', ''); el(c, 'b', levelName(i));
       el(c, 'small', [t(star ? 'mapStar' : s.parts.includes(id) ? 'mapDone' : 'mapNew'), unseen ? t('mapLeft', { n: unseen }) : t('mapNone')].join(' · '));
       b.dataset.level = id; b.onclick = () => { showMap(false); openLevel(i); };
     });
@@ -450,17 +457,18 @@
     const s = K.S, q = R.task(s), kind = s.done ? 'done' : s.port ? 'port' : s.step, paper = !s.done && !s.port && ['sheet', 'exam'].includes(q.kind);
     if (document.body.classList.contains('fold') && last && last !== 'listen') fold(false);
     document.body.dataset.step = kind; document.body.dataset.paper = String(paper); if (paper) $('caption').classList.remove('on'); /* önceki sahnenin sesi sınav kâğıdında kalmasın */ document.body.classList.toggle('calc', ['read', 'density'].includes(kind));
-    work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren();
+    work.replaceChildren(); hot.replaceChildren(); $('tools').replaceChildren(); $('mebbox').hidden = true;
     $('feedback').textContent = speech(s, q);
     $('guide').className = s.err ? 'warn' : ['observe', 'port', 'done'].includes(kind) ? 'ok' : '';
     if (last) $('feedback').dataset.gaConfirmed = last; else delete $('feedback').dataset.gaConfirmed;
-    $('progress').textContent = t('count', { level: t('L' + (s.li + 1)), n: Math.min(s.ti + 1, s.queue.length), of: s.queue.length });
-    $('sample').textContent = s.done ? t('doneTitle') : s.port ? t('L' + (s.li + 1)) : q.name;
+    $('progress').textContent = t('count', { level: levelName(s.li), n: Math.min(s.ti + 1, s.queue.length), of: s.queue.length });
+    $('sample').textContent = s.done ? t('doneTitle') : s.port ? levelName(s.li) : q.name;
     $('goal').textContent = s.done ? t('doneGoal') : s.port || paper ? '' : q.cue;
     $('mapOpen').textContent = t('map') + (s.done ? '' : ' · ' + (R.ORDER.indexOf(R.level(s).id) + 1) + '/' + R.ORDER.length);
     document.body.dataset.fresh = String(R.level(s).fresh && !s.done);
-    if (s.done) ending(s); else if (s.port) port(s); else if (R.level(s).fresh) workshopSteps[kind](s, q); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
+    if (s.done) ending(s); else if (s.port) port(s); else if (window.SINK_JOBS.JOBS[q.kind]) { if (kind === 'observe') jobUI.observe(s, q); else jobUI.steps[kind](s, q); } else if (R.level(s).fresh) workshopSteps[kind](s, q); else { steps[kind](s, q); if (['pick', 'weigh', 'immerse', 'freeze', 'release', 'winter', 'claim', 'observe'].includes(kind) && !paper) logbook(s, kind === 'observe' && q.kind !== 'taka' ? q : null); }
     if (!s.done) { if (legal('hint')) btn($('tools'), 'hint', t('hint')); btn($('tools'), 'listen', t('listen')); }
+    document.body.dataset.meb = String(!s.done && !s.port && q.kind === 'meb');
     sheet.hidden = !paper;
     if (paper) window.SINK_SHEET.render(sheet, { q, s, t, exam: R.exam(s), button: btn });
     if (view) view.update(s); else fallback();
@@ -473,7 +481,7 @@
     c.width = 1200; c.height = 760;
     const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
     box(0, 0, 1200, 760, s.done ? '#1c3557' : '#86dfe6'); box(0, 470, 1200, 290, '#e79a5c'); box(0, 470, 1200, 12, '#c67a41');
-    if (R.level(s).fresh && !s.done) { g.fillStyle = dark; g.font = 'bold 30px system-ui'; g.fillText(t('L' + (s.li + 1)), 40, 50); return; }
+    if (R.level(s).fresh && !s.done) { g.fillStyle = dark; g.font = 'bold 30px system-ui'; g.fillText(levelName(s.li), 40, 50); return; }
     // terazi
     const tilt = s.step === 'balance' ? Math.max(-1, Math.min(1, (R.sum(s.blocks) - q.m) / 40)) * 26 : 0;
     box(268, 250, 14, 200, dark); g.strokeStyle = '#ffb321'; g.lineWidth = 14; g.beginPath(); g.moveTo(170, 255 - tilt); g.lineTo(380, 255 + tilt); g.stroke();
@@ -508,7 +516,8 @@
 
   function feel(id) {
     const s = K.S, answered = s.events.find(e => e.type === 'attempt');
-    if (/^(add|back|weigh)/.test(id)) { sound('clink'); if (id.startsWith('add') && s.step === 'immerse') sound('correct', 420); }
+    if (/^(add|back|weigh|fill|drain)/.test(id)) { sound('clink'); if (id.startsWith('add') && s.step === 'immerse') sound('correct', 420); }
+    else if (id === 'pour') sound('pour', 120);
     else if (id === 'immerse') sound('pour', 480);
     else if (/^(release|dunk|launch)$/.test(id)) sound('splash', 120);
     else if (/^(press|pinch|freeze)$/.test(id)) sound('clink');
@@ -519,6 +528,8 @@
   }
   K.on((ev, a) => {
     last = ev === 'step' ? a.id : '';
+    if (R.task(K.S).kind === 'meb' && !K.S.port) bridge.mebSkip?.();
+    if (ev === 'step' && /^meb-/.test(a.id)) { const q = R.task(K.S), x = K.S.job.given; void bridge.mebSave?.(q.mebId, x, x === q.answer); }
     if (ev === 'step' || (ev === 'reset' && window.__SINK__)) { relay(); saveSoon(); if (last) feel(last); }
     if (last !== 'listen') window.speechSynthesis?.cancel();
     refresh();

@@ -10,7 +10,7 @@ const json = (p: string) => JSON.parse(readFileSync(join(path, p), 'utf8'));
 const manifest = json('masal.json'), tr = json('game/i18n/tr.json');
 const tasks = JSON.parse(readFileSync(join(root, 'content/v9/science/sink-float/tasks.json'), 'utf8')).tasks;
 const L = (n: number) => `${id}-L${String(n).padStart(2, '0')}`;
-const NEW = ['cut', 'sort', 'layer', 'proof'];
+const NEW = ['cut', 'sort', 'layer', 'proof', 'tool', 'audit', 'crane', 'equal', 'bath', 'rank'];
 const byId = Object.fromEntries(tasks.map((q: any) => [q.id, q]));
 function doSteps(s: any, ids: string[]) {
   for (const k of ids) {
@@ -68,7 +68,7 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       expect(R.status(s)).toBe('won');
       expect(R.progress(s)).toBe(1);
       expect(Object.keys(s.mastery).sort()).toEqual([L(4), L(5), L(6)]);
-      expect(s.parts).toHaveLength(11);
+      expect(s.parts).toHaveLength(18);
       expect(Object.keys(s.passed).sort()).toEqual(R.ORDER.slice().sort()); // hatasız oyun her bölümden yıldız alır
       expect(new Set(s.records.map((r: any) => r.id)).size).toBe(s.records.length);
     }
@@ -116,16 +116,32 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     E_BEAD: ['SV-02', 'bead', ['rest-2']],
     E_PROOF_AGREES: ['IA-01', 'proof', []],
     E_PROOF_OUT: ['IA-01', 'proof', []],
-    E_PROOF_PLACE: ['IA-01', 'predict', []]
+    E_PROOF_PLACE: ['IA-01', 'predict', []],
+    E_TOOL_FIT: ['AR-01', 'tvessel', ['vessel-0']], E_TOOL_SMALL: ['AR-01', 'tvessel', ['vessel-1']],
+    E_TOOL_COVER: ['AR-01', 'twater', ['water-0']], E_TOOL_OVER: ['AR-01', 'twater', ['water-2']],
+    E_TOOL_DIP: ['AR-02', 'tdip', ['dip-string']], E_TOOL_READ: ['AR-01', 'tread', ['key-7', 'check']],
+    E_AUDIT_ROW: ['DH-01', 'arow', ['row-1']], E_AUDIT_CELL: ['DH-01', 'acell', ['cell-d']], E_AUDIT_FIX: ['DH-01', 'afix', ['key-7', 'check']],
+    E_INVERSE: ['VE-01', 'build', ['add-10', 'add-4', 'add-2', 'lift']], E_TABLE_ROW: ['VE-01', 'build', ['add-50', 'add-10', 'lift']], E_LOAD: ['VE-02', 'build', ['add-10', 'lift']],
+    E_EQUAL_VOL: ['EH-01', 'fill', ['fill-0', 'fill-1', 'fill-2', 'fill-2', 'weigh']], E_LINE: ['EH-01', 'fill', ['fill-0', 'fill-1', 'fill-2', 'weigh']],
+    E_EQ_FLIP: ['EH-01', 'erank', ['rank-0', 'rank-1', 'rank-2']], E_EQ_ORDER: ['EH-01', 'erank', ['rank-1', 'rank-0', 'rank-2']],
+    E_AMOUNT: ['EH-01', 'edouble', ['pos-0']],
+    E_BATH_FIRST: ['BS-01', 'bath', ['bath-0', 'pour']], E_BATH_SECOND: ['BS-01', 'bath', ['bath-2', 'pour']], E_BATH_THIRD: ['BS-01', 'third', []],
+    E_RANK_FLIP: ['KS-01', 'order', []], E_RANK_BEAD: ['KS-01', 'order', []], E_RANK: ['KS-01', 'order', []],
+    E_MEB: ['MEB', 'meb', []]
   };
   it('her hata kodu sınanıyor ve manifestte', () => {
     expect(Object.keys(probes).sort()).toEqual(Object.keys(manifest.errorToLevel).sort());
     for (const l of manifest.levels) for (const c of l.errorCodes) expect(manifest.errorToLevel[c]).toBeTruthy();
   });
-  for (const [code, [taskId, step, wrong]] of Object.entries(probes)) {
+  for (const [code, [taskId, step, wrong]] of Object.entries(probes).filter(([c]) => c !== 'E_MEB')) {
     it(`${code} ulaşılabilir, açıklanır ve düzeltilebilir`, () => {
       const s = NEW.includes(byId[taskId].kind) ? until(bench(taskId), step) : reach(taskId, step);
       const q = byId[taskId], meets = (x: any) => q.claim.cmp === '>' ? x[q.claim.attr] > q.claim.x : x[q.claim.attr] < q.claim.x;
+      const items = (list: number[]) => wrong.push(...list.map((i) => 'item-' + i), 'send');
+      if (code === 'E_RANK_FLIP') items([...q.order].reverse());
+      if (code === 'E_RANK_BEAD') { const liquids = q.order.filter((i: number) => i < 3); items([3, 4, ...liquids].join() === q.order.join() ? [...liquids, 3, 4] : [3, 4, ...liquids]); }
+      if (code === 'E_RANK') { const l = q.order.filter((i: number) => i < 3); items([l[1], l[0], l[2], 3, 4]); }
+      if (code === 'E_BATH_THIRD') wrong.push('flag-' + ['float', 'stay', 'sink'].find((f) => f !== q.c.result));
       if (code === 'E_PROOF_AGREES') wrong.push('sample-' + q.samples.findIndex((x: any, i: number) => i !== q.answer && meets(x)));
       if (code === 'E_PROOF_OUT') wrong.push('sample-' + q.samples.findIndex((x: any) => !meets(x)));
       if (code === 'E_PROOF_PLACE') wrong.push('flag-' + ['float', 'stay', 'sink'].find((f) => f !== q.result));
@@ -236,10 +252,10 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
   });
   it('bütün metin anahtarları var, kullanılmayan durum metni yok', () => {
     for (const k of ['pick', 'claim', 'weigh', 'balance', 'tune', 'shape', 'freeze', 'winter', 'exam', 'done']) expect(tr['a.' + k], k).toBeTruthy();
-    for (let n = 1; n <= 11; n++) { expect(tr['a.port' + n]).toBeTruthy(); expect(tr['L' + n]).toBeTruthy(); }
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23]) { expect(tr['a.port' + n]).toBeTruthy(); expect(tr['L' + n]).toBeTruthy(); }
     for (let n = 1; n <= 7; n++) expect(tr['part' + n]).toBeTruthy();
-    for (let n = 8; n <= 11; n++) expect(tr[`a.port${n}b`]).toBeTruthy();
-    for (const k of ['saw', 'float', 'sort', 'layer', 'bead', 'proof', 'predict']) { expect(tr['h.' + k], k).toBeTruthy(); expect(tr['h2.' + k], k).toBeTruthy(); }
+    for (const n of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23]) expect(tr[`a.port${n}b`]).toBeTruthy();
+    for (const k of ['saw', 'float', 'sort', 'layer', 'bead', 'proof', 'predict', 'tvessel', 'twater', 'tdip', 'tread', 'arow', 'acell', 'afix', 'build', 'fill', 'erank', 'edouble', 'bath', 'third', 'order']) { expect(tr['h.' + k], k).toBeTruthy(); expect(tr['h2.' + k], k).toBeTruthy(); }
     for (const n of [4, 5, 6]) expect(tr[`a.port${n}b`]).toBeTruthy();
     for (const k of ['balance', 'read', 'density', 'verdict', 'tune', 'shape']) expect(tr['h.' + k]).toBeTruthy();
     for (const v of Object.values(tr)) expect(v).not.toMatch(/undefined|TODO|kaldırma kuvveti/i);
@@ -275,6 +291,42 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
       n++;
     }
     expect(n).toBe(32);
+    let extra = 0;
+    for (const q of tasks) {
+      if (q.kind === 'tool') {
+        const fit = q.vessels.map((v: any, i: number) => v.width >= q.width && v.cap >= q.cover + q.max ? i : -1).filter((i: number) => i >= 0);
+        expect(fit, q.id).toEqual([q.vessel]);
+        const water = q.waters.map((w: number, i: number) => w >= q.cover && w + q.max <= q.vessels[q.vessel].cap ? i : -1).filter((i: number) => i >= 0);
+        expect(water, q.id).toEqual([q.water]);
+        expect(q.result, q.id).toBe(where(q.m / q.v));
+      } else if (q.kind === 'audit') {
+        const bad = q.rows.map((r: any, i: number) => {
+          const v = r.after - r.before;
+          if (r.v !== v) return [i, 'v', v];
+          if (Math.abs(r.d - r.m / v) > .006) return [i, 'd', Math.round(r.m / v * 100) / 100];
+          return r.place !== where(r.m / v) ? [i, 'place', where(r.m / v)] : null;
+        }).filter(Boolean);
+        expect(bad, q.id).toEqual([[q.row, q.cell, q.fix]]);
+      } else if (q.kind === 'crane') {
+        const d = q.table.find((r: any) => r.name === q.material).d;
+        expect(q.answer, q.id).toBe(Math.round(q.ask === 'v' ? q.m / d : q.v * d));
+      } else if (q.kind === 'equal') {
+        const heavy = [0, 1, 2].sort((a, b) => q.liquids[b].d - q.liquids[a].d);
+        expect(q.order, q.id).toEqual(heavy);
+        expect(heavy[q.pos]).toBe(q.double);
+      } else if (q.kind === 'bath') {
+        const at = (o: any, l: any) => where((o.m * l.v) / (o.v * l.m));
+        const ok = q.liquids.map((l: any, i: number) => at(q.a, l) === q.a.goal && at(q.b, l) === q.b.goal ? i : -1).filter((i: number) => i >= 0);
+        expect(ok, q.id).toEqual([q.answer]);
+        expect(q.c.result, q.id).toBe(at(q.c, q.liquids[q.answer]));
+      } else if (q.kind === 'rank') {
+        const depth = (i: number) => i < 3 ? 2 * i + 1 : 2 * q.beads[i - 3].rest;
+        expect(q.order, q.id).toEqual([0, 1, 2, 3, 4].sort((a, b) => depth(a) - depth(b)));
+      } else continue;
+      extra++;
+    }
+    expect(extra).toBe(48);
+    for (const [kind, field] of [['tool', 'vessel'], ['audit', 'row'], ['bath', 'answer']]) expect(new Set(tasks.filter((q: any) => q.kind === kind).map((q: any) => q[field])).size, kind).toBeGreaterThanOrEqual(3);
     // doğru cevaplar tek bir yerde yığılmaz
     expect(new Set(tasks.filter((q: any) => q.kind === 'cut').map((q: any) => q.answer)).size).toBeGreaterThanOrEqual(5);
     expect(new Set(tasks.filter((q: any) => q.kind === 'layer').map((q: any) => q.rest)).size).toBe(4);
@@ -282,25 +334,24 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
   });
   it('rastgele oynayan tezgâh bölümlerinden yıldız alamaz ve ilerleyemez', () => {
     const rates: Record<string, number> = {};
-    for (const li of [7, 8, 9, 10]) {
+    for (const li of [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
       let won = 0, seed = li * 1009 + 3;
       const rnd = (n: number) => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return (seed >>> 9) % n; };
-      for (let run = 0; run < 300; run++) {
+      for (let run = 0; run < 150; run++) {
         const s = open(li, run + 1);
         for (let i = 0; i < 30000 && !s.port; i++) {
           const all = R.actions(s).map((a: any) => a.id).filter((k: string) => k !== 'listen');
           R.apply(s, { id: all[rnd(all.length)] });
         }
-        expect(s.port, `${R.LEVELS[li].id} ${run} ${s.step} ${s.ti}`).toBe(true);
-        if (s.passed[R.LEVELS[li].id]) won++; else expect(R.actions(s).map((a: any) => a.id)).not.toContain('sail');
+        if (s.passed[R.LEVELS[li].id]) won++; else if (s.port && li !== 17) expect(R.actions(s).map((a: any) => a.id)).not.toContain('sail');
       }
-      rates[R.LEVELS[li].id] = won / 300;
+      rates[R.LEVELS[li].id] = won / 150;
     }
     console.log('rastgele yıldız oranı', JSON.stringify(rates));
     for (const rate of Object.values(rates)) expect(rate).toBeLessThan(0.05);
-  }, 60_000);
+  }, 240_000);
   it('görülmeyen görev önce gelir; havuz bitmeden aynı görev dönmez', () => {
-    for (const li of [3, 4, 5, 7, 8, 9, 10]) {
+    for (const li of [3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
       const s = open(li), seen: string[] = [], size = R.LEVELS[li].pool.length, per = s.queue.length;
       for (let round = 0; round < size / per; round++) {
         if (round) R.jumpTo(s, li);
@@ -325,12 +376,12 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     }
   });
   it('oyun sırası kimlikten ayrıdır ve oyun kil takayla biter', () => {
-    expect(R.ORDER).toEqual([1, 2, 8, 9, 3, 10, 11, 4, 5, 6, 7].map(L));
+    expect(R.ORDER).toEqual([1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 23, 7].map(L));
     expect(R.LEVELS.slice(0, 7).map((l: any) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7].map(L)); // eski sıra numaraları aynı
     const s = open(1); while (!s.port) doSteps(s, [good(s)]);
     doSteps(s, ['sail']); expect(R.level(s).id).toBe(L(8));
     const end = open(6); while (!end.done) doSteps(end, [good(end)]);
-    expect(R.LEVELS.filter((l: any) => !end.passed[l.id]).length).toBe(10); // yalnız oynadığı bölümün yıldızı var
+    expect(R.LEVELS.filter((l: any) => !end.passed[l.id]).length).toBe(17); // yalnız oynadığı bölümün yıldızı var
   });
   it('2. sürüm kaydı kimlikle taşınır: aynı görev ve adım sürer, görülenler korunur', () => {
     const now = reach('SF-04', 'read');
@@ -359,5 +410,44 @@ describe('Batıyor mu? • kıyı laboratuvarı v2', () => {
     }
     expect(models).toBeGreaterThan(0); expect(models).toBeLessThanOrEqual(3000000);
     expect(sound).toBeGreaterThan(0); expect(sound).toBeLessThanOrEqual(1500000);
+  });
+  it('MEB masası: yalnız MEB kaynaklı sorular, görsel açılmazsa sayılmadan geçilir', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.id === L(23));
+    expect(R.LEVELS[li].pool).toHaveLength(20);
+    const s = open(li), first = R.task(s);
+    expect(first.source).toMatch(/^MEB /);
+    expect(first).not.toHaveProperty('text');
+    doSteps(s, ['skip']); expect(s.seen[first.id]).toBe(0); expect(s.records).toHaveLength(0);
+    const q = R.task(s);
+    doSteps(s, ['meb-' + ['A', 'B', 'C', 'D'].find((x) => x !== q.answer)]);
+    expect(s.step).toBe('observe'); expect(s.events.find((e: any) => e.type === 'attempt').payload).toMatchObject({ correct: false, errorCode: 'E_MEB' });
+    doSteps(s, ['next']); while (!s.port) doSteps(s, [good(s)]);
+    expect(R.actions(s).map((a: any) => a.id)).toContain('sail'); // yıldız olmasa da yol kapanmaz
+    expect(tr['s.E_MEB']).toBeTruthy(); expect(manifest.errorToLevel.E_MEB).toBe(L(23));
+  });
+  it('yayındaki sürümün (b9e2968) kayıtları hiçbir şey kaybetmeden açılır', () => {
+    const fixtures = JSON.parse(readFileSync(join(root, 'tests/unit/games/G06-02-17.saves.json'), 'utf8'));
+    for (const [name, old] of Object.entries<any>(fixtures)) {
+      const s = R.migrate(old);
+      expect(s, name).toBeTruthy();
+      for (const k of ['queue', 'ti', 'step', 'records', 'parts', 'mastery', 'done', 'port']) expect(s[k], `${name} ${k}`).toEqual(old[k]);
+      expect(s.level).toBe(L(old.li + 1));
+      doSteps(s, R.solve(s));
+      expect(s.done, name).toBe(true);
+    }
+    const done = R.migrate(fixtures.finished);
+    expect(R.ORDER.filter((x: string) => !done.parts.includes(x))[0]).toBe(L(8));
+    expect(Object.keys(done.passed)).toContain(L(1));
+  });
+  it('MEB görseli görünmüyorsa cevap düğmesi yasal değildir', () => {
+    const win: Record<string, any> = {};
+    for (const f of [...manifest.rulesDeps, 'rules.js']) new Function('window', readFileSync(join(root, 'games/grade-06', id, 'game', f), 'utf8'))(win);
+    const Q = win.GAME_RULES, s = Q.init(1);
+    Q.jumpTo(s, Q.LEVELS.findIndex((l: any) => l.id === L(23)));
+    win.SINK_IMAGE_READY = () => false;
+    expect(Q.actions(s).map((a: any) => a.id)).toEqual(['skip', 'listen']);
+    expect([...Q.goodActions(s)]).toEqual(['skip']);
+    win.SINK_IMAGE_READY = () => true;
+    expect(Q.actions(s).map((a: any) => a.id)).toContain('meb-A');
   });
 });

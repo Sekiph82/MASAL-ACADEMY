@@ -15,7 +15,7 @@ const only = process.argv.slice(2);
 try {
   for (const [name, width, height] of [['tablet', 1400, 876], ['kisa', 1280, 560]].filter(x => !process.env.BOY || process.env.BOY === x[0])) {
     const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, locale: 'tr-TR' });
-    const page = await ctx.newPage(), errors = [];
+    let page = await ctx.newPage(); const errors = [];
     page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 300)));
     await page.goto(url);
     await page.waitForFunction(() => window.__SINK__?.stats()?.firstFrameMs, null, { timeout: 90000 });
@@ -58,16 +58,22 @@ try {
       'cut/saw': q => [q.answer === 3 ? 'mark-6' : 'mark-3', 'cut'],
       'sort/sort': q => ['parcel-0', 'bin-' + [0, 1, 2, 3].find(i => i !== q.parcels[0].answer)],
       'layer/layer': q => [...q.order.slice().reverse().flatMap((l, i) => ['liq-' + l, 'slot-' + i]), 'pour'],
-      'proof/proof': q => ['sample-' + (q.answer + 1) % 5]
+      'proof/proof': q => ['sample-' + (q.answer + 1) % 5],
+      'tool/tvessel': q => ['vessel-' + (q.vessel + 1) % 3], 'audit/arow': q => ['row-' + (q.row + 1) % 4],
+      'crane/build': q => ['add-10', 'lift'], 'equal/fill': () => ['fill-0', 'fill-1', 'fill-2', 'fill-2', 'weigh'],
+      'bath/bath': q => ['bath-' + (q.answer + 1) % 4, 'pour'], 'rank/order': q => [...[...q.order].reverse().map(i => 'item-' + i), 'send']
     };
-    for (const [n, level] of [[8, 'G06-02-17-L08'], [9, 'G06-02-17-L09'], [10, 'G06-02-17-L10'], [11, 'G06-02-17-L11']]) {
+    for (const [n, level] of [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23].map(n => [n, 'G06-02-17-L' + String(n).padStart(2, '0')])) {
       if (only.length && !only.includes(String(n))) continue;
+      // MEB görseli yalnız sitede açılır; burada yer tutucu görsel verilir (soru metni kullanılmaz).
+      if (n === 23) await page.evaluate(() => { window.MasalBridge.mebImage = async () => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="900"><rect width="700" height="900" fill="#fff" stroke="#234" stroke-width="6"/><text x="60" y="120" font-size="44">yer tutucu görsel</text></svg>'); });
       await openMap(level);
       const done = new Set();
       for (let i = 0; i < 90; i++) {
         const s = await state(); if (s.port) break;
         const q = await page.evaluate(() => window.GAME_RULES.task(window.__GA__.state()));
         const at = q.kind + '/' + s.step;
+        if (q.kind === 'meb') await page.waitForTimeout(250);
         if (s.ti === 0 && !done.has(at)) {
           done.add(at); await page.waitForTimeout(1600); faults += await check(n + ' ' + at); await shot(n + '-' + s.step, 300);
           if (wrong[at]) { for (const k of wrong[at](q)) await tap(k); await shot(n + '-' + s.step + '-yanlis', 1800); faults += await check(n + ' ' + at + ' yanlış'); assert.ok((await state()).err, at + ' hata beklendi'); if (at === 'proof/proof') { await tap('hint'); await shot(n + '-ipucu', 1500); faults += await check('ipucu'); } continue; }
@@ -97,7 +103,7 @@ try {
       await shot(n + '-sonuc', 2600); faults += await check(n + ' sonuç');
       console.log(name, level, 'yıldız', !!end.passed[level], 'temiz', end.levelRecords.filter(r => r.clean).length);
     }
-    if (!only.length) {
+    if (!only.length || only.includes('son')) {
       await openMap('G06-02-17-L02');
       for (let i = 0; i < 80; i++) { const s = await state(); if (s.port) break; if (i === 1) { await page.waitForTimeout(1500); faults += await check('L02'); await shot('2-eski', 300); } await tap(await good()); }
       await shot('2-eski-sonuc', 3500); faults += await check('L02 sonuç');
@@ -109,6 +115,21 @@ try {
       for (let i = 0; i < 80; i++) { const s = await state(); if (s.done) break; await tap(await good()); }
       await shot('9-bitis', 9000); faults += await check('bitiş');
       await page.locator('#mapOpen').tap(); await shot('9-bitis-harita', 500); faults += await check('bitiş harita');
+    }
+    // Yayındaki sürümün bitmiş kaydı: bitiş ekranı yeni bölümleri söyler ve ilk yeni bölüme götürür.
+    if (!only.length || only.includes('eski')) {
+      const saves = JSON.parse(readFileSync(join(import.meta.dirname, '../../../../tests/unit/games/G06-02-17.saves.json'), 'utf8'));
+      for (const [kind, save] of [['biten', saves.finished], ['yarim', saves.middle]]) {
+        await page.evaluate(v => localStorage.setItem('sink-float-v2', v), JSON.stringify(save));
+        const old = await ctx.newPage(); await old.addInitScript(v => { if (!sessionStorage.getItem('k')) { localStorage.setItem('sink-float-v2', v); sessionStorage.setItem('k', '1'); } }, JSON.stringify(save));
+        await page.close().catch(() => {});
+        await old.goto(url); await old.waitForFunction(() => window.__SINK__?.stats()?.firstFrameMs, null, { timeout: 90000 }); await old.waitForTimeout(3000);
+        const got = await old.evaluate(() => window.__GA__.state());
+        assert.deepEqual([got.done, got.li, got.step, got.records.length], [save.done, save.li, save.step, save.records.length]);
+        await old.screenshot({ path: join(out, name + '-eski-' + kind + '.png') });
+        if (kind === 'biten') { await old.locator('#firstNew').tap(); await old.waitForTimeout(1500); assert.equal((await old.evaluate(() => window.__GA__.state())).level, 'G06-02-17-L08'); }
+        page = old;
+      }
     }
     console.log(name, 'yerleşim kusuru', faults, 'sayfa hatası', errors.length, errors.slice(0, 5).join(' | '), JSON.stringify(await page.evaluate(() => window.__SINK__.stats())));
     await ctx.close();

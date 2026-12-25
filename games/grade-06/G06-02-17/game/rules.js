@@ -4,21 +4,23 @@
   const tasks = window.SINK_TASKS;
   const byId = Object.fromEntries(tasks.map(q => [q.id, q]));
   const G = 'G06-02-17-';
+  const { JOBS, repairs: jobRepairs, own: jobOwn } = window.SINK_JOBS;
   const LEVELS = [
     { id: G + 'L01', phase: 'model' }, { id: G + 'L02', phase: 'partial' }, { id: G + 'L03', phase: 'guided' },
     { id: G + 'L04', phase: 'independent' }, { id: G + 'L05', phase: 'transfer' }, { id: G + 'L06', phase: 'exam' },
     { id: G + 'L07', phase: 'partial' },
     // Sonradan eklenenler sona yazılır: eski kimliklerin sırası ve anlamı değişmez. Oyun sırası ORDER’dadır.
-    { id: G + 'L08', phase: 'partial' }, { id: G + 'L09', phase: 'partial' }, { id: G + 'L10', phase: 'partial' }, { id: G + 'L11', phase: 'partial' }
+    { id: G + 'L08', phase: 'partial' }, { id: G + 'L09', phase: 'partial' }, { id: G + 'L10', phase: 'partial' }, { id: G + 'L11', phase: 'partial' },
+    ...[12, 13, 14, 15, 16, 17, 23].map(n => ({ id: G + 'L' + n, phase: 'partial' }))
   ].map(l => {
     const pool = tasks.filter(q => q.levelId === l.id).map(q => q.id);
     const measured = ['independent', 'transfer', 'exam'].includes(l.phase);
-    const fresh = ['cut', 'sort', 'layer', 'proof'].includes(byId[pool[0]].kind); // 8 görevlik havuz, her gelişte 4
-    const count = measured ? 2 : fresh ? 4 : pool.length;
+    const kind = byId[pool[0]].kind, fresh = ['cut', 'sort', 'layer', 'proof'].includes(kind) || !!JOBS[kind]; // 8 görevlik havuz, her gelişte 4 (MEB 5)
+    const count = measured ? 2 : kind === 'meb' ? 5 : fresh ? 4 : pool.length;
     // Yıldız için ilk seferde ve ipucusuz doğru sayısı.
-    return { ...l, pool, measured, fresh, count, need: measured ? 2 : Math.ceil(count * .75), n: 1 };
+    return { ...l, pool, kind, measured, fresh, count, need: measured ? 2 : Math.ceil(count * .75), n: 1 };
   });
-  const ORDER = [1, 2, 8, 9, 3, 10, 11, 4, 5, 6, 7].map(n => G + 'L' + String(n).padStart(2, '0'));
+  const ORDER = [1, 2, 8, 9, 12, 3, 10, 11, 4, 5, 6, 13, 14, 15, 16, 17, 23, 7].map(n => G + 'L' + String(n).padStart(2, '0'));
   const at = id => LEVELS.findIndex(l => l.id === id);
   const SEQ = {
     full: ['pick', 'claim', 'weigh', 'balance', 'immerse', 'read', 'density', 'verdict', 'release', 'observe'],
@@ -31,7 +33,8 @@
     cut: ['saw', 'float', 'observe'],
     sort: ['sort', 'observe'],
     layer: ['layer', 'bead', 'observe'],
-    proof: ['proof', 'predict', 'observe']
+    proof: ['proof', 'predict', 'observe'],
+    ...Object.fromEntries(Object.entries(JOBS).map(([k, j]) => [k, j.seq]))
   };
   const BLOCKS = [50, 20, 10, 5, 2], SAND = [20, 10, 5], HULLS = [40, 60, 80, 100, 120];
   // Hata → tekrar kurulacak adım. Seviye eşlemesi ERROR_TO_LEVEL içindedir.
@@ -39,9 +42,9 @@
     E_MASS_ONLY: 'verdict', E_SIZE_ONLY: 'verdict', E_COMPARE: 'verdict', E_PREDICT: 'verdict', E_TUNE: 'tune', E_SHAPE: 'shape',
     E_CUT_GRAM: 'saw', E_CUT_PART: 'saw', E_CUT: 'saw', E_PIECE: 'float', E_SORT_READ: 'sort', E_SORT_MASS: 'sort', E_SORT: 'sort',
     E_LAYER_MASS: 'layer', E_LAYER_FLIP: 'layer', E_LAYER: 'layer', E_BEAD_WATER: 'bead', E_BEAD: 'bead',
-    E_PROOF_AGREES: 'proof', E_PROOF_OUT: 'proof', E_PROOF_PLACE: 'predict' };
+    E_PROOF_AGREES: 'proof', E_PROOF_OUT: 'proof', E_PROOF_PLACE: 'predict', ...jobRepairs };
   const OWN = { E_TUNE: 'L02', E_SHAPE: 'L07', E_CUT_GRAM: 'L08', E_CUT_PART: 'L08', E_CUT: 'L08', E_PIECE: 'L08', E_SORT_READ: 'L09', E_SORT_MASS: 'L09', E_SORT: 'L09',
-    E_LAYER_MASS: 'L10', E_LAYER_FLIP: 'L10', E_LAYER: 'L10', E_BEAD_WATER: 'L10', E_BEAD: 'L10', E_PROOF_AGREES: 'L11', E_PROOF_OUT: 'L11', E_PROOF_PLACE: 'L11' };
+    E_LAYER_MASS: 'L10', E_LAYER_FLIP: 'L10', E_LAYER: 'L10', E_BEAD_WATER: 'L10', E_BEAD: 'L10', E_PROOF_AGREES: 'L11', E_PROOF_OUT: 'L11', E_PROOF_PLACE: 'L11', ...jobOwn };
   // Yöntem cümlesi: her boşlukta ilk seçenek doğrudur, ekranda sıra görevden göreve döner.
   const SAY = [[null, 'E_DIVIDE_ORDER', 'E_CALC'], [null, 'E_MASS_ONLY', 'E_SIZE_ONLY'], [null, 'E_COMPARE', 'E_MASS_ONLY']];
   const MEND = 'SF-02', MEND_ORDER = ['read', 'density', 'verdict']; // onarım: ilk bölümün örneği, takılınan adımdan başlar
@@ -72,7 +75,7 @@
     Object.assign(s, { step: SEQ[q.kind][0], input: '', top: null, unit: null, flag: null, why: null, claim: null, card: null,
       blocks: [], hull: 0, lamp: false, trial: null, sunk: false, err: null, dirty: false, help: false, misses: 0, vIn: null, dIn: null, say: [], gap: null,
       hint: q.phase === 'model' ? 3 : q.phase === 'guided' ? 1 : 0, port: false,
-      mark: null, sel: null, placed: [null, null, null], slots: [null, null, null], rest: null, sample: null, usedHint: false, gone: null });
+      job: {}, mark: null, sel: null, placed: [null, null, null], slots: [null, null, null], rest: null, sample: null, usedHint: false, gone: null });
     s.seen = s.seen || {};
     s.seen[q.id] = (s.seen[q.id] || 0) + 1;
   }
@@ -114,7 +117,7 @@
     const s = JSON.parse(JSON.stringify(old));
     const li = s.level ? at(s.level) : s.li;
     if (!LEVELS[li]) return null;
-    s.li = li; s.level = LEVELS[li].id; s.records = s.records || []; s.parts = s.parts || []; s.mastery = s.mastery || {};
+    s.li = li; s.level = LEVELS[li].id; s.job = s.job || {}; s.records = s.records || []; s.parts = s.parts || []; s.mastery = s.mastery || {};
     if (s.v === 2) {
       s.v = 3; s.seen = {}; s.passed = {};
       for (const r of s.records) s.seen[r.id] = (s.seen[r.id] || 0) + 1;
@@ -136,8 +139,9 @@
     let ids;
     const q0 = task(s);
     // Yeni bölümlerde yıldız alınmadan "devam" yoktur: yeni görevlerle yine denenir (harita her zaman açıktır).
-    if (s.port && level(s).fresh) ids = [...(s.passed[level(s).id] ? ['sail'] : []), 'again'];
+    if (s.port && level(s).fresh) ids = [...(s.passed[level(s).id] || level(s).kind === 'meb' ? ['sail'] : []), 'again'];
     else if (s.port) ids = ['sail', ...(mendStep(s) ? ['mend'] : []), ...(level(s).measured && !s.mastery[level(s).id] ? ['again'] : [])];
+    else if (JOBS[q0.kind] && s.step !== 'observe') ids = JOBS[q0.kind].actions(s, q0);
     else ids = {
       pick: () => ['pick'], weigh: () => ['weigh'], immerse: () => ['immerse'], freeze: () => ['freeze'],
       claim: () => [...FLAGS, 'why-mass', 'why-size', 'why-stuff'],
@@ -161,7 +165,7 @@
       predict: () => [...FLAGS]
     }[s.step]();
     if (!s.port && !s.help && !exam(s) && ['read', 'density', 'verdict', 'method', 'tune', 'shape', 'balance'].includes(s.step) && task(s).phase !== 'model') ids.push('hint');
-    if (!s.port && level(s).fresh && s.step !== 'observe' && (s.help ? s.hint < 2 : true)) ids.push('hint'); // iki kademeli ipucu
+    if (!s.port && level(s).fresh && q0.kind !== 'meb' && s.step !== 'observe' && (s.help ? s.hint < 2 : true)) ids.push('hint'); // iki kademeli ipucu
     return [...ids.map(id => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
   function check(s, stepId, response, code) {
@@ -183,16 +187,18 @@
     if (i < seq.length - 1) { s.step = seq[i + 1]; s.input = ''; s.help = false; s.misses = 0; return; }
     finishTask(s);
   }
-  function finishTask(s) {
+  function finishTask(s, skipped) {
     const q = task(s), l = level(s);
     if (s.mend != null) { start(s, s.mend); return; }
     const independent = l.measured && !s.dirty && !s.hint;
+    if (!skipped) {
     const record = { id: q.id, level: l.id, clean: !s.dirty, independent, claim: s.claim && s.claim.flag === q.result, hinted: s.usedHint };
     s.records.push(record); s.levelRecords.push(record);
     if (q.id === 'SF-02') event(s, 'tutorial_completed', {});
     // Hatalı veya yardımlı bağımsız görev aynı örnekle değil, havuzdaki başka örnekle yeniden ölçülür.
     if (l.measured && !exam(s) && !independent && s.spare.length) s.queue.push(s.spare.shift());
     if (s.ti < s.queue.length - 1) { s.ti++; begin(s); return; }
+    }
     const good = s.levelRecords.filter(r => r.independent).length;
     if (l.measured && good >= 2) s.mastery[l.id] = { clean: good, total: s.levelRecords.length };
     event(s, 'level_completed', { phase: l.phase, tasksTotal: s.levelRecords.length,
@@ -219,6 +225,7 @@
       event(s, 'hint_used', { taskId: q.id, hintLevel: s.hint }); return;
     }
     s.err = null;
+    if (JOBS[q.kind] && s.step !== 'observe' && JOBS[q.kind].apply(s, q, k, context(s, q))) return;
     if (level(s).fresh && workshop(s, k)) return;
     if (k.startsWith('key-')) {
       const ch = k.slice(4);
@@ -293,6 +300,16 @@
     advance(s); // pick, weigh, immerse, freeze, release, next
   }
 
+  const context = (s, q) => ({
+    check: (stepId, response, code) => check(s, stepId, response, code),
+    advance: () => advance(s),
+    // MEB görseli açılamayınca: soru görülmüş sayılmaz, sonrakine geçilir.
+    skip() {
+      s.seen[q.id] = Math.max(0, (s.seen[q.id] || 1) - 1);
+      if (s.ti < s.queue.length - 1) { s.ti++; begin(s); return; }
+      finishTask(s, true);
+    }
+  });
   // L08–L11: cevap dünyada bir iştir (kes, taşı, dök, seç). Her karar tek tek denetlenir.
   function sawCode(q, mark) {
     if (mark === q.answer) return null;
@@ -376,10 +393,11 @@
   // Geçerli bütün doğru eylemler. İddia adımında yanlış yoktur, her bayrak ve kart geçerlidir.
   function goods(s) {
     if (s.done) return [];
-    if (s.port) return [level(s).fresh && !s.passed[level(s).id] ? 'again' : 'sail'];
+    if (s.port) return [level(s).fresh && !s.passed[level(s).id] && level(s).kind !== 'meb' ? 'again' : 'sail'];
     const q = task(s);
     const typed = goal => s.input === goal ? 'check' : goal.startsWith(s.input) ? 'key-' + goal[s.input.length] : 'key-del';
     const fill = (left, list) => left < 0 ? 'back' : 'add-' + list.find(b => b <= left);
+    if (JOBS[q.kind] && s.step !== 'observe') return [JOBS[q.kind].good(s, q)];
     switch (s.step) {
       case 'claim': return !s.flag ? FLAGS : ['why-stuff', 'why-mass', 'why-size'];
       case 'balance': return [fill(q.m - sum(s.blocks), BLOCKS)];
@@ -405,7 +423,7 @@
   }
   function solve(state) {
     const s = JSON.parse(JSON.stringify(state)), route = [];
-    while (!s.done && route.length < 900) {
+    while (!s.done && route.length < 3000) {
       const a = goods(s)[0];
       if (!actions(s).some(x => x.id === a)) throw Error(s.step + ' ' + a);
       route.push(a); apply(s, { id: a });
@@ -426,7 +444,7 @@
     status: s => s.done ? 'won' : 'playing',
     goodActions: s => new Set(goods(s)),
     tags(s, a) {
-      if (a.idle || s.port || s.step === 'claim' || ['hint', 'back', 'key-del', 'pinch'].includes(a.id) || /^(add|mark|parcel|liq|slot)-/.test(a.id)) return [];
+      if (a.idle || s.port || s.step === 'claim' || ['hint', 'back', 'key-del', 'pinch', 'skip'].includes(a.id) || /^(add|mark|parcel|liq|slot|fill|drain|bath|item|rank)-/.test(a.id)) return [];
       const key = ['pick', 'weigh', 'immerse', 'read', 'freeze'].includes(s.step) ? 1 : s.step === 'density' ? 2 : 3;
       const probe = JSON.parse(JSON.stringify(s)); apply(probe, a);
       const answer = probe.events.find(e => e.type === 'attempt');

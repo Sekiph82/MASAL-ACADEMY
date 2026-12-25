@@ -145,3 +145,10 @@ body[data-step=port] #work{min-height:0;overflow:auto;padding-bottom:4px}body[da
 body[data-fresh=true] #work{min-height:0}body[data-fresh=true]:not([data-step=port]) #goal{display:none}
 @media(max-height:685px){body[data-fresh=true] #sample{display:none}body[data-fresh=true] #work{gap:5px}body[data-fresh=true] .pan{padding:4px 10px;font-size:17px}.sheetlet{font-size:17px}.sheetlet th{padding:1px 8px}.sheetlet td{padding:2px 8px}body[data-fresh=true] #work .state{font-size:17px;line-height:1.15}body[data-fresh=true] #work h3{font-size:17px}}
 @media(max-height:685px){#notebook:has([data-ga-restart]) :is(#goal,#sample){display:none}#notebook:has([data-ga-restart]) #work{gap:4px}#notebook:has([data-ga-restart]) :is(.won,.state){margin:0;padding-block:3px}#notebook:has([data-ga-restart]) h3{margin:0;font-size:17px}#notebook:has([data-ga-restart]) .replay{gap:4px}#notebook:has([data-ga-restart]) #work button{min-height:48px;padding-block:3px;margin:0}}
+/* İpucu ve Sesli oku dünyanın sağ üstünde durur. */
+#tools{position:absolute;right:10px;top:10px;gap:8px;z-index:6;margin:0}#tools button{flex:none;min-width:96px;background:#fffced;color:#10364b}
+#hot .go{background:var(--sun);color:var(--ink);font-weight:800}
+#mebbox{position:absolute;left:10px;right:10px;top:68px;bottom:96px;z-index:5;background:#fffced;border-radius:16px;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;align-items:center}
+#mebbox[hidden]{display:none}#mebbox img{width:100%;max-width:720px;height:auto}#mebbox p{font-size:19px;text-align:center;margin:auto}#mebbox small{color:#235767;font-size:17px}
+.abcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.abcd button{min-height:56px;font-size:22px;font-weight:800}
+.answerline{font-size:19px;background:#eef4f0;border-radius:10px;padding:5px 12px}

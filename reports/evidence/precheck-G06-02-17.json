@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-17",
-  "date": "2026-12-19T18:55:21.328Z",
+  "date": "2026-12-25T15:10:26.944Z",
   "seed": 1,
-  "runtimeMs": 47253,
+  "runtimeMs": 198536,
   "declares3D": true,
   "viewports": [
     {
@@ -19,13 +19,13 @@
     }
   ],
   "solver": {
-    "steps": 106,
+    "steps": 487,
     "finished": "won",
     "notes": []
   },
   "summary": {
-    "PASS": 6,
-    "WARN": 5,
+    "PASS": 7,
+    "WARN": 4,
     "FAIL": 0
   },
   "checks": [
@@ -35,23 +35,19 @@
       "status": "WARN",
       "reasons": [
         {
-          "msg": "Bağımsız aşamalı seviye yok (LEVELS[].phase ∈ independent/transfer/exam/assessment/advanced)",
-          "loc": "rules.js LEVELS"
+          "msg": "G06-02-17-L06: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-02-17-L06"
         }
       ],
       "data": {
-        "levels": 0
+        "levels": 3
       }
     },
     {
       "id": 2,
       "name": "Onarım sonrası tekrar ölçüm farklı görev kimlikleriyle",
-      "status": "WARN",
-      "reasons": [
-        {
-          "msg": "Bağımsız seviye yok; tekrar ölçüm denenemedi"
-        }
-      ]
+      "status": "PASS",
+      "reasons": []
     },
     {
       "id": 3,
@@ -92,12 +88,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 12,
+        "groups": 199,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 12,
-        "longestRate": 0.083,
-        "shortestRate": 0,
+        "measured": 67,
+        "longestRate": 0.149,
+        "shortestRate": 0.075,
         "contentQa": null
       }
     },
@@ -108,8 +104,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 17,
-          "sm-x810-chrome-ui": 17
+          "sm-x810-landscape": 29,
+          "sm-x810-chrome-ui": 29
         }
       }
     },
@@ -128,8 +124,13 @@
     {
       "id": 9,
       "name": "Ses kapatma düğmesi var ve çalışıyor",
-      "status": "PASS",
-      "reasons": []
+      "status": "WARN",
+      "reasons": [
+        {
+          "msg": "Ses açıkken de oyun adımlarında ses başlatılması gözlenmedi; yalnız düğme durumu doğrulandı",
+          "loc": "#mute"
+        }
+      ]
     },
     {
       "id": 10,
@@ -139,54 +140,47 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 36.09634109324187,
+          "pitch": 26.356058576017872,
           "fov": 33
         },
         "gltf": [
-          "assets/models/character-female-c.glb",
-          "assets/models/floor.glb",
-          "assets/models/boat-sail-a.glb",
           "assets/models/buoy.glb",
-          "assets/models/platform_beach.glb",
           "assets/models/tree_palmBend.glb",
-          "assets/models/plant_bush.glb",
-          "assets/models/barrel.glb",
-          "assets/models/workbench.glb",
-          "assets/models/grass.glb",
-          "assets/models/fish.glb",
+          "assets/models/platform_beach.glb",
+          "assets/models/boat-sail-a.glb",
+          "assets/models/floor.glb",
+          "assets/models/character-female-c.glb",
           "assets/models/buoy-flag.glb",
+          "assets/models/fish.glb",
+          "assets/models/grass.glb",
+          "assets/models/workbench.glb",
+          "assets/models/barrel.glb",
+          "assets/models/plant_bush.glb",
           "assets/models/tree-log-small.glb",
-          "assets/models/resource-stone.glb",
-          "assets/models/boat-tug-a.glb",
-          "assets/models/apple.glb",
-          "assets/models/carrot.glb",
-          "assets/models/rock_largeB.glb"
+          "assets/models/apple.glb"
         ],
-        "meshCount": 82,
+        "meshCount": 77,
         "top": [
-          "ExtrudeGeometry r=6.66",
-          "BufferGeometry(floor_1) r=4.48",
-          "BufferGeometry(floor_1) r=4.48",
-          "BufferGeometry(workbench_1) r=3.42",
-          "ExtrudeGeometry r=3.33",
-          "ExtrudeGeometry r=3.24",
-          "BufferGeometry(platform_beach) r=2.95",
-          "BufferGeometry(platform_beach) r=2.95"
+          "BufferGeometry r=13.57",
+          "BufferGeometry r=12.72",
+          "BufferGeometry r=7.88",
+          "BufferGeometry r=7.25",
+          "BufferGeometry r=6.73",
+          "BufferGeometry r=6.45",
+          "BufferGeometry r=5.70",
+          "BufferGeometry r=5.18"
         ]
       }
     },
     {
       "id": 11,
       "name": "Sınav seviyesi: ipucu, dünya dekoru, çözüm yok",
-      "status": "WARN",
-      "reasons": [
-        {
-          "msg": "phase='exam' seviye yok",
-          "loc": "rules.js LEVELS"
-        }
-      ],
+      "status": "PASS",
+      "reasons": [],
       "data": {
-        "examLevels": []
+        "examLevels": [
+          "G06-02-17-L06"
+        ]
       }
     }
   ]

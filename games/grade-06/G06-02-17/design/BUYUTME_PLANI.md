@@ -56,16 +56,26 @@ Bu konu **21 farklı iş taşımıyor.** Saydığım farklı iş 20. L04 (bağı
 
 K, M, N, P sıvıları kurgusal deney sıvılarıdır; yalnız su ve zeytinyağı gerçektir. L09'daki yoğunluklar yaklaşık ders değerleridir; öğretmen doğrulamalıdır. L11 parçaları kurgusaldır.
 
+### İkinci dilimde yapılanlar (L12–L17, 8'er görev)
+
+Her gelişte 4 görev; yıldız için en az 3'ü ilk seferde ve ipucusuz doğru.
+
+| Sıra | Kimlik | Bölüm ve iş | Hata kodları |
+|---|---|---|---|
+| 5 | L12 Ölçüm düzeneği | Silindiri ve ilk su miktarını seç, cismi iple ya da çubukla indir, hacmi yaz | E_TOOL_FIT, E_TOOL_SMALL, E_TOOL_COVER, E_TOOL_OVER, E_TOOL_DIP, E_TOOL_READ |
+| 12 | L13 Defterdeki hata | Dört satırdan yanlışını, sonra ilk yanlış kutuyu bul ve düzelt | E_AUDIT_ROW, E_AUDIT_CELL, E_AUDIT_FIX |
+| 13 | L14 Vinç etiketi | Tablodan yoğunluğu al, eksik hacim ya da kütle kadar yükü kur | E_INVERSE, E_TABLE_ROW, E_LOAD |
+| 14 | L15 Eşit hacim | Üç silindiri eşit doldur, tart, sırala; miktarı iki katına çıkar | E_EQUAL_VOL, E_LINE, E_EQ_FLIP, E_EQ_ORDER, E_AMOUNT |
+| 15 | L16 Banyo seç | İki cismin istenen yerde duracağı sıvıyı dök, üçüncüyü tahmin et | E_BATH_FIRST, E_BATH_SECOND, E_BATH_THIRD |
+| 16 | L17 Kavanozdan sırala | Üç sıvı ve iki bilyeyi duruşlarından sırala | E_RANK_FLIP, E_RANK_BEAD, E_RANK |
+| 17 | L23 MEB masası | Resmî sorudan 5'er tane; görsel sitede sınıf girişiyle açılır, açılmazsa soru sayılmadan geçilir | E_MEB |
+
+Oynama sırası kimlik sırasından ayrıdır: L01, L02, L08, L09, L12, L03, L10, L11, L04, L05, L06, L13, L14, L15, L16, L17, L23, L07.
+
 ### Sonraki dilimler
 
 | Sıra | Kimlik | Bölüm ve iş | Öğrenme | Hata kodları | İpucu | Hedef | Özgün yanı |
 |---|---|---|---|---|---|---|---|
-| 5 | L12 | Araç seç: cisme uyan silindiri ya da taşırma kabını kur, yüzeni çubukla batır | 6.5.3 c (s.134) | E_TOOL_FIT, E_TOOL_OVER, E_TOOL_DIP | cisim sığmalı, su taşmamalı | 7 | Ölçme düzeneğini kurmak |
-| 12 | L13 | Defterdeki hata: Reis'in dört satırından yanlışını bul, o ölçümü yeniden yap | 6.5.3 ç | E_AUDIT_ROW, E_AUDIT_FIX | her satırda V×d = m mi | 8 | Başkasının hesabını denetleme |
-| 13 | L14 | Vinç etiketi: tablodan yoğunluğu al, eksik kütleyi ya da hacmi bulup yükü hazırla | 6.5.3 c | E_TABLE_ROW, E_INVERSE | m = d×V, V = m÷d | 8 | Tablodan hesaba |
-| 14 | L15 | Eşit hacim tezgâhı: sıvıları eşit çizgiye doldur, tart, sırala; sonra miktarı değiştir | 6.5.4 (program örneği) | E_EQUAL_VOL, E_AMOUNT | hacimler eşit mi | 7 | Adil deney kurmak |
-| 15 | L16 | Banyo seç: cismin istenen yerde kalacağı sıvıyı tanka dök | 6.5.4 b | E_BATH_WATER, E_BATH_ORDER | iki yoğunluğu kıyasla | 7 | Sıvıyı seçen öğrenci |
-| 16 | L17 | Kavanozdan sırala: yalnız duruşlara bakarak cisimleri yoğunluk sırasına diz | 6.5.4 b | E_RANK_SIZE, E_RANK_FLIP | altta olan daha yoğun | 7 | Sayısız akıl yürütme |
 | 17 | L18 | Donan şişe: suyu, buz olunca taşmayacak çizgiye kadar doldur | 6.5.5 a–b | E_ICE_SAME, E_ICE_SHRINK | buz daha çok yer kaplar | 6 | Günlük olay (s.135 patlayan şişe) |
 | 18 | L19 | Kış gölü kurucusu: buzu, suyu ve canlıları göl kesitine yerleştir | 6.5.5 c | E_LAKE_BOTTOM, E_LAKE_LIFE | hangisi az yoğun | 5 | Sonucu canlılar üzerinden kurma |
 | 19 | L20 | Yük güvertesi: gövdeye en çok kaç sandık sığar, batırmadan yükle | 6.5.6 | E_LOAD_EQUAL, E_LOAD_SUM | toplam kütle ÷ gövde hacmi < 1 | 7 | Güvenlik sınırı planlama |
@@ -78,9 +88,9 @@ K, M, N, P sıvıları kurgusal deney sıvılarıdır; yalnız su ve zeytinyağ�
 
 | | Özgün görev |
 |---|---:|
-| Şimdi (bu dilim sonunda) | 51 |
-| L01–L11 hedefe tamamlanınca | 90 |
-| L12–L22 | 75 |
+| Şimdi (L01–L17) | 99 |
+| L01–L11 hedefe tamamlanınca (39 eksik) | 138 |
+| L18–L22 (31) | 169 |
 | **Toplam hedef** | **165** |
 | MEB sorusu (ayrı) | 20 |
 
@@ -92,4 +102,4 @@ G06-02-15 (tanecik, FB.6.5.1) ve G06-02-16 (hâl değişimi grafiği, FB.6.5.2) 
 
 ## Sıradaki adım
 
-Bu dilim bağımsız incelemeye verilir. İnceleme geçmeden L12–L22 yazılmaz.
+L12–L17 ve MEB masası bağımsız incelemeye verilir. Sonra L18–L22 ve L01–L11 havuzlarının tamamlanması.

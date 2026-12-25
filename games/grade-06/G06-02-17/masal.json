@@ -199,6 +199,101 @@
         "E_PROOF_OUT",
         "E_PROOF_PLACE"
       ]
+    },
+    {
+      "levelId": "G06-02-17-L12",
+      "title": "Ölçüm düzeneği",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26"
+      ],
+      "errorCodes": [
+        "E_TOOL_FIT",
+        "E_TOOL_SMALL",
+        "E_TOOL_COVER",
+        "E_TOOL_OVER",
+        "E_TOOL_DIP",
+        "E_TOOL_READ"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L13",
+      "title": "Defterdeki hata",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26"
+      ],
+      "errorCodes": [
+        "E_AUDIT_ROW",
+        "E_AUDIT_CELL",
+        "E_AUDIT_FIX"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L14",
+      "title": "Vinç etiketi",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26"
+      ],
+      "errorCodes": [
+        "E_INVERSE",
+        "E_TABLE_ROW",
+        "E_LOAD"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L15",
+      "title": "Eşit hacim",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_EQUAL_VOL",
+        "E_LINE",
+        "E_EQ_FLIP",
+        "E_EQ_ORDER",
+        "E_AMOUNT"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L16",
+      "title": "Banyo seç",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_BATH_FIRST",
+        "E_BATH_SECOND",
+        "E_BATH_THIRD"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L17",
+      "title": "Kavanozdan sırala",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_RANK_FLIP",
+        "E_RANK_BEAD",
+        "E_RANK"
+      ]
+    },
+    {
+      "levelId": "G06-02-17-L23",
+      "title": "MEB masası",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-FEN-26",
+        "G6-FEN-27"
+      ],
+      "errorCodes": [
+        "E_MEB"
+      ]
     }
   ],
   "errorToLevel": {
@@ -227,10 +322,36 @@
     "E_BEAD": "G06-02-17-L10",
     "E_PROOF_AGREES": "G06-02-17-L11",
     "E_PROOF_OUT": "G06-02-17-L11",
-    "E_PROOF_PLACE": "G06-02-17-L11"
+    "E_PROOF_PLACE": "G06-02-17-L11",
+    "E_TOOL_FIT": "G06-02-17-L12",
+    "E_TOOL_SMALL": "G06-02-17-L12",
+    "E_TOOL_COVER": "G06-02-17-L12",
+    "E_TOOL_OVER": "G06-02-17-L12",
+    "E_TOOL_DIP": "G06-02-17-L12",
+    "E_TOOL_READ": "G06-02-17-L12",
+    "E_AUDIT_ROW": "G06-02-17-L13",
+    "E_AUDIT_CELL": "G06-02-17-L13",
+    "E_AUDIT_FIX": "G06-02-17-L13",
+    "E_INVERSE": "G06-02-17-L14",
+    "E_TABLE_ROW": "G06-02-17-L14",
+    "E_LOAD": "G06-02-17-L14",
+    "E_EQUAL_VOL": "G06-02-17-L15",
+    "E_LINE": "G06-02-17-L15",
+    "E_EQ_FLIP": "G06-02-17-L15",
+    "E_EQ_ORDER": "G06-02-17-L15",
+    "E_AMOUNT": "G06-02-17-L15",
+    "E_BATH_FIRST": "G06-02-17-L16",
+    "E_BATH_SECOND": "G06-02-17-L16",
+    "E_BATH_THIRD": "G06-02-17-L16",
+    "E_RANK_FLIP": "G06-02-17-L17",
+    "E_RANK_BEAD": "G06-02-17-L17",
+    "E_RANK": "G06-02-17-L17",
+    "E_MEB": "G06-02-17-L23"
   },
   "rulesDeps": [
-    "content-v9.js"
+    "content-v9.js",
+    "meb.js",
+    "jobs.js"
   ],
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

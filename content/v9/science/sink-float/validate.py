@@ -8,6 +8,7 @@ LEVELS = {
     "L01": ("full", "same"), "L02": ("tune", "full"), "L03": ("ice",),
     "L04": ("full",), "L05": ("sheet",), "L06": ("exam",), "L07": ("taka",),
     "L08": ("cut",), "L09": ("sort",), "L10": ("layer",), "L11": ("proof",),
+    "L12": ("tool",), "L13": ("audit",), "L14": ("crane",), "L15": ("equal",), "L16": ("bath",), "L17": ("rank",),
 }
 # Yaklaşık yoğunluk aralıkları (g/cm³). Kaynak ve sınırlar SPEC.md §4.
 REAL = {"log": (.35, .7), "logS": (.35, .7), "marble": (2.4, 2.6), "eraser": (1.1, 1.6),
@@ -58,14 +59,68 @@ def check_proof(q):
     assert counter == [q["answer"]] and q["result"] == q["samples"][q["answer"]]["result"], q["id"]
 
 
-NEW = {"cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof}
+def check_tool(q):
+    fits = [i for i, c in enumerate(q["vessels"]) if c["width"] >= q["width"] and c["cap"] >= q["cover"] + q["max"]]
+    assert fits == [q["vessel"]] and q["v"] <= q["max"] and q["v"] < q["cover"] + q["max"], q["id"]
+    cap = q["vessels"][q["vessel"]]["cap"]
+    good = [i for i, w in enumerate(q["waters"]) if q["cover"] <= w <= cap - q["max"]]
+    assert good == [q["water"]] and q["result"] == place(Fraction(q["m"], q["v"])), q["id"]
+
+
+def check_audit(q):
+    wrong = []
+    for i, r in enumerate(q["rows"]):
+        v = r["after"] - r["before"]
+        if r["v"] != v:
+            wrong.append((i, "v", v))
+        elif abs(r["d"] - r["m"] / v) > 0.006:
+            wrong.append((i, "d", round(r["m"] / v, 2)))
+        elif r["place"] != place(Fraction(r["m"], v)):
+            wrong.append((i, "place", place(Fraction(r["m"], v))))
+    assert wrong == [(q["row"], q["cell"], q["fix"])], (q["id"], wrong)
+
+
+def check_crane(q):
+    d = Fraction(str(q["d"]))
+    assert Fraction(q["m"]) == d * q["v"] and q["answer"] == q[q["ask"]], q["id"]
+    assert [x["d"] for x in q["table"] if x["name"] == q["material"]] == [q["d"]], q["id"]
+    left = q["answer"]
+    for block in q["blocks"]:
+        left %= block
+    assert left == 0 and q["result"] == place(d), q["id"]
+
+
+def check_equal(q):
+    d = [Fraction(str(x["d"])) for x in q["liquids"]]
+    assert len(set(d)) == 3 and all(x["m"] == d[i] * q["line"] for i, x in enumerate(q["liquids"])), q["id"]
+    order = sorted(range(3), key=lambda i: -d[i])
+    assert q["order"] == order and order[q["pos"]] == q["double"] and q["pos"] > 0, q["id"]
+    # İkiye katlanan sıvının kütlesi üstündekini geçer: kütleye bakan yanılır.
+    assert q["liquids"][q["double"]]["m"] * 2 > q["liquids"][order[q["pos"] - 1]]["m"], q["id"]
+
+
+def check_bath(q):
+    def at(o, liquid):
+        return place(Fraction(o["m"], o["v"]) / Fraction(liquid["m"], liquid["v"]))
+    good = [i for i, x in enumerate(q["liquids"]) if at(q["a"], x) == q["a"]["goal"] and at(q["b"], x) == q["b"]["goal"]]
+    assert good == [q["answer"]] and q["c"]["result"] == at(q["c"], q["liquids"][q["answer"]]), q["id"]
+
+
+def check_rank(q):
+    # Konum anahtarı: üstteki sıvı 1, ortadaki 3, alttaki 5; boncuk durduğu sınırda.
+    key = [1, 3, 5] + [2 * b["rest"] for b in q["beads"]]
+    assert len(set(key)) == 5 and q["order"] == sorted(range(5), key=lambda i: key[i]), q["id"]
+
+
+NEW = {"cut": check_cut, "sort": check_sort, "layer": check_layer, "proof": check_proof,
+       "tool": check_tool, "audit": check_audit, "crane": check_crane, "equal": check_equal, "bath": check_bath, "rank": check_rank}
 
 
 def validate():
     data = json.loads(Path(__file__).with_name("tasks.json").read_text(encoding="utf-8"))
     tasks = data["tasks"]
     assert data["gameId"] == "G06-02-17"
-    assert len({q["id"] for q in tasks}) == len(tasks) == 51
+    assert len({q["id"] for q in tasks}) == len(tasks) == 99
     pools = {}
     for q in tasks:
         if q["kind"] in NEW:
@@ -90,7 +145,7 @@ def validate():
                 left %= block
             assert left == 0, q["id"]
         pools.setdefault(level, []).append(q)
-    for level in ("L08", "L09", "L10", "L11"):
+    for level in ("L08", "L09", "L10", "L11", "L12", "L13", "L14", "L15", "L16", "L17"):
         assert len(pools[level]) == 8, level
     for level in ("L04", "L05", "L06"):
         pool = pools[level]

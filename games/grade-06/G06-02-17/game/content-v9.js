@@ -1665,5 +1665,2245 @@ window.SINK_TASKS = [
     "cue": "Reis diyor ki: “Hacmi 60 cm³’ten küçük her cisim suda batar.” Bu iddiayı çürüten tek parçayı bul.",
     "why": "N parçası sınıra uyuyor ama 1 cm³’ü 0,9 g, bu yüzden yüzdü. Tek karşı örnek iddiayı çürütür: yeri yoğunluk belirler.",
     "rights": "original"
+  },
+  {
+    "id": "AR-01",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Kanca taşı",
+    "width": 4,
+    "max": 40,
+    "cover": 50,
+    "v": 30,
+    "m": 90,
+    "d": 3.0,
+    "result": "sink",
+    "vessels": [
+      {
+        "width": 3,
+        "cap": 250
+      },
+      {
+        "width": 5,
+        "cap": 80
+      },
+      {
+        "width": 6,
+        "cap": 160
+      }
+    ],
+    "vessel": 2,
+    "waters": [
+      20,
+      70,
+      140
+    ],
+    "water": 1,
+    "cue": "Kanca taşı: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 100 − 70 = 30 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-02",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Mantar tapa",
+    "width": 5,
+    "max": 60,
+    "cover": 60,
+    "v": 50,
+    "m": 10,
+    "d": 0.2,
+    "result": "float",
+    "vessels": [
+      {
+        "width": 6,
+        "cap": 200
+      },
+      {
+        "width": 4,
+        "cap": 250
+      },
+      {
+        "width": 7,
+        "cap": 100
+      }
+    ],
+    "vessel": 0,
+    "waters": [
+      80,
+      30,
+      160
+    ],
+    "water": 0,
+    "cue": "Mantar tapa: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 130 − 80 = 50 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-03",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Demir somun",
+    "width": 3,
+    "max": 20,
+    "cover": 30,
+    "v": 10,
+    "m": 79,
+    "d": 7.9,
+    "result": "sink",
+    "vessels": [
+      {
+        "width": 2,
+        "cap": 100
+      },
+      {
+        "width": 6,
+        "cap": 40
+      },
+      {
+        "width": 4,
+        "cap": 100
+      }
+    ],
+    "vessel": 2,
+    "waters": [
+      10,
+      90,
+      50
+    ],
+    "water": 2,
+    "cue": "Demir somun: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 60 − 50 = 10 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-04",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Tahta top",
+    "width": 6,
+    "max": 90,
+    "cover": 80,
+    "v": 80,
+    "m": 48,
+    "d": 0.6,
+    "result": "float",
+    "vessels": [
+      {
+        "width": 5,
+        "cap": 400
+      },
+      {
+        "width": 8,
+        "cap": 250
+      },
+      {
+        "width": 7,
+        "cap": 150
+      }
+    ],
+    "vessel": 1,
+    "waters": [
+      200,
+      100,
+      40
+    ],
+    "water": 1,
+    "cue": "Tahta top: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 180 − 100 = 80 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-05",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Cam tıpa",
+    "width": 2,
+    "max": 30,
+    "cover": 40,
+    "v": 20,
+    "m": 50,
+    "d": 2.5,
+    "result": "sink",
+    "vessels": [
+      {
+        "width": 3,
+        "cap": 100
+      },
+      {
+        "width": 1,
+        "cap": 100
+      },
+      {
+        "width": 8,
+        "cap": 50
+      }
+    ],
+    "vessel": 0,
+    "waters": [
+      60,
+      20,
+      90
+    ],
+    "water": 0,
+    "cue": "Cam tıpa: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 80 − 60 = 20 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-06",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Plastik ördek",
+    "width": 7,
+    "max": 80,
+    "cover": 90,
+    "v": 70,
+    "m": 35,
+    "d": 0.5,
+    "result": "float",
+    "vessels": [
+      {
+        "width": 8,
+        "cap": 120
+      },
+      {
+        "width": 9,
+        "cap": 250
+      },
+      {
+        "width": 6,
+        "cap": 300
+      }
+    ],
+    "vessel": 1,
+    "waters": [
+      30,
+      120,
+      200
+    ],
+    "water": 1,
+    "cue": "Plastik ördek: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 190 − 120 = 70 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-07",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Bakır halka",
+    "width": 5,
+    "max": 30,
+    "cover": 30,
+    "v": 20,
+    "m": 178,
+    "d": 8.9,
+    "result": "sink",
+    "vessels": [
+      {
+        "width": 4,
+        "cap": 200
+      },
+      {
+        "width": 6,
+        "cap": 40
+      },
+      {
+        "width": 7,
+        "cap": 120
+      }
+    ],
+    "vessel": 2,
+    "waters": [
+      100,
+      10,
+      60
+    ],
+    "water": 2,
+    "cue": "Bakır halka: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 80 − 60 = 20 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "AR-08",
+    "levelId": "G06-02-17-L12",
+    "phase": "partial",
+    "kind": "tool",
+    "name": "Mum blok",
+    "width": 6,
+    "max": 70,
+    "cover": 70,
+    "v": 60,
+    "m": 54,
+    "d": 0.9,
+    "result": "float",
+    "vessels": [
+      {
+        "width": 7,
+        "cap": 200
+      },
+      {
+        "width": 9,
+        "cap": 100
+      },
+      {
+        "width": 4,
+        "cap": 300
+      }
+    ],
+    "vessel": 0,
+    "waters": [
+      150,
+      90,
+      40
+    ],
+    "water": 1,
+    "cue": "Mum blok: hacmini ölçmek için düzeneği sen kur.",
+    "why": "Kap, cismi alacak genişlikte olmalı; su cismi örtmeli ama taşmamalı. Hacim = son çizgi − ilk çizgi = 150 − 90 = 60 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-01",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 1",
+    "rows": [
+      {
+        "name": "Fener taşı",
+        "m": 120,
+        "before": 50,
+        "after": 90,
+        "v": 90,
+        "d": 1.33,
+        "place": "sink"
+      },
+      {
+        "name": "Kürek sapı",
+        "m": 30,
+        "before": 40,
+        "after": 90,
+        "v": 50,
+        "d": 0.6,
+        "place": "float"
+      },
+      {
+        "name": "Zincir halkası",
+        "m": 90,
+        "before": 20,
+        "after": 30,
+        "v": 10,
+        "d": 9.0,
+        "place": "sink"
+      },
+      {
+        "name": "Tıpa",
+        "m": 10,
+        "before": 60,
+        "after": 100,
+        "v": 40,
+        "d": 0.25,
+        "place": "float"
+      }
+    ],
+    "row": 0,
+    "cell": "v",
+    "fix": 40,
+    "d": 3.0,
+    "m": 120,
+    "v": 40,
+    "result": "sink",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Fener taşı: hacim, silindirdeki yükselmedir: 90 − 50 = 40 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-02",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 2",
+    "rows": [
+      {
+        "name": "Demir pim",
+        "m": 80,
+        "before": 30,
+        "after": 40,
+        "v": 10,
+        "d": 8.0,
+        "place": "sink"
+      },
+      {
+        "name": "Sandık tahtası",
+        "m": 60,
+        "before": 50,
+        "after": 150,
+        "v": 100,
+        "d": 1.67,
+        "place": "sink"
+      },
+      {
+        "name": "Cam boncuk",
+        "m": 25,
+        "before": 40,
+        "after": 50,
+        "v": 10,
+        "d": 2.5,
+        "place": "sink"
+      },
+      {
+        "name": "Mum",
+        "m": 45,
+        "before": 20,
+        "after": 70,
+        "v": 50,
+        "d": 0.9,
+        "place": "float"
+      }
+    ],
+    "row": 1,
+    "cell": "d",
+    "fix": 0.6,
+    "d": 0.6,
+    "m": 60,
+    "v": 100,
+    "result": "float",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Sandık tahtası: yoğunluk kütle ÷ hacimdir: 60 ÷ 100 = 0,6 g/cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-03",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 3",
+    "rows": [
+      {
+        "name": "Kil top",
+        "m": 60,
+        "before": 40,
+        "after": 80,
+        "v": 40,
+        "d": 1.5,
+        "place": "sink"
+      },
+      {
+        "name": "Plastik kapak",
+        "m": 18,
+        "before": 30,
+        "after": 50,
+        "v": 20,
+        "d": 0.9,
+        "place": "float"
+      },
+      {
+        "name": "Bakır tel",
+        "m": 89,
+        "before": 60,
+        "after": 70,
+        "v": 10,
+        "d": 8.9,
+        "place": "float"
+      },
+      {
+        "name": "Ağaç dalı",
+        "m": 24,
+        "before": 50,
+        "after": 80,
+        "v": 30,
+        "d": 0.8,
+        "place": "float"
+      }
+    ],
+    "row": 2,
+    "cell": "place",
+    "fix": "sink",
+    "d": 8.9,
+    "m": 89,
+    "v": 10,
+    "result": "sink",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Bakır tel: yoğunluğu 8,9 g/cm³; suyun yoğunluğu 1 g/cm³ ile kıyaslanır.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-04",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 4",
+    "rows": [
+      {
+        "name": "Deniz kabuğu",
+        "m": 52,
+        "before": 40,
+        "after": 60,
+        "v": 20,
+        "d": 2.6,
+        "place": "sink"
+      },
+      {
+        "name": "Mantar",
+        "m": 12,
+        "before": 20,
+        "after": 80,
+        "v": 60,
+        "d": 0.2,
+        "place": "float"
+      },
+      {
+        "name": "Anahtar",
+        "m": 42,
+        "before": 50,
+        "after": 55,
+        "v": 5,
+        "d": 8.4,
+        "place": "sink"
+      },
+      {
+        "name": "Sabun",
+        "m": 66,
+        "before": 30,
+        "after": 90,
+        "v": 90,
+        "d": 0.73,
+        "place": "float"
+      }
+    ],
+    "row": 3,
+    "cell": "v",
+    "fix": 60,
+    "d": 1.1,
+    "m": 66,
+    "v": 60,
+    "result": "sink",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Sabun: hacim, silindirdeki yükselmedir: 90 − 30 = 60 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-05",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 5",
+    "rows": [
+      {
+        "name": "Boya kutusu",
+        "m": 90,
+        "before": 50,
+        "after": 150,
+        "v": 100,
+        "d": 0.9,
+        "place": "float"
+      },
+      {
+        "name": "Çakıl",
+        "m": 75,
+        "before": 20,
+        "after": 50,
+        "v": 30,
+        "d": 2.5,
+        "place": "sink"
+      },
+      {
+        "name": "Şamandıra parçası",
+        "m": 28,
+        "before": 40,
+        "after": 110,
+        "v": 70,
+        "d": 2.5,
+        "place": "sink"
+      },
+      {
+        "name": "Vida",
+        "m": 39,
+        "before": 60,
+        "after": 65,
+        "v": 5,
+        "d": 7.8,
+        "place": "sink"
+      }
+    ],
+    "row": 2,
+    "cell": "d",
+    "fix": 0.4,
+    "d": 0.4,
+    "m": 28,
+    "v": 70,
+    "result": "float",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Şamandıra parçası: yoğunluk kütle ÷ hacimdir: 28 ÷ 70 = 0,4 g/cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-06",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 6",
+    "rows": [
+      {
+        "name": "Buz kalıbı",
+        "m": 46,
+        "before": 30,
+        "after": 80,
+        "v": 50,
+        "d": 0.92,
+        "place": "sink"
+      },
+      {
+        "name": "Kauçuk",
+        "m": 36,
+        "before": 40,
+        "after": 70,
+        "v": 30,
+        "d": 1.2,
+        "place": "sink"
+      },
+      {
+        "name": "Misket",
+        "m": 50,
+        "before": 50,
+        "after": 70,
+        "v": 20,
+        "d": 2.5,
+        "place": "sink"
+      },
+      {
+        "name": "Pipet parçası",
+        "m": 9,
+        "before": 20,
+        "after": 30,
+        "v": 10,
+        "d": 0.9,
+        "place": "float"
+      }
+    ],
+    "row": 0,
+    "cell": "place",
+    "fix": "float",
+    "d": 0.92,
+    "m": 46,
+    "v": 50,
+    "result": "float",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Buz kalıbı: yoğunluğu 0,92 g/cm³; suyun yoğunluğu 1 g/cm³ ile kıyaslanır.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-07",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 7",
+    "rows": [
+      {
+        "name": "Halat makarası",
+        "m": 48,
+        "before": 60,
+        "after": 120,
+        "v": 60,
+        "d": 0.8,
+        "place": "float"
+      },
+      {
+        "name": "Kurşun ağırlık",
+        "m": 113,
+        "before": 30,
+        "after": 40,
+        "v": 40,
+        "d": 2.83,
+        "place": "sink"
+      },
+      {
+        "name": "Porselen",
+        "m": 72,
+        "before": 40,
+        "after": 70,
+        "v": 30,
+        "d": 2.4,
+        "place": "sink"
+      },
+      {
+        "name": "Oyuncak balık",
+        "m": 40,
+        "before": 50,
+        "after": 90,
+        "v": 40,
+        "d": 1.0,
+        "place": "stay"
+      }
+    ],
+    "row": 1,
+    "cell": "v",
+    "fix": 10,
+    "d": 11.3,
+    "m": 113,
+    "v": 10,
+    "result": "sink",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Kurşun ağırlık: hacim, silindirdeki yükselmedir: 40 − 30 = 10 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "DH-08",
+    "levelId": "G06-02-17-L13",
+    "phase": "partial",
+    "kind": "audit",
+    "name": "Reis’in defteri 8",
+    "rows": [
+      {
+        "name": "Kalem",
+        "m": 8,
+        "before": 20,
+        "after": 30,
+        "v": 10,
+        "d": 0.8,
+        "place": "float"
+      },
+      {
+        "name": "Taş ağırlık",
+        "m": 96,
+        "before": 40,
+        "after": 80,
+        "v": 40,
+        "d": 2.4,
+        "place": "sink"
+      },
+      {
+        "name": "Gemi çivisi",
+        "m": 78,
+        "before": 30,
+        "after": 40,
+        "v": 10,
+        "d": 7.8,
+        "place": "sink"
+      },
+      {
+        "name": "Kutu kapağı",
+        "m": 33,
+        "before": 50,
+        "after": 80,
+        "v": 30,
+        "d": 0.91,
+        "place": "float"
+      }
+    ],
+    "row": 3,
+    "cell": "d",
+    "fix": 1.1,
+    "d": 1.1,
+    "m": 33,
+    "v": 30,
+    "result": "sink",
+    "cue": "Reis bir satırda yanlış yaptı; yanlış sonraki kutulara da taşındı. Satırı bul.",
+    "why": "Kutu kapağı: yoğunluk kütle ÷ hacimdir: 33 ÷ 30 = 1,1 g/cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-01",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Cam yükü",
+    "material": "Cam",
+    "ask": "m",
+    "m": 100,
+    "v": 40,
+    "d": 2.5,
+    "answer": 100,
+    "table": [
+      {
+        "name": "Kil",
+        "d": 1.5
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Meşe",
+        "d": 0.7
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10,
+      4,
+      2
+    ],
+    "result": "sink",
+    "cue": "Etikette 40 cm³ cam yazıyor, kütle silinmiş. Terazi kefesine doğru kütleyi koy.",
+    "why": "Cam için 1 cm³ 2,5 g. Kütle = yoğunluk × hacim = 2,5 × 40 = 100 g.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-02",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Kil yükü",
+    "material": "Kil",
+    "ask": "v",
+    "m": 90,
+    "v": 60,
+    "d": 1.5,
+    "answer": 60,
+    "table": [
+      {
+        "name": "Kil",
+        "d": 1.5
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Kauçuk",
+        "d": 1.2
+      },
+      {
+        "name": "Çam",
+        "d": 0.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10
+    ],
+    "result": "sink",
+    "cue": "Etikette 90 g kil yazıyor, hacim silinmiş. Kalıba doğru hacimde yük koy.",
+    "why": "Kil için 1 cm³ 1,5 g. Hacim = kütle ÷ yoğunluk = 90 ÷ 1,5 = 60 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-03",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Çam yükü",
+    "material": "Çam",
+    "ask": "m",
+    "m": 80,
+    "v": 160,
+    "d": 0.5,
+    "answer": 80,
+    "table": [
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Meşe",
+        "d": 0.7
+      },
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10,
+      4,
+      2
+    ],
+    "result": "float",
+    "cue": "Etikette 160 cm³ çam yazıyor, kütle silinmiş. Terazi kefesine doğru kütleyi koy.",
+    "why": "Çam için 1 cm³ 0,5 g. Kütle = yoğunluk × hacim = 0,5 × 160 = 80 g.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-04",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Meşe yükü",
+    "material": "Meşe",
+    "ask": "v",
+    "m": 70,
+    "v": 100,
+    "d": 0.7,
+    "answer": 100,
+    "table": [
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Meşe",
+        "d": 0.7
+      },
+      {
+        "name": "Çam",
+        "d": 0.5
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10
+    ],
+    "result": "float",
+    "cue": "Etikette 70 g meşe yazıyor, hacim silinmiş. Kalıba doğru hacimde yük koy.",
+    "why": "Meşe için 1 cm³ 0,7 g. Hacim = kütle ÷ yoğunluk = 70 ÷ 0,7 = 100 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-05",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Alüminyum yükü",
+    "material": "Alüminyum",
+    "ask": "m",
+    "m": 54,
+    "v": 20,
+    "d": 2.7,
+    "answer": 54,
+    "table": [
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Alüminyum",
+        "d": 2.7
+      },
+      {
+        "name": "Demir",
+        "d": 7.9
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10,
+      4,
+      2
+    ],
+    "result": "sink",
+    "cue": "Etikette 20 cm³ alüminyum yazıyor, kütle silinmiş. Terazi kefesine doğru kütleyi koy.",
+    "why": "Alüminyum için 1 cm³ 2,7 g. Kütle = yoğunluk × hacim = 2,7 × 20 = 54 g.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-06",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Kauçuk yükü",
+    "material": "Kauçuk",
+    "ask": "v",
+    "m": 120,
+    "v": 100,
+    "d": 1.2,
+    "answer": 100,
+    "table": [
+      {
+        "name": "Kauçuk",
+        "d": 1.2
+      },
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10
+    ],
+    "result": "sink",
+    "cue": "Etikette 120 g kauçuk yazıyor, hacim silinmiş. Kalıba doğru hacimde yük koy.",
+    "why": "Kauçuk için 1 cm³ 1,2 g. Hacim = kütle ÷ yoğunluk = 120 ÷ 1,2 = 100 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-07",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Mum yükü",
+    "material": "Mum",
+    "ask": "m",
+    "m": 90,
+    "v": 100,
+    "d": 0.9,
+    "answer": 90,
+    "table": [
+      {
+        "name": "Meşe",
+        "d": 0.7
+      },
+      {
+        "name": "Mum",
+        "d": 0.9
+      },
+      {
+        "name": "Kauçuk",
+        "d": 1.2
+      },
+      {
+        "name": "Çam",
+        "d": 0.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10,
+      4,
+      2
+    ],
+    "result": "float",
+    "cue": "Etikette 100 cm³ mum yazıyor, kütle silinmiş. Terazi kefesine doğru kütleyi koy.",
+    "why": "Mum için 1 cm³ 0,9 g. Kütle = yoğunluk × hacim = 0,9 × 100 = 90 g.",
+    "rights": "original"
+  },
+  {
+    "id": "VE-08",
+    "levelId": "G06-02-17-L14",
+    "phase": "partial",
+    "kind": "crane",
+    "name": "Demir yükü",
+    "material": "Demir",
+    "ask": "v",
+    "m": 158,
+    "v": 20,
+    "d": 7.9,
+    "answer": 20,
+    "table": [
+      {
+        "name": "Demir",
+        "d": 7.9
+      },
+      {
+        "name": "Alüminyum",
+        "d": 2.7
+      },
+      {
+        "name": "Cam",
+        "d": 2.5
+      },
+      {
+        "name": "Kil",
+        "d": 1.5
+      }
+    ],
+    "blocks": [
+      100,
+      50,
+      20,
+      10
+    ],
+    "result": "sink",
+    "cue": "Etikette 158 g demir yazıyor, hacim silinmiş. Kalıba doğru hacimde yük koy.",
+    "why": "Demir için 1 cm³ 7,9 g. Hacim = kütle ÷ yoğunluk = 158 ÷ 7,9 = 20 cm³.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-01",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 1",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "d": 0.9,
+        "color": "#c9b43a",
+        "m": 18
+      },
+      {
+        "name": "Su",
+        "d": 1,
+        "color": "#39a9dd",
+        "m": 20
+      },
+      {
+        "name": "K sıvısı",
+        "d": 1.3,
+        "color": "#8d5fc0",
+        "m": 26
+      }
+    ],
+    "line": 20,
+    "order": [
+      2,
+      1,
+      0
+    ],
+    "double": 0,
+    "pos": 2,
+    "cue": "Üç silindire de 20 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-02",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 2",
+    "liquids": [
+      {
+        "name": "N sıvısı",
+        "d": 1.6,
+        "color": "#3f9e6b",
+        "m": 48
+      },
+      {
+        "name": "M sıvısı",
+        "d": 0.8,
+        "color": "#e2725b",
+        "m": 24
+      },
+      {
+        "name": "Su",
+        "d": 1,
+        "color": "#39a9dd",
+        "m": 30
+      }
+    ],
+    "line": 30,
+    "order": [
+      0,
+      2,
+      1
+    ],
+    "double": 1,
+    "pos": 2,
+    "cue": "Üç silindire de 30 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-03",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 3",
+    "liquids": [
+      {
+        "name": "K sıvısı",
+        "d": 1.3,
+        "color": "#8d5fc0",
+        "m": 52
+      },
+      {
+        "name": "P sıvısı",
+        "d": 2,
+        "color": "#b0567d",
+        "m": 80
+      },
+      {
+        "name": "Zeytinyağı",
+        "d": 0.9,
+        "color": "#c9b43a",
+        "m": 36
+      }
+    ],
+    "line": 40,
+    "order": [
+      1,
+      0,
+      2
+    ],
+    "double": 2,
+    "pos": 2,
+    "cue": "Üç silindire de 40 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-04",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 4",
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "d": 0.8,
+        "color": "#e2725b",
+        "m": 16
+      },
+      {
+        "name": "K sıvısı",
+        "d": 1.3,
+        "color": "#8d5fc0",
+        "m": 26
+      },
+      {
+        "name": "N sıvısı",
+        "d": 1.6,
+        "color": "#3f9e6b",
+        "m": 32
+      }
+    ],
+    "line": 20,
+    "order": [
+      2,
+      1,
+      0
+    ],
+    "double": 0,
+    "pos": 2,
+    "cue": "Üç silindire de 20 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-05",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 5",
+    "liquids": [
+      {
+        "name": "Su",
+        "d": 1,
+        "color": "#39a9dd",
+        "m": 30
+      },
+      {
+        "name": "P sıvısı",
+        "d": 2,
+        "color": "#b0567d",
+        "m": 60
+      },
+      {
+        "name": "M sıvısı",
+        "d": 0.8,
+        "color": "#e2725b",
+        "m": 24
+      }
+    ],
+    "line": 30,
+    "order": [
+      1,
+      0,
+      2
+    ],
+    "double": 2,
+    "pos": 2,
+    "cue": "Üç silindire de 30 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-06",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 6",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "d": 0.9,
+        "color": "#c9b43a",
+        "m": 45
+      },
+      {
+        "name": "N sıvısı",
+        "d": 1.6,
+        "color": "#3f9e6b",
+        "m": 80
+      },
+      {
+        "name": "K sıvısı",
+        "d": 1.3,
+        "color": "#8d5fc0",
+        "m": 65
+      }
+    ],
+    "line": 50,
+    "order": [
+      1,
+      2,
+      0
+    ],
+    "double": 0,
+    "pos": 2,
+    "cue": "Üç silindire de 50 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-07",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 7",
+    "liquids": [
+      {
+        "name": "P sıvısı",
+        "d": 2,
+        "color": "#b0567d",
+        "m": 40
+      },
+      {
+        "name": "Su",
+        "d": 1,
+        "color": "#39a9dd",
+        "m": 20
+      },
+      {
+        "name": "Zeytinyağı",
+        "d": 0.9,
+        "color": "#c9b43a",
+        "m": 18
+      }
+    ],
+    "line": 20,
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "double": 2,
+    "pos": 2,
+    "cue": "Üç silindire de 20 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "EH-08",
+    "levelId": "G06-02-17-L15",
+    "phase": "partial",
+    "kind": "equal",
+    "name": "Eşit hacim 8",
+    "liquids": [
+      {
+        "name": "K sıvısı",
+        "d": 1.3,
+        "color": "#8d5fc0",
+        "m": 52
+      },
+      {
+        "name": "M sıvısı",
+        "d": 0.8,
+        "color": "#e2725b",
+        "m": 32
+      },
+      {
+        "name": "Zeytinyağı",
+        "d": 0.9,
+        "color": "#c9b43a",
+        "m": 36
+      }
+    ],
+    "line": 40,
+    "order": [
+      0,
+      2,
+      1
+    ],
+    "double": 1,
+    "pos": 2,
+    "cue": "Üç silindire de 40 cm³ sıvı doldur, sonra tart.",
+    "why": "Hacimler eşitken ağır gelen sıvı daha yoğundur. Bir sıvıdan daha çok dökmek kütleyi artırır, yoğunluğunu değiştirmez.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-01",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 1",
+    "a": {
+      "name": "Fener kapağı",
+      "m": 44,
+      "v": 40,
+      "d": 1.1,
+      "goal": "float"
+    },
+    "b": {
+      "name": "Zincir",
+      "m": 26,
+      "v": 20,
+      "d": 1.3,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Boncuk",
+      "m": 15,
+      "v": 10,
+      "d": 1.5,
+      "result": "sink"
+    },
+    "liquids": [
+      {
+        "name": "Su",
+        "m": 20,
+        "v": 20,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 24,
+        "v": 20,
+        "d": 1.2,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "P sıvısı",
+        "m": 40,
+        "v": 20,
+        "d": 2.0,
+        "color": "#b0567d"
+      },
+      {
+        "name": "Zeytinyağı",
+        "m": 18,
+        "v": 20,
+        "d": 0.9,
+        "color": "#c9b43a"
+      }
+    ],
+    "answer": 1,
+    "cue": "Tankı öyle bir sıvıyla doldur ki fener kapağı yüzsün, zincir batsın.",
+    "why": "Fener kapağı 1,1, zincir 1,3, K sıvısı 1,2 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-02",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 2",
+    "a": {
+      "name": "Tahta kaşık",
+      "m": 14,
+      "v": 20,
+      "d": 0.7,
+      "goal": "float"
+    },
+    "b": {
+      "name": "Kauçuk tıpa",
+      "m": 19,
+      "v": 20,
+      "d": 0.95,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Cam parça",
+      "m": 25,
+      "v": 10,
+      "d": 2.5,
+      "result": "sink"
+    },
+    "liquids": [
+      {
+        "name": "N sıvısı",
+        "m": 32,
+        "v": 20,
+        "d": 1.6,
+        "color": "#3f9e6b"
+      },
+      {
+        "name": "Zeytinyağı",
+        "m": 27,
+        "v": 30,
+        "d": 0.9,
+        "color": "#c9b43a"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 39,
+        "v": 30,
+        "d": 1.3,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "Su",
+        "m": 10,
+        "v": 10,
+        "d": 1.0,
+        "color": "#39a9dd"
+      }
+    ],
+    "answer": 1,
+    "cue": "Tankı öyle bir sıvıyla doldur ki tahta kaşık yüzsün, kauçuk tıpa batsın.",
+    "why": "Tahta kaşık 0,7, kauçuk tıpa 0,95, Zeytinyağı 0,9 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-03",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 3",
+    "a": {
+      "name": "Mum parçası",
+      "m": 27,
+      "v": 30,
+      "d": 0.9,
+      "goal": "float"
+    },
+    "b": {
+      "name": "Plastik çark",
+      "m": 33,
+      "v": 30,
+      "d": 1.1,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Kil topu",
+      "m": 30,
+      "v": 20,
+      "d": 1.5,
+      "result": "sink"
+    },
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "m": 24,
+        "v": 30,
+        "d": 0.8,
+        "color": "#e2725b"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 52,
+        "v": 40,
+        "d": 1.3,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "Su",
+        "m": 30,
+        "v": 30,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "N sıvısı",
+        "m": 48,
+        "v": 30,
+        "d": 1.6,
+        "color": "#3f9e6b"
+      }
+    ],
+    "answer": 2,
+    "cue": "Tankı öyle bir sıvıyla doldur ki mum parçası yüzsün, plastik çark batsın.",
+    "why": "Mum parçası 0,9, plastik çark 1,1, Su 1 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-04",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 4",
+    "a": {
+      "name": "Kapsül",
+      "m": 48,
+      "v": 40,
+      "d": 1.2,
+      "goal": "stay"
+    },
+    "b": {
+      "name": "Misket",
+      "m": 25,
+      "v": 10,
+      "d": 2.5,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Mantar",
+      "m": 4,
+      "v": 20,
+      "d": 0.2,
+      "result": "float"
+    },
+    "liquids": [
+      {
+        "name": "Su",
+        "m": 40,
+        "v": 40,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "Zeytinyağı",
+        "m": 36,
+        "v": 40,
+        "d": 0.9,
+        "color": "#c9b43a"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 48,
+        "v": 40,
+        "d": 1.2,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "N sıvısı",
+        "m": 64,
+        "v": 40,
+        "d": 1.6,
+        "color": "#3f9e6b"
+      }
+    ],
+    "answer": 2,
+    "cue": "Tankı öyle bir sıvıyla doldur ki kapsül askıda kalsın, misket batsın.",
+    "why": "Kapsül 1,2, misket 2,5, K sıvısı 1,2 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-05",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 5",
+    "a": {
+      "name": "Kil kase",
+      "m": 45,
+      "v": 30,
+      "d": 1.5,
+      "goal": "float"
+    },
+    "b": {
+      "name": "Demir halka",
+      "m": 79,
+      "v": 10,
+      "d": 7.9,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Cam bilye",
+      "m": 50,
+      "v": 20,
+      "d": 2.5,
+      "result": "sink"
+    },
+    "liquids": [
+      {
+        "name": "Su",
+        "m": 50,
+        "v": 50,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 65,
+        "v": 50,
+        "d": 1.3,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "Zeytinyağı",
+        "m": 45,
+        "v": 50,
+        "d": 0.9,
+        "color": "#c9b43a"
+      },
+      {
+        "name": "N sıvısı",
+        "m": 80,
+        "v": 50,
+        "d": 1.6,
+        "color": "#3f9e6b"
+      }
+    ],
+    "answer": 3,
+    "cue": "Tankı öyle bir sıvıyla doldur ki kil kase yüzsün, demir halka batsın.",
+    "why": "Kil kase 1,5, demir halka 7,9, N sıvısı 1,6 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-06",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 6",
+    "a": {
+      "name": "Balmumu",
+      "m": 19,
+      "v": 20,
+      "d": 0.95,
+      "goal": "float"
+    },
+    "b": {
+      "name": "Reçine",
+      "m": 44,
+      "v": 40,
+      "d": 1.1,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Tahta zar",
+      "m": 7,
+      "v": 10,
+      "d": 0.7,
+      "result": "float"
+    },
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "m": 32,
+        "v": 40,
+        "d": 0.8,
+        "color": "#e2725b"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 26,
+        "v": 20,
+        "d": 1.3,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "Su",
+        "m": 30,
+        "v": 30,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "N sıvısı",
+        "m": 48,
+        "v": 30,
+        "d": 1.6,
+        "color": "#3f9e6b"
+      }
+    ],
+    "answer": 2,
+    "cue": "Tankı öyle bir sıvıyla doldur ki balmumu yüzsün, reçine batsın.",
+    "why": "Balmumu 0,95, reçine 1,1, Su 1 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-07",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 7",
+    "a": {
+      "name": "Yumurta modeli",
+      "m": 22,
+      "v": 20,
+      "d": 1.1,
+      "goal": "stay"
+    },
+    "b": {
+      "name": "Somun",
+      "m": 79,
+      "v": 10,
+      "d": 7.9,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Plastik top",
+      "m": 9,
+      "v": 10,
+      "d": 0.9,
+      "result": "float"
+    },
+    "liquids": [
+      {
+        "name": "Su",
+        "m": 20,
+        "v": 20,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "L sıvısı",
+        "m": 22,
+        "v": 20,
+        "d": 1.1,
+        "color": "#d68a2e"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 26,
+        "v": 20,
+        "d": 1.3,
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "Zeytinyağı",
+        "m": 18,
+        "v": 20,
+        "d": 0.9,
+        "color": "#c9b43a"
+      }
+    ],
+    "answer": 1,
+    "cue": "Tankı öyle bir sıvıyla doldur ki yumurta modeli askıda kalsın, somun batsın.",
+    "why": "Yumurta modeli 1,1, somun 7,9, L sıvısı 1,1 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "BS-08",
+    "levelId": "G06-02-17-L16",
+    "phase": "partial",
+    "kind": "bath",
+    "name": "Banyo 8",
+    "a": {
+      "name": "Ağaç halka",
+      "m": 42,
+      "v": 60,
+      "d": 0.7,
+      "goal": "float"
+    },
+    "b": {
+      "name": "Buz taklidi",
+      "m": 34,
+      "v": 40,
+      "d": 0.85,
+      "goal": "sink"
+    },
+    "c": {
+      "name": "Alüminyum pul",
+      "m": 27,
+      "v": 10,
+      "d": 2.7,
+      "result": "sink"
+    },
+    "liquids": [
+      {
+        "name": "N sıvısı",
+        "m": 96,
+        "v": 60,
+        "d": 1.6,
+        "color": "#3f9e6b"
+      },
+      {
+        "name": "Su",
+        "m": 60,
+        "v": 60,
+        "d": 1.0,
+        "color": "#39a9dd"
+      },
+      {
+        "name": "M sıvısı",
+        "m": 48,
+        "v": 60,
+        "d": 0.8,
+        "color": "#e2725b"
+      },
+      {
+        "name": "K sıvısı",
+        "m": 52,
+        "v": 40,
+        "d": 1.3,
+        "color": "#8d5fc0"
+      }
+    ],
+    "answer": 2,
+    "cue": "Tankı öyle bir sıvıyla doldur ki ağaç halka yüzsün, buz taklidi batsın.",
+    "why": "Ağaç halka 0,7, buz taklidi 0,85, M sıvısı 0,8 g/cm³. Cisim kendinden yoğun sıvıda yüzer, eşitinde askıda kalır, az yoğununda batar.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-01",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 1",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "color": "#c9b43a"
+      },
+      {
+        "name": "Su",
+        "color": "#39a9dd"
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#8d5fc0"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 0,
+        "size": 1
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 1,
+        "size": 2
+      }
+    ],
+    "order": [
+      3,
+      0,
+      4,
+      1,
+      2
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-02",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 2",
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "color": "#e2725b"
+      },
+      {
+        "name": "Su",
+        "color": "#39a9dd"
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3f9e6b"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 2,
+        "size": 1
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 0,
+        "size": 2
+      }
+    ],
+    "order": [
+      4,
+      0,
+      1,
+      3,
+      2
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-03",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 3",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "color": "#c9b43a"
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "P sıvısı",
+        "color": "#b0567d"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 3,
+        "size": 2
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 0,
+        "size": 1
+      }
+    ],
+    "order": [
+      4,
+      0,
+      1,
+      2,
+      3
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-04",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 4",
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "color": "#e2725b"
+      },
+      {
+        "name": "Zeytinyağı",
+        "color": "#c9b43a"
+      },
+      {
+        "name": "Su",
+        "color": "#39a9dd"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 1,
+        "size": 1
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 3,
+        "size": 2
+      }
+    ],
+    "order": [
+      0,
+      3,
+      1,
+      2,
+      4
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-05",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 5",
+    "liquids": [
+      {
+        "name": "Su",
+        "color": "#39a9dd"
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3f9e6b"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 2,
+        "size": 2
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 1,
+        "size": 1
+      }
+    ],
+    "order": [
+      0,
+      4,
+      1,
+      3,
+      2
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-06",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 6",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "color": "#c9b43a"
+      },
+      {
+        "name": "Su",
+        "color": "#39a9dd"
+      },
+      {
+        "name": "P sıvısı",
+        "color": "#b0567d"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 0,
+        "size": 2
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 3,
+        "size": 1
+      }
+    ],
+    "order": [
+      3,
+      0,
+      1,
+      2,
+      4
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-07",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 7",
+    "liquids": [
+      {
+        "name": "M sıvısı",
+        "color": "#e2725b"
+      },
+      {
+        "name": "K sıvısı",
+        "color": "#8d5fc0"
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3f9e6b"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 1,
+        "size": 2
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 3,
+        "size": 1
+      }
+    ],
+    "order": [
+      0,
+      3,
+      1,
+      2,
+      4
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
+  },
+  {
+    "id": "KS-08",
+    "levelId": "G06-02-17-L17",
+    "phase": "partial",
+    "kind": "rank",
+    "name": "Kavanoz 8",
+    "liquids": [
+      {
+        "name": "Zeytinyağı",
+        "color": "#c9b43a"
+      },
+      {
+        "name": "Su",
+        "color": "#39a9dd"
+      },
+      {
+        "name": "N sıvısı",
+        "color": "#3f9e6b"
+      }
+    ],
+    "beads": [
+      {
+        "name": "Kırmızı bilye",
+        "color": "#d8462f",
+        "rest": 3,
+        "size": 1
+      },
+      {
+        "name": "Beyaz bilye",
+        "color": "#f4f1e6",
+        "rest": 2,
+        "size": 2
+      }
+    ],
+    "order": [
+      0,
+      1,
+      4,
+      2,
+      3
+    ],
+    "cue": "Kavanoza bak. Üç sıvıyla iki bilyeyi en az yoğundan en yoğuna diz.",
+    "why": "Altta duran, üsttekinden yoğundur. İki sıvının arasında kalan bilye, üstteki sıvıdan yoğun, alttakinden az yoğundur. Boyu yoğunluğunu göstermez.",
+    "rights": "original"
   }
 ];

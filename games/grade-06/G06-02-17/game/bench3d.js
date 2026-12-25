@@ -1,5 +1,6 @@
 // Tezgâh istasyonları (L08–L11): kesme, kasalara ayırma, sıvı kulesi, iddia parçaları. Yalnız görünüm; karar rules.js’tedir.
 import * as T from 'three';
+import { createJobs3d } from './jobs3d.js';
 
 const PI = Math.PI;
 const TINT = { 'Çam': 0xc9864a, 'Meşe': 0x8a5a30, 'Mum': 0xf1dfa8, 'Plastik': 0x5a8fd0, 'Kil': 0xc0704a, 'Cam': 0x8fd3e8, 'Alüminyum': 0xc3ccd3, 'Demir': 0x5d646c };
@@ -148,12 +149,17 @@ export function createBench(env) {
     });
   }
 
-  const BUILD = { cut: buildCut, sort: buildSort, layer: buildLayer, proof: buildProof };
-  const UPDATE = { cut: updateCut, sort: updateSort, layer: updateLayer, proof: updateProof };
+  const jobs = createJobs3d({ mesh, rim, lathe, material, group, tag, pick, slide, root, P, BENCH, TOP, MID, FLOOR, CX, CZ });
+  const BUILD = { cut: buildCut, sort: buildSort, layer: buildLayer, proof: buildProof, ...Object.fromEntries(Object.entries(jobs.BUILD).map(([k, f]) => [k, () => f(q)])) };
+  const UPDATE = { cut: updateCut, sort: updateSort, layer: updateLayer, proof: updateProof, ...Object.fromEntries(Object.entries(jobs.UPDATE).map(([k, f]) => [k, () => f(station, state, q)])) };
   const S = (x, y, z, w, h, p, a) => ({ x, y, z, w, h, p, a });
   function pose(s, task) {
     if (task.kind === 'cut') return s.step === 'saw' ? S(-1.9, 1.3, .1, 5.3, 3, .5, 0) : S(3.3, 2.1, 0, 8, 5.6, .2, .04);
     if (task.kind === 'sort') return S(-1.7, 1.25, -.1, 5.9, 3.5, .62, 0);
+    // Banyoda sıvı dökülünce ve üçüncü cisimde bakış tanka gider.
+    if (task.kind === 'bath' && s.step !== 'bath') return S(3.3, 1.85, 0, 5.2, 3.9, .12, 0);
+    if (task.kind === 'meb') return S(.2, 1.7, 0, 9, 5.4, .3, 0);
+    if (jobs.BUILD[task.kind]) return S(-1.55, 1.8, .1, 6.2, 3.7, .34, 0);
     if (task.kind === 'layer') return S(-1, 2.15, 0, 7.4, 4.1, .2, 0);
     return s.step === 'proof' ? S(-.1, 1.5, .2, 10, 5.4, .42, .05) : S(2.9, 2.1, 0, 8.6, 6, .2, .04);
   }
