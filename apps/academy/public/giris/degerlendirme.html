@@ -100,7 +100,7 @@ if (!A.length) {
     h('thead', {}, h('tr', {}, ['Bölüm', 'Görev', 'Sonuç', 'Doğru adım', 'İpucu', 'Önerilen tekrar', 'Konu'].map((t) => h('th', { scope: 'col' }, t)))),
     h('tbody', {}, rows.map((r) => {
       const lv = L(r.levelId), again = r.state === 'first' ? [] : [...new Set(r.errors.map((code) => L(g.errorToLevel?.[code])).filter(Boolean))];
-      return h('tr', {}, h('td', {}, lv ? `${g.levels.indexOf(lv) + 1}. ${lv.title}` : '—'), h('td', {}, `${r.n}. görev`),
+      return h('tr', {}, h('td', {}, lv ? `${g.levels.indexOf(lv) + 1}. ${lv.title}` : '—'), h('td', { style: { whiteSpace: 'nowrap' } }, `${r.n}. görev`),
         h('td', { class: STATE[r.state][0] }, STATE[r.state][1]), h('td', {}, `${r.right} / ${r.steps}`), h('td', {}, r.help ? 'kullandın' : 'yok'),
         h('td', {}, again.length ? again.map((l) => `${g.levels.indexOf(l) + 1}. ${l.title}`).join(', ') : '—'), h('td', {}, r.outcomeIds.map((o) => c.outcome(o).topic || c.outcome(o).code).filter(Boolean).join(', ') || 'Hazırlık'));
     })))));
