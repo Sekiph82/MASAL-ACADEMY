@@ -38,3 +38,36 @@ describe.skipIf(!existsSync(indexFile))('meb-eslesme ↔ yerel soru dizini', () 
     }
   });
 });
+
+// Siteye kopyalanmayan sorular: MEB'in kendi PDF'ine bağlantı. Kaynak adresi katalogdakiyle aynı olmalı.
+type Linked = { source: string; title: string; url: string; section: string; questions: { no: number; page: number; answer: string; topic: string; repair: string; keySource: string; teacherCheck?: boolean }[] };
+const links: Record<string, Linked[]> = JSON.parse(readFileSync(join(root, 'apps/academy/public/giris/meb-baglanti.json'), 'utf8'));
+const catalog = new Map<string, { url: string; pages: number; key: string }>(
+  JSON.parse(readFileSync(join(root, 'docs/MEB_KAYNAKLAR.json'), 'utf8')).sources.map((s: { id: string }) => [s.id, s]));
+
+describe.each(Object.entries(links))('meb-baglanti %s', (game, blocks) => {
+  it('kaynak katalogda, adres ve bölüm geçerli', () => {
+    for (const b of blocks) {
+      expect(catalog.get(b.source)?.url, b.source).toBe(b.url);
+      expect(b.url).toMatch(/^https:\/\/(cdn\.eba\.gov\.tr|odsgm\.meb\.gov\.tr)\/.+\.pdf$/);
+      expect(b.title).toBeTruthy();
+      expect(b.section).toMatch(/^(TUR|MAT|FEN|SOS)$/);
+    }
+  });
+  it('soru alanları geçerli, tekrar yok, tekrar seviyesi var', () => {
+    const known = levels(game), seen: string[] = [];
+    for (const b of blocks) for (const q of b.questions) {
+      seen.push(`${b.source}:${b.section}:${q.no}`);
+      expect(Object.keys(q).every((k) => ['no', 'page', 'answer', 'topic', 'repair', 'keySource', 'teacherCheck'].includes(k))).toBe(true);
+      expect(q.no).toBeGreaterThan(0);
+      expect(q.page).toBeGreaterThan(0);
+      expect(q.page).toBeLessThanOrEqual(catalog.get(b.source)!.pages);
+      expect(q.answer).toMatch(/^[A-D]$/);
+      expect(q.topic.length).toBeLessThan(40);
+      expect(known).toContain(q.repair);
+      expect(q.keySource).toBe(catalog.get(b.source)!.key === 'official' ? 'official' : 'solved');
+      expect(q.teacherCheck === true).toBe(q.keySource === 'solved');
+    }
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+});

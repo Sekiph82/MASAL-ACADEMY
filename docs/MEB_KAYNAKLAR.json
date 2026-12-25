@@ -1,5 +1,5 @@
 {
- "note": "Yalnız bağlantı ve sayı; soru metni yok. bursluluk soru sayısı bölüm başına en büyük numara x 4 bölümden hesaplandı, eşlemede doğrulanacak. bursluluk B kitapçıkları aynı soruların başka sırası.",
+ "note": "Yalnız bağlantı ve sayı; soru metni yok. bursluluk soru sayısı bölüm başına en büyük numara x 4 bölümden hesaplandı; eşlemede resmî cevap anahtarlarıyla doğrulandı (2026-2024: 4x20, 2023-2017: 4x25). bursluluk B kitapçıkları aynı soruların başka sırası.",
  "checked": "2026-12-25",
  "sources": [
   {
