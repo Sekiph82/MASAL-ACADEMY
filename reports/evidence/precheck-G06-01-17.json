@@ -1,8 +1,8 @@
 {
   "gameId": "G06-01-17",
-  "date": "2026-12-25T16:44:59.893Z",
+  "date": "2026-12-25T19:03:08.876Z",
   "seed": 1,
-  "runtimeMs": 458228,
+  "runtimeMs": 166715,
   "declares3D": true,
   "viewports": [
     {
@@ -242,20 +242,25 @@
       "data": {
         "camera": {
           "perspective": true,
-          "pitch": 44.690708020204205,
+          "pitch": 43.49006060153659,
           "fov": 34
         },
         "gltf": [
-          "assets/models/kit.glb",
           "assets/models/city.glb",
+          "assets/models/kit.glb",
           "assets/models/character-female-c.glb",
           "assets/models/character-worker.glb",
           "assets/models/character-male-c.glb"
         ],
-        "meshCount": 4,
+        "meshCount": 25,
         "top": [
+          "BufferGeometry r=22.30",
+          "BufferGeometry r=21.24",
+          "BufferGeometry r=21.12",
+          "BufferGeometry r=19.12",
+          "BufferGeometry r=17.01",
+          "BufferGeometry r=17.01",
           "ExtrudeGeometry r=5.19",
-          "ExtrudeGeometry r=4.43",
           "ExtrudeGeometry r=4.43"
         ]
       }

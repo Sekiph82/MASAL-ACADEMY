@@ -10,19 +10,19 @@
 PASS
 [ga] launch started (suite timeout 3600000 ms)
 [ga] browser started: chromium (channel: chrome)
-[ga] launch PASS in 2985 ms: loads, API complete, no errors
+[ga] launch PASS in 2965 ms: loads, API complete, no errors
 [ga] render started (suite timeout 3600000 ms)
-[ga] render PASS in 2769 ms: drawn and alive on supported platforms
+[ga] render PASS in 2804 ms: drawn and alive on supported platforms
 [ga] input started (suite timeout 3600000 ms)
-[ga] input PASS in 18728 ms: live touch changed state on tablet-landscape
+[ga] input PASS in 19183 ms: live touch changed state on tablet-landscape
 [ga] determinism started (suite timeout 3600000 ms)
 [ga] determinism NOT_APPLICABLE in 0 ms: opted out in ga.json claims
 [ga] restart started (suite timeout 3600000 ms)
-[ga] restart PASS in 95131 ms: reset and snapshot/restore are exact
+[ga] restart PASS in 102844 ms: reset and snapshot/restore are exact
 [ga] readability started (suite timeout 3600000 ms)
-[ga] readability PASS in 1674 ms: 51 text elements readable (canvas text not checked)
+[ga] readability PASS in 1728 ms: 51 text elements readable (canvas text not checked)
 [ga] onboarding started (suite timeout 3600000 ms)
 [ga] opening: sampling tr through the first minute
-[ga] onboarding PASS in 2155 ms: shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
+[ga] onboarding PASS in 2419 ms: shipped locales show the goal and an opening cue, then confirm the action and show the next cue on sampled devices
 [ga] world started (suite timeout 3600000 ms)
-[ga] world PASS in 74957 ms: world 66% of screen, actions in the world, median 71 words
+[ga] world PASS in 76210 ms: world 66% of screen, actions in the world, median 71 words
