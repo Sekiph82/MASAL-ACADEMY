@@ -229,7 +229,58 @@ div.leaf.on { background: var(--gold); border: 3px solid var(--ink); border-radi
 .dropzone { min-height: 56px; border: 4px dashed var(--teal); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #eafaf7; flex: none; }
 .dropzone.ready { background: var(--gold); }
 
+/* L05: salon sahnesi. Pano yok; her şey sahanın üstündeki nesnelerdir. */
+#board.hall { inset: 0; top: 0; right: 0; max-width: none; display: block; overflow: hidden; z-index: 1; }
+#board.hall > .nbook.two { width: max-content !important; }
+#board.hall > * { position: absolute; pointer-events: auto; margin: 0; }
+#board.hall:empty { display: none; }
+#world.hall #coach { left: 8px; top: 6px; transform: none; max-width: calc(100% - 220px); text-align: left; min-height: 74px; padding: 8px 18px 8px 92px; display: flex; flex-direction: column; justify-content: center; background: rgba(18,50,54,.95) url(assets/art/spiker-think.webp) 8px center / 70px auto no-repeat; }
+#world.hall #goal { font-size: 20px; }
+#world.hall #controls { left: auto; right: 6px; bottom: 4px; height: auto; background: none; padding: 0; justify-content: flex-end; }
+#world.hall .side { margin-left: 0; }
+#world.hall [data-ga-action="listen"] { position: absolute; right: 0; bottom: calc(100% + 8px); }
+#board.hall .actor { background: none; border: 0; box-shadow: none; padding: 0; min-width: 0; border-radius: 14px; display: flex; align-items: flex-end; justify-content: center; }
+#board.hall button.actor:active { transform: none; box-shadow: none; }
+#board.hall button.actor:focus { outline: none; }
+#board.hall button.actor:focus-visible { outline: 3px dashed var(--cream); }
+.hallghost .face { display: block; width: 84px; height: 84px; border-radius: 50%; border: 4px solid var(--gold); background-color: var(--cream); }
+.tagname { font-weight: 700; font-size: 16px; background: var(--cream); border: 2px solid var(--ink); border-radius: 10px; padding: 0 5px; white-space: nowrap; }
+.tagname.up { margin-bottom: 24px; }
+#board.hall .floortile { white-space: nowrap; padding: 0 4px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; min-width: 0; min-height: 48px; border-radius: 14px; border: 3px solid var(--cream); background: rgba(18,50,54,.82); color: var(--cream); }
+#board.hall button.floortile { background: var(--gold); color: var(--ink); border-color: var(--ink); }
+.benchtag { display: flex; align-items: center; justify-content: center; border: 3px dashed var(--cream); border-radius: 14px; color: var(--cream); font-weight: 700; background: rgba(18,50,54,.55); pointer-events: none !important; }
+.question { background: #fffdf4; border: 3px solid #6b4423; border-radius: 14px; padding: 8px 14px; font-weight: 700; font-size: 19px; line-height: 1.25; box-shadow: 0 6px 16px rgba(0,0,0,.25); pointer-events: none !important; }
+#board.hall .tocoach { background: var(--gold); font-size: 19px; }
+.counter { right: 6px; top: 6px; width: 190px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; background: rgba(18,50,54,.95); color: var(--cream); border: 4px solid #6b4423; text-align: center; }
+.counter .score { font-size: 19px; font-weight: 700; color: var(--gold); }
+.counter .flip { min-height: 52px; font-size: 16px; line-height: 1.15; padding: 2px 6px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
+.counter div.flip { border: 2px dashed #8fb; opacity: .85; }
+.counter div.flip.on { background: var(--gold); color: var(--ink); border: 4px solid var(--cream); opacity: 1; font-weight: 700; }
+.nbook { background: #fffdf4; border: 3px solid #6b4423; border-left: 14px solid #8a5a2b; border-radius: 12px; padding: 5px 10px; display: grid; gap: 3px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+.nbook.two { grid-template-columns: max-content max-content; }
+.nhead { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 17px; }
+.nhead b.bad { color: #fff; background: var(--red); border-radius: 8px; padding: 0 8px; }
+.nclose { min-height: 48px; min-width: 70px; font-size: 15px; }
+.nrow { display: grid; grid-template-columns: 34px max-content 36px; grid-template-rows: auto auto; column-gap: 8px; align-items: center; }
+.nrow .face { grid-row: span 2; width: 34px; height: 34px; }
+.nwho { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.nrow .total { grid-row: span 2; grid-column: 3; grid-row-start: 1; font-size: 26px; min-width: 34px; text-align: right; }
+.marks { grid-column: 2; display: flex; gap: 3px; }
+.marks i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #8a7656; font-style: normal; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.marks i.basket.on { background: var(--orange); border-color: #6e3305; }
+.marks i.rim.on { border: 5px solid #f26411; }
+.marks i.sec { border-radius: 5px; background: #fff; }
+.numbers { display: flex; align-items: center; gap: 2px; }
+.numbers .lbl { color: var(--cream); font-weight: 700; margin-right: 6px; text-shadow: 0 1px 3px #000; font-size: 16px; line-height: 1.1; max-width: 110px; }
+.numbers .ballnum { min-width: 48px; width: 52px; min-height: 52px; padding: 0; border-radius: 50%; background: var(--orange); font-size: 21px; }
+.bookbtn { background: #e9d3b0; }
+
 @media (max-height: 640px) {
+  #world.hall #coach { min-height: 66px; padding: 4px 12px 4px 78px; background-size: 60px auto; }
+  #world.hall #goal { font-size: 17px; } #world.hall #feedback { font-size: 15px; }
+  .question { font-size: 17px; padding: 5px 10px; }
+  .counter { gap: 4px; padding: 5px; width: 180px; } .counter .flip { min-height: 48px; }
+  .nbook { padding: 3px 8px; } .nrow .total { font-size: 22px; }
   .stage .card.season { gap: 4px; }
   .stage .card.season h2 { display: none; }
   .ask { font-size: 16px; }

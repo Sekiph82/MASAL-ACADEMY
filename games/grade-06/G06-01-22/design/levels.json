@@ -63,7 +63,7 @@
     },
     {
       "id": "L05",
-      "title": "Adil antrenman",
+      "title": "Koçun derdi",
       "phase": "model",
       "kind": "teach",
       "intendedDifficulty": 2,
@@ -71,10 +71,10 @@
         "K1"
       ],
       "newConcepts": [
-        "Adil karşılaştırma sorusu",
-        "Soruya uygun veri"
+        "Araştırma gerektiren durum",
+        "Araştırma sorusu"
       ],
-      "goal": "Sorunun istediği antrenmanı sahada kur; çıkan defterle oyuncu seç",
+      "goal": "Koçun derdi için kim, nereden, ne sayılacak: antrenmanı sahada kur ya da bakınca belli olanı göster",
       "minutes": 5
     },
     {

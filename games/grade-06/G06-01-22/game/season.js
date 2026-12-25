@@ -1,15 +1,16 @@
 // Takım Menajeri — L05–L10. Cevap sahada yapılan iştir: antrenmanı kur, rakibi kaydet, savunmayı yerleştir,
 // nokta duvarını / kök-yaprak panosunu as, denge tahtasını dengele. Çocuğun topladığı ya da kurduğu veri
 // o bölümün maçında kullanılır. Saf kurallar, DOM yok; metinler game/i18n/tr.json içindedir.
-// Kazanım: MAT.6.5.1 (resmî program 2026, s.105–108). L05 a,b · L06 c,g · L07 ç,d (tepe değer) ·
+// L05 ayrı dosyadadır (hall5.js). Kazanım: MAT.6.5.1 (resmî program 2026, s.105–108). L06 c,g · L07 ç,d (tepe değer) ·
 // L08 d (nokta grafiği, tepe değer, açıklık) · L09 d (kök-yaprak, ortanca) · L10 d,e (ortalama: denge).
 (() => {
   'use strict';
   window.TM_SEASON = (H) => {
     const { int, shuffle, pickOne, sum, attempt, say, next, nameOf, IDS, fmt } = H;
-    const LEVELS = [5, 6, 7, 8, 9, 10].map((n) => ({ n, phase: n === 5 ? 'model' : n === 10 ? 'independent' : 'guided', count: 5 }));
+    const LEVELS = [5, 6, 7, 8, 9, 10].map((n) => ({ n, phase: n === 5 ? 'model' : n === 10 ? 'independent' : 'guided', count: n === 5 ? 6 : 5 }));
+    const hall = window.TM_HALL({ int, shuffle, pickOne, attempt, say, next, nameOf, IDS });
     const ERRORS = {
-      E_GROUP: 5, E_OFF_TOPIC: 5, E_FEW: 5, E_ASK_PICK: 5,
+      ...Object.fromEntries(hall.ERRORS.map((code) => [code, 5])),
       E_PLAN_WHO: 6, E_PLAN_SAME: 6, E_PLAN_COUNT: 6, E_PLAN_NOTE: 6, E_PLAN_PICK: 6,
       E_CLASS: 7, E_MOST: 7,
       E_DOT: 8, E_MODE: 8, E_RANGE: 8, E_DOT_PICK: 8,
@@ -189,12 +190,6 @@
 
     const anySpot = (S) => pickOne(S, SPOTS), someone = (S) => int(S, 2, 4);
     const tasks = {
-      askPair: (S) => court(S, 'askPair', false, 2, 'line', []),
-      askAll: (S) => court(S, 'askAll', false, 4, pickOne(S, ['far', 'near']), []),
-      askNear: (S) => court(S, 'askNear', false, 2, pickOne(S, ['near', 'far']), []),
-      askThree: (S) => court(S, 'askThree', false, 3, anySpot(S), []),
-      askMatch: (S) => court(S, 'askMatch', false, pickOne(S, [2, 3]), anySpot(S), [], true),
-
       fixSpot: (S) => court(S, 'fixSpot', true, someone(S), anySpot(S), ['spot']),
       fixCount: (S) => court(S, 'fixCount', true, someone(S), anySpot(S), ['count']),
       fixNote: (S) => court(S, 'fixNote', true, someone(S), anySpot(S), ['note']),
@@ -240,20 +235,22 @@
       beamMatch: (S) => beamMatch(S, 'beamMatch'),
     };
 
+    Object.assign(tasks, hall.tasks);
     const PLAN = {
-      5: ['askPair', 'askAll', 'askNear', 'askThree', 'askMatch'],
+      5: hall.PLAN,
       6: ['fixSpot', 'fixCount', 'fixNote', 'fixMixed', 'fixMatch'],
       7: ['scoutOne', 'scoutTwo', 'scoutAny', 'scoutHalf', 'scoutMatch'],
       8: ['wallMode', 'wallRange', 'wallSteady', 'wallAtLeast', 'wallMatch'],
       9: ['stemOdd', 'stemEven', 'stemMode', 'stemRange', 'stemMatch'],
       10: ['beamWhole', 'beamHalf', 'beamMissing', 'beamSkew', 'beamMatch'],
     };
-    const KINDS = new Set(['court', 'watch', 'guard', 'wall', 'stem', 'beam', 'who']);
+    const KINDS = new Set(['hall', 'court', 'watch', 'guard', 'wall', 'stem', 'beam', 'who']);
     const current = (S) => S.task.steps[S.si];
     const hasPick = (S) => S.task.steps.some((s) => s.k === 'who');
 
     /** Adım başı durum. Görev boyunca kurulanlar (defter, duvar, pano, denge) S.made içinde kalır. */
     function reset(S, st) {
+      if (st.k === 'hall') return hall.reset(S);
       if (S.si === 0) S.made = { fault: null, vars: null, data: null, walls: null, stems: null, pivots: {} };
       if (st.k === 'court') { S.plan = JSON.parse(JSON.stringify(st.init)); S.note = st.note; S.sel = null; }
       if (st.k === 'watch') { S.at = 0; S.rec = []; }
@@ -271,6 +268,7 @@
 
     function apply(S, id) {
       const st = current(S), part = id.split('-'), arg = part[1];
+      if (st.k === 'hall') return hall.apply(S, id);
       if (st.k === 'court') {
         if (part[0] === 'sel') { S.sel = S.sel === arg ? null : arg; return; }
         if (part[0] === 'spot') {
@@ -398,6 +396,7 @@
 
     function actions(S, add) {
       const st = current(S);
+      if (st.k === 'hall') return hall.actions(S, add);
       if (st.k === 'court') {
         for (const p of IDS) add(`sel-${p}`);
         if (S.sel) { for (const s of SPOTS) if (S.plan[S.sel]?.spot !== s) add(`spot-${s}`); if (S.plan[S.sel]) add('spot-bench'); }
@@ -430,6 +429,7 @@
     /** Doğru oynayan bir çocuğun sıradaki hamlesi (kendi kurduğu veriye bakmadan, görevin istediğine göre). */
     function good(S) {
       const st = current(S);
+      if (st.k === 'hall') return hall.good(S);
       if (st.k === 'court') {
         const need = st.need, extra = Object.keys(S.plan).find((p) => !need.who.includes(p));
         if (extra) return S.sel === extra ? 'spot-bench' : `sel-${extra}`;
@@ -479,6 +479,6 @@
       const can = candidates(S);
       return `line-${can.includes(st.best) ? st.best : can[0]}`;
     }
-    return { LEVELS, ERRORS, PLAN, tasks, KINDS, SPOTS, STEMS, NOTES, reset, apply, actions, good, afterPlay, candidates, median, modes, mean, range, topZones };
+    return { hall, LEVELS, ERRORS, PLAN, tasks, KINDS, SPOTS, STEMS, NOTES, reset, apply, actions, good, afterPlay, candidates, median, modes, mean, range, topZones };
   };
 })();

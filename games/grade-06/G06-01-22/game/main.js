@@ -52,15 +52,19 @@
 
   // ---- yerleşim: benzetim 1280×720; sahne ekrana sığdırılır, zemin denetim şeridinin hemen üstünde
   let view = { s: 1, ox: 0, oy: 0, w: 0, h: 0, floor: 0 };
+  let hallView = null;
   function resize() {
     const w = world.clientWidth, h = world.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    const floorAt = h - (h < 560 ? 84 : 100);
-    const s = Math.min(w / 1180, floorAt / (R.COURT.floorY - 90));
-    view = { s, ox: (w - 1280 * s) / 2, oy: floorAt - R.COURT.floorY * s, w, h, dpr, floor: floorAt };
+    const own = hallView?.layout(w, h);
+    world.classList.toggle('hall', !!own);
+    const floorAt = own ? own.floorAt : h - (h < 560 ? 84 : 100);
+    const s = own ? own.s : Math.min(w / 1180, floorAt / (R.COURT.floorY - 90));
+    view = { s, ox: own ? own.ox : (w - 1280 * s) / 2, oy: floorAt - R.COURT.floorY * s, w, h, dpr, floor: floorAt };
     hallKey = '';
     place(); draw();
   }
+  const resize0 = () => resize();
   new ResizeObserver(resize).observe(world);
   const sx = (x) => view.ox + x * view.s, sy = (y) => view.oy + y * view.s;
 
@@ -236,7 +240,9 @@
     if (!view.w) return;
     const S = K.S, st = step();
     g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); g.clearRect(0, 0, view.w, view.h);
-    drawHall(); drawCrowd(); drawScore(); drawHoop(false);
+    drawHall(); drawCrowd();
+    if (hallView?.active()) { drawHoop(false); hallView.draw(); return; }
+    drawScore(); drawHoop(false);
     const who = shooter();
     // maçta rakip takım savunmada bekler; kanıt tutmadıysa biri atıcının dibine gelir
     if (inMatch() && who) [['rival-1', S.guard ? P[who].x + 150 : 690], ['rival-2', 790], ['rival-3', 885]].forEach(([n, x], i) => {
@@ -507,16 +513,20 @@
   addEventListener('pointerdown', (e) => {
     swallow = false;
     const b = e.target.closest?.('.drag[data-ga-action]');
-    if (b && !b.disabled) lift = { b, place: b.classList.contains('place'), id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
+    if (b && !b.disabled) lift = { b, hall: b.classList.contains('hallman'), place: b.classList.contains('place'), id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
   }, true);
   addEventListener('pointermove', (e) => {
     if (!lift || e.pointerId !== lift.pid) return;
     if (!lift.ghost) {
       if (Math.hypot(e.clientX - lift.x, e.clientY - lift.y) < 14) return;
-      const r = lift.b.getBoundingClientRect();
-      lift.ghost = lift.b.cloneNode(true);
-      lift.ghost.removeAttribute('data-ga-action'); lift.ghost.classList.add('ghost'); lift.ghost.style.width = `${r.width}px`;
-      document.body.append(lift.ghost);
+      // salonda taşınan oyuncunun yüzü parmağın altında görünür
+      if (lift.hall) { lift.ghost = el(document.body, 'div', '', 'ghost hallghost'); face(lift.ghost, lift.id.split('-')[1]); }
+      else {
+        const r = lift.b.getBoundingClientRect();
+        lift.ghost = lift.b.cloneNode(true);
+        lift.ghost.removeAttribute('data-ga-action'); lift.ghost.classList.add('ghost'); lift.ghost.style.width = `${r.width}px`;
+        document.body.append(lift.ghost);
+      }
       $(lift.target)?.classList.add('ready');
     }
     lift.ghost.style.left = `${e.clientX}px`; lift.ghost.style.top = `${e.clientY}px`;
@@ -528,6 +538,7 @@
     l.ghost.remove(); swallow = true;
     const zone = $(l.target);
     zone?.classList.remove('ready');
+    if (l.hall) { if (dropIt) hallView.drop(l.id, e.clientX, e.clientY); return; }
     if (dropIt && l.place) {
       const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]')?.dataset.drop;
       if (to) { if (K.S.sel !== l.id.slice(4)) api.step(l.id); api.step(to); }
@@ -556,13 +567,20 @@
 
   function goalText() {
     const S = K.S, st = step(), name = nameOf(st.p) || nameOf(S.chosen) || '';
-    if (flight) return t('goal.flight');
+    if (flight || hallView?.busy()) return t('goal.flight');
     // anahtar kurallarda seçilir; böylece her durumun metni testle denetlenir
     const vars = { name, n: st.n, i: st.k === 'choose' ? S.team.length + 1 : st.k === 'play' ? Math.min(S.shotsDone + 1, st.n) : S.shotsDone + 1, N: st.k === 'pages' ? st.target : S.task.base, t: st.target === undefined ? '' : fmt(st.target) };
     if (st.k === 'limit') vars.n = S.task.best ? R.row(S, S.task.best)?.shots?.length : 0;
+    if (st.k === 'hall') return words({ key: R.goalKey(S), vars: R.season.hall.worry(S).vars });
     return t(R.goalKey(S), vars);
   }
 
+  /** Metin parametresi başka bir metnin anahtarıysa (s.…) çevrilir; o metnin içindeki parçalar da. */
+  const words = (o) => {
+    const vars = Object.fromEntries(Object.entries(o.vars || {}).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v, o.vars) : v]));
+    const text = t(o.key, vars);
+    return text.charAt(0).toLocaleUpperCase('tr') + text.slice(1);
+  };
   function powerStrip() {
     const S = K.S, first = S.li === 0 && S.ti === 0 && !S.shotSeq;
     const angles = el(controls, 'div', '', 'group angles');
@@ -637,6 +655,7 @@
       return;
     }
     if (S.waitGo) btn(controls, 'go', t('go'), 'big go');
+    if (st.k === 'hall') return hallView.render();
     if (R.season.KINDS.has(st.k)) return seasonBoard(S, st);
     if (st.k === 'play') {
       board.classList.add('corner');
@@ -940,9 +959,12 @@
   }
 
   /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
+  hallView = window.TM_HALL_VIEW({ R, K: () => K, api: { step: (id) => api.step(id) }, t, el, btn, face, board, controls, world, coach, g, sx, sy,
+    view: () => view, drawPlayer, drawBall, drawHoop, sprite, courtK, ART, nameOf, sounds, quick, words, legal: () => legal, draw: () => draw(), render: () => render() });
   function place() {
     const top = coach.offsetHeight + 12;
     board.style.top = `${top}px`;
+    if (board.classList.contains('hall')) { board.style.top = ''; board.style.right = ''; board.style.height = ''; board.style.maxHeight = ''; drop.hidden = true; return; }
     if (board.classList.contains('stage')) {
       board.style.right = ''; board.style.maxHeight = ''; board.style.height = `${world.clientHeight - top - controls.offsetHeight - 6}px`;
       drop.hidden = true;
@@ -969,7 +991,9 @@
       place(); draw();
       return;
     }
+    if (!!hallView?.active() !== world.classList.contains('hall')) resize0();
     legal = legalSet();
+    hallView?.sync();
     const scroll = board.scrollTop;
     board.textContent = ''; controls.textContent = ''; board.className = '';
     const li = S.li;
@@ -977,9 +1001,8 @@
     $('progress').textContent = t('progress', { a: Math.min(S.ti + 1, R.level(S).count), b: R.level(S).count });
     $('progress').dataset.gaValue = String(S.served);
     $('goal').textContent = goalText();
-    // başka bir metnin anahtarı olan parametreler (s.spot.…) çevrilir
-    const vars = f?.vars && Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v).toLocaleLowerCase('tr') : v]));
-    fb.textContent = f ? t(f.key, vars) + (f.vars?.again ? ` ${t('again')}` : '') : '';
+    const lower = f?.vars && Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('s.') ? t(v).toLocaleLowerCase('tr') : v]));
+    fb.textContent = f && !hallView?.busy() ? t(f.key, lower) + (f.vars?.again ? ` ${t('again')}` : '') : '';
     fb.dataset.tone = f?.tone || 'info';
     renderBoard(S, st);
     // Boş geçiş: süre yok, çocuk düşünebilir.
@@ -987,12 +1010,14 @@
     if (legal.has('hint')) { const b = btn(controls, 'hint', t('hint'), 'side'); b.title = t('hint'); if (legal.has('listen')) b.style.marginLeft = '0'; }
     board.scrollTop = scroll;
     place(); draw();
+    // atışlar sürerken düğmeler bekler
+    if (hallView?.busy()) for (const b of document.querySelectorAll('#board button[data-ga-action], #controls button')) b.disabled = true;
   }
 
   document.addEventListener('click', (e) => {
     if (swallow) { swallow = false; return; }
     const b = e.target.closest('[data-ga-action]');
-    if (b && !paused && !flight) api.step(b.dataset.gaAction);
+    if (b && !paused && !flight && !hallView?.busy()) api.step(b.dataset.gaAction);
   });
   document.addEventListener('keydown', (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || flight) return;
