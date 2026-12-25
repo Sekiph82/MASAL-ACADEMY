@@ -12,6 +12,7 @@ Vagondaki ilk kristallere bak → lambayı kurala göre ayarla, ışığı tut �
 ## Bilgi ana eylemi nasıl yönetir
 - **Eşleşme = örüntü.** Üç eş taş bir şey yapmaz. Soldan sağa ya da yukarıdan aşağıya, dizinin art arda gelen en az üç terimi gerekir.
 - **Sönük yuvayı yalnız devam yakar.** Vagonda görünen 4, 7, 10'u kopyalamak vagonu doldurur ama yuva yakmaz; oyuncu 13, 16, 19'u kendisi üretmelidir.
+- **Tahtada görünen her kurala uygun üçlü sayılır.** Çeldirici sayılar kendi aralarında kurala uyan üçlü kuramaz (4, 7, 10 damarında 12, 15, 18 birlikte bulunmaz); ters duran damar üçlüsü (10, 7, 4) nadirdir. Tahta hem yan yana hem alt alta hamle vermeye çalışır; yuva yakılırken hamle azdır.
 - **Lamba bir kural denemesidir.** Işık, kural uyduğu sürece vagonda ilerler; uymadığı aralıkta söner. "İlk farka bakıp karar verme" yanlışı bu yüzden görünür olur (6, 12, 18 ×2 değildir; 4, 8, 16 +4 değildir).
 - **Uzak terimde tahta yok, sondaj var.** Seçenek yoktur: çocuk matkabın ineceği derinliği ayarlar ve kazar. Matkap gerçek ölçekli sayı doğrusunda adım adım iner; hangi terimde ya da kayada durduğunu gösterir, bulunan kristal arabaya yüklenir.
 

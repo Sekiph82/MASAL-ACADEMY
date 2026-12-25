@@ -64,7 +64,10 @@
     v.load = 9;                       // vagonun alacağı kristal sayısı
     v.goal = v.op === '×' || v.fig ? 2 : 3;
     v.terms = Array.from({ length: SHOWN + v.goal + (v.op === '+' && !v.fig ? 1 : 0) }, (_, i) => term(v, i));
-    const bad = [], T = v.terms, all = Array.from({ length: 14 }, (_, i) => term(v, i)), put = (x) => { if (x > 0 && !all.includes(x) && !bad.includes(x)) bad.push(x); };
+    const bad = [], T = v.terms, all = Array.from({ length: 14 }, (_, i) => term(v, i)), put = (x) => { if (x > 0 && !all.includes(x) && !bad.includes(x) && !fits(x)) bad.push(x); };
+    // Çeldiriciler kurala uyan bir üçlü kuramaz: 4, 7, 10 damarında tahtada 12, 15, 18 dizilirse kurala uyduğu hâlde sayılmaz ve oyun yanlış görünür.
+    const step = (x, i) => (v.op === '×' ? x * v.n ** i : x + v.n * i), has = (x) => all.includes(x) || bad.includes(x);
+    const fits = (x) => [-2, -1, 0].some((o) => [0, 1, 2].every((i) => i + o === 0 || has(step(x, i + o))));
     if (v.fig) { /* şekil görevinde her taş gerçek bir L: dizi dışı sayı yok, biçim cevabı ele vermez */ }
     else if (v.op === '+') {                                              // başka yerden başlayan aynı adım + bir eksik/fazla sayanlar
       const d = v.n > 2 ? 1 + Math.floor(rnd(s) * (v.n - 1)) : 1; [2, 3, 4].forEach((j) => put(v.a + d + v.n * (j - (d > v.n / 2 ? 1 : 0))));
@@ -95,6 +98,11 @@
     for (let c = 0; c < COLS; c++) scan(Array.from({ length: ROWS }, (_, r) => [r, c]));
     return runs;
   }
+  // Ters duran damar üçlüsü (soldan sağa ya da yukarıdan aşağıya 10, 7, 4) sayılmaz; tahta onu hazır sunmamaya çalışır.
+  function backward(grid, T) {
+    const X = grid.map((row) => row.map((q) => at(T, q.v)));
+    return X.some((row, r) => row.some((k, c) => k >= 2 && ((row[c + 1] === k - 1 && row[c + 2] === k - 2) || (X[r + 1]?.[c] === k - 1 && X[r + 2]?.[c] === k - 2))));
+  }
   const flip = (g, a, b) => { const t = g[a[0]][a[1]]; g[a[0]][a[1]] = g[b[0]][b[1]]; g[b[0]][b[1]] = t; };
   // hasValidMoves uyarlaması: önce sönük bir yuvayı yakan hamleler; yuvalar yanınca vagonu dolduran her dizi "işe yarar".
   // Durulmuş tahtada (hazır dizi yok) yeni dizi ancak takas edilen iki kareden geçer; yalnız o satır ve sütunlara bakılır.
@@ -109,10 +117,11 @@
     };
     const probe = (a, b) => {
       const x = X[a[0]][a[1]], y = X[b[0]][b[1]]; if (x === y) return;
-      X[a[0]][a[1]] = y; X[b[0]][b[1]] = x; const got = new Set(); let n = 0;
-      for (const [r, c] of [a, b]) n += line(r, c, 0, 1, got) + line(r, c, 1, 0, got);
+      X[a[0]][a[1]] = y; X[b[0]][b[1]] = x; const row = new Set(), col = new Set(); let h = 0, d = 0;
+      for (const [r, c] of [a, b]) { h += line(r, c, 0, 1, row); d += line(r, c, 1, 0, col); }
       X[a[0]][a[1]] = x; X[b[0]][b[1]] = y;
-      const gain = full ? n : got.size; if (gain) out.push({ a, b, gain });
+      const gain = full ? h + d : new Set([...row, ...col]).size;
+      if (gain) out.push({ a, b, gain, h: full ? h > 0 : row.size > 0, d: full ? d > 0 : col.size > 0 });
     };
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (c + 1 < COLS) probe([r, c], [r, c + 1]);
@@ -121,6 +130,9 @@
     }
     return out;
   }
+  // Tahtada hem yan yana hem alt alta kurulabilen dizi olsun: tek yön kalırsa çocuk oyunun yalnız o yöne baktığını sanır.
+  // Yuva yakılırken hamle azdır (en çok 2): çok hamle, bakmadan takas edeni de geçirir.
+  const bothWays = (m, s) => m.some((x) => x.h) && m.some((x) => x.d) && (m.length <= 2 || s.lit.every(Boolean));
   const gemOf = (s, v) => ({ id: s.nid++, v });
   const off = (v) => (v.bad.length ? v.bad : v.terms.slice(0, 2));
   const draw = (s, v) => (rnd(s) < .64 ? pick(s, v.terms) : pick(s, off(v)));
@@ -131,7 +143,8 @@
       if (n > 60) plant(s, g, v);
       const trap = v.op === '×' ? v.a + 3 * (v.terms[1] - v.terms[0]) : 0;        // "ilk farkı hep ekle" yolunun dördüncü sayısı
       if (trap && n < 200 && !g.some((row) => row.some((c) => c.v === trap))) continue;
-      if (findRuns(g, v.terms).length || usefulMoves(g, v, s.lit, 2).length < (n < 200 ? 2 : 1)) continue;
+      if (findRuns(g, v.terms).length) continue;
+      const moves = usefulMoves(g, v, s.lit); if (moves.length < (n < 200 ? 2 : 1) || (n < 200 && (!bothWays(moves, s) || backward(g, v.terms)))) continue;
       for (const row of g) for (const c of row) c.id = s.nid++;
       s.grid = g; return;
     }
@@ -148,8 +161,8 @@
       for (let r = ROWS - 1; r >= 0; r--) g[r][c] = col[ROWS - 1 - r] || null;
     }
     const holes = []; for (let r = ROWS - 1; r >= 0; r--) for (let c = 0; c < COLS; c++) if (!g[r][c]) holes.push([r, c]);
-    const chain = !end && combo < 4 && rnd(s) < .4; let keep = null;
-    for (let n = 0; n < 80; n++) {
+    const chain = !end && combo < 4 && rnd(s) < .4; let keep = null, one = null;   // one: aranan tahta çıkmazsa en iyi dolum
+    for (let n = 0; n < 160; n++) {
       for (const [r, c] of holes) {
         let x = draw(s, v);
         if (chain && rnd(s) < .6) {                                       // düşen kristal bazen komşusunun devamıdır: zincir doğar
@@ -158,10 +171,13 @@
         }
         g[r][c] = { id: 0, v: x };
       }
-      const runs = findRuns(g, v.terms).length, ok = end ? !runs : runs ? chain : usefulMoves(g, v, s.lit, 1).length > 0;
+      const runs = findRuns(g, v.terms).length, moves = end || runs ? [] : usefulMoves(g, v, s.lit);
+      if (moves.length) { const q = (backward(g, v.terms) ? 0 : 2) + (bothWays(moves, s) ? 1 : 0); if (!one || q > one.q) one = { q, x: holes.map(([r, c]) => g[r][c].v) }; }
+      const ok = end ? !runs : runs ? chain : bothWays(moves, s) && !backward(g, v.terms);
       if (ok && (!chain || runs || n > 20)) { keep = true; break; }
       for (const [r, c] of holes) g[r][c] = null;
     }
+    if (!keep && one) { holes.forEach(([r, c], i) => { g[r][c] = { id: 0, v: one.x[i] }; }); keep = true; }
     if (!keep && end) { for (const [r, c] of holes) g[r][c] = { id: 0, v: pick(s, off(v)) }; keep = true; }
     if (!keep) return false;
     for (const [r, c] of holes) g[r][c].id = s.nid++;

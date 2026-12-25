@@ -128,7 +128,7 @@ describe('Kristal Madeni', () => {
     const say = (b: any, v: any) => (tr['fb.tunnel.' + b.tip] as string).replace(/\{(\w+)\}/g, (_, n) => String(({ p: b.p, full: b.full, left: b.left, k: v.k, j: v.k - 1, a: v.a, n: v.n } as any)[n]));
     for (let seed = 1; seed <= 25; seed++) {
       const base = at(4, seed), v = base.tasks[0];
-      for (const [p, key] of [[v.ans + 15, 'over'], [v.ans + 1, 'over'], [v.ans - v.n, 'under'], [v.ans - 1, 'under'], [1, 'none']] as const) {
+      for (const [p, key] of [[v.ans + (v.ans === 15 ? 16 : 15), 'over'], [v.ans + 1, 'over'], [v.ans - v.n, 'under'], [v.ans - 1, 'under'], [1, 'none']] as const) {
         const s = clone(base); set(s, p); go(s, 'build');
         expect(s.built.tip).toBe(key + '.1');
         const first = say(s.built, v);
@@ -287,6 +287,30 @@ describe('Kristal Madeni', () => {
     }
     expect(boards).toBeGreaterThan(500); expect(clean / tasks).toBeLessThan(.02);
     console.log(`rastgele takas: ${clean}/${tasks} temiz görev, ${boards} tahta denetlendi`);
+  });
+
+  it('dizi hem yan yana hem alt alta sayılır; tahtaların çoğu iki yönde de hamle verir; kurala uyup sayılmayan hazır üçlü yok', () => {
+    const T = [4, 7, 10, 13], board = (cells: [number, number, number][]) => { const g = Array.from({ length: R.ROWS }, () => Array.from({ length: R.COLS }, () => ({ v: 99 }))); for (const [r, c, v] of cells) g[r][c].v = v; return g; };
+    expect(R.findRuns(board([[2, 1, 4], [2, 2, 7], [2, 3, 10]]), T)).toEqual([[[2, 1], [2, 2], [2, 3]]]);
+    expect(R.findRuns(board([[1, 4, 4], [2, 4, 7], [3, 4, 10]]), T)).toEqual([[[1, 4], [2, 4], [3, 4]]]);
+    let both = 0, boards = 0, slow = 0, reversed = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const s = R.init(seed); let last = '';
+      for (let i = 0; i < 900 && !s.done; i++) {
+        const now = s.step === 'mine' ? JSON.stringify(R.shot(s.grid)) : last;
+        if (now !== last) { last = now; const m = R.usefulMoves(s.grid, s.tasks[s.ti], s.lit); boards++; expect(m.length).toBeGreaterThan(0);
+          const v = s.tasks[s.ti], g = s.grid.map((row: any[]) => row.map((q) => q.v)), next = (x: number) => (v.op === '×' ? x * v.n : x + v.n); let back = false;
+          for (let r = 0; r < R.ROWS; r++) for (let c = 0; c < R.COLS; c++) for (const [dr, dc] of [[0, 1], [1, 0]] as const) {
+            const x = [0, 1, 2].map((j) => g[r + dr * j]?.[c + dc * j]); if (x.includes(undefined)) continue;
+            const up = next(x[0]) === x[1] && next(x[1]) === x[2], down = next(x[2]) === x[1] && next(x[1]) === x[0];
+            if (up || down) { expect(x.every((q) => v.terms.includes(q)), `tohum ${seed}: ${x}`).toBe(true); expect(up).toBe(false); back = true; }
+          }
+          if (back) reversed++; if (m.some((x: any) => x.h) && m.some((x: any) => x.d)) both++; }
+        const act = R.expected(s), t = performance.now(); R.apply(s, typeof act === 'string' ? { id: act } : act); slow = Math.max(slow, performance.now() - t);
+      }
+    }
+    console.log(`iki yönlü tahta: ${both}/${boards}, ters duran üçlü ${reversed}, en uzun hamle ${slow.toFixed(0)} ms`);
+    expect(both / boards).toBeGreaterThan(.75); expect(reversed / boards).toBeLessThan(.08);
   });
 
   it('olaylar sözleşmeye uyar: her hata kodu seviyesinde ve onarım eşlemesinde', () => {
