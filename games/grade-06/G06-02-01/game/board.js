@@ -1,14 +1,25 @@
 // Yeni bölümlerin sahnesi: gezegenleri 3B olarak yerleştirir, üstüne dokunulacak düğmeleri koyar.
 (() => {
  'use strict';
- window.ORBIT_BOARD=({R,t,$,node,button,reduced})=>{
+ window.ORBIT_BOARD=({R,t,$,node,button,reduced,still})=>{
    const X=window.ORBIT_MISSIONS,P=R.planets,N=X.NAMES,world=$('world'),hot=$('hot');
    const MINI=[.18,.265,.285,.215,.52,.43,.37,.345];
    const BODY={sun:{tex:'sun',rel:.62},pluto:{tex:'mercury',rel:.14},moonball:{tex:'moonball',rel:.14}};
    N.forEach((n,i)=>BODY[n]={tex:n,rel:MINI[i]});
    const NS='http://www.w3.org/2000/svg';
    const svg=document.createElementNS(NS,'svg');svg.id='board';svg.setAttribute('aria-hidden','true');
-   let view=null,w=0,h=0,items=[],flat=false,crew=null,fresh=false,played='';
+   let view=null,w=0,h=0,items=[],flat=false,crew=null,fresh=false,played='',anim=0,clock=0,clockId='';
+   // Sahne hareketi: cisimler ve adları her karede birlikte yer değiştirir. Yeni çizimde eski döngü durur.
+   function stop(){cancelAnimationFrame(anim);anim=0;}
+   function run(step){
+     let prev=performance.now();
+     const tick=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;anim=requestAnimationFrame(tick);if(still())return;clock+=dt;if(step(clock)===false)stop();};
+     step(clock);anim=requestAnimationFrame(tick);
+   }
+   const move=(part,x,y)=>{
+     const {it,el,dy}=part;if(it){it.x=x;it.y=y;if(it.el){it.el.style.left=x-it.r+'px';it.el.style.top=y-it.r+'px';}}
+     if(el){el.style.left=x+'px';el.style.top=y+dy+'px';}
+   };
    const shape=(tag,attrs,parent=svg)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e;};
    const words=(x,y,text,cls)=>{const e=shape('text',{x,y,class:cls,'text-anchor':'middle'});e.textContent=text;return e;};
    const bodyName=b=>b==='sun'?t('sun'):b==='pluto'?t('pluto'):b==='moonball'?t('moon'):b?P[N.indexOf(b)].name:t('empty');
@@ -76,12 +87,42 @@
        if(m.solved&&m.why===null&&X.has(i,q.who))shield(x,y,d/2,'sound');
      });
    }
+   // Onarılan model: Güneş ortada, gezegenler yörüngelerinde döner (içtekiler daha hızlı). Hareket azaltmada durur.
+   function orrery(m){
+     const mo=m.model,cx=w*.5,cy=h*.52,rx=w*.44,ry=h*.36,sun=Math.min(h*.17,w*.1),base=Math.min(h*.2,w*.1);
+     const reach=k=>.27+.73*k/7,movers=[];
+     const ring=(f,cls)=>shape('ellipse',{cx,cy,rx:rx*f,ry:ry*f,class:cls});
+     for(let k=0;k<8;k++)ring(reach(k),'orbit alive'+(fresh?' play':'')).style.animationDelay=(k*.12)+'s';
+     const belt=(reach(mo.belt)+reach(mo.belt+1))/2,rocks=[];
+     for(let k=0;k<96;k++)rocks.push({a:k/96*Math.PI*2,f:belt+((k*37)%11-5)*.004,e:shape('circle',{r:1.4+(k*13)%3,class:'rock'})});
+     spot(null,cx,cy,sun,'');body('center','sun',cx,cy,sun);
+     words(cx,18,t('notScale'),'cap');
+     const phase=[2.73,5.34,4.15,1.82,.86,5.67,3.62,4.22]; // durağan hâlde adlar üst üste binmez
+     mo.slots.forEach((b,k)=>{
+       const d=size(b,base*.6,16),el=spot(null,cx,cy,d,bodyName(b),{cls:'small'});
+       body('s'+k,b,cx,cy,d,{ring:mo.ring.includes(k)?'big':['jupiter','uranus','neptune'].includes(b)?'faint':null});
+       movers.push({k,el,it:items[items.length-1],dy:-d/2});
+     });
+     const moon={it:null};body('moon','moonball',cx,cy,Math.max(9,sun*.11));moon.it=items[items.length-1];
+     const place8=time=>{
+       for(const o of movers){
+         const a=phase[o.k]+time*.55/(1+o.k*.45),x=cx+rx*reach(o.k)*Math.cos(a),y=cy+ry*reach(o.k)*Math.sin(a);move(o,x,y);
+         if(o.k===mo.moon){const r=o.it.r+9;move(moon,x+r*Math.cos(time*2.2-.9),y+r*.7*Math.sin(time*2.2-.9));}
+       }
+       for(const r of rocks){const a=r.a+time*.1;r.e.setAttribute('cx',cx+rx*r.f*Math.cos(a));r.e.setAttribute('cy',cy+ry*r.f*Math.sin(a));}
+     };
+     if(reduced.matches)place8(0);else run(place8);
+   }
    function model(s,q){
-     const m=s.m,mo=m.model,H=h-(h<620?86:112),n=mo.slots.length,base=Math.min(H*.2,w*.1);
-     const xs=n>8?[.17,.255,.34,.425,.565,.655,.745,.84,.935]:[.175,.27,.365,.46,.63,.735,.84,.93];
-     const sx=w*.065,sy=H*.53,at=k=>({x:w*xs[k],y:H*(k%2?.68:.42)}),alive=m.solved?(fresh?' alive play':' alive'):'';
+     const m=s.m;if(m.solved){place(w*.075,h-6);orrery(m);return;}
+     const mo=m.model,H=h-(h<620?86:112),n=mo.slots.length,base=Math.min(H*.2,w*.1);
+     const xs=n>8?[.21,.29,.37,.45,.575,.665,.755,.845,.935]:[.215,.30,.385,.47,.625,.73,.84,.93];
+     const sy=H*.53,at=k=>({x:w*xs[k],y:H*(k%2?.68:.42)});
+     // Güneş ortadaysa belirgin biçimde en büyük cisimdir; sahne kenarından taşmaz, ilk gezegene değmez.
+     const centre=mo.center,cd=centre?size(mo.sizes[centre]||centre,base,30):size('sun',base),sunny=(mo.sizes[centre]||centre)==='sun';
+     const shown=sunny?Math.min(cd*1.75,w*xs[0]-base*.2-16):cd,sx=Math.max(w*.065,shown/2+4);
      place(w*.075,h-6);
-     for(let k=0;k<n;k++){const p=at(k);shape('circle',{cx:sx,cy:sy,r:Math.hypot(p.x-sx,p.y-sy),class:'orbit'+alive}).style.animationDelay=(k*.12)+'s';}
+     for(let k=0;k<n;k++){const p=at(k);shape('circle',{cx:sx,cy:sy,r:Math.hypot(p.x-sx,p.y-sy),class:'orbit'});}
      const gapX=g=>g<0?w*.12:w*(xs[g]+xs[g+1])/2;
      // Asteroit kuşağı: iki yörünge arasında kaya yayı.
      const beltR=Math.hypot(gapX(mo.belt)-sx,H*.55-sy);
@@ -93,8 +134,6 @@
        return el;
      };
      const drawn=b=>mo.sizes[b]||b;
-     // Güneş ortadaysa belirgin biçimde en büyük cisimdir (yine de gerçek oranda değil).
-     const centre=mo.center,cd=centre?size(drawn(centre),base,30):size('sun',base),shown=drawn(centre)==='sun'?cd*1.75:cd;
      part('center',sx,sy,cd,bodyName(centre),{cls:centre?'':'hole'});body('center',centre,sx,sy,shown);
      words(w*.66,18,t('notScale'),'cap');
      if(!centre)shape('circle',{cx:sx,cy:sy,r:cd/2,class:'gapring'});
@@ -126,12 +165,23 @@
      const m=s.m,H=h-(q.mode==='place'?84:h<620?86:112),base=Math.min(H*.15,w*.085),rx=w*.215,ry=H*.34,cy=H*.43;
      const lit=m.solved?(fresh?' lit play':' lit'):'';
      shape('ellipse',{cx:w*.3,cy,rx,ry,class:'field a'+lit});shape('ellipse',{cx:w*.54,cy,rx,ry,class:'field b'+lit});
-     place(w*.065,h-6);
+     const ada=place(w*.065,h-6)&&crew;
+     if(m.solved){
+       // Kilitlenme: iki halkanın çevresinde ışık döner, yıldızlar saçılır, damga basılır.
+       for(const [ox,cls] of [[w*.3,'a'],[w*.54,'b']])shape('ellipse',{cx:ox,cy,rx,ry,pathLength:100,class:'comet '+cls+(fresh?' play':'')});
+       for(let k=0;k<14;k++){
+         const a=k/14*Math.PI*2+.2,far=k%2?1:.72,e=layer('star',w*.42+Math.cos(a)*w*.36*far,cy+Math.sin(a)*(ry+14)*far);
+         e.style.setProperty('--dx',-Math.cos(a)*w*.36*far+'px');e.style.setProperty('--dy',-Math.sin(a)*(ry+14)*far+'px');e.textContent='★';
+       }
+       const stamp=layer('stamp',w*.42,cy+ry);stamp.textContent=t('lockedIn');
+     }
+     const mood=m.msg?.bad?'again':m.solved?'done':Object.keys(m.place).length||q.mode==='label'&&m.names.some(Boolean)?'placed':null;
+     if(mood){const e=node(hot,'div',t('ada-'+mood),'bubble '+mood+(fresh?' play':''));e.style.left='6px';e.style.top=ada.y-ada.size*1.2-4+'px';}
      shape('rect',{x:w*.785,y:cy-ry,width:w*.19,height:ry*2,rx:22,class:'field none'});
      const [a,b]=m.names,label=c=>c?t('crit-'+c):t('noName');
      for(const [c,x,cls,k] of [[a,.22,'a',0],[b,.62,'b',1]]){
        if(q.mode==='label'&&c&&!m.solved){const e=button(hot,'clear-'+k,label(c)+'  ✕','plate '+cls);e.style.left=w*x+'px';e.style.top='8px';}
-       else{const e=node(hot,'div',label(c),'plate '+cls+(c?'':' blank'));e.style.left=w*x+'px';e.style.top='8px';}
+       else{const e=node(hot,'div',(m.solved?'✓ ':'')+label(c),'plate '+cls+(c?'':' blank')+(m.solved?' locked':''));e.style.left=w*x+'px';e.style.top='8px';}
      }
      words(w*.88,cy-ry+24,t('outside'),'cap');
      const cx={a:.19,ab:.42,b:.65,none:.88};
@@ -142,9 +192,11 @@
      }
      const put=(i,x,y)=>{
        const d=size(N[i],base),can=q.mode==='place'&&!m.solved;
-       spot(can?'body-'+i:null,x,y-d/2,d,name(i),{cls:m.sel===i?'set':m.solved?'proof':'',press:can?m.sel===i:undefined,max:w*.09});
+       const el=spot(can?'body-'+i:null,x,y-d/2,d,name(i),{cls:m.sel===i?'set':m.solved?'proof':'',press:can?m.sel===i:undefined,max:w*.09});
        body('p'+i,N[i],x,y-d/2,d,{ring:i===5?'big':null});
+       hops.push({el,it:items[items.length-1],x,y:y-d/2,dy:-d/2});
      };
+     const hops=[];
      for(const [r,list] of Object.entries(groups)){
        // En çok iki sıra: kalabalık alanda yana doğru açılır, adlar birbirine binmez.
        const cols=list.length<=2?1:list.length<=4||r==='ab'?2:3,rows=Math.ceil(list.length/cols),step=Math.max(92,H*.21);
@@ -153,9 +205,19 @@
          put(i,w*(cx[r]+col),cy+(Math.floor(k/cols)-(rows-1)/2)*step-4);
        });
      }
-     tray.forEach((i,k)=>put(i,w*(.44+(k-(tray.length-1)/2)*.11),H*.945));
+     // Bekleyen gezegenler Ada’nın sağında dizilir.
+     tray.forEach((i,k)=>put(i,w*(.57+(k-(tray.length-1)/2)*.1),H*.945));
      if(q.mode==='place'&&m.sel!==null&&!m.solved)
        for(const r of ['a','ab','b','none']){const e=button(hot,'zone-'+r,t('zone-'+r),'zone');e.style.left=w*cx[r]+'px';e.style.top=cy+ry-18+'px';}
+     // Sonuçta gezegenler sırayla zıplar, Ada sevinçle iki kez sıçrar.
+     if(m.solved&&fresh){
+       const floor=ada.y,shipY=ada.ship.y;clock=0;
+       run(time=>{
+         hops.forEach((o,k)=>move(o,o.x,o.y-34*Math.sin(Math.PI*Math.min(1,Math.max(0,(time-.2-k*.1)/.55)))));
+         const jump=time<1.4?Math.abs(Math.sin(time*Math.PI/.7))*26:0;ada.y=floor-jump;ada.ship.y=shipY-jump*1.5;
+         return time<2.2;
+       });
+     }
    }
    function mystery(s,q){
      const m=s.m,H=h-(h<620?86:112),base=Math.min(H*.16,w*.1),ud=H*.25,uy=H*.16;
@@ -179,9 +241,10 @@
      });
    }
    const painters={refute,model,venn,mystery};
-   function clear(){items=[];crew=null;view?.board([],null);svg.remove();document.body.removeAttribute('data-mission');}
+   function clear(){stop();items=[];crew=null;view?.board([],null);svg.remove();document.body.removeAttribute('data-mission');}
    function render(s,shownView){
-     const q=X.byId(s.m.id);items=[];flat=!shownView;view=shownView;
+     const q=X.byId(s.m.id);stop();items=[];flat=!shownView;
+     const turn=s.ti+'|'+s.m.id+'|'+s.m.solved;if(turn!==clockId){clockId=turn;clock=0;}view=shownView;
      // Bir olayın hareketi yalnız ilk çizimde oynar; yeniden çizimde son hâli görünür.
      const event=[s.ti,s.m.id,s.m.msg?.k,s.m.msg?.p,s.m.wrong,s.m.why,s.m.solved].join('|');fresh=event!==played&&!reduced.matches;played=event;
      w=world.clientWidth;h=world.clientHeight;
@@ -190,7 +253,7 @@
      painters[q.kind](s,q);
      // 3B yoksa aynı yerlere dairesel kaplamalar çizilir.
      if(flat)for(const it of items){
-       const e=node(hot,'div','','orb'+(it.dim?' dim':''));e.style.cssText='left:'+(it.x-it.r)+'px;top:'+(it.y-it.r)+'px;width:'+it.r*2+'px;height:'+it.r*2+'px';
+       const e=it.el=node(hot,'div','','orb'+(it.dim?' dim':''));e.style.cssText='left:'+(it.x-it.r)+'px;top:'+(it.y-it.r)+'px;width:'+it.r*2+'px;height:'+it.r*2+'px';
        if(it.tex==='unknown'||it.tex==='moonball')e.classList.add(it.tex);else e.style.backgroundImage='url(assets/textures/'+it.tex+'.webp)';
        if(it.ring==='big')e.classList.add('ringed');
      }

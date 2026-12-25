@@ -138,7 +138,8 @@
      else{if(m.reads.length<q.scans)out.push(...tools(q,m).map(t=>'scan-'+t));out.push(...ALL.map(i=>'out-'+i),'send');
        if(m.reads.length>=q.scans&&suspects(m).length>1)out.push('again');}
    }
-   if(m.k===1&&!m.help)out.push('hint');
+   // Kural avı ve İki alanda ipucu kayıt defteridir (rules.js).
+   if(m.k===1&&!m.help&&q.kind!=='refute'&&q.kind!=='venn')out.push('hint');
    return out;
  }
  // Yanıtı denetler. Dönen değer: {code, stepId, response} ya da denetim yoksa null.

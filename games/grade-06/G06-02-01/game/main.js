@@ -58,7 +58,7 @@
    distance:'<circle cx="9" cy="20" r="5"/><path d="M9 8v3M9 29v3M18 14a9 9 0 0 1 0 12M24 10a15 15 0 0 1 0 20M30 6a21 21 0 0 1 0 28"/>',
    size:'<circle cx="20" cy="17" r="10"/><path d="M6 6v29M34 6v29M6 31h28M10 28l-4 3 4 3M30 28l4 3-4 3"/>'};
  window.ORBIT_ICONS=Object.fromEntries(Object.entries(ICONS).map(([k,d])=>[k,'<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'</svg>']));
- const board=window.ORBIT_BOARD({R,t,$,node,button,reduced});
+ const board=window.ORBIT_BOARD({R,t,$,node,button,reduced,still:()=>paused});
  const pos=i=>R.ORDER.indexOf(i)+1;
  function reasonFor(s){
    if(s.sensor!==R.task(s).metric)return t('E_METHOD')+' '+t('what-'+s.sensor);
@@ -81,6 +81,7 @@
      if(R.exam(s))return t(s.dirty?'examFixed':'paperOk');
      return because(s,q)+' '+(s.dirty?t('fixed'):s.help?t('helped'):s.li?'':t('belt'));
    }
+   if(s.marked&&s.ti===0&&!s.prediction&&!s.route.length&&!s.moved)return t('marked',{level:s.marked});
    if(!s.li)return t(s.prediction?'report':'demo');
    if(s.again&&s.ti===0&&!s.prediction&&!s.route.length&&!s.moved)return t('again-old');
    if(R.exam(s))return t('paperGoal');
@@ -161,7 +162,10 @@
      const line=node(table,'tr','',i===2?'home':'');
      for(const v of [p.name,p.surface,p.moon,p.ring,'≈ '+fmt(p.light)+' dk','≈ '+fmt(p.diameter)+' km'])node(line,'td',v);
    });
-   $('logbook').showModal();
+   // Pencere, telsizden gelen kuralın altına açılır: cümle defter açıkken de okunur.
+   const claim=hot.querySelector('.claim'),dialog=$('logbook'),top=claim?Math.ceil(claim.getBoundingClientRect().bottom)+6:0;
+   dialog.style.margin=top?top+'px auto auto':'';dialog.style.maxHeight=top?'calc(100dvh - '+(top+4)+'px)':'';
+   dialog.showModal();
  }
  $('log-close').onclick=()=>$('logbook').close();
  function tags(s,q){
@@ -227,15 +231,18 @@
    $('sector').textContent=s.done?t('opens'):museum?t('exhibit'):t('sector')+pos(s.li)+' / '+R.LEVELS.length;
    $('progress').textContent=s.done?t('guide'):mission?R.level(s).title+' • '+t('missionCount',{n:s.ti+1,all:s.queue.length}):s.ti>=(s.li<4?1:2)?t('retry'):t('phase'+s.li);
    $('task').textContent=s.done?t('end'):q.title;$('goal').textContent=s.done?t('paperDone')+' • '+s.round.map(r=>r.clean?'✓':'↻').join('  '):q.goal;
-   $('feedback').textContent=mission?board.message(s):msg(s,q);$('feedback').className=flying()?'':(mission?s.m.msg?.bad:s.err)?'alert':s.step==='linked'?'success':'';
+   $('feedback').textContent=mission?(s.marked&&!s.ti&&!s.m.msg&&s.m.sel===null&&!s.m.picks?.length?t('marked',{level:s.marked}):board.message(s)):msg(s,q);$('feedback').className=flying()?'':(mission?s.m.msg?.bad:s.err)?'alert':s.step==='linked'?'success':'';
    if(last)$('feedback').dataset.gaConfirmed=last;else delete $('feedback').dataset.gaConfirmed;
    $('center').hidden=paper||!view||!!mission;
    if(mission){
      const good=s.round.filter(r=>r.clean).length;
      if(q.kind==='mystery')board.readings(s);else node($('console'),'p',t('cleanCount',{n:good}),'tally');
-     // Kayıt defteri: ilk görevde açık yardım, ikincide ipucuyla, sonra yok.
-     if((q.kind==='refute'||q.kind==='venn')&&!s.m.solved&&(s.m.k===0||s.m.help)){
-       const b=node($('work'),'button',t('logbook'),s.m.wrong||s.m.help?'call':'');b.type='button';b.id='log-open';b.onclick=openLog;
+     // Kayıt defteri: Kural avı ve İki alanda ilk iki görevde ipucu (açmak kaydedilir); Kayıp sondada görevin verisi.
+     const probe=q.kind==='mystery',hinted=q.kind==='refute'||q.kind==='venn';
+     if(!s.m.solved&&(probe||hinted&&(s.m.k<=1||s.m.help))){
+       const unused=hinted&&!s.m.help,cls=s.m.wrong?'call':'';
+       const b=unused?button($('work'),'log',t('hintLog'),cls):node($('work'),'button',t('logbook'),cls);
+       b.type='button';b.id='log-open';b.onclick=openLog;
      }else if($('logbook').open)$('logbook').close();
      board.render(s,view);
    }else{instrument(s,q);if(paper)drawPaper(s,q);else tags(s,q);}
@@ -340,7 +347,7 @@
    const list=$('map-list');list.replaceChildren();
    R.ORDER.forEach((li,n)=>{
      const l=R.LEVELS[li],open=R.open(K.S,li),b=node(list,'button','',!K.S.done&&li===K.S.li?'current':'');b.type='button';b.disabled=!open;
-     node(b,'i',String(n+1));node(b,'span',l.title);node(b,'small',open?K.S.passed[l.id]?t('passed'):'':t('locked'));
+     node(b,'i',String(n+1));node(b,'span',l.title);node(b,'small',open?K.S.passed[l.id]?t('passed'):K.S.review[l.id]?t('revisit'):'':t('locked'));
      b.onclick=()=>{$('map').close();if(R.jumpTo(K.S,li)){K.S.again=false;relay();last='';picked=null;far=false;view?.truth(false);save();refresh();}};
    });
    $('map').showModal();
@@ -356,7 +363,7 @@
  if(!bridge.embedded&&!params.has('seed'))try{restore(JSON.parse(localStorage.getItem(key)));}catch{}
  // Yerel deneme: ?level=G06-02-01-L09 bölümü doğrudan açar.
  if(!bridge.embedded&&wanted>=0)jump(params.get('level'));
- window.__GA__=api;window.__VIEW3D__={camera:()=>view?.camera(),stats:()=>view?.stats(),points:()=>({labels,ship})};
+ window.__GA__=api;window.__VIEW3D__={camera:()=>view?.camera(),scene:()=>view?.stats(),stats:()=>view?.stats(),points:()=>({labels,ship})};
  bridge.emit('ready',{gaVersion:1,levelIds:R.LEVELS.map(l=>l.id)});
  bridge.emit('level_started',{levelId:R.phase(K.S),phase:R.level(K.S).phase});
  function fallback(why){view?.dispose();view=null;$('flat').hidden=false;document.documentElement.dataset.view='2d';document.documentElement.dataset.viewReason=String(why);render();}

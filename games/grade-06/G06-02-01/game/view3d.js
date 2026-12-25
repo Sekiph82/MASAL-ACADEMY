@@ -215,7 +215,8 @@ export async function create(box,reduced,layout,fail){
  function board(items,mates){
    seat(items.length?mates:null);wanted=items;const live=new Set();
    for(const it of items){const id=it.key+'|'+it.tex+'|'+it.ring;live.add(id);if(!pool.has(id))pool.set(id,piece(it));}
-   for(const [id,p] of pool)if(!live.has(id)){desk.remove(p.o);p.mat.dispose();pool.delete(id);}
+   // Her parçanın kendi gölgelendiricisi, ışığı ve halkası vardır; hepsi bırakılır (küre ve dokular ortaktır).
+   for(const [id,p] of pool)if(!live.has(id)){desk.remove(p.o);p.o.traverse(c=>{c.material?.dispose();if(c.isMesh&&c.geometry!==globe)c.geometry.dispose();});pool.delete(id);}
  }
  function paintBoard(dt){
    front.right=w;front.bottom=-h;front.updateProjectionMatrix();sky.scale.set(w,h,1);
@@ -237,7 +238,9 @@ export async function create(box,reduced,layout,fail){
  function update(state,k){
    if(state.m&&!state.done){
      const judged=state.step==='linked'?'emote-yes':state.err?'emote-no':'idle';
-     if(mood!==judged+state.ti){mood=judged+state.ti;gesture(judged);}
+     // İki alanda Ada her yerleştirmede uzanıp yardım eder.
+     if(judged==='idle'&&/^(zone|name)-/.test(k)){mood='';gesture('interact-right');}
+     else if(mood!==judged+state.ti){mood=judged+state.ti;gesture(judged);}
      s=JSON.parse(JSON.stringify(state));flight=null;return;
    }
    mood='';
@@ -385,6 +388,6 @@ export async function create(box,reduced,layout,fail){
  resize();canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('WebGL');});
  raf=requestAnimationFrame(frame);
  return {update,board,resize,rotate,magnify,center,truth,camera:()=>cam,stop:v=>{paused=v;},
-   stats:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:names.length,textures:renderer.info.memory.textures,pitch:tilt,zoom,yaw}),
+   stats:()=>({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,models:names.length,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,programs:renderer.info.programs?.length,pitch:tilt,zoom,yaw}),
    dispose(){cancelAnimationFrame(raf);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.();});board([]);Object.values(tex).forEach(x=>x.dispose());dot.dispose();renderer.dispose();canvas.remove();}};
 }

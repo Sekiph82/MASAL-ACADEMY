@@ -13,6 +13,7 @@
  const variants=(li,slot)=>tasks.filter(q=>q.levelId===LEVELS[li].id&&q.slot===slot);
  function begin(s){
    const q=task(s),demo=s.li===0;
+   s.slip=false;
    if(q.kind){
      s.m=X.start(q.id,s.ti);s.seen.push(q.id);
      Object.assign(s,{step:'mission',order:[],route:[],sensor:null,selected:null,pair:[],prediction:null,err:null,attempted:false,dirty:false,help:false,hint:s.ti===0?2:0,repair:null,moved:false,find:null});
@@ -24,7 +25,7 @@
      dirty:false,help:false,hint:demo?3:s.li===1?2:0,repair:null,moved:false,find:null});
  }
  function enter(s,i){
-   s.li=i;s.ti=0;s.done=false;s.queue=[];
+   s.li=i;s.ti=0;s.done=false;s.queue=[];s.again=false;s.marked=null;
    if(!LEVELS[i].kind)s.unlocked=Math.max(s.unlocked,i);
    s.far=Math.max(s.far,ORDER.indexOf(i));
    s.visits[i]=(s.visits[i]||0)+1;
@@ -36,12 +37,12 @@
    s.round=[]; begin(s);emit(s,'level_started',{phase:level(s).phase});
  }
  function init(seed=1){
-   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},events:[],records:[],network:[],log:[],find:null};
+   const s={seed:seed>>>0||1,version:1,visits:{},mastery:{},cleanEvidence:{},unlocked:0,far:0,seen:[],passed:{},review:{},events:[],records:[],network:[],log:[],find:null};
    enter(s,0);return s;
  }
  // Eski (7 bölümlük) kayıt: ulaşılan yere kadarki her bölüm, aradaki yeni bölümlerle birlikte açılır.
  function upgrade(s){
-   s.seen??=[];s.passed??={};s.m??=null;
+   s.seen??=[];s.passed??={};s.review??={};s.m??=null;
    s.far??=s.done?LAST:Math.max(...ORDER.map((li,pos)=>!LEVELS[li].kind&&li<=s.unlocked?pos:0));
    return s;
  }
@@ -65,6 +66,8 @@
    emit(s,'attempt',{taskId:task(s).id,stepId,response:String(response),correct:!code,errorCode:code||null,hintLevel:s.hint});
    if(code){
      s.dirty=true;
+     // Ölçümden önceki tahmin tutmayabilir: bölümü yineleten “yanlış” sayılmaz.
+     if(stepId!=='claim-model')s.slip=true;
      if(!s.err){s.err=code;s.repair={levelId:ERROR_TO_LEVEL[code],code};}
    }
  }
@@ -78,7 +81,7 @@
  }
  function actions(s){
    if(s.done)return [];
-   if(s.m)return [...X.actions(s.m).map(id=>({id,type:id.split('-')[0]})),{id:'listen',idle:true}];
+   if(s.m)return [...X.actions(s.m).concat(logHint(s)?['log']:[]).map(id=>({id,type:id.split('-')[0]})),{id:'listen',idle:true}];
    const q=task(s),demo=s.li===0;
    const ids=[];
    if(s.step==='linked')ids.push('next');
@@ -95,7 +98,7 @@
  }
  function finish(s){
    const q=task(s),clean=!s.dirty&&!s.help,independent=s.li>=4&&clean&&!s.hint;
-   const rec={id:q.id,levelId:phase(s),clean,independent,wrong:s.dirty,claim:s.prediction,method:s.sensor,
+   const rec={id:q.id,levelId:phase(s),clean,independent,wrong:!!s.slip,claim:s.prediction,method:s.sensor,
      product:(q.group?s.route:s.order).slice(),pair:s.pair.slice(),repair:s.repair};
    s.round.push(rec);s.records.push(rec);
    if(!exam(s)&&!s.network.includes(q.levelId+q.slot))s.network.push(q.levelId+q.slot);
@@ -112,10 +115,16 @@
    if(s.li===1)emit(s,'tutorial_completed',{});
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,
       tasksCorrect:s.round.filter(r=>r.clean).length,tasksIndependentCorrect:n});
-   // L02–L04: bölümdeki hiçbir görev yanlışsız çözülmediyse bölüm yeni ölçümlerle yinelenir.
-   if(s.li>0&&s.li<4&&s.round.every(r=>r.wrong)){enter(s,s.li);s.again=true;return;}
-   s.passed[phase(s)]=true;s.again=false;
-   advance(s);
+   // L02–L04: bölümdeki hiçbir görev yanlışsız çözülmediyse bölüm bir kez yinelenir.
+   leave(s,!(s.li>0&&s.li<4&&s.round.every(r=>r.wrong)));
+ }
+ // Bir bölüm en çok bir kez yinelenir. Yine olmazsa “tekrar bakılacak” diye işaretlenir ve geçilmiş sayılmaz.
+ function leave(s,ok){
+   const id=phase(s),title=level(s).title;
+   if(!ok&&!s.again){enter(s,s.li);s.again=true;return;}
+   if(ok){s.passed[id]=true;delete s.review[id];}else if(!s.passed[id])s.review[id]=true;
+   const marked=!ok&&s.review[id]?title:null;
+   advance(s);s.marked=marked;
  }
  // Yeni bölümlerde dört görevin en az üçü ilk seferde ve istenen ipucu olmadan doğru olmalı.
  function finishMission(s){
@@ -123,17 +132,20 @@
    const rec={id:m.id,levelId:phase(s),clean,independent:clean&&m.k>0,method:level(s).kind,repair:s.repair};
    s.round.push(rec);s.records.push(rec);
    if(s.ti+1<s.queue.length){s.ti++;begin(s);return;}
-   const good=s.round.filter(r=>r.clean).length,passed=good>=3;
+   const good=s.round.filter(r=>r.clean).length;
    emit(s,'level_completed',{phase:level(s).phase,tasksTotal:s.round.length,tasksCorrect:good,tasksIndependentCorrect:s.round.filter(r=>r.independent).length});
-   if(passed){s.passed[phase(s)]=true;s.again=false;advance(s);}else{enter(s,s.li);s.again=true;}
+   leave(s,good>=3);
  }
+ // Kayıt defteri Kural avı ile İki alanda bir ipucudur: ilk iki görevde açılır ve açmak kaydedilir.
+ const logHint=s=>!!s.m&&!s.m.solved&&!s.m.help&&s.m.k<=1&&['refute','venn'].includes(X.byId(s.m.id).kind);
  function apply(s,a){
    const k=a.id,q=task(s);
    s.events=[];
    if(!actions(s).some(x=>x.id===k)||k==='listen')return;
    if(s.m){
      if(k==='next'){finishMission(s);return;}
-     if(k==='hint'){s.help=true;s.hint=1;emit(s,'hint_used',{taskId:q.id,hintLevel:1});}
+     if(k==='hint'||k==='log'){s.help=true;s.hint=1;emit(s,'hint_used',{taskId:q.id,hintLevel:1});}
+     if(k==='log'){s.m.help=true;return;}
      const res=X.apply(s.m,k);
      if(!res)return;
      emit(s,'attempt',{taskId:q.id,stepId:res.stepId,response:res.response,correct:!res.code,errorCode:res.code,hintLevel:s.hint});

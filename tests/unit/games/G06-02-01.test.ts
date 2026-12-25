@@ -217,8 +217,8 @@ describe('Uzay Kaptanı',()=>{
    const s=start(7);
    expect(s.hint).toBe(2);expect(R.actions(s).map((a:any)=>a.id)).not.toContain('hint');
    const solveTask=()=>until(s,x=>x.step==='linked');
-   solveTask();move(s,'next');expect(R.actions(s).map((a:any)=>a.id)).toContain('hint');
-   move(s,'hint');solveTask();move(s,'next');expect(s.hint).toBe(0);expect(R.actions(s).map((a:any)=>a.id)).not.toContain('hint');
+   solveTask();move(s,'next');expect(R.actions(s).map((a:any)=>a.id)).toContain('log');
+   move(s,'log');solveTask();move(s,'next');expect(s.hint).toBe(0);expect(R.actions(s).map((a:any)=>a.id)).not.toContain('log');
    const miss=()=>{const q=X.byId(s.m.id),p=all.find(i=>!X.counters(q).includes(i))!;for(const i of [...s.m.picks])move(s,'body-'+i);move(s,'body-'+p);move(s,'fire');};
    miss();expect(s.err).toBe('E_RULE');expect(s.repair.levelId).toBe(lev(7));
    const first=[...s.queue];
@@ -227,12 +227,12 @@ describe('Uzay Kaptanı',()=>{
    for(let i=0;i<4;i++){until(s,x=>x.step==='linked');move(s,'next');}
    expect(s.li).toBe(3);expect(s.passed[lev(7)]).toBe(true);
  });
- it('random tapping does not pass any new level',()=>{
+ it('random tapping does not pass any new level (it is only flagged after one repeat)',()=>{
    let r=913;const rand=(n:number)=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return Math.floor(r/4294967296*n);};
    for(const li of [7,8,9,10])for(let seed=1;seed<=40;seed++){
      const s=start(li,seed);
      for(let j=0;j<400&&s.li===li;j++){const a=R.actions(s).filter((x:any)=>!x.idle);R.apply(s,a[rand(a.length)]);}
-     expect(s.li,'bölüm '+li+' tohum '+seed).toBe(li);
+     expect(s.passed[lev(li)],'bölüm '+li+' tohum '+seed).toBeUndefined();
    }
  },30000);
  it('opens new levels for an old save without moving its progress',()=>{
@@ -289,4 +289,60 @@ describe('Uzay Kaptanı inceleme düzeltmeleri',()=>{
    move(s,'next');expect(s.li).toBe(1);expect(s.again).toBe(true);
    until(s,x=>x.li!==1);expect(s.li).toBe(2);expect(s.again).toBe(false);
  });
+});
+
+describe('Uzay Kaptanı ikinci inceleme',()=>{
+ const wrongPrediction=(s:any)=>{ // Doğru aletle yanlış tahmin, sonra ölçüme göre düzeltme.
+   const q=R.task(s);move(s,'tool-'+q.metric);
+   const wrong=()=>R.actions(s).some((a:any)=>a.id==='launch')&&!R.goodActions(s).has('launch');
+   for(const p of q.planets){if(wrong())break;move(s,'body-'+p);}
+   expect(wrong()).toBe(true);move(s,'launch');expect(s.err).not.toBeNull();
+   until(s,x=>x.step==='linked');move(s,'next');
+ };
+ it('does not repeat a level because of a wrong prediction made before measuring',()=>{
+   const s=start(1);
+   while(s.li===1)wrongPrediction(s);
+   expect(s.li).toBe(2);expect(s.again).toBe(false);expect(s.passed[lev(1)]).toBe(true);
+   expect(s.records.every((r:any)=>!r.clean&&!r.wrong)).toBe(true);
+ });
+ it('repeats a level at most once, then marks it for review without passing or mastery',()=>{
+   const s=start(7),fail=()=>{ // dört görevi de ipucuyla geç: hiçbiri ilk denemede sayılmaz
+     for(let n=0;n<4;n++){if(R.actions(s).some((a:any)=>a.id==='log'))move(s,'log');else s.m.wrong++;until(s,x=>x.step==='linked');move(s,'next');}
+   };
+   fail();expect(s.li).toBe(7);expect(s.again).toBe(true);
+   fail();expect(s.li).not.toBe(7);expect(s.review[lev(7)]).toBe(true);expect(s.passed[lev(7)]).toBeUndefined();
+   expect(s.marked).toBe(R.LEVELS[7].title);expect(s.mastery[lev(7)]).toBeUndefined();
+ });
+ it('records opening the logbook as a hint and offers no free rule-hunt answer',()=>{
+   for(const li of [7,9]){
+     const s=start(li);expect(R.actions(s).map((a:any)=>a.id)).toContain('log');
+     move(s,'log');expect(s.m.help).toBe(true);expect(s.events.map((e:any)=>e.type)).toContain('hint_used');
+     expect(R.actions(s).map((a:any)=>a.id)).not.toContain('log');
+     until(s,x=>x.step==='linked');move(s,'next');expect(s.records.at(-1).clean).toBe(false);
+   }
+ });
+ it('gives random tapping no mastery and no passed mission level',()=>{
+   let done=0,taps=0;const passed:Record<string,number>={},review:Record<string,number>={};
+   for(let seed=1;seed<=200;seed++){
+     let n=seed*2654435761>>>0;const rnd=(k:number)=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*k);};
+     const s=R.init(seed);
+     for(let i=0;i<2000&&!s.done;i++,taps++){const a=R.actions(s).filter((x:any)=>x.id!=='listen');R.apply(s,a[rnd(a.length)]);}
+     expect(Object.keys(s.mastery),'seed '+seed).toEqual([]);
+     for(const k in s.passed)passed[k]=(passed[k]||0)+1;for(const k in s.review)review[k]=(review[k]||0)+1;
+     if(s.done)done++;
+     for(const [i,l] of R.LEVELS.entries()){if(l.kind)expect(s.passed[l.id],'seed '+seed+' '+l.id).toBeUndefined();expect((s.visits[i]||0)).toBeLessThanOrEqual(2);}
+   }
+   // Her bölümden ayrı ayrı başlatıp: bölümü “geçti” sayılma oranı ve ustalık.
+   const rate:Record<string,number>={};
+   for(const li of [1,2,3,4,7,8,9,10])for(let seed=1;seed<=200;seed++){
+     let n=(seed*40503+li)>>>0;const rnd=(k:number)=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*k);};
+     const s=start(li,seed);
+     for(let i=0;i<2000&&s.li===li&&!s.done;i++){const a=R.actions(s).filter((x:any)=>x.id!=='listen');R.apply(s,a[rnd(a.length)]);}
+     expect(Object.keys(s.mastery),li+' '+seed).toEqual([]);
+     rate['L'+li]=(rate['L'+li]||0)+(s.passed[lev(li)]?1:0);
+   }
+   for(const li of [7,8,9,10])expect(rate['L'+li]).toBe(0);
+   for(const li of [1,2,3])expect(rate['L'+li]).toBeLessThan(40); // 200 oyuncunun beşte birinden azı
+   console.log(JSON.stringify({done,taps,passed,review,rate}));
+ },90000);
 });
