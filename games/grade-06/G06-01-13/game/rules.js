@@ -65,7 +65,7 @@
     v.goal = v.op === '×' || v.fig ? 2 : 3;
     v.terms = Array.from({ length: SHOWN + v.goal + (v.op === '+' && !v.fig ? 1 : 0) }, (_, i) => term(v, i));
     const bad = [], T = v.terms, all = Array.from({ length: 14 }, (_, i) => term(v, i)), put = (x) => { if (x > 0 && !all.includes(x) && !bad.includes(x)) bad.push(x); };
-    if (v.fig) [4, 6, 8, 10].forEach(put);
+    if (v.fig) { /* şekil görevinde her taş gerçek bir L: dizi dışı sayı yok, biçim cevabı ele vermez */ }
     else if (v.op === '+') {                                              // başka yerden başlayan aynı adım + bir eksik/fazla sayanlar
       const d = v.n > 2 ? 1 + Math.floor(rnd(s) * (v.n - 1)) : 1; [2, 3, 4].forEach((j) => put(v.a + d + v.n * (j - (d > v.n / 2 ? 1 : 0))));
       put(T[3] + (rnd(s) < .5 ? 1 : -1)); put(T[4] + (rnd(s) < .5 ? 1 : -1)); put(T[5] - 1);
@@ -76,14 +76,8 @@
     const g = shuffle(s, [0, 1, 2, 3, 4, 5, 6]); v.gem = {};              // renk/kesim yalnız değeri tanıtır; doğruluğu ele vermez
     shuffle(s, [...T, ...v.bad]).forEach((x, i) => { v.gem[x] = g[i % 7]; });
   }
-  function prepWell(s, v) {
-    // Sık yapılan yanlışlar önce, kalanı yakın sayılar. Cevabın kaçıncı büyük sayı olduğu rastgele: "ortadakine dokun" işe yaramaz.
-    v.ans = v.a + v.n * (v.k - 1); const len = String(v.ans).length, low = [], high = [], far = shuffle(s, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    const put = (x) => { const o = x < v.ans ? low : high; if (x !== v.ans && x > v.a && String(x).length === len && !o.includes(x)) o.push(x); };
-    [v.ans + v.n, v.n * v.k, v.a * v.k, v.ans - v.n].forEach(put); far.forEach((d) => { put(v.ans + d); put(v.ans - d); });
-    const under = Math.max(7 - high.length, Math.min(low.length, Math.floor(rnd(s) * 7)));
-    v.opts = shuffle(s, [v.ans, ...low.slice(0, under), ...high.slice(0, 7 - under)]); v.tried = [];
-  }
+  // Kuyu: çocuk matkabın ineceği derinliği kendi ayarlar; seçenek listesi yoktur.
+  function prepWell(s, v) { v.ans = v.a + v.n * (v.k - 1); v.tried = []; }
 
   // ---- tahta (MatchFinder.js uyarlaması: "aynı mı" yerine "bir sonraki terim mi")
   const at = (T, x) => T.indexOf(x);
@@ -128,7 +122,8 @@
     return out;
   }
   const gemOf = (s, v) => ({ id: s.nid++, v });
-  const draw = (s, v) => (rnd(s) < .64 ? pick(s, v.terms) : pick(s, v.bad));
+  const off = (v) => (v.bad.length ? v.bad : v.terms.slice(0, 2));
+  const draw = (s, v) => (rnd(s) < .64 ? pick(s, v.terms) : pick(s, off(v)));
   function newBoard(s) {
     const v = s.tasks[s.ti];
     for (let n = 0; ; n++) {
@@ -142,7 +137,7 @@
   // Rastgele dolum çözüm vermezse sönük yuvanın üç terimi, biri bir kare kaymış olarak konur.
   function plant(s, g, v) {
     const dark = s.lit.indexOf(false), k = dark < 0 ? 2 : SHOWN + dark, r = 1 + Math.floor(rnd(s) * (ROWS - 1)), c = Math.floor(rnd(s) * (COLS - 2)), T = v.terms;
-    g[r][c].v = T[k - 2]; g[r][c + 1].v = T[k - 1]; g[r - 1][c + 2].v = T[k]; g[r][c + 2].v = pick(s, v.bad);
+    g[r][c].v = T[k - 2]; g[r][c + 1].v = T[k - 1]; g[r - 1][c + 2].v = T[k]; g[r][c + 2].v = pick(s, off(v));
   }
   function refill(s, combo, end) {
     const v = s.tasks[s.ti], g = s.grid;
@@ -165,7 +160,7 @@
       if (ok && (!chain || runs || n > 20)) { keep = true; break; }
       for (const [r, c] of holes) g[r][c] = null;
     }
-    if (!keep && end) { for (const [r, c] of holes) g[r][c] = { id: 0, v: pick(s, v.bad) }; keep = true; }
+    if (!keep && end) { for (const [r, c] of holes) g[r][c] = { id: 0, v: pick(s, off(v)) }; keep = true; }
     if (!keep) return false;
     for (const [r, c] of holes) g[r][c].id = s.nid++;
     return true;
@@ -228,7 +223,7 @@
   const model = (s) => s.li === 0 && s.ti === 0;
   function enter(s, ti) {
     const v = s.tasks[ti], k = level(s).kind;
-    Object.assign(s, { ti, wrong: [], hinted: 0, hint: 0, sel: null, bad: null, point: null, grid: null, lit: null, cargo: 0, dial: null, beam: null, planks: 0, built: null, note: null });
+    Object.assign(s, { ti, wrong: [], slip: false, hinted: 0, hint: 0, sel: null, bad: null, point: null, grid: null, lit: null, cargo: 0, dial: null, beam: null, planks: 0, built: null, note: null });
     if (k === 'vein') { s.lit = Array(v.goal).fill(false); newBoard(s); s.dial = { op: '+', n: 1 }; s.step = model(s) ? 'intro' : 'tune'; if (model(s)) s.dial = { op: v.op, n: v.n }; }
     else s.step = k;
   }
@@ -242,8 +237,10 @@
     if (s.step === 'intro') ids.push('go');
     if (s.step === 'tune') { ids.push(s.dial.op === '+' ? 'op-mul' : 'op-add'); if (s.dial.n < 12) ids.push('n-up'); if (s.dial.n > 1) ids.push('n-down'); ids.push('lamp'); }
     if (s.step === 'mine') for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) ids.push(`tap-${r}-${c}`);
-    if (s.step === 'well') s.tasks[s.ti].opts.forEach((x, i) => { if (!s.tasks[s.ti].tried.includes(x)) ids.push('dig-' + i); });
-    if (s.step === 'tunnel') { if (s.planks <= 89) ids.push('more-10'); if (s.planks <= 98) ids.push('more-1'); if (s.planks >= 10) ids.push('less-10'); if (s.planks >= 1) ids.push('less-1', 'build'); }
+    // planks: kuyuda matkabın derinliği (m), tünelde arabadaki kalas sayısı
+    if (s.step === 'well' || s.step === 'tunnel') { if (s.planks <= 89) ids.push('more-10'); if (s.planks <= 98) ids.push('more-1'); if (s.planks >= 10) ids.push('less-10'); if (s.planks >= 1) ids.push('less-1'); }
+    if (s.step === 'well' && s.planks >= 1 && !s.tasks[s.ti].tried.includes(s.planks)) ids.push('dig');
+    if (s.step === 'tunnel' && s.planks >= 1) ids.push('build');
     if (canHint(s)) ids.push('hint');
     if (s.step === 'cleared') ids.push('next');
     if (s.step === 'end') { if (s.unlocked > s.li) ids.push('onward'); if (s.result.repair) ids.push('repair'); ids.push('again'); }
@@ -288,7 +285,9 @@
     flip(s.grid, a, b); s.fx.push({ k: 'swap', a, b });
     if (!findRuns(s.grid, s.tasks[s.ti].terms).length) {
       const d = diagnose(s, a, b); flip(s.grid, a, b);
-      s.bad = d; s.fx.push({ k: 'back', a, b, cells: d.cells, links: d.links, vals: d.vals }); attempt(s, 'swap', d.err, d.vals.join(',')); return;
+      s.bad = d; s.fx.push({ k: 'back', a, b, cells: d.cells, links: d.links, vals: d.vals });
+      // Kaydırma kazası cevap sayılmaz: görevdeki ilk geri dönen takas ve hiçbir komşusu kurala uymayan takas yalnız açıklanır.
+      const slip = !s.slip || d.err === 'E_LOOSE'; s.slip = true; if (!slip) attempt(s, 'swap', d.err, d.vals.join(',')); return;
     }
     const lit = s.lit.filter(Boolean).length; resolve(s); const f = s.fx.find((x) => x.k === 'clear');
     attempt(s, s.lit.filter(Boolean).length > lit ? 'swap' : 'known', null, f.vals[0].join(',') || before.join());
@@ -319,20 +318,22 @@
       else s.sel = p;
       return;
     }
-    if (k.startsWith('dig-')) {
-      const v = s.tasks[s.ti], x = v.opts[Number(k.slice(4))], path = []; for (let i = 0; term({ ...v, op: '+' }, i) <= x; i++) path.push(term({ ...v, op: '+' }, i));
+    if (k === 'dig') {
+      const v = s.tasks[s.ti], x = s.planks, path = []; for (let i = 0; term({ ...v, op: '+' }, i) <= x; i++) path.push(term({ ...v, op: '+' }, i));
       const on = path[path.length - 1] === x, err = x === v.ans ? null : Math.abs(x - v.ans) === v.n ? 'E_JUMPS' : x === v.a * v.k ? 'E_PROPORTION' : x === v.n * v.k ? 'E_NO_START' : on ? 'E_JUMPS' : 'E_CALC';
       s.note = { x, on, order: path.length, err, prev: path[path.length - 1] ?? 0, next: (path[path.length - 1] ?? v.a - v.n) + v.n };
-      s.fx.push({ k: 'drill', i: Number(k.slice(4)), path, on, ok: !err });
+      s.fx.push({ k: 'drill', x, path, on, ok: !err });
       attempt(s, 'drill', err, x); if (err) v.tried.push(x); else { s.light += 200; solved(s); }
       return;
     }
-    if (/^(more|less)-/.test(k)) { s.planks += (k[0] === 'm' ? 1 : -1) * Number(k.split('-')[1]); s.built = null; return; }
+    if (/^(more|less)-/.test(k)) { s.planks += (k[0] === 'm' ? 1 : -1) * Number(k.split('-')[1]); s.built = null; s.note = null; return; }
     if (k === 'build') {
       const v = s.tasks[s.ti], p = s.planks, full = p < v.a ? 0 : Math.min(v.k, Math.floor((p - v.a) / v.n) + 1), used = full ? v.a + v.n * (full - 1) : 0;
       const err = p === v.ans ? null : p === v.a * v.k ? 'E_PROPORTION' : p === v.n * v.k ? 'E_NO_START' : Math.abs(p - v.ans) === v.n ? 'E_JUMPS' : 'E_CALC';
       s.built = { full, left: p - used, err, p }; s.fx.push({ k: 'build', ...s.built });
       attempt(s, 'planks', err, p); if (!err) { s.light += 300; solved(s); }
+      // ilk yanlış kurala yönlendirir, ikincisi kuralı söyler
+      else s.built.tip = `${p > v.ans ? 'over' : full ? 'under' : 'none'}.${s.wrong.length > 1 ? 2 : 1}`;
       return;
     }
     if (k === 'next') { if (s.ti + 1 < s.tasks.length) enter(s, s.ti + 1); else finish(s); }
@@ -350,8 +351,7 @@
       const m = usefulMoves(s.grid, v, s.lit).find((x) => same(x.a, s.sel) || same(x.b, s.sel));
       return 'tap-' + (m ? (same(m.a, s.sel) ? m.b : m.a) : s.sel).join('-');
     }
-    if (s.step === 'well') return 'dig-' + v.opts.indexOf(v.ans);
-    if (s.step === 'tunnel') { const d = v.ans - s.planks; return d >= 10 ? 'more-10' : d > 0 ? 'more-1' : d <= -10 ? 'less-10' : d < 0 ? 'less-1' : 'build'; }
+    if (s.step === 'well' || s.step === 'tunnel') { const d = v.ans - s.planks; return d >= 10 ? 'more-10' : d > 0 ? 'more-1' : d <= -10 ? 'less-10' : d < 0 ? 'less-1' : s.step === 'well' ? 'dig' : 'build'; }
     if (s.step === 'cleared') return 'next';
     return s.unlocked > s.li ? 'onward' : 'again';
   }
@@ -367,7 +367,7 @@
       const p = id.slice(4).split('-').map(Number); if (Math.abs(p[0] - s.sel[0]) + Math.abs(p[1] - s.sel[1]) !== 1) return [];
       flip(s.grid, s.sel, p); const ok = findRuns(s.grid, v.terms).length > 0; flip(s.grid, s.sel, p); return [`K2:${ok ? 'follow' : 'violate'}`];
     }
-    if (id.startsWith('dig-')) return [`K3:${v.opts[Number(id.slice(4))] === v.ans ? 'follow' : 'violate'}`];
+    if (id === 'dig') return [`K3:${s.planks === v.ans ? 'follow' : 'violate'}`];
     if (id === 'build') return [`K4:${s.planks === v.ans ? 'follow' : 'violate'}`];
     return [];
   }

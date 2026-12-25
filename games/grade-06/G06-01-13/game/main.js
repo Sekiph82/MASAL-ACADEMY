@@ -69,7 +69,7 @@
       return [t(`fb.swap.${b.err}${mul && ['E_STEP', 'E_START', 'E_LOOSE'].includes(b.err) ? '.mul' : ''}`, { p, q, x: b.vals[0], y: b.vals[1], z: b.vals[2], d: b.links[i].t, n: v.n, a: v.a, list: list(v), w: idx >= 0 ? R.term(v, idx + 1) : mul ? p * v.n : p + v.n })];
     }
     if (S.note?.err && S.step === 'well') { const n = S.note, e = n.err === 'E_JUMPS' || n.err === 'E_CALC' ? (n.on ? 'on' : 'off') : n.err; return [t('fb.well.' + e, { x: n.x, order: n.order, k: v.k, a: v.a, n: v.n, prev: n.prev, next: n.next })]; }
-    if (S.built?.err) { const b = S.built; return [t('fb.tunnel.' + b.err, { full: b.full, left: b.left, k: v.k, a: v.a, n: v.n })]; }
+    if (S.built?.tip) { const b = S.built; return [t('fb.tunnel.' + b.tip, { p: b.p, full: b.full, left: b.left, k: v.k, j: v.k - 1, a: v.a, n: v.n })]; }
     if (S.hint && S.step !== 'cleared') return [t(`hint.${S.step}`, { k: v.k, j: v.k - 1, w: S.lit ? R.term(v, Math.max(2, 2 + S.lit.indexOf(false))) : '', rule: v.op ? (v.op === '×' ? '×' + v.n : '+' + v.n) : '' }), true];
     if (S.step === 'cleared') return [t(S.wasClean ? 'fb.clean' : 'fb.done'), true];
     if (S.said) return [S.said, true];
@@ -82,20 +82,19 @@
       for (const [id, s, on] of [['op-add', '+', S.dial.op === '+'], ['op-mul', '×', S.dial.op === '×']]) { const b = btn(o, id, s, 'soft op' + (on ? ' on' : ''), t(id)); if (on) { b.classList.remove('off'); b.setAttribute('aria-pressed', 'true'); } }
       const n = el(d, 'div', 'row num'); btn(n, 'n-down', '−', 'soft', t('n-down')); el(n, 'output', '', S.dial.op + S.dial.n); btn(n, 'n-up', '+', 'soft', t('n-up')); btn(d, 'lamp', t('lamp'), 'go');
     }
-    if (S.step === 'tunnel') { const d = el(box, 'div', 'dial'), p = el(d, 'div', 'row planks'); el(p, 'output', '', String(S.planks)).setAttribute('aria-label', t('planks')); for (const x of ['less-10', 'more-10', 'less-1', 'more-1']) btn(p, x, x.replace('less-', '−').replace('more-', '+'), 'soft', t(x)); btn(d, 'build', t('build'), 'go'); }
+    if (S.step === 'well' || S.step === 'tunnel') { const well = S.step === 'well', d = el(box, 'div', 'dial'), p = el(d, 'div', 'row planks'); el(p, 'output', '', well ? S.planks + ' m' : String(S.planks)).setAttribute('aria-label', t(well ? 'depth' : 'planks')); for (const x of ['less-10', 'more-10', 'less-1', 'more-1']) btn(p, x, x.replace('less-', '−').replace('more-', '+'), 'soft', t((well ? 'well.' : '') + x)); btn(d, well ? 'dig' : 'build', t(well ? 'dig' : 'build'), 'go'); }
     if (S.step === 'cleared') btn(box, 'next', t(S.ti + 1 < S.tasks.length ? `next.${R.level(S).kind}` : 'next.last'), 'go');
     else if (legal().has('hint')) btn(box, 'hint', t('hint'), 'soft');
   }
   let sig = '', waiting = false;
   function buildCells(S, v) {
-    const kind = R.level(S).kind, now = `${S.step}|${S.ti}|${S.li}|${S.visits[R.level(S).id]}|${innerWidth}x${innerHeight}`;
+    const now = `${S.step}|${S.ti}|${S.li}|${S.visits[R.level(S).id]}|${innerWidth}x${innerHeight}`;
     if (S.step === 'mine' && now === sig) { for (const b of cells.children) { const [r, c] = b.dataset.cell.split('-').map(Number); name(b, S, v, r, c); } return; }
     sig = now; cells.replaceChildren();
     if (S.step === 'mine') {
       const b = $('board').getBoundingClientRect(), s = Math.floor(Math.min((b.width - 16) / R.COLS, (b.height - 16) / R.ROWS)), x = (b.width - s * R.COLS) / 2, y = (b.height - s * R.ROWS) / 2;
       for (let r = 0; r < R.ROWS; r++) for (let c = 0; c < R.COLS; c++) { const e = el(cells, 'button', 'hit'); e.type = 'button'; e.dataset.cell = `${r}-${c}`; e.dataset.gaAction = `tap-${r}-${c}`; Object.assign(e.style, { left: x + c * s + 'px', top: y + r * s + 'px', width: s + 'px', height: s + 'px' }); e.onclick = () => { if (performance.now() - eat > 350) act(`tap-${r}-${c}`); }; name(e, S, v, r, c); }
     }
-    if (kind === 'well' && ['well', 'cleared'].includes(S.step)) { const w = el(cells, 'div'); w.id = 'wall'; v.opts.forEach((x, i) => { const b = btn(w, 'dig-' + i, '', 'hit', String(x)); b.classList.remove('off'); b.dataset.spot = i; }); }
   }
   const name = (e, S, v, r, c) => { e.setAttribute('aria-label', String(S.grid[r][c].v)); e.setAttribute('aria-pressed', String(!!S.sel && S.sel[0] === r && S.sel[1] === c)); };
   function render() {
@@ -133,7 +132,7 @@
       const ray = S.fx.find((x) => x.k === 'beam' && x.ok), q = S.tasks[S.ti]; if (ray) S.said = t('fb.beam', { a: q.terms[0], b: q.terms[1], c: q.terms[2], op: q.op, n: q.n });
       if (S.fx.length) { if (view.busy()) view.finish(); pending = (pending || []).concat(S.fx); if (last === 'go' || last === 'lamp') sig = ''; } else if (view.busy()) view.finish();
       if (/^(level-|onward|again|repair)/.test(last)) { mapOpen = false; view.forget(); sig = ''; }
-      if (last === 'next') { if (S.step === 'end') { snd('finale'); view.party(); } else if (R.level(S).kind === 'vein') view.depart(); } else if (!S.fx.length) snd('tap');
+      if (last === 'next') { if (S.step === 'end') { if (S.result.pass) { snd('finale'); view.party(); } } else if (R.level(S).kind === 'vein') view.depart(); } else if (!S.fx.length) snd('tap');
     } else { pending = null; sig = ''; if (view.busy()) view.finish(); view.forget(); }
     refresh();
   });

@@ -97,32 +97,75 @@ describe('Kristal Madeni', () => {
       for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
         const t = clone(s), before = JSON.stringify(t.grid); go(t, `tap-${r}-${c}`); go(t, `tap-${r}-${c + 1}`);
         if (t.fx.at(-1).k !== 'back') continue; n++;
-        expect(JSON.stringify(t.grid)).toBe(before); expect(R.level(t).errors).toContain(t.events[0].payload.errorCode); expect(t.bad.vals).toHaveLength(3);
+        expect(JSON.stringify(t.grid)).toBe(before); expect(R.level(t).errors).toContain(t.bad.err); expect(t.bad.vals).toHaveLength(3);
         const v = t.tasks[0]; t.bad.links.forEach((l: any, i: number) => expect(l.ok).toBe(t.bad.vals[i + 1] === (v.op === '×' ? t.bad.vals[i] * v.n : t.bad.vals[i] + v.n)));
       }
       expect(n).toBeGreaterThan(20);
     }
   });
 
-  it('derin sondaj: cevabın sıradaki yeri belli değil, orantı yanlışları çoğu görevde var', () => {
-    const rank = Array(8).fill(0); let n = 0, prop = 0;
-    for (let seed = 1; seed <= 400; seed++) for (const v of at(3, seed).tasks) { n++; rank[v.opts.filter((x: number) => x < v.ans).length]++; if ([v.n * v.k, v.a * v.k].some((x) => x !== v.ans && v.opts.includes(x))) prop++; }
-    expect(Math.max(...rank) / n).toBeLessThan(.3); expect(rank.filter((x) => x / n > .05).length).toBeGreaterThanOrEqual(6); expect(prop / n).toBeGreaterThan(.5);
-  });
+  const set = (s: S, x: number) => { while (s.planks !== x) { const d = x - s.planks; go(s, d >= 10 ? 'more-10' : d > 0 ? 'more-1' : d <= -10 ? 'less-10' : 'less-1'); } };
 
-  it('derin sondaj: aranan terim tek doğru; bir fazla atlama ve orantı yanlışları seçenekte', () => {
+  it('derin sondaj: seçenek yok, derinliği çocuk ayarlar; yalnız aranan terim kristali verir', () => {
     for (let seed = 1; seed <= 40; seed++) {
       const s = at(3, seed);
       while (s.step !== 'end') {
         if (s.step === 'well') {
           const v = s.tasks[s.ti], right = nth({ ...v, op: '+' }, v.k);
-          expect(v.opts.filter((x: number) => x === right)).toHaveLength(1); expect(new Set(v.opts).size).toBe(v.opts.length); expect(v.opts).toHaveLength(8);
-          expect(new Set(v.opts.map((x: number) => String(x).length)).size).toBe(1); expect(v.opts).toContain(right + v.n);
-          const t = clone(s); go(t, 'dig-' + v.opts.indexOf(right + v.n));
-          expect(t.note).toMatchObject({ on: true, order: v.k + 1, err: 'E_JUMPS' }); expect(t.step).toBe('well'); expect(R.actions(t).some((a: any) => a.id === 'dig-' + v.opts.indexOf(right + v.n))).toBe(false);
+          expect(v.opts).toBeUndefined(); expect(R.actions(s).some((a: any) => a.id === 'dig')).toBe(false);
+          const t = clone(s); set(t, right + v.n); go(t, 'dig');
+          expect(t.note).toMatchObject({ on: true, order: v.k + 1, err: 'E_JUMPS' }); expect(t.step).toBe('well'); expect(R.actions(t).some((a: any) => a.id === 'dig')).toBe(false);
+          const u = clone(s); set(u, right - 1); go(u, 'dig'); expect(u.note.on).toBe(false); expect(u.step).toBe('well');
+          set(s, right); go(s, 'dig'); expect(s.step).toBe('cleared'); continue;
         }
         go(s, R.expected(s));
       }
+    }
+  });
+
+  it('tünel geri bildirimi: fazla ve eksik ayrı; ilk yanlışta kural sayıları yok, ikincisinde var; iki eşit sayı yan yana gelmez', () => {
+    const tr = json('game/i18n/tr.json');
+    const say = (b: any, v: any) => (tr['fb.tunnel.' + b.tip] as string).replace(/\{(\w+)\}/g, (_, n) => String(({ p: b.p, full: b.full, left: b.left, k: v.k, j: v.k - 1, a: v.a, n: v.n } as any)[n]));
+    for (let seed = 1; seed <= 25; seed++) {
+      const base = at(4, seed), v = base.tasks[0];
+      for (const [p, key] of [[v.ans + 15, 'over'], [v.ans + 1, 'over'], [v.ans - v.n, 'under'], [v.ans - 1, 'under'], [1, 'none']] as const) {
+        const s = clone(base); set(s, p); go(s, 'build');
+        expect(s.built.tip).toBe(key + '.1');
+        const first = say(s.built, v);
+        expect(tr['fb.tunnel.' + s.built.tip]).not.toMatch(/\{a\}|\{n\}/);
+        expect(first).not.toContain(String(v.ans));
+        if (key === 'over') { expect(first).toContain(`${p - v.ans} kalas`); expect(first).not.toContain(`${v.k} bölme`); }
+        if (key === 'under') { expect(s.built.full).toBeLessThan(v.k); expect(first).toContain(`${s.built.full} bölme`); expect(first).toContain(`${v.k} bölme`); }
+        go(s, 'build'); expect(s.built.tip).toBe(key + '.2');
+        expect(tr['fb.tunnel.' + s.built.tip]).toMatch(/\{a\}.*\{n\}/); expect(say(s.built, v)).not.toContain(String(v.ans));
+      }
+    }
+  });
+
+  it('3. bölüm: kaza takası görevi bozmaz, bilerek yapılan ikinci yanlış cevap sayılır', () => {
+    let counted = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = playTo(at(2, seed), (x) => x.step === 'mine'), answers: any[] = [], strays: any[] = [];
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+        const t = clone(s); go(t, `tap-${r}-${c}`); go(t, `tap-${r}-${c + 1}`);
+        if (t.fx.at(-1).k === 'back') (t.bad.err === 'E_LOOSE' ? strays : answers).push([`tap-${r}-${c}`, `tap-${r}-${c + 1}`]);
+      }
+      const swap = (t: S, m: string[]) => { go(t, m[0]!); return go(t, m[1]!); };
+      const one = clone(s); swap(one, answers[0]); expect(one.log).toEqual([]); expect(one.events).toEqual([]); expect(one.bad).toBeTruthy();
+      playTo(one, (x) => x.step === 'cleared'); expect(one.wasClean).toBe(true);
+      for (const m of strays.slice(0, 3)) { const t = clone(s); swap(t, answers[0]); swap(t, m); expect(t.log).toEqual([]); }
+      const two = clone(s); swap(two, answers[0]); const e = swap(two, answers[1] ?? answers[0]); counted++;
+      expect(two.log).toHaveLength(1); expect(e.find((x: any) => x.type === 'attempt').payload.correct).toBe(false);
+      playTo(two, (x) => x.step === 'cleared'); expect(two.wasClean).toBe(false);
+    }
+    expect(counted).toBe(20);
+  });
+
+  it('şekil görevi: tahtadaki her taş dizinin gerçek bir şeklidir, biçim cevabı ele veremez', () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const s = playTo(at(1, seed), (x) => x.step === 'mine'), v = s.tasks[0];
+      expect(v.fig).toBe(true); expect(v.bad).toEqual([]);
+      for (const x of values(s).flat()) expect(v.terms).toContain(x);
     }
   });
 
@@ -203,7 +246,7 @@ describe('Kristal Madeni', () => {
     const tr = json('game/i18n/tr.json');
     for (const e of ['E_STEP', 'E_START', 'E_SKIP', 'E_REVERSE', 'E_LOOSE', 'E_MULT', 'E_FIRST_DIFF']) expect(tr['fb.swap.' + e]).toBeTruthy();
     for (const e of ['E_RULE', 'E_MULT', 'E_FIRST_DIFF']) expect(tr['fb.rule.' + e]).toBeTruthy();
-    for (const e of Object.keys(R.ERROR_TO_LEVEL)) if (/JUMPS|PROP|NO_START|CALC/.test(e)) expect(tr['fb.tunnel.' + e]).toBeTruthy();
+    for (const k of ['over', 'under', 'none']) for (const n of [1, 2]) expect(tr[`fb.tunnel.${k}.${n}`]).toBeTruthy();
     expect(Object.values(tr).join(' ')).not.toMatch(/\d\s?n\b/);
   });
 

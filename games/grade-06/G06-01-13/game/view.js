@@ -8,7 +8,7 @@
 
   function create({ R, reduced, fast, snd, quality = 'auto', onQuality }) {
     const $ = (id) => document.getElementById(id), rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
-    let sc, S = null, token = 0, busy = false, light = quality === 'light', taskKey = '', gems = new Map(), strip = [], over = [], temp = new Set(), wallImgs = [];
+    let sc, S = null, token = 0, busy = false, light = quality === 'light', taskKey = '', gems = new Map(), strip = [], over = [], temp = new Set();
     let hero, glow, bg, shade, sparks, dust, frame, fxg, selRing, cart, slots = [], pose = 'idle', kick = 0, slow = [], ready;
     const dpr = () => (light ? 1 : Math.min(2, window.devicePixelRatio || 1)), T = (ms) => (reduced ? ms * .35 : ms);
     const whenReady = new Promise((ok) => { ready = ok; });
@@ -50,17 +50,12 @@
       const stone = (i, j, pad, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(X + i * u + pad, Y - (j + 1) * u + pad, u - 2 * pad, u - 2 * pad, u * .24); x.fill(); };
       for (const [pad, col] of [[-5, 'rgba(16,14,44,.92)'], [2.5, '#fff']]) { for (let j = 0; j <= up; j++) stone(0, j, pad, col); for (let i = 1; i <= side; i++) stone(i, 0, pad, col); }  // koyu kenar + aralık: küçük ekranda da sayılır
     }
-    // Tahtadaki kristal: aynı taşlar üçerli sıralarda. L kollarının eşitliği doğru terimi sayılmadan ele veriyordu; hem de taşlar burada daha iri.
-    function heap(x, n, cx, cy, box) {
-      const rows = Math.ceil(n / 3), u = box * .25, Y = cy + rows * u / 2;
-      for (const [pad, col] of [[-5, 'rgba(16,14,44,.92)'], [3, '#fff']]) for (let i = 0; i < n; i++) { x.fillStyle = col; x.beginPath(); x.roundRect(cx - 1.5 * u + (i % 3) * u + pad, Y - (Math.floor(i / 3) + 1) * u + pad, u - 2 * pad, u - 2 * pad, u * .24); x.fill(); }
-    }
     function gemTex(v, kind, fig, dark) {
-      return canvasTex(`gem-${kind}-${fig ? (fig === 'heap' ? 'h' : 'f') : ''}${v}${dark ? 'd' : ''}`, TEX, TEX, (x) => {
+      return canvasTex(`gem-${kind}-${fig ? 'f' : ''}${v}${dark ? 'd' : ''}`, TEX, TEX, (x) => {
         const im = sc.textures.get('g' + kind).getSourceImage(), k = (TEX - 8) / Math.max(im.width, im.height), dy = [0, 0, 0, 0, -12, 8, 0][kind];
         if (dark) x.filter = 'brightness(.32) saturate(.35)';
         x.drawImage(im, TEX / 2 - im.width * k / 2, TEX / 2 - im.height * k / 2, im.width * k, im.height * k); x.filter = 'none';
-        if (fig && v !== '?') return (fig === 'heap' ? heap : figure)(x, v, TEX / 2, TEX / 2 + dy, TEX * .74);
+        if (fig && v !== '?') return figure(x, v, TEX / 2, TEX / 2 + dy, TEX * .8);
         const s = String(v); x.font = `600 ${s.length > 2 ? 72 : 96}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 15; x.strokeStyle = 'rgba(16,14,44,.86)'; x.strokeText(s, TEX / 2, TEX / 2 + 6 + dy); x.fillStyle = dark ? '#aeb4d8' : '#fff'; x.fillText(s, TEX / 2, TEX / 2 + 6 + dy);
       });
     }
@@ -113,7 +108,7 @@
       }
     }
     function drawBoard() {
-      frame.clear(); fxg.clear(); selRing.clear(); clearList(over); clearList(wallImgs); const kind = R.level(S).kind, want = kind === 'vein' ? 'cave' : kind === 'well' ? 'shaft' : 'tunnel';
+      frame.clear(); fxg.clear(); selRing.clear(); clearList(over); const kind = R.level(S).kind, want = kind === 'vein' ? 'cave' : kind === 'well' ? 'shaft' : 'tunnel';
       if (bg.texture.key !== want) { bg.setTexture(want); place(); }
       shade.setFillStyle(0x070718, .42 * (1 - Math.min(1, R.progress(S)))); $('board').dataset.kind = kind;
       if (S.step === 'end' || kind !== 'vein' || !S.grid) { for (const g of gems.values()) g.img.destroy(); gems.clear(); }
@@ -126,7 +121,7 @@
       for (let r = 0; r < R.ROWS; r++) for (let c = 0; c < R.COLS; c++) frame.fillStyle((r + c) % 2 ? 0x2b2a63 : 0x23224f, .62).fillRoundedRect(g.x + c * g.s + 2, g.y + r * g.s + 2, g.s - 4, g.s - 4, 12);
       return g;
     }
-    function spawn(id, v, x, y, size) { const t = S.tasks[S.ti], img = sc.add.image(x, y, gemTex(v, t.gem[v], t.fig && 'heap')).setDepth(5), s = (size - 8) / TEX; img.setScale(s); const o = { img, v, s, kind: t.gem[v] }; gems.set(id, o); return o; }
+    function spawn(id, v, x, y, size) { const t = S.tasks[S.ti], img = sc.add.image(x, y, gemTex(v, t.gem[v], t.fig)).setDepth(5), s = (size - 8) / TEX; img.setScale(s); const o = { img, v, s, kind: t.gem[v] }; gems.set(id, o); return o; }
     function vein() {
       const g = board(), live = new Set(); S.grid.forEach((row, r) => row.forEach((q, c) => {
         live.add(q.id); const p = cell(r, c, g); let o = gems.get(q.id); if (o && (o.v !== q.v || o.kind !== S.tasks[S.ti].gem[q.v])) { o.img.destroy(); o = null; } if (!o) o = spawn(q.id, q.v, p.x, p.y, g.s);
@@ -142,26 +137,31 @@
     function trace(bad, g) {
       const a = cell(...bad.cells[0], g), z = cell(...bad.cells[2], g), hor = bad.cells[0][0] === bad.cells[2][0], s = g.s, pad = s * .5;
       fxg.fillStyle(0x100d2b, .93).fillRoundedRect(a.x - pad, a.y - pad, z.x - a.x + 2 * pad, z.y - a.y + 2 * pad, 16).lineStyle(3, NO, 1).strokeRoundedRect(a.x - pad, a.y - pad, z.x - a.x + 2 * pad, z.y - a.y + 2 * pad, 16);
-      const t = S.tasks[S.ti]; bad.cells.forEach((q, i) => { const p = cell(...q, g), im = sc.add.image(p.x, p.y, gemTex(bad.vals[i], t.gem[bad.vals[i]], t.fig && 'heap')).setDepth(10); im.setScale(s * .66 / TEX); over.push(im); });
-      bad.links.forEach((l, i) => { const p = cell(...bad.cells[i], g), q = cell(...bad.cells[i + 1], g); pill((p.x + q.x) / 2, (p.y + q.y) / 2 - (hor ? s * .3 : 0), l.t, l.ok, over); });
+      const t = S.tasks[S.ti]; bad.cells.forEach((q, i) => { const p = cell(...q, g), im = sc.add.image(p.x, p.y, gemTex(bad.vals[i], t.gem[bad.vals[i]], t.fig)).setDepth(10); im.setScale(s * .66 / TEX); over.push(im); });
+      bad.links.forEach((l, i) => { const p = cell(...bad.cells[i], g), q = cell(...bad.cells[i + 1], g); pill((p.x + q.x) / 2, (p.y + q.y) / 2 - (hor ? s * .42 : 0), l.t, l.ok, over); });
     }
 
-    // ---- derin sondaj: cetvel gerçek sayı doğrusudur
-    const ruler = () => { const b = rect($('board')), v = S.tasks[S.ti], top = b.y + 116, max = Math.max(...v.opts) + 1; return { x: b.x + b.w * .15, top, h: b.h - 142, y: (x) => top + (x - v.a) / (max - v.a) * (b.h - 142), b, v }; };
-    let drill;
+    // ---- derin sondaj: matkap, çocuğun ayarladığı derinliğe iner; cetvel gerçek sayı doğrusudur
+    const ruler = () => { const b = rect($('board')), v = S.tasks[S.ti], top = b.y + 116, h = b.h - 142, max = Math.max(v.a + v.n * (v.k + 3), S.planks + 2); return { x: b.x + b.w * .2, top, h, y: (x) => top + x / max * h, b, v }; };
+    const side = () => { const b = rect($('board')), w = Math.min(210, b.w * .23); return { x: b.x + b.w - w / 2 - 24, y: b.y + b.h - 14, w }; };
+    let drill, sign;
     function well() {
-      const q = ruler(), v = q.v; frame.fillStyle(0x0c0a22, .6).fillRoundedRect(q.b.x, q.b.y, q.b.w * .3, q.b.h, 20).lineStyle(8, 0x5a4634, 1).lineBetween(q.x, q.top, q.x, q.top + q.h);
-      drill = sc.add.image(q.x, q.top, 'drill').setOrigin(.5, .96).setDepth(11); drill.setScale(Math.min(74, q.b.w * .1) / drill.width); over.push(drill);
-      const tick = (y, s, col, tc) => { frame.lineStyle(4, col, 1).lineBetween(q.x - 14, y, q.x + 14, y); if (s) over.push(label(q.x + 20, y, s, 18, tc).setOrigin(0, .5)); }, on = S.step === 'cleared';
-      if (on) for (let i = 0; i < v.k; i++) tick(q.y(v.a + v.n * i), i === v.k - 1 || i === 0 ? `${i + 1}.` : '', OK, '#b9ffc6'); else if (S.ti === 0) [0, 1, 2].forEach((i) => tick(q.y(v.a + v.n * i), `${i + 1}.`, 0xcfd4ff, '#e8eaff'));
-      for (const x of v.tried) { const k = (x - v.a) / v.n, t = Number.isInteger(k) && k >= 0; tick(q.y(x), t ? `${k + 1}. → ${x}` : `${x} yok`, NO, '#ffd873'); }
-      if (on) drill.y = q.y(v.ans);
-      document.querySelectorAll('#cells [data-spot]').forEach((e) => {
-        const i = Number(e.dataset.spot), p = rect(e), x = v.opts[i], tried = v.tried.includes(x), win = on && x === v.ans, im = sc.add.image(p.x + p.w / 2, p.y + p.h / 2, gemTex(x, (i * 3 + v.a) % 7, false, tried || (on && !win))).setDepth(5);
-        im.setScale(Math.min(p.w, p.h) * .96 / TEX); im.setAngle(0); wallImgs[i] = im;
-        if (win) over.push(sc.add.image(im.x, im.y, 'dot').setBlendMode('ADD').setTint(0xffe9a8).setScale(p.h / 50).setDepth(4), label(im.x, im.y + Math.min(p.w, p.h) * .5 + 14, `${v.k}. kristal`, 20, '#ffd873'));
-        else if (tried) { const k = (x - v.a) / v.n; over.push(label(im.x, im.y + Math.min(p.w, p.h) * .5 + 14, Number.isInteger(k) && k >= 0 ? `${k + 1}. kristal` : 'dizide yok', 18, '#ffd873')); }
-      });
+      const q = ruler(), v = q.v, on = S.step === 'cleared', kind = (v.a + v.k) % 7, k = side();
+      frame.fillStyle(0x0c0a22, .6).fillRoundedRect(q.b.x, q.b.y, q.b.w, q.b.h, 20).lineStyle(8, 0x5a4634, 1).lineBetween(q.x, q.top, q.x, q.top + q.h).lineStyle(4, 0x8b6a45, 1).lineBetween(q.x - 60, q.top, q.x + 60, q.top);
+      const tick = (y, txt, col, tc) => { frame.lineStyle(4, col, 1).lineBetween(q.x - 14, y, q.x + 14, y); if (txt) over.push(label(q.x + 46, y, txt, 17, tc).setOrigin(0, .5)); };
+      if (on) for (let i = 0; i < v.k; i++) tick(q.y(v.a + v.n * i), i === v.k - 1 || i === 0 ? `${i + 1}.` : '', OK, '#b9ffc6'); else if (S.ti === 0) [0, 1, 2].forEach((i) => { const t = v.tried.includes(v.a + v.n * i); tick(q.y(v.a + v.n * i), `${i + 1}. kristal`, t ? NO : 0xcfd4ff, t ? '#ffd873' : '#e8eaff'); });
+      // denenen derinlikler kuyuda işaretli kalır; yazılar üst üste binmez
+      let last = -99; for (const x of v.tried.filter((x) => !(S.ti === 0 && !on && [0, 1, 2].some((i) => x === v.a + v.n * i))).sort((a, b) => a - b)) {   // çentiğinde adı yazılı derinlik ikinci kez yazılmaz
+        const i = (x - v.a) / v.n, t = Number.isInteger(i) && i >= 0, y = q.y(x), ly = Math.max(y, last + 27); last = ly;
+        frame.lineStyle(4, NO, 1).lineBetween(q.x - 14, y, q.x + 14, y).lineStyle(2, NO, .8).lineBetween(q.x + 14, y, q.x + 142, ly);
+        const im = sc.add.image(q.x + 164, ly, t ? gemTex(x, kind, false, true) : 'dot').setDepth(5); im.setScale((t ? 48 : 34) / im.width); if (!t) im.setTint(0x8a7560); over.push(im, label(q.x + 192, ly, t ? `${x} m: ${i + 1}. kristal` : `${x} m: kaya, kristal yok`, 18, '#ffd873').setOrigin(0, .5));
+      }
+      const y = q.y(S.planks);
+      drill = sc.add.image(q.x, y, 'drill').setOrigin(.5, .96).setDepth(11); drill.setScale(Math.min(74, q.b.w * .1) / drill.width);
+      sign = label(q.x - 74, Math.max(q.top, y) - 14, `${S.planks} m`, 26, '#ffe9a8'); over.push(drill, sign);
+      const h = k.w * sc.textures.get('cart').getSourceImage().height / sc.textures.get('cart').getSourceImage().width;
+      over.push(sc.add.image(k.x, k.y, 'cart').setOrigin(.5, 1).setDisplaySize(k.w, h).setDepth(6));
+      if (on) { const im = sc.add.image(k.x, k.y - h - k.w * .14, gemTex(v.ans, kind)).setDepth(5); im.setScale(k.w * .56 / TEX); over.push(sc.add.image(k.x, im.y, 'dot').setBlendMode('ADD').setTint(0xffe9a8).setScale(k.w / 64).setDepth(4), im, label(k.x, k.y - h * .34, `${v.k}. kristal`, 20, '#ffd873', 7)); }
     }
 
     // ---- tünel: her kalas tek tek çizilir; bölme sayısı arttıkça ortak kalas bir kez sayılır
@@ -174,20 +174,29 @@
     }
     const span = { triangle: (k) => (k + 1) / 2, square: (k) => k, house: (k) => k, hex: (k) => k }, tall = { triangle: .87, square: 1, house: 1.25, hex: 1.16 };
     const plank = ([a, b, c, d], u, list) => { const im = sc.add.image((a + c) / 2, (b + d) / 2, 'plank').setDepth(6), l = Math.hypot(c - a, d - b); im.setDisplaySize(l + u * .06, Math.max(7, u * .15)).setRotation(Math.atan2(d - b, c - a)); list.push(im); return im; };
-    const hall = () => { const b = rect($('board')), v = S.tasks[S.ti], top = b.h * .4, u = Math.min((b.w - 60) / span[v.shape](v.k), (b.h - top - 92) / tall[v.shape]); return { b, v, top, u, x: b.x + (b.w - u * span[v.shape](v.k)) / 2, y: b.y + b.h - 44 }; };
+    const hall = () => { const b = rect($('board')), v = S.tasks[S.ti], top = b.h * .4, cw = Math.min(170, b.w * .18), room = b.w - cw - 56, u = Math.min((room - 20) / span[v.shape](v.k), (b.h - top - 92) / tall[v.shape]); return { b, v, top, u, cw, x: b.x + cw + 40 + (room - u * span[v.shape](v.k)) / 2, y: b.y + b.h - 44 }; };
     function tunnel() {
       const q = hall(), v = q.v, b = q.b; frame.fillStyle(0x0c0a22, .74).fillRoundedRect(b.x, b.y, b.w, q.top - 8, 20).fillStyle(0x0c0a22, .55).fillRoundedRect(b.x, b.y + q.top, b.w, b.h - q.top, 20).lineStyle(6, 0x6b5540, 1).lineBetween(b.x + 14, q.y + 7, b.x + b.w - 14, q.y + 7);
       const u = Math.min((b.w * .3) / span[v.shape](3), (q.top - 64) / tall[v.shape]);
       [1, 2, 3].forEach((n) => { const cx = b.x + b.w * (n - .5) / 3; for (let i = 0; i < n; i++) for (const s of sides(v.shape, i, u, cx - span[v.shape](n) * u / 2, b.y + q.top - 48)) plank(s, u, over); over.push(label(cx, b.y + q.top - 28, `${n} bölme`, 19, '#e8eaff')); });
       const built = S.built?.full || 0; for (let i = 0; i < built; i++) for (const s of sides(v.shape, i, q.u, q.x, q.y)) plank(s, q.u, over);
       const mid = (i) => q.x + q.u * (v.shape === 'triangle' ? (i + 1) / 2 : i + .5); for (let i = 0; i < v.k; i++) over.push(label(mid(i), q.y + 24, String(i + 1), 18, i < built ? '#b9ffc6' : '#aeb4d8'));
-      if (S.built) { if (built < v.k) for (let i = built; i < v.k; i++) { fxg.lineStyle(3, NO, .55); for (const s of sides(v.shape, i, q.u, q.x, q.y)) fxg.lineBetween(...s); } pile(S.built.left, q); }
+      if (S.built && !S.built.anim) { if (built < v.k) for (let i = built; i < v.k; i++) { fxg.lineStyle(3, NO, .55); for (const s of sides(v.shape, i, q.u, q.x, q.y)) fxg.lineBetween(...s); } }
+      load(S.built ? S.built.left : S.planks, q);
     }
-    function pile(n, q) { if (!n) return; const y = q.b.y + q.top + 26, w = 46; for (let i = 0; i < n; i++) plank([q.b.x + 22 + (i % 12) * 12, y + Math.floor(i / 12) * 8, q.b.x + 22 + (i % 12) * 12 + w, y + Math.floor(i / 12) * 8], 60, over); over.push(label(q.b.x + Math.min(12, n) * 12 + 120, y + 2, `${n} kalas arttı`, 20, '#ffd873')); }
+    // Kalas arabası: onluklar bağlı demet, birlikler tek tek. Kurulumdan sonra artan kalas arabada kalır.
+    const mouth = (q) => { const t = sc.textures.get('cart').getSourceImage(), h = q.cw * t.height / t.width; return { x: q.b.x + 20 + q.cw / 2, y: q.y + 8, h, rim: q.y + 8 - h * .8 }; };
+    function load(n, q) {
+      const m = mouth(q), tens = Math.floor(n / 10), ones = n % 10, w = q.cw * .3, bit = (x, y, len, th, r = 0) => over.push(sc.add.image(x, y, 'plank').setDisplaySize(len, th).setRotation(r).setDepth(5));
+      let y = m.rim;
+      if (ones) { for (let i = 0; i < ones; i++) bit(m.x + (i - (ones - 1) / 2) * q.cw * .09, y - 16, 34, 8, Math.PI / 2); y -= 36; }
+      for (let t = 0; t < tens; t++) { const x = m.x + ((t % 3) - (Math.min(3, tens) - 1) / 2) * (w + 6), top = y - Math.floor(t / 3) * 40; for (let i = 0; i < 10; i++) bit(x, top - 3 - i * 3.4, w, 4); over.push(sc.add.rectangle(x, top - 18, 5, 36, 0xd9a441).setDepth(5)); }
+      over.push(sc.add.image(m.x, m.y, 'cart').setOrigin(.5, 1).setDisplaySize(q.cw, m.h).setDepth(6), label(m.x, m.y - m.h * .42, S.built ? (n ? `${n} kalas arttı` : 'araba boş') : `${n} kalas`, 19, S.built && n ? '#ffd873' : '#fff', 7));
+    }
 
     function sync(s) {
       S = s; if (!sc) return; const key = `${R.phase(S)}:${S.visits[R.phase(S)]}:${S.ti}`, fresh = key !== taskKey && !busy; taskKey = key;
-      place(); drawBoard(); drawStrip(); setPose(['cleared', 'end'].includes(S.step) ? 'joy' : S.bad || S.beam || S.note?.err || S.built?.err ? 'think' : S.step === 'mine' ? 'point' : 'idle');
+      place(); drawBoard(); drawStrip(); setPose(S.step === 'cleared' || S.step === 'end' && S.result.pass ? 'joy' : S.step === 'end' || S.bad || S.beam || S.note?.err || S.built?.err ? 'think' : S.step === 'mine' ? 'point' : 'idle');
       if (fresh && !fast && S.grid && S.step !== 'end') { drop(); batFly(); }
     }
 
@@ -196,14 +205,15 @@
     const wait = (ms) => new Promise((ok) => sc.time.delayedCall(T(ms), ok));
     const hold = (o) => { temp.add(o); return o; }, drop1 = (o) => { temp.delete(o); o.destroy(); };
     const burst = (x, y, kind, n) => { if (reduced) return; sparks.setParticleTint(COLOR[kind]); sparks.explode(light ? Math.ceil(n / 3) : n, x, y); };
-    function float(x, y, s, size = 26, col = '#fff') { const t = hold(label(x, y, s, size, col, 18)); t.setScale(.5); tween({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); sc.tweens.add({ targets: t, y: y - 52, alpha: 0, delay: 520, duration: 520, ease: 'Quad.easeIn', onComplete: () => drop1(t) }); }
+    function float(x, y, s, size = 26, col = '#fff') { const t = hold(label(x, y, s, size, col, 18).setAlign('center')); t.setScale(.5); tween({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' }); sc.tweens.add({ targets: t, y: y - 52, alpha: 0, delay: 520, duration: 520, ease: 'Quad.easeIn', onComplete: () => drop1(t) }); }
     function drop() {
       if (reduced) return; const g = B(); S.grid.forEach((row, r) => row.forEach((q, c) => { const o = gems.get(q.id), y = o.img.y; o.img.y = y - g.s * 2.4 - r * 14; o.img.alpha = 0; tween({ targets: o.img, y, alpha: { value: 1, duration: 160 }, duration: 380 + r * 25, delay: c * 24 + (R.ROWS - r) * 18, ease: 'Bounce.easeOut' }); }));
       sc.time.delayedCall(330, () => snd('land'));
     }
+    const margin = () => { const g = B(); return { g, w: g.x - 9 - g.b.x }; };
     function batFly() {
-      if (reduced) return; const b = rect($('board')), im = hold(sc.add.image(b.x + b.w + 80, b.y + 50, 'bat1').setDepth(17)), s = Math.min(130, b.h * .24) / im.width; im.setScale(s);
-      sc.tweens.add({ targets: im, x: b.x - 60, duration: 1500, ease: 'Sine.easeInOut', onUpdate: (t) => { im.y = b.y + 60 + Math.sin(t.progress * 9) * 26; im.setScale(s, s * (1 + .12 * Math.sin(t.progress * 60))); if (t.progress > .55) im.setTexture('bat2'); }, onComplete: () => drop1(im) });
+      const m = margin(); if (reduced || m.w < 50) return; const b = m.g.b, x = b.x + m.w / 2, im = hold(sc.add.image(x, b.y + b.h - 50, 'bat1').setDepth(17).setAlpha(0)), s = Math.min(100, m.w * .72) / im.width, sway = Math.max(0, (m.w - im.width * s) / 2 - 4); im.setScale(s);
+      sc.tweens.add({ targets: im, y: b.y + 50, duration: 1500, ease: 'Sine.easeInOut', onUpdate: (t) => { im.x = x + Math.sin(t.progress * 9) * sway; im.setAlpha(Math.min(1, t.progress * 6, (1 - t.progress) * 6)); im.setScale(s, s * (1 + .12 * Math.sin(t.progress * 60))); if (t.progress > .55) im.setTexture('bat2'); }, onComplete: () => drop1(im) });
     }
     const atCell = (p) => { const g = B(); let best = null, d = 1e9; const q = cell(p[0], p[1], g); for (const o of gems.values()) { const e = Math.hypot(o.img.x - q.x, o.img.y - q.y); if (e < d) { d = e; best = o; } } return best; };
     const steps = {
@@ -232,7 +242,7 @@
           const im = hold(o.img).setDepth(17), i = lit.get(p.join()), to = i !== undefined ? slots[R.SHOWN + i] : cart; if (!to || (light && i === undefined)) { tween({ targets: im, scaleX: o.s * 1.25, scaleY: o.s * 1.25, alpha: 0, duration: 180, ease: 'Back.easeIn' }); continue; }
           sc.tweens.add({ targets: im, x: to.x, duration: T(520), ease: 'Sine.easeIn', onComplete: () => { if (i !== undefined) { burst(to.x, to.y, o.kind, 14); snd('lit', { step: i }); } if (temp.has(im)) drop1(im); } }); sc.tweens.add({ targets: im, y: to.y, scale: i !== undefined ? to.size / TEX : o.s * .3, duration: T(520), ease: 'Back.easeIn' });
         }
-        float(cx / out.length, cy / out.length, f.combo > 1 ? `Zincir ×${f.combo}!  +${f.gain}` : `+${f.gain}`, f.combo > 1 ? 34 : 26, f.combo > 1 ? '#ffe45e' : '#fff'); if (f.combo > 1 && !reduced) sc.cameras.main.shake(140, .0022 * f.combo);
+        const m = margin(); if (m.w >= 60) float(g.x + R.COLS * g.s + 9 + m.w / 2, g.y + g.s * (2.4 + (f.combo % 3) * .8), f.combo > 1 ? `Zincir ×${f.combo}\n+${f.gain}` : `+${f.gain}`, Math.min(f.combo > 1 ? 26 : 28, m.w / 4.4), f.combo > 1 ? '#ffe45e' : '#fff'); if (f.combo > 1 && !reduced) sc.cameras.main.shake(140, .0022 * f.combo);
         await wait(210); if (my !== token) return; let far = 200;
         if (f.shake) { snd('rumble'); batFly(); for (const o of gems.values()) o.img.destroy(); gems.clear(); }
         f.grid.forEach((row, r) => row.forEach(([id, val], c) => {                                          // Board.collapseAndRefill
@@ -253,20 +263,27 @@
         if (f.ok) snd('rule'); drop1(ray);
       },
       async drill(f) {
-        const my = token, q = ruler(), stepMs = Math.max(90, 300 - f.path.length * 14); over.forEach((o) => { if (o === drill) o.y = q.top; }); const x = q.v.opts[f.i];
+        const my = token, q = ruler(), stepMs = Math.max(90, 300 - f.path.length * 14), v = q.v;
+        const move = (y) => { tween({ targets: drill, y, duration: stepMs, ease: 'Quad.easeIn' }); tween({ targets: sign, y: y - 14, duration: stepMs, ease: 'Quad.easeIn' }); };
+        drill.y = q.top; sign.y = q.top - 14; setPose('point');
         for (let i = 0; i < f.path.length; i++) {
-          const y = q.y(f.path[i]); if (i) { tween({ targets: drill, y, duration: stepMs, ease: 'Quad.easeIn' }); tween({ targets: drill, x: q.x + (i % 2 ? 9 : -9), duration: stepMs / 2, yoyo: true }); await wait(stepMs + 40); if (my !== token) return; }
+          const y = q.y(f.path[i]); move(y); tween({ targets: drill, x: q.x + (i % 2 ? 9 : -9), duration: stepMs / 2, yoyo: true }); await wait(stepMs + 40); if (my !== token) return;
           snd('hop', { rate: 1 + i * .05 }); burst(q.x, y, 0, 5); frame.lineStyle(4, OK, 1).lineBetween(q.x - 14, y, q.x + 14, y); if (S.ti === 0 && i < 3) continue;                       // ilk üç çentik cetvelde zaten yazılı
-          const t = hold(label(q.x - 26, y, `${i + 1}.`, 18, '#b9ffc6').setOrigin(1, .5)); t.hop = true; t.setAlpha(i === f.path.length - 1 || i % 2 === 0 ? 1 : .0);
+          if (i === f.path.length - 1 || i % 2 === 0) { const t = hold(label(q.x + 46, y, `${i + 1}.`, 17, '#b9ffc6').setOrigin(0, .5)); t.hop = true; }
         }
-        if (!f.on) { tween({ targets: drill, y: q.y(x), duration: 160 }); await wait(180); if (my !== token) return; }
-        const im = wallImgs[f.i]; if (f.ok) { burst(im.x, im.y, 0, 26); snd('vein'); setPose('joy'); if (!reduced) sc.cameras.main.shake(160, .004); } else { snd('back'); setPose('think'); tween({ targets: im, angle: 7, duration: 60, yoyo: true, repeat: 3 }); }
-        await wait(420);
+        if (!f.on) { move(q.y(f.x)); await wait(stepMs + 60); if (my !== token) return; }
+        const y = q.y(f.x);
+        if (f.ok) {
+          burst(q.x, y, 0, 26); snd('vein'); setPose('joy'); if (!reduced) sc.cameras.main.shake(160, .004);
+          const k = side(), im = hold(sc.add.image(q.x + 40, y, gemTex(f.x, (v.a + v.k) % 7)).setDepth(17)); im.setScale(64 / TEX);
+          tween({ targets: im, x: k.x, y: k.y - k.w * .86, scale: k.w * .56 / TEX, duration: 520, ease: 'Sine.easeInOut' }); await wait(540); if (my !== token) return; snd('cart');
+        } else { snd('back'); setPose('think'); tween({ targets: drill, angle: 8, duration: 60, yoyo: true, repeat: 3 }); }
+        await wait(300);
       },
       async build(f) {
-        const my = token, q = hall(); clearList(over); clearList(strip); fxg.clear(); const keep = S.built; S.built = null; tunnel(); S.built = keep; let k = 0;
-        for (let i = 0; i < f.full; i++) for (const s of sides(q.v.shape, i, q.u, q.x, q.y)) { const im = plank(s, q.u, over), y = im.y, r = im.rotation; if (reduced) continue; im.y = y - 150; im.alpha = 0; im.rotation = r + 1; sc.tweens.add({ targets: im, y, rotation: r, alpha: 1, duration: 220, delay: k * 38, ease: 'Back.easeOut' }); if (k % 2 === 0) sc.time.delayedCall(k * 38 + 150, () => my === token && snd('wood')); k++; }
-        await wait(k * 38 + 320); if (my !== token) return; if (f.err) { snd('back'); setPose('think'); } else { snd('vein'); setPose('joy'); for (let i = 0; i < q.v.k; i++) burst(q.x + i * q.u, q.y - q.u * .5, i % 7, 8); await wait(300); }
+        const my = token, q = hall(), from = mouth(q); clearList(over); clearList(strip); fxg.clear(); const keep = S.built; S.built = { full: 0, left: keep.left, anim: true }; tunnel(); S.built = keep; let k = 0;
+        for (let i = 0; i < f.full; i++) for (const s of sides(q.v.shape, i, q.u, q.x, q.y)) { const im = plank(s, q.u, over), x = im.x, y = im.y, r = im.rotation; if (reduced) continue; im.setPosition(from.x, from.rim - 20); im.alpha = 0; im.rotation = r + 1; sc.tweens.add({ targets: im, x, y, rotation: r, alpha: 1, duration: 260, delay: k * 38, ease: 'Sine.easeOut' }); if (k % 2 === 0) sc.time.delayedCall(k * 38 + 150, () => my === token && snd('wood')); k++; }
+        await wait(k * 38 + 360); if (my !== token) return; if (f.err) { snd('back'); setPose('think'); } else { snd('vein'); setPose('joy'); for (let i = 0; i < q.v.k; i++) burst(q.x + i * q.u, q.y - q.u * .5, i % 7, 8); await wait(300); }
       },
     };
     async function play(fx, s) {
