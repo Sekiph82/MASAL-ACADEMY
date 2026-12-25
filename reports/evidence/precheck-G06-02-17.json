@@ -1,8 +1,8 @@
 {
   "gameId": "G06-02-17",
-  "date": "2026-12-25T19:59:30.905Z",
+  "date": "2026-12-25T23:23:42.951Z",
   "seed": 1,
-  "runtimeMs": 105796,
+  "runtimeMs": 133805,
   "declares3D": true,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 460,
+    "steps": 475,
     "finished": "won",
     "notes": []
   },
@@ -93,7 +93,7 @@
         "skippedSample": [],
         "measured": 67,
         "longestRate": 0.149,
-        "shortestRate": 0.06,
+        "shortestRate": 0.075,
         "contentQa": null
       }
     },
@@ -156,8 +156,8 @@
           "assets/models/grass.glb",
           "assets/models/fish.glb",
           "assets/models/buoy-flag.glb",
-          "assets/models/tree-log-small.glb",
-          "assets/models/apple.glb"
+          "assets/models/apple.glb",
+          "assets/models/tree-log-small.glb"
         ],
         "meshCount": 77,
         "top": [
