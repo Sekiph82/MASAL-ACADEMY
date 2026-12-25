@@ -172,7 +172,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     const bottom = H - (side ? 10 : g.task.note || g.task.sneak ? 138 : 90), wide = W - (side ? 274 : 0) - panelWidth() - (path ? 200 : 20);
     const base = gatePos.clone(), from = base.clone().sub(look);
     let best = null;
-    for (const z of [1, .92, .84, .76, .7, .64, .58, .52]) {
+    for (const z of [1, .92, .84, .76, .7, .64, .58, .52, ...(path ? [] : [.46, .4, .35, .3])]) {
       gatePos.copy(look).addScaledVector(from, z); m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
       const box = [1e9, 1e9, -1e9, -1e9];
       for (const o of Object.entries(rectsAt(g, 0, 0)).filter(([id]) => /^(stone|plank)/.test(id)).map(([, v]) => v)) { box[0] = Math.min(box[0], o.x - o.w / 2); box[2] = Math.max(box[2], o.x + o.w / 2); box[1] = Math.min(box[1], o.y - Math.max(o.h, 48) / 2); box[3] = Math.max(box[3], o.y + Math.max(o.h, 48) / 2); }
@@ -196,7 +196,8 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   function stand(g, dir) {
     const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1, base = gatePos.clone(), side = aside(g), [uw, uh] = g.task.note ? [760, 160] : g.task.sneak ? [900, 180] : UI[g.task.kind], pw = panelWidth(), views = ['gate', 'missed'];
     let best = null;
-    for (const back of [0, 1.5, 3, 4.5]) {
+    // Kalas geçidinde kamera geri çekilmez: kalaslar küçülür, dokunma çerçeveleri üst üste biner.
+    for (const back of g.task.kind === 'planks' ? [0] : [0, 1.5, 3, 4.5]) {
       gatePos.copy(base).addScaledVector(dir, -back); gatePos.y += back * .35; m.lookAt(gatePos, look, d.set(0, 1, 0)); gateQ.setFromRotationMatrix(m);
       const shots = views.map((step) => (step === 'gate' ? { lift: liftFor(step, g), shift: shiftFor(step, g), ui: side ? [W - 274, H - 340, W, H] : [(W - uw) / 2, H - uh, (W + uw) / 2, H], hint: side ? null : [(W - 780) / 2, H - uh - 66, (W + 780) / 2, H - uh] } : { lift: liftFor(step, g), shift: shiftFor(step, g), ui: [W - pw, 70, W, H] }));
       for (const off of [-1.35, -.5, .4]) for (const x of [-2.75, -3.5, -4.3, -5.1, 3.4, 4.3, 5.1]) {
@@ -445,6 +446,8 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     jewels.count = 0; for (const e of seeds) if (!e.taken && e.s > s - 3 && e.s < s + 60) { surface(e.s, e.x, a); m.makeRotationY(clock * 2.4 + e.s).setPosition(a.x, a.y + e.y, a.z); jewels.setMatrixAt(jewels.count++, m); }
     if (party) for (let i = 0; i < 40; i++) { const h = ((i * .173 + (reduced ? 0 : clock * .11)) % 1); surface(party.userData.st - 2 + (i % 7) * .9, ((i * 7) % 13 - 6) * .7, a); m.makeRotationY(clock * 2 + i).setPosition(a.x, a.y + .4 + h * 6.5, a.z); jewels.setMatrixAt(jewels.count++, m); }
     jewels.instanceMatrix.needsUpdate = true;
+    // Geçitte renkli güneş huzmeleri söner: siyah taş kahverengiye, mavi taş mora kaymaz.
+    if (gate && view > 0) { const l = U.skylight.value, v = 1 - view; l.set(l.x * v, l.y * v, l.z * v, lerp(l.w, 1 / .68, view)); }
     open(); renderer.info.reset(); shadows(scene); lens.render(scene, reduced ? 0 : moving * .55 * (1 - k), 0);
     onFrame({ run, step: pose.step, slide: slideAt(s) * moving, moving: !!leg });
   }
