@@ -14,6 +14,23 @@
   const lc = (c) => t('color.' + c), uc = (c) => { const s = lc(c); return s[0].toLocaleUpperCase('tr') + s.slice(1); };
 
   // ---- metinler
+  // "kırmızı ve mavi" gibi listeler.
+  const list = (cs) => (cs.length > 2 ? `${cs.slice(0, -1).map(lc).join(', ')}${t('ui.and')}${lc(cs[cs.length - 1])}` : cs.map(lc).join(t('ui.and')));
+  const held = list;
+  function prismGoal(k) {
+    if (k.mode === 'filter') return k.want.length === 3 ? t('goal.glass.all') : t('goal.glass', { list: list(k.want) });
+    if (!k.filters.length) return t('goal.prism');
+    if (k.lamp !== 'beyaz') return t('goal.prism.lamp', { lamp: uc(k.lamp), held: held(k.filters) });
+    return t(k.filters.length > 1 ? 'goal.prism.two' : 'goal.prism.cut', { held: held(k.filters) });
+  }
+  function prismWhy(r, k) {
+    const w = { lamp: lc(r.lamp), Lamp: uc(r.lamp), held: held(r.filters), got: r.got.length ? list(r.got) : '', want: list(r.want) };
+    if (k.mode === 'filter') return r.ok ? t(r.filters.length ? 'ok.glass' : 'ok.prism', w) : t(r.filters.length ? 'why.glass' : 'why.glass.none', w);
+    if (r.ok) return t(r.lamp !== 'beyaz' ? 'ok.prism.lamp' : r.filters.length > 1 ? 'ok.prism.two' : r.filters.length ? 'ok.prism.cut' : 'ok.prism', w);
+    if (r.code === 'E_PRISM_ADDS') return t('why.prism.adds', w);
+    if (r.code === 'E_WHITE') return t('why.prism.white', w);
+    return t(r.filters.length ? 'why.prism.filter' : 'why.prism.white', w);
+  }
   function words(r, task) { const c = {}; for (const k of ['lamp', 'surface', 'got', 'target', 'want', 'hide']) { const v = r?.[k] || task?.[k]; if (R.COLORS[v]) { c[k] = lc(v); c[k[0].toUpperCase() + k.slice(1)] = uc(v); } } return c; }
   function why(S) {
     const r = S.result, k = S.tasks[S.ti], w = words(r, k);
@@ -23,21 +40,20 @@
       if (k.kind === 'sign') { const a = k.rows[r.row].arrows; return t('why.sign', { ...n, a: lc(a[0]), b: lc(a[1]), sa: t('was.' + r.states[0]), sb: t('was.' + r.states[1]) }); }
       return t('why.' + k.kind, n);
     }
+    if (k.kind === 'prism') return prismWhy(r, k);
     if (k.kind === 'path') {
       if (r.hop) return t('ok.hop');
       if (r.ok) return t(k.sneak ? 'ok.path.sneak' : k.note ? 'ok.path.note' : r.lamp === 'beyaz' ? 'ok.path.white' : 'ok.path', w);
       if (k.sneak) return t('why.sneak.' + r.want, w);
       return t(r.surface === 'siyah' ? 'why.black' : 'why.keeps', w);
     }
-    if (r.ok) return t({ lamp: k.hide ? 'ok.lamp.only' : 'ok.lamp.white', rays: 'ok.rays.' + r.target, prism: k.want === 'beyaz' ? 'ok.prism' : 'ok.prism.only', planks: 'ok.planks', ice: k.lamp === 'beyaz' ? 'ok.ice.' + k.ask : 'ok.ice.color' }[k.kind], w);
+    if (r.ok) return t({ lamp: k.hide ? 'ok.lamp.only' : 'ok.lamp.white', rays: 'ok.rays.' + r.target, ice: k.lamp === 'beyaz' ? 'ok.ice.' + k.ask : 'ok.ice.color' }[k.kind], w);
     if (k.kind === 'ice') return t(k.lamp !== 'beyaz' ? 'why.ice.color' : k.ask === 'most' ? (r.surface === 'beyaz' ? 'why.ice.white' : 'why.ice.some') : 'why.ice.' + k.ask, w);
-    if (k.kind === 'planks') return t(r.missing ? 'why.band.missing' : 'why.band.extra', w);
     if (k.kind === 'rays') return t('why.rays', w) + ' ' + t('need.' + r.target);
-    if (k.kind === 'prism') return t(k.want === 'beyaz' ? 'why.prism' : r.lamp === 'beyaz' ? 'why.prism.white' : 'why.prism.only', w);
     return t(k.hide && r.surface === k.hide ? 'why.lamp.shown' : 'why.one', w);
   }
   const card = (surface, lamp) => D.rays(surface, lamp, t(R.seen(surface, lamp) ? 'card.back' : 'card.none', { Surface: uc(surface), lamp: lc(lamp) }));
-  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null] };
+  const INTRO = { white: [['kirmizi', 'beyaz'], ['siyah', 'beyaz']], red: [['kirmizi', 'kirmizi'], ['yesil', 'kirmizi'], ['beyaz', 'kirmizi']], rays: [['beyaz', 'beyaz'], ['yesil', 'beyaz']], prism: [null, null], ice: [['siyah', 'beyaz'], null], sign: [['yesil', 'yesil'], ['kirmizi', 'beyaz']], sneak: [['siyah', 'mavi'], ['beyaz', 'mavi']], four: [null] };
   function goal(S) {
     const k = S.tasks[S.ti], w = words(null, k);
     if (S.step === 'report') return t(S.done ? 'goal.party' : 'goal.report');
@@ -46,19 +62,20 @@
     if (k.kind === 'rays' && k.reverse) return t('goal.rays.rev', { a: lc(k.conds[0][0]), va: t('rays.' + k.conds[0][1]), b: lc(k.conds[1][0]), vb: t('rays.' + k.conds[1][1]) });
     if (k.kind === 'path') return t(k.sneak ? 'goal.path.sneak' : k.note ? 'goal.path.note' : k.lamp === 'beyaz' ? 'goal.path.white' : 'goal.path', w);
     if (k.kind === 'lamp') return t(k.hide ? 'goal.lamp.only' : 'goal.lamp', w);
-    if (k.kind === 'prism') return t(k.want === 'beyaz' ? 'goal.prism' : 'goal.prism.only', w);
+    if (k.kind === 'prism') return prismGoal(k);
     if (k.kind === 'ice') return t(k.lamp === 'beyaz' ? 'goal.ice.' + k.ask : 'goal.ice.color', w);
     return t('goal.' + k.kind, w);
   }
   // Rehberli ilk örnekte yardım kendiliğinden görünür, ikinci adımda çekilir.
   function coach(k) {
     if (!k.coach) return '';
+    if (k.kind === 'prism') return t(k.filters.length ? 'coach.prism.cut' : 'coach.prism');
     if (k.kind === 'sign') return t(k.picks[0] === null ? 'coach.sign' : 'coach.sign.alone');
     const r = k.picks.indexOf(null); return r < 0 ? '' : t(r ? 'coach.sneak.alone' : 'coach.sneak.' + k.want[0], { lamp: lc(k.lamps[0]) });
   }
   function hint(k) {
     const w = words(null, k), n = k.hinted; if (!n) return coach(k);
-    const base = k.kind === 'path' ? (k.sneak ? 'sneak' : k.note ? 'note' : k.lamp === 'beyaz' ? 'path.white' : 'path') : k.kind === 'lamp' ? (k.hide ? 'lamp.only' : 'lamp.mix') : k.kind === 'rays' && k.reverse ? 'rays.rev' : k.kind;
+    const base = k.kind === 'path' ? (k.sneak ? 'sneak' : k.note ? 'note' : k.lamp === 'beyaz' ? 'path.white' : 'path') : k.kind === 'lamp' ? (k.hide ? 'lamp.only' : 'lamp.mix') : k.kind === 'rays' && k.reverse ? 'rays.rev' : k.kind === 'prism' ? (k.mode === 'filter' ? 'glass' : k.filters.length ? 'prism.cut' : 'prism') : k.kind;
     return t(`hint.${base}.${Math.min(n, 3)}`, { ...w, need: t('need.' + (k.target || 'mavi')) });
   }
 
@@ -66,34 +83,50 @@
   // Sonuç paneli yanda durur: kanıt (taşlar, kalaslar, tabelalar) hiçbir boyutta altında kalmaz.
   function spotsOf(S) {
     if (world) { $('plain').hidden = true; return world.rects(); }
-    const k = S.tasks[S.ti], settled = S.step === 'missed' || S.step === 'crossed', night = settled ? S.result?.lamp : null, dock = !$('dock').hidden ? $('dock') : null, side = settled && !$('panel').hidden;
+    const k = S.tasks[S.ti], settled = S.step === 'missed' || S.step === 'crossed', night = settled ? (shown !== null && k.sneak ? k.lamps[shown] : S.result?.lamp) : null, dock = !$('dock').hidden ? $('dock') : null, side = settled && !$('panel').hidden;
     const column = document.body.classList.contains('side');
     const view = { top: $('goal').offsetTop + $('goal').offsetHeight + 16, bottom: dock && !column ? dock.offsetTop - 22 : innerHeight - 24, width: side ? $('panel').offsetLeft - 8 : column && dock ? dock.offsetLeft - 8 : innerWidth };
-    const p = D.plain(S, innerWidth, innerHeight, ['rays', 'which'].includes(k.kind) ? null : k.kind === 'planks' && S.result?.ok ? 'beyaz' : night, view);
+    const p = D.plain(S, innerWidth, innerHeight, k.kind === 'rays' ? null : night, view, shown);
     $('plain').hidden = false; $('plain').innerHTML = p.svg; return p.spots;
   }
   function drawHot(S, L) {
     const hot = $('hot'); hot.replaceChildren(); if (['report', 'round', 'stopped'].includes(S.step)) { if (!world) spotsOf(S); return; } const spots = spotsOf(S), k = S.tasks[S.ti], after = S.step === 'crossed' || S.step === 'missed';
     // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
     if (S.step === 'intro') return;
-    // 3B'de geçit aşıldıktan sonra etiketler kalkar; panelin kenarından yarım görünmesinler.
-    // Yol geçildikten sonra yalnız basılan taşlar adlanır: hangisinde gizlendi, hangisinde göründü.
-    if (S.step === 'crossed' && k.kind === 'path') { k.picks.forEach((c, r) => { const at = spots[`stone-${r}-${c}`]; if (!at) return; const b = el(hot, 'span', 'spot still mark'); Object.assign(b.style, { left: `${at.x - at.w / 2}px`, top: `${at.y - at.h / 2}px`, width: `${at.w}px`, height: `${at.h}px` }); el(b, 'i', 'tag', t(k.sneak ? 'mark.' + k.want[r] : 'mark.hop', { n: r + 1, lamp: t('color.' + k.lamps[r]) })); }); return; }
+    // Geçildikten sonra taşların üstüne yazı konmaz: gizlen-görün yolunda yalnız o an ekranda gösterilen sıra, taşın yanında adlanır.
+    if (S.step === 'crossed' && k.kind === 'path') { if (k.sneak && shown !== null) mark(hot, spots, k, shown); return; }
     if (world && S.step === 'crossed') return;
     drawObjects(S, hot, spots);
     for (const [id, r] of Object.entries(spots)) {
       if (id === 'name-stone') continue;
-      const act = L.has(id), label = id.startsWith('name'); if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
+      const act = L.has(id), label = id.startsWith('name'); if (id.startsWith('src-')) { prop(hot, id, r, k); continue; } if (!label && !/^(stone|plank)/.test(id) && !(id.startsWith('cloth') && k.kind === 'ice')) continue;
       const [, i, j] = id.split('-'), c = r.c || (id.startsWith('stone') ? k.rows[+i][+j] : id.startsWith('cloth') ? id.slice(6) : null);
-      const on = id.startsWith('stone') ? k.picks[+i] === +j : id.startsWith('plank') ? k.kind === 'planks' && k.on.includes(+id.slice(6)) : k.choice === c && id.startsWith('cloth');
-      const name = r.label ? t(k.kind === 'sign' ? 'tag.sign' : 'tag.stone', { n: r.label }) : id.startsWith('plank') ? t('band.' + R.BAND[+id.slice(6)]) : uc(c);
+      const on = id.startsWith('stone') ? k.picks[+i] === +j : id.startsWith('plank') ? !!k.on?.includes(+id.slice(6)) : k.choice === c && id.startsWith('cloth');
+      const name = r.label ? t(k.kind === 'sign' ? 'tag.sign' : 'tag.stone', { n: r.label }) : id.startsWith('plank') ? t('tag.plank', { color: uc(R.BASIC[+id.slice(6)]) }) : uc(c);
       const b = act ? btn(hot, id, undefined, 'spot') : el(hot, 'span', 'spot still'); b.classList.add(id.split('-')[0]); if (on) b.classList.add('on'); if (act) { b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', name); }
       // Ad etiketi taşın üstünü örtmez: yan şeritlerde yana, ortada alta yazılır.
-      const lane = id.startsWith('stone') || (k.kind === 'clue' && label) ? +j : ['lamp', 'which'].includes(k.kind) && label ? 0 : null;
+      const lane = id.startsWith('stone') || (k.kind === 'clue' && label) ? +j : k.kind === 'lamp' && label ? 0 : null;
       if (lane !== null) b.classList.add(['left', 'below', 'right'][lane]);
       const h = act ? Math.max(48, r.h) : r.h; Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${r.y - h / 2}px`, width: `${r.w}px`, height: `${h}px` });
       el(b, 'i', 'tag', name); if (after) b.classList.add('after');
     }
+  }
+  // Prizma düzeneğinin parçaları adlarıyla yazılır: fener, süzgeç camları, prizma.
+  function prop(hot, id, r, k) {
+    const glass = k.mode === 'filter' ? (k.choice && k.choice !== 'yok' ? [k.choice] : []) : k.filters;
+    const name = id === 'src-prism' ? t('tag.prism') : id === 'src-lamp' ? t('chip.fener', { color: uc(k.lamp) }) : glass.length ? t('tag.glass', { color: list(glass) }) : '';
+    if (!name) return;
+    const b = el(hot, 'span', 'spot still src'); Object.assign(b.style, { left: `${r.x - r.w / 2}px`, top: `${r.y - r.h / 2}px`, width: `${r.w}px`, height: `${r.h}px` }); el(b, 'i', 'tag', name);
+  }
+  // Etiket taşların dışında durur, ince bir çizgiyle gösterdiği taşa bağlanır: ne taşı ne Pırıl'ı örter.
+  function mark(hot, spots, k, r) {
+    const c = k.picks[r], row = [0, 1, 2].map((i) => spots[`stone-${r}-${i}`]), at = row[c]; if (!at || !row.every(Boolean)) return;
+    const tag = el(hot, 'span', 'mark-label', t('mark.' + k.want[r], { n: r + 1, lamp: t('color.' + k.lamps[r]) })), line = el(hot, 'span', 'mark-line');
+    const right = c === 2, w = tag.offsetWidth, far = right ? Math.max(...row.map((o) => o.x + o.w / 2)) : Math.min(...row.map((o) => o.x - o.w / 2));
+    const x = Math.max(8, Math.min(innerWidth - w - 8, right ? far + 34 : far - 34 - w)), y = at.y - tag.offsetHeight / 2;
+    Object.assign(tag.style, { left: `${x}px`, top: `${y}px` });
+    const from = right ? at.x + at.w / 2 : x + w, to = right ? x : at.x - at.w / 2;
+    Object.assign(line.style, { left: `${from}px`, top: `${at.y - 1}px`, width: `${Math.max(0, to - from)}px` });
   }
   // Masa geçitleri: taşa, tabelaya ya da ışığa dokunulur; seçim o nesnenin yanında görünür.
   function drawObjects(S, hot, spots) {
@@ -109,7 +142,7 @@
         b.style.setProperty('--c', c); el(b, 'b', '', t('ray.name', { Color: uc(name) })); el(b, 'span', o.value === null ? 'unset' : '', t(o.value === null ? 'ray.unset' : o.value ? 'ray.back' : 'ray.in'));
         put(b, (x0 + x1) / 2 + (o.ray - 1) * 128 - b.offsetWidth / 2, y1 + 14); continue;
       }
-      const lamp = k.kind !== 'which', name = t(`row.${k.kind}`, { n: o.row + 1 });
+      const lamp = true, name = t(`row.${k.kind}`, { n: o.row + 1 });
       if (gate) {
         const area = el(hot, 'button', 'object'); area.type = 'button'; area.dataset.open = o.key; area.setAttribute('aria-expanded', String(open === o.key)); area.setAttribute('aria-label', name);
         Object.assign(area.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${Math.max(48, y1 - y0)}px` });
@@ -128,6 +161,8 @@
     }
   }
   const lampIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><path d="M17 9q7-11 14 0" fill="none" stroke="#f0c56a" stroke-width="4"/><rect x="10" y="10" width="28" height="7" rx="3" fill="#d9a441"/><rect x="13" y="18" width="22" height="28" rx="9" fill="${D.paintOf(c)}"/><rect x="9" y="47" width="30" height="8" rx="3" fill="#d9a441"/></svg>`;
+  // Süzgeç camı renksiz çizilir; hangi ışığı tuttuğu üstündeki çarpılı renk noktasından okunur.
+  const glassIcon = (c) => `<svg viewBox="0 0 48 60" aria-hidden="true"><rect x="8" y="6" width="32" height="48" rx="6" fill="#cfe6ff55" stroke="#dbe9ff" stroke-width="3"/>${c === 'yok' ? '<path d="M14 48L34 12" stroke="#dbe9ff" stroke-width="3"/>' : `<circle cx="24" cy="30" r="11" fill="${D.paintOf(c)}"/><path d="M14 20l20 20M34 20L14 40" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
   // Not satırları: karanlıkta görülen ne ise yanında; seçim o satırın fenerine ya da taşın rengine yapılır.
   const chip = (p, label, seenAs, surface) => { const c = el(p, 'span', 'chip'), i = el(c, 'i'); i.style.background = D.paintOf(surface); el(c, 'span', '', cap(label)); const v = el(c, 'b', seenAs === 'siyah' ? 'dark' : '', uc(seenAs)); v.style.setProperty('--c', D.paintOf(seenAs)); };
   function drawRows(box, k, list) {
@@ -135,7 +170,6 @@
       const line = el(box, 'div', 'note-row'), ev = el(line, 'div', 'evidence');
       el(ev, 'strong', '', t(`row.${k.kind}`, { n: r + 1 }));
       if (k.kind === 'clue') for (const [s, v] of row.clues) chip(ev, t('chip.stone', { color: lc(s) }), v, s);
-      else if (k.kind === 'which') for (const [l, v] of row.clues) chip(ev, t('chip.lamp', { color: lc(l) }), v, l);
       else row.arrows.forEach((a, i) => { const c = el(ev, 'span', 'chip'), sw = el(c, 'i'); sw.style.background = D.paintOf(a); el(c, 'span', '', cap(t('chip.arrow', { color: lc(a) }))); el(c, 'strong', 'want', t('arrow.' + row.want[i])); });
       if (!list) return;
       const opts = el(line, 'div', 'opts'); opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', t(`row.${k.kind}`, { n: r + 1 }));
@@ -158,7 +192,9 @@
     if (R.ROWS.includes(k.kind)) drawRows(el(row, 'div', 'notes'), k, asList);
     else if (k.kind === 'rays') { if (asList) {
       const box = el(row, 'div', 'workshop'); D.RAY.forEach(([c, name], i) => { const line = el(box, 'div', 'ray'); line.style.setProperty('--c', c); el(line, 'b', '', t('ray.name', { Color: uc(name) })); for (const v of [1, 0]) { const b = btn(line, `ray-${i}-${v}`, t(v ? 'ray.back' : 'ray.in'), k.rays[i] === v ? 'on' : ''); b.setAttribute('aria-pressed', String(k.rays[i] === v)); } });
-    } } else if (!['path', 'planks', 'ice'].includes(k.kind)) {
+    } } else if (k.kind === 'prism') { if (k.mode === 'filter') {
+      const box = el(row, 'div', 'choices glasses'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `glass-${c}`, undefined, on ? 'on' : ''); b.innerHTML = glassIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', c === 'yok' ? t('ui.glass.none') : t('ui.glass', { color: uc(c) })); }
+    } } else if (!['path', 'ice'].includes(k.kind)) {
       const box = el(row, 'div', 'choices'); for (const c of k.options) { const on = k.choice === c, b = btn(box, `lamp-${c}`, undefined, on ? 'on' : ''); b.innerHTML = lampIcon(c); b.setAttribute('aria-pressed', String(on)); el(b, 'span', '', uc(c)); }
     }
     const go = el(row, 'div', 'go'); if (onObject) { const b = el(go, 'button', 'soft', t(asList ? 'ui.objects' : 'ui.list')); b.type = 'button'; b.id = 'list'; }
@@ -169,14 +205,15 @@
   function drawPanel(S) {
     const p = $('panel'), k = S.tasks[S.ti]; p.replaceChildren(); p.hidden = S.step === 'gate'; p.className = S.step + (S.done ? ' done' : ''); if (p.hidden) return;
     const pic = (html) => { if (html) { const f = el(p, 'figure'); f.innerHTML = html; } }, body = () => el(p, 'div', 'body');
-    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c && card(...c)); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
+    if (S.step === 'intro') { const c = INTRO[k.intro][S.intro]; pic(c ? card(...c) : k.intro === 'prism' ? D.split('beyaz', S.intro ? ['mavi'] : [], t('card.split')) : ''); const b = body(), line = el(b, 'p', '', t(`intro.${k.intro}.${S.intro}`)), go = btn(b, 'next', t(S.intro + 1 < R.INTRO[k.intro] ? 'ui.next' : 'ui.try'), 'main'); if (S.intro) line.dataset.gaConfirmed = 'next'; else go.dataset.gaPrompt = 'next'; }
     if (S.step === 'missed' || S.step === 'crossed') {
       const r = S.result; let lamp = k.kind === 'rays' ? 'beyaz' : r.lamp, surf = k.kind === 'rays' ? r.got : r.surface;
-      if (r.ok) [surf, lamp] = k.kind === 'clue' ? ['beyaz', k.picks[0]] : k.kind === 'which' ? [k.picks[0], 'beyaz'] : k.kind === 'sign' ? [k.rows[0].arrows[0], k.picks[0]] : [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', prism: 'beyaz', planks: 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
-      pic(surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
+      if (r.ok) [surf, lamp] = k.kind === 'clue' ? ['beyaz', k.picks[0]] : k.kind === 'sign' ? [k.rows[0].arrows[0], k.picks[0]] : [{ path: r.surface, lamp: k.stones?.find((c) => c !== k.hide && c !== 'beyaz') || 'beyaz', rays: k.target, ice: k.choice }[k.kind], lamp];
+      if (!(r.ok && k.sneak)) pic(k.kind === 'prism' ? D.split(r.lamp, r.filters, t('card.split')) : surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
+      if (r.ok && k.sneak && S.step === 'crossed') { const ol = el(b, 'div', 'recap'); k.want.forEach((v, i) => el(ol, 'span', '', t('mark.' + v, { n: i + 1, lamp: t('color.' + k.lamps[i]) }).replace('\n', ' '))); }
       if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns }));
       const strict = R.level(S).strict;
-      if (r.ok && k.kind === 'path' && world) { const x = el(b, 'button', 'soft replay', t('ui.replay')); x.type = 'button'; x.id = 'replay'; }
+      if (r.ok && k.kind === 'path' && (world || k.sneak)) { const x = el(b, 'button', 'soft replay', t('ui.replay')); x.type = 'button'; x.id = 'replay'; }
       btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
     }
     if (S.step === 'stopped') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('stopped.title')); el(b, 'p', '', t('stopped.text')); b.append(f); btn(f, 'more', t('ui.more'), 'soft'); }
@@ -199,7 +236,7 @@
   function render() {
     queued = false; const S = K.S, L = legal(); document.body.classList.toggle('busy', busy); document.body.classList.toggle('flat', !world); document.body.dataset.step = S.step; document.body.dataset.kind = S.tasks[S.ti].kind;
     // Kısa ekranda yol ve kalas geçitlerinde düğmeler yan sütunda durur.
-    document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'planks'].includes(S.tasks[S.ti].kind));
+    document.body.classList.toggle('side', innerHeight <= 700 && S.step === 'gate' && ['path', 'prism'].includes(S.tasks[S.ti].kind));
     $('phase').textContent = `${S.li + 1}. ${t('level.' + S.li)}`; $('goal').textContent = busy === 'run' ? t('goal.run', { lamp: uc(runLamp()) }) : S.step === 'intro' && S.li === 0 && S.intro ? t('goal.intro') : goal(S);
     $('seeds').textContent = world ? `✦ ${seeds}` : ''; $('seeds').setAttribute('aria-label', t('ui.seeds', { n: seeds })); drawLanterns(S); fireworks(S);
     // Dünya hazırlanırken anlatım okunur; geçide gelinirse sade görünümle başlanır.
@@ -228,6 +265,19 @@
     ['kirmizi', 'yesil', 'mavi', 'kirmizi', 'mavi', 'yesil'].forEach((c, i) => { const b = el(box, 'i'); Object.assign(b.style, { left: `${8 + i * 11}%`, top: `${16 + (i % 3) * 14}%`, color: `rgb(${R.COLORS[c].map((x) => x * 255)})`, animationDelay: `${i * .35}s` }); for (let k = 0; k < 12; k++) el(b, 'b').style.rotate = `${k * 30}deg`; });
   }
   function jumpTo(i) { const s = api.snapshot(); if (!R.jumpTo(s, i)) return; mapOpen = false; api.restore(s); for (const e of s.events) bridge.emit(e.type, e.payload); save(); }
+  // Gizlen-görün sonucu: her zıplama kendi fenerinde, Pırıl o taşta, etiket yanında gösterilir.
+  let shown = null, showing = 0;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function recap() {
+    const me = ++showing, S = K.S, k = S.tasks[S.ti], live = () => me === showing && K.S.step === 'crossed' && K.S.tasks[K.S.ti].id === k.id;
+    for (let r = 0; r < k.rows.length && live(); r++) {
+      shown = null; refresh();
+      if (world) await world.showRow(K.S, r);
+      if (!live()) return; shown = r; refresh(); await pause(r + 1 < k.rows.length ? 1800 : 0);
+    }
+  }
+  const sneaked = (S) => S.step === 'crossed' && S.tasks[S.ti].kind === 'path' && S.tasks[S.ti].sneak;
+  const unshow = () => { showing++; shown = null; };
   const refresh = () => { if (!queued) { queued = true; queueMicrotask(render); } };
   // Hareket oynarken düğmeler gizlenir. Programla ilerletilirse sahne son duruma yerleşir.
   async function act(kind, job) { const me = ++gen; busy = kind; render(); await job(); if (me !== gen) return; busy = false; if ($('tip').className === 'flower') $('tip').hidden = true; refresh(); }
@@ -261,15 +311,16 @@
   const save = () => { bridge.emit('save', { snapshot: api.snapshot() }); if (!bridge.embedded && !params.has('seed')) try { localStorage.setItem(KEY, JSON.stringify(api.snapshot())); } catch { /* depolama kapalı olabilir */ } };
   K.on((type, a) => {
     const S = K.S;
-    if (type !== 'step') { gen++; busy = false; world?.settle(S); refresh(); return; }
+    if (type !== 'step') { gen++; busy = false; unshow(); world?.settle(S); refresh(); if (sneaked(S)) queueMicrotask(recap); return; }
     for (const e of S.events) bridge.emit(e.type, e.payload); clearTimeout(saveTimer); saveTimer = setTimeout(save, 260);
     if (a.id === 'listen') return; // ses yalnız Dinle düğmesine dokununca çıkar
     if (/^(level|onward|again|repair)/.test(a.id)) mapOpen = false;
     const settled = S.step === 'missed' || S.step === 'crossed';
+    if (!sneaked(S) || a.id.startsWith('stone-')) unshow();
     const jumped = a.id.startsWith('stone-'), judged = a.id === 'submit' || jumped;
-    if (!world || busy) { if (busy) { gen++; busy = false; world.settle(S); } if (judged) chime[S.result.ok ? 'ok' : 'no'](); else chime.tap(); refresh(); return; }
+    if (!world || busy) { if (busy) { gen++; busy = false; world.settle(S); } if (judged) chime[S.result.ok ? 'ok' : 'no'](); else chime.tap(); refresh(); if (judged && sneaked(S)) recap(); return; }
     // Yolda her dokunuş bir zıplama: Pırıl taşa atlar, taş tutar ya da yumuşakça çöker.
-    if (jumped) { sound?.jump(); act('hop', () => world.step(S).then(() => chime[S.result?.ok ? 'ok' : 'no']())); }
+    if (jumped) { sound?.jump(); act('hop', () => world.step(S).then(() => { chime[S.result?.ok ? 'ok' : 'no'](); if (sneaked(K.S)) queueMicrotask(recap); })); }
     else if (a.id === 'submit' && settled) act('submit', () => world.reveal(S).then(() => chime[S.result?.ok ? 'ok' : 'no']()));
     else if (a.id === 'retry') act('back', () => world.back(S));
     else if (a.id === 'more' || (a.id === 'run' && !['report', 'round'].includes(S.step)) || /^(level|onward|again|repair)/.test(a.id)) act('run', () => { world.runLamp = runLamp(); return world.travel(S); });
@@ -281,7 +332,7 @@
     if (b.id === 'music') { setMusic(!musicOff); if (!musicOff) startMusic(); return; }
     if (b.dataset.jump !== undefined) { jumpTo(+b.dataset.jump); return; }
     if (b.id === 'map') { mapOpen = !mapOpen; refresh(); return; }
-    if (b.id === 'replay') { world?.replay(K.S); return; }
+    if (b.id === 'replay') { if (sneaked(K.S)) recap(); else world?.replay(K.S); return; }
     if (b.id === 'list') { asList = !asList; open = null; refresh(); return; }
     if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
     if (b.dataset.gaAction?.startsWith('pick-')) open = null;

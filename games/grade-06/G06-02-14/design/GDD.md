@@ -20,11 +20,10 @@ Koş → geçitte dur → ışığı düşün → **zıpla** ya da kur → fener
 | Gizlen-görün yolu (transfer) | Fener her sırada değişir; kimi sırada Pırıl'ı gizleyen, kimi sırada gösteren taşa zıplar (Masalcı Baykuş bakar) | FB.6.4.6 |
 | Fener seçimi | Bütün taşları gösteren ya da yalnız bir rengi karanlıkta bırakan feneri bulur | FB.6.4.6 |
 | Taş ustası | Bir taşın hangi ışığı yansıtıp soğuracağını kurar; bağımsız bölümde iki fenerdeki görünüşünden çıkarır | FB.6.4.4, 6.4.6 |
-| Prizma köprüsü ve kalaslar | Bütün kalasları ya da yalnız bir rengi yakan feneri bulur | FB.6.4.5 |
+| Prizma düzeneği (fener → süzgeç camı → prizma → kalaslar) | Rehberli: beyaz ışıktan (kimi kez bir cam tuttuktan sonra) hangi kalaslara ışık düşeceğine dokunur. Bağımsız: istenen kalaslar için fenerin önüne konacak camı seçer. Transfer: iki cam ya da tek renkli fener + cam. Cevap renk adını kopyalamaktan değil, ışığın içindekilerden camın tuttuğunu çıkarmaktan gelir; prizma renk eklemez | FB.6.4.5 |
 | Buz | Hangi örtünün altındaki buzun en çok, en az ya da orta derecede eriyeceğini bilir | FB.6.4.4 |
 | Gece notu (ters) | İki taşın görünüşünden yanan feneri çıkarır | FB.6.4.6 |
-| Adı silinmiş taş (ters) | İki fenerdeki görünüşünden taşın rengini çıkarır | FB.6.4.6 |
-| Tabela (transfer) | Her ok için yazılan isteğe (kapkara, kaybolsun, kendi rengi) uyan feneri seçer | FB.6.4.6 |
+| Tabela (rehberli) | Her ok için yazılan isteğe (kapkara, kaybolsun, kendi rengi) uyan feneri seçer | FB.6.4.6 |
 
 **Ezber yol kalmasın:** ters sorularda kanıt üç kalıptan eşit olasılıkla gelir (ikisi de siyah, biri görünür biri siyah, ikisi de görünür). Böylece "adı geçmeyen rengi seç", "adı geçen rengi seç", "hep beyaz" ve sabit düğme yolları soru başına %35'i geçmez (dört seçenekte şans %25; test: 1000 tohum). Rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir. Doğru cevaplar kodda ışık modelinden hesaplanır.
 
@@ -34,9 +33,9 @@ Gizlen-görün geçitlerinde Pırıl bütün renkleri soğuran **kara kukuletal�
 
 ## Akış (yaklaşık 7–9 dakika, 16 geçit; aynı türden iki geçit art arda gelmez)
 1. **Işık geri dönerse görünür** (örnek): beyaz ışıkta yol, taş ustası, kırmızı ışıkta yol; adım adım anlatım.
-2. **Fenerin sırları** (rehberli): fener, yol, prizma, buz, gizlen-görün yolu, tabela (6 geçit). Üç ipucu. Kalas geçidi akıştan çıkarıldı; tek renkli ışık ve beyaz ışığın bileşenleri prizma geçidinde sorulur.
-3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, adı silinmiş taş, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
-4. **Yeni durumlar** (transfer): tabelalar, gizlen-görün yolu, renkli ışıkta buz. Üçü de ilk denemede; bu kural bölümün açılış kartında söylenir.
+2. **Fenerin sırları** (rehberli): fener, yol, prizma, buz, gizlen-görün yolu, tabela (6 geçit). Üç ipucu.
+3. **Işık yanmadan bil** (bağımsız): notlu yol, gece notu, prizmaya cam seçme, ters taş ustası. Tek ipucu. Bir turda 4 geçidin en az 3'ü ilk denemede geçilmeli.
+4. **Yeni durumlar** (transfer): iki camlı prizma, gizlen-görün yolu, renkli ışıkta buz. Üçü de ilk denemede; bu kural bölümün açılış kartında söylenir.
 
 Tur tutmazsa açıklamadan sonra yeni verili geçitlerle yeni tur açılır ya da "Tekrar çalış" seçilir. Ceza, can ve süre yoktur.
 
@@ -58,10 +57,10 @@ Yolda taş yumuşakça çöker, Pırıl son tuttuğu taşa süzülür. Öbür ge
 Süre yok. Koşu bölümünde toplanan ışık tohumları yalnız süstür, kaçırılınca bir şey olmaz. Renk adları yazılıdır; oyun yalnız renge bakarak oynanmak zorunda değildir. Efekt ve müzik için ayrı düğme, sesli okuma için ayrı düğme, az hareket ve hafif görüntü seçeneği var. WebGL yoksa aynı kurallar sade iki boyutlu görünümde oynanır.
 
 ## Seçim nesnenin üstünde
-Not, taş, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; fener ya da renk o nesnenin yanında seçilir ve orada görünür. "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
+Not, tabela ve ışık geçitlerinde çocuk taşa, tabelaya ya da taşın altındaki ışığa dokunur; fener ya da renk o nesnenin yanında seçilir ve orada görünür. "Listeden seç" düğmesi aynı eylemleri erişilebilir düğme satırı olarak açar. Kurallar ve kaydedilen kanıt aynıdır.
 
 ## Koşu çiçekleri ve gece sonucu
-Üç boyutlu koşuda yol kıyısındaki fener çiçeklerine dokunulabilir: yalnız o anki fenerin ışığını yansıtan çiçek o renkte yanar ve şenlik fenerine katılır; soğuran sönük kalır. Süre, engel, puan ve ustalık kaydı yoktur; sade görünümde koşu ve çiçek yoktur. Yol geçidinden sonra kamera yaklaşır, basılan taşlar adlanır, "Zıplamaları izle" isteğe bağlıdır.
+Üç boyutlu koşuda yol kıyısındaki fener çiçeklerine dokunulabilir: yalnız o anki fenerin ışığını yansıtan çiçek o renkte yanar ve şenlik fenerine katılır; soğuran sönük kalır. Süre, engel, puan ve ustalık kaydı yoktur; sade görünümde koşu ve çiçek yoktur. Gizlen-görün yolundan sonra her zıplama kendi fenerinde yeniden gösterilir: etiket yalnız o an gösterilen taşın yanında durur, bütün sıralar sonuç kartında yazar; "Zıplamaları izle" yeniden oynatır. Koşuda fener tutulan çiçek o ışıkta görüneceği gibi olur: yansıtırsa yanar, soğurursa kararır.
 
 ## Geçit görüşü
 

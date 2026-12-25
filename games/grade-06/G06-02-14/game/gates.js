@@ -8,8 +8,11 @@ export const LANES = [-2.06, 0, 2.06];
 const HEX = { kirmizi: 0xf20000, yesil: 0x00f200, mavi: 0x0000f2, beyaz: 0xf2f2f2, siyah: 0x050505, sari: 0xf2f200, camgobegi: 0x00f2f2, eflatun: 0xf200f2 };
 // Tabelada ok ile zemin aynı ışığı aynı miktarda yansıtmalı: her saf bileşen 0xf2.
 const SPECTRUM = [0xff1010, 0xff8000, 0xffe600, 0x10d010, 0x2040ff, 0x9020e0];
+const BEAM = [0xff1810, 0x10e020, 0x2858ff];
+// Süzgeçten sonraki ışığın rengi: geçen ışıkların karışımı.
+const mix = (cs) => (cs.length === 3 ? 0xffffff : cs.reduce((n, c) => n | { kirmizi: 0xff2010, yesil: 0x10ff20, mavi: 0x2040ff }[c], 0));
 const rowGap = (t) => t.rows.length * 2.7 + .7;
-export const GAP = { path: rowGap, clue: rowGap, which: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, planks: () => 8.6, ice: () => 0, sign: () => 0 };
+export const GAP = { path: rowGap, clue: rowGap, lamp: (t) => t.stones.length * 2.7 + .7, rays: () => 3.6, prism: () => 8.6, ice: () => 0, sign: () => 0 };
 
 const matte = `
   float g=wash(objectP.xz*7.+objectP.y*3.);
@@ -64,9 +67,50 @@ export function makeGates(paint) {
   const p = V();
   const put = (o, s, x, up = 0) => { surface(s, x, p); o.position.set(p.x, p.y + up, p.z); return o; };
 
+  // Prizma düzeneği, soldan sağa: fener, süzgeç camı, prizma, üç kalas. Ekranda düz bir ışık yolu gibi okunur.
+  function prism(task, st, g, spot, spots, parts) {
+    const R = window.GAME_RULES, mid = st + 4.3, UP = 1.15, X = { lamp: -4.9, prism: -1.9, plank: 2.1 }, HALF = 1.45;
+    const at = (s, x, up) => put(new Group(), s, x, up).position.clone();
+    const from = centre(st - 6, new Vector3()), to = centre(st + 14, new Vector3()), yaw = Math.atan2(from.x - to.x, from.z - to.z);
+    // İki şeritten ışın: biri dik, biri yatık; her açıdan kalın görünür.
+    const beam = (a, b, tone, w) => mesh(`ray-${st}-${tone}-${w}-${a.toArray().map((v) => v.toFixed(2))}-${b.toArray().map((v) => v.toFixed(2))}`, 'glow', (f) => {
+      const flat = new Vector3(b.z - a.z, 0, a.x - b.x).normalize();
+      for (const n of [new Vector3(0, 1, 0), flat]) f.grid(8, 1, (u, v) => f.point(a.x + (b.x - a.x) * u + n.x * (v - .5) * w, a.y + (b.y - a.y) * u + n.y * (v - .5) * w, a.z + (b.z - a.z) * u + n.z * (v - .5) * w, v, u, tone));
+    });
+    for (let i = 0; i < 3; i++) {
+      const s = st + 1.7 + i * 2.6, off = put(mesh('plank', 'pane', (f) => slab(f, HALF, .12, .7, 0xffffff, 8)), s, X.plank, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, HALF, .13, .71, BEAM[i], 8)), s, X.plank, -.08);
+      // Beyaz kenar çıtaları gündüz kalasın yerini gösterir; yanan kalasla karışmasın diye ışıkta gizlenir.
+      const rim = put(mesh('rim', 'matte', (f) => { for (const e of [-1, 1]) box(f, 0, 0, e * .71, HALF, .09, .05, 0xf2f2f2); for (const e of [-1, 1]) box(f, e * (HALF - .03), 0, 0, .07, .09, .71, 0xf2f2f2); }), s, X.plank, -.06);
+      for (const o of [off, on, rim]) o.rotation.y = yaw;
+      on.visible = false; g.add(off, on, rim); parts.planks.push({ off, on, rim }); spot('plank-' + i, off, HALF * 2, 1.4, .12); spots['plank-' + i].yaw = yaw;
+    }
+    const tri = [[0, 1.15], [-1.05, -.65], [1.05, -.65]];
+    const body = mesh('prism', 'glass', (f) => { for (const z of [-.35, .35]) { const i = f.positions.length / 3; for (const [x, y] of tri) f.point(x, y, z, .5, .5, 0xffffff); f.indices.push(i, i + 1, i + 2); } tri.forEach((a, k) => { const b = tri[(k + 1) % 3]; f.grid(1, 1, (u, v) => f.point(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, .7 * v - .35, u, v, 0xffffff)); }); });
+    const edges = mesh('prism-edge', 'glow', (f) => { for (const z of [-.35, .35]) f.stroke([...tri, tri[0]].map(([x, y]) => [x, y, z, .06]), 0xdcefff, { sides: 8 }); for (const [x, y] of tri) f.stroke([[x, y, -.35, .06], [x, y, .35, .06]], 0xdcefff, { sides: 8 }); });
+    const post = (x, h) => put(mesh('post-' + h, 'wood', (f) => f.stroke([[0, -.2, 0, .16], [0, h * .5, 0, .11], [0, h, 0, .13]], 0x9a7350, { sides: 8 })), mid, x, 0);
+    for (const o of [body, edges]) { put(o, mid, X.prism, UP); o.rotation.y = yaw; g.add(o); }
+    const lamp = put(mesh('source-' + task.lamp, 'glow', (f) => { f.oval([0, 0, 0], [.46, .5, .46], mix(R.passes(task.lamp, [])), 0, 20); f.oval([0, .52, 0], [.26, .09, .26], 0xf0c56a, 0, 12); f.oval([0, -.52, 0], [.2, .08, .2], 0xf0c56a, 0, 12); }), mid, X.lamp, UP);
+    g.add(lamp, post(X.lamp, .6), post(X.prism, .45));
+    spots['src-lamp'] = { p: at(mid - 1.35, X.lamp, .5), w: 1.6, d: .7 }; spots['src-prism'] = { p: at(mid - 1.75, X.prism + .2, .5), w: 1.6, d: .7 };
+    const count = task.mode === 'filter' ? 1 : task.filters.length, xs = count > 1 ? [-3.85, -3.05] : [-3.4];
+    if (count) spots['src-glass0'] = { p: at(mid + 1.75, -3.45, 1.2), w: 1.6, d: .7 };
+    const pane = (c, x) => { const m = put(mesh('pane-' + c, 'glass', (f) => box(f, 0, 0, 0, .07, .85, .5, 0xffffff)), mid, x, UP); const frame = put(mesh('frame-' + c, 'glow', (f) => { for (const e of [-1, 1]) { f.stroke([[0, e * .85, -.5, .05], [0, e * .85, .5, .05]], 0xdcefff, { sides: 6 }); f.stroke([[0, -.85, e * .5, .05], [0, .85, e * .5, .05]], 0xdcefff, { sides: 6 }); } f.oval([0, 1.15, 0], [.22, .22, .22], mix([c]), 0, 12); for (const e of [-1, 1]) f.stroke([[.24, 1.15 - .2, -.2 * e, .045], [.24, 1.15 + .2, .2 * e, .045]], 0xffffff, { sides: 5 }); }), mid, x, UP); frame.rotation.y = m.rotation.y = yaw; return [m, frame]; };
+    let lights = [];
+    // filters: yoldaki camlar; lit: ışık yakıldı mı; open: yakılmadan önce ışık prizmaya kadar görünsün mü.
+    parts.light = (filters, lit, open = false) => {
+      lights.forEach((o) => g.remove(o)); lights = [];
+      const slots = [X.lamp + .45, ...filters.map((_, i) => xs[i]), X.prism - .45], upto = lit || open || !filters.length ? slots.length - 1 : 1;
+      filters.forEach((c, i) => lights.push(...pane(c, xs[i])));
+      for (let i = 0; i < upto; i++) { const cs = R.passes(task.lamp, filters.slice(0, i)); if (cs.length) lights.push(beam(at(mid, slots[i], UP), at(mid, slots[i + 1], UP), mix(cs), .26)); }
+      const out = lit ? R.passes(task.lamp, filters) : [];
+      R.BASIC.forEach((c, i) => { const on = out.includes(c), p = parts.planks[i]; p.on.visible = on; p.off.visible = !on; p.rim.visible = !on; if (on) lights.push(beam(at(mid, X.prism + .45, UP), at(st + 1.7 + i * 2.6, X.plank - HALF, .12), BEAM[i], .2)); });
+      lights.forEach((o) => g.add(o));
+    };
+    parts.light(task.mode === 'filter' ? [] : task.filters, false, task.mode === 'filter');
+  }
   // Sahneyi kur. Dönen `spots` düğmelerin üstüne oturacağı dünya noktalarıdır: id -> {p, w, d}
   function build(task, st) {
-    const g = new Group(), spots = {}, parts = { stones: [], planks: [], ice: [], beams: [] };
+    const g = new Group(), spots = {}, parts = { stones: [], planks: [], ice: [] };
     const spot = (id, o, w, d, up = 0) => { spots[id] = { p: o.position.clone().add(new Vector3(0, up, 0)), w, d }; };
     const len = GAP[task.kind](task);
     // Kıyı taşları: boşluğun iki ucunu kapatır.
@@ -77,29 +121,12 @@ export function makeGates(paint) {
     if (task.kind === 'path') task.rows.forEach((row, r) => { parts.stones.push(row.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spot(`stone-${r}-${i}`, m, 1.76, 2.04, .06); return m; })); });
     // Gece notu taşları: her sırada iki not taşı ve bir beyaz basamak.
     if (task.kind === 'clue') task.rows.forEach((row, r) => { parts.stones.push(row.stones.map((c, i) => { const m = put(stone(c), st + 1.7 + r * 2.7, LANES[i], -.12); g.add(m); spots[`name-${r}-${i}`] = { p: m.position.clone(), w: 1.6, d: 1.8, c }; return m; })); });
-    // Adı silinmiş taş: boyasız durur, doğru bilinince kendi rengini alır.
-    if (task.kind === 'which') task.rows.forEach((row, r) => { const set = ['taslak', 'kirmizi', 'yesil', 'mavi', 'beyaz'].map((c) => { const m = mesh('mid-' + c, 'matte', (f) => slab(f, 1.25, .22, 1.02, HEX[c] ?? 0x8f8c99)); put(m, st + 1.7 + r * 2.7, 0, -.12); m.userData.c = c; m.visible = c === 'taslak'; g.add(m); return m; }); parts.stones.push(set); spots['name-' + r] = { p: set[0].position.clone(), w: 2.5, d: 2, label: r + 1 }; });
     if (task.kind === 'lamp') task.stones.forEach((c, r) => { const m = put(stone(c), st + 1.7 + r * 2.7, 0, -.12); g.add(m); parts.stones.push([m]); spots['name-' + r] = { p: m.position.clone(), w: 1.7, d: 2, c }; });
     if (task.kind === 'rays') for (const c of ['kirmizi', 'yesil', 'mavi', 'beyaz', 'siyah', 'sari', 'camgobegi', 'eflatun', 'taslak']) {
       if (c === 'taslak') spots['name-stone'] = { p: new Vector3(), w: 2, d: 1.7 };
       const m = mesh('big-' + c, skin(c), (f) => slab(f, 1.7, .26, 1.45, HEX[c] ?? 0x8f8c99)); put(m, st + 1.8, 0, -.15); if (c === 'taslak') spots['name-stone'].p.copy(m.position); m.visible = c === 'taslak'; m.userData.c = c; g.add(m); parts.ice.push(m);
     }
-    if (task.kind === 'prism' || task.kind === 'planks') {
-      // Kalaslar kameraya dik durur: ekranda yatay görünür, dokunma çerçevesi tam üstlerine oturur.
-      const from = centre(st - 6, new Vector3()), to = centre(st + len + 6, new Vector3()), yaw = Math.atan2(from.x - to.x, from.z - to.z);
-      for (let i = 0; i < 6; i++) {
-        const s = st + 1.2 + i * 1.29, off = put(mesh('plank', 'pane', (f) => slab(f, 2.5, .1, .54, 0xffffff, 8)), s, 0, -.08), on = put(mesh('plank-on-' + i, 'glow', (f) => slab(f, 2.5, .11, .55, SPECTRUM[i], 8)), s, 0, -.08);
-        // Beyaz kenar çıtaları gündüz kalasın yerini gösterir; yanan kalasla karışmasın diye ışıkta gizlenir.
-        const rim = put(mesh('rim', 'matte', (f) => { for (const e of [-1, 1]) box(f, 0, 0, e * .55, 2.5, .09, .05, 0xf2f2f2); for (const e of [-1, 1]) box(f, e * 2.47, 0, 0, .07, .09, .55, 0xf2f2f2); }), s, 0, -.06);
-        for (const o of [off, on, rim]) o.rotation.y = yaw;
-        on.visible = false; g.add(off, on, rim); parts.planks.push({ off, on, rim }); spot('plank-' + i, off, 5, 1.08, .1); spots['plank-' + i].yaw = yaw;
-        const beam = mesh(`beam-${st}-${i}`, 'beam', (f) => { const a = put(new Group(), st - .5, -3.1, 2.35).position.clone(), b = off.position; f.grid(6, 1, (u, v) => f.point(a.x + (b.x + (u * 2 - 1) * 2.4 - a.x) * v, a.y + (b.y + .12 - a.y) * v, a.z + (b.z - a.z) * v, u, v, SPECTRUM[i])); });
-        beam.visible = false; g.add(beam); parts.beams.push(beam);
-      }
-      const prism = mesh('prism', 'glass', (f) => { const tri = [[0, .75], [-.68, -.42], [.68, -.42]]; for (const z of [-.35, .35]) { const i = f.positions.length / 3; for (const [x, y] of tri) f.point(x, y, z, .5, .5, 0xffffff); f.indices.push(i, i + 1, i + 2); } tri.forEach((a, k) => { const b = tri[(k + 1) % 3]; f.grid(1, 1, (u, v) => f.point(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, .7 * v - .35, u, v, 0xffffff)); }); });
-      const post = mesh('post', 'wood', (f) => { f.stroke([[0, -.2, 0, .16], [0, .9, 0, .11], [0, 1.95, 0, .13]], 0x9a7350, { sides: 8 }); });
-      g.add(put(prism, st - .5, -3.1, 2.35), put(post, st - .5, -3.1, 0));
-    }
+    if (task.kind === 'prism') prism(task, st, g, spot, spots, parts);
     if (task.kind === 'ice') task.options.forEach((c, i) => {
       const m = new Group(), body = mesh('ice', 'ice', (f) => slab(f, .8, .78, .8, 0xffffff, 6)), cloth = mesh('cloth-' + c, skin(c), (f) => f.grid(30, 14, (u, v) => {
         const a = u * tau, k = (Math.abs(Math.cos(a)) ** 6 + Math.abs(Math.sin(a)) ** 6) ** (-1 / 6), t = Math.min(1, v * 1.8), drop = Math.max(0, v - .5) * 2;
@@ -185,8 +212,8 @@ export function makeGates(paint) {
   function flower(c, lamp) {
     const stem = mesh('stem', 'wood', (f) => f.stroke([[0, -.3, 0, .09], [.12, .7, 0, .06], [0, 1.35, 0, .05]], 0x4f7a3a, { sides: 7 }));
     const head = (name, kind, tone) => mesh(name + tone, kind, (f) => f.grid(36, 14, (u, v) => { const a = u * tau, b = (v - .5) * Math.PI, r = .42 * (1 + .22 * Math.cos(a * 6) * Math.cos(b)); f.point(r * Math.cos(b) * Math.sin(a), 1.7 + .36 * Math.sin(b), r * Math.cos(b) * Math.cos(a), u, v, HEX[tone]); }, true));
-    const off = head('bud-', c === 'siyah' ? 'black' : 'matte', c), on = head('lit-', 'glow', lamp), o = new Group(); on.visible = false; on.scale.set(1.35, 1.35, 1.35); on.position.y = -.6; o.add(stem, off, on);
-    o.userData = { c, off, on, tapped: false }; return o;
+    const off = head('bud-', c === 'siyah' ? 'black' : 'matte', c), on = head('lit-', 'glow', lamp), dark = head('dim-', 'black', 'siyah'), o = new Group(); on.visible = dark.visible = false; on.scale.set(1.35, 1.35, 1.35); on.position.y = -.6; o.add(stem, off, on, dark);
+    o.userData = { c, off, on, dark, tapped: false }; return o;
   }
   return { build, festival, flower, cloak, marked, HEX };
 }

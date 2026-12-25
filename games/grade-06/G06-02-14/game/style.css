@@ -90,7 +90,13 @@ body.side .hint{font-size:18px;padding:8px 12px}
 .ray-chip{display:grid;justify-items:center;width:120px;min-height:60px;padding:6px 4px;border-radius:16px;border:3px solid #fff;border-bottom:9px solid var(--c);background:var(--night);color:#fff;font-size:18px}
 .ray-chip span{font-weight:800;color:var(--gold)}.ray-chip span.unset{color:#fff;font-weight:600}
 .cue{margin:0;padding:6px 14px;border-radius:12px;background:var(--paper);font-size:18px}
-.spot.mark{align-items:center;border:3px solid var(--gold)!important}.spot.mark .tag{margin:0;background:var(--gold);color:var(--ink);white-space:pre;text-align:center;line-height:1.15;padding:3px 10px;border-radius:14px}
+/* sonuç etiketi taşın yanında, ince çizgiyle */
+.mark-label{position:absolute;z-index:2;padding:4px 12px;border-radius:12px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--night);font-size:18px;font-weight:700;line-height:1.2;white-space:pre;text-align:center}
+.mark-line{position:absolute;z-index:1;height:3px;background:var(--gold);box-shadow:0 0 0 1px var(--night)}
+.recap{display:grid;gap:3px;font-size:18px}
+.spot.src{border:0;align-items:center}.spot.src .tag{margin:0}
+.choices.glasses button{width:118px}
+body.side .choices.glasses{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.side .choices.glasses button{width:auto}
 @media (max-height:640px){body:not(.side) #dock .row{flex-wrap:wrap;row-gap:6px}}
 #lanterns .goals{display:flex;gap:6px;margin-top:5px}#lanterns .goals i{width:18px;height:18px;border-radius:50%;border:3px solid currentColor;box-sizing:border-box}#lanterns .goals i.on{background:currentColor;box-shadow:0 0 8px currentColor}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:1}#fx[hidden]{display:none}#fx i{position:absolute;width:0;height:0;animation:burst 2.4s ease-out infinite backwards}#fx b{position:absolute;width:10px;height:44px;left:-5px;top:-94px;transform-origin:5px 94px;border-radius:5px;background:linear-gradient(#fff,currentColor 45%,transparent);box-shadow:0 0 14px 3px currentColor}

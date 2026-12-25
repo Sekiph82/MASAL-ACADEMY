@@ -7,23 +7,23 @@
   // Bileşenler: [kırmızı, yeşil, mavi]
   const COLORS = { kirmizi: [1, 0, 0], yesil: [0, 1, 0], mavi: [0, 0, 1], beyaz: [1, 1, 1], siyah: [0, 0, 0], sari: [1, 1, 0], camgobegi: [0, 1, 1], eflatun: [1, 0, 1] };
   const BASIC = ['kirmizi', 'yesil', 'mavi'], LAMPS = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
-  // Tayf: yalnız adı geçen fener için hangi kalasın ışık aldığı. Beyaz ışıkta hepsi vardır.
-  const BAND = ['kirmizi', 'turuncu', 'sari', 'yesil', 'mavi', 'mor'];
   const look = (surface, lamp) => COLORS[surface].map((x, i) => x * COLORS[lamp][i]);
   const nameOf = (rgb) => Object.keys(COLORS).find((k) => COLORS[k].every((x, i) => x === rgb[i]));
   const seen = (surface, lamp) => look(surface, lamp).some(Boolean);
+  // Prizmaya ulaşan renkler: fenerde bulunan ve hiçbir süzgeç camının tutmadığı ışıklar. Prizma renk eklemez, yalnız ayırır.
+  const passes = (lamp, filters) => BASIC.filter((c, i) => COLORS[lamp][i] && !filters.includes(c));
   const amount = (surface, lamp) => COLORS[lamp].reduce((n, x, i) => n + (x && !COLORS[surface][i] ? 1 : 0), 0); // soğurulan bileşen sayısı
 
   // Bağımsız bölümlerde `need`: bir turda ilk denemede geçilmesi gereken geçit sayısı. Tutmazsa yeni geçitlerle yeni tur.
   const LEVELS = [
     { id: G + 1, phase: 'model', hints: 3, plan: [['path', { lamp: 'beyaz', rows: 2, intro: 'white' }], ['rays', { intro: 'rays' }], ['path', { lamp: 'kirmizi', rows: 2, intro: 'red' }]] },
-    { id: G + 2, phase: 'guided', hints: 3, plan: [['lamp', {}], ['path', { rows: 3 }], ['prism', { intro: 'prism' }], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }], ['sign', { intro: 'sign', coach: true }]] },
-    { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['which', {}], ['rays', { reverse: true }]] },
-    { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 3, plan: [['sign', { intro: 'four' }], ['path', { rows: 3, sneak: true }], ['ice', { colored: true }]] },
+    { id: G + 2, phase: 'guided', hints: 3, plan: [['lamp', {}], ['path', { rows: 3 }], ['prism', { intro: 'prism', coach: true }], ['ice', { lamp: 'beyaz', intro: 'ice' }], ['path', { rows: 2, sneak: true, intro: 'sneak', coach: true }], ['sign', { intro: 'sign', coach: true }]] },
+    { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['prism', { mode: 'filter' }], ['rays', { reverse: true }]] },
+    { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 3, plan: [['prism', { mode: 'double', intro: 'four' }], ['path', { rows: 3, sneak: true }], ['ice', { colored: true }]] },
   ];
-  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_PRISM_ADDS: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
+  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_WHITE: G + 2, E_PRISM_ADDS: G + 2, E_FILTER: G + 2, E_RAYS: G + 1, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
   const STONES = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
-  const ROWS = ['clue', 'which', 'sign'];
+  const ROWS = ['clue', 'sign'];
 
   // ---- tohumlu rastgelelik (mulberry32)
   function rand(s) { s.rs = (s.rs + 0x6d2b79f5) >>> 0; let t = s.rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -70,9 +70,20 @@
       else { const [c, d] = shuffle(s, BASIC); hide = d; stones = shuffle(s, [c, d, 'beyaz']); }
       return { stones, hide, options: LAMPS.slice(), choice: null, key: (hide || 'hep') + '-' + stones.map((x) => x[0]).join('') };
     },
-    // Prizma köprüsü: bütün kalaslar ya da yalnız bir renk yansın.
-    prism(s) { const want = rand(s) < 0.5 ? 'beyaz' : pick(s, BASIC); return { want, options: LAMPS.slice(), choice: null, key: want }; },
-    planks(s) { const lamp = pick(s, BASIC); return { lamp, on: [], key: lamp }; },
+    // Prizma köprüsü. Üç kurgu: (örnek) beyaz fener, kimi kez önünde bir süzgeç camı; hangi kalaslara ışık düşeceği dokunarak söylenir.
+    // filter: istenen kalaslar verilir, beyaz fenerin önüne konacak cam seçilir. double: iki cam ya da tek renkli fener ve cam.
+    prism(s, o) {
+      if (o.mode === 'filter') {
+        const gone = pick(s, ['yok', ...BASIC]), want = passes('beyaz', [gone]);
+        return { mode: 'filter', lamp: 'beyaz', filters: [], want, options: ['yok', ...BASIC], choice: null, key: 'f-' + gone };
+      }
+      let lamp = 'beyaz', filters = [];
+      if (o.mode === 'double') {
+        if (rand(s) < 0.5) filters = shuffle(s, BASIC).slice(0, 2);
+        else { lamp = pick(s, BASIC); filters = [pick(s, BASIC.filter((c) => c !== lamp))]; }
+      } else if (rand(s) < 0.5) filters = [pick(s, BASIC)];
+      return { mode: 'planks', lamp, filters, coach: !!o.coach, on: [], key: lamp + '-' + filters.join('') };
+    },
     // reverse: taş iki fenerde nasıl göründüğüyle anlatılır; taş tek renkli ya da beyazdır.
     rays(s, o) {
       if (!o.reverse) { const target = o.target || pick(s, STONES); return { target, reverse: false, conds: null, rays: [null, null, null], key: target }; }
@@ -83,11 +94,6 @@
     clue(s) {
       const rows = twoRows(s, (e) => ({ type: e.type, clues: e.two.map((c) => [c, nameOf(look(c, e.answer))]), stones: shuffle(s, [...e.two, 'beyaz']), options: LAMPS.slice() }));
       return { rows, picks: [null, null], key: rows.map((r) => r.clues.map((c) => c.join('.')).join('+')).join('-') };
-    },
-    // Ters soru: adı silinmiş taşın iki fenerde nasıl göründüğü verilir, taşın gerçek rengi bulunur.
-    which(s) {
-      const rows = twoRows(s, (e) => ({ type: e.type, clues: e.two.map((l) => [l, nameOf(look(e.answer, l))]), options: STONES.slice() }));
-      return { rows, picks: [null, null], key: rows.map((r) => r.clues.map((x) => x.join('.')).join('+')).join('-') };
     },
     // Aynı üç buz, aynı ışık, üç ayrı örtü: en çok ışık soğuran örtü en çok ısınır.
     ice(s, o) {
@@ -116,40 +122,45 @@
   const lampOk = (t, l) => t.stones.every((x) => seen(x, l) === (x !== t.hide));
   function rowOk(kind, row, x) {
     if (kind === 'clue') return row.clues.every(([c, v]) => nameOf(look(c, x)) === v); // x: fener
-    if (kind === 'which') return row.clues.every(([l, v]) => nameOf(look(x, l)) === v); // x: taşın rengi
     return row.arrows.every((a, i) => signSeen(a, x) === row.want[i]); // x: fener
   }
   function correctOption(t, x) {
     if (t.kind === 'lamp') return lampOk(t, x);
-    if (t.kind === 'prism') return x === t.want;
+    if (t.kind === 'prism') return passes('beyaz', [x]).join() === t.want.join(); // x: fenerin önüne konan cam
     if (t.kind === 'ice') { const am = t.options.map((c) => amount(c, t.lamp)).sort((a, b) => a - b); return amount(x, t.lamp) === am[{ least: 0, mid: 1, most: 2 }[t.ask]]; }
     return false;
   }
-  const lit = (lamp) => BAND.map((c) => lamp === 'beyaz' || c === lamp);
   function ready(t) {
     if (t.kind === 'path') return false; // yolda her dokunuş bir zıplamadır
     if (ROWS.includes(t.kind)) return t.picks.every((x) => x !== null);
     if (t.kind === 'rays') return t.rays.every((x) => x !== null);
-    if (t.kind === 'planks') return t.on.length > 0;
+    if (t.kind === 'prism' && t.mode === 'planks') return t.on.length > 0;
     return t.choice !== null;
   }
   // Işık yandı: sonuç yalnız fizikten okunur.
   function judge(t) {
     if (ROWS.includes(t.kind)) {
       const i = t.rows.findIndex((row, r) => !rowOk(t.kind, row, t.picks[r])); if (i < 0) return { ok: true, row: 0 };
-      const row = t.rows[i], x = t.picks[i], out = { ok: false, row: i, choice: x, code: { clue: 'E_KEEPS_COLOR', which: 'E_RAYS', sign: 'E_SAME_COLOR' }[t.kind] };
+      const row = t.rows[i], x = t.picks[i], out = { ok: false, row: i, choice: x, code: { clue: 'E_KEEPS_COLOR', sign: 'E_SAME_COLOR' }[t.kind] };
       if (t.kind === 'clue') { const [c, v] = row.clues.find(([c2, v2]) => nameOf(look(c2, x)) !== v2); return { ...out, lamp: x, surface: c, got: nameOf(look(c, x)), want: v }; }
-      if (t.kind === 'which') { const [l, v] = row.clues.find(([l2, v2]) => nameOf(look(x, l2)) !== v2); return { ...out, lamp: l, surface: x, got: nameOf(look(x, l)), want: v }; }
       return { ...out, lamp: x, surface: row.arrows.find((a, j) => signSeen(a, x) !== row.want[j]), states: row.arrows.map((a) => signSeen(a, x)) };
     }
     if (t.kind === 'rays') { const got = nameOf(t.rays); return { ok: got === t.target, code: 'E_RAYS', got, target: t.target }; }
-    if (t.kind === 'planks') { const want = lit(t.lamp), ok = want.every((w, i) => w === t.on.includes(i)); return { ok, code: 'E_BAND', lamp: t.lamp, missing: !t.on.includes(BAND.indexOf(t.lamp)) }; }
+    if (t.kind === 'prism') {
+      if (t.mode === 'filter') {
+        const got = passes('beyaz', [t.choice]), ok = got.join() === t.want.join();
+        return { ok, lamp: 'beyaz', filters: [t.choice].filter((c) => c !== 'yok'), got, want: t.want, code: t.want.length === 3 ? 'E_WHITE' : 'E_FILTER' };
+      }
+      // Fazla dokunulan renk fenerde yoksa prizmadan renk beklenmiştir; fenerde varsa ya cam unutulmuştur ya da beyazın içindekiler.
+      const want = passes(t.lamp, t.filters), got = BASIC.filter((_, i) => t.on.includes(i)), extra = got.filter((c) => !want.includes(c)), ok = got.join() === want.join();
+      const code = extra.some((c) => !passes(t.lamp, []).includes(c)) ? 'E_PRISM_ADDS' : extra.length || t.filters.length ? 'E_FILTER' : t.lamp === 'beyaz' ? 'E_WHITE' : 'E_PRISM_ADDS';
+      return { ok, lamp: t.lamp, filters: t.filters, got, want, code };
+    }
     const ok = correctOption(t, t.choice), x = t.choice;
     if (t.kind === 'lamp') { const row = t.stones.findIndex((c) => seen(c, x) === (c === t.hide)); return { ok, lamp: x, row, surface: t.stones[row], code: 'E_ONE_LAMP' }; }
-    if (t.kind === 'prism') return { ok, lamp: x, want: t.want, code: 'E_PRISM_ADDS' };
     return { ok, lamp: t.lamp, surface: x, code: 'E_ABSORB' };
   }
-  const answerOf = (t) => (t.kind === 'path' ? t.picks.filter((c) => c !== null).map((c, r) => t.rows[r][c]).join('.') : t.kind === 'rays' ? t.rays.join('') : t.kind === 'planks' ? t.on.slice().sort().map((i) => BAND[i]).join('.') : t.picks ? t.picks.join('.') : t.choice);
+  const answerOf = (t) => (t.kind === 'path' ? t.picks.filter((c) => c !== null).map((c, r) => t.rows[r][c]).join('.') : t.kind === 'rays' ? t.rays.join('') : t.mode === 'planks' ? BASIC.filter((_, i) => t.on.includes(i)).join('.') : t.picks ? t.picks.join('.') : t.choice);
 
   const addRound = (s) => { for (const [k, o] of level(s).plan) s.tasks.push(build(s, k, o, s.round > 1)); };
   function begin(s, li) {
@@ -181,8 +192,8 @@
     if (t.kind === 'path') { const r = t.picks.indexOf(null); t.rows[r] = shuffle(s, t.rows[r]); } // geçilen sıralar kalır
     else if (ROWS.includes(t.kind)) t.picks = t.picks.map(() => null);
     else if (t.kind === 'rays') t.rays = [null, null, null];
-    else if (t.kind === 'planks') t.on = [];
-    else { t.choice = null; if (t.stones) t.stones = shuffle(s, t.stones); t.options = shuffle(s, t.options); }
+    else if (t.mode === 'planks') t.on = [];
+    else { t.choice = null; if (t.stones) t.stones = shuffle(s, t.stones); if (t.kind !== 'prism') t.options = shuffle(s, t.options); }
     t.id = `${t.id.split('~')[0]}~${t.tries}`; t.fail = null;
   }
   function tally(s) {
@@ -205,16 +216,16 @@
   }
   function init(seed) { const s = { v: 2, seed, rs: Math.imul(seed, 2654435761) >>> 0, events: [], usedKeys: [], unlocked: 0, mastered: {}, completed: {}, lanterns: 0 }; begin(s, 0); return s; }
 
-  const INTRO = { white: 2, red: 3, rays: 2, prism: 1, ice: 2, sign: 2, sneak: 2, four: 1 };
+  const INTRO = { white: 2, red: 3, rays: 2, prism: 2, ice: 2, sign: 2, sneak: 2, four: 1 };
   // Baykuş yalnız adı geçen geçitlerde durur.
   const owl = (t) => !!t.sneak || t.kind === 'sign' || (t.kind === 'lamp' && !!t.hide);
   // Bu tur tutacak mı: son geçitten sonraki düğme buna göre adlandırılır.
   const enough = (s) => !level(s).strict || s.tasks.slice(-level(s).plan.length).filter((t) => !t.slip).length >= level(s).need;
-  const optType = (t) => (t.kind === 'ice' ? 'cloth' : 'lamp');
+  const optType = (t) => (t.kind === 'ice' ? 'cloth' : t.kind === 'prism' ? 'glass' : 'lamp');
   // Masa geçitlerinde seçim nesnenin üstünde yapılır: hangi nesne, hangi eylemler. Cevap kuralı burada değişmez.
   function objects(t) {
     if (ROWS.includes(t.kind)) return t.rows.map((row, r) => ({ key: `row-${r}`, row: r, value: t.picks[r],
-      spots: t.kind === 'which' ? [`name-${r}`] : (t.kind === 'clue' ? [0, 1, 2] : [0, 1, 't']).map((i) => `name-${r}-${i}`),
+      spots: (t.kind === 'clue' ? [0, 1, 2] : [0, 1, 't']).map((i) => `name-${r}-${i}`),
       picks: row.options.map((x) => ({ id: `pick-${r}-${x}`, value: x })) }));
     if (t.kind === 'rays') return t.rays.map((v, i) => ({ key: `ray-${i}`, ray: i, value: v, spots: ['name-stone'], next: `ray-${i}-${v === 1 ? 0 : 1}` }));
     return [];
@@ -226,7 +237,7 @@
       if (t.kind === 'path') { const r = t.picks.indexOf(null); t.rows[r].forEach((_, c) => ids.push(`stone-${r}-${c}`)); }
       else if (ROWS.includes(t.kind)) t.rows.forEach((row, r) => row.options.forEach((x) => ids.push(`pick-${r}-${x}`)));
       else if (t.kind === 'rays') [0, 1, 2].forEach((i) => ids.push(`ray-${i}-1`, `ray-${i}-0`));
-      else if (t.kind === 'planks') BAND.forEach((_, i) => ids.push('plank-' + i));
+      else if (t.mode === 'planks') BASIC.forEach((_, i) => ids.push('plank-' + i));
       else t.options.forEach((x) => ids.push(`${optType(t)}-${x}`));
       if (ready(t)) ids.push('submit');
       if (t.hinted < level(s).hints) ids.push('hint');
@@ -248,7 +259,7 @@
     else if (k === 'pick') t.picks[+x] = y;
     else if (k === 'ray') t.rays[+x] = +y;
     else if (k === 'plank') t.on = toggle(t.on, +x);
-    else if (k === 'lamp' || k === 'cloth') t.choice = x;
+    else if (k === 'lamp' || k === 'cloth' || k === 'glass') t.choice = x;
     else if (k === 'submit') light(s);
     else if (k === 'hint') { t.hinted += 1; ev(s, 'hint_used', { taskId: t.id, hintLevel: t.hinted }); }
     else if (k === 'retry') back(s);
@@ -263,7 +274,7 @@
     if (t.kind === 'path') { const r = t.picks.indexOf(null); return `stone-${r}-${t.rows[r].findIndex((c) => safe(t, r, c))}`; }
     if (ROWS.includes(t.kind)) { const r = t.rows.findIndex((row, i) => t.picks[i] === null || !rowOk(t.kind, row, t.picks[i])); return r < 0 ? 'submit' : `pick-${r}-${t.rows[r].options.find((x) => rowOk(t.kind, t.rows[r], x))}`; }
     if (t.kind === 'rays') { const i = t.rays.findIndex((v, j) => v !== COLORS[t.target][j]); return i < 0 ? 'submit' : `ray-${i}-${COLORS[t.target][i]}`; }
-    if (t.kind === 'planks') { const want = lit(t.lamp), i = want.findIndex((w, j) => w !== t.on.includes(j)); return i < 0 ? 'submit' : 'plank-' + i; }
+    if (t.mode === 'planks') { const want = passes(t.lamp, t.filters), i = BASIC.findIndex((c, j) => want.includes(c) !== t.on.includes(j)); return i < 0 ? 'submit' : 'plank-' + i; }
     if (t.choice !== null && correctOption(t, t.choice)) return 'submit';
     return `${optType(t)}-${t.options.find((x) => correctOption(t, x))}`;
   }
@@ -271,14 +282,15 @@
   function tags(s, a) {
     const [k, x, y] = a.id.split('-'), t = task(s), tag = (n, ok) => [`K${n}:${ok ? 'follow' : 'violate'}`];
     if (k === 'stone') return tag(1, safe(t, +x, t.rows[+x][+y]));
-    if (k === 'pick') return tag({ clue: 1, which: 2, sign: 5 }[t.kind], rowOk(t.kind, t.rows[+x], y));
-    if (k === 'plank') return tag(3, lit(t.lamp)[+x] !== t.on.includes(+x));
-    if (k === 'lamp' || k === 'cloth') return tag({ lamp: 1, prism: 3, ice: 4 }[t.kind], correctOption(t, x));
+    if (k === 'pick') return tag({ clue: 1, sign: 5 }[t.kind], rowOk(t.kind, t.rows[+x], y));
+    if (k === 'plank') return tag(3, passes(t.lamp, t.filters).includes(BASIC[+x]) !== t.on.includes(+x));
+    if (k === 'glass') return tag(3, correctOption(t, x));
+    if (k === 'lamp' || k === 'cloth') return tag({ lamp: 1, ice: 4 }[t.kind], correctOption(t, x));
     if (k === 'ray') return tag(2, +y === COLORS[t.target][+x]);
     return [];
   }
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, COLORS, BAND, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, lit, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
+    LEVELS, ERROR_TO_LEVEL, COLORS, BASIC, passes, INTRO, ROWS, owl, enough, rowOk, safe, signSeen, objects, look, seen, nameOf, amount, init, actions, apply, level, task, judge, ready, expected, solve, tags, optType,
     step: (s) => ({ kind: s.step === 'gate' ? task(s).kind : s.step }),
     phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
     progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'report' ? 0.97 : s.ti / s.tasks.length)) / LEVELS.length)),

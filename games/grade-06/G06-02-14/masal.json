@@ -41,8 +41,9 @@
         "E_BLACK",
         "E_KEEPS_COLOR",
         "E_ONE_LAMP",
-        "E_RAYS",
+        "E_WHITE",
         "E_PRISM_ADDS",
+        "E_FILTER",
         "E_SAME_COLOR",
         "E_ABSORB"
       ]
@@ -59,7 +60,9 @@
       "errorCodes": [
         "E_BLACK",
         "E_KEEPS_COLOR",
-        "E_RAYS"
+        "E_RAYS",
+        "E_FILTER",
+        "E_WHITE"
       ]
     },
     {
@@ -68,11 +71,13 @@
       "phase": "transfer",
       "outcomeIds": [
         "G6-FEN-20",
+        "G6-FEN-21",
         "G6-FEN-22"
       ],
       "errorCodes": [
         "E_CLOAK",
-        "E_SAME_COLOR",
+        "E_PRISM_ADDS",
+        "E_FILTER",
         "E_ABSORB"
       ]
     }
@@ -81,7 +86,9 @@
     "E_KEEPS_COLOR": "G06-02-14-L01",
     "E_BLACK": "G06-02-14-L01",
     "E_ONE_LAMP": "G06-02-14-L02",
+    "E_WHITE": "G06-02-14-L02",
     "E_PRISM_ADDS": "G06-02-14-L02",
+    "E_FILTER": "G06-02-14-L02",
     "E_RAYS": "G06-02-14-L01",
     "E_ABSORB": "G06-02-14-L02",
     "E_SAME_COLOR": "G06-02-14-L02",

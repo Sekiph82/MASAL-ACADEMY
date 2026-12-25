@@ -30,9 +30,11 @@ describe(`${ID} bilim kuralı`, () => {
     for (const s of ['beyaz', 'siyah', 'kirmizi', 'yesil', 'mavi']) for (const l of ['beyaz', 'kirmizi', 'yesil', 'mavi'])
       expect(R.look(s, l).reduce((a: number, b: number) => a + b) + R.amount(s, l)).toBe(R.COLORS[l].reduce((a: number, b: number) => a + b));
   });
-  it('beyaz ışıkta tayfın bütün renkleri, tek renkli fenerde yalnız o renk var', () => {
-    expect(R.lit('beyaz').every(Boolean)).toBe(true);
-    for (const l of ['kirmizi', 'yesil', 'mavi']) expect(R.BAND.filter((_: string, i: number) => R.lit(l)[i])).toEqual([l]);
+  it('prizma renk eklemez: çıkanlar fenerde bulunan ve hiçbir camın tutmadığı renklerdir', () => {
+    expect(R.passes('beyaz', [])).toEqual(['kirmizi', 'yesil', 'mavi']);
+    for (const l of ['kirmizi', 'yesil', 'mavi']) expect(R.passes(l, [])).toEqual([l]);
+    expect(R.passes('beyaz', ['mavi'])).toEqual(['kirmizi', 'yesil']); expect(R.passes('beyaz', ['kirmizi', 'mavi'])).toEqual(['yesil']);
+    expect(R.passes('kirmizi', ['yesil'])).toEqual(['kirmizi']); expect(R.passes('kirmizi', ['kirmizi'])).toEqual([]);
   });
 });
 
@@ -57,11 +59,10 @@ describe(`${ID} görevleri`, () => {
   // Ters soruların her biri için: yalnız kanıttan (ekranda yazandan) çıkan doğru seçenekler.
   const fits = (t: any, row: any, x: string) =>
     t.kind === 'clue' ? row.clues.every(([c, v]: string[]) => nameAt(c!, x) === v)
-    : t.kind === 'which' ? row.clues.every(([l, v]: string[]) => nameAt(x, l!) === v)
     : t.kind === 'sign' ? row.arrows.every((a: string, i: number) => (x === 'beyaz' ? 'renkli' : nameAt(a, x) === nameAt('beyaz', x) ? 'yok' : 'kara') === row.want[i])
     : row.conds.every(([l, v]: string[]) => (nameAt(x, l!) === 'siyah') === (v === 'siyah'));
-  const questions = (seed: number) => [...at(2, seed).tasks, ...at(3, seed).tasks].flatMap((t: any) => {
-    if (['clue', 'which', 'sign'].includes(t.kind)) return t.rows.map((row: any) => ({ t, row, options: row.options as string[] }));
+  const questions = (seed: number) => [...at(1, seed).tasks.filter((t: any) => t.kind === 'sign'), ...at(2, seed).tasks, ...at(3, seed).tasks].flatMap((t: any) => {
+    if (['clue', 'sign'].includes(t.kind)) return t.rows.map((row: any) => ({ t, row, options: row.options as string[] }));
     if (t.kind === 'rays') return [{ t, row: t, options: ['kirmizi', 'yesil', 'mavi', 'beyaz'] }];
     return [];
   });
@@ -73,7 +74,7 @@ describe(`${ID} görevleri`, () => {
   }, 120_000);
   it('ezber yollar 1000 tohumda her soru türünde şansı belirgin biçimde aşamaz', () => {
     // Ekrandaki sözcükler: fener, taş, ok adları ve görülen renkler.
-    const words = (t: any, row: any): string[] => (t.kind === 'clue' || t.kind === 'which' ? row.clues.flat() : t.kind === 'sign' ? row.arrows : row.conds.map((c: string[]) => c[0]));
+    const words = (t: any, row: any): string[] => (t.kind === 'clue' ? row.clues.flat() : t.kind === 'sign' ? row.arrows : row.conds.map((c: string[]) => c[0]));
     const pools: Record<string, (q: any) => string[]> = {
       'adı geçmeyen renk': (q) => { const w = words(q.t, q.row), un = q.options.filter((x: string) => x !== 'beyaz' && !w.includes(x)); return un.length ? un : q.options.filter((x: string) => !w.includes(x)); },
       'adı geçen renk': (q) => q.options.filter((x: string) => words(q.t, q.row).includes(x)),
@@ -95,12 +96,12 @@ describe(`${ID} görevleri`, () => {
       rate[kind]!['en sık cevap'] = Math.round((100 * Math.max(...Object.values(answers[kind]!))) / Object.values(answers[kind]!).reduce((a, b) => a + b));
     }
     console.log('ezber yolların soru başına başarısı (%):', JSON.stringify(rate));
-    expect(Object.keys(rate).sort()).toEqual(['clue', 'rays', 'sign', 'which']);
+    expect(Object.keys(rate).sort()).toEqual(['clue', 'rays', 'sign']);
     for (const rows of Object.values(rate)) for (const [name, r] of Object.entries(rows)) expect(r, name).toBeLessThanOrEqual(40); // dört seçenekte şans 25
   }, 120_000);
   it('rehberli bölümün cevapları tohuma ve tekrar oynamaya göre değişir', () => {
     const seen: Record<string, Set<string>> = { lamp: new Set(), prism: new Set(), rays: new Set(), ice: new Set() }, count: Record<string, Record<string, number>> = {};
-    const answer = (t: any) => (t.kind === 'rays' ? t.target : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
+    const answer = (t: any) => (t.kind === 'rays' ? t.target : t.kind === 'prism' ? R.passes(t.lamp, t.filters).join('+') : t.options.find((x: string) => R.judge({ ...t, choice: x }).ok));
     for (let seed = 1; seed <= 1000; seed++) for (const t of [...at(0, seed).tasks, ...at(1, seed).tasks]) if (seen[t.kind]) { const a = answer(t); seen[t.kind]!.add(a); (count[t.kind] ||= {})[a] = (count[t.kind]![a] || 0) + 1; }
     for (const [kind, set] of Object.entries(seen)) expect(set.size, kind).toBeGreaterThanOrEqual(3);
     for (const [kind, c] of Object.entries(count)) expect(Math.max(...Object.values(c)) / 1000, kind).toBeLessThanOrEqual(0.66);
@@ -111,11 +112,38 @@ describe(`${ID} görevleri`, () => {
     }
     expect(changed).toBeGreaterThan(90);
   }, 60_000);
+  it('beyaz ışığın bileşenleri her tohumda üç bölümde de eylemle sorulur; cevap yalnız ad kopyalamayla bulunmaz', () => {
+    const hit: Record<string, [number, number]> = {};
+    for (let seed = 1; seed <= 1000; seed++) for (const li of [1, 2, 3]) {
+      const list = at(li, seed).tasks.filter((t: any) => t.kind === 'prism'); expect(list).toHaveLength(1);
+      const t = list[0];
+      if (li === 1) { expect(t.lamp).toBe('beyaz'); expect(R.passes(t.lamp, t.filters).length).toBeGreaterThanOrEqual(2); }
+      if (li === 2) { expect(t.options.filter((x: string) => R.judge({ ...t, choice: x }).ok)).toHaveLength(1); expect(t.filters).toEqual([]); }
+      if (li === 3) {
+        // Metinde adı geçen renklere dokunan oyuncu transfer geçidini hiç geçemez.
+        const named = [...t.filters, t.lamp], on = R.BASIC.map((c: string, i: number) => (named.includes(c) ? i : -1)).filter((i: number) => i >= 0);
+        expect(R.judge({ ...t, on }).ok).toBe(false);
+        const all = R.judge({ ...t, on: [0, 1, 2] }).ok; expect(all).toBe(false);
+        const key = t.lamp === 'beyaz' ? 'two' : 'lamp'; (hit[key] ||= [0, 0])[0] += 1;
+      }
+    }
+    expect(hit.two![0]).toBeGreaterThan(400); expect(hit.lamp![0]).toBeGreaterThan(400);
+  }, 60_000);
+  it('prizma yanlışları doğru hata kodunu verir', () => {
+    const t = { kind: 'prism', mode: 'planks', lamp: 'beyaz', filters: [] as string[] };
+    expect(R.judge({ ...t, on: [0] }).code).toBe('E_WHITE');
+    expect(R.judge({ ...t, lamp: 'kirmizi', on: [0, 1] }).code).toBe('E_PRISM_ADDS');
+    expect(R.judge({ ...t, filters: ['mavi'], on: [0, 1, 2] }).code).toBe('E_FILTER');
+    expect(R.judge({ ...t, filters: ['mavi'], on: [0] }).code).toBe('E_FILTER');
+    const f = { kind: 'prism', mode: 'filter', lamp: 'beyaz', filters: [], want: ['kirmizi', 'yesil'] };
+    expect(R.judge({ ...f, choice: 'mavi' }).ok).toBe(true); expect(R.judge({ ...f, choice: 'kirmizi' }).code).toBe('E_FILTER');
+    expect(R.judge({ ...f, want: R.BASIC, choice: 'mavi' }).code).toBe('E_WHITE');
+  });
   it('aynı türden iki geçit art arda gelmez; en uzun bölüm altı geçittir ve üç kazanım da sorulur', () => {
     const kinds = R.LEVELS.flatMap((l: any) => l.plan.map(([k]: any) => k));
     kinds.forEach((k: string, i: number) => expect(k, `${i}. geçit`).not.toBe(kinds[i - 1]));
     expect(Math.max(...R.LEVELS.map((l: any) => l.plan.length))).toBe(6);
-    expect(kinds).toEqual(expect.arrayContaining(['ice', 'prism', 'path', 'rays', 'sign', 'clue', 'which', 'lamp']));
+    expect(kinds).toEqual(expect.arrayContaining(['ice', 'prism', 'path', 'rays', 'sign', 'clue', 'lamp']));
   });
   it('yol: her dokunuş bir zıplama; taş tutarsa ilerlenir, tutmazsa o sırada kalınır ve geçilenler korunur', () => {
     const s = gate(at(1, 4), 'path'); const t = R.task(s), good = (r: number) => t.rows[r].findIndex((c: string) => R.seen(c, t.lamps[r])), bad = (r: number) => t.rows[r].findIndex((c: string) => !R.seen(c, t.lamps[r]));
@@ -135,6 +163,11 @@ describe(`${ID} görevleri`, () => {
     const t = R.task(s), any = <T>(a: T[]) => a[Math.floor(rnd() * a.length)]!;
     if (s.step !== 'gate') return R.expected(s);
     if (R.actions(s).some((a: any) => a.id === 'submit')) return 'submit';
+    if (t.kind === 'prism') {
+      if (t.mode === 'filter') { const hit = t.options.filter((x: string) => t.want.includes(x)); return `glass-${any(hit as string[])}`; }
+      const named = [t.lamp, ...t.filters], i = [0, 1, 2].findIndex((j) => named.includes(R.BASIC[j]) && !t.on.includes(j));
+      return i >= 0 ? `plank-${i}` : `plank-${any([0, 1, 2])}`;
+    }
     if (t.kind === 'path') { const r = t.picks.indexOf(null), named = t.note ? t.note.map((n: string[]) => n[0]) : [t.lamps[r]], hit = [0, 1, 2].filter((i) => named.includes(t.rows[r][i])); return `stone-${r}-${any(hit.length ? hit : [0, 1, 2])}`; }
     if (R.ROWS.includes(t.kind)) { const r = t.picks.indexOf(null), row = t.rows[r], words = t.kind === 'sign' ? row.arrows : row.clues.flat(); const hit = row.options.filter((x: string) => words.includes(x)); return `pick-${r}-${any(hit.length ? hit : row.options)}`; }
     if (t.kind === 'rays') { const i = t.rays.indexOf(null), named = t.conds.map((c: string[]) => c[0]); return `ray-${i}-${named.includes(['kirmizi', 'yesil', 'mavi'][i]!) ? 1 : 0}`; }
@@ -170,7 +203,7 @@ describe(`${ID} görevleri`, () => {
     const found = new Set<string>();
     for (let seed = 1; seed <= 40; seed++) for (let li = 0; li < 4; li++) for (let k = 0; k < at(li, seed).tasks.length; k++) {
       const s = play(at(li, seed), (x) => x.ti === k && x.step === 'gate'), rnd = prng(seed * 101 + k + li);
-      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'lamp', 'cloth', 'pick'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
+      for (let g = 0; g < 40 && s.step === 'gate'; g++) { const a = R.actions(s).filter((x: any) => !x.idle && ['stone', 'ray', 'plank', 'glass', 'lamp', 'cloth', 'pick'].includes(x.type)); if (R.ready(R.task(s)) && g > 6) break; act(s, a[Math.floor(rnd() * a.length)].id); }
       if (s.step === 'gate') { if (!R.ready(R.task(s))) continue; act(s, 'submit'); }
       const e = s.events.find((x: any) => x.type === 'attempt').payload; if (e.correct) continue;
       found.add(e.errorCode); expect(manifest.levels[li].errorCodes).toContain(e.errorCode);
@@ -216,8 +249,8 @@ describe(`${ID} görevleri`, () => {
     play(s, (x) => x.step === 'report'); expect(s.report).toMatchObject({ total: 8, first: 6 }); expect(s.mastered).toEqual({}); expect(s.completed['G06-02-14-L03']).toBeTruthy();
   });
   it('rapor notu ile "Tekrar çalış" düğmesi aynı bölümü gösterir', () => {
-    const s = at(2, 4); gate(s, 'which'); const t = R.task(s);
-    t.rows.forEach((row: any, r: number) => act(s, `pick-${r}-${row.options.find((x: string) => !R.rowOk('which', row, x))}`)); act(s, 'submit'); act(s, 'retry');
+    const s = at(2, 4); gate(s, 'rays'); const t = R.task(s);
+    for (let i = 0; i < 3; i++) act(s, `ray-${i}-${1 - R.COLORS[t.target][i]}`); act(s, 'submit'); act(s, 'retry');
     play(s, (x) => x.step === 'report'); expect(s.report.repair).toBe('G06-02-14-L01'); expect(R.ERROR_TO_LEVEL[s.report.code]).toBe(s.report.repair);
   });
   it('ipucuyla geçilen geçit ustalık vermez; bağımsız bölümde en çok bir ipucu var', () => {
@@ -313,7 +346,7 @@ describe(`${ID} kaynakları`, () => {
 
 describe(`${ID} masa geçitlerinde nesnede seçim`, () => {
   it('her masa geçidinde nesnelerin eylemleri yasaldır, her satırı ve ışığı kapsar ve cevabı değiştirmeden geçidi aşar', () => {
-    for (let seed = 1; seed <= 40; seed++) for (const [li, kind] of [[1, 'rays'], [1, 'sign'], [2, 'clue'], [2, 'which'], [2, 'rays'], [3, 'sign']] as const) {
+    for (let seed = 1; seed <= 40; seed++) for (const [li, kind] of [[1, 'rays'], [1, 'sign'], [2, 'clue'], [2, 'rays']] as const) {
       const s = gate(at(li, seed), kind), t = R.task(s), objs = R.objects(t);
       expect(objs).toHaveLength(kind === 'rays' ? 3 : t.rows.length);
       let g = 0;
