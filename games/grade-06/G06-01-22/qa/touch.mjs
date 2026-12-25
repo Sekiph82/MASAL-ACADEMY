@@ -34,20 +34,43 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
   // topun ekrandaki yeri: kesik çizgili halka; yerleşim hesabı main.js ile aynı
   const ball = await page.evaluate(() => {
     const c = document.getElementById('court').getBoundingClientRect(), R = window.GAME_RULES, p = R.PLAYERS.diken;
-    const world = document.getElementById('world'), W = world.clientWidth, H = world.clientHeight, floorAt = H - (H < 560 ? 92 : 112);
+    const world = document.getElementById('world'), W = world.clientWidth, H = world.clientHeight, floorAt = H - (H < 560 ? 84 : 100);
     const s = Math.min(W / 1180, floorAt / (R.COURT.floorY - 90));
     return { x: c.left + (W - 1280 * s) / 2 + p.x * s, y: c.top + floorAt - R.COURT.floorY * s + p.y * s };
   });
-  const pull = 24 + 5 * 18;
-  await touch('touchStart', ball.x, ball.y);
-  for (let i = 1; i <= 8; i++) { await touch('touchMove', ball.x - pull * 0.8 * i / 8, ball.y + pull * 0.6 * i / 8); await page.waitForTimeout(30); }
-  await shot('02-cekis');
-  await touch('touchEnd');
-  const first = await page.evaluate(() => { const s = window.__GA__.state(); return s.lastShot && { pull: s.lastShot.pull, made: s.lastShot.made }; });
+  const state = () => page.evaluate(() => { const S = window.__GA__.state(); return { seq: S.shotSeq || 0, shot: S.lastShot && { aim: S.lastShot.aim, pull: S.lastShot.pull, made: S.lastShot.made } }; });
+  async function drag(from, to, name) {
+    await touch('touchStart', from.x, from.y);
+    for (let i = 1; i <= 8; i++) { await touch('touchMove', from.x + (to.x - from.x) * i / 8, from.y + (to.y - from.y) * i / 8); await page.waitForTimeout(30); }
+    if (name) await shot(name);
+    await touch('touchEnd');
+  }
+  const flying = () => page.evaluate(() => document.getElementById('goal').textContent === 'Top havada, izle.');
+  // uçuş sırasında sonuç, kart ya da açık düğme görünmemeli
+  async function watchFlight(name) {
+    if (!(await flying())) return;
+    await page.waitForTimeout(350);
+    const leak = await page.evaluate(() => ({ fb: document.getElementById('feedback').textContent, open: [...document.querySelectorAll('#controls button')].filter((b) => !b.disabled).length }));
+    if (await flying()) {
+      if (leak.fb) problems.add(`${name}: uçuşta geri bildirim "${leak.fb}"`);
+      if (leak.open) problems.add(`${name}: uçuşta ${leak.open} açık düğme`);
+    }
+    if (name) await shot(`${name}-ucus`);
+    await page.waitForTimeout(650);
+    if (name) await shot(`${name}-sepet`);
+    await page.waitForFunction(() => document.getElementById('goal').textContent !== 'Top havada, izle.', null, { timeout: 30000 });
+  }
+  const centre = async (sel) => { const r = await page.locator(sel).first().boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
+  // ters yöne (ileri-yukarı) çekiş atış üretmemeli
+  await drag(ball, { x: ball.x + 90, y: ball.y - 70 }, '00-ters');
+  if ((await state()).seq) problems.add('ters yöne çekiş atış üretti');
+  const d = 24 + 5 * 18, rad = 52 * Math.PI / 180;
+  await drag(ball, { x: ball.x - d * Math.cos(rad), y: ball.y + d * Math.sin(rad) }, '02-cekis');
+  const first = (await state()).shot;
   const firstShotMs = Date.now() - t0;
   if (!first) problems.add('parmakla çek-bırak atış üretmedi');
-  await page.waitForTimeout(450); await shot('03-ucus');
-  await page.waitForTimeout(1800); await shot('04-kayit');
+  await watchFlight('03-ilk');
+  await shot('04-kayit');
   const audit = () => page.evaluate(() => {
     const out = [];
     const vis = [...document.querySelectorAll('button[data-ga-action], #mute, #mapOpen')].filter((e) => e.checkVisibility());
@@ -61,40 +84,58 @@ for (const [w, h] of [[1400, 876], [1280, 560]]) {
     }
     const b = document.getElementById('board');
     if (b.scrollHeight > b.clientHeight + 2) out.push(`pano kayıyor +${b.scrollHeight - b.clientHeight}`);
-    const br = b.getBoundingClientRect(), cr = document.getElementById('coach').getBoundingClientRect();
-    if (b.childElementCount && br.bottom > cr.top + 1) out.push(`pano koç metnine biniyor ${Math.round(br.bottom - cr.top)}`);
+    const br = b.getBoundingClientRect(), cr = document.getElementById('coach').getBoundingClientRect(), ct = document.getElementById('controls').getBoundingClientRect();
+    if (b.checkVisibility() && b.childElementCount) {
+      if (br.top < cr.bottom - 1) out.push(`pano alt yazıya biniyor ${Math.round(cr.bottom - br.top)}`);
+      if (br.bottom > ct.top + 1) out.push(`pano denetimlere biniyor ${Math.round(br.bottom - ct.top)}`);
+    }
     return out;
   });
   const seen = new Set();
-  let wrongDone = new Set(), taps = 0, n = 5;
+  let wrongDone = new Set(), taps = 0, n = 5, dragged = new Set();
   for (; taps < 900; taps++) {
     const st = await page.evaluate(() => {
       const S = window.__GA__.state(), R = window.GAME_RULES;
       if (S.done) return { done: true };
       const good = [...R.goodActions(S)][0], step = R.step(S), acts = window.__GA__.legalActions();
-      const wrong = acts.find((a) => !a.idle && a.id !== 'hint' && !R.goodActions(S).has(a.id))?.id;
-      return { good, wrong, sig: `L${S.li + 1}T${S.ti + 1}-${step.k}-${S.sub || ''}`, k: step.k, li: S.li };
+      const wrong = acts.find((a) => !a.idle && !['hint', 'go'].includes(a.id) && !R.goodActions(S).has(a.id))?.id;
+      return { good, wrong, sig: `L${S.li + 1}T${S.ti + 1}-${step.k}-${S.waitGo ? 'devam' : S.sub || ''}`, k: step.k, li: S.li, seq: S.shotSeq || 0 };
     });
     if (st.done) break;
     if (!seen.has(st.sig)) {
       seen.add(st.sig);
-      await page.waitForTimeout(['shoot', 'last', 'say'].includes(st.k) ? 1900 : 250);
+      await page.waitForTimeout(st.k === 'say' ? 2400 : 400);
       (await audit()).forEach((p) => problems.add(`${st.sig}: ${p}`));
       await shot(`${String(n++).padStart(2, '0')}-${st.sig}`);
       // her seçmeli adım türünde bir kez bilerek yanlış cevap: açıklama ekranı
-      if (['mark', 'compare', 'line', 'proof', 'say'].some((x) => st.sig.includes(x)) && !wrongDone.has(st.k + st.li) && st.wrong) {
+      if (['mark', 'compare', 'line', 'proof', 'limit', 'say', 'audit'].some((x) => st.sig.includes(x)) && !st.sig.includes('devam') && !wrongDone.has(st.k + st.li) && st.wrong) {
         wrongDone.add(st.k + st.li);
         await page.tap(`[data-ga-action="${st.wrong}"]`);
-        await page.waitForTimeout(250);
+        await watchFlight('');
+        await page.waitForTimeout(300);
         (await audit()).forEach((p) => problems.add(`${st.sig} yanlış: ${p}`));
         await shot(`${String(n++).padStart(2, '0')}-${st.sig}-yanlis`);
         continue;
       }
     }
-    await page.tap(`[data-ga-action="${st.good}"]`, { timeout: 20000 }).catch(async (e) => {
-      console.log('TAKILDI', st, errors, await page.evaluate(() => ({ dom: [...document.querySelectorAll('[data-ga-action]')].map((x) => x.dataset.gaAction), s: (({ cols, held, unit, li, ti, si }) => ({ cols, held, unit, li, ti, si }))(window.__GA__.state()) })));
-      throw e;
-    });
+    const sel = `[data-ga-action="${st.good}"]`, kind = st.good.split('-')[0];
+    const isDrag = (['pick', 'line'].includes(kind) && st.good !== 'pick-tie') || ['proof', 'limit', 'say'].includes(kind);
+    if ((isDrag && !dragged.has(kind)) || st.good === 'draw') {
+      dragged.add(kind);
+      const from = await centre(sel);
+      const to = st.good === 'draw' ? { x: from.x, y: from.y - 90 } : await centre(['pick', 'line'].includes(kind) ? '#drop' : '#spiker');
+      await drag(from, to, `${String(n++).padStart(2, '0')}-surukle-${kind}`);
+      await page.waitForTimeout(120);
+      const moved = await page.evaluate((id) => !window.__GA__.legalActions().some((a) => a.id === id), st.good);
+      if (!moved) problems.add(`${st.sig}: sürükleme ${st.good} yapmadı`);
+    } else {
+      await page.tap(sel, { timeout: 20000 }).catch(async (e) => {
+        console.log('TAKILDI', st, errors, await page.evaluate(() => [...document.querySelectorAll('[data-ga-action]')].map((x) => x.dataset.gaAction)));
+        throw e;
+      });
+    }
+    const after = await state();
+    if (after.seq !== st.seq) await watchFlight(st.good === 'draw' && !seen.has('mac') ? (seen.add('mac'), `${String(n++).padStart(2, '0')}-mac`) : '');
   }
   await page.waitForTimeout(2500);
   (await audit()).forEach((p) => problems.add(`son: ${p}`));

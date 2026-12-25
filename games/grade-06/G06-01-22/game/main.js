@@ -1,18 +1,24 @@
 // Takım Menajeri (G06-01-22) — görünüm: 2.5D salon (kanvas) + pano ve dokunmatik denetimler (DOM).
 // Çek-bırak atış dokunuşu Mint Hoops'taki sürükleme fikrinden uyarlandı (MIT, game/LICENSE-mint-playground.txt).
+// Kural: top havadayken ekranda sonuç, kart, tik ya da yeni yazı görünmez; uçuş, file, sekme ve takım tepkisi
+// bittikten sonra pano güncellenir.
 (async () => {
   'use strict';
   const t = await window.GAI18n, R = window.GAME_RULES, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
   const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
-  const world = $('world'), canvas = $('court'), g = canvas.getContext('2d'), board = $('board'), controls = $('controls');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)'), P = R.PLAYERS, fmt = R.fmt;
+  const world = $('world'), canvas = $('court'), g = canvas.getContext('2d'), board = $('board'), controls = $('controls'), coach = $('coach'), drop = $('drop');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)'), P = R.PLAYERS, fmt = R.fmt, nameOf = R.nameOf;
   const storeKey = 'takim-menajeri-v1';
-  let paused = false, muted = params.has('mute'), flight = null, shownSeq = 0, drag = null, queued = false, saveTimer, netSway = 0, shownReplay = 0, breath = 0;
+  const quick = () => reduced.matches || params.has('fast');
+  let paused = false, muted = params.has('mute'), flight = null, shownSeq = 0, drag = null, queued = false, saveTimer, netSway = 0, shownReplay = 0, now = 0, demoOff = false, demoFrom = 0, sayShown = 0;
 
   // ---- görseller (paket içinde; yoksa kanvas düz biçimle çizer)
-  const load = (src) => { const i = new Image(); i.onload = () => draw(); i.src = src; return i; };
+  const load = (src) => { const i = new Image(); i.onload = () => { hallKey = ''; draw(); }; i.src = src; return i; };
+  const ART = window.TM_ART || {};
+  let hallCache = null, hallKey = '';
   const art = { hall: load('assets/art/hall.webp') };
   for (const id of R.IDS) for (const pose of ['ready', 'shoot', 'happy']) art[`${id}-${pose}`] = load(`assets/art/${id}-${pose}.webp`);
+  for (const id of ['rival-1', 'rival-2', 'rival-3', 'crowd-1', 'crowd-2', 'crowd-3']) if (ART.extra?.[id]) art[id] = load(`assets/art/${id}.webp`);
   const ok = (i) => i && i.complete && i.naturalWidth > 0;
 
   // ---- ses: kodla üretilen kısa sesler; ilk dokunuştan önce ve kapalıyken hiçbir kaynak başlamaz
@@ -20,44 +26,51 @@
   function tone(freq, dur, type = 'sine', vol = 0.15, slide = 0) {
     if (muted || paused || params.has('fast') || !navigator.userActivation?.hasBeenActive) return;
     ac ||= new AudioContext();
-    const o = ac.createOscillator(), a = ac.createGain(), now = ac.currentTime;
-    o.type = type; o.frequency.setValueAtTime(freq, now);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), now + dur);
-    a.gain.setValueAtTime(vol, now); a.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    o.connect(a).connect(ac.destination); o.start(now); o.stop(now + dur);
+    const o = ac.createOscillator(), a = ac.createGain(), at = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, at);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), at + dur);
+    a.gain.setValueAtTime(vol, at); a.gain.exponentialRampToValueAtTime(0.001, at + dur);
+    o.connect(a).connect(ac.destination); o.start(at); o.stop(at + dur);
   }
   const sounds = {
     release: () => tone(240, 0.12, 'triangle', 0.1, 180), floor: () => tone(130, 0.14, 'sine', 0.28, -60),
     rim: () => tone(520, 0.2, 'square', 0.06, -40), board: () => tone(210, 0.12, 'square', 0.08, -50),
     net: () => { tone(900, 0.25, 'triangle', 0.1, -500); setTimeout(() => tone(1320, 0.3, 'sine', 0.12), 90); },
+    cheer: () => { [520, 660, 780, 1040].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.09), i * 70)); },
+    aww: () => tone(300, 0.45, 'sine', 0.1, -130),
     ok: () => { tone(660, 0.12, 'sine', 0.12); setTimeout(() => tone(990, 0.16, 'sine', 0.12), 90); },
     warn: () => tone(220, 0.22, 'sine', 0.14, -40), move: () => tone(420, 0.06, 'triangle', 0.08),
   };
   function setMute(v) { muted = v; $('mute').textContent = t(v ? 'muted' : 'mute'); $('mute').setAttribute('aria-pressed', String(v)); if (ac) v ? ac.suspend() : ac.resume(); }
   $('mute').onclick = () => setMute(!muted); setMute(muted);
 
-  // ---- yerleşim: benzetim 1280×720; sahne ekrana sığdırılır, zemin alta yaslanır
-  let view = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
+  // ---- yerleşim: benzetim 1280×720; sahne ekrana sığdırılır, zemin denetim şeridinin hemen üstünde
+  let view = { s: 1, ox: 0, oy: 0, w: 0, h: 0, floor: 0 };
   function resize() {
     const w = world.clientWidth, h = world.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    const floorAt = h - (h < 560 ? 92 : 112); // oyuncuların ayakları denetim şeridinin hemen üstünde
+    const floorAt = h - (h < 560 ? 84 : 100);
     const s = Math.min(w / 1180, floorAt / (R.COURT.floorY - 90));
-    view = { s, ox: (w - 1280 * s) / 2, oy: floorAt - R.COURT.floorY * s, w, h, dpr };
-    draw();
+    view = { s, ox: (w - 1280 * s) / 2, oy: floorAt - R.COURT.floorY * s, w, h, dpr, floor: floorAt };
+    hallKey = '';
+    place(); draw();
   }
   new ResizeObserver(resize).observe(world);
   const sx = (x) => view.ox + x * view.s, sy = (y) => view.oy + y * view.s;
 
+  const step = () => R.step(K.S);
+  const SHOOTING = () => !K.S.done && !K.S.waitGo && step().k === 'shoot';
   function shooter() {
-    const S = K.S, st = R.step(S);
+    const S = K.S, st = step();
     if (flight) return flight.p;
+    if (S.done) return null;
     if (st.k === 'shoot') return st.p;
-    if (st.k === 'last' || st.k === 'say') return S.chosen;
+    if (st.k === 'draw' || st.k === 'say') return S.chosen;
     return null;
   }
-  // Salon sabit: boyutu ya da görseli değişmedikçe bir kez çizilip kopyalanır (tablette akıcılık).
-  let hallCache = null, hallKey = '';
+  const inMatch = () => K.S.li === 3 && K.S.task.kind !== 'field';
+
+  // ---- salon: sabit katman bir kez çizilip kopyalanır (tablette akıcılık)
   function drawHall() {
     const key = `${canvas.width}x${canvas.height}:${ok(art.hall)}`;
     if (key !== hallKey) {
@@ -69,36 +82,68 @@
         const k = Math.max(w / i.naturalWidth, floorTop / line, (h - floorTop) / (i.naturalHeight - line));
         c.drawImage(i, (w - i.naturalWidth * k) / 2, floorTop - line * k, i.naturalWidth * k, i.naturalHeight * k);
       } else { c.fillStyle = '#f2e2bd'; c.fillRect(0, 0, w, h); c.fillStyle = '#c98c4a'; c.fillRect(0, floorTop, w, h - floorTop); }
-      // saha çizgileri (kodla: konum benzetimle aynı)
-      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 4 * view.s;
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 4 * view.s;
       c.beginPath(); c.moveTo(sx(330), floorTop + 4); c.lineTo(sx(270), h); c.stroke();
       c.beginPath(); c.ellipse(sx(1044), sy(R.COURT.floorY), 170 * view.s, 34 * view.s, 0, 0, Math.PI * 2); c.stroke();
     }
     g.drawImage(hallCache, 0, 0, view.w, view.h);
   }
+  function sprite(name, x, feetY, height, flip = false) {
+    const i = art[name];
+    if (!ok(i)) return;
+    const w = height * i.naturalWidth / i.naturalHeight;
+    g.save(); g.translate(x, feetY); if (flip) g.scale(-1, 1); g.drawImage(i, -w / 2, -height, w, height); g.restore();
+  }
+  function drawCrowd() {
+    const s = view.s, cheer = flight?.react && flight.made ? 1 : 0;
+    [[430, 1], [640, 2], [850, 3]].forEach(([x, n], i) => {
+      const bob = quick() ? 0 : cheer ? Math.abs(Math.sin(now / 90 + i)) * 16 : Math.sin(now / 520 + i * 2.1) * 2.5;
+      sprite(`crowd-${n}`, sx(x), sy(262 - bob), 108 * s);
+    });
+  }
+  function drawScore() {
+    const s = view.s, w = Math.max(150, 215 * s), h = Math.max(36, 50 * s), x = view.w - w / 2 - 10, y = 8, S = K.S;
+    g.fillStyle = '#123236'; g.strokeStyle = '#6b4423'; g.lineWidth = 5 * s;
+    g.beginPath(); g.roundRect(x - w / 2, y, w, h, 10 * s); g.fill(); g.stroke();
+    g.fillStyle = '#ffd166'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `700 ${Math.max(14, 21 * s)}px Masal, system-ui`;
+    const done = S.match && !flight && step().k === 'say';
+    const text = inMatch() ? t('score', { a: done && S.match.made ? 22 : 20, b: 21 }) : t('scorePractice');
+    g.fillText(text, x, y + h / 2);
+  }
   function drawHoop(front) {
     const H = R.COURT.hoop, s = view.s;
     if (!front) {
-      g.fillStyle = '#33484c'; g.fillRect(sx(1150), sy(200), 22 * s, (R.COURT.floorY - 200) * s);
-      g.fillRect(sx(1122), sy(230), 40 * s, 14 * s);
-      g.fillStyle = 'rgba(232,247,250,.92)'; g.strokeStyle = '#214a52'; g.lineWidth = 5 * s;
+      g.fillStyle = '#2c4247'; g.fillRect(sx(1154), sy(196), 20 * s, (R.COURT.floorY - 196) * s);
+      g.strokeStyle = '#2c4247'; g.lineWidth = 12 * s; g.beginPath(); g.moveTo(sx(1164), sy(262)); g.lineTo(sx(1120), sy(232)); g.stroke();
+      g.fillStyle = '#12706b'; g.beginPath(); g.roundRect(sx(1128), sy(R.COURT.floorY - 30), 76 * s, 34 * s, 9 * s); g.fill();
+      // cam pano: çerçeve, parıltı ve hedef karesi
+      g.fillStyle = 'rgba(225,246,250,.9)'; g.strokeStyle = '#173f46'; g.lineWidth = 5 * s;
       g.beginPath(); g.roundRect(sx(H.backboard.x), sy(H.backboard.y), H.backboard.width * s, H.backboard.height * s, 6 * s); g.fill(); g.stroke();
-      g.fillStyle = '#12706b'; g.beginPath(); g.roundRect(sx(1126), sy(R.COURT.floorY - 26), 74 * s, 30 * s, 8 * s); g.fill();
+      g.strokeStyle = '#e2560f'; g.lineWidth = 4 * s; g.strokeRect(sx(H.backboard.x + 3), sy(222), 11 * s, 66 * s);
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(sx(H.backboard.x + 4), sy(150)); g.lineTo(sx(H.backboard.x + 4), sy(200)); g.stroke();
+      // çemberin arka yarısı
+      g.strokeStyle = '#9a3a08'; g.lineWidth = 8 * s;
+      g.beginPath(); g.ellipse(sx((H.rimLeft + H.rimRight) / 2), sy(H.rimY), (H.rimRight - H.rimLeft) / 2 * s, 13 * s, 0, Math.PI, Math.PI * 2); g.stroke();
       return;
     }
-    const sway = Math.sin(netSway * 18) * netSway * 16;
-    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.5 * s;
-    for (let i = 0; i <= 6; i++) {
-      const x = H.rimLeft + (H.rimRight - H.rimLeft) * i / 6, bx = 1006 + 76 * i / 6 + sway;
-      g.beginPath(); g.moveTo(sx(x), sy(H.rimY)); g.lineTo(sx(bx), sy(H.rimY + 78)); g.stroke();
+    const sway = Math.sin(netSway * 20) * netSway * 20, drop_ = netSway * 16, mid = (H.rimLeft + H.rimRight) / 2, half = (H.rimRight - H.rimLeft) / 2;
+    // file: çapraz örgü, alt ağza doğru daralır; top geçince sallanır ve uzar
+    const at = (u, v) => [sx(mid + u * half * (1 - 0.38 * v) + sway * v), sy(H.rimY + v * (86 + drop_) + (1 - u * u) * 9 * (1 - v))];
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.4 * s;
+    const N = 8, M = 5;
+    for (let i = 0; i <= N; i++) for (const dir of [1, -1]) {
+      g.beginPath();
+      for (let j = 0; j <= M; j++) { const u = Math.max(-1, Math.min(1, -1 + 2 * i / N + dir * j / M * (2 / N) * 2)); const [x, y] = at(u, j / M); j ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
     }
-    for (const [dy, inset] of [[28, 10], [56, 20]]) { g.beginPath(); g.moveTo(sx(H.rimLeft + inset + sway * dy / 78), sy(H.rimY + dy)); g.lineTo(sx(H.rimRight - inset + sway * dy / 78), sy(H.rimY + dy)); g.stroke(); }
-    g.strokeStyle = '#e2560f'; g.lineWidth = 11 * s; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(sx(H.rimLeft), sy(H.rimY)); g.lineTo(sx(H.backboard.x), sy(H.rimY)); g.stroke();
+    g.strokeStyle = '#f26411'; g.lineWidth = 9 * s; g.lineCap = 'round';
+    g.beginPath(); g.ellipse(sx(mid), sy(H.rimY), half * s, 13 * s, 0, 0, Math.PI); g.stroke();
+    g.beginPath(); g.moveTo(sx(H.rimRight), sy(H.rimY)); g.lineTo(sx(H.backboard.x), sy(H.rimY)); g.stroke();
   }
-  function drawBall(x, y, rot = 0) {
+  function drawBall(x, y, rot = 0, alpha = 1) {
     const r = R.BALL.radius * view.s;
-    g.save(); g.translate(sx(x), sy(y)); g.rotate(rot);
+    g.save(); g.globalAlpha = alpha; g.translate(sx(x), sy(y)); g.rotate(rot);
     g.fillStyle = '#e87b17'; g.strokeStyle = '#5a2905'; g.lineWidth = 2.5 * view.s;
     g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.moveTo(0, -r); g.lineTo(0, r); g.stroke();
@@ -106,106 +151,208 @@
     g.restore();
   }
   // Çizim ölçeği, hazır duruştaki el çıkış noktasının yüksekliğine gelecek biçimde seçilir (assets/art/art.js).
-  const ART = window.TM_ART || {};
   const worldPerPx = (id) => (R.COURT.floorY - P[id].y) / (ART[id]?.ready.hy || 370);
   const feetX = (id) => P[id].x - ((ART[id]?.ready.hx || 220) - (ART[id]?.ready.cx || 110)) * worldPerPx(id);
-  function drawPlayer(id, x, pose, scale = 1) {
-    const img = art[`${id}-${pose}`], m = ART[id]?.[pose], feet = sy(R.COURT.floorY + 6), k = worldPerPx(id) * view.s * scale;
-    g.fillStyle = 'rgba(40,20,5,.22)'; g.beginPath(); g.ellipse(sx(x), feet - 4, 62 * view.s * scale, 12 * view.s * scale, 0, 0, 7); g.fill();
-    if (ok(img) && m) g.drawImage(img, sx(x) - m.cx * k, feet - m.h * k * (1 + 0.012 * breath), m.w * k, m.h * k * (1 + 0.012 * breath));
-    else { g.fillStyle = '#f28c28'; g.fillRect(sx(x) - 30 * view.s, sy(P[id].y), 60 * view.s, feet - sy(P[id].y)); }
+  /** Oyuncuyu ekran konumuna çizer; lean = geri yaslanma (radyan), lift = zıplama (piksel). */
+  function drawPlayer(id, x, pose, k, lean = 0, lift = 0) {
+    const img = art[`${id}-${pose}`], m = ART[id]?.[pose], feet = view.floor + 2;
+    g.fillStyle = 'rgba(40,20,5,.22)'; g.beginPath(); g.ellipse(x, feet - 4, m ? m.w * k * 0.3 : 30, 9 * view.s, 0, 0, 7); g.fill();
+    const breath = quick() || flight || drag ? 0 : Math.sin(now / 480 + x) * 0.012;
+    g.save(); g.translate(x, feet - lift); g.rotate(lean);
+    if (ok(img) && m) g.drawImage(img, -m.cx * k, -m.h * k * (1 + breath), m.w * k, m.h * k * (1 + breath));
+    else { g.fillStyle = '#f28c28'; g.fillRect(-20, -80, 40, 80); }
+    g.restore();
+  }
+  const courtK = (id) => worldPerPx(id) * view.s;
+  /** Takım sahada bekler: panonun altında yer varsa oraya, yoksa solundaki boşluğa sığacak boyda. */
+  function drawTeam(ids) {
+    const rect = board.childElementCount ? { left: board.offsetLeft, bottom: board.offsetTop + board.offsetHeight, right: board.offsetLeft + board.offsetWidth } : { left: view.w, bottom: 0, right: 0 };
+    const tall = (id) => (ART[id]?.happy.h || 500) * courtK(id), maxTall = Math.max(...ids.map(tall));
+    const below = view.floor - rect.bottom - 6;
+    let x0 = 0, x1 = view.w * 0.72, scale = Math.min(0.85, Math.max(0, below) / maxTall);
+    if (scale < 0.42) {
+      const leftRoom = rect.left, rightRoom = view.w - rect.right;
+      [x0, x1] = leftRoom >= rightRoom ? [0, leftRoom] : [rect.right, view.w];
+      scale = Math.max(0.3, Math.min(0.85, (x1 - x0) / ids.length / (200 * view.s)));
+    }
+    const gap = (x1 - x0) / ids.length;
+    ids.forEach((id, i) => {
+      const happy = K.S.done || (K.S.waitGo && step().k === 'say' && K.S.match?.made);
+      drawPlayer(id, x0 + gap * (i + 0.5), happy ? 'happy' : 'ready', courtK(id) * scale);
+    });
+  }
+  /** Nişan: rahat açı/güçten sapmayı el titremesi belirler; yelpaze sapma aralığını gösterir. */
+  function aimPreview(who, aim, pull) {
+    const pl = P[who];
+    for (const [sa, sv] of [[1, 1], [0, 0], [-1, -1]]) {
+      const path = R.simulate(who, aim, pull, [sa * pl.da, sv * pl.dv]).path;
+      g.fillStyle = sa ? 'rgba(18,50,54,.4)' : 'rgba(18,50,54,.9)';
+      for (let i = 4; i < Math.min(path.length, 30); i += 4) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), (sa ? 3.5 : 5.5) * view.s, 0, 7); g.fill(); }
+    }
+  }
+  /** Açılışta örnek: hayalet parmak geri-aşağı çeker, hayalet top uçar. Çocuk dokununca biter. */
+  const demoOn = () => !demoOff && !quick() && K.S.li === 0 && K.S.ti === 0 && !K.S.shotSeq && !flight && !drag && SHOOTING();
+  function drawDemo(who) {
+    demoFrom ||= now;
+    const pl = P[who], u = ((now - demoFrom) % 4600) / 4600, a = R.ANGLES[pl.best - 1] * Math.PI / 180;
+    const label = (text, x, y) => {
+      g.font = `700 ${Math.max(15, 24 * view.s)}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const w = g.measureText(text).width + 24;
+      g.fillStyle = '#123236'; g.beginPath(); g.roundRect(x - w / 2, y - 18, w, 36, 12); g.fill();
+      g.fillStyle = '#fff8e8'; g.fillText(text, x, y);
+    };
+    if (u < 0.4) {
+      const k = Math.min(1, u / 0.3), d = 100 * k, x = pl.x - Math.cos(a) * d, y = pl.y + Math.sin(a) * d;
+      g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(sx(pl.x), sy(pl.y)); g.lineTo(sx(x), sy(y)); g.stroke(); g.setLineDash([]);
+      drawBall(x, y, 0, 0.55);
+      g.fillStyle = 'rgba(255,248,232,.95)'; g.strokeStyle = '#123236'; g.lineWidth = 3; g.beginPath(); g.arc(sx(x), sy(y), 20 * view.s, 0, 7); g.fill(); g.stroke();
+      label(t('demo.pull'), sx(pl.x + 190), sy(pl.y - 40));
+    } else {
+      const path = R.simulate(who, pl.best, pl.mid).path, i = Math.floor((u - 0.4) / 0.6 * 130);
+      const [x, y] = path[Math.min(i, path.length - 1)];
+      drawBall(x, y, i * 0.18, 0.55);
+      if (i > 75) label(t('demo.mark'), sx(820), sy(400));
+      else label(t('demo.watch'), sx(pl.x + 190), sy(pl.y - 40));
+    }
   }
   function draw() {
     if (!view.w) return;
-    const S = K.S, st = R.step(S);
+    const S = K.S, st = step();
     g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); g.clearRect(0, 0, view.w, view.h);
-    drawHall(); drawHoop(false);
+    drawHall(); drawCrowd(); drawScore(); drawHoop(false);
     const who = shooter();
+    // maçta rakip takım savunmada bekler
+    if (inMatch()) [['rival-1', 690], ['rival-2', 790], ['rival-3', 885]].forEach(([n, x], i) => {
+      const bob = quick() ? 0 : Math.abs(Math.sin(now / 420 + i * 1.7)) * 4;
+      if (who) sprite(n, sx(x), view.floor - 16 * view.s - bob * view.s, 190 * view.s);
+    });
     if (who) {
-      const pl = P[who], landed = flight ? flight.done : true;
-      const made = S.lastShot?.made && S.lastShot.p === who;
-      const pose = flight ? (flight.netAt !== null && flight.i >= flight.netAt ? 'happy' : 'shoot') : (st.k === 'say' && made) ? 'happy' : 'ready';
-      drawPlayer(who, feetX(who), pose);
-      if (flight && !landed) { const [x, y] = flight.path[Math.min(flight.i, flight.path.length - 1)]; drawBall(x, y, flight.i * 0.18); }
-      else if (!flight && (S.sub === 'aim' && (st.k === 'shoot' || st.k === 'last'))) {
-        let bx = pl.x, by = pl.y;
-        if (drag) {
-          bx -= (drag.pull - 1) * 4; by += (drag.pull - 1) * 3;
-          const path = R.simulate(who, drag.pull).path;
-          g.fillStyle = 'rgba(18,50,54,.75)';
-          for (let i = 4; i < Math.min(path.length, 34); i += 5) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), 5 * view.s, 0, 7); g.fill(); }
-        } else {
-          g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.setLineDash([6, 6]);
-          g.beginPath(); g.arc(sx(pl.x), sy(pl.y), (R.BALL.radius + 16) * view.s, 0, 7); g.stroke(); g.setLineDash([]);
+      const pl = P[who];
+      const scored = S.lastShot?.made && S.lastShot.p === who;
+      const pose = flight ? (flight.react && flight.made ? 'happy' : 'shoot') : ((S.waitGo || st.k === 'say') && scored) ? 'happy' : 'ready';
+      const mates = flight?.react && flight.made ? R.IDS.filter((id) => id !== who).slice(0, 2) : [];
+      mates.forEach((id, i) => drawPlayer(id, sx(470 + i * 130), 'happy', courtK(id) * 0.75, 0, Math.abs(Math.sin(now / 95 + i)) * 24 * view.s));
+      // spiker/torba kartı açıkken oyuncu kartın altına sığacak boyda çizilir (başı örtülmesin)
+      let fit = 1;
+      if (!flight && (st.k === 'say' || st.k === 'draw') && board.childElementCount) {
+        const tall = (ART[who]?.[pose]?.h || 500) * courtK(who);
+        fit = Math.max(0.6, Math.min(1, (view.floor - board.offsetTop - board.offsetHeight - 4) / tall));
+      }
+      drawPlayer(who, sx(feetX(who)), pose, courtK(who) * fit, drag?.valid ? -drag.pull * 0.012 : 0);
+      if (flight) {
+        const [x, y] = flight.path[Math.min(flight.i, flight.path.length - 1)];
+        drawBall(x, y, flight.i * 0.18);
+        if (flight.match) {
+          g.font = `700 ${Math.max(15, 26 * view.s)}px Masal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
+          const text = t(flight.made ? 'drawn.hit' : 'drawn.miss'), w = g.measureText(text).width + 24, x0 = sx(pl.x) + w / 2;
+          g.fillStyle = '#fff8e8'; g.strokeStyle = '#123236'; g.lineWidth = 3; g.beginPath(); g.roundRect(x0 - w / 2, view.floor - 46, w, 38, 12); g.fill(); g.stroke();
+          g.fillStyle = '#123236'; g.fillText(text, x0, view.floor - 27);
         }
-        drawBall(bx, by);
+      } else if (SHOOTING() && S.sub === 'aim') {
+        if (drag) {
+          // geri çekilen top ve gerilme çizgileri; el titremesi yalnız görünümde sallanır
+          const jitter = quick() ? 0 : pl.da * 1.1;
+          const bx = pl.x + drag.bx + Math.sin(now / 37) * jitter, by = pl.y + drag.by + Math.sin(now / 29) * jitter;
+          g.strokeStyle = drag.valid ? '#fff8e8' : '#b63c1f'; g.lineWidth = (3 + drag.pull * 0.6) * view.s;
+          for (const dy of [-16, 16]) { g.beginPath(); g.moveTo(sx(pl.x + 14), sy(pl.y + dy)); g.lineTo(sx(bx), sy(by)); g.stroke(); }
+          if (drag.valid) aimPreview(who, drag.aim, drag.pull);
+          drawBall(bx, by);
+          g.font = `700 ${Math.max(15, 24 * view.s)}px Masal, system-ui`; g.textAlign = 'left'; g.textBaseline = 'middle';
+          const text = drag.valid ? t('aimLabel', { deg: R.ANGLES[drag.aim - 1], p: drag.pull }) : t('wrongWay');
+          const tx = sx(pl.x + 60), ty = sy(pl.y - 80), w = g.measureText(text).width + 22;
+          g.fillStyle = drag.valid ? '#123236' : '#b63c1f'; g.beginPath(); g.roundRect(tx, ty - 18, w, 36, 12); g.fill();
+          g.fillStyle = '#fff8e8'; g.fillText(text, tx + 11, ty);
+        } else {
+          const a = R.ANGLES[S.aim - 1] * Math.PI / 180;
+          g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.setLineDash([6, 6]);
+          g.beginPath(); g.arc(sx(pl.x), sy(pl.y), (R.BALL.radius + 16) * view.s, 0, 7); g.stroke();
+          g.beginPath(); g.moveTo(sx(pl.x), sy(pl.y)); g.lineTo(sx(pl.x + Math.cos(a) * 92), sy(pl.y - Math.sin(a) * 92)); g.stroke(); g.setLineDash([]);
+          if (demoOn()) drawDemo(who);
+          drawBall(pl.x, pl.y);
+        }
       }
     } else {
-      // Takım sahada bekler: sırayla dört oyuncu.
-      const list = st.p && Array.isArray(st.p) ? st.p : S.task.rows.map((r) => r.p);
-      list.forEach((id, i) => drawPlayer(id, 170 + i * 190, S.done ? 'happy' : 'ready', 0.82));
+      drawTeam(R.IDS);
     }
     drawHoop(true);
   }
 
-  // Bekleyen sahada küçük bir canlılık: nefes alma. Hareket azaltma açıksa durur.
+  // Bekleyen sahada canlılık: seyirci, nefes, örnek gösterimi. Hareket azaltma açıksa durur.
   let lastIdle = 0;
-  const idle = (now) => {
+  const idle = (ts) => {
     requestAnimationFrame(idle);
-    if (paused || flight || drag || reduced.matches || params.has('fast') || now - lastIdle < 120) return;
-    lastIdle = now; breath = Math.sin(now / 480); draw();
+    if (paused || flight || quick()) return;
+    if (ts - lastIdle < (drag || demoOn() ? 33 : 130)) return;
+    lastIdle = ts; now = ts; draw();
   };
   requestAnimationFrame(idle);
 
-  // ---- atış uçuşu
+  // ---- atış uçuşu: uçuş → file → yere sekme → takım tepkisi → pano
   function startFlight() {
     const shot = K.S.lastShot;
     shownSeq = shot.seq;
-    const sim = R.simulate(shot.p, shot.pull, shot.wobble);
+    const sim = R.simulate(shot.p, shot.aim, shot.pull, shot.dev);
     sounds.release();
-    if (reduced.matches || params.has('fast')) { if (sim.made) sounds.net(); return; }
-    const net = sim.events.find((e) => e[1] === 'net');
-    const f = flight = { p: shot.p, path: sim.path, events: sim.events.slice(), i: 0, netAt: net ? net[0] : null, done: false, t0: null };
-    const end = Math.min(sim.path.length - 1, net ? net[0] + 45 : 130);
-    const tick = (now) => {
+    if (quick()) { if (sim.made) sounds.net(); return false; }
+    const net = sim.events.find((e) => e[1] === 'net'), floor = sim.events.find((e) => e[1] === 'floor' && (!net || e[0] > net[0]));
+    const end = Math.min(sim.path.length - 1, floor ? floor[0] + 10 : 170);
+    const f = flight = { p: shot.p, match: !!shot.match, made: sim.made, path: sim.path, events: sim.events.slice(), i: 0, react: 0, t0: null };
+    const tick = (ts) => {
       if (flight !== f) return;
       if (paused) { f.t0 = null; return requestAnimationFrame(tick); }
-      f.t0 ??= now - f.i * 1000 / 60;
-      f.i = Math.floor((now - f.t0) * 60 / 1000);
+      now = ts;
+      f.t0 ??= ts - f.i * 1000 / 60;
+      f.i = Math.floor((ts - f.t0) * 60 / 1000);
       while (f.events.length && f.events[0][0] <= f.i) { const [, kind] = f.events.shift(); sounds[kind](); if (kind === 'net') netSway = 1; }
-      netSway = Math.max(0, netSway - 0.02);
+      netSway = Math.max(0, netSway - 0.016);
+      if (f.i >= end && !f.react) { f.react = ts; sounds[f.made ? 'cheer' : 'aww'](); }
       draw();
-      if (f.i < end) requestAnimationFrame(tick);
-      else { flight = null; netSway = 0; render(); }
+      if (!f.react || ts - f.react < 800) requestAnimationFrame(tick);
+      else { flight = null; netSway = 0; render(); announce(); }
     };
     requestAnimationFrame(tick);
+    return true;
   }
+  const announce = () => { const tone_ = K.S.feedback?.tone; if (tone_ === 'warn') sounds.warn(); else if (tone_ === 'ok') sounds.ok(); };
 
-  // ---- dokunarak çek-bırak
-  const aiming = () => { const S = K.S, st = R.step(S); return !S.done && !paused && !flight && S.sub === 'aim' && (st.k === 'shoot' || st.k === 'last'); };
-  const pullOf = (d) => Math.max(1, Math.min(R.PULLS, 1 + Math.round((d - 24) / 18)));
+  // ---- dokunarak çek-bırak: açı ve güç birlikte; yalnız geri-aşağı çekiş atar
+  const aiming = () => SHOOTING() && !paused && !flight && K.S.sub === 'aim';
+  function dragTo(x, y) {
+    const dx = x - drag.x, dy = y - drag.y, d = Math.hypot(dx, dy);
+    drag.far = d;
+    drag.pull = Math.max(1, Math.min(R.PULLS, 1 + Math.round((d - 24) / 18)));
+    drag.valid = dx <= 6 && dy >= -6 && d >= 24;
+    const deg = Math.atan2(Math.max(0, dy), Math.max(0, -dx)) * 180 / Math.PI;
+    drag.aim = R.ANGLES.reduce((m, v, i) => (Math.abs(v - deg) < Math.abs(R.ANGLES[m - 1] - deg) ? i + 1 : m), 1);
+    const reach = Math.min(1, 110 / (d / view.s || 1));
+    drag.bx = dx / view.s * reach; drag.by = dy / view.s * reach;
+  }
   canvas.addEventListener('pointerdown', (e) => {
-    if (!aiming() || drag) return;
+    demoOff = true;
+    if (!aiming() || drag) { draw(); return; }
     const b = canvas.getBoundingClientRect(), pl = P[shooter()];
     const x = e.clientX - b.left, y = e.clientY - b.top;
     if (Math.hypot(x - sx(pl.x), y - sy(pl.y)) > Math.max(90, 150 * view.s)) return;
-    drag = { id: e.pointerId, x, y, pull: 1, far: 0 };
+    drag = { id: e.pointerId, x, y, pull: 1, far: 0, bx: 0, by: 0, aim: K.S.aim, valid: false };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* bazı gömülü tarayıcılar */ }
     e.preventDefault(); draw();
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const b = canvas.getBoundingClientRect();
-    drag.far = Math.hypot(e.clientX - b.left - drag.x, e.clientY - b.top - drag.y);
-    drag.pull = pullOf(drag.far);
-    controls.querySelectorAll('.notch').forEach((n, i) => n.classList.toggle('live', i + 1 === drag.pull));
+    dragTo(e.clientX - b.left, e.clientY - b.top);
+    controls.querySelectorAll('.notch').forEach((n) => n.classList.toggle('live', drag.valid && Number(n.dataset.pull) === drag.pull));
+    controls.querySelectorAll('.angle').forEach((n) => n.classList.toggle('live', drag.valid && Number(n.dataset.aim) === drag.aim));
     draw();
   });
   const endDrag = (shoot) => (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    controls.querySelectorAll('.notch').forEach((n) => n.classList.remove('live'));
-    if (shoot && d.far >= 24 && aiming()) api.step(`pull-${d.pull}`); else draw();
+    controls.querySelectorAll('.live').forEach((n) => n.classList.remove('live'));
+    if (shoot && d.valid && aiming()) {
+      if (d.aim !== K.S.aim) api.step(`aim-${d.aim}`);
+      api.step(`pull-${d.pull}`);
+    } else draw();
   };
   canvas.addEventListener('pointerup', endDrag(true));
   canvas.addEventListener('pointercancel', endDrag(false));
@@ -221,8 +368,8 @@
     return b;
   }
   function face(parent, id) {
-    const f = el(parent, 'span', '', 'face');
-    f.style.backgroundImage = `url(assets/art/${id}-face.webp)`; f.style.backgroundSize = 'cover';
+    const f = el(parent, 'span', '', `face${P[id] ? '' : ` soil ${id}`}`);
+    if (P[id]) { f.style.backgroundImage = `url(assets/art/${id}-face.webp)`; f.style.backgroundSize = 'cover'; }
     return f;
   }
   const cells = (parent, shots, pending = 0, css = '') => {
@@ -233,17 +380,44 @@
     return box;
   };
   function card(title, css = '') { const c = el(board, 'div', '', `card ${css}`); if (title) el(c, 'h2', title); return c; }
+  function who(parent, id) { const line = el(parent, 'div', '', 'line'); face(line, id); el(line, 'span', nameOf(id), 'who'); return line; }
   function ledger(rows, pendingFor, pending, title = t('ledger')) {
     const c = card(title);
     for (const r of rows) {
-      const line = el(c, 'div', '', 'line'); face(line, r.p); el(line, 'span', P[r.p].name, 'who');
-      cells(line, r.shots, r.p === pendingFor ? pending : 0, r.shots.length > 12 ? 'small' : '');
+      const line = who(c, r.p);
+      // atıştan önce bilinen eski kayıt ayrı çerçevede durur; yeni atışlar yanına eklenir
+      if (r.old) { const o = el(line, 'span', '', 'oldbook'); o.title = t('oldBook'); cells(o, r.shots.slice(0, r.old)); cells(line, r.shots.slice(r.old), r.p === pendingFor ? pending : 0); }
+      else cells(line, r.shots, r.p === pendingFor ? pending : 0, r.shots.length > 12 ? 'small' : '');
     }
     return c;
   }
-  function columns(parent, values, st, interactive) {
-    const S = K.S, wrap = el(parent, 'div', '', 'columns');
-    values.forEach((halves, i) => {
+  /** Top kulesi: her sayfa aynı kaydın bir kopyası; isabet turuncu top, ıska boş halka. */
+  function tower(parent, p, copies, buttons) {
+    const r = R.row(K.S, p), box = el(parent, 'div', '', 'towerbox');
+    const stack = el(box, 'div', '', 'tower');
+    stack.setAttribute('aria-label', t('towerLabel', { name: nameOf(p), c: copies }));
+    // Bütün toplar tek ızgarada: eşit atış sayısı her zaman eşit boy demektir. Sayfalar çift/tek renk halkasıyla ayrılır.
+    const sheet = el(stack, 'div', '', 'sheet');
+    for (let i = 0; i < copies; i++) for (const v of r.shots) el(sheet, 'span', '', `cell ${v ? 'h' : 'm'}${i % 2 ? ' alt' : ''}${i === copies - 1 && i > 0 ? ' fresh' : ''}`);
+    who(box, p);
+    if (buttons) {
+      const pm = el(box, 'div', '', 'pm');
+      btn(pm, `unpage-${p}`, '−', '', t('unpage', { name: nameOf(p) })); btn(pm, `page-${p}`, '+', '', t('page', { name: nameOf(p) }));
+    }
+    return box;
+  }
+  function towers(parent, ids, copies, buttons) {
+    const box = el(parent, 'div', '', 'towers');
+    const most = Math.max(...ids.map((p) => R.row(K.S, p).shots.length * copies[p]));
+    if (most > 30) box.classList.add('dense');
+    for (const p of ids) tower(box, p, copies[p], buttons);
+    return box;
+  }
+  function columns(parent, p, interactive) {
+    const S = K.S, box = el(parent, 'div', '', `set${interactive ? ' active' : ''}`);
+    who(box, p);
+    const wrap = el(box, 'div', '', 'columns');
+    S.cols[p].forEach((halves, i) => {
       const w = el(wrap, 'div', '', 'colwrap');
       let col;
       if (interactive) {
@@ -255,66 +429,280 @@
       if (halves % 2) el(col, 'span', '', 'halfball');
       el(w, 'span', t('series', { n: i + 1 }));
     });
-    return wrap;
   }
+  const columnSets = (parent, active) => {
+    const sets = el(parent, 'div', '', 'sets');
+    for (const r of K.S.task.rows) columns(sets, r.p, r.p === active);
+  };
   function keypad(parent) {
     const pad = el(parent, 'div', '', 'pad');
     for (const k of [1, 2, 3, 4, 5, 6, 7, 8, 9]) btn(pad, `key-${k}`, String(k));
     btn(pad, 'key-comma', ',', '', t('comma')); btn(pad, 'key-0', '0'); btn(pad, 'key-del', '⌫', '', t('del'));
     btn(pad, 'check', t('check'), 'wide');
   }
-  function entry(parent, f, single) {
+  function entry(parent, f) {
     const S = K.S, v = S.values[f] || '';
-    const on = single || S.focus === f;
+    const on = S.focus === f;
     const b = btn(parent, `focus-${f}`, v || '…', `entry${on ? ' on' : ''}`, t('entry'));
-    if (on && !single) { b.disabled = false; b.setAttribute('aria-current', 'true'); }
+    if (on) { b.disabled = false; b.setAttribute('aria-current', 'true'); }
     if (S.fieldOk[f]) { b.textContent = `${v} ✔`; b.disabled = true; }
-    else if (single) { b.disabled = false; }
     return b;
-  }
-  function meanTable(parent, st) {
-    const S = K.S;
-    for (const f of st.fields) {
-      const r = R.row(S, f), line = el(parent, 'div', '', 'line');
-      face(line, f); el(line, 'span', P[f].name, 'who');
-      el(line, 'span', t('seriesList', { list: r.series.join(' + ') }));
-      el(line, 'span', t('perSeries'));
-      entry(line, f);
-    }
   }
   function lastTable(parent, st) {
     const S = K.S, table = el(parent, 'table'), head = el(table, 'tr');
     for (const h of [t('th.player'), t('th.book'), t('th.shots'), t('th.hits')]) el(head, 'th', h);
-    const th = el(head, 'th');
-    const building = st.k === 'table' && st.mode === 'base';
-    if (building) { el(th, 'div', t('th.base')); entry(th, 'base'); el(th, 'div', t('th.hitsAt')); }
-    else el(th, 'span', t('th.of', { n: S.task.base }));
+    const building = st?.k === 'table';
+    let th = null;
+    if (building || S.task.filled) {
+      th = el(head, 'th');
+      if (building) { el(th, 'div', t('th.base')); entry(th, 'base'); el(th, 'div', t('th.hitsAt')); }
+      else el(th, 'span', t('th.of', { n: S.task.base }));
+    }
     for (const r of S.task.rows) {
       const tr = el(table, 'tr');
       const name = el(tr, 'td');
-      if (st.k === 'audit') btn(name, `row-${r.p}`, P[r.p].name);
-      else name.textContent = P[r.p].name;
+      if (st?.k === 'audit') { const b = btn(name, `row-${r.p}`, '', 'rowbtn'); face(b, r.p); b.append(nameOf(r.p)); }
+      else who(name, r.p);
       cells(el(tr, 'td'), r.shots, 0, 'small');
       el(tr, 'td', String(r.shots.length)); el(tr, 'td', String(R.hits(r)));
+      if (!th) continue;
       const td = el(tr, 'td');
       // Öğrencinin kurmadığı bir dönüşüm hiçbir zaman kendiliğinden yazılmaz.
-      if (st.k === 'table' && st.fields.includes(r.p)) entry(td, r.p);
-      else td.textContent = S.task.filled ? String(S.task.filled[r.p]) : '—';
+      if (building) entry(td, r.p);
+      else td.textContent = String(S.task.filled[r.p]);
     }
   }
 
+  // ---- sürükle-bırak (kart ya da oyuncu → hedef); dokunmak da aynı işi yapar
+  let lift = null, swallow = false;
+  function draggable(b, target) { b.classList.add('drag'); b.dataset.target = target; }
+  addEventListener('pointerdown', (e) => {
+    swallow = false;
+    const b = e.target.closest?.('.drag[data-ga-action]');
+    if (b && !b.disabled) lift = { b, id: b.dataset.gaAction, target: b.dataset.target, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
+  }, true);
+  addEventListener('pointermove', (e) => {
+    if (!lift || e.pointerId !== lift.pid) return;
+    if (!lift.ghost) {
+      if (Math.hypot(e.clientX - lift.x, e.clientY - lift.y) < 14) return;
+      const r = lift.b.getBoundingClientRect();
+      lift.ghost = lift.b.cloneNode(true);
+      lift.ghost.removeAttribute('data-ga-action'); lift.ghost.classList.add('ghost'); lift.ghost.style.width = `${r.width}px`;
+      document.body.append(lift.ghost);
+      $(lift.target)?.classList.add('ready');
+    }
+    lift.ghost.style.left = `${e.clientX}px`; lift.ghost.style.top = `${e.clientY}px`;
+  });
+  const release = (dropIt) => (e) => {
+    if (!lift || e.pointerId !== lift.pid) return;
+    const l = lift; lift = null;
+    if (!l.ghost) return; // yalnız dokunuş: tıklama işini yapar
+    l.ghost.remove(); swallow = true;
+    const zone = $(l.target);
+    zone?.classList.remove('ready');
+    if (!dropIt || !zone) return;
+    const r = zone.getBoundingClientRect(), m = 24;
+    if (e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m) api.step(l.id);
+  };
+  addEventListener('pointerup', release(true));
+  addEventListener('pointercancel', release(false));
+
+  // Seri sütunlarında ve torbada sürükleme.
+  let carry = null;
+  board.addEventListener('pointerdown', (e) => {
+    const col = e.target.closest('[data-col]');
+    if (col && K.S.held === null) carry = { from: col.dataset.col, x: e.clientX, y: e.clientY };
+    else if (e.target.closest('.bag')) carry = { bag: true, x: e.clientX, y: e.clientY };
+  });
+  addEventListener('pointerup', (e) => {
+    if (!carry) return;
+    const c = carry; carry = null;
+    if (Math.hypot(e.clientX - c.x, e.clientY - c.y) < 30) return;
+    if (c.bag) { swallow = true; api.step('draw'); return; }
+    const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-col]');
+    if (to && to.dataset.col !== c.from && api.step(`take-${c.from}`)) api.step(`put-${to.dataset.col}`);
+  });
+
   function goalText() {
-    const S = K.S, st = R.step(S), name = P[st.p]?.name || P[S.chosen]?.name || '';
+    const S = K.S, st = step(), name = nameOf(st.p) || nameOf(S.chosen) || '';
+    if (flight) return t('goal.flight');
     if (S.done) return t(S.mastery[R.LEVELS.at(-1).id] ? 'goal.mastered' : 'goal.done');
+    if (S.waitGo) return t('goal.go');
     if (st.k === 'shoot') return t(S.sub === 'aim' ? (st.record === 'each' ? 'goal.aim' : 'goal.aimSeries') : S.sub === 'mark' ? 'goal.mark' : 'goal.tally', { name, n: st.n, i: S.shotsDone + 1 });
-    if (st.k === 'compare') return t(st.mean ? 'goal.compareMean' : st.scaled ? 'goal.compareScaled' : 'goal.compare', { n: S.common || '' });
-    if (st.k === 'table') return t(`goal.table.${st.mode}`);
-    if (st.k === 'last') return t('goal.last', { name });
-    return t(`goal.${st.k}`, { name });
+    if (S.task.kind === 'field') return t(st.k === 'pages' ? 'goal.field.pages' : st.k === 'compare' ? 'goal.field.compare' : 'goal.field.limit');
+    if (st.k === 'compare') return t(st.mean ? 'goal.compareMean' : st.scaled ? 'goal.compareScaled' : 'goal.compare');
+    if (st.k === 'table') return t('goal.table.base');
+    if (st.k === 'pages') return t(st.target ? 'goal.rebuild' : 'goal.pages', { name: nameOf(st.p[0]), N: st.target });
+    if (st.k === 'line') return t('goal.line');
+    return t(`goal.${st.k}`, { name, n: S.task.best ? R.row(S, S.task.best)?.shots.length : 0 });
+  }
+
+  function powerStrip() {
+    const S = K.S, first = S.li === 0 && S.ti === 0 && !S.shotSeq;
+    const angles = el(controls, 'div', '', 'group angles');
+    el(angles, 'span', t('angleLabel'), 'label');
+    for (let k = 1; k <= R.ANGLES.length; k++) {
+      const b = k === S.aim ? el(angles, 'button', '', 'angle on') : btn(angles, `aim-${k}`, '', 'angle', t('angle', { deg: R.ANGLES[k - 1] }));
+      if (k === S.aim) { b.type = 'button'; b.disabled = true; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', t('angle', { deg: R.ANGLES[k - 1] })); }
+      b.dataset.aim = k;
+      const arrow = el(b, 'i', '➜'); arrow.style.transform = `rotate(${-R.ANGLES[k - 1]}deg)`;
+    }
+    const power = el(controls, 'div', '', 'group');
+    const label = el(power, 'span', t('powerLabel'), 'label');
+    // ilk ekranda tek yönlendirme işareti: güç düğmelerinin yanında
+    if (first) { label.textContent = t('firstPull'); label.dataset.gaPrompt = 'pull'; label.dataset.gaLabelFor = 'pull-6'; }
+    for (let k = 1; k <= R.PULLS; k++) {
+      const b = btn(power, `pull-${k}`, '', 'notch', t('pull', { n: k }));
+      b.dataset.pull = k;
+      const bar = el(b, 'i'); bar.style.height = `${6 + k * 2.5}px`; el(b, 'span', String(k));
+    }
+  }
+  function answerCard(parent, id, head, body, target = 'spiker') {
+    const b = btn(parent, id, '', 'evidence');
+    el(b, 'strong', head); el(b, 'span', body);
+    draggable(b, target);
+    return b;
+  }
+  function spiker(parent, mood, claim) {
+    const s = el(parent, 'div', '', 'spikerbox'); s.id = 'spiker';
+    el(s, 'div', '', `spiker ${mood}`);
+    el(s, 'p', claim, 'claim');
+    return s;
+  }
+  const lineButton = (parent, id, p) => { const b = btn(parent, id, '', 'big token'); face(b, p); b.append(nameOf(p)); draggable(b, 'drop'); return b; };
+
+  function renderBoard(S, st) {
+    const rows = S.task.rows;
+    if (S.done) {
+      const c = card(t('end.title'));
+      el(c, 'p', t(S.mastery[R.LEVELS.at(-1).id] ? 'end.mastered' : 'end.retry'), 'note');
+      const again = el(c, 'button', t('end.again'), 'big'); again.type = 'button';
+      again.onclick = () => openLevel(R.LEVELS.length - 1);
+      return;
+    }
+    if (S.waitGo) btn(controls, 'go', t('go'), 'big go');
+    if (st.k === 'shoot') {
+      board.classList.add('corner');
+      if (st.record === 'count') {
+        const c = card(t('seriesNow', { name: nameOf(st.p) }));
+        const r = R.row(S, st.p);
+        // Eski seri atıştan önce ekrandadır; yeni seri sayılırken toplam yazılmaz.
+        el(c, 'div', t('oldSeries', { v: r.series[0] }), 'note');
+        const old = el(c, 'div', '', 'line'); cells(old, Array.from({ length: 5 }, (_, i) => (i < r.series[0] ? 1 : 0)));
+        el(c, 'div', t('seriesShots', { a: S.shotsDone, b: st.n }), 'note');
+      } else ledger(rows.filter((r) => r.shots.length || r.p === st.p), st.p, st.n - S.shotsDone);
+      if (!S.waitGo) {
+        if (S.sub === 'aim') powerStrip();
+        else if (S.sub === 'mark') {
+          const a = btn(controls, 'mark-hit', t('markHit'), 'big hit'), b = btn(controls, 'mark-miss', t('markMiss'), 'big miss');
+          a.dataset.seq = b.dataset.seq = String(S.shotSeq);
+        } else { el(controls, 'span', t('tallyLabel'), 'label'); for (let k = 0; k <= st.n; k++) btn(controls, `count-${k}`, String(k), 'num'); }
+      } else if (S.task.kind === 'record') { /* kayıt defterde */ }
+    } else if (st.k === 'count') {
+      ledger(rows);
+      if (!S.waitGo) { el(controls, 'span', t('countLabel'), 'label'); for (let k = 0; k <= R.row(S, st.p).shots.length; k++) btn(controls, `count-${k}`, String(k), 'num'); }
+    } else if (st.k === 'compare') {
+      if (st.mean) { const c = card(t('meansTitle')); columnSets(c, null); }
+      else if (st.scaled) { const c = card(t('towerTitle')); towers(c, st.p, S.copies, false); }
+      else ledger(st.p.map((p) => R.row(S, p)));
+      if (!S.waitGo) { for (const p of st.p) lineButton(controls, `pick-${p}`, p); btn(controls, 'pick-tie', t('tie'), 'big'); }
+    } else if (st.k === 'pages') {
+      const c = card(t(st.target ? 'rebuildTitle' : 'pagesTitle', { N: st.target, name: nameOf(st.p[0]) }));
+      const box = towers(c, st.p, S.copies, !S.waitGo);
+      if (st.target) {
+        // hedef kule: ortak atış sayısı kadar boş yuva
+        const goal = el(box, 'div', '', 'towerbox'), stack = el(goal, 'div', '', 'tower target'), sheet = el(stack, 'div', '', 'sheet');
+        for (let i = 0; i < st.target; i++) el(sheet, 'span', '', 'cell');
+        el(goal, 'div', t('targetLabel', { N: st.target }), 'who wide');
+      }
+      el(c, 'p', t(S.task.kind === 'field' ? 'fieldNote' : 'pagesNote'), 'note');
+      if (!S.waitGo) btn(controls, 'check', t(st.target ? 'rebuildCheck' : S.task.kind === 'field' ? 'fieldCheck' : 'pagesCheck'), 'big');
+    } else if (st.k === 'level') {
+      const c = card(t('levelTitle', { name: nameOf(st.p) }));
+      columnSets(c, st.p);
+      el(c, 'p', t(S.held === null ? 'levelTake' : 'levelPut'), 'note');
+      const u = btn(controls, 'unit', t(S.unit === 1 ? 'unitHalf' : 'unitFull'), 'big');
+      u.setAttribute('aria-pressed', String(S.unit === 1));
+      btn(controls, 'check', t('levelCheck'), 'big');
+    } else if (st.k === 'mean') {
+      const c = card(t('meanTitle', { name: nameOf(st.p) })), w = el(c, 'div', '', 'work'), left = el(w, 'div');
+      columns(left, st.p, false);
+      el(left, 'p', t('meanNote', { list: R.row(S, st.p).series.join(' + ') }), 'note');
+      const line = el(left, 'div', '', 'line'); el(line, 'span', t('meanLabel'));
+      const b = el(line, 'span', S.values.mean || '…', 'entry on'); b.setAttribute('role', 'status');
+      if (!S.waitGo) keypad(w);
+    } else if (st.k === 'table' || st.k === 'audit') {
+      const c = card(t(st.k === 'audit' ? 'auditTitle' : 'matchTitle')), w = el(c, 'div', '', 'work');
+      lastTable(el(w, 'div'), st);
+      if (st.k === 'table') keypad(w);
+    } else if (st.k === 'line') {
+      const c = card(t('matchTitle'));
+      lastTable(el(c, 'div'), st);
+      for (const r of rows) lineButton(controls, `line-${r.p}`, r.p);
+    } else if (st.k === 'proof') {
+      const r = R.row(S, S.chosen), c = card(t('proofTitle', { name: nameOf(S.chosen) })), w = el(c, 'div', '', 'work');
+      spiker(w, 'think', t('ask'));
+      const list = el(w, 'div', '', 'hand');
+      const scaled = S.task.filled[S.chosen], last = r.shots[r.shots.length - 1];
+      for (const k of S.task.proofs) {
+        answerCard(list, `proof-${k}`, t(`proof.${k}.head`), t(`proof.${k}.body`, { name: nameOf(S.chosen), h: R.hits(r), n: r.shots.length, v: scaled, N: S.task.base, last: t(last ? 'mark.hit' : 'mark.miss') }));
+      }
+    } else if (st.k === 'limit') {
+      const best = R.row(S, S.task.best), c = card(t(S.task.kind === 'field' ? 'fieldLimitTitle' : 'limitTitle', { name: nameOf(S.task.best) })), w = el(c, 'div', '', 'work');
+      spiker(w, 'think', t('askLimit'));
+      const list = el(w, 'div', '', 'hand');
+      for (const k of S.task.limits) answerCard(list, `limit-${k}`, t(`limit.${k}.head`), t(`limit.${k}.body`, { n: best.shots.length }));
+    } else if (st.k === 'draw') {
+      const r = R.row(S, S.chosen), c = card(t('bagTitle', { name: nameOf(S.chosen) }));
+      const bag = btn(c, 'draw', '', 'bag', t('drawLabel'));
+      const balls = el(bag, 'span', '', 'balls');
+      for (const v of r.shots) el(balls, 'span', '', `cell ${v ? 'h' : 'm'}`);
+      el(bag, 'strong', t('drawLabel'));
+      el(c, 'p', t('bagNote', { h: R.hits(r), x: r.shots.length - R.hits(r) }), 'note');
+    } else if (st.k === 'say') {
+      const m = S.match, c = card(t('spikerName'));
+      const again = el(c, 'div', '', 'again');
+      el(again, 'span', t('againTitle'), 'who wide');
+      const strip_ = el(again, 'span', '', 'cells');
+      const fresh = sayShown !== m.ball + 1 + S.shotSeq * 100 && !quick();
+      sayShown = m.ball + 1 + S.shotSeq * 100;
+      m.again.forEach((v, i) => { const e = el(strip_, 'span', '', `cell ${v ? 'h' : 'm'}${fresh ? ' pop' : ''}`); if (fresh) e.style.animationDelay = `${i * 90}ms`; });
+      el(again, 'strong', t('againSum', { a: m.again.reduce((x, y) => x + y, 0) }), fresh ? 'late' : '');
+      const w = el(c, 'div', '', 'work');
+      spiker(w, m.made ? 'shout' : 'think', t(m.made ? 'claim.in' : 'claim.out', { name: nameOf(m.p) }));
+      if (!S.waitGo) {
+        const list = el(w, 'div', '', 'hand'), r = R.row(S, m.p);
+        const side = m.made ? 'in' : 'out';
+        for (const k of S.task.says) answerCard(list, `say-${k}`, t(`say.${k}.${side}.head`), t(`say.${k}.${side}.body`, { h: R.hits(r), n: r.shots.length }));
+      }
+    }
+  }
+
+  /** Pano yeri: atış sahnesinde sol üst; kart sahnelerinde sağa yaslanır, koç kutusunun altında. */
+  function place() {
+    const top = coach.offsetHeight + 12;
+    board.style.top = `${top}px`;
+    // kaçtı/girdi sahnesinde kart potayı örtmez: sağ kenarı potanın solunda kalır
+    const k = step().k, besideHoop = !K.S.done && (k === 'draw' || k === 'say');
+    board.style.right = besideHoop ? `${Math.max(8, world.clientWidth - sx(960))}px` : '';
+    board.style.maxHeight = `${Math.max(120, world.clientHeight - top - (world.clientHeight < 560 ? 76 : 92))}px`;
+    const showLine = [...controls.querySelectorAll('.token')].length > 0;
+    drop.hidden = !showLine;
+    if (showLine) { drop.style.left = `${Math.max(4, sx(150))}px`; drop.style.top = `${view.floor - 56}px`; drop.style.width = `${Math.max(180, 260 * view.s)}px`; }
   }
 
   function render() {
-    const S = K.S, st = R.step(S);
+    const S = K.S, st = step();
+    const fb = $('feedback'), f = S.feedback;
+    if (flight) {
+      // sonuç uçuş bitene kadar gizli; güç düğmeleri kilitli
+      $('goal').textContent = goalText(); fb.textContent = '';
+      controls.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      board.classList.toggle('away', flight.match);
+      drop.hidden = true;
+      place(); draw();
+      return;
+    }
     legal = legalSet();
     const scroll = board.scrollTop;
     board.textContent = ''; controls.textContent = ''; board.className = '';
@@ -323,144 +711,23 @@
     $('progress').textContent = t('progress', { a: Math.min(S.ti + 1, R.level(S).count), b: R.level(S).count });
     $('progress').dataset.gaValue = String(S.served);
     $('goal').textContent = goalText();
-    const fb = $('feedback'), f = S.feedback;
     fb.textContent = f ? t(f.key, f.vars) + (f.vars?.again ? ` ${t('again')}` : '') : '';
     fb.dataset.tone = f?.tone || 'info';
-    const rows = S.task.rows;
-
-    if (S.done) {
-      const c = card(t('end.title'));
-      el(c, 'p', t(S.mastery[R.LEVELS.at(-1).id] ? 'end.mastered' : 'end.retry'), 'note');
-      const again = el(c, 'button', t('end.again'), 'big'); again.type = 'button';
-      again.onclick = () => openLevel(R.LEVELS.length - 1);
-    } else if (st.k === 'shoot') {
-      if (st.record === 'count') {
-        const c = card(t('seriesNow', { name: P[st.p].name })); board.classList.add('corner');
-        // Seri sayılırken toplam yazılmaz: çocuk izlediği atışları kendisi sayar.
-        el(c, 'div', t('seriesShots', { a: S.shotsDone, b: st.n }), 'note');
-      } else {
-        const list = rows.filter((r) => r.shots.length || r.p === st.p);
-        ledger(list, st.p, st.n - S.shotsDone);
-        board.classList.add('corner');
-      }
-      if (S.sub === 'aim') powerStrip();
-      else if (S.sub === 'mark') {
-        const a = btn(controls, 'mark-hit', t('markHit'), 'big hit pending'), b = btn(controls, 'mark-miss', t('markMiss'), 'big miss pending');
-        a.dataset.seq = b.dataset.seq = String(S.shotSeq);
-      } else { el(controls, 'span', t('tallyLabel'), 'label'); for (let k = 0; k <= st.n; k++) btn(controls, `count-${k}`, String(k), 'num'); }
-    } else if (st.k === 'count') {
-      ledger(rows);
-      el(controls, 'span', t('countLabel'), 'label');
-      for (let k = 0; k <= R.row(S, st.p).shots.length; k++) btn(controls, `count-${k}`, String(k), 'num');
-    } else if (st.k === 'compare') {
-      if (st.mean) {
-        const c = card(t('meansTitle'));
-        for (const p of st.p) { const r = R.row(S, p), line = el(c, 'div', '', 'line'); face(line, p); el(line, 'span', P[p].name, 'who'); el(line, 'span', t('meanLine', { list: r.series.join(' + '), total: r.series.reduce((a, b) => a + b, 0), c: r.series.length, m: fmt(R.meanOf(r)) })); }
-      } else if (st.scaled) {
-        const c = card(t('scaledTitle', { n: S.common }));
-        for (const p of st.p) {
-          const r = R.row(S, p), k = S.common / r.shots.length, line = el(c, 'div', '', 'line');
-          face(line, p); el(line, 'span', P[p].name, 'who');
-          el(line, 'span', t('scaledLine', { h: R.hits(r), n: r.shots.length, k, H: R.hits(r) * k, N: S.common }));
-        }
-      } else ledger(st.p.map((p) => R.row(S, p)));
-      for (const p of st.p) { const b = btn(controls, `pick-${p}`, '', 'big'); face(b, p); b.append(P[p].name); b.style.display = 'flex'; b.style.alignItems = 'center'; b.style.gap = '8px'; }
-      btn(controls, 'pick-tie', t('tie'), 'big');
-    } else if (st.k === 'pages') {
-      const c = card(t('pagesTitle')), box = el(c, 'div', '', 'pages');
-      for (const p of st.p) {
-        const r = R.row(S, p), k = S.copies[p], line = el(box, 'div', '', 'stack');
-        const who = el(line, 'div', '', 'line'); face(who, p); el(who, 'span', P[p].name, 'who');
-        const sheets = el(line, 'div', '', 'sheets');
-        for (let i = 0; i < k; i++) { const sh = el(sheets, 'div', '', 'sheet'); sh.setAttribute('aria-label', t('cells', { h: R.hits(r), n: r.shots.length })); for (const v of r.shots) el(sh, 'span', '', `cell ${v ? 'h' : 'm'}`); }
-        const s = el(line, 'div', '', 'sum'); el(s, 'div', t('sumShots', { n: r.shots.length * k })); el(s, 'div', t('sumHits', { n: R.hits(r) * k }));
-        const pm = el(line, 'div', '', 'pm');
-        btn(pm, `unpage-${p}`, '−', '', t('unpage', { name: P[p].name })); btn(pm, `page-${p}`, '+', '', t('page', { name: P[p].name }));
-      }
-      el(c, 'p', t('pagesNote'), 'note');
-      btn(controls, 'check', t('pagesCheck'), 'big');
-    } else if (st.k === 'level') {
-      const c = card(t('levelTitle', { name: P[st.p].name }));
-      columns(c, S.cols, st, true);
-      el(c, 'p', t(S.held === null ? 'levelTake' : 'levelPut'), 'note');
-      const u = btn(controls, 'unit', t(S.unit === 1 ? 'unitHalf' : 'unitFull'), 'big');
-      u.setAttribute('aria-pressed', String(S.unit === 1));
-      btn(controls, 'check', t('levelCheck'), 'big');
-    } else if (st.k === 'mean') {
-      const c = card(t('meanTitle', { name: P[st.p].name })), w = el(c, 'div', '', 'work'), left = el(w, 'div');
-      columns(left, S.cols || R.row(S, st.p).series.map((x) => x * 2), st, false);
-      el(left, 'p', t('meanNote', { list: R.row(S, st.p).series.join(' + ') }), 'note');
-      const line = el(left, 'div', '', 'line'); el(line, 'span', t('meanLabel'));
-      const b = el(line, 'span', S.values.mean || '…', 'entry on'); b.setAttribute('role', 'status');
-      keypad(w);
-    } else if (st.k === 'table' && st.mode === 'mean') {
-      const c = card(t('meansTitle')), w = el(c, 'div', '', 'work');
-      meanTable(el(w, 'div'), st); keypad(w);
-    } else if (st.k === 'table' || st.k === 'audit') {
-      const c = card(t(st.k === 'audit' || st.mode === 'fix' ? 'auditTitle' : 'matchTitle')), w = el(c, 'div', '', 'work');
-      lastTable(el(w, 'div'), st);
-      if (st.k === 'table') keypad(w);
-    } else if (st.k === 'line') {
-      const c = card(t('matchTitle'));
-      lastTable(el(c, 'div'), st);
-      for (const r of rows) {
-        const b = btn(controls, `line-${r.p}`, '', 'big'); face(b, r.p); b.append(P[r.p].name); b.style.display = 'flex'; b.style.alignItems = 'center'; b.style.gap = '8px';
-      }
-    } else if (st.k === 'proof') {
-      const c = card(t('proofTitle', { name: P[S.chosen].name }));
-      lastTable(el(c, 'div'), st);
-      const c2 = card('', ''), a = el(c2, 'div', '', 'answers'); a.style.width = 'min(330px, 30vw)'; c2.classList.add('proofs');
-      for (const k of S.task.proofs) btn(a, `proof-${k}`, t(`proof.${k}`));
-    } else if (st.k === 'last') {
-      ledger(rows, null, 0, t('matchTitle')); board.classList.add('corner');
-      powerStrip();
-    } else if (st.k === 'say') {
-      const m = S.match, c = card(t('spikerName'));
-      const w = el(c, 'div', '', 'work');
-      const sp = el(w, 'div', '', 'spiker'); sp.style.backgroundImage = `url(assets/art/spiker-${m.made ? 'shout' : 'think'}.webp)`;
-      const col = el(w, 'div', '', 'answers');
-      el(col, 'p', t(m.made ? 'claim.in' : 'claim.out', { name: P[m.p].name }), 'claim').style.maxWidth = 'none';
-      const line = el(col, 'div', '', 'line'); el(line, 'span', t('bookOf', { name: P[m.p].name }), 'who'); cells(line, R.row(S, m.p).shots, 0, 'small');
-      for (const k of S.task.says) btn(col, `say-${k}`, t(`say.${k}.${m.made ? 'in' : 'out'}`));
-    }
-
+    renderBoard(S, st);
     // Boş geçiş: süre yok, çocuk düşünebilir.
     if (legal.has('listen')) btn(controls, 'listen', t('think'), 'side');
     if (legal.has('hint')) { const b = btn(controls, 'hint', t('hint'), 'side'); b.title = t('hint'); if (legal.has('listen')) b.style.marginLeft = '0'; }
     board.scrollTop = scroll;
-    draw();
+    place(); draw();
   }
-
-  function powerStrip() {
-    const label = el(controls, 'span', t('powerLabel'), 'label');
-    // ilk ekranda tek yönlendirme işareti: güç düğmelerinin yanında
-    if (K.S.li === 0 && K.S.ti === 0 && !K.S.shotSeq) { label.textContent = t('firstPull'); label.dataset.gaPrompt = 'pull'; label.dataset.gaLabelFor = 'pull-6'; }
-    for (let k = 1; k <= R.PULLS; k++) {
-      const b = btn(controls, `pull-${k}`, '', 'notch', t('pull', { n: k }));
-      const bar = el(b, 'i'); bar.style.height = `${6 + k * 3}px`; el(b, 'span', String(k));
-    }
-  }
-
-  // Seri sütunlarında sürükleyerek de taşınır (dokunup bırakmaya ek).
-  let carry = null;
-  board.addEventListener('pointerdown', (e) => {
-    const col = e.target.closest('[data-col]');
-    if (col && K.S.held === null) carry = { from: col.dataset.col, x: e.clientX, y: e.clientY };
-  });
-  addEventListener('pointerup', (e) => {
-    if (!carry) return;
-    const c = carry; carry = null;
-    if (Math.hypot(e.clientX - c.x, e.clientY - c.y) < 30) return;
-    const to = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-col]');
-    if (to && to.dataset.col !== c.from && api.step(`take-${c.from}`)) api.step(`put-${to.dataset.col}`);
-  });
 
   document.addEventListener('click', (e) => {
+    if (swallow) { swallow = false; return; }
     const b = e.target.closest('[data-ga-action]');
-    if (b && !paused) api.step(b.dataset.gaAction);
+    if (b && !paused && !flight) api.step(b.dataset.gaAction);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.altKey || e.metaKey || e.ctrlKey || flight) return;
     const id = /^[0-9]$/.test(e.key) ? `key-${e.key}` : [',', '.'].includes(e.key) ? 'key-comma' : e.key === 'Backspace' ? 'key-del' : null;
     if (id && !paused && api.step(id)) e.preventDefault();
   });
@@ -491,21 +758,21 @@
   const schedule = () => { if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); };
   K.on((ev, a) => {
     if (ev === 'step') {
+      demoOff = true;
       relay();
       if (K.S.shotSeq && K.S.shotSeq !== shownSeq) startFlight();
       else if ((K.S.replay || 0) !== shownReplay) { sounds.warn(); startFlight(); } // yanlış kayıt: aynı atış yeniden gösterilir
       else if (a.id !== 'listen') {
-        const tone_ = K.S.feedback?.tone;
-        if (/^(take|put|page|unpage|unit)/.test(a.id)) sounds.move();
-        else if (!/^(key|focus)/.test(a.id)) sounds[tone_ === 'warn' ? 'warn' : tone_ === 'ok' ? 'ok' : 'move']();
+        if (/^(take|put|page|unpage|unit|aim)/.test(a.id)) sounds.move();
+        else if (!/^(key|focus)/.test(a.id)) announce();
       }
       persist();
-    } else { flight = null; drag = null; shownSeq = K.S.shotSeq || 0; }
+    } else { flight = null; drag = null; demoOff = false; shownSeq = K.S.shotSeq || 0; }
     shownReplay = K.S.replay || 0;
     document.querySelector('[data-ga-feedback]').dataset.gaConfirmed = ev === 'step' ? a.id : '';
     schedule();
   });
-  function restore(snap) { if (snap && snap.task && Array.isArray(snap.task.rows)) { api.restore({ ...snap, events: [] }); return true; } return false; }
+  function restore(snap) { if (snap && snap.task && Array.isArray(snap.task.rows) && snap.cols && !Array.isArray(snap.cols)) { api.restore({ ...snap, events: [] }); return true; } return false; }
   const levelIndex = (id) => R.LEVELS.findIndex((l) => l.id === id);
   bridge.on('init', (p) => { setMute(!!p.muted); if (p.savedSnapshot) restore(p.savedSnapshot); const i = levelIndex(p.startLevelId); if (i >= 0 && i !== K.S.li) openLevel(i); });
   bridge.on('start', (p) => { const i = levelIndex(p.levelId); if (i >= 0 && i !== K.S.li) openLevel(i); });

@@ -11,48 +11,61 @@ Durum: ilk dilim (L01–L04) yapıldı. L05–L22 yalnız plan; içerikleri yaz�
 
 ## Fikir
 
-Çocuk küçük bir okul takımının menajeridir. Dört oyuncu (Diken, Sırık, Kömür, Zıpır) parmakla geriye çekip bırakılan atışlarla oynatılır. Atışlar defterdeki veriye dönüşür; farklı sayıda atış karşılaştırılabilir hâle getirilir; maçın son atışını kimin yapacağı bu veriyle seçilir. Seçilen oyuncu kayıttaki oranıyla atar: kaçırabilir. Spiker "yanlış seçtin" der; çocuk, kararın atıştan önceki veriye göre verildiğini ve tek atışın onu kanıtlamadığını ya da çürütmediğini savunur. Girerse de "her zaman sokar" iddiası aynı biçimde sınanır.
+Çocuk küçük bir okul takımının menajeridir. Dört oyuncu (Diken, Sırık, Kömür, Zıpır) parmakla geri-aşağı çekip bırakılan atışlarla oynatılır. Atışlar defterdeki veriye dönüşür; farklı sayıda atış karşılaştırılabilir hâle getirilir; maçın son atışını kimin yapacağı bu veriyle seçilir. Seçilen oyuncunun defterinden torbaya giren toplardan biri çekilir ve atış ona göre olur: kaçabilir. Spiker "yanlış seçtin" der; çocuk, kararın atıştan önceki veriye göre verildiğini ve tek atışın onu kanıtlamadığını ya da çürütmediğini savunur. Girerse de "her zaman sokar" iddiası aynı biçimde sınanır.
 
 Döngü: at → kaydet → düzenle/eşitle → karşılaştır → karar ver ve savun → sahada sonucu gör → iddiayı yanıtla.
 
 ## Öğretim kuralları
 
-- Son atışta çekiş gücü sonucu belirlemez: sonuç, seçilen oyuncunun kayıttaki oranından (tohumlu) çekilir ve top ona uyan bir yol izler. Ekranda böyle yazar.
+- **Dürüstlük:** hiçbir atış sonucu ya da "eski kayıt" sonradan uydurulmaz. Eski kayıtlar görev kurulurken sabitlenir ve atıştan önce ekrandadır (kesik çerçeve); çocuğun atışı neyse o yazılır. L03'te ortalama her sonuçta tam ya da buçuk çıksın diye canlı seriden önce tek eski seri vardır.
+- **Atış beceridir:** açı (5 kademe) ve güç (9 kademe) birlikte; her oyuncunun el titremesi farklıdır (tohumlu sapma, nişanda yelpaze olarak görünür). Aynı açı ve güç hep aynı sonucu vermez. Yalnız geri-aşağı çekiş atar; düğmeyle atış aynı benzetimi ve aynı titremeyi kullanır.
+- **Sonuç sonda:** top havadayken kart, yazı, tik yok ve düğmeler kilitli; uçuş, file, yere sekme ve takım tepkisinden sonra pano güncellenir.
+- **Son atış:** seçilen oyuncunun defter daireleri torbaya girer; çocuk bir top çeker, oyuncu o sonuca göre atar. Ardından "aynı an 20 kez oynansaydı" (yerine koyarak 20 çekiliş) gösterilir: tek atış kanıt değildir.
+- **Az veri:** karardan sonra kayıt notu adımı; kısa kaydın yön gösterdiği ama kesinlik vermediği söyletilir (MAT.6.5.2).
 - Süre baskısı, can, puan serisi yok.
-- Yanlışta neden söylenir; seçmeli kararlarda yeni sayılarla yeniden kurulur, yanlış kayıt aynı atışı yeniden gösterir.
-- Yardımlı ya da hatalı görev bağımsız sayılmaz; bağımsız bölümde en çok 1 ipucu. Rastgele oynama ustalık vermez (test edildi).
+- Seçmeli adımda yanlışta neden söylenir ve görev yeni kayıtlarla yeniden kurulur; yanlış defter işareti aynı atışı yeniden gösterir.
+- Yardımlı ya da hatalı görev bağımsız sayılmaz; bağımsız bölümde en çok 1 ipucu, yeni bağlam görevinde hiç. Seçmeli adımları sallayan, her bölümde en çok yaklaşık %4 olasılıkla ustalık alır (test).
 - Dönüştürülmüş sayı, çocuk kendisi kurmadan hiçbir zaman gösterilmez (L04).
-- Sayfa çoğaltma "aynı düzende atsaydı" tahminidir; ekranda böyle yazar.
+- Sayfa ekleme "aynı düzende atsaydı" tahminidir; ekranda böyle yazar.
 
 ## Seviye planı (22 seviye)
 
 Görev = farklı karar/iş isteyen kurgu. Yalnız sayısı değişen üretimler (tohum varyantları) ayrı görev sayılmaz.
 
+Örtüşen seviyeler şöyle ayrıldı: **L02/L04** (L02 atış sayısını eşitlemeyi öğretir; L04 tabloyu kullanıp kişi seçer, kanıtı ve sınırını söyler). **L01/L07** (L01 isabet/ıska kaydı; L07 atış türü gibi kategorik veriyi sınıflar, atış sayımı yapmaz). **L08–L09/L16** (L08 ve L09 gösterimi kurar ve okur; L16 bir soru için hangi gösterimin uygun olduğunu seçtirir, yeniden kurdurmaz). **L19/L21** (L19 başkasının yorumunu hangi verinin desteklediğini gösterir; L21 yeni veri toplayıp karşı örnekle kabul ya da çürütür). **L17/L22** (L17 takım bağlamında tam rapor kurar; L22 yeni bağlamda yardımsız tek karar, rapor kartları yoktur).
+
 | Seviye | Ad | Evre | MAT.6.5 bileşeni | Sahada yapılan iş | Planlanan görev | Yapılan |
 |---|---|---|---|---|---:|---:|
 | L01 | Antrenman defteri | model | 5.1 ç | atışı kaydet; defterden say; eşit sayıdaki iki kaydı karşılaştır | 6 | 3 |
-| L02 | Eşit atış | guided | 5.1 d,e | atış at; sayfa çoğaltarak atış sayısını eşitle; dönüştürülmüş isabeti karşılaştır (oran; kesir becerisi ön koşul) | 8 | 3 |
-| L03 | Seri kuleleri | guided | 5.1 d | seri say; topları taşıyıp eşitle; ortalamayı yaz; farklı seri sayılı iki oyuncuyu karşılaştır | 9 | 3 |
-| L04 | Son saniye | independent | 5.1 e,f · 5.2 b | ortak atış tablosunu kur; yanlış satırı bul; oyuncu ve gerekçe seç; son atışı at; spikeri yanıtla | 8 | 2 |
-| L05 | Menajerin sorusu | model | 5.1 a,b | değişkenlik içeren araştırma sorusunu seç/kur; yanıtı sahada toplanacak veriye bağla | 6 | — |
-| L06 | Veri planı | guided | 5.1 c | kim, kaç atış, nereden, ne kaydedilecek; adil olmayan planı onar; deneyip gör | 6 | — |
-| L07 | Kayıt türleri | guided | 5.1 ç | kategorik (atış türü) ve kesikli nicel (seri sepeti) veriyi ayrı defterlere topla ve sırala | 7 | — |
-| L08 | Nokta duvarı | guided | 5.1 d | seri sonuçlarını nokta grafiğine yerleştir; grafikten seri sayısı ve sepet oku | 8 | — |
-| L09 | Kök-yaprak panosu | guided | 5.1 d | antrenman puanlarını kök ve yaprağa as; anahtar yaz; sıralı okuma | 7 | — |
+| L02 | Eşit atış | guided | 5.1 d,e | sayfaları top kulesine dökerek atış sayısını eşitle; daha iyi atanı çizgiye sürükle (kat düşünmesi ön koşul) | 8 | 3 |
+| L03 | Seri kuleleri | guided | 5.1 d | seri say; kuleleri eşit paylaştır; ortalamayı yaz; iki oyuncunun kulelerini yan yana karşılaştır | 9 | 3 |
+| L04 | Son saniye | independent | 5.1 e,f · 5.2 b | tabloyu kur ya da yanlış satırın kulesini yeniden kur; oyuncu, kanıt kartı, kayıt notu; torbadan çek; spikere cevap; yeni bağlam (fidan) | 8 | 3 |
+| L05 | Menajerin sorusu | model | 5.1 a,b | değişkenlik içeren araştırma sorusunu seç/kur | 6 | — |
+| L06 | Veri planı | guided | 5.1 c | kim, kaç atış, nereden, ne kaydedilecek; adil olmayan planı onar | 6 | — |
+| L07 | Atış türü defteri | guided | 5.1 ç | kategorik veriyi (atış türü) sınıfla, sıklık defteri kur | 7 | — |
+| L08 | Nokta duvarı | guided | 5.1 d | seri sonuçlarını nokta grafiğine yerleştir ve oku | 8 | — |
+| L09 | Kök-yaprak panosu | guided | 5.1 d | antrenman puanlarını kök ve yaprağa as; anahtar yaz | 7 | — |
 | L10 | Denge tahtası | guided | 5.1 d | ortalamayı denge noktası olarak bul; tam sayı olmayan ortalama | 7 | — |
-| L11 | Eksik seri | independent | 5.1 d,e | hedef ortalama için gereken seriyi bul ve sahada dene (ulaşılamaz olanı ayırt et) | 8 | — |
-| L12 | Ortadaki oyuncu | guided | 5.1 d | sırala, ortancayı bul (tek/çift sayıda veri) | 8 | — |
-| L13 | En sık skor | guided | 5.1 d | tepe değer; birden çok tepe değer; kategorik veride tepe değer | 7 | — |
-| L14 | İniş çıkış | guided | 5.1 d,e | açıklığı bul; aynı ortalamalı iki oyuncunun yayılışını karşılaştır | 8 | — |
-| L15 | Hangi özet? | partial | 5.1 d | amaca göre ortalama/ortanca/tepe değer/açıklık seç; aşırı değerin etkisini atışla gör | 8 | — |
-| L16 | Gösterim seçimi | partial | 5.1 d | aynı veri için nokta grafiği/kök-yaprak seç ve eksik grafiği tamamla | 7 | — |
-| L17 | Takım raporu | independent | 5.1 e,f | başkana rapor: grafik + özet + sonuç + sınırlılık kartlarından kur | 8 | — |
+| L12 | Ortadaki oyuncu | guided | 5.1 d | sırala, ortancayı bul (tek/çift sayıda veri) | 10 | — |
+| L13 | En sık skor | guided | 5.1 d | tepe değer; birden çok tepe değer; kategorik veride tepe değer | 9 | — |
+| L14 | İniş çıkış | guided | 5.1 d,e | açıklığı bul; aynı ortalamalı iki oyuncunun yayılışını karşılaştır | 10 | — |
+| L15 | Hangi özet? | partial | 5.1 d | amaca göre ortalama/ortanca/tepe değer/açıklık seç; aşırı değerin etkisini atışla gör | 10 | — |
+| L16 | Hangi gösterim? | partial | 5.1 d | soruya uygun gösterimi seç ve gerekçesini kartla göster | 7 | — |
+| L17 | Takım raporu | independent | 5.1 e,f | başkana rapor: grafik + özet + sonuç + sınırlılık kartları | 8 | — |
 | L18 | Yeniden planla | independent | 5.1 g | az veriyle verilen kararı değerlendir; yeni veri topla; kararı koru ya da değiştir | 7 | — |
-| L19 | Basın toplantısı | partial | 5.2 a | başkasının yorumunu veriye bağlayarak temellendir | 8 | — |
-| L20 | Yanıltan pano | independent | 5.2 b | eksen, seçilmiş seriler, küçük örneklem ve yanlı ölçüm hatalarını bul ve panoyu düzelt | 8 | — |
-| L21 | Kabul mü, çürüt mü? | transfer | 5.2 c | karşı örnek veri göstererek iddiayı çürüt ya da kabul et | 8 | — |
-| L22 | Yeni saha: koşu takımı | transfer | 5.1 · 5.2 | basket dışı bağlamda (koşu, ok, kitap okuma) yardımsız karar ve gerekçe | 8 | — |
-| **Toplam** | | | | | **165 özgün** | **11** |
+| L19 | Basın toplantısı | partial | 5.2 a | başkasının yorumunu destekleyen veriyi göster | 8 | — |
+| L20 | Yanıltan pano | independent | 5.2 b | eksen, seçilmiş seriler, küçük örneklem ve yanlı ölçüm hatalarını bul ve düzelt | 8 | — |
+| L21 | Kabul mü, çürüt mü? | transfer | 5.2 c | yeni veri topla; karşı örnekle iddiayı çürüt ya da kabul et | 8 | — |
+| L22 | Yeni saha: koşu takımı | transfer | 5.1 · 5.2 | basket dışı bağlamda yardımsız tek karar ve gerekçe | 8 | — |
+| **Toplam** | | | | | **165 özgün** | **12** |
+
+### Zorunlu kapsam dışı: L11 "Eksik seri" (doğrulanacak)
+
+Hedef ortalama için eksik seriyi bulmak, repodaki resmî program metninde (TYMM Ortaokul Matematik 2026, s.105–110) açıkça geçmiyor. Zorunlu 165'in dışında zenginleştirme adayıdır; öğretmen ya da program kaynağı doğrulanmadan yapılmaz. 8 görevlik bütçesi L12–L15'e dağıtıldı.
+
+### L12–L14 kapsam doğrulaması
+
+MAT.6.5.1 d süreç bileşeni "kök-yaprak gösterimi, nokta grafiği" ve "aritmetik ortalama, ortanca, tepe değer ve açıklık" araçlarını adıyla sayar (program s.105); öğrenme-öğretme uygulamaları ortanca, tepe değer ve açıklığı ayrıca işler (s.108). Repo kaydı: `curriculum/grade-06/outcomes/MAT.json`; kaynak PDF: `yerel/MEB-kaynak/`. L12, L13, L14 zorunlu kapsamdadır.
 
 MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). İzinli ve eşlemesi doğrulanmış MEB sorusu olmadan doldurulmaz; özgün soru MEB diye etiketlenmez. Toplam bütçe 165 + 15 = 180.
 
@@ -60,41 +73,42 @@ MEB bölümü: **15 yer ayrıldı, 0 soru yazıldı/eklendi** (`meb_pending`). �
 
 | # | İş | Bölüm | Yapıldı mı |
 |---:|---|---|---|
-| 1 | Parmakla atış yapıp sonucu deftere yazmak | 01–04, 07, 18 | evet |
-| 2 | Seri boyunca sepetleri sayıp toplamı söylemek | 03, 07 | evet |
-| 3 | Defterden isabet saymak ve eşit atışta iki oyuncuyu karşılaştırmak | 01 | evet |
-| 4 | Sayfa çoğaltıp atış sayılarını eşitlemek | 02 | evet |
-| 5 | Topları taşıyıp seri kulelerini eşitlemek (bütün/yarım) | 03 | evet |
-| 6 | Ortalamayı yazmak; farklı seri sayılı oyuncuları karşılaştırmak | 03 | evet |
+| 1 | Açı ve güçle atış yapıp sonucu deftere yazmak | 01, 02, 18 | evet |
+| 2 | Seri boyunca sepetleri sayıp toplamı söylemek | 03 | evet |
+| 3 | Defterden isabet saymak; eşit atışta iki oyuncuyu karşılaştırmak | 01 | evet |
+| 4 | Sayfaları top kulesine döküp atış sayılarını eşitlemek | 02 | evet |
+| 5 | Kulelerden oyuncuyu çizgiye sürüklemek | 02, 03 | evet |
+| 6 | Seri kulelerini eşit paylaştırmak (bütün/yarım), ortalamayı yazmak | 03 | evet |
 | 7 | Ortak atış sayısı seçip dönüşüm tablosu kurmak | 04 | evet |
-| 8 | Yardımcının yanlış satırını bulup düzeltmek | 04 | evet |
-| 9 | Oyuncu seçip gerekçesini savunmak, son atışı atmak | 04 | evet |
-| 10 | Kaçan/giren atıştan sonra iddiaya cevap vermek | 04 | evet |
-| 11 | Araştırma sorusu kurmak | 05 | hayır |
-| 12 | Veri toplama planı kurmak ve onarmak | 06, 18 | hayır |
-| 13 | Kategorik veriyi sınıflayıp sıklık defteri kurmak | 07, 13 | hayır |
-| 14 | Nokta grafiğine nokta yerleştirmek ve okumak | 08, 16 | hayır |
-| 15 | Kök-yaprak panosu kurmak | 09, 16 | hayır |
-| 16 | Denge noktasını kaydırmak | 10 | hayır |
-| 17 | Hedef ortalama için eksik seriyi bulup denemek | 11 | hayır |
-| 18 | Oyuncuları/skorları sıraya dizip ortancayı almak | 12 | hayır |
-| 19 | En sık değeri toplamak | 13 | hayır |
-| 20 | Açıklığı ölçmek, yayılışı karşılaştırmak | 14 | hayır |
-| 21 | Amaca uygun özet ve gösterim seçmek | 15, 16 | hayır |
-| 22 | Rapor kurmak | 17 | hayır |
-| 23 | Yorumu veriyle temellendirmek | 19 | hayır |
-| 24 | Yanıltan panodaki hatayı bulup onarmak | 20 | hayır |
-| 25 | Karşı örnekle çürütmek ya da kabul etmek | 21 | hayır |
-| 26 | Yeni bağlamda yardımsız karar ve gerekçe | 22 | hayır |
+| 8 | Yanlış satırı bulup o oyuncunun kulesini yeniden kurmak | 04 | evet |
+| 9 | Kanıt kartını spikere sürüklemek | 04 | evet |
+| 10 | Kayıt ne kadar güvenilir notunu vermek | 04 | evet |
+| 11 | Defter torbasından top çekmek; tek atışın kanıt olmadığını savunmak | 04 | evet |
+| 12 | Yeni bağlamda (fidan) yardımsız karşılaştırma ve sınır | 04 | evet |
+| 13 | Araştırma sorusu kurmak | 05 | hayır |
+| 14 | Veri toplama planı kurmak ve onarmak | 06, 18 | hayır |
+| 15 | Kategorik veriyi sınıflayıp sıklık defteri kurmak | 07, 13 | hayır |
+| 16 | Nokta grafiğine nokta yerleştirmek ve okumak | 08 | hayır |
+| 17 | Kök-yaprak panosu kurmak | 09 | hayır |
+| 18 | Denge noktasını kaydırmak | 10 | hayır |
+| 19 | Sıraya dizip ortancayı almak | 12 | hayır |
+| 20 | En sık değeri toplamak | 13 | hayır |
+| 21 | Açıklığı ölçmek, yayılışı karşılaştırmak | 14 | hayır |
+| 22 | Amaca uygun özet ve gösterim seçmek | 15, 16 | hayır |
+| 23 | Rapor kurmak | 17 | hayır |
+| 24 | Yorumu destekleyen veriyi göstermek | 19 | hayır |
+| 25 | Yanıltan panodaki hatayı bulup onarmak | 20 | hayır |
+| 26 | Yeni veriyle çürütmek ya da kabul etmek | 21 | hayır |
+| 27 | Yeni bağlamda yardımsız karar ve gerekçe (rapor) | 22 | hayır |
 
-Planlanan farklı iş: 26. Yapılan: 10.
+Planlanan farklı iş: 27. Yapılan: 12.
 
 ## İlk dilimin ön koşul ve sınırları
 
 - L02 ve L04 oran/kat düşünmesi ister (kesir ön becerisi); oyun sayfa tekrarı ile somutlaştırır ama ayrı kesir öğretimi vermez.
-- L01–L04 planlanan 31 görevin 11'ini içerir; her bölümün kalan görevleri yazılacak.
+- L01–L04 planlanan 31 görevin 12'sini içerir; her bölümün kalan görevleri yazılacak.
 - MEB istasyonu için ortak `meb-oyun.js` teması, eşleme listesine bu oyun girince gerekecek (ortak dosya, bu turda dokunulmadı).
 
 ## Görsel ve ses
 
-2.5D boyalı okul salonu; kodla çizilen pota, file ve top; Codex ImageGen ile üretilen özgün hayvan sporcular ve spiker muhabbet kuşu (`art/`). Sesler WebAudio ile kodda üretilir; dosya yok.
+2.5D boyalı okul salonu; kodla çizilen pota, file, top ve skor tabelası; Codex ImageGen ile üretilen özgün hayvan sporcular, rakip takım, seyirciler ve spiker muhabbet kuşu (`art/`). Sesler WebAudio ile kodda üretilir; dosya yok.

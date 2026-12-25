@@ -1,6 +1,6 @@
 # Görsel kaynağı (G06-01-22)
 
-- Araç: codex-imagegen eklentisi (yerel ChatGPT oturumu). İstemler: `art/imagegen-1.json` (4 iş). Kişisel veri gönderilmedi.
+- Araç: codex-imagegen eklentisi (yerel ChatGPT oturumu). İstemler: `art/imagegen-1.json` (4 iş) ve `art/imagegen-2.json` (1 iş: rakip takım ve seyirciler). Kişisel veri gönderilmedi.
 - Kaynak oyunun (Mint Hoops) hiçbir görseli, modeli ya da sesi kullanılmadı ve istemlere verilmedi.
 - Bilinen Windows sorunu: `run.py` üretimden sonra geçici dosyada `Errno 13` verip işi `BLOCKED_RECONCILE` bıraktı. Üretilen PNG, Codex'in `generated_images` klasöründen taslak yoluna kopyalandı ve eklentinin yerel iş kaydı (yalnız bu oyunun satırları) `DRAFT` + sha256 olarak işaretlendi.
 - Taslaklar `art/drafts/`, kesim `python art/cut.py` -> `game/assets/art/`. Taslaklar insan onayından geçmedi.
@@ -9,3 +9,4 @@
 - `players-a.png` sha256 d1486d2278e4325f5add4e2b6c31fa2395e1bdaf02996abbed465bfe976b0ffc
 - `players-b.png` sha256 569cf88f65adea7a40e8d1b0ab2984d8abd47133f201d034bf8e01a96533a8ab
 - `spiker.png` sha256 3d2507f9e2efecb6a854039a25ee933fbe39e3b1fb1b1ce8c93f347bc88aefcb
+- `crowd.png` sha256 d23b4544346420ed79984c0d561180d1e27a3f70f3249cb909fa057b68172581

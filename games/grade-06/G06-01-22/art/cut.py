@@ -63,6 +63,15 @@ for col, name in enumerate(['shout', 'think']):
     part, _ = cell(sp, col, 0, 2)
     save(part, f'spiker-{name}', 400 / part.height)
 
+# rakip takım (üst satır) ve seyirci grupları (alt satır)
+crowd = key(Image.open(src / 'crowd.png'))
+meta['extra'] = {}
+for col in range(3):
+    for row, (name, height) in enumerate([('rival', 420), ('crowd', 260)]):
+        part, _ = cell(crowd, col, row, 3, 590)
+        save(part, f'{name}-{col + 1}', height / part.height)
+        meta['extra'][f'{name}-{col + 1}'] = 1
+
 hall = Image.open(src / 'hall.png').convert('RGB')
 hall.save(out / 'hall.webp', quality=86, method=6)
 (out / 'art.js').write_text('window.TM_ART = ' + json.dumps(meta) + ';\n', encoding='utf-8', newline='\n')

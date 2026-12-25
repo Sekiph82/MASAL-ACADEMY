@@ -3,11 +3,12 @@
     "viewport": "1400x876",
     "seed": 3,
     "firstShot": {
+      "aim": 3,
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 11999,
-    "taps": 110,
+    "firstShotMs": 9287,
+    "taps": 245,
     "status": "won",
     "errors": [],
     "problems": []
@@ -16,11 +17,12 @@
     "viewport": "1280x560",
     "seed": 3,
     "firstShot": {
+      "aim": 3,
       "pull": 6,
       "made": true
     },
-    "firstShotMs": 1815,
-    "taps": 110,
+    "firstShotMs": 2925,
+    "taps": 245,
     "status": "won",
     "errors": [],
     "problems": []

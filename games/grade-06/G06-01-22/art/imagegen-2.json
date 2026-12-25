@@ -1,0 +1,12 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-22/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "crowd.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, character, mascot, team or brand. Style: premium hand-painted 2D storybook game art, rich painterly shading, warm light from upper left, clean readable silhouettes, thin dark outlines, saturated colours, for 11-12 year old players, friendly but not babyish. No text, no letters, no numbers, no logos, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no gradient, no floor. No magenta, pink or purple inside the subjects. Sprite sheet, strict grid of 3 columns x 2 rows, every figure fully inside its own cell with wide empty margins. TOP ROW: three different young animal basketball players of the rival team, full body, standing, side three-quarter view facing LEFT, sleeveless royal blue jersey and white shorts, identical scale, feet at the same height: cell 1 a young red fox, cell 2 a young mountain goat, cell 3 a young otter; no ball. BOTTOM ROW: three different small groups of animal spectators, each group is three friends (rabbits, owls, bears, cats, deer, dogs) shown from the waist up sitting side by side and cheering, facing the viewer, plain casual clothes, no flags with symbols."
+  }
+ ]
+}

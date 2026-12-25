@@ -5,7 +5,7 @@
       "path": "assets/art/art.js",
       "source": "art/cut.py (ölçü verisi)",
       "license": "proje kodu",
-      "sha256": "f7237d7233e6a9656bf898a251b70b44d48a33ea7df9577c929d9577e84aa559"
+      "sha256": "de6c87ff78c6e570776484ebf70c828aa52a9769a5d9f7165b800f2d57bdd442"
     },
     {
       "path": "assets/art/diken-face.webp",
@@ -138,6 +138,42 @@
       "source": "Game-Anything flat-vector stil paketi yazı tipi",
       "license": "OFL-1.1",
       "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+    },
+    {
+      "path": "assets/art/crowd-1.webp",
+      "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "d7677796747cf6370b1f89d0f28848a4a60acb2c7999380fe0fa4e1573c79250"
+    },
+    {
+      "path": "assets/art/crowd-2.webp",
+      "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "58cd3d190d6e6b3cd32e497caf2d7859c5600b53efb1d5a43b0b0303a5e25219"
+    },
+    {
+      "path": "assets/art/crowd-3.webp",
+      "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "b86165573bd06ee34e3acf871f4708de4f4f33f2468c8bed00fca756515ee62a"
+    },
+    {
+      "path": "assets/art/rival-1.webp",
+      "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "0761e4d53c72e016b54e6fbcbca9a7320062ec13efa06b1cf9eb8929bb478abd"
+    },
+    {
+      "path": "assets/art/rival-2.webp",
+      "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "155a310ef5e1120a222ac5184c30f01783414c5d9e452f99d4bf78370337947c"
+    },
+    {
+      "path": "assets/art/rival-3.webp",
+      "source": "codex-imagegen (art/imagegen-2.json, art/cut.py ile kesildi)",
+      "license": "özgün üretim, sahip izniyle",
+      "sha256": "aca18489466a02e8fe6bf79e01134c8850f201dcb048bc60e43db762f35d27ea"
     }
   ]
 }
