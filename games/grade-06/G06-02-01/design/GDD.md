@@ -30,3 +30,16 @@ Sıra numarası kanıt olarak verilmez. Öğrenci dakika ve çap değerlerini ke
 **Sanat ve ses.** Sıcak Güneş, koyu indigo boşluk, turkuaz bağlantılar, mercan rengi parazit. Silüet, hat ve yazı birlikte anlam taşır. Ada yüzer platformda, Kıvılcım çift motorlu. Seçme, itki, tarama, tutarsızlık, kilitlenme, final için yerel masal-sfx katmanları. Ortam ve müzik ayrı. Hareket azaltmada konum doğrudan güncellenir. Ses kapatıldığında görsel kanıt korunur.
 
 **Transfer.** Müze düzeninde uzaklık yerine hacmi savun. Gözlemevinde farklı ortak özelliğe ağ kur. Ardından süssüz sınav sayfası. Harici değerlendirme için hak beklenir. Kişisel veri, dış hizmet, süre, kayıp, reklam, sohbet, satın alma, puan veya seri yok.
+
+## Dilim 2 (25 Aralık 2026): dört yeni bölüm
+
+Oyun sırası: L01, L02, L03, **L08**, L04, **L09**, **L10**, L05, **L11**, L06, L07. Kimlikler değişmedi; yeni bölümler sona eklendi ve sıra ayrı listede. Üst çubuktaki "Bölümler" haritası açılan bölümlere döndürür. Plan ve dürüst görev sayımı: [BUYUTME_PLANI.md](BUYUTME_PLANI.md).
+
+| Bölüm | Dünyadaki iş | Geçiş |
+|---|---|---|
+| L08 Kural avı | Telsizden gelen kuralı bozan gezegeni vur, sonra bozan bilgiyi seç. Kural sağlamsa söz ettiği gezegenlerin tümünü denetle. | 4 görevde en az 3 ilk denemede |
+| L09 Model atölyesi | Bozuk modelde arızayı bul; yer, halka, boy ya da çıkarma işlemiyle onar. Hatasız model de gelir. | aynı |
+| L10 İki alan | Gezegenleri kesişen iki alana yerleştir ya da silinmiş alan adlarını tak. | aynı |
+| L11 Kayıp sonda | En çok dört ölçüm, gezegenleri ele, tek şüpheli kalınca sondayı çağır. Kanıtsız tahmin kabul edilmez. | aynı |
+
+Yeni sahneler aynı gezegen dokularıyla 3B çizilir (`game/board.js`, `view3d.js` düz bakışlı sahne); kurallar `game/missions.js` içindedir. 1. görevde yol gösterme açık, 2. görevde isteğe bağlı ipucu, 3.–4. görevde yardım yok.
