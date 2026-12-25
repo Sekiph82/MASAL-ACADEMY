@@ -77,6 +77,8 @@
     // Anlatım kartı açıkken taş etiketi yazılmaz; kartın ya da amaç satırının altında yarım kalırdı.
     if (S.step === 'intro') return;
     // 3B'de geçit aşıldıktan sonra etiketler kalkar; panelin kenarından yarım görünmesinler.
+    // Yol geçildikten sonra yalnız basılan taşlar adlanır: hangisinde gizlendi, hangisinde göründü.
+    if (S.step === 'crossed' && k.kind === 'path') { k.picks.forEach((c, r) => { const at = spots[`stone-${r}-${c}`]; if (!at) return; const b = el(hot, 'span', 'spot still mark'); Object.assign(b.style, { left: `${at.x - at.w / 2}px`, top: `${at.y - at.h / 2}px`, width: `${at.w}px`, height: `${at.h}px` }); el(b, 'i', 'tag', k.sneak ? `${r + 1}. ${t('mark.' + k.want[r])}` : t('mark.hop', { n: r + 1 })); }); return; }
     if (world && S.step === 'crossed') return;
     drawObjects(S, hot, spots);
     for (const [id, r] of Object.entries(spots)) {
@@ -174,6 +176,7 @@
       pic(surf && lamp ? card(surf, lamp) : ''); const b = body(); el(b, 'h2', '', t(r.ok ? 'ok.title' : k.sneak ? `fell.sneak.${r.want}` : k.kind === 'path' ? 'fell.title' : 'why.title')); el(b, 'p', '', why(S));
       if (r.ok) el(b, 'p', 'gain', t('ok.lantern', { n: S.lanterns }));
       const strict = R.level(S).strict;
+      if (r.ok && k.kind === 'path' && world) { const x = el(b, 'button', 'soft replay', t('ui.replay')); x.type = 'button'; x.id = 'replay'; }
       btn(b, r.ok ? 'run' : 'retry', t(r.ok ? (S.ti + 1 < S.tasks.length ? 'ui.run' : R.enough(S) ? 'ui.finish' : 'ui.result') : strict ? 'ui.newgate' : 'ui.retry'), 'main');
     }
     if (S.step === 'stopped') { const b = body(), f = el(b, 'div', 'foot'); el(b, 'h2', '', t('stopped.title')); el(b, 'p', '', t('stopped.text')); b.append(f); btn(f, 'more', t('ui.more'), 'soft'); }
@@ -248,6 +251,7 @@
     if (b.id === 'mute') { setMute(!muted); return; }
     if (b.dataset.jump !== undefined) { jumpTo(+b.dataset.jump); return; }
     if (b.id === 'map') { mapOpen = !mapOpen; refresh(); return; }
+    if (b.id === 'replay') { world?.replay(K.S); return; }
     if (b.id === 'list') { asList = !asList; open = null; refresh(); return; }
     if (b.dataset.open) { open = open === b.dataset.open ? null : b.dataset.open; chime.tap(); refresh(); return; }
     if (b.dataset.gaAction?.startsWith('pick-')) open = null;
