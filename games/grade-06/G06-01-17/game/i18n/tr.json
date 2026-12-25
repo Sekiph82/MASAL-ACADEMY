@@ -13,7 +13,7 @@
   "ui.again": "Baştan başla",
   "ui.repair": "Onarım seviyesine git",
   "ui.skip": "⚡ Biliyorum (2 görev)",
-  "ui.resetCam": "Kamerayı ortala",
+  "ui.resetCam": "Ortala",
   "ui.stepOf": "Adım {i}/{n}: {label}",
   "ui.counter": "{r} sıra × {c} = {a} kare",
   "ui.orderVal": "Sipariş: {v} {u}",
