@@ -26,7 +26,7 @@ Yayında olmayanlar (G06-02-14, G06-02-23, G06-03-04) aynı kurala tabidir.
 ## Her oyun için yol
 1. 21 ve üstü bölümlük plan: her bölümde farklı bir iş, resmî öğrenme çıktısı içinde. Çıktı dışı içerik zorunlu kapsama girmez.
 2. İlk dilim ve erken inceleme, sonra içerik. Görülmeyen görev önce gelir; bitiş açıkça söylenir; bilen çocuk atlayabilir.
-3. MEB masası: sınıf hesabıyla `giris/meb-eslesme.json`; herkese açık bağlantılı sorular `docs/MEB_KAYNAKLAR.json` kaynaklarından.
+3. MEB masası: sınıf hesabıyla `giris/meb-eslesme.json`; `docs/MEB_KAYNAKLAR.json` kaynaklı sorular da kesilmiş görselle aynı sayfada (yalnız sınıf girişiyle).
 4. Testler, dokunarak oynama, ekranlara bakma, bağımsız inceleme (80), sahip onayı, yayın.
 
 Aynı anda en çok dört ajan; bir oyunun dosyalarına tek ajan yazar.

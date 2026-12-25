@@ -24,6 +24,10 @@ Yalnız kimlikler; soru metni ve görseli depoda yoktur. Sınıf soruları: ÖDS
 
 Anahtar uyuşmazlığı: **FEN-3-03** (çözümümüz anahtardaki seçeneği doğrulamıyor; alınmadı).
 
-Bağlantılı sorular (`meb-baglanti.json`) siteye kopyalanmaz; MEB'in kendi PDF'inde açılır. "Çözülen anahtar": resmî anahtar yok, sorular çözülerek yazıldı; öğretmen denetimi bekliyor. Girişsiz ziyaretçi sınıf sorularını da aynı biçimde MEB bağlantısıyla çözer.
+Bağlantılı sorular (`meb-baglanti.json`) da artık sayfanın içinde görsel olarak açılır (sahibin kararı, 2026-12-25); dış bağlantı yok. Görseller `yerel/yedekler/meb-kes.py` ile yerel PDF'lerden kesilir, `yerel/MEB-kaynak/sorular/EK/` altında durur (depoda değil) ve yalnız sınıf girişiyle görünür. "Çözülen anahtar": resmî anahtar yok, sorular çözülerek yazıldı; öğretmen denetimi bekliyor. Girişsiz ziyaretçi sınıf sorularını da aynı biçimde MEB bağlantısıyla çözer.
 
 Sayfa durumu (2026-12-25): G06-02-14 ve G06-03-04 yayın kataloğunda olmadığı için soruları henüz görünmez. G06-02-22'nin katalog sürümünde L06–L10 yok; katalog güncellenene kadar o sorularda seviye bağlantısı çıkmaz.
+
+## Oyun içi MEB durağı
+
+Bölüm bitince, yeni bölüm başlamadan önce `giris/meb-oyun.js` o bölümün konusundaki soruları (en çok 3, son bölümden sonra 5) oyunun içinde açar. `packages/game-sdk/game/masal-bridge.js` `level_completed` → `level_started` olaylarıyla çağırır; oyun kodu değişmez. Önce biten bölümün, sonra önceki bölümlerin çözülmemiş soruları gelir; ilerideki konu sorulmaz. Sonuç, değerlendirme sayfasıyla ortak kayıttadır (`giris/meb-veri.js`). Sınıf oturumu yoksa, çevrimdışıysa ya da soru kalmadıysa durak açılmaz. Yeni oyun eklenince `meb-oyun.js` içindeki temaya bir satır yazılır (test zorunlu tutar).

@@ -39,7 +39,7 @@ describe.skipIf(!existsSync(indexFile))('meb-eslesme ↔ yerel soru dizini', () 
   });
 });
 
-// Siteye kopyalanmayan sorular: MEB'in kendi PDF'ine bağlantı. Kaynak adresi katalogdakiyle aynı olmalı.
+// Başka MEB kaynaklarından sorular: görsel yerel/MEB-kaynak/sorular/EK altında (depoda değil), burada yalnız numara, sayfa ve cevap.
 type Linked = { source: string; title: string; url: string; section: string; questions: { no: number; page: number; answer: string; topic: string; repair: string; keySource: string; teacherCheck?: boolean }[] };
 const links: Record<string, Linked[]> = JSON.parse(readFileSync(join(root, 'apps/academy/public/giris/meb-baglanti.json'), 'utf8'));
 const catalog = new Map<string, { url: string; pages: number; key: string }>(
@@ -69,5 +69,16 @@ describe.each(Object.entries(links))('meb-baglanti %s', (game, blocks) => {
       expect(q.teacherCheck === true).toBe(q.keySource === 'solved');
     }
     expect(new Set(seen).size).toBe(seen.length);
+  });
+});
+
+describe('MEB bölümü sayfa içinde açılır', () => {
+  it('dış bağlantı yok; adres yalnız kaynak kaydında', () => {
+    const src = readFileSync(join(root, 'apps/academy/public/giris/meb.js'), 'utf8');
+    expect(src).not.toMatch(/MEB sayfasında aç|_blank|\.pdf|#page=/);
+  });
+  it.skipIf(!existsSync(join(root, 'yerel/MEB-kaynak/sorular/EK')))('her sorunun kesilmiş görseli var', () => {
+    for (const b of Object.values(links).flat()) for (const q of b.questions)
+      expect(existsSync(join(root, `yerel/MEB-kaynak/sorular/EK/${b.source}/${b.section}-${String(q.no).padStart(2, '0')}.webp`)), `${b.source} ${b.section} ${q.no}`).toBe(true);
   });
 });
