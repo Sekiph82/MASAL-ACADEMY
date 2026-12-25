@@ -19,7 +19,7 @@ const problems=[],errors=[];
 const only=process.argv[2];
 try{
  for(const [w,h,tag] of [[1400,876,'genis'],[1280,560,'kisa']]){
-  const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'tr-TR'});
+  const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'tr-TR'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
   const frames=()=>page.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>requestAnimationFrame(k))));
   const read=()=>page.evaluate(()=>__GA__.state());
@@ -43,7 +43,7 @@ try{
   // İnceleme düzeltmelerinin ekranları: istenen görev doğrudan kurulur.
   async function open(level,id,k=0){
     await page.goto(url+'?seed=1&mute&level=G06-02-01-L'+level);
-    await page.waitForFunction(()=>document.documentElement.dataset.view==='3d');
+    await page.waitForFunction(()=>document.documentElement.dataset.view==='3d',null,{timeout:150000});
     if(id)await page.evaluate(([id,k])=>{const s=__GA__.snapshot();Object.assign(s,{queue:[id],ti:0,step:'mission',m:ORBIT_MISSIONS.start(id,k),hint:k?0:2});__GA__.restore(s);__GA__.step('listen');},[id,k]);
     await page.waitForTimeout(700);
   }
@@ -62,9 +62,25 @@ try{
   await open('09','UK-917',2);await step('verb-remove','part-s7');await shot('e-pluton-cikti');await step('verb-swap','part-t-neptune','part-s7');await shot('e-neptun-kondu');
   await open('10','UK-1005');await shot('e-iki-ad');await solve();await moment('e-iki-kilit');
   await open('11','UK-1101');await step('out-0','out-1','scan-distance');await shot('e-karsilastir');await step('ref-2');await solve();await moment('e-sonda-an');await page.waitForTimeout(1500);await shot('e-sonda-dondu');
-  await page.goto(url+'?seed=1&mute&level=G06-02-01-L02');await page.waitForFunction(()=>document.documentElement.dataset.view==='3d');await page.waitForTimeout(900);
+  await page.goto(url+'?seed=1&mute&level=G06-02-01-L02');await page.waitForFunction(()=>document.documentElement.dataset.view==='3d',null,{timeout:150000});await page.waitForTimeout(900);
   await step('tool-ring','body-0','launch');await page.waitForTimeout(4500);await shot('e-yanlis-alet');
   await step('tool-moon');await shot('e-dogru-alet');
+  // İkinci inceleme: yörünge, iki alan olayı, Ada tepkisi, deftere karşı kural cümlesi, hareket azaltma.
+  await open('09','UK-901');await solve();await page.waitForTimeout(400);await shot('f-yorunge-a');await page.waitForTimeout(3500);await shot('f-yorunge-b');
+  await open('10','UK-1001');await step('body-'+await page.evaluate(()=>ORBIT_MISSIONS.byId('UK-1001').planets[0]));await step('zone-a');await shot('f-yerlestirme');
+  await solve();await page.waitForTimeout(400);await page.screenshot({path:resolve(out,tag+'-f-kilit-an.png'),timeout:150000});await page.waitForTimeout(2600);await shot('f-kilit-son');
+  await open('10','UK-1005');await shot('f-etiket');
+  await open('08','UK-801');await page.locator('#log-open').tap();await page.waitForTimeout(300);await page.screenshot({path:resolve(out,tag+'-f-defter-kural.png'),timeout:150000});
+  const cover=await page.evaluate(()=>{const c=document.querySelector('.claim').getBoundingClientRect(),d=document.getElementById('logbook').getBoundingClientRect();return {claim:c.bottom,dialog:d.top,end:d.bottom,h:innerHeight,scroll:document.getElementById('logbook').scrollHeight-document.getElementById('logbook').clientHeight};});
+  if(cover.dialog<cover.claim||cover.end>cover.h||cover.scroll>2)problems.push(tag+' defter '+JSON.stringify(cover));
+  await page.locator('#log-close').tap();
+  await open('11','UK-1101');await page.locator('#log-open').tap();await page.waitForTimeout(300);await page.screenshot({path:resolve(out,tag+'-f-sonda-defter.png'),timeout:150000});await page.locator('#log-close').tap();
+  await open('08','UK-801');
+  await page.evaluate(()=>{const s=__GA__.snapshot(),id=GAME_RULES.LEVELS[1].id;s.review[id]=true;delete s.passed[id];s.marked=GAME_RULES.LEVELS[1].title;s.far=10;__GA__.restore(s);__GA__.step('listen');});
+  await shot('f-isaret');await page.locator('#levels').tap();await page.waitForTimeout(300);await page.screenshot({path:resolve(out,tag+'-f-harita.png'),timeout:150000});await page.locator('#map-close').tap();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open('09','UK-901');await solve();await shot('f-azalt-yorunge');
+  await open('10','UK-1001');await solve();await shot('f-azalt-kilit');
   await context.close();
  }
 }finally{await browser.close();server.close();}

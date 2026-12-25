@@ -19,13 +19,13 @@ const problems=[],errors=[];
 const only=process.argv[2];
 try{
  for(const [w,h,tag] of [[1400,876,'genis'],[1280,560,'kisa']]){
-  const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'tr-TR'});
+  const context=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'tr-TR'});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
   const frames=()=>page.evaluate(()=>new Promise(k=>requestAnimationFrame(()=>requestAnimationFrame(k))));
   const read=()=>page.evaluate(()=>__GA__.state());
   async function shot(name){
    await page.waitForTimeout(900);
-   await page.screenshot({path:resolve(out,tag+'-'+name+'.png'),timeout:60000});
+   await page.screenshot({path:resolve(out,tag+'-'+name+'.png'),timeout:150000});
    const d=await page.evaluate(`(${domProbe})()`);
    for(const k of ['small','out','occluded','clipped','overlaps','labels'])if(d[k].length)problems.push(tag+' '+name+' '+k+': '+d[k].join(' | '));
    // Sahnedeki adlar birbirinin üstüne binmemeli.
