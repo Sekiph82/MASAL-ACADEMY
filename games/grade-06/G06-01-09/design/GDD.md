@@ -37,7 +37,7 @@ Yanlış tartıdan sonra müşteri başka bir ağırlık ister.
 Korunan: kasaya düşen yuvarlak meyveler, Matter fiziği, yuvarlanma ve sıkışma, birleşme patlaması, zincir. Değişen: temasla birleşme yok (bilgi şart), taşınca oyun bitmez (manav üsttekileri alır), puan yerine müşteri, kendi görselleri, sesleri, adları. Tehlike çizgisi, meyve merdiveni ve skor yok; meyve yukarıdan değil manavın elinden yandan atılır, boy ağırlık göstermez.
 
 ## Kapsam sınırı
-Hedef yalnız MAT.6.1.5. MAT.6.1.7'ye yalnız değinilir (ikiye katlama ve sepet toplamı); karşılandığı iddia edilmez. Karşılaştırma (Sayı Gezgini), kesir işlemleri (Pizza), ölçme problemleri (Pastane), yüzde (İndirim Avcısı) burada yok.
+Hedef yalnız MAT.6.1.5. MAT.6.1.7'ye yalnız değinilir (ikiye katlama ve sepet toplamı); karşılandığı iddia edilmez. Ondalıkları toplamak MAT.6.1.7’ye aittir; bu oyun onu ölçtüğünü ya da karşıladığını iddia etmez. 3. bölümdeki vitrin sıralaması yalnız basamak değerlerini okutmak içindir; karşılaştırma kazanımı (Sayı Gezgini), kesir işlemleri (Pizza), ölçme problemleri (Pastane), yüzde (İndirim Avcısı) burada yok.
 
 ## Tur 5 tasarım notu (beşinci incelemeden sonra)
 
@@ -47,3 +47,10 @@ Hedef yalnız MAT.6.1.5. MAT.6.1.7'ye yalnız değinilir (ikiye katlama ve sepet
 - **İki bölüm farklı.** 2. bölümde aileler u, u, 2u, 4u basamaklıdır: üç birleşmelik zincir kurulabilir ve pazara fener asılır. Zincir ağırlıkla yürür; atış yeri zinciri değiştirmez.
 - **Toplam sorusu.** İki birleşmede bir, üç etiketli seçmeli soru çıkar (en çok 8 sn; başka yere dokununca kapanır, puanı etkilemez). Sipariş ağırlığı doğunca sorulmaz, balon boşalmaz.
 - **Tepsi** beş meyve alır. **1. bölümde** aynı yazılışlı iki meyve bulunmaz.
+
+## Tur 6 tasarım notu (altıncı incelemeden sonra)
+
+- **Basamak bozma görünür.** Tepside toplam doğru yazılınca (yanlış yazılınca açıklama olarak) ve doğru sepetten sonra kısaca, sipariş kartındaki yüzlük kartla “10 yüzde birlik = 1 onda birlik” gösterilir (onda ve binde için de aynı kart). Toplam yazılmadan önce gösterilmez: cevabı vermesin.
+- **Kazanım kanıtı.** MAT.6.1.5 kanıtı basamak değerleri ile 10, 100, 1000 paydalı kesirlerin ilişkisinden gelir: eş ağırlık birleştirme, siparişi çarklara basamak basamak yazma, tartma ve bozma. Ondalık toplama MAT.6.1.7’ye aittir; sepet toplamı yalnız araçtır.
+- **Seçmeli soru.** Yanlışlar basamak kaymasıdır; doğrunun büyüklük sırası ve yeri kuradır. Sorulmayan birleşmede bitmiş cümle yazılır.
+- **1. bölümün ikinci müşterisi** 10 meyveli kasayla başlar. **Canlılık:** meyve basamağa zıplar, tepsi dengeye göre eğilir, yanlış sepet sallanıp düşer, doğrusu müşteriye uçar; azaltılmış hareket ayarında bunlar kapalıdır.
