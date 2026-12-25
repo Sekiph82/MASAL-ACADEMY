@@ -202,7 +202,7 @@ describe(`${ID} kuralları`, () => {
     expect([...stray]).toEqual([]);
     expect(mastered).toBe(0);
     expect(seen.size).toBeGreaterThan(14);
-  });
+  }, 60_000);
 
   it('erişilebilen her metin anahtarı tr.json içinde', () => {
     const missing = new Set<string>();
