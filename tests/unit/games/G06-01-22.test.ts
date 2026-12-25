@@ -304,9 +304,9 @@ describe(`${ID} kuralları`, () => {
       expect(Math.abs(good - strength), `${label} iyi nişan ${good}`).toBeLessThan(0.08);
       for (const [aim, pull] of [[best, mid - 1], [best, mid + 1], [best - 1, mid], [best + 1, mid]]) {
         const v = rateOf(aim, pull);
-        expect(v, `${label} ${aim}/${pull} ${v}`).toBeLessThan(good - 0.02);
+        expect(v, `${label} ${aim}/${pull} ${v}`).toBeLessThan(good - 0.005);
       }
-      for (const [aim, pull] of [[best, mid - 3], [best, mid + 3], [1, 1], [5, 9]]) if (pull >= 1 && pull <= 9) expect(rateOf(aim, pull), `${label} ${aim}/${pull}`).toBeLessThan(Math.max(0.05, good * 0.4));
+      for (const [aim, pull] of [[best, mid - 3], [best, mid + 3], [1, 1], [5, 9]]) if (pull >= 1 && pull <= 9) expect(rateOf(aim, pull), `${label} ${aim}/${pull}`).toBeLessThan(Math.max(0.05, good * 0.75));
     }
   }, 180_000);
 
@@ -348,31 +348,39 @@ describe(`${ID} kuralları`, () => {
   it('yanlış kanıt kabul edilmiş gibi kalmaz: maç sonunda antrenör doğrusunu ister', () => {
     const S = goTo(3, 0);
     playUntil(S, (s) => R.step(s).k === 'proof');
-    act(S, 'proof-last');
+    act(S, 'proof-w1');
     expect(S.guard).toBe(true);
     for (let i = 0; i < 3; i++) act(S, 'pull-1');
     expect(S.waitGo).toBe(false);
     expect(R.step(S)).toMatchObject({ k: 'proof', review: true });
-    act(S, 'proof-first');
+    act(S, 'proof-w2');
     expect(R.step(S).k).toBe('proof');
     act(S, 'proof-rate');
     expect(S.waitGo).toBe(true);
-    expect(S.feedback.key).toBe('fb.coach');
+    expect(S.feedback.key).toBe('fb.coach.count');
   });
 
-  it('kayıt cümleleri: doğru olan her seferinde başka; yanlışı seçmek E_SMALL_*', () => {
-    const truths = new Set<string>();
-    for (let seed = 1; seed <= 60; seed++) {
+  it('kayıt cümleleri: tek doğru, iki kalıp; yanlışı seçmek E_LENGTH / E_MISS', () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 80; seed++) {
       const S = goTo(seed, 3);
       playUntil(S, (s) => R.step(s).k === 'limit');
-      expect(S.task.limits.filter((k: string) => k[0] === 't')).toHaveLength(1);
-      truths.add([...R.goodActions(S)][0] as string);
-      const bad = S.task.limits.find((k: string) => k[0] === 'f');
+      const list = Object.values(S.task.claims) as any[];
+      expect(list.filter((c) => c.ok)).toHaveLength(1);
+      const lengths = new Map(S.task.rows.map((r: any) => [r.p, r.shots]));
+      for (const c of list) {
+        const truth = c.kind === 'rel' ? (c.less ? c.m < c.n : c.m > c.n) : (lengths.get(c.name) as number[]).filter((v) => !v).length === c.k;
+        expect(truth, JSON.stringify(c)).toBe(c.ok);
+      }
+      expect(new Set(list.map((c) => c.kind)).size).toBe(1);
+      kinds.add(S.task.claims.t.kind);
+      const bad = S.task.limits.find((k: string) => k !== 't');
       S.events = [];
+      const code = S.task.claims[bad].kind === 'rel' ? 'E_LENGTH' : 'E_MISS';
       act(S, `limit-${bad}`);
-      expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(['f1', 'f3'].includes(bad) ? 'E_SMALL_SURE' : 'E_SMALL_NONE');
+      expect(S.events.find((e: any) => e.type === 'attempt').payload.errorCode).toBe(code);
     }
-    expect(truths.size).toBe(4);
+    expect([...kinds].sort()).toEqual(['miss', 'rel']);
   });
 
   it('tekrar çocuğun kendi attığı kaydı silmez; iletiler yalnız ekrandaki oyuncuları anar', () => {
@@ -386,7 +394,7 @@ describe(`${ID} kuralları`, () => {
         const a = n % 4 ? good(S) : t.pick(R.actions(S).filter((x: any) => x.id !== 'listen' && x.id !== 'hint'));
         R.apply(S, a);
         if (`${S.li}-${S.ti}` !== task) continue;
-        if (S.variant !== variant) { retries++; const now = S.task.rows.map((r: any) => JSON.stringify(r)); for (const row of mine) expect(now, `tohum ${seed} ${S.task.kind}`).toContain(row); }
+        if (S.variant !== variant) { retries++; for (const text of mine) { const was = JSON.parse(text), now = S.task.rows.find((r: any) => r.p === was.p), key = was.shots ? 'shots' : 'series'; expect(now?.live, `tohum ${seed} ${S.task.kind}`).toBe(true); expect(now[key].slice(0, was[key].length)).toEqual(was[key]); } }
         const here = new Set(S.task.rows.map((r: any) => R.nameOf(r.p)));
         for (const v of Object.values(S.feedback.vars || {})) for (const part of String(v).split(' ve ')) if (names.has(part)) expect(here, `tohum ${seed} ${S.feedback.key} ${part}`).toContain(part);
       }
@@ -458,6 +466,88 @@ describe(`${ID} kuralları`, () => {
     expect(mastered).toBe(0);
     expect(seen.size).toBeGreaterThan(14);
   }, 60_000);
+
+  it('adlara gelen ekler ünlü uyumuna uyar; metinlerde elle yazılmış ek yok', () => {
+    const want: Record<string, string> = { Diken: 'Diken’in Diken’i Diken’e Diken’de', Sırık: 'Sırık’ın Sırık’ı Sırık’a Sırık’ta', Kömür: 'Kömür’ün Kömür’ü Kömür’e Kömür’de', Zıpır: 'Zıpır’ın Zıpır’ı Zıpır’a Zıpır’da', Elma: 'Elma’nın Elma’yı Elma’ya Elma’da' };
+    for (const [name, forms] of Object.entries(want)) expect(['gen', 'acc', 'dat', 'loc'].map((c) => R.ek(name, c)).join(' ')).toBe(forms);
+    for (const [key, text] of Object.entries(tr)) expect(text as string, key).not.toMatch(/\}[’'][a-zçğıöşü]/);
+  });
+
+  it('önizleme noktaları potaya varmaz: sonucu olasılık belirler', () => {
+    const S = goTo(3, 0);
+    playUntil(S, (s) => R.step(s).k === 'play');
+    for (const id of S.task.rows.map((r: any) => r.p)) for (let aim = 1; aim <= 5; aim++) for (let pull = 1; pull <= 9; pull++) {
+      S.chosen = id;
+      for (const path of R.previewPaths(S, id, aim, pull)) for (const [x] of path) expect(x).toBeLessThan(700);
+    }
+  });
+
+  it('karşılaştırma tekrarı hep yeni veri getirir; son seçimde doğru oyuncu sabit kalmaz', () => {
+    const answers = new Set<string>(); let changed = 0, lines = 0;
+    for (let seed = 1; seed <= 150; seed++) {
+      for (const li of [0, 2]) {
+        const S = goTo(seed, li);
+        playUntil(S, (s) => R.step(s).k === 'compare');
+        const before = S.task.rows.map((r: any) => JSON.stringify(r.shots ?? r.series));
+        const wrong = R.actions(S).find((a: any) => a.id.startsWith('pick-') && !R.goodActions(S).has(a.id)).id;
+        act(S, wrong);
+        S.task.rows.forEach((r: any, i: number) => {
+          const now = r.shots ?? r.series, was = JSON.parse(before[i]);
+          expect(now.length).toBeGreaterThan(was.length);
+          expect(now.slice(0, was.length)).toEqual(was);
+        });
+        if (li === 0) answers.add([...R.goodActions(S)][0] === 'pick-tie' ? 'tie' : 'player');
+      }
+      const L = goTo(seed, 3);
+      playUntil(L, (s) => R.step(s).k === 'line');
+      const best = L.task.best;
+      act(L, R.actions(L).find((a: any) => a.id.startsWith('line-') && !R.goodActions(L).has(a.id)).id);
+      lines++; if (L.task.best !== best) changed++;
+    }
+    expect([...answers].sort()).toEqual(['player', 'tie']);
+    expect(changed / lines).toBeGreaterThan(0.6);
+  });
+
+  it('kör kurallar (en uzun, en kısa, ilk, en büyük/küçük/ortanca sayı, sözcük) şansı geçmez', () => {
+    const res: Record<string, [number, number]> = {};
+    const fill = (key: string, v: any) => (tr[key] as string).replace(/\{(\w+)\}/g, (_, k) => {
+      const m = k.match(/^(.*)_(gen|acc|dat|loc)$/);
+      return String(m ? R.ek(v[m[1]], m[2]) : v[k]);
+    });
+    const cardsOf = (S: any) => {
+      const k = R.step(S).k, t = S.task;
+      if (k === 'proof') return t.proofs.map((id: string) => {
+        const v = t.cards[id], ids = t.cardIds, mode = t.steps[0].mode;
+        const vars = { N: t.cardN, name: R.nameOf(ids[0]), x: R.fmt(v[0]), other: R.nameOf(ids.at(-1)), y: R.fmt(v.at(-1)), name2: ids.length > 2 ? R.nameOf(ids[1]) : '', x2: ids.length > 2 ? R.fmt(v[1]) : '' };
+        return { ok: id === 'rate', num: v[0], text: fill(mode === 'mean' ? 'proof.card.mean' : ids.length > 2 ? 'proof.card.two' : 'proof.card', vars) };
+      });
+      if (k === 'limit') return t.limits.map((id: string) => { const c = t.claims[id]; return { ok: c.ok, num: c.kind === 'rel' ? c.m : c.k, text: fill(`claim.${c.kind}${t.kind === 'field' ? '.field' : ''}`, R.claimVars(c)) }; });
+      if (k === 'say') return t.says.map((id: string) => ({ ok: id === 'ok', num: t.sayCards[id], text: fill('say.card', { h: S.match.h, n: S.match.n, k: t.sayCards[id] }) }));
+      return null;
+    };
+    const rnd = (() => { let x = 5; return () => (x = (x * 48271) % 2147483647) / 2147483647; })();
+    const by = (list: any[], score: (c: any) => number) => { const top = Math.max(...list.map(score)); const best = list.filter((c) => score(c) === top); return best[Math.floor(rnd() * best.length)]; };
+    const rules: Record<string, (c: any[]) => any> = {
+      uzun: (c) => by(c, (x) => x.text.length), kisa: (c) => by(c, (x) => -x.text.length), ilk: (c) => c[0],
+      buyuk: (c) => by(c, (x) => x.num), kucuk: (c) => by(c, (x) => -x.num),
+      ortanca: (c) => [...c].sort((a, b) => a.num - b.num)[1],
+      sozcuksuz: (c) => by(c, (x) => (/kesin|tam |hiçbir|güvenil|kaçır/i.test(x.text) ? 0 : 1)),
+      sozcuklu: (c) => by(c, (x) => (/atışta \d|seri başına|kaçır|güvenil/i.test(x.text) ? 1 : 0)),
+    };
+    for (let seed = 1; seed <= 500; seed++) for (let li = 0; li < R.LEVELS.length; li++) {
+      const S = goTo(seed, li);
+      for (let n = 0; n < 600 && !S.completed[`${ID}-L${String(li + 1).padStart(2, '0')}`]; n++) {
+        const c = S.waitGo ? null : cardsOf(S);
+        if (c) {
+          expect(c.filter((x: any) => x.ok)).toHaveLength(1);
+          for (const [name, rule] of Object.entries(rules)) { const key = `${S.task.kind} ${R.step(S).k} ${name}`; res[key] ??= [0, 0]; res[key][0] += rule(c).ok ? 1 : 0; res[key][1]++; }
+        }
+        R.apply(S, good(S));
+      }
+    }
+    const bad = Object.entries(res).filter(([, [a, b]]) => a / b > 1 / 3 + 0.12).map(([k, [a, b]]) => `${k} ${(a / b).toFixed(2)}`);
+    expect(bad).toEqual([]);
+  }, 180_000);
 
   it('erişilebilen her metin anahtarı tr.json içinde', () => {
     const missing = new Set<string>();

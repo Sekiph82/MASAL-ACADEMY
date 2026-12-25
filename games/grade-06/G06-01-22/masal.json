@@ -75,8 +75,8 @@
         "E_ATTEMPTS",
         "E_LAST_SHOT",
         "E_SCALE_PICK",
-        "E_SMALL_SURE",
-        "E_SMALL_NONE",
+        "E_LENGTH",
+        "E_MISS",
         "E_ONE_SHOT",
         "E_SURE"
       ]
@@ -105,8 +105,8 @@
     "E_ONE_SHOT": "G06-01-22-L04",
     "E_SURE": "G06-01-22-L04",
     "E_AUDIT": "G06-01-22-L04",
-    "E_SMALL_SURE": "G06-01-22-L04",
-    "E_SMALL_NONE": "G06-01-22-L04"
+    "E_LENGTH": "G06-01-22-L04",
+    "E_MISS": "G06-01-22-L04"
   },
   "upstream": {
     "commit": "6f511d4fdcd6a6f6c2bb8ed9b7a9b6d9a2e60a6e",

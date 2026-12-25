@@ -4,7 +4,13 @@
 // bittikten sonra pano güncellenir.
 (async () => {
   'use strict';
-  const t = await window.GAI18n, R = window.GAME_RULES, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
+  const t0 = await window.GAI18n, R = window.GAME_RULES, K = window.GAKernel(R), api = K.api, bridge = window.MasalBridge;
+  // {name_gen} gibi ekli adlar tek yardımcıdan gelir
+  const t = (key, vars = {}) => {
+    const more = {};
+    for (const [k, v] of Object.entries(vars)) if (typeof v === 'string') for (const c of ['gen', 'acc', 'dat', 'loc']) more[`${k}_${c}`] = R.ek(v, c);
+    return t0(key, { ...more, ...vars });
+  };
   const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
   const world = $('world'), canvas = $('court'), g = canvas.getContext('2d'), board = $('board'), controls = $('controls'), coach = $('coach'), drop = $('drop');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)'), P = R.PLAYERS, fmt = R.fmt, nameOf = R.nameOf;
@@ -185,12 +191,15 @@
   }
   /** Nişan: rahat açı/güçten sapmayı el titremesi belirler; yelpaze sapma aralığını gösterir. */
   function aimPreview(who, aim, pull) {
-    const [da, dv] = R.spreadOf(K.S, who);
-    for (const [sa, sv] of [[1, 1], [0, 0], [-1, -1]]) {
-      const path = R.simulate(who, aim, pull, [sa * da, sv * dv]).path;
-      g.fillStyle = sa ? 'rgba(18,50,54,.4)' : 'rgba(18,50,54,.9)';
-      for (let i = 4; i < Math.min(path.length, step().k === 'play' ? 56 : 30); i += 4) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), (sa ? 3.5 : 5.5) * view.s, 0, 7); g.fill(); }
-    }
+    const paths = step().k === 'play' ? R.previewPaths(K.S, who, aim, pull) : (() => {
+      const [da, dv] = R.spreadOf(K.S, who);
+      return [[1, 1], [0, 0], [-1, -1]].map(([sa, sv]) => R.simulate(who, aim, pull, [sa * da, sv * dv]).path.slice(0, 30));
+    })();
+    paths.forEach((path, k) => {
+      const mid = k === 1;
+      g.fillStyle = mid ? 'rgba(18,50,54,.9)' : 'rgba(18,50,54,.4)';
+      for (let i = 4; i < path.length; i += 4) { g.beginPath(); g.arc(sx(path[i][0]), sy(path[i][1]), (mid ? 5.5 : 3.5) * view.s, 0, 7); g.fill(); }
+    });
   }
   /** Açılışta örnek: hayalet parmak geri-aşağı çeker, hayalet top uçar. Çocuk dokununca biter. */
   const demoOn = () => !demoOff && !quick() && K.S.li === 0 && K.S.ti === 0 && !K.S.shotSeq && !flight && !drag && SHOOTING();
@@ -703,18 +712,18 @@
       const team = S.team.length > 1 ? S.team : [S.chosen];
       const c = card(t(team.length > 1 ? 'proofTitle2' : 'proofTitle', { name: team.map(nameOf).join(' ve ') })), w = el(c, 'div', '', 'work');
       spiker(w, 'think', t(st.review ? 'askCoach' : 'ask'));
-      const list = el(w, 'div', '', 'hand'), mode = S.task.steps[0].mode;
-      // bütün kartların başlığı aynı: karar başlıktan değil içerikten verilir
+      const list = el(w, 'div', '', 'hand'), mode = S.task.steps[0].mode, ids = S.task.cardIds;
+      // bütün kartlar aynı kalıpta: karar başlıktan ya da sözcükten değil, sayılardan verilir
       for (const k of S.task.proofs) {
-        const key = k === 'rate' && (mode === 'count' || mode === 'mean') ? `rate_${mode}` : k;
-        answerCard(list, `proof-${k}`, t('proofHead'), team.map((id) => t(`proof.${key}.body`, proofVars(S, id))).join(' · '));
+        const v = S.task.cards[k], vars = { N: S.task.cardN, name: nameOf(ids[0]), x: fmt(v[0]), other: nameOf(ids.at(-1)), y: fmt(v.at(-1)) };
+        if (ids.length > 2) Object.assign(vars, { name2: nameOf(ids[1]), x2: fmt(v[1]) });
+        answerCard(list, `proof-${k}`, t('proofHead'), t(mode === 'mean' ? 'proof.card.mean' : ids.length > 2 ? 'proof.card.two' : 'proof.card', vars));
       }
     } else if (st.k === 'limit') {
       const best = R.row(S, S.task.best), c = card(t(S.task.kind === 'field' ? 'fieldLimitTitle' : 'limitTitle', { name: nameOf(S.task.best) })), w = el(c, 'div', '', 'work');
       spiker(w, 'think', t('askLimit'));
       const list = el(w, 'div', '', 'hand'), field = S.task.kind === 'field' ? '.field' : '';
-      const vars = { n: best.shots.length, h: R.hits(best), x: best.shots.length - R.hits(best) };
-      for (const k of S.task.limits) answerCard(list, `limit-${k}`, t('limitHead'), t(`claim.${k}${field}`, vars));
+      for (const k of S.task.limits) { const c2 = S.task.claims[k]; answerCard(list, `limit-${k}`, t('limitHead'), t(`claim.${c2.kind}${field}`, R.claimVars(c2))); }
     } else if (st.k === 'say') {
       const m = S.match, c = card(t('spikerName'));
       const again = el(c, 'div', '', 'again');
@@ -728,8 +737,7 @@
       spiker(w, m.made ? 'shout' : 'think', t(m.made ? 'claim.in' : 'claim.out', { name: nameOf(m.p) }));
       if (!S.waitGo) {
         const list = el(w, 'div', '', 'hand'), r = R.row(S, m.p);
-        const side = m.made ? 'in' : 'out';
-        for (const k of S.task.says) answerCard(list, `say-${k}`, t(`say.${k}.${side}.head`), t(`say.${k}.${side}.body`, { h: R.hits(r), n: r.shots.length }));
+        for (const k of S.task.says) answerCard(list, `say-${k}`, t('sayHead'), t('say.card', { h: R.hits(r), n: r.shots.length, k: S.task.sayCards[k] }));
       }
     }
   }
