@@ -65,3 +65,5 @@ Zip'lerin lisans kaydı: [UPSTREAM_GAMES.md](licenses/UPSTREAM_GAMES.md). Ayrın
 Yeni 30 eşleşme, sahibin kendi oyunları ve kaynağı bulunamayan oyunlar: [OYUN_KAYNAK_RAPORU_2026-12-25.md](research/OYUN_KAYNAK_RAPORU_2026-12-25.md). İndirim Avcısı artık Fury Strike, Takım Menajeri (10-04) artık Tactica FC kullanır; bu iki satırda yukarıdaki ve eski araştırmalardaki eşleşmelerin yerine bu rapor geçer.
 
 **Yeni oyunların sırası (sahip onayı 2026-12-25):** Takım Menajeri (01-22), Lazer Labirenti, Karanlık Şehir, Genç Bilim İnsanı, Noktalama Polisi, Kim Kimdir?, Find Your Way, Holiday Adventure, Toplum Mimarı, Robot Fabrikası.
+
+**Kaynağı olmayan 44 oyun ve Türkçe eğitim repoları:** [ADAY_LISTESI_2026-12-25.md](research/ADAY_LISTESI_2026-12-25.md). Kültür Yolculuğu, Siber Dedektif, Robot Labirenti ve Matematik Adası için yukarıdaki eski kaynaklar yedek kalır. Lisansı olmayan repolardan kod, metin ve çizim kopyalanmaz; oynanış bizim kodumuz ve çizimlerimizle kurulur.
