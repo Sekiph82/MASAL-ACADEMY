@@ -9,7 +9,7 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 ### 001 · Sekize Beşlik İlk Park · Model (Ayla gösterir) · Döşeme Arabası · kasaba
 
 - Beceri: Dikdörtgen parseli sıra sıra döşeyerek alan = sıra sayısı × sıradaki kare bağıntısını gözden geçirme (bileşen 2a, 3a, 3c)
-- Soru: Baş Mimar Ayla Çınar Parkı'nın 8 m × 5 m parselinde çim döşemeyi gösteriyor: "Parsel 1 m × 1 m karelere bölünmüş. Bir sırada 8 kare var; ben iki sıra döşedim." Kalan sıraları sen döşe, sonra Ayla'nın kuralını parselin ölçüleriyle kur ve çim siparişini yaz.
+- Soru: Ayla 8 m × 5 m parselde çim döşemeyi gösteriyor: "Parsel 1 m × 1 m karelere bölündü. Bir sırada 8 kare var; iki sıra döşedim." Kalan sıraları döşe, kuralı parselin ölçüleriyle kur ve çim siparişini yaz.
 - Kasabada (`lay_rows`): Ayla ilk iki sırayı döşer; öğrenci kalan sıralara dokundukça 8 karelik çim şeridi zıplayarak iner, sayaç '3 sıra × 8 kare' diye artar; son sırada parsel tamamen yeşerir.
 - Parseller: p1: 8 × 5 dikdörtgen
 - Adımlar: Döşeme Arabası'yla kalan sıraları ser. → Kuralı kur: parselin kenarlarına dokun, araya işlemi koy. → Çim siparişini yaz.
@@ -97,7 +97,7 @@ _tam seviye · bileşenler: 2a, 3a, 3c · hata kodları: E_ADD_SIDES, E_CALC, E_
 ### 006 · Sınıfın Halı Kareleri · Transfer (Proje Masası) · Döşeme Arabası · sınıf
 
 - Beceri: Okul bağlamında zemin karolarını sıra sıra yerleştirerek alanı bulma (bileşen 2a, 3a, 3c)
-- Soru: Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir, işlemini zeminin ölçüleriyle kur ve kaç karo gerektiğini bul. Bir arkadaşın "çevre kadar, 34 karo yeter" diyor; önerisini sonucunla sına.
+- Soru: 9 m × 8 m sınıf zemini 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra döşe, işlemini kur ve karo sayısını bul. Arkadaşın "Çevre kadar, 34 karo yeter." diyor; bunu sonucunla sına.
 - Kasabada (`lay_rows`): Proje Masası'nda sınıf maketi belirir; öğrenci halı karo şeritlerini sıralara yerleştirir, maket kapı tarafından pencereye doğru dolar.
 - Parseller: p1: 9 × 8 dikdörtgen
 - Adımlar: Karo sıraları. → Yöntemini kur. → Karo sayısı.
@@ -119,7 +119,7 @@ _tam seviye · bileşenler: 2a, 3a, 3b, 3c, 3ç · hata kodları: E_ADD_SIDES, E
 ### 007 · Fırın Bahçesinin Ölçü Etiketleri · Model (Ayla gösterir) · Sipariş Defteri · kasaba
 
 - Beceri: Gerçek yaşam probleminde alanla ilgili bileşenleri (kenarlar, birim) gereksiz verilerden ayırma (bileşen 2a, 3a, 3b, 3c)
-- Soru: Fırın bahçesine çim serilecek. Ayla parselde dört etiket gösteriyor: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: "Çim zemini kaplar; bana yalnız tabanı kaplayan ölçüler lazım." Gerekli etiketleri seç, sonra kamyona doğru yükü yükle.
+- Soru: Fırın bahçesine çim serilecek. Parselde dört etiket var: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: "Bana yalnız tabanı kaplayan ölçüler lazım." Gerekli etiketleri seç, kamyonu yükle.
 - Kasabada (`tag`): Parselin üstünde dört ölçü etiketi asılıdır; Ayla gerekli etiketlere dokununca etiketler yeşil yanar, gereksizler (ağaç boyu, eski çit) soluklaşır.
 - Parseller: p1: 10 × 6 dikdörtgen
 - Adımlar: Gerekli ölçü etiketlerine dokun. → Kamyona doğru yükü yükle.
@@ -402,7 +402,7 @@ _tam seviye · bileşenler: 3a, 3c, 3d, 3e · hata kodları: E_BAD_CUT, E_BOUNDI
 ### 021 · Okul Önündeki U Meydan · Azalan yardım · Kesme Bandı · kasaba
 
 - Beceri: U biçimli parselde önce tahmin yapıp sonra üç dikdörtgene kesme (bileşen 3a, 3c, 3d, 3e)
-- Soru: Okul önündeki meydan U biçiminde: 12 m × 8 m'lik dikdörtgenin üst kenarının ortasından 4 m genişliğinde, 5 m derinliğinde bir parça bahçe olarak ayrılmış (soldan 4 m sonra başlıyor). Önce tahmin bayrağını dik, sonra bandı sürükleyip kes ve alanı yaz.
+- Soru: Okul meydanı U biçiminde: 12 m × 8 m dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 4 m genişliğinde, 5 m derinliğinde bahçe ayrılmış. Tahmin bayrağını dik, bantla kes ve alanı yaz.
 - Kasabada (`flag`): Öğrenci tahmin bayrağını sayı şeridine diker; kesimden sonra gerçek alan şeritte yanar ve bayrağın aralığa düşüp düşmediği görünür.
 - Parseller: p1: U: 12 × 8, girinti 4 × 5 (soldan 4)
 - Adımlar: Tahmin bayrağını dik. → Parseli kes. → Alanı yaz.
@@ -699,7 +699,7 @@ _vaka · bileşenler: 2a, 3a, 3b, 3c, 3d, 3e, 3f, 3ç · hata kodları: E_ADD_SI
 ### 035 · U Biçimli Çocuk Bahçesi · Vaka · Kesme Bandı · kasaba
 
 - Beceri: U parseli kesip alanını bulma ve yolu kendi sözleriyle anlatma (bileşen 3a, 3c, 3d, 3e, 3ç)
-- Soru: Açılış günü, gün sonu: çocuk bahçesi U biçiminde; 14 m × 9 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde ve 4 m derinliğinde bir girinti var. Parseli kes, alanı yaz ve çözüm yolunu adım adım sırala.
+- Soru: Çocuk bahçesi U biçiminde: 14 m × 9 m dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde, 4 m derinliğinde girinti var. Parseli kes, alanı yaz ve çözüm adımlarını sırala.
 - Kasabada (`cut`): Gün sonunda U bahçe kesilir; üç parça ayrı ayrı yanar, öğrencinin sesli notu Mimar Defteri'ne kaydedilir.
 - Parseller: p1: U: 14 × 9, girinti 4 × 4 (soldan 5)
 - Adımlar: Kesimi seç. → Alanı yaz. → Yolunu anlat.
@@ -804,7 +804,7 @@ _tam seviye · bileşenler: 1a, 1b · hata kodları: E_UNIT_LENGTH_
 ### 041 · Sergi Panosundaki Fotoğraf Kareleri · Transfer (Proje Masası) · Karo Atölyesi · sergi
 
 - Beceri: Sergi panosunda m² ile dm² ilişkisini kullanarak kare fotoğraf sayısını bulma (bileşen 1a, 1b)
-- Soru: Bir okul sergisinde iki tane 1 m × 1 m'lik pano var. Panolar arada boşluk kalmayacak biçimde 1 dm × 1 dm'lik kare fotoğraflarla kaplanacak. Önce her panodan birer sıra al: bu sıralarda toplam kaç fotoğraf var? Sonra çerçeveyi doldur ve fotoğraf sayısını yaz.
+- Soru: Sergide iki tane 1 m × 1 m pano, 1 dm × 1 dm kare fotoğraflarla boşluksuz kaplanacak. Önce her panodan birer sıra al: bu sıralarda toplam kaç fotoğraf var? Sonra çerçeveyi doldurup fotoğraf sayısını yaz.
 - Kasabada (`lay_tiles`): Proje Masası'nda iki tane 1 m × 1 m'lik pano maketi belirir; öğrenci 1 dm'lik fotoğraf kartlarını sıra sıra dizer.
 - Adımlar: Her panodan birer sıra: kaç fotoğraf? → Fotoğraflar.
 - Etkileşim (cevap anahtarı):
@@ -822,7 +822,7 @@ _tam seviye · bileşenler: 1a, 1b, 1c, 3a · hata kodları: E_UNIT_DIRECTION, E
 ### 042 · Merdivende İki Basamak İnmek · Model (Ayla gösterir) · Birim Merdiveni · kasaba
 
 - Beceri: m²den cm²ye geçerken her basamakta 100 ile çarpıldığını çıkarma (bileşen 1a, 1b, 1c, 3a)
-- Soru: Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: "Bir basamak inince karenin kenarına 10 küçük birim sığar. Peki karenin içine kaç küçük kare sığar? Sıraları say, sonra bul." Kartı önce dm², sonra cm² basamağına indir.
+- Soru: Rıhtım tabelası 4 m²; boyacı alanı cm² istiyor. Ayla: "Bir basamak inince karenin kenarına 10 küçük birim sığar. Karenin içine kaç küçük kare sığar? Sıraları say." Kartı önce dm², sonra cm² basamağına indir.
 - Kasabada (`ladder`): Birim Merdiveni'nde m², dm², cm², mm² basamakları vardır; Ayla 4 m²'lik tabela kartını bir basamak indirince kart 400 dm²'ye, bir daha indirince 40000 cm²'ye dönüşür.
 - Adımlar: Kartı dm² basamağına indir. → Kartı cm² basamağına indir.
 - Etkileşim (cevap anahtarı):
@@ -1147,7 +1147,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 ### 060 · İki Paralel Yol Arasındaki Üç Parsel · Model (Ayla gösterir) · Paralel Yollar · kasaba
 
 - Beceri: İki paralel yol arasındaki dikdörtgen, paralelkenar ve üçgen parsellerin yüksekliklerinin eşit olduğunu görme (bileşen 2b, 2c, 3b, 3e)
-- Soru: Rıhtım Caddesi ile Kanal Yolu paralel; aralarındaki dik uzaklık 8 m. Aralarında üç parsel var: 6 m tabanlı dikdörtgen, 6 m tabanlı paralelkenar (eğik kenar 10 m) ve 12 m tabanlı üçgen. Ayla kazığı gösteriyor. Yükseklikleri seç, sonra üç parselin toplam alanını yaz.
+- Soru: Paralel iki cadde arasındaki dik uzaklık 8 m. Arada 6 m tabanlı dikdörtgen, 6 m tabanlı paralelkenar (eğik kenar 10 m) ve 12 m tabanlı üçgen parsel var. Yükseklikleri seç, üç parselin toplam alanını yaz.
 - Kasabada (`stake`): Ayla Rıhtım Caddesi'nden Kanal Yolu'na tek bir dik kazık çakar; kazık üç parselin üstünden kayar ve her birinde 8 m'yi gösterir.
 - Parseller: p1: 6 × 8 dikdörtgen; p2: paralelkenar taban 6, yükseklik 8, eğik kenar 10; p3: üçgen taban 12, yükseklik 8
 - Adımlar: Kazığı kaydır. → Yükseklikleri seç. → Toplam alanı yaz.
@@ -1168,7 +1168,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 ### 061 · Kayık Parkının İki Yüksekliği · Rehberli · Paralel Yollar · kasaba
 
 - Beceri: Paralelkenarda her tabanın kendi yüksekliğiyle eşleştiğini iki ayrı hesapla doğrulama (bileşen 2b, 2c, 3b, 3e)
-- Soru: Kayık parkı paralelkenar: kenarları 15 m ve 5 m. 15 m'lik kenara ait yükseklik 4 m, 5 m'lik kenara ait yükseklik 12 m. Adım 1: 15 m'lik taban için kazığı seç. Adım 2: alanı yaz. Adım 3: 5 m'lik kenarı taban alıp yeniden hesapla.
+- Soru: Paralelkenar kayık parkının kenarları 15 m ve 5 m; bunlara ait yükseklikler sırasıyla 4 m ve 12 m. 15 m taban için kazığı seç, alanı yaz, sonra 5 m kenarı taban alıp yeniden hesapla.
 - Kasabada (`stake`): Öğrenci iki kazık çakar: 15 m'lik tabana dik 4 m'lik kazık ve 5 m'lik kenara dik 12 m'lik kazık; yanlış eşleşmede kazık havada kalır.
 - Parseller: p1: paralelkenar taban 15, yükseklik 4, eğik kenar 5
 - Adımlar: Kazığı seç. → Alanı yaz. → Öbür tabanla kontrol et.
@@ -1210,7 +1210,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 ### 063 · Yanlış Kazıkla Yapılan Hesap · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Bir kenarı başka kenara ait yükseklikle çarpan hatalı çözümü bulma (bileşen 2b, 2c, 3b, 3e)
-- Soru: Tekne çekek yeri paralelkenar: kenarlar 20 m ve 5 m; 20 m'lik kenara ait yükseklik 3 m, 5 m'lik kenara ait yükseklik 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: her kenarı kendi kazığıyla eşleştirip işlemi kur.
+- Soru: Paralelkenar tekne yerinde kenarlar 20 m ve 5 m; bunlara ait yükseklikler sırasıyla 3 m ve 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, kenarları kendi kazıklarıyla eşleştirip işlemi kur.
 - Kasabada (`inspect`): Hatalı fiş seçilince 12 m'lik kazık 20 m'lik tabana çakılır; kazığın ucu karşı yolu aşıp denize iner.
 - Parseller: p1: paralelkenar taban 20, yükseklik 3, eğik kenar 5
 - Adımlar: Hatalı fiş. → Fişi düzelt: doğru işlemi kur.
@@ -1248,7 +1248,7 @@ _tam seviye · bileşenler: 2b, 2c, 3b, 3e · hata kodları: E_ADD_SIDES, E_HEIG
 ### 065 · Müze Duvarındaki Panolar · Transfer (Proje Masası) · Paralel Yollar · müze
 
 - Beceri: Müze bağlamında iki paralel şerit arasındaki üçgen ve paralelkenar panoların alanını karşılaştırma (bileşen 2b, 2c, 3b, 3e)
-- Soru: Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Panolar asılmadan önce yere serildi. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.
+- Soru: Müze duvarında iki paralel şerit arası 5 m. Araya 12 m tabanlı üçgen pano ve 6 m tabanlı paralelkenar pano (eğik kenarı 13 m) asılacak. Üçgenin işlemini kur, iki panonun alanını yaz ve karşılaştır.
 - Kasabada (`stake`): Proje Masası'nda müze duvarı maketi açılır; öğrenci iki paralel şerit arasına dik kazık yerleştirir ve kazık iki panonun yanından kayar.
 - Parseller: p1: üçgen taban 12, yükseklik 5; p2: paralelkenar taban 6, yükseklik 5, eğik kenar 13
 - Adımlar: Üçgen panonun işlemini kur. → Üçgen pano. → Paralelkenar pano.
@@ -1271,7 +1271,7 @@ _vaka · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3c, 3e · hata kodları: E_ADD
 ### 066 · İskele Kahvesinin Karo Zemini · Vaka · Karo Atölyesi · kasaba
 
 - Beceri: m² ile dm² ilişkisini kullanarak karo sayısını bulma (bileşen 1a, 1b)
-- Soru: Rıhtım günü, sabah: iskele kahvesinin zemini dört tane 1 m × 1 m'lik bölüm. Hepsi 1 dm × 1 dm karolarla kaplanacak. Önce her bölümden birer sıra al: bu sıralarda toplam kaç karo var? Sonra çerçeveyi doldur ve karo sayısını yaz.
+- Soru: İskele kahvesinin zemininde dört tane 1 m × 1 m bölüm var; 1 dm × 1 dm karolarla kaplanacak. Önce her bölümden birer sıra al: bu sıralarda toplam kaç karo var? Sonra çerçeveyi doldurup karo sayısını yaz.
 - Kasabada (`lay_tiles`): Vaka sabahı: iskele kahvesinin dört çerçevesi yanar; öğrenci karo sayısını yazınca karolar dökülür ve masalar dizilir.
 - Adımlar: Her bölümden birer sıra: kaç karo? → Karo sayısı.
 - Etkileşim (cevap anahtarı):
@@ -1355,7 +1355,7 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 071 · Kütüphane Avlusunda İki Yol · Model (Ayla gösterir) · İki Yol Masası · kasaba
 
 - Beceri: L parselin alanını iki farklı yolla (parçala-topla, bütünden çıkar) bulup yolları karşılaştırma (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Kütüphane avlusu L biçiminde: 10 m × 8 m'lik dikdörtgenin sağ üst köşesinden 4 m × 5 m eksik. Ayla birinci yolu gösterdi: soldan 6 m'de keser, 6 × 8 = 48 ve 4 × 3 = 12, toplam 60 m². İkinci yolu sen dene: bütünden eksik köşeyi çıkar. İşlemi kur, alanı yaz ve iki yolun sonucunu karşılaştır.
+- Soru: L avlu: 10 m × 8 m dikdörtgenin sağ üstünden 4 m × 5 m eksik. Ayla soldan 6 m’de kesti: 48 + 12 = 60 m². Sen bütünden eksik köşeyi çıkar, alanı yaz ve karşılaştır.
 - Kasabada (`order`): İki Yol Masası'nda parselin iki kopyası yan yana durur; Ayla soldakini keser (48 + 12), öğrenci sağdakine bütün parseli döşeyip eksik köşeyi geri kaldırır. İki sayaç aynı sayıda durunca masa zili çalar.
 - Parseller: p1: L: 10 × 8, eksik köşe 4 × 5
 - Adımlar: İkinci yolun işlemi. → İkinci yol.
@@ -1372,7 +1372,7 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 072 · Belediye Önündeki U Meydan · Rehberli · İki Yol Masası · kasaba
 
 - Beceri: U parselde parçala-topla ve bütünden çıkar yollarını uygulayıp hangisinin daha kısa olduğunu değerlendirme (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Belediye önündeki meydan U biçiminde: 13 m × 7 m'lik dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Adım 1: kes. Adım 2: parçaları topla. Adım 3: bütünden girintiyi çıkaran işlemi kur. Adım 4: sonucu yaz; iki yol aynı alanı vermeli.
+- Soru: U biçimli meydan: 13 m × 7 m dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 5 m genişliğinde, 4 m derinliğinde girinti var. Kes, parçaları topla; bütünden girintiyi çıkaran işlemi kur ve sonucu yaz.
 - Kasabada (`cut`): Öğrenci soldaki kopyayı iki dikey çizgiden keser, sağdaki kopyaya girinti bloğunu oturtup kaldırır; masada iki yolun işlem sayıları taş taş dizilir.
 - Parseller: p1: U: 13 × 7, girinti 5 × 4 (soldan 4)
 - Adımlar: Kesim. → Parçala-topla. → Bütünden çıkarma işlemi. → Bütünden çıkar.
@@ -1419,7 +1419,7 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 074 · İki Yolun Çeliştiği Fiş · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: İki yol farklı sonuç verince hatalı adımı bulup doğru sonucu seçme (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Sahne arkasındaki arsa L biçiminde: 12 m × 9 m'lik dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesme yolunu, Mavi Kask çıkarma yolunu kullandı; sonuçlar farklı. Hatalı fişi bul, sonra çıkarma yolunun doğru işlemini kur: iki yol aynı alanı vermeli.
+- Soru: L biçimli arsa: 12 m × 9 m dikdörtgenin sağ üst köşesinden 7 m × 4 m eksik. Sarı Kask kesti, Mavi Kask çıkardı; sonuçlar farklı. Hatalı fişi bul, sonra çıkarma yolunun doğru işlemini kur.
 - Kasabada (`inspect`): Masada iki sayaç farklı sayılarda durur ve kırmızı yanar; öğrenci hatalı fişe dokununca o kopyada eksik köşe geri kaldırılmak yerine üstüne bir blok daha eklenir.
 - Parseller: p1: L: 12 × 9, eksik köşe 7 × 4
 - Adımlar: Hatalı fiş. → Çıkarma yolunu düzelt.
@@ -1462,7 +1462,7 @@ _tam seviye · bileşenler: 3c, 3d, 3e, 3f, 3g · hata kodları: E_BAD_CUT, E_BO
 ### 076 · Hastane Bahçesinin U Biçimi · Transfer (Proje Masası) · İki Yol Masası · hastane
 
 - Beceri: Hastane bağlamında U biçimli bahçeyi iki yolla hesaplayıp yolları değerlendirme (bileşen 3c, 3d, 3e, 3f, 3g)
-- Soru: Bir hastane bahçesi U biçiminde: 16 m × 10 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 6 m genişliğinde, 7 m derinliğinde bir avlu var; avlu taş kalacak. Kes ve parçaları topla. Sonra ikinci yolu işlem olarak kur ve iki sonucu karşılaştır.
+- Soru: U biçimli hastane bahçesi: 16 m × 10 m dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 6 m genişliğinde, 7 m derinliğinde taş avlu var. Kes ve parçaları topla; ikinci yolu işlem olarak kurup karşılaştır.
 - Kasabada (`cut`): Proje Masası'nda bahçe maketi iki kopya açılır; öğrenci birini yatay keser, ötekinden girinti bloğunu kaldırır.
 - Parseller: p1: U: 16 × 10, girinti 6 × 7 (soldan 5)
 - Adımlar: Kes. → Topla. → İkinci yolu kur. → İkinci sonucu yaz.
@@ -1541,7 +1541,7 @@ _tam seviye · bileşenler: 1c, 3a, 3c, 3d, 3e, 3f · hata kodları: E_BOUNDING_
 ### 080 · Sahne Zemininde Eksik Boya · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Kutu sayısını aşağı yuvarlayan hatalı çözümü bulma (bileşen 3a, 3c, 3d, 3e, 3f)
-- Soru: Sahne zemini L biçiminde: 10 m × 6 m'lik dikdörtgenin bir köşesinden 4 m × 2 m eksik. Bir kutu boya 5 m² boyuyor. Sarı Kask ile Mavi Kask kutu sayısını hesapladı; biri hatalı. Hatalı fişi bul, sonra kamyona yetecek kadar kutu yükle.
+- Soru: L biçimli sahne zemini: 10 m × 6 m dikdörtgenin bir köşesinden 4 m × 2 m eksik. Bir kutu boya 5 m² boyuyor. Sarı Kask ile Mavi Kask’tan biri kutu sayısında yanıldı. Hatalı fişi bul, kamyonu yükle.
 - Kasabada (`inspect`): Hatalı fiş seçilince 10 kutu boya sahneye sürülür; sahnenin bir köşesinde 2 m² boyasız kalır ve kırmızı yanıp söner.
 - Parseller: p1: L: 10 × 6, eksik köşe 4 × 2
 - Adımlar: Hatalı fiş. → Yüklenecek kutu.
@@ -1602,7 +1602,7 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 ### 083 · Yöntem Atlasının İlk Sayfaları · Model (Ayla gösterir) · Yöntem Atlası · kasaba
 
 - Beceri: Öğrenilen stratejileri (parçala/çıkar, kaydır, ikiz) parsel türlerine göre sınıflayıp bir parsele uygulama (bileşen 3e, 3g, 3ğ)
-- Soru: Ayla stratejilerini Yöntem Atlası'na topluyor: "Dikdörtgen parçalara ayrılan parseller → parçala ya da bütünden çıkar; paralelkenar → kaydır; üçgen → ikizini ekle, yarısını al." Parsel kartlarını sayfalara yerleştir, sonra 9 m × 7 m'lik dikdörtgenden 3 m × 4 m köşesi eksik L parselin alanını bütünden çıkararak yaz.
+- Soru: Ayla yöntemleri topluyor: "Dikdörtgenlere ayrılan parsel: parçala ya da çıkar. Paralelkenar: kaydır. Üçgen: ikizini ekle, yarısını al." Kartları sayfalara yerleştir; 9 m × 7 m dikdörtgenden 3 m × 4 m köşesi eksik L’nin alanını yaz.
 - Kasabada (`place`): Ayla Yöntem Atlası'nın sayfalarını açar; öğrenci parsel kartlarını sürükleyip uygun sayfaya koyar, sayfa kartı kabul edince parsel kasabada parlar.
 - Parseller: p1: L: 9 × 7, eksik köşe 3 × 4
 - Adımlar: Kartları sayfalara yerleştir. → L parseli bütünden çıkararak hesapla.
@@ -1686,7 +1686,7 @@ _tam seviye · bileşenler: 3e, 3g, 3ç, 3ğ · hata kodları: E_BOUNDING_BOX, E
 ### 088 · Kamp Alanının Çadır Zemini · Transfer (Proje Masası) · Yöntem Atlası · kamp alanı
 
 - Beceri: Kamp bağlamında uygun stratejiyi seçip yeni bir L zemine uygulama ve gerekçesini yazma (bileşen 3e, 3g, 3ç, 3ğ)
-- Soru: Bir kamp alanının çadır zemini L biçiminde: 20 m × 15 m'lik dikdörtgenin bir köşesinden 8 m × 6 m'lik bölüm göl kıyısı olduğu için boş kalacak. Uygun stratejiyi zeminin ölçüleriyle işlem olarak kur, alanı yaz ve çözüm yolunun adımlarını sırala.
+- Soru: L biçimli çadır zemini: 20 m × 15 m dikdörtgenin bir köşesindeki 8 m × 6 m göl kıyısı boş kalacak. Uygun yöntemi ölçülerle işlem olarak kur, alanı yaz ve çözüm adımlarını sırala.
 - Kasabada (`record`): Proje Masası'nda kamp alanı maketi açılır; öğrenci atlastan bir sayfa seçip maketin üstüne koyar, sonra sesli notunu kaydeder.
 - Parseller: p1: L: 20 × 15, eksik köşe 8 × 6
 - Adımlar: Stratejini işlem olarak kur. → Alanı yaz. → Gerekçeni yaz.
@@ -1726,7 +1726,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
 ### 090 · İki Kenarı Birden Katlamak · Rehberli · Genelleme Kulesi · kasaba
 
 - Beceri: İki kenar birden iki katına çıkınca alanın dört katına çıktığını görüp yanlış genellemeyi çürütme (bileşen 3h, 3ğ)
-- Soru: Kulede ikinci kart: "Dikdörtgenin iki kenarı da 2 katına çıkarsa alanı da 2 katına çıkar." Adım 1: 2 m × 3 m'lik parselin iki kenarını da iki katına çıkar ve yeni alanı yaz. Adım 2: kartı rafa koy. Adım 3: nedenini seç.
+- Soru: Kulede kart: "Dikdörtgenin iki kenarı da 2 katına çıkarsa alanı da 2 katına çıkar." 2 m × 3 m parselin iki kenarını iki katına çıkar, yeni alanı yaz; kartı rafa koy ve nedenini seç.
 - Kasabada (`lamp`): Öğrenci iki kenarı birden iki katına sürükler; eski parselin dört kopyası belirir. Kart 'her zaman' rafına konursa lamba söner.
 - Parseller: p1: 2 × 3 dikdörtgen
 - Adımlar: İki kenarı da uzat. → Yeni alanı yaz. → Kartı rafa koy. → Nedenini seç.
@@ -1747,7 +1747,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
 ### 091 · Bir Metre Uzatma Kartı · Azalan yardım · Genelleme Kulesi · kasaba
 
 - Beceri: Bazen doğru olan bir genellemeyi karşı örnekler seçerek sınama (bileşen 3h, 3ğ)
-- Soru: Kulede üçüncü kart: "Dikdörtgenin bir kenarı 1 m uzatılırsa alanı 1 m² artar." Örnek parseller (uzatılan kenar × öbür kenar): 4 × 1, 3 × 4, 6 × 1, 2 × 5. Kartı çürüten karşı örnekleri seç, kartı rafa koy ve gerekçeni seç.
+- Soru: Kulede kart: "Dikdörtgenin bir kenarı 1 m uzatılırsa alanı 1 m² artar." Parseller (uzatılan × öbür kenar): 4 × 1, 3 × 4, 6 × 1, 2 × 5. Karşı örnekleri seç, kartı rafa koy, gerekçeni seç.
 - Kasabada (`lamp`): Öğrenci örnek parsellere dokunur; her birinde bir kenar 1 m uzar ve eklenen şerit yanar. Şerit 1 kareden uzunsa lamba kırmızı yanar.
 - Adımlar: Karşı örnekleri seç. → Kartı rafa koy. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
@@ -1765,7 +1765,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
 ### 092 · Paralelkenarda Kenar Çarpımı Kartı · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Dikdörtgen örneklerinden paralelkenara aşırı genelleme yapan hatalı çözümü bulma (bileşen 2c, 3h, 3ğ)
-- Soru: Kart: "Bir paralelkenarın alanı, iki komşu kenarının çarpımıdır." Sarı Kask iki dikdörtgende denedi ve kartı doğru buldu; 8 m tabanlı, 10 m eğik kenarlı, 6 m yüksekliğindeki parselin alanını 8 × 10 = 80 yazdı. Mavi Kask 48 yazdı. Hatalı fişi bul, sonra kartı rafa koy.
+- Soru: Kart: "Paralelkenarın alanı iki komşu kenarının çarpımıdır." Sarı Kask iki dikdörtgende doğru buldu; 8 m taban, 10 m eğik kenar, 6 m yükseklikli parsele 80 yazdı. Mavi Kask 48 yazdı. Hatalı fişi bul, kartı rafla.
 - Kasabada (`inspect`): Hatalı fiş seçilince kart 'her zaman' rafına konur; kule bir eğik parselin üstüne ışık tutar ve 80 karelik ışık parselden taşar.
 - Parseller: p1: paralelkenar taban 8, yükseklik 6, eğik kenar 10
 - Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Kartı rafa koy.
@@ -1800,7 +1800,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
 ### 094 · Alan Kenarlardan Büyük mü? · Transfer (Proje Masası) · Genelleme Kulesi · matematik
 
 - Beceri: Matematik bağlamında bir alan genellemesini kareli kâğıtta karşı örneklerle değerlendirme (bileşen 3h, 3ğ)
-- Soru: Bir arkadaşın şunu söylüyor: "Bir dikdörtgenin alanının sayı değeri, iki kenar uzunluğunun toplamından her zaman büyüktür." Kareli kâğıtta şu dikdörtgenleri dene: 1 × 7, 3 × 3, 2 × 2, 5 × 4. Karşı örnekleri seç, söylenen genellemeyi değerlendir ve gerekçeni seç.
+- Soru: Arkadaşın diyor ki: "Dikdörtgenin alanının sayı değeri, iki kenarın toplamından her zaman büyüktür." 1 × 7, 3 × 3, 2 × 2, 5 × 4 dikdörtgenlerini dene. Karşı örnekleri seç, genellemeyi değerlendir, gerekçeni seç.
 - Kasabada (`lamp`): Proje Masası'nda kareli kâğıt maketi açılır; öğrenci dikdörtgenleri çizer, alan ve kenar toplamı yan yana yazılır, büyük olanın lambası yanar.
 - Adımlar: Karşı örnekleri seç. → Genellemeyi değerlendir. → Gerekçeni seç.
 - Etkileşim (cevap anahtarı):
@@ -2020,7 +2020,7 @@ _onarım · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3h, 3ğ
 ### 105 · Onarım: Ters Problem ve Strateji · Onarım · Ters Parsel · kasaba
 
 - Beceri: Eksik kenar, gereksiz veri, birim yazımı, strateji kapsamı, tek örnekten genelleme ve tek yol hatalarını onarma (bileşen 2a, 3a, 3b, 3c, 3e, 3h, 3ğ)
-- Soru: Onarım: 99 m²'lik dikdörtgen bahçenin bir kenarı 11 m; fişte bahçe duvarının yüksekliği (3 m) de yazıyor. Eksik kenarı bul, çim siparişini yaz ve bir arkadaşının notunu değerlendir: "9 × 11 = 99 tuttu, demek ki her parselde eksik kenar alan ÷ kenardır; üçgende de."
+- Soru: Onarım: 99 m² dikdörtgen bahçenin bir kenarı 11 m; fişte duvar yüksekliği (3 m) de var. Eksik kenarı bul, çim siparişini yaz ve notu değerlendir: "9 × 11 = 99 tuttu; demek ki üçgende de eksik kenar alan ÷ kenardır."
 - Kasabada (`resize`): Onarım kazığı sürüklenir; her sırada 11 kare eklenir, 99'da kilitlenir. Mimar notları panoda tek tek yanar.
 - Parseller: p1: 11 × 9 dikdörtgen
 - Adımlar: Eksik kenar. → Çim siparişi. → Notu değerlendir.
@@ -2123,10 +2123,10 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 - Etkileşim (cevap anahtarı):
   - **Alan (m²)** · `alan`: p1 → **120** · tuzak: 240 `E_NO_HALF`; 136 `E_SLANT_SIDE`
   - **Değerlendirme** · `secim` _(gerekçe)_
-    - a) 10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yine yarısı; kural doğrulandı. — ✔
+    - a) 10 m × 6 m: paralelkenar 60 m², üçgen 30 m². Yine yarısı; bu örnekte de tuttu. — ✔
     - b) 10 m × 6 m: üçgen de paralelkenar kadar 60 m² olur; 30 m² bunun eksiğidir. — ✘ `E_NO_HALF`
     - c) 10 m × 6 m: dik üçgen 30 m², eğik üçgen 60 m²; yarı olma dik üçgende işler. — ✘ `E_STRATEGY_SCOPE`
-- Çözüm: 16 × 15 ÷ 2 = 120 m². 10 × 6 ÷ 2 = 30 = 60 ÷ 2: çıkarım tutar.
+- Çözüm: 16 × 15 ÷ 2 = 120 m². 10 × 6 ÷ 2 = 30 = 60 ÷ 2: bu örnekte de tuttu. Her üçgende tutmasının nedeni, iki eş üçgenin bir paralelkenar yapmasıdır.
 - `E_NO_HALF` → L10: Üçgen, aynı taban ve yükseklikli paralelkenarın yarısıdır. Taban × yükseklik paralelkenarı verir; ikiye bölmeyi unuttun.
 - `E_SLANT_SIDE` → L9: Eğik kenar yükseklik değildir. Yükseklik, tabana dik inen kazığın uzunluğudur; eğik kenar ondan hep uzundur.
 - `E_STRATEGY_SCOPE` → L15: Bu strateji o probleme uymuyor. Bir stratejiyi taşımadan önce koşullarını kontrol et: parçalar dikdörtgen mi, yükseklik tabana dik mi?
@@ -2183,7 +2183,7 @@ _sınav · bileşenler: 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 
 ### 114 · Sınav: İki Çözüm Yolu · Sınav · Sınav Sayfası · okul
 
 - Beceri: U biçimli alan için iki çözüm yolunu değerlendirme (bileşen 3g)
-- Soru: Bir okul avlusu U biçimindedir: 18 m × 10 m'lik dikdörtgenin üst kenarının ortasından 6 m genişliğinde, 5 m derinliğinde bir bölüm çıkarılmıştır. Avlunun alanını bul. Sonra iki öğrencinin çözüm yolu için doğru değerlendirmeyi seç: Ece: 18 × 10 − 6 × 5. Can: 6 × 10 + 6 × 5 + 6 × 10.
+- Soru: U biçimli 18 m × 10 m avlunun üst ortasında 6 m geniş, 5 m derin oyuk var. Alanı bul, iki yolu değerlendir. Ece: 18×10 − 6×5. Can: 6×10 + 6×5 + 6×10.
 - Parseller: p1: U: 18 × 10, girinti 6 × 5 (soldan 6)
 - Adımlar: Alanı bul. → Değerlendirmeyi seç.
 - Etkileşim (cevap anahtarı):

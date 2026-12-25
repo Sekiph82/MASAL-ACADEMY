@@ -34,7 +34,7 @@
     "action": "lay_rows",
     "cue": "Ayla ilk iki sırayı döşer; öğrenci kalan sıralara dokundukça 8 karelik çim şeridi zıplayarak iner, sayaç '3 sıra × 8 kare' diye artar; son sırada parsel tamamen yeşerir."
    },
-   "question": "Baş Mimar Ayla Çınar Parkı'nın 8 m × 5 m parselinde çim döşemeyi gösteriyor: \"Parsel 1 m × 1 m karelere bölünmüş. Bir sırada 8 kare var; ben iki sıra döşedim.\" Kalan sıraları sen döşe, sonra Ayla'nın kuralını parselin ölçüleriyle kur ve çim siparişini yaz.",
+   "question": "Ayla 8 m × 5 m parselde çim döşemeyi gösteriyor: \"Parsel 1 m × 1 m karelere bölündü. Bir sırada 8 kare var; iki sıra döşedim.\" Kalan sıraları döşe, kuralı parselin ölçüleriyle kur ve çim siparişini yaz.",
    "steps": [
     "Döşeme Arabası'yla kalan sıraları ser.",
     "Kuralı kur: parselin kenarlarına dokun, araya işlemi koy.",
@@ -555,7 +555,7 @@
     "action": "lay_rows",
     "cue": "Proje Masası'nda sınıf maketi belirir; öğrenci halı karo şeritlerini sıralara yerleştirir, maket kapı tarafından pencereye doğru dolar."
    },
-   "question": "Bir sınıfın zemini 9 m × 8 m ve 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra yerleştir, işlemini zeminin ölçüleriyle kur ve kaç karo gerektiğini bul. Bir arkadaşın \"çevre kadar, 34 karo yeter\" diyor; önerisini sonucunla sına.",
+   "question": "9 m × 8 m sınıf zemini 1 m × 1 m halı karolarla kaplanacak. Karoları sıra sıra döşe, işlemini kur ve karo sayısını bul. Arkadaşın \"Çevre kadar, 34 karo yeter.\" diyor; bunu sonucunla sına.",
    "steps": [
     "Karo sıraları.",
     "Yöntemini kur.",
@@ -670,7 +670,7 @@
     "action": "tag",
     "cue": "Parselin üstünde dört ölçü etiketi asılıdır; Ayla gerekli etiketlere dokununca etiketler yeşil yanar, gereksizler (ağaç boyu, eski çit) soluklaşır."
    },
-   "question": "Fırın bahçesine çim serilecek. Ayla parselde dört etiket gösteriyor: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: \"Çim zemini kaplar; bana yalnız tabanı kaplayan ölçüler lazım.\" Gerekli etiketleri seç, sonra kamyona doğru yükü yükle.",
+   "question": "Fırın bahçesine çim serilecek. Parselde dört etiket var: uzun kenar 10 m, kısa kenar 6 m, eski çit 32 m, ağaç boyu 4 m. Ayla: \"Bana yalnız tabanı kaplayan ölçüler lazım.\" Gerekli etiketleri seç, kamyonu yükle.",
    "steps": [
     "Gerekli ölçü etiketlerine dokun.",
     "Kamyona doğru yükü yükle."
@@ -2313,7 +2313,7 @@
     "action": "flag",
     "cue": "Öğrenci tahmin bayrağını sayı şeridine diker; kesimden sonra gerçek alan şeritte yanar ve bayrağın aralığa düşüp düşmediği görünür."
    },
-   "question": "Okul önündeki meydan U biçiminde: 12 m × 8 m'lik dikdörtgenin üst kenarının ortasından 4 m genişliğinde, 5 m derinliğinde bir parça bahçe olarak ayrılmış (soldan 4 m sonra başlıyor). Önce tahmin bayrağını dik, sonra bandı sürükleyip kes ve alanı yaz.",
+   "question": "Okul meydanı U biçiminde: 12 m × 8 m dikdörtgenin üst kenarında, soldan 4 m sonra başlayan 4 m genişliğinde, 5 m derinliğinde bahçe ayrılmış. Tahmin bayrağını dik, bantla kes ve alanı yaz.",
    "steps": [
     "Tahmin bayrağını dik.",
     "Parseli kes.",
@@ -4127,7 +4127,7 @@
     "action": "cut",
     "cue": "Gün sonunda U bahçe kesilir; üç parça ayrı ayrı yanar, öğrencinin sesli notu Mimar Defteri'ne kaydedilir."
    },
-   "question": "Açılış günü, gün sonu: çocuk bahçesi U biçiminde; 14 m × 9 m'lik dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde ve 4 m derinliğinde bir girinti var. Parseli kes, alanı yaz ve çözüm yolunu adım adım sırala.",
+   "question": "Çocuk bahçesi U biçiminde: 14 m × 9 m dikdörtgenin üst kenarında, soldan 5 m sonra başlayan 4 m genişliğinde, 4 m derinliğinde girinti var. Parseli kes, alanı yaz ve çözüm adımlarını sırala.",
    "steps": [
     "Kesimi seç.",
     "Alanı yaz.",

@@ -419,7 +419,8 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     expect(S.solved[T0]).toBe('done');
     expect(S.mastery[lid]).toBe('needs_repair');
     expect(S.repair).toBeTruthy();
-    expect(R.actions(S).some((a: any) => a.id === 'repair')).toBe(true);
+    // onarım seviyesindeyken "Onarım seviyesine git" düğmesi yoktur (yalnız sonucu silerdi); başka yerdeyken vardır
+    expect(R.actions(S).some((a: any) => a.id === 'repair')).toBe(S.repair.levelId !== R.level(S).id);
     expect(new Set(R.LEVELS[li].taskIds).size).toBe(2);
     // yeniden ölçüm: seviyeye dönüşte farklı görev kimlikleri; hatasız tekrar ustalık verir
     const before = new Set(R.LEVELS[li].taskIds);
@@ -803,5 +804,19 @@ describe(`${ID} ses ve "Doğru!" altyazısı`, () => {
     const P = fresh(1); const seen: unknown[] = [];
     for (let g = 0; g < 200 && P.li === 0; g++) { const id = R.solve(P, 1)[0]; const c = play(P, id); if (id.startsWith('key-')) expect(c).toBeNull(); seen.push(c); }
     expect(seen).toContain('ok'); expect(seen).toContain('bell');
+  });
+});
+
+describe(`${ID} metin ölçüleri`, () => {
+  it('yazılı görev metinleri en çok 40 sözcük', () => {
+    const long = Object.values<any>(R.CONTENT.tasks).map((t) => [t.id, String(t.question).split(/\s+/).length]).filter(([, n]) => (n as number) > 40);
+    expect(long).toEqual([]);
+  });
+  it('işlem kurulmadan yazılan yanlış sayıya "işlemi doğru kurdun" denmez', () => {
+    const S = fresh(1);
+    for (let g = 0; g < 100 && R.step(S).kind !== 'number'; g++) act(S, R.solve(S, 1)[0]);
+    for (const id of answerIds(R.step(S), '999')) act(S, id);
+    expect(S.feedback.key).not.toBe('why.E_CALC_ok');
+    expect(tr['why.E_CALC']).not.toContain('doğru ama');
   });
 });

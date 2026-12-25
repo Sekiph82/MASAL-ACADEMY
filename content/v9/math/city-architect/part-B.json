@@ -456,7 +456,7 @@
     "action": "lay_tiles",
     "cue": "Proje Masası'nda iki tane 1 m × 1 m'lik pano maketi belirir; öğrenci 1 dm'lik fotoğraf kartlarını sıra sıra dizer."
    },
-   "question": "Bir okul sergisinde iki tane 1 m × 1 m'lik pano var. Panolar arada boşluk kalmayacak biçimde 1 dm × 1 dm'lik kare fotoğraflarla kaplanacak. Önce her panodan birer sıra al: bu sıralarda toplam kaç fotoğraf var? Sonra çerçeveyi doldur ve fotoğraf sayısını yaz.",
+   "question": "Sergide iki tane 1 m × 1 m pano, 1 dm × 1 dm kare fotoğraflarla boşluksuz kaplanacak. Önce her panodan birer sıra al: bu sıralarda toplam kaç fotoğraf var? Sonra çerçeveyi doldurup fotoğraf sayısını yaz.",
    "steps": [
     "Her panodan birer sıra: kaç fotoğraf?",
     "Fotoğraflar."
@@ -533,7 +533,7 @@
     "action": "ladder",
     "cue": "Birim Merdiveni'nde m², dm², cm², mm² basamakları vardır; Ayla 4 m²'lik tabela kartını bir basamak indirince kart 400 dm²'ye, bir daha indirince 40000 cm²'ye dönüşür."
    },
-   "question": "Rıhtım tabelası 4 m². Boyacı alanı cm² ile istiyor. Ayla kartı Birim Merdiveni'nde aşağı indiriyor: \"Bir basamak inince karenin kenarına 10 küçük birim sığar. Peki karenin içine kaç küçük kare sığar? Sıraları say, sonra bul.\" Kartı önce dm², sonra cm² basamağına indir.",
+   "question": "Rıhtım tabelası 4 m²; boyacı alanı cm² istiyor. Ayla: \"Bir basamak inince karenin kenarına 10 küçük birim sığar. Karenin içine kaç küçük kare sığar? Sıraları say.\" Kartı önce dm², sonra cm² basamağına indir.",
    "steps": [
     "Kartı dm² basamağına indir.",
     "Kartı cm² basamağına indir."
@@ -2414,7 +2414,7 @@
     "action": "stake",
     "cue": "Ayla Rıhtım Caddesi'nden Kanal Yolu'na tek bir dik kazık çakar; kazık üç parselin üstünden kayar ve her birinde 8 m'yi gösterir."
    },
-   "question": "Rıhtım Caddesi ile Kanal Yolu paralel; aralarındaki dik uzaklık 8 m. Aralarında üç parsel var: 6 m tabanlı dikdörtgen, 6 m tabanlı paralelkenar (eğik kenar 10 m) ve 12 m tabanlı üçgen. Ayla kazığı gösteriyor. Yükseklikleri seç, sonra üç parselin toplam alanını yaz.",
+   "question": "Paralel iki cadde arasındaki dik uzaklık 8 m. Arada 6 m tabanlı dikdörtgen, 6 m tabanlı paralelkenar (eğik kenar 10 m) ve 12 m tabanlı üçgen parsel var. Yükseklikleri seç, üç parselin toplam alanını yaz.",
    "steps": [
     "Kazığı kaydır.",
     "Yükseklikleri seç.",
@@ -2530,7 +2530,7 @@
     "action": "stake",
     "cue": "Öğrenci iki kazık çakar: 15 m'lik tabana dik 4 m'lik kazık ve 5 m'lik kenara dik 12 m'lik kazık; yanlış eşleşmede kazık havada kalır."
    },
-   "question": "Kayık parkı paralelkenar: kenarları 15 m ve 5 m. 15 m'lik kenara ait yükseklik 4 m, 5 m'lik kenara ait yükseklik 12 m. Adım 1: 15 m'lik taban için kazığı seç. Adım 2: alanı yaz. Adım 3: 5 m'lik kenarı taban alıp yeniden hesapla.",
+   "question": "Paralelkenar kayık parkının kenarları 15 m ve 5 m; bunlara ait yükseklikler sırasıyla 4 m ve 12 m. 15 m taban için kazığı seç, alanı yaz, sonra 5 m kenarı taban alıp yeniden hesapla.",
    "steps": [
     "Kazığı seç.",
     "Alanı yaz.",
@@ -2776,7 +2776,7 @@
     "action": "inspect",
     "cue": "Hatalı fiş seçilince 12 m'lik kazık 20 m'lik tabana çakılır; kazığın ucu karşı yolu aşıp denize iner."
    },
-   "question": "Tekne çekek yeri paralelkenar: kenarlar 20 m ve 5 m; 20 m'lik kenara ait yükseklik 3 m, 5 m'lik kenara ait yükseklik 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, sonra düzelt: her kenarı kendi kazığıyla eşleştirip işlemi kur.",
+   "question": "Paralelkenar tekne yerinde kenarlar 20 m ve 5 m; bunlara ait yükseklikler sırasıyla 3 m ve 12 m. Sarı Kask ile Mavi Kask alanı hesapladı; biri hatalı. Hatalı fişi bul, kenarları kendi kazıklarıyla eşleştirip işlemi kur.",
    "steps": [
     "Hatalı fiş.",
     "Fişi düzelt: doğru işlemi kur."
@@ -3014,7 +3014,7 @@
     "action": "stake",
     "cue": "Proje Masası'nda müze duvarı maketi açılır; öğrenci iki paralel şerit arasına dik kazık yerleştirir ve kazık iki panonun yanından kayar."
    },
-   "question": "Bir müze duvarında iki paralel şerit arası 5 m. Aralarına 12 m tabanlı bir üçgen pano ve 6 m tabanlı bir paralelkenar pano (eğik kenarı 13 m) asılacak. Panolar asılmadan önce yere serildi. Üçgen panonun işlemini kur, sonra iki panonun alanını yaz ve karşılaştır.",
+   "question": "Müze duvarında iki paralel şerit arası 5 m. Araya 12 m tabanlı üçgen pano ve 6 m tabanlı paralelkenar pano (eğik kenarı 13 m) asılacak. Üçgenin işlemini kur, iki panonun alanını yaz ve karşılaştır.",
    "steps": [
     "Üçgen panonun işlemini kur.",
     "Üçgen pano.",
@@ -3113,7 +3113,7 @@
     "action": "lay_tiles",
     "cue": "Vaka sabahı: iskele kahvesinin dört çerçevesi yanar; öğrenci karo sayısını yazınca karolar dökülür ve masalar dizilir."
    },
-   "question": "Rıhtım günü, sabah: iskele kahvesinin zemini dört tane 1 m × 1 m'lik bölüm. Hepsi 1 dm × 1 dm karolarla kaplanacak. Önce her bölümden birer sıra al: bu sıralarda toplam kaç karo var? Sonra çerçeveyi doldur ve karo sayısını yaz.",
+   "question": "İskele kahvesinin zemininde dört tane 1 m × 1 m bölüm var; 1 dm × 1 dm karolarla kaplanacak. Önce her bölümden birer sıra al: bu sıralarda toplam kaç karo var? Sonra çerçeveyi doldurup karo sayısını yaz.",
    "steps": [
     "Her bölümden birer sıra: kaç karo?",
     "Karo sayısı."

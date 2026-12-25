@@ -523,7 +523,7 @@
         [`${b} ile ${s} çarpılır; çünkü alanı komşu iki kenar verir, ${h} içeride kalır.`, 'E_SLANT_SIDE', `${s} m eğik kenardır. Kesip kaydırınca oluşan dikdörtgenin öbür kenarı eğik kenar değil, dik yüksekliktir.`],
         [`${b} ile ${h} çarpılıp yarılanır; çünkü yan kenarlar ${s} m ile eğik durur.`, 'E_NO_HALF', 'Yarım yalnız üçgende alınır. Paralelkenar kesip kaydırınca bütün bir dikdörtgen olur.'])], sol: `${b} × ${h} = ${A} m².` }; },
     (g) => { const [b, h, s] = g.one(ISO), A = (b * h) / 2, x = 2 * g.ri(3, 8), y = g.ri(3, 9); return { p: { shape: 'tri', b, h, unit: 'm', s: [s, s] }, q: `Bir ${g.one(['yelkenlinin reklam bezi', 'çatının ön yüzü', 'gölgelik'])} üçgen biçimindedir: tabanı ${b} m, eş kenarları ${s} m, tabana ait yüksekliği ${h} m. Alanı kaç m²'dir? Sonra "Üçgenin alanı, aynı taban ve yükseklikli paralelkenarın alanının yarısıdır." kuralını başka bir örnekte deneyen cümleyi seç.`,
-      s: [g.alan('Alan (m²)', A, [[b * h, 'E_NO_HALF'], [(b * s) / 2, 'E_SLANT_SIDE']]), g.sec('Değerlendirme', null, `${x} m × ${y} m: paralelkenar ${x * y} m², üçgen ${(x * y) / 2} m². Yine yarısı; kural doğrulandı.`,
+      s: [g.alan('Alan (m²)', A, [[b * h, 'E_NO_HALF'], [(b * s) / 2, 'E_SLANT_SIDE']]), g.sec('Değerlendirme', null, `${x} m × ${y} m: paralelkenar ${x * y} m², üçgen ${(x * y) / 2} m². Yine yarısı; bu örnekte de tuttu.`,
         [`${x} m × ${y} m: üçgen de paralelkenar kadar ${x * y} m² olur; ${(x * y) / 2} m² bunun eksiğidir.`, 'E_NO_HALF', 'İki eş üçgen birleşince bir paralelkenar olur; bu yüzden tek üçgen onun yarısıdır.'],
         [`${x} m × ${y} m: dik üçgen ${(x * y) / 2} m², eğik üçgen ${x * y} m²; yarı olma dik üçgende işler.`, 'E_STRATEGY_SCOPE', 'Eğik üçgenin ikizi de paralelkenar yapar; yarı olma her üçgende geçerlidir.'])], sol: `${b} × ${h} ÷ 2 = ${A} m².` }; },
     (g) => { const w = g.ri(11, 16), h = g.ri(6, 10), A = w * h; return { p: { shape: 'rect', w, h, unit: 'm' }, q: `Alanı ${A} m² olan dikdörtgen bir ${g.one(['seranın', 'atölyenin', 'sergi salonunun'])} bir kenarı ${w} m'dir. Öbür kenarı kaç metredir? Sonra kullandığın ilişkiyi seç.`,
@@ -641,13 +641,17 @@
     // birim hatasında katsayı birim çiftine göre söylenir (1 m² = 10000 cm², 1 km² = 1000000 m²); karo adımında görevin kendi metni kalır
     const pair = !st.karo && /^E_UNIT_(LENGTH|DIRECTION)$/.test(c) ? unitPair(st, T) : null;
     if (/^E_UNIT_/.test(c)) { S.unitPairs = S.unitPairs || {}; if (pair) S.unitPairs[c] = pair; else delete S.unitPairs[c]; }
-    const own = extra.generic || pair ? null : content(S).feedback?.[c];
+    // hata cümlesi yalnız bilineni söyler: paralelkenarı yarıya bölmek ayrı anlatılır; "yöntem doğru" yalnız işlem bu görevde doğru kurulduysa denir
+    const halved = c === 'E_NO_HALF' && Number(extra.response) * 2 === Number(st.expect);
+    if (c === 'E_NO_HALF') S.halved = halved;
+    const vk = halved ? `${c}_half` : c === 'E_CALC' && S.made?.tid === T.id ? `${c}_ok` : c;
+    const own = extra.generic || pair || halved ? null : content(S).feedback?.[c];
     // sınavda her adım bir kez yanıtlanır: yanlış kaydedilir, aynı soru yeniden denenmez, sonuç sınav sonunda söylenir
     if (L.part === 'exam') { S.examErr = S.examErr || {}; S.examErr[examSlot(S, T.id)] ??= c; examNext(S, st); return; }
     // text / keep: seçilen yanlışı adıyla söyleyen geri bildirim; ikinci yanlışta genel anlatımla değiştirilmez
-    S.feedback = extra.text ? { text: extra.text, tone: 'warn', code: c } : extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${pair ? `${c}_pair` : c}`, ...(pair ? { vars: pair } : {}), tone: 'warn', code: c };
+    S.feedback = extra.text ? { text: extra.text, tone: 'warn', code: c } : extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${pair ? `${c}_pair` : vk}`, ...(pair ? { vars: pair } : {}), tone: 'warn', code: c };
     S.w.miss = (S.w.miss || 0) + 1; // aynı adımda ikinci yanlışta anlatım değişir, ön koşula dönüş açılır
-    if (S.w.miss >= 2 && !extra.text && !extra.keep) { const again = pair && c === 'E_UNIT_LENGTH'; S.feedback = { key: `again.${again ? `${c}_pair` : c}`, ...(again ? { vars: pair } : {}), tone: 'warn', code: c }; }
+    if (S.w.miss >= 2 && !extra.text && !extra.keep) { const again = pair && c === 'E_UNIT_LENGTH'; S.feedback = { key: `again.${again ? `${c}_pair` : halved ? vk : c}`, ...(again ? { vars: pair } : {}), tone: 'warn', code: c }; }
     S.lastError = { code: c, step: st.id, response: extra.response ?? '', n: (S.lastError?.n || 0) + 1 };
     S.flash = { kind: 'warn', code: c, n: S.flash?.n + 1 || 1 };
   }
@@ -671,7 +675,7 @@
   const whyOf = (S, code, part) => {
     const pair = S.unitPairs?.[code];
     const ok = pair && (code === 'E_UNIT_LENGTH' || (part === 'why' && code === 'E_UNIT_DIRECTION'));
-    return { [part === 'why' ? 'why' : 'why2']: ok ? `${code}_pair` : code, pair: ok ? pair : null };
+    return { [part === 'why' ? 'why' : 'why2']: ok ? `${code}_pair` : code === 'E_NO_HALF' && S.halved ? `${code}_half` : code, pair: ok ? pair : null };
   };
   const examSlot = (S, tid) => { const i = level(S).taskIds.indexOf(tid); return i >= 0 ? i : Number(tid.split('-')[2]); };
   // Tuzak dışı yanlış sayı: geri bildirim görevin neyi sorduğuna uyar (alan dili yalnız alan sorusunda)
@@ -950,7 +954,7 @@
         if (canSkip(S)) acts.push({ id: 'skip', type: 'skip' });
         if (canFinishCase(S)) acts.push({ id: 'finish-case', type: 'skip' });
         if (canBack(S)) acts.push({ id: 'back', type: 'back' });
-        if (S.repair && S.repair.levelId && LEVELS.findIndex((l) => l.id === S.repair.levelId) <= S.unlocked) acts.push({ id: 'repair', type: 'repair' });
+        if (S.repair && S.repair.levelId && LEVELS.findIndex((l) => l.id === S.repair.levelId) <= S.unlocked && S.repair.levelId !== level(S).id) acts.push({ id: 'repair', type: 'repair' });
       }
       acts.push({ id: 'listen', idle: true });
       return acts;
@@ -976,7 +980,7 @@
         const k = Number(id.slice(4)); if (!(k >= 0 && k < LOTS) || !lotOpen(S, k)) return;
         const P2 = S.placing; S.town.push({ lot: k, levelId: P2.levelId, n: LEVELS.findIndex((l) => l.id === P2.levelId), m: P2.model });
         S.placing = null; S.parade = { next: P2.next, lot: k, opened: P2.opened, levelId: P2.levelId }; emit(S, { type: 'building_placed', payload: { levelId: P2.levelId, lot: k } });
-        S.feedback = P2.opened ? { key: `fb.open${P2.opened}`, tone: 'ok' } : { key: 'fb.placed', tone: 'ok', vars: { n: S.town.length } }; return;
+        S.feedback = P2.opened ? { key: `fb.open${P2.opened}`, tone: 'ok' } : { key: `fb.moment${S.town.length % 6}`, tone: 'ok', vars: { n: S.town.length } }; return;
       }
       const st = step(S); const w = S.w; const T = task(S);
       if (id === 'hint') {
