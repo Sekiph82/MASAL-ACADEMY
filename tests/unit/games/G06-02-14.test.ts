@@ -172,6 +172,21 @@ describe(`${ID} görevleri`, () => {
     }
     expect([...found].sort()).toEqual(Object.keys(R.ERROR_TO_LEVEL).sort());
   });
+  it('onarım bölümü hatanın konusunu öğreten bölümdür: tabela ve pelerin hataları o geçitlerin öğretildiği bölüme gider', () => {
+    const taught = (kind: string, sneak = false) => R.LEVELS.find((l: any) => l.plan.some(([k, o]: any) => k === kind && !!o.sneak === sneak && o.intro)).id;
+    expect(R.ERROR_TO_LEVEL.E_SAME_COLOR).toBe(taught('sign'));
+    expect(R.ERROR_TO_LEVEL.E_CLOAK).toBe(taught('path', true));
+    for (let seed = 1; seed <= 20; seed++) for (const li of [1, 3]) {
+      const s = play(at(li, seed), (x) => x.step === 'gate' && R.task(x).kind === 'path' && R.task(x).sneak); wrong(s);
+      expect(s.result.code).toBe('E_CLOAK');
+    }
+    const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
+    for (const code of Object.keys(R.ERROR_TO_LEVEL)) expect(tr['report.repair.' + code], code).toBeTruthy();
+  });
+  it('sonuç etiketleri hangi fenerde olduğunu söyler', () => {
+    const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
+    for (const k of ['mark.dark', 'mark.seen', 'mark.hop']) { expect(tr[k], k).toContain('{n}'); expect(tr[k], k).toContain('{lamp} fener'); }
+  });
   const wrong = (s: any) => { const t = R.task(s), r = t.picks.indexOf(null); act(s, `stone-${r}-${t.rows[r].findIndex((c: string) => R.seen(c, t.lamps[r]) !== (t.want[r] === 'seen'))}`); };
   it('yanlış taştan sonra rehberli bölümde o sıranın taşları karışır', () => {
     let moved = 0;
@@ -231,6 +246,22 @@ describe(`${ID} pelerin, ilk örnek ve baykuş`, () => {
       expect(svg).not.toContain('class="piril"');
     }
     expect(t.sneak).toBe(true);
+  });
+  it('taşa konan pelerin taşın çizgisinin içinde kalır (düz görünüm, iki boyut, dört tur)', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 4; seed++) for (const li of [1, 3]) for (const [w, h] of [[1280, 560], [1400, 920]] as const) {
+      const s = play(at(li, seed), (x) => x.step === 'gate' && R.task(x).kind === 'path' && R.task(x).sneak);
+      const v = { top: 90, bottom: h - 90, width: w };
+      for (let n = 0; n < 12 && s.step !== 'crossed'; n++) {
+        act(s, R.expected(s));
+        if (s.step === 'crossed') break;
+        const { svg, spots } = win.RENK_DRAW.plain(s, w, h, 'beyaz', v), m = svg.match(/class="piril cloak low" transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)"/);
+        if (!m) continue; seen++;
+        const [x, y, k] = m.slice(1).map(Number), stone = Object.entries(spots as Record<string, { x: number; y: number; w: number; h: number }>).find(([id, o]) => id.startsWith('stone') && Math.abs(o.x - x!) < 1 && Math.abs(o.y - y!) < 1)![1];
+        expect(100 * k! + 4).toBeLessThanOrEqual(stone.w); expect(53 * k!).toBeLessThanOrEqual(stone.h);
+      }
+    }
+    expect(seen).toBeGreaterThan(15);
   });
   it('hiçbir cümle beyaz hayvanı yalnız taşın gizlediğini söylemez; gizlenme pelerinle anlatılır', () => {
     for (const [k, v] of Object.entries(tr)) if (/gizle|ayırt edil/i.test(v) && !/^(want|goal\.lamp|hint\.lamp|coach\.sneak)/.test(k)) expect(v.toLocaleLowerCase('tr'), k).toContain('pelerin');

@@ -36,6 +36,7 @@
         "G6-FEN-22"
       ],
       "errorCodes": [
+        "E_CLOAK",
         "E_BLACK",
         "E_KEEPS_COLOR",
         "E_ONE_LAMP",
@@ -70,7 +71,7 @@
         "G6-FEN-22"
       ],
       "errorCodes": [
-        "E_KEEPS_COLOR",
+        "E_CLOAK",
         "E_SAME_COLOR",
         "E_ABSORB"
       ]
@@ -84,7 +85,8 @@
     "E_BAND": "G06-02-14-L02",
     "E_RAYS": "G06-02-14-L02",
     "E_ABSORB": "G06-02-14-L02",
-    "E_SAME_COLOR": "G06-02-14-L01"
+    "E_SAME_COLOR": "G06-02-14-L02",
+    "E_CLOAK": "G06-02-14-L02"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

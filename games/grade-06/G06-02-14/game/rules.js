@@ -21,7 +21,7 @@
     { id: G + 3, phase: 'independent', hints: 1, strict: true, need: 3, plan: [['path', { rows: 3, note: true }], ['clue', {}], ['which', {}], ['rays', { reverse: true }]] },
     { id: G + 4, phase: 'transfer', hints: 1, strict: true, need: 3, plan: [['sign', { intro: 'four' }], ['path', { rows: 3, sneak: true }], ['ice', { colored: true }]] },
   ];
-  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_PRISM_ADDS: G + 2, E_BAND: G + 2, E_RAYS: G + 2, E_ABSORB: G + 2, E_SAME_COLOR: G + 1 };
+  const ERROR_TO_LEVEL = { E_KEEPS_COLOR: G + 1, E_BLACK: G + 1, E_ONE_LAMP: G + 2, E_PRISM_ADDS: G + 2, E_BAND: G + 2, E_RAYS: G + 2, E_ABSORB: G + 2, E_SAME_COLOR: G + 2, E_CLOAK: G + 2 };
   const STONES = ['kirmizi', 'yesil', 'mavi', 'beyaz'];
   const ROWS = ['clue', 'which', 'sign'];
 
@@ -161,7 +161,7 @@
   // Bir zıplama: taş isteneni sağlıyorsa taşır (son sırada geçit aşılır), sağlamıyorsa yumuşakça çöker.
   function hop(s, r, c) {
     const t = task(s), surface = t.rows[r][c], out = { row: r, col: c, surface, lamp: t.lamps[r], want: t.want[r] };
-    if (!safe(t, r, surface)) return settle(s, { ...out, ok: false, code: surface === 'siyah' ? 'E_BLACK' : 'E_KEEPS_COLOR' });
+    if (!safe(t, r, surface)) return settle(s, { ...out, ok: false, code: t.sneak ? 'E_CLOAK' : surface === 'siyah' ? 'E_BLACK' : 'E_KEEPS_COLOR' });
     t.picks[r] = c;
     if (r + 1 < t.rows.length) { s.result = { ...out, ok: true, hop: true }; return; }
     settle(s, { ...out, ok: true });

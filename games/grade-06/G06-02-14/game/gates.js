@@ -165,8 +165,20 @@ export function makeGates(paint) {
     const loop = (n, at, r) => f.stroke(Array.from({ length: n + 1 }, (_, i) => [...at(i / n * tau), r]), TRIM, { sides: 8 });
     loop(28, (a) => [.29 * Math.sin(a), 1.5 + .31 * Math.cos(a), .38 - .05 * Math.cos(a)], .045);
     loop(48, (a) => [.62 * fold(0, a) * Math.sin(a), .04, .62 * fold(0, a) * Math.cos(a)], .028);
-    const m = f.mesh(marked); m.userData.noShadow = true; m.frustumCulled = false; m.visible = false;
-    return m;
+    // Taşa konunca Pırıl pelerinin altında büzülür: alçak bir tümsek, kulaklar sırta yatık.
+    // Ölçüleri taşın (yarı en .86, yarı boy 1.02) içinde kalır; kameradan bakınca taşın dışına taşmaz.
+    const g = new Forms(), low = [[.02, .56], [.1, .57], [.22, .47], [.3, .3], [.34, 0]];
+    g.grid(48, low.length - 1, (u, v, i, j) => { const [y, r] = low[j], a = u * tau; g.point(r * Math.sin(a), y, r * Math.cos(a), u, v, j < 2 && Math.cos(a * 8) < -.3 ? 0x241b40 : BODY); }, true);
+    for (const e of [-1, 1]) g.stroke([[e * .12, .33, .12, .07], [e * .2, .34, -.1, .07], [e * .26, .27, -.34, .04], [e * .28, .22, -.44, .01]], BODY, { sides: 8 });
+    const bump = (x, y, z, rx, ry, rz, color) => g.grid(14, 8, (u, v) => { const a = u * tau, b = (v - .5) * Math.PI; g.point(x + rx * Math.cos(b) * Math.sin(a), y + ry * Math.sin(b), z + rz * Math.cos(b) * Math.cos(a), u, v, color); }, true);
+    bump(0, .16, .48, .19, .14, .11, FUR);
+    for (const e of [-1, 1]) { bump(e * .075, .2, .585, .035, .04, .025, 0x14101f); bump(e * .24, .06, .55, .09, .05, .09, FUR); }
+    bump(0, .13, .6, .03, .024, .025, 0xe88aa0);
+    g.stroke(Array.from({ length: 41 }, (_, i) => [.57 * Math.sin(i / 40 * tau), .04, .57 * Math.cos(i / 40 * tau), .025]), TRIM, { sides: 8 });
+    const o = new Group();
+    for (const m of [f.mesh(marked), g.mesh(marked)]) { m.userData.noShadow = true; m.frustumCulled = false; o.add(m); }
+    o.userData = { stand: o.children[0], duck: o.children[1] }; o.visible = false;
+    return o;
   }
   // Yol kıyısındaki fener çiçeği: sönükken boyası, yandığında ışığı görünür.
   function flower(c, lamp) {

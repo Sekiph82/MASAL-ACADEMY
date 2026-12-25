@@ -78,7 +78,7 @@
     if (S.step === 'intro') return;
     // 3B'de geçit aşıldıktan sonra etiketler kalkar; panelin kenarından yarım görünmesinler.
     // Yol geçildikten sonra yalnız basılan taşlar adlanır: hangisinde gizlendi, hangisinde göründü.
-    if (S.step === 'crossed' && k.kind === 'path') { k.picks.forEach((c, r) => { const at = spots[`stone-${r}-${c}`]; if (!at) return; const b = el(hot, 'span', 'spot still mark'); Object.assign(b.style, { left: `${at.x - at.w / 2}px`, top: `${at.y - at.h / 2}px`, width: `${at.w}px`, height: `${at.h}px` }); el(b, 'i', 'tag', k.sneak ? `${r + 1}. ${t('mark.' + k.want[r])}` : t('mark.hop', { n: r + 1 })); }); return; }
+    if (S.step === 'crossed' && k.kind === 'path') { k.picks.forEach((c, r) => { const at = spots[`stone-${r}-${c}`]; if (!at) return; const b = el(hot, 'span', 'spot still mark'); Object.assign(b.style, { left: `${at.x - at.w / 2}px`, top: `${at.y - at.h / 2}px`, width: `${at.w}px`, height: `${at.h}px` }); el(b, 'i', 'tag', t(k.sneak ? 'mark.' + k.want[r] : 'mark.hop', { n: r + 1, lamp: t('color.' + k.lamps[r]) })); }); return; }
     if (world && S.step === 'crossed') return;
     drawObjects(S, hot, spots);
     for (const [id, r] of Object.entries(spots)) {

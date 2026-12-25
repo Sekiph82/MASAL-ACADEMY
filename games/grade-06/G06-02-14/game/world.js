@@ -113,7 +113,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
   buildSky(scene, paint);
   const heroFrom = scene.children.length, pose = buildDuo(scene, paint, trail), heroParts = scene.children.slice(heroFrom), heroRoot = heroParts.find((o) => o.isGroup), gates = makeGates(paint);
   const cloak = gates.cloak(); scene.add(cloak);
-  let donned = -1;
+  let donned = -1, duck = 0;
   const jewelMat = paint(glass, { move: transform }), jewels = new InstancedMesh(crystal().mesh(jewelMat).geometry, jewelMat, 48);
   jewels.instanceMatrix.setUsage(DynamicDrawUsage); jewels.frustumCulled = false; jewels.count = 0; scene.add(jewels);
 
@@ -275,6 +275,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     gate.parts.stones.forEach((row, i) => row.forEach((o, k) => { o.userData.y ??= o.position.y; o.userData.up = t.picks[i] === k ? -.04 : !t.sneak && S.step === 'missed' && r && r.row === i && r.col === k ? -.8 : 0; }));
   }
   const stoneAt = (r) => gate.st + 1.7 + r * 2.7;
+  const onStone = () => gate?.task.kind === 'path' && !run.jumpTime && Math.abs(run.height) < .05 && gate.task.rows.some((_, r) => Math.abs(run.s - stoneAt(r)) < .5) && LANES.some((x) => Math.abs(run.x - x) < .5);
   // Pırıl taşın yakın kenarında durur; ilerideki sırayı daha az örter.
   // Pelerinliyken taşın ortasında durur: çevresinde taş görünür, karşıtlık okunur.
   const perch = (r) => stoneAt(r) - (gate.task.sneak ? 0 : .55);
@@ -421,7 +422,7 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
       let byHero = 0; if (count) { const bodies = [...heroParts, cloak], was = bodies.map((x) => x.visible); bodies.forEach((x) => { x.visible = false; }); const still = hidden([o], points); bodies.forEach((x, i) => { x.visible = was[i]; }); byHero = lost.filter((v, i) => v && !still[i]).length; }
       return { id, hit: count, byHero, of: points.length };
     });
-    surface(run.s, run.x, point); const body = [[0, 1, 0], [0, 1.6, 0], [0, 2.1, 0], [-.3, 1.2, 0], [.3, 1.2, 0]].map(([x, y, z]) => V(point.x + x * heroRoot.scale.x, point.y + y * heroRoot.scale.x + run.height, point.z + z * heroRoot.scale.x));
+    surface(run.s, run.x, point); const low = cloak.visible && duck > .5, size = low ? 1 : heroRoot.scale.x, body = (low ? [[0, .32, 0], [0, .24, .5], [-.3, .22, 0], [.3, .22, 0], [0, .24, -.3]] : [[0, 1, 0], [0, 1.6, 0], [0, 2.1, 0], [-.3, 1.2, 0], [.3, 1.2, 0]]).map(([x, y, z]) => (low ? V(x, y, z).applyMatrix4(cloak.matrixWorld) : V(point.x + x * size, point.y + y * size + run.height, point.z + z * size)));
     out.push({ id: 'piril', hit: hidden(cloak.visible ? [cloak] : heroParts, body).filter(Boolean).length, byHero: 0, of: body.length });
     U.night.value = night; draw([]);
     return out;
@@ -436,13 +437,14 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
     U.night.value = 1;
     gates.marked.uniforms.mark.value = 1; const onCloak = shot(); gates.marked.uniforms.mark.value = 0;
     stone.material = gates.marked; cloak.visible = false; gates.marked.uniforms.mark.value = 1; const onStone = shot(); gates.marked.uniforms.mark.value = 0; cloak.visible = true; stone.material = mat;
-    const real = shot(), sum = [0, 0], n = [0, 0];
+    const real = shot(), sum = [0, 0], n = [0, 0]; let outside = 0;
+    for (let k = 0; k < real.length; k += 4) if (magenta(onCloak, k) && !magenta(onStone, k)) outside++;
     for (let k = 0; k < real.length; k += 4) {
       const v = Math.max(real[k], real[k + 1], real[k + 2]);
       if (magenta(onCloak, k)) { sum[0] += v; n[0]++; } else if (magenta(onStone, k)) { sum[1] += v; n[1]++; }
     }
     U.night.value = night; shot();
-    return { cloak: sum[0] / n[0], stone: sum[1] / n[1], pixels: n };
+    return { cloak: sum[0] / n[0], stone: sum[1] / n[1], pixels: n, outside };
   }
 
   // ---- kare
@@ -482,6 +484,9 @@ export async function createWorld({ canvas, lite = false, reduced = false, onGem
       cloak.position.set(actor.x, actor.y + run.height + (1 - k) * 2.6, actor.z); cloak.rotation.y = Math.atan2(gatePos.x - cloak.position.x, gatePos.z - cloak.position.z);
       if (k > .85) heroParts.forEach((o) => { o.visible = false; });
     } else donned = -1;
+    // Taşın üstünde durunca büzülür, zıplayıp ayrılırken doğrulur.
+    const low = wear && onStone() ? 1 : 0; duck += (low - duck) * (reduced ? 1 : -Math.expm1(-14 * dt)); if (Math.abs(low - duck) < .01) duck = low;
+    const { stand: tall, duck: flat } = cloak.userData; tall.visible = duck < .5; flat.visible = !tall.visible; tall.scale.y = 1 - duck; flat.scale.y = .2 + .8 * duck;
     U.lampPos.value.copy(nozzle); if (gate && view > .5) U.lampPos.value.lerp(focus, .4);
     // koşu kamerası (kaynak oyunun geometrisi), geçitte ikinci kameraya yumuşak geçer
     centre(s, a); centre(s + 14, b); centre(s - 6, c); const turn = Math.atan2(b.x - c.x, c.z - b.z), grade = Math.atan2(b.y - c.y, 20); centre(s + 29, d);
