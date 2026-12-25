@@ -131,3 +131,10 @@
 - Canlı kontrol: 342 dosya paketle aynı, /meb girişsiz 401, G06-02-01, 01-13, 03-03 hatasız açıldı. Son koşularda ilgili testler 87/87, 66/66, 3/3.
 - YAPILMADI: canlıda sınıf hesabıyla durak denemesi, gerçek SM-X810, öğrenci ve öğretmen testi; çözülen 61 cevabın öğretmen denetimi.
 - 20 MEB sorusunun altında kalanlar: 01-13 (1), 02-09 (2), 02-13 (5), 05-10 (10), 04-12 (12), 01-09 ve 02-22 (15), 01-07 (18).
+
+## 2026-12-25 — Yayın: Şehir Mimarı, Uzay Kaptanı, Kelime Eşleştirme
+- Sahip onayıyla ("Yayınla") yayınlandı: G06-01-17 74d7c20, G06-02-01 96f337a, G06-03-03 c485d03 (Cloudflare sürümü 939792b0). Öteki 11 oyun değişmedi.
+- Ortak: MEB durağı yalnız bitirilen bölümlerden soru seçer; 03-03 müfredat notu ön bilgi tekrarı olduğunu yazar.
+- Canlı denetim: 1182 dosya karşılaştırıldı; yayılma sırasında bir dosya bir kez 404 verdi, altı yeniden denemede doğru geldi. Üç oyun öğrenci sayfasındaki karttan açıldı, konsol hatası yok.
+- Bağımsız inceleme (ajan): 80,5 / 80 / 80. 02-01'in puanı 35c4418 sürümüne aittir; sonraki düzeltmeler yeniden puanlanmadı.
+- YAPILMADI: gerçek SM-X810, öğrenci, öğretmen, ses dinleme; öğrenci girişiyle canlı MEB durağı.
