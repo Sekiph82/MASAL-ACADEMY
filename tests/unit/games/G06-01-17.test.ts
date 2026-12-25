@@ -35,7 +35,8 @@ describe(`${ID} içerik eşitliği`, { timeout: 60000 }, () => {
     for (const t of real) {
       const answers = new Set(flat(t.interaction).map((x: any) => x.answer).filter((v: any) => v != null).map(String));
       const q = `${t.question} ${t.title}`;
-      for (const [pid, p] of Object.entries<any>(t.plots || {})) {
+      const sketch = new Set(flat(t.interaction).filter((x: any) => x.type === 'tasarla').map((x: any) => x.plot)); // boş taslak ölçüsü soruda yazmaz
+      for (const [pid, p] of Object.entries<any>(t.plots || {}).filter(([k]) => !sketch.has(k))) {
         const sh = R.shapeOf(p);
         const a = area(sh.poly) - (sh.hole ? area(sh.hole) : 0) - (p.shape === 'U' || p.shape === 'L' ? 0 : 0);
         if (Math.abs(a - R.plotArea(p)) > 1e-6) bad.push(`${t.id}/${pid}: çizilen alan ${a} ≠ ${R.plotArea(p)}`);
@@ -54,13 +55,13 @@ describe(`${ID} içerik eşitliği`, { timeout: 60000 }, () => {
     execFileSync(process.execPath, [join(gamesDir, ID, 'tools', 'sync-content.mjs')]);
     expect(readFileSync(join(gamesDir, ID, 'game', 'content-v9.js'), 'utf8')).toBe(before);
   });
-  it('117 özgün görevin hepsi oyunda; 15 MEB yuvası oyuna girmez', () => {
+  it('165 özgün görevin hepsi oyunda; 15 MEB yuvası oyuna girmez', () => {
     const inGame = R.LEVELS.flatMap((l: any) => l.taskIds).sort();
     expect(inGame).toEqual(real.map((t: any) => t.id).sort());
-    expect(real).toHaveLength(117);
+    expect(real).toHaveLength(165);
     expect(src.tasks.filter((t: any) => t.phase === 'meb_slot')).toHaveLength(15);
   });
-  it('117 görevin her cevabı motorda yeniden hesaplanır ve içerik anahtarıyla aynı', () => {
+  it('165 görevin her cevabı motorda yeniden hesaplanır ve içerik anahtarıyla aynı', () => {
     const bad: string[] = []; let checked = 0;
     const S = fresh(1);
     const steps = new Map<string, any[]>();
@@ -128,7 +129,7 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
       expect(done).toHaveLength(R.LEVELS.length);
       expect(done.every((e) => e.payload.tasksIndependentCorrect === e.payload.tasksTotal)).toBe(true);
       expect(events.filter((e) => e.type === 'attempt').every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
-      expect(events.filter((e) => e.type === 'served')).toHaveLength(117);
+      expect(events.filter((e) => e.type === 'served')).toHaveLength(165);
       expect(Object.values(S.mastery).filter((v) => v === 'mastered').length).toBe(R.LEVELS.filter((l: any) => INDEP.has(l.phase)).length);
     }
   });
@@ -589,7 +590,7 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
   it('canlı sürümün (ver 7) kaydı yüklenir: yer, kasaba ve ilerleme korunur, oyun biter', () => {
     const old = JSON.parse(readFileSync(join(root, 'tests', 'unit', 'games', 'G06-01-17.save-v7.json'), 'utf8'));
     const S = R.migrate(fresh(1), JSON.parse(JSON.stringify(old)));
-    expect(S.ver).toBe(10);
+    expect(S.ver).toBe(11);
     for (const k of ['li', 'ti', 'si', 'unlocked', 'served', 'town', 'completed', 'mastery', 'solved', 'built']) expect(S[k], k).toEqual(old[k]);
     expect(S.garden).toEqual(oldGarden(old.garden));
     expect(R.step(S).kind).toBe('write'); expect(R.step(S).cards).toHaveLength(4); expect(act(S, 'save-note')).toBe(false);
@@ -696,7 +697,7 @@ describe(`${ID} tur 7`, { timeout: 120000 }, () => {
   it('ver 8 kaydı (yayındaki sürüm) yüklenir: yer korunur, görevler yeni metinle gelir', () => {
     const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 1); S.ver = 8; S.tasks[L.id][1].steps[1].options[0].text = 'eski metin';
     const T = R.migrate(fresh(1), JSON.parse(JSON.stringify(S)));
-    expect(T.ver).toBe(10); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
+    expect(T.ver).toBe(11); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
     R.solve(T).forEach((id: string) => act(T, id)); expect(T.done).toBe(true);
   });
 });
@@ -744,7 +745,7 @@ describe(`${ID} temalı süsler`, { timeout: 120000 }, () => {
     const set = R.THEMES[R.themeOf(C.tasks[R.task(S).id])]; expect(S.deco.at[0]).toBe(set[2]);
     const old = JSON.parse(JSON.stringify(S)); old.ver = 9; old.deco.at = { 0: 4, 1: 0 }; old.garden = { [R.LEVELS[0].id]: [0, 1, 2, 3, 4] };
     const T = R.migrate(fresh(1), old);
-    expect(T.ver).toBe(10); expect(T.garden[R.LEVELS[0].id]).toEqual(OLD_TOWN); expect(T.deco.at).toEqual({ 0: 'flag', 1: 'tree-large' }); expect(T.reveal).toBe(true);
+    expect(T.ver).toBe(11); expect(T.garden[R.LEVELS[0].id]).toEqual(OLD_TOWN); expect(T.deco.at).toEqual({ 0: 'flag', 1: 'tree-large' }); expect(T.reveal).toBe(true);
     expect(R.decoSpots(Object.values<any>(C.tasks[R.task(T).id].plots)[0]).length).toBeGreaterThan(1);
   });
 });
@@ -834,5 +835,45 @@ describe(`${ID} dördüncü inceleme kalanları`, () => {
     expect(at109).toBeGreaterThanOrEqual(0);
     expect(S.repair.code).toBe('E_NO_HALF');
     expect(S.feedback.why ?? S.feedback.why2).toBe('E_NO_HALF_half');
+  });
+});
+
+describe(`${ID} yeni iş atölyeleri`, { timeout: 120000 }, () => {
+  const EX = R.LEVELS.findIndex((l: any) => l.part === 'exam'); const AT = R.LEVELS.findIndex((l: any) => l.part === 'atelier');
+  const on = (tid: string) => { const li = R.LEVELS.findIndex((l: any) => l.taskIds.includes(tid)); const S = fresh(1); S.unlocked = EX; R.jumpTo(S, li, R.LEVELS[li].taskIds.indexOf(tid)); return S; };
+  const size = (S: any, a: number, b: number) => { const st = R.step(S); for (const [k, v] of [a, b].entries()) for (let g = 0; g < 40 && S.w.dim[k] !== v; g++) act(S, `d${k}-${S.w.dim[k] < v ? 'more' : 'less'}`); expect(st.kind).toBe('design'); act(S, 'pos-go'); };
+  it('dört atölye sınavdan önce oynanır; 48 yeni görev', () => {
+    expect(AT).toBeGreaterThan(0); expect(EX).toBe(AT + 4);
+    expect(R.LEVELS.slice(AT, EX).flatMap((l: any) => l.taskIds)).toHaveLength(48);
+  });
+  it('çizim: başka doğru ölçüler de kabul; çevre ve toplam yanılgısı ayrılır; koşul eksiği hata sayılmaz', () => {
+    let S = on('133'); size(S, 12, 2); expect(S.lastError).toBeNull(); expect(S.reveal).toBe(true); expect(S.stretched.dim).toEqual([12, 2]);
+    S = on('133'); size(S, 8, 4); expect(S.lastError.code).toBe('E_PERIMETER'); expect(S.feedback.key).toBe('fb.designArea');
+    S = on('134'); size(S, 9, 4); expect(S.lastError).toBeNull(); expect(S.feedback.key).toBe('fb.cons.square'); expect(S.reveal).toBe(false);
+    S = on('139'); size(S, 6, 3); size(S, 3, 6); expect(S.feedback.key).toBe('fb.cons.differ'); size(S, 9, 2); expect(S.reveal).toBe(true);
+  });
+  it('sınır ipi: öbür parçayı ölçmek hata sayılmaz; üçgende yarıyı unutmak ayrılır', () => {
+    const rope = (S: any, at: number) => { for (let g = 0; g < 30 && S.w.pos !== at; g++) act(S, S.w.pos < at ? 'pos-more' : 'pos-less'); act(S, 'pos-go'); };
+    let S = on('147'); rope(S, 5); expect(S.feedback.key).toBe('fb.splitOther'); expect(S.lastError).toBeNull(); rope(S, 7); expect(S.reveal).toBe(true);
+    S = on('150'); rope(S, 3); expect(S.lastError.code).toBe('E_NO_HALF');
+  });
+  it('iki usta: ikinci kesim aynı doğrultuda kabul edilmez', () => {
+    const S = on('169'); R.solve(S, 8).forEach(() => {}); let g = 0;
+    while (!(R.step(S).other) && g++ < 60) act(S, R.solve(S, 1)[0]);
+    const first = S.cutMade.cuts[0].dir; const st = R.step(S); expect(st.other).toBe(true);
+    if (first === 'h') act(S, 'cut-turn');
+    for (let k = 0; k < 20; k++) act(S, 'cut-less');
+    const at = first === 'v' ? st.drag.notch[0] : st.drag.notch[3]; for (let k = 1; k < at; k++) act(S, 'cut-more');
+    act(S, 'cut-go'); expect(S.feedback.key).toBe('fb.cutSame');
+  });
+  it('yayındaki (ver 10) kayıtlar: sınav kapısındaki ve bitiren yeni atölyelerden sürer, sınavdaki sınavda kalır', () => {
+    const v10 = (patch: any) => { const S = fresh(1); const old = { ...JSON.parse(JSON.stringify(S)), ver: 10, ...patch }; for (const l of R.LEVELS.slice(AT, EX)) delete old.tasks[l.id]; return R.migrate(fresh(1), JSON.parse(JSON.stringify(old))); };
+    const gate = v10({ li: AT, unlocked: AT }); expect([gate.li, gate.unlocked]).toEqual([AT, AT]); expect(gate.tasks[R.LEVELS[AT].id]).toHaveLength(12);
+    const inside = v10({ li: AT, unlocked: AT, ti: 2 }); expect([inside.li, inside.ti, inside.unlocked]).toEqual([EX, 2, EX]);
+    const completed = Object.fromEntries(R.LEVELS.filter((l: any) => l.part !== 'atelier').map((l: any) => [l.id, true]));
+    const end = v10({ li: AT, ti: 11, unlocked: AT, done: true, completed, mastery: { [R.LEVELS[EX].id]: 'mastered' } });
+    expect([end.done, end.li, end.ti, end.unlocked]).toEqual([false, AT, 0, EX]); expect(end.feedback.key).toBe('fb.newAtelier');
+    for (let g = 0; g < 3000 && !end.done; g++) act(end, R.solve(end, 1)[0]);
+    expect(end.done).toBe(true); expect(end.li).toBe(EX - 1); // ustalaşılmış sınav yeniden sorulmaz
   });
 });

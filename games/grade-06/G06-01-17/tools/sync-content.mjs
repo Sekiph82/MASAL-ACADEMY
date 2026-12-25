@@ -59,7 +59,10 @@ for (const cl of C.levels) {
   } else if (cl.kind === 'vaka') mk('case', 'advanced', ids, cl.title);
   else if (cl.kind === 'onarim') mk('repair', 'partial', ids, cl.title);
   else if (cl.kind === 'sinav') mk('exam', 'exam', ids, cl.title);
+  else if (cl.kind === 'atolye') mk('atelier', 'transfer', ids, cl.title);
 }
+// Yeni iş atölyeleri sınavdan önce oynanır; seviye numaraları (kimlikler) eski kayıtlar için değişmez
+LEVELS.sort((a, b) => (a.part === 'exam') - (b.part === 'exam'));
 const learnOf = (contentLevel) => LEVELS.find((l) => l.content === contentLevel && (l.part === 'learn' || l.part === 'repair')).id;
 const ERROR_TO_LEVEL = Object.fromEntries(Object.entries(C.errorToLevel).map(([c, lv]) => [c, learnOf(lv)]));
 for (const L of LEVELS) {
@@ -91,7 +94,7 @@ const mPath = join(game, 'masal.json');
 const m = JSON.parse(readFileSync(mPath, 'utf8'));
 m.outcomeIds = ['G6-MAT-16', 'G6-MAT-17', 'G6-MAT-18'];
 m.curriculumStatus = 'partially_verified';
-m.curriculumNote = 'TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 117 özgün görev + 15 boş MEB yuvası (oyuna girmez). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.';
+m.curriculumNote = 'TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 165 özgün görev + 15 boş MEB yuvası (oyuna girmez). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.';
 m.levels = LEVELS.map((l) => ({ levelId: l.id, title: l.title, phase: l.phase, outcomeIds: l.outcomes, errorCodes: l.errorCodes }));
 m.errorToLevel = ERROR_TO_LEVEL;
 m.rulesDeps = ['content-v9.js'];

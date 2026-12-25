@@ -6,7 +6,7 @@
   "entry": "games/G06-01-17/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 117 özgün görev + 15 boş MEB yuvası (oyuna girmez). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
+  "curriculumNote": "TYMM 2026 Ortaokul Matematik (sha256 75f52f93…9155734) s. 95–100: MAT.6.4.1 (a–c), MAT.6.4.2 (a–c), MAT.6.4.3 (a–h) — content/v9/math/city-architect/SPEC.md. 165 özgün görev + 15 boş MEB yuvası (oyuna girmez). Görevler özgündür; öğretmen incelemesi ve öğrenci denemesi yapılmadı.",
   "outcomeIds": [
     "G6-MAT-16",
     "G6-MAT-17",
@@ -566,6 +566,77 @@
         "E_UNIT_DIRECTION",
         "E_UNIT_LENGTH",
         "E_UNIT_MIX"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L34",
+      "title": "Çizim Masası: Parselini Kendin Çiz",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_BOUNDING_BOX",
+        "E_CALC",
+        "E_INVERSE",
+        "E_PERIMETER",
+        "E_PIECE_ONLY",
+        "E_SETUP"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L35",
+      "title": "Sınır İpi: Adil Paylaşım",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_BOUNDING_BOX",
+        "E_CALC",
+        "E_NO_HALF",
+        "E_PERIMETER",
+        "E_SETUP"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L36",
+      "title": "Biçim Atölyesi: Aynı Alan, Başka Biçim",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_CALC",
+        "E_NO_HALF",
+        "E_PERIMETER",
+        "E_SETUP",
+        "E_SLANT_SIDE"
+      ]
+    },
+    {
+      "levelId": "G06-01-17-L37",
+      "title": "Usta Masası: İki Yol ve Düzeltme",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-17",
+        "G6-MAT-18"
+      ],
+      "errorCodes": [
+        "E_ADD_SIDES",
+        "E_BAD_CUT",
+        "E_BOUNDING_BOX",
+        "E_CALC",
+        "E_NO_HALF",
+        "E_OVERLAP",
+        "E_PERIMETER",
+        "E_PIECE_ONLY",
+        "E_SETUP"
       ]
     },
     {

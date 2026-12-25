@@ -1,6 +1,6 @@
 # Şehir Mimarı — Level listesi (kısa)
 
-20 seviye · 132 görev (117 özgün + 15 MEB yuvası) · kazanımlar **MAT.6.4.1 a–c, MAT.6.4.2 a–c, MAT.6.4.3 a–h** (2026-2027 TYMM programı s. 95–100). Her görevin cevabı 3D kasabada bir eylemdir; düz seçenek listesi yalnız L19 sınavında. Ayrıntılı görevler, cevap anahtarları ve geri bildirimler: [LEVELS.md](LEVELS.md). Kurallar, kapsam ve çakışma tablosu: [SPEC.md](SPEC.md). Bütün cevaplar kodla hesaplandı (`validate.py`); öğretmen incelemesi ve öğrenci denemesi **yapılmadı**.
+24 seviye · 180 görev (165 özgün + 15 MEB yuvası) · kazanımlar **MAT.6.4.1 a–c, MAT.6.4.2 a–c, MAT.6.4.3 a–h** (2026-2027 TYMM programı s. 95–100). Her görevin cevabı 3D kasabada bir eylemdir; düz seçenek listesi yalnız L19 sınavında. Ayrıntılı görevler, cevap anahtarları ve geri bildirimler: [LEVELS.md](LEVELS.md). Kurallar, kapsam ve çakışma tablosu: [SPEC.md](SPEC.md). Bütün cevaplar kodla hesaplandı (`validate.py`); öğretmen incelemesi ve öğrenci denemesi **yapılmadı**.
 
 **Sahip kontrolü için (SPEC §8):** (1) MAT.6.4.1 birincil sahipliği bu oyunda, Köprü Mühendisi uzunluk tarafında kalsın mı; (2) L13–L16 strateji/genelleme seviyeleri 6. sınıf için uygun zorlukta mı; (3) 117 özgün görev yeterli mi (165 bütçenin altında); (4) pilot 3D dilimin 5 seviyesi L1, L4, L5, L6'ya eşlendi — uygun mu.
 
@@ -201,4 +201,68 @@ _sınav · bileşen 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 3c, 3d, 3e, 3f, 3g, 3h, 3ç,
 _yuva · bileşen —_
 
 - 118–132: 15 boş yuva (kaynak ve kullanım hakkı doğrulanınca; özgün soru konmaz)
+
+## L21 · Çizim Masası: Parselini Kendin Çiz
+_Yeni iş atölyesi · bileşen 2a, 3a, 3c_
+
+- **133** Depodaki Yirmi Dört · Rehberli · Çizim Masası · _kasaba_ — Depoda 24 m² çim var. Taslağı sürükle: çimin hepsini kullanan bir parsel çiz.
+- **134** Havuz Başı Karesi · Rehberli · Çizim Masası · _kasaba_ — Havuz başına kare biçiminde 36 m²'lik çim isteniyor. Parseli çiz.
+- **135** Dönüş Payı Olan Otopark · Azalan yardım · Çizim Masası · _kasaba_ — 30 m²'lik otopark parseli gerekiyor; arabalar dönebilsin diye her kenar en az 4 m olmalı. Çiz.
+- **136** İki Kat Uzun Saha · Azalan yardım · Çizim Masası · _kasaba_ — Voleybol parseli 32 m² olacak; uzun kenar, kısa kenarın 2 katı. Çiz.
+- **137** Kareye Yakın Bahçe · Azalan yardım · Çizim Masası · _kasaba_ — 48 m²'lik bahçe kareye yakın olsun: iki kenarın farkı en çok 2 m. Çiz.
+- **138** Duvarlar Arasındaki Sera · Azalan yardım · Çizim Masası · _kasaba_ — Sera iki duvarın arasına yapılacak: hiçbir kenar 8 m'yi geçmesin. 40 m²'lik parseli çiz.
+- **139** İki Komşu, İki Biçim · Azalan yardım · Çizim Masası · _kasaba_ — İki komşu 18'er m² istiyor ama parselleri aynı biçimde olmasın. İkisini sırayla çiz.
+- **140** Komşunun İki Katı · Azalan yardım · Çizim Masası · _kasaba_ — Komşu parsel 3 m × 7 m. Yeni oyun alanı onun 2 katı alanda olacak. Önce hesapla, sonra çiz.
+- **141** Yarı Alanlı Fidanlık · Bağımsız · Çizim Masası · _kasaba_ — Eski fidanlık 10 m × 7 m. Yenisi onun yarısı kadar alanda olacak. Yeni alanı hesapla, sonra çiz.
+- **142** Havuzdan Kalan Kadar · Bağımsız · Çizim Masası · _kasaba_ — 9 m × 7 m parkın ortasında 3 m × 3 m havuz var. Çim alanı kadar yeni bir parsel çiz.
+- **143** Köşesi Yol Olan Parsel · Bağımsız · Çizim Masası · _kasaba_ — 10 m × 6 m parselin 4 m × 3 m'lik köşesi yol oldu. Kalan alan kadar dikdörtgen bir parsel çiz.
+- **144** İki Küçükten Bir Büyük · Bağımsız · Çizim Masası · _kasaba_ — 4 m × 9 m ve 5 m × 6 m iki bostan birleşip tek parsel olacak. Toplam alanı hesapla, sonra çiz.
+
+## L22 · Sınır İpi: Adil Paylaşım
+_Yeni iş atölyesi · bileşen 3a, 3c, 3e_
+
+- **145** Kardeş Payı · Rehberli · Sınır İpi · _kasaba_ — 10 m × 4 m bostanı iki kardeş eşit paylaşacak. İpi kaydır.
+- **146** Yatay Sınır · Rehberli · Sınır İpi · _kasaba_ — 6 m × 10 m parseli yatay bir iple iki eşit parçaya ayır.
+- **147** Otuz Beşlik Sebzelik · Azalan yardım · Sınır İpi · _kasaba_ — 12 m × 5 m bahçenin solunda 35 m²'lik sebzelik ayır.
+- **148** Büyük Kardeşe İki Pay · Azalan yardım · Sınır İpi · _kasaba_ — 12 m × 4 m parselde sol parça, sağ parçanın 2 katı olsun.
+- **149** On Sekiz Fazla · Azalan yardım · Sınır İpi · _kasaba_ — 11 m × 6 m parselde sol parça sağdakinden 18 m² büyük olsun.
+- **150** Tepeden Tabana · Azalan yardım · Sınır İpi · _kasaba_ — Tabanı 12 m, yüksekliği 6 m üçgen çiçekliği tepeden inen iple iki eşit parçaya böl.
+- **151** Küçük Köşe Üçgeni · Azalan yardım · Sınır İpi · _kasaba_ — Tabanı 15 m, yüksekliği 8 m üçgende ipten soldaki parça sağdakinin yarısı kadar olsun.
+- **152** Eğik İp · Bağımsız · Sınır İpi · _kasaba_ — Tabanı 14 m, yüksekliği 5 m paralelkenarda, eğik kenara paralel iple solda 30 m² ayır.
+- **153** Yarı Yarıya Tarh · Bağımsız · Sınır İpi · _kasaba_ — Tabanı 12 m, yüksekliği 7 m paralelkenar tarhı eğik iple iki eşit parçaya böl.
+- **154** Köşeli Parselde Büyük Pay · Bağımsız · Sınır İpi · _kasaba_ — L parsel: 12 m × 8 m, köşeden 5 m × 3 m eksik. Dik iple solda 61 m² ayır.
+- **155** Alttan Elli Altı · Bağımsız · Sınır İpi · _kasaba_ — L parsel: 10 m × 9 m, köşeden 4 m × 4 m eksik. Yatay iple altta 56 m² ayır.
+- **156** Girintili Parselin Ortası · Bağımsız · Sınır İpi · _kasaba_ — U parsel: 12 m × 7 m, üst ortada 4 m × 3 m girinti. Dik iple iki eşit parçaya böl.
+
+## L23 · Biçim Atölyesi: Aynı Alan, Başka Biçim
+_Yeni iş atölyesi · bileşen 2b, 2c, 3c_
+
+- **157** On İkilik Üçgen Tarh · Rehberli · Çizim Masası · _kasaba_ — 12 m²'lik üçgen çiçeklik isteniyor. Tabanını ve yüksekliğini sürükleyip çiz.
+- **158** Eğik Sebze Tarhı · Rehberli · Çizim Masası · _kasaba_ — 20 m²'lik paralelkenar tarh isteniyor. Tabanını ve yüksekliğini sürükleyip çiz.
+- **159** Tabanı Sabit Çadır · Azalan yardım · Çizim Masası · _kasaba_ — Çadır zemininin tabanı 8 m ve değişmiyor. Alan 28 m² olsun: tepe noktasını ayarla.
+- **160** Yüksekliği Sabit Yelken · Azalan yardım · Çizim Masası · _kasaba_ — Yelken gölgeliğin yüksekliği 6 m ve değişmiyor. 27 m² olması için tabanı ayarla.
+- **161** Tabanı Sabit Rampa · Azalan yardım · Çizim Masası · _kasaba_ — Paralelkenar rampanın tabanı 7 m. 42 m² olsun: yüksekliği ayarla.
+- **162** Yüksekliği Sabit Park Yolu · Azalan yardım · Çizim Masası · _kasaba_ — Eğik park yerinin yüksekliği 8 m. 72 m² olsun: tabanı ayarla.
+- **163** Dikdörtgenden Üçgene · Azalan yardım · Çizim Masası · _kasaba_ — 4 m × 7 m parselle aynı alanda üçgen bir havuz kenarı çiz.
+- **164** Eğik Ama Eşit · Azalan yardım · Çizim Masası · _kasaba_ — 5 m × 8 m parselle aynı alanda, ölçüleri farklı bir paralelkenar çiz.
+- **165** Paralelkenardan Üçgene · Bağımsız · Çizim Masası · _kasaba_ — Tabanı 8 m, yüksekliği 5 m paralelkenarla aynı alanda bir üçgen çiz.
+- **166** Üçgenden Paralelkenara · Bağımsız · Çizim Masası · _kasaba_ — Tabanı 12 m, yüksekliği 7 m üçgenle aynı alanda bir paralelkenar çiz.
+- **167** Yarısı Kadar Flama · Bağımsız · Çizim Masası · _kasaba_ — 11 m × 8 m zeminin yarısı kadar alanda üçgen bir flama alanı çiz.
+- **168** Üçgenin İki Katı · Bağımsız · Çizim Masası · _kasaba_ — Tabanı 7 m, yüksekliği 6 m üçgenin 2 katı alanda bir paralelkenar çiz.
+
+## L24 · Usta Masası: İki Yol ve Düzeltme
+_Yeni iş atölyesi · bileşen 2a, 3a, 3c, 3ç_
+
+- **169** Sarı Usta, Mavi Usta · Rehberli · İki Usta · _kasaba_ — Sarı Kask dik, Mavi Kask yatay kesecek. L parseli iki yoldan da hesapla: 11 m × 7 m, eksik köşe 4 m × 3 m.
+- **170** Kesim Yarışması · Azalan yardım · İki Usta · _kasaba_ — 13 m × 9 m L parselin eksik köşesi 6 m × 4 m. Önce yatay, sonra dik keserek iki kez hesapla.
+- **171** Üç Yoldan Aynı · Bağımsız · İki Usta · _kasaba_ — 12 m × 11 m L parselin eksik köşesi 5 m × 6 m. İki kesimle hesapla, sonra çıkararak doğrula.
+- **172** Girintili Avlu · Azalan yardım · İki Usta · _kasaba_ — U biçimli avlu: 12 m × 8 m, ortada 4 m × 3 m girinti. Önce tek yatay kesim, sonra iki dik kesimle hesapla.
+- **173** İki Kuleli Kale · Azalan yardım · İki Usta · _kasaba_ — U biçimli kale bahçesi 13 m × 9 m; ortadaki girinti 5 m × 4 m, soldan 4 m sonra. Dik ve yatay kesip karşılaştır.
+- **174** Geniş Kıyı Teras · Bağımsız · İki Usta · _kasaba_ — U biçimli teras 14 m × 7 m; ortadaki girinti 4 m × 2 m, soldan 5 m sonra. İki kesimle hesapla, çıkararak doğrula.
+- **175** Sarı Kask'ın Kısa Çizimi · Rehberli · Çizim Masası · _kasaba_ — Sipariş 72 m². Sarı Kask 8 m × 6 m çizdi. Eni doğru; yalnız boyu düzelt.
+- **176** Mavi Kask'ın Dar Çizimi · Rehberli · Çizim Masası · _kasaba_ — Sipariş 56 m². Mavi Kask 5 m × 8 m çizdi. Boyu doğru; yalnız eni düzelt.
+- **177** Fazla Çizilen Saha · Azalan yardım · Çizim Masası · _kasaba_ — Sipariş 84 m². Çizimde 12 m × 9 m yazıyor; en doğru. Boyu düzelt.
+- **178** Üçgende Yanlış Yükseklik · Azalan yardım · Çizim Masası · _kasaba_ — Sipariş 35 m²'lik üçgen. Çizimde taban 10 m (doğru), yükseklik 5 m. Yüksekliği düzelt.
+- **179** Paralelkenarda Yanlış Taban · Azalan yardım · Çizim Masası · _kasaba_ — Sipariş 54 m²'lik paralelkenar. Yükseklik 6 m doğru, taban 5 m yanlış çizilmiş. Düzelt.
+- **180** Plana Uymayan Kopya · Bağımsız · Çizim Masası · _kasaba_ — 10 m × 11 m planın 4 m × 5 m köşesi yoktur. Aynı alanlı kopya 15 m × 8 m çizilmiş; eni doğru. Düzelt.
 

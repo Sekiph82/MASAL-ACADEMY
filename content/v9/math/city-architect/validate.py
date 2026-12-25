@@ -215,6 +215,8 @@ LEVELS = {  # level: (tür, ilk id, görev sayısı, izinli bileşenler, bölüm
     13: ('tam', 71, 6, _c('3cdefg'), 'C'), 14: ('tam', 77, 6, _c('1c 3acdef'), 'C'), 15: ('tam', 83, 6, _c('3çegğ'), 'C'),
     16: ('tam', 89, 6, _c('2c 3ğh'), 'C'),
     17: ('vaka', 95, 5, _c('1c 2b 3abcçdefgğh'), 'C'), 18: ('onarim', 100, 6, _c(ALLC), 'C'), 19: ('sinav', 106, 12, _c(ALLC), 'C'),
+    # yeni iş atölyeleri (design/YENI_ISLER.md): oyunda sınavdan önce oynanır
+    21: ('atolye', 133, 12, _c(ALLC), 'D'), 22: ('atolye', 145, 12, _c(ALLC), 'D'), 23: ('atolye', 157, 12, _c(ALLC), 'D'), 24: ('atolye', 169, 12, _c(ALLC), 'D'),
 }
 MEB_LEVEL, MEB_IDS = 20, (118, 132)
 TEACHING = {l for l, v in LEVELS.items() if v[0] in ('tam', 'onarim')}
@@ -225,7 +227,7 @@ ERRORS = {'E_PERIMETER': 1, 'E_ADD_SIDES': 1, 'E_CALC': 1, 'E_ROTATE': 1, 'E_SET
           'E_STRATEGY_SCOPE': 15, 'E_ONE_EXAMPLE': 16}
 PILOT_CODES = {'E_PERIMETER', 'E_ADD_SIDES', 'E_CALC', 'E_BAD_CUT', 'E_BOUNDING_BOX', 'E_PIECE_ONLY', 'E_HOLE_IGNORED', 'E_HOLE_ADDED'}
 MECHANICS = {'doseme_arabasi', 'siparis_defteri', 'ters_parsel', 'kesme_bandi', 'havuz_vinci', 'karo_atolyesi', 'birim_merdiveni',
-             'kaydirma_kizagi', 'ikiz_ucgen', 'paralel_yollar', 'iki_yol_masasi', 'kaplama_deposu', 'yontem_atlasi',
+             'kaydirma_kizagi', 'ikiz_ucgen', 'cizim_masasi', 'sinir_ipi', 'iki_usta', 'paralel_yollar', 'iki_yol_masasi', 'kaplama_deposu', 'yontem_atlasi',
              'genelleme_kulesi', 'denetim_masasi', 'sinav_sayfasi'}
 # dünya eylemleri (öğrencinin 3D kasabada yaptığı) ve seçeneklerin dünyadaki nesneleri
 WORLD_ACTIONS = {'lay_rows', 'lay_tiles', 'cut', 'shear', 'twin', 'stake', 'place', 'resize', 'rotate', 'tag', 'order', 'ladder', 'crate',
@@ -249,7 +251,7 @@ OBJ3D = {
 PAPER_OBJECTS = {'mimar_notu', 'siparis_fisi', 'plan_karti', 'tahmin_bayragi'}
 WORLD_OBJECTS = set(OBJ3D)
 MANIP_TYPES = {'doseme', 'karo', 'kesim', 'alan', 'sayi', 'donusum', 'kaydir', 'ikiz', 'tanilama', 'siralama', 'eslestirme',
-               'siniflama', 'genelleme', 'islem', 'uzat'}
+               'siniflama', 'genelleme', 'islem', 'uzat', 'tasarla', 'bol'}
 CONTEXTS = {'kasaba', 'sınıf', 'ev', 'okul', 'spor salonu', 'tarla', 'sera', 'kütüphane', 'müze', 'kamp alanı', 'pazar yeri',
             'tiyatro', 'harita', 'atölye', 'çiftlik', 'liman', 'hastane', 'otel', 'matematik', 'sergi', 'stadyum', 'havalimanı'}
 HELP = {'model': 'full', 'guided': 'full', 'guided_faded': 'on_request', 'diagnostic': 'on_request', 'repair': 'on_request',
@@ -565,6 +567,50 @@ def check_node(r, tid, node, ctx):
             if all(node['to'][k] == p[k] for k in keys):
                 r.e(tid, 'uzat: hedef ölçü parselle aynı')
             ctx['sig'].append(('uzat', sig_of(p), tuple(node['to'][k] for k in keys)))
+        elif t == 'tasarla':  # ölçüye ve koşula göre çizim: en az bir doğru ölçü var, taslak doğru değil
+            p = P[node['plot']]
+            keys = ('w', 'h') if p['shape'] == 'rect' else ('b', 'h')
+            A, cons, mx = node['area'], node.get('cons', {}), node['max']
+            area = (lambda a, b: a * b / 2) if p['shape'] == 'tri' else (lambda a, b: a * b)
+            tests = {'square': lambda d, v: d[0] == d[1], 'twice': lambda d, v: max(d) == 2 * min(d), 'maxSide': lambda d, v: max(d) <= v,
+                     'minSide': lambda d, v: min(d) >= v, 'maxDiff': lambda d, v: abs(d[0] - d[1]) <= v, 'notSame': lambda d, v: sorted(d) != sorted(v),
+                     'differ': lambda d, v: True, 'lock': lambda d, v: d[keys.index(v)] == p[v]}
+            sols = [d for d in ((a, b) for a in range(1, mx[0] + 1) for b in range(1, mx[1] + 1))
+                    if area(*d) == A and all(tests[k](d, v) for k, v in cons.items())]
+            if not sols:
+                r.e(tid, f'tasarla: {A} m² ve koşulları veren ölçü yok')
+            if (p[keys[0]], p[keys[1]]) in sols:
+                r.e(tid, 'tasarla: taslak zaten doğru çizim')
+            if cons.get('differ') and len({tuple(sorted(d)) for d in sols}) < 2:
+                r.e(tid, 'tasarla differ: iki farklı biçim yok')
+            if 'expr' in node and ev(node['expr'], env) != A:
+                r.e(tid, f'tasarla: expr {node["expr"]} ≠ {A}')
+            if 'expr' not in node and A not in ctx['dims']:
+                r.e(tid, 'tasarla: alan görevin numbers listesinde olmalı')
+            if node['errors'].get('*') != 'E_CALC':
+                r.e(tid, "tasarla: errors['*'] E_CALC olmalı")
+            ctx['sig'].append(('tasarla', p['shape'], A, tuple(sorted((k, str(v)) for k, v in cons.items())), node.get('expr'), node['label']))
+        elif t == 'bol':  # sınır ipi: istenen parça alanını tam olarak bir ip yeri verir
+            p = P[node['plot']]
+            line, A = node['line'], node['area']
+            if line == 'slant':
+                part, span = (lambda k: k * p['h']), p['b']
+            elif line == 'apex':
+                part, span = (lambda k: k * p['h'] / 2), p['b']
+            else:
+                def col(i):
+                    low = p['shape'] == 'L' and i >= p['w'] - p['nw'] or p['shape'] == 'U' and p['nx'] <= i < p['nx'] + p['nw']
+                    return p['h'] - p['nh'] if low else p['h']
+                def row(j):
+                    return p['w'] if p['shape'] == 'rect' or j < p['h'] - p['nh'] else p['w'] - p['nw']
+                part = (lambda k: sum(col(i) for i in range(k))) if line == 'v' else (lambda k: sum(row(j) for j in range(k)))
+                span = p['w'] if line == 'v' else p['h']
+            sols = [k for k in range(1, span) if part(k) == A]
+            if len(sols) != 1 or sols == [1]:
+                r.e(tid, f'bol: tek ve başlangıçtan farklı bir ip yeri olmalı ({sols})')
+            if node['errors'].get('*') != 'E_CALC':
+                r.e(tid, "bol: errors['*'] E_CALC olmalı")
+            ctx['sig'].append(('bol', sig_of(p), line, A))
         elif t == 'tanilama':
             sols = node['solutions']
             if {s['by'] for s in sols} != CREW or len(sols) != 2:
@@ -700,6 +746,8 @@ def check_task(r, t, part):
     if ph not in HELP:
         r.e(tid, f'phase {ph!r}')
         return None
+    if kind == 'atolye' and ph not in ('guided', 'guided_faded', 'independent'):
+        r.e(tid, f'phase {ph} atölyede olmaz')
     if kind == 'tam' and ph != PHASES_FULL[idx]:
         r.e(tid, f'phase {ph} ≠ {PHASES_FULL[idx]}')
     if (kind == 'vaka' and ph != 'case') or (kind == 'onarim' and ph != 'repair') or (kind == 'sinav' and ph != 'exam'):
@@ -831,12 +879,14 @@ def check_task(r, t, part):
                 r.e(tid, f'{ph} metninde kasaba/oyun sözcüğü: {pat}')
     flags = [f for f in (choice_flags(n) for n in ctx['choice_nodes'] if n.get('type') != 'kesim') if f]
     return {'id': tid, 'level': lvl, 'phase': ph, 'part': lpart, 'sig': ctx['sig'], 'codes': codes, 'components': set(t['components']),
-            'types': {n.get('type') for n in walk(inter)}, 'flags': flags, 'plots': [sig_of(p) for p in plots.values()],
+            'types': {n.get('type') for n in walk(inter)}, 'flags': flags,
+            # çizim görevinin boş taslağı (küçük başlangıç parseli) ölçü tekrarı sayılmaz
+            'plots': [sig_of(p) for k, p in plots.items() if k not in {n.get('plot') for n in walk(inter) if n.get('type') == 'tasarla'}],
             'title': t['title'], 'topic': t['topic'], 'question': norm(t['question'])}
 
 
 def part_of(path):
-    m = re.search(r'part-([ABC])', Path(path).name)
+    m = re.search(r'part-([ABCD])', Path(path).name)
     return m.group(1) if m else None
 
 
@@ -915,7 +965,7 @@ def validate(paths, partial=False):
             r.e(f'uzunluk-{part}', f'doğru seçenek {sh}/{n} = %{sh / n * 100:.0f} tek başına en kısa (sınır %45)')
     if partial:
         return r, infos
-    present = {p for p in map(part_of, paths) if p} or {'A', 'B', 'C'}
+    present = {p for p in map(part_of, paths) if p} or {'A', 'B', 'C', 'D'}
     for lvl, (kind, first, count, comps, lpart) in LEVELS.items():
         if lpart not in present:
             continue
@@ -946,7 +996,7 @@ def validate(paths, partial=False):
             used = set().union(*(i['codes'] for i in li))
             if len(used) < 8:
                 r.e(f'L{lvl}', f'onarım seviyesi en az 8 farklı hata kodunu çalıştırmalı ({len(used)})')
-    if present == {'A', 'B', 'C'}:
+    if present >= {'A', 'B', 'C'}:
         allc = set().union(*(i['components'] for i in infos)) if infos else set()
         if allc != ALL_COMPS:
             r.e('KAPSAM', f'bileşen hiç kullanılmadı: {sorted(ALL_COMPS - allc)}')

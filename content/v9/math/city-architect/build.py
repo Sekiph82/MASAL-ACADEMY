@@ -18,13 +18,12 @@ TITLES = {
     10: 'Üçgen Parsel: İkizini Ekle, Yarısını Al', 11: 'Paralel Yollar: Aynı Yükseklik', 12: 'VAKA 2 — Rıhtım Günü',
     13: 'İki Yol Masası: Topla mı, Çıkar mı?', 14: 'Kaplama Siparişi: Kaç Kutu, Kaç Rulo?', 15: 'Yöntem Atlası: Stratejiyi Taşı',
     16: 'Genelleme Kulesi: Her Zaman mı, Bazen mi?', 17: 'VAKA 3 — Kasaba Festivali Meydanı', 18: 'Onarım Atölyesi',
-    19: 'Bağımsız Akademik Sınav', 20: 'MEB Değerlendirme Yuvaları',
-}
-KIND_TR = {'tam': 'tam seviye', 'vaka': 'vaka', 'onarim': 'onarım', 'sinav': 'sınav', 'yuva': 'yuva'}
+    19: 'Bağımsız Akademik Sınav', 20: 'MEB Değerlendirme Yuvaları', 21: 'Çizim Masası: Parselini Kendin Çiz', 22: 'Sınır İpi: Adil Paylaşım', 23: 'Biçim Atölyesi: Aynı Alan, Başka Biçim', 24: 'Usta Masası: İki Yol ve Düzeltme'}
+KIND_TR = {'atolye': 'Yeni iş atölyesi', 'tam': 'tam seviye', 'vaka': 'vaka', 'onarim': 'onarım', 'sinav': 'sınav', 'yuva': 'yuva'}
 PHASE_TR = {'model': 'Model (Ayla gösterir)', 'guided': 'Rehberli', 'guided_faded': 'Azalan yardım', 'diagnostic': 'Denetim Masası',
             'independent': 'Bağımsız', 'transfer': 'Transfer (Proje Masası)', 'case': 'Vaka', 'repair': 'Onarım', 'exam': 'Sınav',
             'meb_slot': 'MEB yuvası'}
-MECH_TR = {'doseme_arabasi': 'Döşeme Arabası', 'siparis_defteri': 'Sipariş Defteri', 'ters_parsel': 'Ters Parsel', 'kesme_bandi': 'Kesme Bandı',
+MECH_TR = {'cizim_masasi': 'Çizim Masası', 'sinir_ipi': 'Sınır İpi', 'iki_usta': 'İki Usta', 'doseme_arabasi': 'Döşeme Arabası', 'siparis_defteri': 'Sipariş Defteri', 'ters_parsel': 'Ters Parsel', 'kesme_bandi': 'Kesme Bandı',
            'havuz_vinci': 'Havuz Vinci', 'karo_atolyesi': 'Karo Atölyesi', 'birim_merdiveni': 'Birim Merdiveni',
            'kaydirma_kizagi': 'Kaydırma Kızağı', 'ikiz_ucgen': 'İkiz Üçgen Vinci', 'paralel_yollar': 'Paralel Yollar',
            'iki_yol_masasi': 'İki Yol Masası', 'kaplama_deposu': 'Kaplama Deposu', 'yontem_atlasi': 'Yöntem Atlası',
@@ -134,7 +133,7 @@ def node_md(node, depth=0):
 
 
 def main():
-    paths = [HERE / f'part-{p}.json' for p in 'ABC']
+    paths = [HERE / f'part-{p}.json' for p in 'ABCD']
     missing = [p.name for p in paths if not p.exists()]
     if missing:
         sys.exit(f'eksik bölüm: {missing}')
@@ -153,7 +152,7 @@ def main():
                       'solution': None, 'mode': 'assessment', 'source': 'meb_pending', 'status': 'pending_source_rights',
                       'note': 'Resmî soru, kaynak ve kullanım hakkı doğrulanınca eklenir; özgün soru buraya konmaz.'})
     levels = []
-    for lvl in range(1, SLOT_LEVEL + 1):
+    for lvl in sorted({*V.LEVELS, SLOT_LEVEL}):
         kind = V.LEVELS[lvl][0] if lvl in V.LEVELS else 'yuva'
         ids = [t['id'] for t in tasks if t['level'] == lvl]
         levels.append({'level': lvl, 'title': TITLES[lvl], 'kind': kind, 'codes': sorted({c for t in tasks if t['level'] == lvl for c in t['outcomes']}),

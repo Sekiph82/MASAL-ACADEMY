@@ -143,8 +143,9 @@
     const karo = T.steps.find((s) => s.karo);
     const ladder = T.steps.find((s) => s.from && s.to) || (T.steps.some((s) => s.act === 'ladder') ? { from: 'm²', to: 'dm²' } : null);
     const stretch = T.steps.find((x) => x.kind === 'stretch'); // uzatılacak parsel: en büyük hâline yer ayrılır
+    const design = T.steps.find((x) => x.kind === 'design'); // çizilecek parsel (ilk parsel): tutamaca yer kalsın
     const room = (p) => { if (!stretch) return shapeOf(p); const [a, b] = [0, 1].map((k) => Math.max(stretch.from[k], stretch.to[k]) + 1); return { ...shapeOf(p), bw: a, bh: b }; };
-    let items = ent.map(([id, p]) => ({ id, p, sh: room(p) }));
+    let items = ent.map(([id, p], k) => ({ id, p, sh: design && k === 0 ? designRoom(design, p, K.S) : room(p) }));
     let kind = items.length ? 'plots' : karo ? 'karo' : ladder ? 'ladder' : T.steps.some((s) => s.kind === 'verdict') ? 'tower' : T.steps.some((s) => s.kind === 'sort') ? 'atlas' : 'desk';
     if (!items.length && karo) items = Array.from({ length: Math.min(4, karo.count) }, (_, k) => ({ id: `f${k}`, p: { shape: 'rect', w: karo.rows, h: karo.rows, unit: karo.small, frame: true, big: karo.big }, sh: shapeOf({ shape: 'rect', w: karo.rows, h: karo.rows }) }));
     const gap = 3; let x = 0; let maxH = 0;
@@ -291,6 +292,17 @@
     K.api.restore(snap); snd('place-thud', () => tone(300, 0.1, 'triangle', 0.1)); save();
   }
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  // Sınır ipinin iki ucu (şekil koordinatı): dik, yatay, eğik kenara paralel ya da tepeden tabana
+  function splitLine(p, sh, line, at) {
+    if (line === 'h') return [[0, p.h - at], [sh.bw, p.h - at]];
+    if (line === 'slant') return [[at, p.h], [at + sh.o, 0]];
+    if (line === 'apex') return [[sh.apex, 0], [at, p.h]];
+    return [[at, 0], [at, sh.bh]];
+  }
+  function designRoom(st, p, S) {
+    const reach = (k) => Math.max(st.from[k], S.w.dim && R.step(S) === st ? S.w.dim[k] : 0, S.stretched ? S.stretched.dim[k] : 0, k ? 4 : 7) + 1; // küçük taslak ekranda büyük görünür; çizdikçe yer açılır
+    return { ...R.shapeOf(p), bw: reach(0), bh: reach(1) };
+  }
   function worldModel(S) {
     const lv = R.level(S);
     const M = { exam: lv.part === 'exam', section: SECTION(lv), regions: [], tapes: [], fences: [], stakes: [], props: [], labels: [], buttons: [], handles: [], built: S.built.length, cheer: S.okSteps || 0, counting: false, tapRow: null, key: '' };
@@ -330,8 +342,9 @@
       const p0 = ask ? pp[0] : it.p; const u = p0.unit; const hid = p0.frame ? null : hiddenDim(T, S, p0, c);
       const typed = hid && !open && st.kind === 'number' && st.act === 'resize' ? Math.min(Number(S.w.value) || 0, hid === 'nh' ? p0.h - 1 : hid === 'nw' ? p0.w - 1 : 40) : 0;
       let p = hid ? { ...p0, [hid]: typed || (hid[0] === 'n' ? 2 : 3) } : p0;
-      const dim = !open && st.kind === 'stretch' ? S.w.dim : null;
-      if (!dim) p = R.shownPlot(S, T, p); else p = p.shape === 'rect' ? { ...p, w: dim[0], h: dim[1] } : { ...p, b: dim[0], h: dim[1], s: undefined };
+      const sizing = !open && st.kind === 'design' && it === L.items[0];
+      const dim = !open && (st.kind === 'stretch' || sizing) ? S.w.dim : null;
+      if (!dim) p = it === L.items[0] ? R.shownPlot(S, T, p) : p; else p = R.resized(p, dim);
       const sh = shapeOf(p); it.vp = p; it.vsh = sh;
       const holes = sh.hole ? [sh.hole] : [];
       const val = (k) => (k === hid ? (typed ? `${typed} ${u}` : `? ${u}`) : `${p[k]} ${u}`);
@@ -361,7 +374,7 @@
         if (outer) for (const [a, b] of [[[sh.o + p.b + 0.9, 0], [sh.o + p.b + 0.9, p.h]], [[sh.o + p.b, 0], [sh.o + p.b + 1.3, 0]], [[p.b, p.h], [sh.o + p.b + 1.3, p.h]]]) M.stakes.push({ from: W(it, ...a), to: W(it, ...b), state: 'height' });
         dimAt('h', val('h'), outer ? sh.o + p.b + 1.9 : sh.o + 0.8, p.h / 2, 'h');
       } else if (p.shape === 'tri') {
-        dimAt('b', val('b'), hid || st.kind === 'stretch' ? p.b * 0.86 : p.b / 2, p.h + 0.7);
+        dimAt('b', val('b'), hid || st.kind === 'stretch' || sizing ? p.b * 0.86 : p.b / 2, p.h + 0.7);
         if (st.kind !== 'foot') { M.stakes.push({ from: W(it, sh.apex, 0), to: W(it, sh.apex, p.h), state: 'height' }); dimAt('h', val('h'), sh.apex + 0.7, p.h * 0.6, 'h'); } else label(t('ui.heightIs', { h: p.h, u }), [...W(it, sh.apex, -0.8), 0.3], 'h');
         if (Array.isArray(p.s)) { dimAt('s0', `${p.s[0]} ${u}`, sh.apex / 2 - 0.9, p.h * 0.4, 'slant'); dimAt('s1', `${p.s[1]} ${u}`, (sh.apex + p.b) / 2 + 1.0, p.h * 0.4, 'slant'); }
       } else if (toks && st.pieces) {
@@ -372,7 +385,7 @@
         dimAt('A', t('ui.areaTok', { a: R.plotArea(p0) }), sh.bw / 2, sh.bh / 2, 'big'); const k = st.known === 'h' ? 'h' : 'w';
         const q = k === 'w' ? [sh.bw / 2, sh.bh + 0.7] : [-0.9, sh.bh / 2]; dimAt('k', val(st.known), ...q); const qh = k === 'w' ? [-0.9, sh.bh / 2] : [sh.bw / 2, sh.bh + 0.7]; label(`? ${u}`, [...W(it, ...qh), 0.2], 'order');
       } else {
-        dimAt('w', val('w'), sh.bw / 2, st.kind === 'stretch' ? -0.7 : sh.bh + 0.7); dimAt('h', val('h'), -0.9, sh.bh / 2);
+        dimAt('w', val('w'), sh.bw / 2, st.kind === 'stretch' || sizing ? -0.7 : sh.bh + 0.7); dimAt('h', val('h'), -0.9, sh.bh / 2);
         if (sh.notch) { const [a, b2, c2, d] = sh.notch; dimAt('nw', val('nw'), (a + c2) / 2, b2 - 0.6, 'in'); dimAt('nh', val('nh'), c2 >= p.w ? c2 + 0.9 : (a + c2) / 2, d / 2, 'in'); }
         if (sh.hole) { const [[hx, hy], [hx2], , [, hy2]] = sh.hole; dimAt('nw', val('nw'), (hx + hx2) / 2, hy2 + 0.45, 'in'); dimAt('nh', val('nh'), hx - 0.55, (hy + hy2) / 2, 'in'); }
         if (hid && !open) label(t('ui.areaKnown', { a: R.plotArea(p0) }), [...W(it, sh.bw / 2, sh.notch || sh.bh < 2 ? -1.6 : -1.0), 0.4], 'order');
@@ -380,9 +393,11 @@
       // tamamlanmış adımların kalıcı etkisi
       if (twinned && !open && p.shape === 'tri') reg(it, [[sh.apex, 0], [p.b + sh.apex, 0], [p.b, p.h]], 'b', { lift: 0.02, key: `${it.id}:twin`, drop: true });
       if (sheared && !open && p.shape === 'para') { reg(it, [[sh.o, 0], [sh.o + p.b, 0], [p.b, p.h], [sh.o, p.h]], 'a', { lift: 0.03, key: `${it.id}:trap` }); reg(it, [[p.b, p.h], [sh.o + p.b, 0], [sh.o + p.b, p.h]], 'b', { lift: 0.03, key: `${it.id}:moved` }); }
+      const sp = !open && S.splitMade && S.splitMade.tid === T.id && it === L.items[0] ? S.splitMade : null;
+      if (sp) for (const [a2, b2] of clip(sh, ...splitLine(p, sh, sp.line, sp.at))) M.tapes.push({ a: W(it, ...a2), b: W(it, ...b2), state: 'on', action: null });
       if (cuts && !filled && !(toks && st.pieces)) R.cutPieces(p, cuts).forEach((q, k) => reg(it, rc(q), k % 2 ? 'b' : 'a', { lift: 0.02, key: `${it.id}:piece${k}` }));
       if (filled && !p.frame) reg(it, sh.poly, 'grass', { holes, lift: 0.05, key: `${it.id}:grass`, drop: true });
-      if (dim && !open) { // eski parselin sınırı: kaç kopyanın sığdığı görülür
+      if (dim && !open && st.kind === 'stretch') { // eski parselin sınırı: kaç kopyanın sığdığı görülür
         const f = T.steps.find((x) => x.kind === 'stretch').from; const line = (a, b) => M.tapes.push({ a: W(it, ...a), b: W(it, ...b), state: 'idle', action: null });
         if (p.shape === 'rect') { for (let x = f[0]; x < dim[0]; x += f[0]) line([x, 0], [x, dim[1]]); for (let y = f[1]; y < dim[1]; y += f[1]) line([0, y], [dim[0], y]); }
       }
@@ -476,6 +491,22 @@
         const at = (v) => { const q = k ? (tri ? W(it0, sh0.apex, v) : W(it0, D[0] * 0.45, v)) : W(it0, v, D[1] * 0.4); return [q[0] + (k ? 0 : 1.5), 0.3, q[1] + (k ? 1.4 : 0)]; };
         const track = []; for (let v = 1; v <= big[k]; v++) track.push({ k: v, pos: at(v) });
         handle({ less: `d${k}-less`, more: `d${k}-more`, cur: D[k], track, pos: at(D[k]), text: k ? '⇕' : '⇔', arrows: ['－', '＋'], aria: t('ui.gripEdge') }); });
+    } else if (st.kind === 'design' && it0) {
+      // Çizim Masası: parselin iki ölçüsü sürüklenir; alan söylenmez, öğrenci hesaplar
+      const D = S.w.dim; const lock = st.cons.lock; const tri = p0.shape === 'tri';
+      [0, 1].forEach((k) => { if (lock === (p0.shape === 'rect' ? ['w', 'h'] : ['b', 'h'])[k]) return;
+        const at = (v) => { const q = k ? W(it0, sh0.bw, v / 2) : W(it0, v, D[1]); return [q[0] + (k ? 1.8 : -0.6), 0.3, q[1] + (k ? 0 : 1.4)]; }; // tutamaçlar parselin dışında: ölçüleri örtmez
+        const track = []; for (let v = 1; v <= st.max[k]; v++) track.push({ k: v, pos: at(v) });
+        handle({ less: `d${k}-less`, more: `d${k}-more`, cur: D[k], track, pos: at(D[k]), text: k ? '⇕' : '⇔', arrows: ['－', '＋'], aria: t('ui.gripEdge') }); });
+      label(t('ui.order', { a: st.area }), [...W(it0, sh0.bw / 2, -1.6), 0.4], 'order big');
+    } else if (st.kind === 'split' && it0) {
+      // Sınır İpi: ip 1 m adımlarla kayar; parçaların alanı söylenmez
+      const v = st.line === 'h'; const q = S.w.pos; const bad = !!e;
+      for (const [a2, b2] of clip(sh0, ...splitLine(p0, sh0, st.line, q))) M.tapes.push({ a: W(it0, ...a2), b: W(it0, ...b2), state: bad ? 'bad' : 'idle', action: null });
+      const at = (k) => { const z = v ? W(it0, sh0.bw + 1.0, p0.h - k) : W(it0, st.line === 'slant' ? k : k, p0.h + 0.9); return [z[0], 0.3, z[1]]; };
+      const track = []; for (let k = 1; k <= st.span - 1; k++) track.push({ k, pos: at(k) });
+      handle({ less: 'pos-less', more: 'pos-more', cur: q, track, pos: at(q), vert: v, text: '✂', arrows: v ? ['▼', '▲'] : ['◀', '▶'], aria: t('ui.gripRope') });
+      label(t(v ? 'ui.cutFromBottom' : 'ui.cutFromLeft', { n: q }), [...W(it0, sh0.bw / 2, -1.2), 0.4], 'order');
     } else if (st.kind === 'choice' && st.inspect) {
       st.options.forEach((o, k) => {
         const sl = st.slips.find((x) => x.by === o.text); const pos = yard(2, k);
@@ -676,6 +707,7 @@
     const wrongProp = M.props.find((q) => q.state === 'bad');
     const word = t(e === 'E_NO_HALF' && S.halved ? 'world.E_NO_HALF_half' : `world.${e}`);
     if (st.kind === 'est') { M.errorCode = e; M.labels.push({ text: word, pos: [0, 1.3, 0], cls: 'bad big' }); return; }
+    if (st.kind === 'design' || st.kind === 'split') { M.errorCode = e; return; } // öğrencinin kendi çizgisi kırmızı durur, açıklama yazıda
     M.errorCode = e;
     // kulede uyarı parselin yanında durur: ortada dursa tepedeki ifade kartını örter
     if (it) { const q = W(sh.bw / 2, sh.bh / 2); const side = st.kind === 'verdict' ? sh.bw / 2 + 3 : 0; M.labels.push({ text: word, pos: [q[0] + side, side ? 0.1 : 1.3, q[1] + (side ? sh.bh / 2 : 0)], cls: 'bad big' }); }
@@ -914,6 +946,8 @@
     else if (st.kind === 'foot') { help.textContent = t('do.foot'); goBtn('ui.goFoot'); }
     else if (st.kind === 'shear') { help.textContent = t(S.w.cutDone ? 'do.shearSlide' : 'do.shearCut'); goBtn(S.w.cutDone ? 'ui.goSlide' : 'ui.goCut'); }
     else if (st.kind === 'stretch') { help.textContent = t('do.stretch'); goBtn('ui.goStretch'); }
+    else if (st.kind === 'design') { help.textContent = t(st.cons.lock ? 'do.designLock' : 'do.design'); goBtn('ui.goDesign'); }
+    else if (st.kind === 'split') { help.textContent = t('do.split'); goBtn('ui.goSplit'); }
     else if (st.kind === 'number' && st.rotate && !S.w.rot) help.textContent = t('do.rotate');
     else if (st.kind === 'number' && st.end === 'send') { help.textContent = t('do.send'); }
     else if (st.kind === 'number' && st.end === 'load') {
@@ -949,7 +983,7 @@
   }
   function renderHud(S) {
     const lv = R.level(S);
-    $('level').textContent = t('hud.level', { n: lv.n, sec: t(`section.${SECTION(lv)}`), phase: t(`phase.${lv.phase}`) });
+    $('level').textContent = t('hud.level', { n: S.li + 1, sec: t(`section.${SECTION(lv)}`), phase: t(`phase.${lv.part === 'atelier' ? 'atelier' : lv.phase}`) });
     $('goal').textContent = lv.title.replace(/ — (Öğren|Ustalık)$/, ''); // aşama zaten seviye satırında
     $('progress').textContent = t('hud.task', { i: Math.min(S.ti + 1, S.tasks[lv.id].length), n: S.tasks[lv.id].length });
     const f = S.feedback || { key: 'fb.start', tone: 'info' };
@@ -988,7 +1022,7 @@
     const S = K.S; const list = $('map-list'); list.replaceChildren();
     for (const [i, l] of R.LEVELS.entries()) {
       const mark = S.mastery[l.id] === 'mastered' ? ' ★' : S.completed[l.id] ? ' ✓' : '';
-      const b = button(null, 'opt', `${l.n}. ${t(`section.${SECTION(l)}`)} — ${l.title}${mark}`, list);
+      const b = button(null, 'opt', `${i + 1}. ${t(`section.${SECTION(l)}`)} — ${l.title}${mark}`, list);
       b.disabled = i > S.unlocked;
       b.addEventListener('click', () => { jump(i); mapDlg.close(); });
     }
