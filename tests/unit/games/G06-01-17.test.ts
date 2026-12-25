@@ -23,6 +23,9 @@ const wrongOf = (st: any) => (st.end === 'send' ? st.sends.find((q: any) => q.va
 const flat = (x: any) => (x.type === 'adimli' ? x.steps : [x]);
 const INDEP = new Set(['independent', 'exam', 'advanced']);
 const real = src.tasks.filter((t: any) => t.phase !== 'meb_slot');
+// ver ≤ 9 kayıtlarında süs sıra numarasıydı; kasabada bu modeller görünüyordu
+const OLD_TOWN = ['tree-large', 'tree-small', 'planter', 'light-square', 'flag'];
+const oldGarden = (g: any) => Object.fromEntries(Object.entries<any>(g || {}).map(([k, v]) => [k, v.map((x: any) => (typeof x === 'number' ? OLD_TOWN[x] : x))]));
 
 describe(`${ID} içerik eşitliği`, { timeout: 60000 }, () => {
   it('metin ↔ dünya: parsel geometrisi görev metnindeki ölçü ve biçimle aynı (alan, ölçüler, biçim sözcüğü)', () => {
@@ -364,9 +367,9 @@ describe(`${ID} kuralları`, { timeout: 180000 }, () => {
     const S = fresh(2); let g = 0; while (!S.reveal && g++ < 100) act(S, R.solve(S, 1)[0]);
     const n = S.deco.n; expect(n).toBeGreaterThanOrEqual(4); const served = S.served, solved = JSON.stringify(S.solved);
     expect(act(S, 'spot-0')).toBe(true); act(S, 'deco-3'); act(S, 'spot-1'); act(S, 'spot-2'); act(S, 'spot-2'); // ikinci dokunuş kaldırır
-    expect(S.deco.at).toEqual({ 0: 0, 1: 3 }); expect(S.served).toBe(served); expect(JSON.stringify(S.solved)).toBe(solved);
+    const set = R.THEMES[R.themeOf(C.tasks[R.task(S).id])]; expect(S.deco.at).toEqual({ 0: set[0], 1: set[3] }); expect(S.served).toBe(served); expect(JSON.stringify(S.solved)).toBe(solved);
     expect(S.events.filter((e: any) => e.type === 'attempt')).toHaveLength(0);
-    const id = R.LEVELS[S.li].id; act(S, 'next-plot'); expect(S.garden[id]).toEqual([0, 3]); expect(S.deco).toBeNull();
+    const id = R.LEVELS[S.li].id; act(S, 'next-plot'); expect(S.garden[id]).toEqual([set[0], set[3]]); expect(S.deco).toBeNull();
   });
 
   it('süs noktaları parselin içinde ve sudan uzak', () => {
@@ -530,17 +533,20 @@ describe(`${ID} tur 6`, { timeout: 180000 }, () => {
   it('final: kasaba yerinde durur, süslemeye devam edilir; süs kayıtta kalır', () => {
     const S = fresh(1); fastPath(S); expect(R.status(S)).toBe('won');
     const b = S.town[0]; const before = (S.garden[b.levelId] || []).length;
-    expect(R.decorateHome(S, b.lot, 4)).toBe(true); expect(S.garden[b.levelId]).toHaveLength(before + 1); expect(S.garden[b.levelId].at(-1)).toBe(4);
-    expect(R.decorateHome(S, b.lot, -1)).toBe(true); expect(S.garden[b.levelId] || []).toHaveLength(before);
-    for (let i = 0; i < 12; i++) R.decorateHome(S, b.lot, 1); expect(S.garden[b.levelId]).toHaveLength(6);
+    const set = R.THEMES[R.homeTheme(b.levelId)];
+    expect(R.decorateHome(S, b.lot, set[4])).toBe(true); expect(S.garden[b.levelId]).toHaveLength(before + 1); expect(S.garden[b.levelId].at(-1)).toBe(set[4]);
+    expect(R.decorateHome(S, b.lot, null)).toBe(true); expect(S.garden[b.levelId] || []).toHaveLength(before);
+    expect(R.decorateHome(S, b.lot, 'olmayan-model')).toBe(false);
+    for (let i = 0; i < 12; i++) R.decorateHome(S, b.lot, set[1]); expect(S.garden[b.levelId]).toHaveLength(6);
     expect(JSON.parse(JSON.stringify(S)).town).toEqual(S.town); expect(R.status(S)).toBe('won');
   });
 
   it('canlı sürümün (ver 7) kaydı yüklenir: yer, kasaba ve ilerleme korunur, oyun biter', () => {
     const old = JSON.parse(readFileSync(join(root, 'tests', 'unit', 'games', 'G06-01-17.save-v7.json'), 'utf8'));
     const S = R.migrate(fresh(1), JSON.parse(JSON.stringify(old)));
-    expect(S.ver).toBe(9);
-    for (const k of ['li', 'ti', 'si', 'unlocked', 'served', 'town', 'garden', 'completed', 'mastery', 'solved', 'built']) expect(S[k], k).toEqual(old[k]);
+    expect(S.ver).toBe(10);
+    for (const k of ['li', 'ti', 'si', 'unlocked', 'served', 'town', 'completed', 'mastery', 'solved', 'built']) expect(S[k], k).toEqual(old[k]);
+    expect(S.garden).toEqual(oldGarden(old.garden));
     expect(R.step(S).kind).toBe('write'); expect(R.step(S).cards).toHaveLength(4); expect(act(S, 'save-note')).toBe(false);
     R.solve(S).forEach((id: string) => act(S, id)); expect(S.done).toBe(true); expect(S.town.length).toBeGreaterThanOrEqual(32);
   });
@@ -645,7 +651,55 @@ describe(`${ID} tur 7`, { timeout: 120000 }, () => {
   it('ver 8 kaydı (yayındaki sürüm) yüklenir: yer korunur, görevler yeni metinle gelir', () => {
     const S = fresh(1); S.unlocked = li; R.jumpTo(S, li, 1); S.ver = 8; S.tasks[L.id][1].steps[1].options[0].text = 'eski metin';
     const T = R.migrate(fresh(1), JSON.parse(JSON.stringify(S)));
-    expect(T.ver).toBe(9); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
+    expect(T.ver).toBe(10); expect([T.li, T.ti]).toEqual([li, 1]); expect(JSON.stringify(T.tasks[L.id])).not.toContain('eski metin');
     R.solve(T).forEach((id: string) => act(T, id)); expect(T.done).toBe(true);
+  });
+});
+
+describe(`${ID} temalı süsler`, { timeout: 120000 }, () => {
+  const glbNames = (f: string) => { const b = readFileSync(join(gamesDir, ID, 'game', 'assets', 'models', `${f}.glb`)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).scenes.map((x: any) => x.name); };
+  const code = [...readFileSync(join(gamesDir, ID, 'game', 'decor3d.js'), 'utf8').matchAll(/^  '?([a-z-]+)'?: \[[\d.]+, \(\) =>/gm)].map((m) => m[1]);
+  const models = new Set([...glbNames('city'), ...glbNames('kit'), ...code]);
+  const decorable = real.filter((t: any) => t.phase !== 'exam' && Object.keys(t.plots || {}).length);
+  it('süslenebilen her görevin açık bir teması var; her temada beş ayrı model, her modelin Türkçe adı var', () => {
+    expect(decorable.length).toBeGreaterThan(80);
+    expect(decorable.filter((t: any) => !R.THEMES[t.theme]).map((t: any) => t.id)).toEqual([]);
+    for (const [name, set] of Object.entries<any>(R.THEMES)) {
+      expect(new Set(set).size, name).toBe(5);
+      for (const m of set) { expect(models.has(m), `${name}: ${m} modeli yok`).toBe(true); expect(tr[`deco.${m}`], `deco.${m}`).toBeTruthy(); }
+      expect(R.THEME_SURFACE[name], name).toBeTruthy();
+    }
+    for (const p of Object.values<any>(R.PLACE_THEME)) expect(R.THEMES[p]).toBeTruthy();
+    for (const t of decorable) { expect(C.tasks[t.id].theme, t.id).toBe(t.theme); expect(tr[`ui.lay.${R.surfaceOf(C.tasks[t.id])}`], t.id).toBeTruthy(); }
+  });
+  it('yer adı anlatılan görevler kendi yerinin süsünü ve zeminini alır', () => {
+    const by = (title: string) => { const t = decorable.find((x: any) => x.title === title); return [t.theme, R.surfaceOf(C.tasks[t.id])]; };
+    expect(by('Basketbol Sahası Zemini')).toEqual(['court', 'court']);
+    expect(by('Dokuza Altılık Bostan')).toEqual(['garden', 'grass']);
+    expect(by('Döndürülen Oyun Parseli')).toEqual(['playground', 'grass']);
+    expect(by('İki Kaskın Otopark Hesabı')).toEqual(['parking', 'asphalt']);
+    expect(by('Sınıfın Halı Kareleri')).toEqual(['classroom', 'carpet']);
+    expect(by('Havuzlu Park Açılıyor')).toEqual(['pool', 'grass']);
+  });
+  it('üretilen yeniden ölçüm görevlerinde de parsel varsa tema vardır', () => {
+    let seen = 0;
+    R.LEVELS.forEach((L: any) => {
+      if (L.part === 'exam') return;
+      for (let k = 1; k <= 4; k++) {
+        const S = fresh(k); S.ver = 9; S.retake = { [L.id]: k }; S.tasks = { ...S.tasks, [L.id]: [{ ...S.tasks[L.id][0], id: 'y-eski' }] };
+        const T = R.migrate(fresh(k), JSON.parse(JSON.stringify(S)));
+        for (const g of Object.values<any>(T.gen)) if (Object.keys(g.plots || {}).length) { expect(R.THEMES[g.theme], g.id).toBeTruthy(); seen++; }
+      }
+    });
+    expect(seen).toBeGreaterThan(40);
+  });
+  it('seçilen süs model adıyla saklanır; ver 9 kaydındaki sıra numaraları aynı modellere çevrilir', () => {
+    const S = fresh(1); while (!S.reveal) act(S, R.solve(S, 1)[0]);
+    expect(act(S, 'deco-2')).toBe(true); expect(act(S, 'spot-0')).toBe(true);
+    const set = R.THEMES[R.themeOf(C.tasks[R.task(S).id])]; expect(S.deco.at[0]).toBe(set[2]);
+    const old = JSON.parse(JSON.stringify(S)); old.ver = 9; old.deco.at = { 0: 4, 1: 0 }; old.garden = { [R.LEVELS[0].id]: [0, 1, 2, 3, 4] };
+    const T = R.migrate(fresh(1), old);
+    expect(T.ver).toBe(10); expect(T.garden[R.LEVELS[0].id]).toEqual(OLD_TOWN); expect(T.deco.at).toEqual({ 0: 'flag', 1: 'tree-large' }); expect(T.reveal).toBe(true);
+    expect(R.decoSpots(Object.values<any>(C.tasks[R.task(T).id].plots)[0]).length).toBeGreaterThan(1);
   });
 });

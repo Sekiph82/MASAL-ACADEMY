@@ -8,8 +8,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
+import { codeDecor, GLB_REL } from './decor3d.js';
 
-const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0', road: '#5d6270', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', mat: '#4f79c4', sand: '#e9d39a' };
+const COLORS = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', frame: '#f4ead2', ghost: '#bfe8a0', road: '#5d6270', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', mat: '#4f79c4', sand: '#e9d39a', court: '#d9854a', pitch: '#4a9a3c', asphalt: '#6b7180' };
 const HOUSES = ['building-type-a', 'building-type-c', 'building-type-e', 'building-type-h', 'building-type-k', 'building-type-o'];
 const SHADOW = /tower|atlas|building|tree|planter|light|cone|fence|character|truck|van|delivery|race|door|flag|crate|sign|block|platform|tractor|barrel/;
 const ease = (k) => 1 - (1 - k) * (1 - k);
@@ -75,7 +76,11 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
   const loader = new GLTFLoader();
   const ready = Promise.all(['city', 'kit', 'character-female-c', 'character-worker', 'character-male-c'].map((n) => loader.loadAsync(`assets/models/${n}.glb`))).then(([city, kit, girl, worker, male]) => {
     for (const s of [...city.scenes, ...kit.scenes]) { proto[s.name] = s; s.traverse((o) => { if (o.geometry) o.geometry.userData.shared = true; }); } // klonlar geometriyi paylaşır: serbest bırakılmaz
+    // Platformer Kit modelleri köşeden hizalı gelir: süs olanlar ortalanır, böylece dokunulan noktaya oturur
+    for (const n of ['barrel', 'crate', 'crateStrong', 'flag', 'sign']) { const s = proto[n]; if (!s) continue; const bb = new THREE.Box3().setFromObject(s); const c = bb.getCenter(new THREE.Vector3()); for (const o of s.children) { o.position.x -= c.x; o.position.z -= c.z; o.position.y -= bb.min.y; } }
     landmarks();
+    Object.assign(proto, codeDecor(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })));
+    for (const [n, r] of Object.entries(GLB_REL)) if (proto[n]) proto[n].userData.rel = r;
     for (const [key, g] of [['ayla', girl], ['sari', worker], ['mavi', male]]) {
       const o = g.scene; o.traverse((m) => { if (m.isMesh) m.castShadow = true; });
       const bb = new THREE.Box3().setFromObject(o); o.scale.setScalar(1.8 / ((bb.max.y - bb.min.y) || 1));
@@ -94,11 +99,11 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const atlas = new THREE.Group(); box(atlas, 3.5, 0.14, 2.5, '#7a2e12', 0, 0.1, 0); for (const s of [-1, 1]) { box(atlas, 1.6, 0.14, 2.3, '#fdf6e3', s * 0.82, 0.24, 0, s * 0.05); [['#f2cf6a', -0.6], ['#8fcbea', 0.45]].forEach(([c, z]) => box(atlas, 0.9, 0.04, 0.6, c, s * 0.82, 0.34, z, s * 0.05)); }
     proto.tower = tower; proto.atlas = atlas;
   }
-  const make = (name) => { const p = proto[name]; if (!p) return null; const o = p.clone(true); o.traverse((m) => { if (m.isMesh) { m.castShadow = SHADOW.test(name); m.receiveShadow = true; } }); return o; };
+  const make = (name) => { const p = proto[name]; if (!p) return null; const o = p.clone(true); o.traverse((m) => { if (m.isMesh) { m.castShadow = SHADOW.test(name) || p.userData.rel != null; m.receiveShadow = true; } }); return o; };
   const sizeCache = {};
   function fitModel(o, name, target) { // modeli hedef boya (dünya birimi) ölçekle
     if (!sizeCache[name]) { const bb = new THREE.Box3().setFromObject(proto[name]); sizeCache[name] = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) || 1; }
-    o.scale.setScalar(target / sizeCache[name]);
+    o.scale.setScalar((target * (proto[name].userData.rel || 1)) / sizeCache[name]);
   }
   function mergedRow(name, placements) { // aynı modelin kopyalarını tek ağa birleştir (çizim çağrısı bütçesi)
     const p = proto[name]; if (!p || !placements.length) return null;
@@ -250,6 +255,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       G.lines.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#5b4a33', transparent: true, opacity: 0.45 })));
     }
+    for (const [a, b, c, d] of M.paint || []) { const len = Math.hypot(c - a, d - b); const s = new THREE.Mesh(new THREE.BoxGeometry(len + 0.07, 0.02, 0.09), new THREE.MeshBasicMaterial({ color: '#ffffff' })); s.position.set((a + c) / 2, 0.31, (b + d) / 2); s.rotation.y = -Math.atan2(d - b, c - a); G.lines.add(s); }
     // havuz kenarı: deliklerin çevresine beton kenar (kodla, ölçü öğesi)
     for (const r of M.regions) if (r.water && !r.sea) {
       const pts = r.poly; for (let i = 0; i < pts.length; i++) {
@@ -306,7 +312,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
         propCache.set(p.key, e);
       }
       G.props.add(e.holder);
-      e.holder.position.set(p.pos[0], 0, p.pos[1]); e.holder.rotation.y = p.model === 'door' || p.model === 'sign' ? -0.35 : p.anim === 'drive' ? -Math.PI / 2 : 0;
+      e.holder.position.set(p.pos[0], 0, p.pos[1]); e.holder.rotation.y = p.rot || (p.model === 'door' || p.model === 'sign' ? -0.35 : p.anim === 'drive' ? -Math.PI / 2 : 0);
       e.ring.visible = !p.step && (p.state === 'bad' || p.state === 'on'); e.ring.material = ringMats[p.state] || ringMats.bad;
       if (p.state === 'bad' && e.state !== 'bad') e.shake = still() ? 0 : now;
       e.state = p.state; e.p = p;
@@ -396,7 +402,7 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const cross = zs.map((z) => [0, z, 0, 1, 1, 1]); const cuts = [z0, ...[...zs].sort((p, q) => p - q).flatMap((z) => [z - 0.49, z + 0.49]), z1];
     for (let i = 0; i < cuts.length; i += 2) { const len = cuts[i + 1] - cuts[i], n = Math.max(1, Math.round(len)); for (let k = 0; k < n; k++) pl.push([0, cuts[i] + ((k + 0.5) * len) / n, Math.PI / 2, len / n + 0.01, 1, 1]); }
     for (const [n, a] of [['road-straight', pl], ['road-crossroad', cross]]) { const r = mergedRow(n, a); if (r) { r.castShadow = false; g.add(r); } }
-    const by = {}; for (const [n, x, z, s] of yards) { if (!proto[n]) continue; if (!sizeCache[n]) fitModel(proto[n].clone(true), n, 1); const f = s / sizeCache[n]; (by[n] ||= []).push([x, z, x * 7, f, f, f]); }
+    const by = {}; for (const [n, x, z, s] of yards) { if (!proto[n]) continue; if (!sizeCache[n]) fitModel(proto[n].clone(true), n, 1); const f = (s * (proto[n].userData.rel || 1)) / sizeCache[n]; (by[n] ||= []).push([x, z, x * 7, f, f, f]); }
     for (const [n, a] of Object.entries(by)) { const mm = mergedRow(n, a); if (mm) g.add(mm); }
     const zt = Math.min(...zs) - 6.4, zb = Math.max(...zs) + 1.7;
     for (let x = Math.max(-26, Math.floor(x0)), i = 0; x < Math.min(26, x1); x += 2.1, i++) { if (Math.abs(x) < 1.6) continue; (i % 3 ? tr : tl).push([x + 0.6 * Math.sin(i * 7), zt - Math.abs(Math.sin(i * 3)) * 2.4, i, 2.2, 2.2]); if (i % 2) tr.push([x, zb + 1.8 + Math.abs(Math.cos(i * 5)) * 1.6, i, 1.7, 1.7]); }
@@ -424,7 +430,10 @@ export function create({ container, reduced, fast, onFail, requestDraw, onCamera
     const cv = document.createElement('canvas'); cv.width = N; cv.height = H; const g2 = cv.getContext('2d'); const im = g2.createImageData(N, H);
     const enc = (v) => { const x = v / 255; return 255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055); };
     for (let y = 0; y < H; y++) for (let x = 0; x < N; x++) { const a = ((H - 1 - y) * N + x) * 4, b = (y * N + x) * 4; for (let k = 0; k < 3; k++) im.data[b + k] = enc(px[a + k]); im.data[b + 3] = 255; }
-    g2.putImageData(im, 0, 0); return (thumbs[tk] = cv.toDataURL('image/png'));
+    g2.putImageData(im, 0, 0);
+    // kısa blob adresi: küçük resimler DOM'a uzun veri metni yazmaz
+    const png = Uint8Array.from(atob(cv.toDataURL('image/png').split(',')[1]), (ch) => ch.charCodeAt(0));
+    return (thumbs[tk] = URL.createObjectURL(new Blob([png], { type: 'image/png' })));
   }
   function walkTo(c, to, now) { if (c.o.position.distanceTo(to) < 0.05) return; c.from.copy(c.o.position); c.to.copy(to); c.t0 = now; c.dur = still() ? 0 : Math.max(300, c.from.distanceTo(to) * 380); if (!c.dur) c.o.position.copy(to); play(c, c.dur ? 'walk' : 'idle'); }
   function play(c, name, once = false) {

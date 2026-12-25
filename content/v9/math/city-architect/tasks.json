@@ -894,7 +894,8 @@
     "E_SETUP": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "002",
@@ -991,7 +992,8 @@
     "E_PERIMETER": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "garden"
   },
   {
    "id": "003",
@@ -1105,7 +1107,8 @@
     "E_ROTATE": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "playground"
   },
   {
    "id": "004",
@@ -1202,7 +1205,8 @@
     "E_SETUP": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "parking"
   },
   {
    "id": "005",
@@ -1302,7 +1306,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "court"
   },
   {
    "id": "006",
@@ -1413,7 +1418,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "classroom"
   },
   {
    "id": "007",
@@ -1543,7 +1549,9 @@
     "E_UNIT_NAME": 2
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "cafe",
+   "surface": "grass"
   },
   {
    "id": "008",
@@ -1681,7 +1689,8 @@
     "E_PERIMETER": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "market"
   },
   {
    "id": "009",
@@ -1788,7 +1797,8 @@
     "E_SETUP": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "playground"
   },
   {
    "id": "010",
@@ -1898,7 +1908,8 @@
     "E_SETUP": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "garden"
   },
   {
    "id": "011",
@@ -2039,7 +2050,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "playground"
   },
   {
    "id": "012",
@@ -2174,7 +2186,8 @@
     "E_PERIMETER": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "home"
   },
   {
    "id": "013",
@@ -2262,7 +2275,8 @@
     "E_INVERSE": 3
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "014",
@@ -2364,7 +2378,8 @@
     "E_SETUP": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "parking"
   },
   {
    "id": "015",
@@ -2452,7 +2467,8 @@
     "E_PERIMETER": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "garden"
   },
   {
    "id": "016",
@@ -2567,7 +2583,8 @@
     "E_SETUP": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "parking"
   },
   {
    "id": "017",
@@ -2665,7 +2682,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "market"
   },
   {
    "id": "018",
@@ -2768,7 +2786,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "court"
   },
   {
    "id": "019",
@@ -2893,7 +2912,8 @@
     "E_PIECE_ONLY": 4
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "020",
@@ -3033,7 +3053,9 @@
     "E_PIECE_ONLY": 4
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "cafe",
+   "surface": "grass"
   },
   {
    "id": "021",
@@ -3201,7 +3223,9 @@
     "E_PIECE_ONLY": 4
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "square",
+   "surface": "grass"
   },
   {
    "id": "022",
@@ -3320,7 +3344,9 @@
     "E_OVERLAP": 4
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "parking",
+   "surface": "grass"
   },
   {
    "id": "023",
@@ -3509,7 +3535,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "024",
@@ -3653,7 +3680,9 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "home",
+   "surface": "carpet"
   },
   {
    "id": "025",
@@ -3755,7 +3784,8 @@
     "E_SETUP": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "026",
@@ -3865,7 +3895,8 @@
     "E_PERIMETER": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "027",
@@ -3970,7 +4001,8 @@
     "E_HOLE_IGNORED": 5
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "028",
@@ -4072,7 +4104,8 @@
     "E_SETUP": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "029",
@@ -4206,7 +4239,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "030",
@@ -4306,7 +4340,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "gym"
   },
   {
    "id": "031",
@@ -4447,7 +4482,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "032",
@@ -4548,7 +4584,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "garden"
   },
   {
    "id": "033",
@@ -4733,7 +4770,9 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "market",
+   "surface": "grass"
   },
   {
    "id": "034",
@@ -4833,7 +4872,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "035",
@@ -4989,7 +5029,8 @@
     "E_PIECE_ONLY": 4
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "playground"
   },
   {
    "id": "036",
@@ -6137,7 +6178,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "049",
@@ -6253,7 +6295,9 @@
     "E_SLANT_SIDE": 9
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour",
+   "surface": "tiles"
   },
   {
    "id": "050",
@@ -6357,7 +6401,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "051",
@@ -6458,7 +6503,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "052",
@@ -6559,7 +6605,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "053",
@@ -6660,7 +6707,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "farm"
   },
   {
    "id": "054",
@@ -6758,7 +6806,9 @@
     "E_SLANT_SIDE": 9
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "cafe",
+   "surface": "grass"
   },
   {
    "id": "055",
@@ -6885,7 +6935,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "056",
@@ -7001,7 +7052,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "057",
@@ -7110,7 +7162,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "058",
@@ -7225,7 +7278,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "059",
@@ -7339,7 +7393,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "garden"
   },
   {
    "id": "060",
@@ -7466,7 +7521,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "square"
   },
   {
    "id": "061",
@@ -7594,7 +7650,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "062",
@@ -7708,7 +7765,8 @@
     "E_NO_HALF": 10
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "063",
@@ -7823,7 +7881,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "064",
@@ -7940,7 +7999,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "square"
   },
   {
    "id": "065",
@@ -8057,7 +8117,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "culture"
   },
   {
    "id": "066",
@@ -8322,7 +8383,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "069",
@@ -8434,7 +8496,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "harbour"
   },
   {
    "id": "070",
@@ -8538,7 +8601,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "square"
   },
   {
    "id": "071",
@@ -8638,7 +8702,9 @@
     "E_SETUP": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "culture",
+   "surface": "grass"
   },
   {
    "id": "072",
@@ -8811,7 +8877,9 @@
     "E_SETUP": 1
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "square",
+   "surface": "grass"
   },
   {
    "id": "073",
@@ -8937,7 +9005,9 @@
     "E_PIECE_ONLY": 4
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "square",
+   "surface": "grass"
   },
   {
    "id": "074",
@@ -9043,7 +9113,8 @@
     "E_SETUP": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "075",
@@ -9205,7 +9276,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "076",
@@ -9365,7 +9437,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "077",
@@ -9450,7 +9523,8 @@
     "E_ROUND_DOWN": 14
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "078",
@@ -9568,7 +9642,8 @@
     "E_ROUND_DOWN": 14
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "culture"
   },
   {
    "id": "079",
@@ -9669,7 +9744,8 @@
     "E_UNIT_MIX": 8
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "culture"
   },
   {
    "id": "080",
@@ -9778,7 +9854,8 @@
     "E_ROUND_DOWN": 14
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "081",
@@ -9920,7 +9997,8 @@
     "E_ROUND_DOWN": 14
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "square"
   },
   {
    "id": "082",
@@ -10021,7 +10099,9 @@
     "E_ROUND_DOWN": 14
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "stadium",
+   "surface": "grass"
   },
   {
    "id": "083",
@@ -10152,7 +10232,8 @@
     "E_STRATEGY_SCOPE": 15
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "084",
@@ -10254,7 +10335,8 @@
     "E_STRATEGY_SCOPE": 15
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "garden"
   },
   {
    "id": "085",
@@ -10364,7 +10446,9 @@
     "E_HOLE_ADDED": 5
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "cafe",
+   "surface": "grass"
   },
   {
    "id": "086",
@@ -10461,7 +10545,8 @@
     "E_STRATEGY_SCOPE": 15
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "parking"
   },
   {
    "id": "087",
@@ -10559,7 +10644,9 @@
     "E_STRATEGY_SCOPE": 15
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "cafe",
+   "surface": "grass"
   },
   {
    "id": "088",
@@ -10679,7 +10766,8 @@
     "E_STRATEGY_SCOPE": 15
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "camp"
   },
   {
    "id": "089",
@@ -10773,7 +10861,8 @@
     "E_ONE_EXAMPLE": 16
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "090",
@@ -10897,7 +10986,8 @@
     "E_ONE_EXAMPLE": 16
    },
    "help": "full",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "091",
@@ -11112,7 +11202,8 @@
     "E_ONE_EXAMPLE": 16
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "093",
@@ -11560,7 +11651,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "096",
@@ -11676,7 +11768,8 @@
     "E_UNIT_MIX": 8
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "097",
@@ -11788,7 +11881,8 @@
     "E_SETUP": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "098",
@@ -11910,7 +12004,8 @@
     "E_ONE_EXAMPLE": 16
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "festival"
   },
   {
    "id": "099",
@@ -12011,7 +12106,8 @@
     "E_PERIMETER": 1
    },
    "help": "none",
-   "source": "original"
+   "source": "original",
+   "theme": "parking"
   },
   {
    "id": "100",
@@ -12107,7 +12203,8 @@
     "E_PERIMETER": 1
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "101",
@@ -12328,7 +12425,8 @@
     "E_PIECE_ONLY": 4
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "103",
@@ -12456,7 +12554,8 @@
     "E_SLANT_SIDE": 9
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "build"
   },
   {
    "id": "104",
@@ -12560,7 +12659,8 @@
     "E_ROUND_DOWN": 14
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "pool"
   },
   {
    "id": "105",
@@ -12703,7 +12803,8 @@
     "E_STRATEGY_SCOPE": 15
    },
    "help": "on_request",
-   "source": "original"
+   "source": "original",
+   "theme": "park"
   },
   {
    "id": "106",

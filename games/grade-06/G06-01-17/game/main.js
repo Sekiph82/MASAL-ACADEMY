@@ -160,7 +160,7 @@
   }
 
   // ------------------------------------------------------------ dünya modeli
-  const COL = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', water: '#3e9ad6', frame: '#f4ead2', ghost: '#9fd36a' };
+  const COL = { soil: '#d9b27c', grass: '#4fae45', a: '#f2cf6a', b: '#8fcbea', hot: '#ffd84d', warn: '#e4685a', spill: '#7fcf4a', water: '#3e9ad6', frame: '#f4ead2', ghost: '#9fd36a', carpet: '#c4615a', parquet: '#c99a5e', tiles: '#e8e1d2', court: '#d9854a', pitch: '#4a9a3c', asphalt: '#6b7180' };
   // Metinde yazmayan ölçü (ters problem): öğrenci bulana kadar dünyada "?" görünür; çizim yazılan/sürüklenen uzunluğu izler
   function hiddenDim(T, S, p, c) {
     const rs = T.steps.findIndex((x) => x.kind === 'number' && x.act === 'resize'); const until = rs >= 0 ? rs + 1 : T.steps.findIndex((x) => x.kind === 'number' && x.act === 'order'); // kenar aranıyorsa, bulunana kadar gizli
@@ -168,33 +168,42 @@
     if (!T.steps.some((x) => x.act === 'resize' && x.kind === 'number') && !/diğer kenar|öbür kenar|eksik kenar/i.test(c.question)) return null;
     return ['w', 'h', 'nw', 'nh', 'b'].find((k) => p[k] != null && !new RegExp(`(^|[^0-9])${p[k]}([^0-9]|$)`).test(c.question)) || null;
   }
-  const surfaceOf = (c) => { const q = `${c.question || ''} ${c.title || ''}`; return /halı/i.test(q) ? 'carpet' : /parke/i.test(q) ? 'parquet' : /fayans|seramik|karo|taş/i.test(q) && !/çim/i.test(q) ? 'tiles' : 'grass'; };
-  // Biten parselin süsü: görevin anlattığı yere göre (maketler: Kenney CC0)
-  const DECOR = [[/otopark/i, ['van', 'truck', 'delivery']], [/pazar|market|manav|depo|liman|rıhtım|iskele/i, ['crate', 'barrel', 'crateStrong']], [/halı|parke|oda|sınıf|salon|mutfak|sera/i, ['planter', 'crate']], [/yol|kanal|cadde/i, ['construction-cone', 'light-square']], [/./, ['tree-small', 'planter', 'tree-large']]];
+  // Biten parselin süsü: görevin anlattığı yerin teması (rules.js THEMES, içerikteki `theme` alanı)
+  const themeSet = (c) => R.THEMES[R.themeOf(c)];
+  const faceIn = (md, x, w) => (md === 'hoop' || md === 'goal' ? (x > w / 2 ? Math.PI + 0.6 : -0.6) : 0); // pota ve kale kısa kenardan içeri, biraz kameraya bakar
+  // Bitmiş spor sahası, stadyum ve otopark parseline beyaz çizgiler (yalnız açılışta; ölçü ızgarası yerinde kalır)
+  function fieldLines(M, it, sh, surface) {
+    const w = sh.bw, h = sh.bh, out = []; const seg = (a, b) => out.push([...it.toW(...a), ...it.toW(...b)]);
+    const frame = (x0, y0, x1, y1) => { seg([x0, y0], [x1, y0]); seg([x1, y0], [x1, y1]); seg([x1, y1], [x0, y1]); seg([x0, y1], [x0, y0]); };
+    if (surface === 'asphalt') { const n = Math.max(2, Math.floor(w / Math.max(2, w / 8))); for (let k = 0; k <= n; k++) for (const [a, b] of [[0.15, h * 0.34], [h * 0.66, h - 0.15]]) seg([0.15 + (k * (w - 0.3)) / n, a], [0.15 + (k * (w - 0.3)) / n, b]); return void (M.paint = out); }
+    const m = Math.min(w, h) * 0.05, rad = Math.min(w, h) * 0.16, box = surface === 'court' ? [w * 0.2, h * 0.34] : [w * 0.15, h * 0.56];
+    frame(m, m, w - m, h - m); seg([w / 2, m], [w / 2, h - m]);
+    for (let k = 0; k < 20; k++) { const a = (k * Math.PI) / 10, b = ((k + 1) * Math.PI) / 10; seg([w / 2 + rad * Math.cos(a), h / 2 + rad * Math.sin(a)], [w / 2 + rad * Math.cos(b), h / 2 + rad * Math.sin(b)]); }
+    frame(m, (h - box[1]) / 2, m + box[0], (h + box[1]) / 2); frame(w - m - box[0], (h - box[1]) / 2, w - m, (h + box[1]) / 2);
+    M.paint = out;
+  }
   function decorate(M, it, sh, c) {
-    const q = `${c.title} ${c.question}`; const set = DECOR.find(([re]) => re.test(q))[1]; const pts = [];
+    const set = themeSet(c); const pts = [];
     const step = Math.max(1.5, Math.sqrt((sh.bw * sh.bh) / 14));
     for (let y = step * 0.6; y < sh.bh - 0.3; y += step) for (let x = step * 0.6; x < sh.bw - 0.3; x += step) {
       const ok = [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]].every(([a, b]) => inside(sh.poly, x + a, y + b) && !(sh.hole && inside(sh.hole, x + a, y + b)));
       if (ok) pts.push([x, y]);
     }
     const n = Math.min(7, pts.length);
-    for (let k = 0; k < n; k++) { const [x, y] = pts[Math.floor((k + 0.5) * (pts.length / n))]; M.props.push({ key: `deco:${it.id}:${k}`, model: set[k % set.length], pos: it.toW(x, y), s: Math.max(0.55, Math.min(1, it.scale * step * 0.5)), state: 'idle', text: null, rise: 150 + k * 170 }); }
+    for (let k = 0; k < n; k++) { const [x, y] = pts[Math.floor((k + 0.5) * (pts.length / n))]; M.props.push({ key: `deco:${it.id}:${k}`, model: set[k % set.length], rot: faceIn(set[k % set.length], x, sh.bw), pos: it.toW(x, y), s: Math.max(0.55, Math.min(1, it.scale * step * 0.5)), state: 'idle', text: null, rise: 150 + k * 170 }); }
   }
   // Öğrencinin süsleri: açılan parselde boş noktaya dokunup seçtiği süsü koyar; süs o binanın kasabadaki bahçesinde de durur
-  const DECO_TOWN = ['tree-large', 'tree-small', 'planter', 'light-square', 'flag']; const DECO_DESK = ['planter', 'crate', 'light-square', 'flag', 'barrel'];
-  const decoSet = (c) => (c.context === 'kasaba' ? DECO_TOWN : DECO_DESK);
   function playerDeco(M, it, p, c, S, btn) {
-    const set = decoSet(c); const D = S.deco;
+    const set = themeSet(c); const D = S.deco; const bw = R.shapeOf(p).bw;
     R.decoSpots(p).slice(0, D.n).forEach(([x, y], k) => {
-      const pos = it.toW(x, y); const kind = D.at[k];
-      if (kind != null) M.props.push({ key: `mine:${it.id}:${k}:${kind}`, model: set[kind], pos, s: set[kind] === 'light-square' ? 0.85 : 0.95, state: 'idle', text: null, rise: 1 });
-      btn(`spot-${k}`, kind == null ? '＋' : '', [pos[0], 0.3, pos[1]], `spot-btn${kind == null ? '' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${set[kind]}`) }) });
+      const pos = it.toW(x, y); const md = D.at[k]; const kind = md == null ? null : md;
+      if (kind != null) M.props.push({ key: `mine:${it.id}:${k}:${md}`, model: md, rot: faceIn(md, x, bw), pos, s: md === 'light-square' ? 0.85 : 0.95, state: 'idle', text: null, rise: 1 });
+      btn(`spot-${k}`, kind == null ? '＋' : '', [pos[0], 0.3, pos[1]], `spot-btn${kind == null ? '' : ' on'}`, { aria: t(kind == null ? 'ui.spot' : 'ui.spotOn', { k: k + 1, x: kind == null ? '' : t(`deco.${kind}`) }) });
     });
   }
   let townView = false; // "Kasabam" düğmesi: yalnız görünüm
   // Final: öğrencinin kasabası canlı görünür; kısa bir gezi ve süslemeye devam
-  const fin = { i: -1, timer: 0, seen: false, deco: false, kind: 0, armed: false, at: 0 };
+  const fin = { i: -1, timer: 0, seen: false, deco: false, kind: 0, armed: false, at: 0, home: null };
   const stopTour = () => { clearTimeout(fin.timer); fin.i = -1; };
   function tourStops(S) { // yakın arsalar bir durak; açılan rıhtım ve meydan da geziye girer
     const groups = new Map();
@@ -206,8 +215,15 @@
     clearTimeout(fin.timer); if (fin.i >= 0) fin.timer = setTimeout(tourStep, 3200);
   }
   function startTour() { fin.deco = false; fin.i = -1; tourStep(); }
+  // Alet kemeri seçili evin temasını gösterir; başka temalı bir eve dokunmak önce o evi seçer
+  const homeAt = (lot) => K.S.town.find((q) => q.lot === lot);
+  function finHome() { const stops = tourStops(K.S); const near = stops[fin.at % stops.length]; const homes = (near && near.homes) || []; return homes.find((q) => q.lot === fin.home) || homes[0] || null; }
+  const finSet = () => { const b = finHome(); return R.THEMES[b ? R.homeTheme(b.levelId) : 'park']; };
   function decorateLot(lot) {
-    const snap = K.api.snapshot(); if (!R.decorateHome(snap, lot, fin.kind === 5 ? -1 : fin.kind)) return;
+    const b = homeAt(lot); const cur = finHome();
+    if (fin.kind !== 5 && b && cur && R.homeTheme(b.levelId) !== R.homeTheme(cur.levelId)) { fin.home = lot; fin.kind = 0; sfx.tick(); render(); return; }
+    fin.home = lot;
+    const snap = K.api.snapshot(); if (!R.decorateHome(snap, lot, fin.kind === 5 ? null : finSet()[fin.kind])) return;
     K.api.restore(snap); snd('place-thud', () => tone(300, 0.1, 'triangle', 0.1)); save();
   }
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -220,7 +236,7 @@
     // bilinmeyen kenar henüz aranmıyorsa parsel yer tutucu boyda çizilir (gerçek uzunluk çerçeveden de okunmaz)
     const pp = Object.values(c.plots || {}); const ask = pp.length === 1 && pp[0].shape === 'rect' && !(st.kind === 'number' && st.act === 'resize') ? hiddenDim(T, S, pp[0], c) : null;
     const L = layoutFor(T, (st.rotate && S.w.rot) || T.steps.slice(0, S.si).some((x) => x.rotate), ask);
-    M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer; M.surface = surfaceOf(c);
+    M.key = `${T.id}:${st.id}`; M.layout = L.id; M.transfer = L.transfer; M.surface = R.surfaceOf(c);
     const before = open ? T.steps : T.steps.slice(0, S.si);
     const e = open ? null : S.lastError?.code || null;
     const legalIds = new Set(K.api.legalActions().map((a) => a.id));
@@ -306,6 +322,7 @@
         const f = T.steps.find((x) => x.kind === 'stretch').from; const line = (a, b) => M.tapes.push({ a: W(it, ...a), b: W(it, ...b), state: 'idle', action: null });
         if (p.shape === 'rect') { for (let x = f[0]; x < dim[0]; x += f[0]) line([x, 0], [x, dim[1]]); for (let y = f[1]; y < dim[1]; y += f[1]) line([0, y], [dim[0], y]); }
       }
+      if (open && p.shape === 'rect' && ['court', 'pitch', 'asphalt'].includes(M.surface)) fieldLines(M, it, sh, M.surface);
       if (open) { if (it === L.items[0] && S.deco && S.deco.n) playerDeco(M, it, p, c, S, btn); else decorate(M, it, sh, c); if (!T.steps.some((x) => x.karo)) label(`${R.plotArea(p)} ${u}²`, [...W(it, sh.bw / 2, sh.bh + 0.9), 0.4], 'order big'); }
     }
     const it0 = L.items[0]; const sh0 = it0 && it0.vsh, p0 = it0 && it0.vp;
@@ -523,7 +540,7 @@
         const fresh = parade && parade.lot === k;
         M.props.push({ key: `house${k}`, model: houseOf(b.n, b.m), pos: [x, z - 0.5], s: 1.55, state: 'idle', text: null, rise: fresh ? 250 : 0, grow: !!fresh, tint: b.n + (b.m || 0) });
         const mine = (S.garden || {})[b.levelId] || []; // öğrencinin o seviyede koyduğu süsler (yoksa tek fidan)
-        (mine.length ? mine : [1]).forEach((kind, i) => { const [dx, dz] = YARD[i % YARD.length]; yards.push([DECO_TOWN[kind], +(x + dx).toFixed(2), +(z + dz).toFixed(2), DECO_TOWN[kind] === 'light-square' || kind === 4 ? 1.25 : 1.1]); });
+        (mine.length ? mine : ['tree-small']).forEach((md, i) => { const [dx, dz] = YARD[i % YARD.length]; yards.push([md, +(x + dx).toFixed(2), +(z + dz).toFixed(2), md === 'light-square' || md === 'flag' ? 1.25 : 1.1]); });
       } else {
         M.regions.push({ poly: sq(x, z, 3.4, 3.4), holes: [], state: 'soil', lift: 0, key: `town:lot${k}`, drop: false });
         M.buttons.push({ action: `lot-${k}`, text: '＋', pos: [x, 0.3, z], cls: 'lot-btn', aria: t('ui.lot', { k: k + 1 }) });
@@ -556,7 +573,7 @@
       if (at) { const [x, z] = at; M.bounds = [x - 6.5, z - 4, x + 6.5, z + 4.5]; M.layout += fin.deco ? `:d${fin.at % stops.length}` : `:t${fin.i}`; M.labels = []; M.chars = {}; } // yakın planda ekip evlerin arasında kalmasın
       else { M.chars = { ayla: [-1.3, mz1 + 1.9], sari: [0.2, mz1 + 2.1], mavi: [1.6, mz1 + 1.9] }; M.party = 'finale'; }
       if (fin.deco) M.padBottom = 90; // alet kemerine yer
-      if (fin.deco) for (const b of near.homes) { const [x, z] = lotPos(b.lot); const n = (S.garden[b.levelId] || []).length; M.buttons.push({ lot: b.lot, text: fin.kind === 5 ? '－' : '＋', pos: [x, 0.3, z + 1.6], cls: `spot-btn${(fin.kind === 5 ? !n : n >= 6) ? ' full' : ''}`, aria: t('ui.homeSpot', { k: b.lot + 1, n }) }); }
+      if (fin.deco) for (const b of near.homes) { const [x, z] = lotPos(b.lot); const n = (S.garden[b.levelId] || []).length; M.buttons.push({ lot: b.lot, text: fin.kind === 5 ? '－' : '＋', pos: [x, 0.3, z + 1.6], cls: `spot-btn${(fin.kind === 5 ? !n : n >= 6) ? ' full' : ''}${finHome()?.lot === b.lot ? ' home-sel' : ''}`, aria: t('ui.homeSpot', { k: b.lot + 1, n }) }); }
     }
     if (parade) { // yeni bina yakından gösterilir; mahalle açılışında kamera iskeleye / meydana gider
       const [lx, lz] = lotPos(parade.lot); const at = fresh === 'B' ? [mx1 + 5.2, cz] : fresh === 'C' ? [mx0 - 6.2, cz] : [lx, lz]; const [x, z] = at;
@@ -971,14 +988,14 @@
   function renderBelt(S, legal) {
     belt.replaceChildren(); belt.className = ''; const ids = new Set(legal.map((a) => a.id));
     if (S.done) { if (!fin.deco) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
-      [...DECO_TOWN, null].forEach((md, k) => { const on = k === fin.kind; const b = button(null, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', md ? t(`deco.${md}`) : t('ui.decoRemove')); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { fin.kind = k; render(); });
+      [...finSet(), null].forEach((md, k) => { const on = k === fin.kind; const b = button(null, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', md ? t(`deco.${md}`) : t('ui.decoRemove')); b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => { fin.kind = k; render(); });
         const src = md && on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = md ? t(`deco.${md}`) : t('ui.decoRemoveShort'); });
       return;
     }
     if (townView) return;
     if (S.reveal) {
       if (!S.deco || !S.deco.n) return; belt.className = 'decos'; belt.setAttribute('aria-label', t('ui.decoTitle'));
-      decoSet(CT(R.task(S).id)).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
+      themeSet(CT(R.task(S).id)).forEach((md, k) => { const on = k === S.deco.kind; const b = button(on ? null : `deco-${k}`, `house${on ? ' on' : ''}`, null, belt); b.setAttribute('aria-label', t(`deco.${md}`)); b.setAttribute('aria-pressed', String(on));
         const src = on3d() && V3.api.thumb ? V3.api.thumb(md, 1) : null; if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.append(im); } else b.textContent = t(`deco.${md}`); });
       return;
     }

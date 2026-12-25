@@ -46,3 +46,8 @@ Tur 3 (2026-12-19): dünya nesneleri ve üçüncü karakter.
 
 kit.glb işleme: `copy` → `merge` → `dedup` → `prune` → `weld` → `quantize` → `webp` → `resize 512`. Furniture/Space kitlerinde GLB yoktu (kullanılmadı); dron modeli olmadığı için Car Kit `race-future` uçan araç olarak kullanıldı.
 Toplam model: city 249 680 + kit 280 200 + karakterler 147 696 + 155 840 + 155 508 = 988 924 B (≤3 MB).
+
+## Temalı süs modelleri (2026-12-25)
+`game/decor3d.js`: bu depo için yazılmış özgün, kodla kurulan düşük poligonlu modeller (basket potası, bank, salıncak, sebze yatağı,
+otomobil, fıskiye vb.). Dış varlık, doku, indirme ve üçüncü taraf lisansı yok. Ağaç, saksı, lamba, koni, fıçı, kasa, bayrak,
+tabela, çit, traktör ve minibüs yukarıdaki Kenney CC0 paketlerinden (city.glb, kit.glb) gelmeye devam eder. Ek model dosyası yok.

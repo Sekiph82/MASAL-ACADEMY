@@ -36,6 +36,27 @@
   // Açılan parselde öğrencinin süs koyabileceği noktalar: parselin içinde, kenardan ve sudan uzak, birbirine dokunmayacak aralıkta
   const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
   const DECO = 5; const SPOTS = 8;
+  // Süs temaları: görevin anlattığı yer (içerikte `theme` alanı) → o yere ait beş model. Adlar 3D model adlarıdır (glb ya da decor3d.js).
+  const THEMES = {
+    park: ['tree-large', 'tree-small', 'bench', 'planter', 'light-square'], square: ['fountain', 'bench', 'flag', 'planter', 'light-square'],
+    court: ['hoop', 'ball-rack', 'bench', 'scoreboard', 'construction-cone'], stadium: ['goal', 'ball-rack', 'bench', 'scoreboard', 'flag'],
+    gym: ['mat-stack', 'vault', 'ball-rack', 'bench', 'construction-cone'], playground: ['slide', 'swing', 'seesaw', 'sandbox', 'bench'],
+    garden: ['veg-bed', 'watering-can', 'wheelbarrow', 'scarecrow', 'planter'], farm: ['hay', 'scarecrow', 'tractor-shovel', 'fence-low', 'wheelbarrow'],
+    parking: ['car', 'van', 'bike-rack', 'barrier', 'sign'], market: ['stall', 'fruit-crate', 'scales', 'barrel', 'sunshade'],
+    classroom: ['desk', 'bookshelf', 'board', 'planter', 'rug'], home: ['armchair', 'bookshelf', 'floor-lamp', 'planter', 'rug'],
+    pool: ['duck', 'reeds', 'lifebuoy', 'sunshade', 'bench'], harbour: ['crate', 'barrel', 'anchor', 'lifebuoy', 'net'],
+    festival: ['speaker', 'bunting', 'tent', 'spotlight', 'balloons'], culture: ['bookshelf', 'easel', 'statue', 'bench', 'planter'],
+    cafe: ['cafe-table', 'chair', 'sunshade', 'menu', 'planter'], camp: ['tent', 'campfire', 'backpack', 'log', 'tree-small'],
+    build: ['bricks', 'crate', 'wheelbarrow', 'tractor-shovel', 'construction-cone'],
+  };
+  // Biten parselin zemini; görev başka bir malzeme söylüyorsa içerikteki `surface` alanı bunu ezer
+  const THEME_SURFACE = { park: 'grass', square: 'tiles', court: 'court', stadium: 'pitch', gym: 'parquet', playground: 'grass', garden: 'grass', farm: 'grass', parking: 'asphalt', market: 'tiles', classroom: 'carpet', home: 'parquet', pool: 'grass', harbour: 'parquet', festival: 'grass', culture: 'tiles', cafe: 'tiles', camp: 'grass', build: 'grass' };
+  const themeOf = (c) => (c && THEMES[c.theme] ? c.theme : 'park');
+  const surfaceOf = (c) => (c && c.surface) || THEME_SURFACE[themeOf(c)];
+  // ver ≤ 9 kayıtları süsü sıra numarasıyla tutuyordu: kasabada ve görev maketinde görünen model adlarıyla aynen korunur
+  const OLD_TOWN = ['tree-large', 'tree-small', 'planter', 'light-square', 'flag']; const OLD_DESK = ['planter', 'crate', 'light-square', 'flag', 'barrel'];
+  const named = (v, set) => (typeof v === 'number' ? set[v] || set[1] : v);
+  const namedGarden = (g) => Object.fromEntries(Object.entries(g || {}).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => named(x, OLD_TOWN)) : v]));
   function decoSpots(p) {
     const sh = shapeOf(p); const ext = Math.max(sh.bw, sh.bh * 1.25); const q = ext / 24; const m = ext / 26; const all = [];
     for (let y = m * 1.2; y < sh.bh - m; y += q) for (let x = m * 1.2; x < sh.bw - m; x += q) if ([[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inPoly(sh.poly, x + a, y + b) && !(sh.hole && inPoly(sh.hole, x + a, y + b)))) all.push([x, y]);
@@ -532,6 +553,8 @@
         [`${A} ÷ ${q} = ${N - 1}, kalan ${r}; kalan ${r} kutu sayılır, ${N} + ${r} kutu alınır.`, 'E_UNIT_MIX', `Kalan ${r} kutu değil ${r} m²'lik yerdir; onu bir tek kutu daha kapatır.`])], sol: `${A} ÷ ${q} = ${N - 1} ve kalan var; ${N} kutu.` }; },
   ];
   // sınav sorusu (sırası) → ölçtüğü becerinin içerik seviyesi: yanlışta o seviyenin atölyesine dönülür
+  // Üretilen görevin yeri → süs teması (PLACES ile aynı yerler)
+  const PLACE_THEME = { 'fırın bahçesi': 'cafe', 'okul bahçesi': 'playground', 'oyun parkı': 'playground', 'pazar yeri': 'market', otopark: 'parking', 'kütüphane avlusu': 'culture', 'spor sahası': 'stadium', bostan: 'garden' };
   const EXAM_SKILL = [2, 7, 8, 9, 10, 3, 4, 5, 13, 15, 8, 14];
   const cap = (s) => s[0].toLocaleUpperCase('tr') + s.slice(1);
   function genTask(rnd, L, k, n, basic) {
@@ -543,7 +566,7 @@
     const kinds = basic ? ['temel'] : KINDS[L.n]; if (!kinds) return null;
     const learn = L.part === 'learn'; const kind = kinds[n % kinds.length]; const place = PLACES[(k * 3 + L.n + n) % PLACES.length];
     const x = GEN[kind](g, place, learn); const tag = learn ? 'Onarım' : 'Yeni ölçüm';
-    return { id, gen: true, kind, level: L.content, phase: basic ? 'model' : learn ? 'guided' : 'independent', title: `${tag} ${n + 1}: ${x.q.startsWith(place) ? cap(place) : 'Genelleme Kulesi'}`, question: `${tag}: ${x.q}`, plots: x.plots, context: 'kasaba',
+    return { id, gen: true, kind, level: L.content, phase: basic ? 'model' : learn ? 'guided' : 'independent', title: `${tag} ${n + 1}: ${x.q.startsWith(place) ? cap(place) : 'Genelleme Kulesi'}`, question: `${tag}: ${x.q}`, plots: x.plots, context: 'kasaba', theme: x.q.startsWith(place) ? PLACE_THEME[place] : 'build', surface: kind === 'kutu' || kind === 'kutuhavuz' ? 'tiles' : 'grass',
       interaction: { type: 'adimli', steps: x.steps }, help: base.help, hints: learn ? x.hints : [], feedback: {}, solution: x.sol, source: { kind: 'generated' } };
   }
   function retakeTasks(S, li) { // hatadan sonra aynı seviyeye dönüşte aynı beceriyi ölçen, görülmemiş görevler
@@ -791,8 +814,9 @@
   // Eski sürümün kaydı: görev düzeni değişti; ilerleme (açılan/biten seviye, ustalık, kasaba) korunur, seviye baştan kurulur
   function migrate(fresh, old) {
     if (!old || old.ver === fresh.ver) return old;
-    if (old.ver === 7 || old.ver === 8) return upgrade7(fresh, old);
+    if (old.ver === 7 || old.ver === 8 || old.ver === 9) return upgrade7(fresh, old);
     for (const k of ['completed', 'mastery', 'town', 'garden']) if (old[k] && typeof old[k] === 'object') fresh[k] = old[k];
+    fresh.garden = namedGarden(fresh.garden);
     fresh.unlocked = Math.min(LEVELS.length - 1, Math.max(0, Number(old.unlocked) || 0));
     startLevel(fresh, Math.min(fresh.unlocked, Math.max(0, Number(old.li) || 0))); return fresh;
   }
@@ -802,20 +826,29 @@
     LEVELS.forEach((L, li) => { if (old.tasks?.[L.id]?.[0]?.id?.startsWith('y')) retakeTasks(S, li); });
     S.li = Math.min(LEVELS.length - 1, Math.max(0, Number(S.li) || 0)); const list = S.tasks[LEVELS[S.li].id];
     S.ti = Math.min(list.length - 1, Math.max(0, Number(S.ti) || 0)); S.si = Math.min(list[S.ti].steps.length - 1, Math.max(0, Number(S.si) || 0));
-    const fb = S.feedback; resetStep(S); S.feedback = fb; return S;
+    S.garden = namedGarden(S.garden);
+    const fb = S.feedback; resetStep(S); S.feedback = fb;
+    if (S.deco && S.deco.at) { const set = content(S).context === 'kasaba' ? OLD_TOWN : OLD_DESK; S.deco = { ...S.deco, at: Object.fromEntries(Object.entries(S.deco.at).map(([k, v]) => [k, named(v, set)])) }; }
+    return S;
   }
-  // Final sonrası: öğrenci kendi kasabasını süslemeyi sürdürür (kind < 0 son süsü kaldırır)
-  function decorateHome(S, lot, kind) {
+  // Bir seviyenin binasının teması: kasabada görünen parsel, seviyenin parselli son görevinindir
+  function homeTheme(levelId) {
+    const L = LEVELS.find((l) => l.id === levelId);
+    for (const id of [...(L ? L.taskIds : [])].reverse()) if (Object.keys(C.tasks[id].plots || {}).length) return themeOf(C.tasks[id]);
+    return 'park';
+  }
+  // Final sonrası: öğrenci kendi kasabasını süslemeyi sürdürür (piece = o evin temasından model adı; boşsa son süsü kaldırır)
+  function decorateHome(S, lot, piece) {
     const b = S.town.find((q) => q.lot === lot); if (!b || !S.done) return false;
     const list = (S.garden[b.levelId] || []).slice();
-    if (kind < 0) { if (!list.length) return false; list.pop(); } else if (list.length >= 6) return false; else list.push(kind);
+    if (!piece) { if (!list.length) return false; list.pop(); } else if (list.length >= 6 || !THEMES[homeTheme(b.levelId)].includes(piece)) return false; else list.push(piece);
     S.garden[b.levelId] = list; return true;
   }
   const RULES = {
-    migrate, decorateHome, preTarget,
+    migrate, decorateHome, preTarget, THEMES, THEME_SURFACE, PLACE_THEME, themeOf, surfaceOf, homeTheme,
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, decoSpots, shownPlot, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
     init(seed, t) {
-      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 9, reveal: false, made: null, est: null, stretched: null };
+      const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 10, reveal: false, made: null, est: null, stretched: null };
       startLevel(S, 0);
       S.events = [];
       return S;
@@ -877,8 +910,9 @@
         const D = S.deco; if (!D) return;
         if (/^deco-[0-4]$/.test(id)) { D.kind = Number(id.slice(5)); S.feedback = { key: 'fb.decoKind', tone: 'info' }; return; }
         const k = /^spot-\d$/.test(id) ? Number(id.slice(5)) : -1; if (k < 0 || k >= D.n) return;
-        if (D.at[k] === D.kind) { delete D.at[k]; D.last = null; S.feedback = { key: 'fb.decoOff', tone: 'info' }; return; } // aynı süse ikinci dokunuş kaldırır
-        D.at[k] = D.kind; D.last = k; S.feedback = { key: Object.keys(D.at).length === D.n ? 'fb.decoFull' : 'fb.decoOn', tone: 'info' }; return;
+        const piece = THEMES[themeOf(content(S))][D.kind];
+        if (D.at[k] === piece) { delete D.at[k]; D.last = null; S.feedback = { key: 'fb.decoOff', tone: 'info' }; return; } // aynı süse ikinci dokunuş kaldırır
+        D.at[k] = piece; D.last = k; S.feedback = { key: Object.keys(D.at).length === D.n ? 'fb.decoFull' : 'fb.decoOn', tone: 'info' }; return;
       }
       if (S.parade) { if (id === 'town-go') { const nx = S.parade.next; S.parade = null; startLevel(S, nx); } return; }
       if (S.placing) {

@@ -78,7 +78,7 @@ const out = {
   contentLevels: C.levels.filter((l) => l.kind !== 'yuva').map((l) => ({ level: l.level, title: l.title, kind: l.kind })),
   levels: LEVELS, errorToLevel: ERROR_TO_LEVEL,
   tasks: Object.fromEntries(tasks.map((t) => [t.id, {
-    id: t.id, level: t.level, phase: t.phase, title: t.title, components: t.components, context: t.context, plots: t.plots, numbers: t.numbers,
+    id: t.id, level: t.level, phase: t.phase, title: t.title, components: t.components, context: t.context, theme: t.theme, surface: t.surface, plots: t.plots, numbers: t.numbers,
     mechanic: t.mechanic, world: t.world || null, question: t.question, steps: t.steps || [], interaction: t.interaction, solution: t.solution,
     rubric: t.rubric || [], hints: t.hints, feedback: t.feedback, help: t.help,
   }])),
