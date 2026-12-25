@@ -1,134 +1,492 @@
-// Saf kurallar: hangi sözcük yutulur, hangi dost yakalanır, ne öğrenildi. Yürüyüş ve kovalama labirent.js'tedir.
+// Saf kurallar: hangi sözcük yutulur, hangi dost yakalanır, neyi nereye taşımak doğrudur, ne öğrenildi.
+// Yürüyüş ve kovalama labirent.js'tedir. Sıra (dizin) ile salon kimliği ayrıdır; kayıt kimlikle tutulur.
 (() => {
   'use strict';
-  const C = window.KE_CONTENT, { ITEMS, GLOSS, HINT, LEVELS, ERROR_TO_LEVEL, put } = C;
-  const SLOTS = window.KE_MAZE.MAPS.map((m) => m.slots.length);
+  const C = window.KE_CONTENT, { ITEMS, TASKS, GLOSS, HINT, LEVELS, FINAL, GROUPS, ERROR_TO_LEVEL, put, fill } = C;
+  const MEB = window.KE_MEB || { tests: [] };
+  const MAPS = window.KE_MAZE.MAPS;
   const INDEP = new Set(['independent', 'transfer']);
-  const NEED = 3; // bağımsız bölümlerde dört ilk denemeden en az üçü
-  const level = (s) => LEVELS[s.li];
-  const ev = (s, type, payload) => s.events.push({ type, payload: { levelId: level(s).id, ...payload } });
-  function rng(...n) { let a = n.reduce((h, x) => Math.imul(h ^ (x + 0x9e3779b9), 0x85ebca6b) >>> 0, 7) >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r(); r(); return { r, shuffle: (l) => { const o = l.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; } }; }
-  const parse = (t) => { const [item, kind] = t.split(':'); return { item, kind }; };
-  const cur = (s) => { const t = s.tasks[s.ti]; return t && { ...t, ...ITEMS[t.item], id: `${level(s).id}-${t.item}-${t.kind}`, right: ITEMS[t.item][t.kind] }; };
+  const TASK = Object.fromEntries(TASKS.map((t) => [t.id, t]));
+  const INDEX = Object.fromEntries(LEVELS.map((l, i) => [l.id, i]));
+  // Eski (beş salonlu) kayıtların sırası.
+  const OLD = ['L01', 'L02', 'L03', 'L04', 'L05'].map((k) => 'G06-03-03-' + k);
+  const MODE = { syn: 'eat', ant: 'fly', patch: 'patch', pair: 'pair', gate: 'gate', twin: 'twin', owl: 'owl', gap: 'gap', repeat: 'repeat', fix: 'fix', letter: 'letter' };
+  const EXAM = new Set(['L19', 'L20']); // düz sınav sayfaları
+  const DOORS = ['es', 'zit', 'ilgili'];
+  const poolOf = (key) => TASKS.filter((t) => t.hall === key);
+  const need = (n) => Math.ceil((n * 3) / 4);
 
-  function begin(s, li) {
-    const lv = LEVELS[li], v = (s.visits[lv.id] = (s.visits[lv.id] || 0) + 1), R = rng(s.seed, li + 1, v), set = lv.sets[(s.seed + v) % lv.sets.length];
-    // Karışık bölüm: iki eş, iki zıt; her madde bir kez. Yanlıştan sonra aynı türden, sorulmamış bir madde eklenir.
-    let tasks, spare;
-    if (set.mix) { const it = R.shuffle(set.items); tasks = it.map((x, i) => `${x}:${i % 2 ? 'ant' : 'syn'}`); spare = it.map((x, i) => `${x}:${i % 2 ? 'syn' : 'ant'}`); }
-    else { tasks = set.shuffle ? R.shuffle(set.tasks) : set.tasks.slice(); spare = set.spare || []; }
-    Object.assign(s, { li, map: lv.map, items: set.items, tasks: tasks.map(parse), spare, ti: 0, li0: 0, step: 'lesson', board: [], labels: [], tried: [], note: null, praise: null, hint: 0, hinted: false, missed: false, firstRight: 0, right: 0, indep: 0, wrong: [], eaten: [], result: null, deal: 0 });
-    deal(s); s.step = 'lesson'; ev(s, 'level_started', { phase: lv.phase }); // her bölüm kendi kartıyla başlar
+  function rng(...n) { let a = n.reduce((h, x) => Math.imul(h ^ (x + 0x9e3779b9), 0x85ebca6b) >>> 0, 7) >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r(); r(); return { r, shuffle: (l) => { const o = l.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; } }; }
+
+  // Salon ya da grubun ön denemesi (kimlik olarak grubun ilk salonu kullanılır).
+  const PRE = (g) => { const first = LEVELS.find((l) => l.group === g); return { ...first, mech: 'deneme', phase: 'diagnostic', n: 3, words: 5, blots: 2, help: 0, intro: 1, pre: g }; };
+  const level = (s) => (s.pre ? PRE(s.pre) : LEVELS[s.li]);
+  const ev = (s, type, payload) => s.events.push({ type, payload: { levelId: level(s).id, ...payload } });
+
+  // --- görev ve madde
+  const itemOf = (t) => (t.item && ITEMS[t.item]) || {};
+  function view(id, order) {
+    const t = TASK[id]; if (!t) return null;
+    const it = itemOf(t), mode = EXAM.has(t.hall) ? 'exam' : MODE[t.kind];
+    const out = { ...it, ...t, id: t.id, mode, key: t.item };
+    if (mode === 'eat' || mode === 'fly') out.right = it[t.kind];
+    if (mode === 'pair') { out.a = t.pair[0]; out.b = t.pair[1]; out.t = out.a; out.right = out.b; }
+    if (mode === 'gate') { out.a = it.pair[0]; out.b = it.pair[1]; out.right = it.relation; }
+    if (mode === 'patch') { out.bad = it.versions.findIndex((v) => !v.keeps); }
+    if (mode === 'letter') { out.t = t.word; out.right = t.right; }
+    if (mode === 'fix') out.broken = it.culprit;
+    if (mode === 'exam') { out.choices = (order || it.choices.map((_, i) => i)).map((i) => it.choices[i]); out.options = out.choices.map((c) => c.w); out.right = out.choices.findIndex((c) => c.ok); }
+    return out;
   }
-  // Koridora sözcük dağıt: doğru + zıt + yakın + (aktarımda) öbür anlamın sözcüğü, kalanı bölümün öteki sözcükleri. Duran sözcük yerinde kalır.
-  function deal(s) {
-    const lv = level(s), t = cur(s), R = rng(s.seed, s.li + 31, s.visits[lv.id], ++s.deal), it = ITEMS[t.item];
-    const all = [...new Set(s.items.flatMap((x) => ['syn', 'ant', 'near', 'sense'].map((k) => ITEMS[x][k])).filter(Boolean))];
-    const same = (w) => !!it.not?.includes(w) || Object.values(ITEMS).some((x) => x.t === t.t && x !== it && (x.syn === w)); // aynı sözcüğün öbür anlamındaki eşi karışıklık yaratmasın
-    s.tried = []; s.note = null;
-    if (t.kind === 'ant') {
-      const must = [it.ant, it.sense, it.syn, it.near].filter(Boolean), extra = R.shuffle(all.filter((w) => !must.includes(w) && w !== it.t && !same(w)));
-      s.labels = R.shuffle([...must, ...extra].slice(0, 4)); s.board = []; s.step = 'lens'; return;
+  const cur = (s) => (s.ti < s.tasks.length ? view(s.tasks[s.ti], s.order) : null);
+
+  // --- görev seçimi: görülmeyen önce; aynı cümle bir gelişte iki kez gelmez.
+  const sentenceOf = (t) => { const it = itemOf(t); if (t.kind === 'letter') return t.id; return t.pair ? t.pair.join('/') : it.s || it.original || it.text || it.sentences?.[0].s || (it.pair && it.pair.join('/')) || t.id; };
+  function ranked(s, list, R) { return R.shuffle(list).map((t, i) => [t, i]).sort((a, b) => (s.seen[a[0].id] || 0) - (s.seen[b[0].id] || 0) || a[1] - b[1]).map((a) => a[0]); }
+  function take(list, n, taken = []) {
+    const used = new Set(taken.map(sentenceOf)), out = [];
+    for (const t of list) { if (out.length >= n) break; const k = sentenceOf(t); if (used.has(k)) continue; used.add(k); out.push(t); }
+    return out;
+  }
+  function choose(s, lv, R) {
+    if (lv.pre) {
+      // Eş ve zıt soruları; metin grubunda bunlar yoktur, boşluk ve yineleme işleri sorulur.
+      const keys = new Set(LEVELS.filter((l) => l.group === lv.pre).map((l) => l.key)), of = (kinds) => TASKS.filter((t) => keys.has(t.hall) && kinds.includes(t.kind)), plain = of(['syn', 'ant']);
+      return take(ranked(s, plain.length >= 3 ? plain : of(['gap', 'repeat']), R), 3);
     }
-    const must = [it.syn, it.ant, it.near, it.sense].filter(Boolean), keep = s.board.filter((b) => !s.eaten.includes(b.w));
-    const pool = [...must, ...keep.map((b) => b.w).filter((w) => !must.includes(w) && !same(w)), ...R.shuffle(all.filter((w) => !must.includes(w) && !s.eaten.includes(w) && !same(w)))];
-    const words = [...new Set(pool)].filter((w) => w !== it.t).slice(0, lv.words), used = new Set(), out = [];
-    for (const w of words) { const b = keep.find((x) => x.w === w); if (b) { out.push(b); used.add(b.slot); } }
-    const free = R.shuffle([...Array(SLOTS[s.map]).keys()].filter((i) => !used.has(i)));
-    for (const w of R.shuffle(words.filter((x) => !out.some((b) => b.w === x)))) out.push({ w, slot: free.pop() });
-    s.board = out.sort((a, b) => a.slot - b.slot); s.labels = []; s.step = 'syn';
+    const own = poolOf(lv.key);
+    if (lv.mech === 'sinav') return take(ranked(s, own, R), lv.n);
+    if (lv.mech === 'onarim') {
+      // Çocuğun kendi yanlışları: önce yanlış yaptığı görevlerden ikisi, kalanı en çok düştüğü hata türünün onarım görevleri.
+      const mine = Object.keys(s.miss).filter((k) => TASK[k] && (TASK[k].kind === 'syn' || TASK[k].kind === 'ant') && s.miss[k] > 0).sort((a, b) => s.miss[b] - s.miss[a]).slice(0, 2).map((k) => TASK[k]);
+      const rest = ranked(s, own, R).sort((a, b) => (s.seen[a.id] || 0) - (s.seen[b.id] || 0) || (s.codes[b.repair] || 0) - (s.codes[a.repair] || 0));
+      return take([...mine, ...rest], lv.n);
+    }
+    if (lv.mech === 'mektup' || lv.mech === 'cift') { // bir mektup ya da bir çift tahtası: hepsi birden
+      const names = [...new Set(own.map((t) => t.item))], score = (c) => own.filter((t) => t.item === c).reduce((n, t) => n + (s.seen[t.id] || 0), 0);
+      const best = R.shuffle(names).sort((a, b) => score(a) - score(b))[0];
+      return own.filter((t) => t.item === best);
+    }
+    if (lv.mech === 'tren') { // bir zincir: üç tabela art arda
+      const chains = [...new Set(own.map((t) => itemOf(t).chain || t.chain || t.id))];
+      const score = (c) => own.filter((t) => (itemOf(t).chain || t.chain || t.id) === c).reduce((n, t) => n + (s.seen[t.id] || 0), 0);
+      const best = R.shuffle(chains).sort((a, b) => score(a) - score(b))[0];
+      const chain = own.filter((t) => (itemOf(t).chain || t.chain || t.id) === best).sort((a, b) => (itemOf(a).step || 0) - (itemOf(b).step || 0));
+      return chain.length >= lv.n ? chain.slice(0, lv.n) : take([...chain, ...ranked(s, own, R)], lv.n);
+    }
+    if (lv.mech === 'karisik' || lv.mech === 'karanlik' || lv.mech === 'iki' || lv.mech === 'hokka') {
+      // Eş ve zıt karışık gelir.
+      const by = (k) => ranked(s, own.filter((t) => t.kind === k), R), a = by('syn'), b = by('ant'), mix = [];
+      for (let i = 0; i < Math.max(a.length, b.length); i++) { const two = [a[i], b[i]].filter(Boolean); mix.push(...two); }
+      return R.shuffle(take(ranked(s, mix, R), lv.n));
+    }
+    return take(ranked(s, own, R), lv.n);
   }
-  function init(seed) { const s = { seed: seed || 1, visits: {}, completed: {}, mastered: {}, unlocked: 0, events: [], done: false }; begin(s, 0); return s; }
-  const options = (s) => (s.step === 'syn' ? s.board.map((b) => b.w) : s.step === 'ant' ? s.labels : []);
+
+  function begin(s, li, pre) {
+    s.pre = pre || null; if (!pre) s.li = li;
+    const lv = level(s), key = pre ? 'P-' + pre : lv.id, v = (s.visits[key] = (s.visits[key] || 0) + 1), R = rng(s.seed, li + 1, v);
+    const picked = lv.mech === 'meb' ? [] : choose(s, lv, R);
+    Object.assign(s, { tasks: picked.map((t) => t.id), base: picked.length, ti: 0, li0: 0, step: 'lesson', board: [], labels: [], tried: [], cargo: null, stage: 0, filled: [], joined: [], note: null, praise: null, review: null, order: null, hint: 0, hinted: false, asked: false, missed: false, firstRight: 0, right: 0, indep: 0, wrong: [], eaten: [], result: null, deal: 0, ending: false, mt: null });
+    if (lv.mech === 'meb') { openMeb(s); ev(s, 'level_started', { phase: lv.phase }); return; }
+    if (picked.length) { deal(s); s.step = 'lesson'; }
+    ev(s, 'level_started', { phase: lv.phase }); // her salon kendi kartıyla başlar
+  }
+
+  // --- koridora nesne dağıt
+  const vw = (w) => ({ w, t: 'word', k: w });
+  const hallWords = (s) => {
+    const lv = level(s), ids = [...s.tasks, ...poolOf(lv.key).map((t) => t.id)], out = [];
+    for (const id of ids) { const it = itemOf(TASK[id]); for (const k of ['syn', 'ant', 'near', 'sense']) if (typeof it[k] === 'string') out.push(it[k]); }
+    if (out.length < 8) for (const it of Object.values(ITEMS)) for (const k of ['syn', 'ant', 'near']) if (typeof it[k] === 'string') out.push(it[k]);
+    return [...new Set(out)];
+  };
+  // Aynı sözcüğün başka cümledeki eşi, burada ikinci doğru gibi durmasın.
+  const risky = (t, w) => !!t.not?.includes(w) || w === t.t || Object.values(ITEMS).some((x) => x.t === t.t && x.syn === w && t.syn !== w);
+  // Yuvalar birbirinden olabildiğince uzak seçilir: levhalar üst üste binmez. Yerinde duran nesne yerini korur.
+  function seat(s, list, R) {
+    const slots = MAPS[level(s).map].slots, old = new Map(s.board.filter((b) => !b.held).map((b) => [b.t + ':' + b.k, b.slot])), used = [];
+    for (const o of list) { const at = o.slot ?? old.get(o.t + ':' + o.k); if (at !== undefined && !used.includes(at)) { o.slot = at; used.push(at); } else delete o.slot; }
+    const gap = (i, j) => Math.abs(slots[i].x - slots[j].x) + Math.abs(slots[i].y - slots[j].y) * 2.5;
+    for (const o of list) {
+      if (o.slot !== undefined) continue;
+      const free = R.shuffle([...slots.keys()].filter((i) => !used.includes(i)));
+      free.sort((a, b) => Math.min(8, ...used.map((u) => gap(b, u))) - Math.min(8, ...used.map((u) => gap(a, u))));
+      o.slot = free[0]; used.push(o.slot);
+    }
+    return list.sort((a, b) => a.slot - b.slot);
+  }
+  function deal(s) {
+    const lv = level(s), t = cur(s), R = rng(s.seed, s.li + 31, s.visits[s.pre ? 'P-' + s.pre : lv.id], ++s.deal);
+    s.seen[t.id] = (s.seen[t.id] || 0) + 1;
+    if (t.mode === 'exam') s.order = R.shuffle(t.choices.map((_, i) => i));
+    if (lv.mech === 'mektup' || lv.mech === 'cift') for (const id of s.tasks) s.seen[id] ||= 1;
+    s.tried = []; s.note = null; s.cargo = null; s.stage = 0; s.filled = [];
+    const words = hallWords(s);
+    if (t.mode === 'fly') {
+      s.board = [];
+      if (lv.mech === 'tren') {
+        if (s.labels.length && s.step === 'ant') return; // dostlar aynı uçuşta kalır
+        const ants = s.tasks.map((id) => view(id).right), t0 = view(s.tasks[0]);
+        const extra = [t0.near, ...R.shuffle(words)].filter((w) => w && !ants.includes(w) && !s.tasks.some((id) => view(id).syn === w));
+        s.labels = R.shuffle([...ants, ...extra].slice(0, 4));
+      } else {
+        const must = [t.right, t.sense, t.syn, t.near].filter(Boolean), extra = R.shuffle(words.filter((w) => !must.includes(w) && !risky(t, w)));
+        s.labels = R.shuffle([...must, ...extra].slice(0, 4));
+      }
+      s.step = 'lens'; return;
+    }
+    s.labels = [];
+    if (t.mode === 'exam') { s.board = []; s.review = null; s.step = 'page'; return; }
+    let list = [];
+    if (t.mode === 'eat') {
+      const must = [t.right, t.ant, t.near, t.sense].filter(Boolean), keep = s.board.filter((b) => b.t === 'word' && !s.eaten.includes(b.w) && !must.includes(b.w) && !risky(t, b.w));
+      const pool = [...must, ...keep.map((b) => b.w), ...R.shuffle(words.filter((w) => !must.includes(w) && !s.eaten.includes(w) && !risky(t, w)))];
+      list = [...new Set(pool)].slice(0, lv.words).map(vw);
+    } else if (t.mode === 'pair') {
+      const all = lv.mech === 'cift' ? s.tasks.slice(s.ti).map(view) : [t];
+      list = all.flatMap((x) => [vw(x.a), vw(x.b)]);
+      const lone = R.shuffle(all.flatMap((x) => x.lone || [])).filter((w, i, a) => a.indexOf(w) === i);
+      list.push(...lone.slice(0, Math.max(0, (lv.mech === 'cift' ? 9 : 4) - list.length)).map(vw));
+    } else if (t.mode === 'patch') {
+      list = R.shuffle([0, 1]).map((v, i) => ({ w: `${i + 1}. yama: ${t.versions[v].patch}`, t: 'patch', k: 'p' + i, v }));
+      s.order = list.map((o) => o.v);
+    } else if (t.mode === 'gate') {
+      list = [{ w: `${t.a} · ${t.b}`, t: 'bundle', k: 'bundle' }, ...DOORS.map((d) => ({ w: d, t: 'door', k: d, fixed: true }))];
+    } else if (t.mode === 'twin') {
+      list = [...t.sentences.map((_, i) => ({ w: 'Masa ' + (i + 1), t: 'table', k: 'm' + i, v: i, fixed: true })), ...t.words.map(vw)];
+    } else if (t.mode === 'owl') {
+      const others = R.shuffle(poolOf('L11').map((x) => itemOf(x)).filter((it) => it.right && it.right !== t.right && it.s !== t.s).map((it) => it.right)).slice(0, 2);
+      list = [{ w: t.owl, t: 'owl', k: 'owl', fixed: true }, ...[t.right, ...t.wrong.map((x) => x.w).filter((w) => w !== t.owl), ...others].map(vw)];
+    } else if (t.mode === 'gap' || t.mode === 'repeat') {
+      list = [{ w: t.mode === 'repeat' ? 'Defter' : 'Sayfa', t: t.mode === 'repeat' ? 'book' : 'page', k: 'page', fixed: true }, ...[t.right, ...t.wrong.map((x) => x.w)].map(vw)];
+    } else if (t.mode === 'fix') {
+      // Metinden üç masum sözcük ve anlamı bozan sözcük.
+      const others = R.shuffle([...new Set(t.text.match(/\p{L}+/gu))].filter((w) => w.length > 4 && w !== t.broken && !t.broken.includes(w))).slice(0, 3);
+      list = [t.broken, ...others].map(vw);
+    } else if (t.mode === 'letter') {
+      const all = s.tasks.map((id) => TASK[id]);
+      list = [...all.map((x) => x.right), ...t.wrong.map((x) => x.w)].map(vw);
+    }
+    s.board = seat(s, [...new Map(list.map((o) => [o.t + ':' + o.k, o])).values()], R); s.step = 'maze';
+  }
+  // Yama sökülünce ya da bozuk sözcük çıkarılınca ikinci aşama: boşluk ve doğru sözcüğü taşıma.
+  function stage2(s, holeSlot) {
+    const t = cur(s), R = rng(s.seed, s.li + 77, ++s.deal);
+    s.stage = 1; s.tried = []; s.cargo = null;
+    const list = [{ w: 'boşluk', t: 'hole', k: 'hole', slot: holeSlot, fixed: true }, ...[t.right, ...t.wrong.map((x) => x.w)].map(vw)];
+    s.board = []; s.board = seat(s, list, R);
+  }
+
+  function init(seed) {
+    const s = { v: 2, seed: seed || 1, visits: {}, open: { [LEVELS[0].id]: true }, completed: {}, mastered: {}, star: {}, skipped: {}, fails: {}, seen: {}, miss: {}, codes: {}, meb: {}, day: 0, finalDay: 0, ended: false, events: [], done: false, li: 0 };
+    begin(s, 0); return s;
+  }
+  // Eski kayıt (v yok): salon dizini beş salonlu sıraya göreydi. Kimlikler anlamını korur; açık salonlar yeni sırada açık kalır.
+  function migrate(s) {
+    if (!s || s.v === 2) return s;
+    const completed = s.completed || {}, reached = [...Object.keys(completed), ...OLD.slice(0, (s.unlocked || 0) + 1)];
+    let far = Math.max(0, ...reached.map((id) => INDEX[id] ?? 0));
+    const done = Math.max(-1, ...Object.keys(completed).map((id) => INDEX[id] ?? -1));
+    far = Math.max(far, Math.min(LEVELS.length - 1, done + 1));
+    const open = {}; for (let i = 0; i <= far; i++) open[LEVELS[i].id] = true;
+    const li = INDEX[OLD[s.li]] ?? 0;
+    const n = { v: 2, seed: s.seed || 1, visits: { ...s.visits }, open, completed: { ...completed }, mastered: { ...s.mastered }, star: { ...s.mastered }, skipped: {}, fails: { ...s.fails }, seen: {}, miss: {}, codes: {}, meb: {}, day: 0, finalDay: 0, ended: false, events: [], done: false, li };
+    begin(n, li); n.events = [];
+    for (const k of Object.keys(s)) delete s[k];
+    return Object.assign(s, n);
+  }
+
+  // --- eylemler
+  const usable = (s, b) => !b.held && !s.tried.includes(b.k);
   function actions(s) {
-    const ids = [];
+    const ids = [], lv = level(s);
     if (s.step === 'lesson') ids.push('learn');
-    if (s.step === 'syn') s.board.forEach((b, i) => { if (!s.tried.includes(b.w)) ids.push('word-' + i); });
+    if (s.step === 'maze') s.board.forEach((b, i) => { if (usable(s, b)) ids.push('word-' + i); });
     if (s.step === 'lens') ids.push('lens');
-    if (s.step === 'ant') s.labels.forEach((w, i) => { if (!s.tried.includes(w)) ids.push('fly-' + i); });
-    if ((s.step === 'syn' || s.step === 'ant') && !s.hint) ids.push('hint');
-    if (s.step !== 'end' && !(s.step === 'lesson' && !s.li0)) ids.push('restart');
-    if (s.step === 'end') { if (s.unlocked > s.li && s.li + 1 < LEVELS.length) ids.push('onward'); if (s.result.repair && s.result.repair !== level(s).id) ids.push('repair'); ids.push('again'); }
-    for (let i = 0; i <= s.unlocked; i++) if (i !== s.li) ids.push('level-' + i);
+    if (s.step === 'ant') s.labels.forEach((w, i) => { if (!s.tried.includes(w) && !s.joined.includes(i)) ids.push('fly-' + i); });
+    if (s.step === 'page') { if (s.review) ids.push('next'); else cur(s).options.forEach((_, i) => ids.push('opt-' + i)); }
+    if ((s.step === 'maze' || s.step === 'ant') && !s.hint && lv.phase !== 'transfer') ids.push('hint');
+    if (s.step === 'meb') {
+      const test = MEB.tests[s.mt];
+      if (test) {
+        const m = s.meb[test.title];
+        if (!m.done) { for (const q of test.questions) for (const x of 'ABCD') ids.push(`meb-${q.no}-${x}`); if (test.questions.every((q) => m.ans[q.no])) ids.push('mebfinish'); }
+        else { ids.push('mebretry'); const r = mebResult(s); if (r.repair) ids.push('mebrepair'); if (MEB.tests.length > 1) ids.push('again'); }
+      }
+    }
+    if (s.step !== 'end' && s.step !== 'meb' && !(s.step === 'lesson' && !s.li0)) ids.push('restart');
+    if (s.step === 'end') {
+      const nx = nextOf(s); if (nx !== null) ids.push('onward');
+      if (s.result.repair && s.result.repair !== lv.id) ids.push('repair');
+      if (s.ending) { if (starless(s) !== null) ids.push('nostar'); if (unseenHall(s) !== null) ids.push('unseen'); ids.push('exam'); }
+      ids.push('again');
+    }
+    LEVELS.forEach((l, i) => { if (s.open[l.id] && (i !== s.li || s.pre)) ids.push('level-' + i); });
+    GROUPS.forEach((g) => { if (canPre(s, g)) ids.push('pre-' + g); });
     return [...ids.map((id) => ({ id, type: id.split('-')[0] })), { id: 'listen', idle: true }];
   }
-  function judge(s, w) {
-    const t = cur(s), it = ITEMS[t.item];
-    if (w === t.right) return null;
-    if (w === it.sense) return 'E_SENSE';
-    if (t.kind === 'syn' && w === it.ant) return 'E_OPPOSITE';
-    if (t.kind === 'ant' && w === it.syn) return 'E_SAME';
-    return w === it.near ? 'E_NEAR' : 'E_OTHER';
+  // Ön deneme: grubun ilk salonu açılmışsa ve grupta bitmemiş salon varsa.
+  function canPre(s, g) {
+    const halls = LEVELS.filter((l) => l.group === g), first = INDEX[halls[0].id];
+    return !!s.open[halls[0].id] && !s.pre && halls.some((l) => !s.completed[l.id] && !s.skipped[l.id]) && first >= 0;
   }
-  function pick(s, w) {
-    const lv = level(s), t = cur(s), err = judge(s, w), hintLevel = Math.max(lv.help && (lv.help === 2 || t.kind === 'syn') ? 1 : 0, s.hinted ? 1 : 0);
-    ev(s, 'attempt', { taskId: t.id, stepId: 'pick', correct: !err, errorCode: err, hintLevel, response: w });
-    if (err) {
-      s.tried.push(w); s.wrong.push(err); s.note = { w, err, item: t.item, kind: t.kind };
-      if (!s.missed && INDEP.has(lv.phase) && s.tasks.length < lv.n + 2) { const i = s.spare.findIndex((x) => x.endsWith(':' + t.kind)), n = s.spare[i >= 0 ? i : 0]; if (n) { s.spare = s.spare.filter((x) => x !== n); s.tasks.push({ ...parse(n), retest: true }); } }
-      s.missed = true; return;
+  const nextOf = (s) => { if (s.pre) { const i = LEVELS.findIndex((l) => s.open[l.id] && !s.completed[l.id] && !s.skipped[l.id]); return i >= 0 ? i : null; } const i = s.li + 1; return i < LEVELS.length && s.open[LEVELS[i].id] ? i : null; };
+  const starless = (s) => { const i = LEVELS.findIndex((l) => l.group !== 'sinav' && s.open[l.id] && !s.star[l.id]); return i >= 0 ? i : null; };
+  const unseenOf = (s, lv) => poolOf(lv.key).filter((t) => !s.seen[t.id]).length;
+  const unseenHall = (s) => { let best = null, n = 0; LEVELS.forEach((l, i) => { const u = l.group === 'sinav' || !s.open[l.id] ? 0 : unseenOf(s, l); if (u > n) { n = u; best = i; } }); return best; };
+
+  // Bir ısırığın yargısı (durumu değiştirmez): null = yargı değil (alma, boş bakış), '' = doğru, yoksa hata kodu.
+  const EXAM_CODE = { opposite: 'E_SAME', sense: 'E_SENSE' };
+  function judge(s, id) {
+    const t = cur(s); if (!t) return null;
+    const i = Number(id.split('-')[1]);
+    if (id.startsWith('opt-')) return i === t.right ? '' : EXAM_CODE[t.kind] || 'E_NEAR';
+    if (id.startsWith('fly-')) return word(t, s.labels[i]);
+    const o = s.board[i]; if (!o || !usable(s, o)) return null;
+    if (t.mode === 'eat') return word(t, o.w);
+    if (t.mode === 'letter') return s.tasks.some((id, k) => k >= s.ti && TASK[id].right === o.w) ? '' : wrongOf(t, o.w);
+    if (t.mode === 'patch' && s.stage === 0) return o.v === t.bad ? '' : 'E_PATCH';
+    if (t.mode === 'fix' && s.stage === 0) return o.w === t.broken ? '' : 'E_OTHER';
+    if (o.t === 'word') return null; // sözcüğü ağza almak yargı değildir; yargı bırakınca verilir
+    if (t.mode === 'pair') return null;
+    const c = s.cargo; if (!c) return null;
+    if (o.t === 'door') { if (o.k === t.right) return ''; return o.k === 'es' ? 'E_SAME' : o.k === 'zit' ? 'E_OPPOSITE' : 'E_NEAR'; }
+    if (o.t === 'table') { const se = t.sentences[o.v]; if (se.word === c.w) return ''; return t.sentences.some((x) => x.word === c.w) ? 'E_SENSE' : wrongOf(t, c.w); }
+    if (o.t === 'owl' || o.t === 'hole' || o.t === 'page' || o.t === 'book') return c.w === t.right ? '' : wrongOf(t, c.w);
+    return null;
+  }
+  // Çift avında yargı ikinci sözcükte verilir.
+  function judgePair(s, id) {
+    const t = cur(s), o = s.board[Number(id.split('-')[1])]; if (!t || t.mode !== 'pair' || !s.cargo || !o || !usable(s, o)) return null;
+    return pairAt(s, s.cargo.w, o.w) >= 0 ? '' : 'E_OTHER';
+  }
+  const pairAt = (s, a, b) => s.tasks.findIndex((id, i) => { if (i < s.ti) return false; const p = TASK[id].pair; return p && p.includes(a) && p.includes(b); });
+  const wrongOf = (t, w) => t.wrong?.find((x) => x.w === w)?.code || 'E_OTHER';
+  // Yanlışın açıklaması: sözcüğe özel neden, yoksa görevin hata türü açıklaması.
+  const whyOf = (t, w, code) => (t.mode === 'exam' ? t.choices[w]?.why : t.wrong?.find((x) => x.w === w)?.why || t.explain?.[code]) || '';
+  const word = (t, w) => {
+    if (w === t.right) return '';
+    if (w === t.sense) return 'E_SENSE';
+    if (t.kind === 'syn' && w === t.ant) return 'E_OPPOSITE';
+    if (t.kind === 'ant' && w === t.syn) return 'E_SAME';
+    return w === t.near ? 'E_NEAR' : 'E_OTHER';
+  };
+  const hintLevel = (s) => { const lv = level(s), t = cur(s); return Math.max(lv.help && (lv.help === 2 || t.kind === 'syn') ? 1 : 0, s.hinted ? 1 : 0); };
+  function attempt(s, err, response) {
+    const t = cur(s);
+    ev(s, 'attempt', { taskId: t.id, stepId: 'pick', correct: !err, errorCode: err || null, hintLevel: hintLevel(s), response: String(response) });
+  }
+  function miss(s, err) {
+    const t = cur(s), lv = level(s);
+    s.wrong.push(err); s.miss[t.id] = (s.miss[t.id] || 0) + 1; s.codes[err] = (s.codes[err] || 0) + 1;
+    if (!s.missed && INDEP.has(lv.phase) && lv.mech !== 'sinav' && s.tasks.length < s.base + 2) {
+      const have = s.tasks.map((id) => TASK[id]), n = take(ranked(s, poolOf(lv.key).filter((x) => x.kind === t.kind && !s.tasks.includes(x.id) && lv.mech !== 'mektup' && lv.mech !== 'cift'), rng(s.seed, s.deal, s.wrong.length)), 1, have)[0];
+      if (n) s.tasks.push(n.id);
     }
-    s.praise = { w, item: t.item, kind: t.kind }; s.eaten.push(w); s.right += 1;
-    if (!s.missed && !t.retest) s.firstRight += 1;
-    if (!s.missed && !hintLevel) s.indep += 1;
-    s.ti += 1; s.hint = 0; s.hinted = false; s.missed = false;
-    if (s.ti < s.tasks.length) deal(s); else finish(s);
+    s.missed = true;
   }
+  function solved(s, praise) {
+    const t = cur(s);
+    s.praise = { task: t.id, ...praise }; s.right += 1;
+    const retest = s.ti >= s.base;
+    if (!s.missed && !retest) s.firstRight += 1;
+    if (!s.missed && !hintLevel(s)) s.indep += 1;
+    if (s.miss[t.id] && !s.missed) delete s.miss[t.id];
+    s.ti += 1; s.hint = 0; s.hinted = false; s.missed = false;
+    if (s.ti < s.tasks.length) { if ((t.mode === 'pair' && level(s).mech === 'cift') || t.mode === 'letter') { s.cargo = null; } else if (t.mode === 'exam') { s.review.done = true; } else deal(s); } else if (t.mode !== 'exam') finish(s);
+  }
+
+  function bite(s, id) {
+    const t = cur(s), i = Number(id.split('-')[1]);
+    if (id.startsWith('fly-')) {
+      const w = s.labels[i], err = judge(s, id); attempt(s, err, w);
+      if (err) { s.tried.push(w); s.note = { task: t.id, w, err }; return miss(s, err); }
+      s.eaten.push(w); if (level(s).mech === 'tren') s.joined.push(i);
+      return solved(s, { w });
+    }
+    const o = s.board[i];
+    if (t.mode === 'letter') {
+      const err = judge(s, id); attempt(s, err, o.w);
+      if (err) { s.tried.push(o.k); s.note = { task: t.id, w: o.w, err }; return miss(s, err); }
+      const j = s.tasks.findIndex((x, k) => k >= s.ti && TASK[x].right === o.w); [s.tasks[s.ti], s.tasks[j]] = [s.tasks[j], s.tasks[s.ti]];
+      o.held = true; s.eaten.push(o.w);
+      return solved(s, { w: o.w });
+    }
+    if (t.mode === 'eat') {
+      const err = judge(s, id); attempt(s, err, o.w);
+      if (err) { s.tried.push(o.k); s.note = { task: t.id, w: o.w, err }; return miss(s, err); }
+      s.eaten.push(o.w);
+      return solved(s, { w: o.w });
+    }
+    if ((t.mode === 'patch' || t.mode === 'fix') && s.stage === 0) {
+      const err = judge(s, id); attempt(s, err, o.w);
+      if (err) { s.tried.push(o.k); s.note = { task: t.id, w: o.w, err, v: o.v }; return miss(s, err); }
+      s.praise = { task: t.id, w: o.w, part: true }; return stage2(s, o.slot);
+    }
+    if (t.mode === 'pair') {
+      if (!s.cargo) { o.held = true; s.cargo = { w: o.w, k: o.k }; return; }
+      const err = judgePair(s, id), a = s.cargo.w; attempt(s, err, a + ' / ' + o.w);
+      const back = () => { const b = s.board.find((x) => x.k === s.cargo.k && x.held); if (b) b.held = false; s.cargo = null; };
+      if (err) { s.note = { task: t.id, w: o.w, a, err }; back(); return miss(s, err); }
+      const j = pairAt(s, a, o.w); [s.tasks[s.ti], s.tasks[j]] = [s.tasks[j], s.tasks[s.ti]];
+      o.held = true; s.cargo = null; s.eaten.push(a, o.w);
+      return solved(s, { w: o.w, a });
+    }
+    // taşıma görevleri: sözcük ya da çift ağza alınır, hedefe bırakılır.
+    if (o.t === 'word' || o.t === 'bundle') {
+      if (s.cargo) { const b = s.board.find((x) => x.k === s.cargo.k && x.held); if (b) b.held = false; }
+      o.held = true; s.cargo = { w: o.w, k: o.k }; return;
+    }
+    if (!s.cargo) { s.note = { task: t.id, need: true }; return; }
+    const err = judge(s, id), c = s.cargo; if (err === null) return; attempt(s, err, c.w + ' → ' + o.w);
+    const giveBack = () => { const b = s.board.find((x) => x.k === c.k && x.held); if (b) b.held = false; s.cargo = null; };
+    if (err) {
+      s.note = { task: t.id, w: c.w, err, target: o.k, v: o.v };
+      if (o.t === 'door') s.tried.push(o.k); // çift ağızda kalır, o kapı kapanır
+      else { if (!(t.mode === 'twin' && t.sentences.some((x) => x.word === c.w))) s.tried.push(c.k); giveBack(); }
+      return miss(s, err);
+    }
+    if (t.mode === 'twin') {
+      s.filled.push(o.v); o.held = true; s.cargo = null;
+      if (s.filled.length < t.sentences.length) { s.praise = { task: t.id, w: c.w, v: o.v, part: true }; return; }
+    }
+    return solved(s, { w: c.w, v: o.v });
+  }
+
+  function openPage(s, id) {
+    const t = cur(s), i = Number(id.split('-')[1]), err = judge(s, id);
+    attempt(s, err, i);
+    s.review = { task: t.id, pick: i, ok: !err, order: s.order };
+    if (err) { miss(s, err); s.ti += 1; s.missed = false; return; }
+    solved(s, { w: t.options[i] });
+  }
+
   function finish(s) {
-    const lv = level(s), n = s.tasks.length, indep = INDEP.has(lv.phase), pass = !indep || s.firstRight >= NEED, count = {};
-    for (const e of s.wrong) count[ERROR_TO_LEVEL[e]] = (count[ERROR_TO_LEVEL[e]] || 0) + 1;
-    s.step = 'end'; s.note = null; s.board = []; s.labels = [];
-    s.result = { first: s.firstRight, base: lv.n, pass, repair: Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null };
-    s.completed[lv.id] = { first: s.firstRight, base: lv.n };
-    if (indep && !s.wrong.length && s.indep === n) s.mastered[lv.id] = true;
+    const lv = level(s), n = s.base, indep = INDEP.has(lv.phase), pass = !indep || lv.mech === 'sinav' || s.firstRight >= need(n), count = {};
+    for (const e of s.wrong) if (ERROR_TO_LEVEL[e]) count[ERROR_TO_LEVEL[e]] = (count[ERROR_TO_LEVEL[e]] || 0) + 1;
+    // Yıldız: hatasız ve İpucu istemeden (ilk salonların hazır yardımı yıldızı engellemez). Ustalık yalnız bağımsız salonlardan.
+    const star = !s.wrong.length && !s.asked && s.right >= n;
+    s.step = 'end'; s.note = null; s.board = []; s.labels = []; s.cargo = null; s.review = null;
+    s.result = { first: s.firstRight, base: n, pass, star, repair: Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null };
+    if (s.pre) {
+      // Ön deneme: üçü de ilk denemede doğruysa grubun salonları geçilmiş sayılır.
+      const passed = s.firstRight === 3 && !s.wrong.length; s.result.pass = passed; s.result.repair = null;
+      if (passed) {
+        const halls = LEVELS.filter((l) => l.group === s.pre); for (const l of halls) { s.open[l.id] = true; if (!s.completed[l.id]) s.skipped[l.id] = true; }
+        const after = INDEX[halls[halls.length - 1].id] + 1; if (LEVELS[after]) s.open[LEVELS[after].id] = true;
+      }
+      ev(s, 'level_completed', { phase: lv.phase, tasksTotal: n, tasksCorrect: s.right, tasksIndependentCorrect: 0 });
+      return;
+    }
+    s.completed[lv.id] = { first: s.firstRight, base: n }; delete s.skipped[lv.id];
+    if (star) s.star[lv.id] = true;
+    if (indep && star) s.mastered[lv.id] = true;
     // Üçüncü başarısız bitirişte yol açılır (yarıda baştan başlatmak sayılmaz): kimse kilitli kalmaz; yıldız yine hatasız bağımsız çözüm ister.
-    s.fails = s.fails || {}; if (!pass) s.fails[lv.id] = (s.fails[lv.id] || 0) + 1;
-    if ((pass || s.fails[lv.id] >= 3) && s.li + 1 < LEVELS.length) s.unlocked = Math.max(s.unlocked, s.li + 1);
+    if (!pass) s.fails[lv.id] = (s.fails[lv.id] || 0) + 1;
+    const through = pass || s.fails[lv.id] >= 3;
+    if (through && s.li + 1 < LEVELS.length) s.open[LEVELS[s.li + 1].id] = true;
     if (!indep) ev(s, 'tutorial_completed', {});
     ev(s, 'level_completed', { phase: lv.phase, tasksTotal: n, tasksCorrect: s.right, tasksIndependentCorrect: indep ? s.indep : 0 });
-    if (lv.phase === 'transfer' && pass) s.done = true;
+    if (lv.id === FINAL && through && !s.ended) { s.ended = true; s.ending = true; s.done = true; s.finalDay = s.day; for (let i = s.li + 1; i < LEVELS.length; i++) s.open[LEVELS[i].id] = true; }
   }
-  function start(s, li) { const e = s.events; s.done = false; s.events = []; begin(s, li); s.events = e.concat(s.events); }
+
+  // --- MEB masası: soru metni oyunda yoktur; yalnız numara, harf, konu.
+  function openMeb(s) {
+    s.step = 'meb'; s.mt = null;
+    if (!MEB.tests.length) return;
+    for (const t of MEB.tests) s.meb[t.title] ||= { ans: {}, done: false, tries: 0 };
+    const v = s.visits[LEVELS[s.li].id] - 1;
+    const open = MEB.tests.findIndex((t) => !s.meb[t.title].done);
+    s.mt = open >= 0 ? open : v % MEB.tests.length;
+  }
+  function mebResult(s) {
+    const test = MEB.tests[s.mt], m = s.meb[test.title], topics = {};
+    const rows = test.questions.map((q) => ({ no: q.no, given: m.ans[q.no], ok: m.ans[q.no] === q.answer, answer: q.answer, topic: q.topic, hall: q.repairHall }));
+    for (const r of rows) { const x = (topics[r.topic] ||= { right: 0, total: 0, hall: r.hall }); x.total += 1; if (r.ok) x.right += 1; }
+    const weak = Object.entries(topics).filter(([, x]) => x.right < x.total).sort((a, b) => a[1].right / a[1].total - b[1].right / b[1].total || b[1].total - a[1].total)[0];
+    const repair = weak ? LEVELS.findIndex((l) => l.key === weak[1].hall) : -1;
+    return { rows, topics, weak: weak ? weak[0] : null, repair: repair >= 0 ? repair : null, showKey: m.tries >= 2 };
+  }
+  function meb(s, k) {
+    const test = MEB.tests[s.mt], m = s.meb[test.title], lv = level(s);
+    if (k === 'mebretry') { m.ans = {}; m.done = false; return; }
+    if (k === 'mebrepair') { const r = mebResult(s); s.open[LEVELS[r.repair].id] = true; return go(s, r.repair); }
+    if (k === 'mebfinish') {
+      m.done = true; m.tries += 1;
+      const r = mebResult(s); let right = 0;
+      for (const row of r.rows) { if (row.ok) right += 1; else { ev(s, 'attempt', { taskId: `${lv.id}-M${s.mt + 1}-${row.no}`, stepId: 'pick', correct: false, errorCode: 'E_OTHER', hintLevel: 0, response: row.given }); } if (row.ok) ev(s, 'attempt', { taskId: `${lv.id}-M${s.mt + 1}-${row.no}`, stepId: 'pick', correct: true, errorCode: null, hintLevel: 0, response: row.given }); }
+      s.completed[lv.id] = { first: right, base: r.rows.length };
+      ev(s, 'level_completed', { phase: lv.phase, tasksTotal: r.rows.length, tasksCorrect: right, tasksIndependentCorrect: m.tries === 1 ? right : 0 });
+      return;
+    }
+    const [, no, letter] = k.split('-'); m.ans[no] = letter;
+  }
+
+  function go(s, li, pre) { const e = s.events; s.done = false; s.events = []; begin(s, li, pre); s.events = e.concat(s.events); }
   function apply(s, a) {
     const k = a.id, n = Number(k.split('-')[1]); s.events = []; s.praise = null;
     if (k === 'listen') return;
     if (k !== 'hint') s.note = null;
-    if (k === 'learn') { s.li0 += 1; if (s.li0 >= level(s).intro) s.step = cur(s).kind === 'ant' ? 'lens' : 'syn'; return; }
-    if (k === 'hint') { s.hint = 1; s.hinted = true; ev(s, 'hint_used', { taskId: cur(s).id, hintLevel: 1 }); return; }
+    if (k === 'learn') { s.li0 += 1; if (s.li0 >= level(s).intro) { const t = cur(s); s.step = !t ? 'meb' : t.mode === 'fly' ? 'lens' : t.mode === 'exam' ? 'page' : 'maze'; } return; }
+    if (k === 'hint') { s.hint = 1; s.hinted = true; s.asked = true; ev(s, 'hint_used', { taskId: cur(s).id, hintLevel: 1 }); return; }
     if (k === 'lens') { s.step = 'ant'; return; }
-    if (k.startsWith('word-')) return pick(s, s.board[n].w);
-    if (k.startsWith('fly-')) return pick(s, s.labels[n]);
-    if (k.startsWith('level-')) return start(s, n);
-    if (k === 'onward') return start(s, s.li + 1);
-    if (k === 'again' || k === 'restart') return start(s, s.li);
-    if (k === 'repair') return start(s, LEVELS.findIndex((l) => l.id === s.result.repair));
+    if (k.startsWith('word-') || k.startsWith('fly-')) return bite(s, k);
+    if (k.startsWith('opt-')) return openPage(s, k);
+    if (k === 'next') { if (s.ti < s.tasks.length) deal(s); else finish(s); return; }
+    if (k.startsWith('meb')) return meb(s, k);
+    if (k.startsWith('level-')) return go(s, n);
+    if (k.startsWith('pre-')) { const g = k.slice(4); return go(s, INDEX[LEVELS.find((l) => l.group === g).id], g); }
+    if (k === 'onward') return go(s, nextOf(s));
+    if (k === 'nostar') return go(s, starless(s));
+    if (k === 'unseen') return go(s, unseenHall(s));
+    if (k === 'exam') return go(s, INDEX['G06-03-03-L19']);
+    if (k === 'again' || k === 'restart') return go(s, s.li, s.pre);
+    if (k === 'repair') return go(s, INDEX[s.result.repair]);
   }
+
+  // Bilen oyuncunun sıradaki hamlesi (ajan sürücüsü ve testler için).
   function expected(s) {
     if (s.step === 'lesson') return 'learn';
-    if (s.step === 'syn') return 'word-' + s.board.findIndex((b) => b.w === cur(s).right);
     if (s.step === 'lens') return 'lens';
-    if (s.step === 'ant') return 'fly-' + s.labels.indexOf(cur(s).right);
-    return s.unlocked > s.li && s.li + 1 < LEVELS.length ? 'onward' : 'again';
+    if (s.step === 'page') return s.review ? 'next' : 'opt-' + cur(s).right;
+    if (s.step === 'end') return nextOf(s) !== null && !s.done ? 'onward' : 'again';
+    if (s.step === 'meb') { const test = MEB.tests[s.mt]; if (!test) return 'level-0'; const m = s.meb[test.title]; if (m.done) return 'again'; const q = test.questions.find((x) => m.ans[x.no] !== x.answer); return q ? `meb-${q.no}-${q.answer}` : 'mebfinish'; }
+    const t = cur(s);
+    if (s.step === 'ant') return 'fly-' + s.labels.indexOf(t.right);
+    const at = (f) => 'word-' + s.board.findIndex((b) => usable(s, b) && f(b));
+    const carry = (w, target) => (s.cargo?.w === w ? at(target) : at((b) => b.t === 'word' && b.w === w));
+    switch (t.mode) {
+      case 'eat': return at((b) => b.w === t.right);
+      case 'letter': return at((b) => b.w === t.right);
+      case 'pair': {
+        if (!s.cargo) return at((b) => b.w === t.a);
+        const other = s.tasks.slice(s.ti).map((id) => TASK[id].pair).find((p) => p.includes(s.cargo.w));
+        return at((b) => b.w === (other ? other.find((w) => w !== s.cargo.w) : t.b));
+      }
+      case 'patch': return s.stage === 0 ? at((b) => b.v === t.bad) : carry(t.right, (b) => b.t === 'hole');
+      case 'fix': return s.stage === 0 ? at((b) => b.w === t.broken) : carry(t.right, (b) => b.t === 'hole');
+      case 'gate': return s.cargo ? at((b) => b.k === t.right) : at((b) => b.t === 'bundle');
+      case 'twin': { const v = t.sentences.findIndex((_, i) => !s.filled.includes(i)); return carry(t.sentences[v].word, (b) => b.v === v && b.t === 'table'); }
+      default: return carry(t.right, (b) => b.t === 'owl' || b.t === 'page' || b.t === 'book');
+    }
   }
   function solve(state) {
     const s = JSON.parse(JSON.stringify(state)), route = [];
-    while (!s.done && route.length < 200) { const a = expected(s); if (!actions(s).some((x) => x.id === a)) throw new Error(`${s.step}: ${a}`); route.push(a); apply(s, { id: a }); }
+    while (!s.done && route.length < 600) { const a = expected(s); if (!actions(s).some((x) => x.id === a)) throw new Error(`${level(s).id} ${s.step}: ${a}`); route.push(a); apply(s, { id: a }); }
     return route;
   }
-  // Yanlış sözcüğün açıklaması: sözcük cümlede denenir, sonra neden uymadığı söylenir. Doğru cevap söylenmez.
-  function explain(n) {
-    const it = ITEMS[n.item], tryout = put(n.item, n.w), g = GLOSS[n.w];
-    return { tryout, err: n.err, gloss: g, why: n.err === 'E_SENSE' ? it.why : null, target: it.t, w: n.w };
-  }
+  const options = (s) => (s.step === 'maze' ? s.board.map((b) => b.w) : s.step === 'ant' ? s.labels : []);
   window.GAME_RULES = {
-    LEVELS, ERROR_TO_LEVEL, ITEMS, GLOSS, HINT, NEED, init, actions, apply, level, cur, options, judge, solve, expected, explain, put,
+    LEVELS, ERROR_TO_LEVEL, ITEMS, TASKS, GLOSS, HINT, GROUPS, MEB, need, init, migrate, actions, apply, level, cur, view, options, whyOf, judge: (s, id) => (cur(s)?.mode === 'pair' ? judgePair(s, id) : judge(s, id)), solve, expected, put, fill, poolOf, unseenOf, mebResult, canPre, nextOf,
     step: (s) => ({ kind: s.step }), phase: (s) => level(s).id, status: (s) => (s.done ? 'won' : 'playing'),
-    progress: (s) => (s.done ? 1 : Math.min(0.99, (s.li + (s.step === 'end' ? 0.95 : s.ti / s.tasks.length)) / LEVELS.length)),
-    jumpTo(s, i) { if (!LEVELS[i] || i > s.unlocked) return false; s.events = []; start(s, i); return true; },
+    progress: (s) => (s.done ? 1 : Math.min(0.99, Object.keys(s.completed).length / LEVELS.indexOf(LEVELS.find((l) => l.id === FINAL)) || 0)),
+    jumpTo(s, i) { migrate(s); if (!LEVELS[i] || !s.open[LEVELS[i].id]) return false; s.events = []; go(s, i); return true; },
     goodActions: (s) => new Set([expected(s)]),
     tags(s, a) {
-      const w = a.id.startsWith('word-') ? s.board[Number(a.id.slice(5))]?.w : a.id.startsWith('fly-') ? s.labels[Number(a.id.slice(4))] : null; if (!w) return [];
-      return [`K${level(s).phase === 'transfer' ? 3 : a.id[0] === 'w' ? 1 : 2}:${judge(s, w) ? 'violate' : 'follow'}`];
+      if (!/^(word|fly|opt)-/.test(a.id)) return [];
+      const r = cur(s)?.mode === 'pair' ? judgePair(s, a.id) : judge(s, a.id); if (r === null) return [];
+      return [`K${level(s).phase === 'transfer' ? 3 : a.id[0] === 'w' ? 1 : 2}:${r ? 'violate' : 'follow'}`];
     },
   };
 })();

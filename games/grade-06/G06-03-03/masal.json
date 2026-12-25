@@ -13,7 +13,7 @@
   "levels": [
     {
       "levelId": "G06-03-03-L01",
-      "title": "Okuma masası: cümlede dene",
+      "title": "Okuma masası",
       "phase": "model",
       "outcomeIds": [
         "G6-TR-67"
@@ -26,7 +26,7 @@
     },
     {
       "levelId": "G06-03-03-L02",
-      "title": "Uyanan lekeler: eş anlamlı",
+      "title": "Uyanan lekeler",
       "phase": "guided",
       "outcomeIds": [
         "G6-TR-67"
@@ -38,22 +38,70 @@
       ]
     },
     {
-      "levelId": "G06-03-03-L03",
-      "title": "Zıtlık feneri: zıt anlamlı",
-      "phase": "partial",
+      "levelId": "G06-03-03-L06",
+      "title": "Yanlış yama",
+      "phase": "diagnostic",
       "outcomeIds": [
         "G6-TR-67"
       ],
       "errorCodes": [
-        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER",
+        "E_PATCH"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L07",
+      "title": "Çift avı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L03",
+      "title": "Zıtlık feneri",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
         "E_SAME",
         "E_NEAR",
         "E_OTHER"
       ]
     },
     {
+      "levelId": "G06-03-03-L08",
+      "title": "Dost treni",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L09",
+      "title": "Üç kapı",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_SAME",
+        "E_NEAR"
+      ]
+    },
+    {
       "levelId": "G06-03-03-L04",
-      "title": "Gece nöbeti: kendi başına",
+      "title": "Gece nöbeti",
       "phase": "independent",
       "outcomeIds": [
         "G6-TR-67"
@@ -66,9 +114,128 @@
       ]
     },
     {
+      "levelId": "G06-03-03-L10",
+      "title": "İkiz cümleler",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_NEAR",
+        "E_OTHER",
+        "E_SENSE"
+      ]
+    },
+    {
       "levelId": "G06-03-03-L05",
-      "title": "Aynı sözcük, başka cümle",
-      "phase": "transfer",
+      "title": "İki anlamlı kapı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER",
+        "E_SENSE"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L11",
+      "title": "Şaşkın Baykuş",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L12",
+      "title": "Karanlık raflar",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_SAME",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L13",
+      "title": "Yırtık sayfa",
+      "phase": "model",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L14",
+      "title": "Yazarın defteri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L15",
+      "title": "Düzeltme gecesi",
+      "phase": "diagnostic",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L16",
+      "title": "Mektup yolu",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L17",
+      "title": "Büyük Hokka",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OPPOSITE",
+        "E_SAME",
+        "E_NEAR",
+        "E_OTHER"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L18",
+      "title": "Onarım atölyesi",
+      "phase": "diagnostic",
       "outcomeIds": [
         "G6-TR-67"
       ],
@@ -79,6 +246,43 @@
         "E_OTHER",
         "E_SENSE"
       ]
+    },
+    {
+      "levelId": "G06-03-03-L19",
+      "title": "Gündüz masası",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_SAME",
+        "E_NEAR",
+        "E_SENSE"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L20",
+      "title": "Bir hafta sonra",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_SAME",
+        "E_NEAR",
+        "E_SENSE"
+      ]
+    },
+    {
+      "levelId": "G06-03-03-L21",
+      "title": "MEB masası",
+      "phase": "assessment",
+      "outcomeIds": [
+        "G6-TR-67"
+      ],
+      "errorCodes": [
+        "E_OTHER"
+      ]
     }
   ],
   "errorToLevel": {
@@ -86,9 +290,11 @@
     "E_OTHER": "G06-03-03-L01",
     "E_NEAR": "G06-03-03-L02",
     "E_SAME": "G06-03-03-L03",
-    "E_SENSE": "G06-03-03-L05"
+    "E_SENSE": "G06-03-03-L05",
+    "E_PATCH": "G06-03-03-L06"
   },
   "rulesDeps": [
+    "gorevler.js",
     "content.js",
     "labirent.js"
   ],

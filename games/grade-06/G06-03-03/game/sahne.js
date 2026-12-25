@@ -19,6 +19,11 @@
       o.maze = sc.add.image(0, 0, 'glow').setOrigin(0).setDepth(2);
       o.dark = sc.add.rectangle(0, 0, 10, 10, 0x081030, 0.5).setOrigin(0).setDepth(3);
       o.halo = sc.add.image(0, 0, 'glow').setDepth(4).setBlendMode('ADD').setTint(0xffc46b).setAlpha(0.42);
+      // Karanlık salon: Kıtır'ın lambasının dışı gece. Lekeler karanlığın üstünde kalır.
+      { const t = sc.textures.createCanvas('night', 1024, 1024), c = t.getContext(), g = c.createRadialGradient(512, 512, 64, 512, 512, 128); g.addColorStop(0, 'rgba(3,6,20,0)'); g.addColorStop(1, 'rgba(3,6,20,.82)'); c.fillStyle = g; c.fillRect(0, 0, 1024, 1024); t.refresh(); }
+      o.night = sc.add.image(0, 0, 'night').setDepth(8.5).setVisible(false);
+      o.hokkaGlow = sc.add.image(0, 0, 'glow').setDepth(5).setBlendMode('ADD').setTint(0x6f8cff).setVisible(false);
+      o.hokka = sc.add.image(0, 0, 'inkwell').setDepth(8.8).setOrigin(0.5, 0.8).setVisible(false);
       o.lensGlow = sc.add.image(0, 0, 'glow').setDepth(5).setBlendMode('ADD').setTint(0x3fe0d0).setVisible(false);
       o.lens = sc.add.image(0, 0, 'lantern').setDepth(8).setVisible(false);
       o.ring = sc.add.image(0, 0, 'glow').setDepth(6).setBlendMode('ADD').setVisible(false);
@@ -89,7 +94,7 @@
       bake(); dress(); snap();
     }
     function snap() { trail = []; }
-    function bind(s) { sim = s; light = 0; segN = 4; if (ready) { bake(); dress(); snap(); } }
+    function bind(s) { sim = s; light = 0; o.hk = 0; segN = 4; if (ready) { bake(); dress(); snap(); } }
     function body(now) {
       const h = sim.hero, last = trail[0]; if (!last || Math.hypot(last.x - h.x, last.y - h.y) > 40) { trail = []; for (let i = 0; i < 260; i++) trail.push({ x: h.x - i * 0.35 * (i < 40 ? 1 : 0), y: h.y }); } else if (Math.hypot(last.x - h.x, last.y - h.y) >= 1) { trail.unshift({ x: h.x, y: h.y }); if (trail.length > 260) trail.pop(); }
       const n = Math.min(segs.length, segN), at = (d) => { let a = { x: h.x, y: h.y }, left = d; for (const b of trail) { const q = Math.hypot(a.x - b.x, a.y - b.y); if (q >= left) return { x: a.x + ((b.x - a.x) * left) / (q || 1), y: a.y + ((b.y - a.y) * left) / (q || 1) }; left -= q; a = b; } return a; };
@@ -118,6 +123,10 @@
         const t = now / 150 + i * 2, im = b.g.setTexture(!reduced && Math.sin(t) < 0 ? g.name + '-2' : g.name + '-1'), k = (P * 1.55) / 200, y = Y(g.y) + P * 0.62 + (reduced ? 0 : Math.sin(t) * P * 0.06);
         im.setPosition(X(g.x), y).setScale(k).setOrigin(0.5, 1).setAlpha(g.tried ? 0.35 : 1).setAngle(reduced ? 0 : (window.KE_MAZE.VEC[g.dir].x || 0) * 6); b.glow.setPosition(X(g.x), Y(g.y)).setScale((P * 3) / 256);
       });
+      o.night.setVisible(!!sim.dark); if (sim.dark) o.night.setPosition(X(sim.hero.x), Y(sim.hero.y)).setScale((P * 4.6) / 112);
+      // Büyük Hokka: her doğru işte küçülür.
+      o.hokka.setVisible(!!sim.hokka); o.hokkaGlow.setVisible(!!sim.hokka);
+      if (sim.hokka) { const at = sim.map.ink, want = (P * 3.2 * sim.hokka) / o.hokka.width; o.hk = o.hk ? o.hk + (want - o.hk) * 0.04 : want; o.hokka.setPosition(X(cell(at.x)), Y(cell(at.y)) + P * 0.3).setScale(o.hk).setAngle(reduced ? 0 : Math.sin(now / 340) * 4); o.hokkaGlow.setPosition(X(cell(at.x)), Y(cell(at.y))).setScale((P * 6 * sim.hokka) / 256).setAlpha(0.35); }
       // Damla'nın birikintileri
       while (puddles.length < sim.puddles.length) puddles.push(sc.add.image(0, 0, 'dot').setTint(0x1c2f6b).setDepth(6));
       puddles.forEach((im, i) => { const q = sim.puddles[i]; im.setVisible(!!q); if (q) im.setPosition(X(cell(q.x)), Y(cell(q.y)) + P * 0.18).setDisplaySize(P * 0.9, P * 0.42).setAlpha(Math.min(0.85, (q.until - sim.elapsed) / 2000)); });
