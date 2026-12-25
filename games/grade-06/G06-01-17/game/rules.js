@@ -623,7 +623,7 @@
   function startLevel(S, li) {
     if (S.retake && S.retake[LEVELS[li].id]) retakeTasks(S, li);
     S.li = li; S.ti = 0; S.levelRun = { total: 0, correct: 0, independent: 0, errors: {} };
-    if (LEVELS[li].part === 'exam') S.examErr = {};
+    if (LEVELS[li].part === 'exam') { S.examErr = {}; S.examHalf = {}; }
     resetTask(S);
     S.feedback = { key: level(S).part === 'exam' && S.examMiss?.length ? 'fb.examRetake' : `intro.${level(S).part}`, tone: 'info' };
     emit(S, { type: 'level_started', payload: { levelId: level(S).id, phase: level(S).phase } });
@@ -642,12 +642,13 @@
     const pair = !st.karo && /^E_UNIT_(LENGTH|DIRECTION)$/.test(c) ? unitPair(st, T) : null;
     if (/^E_UNIT_/.test(c)) { S.unitPairs = S.unitPairs || {}; if (pair) S.unitPairs[c] = pair; else delete S.unitPairs[c]; }
     // hata cümlesi yalnız bilineni söyler: paralelkenarı yarıya bölmek ayrı anlatılır; "yöntem doğru" yalnız işlem bu görevde doğru kurulduysa denir
-    const halved = c === 'E_NO_HALF' && Number(extra.response) * 2 === Number(st.expect);
+    const paraOnly = Object.values(content(S).plots || {}).every((p) => p.shape === 'para') && Object.keys(content(S).plots || {}).length > 0;
+    const halved = c === 'E_NO_HALF' && (paraOnly || Number(extra.response) * 2 === Number(st.expect));
     if (c === 'E_NO_HALF') S.halved = halved;
     const vk = halved ? `${c}_half` : c === 'E_CALC' && S.made?.tid === T.id ? `${c}_ok` : c;
     const own = extra.generic || pair || halved ? null : content(S).feedback?.[c];
     // sınavda her adım bir kez yanıtlanır: yanlış kaydedilir, aynı soru yeniden denenmez, sonuç sınav sonunda söylenir
-    if (L.part === 'exam') { S.examErr = S.examErr || {}; S.examErr[examSlot(S, T.id)] ??= c; examNext(S, st); return; }
+    if (L.part === 'exam') { S.examErr = S.examErr || {}; S.examErr[examSlot(S, T.id)] ??= c; if (halved) { S.examHalf = S.examHalf || {}; S.examHalf[examSlot(S, T.id)] = true; } examNext(S, st); return; }
     // text / keep: seçilen yanlışı adıyla söyleyen geri bildirim; ikinci yanlışta genel anlatımla değiştirilmez
     S.feedback = extra.text ? { text: extra.text, tone: 'warn', code: c } : extra.fb ? { ...extra.fb, tone: 'warn', code: c } : own ? { text: own, tone: 'warn', code: c } : { key: `why.${pair ? `${c}_pair` : vk}`, ...(pair ? { vars: pair } : {}), tone: 'warn', code: c };
     S.w.miss = (S.w.miss || 0) + 1; // aynı adımda ikinci yanlışta anlatım değişir, ön koşula dönüş açılır
@@ -730,9 +731,9 @@
     if (lv.part === 'exam') { // sınav: yalnız kaçırılan sorular yeniden ölçülür, onarım o sorunun becerisinin atölyesidir
       const miss = S.tasks[lv.id].filter((q) => S.solved[q.id] !== 'clean').map((q) => examSlot(S, q.id));
       S.mastery[lv.id] = miss.length ? 'needs_repair' : 'mastered';
-      if (miss.length) { S.examMiss = miss; S.repair = { code: S.examErr?.[miss[0]] || errs[0]?.[0] || 'E_CALC', levelId: LEVELS[learnIndex(EXAM_SKILL[miss[0]])].id }; }
+      if (miss.length) { S.examMiss = miss; S.repair = { code: S.examErr?.[miss[0]] || errs[0]?.[0] || 'E_CALC', levelId: LEVELS[learnIndex(EXAM_SKILL[miss[0]])].id }; if (S.repair.code === 'E_NO_HALF') S.halved = !!S.examHalf?.[miss[0]]; }
       else { delete S.examMiss; S.repair = null; }
-      delete S.examErr;
+      delete S.examErr; delete S.examHalf;
     }
     if (S.pre != null && S.li === S.pre + 1) { // ön test: yanlışsız geçen öğretimi atlar; hata varsa ceza yok, birlikte öğrenilir
       const li = S.pre; S.pre = null;

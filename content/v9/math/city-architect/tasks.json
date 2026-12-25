@@ -11150,7 +11150,7 @@
     "action": "inspect",
     "cue": "Hatalı fiş seçilince kart 'her zaman' rafına konur; kule bir eğik parselin üstüne ışık tutar ve 80 karelik ışık parselden taşar."
    },
-   "question": "Kart: \"Paralelkenarın alanı iki komşu kenarının çarpımıdır.\" Sarı Kask iki dikdörtgende doğru buldu; 8 m taban, 10 m eğik kenar, 6 m yükseklikli parsele 80 yazdı. Mavi Kask 48 yazdı. Hatalı fişi bul, kartı rafla.",
+   "question": "Kart: \"Paralelkenarın alanı iki komşu kenarının çarpımıdır.\" Sarı Kask iki dikdörtgende doğru buldu; 8 m taban, 10 m eğik kenar, 6 m yükseklikli parsele 80 yazdı. Mavi Kask 48 yazdı. Hatalı fişi bul, kartı rafa koy.",
    "steps": [
     "Fişleri karşılaştır.",
     "Hatalı fişi seç.",

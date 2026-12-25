@@ -820,3 +820,19 @@ describe(`${ID} metin ölçüleri`, () => {
     expect(tr['why.E_CALC']).not.toContain('doğru ama');
   });
 });
+
+describe(`${ID} dördüncü inceleme kalanları`, () => {
+  it('paralelkenar görevinde yarıya bölme seçilince sınav sonunda üçgen cümlesi söylenmez', () => {
+    const li = R.LEVELS.findIndex((l: any) => l.part === 'exam');
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
+    const at109 = R.LEVELS[li].taskIds.indexOf('109');
+    for (let g = 0; g < 600 && S.li === li && !S.repair; g++) {
+      const st = R.step(S);
+      if (R.task(S).id === '109' && st.kind === 'choice' && !S.ended) act(S, `pick-${st.options.find((o: any) => o.error === 'E_NO_HALF').id}`);
+      else act(S, S.reveal ? 'next-plot' : R.solve(S, 1)[0]);
+    }
+    expect(at109).toBeGreaterThanOrEqual(0);
+    expect(S.repair.code).toBe('E_NO_HALF');
+    expect(S.feedback.why ?? S.feedback.why2).toBe('E_NO_HALF_half');
+  });
+});

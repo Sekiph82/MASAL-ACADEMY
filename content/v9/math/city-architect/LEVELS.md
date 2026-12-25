@@ -1765,7 +1765,7 @@ _tam seviye · bileşenler: 2c, 3h, 3ğ · hata kodları: E_NO_HALF, E_ONE_EXAMP
 ### 092 · Paralelkenarda Kenar Çarpımı Kartı · Denetim Masası · Denetim Masası · kasaba
 
 - Beceri: Dikdörtgen örneklerinden paralelkenara aşırı genelleme yapan hatalı çözümü bulma (bileşen 2c, 3h, 3ğ)
-- Soru: Kart: "Paralelkenarın alanı iki komşu kenarının çarpımıdır." Sarı Kask iki dikdörtgende doğru buldu; 8 m taban, 10 m eğik kenar, 6 m yükseklikli parsele 80 yazdı. Mavi Kask 48 yazdı. Hatalı fişi bul, kartı rafla.
+- Soru: Kart: "Paralelkenarın alanı iki komşu kenarının çarpımıdır." Sarı Kask iki dikdörtgende doğru buldu; 8 m taban, 10 m eğik kenar, 6 m yükseklikli parsele 80 yazdı. Mavi Kask 48 yazdı. Hatalı fişi bul, kartı rafa koy.
 - Kasabada (`inspect`): Hatalı fiş seçilince kart 'her zaman' rafına konur; kule bir eğik parselin üstüne ışık tutar ve 80 karelik ışık parselden taşar.
 - Parseller: p1: paralelkenar taban 8, yükseklik 6, eğik kenar 10
 - Adımlar: Fişleri karşılaştır. → Hatalı fişi seç. → Kartı rafa koy.
