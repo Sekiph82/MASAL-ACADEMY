@@ -47,7 +47,14 @@ Yeni sahneler aynı gezegen dokularıyla 3B çizilir (`game/board.js`, `view3d.j
 ## İnceleme sonrası düzeltmeler (25 Aralık 2026)
 
 - Sahne olayları: gemi ile Ada her yeni bölümde sahnede; atışta ışın ve kalkan (çatlar ya da tutar), bulunan sonda gemiye döner, onarılan modelde yörüngeler akar. Hareket azaltmada yalnız son hâl görünür.
-- Kayıt defteri (L08, L10): 1. görevde açık yardım, 2. görevde ipucu olarak, 3.–4. görevde yok. Yanlışta yer söylenmez, önce iki özellik gösterilir.
+- Kayıt defteri (L08, L10): 1. ve 2. görevde açılabilir, açmak ipucu olarak kaydedilir (görev “ilk denemede doğru” sayılmaz); 3.–4. görevde yok. Yanlışta yer söylenmez, önce iki özellik gösterilir.
 - Model atölyesi: aynı doğru modele götüren her onarım kabul edilir; gezegen çıkarılamaz. Ortadaki Güneş belirgin büyüktür; “gerçek oranda değil” yazılır.
 - Kayıp sonda: karşılaştırma yalnız “daha … / daha … değil” der; “aynı” kaydı yoktur.
 - L02–L04: bölümdeki hiçbir görev yanlışsız çözülmezse bölüm yinelenir.
+
+## İkinci inceleme sonrası (25 Aralık 2026)
+
+- **L09’da defter yok (bilinçli):** ölçülen şey Güneş sistemi modelinin kendisidir (merkez, sıra, kuşak, Ay, halka, boy). Defter sıra ve boy sütunlarıyla cevabı doğrudan verir; bu bilgiler L01–L04 ile L08’de kanıtla çalışılır. 1. görevde yönerge açık, 2. görevde isteğe bağlı ipucu vardır.
+- **L11’de defter her görevde açık ve ipucu sayılmaz:** ölçülen şey ölçüm seçip uymayanları elemektir, gezegen özelliklerini ezberlemek değil. Gerekli veri görevin parçasıdır.
+- **Yineleme:** bölümü yineleten “yanlış”, ölçümden sonraki yanlıştır; ölçümden önceki tutmayan tahmin sayılmaz (yanlış alet sayılır). Her bölüm en çok bir kez yinelenir; yine olmazsa “tekrar bakılacak” diye işaretlenir, geçilmiş ve usta sayılmaz, haritadan yeniden oynanabilir.
+- **Sahne:** onarılan modelde Güneş ortaya gelir, gezegenler yörüngede döner; iki alan kilitlenince halkalarda ışık döner, yıldızlar saçılır, damga basılır, Ada sıçrar. Hareket azaltmada yalnız son durağan hâl görünür.
