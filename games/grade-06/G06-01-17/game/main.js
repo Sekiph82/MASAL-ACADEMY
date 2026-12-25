@@ -64,7 +64,7 @@
   for (const el of sndDlg.querySelectorAll('input[type=range]')) {
     el.value = String(Math.round(vols[el.name] * 100));
     el.addEventListener('input', () => { vols[el.name] = Number(el.value) / 100; if (audio) audio.setVolume(el.name, vols[el.name]); try { localStorage.setItem('masal:G06-01-17:ses', JSON.stringify(vols)); } catch { /* özel mod */ } });
-    el.addEventListener('change', () => { if (el.name === 'sfx') sfx.ok(); });
+    el.addEventListener('change', () => { if (el.name === 'sfx') sfx.key(); });
   }
   $('sound-close').addEventListener('click', () => sndDlg.close());
   $('sound-open').addEventListener('click', () => sndDlg.showModal());
@@ -693,8 +693,10 @@
   // ------------------------------------------------------------ izdüşüm (3D kamera ya da 2D üstten)
   let last2d = null;
   function proj2d(M) {
-    const b = M.bounds || [-8, -6, 8, 6]; const s = Math.min(box.w / (b[2] - b[0] + 2), box.h / (b[3] - b[1] + 2));
-    return { s, ox: box.x + box.w / 2 - ((b[0] + b[2]) / 2) * s, oy: box.y + box.h / 2 - ((b[1] + b[3]) / 2) * s };
+    const b = [...(M.bounds || [-8, -6, 8, 6])]; for (const x of M.buttons || []) b[3] = Math.max(b[3], x.pos[2]);
+    // alet kemeri varsa altta ona ve üstündeki düğmenin yarısına yer bırakılır: düğmeler üst üste binmez
+    const h = box.h - (M.padBottom ? M.padBottom + 36 : 0); const s = Math.min(box.w / (b[2] - b[0] + 2), h / (b[3] - b[1] + 2));
+    return { s, ox: box.x + box.w / 2 - ((b[0] + b[2]) / 2) * s, oy: box.y + h / 2 - ((b[1] + b[3]) / 2) * s };
   }
   function project(x, y, z) { if (on3d()) return V3.api.project(x, y, z); const m = last2d || { s: 20, ox: box.w / 2, oy: box.h / 2 }; return { x: m.ox + x * m.s, y: m.oy + z * m.s - y * m.s * 0.4 }; }
 
@@ -992,14 +994,8 @@
     if ((id === 'rotate' || id === 'twin') && !S.lastError) sfx.stamp();
     if (id === 'lay-row') sfx.lay();
     if (id.startsWith('lot-')) sfx.place();
-    const happened = (type) => (S.events || []).some((e) => e.type === type);
-    // "Seviye tamamlandı!" yalnız hatasız geçilen bölümde; sınavda doğru/yanlış sesi ve yazısı yok
-    const done = (S.events || []).find((e) => e.type === 'level_completed');
-    const inExam = (S.events || []).some((e) => e.type === 'attempt' && R.LEVELS.find((l) => l.id === e.payload.levelId)?.part === 'exam');
-    if (done) { if (S.mastery[done.payload.levelId] !== 'needs_repair') sfx.bell(); }
-    else if (inExam) sfx.key();
-    else if (happened('served') || S.feedback?.tone === 'ok') sfx.ok();
-    if (S.feedback?.tone === 'warn') sfx.warn();
+    // doğru/yanlış sesi ve yazısı yalnız bu eylemin yeni yanıtından doğar (ekranda duran eski yazıdan değil); sınavda hiç yok
+    const cue = R.cue(S, id); if (cue === 'bell') sfx.bell(); else if (cue === 'ok') sfx.ok(); else if (cue === 'warn') sfx.warn(); else if (cue === 'saved') sfx.key();
     relay(S.events); save();
   }
   // Sürükleme: tutamaç parmağı izler; en yakın durağa oturur (her adım bir oyun eylemi → kayıt/tekrar oynatma aynı)

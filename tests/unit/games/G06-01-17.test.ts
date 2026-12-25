@@ -783,3 +783,25 @@ describe(`${ID} birim çifti ve gerekçe biçimi`, { timeout: 120000 }, () => {
     expect([...new Set(bad)]).toEqual([]);
   });
 });
+
+describe(`${ID} ses ve "Doğru!" altyazısı`, () => {
+  const li = R.LEVELS.findIndex((l: any) => l.part === 'exam');
+  // main.js her eylemden sonra sesi R.cue(S, id) ile seçer; S.events yalnız o eylemin olaylarıdır
+  const play = (S: any, id: string) => { expect(act(S, id), id).toBe(true); return R.cue(S, id); };
+  it('sınavda yanlış cevap rakam rakam yazılır: ne doğru sesi ne altyazı, yalnız "kaydedildi"', () => {
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
+    const first = R.task(S).id; for (let g = 0; g < 20 && R.task(S).id === first; g++) play(S, R.solve(S, 1)[0]);
+    expect(S.feedback.tone).toBe('ok'); // önceki sorudan kalan yazı ekranda duruyor
+    expect(R.step(S).kind).not.toBe('choice');
+    const cues: unknown[] = []; for (const k of ['key-1', 'key-9', 'key-9']) cues.push(play(S, k));
+    cues.push(play(S, 'check'));
+    expect(cues).toEqual([null, null, null, 'saved']);
+  });
+  it('sınavda hiçbir eylem doğru / yanlış sesi vermez; alıştırmada yalnız yeni yanıt ses verir', () => {
+    const S = fresh(1); S.unlocked = li; R.jumpTo(S, li);
+    for (let g = 0; g < 300 && !S.done && R.level(S).part === 'exam'; g++) expect(['ok', 'warn']).not.toContain(play(S, R.solve(S, 1)[0]));
+    const P = fresh(1); const seen: unknown[] = [];
+    for (let g = 0; g < 200 && P.li === 0; g++) { const id = R.solve(P, 1)[0]; const c = play(P, id); if (id.startsWith('key-')) expect(c).toBeNull(); seen.push(c); }
+    expect(seen).toContain('ok'); expect(seen).toContain('bell');
+  });
+});

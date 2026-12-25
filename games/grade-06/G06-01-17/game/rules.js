@@ -853,6 +853,18 @@
     return good;
   }
 
+  // Bir eylemin sesi: yalnız o eylemde doğan olaylardan okunur. 'saved' = sınav yanıtı alındı (doğru/yanlış belli edilmez).
+  function cue(S, id) {
+    const ev = S.events || []; const done = ev.find((e) => e.type === 'level_completed');
+    if (done) return S.mastery[done.payload.levelId] === 'needs_repair' ? null : 'bell'; // "Seviye tamamlandı!" yalnız hatasız bölümde
+    const tries = ev.filter((e) => e.type === 'attempt');
+    if (tries.some((e) => LEVELS.find((l) => l.id === e.payload.levelId)?.part === 'exam')) return 'saved';
+    if (!S.done && level(S).part === 'exam') return String(id).startsWith('bin-') && S.feedback?.key === 'fb.examSaved' ? 'saved' : null;
+    if (tries.some((e) => !e.payload.correct)) return 'warn';
+    if (tries.length || (String(id).startsWith('bin-') && S.feedback?.key === 'fb.sortOk')) return 'ok';
+    return null;
+  }
+
   const DECISIVE = new Set(['pick', 'tog', 'key', 'check', 'bin', 'ver', 'lay', 'twin', 'line', 'send']);
   // Eski sürümün kaydı: görev düzeni değişti; ilerleme (açılan/biten seviye, ustalık, kasaba) korunur, seviye baştan kurulur
   function migrate(fresh, old) {
@@ -888,7 +900,7 @@
     S.garden[b.levelId] = list; return true;
   }
   const RULES = {
-    migrate, decorateHome, preTarget, THEMES, THEME_SURFACE, PLACE_THEME, themeOf, surfaceOf, homeTheme,
+    migrate, cue, decorateHome, preTarget, THEMES, THEME_SURFACE, PLACE_THEME, themeOf, surfaceOf, homeTheme,
     LEVELS, ERROR_TO_LEVEL, CONTENT: C, LEN_MM, AREA_UNITS, rect, para, tri, per, cdiv, conv, plotArea, shapeOf, parseCut, cutValid, cutsDone, cutPieces, decoSpots, shownPlot, evalExpr, exprTokens, exprJudge, exprText, wantsOperand, OP_TR,
     init(seed, t) {
       const S = { tasks: buildTasks(t), li: 0, ti: 0, si: 0, unlocked: 0, served: 0, errors: {}, completed: {}, solved: {}, mastery: {}, retake: {}, notes: {}, built: [], done: false, events: [], hintsUsed: 0, repair: null, flash: null, okSteps: 0, seed0: seed, gen: {}, after: null, town: [], garden: {}, deco: null, placing: null, parade: null, pre: null, basic: null, ver: 10, reveal: false, made: null, est: null, stretched: null };
