@@ -24,7 +24,7 @@ const T = {
 const CSS = `
 :host{all:initial;position:fixed;inset:0;z-index:2147483000;font-family:system-ui,'Nunito','Segoe UI',sans-serif;color:#fff}
 *{box-sizing:border-box}
-.kat{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px;background:radial-gradient(circle at 80% 0%,color-mix(in srgb,var(--v) 28%,transparent),transparent 55%),color-mix(in srgb,var(--z) 80%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:gel .3s ease-out}
+.kat{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px;background:radial-gradient(circle at 85% 0%,color-mix(in srgb,var(--v) 38%,transparent),transparent 60%),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--v) 22%,transparent),transparent 45%),var(--z);animation:gel .3s ease-out}
 @keyframes gel{from{opacity:0;transform:translateY(14px)}}
 header{display:flex;align-items:center;gap:14px}
 .im{font-size:38px;line-height:1}
@@ -37,9 +37,10 @@ h2{margin:0;font-size:24px;line-height:1.15;font-weight:800}
 .yuva i.simdi{border-color:#fff}
 main{flex:1;min-height:0;display:flex;gap:14px}
 .kagit{flex:1;min-width:0;background:#fff;border-radius:16px;overflow:auto;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 0 0 4px color-mix(in srgb,var(--v) 70%,transparent)}
-.kagit img{display:block;margin:0 auto;width:min(100%,var(--g,820px));padding:10px 14px 18px}
+.kagit img{display:block;margin:0 auto;width:min(100%,var(--g,1100px));padding:10px 14px 18px}
 .kagit p{color:#23305c;font-size:19px;padding:24px}
-.damga{position:sticky;float:right;top:14px;right:14px;margin:0 14px -110px 0;width:96px;height:96px;border-radius:50%;border:5px solid #1b8f3a;color:#1b8f3a;display:grid;place-items:center;font-size:46px;transform:rotate(-12deg);background:#ffffffd9;animation:vur .35s cubic-bezier(.2,1.6,.4,1)}
+.asagi{position:sticky;bottom:12px;display:block;width:max-content;margin:-58px auto 0;padding:10px 20px;border-radius:24px;font-size:17px;font-weight:800;background:var(--v);color:#10182c;box-shadow:0 3px 10px #0006}
+.damga{position:sticky;float:right;top:14px;right:14px;margin:0 14px -110px 0;width:96px;height:96px;border-radius:50%;border:5px solid #1b8f3a;color:#1b8f3a;display:grid;place-items:center;font-size:46px;transform:rotate(-12deg);opacity:.6;pointer-events:none;animation:vur .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes vur{from{transform:rotate(-30deg) scale(2.4);opacity:0}}
 aside{width:270px;flex:none;display:flex;flex-direction:column;gap:10px}
 .is{margin:0;font-size:18px;font-weight:700}
@@ -105,14 +106,18 @@ async function ac({ gameId, levelId, max }) {
       alt.append(el('p', { class: 'kay' }, `Kaynak: ${q.source}, soru ${q.name.split(' ').pop()}.${q.solved ? ' Cevabı öğretmen denetimi bekliyor.' : ''}`));
       main.replaceChildren(kagit, el('aside', {}, el('p', { class: 'is' }, `${is}:`), el('div', { class: 'sik' }, ...btns), son, alt));
       const src = await srcs[k];
-      if (src) { const img = el('img', { src, alt: `${q.name}, ${q.source}` }); img.onload = () => { if (img.naturalWidth < 760) img.style.setProperty('--g', `${Math.round(img.naturalWidth * 1.15)}px`); }; kagit.prepend(img); }
+      if (src) { const img = el('img', { src, alt: `${q.name}, ${q.source}` }); img.onload = () => { if (img.naturalWidth < 760) img.style.setProperty('--g', `${Math.round(img.naturalWidth * 1.15)}px`); }; kagit.prepend(img);
+        // Uzun soruda şıklar aşağıda kalır: kaydırılana kadar işaret durur
+        const asagi = el('button', { class: 'asagi', type: 'button', onclick: () => kagit.scrollBy({ top: kagit.clientHeight * 0.7, behavior: 'smooth' }) }, 'Devamı aşağıda ▼');
+        const bak = () => { if (kagit.scrollHeight - kagit.clientHeight - kagit.scrollTop < 40) asagi.remove(); else if (!asagi.isConnected) kagit.append(asagi); };
+        kagit.addEventListener('scroll', bak, { passive: true }); img.addEventListener('load', () => requestAnimationFrame(bak)); }
       else { kagit.append(el('p', {}, 'Bu soru şimdi açılamadı. Oyuna devam edebilirsin.')); btns.forEach((x) => { x.disabled = true; }); alt.prepend(ileri); }
     };
     const bitis = () => {
       const log = mebLog(), n = d.items.filter((x) => log[x.id]).length; sonra.remove();
       const git = el('button', { class: 'ana', type: 'button', onclick: () => done() }, 'Oyuna devam ▶');
       main.replaceChildren(el('div', { class: 'bitti' }, el('div', { class: 'im', 'aria-hidden': 'true' }, im), el('h2', {}, first === qs.length ? 'Hepsi ilk denemede doğru!' : 'Durak tamam!'),
-        el('p', {}, `Bu durakta ${qs.length} sorudan ${first} tanesini ilk denemede bildin. Bu oyundaki ${d.items.length} MEB sorusundan ${n} tanesini çözdün.`), git)); git.focus();
+        el('p', {}, `${first ? `Bu durakta ${qs.length} sorudan ${first} tanesini ilk denemede bildin.` : 'Zor sorulardı, yine de sonuna kadar uğraştın.'} Bu oyundaki ${d.items.length} MEB sorusundan ${n} tanesini çözdün.`), git)); git.focus();
     };
     void soru(0);
   });
