@@ -182,6 +182,8 @@ html[data-exam="1"] #belt { display: none; }
 @media (orientation: portrait) { #belt { right: 14px; } }
 @media (orientation: landscape) and (max-height: 620px) { #belt { gap: 10px; } #belt button { width: 60px; height: 52px; } }
 
+#map-list button { flex-shrink: 0; height: auto; line-height: 1.25; padding-block: 8px; }
+#hud [hidden] { display: none !important; }
 /* kesim yeri etiketi */
 .cut-tag { position: absolute; left: 50%; top: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-size: 15px; font-weight: 700; background: #fffaf0; color: #3a2a18; border: 2px solid #e0a93b; border-radius: 8px; padding: 0 6px; }
 /* kendi kendine atlama, ön koşula dönüş */
@@ -194,3 +196,4 @@ html[data-exam="1"] #belt { display: none; }
 .spot-btn.full { opacity: .45; }
 /* kabuk sonuç kutusu (İngilizce "Last five games") bu oyunda gösterilmez: final kasabanın kendisi */
 [data-ga-run-history], [data-ga-history-container] { display: none !important; }
+@media (max-height: 620px) { #notebook.steps { gap: 4px; } #notebook.steps .question { max-height: 9dvh; } #notebook.steps .prompt { font-size: 14px; line-height: 1.2; margin-block: 0; } html[data-exam="1"] #notebook { top: 62px; max-height: calc(100dvh - 156px); padding-block: 6px; gap: 3px; } html[data-exam="1"] #notebook h2 { font-size: 16px; margin: 0; } html[data-exam="1"] #notebook .question { line-height: 1.2; font-size: 14px; } html[data-exam="1"] #notebook .opt { min-height: 48px; padding-block: 3px; } .opt.card { min-height: 48px; font-size: 16px; line-height: 1.2; padding-block: 3px; } #notebook.steps .key.wide { min-height: 48px; } }

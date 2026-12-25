@@ -194,12 +194,12 @@
   }
   let townView = false; // "Kasabam" düğmesi: yalnız görünüm
   // Final: öğrencinin kasabası canlı görünür; kısa bir gezi ve süslemeye devam
-  const fin = { i: -1, timer: 0, seen: false, deco: false, kind: 0 };
+  const fin = { i: -1, timer: 0, seen: false, deco: false, kind: 0, armed: false, at: 0 };
   const stopTour = () => { clearTimeout(fin.timer); fin.i = -1; };
   function tourStops(S) { // yakın arsalar bir durak; açılan rıhtım ve meydan da geziye girer
     const groups = new Map();
-    for (const b of S.town) { const k = `${Math.floor(b.lot / 12)}:${Math.floor((b.lot % 6) / 3)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(lotPos(b.lot)); }
-    return [...groups.values()].map((q) => [q.reduce((a, c) => a + c[0], 0) / q.length, q.reduce((a, c) => a + c[1], 0) / q.length]);
+    for (const b of S.town) { const k = `${Math.floor(b.lot / 12)}:${Math.floor((b.lot % 6) / 3)}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+    return [...groups.values()].map((q) => { const p = q.map((b) => lotPos(b.lot)); return { homes: q, at: [p.reduce((a, c) => a + c[0], 0) / p.length, p.reduce((a, c) => a + c[1], 0) / p.length] }; });
   }
   function tourStep() {
     const n = tourStops(K.S).length; fin.i += 1; if (fin.i >= n) fin.i = -1; render();
@@ -331,14 +331,13 @@
       }
     } else if (st.kind === 'expr') {
       const txt = R.exprText(S.w.ex, [...toks.values()]);
-      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw * (st.pieces && box.w / box.h >= 1.95 ? 1.05 : sh0.notch ? 0.3 : 0.5), sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
+      label(`${txt || t('ui.exprEmpty')}`, [...W(it0, sh0.bw * (st.pieces && box.w / box.h >= 1.95 ? 1.05 : sh0.notch ? 0.34 : 0.5), sh0.notch ? -1.7 : -1.0), 0.5], `order big${e ? ' bad' : ''}`);
       [...toks.values()].filter((q) => q.name).forEach((q, k) => M.props.push({ key: `${T.id}:x${k}`, model: propFor(q.name), pos: [L.half.x + 2.6, -1.4 + k * 2.9], s: 1.1, state: 'idle', action: `tok-${q.id}`, text: `${q.name} ${q.v} m`, card: 'small', anim: 'none' }));
     } else if (st.kind === 'number' && st.rotate && !S.w.rot) {
       const q = W(it0, p0.w / 2, p0.h / 2); btn('rotate', t('ui.rotate'), [q[0], 0.4, q[1]], 'row-btn', { aria: t('ui.rotate') });
     } else if (st.kind === 'number' && st.end === 'send') {
       const u = st.to || (/karo/i.test(st.label) ? 'karo' : `${it0?.p.unit || 'm'}²`);
       st.sends.forEach((q, k) => M.props.push({ key: `${T.id}:${st.id}:send${k}`, model: ['truck', 'delivery', 'van'][k % 3], pos: yard(st.sends.length, k), s: 1.0, state: S.w.off.includes(k) ? 'bad' : 'idle', action: `send-${k}`, text: `${q.value} ${u}\n${t('ui.sendThis')}`, anim: 'drive' }));
-      if (it0) label(t('ui.sendAsk'), [...W(it0, sh0.bw * 0.35, -1.2), 0.4], 'order big');
     } else if (st.kind === 'number') {
       M.counting = !!it0 && st.act !== 'ladder';
       const v = S.w.value; const hid = it0 && !it0.p.frame ? hiddenDim(T, S, it0.p, c) : null;
@@ -352,7 +351,7 @@
         const track = []; for (let k = 1; k <= lim; k++) track.push({ k, pos: at(k) });
         handle({ cur, less: 'nudge-down', more: 'nudge-up', track, pos: at(cur), text: hid === 'w' || hid === 'b' || hid === 'nw' ? '⇔' : '⇕', arrows: ['－', '＋'], aria: t('ui.gripEdge') });
       } else if (it0 && !st.karo && st.act === 'count') label(v ? t('ui.countVal', { v }) : t('ui.countEmpty'), [...W(it0, sh0.bw / 2, -1.3), 0.6], 'order big');
-      else if (it0 && !st.karo) label(v ? t('ui.orderVal', { v, u: st.to || (st.act === 'order' || st.rotate ? `${it0.p.unit}²` : '') }) : t('ui.orderEmpty'), [...W(it0, sh0.bw / 2, -1.3), 0.6], 'order big');
+      else if (it0 && !st.karo) label(v ? t('ui.orderVal', { v, u: st.to || (st.act === 'order' || st.rotate ? `${it0.p.unit}²` : '') }) : t('ui.orderEmpty'), [...W(it0, sh0.bw * (sh0.notch ? 0.34 : 0.5), -1.3), 0.6], 'order big');
     } else if (st.kind === 'choice' && st.drag && it0) {
       // Kesim Bandı: tek şerit; tutamaç kenar boyunca 1 m ızgaraya oturarak sürüklenir, uzunluk okunur; ✂ ile kesilir
       const p = p0; const q0 = S.w.cut; const bad = !!e;
@@ -433,7 +432,7 @@
     }
     // Genelleme Kulesi gerçek bir kule, Yöntem Atlası açık bir kitaptır
     if (!open && (L.kind === 'tower' || st.kind === 'verdict')) M.props.push({ key: 'land:tower', model: 'tower', pos: [-L.half.x - 3.4, -L.half.z - 0.6], s: 2.6, state: 'idle', text: null });
-    if (!open && L.kind === 'atlas') M.props.push({ key: 'land:atlas', model: 'atlas', pos: [0, -0.4], s: 2.4, state: 'idle', text: null });
+    if (!open && (L.kind === 'atlas' || st.kind === 'sort')) M.props.push({ key: 'land:atlas', model: 'atlas', pos: L.kind === 'atlas' ? [0, -0.4] : [-L.half.x - 3.2, -L.half.z + 0.6], s: 2.4, state: 'idle', text: null });
     // -------- hata → dünya (SPEC §5)
     if (e) errorWorld(M, L, st, e, S);
     // -------- karakterler: Ayla etkin alanın önünde; Sarı/Mavi Kask tanılamada fişlerinin yanında, yoksa avluda
@@ -442,11 +441,11 @@
     const insp = M.inspect ? M.props.filter((p) => p.who) : [];
     const rx = Math.max(hasRow ? Math.max(L.half.x, ...M.props.map((p) => p.pos[0])) + 1.6 : L.half.x + 1.3, M.wide && st.kind === 'twin' ? M.wide[2] + 0.4 : 0);
     // Proje Masası (transfer): maket masasında kasaba halkı yok; yeni bağlam kendi başına
-    M.chars = L.transfer && !M.inspect ? {} : { ayla: [-L.half.x - (toks || seek ? 3.1 : 1.5), front], sari: [rx, front - 0.6], mavi: [rx + 1.2, front + 0.2] };
-    if (st.kind === 'est' && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.5, 0]; M.chars.sari = [L.half.x + 1.4, -0.6]; M.chars.mavi = [L.half.x + 2.4, 0.4]; }
+    M.chars = L.transfer && !M.inspect ? {} : { ayla: [-L.half.x - (toks || seek || sh0?.notch ? 3.4 : 2.1), front], sari: [rx, front - 0.6], mavi: [rx + 1.9, front + 0.6] };
+    if (st.kind === 'est' && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.5, 0]; M.chars.sari = [L.half.x + 1.4, -0.6]; M.chars.mavi = [L.half.x + 3.0, 0.4]; }
     // Ekran yeterince yüksekse ekip parselin ARKASINDA durur: parsel genişliği doldurur, hiçbir ölçüyü örtmez. Basık ekranda yanda kalır.
     const back = !!M.chars.ayla && (L.items.length > 0 || L.kind === 'ladder') && !M.inspect && box.w / box.h < 1.95;
-    if (back) { const bz = -L.half.z - 2.1, q = L.kind === 'ladder' ? 5.4 : Math.max(3.4, L.half.x * 0.72); M.chars = { ayla: [-q, bz], sari: [q - 0.5, bz], mavi: [q + 0.8, bz + 0.15] }; }
+    if (back) { const bz = -L.half.z - 2.1, q = L.kind === 'ladder' ? 5.4 : Math.max(3.4, L.half.x * 0.72); M.chars = { ayla: [-q, bz], sari: [q - 0.5, bz], mavi: [q + 1.5, bz - 0.8] }; }
     else if (open && M.chars.ayla) { M.chars.ayla = [-L.half.x - 1.2, L.half.z * 0.5]; M.chars.sari = [L.half.x + 1.3, L.half.z * 0.2]; M.chars.mavi = [L.half.x + 1.9, L.half.z * 0.2 + 1.5]; }
     if (open && M.chars.ayla && S.deco && S.deco.last != null && it0) { const q = it0.toW(...R.decoSpots(it0.vp)[S.deco.last]); M.chars.ayla = [q[0] - 1.0, q[1] + 0.35]; } // Ayla konan süsün yanına yürür
     if (!open && (st.kind === 'verdict' || (st.kind === 'multi' && st.claim))) { delete M.chars.sari; delete M.chars.mavi; } // ifade panosu okunur kalsın
@@ -552,10 +551,11 @@
     const rows = [...new Set(zs)].map((z) => z + 3.4); M.roads = { x0: plaza ? mx0 - 3 : M.bounds[0] - 34, x1: quay ? mx1 + 3.2 : M.bounds[2] + 34, z0: mz0 - 34, z1: mz1 + 30, zs: rows, yards, quay: quay ? [mx1 + 3.4, cz] : null, plaza: plaza ? [mx0 - 6.2, cz] : null }; M.traffic = true;
     M.chars = { ayla: [mx0 - 2.4, mz1 + 1.4] };
     if (S.done) { // final: ekip kasabada; gezi durağında kamera o evlere yaklaşır
-      M.tour = true; const stops = tourStops(S); const at = fin.i >= 0 ? stops[fin.i] : null;
-      if (at) { const [x, z] = at; M.bounds = [x - 6.5, z - 4, x + 6.5, z + 4.5]; M.layout += `:t${fin.i}`; M.labels = []; M.chars = { ayla: [x - 2.4, z + 2.9], sari: [x + 0.9, z + 3.1], mavi: [x + 2.4, z + 2.9] }; }
+      M.tour = true; const stops = tourStops(S); const near = fin.deco ? stops[fin.at % stops.length] : stops[fin.i]; const at = near && near.at; // süslerken evler yakından, grup grup
+      if (at) { const [x, z] = at; M.bounds = [x - 6.5, z - 4, x + 6.5, z + 4.5]; M.layout += fin.deco ? `:d${fin.at % stops.length}` : `:t${fin.i}`; M.labels = []; M.chars = {}; } // yakın planda ekip evlerin arasında kalmasın
       else { M.chars = { ayla: [-1.3, mz1 + 1.9], sari: [0.2, mz1 + 2.1], mavi: [1.6, mz1 + 1.9] }; M.party = 'finale'; }
-      if (fin.deco) for (const b of S.town) { const [x, z] = lotPos(b.lot); const n = (S.garden[b.levelId] || []).length; M.buttons.push({ lot: b.lot, text: fin.kind === 5 ? '－' : '＋', pos: [x, 0.3, z + 1.6], cls: `spot-btn${(fin.kind === 5 ? !n : n >= 6) ? ' full' : ''}`, aria: t('ui.homeSpot', { k: b.lot + 1, n }) }); }
+      if (fin.deco) M.padBottom = 90; // alet kemerine yer
+      if (fin.deco) for (const b of near.homes) { const [x, z] = lotPos(b.lot); const n = (S.garden[b.levelId] || []).length; M.buttons.push({ lot: b.lot, text: fin.kind === 5 ? '－' : '＋', pos: [x, 0.3, z + 1.6], cls: `spot-btn${(fin.kind === 5 ? !n : n >= 6) ? ' full' : ''}`, aria: t('ui.homeSpot', { k: b.lot + 1, n }) }); }
     }
     if (parade) { // yeni bina yakından gösterilir; mahalle açılışında kamera iskeleye / meydana gider
       const [lx, lz] = lotPos(parade.lot); const at = fresh === 'B' ? [mx1 + 5.2, cz] : fresh === 'C' ? [mx0 - 6.2, cz] : [lx, lz]; const [x, z] = at;
@@ -717,7 +717,7 @@
       anchor(b, bt.pos);
       if (bt.tag) { const s = document.createElement('span'); s.className = 'cut-tag'; s.textContent = bt.tag; b.append(s); } // etiket düğmenin altında: oklarla üst üste binmez
     }
-    for (const [who, pos] of Object.entries(M.town ? {} : M.chars || {})) { const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
+    for (const [who, pos] of Object.entries(M.town || K.S.reveal ? {} : M.chars || {})) { const el = document.createElement('span'); el.className = `dim name ${who}`; el.dataset.who = who; el.textContent = t(`char.${who}`); anchor(el, [pos[0], 2.55, pos[1]]); }
     declutter();
   }
 
@@ -753,6 +753,7 @@
       const go = (cls, key, f) => button(null, cls, t(key), book).addEventListener('click', f);
       go('key check wide', 'ui.tour', startTour);
       go('opt', fin.deco ? 'ui.decorateStop' : 'ui.decorate', () => { stopTour(); fin.deco = !fin.deco; render(); });
+      if (fin.deco && tourStops(S).length > 1) go('opt', 'ui.nextHomes', () => { fin.at += 1; render(); });
       go('opt', 'ui.replayLevel', () => { stopTour(); openMap(); });
       return;
     }
@@ -839,8 +840,9 @@
     const won = K.api.status() === 'won';
     $('result').hidden = !won; $('result').textContent = t('ending.won');
     const end = $('end-actions'); end.replaceChildren();
-    if (won) { const retry = button(null, 'ga-button', t('ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
-    else { stopTour(); fin.seen = false; fin.deco = false; }
+    if (won) { const retry = button(null, 'ga-button', t(fin.armed ? 'ui.againSure' : 'ui.again'), end); retry.setAttribute('data-ga-restart', ''); retry.setAttribute('data-ga-ui', 'restart'); }
+    else { stopTour(); fin.seen = false; fin.deco = false; fin.armed = false; }
+    $('goal').hidden = won; $('progress').hidden = won; // final: görev sayaçları yerine kasaba
     document.documentElement.dataset.exam = lv.part === 'exam' && !S.done ? '1' : '';
   }
   function renderTools(S, legal) {
@@ -948,8 +950,8 @@
   document.addEventListener('click', (e) => {
     if (dragMoved) { dragMoved = false; return; } // sürükleme bırakılınca dokunma sayılmaz
     const rs = e.target.closest('[data-ga-restart]');
-    if (rs && !rs.dataset.armed) { rs.dataset.armed = '1'; rs.textContent = t('ui.againSure'); return; } // kasaba silinir: ikinci dokunuş ister
-    if (rs) { stopTour(); try { if (LOCAL) localStorage.removeItem(SAVE_KEY); } catch { /* özel mod */ } K.api.reset(Number(params.get('seed')) || 1); return; }
+    if (rs && !fin.armed) { stopTour(); fin.armed = true; render(); return; } // kasaba silinir: ikinci dokunuş ister
+    if (rs) { fin.armed = false; stopTour(); try { if (LOCAL) localStorage.removeItem(SAVE_KEY); } catch { /* özel mod */ } K.api.reset(Number(params.get('seed')) || 1); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);
   });

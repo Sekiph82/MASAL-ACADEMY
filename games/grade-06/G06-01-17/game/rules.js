@@ -635,14 +635,14 @@
       S.retake = S.retake || {}; S.retake[lv.id] = (S.retake[lv.id] || 0) + 1;
       // Onarım zorunlu: sonraki seviye açılmaz. Önce hatanın öğretici seviyesi, sonra aynı seviye yeni ölçülerle.
       let ri = S.repair ? LEVELS.findIndex((l) => l.id === S.repair.levelId) : -1;
-      const again = S.retake[lv.id] >= 2 && S.repair; // aynı ölçüm yine tutmadı: aynı atölyeye dönmek yerine ön koşula in, başka anlat
+      const again = S.retake[lv.id] >= 2 && S.repair; const code = S.repair?.code; // aynı ölçüm yine tutmadı: aynı atölyeye dönmek yerine ön koşula in, başka anlat
       let tg = null; if (again && lv.part !== 'exam') { tg = preTarget(S); ri = tg.li; }
       if (ri >= 0 && ri !== S.li && !S.after) {
         S.after = { retake: S.li };
         if (tg) toPre(S, tg); else { S.retake[LEVELS[ri].id] = (S.retake[LEVELS[ri].id] || 0) + 1; startLevel(S, ri); } // onarım da yeni ölçülerle
-        S.feedback = again ? { key: 'fb.repairAgain', tone: 'info', vars: { title: LEVELS[ri].title }, why2: S.repair.code } : { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title }, why: S.repair.code }; return;
+        S.feedback = again ? { key: 'fb.repairAgain', tone: 'info', vars: { title: LEVELS[ri].title }, why2: code } : { key: 'fb.repairNow', tone: 'info', vars: { title: LEVELS[ri].title }, why: code }; return;
       }
-      startLevel(S, S.li); S.feedback = again ? { key: 'fb.retakeNow', tone: 'info', why2: S.repair.code } : { key: 'fb.retakeNow', tone: 'info' }; return;
+      startLevel(S, S.li); S.feedback = again ? { key: 'fb.retakeNow', tone: 'info', why2: code } : { key: 'fb.retakeNow', tone: 'info' }; return;
     }
     if (returnAfter(S)) return;
     // Kasaba hedefi: biten seviyenin binasını öğrenci kasaba haritasında boş bir arsaya kendisi yerleştirir (kalıcı)
@@ -667,7 +667,7 @@
     return c ? { li: learnIndex(c), basic: false } : { li: 0, basic: true };
   }
   const canBack = (S) => !S.done && !S.reveal && level(S).part !== 'exam' && (S.w.miss || 0) >= 2 && S.basic !== S.li;
-  function toPre(S, tg) { if (tg.basic) S.basic = tg.li; S.retake[LEVELS[tg.li].id] = (S.retake[LEVELS[tg.li].id] || 0) + 1; startLevel(S, tg.li); }
+  function toPre(S, tg) { S.repair = null; if (tg.basic) S.basic = tg.li; S.retake[LEVELS[tg.li].id] = (S.retake[LEVELS[tg.li].id] || 0) + 1; startLevel(S, tg.li); }
   function goBack(S) {
     const L = level(S); const tg = preTarget(S); const learn = L.part === 'learn';
     S.after = { retake: S.li, ti: learn ? S.ti : 0, then: S.after || null }; S.pre = null;
